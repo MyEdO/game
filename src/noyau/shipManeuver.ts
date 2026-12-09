@@ -1,17 +1,13 @@
 /**
- * MANŒUVRE NAVALE jouable (MDG 13 « Navigation maritime ») — couche STATE (dépend du cap/grille, comme
- * `fireArc`/`shipPostes` ; le moteur reste pur). Le « Personnage à la barre » jette un Test de Navigation —
- * **Voile** si le navire avance à la voile, **Ramer** s'il avance aux avirons — modifié par le **Man** du
- * navire (`resolveShipManeuver`, moteur pur). Sur réussite du Test qui le porte (`ManeuverResult.success`), le
- * navire VIRE de `turnSteps` crans (`virerLeNavire` re-mappe d'un coup ses arcs de bordée) ; il avance TOUJOURS le
- * long du cap (`avancerLeNavire`).
+ * MANŒUVRE NAVALE jouable (MDG 13 l.49-75, l.113-119 ; MDG 14 l.13) : le Test de Navigation du barreur
+ * (`rollShipManeuver`) ou de l'équipage (`deriveManeuverFromCrew`) donne le virage (`virerLeNavire`, `viragesAdmis`)
+ * et l'avance le long du cap (`avancerLeNavire`) ; un navire posé par ses ponts emporte ce qui est à son bord
+ * (`deplacerLeNavire`, #6523).
  *
- * SÉPARATION jet ⟂ application (patron des flux différés, cf. `run`) : `rollShipManeuver` résout le Test
- * (RNG, AUCUNE mutation) → `ManeuverResult` ; `applyShipManeuver` exécute le virage + l'avance (mutation).
- * `maneuverShip` (IA navale, devtools, tests) compose jet+application.
+ * Jet et application séparés : `rollShipManeuver` résout le Test (RNG, aucune mutation) en `ManeuverResult`,
+ * `applyShipManeuver` vire puis avance ; `maneuverShip` (IA navale, devtools, tests) compose les deux.
  *
- * Le M (Mouvement) et le Man du navire vivent dans `vehicles.json` (facette `ship`), PAS sur le Combattant-coque
- * (`vehicleCombatant` met `movement:0`) → on les relit via `creatureId` (`shipManeuverParams`).
+ * M et Man du navire se lisent sur sa fiche de véhicule (`shipManeuverParams`), pas sur le Combattant-coque.
  */
 import { ligneDeTexte } from '../engine/journal';
 import { battleRng } from './battleRng';
@@ -29,16 +25,21 @@ import {
   bumpSL,
 } from '../engine/tests';
 import { rollLine, type RollLineParts } from './ligneDeJet';
-import { testValue, partyBest, peutTenter, refusNePeutTenter, refusPersonneNePeutTenter } from '../engine/skills';
+import { testValue, peutTenter, refusNePeutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import { resolveShipManeuver, type ShipManeuverOutcome } from '../engine/shipNavigation';
 import { navalMoveMod, navalMoveMult, navalSkillTestDR, navalTestTypeDR, navalNavTestDR, hullNavalTraits } from '../engine/navalTraits';
 import { cargoOverload } from '../engine/seaVoyage';
 import { METRES_PAR_POINT_DE_MOUVEMENT } from '../engine/seaNavigation';
 import { avarieDeVoile, drDuCritiqueDeNavire, exposedCrew, propulsionAvarieeDuNavire } from '../engine/shipCritical';
 import { crewRoleValue, crewRoleTestMods, crewTalentDR, moraleBand, capToSuccesMinime, crewTestSuccess } from '../engine/crewMorale';
-import { placementPenalty, translaterFormation } from './monde/shipPostes';
+import { emettreLaFormation, placementPenalty, translaterFormation } from './monde/shipPostes';
+import { placeCombatant } from './monde/spawn';
+import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
+import { deplacerLeNavire } from './monde/sceneInstance';
+import { decalage } from './translationDeLaScene';
+import type { CollisionShip } from '../engine/collision';
 import { inBattleId } from './monde/combatants';
-import { dansLaZoneJouable } from './monde/scene';
+import { dansLaZoneJouable, type Scene } from './monde/scene';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { casesDansLaPortee } from '../engine/grid';
 import { garanti } from '../lib/garanti';
@@ -58,12 +59,23 @@ import type { Get, Set } from './flowTypes';
 import type { PlayerText } from '../i18n/playerText';
 
 import type { CrewRoleRoll } from './pendings';
-import { rotateDir8, DIR8_DELTA } from '../geometry/dir8';
+import { rotateDir8, DIR8_DELTA, DIR8_ORDER, type Dir8 } from '../geometry/dir8';
 import { bus, EVT } from './bus';
 import { footprintTiles, footprintN, porteParLaScene } from './monde/footprint';
 import { applyShipCollision } from './monde/shipCollision';
-import { capEnCombat, estPoseParSesPonts, seMontreParLeMonde } from './planDeNavire';
+import {
+  CAPS_DES_PONTS,
+  capEnCombat,
+  deplacementDuNavire,
+  estPoseParSesPonts,
+  refusDeLaPose,
+  seMontreParLeMonde,
+  zoneFrappee,
+  type PoseDemandee,
+  type RefusDePose,
+} from './planDeNavire';
 import { nomDe } from '../engine/nom';
+import { testeurDOffice } from './rollSeam';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau'; // défini côté pendings (neutre) — cf. quarantaine #328
 
 /** Jet d'UN contributeur à son rôle : Test de la compétence du rôle (MDG 14). PUR (RNG injecté). Rend la LIGNE
@@ -155,13 +167,10 @@ export function deriveManeuverFromCrew(ship: Combatant, crewTotal: number, milie
   return { ...out, success: crewTestSuccess(out.dr, cat), navDR: crewTotal, advanced: 0 };
 }
 
-/** Le barreur : parmi l'équipage présent (`exposedCrew` : vivant, Blessures > 0) qui peut tenter le Test
- *  (`peutTenter`, lu par `partyBest` — un Inconscient ne tient pas la barre, LDB 16 l.113), celui qui a la
- *  MEILLEURE valeur de Test de `competence` (Voile/Ramer). */
+/** Le barreur : le testeur d'office de `competence` (Voile/Ramer) parmi l'équipage présent (`exposedCrew`).
+ *  LDB 16 l.113 */
 function bestHelmsman(crew: Combatant[], competence: RefDesignee, cat: Catalogue): Combatant | undefined {
-  // Argmax sur l'axe ACTEUR (`partyBest` = maxBy sur `testValue`) : first-max strict, identique au tri desc stable
-  // qui rendait le PREMIER max en `[0]`.
-  return partyBest(exposedCrew(crew), { skill: competence }, undefined, undefined, cat)?.actor;
+  return testeurDOffice({ membres: exposedCrew(crew), sansSoutien: true }, { skill: competence }, 'role', cat)?.actor;
 }
 
 export interface ManeuverResult extends ShipManeuverOutcome {
@@ -272,7 +281,7 @@ function maneuverSansJet(params: ManeuverParams, refus: PlayerText, helmsman?: P
 export function rollShipManeuver(get: Get, shipId: string, helmsmanId?: string): ManeuverResult | null {
   const { battle, catalogue } = get();
   const ship = inBattleId(battle, shipId);
-  if (!battle || !ship || estPoseParSesPonts(get().scene, shipId, catalogue)) return null;
+  if (!battle || !ship) return null;
   const params = shipManeuverParams(ship, milieuDeLaCoque(ship, get().travelPlan, catalogue), catalogue);
   const crew = (ship.crewIds ?? [])
     .map((id) => inBattleId(battle, id))
@@ -292,7 +301,6 @@ export function rollShipManeuver(get: Get, shipId: string, helmsmanId?: string):
  * d'Endurance de la coque tenue par une réparation temporaire (MDG 13 l.651 ; MSRC 7 l.117).
  */
 export function applyShipManeuver(get: Get, set: Set, shipId: string, result: ManeuverResult, turnSteps: number): number {
-  if (estPoseParSesPonts(get().scene, shipId, get().catalogue)) return 0;
   const ship = garanti(inBattleId(get().battle, shipId), shipId, 'applyShipManeuver');
   if (result.success) get().virerLeNavire(shipId, turnSteps); // vire + re-mappe les arcs + logue le nouveau cap
   else {
@@ -317,70 +325,154 @@ export function maneuverShip(get: Get, set: Set, shipId: string, turnSteps: numb
   return { ...r, advanced };
 }
 
+/** Le plus grand virage d'une manœuvre, en crans d'octant : un quart de tour (valeur maison, #6523). MDG 13 l.49-75,
+ *  l.113-119 */
+const VIRAGE_MAXIMAL = 2;
+
+/** Les virages qu'admet la pose du navire `id` de `scene`, en crans d'octant signés (> 0 tribord) : un pas parmi les
+ *  caps de sa pose, les cardinaux d'un navire posé par ses ponts (`CAPS_DES_PONTS`), les huit d'une coque en jeton,
+ *  jusqu'à `VIRAGE_MAXIMAL`. PUR. */
+export function viragesAdmis(scene: Scene | null | undefined, id: string, cat: Catalogue = catalogueDuProcessus()): readonly number[] {
+  const pas = estPoseParSesPonts(scene, id, cat) ? DIR8_ORDER.length / CAPS_DES_PONTS.length : 1;
+  return Array.from({ length: (2 * VIRAGE_MAXIMAL) / pas + 1 }, (_, i) => i * pas - VIRAGE_MAXIMAL);
+}
+
+/** La raison nommée d'un refus de pose d'un navire (`RefusDePose`). */
+const RAISON_DU_REFUS = {
+  horsDeLaZone: 'shipManv.refusHorsDeLaZone',
+  echouage: 'shipManv.refusEchouage',
+  occupee: 'shipManv.refusOccupee',
+  collision: 'shipManv.refusCollision',
+} as const satisfies Record<RefusDePose['kind'], string>;
+
+/** Porte le navire posé `id` à la pose `vers` (`deplacerLeNavire`) et, avec lui, le groupe posé sur ses ponts (`partyPos`)
+ *  et, en combat, les combattants à son bord (`translaterFormation`) ; `false` si l'un d'eux n'y trouve pas sa place ou si ses ponts n'y tiennent pas, rien
+ *  n'ayant bougé. */
+export function porterLeNavire(get: Get, set: Set, id: string, vers: PoseDemandee): boolean {
+  const { battle, catalogue: cat } = get();
+  const scene = garanti(get().scene, id, 'scène du navire posé');
+  const auteur = garanti(sceneAuteurDuRegistre(scene.id), scene.id, 'scène auteur du navire posé');
+  const d = deplacementDuNavire(scene, id, vers, cat);
+  const arrivee = deplacerLeNavire(scene, auteur, id, vers, cat);
+  if (!d || !arrivee) return false;
+  const combatants = battle?.combatants ?? [];
+  const aBord = combatants.filter((c) => c.id !== id && c.pos && d.bord.has(`${c.pos.x},${c.pos.y},${c.pos.z ?? 0}`)).map((c) => c.id);
+  const deplaces = translaterFormation(combatants, arrivee, aBord, d.carte);
+  if (!deplaces) return false;
+  const { partyPos } = get();
+  const groupeABord = d.bord.has(`${partyPos.x},${partyPos.y},${partyPos.z ?? 0}`);
+  set({ scene: arrivee, ...(groupeABord ? { partyPos: { ...partyPos, ...d.carte(partyPos) } } : {}) });
+  const hull = combatants.find((c) => c.id === id && c.pos);
+  if (hull) {
+    deplaces.unshift({ mobile: hull, depart: { ...hull.pos! } });
+    placeCombatant(hull, arrivee, hull.pos!, cat);
+  }
+  emettreLaFormation(deplaces, id);
+  return true;
+}
+
+/** Le refus de la pose `vers` du navire posé `hull` (`refusDeLaPose`), ou `null` quand il s'y porte (`porterLeNavire`). */
+function manoeuvrerLeNavirePose(get: Get, set: Set, hull: Combatant, vers: PoseDemandee): RefusDePose | null {
+  const { battle, catalogue: cat } = get();
+  const scene = garanti(get().scene, hull.id, 'scène du navire posé');
+  const auteur = garanti(sceneAuteurDuRegistre(scene.id), scene.id, 'scène auteur du navire posé');
+  const refus = refusDeLaPose(scene, auteur, hull.id, vers, battle?.combatants ?? [], cat);
+  return refus ?? (porterLeNavire(get, set, hull.id, vers) ? null : { kind: 'occupee' });
+}
+
+/** Le navire `hull`, au cap `dir`, percute `victim` de sa proue (MDG 13 l.444-464) : collision FRONTALE si la victime
+ *  tient un cap opposé à un octant près, frappée en `struck` ; les Dégâts des deux coques passent par
+ *  `applyShipCollision`, ses lignes au journal. */
+function percuter(get: Get, hull: Combatant, victim: Combatant, dir: Dir8, struck: CollisionShip['struck']): void {
+  const etat = get();
+  const opp = rotateDir8(dir, 4);
+  const vf = capEnCombat(etat, victim.id);
+  const frontal = vf === opp || vf === rotateDir8(opp, 1) || vf === rotateDir8(opp, -1);
+  const milieu = milieuDeLaCoque(hull, etat.travelPlan, etat.catalogue);
+  const retour = applyShipCollision(hull, victim, milieu, { ramProue: true, frontal, struck }, battleRng(), get().forgerUnId);
+  for (const line of retour.lines) get().ecrireAuJournal(line);
+}
+
 export function creerActionsDeManoeuvre(get: Get, set: Set) {
   return {
     virerLeNavire: (shipId, turnSteps) => {
       const etat = get();
-      const { facing, battle, scene } = etat;
-      if (seMontreParLeMonde(scene, shipId, etat.catalogue)) return;
+      const { battle, scene, catalogue: cat } = etat;
       const cur = capEnCombat(etat, shipId);
       if (!cur) return; // navire sans cap initial → rien à virer
       const next = rotateDir8(cur, turnSteps);
-      set({ facing: { ...facing, [shipId]: next } });
-      // Re-mappe TOUS les arcs de bordée d'un coup : firedAttackBlock / targeting relisent son cap (`capEnCombat`).
       const ship = garanti(inBattleId(battle, shipId), shipId, 'navire viré');
+      if (estPoseParSesPonts(scene, shipId, cat)) {
+        const ent = garanti(scene!.entities.find((e) => e.id === shipId), shipId, 'entité du navire viré');
+        const refus = manoeuvrerLeNavirePose(get, set, ship, { pos: ent.pos, facing: next });
+        if (refus) return void refuserGeste(get, set, t(RAISON_DU_REFUS[refus.kind], { ship: nomDe(ship) }));
+      } else if (seMontreParLeMonde(scene, shipId, cat)) return;
+      else set({ facing: { ...etat.facing, [shipId]: next } });
+      // Re-mappe TOUS les arcs de bordée d'un coup : firedAttackBlock / targeting relisent son cap (`capEnCombat`).
       get().ecrireAuJournal(ligneDeTexte(t('store.shipTack', { ship: nomDe(ship), dir: next })));
       bus.emit(EVT.SCENE_DIRTY);
     },
     avancerLeNavire: (shipId, cases) => {
       const etat = get();
-      const { battle, scene } = etat;
-      if (estPoseParSesPonts(scene, shipId, etat.catalogue)) return 0;
+      const { battle, scene, catalogue: cat } = etat;
       const dir = capEnCombat(etat, shipId);
       const hull = inBattleId(battle, shipId);
       if (!battle || !hull?.pos || !dir) return 0;
-      if (porteParLaScene(hull)) {
-        refuserGeste(get, set, t('cs.refusCorpsImmobile', { name: nomDe(hull) }));
-        return 0;
-      }
       const d = DIR8_DELTA[dir];
-      // Autres NAVIRES percutables (≠ self, pos connue) : une tuile occupée par un navire arrête l'avance ADJACENT
-      // (pas de chevauchement) et déclenche la collision (MDG 13 l.423-465).
-      const otherHulls = battle.combatants.filter((c) => c.id !== shipId && estNavire(c, etat.catalogue) && c.pos);
-      const hullAt = (x: number, y: number) => otherHulls.find((c) => footprintTiles(c.pos!, footprintN(c)).some((t) => t.x === x && t.y === y));
-      // Avance PAS-À-PAS le long du cap (coque 1×1) : on s'arrête au dernier pas libre — sortie de la zone jouable OU coque devant.
       let moved = 0;
       let victim: Combatant | undefined;
-      for (let step = 1; step <= Math.max(0, cases); step++) {
-        const nx = hull.pos.x + d.gx * step, ny = hull.pos.y + d.gy * step;
-        if (scene && !dansLaZoneJouable(scene, nx, ny)) break;
-        const hit = hullAt(nx, ny);
-        if (hit) { victim = hit; break; } // coque devant → stop adjacent (moved = step − 1)
-        moved = step;
+      let struck: CollisionShip['struck'];
+      if (estPoseParSesPonts(scene, shipId, cat)) {
+        // Pas à pas le long du cap : le dernier pas libre (`refusDeLaPose`), avant ce qui l'arrête.
+        const ent = garanti(scene!.entities.find((e) => e.id === shipId), shipId, 'entité du navire');
+        const auteur = garanti(sceneAuteurDuRegistre(scene!.id), scene!.id, 'scène auteur du navire posé');
+        const vers = (n: number): PoseDemandee => ({ pos: { x: ent.pos.x + d.gx * n, y: ent.pos.y + d.gy * n }, facing: dir });
+        let refus: RefusDePose | null = null;
+        for (let step = 1; step <= Math.max(0, cases) && !refus; step++) {
+          refus = refusDeLaPose(scene!, auteur, shipId, vers(step), battle.combatants, cat);
+          if (!refus) moved = step;
+        }
+        if (refus?.kind === 'collision') {
+          victim = inBattleId(battle, refus.victime);
+          struck = zoneFrappee(scene!, refus.victime, refus.contact, cat);
+        }
+        const bloque = moved > 0 ? manoeuvrerLeNavirePose(get, set, hull, vers(moved)) : refus?.kind === 'collision' ? null : refus;
+        if (bloque) {
+          refuserGeste(get, set, t(RAISON_DU_REFUS[bloque.kind], { ship: nomDe(hull) }));
+          return 0;
+        }
+      } else {
+        if (porteParLaScene(hull)) {
+          refuserGeste(get, set, t('cs.refusCorpsImmobile', { name: nomDe(hull) }));
+          return 0;
+        }
+        // Autres NAVIRES percutables (≠ self, pos connue) : une tuile occupée par un navire arrête l'avance ADJACENT
+        // (pas de chevauchement) et déclenche la collision (MDG 13 l.423-465).
+        const otherHulls = battle.combatants.filter((c) => c.id !== shipId && estNavire(c, cat) && c.pos);
+        const hullAt = (x: number, y: number) => otherHulls.find((c) => footprintTiles(c.pos!, footprintN(c)).some((t) => t.x === x && t.y === y));
+        // Avance PAS-À-PAS le long du cap (coque 1×1) : on s'arrête au dernier pas libre — sortie de la zone jouable OU coque devant.
+        for (let step = 1; step <= Math.max(0, cases); step++) {
+          const nx = hull.pos.x + d.gx * step, ny = hull.pos.y + d.gy * step;
+          if (scene && !dansLaZoneJouable(scene, nx, ny)) break;
+          const hit = hullAt(nx, ny);
+          if (hit) { victim = hit; break; } // coque devant → stop adjacent (moved = step − 1)
+          moved = step;
+        }
+        // Coque + équipage À BORD : formation rigide (`translaterFormation`), qui refuse une arrivée invalide ; le
+        // navire s'arrête alors au dernier pas où toute la formation passe, sans percuter. MÊME patron de commit que
+        // le mouvement de combat (combatSlice : ANIM_MOVE).
+        const voulu = moved;
+        let deplaces: ReturnType<typeof translaterFormation> = null;
+        while (moved > 0 && !(deplaces = translaterFormation(battle.combatants, scene, [hull.id, ...hull.crewIds ?? []], decalage(d.gx * moved, d.gy * moved)))) {
+          moved--;
+          victim = undefined;
+        }
+        emettreLaFormation(deplaces ?? [], hull.id);
+        if (moved === 0 && voulu > 0) refuserGeste(get, set, t('cs.refusFormationBloquee'));
       }
-      // Coque + équipage À BORD : formation rigide (`translaterFormation`), qui refuse une arrivée invalide ; le
-      // navire s'arrête alors au dernier pas où toute la formation passe, sans percuter. MÊME patron de commit que
-      // le mouvement de combat (combatSlice : ANIM_MOVE).
-      const voulu = moved;
-      let deplaces: ReturnType<typeof translaterFormation> = null;
-      while (moved > 0 && !(deplaces = translaterFormation(battle.combatants, scene, hull, hull.crewIds ?? [], { x: d.gx * moved, y: d.gy * moved }))) {
-        moved--;
-        victim = undefined;
-      }
-      for (const { mobile, depart } of deplaces ?? []) bus.emit(EVT.ANIM_MOVE, { id: mobile.id, path: [depart, { ...mobile.pos! }] });
       if (moved > 0) get().ecrireAuJournal(ligneDeTexte(t('store.avancerLeNavire', { ship: nomDe(hull), n: moved, s: moved > 1 ? 's' : '', dir })));
-      else if (voulu > 0) refuserGeste(get, set, t('cs.refusFormationBloquee'));
-      // Éperonnage (MDG 13) : on percute de la PROUE (avance vers l'avant) ; FRONTAL si la victime tient un cap
-      // ~opposé (octant opposé ±1). Dégâts sur les DEUX coques par la langue unique (`applyShipCollision`→`applyOps`).
-      if (victim) {
-        const opp = rotateDir8(dir, 4);
-        const vf = capEnCombat(etat, victim.id);
-        const frontal = vf === opp || vf === rotateDir8(opp, 1) || vf === rotateDir8(opp, -1);
-        const milieu = milieuDeLaCoque(hull, etat.travelPlan, etat.catalogue);
-        const retour = applyShipCollision(hull, victim, milieu, { ramProue: true, frontal }, battleRng(), get().forgerUnId);
-        for (const line of retour.lines) get().ecrireAuJournal(line);
-      }
-      if (moved > 0 || victim) { set({ battle: { ...battle } }); bus.emit(EVT.SCENE_DIRTY); }
+      if (victim) percuter(get, hull, victim, dir, struck);
+      if (moved > 0 || victim) { set({ battle: { ...get().battle! } }); bus.emit(EVT.SCENE_DIRTY); }
       return moved;
     },
   } satisfies FabriqueDuNoyau;

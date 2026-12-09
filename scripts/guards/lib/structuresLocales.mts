@@ -421,33 +421,85 @@ const enfantsAuSegment = (n: unknown, garde: (segment: string) => boolean): unkn
  * Ce qu'admet `n` (`Admis`). LIBRE : chaîne hors feuille `idDe`, nœud non validant, `transform` hors d'un pipe, `catch`,
  * record, objet dont l'`id` n'est pas une référence, ou est une référence emboîtée (porteur), objet sans `id` dont un
  * champ n'est pas clos (hors tirage `pick`, `grammaire/ref.ts`), liste ou ensemble dont un élément admet une valeur
- * libre, pipe dont l'ENTRÉE est un `transform` (`z.preprocess`). Un pipe dont la SORTIE est un `transform` admet ce qu'admet son entrée. Un nœud déjà en cours de
- * descente (récursion `z.lazy`) n'ajoute rien.
+ * libre, pipe dont l'ENTRÉE est un `transform` (`z.preprocess`). Un pipe dont la SORTIE est un `transform` admet ce qu'admet son entrée. Une récursion
+ * (`z.lazy`) se résout par composante fortement connexe (`resoudre`).
  */
-function admisDe(n: unknown, descente: Descente = { enCours: new Set(), boucle: false }): Admis {
-  const def = defDe(n);
-  if (!def) return 'libre';
+function admisDe(n: unknown): Admis {
+  if (!defDe(n)) return 'libre';
   if (estFeuilleDId(n)) return 'ref';
-  const connu = ADMIS.get(n as object);
-  if (connu) return connu;
-  if (descente.enCours.has(n)) {
-    descente.boucle = true;
-    return 'clos';
-  }
-  const boucleAvant = descente.boucle;
-  descente.boucle = false;
-  descente.enCours.add(n);
-  const admis = admisSansMemoire(n, def, (m) => admisDe(m, descente));
-  descente.enCours.delete(n);
-  if (!descente.boucle) ADMIS.set(n as object, admis);
-  descente.boucle ||= boucleAvant;
-  return admis;
+  return ADMIS.get(n as object) ?? resoudre(n as object);
 }
 
-/** La descente d'`admisDe` : les nœuds en cours, et si l'un d'eux a été revu (le résultat ne se mémorise pas). */
-type Descente = { readonly enCours: Set<unknown>; boucle: boolean };
-/** `admisDe` des nœuds dont la descente n'a revu aucun nœud en cours. */
+/** `admisDe` des nœuds résolus. */
 const ADMIS = new WeakMap<object, Admis>();
+
+/** Un nœud qu'`admisDe` n'a pas encore résolu. */
+const aResoudre = (n: unknown): n is object => defDe(n) !== undefined && !estFeuilleDId(n) && !ADMIS.has(n as object);
+
+/**
+ * Résout `racine` et les nœuds non résolus qu'elle lit (`admisSansMemoire`), par composante fortement connexe (Tarjan),
+ * chaque composante après celles qu'elle lit, en un passage par nœud hors cycle. Une composante cyclique part de `clos`
+ * pour chacun de ses nœuds (un nœud en cours de descente n'ajoute rien) et se réévalue jusqu'au point fixe ; une
+ * composante qui n'en atteint pas LÈVE.
+ */
+function resoudre(racine: object): Admis {
+  const lus = new Map<object, readonly unknown[]>();
+  const lusPar = (n: object): readonly unknown[] => {
+    const connus = lus.get(n);
+    if (connus) return connus;
+    const vus: unknown[] = [];
+    admisSansMemoire(n, defDe(n)!, (m) => (vus.push(m), 'clos'));
+    lus.set(n, vus);
+    return vus;
+  };
+  const evaluer = (composante: readonly object[]): void => {
+    const [seul] = composante;
+    if (composante.length === 1 && !lusPar(seul).includes(seul)) {
+      ADMIS.set(seul, admisSansMemoire(seul, defDe(seul)!, admisDe));
+      return;
+    }
+    const valeurs = new Map<unknown, Admis>(composante.map((n) => [n, 'clos']));
+    const de = (m: unknown): Admis => valeurs.get(m) ?? admisDe(m);
+    for (let tour = 0, change = true; change; tour += 1) {
+      if (tour > 2 * composante.length + 1) throw new Error(`structures locales : ${composante.length} nœuds récursifs sans point fixe`);
+      change = false;
+      for (const n of composante) {
+        const v = admisSansMemoire(n, defDe(n)!, de);
+        if (v === valeurs.get(n)) continue;
+        valeurs.set(n, v);
+        change = true;
+      }
+    }
+    for (const [n, v] of valeurs) ADMIS.set(n as object, v);
+  };
+  const rang = new Map<object, number>();
+  const bas = new Map<object, number>();
+  const pile: object[] = [];
+  const surPile = new Set<object>();
+  const visiter = (n: object): void => {
+    rang.set(n, rang.size);
+    bas.set(n, rang.get(n)!);
+    pile.push(n);
+    surPile.add(n);
+    for (const m of lusPar(n)) {
+      if (!aResoudre(m)) continue;
+      if (!rang.has(m)) {
+        visiter(m);
+        bas.set(n, Math.min(bas.get(n)!, bas.get(m)!));
+      } else if (surPile.has(m)) bas.set(n, Math.min(bas.get(n)!, rang.get(m)!));
+    }
+    if (bas.get(n) !== rang.get(n)) return;
+    const composante: object[] = [];
+    for (let m: object | undefined; m !== n; ) {
+      m = pile.pop()!;
+      surPile.delete(m);
+      composante.push(m);
+    }
+    evaluer(composante);
+  };
+  visiter(racine);
+  return ADMIS.get(racine)!;
+}
 
 /** Si `n`, à travers enveloppes, alternatives et entrée de pipe, admet un objet : un `id` qui l'atteint est une
  *  référence EMBOÎTÉE, son objet la porte. */

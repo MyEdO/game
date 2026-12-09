@@ -82,6 +82,9 @@ export const SEA_PERIL_INTERRUPT = 'voyage-mer';
 import { type Scene, type VictoryCondition } from './monde/scene';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { rectangleDesPonts } from '../data/schemas/catalogue/poseDesPonts';
+import { provenanceDesNavires } from './planDeNavire';
+import { sceneEnJeu } from './lisiere';
+import { freeTilesNear } from './summonFlow';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { libelleOuAbsence, refLabel as refLabelDuCatalogue, testSkillLabel } from '../data/schemas/catalogue/libelles';
@@ -119,9 +122,8 @@ import { rollTest, evaluateTest, isDoubleRoll, extendedTestStep, estJete, cibleM
 import { getTestPolicy } from '../engine/testPolicy';
 import type { ModLine } from '../engine/combat';
 import { RULE_REF } from '../engine/ruleRefs';
-import { testValue, partyAssisted, partyBest, peutTenter, refusPersonneNePeutTenter, type SupportDetail, type TestDesigne } from '../engine/skills';
+import { testValue, peutTenter, refusPersonneNePeutTenter, type TestDesigne, type VoieDuTest } from '../engine/skills';
 import { buildWeapon, consommerLaCapacite, encDeLaCapacite } from '../engine/items';
-import { maxBy } from '../engine/pick';
 import { applyOps, resolveFormula, type Formula, type GameOp, type PairedSense } from '../engine/ops';
 import { damageHull, healHull } from './monde/shipDamage';
 import { MINUTES_PER_DAY, minutesUntilNext, duskMinute, dayIndex, semainesCompletes, termineUneSemaine } from '../engine/clock';
@@ -203,7 +205,7 @@ import {
   confierLaSuite,
   fireScheduledEffects,
 } from './combatEffects';
-import { EMPTY_FLOW } from '../engine/flowCore';
+import { EMPTY_FLOW, evalCondition } from '../engine/flowCore';
 import type { ShipCritKey } from '../data/schemas/catalogue/shipCriticals';
 import {
   applyContraction,
@@ -239,7 +241,8 @@ import {
   choiceStep,
   openChoice,
   pousseSi,
-  type LigneNommee,
+  testeurDOffice,
+  type GroupeDuTest,
   type RollRequest,
 } from './rollSeam';
 import { designeGaranti, rollLine } from './ligneDeJet';
@@ -844,7 +847,7 @@ function etapeDEquipageOuDuMonde(get: Get, testTypeId: string, kind: Extract<Gen
 /** Refus NOMMÉ de Forcer le rythme quand personne ne peut tenter son Test (MDG 13 l.97, LDB 09 l.30) ; `null`
  *  sinon. Le geste de départ (`WorldMapView`) et l'étape du jour en dérivent. */
 export function forcePaceRefus(party: Combatant[], competence: RefDesignee, cat: Catalogue = catalogueDuProcessus()): string | null {
-  return partyBest(party, { skill: competence }, undefined, undefined, cat) ? null : refusPersonneNePeutTenter({ skill: competence });
+  return party.some((h) => peutTenter(h, { skill: competence }, cat)) ? null : refusPersonneNePeutTenter({ skill: competence });
 }
 
 /** Étape MONO « Forcer le rythme » (MDG 13 l.95-107, `mer-forcer-le-rythme`, applier ci-dessous) : le meilleur
@@ -864,18 +867,14 @@ function buildForcePaceStep(get: Get, set: Set): BuiltCascadeStep | undefined {
   if (refus) { tell(get, set, [ligneDeTexte(t('sv.paceRefus', { refus }))]); return undefined; }
   const skill = propulsion.competence;
   const modificateurDR = drDuCritiqueDeNavire(plan.vehicle?.critEntriesSuffered, skill.id, get().catalogue);
-  const best = partyAssisted(get().party, { skill }, undefined, undefined, get().catalogue)!;
-  const test = { skill, label: t('sv.forcePace') };
   return monoStep({
-    id: 'mer-forcer-le-rythme', kind: 'mer-forcer-le-rythme', actor: best.actor, icon: 'voyage/navire-a-voile',
-    label: composeRollLabel(best.actor, t('sv.forcePace'), test, get().catalogue),
+    id: 'mer-forcer-le-rythme', kind: 'mer-forcer-le-rythme', icon: 'voyage/navire-a-voile',
+    label: composeRollLabel(undefined, t('sv.forcePace'), { skill }, get().catalogue),
     difficulty: diff,
-    // Le Soutien est un bonus AU TEST (LDB 12, fiche `soutien`) : la valeur SOUTENUE (`best.value`,
-    // Soutien fondu par `partyAssisted`) donne la CIBLE — sans elle, la cible se recalculerait depuis
-    // la carac NUE et les soutiens ne changeraient rien au jet (recette #1117).
-    ligne: { test: { skill }, valeur: best.value, soutien: best.support, pont: activeSeaPrecipitation(get) },
+    // LDB 12 l.187-200
+    groupe: { membres: get().party }, test: { skill }, ligne: { pont: activeSeaPrecipitation(get) },
     stake: stakeRef('voyage', 'mer-forcer-le-rythme', { values: { paceM: sea.forcePace ?? 0 } }, get().catalogue),
-    meta: { forcePace: sea.forcePace, manieurs: manieursDe(best), ...(modificateurDR ? { modificateurDR } : {}) },
+    meta: { forcePace: sea.forcePace, ...(modificateurDR ? { modificateurDR } : {}) },
   }, get().catalogue);
 }
 
@@ -889,20 +888,13 @@ function helmSkill(get: Get): RefDesignee {
 function buildNavProgressionStep(get: Get): BuiltCascadeStep | undefined {
   const skill = helmSkill(get);
   const modificateurDR = drDuCritiqueDeNavire(get().travelPlan?.vehicle?.critEntriesSuffered, skill.id, get().catalogue);
-  const best = partyAssisted(get().party, { skill }, undefined, undefined, get().catalogue);
-  if (!best) return undefined;
-  const test = { skill, label: t('sv.navigation') };
-  const diff: Difficulty = 'intermediaire';
   return monoStep({
-    id: 'merProgressionNavigation', kind: 'merProgressionNavigation', actor: best.actor, icon: 'voyage/ancre',
-    label: composeRollLabel(best.actor, t('sv.progression'), test, get().catalogue),
-    difficulty: diff,
-    ligne: { test: { skill }, valeur: best.value, soutien: best.support, pont: activeSeaPrecipitation(get) },
+    id: 'merProgressionNavigation', kind: 'merProgressionNavigation', icon: 'voyage/ancre',
+    label: composeRollLabel(undefined, t('sv.progression'), { skill }, get().catalogue),
+    difficulty: 'intermediaire',
+    groupe: { membres: get().party }, test: { skill }, ligne: { pont: activeSeaPrecipitation(get) },
     stake: stakeRef('voyage', 'progression-navigation', undefined, get().catalogue),
-    meta: {
-      ...(estCompetenceDePropulsion(skill.id) ? { manieurs: manieursDe(best) } : {}),
-      ...(modificateurDR ? { modificateurDR } : {}),
-    },
+    ...(modificateurDR ? { meta: { modificateurDR } } : {}),
   }, get().catalogue);
 }
 
@@ -943,14 +935,12 @@ function seaStrandingPenalty(get: Get): ModLine[] {
  *  MDG 13 l.471-473) et l'empêtrement dans des Débris marins (`mer-degagement-debris`, l.491, Test
  *  étendu). `penalite` = les malus sur la cible (l.473). `undefined` = aucun PJ éligible à la Force. */
 function buildStrandedOrEntangledStep(get: Get, difficulty: Difficulty, kind: Extract<GenreDEtape, VoyageStakeId>, { penalite = [], stakeValues }: { penalite?: ModLine[]; stakeValues?: Record<string, number> } = {}): BuiltCascadeStep | undefined {
-  const force = partyAssisted(get().party, { characteristic: 'force' }, undefined, undefined, get().catalogue);
-  if (!force) return undefined;
   const test = { characteristic: 'force' as const };
   return monoStep({
-    id: kind, kind, actor: force.actor, icon: 'voyage/reparer',
-    label: composeRollLabel(force.actor, t('sv.degagement'), test, get().catalogue),
+    id: kind, kind, icon: 'voyage/reparer',
+    label: composeRollLabel(undefined, t('sv.degagement'), test, get().catalogue),
     difficulty,
-    ligne: { test: { characteristic: 'force' }, valeur: force.value, soutien: force.support, surLaCible: penalite, pont: activeSeaPrecipitation(get) },
+    groupe: { membres: get().party }, test, ligne: { surLaCible: penalite, pont: activeSeaPrecipitation(get) },
     stake: stakeRef('voyage', kind, { values: stakeValues }, get().catalogue),
   }, get().catalogue);
 }
@@ -1201,7 +1191,7 @@ function buildPostProgressionSteps(get: Get): BuiltCascadeStep[] {
     pousseSi(out, st);
   }
   // 5. Orientation quotidienne (« un Test par jour de voyage », ch.13 l.311), + Carte marine (+DR, MDG 15 l.290).
-  const chartDR = get().party.some((h) => h.items?.some((it) => it.trappingId === 'carte-marine'))
+  const chartDR = evalCondition({ kind: 'hasItem', objet: { id: 'carte-marine' }, duTrajet: true }, conditionCtxDe(get()), get().catalogue)
     ? regle('mer-carte-orientation-dr', get().catalogue) : 0;
   const orientStep = buildVoyageCrewStep(get, 'orientation', 'equipage-orientation', {
     distanceVueM: Number.POSITIVE_INFINITY, // MDG 13 l.309-311
@@ -1790,15 +1780,11 @@ function jouerLesEtapesDuJour(get: Get, set: Set, steps: BuiltCascadeStep[]): vo
 
 // ── Seam de jet (#275 Ronde 1) — appliers des sites de jet ouverts par `openRoll` ────────────────
 
-/** Acteur et soutiens d'un jet de Voile ou de Ramer (MDG 13 l.22-24, l.111). */
-function manieursDe(best: { actor: Combatant; support: SupportDetail }): string[] {
-  return [best.actor.id, ...best.support.ids];
-}
-
-/** Persiste les `manieurs` d'une étape jouée dans `sea.manieursToday` (MDG 13 l.111). */
+/** Persiste dans `sea.manieursToday` qui a manié la Voile ou les Rames à l'étape jouée : son testeur et ses aidants.
+ *  MDG 13 l.22-24, l.111 */
 function noteManieurs(get: Get, set: Set, step: CascadeStep): void {
-  const ids = step.meta?.manieurs;
-  if (!ids?.length) return;
+  if (!step.actorId || !step.teste?.skill || !estCompetenceDePropulsion(step.teste.skill.id)) return;
+  const ids = [step.actorId, ...(step.support?.ids ?? [])];
   patchSea(get, set, { manieursToday: [...new Set([...(get().travelPlan?.sea?.manieursToday ?? []), ...ids])] });
 }
 
@@ -2250,7 +2236,7 @@ function resolveSeaCrisisRound(get: Get, set: Set, total: number): EntreeDuJourn
  *  sinon le premier PJ en état. */
 export function engineerOf(party: Combatant[], cat: Catalogue = catalogueDuProcessus()): Combatant | undefined {
   const apt = equipageApte(party);
-  return partyBest(apt, { skill: STEAM_SKILL }, undefined, undefined, cat)?.actor ?? apt[0];
+  return testeurDOffice({ membres: apt, sansSoutien: true }, { skill: STEAM_SKILL }, 'role', cat)?.actor ?? apt[0];
 }
 
 /** Exécute les Tests de REDÉMARRAGE d'une panne (MDG 12 l.329-348) via la personne au moteur — Test
@@ -2454,7 +2440,7 @@ function combattreSurLePont(get: Get, set: Set, scene: Scene, encounterId: strin
 }
 
 /** L'abordage du navire hostile `b` sur le pont : sa coque porte sa première vague d'abordage
- *  et son chef comme équipage exposé (MDG 14). */
+ *  et son chef comme équipage exposé (MDG 14), posés sur les cases libres de ses ponts quand elle en a (`freeTilesNear`). */
 function buildBoardingScene(coque: CoqueDuPont, b: SeaBoarding, wave: number, cat: Catalogue): Scene {
   const chef = b.chefRef ? 1 : 0;
   // Équipage EXPOSÉ de la coque ennemie = la vague (crew + chef).
@@ -2464,7 +2450,20 @@ function buildBoardingScene(coque: CoqueDuPont, b: SeaBoarding, wave: number, ca
     ...Array.from({ length: wave }, (_, i) => ({ creature: { id: b.crewRef }, pos: { x: 12, y: 3 + (i % 6) } })),
     ...(b.chefRef ? [{ creature: { id: b.chefRef }, pos: { x: 16, y: 6 } }] : []),
   ];
-  return sceneDuPont(coque, `Abordage — ${b.label}`, t('sv.boardingStart', { ship: b.label }), { id: 'enc-abordage', ennemis }, cat);
+  const scene = sceneDuPont(coque, `Abordage — ${b.label}`, t('sv.boardingStart', { ship: b.label }), { id: 'enc-abordage', ennemis }, cat);
+  const enJeu = sceneEnJeu(scene, cat);
+  const hostile = garanti(enJeu.entities.find((e) => e.id === idDAbordage(0)), b.shipRef, 'coque d’abordage');
+  const aBord = new Set([...provenanceDesNavires(enJeu, cat).cases].filter(([, id]) => id === hostile.id).map(([cle]) => cle));
+  if (!aBord.size) return scene;
+  const cases = freeTilesNear(enJeu, { combatants: [], zones: [] }, { ...hostile.pos, z: hostile.z ?? 0 }, crewIds.length, {}, aBord);
+  const places = new Map(crewIds.map((id, i) => [id, cases[i]]));
+  return {
+    ...scene,
+    entities: scene.entities.map((e) => {
+      const p = places.get(e.id);
+      return p ? { ...e, pos: { x: p.x, y: p.y }, ...(p.z ? { z: p.z } : {}) } : e;
+    }),
+  };
 }
 
 /** Ouvre l'abordage GÉNÉRIQUE dérivé de l'événement (`SeaBoarding`) sur le pont (`combattreSurLePont`).
@@ -2546,12 +2545,12 @@ function startSeaPursuit(get: Get, set: Set, b: SeaBoarding): void {
 }
 
 /** PORTEUR d'une décision de BORD (interpellation pirate, tribut) : celui qui mènerait la manœuvre —
- *  le meilleur à la barre (`helmSkill` soutenu), à défaut le premier vivant. La porte de choix exige un
+ *  le testeur d'office de la barre (`helmSkill`), à défaut le premier vivant. La porte de choix exige un
  *  porteur : sans lui, la fenêtre échoit au siège du monde, qui trancherait pour le siège d'un autre. */
 function seaDecider(get: Get): string {
   const party = get().party;
   const helm = helmSkill(get);
-  return partyAssisted(party, { skill: helm }, undefined, undefined, get().catalogue)?.actor.id ?? party.find((h) => !h.dead)?.id ?? '';
+  return testeurDOffice({ membres: party, sansSoutien: true }, { skill: helm }, 'decideur', get().catalogue)?.actor.id ?? party.find((h) => !h.dead)?.id ?? '';
 }
 
 /** NAVIRE HOSTILE en vue (op `navireHostile`) : il n'approche que s'il juge le navire de campagne vulnérable —
@@ -2825,28 +2824,24 @@ function plafondDeLaReparationDuGroupe(vessel: CampaignVessel, party: readonly C
 const CONSTRUCTION_DE_BATEAUX = 'construction-de-bateaux';
 
 /** LDB 12 l.187-200 ; MDG 13 l.641 ; MSRC 7 l.109 */
-export function reparateurDuGroupe(party: Combatant[], fluvial = false, cat: Catalogue = catalogueDuProcessus()): { actor: Combatant; ligne: LigneNommee } | null {
-  const voies = [
-    { spec: fluvial ? CONSTRUCTION_DE_BATEAUX : 'constructeur-de-navires', malus: 0 },
-    { spec: 'charpentier', malus: fluvial ? navigationFluviale(cat).permanentRepairCarpenterPenalty : reparationMaritime(cat).charpentierMalus },
+export function reparateurDuGroupe(party: Combatant[], fluvial = false, cat: Catalogue = catalogueDuProcessus()): ReparationDuGroupe | null {
+  const malus = fluvial ? navigationFluviale(cat).permanentRepairCarpenterPenalty : reparationMaritime(cat).charpentierMalus;
+  const voies: VoieDuTest[] = [
+    { test: { skill: { id: 'metier', spec: fluvial ? CONSTRUCTION_DE_BATEAUX : 'constructeur-de-navires' } } },
+    { test: { skill: { id: 'metier', spec: 'charpentier' } }, ...(malus ? { surLaCible: [{
+      label: t(fluvial ? 'fleuve.malusDuCharpentier' : 'sv.malusDuCharpentier'), famille: 'circonstance', value: malus,
+      ref: RULE_REF[fluvial ? 'reparer-des-bateaux' : 'reparer-les-navires'],
+    }] } : {}) },
   ];
-  const r = maxBy(voies.flatMap((voie) => {
-    const test = { skill: { id: 'metier', spec: voie.spec } };
-    const a = partyAssisted(party, test, undefined, undefined, cat);
-    return a ? [{ voie, test, a }] : [];
-  }), (x) => x.a.value + x.voie.malus);
-  if (!r) return null;
-  const { voie, test, a } = r.item;
-  const malus: ModLine[] = voie.malus ? [{
-    label: t(fluvial ? 'fleuve.malusDuCharpentier' : 'sv.malusDuCharpentier'), famille: 'circonstance', value: voie.malus,
-    ref: RULE_REF[fluvial ? 'reparer-des-bateaux' : 'reparer-les-navires'],
-  }] : [];
-  return { actor: a.actor, ligne: { test, valeur: a.value, soutien: a.support, ...(malus.length ? { surLaCible: malus } : {}) } };
+  return party.some((h) => voies.some((v) => peutTenter(h, v.test, cat))) ? { groupe: { membres: party }, test: voies } : null;
 }
 
+/** La réparation par le groupe : ses membres, et les Tests de Métier au choix. */
+type ReparationDuGroupe = { groupe: GroupeDuTest; test: VoieDuTest[]; monde?: never };
+
 type PorteurDeReparation =
-  | { actor: Combatant; monde?: never; ligne: LigneNommee }
-  | { monde: true; actor?: never; ligne: { test: RollRequest['test']; valeur: number } };
+  | ReparationDuGroupe
+  | { monde: true; groupe?: never; ligne: { test: RollRequest['test']; valeur: number } };
 
 function ouvrirUneReparation(
   get: Get, set: Set, titre: PlayerText, kind: GenreDEtape, porteur: PorteurDeReparation,
@@ -2855,7 +2850,7 @@ function ouvrirUneReparation(
   const icon = 'voyage/reparer' as const;
   const st = monoStep({
     ...porteur, id: idDansLaSequence(get, kind, 'test'), kind, icon,
-    label: composeRollLabel(porteur.actor, titre, porteur.ligne.test ?? {}, get().catalogue),
+    label: composeRollLabel(undefined, titre, porteur.monde ? porteur.ligne.test : {}, get().catalogue),
     difficulty: DIFFICULTE_PAR_DEFAUT, stake, meta,
   }, get().catalogue);
   if (!st) return;
@@ -2986,9 +2981,7 @@ function reparerEnCaleSeche(get: Get, set: Set, voie: VoieDeReparationFluviale):
     : stakeRef('voyage', 'fleuve-reparation-par-le-groupe', { values: valeurs }, s.catalogue);
   ouvrirUneReparation(get, set, t('fleuve.caleSeche'), TEST_DE_REPARATION_FLUVIALE, porteur, stake, {
     vesselUid, escale, plafondReparation: devis.plafond, tarifReparation: devis.tarif,
-    ...(porteur.monde ? { constructeur: porteur.ligne.valeur } : {
-      artisanId: porteur.actor.id, specialiteReparation: porteur.ligne.test?.skill?.spec,
-    }),
+    ...(porteur.monde ? { constructeur: porteur.ligne.valeur } : {}),
   });
 }
 
@@ -3468,11 +3461,14 @@ export const TABLES = {
     [TEST_DE_REPARATION_FLUVIALE]: (get, _set, step) => {
       if (!step.result) return;
       const s = get();
-      if (!chantierDeLaReparation(s, step, s.catalogue)) return { applique: [ligneDeTexte(t('fleuve.reparationInterrompue'))] };
+      // L'artisan est le testeur désigné, et sa spécialité le Test qu'il a pris : les dés de la réparation les portent.
+      const artisan = step.meta?.constructeur === undefined ? { artisanId: step.actorId, specialiteReparation: step.teste?.skill?.spec } : {};
+      const jete = { ...step, meta: { ...step.meta, ...artisan } };
+      if (!chantierDeLaReparation(s, jete, s.catalogue)) return { applique: [ligneDeTexte(t('fleuve.reparationInterrompue'))] };
       if (!step.result.success) return { applique: [ligneDeTexte(t('sv.reparationDuGroupeRatee'))] };
       const { permanentRepairWounds, permanentRepairHours } = navigationFluviale(s.catalogue);
       return { insert: desDeReparation(
-        step, { kind: DUREE_DE_REPARATION_FLUVIALE, tirage: permanentRepairHours },
+        jete, { kind: DUREE_DE_REPARATION_FLUVIALE, tirage: permanentRepairHours },
         { kind: DEGATS_DE_REPARATION_FLUVIALE, tirage: permanentRepairWounds, label: t('fleuve.reparationDegats') },
       ) };
     },
@@ -3535,7 +3531,7 @@ export const TABLES = {
       const success = step.result.success;
       const clocher = signalDuPortDArrivee(get) === 'clocher';
       const { party, catalogue } = get();
-      const best = partyAssisted(party, { skill: { id: 'orientation' } }, undefined, undefined, catalogue);
+      const best = testeurDOffice({ membres: party, sansSoutien: true }, { skill: { id: 'orientation' } }, 'role', catalogue);
       const dr = success && best ? lighthouseOrientationDR(best.actor, clocher, catalogue) : 0;
       patchSea(get, set, { lighthouseDR: dr });
       // MDG 13 l.335, l.351

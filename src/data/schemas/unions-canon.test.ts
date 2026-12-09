@@ -32,7 +32,7 @@ import { AVAILABILITIES, STAKE_FORMS, type Availability, type StakeForm, type Te
 import { availabilitySchema, harvestRaritySchema, stakeFormSchema } from './grammaire/valeurs';
 import { dispoPctAvailabilitySchema } from './grammaire/valeurs';
 import type { Rarity } from '../../engine/harvest';
-import { wallSideSchema } from './defs-scenes/communs';
+import { wallSideSchema } from './grammaire/arete';
 import { weatherIdSchema } from './defs/weather';
 import type { WallSide } from '../../noyau/monde/scene';
 import type { WallEdgeSide } from '../../engine/types';
@@ -81,13 +81,13 @@ describe('unions partagées moteur ⇄ schémas de donnée (#1440)', () => {
   });
 
   /**
-   * ARÊTE DE MUR — le canon est le SCHÉMA (`wallSideSchema`, `defs-scenes/communs.ts`) : `WallSide`
+   * ARÊTE DE MUR — le canon est le SCHÉMA (`wallSideSchema`, `grammaire/arete.ts`) : `WallSide`
    * (`noyau/monde/scene.ts`) et `WallEdgeSide` (`engine/types.ts`) en dérivent par `z.infer` (les deux `Eq`
    * ci-dessus).
    *
    * PÉRIMÈTRE MESURÉ (2026-08-26, scan sur 3438 fichiers) : la recopie que cette garde
    * ferme est celle de l'union COMPLÈTE — les 4 membres re-tapés ensemble, `recopieDeCanon({ nom:
-   * 'WALL_SIDES', membres, complet: true })`. Le foyer du canon est `defs-scenes/communs.ts`.
+   * 'WALL_SIDES', membres, complet: true })`. Le foyer du canon est `grammaire/arete.ts`.
    *
    * Le seuil GÉNÉRIQUE de `recopieDeCanon` (≥2 membres) ne convient PAS ici : il rapporte 102 sites, dont
    * 100 ne re-déclarent PAS l'union. Trois familles y coexistent : les SOUS-ENSEMBLES cardinaux `'N','E'`
@@ -100,7 +100,7 @@ describe('unions partagées moteur ⇄ schémas de donnée (#1440)', () => {
   it('l’arête de mur : l’union COMPLÈTE n’est re-tapée NULLE PART hors du canon', () => {
     const arete = {
       ...recopieDeCanon({ nom: 'WALL_SIDES', membres: wallSideSchema.options, complet: true }),
-      foyer: ['src/data/schemas/defs-scenes/communs.ts', ICI],
+      foyer: ['src/data/schemas/grammaire/arete.ts', ICI],
     };
     const corpus = corpusDesGardes();
     /** Un site = `fichier#déclaration` de premier niveau qui le porte (`declarationQuiPorte`, #2200). */
@@ -119,7 +119,7 @@ describe('unions partagées moteur ⇄ schémas de donnée (#1440)', () => {
    * `ref('weatherCondition')` (`defs-scenes/scene.ts`, #5493) : l'espace des conditions, que `npm run gen` émet aux
    * deux `_ids.generated.ts`, dérivés de la donnée, donc du foyer.
    * Restent, sur le vrai axe : le FOYER (le `z.enum` lui-même, `defs/weather.ts`, déclaré `foyer` comme
-   * `communs.ts` l'est pour l'arête) et les deux narrowings RAW de `stageExposureDifficulty` (EDOC 8 l.90, modéré
+   * `arete.ts` l'est pour l'arête) et les deux narrowings RAW de `stageExposureDifficulty` (EDOC 8 l.90, modéré
    * pluie/neige vs extrême diluvienne/blizzard) — un `case` sur une valeur DÉJÀ typée `Weather` n'est
    * pas une recopie de type, le compilateur le borne (même verdict que `wallEnds` ci-dessus).
    * Sous `complet`, `pluie`+`neige` ne suffisent pas : seule une vraie recopie des 6 rougit, une

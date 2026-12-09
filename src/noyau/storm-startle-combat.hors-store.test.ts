@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { startleOnStormAtCombatStart } from './combatFlow';
@@ -18,7 +19,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const mkMount = (id: string, traits: { id: string }[]): Combatant => combattantDeTest({
   id, label: id, kind: 'ennemi', characteristics: { 'capacite-de-combat': 30, endurance: 40 }, skills: [], talents: [],
   traits, conditions: [], activeEffects: [], liveTraits: [], weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
-  wounds: blessuresDeBase(10), advantage: 0, pos: { x: 0, y: 0 },
+  wounds: blessuresDeBase(10), advantage: elanFixe(0), pos: { x: 0, y: 0 },
 });
 
 function setup(weatherId: string, combatants: Combatant[]) {

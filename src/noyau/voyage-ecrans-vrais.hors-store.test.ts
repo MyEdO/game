@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { regle } from '../data/schemas/catalogue/catalogue';
 /**
  * #2533 — les écrans du voyage terrestre disent vrai : la halte nomme son lieu et joue l'Exposition sous
@@ -10,7 +11,7 @@ import { emptyScene, type Scene } from './monde/scene';
 import { avecRencontres } from './monde/encounterAuthoring';
 import type { MapRouteTrace, WorldMap } from './worldMap';
 import { campaignStart } from '../engine/clock';
-import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
+import { allumerLesEtapes, reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { setDesFixes, resetDesFixes } from '../engine/fixedDie';
 import { resetCadence } from '../engine/cadence';
 import { currentSeason } from '../engine/travelStages';
@@ -42,7 +43,7 @@ const set = (e: Ecrit) => banc.setState(e);
 const hero = (p: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
   id: 'h', label: 'Hilda', kind: 'heros',
   characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 },
-  wounds: blessuresDeBase(12), advantage: 0, conditions: [], skills: [], talents: [],
+  wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
   weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
   items: [], movement: 4, ...p,
 }) as Combatant);
@@ -125,7 +126,7 @@ describe('#2533 (1) — halte de voyage : le lieu de la ROUTE, la météo du JOU
   });
 
   it('Étapes allumées : la nuit joue l’Exposition sous la météo POSÉE du jour, pas sous celle de la scène de départ', () => {
-    reglerLaPartie('voyage-etapes', true);
+    allumerLesEtapes();
     setDesFixes(true);
     setup(map());
     get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
@@ -137,7 +138,7 @@ describe('#2533 (1) — halte de voyage : le lieu de la ROUTE, la météo du JOU
   });
 
   it('test opposé, Étapes allumées : beau temps posé sur la route, blizzard sur la scène de départ — aucune Exposition', () => {
-    reglerLaPartie('voyage-etapes', true);
+    allumerLesEtapes();
     setDesFixes(true);
     setup(map(), { id: 'blizzard' });
     get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
@@ -159,7 +160,7 @@ describe('#2533 (1) — halte de voyage : le lieu de la ROUTE, la météo du JOU
 
 describe('#2533 — interruption puis reprise à budget nul : le jour interrompu est FINI, la halte suit', () => {
   it('l’embuscade se joue sous la météo du jour ; la reprise clôt ce jour au log, puis la halte du soir', () => {
-    reglerLaPartie('voyage-etapes', true);
+    allumerLesEtapes();
     setDesFixes(true);
     setup(map({ km: 60, ...embuscadeDeRoute }));
     get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
@@ -186,7 +187,7 @@ describe('#2533 — interruption puis reprise à budget nul : le jour interrompu
 
 describe('#5493 — l’embuscade de voyage s’ouvre sous LA météo du lieu, repliée axe par axe', () => {
   it('scène de pluie sous un jour de pluie diluvienne : un seul temps, celui du jour ; la visibilité authorée tient', () => {
-    reglerLaPartie('voyage-etapes', true);
+    allumerLesEtapes();
     setDesFixes(true);
     setup(map({ km: 60, ...embuscadeDeRoute }), { id: 'pluie' }, [hero()], { id: 'brouillard' });
     get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
@@ -211,7 +212,7 @@ describe('#5493 — l’embuscade de voyage s’ouvre sous LA météo du lieu, r
 describe('#2533 — la reprise clôt le jour interrompu au log, avant toute halte (2026-10-09 01:51)', () => {
   /** Interruption à pied sous l'averse (6 h marchées), victoire simulée : rend le jour interrompu. */
   function jourInterrompu(): unknown {
-    reglerLaPartie('voyage-etapes', true);
+    allumerLesEtapes();
     setDesFixes(true);
     setup(map({ km: 60, ...embuscadeDeRoute }));
     get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
@@ -255,7 +256,7 @@ describe('#2533 — reprise d’un jour interrompu : le jour interrompu est FINI
   }
 
   it('transport (diligence), reprise le même jour : le jour interrompu entre au log, la journée neuve a sa météo', () => {
-    reglerLaPartie('voyage-etapes', true);
+    allumerLesEtapes();
     setup(map({ km: 200, modes: ['diligence', 'pied'], ...embuscadeDeRoute }));
     creditBourse(get, set, 'h', { gold: 5, silver: 0, brass: 0 });
     get().partirEnVoyage('r1', 'diligence', { classeId: 'exterieur', cadence: 'jourParJour' });
@@ -269,7 +270,7 @@ describe('#2533 — reprise d’un jour interrompu : le jour interrompu est FINI
   });
 
   it('à pied, nuit passée en scène puis reprise : une carte = un jour, la journée neuve a sa météo', () => {
-    reglerLaPartie('voyage-etapes', true);
+    allumerLesEtapes();
     setup(map({ km: 60, ...embuscadeDeRoute }));
     get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
     interromptPuisVainc();
@@ -304,8 +305,8 @@ describe('#2533 — Plein air réussi dispense la nuit de son Exposition (EDOC 0
   /** Deux Étapes sur 40 km : le premier jour (24 km) passe le seuil de la seconde, et clôt la première avant la halte, chaque
    *  Météo d'Étape posée sur la pluie diluvienne. EDOC 08 l.9, l.90 */
   function journeeSousLAverse(issue: number): string[] {
-    reglerLaPartie('voyage-etapes', true);
     reglerLaPartie('voyage-attraper-froid', true);
+    allumerLesEtapes();
     setDesFixes(true);
     setup(map({ km: 40, etapes: 2, provenances: { etapes: { maison: 'Banc du Plein air.' } } }), undefined, [hero({ travelRole: { activityId: 'plein-air' } })]);
     get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });

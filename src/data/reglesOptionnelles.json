@@ -182,6 +182,7 @@
     "default": 10,
     "min": 1,
     "max": 20,
+    "coeur": "4e",
     "hint": "Limiter les Avantages : valeur maximale d’Avantage qu’un combattant peut accumuler."
   },
   {
@@ -196,6 +197,7 @@
     "group": "Combat",
     "kind": "flag",
     "default": false,
+    "coeur": "4e",
     "hint": "L’Avantage d’un combattant ne peut dépasser son Bonus d’Initiative (plafond par combattant). Prime sur le plafond fixe ci-dessus."
   },
   {
@@ -312,6 +314,7 @@
     "group": "Combat",
     "kind": "flag",
     "default": false,
+    "coeur": "4e",
     "hint": "Avec cette option, les héros et leurs alliés alimentent une réserve d’Avantage commune, et les combattants hostiles ou neutres en alimentent une autre. En fin de Round, le camp le plus nombreux gagne 1 Avantage, pris à l’autre camp s’il lui en reste. Un combattant avec Coude-à-coude compte pour deux. Ce gain remplace la décroissance et le Surnombre du Livre de base. Les Talents et Traits qui ont une variante dans Aux Armes utilisent cette variante, indiquée dans le Compendium. Par défaut, chaque combattant conserve sa propre réserve."
   },
   {
@@ -1864,6 +1867,19 @@
       "libre": "Libre"
     },
     "hint": "« à moins qu’il ne souhaite se suspendre d’abord, ce qui réduira la hauteur de chute à 2 mètres » (EDO 01 l.231). En combat, « Descente facile » fait payer en Mouvement à demi-vitesse la hauteur que la suspension vous épargne (LDB 15 l.55 et l.57). Avec « Libre », la suspension ne coûte rien de plus que le pas."
+  },
+  {
+    "id": "valeur-px-par-point-de-puissance",
+    "type": "reglesOptionnelles",
+    "label": "PX par point de Puissance",
+    "ref": "ADE II 08 l.34",
+    "group": "Combat",
+    "kind": "param",
+    "default": 10,
+    "min": 1,
+    "max": 100,
+    "hint": "Valeur d’un combattant : chaque point de Puissance de son profil vaut ce nombre de PX, comptés avec ses PX investis et la valeur de son équipement en couronnes.",
+    "maison": "ADE II 08 l.34 chiffre la Puissance d’une armée, jamais son prix en PX : la valeur d’un point de Puissance est une valeur maison, révisable jusqu’à la revue du module (#6552) ; le générateur de rencontres la confronte au danger mesuré (#6553)."
   },
   {
     "id": "chute-tombant-non-debout",

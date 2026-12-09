@@ -3,6 +3,7 @@
  * Ce qui DÉCLENCHE lit ce que l'observateur PERÇOIT ; ce qui S'APPLIQUE à un membre lit son APPARTENANCE.
  * Fiches fabriquées ; les entrées de donnée sont choisies par leur forme, jamais par leur nom.
  */
+import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import {
   vise, sousPeur, indiceDePeur, isAfflictionActive, targetedTrigger, targetCausedSourcesFor, psychImmuneToFrom,
@@ -17,7 +18,7 @@ import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 
 const mk = (id: string, o: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
-  id, label: id, kind: 'ennemi', advantage: 0, conditions: [], characteristics: {} as never, psychState: [], psychTraits: [],
+  id, label: id, kind: 'ennemi', advantage: elanFixe(0), conditions: [], characteristics: {} as never, psychState: [], psychTraits: [],
   groups: [], weapons: [], armour: {} as never, skills: [], talents: [], movement: 4, wounds: blessuresDeBase(10), ...o,
 }) as Combatant);
 

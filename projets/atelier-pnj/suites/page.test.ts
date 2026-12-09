@@ -19,6 +19,7 @@ import {
   type SceneEntity,
 } from '../../../src/noyau';
 import { brouillonDuPJ, ficheDIndividuNomme, profilsDuBestiaire } from '../atelier';
+import { composerLeJeu } from '../../../src/hote/catalogue';
 import { t } from '../../../src/i18n';
 import { CLE_DU_STOCKAGE, REFUS_DE_LA_VERSION_1 } from '../mesPnj';
 import {
@@ -42,10 +43,13 @@ const profils = profilsDuBestiaire();
 /** Un profil du bestiaire dont l'apparence désigne une espèce du catalogue ouverte à des carrières, et cette espèce. */
 const [profilDEspece, especeDuProfil] = profils.flatMap((p) => {
   const cle = entreeDe('creatures', p.id, cat)?.appearance?.species;
-  const sp = especesOffertes(newDraft(0)).find((s) => s.id === cle || s.refChar === cle);
+  const sp = especesOffertes(newDraft(0), cat).find((s) => s.id === cle || s.refChar === cle);
   return sp && careersForSpecies(sp, false, cat).length > 1 ? [[p.id, sp] as const] : [];
 })[0];
 const [premiere, suivante] = careersForSpecies(especeDuProfil, false, cat);
+/** Les espèces que l'atelier offre au-delà de celles qu'offre une composition sans règle maison. */
+const sansRegle = new Set(especesOffertes(newDraft(0), composerLeJeu({ regles: {} })).map((sp) => sp.id));
+const peuplesDuBestiaire = especesOffertes(newDraft(0), cat).filter((sp) => !sansRegle.has(sp.id));
 
 beforeEach(() => localStorage.clear());
 
@@ -86,7 +90,40 @@ describe('la page de l’atelier écrit l’entité et montre la fiche du noyau'
     expect(cles(racine, 'carriere')).toHaveLength(careersForSpecies(especeDuProfil, true, cat).length);
   });
 
-  it('façon PJ : la fiche du brouillon de création, re-tirée sur une graine neuve sous le nom fixé', () => {
+  it('façon PJ, la troupe aux profils variés : chaque membre la fiche d’un brouillon neuf tiré sur sa graine, portée au Niveau du parcours (#6606)', () => {
+    let graine = 10;
+    const racine = page(undefined, () => graine++);
+    presser(racine, 'mode', 'heros');
+    choisir(racine, 'espece', especeDuProfil.id);
+    choisir(racine, 'carriere', premiere.id);
+    choisir(racine, 'niveau', '2');
+    const premiereGraine = graine;
+    garderEnTroupe(racine, 3);
+    const graines = [premiereGraine, premiereGraine + 1, premiereGraine + 2];
+    const fiches = graines.map((g) => ficheDeHerosDuBrouillon(brouillonDuPJ(especeDuProfil.id, premiere.id, g), { [premiere.id]: 2 }, cat));
+    expect(new Set(fiches.map((f) => JSON.stringify(f))).size, 'trois graines, trois fiches').toBe(3);
+    expect(gardes().map((p) => [p.entite.heros, p.brouillon?.seed])).toEqual(fiches.map((f, k) => [f, graines[k]]));
+  });
+
+  it('façon PJ, l’atelier offre au-delà des espèces sans règle maison exactement les peuples du bestiaire (#6606)', () => {
+    expect(peuplesDuBestiaire.length).toBeGreaterThan(0);
+    expect(peuplesDuBestiaire.map((sp) => sp.gatedByRule?.id)).toEqual(peuplesDuBestiaire.map(() => 'creation-peuples-du-bestiaire'));
+  });
+
+  it.each(peuplesDuBestiaire.map((sp) => [sp.id]))(
+    'façon PJ, le peuple du bestiaire %s : offert, sa fiche celle de son brouillon au Niveau 1 de sa première carrière (#6606)', (id) => {
+      const racine = page();
+      presser(racine, 'mode', 'heros');
+      expect(cles(racine, 'espece')).toEqual(especesOffertes(newDraft(0), cat).map((sp) => sp.id));
+      choisir(racine, 'espece', id);
+      const carriere = cles(racine, 'carriere')[0];
+      choisir(racine, 'carriere', carriere);
+      const ent: SceneEntity = { id: 'pnj-0', kind: 'personnage', pos: POS, heros: ficheDeHerosDuBrouillon(brouillonDuPJ(id, carriere, 0), { [carriere]: 1 }, cat) };
+      montreLaFiche(racine, ent);
+      expect(ecrite(racine)).toEqual(auNomDuNoyau(ent));
+    });
+
+  it('façon PJ : la fiche du brouillon de création, re-tirée sur une graine neuve sous un nom neuf, le gardé intact', () => {
     const racine = page();
     presser(racine, 'mode', 'heros');
     choisir(racine, 'espece', especeDuProfil.id);
@@ -97,9 +134,10 @@ describe('la page de l’atelier écrit l’entité et montre la fiche du noyau'
     const garde = ecrite(racine);
     expect(garde).toEqual(auNomDuNoyau(ent));
     presser(racine, 'retirer');
-    const retire: SceneEntity = { id: 'pnj-1', kind: 'personnage', pos: POS, label: garde.label, heros: heros(1) };
+    const retire: SceneEntity = { id: 'pnj-1', kind: 'personnage', pos: POS, heros: heros(1) };
     montreLaFiche(racine, retire);
-    expect(ecrite(racine)).toEqual(retire);
+    expect(ecrite(racine)).toEqual(auNomDuNoyau(retire));
+    expect(gardes()[0].entite).toEqual(garde);
   });
 
   it('« Varier au hasard » se ferme, sa raison dite, sur la fiche d’un individu nommé ; s’offre sur une autre (LDB 77 l.85, MyEdO/game#5883)', () => {
@@ -151,6 +189,7 @@ describe('Mes PNJ', () => {
     presser(racine, 'garder');
     expect(gardes().map((p) => p.entite.creature?.id)).toEqual([profils[0].id, profils[1].id]);
     expect(new Set(gardes().map((p) => p.entite.id)).size).toBe(2);
+    expect(gardes().map((p) => p.entite.label)).toEqual(gardes().map(({ entite: { label: _l, ...anonyme } }) => ficheDuNoyau(anonyme).nom));
     presser(racine, 'ouvrir');
     choisir(racine, 'nom', 'Nom de test');
     presser(racine, 'garder');
@@ -180,6 +219,7 @@ describe('Mes PNJ', () => {
     expect(racine.querySelector('.mes-pnj [data-rencontre="Rencontre de test"] .garde')).not.toBeNull();
     presser(racine, 'ouvrir');
     montreLaFiche(racine, garde[0].entite);
+    presser(racine, 'onglet', 'identite');
     expect(racine.querySelector<HTMLTextAreaElement>('[data-a="notes"]')!.value).toBe('Note de test');
     presser(racine, 'supprimer');
     expect(gardes()).toEqual(garde);

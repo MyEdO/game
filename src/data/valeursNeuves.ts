@@ -62,6 +62,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'hiddenFromFoes': return { kind: 'hiddenFromFoes' };
     case 'engaged': return { kind: 'engaged' };
     case 'aBougeOuAgi': return { kind: 'aBougeOuAgi' };
+    case 'elanEnJeu': return { kind: 'elanEnJeu' };
     case 'horsDeSonTerrain': return { kind: 'horsDeSonTerrain' };
     case 'allieAuContact': return cond.kind === 'allieAuContact' ? cond : { kind: 'allieAuContact', tel: CONDITION_TOUJOURS };
     case 'crewTest': return { kind: 'crewTest' };
@@ -114,8 +115,11 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'interlude': return { kind };
     case 'dirigeant': return cond.kind === kind ? cond : { kind };
     case 'mecene': return cond.kind === kind ? cond : { kind };
+    case 'mouvementDuGroupe': return cond.kind === kind ? cond : { kind, op: '<=', value: 3 };
+    case 'groupeEnSelle': return { kind };
     case 'faveurDue': return cond.kind === kind ? cond : { kind, niveaux: ['majeure'] };
     case 'gereUneEntreprise': return cond.kind === kind ? cond : { kind };
+    case 'devoirDIntermede': return { kind };
     case 'blocus': return cond.kind === kind ? cond : { kind };
     case 'jungle': return cond.kind === kind ? cond : { kind };
     case 'regle': {

@@ -2,14 +2,14 @@
  * La galerie des décors (#6457) : chaque décor du catalogue posé au cap S et au cap E, chaque pièce de chaque apparence
  * d'arête au milieu de son mur, en coin, chaque terrain en plaque, et chaque navire à plan des ponts (#6461) aux caps S
  * et N, en blocs, le gabarit de sa coque, et sous son dessin s'il en a un, le cadre exact de ce dessin
- * (`cadreDeLaCoque`) à son libellé, et chaque véhicule entier dessiné (#6491) aux quatre caps ; chacun sur une petite scène que la projection rend comme en jeu
+ * (`cadreDeLaCoque`) à son libellé, et chaque véhicule (#6491) et engin de siège (#6522) entier dessiné aux quatre caps ; chacun sur une petite scène que la projection rend comme en jeu
  * (`terrainDeLaScene`), avec ce qui n'y porte pas encore de dessin. Montée par `hotes/pions/galerieDesDecors.ts`.
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { NOM_DE_LA_PIECE } from '../data/schemas/defs/structureAppearance';
 import { collectionDuCatalogue, entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { coqueDesPonts } from '../data/schemas/grammaire/carte-ascii';
-import { cadreDeLaCoque, cadreDuVehicule } from '../data/schemas/grammaire/svg';
+import { cadreDeLaCoque, cadreDeLEmpreinte } from '../data/schemas/grammaire/svg';
 import {
   emptyScene,
   facesDuDecor,
@@ -33,7 +33,7 @@ export interface VignetteDeLaGalerie {
 
 /** Une section de la galerie des décors : ses groupes de vignettes sous leur titre. */
 export interface SectionDesDecors {
-  readonly id: 'decors' | 'aretes' | 'terrains' | 'navires' | 'vehicules';
+  readonly id: 'decors' | 'aretes' | 'terrains' | 'navires' | 'vehicules' | 'engins';
   readonly titre: string;
   readonly groupes: readonly { readonly titre: string; readonly vignettes: readonly VignetteDeLaGalerie[] }[];
 }
@@ -102,10 +102,10 @@ function plateauDuNavire(id: string, w: number, h: number, cap: 'S' | 'N', gabar
   return gabarit ? { ...terrain, coques: [], cases: terrain.cases.map((c) => c && { ...c, piedM: 0 }) } : terrain;
 }
 
-/** Le véhicule `fiche`, d'empreinte `empreinte` cases de côté, dessiné entier (`VehicleData.vues`) au cap `cap` au milieu
- *  d'une scène qui contient son empreinte et une case autour : son dessin posé comme une coque terrestre
+/** Le corps `fiche` (véhicule ou engin de siège), d'empreinte `empreinte` cases de côté, dessiné entier (`vues`) au cap
+ *  `cap` au milieu d'une scène qui contient son empreinte et une case autour : son dessin posé comme une coque terrestre
  *  (`TerrainEnVue.coques`), au sol, sous le centre de son empreinte. */
-function plateauDuVehicule(fiche: EntreeDuDataset<'vehicles'>, empreinte: number, cap: 'S' | 'E' | 'N' | 'O'): TerrainEnVue {
+function plateauDuCorps(fiche: EntreeDuDataset<'vehicles' | 'siegeEngines'>, empreinte: number, cap: 'S' | 'E' | 'N' | 'O'): TerrainEnVue {
   const terrain = terrainDeLaScene(scene(`${fiche.id}-${cap}`, empreinte + 2, empreinte + 2));
   const centre = 1 + (empreinte - 1) / 2;
   return { ...terrain, coques: [{ id: fiche.id, centre: [centre, centre], hM: 0, fond: [1, 1], dessin: vueAuCap(fiche.vues, cap)! }], parLeMonde: [fiche.id] };
@@ -132,19 +132,23 @@ export function sectionsDesDecors(cat = catalogueDuProcessus()): SectionDesDecor
     const plateaux = (gabarit: boolean) => (['S', 'N'] as const).map((cap) => plateauDuNavire(id, coque.w, coque.h, cap, gabarit, cat));
     return [{ id, libelle: `${label} · coque au viewBox « ${x} ${y} ${largeur} ${hauteur} »`, plateaux: [...plateaux(true), ...(fiche.dessins ? plateaux(false) : [])], sansDessin: !fiche.dessins }];
   });
-  const vehicules = collectionDuCatalogue('vehicles', cat).map((v): VignetteDeLaGalerie => {
-    const empreinte = v.hull?.footprint ?? 1;
-    const { x, y, largeur, hauteur } = cadreDuVehicule(empreinte);
+  const corps = (fiche: EntreeDuDataset<'vehicles' | 'siegeEngines'>, empreinte: number): VignetteDeLaGalerie => {
+    const { x, y, largeur, hauteur } = cadreDeLEmpreinte(empreinte);
     return {
-      id: v.id, libelle: `${v.label} · viewBox « ${x} ${y} ${largeur} ${hauteur} »`, sansDessin: !v.vues,
-      plateaux: v.vues ? (['S', 'E', 'N', 'O'] as const).map((cap) => plateauDuVehicule(v, empreinte, cap)) : [],
+      id: fiche.id, libelle: `${fiche.label} · viewBox « ${x} ${y} ${largeur} ${hauteur} »`, sansDessin: !fiche.vues,
+      plateaux: fiche.vues ? (['S', 'E', 'N', 'O'] as const).map((cap) => plateauDuCorps(fiche, empreinte, cap)) : [],
     };
-  });
+  };
+  const vehicules = collectionDuCatalogue('vehicles', cat).map((v) => corps(v, v.hull?.footprint ?? 1));
+  const engins = collectionDuCatalogue('siegeEngines', cat).map((e) => corps(e, e.siegeFootprint ?? 1));
+  const dessinesOuNon = (vignettes: VignetteDeLaGalerie[]) =>
+    [{ titre: 'Dessinés aux caps S, E, N et O', vignettes: vignettes.filter((v) => !v.sansDessin) }, { titre: 'Sans dessin', vignettes: vignettes.filter((v) => v.sansDessin) }].filter((g) => g.vignettes.length);
   return [
     { id: 'decors', titre: 'Décors', groupes: [{ titre: 'Dessinés', vignettes: decors.filter((d) => !d.sansDessin) }, { titre: 'Sans dessin', vignettes: decors.filter((d) => d.sansDessin) }].filter((g) => g.vignettes.length) },
     { id: 'aretes', titre: 'Murs, portes et clôtures', groupes: aretes },
     { id: 'terrains', titre: 'Terrains', groupes: [{ titre: 'Motif dessiné', vignettes: terrains.filter((t) => !t.sansDessin) }, { titre: 'Tracé du plateau', vignettes: terrains.filter((t) => t.sansDessin) }].filter((g) => g.vignettes.length) },
     { id: 'navires', titre: 'Navires', groupes: [{ titre: 'Coques aux caps S et N, en blocs puis dessinées', vignettes: navires }] },
-    { id: 'vehicules', titre: 'Véhicules', groupes: [{ titre: 'Dessinés aux caps S, E, N et O', vignettes: vehicules.filter((v) => !v.sansDessin) }, { titre: 'Sans dessin', vignettes: vehicules.filter((v) => v.sansDessin) }].filter((g) => g.vignettes.length) },
+    { id: 'vehicules', titre: 'Véhicules', groupes: dessinesOuNon(vehicules) },
+    { id: 'engins', titre: 'Engins de siège', groupes: dessinesOuNon(engins) },
   ];
 }

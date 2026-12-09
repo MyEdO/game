@@ -218,12 +218,20 @@ export function verdictApprentissage(c: Combatant, spell: SpellData, cat: Catalo
  */
 export function spellCost(c: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus()): number | null {
   if (verdictApprentissage(c, spell, cat) !== 'eligible') return null;
+  return prixDuSort(c, spell, c.spells ?? [], cat);
+}
+
+/** Le prix en PX de `spell` pour `c` quand il connaît déjà les sorts `connus`, dans l'ordre d'achat (bandes de la Magie
+ *  mineure, prises du Chaos) ; `null` sans Talent qui l'ouvre (`eligibleTalent`). Le barème est celui de `spellCost`. */
+export function prixDuSort(c: Combatant, spell: SpellData, connus: readonly string[], cat: Catalogue = catalogueDuProcessus()): number | null {
+  const talent = eligibleTalent(c, spell, cat);
+  if (!talent) return null;
   if (spell.ritual) return ritualReduction(c, spell, cat)?.xp ?? spell.ritual.xp;
-  const talent = eligibleTalent(c, spell, cat)!;
   const fam = talent.kind;
   if (fam === 'beni') return 0;
-  if (fam === 'chaos') return sortsDesPrises(c, cat) < talent.niveau ? 0 : 100;
-  const known = knownCount(c, fam, cat);
+  const avecLesConnus: Combatant = { ...c, spells: [...connus] };
+  if (fam === 'chaos') return sortsDesPrises(avecLesConnus, cat) < talent.niveau ? 0 : 100;
+  const known = knownCount(avecLesConnus, fam, cat);
   if (fam === 'mineure') {
     const band = Math.max(1, bonus(effectiveChar(c, 'force-mentale', cat)));
     if (known < band) return 0; // inclus au Talent (LDB 10 l.714)

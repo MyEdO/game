@@ -46,9 +46,9 @@ const SITES: readonly { fichier: string; texte: string; role: string }[] = [
   { fichier: 'engine/grid.ts', texte: 'export const casesDansLaPortee = (metres: number, metresPerTile: number): number => (metres <= 0 ? 0 : Math.max(1, Math.floor(metres / metresPerTile)));', role: 'PORTÉE sans dépassement (sort, Allonge, Dissipation, poussée, téléport, budget de Marche, Vol, portée de Charge, Fuite) → cases (arrondi bas, plancher 1, 0 à 0 m)' },
   { fichier: 'engine/grid.ts', texte: 'export const casesDansLaPorteeSansPlancher = (metres: number, metresPerTile: number): number => Math.max(0, Math.floor(metres / metresPerTile));', role: 'PORTÉE STRICTE (gabarit d’un sort de zone, Course, saut, repoussement de Perturbante) → cases (arrondi bas, plancher 0)' },
   { fichier: 'engine/grid.ts', texte: 'export const porteeEnCases = (metres: number, metresPerTile: number): number => Math.max(1, Math.ceil(metres / metresPerTile));', role: 'SEUIL « au moins » (Avantage de Charge) et PORTÉE d’une aura/d’un effet d’aire → cases (arrondi haut, plancher 1)' },
-  { fichier: 'noyau/combatFlow.ts', texte: 'const tiles = Math.max(1, Math.round(2 / sceneMetresPerTile(get().scene)));', role: 'recul de 2 m d’une règle RAW → cases' },
+  { fichier: 'noyau/combat/porteBouclier.ts', texte: 'export const casesDeLaPoussee = (scene: Scene | null): number => Math.max(1, Math.round(METRES_DE_LA_POUSSEE / sceneMetresPerTile(scene)));', role: 'recul de 2 m de la poussée au bouclier → cases' },
   { fichier: 'engine/movement.ts', texte: 'return Math.ceil((2 * Math.max(0, metres)) / metresPerTile);', role: 'coût d’ESCALADE (mètres de dénivelé) → budget de Marche en cases' },
-  { fichier: 'engine/scatter.ts', texte: 'const distTiles = Math.max(0, Math.round(distM / metresPerTile));', role: 'DISPERSION d’un tir (mètres) → cases' },
+  { fichier: 'engine/scatter.ts', texte: 'const distTiles = Math.max(0, Math.round(distanceM / metresPerTile));', role: 'DISPERSION d’un tir (mètres) → cases' },
   { fichier: 'noyau/monde/relief.ts', texte: 'return Math.abs(hA - hB) / metresPerTile;', role: 'PENTE : dénivelé métrique rapporté au pas de grille' },
 
   // ── LE MONDE NAVAL (portées de coque, en mètres au RAW)
@@ -56,7 +56,7 @@ const SITES: readonly { fichier: string; texte: string; role: string }[] = [
 
   // ── L'ARCHITECTURE et le RENDU
   { fichier: 'noyau/sceneEdit.ts', texte: 'return Math.max(1, Math.floor(ROOF_GABLE_SPAN_MAX_M / sceneMetresPerTile(scene)));', role: 'PORTÉE maximale d’un pignon (m) → cases' },
-  { fichier: 'noyau/monde/volume/toits.ts', texte: 'const eave = { overhang: (def.eaveOverhangM ?? 0) / sceneMetresPerTile(scene), fasciaDrop: def.fasciaDropM ?? 0 };', role: 'DÉBORD du soffite (m, `materials.json`) → cases' },
+  { fichier: 'noyau/monde/volume/toits.ts', texte: 'overhang: (def.eaveOverhangM ?? 0) / sceneMetresPerTile(scene),', role: 'DÉBORD du soffite (m, `materials.json`) → cases' },
 ];
 
 describe('échelle de la scène — les sites de traduction mètres ⇄ cases sont NOMMÉS', () => {

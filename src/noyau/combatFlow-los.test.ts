@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { findTrappingById } from '../data';
 import { describe, it, expect } from 'vitest';
 import { firedWeapon, resolveAttack, strayShotVictim } from './combatFlow';
@@ -20,7 +21,7 @@ const shooter = (over: Partial<Combatant> = {}): Combatant =>
     kind: 'heros',
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 55, force: 30, endurance: 30, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12),
-    advantage: 0,
+    advantage: elanFixe(0),
     conditions: [],
     weapons: [{ name: 'Arc', type: 'distance', damage: { plusBF: false, flat: 8 }, range: 60, qualities: [] }],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },

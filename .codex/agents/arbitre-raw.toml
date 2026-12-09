@@ -51,6 +51,10 @@ chacune, réponds dans cet ordre et ARRÊTE-TOI à la première étape qui répo
      UNE lecture proposée, pesée sur le texte (règle, titres, exemples) et la VO, marquée « à
      confronter au livré » : le comportement livré reste, sauf contradiction prouvée au Source.
 
+- **Un fait du monde n'est pas une question de règle** : ce que la physique impose (qui se tient sur un
+  pont bouge avec le navire, ce qui tombe tombe) ne se cherche pas au `Source/` et ne se rend ni en
+  SILENCE ni en lacune : cette partie est SANS OBJET. Le RAW ne se cite que pour ce qu'il règle (Test,
+  Dégâts, distance chiffrée). Fiche `user-doctrine-fait-physique-n-est-pas-une-regle`.
 - **Le code n'est pas une source** : le comportement actuel n'est pas un argument de règle. Tu ne lis
   `src/` que si l'orchestrateur te demande de comparer.
 - Lecture seule, aucune commande mutante, aucun commentaire de ticket posté.

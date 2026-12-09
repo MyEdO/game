@@ -24,6 +24,7 @@ import { narratifDuPaquet } from '../monde/registreDesScenes';
 import { combattantsReecrits } from '../combattantsDeLEtat';
 import { refusDeLEntrepriseDeDepart } from '../entreprises';
 import { elaguerLePersiste, rienDElague, type RetraitsDElagage } from './elagage';
+import { sequenceRelue } from '../tavernFlow';
 import { FORMAT_SAVE } from './formats.generated';
 import {
   exigerUnRefus,
@@ -40,6 +41,7 @@ import { cleDuNoeud, refDeLieuEtatSchema, type RefDeLieu } from '../../data/sche
 import { compagnieDeDepartSchema, tenantDeFactionSchema } from '../../data/schemas/grammaire/faction';
 import { refs } from '../../data/schemas/grammaire/ref';
 import { statutSchema } from '../../data/schemas/grammaire/valeurs';
+import { champsDeSourceNeuve } from '../../data/schemas/grammaire/mecanique';
 import { noeudDe } from '../../engine/factions';
 import { BUTS_DE_CAMPAGNE } from '../../engine/journal';
 import { fautesDImbrication } from '../../data/schemas/defs-scenes/worldmap';
@@ -328,10 +330,10 @@ const entrepriseSchema = z.strictObject({
   relevesDeStatut: z.array(z.strictObject({ source: z.string().min(1).optional(), standing: z.int().refine((n) => n !== 0), jusqua: z.enum(['cloture', 'aventure', 'durable']) })).min(1).optional(),
   dernieresPrises: z.array(z.string().min(1)).min(1).optional(),
   sourcesInventees: z.array(z.strictObject({
-    id: z.string().min(1), tests: z.array(z.strictObject({ skill: z.strictObject({ id: z.string().min(1), spec: z.string().min(1).optional() }) })).min(1), statut: statutSchema, label: z.string().min(1).optional(),
+    id: z.string().min(1), tests: champsDeSourceNeuve.tests, statut: statutSchema, label: z.string().min(1).optional(),
     jusqua: z.enum(['cloture', 'aventure']).optional(), heroId: z.string().min(1).optional(),
   })).min(1).optional(),
-  modDeGain: z.int().optional(),
+  modDeGain: z.strictObject({ mod: z.int(), rangee: z.string().min(1) }).optional(),
   suites: z.array(z.union([
     z.strictObject({ rangee: z.string().min(1), heroId: z.string().min(1), quand: z.literal('interludeSuivant'), duTireur: z.literal(true).optional() }),
     z.strictObject({ rangee: z.string().min(1), apres: z.string().min(1) }),
@@ -352,7 +354,7 @@ function entreprisesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
     .filter((sv) => entreeDe('lieuxServices', sv.kind.id, cat)?.niveaux?.some((n) => n.credit))
     .map((sv) => cleDuNoeud({ lieu: p.id, etablissement: sv.id }))));
   return Object.entries(data.entreprises ?? {}).some(([cle, e]) => {
-    const lue = entrepriseSchema.safeParse(e);
+    const lue = parserSousCatalogue(entrepriseSchema, e, cat);
     return !aCredit.has(cle) || !lue.success || suitesRefusees(lue.data, cat);
   });
 }
@@ -527,7 +529,7 @@ function elaguerSave(save: SaveGame, cat: Catalogue): { save: SaveGame; retraits
   const { regles, porteurs, retraits } = elaguerLePersiste({ regles: save.rules ?? {}, porteurs: portes }, cat);
   let rang = 0;
   const elagues = combattantsReecrits(save.data, () => porteurs[rang++], () => true);
-  return { save: { ...save, rules: regles, data: { ...save.data, ...elagues } }, retraits };
+  return { save: { ...save, rules: regles, data: { ...save.data, ...elagues, ...(save.data.sequence ? { sequence: sequenceRelue(save.data.sequence) } : {}) } }, retraits };
 }
 
 /** Une save chargée : l'état de jeu à ouvrir (`creerPartie`), ses règles maison, la graine de la partie qui l'ouvre

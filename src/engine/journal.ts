@@ -224,8 +224,9 @@ export type EntreeDuJournal = HabitCommun & (
   /** Un état tenu par un lieu qui change (`EtatDeJeu.ruinesAnnoncees`, `blocus`, `jungle`) ; `n`, les Déforestations encore
    *  dues. Lustria 87 l.15, l.75, l.91 */
   | { sorte: 'etatDuLieu'; etat: EtatDuLieuJournalise; lieu: PlayerText; n?: number }
-  /** Une Faveur due par le héros `nom` acquittée envers `owedTo` (`acquitterLaFaveur`). LDB 23 l.147-149 ; Lustria 87 l.83 */
-  | { sorte: 'faveurAcquittee'; nom: PlayerText; level: FavorLevel; owedTo: PlayerText }
+  /** Une Faveur due par le héros `nom` envers `owedTo` acquittée (`acquitterLaFaveur`), ou rabaissée au niveau `level`
+   *  (`rabaisserLaFaveur`). LDB 23 l.147-149 ; Lustria 87 l.83 ; ADE3 16 l.31 */
+  | { sorte: 'faveurAcquittee' | 'faveurRabaissee'; nom: PlayerText; level: FavorLevel; owedTo: PlayerText }
   | { sorte: 'peur'; porteur: PlayerText; source: PlayerText; cumul: number; indice: number }
   | { sorte: 'qualiteJugee'; evaluateur: PlayerText; lot: PlayerText; qualite: PlayerText }
   | { sorte: 'etenduEchoue'; etendu: 'dissipation' | 'degagement'; objet: PlayerText }

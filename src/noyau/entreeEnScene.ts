@@ -1,6 +1,6 @@
 /** Entrée en scène : partie neuve (`lancerLaScene`, `chargerLeProjet`), changement de scène (`quitterLaScene`) et entrée
  *  dans une scène construite en gardant le monde (`entrerDansLaScene`). */
-import { registerScene, sceneDuRegistre } from './monde/registreDesScenes';
+import { registerScene, sceneAuteurDuRegistre, sceneDuRegistre } from './monde/registreDesScenes';
 import { rectJouable, startOf } from './monde/scene';
 import { findFreeTile } from './monde/combatGeometry';
 import { spawnFacing } from './monde/exploreNav';
@@ -19,7 +19,7 @@ import { suspendActiveCascade, dropSceneEntrySteps, dropBattleSequences, resumeS
 import { cloreLeCombatQuitte } from './combatFlow';
 import * as partyFlow from './partyFlow';
 import { premierJeuDuGroupePourLaDestinee } from './successionDeDestinee';
-import { captureMutation, applyMutation as applySceneMutation } from './monde/sceneInstance';
+import { mutationDeLaScene, sceneDeLaMutation } from './monde/sceneInstance';
 import { resetFields } from './stateFields';
 import { TIME_COST } from '../engine/timeCost';
 import { campaignStart, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
@@ -170,7 +170,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       dropSceneEntrySteps(get, set);
       // Persistance d'INSTANCE de scène (#707) : capture le delta de la scène qu'on QUITTE (entités
       // retirées — décor consommé, PNJ tué par `removeEntity`/réconciliation de combat — et flags
-      // runtime de portes/structures/tuiles) vs son document authored, puis applique l'instance stockée
+      // runtime de portes/structures/tuiles) vs sa base aux poses de ses navires (`mutationDeLaScene`), puis applique l'instance stockée
       // de la scène CIBLE (si déjà visitée) au clone frais ci-dessous — SEULE couture, aucun site de
       // mutation (`removeEntity`, `setDoorOpen`…) n'est instrumenté.
       // Le GROUPE quitte la scène : plus personne du groupe n'y tient de place (une scène quittée ne
@@ -179,15 +179,15 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       const leaving = partyFlow.releaseHeroSeats(get().scene);
       const sceneInstances = { ...get().sceneInstances };
       if (leaving) {
-        const leavingAuthored = sceneDuRegistre(leaving.id);
-        const mut = leavingAuthored ? captureMutation(leaving, leavingAuthored) : undefined;
+        const leavingAuthored = sceneAuteurDuRegistre(leaving.id);
+        const mut = leavingAuthored ? mutationDeLaScene(leaving, leavingAuthored, get().catalogue) : undefined;
         if (mut) sceneInstances[leaving.id] = mut;
         else delete sceneInstances[leaving.id];
       }
       // Le groupe est passé : l'assise superposée est élaguée au moment même où la scène entre en état
       // (meuble retiré par la mutation, slot disparu du catalogue, emplacement de héros que le groupe
       // courant n'atteint pas).
-      const scene = applySceneMutation(JSON.parse(JSON.stringify(target)), sceneInstances[target.id], get().party.length, get().catalogue);
+      const scene = sceneDeLaMutation(garanti(sceneAuteurDuRegistre(sceneId), sceneId, 'scène auteur d’arrivée'), sceneInstances[target.id], get().party.length, get().catalogue);
       set((s) => ({
         ...(leaving ? compteursDeRencontreBornesALaScene(s, leaving.id) : {}),
         scene,

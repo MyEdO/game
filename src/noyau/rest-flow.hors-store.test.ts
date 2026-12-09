@@ -7,6 +7,7 @@
  * nuit `sleepParty` (chemin EAGER — cheat `reposerLeGroupe`, clôture d'interlude) reste testé par
  * rest.hors-store.test / upkeep-cascade.
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { itemFromTrappingById } from '../engine/items';
@@ -110,7 +111,7 @@ const hero = (p: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
     id: 'h1', label: 'Hilda', kind: 'heros',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 },
-    wounds: blessuresDeBase(12, 8), advantage: 0, conditions: [], skills: [], talents: [],
+    wounds: blessuresDeBase(12, 8), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     items: [], movement: 4, ...p,
   }) as Combatant);

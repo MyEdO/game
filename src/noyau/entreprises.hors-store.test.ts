@@ -745,7 +745,7 @@ const evenement = (banc: Banc, id: string, choisir?: ChoisitCle, options?: Param
 const ref = (banc: Banc) => entrepriseDuHeros(banc.getState(), MENEUR)!;
 const meneur = (banc: Banc) => banc.getState().party.find((h) => h.id === MENEUR)!;
 /** Le choix de flux ou la voix d'un vote tranchés `cle`. */
-const repond = (cle: 'oui' | 'non'): ChoisitCle => (e) => (e.kind === 'choixDeFlux' || e.kind === 'voteDeFlux' ? cle : undefined);
+const repond = (cle: 'oui' | 'non'): ChoisitCle => (e) => (e.kind === 'choixDeFlux' || e.kind === 'volontaireDeFlux' ? cle : undefined);
 
 describe('les Événements d’Entreprise (ADE3 09)', () => {
   /** Ce que le meneur doit encore après avoir développé son Entreprise à crédit (`expansee`). */
@@ -918,8 +918,8 @@ describe('les Événements d’Entreprise (ADE3 09)', () => {
     const banc = monter({ meneur: 2400, associe: 2400 });
     pratiquer(banc.getState, MENEUR, FONDER, { batiment: sorte(ENTREPRISE), apports: [[MENEUR, 700], [ASSOCIE, 500]] });
     clore(banc);
-    const vote = (associe: 'oui' | 'non'): ChoisitCle => (e) => (e.kind === 'voteDeFlux' ? (e.actorId === ASSOCIE ? associe : 'oui') : undefined);
-    const votants = evenement(banc, 'rachat-de-fixture', vote('non')).filter((e) => e.kind === 'voteDeFlux').map((e) => e.actorId);
+    const vote = (associe: 'oui' | 'non'): ChoisitCle => (e) => (e.kind === 'volontaireDeFlux' ? (e.actorId === ASSOCIE ? associe : 'oui') : undefined);
+    const votants = evenement(banc, 'rachat-de-fixture', vote('non')).filter((e) => e.kind === 'volontaireDeFlux').map((e) => e.actorId);
     const refuse = [batis(banc), entreprise(banc)];
     clore(banc);
     const avant = [bourse(banc, MENEUR), bourse(banc, ASSOCIE)];
@@ -1208,7 +1208,7 @@ describe('les Événements des sortes et leurs suites (ADE3 10-19)', () => {
       evenement(banc, 'garde-de-fixture');
       return [entreprise(banc)?.modDeGain, 3 - restantes(banc)];
     };
-    expect([garde(BANDE), garde(ENTREPRISE)]).toEqual([[5, 0], [undefined, 1]]);
+    expect([garde(BANDE), garde(ENTREPRISE)]).toEqual([[{ mod: 5, rangee: 'bande-ae1-de-fixture' }, 0], [undefined, 1]]);
   });
 
   it('la sauvegarde rouvre une suite de chaque forme et une Source inventée bornée (R10.C4)', () => {

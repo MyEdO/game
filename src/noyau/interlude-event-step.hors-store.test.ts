@@ -154,23 +154,28 @@ describe('Événement d’interlude — un tirage par héros en étape à table 
     const party = groupe();
     seedBattleRng(5);
     banc.getState().ouvrirLInterlude(2);
-    expect(steps().map((s) => s.kind)).toEqual(['evenementDInterlude', 'evenementDInterlude', 'bourseDInterlude']);
+    expect(steps().map((s) => s.kind)).toEqual(['evenementDInterlude', 'bourseDInterlude']);
     expect(canFixDie(banc.getState(), party[0].id), 'option ÉTEINTE : la pose n’est pas offerte').toBe(false);
     expect(banc.getState().interlude!.phase).toBe('tirage');
     draineCascade(banc.getState);
     expect(banc.getState().pendingCascade).toBeNull();
+    expect(party.map((h) => perHeroOf(h.id).evenement?.roll !== undefined), 'chaque héros a tiré son Événement').toEqual([true, true]);
     expect(banc.getState().interlude!.phase).toBe('activities');
   });
 
-  it('option ACTIVE : phase « tirage », une étape NON RÉSOLUE par héros + l’étape des bourses, AUCUN effet appliqué', () => {
+  it('option ACTIVE : phase « tirage », une étape NON RÉSOLUE par héros, poussée derrière la précédente, + l’étape des bourses, AUCUN effet appliqué', () => {
     const party = groupe();
     const avant = toBrass(partyMoneyTotal(banc.getState));
     setDesFixes(true);
     banc.getState().ouvrirLInterlude(2);
     expect(banc.getState().interlude!.phase).toBe('tirage');
     expect(banc.getState().pendingCascade!.purpose).toBe('interlude');
-    expect(steps().map((s) => s.kind)).toEqual(['evenementDInterlude', 'evenementDInterlude', 'bourseDInterlude']);
+    expect(steps().map((s) => s.kind), 'l’étape du héros suivant attend le dénouement de la précédente (ADE3 09 l.5)').toEqual(['evenementDInterlude', 'bourseDInterlude']);
     party.forEach((h, i) => {
+      if (i > 0) {
+        banc.getState().jetImposerLeResultat('cascadeTirage', AVERTI, steps()[i - 1].id);
+        banc.getState().jetValider('cascade');
+      }
       expect(steps()[i].actorId).toBe(h.id); // chaque héros SON étape (en coop, chaque siège pose pour les siens)
       expect(steps()[i].label, 'l’étape se nomme ; son héros, l’acteur, ne s’y redit pas').toBe('Événement');
       expect(stepInteraction(steps()[i])).toBe('table'); // dé À POSER → les deux affordances de la modale
@@ -181,6 +186,7 @@ describe('Événement d’interlude — un tirage par héros en étape à table 
       expect(perHeroOf(h.id).modificateurs).toBeUndefined();
       expect(perHeroOf(h.id).left).toBe(2);
     });
+    expect(steps().map((s) => s.kind)).toEqual(['evenementDInterlude', 'evenementDInterlude', 'bourseDInterlude']);
     expect(toBrass(partyMoneyTotal(banc.getState))).toBe(avant);
   });
 
@@ -249,16 +255,21 @@ describe('Événement d’interlude — un tirage par héros en étape à table 
     setDesFixes(true);
     seedBattleRng(3);
     banc.getState().ouvrirLInterlude(2);
-    // Les deux héros sont tenus par un siège HUMAIN (le local, un distant) : deux étapes à jouer, et
-    // l'hôte ne tire pour aucun des deux. Qui VOIT quelle fenêtre appartient à `modalArbiter`, pas ici.
-    expect(steps().map((s) => s.kind)).toEqual(['evenementDInterlude', 'evenementDInterlude', 'bourseDInterlude']);
-    expect(steps().slice(0, 2).map((s) => s.actorId)).toEqual([party[0].id, party[1].id]);
-    expect(steps().slice(0, 2).every((s) => s.table!.result === undefined), 'un dé est tombé sans siège').toBe(true);
+    // Les deux héros sont tenus par un siège HUMAIN (le local, un distant) : deux étapes à jouer, chacune poussée derrière
+    // la précédente, et l'hôte ne tire pour aucun des deux. Qui VOIT quelle fenêtre appartient à `modalArbiter`, pas ici.
+    expect(steps().map((s) => s.kind)).toEqual(['evenementDInterlude', 'bourseDInterlude']);
+    expect(steps()[0].actorId).toBe(party[0].id);
+    expect(steps()[0].table!.result, 'un dé est tombé sans siège').toBeUndefined();
     expect(perHeroOf(party[0].id).evenement?.roll).toBeUndefined();
-    expect(perHeroOf(party[1].id).evenement?.roll).toBeUndefined();
     // Seul le porteur du siège LOCAL se voit offrir la pose (`canFixDie`) — l'option ne gate que ça.
     expect(canFixDie(banc.getState(), party[0].id)).toBe(true);
     expect(canFixDie(banc.getState(), party[1].id)).toBe(false);
+    banc.getState().jetImposerLeResultat('cascadeTirage', AVERTI, steps()[0].id);
+    banc.getState().jetValider('cascade');
+    expect(steps().map((s) => s.kind)).toEqual(['evenementDInterlude', 'evenementDInterlude', 'bourseDInterlude']);
+    expect(steps()[1].actorId).toBe(party[1].id);
+    expect(steps()[1].table!.result, 'un dé est tombé sans siège').toBeUndefined();
+    expect(perHeroOf(party[1].id).evenement?.roll).toBeUndefined();
     banc.setState({ net });
   });
 

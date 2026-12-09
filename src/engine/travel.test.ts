@@ -1,3 +1,4 @@
+import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { Characteristics, Combatant, ItemInstance } from './types';
 import { makeRNG } from './dice';
@@ -22,7 +23,7 @@ function hero(opts: { id?: string; movement?: number; enc?: number; endurance?: 
   return blessuresSurLeProfil({
     id: opts.id ?? 'c', label: opts.id ?? 'Test', kind: 'heros',
     characteristics: chars(opts.endurance),
-    wounds: blessuresDeBase(10), advantage: 0, conditions: [],
+    wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     items, skills: [], talents: [], movement: opts.movement ?? 4, dead: opts.dead,
   });

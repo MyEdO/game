@@ -16,16 +16,13 @@ import { estUneAgglomeration } from '../engine/croissances';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { logementDuLieu, logerLaCompagnieASonLieu, noteDuJour } from './lieuDeLaReserve';
 import { bourseCouvre, creditBourse } from './bourseFlow';
-import { testDeGain } from './verdictsDInterlude';
+import { revenusDeLaPeriode, testDeGain } from './verdictsDInterlude';
 import { composeRollLabel, monoStep, ouvrirLEtape } from './rollSeam';
-import { testValue } from '../engine/skills';
-import type { ModLine } from '../engine/types';
-import { t } from '../i18n';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { battleRng } from './battleRng';
 import { activityById, matchOutcomes, statusIncome } from '../engine/activities';
 import { actorStatus, statutDesGains } from '../engine/social';
-import { pctDeLaPeriode, sourceDeGain, sourceDuHeros } from './entreprises';
+import { sourceDeGain, sourceDuHeros } from './entreprises';
 import { semaineCourante } from '../engine/gages';
 import { dayIndex, joursParSemaine } from '../engine/clock';
 import { fromBrass, toBrass } from '../engine/money';
@@ -85,7 +82,7 @@ export function seMettreAuTravail(get: Get, set: Set, id: IdDeCompagnie): void {
 /** Les Revenus des semaines complètes au travail : pour chaque compagnie pilotée au travail, chaque semaine de
  *  `travail.semaine` à la semaine courante exclue, chaque membre vivant qui y travaille (`travail.depuis`) fait son Test de
  *  gain (`testDeGain`), par la Source de son Entreprise qui passe son Statut (`sourceDeGain`) s'il en a une, au modificateur
- *  de ses Tests de gain (`modDeGain`) nommé dans la valeur, par l'étape mono (`monoStep`, résolue à l'applier
+ *  de ses Tests de gain (`modDeGain`) sur la cible, par l'étape mono (`monoStep`, résolue à l'applier
  *  `revenusDuTravail`) ; puis `travail.semaine` passe à la semaine courante. Hors
  *  combat seulement. LDB 08 l.105-112 ; CRB 048 l.143-153 ; ADE3 06 l.40 ; valeur maison (M28, #5481) */
 export function payerLeTravail(get: Get, set: Set): void {
@@ -99,11 +96,10 @@ export function payerLeTravail(get: Get, set: Set): void {
         const source = sourceDeGain(get(), h);
         const gain = testDeGain(h, cat, source);
         if (!gain) continue;
-        const mod: ModLine[] = gain.mod ? [{ label: t('entreprise.modDeGain'), value: gain.mod, famille: 'jet' }] : [];
         const step = monoStep({
           id: REVENUS_DU_TRAVAIL, kind: REVENUS_DU_TRAVAIL, actor: h, label: composeRollLabel(h, gain.revenus.label, gain.test, cat), difficulty: gain.difficulty,
           stake: stakeRef('activite', gain.revenus.id, undefined, cat),
-          ligne: { test: gain.test, valeur: testValue(h, gain.test, undefined, cat) + (gain.mod ?? 0), dansLaValeur: mod },
+          ligne: { test: gain.test, surLaCible: gain.mod ? [gain.mod] : [] },
           meta: source ? { activite: gain.revenus.id, sourceDeRevenu: source.id } : { activite: gain.revenus.id },
         }, cat);
         if (step) ouvrirLEtape(get, set, step, gain.revenus.label);
@@ -121,8 +117,8 @@ export const TABLES = {
   appliers: {
     /** Le gain du Statut à la part de la bande d'issue de l'Activité (`payoutPct`), crédité à la bourse du membre, au
      *  Statut de la Source de son Entreprise qu'il a prise quand il passe le sien (`statutDesGains`). Le membre est le
-     *  porteur de l'étape, réserve comprise ; accru du pourcentage que la période de son Entreprise pose sur cette Source
-     *  (`pctDeLaPeriode`). LDB 08 l.110-118 ; CRB 048 l.145-153 ; ADE3 06 l.40 ; ADE3 18 l.31 */
+     *  porteur de l'étape, réserve comprise ; accru du pourcentage que la période pose sur cette Source
+     *  (`revenusDeLaPeriode`). LDB 08 l.110-118 ; CRB 048 l.145-153 ; ADE3 06 l.40 ; ADE3 18 l.31 */
     [REVENUS_DU_TRAVAIL]: (get, set, step, hero) => {
       if (!hero || !step.result) return {};
       const cat = get().catalogue;
@@ -131,7 +127,7 @@ export const TABLES = {
       const bande = garanti(matchOutcomes(def, { success, sl, roll: roll ?? null }).find((b) => b.payoutPct != null), def.id, 'bande d’issue des Revenus');
       const source = sourceDuHeros(get(), hero.id, step.meta?.sourceDeRevenu === undefined ? undefined : String(step.meta.sourceDeRevenu));
       const { tier, standing } = statutDesGains(actorStatus(hero, cat), source?.statut);
-      const pct = source ? pctDeLaPeriode(get(), hero.id, source.id) : 0;
+      const pct = source ? revenusDeLaPeriode(get(), hero, source.id).pct : 0;
       const gain = Math.max(0, Math.floor((toBrass(statusIncome(tier, standing, battleRng(), bande.payoutPct)) * (100 + pct)) / 100));
       if (gain === 0) return {};
       creditBourse(get, set, hero.id, fromBrass(gain));

@@ -1,6 +1,8 @@
+import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Combatant } from './types';
-import { partyAssisted, partyBest, bestSkilledOption, peutTenter } from './skills';
+import { bestSkilledOption, peutTenter } from './skills';
+import { candidatsDuGroupe } from './testDeGroupe';
 import { crewRoleValue } from './crewMorale';
 import { findCrewRoleById } from '../data';
 import { propulsionDuNavire } from './shipBuild';
@@ -9,7 +11,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testki
 /** Compétence de Navigation d'une Cogue (`propulsionDuNavire`, MDG 13 l.18-19). */
 const NAVIGATION = propulsionDuNavire('cogue', undefined, 'maritime')!.competence;
 
-/** Qui peut TENTER un Test actif (LDB 09 l.30, LDB 16 l.113) : la porte d'élection `partyBest` et le
+/** Qui peut TENTER un Test actif (LDB 09 l.30, LDB 16 l.113) : la porte du Test de groupe `candidatsDuGroupe` et le
  *  Soutien `soutienDetail` la lisent, ainsi que les consommateurs qui passent un groupe d'UN seul acteur. */
 function hero(id: string, soc: number, opts: { ragot?: number; evaluation?: number; voile?: number; inconscient?: boolean } = {}): Combatant {
   const skills = [
@@ -20,7 +22,7 @@ function hero(id: string, soc: number, opts: { ragot?: number; evaluation?: numb
   return blessuresSurLeProfil({
     id, label: id, kind: 'heros',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: soc, 'force-mentale': 30, sociabilite: soc },
-    wounds: blessuresDeBase(10), advantage: 0, movement: 4,
+    wounds: blessuresDeBase(10), advantage: elanFixe(0), movement: 4,
     conditions: opts.inconscient ? [{ id: 'inconscient', value: 1 }] : [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills, talents: [],
@@ -32,16 +34,16 @@ describe('peutTenter — l\'élection du meneur et le Soutien', () => {
     const ko = hero('ko', 60, { ragot: 10, inconscient: true });
     const second = hero('second', 45, { ragot: 5 });
     const tiers = hero('tiers', 30, { ragot: 5 });
-    const r = partyAssisted([ko, second, tiers], { skill: { id: 'ragot' } });
-    expect(r?.actor.id).toBe('second');
-    expect(r?.support.ids).toEqual(['tiers']);
+    const g = candidatsDuGroupe([ko, second, tiers], { skill: { id: 'ragot' } });
+    expect(g?.candidats.map((c) => c.actor.id)).toEqual(['second', 'tiers']);
+    expect(g?.propose.support?.ids).toEqual(['tiers']);
   });
 
   it('Compétence Avancée sans Augmentation : personne ne la tente (LDB 09 l.30)', () => {
     const fort = hero('fort', 70, { evaluation: 0 });
     const forme = hero('forme', 30, { evaluation: 5 });
-    expect(partyBest([fort], { skill: { id: 'evaluation' } })).toBeNull();
-    expect(partyBest([fort, forme], { skill: { id: 'evaluation' } })?.actor.id).toBe('forme');
+    expect(candidatsDuGroupe([fort], { skill: { id: 'evaluation' } })).toBeNull();
+    expect(candidatsDuGroupe([fort, forme], { skill: { id: 'evaluation' } })?.candidats.map((c) => c.actor.id)).toEqual(['forme']);
   });
 });
 
@@ -70,8 +72,8 @@ describe('peutTenter — Compétence groupée aux Spécialisations sœurs de Bas
   it('Voile (Caravelle) augmentée : Voile (Cogue) se tente, de Base — Caractéristique seule, sans les Augmentations de la sœur', () => {
     const marin = avec(hero('marin', 30), 'voile', 'caravelle', 15);
     expect(peutTenter(marin, { skill: { id: 'voile', spec: 'cogue' } })).toBe(true);
-    expect(partyBest([marin], { skill: { id: 'voile', spec: 'cogue' } })).toEqual({ actor: marin, value: 30 });
-    expect(partyBest([marin], { skill: { id: 'voile', spec: 'caravelle' } })?.value).toBe(45);
+    expect(candidatsDuGroupe([marin], { skill: { id: 'voile', spec: 'cogue' } })?.propose.valeur).toBe(30);
+    expect(candidatsDuGroupe([marin], { skill: { id: 'voile', spec: 'caravelle' } })?.propose.valeur).toBe(45);
   });
 
   it('sans aucune Spécialisation de Voile augmentée, aucune ne se tente', () => {

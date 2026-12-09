@@ -30,6 +30,7 @@ import type {
   RevealEntry,
   Perte,
   PertesDuMembre,
+  CandidatDuTest,
 } from './pendings';
 import { WORLD_STEP_OWNER, type PorteurDuFlow } from './pendings';
 import { ouvrirDialogue } from './dialogue';
@@ -58,15 +59,9 @@ import {
 } from '../engine/sortsDuPnj';
 import { dialoguesDeLaScene } from './monde/scene';
 import {
-  bestForTests,
-  partyBest,
-  soutenuPar,
   peutTenter,
   possesses,
-  soutienDetail,
-  soutienDuMeneurEtendu,
   isSocialTest,
-  socialPsychMod,
   socialPsychLabel,
   socialPsychLines,
   testValue,
@@ -179,6 +174,8 @@ import {
 import { buildActorView } from '../engine/actorView';
 import { inRect, combatantsWithinRadius } from './monde/combatGeometry';
 import { hebergerLePnjGarde, removeEntity } from './combatPlacement';
+import { estEntiteDeNavire } from './planDeNavire';
+import { porterLeNavire } from './shipManeuver';
 import { bus, EVT } from './bus';
 import { distanceDeContact } from './monde/footprint';
 import {
@@ -195,7 +192,20 @@ import {
   libererLesPnjsHeberges,
 } from './cascade';
 import { exposureWaveBand } from './nightBands';
-import { choiceStep, rollStep, hostStep, idDansLaSequence, monoStep, openBand, openChoice, openSequence, pousseSi, pushDie, tableStep } from './rollSeam';
+import {
+  candidatsDuTest,
+  choiceStep,
+  rollStep,
+  hostStep,
+  idDansLaSequence,
+  monoStep,
+  openBand,
+  openChoice,
+  openSequence,
+  pousseSi,
+  pushDie,
+  tableStep,
+} from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { refusDeLaPoursuite, startGroundPursuit } from './pursuitFlow';
 import { groupesLabel, refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
@@ -231,7 +241,7 @@ import { effectiveTalents } from '../engine/talentEffects';
 import { ev, journaliser, type CombatEvent } from './combatLog';
 import { estTenueParUnSiege, tenuParUnHumain } from './sieges';
 import { t } from '../i18n';
-import { stepPrecision, stepDetail, type LigneMontee } from './rollSeam';
+import { stepPrecision, stepDetail, testeurDOffice, type LigneMontee } from './rollSeam';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { actionsAuthorees, objetDuSol, type Drapeaux } from './monde/usable';
 import type { SceneEntity } from './monde/scene';
@@ -580,7 +590,7 @@ export function harvestVictoryCreature(get: Get, set: SetFn, creatureId: string)
   const titre = stepDetail(t('eff.recolte'), dataLabel(name));
   // ZI 13 l.316 : sans MJ, le récolteur joue sa meilleure Compétence admise (choix d'ingénierie de l'orchestrateur).
   const admis = testsDeRecolte(c);
-  const { skill } = bestForTests(get().party, admis, undefined, cat)?.test ?? admis[0];
+  const { skill } = testeurDOffice({ membres: get().party, sansSoutien: true }, admis.map((test) => ({ test })), 'competence', cat)?.voie.test ?? admis[0];
   set({ pendingVictory: { ...pv, harvested: [...(pv.harvested ?? []), creatureId] } }); // grise le bouton
   jouerFlowEntier(runFlow(get, set, testFlow<Effect>(
     { skill, difficulty: 'intermediaire', label: titre, stake: combatStakeRef('recolte-creature', { values: { encPlein: harvestYield(p, size, 0).enc } }, cat) },
@@ -1223,7 +1233,9 @@ export const genreDeCible = (on: EffectOp['on']): string | undefined => (typeof 
  *  - `critiqueDeCoque` : `bandeTriggeredTest` sur les marins touchés (`engine/shipCritical.ts`, `applyCrewHit`) ;
  *  - `consequenceDeRangee` : `runFlow` sur la `consequence` d'une rangée de table tirée — `sea-events.json`
  *    (`resolveBoardEvent`, `resolvePortArrival`, `finalizeFastVoyage`, `seaVoyageFlow.ts`), `rencontres-edoc.json`
- *    (`etapeRencontre`, `travelPostes.ts`) et `tables.json` (`jouerLaRangee`, `rangeesDeTable.ts`) — le marcheur de
+ *    (`etapeRencontre`, `travelPostes.ts`), `tables.json` et les Événements d'une sorte d'Entreprise de `lieux-services.json`
+ *    (`jouerLaRangee`, `rangeesDeTable.ts`), et le Test au départ
+ *    d'un profil de `profils-de-voyage.json` (`etapeOrientation`, `travelPostes.ts`) — le marcheur de
  *    scène, donc sa table, sans le testeur : sa grammaire (`mecaniqueDe(REGIMES_DE_SCENE).flow` en mer et en voyage,
  *    `mecaniqueDe(REGIMES_DU_MONDE).flow` aux tables) n'en prouve pas le placement ;
  *  - `offre` : `conclureLaPrise` (`interactionsDExploration.ts`) sur le `flow` d'une entrée d'offre de `activities.json`
@@ -1413,6 +1425,7 @@ function preparerLeTestDeScene(
   options?: { impose: Combatant | undefined; reaction: IssueDeReaction | undefined },
 ) {
   const imposed = options?.impose;
+  if (imposed?.dead) return undefined;
   const groupes = isSocialTest(spec, cat) && spec.vsGroups?.length ? spec.vsGroups : undefined;
   const statut = statutDuTest(spec);
   // ADE3 17 l.33
@@ -1420,74 +1433,55 @@ function preparerLeTestDeScene(
     const ligne = statut && ligneDeStatut(statut.competence, actorStatus(acteur, cat), statut.target, { ...statut, reaction: options?.reaction }, cat);
     return ligne && ligne.value < 0 && hasActiveFlag(acteur, 'penalitesDeStatutIgnorees') ? { ...ligne, value: 0 } : ligne || undefined;
   };
-  const socialMod = groupes || statut
-    ? (c: Combatant) => (groupes ? socialPsychMod(c, groupes, cat) : 0) + (ligneStatut(c)?.value ?? 0)
-    : undefined;
+  // LDB 21 ; LDB 08
+  const lignesPsy = (acteur: Combatant) => (groupes ? socialPsychLines(acteur, groupes, cat) : []);
+  const lignesSociales = (acteur: Combatant): ModLine[] => {
+    const ligne = ligneStatut(acteur);
+    return ligne ? [...lignesPsy(acteur), ligne] : lignesPsy(acteur);
+  };
   const admis = (c: Combatant): boolean => !parmi || parmi.includes(c.id);
-  const best = imposed
-    ? (!imposed.dead ? { actor: imposed } : null)
-    : partyBest(s.party.filter(admis), spec, socialMod, undefined, cat);
-  if (!best) return undefined;
-  // Sous `parmi` (la `gate` jugée par héros) comme sous un sujet imposé, la décision se lit sur le testeur retenu,
-  // seul. MDG 15 l.197 ; LDB 23 l.197
-  const decision = resoudreFlowTest(spec, { cc: parmi || imposed ? ccDuTesteur(cc, best.actor, cat) : cc, ...(imposed ? { sujet: imposed } : {}), groupe: s.party, catalogue: cat });
-  if (!decision.joue) return undefined;
-  const { difficulty } = decision;
+  // Sous `parmi` (la `gate` jugée par héros) comme sous un sujet imposé, la décision se lit sur chaque testeur, seul.
+  // MDG 15 l.197 ; LDB 23 l.197
+  const commune = parmi || imposed ? undefined : resoudreFlowTest(spec, { cc, groupe: s.party, catalogue: cat });
+  if (commune && !commune.joue) return undefined;
+  const decisionDe = (acteur: Combatant) => commune
+    ?? resoudreFlowTest(spec, { cc: ccDuTesteur(cc, acteur, cat), ...(imposed ? { sujet: imposed } : {}), groupe: s.party, catalogue: cat });
+  const membres = groupeEnJeu(s).filter(admis);
+  const acteurDe = (id: string): Combatant => garanti(imposed?.id === id ? imposed : membres.find((c) => c.id === id), id, 'candidat du Test de scène');
+  const groupe = candidatsDuTest({
+    membres,
+    ...(imposed ? { impose: imposed } : {}),
+    // LDB 12 l.187-197
+    soutiens: (testeur) => soutiensPossibles(s, testeur),
+    eligible: (aidant, testeur) => adjacentAuMeneur(s, testeur, cat)?.(aidant) ?? true,
+    ...(spec.noSupport ? { sansSoutien: true } : {}),
+    dansLaValeur: lignesSociales,
+  }, spec, {
+    difficulty: (acteur) => decisionDe(acteur).difficulty,
+    sense: spec.sense, modificateurs: spec.modificateurs, pont: activeSeaPrecipitation(() => s), // MDG 13 l.185
+  }, cat);
+  if (!groupe) return undefined;
+  const proposeDecision = decisionDe(groupe.acteur);
+  if (!proposeDecision.joue) return undefined;
   // L'allègement se NOMME : la difficulté affichée porte ce qui l'a permise (compétence ou talent).
-  const cause = decision.allegePar;
+  const cause = proposeDecision.allegePar;
   const easedBy = cause ? ('skill' in cause ? refLabel('skills', cause.skill, undefined, cat) : refLabel('talents', { id: cause.talent }, undefined, cat)) : undefined;
-  const pont = activeSeaPrecipitation(() => s); // MDG 13 l.185
-  // Deux populations DISTINCTES : `living` = qui peut SOUTENIR (`soutiensPossibles`, LDB 12 l.187-196) ; `runners` =
-  // qui peut LANCER, dans le groupe engagé (`groupeEnJeu`) ou le porteur imposé. `noSupport` : l.197. L'adjacence se
-  // lit sur la file (`adjacentAuMeneur`).
-  const runners = imposed ? [best.actor] : groupeEnJeu(s).filter((c) => admis(c) && peutTenter(c, { skill: spec.skill }, cat));
-  const candidates = runners.map((actor) => {
-    const living = soutiensPossibles(s, actor);
-    // Soutien (LDB 12 l.187-200) : si CET acteur mène, les AUTRES membres capables l'assistent (+10, plafond
-    // Bonus de Carac). Calculé par candidat car le sélecteur laisse le joueur choisir qui lance. `noSupport`
-    // (l.197 : maladie/poison/peur/danger) coupe le Soutien à la source ; adjacence (l.196) : `adjacentAuMeneur`.
-    const soutD = spec.noSupport ? null : soutienDetail(living, actor, spec, adjacentAuMeneur(s, actor, cat), cat);
-    const sout = soutD?.bonus ?? 0;
-    // `spec.sense` (vue/ouïe, LDB 18) restreint le malus de Surdité au seul Test de Perception auditif — le
-    // Soutien (`sout`, plafonné au Bonus de Carac du meneur) et le mod social ne dépendent pas du sens.
-    const lignesPsy = groupes ? socialPsychLines(actor, groupes, cat) : [];
-    const psychMod = lignesPsy.reduce((total, ligne) => total + ligne.value, 0);
-    const ligneDeStatutDuTest = ligneStatut(actor);
-    const socialLines = ligneDeStatutDuTest ? [...lignesPsy, ligneDeStatutDuTest] : lignesPsy;
-    const value = testValue(actor, spec, spec.sense, cat) + psychMod + (ligneDeStatutDuTest?.value ?? 0) + sout;
-    const psychLabel = groupes && socialPsychLabel(actor, groupes, cat);
+  const habiller = (c: CandidatDuTest): CandidatDuTest => {
+    const acteur = acteurDe(c.id);
+    const psychMod = lignesPsy(acteur).reduce((total, ligne) => total + ligne.value, 0);
+    const psychLabel = groupes && socialPsychLabel(acteur, groupes, cat);
     // Objet catalogué → match par `trappingId` STABLE (id, jamais le libellé).
-    const tool = spec.tool ? actor.items?.find((i) => i.trappingId === spec.tool && !i.destroyed) : undefined;
-    // Ligne montée par le MONTEUR CANONIQUE (`rollSeam.rollStep`) : la valeur FONDUE se déclare avec ses
-    // poches — Soutien (LDB 12), mod social FONDU (`dansLaValeur`, LDB 21 / LDB 08) — et la météo pèse
-    // sur la cible. Sa garde d'exactitude juge que cette valeur se reconstruit depuis le Niveau de
-    // Compétence nu ; la cible et l'écrêtage en dérivent par la MÊME primitive que `rollTest`.
-    const line = rollStep({
-      actor,
-      test: { skill: spec.skill, characteristic: spec.characteristic, sense: spec.sense, modificateurs: spec.modificateurs },
-      difficulty,
-      valeur: value,
-      ...(soutD ? { soutien: soutD } : {}),
-      ...(socialLines.length ? { dansLaValeur: socialLines } : {}),
-      pont,
-    }, cat);
+    const tool = spec.tool ? acteur.items?.find((i) => i.trappingId === spec.tool && !i.destroyed) : undefined;
     return {
-      id: actor.id, label: nomDe(actor), value,
-      // La LIGNE MONTÉE voyage avec le candidat : base NUE + lignes nommées telles que le monteur les
-      // a émises (famille et fiche comprises). L'affichage n'a rien à recomposer.
-      base: line.base, ...(line.mods ? { mods: line.mods } : {}),
-      ...cibleMesuree(line),
-      psychMod: psychMod || undefined,
-      psychDetail: groupes && psychLabel ? t('eff.psychologieSocialeEnvers', { mods: psychLabel, groupes: groupesLabel(groupes, cat) }) : undefined,
-      itemUid: tool?.uid,
-      // Détail du Soutien de CE candidat (il change avec le meneur : le plafond est celui de SA
-      // Caractéristique) — porté pour l'affichage, la valeur reste soutenue.
-      support: soutD && soutD.count > 0 ? soutD : undefined,
+      ...c,
+      ...(psychMod ? { psychMod } : {}),
+      ...(groupes && psychLabel ? { psychDetail: t('eff.psychologieSocialeEnvers', { mods: psychLabel, groupes: groupesLabel(groupes, cat) }) } : {}),
+      ...(tool ? { itemUid: tool.uid } : {}),
     };
-  });
-  const def = candidates.find((c) => c.id === best.actor.id) ?? candidates[0];
-  if (!def) return undefined;
-  return { candidates, def, difficulty, easedBy };
+  };
+  const candidats = groupe.candidats.map(habiller);
+  const propose = garanti(candidats.find((c) => c.id === groupe.propose.id), groupe.propose.id, 'proposé du Test de scène');
+  return { candidats, propose, easedBy };
 }
 
 /** La ligne du candidat et la probabilité (0 à 1) de réussite de son d100 naturel.
@@ -1501,10 +1495,10 @@ export function previsualiserLeTest(
   const cc = conditionCtxDe(s);
   const candidats = preparerLeTestDeScene(s, test, cc, testeursAdmis(s, test, cc, cat), cat);
   if (!candidats) return undefined;
-  const candidat = candidats.candidates.find(({ id }) => id === acteurId);
+  const candidat = candidats.candidats.find(({ id }) => id === acteurId);
   if (!candidat) return undefined;
-  const { base, mods } = candidat;
-  const ligne = { ...cibleMesuree(candidat), base, mods, difficulty: candidats.difficulty };
+  const { base, mods, difficulty } = candidat;
+  const ligne = { ...cibleMesuree(candidat), base, mods, difficulty };
   return { ligne, chances: probabiliteDeReussite(cibleDe(ligne)) };
 }
 
@@ -1541,7 +1535,7 @@ export function openSkillTest(
   if (opts?.actorId && !impose) return false;
   const preparation = preparerLeTestDeScene(get(), spec, cc, opts?.parmi, cat, { impose, reaction });
   if (!preparation) return false;
-  const { candidates, def, difficulty, easedBy } = preparation;
+  const { candidats, propose: def, easedBy } = preparation;
   // L'interlocuteur d'un dialogue déclare sur sa fiche ce qu'il est (amateur d'art, de théâtre) : ACE 12 l.60-62.
   const parle = get().dialogue?.speakerId;
   const contrepartie = parle ? get().scene?.entities.find((e) => e.id === parle)?.amateur : undefined;
@@ -1550,7 +1544,7 @@ export function openSkillTest(
   const label = spec.label || skill || 'Test';
   set({
     pendingTest: {
-      actorId: def.id, label, skill, skillValue: def.value, difficulty,
+      actorId: def.id, label, skill, skillValue: def.value, difficulty: def.difficulty,
       sujet: { skill: spec.skill && structuredClone(spec.skill), characteristic: spec.characteristic }, // #2097 ; réf structurée pour talentTestSLBonus (LDB 10)
       requireSL: spec.requireSL ?? 0, ...cibleMesuree(def), base: def.base, mods: def.mods, psychMod: def.psychMod, psychDetail: def.psychDetail,
       itemUid: def.itemUid, isDouble: false, roll: null, ...ISSUE_AVANT_LE_JET,
@@ -1558,7 +1552,6 @@ export function openSkillTest(
       capriciousRoll, capriciousDR: capDR || undefined,
       ...(contrepartie ? { contexte: contrepartie } : {}),
       ...structuredClone({ onSuccess, onFailure }), // #2097
-      candidates: candidates.length > 1 ? candidates : undefined,
       ...(opts?.noOwnTestFailed ? { noOwnTestFailed: true } : {}),
       ...(opts?.combatAdvantage ? { combatAdvantage: opts.combatAdvantage } : {}),
       ...(opts?.escalade ? { escalade: structuredClone(opts.escalade) } : {}),
@@ -1576,7 +1569,7 @@ export function openSkillTest(
   // lui, tout Flow joué par `runFlow` (Escalade, Saut, Récolte…) porterait un enjeu que rien n'affiche.
   const jet = hostStep(get, {
     id: idDansLaSequence(get, 'test-jet', 'test'), kind: 'jetDeTestDeScene', jet: 'test', actorId: def.id,
-    meta: { differeLaSuite: true }, ...(spec.stake ? { stake: spec.stake } : {}),
+    meta: { differeLaSuite: true }, ...(spec.stake ? { stake: spec.stake } : {}), candidats,
   });
   if (!jet) return false; // le mint ne refuse QUE si `pendingTest` manque — rien à défaire, il vient d'être posé
   openSequence(get, set, { title: label, icon: 'navigation/des', purpose: 'test', steps: [jet] });
@@ -1647,7 +1640,7 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
         const differe = vidange(node, reste);
         if (differe) return differe;
         const after = reste();
-        return ouvrir(() => demanderLesVolontaires(get, set, node.effet as EffectOp, volontaires, label, sl, maladresse), after, after);
+        return ouvrir(() => demanderLesVolontaires(get, set, effectTargets(get(), 'groupe'), volontaires, { choiceYes: { kind: 'effet', effet: node.effet } }, label, undefined, sl, maladresse), after, after);
       }
       batch.push(node.effet);
       return undefined;
@@ -1691,10 +1684,21 @@ const detailDeBranche = (f: Flow | undefined, cat: Catalogue): { detail?: string
  * (`tenuParUnHumain`) se résout d'office et prend « oui » (`defaultChoice`), comme la décision automatique d'un choix de
  * combat (`resolveFlowChoice`). `false` quand le nœud n'est pas offert : un coût d'Avantage hors combat (LDB 14 l.219), un
  * `prix` que ses payeurs ne couvrent pas (`refusDuPrix` ; le décideur paie un prix `heros`), ou personne pour décider —
- * la branche « non » se joue alors.
+ * la branche « non » se joue alors. Un nœud `unanime` se vote (`demanderLesVolontaires`, `flowUnanime`) : la question va
+ * à chaque investisseur vivant de l'Entreprise du porteur qui participe à l'interlude ouvert (`perHero`), dans l'ordre
+ * du groupe. ADE3 09 l.139
  */
 function ouvrirLeChoixDuFlow(get: Get, set: SetFn, node: Extract<Flow, { kind: 'choix' }>, label: string, sl?: number, porteur?: PorteurDuFlow, maladresse?: true): boolean {
-  if (node.unanime) return ouvrirLeVoteDuFlow(get, set, node, label, sl, porteur, maladresse);
+  if (node.unanime) {
+    const s = get();
+    const ref = porteur && entrepriseDuHeros(s, porteur.heroId);
+    const investi = (ref && entrepriseDe(s, ref)?.investi) ?? {};
+    const votants = s.party.filter((h) => !h.dead && investi[h.id] !== undefined && (!s.interlude || s.interlude.perHero[h.id]));
+    return demanderLesVolontaires(get, set, votants, node.invite, {
+      choiceYes: node.oui, choiceNo: node.non ?? EMPTY_FLOW, flowUnanime: true,
+      ...(porteur !== undefined ? { flowPorteur: porteur.heroId } : {}), ...(porteur?.source !== undefined ? { flowSource: porteur.source } : {}),
+    }, label, node.icon, sl, maladresse);
+  }
   const decideur = porteur !== undefined ? actorIn(get(), porteur.heroId) : meneurDeboutDuMonde(get()) ?? meneurDuMonde(get());
   if (node.coutEnAvantage != null || !decideur) return false;
   const prix = node.prix && resoudreLePrix(get(), node.prix, decideur.id);
@@ -1709,33 +1713,6 @@ function ouvrirLeChoixDuFlow(get: Get, set: SetFn, node: Extract<Flow, { kind: '
     defaultChoice: 'oui',
     meta: { differeLaSuite: true, choiceYes: node.oui, choiceNo: node.non ?? EMPTY_FLOW, flowLabel: label, ...(prix ? metaDuPrix(prix) : {}), ...(sl !== undefined ? { flowSl: sl } : {}), ...(maladresse ? { flowMaladresse: maladresse } : {}), ...(porteur !== undefined ? { flowPorteur: porteur.heroId } : {}), ...(porteur?.source !== undefined ? { flowSource: porteur.source } : {}) },
   });
-  return true;
-}
-
-/**
- * Ouvre le VOTE d'un nœud `choix` `unanime` : la question posée à chaque investisseur vivant de l'Entreprise du porteur
- * qui participe à l'interlude ouvert (`perHero`), dans l'ordre du groupe, à son siège (étapes `voteDeFlux`, « non » par
- * défaut) ; l'applier de la dernière, porteuse de la suite (`differeLaSuite`), joue « oui » si tous l'ont dit, « non »
- * sinon. `false` sans votant : la branche « non » se joue. ADE3 09 l.139
- */
-function ouvrirLeVoteDuFlow(get: Get, set: SetFn, node: Extract<Flow, { kind: 'choix' }>, label: string, sl?: number, porteur?: PorteurDuFlow, maladresse?: true): boolean {
-  const s = get();
-  const ref = porteur && entrepriseDuHeros(s, porteur.heroId);
-  const investi = (ref && entrepriseDe(s, ref)?.investi) ?? {};
-  const votants = s.party.filter((h) => !h.dead && investi[h.id] !== undefined && (!s.interlude || s.interlude.perHero[h.id]));
-  if (!votants.length) return false;
-  const meta = {
-    differeLaSuite: true as const, choiceYes: node.oui, choiceNo: node.non ?? EMPTY_FLOW, flowLabel: label, ...(sl !== undefined ? { flowSl: sl } : {}),
-    ...(maladresse ? { flowMaladresse: maladresse } : {}), ...(porteur !== undefined ? { flowPorteur: porteur.heroId } : {}), ...(porteur?.source !== undefined ? { flowSource: porteur.source } : {}),
-  };
-  const etapes = votants.map((h, i) => choiceStep({
-    id: `voteDeFlux-${node.invite}-${h.id}`, kind: 'voteDeFlux', actorId: h.id, icon: node.icon ?? 'interface/reflexion',
-    label: stepPrecision(dataLabel(node.invite), nomDe(h)),
-    options: [{ key: 'oui', label: dataLabel(node.invite) }, { key: 'non', label: t('opt.renoncer') }],
-    defaultChoice: 'non',
-    ...(i === votants.length - 1 ? { meta } : {}),
-  }));
-  startCascade(get, set, { title: label, purpose: 'test', icon: 'interface/reflexion', steps: etapes.filter((x): x is BuiltCascadeStep => !!x) });
   return true;
 }
 
@@ -1780,20 +1757,24 @@ export function ccDuTesteur(cc: ConditionCtx, h: Combatant, cat: Catalogue): Con
 }
 
 /**
- * Pose la question `question` à CHAQUE héros vivant, à son siège (étapes `volontaireDeFlux`) ; l'applier de la
- * dernière, porteuse de la suite (`differeLaSuite`), joue la feuille `e` sur ceux qui ont dit oui. L'auto-pilote renonce (`defaultChoice`).
- * `false` sans héros vivant : la feuille ne vise personne. MDG 15 l.196
+ * Pose la question `question` à chacun des `votants`, en série, à son siège (étapes `volontaireDeFlux`, « non » par
+ * défaut : l'auto-pilote renonce) ; l'applier de la dernière, porteuse de la suite (`differeLaSuite`) et de `suite`, en
+ * joue l'agrégat : la feuille `choiceYes` sur ceux qui ont dit oui, ou, au vote unanime (`flowUnanime`), la branche
+ * `choiceYes` si tous l'ont dit, `choiceNo` sinon. `false` sans votant. MDG 15 l.196 ; ADE3 09 l.139
  */
-function demanderLesVolontaires(get: Get, set: SetFn, e: EffectOp, question: string, label: string, sl?: number, maladresse?: true): boolean {
-  const heros = effectTargets(get(), 'groupe');
-  if (!heros.length) { get().ecrireAuJournal(ligneDeTexte(t('eff.volontairesAucun', { question }))); return false; }
-  const meta = { differeLaSuite: true as const, choiceYes: { kind: 'effet' as const, effet: e }, flowLabel: label, ...(sl !== undefined ? { flowSl: sl } : {}), ...(maladresse ? { flowMaladresse: maladresse } : {}) };
-  const etapes = heros.map((h, i) => choiceStep({
-    id: `volontaireDeFlux-${question}-${h.id}`, kind: 'volontaireDeFlux', actorId: h.id, icon: 'interface/reflexion',
+function demanderLesVolontaires(
+  get: Get, set: SetFn, votants: readonly Combatant[], question: string,
+  suite: Pick<CascadeStepMeta, 'choiceYes' | 'choiceNo' | 'flowUnanime' | 'flowPorteur' | 'flowSource'>,
+  label: string, icon: IconId | undefined, sl?: number, maladresse?: true,
+): boolean {
+  if (!votants.length) { get().ecrireAuJournal(ligneDeTexte(t('eff.volontairesAucun', { question }))); return false; }
+  const meta = { differeLaSuite: true as const, ...suite, flowLabel: label, ...(sl !== undefined ? { flowSl: sl } : {}), ...(maladresse ? { flowMaladresse: maladresse } : {}) };
+  const etapes = votants.map((h, i) => choiceStep({
+    id: `volontaireDeFlux-${question}-${h.id}`, kind: 'volontaireDeFlux', actorId: h.id, icon: icon ?? 'interface/reflexion',
     label: stepPrecision(dataLabel(question), nomDe(h)),
     options: [{ key: 'oui', label: dataLabel(question) }, { key: 'non', label: t('opt.renoncer') }],
     defaultChoice: 'non',
-    ...(i === heros.length - 1 ? { meta } : {}),
+    ...(i === votants.length - 1 ? { meta } : {}),
   }));
   startCascade(get, set, { title: label, purpose: 'test', icon: 'interface/reflexion', steps: etapes.filter((x): x is BuiltCascadeStep => !!x) });
   return true;
@@ -2115,16 +2096,21 @@ function soutiensPossibles(s: EtatDeJeu, a: Combatant): Combatant[] {
   return s.battle && !s.battle.over ? acteursEnJeu(s).filter((c) => campOf(c) === campOf(a) && !c.dead) : groupeEnJeu(s);
 }
 
-/** Le meneur du Test étendu `e`, choisi dans le groupe engagé (`groupeEnJeu`) et soutenu par `soutiensPossibles`, et sa
- *  Difficulté, ou la raison qu'il ne se joue pas : personne ne peut le tenter, ou sa `gate` le ferme
- *  (`resoudreFlowTest`). LDB 12 l.187-200 ; PUR. */
-function meneurDuTestEtendu(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'extendedTest' }>): { best: NonNullable<ReturnType<typeof soutenuPar>>; difficulty: Difficulty } | { refus: string } {
+/** Les candidats du Test étendu `e` dans le groupe engagé (`groupeEnJeu`), soutenus par `soutiensPossibles`, chacun à sa
+ *  Difficulté, et le meneur proposé, ou la raison qu'il ne se joue pas : personne ne peut le tenter, ou sa `gate` le
+ *  ferme au proposé (`resoudreFlowTest`). LDB 12 l.170-200 ; PUR. */
+function candidatsDuTestEtendu(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'extendedTest' }>): { propose: CandidatDuTest; candidats: CandidatDuTest[] } | { refus: string } {
   const cat = catalogueDu(s);
-  const meneur = partyBest(groupeEnJeu(s), e, undefined, undefined, cat);
-  const best = meneur ? soutenuPar(soutiensPossibles(s, meneur.actor), meneur, e, adjacentAuMeneur(s, meneur.actor, cat), cat) : null;
-  if (!best) return { refus: refusPersonneNePeutTenter(e.skill ? { skill: e.skill } : { characteristic: garanti(e.characteristic, e.type, 'Caractéristique du Test étendu') }, cat) };
-  const { joue, difficulty } = resoudreFlowTest(e, { cc: conditionCtxDe(s), sujet: best.actor, groupe: s.party, catalogue: cat });
-  return joue ? { best, difficulty } : { refus: t('eff.testEtenduFerme', { label: e.label }) };
+  const decisionDe = (sujet: Combatant) => resoudreFlowTest(e, { cc: conditionCtxDe(s), sujet, groupe: s.party, catalogue: cat });
+  const groupe = candidatsDuTest({
+    membres: groupeEnJeu(s),
+    soutiens: (testeur) => soutiensPossibles(s, testeur),
+    eligible: (aidant, testeur) => adjacentAuMeneur(s, testeur, cat)?.(aidant) ?? true,
+    etendu: true,
+  }, e, { difficulty: (acteur) => decisionDe(acteur).difficulty }, cat);
+  if (!groupe) return { refus: refusPersonneNePeutTenter(e.skill ? { skill: e.skill } : { characteristic: garanti(e.characteristic, e.type, 'Caractéristique du Test étendu') }, cat) };
+  if (!decisionDe(groupe.acteur).joue) return { refus: t('eff.testEtenduFerme', { label: e.label }) };
+  return { propose: groupe.propose, candidats: groupe.candidats.filter((c) => decisionDe(garanti(porteurParId(s, c.id), c.id, 'candidat du Test étendu')).joue) };
 }
 
 /** Les héros vivants qui enfoncent la porte de l'effet `forceDoor`. EDO Append. 2 */
@@ -2330,8 +2316,10 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       if (!sc) return;
       const ent = sc.entities.find((x) => x.id === e.id.id);
       if (!ent) return; // entité introuvable → no-op
-      // Ce que l'entité porte la suit, et ce qui ne tient plus sur elle (une autre couche) retombe au sol.
-      if (e.to) {
+      // Un navire posé emporte ce qui est à son bord (`porterLeNavire`) ; ce qu'une autre entité porte la suit, et ce
+      // qui ne tient plus sur elle (une autre couche) retombe au sol.
+      if (e.to && estEntiteDeNavire(ent, env.get().catalogue)) porterLeNavire(env.get, env.set, ent.id, { pos: { x: e.to.x, y: e.to.y }, facing: ent.facing });
+      else if (e.to) {
         const cat = env.get().catalogue;
         const pose = { ...sc, entities: sc.entities.map((x) => (x.id === e.id.id ? { ...x, pos: { x: e.to!.x, y: e.to!.y }, z: e.to!.z ?? x.z } : x)) };
         env.set({ scene: normaliserLesAppuis(emporterLesObjets(sc, pose, e.id.id, cat), cat) });
@@ -3180,21 +3168,20 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   extendedTest: {
     group: 'Tests', label: libelleEffet('extendedTest'), icon: 'interface/cle',
     make: (cat) => ({ type: 'extendedTest', skill: { id: 'crochetage' }, difficulty: 'intermediaire', label: 'Crocheter la serrure', drCible: 5, flag: '', stake: enjeuDuTestEtendu(cat) }),
-    refusDOuverture: (e, s) => { const meneur = meneurDuTestEtendu(s, e); return 'refus' in meneur ? meneur.refus : null; },
+    refusDOuverture: (e, s) => { const groupe = candidatsDuTestEtendu(s, e); return 'refus' in groupe ? groupe.refus : null; },
     apply: (e, env) => {
-      // Test ÉTENDU (LDB 12 l.187-200) : `meneurDuTestEtendu` (meneur, Soutien, adjacence l.196).
-      const meneur = meneurDuTestEtendu(env.get(), e);
-      if ('refus' in meneur) return;
-      const { best, difficulty } = meneur;
+      // LDB 12 l.170-200 ; CRB 076 l.115
+      const groupe = candidatsDuTestEtendu(env.get(), e);
+      if ('refus' in groupe) return;
+      const { propose, candidats } = groupe;
       const cat = env.get().catalogue;
-      // Cible montée par le MONTEUR CANONIQUE : la valeur SOUTENUE de `soutenuPar` se déclare avec
-      // son Soutien, l'écrêtage est celui de `rollTest` (`clampTarget`), plus une borne recopiée ici.
-      // Au `5e`, l'aide d'un Test étendu n'est pas un Avantage : chaque aidant jette son propre Test (CRB 076 l.115).
-      const test = { skill: e.skill, characteristic: e.characteristic };
-      const soutien = soutienDuMeneurEtendu(best.support);
-      const ligne = rollStep({ actor: best.actor, test, difficulty, valeur: best.value, soutien }, cat);
-      const aidants = !soutien ? best.support.ids.map((id) => ({ id, ...cibleMesuree(rollStep({ actor: garanti(porteurParId(env.get(), id), id, 'aidant du Test étendu'), test, difficulty }, cat)) })) : [];
-      env.get().ouvrirLeTestEtendu({ actorId: best.actor.id, label: e.label, skillLabel: garanti(testSkillLabel(e, cat), e.skill?.id ?? e.characteristic, 'Compétence ou Caractéristique du Test étendu'), ...(e.skill ? { skill: e.skill } : {}), ...(e.characteristic ? { characteristic: e.characteristic } : {}), ...cibleMesuree(ligne), drCible: e.drCible, flag: e.flag, stake: e.stake ?? enjeuDuTestEtendu(cat), ...(aidants.length ? { aidants } : best.support.count > 0 ? { support: best.support } : {}) });
+      env.get().ouvrirLeTestEtendu({
+        actorId: propose.id, label: e.label, skillLabel: garanti(testSkillLabel(e, cat), e.skill?.id ?? e.characteristic, 'Compétence ou Caractéristique du Test étendu'),
+        ...(e.skill ? { skill: e.skill } : {}), ...(e.characteristic ? { characteristic: e.characteristic } : {}),
+        ...cibleMesuree(propose), drCible: e.drCible, flag: e.flag, stake: e.stake ?? enjeuDuTestEtendu(cat),
+        ...(propose.aidants ? { aidants: propose.aidants } : propose.support ? { support: propose.support } : {}),
+        ...(candidats.length > 1 ? { candidats } : {}),
+      });
     },
   },
   forceDoor: {
@@ -3339,7 +3326,7 @@ function ouvrirLaRecolte(get: Get, set: SetFn, porteurId: string, r: EtatDeRecol
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, RECOLTE, 'operationsDe', 'operationsDuMondeDe', 'valeurLieeDe', 'choixDeTrait', 'chuteDe', 'choixDeFlux', 'voteDeFlux', 'testDeChacun', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE] as const;
+export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, RECOLTE, 'operationsDe', 'operationsDuMondeDe', 'valeurLieeDe', 'choixDeTrait', 'chuteDe', 'choixDeFlux', 'testDeChacun', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE] as const;
 
 /** Les genres d'étape que ce module produit SANS applier : l'hôte ou le jet les traite (`GenreHote`). */
 export const GENRES_HOTES = ['jetDeTestDeScene'] as const;
@@ -3443,17 +3430,6 @@ export const TABLES = {
       jouerFlowEntier(runFlow(get, set, branche, step.meta?.flowLabel, step.meta?.flowSl, porteur !== undefined ? { heroId: porteur, ...(step.meta?.flowSource !== undefined ? { source: step.meta.flowSource } : {}) } : undefined, step.meta?.flowMaladresse));
       return { applique: [] };
     },
-    /** Voix d'un investisseur au vote d'un nœud `choix` `unanime` (`ouvrirLeVoteDuFlow`) : la dernière de la série joue
-     *  « oui » si toutes l'ont dit, « non » sinon ; la continuation est la suite confiée à l'étape. ADE3 09 l.139 */
-    voteDeFlux: (get, set, step, _hero, sctx) => {
-      if ((step.chosen !== 'oui' && step.chosen !== 'non') || !step.meta?.differeLaSuite) return { applique: [] };
-      const serie = step.id.slice(0, step.id.length - (step.actorId ?? '').length);
-      const unanime = sctx.steps.slice(0, sctx.index + 1).filter((x) => x.kind === 'voteDeFlux' && x.id.startsWith(serie)).every((x) => x.chosen === 'oui');
-      const porteur = step.meta.flowPorteur;
-      const branche = (unanime ? step.meta.choiceYes : step.meta.choiceNo) ?? EMPTY_FLOW;
-      jouerFlowEntier(runFlow(get, set, branche, step.meta.flowLabel, step.meta.flowSl, porteur !== undefined ? { heroId: porteur, ...(step.meta.flowSource !== undefined ? { source: step.meta.flowSource } : {}) } : undefined, step.meta.flowMaladresse));
-      return { applique: [] };
-    },
     /** Verdict du Test que chaque héros fait (`ouvrirLeTestDeChacun`) : la branche, sous le libellé et le DR du Flow qui l'a
      *  ouvert. La continuation est la suite confiée à l'étape. EDOC 08 l.227 */
     testDeChacun: (get, set, step) => {
@@ -3462,19 +3438,25 @@ export const TABLES = {
       jouerFlowEntier(runFlow(get, set, branche, step.meta?.flowLabel, step.meta?.flowSl));
       return { applique: [] };
     },
-    /** Réponse d'un héros à la question des VOLONTAIRES (`demanderLesVolontaires`) : la dernière étape de la
-     *  série joue la feuille sur chaque héros qui a dit oui ; la continuation est la suite confiée à l'étape. MDG 15 l.196 */
+    /** Réponse d'un votant à la question de `demanderLesVolontaires` : la dernière étape de la série joue la feuille
+     *  sur chaque héros qui a dit oui, ou, au vote unanime (`flowUnanime`), la branche « oui » si tous l'ont dit, « non »
+     *  sinon ; la continuation est la suite confiée à l'étape. MDG 15 l.196 ; ADE3 09 l.139 */
     volontaireDeFlux: (get, set, step, _hero, sctx) => {
       if (step.chosen !== 'oui' && step.chosen !== 'non') return;
-      const feuille = step.meta?.choiceYes;
-      if (!feuille || feuille.kind !== 'effet' || feuille.effet.type !== 'ops') return { applique: [] };
-      const e = feuille.effet;
-      const oui = sctx.steps.slice(0, sctx.index + 1)
-        .filter((x) => x.kind === 'volontaireDeFlux' && x.id.startsWith(`volontaireDeFlux-${(e.on as CibleDeVolontaires).volontaires}-`) && x.chosen === 'oui' && x.actorId)
-        .map((x) => x.actorId!);
-      if (!oui.length) get().ecrireAuJournal(ligneDeTexte(t('eff.volontairesAucun', { question: (e.on as CibleDeVolontaires).volontaires })));
-      const feuilles: Flow[] = oui.map((heroId) => ({ kind: 'effet', effet: { ...e, on: 'heros', heroId } }));
-      jouerFlowEntier(runFlow(get, set, { kind: 'sequence', etapes: feuilles }, step.meta?.flowLabel, step.meta?.flowSl, undefined, step.meta?.flowMaladresse));
+      const meta = step.meta;
+      if (!meta?.differeLaSuite) return { applique: [] };
+      const serie = step.id.slice(0, step.id.length - (step.actorId ?? '').length);
+      const voix = sctx.steps.slice(0, sctx.index + 1).filter((x) => x.kind === 'volontaireDeFlux' && x.id.startsWith(serie));
+      const feuilles = (feuille: Flow | undefined): Flow => {
+        if (feuille?.kind !== 'effet' || feuille.effet.type !== 'ops') return EMPTY_FLOW;
+        const e = feuille.effet;
+        const oui = voix.filter((x) => x.chosen === 'oui' && x.actorId).map((x) => x.actorId!);
+        if (!oui.length) get().ecrireAuJournal(ligneDeTexte(t('eff.volontairesAucun', { question: (e.on as CibleDeVolontaires).volontaires })));
+        return { kind: 'sequence', etapes: oui.map((heroId) => ({ kind: 'effet', effet: { ...e, on: 'heros', heroId } })) };
+      };
+      const branche = meta.flowUnanime ? (voix.every((x) => x.chosen === 'oui') ? meta.choiceYes : meta.choiceNo) : feuilles(meta.choiceYes);
+      const porteur = meta.flowPorteur;
+      jouerFlowEntier(runFlow(get, set, branche ?? EMPTY_FLOW, meta.flowLabel, meta.flowSl, porteur !== undefined ? { heroId: porteur, ...(meta.flowSource !== undefined ? { source: meta.flowSource } : {}) } : undefined, meta.flowMaladresse));
       return { applique: [] };
     },
     /** Contraction de l'équipage collectif (`appliquerALEquipage`) : le verdict de sa rangée. LDB 20 l.25 ; MDG 15 l.161 */

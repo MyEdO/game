@@ -3,6 +3,7 @@
  * l'Avantage RESTANT après le débit (`avantageApresDepense`, le solde que `campSpend` pose au commit).
  * LDB 85 l.387
  */
+import { elanDe, poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -35,7 +36,7 @@ function engage(): { H: Combatant; E: Combatant } {
   E.pos = { x: 11, y: 10 };
   E.wounds = blessuresDeBase(300, 300, E);
   H.size = 'enorme';
-  H.advantage = 3;
+  poserLElan(H, 3);
   banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), action: null, movementUsed: 0, acted: false } });
   return { H: reluDans(banc.getState, H), E: reluDans(banc.getState, E) };
 }
@@ -48,7 +49,7 @@ function reticuleEtJet(attaque: string, H: Combatant, E: Combatant): { reticule:
   cliquerSurLeCombattant(g, E.id, { confirm: true });
   g().jetLancer('attaque');
   const d = g().pendingAttack!.result!.attackerDetail!;
-  return { reticule: ht.base + ht.mod, jet: d.target, avantage: H.advantage };
+  return { reticule: ht.base + ht.mod, jet: d.target, avantage: elanDe(H) };
 }
 
 describe('Gratuite payée en Avantage : le réticule annonce la cible du jet', () => {

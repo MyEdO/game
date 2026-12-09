@@ -4,6 +4,7 @@
  * un acte refusé se DIT (journal hors combat), au siège qui a agi ; `jetLancer('soins')` pose le jet ou arme
  * l'opération. Une raison par cas, oracle littéral.
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -28,7 +29,7 @@ function hero(p: Partial<Combatant>): Combatant {
   return blessuresSurLeProfil({
     id: 'h1', label: 'Doc', kind: 'heros',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 30, sociabilite: 30 },
-    wounds: blessuresDeBase(12, 12), advantage: 0, conditions: [], movement: 4,
+    wounds: blessuresDeBase(12, 12), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }], talents: [], fortune: 0, resilience: 0,
     pos: { x: 1, y: 1 }, ...p,

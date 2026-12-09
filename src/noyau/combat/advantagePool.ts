@@ -1,22 +1,27 @@
 /**
- * Orchestration, dans le noyau, du socle « Avantage de groupe » (AA 11, Annexe I — cf. `engine/advantagePool`).
- * La réserve par camp (`BattleState.advantagePools`) est la SOURCE DE VÉRITÉ ; chaque `Combatant.advantage`
- * en est la PROJECTION (`mirrorPools`), pour que les LECTEURS d'Avantage du moteur (attackModifiers,
- * baseTestMods…) lisent la réserve du camp de l'acteur sans changer une ligne. En mode Livre de base
- * (défaut), tout ce module écrit l'Avantage du combattant.
+ * L'Avantage en combat, par la porte de l'élan (`engine/elan`) : celui du combattant, ou la réserve de son camp en
+ * mode groupe (`BattleState.advantagePools`), projetée sur chaque combattant (`mirrorPools`). LDB 14 l.193-219 ;
+ * AA 11.
  */
-import type { Combatant, Weapon } from '../../engine/types';
+import type { Combatant, EffectSource, Weapon } from '../../engine/types';
 import type { OpsCtx } from '../../engine/ops';
 import type { AttackResult } from '../../engine/combat';
 import type { CompteDesCritiques } from '../../engine/critical';
 import { isDoubleRoll } from '../../engine/tests';
 import type { PendingAttack } from '../pendings';
-import type { FaitDAvantage } from '../../engine/faits';
+import { entreeDeFait, sourceDuLot, type FaitDAvantage } from '../../engine/faits';
 import { campOf } from '../../engine/relations';
 import type { Get } from '../flowTypes';
+import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Jeu } from '../etat';
-import { advantageCapFor, avantageApresGain, avantageApresPerte } from '../../engine/advantage';
+import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
+import {
+  completerLElan, elanApresGain, elanApresPerte, elanDe, perdreLElan, plafondDElan, poserLElan, regleDElanJoue, testDeCorpsACorpsRate, type IssueDOppose, type RegleDElan,
+} from '../../engine/elan';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { catalogueDu } from '../../engine/catalogueDu';
 import { isOutOfAction } from '../../engine/conditions';
+import { estDistrait } from '../../engine/effetsActifs';
 import {
   groupAdvantage, advantageCampOf, emptyPools, addToPool, mirrorPools, dominationTransfer,
   initialAdvantagePools, type AdvantageCamp, type AdvantagePools, type InitialAdvantageCircumstances,
@@ -36,7 +41,7 @@ function poolsOf(battle: { advantagePools?: AdvantagePools }): AdvantagePools {
  *  sinon son Avantage individuel (LDB). SOURCE UNIQUE des gardes d'abordabilité d'une dépense de camp.
  *  PUR : lit la bataille sans y créer de réserve. */
 export function spendableAdvantage(battle: { advantagePools?: AdvantagePools } | null | undefined, c: Combatant): number {
-  if (!groupAdvantage() || !battle) return c.advantage;
+  if (!groupAdvantage() || !battle) return elanDe(c);
   return (battle.advantagePools ?? emptyPools())[advantageCampOf(c)];
 }
 
@@ -50,15 +55,13 @@ function variation(c: Combatant, de: number, total: number): FaitDAvantage | nul
   return total === de ? null : { genre: 'avantage', cible: c.id, camp: campOf(c), valeur: total - de, total };
 }
 
-/** `c` ne gagne aucun Avantage : il est distrait. LDB 10 l.364 ; AA 13 l.51. */
-const estDistrait = (c: Combatant): boolean => (c.distractedRounds ?? 0) > 0;
-
-/** Le gain de `n` Avantages par `c`, qui en tient `avant` : en mode groupe (`reserve`), à la réserve de son camp, `total`
- *  = la réserve ; `null` sans variation. LDB 10 l.364 ; AA 13 l.51 ; LDB 14 l.197-198 ; AA 11 l.11-13. PUR. */
-function gainDeCamp(reserve: AdvantagePools | null, c: Combatant, avant: number, n: number): FaitDAvantage | null {
-  if (n <= 0 || estDistrait(c)) return null;
+/** Le gain de `n` Avantages par `c`, qui en tient `avant`, par la règle `regle` : en mode groupe (`reserve`), à la
+ *  réserve de son camp, `total` = la réserve ; `null` sans variation, ou quand la règle ne joue pas. LDB 10 l.364 ;
+ *  AA 13 l.51 ; CRB 021 l.199 ; LDB 14 l.197-198 ; AA 11 l.11-13. PUR. */
+function gainDeCamp(reserve: AdvantagePools | null, c: Combatant, avant: number, n: number, regle: RegleDElan, cat: Catalogue): FaitDAvantage | null {
+  if (n <= 0 || estDistrait(c) || !regleDElanJoue(regle, cat)) return null;
   if (reserve) return variation(c, reserve[advantageCampOf(c)], Math.max(0, reserve[advantageCampOf(c)] + n));
-  return variation(c, avant, avantageApresGain(avant, n, advantageCapFor(c)));
+  return variation(c, avant, elanApresGain(avant, n, plafondDElan(c, cat), regle, cat));
 }
 
 /** Applique les faits d'Avantage `faits` (`null` : aucun) à leurs porteurs, pris dans `porteurs` : en mode groupe, la
@@ -72,16 +75,16 @@ export function appliquerLAvantage(get: Get, faits: readonly (FaitDAvantage | nu
       const pools = poolsOf(battle);
       pools[advantageCampOf(c)] = f.total;
       mirrorPools(pools, battle.combatants);
-    } else c.advantage = f.total;
+    } else poserLElan(c, f.total);
   }
 }
 
 /**
- * SEUL point de GAIN d'Avantage en combat (`gainDeCamp`, appliqué) ; rend son fait. Sans bataille (tests unitaires du
- * moteur), le gain est celui du combattant.
+ * SEUL point de GAIN d'Avantage en combat (`gainDeCamp`, appliqué), par la règle `regle` ; rend son fait. Sans bataille
+ * (tests unitaires du moteur), le gain est celui du combattant.
  */
-export function campGain(get: Get, c: Combatant, n = 1): FaitDAvantage | null {
-  const f = gainDeCamp(reserveDe(get().battle), c, c.advantage, n);
+export function campGain(get: Get, c: Combatant, n: number, regle: RegleDElan): FaitDAvantage | null {
+  const f = gainDeCamp(reserveDe(get().battle), c, elanDe(c), n, regle, catalogueDu(get()));
   appliquerLAvantage(get, [f], [c]);
   return f;
 }
@@ -92,7 +95,7 @@ export interface EtatDAvantage { attaquant: number; cible: number; reserve: Adva
 
 /** L'état d'Avantage du coup de `attaquant` sur `cible`. PUR. */
 export function etatDAvantage(battle: { advantagePools?: AdvantagePools } | null | undefined, attaquant: Combatant, cible: Combatant): EtatDAvantage {
-  return { attaquant: attaquant.advantage, cible: cible.advantage, reserve: reserveDe(battle) };
+  return { attaquant: elanDe(attaquant), cible: elanDe(cible), reserve: reserveDe(battle) };
 }
 
 /** Ce que l'Avantage d'une phase du coup devient : ses faits, l'état qu'ils laissent, le Renversement joué, et `aGagne`
@@ -101,13 +104,14 @@ export interface AvantageDuCoup { faits: FaitDAvantage[]; etat: EtatDAvantage; r
 
 /**
  * L'AVANTAGE D'UN COUP, au jet comme à l'application ; ne tire rien. `touche` : celui de l'attaquant vainqueur, sauf
- * `differe` (Maniement de deux armes) ; `apresCoup` : celui du défenseur vainqueur, les remises à 0, le Porte-Bouclier.
- * Chaque mouvement lit l'état laissé par le précédent. LDB 13 l.123 ; LDB 10 ; AA 13 l.92-98 ; LDB 14 l.219 ;
- * AA 11 l.30-38 ; LDB 10 l.972 ; LDB 10 l.767-773. PUR.
+ * `differe` (Maniement de deux armes) ; `apresCoup` : celui du défenseur vainqueur, les pertes, le Porte-Bouclier.
+ * Chaque mouvement lit l'état laissé par le précédent. LDB 13 l.123, l.125 ; LDB 10 ; AA 13 l.92-98 ; LDB 14 l.219 ;
+ * AA 11 l.30-38 ; LDB 10 l.972 ; LDB 10 l.767-773 ; CRB 037 l.11, l.17. PUR.
  */
 export function avantageDuCoup(
-  phase: 'touche' | 'apresCoup', res: Pick<AttackResult, 'advantageTo' | 'hit' | 'woundsLost' | 'parryWeapon'>, arme: Weapon,
-  attaquant: Combatant, cible: Combatant, etat: EtatDAvantage, differe: boolean,
+  phase: 'touche' | 'apresCoup',
+  res: Pick<AttackResult, 'advantageTo' | 'hit' | 'woundsLost' | 'parryWeapon' | 'attackerDetail' | 'defenderDetail'>, arme: Weapon,
+  attaquant: Combatant, cible: Combatant, etat: EtatDAvantage, differe: boolean, cat: Catalogue,
 ): AvantageDuCoup {
   const e: EtatDAvantage = { ...etat, reserve: etat.reserve && { ...etat.reserve } };
   const faits: FaitDAvantage[] = [];
@@ -124,43 +128,52 @@ export function avantageDuCoup(
     else e.cible = f.total;
   };
   // AA 13 l.92-98 ; LDB 10 ; #4785 (arbitrage 2026-11-23).
-  const vaincre = (gagnant: Combatant, perdant: Combatant): void => {
+  const perdre = (c: Combatant, regle: RegleDElan): void => poser(variation(c, avantDe(c), elanApresPerte(avantDe(c), 'tout', regle, cat)));
+  const vaincre = (gagnant: Combatant, perdant: Combatant, regle: RegleDElan): void => {
     const renverse = arme.type === 'melee' && !estDistrait(gagnant);
     if (renverse && stealsOneAdvantage(gagnant)) {
-      if (!e.reserve) return poser(gainDeCamp(null, gagnant, avantDe(gagnant), 1));
+      if (!e.reserve) return poser(gainDeCamp(null, gagnant, avantDe(gagnant), 1, regle, cat));
       const de = advantageCampOf(perdant);
       const vers = advantageCampOf(gagnant);
       if (e.reserve[de] > 0 && de !== vers) {
         renversement = true;
-        poser(variation(perdant, e.reserve[de], e.reserve[de] - 1));
+        poser(variation(perdant, e.reserve[de], elanApresPerte(e.reserve[de], 1, 'opposeDeMeleePerdu', cat)));
       }
-      return poser(variation(gagnant, e.reserve[vers], e.reserve[vers] + 1));
+      return poser(variation(gagnant, e.reserve[vers], elanApresGain(e.reserve[vers], 1, Number.POSITIVE_INFINITY, regle, cat)));
     }
     const pris = avantDe(perdant);
     if (renverse && hasStealAdvantage(gagnant) && pris > 1) {
       renversement = true;
-      poser(variation(gagnant, avantDe(gagnant), avantageApresGain(avantDe(gagnant), pris, advantageCapFor(gagnant))));
-      if (gagnant === attaquant) poser(variation(perdant, avantDe(perdant), 0));
+      poser(variation(gagnant, avantDe(gagnant), elanApresGain(avantDe(gagnant), pris, plafondDElan(gagnant, cat), regle, cat)));
+      if (gagnant === attaquant) perdre(perdant, 'opposeDeMeleePerdu');
       return;
     }
-    poser(gainDeCamp(e.reserve, gagnant, avantDe(gagnant), 1));
+    poser(gainDeCamp(e.reserve, gagnant, avantDe(gagnant), 1, regle, cat));
   };
+  // Le coup est un Test opposé de Corps à corps, ou une touche sans opposition.
+  const oppose = arme.type === 'melee' && !!res.defenderDetail;
   let aGagne = false;
   if (phase === 'touche') {
     if (res.advantageTo === 'attaquant' && !differe) {
-      vaincre(attaquant, cible);
+      vaincre(attaquant, cible, oppose ? 'opposeDeMeleeGagne' : 'toucheSansOpposition');
       aGagne = true;
     }
   } else {
     if (res.advantageTo === 'defenseur') {
-      vaincre(cible, attaquant);
+      vaincre(cible, attaquant, res.parryWeapon ? 'opposeDeMeleeGagne' : 'opposeGagneParEsquive');
       aGagne = true;
-      if (!groupAdvantage()) poser(variation(attaquant, e.attaquant, 0));
+      if (!groupAdvantage()) perdre(attaquant, 'opposeDeMeleePerdu');
     }
-    if (res.hit && res.woundsLost && !groupAdvantage()) poser(variation(cible, e.cible, 0));
+    const ad = res.attackerDetail;
+    const dd = res.defenderDetail;
+    const issueDe = (camp: 'attaquant' | 'defenseur'): IssueDOppose | null =>
+      (!dd ? null : res.advantageTo === null ? 'egalite' : res.advantageTo === camp ? 'gagne' : 'perdu');
+    if (arme.type === 'melee' && ad && testDeCorpsACorpsRate(ad.success, issueDe('attaquant'))) perdre(attaquant, 'meleeRate');
+    if (res.parryWeapon && dd && testDeCorpsACorpsRate(dd.success, issueDe('defenseur'))) perdre(cible, 'meleeRate');
+    if (res.hit && res.woundsLost && !groupAdvantage()) perdre(cible, 'degats');
     const bouclier = res.advantageTo === 'attaquant' ? shieldAdvantageLevel(cible, res.parryWeapon) : 0;
     if (bouclier) {
-      poser(gainDeCamp(e.reserve, cible, e.cible, bouclier));
+      poser(gainDeCamp(e.reserve, cible, e.cible, bouclier, 'contenu', cat));
       aGagne = true;
     }
   }
@@ -185,29 +198,25 @@ function deAvantLApresCoup(res: AttackResult, arme: Weapon, compte: CompteDesCri
  *  LDB 16 l.113. PUR. */
 export function avantagesAuJet(
   battle: { advantagePools?: AdvantagePools } | null | undefined, res: AttackResult, arme: Weapon,
-  attaquant: Combatant, cible: Combatant, compte: CompteDesCritiques, differe: boolean,
+  attaquant: Combatant, cible: Combatant, compte: CompteDesCritiques, differe: boolean, cat: Catalogue,
 ): FaitDAvantage[] {
   if (res.hit && res.autoKill) return [];
-  const touche = avantageDuCoup('touche', res, arme, attaquant, cible, etatDAvantage(battle, attaquant, cible), differe);
+  const touche = avantageDuCoup('touche', res, arme, attaquant, cible, etatDAvantage(battle, attaquant, cible), differe, cat);
   if (deAvantLApresCoup(res, arme, compte)) return touche.faits;
   const woundsLost = res.hit && (compte.blessures || compte.mortSubite) ? compte.blessures : res.woundsLost;
-  return [...touche.faits, ...avantageDuCoup('apresCoup', { ...res, woundsLost }, arme, attaquant, cible, touche.etat, differe).faits];
+  return [...touche.faits, ...avantageDuCoup('apresCoup', { ...res, woundsLost }, arme, attaquant, cible, touche.etat, differe, cat).faits];
 }
 
 /**
- * SEUL point de DÉPENSE d'Avantage en combat — symétrique de `campGain`. Mode groupe (AA 11 l.30 : « Les
- * Avantages des réserves d'Avantages des deux camps peuvent être dépensés… ») : `n` Avantages sont
- * DÉBITÉS de la réserve du camp de `c` (jamais sous 0), puis re-projetés sur tous les combattants — la
- * réserve reste la source de vérité (sans ça, `mirrorPools` restaurerait la projection au prochain sync).
- * Mode Livre de base (défaut) : dépense per-combattant `c.advantage = max(0, c.advantage − n)`, INCHANGÉE.
- * Sans bataille (tests unitaires du moteur), on retombe aussi sur la mutation per-combattant.
+ * SEUL point de DÉPENSE d'Avantage en combat — symétrique de `campGain` : `n` Avantages débités de la réserve du camp
+ * de `c`, re-projetée, en mode groupe ; de `c` sinon, et sans bataille. AA 11 l.30 ; LDB 14 l.219
  */
 export function campSpend(get: Get, c: Combatant, n: number): void {
   if (n <= 0) return;
   const solde = avantageApresDepense(get, c, n);
   const battle = get().battle;
   if (!groupAdvantage() || !battle) {
-    c.advantage = solde;
+    perdreLElan(c, n, 'contenu', catalogueDu(get()));
     return;
   }
   const pools = poolsOf(battle);
@@ -215,16 +224,92 @@ export function campSpend(get: Get, c: Combatant, n: number): void {
   mirrorPools(pools, battle.combatants);
 }
 
+/** SEUL transfert de Momentum : `donneur` le perd (`campSpend`), et le Flow rendu le donne à chacun des `receveurs`.
+ *  CRB 037 l.29 ; CRB 021 l.228 */
+export function cederLeMomentum(get: Get, donneur: Combatant, receveurs: readonly Combatant[]): Flow {
+  campSpend(get, donneur, 1);
+  return {
+    kind: 'sequence',
+    etapes: receveurs.map((r) => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: r.id, ops: [{ op: 'gainAdvantage', amount: 1 }] } })),
+  };
+}
+
+/** La clé de `freeAttacksThisTurn` de l'attaque achetée du Turn. CRB 037 l.21 */
+const ATTAQUE_ACHETEE = 'momentum';
+
+/** `c` peut-il acheter une attaque au prix `cout` : gratuite, ou `ATTAQUE_ACHETEE` non posée ce Turn sous
+ *  `uneAttaqueAcheteeParTour` et payée par son Avantage dépensable. Prédicat unique des offres et d'`acheterUneAttaque`.
+ *  CRB 037 l.21 ; CRB 116 l.15 */
+export const attaquePayable = (battle: Parameters<typeof spendableAdvantage>[0], c: Combatant, cout: number, cat: Catalogue): boolean =>
+  cout <= 0 || ((!regleDElanJoue('uneAttaqueAcheteeParTour', cat) || !c.freeAttacksThisTurn?.[ATTAQUE_ACHETEE]) && spendableAdvantage(battle, c) >= cout);
+
+/** `c` n'a plus d'attaque achetée ce Turn. */
+function oublierLAchat(c: Combatant): void {
+  if (!c.freeAttacksThisTurn?.[ATTAQUE_ACHETEE]) return;
+  const { [ATTAQUE_ACHETEE]: _achetee, ...reste } = c.freeAttacksThisTurn;
+  c.freeAttacksThisTurn = reste;
+}
+
+/** `c` achète une attaque au prix de `cout` d'Avantage : `false` sans rien changer quand il ne le peut plus ce Turn
+ *  ou que son Avantage ne le paie pas (`attaquePayable`) ; sinon la dépense (`campSpend`), et l'achat du Turn
+ *  compté sous `uneAttaqueAcheteeParTour`. Un prix nul n'achète rien. Seul point de dépense d'une attaque achetée.
+ *  CRB 037 l.21 ; CRB 116 l.15 */
+export function acheterUneAttaque(get: Get, c: Combatant, cout: number): boolean {
+  if (cout <= 0) return true;
+  const cat = catalogueDu(get());
+  if (!attaquePayable(get().battle, c, cout, cat)) return false;
+  campSpend(get, c, cout);
+  if (regleDElanJoue('uneAttaqueAcheteeParTour', cat)) c.freeAttacksThisTurn = { ...c.freeAttacksThisTurn, [ATTAQUE_ACHETEE]: 1 };
+  return true;
+}
+
+/** L'achat d'une attaque `acheterUneAttaque(get, c, cout)` défait avant d'être joué : l'Avantage rendu (`campRestitue`)
+ *  et l'attaque du Turn de nouveau achetable. CRB 037 l.21 */
+export function rendreLAttaqueAchetee(get: Get, c: Combatant, cout: number): void {
+  if (cout <= 0) return;
+  campRestitue(get, c, cout);
+  oublierLAchat(c);
+}
+
+/** Le Turn change : l'attaque achetée se rachète, pour tous les combattants. CRB 037 l.21 ; #6163 (arbitrage
+ *  2026-12-07 : « Le Turn en cours, quel qu'il soit ») */
+export function remettreLesAttaquesAchetees(combatants: readonly Combatant[], cat: Catalogue): void {
+  if (!regleDElanJoue('uneAttaqueAcheteeParTour', cat)) return;
+  for (const c of combatants) oublierLAchat(c);
+}
+
 /** Fournisseur des hooks d'Avantage d'`OpsCtx` (`engine/ops.ts`) : l'op `gainAdvantage` gagne par
- *  `campGain`. */
-export function campAdvantageHooks(get: Get): Required<Pick<OpsCtx, 'onGainAdvantage'>> {
-  return { onGainAdvantage: (c, n) => campGain(get, c, n) };
+ *  `campGain`, l'op `spendAdvantage` dépense par `campSpend`. CRB 116 l.15 */
+export function campAdvantageHooks(get: Get): Required<Pick<OpsCtx, 'onGainAdvantage' | 'onSpendAdvantage'>> {
+  return {
+    onGainAdvantage: (c, n) => campGain(get, c, n, 'contenu'),
+    onSpendAdvantage: (c, n) => campSpend(get, c, n === 'tout' ? spendableAdvantage(get().battle, c) : n),
+  };
+}
+
+/** Les pertes d'élan d'une manche de séquence (`sequenceRoundOps`) : tout, par chaque règle de `pertes`, et le fait
+ *  d'Avantage de la perte réelle ; 1 par `finDeRound` à chacun des `autres`. LDB 14 l.219 ; CRB 037 l.17 ; AA 11 l.42-44 */
+export function perdreLElanDeLaManche(
+  get: Get<Jeu & Partial<CatalogueDeLaPartie>>,
+  pertes: readonly { c: Combatant; regles: readonly RegleDElan[] }[],
+  autres: readonly Combatant[],
+  source: EffectSource | undefined,
+): EntreeDuJournal[] {
+  const cat = catalogueDu(get());
+  const faits: EntreeDuJournal[] = [];
+  for (const { c, regles } of pertes) {
+    const avant = elanDe(c);
+    for (const regle of regles) perdreLElan(c, 'tout', regle, cat);
+    if (elanDe(c) < avant) faits.push(entreeDeFait(c, { genre: 'avantage', cible: c.id, camp: campOf(c), valeur: elanDe(c) - avant, total: elanDe(c) }, sourceDuLot({ source })));
+  }
+  for (const c of autres) perdreLElan(c, 1, 'finDeRound', cat);
+  return faits;
 }
 
 /** Avantage que `c` lira APRÈS `campSpend(get, c, n)` — le solde que le débit pose, SOURCE UNIQUE du
  *  débit et de l'aperçu d'un geste qui le paie (le jet se tire sur l'Avantage restant). */
-export function avantageApresDepense(get: Get<Jeu>, c: Combatant, n: number): number {
-  return avantageApresPerte(spendableAdvantage(get().battle, c), Math.max(0, n));
+export function avantageApresDepense(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, c: Combatant, n: number): number {
+  return elanApresPerte(spendableAdvantage(get().battle, c), Math.max(0, n), 'contenu', catalogueDu(get()));
 }
 
 /**
@@ -232,11 +317,11 @@ export function avantageApresDepense(get: Get<Jeu>, c: Combatant, n: number): nu
  * `campSpend` (même réserve, même projection). Ce n'est pas un GAIN : ni Distraire ni le plafond de
  * gain ne s'y appliquent, l'Avantage rendu sortait déjà de cette réserve.
  */
-export function campRestitue(get: Get, c: Combatant, n: number): void {
+function campRestitue(get: Get, c: Combatant, n: number): void {
   if (n <= 0) return;
   const battle = get().battle;
   if (!groupAdvantage() || !battle) {
-    c.advantage += n;
+    completerLElan(c, elanDe(c) + n, catalogueDu(get()));
     return;
   }
   const pools = poolsOf(battle);
@@ -245,41 +330,25 @@ export function campRestitue(get: Get, c: Combatant, n: number): void {
 }
 
 /**
- * Réconcilie la réserve du camp de `c` avec son Avantage individuel après qu'un OP a écrit DIRECTEMENT sur
- * la projection `c.advantage` sans passer par `campGain`/`campSpend` : `topUpAdvantage` (Redoutable,
- * MDG 16 l.11 : complète jusqu'à l'Indice) RELÈVE la réserve du camp. On reporte l'ÉCART (`c.advantage − réserve du camp`) sur la réserve puis on
- * re-projette — la réserve reste la source de vérité. No-op hors mode groupe (l'op a déjà tout fait). Idempotent
- * (après re-projection `c.advantage == réserve`, un 2ᵉ appel ne bouge rien).
+ * Réconcilie la réserve du camp de `c` avec son élan après une op qui l'a complété sans passer par
+ * `campGain`/`campSpend` (`topUpAdvantage`), puis re-projette ; sans effet hors mode groupe. Idempotent. MDG 16 l.11
  */
 export function reconcileAdvantageToPool(get: Get, c: Combatant): void {
   const battle = get().battle;
   if (!groupAdvantage() || !battle) return;
   const pools = poolsOf(battle);
   const camp = advantageCampOf(c);
-  if (c.advantage !== pools[camp]) {
-    pools[camp] = Math.max(0, c.advantage);
+  if (elanDe(c) !== pools[camp]) {
+    pools[camp] = Math.max(0, elanDe(c));
     mirrorPools(pools, battle.combatants);
   }
 }
 
 /**
- * Fournisseur de `OpsCtx.onOpposingAdvantage` (`engine/ops.ts`, même patron que `onCorruption`) pour la
- * clause d'Avantage de groupe (AA) du Trait *Redoutable* (`MDG 16 l.13`) : « la créature génère un nombre
- * d'Avantages égal à son Indice dans le Trait *Redoutable* pour la réserve d'Avantages des adversaires. »
- * Branché par `turnHooks.fireTurnEdgeTriggers` sur le trigger `onTurnStart` ; appelé par l'op
- * `topUpAdvantage{feedOpposingPool:true}` (traits.json `redoutable`) SEULEMENT quand elle S'EXÉCUTE — le
- * garde-fou Empêtré/Inconscient/Surpris (MDG 16 l.11, même effet) vit dans le nœud `if` englobant de la
- * donnée, jamais reproduit ici (KIND-AGNOSTIQUE : aucun scan de Traits, aucun proxy sur `c.advantage`).
- * `n` = l'Indice PLEIN déjà résolu par l'op appelante. Crédite la réserve du camp OPPOSÉ de `c`, re-projette,
- * et journalise. Self-gardé par `groupAdvantage()` (la clause n'existe QUE sous les règles d'Avantage de
- * groupe d'AA), comme les autres primitives de ce module (`campGain`/`campSpend`/…).
- *
- * ORDRE : appelée PENDANT le même `applyOps` que le regain propre — l'op vient d'écrire `c.advantage`
- * DIRECTEMENT (projection), AVANT que `reconcileAdvantageToPool` (appelé APRÈS par `turnHooks`) n'ait pu
- * relever la réserve du CAMP DE `c` en conséquence. Sans ce rattrapage, `mirrorPools` re-projetterait ici
- * l'ancienne valeur de la réserve du camp de `c` PAR-DESSUS l'écriture directe qui vient d'avoir lieu —
- * on reconcilie donc la réserve du camp de `c` AVANT de créditer la réserve adverse (même logique que
- * `reconcileAdvantageToPool`, inlinée pour ne pas dépendre de l'ordre d'appel de l'appelant).
+ * Fournisseur de `OpsCtx.onOpposingAdvantage` (`engine/ops.ts`), appelé par l'op `topUpAdvantage{feedOpposingPool}`
+ * quand elle s'exécute : crédite de `n` la réserve du camp opposé à `c`, après y avoir réconcilié la réserve du camp de
+ * `c` avec l'élan que l'op vient de compléter (`reconcileAdvantageToPool` passe après), re-projette et journalise ; sans
+ * effet hors mode groupe. MDG 16 l.11-13 ; AA 11 l.11-13
  */
 export function creditOpposingAdvantage(get: Get, c: Combatant, n: number): EntreeDuJournal[] {
   if (n <= 0) return [];
@@ -287,18 +356,15 @@ export function creditOpposingAdvantage(get: Get, c: Combatant, n: number): Entr
   if (!groupAdvantage() || !battle) return [];
   const pools = poolsOf(battle);
   const own = advantageCampOf(c);
-  if (c.advantage !== pools[own]) pools[own] = Math.max(0, c.advantage ?? 0);
+  if (elanDe(c) !== pools[own]) pools[own] = Math.max(0, elanDe(c));
   const opposing: AdvantageCamp = own === 'allies' ? 'adversaires' : 'allies';
   addToPool(pools, opposing, n);
   mirrorPools(pools, battle.combatants);
   return [ligneDeTexte(t('turn.redoutableOpposingFeed', { name: nomDe(c), n }))];
 }
 
-/**
- * Transfert de domination de fin de Round (AA 11 l.44) — REMPLACE la décroissance per-combattant et le
- * Surnombre du Livre de base en mode groupe. Le camp le plus nombreux (Coude-à-coude compte pour deux,
- * AA 13 l.43) prend 1 Avantage à l'autre, ou +1 si l'autre est vide. Mute les réserves + re-projette.
- */
+/** Le transfert de domination de fin de Round, en mode groupe (`dominationTransfer`), pondéré par
+ *  `advantageTransferWeight` ; mute les réserves et re-projette. AA 11 l.44 ; AA 13 l.43 */
 export function roundEndAdvantageTransfer(battle: { advantagePools?: AdvantagePools; combatants: Combatant[] }): void {
   const pools = poolsOf(battle);
   dominationTransfer(pools, battle.combatants, (c) => !isOutOfAction(c), (c) => advantageTransferWeight(c));

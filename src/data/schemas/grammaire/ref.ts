@@ -37,7 +37,7 @@ import { declarationDeFeuilleDeSpec as declarationDeSpecLue, declarerFeuilleDeSp
 import { enfantsDe } from './descente';
 import { listeSansCle } from './liste-sans-cle';
 import type { Catalogue } from '../catalogue/catalogue';
-import { entreeOuverte, marqueurDeLaForme, porteLeMarqueur, type FormeDeMarqueur, type MarqueurDe } from '../catalogue/marqueurs';
+import { entreeOuverte, marqueurDeLaForme, porteLeMarqueur, specPoseeEnJeu, type FormeDeMarqueur, type MarqueurDe } from '../catalogue/marqueurs';
 import { memoParIdentite } from '../../../lib/memoParIdentite';
 
 /** Clé générée (`IdsParEspace`) de la sous-liste DISCRIMINÉE `S` de l'espace de `T` (`<espace>?<champ>=<S>`), `never` pour
@@ -74,6 +74,7 @@ export const TYPES = {
   navire: { espace: 'vehicles.json?ship', catalogue: 'navires' },
   structure: { espace: 'structures.json', catalogue: 'structures' },
   apparenceCrenelee: { espace: 'structureAppearance.json?parapet', catalogue: 'apparences crénelées' },
+  apparenceAppareillee: { espace: 'structureAppearance.json?detail', catalogue: 'apparences appareillées' },
   career: { espace: 'careers.json', catalogue: 'carrières' },
   // #5600
   planDeCarriere: { espace: 'plans-de-carriere.json', catalogue: 'plans de carrière' },
@@ -175,6 +176,8 @@ export const TYPES = {
   faction: { espace: 'factions.json', catalogue: 'factions' },
   // VDM 12 l.147 ; MSRC 04 l.30-51 ; MyEdO/game#5491
   milieu: { espace: 'milieux.json', catalogue: 'milieux' },
+  // EDOC 08 l.25 ; MyEdO/game#6498
+  profilDeVoyage: { espace: 'profils-de-voyage.json', catalogue: 'profils de voyage' },
   // MyEdO/game#6459
   lisiere: { espace: 'lisieres.json', catalogue: 'lisières' },
   // #5599
@@ -1110,6 +1113,7 @@ function messageDeRefusDeSpec(type: TypeEntite, id: string, spec: string, refus:
   const espace = espaceDe(type);
   switch (refus) {
     case 'nonSpecialisable':
+      if (specPoseeEnJeu(type, id, cat)) return `La spécialisation de « ${id} » (catalogue des ${catalogue}, ${espace}) désigne un lieu de la carte du monde : elle se pose en jeu, à la naissance de l'objet, jamais dans la donnée.`;
       return `« ${id} » ne déclare aucune spécialisation au catalogue des ${catalogue} (${espace}) — « spec » et « choix » ne s'y appliquent pas.`;
     case 'sentinelle':
       return `« ${spec} » n'est pas une spécialisation mais un EMPLACEMENT non désigné de « ${id} » (catalogue des ${catalogue}, ${espace}) — ${admetChoix ? "s'écrit « choix »" : 'ce champ DÉSIGNE une spécialisation'}.`;

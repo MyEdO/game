@@ -4,6 +4,7 @@
  * INFLUENÇABLE (`pendingHandGate`) quand l'arme est tenue dans une main gatée ; RÉUSSITE → l'attaque
  * s'ouvre, ÉCHEC → l'objet glisse (`disarm`). Chemin IA = jet inline forcé dans `doAttack`.
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { initialFields } from './stateFields';
@@ -26,7 +27,7 @@ const SWORD_ITEM = (uid: string): ItemInstance => ({ uid, label: 'Épée', kind:
 
 const mkHero = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
   id: 'h', label: 'H', kind: 'heros', pos: { x: 0, y: 0 }, size: 'moyenne',
-  characteristics: CHARS(40), skills: [], talents: [], advantage: 0, conditions: [],
+  characteristics: CHARS(40), skills: [], talents: [], advantage: elanFixe(0), conditions: [],
   wounds: blessuresDeBase(12),
   weapons: [SWORD('m')], items: [SWORD_ITEM('m')],
   loadouts: [{ id: 'lo', main: 'm' }], activeLoadoutId: 'lo',
@@ -35,7 +36,7 @@ const mkHero = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProf
 
 const mkFoe = (id: string, over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
   id, label: id, kind: 'ennemi', pos: { x: 1, y: 0 }, size: 'moyenne',
-  characteristics: CHARS(40), skills: [], talents: [], advantage: 0, conditions: [],
+  characteristics: CHARS(40), skills: [], talents: [], advantage: elanFixe(0), conditions: [],
   wounds: blessuresDeBase(10),
   weapons: [SWORD('e')], items: [SWORD_ITEM('e')],
   loadouts: [{ id: 'loe', main: 'e' }], activeLoadoutId: 'loe',

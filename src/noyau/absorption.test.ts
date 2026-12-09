@@ -12,6 +12,7 @@
  * « guéri » par la créature. […] Toute attaque qui touche la créature inflige une quantité égale de Dégâts
  * à la victime absorbée. »
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { fireTriggers } from './triggeredEffects';
 import { areGrappling } from '../engine/grapple';
@@ -26,18 +27,18 @@ import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTes
 const mk = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
   id: 'c', label: 'C', kind: 'ennemi',
   characteristics: { 'capacite-de-combat': 35, 'capacite-de-tir': 25, force: 45, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 25, 'force-mentale': 25, sociabilite: 25 },
-  wounds: blessuresDeBase(30, 20), advantage: 0, conditions: [], skills: [], talents: [],
+  wounds: blessuresDeBase(30, 20), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
   weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [],
   ...over,
 }) as Combatant);
 
 /** Créature Absorption — Grande (4), BF 4, Avantage `adv`. */
 const beast = (adv: number, over: Partial<Combatant> = {}): Combatant =>
-  mk({ id: 'beast', label: 'Engloutisseur', kind: 'ennemi', traits: [{ id: 'absorption' }], size: 'grande' as SizeCategory, advantage: adv, pos: { x: 5, y: 5 }, wounds: blessuresDeBase(30, 10), ...over });
+  mk({ id: 'beast', label: 'Engloutisseur', kind: 'ennemi', traits: [{ id: 'absorption' }], size: 'grande' as SizeCategory, advantage: elanFixe(adv), pos: { x: 5, y: 5 }, wounds: blessuresDeBase(30, 10), ...over });
 
 /** Proie engagée avec la bête (héros) — Taille `size`, Avantage `adv`. */
 const prey = (id: string, size: SizeCategory, adv = 0, over: Partial<Combatant> = {}): Combatant =>
-  mk({ id, label: id, kind: 'heros', size, advantage: adv, engagedWith: ['beast'], pos: { x: 5, y: 6 }, ...over });
+  mk({ id, label: id, kind: 'heros', size, advantage: elanFixe(adv), engagedWith: ['beast'], pos: { x: 5, y: 6 }, ...over });
 
 /** Le combat de `cs`, chaque lien Engagé d'une proie posé des deux côtés (LDB 13 l.169-171). */
 const get = (...cs: Combatant[]) => {

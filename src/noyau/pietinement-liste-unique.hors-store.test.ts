@@ -4,6 +4,7 @@
  * (`attaquesNaturelles`) alimente la barre d'attaques, la porte d'action et la file de l'IA.
  * LDB 85 l.387 ; LDB 85 l.344 ; LDB 85 l.350-351 ; LDB 85 l.314 — #1765.
  */
+import { elanDe, poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -40,8 +41,8 @@ function engage(tourDe: 'heros' | 'creature', o: { tailleE: SizeCategory; taille
   H.pos = { x: 10, y: 10 }; E.pos = { x: 11, y: 10 };
   E.size = o.tailleE; E.traits = o.traitsE ?? [];
   H.size = o.tailleH; H.traits = o.traitsH ?? [];
-  E.characteristics['capacite-de-combat'] = 85; E.advantage = o.advantageE ?? 6;
-  H.advantage = 6;
+  E.characteristics['capacite-de-combat'] = 85; poserLElan(E, o.advantageE ?? 6);
+  poserLElan(H, 6);
   H.wounds = blessuresDeBase(200, 200, H);
   H.conditions = [{ id: 'surpris', value: 1 }] as never;
   const porteur = tourDe === 'heros' ? H : E;
@@ -56,10 +57,10 @@ const porteOuverte = (c: Combatant) => ACTION_GATES['pietinement-gratuit']({ sce
  *  solde d'Avantage de `E` (payé moins gagné). */
 function fileIA(H: Combatant, E: Combatant): { compteur: number; blessures: number; avantagePaye: number } {
   const avant = H.wounds.current;
-  const avantageAvant = E.advantage;
+  const avantageAvant = elanDe(E);
   aiCreatureFreeAttacks(g, E);
   const [h, e] = [H, E].map((c) => g().battle!.combatants.find((x) => x.id === c.id)!);
-  return { compteur: e.freeAttacksThisTurn?.pietinement ?? 0, blessures: avant - h.wounds.current, avantagePaye: avantageAvant - e.advantage };
+  return { compteur: e.freeAttacksThisTurn?.pietinement ?? 0, blessures: avant - h.wounds.current, avantagePaye: avantageAvant - elanDe(e) };
 }
 
 describe('Piétinement : une manœuvre, une liste de gratuites', () => {

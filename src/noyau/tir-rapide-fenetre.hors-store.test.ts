@@ -1,3 +1,4 @@
+import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { advanceTurn } from './combatFlow';
@@ -115,7 +116,7 @@ describe('#997 — Tir rapide d’un tireur à gratuite de créature : la suite 
   it('E1 mord (Morsure) mais son tir d’interruption ne déclenche aucune gratuite à la fermeture de la fenêtre', () => {
     finDeRound();
     de('e1').traits = [{ id: 'morsure', value: 14 }];
-    de('e1').advantage = 3; // coût d'Avantage de la Morsure payable
+    poserLElan(de('e1'), 3); // coût d'Avantage de la Morsure payable
     de('e2').talents = []; // E1 seul tireur : sa fenêtre fermée, la boucle finit et le Round s'ouvre
     advanceTurn(banc.getState, banc.setState);
     g().fenetreValider('debutDuRound');

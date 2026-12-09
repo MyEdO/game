@@ -13,7 +13,9 @@ import type { IdDeHeros } from './designations';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
-import { niveauQuiSuit } from './worldMap';
+import { entrepriseGeree, etablissementDe } from '../engine/factions';
+import { garanti } from '../lib/garanti';
+import { ecrireLaCarte, niveauQuiSuit } from './worldMap';
 import type { NiveauDEtablissement } from '../data/schemas/grammaire/etablissement';
 import type { Combatant, EntrepriseDeDepart } from '../engine/types';
 import { formatMoney, fromBrass } from '../engine/money';
@@ -67,7 +69,7 @@ export type SuiteDEntreprise =
  *  au choix chaque niveau atteint qui en relève une (`relevesChoisis[niveau]`) ; ce que ses Événements posent pour la
  *  période (`periode`) et sur le Statut de ses Sources (`relevesDeStatut`) ; les Sources que ses investisseurs ont prises
  *  à l'interlude précédent, une par Revenus pris (`dernieresPrises`) ; ses Sources inventées ; le modificateur de ses
- *  Tests de gain (`modDeGain`) ; les suites de ses Événements (`suites`). ADE3 06 l.22, l.24, l.46 ; ADE3 07 l.13, l.23,
+ *  Tests de gain et la rangée qui l'a posé (`modDeGain`) ; les suites de ses Événements (`suites`). ADE3 06 l.22, l.24, l.46 ; ADE3 07 l.13, l.23,
  *  l.29 ; ADE3 09 ; ADE3 12 l.19 ; ADE3 18 l.27, l.31 ; ADE3 19 l.25 */
 export interface Entreprise {
   investi: Record<IdDeHeros, number>;
@@ -78,7 +80,7 @@ export interface Entreprise {
   relevesDeStatut?: ReleveDeStatut[];
   dernieresPrises?: IdDeSource[];
   sourcesInventees?: SourceInventee[];
-  modDeGain?: number;
+  modDeGain?: { mod: number; rangee: string };
   suites?: SuiteDEntreprise[];
 }
 
@@ -125,23 +127,23 @@ export function refusDeLEntrepriseDeDepart(e: EntrepriseDeDepart, cat: Catalogue
 /** L'Entreprise de l'établissement `ref` ; `undefined` : il n'en porte aucune. PUR. */
 export const entrepriseDe = (s: Pick<Jeu, 'entreprises'>, ref: RefDeLieu): Entreprise | undefined => s.entreprises[cleDuNoeud(ref)];
 
-/** Les investisseurs de l'Entreprise de l'établissement `ref`. PUR. ADE3 06 l.22 */
-export const investisseurs = (s: Pick<Jeu, 'entreprises'>, ref: RefDeLieu): IdDeHeros[] => Object.keys(entrepriseDe(s, ref)?.investi ?? {});
 
 /** Les établissements de la carte de l'état qui portent une Entreprise. PUR. */
 export const etablissementsDEntreprise = (s: EtatDesEntreprises): RefDeLieu[] =>
   (s.worldMap?.places ?? []).flatMap((p) => (p.services ?? []).map((sv) => ({ lieu: p.id, etablissement: sv.id })).filter((ref) => entrepriseDe(s, ref) !== undefined));
 
-/** L'établissement dont le héros `heroId` est investisseur ; `undefined` : aucun. Un héros n'en gère qu'une. PUR.
- *  ADE3 06 l.22 */
-export const entrepriseDuHeros = (s: EtatDesEntreprises, heroId: IdDeHeros): RefDeLieu | undefined =>
-  etablissementsDEntreprise(s).find((ref) => entrepriseDe(s, ref)!.investi[heroId] !== undefined);
+/** L'établissement dont le héros `heroId` est investisseur (`entrepriseGeree`) ; `undefined` : aucun. PUR. ADE3 06 l.22 */
+export const entrepriseDuHeros = (s: EtatDesEntreprises, heroId: IdDeHeros): RefDeLieu | undefined => entrepriseGeree(s, [heroId]);
+
+/** La sorte de l'établissement `ref` d'une Entreprise sur la carte de l'état (`etablissementDe`). PUR. */
+export const sorteDeLEntreprise = (s: Pick<Jeu, 'worldMap'>, ref: RefDeLieu) =>
+  garanti(etablissementDe(s.worldMap, ref), cleDuNoeud(ref), 'établissement de l’Entreprise').kind.id;
 
 /** Les niveaux de la sorte de l'établissement `ref`, son niveau réel (`reel`), et le niveau dont son Entreprise a les
  *  avantages (`atteint`) : le réel, un de moins quand sa dette le suspend, un de plus pour la période qui le lui prête,
  *  dans les niveaux de sa sorte. SEULE lecture du niveau effectif d'une Entreprise. PUR. ADE3 09 l.11, l.115 */
 function niveauxDe(s: EtatDesEntreprises, ref: RefDeLieu): { niveaux: readonly NiveauDEtablissement[]; atteint: number; reel: number } {
-  const service = s.worldMap?.places.find((p) => p.id === ref.lieu)?.services?.find((sv) => sv.id === ref.etablissement);
+  const service = etablissementDe(s.worldMap, ref);
   const niveaux = (service && entreeDe('lieuxServices', service.kind.id, catalogueDu(s))?.niveaux) ?? [];
   const reel = service?.niveau ?? 0;
   const e = entrepriseDe(s, ref);
@@ -284,12 +286,6 @@ export function montantDeLEntreprise(s: EtatDesEntreprises, heroId: IdDeHeros, {
   return Math.ceil(((base === 'cout' ? coutDeReference(s, ref) : interetDuNiveau(s, ref)) * pct) / 100);
 }
 
-/** Le pourcentage cumulé des Revenus de la période que l'Entreprise du héros `heroId` pose sur ceux pris par sa Source
- *  `sourceId` (`revenusDIntermede` de `Entreprise.periode`, `viseLesRevenus`), hors interlude compris : ce que vaut le
- *  travail par elle. PUR. ADE3 06 l.40 ; ADE3 09 l.35 ; ADE3 18 l.31 */
-export const pctDeLaPeriode = (s: EtatDesEntreprises, heroId: IdDeHeros, sourceId: IdDeSource): number =>
-  modificateursDeLEntreprise(s, heroId).reduce((n, m) => n + (m.op === 'revenusDIntermede' && viseLesRevenus(m, sourceId) ? (m.pct ?? 0) : 0), 0);
-
 /** Le coût de référence de l'Entreprise de l'établissement `ref`, en sous de cuivre : le plus haut du coût de fondation et
  *  du coût de son dernier niveau réel. PUR. ADE3 09 l.39, l.131, l.139 */
 export function coutDeReference(s: EtatDesEntreprises, ref: RefDeLieu): number {
@@ -350,10 +346,9 @@ export function entrepriseApresLInteret(e: Entreprise, debits: Readonly<Record<I
   return { ...sans, dette: { ...sans.dette, impayes } };
 }
 
-/** Les Entreprises de l'état réécrites par `f`, en une écriture : leur écrivain hors de l'écriture de la carte
- *  (`ecrireLaCarte`, `developpement.ts`). */
+/** Les Entreprises de l'état réécrites par `f`, par l'écrivain de la carte dont les nœuds les portent (`ecrireLaCarte`). */
 export function ecrireLesEntreprises(get: Get, set: Set, f: (es: Jeu['entreprises']) => Jeu['entreprises']): void {
-  set({ entreprises: f(get().entreprises) });
+  ecrireLaCarte(get, set, (carte) => carte, { entreprises: f(get().entreprises) });
 }
 
 /** `es` où l'Entreprise de l'établissement `ref` est réécrite par `f`. PUR. */
@@ -421,9 +416,9 @@ export function entrepriseSansSuites(e: Entreprise, retiree: (x: SuiteDEntrepris
   return restent.length ? { ...sans, suites: restent } : sans;
 }
 
-/** L'Entreprise `e` dont les Tests de gain prennent le modificateur `mod`, posé et non cumulé. PUR. ADE3 09 l.67 ; valeur
- *  maison (M28, #5481) */
-export const entrepriseAuModDeGain = (e: Entreprise, mod: number): Entreprise => ({ ...e, modDeGain: mod });
+/** L'Entreprise `e` dont les Tests de gain prennent le modificateur `modDeGain` de sa rangée, posé et non cumulé. PUR.
+ *  ADE3 09 l.67 ; valeur maison (M28, #5481) */
+export const entrepriseAuModDeGain = (e: Entreprise, modDeGain: NonNullable<Entreprise['modDeGain']>): Entreprise => ({ ...e, modDeGain });
 
 /** Les Entreprises de `s` à la clôture de l'interlude où chaque héros a pris ses Revenus par les Sources `prises` : chacune
  *  garde les Sources que ses investisseurs ont prises, une par Revenus pris (`dernieresPrises`). PUR. ADE3 09 l.35 ;

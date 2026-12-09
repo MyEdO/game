@@ -183,14 +183,19 @@ export function parcoursRetouche(p: ParcoursDeCarriere, porteur: PorteurDArme, c
 
 
 /** Le PNJ `c`, profil de base en main, porté au parcours `p` (EDO 11 l.19) : pour chaque Niveau atteint de chaque
- *  carrière, +5 à chaque Caractéristique et Compétence disponible (R1, R2), au moins un Talent du Niveau ; puis la
+ *  carrière, +5 à chaque Caractéristique (gardé à `charAdvances`) et Compétence disponible (R1, R2), au moins un Talent du Niveau ; puis la
  *  carrière actuelle et son Niveau (Statut, LDB 08 l.9), les dotations de ses Niveaux 1 à N ajoutées à ce qu'il porte (R3,
  *  R4, `doterLePorteur`), et ses Blessures recalées sur le profil (`blessuresReconciliees`). Mute `c`. */
 export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere, cat: Catalogue = catalogueDuProcessus()): void {
   const carrieres = Object.entries(p.carrieres);
   for (const [id, niveau] of carrieres) {
     const levels = levelsForCareer(id, cat);
-    for (let n = 1; n <= niveau; n++) for (const k of new Set(availableChars(levels, n))) c.characteristics[k] += 5;
+    for (let n = 1; n <= niveau; n++) {
+      for (const k of new Set(availableChars(levels, n))) {
+        c.characteristics[k] += 5;
+        c.charAdvances = { ...c.charAdvances, [k]: (c.charAdvances?.[k] ?? 0) + 5 };
+      }
+    }
   }
   // Compétences ajoutées par un Talent : `rang` de la carrière où il est pris (-1 : tenu avant le parcours), `niveau`.
   const rngAjouts = fluxDuPnj(c.id, '', 'ajouts');

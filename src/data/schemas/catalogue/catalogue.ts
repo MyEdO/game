@@ -169,7 +169,7 @@ const modificationsParFichier = (modifications: ModificationsJugees | undefined)
 /**
  * Le CATALOGUE de `composition` sur `bibliotheque` (fichier → racine) : une valeur neuve, dont l'identité tient lieu de
  * version. Les entrées du livre de la composition s'ajoutent à la bibliothèque (`avecLeLivre`) ; chaque entrée à
- * variantes d'une liste de racine y est EFFECTIVE (`entreeEffective`) sous les règles de la composition, puis chaque
+ * variantes d'une liste de racine y est EFFECTIVE (`entreeEffective`) sous les règles et le cœur de la composition, puis chaque
  * entrée modifiée reçoit sa modification (`remplacerLesChamps`) et perd ses `variants` ; aucune entrée n'est retirée.
  * `bibliothequeDe` rend `bibliotheque`, sans le livre.
  */
@@ -177,9 +177,10 @@ export function composer(bibliotheque: Readonly<Record<string, unknown>>, compos
   const documents = avecLeLivre(bibliotheque, composition.livre);
   const brut = enCatalogue(documents, composition);
   const lire: LectureDeRegle = (id) => regleActive(id, brut);
+  const coeur = coeurDeLaPartie(brut);
   const modificationsDu = modificationsParFichier(composition.modifications);
   function projeter(entree: unknown, modifications: ReadonlyMap<string, Champs> | undefined): unknown {
-    const effective = aDesVariantes(entree) ? entreeEffective(entree, lire) : entree;
+    const effective = aDesVariantes(entree) ? entreeEffective(entree, lire, coeur) : entree;
     const patch = estObjet(entree) ? modifications?.get(entree.id as string) : undefined;
     if (patch) {
       const { variants: _variants, ...modifiee } = remplacerLesChamps(effective as Champs, patch);

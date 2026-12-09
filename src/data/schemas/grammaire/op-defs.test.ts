@@ -1,6 +1,7 @@
 /**
  * `OP_DEFS` (`grammaire/mecanique.ts`) — payload strict par op, refus au site.
  */
+import { elanFixe } from '../../../engine/elan.testkit';
 import { idsDeTest } from '../../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import type { z } from 'zod';
@@ -60,6 +61,14 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
     expect(gameOpSchema.safeParse({ op: 'kill', cible: 'x' }).success).toBe(false);
   });
 
+  it('une échéance au Turn est seule : ni Rounds, ni fin de rencontre, qu’elle porte déjà (CRB 021 l.63 ; CRB 021 l.199)', () => {
+    expect(gameOpSchema.safeParse({ op: 'effetDurable', effet: 'battue', jusquALaFinDuProchainTour: true }).success).toBe(true);
+    expect(gameOpSchema.safeParse({ op: 'effetDurable', effet: 'distrait', durationRounds: 2, finDeRencontre: true }).success).toBe(true);
+    expect(gameOpSchema.safeParse({ op: 'effetDurable', effet: 'battue', jusquALaFinDuProchainTour: true, finDeRencontre: true }).success).toBe(false);
+    expect(gameOpSchema.safeParse({ op: 'effetDurable', effet: 'battue', jusquALaFinDuProchainTour: true, durationRounds: 1 }).success).toBe(false);
+    expect(gameOpSchema.safeParse({ op: 'ap', amount: 1, jusquALaFinDuProchainTour: true, durationRounds: 1 }).success).toBe(false);
+  });
+
   it('statusMod exige une formule et refuse un champ étranger', () => {
     const op = { op: 'statusMod', amount: 1 };
     expect(gameOpSchema.parse(op)).toEqual(op);
@@ -98,7 +107,7 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
       expect(res.error!.issues[0].message).toBe(`GameOp « condition » : ${messageRecurrenceHorloge('inconscient')}`);
     }
     expect(() => applyOps(
-      blessuresSurLeProfil({ id: 'c', label: 'Cobaye', kind: 'heros', characteristics: {}, wounds: blessuresDeBase(5), advantage: 0, conditions: [], movement: 4, weapons: [], armour: {}, skills: [], talents: [] }) as unknown as Combatant,
+      blessuresSurLeProfil({ id: 'c', label: 'Cobaye', kind: 'heros', characteristics: {}, wounds: blessuresDeBase(5), advantage: elanFixe(0), conditions: [], movement: 4, weapons: [], armour: {}, skills: [], talents: [] }) as unknown as Combatant,
       [{ op: 'condition', id: { id: 'inconscient' }, perRound: true, durationHours: 1 }],
       { auteurId: null, idNeuf: idsDeTest, rng: desDuTest },
     ), 'le PARSE et l’APPLICATION disent le même refus').toThrow(messageRecurrenceHorloge('inconscient'));
@@ -211,7 +220,7 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
     }
     const fantome = parserSousCatalogue(gameOpSchema, { op: 'rollTable', table: { id: 'table-fantome' } }, catalogueDuProcessus());
     expect(fantome.error!.issues.map((i) => [i.path.join('.'), i.message])).toEqual([
-      ['table.id', 'GameOp « rollTable » : « table-fantome » est absent du catalogue des tables (tables.json).'],
+      ['table.id', 'GameOp « rollTable » : « table-fantome » est hors de la sous-liste « tiree » du catalogue des tables (tables.json).'],
     ]);
     // Le diagnostic de la référence d’une op de rangée garde son chemin complet.
     const imbriquee = parserSousCatalogue(gameOpSchema, { op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: [{ op: 'contractDisease', disease: { id: 'maladie-fantome' } }] }] }, catalogueDuProcessus());

@@ -8,12 +8,17 @@ import {
   exigerLeRenduDuGeste,
   mecaniqueDe,
   passifsDe,
+  porteLaCondition,
+  REGIMES_DES_EFFETS_DECLENCHES,
   sujetDuJetSchema,
-  triggeredEffectSchema,
   type EntreeAGeste,
 } from '../grammaire/mecanique';
+import { champsDeMarqueFacultative, META_DE_LA_MARQUE } from '../grammaire/marque';
 import { ref, refs } from '../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
+
+/** Les déclencheurs dont l'émetteur pose `elanEnJeu`. CRB 021 l.518 ; CRB 021 l.522 */
+const DECLENCHEURS_DE_L_ELAN_EN_JEU: readonly string[] = ['onGainCondition', 'onToucheMalgreLaDefense'];
 
 export const file = 'talents.json';
 export const famille = 'entite';
@@ -58,17 +63,9 @@ const talentTestSchema = nommerChamps(z.strictObject({
 // ── CombatFeature (src/engine/combatFeatures/types.ts) — PROMU dans `grammaire/valeurs.ts` (#563, SOURCE
 // UNIQUE) : `combatFeatureSchema` importé ci-dessus ; `variantOf` est composé par la fabrique.
 
-/**
- * Champs qu'une variante réglée de `talents.json` peut republier — ceux dont la lecture PASSE par
- * `effectiveEntry` (`src/engine/variants.ts`), preuve par consommateur :
- *  - `desc`/`source` → Codex `src/noyau/codex/registry.ts`
- *  - `test` → `talentTestSLBonus` (`src/engine/magic.ts`)
- *  - `max` → `talentMaxById` (`src/engine/careerSlots.ts`)
- *  - `combat` → `featuresOf` (`src/engine/combatFeatures/dispatch.ts`), `castingKindOf` (l.17)
- * `passive`/`effects` en sont ABSENTS : `talentEffects.ts`/`characteristics.ts`/`combatManeuvers.ts`
- * les lisent sur l'entrée BRUTE — les y admettre ferait diverger le Codex du moteur.
- */
-export const VARIANT_RESOLVED_FIELDS = ['desc', 'source', 'test', 'max', 'combat'] as const;
+/** Champs qu'une variante de `talents.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
+ *  (`entreeDe`, `collectionDuCatalogue`). #563 #1816 */
+export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'test', 'max', 'combat', 'effects'] as const;
 
 const doc = document(
   'talents',
@@ -88,7 +85,8 @@ const doc = document(
     specsOpen: z.boolean().optional(),
     /** LDB 10 l.506, l.548 */
     confereTrait: ref('trait').optional(),
-    effects: z.array(triggeredEffectSchema).optional(),
+    /** `elanEnJeu` n'y est admise qu'aux déclencheurs qui la posent (`DECLENCHEURS_DE_L_ELAN_EN_JEU`, `affinerEntree`). */
+    effects: z.array(mecaniqueDe({ 'condition.elanEnJeu': 'admis', ...REGIMES_DES_EFFETS_DECLENCHES }).triggeredEffect).optional(),
     /** Désignateur : `careerSkillAdditions` (`engine/talentEffects.ts`), la spec du Talent porteur. */
     passive: passifsDe(mecaniqueDe({ 'grantCareerSkill.skill': 'specOuChoixFacultatifs' }).gameOp).optional(),
     combat: combatFeatureSchema.optional(),
@@ -96,6 +94,7 @@ const doc = document(
     codexOnly: z.literal(true).optional(),
     /** Exigé, nullable, d'un talent à `effects` (`affinerEntree`). */
     rendu: ref('rendu').nullable().optional(),
+    ...champsDeMarqueFacultative,
   },
   {
     max: { label: 'Maximum', hint: 'Nombre maximum d’achats du Talent' },
@@ -123,6 +122,7 @@ const doc = document(
     },
     codexOnly: { label: 'Codex seulement', hint: 'Jamais proposé à l’achat/création (PNJ/campagne)' },
     rendu: { label: 'Rendu du geste', hint: 'Rendu dont l’impact joue sous la vignette du geste (`rendus.json`) ; vide : la vignette seule' },
+    ...META_DE_LA_MARQUE,
   },
   {
     codex: { keys: ['talents'] },
@@ -131,7 +131,15 @@ const doc = document(
   // `specsOpen` : lu par `entreeOuverte` (`catalogue/marqueurs.ts`).
   {
     exiges: ['source'], variantes: VARIANT_RESOLVED_FIELDS, espace: { marqueurs: ['specsOpen'] },
-    affinerEntree: (entree) => entree.superRefine((v, ctx) => exigerLeRenduDuGeste(v as EntreeAGeste, ctx)),
+    affinerEntree: (entree) => entree.superRefine((v, ctx) => {
+      exigerLeRenduDuGeste(v as EntreeAGeste, ctx);
+      type AEffets = { effects?: { trigger: string; flow: unknown }[] };
+      for (const e of [v as AEffets, ...((v as { variants?: AEffets[] }).variants ?? [])].flatMap((x) => x.effects ?? [])) {
+        if (porteLaCondition(e.flow, 'elanEnJeu') && !DECLENCHEURS_DE_L_ELAN_EN_JEU.includes(e.trigger)) {
+          ctx.addIssue({ code: 'custom', message: `Condition « elanEnJeu » sur le déclencheur « ${e.trigger} » : elle ne se lit qu'au gain d'un État et à la touche malgré la défense (${DECLENCHEURS_DE_L_ELAN_EN_JEU.join(', ')}, CRB 021 l.518, l.522).` });
+        }
+      }
+    }),
   },
 );
 

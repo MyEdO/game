@@ -3,6 +3,7 @@
  * Engagés (LDB 85 l.282 ; Q12 B), Étrangers (Q15 A), autres Races (LDB 19 l.152 ; EDOC 12 l.219).
  * Fiches fabriquées ; les entrées de donnée sont choisies par leur forme, sauf une Race que nomme un livre.
  */
+import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { targetedTrigger, vise, sourceCombattant } from './psychology';
 import { ciblePsy } from './psych/ciblage';
@@ -15,7 +16,7 @@ import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 
 const mk = (id: string, kind: Combatant['kind'], o: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
-  id, label: id, kind, advantage: 0, conditions: [], characteristics: {} as never, psychState: [], psychTraits: [],
+  id, label: id, kind, advantage: elanFixe(0), conditions: [], characteristics: {} as never, psychState: [], psychTraits: [],
   groups: [], weapons: [], armour: {} as never, skills: [], talents: [], movement: 4, wounds: blessuresDeBase(10), ...o,
 }) as Combatant);
 

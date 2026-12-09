@@ -4,6 +4,7 @@
  * → attaque supplémentaire (coût Avantage ou Mouvement) ». Preuve que créer un talent qui DONNE une attaque
  * fonctionne de bout en bout depuis la donnée.
  */
+import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -48,11 +49,11 @@ describe('Talents d’attaque déclenchée (grantFreeAttack en donnée)', () => 
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
     H.talents = [...(H.talents ?? []), { talentId: 'assaut-feroce', times: 1 }];
-    H.advantage = 3; // de quoi payer l'attaque supplémentaire (coût Avantage)
+    poserLElan(H, 3); // de quoi payer l'attaque supplémentaire (coût Avantage)
     banc.setState({ battle: { ...banc.getState().battle!, acted: false }, pendingAttack: { attackerId: H.id, targetId: E.id, location: null, result: HIT } });
     banc.getState().jetValider('attaque');
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
-    expect(h.freeAttacksThisTurn?.['assaut-feroce']).toBe(1); // le talent a tiré son attaque supplémentaire, 1× ce Round
+    expect(h.freeAttacksThisRound?.['assaut-feroce']).toBe(1); // le talent a tiré son attaque supplémentaire, 1× ce Round
   });
 
   // Mode « Avantage de groupe » (AA 11 l.11-13, l.30-38) : une invocation alliée naît projetée sur la
@@ -61,7 +62,7 @@ describe('Talents d’attaque déclenchée (grantFreeAttack en donnée)', () => 
     setRule('combat-aa-avantage-groupe', true);
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
-    campGain(banc.getState, H, 2);
+    campGain(banc.getState, H, 2, 'contenu');
     applySummon(banc.getState, banc.setState, H, { creature: { id: 'loup' }, count: 1 }, { rng: desDuTest });
     const loup = () => banc.getState().battle!.combatants.find((c) => c.summon)!;
     expect(loup().kind).toBe('heros');
@@ -69,17 +70,17 @@ describe('Talents d’attaque déclenchée (grantFreeAttack en donnée)', () => 
     loup().talents = [...(loup().talents ?? []), { talentId: 'assaut-feroce', times: 1 }];
     loup().pos = { x: 11, y: 11 };
     resolveFreeAttacks(banc.getState, banc.setState, loup(), 'onHit', E);
-    expect(loup().freeAttacksThisTurn?.['assaut-feroce']).toBe(1);
+    expect(loup().freeAttacksThisRound?.['assaut-feroce']).toBe(1);
   });
 
   it('sans le talent : une touche ne déclenche AUCUNE attaque supplémentaire', () => {
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
-    H.advantage = 3;
+    poserLElan(H, 3);
     banc.setState({ battle: { ...banc.getState().battle!, acted: false }, pendingAttack: { attackerId: H.id, targetId: E.id, location: null, result: HIT } });
     banc.getState().jetValider('attaque');
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
-    expect(h.freeAttacksThisTurn?.['assaut-feroce']).toBeUndefined();
+    expect(h.freeAttacksThisRound?.['assaut-feroce']).toBeUndefined();
   });
 
   // Frappe réactive (LDB 10 l.496-500) = CHOIX opt-in (« vous POUVEZ ») + Test d'Initiative. Pour un HÉROS
@@ -102,14 +103,14 @@ describe('Talents d’attaque déclenchée (grantFreeAttack en donnée)', () => 
     // 1) Étape de CHOIX opt-in `choixDeclenche` (aucune frappe en silence).
     const choice = banc.getState().pendingCascade!;
     expect(choice.participants[choice.cursor].kind).toBe('choixDeclenche');
-    expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.freeAttacksThisTurn?.['frappe-reactive']).toBeUndefined();
+    expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.freeAttacksThisRound?.['frappe-reactive']).toBeUndefined();
     driveChoice('oui');
     // 2) Test d'Init INFLUENÇABLE (étape `testDeclenche`).
     const test = banc.getState().pendingCascade!;
     expect(test.participants[test.cursor].kind).toBe('testDeclenche');
     driveTest();
     // 3) Succès → la frappe gratuite s'est résolue (imputée 1× contre ce chargeur).
-    expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.freeAttacksThisTurn?.['frappe-reactive']).toBe(1);
+    expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.freeAttacksThisRound?.['frappe-reactive']).toBe(1);
   });
 
   it('Frappe réactive : « Renoncer » → aucune riposte (décision opt-in respectée)', () => {
@@ -119,7 +120,7 @@ describe('Talents d’attaque déclenchée (grantFreeAttack en donnée)', () => 
     resolveFreeAttacks(banc.getState, banc.setState, H, 'onCharged', E);
     driveChoice('non');
     expect(banc.getState().pendingCascade).toBeNull(); // pas de Test d'Init
-    expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.freeAttacksThisTurn?.['frappe-reactive']).toBeUndefined();
+    expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.freeAttacksThisRound?.['frappe-reactive']).toBeUndefined();
   });
 
   it('Frappe réactive (auto) : un héros en cadence AUTO riposte INLINE si le Test d’Init réussit, 1× par chargeur', () => {
@@ -137,9 +138,9 @@ describe('Talents d’attaque déclenchée (grantFreeAttack en donnée)', () => 
     banc.getState().jetValider('maladresse');
     expect(banc.getState().pendingCascade).toBeNull();
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
-    expect(h.freeAttacksThisTurn?.['frappe-reactive']).toBe(1); // a riposté 1× contre ce chargeur
+    expect(h.freeAttacksThisRound?.['frappe-reactive']).toBe(1); // a riposté 1× contre ce chargeur
     // 2ᵉ tentative contre le MÊME chargeur ce Round : refusée (1× par chargeur).
     resolveFreeAttacks(banc.getState, banc.setState, H, 'onCharged', E);
-    expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.freeAttacksThisTurn?.['frappe-reactive']).toBe(1);
+    expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.freeAttacksThisRound?.['frappe-reactive']).toBe(1);
   });
 });

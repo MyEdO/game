@@ -4,7 +4,7 @@ import {
   doorAt, doorKey, emptyScene, porteAuteur, porteEnJeu, porteMasquee, porteNonSecrete, porteRevelee, secretAuteur, secretKey,
   setDoorOpen, setDoorRevealed, wallBetween, wallIsOpen, type Scene, type WallSeg,
 } from './monde/scene';
-import { wallSegSchema } from '../data/schemas/defs-scenes/scene';
+import { wallSegSchema } from '../data/schemas/grammaire/arete';
 import { setDoorSchema, type Effect } from '../data/schemas/defs-scenes/effets';
 import { roomPortals } from './monde/roomPortals';
 import { buildScene } from './mapSpec';

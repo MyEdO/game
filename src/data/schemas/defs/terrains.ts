@@ -70,6 +70,7 @@ const doc = document(
     overlayProps: refs('prop', { min: 1 }).optional(),
     solidHeightM: z.number().positive().optional(),
     matiere: ref('material', undefined, 'relief').optional(),
+    appareil: ref('apparenceAppareillee').optional(),
     kitDEscalier: kitDEscalierSchema.optional(),
     motif: z.partialRecord(faceDuMotif, tuileDeMotifSchema).optional(),
   },
@@ -117,6 +118,10 @@ const doc = document(
     matiere: {
       label: 'Matière des flancs du bloc',
       hint: 'Matière de relief (`materials.json`) peinte sur les faces verticales du bloc plein — à renseigner si et seulement si le terrain porte une hauteur de bloc plein',
+    },
+    appareil: {
+      label: 'Appareil des flancs',
+      hint: 'L’apparence de structure (`structureAppearance.json`) dont l’hôte 2D dessine l’appareil sur les flancs d’une case levée de ce terrain : ses assises (`detail.courses`) à sa teinte de face. Une case crénelée prend celui de sa crénelure.',
     },
     kitDEscalier: {
       label: 'Famille du kit d’escalier',

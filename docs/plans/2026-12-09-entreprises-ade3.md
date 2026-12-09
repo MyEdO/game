@@ -6,10 +6,12 @@ Ticket: #5481
 
 État à la reprise, par lot du Découpage :
 
-- **A, B, C, D1 et D2** : livrés (A à C dans `main` ; D1 et D2 par la PR de `chantier/5481` qui verse ce plan). Les
-  Révisions 1 à 11 ci-dessous sont les décisions jugées ; le code les suit.
+- **A, B, C, D1 et D2** : livrés par la PR #6629 (`chantier/5481`), qui verse ce plan. Les Révisions 1 à 11
+  ci-dessous sont les décisions jugées ; le code les suit.
 - **E (région)** : spec rédigée, section « Lot E — détail » en fin de fichier, **non jugée** (la ronde 1 du juge a été
-  arrêtée avant son rendu). Elle se juge avant tout code.
+  arrêtée avant son rendu). Elle se juge avant tout code. Depuis sa rédaction, `main` a reçu `MondeEnLecture.trajet`
+  (`engine/factions.ts`, la route et la lignée de régions du groupe en route, EDOC 08 l.163) : E1 s'y raccorde au lieu
+  d'ouvrir un `regionsDuGroupe` parallèle.
 - **F (règles spéciales par gabarit)** : non spécifié. Contenu au Découpage, avec les ajouts des Révisions 10-11 (Temple
   AE2, bonus social +20 contre les Groupes avec Knightly 14 l.19 par `socialMod`, Temple AE1 laïc en omission au
   manifeste, entrée 38 de `src/data/raw.manifest.json`).

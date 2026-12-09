@@ -7,7 +7,18 @@
  */
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
-import { carteAvecLeNoeud, lieuDuGroupe, niveauQuiSuit, nomDuLieu, placeById, refusDuNoeud, type MapPlace, type PlaceService, type WorldMap } from './worldMap';
+import {
+  carteAvecLeNoeud,
+  ecrireLaCarte,
+  lieuDuGroupe,
+  niveauQuiSuit,
+  nomDuLieu,
+  placeById,
+  refusDuNoeud,
+  type MapPlace,
+  type PlaceService,
+} from './worldMap';
+import { etablissementDe } from '../engine/factions';
 import { etablissementAjoute, etablissementDetruit, etablissementNeuf, majLieu } from './worldMapEdit';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -30,10 +41,6 @@ import type { NiveauDEtablissement } from '../data/schemas/grammaire/etablisseme
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 
-/** L'établissement que désigne `ref` sur la carte `carte` ; `undefined` : `ref` ne désigne aucun établissement. */
-const etablissementDe = (carte: WorldMap | null, ref: RefDeLieu): PlaceService | undefined =>
-  (ref.etablissement === undefined ? undefined : carte?.places.find((p) => p.id === ref.lieu)?.services?.find((sv) => sv.id === ref.etablissement));
-
 /** Le niveau atteint de l'établissement `ref` de la carte de l'état `monde` ; 0 hors de tout établissement. */
 export const niveauDe = (monde: Pick<Jeu, 'worldMap'>, ref: RefDeLieu): number => etablissementDe(monde.worldMap, ref)?.niveau ?? 0;
 
@@ -51,13 +58,6 @@ export function refusDeDevelopper(s: Jeu & Partial<CatalogueDeLaPartie>, ref: Re
   if (suivant.prerequis && !evalCondition(suivant.prerequis, conditionCtxDe(s))) return t('eff.developper.prerequis');
   return suivant.apporte?.rest ? refusDesSejoursDus(s, ref) : null;
 }
-
-/** Écrit la carte de l'état par `ecrire`, et dans la même écriture les états qu'elle entraîne (`entraine`) ; sans carte,
- *  rien. */
-const ecrireLaCarte = (get: Get, set: Set, ecrire: (carte: WorldMap) => WorldMap, entraine: Partial<Pick<Jeu, 'tenants' | 'compagnies' | 'entreprises'>> = {}) => {
-  const carte = get().worldMap;
-  if (carte) set({ ...entraine, worldMap: ecrire(carte) });
-};
 
 /** Les Entreprises de `s` où des héros investissent `entreprise` dans le niveau de coût `cout` de l'établissement `ref`
  *  (`entrepriseInvestie`) ; sans apports, inchangées. ADE3 06 l.24 ; ADE3 09 l.103 */

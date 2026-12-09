@@ -74,6 +74,23 @@ export function heroFaceAUnEnnemi(p: ProprietaireDuDuel, scene: Scene): { H: Com
   return { H, E };
 }
 
+/** Ouvre chez `p` le combat `enc-mutants` de `scene` avec le groupe `party`, réduit à ses `n` premiers ennemis : les autres
+ *  retirés de la rencontre et de leur bande (aucune déroute de bande), les héros en colonne dès (10,10), les ennemis
+ *  en face dès (11,9), personne Engagé, le tour au premier héros. */
+export function combatReduit(p: ProprietaireDuDuel, scene: Scene, party: JeuDuNoyau['party'], n: number): { H: Combatant[]; E: Combatant[] } {
+  ouvrirLeCombat(p, scene, party, 'enc-mutants');
+  const b = p.getState().battle!;
+  const H = b.combatants.filter((c) => c.kind === 'heros');
+  const E = b.combatants.filter((c) => c.kind === 'ennemi').slice(0, n);
+  const restent = new Set([...H, ...E].map((c) => c.id));
+  H.forEach((h, i) => { h.pos = { x: 10, y: 10 + 2 * i }; h.engagedWith = []; });
+  E.forEach((e, i) => { e.pos = { x: 11, y: 9 + 2 * i }; e.engagedWith = []; });
+  const bandes = Object.fromEntries(Object.entries(b.bandes ?? {}).map(([camp, bande]) => [camp, { ...bande, effectif: bande!.effectif.filter((id) => restent.has(id)) }]));
+  const order = b.order.filter((id) => restent.has(id));
+  p.setState({ battle: { ...b, combatants: [...H, ...E], order, bandes, turn: order.indexOf(H[0].id), action: null, acted: false, movementUsed: 0, movedPreAction: false } });
+  return { H, E };
+}
+
 export const MELEE: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] };
 
 /** Sort à Dégâts hors Projectile : 3 Blessures, BE et PA ignorées. */

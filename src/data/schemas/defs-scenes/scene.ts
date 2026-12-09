@@ -19,22 +19,18 @@ import { nommerChamps, metaDesChamps, nommerNoeud, type MetaDesChamps } from '..
  * l'effet `transition: { scene }` et `worldMap.places[].scene`.
  */
 import { tableTotale } from '../../../lib/tableTotale';
-import { estIdDEtiquetteDObjet } from '../../../lib/entityId';
 import { z } from 'zod';
 import { OBJETS_DU_PROJET, ouReserve, qualiteDeReposSchema, rectDeCasesSchema, roleAmbiantSchema } from '../grammaire/valeurs';
 import { reposDAubergeSchema } from '../grammaire/hebergement';
 import {
   amateurSchema,
-  cell2Schema,
   charKeySchema,
   deckCoverSchema,
-  difficultySchema,
   dir8Schema,
   entityAppearanceSchema,
   enumNomme,
   equipeSchema,
   idDIconeSchema,
-  pointDuPlanSchema,
   settlementSchema,
 } from '../grammaire/valeurs';
 import { joursDeReassortSchema, licencesDeGuildeSchema, majorationDAchatSchema, tauxDeRachatSchema } from '../defs/merchants';
@@ -55,9 +51,10 @@ import {
   PERSONNAGES_DE_LA_SCENE,
   PORTEES_DE_LA_SCENE,
   ptSchema,
-  wallSideSchema,
 } from './communs';
 import { sceneFlowSchema } from './effets';
+import { cleDArete, wallSegSchema, wallSideSchema } from '../grammaire/arete';
+import { entityKindSchema, kindDEntite, META_DE_PLACE, META_DE_POSE, PLACE_D_ENTITE, POSE_DU_DECOR } from '../grammaire/entiteDeScene';
 import { offreSchema } from '../grammaire/offre';
 import { affinerAvecCatalogues, idDActeur, idDe, recordDIds, ref, refOuSpec, refs, type PorteeLocale } from '../grammaire/ref';
 import { porteLeMarqueur } from '../catalogue/marqueurs';
@@ -78,7 +75,6 @@ import { estUnNavireAPonts, refusDePoseDesPonts } from '../catalogue/poseDesPont
 import { entreeDe, type Catalogue } from '../catalogue/catalogue';
 import { estCardinal } from '../../../geometry/dir8';
 import { PARTS_RELIEF } from '../materials.types';
-import { posteSideSchema } from '../defs/vehicles';
 
 /** Un terrain est un id de catalogue (cf. src/noyau/monde/terrain.ts). L'intersection vide garde l'alias
  *  VISIBLE au checker (type contextuel d'un littéral) sans rien refuser à `string` (#1789). */
@@ -105,6 +101,9 @@ export { dir8Schema };
 export const rectSchema = nommerChamps(z.strictObject({ x: z.number(), y: z.number(), w: z.number(), h: z.number(), z: z.number().optional() }), { x: { label: "abscisse" }, y: { label: "ordonnée" }, w: { label: "largeur" }, h: { label: "hauteur" }, z: { label: "étage" } });
 /** Offre de couchage d'une scène/zone (`RestPlaces` sans `bord`, réservé au navire de campagne). */
 export const restPlacesSchema = nommerChamps(z.strictObject({ auberge: z.boolean().optional(), maison: z.boolean().optional(), camp: z.boolean().optional() }), { auberge: { label: "auberge" }, maison: { label: "chez soi" }, camp: { label: "camp" } });
+
+/** BORD du pont où siège un poste d'équipage (MDG 12) — affiché par la fiche de navire. */
+export const posteSideSchema = enumNomme({ proue: 'Proue', tribord: 'Tribord', poupe: 'Poupe', babord: 'Bâbord' });
 
 /** `AuthoredShipPoste` (`engine/types.ts`) — pièce d'artillerie MONTÉE, hydratée au spawn (`hydratePoste`, #222). MDG 12-13 */
 export const authoredShipPosteSchema = nommerChamps(z.strictObject({
@@ -134,10 +133,6 @@ export const seatOccupantSchema = z.discriminatedUnion('kind', [
 
 // ── Entité de scène ─────────────────────────────────────────────────────────────────────────────
 
-/** Rôle d'une entité de scène. `personnage` = tout être animé (apparence libre via `ref` +
- *  dialogue/quête optionnel) — fusion des anciens `pnj`/`ennemi`, que le combat (encounters) et
- *  l'interaction (dialogueId) ne distinguaient pas. */
-export const entityKindSchema = enumNomme({ heroStart: 'Départ héros', personnage: 'Personnage', prop: 'Décor' });
 
 /** Les PORTEURS du type d'une entité, par `kind` (#877, #1882) : une entité NOMME son type, ou elle est
  *  refusée. La PRÉSENCE se juge au parse (`superRefine` de sa branche de `sceneEntitySchema`) et dans
@@ -247,11 +242,7 @@ export type OptionalDeScene = z.output<typeof optionalDeSceneSchema>;
 
 /** Champs PARTAGÉS par les trois `kind` d'une entité de scène — le corps, lui, est propre à chaque branche. */
 const baseDEntiteSchema = nommerChamps(z.strictObject({
-  id: z.string().refine((id) => !estIdDEtiquetteDObjet(id), 'Identifiant réservé aux sources de Psychologie des objets.'),
-  pos: cell2Schema,
-  /** Couche d'empilement (cf. `layers`) : 0/absent = couche de base. */
-  z: z.number().optional(),
-  facing: dir8Schema.optional(),
+  ...PLACE_D_ENTITE,
   label: z.string().optional(),
   statblock: customStatblockSchema.optional(),
   /** Id d'un preset de `narratif.presetsPnj` — FK intra-document (vérifiée par `projetSchema`). */
@@ -315,20 +306,14 @@ const baseDEntiteSchema = nommerChamps(z.strictObject({
     }), { optionals: { label: "options" }, spells: { label: "sorts" , texte: { regime: "technique"} }, randomChars: { label: "caractéristiques aléatoires" }, graineDuTirage: { label: "graine du tirage" }, skills: { label: "Compétences" }, talents: { label: "Talents" }, charAdvances: { label: "Augmentations de Caractéristiques" }, gabarits: { label: "gabarits de créature" }, hiddenUntilCombat: { label: "caché jusqu’au combat" } })
     .optional(),
   couvre: couvreSchema.optional(),
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, pos: { label: "position" }, z: { label: "étage" }, facing: { label: "orientation"  }, label: { label: "libellé" , texte: { regime: "designation"} }, statblock: { label: "profil" }, presetId: { label: "profil précomposé" , texte: { regime: "technique"} }, crewIds: { label: "membres d’équipage" , texte: { regime: "technique"} }, postes: { label: "postes" }, upgrades: { label: "améliorations" }, dialogueId: { label: "dialogue" , texte: { regime: "technique"} }, amateur: { label: "amateur des arts", hint: "arbitrage maison (ACE 12 l.60-62) : contrepartie d’un Test de Sociabilité, lue par les jetons de Mécénat" }, appearance: { label: "apparence" }, anim: { label: "animation" , texte: { regime: "technique"} }, inventaire: { label: "inventaire" , texte: { regime: "technique"} }, objetsLibres: { label: "objets hors catalogue" }, carrieres: { label: "carrières", texte: { regime: "technique" } }, talentsDeCarriere: { label: "Talents de carrière", texte: { regime: "technique" } }, competencesDeCarriere: { label: "Compétences de carrière", texte: { regime: "technique" } }, dotationsDeCarriere: { label: "dotations de carrière", texte: { regime: "technique" } }, light: { label: "lumière" }, merchant: { label: "marchand" }, tavernGame: { label: "jeu de taverne" }, usable: { label: "utilisable" }, combat: { label: "rôle au combat" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} } });
+}), { ...META_DE_PLACE, label: { label: "libellé" , texte: { regime: "designation"} }, statblock: { label: "profil" }, presetId: { label: "profil précomposé" , texte: { regime: "technique"} }, crewIds: { label: "membres d’équipage" , texte: { regime: "technique"} }, postes: { label: "postes" }, upgrades: { label: "améliorations" }, dialogueId: { label: "dialogue" , texte: { regime: "technique"} }, amateur: { label: "amateur des arts", hint: "arbitrage maison (ACE 12 l.60-62) : contrepartie d’un Test de Sociabilité, lue par les jetons de Mécénat" }, appearance: { label: "apparence" }, anim: { label: "animation" , texte: { regime: "technique"} }, inventaire: { label: "inventaire" , texte: { regime: "technique"} }, objetsLibres: { label: "objets hors catalogue" }, carrieres: { label: "carrières", texte: { regime: "technique" } }, talentsDeCarriere: { label: "Talents de carrière", texte: { regime: "technique" } }, competencesDeCarriere: { label: "Compétences de carrière", texte: { regime: "technique" } }, dotationsDeCarriere: { label: "dotations de carrière", texte: { regime: "technique" } }, light: { label: "lumière" }, merchant: { label: "marchand" }, tavernGame: { label: "jeu de taverne" }, usable: { label: "utilisable" }, combat: { label: "rôle au combat" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} } });
 
-/** Branche d'une entité de scène : les champs partagés, son `kind` et son corps. Le littéral
- *  DISCRIMINE la branche, `entityKindSchema` en NOMME la valeur (vocabulaire à libellés). */
+/** Branche d'une entité de scène : les champs partagés, son `kind` (`kindDEntite`) et son corps. */
 const brancheDEntite = <C extends z.ZodRawShape>(kind: EntityKindId, corps: C, metaDuCorps: MetaDesChamps<C>) =>
-  nommerChamps(z.strictObject({ ...baseDEntiteSchema.shape, kind: z.literal(kind).pipe(entityKindSchema), ...corps }), { ...metaDesChamps(baseDEntiteSchema, { exigees: true }), kind: { label: "type"  }, ...metaDuCorps });
+  nommerChamps(z.strictObject({ ...baseDEntiteSchema.shape, kind: kindDEntite(kind), ...corps }), { ...metaDesChamps(baseDEntiteSchema, { exigees: true }), kind: { label: "type"  }, ...metaDuCorps });
 
-/** Branche d'un DÉCOR : celle de toute entité, et sa POSE dans la case. `calage`, où son corps se tient dans le jeu libre
- *  de son empreinte, de -1 (ouest, nord) à +1 (est, sud) par axe du monde, absent = centré (`decalageDuCalage`) ; `sur`, l'id du décor qui le porte, son pied sur le dessus de
- *  celui-ci (`noyau/monde/poseDuDecor.ts`). L'empreinte, donc l'occupation de la grille, n'en dépend pas. */
-const brancheDuDecor = (() => {
-  const branche = brancheDEntite('prop', { decor: ref('prop').optional() }, { decor: { label: "décor", texte: { regime: 'technique' } } });
-  return nommerChamps(branche.extend({ calage: pointDuPlanSchema.optional(), sur: z.string().optional() }), { ...metaDesChamps(branche, { exigees: true }), calage: { label: "calage dans la case" }, sur: { label: "posé sur", texte: { regime: "technique" } } });
-})();
+/** Branche d'un DÉCOR : celle de toute entité, et sa POSE dans la case (`POSE_DU_DECOR`). */
+const brancheDuDecor = brancheDEntite('prop', POSE_DU_DECOR, META_DE_POSE);
 
 type EntityKindId = z.infer<typeof entityKindSchema>;
 
@@ -866,102 +851,6 @@ export const sceneEffectZoneSchema = nommerChamps(z.strictObject({
   });
 }), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, area: { label: "surface" }, presentation: { label: "présentation"  }, tiles: { label: "cases" }, blocksLoS: { label: "bloquer la vue" }, onCross: { label: "à la traversée" }, perRound: { label: "par Round" }, crossTest: { label: "Test de traversée" }, barrier: { label: "barrière" }, z: { label: "étage" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, rendu: { label: "rendu", hint: "Ce qui la montre tant qu’elle dure ; absent, la zone ne se voit pas" } });
 
-/** Nature d'une arête grimpable (`WallSeg.climb`). */
-export const wallClimbSchema = nommerChamps(z.strictObject({
-  /** LDB 15 l.55/57. */
-  kind: z.enum(['ladder', 'surface']),
-  /** LDB 15 l.57. */
-  difficulty: difficultySchema.optional(),
-  /** LDB 15 l.57. */
-  requiresGrimpeur: z.boolean().optional(),
-}), { kind: { label: "type"  }, difficulty: { label: "difficulté"  }, requiresGrimpeur: { label: "Grimpeur requis" } });
-
-/** Case(s) bordant une arête : la case PORTEUSE `(x,y)`, sa VOISINE à travers `side`, ou LES DEUX
- *  (`parapetTilesAbove`, `structureFaceCells`). */
-export const faceDAreteSchema = enumNomme({
-  porteuse: 'Case porteuse (x,y)',
-  voisine: 'Case voisine (à travers l’arête)',
-  'les-deux': 'Les deux faces',
-});
-
-/** Porte SECRÈTE (`WallSeg.secret`) — `EDO 08 l.404`, `LDB 09 l.399`. */
-export const wallSecretSchema = nommerChamps(z.strictObject({
-  /** Difficulté du Test de Perception qui la découvre — `LDB 12 l.137`, fixée par l'auteur (règle 7). */
-  difficulty: difficultySchema,
-  /** Face(s) depuis laquelle la porte peut être découverte — `EDO 07 l.263`. */
-  face: faceDAreteSchema,
-}), { difficulty: { label: "difficulté"  }, face: { label: "face"  } });
-
-/** Ce qu'une cloison OBLIQUE (`\\`, `/`) ne porte jamais : elle est purement visuelle — déplacement,
- *  vision et grimpe ne résolvent que les arêtes cardinales (`edgeOf`, `noyau/monde/scene.ts`). `window`,
- *  `shuttered` et `appearance` y restent admis : ils ne sont que du rendu. */
-const MUET_SUR_OBLIQUE = ['door', 'secret', 'crossable', 'allege', 'suspendu', 'climb', 'structure'] as const;
-
-/** `WallSeg` — cloison sur ARÊTE. `door` = franchissable (porte) ; `z` = étage. */
-export const wallSegSchema = nommerChamps(z.strictObject({
-  x: z.number(),
-  y: z.number(),
-  side: wallSideSchema,
-  z: z.number().optional(),
-  door: z.boolean().optional(),
-  /** Porte FERMÉE par défaut à l'ouverture de la scène (bloque vue+passage tant qu'on ne l'ouvre pas).
-   *  Absent = ouverte par défaut (comportement historique : une porte est une ouverture franchissable). */
-  closed: z.boolean().optional(),
-  /** Structure destructible posée SUR l'arête. Tant
-   *  qu'elle tient, l'arête bloque passage+vue comme un mur plein ; une fois ABATTUE (`structureIsDown`),
-   *  l'arête devient une BRÈCHE franchissable et transparente. */
-  structure: idDe('structure', undefined, { nue: true }).optional(),
-  /** Apparence de rendu (`structureAppearance.json`) indépendante de `structure`. N'affecte ni
-   *  résistance, ni couvert, ni collision : absent = apparence dérivée de la structure/façade. */
-  appearance: z.string().optional(),
-  /** L'arête porte une FENÊTRE (croisée) — arbitrage #1712 (2026-09-08). Lecteurs : `areteOcculte`
-   *  (vue), `couvertDArete` (couvert, `AA 10 l.122`, maison) ; `wallIsOpen` ne la lit pas (passage). */
-  window: z.boolean().optional(),
-  /** Croisée aux VOLETS CLOS — arbitrage #1712 (2026-09-08). Exige `window`. */
-  shuttered: z.boolean().optional(),
-  /** Croisée FRANCHISSABLE — #700 ; `LDB 15 l.82`, `LDB 15 l.55` (maison). Exige `window`. Geste
-   *  explicite (`noyau/fallMove.ts`), jamais un pas de pathfinding (arbitrage #1712, 2026-09-08). */
-  crossable: z.boolean().optional(),
-  /** Hauteur d'ALLÈGE (m) de la croisée, enjambée à mi-vitesse sans Test — `LDB 15 l.55` ; arbitrage #700
-   *  (2026-10-04). Exigée par `crossable`, et l'exige. Lue par `noyau/fallMove.ts`. */
-  allege: z.number().min(0).optional(),
-  /** Hauteur de chute (m) de qui SE SUSPEND d'abord à la croisée — `EDO 01 l.231`. Exige `crossable`.
-   *  Offerte par `noyau/fallMove.ts` seulement sous la hauteur géométrique du saut. */
-  suspendu: z.number().positive().optional(),
-  /** Porte SECRÈTE — `EDO 08 l.404`. Exige `door` ET `closed`. Masquée tant que non révélée
-   *  (`porteEnJeu`, `setDoorRevealed`, `noyau/monde/scene.ts`). */
-  secret: wallSecretSchema.optional(),
-  /** ESCALADABLE (`LDB 15 l.53-57`) : l'arête sépare deux surfaces de hauteurs différentes (une FALAISE au
-   *  sens `surfaceLink` — infranchissable à pied) qu'un Personnage peut GRIMPER.
-   *  Bloque toujours passage+vue comme un mur PLEIN (une falaise n'est pas une ouverture) : la grimpe est
-   *  un geste EXPLICITE, pas un franchissement de pathfinding. Résolu par `noyau/monde/climbMove`. */
-  climb: wallClimbSchema.optional(),
-}).superRefine((w, ctx) => {
-  if (w.secret && !w.door) ctx.addIssue({ code: 'custom', path: ['secret'], message: 'porte secrète (`secret`) sans `door: true` — seule une porte peut être secrète' });
-  if (w.secret && !w.closed) ctx.addIssue({ code: 'custom', path: ['secret'], message: 'porte secrète (`secret`) sans `closed: true` — une porte secrète est fermée au départ' });
-  if (w.shuttered && !w.window) ctx.addIssue({ code: 'custom', path: ['shuttered'], message: 'volets clos (`shuttered`) sans `window: true` — seule une croisée a des volets' });
-  if (w.crossable && !w.window) ctx.addIssue({ code: 'custom', path: ['crossable'], message: 'croisée franchissable (`crossable`) sans `window: true` — seule une croisée se franchit' });
-  if (w.crossable && w.allege === undefined) ctx.addIssue({ code: 'custom', path: ['allege'], message: 'croisée franchissable (`crossable`) sans hauteur d’allège (`allege`) — chaque croisée franchissable porte la sienne' });
-  if (w.allege !== undefined && !w.crossable) ctx.addIssue({ code: 'custom', path: ['allege'], message: 'hauteur d’allège (`allege`) sans `crossable: true` — seule une croisée franchissable s’enjambe' });
-  if (w.suspendu !== undefined && !w.crossable) ctx.addIssue({ code: 'custom', path: ['suspendu'], message: 'hauteur de suspension (`suspendu`) sans `crossable: true` — on ne se suspend qu’à une croisée franchissable' });
-  if (w.window && w.door) ctx.addIssue({ code: 'custom', path: ['window'], message: 'fenêtre (`window`) sur une porte (`door: true`) — une arête est porte OU croisée' });
-  if (w.side === '\\' || w.side === '/') {
-    for (const k of MUET_SUR_OBLIQUE) {
-      if (w[k]) ctx.addIssue({ code: 'custom', path: [k], message: `cloison oblique (\`${w.side}\`) avec \`${k}\` — une arête oblique est purement visuelle, déplacement, vision et grimpe restent cardinaux` });
-    }
-  }
-}), { x: { label: "abscisse" }, y: { label: "ordonnée" }, side: { label: "côté"  }, z: { label: "étage" }, door: { label: "porte" }, closed: { label: "fermé" }, structure: { label: "structure" , texte: { regime: "technique"} }, appearance: { label: "apparence" , texte: { regime: "technique"} }, window: { label: "créneau horaire" }, shuttered: { label: "volets fermés" }, crossable: { label: "franchissable" }, allege: { label: "hauteur de l’allège" }, suspendu: { label: "suspendu" }, secret: { label: "secret" }, climb: { label: "escalade" } });
-
-/**
- * UNE arête, UN segment — verrou AU PARSE (#1624). L'index d'arêtes (`noyau/monde/wallIndex.ts`) est la
- * seule lecture de « quels segments tiennent cette arête ? », et ses consommateurs prennent le
- * PREMIER (`aretesA(...)[0]`, composé par `noyau/monde/volume/toits.ts`) : un second segment sur la
- * même clé `x,y,side,z` serait une donnée MUETTE, jamais rendue ni lue. `setEdgeWall`
- * (`noyau/sceneEdit.ts`) dédoublonne à la pose, mais l'authoring littéral, `asciiMap` et les
- * documents relus par la porte (`parseProject`, `parseSceneDeProjet`, `noyau/worldMap.ts`) ne passent
- * pas par lui : le verrou est ICI. La clé est la MÊME graphie que l'index d'arêtes.
- */
-const cleDArete = { nom: 'x,y,side,z', de: (w: z.infer<typeof wallSegSchema>): string => `${w.x},${w.y},${w.side},${w.z ?? 0}` };
 
 /** Ancre AUTHORÉE d'une Scène de bataille (S2) sur le plan : `MassBattleState.pool` = l'id d'une
  *  Scène de bataille, `ActivityDef` contexte 'bataille-round', posée sur une case de la carte. La
@@ -1054,7 +943,7 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
   /** Groupes que porte le lieu, source psychologique de la scène (`etiquetteDeScene`). #3045 */
   groups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
 }), (lire) => {
-  const cat = lire.catalogueLu('vehicle');
+  const cat = lire.catalogueLu('vehicle', 'terrain');
   return (scene, ctx) => {
     // CARDINAL de la grille (#1789) : chaque tableau PARALLÈLE d'une couche porte EXACTEMENT `w×h`
     // entrées — la grille est aplatie, indexée `y·w+x` (`tiles`, et quand ils sont présents `height`
@@ -1070,6 +959,16 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
           code: 'custom',
           path: ['layers', i, champ],
           message: `\`${champ}\` porte ${n} entrée(s) pour une grille ${scene.dimensions.w}×${scene.dimensions.h} — il en faut EXACTEMENT ${attendu}`,
+        });
+      }
+      // Un étage pose ses planchers à leur cote (`heightAt`) : à 0, il se confondrait avec le sol. MyEdO/game#6515
+      if (l.z <= 0) return;
+      const sansCote = l.tiles.flatMap((t, k) => (entreeDe('terrains', t, cat())?.absence || (l.height?.[k] ?? 0) > 0 ? [] : [`(${k % scene.dimensions.w}, ${Math.floor(k / scene.dimensions.w)})`]));
+      if (sansCote.length) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['layers', i, 'height'],
+          message: `la couche ${l.z} pose ${sansCote.length} plancher(s) sans cote au-dessus du sol, dont ${sansCote.slice(0, 4).join(', ')} : un étage porte la hauteur de son plancher`,
         });
       }
     });

@@ -306,7 +306,20 @@
     "stakeForm": "descripteur",
     "rendu": {
       "id": "etreinte-glaciale"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 357,
+          "note": "CRB 115 l.58"
+        },
+        "coutEnAvantage": 1
+      }
+    ]
   },
   {
     "id": "regard-petrifiant",
@@ -401,7 +414,20 @@
     "stakeForm": "descripteur",
     "rendu": {
       "id": "regard-petrifiant"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 360,
+          "note": "CRB 115 l.198"
+        },
+        "modeDAvantage": "fixe"
+      }
+    ]
   },
   {
     "id": "souffle",
@@ -452,7 +478,20 @@
     "stakeForm": "descripteur",
     "rendu": {
       "id": "souffle"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 357,
+          "note": "CRB 115 l.41"
+        },
+        "coutEnAvantage": 0
+      }
+    ]
   },
   {
     "id": "vomissement",
@@ -538,7 +577,21 @@
     "stakeForm": "descripteur",
     "rendu": {
       "id": "vomissement"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 363,
+          "note": "CRB 115 l.374"
+        },
+        "activation": "action",
+        "coutEnAvantage": 0
+      }
+    ]
   },
   {
     "id": "vomi-bileux",
@@ -692,7 +745,95 @@
     "stakeForm": "descripteur",
     "rendu": {
       "id": "hurlement"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 358,
+          "note": "CRB 115 l.118"
+        },
+        "coutEnAvantage": 1,
+        "effects": [
+          {
+            "trigger": "onHit",
+            "on": "victime",
+            "flow": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "wounds",
+                        "amount": {
+                          "dice": {
+                            "n": 1,
+                            "sides": 10
+                          }
+                        },
+                        "ignoreTB": true,
+                        "ignoreAP": true
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "calme"
+                    },
+                    "difficulty": "accessible"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "brise"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "assourdi"
+                        },
+                        "value": 3
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "hurlement-de-la-bete-indomptable",

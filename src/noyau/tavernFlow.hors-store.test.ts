@@ -5,6 +5,7 @@
  * siège joue son jet) ; héros contre la SALLE → mono à jet adverse FIGÉ dans `meta.opposed.aT` (#579),
  * dont la ré-opposition sous influence (Chance « +1 DR ») est vérifiée contre `resolveOpposed`.
  */
+import { elanDe, plafondDElan, poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -16,7 +17,6 @@ import { seedBattleRng } from './battleRng';
 import { evaluateTest, resolveOpposed, cibleDuTest } from '../engine/tests';
 import { jete, drFixe, verdictFixe } from '../engine/tests.testkit';
 import { activeSequence, sequenceAbandonOf } from './sequenceCore';
-import { advantageCapFor } from '../engine/advantage';
 import { HABITUE, tavernPartieEnCours, tavernParams } from './tavernFlow';
 import { TAVERN_FAST_RULE } from '../engine/tavernGame';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
@@ -290,7 +290,7 @@ describe('Bras de fer (NADJ 16 l.34)', () => {
 
   it('+1 Avantage au GAGNANT de chaque tour (l.34), et à lui seul', () => {
     const [a, b] = twoHeroes();
-    a.advantage = 0; b.advantage = 0;
+    poserLElan(a, 0); poserLElan(b, 0);
     banc.setState({ party: [a, b] });
     get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { kind: 'heros', id: b.id } });
     poseManche({ [a.id]: 4, [b.id]: 1 });
@@ -364,13 +364,13 @@ describe('Bras de fer (NADJ 16 l.34)', () => {
    * stock qui S'ADDITIONNE (LDB 14 l.204-209), plafonné (l.195-198), +10 par pion sur la cible du Test
    * (l.215), perdu en entier au tour perdu (l.219) et à la fin de la partie (l.219).
    */
-  const adv = (id: string): number => get().party.find((h) => h.id === id)!.advantage ?? 0;
+  const adv = (id: string): number => elanDe(get().party.find((h) => h.id === id)!);
   const rangee = (id: string) => get().pendingCascade!.participants[0].participants!.find((r) => r.id === id)!;
   /** Deux héros dont l'Exténué d'intervalle (l.34) ne tombe pas avant le 5ᵉ tour : un État fait perdre
    *  tout l'Avantage (LDB 16 l.7), il masquerait la règle mesurée. */
   function endurants(): [Combatant, Combatant] {
     const [a, b] = twoHeroes();
-    for (const h of [a, b]) { h.characteristics.endurance = 50; h.advantage = 0; }
+    for (const h of [a, b]) { h.characteristics.endurance = 50; poserLElan(h, 0); }
     return [a, b];
   }
   /** `x` emporte le tour sans faire avancer le cumul : score de manche 0 contre −2 (DR + Bonus de Force). */
@@ -390,8 +390,8 @@ describe('Bras de fer (NADJ 16 l.34)', () => {
 
   it('le gain s’arrête au plafond d’Avantage (LDB 14 l.195-198)', () => {
     const [a, b] = endurants();
-    const plafond = advantageCapFor(a);
-    a.advantage = plafond - 1; b.advantage = 0;
+    const plafond = plafondDElan(a);
+    poserLElan(a, plafond - 1); poserLElan(b, 0);
     banc.setState({ party: [a, b] });
     get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { kind: 'heros', id: b.id } });
     gagne(a, b);
@@ -488,7 +488,7 @@ describe('Bras de fer (NADJ 16 l.34)', () => {
 
   it('un État reçu en cours de partie fait perdre tout l’Avantage, et le journal le dit (LDB 16 l.7)', () => {
     const [a, b] = twoHeroes();
-    for (const h of [a, b]) { h.characteristics.endurance = 15; h.advantage = 0; }
+    for (const h of [a, b]) { h.characteristics.endurance = 15; poserLElan(h, 0); }
     banc.setState({ party: [a, b] });
     get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { kind: 'heros', id: b.id } });
     gagne(a, b);

@@ -1,3 +1,4 @@
+import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -22,10 +23,10 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: cat }); });
 
 function combat(heroOver: Partial<Combatant> = {}) {
   const H = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 3 }, banc.getState().catalogue);
-  H.fortune = 0; H.resolve = 0; H.resilience = 0; H.advantage = 0;
+  H.fortune = 0; H.resolve = 0; H.resilience = 0; poserLElan(H, 0);
   Object.assign(H, heroOver);
   const E: Combatant = JSON.parse(JSON.stringify(H));
-  E.id = 'enemy-0'; E.label = 'Brigand'; E.kind = 'ennemi'; E.fortune = 0; E.advantage = 0; E.psychState = [];
+  E.id = 'enemy-0'; E.label = 'Brigand'; E.kind = 'ennemi'; E.fortune = 0; poserLElan(E, 0); E.psychState = [];
   const battle: BattleState = {
     combatants: [H, E], order: [H.id, E.id], turn: 0, round: 1, action: null, selectedSpellId: null,
     reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
@@ -123,7 +124,7 @@ describe('Cumuler l’Avantage par une Compétence LIVE (LDB 09 l.305-308)', () 
 
   it('déjà au plafond de la méthode → l’action ne s’ouvre pas', () => {
     const { H } = combat();
-    H.advantage = skillAdvantageCap(H, 'intuition', cat); // = Bonus d'Int (plafond de la méthode)
+    poserLElan(H, skillAdvantageCap(H, 'intuition', cat)); // = Bonus d'Int (plafond de la méthode)
     banc.getState().gagnerLAvantage('intuition');
     expect(banc.getState().pendingTest).toBeNull();
   });

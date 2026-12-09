@@ -17,10 +17,12 @@ import { libelleDuLitteral } from './libelles';
 import { itemLabel } from '../engine/items';
 import { profilsStandardDe } from '../data/schemas/catalogue/porteurs';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { sourcesDuCatalogue } from '../engine/croissances';
 import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
 import { file as fichierActions } from '../data/schemas/defs/actions';
 import { cleDEntrainement, entrainementOptions, libelleDEntrainement, qualitesDArtisanat } from '../engine/activities';
-import { parseRefKey } from '../engine/careerSlots';
+import { parseRefKey, refKey } from '../engine/careerSlots';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { libelleDePsy } from '../engine/psych/ciblage';
 import { travelModeLabels, travelVehicles, vehicleTravel } from '../engine/travel';
 import { actionsDe, libelleDAction } from './monde/usable';
@@ -39,7 +41,7 @@ import { traitsPsyChoisissables } from './verdictsDInterlude';
 import { disciplinesDeDressage } from './dressageDInterlude';
 import { actorIn, avecLaBataille, porteursDuGroupe } from './monde/combatants';
 import { capsDePousseeEnAttente, choixDeCiblesEnAttente } from './reglagesDIncantation';
-import { adversairesADistraire, adversairesDuBattement, availableAttacks } from './combatManeuvers';
+import { adversairesADistraire, adversairesDuBattement, availableAttacks, testsDuDistraireEnAttente } from './combatManeuvers';
 import { idsDuCoupleMonte } from './targetingModes';
 import { reponsesDuNoeud } from './dialogue';
 import { plaiesDeLOperation } from './acteDeSoin';
@@ -98,6 +100,8 @@ export type IdDeCreatureADepecer = string;
 export type IdDAdversaireDuBattement = string;
 /** Un adversaire que le réglage `distraire.adversaire` accepte (`adversairesADistraire`, `combatManeuvers.ts`). */
 export type IdDAdversaireADistraire = string;
+/** Un Test que le réglage `distraire.test` accepte (`testsDuDistraireEnAttente`, `combatManeuvers.ts`), par sa clé (`refKey`). */
+export type IdDeTestDuDistraire = string;
 /** Le cavalier ou la monture que le choix `cibleDeMonture.cible` accepte (`idsDuCoupleMonte`, `targetingModes.ts`). */
 export type IdDuCoupleMonte = string;
 /** Une Activité en mer du catalogue (`seaActivitiesCatalog`, MDG 15 l.268). */
@@ -311,8 +315,8 @@ const formesConjurables = (s: JeuDesDesignations): string[] => {
 /** Les créanciers que suggèrent les sortes d'établissement du catalogue. ADE3 07 l.7 */
 const lesCreanciers = (s: JeuDesDesignations): string[] => sansDoublon(collectionDuCatalogue('lieuxServices', catalogueDu(s)).flatMap((sorte) => sorte.creanciers ?? []));
 /** Les Sources de revenu que déclarent les niveaux des sortes d'établissement du catalogue, par id, nommées. ADE3 06 l.40 */
-const lesSources = (s: JeuDesDesignations): Map<string, string> => new Map(collectionDuCatalogue('lieuxServices', catalogueDu(s))
-  .flatMap((sorte) => (sorte.niveaux ?? []).flatMap((n) => (n.apporte?.sources ?? []).flatMap((x) => (x.label === undefined ? [] : [[x.id, x.label] as const])))));
+const lesSources = (s: JeuDesDesignations): Map<string, string> =>
+  new Map(sourcesDuCatalogue(catalogueDu(s)).flatMap((x) => (x.label === undefined ? [] : [[x.id, x.label] as const])));
 const nomDePossession = (s: Jeu): Nommer => indexe(s.possessions, (p) => p.uid, (p) => p.label ?? null);
 const lignesDuButin = (s: Jeu) => [...(s.pendingLoot?.gear ?? []), ...(s.pendingVictory?.gear ?? [])];
 const lesAttaques = (s: Jeu) => {
@@ -379,6 +383,14 @@ export const DESIGNATIONS = {
   IdDeCreatureADepecer: { mot: 'id de créature à dépecer', lire: creaturesADepecer, nom: nomDuVaincu },
   IdDAdversaireDuBattement: { mot: 'id d’adversaire du Battement', lire: (s) => ids(adversairesDuBattement(s)), nom: nomDeCombattant },
   IdDAdversaireADistraire: { mot: 'id d’adversaire à distraire', lire: (s) => ids(adversairesADistraire(s)), nom: nomDeCombattant },
+  IdDeTestDuDistraire: {
+    mot: 'id de Test du Distraire',
+    lire: (s) => testsDuDistraireEnAttente(s).map((r) => refKey(r.id, r.spec)),
+    nom: (s) => {
+      const cat = catalogueDu(s);
+      return (cle) => refLabel('skills', parseRefKey(cle), undefined, cat);
+    },
+  },
   IdDuCoupleMonte: { mot: 'id du couple monté', lire: idsDuCoupleMonte, nom: nomDeCombattant },
   IdDActiviteEnMer: { mot: 'id d’Activité en mer', lire: (s) => ids(seaActivitiesCatalog(undefined, catalogueDu(s))), nom: (s) => parLabel(seaActivitiesCatalog(undefined, catalogueDu(s))) },
   IdDeReponseDeDialogue: { mot: 'id de réponse de dialogue', lire: (s) => ids(reponsesDuNoeud(s)), nom: (s) => parLabel(reponsesDuNoeud(s)) },
@@ -443,8 +455,8 @@ export const DESIGNATIONS = {
   },
   IdDeSorteDEtablissement: { mot: 'id de sorte d’établissement', ...designationDeCollection('lieuxServices') },
   IdDeVehicule: { mot: 'id de véhicule', ...designationDeCollection('vehicles') },
-  IdDeCreancier: { mot: 'nom de créancier', lire: lesCreanciers, nom: (s) => (id) => (lesCreanciers(s).includes(id) ? id : null) },
-  IdDeSourceDeRevenu: { mot: 'id de Source de revenu', lire: (s) => [...lesSources(s).keys()], nom: (s) => (id) => lesSources(s).get(id) ?? null },
+  IdDeCreancier: { mot: 'nom de créancier', lire: lesCreanciers, nom: (s) => { const creanciers = lesCreanciers(s); return (id) => (creanciers.includes(id) ? id : null); } },
+  IdDeSourceDeRevenu: { mot: 'id de Source de revenu', lire: (s) => [...lesSources(s).keys()], nom: (s) => { const sources = lesSources(s); return (id) => sources.get(id) ?? null; } },
   IdDObjetDuCatalogue: {
     mot: 'id d’objet du catalogue',
     lire: (s) => ids(trappingsInstanciables(catalogueDu(s))),

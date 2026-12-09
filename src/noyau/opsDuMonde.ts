@@ -72,7 +72,7 @@ import { choixDesDestructions, detruireDesStructures, detruireLesEtablissements,
 import {
   avecLEntreprise, coutDeReference, ecrireLesEntreprises, entrepriseAuModDeGain, entrepriseAvecReleve, entrepriseAvecSuite, entrepriseCedee,
   entrepriseDe, entrepriseDesendettee, entrepriseDuHeros, entrepriseInnovante, entrepriseMajoree, entrepriseMultipliee, entrepriseSansSuites,
-  entrepriseSuspendue, sourcesDeLEntreprise, sourcesDuNiveauSuivant, type BorneDeLaPeriode, type Entreprise,
+  entrepriseSuspendue, sorteDeLEntreprise, sourcesDeLEntreprise, sourcesDuNiveauSuivant, type BorneDeLaPeriode, type Entreprise,
 } from './entreprises';
 import { rabaisserLaFaveur } from './favorFlow';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
@@ -85,7 +85,6 @@ import type { CascadeStep } from './pendings';
 import { voiesDeGain } from './verdictsDInterlude';
 import { parseRefKey, refKey } from '../engine/careerSlots';
 import { statusMeets } from '../engine/social';
-import { placeById } from './worldMap';
 import { sinistrerLesCoques } from './possessionsFlow';
 import { findTableEntry } from '../engine/tables';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
@@ -137,11 +136,23 @@ const reecrireLeTrajet = (get: Get, set: Set, op: NomDOpDuTrajet, f: (plan: NonN
 const sansLaBeteEnFuite = (get: Get, set: Set, op: NomDOpDuTrajet): void =>
   reecrireLeTrajet(get, set, op, ({ montureEnFuite: _effacee, ...plan }) => plan);
 
-/** Les ops du trajet terrestre en cours (`estOpDuTrajet`), chacune refusée hors de lui. EDOC 08 l.195, l.227, l.230, l.233 */
+/** Les ops du trajet terrestre en cours (`estOpDuTrajet`), chacune refusée hors de lui. EDOC 08 l.27, l.195, l.227, l.230, l.233 */
 const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
   meteoDuProchainJet: {
     refus: (s) => (trajetTerrestre(s) ? null : t('eff.meteoHorsDuTrajet')),
     jouer: (get, set, o) => poserLaMeteoDuProchainJet(get, set, o.mod),
+  },
+  etapes: {
+    refus: (s) => {
+      const plan = trajetTerrestre(s);
+      if (plan?.etapes === undefined) return t('eff.etapesHorsDuTrajet');
+      // #6498 lot E
+      return plan.etapesOuvertes ? t('eff.etapesDejaOuvertes') : null;
+    },
+    jouer: (get, set, o) => {
+      reecrireLeTrajet(get, set, 'etapes', (plan) => ({ ...plan, etapes: Math.max(1, garanti(plan.etapes, 'etapes', 'Étapes du trajet') + o.n) }));
+      return [];
+    },
   },
   activiteDeVoyageSupplementaire: {
     refus: (s) => (trajetTerrestre(s)?.stage ? null : t('eff.activiteSupplementaireHorsDEtape')),
@@ -273,7 +284,7 @@ function jouerLOpDeLEntreprise(get: Get, set: Set, o: OpDeLEntreprise, heroId: s
   const e = ref && entrepriseDe(get(), ref);
   if (!ref || !e) return [];
   const dette = e.dette;
-  const sorte = garanti(placeById(garanti(get().worldMap, heroId, 'carte de l’Entreprise'), ref.lieu)?.services?.find((sv) => sv.id === ref.etablissement), ref.lieu, 'établissement de l’Entreprise').kind.id;
+  const sorte = sorteDeLEntreprise(get(), ref);
   const entree = (detail: Parameters<typeof entreeDeDonnee>[1]) => [entreeDeDonnee({ category: 'lieuxServices', id: sorte }, detail)];
   const ecrire = (f: (x: Entreprise) => Entreprise) => ecrireLesEntreprises(get, set, (es) => avecLEntreprise(es, ref, f));
   switch (o.op) {
@@ -337,7 +348,7 @@ function jouerLOpDeLEntreprise(get: Get, set: Set, o: OpDeLEntreprise, heroId: s
     }
     case 'faveurRabaissee': return choisirUneFaveur(get, set, heroId, Object.keys(e.investi), dette?.creancier);
     case 'modDeGain':
-      ecrire((x) => entrepriseAuModDeGain(x, o.mod));
+      ecrire((x) => entrepriseAuModDeGain(x, { mod: o.mod, rangee: garanti(ctx.source, o.op, 'rangée du modificateur de gain') }));
       return entree({ nature: 'modDeGain', mod: o.mod });
   }
 }
@@ -403,7 +414,7 @@ export function appliquerLeChoixDeLEntreprise(get: Get, set: Set, step: Pick<Cas
   if (chosen === undefined) return [];
   if (step.meta?.faveur) return [rabaisserLaFaveur(get, set, chosen)];
   if (!ref) return [];
-  const sorte = garanti(placeById(garanti(get().worldMap, heroId, 'carte de l’Entreprise'), ref.lieu)?.services?.find((sv) => sv.id === ref.etablissement), ref.lieu, 'établissement de l’Entreprise').kind.id;
+  const sorte = sorteDeLEntreprise(get(), ref);
   const entree = (detail: Parameters<typeof entreeDeDonnee>[1]) => [entreeDeDonnee({ category: 'lieuxServices', id: sorte }, detail)];
   const sources = sourcesDeLEntreprise(get(), ref);
   if (step.meta?.niveauSuivant) {

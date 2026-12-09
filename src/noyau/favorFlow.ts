@@ -78,7 +78,7 @@ export function rabaisserLaFaveur(get: Get, set: Set, favorId: string): EntreeDu
   const requis = level && favorRequiredActivities(level);
   if (!level || (requis != null && favor.progress >= requis)) return acquitterLaFaveur(get, set, favor);
   changerLaFaveur(get, set, favorId, { level });
-  return ligneDeTexte(t('favor.rabaissee', { name: nomOuAbsence(get().party.find((x) => x.id === favor.heroId), 'heros', favor.heroId), level, owedTo: favor.owedTo }));
+  return { sorte: 'faveurRabaissee', nom: nomOuAbsence(get().party.find((x) => x.id === favor.heroId), 'heros', favor.heroId), level, owedTo: dataLabel(favor.owedTo) };
 }
 
 /** Retire la Faveur `favorId` des Faveurs de la partie : acquittée (`acquitterLaFaveur`) ou rompue (`breakFavor`). */

@@ -19,7 +19,7 @@ export function texteDe(e: EntreeDuJournal | undefined): string | undefined {
   switch (e.sorte) {
     case 'ligne': return e.texte;
     case 'fait': case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure':
-    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'recharge': case 'mefiance': case 'peur': case 'qualiteJugee': case 'etenduEchoue': case 'recolteVide': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveurAcquittee': return '';
+    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'recharge': case 'mefiance': case 'peur': case 'qualiteJugee': case 'etenduEchoue': case 'recolteVide': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveurAcquittee': case 'faveurRabaissee': return '';
     default: { const jamais: never = e; return jamais; }
   }
 }
@@ -79,7 +79,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
     case 'effondrementDeStructure': return e.structure;
     case 'chuteDeLaPasserelle': return e.nom;
     case 'ravitaillementEchange': case 'etatDuLieu': return e.lieu;
-    case 'faveurAcquittee': return `${e.nom} ${e.owedTo}`;
+    case 'faveurAcquittee': case 'faveurRabaissee': return `${e.nom} ${e.owedTo}`;
     case 'recharge': return `${e.porteur} ${e.arme}`;
     case 'mefiance': return e.marchand;
     case 'recolteVide': return e.preneur;

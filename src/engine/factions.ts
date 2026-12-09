@@ -38,8 +38,8 @@ interface CompagniePosee { readonly id: string; readonly position: RefDeLieu | n
  *  le lieu évalué, que lisent les Conditions de lieu sans `lieu` (`etablissements`, `croissance`) : celui de la position
  *  du groupe (`conditionCtxDe`), ou le lieu dont se lit la valeur en jeu (`tailleDuLieu`) ; l'échange de ravitaillement
  *  les mécènes, les blocus et la jungle de chaque lieu, l'interlude ouvert, l'Encombrement libre des coques au lieu du groupe
- *  (`contenanceAFlot`), les Faveurs dues avec le continent d'un lieu (`VueDesFaveurs`), et les investisseurs des Entreprises
- *  par clé de nœud (`entreprises`). MyEdO/game#5480 ; MyEdO/game#5481 */
+ *  (`contenanceAFlot`), les Faveurs dues avec le continent d'un lieu (`VueDesFaveurs`), le trajet du groupe en route, et
+ *  les investisseurs des Entreprises par clé de nœud (`entreprises`). MyEdO/game#5480 ; MyEdO/game#5481 */
 export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   readonly worldMap: CarteTenue | null;
   readonly compagnies: readonly CompagniePosee[];
@@ -54,18 +54,28 @@ export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   readonly enInterlude: boolean;
   readonly contenanceAFlot: number;
   readonly entreprises: Readonly<Partial<Record<string, { readonly investi: Readonly<Record<string, number>> }>>>;
+  /** Le trajet du groupe en route ; absent hors trajet. */
+  readonly trajet?: TrajetEnLecture;
 }
 
-/** Le niveau atteint et la sorte de l'établissement dont l'un des héros `heroIds` est investisseur (`entreprises`) ;
- *  `undefined` : aucun ne gère d'Entreprise. ADE3 06 l.22 ; ADE3 12 l.53 */
-export function entrepriseGeree(monde: Pick<MondeEnLecture, 'worldMap' | 'entreprises'>, heroIds: readonly string[]): { niveau: number; sorte: string } | undefined {
+/** L'établissement dont l'un des héros `heroIds` est investisseur (`entreprises`) ; `undefined` : aucun ne gère
+ *  d'Entreprise. Un héros n'en gère qu'une. ADE3 06 l.22 ; ADE3 12 l.53 */
+export function entrepriseGeree(monde: Pick<MondeEnLecture, 'worldMap' | 'entreprises'>, heroIds: readonly string[]): RefDeLieu | undefined {
   for (const p of monde.worldMap?.places ?? []) {
     for (const sv of p.services ?? []) {
-      const e = monde.entreprises[cleDuNoeud({ lieu: p.id, etablissement: sv.id })];
-      if (e && heroIds.some((id) => e.investi[id] !== undefined)) return { niveau: sv.niveau ?? 0, sorte: sv.kind.id };
+      const ref = { lieu: p.id, etablissement: sv.id };
+      const e = monde.entreprises[cleDuNoeud(ref)];
+      if (e && heroIds.some((id) => e.investi[id] !== undefined)) return ref;
     }
   }
   return undefined;
+}
+
+/** Le trajet en cours que lisent les Conditions : sa route, et les ids des régions de sa lignée, de la plus interne à la
+ *  plus large (`regionDe`, `lignee`, `noyau/worldMap.ts`). EDOC 08 l.163 */
+export interface TrajetEnLecture {
+  readonly route: string;
+  readonly regions: readonly string[];
 }
 
 /** Le mécène d'une colonie : la Faveur due que lui doit le héros qui l'a courtisé. Lustria 86 l.38 */
@@ -73,8 +83,14 @@ export interface MeceneDuLieu { readonly faveur: string }
 
 /** Le nœud que désigne `ref` sur la carte `carte` (le lieu, ou l'un de ses établissements) ; `undefined` : il n'y est pas. */
 export function noeudDe(carte: CarteTenue | null, ref: RefDeLieu): NoeudTenu | undefined {
-  const lieu = carte?.places.find((p) => p.id === ref.lieu);
-  return ref.etablissement === undefined ? lieu : lieu?.services?.find((s) => s.id === ref.etablissement);
+  return ref.etablissement === undefined ? carte?.places.find((p) => p.id === ref.lieu) : etablissementDe(carte, ref);
+}
+
+/** L'établissement que désigne `ref` sur la carte `carte` ; `undefined` : `ref` ne désigne aucun établissement. */
+export function etablissementDe<E extends { readonly id: IdDEtablissement }>(
+  carte: { readonly places: readonly { readonly id: IdDeLieu; readonly services?: readonly E[] }[] } | null, ref: RefDeLieu,
+): E | undefined {
+  return ref.etablissement === undefined ? undefined : carte?.places.find((p) => p.id === ref.lieu)?.services?.find((sv) => sv.id === ref.etablissement);
 }
 
 /** Les factions présentes au nœud `ref`, le nœud seul : celles qu'il déclare (`presences`), puis celles des compagnies

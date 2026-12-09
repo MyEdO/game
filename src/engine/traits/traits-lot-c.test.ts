@@ -1,3 +1,4 @@
+import { elanFixe } from '../elan.testkit';
 import { describe, it, expect } from 'vitest';
 import {
   traitCharMods, wardSaves,
@@ -27,7 +28,7 @@ function mk(over: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
     id: 'c', label: 'C', kind: 'ennemi',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-    wounds: blessuresDeBase(12), advantage: 0, conditions: [],
+    wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [], talents: [], movement: 4,
     ...over,
@@ -136,7 +137,7 @@ describe('câblages moteur', () => {
     expect(inversionDeTalent(mk({}), { skill: { id: 'calme' } }, 91, cibleDuTest(40))).toBeNull();
   });
   it('Belliqueux : immunité psy si plus d’Avantages que l’adversaire', () => {
-    const c = mk({ traits: [{ id: 'belliqueux' }], advantage: 2 });
+    const c = mk({ traits: [{ id: 'belliqueux' }], advantage: elanFixe(2)});
     expect(bellicosePsychImmune(c, 1)).toBe(true);
     expect(bellicosePsychImmune(c, 2)).toBe(false);
     expect(isPsychImmune(c, 1)).toBe(true);

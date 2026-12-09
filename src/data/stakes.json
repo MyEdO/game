@@ -1236,6 +1236,23 @@
     }
   },
   {
+    "id": "etape-orientation",
+    "type": "stakes",
+    "label": "Orientation avant le départ",
+    "cascade": "voyage",
+    "template": "Réussi : le trajet compte une Étape de moins, au minimum 1. Échec : le nombre d’Étapes ne change pas.",
+    "form": "descripteur",
+    "rule": {
+      "id": "orientation",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 31,
+      "note": "EDOC 8 l.27"
+    }
+  },
+  {
     "id": "mer-evenement-de-bord",
     "type": "stakes",
     "label": "Événement de bord",
@@ -2542,6 +2559,23 @@
       "book": "aux-armes",
       "page": 140,
       "note": "AA 13 l.29-35"
+    }
+  },
+  {
+    "id": "momentum-transmis",
+    "type": "stakes",
+    "label": "Transmettre le Momentum",
+    "cascade": "combat",
+    "template": "Réussite : l’allié choisi gagne le Momentum. Échec : rien. Le Momentum du meneur est perdu dans les deux cas.",
+    "form": "descripteur",
+    "rule": {
+      "id": "avantage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 169,
+      "note": "CRB 037 l.29"
     }
   },
   {

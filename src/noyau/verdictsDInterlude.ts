@@ -67,6 +67,7 @@ import {
 } from './entreprises';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { SourceAtteinte } from '../engine/croissances';
+import { etablissementDe } from '../engine/factions';
 import { possesses, testValue, type TestDesigne } from '../engine/skills';
 import { maxBy } from '../engine/pick';
 import { rollLine, type RollLineParts } from './ligneDeJet';
@@ -344,13 +345,14 @@ export const libelleDuModificateur = (m: ModificateurDIntermede): string => {
     .find(Boolean)) || t('if.eventGeneric');
 };
 
-/** Les modificateurs de la période qui valent pour le héros : les siens, ceux du groupe, puis ceux de son Entreprise
- *  (`modificateursDeLEntreprise`). LECTEUR UNIQUE de l'état posé par les ops d'intermède. LDB 22 l.5 ; ADE3 09 l.15 */
+/** Les modificateurs de la période qui valent pour le héros : à l'interlude où il est, les siens et ceux du groupe ; puis
+ *  ceux de son Entreprise (`modificateursDeLEntreprise`), hors interlude compris. LECTEUR UNIQUE de l'état posé par les ops
+ *  d'intermède. LDB 22 l.5 ; ADE3 09 l.15 ; ADE3 18 l.31 */
 export function modificateursDe(s: Pick<Jeu, 'interlude'> & Partial<EtatDesEntreprises>, heroId: string): ModificateurDIntermede[] {
   const itl = s.interlude;
   const propre = itl?.perHero[heroId];
   const deLEntreprise = s.entreprises ? modificateursDeLEntreprise({ ...s, entreprises: s.entreprises, worldMap: s.worldMap ?? null }, heroId) : [];
-  return itl && propre ? [...(propre.modificateurs ?? []), ...(itl.modificateurs ?? []), ...deLEntreprise] : [];
+  return [...(itl && propre ? [...(propre.modificateurs ?? []), ...(itl.modificateurs ?? [])] : []), ...deLEntreprise];
 }
 
 /** Les modificateurs d'un genre `op` qui valent pour le héros. */
@@ -365,19 +367,18 @@ const viseLaClasse = (m: { classes?: readonly string[] }, h: Combatant, cat: Cat
   return m.classes.some((c) => siennes.has(c));
 };
 
-/** Les modificateurs de Revenus de la période pour la Classe et la carrière du héros, et pour les Revenus pris par la
- *  Source `sourceId` (`viseLesRevenus`), et leur pourcentage cumulé : chacun vise le gain de base, ils s'additionnent.
- *  LDB 22 l.40, l.44, l.83, l.91 ; CRB 046 l.41 ; ADE3 09 l.31 */
-export function revenusDeLaPeriode(s: EtatDInterlude & Partial<EtatDesEntreprises>, heroId: string, sourceId?: IdDeSource): { effets: Extract<ModificateurDIntermede, { op: 'revenusDIntermede' }>[]; pct: number } {
-  const h = s.party.find((x) => x.id === heroId);
-  const effets = h ? modificateursDuGenre(s, heroId, 'revenusDIntermede').filter((m) => viseLaClasse(m, h, catalogueDu(s)) && viseLesRevenus(m, sourceId) && (!m.carrieres || m.carrieres.some((c) => c === h.career))) : [];
+/** Les modificateurs de Revenus de la période pour la Classe et la carrière du héros `h`, membre de réserve compris, et
+ *  pour les Revenus pris par la Source `sourceId` (`viseLesRevenus`), et leur pourcentage cumulé : chacun vise le gain de
+ *  base, ils s'additionnent. LDB 22 l.40, l.44, l.83, l.91 ; CRB 046 l.41 ; ADE3 09 l.31 ; ADE3 18 l.31 */
+export function revenusDeLaPeriode(s: EtatDInterlude & Partial<EtatDesEntreprises>, h: Combatant, sourceId?: IdDeSource): { effets: Extract<ModificateurDIntermede, { op: 'revenusDIntermede' }>[]; pct: number } {
+  const effets = modificateursDuGenre(s, h.id, 'revenusDIntermede').filter((m) => viseLaClasse(m, h, catalogueDu(s)) && viseLesRevenus(m, sourceId) && (!m.carrieres || m.carrieres.some((c) => c === h.career)));
   return { effets, pct: effets.reduce((n, e) => n + (e.pct ?? 0), 0) };
 }
 
-/** Le Standing que les modificateurs de la période ajoutent au calcul du gain des Revenus du héros pris par la Source
+/** Le Standing que les modificateurs de la période ajoutent au calcul du gain des Revenus du héros `h` pris par la Source
  *  `sourceId`. CRB 047 l.25 */
-export function standingDesRevenus(s: EtatDInterlude & Partial<EtatDesEntreprises>, heroId: string, sourceId?: IdDeSource): number {
-  return revenusDeLaPeriode(s, heroId, sourceId).effets.reduce((n, e) => n + (e.standing ?? 0), 0);
+export function standingDesRevenus(s: EtatDInterlude & Partial<EtatDesEntreprises>, h: Combatant, sourceId?: IdDeSource): number {
+  return revenusDeLaPeriode(s, h, sourceId).effets.reduce((n, e) => n + (e.standing ?? 0), 0);
 }
 
 /** Les modificateurs de la période sur l'Activité `activiteId` du héros pour sa Classe. CRB 046 l.13, l.29 ; LDB 22 l.16,
@@ -886,7 +887,7 @@ export interface NiveauAFinancer extends NiveauACredit { sorte: IdDeSorteDEtabli
  *  sans niveau à crédit. PUR. ADE3 06 l.24 ; ADE3 08 l.5-7 */
 export function niveauAFinancer(s: EtatDeComposition, heroId: string, def: ActivityDef, c: Pick<CompositionDActivite, 'batiment'>): NiveauAFinancer | undefined {
   const ref = developpeLEntreprise(def) ? entrepriseDuHeros(s, heroId) : undefined;
-  const service = ref && s.worldMap?.places.find((p) => p.id === ref.lieu)?.services?.find((sv) => sv.id === ref.etablissement);
+  const service = ref && etablissementDe(s.worldMap, ref);
   const sorte = service ? service.kind.id : sortesABatir(def).length ? c.batiment : undefined;
   const entree = sorte === undefined ? undefined : entreeDe('lieuxServices', sorte, catalogueDu(s));
   const niveau = entree && niveauACredit(entree, niveauQuiSuit(service ?? {}, entree.niveaux));
@@ -1370,13 +1371,15 @@ function voiesDeLaSource(h: Combatant, source: Pick<SourceAtteinte, 'tests'>, ca
 
 /** Le Test de gain de `h` : l'Activité Revenus de son édition (`activiteDuVerbe`), sa meilleure voie de gain, celle de la
  *  Source de revenu `source` quand il la prend (`voiesDeLaSource`), sinon de sa carrière (`voiesDeGain`), par `testValue`,
- *  la Difficulté de l'Activité pour lui (`classGatedDifficulty`), et le modificateur de la Source (`mod`) ; `undefined`
+ *  la Difficulté de l'Activité pour lui (`classGatedDifficulty`), et le modificateur de la Source (`mod`), lié à la rangée
+ *  qui l'a posé ; `undefined`
  *  sans l'Activité ou sans voie. SEUL déploiement des voies d'une Source, pour les Revenus et le travail. LDB 08 l.110 ;
  *  CRB 048 l.143 ; ADE3 06 l.40 ; ADE3 09 l.67 */
-export function testDeGain(h: Combatant, cat: Catalogue, source?: Pick<SourceAtteinte, 'tests' | 'mod'>): { revenus: ActivityDef; test: TestDesigne; difficulty: Difficulty; mod?: number } | undefined {
+export function testDeGain(h: Combatant, cat: Catalogue, source?: Pick<SourceAtteinte, 'tests' | 'mod'>): { revenus: ActivityDef; test: TestDesigne; difficulty: Difficulty; mod?: ModLine } | undefined {
   const revenus = activiteDuVerbe(h, 'income', cat);
   const test = maxBy(source ? voiesDeLaSource(h, source, cat) : voiesDeGain(h, cat), (v) => testValue(h, v, undefined, cat))?.item;
-  return revenus && test ? { revenus, test, difficulty: classGatedDifficulty(revenus, h, cat), ...(source?.mod ? { mod: source.mod } : {}) } : undefined;
+  const mod = source?.mod && { label: t('entreprise.modDeGain'), value: source.mod.mod, famille: 'jet' as const, ref: { category: 'effectTableRows', id: source.mod.rangee } };
+  return revenus && test ? { revenus, test, difficulty: classGatedDifficulty(revenus, h, cat), ...(mod ? { mod } : {}) } : undefined;
 }
 
 /** Pré-jet d'une Activité d'interlude : la spec de Test de `travelActivitySpec`. */
@@ -1404,7 +1407,7 @@ function voiesDuTest(
       if (cibles.sourceId === undefined) return { voies: voiesDeGain(h, cat).map((test) => ({ test })) };
       const source = sourceDuHeros(s, h.id, cibles.sourceId);
       const gain = source && testDeGain(h, cat, source);
-      return gain ? { voies: [{ test: gain.test }], ...(gain.mod ? { mods: [{ label: t('entreprise.modDeGain'), value: gain.mod, famille: 'jet' }] } : {}) } : undefined;
+      return gain ? { voies: [{ test: gain.test }], ...(gain.mod ? { mods: [gain.mod] } : {}) } : undefined;
     }
     case 'craftExtended': {
       const ouvrage = ctx.ouvrage ?? h.craft;

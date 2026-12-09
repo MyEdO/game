@@ -1,0 +1,59 @@
+name: Chevauchements
+
+# Une PR armée ou mise en file dont les changements recouvrent ceux d'une autre PR ouverte s'éjectera de la file, ou
+# l'éjectera (#6602). Ce workflow joue `scripts/ops/chevauchements.mjs` sur la PR et lui pose un courrier qui nomme
+# ce qu'elle recouvre, une fois par tête. Le script se lit sur `main`, jamais sur la ref de la PR ; sans pilote local,
+# la fusion est celle de GitHub.
+on:
+  pull_request:
+    types: [auto_merge_enabled, enqueued, synchronize]
+
+concurrency:
+  group: chevauchements-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  relever:
+    if: ${{ github.event.action != 'synchronize' || github.event.pull_request.auto_merge != null }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: package.json
+          check-latest: true
+      - name: Relever les chevauchements de la PR et lui poser un courrier
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          PR: ${{ github.event.pull_request.number }}
+        run: node scripts/ops/chevauchements.mjs --pr "$PR"
+
+      # Ce workflow n'a pas de porte : il se NOMME en rougissant — registre scripts/gates/workflowsDuDepot.mjs
+      # (#1779). Le signaleur est posé par `actions/checkout` et n'importe que `node:*`.
+      - name: Se nommer en rougissant
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          PR: ${{ github.event.pull_request.number }}
+          STATUT: ${{ job.status }}
+        run: |
+          RAPPORT="$RUNNER_TEMP/chevauchements-rapport.md"
+          echo "Run $RUN_URL, relevé des chevauchements de la PR #$PR : job \`$STATUT\`" > "$RAPPORT"
+          node scripts/ops/signaler-rouge.mjs \
+            --titre "Relevé des chevauchements rouge" \
+            --label canari \
+            --corps "$RAPPORT" \
+            --verdict "$([ "$STATUT" = success ] && echo vert || echo rouge)"

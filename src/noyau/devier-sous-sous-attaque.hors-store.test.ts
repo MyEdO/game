@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { type EntreeDuJournal } from '../engine/journal';
 import { degatsSubis } from '../engine/repair';
@@ -35,7 +36,7 @@ const PA3 = { tete: 3, brasG: 3, brasD: 3, corps: 3, jambeG: 3, jambeD: 3 };
 const mk = (kind: Combatant['kind'], id: string, p: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
     id, name: id, label: id, kind, important: true, characteristics: { ...CHARS },
-    wounds: blessuresDeBase(20), advantage: 0, conditions: [], movement: 4, skills: [], talents: [], traits: [],
+    wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [], traits: [],
     engagedWith: [], pos: { x: 0, y: 0 }, size: 'moyenne', weapons: [], items: [], fate: 0, activeEffects: [], liveTraits: [],
     armour: { ...SANS_PA }, ...p,
   }) as unknown as Combatant);

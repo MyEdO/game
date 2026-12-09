@@ -319,7 +319,7 @@ describe('effetsDeLAppel — le rendu de chaque coup, incantation et son de l’
     const [parcours, pas] = effetsDeLAppel(ETAT, [{ type: 'emis', evt: 'anim_move', payload: { id: 'b', path: chemin } }]);
     expect(parcours).toEqual({ quoi: 'deplacement', qui: 'b', cases: [
       { x: 0, y: 0, z: 0, metres: 0 }, { x: 1, y: 0, z: 0, metres: 2 }, { x: 2, y: 0, z: 1, metres: Math.hypot(2, 3) }, { x: 0, y: 0, z: 0, metres: Math.hypot(4, 3) },
-    ], allure: null, trainee: null });
+    ], allure: null, trainee: null, emportePar: null });
     expect(pas).toMatchObject({ quoi: 'son', son: { id: SONS_DE_LA_PARTIE.pas }, fois: 2 });
   });
 

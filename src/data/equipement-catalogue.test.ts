@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { armeDePosteDeTest } from '../engine/objetsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -121,7 +122,7 @@ describe('unarmedWeapon (Mains nues canoniques, LDB 62 l.28)', () => {
 describe('machine de guerre (Qualité `equipe` — ADE II 8 l.233) : jamais en loadout SOLO', () => {
   const heroWith = (items: ItemInstance[], lo?: { loadouts: any[]; activeLoadoutId: string }): Combatant =>
     (blessuresSurLeProfil({ id: 'h', label: 'H', kind: 'heros', characteristics: { force: 30, endurance: 30 } as any, items,
-       talents: [], skills: [], conditions: [], wounds: blessuresDeBase(10), advantage: 0, ...lo }) as unknown as Combatant);
+       talents: [], skills: [], conditions: [], wounds: blessuresDeBase(10), advantage: elanFixe(0), ...lo }) as unknown as Combatant);
 
   it('un engin ne s’instancie pas comme objet de sac', () => {
     expect(itemFromTrappingById('belier-ade2', idsDeTest, undefined, undefined, catalogueDuProcessus())).toBeNull();
@@ -358,7 +359,7 @@ describe('isWearable — objet PORTABLE sur le corps (#640, LDB 61 l.21 / LDB 73
 describe('endommagerLEquipementPorte — toutes les Armures et Armes portées subissent 1 Dégât', () => {
   const porteur = (items: ItemInstance[], main?: string, off?: string): Combatant => {
     const c = (blessuresSurLeProfil({ id: 'h', label: 'H', kind: 'heros', characteristics: { force: 30, endurance: 30 } as any, items, armour: emptyArmour(),
-      talents: [], skills: [], conditions: [], wounds: blessuresDeBase(10), advantage: 0,
+      talents: [], skills: [], conditions: [], wounds: blessuresDeBase(10), advantage: elanFixe(0),
       loadouts: [{ id: 'l1', name: 'set', main, secondaire: off }], activeLoadoutId: 'l1' }) as unknown as Combatant);
     recomputeLoadout(c, catalogueDuProcessus());
     return c;
@@ -669,7 +670,7 @@ describe('porteeDeTir — la Portée de l’arme aux mains de SON tireur', () =>
   const tireur = (items: Combatant['items']): Combatant => blessuresSurLeProfil({
     id: 'h', label: 'T', kind: 'heros',
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 40, agilite: 40, dexterite: 40, intelligence: 40, 'force-mentale': 40, sociabilite: 40 },
-    wounds: blessuresDeBase(12), advantage: 0, conditions: [],
+    wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [],
     weapons: [], armour: emptyArmour(), skills: [], talents: [], movement: 4, items,
   }) as Combatant;
   const arme = (range: Weapon['range']): Weapon => ({ label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 9 }, qualities: [], range, subType: 'arc', reload: 0 });

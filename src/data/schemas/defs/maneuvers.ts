@@ -15,6 +15,9 @@ const maneuverMeasure = nommerChamps(z.strictObject({
   plus: z.number().optional(),
 }), { bonusOf: { label: 'bonus de caractéristique' }, plus: { label: 'ajout' } });
 
+/** Champs qu'une variante de `maneuvers.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue
+ *  composé (`entreeDe`, `collectionDuCatalogue`). CRB 115 ; #1816 */
+export const VARIANT_RESOLVED_FIELDS = ['source', 'activation', 'coutEnAvantage', 'stat', 'defense', 'damage', 'range', 'blast', 'modeDAvantage', 'effects'] as const;
 
 const doc = document(
   'maneuvers',
@@ -69,6 +72,7 @@ const doc = document(
   },
   {
     exiges: ['source'],
+    variantes: VARIANT_RESOLVED_FIELDS,
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
         const e = v as { id: string; desc?: string };
@@ -87,3 +91,5 @@ export const schema = doc.schema;
 export const meta = doc.meta;
 
 export const exposition = doc.exposition;
+
+export const cles = doc.cles;

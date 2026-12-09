@@ -1,3 +1,4 @@
+import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { chooseEnemyAction, type CastableSpell } from './ai';
 import { Scene } from './scene';
@@ -13,7 +14,7 @@ function castable(over: Partial<CastableSpell> & { id?: string } = {}): Castable
 }
 
 const enemy = (over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({ id: 'E', name: 'Tireur', kind: 'ennemi', characteristics: {} as any, wounds: blessuresDeBase(10), advantage: 0, conditions: [], weapons: [{ name: 'Arc', type: 'distance', damage: { plusBF: false, flat: 8 }, range: 60, qualities: [] }], armour: {} as any, skills: [], talents: [], movement: 4, pos: { x: 0, y: 0 }, ...over })) as unknown as Combatant;
+  (blessuresSurLeProfil({ id: 'E', name: 'Tireur', kind: 'ennemi', characteristics: {} as any, wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], weapons: [{ name: 'Arc', type: 'distance', damage: { plusBF: false, flat: 8 }, range: 60, qualities: [] }], armour: {} as any, skills: [], talents: [], movement: 4, pos: { x: 0, y: 0 }, ...over })) as unknown as Combatant;
 
 const hero = (x: number): Combatant =>
   (blessuresSurLeProfil({ id: 'H', name: 'Héros', kind: 'heros', characteristics: {} as any, wounds: blessuresDeBase(10), conditions: [], pos: { x, y: 0 } })) as unknown as Combatant;

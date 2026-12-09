@@ -1,5 +1,7 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
+import { testeurDOffice } from './rollSeam';
 import { itemFromTrappingById } from '../engine/items';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
@@ -9,7 +11,7 @@ import { runDailyUpkeep, type DeferredUpkeepTest } from './upkeep';
 import { dayIndex } from '../engine/clock';
 import { travelActivitySpec, type ActivityDef } from '../engine/activities';
 import { inexplique, soutienDe, jetDe } from './cascade.testkit';
-import { skillBaseValue, testValue, partyAssisted } from '../engine/skills';
+import { skillBaseValue, testValue } from '../engine/skills';
 import { applierDe } from './cascade';
 import { clampTarget, cibleDuTest } from '../engine/tests';
 import { modificateurDeDifficulte, type Combatant, type Difficulty } from '../engine/types';
@@ -37,7 +39,7 @@ function hero(p: Partial<Combatant>): Combatant {
   return blessuresSurLeProfil({
     id: 'h1', label: 'Héros', kind: 'heros',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 35, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 35, sociabilite: 30 },
-    wounds: blessuresDeBase(12, 10), advantage: 0, conditions: [], movement: 4,
+    wounds: blessuresDeBase(12, 10), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [], talents: [], fortune: 0, resilience: 0,
     pos: { x: 1, y: 1 }, ...p,
@@ -219,7 +221,7 @@ describe('Nuit — contagion / cauchemars / entretien différé montés par `rol
  * VOLET A (#1153) — les 5 lignes que `restFlow` montait HORS monteur : leur cible sortait d'un
  * helper qui intégrait déjà la Difficulté ou la pénalité (`forcedMarchTarget`, `exposureTarget`),
  * donc ni le cliquet lexical ni `inexplique` ne les voyaient. L'abri de fortune était l'angle mort
- * DOUBLE (Soutien de `partyAssisted` fondu dans la base, `target = base`).
+ * DOUBLE (Soutien du testeur fondu dans la base, `target = base`).
  */
 describe('Nuit — les 5 étapes de `restFlow` montées par `rollStep` (#1153 volet A)', () => {
   const restPending = (party: Combatant[], lodging: string): PendingRest => ({
@@ -279,9 +281,9 @@ describe('Nuit — les 5 étapes de `restFlow` montées par `rollStep` (#1153 vo
     const { steps } = buildNightCascade(get, set, restPending([meneur, aide], 'dehors'), { fedDaily: true });
     const st = jetDe(steps.find((s) => s.kind === 'abri-de-fortune')!);
 
-    const assiste = partyAssisted(get().party, { skill: { id: 'survie-en-exterieur' } })!;
+    const assiste = testeurDOffice({ membres: get().party }, { skill: { id: 'survie-en-exterieur' } }, 'horsHote')!;
     expect(assiste.support.bonus, 'l’aide doit réellement soutenir — sinon le test ne prouve rien').toBeGreaterThan(0);
-    // CIBLE : la valeur de l'aidé (`partyAssisted`), Soutien compris, plus la Difficulté.
+    // CIBLE : la valeur de l'aidé, Soutien compris, plus la Difficulté.
     expect(st.target).toBe(clampTarget(cibleDuTest(assiste.value + modificateurDeDifficulte('intermediaire', '4e'))).target);
     expect(soutienDe(st), 'le Soutien a SA ligne, distincte de la base').toBe(assiste.support.bonus);
     expect(st.base, 'Niveau de Compétence NU du meneur').toBe(skillBaseValue(assiste.actor, { skill: { id: 'survie-en-exterieur' } }));

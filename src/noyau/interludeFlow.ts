@@ -55,7 +55,7 @@ import {
   type PrixResolu,
   conditionCtxDe,
 } from './bourseFlow';
-import { lieuDuGroupe, placeById, tailleDuLieu } from './worldMap';
+import { lieuDuGroupe, tailleDuLieu } from './worldMap';
 import {
   avecLEntreprise,
   ecrireLesEntreprises,
@@ -68,6 +68,7 @@ import {
   etablissementsDEntreprise,
   entreprisesPurgees,
   porteurDuPalier,
+  sorteDeLEntreprise,
   sourceDuHeros,
   TABLE_DES_IMPAYES,
   type IdDeSource,
@@ -959,9 +960,9 @@ interface ResolverResult { lines: EntreeDuJournal[]; patch?: Partial<InterludeHe
  *  LDB 23 l.191 ; CRB 048 l.143-155 ; Lustria 88 l.52 ; ADE3 09 l.31 */
 function gagnerLesRevenus(get: Get, h: Combatant, st: InterludeHeroState, pct: number, statut?: Status, sourceId?: IdDeSource): ResolverResult {
   const { tier, standing } = statutDesGains(actorStatus(h, get().catalogue), statut);
-  let brass = toBrass(statusIncome(tier, standing + standingDesRevenus(get(), h.id, sourceId), battleRng(), pct));
+  let brass = toBrass(statusIncome(tier, standing + standingDesRevenus(get(), h, sourceId), battleRng(), pct));
   const lines: EntreeDuJournal[] = [];
-  const parEvenement = revenusDeLaPeriode(get(), h.id, sourceId);
+  const parEvenement = revenusDeLaPeriode(get(), h, sourceId);
   if (parEvenement.effets.length) {
     brass = Math.max(0, Math.floor((brass * (100 + parEvenement.pct)) / 100));
     for (const m of parEvenement.effets) if (m.pct !== undefined) lines.push(ligneDeTexte(msg('if.eventRevenue', { event: libelleDuModificateur(m), pct: avecSigne(m.pct) })));
@@ -978,7 +979,7 @@ function prendreLesRevenus(get: Get, set: Set, h: Combatant, st: InterludeHeroSt
   const cat = get().catalogue;
   const gain = gagnerLesRevenus(get, h, st, pct, statut, sourceId);
   const lines = gain.lines;
-  const parEvenement = revenusDeLaPeriode(get(), h.id, sourceId);
+  const parEvenement = revenusDeLaPeriode(get(), h, sourceId);
   if (regagnerUnStanding(h)) lines.push(entreeDeFait(h, {
     genre: 'standing', cible: h.id, camp: campOf(h), valeur: 1, statut: actorStatus(h, cat), raison: 'revenus',
   }));
@@ -1696,8 +1697,7 @@ function reglerLesInterets(get: Get, set: Set, interets: readonly InteretDeClotu
   const leves = (es: Jeu['entreprises']) => Object.fromEntries(Object.entries(es).map(([cle, e]) => [cle, entrepriseQuiRefuse(e, undefined)]));
   ecrireLesEntreprises(get, set, (es) => leves(regles.reduce((acc, i) => avecLEntreprise(acc, i.entreprise, (e) => entrepriseApresLInteret(e, i.debits)), es)));
   const lignes = regles.map((i) => {
-    const sorte = garanti(placeById(garanti(get().worldMap, 'carte', 'carte des Entreprises'), i.entreprise.lieu)?.services?.find((sv) => sv.id === i.entreprise.etablissement), cleDuNoeud(i.entreprise), 'établissement de l’Entreprise').kind.id;
-    return entreeDeDonnee({ category: 'lieuxServices', id: sorte }, i.debits
+    return entreeDeDonnee({ category: 'lieuxServices', id: sorteDeLEntreprise(get(), i.entreprise) }, i.debits
       ? { nature: 'interetPaye', montant: i.montant, creancier: i.creancier }
       : { nature: 'interetManque', montant: i.montant, creancier: i.creancier, impayes: entrepriseDe(get(), i.entreprise)?.dette?.impayes ?? 0 });
   });

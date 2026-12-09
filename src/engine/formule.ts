@@ -2,7 +2,7 @@
  * Évaluation d'une formule contre son référent et calcul de l'échelle `PerSL`.
  */
 import { bonus, bonusDe, effectiveChar } from './characteristics';
-import { paPortes } from './armourBypass';
+import { paDuBouclier, paPortes } from './armourBypass';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { rollDice, type DiceSpec, type RNG } from './dice';
@@ -18,11 +18,11 @@ export type LectureDeCarac = (k: CharKey) => number;
 
 /** Le RÉFÉRENT d'une formule : ses Caractéristiques (`charOf`), leurs Bonus (`bonusOf`) et, pour un combattant,
  *  ses Blessures maximales (`blessuresMax`), ceux qu'il a mis hors de combat (`misHorsDeCombat`), son barème de
- *  récompense (`bareme`), sa Corruption (`corruption`) et ses PA portés (`paPortes`) ; pour le navire de campagne, sa Taille (`tailleDuNavire`) et
+ *  récompense (`bareme`), sa Corruption (`corruption`), ses PA portés (`paPortes`) et ceux de son bouclier (`paDuBouclier`) ; pour le navire de campagne, sa Taille (`tailleDuNavire`) et
  *  la valeur de sa cargaison (`valeurCargaison`). `cible` est le référent de la cible de l'op (`surLaCible`). */
 export interface Referent {
   carac: LectureDeCarac; bonusDe: LectureDeCarac; blessuresMax?: () => number; misHorsDeCombat?: (victime: string | undefined) => number;
-  bareme?: (t: TermeDeBareme) => number; tailleDuNavire?: () => number; valeurCargaison?: () => number; corruption?: () => number; paPortes?: () => number;
+  bareme?: (t: TermeDeBareme) => number; tailleDuNavire?: () => number; valeurCargaison?: () => number; corruption?: () => number; paPortes?: () => number; paDuBouclier?: () => number;
   cible?: Referent;
 }
 
@@ -41,6 +41,7 @@ export const caracDuCombattant = (ref: Combatant, cat: Catalogue = catalogueDuPr
   bareme: (t) => pxDuBareme(ref, t),
   corruption: () => ref.corruption ?? 0,
   paPortes: () => paPortes(ref, cat),
+  paDuBouclier: () => paDuBouclier(ref, cat),
 });
 
 /** Le référent du lanceur `ref`, la cible de l'op `cible` lisible par `surLaCible`. #6215 */
@@ -79,6 +80,7 @@ export function evaluer<J>(
   if ('bareme' in f) return ref.bareme?.(f) ?? 0;
   if ('corruption' in f) return ref.corruption?.() ?? 0;
   if ('paPortes' in f) return ref.paPortes?.() ?? 0;
+  if ('paDuBouclier' in f) return ref.paDuBouclier?.() ?? 0;
   if ('tailleDuLieu' in f) return 0;
   if ('surLaCible' in f) return evaluer((f as { surLaCible: FormuleDe<J> }).surLaCible, ref.cible ?? cibleNonLiee(), jet, indice, stacks, gap, woundsDealt, cat);
   if ('rule' in f) { const v = regleActive(f.rule, cat); return typeof v === 'number' && Number.isFinite(v) ? v : 0; }
@@ -141,6 +143,17 @@ export function valeurNonLiee(t: TermeLie): never {
 /** Valeur d'une quantité lue avant tout jet, contre son référent : aucun RNG, aucun terme de jet. */
 export function valeurSansTirage(f: FormuleSansTirage, ref: Combatant | LectureDeCarac | Referent, cat: Catalogue = catalogueDuProcessus()): number {
   return evaluer<never>(f, referentDe(ref, cat), (t) => t, undefined, undefined, undefined, undefined, cat);
+}
+
+/** Un terme lu sur un acteur évalué dans une quantité sans acteur : anomalie de grammaire, jamais un 0 muet. MyEdO/game#6498 */
+function acteurNonLie(): never {
+  throw new Error(`MyEdO/game#6498 — terme lu sur un acteur évalué dans une quantité sans acteur (formuleSansActeurSchema).`);
+}
+
+/** Valeur d'une quantité sans acteur (`formuleSansActeurSchema`) : aucun RNG, aucun référent ; un terme qui en lit un lève
+ *  (`acteurNonLie`). MyEdO/game#6498 */
+export function valeurSansActeur(f: FormuleSansTirage, cat: Catalogue = catalogueDuProcessus()): number {
+  return valeurSansTirage(f, { carac: acteurNonLie, bonusDe: acteurNonLie }, cat);
 }
 
 /** Valeur d'un prix lié (`FormuleLiee`) contre son référent : aucun RNG ; une valeur liée encore là n'a pas été tirée,

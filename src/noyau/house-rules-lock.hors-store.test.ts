@@ -8,6 +8,7 @@
  * l'Avantage individuel de TOUS les combattants. La porte vit au point d'ÉCRITURE joueur
  * (`noyau/reglesMaison`, consulté par `hote/reglesMaison`), pas dans l'UI, et vaut pour la CLASSE entière (aucun id nommé).
  */
+import { poserLElan } from '../engine/elan';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
@@ -73,8 +74,8 @@ describe('Règles optionnelles — verrouillées tant qu’un combat est en cour
     expect(battle.advantagePools).toBeUndefined(); // combat ouvert sous le modèle du Livre de base
     const hero = battle.combatants.find((c) => c.kind === 'heros')!;
     const foe = battle.combatants.find((c) => c.kind === 'ennemi')!;
-    hero.advantage = 4;
-    foe.advantage = 2;
+    poserLElan(hero, 4);
+    poserLElan(foe, 2);
     expect(reglerUneRegleMaison(null, {}, partieDuBanc(banc), 'combat-aa-avantage-groupe', true)).toBeNull(); // le joueur bascule au menu système, en plein combat
     resolveRoundBoundary(banc.getState, banc.setState);
     const after = banc.getState().battle!;
@@ -100,7 +101,7 @@ describe('#564 — le bug, sans la porte (écriture directe du catalogue de la p
   it('réserve née à zéro → l’Avantage de tous les combattants est écrasé', () => {
     const battle = startFixtureCombat();
     const hero = battle.combatants.find((c) => c.kind === 'heros')!;
-    hero.advantage = 4;
+    poserLElan(hero, 4);
     reglerLaPartie('combat-aa-avantage-groupe', true); // contourne la porte de l’hôte
     resolveRoundBoundary(banc.getState, banc.setState);
     expect(banc.getState().battle!.combatants.find((c) => c.id === hero.id)!.advantage).toBe(0);
