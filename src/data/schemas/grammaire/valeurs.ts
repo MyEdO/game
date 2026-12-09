@@ -1337,13 +1337,13 @@ export const entityAppearanceSchema = nommerChamps(z.strictObject({
   sex: sexeSchema.optional(),
   species: especeDApparenceSchema.optional(),
   tenue: tenueFermeeSchema.optional(),
-  /** Armure de statblock (PA par localisation, sans inventaire) VISIBLE/portée (#774) — défaut
-   *  absent : les PA restent mécaniques PURS, aucun art d'armure synthétisé (nu de l'espèce/naturel). */
+  /** Armure de statbloc (PA par localisation, sans inventaire) portée et dessinée (#774) ; absente : portée quand la
+   *  matière lue de son Trait Armure n'est pas la peau (`SourceDArmure.portee`, #6487). LDB 85 l.39 */
   armurePortee: z.boolean().optional(),
   apparencesObjets: apparencesDObjetsSchema.optional(),
   embleme: emblemeSchema.optional(),
   couleurs: couleursSchema.optional(),
-}), { embleme: { label: 'emblème' }, couleurs: { label: 'couleurs', hint: 'Couleur du nuancier par emplacement de palette ; absente, celle de la créature ou de la race de rendu, sinon la matière du modèle ; la teinte d’un objet passe devant' }, sex: { label: "sexe" }, species: { label: "espèce" }, tenue: { label: "tenue" }, armurePortee: { label: "armure portée" }, apparencesObjets: { label: "apparences d’objets", texte: { regime: "technique" } } });
+}), { embleme: { label: 'emblème' }, couleurs: { label: 'couleurs', hint: 'Couleur du nuancier par emplacement de palette ; absente, celle de la créature ou de la race de rendu, sinon la matière du modèle ; la teinte d’un objet passe devant' }, sex: { label: "sexe" }, species: { label: "espèce" }, tenue: { label: "tenue" }, armurePortee: { label: "armure portée", hint: "Armure de statbloc dessinée ; absente : dessinée si la matière lue du Trait Armure n’est pas la peau ; non : jamais" }, apparencesObjets: { label: "apparences d’objets", texte: { regime: "technique" } } });
 
 /** `HitLocation` (`src/engine/types.ts`) — 6 zones de touche (dé inversé, LDB). Resserré depuis
  *  `z.string()` (variantes `domains`/`talents`/`etats`/`spells`) sur l'enum SOURCE : aucune des 9 JSON
@@ -1463,6 +1463,8 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, dialecte: DialecteDeFormule):
       marquerProduit(nommerChamps(z.strictObject({ corruption: z.literal(true) }), { corruption: { label: "Corruption" } }), 'optionsDeFormule', 'corruption'),
       // Lustria 53 l.73.
       marquerProduit(nommerChamps(z.strictObject({ paPortes: z.literal(true) }), { paPortes: { label: "PA portés" } }), 'optionsDeFormule', 'paPortes'),
+      // LDB 23 l.118.
+      marquerProduit(nommerChamps(z.strictObject({ tailleDuLieu: z.literal(true) }), { tailleDuLieu: { label: "Taille du lieu" } }), 'optionsDeFormule', 'tailleDuLieu'),
     ),
     marquerProduit(nommerChamps(z.strictObject({ rule: refRegleOptionnelle }), { rule: { label: "règle" } }), 'optionsDeFormule', 'rule'),
     marquerProduit(nommerChamps(z.strictObject({ sum: z.array(soi) }), { sum: { label: "somme" } }), 'optionsDeFormule', 'sum'),

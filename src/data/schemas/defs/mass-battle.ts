@@ -5,6 +5,8 @@ import { document, tableTiree } from '../grammaire/document';
 import { plageSchema, sourceRefSchema } from '../grammaire/valeurs';
 import { refs } from '../grammaire/ref';
 import { listeCle } from '../grammaire/collection-cle';
+import { conditionSchema } from '../grammaire/mecanique';
+import { provenanceDeValeurSchema } from '../grammaire/route';
 
 export const file = 'mass-battle.json';
 export const famille = 'config';
@@ -31,12 +33,16 @@ const mightModifierRowSchema = nommerChamps(z.strictObject({
   mod: z.number(),
   example: z.string(),
   source: sourceRefSchema,
+  si: conditionSchema,
+  provenanceDuSi: provenanceDeValeurSchema,
 }), {
   id: { label: 'identifiant' },
   label: { label: 'libellé' },
   mod: { label: 'modificateur' },
   example: { label: 'exemple' },
   source: { label: 'source' },
+  si: { label: 'combattant concerné', hint: 'L’aspect s’applique au combattant dont le profil remplit cette Condition' },
+  provenanceDuSi: { label: 'provenance de la lecture' },
 });
 
 const structureRowSchema = nommerChamps(z.strictObject({

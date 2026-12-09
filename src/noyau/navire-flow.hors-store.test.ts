@@ -1,7 +1,7 @@
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { candidatsDuTest, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
 import { emptyScene } from './monde/scene';
@@ -1203,7 +1203,7 @@ describe('Nœuds hors combat (#1652 lot 7 — MDG 15 l.159-164, l.174-178, l.194
     ] });
     jour('presage-divin-albatros');
     expect(get().pendingTest?.actorId).toBe(h0.id);
-    expect((get().pendingTest?.candidates ?? []).map((c) => c.id)).not.toContain(h1.id);
+    expect(candidatsDuTest(get()).map((c) => c.id)).toEqual([]);
   });
 
   it('la donnée réserve la Prière des deux Présages au Béni (Manann)', () => {

@@ -167,6 +167,21 @@ describe('computeVisible — murs bloquent la vue', () => {
   });
 });
 
+describe('computeVisible — une masse se voit à son pied (#6527)', () => {
+  // courtine de tuiles `mur` en y=0, sol en y=1..4 ; le viewer en (0,4) la regarde de biais.
+  const courtine = (): Scene => scene(9, 5, Object.fromEntries([...Array(9).keys()].map((x) => [`${x},0`, 'mur'])));
+  it('chaque case de la courtine dont le pied est vu est vue, jusqu’au bout de sa face', () => {
+    const v = computeVisible(courtine(), [{ pos: { x: 0, y: 4 }, radiusTiles: 12, darkTiles: 0 }], BRIGHT, undefined, undefined, CAT);
+    expect([...Array(9).keys()].filter((x) => v.has(`${x},1,0`) && !v.has(`${x},0,0`))).toEqual([]);
+    expect(v.has('8,0,0')).toBe(true);
+  });
+  it('une masse dont aucun pied n’est vu reste inconnue', () => {
+    const s = scene(6, 1, { '2,0': 'mur', '3,0': 'mur', '4,0': 'mur' });
+    const v = computeVisible(s, [{ pos: { x: 0, y: 0 }, radiusTiles: 5, darkTiles: 0 }], BRIGHT, undefined, undefined, CAT);
+    expect(['2,0,0', '3,0,0', '4,0,0'].map((k) => v.has(k))).toEqual([true, false, false]);
+  });
+});
+
 describe('computeLightField — un mur d’arête de BORD de carte arrête la lumière d’une source posée hors grille', () => {
   it('lanterne en (-1,1) derrière le mur (-1,1,E) : la rangée y=1 reste dans l’ombre, comme au Set d’arêtes', () => {
     const s = scene(4, 3, {}, [{ x: -1, y: 1, side: 'E' }]); // bord ouest de la case (0,1)

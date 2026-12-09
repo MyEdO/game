@@ -462,6 +462,11 @@ export function decalageMeteoDeLaRoute(carte: WorldMap | null | undefined, route
   return lignee(carte, regionDe(carte, { route })).find((r) => r.decalageMeteo !== undefined)?.decalageMeteo ?? 0;
 }
 
+/** La région `region` est-elle au Nouveau Monde : l'une de sa lignée le déclare. Lustria 88 l.9 */
+export function auNouveauMonde(carte: Pick<WorldMap, 'regions'> | null | undefined, region: Region | undefined): boolean {
+  return lignee(carte, region).some((r) => r.nouveauMonde);
+}
+
 /** Le profil de voyage de la route `route` : celui de sa région la plus interne qui en déclare un, le profil `parDefaut`
  *  sans (`profils-de-voyage.json`, qui en garantit exactement un). EDOC 08 l.25 ; MyEdO/game#6498 */
 export function profilDeVoyageDeLaRoute(carte: WorldMap | null | undefined, route: string, cat: Catalogue = catalogueDuProcessus()): EntreeDuDataset<'profilsDeVoyage'> {
@@ -501,10 +506,11 @@ export function estBateauFluvial(vessel: Pick<CampaignVessel, 'vehicleId'>, cat:
   return milieuDeLaCoque({ creatureId: vessel.vehicleId }, undefined, cat) === 'fluvial';
 }
 
-/** Le quai du navire de campagne posé au lieu du groupe. MDG 15 l.319 ; MSRC 7 l.109-111 */
-export function quaiDuGroupe(s: EtatDuLieuDuGroupe, vessel: Pick<CampaignVessel, 'vehicleId'>, cat: Catalogue = catalogueDuProcessus()): { escale?: IdDeLieu } {
+/** Le quai du navire de campagne posé au lieu du groupe : son Port en fonction sous `ctx` (`portDuLieu`), ou tout lieu
+ *  pour un bateau fluvial. MDG 15 l.319 ; MSRC 7 l.109-111 ; Lustria 86 l.30 */
+export function quaiDuGroupe(s: EtatDuLieuDuGroupe, vessel: Pick<CampaignVessel, 'vehicleId'>, ctx: ConditionCtx, cat: Catalogue = catalogueDuProcessus()): { escale?: IdDeLieu } {
   const lieu = lieuDuGroupe(s);
-  return lieu && (lieu.port || estBateauFluvial(vessel, cat)) ? { escale: lieu.id } : {};
+  return lieu && (portDuLieu(lieu, ctx) || estBateauFluvial(vessel, cat)) ? { escale: lieu.id } : {};
 }
 
 /** Catégorie d'un service résolu — routage du hub de lieu (#343). `port`/`marche`/`auberge` ont un

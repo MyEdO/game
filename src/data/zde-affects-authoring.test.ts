@@ -27,7 +27,7 @@ const areaOf = (id: string): Area => {
 
 const actor = (o: { id: string; camp: Camp; talents?: { id: string; spec?: string }[] }): ActorView => ({
   id: o.id, woundsCurrent: 10, woundsMax: 10, size: 3, advantage: 0, camp: o.camp,
-  groups: [], talents: o.talents ?? [], traits: [], conditions: {},
+  groups: [], talents: o.talents ?? [], traits: [], conditions: {}, competence: () => 0, indicesDesTraits: {}, sortsConnus: 0,
   chars: tableTotale(CHAR_KEYS, () => 35),
 });
 

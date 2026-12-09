@@ -46,7 +46,7 @@ import { type Scene, heightAt, tileAt } from './scene';
 import { porteParLaScene } from './footprint';
 import type { InventaireDAuteur, ObjetsLibres } from '../../data/schemas/defs-scenes/scene';
 import { terrainAbsent } from './terrain';
-import { randomizeChars, type PorteurDeFiche, CustomStatblock } from '../../engine/statblock';
+import { profilDuPorteur, randomizeChars, type PorteurDeFiche, CustomStatblock } from '../../engine/statblock';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
 import {
   apparencesObjetsDe,
@@ -470,6 +470,10 @@ function profilDAuteur(base: Characteristics, imprimes: Partial<Record<CharKey, 
   };
 }
 
+/** Les Augmentations `augmentations` de l'individu, gardées à `Combatant.charAdvances`. LDB 05 l.463 ; LDB 07 l.45 */
+const augmentationsGardees = (augmentations: Partial<Record<CharKey, number>>): Pick<Combatant, 'charAdvances'> =>
+  (Object.values(augmentations).some((n) => n) ? { charAdvances: { ...augmentations } } : {});
+
 export function creatureToCombatant(creature: CreatureData, id: string, pos?: { x: number; y: number; z?: number }, extras?: SpawnExtras, cat: Catalogue = catalogueDuProcessus()): Combatant {
   // « – » imprimé (`null`) → 0 : #2304. Int/FM nulles d'un Fabriqué : LDB 85 l.142. Individu nommé jamais varié : LDB 77 l.85, MyEdO/game#5883.
   const base = charsFrom(creature.char, 0);
@@ -505,6 +509,7 @@ export function creatureToCombatant(creature: CreatureData, id: string, pos?: { 
     ...(liveTraits.length ? { liveTraits } : {}),
     ...(creature.appearance?.species ? { species: creature.appearance.species } : {}), // espèce du record (P2)
     characteristics: chars,
+    ...augmentationsGardees(auteur.augmentations),
     advantage: 0,
     conditions: [],
     weapons: [],
@@ -593,6 +598,7 @@ export function statblockToCombatant(sb: CustomStatblock, id: string, pos?: { x:
     kind: 'ennemi',
     ...(traits.length ? { liveTraits: [...traits] } : {}), // statbloc d'éditeur : tous les traits en direct
     characteristics: chars,
+    ...augmentationsGardees(auteur.augmentations),
     advantage: 0,
     conditions: [],
     weapons: [],
@@ -766,7 +772,7 @@ export function spawnEnemy(
   // Tenue d'auteur (id) → `Combatant.career`, en combat comme en exploration.
   if (a?.tenue) c.career = a.tenue;
   const resolveTrapping: TrappingResolver = opts?.resolveTrapping ?? ((id) => entreeDe('trappings', id, cat));
-  const profil = porteur.presetCreature ?? porteur.statblock ?? entreeDe('creatures', porteur.ref, cat);
+  const profil = profilDuPorteur(porteur, cat);
   const trappings = porteur.heros ? possessionsAuxDes(porteur.heros) : profil?.trappings;
   const dotations = deplierLesDotations(opts?.gabarits ?? [], opts?.inventaire ?? {}, cat); // TT 03 l.341 ; MyEdO/game#6005
   if (trappings?.length || c.items?.length || Object.keys(dotations.inventaire).length) {

@@ -342,7 +342,7 @@ export { fenetreDuJeu, type FenetreDuJeu, CLES_DE_FENETRE, GESTES_DE_LA_CREATION
 export { conversationEnVue, libelleDuTestAnnonce, type ConversationEnVue } from './dialogue';
 export { documentEnVue, type DocumentEnVue } from './campagne';
 export { swimTestLabel, type DocumentDeNaufrage } from './shipwreck';
-export { stepInteraction } from './cascade';
+export { fenetreDuTesteur, stepInteraction } from './cascade';
 export type { ArmourPoints, Availability, CharKey, Combatant, ConditionInstance, ItemInstance, Main, ModLine, Trauma } from '../engine/types';
 export {
   attackTestOf,
@@ -374,6 +374,7 @@ export {
   aretesDeLaScene,
   dessinsDesAretes,
   masqueDuRegard,
+  murDeLApparence,
   paletteDeLApparence,
   plateauDeLaScene,
   regardDuJeu,
@@ -868,3 +869,4 @@ export type { TraitPose } from '../data/schemas/grammaire/reference';
 export { facultatifsOfferts } from '../engine/statEntry';
 export { parseSkillRef, parseTalentRef, parseTraitInstance } from '../data/refFormatLivre';
 export { statblockDeLaCreature } from './monde/spawn';
+export { valeurDuCombattant } from './valeurDuCombattant';

@@ -116,8 +116,8 @@ export function avecLaBataille(s: Pick<Jeu, 'battle'>, hors: readonly Combatant[
  * qu'un siège le tient. La possession, elle, ne connaît pas cette frontière : `net.ownership` est
  * keyée par id, sans égard au combat en cours.
  *
- * EXPORTÉ (#1426) pour la porte des jets (`rollSeam`), qui résout les MÊMES porteurs : le côté d'une
- * requête (`resolveMonoSide`) et le porteur d'une rangée de bande (`rowSurfacee`). Possession, surface
+ * EXPORTÉ (#1426) pour la porte des jets (`rollSeam`), qui résout les MÊMES porteurs : l'acteur d'une
+ * requête (`buildMonoStep`) et le porteur d'une rangée de bande (`rowSurfacee`). Possession, surface
  * et valeur d'un dé ne peuvent pas répondre depuis deux univers différents.
  */
 export function porteurParId(s: Jeu & Partial<CatalogueDeLaPartie>, id: string): Combatant | undefined {

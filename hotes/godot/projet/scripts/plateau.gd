@@ -188,9 +188,9 @@ func _subir(vers: String, touche: bool) -> void:
 func _parcourir(qui: String, lieux: Array, metres: Array, emporte_par: String) -> void:
 	if not _modeles.has(qui):
 		return
-	var g := _modeles_poses.glissement(emporte_par)
-	if g != null:
-		_modeles[qui].suivre(g)
+	var glissement := _modeles_poses.glissement(emporte_par)
+	if glissement != null:
+		_modeles[qui].suivre(_modeles_poses.coque(emporte_par), glissement)
 	else:
 		_modeles[qui].parcourir(lieux, metres)
 
