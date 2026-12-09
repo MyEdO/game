@@ -3108,7 +3108,8 @@ export function ameliorationsAuChantier(vessel: CampaignVessel, porteurs: readon
 export function installerLAmelioration(get: Get, set: Set, traitId: string, units = 1): EntreeDuJournal[] {
   const s = get();
   const { vessel } = s;
-  const port = lieuDuGroupe(s)?.port;
+  const ici = lieuDuGroupe(s);
+  const port = ici && portDuLieu(ici, conditionCtxDe(s));
   const refusDuQuai = port ? refusAQuai(s) : refusDeGesteAQuai(s);
   const devis = devisDAmelioration(vessel, traitId, units, s.party, refusDuQuai, port?.ref, get().catalogue);
   if (devis.refus !== null) { refuserGeste(get, set, devis.refus); return []; }
@@ -3130,13 +3131,13 @@ export interface PendingShoreLeave {
   to: MapPlace;
 }
 
-/** Ouvre le PORT d'un lieu (arrivée en mer OU Effet scripté `openPort`) — SOURCE UNIQUE : avec profil de
- *  port (`to.port`) → relâche à terre en attente de décision (`pendingShoreLeave`, MDG 15 l.245) ; sans
- *  profil (destination sans port) → résout directement (rien à jouer) et le groupe arrive au lieu (`arriverAuLieu`).
+/** Ouvre le PORT d'un lieu (arrivée en mer OU Effet scripté `openPort`) — SOURCE UNIQUE : avec un Port en fonction
+ *  (`portDuLieu`) → relâche à terre en attente de décision (`pendingShoreLeave`, MDG 15 l.245) ; sans lui → résout
+ *  directement (rien à jouer) et le groupe arrive au lieu (`arriverAuLieu`). Lustria 86 l.30
  *  Appelée par `continueSeaDayAfterCascade` (accostage) et le handler `openPort` (noyau/combatEffects) —
  *  jamais un doublon de cette décision. */
 export function openPortAt(get: Get, set: Set, to: MapPlace): void {
-  if (to.port) {
+  if (portDuLieu(to, conditionCtxDe(get()))) {
     set({ pendingShoreLeave: { to: structuredClone(to) } }); // #2097
     return;
   }
@@ -3153,13 +3154,14 @@ export function openPortAt(get: Get, set: Set, to: MapPlace): void {
  *  Passager clandestin, Rumeurs commerciales, Offre de mission, Bonne pêche, Saturation de produits…) ne
  *  mentionnent pas la relâche à terre — vérifié entrée par entrée (MDG 15 l.243-263) — donc non gatées. */
 export function resolvePortArrival(get: Get, set: Set, port: PortProfile | undefined, rng: RNG, shoreLeave = true): void {
+  if (!port) return; // MDG 15 l.127
   const { vessel, catalogue } = get();
   const mood = vesselManann(vessel, catalogue);
   const { roll, hours, event } = rollPortEvent(mood.score, rng, catalogue);
   log(get, set, [ligneDeTexte(t('sv.portEvent', { die: formatDice(deDesEvenementsDePort(catalogue)), roll, label: event.label, hours })), ligneDeTexte(event.desc)]);
   if (event.relache && !shoreLeave) { log(get, set, [ligneDeTexte(t('sv.relacheRefusee', { label: event.label }))]); return; }
   // MDG 15 l.249
-  if (event.taillePortMax !== undefined && (port?.taille ?? Infinity) > event.taillePortMax) { log(get, set, [ligneDeTexte(t('sv.portTropGrand', { label: event.label, taille: event.taillePortMax }))]); return; }
+  if (event.taillePortMax !== undefined && port.taille > event.taillePortMax) { log(get, set, [ligneDeTexte(t('sv.portTropGrand', { label: event.label, taille: event.taillePortMax }))]); return; }
   const cle = event.liaisonEquipage;
   if (!cle) { if (event.consequence) jouerFlowEntier(runFlow(get, set, event.consequence, event.label)); return; }
   const { retrait, suite } = scinderLeRetourDesMarins(event.consequence ?? EMPTY_FLOW, cle);

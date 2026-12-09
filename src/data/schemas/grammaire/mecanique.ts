@@ -983,6 +983,16 @@ const DECLARATIONS_D_OPS = {
   /** Le héros visé ne subit pas les devoirs du rang cet interlude : ni la rétrogradation (LDB 23 l.33), ni le Test de
    *  gain (CRB 048 l.19) (`devisDeCloture`). Lustria 86 l.100 */
   devoirsDuPouvoirLeves: nommerChamps(z.strictObject({ op: z.literal('devoirsDuPouvoirLeves') }), { op: { label: "opération" } }),
+  /** Le héros visé finance une expédition de `mise` couronnes d'or, en attente (`EtatDeJeu.pendingOrders`) jusqu'à
+   *  l'ouverture de l'interlude suivant, où 1d100 + la mise se tire sur la table `table` ; `bornes` : celles de la mise que
+   *  choisit la composition de l'Activité, qui la pose (`flowDeLActivite`). Lustria 88 l.76-78 */
+  financerUneExpedition: nommerChamps(z.strictObject({
+    op: z.literal('financerUneExpedition'),
+    table: ref('table'),
+    mise: z.number().int().min(1).optional(),
+    bornes: nommerChamps(z.strictObject({ min: z.number().int().min(1), max: z.number().int().min(1) }), { min: { label: "mise minimale (CO)" }, max: { label: "mise maximale (CO)" } }).optional(),
+  }).refine((o) => (o.mise === undefined) !== (o.bornes === undefined), { message: 'financerUneExpedition : exactement l’une de `mise` (posée par la composition) ou `bornes` (en donnée).' }),
+  { op: { label: "opération" }, table: { label: "table", texte: { regime: "technique" } }, mise: { label: "mise (CO)" }, bornes: { label: "bornes de la mise" } }),
   /** Ops de NAVIRE (`OPS_DU_NAVIRE`, `engine/ops.ts`) : résolues sur la cible `navire` d'un EffectOp. */
   shipMorale: nommerChamps(z.strictObject({ op: z.literal('shipMorale'), delta: effetSigneSchema }), { op: { label: "opération"  }, delta: { label: "variation" } }),
   /** MDG 15 l.97-124 */
@@ -1275,6 +1285,9 @@ const DECLARATIONS_D_OPS = {
   /** Le point de Détermination dépensé à retirer l'État `etat` en retire tous les pions (`retireEtatParDetermination`).
    *  Lustria 86 l.90 */
   retraitParDetermination: nommerChamps(z.strictObject({ op: z.literal('retraitParDetermination'), etat: ref('etat'), ...champsDuModExecute }), { op: { label: "opération" }, etat: { label: "État" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
+  /** Le groupe du porteur, héros et compagnons, se nourrit et s'abreuve sans entamer ses vivres (`vivresAssures`,
+   *  `noyau/upkeep.ts`). Lustria 88 l.68 */
+  vivresAssures: nommerChamps(z.strictObject({ op: z.literal('vivresAssures'), ...champsDuModExecute }), { op: { label: "opération" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   /** Un effet durable nommé `effet` (id stable) posé sur le porteur, sans échéance, jusqu'à ce que `leverLEffetDurable` le
    *  lève, que la Condition `effetDurable` lit. CRB 047 l.89 */
   effetDurable: nommerChamps(z.strictObject({ op: z.literal('effetDurable'), effet: effetDurableSchema }), { op: { label: "opération" }, effet: { label: "effet durable" } }),
@@ -2673,6 +2686,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   competenceDeBase: 'Compétence de base (prochaine aventure)',
   sortOuvert: 'Sort ouvert sans Talent',
   retraitParDetermination: 'Tous les pions d’un État retirés par la Détermination',
+  vivresAssures: 'Vivres et eau assurés au groupe',
   maladresseIgnoree: 'Première Maladresse ignorée',
   rabaisDIntermede: 'Un achat d’intermède à moitié prix',
   modificateurDuMarche: 'Modifier les achats pour la prochaine aventure',
@@ -2751,6 +2765,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   faveurAcquittee: 'Faveur due par le héros rappelée et acquittée',
   inversionDuJet: 'Inversion du jet d’intermède (une fois par interlude)',
   devoirsDuPouvoirLeves: 'Devoirs du rang levés (intermède)',
+  financerUneExpedition: 'Expédition financée (intermède)',
   failliteBancaire: 'Vérification de faillite bancaire',
   statusMod: 'Standing temporaire (prochaine aventure)',
   grantReverseToken: 'Jeton d’inversion (prochaine aventure)',

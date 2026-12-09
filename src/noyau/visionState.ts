@@ -24,6 +24,10 @@ import { memoByRef, memoByRefDeps } from './monde/sceneMemo';
 import { meneurDuMonde } from './monde/combatants';
 import { smokeOf } from './monde/combatGeometry';
 import { isOutOfAction } from '../engine/conditions';
+import { campOf } from '../engine/relations';
+import { isStructure } from '../engine/structures';
+import { combatGeomOfList } from './mount';
+import { footprintN, footprintTiles } from './monde/footprint';
 import type { Combatant } from '../engine/types';
 import type { BattleState, EtatDeJeu } from './etat';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -89,8 +93,27 @@ const FLAT_LIGHT = Object.freeze({ at: () => 1 }); // #2097
 
 type StateLight = ReturnType<typeof sceneLightField>['light'];
 
+/** `c` est-il du camp du groupe : lui, ou l'autre corps de son couple monté. */
+export function duCampDuGroupe(s: Pick<VisionInput, 'battle'>, c: Combatant): boolean {
+  const partenaire = c.mountId ?? c.riderId;
+  const couple = partenaire ? [c, ...(s.battle?.combatants ?? []).filter((x) => x.id === partenaire)] : [c];
+  return couple.some((x) => campOf(x) === 'groupe');
+}
+
+/** Les cases (`x,y,z`) sous le corps (`combatGeomOfList`) de chaque combattant posé du camp du groupe (`duCampDuGroupe`),
+ *  hors structure : le groupe sait où se tiennent les siens et ce qu'ils foulent. */
+function casesDuCampDuGroupe(s: VisionInput, cat: Catalogue): string[] {
+  const combattants = s.battle?.combatants ?? [];
+  return combattants.filter((c) => !isStructure(c) && duCampDuGroupe(s, c)).flatMap((c) => {
+    const corps = combatGeomOfList(combattants, c);
+    const pos = corps.pos;
+    return pos ? footprintTiles(pos, footprintN(corps, cat)).map((p) => `${p.x},${p.y},${pos.z ?? 0}`) : [];
+  });
+}
+
 /** Cases visibles pour un champ de lumière DÉJÀ calculé (le corps commun de `computeStateVisible` et
- *  `computeStateVisibleAndLight`) : union des alliés vivants en combat, sinon la position du groupe. PUR. */
+ *  `computeStateVisibleAndLight`) : union des alliés vivants en combat, sinon la position du groupe, et les cases du camp
+ *  du groupe (`casesDuCampDuGroupe`). PUR. */
 function visibleFrom(scene: Scene, s: VisionInput, light: StateLight, smoke: Pt[], occ: Occ, cat: Catalogue): Set<string> {
   const baseR = baseSightTiles(scene, s.gameTime, cat);
   const viewers = [];
@@ -110,7 +133,9 @@ function visibleFrom(scene: Scene, s: VisionInput, light: StateLight, smoke: Pt[
     const dark = (s.party ?? []).reduce((m, c) => Math.max(m, darkSightTiles(c, cat)), 0);
     viewers.push({ pos: s.partyPos, z: s.partyPos.z, radiusTiles: baseR, darkTiles: dark });
   }
-  return computeVisible(scene, viewers, light, smoke, occ, cat);
+  const vus = computeVisible(scene, viewers, light, smoke, occ, cat);
+  for (const k of casesDuCampDuGroupe(s, cat)) vus.add(k);
+  return vus;
 }
 
 /** Toutes les cases construites (tous les étages) — repli REVEAL_ALL (recette : brouillard OFF).

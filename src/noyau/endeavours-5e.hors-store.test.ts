@@ -211,7 +211,7 @@ describe('Commission : l’expert d’abord, un objet par Endeavour (CRB 048 l.7
     const banc = bancDe({ ...heros('soldat-5e', '5e'), expertConnu: true });
     ouvrir(banc);
     banc.actions.commanderLObjet(lui(banc).id, OBJET);
-    expect([banc.getState().pendingOrders, accordees(banc) - restantes(banc)]).toEqual([[{ heroId: lui(banc).id, trappingId: OBJET }], 1]);
+    expect([banc.getState().pendingOrders, accordees(banc) - restantes(banc)]).toEqual([[{ genre: 'commande', heroId: lui(banc).id, trappingId: OBJET }], 1]);
   });
 
   it('A Useful Connection : la Commission offerte, chez l’artisan, sans expert ni Endeavour', () => {
@@ -322,6 +322,6 @@ describe('Invent! : le Plan, puis la Construction par l’Artisanat ou la Commis
     const avant = toBrass(bourseOf(lui(banc)));
     banc.actions.commanderLObjet(lui(banc).id, RESULTAT);
     expect([avant - toBrass(bourseOf(lui(banc))), banc.getState().pendingOrders, lui(banc).craft])
-      .toEqual([INVENTER.commandeDeConstruction! * composants, [{ heroId: lui(banc).id, trappingId: RESULTAT }], undefined]);
+      .toEqual([INVENTER.commandeDeConstruction! * composants, [{ genre: 'commande', heroId: lui(banc).id, trappingId: RESULTAT }], undefined]);
   });
 });
