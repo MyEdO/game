@@ -400,7 +400,7 @@ const NOMMES = [
 const VOCABULAIRES_SANS_LIBELLES: string[] = [
   '5m|10m|unite',
   '>=|<=|==|<|>',
-  'N|E|S|O',
+  'N|E|S|O|cour',
   'N|E|\\|/',
   'Variable|Personnelle|Très courte|Courte|Moyenne|Longue|Très longue|Considérable',
   'X|V',

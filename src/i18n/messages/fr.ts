@@ -931,6 +931,7 @@ export const fr = {
   'ecran.editeur.toiture.egout.E': 'Est',
   'ecran.editeur.toiture.egout.S': 'Sud',
   'ecran.editeur.toiture.egout.O': 'Ouest',
+  'ecran.editeur.toiture.egout.cour': 'Cour',
   'ecran.editeur.toiture.pente': 'Pente : {v}°',
   'ecran.editeur.toiture.comble': 'Comble : {v} étage(s)',
   'ecran.editeur.toiture.couverture': 'Couverture',

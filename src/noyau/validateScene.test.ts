@@ -14,6 +14,7 @@ import * as zones from './monde/zones';
 import { scenePlanDefects } from './planDefects';
 import { unreachableDescriptiveZones } from './mapQC';
 import { addEntity, deleteSel, paintTiles, setSceneFlags, setSceneLabel, setSceneScalaires, toggleEdgeWall } from './sceneEdit';
+import { perimeterWallSegs } from './sceneEdit.testkit';
 import { relaisAEtage } from '../scenes/fixtures/plans.testkit';
 import { scenario as fenetreEcuries } from '../scenes/test-scenarios/23-fenetre-ecuries';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -253,6 +254,28 @@ describe('validateScene', () => {
   };
   const erreursDeToit = (materiau: string) =>
     validateScene([massesToit(materiau)], undefined, undefined, CAT).filter((w) => w.scope === 'architecture' && w.refId === 'toit' && w.level === 'error');
+
+  it('architecture : un appentis de cour exige une cour, sur une masse comme sur la toiture d’un corps (#6530)', () => {
+    const deCour = (footprint: { x: number; y: number; w: number; h: number }[], toiture?: boolean): Scene => {
+      const s = massesToit('tuile');
+      s.dimensions = { w: 8, h: 8 };
+      s.layers = [{ z: 0, tiles: new Array<string>(64).fill('herbe') }];
+      s.effectZones = [];
+      s.walls = perimeterWallSegs([{ x: 1, y: 1, w: 5, h: 5 }]);
+      const corps = s.architecture![0];
+      corps.storeys = [{ id: 'z0', z: 0, parts: footprint.map((foot, i) => ({ id: `p${i}`, foot })), roomZoneIds: [] }];
+      if (toiture) { corps.masses = []; corps.roofDefaults = { profile: 'shed', eaveSide: 'cour' }; }
+      else corps.masses = [{ id: 'toit', z: 0, footprint, levels: 1, profile: 'shed', eaveSide: 'cour', pitchDeg: 30, material: { id: 'tuile' } }];
+      return s;
+    };
+    const sansCour = (s: Scene) => validateScene([s], undefined, undefined, CAT).filter((w) => w.scope === 'architecture' && w.level === 'error' && /sans cour/.test(w.message)).map((w) => w.refId);
+    const anneau = [{ x: 1, y: 1, w: 5, h: 1 }, { x: 1, y: 5, w: 5, h: 1 }, { x: 1, y: 2, w: 1, h: 3 }, { x: 5, y: 2, w: 1, h: 3 }];
+    const enU = anneau.slice(1);
+    expect(sansCour(deCour(anneau))).toEqual([]);
+    expect(sansCour(deCour(enU))).toEqual(['toit']);
+    expect(sansCour(deCour(anneau, true))).toEqual([]);
+    expect(sansCour(deCour(enU, true))).toEqual(['corps']);
+  });
 
   it('architecture : toute couverture DÉCLARÉE par la donnée est admise sur une masse', () => {
     const couvertures = matieresDuCatalogue('roof', CAT).filter((m) => m.couverture).map((m) => m.id);
