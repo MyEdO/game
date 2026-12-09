@@ -61,7 +61,6 @@ import {
   segmentDeLaSelection,
   apparencesCrenelables,
   structuresDeLArete,
-  crenellatedAt,
   terrainIds,
   tileAt,
   ACTIONS_D_ARCHITECTURE,
@@ -341,10 +340,11 @@ export interface ZonesDeLEditeur {
   'editeur.outils': Choix[];
   /**
    * les options de l'outil actif : la taille du pinceau, le rectangle du terrain, chaque terrain en liste, chaque
-   * hauteur de `HAUTEURS` ; au crénelage, le pinceau et, en liste, chaque apparence à parapet
-   * (`apparencesCrenelables`) et la gomme de sa marque ; la gomme, qui efface la chose de sa case, n'en a aucune, ni le
-   * départ ni l'entrée ; au décor, chaque décor du catalogue (`props`) en liste ; au personnage, chaque fiche du
-   * bestiaire qui a des Blessures, les profils standard en tête (`fichesDePersonnage`), en liste ; à l'emplacement de
+   * hauteur de `HAUTEURS` ; au crénelage, en liste, chaque apparence à parapet (`apparencesCrenelables`) : l'appui
+   * sur une arête y pose une façade couronnée de l'apparence choisie, par le geste façade de l'architecture ; la gomme,
+   * qui efface la chose de sa case, n'en a aucune, ni le départ ni l'entrée ; au décor, chaque décor du catalogue
+   * (`props`) en liste ; au personnage, chaque fiche du bestiaire qui a des Blessures, les profils standard en tête
+   * (`fichesDePersonnage`), en liste ; à l'emplacement de
    * siège, chaque engin (`siegeEngines`) en liste ; au navire, chaque type de navire à ponts (`typesDeNavire`) en
    * liste, refusé comme l'outil, et son cap parmi les quatre cardinaux (`CAPS_DES_PONTS`) : l'appui pose le navire
    * choisi à ce cap, sur la case appuyée et la couche éditée, et le sélectionne (`poserUnNavire`) ; aux murs, la
@@ -397,7 +397,7 @@ export interface ZonesDeLEditeur {
    */
   'editeur.fichier': Bouton[];
   /**
-   * la dernière case appuyée : sa couche, son terrain, sa hauteur, lus sur la vue, puis son parapet crénelé s'il en porte un ; puis
+   * la dernière case appuyée : sa couche, son terrain, sa hauteur, lus sur la vue ; puis
    * l'arête sélectionnée : sa case, son côté, sa couche, porte, fenêtre ou mur, et son matériau ; ou l'entité
    * sélectionnée, sa sorte, son nom (`nomDEntite`, sinon sa sorte), sa case et sa couche ; ou l'entrée sélectionnée,
    * son nom, sa case et sa couche ; ou la zone, la partie ou la masse de toiture sélectionnée, sa sorte, son nom, son
@@ -823,7 +823,7 @@ function optionsDeLaZoneJouable(scene: Scene, cat: Catalogue): (Choix | Ligne | 
 }
 
 /** Les options de l'outil actif : la taille du pinceau (et le rectangle du terrain), puis les terrains, les hauteurs ou
- *  la structure du parapet, ou la gomme de sa marque ; la sorte et le matériau d'une arête ; la volée ; la sorte de
+ *  l'apparence à parapet du crénelage ; la sorte et le matériau d'une arête ; la volée ; la sorte de
  *  zone à tracer, et pour la zone jouable ses options (`optionsDeLaZoneJouable`) ; le sens du pinceau d'emprise et sa
  *  fin ; le type et le cap du navire à poser ; le motif d'un outil du décor de la carte (`MOTIFS_DES_OUTILS`). La gomme n'en a aucune : elle efface la chose de la case. */
 function options(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
@@ -840,6 +840,10 @@ function options(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
     return outil.zone === 'jouable' ? [zones, ...optionsDeLaZoneJouable(sceneEditee(s), s.catalogue)] : [zones];
   }
   if (outil.mode === 'architecture') return optionsDArchitecture(s, outil.action);
+  if (outil.mode === 'crenelage') {
+    return [choix('parapets', t('ecran.editeur.crenelage'), apparencesCrenelables(s.catalogue).map((st) =>
+      boutonDEdition(`crenelage/${st.id}`, st.label, { geste: 'outil', outil: { mode: 'crenelage', apparence: st.id } }, outil.apparence === st.id)), 'liste')];
+  }
   if (outil.mode === 'casesDeZone') return [...emprise(outil.zoneId, outil), boutonDEdition('emprise/finir', t('ecran.editeur.zone.emprise.finir'), { geste: 'outil', outil: { mode: 'selection' } })];
   if (outil.mode === 'emplacement') {
     return [choix('engins', t('ecran.editeur.engins'),
@@ -875,13 +879,6 @@ function options(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
       ...posables.map((st) => boutonDEdition(`structure/${st.id}`, st.label, { geste: 'outil', outil: { mode: 'arete', paint: outil.paint, structure: st.id } }, outil.structure === st.id)),
     ];
     return [choix('aretes', t('ecran.editeur.aretes'), peintures), choix('structures', t('ecran.editeur.structures'), structuresDeLOutil, 'liste')];
-  }
-  if (outil.mode === 'crenelage') {
-    const parapets = [
-      ...apparencesCrenelables(s.catalogue).map((st) => boutonDEdition(`crenelage/${st.id}`, st.label, { geste: 'outil', outil: { mode: 'crenelage', structure: st.id } }, outil.structure === st.id)),
-      boutonDEdition('crenelage/gomme', t('ecran.editeur.crenelage.gomme'), { geste: 'outil', outil: { mode: 'crenelage', structure: null } }, outil.structure === null),
-    ];
-    return [choix('pinceau', t('ecran.editeur.pinceau'), pinceaux), choix('parapets', t('ecran.editeur.crenelage'), parapets, 'liste')];
   }
   const hauteurs = HAUTEURS.map((h) => boutonDEdition(`hauteur/${h.cle}`, `${t(`ecran.editeur.hauteur.${h.cle}`)} (${h.metres} m)`, { geste: 'outil', outil: { mode: 'hauteur', metres: h.metres } }, outil.metres === h.metres));
   return [choix('pinceau', t('ecran.editeur.pinceau'), pinceaux), choix('hauteurs', t('ecran.editeur.hauteurs'), hauteurs)];
@@ -1520,7 +1517,10 @@ function inspecteurDeFacade(scene: Scene, corps: NonNullable<ReturnType<typeof c
     ];
   });
   return [
-    choix('facade/apparence', t('ecran.editeur.facade.apparence'), FACADE_APPEARANCE_IDS.map((a) => boutonDEdition(`facade/apparence/${a}`, a, sur({ apparence: a }), facade.appearance === a)), 'liste'),
+    choix('facade/apparence', t('ecran.editeur.facade.apparence'), [
+      ...FACADE_APPEARANCE_IDS.map((a) => boutonDEdition(`facade/apparence/${a}`, a, sur({ apparence: a }), facade.appearance === a)),
+      ...apparencesCrenelables(cat).map((a) => boutonDEdition(`facade/apparence/${a.id}`, a.label, sur({ apparence: a.id }), facade.appearance === a.id)),
+    ], 'liste'),
     choix('facade/couche', t('ecran.editeur.entite.couche'), corps.storeys.map((e) => e.z).sort((a, b) => a - b).map((z) => boutonDEdition(`facade/couche/${z}`, t('ecran.editeur.couche', { z }), sur({ z }), facade.z === z))),
     ...ouvertures,
     boutonDEdition('baie/ajouter', t('ecran.editeur.baie.ajouter'), { geste: 'baie', id: null, patch: null }, false, facade.edges[0] ? null : t('ecran.editeur.baie.sansArete')),
@@ -2096,13 +2096,6 @@ function inspecteurDeScene(s: SessionDEdition): (Choix | Ligne | Bouton | Formul
   ];
 }
 
-/** La ligne du parapet crénelé de la case pointée de la session `s`, sa structure ; aucune sans parapet. */
-function ligneDuParapet(s: SessionDEdition): Ligne[] {
-  const p = s.pointee;
-  const parapet = p ? crenellatedAt(sceneEditee(s), p.x, p.y, p.z) : null;
-  return parapet === null ? [] : [ligne('crenelage', t('ecran.editeur.pointee.crenelage', { structure: s.catalogue['structureAppearance.json']?.find((apparence) => apparence.id === parapet)?.label ?? parapet }))];
-}
-
 /** Le pas de la réglette d'opacité du calque. */
 const PAS_D_OPACITE = 0.1;
 
@@ -2296,13 +2289,14 @@ function zonesDeLaScene(s: SessionDEdition): Partial<ZonesDeLEditeur> {
   const decor = kindDeLOutil('prop') ?? collectionDuCatalogue('props', s.catalogue)[0]?.id;
   const engin = outil.mode === 'emplacement' ? outil.trappingId : collectionDuCatalogue('siegeEngines', s.catalogue)[0]?.id;
   const fiche = kindDeLOutil('personnage') ?? fichesDePersonnage(s.catalogue)[0]?.id ?? null;
+  const parapet = outil.mode === 'crenelage' ? outil.apparence : apparencesCrenelables(s.catalogue)[0]?.id;
   const outils = [
     boutonDEdition('outil/select', t('ecran.editeur.outil.select'), { geste: 'outil', outil: { mode: 'selection' } }, s.outil.mode === 'selection'),
     ...(terrain ? [boutonDEdition('outil/tile', t('ecran.editeur.outil.tile'), { geste: 'outil', outil: { mode: 'terrain', terrain } }, s.outil.mode === 'terrain')] : []),
     boutonDEdition('outil/height', t('ecran.editeur.outil.height'), { geste: 'outil', outil: { mode: 'hauteur', metres: HAUTEURS[0].metres } }, s.outil.mode === 'hauteur'),
     boutonDEdition('outil/wall', t('ecran.editeur.outil.wall'), { geste: 'outil', outil: { mode: 'arete', paint: 'wall' } }, s.outil.mode === 'arete'),
     boutonDEdition('outil/stair', t('ecran.editeur.outil.stair'), { geste: 'outil', outil: { mode: 'escalier', toZ: etages.find((z) => z > s.z) ?? s.z } }, s.outil.mode === 'escalier'),
-    boutonDEdition('outil/crenellated', t('ecran.editeur.outil.crenellated'), { geste: 'outil', outil: { mode: 'crenelage', structure: apparencesCrenelables(s.catalogue)[0]?.id ?? null } }, s.outil.mode === 'crenelage'),
+    ...(parapet ? [boutonDEdition('outil/crenellated', t('ecran.editeur.outil.crenellated'), { geste: 'outil', outil: { mode: 'crenelage', apparence: parapet } }, s.outil.mode === 'crenelage')] : []),
     ...(decor ? [boutonDEdition('outil/prop', t('ecran.editeur.outil.prop'), { geste: 'outil', outil: { mode: 'entite', kind: 'prop', ref: decor } }, kindDeLOutil('prop') !== undefined)] : []),
     boutonDEdition('outil/personnage', t('ecran.editeur.outil.personnage'), { geste: 'outil', outil: { mode: 'entite', kind: 'personnage', ref: fiche } }, kindDeLOutil('personnage') !== undefined, refusDuPersonnage(s)),
     ...(navire ? [boutonDEdition('outil/navire', t('ecran.editeur.outil.navire'), { geste: 'outil', outil: { mode: 'navire', ...navire } }, outil.mode === 'navire', refusDuNavire(scene))] : []),
@@ -2331,7 +2325,6 @@ function zonesDeLaScene(s: SessionDEdition): Partial<ZonesDeLEditeur> {
     'editeur.presse': presse(s),
     'editeur.pointee': [
       ...(p ? [ligne('pointee', t('ecran.editeur.pointee', { x: p.x, y: p.y, z: p.z, terrain: entreeDe('terrains', terrainPointe || undefined, s.catalogue)?.label ?? terrainPointe, hauteur: heightAt(vue, p.x, p.y, p.z) }))] : []),
-      ...ligneDuParapet(s),
       ...ligneDeLArete(s),
       ...ligneDeLaSelection(s),
     ],
