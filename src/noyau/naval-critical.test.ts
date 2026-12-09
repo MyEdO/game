@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { type EntreeDuJournal } from '../engine/journal';
 import { applyCriticalToTarget, applyHullCriticalToTarget } from './combatFlow';
@@ -30,7 +31,7 @@ const getHorsBataille = (() => ({ battle: undefined, party: [] })) as never;
 const sailor = (id: string): Combatant => (blessuresSurLeProfil({
   id, name: id, kind: 'pnj', porteurDeFiche: FICHE_DE_TEST, characteristics: { 'capacite-de-combat': 31, 'capacite-de-tir': 31, force: 31, endurance: 31, initiative: 31, agilite: 36, dexterite: 36, intelligence: 31, 'force-mentale': 31, sociabilite: 36 },
   skills: [], talents: [], traits: [], conditions: [], activeEffects: [], liveTraits: [], weapons: [],
-  armour: { corps: 0 }, wounds: blessuresDeBase(13), advantage: 0,
+  armour: { corps: 0 }, wounds: blessuresDeBase(13), advantage: elanFixe(0),
 })) as unknown as Combatant;
 const hache = { label: 'Hache', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
 const jet = { label: 'CC', base: 60, modifier: 0, target: 60, roll: 44, success: verdictFixe(true), sl: drFixe(2), difficulty: 'intermediaire' as const };

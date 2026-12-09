@@ -49,7 +49,6 @@ import { emplacementsDesPieces } from '../engine/classementDeTrait';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { norm } from '../lib/normalize';
 import { tableTotale } from '../lib/tableTotale';
-import { effectiveEntry } from '../engine/variants';
 import type { EffectSource } from '../engine/types';
 import characteristicsJson from './characteristics.json';
 import speciesJson from './species.json';
@@ -1403,14 +1402,11 @@ export const qualityIdByLabel = (label: string, cat: Catalogue): string | undefi
   return entreeDe('qualities', canonique, cat) ? canonique : q.id;
 };
 
-const sortParId = indexParId('spells', spells);
-/** Résout un Sort par son `id` STABLE, sous la forme EFFECTIVE des règles optionnelles actives
- *  (`effectiveEntry`, `src/engine/variants.ts`) — POINT UNIQUE de lecture d'un sort par id : moteur,
- *  store et UI passent tous par ici, aucun ne relit `spells.json` par lui-même. Une variante réglée
- *  (VDM, `magie-vdm-incantation`) y republie ses champs de `VARIANT_RESOLVED_FIELDS`
- *  (`src/data/schemas/defs/spells.ts`). Sans variante active, l'entrée de base est rendue telle quelle. */
+/** Le Sort `id` (id STABLE) du catalogue du processus, sous sa forme EFFECTIVE (`composer`) : POINT UNIQUE de lecture
+ *  d'un sort par id pour le moteur, le store et l'UI. Une variante active (`variantWhenSchema`) y republie ses champs de
+ *  `VARIANT_RESOLVED_FIELDS` (`src/data/schemas/defs/spells.ts`) ; sans elle, l'entrée de base est rendue telle quelle. */
 export function findSpellById(id: string): SpellData | undefined {
-  return effectiveEntry(sortParId(id));
+  return entreeDe('spells', id, catalogueDuProcessus());
 }
 const manoeuvreParId = indexParId('maneuvers', maneuvers);
 /** Résout une Manœuvre par son `id` STABLE (réf `TraitData.grantsManeuvers` → résolveur générique). */

@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -31,7 +32,7 @@ const ambusher = (): Combatant =>
   combattantDeTest({ id: 'e', kind: 'ennemi', label: 'Bandit',
     characteristics: { agilite: 40, perception: 30, endurance: 30, initiative: 30 } as never,
     wounds: blessuresDeBase(10, 0), dead: true, conditions: [], skills: [], items: [], weapons: [],
-    movement: 4, advantage: 0, traits: [] });
+    movement: 4, advantage: elanFixe(0), traits: [] });
 
 describe('dispatchCascadeDone — re-check TOUT-PURPOSE de checkBattleOver (#345, fix structurel)', () => {
   beforeEach(() => { banc.setState({ scene: null, party: [], battle: null, pendingVictory: null, pendingCascade: null }); });

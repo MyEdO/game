@@ -1,3 +1,4 @@
+import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -26,7 +27,7 @@ describe('Désengagement après avoir attaqué (option A — LDB 15 l.47)', () =
     const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
     const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
     H.engagedWith = [E.id]; E.engagedWith = [H.id];
-    H.advantage = 2; E.advantage = 0;
+    poserLElan(H, 2); poserLElan(E, 0);
     const turn = st.battle!.order.indexOf(H.id);
     // L'Action est DÉJÀ dépensée (le héros vient d'attaquer) :
     banc.setState({ battle: { ...st.battle!, turn, action: null, movementUsed: 0, acted: true } });

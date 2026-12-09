@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battle as batailleDeTest } from './pionsEtages.testkit';
@@ -12,7 +13,7 @@ const hero = (id = 'h'): Combatant =>
   (blessuresSurLeProfil({
     id, name: id.toUpperCase(), kind: 'heros',
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 35, endurance: 35, initiative: 30, agilite: 35, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-    wounds: blessuresDeBase(10), advantage: 0, conditions: [], weapons: [], armour: {}, skills: [], talents: [], movement: 4, items: [],
+    wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], weapons: [], armour: {}, skills: [], talents: [], movement: 4, items: [],
   })) as unknown as Combatant;
 
 describe('sortie de la victoire — fermeture de l’écran de victoire', () => {

@@ -5,6 +5,7 @@
  * mesure le gain de combat réel), et le gate d'applicabilité (déjà dans la forme) empêche le spam. AUCUN
  * nom d'entité en dur dans l'IA. La résolution (store) reprend le chemin joueur (`resolveManeuver` sur soi).
  */
+import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { chooseEnemyAction, type EnemyTurnInput } from './ai';
 import { emptyScene } from './scene';
@@ -18,7 +19,7 @@ const scene = emptyScene('scene-test', 16, 16);
 function mk(id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }, opts: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
     id, label: id, kind, pos, wounds: blessuresDeBase(14), characteristics: C as never,
-    advantage: 0, conditions: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 } as never,
+    advantage: elanFixe(0), conditions: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 } as never,
     skills: [], talents: [], movement: 4, weapons: [MELEE], ...opts,
   }) as Combatant;
 }

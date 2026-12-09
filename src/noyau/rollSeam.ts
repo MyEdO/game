@@ -738,8 +738,12 @@ export function testeurDOffice<V extends VoieDuTest = VoieDuTest>(
   return c ? { actor: c.actor, voie: c.voie, value: c.soutenue, support: c.support ?? SANS_SOUTIEN } : null;
 }
 
-/** Les champs de la ligne d'un Test que la désignation remplace (`ligneDuCandidat`, sa Difficulté, son Soutien). */
-const CHAMPS_DE_LA_LIGNE = ['base', 'mods', 'target', 'clamped', 'drComptes', 'drDAvantage', 'combat', 'aide', 'forcee', 'difficulty', 'support', 'aidants'] as const;
+/** Les champs de la ligne d'un Test que la désignation remplace (`ligneDuCandidat`, sa Difficulté, son Soutien) : chaque
+ *  clé de `CibleMesuree`, ni plus ni moins, sans quoi la liste ne compile pas. */
+const CHAMPS_DE_LA_LIGNE: readonly string[] = Object.keys({
+  base: true, mods: true, difficulty: true, support: true, aidants: true,
+  target: true, clamped: true, drComptes: true, drDAvantage: true, combat: true, sources: true, forcee: true,
+} satisfies Record<keyof CibleMesuree | 'base' | 'mods' | 'difficulty' | 'support' | 'aidants', true>);
 
 /** La ligne montée du jet `c` : base, lignes et cible mesurée, ses champs absents omis. */
 const ligneDuCandidat = (c: JetDuGroupe): LigneMontee => ({ base: c.base, ...(c.mods ? { mods: c.mods } : {}), ...cibleMesuree(c) });
@@ -748,7 +752,7 @@ const ligneDuCandidat = (c: JetDuGroupe): LigneMontee => ({ base: c.base, ...(c.
 const soutienDuCandidat = (c: JetDuGroupe) => (c.aidants ? { aidants: c.aidants } : c.support ? { support: c.support } : {});
 
 /** `porteur` sans les champs de sa ligne. */
-const sansLaLigne = (porteur: object) => Object.fromEntries(Object.entries(porteur).filter(([k]) => !(CHAMPS_DE_LA_LIGNE as readonly string[]).includes(k)));
+const sansLaLigne = (porteur: object) => Object.fromEntries(Object.entries(porteur).filter(([k]) => !CHAMPS_DE_LA_LIGNE.includes(k)));
 
 /** `porteur` (l'étape ou le pending qui porte le Test) avec la ligne du jet `c` à la place de la sienne. */
 export function avecLaLigneDe<T extends object>(porteur: T, c: JetDuGroupe): T {

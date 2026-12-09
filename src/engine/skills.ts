@@ -13,7 +13,7 @@ import { t, deElide } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { itemCapability } from './capabilities';
 import { effectiveChar, bonusDe } from './characteristics';
-import { assistBonus, avecAide, type Cible } from './tests';
+import { assistBonus, avecSource, type Cible } from './tests';
 import {
   testStatePenalty,
   testStatePenaltyParts,
@@ -398,7 +398,7 @@ export function soutienMod(support: SupportDetail | undefined, cat: Catalogue = 
 /** La `cible` d'un Test que `support` soutient : aidée quand le soutien est un Avantage, intacte sinon (le bonus du `4e`
  *  est déjà fondu dans sa valeur). SOURCE UNIQUE du passage d'un soutien à l'aide d'une cible. CRB 024 l.144 */
 export function cibleSoutenue(cible: Cible, support: SupportDetail | undefined): Cible {
-  return support?.avantage ? avecAide(cible) : cible;
+  return support?.avantage ? avecSource(cible, 'aide') : cible;
 }
 
 /** Le soutien d'un Test étendu tel qu'il entre dans le Test du meneur : le bonus du `4e` ; au `5e`, aucun, l'aide d'un

@@ -7,6 +7,7 @@
  * barre et sur la rangée d'une bande de Psychologie (#3612 L5) : son refus est `refusDImmunite`, sa répercussion sur
  * le Test `jetImmunise` (`determinationDuJet.ts`), sa possession le siège qui influence le testeur.
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { candidatsDuTest, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { runFlow } from './combatEffects';
@@ -26,7 +27,7 @@ const mk = (id: string, resolve: number): Combatant =>
   (blessuresSurLeProfil({
     id, name: id, label: id, kind: 'heros',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 45 },
-    wounds: blessuresDeBase(10), advantage: 0, conditions: [], movement: 4, skills: [], talents: [],
+    wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [], resolve,
   }) as unknown as Combatant);
 

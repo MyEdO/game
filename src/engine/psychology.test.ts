@@ -1,3 +1,4 @@
+import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import {
@@ -61,7 +62,7 @@ describe('Psychologie (pur)', () => {
   it('Terreur ratée : Brisé = Indice + |DR négatifs| ; la Peur héritée n’est pas surmontée, LDB 21 l.54-56', () => {
     const c = blessuresSurLeProfil({
       id: 'c', label: 'c', kind: 'heros', characteristics: { 'force-mentale': 30 }, skills: [], talents: [], psychTraits: [], psychState: [], traits: [], groups: [],
-      wounds: blessuresDeBase(10), advantage: 0, conditions: [], movement: 4, armour: {} as never, weapons: [],
+      wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4, armour: {} as never, weapons: [],
     }) as unknown as Combatant;
     applyOps(c, psychBranchOps({ kind: 'terreur', sourceId: 'o', indice: 3 }, { success: false }, cat), { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(2), sl: -2, catalogue: cat });
     expect(c.conditions.find((k) => k.id === 'brise')?.value).toBe(5);
@@ -128,7 +129,7 @@ describe('Acquisition de Traits psychologiques (ADE II Annexe I, règle FACULTAT
     id: 's', name: 'S', kind: 'heros',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 },
     skills: [], talents: [], psychTraits: [], psychState: [], traits: [], groups: [],
-    wounds: blessuresDeBase(10), advantage: 0, conditions: [], movement: 4, armour: {} as never, weapons: [],
+    wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4, armour: {} as never, weapons: [],
     ...p,
   }) as unknown as Combatant);
 

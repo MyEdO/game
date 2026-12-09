@@ -1,3 +1,4 @@
+import { elanFixe } from '../elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { JET_DE_TEST, drFixe, verdictFixe } from '../tests.testkit';
 import {
@@ -34,7 +35,7 @@ function fighter(over: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
     id: 'x', label: 'X', kind: 'heros',
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 30, initiative: 40, agilite: 30, dexterite: 40, intelligence: 40, 'force-mentale': 40, sociabilite: 40 },
-    wounds: blessuresDeBase(12), advantage: 0, conditions: [],
+    wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [], talents: [], movement: 4, items: [],
     ...over,

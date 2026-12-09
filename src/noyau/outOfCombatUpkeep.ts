@@ -2,7 +2,7 @@
 import type { Combatant } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { TriggeredEffect } from '../engine/flowCore';
-import { flowHasTest, flowLitLeRoundDeCombat, spellOps } from '../engine/flowCore';
+import { flowHasTest, flowLitLaCondition, spellOps } from '../engine/flowCore';
 import {
   endOfRound,
   bleedDeathRoll,
@@ -75,7 +75,7 @@ function infligeDesDegats({ effet }: EffetDEtatEnFinDeRound): boolean {
 /** Sans péril (agonie ou dégâts), un effet ne joue hors combat que s'il porte un Test ou dit sa conduite hors des Rounds
  *  de combat (Condition `roundDeCombat`). #1877 ; #6156 */
 function joueSansPeril({ effet }: EffetDEtatEnFinDeRound): boolean {
-  return flowHasTest(effet.flow) || flowLitLeRoundDeCombat(effet.flow);
+  return flowHasTest(effet.flow) || flowLitLaCondition(effet.flow, 'roundDeCombat');
 }
 
 /** `c` porte-t-il une durée en Rounds que `tickDurations` décompte ? */

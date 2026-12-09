@@ -20,6 +20,7 @@ import type {
 } from '../engine/types';
 import type { DiceSpec } from '../engine/dice';
 import type { EntreeDuJournal } from '../engine/journal';
+import type { IssueDOppose } from '../engine/elan';
 import type { PorteurDeFiche } from '../engine/statblock';
 import type { ConjureForm } from '../engine/conjuredWeapons';
 import type { Pt } from './monde/path';
@@ -527,6 +528,8 @@ export interface PendingAttack {
    *  MÊLÉE seulement, jamais avec une arme *En flammes*. Le moteur (`applyHit`) ignore le drapeau hors
    *  mêlée ; il retire Empaleuse/Percutante/Perforante + l'Atout Taille et supprime le Critique sauf mise à 0. */
   withhold?: boolean;
+  /** La feinte, déclarée AVANT le jet (`feinteDuCoupEnAttente`). CRB 021 l.262 */
+  feinte?: boolean;
   /** « Empoignade » (LDB 14 l.159) : déclarée AVANT le lancer pour toucher — sur une touche, « au lieu
    *  d'infliger des Dégâts », pose l'Empoignade (les deux) + l'État *Empêtré* (cible), sans Dégâts. MAINS
    *  NUES seulement (cf. `SuiteDeCoup.grapple`). */
@@ -634,15 +637,23 @@ export interface PendingBattement {
 /** L'issue d'un Test opposé pour celui qui le mène : il l'emporte, le perd, ou statu quo. */
 export type IssueOpposee = 'reussite' | 'echec' | 'egalite';
 
-/** Distraire en attente (LDB 10 l.364 / AA 13 l.51) : Mouvement, Test OPPOSÉ Athlétisme (mover) vs
- *  Calme (foe). Modale OPPOSÉE calquée sur `PendingDisengage`/`PendingAuContact` : le jet de Calme du
- *  foe (`defRoll`) est FIGÉ à l'ouverture ; seul le jet d'Athlétisme du mover (`atk`) se (re)joue.
- *  Sur victoire, `resolveDistraire` pose `distractedRounds`. Consomme le MOUVEMENT (pas l'Action). */
+/** L'issue `r` d'un Test opposé, que son initiateur mène, pour l'un de ses deux auteurs. */
+export const issueDOppose = (r: IssueOpposee, auteur: 'initiateur' | 'adverse'): IssueDOppose =>
+  (r === 'egalite' ? 'egalite' : (r === 'reussite') === (auteur === 'initiateur') ? 'gagne' : 'perdu');
+
+/** Distraire en attente : Mouvement, Test OPPOSÉ du Test `test` du mover contre celui que son Talent oppose au foe
+ *  (`DistraireDuTalent`). Modale OPPOSÉE calquée sur `PendingDisengage`/`PendingAuContact` : le jet du foe (`defRoll`)
+ *  est FIGÉ à l'ouverture ; seul celui du mover (`atk`) se (re)joue. Sur victoire, `resolveDistraire` pose l'effet
+ *  distrait. Consomme le MOUVEMENT (pas l'Action). LDB 10 l.364 ; AA 13 l.51 ; CRB 021 l.199 */
 export interface PendingDistraire {
   moverId: string; // héros qui distrait (actif)
   foeId: string; // adversaire distrait
-  atk: TestResult | null; // jet d'Athlétisme du mover (mover = « attaquant » du Test opposé) — null = pas lancé
-  defRoll: TestResult; // jet de Calme du foe, figé à l'ouverture (jamais relancé)
+  /** Le Test que le mover mène (`testsDuDistraire`), réglé `jetRegler('distraire', 'test', …)`. CRB 021 l.199 */
+  test: RefDesignee;
+  /** Le Test que le foe a jeté (`DistraireDuTalent.contre`). */
+  contre: RefDesignee;
+  atk: TestResult | null; // jet du mover (mover = « attaquant » du Test opposé) — null = pas lancé
+  defRoll: TestResult; // jet du foe, figé à l'ouverture (jamais relancé)
   result: IssueOpposee | null; // 'reussite' = le mover l'emporte ; 'egalite' = statu quo
   /** Relance par Chance de l'Athlétisme déjà effectuée (1 max/Test, LDB 12 l.40). */
   rerolled?: boolean;
@@ -1219,6 +1230,9 @@ export interface QueueDuCoup {
   res: AttackResult;
   suite?: SuiteDeCoup;
   depuis: TempsDApresCoup;
+  /** La cible avait le Momentum avant la touche : l'événement `onToucheMalgreLaDefense` de l'après-coup le dit
+   *  (`elanEnJeu`), après les États et Critiques du coup. CRB 021 l.522 */
+  elanAvantLaTouche?: true;
 }
 
 /** CE QUE LE DÉ D'UNE CASSE D'ARME RE-JOUE (#1508 T3b-4) — union par SITE DE REPRISE, patron
@@ -1331,10 +1345,14 @@ export interface PendingDefense {
    *  à corps (Intimidation/Dressage), figé au choix de l'option. Sa valeur de Test est re-dérivée à
    *  l'affichage/résolution (`skillBaseValue`) — le gate `fear` n'est vérifié qu'à l'OFFRE de l'option. */
   substituteSkillId?: string;
-  /** TIR défendu (RAW LDB 14 l.40/44, 62 l.307) : modes de réaction AUTORISÉS — limite le segmented
-   *  control de la modale (ex. Esquive seule à Bout Portant, Parade seule avec bouclier Protectrice 2+).
-   *  Absent = mêlée (Parade/Esquive libres). `distanceTiles` sert au breakdown Projectiles (finishRanged). */
+  /** Modes de réaction AUTORISÉS — limite le segmented control de la modale : contre un tir (LDB 14 l.40/44, 62 l.307 :
+   *  Esquive seule à Bout Portant, Parade seule avec bouclier Protectrice 2+), ou en mêlée pour un défenseur battu
+   *  (CRB 021 l.63 : Esquive seule). Absent = Parade/Esquive libres. `distanceTiles` sert au breakdown Projectiles
+   *  (finishRanged). */
   modes?: ('parade' | 'esquive')[];
+  /** L'attaquant feinte : la défense se fait dans la Compétence substituée (`substituteSkillId`), seule offerte.
+   *  CRB 021 l.262 */
+  feinte?: true;
   distanceTiles?: number;
   /** Contexte d'OPPOSITION de l'attaque figée, transporté À L'IDENTIQUE de l'appel inline
    *  (`resolveAttack` → `resolveMelee`/`finishMelee`) : sans lui, la MÊME attaque n'infligerait pas les
@@ -1379,6 +1397,10 @@ export interface PendingDisengage {
   refusEsquive?: string;
   /** Fuite ouverte (`peutFuir`, LDB 15 l.61). Absente = ouverte. */
   canFuir?: boolean;
+  /** Représentation (Acrobaties) offerte au lieu de l'Esquive (`acrobatiesOffertes`). CRB 035 l.49 */
+  acrobaties?: true;
+  /** Le Test se fait en Représentation (Acrobaties), réglé `jetRegler('desengagement', 'acrobaties', …)`. CRB 035 l.49 */
+  parAcrobaties?: true;
   phase: 'choix' | 'esquive' | 'fuir'; // 'choix' = menu ; 'esquive' = Test d'Esquive ; 'fuir' = coup dans le dos SUBI + Test `fuite` influençable
   atk: TestResult | null; // Esquive : jet de Corps à corps du foe, figé (jamais relancé)
   def: TestResult | null; // Esquive : jet d'Esquive du mover
@@ -1407,6 +1429,11 @@ export interface FleeToucheSlot extends RollParticipant {
   jet: { success: boolean; roll: number; target?: number; clamped?: number; sl: number } | null;
 }
 export type FleeSlot = FleeBackstabSlot | FleeToucheSlot;
+
+/** Une Fuite du CRB en cours : le fuyard, l'adversaire de référence de sa course (`PendingDisengage.foeId`), les
+ *  frappeurs dont le créneau reste à jouer, dans l'ordre, et le nombre d'États Brisés à poser. JSON-sérialisable : elle
+ *  voyage dans sa clôture. CRB 035 l.57 */
+export interface FuiteDuCRB { moverId: string; foeId: string; frappeurs: string[]; brises: number }
 
 /** Slot du coup dans le dos de la phase 'fuir' (undefined hors de cette phase). */
 export function fleeBackstab(pd: PendingDisengage): FleeBackstabSlot | undefined {
@@ -1741,7 +1768,7 @@ export interface ManeuverDefenseFreeze {
 }
 /** Contexte SÉRIALISABLE d'une ATTAQUE GRATUITE de talent (op `grantFreeAttack`) porté par une étape de
  *  cascade : la CIBLE de la frappe (`targetId` — un TIERS : le chargeur pour Frappe réactive), le plafond
- *  /Round (`cap` = niveau du talent) et la `key` d'imputation (`freeAttacksThisTurn`). Reconstruit l'`exec`
+ *  /Round (`cap` = niveau du talent) et la `key` d'imputation (`freeAttacksThisRound`). Reconstruit l'`exec`
  *  impur de l'applier (la frappe est ouverte via `runCombatFlow` + `accorderLAttaqueGratuite`). */
 export interface FreeAttackFreeze {
   targetId: string;
@@ -1794,6 +1821,8 @@ export type Cloture =
   | { verbe: 'reprendreLeTour'; morts: readonly string[] }
   /** L'opération armée après le Round de sa passe (`medicFlow.poursuivreLOperation`, LDB 12 l.172). */
   | { verbe: 'poursuivreLOperation' }
+  /** La Fuite du CRB poursuivie après le créneau d'un frappeur qui a tenu la main (`combatFlow.poursuivreLaFuite`). CRB 035 l.57 */
+  | { verbe: 'poursuivreLaFuite'; fuite: FuiteDuCRB }
   | {
     verbe: 'reprendreLaNuit'; p: import('./restFlow').PendingRest; nightsLeft: number;
     extraContagion: import('./contagion').ContagionSpec[]; reprise?: import('./restFlow').RepriseDeLaNuitReglee;
@@ -1860,6 +1889,31 @@ export function referentDeLEtape(step: Pick<CascadeStep, 'meta'>): string | unde
 
 type IdentitesDuChoix = { sceneId: string | null; ids: string[] };
 
+/** Ce qui tombe à la case d'arrivée d'une Dispersion (`combatFlow.ouvrirLaDispersion`) : l'objet d'une arme de jet ratée,
+ *  déjà lâché par son lanceur ; ou l'objet qu'un désarmement a fait lâcher. LDB 14 l.142-151 ; CRB 021 l.195 */
+export type ChuteDispersee =
+  | { genre: 'armeLancee'; attaquantId: string; cibleId: string; arme: Weapon; objet?: ItemInstance }
+  | { genre: 'armeDesarmee'; objet: ItemInstance };
+
+/** La Dispersion en attente de ses dés : le lanceur et la cible, les dés de distance et leur unité, le plafond de la
+ *  distance en mètres, la direction déjà tombée, et ce qui tombe à l'arrivée. LDB 14 l.142-151 ; CRB 036 l.257-259 */
+export interface DispersionDifferee {
+  depuis: Pt;
+  vers: Pt;
+  distance: DiceSpec;
+  unite: 'm' | 'pieds';
+  plafondM?: number;
+  direction?: number;
+  chute: ChuteDispersee;
+}
+
+/** Le désarmement dont l'attaquant décide la saisie en l'air (`combatFlow`, étape `saisieEnLAir`). CRB 021 l.195 */
+export interface DesarmementEnSuspens {
+  attaquantId: string;
+  porteurId: string;
+  arme: Weapon;
+}
+
 /** Paramètres SÉRIALISABLES de la conséquence d'une étape (jamais de closure — coop : le pending est
  *  snapshoté/transmis). Index primitif (`days`/`count`/`severity`/… lus par `String()`/`Number()`) +
  *  deux Flows OPTIONNELS pour l'étape GÉNÉRIQUE `testDeclenche` (la conséquence `onSuccess`/`onFail`
@@ -1868,7 +1922,8 @@ export interface CascadeStepMeta {
   [key: string]: number | string | boolean | string[] | ModLine[] | Flow | GameOp[] | OpsCtxPorte | Cloture[]
     | OpposedFreeze | FreeAttackFreeze | BladeTrapFreeze | ManeuverDefenseFreeze | IdentitesDuChoix | EffectSource
     | import('./verdictsDInterlude').CibleDeDressage | import('./restFlow').RepriseDuRepos | import('./recolte').EtatDeRecolte | ColonnesDeMutation
-    | readonly import('./bourseFlow').ObjetsDuPrix[] | readonly import('./etatsDesLieux').FretDuPrix[] | undefined;
+    | readonly import('./bourseFlow').ObjetsDuPrix[] | readonly import('./etatsDesLieux').FretDuPrix[]
+    | DispersionDifferee | DesarmementEnSuspens | undefined;
   /** DÉCLARE que cette étape fait ATTENDRE sa conséquence à un jet ou à un choix (#1508, #4011) : le lot, la pile,
    *  le coup ou l'étape dont l'application l'a poussée lui confie SA SUITE (`apresSuite`) au lieu de continuer
    *  par-dessus. Posé par les mints (`operationsDe`, les dés de monde de `pousserUnDeDuMonde`, `chuteDe`, `nombreDAttaquesSubies`, `testDeclenche`,
@@ -1878,6 +1933,10 @@ export interface CascadeStepMeta {
   differeLaSuite?: boolean;
   /** CRB 021 l.203 */
   defuntId?: string;
+  /** LDB 14 l.142-151 ; CRB 021 l.195 */
+  dispersion?: DispersionDifferee;
+  /** CRB 021 l.195 */
+  desarmement?: DesarmementEnSuspens;
   /** Le rang, dans les jets de carrière du brouillon, du jet dont l'étape tire le second lancer. AA 02 l.109-113 */
   jetDeCarriere?: number;
   /** La demeure céleste (`id`) dont l'étape tire le signe. ADE II 03 l.514 */

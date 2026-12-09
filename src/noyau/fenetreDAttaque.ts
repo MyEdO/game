@@ -17,7 +17,7 @@ import { sceneMetresPerTile } from '../geometry/grid';
 import { inBattleId } from './monde/combatants';
 import {
   attackWeaponOf, victimeDuCoup, crowdEligible, previewAttack, previewDefense, distanceDeLAttaque,
-  surfacedDefensePending, heldGroundStanceBlock, intoCrowdStanceBlock, tireSansEquipe, faitsAuJet, paireDesDeuxArmes,
+  surfacedDefensePending, heldGroundStanceBlock, intoCrowdStanceBlock, tireSansEquipe, faitsAuJet, paireDesDeuxArmes, feinteDuCoupEnAttente,
 } from './combatFlow';
 import { tenuParUnHumain } from './sieges';
 import { mountedDodgeMods } from './mount';
@@ -36,6 +36,7 @@ import {
   coupAuJet,
   coupAApplique,
   penaliteDeMainSecondaire,
+  substitutionJetee,
 } from '../engine/combat';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { isUnarmed } from '../engine/items';
@@ -108,6 +109,8 @@ export interface FenetreDAttaque {
   /** Ce que l'arme perd, tirée sans équipe (`tireSansEquipe`), `null` sinon. AA 10 l.148 ; ZI 13 l.193 */
   sansEquipe: string | null;
   retenirSesCoups: BasculeNommee | null;
+  /** La feinte, offerte avant le jet (`feinteDuCoupEnAttente`), `null` sinon. CRB 021 l.262 */
+  feinte: BasculeNommee | null;
   empoigner: BasculeNommee | null;
   /** Pourquoi aucun jet n'est possible (ligne de vue, portée), `null` sinon. */
   bloque: string | null;
@@ -204,11 +207,13 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
       true, sceneMetresPerTile(s.scene), bouclierDuBinomeEnJeu(s, cible, cat), cat)
     : undefined;
   const esquive = mountedDodgeMods(cible);
+  // CRB 021 l.262
+  const feinte = !res && heros ? feinteDuCoupEnAttente(s) : undefined;
   const annonce = res
     ? undefined
     : tir
       ? (defenseAuTir ? previewDefense(cible, { mode: defenseAuTir.mode, parryWeapon: defenseAuTir.parryWeapon, vsWeapon: arme, dodgeMods: esquive }, cat) : undefined)
-      : isInanimate(cible) ? undefined : previewDefense(cible, { vsWeapon: arme, dodgeMods: esquive }, cat);
+      : isInanimate(cible) ? undefined : previewDefense(cible, { vsWeapon: arme, dodgeMods: esquive, ...(feinte && pa.feinte ? { sub: substitutionJetee(cible, feinte.id, cat) } : {}) }, cat);
   const defenseAnnoncee: DefenseAnnoncee | undefined = annonce && { ...annonce, difficulte: difficultyText(annonce.difficulty) };
   const inversion = FLOWS.attaque.reverseAvailable(get) ? { apercu: FLOWS.attaque.reversePreview(get) } : null;
   const bloque = apercu && (apercu.blocked || !apercu.inRange) ? t(apercu.blocked ? 'attaque.sansLigneDeVue' : 'attaque.horsDePortee') : null;
@@ -269,6 +274,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
     retenirSesCoups: retenir
       ? bascule('retenirSesCoups', !!pa.withhold, pa.withhold ? t(regle('combat-aa-blessures', cat) === 'aa' ? 'attaque.retenir.noteAa' : 'attaque.retenir.noteLdb') : null)
       : null,
+    feinte: feinte ? bascule('feinte', !!pa.feinte, null) : null,
     empoigner: empoigne ? bascule('empoigner', !!pa.grapple, pa.grapple ? t('attaque.empoigner.note') : null) : null,
     bloque,
     jet: res

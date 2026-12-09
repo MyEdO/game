@@ -26,6 +26,7 @@ import { weatherIdSchema } from '../data/schemas/defs/weather';
 import { bibliothequeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
+import { elanFixe } from '../engine/elan.testkit';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
 import {
@@ -94,7 +95,7 @@ function livreDesEtapes(voyageParEtapes: boolean, variante: Variante): Catalogue
 const hilda = (): Combatant => (blessuresSurLeProfil({
   id: 'h', label: 'Hilda', kind: 'heros',
   characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 },
-  wounds: blessuresDeBase(12), advantage: 0, conditions: [], skills: [{ id: 'survie-en-exterieur', advances: 40 } as never], talents: [],
+  wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [{ id: 'survie-en-exterieur', advances: 40 } as never], talents: [],
   weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
   items: [], movement: 4, travelRole: { activityId: 'approvisionnement' },
 }) as Combatant);

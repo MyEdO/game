@@ -3,6 +3,7 @@
  * s'affiche que si un HÉROS est concerné (il subit ou inflige) — un Coup Critique purement
  * ennemi↔ennemi reste au journal/bandeau.
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { type EntreeDuJournal } from '../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -22,7 +23,7 @@ const mkEnemy = (id: string): Combatant =>
     id, name: id, kind: 'ennemi', size: 'moyenne',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), conditions: [], skills: [], talents: [], items: [],
-    weapons: [], armour: {}, advantage: 0, traits: [], bodyShape: 'humanoide',
+    weapons: [], armour: {}, advantage: elanFixe(0), traits: [], bodyShape: 'humanoide',
   })) as unknown as Combatant;
 
 describe('routage des révélations (spec coop §4bis)', () => {

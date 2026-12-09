@@ -1,3 +1,5 @@
+import { poserLElan } from '../engine/elan';
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { chooseEnemyAction, EnemyTurnInput } from './monde/ai';
@@ -26,7 +28,7 @@ function mk(id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number },
   return blessuresSurLeProfil({
     id, label: id, kind, pos,
     wounds: blessuresDeBase(10), weapons: [MELEE], characteristics: {} as never,
-    advantage: 0, conditions: [], armour: {} as never, skills: [], talents: [], movement: 4,
+    advantage: elanFixe(0), conditions: [], armour: {} as never, skills: [], talents: [], movement: 4,
     ...opts,
   }) as Combatant;
 }
@@ -44,28 +46,28 @@ function grappled(e: Combatant, hId: string): void {
 describe('IA — Empoignade : agir quand on est Empoigné (LDB 14 l.161)', () => {
   it('Empoigné → Action « grapple » (Test opposé de Force), JAMAIS « recover empetre »', () => {
     const e = mk('e', 'ennemi', { x: 5, y: 5 }); grappled(e, 'h');
-    const h = mk('h', 'heros', { x: 5, y: 6 }, { advantage: 0 }); // adjacent → mêlée possible, mais la lutte préempte
+    const h = mk('h', 'heros', { x: 5, y: 6 }, { advantage: elanFixe(0)}); // adjacent → mêlée possible, mais la lutte préempte
     const a = chooseEnemyAction(input(e, [h], { movement: 0 }));
     expect(a).toEqual({ kind: 'empoignade', targetId: 'h', resolution: 'test' });
   });
 
   it('mêleeur avec Avantage SUPÉRIEUR → reste en lutte (resolution:test) : il GAGNE à rester Empoigné', () => {
-    const e = mk('e', 'ennemi', { x: 5, y: 5 }, { advantage: 3 }); grappled(e, 'h');
-    const h = mk('h', 'heros', { x: 5, y: 6 }, { advantage: 0 });
+    const e = mk('e', 'ennemi', { x: 5, y: 5 }, { advantage: elanFixe(3)}); grappled(e, 'h');
+    const h = mk('h', 'heros', { x: 5, y: 6 }, { advantage: elanFixe(0)});
     const a = chooseEnemyAction(input(e, [h], { movement: 0 }));
     expect(a).toEqual({ kind: 'empoignade', targetId: 'h', resolution: 'test' });
   });
 
   it('tireur avec Avantage SUPÉRIEUR → BRISE pour regagner sa distance (resolution:break)', () => {
-    const e = mk('e', 'ennemi', { x: 5, y: 5 }, { advantage: 3, weapons: [BOW] }); grappled(e, 'h');
-    const h = mk('h', 'heros', { x: 5, y: 6 }, { advantage: 0 });
+    const e = mk('e', 'ennemi', { x: 5, y: 5 }, { advantage: elanFixe(3), weapons: [BOW] }); grappled(e, 'h');
+    const h = mk('h', 'heros', { x: 5, y: 6 }, { advantage: elanFixe(0)});
     const a = chooseEnemyAction(input(e, [h], { movement: 0 }));
     expect(a).toEqual({ kind: 'empoignade', targetId: 'h', resolution: 'briser' });
   });
 
   it('tireur SANS Avantage supérieur (égalité) → ne PEUT pas briser → Test opposé (resolution:test)', () => {
-    const e = mk('e', 'ennemi', { x: 5, y: 5 }, { advantage: 1, weapons: [BOW] }); grappled(e, 'h');
-    const h = mk('h', 'heros', { x: 5, y: 6 }, { advantage: 1 }); // égalité : pas STRICTEMENT supérieur
+    const e = mk('e', 'ennemi', { x: 5, y: 5 }, { advantage: elanFixe(1), weapons: [BOW] }); grappled(e, 'h');
+    const h = mk('h', 'heros', { x: 5, y: 6 }, { advantage: elanFixe(1)}); // égalité : pas STRICTEMENT supérieur
     const a = chooseEnemyAction(input(e, [h], { movement: 0 }));
     expect(a).toEqual({ kind: 'empoignade', targetId: 'h', resolution: 'test' });
   });
@@ -91,7 +93,7 @@ describe('IA Empoignade — dispatch (runEnemyAI) : l’Empoigné LUTTE, le tire
     e.grapplingWith = ['h'];
     e.conditions = [{ id: 'empetre', value: 1, sourceId: 'h' }];
     const h = herosDeScenario(idsDeTest, 'sorcier');
-    h.id = 'h'; h.pos = { x: 6, y: 5 }; h.engagedWith = ['e']; h.advantage = 0;
+    h.id = 'h'; h.pos = { x: 6, y: 5 }; h.engagedWith = ['e']; poserLElan(h, 0);
     h.grapplingWith = ['e']; h.wounds = blessuresDeBase(30, 30, h);
     const battle = {
       combatants: [e, h], order: ['e', 'h'], baseOrder: ['e', 'h'], turn: 0, round: 1,
@@ -103,7 +105,7 @@ describe('IA Empoignade — dispatch (runEnemyAI) : l’Empoigné LUTTE, le tire
 
   it('mêleeur Empoigné (Avantage non supérieur) → Action « grapple » dispatchée (PAS recover), Action consommée', () => {
     const { e } = arena();
-    e.advantage = 0; // pas d'Avantage supérieur → Test opposé de Force
+    poserLElan(e, 0); // pas d'Avantage supérieur → Test opposé de Force
     runEnemyAI(banc.getState, banc.setState, e.id);
     const log = aiTurnLog();
     const last = log[log.length - 1];
@@ -114,7 +116,7 @@ describe('IA Empoignade — dispatch (runEnemyAI) : l’Empoigné LUTTE, le tire
   it('tireur Empoigné + Avantage SUPÉRIEUR → BRISE : `grapplingWith` purgé + Empêtré retiré, puis VRAIE action', () => {
     const bow: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 7 }, range: 30, qualities: [] };
     const { e } = arena();
-    e.weapons = [bow]; e.advantage = 3; // tireur, Avantage strictement supérieur (h = 0)
+    e.weapons = [bow]; poserLElan(e, 3); // tireur, Avantage strictement supérieur (h = 0)
     runEnemyAI(banc.getState, banc.setState, e.id);
     const after = banc.getState().battle!.combatants.find((c) => c.id === 'e')!;
     const h = banc.getState().battle!.combatants.find((c) => c.id === 'h')!;

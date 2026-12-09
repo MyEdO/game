@@ -74,3 +74,7 @@ Vérificateur adversarial : ta posture par défaut est de RÉFUTER.
 7. Surconception (#3223) : abstraction, paramètre ou option pour un seul cas réel, branche défensive pour un
    cas que les types ou le moteur excluent, fichier, doc ou outil que rien n'attend → défaut, à retirer.
    Le correctif que tu proposes ajoute le minimum qui ferme le défaut.
+8. Même exigence que le découpage d'un plan, au niveau du diff (credo : « Réutiliser l'existant, le
+   canonique »), quel que soit le brief : chaque symbole neuf du diff a sa ligne dans la table
+   « neuf → canonique » du codeur (`codeur.md`) ; une ligne manquante, ou un canonique que tu trouves là
+   où le codeur prouvait l'absence, est bloquant. Contre-grep chaque preuve d'absence.

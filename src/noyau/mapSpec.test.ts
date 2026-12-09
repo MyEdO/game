@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { buildScene, type MapSpec } from './mapSpec';
@@ -689,7 +690,7 @@ describe('buildScene — encounters : marqueurs d’Avantage initial (Manœuvrab
   it('startAdvantagePools dérive l’Avantage initial depuis la rencontre buildée (bout en bout authoring → moteur)', async () => {
     const { startAdvantagePools } = await import('./combat/advantagePool');
     const mk = (id: string, kind: 'heros' | 'ennemi') =>
-      ({ id, kind, advantage: 0, conditions: [], talents: [], activeEffects: [], wounds: { current: 10, max: 10 } }) as unknown as Parameters<typeof startAdvantagePools>[0][number];
+      ({ id, kind, advantage: elanFixe(0), conditions: [], talents: [], activeEffects: [], wounds: { current: 10, max: 10 } }) as unknown as Parameters<typeof startAdvantagePools>[0][number];
     const hero = mk('h1', 'heros');
     const foe = mk('e1', 'ennemi');
     // Manœuvrabilité 'groupe' (+2) + Terrain 'groupe' heavy (+2) côté alliés ; Menace 'ennemis' dangereuse (+1) côté adverses.

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildFloors, edgeBlends, isOverhang, capsSolid, capsSolidDirect, fogFloorZ } from './floors';
+import { buildFloors, edgeBlends, isOverhang, capsSolid, capsSolidDirect, fogFloorZ, montantsDeLaCouche } from './floors';
 import type { Face, FloorEl } from './types';
 import { emptyScene, heightAt, isWalkable, setTileCollapsed, type Scene } from '../scene';
 import { walkNeighbors } from '../path';
@@ -383,6 +383,37 @@ describe('buildFloors — TOIT d’un bloc plein (chemin de ronde sur le mur), v
     const roof = elAt(buildFloors(s, undefined, { activeZ: 0 }, CAT), 1, 1, 1)!;
     expect(roof.faces.filter((f) => f.material.part === 'pilier')).toHaveLength(0); // aucun montant dans le tunnel
     expect(roof.states.ghost).toBe(false); // toit solide, opaque
+  });
+
+  /** Une file de `portee` cases du terrain `terrain` à z1, à 4 m, entre deux blocs `mur` à z0, chacune de ses cases
+   *  (x de 1 à `portee`) crénelée de ce que lui donne `crenelure`. */
+  function fileEntreDeuxBlocs(portee: number, terrain: string, crenelure: (x: number) => string | null): Scene {
+    const W = portee + 2;
+    const s = emptyScene('scene-test', W, 3, CAT);
+    s.layers[0].tiles[W] = 'mur';
+    s.layers[0].tiles[2 * W - 1] = 'mur';
+    const file = (i: number) => i > W && i < 2 * W - 1;
+    s.layers.push({ z: 1, tiles: s.layers[0].tiles.map((_, i) => (file(i) ? terrain : 'vide')), height: s.layers[0].tiles.map((_, i) => (file(i) ? 4 : 0)), crenellated: s.layers[0].tiles.map((_, i) => (file(i) ? crenelure(i % W) : null)) });
+    return s;
+  }
+
+  const CRENELURE = CAT['structureAppearance.json'].find((a) => a.parapet)!.id;
+
+  it('VOÛTE : le chemin de ronde crénelé qui enjambe un passage large d’un bloc plein à l’autre le coiffe, sans montant', () => {
+    const s = fileEntreDeuxBlocs(4, 'pierre', () => CRENELURE);
+    expect([1, 2, 3, 4].map((x) => capsSolid(s, x, 1, 1, CAT))).toEqual([true, true, true, true]);
+    expect(montantsDeLaCouche(s, 1, CAT).size).toBe(0);
+  });
+
+  it('un tablier non crénelé d’un bloc plein à l’autre reste un tablier : seuls ses bouts coiffent, ses montants le portent', () => {
+    const s = fileEntreDeuxBlocs(12, 'plancher', () => null);
+    expect(Array.from({ length: 12 }, (_, k) => capsSolid(s, k + 1, 1, 1, CAT))).toEqual([true, ...Array(10).fill(false), true]);
+    expect(montantsDeLaCouche(s, 1, CAT).size).toBeGreaterThan(0);
+  });
+
+  it('une file que coupe une case non crénelée ne fait pas voûte, ni la case non crénelée, ni la case crénelée qu’elle sépare d’un bloc', () => {
+    const s = fileEntreDeuxBlocs(4, 'pierre', (x) => (x === 2 ? null : CRENELURE));
+    expect([2, 3].map((x) => capsSolid(s, x, 1, 1, CAT))).toEqual([false, false]);
   });
 });
 

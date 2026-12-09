@@ -12,6 +12,7 @@
  *     tout-ou-rien) — un manque VISIBLE, jamais un départage mixte ;
  *  3. les producteurs de combat posent la leur à l'accesseur canon (`combatBaseValue`/`defenseBaseValue`).
  */
+import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { JET_DE_TEST, drFixe, verdictFixe } from './tests.testkit';
 import { rollTest, resolveOpposed, opposedReasons, type TestResult } from './tests';
@@ -51,7 +52,7 @@ function hero(opts: { conditions?: { id: string; value: number }[]; skills?: Com
     id: 'h', label: 'Sujet', kind: 'heros',
     characteristics: chars(opts.chars),
     wounds: blessuresDeBase(12),
-    advantage: 0,
+    advantage: elanFixe(0),
     conditions: opts.conditions ?? [],
     weapons: [epee],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },

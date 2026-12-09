@@ -274,6 +274,9 @@ export interface ConditionCtx {
   engaged?: boolean;
   /** L'acteur, actif, a-t-il bougé ou agi pendant son tour — lu par `aBougeOuAgi`. */
   aBougeOuAgi?: boolean;
+  /** L'événement met-il en jeu l'élan du porteur : la pose de l'État qu'il gagne (`FaitsDeLaPose`), la touche malgré sa
+   *  défense réussie — lu par `elanEnJeu`. */
+  elanEnJeu?: boolean;
   /** Distance (cases) à l'adversaire vivant le plus proche — lue par `nearestFoe`. +∞ si aucun. */
   nearestFoeDist?: number;
   /** Les alliés au contact du porteur — lus par `allieAuContact`, dont `tel` s'évalue avec l'allié pour `target`.
@@ -465,6 +468,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'hiddenFromFoes': return !!ctx.hiddenFromFoes;
     case 'engaged': return !!ctx.engaged;
     case 'aBougeOuAgi': return !!ctx.aBougeOuAgi;
+    case 'elanEnJeu': return !!ctx.elanEnJeu;
     case 'horsDeSonTerrain': return ctx.target?.horsDeSonTerrain === true;
     case 'allieAuContact': {
       if (!ctx.alliesAuContact) throw new Error('Condition « allieAuContact » : aucun relevé des alliés au contact dans le contexte — seul le dispatcher de combat (`applyTriggeredEffects`) la résout.');
@@ -767,11 +771,11 @@ export function walkConditionLeaves(cond: Condition, cb: (feuille: Condition) =>
   }
 }
 
-/** Un `si` du Flow lit-il, à quelque profondeur, la Condition `roundDeCombat` ? */
-export function flowLitLeRoundDeCombat<E = EffectOp>(flow: Flow<E>): boolean {
+/** Un `si` du Flow lit-il, à quelque profondeur, la Condition de `kind` ? */
+export function flowLitLaCondition<E = EffectOp>(flow: Flow<E>, kind: Condition['kind']): boolean {
   let lu = false;
   walkFlow(flow, (n) => {
-    if (n.kind === 'si') walkConditionLeaves(n.condition, (c) => { lu ||= c.kind === 'roundDeCombat'; });
+    if (n.kind === 'si') walkConditionLeaves(n.condition, (c) => { lu ||= c.kind === kind; });
     return lu ? 'stop' : undefined;
   });
   return lu;

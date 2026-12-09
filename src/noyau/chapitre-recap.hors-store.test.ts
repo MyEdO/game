@@ -5,6 +5,7 @@
  * l'acquittement de l'ouverture) et des objectifs SOLDÉS (poussés par l'Effet `clearObjective` au
  * lieu d'être perdus). L'armement passe par la couture UNIQUE de fin de verbe (`relireLesConditionsDEtat`).
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach, onTestFinished } from 'vitest';
 import { ENTREES_DU_BANC, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { creerPartie, type Partie } from './partie';
@@ -31,7 +32,7 @@ function hero(id: string, xp: number, over: Partial<Combatant> = {}): Combatant 
   return combattantDeTest({
     id, label: id.toUpperCase(), kind: 'heros', xp,
     characteristics: {} as Combatant['characteristics'],
-    items: [], talents: [], skills: [], conditions: [], advantage: 0, wounds: blessuresDeBase(10),
+    items: [], talents: [], skills: [], conditions: [], advantage: elanFixe(0), wounds: blessuresDeBase(10),
     ...over,
   });
 }

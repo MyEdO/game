@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc } from './banc.testkit';
 import { emitCombatEvent } from './combatEvents';
@@ -12,7 +13,7 @@ import { texteDe } from '../engine/journal.testkit';
 const bare = (): Combatant => (blessuresSurLeProfil({
   id: 'x', name: 'X', kind: 'ennemi', characteristics: {}, skills: [], talents: [], traits: [],
   conditions: [], activeEffects: [], liveTraits: [], weapons: [], armour: [],
-  wounds: blessuresDeBase(10), advantage: 0,
+  wounds: blessuresDeBase(10), advantage: elanFixe(0),
 })) as unknown as Combatant;
 
 beforeEach(() => { ouvrirLeBanc(); });

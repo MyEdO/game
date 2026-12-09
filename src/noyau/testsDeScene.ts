@@ -1,4 +1,5 @@
 /** Tests de scène hors combat : Test simple, Test étendu (LDB 12), enfoncer une porte (EDO Appendice 2). */
+import { elanDe } from '../engine/elan';
 import { ligneDeTexte } from '../engine/journal';
 import { entreeDeFait, faitDObjet, type Applique } from '../engine/faits';
 import { objetTenu } from '../engine/items';
@@ -177,14 +178,12 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
           set({ party: [...get().party] }); // persiste la casse + re-render
           get().ecrireAuJournal(entreeDeFait(actor, faitDObjet(actor, objetTenu(tool), 'brisee')));
         }
-        // Action de combat « cumuler l'Avantage » (LDB 09 l.305-308) : sur réussite, +1 Avantage plafonné au
-        // `cap` de la Compétence (via `gainAdvantage`, qui respecte aussi le plafond général) ; l'Action est
-        // consommée qu'on réussisse ou non (on a « passé son tour » à s'observer/prier — LDB 09 l.308/419).
+        // `combatAdvantage` de la Compétence : LDB 09 l.305-308, l.419.
         const ca = pt.combatAdvantage;
         const battle = ca ? get().battle : null;
         if (ca && battle) {
           const c = inBattleId(battle, ca.combatantId);
-          if (c && pt.success && (c.advantage ?? 0) < ca.cap) campGain(get, c, 1);
+          if (c && pt.success && elanDe(c) < ca.cap) campGain(get, c, 1, 'contenu');
           const b = markActed(get, set);
           set({ battle: { ...b, action: null, log: c ? [...b.log, evDuGeste('information', 'avantage', { id: c.id, nom: nomDe(c) })] : b.log } });
         }

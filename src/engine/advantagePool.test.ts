@@ -1,3 +1,4 @@
+import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
 import {
@@ -13,7 +14,7 @@ import type { Combatant } from './types';
 import { itemFromTrappingById, weaponFromItem } from './items';
 
 const mk = (over: Partial<Combatant> = {}): Combatant =>
-  ({ kind: 'heros', advantage: 0, talents: [], activeEffects: [], ...over }) as unknown as Combatant;
+  ({ kind: 'heros', advantage: elanFixe(0), talents: [], activeEffects: [], ...over }) as unknown as Combatant;
 const withTalent = (id: string, kind: Combatant['kind'] = 'heros') =>
   mk({ kind, talents: [{ talentId: id, times: 1 }] as never });
 
@@ -33,8 +34,8 @@ describe('advantagePool — camp & réserves (AA 11 l.11-13)', () => {
   });
 
   it('mirrorPools projette la réserve du camp sur chaque combattant', () => {
-    const a = mk({ kind: 'heros', advantage: 0 });
-    const b = mk({ kind: 'ennemi', advantage: 0 });
+    const a = mk({ kind: 'heros', advantage: elanFixe(0)});
+    const b = mk({ kind: 'ennemi', advantage: elanFixe(0)});
     const p = { allies: 4, adversaires: 2 };
     mirrorPools(p, [a, b]);
     expect(a.advantage).toBe(4);

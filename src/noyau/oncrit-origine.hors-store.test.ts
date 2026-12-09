@@ -2,6 +2,7 @@
  * `onCrit` à chaque Blessure critique non létale, avec son origine ; le filtre `coupCritique` réserve un
  * effet au Coup Critique (`estUnCoupCritique`). LDB 62 l.248-250 ; AA 08 l.87 ; #1595 C6.
  */
+import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -46,7 +47,7 @@ describe('onCrit : chaque Blessure critique non létale, le filtre coupCritique 
     E.pos = { x: 14, y: 10 };
     E.important = true; // LDB 18 l.44 : hors Mort subite
     E.wounds = blessuresDeBase(30, 30, E);
-    H.advantage = 3;
+    poserLElan(H, 3);
     return { H, E };
   }
 

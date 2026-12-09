@@ -2,6 +2,7 @@
  * Porte-bouclier au chemin JOUEUR (AA 13 l.84 ; LDB 13 l.151) : popin de Défense, parade au Bouclier
  * déclarée, « Dégâts » déclarés, Défense gagnée par le jet nu, le dé fixé ou le forçage. #1093.
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { itemFromTrappingById, weaponFromItem } from '../engine/items';
@@ -33,12 +34,12 @@ function ouvreParadeAuBouclier(seed: number): void {
   seedBattleRng(seed);
   const hero = blessuresSurLeProfil({
     id: 'd1', name: 'Héros', label: 'Héros', kind: 'heros', important: true, characteristics: chars, wounds: blessuresDeBase(30),
-    advantage: 0, conditions: [], movement: 4, skills: [], talents: [{ talentId: 'porte-bouclier', times: 1 }], traits: [], engagedWith: ['a1'], pos: { x: 5, y: 5 },
+    advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [{ talentId: 'porte-bouclier', times: 1 }], traits: [], engagedWith: ['a1'], pos: { x: 5, y: 5 },
     size: 'moyenne', weapons: [SWORD, SHIELD], armour: ARM0, items: [], fate: 0, resilience: 2, criticalWounds: 0, traumas: [],
   }) as unknown as Combatant;
   const orque = blessuresSurLeProfil({
     id: 'a1', name: 'Orque', label: 'Orque', kind: 'ennemi', important: true, characteristics: chars, wounds: blessuresDeBase(PB_ORQUE),
-    advantage: 0, conditions: [], movement: 4, skills: [], talents: [], traits: [], engagedWith: ['d1'], pos: { x: 4, y: 5 },
+    advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [], traits: [], engagedWith: ['d1'], pos: { x: 4, y: 5 },
     size: 'moyenne', weapons: [SWORD], items: [], criticalWounds: 0, traumas: [], armour: ARM0,
   }) as unknown as Combatant;
   const battle = {

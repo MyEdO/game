@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { findTrappingById } from '../data';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, vi, afterEach } from 'vitest';
@@ -16,7 +17,7 @@ const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endu
 
 const mk = (p: Partial<Combatant>): Combatant => (blessuresSurLeProfil({
   id: 'a', name: 'X', kind: 'heros', characteristics: CHARS,
-  wounds: blessuresDeBase(20), advantage: 0, conditions: [], movement: 4, skills: [], talents: [],
+  wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
   engagedWith: [], pos: { x: 0, y: 0 }, size: 'moyenne', weapons: [], items: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
   ...p,

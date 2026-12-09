@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { fireTriggers } from './triggeredEffects';
 import { hasCondition, stacks, COND } from '../engine/conditions';
@@ -19,7 +20,7 @@ import { blessuresSurLeProfil, blessuresDeBase, profilDeTest } from '../engine/c
 const mk = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
   id: 'x', name: 'X', kind: 'ennemi', characteristics: profilDeTest({ 'capacite-de-combat': 30, endurance: 40 }), skills: [], talents: [], traits: [],
   conditions: [], activeEffects: [], liveTraits: [], weapons: [], armour: { corps: 0 },
-  wounds: blessuresDeBase(10), advantage: 0,
+  wounds: blessuresDeBase(10), advantage: elanFixe(0),
   ...over,
 })) as unknown as Combatant;
 

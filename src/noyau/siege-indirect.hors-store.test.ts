@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect, vi } from 'vitest';
 import { applyShipPostes } from './monde/shipPostes';
@@ -36,7 +37,7 @@ const CHARS = (CT = 75) =>
 const mkGunner = (id: string, pos: { x: number; y: number }, CT = 75): Combatant =>
   combattantDeTest({
     id, label: id, kind: 'heros', characteristics: CHARS(CT),
-    wounds: blessuresDeBase(12), advantage: 0, conditions: [], skills: [], talents: [], weapons: [],
+    wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [], talents: [], weapons: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos,
   });
 
@@ -46,12 +47,12 @@ const mkCrewman = (id: string): Combatant =>
 
 const mkEnemy = (id: string, x: number, y: number, E = 0, wounds = 50): Combatant =>
   combattantDeTest({ id, label: id, kind: 'ennemi', pos: { x, y }, conditions: [], weapons: [], skills: [], talents: [],
-    characteristics: { ...CHARS(0), endurance: E }, wounds: blessuresDeBase(wounds), advantage: 0,
+    characteristics: { ...CHARS(0), endurance: E }, wounds: blessuresDeBase(wounds), advantage: elanFixe(0),
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 } });
 
 const mkEmplacement = (poste: ShipPoste, pos = { x: 0, y: 0 }): Combatant =>
   combattantDeTest({ id: 'emplacement', label: 'Affût', kind: 'ennemi', pos, conditions: [], weapons: [],
-    wounds: blessuresDeBase(30), advantage: 0, postes: [poste] });
+    wounds: blessuresDeBase(30), advantage: elanFixe(0), postes: [poste] });
 
 const mkPoste = (engineId: string, crewIds: string[]): ShipPoste =>
   hydratePoste({ engin: { id: engineId }, crewIds }, idsDeTest('it'));

@@ -1,7 +1,14 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { candidatsDuTest as candidatsDeLEtape, capterLeJournal, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { fenetreDesParticipants } from './cascade';
-import { candidatsDuTest, composerLeJet, openPartyTest } from './rollSeam';
+import {
+  candidatsDuTest,
+  composerLeJet,
+  openPartyTest,
+  avecLaLigneDe,
+} from './rollSeam';
+import type { JetDuGroupe } from './pendings';
 import { cleDeFixture } from './noyau.testkit';
 import { t } from '../i18n';
 import { openSkillTest, runFlow } from './combatEffects';
@@ -21,7 +28,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const mk = (id: string, { ag = 30, dex = 30, skills = [] }: { ag?: number; dex?: number; skills?: Combatant['skills'] } = {}) => (blessuresSurLeProfil({
   id, name: id, label: id, kind: 'heros',
   characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: ag, dexterite: dex, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-  wounds: blessuresDeBase(10), advantage: 0, conditions: [], movement: 4, skills, talents: [],
+  wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4, skills, talents: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [],
 }) as unknown as Combatant);
 /** Un grimpeur d'Agilité `ag`, 5 Augmentations d'Athlétisme (LDB 12 l.195). */
@@ -55,6 +62,15 @@ describe('Test de scène — les participants que les joueurs retiennent', () =>
     expect(pc.participants[pc.cursor].actorId).toBe('h2');
     expect(selection()?.choisies).toEqual(['h2']);
     expect(options()).toEqual([['h1', ['h2', 'h1'], null], ['h2', [], t('jet.refus.participants.sansJeteur')]]);
+  });
+
+  it('la ligne du jet composé remplace TOUTE celle du porteur : rien du précédent ne survit', () => {
+    const porteur = {
+      id: 'etape', actorId: 'h1', base: 55, mods: [{ label: 'x', value: 10 }], target: 65, clamped: { brut: 105, borne: 95 }, drComptes: true,
+      drDAvantage: 1, combat: true, sources: ['aide'], forcee: true, difficulty: 'difficile',
+    };
+    const jet: JetDuGroupe = { id: 'h2', value: 35, base: 35, target: 35, difficulty: 'intermediaire' };
+    expect(avecLaLigneDe(porteur, jet)).toEqual({ id: 'etape', actorId: 'h1', base: 35, target: 35, difficulty: 'intermediaire' });
   });
 
   it('une équipe sans jeteur se refuse, nommée, et rien ne bouge', () => {
@@ -188,11 +204,11 @@ describe('composerLeJet — au cœur 5e', () => {
 
   it('l’aide des participants retenus est un Avantage, nommé sur eux', () => {
     const g = candidatsDuTest({ membres: groupe }, { characteristic: 'force' }, { difficulty: 'intermediaire' }, CAT_5E)!;
-    expect(g.propose).toMatchObject({ id: 'a', aide: true, support: { count: 2, ids: ['b', 'c'], avantage: true } });
-    expect(composerLeJet(g.candidats, ['a', 'c'], porteur, CAT_5E)).toMatchObject({ id: 'a', aide: true, support: { count: 1, bonus: 0, ids: ['c'], avantage: true } });
+    expect(g.propose).toMatchObject({ id: 'a', sources: ['aide'], support: { count: 2, ids: ['b', 'c'], avantage: true } });
+    expect(composerLeJet(g.candidats, ['a', 'c'], porteur, CAT_5E)).toMatchObject({ id: 'a', sources: ['aide'], support: { count: 1, bonus: 0, ids: ['c'], avantage: true } });
     const seul = composerLeJet(g.candidats, ['a'], porteur, CAT_5E);
     expect(seul).toMatchObject({ id: 'a', value: 55 });
-    expect('aide' in seul && seul.aide).toBeFalsy();
+    expect('sources' in seul ? seul.sources : undefined).toBeUndefined();
   });
 
   it('au Test étendu, seuls les aidants retenus jettent avec le meneur', () => {

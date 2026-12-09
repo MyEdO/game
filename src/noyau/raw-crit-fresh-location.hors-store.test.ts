@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { type EntreeDuJournal } from '../engine/journal';
 import { evaluateMissile, type CastResult } from '../engine/magic';
@@ -28,7 +29,7 @@ const mkTarget = (armour: Partial<Record<string, number>> = {}): Combatant =>
   (blessuresSurLeProfil({
     id: 'T', name: 'Cible', kind: 'heros',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-    wounds: blessuresDeBase(30), advantage: 0, conditions: [], traumas: [], criticalWounds: 0,
+    wounds: blessuresDeBase(30), advantage: elanFixe(0), conditions: [], traumas: [], criticalWounds: 0,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0, ...armour },
     skills: [], talents: [], traits: [], movement: 4, bodyShape: 'humanoide', pos: { x: 0, y: 0 },
   })) as unknown as Combatant;
@@ -37,7 +38,7 @@ const caster = (): Combatant =>
   (blessuresSurLeProfil({
     id: 'C', name: 'Mage', kind: 'ennemi',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 30, sociabilite: 30 },
-    wounds: blessuresDeBase(12), advantage: 0, conditions: [], weapons: [], armour: {} as never,
+    wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], weapons: [], armour: {} as never,
     skills: [], talents: [], movement: 4, pos: { x: 0, y: 0 },
   })) as unknown as Combatant;
 

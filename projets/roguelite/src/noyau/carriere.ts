@@ -24,7 +24,8 @@ import {
   characteristics,
   findCreatureById,
   findSpellById,
-  findTalentById,
+  catalogueDu,
+  entreeDe,
   levelsForCareer,
   refLabel,
   spells,
@@ -181,12 +182,15 @@ export function effetEnCombat(
   };
 }
 
+/** Le Talent `id` sous sa forme effective, celle du catalogue du processus (`catalogueDu`). */
+const talentEffectif = (id: string) => entreeDe('talents', id, catalogueDu({}));
+
 /** Les Compétences qu'un combat automatique teste. */
 export const COMPETENCES_DU_COMBAT = new Set(['corps-a-corps', 'projectiles', 'esquive', 'calme', 'resistance', 'focalisation', 'priere', 'athletisme', 'intimidation']);
 /** Le Talent agit-il dans un combat automatique : effet de combat, passif, effets, trait conféré, domaine ou voie de
  *  lanceur, ou bonus non manuel à un Test qu'un combat lance (`talents.json`) ? */
 export function talentDeCombat(id: string): boolean {
-  const t = findTalentById(id);
+  const t = talentEffectif(id);
   if (!t) return false;
   if (t.combat || t.passive || t.effects || t.confereTrait || t.grantsArcaneDomain) return true;
   return (t.test?.matches ?? []).some((m) => !('manual' in m && m.manual) && 'skill' in m && !!m.skill && COMPETENCES_DU_COMBAT.has(m.skill.id));
@@ -203,7 +207,7 @@ export const nomDeCompetence = (ref: { id: string; spec?: string }): string => r
 export const nomDeTalent = (ref: { id: string; spec?: string }): string => refLabel('talents', ref);
 
 /** Ce que le livre dit d'un Talent (`talents.json`) : son texte, verbatim. */
-export const texteDuTalent = (id: string): string => findTalentById(id)?.desc ?? '';
+export const texteDuTalent = (id: string): string => talentEffectif(id)?.desc ?? '';
 
 /** Ce que le livre dit d'un sort ou d'une prière (`spells.json`) : sa nature (école, dieu, NI) et son texte, verbatim. */
 export function ficheDuSort(id: string): { label: string; nature: string; texte: string } {

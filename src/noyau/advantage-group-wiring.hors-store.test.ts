@@ -1,3 +1,4 @@
+import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -57,7 +58,7 @@ describe('resolveRoundBoundary — transfert de domination de fin de Round (AA 1
   it('règle INACTIVE : décroissance per-combattant du Livre de base (LDB 14 l.219), aucune réserve', () => {
     const battle = startFixtureCombat();
     const hero = battle.combatants.find((c) => c.kind === 'heros')!;
-    hero.advantage = 2;
+    poserLElan(hero, 2);
     resolveRoundBoundary(banc.getState, banc.setState);
     const after = banc.getState().battle!;
     expect(after.advantagePools).toBeUndefined();

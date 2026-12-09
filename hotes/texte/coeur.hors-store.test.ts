@@ -5,6 +5,7 @@
  * `jouer` se contrôlent contre le type du verbe ; une suite de gestes s'arrête au premier refusé. Le serveur en
  * sous-processus : `serveur.hors-store.test.ts` ; les bornes : `bornes.hors-store.test.ts` ; la vue : `projection.hors-store.test.ts`.
  */
+import { elanDe, poserLElan } from '../../src/engine/elan';
 import { describe, it, expect, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -132,7 +133,7 @@ describe('un geste sans effet se refuse (`regle`) et ne s’écrit pas', () => {
     const r = rejouer(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), [{ type: 'fenetreValider', args: ['debutDuRound'] }]);
     const vraie = r.partie;
     try {
-      r.partie = { ...vraie, envoyer: () => { vraie.etat().battle!.combatants[0].advantage += 1; return { issue: 'appliquee', evenements: [], journal: [] }; } };
+      r.partie = { ...vraie, envoyer: () => { poserLElan(vraie.etat().battle!.combatants[0], elanDe(vraie.etat().battle!.combatants[0]) + 1); return { issue: 'appliquee', evenements: [], journal: [] }; } };
       expect(() => jouerUnGeste(r, { type: 'terminerLeTour', args: [] })).not.toThrow();
       expect(r.gestes, 'le geste à effet en place n’a pas été écrit').toHaveLength(2);
     } finally {

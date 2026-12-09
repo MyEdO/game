@@ -11,6 +11,7 @@
  * effective de la zone par le chemin PARTAGÉ `jetValider('incantation')` est couverte par `ai-zde-counterspell.hors-store.test.ts`.
  * Le moteur (`src/engine`) n'est PAS touché.
  */
+import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -51,7 +52,7 @@ describe('ZdE ennemie — télégraphe visuel actorAoe (pose pendant le télégr
     e.skills = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 } as never];
     const spell = PROJECTILE_DE_ZONE; // Projectile magique à ZdE
     e.spells = [spell.id];
-    e.advantage = 0; e.movement = 4; e.pos = { x: 5, y: 5 };
+    poserLElan(e, 0); e.movement = 4; e.pos = { x: 5, y: 5 };
     const h1 = target(8, 5, 'h1');
     const h2 = target(9, 5, 'h2'); // collés → ZdE favorable
     const battle = {

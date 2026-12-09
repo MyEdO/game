@@ -6,6 +6,7 @@
  * dépensé, `acted` selon l'activation, Dégâts/effets), Avantage variable du Regard (+DR → Pétrifié),
  * influence du jet d'attaquant (Résilience/Chance +1 DR).
  */
+import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -52,7 +53,7 @@ describe('FLOWS.manoeuvre — manœuvre de créature par modale (store)', () => 
     const { H, E } = setup();
     H.traits = [{ id: 'souffle', value: 15, arg: 'feu' }];
     H.characteristics['capacite-de-tir'] = 90; // touche déterministe vs Esquive
-    H.advantage = 3;
+    poserLElan(H, 3);
     const before = E.wounds.current;
     activate('souffle', E.id);
     const pm = banc.getState().pendingManeuver;
@@ -77,7 +78,7 @@ describe('FLOWS.manoeuvre — manœuvre de créature par modale (store)', () => 
     const { H, E } = setup();
     H.traits = [{ id: 'souffle', value: 15, arg: 'feu' }];
     H.characteristics['capacite-de-tir'] = 90;
-    H.advantage = 3;
+    poserLElan(H, 3);
     const before = E.wounds.current;
     const s = banc.getState();
     const offre = offresDeLActif({ scene: s.scene, active: H, battle: s.battle!, netMode: s.net.mode, gameTime: s.gameTime, state: s })
@@ -96,7 +97,7 @@ describe('FLOWS.manoeuvre — manœuvre de créature par modale (store)', () => 
     const { H, E } = setup();
     H.traits = [{ id: 'hurlement-fantomatique' }];
     H.characteristics.initiative = 40;
-    H.advantage = 4;
+    poserLElan(H, 4);
     const before = E.wounds.current;
     banc.getState().lancerLAttaqueDeZone('hurlement');
     const st = banc.getState();
@@ -110,7 +111,7 @@ describe('FLOWS.manoeuvre — manœuvre de créature par modale (store)', () => 
     const { H, E } = setup();
     H.traits = [{ id: 'etreinte-glaciale' }];
     H.characteristics['capacite-de-combat'] = 90;
-    H.advantage = 2;
+    poserLElan(H, 2);
     activate('etreinte-glaciale', E.id);
     const pm = banc.getState().pendingManeuver;
     expect(pm!.kind).toBe('etreinte');
@@ -127,7 +128,7 @@ describe('FLOWS.manoeuvre — manœuvre de créature par modale (store)', () => 
     const { H, E } = setup();
     H.traits = [{ id: 'regard-petrifiant' }];
     H.characteristics['capacite-de-tir'] = 95;
-    H.advantage = 6;
+    poserLElan(H, 6);
     E.characteristics.initiative = 1;
     E.skills = E.skills.filter((s) => s.id !== 'initiative');
     activate('regard-petrifiant', E.id);
@@ -146,7 +147,7 @@ describe('FLOWS.manoeuvre — manœuvre de créature par modale (store)', () => 
   it('réglage maneuver.avantage clampe à 1..Avantage', () => {
     const { H, E } = setup();
     H.traits = [{ id: 'regard-petrifiant' }];
-    H.advantage = 3;
+    poserLElan(H, 3);
     activate('regard-petrifiant', E.id);
     banc.getState().jetRegler('manoeuvre', 'avantage', 99);
     expect(banc.getState().pendingManeuver!.avantageSpent).toBe(3); // plafonné à l’Avantage
@@ -159,7 +160,7 @@ describe('FLOWS.manoeuvre — manœuvre de créature par modale (store)', () => 
     const { H, E } = setup();
     H.traits = [{ id: 'souffle', value: 15, arg: 'feu' }];
     H.characteristics['capacite-de-tir'] = 1; // raterait sans Résilience
-    H.advantage = 3;
+    poserLElan(H, 3);
     H.resilience = 1;
     const before = E.wounds.current;
     activate('souffle', E.id);
@@ -176,7 +177,7 @@ describe('FLOWS.manoeuvre — manœuvre de créature par modale (store)', () => 
     const { H, E } = setup();
     H.traits = [{ id: 'souffle', value: 15, arg: 'feu' }];
     H.characteristics['capacite-de-tir'] = 90;
-    H.advantage = 3;
+    poserLElan(H, 3);
     E.pos = { x: 10, y: 9 }; // adjacente PLEIN NORD de l’attaquant (10,10)
     banc.setState({ facing: { [H.id]: 'S' } }); // dos tourné à la cible avant la manœuvre
     activate('souffle', E.id);
@@ -190,7 +191,7 @@ describe('FLOWS.manoeuvre — manœuvre de créature par modale (store)', () => 
     const { H, E } = setup();
     H.traits = [{ id: 'souffle', value: 15, arg: 'feu' }];
     H.characteristics['capacite-de-tir'] = 90;
-    H.advantage = 3;
+    poserLElan(H, 3);
     const D = banc.getState().battle!.combatants.find((c) => c.kind === 'ennemi' && c.id !== E.id)!;
     D.dead = false;
     D.wounds = blessuresDeBase(30, 30, D);

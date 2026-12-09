@@ -1,3 +1,4 @@
+import { poserLElan } from '../../engine/elan';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
@@ -9,8 +10,6 @@ import type { Combatant } from '../../engine/types';
 import { poserLeDataset } from '../../data/datasetDeTest.testkit';
 import { texteRedige } from '../../hote/journal.testkit';
 
-let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
 
 /**
  * GOLDEN du CYCLE DE TOUR ENNEMI : fige la portion synchrone du tour de `runEnemyAI` de deux ennemis, et la position du
@@ -28,6 +27,9 @@ const FRENESIE = {
 } as never;
 poserLeDataset('maneuvers', (livre) => [...livre, FRENESIE]);
 poserLeDataset('traits', (livre) => [...livre, { id: 'rage-de-test', type: 'traits', label: 'Rage de test', grantsManeuvers: [{ id: 'frenesie-de-test' }], source: { book: 'LDB', page: 0 } } as never]);
+
+let banc: Banc;
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
 
 describe('GOLDEN — cycle de tour ennemi (runEnemyAI)', () => {
   function setup() {
@@ -52,7 +54,7 @@ describe('GOLDEN — cycle de tour ennemi (runEnemyAI)', () => {
     // Ennemi RAGE : Rage + Avantage 3, adjacent au héros (Ligne de Vue dégagée).
     rageE.pos = { x: 11, y: 10 };
     rageE.traits = [{ id: 'rage-de-test' }];
-    rageE.advantage = 3;
+    poserLElan(rageE, 3);
     // Ennemi PEUR : le héros lui inspire de la Peur (Indice 2), adjacent, pas de Frénésie.
     fearE.pos = { x: 9, y: 10 };
     H.causesPeur = 2;

@@ -1,3 +1,4 @@
+import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { meleeVsHullBE, isArtilleryWeapon, hullHitAdjust } from './shipMelee';
 import { hullShipSize } from './shipBuild';
@@ -80,12 +81,12 @@ describe('meleeVsHullBE — Tableau de comparaison des Tailles (MDG 13 l.618-637
 const hull = (creatureId: string, E = 40): Combatant =>
   (blessuresSurLeProfil({ id: 'hull', name: 'Coque', kind: 'ennemi', bodyShape: 'vehicule', creatureId, pos: { x: 6, y: 5 },
     characteristics: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: E, initiative: 0, agilite: 0, dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 },
-    wounds: blessuresDeBase(60), advantage: 0, conditions: [], weapons: [], skills: [], talents: [],
+    wounds: blessuresDeBase(60), advantage: elanFixe(0), conditions: [], weapons: [], skills: [], talents: [],
     armour: { corps: 0 } })) as unknown as Combatant;
 const bruiser = (size?: SizeCategory): Combatant =>
   (blessuresSurLeProfil({ id: 'atk', name: 'Cogneur', kind: 'heros', size,
     characteristics: { 'capacite-de-combat': 60, 'capacite-de-tir': 60, force: 40, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-    wounds: blessuresDeBase(12), advantage: 0, conditions: [], weapons: [], skills: [], talents: [],
+    wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], weapons: [], skills: [], talents: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos: { x: 5, y: 5 } })) as unknown as Combatant;
 const hache: Weapon = { name: 'Hache', type: 'melee', damage: { flat: 7, plusBF: true }, qualities: [] } as unknown as Weapon;
 const arc: Weapon = { name: 'Arc', type: 'distance', subType: 'arc', damage: { flat: 7, plusBF: false }, range: 50, qualities: [] } as unknown as Weapon;

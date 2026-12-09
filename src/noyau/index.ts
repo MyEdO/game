@@ -51,6 +51,7 @@ export {
   type Difficulty,
   type EffectSource,
 } from '../engine/types';
+export { elanDe } from '../engine/elan';
 export { avecLeMontant, formatMoney, fromBrass, libelleDuStatut, PA_PER_CO, toBrass, type Money } from '../engine/money';
 export { EMPTY_FLOW } from '../engine/flowCore';
 export type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
@@ -125,6 +126,7 @@ export {
   cibleDuTest,
   libellesDesDifficultes,
   probabiliteDeReussite,
+  type SourceDeCible,
   type VerdictDuJet,
 } from '../engine/tests';
 export { actesDuSoinPayant, previsualiserLeTest } from './combatEffects';
@@ -160,7 +162,6 @@ export {
   findCreatureById,
   findQualityById,
   findSpeciesById,
-  findTalentById,
   findTrappingById,
   idDObjet,
   races,
@@ -405,7 +406,9 @@ export {
 } from './monde/volume/volume';
 export { couleurDeMatiere, nomDeMatiere, roofMaterial, solDuTerrain } from './monde/volume/matieres';
 export { buildRoofs } from './monde/volume/toits';
-export { capsSolid } from './monde/volume/floors';
+export { cretesDePerimetre } from './monde/volume/creneaux';
+export { faceDepthM } from './monde/volume/profondeur';
+export { capsSolid, capsSolidDirect, DECK_THICKNESS_M } from './monde/volume/floors';
 export { facesDuDecor } from './monde/volume/propVolumes';
 export { displayHeightAt } from './monde/volume/pente';
 export { memoByRef } from './monde/sceneMemo';

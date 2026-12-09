@@ -5,6 +5,7 @@
  * Matrice des hôtes atteignables hors bataille par leur producteur réel : Test (`openSkillTest`), Test étendu
  * (`ouvrirLeTestEtendu`), incantation (`incanterLeSort`) ; en bataille, l'incantation du héros IA (`runEnemyAI`).
  */
+import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -117,7 +118,7 @@ describe('Étape hôte en bataille : le héros IA qui incante (#3892)', () => {
     c.id = 'caster'; c.aiControlled = true;
     c.characteristics.intelligence = 70; c.characteristics['force-mentale'] = 70;
     c.skills = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 } as never];
-    c.spells = [findSpellById('flechette')!.id]; c.pos = { x: 5, y: 5 }; c.advantage = 0;
+    c.spells = [findSpellById('flechette')!.id]; c.pos = { x: 5, y: 5 }; poserLElan(c, 0);
     const ennemi = (id: string, x: number): Combatant => {
       const e = spawnEnemy({ ref: 'humain' }, id, { x, y: 5 });
       e.kind = 'ennemi'; e.skills = []; e.spells = []; e.talents = []; e.wounds = blessuresDeBase(30, 30, e);

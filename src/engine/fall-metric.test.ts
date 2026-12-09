@@ -1,3 +1,4 @@
+import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { applyFall } from './movement';
 import { hasCondition } from './conditions';
@@ -21,7 +22,7 @@ function mkC(E: number, wounds = 20): Combatant {
     id: 'c', name: 'c', kind: 'heros',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: E, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(wounds),
-    conditions: [], traits: [], advantage: 0,
+    conditions: [], traits: [], advantage: elanFixe(0),
   }) as unknown as Combatant;
 }
 

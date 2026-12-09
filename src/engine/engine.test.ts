@@ -1,3 +1,4 @@
+import { elanFixe } from './elan.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -44,7 +45,7 @@ describe("Atouts d'arme (LDB Les armes)", () => {
       kind: 'ennemi',
       characteristics: { 'capacite-de-combat': cc, 'capacite-de-tir': cc, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
       wounds: blessuresDeBase(20),
-      advantage: 0,
+      advantage: elanFixe(0),
       conditions: [],
       weapons: [{ label: 'W', type: 'melee', damage: { plusBF: false, flat: 5 }, qualities: [], ...weapon } as Weapon],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -157,7 +158,7 @@ describe('Découpe de la résolution de mêlée (split attaquant/défenseur)', (
       kind: 'ennemi',
       characteristics: { 'capacite-de-combat': cc, 'capacite-de-tir': cc, force: 30, endurance: 30, initiative: 30, agilite: 35, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
       wounds: blessuresDeBase(20),
-      advantage: 0,
+      advantage: elanFixe(0),
       conditions: [],
       weapons: [{ label: 'W', type: 'melee', damage: { plusBF: false, flat: 5 }, qualities: [], ...weapon } as Weapon],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -225,7 +226,7 @@ describe('Sur la défensive (+20 en défense, LDB Combat l.118)', () => {
       kind: 'ennemi',
       characteristics: { 'capacite-de-combat': cc, 'capacite-de-tir': cc, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
       wounds: blessuresDeBase(20),
-      advantage: 0,
+      advantage: elanFixe(0),
       conditions: [],
       weapons: [{ name: 'W', type: 'melee', damage: { plusBF: false, flat: 5 }, qualities: [] }],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -308,7 +309,7 @@ describe('Avantage en combat (LDB Déplacement l.37 : +10 par point)', () => {
     kind: 'ennemi',
     characteristics: { 'capacite-de-combat': cc, 'capacite-de-tir': cc, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(10),
-    advantage,
+    advantage: elanFixe(advantage),
     conditions: [],
     weapons: [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] }],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -462,7 +463,7 @@ function dummy(name: string, chars: Partial<Characteristics>, wounds: number, we
     kind: 'ennemi',
     characteristics: { ...base, ...chars },
     wounds: blessuresDeBase(wounds),
-    advantage: 0,
+    advantage: elanFixe(0),
     conditions: [],
     weapons: [weapon],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -578,7 +579,7 @@ function caster(chars: Partial<Characteristics>, skills: SkillInstance[] = [], w
     kind: 'heros',
     characteristics: { ...base, ...chars },
     wounds: blessuresDeBase(wounds),
-    advantage: 0,
+    advantage: elanFixe(0),
     conditions: [],
     weapons: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },

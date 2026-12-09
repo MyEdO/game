@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -31,7 +32,7 @@ const ambusher = (over: Partial<Combatant> = {}): Combatant =>
   combattantDeTest({ id: 'e', kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, label: 'Bandit',
     characteristics: { agilite: 40, perception: 30, endurance: 30, initiative: 30 } as never,
     wounds: blessuresDeBase(10), dead: false, conditions: [], skills: [], items: [], weapons: [],
-    movement: 4, advantage: 0, traits: [], ...over });
+    movement: 4, advantage: elanFixe(0), traits: [], ...over });
 
 /** Marque tous les ennemis debout comme MORTS (état d'ENTITÉ, dégâts encaissés — PAS l'état interne d'une
  *  cascade) : simule le dernier coup létal APRÈS l'établissement de la Surprise. */

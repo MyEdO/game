@@ -3,6 +3,7 @@
  * de ciblage a son action porteuse, chaque gate rend un verdict motivé) et les sorties d'interlude, chacune par SON
  * dispatcher. Qu'un id de code nommé par `actions.json` se résolve est tenu par la compilation (`defs/actions.ts`).
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -56,7 +57,7 @@ describe('registre des actions — cohérence interne', () => {
   });
   it('chaque action rend un VERDICT sur un état réel (aucun gate ne jette, aucune raison muette)', () => {
     const active = blessuresSurLeProfil({
-      id: 'H', kind: 'heros', advantage: 0, conditions: [], wounds: blessuresDeBase(10),
+      id: 'H', kind: 'heros', advantage: elanFixe(0), conditions: [], wounds: blessuresDeBase(10),
       weapons: [], items: [], skills: [], talents: [], movement: 4, pos: { x: 0, y: 0 },
       characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     }) as unknown as Parameters<typeof actionGate>[1]['active'];

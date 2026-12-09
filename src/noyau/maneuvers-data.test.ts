@@ -6,6 +6,7 @@
  * store/spawn. Couvre : Indice + mitigation par drapeaux, seuil de marge (slThreshold), et la preuve
  * « ÉDITER les effects CHANGE la résolution » (recréable depuis le Codex).
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { applyTriggeredEffects } from './triggeredEffects';
 import { breathTypes, maneuvers, findManeuverById, findConditionById, combatStakeRef, resolveStake, type BreathTypeData } from '../data';
@@ -25,7 +26,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 const mk = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
   id: 'c', label: 'C', kind: 'ennemi',
   characteristics: { 'capacite-de-combat': 35, 'capacite-de-tir': 25, force: 35, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 25, 'force-mentale': 25, sociabilite: 25 },
-  wounds: blessuresDeBase(30), advantage: 0, conditions: [], skills: [], talents: [],
+  wounds: blessuresDeBase(30), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
   weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [],
   ...over,
 }) as Combatant);

@@ -91,6 +91,7 @@ export const FOLIO_LINE_ALIGN_RATCHET = [
 ]
 
 export const FOLIO_LINE_ALIGN_NON_JUGEABLE = [
+  { fichier: 'src/data/creatures.json', ref: 'vouivre.provenanceDesMilieux', occurrence: 1 },
   { fichier: 'src/data/pregens.json', ref: 'erina-eberhauer', occurrence: 1 },
   { fichier: 'src/data/pregens.json', ref: 'golthog', occurrence: 1 },
 ]

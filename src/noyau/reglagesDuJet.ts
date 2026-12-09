@@ -19,6 +19,7 @@ import type { Jeu } from './etat';
 import type { CounterDeclaration, IssueDEmpoignade, ReactionDeBouclier } from './pendings';
 import type {
   IdDAdversaireADistraire,
+  IdDeTestDuDistraire,
   IdDAdversaireDuBattement,
   IdDAtoutOptionnel,
   IdDeCapDePoussee,
@@ -33,6 +34,8 @@ import type {
 } from './designations';
 import { offreDeLIncantation, type ReglageOffertDeLIncantation } from './reglagesDIncantation';
 import { sequenceAbandonOf } from './sequenceCore';
+import { testsDuDistraireEnAttente } from './combatManeuvers';
+import { feinteDuCoupEnAttente } from './combatFlow';
 
 /** Le verbe qui règle un jet (`ActionsDuNoyau.jetRegler`). */
 export const VERBE_DE_REGLAGE = 'jetRegler' as const satisfies keyof VerbeDeReglage;
@@ -52,6 +55,8 @@ export interface ReglagesDuJet {
     deuxArmes: boolean;
     /** AA 07 l.59-61 */
     retenirSesCoups: boolean;
+    /** CRB 021 l.262 */
+    feinte: boolean;
     /** ADE II 02 l.720 */
     sansLaCorde: boolean;
     /** LDB 14 l.159 */
@@ -113,6 +118,8 @@ export interface ReglagesDuJet {
     sacrifier: true;
     /** LDB 15 l.59-61 */
     fuir: true;
+    /** Représentation (Acrobaties) au lieu de l'Esquive. CRB 035 l.49 */
+    acrobaties: boolean;
   };
   auContact: {
     /** LDB 62 l.176 */
@@ -158,6 +165,8 @@ export interface ReglagesDuJet {
   distraire: {
     /** LDB 10 l.364 */
     adversaire: IdDAdversaireADistraire;
+    /** CRB 021 l.199 */
+    test: IdDeTestDuDistraire;
   };
   test: {
     /** Les participants du Test de scène (`CascadeStep.candidats`). LDB 12 l.187-200 ; #6561 */
@@ -228,7 +237,7 @@ const offreDesParticipants = (s: Jeu): FermetureDuJet | null => {
 
 /** La déclaration de chaque réglage, table TOTALE sur `ReglagesDuJet`. */
 export const REGLAGES_DU_JET = {
-  attaque: { localisation: avant, localisationDuCritique: apres, arme: avant, atoutOptionnel: avant, deuxArmes: avant, retenirSesCoups: avant, sansLaCorde: avant, empoigner: avant },
+  attaque: { localisation: avant, localisationDuCritique: apres, arme: avant, atoutOptionnel: avant, deuxArmes: avant, retenirSesCoups: avant, feinte: { ...avant, offre: (s) => (feinteDuCoupEnAttente(s) ? null : 'nonOffert') }, sansLaCorde: avant, empoigner: avant },
   defense: { reaction: avant, armeDeParade: avant, porteBouclier: avant, riposte: avant },
   incantation: {
     effetCritique: offertDuSort(apres, 'effetCritique'), formeConjuree: offertDuSort(horsDuJet, 'formeConjuree'),
@@ -251,6 +260,7 @@ export const REGLAGES_DU_JET = {
   desengagement: {
     sacrifier: { ...horsDuJet, effet: 'clot', offre: (s) => (s.pendingDisengage?.phase === 'choix' && s.pendingDisengage.canSacrifice ? null : 'nonOffert') },
     fuir: { ...horsDuJet, effet: 'clot', offre: (s) => (s.pendingDisengage?.phase === 'choix' && s.pendingDisengage.canFuir !== false ? null : 'nonOffert') },
+    acrobaties: { ...avant, offre: (s) => (s.pendingDisengage?.phase === 'choix' && s.pendingDisengage.acrobaties ? null : 'nonOffert') },
   },
   auContact: { issue: { ...horsDuJet, effet: 'clot', offre: (s) => (s.pendingAuContact?.phase === 'choix' && s.pendingAuContact.result === 'reussite' ? null : 'nonOffert') } },
   empoignade: {
@@ -271,7 +281,7 @@ export const REGLAGES_DU_JET = {
   chansonDeMarin: { chanson: avant },
   manoeuvre: { avantage: avant },
   battement: { adversaire: avant },
-  distraire: { adversaire: avant },
+  distraire: { adversaire: avant, test: { ...avant, offre: (s) => (testsDuDistraireEnAttente(s).length > 1 ? null : 'nonOffert') } },
   test: { participants: { ...avant, offre: offreDesParticipants } },
   testEtendu: { participants: { ...avant, offre: offreDesParticipants } },
   manoeuvreDuNavire: { virage: horsDuJet },

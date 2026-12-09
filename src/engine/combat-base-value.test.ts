@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { elanFixe } from './elan.testkit';
 import { combatBaseValue, combatValueMods, combatValue, defenseBaseValue, defenseValueMods, defenseValueModParts, defenseValue, combineMods } from './combat';
 import { traumaAvecConvalescence, dechirureFractureFicheId, avecSequelles } from './trauma';
 import { skillBaseValue } from './skills';
@@ -33,7 +34,7 @@ function hero(opts: {
     id: 'h', label: 'Sujet', kind: 'heros',
     characteristics: chars(),
     wounds: blessuresDeBase(12),
-    advantage: opts.advantage ?? 0,
+    advantage: elanFixe(opts.advantage ?? 0),
     conditions: opts.conditions ?? [],
     activeEffects: opts.activeEffects,
     weapons: [epee],

@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { aiTurnLog, budgetDeCharge, budgetDeCourse, buildAiInput, clearAiTurnLog, computeRunReach, maybeRunEnemyTurn, runEnemyAI } from './combatFlow';
 import { chooseEnemyAction } from './monde/ai';
@@ -46,7 +47,7 @@ const C = (kind: 'heros' | 'ennemi', id: string, x: number, over: Partial<Combat
     id, name: id, label: id, kind, ...(kind === 'heros' ? {} : { porteurDeFiche: FICHE_DE_TEST }), pos: { x, y: 10 }, movement: 4,
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     weapons: [{ name: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] }],
-    conditions: [], skills: [], wounds: blessuresDeBase(10), advantage: 0, engagedWith: [], psychState: [],
+    conditions: [], skills: [], wounds: blessuresDeBase(10), advantage: elanFixe(0), engagedWith: [], psychState: [],
     ...over,
   })) as unknown as Combatant;
 
@@ -265,7 +266,7 @@ describe('la Charge de l’IA est le geste du joueur (`chargeArmee`, LDB 15 l.35
 describe('cadence manuelle : l’attaque de l’IA ne bloque jamais son tour (frappe, défense du héros, gratuites)', () => {
   it('le joueur répond à chacune de ses fenêtres ; la frappe et la Morsure partent, le tour passe', () => {
     banc = ouvrirLeBanc({ cadence: 'manuel' });
-    const e = C('ennemi', 'e', 10, { traits: [{ id: 'morsure', value: 6 }] as never, advantage: 4 });
+    const e = C('ennemi', 'e', 10, { traits: [{ id: 'morsure', value: 6 }] as never, advantage: elanFixe(4)});
     e.characteristics['capacite-de-combat'] = 95;
     const h = C('heros', 'h', 11, { wounds: blessuresDeBase(80) });
     h.characteristics['capacite-de-combat'] = 5; // il perd l'opposition : l'Avantage de `e` paie la Morsure (LDB 85 l.387)
@@ -300,7 +301,7 @@ function jusquAuTourSuivant(): void {
 describe('#5044 — le héros en Auto-combat Brisé et Engagé se désengage PUIS s’éloigne (LDB 16 l.52 ; LDB 15 l.43-61)', () => {
   it.each([3, 0])('Avantage %s : il quitte le contact et le Déplacement réarmé l’éloigne', (avantage) => {
     banc = ouvrirLeBanc({ cadence: 'auto' });
-    const h = C('heros', 'h', 10, { engagedWith: ['e'], advantage: avantage });
+    const h = C('heros', 'h', 10, { engagedWith: ['e'], advantage: elanFixe(avantage)});
     addCondition(h, 'brise');
     poser([h, C('ennemi', 'e', 11, { engagedWith: ['h'] })], ['h', 'e']);
     seedBattleRng(1);

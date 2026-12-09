@@ -1,3 +1,4 @@
+import { elanFixe } from './elan.testkit';
 import { faitDePrivation, faitsDe } from './faits';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -101,7 +102,7 @@ function hero(opts: { endurance?: number; rations?: number; brouet?: boolean; tr
   return blessuresSurLeProfil({
     id: 'h', label: 'Gunnar', kind: 'heros',
     characteristics: chars(opts.endurance),
-    wounds: blessuresDeBase(12), advantage: 0, conditions: [],
+    wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     items: Array.from({ length: opts.rations ?? 0 }, (_, i) => ration(`r${i}`)),
     skills: [], talents: opts.brouet ? [{ talentId: 'brouet', times: 1 }] : [], movement: 4,
