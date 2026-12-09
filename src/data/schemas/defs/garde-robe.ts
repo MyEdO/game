@@ -49,7 +49,7 @@ import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { affinerAvecCatalogues, recordDIds, ref, refMorte, refs, refTypee } from '../grammaire/ref';
 import { couleursSchema, enumNomme, hitLocationSchema, pointDuPlanSchema, slotSchema } from '../grammaire/valeurs';
-import { nommerChamps } from '../grammaire/meta';
+import { coupeSchema, flancsSchema, LIBELLES_DU_TRONC, nomDePointSchema, pointsSchema } from '../grammaire/figurine';
 import { autreAllureSchema } from './raceAppearance';
 import type { IdsParEspace } from '../_ids.generated';
 import { estObjet } from '../../../lib/objet.mjs';
@@ -139,36 +139,8 @@ export type PartieDuCorps = keyof typeof REPERE_DE_LA_PARTIE;
 /** Le nom d'une nature qui porte un sommet au repère de la tête, dans un message de refus. */
 const NOM_DU_SOMMET = { tete: 'la tête', coiffure: 'la coiffure', piece: 'la pièce', variante: 'la variante' } as const;
 
-/** Les parties du tronc que couvre le dessin d'une pièce, celles qu'une coupe d'allure redessine. */
-const LIBELLES_DU_TRONC = { dos: 'Dos', torse: 'Torse', jambes: 'Jambes', epaules: 'Épaules' } as const satisfies Partial<Record<PartieDuCorps, string>>;
-
 /** Une partie du corps que couvre le dessin d'une pièce. */
 const partieDuCorpsSchema = enumNomme({ ...LIBELLES_DU_TRONC, tete: 'Tête' } satisfies Record<PartieDuCorps, string>);
-
-/** Le nom d'un point qu'une pièce ou une variante offre : le cimier où se pose un plumet, l'emblème du porteur. */
-const nomDePointSchema = enumNomme({ cimier: 'Cimier', embleme: 'Emblème' });
-
-/** Les points qu'offre une pièce, une variante ou une coupe, dans le cadre de leur partie. */
-const pointsSchema = z.partialRecord(nomDePointSchema, pointDuPlanSchema);
-
-/** La coupe d'une pièce au corps d'une allure : ses dessins du tronc, ses points et la taille de l'emblème. MyEdO/game#6485 */
-const coupeSchema = nommerChamps(
-  z.strictObject({ dessins: z.partialRecord(enumNomme(LIBELLES_DU_TRONC), z.string()), points: pointsSchema.optional(), tailleDeLEmbleme: z.number().positive().optional() }),
-  {
-    dessins: { label: 'Dessins', hint: 'Le dessin du dos, du torse, des jambes ou des épaules de la pièce sur le corps de cette allure, dans le cadre de la figurine' },
-    points: { label: 'Points', hint: 'Les points que la coupe offre dans le cadre de sa partie' },
-    tailleDeLEmbleme: { label: 'Taille de l’emblème', hint: 'Le côté de l’emblème du porteur dessiné au point emblème de la coupe' },
-  },
-);
-
-/** L'arrière puis l'avant d'une partie du tronc, au repère de la figurine tournée vers la droite. */
-const flancSchema = z.tuple([z.number().negative(), z.number()]).refine(([arriere, avant]) => arriere < avant, { error: 'l’arrière précède l’avant' });
-
-/** Les flancs d'un corps de race : l'arrière et l'avant de son tronc au torse et aux jambes. MyEdO/game#6485 */
-const flancsSchema = nommerChamps(z.strictObject({ torse: flancSchema, jambes: flancSchema }), {
-  torse: { label: 'Torse', hint: 'L’arrière puis l’avant du torse, entre l’épaule et la hanche' },
-  jambes: { label: 'Jambes', hint: 'L’arrière puis l’avant des cuisses, sous la hanche' },
-});
 
 /** Le nom d'une nature dessinée dans un message de refus. */
 const NOM_DE_LA_NATURE: Readonly<Record<NatureDessinee, string>> = { embleme: 'l’emblème', corps: 'le corps', tete: 'la tête', coiffure: 'la coiffure' };

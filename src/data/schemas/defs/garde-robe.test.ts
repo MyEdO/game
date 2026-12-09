@@ -298,13 +298,13 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
 
   describe('les corps de race (#6464)', () => {
     const FIGURINE = '<svg viewBox="-50 -130 100 150"></svg>', COIFFURE = '<svg viewBox="-20 -30 40 60"></svg>';
-    const CORPS = { id: 'corps-de-race-temoin', type: 'garde-robe', label: 'Corps de race témoin', kind: 'corps-de-race', dessins: { torse: FIGURINE }, flancs: { torse: [-12, 12], jambes: [-10, 10] }, manches: 'peau', mains: 'peau', griffes: true };
+    const CORPS = { id: 'corps-de-race-temoin', type: 'garde-robe', label: 'Corps de race témoin', kind: 'corps-de-race', dessins: { torse: FIGURINE }, flancs: { torse: { min: -12, max: 12 }, jambes: { min: -10, max: 10 } }, manches: 'peau', mains: 'peau', griffes: true };
     const avecCorps = (champs: Record<string, unknown>): Entree[] => [...structuredClone(gardeRobeJson), { ...CORPS, ...champs }];
 
     it('un corps de race porte ses flancs, l’arrière en négatif avant l’avant (#6485)', () => {
       expect(refus(avecCorps({ flancs: undefined }))).not.toBe('');
-      expect(refus(avecCorps({ flancs: { torse: [12, -12], jambes: [-10, 10] } }))).not.toBe('');
-      expect(refus(avecCorps({ flancs: { torse: [-12, -14], jambes: [-10, 10] } }))).toContain('l’arrière précède l’avant');
+      expect(refus(avecCorps({ flancs: { torse: { min: 12, max: -12 }, jambes: { min: -10, max: 10 } } }))).not.toBe('');
+      expect(refus(avecCorps({ flancs: { torse: { min: -12, max: -14 }, jambes: { min: -10, max: 10 } } }))).toContain('l’arrière précède l’avant');
     });
 
     it('chaque dessin d’un corps de race tient au repère de la figurine, et aucun ne dessine la tête', () => {
@@ -316,7 +316,7 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
 
     it('la race nomme en `corps` un corps de race, et rien d’autre', () => {
       const ajouts = [
-        { id: 'corps-de-race-temoin', type: 'garde-robe', label: 'Corps de race témoin', kind: 'corps-de-race', dessins: { torse: FIGURINE }, flancs: { torse: [-12, 12], jambes: [-10, 10] } },
+        { id: 'corps-de-race-temoin', type: 'garde-robe', label: 'Corps de race témoin', kind: 'corps-de-race', dessins: { torse: FIGURINE }, flancs: { torse: { min: -12, max: 12 }, jambes: { min: -10, max: 10 } } },
         { id: 'tenue-temoin-du-corps' as TenueId, type: 'garde-robe', label: 'Tenue témoin', kind: 'tenue' },
       ] satisfies NonNullable<LivreDeTest['garde-robe.json']>;
       const cat = catalogueAvec({ 'garde-robe.json': ajouts });

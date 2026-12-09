@@ -173,15 +173,15 @@ describe('figurines depuis l’apparence de l’hôte', () => {
     const PEAU = { torse: 'M21,-40L22,-41', jambes: 'M25,-10L26,-11', dos: 'M27,-50L28,-51' };
     const corpsDeRace = (griffes: boolean) => ({
       type: 'garde-robe', id: `corps-${griffes ? 'griffu' : 'lisse'}-des-figures` as Id<'gardeRobe', 'corps-de-race'>, kind: 'corps-de-race', label: 'Corps de test',
-      dessins: { torse: doc(PEAU.torse), jambes: doc(PEAU.jambes), dos: doc(PEAU.dos) }, flancs: { torse: [-15, 15], jambes: [-12, 12] }, mains: 'peau', ...(griffes ? { griffes: true } : {}),
+      dessins: { torse: doc(PEAU.torse), jambes: doc(PEAU.jambes), dos: doc(PEAU.dos) }, flancs: { torse: { min: -15, max: 15 }, jambes: { min: -12, max: 12 } }, mains: 'peau', ...(griffes ? { griffes: true } : {}),
     }) as LigneDeGardeRobe<'corps-de-race'>;
     /** Les flancs de la peau unie de chaque allure, tronc et jambes. */
     const FLANCS = {
-      debout: { torse: [-11.8, 11.9], jambes: [-9.4, 9.9] }, voute: { torse: [-13, 14.9], jambes: [-10.2, 11.4] },
-      brute: { torse: [-18.6, 18.6], jambes: [-12.5, 12.3] }, os: { torse: [-9.5, 9.5], jambes: [-6.9, 7] },
+      debout: { torse: { min: -11.8, max: 11.9 }, jambes: { min: -9.4, max: 9.9 } }, voute: { torse: { min: -13, max: 14.9 }, jambes: { min: -10.2, max: 11.4 } },
+      brute: { torse: { min: -18.6, max: 18.6 }, jambes: { min: -12.5, max: 12.3 } }, os: { torse: { min: -9.5, max: 9.5 }, jambes: { min: -6.9, max: 7 } },
     } as const;
     const SQUELETTE = { debout: { epaule: -52.5, hanche: -36 }, voute: { epaule: -48, hanche: -26 }, brute: { epaule: -51, hanche: -30 }, os: { epaule: -54, hanche: -32 } } as const;
-    const CORPS_LARGE = { torse: [-24, 24], jambes: [-16, 16] } as const, CORPS_VOUTE = { torse: [-12.5, 14.1], jambes: [-10.6, 9.8] } as const;
+    const CORPS_LARGE = { torse: { min: -24, max: 24 }, jambes: { min: -16, max: 16 } } as const, CORPS_VOUTE = { torse: { min: -12.5, max: 14.1 }, jambes: { min: -10.6, max: 9.8 } } as const;
     const COUPE = { voute: 'M31,-40L32,-41', brute: 'M33,-40L34,-41', bruteJambes: 'M35,-10L36,-11', epaules: 'M37,-50L38,-51', bruteEpaules: 'M39,-50L40,-51' };
     const COULEUR = 'couleur-des-figures' as Id<'material', 'couleur'>, TEINTE_FIXE = '#3c6e91';
     const corpsAuxFlancs = (nom: string, flancs: typeof CORPS_LARGE | typeof CORPS_VOUTE) =>
@@ -254,11 +254,11 @@ describe('figurines depuis l’apparence de l’hôte', () => {
       const svg = pion(race(allure), [porte('torse'), porte('jambes'), hache]);
       const { torse, jambes } = FLANCS[allure], etalon = FLANCS.debout;
       const auTorse = poseDe(svg, T.torse);
-      expect([...auTorse(etalon.torse[0], -52.5), ...auTorse(etalon.torse[1], -36)], 'les flancs, l’épaule et la hanche de l’étalon, sur ceux de l’allure').toEqual([torse[0], ey, torse[1], hanche]);
+      expect([...auTorse(etalon.torse.min, -52.5), ...auTorse(etalon.torse.max, -36)], 'les flancs, l’épaule et la hanche de l’étalon, sur ceux de l’allure').toEqual([torse.min, ey, torse.max, hanche]);
       const [, dy = '0', bx, by] = /(?:<g transform="translate\(0,(-?[\d.]+)\)">)?<path d="M(-?[\d.]+),(-?[\d.]+)L[^"]*" stroke="#15100c" stroke-width="6"/.exec(svg) ?? [];
       expect([+bx!, +(+by! + +dy).toFixed(1)], 'le bras gauche part de son épaule').toEqual([-ex, ey]);
       const auxJambes = poseDe(svg, T.jambes);
-      expect([...auxJambes(etalon.jambes[0], -36), ...auxJambes(etalon.jambes[1], 0)], 'des flancs de ses jambes, de sa hanche à son pied').toEqual([jambes[0], hanche, jambes[1], 0]);
+      expect([...auxJambes(etalon.jambes.min, -36), ...auxJambes(etalon.jambes.max, 0)], 'des flancs de ses jambes, de sa hanche à son pied').toEqual([jambes.min, hanche, jambes.max, 0]);
     });
 
     const coupee: Element = { cle: { champ: 'piece', id: piece('coupee') }, label: 'Pièce coupée' };
@@ -267,21 +267,21 @@ describe('figurines depuis l’apparence de l’hôte', () => {
       const svg = pion('race-voutee-au-corps-des-figures', [coupee]);
       expect([svg.includes(COUPE.voute), svg.includes(T.torse)], 'la coupe voûtée, pas la coupe debout').toEqual([true, false]);
       const pose = poseDe(svg, COUPE.voute);
-      expect([...pose(FLANCS.voute.torse[0], -48), ...pose(FLANCS.voute.torse[1], -26)]).toEqual([CORPS_VOUTE.torse[0], -48, CORPS_VOUTE.torse[1], -26]);
+      expect([...pose(FLANCS.voute.torse.min, -48), ...pose(FLANCS.voute.torse.max, -26)]).toEqual([CORPS_VOUTE.torse.min, -48, CORPS_VOUTE.torse.max, -26]);
     });
 
     it('une brute au corps dessiné porte la coupe debout d’une pièce sans coupe brute, posée à son squelette et à ses flancs (#6485)', () => {
       const svg = pion('race-large-des-figures', [porte('torse'), porte('jambes')]);
       const torse = poseDe(svg, T.torse), jambes = poseDe(svg, T.jambes);
-      expect([...torse(FLANCS.debout.torse[0], -52.5), ...torse(FLANCS.debout.torse[1], -36)], 'au torse : flancs, épaule et hanche').toEqual([CORPS_LARGE.torse[0], -51, CORPS_LARGE.torse[1], -30]);
-      expect([...jambes(FLANCS.debout.jambes[0], -36), ...jambes(FLANCS.debout.jambes[1], 0)], 'aux jambes : flancs, hanche et pied').toEqual([CORPS_LARGE.jambes[0], -30, CORPS_LARGE.jambes[1], 0]);
+      expect([...torse(FLANCS.debout.torse.min, -52.5), ...torse(FLANCS.debout.torse.max, -36)], 'au torse : flancs, épaule et hanche').toEqual([CORPS_LARGE.torse.min, -51, CORPS_LARGE.torse.max, -30]);
+      expect([...jambes(FLANCS.debout.jambes.min, -36), ...jambes(FLANCS.debout.jambes.max, 0)], 'aux jambes : flancs, hanche et pied').toEqual([CORPS_LARGE.jambes.min, -30, CORPS_LARGE.jambes.max, 0]);
     });
 
     it('une coupe brute s’élargit aux flancs d’un corps plus large que la peau unie de son allure, sans changer de hauteur (#6485)', () => {
       const svg = pion('race-large-des-figures', [coupee]);
       const torse = poseDe(svg, COUPE.brute), jambes = poseDe(svg, COUPE.bruteJambes);
-      expect([...torse(FLANCS.brute.torse[0], -51), ...torse(FLANCS.brute.torse[1], -30)]).toEqual([CORPS_LARGE.torse[0], -51, CORPS_LARGE.torse[1], -30]);
-      expect([...jambes(FLANCS.brute.jambes[0], -30), ...jambes(FLANCS.brute.jambes[1], 0)]).toEqual([CORPS_LARGE.jambes[0], -30, CORPS_LARGE.jambes[1], 0]);
+      expect([...torse(FLANCS.brute.torse.min, -51), ...torse(FLANCS.brute.torse.max, -30)]).toEqual([CORPS_LARGE.torse.min, -51, CORPS_LARGE.torse.max, -30]);
+      expect([...jambes(FLANCS.brute.jambes.min, -30), ...jambes(FLANCS.brute.jambes.max, 0)]).toEqual([CORPS_LARGE.jambes.min, -30, CORPS_LARGE.jambes.max, 0]);
     });
 
     it('le point emblème d’une coupe d’allure suit la pose de son dessin, l’emblème à sa taille (#6485)', () => {
@@ -297,7 +297,7 @@ describe('figurines depuis l’apparence de l’hôte', () => {
       const RANGEE = '<g transform="translate(-18,-4) scale(.8)">';
       expect(pion(race('debout'), [auDos])).toContain(RANGEE);
       const [ex, hx] = [SQUELETTE.debout.epaule, SQUELETTE.debout.hanche], [eb, hb] = [SQUELETTE.brute.epaule, SQUELETTE.brute.hanche];
-      const [a0, b0, ay] = [FLANCS.debout.torse[0], FLANCS.brute.torse[0], (ex + hx) / 2];
+      const [a0, b0, ay] = [FLANCS.debout.torse.min, FLANCS.brute.torse.min, (ex + hx) / 2];
       const [, dx, dy] = new RegExp(`<g transform="translate\\((-?[\\d.]+),(-?[\\d.]+)\\)">${echappe(RANGEE)}`).exec(pion(race('brute'), [auDos])) ?? [];
       expect(+dx!, 'au flanc arrière de son torse').toBeCloseTo(b0 - a0, 2);
       expect(+dy!, 'à mi-hauteur de son torse').toBeCloseTo(eb + ((hb - eb) / (hx - ex)) * (ay - ex) - ay, 2);

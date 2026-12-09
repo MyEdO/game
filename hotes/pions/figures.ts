@@ -301,8 +301,9 @@ type Bras = readonly [manche: string, devant: string];
 /** Le bras `b`, chacune de ses deux couches enveloppée par `f`. */
 const chaque = (b: Bras, f: (s: string) => string): Bras => [f(b[0]), f(b[1])];
 
-/** L'arrière puis l'avant du tronc d'un corps au torse et aux jambes, au repère de la figurine. MyEdO/game#6485 */
-type Flancs = Readonly<Record<'torse' | 'jambes', readonly [number, number]>>;
+/** L'arrière (`min`) puis l'avant (`max`) du tronc d'un corps au torse et aux jambes, au repère de la figurine.
+ *  MyEdO/game#6485 */
+type Flancs = Readonly<Record<'torse' | 'jambes', Readonly<{ min: number; max: number }>>>;
 
 /** Le tronc dont une pose (`pose`) suit le squelette : le torse, les jambes, ou la largeur d'épaule. */
 type Tronc = keyof Flancs | 'epaule';
@@ -350,13 +351,13 @@ const BRUTE_D = 'M17,-53C24,-49 25.6,-38 22.6,-28L16.4,-29.4C18.4,-37 16.6,-44 1
 /** Les allures humanoïdes, chacune à son squelette et dans sa peau unie. */
 const CARRURES: Readonly<Record<Corps, Carrure>> = {
   debout: {
-    visage: [0, -62], hanche: -36, epaule: [10.5, -52.5], flancs: { torse: [-11.8, 11.9], jambes: [-9.4, 9.9] },
+    visage: [0, -62], hanche: -36, epaule: [10.5, -52.5], flancs: { torse: { min: -11.8, max: 11.9 }, jambes: { min: -9.4, max: 9.9 } },
     jambes: (g) => p(JAMBES, assombrir(g.peau, 0.8)),
     tronc: (g) => p(HAUT, g.peau) + trait('M-7,-46.4Q-3.4,-44 0,-46.4Q3.4,-44 7,-46.4M0,-46V-37', assombrir(g.peau, 0.7), 0.7),
     bras: (g, cote) => (cote === 1 ? allonge(g, 1, p(BRAS_D, g.manches), [13.6, -35, 2.4]) : allonge(g, -1, p(BRAS_G, g.manches), [-12.9, -33.6, 2.3])),
   },
   voute: {
-    visage: [5, -56], hanche: -26, epaule: [10, -48], flancs: { torse: [-13, 14.9], jambes: [-10.2, 11.4] },
+    visage: [5, -56], hanche: -26, epaule: [10, -48], flancs: { torse: { min: -13, max: 14.9 }, jambes: { min: -10.2, max: 11.4 } },
     jambes: (g) => p('M-9,-26L-11,-3V0H-1.6L-2.6,-3L-2,-24ZM2,-24L3,-3V0H12.4L11,-3L10,-26Z', assombrir(g.peau, 0.8)),
     tronc: (g) => p('M-11,-27C-15.6,-37 -12,-49 -3,-53C5,-56 13,-51 14.6,-43C15.8,-35 13,-29 11.4,-25L9,-19L6,-24L3,-18L0,-24L-3,-18.6L-6,-24.6L-9,-20Z', g.peau)
       + trait('M-4,-44l5,3M1,-36l4,2', '#000', 0.8, 'opacity=".3"'),
@@ -365,14 +366,14 @@ const CARRURES: Readonly<Record<Corps, Carrure>> = {
       : ['', '']),
   },
   brute: {
-    visage: [0, -58], hanche: -30, epaule: [15, -51], flancs: { torse: [-18.6, 18.6], jambes: [-12.5, 12.3] },
+    visage: [0, -58], hanche: -30, epaule: [15, -51], flancs: { torse: { min: -18.6, max: 18.6 }, jambes: { min: -12.5, max: 12.3 } },
     jambes: (g) => p('M-11.6,-30L-13,-3V0H-1.4L-2.6,-3L-1.6,-28ZM1.6,-28L2.4,-3V0H14L12.6,-3L11.6,-30Z', assombrir(g.peau, 0.72)),
     tronc: (g) => p('M-17,-53C-21,-45 -17,-37 -12.6,-32Q0,-29 12.6,-32C17,-37 21,-45 17,-53C10,-59.6 -10,-59.6 -17,-53Z', g.peau)
       + trait('M-10,-45Q-5,-42 0,-45Q5,-42 10,-45M0,-44.6V-33', assombrir(g.peau, 0.72), 0.8),
     bras: (g, cote) => (cote === 1 ? allonge(g, 1, p(BRUTE_D, g.manches), [19.6, -26.6, 3.6]) : allonge(g, -1, p(BRUTE_G, g.manches), [-19.6, -26.4, 3.5])),
   },
   os: {
-    visage: [0, -62], hanche: -32, epaule: [9, -54], flancs: { torse: [-9.5, 9.5], jambes: [-6.9, 7] },
+    visage: [0, -62], hanche: -32, epaule: [9, -54], flancs: { torse: { min: -9.5, max: 9.5 }, jambes: { min: -6.9, max: 7 } },
     jambes: (g) => cerne('M-4,-32L-5,-16L-4.4,-2M4,-32L5,-16L5.4,-2M-4.4,-1h4.6M5.4,-1h4.6', g.peau, 2.2),
     tronc: (g) => cerne('M0,-55V-35', g.peau, 2.2) + cerne('M-7,-51Q0,-53.8 7,-51M-7.6,-47Q0,-49.8 7.6,-47M-7,-43Q0,-45.8 7,-43M-5.6,-39Q0,-41.6 5.6,-39', g.peau, 1.5)
       + cerne('M-9,-54.4H9', g.peau, 2.2),
@@ -400,8 +401,8 @@ const flancsDuCorps = (g: Gabarit): Flancs => g.tete?.corps?.flancs ?? CARRURES[
  *  sur celle de l'allure de `g`. MyEdO/game#6485 */
 function pose(g: Gabarit, allure: Corps, tronc: Tronc): Pose {
   const de = CARRURES[allure], vers = CARRURES[g.corps];
-  const [a0, a1] = tronc === 'epaule' ? [-de.epaule[0], de.epaule[0]] : de.flancs[tronc];
-  const [b0, b1] = tronc === 'epaule' ? [-vers.epaule[0], vers.epaule[0]] : flancsDuCorps(g)[tronc];
+  const { min: a0, max: a1 } = tronc === 'epaule' ? { min: -de.epaule[0], max: de.epaule[0] } : de.flancs[tronc];
+  const { min: b0, max: b1 } = tronc === 'epaule' ? { min: -vers.epaule[0], max: vers.epaule[0] } : flancsDuCorps(g)[tronc];
   const [y0, y1, z0, z1] = tronc === 'jambes' ? [de.hanche, 0, vers.hanche, 0] : [de.epaule[1], de.hanche, vers.epaule[1], vers.hanche];
   const sx = (b1 - b0) / (a1 - a0), sy = (z1 - z0) / (y1 - y0);
   return [sx, b0 - sx * a0, sy, z0 - sy * y0];
@@ -426,7 +427,7 @@ const accroche = (g: Gabarit, accroche: { x: number; y: number }, s: string) => 
 function auDos(g: Gabarit): string {
   const rangees = g.rangees.filter(({ point }) => AU_DOS.has(point));
   const tir = [g.arme, ...rangees.map(({ arme }) => arme)];
-  return accroche(g, { x: ETALON.flancs.torse[0], y: (ETALON.epaule[1] + ETALON.hanche) / 2 }, rangees.map(({ arme: dessin, forme }, rang) => {
+  return accroche(g, { x: ETALON.flancs.torse.min, y: (ETALON.epaule[1] + ETALON.hanche) / 2 }, rangees.map(({ arme: dessin, forme }, rang) => {
     if (dessin === 'arc') return cerne('M-19,-71Q7,-52 17,-17', '#7a5230', 2.2);
     if (dessin === 'arbalete') return cerne('M-3,-41L-22,-30', HAMPE, 3) + cerne('M-16.6,-42Q-28.6,-33 -23.6,-20.6', '#3a3c42', 1.8) + trait('M-16.6,-42L-23.6,-20.6', '#e9dcc0', 0.6);
     return `<g transform="translate(${-18 - rang * 4},-4) scale(.8)">${arme({ ...g, arme: dessin, forme })}</g>`;
