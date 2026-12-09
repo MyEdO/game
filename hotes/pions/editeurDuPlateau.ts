@@ -24,7 +24,7 @@ import { dessinerLePlateau, type Plateau } from './plateau';
 type SessionDEdition = Parameters<typeof jouerDansLEdition>[0];
 
 /** Ce que la page donne à l'éditeur : les zones de l'éditeur qu'elle montre, dans leur ordre, les dessins de l'hôte,
- *  et ce qu'elle fait de la session après chaque geste retenu. */
+ *  et ce qu'elle fait de la session à l'ouverture et après chaque geste retenu. */
 export interface OptionsDeLEditeurDuPlateau {
   zones: readonly (keyof ZonesDeLEditeur)[];
   dessins: DessinsDeLHote;
@@ -47,8 +47,9 @@ const CHOISI = '#ffe2a6';
  *  redessiné quand son terrain change hors d'un geste du pointeur, et sa surcouche. Le pointeur sur le plateau joue
  *  `appui`, `glisse` à chaque case neuve bouton tenu, puis `relache`, même hors du plateau, au point que vise le losange
  *  de sol touché, la case d'un décor touché, ou sinon le plan du sol. Un jeu refusé (`ErreurDeGeste`) laisse la session
- *  telle quelle et, refusé par une règle (`regle`), dit sa raison ; un jeu retenu la remet à `quandEdite`. */
-export function monterLEditeurDuPlateau(racine: HTMLElement, depart: SessionDEdition, { zones, dessins, quandEdite }: OptionsDeLEditeurDuPlateau): void {
+ *  telle quelle et, refusé par une règle (`regle`), dit sa raison ; un jeu retenu la remet à `quandEdite`, comme
+ *  l'ouverture la session `depart`. Rend `jouer`, qui joue un jeu de la page par la même porte que les boutons. */
+export function monterLEditeurDuPlateau(racine: HTMLElement, depart: SessionDEdition, { zones, dessins, quandEdite }: OptionsDeLEditeurDuPlateau): { jouer: (jeu: object) => void } {
   racine.innerHTML = '<div data-editeur="refus"></div><div data-editeur="zones"></div><div class="plateau"></div>';
   const refusEl = racine.querySelector<HTMLElement>(':scope > [data-editeur="refus"]')!;
   const zonesEl = racine.querySelector<HTMLElement>(':scope > [data-editeur="zones"]')!;
@@ -125,6 +126,8 @@ export function monterLEditeurDuPlateau(racine: HTMLElement, depart: SessionDEdi
   });
   brancherLesElements(zonesEl, jouer);
   rendre();
+  quandEdite(s);
+  return { jouer };
 }
 
 /** La levée en pixels de la case (x, y) à la couche `z` du plateau `p` : sa hauteur à l'écran (`Plateau.centre`

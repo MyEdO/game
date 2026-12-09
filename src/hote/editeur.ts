@@ -29,6 +29,7 @@ import {
   type SorteDeRepere,
   capsDeLaPose,
   entiteDeLaSelection,
+  fautesDeLEntite,
   ficheEditee,
   ficheDePersonnage,
   fichesDePersonnage,
@@ -206,6 +207,7 @@ import { auChemin, estObjet } from '../lib/objet.mjs';
 import { bouton, choix, ligne, type Bouton, type Choix, type EsquisseDuPlan, type Formulaire, type Ligne, type Plan } from './elements';
 import { planDeLaCarte } from './ecran';
 import { elementsDuFormulaireTire, refusDeValeurDit, valeurDuFormulaire, type EcrivainDuFormulaire } from './formulaire';
+import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import { tableTotale } from '../lib/tableTotale';
 import { ErreurDeGeste, valider } from './partie';
 import { terrainDeLaScene, type TerrainEnVue } from './projection';
@@ -1600,10 +1602,13 @@ function inspecteurDeZone(s: SessionDEdition, zone: ZoneLue): (Choix | Ligne | B
   return [ligne('zone/poignee', t('ecran.editeur.zone.poignee')), ...propre, boutonDEdition('zone/supprimer', t('ecran.editeur.inspecteur.supprimer'), { geste: 'supprimer' })];
 }
 
+/** Pourquoi rien ne se colle dans la session `s` : la case pointée n'est pas sur la couche éditée ; `null` si elle l'est. */
+const refusHorsCouche = (s: SessionDEdition): string | null => (s.pointee?.z !== s.z ? t('ecran.editeur.coller.horsCouche') : null);
+
 /** Copier l'entité sélectionnée de la session `s`, la coller sur la case pointée, la dupliquer. */
 function presse(s: SessionDEdition): Bouton[] {
   const choisie = entiteDeLaSelection(sceneEditee(s), s.sel) ? null : t('ecran.editeur.presse.aucune');
-  const coller = !s.presse ? t('ecran.editeur.coller.vide') : s.pointee?.z !== s.z ? t('ecran.editeur.coller.horsCouche') : null;
+  const coller = !s.presse ? t('ecran.editeur.coller.vide') : refusHorsCouche(s);
   return [
     boutonDEdition('copier', t('ecran.editeur.copier'), { geste: 'copier' }, false, choisie),
     boutonDEdition('coller', t('ecran.editeur.coller'), { geste: 'coller' }, false, coller),
@@ -2638,7 +2643,9 @@ function estUnGesteDuPointeur(g: unknown): g is Extract<GesteDEdition, { point: 
 /** Le geste d'édition que joue `jeu` sur la session `s`, le même pour tous les hôtes : `{ type, args }`, le formulaire de
  *  l'inspecteur (`gesteDuFormulaire`), refusé en `validation` s'il n'est pas celui des zones, en `regle` de son refus
  *  (`refusDuFormulaire`) ; ou `{ edition }` : l'issue d'un enregistrement, d'un chargement de planche ou du chapitre
- *  attendu, refusée en `validation` hors de leur attente, un geste du pointeur, ou le geste d'un bouton des zones
+ *  attendu, refusée en `validation` hors de leur attente, un geste du pointeur, l'entité `entite` venue d'ailleurs à
+ *  coller (`{ geste: 'coller', entite }`), refusée en `regle` sans case pointée sur la couche (`refusHorsCouche`) ou de sa
+ *  première faute (`fautesDeLEntite`, dite par `refusDeValeurDit`), ou le geste d'un bouton des zones
  *  (`boutonDeLEdition`), refusé en `validation` sans lui, en `regle` de son refus. Une valeur que la session n'écrit pas
  *  (`refusDeLaValeurDit`) ou un nom, un identifiant qu'elle ne donne pas (`refusDuRenommage`) se refuse en `regle`. Les
  *  effets d'`enregistrer` et de `tester` restent à l'hôte qui les porte. #6548 */
@@ -2659,6 +2666,12 @@ export function gesteDuJeuDeLEdition(s: SessionDEdition, jeu: object): GesteDEdi
       const { book, ch } = edition;
       valider(s.source.chapitreEnAttente?.book === book && s.source.chapitreEnAttente.ch === ch, `editer : chapitre, ${book} ch.${ch} n’est pas le chapitre attendu`);
     }
+    else if (estObjet(edition) && edition.geste === 'coller' && 'entite' in edition && Object.keys(edition).length === 2) {
+      const horsCouche = refusHorsCouche(s);
+      if (horsCouche) throw new ErreurDeGeste('regle', horsCouche);
+      const [faute] = fautesDeLEntite(edition.entite, s.catalogue);
+      if (faute) throw new ErreurDeGeste('regle', refusDeValeurDit({ regle: faute.message }, faute.chemin));
+    }
     else if (!estUnGesteDuPointeur(edition)) {
       const b = boutonDeLEdition(zonesDeLEditeur(s), edition);
       valider(b, 'editer : edition, un geste du pointeur ({ geste: appui | glisse | relache, point: { case: { x, y }, f: { x, y } } }, la case en entiers), l’issue d’un enregistrement ({ geste: enregistrement, reussi }), celle d’un chargement de planche ({ geste: chargement, image: { largeur, hauteur } | null }), celle du chapitre attendu ({ geste: chapitre, book, ch, texte: texte | null }) ou le geste `{ edition }` d’un bouton des zones editeur.*');
@@ -2675,9 +2688,12 @@ export function gesteDuJeuDeLEdition(s: SessionDEdition, jeu: object): GesteDEdi
  *  `enregistrer` ni à `tester`. #6548 */
 export const jouerDansLEdition = (s: SessionDEdition, jeu: object): SessionDEdition => editer(s, gesteDuJeuDeLEdition(s, jeu));
 
-/** Le terrain de la scène en jeu d'une session (`terrainDeLaScene`), une fois par scène. */
-const terrainDeLaVue = memoByRef(terrainDeLaScene);
+/** Le terrain de la scène en jeu d'une session (`terrainDeLaScene`), une fois par scène et par catalogue. */
+const terrainDeLaVue = memoParIdentiteEtDeps<Scene, TerrainEnVue>(memoByRef);
 
-/** Le terrain de la scène éditée de la session `s`, telle qu'elle se joue (`vueDeLaScene`), tout en vue : le même objet
- *  tant que la scène ne change pas. #6548 */
-export const terrainDeLEdition = (s: SessionDEdition): TerrainEnVue => terrainDeLaVue(vueDeLaScene(s));
+/** Le terrain de la scène éditée de la session `s`, telle qu'elle se joue (`vueDeLaScene`), tout en vue sous le catalogue
+ *  de la session : le même objet tant que ni la scène ni le catalogue ne changent. #6548 */
+export const terrainDeLEdition = (s: SessionDEdition): TerrainEnVue => {
+  const scene = vueDeLaScene(s);
+  return terrainDeLaVue(scene, [s.catalogue], () => terrainDeLaScene(scene, s.catalogue));
+};
