@@ -1003,6 +1003,12 @@ describe('buildScene — validation FAIL-FAST des masses de bâtiment (#823)', (
       .toThrow(/sans .eaveSide. déclaré/);
   });
 
+  it('égout `cour` sur une emprise qui n’enclôt aucun vide → lève (#6530)', () => {
+    expect(() => buildScene(specWith([{ ...goodMass, profile: 'shed' as const, ridge: undefined, eaveSide: 'cour' as const }]), CAT))
+      .toThrow(/égout .cour. sans cour/);
+    expect(() => buildScene(specWith([{ ...goodMass, profile: 'shed' as const, ridge: undefined, eaveSide: 'S' as const }]), CAT)).not.toThrow();
+  });
+
   it('support de plancher — une case d’étage (z>0) posée sur du vide/de la terre nue → lève ; tolérée nommément = passe', () => {
     const spec = specWith([goodMass], {
       relief: [{ rect: [0, 0, 11, 11], height: 4, z: 1 }],

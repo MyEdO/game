@@ -345,7 +345,7 @@ export { fenetreDuJeu, type FenetreDuJeu, CLES_DE_FENETRE, GESTES_DE_LA_CREATION
 export { conversationEnVue, libelleDuTestAnnonce, type ConversationEnVue } from './dialogue';
 export { documentEnVue, type DocumentEnVue } from './campagne';
 export { swimTestLabel, type DocumentDeNaufrage } from './shipwreck';
-export { fenetreDuTesteur, stepInteraction } from './cascade';
+export { fenetreDesParticipants, stepInteraction } from './cascade';
 export type { ArmourPoints, Availability, CharKey, Combatant, ConditionInstance, ItemInstance, Main, ModLine, Trauma } from '../engine/types';
 export {
   attackTestOf,
@@ -445,6 +445,7 @@ export {
   OUVRAGES,
   PINCEAUX,
   PROFILS_DE_TOIT,
+  COTES_D_EGOUT,
   QUALITES_DE_REPOS,
   SORTES_D_OUVERTURE,
   groupesDuLieu,

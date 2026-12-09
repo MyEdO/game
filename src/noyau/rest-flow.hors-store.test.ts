@@ -170,6 +170,9 @@ describe('ouvrirLeRepos / choix par héros', () => {
     banc.getState().fenetreValider('repos');
     const cas = banc.getState().pendingCascade!;
     expect(cas.participants[0].kind).toBe('abri-de-fortune'); // l'abri de fortune ouvre la séquence
+    // LDB 12 l.187-200 : un Test de groupe, une étape et ses candidats, jamais une bande de rangées.
+    expect(cas.participants[0].participants).toBeUndefined();
+    expect(cas.participants[0].candidats?.map((c) => c.id)).toEqual(banc.getState().party.map((h) => h.id));
     // L'Exposition n'est insérée qu'à la validation de l'abri (dépendance) — absente avant.
     expect(cas.participants.some((s) => s.kind === 'exposition-nocturne')).toBe(false);
     const seen = walkCascadeAbriFails(); // abri raté → campement exposé

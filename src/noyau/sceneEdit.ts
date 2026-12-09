@@ -128,7 +128,7 @@ import {
   fauteNeuve,
 } from './edition/formulaire';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';
-import { buildingRoofMaterial } from './monde/buildings';
+import { buildingRoofMaterial, massFootprintCells } from './monde/buildings';
 import { sceneZoneTiles, zoneAreaTiles } from './monde/zones';
 import { tileKey, type Pt as ScenePt } from './monde/path';
 import { premiereCaseEnAnneaux, tientDebout } from './monde/combatGeometry';
@@ -2509,6 +2509,23 @@ function enclosedHolesOf(sheet: ReadonlySet<string>, w: number, h: number): Set<
     }
   return holes;
 }
+
+/** Les COURS de l'emprise `cells` : les cases qu'elle enclôt (`enclosedHolesOf`). Un appentis d'égout `cour`
+ *  (`BuildingMass.eaveSide`) descend vers elles. */
+export function coursDe(cells: ReadonlySet<string>): Set<string> {
+  let w = 0, h = 0;
+  for (const key of cells) {
+    const [x, y] = key.split(',').map(Number);
+    w = Math.max(w, x + 2);
+    h = Math.max(h, y + 2);
+  }
+  return enclosedHolesOf(cells, w, h);
+}
+
+/** La masse `mass` est-elle un appentis d'égout `cour` dont l'emprise n'enclôt aucune cour (`coursDe`) ? Sa nappe
+ *  resterait à plat : la donnée est refusée. */
+export const appentisDeCourSansCour = (mass: Pick<BuildingMass, 'profile' | 'eaveSide' | 'footprint'>): boolean =>
+  mass.profile === 'shed' && mass.eaveSide === 'cour' && !coursDe(massFootprintCells(mass.footprint)).size;
 
 /** Cases de VOLÉE qui DÉBOUCHENT à l'étage `z` — leurs marches montent du plancher de `z-1` jusqu'à
  *  celui de `z` (`stairFlightCells`, `planDefects.ts`). Vide dès qu'une des deux couches manque : un

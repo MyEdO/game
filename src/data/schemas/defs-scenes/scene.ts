@@ -448,8 +448,9 @@ export const roofProfileSchema = enumNomme({
   shed: 'Appentis (shed) — 1 pan',
   flat: 'Terrasse (flat) — plat',
 });
-/** Côté d'égout bas (OBLIGATOIRE pour `shed`, ignoré sinon). */
-export const eaveSideSchema = z.enum(['N', 'E', 'S', 'O']);
+/** Côté d'égout bas (OBLIGATOIRE pour `shed`, ignoré sinon) : un côté de l'emprise, ou `cour`, l'égout qui fait le
+ *  tour des cours que l'emprise enclôt (appentis de cloître : faîte au bord extérieur, noues aux angles). */
+export const eaveSideSchema = z.enum(['N', 'E', 'S', 'O', 'cour']);
 /**
  * Matière de COUVERTURE d'une masse : `ref('material')` sur la sous-liste `roof` de `materials.json` (une
  * matière de décor ou de relief posée sur un toit n'entre pas). La FORME DE SORTIE est DÉCLARÉE `{ id: string }`

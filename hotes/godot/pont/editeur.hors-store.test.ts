@@ -969,6 +969,7 @@ describe('l’éditeur de carte par le pont, l’architecture', () => {
     const appentis = presser(boutonDe(haute, 'masse/profil/shed'));
     expect(boutonDe(appentis, 'masse/egout/aucun').presse).toBe(true);
     expect(boutonDe(presser(boutonDe(appentis, 'masse/egout/S')), 'masse/egout/S').presse).toBe(true);
+    expect(boutonDe(presser(boutonDe(appentis, 'masse/egout/cour')), 'masse/egout/cour')).toMatchObject({ libelle: 'Cour', presse: true });
     const pente = inspecteur(appentis).find((el) => el.id === 'masse/pente');
     expect(inspecteur(presser(boutonDe(appentis, 'masse/pente/moins'))).find((el) => el.id === 'masse/pente')).not.toEqual(pente);
   });

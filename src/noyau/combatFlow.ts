@@ -388,7 +388,7 @@ import {
 } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { effectiveChar, bonus, bonusDe, forceDuPorteur } from '../engine/characteristics';
-import { testValue, soutienDetail, soutienDuMeneurEtendu, type SupportDetail, type TestDesigne } from '../engine/skills';
+import { testValue, soutienDuMeneurEtendu, type SupportDetail, type TestDesigne } from '../engine/skills';
 import { libelleDeSpecSource, refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
@@ -882,6 +882,7 @@ import {
   stepPrecision,
   stepPsych,
   stepSansPeur,
+  testeurDOffice,
   type ChoiceSpec,
   type TableSpec,
 } from './rollSeam';
@@ -9588,7 +9589,10 @@ export function jetDeRecharge(resolveTrapping: TrappingResolver, scene: Scene | 
   const w = present != null ? crewedFireWeapon(chargee, present, cat) : chargee;
   const equipage = (piece?.crewIds ?? []).map((id) => combatants.find((c) => c.id === id)).filter((c): c is Combatant => !!c);
   const teste = attackTestOf(porteur, w, 'distance', { cat });
-  const sout = soutienDetail(equipage, porteur, teste, porteur.pos ? (c) => !!c.pos && distanceDeContact(scene, porteur, c, cat) <= 1 : undefined, cat);
+  const sout = garanti(testeurDOffice({
+    membres: equipage, impose: porteur,
+    ...(porteur.pos ? { eligible: (c: Combatant) => !!c.pos && distanceDeContact(scene, porteur, c, cat) <= 1 } : {}),
+  }, teste, 'horsHote', cat), porteur.id, 'porteur de la recharge').support;
   const soutien = sout.count ? soutienDuMeneurEtendu(sout) : undefined;
   const skillValue = combatValue(porteur, 'distance', w, cat) + sout.bonus;
   const ligne = rollLine({ actor: porteur, difficulty: 'intermediaire', valeur: skillValue, soutien, combat: { kind: 'distance', weapon: w } }, cat);
