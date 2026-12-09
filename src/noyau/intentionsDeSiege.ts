@@ -117,9 +117,6 @@ const OUVERTURE_DES_FLUX = {
   fuiteDeVapeur: { interne: 'panne de vapeur : seaVoyageFlow.openSteamSave' },
   // Interlude : le choix `interlude.pratiquer`, au siège du héros (`CHOIX_DES_FENETRES`).
   activite: { parInvite: ['fenetreChoisir'] },
-  // Échoppe : le choix `marchand.marchander`, au siège du monde (`CHOIX_DES_FENETRES`).
-  marchandage: { parInvite: ['fenetreChoisir'] },
-  evaluation: { parInvite: ['evaluerLObjet'] },
   chansonDeMarin: { parInvite: ['chanterLaChanson'] },
 } as const;
 type FluxOuverts = keyof typeof OUVERTURE_DES_FLUX;

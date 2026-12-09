@@ -384,7 +384,7 @@ function prendreLOffreDuService(get: Get, set: Set, id: IdentiteDeLaPrise): void
     if (applique.length) get().ecrireAuJournal(applique);
     return;
   }
-  const opposition = { merchantNegotiator: marchand.negotiator, opposed: oppositionDuMarchand(rollMerchantOpposition(marchand.value, battleRng()), sens) };
+  const opposition = { merchantNegotiator: marchand.negotiator, opposed: oppositionDuMarchand(rollMerchantOpposition(marchand.value, battleRng()), t(sens === 'achat' ? 'cargo.leMarchand' : 'cargo.lAcheteur')) };
   const issue = sansMarchander(best.actor, t(SANS_MARCHANDER[sens]));
   const decision = decisionDeLaPrise(get(), id, sens, issue);
   const plein = garanti(decision.refus ? undefined : decision, id.offre, 'prise au prix écrit');

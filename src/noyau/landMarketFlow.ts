@@ -383,7 +383,7 @@ export function acheterALaHalle(get: Get, set: Set, porteurId: IdDePorteurDeCarg
     log(get, set, conclureLAchatALaHalle(get, set, achat, sansMarchandeur(t('cargo.sansMarchandeurPrixPlein'))));
     return;
   }
-  const meta = { ...achat, opposed: oppositionDuMarchand(rollMerchantOpposition(merchant, rng), 'achat') };
+  const meta = { ...achat, opposed: oppositionDuMarchand(rollMerchantOpposition(merchant, rng), t('cargo.leMarchand')) };
   const plein = decisionDAchatALaHalle(get(), achat, sansMarchander(best.actor, t('cargo.sansMarchanderPrixPlein')), cat);
   ouvrirLEtape(get, set, plein.refus ? marchandageDAchatALaHalle(get(), meta, cat)
     : etapeDAchat(LAND_BUY_CHOICE_KIND, best.actor, meta, plein), t('port.actionBuy'));
@@ -507,7 +507,7 @@ function ouvrirLeMarchandageDeVente(get: Get, set: Set, lotId: IdDeCargaison, se
     ouvrirLEtape(get, set, conclusionDeVenteALaHalle(get(), vente, sansMarchandeur(t('lm.sansMarchandeurVente')), undefined, cat), t('cargo.conclusionDeVente'));
     return;
   }
-  const opposition = { opposed: oppositionDuMarchand(rollMerchantOpposition(merchant, rng), 'vente') };
+  const opposition = { opposed: oppositionDuMarchand(rollMerchantOpposition(merchant, rng), t('cargo.lAcheteur')) };
   ouvrirLEtape(get, set, conclusionDeVenteALaHalle(get(), vente, sansMarchander(best.actor, t('cargo.sansMarchanderMiseAPrix')), opposition, cat), t('cargo.conclusionDeVente'));
 }
 

@@ -2644,6 +2644,23 @@
     }
   },
   {
+    "id": "marchand-marchandage",
+    "type": "stakes",
+    "label": "Marchandage",
+    "cascade": "combat",
+    "template": "Test opposé de Marchandage contre le marchand ou le vendeur. Vous l’emportez : le prix tourne de 10 % en votre faveur, de 10 % de plus sur un DR net stupéfiant, et de 10 % de plus avec le Talent Négociateur. Il l’emporte d’un DR net stupéfiant : le marchand se méfie de votre monnaie.",
+    "form": "descripteur",
+    "rule": {
+      "id": "marchandage",
+      "type": "skill"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 291,
+      "note": "LDB 59 l.43"
+    }
+  },
+  {
     "id": "marchand-contact-ragot",
     "type": "stakes",
     "label": "Contacts de Guilde à l’achat",

@@ -15,7 +15,6 @@ import { FLOW_VERBS, fluxAccepte, type FlowKey } from './flowVerbs';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
 import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
-import { t } from '../i18n';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { cleDeFixture } from './noyau.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -179,12 +178,11 @@ const FIXTURES: Partial<Record<FlowKey, Fix>> = {
   frenesie: { make: (win) => ({ battle: arena(), pendingFrenzy: { combatantId: 'A', result: win ? WIN : LOSE } }) },
   approche: { make: (win) => ({ battle: arena(), pendingApproach: { combatantId: 'A', test: testDeRegle('calme-d-approche', 'se-rapprocher'), result: win ? WIN : LOSE } }) },
   protection: { make: (win) => ({ battle: arena(), pendingWard: { attackerId: 'A', result: win ? WIN : LOSE } }) },
-  // ── Tests numériques « jet propre » (soin/rechargement/évaluation/corruption/activité/test) ──
+  // ── Tests numériques « jet propre » (soin/rechargement/corruption/activité/test) ──
   rechargement: { make: (win) => ({ battle: arena(), pendingReload: { actorId: 'A', skillValue: 40, difficulty: 'intermediaire', roll: win ? 8 : 95, target: 40, sl: drFixe(win ? 3 : -5), success: verdictFixe(win) } }) },
   mainEnsanglantee: { make: (win) => ({ battle: arena(), pendingHandGate: { attackerId: 'A', hand: 'main', ligne: { base: 40, mods: [], target: 60, difficulty: 'accessible' }, roll: win ? 8 : 95, target: 60, sl: drFixe(win ? 3 : -5), success: verdictFixe(win), pa: { attackerId: 'A', targetId: 'B', location: null, result: null }, title: 'Attaque', icon: 'action/attaquer' } }) },
   soins: { make: (win) => ({ battle: arena(), pendingHeal: { healerId: 'A', mode: 'first-aid', test: 'guerison', bandagesDe: null, skillValue: 40, difficulty: 'intermediaire', roll: win ? 8 : 95, target: 40, sl: drFixe(win ? 3 : -5), success: verdictFixe(win) } }) },
   chirurgie: { make: (win) => ({ battle: arena(), pendingSurgery: { healerId: 'A', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, roll: win ? 8 : 95, target: 40, sl: drFixe(win ? 3 : -5), success: verdictFixe(win) } }) },
-  evaluation: { make: (win) => ({ battle: arena(), pendingAppraise: { actorId: 'A', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, roll: win ? 8 : 95, target: 40, sl: drFixe(win ? 3 : -5), success: verdictFixe(win) } }) },
   corruption: { make: (win) => ({ battle: arena(), pendingCorruption: { heroId: 'A', nature: 'spirituelle', test: testDeRegle('influences-corruptrices', 'spirituelle'),  roll: win ? 8 : 95, target: 40, sl: drFixe(win ? 3 : -5), success: verdictFixe(win) } }) },
   test: {
     make: (win) => ({ battle: arena(), pendingTest: { sujet: TESTE_DE_TEST, actorId: 'A', skillValue: 40, difficulty: 'intermediaire', target: 40, requireSL: 0, roll: win ? 8 : 95, sl: drFixe(win ? 3 : -5), success: verdictFixe(win) } }),
@@ -195,9 +193,8 @@ const FIXTURES: Partial<Record<FlowKey, Fix>> = {
   fuiteDeVapeur: { make: (win) => ({ battle: arena(), pendingSteamSave: { actorId: 'A', skillValue: 40, difficulty: 'intermediaire', target: 40, scaldOps: [{ op: 'wounds', amount: 1, ignoreAP: true }], roll: win ? 8 : 95, sl: drFixe(win ? 3 : -5), success: verdictFixe(win) } }) },
   activite: { make: (win) => ({ battle: arena(), pendingActivity: { teste: TESTE_DE_TEST, heroId: 'A', kind: 'catalog', label: 'x', skillLabel: 'x', skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, mod: 0, roll: win ? 8 : 95, target: 40, sl: drFixe(win ? 3 : -5), success: verdictFixe(win) } }) },
   chansonDeMarin: { make: (win) => ({ battle: arena(), pendingShanty: { singerId: 'A', shantyId: 'x', result: win ? WIN : LOSE } }) },
-  // ── Opposés « joueur vs figé » avec re-résolution dédiée (récupération / marchandage) ──
+  // ── Opposé « joueur vs figé » avec re-résolution dédiée (récupération) ──
   recuperation: { jetPropre: (etat) => etat.pendingStateRecovery?.roll, make: (win) => ({ battle: arena(), pendingStateRecovery: { teste: TESTE_DE_TEST, actorId: 'A', skillValue: 40, difficulty: 'intermediaire', opposed: false, roll: win ? WIN : LOSE, netSL: win ? 3 : 0, success: verdictFixe(win) } }) },
-  marchandage: { make: (win) => ({ battle: arena(), pendingBargain: { playerId: 'A', playerSkill: 40, contrepartie: { kind: 'marchand', mode: 'achat', titre: t('out.bargainTitreAchat') }, opposant: { label: 'Marchand', valeur: 40 }, roll: win ? WIN : LOSE, merchantRoll: { roll: 50, target: 40, success: verdictFixe(false), sl: drFixe(-1), isDouble: false }, result: { winner: win ? 'attaquant' : 'defenseur', attackerWins: win, netSL: win ? 2 : -2 } } }) },
   // ── MULTI (participant/round/étape « A ») ──
   contreSort: { pid: 'A', plancherOppose: 2, make: (win) => ({
     battle: arena(),
@@ -256,7 +253,7 @@ beforeEach(() => {
 
 describe('Issue canonique (outcome) — la Chance est gatée par l’issue RÉELLE (failed dérivé == won)', () => {
   // Les 11 flux « à risque » (issues multi-valeurs : combiné/opposé/DR/jet-propre-vs-issue) DOIVENT être couverts.
-  const REQUIRED: readonly FlowKey[] = ['activite', 'attaque', 'defense', 'incantation', 'contreSort', 'opposition', 'recuperation', 'marchandage', 'desengagement', 'fuite', 'focalisation', 'cascadeEnBande'];
+  const REQUIRED: readonly FlowKey[] = ['activite', 'attaque', 'defense', 'incantation', 'contreSort', 'opposition', 'recuperation', 'desengagement', 'fuite', 'focalisation', 'cascadeEnBande'];
   it('couvre tous les flux à risque (multi-valeurs)', () => {
     const missing = REQUIRED.filter((p) => !(p in FIXTURES));
     expect(missing, 'flux à risque sans fixture').toEqual([]);

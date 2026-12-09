@@ -317,9 +317,7 @@ export interface HorsModalDef<K extends string = string> {
    *  fenêtre se classe à sa déclaration. `false` = un pending SANS surface devant le joueur — un
    *  geste armé qui attend son arrivée, une file que le système draine, une commande en souffrance. */
   tientLaMain: boolean;
-  /** Les flux de jet (`FLOW_VERBS`) que la fenêtre rend, comme `ModalDef.flux`. */
-  flux?: readonly FlowKey[];
-  /** Verbes du joueur que ni `flux` ni ses choix (`ChoixDesFenetres`) ne nomment — ce qu'un hôte nomme au joueur (`fenetreDuJeu`,
+  /** Verbes du joueur que ses choix (`ChoixDesFenetres`) ne nomment — ce qu'un hôte nomme au joueur (`fenetreDuJeu`,
    *  #2898). Leur routage reste celui de `netOwnership`. Une fenêtre qui ne tient pas la main n'en a pas :
    *  `fenetreDuJeu` ne la rend jamais. */
   verbes?: VerbesDeFenetre;
@@ -335,8 +333,6 @@ export interface HorsModalDef<K extends string = string> {
 export type IssueDeFenetre = 'validation' | 'sortie';
 
 export const HORS_MODAL = [
-  { key: 'marchandage', pendingKey: 'pendingBargain', tientLaMain: true, owner: (s) => s.pendingBargain?.playerId, flux: ['marchandage'] }, // Marchandage (écran Marché, billet de la carte du monde)
-  { key: 'evaluation', pendingKey: 'pendingAppraise', tientLaMain: true, owner: (s) => s.pendingAppraise?.actorId, flux: ['evaluation'] }, // Évaluation/Détection (écran Marché/Compendium)
   { key: 'butin', pendingKey: 'pendingLoot', tientLaMain: true, owner: () => '*', verbes: ['evaluerLObjet'], sortie: 'monde' }, // Butin hors victoire : chacun voit qui l'emporte
   { key: 'victoire', pendingKey: 'pendingVictory', tientLaMain: true, owner: () => '*', verbes: ['evaluerLObjet'], sortie: 'quorum', drive: 'sortie' }, // Écran de victoire : chaque siège se dit prêt, le quorum le ferme
   { key: 'viseeDeSiege', pendingKey: 'pendingSiegeAim', tientLaMain: true, owner: (s) => s.pendingSiegeAim?.gunnerId, verbes: ['cliquerLaCase'], sortie: 'proprietaire' }, // Placeur de case (ciblage carte, pas de modale) : le clic de case dépose l'impact

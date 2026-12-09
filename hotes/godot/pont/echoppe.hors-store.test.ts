@@ -8,7 +8,6 @@ import { departDeLaCarte, drainer, table, gestesDessines } from './pont.testkit'
 import type { Bouton, Element, Entite, Puce } from '../../../src/hote/elements';
 import type { Pont, Suite } from './pont';
 import { imposerLesD100 } from '../../../src/noyau/battleRng.testkit';
-import { rendreLaVue } from '../../texte/vue';
 import { giveTrappingSchema } from '../../../src/data/schemas/defs-scenes/effets';
 import { withBourseMoney } from '../../../src/engine/bourse';
 import { combattantDeTest } from '../../../src/engine/combattantDeTest.testkit';
@@ -87,46 +86,38 @@ describe('l’échoppe par le pont', () => {
   });
 });
 
-describe('le Marchandage joué par le pont', () => {
-  it.each(['achat', 'vente'] as const)('garde le seuil du marchand opaque après le dé et la relance (%s)', (sens) => {
+describe('le Marchandage joué par le pont (LDB 59 l.43 ; maquette `marchandage-avant-le-de`)', () => {
+  it.each(['achat', 'vente'] as const)('un testeur et le Soutien du groupe contre le seuil masqué du marchand, puis le prix (%s)', (sens) => {
     const { jouer } = echoppe();
+    imposerLesD100(29);
     let s = jouer({ type: 'fenetreChoisir', args: ['marchand', 'marchander', sens] });
-    const jet = (suite: Suite) => suite.vue.projection.jets.find((j) => j.flux === 'marchandage')!;
-    expect(jet(s).lignes).toMatchObject([
-      { id: 'joueur', etat: 'aJouer', cible: expect.any(Number), jet: null },
-      { id: 'marchand', etat: 'aJouer', cible: null, jet: null },
+    const jet = (suite: Suite) => suite.vue.projection.jets.find((j) => j.flux === 'cascade')!;
+    expect(s.vue.projection.fenetre?.cle, 'le Marchandage dans le bandeau de jet').toBe('cascade');
+    expect(jet(s), 'le marchand masqué, un seul testeur du côté des héros').toMatchObject({ sorte: 'oppose', lignes: [
+      { id: 'adversaire', etat: 'masque', cible: null, jet: null, reference: { genre: 'competence', id: 'marchandage' } },
+      { genre: 'test', qui: expect.any(String), etat: 'aJouer', cible: expect.any(Number), jet: null, reference: { genre: 'competence', id: 'marchandage' } },
+    ] });
+    const testeur = jet(s).lignes[1];
+    if (testeur.genre !== 'test') throw new Error('le testeur jette un Test');
+    const soutien = testeur.mods?.find((m) => m.ref?.id === 'soutien');
+    expect(soutien?.by?.map((b) => b.id), 'le Soutien du groupe, porté par les autres héros').toEqual(expect.arrayContaining([expect.any(String)]));
+    expect(soutien?.by?.map((b) => b.id)).not.toContain(testeur.qui);
+    expect(s.vue.zones['fenetre.corps'].filter((e) => e.type === 'jet'), 'le seuil du marchand caché avant le dé').toMatchObject([
+      { cible: null, resultat: 'jet caché' },
+      { combattant: testeur.qui, cible: '≤ ' + testeur.cible, resultat: null },
     ]);
-    const [joueur] = jet(s).lignes.filter((l) => l.genre === 'test');
-    expect(s.vue.zones['fenetre.corps'].filter((e) => e.type === 'jet')).toMatchObject([
-      { cible: '≤ ' + joueur.cible, resultat: null },
-      { cible: null, resultat: null },
-    ]);
-    imposerLesD100(99, 29, 5);
-    s = jouer({ type: 'jetLancer', args: ['marchandage'] });
-    expect(jet(s).lignes[0]).toMatchObject({ cible: joueur.cible });
-    const verifier = (suite: Suite) => {
-      const j = jet(suite);
-      const [porteur, marchand] = j.lignes;
-      expect(marchand).toMatchObject({ genre: 'test', cible: null, jet: { d100: 29 } });
-      expect(suite.vue.zones['fenetre.corps'].filter((e) => e.type === 'jet' && e.resultat === '29')).toEqual([
-        expect.objectContaining({ cible: null, resultat: '29', detail: null, modificateurs: [] }),
-      ]);
-      expect(JSON.stringify(suite)).not.toMatch(/"cible":"≤ 45"|"cible":45,"jet":\{"d100":29/);
-      const ligne = rendreLaVue(suite.vue.projection).find((l) => l.startsWith('jet marchandage :'));
-      expect(ligne).toContain('29/');
-      expect(ligne).not.toContain('29/45');
-      expect(j).toMatchObject({ sorte: 'oppose', oppose: { drNet: expect.any(Number) } });
-      expect(porteur).toMatchObject({ id: expect.any(String), etat: 'revele', reference: { genre: 'competence', id: 'marchandage' } });
-      expect(marchand).toMatchObject({ id: expect.any(String), etat: 'revele', jet: { dr: expect.any(Number), verdict: 'reussite' } });
-      return marchand;
-    };
-    const marchand = verifier(s);
-    expect(jet(s).lignes[0].jet).toMatchObject({ d100: 99, verdict: 'echec' });
-    s = jouer({ type: 'jetRelancer', args: ['marchandage'] });
-    expect(verifier(s)).toEqual(marchand);
-    expect(jet(s).lignes[0].jet).toMatchObject({ d100: 5, verdict: 'reussite' });
-    s = jouer({ type: 'jetValider', args: ['marchandage'] });
-    expect(s.vue.projection.jets.some((j) => j.flux === 'marchandage')).toBe(false);
+    const gestes = gestesDessines(s.vue).filter((g): g is Bouton => g.type === 'bouton');
+    expect(gestes.map((g) => g.libelle), 'lancer, ou forcer la réussite').toEqual(expect.arrayContaining(['Lancer', 'Résilience']));
+    imposerLesD100(5);
+    s = jouer(gestes.find((g) => g.libelle === 'Lancer')!.jeu);
+    expect(jet(s), 'les deux camps jetés, le DR net').toMatchObject({ sorte: 'oppose', oppose: { drNet: expect.any(Number) }, lignes: [
+      { id: 'adversaire', etat: 'revele', jet: { d100: 29 } },
+      { qui: testeur.qui, etat: 'revele', jet: { d100: 5, verdict: 'reussite' } },
+    ] });
+    expect(jet(s).lignes[1].consequences, 'le prix que la validation appliquera').toEqual([expect.objectContaining({ genre: 'prix', qui: testeur.qui, detail: expect.objectContaining({ sens }) })]);
+    s = jouer({ type: 'jetValider', args: ['cascade'] });
+    if (s.vue.projection.fenetre?.cle === 'cascade') s = jouer({ type: 'fenetreFermer', args: ['cascade'] });
+    expect(s.vue.projection.fenetre?.cle, 'l’échoppe reprend la main').toBe('marchand');
   });
 });
 

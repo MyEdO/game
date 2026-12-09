@@ -35,7 +35,7 @@ import { t } from '../i18n';
 import { fromBrass, toBrass } from '../engine/money';
 import type { LootGear } from '../noyau/pendings';
 import { tableTotale } from '../lib/tableTotale';
-import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { lesDesA } from '../noyau/battleRng.testkit';
 
 const ENTREES = { graine: 12, regles: {}, cadence: 'auto', desFixes: false } as const;
 const TAILLE = 4;
@@ -271,12 +271,13 @@ describe('#5204 — la Détection d’artefact d’une ligne de butin des vaincu
     expect(checkBattleOver(banc.getState, banc.setState)).toBe(true);
     return banc;
   }
-  /** La ligne que la Détection réussie (DR 2) de l'objet `uid` écrit au journal du banc. */
+  /** La ligne que la Détection réussie (d100 5) de l'objet `uid` écrit au journal du banc, celui du combat tant qu'il est ouvert. */
   function detecter(banc: ReturnType<typeof ouvrirLeBanc>, uid: string): string {
     banc.getState().evaluerLObjet(uid, 'detection');
-    banc.setState({ pendingAppraise: { ...banc.getState().pendingAppraise!, roll: 5, success: verdictFixe(true), sl: drFixe(2) } });
-    banc.getState().jetValider('evaluation');
-    return texteRedige(banc.getState().journal.slice(-1)[0]);
+    lesDesA(1, 5, () => banc.getState().jetLancer('cascade'));
+    banc.getState().jetValider('cascade');
+    const { battle, journal } = banc.getState();
+    return texteRedige((battle ? battle.log.map((e) => e.entree) : journal).slice(-1)[0]);
   }
 
   it('un objet à la magie connue : la ligne du vaincu dit la même aura que l’objet porté', () => {

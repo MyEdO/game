@@ -372,7 +372,7 @@ export function acheterAuPort(get: Get, set: Set, porteurId: IdDePorteurDeCargai
   // MDG 15 l.339-341 ; #3002
   const sellerDR = buySellerDR(partial, offer.surplus, catalogue);
   const aT = bumpSL(rollMerchantOpposition(merchant.value, battleRng()), sellerDR);
-  const meta = { ...achat, merchantNegotiator: merchant.negotiator, drDuVendeur: sellerDR, opposed: oppositionDuMarchand(aT, 'achat') };
+  const meta = { ...achat, merchantNegotiator: merchant.negotiator, drDuVendeur: sellerDR, opposed: oppositionDuMarchand(aT, t('cargo.leMarchand')) };
   const plein = decisionDAchatAuPort(get(), achat, sansMarchander(best.actor, t('cargo.sansMarchanderPrixPlein')));
   ouvrirLEtape(get, set, plein.refus ? marchandageDAchatAuPort(get(), meta)
     : etapeDAchat(PORT_BUY_CHOICE_KIND, best.actor, meta, plein), t('port.actionBuy'));
@@ -470,7 +470,7 @@ function openPortSellBargainStep(get: Get, set: Set, lotId: IdDeCargaison, sellE
   }
   const sellerDR = sellChance(st.port, lot.cargoId, vessel.lastVoyageMilles ?? 0, catalogue).drDuVendeur;
   const aT = rollMerchantOpposition(merchant.value, battleRng());
-  const opposition = { merchantNegotiator: merchant.negotiator, drDuVendeur: sellerDR, opposed: oppositionDuMarchand(aT, 'vente', sellerDR) };
+  const opposition = { merchantNegotiator: merchant.negotiator, drDuVendeur: sellerDR, opposed: oppositionDuMarchand(aT, t('cargo.lAcheteur'), sellerDR) };
   ouvrirLEtape(get, set, conclusionDeVenteAuPort(get(), vente, sansMarchander(best.actor, t('cargo.sansMarchanderPrixDOffre')), opposition), t('cargo.conclusionDeVente'));
 }
 

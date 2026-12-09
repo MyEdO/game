@@ -1,7 +1,11 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { acheterAuMarche, deDuMarchandeur, marchander, marchanderEtLire, ouvrirLeMarchandageDeVente } from './cargaison.testkit';
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { imposerLesD100, lesDesA } from './battleRng.testkit';
+import {
+  acheterAuMarche, deDuMarchandeur, etapeCourante, marchander, marchanderChezLeMarchand, marchanderEtLire, ouvrirLeMarchandageDeVente, validerLeMarchandage,
+} from './cargaison.testkit';
+import { describe, it, expect, beforeEach } from 'vitest';
+import { lesDesA } from './battleRng.testkit';
+import { ouvrirMarchandage } from './merchantFlow';
+import { fixtureText } from '../i18n/fixtureText';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
@@ -172,53 +176,64 @@ describe('Marchandage TERRESTRE soutenu : la Compétence nue départage (MSRC 13
   });
 });
 
-// ── Marchand AMBULANT (LDB 59 l.43) : flux `marchandage` de `rollFlowSpecs` ──────────────────────────
+// ── Marchand AMBULANT et billet (LDB 59 l.43 ; EDO 01 l.142) : l'étape de Marchandage de la cascade ─────────────
 
-/** Marchandage de l'armurier ambulant (Marchandage 45) ouvert sur un groupe donné. */
+/** L'armurier ambulant (Marchandage 45) ouvert sur un groupe donné. */
 function setupAmbulant(party: Combatant[]): void {
   const sc = emptyScene('scene-test', 4, 4); sc.id = 'm';
   sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville' } } as never);
-  set({ party, scene: sc, merchant: null, merchantStocks: {}, journal: [], pendingCascade: null, pendingBargain: null } as never);
+  set({ party, scene: sc, merchant: null, merchantStocks: {}, journal: [], pendingCascade: null } as never);
   get().ouvrirLeMarchand('pnj');
-}
-
-/** Meneur nu à 40 + 1 soutien (+10, fondu à 50) face à l'armurier à 45, DR ÉGAL des deux côtés. */
-function marchanderEgalite(): void {
-  const { leader, helper } = pairAvecSoutien(40);
-  setupAmbulant([leader, helper]);
-  get().fenetreChoisir('marchand', 'marchander', 'achat');
-  imposerLesD100(30, 20); // joueur 30 sur cible 50 → DR 2 ; marchand 20 sur cible 45 → DR 2
-  get().jetLancer('marchandage');
 }
 
 describe('Marchandage AMBULANT soutenu : le Soutien ne départage pas (LDB 12 l.160 / l.189-190)', () => {
   beforeEach(() => setRule('test-bandes-auto', 'off'));
-  afterEach(() => { vi.restoreAllMocks(); });
 
-  it('CÂBLAGE : `marchand.marchander` fond le Soutien dans `playerSkill` et en porte le détail (`support`)', () => {
+  it('CÂBLAGE : l’étape pose la Compétence NUE du jeteur en `step.base`, le Soutien en ligne de mod, le marchand à sa valeur nue', () => {
     const { leader, helper } = pairAvecSoutien(40);
     setupAmbulant([leader, helper]);
-    get().fenetreChoisir('marchand', 'marchander', 'achat');
-    const pb = get().pendingBargain!;
-    expect(pb.support?.bonus).toBe(10); // 1 soutien éligible (l.189-190)
-    expect(pb.playerSkill).toBe(50); // 40 (Compétence) + 10 (Soutien) — FONDU par la porte du Test de groupe
-    expect(pb.opposant.valeur).toBe(45); // armurier.bargainSkill
+    const etape = marchanderChezLeMarchand(get, 'achat', 20);
+    expect(etape.kind).toBe('marchand-marchandage');
+    expect(etape.actorId).toBe(leader.id);
+    expect(etape.base).toBe(40);
+    expect(etape.mods?.[0]).toMatchObject({ ref: RULE_REF.soutien, value: 10 });
+    expect(etape.target).toBe(50);
+    expect(etape.meta?.opposed?.aT.base).toBe(45); // armurier.bargainSkill
   });
 
-  it('DR égal : la Compétence NUE (40) perd contre le marchand (45) — la valeur SOUTENUE (50) ne vole pas la victoire', () => {
-    marchanderEgalite();
-    const pb = get().pendingBargain!;
-    expect([pb.roll!.roll, pb.merchantRoll!.roll]).toEqual([30, 20]); // dés imposés
-    expect(pb.roll!.sl).toBe(pb.merchantRoll!.sl); // sans égalité de DR, le départage ne se voit pas
-    expect(pb.roll!.target).toBe(50); // le Soutien reste un MODIFICATEUR du Test (l.189-190)
-    expect(pb.roll!.base).toBe(40); // …mais la grandeur qui départage est la Compétence NUE (l.160)
-    expect(pb.result!.decidedBy).toBe('valeur');
-    expect(pb.result!.attackerWins).toBe(false);
+  it('DR égal : la Compétence NUE (40) perd contre le marchand (45), la valeur SOUTENUE (50) ne vole pas la victoire — la visite ne porte aucune remise', () => {
+    const { leader, helper } = pairAvecSoutien(40);
+    setupAmbulant([leader, helper]);
+    const etape = marchanderChezLeMarchand(get, 'achat', 20);
+    expect(validerLeMarchandage(get, () => banc.reprendreLesEnAttente(), deDuMarchandeur(etape))).not.toContainEqual(expect.objectContaining({ sorte: 'fait' }));
+    expect(get().merchant!.bargainBuy).toMatchObject({ won: false });
+  });
+});
+
+describe('C1 — les joueurs retiennent les marchandeurs du billet : le plus fort jette, les autres soutiennent (LDB 12 l.189, l.195)', () => {
+  beforeEach(() => setRule('test-bandes-auto', 'off'));
+
+  /** Aldric (Marchandage 45) et Greta (Marchandage 30, une Augmentation) devant le vendeur d'un billet ; rend l'étape. */
+  function aldricEtGreta() {
+    const [aldric, greta] = tousLesHerosDeScenario(idsDeTest);
+    tuneSkill(aldric, 'marchandage', 45);
+    tuneSkill(greta, 'marchandage', 30);
+    expect(greta.skills.find((x) => x.id === 'marchandage')!.advances).toBeGreaterThan(0);
+    set({ party: [aldric, greta], scene, battle: null, journal: [], pendingCascade: null } as never);
+    ouvrirMarchandage(get, set, { kind: 'billet', routeId: 'r', vehicule: 'diligence', depuis: 'A', titre: fixtureText('Billet') }, { label: fixtureText('Vendeur'), valeur: 40 }, get().party);
+    return { aldric, greta, etape: () => etapeCourante(get) };
+  }
+
+  it('les deux retenus : Aldric jette, à +10 de Soutien', () => {
+    const { aldric, greta, etape } = aldricEtGreta();
+    get().jetRegler('cascade', 'participants', [aldric.id, greta.id], etape().id);
+    expect(etape()).toMatchObject({ actorId: aldric.id, base: 45, target: 55, support: { ids: [greta.id], bonus: 10 } });
   });
 
-  it('CONSÉQUENCE : le marchandage conclu est PERDU — la visite ne porte aucune remise', () => {
-    marchanderEgalite();
-    get().jetValider('marchandage');
-    expect(get().merchant!.bargainBuy!.won).toBe(false);
+  it('Greta retenue seule : elle jette, sans Soutien', () => {
+    const { greta, etape } = aldricEtGreta();
+    get().jetRegler('cascade', 'participants', [greta.id], etape().id);
+    expect(etape()).toMatchObject({ actorId: greta.id, base: 30, target: 30 });
+    expect(etape().support?.ids ?? []).toEqual([]);
   });
 });

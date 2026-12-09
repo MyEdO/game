@@ -152,7 +152,7 @@ localisations) ; critique « Coup percutant » verbatim de `src/data/criticals.j
 ## fin-victoire (F1)
 - Validée sur pièce par l'utilisateur le 2026-12-06 (https://github.com/MyEdO/game/issues/5742#issuecomment-7457195974) :
   sous la bannière « Victoire », l'Expérience de chaque membre et l'argent réparti entre les bourses en une phrase ; le
-  bandeau du bas, ruban « Butin », rend ce que porte `PendingVictory` (`src/noyau/pendings.ts:111-127`) en trois places :
+  bandeau du bas, ruban « Butin », rend ce que porte `PendingVictory` (`src/noyau/pendings.ts:110-127`) en trois places :
   les pertes (un membre touché par ligne : mort, hors de combat, séquelle), les vaincus groupés, le butin ligne par
   ligne avec son destinataire (`listeAChoisir`, chaque membre et sa charge) ; pertes et butin défilent, de 4 à 15
   membres.
@@ -364,7 +364,7 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
   l'aire du tir suit la case survolée, son centre plus marqué.
 - Verbes : la case, `cliquerLaCase` ; « Annuler », `fenetreFermer('viseeDeSiege')`.
 - Réfs : AA 10 l.169, l.171 (catapulte, mortier : tir indirect) ; `src/noyau/combatSlice.ts:1024-1031`, `:2602`,
-  `src/noyau/modalArbiter.ts:345`, `src/noyau/combatFlow.ts:5949` ; `fenetre.viseeDeSiege`, `consigne.poseDeLaZone`,
+  `src/noyau/modalArbiter.ts:340`, `src/noyau/combatFlow.ts:5949` ; `fenetre.viseeDeSiege`, `consigne.poseDeLaZone`,
   `verbe.viseeDeSiege.fermer` (`src/i18n/messages/fr.ts:484`, `fr.ts:4454`, `fr.ts:372`).
 - À valider : le gabarit de `seconde-frappe` (consigne et un geste de sortie, aucune plaque pleine) ; aire d'une case
   de rayon, exemple (le noyau la lit à l'arme, `siegeBlastRadiusTiles`) ; mortier dessiné pour l'image.

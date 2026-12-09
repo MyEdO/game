@@ -48,8 +48,6 @@ import type {
   PendingSteamSave,
   PendingReload,
   PendingStateRecovery,
-  PendingBargain,
-  PendingAppraise,
   PendingAttack,
   PendingHandGate,
   PendingSiegeAim,
@@ -783,8 +781,6 @@ export interface EtatDeJeu {
    *  la MÊME bande de fin de combat) y ferait sinon tomber tous les suivants sur le repli auto-résolu :
    *  un Test RAW roulé en silence. Vidée un à un par `releaseCorruptionSlot` (`corruptionFlow`). */
   corruptionQueue: PendingCorruption[];
-  pendingBargain: PendingBargain | null;
-  pendingAppraise: PendingAppraise | null;
   pendingAttack: PendingAttack | null;
   /** Test de Dextérité PAR ACTION de « Main ensanglantée » (AA 07 l.117) — interposé AVANT l'attaque quand
    *  l'arme employée est tenue dans une main gatée (`attackHandGate`). Modale influençable, calque `reload`. */

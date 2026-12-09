@@ -56,12 +56,13 @@ export function etapeDeMarchandage(
   }, cat), kind, 'étape de Marchandage');
 }
 
-/** L'opposition du marchand, à l'achat, ou de l'acheteur, à la vente, figée à l'ouverture de l'étape : son jet `aT`,
- *  et `drDuGroupe` ajouté au DR du groupe. MSRC 13 l.127, l.158 ; MDG 15 l.385-397 */
-export function oppositionDuMarchand(aT: TestResult, sens: SensDuPrix, drDuGroupe = 0): OpposedFreeze {
+/** L'opposition de l'opposant `nom` d'un Marchandage (le marchand, l'acheteur, le vendeur d'un billet), figée à
+ *  l'ouverture de l'étape : son jet `aT`, et `drDuGroupe` ajouté au DR du groupe. MSRC 13 l.127, l.158 ;
+ *  MDG 15 l.385-397 ; LDB 59 l.43 */
+export function oppositionDuMarchand(aT: TestResult, nom: PlayerText, drDuGroupe = 0): OpposedFreeze {
   return {
     aT,
-    attackerName: t(sens === 'achat' ? 'cargo.leMarchand' : 'cargo.lAcheteur'),
+    attackerName: nom,
     test: MARCHANDAGE,
     difficulty: 'intermediaire',
     ...(drDuGroupe ? { bonusSL: drDuGroupe } : {}),
@@ -77,7 +78,8 @@ export interface IssueDuNegoce {
   ligne?: PlayerText;
 }
 
-const VAINQUEUR_DU_GROUPE: Readonly<Record<VainqueurOppose, VainqueurOppose>> = { attaquant: 'defenseur', defenseur: 'attaquant', egalite: 'egalite' };
+/** Le vainqueur d'un Marchandage vu du groupe, qui défend contre le jet figé de l'opposant. LDB 12 l.160 */
+export const VAINQUEUR_DU_GROUPE: Readonly<Record<VainqueurOppose, VainqueurOppose>> = { attaquant: 'defenseur', defenseur: 'attaquant', egalite: 'egalite' };
 
 /** L'issue du Marchandage de l'étape jetée `step`, le groupe défendant contre le jet figé de son `meta.opposed` ;
  *  `marchandNegociateur` : le marchand porte le Talent Négociateur. LDB 12 l.160 ; MSRC 13 l.127, l.158 */

@@ -90,7 +90,7 @@ bandeau de jet opposé est celui du combat.
 - Le jet résolu : dés et DR des deux camps, « DR net +4 », « Gagné (−10 % à l'achat) », prix barré et prix marchandé
   (2 CO 15/– vers 2 CO 9/– 6 sc), ligne « Marchandage gagné −10 % » ajoutée au compte de la page.
 - Les parts des bourses suivent le prix marchandé. Suites : les réserves, « Conclure », « Relancer » et « Résilience »
-  fermées sur une réussite, « Chance : +1 DR », « Pacte », « Refuser le marché » (`src/noyau/merchantFlow.ts:1021`,
+  fermées sur une réussite, « Chance : +1 DR », « Pacte », « Refuser le marché » (`src/noyau/merchantFlow.ts:1024`,
   `:667-676`).
 - RAW : LDB 59 l.43 ; MSRC 13 l.127, l.158 ; MDG 15 l.385.
 - Code de la cargaison : le Marchandage est facultatif. À l'achat, une étape de choix « Marchander » / « Acheter à

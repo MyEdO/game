@@ -32,7 +32,7 @@ export interface Fenetre { nom: string; cle: string; gestes: readonly GesteDuJeu
 
 /** Le flux de jet `cle` désigne-t-il ses rangées par leur id (flux multi : premier argument `pid`) ? */
 const fluxAPid = (cle: FlowKey): boolean => FLOW_VERBS[cle].kind === 'multi';
-const multi = (def: ModalDef | HorsModalDef): boolean => (def.flux ?? []).some(fluxAPid);
+const multi = (def: ModalDef): boolean => (def.flux ?? []).some(fluxAPid);
 
 /** Les modales hors de la cascade, et la clé de la cascade (politique `partial`). */
 export const MODALES = (MODAL_DEFS as readonly ModalDef[]).filter((d) => d.auto.mode !== 'partial');
@@ -40,7 +40,7 @@ const CASCADE = (MODAL_DEFS as readonly ModalDef[]).find((d) => d.auto.mode === 
 /** Chaque fenêtre que `fenetreDuJeu` peut rendre, le `pid` d'une interaction lu sur l'étape témoin à rangées `temoin`. */
 export const fenetresDuJeu = (temoin: CascadeStep): readonly Fenetre[] => [
   ...MODALES.map((d) => ({ nom: `modale ${d.key}`, cle: d.key, gestes: gestesDeLaFenetre(d), declaree: d.verbes, pid: !multi(d) || !!d.rangees })),
-  ...(HORS_MODAL as readonly HorsModalDef[]).filter((d) => d.tientLaMain).map((d) => ({ nom: `hors modale ${d.key}`, cle: d.key, gestes: gestesDeLaFenetre(d), declaree: d.verbes, pid: !multi(d) })),
+  ...(HORS_MODAL as readonly HorsModalDef[]).filter((d) => d.tientLaMain).map((d) => ({ nom: `hors modale ${d.key}`, cle: d.key, gestes: gestesDeLaFenetre(d), declaree: d.verbes, pid: true })),
   ...SURFACES_A_ISSUE.map((d) => ({ nom: `surface ${d.key}`, cle: d.key, gestes: gestesDeLaSurface(d), pid: true })),
   ...(Object.keys(JET_AUTO) as (keyof typeof JET_AUTO)[]).flatMap((jet) => {
     const { flux, rangees, reactives = [] } = FENETRE_DU_JET[jet];
