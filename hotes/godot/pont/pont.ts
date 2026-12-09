@@ -137,7 +137,6 @@ import {
   type VisionDuMonde,
   projetEdite,
   entreesDesFiches,
-  refusDuRenommage,
   paquetDisqueDuJeu,
   ligneDeTexte,
   type Livre,
@@ -190,17 +189,11 @@ import { type Appel, type GesteDuRoster, type PanneauDeLHote } from '../../../sr
 import { boutonDeLaCreation } from '../../../src/hote/creation';
 import { lignesSuivantes, panneauApres, panneauDesEvenements, type HoteDuPanneau, type PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import {
-  boutonDeLEdition,
   calqueAffiche,
   cheminDeLaPlanche,
-  estLIssueDUnChargement,
   estLIssueDUnChapitre,
-  gesteDuFormulaire,
-  estLIssueDUnEnregistrement,
-  estUnGesteDuPointeur,
+  gesteDuJeuDeLEdition,
   memoireDesCalques,
-  refusDeLaValeurDit,
-  refusDuFormulaire,
   surcoucheDeLEdition,
   zonesDeLEditeur,
 } from '../../../src/hote/editeur';
@@ -2169,26 +2162,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       } else {
         valider(edition !== null, 'editer : aucune carte ouverte, editer { ouvrir } d’abord');
         const s = edition!.session;
-        const nomme = 'type' in e ? gesteDuFormulaire(zonesDeLEditeur(s), e) : undefined;
-        if ('type' in e) {
-          valider(nomme, 'editer : un formulaire des zones editeur.*, { type: nommer | identifier | decrire | drapeau, args: [texte] } ou { type: valeur, args: [porteur, chemin, valeur?] }');
-          const refuse = refusDuFormulaire(zonesDeLEditeur(s), e.type);
-          if (refuse) throw new ErreurDeGeste('regle', refuse);
-        }
-        else if (estLIssueDUnEnregistrement(e.edition)) valider(s.depot?.enCours, 'editer : aucun enregistrement en cours');
-        else if (estLIssueDUnChargement(e.edition)) valider(s.chargement, 'editer : aucun chargement de planche en cours');
-        else if (estLIssueDUnChapitre(e.edition)) {
-          const { book, ch } = e.edition;
-          valider(s.source.chapitreEnAttente?.book === book && s.source.chapitreEnAttente.ch === ch, `editer : chapitre, ${book} ch.${ch} n’est pas le chapitre attendu`);
-        }
-        else if (!estUnGesteDuPointeur(e.edition)) {
-          const b = boutonDeLEdition(zonesDeLEditeur(s), e.edition);
-          valider(b, 'editer : edition, un geste du pointeur ({ geste: appui | glisse | relache, point: { case: { x, y }, f: { x, y } } }, la case en entiers), l’issue d’un enregistrement ({ geste: enregistrement, reussi }), celle d’un chargement de planche ({ geste: chargement, image: { largeur, hauteur } | null }), celle du chapitre attendu ({ geste: chapitre, book, ch, texte: texte | null }) ou le geste `{ edition }` d’un bouton des zones editeur.*');
-          if (b!.refus) throw new ErreurDeGeste('regle', b!.refus);
-        }
-        const geste = nomme ?? (e.edition as GesteDEdition);
-        const refusDeValeur = geste.geste === 'valeur' ? refusDeLaValeurDit(s, geste) : geste.geste === 'nommer' || geste.geste === 'identifier' ? refusDuRenommage(s, geste) : null;
-        if (refusDeValeur) throw new ErreurDeGeste('regle', refusDeValeur);
+        const geste = gesteDuJeuDeLEdition(s, e);
         if (geste.geste === 'enregistrer') {
           const passe = texteAEnregistrer(s);
           if (!passe.ok) throw new ErreurDeGeste('regle', passe.refus);

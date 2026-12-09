@@ -4,7 +4,8 @@
  * de ses nœuds de schéma est, par identité, une position de case déclarée (`POSITIONS_DE_CASE`).
  */
 import { coDescendre, estConteneur } from '../data/schemas/grammaire/descente';
-import { architectureEdgeRefSchema, rectSchema, sceneSchema, wallSegSchema, zoneAreaSchema } from '../data/schemas/defs-scenes/scene';
+import { architectureEdgeRefSchema, rectSchema, sceneSchema, zoneAreaSchema } from '../data/schemas/defs-scenes/scene';
+import { wallSegSchema } from '../data/schemas/grammaire/arete';
 import { ptSchema } from '../data/schemas/defs-scenes/communs';
 import { setDoorSchema } from '../data/schemas/defs-scenes/effets';
 import { cell2Schema, pointDuPlanSchema, rectDeCasesSchema } from '../data/schemas/grammaire/valeurs';

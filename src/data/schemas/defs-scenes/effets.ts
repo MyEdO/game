@@ -62,8 +62,8 @@ import {
   ptSchema,
   RENCONTRES_DE_LA_SCENE,
   SCENES_DU_PROJET,
-  wallSideSchema,
 } from './communs';
+import { wallSideSchema } from '../grammaire/arete';
 import { idDEtablissementSchema, refDeLieuSchema } from '../grammaire/lieu';
 import { waterAppliesToSchema } from '../defs/water-exposure';
 import { testeursHorsDeLeurTest, type EffectOp, type Flow as CoreFlow } from '../../../engine/flowCore';
