@@ -30,7 +30,7 @@ import { groupeAuxAguets } from './travelPostes';
 import { continueRestNights } from './restFlow';
 import { continueRiverDayAfterCascade, continueRiverDayAfterExposure } from './riverVoyageFlow';
 import { Combatant, CHAR_LABELS, type FireArc } from '../engine/types';
-import { hostStep, pushDisplay, temoinSiSansJet } from './rollSeam';
+import { hostStep, pushDisplay, temoinSiSansJet, testeurDOffice } from './rollSeam';
 import { rollLine, type RollLineParts } from './ligneDeJet';
 import { attaqueDeCle, type AttackKind, selfManeuversOf } from '../engine/creatureAttacks';
 import { battleRng } from './battleRng';
@@ -253,7 +253,7 @@ import { hasWaterContainer, waterSprayCandidates } from '../engine/suffocation';
 import { treatTrauma, receiveMedicalAid } from '../engine/trauma';
 import { suspendSource } from '../engine/suspension';
 import { compteursDeRencontreRemis, entreeEnRencontre } from '../engine/persistence';
-import { testValue, actorHasSkill, soutienDetail, soutienDuMeneurEtendu, type SupportDetail } from '../engine/skills';
+import { testValue, actorHasSkill, soutienDuMeneurEtendu, type SupportDetail } from '../engine/skills';
 import { placeCombatant, projeterLaBete } from './monde/spawn';
 import { ficheExigeeDuPnjDeScene } from './monde/sceneNpc';
 import {
@@ -357,7 +357,7 @@ import {
   finalizeCascade,
   setCascadeChoice,
   setCascadeAmount,
-  designerLeTesteur,
+  poserLesParticipants,
   suspendActiveCascade,
   reprendreLaPile,
   sortirDeLHote,
@@ -2308,14 +2308,16 @@ export function createCombatSlice(get: Get, set: Set) {
       const target = dispellableSpellsOn(population).find((d) => d.spellId === spellId && d.casterId === porteurId);
       if (!target) return void refuserGesteDuSiege(get, set, t('offre.sansCandidatDuContexte'));
       // SOUTIEN « même Domaine » (LDB 46 l.162) : les AUTRES héros possédant Langue (Magick) ET partageant un Domaine
-      // (Vent) avec le meneur l'assistent (+10 chacun, plafond Bonus d'Int), par la primitive `soutienDetail` (LDB 12) ;
+      // (Vent) avec le meneur l'assistent, par la porte du Test de groupe, le lanceur imposé (LDB 12 l.187-200) ;
       // en combat, l'adjacence (l.196) par le MÊME prédicat `distanceDeContact` que `openSkillTest`.
       // `Combatant.spells` = ids STABLES au runtime → résolution par id SEULE (pas de repli libellé : interdit).
       const domainsOf = (h: Combatant) => new Set((h.spells ?? []).map((id) => entreeDe('spells', id, s.catalogue)?.subType).filter(Boolean) as string[]);
       const mine = domainsOf(lanceur);
-      const sup = soutienDetail(population, lanceur, { skill: { id: 'langue', spec: 'magick' }, characteristic: 'intelligence' },
-        (c) => c.kind === lanceur.kind && [...domainsOf(c)].some((d) => mine.has(d))
-          && (!battle || !lanceur.pos || (!!c.pos && distanceDeContact(get().scene, lanceur, c, get().catalogue) <= 1)), get().catalogue);
+      const sup = garanti(testeurDOffice({
+        membres: population, impose: lanceur,
+        eligible: (c) => c.kind === lanceur.kind && [...domainsOf(c)].some((d) => mine.has(d))
+          && (!battle || !lanceur.pos || (!!c.pos && distanceDeContact(get().scene, lanceur, c, get().catalogue) <= 1)),
+      }, { skill: { id: 'langue', spec: 'magick' }, characteristic: 'intelligence' }, 'horsHote', get().catalogue), lanceur.id, 'lanceur de la dissipation').support;
       const value = testValue(lanceur, { skill: { id: 'langue', spec: 'magick' } }, undefined, get().catalogue) + sup.bonus;
       set({
         pendingDispel: {
@@ -2707,7 +2709,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
       },
       choix: (cle, pid) => setCascadeChoice(get, set, garanti(pid, 'cascade', 'étape du choix'), cle),
       quantite: (n, pid) => setCascadeAmount(get, set, garanti(pid, 'cascade', 'étape de la quantité'), n),
-      testeur: (id, pid) => designerLeTesteur(get, set, id, garanti(pid, 'cascade', 'étape du Test de groupe')),
+      participants: (ids, pid) => poserLesParticipants(get, set, ids, garanti(pid, 'cascade', 'étape du Test de groupe')),
     },
     /** Sans rangée, « contrer seul » ou la valeur dite pour chaque rangée encore vierge de CE siège (le drive
      *  d'auto-cadence, `FENETRE_DU_JET`) ; les rangées TÉMOIN sont déjà déclarées à l'ouverture

@@ -47,7 +47,7 @@ import {
   porteeDeCotisationSchema,
   refuserLeVivreDuNavire,
   testDeSceneSchema,
-  TESTEUR_HORS_DU_TEST,
+  PARTICIPANTS_HORS_DU_TEST,
 } from '../grammaire/mecanique';
 import { designerHerosSchema, documentSchema, poserEtatSchema, revealClueSchema } from '../grammaire/campagne';
 import { idDActeur, idDe, recordDIds, ref, refs, refOuSpec, refTypee } from '../grammaire/ref';
@@ -66,7 +66,7 @@ import {
 } from './communs';
 import { idDEtablissementSchema, refDeLieuSchema } from '../grammaire/lieu';
 import { waterAppliesToSchema } from '../defs/water-exposure';
-import { testeursHorsDeLeurTest, type EffectOp, type Flow as CoreFlow } from '../../../engine/flowCore';
+import { participantsHorsDeLeurTest, type EffectOp, type Flow as CoreFlow } from '../../../engine/flowCore';
 import type { ScheduleSpec } from '../../../engine/clock';
 import type { HealMode } from '../../../engine/healing';
 import { dataLabel } from '../dataLabel';
@@ -801,13 +801,13 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
  *  et de coût de `choix` littéral (le template `$indice` n'a pas de porteur en scène) : sa sortie est
  *  `FlowDeScene`. */
 export const sceneFlowSchema = arbreDeFlow(effectSchema, conditionSchema, z.number(), testDeSceneSchema).superRefine((flow, ctx) => {
-  for (const chemin of testeursHorsDeLeurTest(flow)) ctx.addIssue({ code: 'custom', path: [...chemin, 'effet', 'on'], message: TESTEUR_HORS_DU_TEST });
+  for (const chemin of participantsHorsDeLeurTest(flow)) ctx.addIssue({ code: 'custom', path: [...chemin, 'effet', 'on'], message: PARTICIPANTS_HORS_DU_TEST });
 });
 
-/** Refuse, au champ `champ`, toute feuille d'une liste d'effets jouée hors de tout Test qui vise le testeur. */
-export function refuserLeTesteurHorsDuTest(effets: readonly Effect[], ctx: z.RefinementCtx, champ: string): void {
+/** Refuse, au champ `champ`, toute feuille d'une liste d'effets jouée hors de tout Test qui vise ses participants. */
+export function refuserLesParticipantsHorsDuTest(effets: readonly Effect[], ctx: z.RefinementCtx, champ: string): void {
   effets.forEach((e, i) => {
-    if (e.type === 'ops' && e.on === 'testeur') ctx.addIssue({ code: 'custom', path: [champ, i, 'on'], message: TESTEUR_HORS_DU_TEST });
+    if (e.type === 'ops' && e.on === 'participants') ctx.addIssue({ code: 'custom', path: [champ, i, 'on'], message: PARTICIPANTS_HORS_DU_TEST });
   });
 }
 

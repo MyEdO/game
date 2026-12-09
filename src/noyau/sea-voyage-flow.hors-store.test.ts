@@ -4249,17 +4249,17 @@ describe('Soutien — il entre dans la CIBLE de toute étape soutenue (#1117)', 
     expect(attendu).toBe(st.base! + soutienDe(st) + modificateurDeDifficulte(st.difficulty!, '4e'));
   });
 
-  it('« Forcer le rythme » : le testeur désigné et ses seuls aidants manient la voile du jour (MDG 13 l.111 ; LDB 12 l.189)', () => {
+  it('« Forcer le rythme » : les seuls participants retenus manient la voile du jour (MDG 13 l.111 ; LDB 12 l.189)', () => {
     seaDay({ forcePace: 1, paceToday: undefined });
     runSeaDay(get, set);
     const etape = () => get().pendingCascade!.participants.find((x) => x.kind === 'mer-forcer-le-rythme')!;
     for (let n = 0; get().pendingCascade!.participants[get().pendingCascade!.cursor].kind !== 'mer-forcer-le-rythme' && n < 20; n++) avanceEtapeCascade(get);
-    const [, second] = [...etape().candidats!].sort((a, b) => b.value - a.value);
-    get().jetRegler('cascade', 'testeur', second.id, etape().id);
-    expect(etape()).toMatchObject({ actorId: second.id, target: second.target });
-    expect(etape().support).toEqual(second.support);
+    const [, second] = [...etape().candidats!].sort((a, b) => b.chance - a.chance);
+    get().jetRegler('cascade', 'participants', [second.id], etape().id);
+    expect(etape()).toMatchObject({ actorId: second.id, target: second.lignes[0].target });
+    expect(etape().support).toBeUndefined();
     avanceEtapeCascade(get);
-    expect(get().travelPlan!.sea!.manieursToday).toEqual([second.id, ...(second.support?.ids ?? [])]);
+    expect(get().travelPlan!.sea!.manieursToday).toEqual([second.id]);
   });
 
   it('voie « Navigation » : une base SOUTENUE qui franchit le plafond NOMME son écrêtage', () => {

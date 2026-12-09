@@ -126,7 +126,7 @@ import {
   teintesDesFactions,
   type Projection,
 } from './projection';
-import { CHOIX_EN_BOUTONS, type FenetreADessiner } from './gestes';
+import { type FenetreADessiner } from './gestes';
 import { LIBELLE_DE_RESERVE, libelleDeLObjetRecu, libelleDuStupefiant, redigerLEntree, redigerSansRattache, tonDeLEntree } from './journal';
 import { redigerLeDocument } from './document';
 import { recitDeLaFenetre } from './recit';
@@ -137,6 +137,7 @@ import type { RosterMontre } from './roster';
 import {
   avecCout,
   bouton,
+  CHOIX_EN_BOUTONS,
   elementsDesGestes,
   jauge,
   ligne,

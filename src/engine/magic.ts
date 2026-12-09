@@ -39,7 +39,7 @@ import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { traitCapability } from './traits/dispatch';
 import { itemCapability } from './capabilities';
 import { bonus, effectiveChar, effectiveArmourAt } from './characteristics';
-import { deBaseParEffet, effectiveSkillCharKey, skillBaseValue, soutienDetail, type SupportDetail, type TestDesigne } from './skills';
+import { aidantsEligibles, deBaseParEffet, effectiveSkillCharKey, skillBaseValue, soutienDe, type SupportDetail, type TestDesigne } from './skills';
 import { sortsConnus, sortsOuverts } from './sortsDuPnj';
 import { effectivelyHostile } from './relations';
 import { hitLocationByShape, type IncidentDuCoup, type ToucheDuCoup } from './combat';
@@ -1182,14 +1182,15 @@ export function soutenuLeaderOf(unis: readonly Combatant[], cat: Catalogue = cat
 
 /**
  * Soutien du groupe uni pour SON meneur (`LDB 12 l.189`, plafond `l.198` — plafond et filtre « au moins une
- * Augmentation » (`l.195`) sont ceux de `soutienDetail`, source unique, qui en fait l'aide du `5e`).
+ * Augmentation » (`l.195`) sont ceux d'`aidantsEligibles` et de `soutienDe`, qui en font l'aide du `5e`).
  * L'exigence d'adjacence (`l.196`, « doit normalement être adjacent ») n'est PAS transmise :
  * arbitrage utilisateur du 2026-08-04 [entériné 2026-08-04] — dissipateurs dispersés dans la fenêtre
  * réactive (`LDB 46 l.156` porte à FM/2 cases), maison, verbatim au ticket #1042.
  */
 export function soutienDuGroupeUni(unis: readonly Combatant[], leader: Combatant, cat: Catalogue = catalogueDuProcessus()): SupportDetail {
   const test = incantationArcane();
-  return soutienDetail([...unis], leader, { skill: test.skill, characteristic: castingCharKey(leader, test, cat) }, undefined, cat);
+  const sujet = { skill: test.skill, characteristic: castingCharKey(leader, test, cat) };
+  return soutienDe(leader, sujet, aidantsEligibles(unis, leader, sujet, undefined, cat).map((c) => c.id), cat);
 }
 
 export interface MissileResult extends CastResult {

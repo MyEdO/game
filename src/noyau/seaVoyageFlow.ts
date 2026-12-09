@@ -255,7 +255,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { t, t as tr } from '../i18n';
  // `tr` : alias pour les portées où `t` est un identifiant local (résultat de jet)
 
-import { stepPrecision, idDansLaSequence, dieStep } from './rollSeam';
+import { stepPrecision, idDansLaSequence, dieStep, participantsDuJet } from './rollSeam';
 import { coqueParId, equipageApte, inBattleId, porteurParId } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import { garanti } from '../lib/garanti';
@@ -1777,11 +1777,11 @@ function jouerLesEtapesDuJour(get: Get, set: Set, steps: BuiltCascadeStep[]): vo
 
 // ── Seam de jet (#275 Ronde 1) — appliers des sites de jet ouverts par `openRoll` ────────────────
 
-/** Persiste dans `sea.manieursToday` qui a manié la Voile ou les Rames à l'étape jouée : son testeur et ses aidants.
+/** Persiste dans `sea.manieursToday` qui a manié la Voile ou les Rames à l'étape jouée : ses participants (`participantsDuJet`).
  *  MDG 13 l.22-24, l.111 */
 function noteManieurs(get: Get, set: Set, step: CascadeStep): void {
   if (!step.actorId || !step.teste?.skill || !estCompetenceDePropulsion(step.teste.skill.id)) return;
-  const ids = [step.actorId, ...(step.support?.ids ?? [])];
+  const ids = participantsDuJet(step);
   patchSea(get, set, { manieursToday: [...new Set([...(get().travelPlan?.sea?.manieursToday ?? []), ...ids])] });
 }
 

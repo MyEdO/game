@@ -47,7 +47,7 @@ import type { RollLineParts } from './ligneDeJet';
 import type { RollParticipant, MultiPending, PendingBase } from './rollFlowFactory';
 import type { PlayerText, SansMarqueNonAffichable } from '../i18n/playerText';
 import type { Money } from '../engine/money';
-import type { SupportDetail, TestDesigne } from '../engine/skills';
+import type { AidantPossible, SupportDetail, TestDesigne } from '../engine/skills';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Prix, SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { TestNomme } from '../engine/reglesChiffrees';
@@ -168,23 +168,41 @@ export type DialogueTransition = EtatDialogue | 'close';
  *  Tests jettent (`modulerLeJet`). LDB 22 l.5 ; LDB 23 l.197 ; CRB 024 l.50-54 ; CRB 046 l.5 ; CRB 047 l.5 */
 export interface PorteurDuFlow { heroId: string; source?: string; activite?: IdDActivite }
 
-/** Un membre qui peut jeter un Test de groupe, et sa ligne montée telle que la porte (`rollSeam.candidatsDuTest`) l'a
- *  émise : la désignation par les joueurs la recopie sans recalcul (réglage `testeur`). #6561 */
-export type CandidatDuTest = {
-  id: string;
+/** La ligne d'un candidat à un cran de Soutien (`cranDuSoutien`) : sa valeur soutenue, sa ligne montée, et le Soutien
+ *  qui l'a montée. #6561 */
+export type LigneDuCran = {
   value: number;
   base: number;
   mods?: ModLine[];
+  support?: SupportDetail;
+} & Omit<CibleMesuree, 'forcee' | 'drDAvantage'>;
+
+/** Ce qu'un candidat porte au jet, quelle que soit l'équipe : sa Difficulté, son malus psy, son outil, ce qu'il teste. */
+type FicheDuCandidat = {
+  id: string;
   difficulty: Difficulty;
   psychMod?: number;
   psychDetail?: string;
   itemUid?: string;
-  support?: SupportDetail;
-  /** Ceux qui jettent avec lui chaque Round d'un Test étendu, au `5e`. CRB 076 l.115 */
-  aidants?: AidantDuTestEtendu[];
   /** Ce qu'il teste, la voie qu'il prend parmi les Tests au choix. */
   teste?: TestDesigne;
-} & Omit<CibleMesuree, 'forcee' | 'drDAvantage'>;
+};
+
+/** Un membre qui peut jeter un Test de groupe, tel que la porte (`rollSeam.candidatsDuTest`) l'a précalculé : sa chance
+ *  et sa valeur seule, ses aidants éligibles, sa ligne à chaque cran de Soutien et, au Test étendu, celle de chaque aidant
+ *  qui jette avec lui. Les participants que les joueurs retiennent (réglage `participants`) en composent le jet sans
+ *  recalcul (`composerLeJet`). LDB 12 l.187-200 ; CRB 076 l.115 ; #6561 */
+export type CandidatDuTest = FicheDuCandidat & {
+  chance: number;
+  valeur: number;
+  eligibles: AidantPossible[];
+  lignes: LigneDuCran[];
+  aidants?: AidantDuTestEtendu[];
+};
+
+/** Le jet d'un Test de groupe que ses participants composent : la fiche de son jeteur, la ligne de son cran, son Soutien
+ *  réécrit sur les aidants retenus, ou ceux qui jettent avec lui au Test étendu. #6561 */
+export type JetDuGroupe = FicheDuCandidat & LigneDuCran & { aidants?: AidantDuTestEtendu[] };
 
 /** Test de compétence interactif en attente d'acquittement par le joueur. */
 export interface PendingTest {
@@ -213,7 +231,7 @@ export interface PendingTest {
    *  `LDB 12`, malus psy `LDB 21`, Statut `LDB 08`, météo `MDG 13`), chaque ligne portant la `famille`
    *  et la fiche posées À L'ÉMISSION. L'affichage les REND, il ne les recompose pas : une ligne
    *  re-dérivée à la modale pourrait contredire celle qui a servi à la cible.
-   *  Change avec le lanceur choisi (réglage `test.testeur` recopie celles du candidat). */
+   *  Change avec les participants retenus (réglage `test.participants`). */
   base?: number;
   mods?: ModLine[];
   /** Malus psy de Sociabilité de l'acteur (Animosité −20 / Préjugé −10 envers l'interlocuteur, LDB 21) —
@@ -243,7 +261,7 @@ export interface PendingTest {
   clamped?: number;
   /** SOUTIEN (LDB 12 l.187-200) du candidat COURANT, déjà FONDU dans `skillValue`/`target` — porté
    *  pour l'AFFICHAGE (ligne de mod nommée, `engine/skills.supportSplit`), comme `PendingActivity.support`.
-   *  Change avec le lanceur choisi (réglage `test.testeur` recopie celui du candidat). */
+   *  Change avec les participants retenus (réglage `test.participants`). */
   support?: SupportDetail;
   /** La Difficulté a été ALLÉGÉE (`FlowTest.easierIf`) : libellé de la compétence/du talent qui l'a
    *  permise — affiché SUR le chip de difficulté (« Facile (allégée : Crochetage) »). */
@@ -2282,10 +2300,10 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
    *  d'un navire ; posée par `worldStep`, `monoStep` porteur `monde`, `displayStep`, `tableStep`) : aucun `actorId`, l'arbitre route l'owner au siège du monde
    *  (`sieges.seatOwns` via le sentinel `WORLD_STEP_OWNER`). */
   worldOwner?: boolean;
-  /** Les membres qui peuvent jeter le Test de groupe de l'étape (plus d'un), le porteur `actorId` étant l'un d'eux :
-   *  les joueurs le désignent par le réglage `testeur`. #6561 */
+  /** Les membres qui peuvent jeter le Test de groupe de l'étape, quand plus d'un peut y participer, le porteur `actorId`
+   *  étant l'un d'eux : les joueurs retiennent les participants par le réglage `participants`. #6561 */
   candidats?: CandidatDuTest[];
-  /** Le Soutien que reçoit le porteur d'un Test de groupe, ses aidants nommés : la désignation le remplace avec la ligne.
+  /** Le Soutien que reçoit le porteur d'un Test de groupe, ses aidants nommés : les participants retenus le remplacent avec la ligne.
    *  LDB 12 l.187-200 ; #6561 */
   support?: SupportDetail;
   /** Libellé du Test affiché (« Résistance », « Calme », « Survie en extérieur »…) — la COMPÉTENCE

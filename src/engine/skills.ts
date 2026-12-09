@@ -452,41 +452,44 @@ export function testValueSplit(
   return { base: sup.base - sum, mods: [...sup.mods, ...parts], exact: true };
 }
 
-/** DÉTAIL de SOUTIEN (LDB 12 l.187-200) pour un meneur DONNÉ — SOURCE UNIQUE : combien de membres
- *  soutiennent, le bonus total, et QUI (`ids`). Brique partagée par `candidatsDuGroupe` ET les Tests à
- *  sélecteur de candidat (Tests de scène) où le meneur n'est pas le « meilleur » mais le candidat
- *  considéré : +10 par AUTRE membre qui peut tenter (`peutTenter`) et ÉLIGIBLE (`hasSkillAdvance`, l.195 ; Test de pure
- *  Caractéristique → tous), plafonné au Bonus de la Caractéristique testée du meneur (l.198). `eligible` (l.196, « doit
- *  normalement être adjacent ») : prédicat GÉOMÉTRIQUE optionnel fourni par l'appelant (moteur PUR — la
- *  position/adjacence vit côté état) ; absent = comportement inchangé (aucune géométrie, ex. hors combat).
- *  Le plafond RETIENT les premiers éligibles dans l'ordre du groupe : `ids.length === count`. Au `5e` (CRB 024 l.144-146) :
- *  une Augmentation n'est exigée que pour une Compétence avancée, aucun plafond, aucun bonus ; l'aide est un Avantage. */
-export function soutienDetail(
-  party: Combatant[],
+/** Les aidants qui peuvent soutenir `leader` sur `sujet`, dans l'ordre de `party`, sans plafond : chaque autre membre
+ *  qui peut tenter (`peutTenter`), qui a son Augmentation là où l'édition l'exige, et qu'`eligible` admet (la géométrie,
+ *  côté état). LDB 12 l.195-196 ; CRB 024 l.146 */
+export function aidantsEligibles(
+  party: readonly Combatant[],
   leader: Combatant,
   sujet: SujetDuJet,
   eligible: ((c: Combatant) => boolean) | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
-): SupportDetail {
+): Combatant[] {
   const ref = sujet.skill;
-  const coeur = coeurDeLaPartie(cat);
   // LDB 12 l.195 ; CRB 024 l.146
-  const advanceRequis = !!ref && (coeur === '4e' || entreeDe('skills', ref.id, cat)?.acces === 'avancee');
-  const elig = party.filter((c) => c.id !== leader.id && peutTenter(c, undefined, cat)
+  const advanceRequis = !!ref && (coeurDeLaPartie(cat) === '4e' || entreeDe('skills', ref.id, cat)?.acces === 'avancee');
+  return party.filter((c) => c.id !== leader.id && peutTenter(c, undefined, cat)
     && (ref && advanceRequis ? hasSkillAdvance(c, ref) : true)
     && (eligible ? eligible(c) : true));
-  if (coeur === '5e') return { count: elig.length, bonus: 0, ids: elig.map((c) => c.id), ...(elig.length ? { avantage: true as const } : {}) }; // CRB 024 l.144
-  const ck = effectiveSkillCharKey(leader, sujet, undefined, cat);
-  const b = assistBonus(elig.length, bonusDe(leader, ck, undefined, cat));
-  return { count: b / 10, bonus: b, ids: elig.slice(0, b / 10).map((c) => c.id) };
 }
 
-/** Qui peut aider, et à quelles conditions, dans un Test de groupe : `soutiens` du testeur (défaut : les membres),
- *  `eligible` juge un aidant pour un testeur (LDB 12 l.196) ; `sansSoutien` : LDB 12 l.197. `extraMod` entre dans la
+/** Le Soutien que les aidants `aidants` (ids, dans l'ordre du groupe) donnent à `leader` sur `sujet` : au `4e`, le
+ *  bonus des premiers sous le plafond (`ids.length === count`) ; au `5e`, l'Avantage de tous. LDB 12 l.198 ;
+ *  CRB 024 l.144-146 */
+export function soutienDe(leader: Combatant, sujet: SujetDuJet, aidants: readonly string[], cat: Catalogue = catalogueDuProcessus()): SupportDetail {
+  // CRB 024 l.144
+  if (coeurDeLaPartie(cat) === '5e') return { count: aidants.length, bonus: 0, ids: [...aidants], ...(aidants.length ? { avantage: true as const } : {}) };
+  const b = assistBonus(aidants.length, bonusDe(leader, effectiveSkillCharKey(leader, sujet, undefined, cat), undefined, cat));
+  return { count: b / 10, bonus: b, ids: aidants.slice(0, b / 10) };
+}
+
+/** Le cran d'un Soutien, l'indice de la ligne qu'il monte : le nombre d'aidants qui comptent, un seul pour une aide
+ *  qui est un Avantage. CRB 024 l.144 */
+export const cranDuSoutien = (support: SupportDetail): number => (support.avantage ? 1 : support.count);
+
+/** Qui peut aider, et à quelles conditions, dans un Test de groupe : `soutiens` du jeteur (défaut : les membres),
+ *  `eligible` juge un aidant pour un jeteur (LDB 12 l.196) ; `sansSoutien` : LDB 12 l.197. `extraMod` entre dans la
  *  valeur de chaque membre. */
 export interface OptionsDuGroupe {
-  soutiens?: (testeur: Combatant) => readonly Combatant[];
-  eligible?: (aidant: Combatant, testeur: Combatant) => boolean;
+  soutiens?: (jeteur: Combatant) => readonly Combatant[];
+  eligible?: (aidant: Combatant, jeteur: Combatant) => boolean;
   sansSoutien?: boolean;
   extraMod?: (c: Combatant) => number;
   sense?: PairedSense;
@@ -500,12 +503,18 @@ export interface VoieDuTest {
   surLaCible?: readonly ModLine[];
 }
 
-/** Un membre qui peut jeter un Test de groupe : la voie qu'il prend, sa valeur seule (`valeur`), et le Soutien qu'il
- *  reçoit, déjà fondu dans `soutenue`. */
+/** Un aidant éligible d'un candidat, et sa valeur seule sur la voie du candidat. LDB 12 l.189, l.195-196 */
+export interface AidantPossible { id: string; valeur: number }
+
+/** Un membre qui peut jeter un Test de groupe : la voie qu'il prend, sa valeur seule (`valeur`), sa chance (`chance`,
+ *  la valeur et ce que la voie pose sur la cible), ses aidants éligibles (`eligibles`), et le Soutien de ceux qui ne le
+ *  dépassent pas, déjà fondu dans `soutenue`. LDB 12 l.189 */
 export interface CandidatDuGroupe<V extends VoieDuTest = VoieDuTest> {
   actor: Combatant;
   voie: V;
   valeur: number;
+  chance: number;
+  eligibles: AidantPossible[];
   soutenue: number;
   support: SupportDetail | undefined;
 }

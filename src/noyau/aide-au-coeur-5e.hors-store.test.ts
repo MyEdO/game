@@ -11,7 +11,7 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { rollLine } from './ligneDeJet';
 import { cibleDe, jeterLeDe } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
-import { soutienDetail, type TestDesigne } from '../engine/skills';
+import { aidantsEligibles, soutienDe, type TestDesigne } from '../engine/skills';
 import { applyOps } from '../engine/ops';
 import { imposerLesD100 } from './battleRng.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -50,6 +50,10 @@ function jetDuMeneur(groupe: Combatant[], de: number, cat: Catalogue = CAT_5E) {
 
 afterEach(() => { vi.restoreAllMocks(); });
 
+/** Le Soutien de `meneur` par les aidants éligibles de `groupe` sur la Compétence `id`. LDB 12 l.195 ; CRB 024 l.146 */
+const soutienDuGroupe = (groupe: Combatant[], meneur: Combatant, id: string) =>
+  soutienDe(meneur, { skill: { id } }, aidantsEligibles(groupe, meneur, { skill: { id } }, undefined, CAT_COMPETENCES).map((c) => c.id), CAT_COMPETENCES);
+
 const issue = (tr: { roll: number; success: boolean; sl: number }) => ({ roll: tr.roll, success: tr.success, sl: tr.sl });
 
 describe('se faire aider au 5e (CRB 024 l.144-148)', () => {
@@ -75,14 +79,14 @@ describe('se faire aider au 5e (CRB 024 l.144-148)', () => {
 
   it('un Test de Compétence avancée refuse l’aidant sans Advance (l.146)', () => {
     const meneur = heros('meneur', 40, [{ id: AVANCEE, characteristic: 'dexterite', advances: 10 }]);
-    expect(soutienDetail([meneur, heros('aidant', 40)], meneur, { skill: { id: AVANCEE } }, undefined, CAT_COMPETENCES)).toEqual({ count: 0, bonus: 0, ids: [] });
-    expect(soutienDetail([meneur, heros('aidant', 40, [{ id: AVANCEE, characteristic: 'dexterite', advances: 1 }])], meneur, { skill: { id: AVANCEE } }, undefined, CAT_COMPETENCES))
+    expect(soutienDuGroupe([meneur, heros('aidant', 40)], meneur, AVANCEE)).toEqual({ count: 0, bonus: 0, ids: [] });
+    expect(soutienDuGroupe([meneur, heros('aidant', 40, [{ id: AVANCEE, characteristic: 'dexterite', advances: 1 }])], meneur, AVANCEE))
       .toEqual({ count: 1, bonus: 0, ids: ['aidant'], avantage: true });
   });
 
   it('un Test de Compétence de base accepte l’aidant sans Advance', () => {
     const meneur = heros('meneur', 40, [{ id: DE_BASE, characteristic: 'agilite', advances: 10 }]);
-    expect(soutienDetail([meneur, heros('aidant', 40)], meneur, { skill: { id: DE_BASE } }, undefined, CAT_COMPETENCES))
+    expect(soutienDuGroupe([meneur, heros('aidant', 40)], meneur, DE_BASE))
       .toEqual({ count: 1, bonus: 0, ids: ['aidant'], avantage: true });
   });
 });

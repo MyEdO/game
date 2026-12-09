@@ -32,7 +32,7 @@
  *     DÉJÀ CHIFFRÉS par le flux propriétaire via `meta` NEUTRE (`aggregateFlatDR`/`aggregateCapTo`/
  *     `aggregateOpposeSl`, `CascadeStepMeta`) ; par défaut 0/absent.
  */
-import { nomDe } from '../engine/nom';
+import { nomDe, nomOuAbsence } from '../engine/nom';
 import type { IconId } from '../data/schemas/icons';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
@@ -41,7 +41,7 @@ import type { PairedSense } from '../engine/ops';
 import type {
   CascadeStep, CascadeStepMeta, BatchParticipant, CascadeAggregate, CascadeSecondRead, PendingCascade, CascadeTableDecl, CascadeTableResult, RevealEntry,
   PendingDeviation, PendingBladeTrap, PendingCritSeverity, PendingMiscastStep, PendingMutationStep,
-  SeuilVerdict, SeuilDeSauvegarde, PendingWardSave, PendingCasseDArme, QueueDuCoup, PendingDeuxJets, OpposedFreeze, CandidatDuTest,
+  SeuilVerdict, SeuilDeSauvegarde, PendingWardSave, PendingCasseDArme, QueueDuCoup, PendingDeuxJets, OpposedFreeze, CandidatDuTest, JetDuGroupe, LigneDuCran,
 } from './pendings';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { PlayerText } from '../i18n/playerText';
@@ -67,7 +67,9 @@ import { campDuJet, type EntreeDuJournal } from '../engine/journal';
 import type { VainqueurOppose } from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import {
+  cranDuSoutien,
   testValue,
+  soutienDe,
   soutienDuMeneurEtendu,
   type OptionsDuGroupe,
   type SujetContextualise,
@@ -76,6 +78,8 @@ import {
   type VoieDuTest,
 } from '../engine/skills';
 import { candidatsDuGroupe } from '../engine/testDeGroupe';
+import { maxBy } from '../engine/pick';
+import { RULE_REF } from '../engine/ruleRefs';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { tenuParUnHumain, seatOwns, conduitParLeSiegeDuMonde } from './sieges';
@@ -623,46 +627,96 @@ export interface LigneDuGroupe {
  *  Test du groupe en part. LDB 12 l.187-200 */
 export function candidatsDuTest(
   groupe: GroupeDuTest, voies: SujetDuJet | readonly VoieDuTest[], ligne: LigneDuGroupe, cat: Catalogue = catalogueDuProcessus(),
-): { propose: CandidatDuTest; acteur: Combatant; candidats: CandidatDuTest[] } | null {
+): { propose: JetDuGroupe; acteur: Combatant; candidats: CandidatDuTest[] } | null {
   const { membres, dansLaValeur, etendu, ...options } = groupe;
   const lignes = (c: Combatant): ModLine[] => dansLaValeur?.(c) ?? [];
   const resultat = candidatsDuGroupe(membres, voies, {
     ...options, sense: ligne.sense, ...(dansLaValeur ? { extraMod: (c: Combatant) => lignes(c).reduce((n, l) => n + l.value, 0) } : {}),
   }, cat);
   if (!resultat) return null;
-  const monter = ({ actor, voie, soutenue, support }: (typeof resultat.candidats)[number]): CandidatDuTest => {
+  const monter = ({ actor, voie, valeur, chance, eligibles, support }: (typeof resultat.candidats)[number]): CandidatDuTest => {
     const difficulty = typeof ligne.difficulty === 'function' ? ligne.difficulty(actor) : ligne.difficulty;
     const fondues = lignes(actor);
     const { test } = voie;
     const sujet = { skill: test.skill, characteristic: test.characteristic, sense: ligne.sense, modificateurs: ligne.modificateurs };
     const surLaCible = [...(ligne.surLaCible ?? []), ...(voie.surLaCible ?? [])];
     const teste = designeDuSujet(test);
-    const soutien = support && etendu ? soutienDuMeneurEtendu(support) : support;
+    const auCran = (s: SupportDetail | undefined): LigneDuCran => {
+      const soutien = s && etendu ? soutienDuMeneurEtendu(s) : s;
+      const value = valeur + (s?.bonus ?? 0);
+      const montee = rollStep({
+        actor,
+        test: sujet,
+        difficulty,
+        valeur: value,
+        ...(soutien ? { soutien } : {}),
+        ...(fondues.length ? { dansLaValeur: fondues } : {}),
+        ...(surLaCible.length ? { surLaCible } : {}),
+        ...(ligne.pont !== undefined ? { pont: ligne.pont } : {}),
+      }, cat);
+      return { value, base: montee.base, ...(montee.mods ? { mods: montee.mods } : {}), ...cibleMesuree(montee), ...(soutien && (soutien.count > 0 || soutien.avantage) ? { support: soutien } : {}) };
+    };
+    // LDB 12 l.189
+    const retenables = eligibles.filter((a) => a.valeur <= valeur).map((a) => a.id);
+    const crans: LigneDuCran[] = [];
+    for (let k = 0; k <= retenables.length; k++) {
+      const s = support && soutienDe(actor, test, retenables.slice(0, k), cat);
+      // LDB 12 l.198
+      if (s && s.ids.length < k) break;
+      crans[s ? cranDuSoutien(s) : 0] ??= auCran(s);
+    }
     // CRB 076 l.115
-    const aidants = support && !soutien ? support.ids.map((id) => {
+    const aidants = support && etendu && !soutienDuMeneurEtendu(support) ? retenables.map((id) => {
       const aidant = garanti([...(groupe.soutiens?.(actor) ?? membres)].find((c) => c.id === id), id, 'aidant du Test étendu');
       return { id, ...cibleMesuree(rollStep({ actor: aidant, test: sujet, difficulty }, cat)) };
     }) : [];
-    const montee = rollStep({
-      actor,
-      test: sujet,
-      difficulty,
-      valeur: soutenue,
-      ...(soutien ? { soutien } : {}),
-      ...(fondues.length ? { dansLaValeur: fondues } : {}),
-      ...(surLaCible.length ? { surLaCible } : {}),
-      ...(ligne.pont !== undefined ? { pont: ligne.pont } : {}),
-    }, cat);
-    return {
-      id: actor.id, value: soutenue, difficulty, ...(teste ? { teste } : {}),
-      base: montee.base, ...(montee.mods ? { mods: montee.mods } : {}), ...cibleMesuree(montee),
-      ...(aidants.length ? { aidants } : support && (support.count > 0 || support.avantage) ? { support } : {}),
-    };
+    return { id: actor.id, chance, valeur, difficulty, ...(teste ? { teste } : {}), eligibles, lignes: crans, ...(aidants.length ? { aidants } : {}) };
   };
   const candidats = resultat.candidats.map(monter);
   const acteur = resultat.propose.actor;
-  return { propose: garanti(candidats.find((c) => c.id === acteur.id), acteur.id, 'proposé du Test de groupe'), acteur, candidats };
+  const proposeLeJet = composerLeJet(candidats, [acteur.id, ...(resultat.propose.support?.ids ?? [])], (id) => (id === acteur.id ? acteur : undefined), cat);
+  if ('refus' in proposeLeJet) throw new Error(`Test de groupe : l'équipe du proposé ${acteur.id} se refuse (${proposeLeJet.refus})`);
+  return { propose: proposeLeJet, acteur, candidats };
 }
+
+/** Le jet que composent les `participants` d'un Test de groupe parmi ses `candidats` : le jeteur est le participant de
+ *  plus forte chance (le premier dans l'ordre du groupe à égalité), ses aidants les autres, et la ligne celle du cran
+ *  de leur Soutien (`soutienDe`), réécrit sur eux ; ou le refus qui dit pourquoi ces participants ne composent pas le
+ *  jet. `porteur` lit la fiche d'un participant. LDB 12 l.189, l.195-198 ; CRB 024 l.144-146 ; CRB 076 l.115 */
+export function composerLeJet(
+  candidats: readonly CandidatDuTest[], participants: readonly string[], porteur: (id: string) => Combatant | undefined,
+  cat: Catalogue = catalogueDuProcessus(),
+): JetDuGroupe | { refus: string } {
+  const nom = (id: string) => nomOuAbsence(porteur(id), 'heros', id);
+  const retenus = new Set(participants);
+  const jeteur = maxBy(candidats.filter((c) => retenus.has(c.id)), (c) => c.chance)?.item;
+  if (!jeteur) return { refus: t('jet.refus.participants.sansJeteur') };
+  const autre = [...retenus].find((id) => id !== jeteur.id && !jeteur.eligibles.some((a) => a.id === id));
+  if (autre !== undefined) return { refus: t('jet.refus.participants.pasAidant', { name: nom(autre), jeteur: nom(jeteur.id) }) };
+  const aidants = jeteur.eligibles.filter((a) => retenus.has(a.id));
+  // LDB 12 l.189
+  const plusFort = aidants.find((a) => a.valeur > jeteur.valeur);
+  if (plusFort) return { refus: t('jet.refus.participants.plusFort', { name: nom(plusFort.id), jeteur: nom(jeteur.id) }) };
+  const leader = garanti(porteur(jeteur.id), jeteur.id, 'jeteur du Test de groupe');
+  const support = soutienDe(leader, jeteur.teste ?? {}, aidants.map((a) => a.id), cat);
+  // LDB 12 l.198
+  if (support.ids.length < aidants.length) return { refus: t('jet.refus.participants.plafond', { jeteur: nom(jeteur.id), n: support.ids.length }) };
+  const { lignes, eligibles: _eligibles, chance: _chance, valeur: _valeur, aidants: etendus, ...fiche } = jeteur;
+  const { support: soutienDuCran, ...auCran } = garanti(lignes[cranDuSoutien(support)], jeteur.id, 'ligne du cran de Soutien');
+  const mods = auCran.mods?.map((m) => (m.ref?.category === RULE_REF.soutien.category && m.ref.id === RULE_REF.soutien.id ? { ...m, by: support.ids.map((id) => ({ id })) } : m));
+  // CRB 076 l.115
+  const avec = etendus && aidants.length ? { aidants: etendus.filter((a) => retenus.has(a.id)) } : soutienDuCran ? { support } : {};
+  return { ...fiche, ...auCran, ...(mods ? { mods } : {}), ...avec };
+}
+
+/** Les participants d'un jet de groupe posé (l'étape, le Test ou le Test étendu qui le porte) : son jeteur, puis ses
+ *  aidants, ceux qui jettent avec lui au Test étendu ou ceux de son Soutien. LDB 12 l.187-200 ; CRB 076 l.115 */
+export const participantsDuJet = (porteur: { actorId?: string; support?: SupportDetail; aidants?: readonly { id: string }[] }): string[] =>
+  porteur.actorId === undefined ? [] : [porteur.actorId, ...(porteur.aidants?.map((a) => a.id) ?? porteur.support?.ids ?? [])];
+
+/** Plus d'un membre peut-il participer à ce Test de groupe : plusieurs candidats, ou un candidat qu'un aidant peut
+ *  soutenir ? Les participants ne se règlent que là. LDB 12 l.189 ; #6561 */
+export const plusieursParticipants = (candidats: readonly CandidatDuTest[]): boolean => candidats.length > 1 || candidats.some((c) => c.lignes.length > 1);
 
 /** Pourquoi le jeteur d'un Test du groupe ne se désigne pas, liste fermée que la revue voit croître : aucun siège ne
  *  tient la fenêtre (`sansSiege`), le jet vit hors de l'hôte unique (`horsHote`), il porte la décision qui ouvre le Test
@@ -687,22 +741,22 @@ export function testeurDOffice<V extends VoieDuTest = VoieDuTest>(
 /** Les champs de la ligne d'un Test que la désignation remplace (`ligneDuCandidat`, sa Difficulté, son Soutien). */
 const CHAMPS_DE_LA_LIGNE = ['base', 'mods', 'target', 'clamped', 'drComptes', 'drDAvantage', 'combat', 'aide', 'forcee', 'difficulty', 'support', 'aidants'] as const;
 
-/** La ligne montée du candidat `c` : base, lignes et cible mesurée, ses champs absents omis. */
-const ligneDuCandidat = (c: CandidatDuTest): LigneMontee => ({ base: c.base, ...(c.mods ? { mods: c.mods } : {}), ...cibleMesuree(c) });
+/** La ligne montée du jet `c` : base, lignes et cible mesurée, ses champs absents omis. */
+const ligneDuCandidat = (c: JetDuGroupe): LigneMontee => ({ base: c.base, ...(c.mods ? { mods: c.mods } : {}), ...cibleMesuree(c) });
 
-/** Le Soutien du candidat `c` : ses aidants qui jettent avec lui (Test étendu au `5e`, CRB 076 l.115), sinon son Soutien fondu. */
-const soutienDuCandidat = (c: CandidatDuTest) => (c.aidants ? { aidants: c.aidants } : c.support ? { support: c.support } : {});
+/** Le Soutien du jet `c` : ses aidants qui jettent avec lui (Test étendu au `5e`, CRB 076 l.115), sinon son Soutien fondu. */
+const soutienDuCandidat = (c: JetDuGroupe) => (c.aidants ? { aidants: c.aidants } : c.support ? { support: c.support } : {});
 
 /** `porteur` sans les champs de sa ligne. */
 const sansLaLigne = (porteur: object) => Object.fromEntries(Object.entries(porteur).filter(([k]) => !(CHAMPS_DE_LA_LIGNE as readonly string[]).includes(k)));
 
-/** `porteur` (l'étape ou le pending qui porte le Test) avec la ligne du candidat `c` à la place de la sienne. */
-export function avecLaLigneDe<T extends object>(porteur: T, c: CandidatDuTest): T {
+/** `porteur` (l'étape ou le pending qui porte le Test) avec la ligne du jet `c` à la place de la sienne. */
+export function avecLaLigneDe<T extends object>(porteur: T, c: JetDuGroupe): T {
   return { ...sansLaLigne(porteur), ...ligneDuCandidat(c), ...soutienDuCandidat(c), difficulty: c.difficulty } as T;
 }
 
 /** `porteur` qui ne tient que la cible mesurée (le Test étendu, sa Difficulté fondue dans `target`), avec celle de `c`. */
-export function avecLaCibleDe<T extends object>(porteur: T, c: CandidatDuTest): T {
+export function avecLaCibleDe<T extends object>(porteur: T, c: JetDuGroupe): T {
   return { ...sansLaLigne(porteur), ...cibleMesuree(c), ...soutienDuCandidat(c) } as T;
 }
 
@@ -796,8 +850,8 @@ export function ouvrirLEtape(get: Get, set: Set, step: CascadeStep, title: strin
   return undefined;
 }
 
-/** Le Test du GROUPE (#6561) : le proposé de `candidatsDuTest` jette, les joueurs désignent un autre candidat
- *  (réglage `testeur`). `sansSoutien` : LDB 12 l.197. */
+/** Le Test du GROUPE (#6561) : le proposé de `candidatsDuTest` jette, les joueurs retiennent d'autres participants
+ *  (réglage `participants`). `sansSoutien` : LDB 12 l.197. */
 export function openPartyTest(
   get: Get, set: Set,
   spec: { skill: RefDesignee; characteristic?: CharKey; sansSoutien?: boolean; sense?: PairedSense; menace?: MenaceId; actionLabel: string; difficulty: LigneDuGroupe['difficulty']; stake: StakeRef | undefined },
@@ -1231,8 +1285,8 @@ export type MonoSpec = (MonoBase & (
   ))
   | { monde: true; actor?: never; ligne: LigneMonde; montee?: never; teste?: never }
 ))
-  /** Test de GROUPE (#6561) : le porteur est le proposé de `candidatsDuTest`, et l'étape porte les candidats que les
-   *  joueurs désignent (réglage `testeur`), chacun à sa Difficulté quand elle dépend de lui. */
+  /** Test de GROUPE (#6561) : le porteur est le proposé de `candidatsDuTest`, et l'étape porte les candidats parmi
+   *  lesquels les joueurs retiennent les participants (réglage `participants`), chacun à sa Difficulté quand elle dépend de lui. */
   | (Omit<MonoBase, 'difficulty' | 'rollLabel'> & {
     difficulty: LigneDuGroupe['difficulty'];
     /** Le Test, ou les Tests au choix : chaque candidat prend sa voie, et la ligne de jet nomme la sienne. */
@@ -1308,7 +1362,7 @@ function etapeDuGroupe(spec: Extract<MonoSpec, { groupe: GroupeDuTest }>, cat: C
   const teste = g.propose.teste;
   if (!teste) return refusSansSujet(`mono « ${spec.id} » (${spec.kind})`);
   const etape = monoStep({ ...base, rollLabel: libelleDuTeste(teste, cat), difficulty: g.propose.difficulty, actor: g.acteur, montee: ligneDuCandidat(g.propose), teste }, cat);
-  return etape && { ...etape, ...(g.propose.support ? { support: g.propose.support } : {}), ...(g.candidats.length > 1 ? { candidats: g.candidats } : {}) };
+  return etape && { ...etape, ...(g.propose.support ? { support: g.propose.support } : {}), ...(plusieursParticipants(g.candidats) ? { candidats: g.candidats } : {}) };
 }
 
 /** DÉCLARATION d'une étape à TABLE : quel tirage, pour qui. La DÉCLARATION du tirage (`table`) est
@@ -1802,7 +1856,7 @@ export function hostStep(get: Get, spec: HostSpec): BuiltCascadeStep | undefined
     ...(spec.jet === 'maladresse' ? { maladresse: spec.maladresse } : {}),
     ...(spec.stake ? { stake: spec.stake } : {}),
     ...(spec.meta ? { meta: spec.meta } : {}),
-    ...(spec.candidats && spec.candidats.length > 1 ? { candidats: spec.candidats } : {}),
+    ...(spec.candidats && plusieursParticipants(spec.candidats) ? { candidats: spec.candidats } : {}),
   // eslint-disable-next-line murs/marques -- #1262 : porte `hostStep` du seam — forger `BuiltCascadeStep` depuis sa spec est son corps de métier.
   } as BuiltCascadeStep;
 }
