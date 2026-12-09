@@ -25,6 +25,7 @@ import {
   type IdDeMotif,
   type RetraitDuMonde,
   type Scene,
+  typesDeNavire,
 } from '../../../src/noyau/index';
 import { campagneDuPaquet, paquetDuJeu, statblockDeLaCreature } from '../../../src/noyau/index';
 import paquetDeTest from '../../../src/scenes/fixtures/paquet-de-test.json';
@@ -1862,7 +1863,9 @@ describe('l’éditeur de carte par le pont, le navire (#3772)', () => {
     const ouverte = editionDe(appel('editer', { ouvrir: CAMPAGNE }));
     expect(ouverte.coques).toEqual({});
     const outil = presser(boutonDe(ouverte, 'outil/navire'));
-    expect(valeursDe(outil, 'navires').map((b) => [b.id, b.libelle, b.refus])).toEqual([['navire/barge-fluviale', 'Barge fluviale', null], ['navire/caraque', 'Caraque', null]]);
+    const navires = valeursDe(outil, 'navires').map((b) => [b.id, b.libelle, b.refus]);
+    expect(navires).toEqual(typesDeNavire(catalogueDuProcessus()).map(({ id, label }) => [`navire/${id}`, label, null]));
+    expect(navires.map(([id]) => id)).toContain('navire/caraque');
     expect(valeursDe(outil, 'navire/cap').map((b) => b.id)).toEqual(['navire/cap/N', 'navire/cap/E', 'navire/cap/S', 'navire/cap/O']);
     presser(boutonDe(presser(boutonDe(outil, 'navire/caraque')), 'navire/cap/E'));
     const essayer = (x: number) => editionDe(appel('editer', { edition: { geste: 'appui', point: point(x, 6) } }));
