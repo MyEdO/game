@@ -14,6 +14,8 @@ import { t } from '../i18n';
 import { combattantEnVue, connaissanceDuGroupe, cleDeLaVision, entiteConnue, nomEnVue, visionDuMonde } from './visionDuGroupe';
 import { effetsDeLAppel, type Effet } from './effetsDeLAppel';
 import { lumiereDeLaScene } from './lumiereDeLaScene';
+import { computeStateVisible } from './visionState';
+import { computeVisible } from './monde/vision';
 import type { AttackResult } from '../engine/combat';
 import type { Combatant, Weapon } from '../engine/types';
 import { emptyScene, type Scene, type SceneEntity } from './monde/scene';
@@ -82,6 +84,31 @@ describe('siege-enceinte — la vue du groupe depuis la cour', () => {
     expect(caches.map((c) => [c.id, nomEnVue(etat(), c.id)])).toEqual(caches.map((c) => [c.id, t('vision.horsDeVue')]));
     for (const c of caches) expect([0, 128], c.id).toContain(octet(c.pos!));
     expect(heros().map((c) => [combattantEnVue(etat(), c), nomEnVue(etat(), c.id)])).toEqual(heros().map((c) => [true, c.label]));
+  });
+});
+
+describe('siege-enceinte — le rempart vu de la cour (#6527)', () => {
+  it('le rempart dont le pied est vu de la cour est vu sur toute sa longueur, sa face et son chemin de ronde', () => {
+    const { w } = etat().scene!.dimensions;
+    const connue = connaissanceDuGroupe(etat());
+    const piedVu = [...Array(w).keys()].filter((x) => connue(`${x},39,0`) === 'visible');
+    expect(piedVu, 'témoin : la cour est vue sur toute sa largeur').toHaveLength(w);
+    expect(piedVu.filter((x) => ['38,0', '38,1', '37,1'].some((yz) => connue(`${x},${yz}`) !== 'visible'))).toEqual([]);
+  });
+
+  it('sous la voûte de la porte, la face du mur se voit jusqu’à la voûte, pas le chemin de ronde au-dessus', () => {
+    const vus = computeVisible(etat().scene!, [{ pos: { x: 14, y: 38 }, z: 0, radiusTiles: 1, darkTiles: 0 }], { at: () => 1 }, [], undefined, banc.getState().catalogue);
+    expect([vus.has('13,38,0'), vus.has('13,38,1')]).toEqual([true, false]);
+  });
+
+  it('aucun combattant en vue ne se tient sur une case inconnue : la case d’un allié du groupe est vue', () => {
+    const archer = combattants().find((c) => c.kind === 'heros' && c.aiControlled)!;
+    expect(connaissanceDuGroupe(etat())(cle(NON_VUE)), 'témoin : la case que masque la courtine').toBe('unknown');
+    poserLesCombattants({ [archer.id]: { pos: { x: NON_VUE.x, y: NON_VUE.y } } });
+    const connue = connaissanceDuGroupe(etat());
+    expect(connue(cle(NON_VUE))).toBe('visible');
+    expect(computeStateVisible(etat()).has(cle(NON_VUE)), 'la même vue nourrit la mémoire de carte').toBe(true);
+    expect(combattants().filter((c) => c.pos && combattantEnVue(etat(), c) && connue(cle({ x: c.pos.x, y: c.pos.y, z: c.pos.z ?? 0 })) === 'unknown').map((c) => c.id)).toEqual([]);
   });
 });
 
@@ -216,8 +243,8 @@ describe('effetsDeLAppel — ce que le groupe voit, lu sur l’état d’après 
   });
 
   it('le chemin d’une grande créature se juge par son corps à chaque case : un ancrage non vu dont l’empreinte l’est se garde', () => {
-    const hors = { x: 21, y: 37, z: 0 };
-    const [a, b] = [{ x: 21, y: 38, z: 0 }, { x: 22, y: 38, z: 0 }];
+    const hors = { x: 21, y: 36, z: 0 };
+    const [a, b] = [{ x: 21, y: 37, z: 0 }, { x: 22, y: 37, z: 0 }];
     poserLesCombattants({ [GOBELIN]: { footprint: 2, pos: { x: b.x, y: b.y } } });
     const connue = connaissanceDuGroupe(etat());
     expect([hors, a, b].map((c) => connue(cle(c))), 'témoin : aucun ancrage du chemin n’est vu').not.toContain('visible');

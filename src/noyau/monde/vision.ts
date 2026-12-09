@@ -21,6 +21,7 @@ import {
   grilleDesPlanchers,
   masseOcculte,
   plancherFranchi,
+  solDuRegard,
   type GrilleDesMasses,
   type GrilleDesPlanchers,
 } from './opacite';
@@ -155,11 +156,13 @@ function areteFranchie(occ: Occ, px: number, py: number, x: number, y: number, h
  *  voit pas à travers un mur. Les couverts PARTIELS (haie, tonneau…) ne sont pas opaques → laissent voir.
  *  `autreEtage` : vue vers un AUTRE étage (cf. `computeVisible`) — une arête n'y coupe le segment que là où elle se
  *  dresse à sa hauteur (`areteFranchie`).
+ *  `sol` : la hauteur (m) que juge une masse opaque (`masseOcculte`), le plus haut des sols du spectateur et de la case
+ *  visée (`solDuRegard`).
  *  `regard` : hauteur (m) de l'œil du spectateur et hauteurs visées sur la case (`hauteursVisees`) ; les planchers
  *  (`plancherFranchi`) et, d'un étage à l'autre, les arêtes qui coupent les segments vers l'œil et vers les pieds
  *  cachent la case (`regardCache`), comme au tir. */
 function rayBlocked(
-  scene: Scene, cat: Catalogue, occ: Occ, smoke: Set<string>, from: Pt, to: Pt, autreEtage = false, viewerH = 0,
+  scene: Scene, cat: Catalogue, occ: Occ, smoke: Set<string>, from: Pt, to: Pt, autreEtage = false, sol = 0,
   regard?: { oeil: number; cible: { oeil: number; pieds: number } },
 ): boolean {
   if (smoke.size && (smoke.has(`${from.x},${from.y}`) || smoke.has(`${to.x},${to.y}`))) return true;
@@ -171,7 +174,7 @@ function rayBlocked(
   return colonnesDuRayon(occ, from, to, (x, y, index, tIn, tOut, extremite) => {
     const ax = px, ay = py;
     px = x; py = y;
-    if (!extremite && masseOcculte(occ, index, viewerH)) return true;
+    if (!extremite && masseOcculte(occ, index, sol)) return true;
     if (!regard || !cache) return false;
     const { oeil } = regard;
     return cache((vise) => plancherFranchi(occ.planchers, index, tIn, tOut, oeil, vise)
@@ -385,8 +388,8 @@ export function computeLightField(
  * Ensemble des cases (`"x,y,z"`) visibles par AU MOINS UN viewer. Une case est visible si la Ligne
  * de Vue est dégagée ET (dans la portée de vision nocturne du viewer, OU dans son rayon de vue ET
  * éclairée ≥ `LIT_THRESHOLD`), à tout étage, au-dessus comme au-dessous du viewer : un plancher ne cache que ce que
- * `rayBlocked` lui fait couvrir. Une case d'AIR (`estAbsent`) n'a pas de surface à viser : elle se voit par sa colonne,
- * au-dessus d'une case vue, jusqu'au premier sol (`airDeLaColonne`). PUR.
+ * `rayBlocked` lui fait couvrir. Une masse opaque se voit à son pied (`masseAuPied`). Une case d'AIR (`estAbsent`) n'a pas
+ * de surface à viser : elle se voit par sa colonne, au-dessus d'une case vue, jusqu'au premier sol (`airDeLaColonne`). PUR.
  */
 export function computeVisible(
   scene: Scene, viewers: Viewer[], light: LightField, smoke: Pt[] = [],
@@ -415,7 +418,7 @@ export function computeVisible(
           const lit = d <= v.radiusTiles && light.at(x, y, zr) >= LIT_THRESHOLD;
           if (!inDark && !lit) continue;
           // Même étage : LdV 2D pleine (murs d'arête compris). Autre étage : une arête ne coupe qu'à sa hauteur (`autreEtage`).
-          if ((d > 0 || zr !== z) && rayBlocked(scene, cat, opacite, smokeSet, v.pos, { x, y }, zr !== z, viewerH, { oeil, cible: hauteursVisees(scene, { x, y, z: zr }, cat) })) continue;
+          if ((d > 0 || zr !== z) && rayBlocked(scene, cat, opacite, smokeSet, v.pos, { x, y }, zr !== z, solDuRegard(scene, { ...v.pos, z }, { x, y, z: zr }), { oeil, cible: hauteursVisees(scene, { x, y, z: zr }, cat) })) continue;
           vis.add(k);
         }
       }
@@ -431,14 +434,44 @@ export function computeVisible(
         const vz = v.z ?? 0;
         const viewerH = hauteurDe(scene, { ...v.pos, z: vz });
         const regard = { oeil: viewerH + oeilDeLaCase(scene, { ...v.pos, z: vz }, cat), cible: hauteursVisees(scene, { x, y, z }, cat) };
-        if ((chebyshev(v.pos, { x, y }) === 0 && vz === z) || !rayBlocked(scene, cat, opacite, smokeSet, v.pos, { x, y }, vz !== z, viewerH, regard)) {
+        if ((chebyshev(v.pos, { x, y }) === 0 && vz === z) || !rayBlocked(scene, cat, opacite, smokeSet, v.pos, { x, y }, vz !== z, solDuRegard(scene, { ...v.pos, z: vz }, { x, y, z }), regard)) {
           vis.add(k);
           break;
         }
       }
     }
+  const pieds = [...vis];
+  for (const v of viewers) {
+    const z = v.z ?? 0;
+    const viewerH = hauteurDe(scene, { ...v.pos, z });
+    const oeil = viewerH + oeilDeLaCase(scene, { ...v.pos, z }, cat);
+    const R = Math.max(v.radiusTiles, v.darkTiles);
+    const voit = (p: Required<Pt>) => chebyshev(v.pos, p) <= R && ((chebyshev(v.pos, p) === 0 && p.z === z)
+      || !rayBlocked(scene, cat, opacite, smokeSet, v.pos, p, p.z !== z, solDuRegard(scene, { ...v.pos, z }, p), { oeil, cible: hauteursVisees(scene, p, cat) }));
+    for (const k of pieds) for (const face of masseAuPied(scene, opacite, k, v.pos, voit)) vis.add(face);
+  }
   for (const k of [...vis]) for (const air of airDeLaColonne(scene, k, cat)) vis.add(air);
   return vis;
+}
+
+/** Les masses opaques (`GrilleDesMasses`, couche 0) dont la case vue `cle` (`"x,y,z"`), hors de toute masse, est le pied
+ *  que `voit` le spectateur posé en `depuis` : chaque voisine cardinale dont la face donne vers lui (il se tient au-delà
+ *  de son plan, du côté de `cle`) et dont le sommet n'est pas sous le sol de `cle`. On voit la face d'une masse quand on
+ *  voit le sol à son pied, comme un bâtiment (`etatDuPied`, `visionDuGroupe.ts`) ; son dessus se voit par le regard
+ *  (`rayBlocked`). */
+function masseAuPied(scene: Scene, occ: Occ, cle: string, depuis: Pt, voit: (p: Required<Pt>) => boolean): string[] {
+  const [x, y, z] = cle.split(',').map(Number);
+  if (!caseDansGrille(occ, x, y) || occ.g[y * occ.w + x]) return [];
+  const sol = hauteurDe(scene, { x, y, z });
+  const faces: string[] = [];
+  let vu: boolean | undefined;
+  for (const [dx, dy] of [[0, 1], [-1, 0], [0, -1], [1, 0]]) {
+    const [mx, my] = [x - dx, y - dy];
+    if (!caseDansGrille(occ, mx, my) || (depuis.x - mx) * dx + (depuis.y - my) * dy < 1) continue;
+    const i = my * occ.w + mx;
+    if (occ.g[i] && sol <= occ.topH[i] && (vu ??= voit({ x, y, z }))) faces.push(`${mx},${my},0`);
+  }
+  return faces;
 }
 
 /** Les cases d'AIR (`estAbsent`) au-dessus de la case `cle` (`"x,y,z"`), couche après couche, jusqu'au premier sol
