@@ -45,6 +45,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { nomDe } from '../engine/nom';
+import { idDeLaStructure } from '../engine/structures';
 import type { PlayerText } from '../i18n/playerText';
 
 /** Ce qu'une arête OFFRE. Identité STABLE (le libellé est de l'affichage). */
@@ -282,7 +283,7 @@ function structures(ctx: ContexteAretes): AreteUtilisable[] {
     if (!w.structure || (w.z ?? 0) !== activeZ || (w.side !== 'N' && w.side !== 'E')) continue;
     if (structureIsDown(scene, w) || porteMasquee(scene, w)) continue;
     const z = w.z ?? 0;
-    const cid = `structure-${w.x}-${w.y}-${w.side}-${z}`;
+    const cid = idDeLaStructure(w);
     const sc = inBattleId(battle, cid);
     if (!sc) continue;
     const [c1, c2] = cotes(w.x, w.y, w.side);
