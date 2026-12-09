@@ -180,6 +180,10 @@ export type CandidatDuTest = {
   psychDetail?: string;
   itemUid?: string;
   support?: SupportDetail;
+  /** Ceux qui jettent avec lui chaque Round d'un Test étendu, au `5e`. CRB 076 l.115 */
+  aidants?: AidantDuTestEtendu[];
+  /** Ce qu'il teste, la voie qu'il prend parmi les Tests au choix. */
+  teste?: TestDesigne;
 } & Omit<CibleMesuree, 'forcee' | 'drDAvantage'>;
 
 /** Test de compétence interactif en attente d'acquittement par le joueur. */
@@ -1900,8 +1904,6 @@ export interface CascadeStepMeta {
    *  `operationsDe`, `testDeclenche`, `choixDeclenche`, `personneChoisie`. Sans lui, une reprise appliquait la feuille avec un
    *  contexte AMPUTÉ — `{woundsDealt}` (EDO 11 l.222) y tombait à 0. */
   opsDeCtx?: OpsCtxPorte;
-  /** Acteur et soutiens d'un jet de Voile ou de Ramer, en ids (MDG 13 l.111). */
-  manieurs?: string[];
   /** Modificateur PLAT au total d'une étape batch sommée — NEUTRE : le flux propriétaire y verse ses
    *  paramètres DÉJÀ chiffrés (le naval : bande de Moral + Manque de bras + sabotage, MDG 14). */
   aggregateFlatDR?: number;
@@ -2284,6 +2286,9 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   /** Les membres qui peuvent jeter le Test de groupe de l'étape (plus d'un), le porteur `actorId` étant l'un d'eux :
    *  les joueurs le désignent par le réglage `testeur`. #6561 */
   candidats?: CandidatDuTest[];
+  /** Le Soutien que reçoit le porteur d'un Test de groupe, ses aidants nommés : la désignation le remplace avec la ligne.
+   *  LDB 12 l.187-200 ; #6561 */
+  support?: SupportDetail;
   /** Libellé du Test affiché (« Résistance », « Calme », « Survie en extérieur »…) — la COMPÉTENCE
    *  lancée, pas la situation. LIÉ À `target` par le TYPE (cf. `CascadeStep` en fin d'interface) : une
    *  étape qui lance en porte un, une étape sans jet n'en porte pas. */

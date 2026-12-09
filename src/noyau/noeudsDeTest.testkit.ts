@@ -109,7 +109,7 @@ export function noeudsDeTest(): Noeud[] {
 
 /** Le GROUPE des bancs de Test SUBI : quatre héros réels, ids `h1`…`h4`. Le SUJET est `party[2]`
  *  (`h3`) — ni le premier du groupe (défaut de `effectTargets(s, 'heros')`), ni le meilleur au jet
- *  (défaut de `partyBest`) : une conséquence qui tombe sur h3 y est tombée par ROUTAGE. */
+ *  (proposé de la porte du Test de groupe) : une conséquence qui tombe sur h3 y est tombée par ROUTAGE. */
 export function groupeDeQuatre(): Combatant[] {
   return [1, 2, 3, 4].map((i) => createHero({ idNeuf: idsDeTest,
     speciesId: 'humains-reiklander', careerId: 'soldat', label: `H${i}`, motivation: 'Sonde', seed: i, id: `h${i}`,

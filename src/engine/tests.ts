@@ -640,7 +640,7 @@ export function hydrateTR(d: JetPose & { base?: number; nue?: number }, cat: Cat
 /** Test Soutenu (LDB 12 l.187-200) — BONUS de coopération : chaque soutien octroie +10 au Test, MAIS le
  *  meneur ne peut être soutenu par plus de Personnages que son propre Bonus de Caractéristique de la carac
  *  testée (`cap`, l.198). Primitive PURE et GÉNÉRALE de la coopération : le « plus compétent lance » est
- *  porté par `partyBest`/`partyAssisted` (engine/skills) qui appelle ceci. Réutilisée PARTOUT où le groupe
+ *  porté par `candidatsDuGroupe` (engine/testDeGroupe) qui appelle ceci. Réutilisée PARTOUT où le groupe
  *  œuvre de concert (Test étendu, Tests de groupe hors combat, Dissipation à plusieurs LDB 46 l.162…). */
 export function assistBonus(supporters: number, cap: number): number {
   return Math.min(Math.max(0, supporters), Math.max(0, cap)) * 10;

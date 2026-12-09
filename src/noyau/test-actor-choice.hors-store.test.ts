@@ -110,3 +110,41 @@ describe('Test de groupe — la porte unique désigne par les joueurs', () => {
     expect(banc.getState().pendingCascade!.participants[0].actorId).toBe('h1');
   });
 });
+
+/** Test ÉTENDU de l'Effet `extendedTest` : la même porte propose le meneur, porte les candidats sur l'étape `jetEtendu`,
+ *  et le réglage `testEtendu.testeur` les désigne avant le premier Round. LDB 12 l.170-200 ; #6561 */
+describe('Test étendu — la porte unique désigne le meneur', () => {
+  beforeEach(() => { banc.setState({ battle: null, flags: {}, pendingExtendedTest: null, pendingCascade: null, suspendedCascades: [] } as never); });
+
+  const mk = (id: string, ag: number) => (blessuresSurLeProfil({
+    id, name: id, label: id, kind: 'heros',
+    characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: ag, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
+    wounds: blessuresDeBase(10), advantage: 0, conditions: [], movement: 4, talents: [],
+    skills: [{ id: 'athletisme', characteristic: 'agilite', advances: 5 }], // LDB 12 l.195
+    armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [],
+  }) as unknown as Combatant);
+  const grimper = () => runFlow(banc.getState, banc.setState, { kind: 'effet', effet: { type: 'extendedTest', skill: { id: 'athletisme' }, difficulty: 'intermediaire', label: 'Gravir la falaise', drCible: 3, flag: 'gravie' } });
+
+  it('proposé = le plus fort ; désigné = un autre, soutenu par les moins forts que lui, son Round re-ciblé', () => {
+    banc.setState({ party: [mk('h1', 55), mk('h2', 35), mk('h3', 30)] });
+    grimper();
+    expect(banc.getState().pendingExtendedTest).toMatchObject({ actorId: 'h1', target: 80 });
+    expect(candidatsDuTest(banc.getState()).map((c) => [c.id, c.value])).toEqual([['h1', 80], ['h2', 50], ['h3', 35]]);
+    expect(fenetreDuTesteur(banc.getState())?.testeur.geste).toEqual({ verbe: 'jetRegler', flux: 'testEtendu', reglage: 'testeur' });
+    banc.getState().jetRegler('testEtendu', 'testeur', 'h2');
+    const p = banc.getState().pendingExtendedTest!;
+    expect(p).toMatchObject({ actorId: 'h2', target: 50, support: { count: 1, ids: ['h3'] } }); // LDB 12 l.189-190
+    expect(p.rounds).toHaveLength(1);
+    expect(banc.getState().pendingCascade!.participants.find((e) => e.jet === 'testEtendu')?.actorId).toBe('h2');
+  });
+
+  it('le premier Round jeté, le meneur ne se désigne plus', () => {
+    banc.setState({ party: [mk('h1', 55), mk('h2', 35)] });
+    grimper();
+    const p = banc.getState().pendingExtendedTest!;
+    banc.getState().jetLancer('testEtendu', p.rounds[0].id);
+    expect(fenetreDuTesteur(banc.getState())).toBeNull();
+    banc.getState().jetRegler('testEtendu', 'testeur', 'h2');
+    expect(banc.getState().pendingExtendedTest!.actorId).toBe('h1');
+  });
+});
