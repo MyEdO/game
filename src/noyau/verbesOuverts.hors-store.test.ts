@@ -165,10 +165,10 @@ describe('fermeturesDeLaFenetre — une étape-jet de combat n’ouvre que ce qu
     const avantLeJet = ['arme', 'atoutOptionnel', 'deuxArmes', 'empoigner', 'localisation', 'retenirSesCoups', 'sansLaCorde'].map((r) => `jetRegler@attaque#${r}`);
     const avant = verbes(enEtape('attaque', { pendingAttack: attaque() }), true);
     expect(avant.ouverts).toEqual(avantLeJet);
-    expect(avant.fermes).toEqual({ 'jetRegler@attaque#localisationDuCritique': 'jetNonLance' });
+    expect(avant.fermes).toEqual({ 'jetRegler@attaque#feinte': 'nonOffert', 'jetRegler@attaque#localisationDuCritique': 'jetNonLance' });
     const apres = verbes(enEtape('attaque', { pendingAttack: attaque(COUP) }), true);
     expect(apres.ouverts).toEqual(['jetRegler@attaque#localisationDuCritique']);
-    expect(apres.fermes).toEqual(tableTotale(avantLeJet, () => 'jetLance'));
+    expect(apres.fermes).toEqual(tableTotale([...avantLeJet, 'jetRegler@attaque#feinte'].sort(), () => 'jetLance'));
     const lance = verbes(enEtape('incantation', { pendingCast: incantation(true, true) }), true);
     expect(lance.ouverts, 'LDB 46 l.26-32 ; LDB 47 l.15-17').toEqual(expect.arrayContaining(['jetRegler@incantation#effetCritique', 'jetRegler@incantation#surincantationDuree', 'jetRegler@incantation#ciblesSupplementaires']));
     expect(lance.fermes).toMatchObject({ 'jetRegler@incantation#discret': 'jetLance' });
