@@ -293,13 +293,14 @@ export function documentDeclarations(program, root, racine) {
   const manuscrit = fichierSource(program, root, racine.fichierType);
   for (const st of manuscrit?.statements ?? []) if (ts.isInterfaceDeclaration(st) || ts.isTypeAliasDeclaration(st)) enfiler(st);
 
-  /** L'identifiant peut-il désigner une déclaration de module, donc une déclaration marchée ? Un nom de membre déclaré se
-   *  résout en symbole de membre ; le nom `b` d'un accès `a.b` ne désigne une déclaration de module que si `a` est un espace
-   *  de noms (`z.globalRegistry`). Décidé sur la forme et le symbole de `a`, sans demander celui de `b`, dont la résolution
-   *  type l'expression `a`. */
+  /** L'identifiant peut-il désigner une déclaration de module, donc une déclaration marchée ? Un nom de membre déclaré, ou lu
+   *  par une liaison (`a` de `const { a: b } = …`, dont la résolution type l'initialiseur), se résout en symbole de membre ;
+   *  le nom `b` d'un accès `a.b` ne désigne une déclaration de module que si `a` est un espace de noms (`z.globalRegistry`).
+   *  Décidé sur la forme et le symbole de `a`, sans demander celui de `b`, dont la résolution type l'expression `a`. */
   const designeUnModule = (id) => {
     const p = id.parent;
     if (p.name === id && (ts.isPropertyAssignment(p) || ts.isPropertySignatureDeclaration(p) || ts.isPropertyDeclaration(p) || ts.isMethodDeclaration(p) || ts.isMethodSignatureDeclaration(p) || ts.isAccessorDeclaration(p))) return false;
+    if (ts.isBindingElement(p) && p.propertyName === id) return false;
     if (!ts.isPropertyAccessExpression(p) || p.name !== id) return true;
     const gauche = ts.isIdentifier(p.expression) ? p.expression : ts.isPropertyAccessExpression(p.expression) && designeUnModule(p.expression.name) ? p.expression.name : undefined;
     const sym = gauche && symboleResolu(checker, gauche);
@@ -1014,44 +1015,38 @@ function calleeDeclarations(checker, call) {
 function auteurReachableScopes(checker, program, root) {
   const reachable = new Set();
   const queue = [];
-  const edges = new Map();
   const seed = (n) => {
     if (n && !reachable.has(n)) {
       reachable.add(n);
       queue.push(n);
     }
   };
-  const edge = (from, to) => {
-    let set = edges.get(from);
-    if (!set) edges.set(from, (set = new Set()));
-    set.add(to);
-  };
-
-  for (const sf of program.program.getSourceFileNames().map((file) => program.program.getSourceFile(file))) {
-    if (sf.isDeclarationFile) continue;
-    const rel = path.relative(root, sf.fileName);
-    if (rel.startsWith('..') || isTestFile(rel) || !isAuthorPath(rel)) continue;
-    if (norm(rel) === ENTREE_GODOT.fichier) {
-      const entrees = [];
-      const chercher = (n) => {
-        if (ts.isMethodDeclaration(n) && ts.isIdentifier(n.name) && n.name.text === ENTREE_GODOT.methode) entrees.push(n);
-        n.forEachChild(chercher);
-      };
-      chercher(sf);
-      if (entrees.length !== 1) throw new Error(`${ENTREE_GODOT.fichier} : ${entrees.length} méthode(s) \`${ENTREE_GODOT.methode}\`, l’entrée de l’éditeur Godot en attend une`);
-      seed(entrees[0]);
-    }
-    const walk = (node) => {
-      if (ts.isCallExpression(node)) {
-        const targets = calleeDeclarations(checker, node);
-        for (const from of owningScopes(node)) for (const to of targets) edge(from, to);
-      }
-      node.forEachChild(walk);
+  const pont = fichierSource(program, root, ENTREE_GODOT.fichier);
+  if (pont) {
+    const entrees = [];
+    const chercher = (n) => {
+      if (ts.isMethodDeclaration(n) && ts.isIdentifier(n.name) && n.name.text === ENTREE_GODOT.methode) entrees.push(n);
+      n.forEachChild(chercher);
     };
-    walk(sf);
+    chercher(pont);
+    if (entrees.length !== 1) throw new Error(`${ENTREE_GODOT.fichier} : ${entrees.length} méthode(s) \`${ENTREE_GODOT.methode}\`, l’entrée de l’éditeur Godot en attend une`);
+    seed(entrees[0]);
   }
 
-  for (let i = 0; i < queue.length; i++) for (const next of edges.get(queue[i]) ?? []) seed(next);
+  // Fermeture depuis la graine : seuls les appels d'une portée atteinte sont résolus. Une portée d'exécution
+  // (`owningScopes`) est une fonction, dont les appels sont tout le sous-arbre ; une autre cible (un `const` que
+  // `calleeNode` ne déplie pas) n'en a aucun.
+  for (let i = 0; i < queue.length; i++) {
+    const portee = queue[i];
+    const sf = portee.getSourceFile();
+    const rel = path.relative(root, sf.fileName);
+    if (!ts.isFunctionLikeDeclaration(portee) || sf.isDeclarationFile || rel.startsWith('..') || isTestFile(rel) || !isAuthorPath(rel)) continue;
+    const walk = (node) => {
+      if (ts.isCallExpression(node)) for (const to of calleeDeclarations(checker, node)) seed(to);
+      node.forEachChild(walk);
+    };
+    walk(portee);
+  }
   return reachable;
 }
 
