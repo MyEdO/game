@@ -101,9 +101,9 @@ import {
   type SeatOccupant,
 } from './monde/seating';
 import { METRES_PER_LEVEL } from './monde/relief';
+import { entityKindSchema } from '../data/schemas/grammaire/entiteDeScene';
 import {
   encounterDefSchema,
-  entityKindSchema,
   PIECES_DE_LA_SCENE,
   PORTEES_DE_LA_RENCONTRE,
   refusDeLEntite,

@@ -807,7 +807,7 @@ export {
   type RapportDeRencontre,
   type ReglageDuTour,
 } from './tourDeCampagne';
-export { sceneDuRegistre } from './monde/registreDesScenes';
+export { sceneAuteurDuRegistre, sceneDuRegistre } from './monde/registreDesScenes';
 export { desFixes } from '../engine/fixedDie';
 export { reglesMaisonMutables } from './reglesMaison';
 export {

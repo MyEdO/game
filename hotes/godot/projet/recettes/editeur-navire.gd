@@ -60,7 +60,19 @@ func _derouler(lu: Dictionary, editeur: Node) -> void:
 		return
 	_presser(editeur, "outil/navire")
 	var liste := _liste(editeur, "navires")
-	_verifier(liste != null and liste.item_count > 0 and liste.selected == 0 and liste.get_item_text(0) == "Caraque", "la caraque choisie en tête de la liste des navires")
+	var rang := -1
+	if liste != null:
+		for i in liste.item_count:
+			if liste.get_item_text(i) == "Caraque":
+				rang = i
+	_verifier(rang >= 0, "la caraque offerte dans la liste des navires")
+	if rang < 0:
+		return
+	var outillee: Dictionary = editeur.get("_vue")
+	liste.select(rang)
+	liste.item_selected.emit(rang)
+	if not await _attendre(func() -> bool: return editeur.get("_vue") != outillee, "la caraque choisie"):
+		return
 	_presser(editeur, "navire/cap/E")
 	var pointes: Array = lu.pointes
 	_pointer(editeur, pointes[0])

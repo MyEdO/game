@@ -26,3 +26,13 @@ export const navireDuLivreDeTest = (): Vehicule => ({ ...vehiculeDuLivreDeTest(N
 /** L'entité `n` du navire au cap `facing`, en (10, 2), et le corps `corps`. */
 export const navire = (facing: SceneEntity['facing'], corps: Partial<SceneEntity> = {}): SceneEntity =>
   ({ id: 'n', kind: 'personnage', pos: { x: 10, y: 2 }, vehicule: { id: NAVIRE }, facing, ...corps });
+
+export const NAVIRE_A_PORTE = 'navire-a-porte-du-livre-de-test';
+
+/** L'entrée du navire `NAVIRE_A_PORTE` : un pont de 5 × 3 cases, une porte entre ses deux premières cases de tribord,
+ *  sur une coque maritime d'empreinte 3 qui avance aux avirons. */
+export const navireAPorteDuLivreDeTest = (): Vehicule => ({
+  ...vehiculeDuLivreDeTest(NAVIRE_A_PORTE),
+  ship: { crew: 2, manoeuvre: 0, lengthM: 10, capacity: 100, oars: { m: 3, crew: 2 }, traits: [] },
+  ponts: [[['+ + + + + +', ' c c:c c c ', '+ + + + + +', ' c c c c c ', '+ + + + + +', ' c c c c c ', '+ + + + + +'].join('\n')], { c: 0 }],
+});

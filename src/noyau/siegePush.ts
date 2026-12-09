@@ -12,6 +12,7 @@ import { moveEnv } from './monde/combatGeometry';
 import { reachable, tileKey, tileFromKey } from './monde/path';
 import { isWalkable, type Scene } from './monde/scene';
 import { planifierTranslationFormation, posteDeLaBataille } from './monde/shipPostes';
+import { decalage } from './translationDeLaScene';
 
 /** ADE II 08 l.233, l.256, l.258 */
 export function isPushableEngine(w: Pick<Weapon, 'subType' | 'qualities'>, cat: Catalogue = catalogueDuProcessus()): boolean {
@@ -93,7 +94,7 @@ export function pushReachable(battle: BattleState, scene: Scene, active: Combata
   if (!active.pos || !hull.pos) return new Map();
   const origin = active.pos;
   const crewIds = new Set(active.mannedPoste?.crewIds ?? []);
-  const planifier = planifierTranslationFormation(battle.combatants, scene, hull, crewIds);
+  const planifier = planifierTranslationFormation(battle.combatants, scene, [hull.id, ...crewIds]);
   const blocked = new Set(moveEnv(battle, active).blocked);
   for (const c of battle.combatants) {
     if ((c.id !== hull.id && !crewIds.has(c.id)) || !c.pos) continue;
@@ -106,7 +107,7 @@ export function pushReachable(battle: BattleState, scene: Scene, active: Combata
   for (const [k, d] of raw) {
     const { x, y } = tileFromKey(k);
     if (d > 0 && hullFootFits(scene, x + delta.x, y + delta.y, n, blocked)
-      && planifier({ x: x - origin.x, y: y - origin.y })) out.set(k, d);
+      && planifier(decalage(x - origin.x, y - origin.y))) out.set(k, d);
   }
   return out;
 }
