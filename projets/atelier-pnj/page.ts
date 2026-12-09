@@ -68,6 +68,8 @@ import {
   auxMutations,
   brouillonRepris,
   brouillonSuiviNeuf,
+  divinitesOffertes,
+  diviniteDuSuivi,
   choixDuBrouillon,
   competencesDEspece,
   resteARepartir,
@@ -301,7 +303,7 @@ const TRIS: [Tri, string][] = [['ajout', 'Ordre d’ajout'], ['nom', 'Nom'], ['c
  *  MyEdO/game#5817, MyEdO/game#6541 */
 type Dialogue = { sorte: 'mesPnj' } | { sorte: 'rencontres' } | { sorte: 'troupe' } | { sorte: 'fiche'; categorie: CleDuCodex; id: string } | { sorte: 'imprimer'; texte: string };
 /** Le titre de chaque cadenas, sur le champ qu'il fige. MyEdO/game#5817 */
-const TITRES_DES_CADENAS: Record<Cadenas, string> = { profil: 'le profil ou l’espèce', carriere: 'la carrière', classe: 'la classe de la carrière', niveau: 'le Niveau', nom: 'le nom', genre: 'le genre' };
+const TITRES_DES_CADENAS: Record<Cadenas, string> = { profil: 'le profil ou l’espèce', carriere: 'la carrière', classe: 'la classe de la carrière', niveau: 'le Niveau', nom: 'le nom', genre: 'le genre', dieu: 'le dieu' };
 /** La hauteur d'un encadré, en pixels à l'écran, au-delà de laquelle il s'imprime en paysage sur deux colonnes. */
 const HAUTEUR_D_UN_ENCADRE_HAUT = 1000;
 
@@ -407,14 +409,15 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
     choisis: new Set(), message: lu.refus.join('\n'), aide: cleDAide(aidesDeCreation()[0]), niveauDAide: 1,
   };
 
-  /** Le parcours `p` écrit dans le mode courant : le PNJ de carrière le porte, la façon PJ en tire sa fiche. */
-  function auParcours(p: Parcours, espece?: string): void {
+  /** Le parcours `p` écrit dans le mode courant : le PNJ de carrière le porte, la façon PJ en tire sa fiche, à la
+   *  divinité `divinite`, sinon tirée (`brouillonSuiviNeuf`). */
+  function auParcours(p: Parcours, espece?: string, divinite?: string): void {
     if (e.mode === 'heros') {
       const sp = espece ?? e.ent.heros?.species.id ?? especesDeCreation()[0].id;
       const parcours = Object.keys(p).length ? p : { [carrieresOuvertes(sp, e.ignorer)[0].id]: 1 };
       try {
-        const suivi = brouillonSuiviNeuf(sp, Object.keys(parcours)[0], e.tirage);
-        e.ent = faconPJ(e.ent, suivi.brouillon, parcours);
+        const suivi = brouillonSuiviNeuf(sp, Object.keys(parcours)[0], e.tirage, divinite);
+        e.ent = faconPJ(e.ent, suivi, parcours);
         e.brouillon = suivi;
       } catch (err) {
         e.message = `Fiche refusée : ${(err as Error).message}`;
@@ -459,10 +462,19 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
     e.ent = aLIdentifiant(e.ent, `pnj-${e.tirage}`);
   }
 
-  /** Le PNJ courant à un tirage neuf, d'id libre dans Mes PNJ, sa fiche façon PJ tirée sur sa graine. */
+  /** La divinité du PNJ courant, si la carrière `carriere` l'offre (`divinitesOffertes`) ; si `figee`, seulement celle
+   *  que fige son cadenas. MyEdO/game#6622 */
+  const diviniteGardee = (carriere: string | undefined, figee: boolean): string | undefined => {
+    const dieu = (!figee || e.cadenas.has('dieu')) && e.mode === 'heros' && e.brouillon ? diviniteDuSuivi(e.brouillon) : undefined;
+    return dieu !== undefined && carriere !== undefined && divinitesOffertes(carriere).some((d) => d.id === dieu) ? dieu : undefined;
+  };
+
+  /** Le PNJ courant à un tirage neuf, d'id libre dans Mes PNJ, sa fiche façon PJ tirée sur sa graine, sa divinité figée
+   *  gardée (`diviniteGardee`). */
   function nouveauTirage(): void {
     aUnIdLibre();
-    if (e.mode === 'heros') auParcours(parcoursDe(e.ent));
+    const parcours = parcoursDe(e.ent);
+    if (e.mode === 'heros') auParcours(parcours, undefined, diviniteGardee(Object.keys(parcours)[0], true));
   }
 
   /** Garde `pnj` dans Mes PNJ, chacun remplaçant le gardé de même id, dont il garde le camp s'il n'en dit aucun. */
@@ -521,6 +533,16 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
   };
   /** Le champ `html` et le cadenas `k` à sa droite. */
   const avecCadenas = (html: string, k: Cadenas): string => `<div class="avec-cadenas">${html}${cadenas(k)}</div>`;
+
+  /** Le champ du Dieu (Béni, Invocation) : hors de la façon PJ, tout dieu (`dieux`, `auDieu`) ou `aucun` ; façon PJ, le
+   *  dieu du brouillon suivi (`diviniteDuSuivi`) parmi ceux de sa carrière (`divinitesOffertes`), à cadenas, aucun champ
+   *  si elle n'en offre pas. MyEdO/game#5816 ; MyEdO/game#6622 */
+  function champDuDieu(aucun: Choix): string {
+    if (e.mode !== 'heros') return choix('Dieu (Béni, Invocation)', 'data-a="dieu"', arbre([aucun, ...dieux()]), dieuDuPersonnage(e.ent) || AUCUN);
+    const carriere = Object.keys(parcoursDe(e.ent))[0];
+    const offerts = carriere ? divinitesOffertes(carriere) : [];
+    return offerts.length && e.brouillon ? avecCadenas(choix('Dieu (Béni, Invocation)', 'data-a="dieu"', arbre(offerts), diviniteDuSuivi(e.brouillon) ?? ''), 'dieu') : '';
+  }
 
   /** Ce que montre l'onglet `onglet` de la saisie : hors de l'encadré, la base du PNJ en tête, ses segments et la
    *  glose de celle choisie, puis les blocs de l'onglet. MyEdO/game#6541 */
@@ -810,14 +832,15 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
       coche('Dans l’encadré', 'data-a="bourseDansLEncadre"', e.bourseDansLEncadre)}</div></section>`;
   }
 
-  /** La magie du PNJ : son Domaine des Arcanes et son Dieu (`auDomaine`, `auDieu`), ce qui reste à régler
+  /** La magie du PNJ : son Domaine des Arcanes et son Dieu (`auDomaine`, `auDieu` ; façon PJ, celui du brouillon
+   *  suivi parmi ceux de sa carrière, à cadenas, `champDuDieu`), ce qui reste à régler
    *  (`aFaireEnMagie`), ses sorts tenus en tableaux par liste (NI, Portée, Cible, Durée), retirables si l'auteur les
    *  écrit, la réserve dépliable de chaque liste que sa fiche ouvre, sort par sort ou « Tout ajouter », et la liste en
    *  cascade de tout sort (`sortsDuPersonnage`, `sortsEcrits`). MyEdO/game#5816 */
   function magie(): string {
     const aucun = { id: AUCUN, label: 'Aucun' };
     const reglages = `<div class="barre">${choix('Domaine des Arcanes', 'data-a="domaine"', arbre([aucun, ...domainesDesArcanes()]), domaineDuPersonnage(e.ent) || AUCUN)}${
-      choix('Dieu (Béni, Invocation)', 'data-a="dieu"', arbre([aucun, ...dieux()]), dieuDuPersonnage(e.ent) || AUCUN)}</div>`;
+      champDuDieu(aucun)}</div>`;
     const aFaire = aFaireEnMagie(e.ent);
     const ecrits = sortsEcrits(e.ent);
     const { listes, autres } = sortsDuPersonnage(e.ent);
@@ -1112,14 +1135,17 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
     const [carriere, niveau] = etapes[etapes.length - 1] ?? [];
     const espece = e.mode === 'heros' ? e.ent.heros?.species.id : especeDuPersonnage(e.ent);
     const classe = c.has('classe') && carriere ? classeDeLaCarriere(carriere) : undefined;
-    const figes: Figes = { ...(c.has('profil') && espece ? { espece } : {}), ...(c.has('carriere') && carriere ? { carriere } : {}), ...(classe ? { classe } : {}) };
+    const divinite = c.has('dieu') && e.brouillon ? diviniteDuSuivi(e.brouillon) : undefined;
+    const figes: Figes = {
+      ...(c.has('profil') && espece ? { espece } : {}), ...(c.has('carriere') && carriere ? { carriere } : {}), ...(classe ? { classe } : {}), ...(divinite ? { divinite } : {}),
+    };
     const tire = tirageDuHasard(graine, figes);
     const niveaux = niveauxDeLaCarriere(tire.carriere).length;
     const parcours = { [tire.carriere]: Math.min(c.has('niveau') && niveau ? niveau : tire.niveau, niveaux) };
     const { label: nom, appearance } = e.ent;
     aUnIdLibre();
     Object.assign(e, { ouvert: undefined, aides: undefined, aSpecialiser: undefined, notes: '', rencontre: '', sousTitre: '', description: '' });
-    if (e.mode === 'heros') auParcours(parcours, tire.espece);
+    if (e.mode === 'heros') auParcours(parcours, tire.espece, tire.divinite);
     else {
       const profil = c.has('profil') ? e.ent.creature?.id ?? e.profil : profilDeLEspece(tire.espece) ?? e.profil;
       Object.assign(e, { mode: 'carriere', profil });
@@ -1278,18 +1304,19 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
         const rang = Number(el.closest<HTMLElement>('.carriere')!.dataset.rang);
         const etapes = Object.entries(parcoursDe(e.ent));
         etapes[rang] = a === 'carriere' ? [valeur, 1] : [etapes[rang][0], Number(valeur)];
-        auParcours(Object.fromEntries(etapes));
+        auParcours(Object.fromEntries(etapes), undefined, diviniteGardee(etapes[0]?.[0], false));
         break;
       }
       case 'ajouterCarriere': {
         const p = parcoursDe(e.ent);
         const libre = carrieresOuvertes(e.mode === 'heros' ? e.ent.heros?.species.id : especeDuPersonnage(e.ent), e.ignorer).find((o) => !(o.id in p));
-        if (libre) auParcours({ ...p, [libre.id]: 1 });
+        if (libre) auParcours({ ...p, [libre.id]: 1 }, undefined, diviniteGardee(Object.keys(p)[0], false));
         break;
       }
       case 'retirerCarriere': {
         const rang = Number(el.closest<HTMLElement>('.carriere')!.dataset.rang);
-        auParcours(Object.fromEntries(Object.entries(parcoursDe(e.ent)).filter((_, k) => k !== rang)));
+        const reste = Object.entries(parcoursDe(e.ent)).filter((_, k) => k !== rang);
+        auParcours(Object.fromEntries(reste), undefined, diviniteGardee(reste[0]?.[0], false));
         break;
       }
       case 'nom': e.ent = nomme(e.ent, valeur); break;
@@ -1365,7 +1392,10 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
       case 'tirerBourse': e.ent = aLaBourse(e.ent, bourseTiree(e.ent, tirerUneGraine())); e.bourseDansLEncadre = true; break;
       case 'bourseDansLEncadre': e.bourseDansLEncadre = (el as HTMLInputElement).checked; break;
       case 'domaine': e.ent = auDomaine(e.ent, valeur === AUCUN ? '' : valeur); break;
-      case 'dieu': e.ent = auDieu(e.ent, valeur === AUCUN ? '' : valeur); break;
+      case 'dieu':
+        if (e.mode === 'heros') auParcours(parcoursDe(e.ent), undefined, valeur);
+        else e.ent = auDieu(e.ent, valeur === AUCUN ? '' : valeur);
+        break;
       case 'ajouterSort': if (valeur) e.ent = avecLesSorts(e.ent, [valeur]); break;
       case 'toutAjouter': e.ent = avecLesSorts(e.ent, sortsDuPersonnage(e.ent).listes.find((l) => l.cle === el.dataset.k)?.reserve ?? []); break;
       case 'retirerSort': e.ent = sansLeSort(e.ent, el.dataset.k!); break;
@@ -1433,8 +1463,9 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
     const { rencontre: _r, ...enveloppe } = courant();
     const troupe = ids.map((id): PnjGarde => {
       const graine = tirerUneGraine();
-      const suivi = varies && base.heros ? brouillonSuiviNeuf(base.heros.species.id, Object.keys(base.heros.carrieres)[0], graine) : undefined;
-      const ent = suivi ? faconPJ(aLIdentifiant(base, id), suivi.brouillon, base.heros!.carrieres)
+      const premiere = base.heros && Object.keys(base.heros.carrieres)[0];
+      const suivi = varies && base.heros ? brouillonSuiviNeuf(base.heros.species.id, premiere!, graine, diviniteGardee(premiere, true)) : undefined;
+      const ent = suivi ? faconPJ(aLIdentifiant(base, id), suivi, base.heros!.carrieres)
         : varies ? varie(aLIdentifiant(base, id), true, graine) : aLIdentifiant(base, id);
       let nom = nomsDifferents ? nomTire(ent, graine) : undefined;
       for (let essai = 1; nom !== undefined && essai < 10 && noms.has(nom); essai++) nom = nomTire(ent, graine + essai);

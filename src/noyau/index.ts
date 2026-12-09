@@ -136,7 +136,7 @@ export { qualityWearMods, wornArmourPenalty } from '../engine/wearPenalty';
 export { consommableDe, isConsumable } from '../engine/consumables';
 export { effectiveWeaponDamage } from '../engine/weaponDamage';
 export { ZONES_D_ARMURE } from '../engine/classementDeTrait';
-export { armourCastDRPenalty } from '../engine/magic';
+export { armourCastDRPenalty, priestCult } from '../engine/magic';
 export { maladieDeclaree } from '../engine/passifsDeMaladie';
 export { corruptionThreshold } from '../engine/corruption';
 export { HEAL_SKILL, type HealMode } from '../engine/healing';
@@ -623,6 +623,7 @@ export { buildAdvancementView, type TalentDesigne } from './monde/advancement';
 export {
   budgetDeDevis,
   butDuPas,
+  divinitesDeLaCarriere,
   equipementManquant,
   equiperDuPlan,
   exigenceDuNiveau,
@@ -642,6 +643,7 @@ export {
   porterAuNiveau,
   porterParLeBudget,
   rangDansLePlan,
+  selectionDeLaDivinite,
   simulerUnPas,
   suivreLePlan,
   talentDeLaVue,
@@ -766,7 +768,7 @@ export {
   type CreatorDraft,
   type StepId,
 } from './creation/brouillon';
-export { ficheDeHerosDuBrouillon } from './creation/ficheDuBrouillon';
+export { brouillonALaDivinite, diviniteDuTalentDeCarriere, ficheDeHerosDuBrouillon } from './creation/ficheDuBrouillon';
 export { careersForSpecies } from '../data/schemas/catalogue/carrieresAleatoires';
 export { cheminLisible, type Faute } from '../data/schemas/validate';
 export {
