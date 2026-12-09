@@ -1,3 +1,4 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { occupied } from './monde/combatGeometry';
@@ -26,7 +27,7 @@ describe('occupied — un bloqueur n’occupe que SON étage (clé z-aware)', ()
   it('un combattant z=1 n’apparaît PAS dans l’ensemble bloquant d’un mover z=0 (on passe dessous)', () => {
     const mover = mk('m', 5, 5);       // sol
     const upper = mk('u', 5, 5, 1);    // couche 1, MÊME (x,y)
-    const blocked = occupied(battle([mover, upper]), mover);
+    const blocked = occupied(battle([mover, upper]), mover, catalogueDuProcessus());
     expect(blocked.has('5,5')).toBe(false);   // invisible au sol (clé « x,y » absente)
     expect(blocked.has('5,5,1')).toBe(true);  // mais bien occupée à la couche 1 (« x,y,z »)
   });
@@ -34,7 +35,7 @@ describe('occupied — un bloqueur n’occupe que SON étage (clé z-aware)', ()
   it('deux combattants z=0 se bloquent comme avant (clé « x,y » sans suffixe)', () => {
     const a = mk('a', 0, 0);
     const z0 = mk('z', 5, 5);
-    expect(occupied(battle([a, z0]), a).has('5,5')).toBe(true);
+    expect(occupied(battle([a, z0]), a, catalogueDuProcessus()).has('5,5')).toBe(true);
   });
 });
 

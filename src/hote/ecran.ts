@@ -106,6 +106,7 @@ import {
   type LigneDeDR,
   type ModLine,
   type TrajetEnVue,
+  montantAffiche,
   type DayPhaseId,
   cibleDuCodex,
   ordreDuRoundSuivant,
@@ -358,8 +359,8 @@ type Combat = NonNullable<Projection['combat']>;
 /** Les modificateurs de la cible et de DR, chacun une puce, puis chaque source d'Avantage que porte la cible.
  *  CRB 024 l.144 ; CRB 037 l.13 */
 const puces = (id: string, mods: readonly ModLine[] | undefined, modsDR?: readonly LigneDeDR[], sources?: readonly SourceDeCible[]): Puce[] => [
-  ...(mods ?? []).map((m, i) => puce(`${id}/m${i}`, m.label, avecSigne(m.value))),
-  ...(modsDR ?? []).map((m, i) => puce(`${id}/mDR${i}`, m.label, `${avecSigne(m.dr)} DR`)),
+  ...(mods ?? []).map((m, i) => puce(`${id}/m${i}`, m.label, montantAffiche(m))),
+  ...(modsDR ?? []).map((m, i) => puce(`${id}/mDR${i}`, m.label, montantAffiche(m))),
   ...(sources ?? []).map((s) => puce(`${id}/${s}`, t(`ecran.jet.${s}`), t('ecran.jet.avantage'))),
 ];
 

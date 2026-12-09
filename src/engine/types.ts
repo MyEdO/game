@@ -646,8 +646,8 @@ export const estLigneDeDR = (l: LigneDeModificateur): l is LigneDeDR => 'dr' in 
 export const montantDe = (l: LigneDeModificateur): number => (estLigneDeDR(l) ? l.dr : l.value);
 
 /** Le nombre d'une ligne tel qu'il s'affiche, signé, suivi de « DR » dans la colonne du DR. */
-export const montantAffiche = (l: LigneDeModificateur): string =>
-  (estLigneDeDR(l) ? t('difficulty.montantDR', { mod: avecSigne(l.dr) }) : avecSigne(l.value));
+export const montantAffiche = (l: Pick<LigneDeDR, 'dr'> | Pick<ModLine, 'value'>): string =>
+  ('dr' in l ? t('difficulty.montantDR', { mod: avecSigne(l.dr) }) : avecSigne(l.value));
 
 /** Les modificateurs d'un Test rangés par colonne : la valeur (`mods`) et le DR (`modsDR`). */
 export interface ModificateursDuTest {
@@ -657,6 +657,11 @@ export interface ModificateursDuTest {
 
 /** `m` augmenté des lignes de DR `dr`. */
 export const avecDR = (m: ModificateursDuTest, dr: readonly LigneDeDR[]): ModificateursDuTest => ({ mods: m.mods, modsDR: [...m.modsDR, ...dr] });
+
+/** La somme des modificateurs de DR `mods`. CRB 024 l.58-63 */
+export function sommeDesModificateursDR(mods: readonly LigneDeDR[] | undefined): number {
+  return mods?.reduce((somme, mod) => somme + mod.dr, 0) ?? 0;
+}
 
 /** Range chaque ligne présente de `lignes` dans sa colonne de `m`. */
 export function verser(m: ModificateursDuTest, ...lignes: (LigneDeModificateur | null | undefined)[]): void {

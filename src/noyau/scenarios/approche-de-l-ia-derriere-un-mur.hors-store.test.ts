@@ -34,7 +34,7 @@ const memeCase = (a: Pt | undefined, b: Pt) => !!a && a.x === b.x && a.y === b.y
 
 /** Longueur de la route de marche de `E` jusqu'à une case de contact de `H` (`bestAdjacentReachable`), ou null. */
 function routeDeContact(H: Combatant, E: Combatant): number | null {
-  const reach = reachable(scene(), E.pos!, 200, { blocked: occupied(banc.getState().battle!, E) });
+  const reach = reachable(scene(), E.pos!, 200, { blocked: occupied(banc.getState().battle!, E, CAT) });
   const d = bestAdjacentReachable(reach, scene(), E, H);
   return d ? reach.get(tileKey(d.x, d.y, d.z ?? 0))! : null;
 }

@@ -58,6 +58,7 @@ import { qualityRefLabel, testSkillLabel } from '../data/schemas/catalogue/libel
 import { atoutsOptionnelsDe } from '../engine/atoutsOptionnels';
 import { t } from '../i18n';
 import { difficultyText } from './difficultyText';
+import { ligneDeRegle } from '../engine/reglesChiffrees';
 import { libelleDuJet, libelleDuReglage } from './libelles';
 import { gesteDuReglage, type BasculeNommee, type ChoixNomme } from './reglages';
 import type { ReglageDu } from './reglagesDuJet';
@@ -215,7 +216,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
     ? bestRangedDefense(resolveTrapping, attaquant, cible, arme, distanceDeLAttaque(s, attaquant, cible, arme, cat),
       true, sceneMetresPerTile(s.scene), bouclierDuBinomeEnJeu(s, cible, cat), cat)
     : undefined;
-  const esquive = mountedDodgeMods(cible);
+  const esquive = mountedDodgeMods(cible, cat);
   // CRB 021 l.262
   const feinte = !res && heros ? feinteDuCoupEnAttente(s) : undefined;
   const annonce = res
@@ -229,7 +230,9 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const defenseAttendue = !!res && surfacedDefensePending(s, attaquant, cible, arme, pa);
   const bascule = (reglage: ReglageDu<'attaque'>, active: boolean, note: string | null): BasculeNommee => ({ geste: gesteDuReglage('attaque', reglage), libelle: libelleDuReglage('attaque', reglage), active, note });
   const choix = <V extends string>(reglage: ReglageDu<'attaque'>, choisie: V | null, options: ChoixNomme<V>['options']): ChoixNomme<V> => ({ geste: gesteDuReglage('attaque', reglage), libelle: libelleDuReglage('attaque', reglage), choisie, options });
-  const localisations = (l: HitLocation): { valeur: HitLocation; libelle: string } => ({ valeur: l, libelle: t('attaque.lieuVise', { lieu: locationLabel(l, cible.bodyShape) }) });
+  const viser = ligneDeRegle('viser-une-localisation', 'localisation', undefined, cat);
+  const localisations = (l: HitLocation): { valeur: HitLocation; libelle: string } =>
+    ({ valeur: l, libelle: viser ? t('attaque.lieuVise', { lieu: locationLabel(l, cible.bodyShape), montant: montantAffiche(viser) }) : locationLabel(l, cible.bodyShape) });
 
   return {
     attaquantId: attaquant.id,

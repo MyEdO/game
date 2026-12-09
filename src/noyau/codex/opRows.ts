@@ -67,7 +67,7 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
     case 'charMod':
       return { t: 'ref', category: 'characteristics', id: o.characteristic, label: CHAR_LABELS[o.characteristic], show: CHAR_LABELS[o.characteristic], badge: [avecSigne(o.mod), plancher(o), dureePropre(o, cat)].filter((s): s is string => !!s).join(' · ') };
     case 'charDRBonus':
-      return { t: 'ref', category: 'characteristics', id: o.characteristic, label: CHAR_LABELS[o.characteristic], show: CHAR_LABELS[o.characteristic], badge: `${formuleSignee(o.bonus, cat)} DR` };
+      return { t: 'ref', category: 'characteristics', id: o.characteristic, label: CHAR_LABELS[o.characteristic], show: CHAR_LABELS[o.characteristic], badge: t('difficulty.montantDR', { mod: formuleSignee(o.bonus, cat) }) };
     // Mouvement voyage par sa propre famille d'ops (`moveMod`/`moveScale`, hors `CharKey`) mais
     // s'affiche COMME une Caractéristique (même entrée codex `characteristics/mouvement`, arbitrage
     // user 2026-07-17) — la sémantique moteur ne change pas, seul l'affichage converge.
@@ -104,7 +104,7 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
     case 'skillDRBonus': {
       if (!o.skill) return textRow(o, cat); // ancré sur un `testType` naval (hors catégorie Codex) → repli
       const l = refLabel('skills', o.skill, undefined, cat);
-      return { t: 'ref', category: 'skills', id: o.skill.id, label: statName(l), show: l, badge: `${formuleSignee(o.bonus, cat)} DR` };
+      return { t: 'ref', category: 'skills', id: o.skill.id, label: statName(l), show: l, badge: t('difficulty.montantDR', { mod: formuleSignee(o.bonus, cat) }) };
     }
     case 'grantTrait': {
       const label = refLabel('traits', { id: o.trait.id }, undefined, cat);

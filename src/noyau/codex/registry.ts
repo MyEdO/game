@@ -1141,8 +1141,8 @@ function phenomenonScopeLabel(scope: PhenomenonScope | CastingNumberScope | unde
 function testModRow(m: PhenomenonTestMod, cat: Catalogue): CodexRow {
   const tests = m.tests.map((t) => libelleDeValeur(phenomenonTestSchema, t)).join(' / ');
   const drText = m.drMax != null && m.drMax !== m.dr
-    ? `${avecSigne(m.dr)}…${avecSigne(m.drMax)} DR`
-    : `${avecSigne(m.dr)} DR`;
+    ? tr('difficulty.montantDR', { mod: `${avecSigne(m.dr)}…${avecSigne(m.drMax)}` })
+    : montantAffiche({ dr: m.dr });
   const v = [
     drText,
     m.drDie ? `1d${m.drDie.faces}/${m.drDie.divide}${m.drDie.perRound ? tr('codex.fiche.parRound') : ''}` : undefined,
@@ -1407,7 +1407,7 @@ const CODEX_SPECS = {
       return [{
         id: 'riverNavigation', label: tr('codex.fiche.navigationFluviale'), source: src(n.source, cat),
         meta: facts(
-          fact(tr('codex.fiche.savoirVoiesFluviales'), `+${n.savoirVoiesFluvialesDR} DR`),
+          fact(tr('codex.fiche.savoirVoiesFluviales'), montantAffiche({ dr: n.savoirVoiesFluvialesDR })),
           fact(tr('codex.fiche.difficulteDeBase'), libelleDeDifficulte(n.navBaseDifficulty, coeurDeLaPartie(cat))),
           fact(tr('codex.fiche.difficulteDeLouvoyer'), libelleDeDifficulte(n.tackDifficulty, coeurDeLaPartie(cat))),
         ),
@@ -3089,7 +3089,7 @@ const CODEX_SPECS = {
           rows: enVigueur.map(({ rangee, echelle, mod }): CodexRow => ({
             t: 'kv', k: rangee.label,
             v: rangee.palier !== undefined ? libelleDeDifficulte(rangee.palier, coeurDeLaPartie(cat))
-              : echelle === 'dr' ? tr('difficulty.montantDR', { mod: avecSigne(mod) }) : avecSigne(mod),
+              : montantAffiche(echelle === 'dr' ? { dr: mod } : { value: mod }),
           })),
         }] : []),
         ...(r.tests?.length ? [{

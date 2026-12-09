@@ -1396,7 +1396,7 @@ export const fr = {
   'attaque.degats': 'Dégâts +{dmg}',
   'attaque.armeSecondaire': '{arme} (2nde {penalite})',
   'attaque.auHasard': 'Au hasard',
-  'attaque.lieuVise': '{lieu} (-20)',
+  'attaque.lieuVise': '{lieu} ({montant})',
   'attaque.tas.armee': 'Dans le tas — armée',
   'attaque.tas.armeeBonus': 'Dans le tas — armée ({bonus})',
   'attaque.tas.sansObjet': 'Dans le tas — sans objet sur cette cible',

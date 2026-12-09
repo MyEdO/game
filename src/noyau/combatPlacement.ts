@@ -33,17 +33,18 @@ import { garanti } from '../lib/garanti';
 import { estEntiteDeNavire } from './planDeNavire';
 import { sceneAuxNavires } from './monde/sceneInstance';
 import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** Perturbante (LDB 62 l.272-274) : le recul de `target` d'au plus `tiles` cases dans la direction opposée à
  *  l'attaquant (cases praticables et libres seulement), sans le poser : sa case d'arrivée et les cases reculées. PUR. */
-export function reculPerturbant(etat: { scene: Scene | null; battle: BattleState | null }, attacker: Combatant, target: Combatant, tiles: number): { pos: Pt; moved: number } | null {
+export function reculPerturbant(etat: { scene: Scene | null; battle: BattleState | null }, attacker: Combatant, target: Combatant, tiles: number, cat: Catalogue): { pos: Pt; moved: number } | null {
   const { scene, battle } = etat;
   if (!scene || !battle || !attacker.pos || !target.pos || tiles <= 0) return null;
   let pos: Pt = target.pos;
   const dx = Math.sign(pos.x - attacker.pos.x);
   const dy = Math.sign(pos.y - attacker.pos.y);
   if (!dx && !dy) return null;
-  const blocked = occupied(battle, target);
+  const blocked = occupied(battle, target, cat);
   let moved = 0;
   const tz = target.pos.z ?? 0; // la poussée glisse au même étage que la cible (clé z-aware ; z=0 → « x,y »)
   for (let i = 0; i < tiles; i++) {
@@ -79,7 +80,7 @@ export function displaceSmaller(get: Get, mover: Combatant): boolean {
     if (sizeGap(c.size, mover.size, catalogueDu(get())) >= 0) continue; // pas strictement plus petit → non dégagé
     if ((mover.pos.z ?? 0) !== (c.pos.z ?? 0)) continue; // pas le même étage → hors d'atteinte du mover
     if (!occupiesTile(mover.pos, footprintN(mover), c.pos.x, c.pos.y)) continue; // pas sous l'empreinte du mover
-    const free = nearestFreeOutside(scene, battle, c, mover);
+    const free = nearestFreeOutside(scene, battle, c, mover, get().catalogue);
     if (free) { placeCombatant(c, scene, free); moved = true; }
   }
   return moved;
@@ -87,8 +88,8 @@ export function displaceSmaller(get: Get, mover: Combatant): boolean {
 
 /** Case walkable la plus proche de `c`, non occupée (toutes empreintes) et HORS de l'empreinte de
  *  `mover` — anneaux croissants (rayon ≤ 6). `undefined` si rien (c reste, co-occupation tolérée). */
-function nearestFreeOutside(scene: Scene, battle: BattleState, c: Combatant, mover: Combatant): Pt | undefined {
-  const blocked = occupied(battle, c.id); // Taille de `c` non prise en compte ici ⇒ TOUTES les empreintes bloquent (placement)
+function nearestFreeOutside(scene: Scene, battle: BattleState, c: Combatant, mover: Combatant, cat: Catalogue): Pt | undefined {
+  const blocked = occupied(battle, c.id, cat); // Taille de `c` non prise en compte ici ⇒ TOUTES les empreintes bloquent (placement)
   const cz = c.pos!.z ?? 0; // le dégagement reste sur l'étage de `c` (z-aware)
   const p = premiereCaseEnAnneaux(c.pos!, 1, 6, (x, y) =>
     !occupiesTile(mover.pos!, footprintN(mover), x, y) // garder hors empreinte du mover

@@ -145,7 +145,6 @@ import {
   rollGrappleForce,
   frozenDifficulty,
   hydrateAttackTR,
-  sommeDesModificateursDR,
   type AttackResult,
   substitutionJetee,
   type SubstitutionJetee,
@@ -189,7 +188,7 @@ import {
   reussiteForcee,
   cibleDe,
 } from '../engine/tests';
-import type { Difficulty } from '../engine/types';
+import { sommeDesModificateursDR, type Difficulty } from '../engine/types';
 import { d100 } from '../engine/dice';
 import type { TestNomme } from '../engine/reglesChiffrees';
 import { runFromTest, fallFromTest } from '../engine/movement';
@@ -281,7 +280,7 @@ export function rederiveAttack(resolveTrapping: TrappingResolver, scene: Scene |
   }
   if (r.defenderDetail) {
     const dd = r.defenderDetail;
-    const def: TestResult = hydrateTR(dd);
+    const def: TestResult = hydrateAttackTR(dd, cat);
     // BRANCHER PAR LE TYPE DE L'ARME FIGÉE, comme `finishDefenseResult` : un TIR défendu (Bout
     // Portant, `LDB 14 l.40`) reste un Test de Projectiles. `finishMelee` le rendait « Corps à corps »
     // avec une base de Capacité de Combat, quelle que soit l'arme en main.
@@ -1139,7 +1138,7 @@ export const FLOWS = paresseux({
         const target = actorIn(s, p.targetId);
         if (!target) return null;
         const ad = p.result!.attackerDetail!;
-        const atk2 = bumpSL(hydrateAttackTR(ad));
+        const atk2 = bumpSL(hydrateAttackTR(ad, catalogueDu(s)), 1, getTestPolicy(catalogueDu(s)));
         return { result: rederiveAttack(objetDuNarratif(s.campaignNarratif, catalogueDu(s)), s.scene, actor, target, p, atk2, s.battle?.combatants, catalogueDu(s)) };
       },
     },
@@ -1225,7 +1224,7 @@ export const FLOWS = paresseux({
       read: (p) => (p.def ? deDuJet(p.def) : null),
       write: (s, p, actor, _g, tr) => {
         const att = porteurParId(s, p.attackerId);
-        return att && actor ? { def: tr, result: finishDefenseResult(s, att, actor, p, tr, mountedDodgeMods(actor)) } : null;
+        return att && actor ? { def: tr, result: finishDefenseResult(s, att, actor, p, tr, mountedDodgeMods(actor, catalogueDu(s))) } : null;
       },
       // Test opposé : le défenseur forcé l'emporte avec au moins DR +1 (LDB 17 l.68) — sauf annulation
       // mutuelle (#1000 : `opposedForcingCancelled`), le dé CHOISI restant posé.
@@ -1249,10 +1248,10 @@ export const FLOWS = paresseux({
         const dDie = bestForcedRoll(p.def.target);
         const minimum = plancherOpposeForce(p.atk.sl + sommeDesModificateursDR(p.atkCompo?.modsDR), cancelled);
         const def2 = forcedTR({ porteur: actor.id, teste: testeDeLaDefense(actor, p, catalogueDu(s)) }, dDie, cibleBrute(p.def), Math.max(evaluateTest(dDie, cibleBrute(p.def)).sl, minimum), p.def.base);
-        return { def: def2, result: finishDefenseResult(s, attacker, actor, pForced, def2, mountedDodgeMods(actor)) };
+        return { def: def2, result: finishDefenseResult(s, attacker, actor, pForced, def2, mountedDodgeMods(actor, catalogueDu(s))) };
       }
       // LDB 62 l.298-302
-      const dodgeMods = mountedDodgeMods(actor);
+      const dodgeMods = mountedDodgeMods(actor, catalogueDu(s));
       const cat = get().catalogue;
       const def = rollMeleeDefender(actor, p.mode, battleRng(), dodgeMods, parryWeaponOf(actor, p), p.weapon, defenseSubOf(actor, p, cat), cat);
       return { def, result: finishDefenseResult(s, attacker, actor, p, def, dodgeMods) };
@@ -1265,8 +1264,8 @@ export const FLOWS = paresseux({
         const attacker = porteurParId(s, p.attackerId);
         if (!attacker) return null;
         const dd = p.result!.defenderDetail!;
-        const def2 = bumpSL(hydrateTR(dd));
-        return { def: def2, result: finishDefenseResult(s, attacker, actor, p, def2, mountedDodgeMods(actor)) };
+        const def2 = bumpSL(hydrateAttackTR(dd, catalogueDu(s)), 1, getTestPolicy(catalogueDu(s)));
+        return { def: def2, result: finishDefenseResult(s, attacker, actor, p, def2, mountedDodgeMods(actor, catalogueDu(s))) };
       },
     },
     // Inversion de Test (LDB 23 l.209 « Entraînement au Combat » : Corps à corps/Projectiles — CHOIX
@@ -1281,7 +1280,7 @@ export const FLOWS = paresseux({
         const attacker = porteurParId(s, p.attackerId); if (!attacker) return null;
         // `tr.success` = issue RÉELLE du dé renversé (voir attack.reverse.evaluate — jamais forcé).
         const def2 = hydrateTR({ roll: tr.roll, ...cibleMesuree(p.def!), base: p.def!.base, success: tr.success, sl: tr.sl });
-        return { patch: { def: def2, result: finishDefenseResult(s, attacker, actor, p, def2, mountedDodgeMods(actor)) }, issue: tr };
+        return { patch: { def: def2, result: finishDefenseResult(s, attacker, actor, p, def2, mountedDodgeMods(actor, catalogueDu(s))) }, issue: tr };
       },
     },
   }),
@@ -1869,7 +1868,7 @@ export const FLOWS = paresseux({
     // Esquive (`mountedDodgeMods`), ou Représentation (Acrobaties). LDB 15 l.49 ; CRB 035 l.49
     rollActor: (s: Jeu & Partial<CatalogueDeLaPartie>, actor) => {
       const cat = catalogueDu(s);
-      if (!s.pendingDisengage?.parAcrobaties) return rollMeleeDefender(actor, 'esquive', battleRng(), mountedDodgeMods(actor), undefined, undefined, undefined, cat);
+      if (!s.pendingDisengage?.parAcrobaties) return rollMeleeDefender(actor, 'esquive', battleRng(), mountedDodgeMods(actor, cat), undefined, undefined, undefined, cat);
       const sujet = { skill: ACROBATIES };
       return { ...rollTest({ porteur: actor.id, teste: sujet }, testValue(actor, sujet, undefined, cat), 'intermediaire', battleRng(), 0, undefined, cat), base: skillBaseValue(actor, sujet, cat) };
     },
@@ -1997,7 +1996,7 @@ export const FLOWS = paresseux({
         if (slot.kind === 'touche') return { jet: { ...slot.jet!, sl: slot.jet!.sl + 1 } };
         const target = p ? actorIn(s, p.moverId) : undefined;
         if (!target) return null;
-        const atk2 = bumpSL(hydrateTR(slot.result!.attackerDetail!));
+        const atk2 = bumpSL(hydrateAttackTR(slot.result!.attackerDetail!, catalogueDu(s)), 1, getTestPolicy(catalogueDu(s)));
         return { result: rederivePassiveAttack(actor, target, backstabWeapon(actor, catalogueDu(s)), atk2, 'melee',
           { rng: battleRng(), fige: slot.result!.critLocation, catalogue: catalogueDu(s) }, undefined, false, frozenDifficulty(slot.result!.attackerDetail)) };
       },

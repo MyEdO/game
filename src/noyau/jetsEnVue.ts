@@ -15,7 +15,7 @@ import type {
   BatchParticipant, CascadeRoll, IssueOpposee, CascadeStep, PendingCastOpposition, PendingDefense, SeuilDeSauvegarde,
 } from './pendings';
 import { fleeBackstab, fleeTouche } from './pendings';
-import { attackTestOf, defenseTestOf, sommeDesModificateursDR, type AttackResult, type RollBreakdown } from '../engine/combat';
+import { attackTestOf, defenseTestOf, type AttackResult, type RollBreakdown } from '../engine/combat';
 import type {
   BodyShape,
   CauseDuDeces,
@@ -29,7 +29,7 @@ import type {
   RaisonDuRetrait,
   Weapon,
 } from '../engine/types';
-import { CHAR_LABELS } from '../engine/types';
+import { CHAR_LABELS, sommeDesModificateursDR } from '../engine/types';
 import type { Status } from '../engine/money';
 import type { TestNomme } from '../engine/reglesChiffrees';
 import { getTestPolicy } from '../engine/testPolicy';
@@ -46,6 +46,7 @@ import {
   type OrigineDuJet,
   palierDuJet,
   type TestResult,
+  bumpSL,
   cibleBrute,
   cibleMesuree,
   type CibleMesuree,
@@ -582,9 +583,9 @@ export const libelleDeLAttaqueFigee = (pd: Pick<PendingDefense, 'suite' | 'weapo
   (pd.suite.mode === 'machine' && pd.suite.coup.manoeuvre?.kind ? pd.weapon.label : t('jet.attaque'));
 
 /** Le jet d'attaque figé tel qu'il se lit avant la réponse de la Défense. */
-export function lectureDeLAttaqueFigee(pd: Pick<PendingDefense, 'atk' | 'atkCompo'>) {
+export function lectureDeLAttaqueFigee(pd: Pick<PendingDefense, 'atk' | 'atkCompo'>, cat: Catalogue) {
   const modsDR = pd.atkCompo?.modsDR;
-  return { jet: { ...pd.atk, sl: pd.atk.sl + sommeDesModificateursDR(modsDR) }, modsDR };
+  return { jet: bumpSL(pd.atk, sommeDesModificateursDR(modsDR), getTestPolicy(cat)), modsDR };
 }
 
 /** La graphie du seuil d'un dé (#1508). */
@@ -758,7 +759,7 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     }, cat)];
     const defense = annonce.defense;
     if (defense && 'pending' in defense) lignes.push(ligne(pa.targetId, defense.pending.label, null, null, {
-      id: 'defenseur', reference: referenceDuSujet(defense.pending.test), mods: defense.pending.mods, composition: compositionDuJet({ ...defense.pending, base: null }),
+      id: 'defenseur', reference: referenceDuSujet(defense.pending.test), mods: defense.pending.mods, modsDR: defense.pending.modsDR, composition: compositionDuJet({ ...defense.pending, base: null }),
     }, cat));
     return vue('attaque', lignes, null, undefined, defense ? 'oppose' : 'simple');
   },
@@ -773,12 +774,12 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     const referenceDefense = referenceDuSujet(test || undefined);
     if (pd.result) return lireCoup('defense', pd.attackerId, pd.defenderId, pd.result, referenceAttaque, referenceDefense, fenetreDeDefense(s)?.issue?.faits, cat);
     const revele = jetFigeRevele(s, JET_FIGE.defense(pd));
-    const attaque = lectureDeLAttaqueFigee(pd);
+    const attaque = lectureDeLAttaqueFigee(pd, cat);
     const lignes = [ligne(pd.attackerId, libelleDeLAttaqueFigee(pd), attaque.jet, undefined, { id: 'attaquant', reference: referenceAttaque, masque: revele ? undefined : 'roll', modsDR: attaque.modsDR }, cat)];
     const annonce = fenetreDeDefense(s);
     if (annonce?.jet) {
       lignes.push(ligne(pd.defenderId, annonce.test, null, annonce.jet.target, {
-        id: 'defenseur', reference: referenceDefense, mods: annonce.jet.mods, composition: compositionDuJet(annonce.jet),
+        id: 'defenseur', reference: referenceDefense, mods: annonce.jet.mods, modsDR: annonce.jet.modsDR, composition: compositionDuJet(annonce.jet),
       }, cat));
     }
     return vue('defense', lignes, null, undefined, 'oppose');

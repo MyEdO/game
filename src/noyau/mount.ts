@@ -13,7 +13,6 @@ import { fearSizeAsMount, runMovementBonus } from '../engine/combatFeatures/disp
 import type { AttackOptions } from '../engine/combat';
 import type { LigneDeModificateur } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { bonusDeForce } from '../engine/characteristics';
 import { assertAttackWeapon } from '../engine/combat';
 import { ligneDeRegle } from '../engine/reglesChiffrees';
@@ -353,7 +352,7 @@ export function mountedAttackMods(battle: BattleState, attacker: Combatant, targ
 /** Ligne d'Esquive d'un cavalier (LDB 14 l.184), sauf Talent Acrobaties équestres ; aucune à pied. SOURCE UNIQUE des
  *  lignes d'ESQUIVE du contexte : jet résolu (`attackAt` → `resolveMelee({ dodgeMods })`), défense réactive et pré-jet
  *  (`previewDefense`), pour que la rangée adverse annonce la Difficulté du jet (#1153 L4). */
-export function mountedDodgeMods(defender: Combatant, cat: Catalogue = catalogueDuProcessus()): LigneDeModificateur[] {
+export function mountedDodgeMods(defender: Combatant, cat: Catalogue): LigneDeModificateur[] {
   const l = defender.mountId && !hasAcrobatiesEquestres(defender) ? ligneDeRegle('combat-monte', 'esquive-a-cheval', undefined, cat) : null;
   return l ? [l] : [];
 }

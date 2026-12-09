@@ -719,7 +719,7 @@ export { effetDuGeste, reglagesDesElements, type Reglage, type ValeurDuReglage }
 export { declarationDuReglageNomme, REGLAGE_DE_L_AXE, VERBE_DE_REGLAGE } from './reglagesDuJet';
 export { VERBE_DE_CHOIX, declarationDuChoixNomme, type AxeDuChoix, type FenetreAChoix } from './choixDesFenetres';
 export { reglagesDesChoix, type CoutDeLaValeur } from './choixDeFenetre';
-export { CHAR_LABELS } from '../engine/types';
+export { CHAR_LABELS, montantAffiche } from '../engine/types';
 export { formatDice } from '../engine/dice';
 export { charAbr } from '../data';
 export { maniementDeLaForme } from './animation';

@@ -183,7 +183,7 @@ function modeDeLaTouche(l: LectureDeTouche): EffetDuMode | null {
 function repoussePerturbante({ etat, attacker, target, res }: LectureDeTouche): ReturnType<EffetDuMode> {
   const meters = Math.max(0, res.netSL);
   const wanted = casesDansLaPorteeSansPlancher(meters, sceneMetresPerTile(etat.scene));
-  const recul = reculPerturbant(etat, attacker, target, wanted);
+  const recul = reculPerturbant(etat, attacker, target, wanted, catalogueDu(etat));
   return {
     issue: { id: 'repoussement', attaquant: nomDe(attacker), cible: nomDe(target), metres: meters, bloque: (recul?.moved ?? 0) < wanted },
     ecrire: () => { if (recul && etat.scene) poserLeRecul(etat.scene, target, recul.pos); return []; },

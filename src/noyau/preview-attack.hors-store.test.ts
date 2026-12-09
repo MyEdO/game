@@ -1,3 +1,4 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from '../engine/elan.testkit';
 import { findTrappingById } from '../data';
 import { describe, it, beforeEach, expect } from 'vitest';
@@ -526,7 +527,7 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
     const destrier = combatant({ id: 'D', kind: 'ennemi', bodyShape: 'quadrupede', pos: { x: 1, y: 0 } });
     mountUp(b, destrier);
     const monte = mkGet([a, b, destrier]);
-    const dodge = mountedDodgeMods(b);
+    const dodge = mountedDodgeMods(b, catalogueDuProcessus());
     expect(dodge.map((m) => m.ref), 'la fixture doit VRAIMENT porter la pénalité de monte').toEqual([refDeRegle('combat-monte')]);
 
     const pending = previewDefense(b, { vsWeapon: a.weapons[0], dodgeMods: dodge });
@@ -559,7 +560,7 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
     const destrier = combatant({ id: 'D', kind: 'ennemi', bodyShape: 'quadrupede', pos: { x: 1, y: 0 } });
     mountUp(b, destrier);
     const monte = mkGet([archer, b, destrier]);
-    const dodge = mountedDodgeMods(b);
+    const dodge = mountedDodgeMods(b, catalogueDuProcessus());
     expect(dodge.map((m) => m.ref), 'la fixture doit VRAIMENT porter la pénalité de monte').toEqual([refDeRegle('combat-monte')]);
 
     const rd = bestRangedDefense(findTrappingById, archer, b, archer.weapons[0], 1, true, 2);

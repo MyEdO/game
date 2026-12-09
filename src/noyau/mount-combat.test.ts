@@ -47,9 +47,9 @@ describe('mount — modificateurs de Combat monté (LDB 14 l.179-184)', () => {
   });
 
   it('Esquive : −20 à cheval, annulé par Acrobaties équestres, nul à pied (l.184)', () => {
-    expect(mountedDodgeMods(mk('x', 'moyenne', { mountId: 'h' }))).toEqual([ligneDeRegle('combat-monte', 'esquive-a-cheval')]);
-    expect(mountedDodgeMods(mk('x', 'moyenne', { mountId: 'h', talents: [{ talentId: 'acrobaties-equestres', times: 1 }] as any }))).toEqual([]);
-    expect(mountedDodgeMods(mk('x', 'moyenne'))).toEqual([]); // à pied
+    expect(mountedDodgeMods(mk('x', 'moyenne', { mountId: 'h' }), CAT)).toEqual([ligneDeRegle('combat-monte', 'esquive-a-cheval')]);
+    expect(mountedDodgeMods(mk('x', 'moyenne', { mountId: 'h', talents: [{ talentId: 'acrobaties-equestres', times: 1 }] as any }), CAT)).toEqual([]);
+    expect(mountedDodgeMods(mk('x', 'moyenne'), CAT)).toEqual([]); // à pied
   });
 
   it('mountMovement : le cavalier se déplace avec le Mouvement de sa monture (l.179)', () => {

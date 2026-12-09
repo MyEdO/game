@@ -8,7 +8,10 @@ import { creerPartie, etatInitialDuJeu, fenetreDAttaque, LOCALISATIONS_DE_COUP, 
 import { auContact, heroDuDuel } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { catalogueDuBanc } from './banc.testkit';
-import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { bibliothequeDe, collectionDuCatalogue, composer } from '../data/schemas/catalogue/catalogue';
+import { ligneDeRegle } from '../engine/reglesChiffrees';
+import { montantAffiche } from '../engine/types';
+import { t } from '../i18n';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 const CATALOGUE = catalogueDeTest(livreDe(catalogueDuBanc()));
@@ -101,6 +104,21 @@ it('nomme le même jet d’attaque d’après le catalogue de la fenêtre', () =
     expect(privee?.jet && 'pending' in privee.jet && privee.jet.pending.label).toContain('Lame du témoin');
     expect(lire(CATALOGUE)?.sousTitre).toContain('Corps à corps');
     expect(lire(autre)?.sousTitre).toBe(privee?.sousTitre);
+  } finally {
+    partie.fermer();
+  }
+});
+
+it('la Localisation visée dit le montant de sa rangée sous le cœur de la partie (LDB 14 l.79 ; CRB 036 l.161)', () => {
+  const { partie, E } = duel();
+  try {
+    partie.envoyer({ type: 'cliquerLaCase', args: [{ ...E.pos! }, E.id, { confirm: true }] });
+    const etat = partie.etat();
+    const tete = (catalogue: typeof CATALOGUE) => fenetreDAttaque({ ...etat, catalogue })?.localisation?.options.find((o) => o.valeur === 'tete')?.libelle;
+    const montant = (catalogue: typeof CATALOGUE) => montantAffiche(ligneDeRegle('viser-une-localisation', 'localisation', undefined, catalogue)!);
+    const cinquieme = composer(bibliothequeDe(CATALOGUE), { ...CATALOGUE.composition, coeur: '5e' });
+    expect([tete(CATALOGUE), tete(cinquieme)]).toEqual([`Tête (${montant(CATALOGUE)})`, `Tête (${montant(cinquieme)})`]);
+    expect(montant(cinquieme)).toBe(t('difficulty.montantDR', { mod: '−2' }));
   } finally {
     partie.fermer();
   }

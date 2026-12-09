@@ -140,9 +140,10 @@ const applyCompareOp = (a: number, op: CompareOp, b: number): boolean =>
 
 /** Acteur d'un Flow visé par une comparaison : la CIBLE (l'unité affectée) ou le LANCEUR/porteur. */
 export type ActorRef = 'target' | 'caster';
-/** Donnée numérique d'un acteur (`size` = ordinal de Taille SIZE_ORDER ; `advantage` = Avantage ; `blessuresRecues` =
+/** Donnée numérique d'un acteur (`size` = ordinal de Taille SIZE_ORDER, lu contre un littéral ; `cranDeTaille` = cran
+ *  de Taille sur l'échelle du cœur, lu contre le cran d'un autre acteur ; `advantage` = Avantage ; `blessuresRecues` =
  *  les Blessures qu'il reçoit de la touche courante, LDB 51 l.17). */
-export type ActorField = 'woundsCurrent' | 'woundsMax' | 'size' | 'advantage' | 'blessuresRecues' | 'sortsConnus';
+export type ActorField = 'woundsCurrent' | 'woundsMax' | 'size' | 'cranDeTaille' | 'advantage' | 'blessuresRecues' | 'sortsConnus';
 /** Référence à UNE Caractéristique EFFECTIVE d'un acteur (`bonus:true` → son Bonus). Toutes les
  *  Caractéristiques sont exposées (pas de champ ad hoc) — lues par les seuils relatifs, ex. Voie d'eau
  *  « coule à Endurance » ⇔ `{who:'target', characteristic:'endurance'}` (MDG 13). */
@@ -158,6 +159,8 @@ export type CompareOp = '>=' | '<=' | '==' | '<' | '>';
  *  Avantage + camp + appartenances (Groupes/Talents/Traits) + valeur d'États par nom. */
 export interface ActorView {
   id: string; woundsCurrent: number; woundsMax: number; size: number; advantage: number; camp: Camp;
+  /** Cran de la Taille sur l'échelle que compare le cœur de la partie (`cranDeTaille`, `engine/size.ts`). */
+  cranDeTaille: number;
   groups: string[]; talents: { id: string; spec?: string }[]; traits: string[];
   /** Types de Dégâts dont l'acteur est immunisé (`immunityTypes` — Immunité (Type), LDB 85 l.174), lus par
    *  `has what:'immunity'`. Absent → aucune Immunité. */

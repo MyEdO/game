@@ -1644,7 +1644,7 @@
     "rangees": [
       {
         "id": "pluie",
-        "label": "Pluie",
+        "label": "Météo : Pluie",
         "valeur": -10,
         "famille": "circonstance",
         "canal": "distance"
@@ -1712,7 +1712,7 @@
     "rangees": [
       {
         "id": "pluie-diluvienne",
-        "label": "Pluie diluvienne",
+        "label": "Météo : Pluie diluvienne",
         "valeur": -20,
         "famille": "circonstance",
         "canal": "distance"

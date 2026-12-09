@@ -253,10 +253,11 @@ export function cibleDuTest(value: number, difficulty: Difficulty = DIFFICULTE_P
     : fabriquerCible(value + modificateurDeDifficulte(difficulty, '4e') + modifier, 0, false, []);
 }
 
-/** `cibleDuTest` d'un Test de Melee ou de Ranged fait en combat : attaque, défense, riposte. CRB 036 l.72-74 */
-export function cibleDuJetDeCombat(value: number, difficulty: Difficulty = DIFFICULTE_PAR_DEFAUT, modifier = 0, policy: TestPolicy = getTestPolicy()): Cible {
+/** `cibleDuTest` d'un Test de Melee ou de Ranged fait en combat : attaque, défense, riposte, et ses modificateurs de DR
+ *  `dr`. CRB 036 l.72-74 ; CRB 024 l.58-63 */
+export function cibleDuJetDeCombat(value: number, difficulty: Difficulty = DIFFICULTE_PAR_DEFAUT, modifier = 0, policy: TestPolicy = getTestPolicy(), dr = 0): Cible {
   const c = cibleDuTest(value, difficulty, modifier, policy);
-  return fabriquerCible(c.valeur, c.dr, true, []);
+  return fabriquerCible(c.valeur, c.dr + dr, true, []);
 }
 
 /** La `cible` qui porte la source d'Avantage `s`, que la porte des jets compte (`avantageDuTest`), une fois.
