@@ -19,6 +19,7 @@ import {
   buildOpaque,
   type LightSource,
   type Occ,
+  type Viewer,
 } from './monde/vision';
 import { memoByRef, memoByRefDeps } from './monde/sceneMemo';
 import { meneurDuMonde } from './monde/combatants';
@@ -72,10 +73,18 @@ export function sceneLightSources(s: Pick<VisionInput, 'scene' | 'battle' | 'par
 /** Champ de lumière + fumée de la scène (SOURCE UNIQUE pour la vue du groupe ET la perception ennemie) :
  *  plancher ambiant + `sceneLightSources`. */
 export function sceneLightField(s: VisionInput, occ?: Occ, cat: Catalogue = s.catalogue ?? catalogueDuProcessus()): { light: ReturnType<typeof computeLightField>; smoke: Pt[] } {
-  const scene = s.scene!;
-  const ambient = ambientScalar(scene, s.gameTime, s.lightLevel, cat);
-  const smoke: Pt[] = s.battle?.zones ? smokeOf(s.battle) : [];
-  return { light: computeLightField(scene, ambient, sceneLightSources(s, cat), smoke, occ, cat), smoke };
+  const { ambient, sources, smoke } = entreesDeLaLumiere(s, cat);
+  return { light: computeLightField(s.scene!, ambient, sources, smoke, occ, cat), smoke };
+}
+
+/** Les entrées du champ de lumière de `s` : plancher ambiant, `sceneLightSources` et cases de fumée des zones du
+ *  combat (L11). */
+function entreesDeLaLumiere(s: VisionInput, cat: Catalogue): { ambient: number; sources: LightSource[]; smoke: Pt[] } {
+  return {
+    ambient: ambientScalar(s.scene!, s.gameTime, s.lightLevel, cat),
+    sources: sceneLightSources(s, cat),
+    smoke: s.battle?.zones ? smokeOf(s.battle) : [],
+  };
 }
 
 /** Triche de recette (`__wfrp.fog`) : révèle TOUTE la carte (brouillard OFF) pour diagnostiquer le RENDU
@@ -89,11 +98,10 @@ const FLAT_LIGHT = Object.freeze({ at: () => 1 }); // #2097
 
 type StateLight = ReturnType<typeof sceneLightField>['light'];
 
-/** Cases visibles pour un champ de lumière DÉJÀ calculé (le corps commun de `computeStateVisible` et
- *  `computeStateVisibleAndLight`) : union des alliés vivants en combat, sinon la position du groupe. PUR. */
-function visibleFrom(scene: Scene, s: VisionInput, light: StateLight, smoke: Pt[], occ: Occ, cat: Catalogue): Set<string> {
+/** Les yeux du groupe : les alliés vivants en combat, sinon la position du groupe. PUR. */
+function regardsDuGroupe(scene: Scene, s: VisionInput, cat: Catalogue): Viewer[] {
   const baseR = baseSightTiles(scene, s.gameTime, cat);
-  const viewers = [];
+  const viewers: Viewer[] = [];
   if (s.battle) {
     for (const c of s.battle.combatants) {
       // Brouillard PARTY-ONLY : seuls les héros du GROUPE (manuels, ou héros coop d'autres joueurs)
@@ -110,7 +118,7 @@ function visibleFrom(scene: Scene, s: VisionInput, light: StateLight, smoke: Pt[
     const dark = (s.party ?? []).reduce((m, c) => Math.max(m, darkSightTiles(c, cat)), 0);
     viewers.push({ pos: s.partyPos, z: s.partyPos.z, radiusTiles: baseR, darkTiles: dark });
   }
-  return computeVisible(scene, viewers, light, smoke, occ, cat);
+  return viewers;
 }
 
 /** Toutes les cases construites (tous les étages) — repli REVEAL_ALL (recette : brouillard OFF).
@@ -137,8 +145,12 @@ type VueEtLumiere = { visible: Set<string>; light: StateLight; smoke: Pt[] };
  *  jeu et le rendu lisent le MÊME calcul. */
 const vueDeLaScene = memoByRefDeps<Scene, VueEtLumiere>();
 
-/** `computeStateVisible` + champ de LUMIÈRE en UN calcul : `sceneLightField` (potentiellement lourd) ne
- *  tourne qu'UNE fois par pas (l'iso a besoin des deux — vue ET voile d'éclairage des sols). REVEAL_ALL /
+/** La vue d'une scène, mémoïsée sur les entrées de ses deux calculs (`computeLightField`, `computeVisible`) écrites en
+ *  JSON et le catalogue : un pas qui ne change ni lumière, ni fumée, ni regard du groupe la retrouve. */
+const vueDesEntrees = memoByRefDeps<Scene, VueEtLumiere>();
+
+/** `computeStateVisible` + champ de LUMIÈRE en UN calcul : le champ de lumière (potentiellement lourd) ne
+ *  tourne qu'UNE fois par entrées (l'iso a besoin des deux — vue ET voile d'éclairage des sols). REVEAL_ALL /
  *  `!scene` retournent un champ PLAT (plein jour) valide pour ne jamais casser le consommateur. */
 export function computeStateVisibleAndLight(s: VisionInput): VueEtLumiere {
   const scene = s.scene;
@@ -146,9 +158,13 @@ export function computeStateVisibleAndLight(s: VisionInput): VueEtLumiere {
   const cat = s.catalogue ?? catalogueDuProcessus();
   return vueDeLaScene(scene, [s.battle, s.party, s.meneurChoisi, s.partyPos, s.gameTime, s.lightLevel, cat, REVEAL_ALL], () => {
     if (REVEAL_ALL) return { visible: allTiles(scene), light: FLAT_LIGHT, smoke: [] };
-    const occ = buildOpaque(scene, cat);
-    const { light, smoke } = sceneLightField(s, occ, cat);
-    return { visible: visibleFrom(scene, s, light, smoke, occ, cat), light, smoke };
+    const { ambient, sources, smoke } = entreesDeLaLumiere(s, cat);
+    const viewers = regardsDuGroupe(scene, s, cat);
+    return vueDesEntrees(scene, [JSON.stringify([ambient, sources, smoke, viewers]), cat], () => {
+      const occ = buildOpaque(scene, cat);
+      const light = computeLightField(scene, ambient, sources, smoke, occ, cat);
+      return { visible: computeVisible(scene, viewers, light, smoke, occ, cat), light, smoke };
+    });
   });
 }
 
