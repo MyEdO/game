@@ -154,7 +154,7 @@ import { formatDiseaseTime, sujetDeContraction } from '../../engine/disease';
 import { costPerEnc } from '../../engine/harvest';
 import { formatMoney, fromBrass, libelleDuStatut, memeStatut, priceToMoney, type Money } from '../../engine/money';
 import { passiveSection, effectsSection, careerGrantSection, spellFlowSection } from './describe';
-import { opRows, tableRows } from './opRows';
+import { facesDeLaTable, opRows, tableRows } from './opRows';
 import { humanizeCastBonus, humanizeCondition, humanizeFormula, effetDeContrecoup } from './humanize';
 import type { NiveauDEtablissement } from '../../data/schemas/grammaire/etablissement';
 import { qualiteDeReposSchema } from '../../data/schemas/grammaire/valeurs';
@@ -1763,8 +1763,8 @@ const CODEX_SPECS = {
   effectTables: {
     label: 'codex.fiche.tablesDEffets', group: 'effets',
     build: (_bibliotheque, cat) => collectionDuCatalogue('effectTables', cat).map((t) => depuisEnveloppe(t, {
-      sub: tr('codex.fiche.rangeeS', { length: t.entries.length, die: formatDice(t.die) }),
-      sections: sections({ title: tr('codex.fiche.tirageEffet', { die: formatDice(t.die) }), layout: 'list', rows: tableRows(t, 0, undefined, cat) }),
+      sub: t.die ? tr('codex.fiche.rangeeS', { length: t.entries.length, die: formatDice(t.die) }) : tr('codex.fiche.rangeesParValeur', { length: t.entries.length }),
+      sections: sections({ title: t.die ? tr('codex.fiche.tirageEffet', { die: formatDice(t.die) }) : tr('codex.fiche.valeurEffet'), layout: 'list', rows: tableRows(t, 0, undefined, cat) }),
     }, cat)),
   },
   effectTableRows: {
@@ -1773,7 +1773,7 @@ const CODEX_SPECS = {
     // adressée au livre, groupée par table. Édition = catégorie « Tables d'effets » (source unique).
     build: (_bibliotheque, cat) => rangeesNommees(cat).map(({ table, rangee }) => depuisEnveloppe({ id: rangee.id, label: rangee.label ?? rangee.id, desc: rangee.desc, source: table.source, maison: rangee.maison }, {
       group: table.label,
-      sub: fourchette(rangee.min, rangee.max, facesDuDe(deDeLaTableTiree(table))),
+      sub: fourchette(rangee.min, rangee.max, facesDeLaTable(table)),
       sections: sections(
         { title: tr('codex.fiche.effet'), layout: 'list', rows: opRows(rangee.ops, undefined, cat) },
         spellFlowSection(rangee.consequence, ETATS_DU_CODEX, tr('codex.fiche.consequences'), cat),

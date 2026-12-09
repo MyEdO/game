@@ -126,7 +126,7 @@ describe('registre du Codex sous le couple bibliothèque et catalogue', () => {
         ...atlas,
         'talents.json': [{ id: idTalent, type: 'talents', label: talent, max: null, test: null, source }],
         'tables.json': [{
-          id: 'table-du-registre', type: 'tables', label: table, die: { n: 1, sides }, source,
+          id: 'table-du-registre', type: 'tables', kind: 'tiree', label: table, die: { n: 1, sides }, source,
           entries: [
             ...(min > 1 ? [{ min: 1, max: min - 1, label: 'Rangée sans id', ops: [] }] : []),
             { id: idRangee, label: rangee, min, max: sides, ops: [{ op: 'grantTalent', talent: { id: idTalent } }] },

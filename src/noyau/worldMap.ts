@@ -15,6 +15,7 @@ import type { IdDeMotifDe } from '../data/schemas/motifs';
 import type { DecorDeCarte } from '../data/schemas/grammaire/decor';
 import type { Scene } from './monde/scene';
 import type { CampaignVessel, EtatDeJeu } from './etat';
+import type { Get, Set } from './flowTypes';
 import { milieuDeLaCoque } from '../engine/coque';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
@@ -55,7 +56,7 @@ import { evalCondition, type ConditionCtx } from '../engine/flowCore';
 import { libelleOuAbsence } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { colonneDeLaTaille } from '../engine/disponibilite';
-import { apportAtteint, croissanceDuLieu, richesseEcrite, tailleEcrite } from '../engine/croissances';
+import { apportAtteint, croissanceDuLieu, niveauEnVue, richesseEcrite, tailleEcrite, type VueDuRavitaillement } from '../engine/croissances';
 import type { Settlement } from '../data/schemas/grammaire/valeurs';
 import type { compagnieDeDepartSchema, TenantDAuteur } from '../data/schemas/grammaire/faction';
 import type { Id } from '../data/schemas/grammaire/ref';
@@ -333,6 +334,13 @@ export function lieuDeLaScene(map: WorldMap | null | undefined, sceneId: string 
   return placeOfScene(map, sceneId) ?? map.places.find((p) => p.poi?.some((poi) => poi.sceneId?.id === sceneId)
     || p.services?.some((sv) => sv.scene?.id === sceneId));
 }
+
+/** Écrit la carte de l'état par `ecrire`, et dans la même écriture les états qu'elle entraîne (`entraine`) : seul
+ *  écrivain de la carte et des Entreprises, que ses nœuds portent ; sans carte, rien. */
+export const ecrireLaCarte = (get: Get, set: Set, ecrire: (carte: WorldMap) => WorldMap, entraine: Partial<Pick<EtatDeJeu, 'tenants' | 'compagnies' | 'entreprises'>> = {}): void => {
+  const carte = get().worldMap;
+  if (carte) set({ ...entraine, worldMap: ecrire(carte) });
+};
 
 /** La carte `carte` où le nœud `ref` (le lieu, ou l'un de ses établissements) devient `ecrire(le sien)`. */
 export function carteAvecLeNoeud(carte: WorldMap, ref: RefDeLieu, ecrire: <N extends MapPlace | PlaceService>(noeud: N) => N): WorldMap {
@@ -627,10 +635,12 @@ function offresDuService(duType: readonly OffreDEtablissement[] = [], siennes: r
 }
 
 /** L'offre qui développe l'établissement `service` du lieu `place` : son prix est le coût du niveau suivant de sa sorte
- *  (`niveaux`), payé avant l'Effet `developper` ; aucune au plus haut niveau. `docs/plans/2026-12-01-lieu-unique.md` § 3.3 */
+ *  (`niveaux`), payé avant l'Effet `developper` ; aucune au plus haut niveau, ni quand ce niveau porte un crédit : l'Activité
+ *  qui développe une Entreprise le compose (`developper-son-entreprise`). `docs/plans/2026-12-01-lieu-unique.md` § 3.3 ;
+ *  ADE3 08 l.5 */
 function offreQuiDeveloppe(place: MapPlace, service: PlaceService, niveaux?: readonly NiveauDEtablissement[]): Offre[] {
   const suivant = niveauQuiSuit(service, niveaux);
-  return suivant
+  return suivant && !suivant.credit
     ? [{ id: OFFRE_QUI_DEVELOPPE, flow: { kind: 'effet', effet: { type: 'developper', cible: { lieu: { id: place.id }, etablissement: { id: service.id } } } }, prix: suivant.cout }]
     : [];
 }
@@ -651,7 +661,7 @@ export const OFFRE_QUI_DEVELOPPE = 'developper';
  * recopié une seconde source. Consommée par le hub de lieu, l'écran du lieu (`lieuEnVue`), le
  * repos (`reposDuLieu`), l'auberge (`recueillirLesRumeurs`), l'échoppe (`ouvrirLaBoutique`) et `validateScene`.
  */
-export function placeServices(place: MapPlace, scene: Scene | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): ResolvedPlaceService[] {
+export function placeServices(place: MapPlace, scene: Scene | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), vue: Pick<VueDuRavitaillement, 'niveauxEffectifs'> = {}): ResolvedPlaceService[] {
   const out: ResolvedPlaceService[] = [];
   const defs = cat['lieux-services.json'] ?? [];
   if (place.port) {
@@ -664,7 +674,6 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
   }
   for (const s of place.services ?? []) {
     const def = entreeDeLaCollection(defs, s.kind.id, cat);
-    const niveau = s.niveau ?? 0;
     const service: ServiceResolu = {
       id: s.id,
       kind: s.kind.id,
@@ -679,7 +688,7 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
       acces: s,
       ...(s.scene ? { scene: s.scene } : {}),
     };
-    const qualite = apportAtteint(def?.niveaux, niveau, 'rest')?.quality ?? s.rest?.quality;
+    const qualite = apportAtteint(def?.niveaux, niveauEnVue(vue, place.id, s), 'rest')?.quality ?? s.rest?.quality;
     out.push(def?.hebergement
       ? { ...service, category: 'auberge', rest: { places: { auberge: true }, quality: qualite ?? 'normale', couchages: s.rest?.couchages ?? def.couchages ?? [] } }
       : { ...service, category: 'autre' });

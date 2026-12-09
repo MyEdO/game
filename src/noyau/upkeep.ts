@@ -424,7 +424,7 @@ export function runDailyUpkeep(
   const idsAuMonde = new Set(etat.compagnies.flatMap((c) => (compagnieAuMonde(etat, c) ? c.reserve.map(({ heros }) => heros.id) : [])));
   const servicesDeLaReserve = reserve.map((membre): ServicesDuMembre => {
     const lieux = membre.heros.dead ? [] : [...(membre.sejoursPasses ?? []), ...(membre.lieu ? [membre.lieu] : [])];
-    const services = new Map(lieux.map((lieu) => [lieu, serviceDuLieu(membre.heros, lieu.noeud, etat.worldMap, cat)] as const));
+    const services = new Map(lieux.map((lieu) => [lieu, serviceDuLieu(membre.heros, lieu.noeud, etat)] as const));
     return { membre, services };
   });
   const aUneNuit = servicesDeLaReserve.some(({ membre, services }) => (!membre.heros.dead && idsAuMonde.has(membre.heros.id))
@@ -496,7 +496,7 @@ export function runDailyUpkeep(
         .filter(({ lieu }) => lieu && loge(lieu) && lieu.depuis <= debut)
         .map(({ heros }) => heros);
       const membresAuLogement = (ref: RefDeLieu) => logesDepuisLaVeille((lieu) => cleDuNoeud(lieu.noeud) === cleDuNoeud(ref));
-      const membresALaScene = (id: string) => logesDepuisLaVeille((lieu) => sceneDuLogement(lieu.noeud, etat.worldMap, cat) === id);
+      const membresALaScene = (id: string) => logesDepuisLaVeille((lieu) => sceneDuLogement(lieu.noeud, etat) === id);
       // LDB 09 l.265
       const soigne = (patient: Combatant, lieu: Logement | null | 'groupe') => {
         const saitVeiller = (h: Combatant) => h !== patient && peutTenter(h, { skill: { id: HEAL_SKILL } }, cat);
@@ -506,7 +506,7 @@ export function runDailyUpkeep(
             && (veilleursDuGroupe.some(saitVeiller) || membresALaScene(scene.id).some((h) => memeCompagnie(h) && saitVeiller(h))));
         }
         if (!lieu || lieu.depuis > debut) return false;
-        const sceneDuLieu = sceneDuLogement(lieu.noeud, etat.worldMap, cat);
+        const sceneDuLieu = sceneDuLogement(lieu.noeud, etat);
         return veilleursDuLieu(sceneDuLieu).some(saitVeiller)
           || membresAuLogement(lieu.noeud).some((h) => memeCompagnie(h) && saitVeiller(h))
           || (groupeAuLieu(sceneDuLieu) && party.some((h) => memeCompagnie(h) && saitVeiller(h)));
