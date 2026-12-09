@@ -139,7 +139,7 @@ function refLessProducers(): string[] {
  *    par le pending (`PendingTest.mods`), donc hors de ce stock : l'affichage n'en produit plus.
  */
 const RATCHET = [
-  "src/noyau/combatFlow.ts · 'Contrecoup'",
+  "src/engine/magic.ts · t('op.nature.contrecoup')",
   "src/engine/activities.ts · modLabel ?? 'Modificateur'",
 ].sort();
 

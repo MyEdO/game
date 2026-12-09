@@ -6,6 +6,7 @@ import type { Jeu } from './etat';
 import { castSpell, routeCounterspell, counterspellCandidates, isDispellableCast, withPreRollFixedDie } from './combatFlow';
 import { FLOWS } from './rollFlowSpecs';
 import { effectivelyHostile } from '../engine/relations';
+import { addCondition, COND } from '../engine/conditions';
 import type { SpellLike } from '../engine/magic';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
@@ -179,6 +180,15 @@ describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N
     const ids = counterspellCandidates(banc.getState().battle, banc.getState().scene, E, heroes[0], banc.getState().catalogue).map((c) => c.id);
     expect(ids, 'un lanceur du même camp que le lanceur n’est pas candidat').not.toContain(E2.id);
     expect(ids).toContain(heroes[0].id);
+  });
+
+  it('SONNÉ (LDB 16 l.125) : un lanceur Sonné ne se défend pas par Langue (Magick), il n’est pas candidat', () => {
+    const { heroes, E } = setup();
+    const cat = banc.getState().catalogue;
+    const candidats = () => counterspellCandidates(banc.getState().battle, banc.getState().scene, E, heroes[0], cat).map((c) => c.id);
+    expect(candidats()).toContain(heroes[0].id);
+    addCondition(banc.getState().battle!.combatants.find((c) => c.id === heroes[0].id)!, COND.sonne, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat);
+    expect(candidats()).not.toContain(heroes[0].id);
   });
 
   it('PLUSIEURS candidats : la fenêtre naît vierge, la PHASE 1 verrouille les dés, puis chaque déclaré chante', () => {
