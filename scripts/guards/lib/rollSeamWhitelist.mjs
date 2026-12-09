@@ -251,7 +251,7 @@ export const DES_HORS_PORTE_STOCK = new Map([
  */
 export const SEAM_CALLERS = [
   { name: 'openRoll', file: 'src/noyau/rollSeam.ts', exported: true, role: 'LA porte déclarative : le call-site DÉCRIT un `RollRequest`, la porte résout la policy de surfaçage M/V/I.' },
-  { name: 'openPartyTest', file: 'src/noyau/rollSeam.ts', exported: true, role: 'Porte du jet de GROUPE (meilleur / assisté) — même policy, acteur choisi dans le groupe.' },
+  { name: 'openPartyTest', file: 'src/noyau/rollSeam.ts', exported: true, role: 'Porte du jet de groupe à désignation d’office (meilleur ou assisté, sans candidats) — même policy ; un Test dont le groupe désigne le testeur passe par `openSkillTest` (#6561).' },
   { name: 'openWorldTest', file: 'src/noyau/rollSeam.ts', exported: true, role: 'Porte du jet de MONDE (aucun acteur porteur) — propriétaire = le siège MJ via `worldOwner`.' },
   { name: 'makeRollFlow', file: 'src/noyau/rollFlowFactory.ts', exported: true, role: 'La FABRIQUE de flux de jet : une spec (`resolve`/`reresolve`/`rollActor`…) devient un flux à modale.' },
   { name: 'FLOWS', file: 'src/noyau/rollFlowSpecs.ts', exported: true, role: 'Le CATALOGUE des specs de flux montées par `makeRollFlow` — position (S) du garde d\'exclusivité.' },
