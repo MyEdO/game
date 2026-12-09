@@ -87,7 +87,7 @@ export function tableTiree<R extends z.ZodType, E extends z.ZodRawShape = Record
 
 /**
  * SOUS-TIRAGE nommé d'un document : le dé seul (`die`, `deDeTirageSchema`), posé sous une clé du concept
- * quand il ne tire pas de rangées propres (`stars.json › sub`, `peripeties.json › tirageQuotidien`). Lu par
+ * quand il ne tire pas de rangées propres (`stars.json › sub`). Lu par
  * `deDeLaTableTiree` (`src/engine/tables.ts`). #1667
  */
 export const sousTirage = nommerChamps(z.strictObject({ die: deDeTirageSchema }), {

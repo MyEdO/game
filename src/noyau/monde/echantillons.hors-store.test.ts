@@ -5,7 +5,7 @@ import { matieresDuCatalogue } from '../../data/schemas/catalogue/matieres';
 import { parLibelle } from '../../lib/ordre.mjs';
 import { PARTS_RELIEF } from '../../data/schemas/materials.types';
 import { buildFloors } from './volume/floors';
-import { cretesDePerimetre } from './volume/creneaux';
+import { cretesDesFacades } from './volume/creneaux';
 import { echantillonDessine, famillesDEchantillons, sceneDEchantillon, type FamilleDEchantillon } from './echantillons';
 import { terrainKitDEscalier } from './terrain';
 import { METRES_PER_LEVEL } from './relief';
@@ -109,8 +109,8 @@ describe('les échantillons du monde (#3802)', () => {
     expect(couronnes.map((c) => c.cle).sort(), 'aucune sur la brèche, sauf le linteau d’un corps de garde').toEqual(apparence.parapet ? debout.map((a) => a.cle).sort() : []);
   });
 
-  it.each(structureAppearances)('l’apparence de mur $id ceint de sa crête, sur ses quatre côtés, une case crénelée si elle a une couronne', (apparence) => {
-    const cretes = cretesDePerimetre(sceneDEchantillon('mur', apparence.id, CAT), CAT);
+  it.each(structureAppearances)('l’apparence de mur $id ceint de sa crête, sur ses quatre côtés, la case maçonnée de sa façade couronnée si elle a une couronne', (apparence) => {
+    const cretes = cretesDesFacades(sceneDEchantillon('mur', apparence.id, CAT), CAT);
     expect(new Set(cretes.map(({ arete: { x, y, side } }) => `${x},${y},${side}`)).size).toBe(apparence.parapet ? 4 : 0);
     expect(cretes.every((c) => c.apparence.id === apparence.id)).toBe(true);
     expect(matieresDuVolume(echantillonDessine('mur', apparence.id, CAT).monde).includes(`structure--${apparence.id}`)).toBe(apparence.parapet !== undefined);

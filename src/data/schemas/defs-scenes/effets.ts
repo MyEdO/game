@@ -290,23 +290,44 @@ export const ouvrirLEtablissementSchema = nommerChamps(z.strictObject({
   compagnie: compagnieDeLaPartieSchema.optional(),
 }), { type: { label: "type"  }, ecran: { label: "écran" }, etablissement: { label: "établissement" , texte: { regime: "technique"} }, compagnie: { label: "compagnie" } });
 
+/** Ce que des héros investissent dans l'Entreprise que bâtit ou développe un Effet : leurs apports, en sous de cuivre, par
+ *  héros, et le créancier qui prête le reste du coût du niveau (`entrepriseInvestie`, `noyau/entreprises.ts`). Seule la
+ *  composition de l'interlude le pose (`flowDeLActivite`), sur l'Effet qu'elle réécrit. ADE3 06 l.24 ; ADE3 08 l.7 */
+const entrepriseDeLEffetSchema = nommerChamps(z.strictObject({
+  apports: z.record(z.string().min(1), z.number().int().min(0)),
+  creancier: z.string().min(1).optional(),
+}), { apports: { label: "apports", texte: { regime: "technique" } }, creancier: { label: "créancier", texte: { regime: "designation" } } });
+
 /** Monte d'un niveau l'établissement `cible`, sur le prérequis du niveau suivant de sa sorte, sans rien payer : l'offre qui
- *  le développe en a payé le coût (`placeServices`). `docs/plans/2026-12-01-lieu-unique.md` § 3.3, § 3.6 */
-export const developperSchema = nommerChamps(z.strictObject({ type: z.literal('developper'), cible: refDeLieuSchema }), { type: { label: "type"  }, cible: { label: "établissement" } });
+ *  le développe en a payé le coût (`placeServices`). L'Activité qui développe une Entreprise l'écrit sans `cible`, que sa
+ *  prise remplit avec les apports de sa composition (`entreprise`, `flowDeLActivite`) et la Source que relève au choix le
+ *  niveau atteint (`releve`) ; ailleurs, `cible` est exigée (`EFFECT_HANDLERS.developper.refs`).
+ *  `docs/plans/2026-12-01-lieu-unique.md` § 3.3, § 3.6 ; ADE3 06 l.46 ; ADE3 08 l.5 */
+export const developperSchema = nommerChamps(z.strictObject({
+  type: z.literal('developper'),
+  cible: refDeLieuSchema.optional(),
+  entreprise: entrepriseDeLEffetSchema.optional(),
+  releve: nommerChamps(z.strictObject({ source: z.string().min(1) }), { source: { label: "Source de revenu", texte: { regime: "technique" } } }).optional(),
+}).superRefine((v, ctx) => {
+  if (v.entreprise && !v.cible) ctx.addIssue({ code: 'custom', message: 'developper : `entreprise` ne se pose qu’avec la `cible` que la prise remplit', path: ['entreprise'] });
+  if (v.releve && !v.cible) ctx.addIssue({ code: 'custom', message: 'developper : `releve` ne se pose qu’avec la `cible` que la prise remplit', path: ['releve'] });
+}), { type: { label: "type"  }, cible: { label: "établissement" }, entreprise: { label: "Entreprise" }, releve: { label: "Source relevée" } });
 
 /** Bâtit au lieu où se tient le groupe un établissement neuf de la sorte `sorte`, au niveau 1, avec sa Bénédiction
  *  `benediction`, sur le prérequis de ce niveau, sans rien payer : la composition de l'interlude en a payé le coût
  *  (`prixDeLaComposition`). Une Activité l'écrit sur les `sortes` que sa composition offre (`sortesABatir`), qui le réécrit
- *  sur la sorte et la Bénédiction choisies (`flowDeLActivite`) : exactement l'un des deux. Lustria 86 l.82 ;
- *  Lustria 88 l.39-41 */
+ *  sur la sorte et la Bénédiction choisies, et les apports de l'Entreprise qu'il fonde (`entreprise`, `flowDeLActivite`) :
+ *  exactement l'un des deux. Lustria 86 l.82 ; Lustria 88 l.39-41 ; ADE3 06 l.20, l.24 */
 export const batirSchema = nommerChamps(z.strictObject({
   type: z.literal('batir'),
   sortes: refs('serviceDeLieu', { min: 1 }).optional(),
   sorte: ref('serviceDeLieu').optional(),
   benediction: ref('spell').optional(),
+  entreprise: entrepriseDeLEffetSchema.optional(),
 }).superRefine((v, ctx) => {
   if ((v.sortes === undefined) === (v.sorte === undefined)) ctx.addIssue({ code: 'custom', message: 'batir : exactement l’un de `sortes` ou `sorte`', path: v.sorte ? ['sortes'] : ['sorte'] });
-}), { type: { label: "type"  }, sortes: { label: "sortes", texte: { regime: "technique" } }, sorte: { label: "sorte" }, benediction: { label: "Bénédiction" } });
+  if (v.entreprise && !v.sorte) ctx.addIssue({ code: 'custom', message: 'batir : `entreprise` ne se pose qu’avec la `sorte` que la composition choisit', path: ['entreprise'] });
+}), { type: { label: "type"  }, sortes: { label: "sortes", texte: { regime: "technique" } }, sorte: { label: "sorte" }, benediction: { label: "Bénédiction" }, entreprise: { label: "Entreprise" } });
 
 /** MSRC 04 l.57-70 */
 export const recolterSchema = nommerChamps(z.strictObject({

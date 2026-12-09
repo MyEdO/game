@@ -1,6 +1,7 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { castingValue, incantationArcane } from './magic';
+import { castingValue, counterspellValue, incantationArcane } from './magic';
+import { COND, testStatePenalty } from './conditions';
 import { effectiveSkillCharKey, testValue } from './skills';
 import type { Combatant, CharKey } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
@@ -41,5 +42,16 @@ describe('caractéristique d’incantation — DATA-DRIVEN (point unique, zéro 
     const ogre = mk({ skills: [langue('intelligence')], traits: [{ id: 'ogre' }], talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] });
     expect(castingValue(ogre, incantationArcane())).toBe(40);
     expect(castingValue(mk({ skills: [langue('intelligence')], talents: [{ talentId: 'magie-des-arcanes', spec: 'gueule', times: 1 }] }), incantationArcane())).toBe(30);
+  });
+});
+
+describe('États au Test d’incantation (LDB 16 l.13)', () => {
+  it('la valeur testée de Langue (Magick), Contre-sort compris, porte la pénalité d’État comme tout Test', () => {
+    const sain = mk({ skills: [langue('intelligence')] });
+    const extenue = mk({ skills: [langue('intelligence')], conditions: [{ id: COND.extenue, value: 2 }] });
+    const etats = testStatePenalty(extenue, 'langue');
+    expect(etats).toBeLessThan(0);
+    expect(castingValue(extenue, incantationArcane())).toBe(castingValue(sain, incantationArcane()) + etats);
+    expect(counterspellValue(extenue)).toBe(counterspellValue(sain) + etats);
   });
 });

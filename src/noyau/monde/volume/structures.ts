@@ -2,7 +2,8 @@ import type { WallPart } from '../../../data/schemas/structureAppearance.types';
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import { entreeDeLaCollection, type Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import type { EntreeVivante } from '../../../data/schemas/datasets';
-import type { WallSeg } from '../scene';
+import { piedDeLArete, type Scene, type WallSeg } from '../scene';
+import { WALL_H_M } from '../iso';
 import { shade } from '../../../lib/ombrage';
 import { apparenceDuSegment, facadeAppearance, facadeRegit, type FacadeEdge } from '../facades';
 import { catalogEntry, MISSING_ID, MISSING_TONE, MISSING_TONE_DARK } from './missing';
@@ -139,4 +140,10 @@ export function wallPartDepthM(app: ApparenceDeStructure, part: WallPart, wallM:
  *  l'arête l'emporte tant que le segment ne pose ni structure ni override (`facadeRegit`), sinon `wallApp` (#1180). */
 export function edgeAppearance(facade: FacadeEdge | undefined, seg: WallSeg, cat: Catalogue = catalogueDuProcessus()): ApparenceDeStructure {
   return facadeRegit(facade, seg) ? facadeStructureAppearance(facade.appearance, cat) : wallApp(seg, cat);
+}
+
+/** Le sommet en mètres du mur du segment `seg` de `scene` d'apparence `apparence` : la face pleine dressée à son pied
+ *  (`piedDeLArete`) sur sa hauteur (`wallHeightM`, sinon un étage). */
+export function sommetDuMur(scene: Pick<Scene, 'dimensions' | 'layers'>, seg: WallSeg, apparence: ApparenceDeStructure, cat: Catalogue = catalogueDuProcessus()): number {
+  return piedDeLArete(scene, seg, cat) + (apparence.wallHeightM ?? WALL_H_M);
 }

@@ -134,5 +134,5 @@ describe('les rencontres neuves et le roster', () => {
         expect(typeof r === 'string' ? r : r.epreuve!.testeur, `${p.id} · ${action}`).toBe(refusDAction(h, action) ?? h.c.id);
       }
     }
-  }, 120_000);
+  }, 60_000);
 });

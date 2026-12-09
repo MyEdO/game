@@ -7,14 +7,19 @@ import { describe, expect, it } from 'vitest';
 import { schema } from './profils-de-voyage';
 import { regionSchema } from '../grammaire/region';
 import { parserSousCatalogue } from '../catalogue/references';
-import { catalogueDeTest } from '../catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../catalogue/catalogueDeTest.testkit';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { regionDeTest } from '../../../engine/lieuDeTest.testkit';
-import { EMPIRE, LIVRE_DES_PROFILS } from '../../../engine/profilsDeVoyageDeTest.testkit';
+import { EMPIRE, LIVRE_DES_PROFILS, tablesDEtapeDeFixture } from '../../../engine/profilsDeVoyageDeTest.testkit';
 
 const PROFILS = LIVRE_DES_PROFILS['profils-de-voyage.json'];
 const messages = (r: ReturnType<typeof parserSousCatalogue>) => (r.success ? '' : r.error.issues.map((i) => i.message).join(' '));
-const profils = (doc: unknown) => parserSousCatalogue(schema, doc, catalogueDuProcessus());
+/** Le catalogue du processus, augmenté des tables d'Étape que les profils de la fixture tirent. */
+const AVEC_LES_TABLES = (() => {
+  const fond = catalogueDuProcessus();
+  return catalogueDeTest({ ...livreDe(fond), 'tables.json': [...fond['tables.json'], ...tablesDEtapeDeFixture({ n: 1, sides: 6 }, (c) => [{ min: 1, max: 6, id: `rencontre-${c}`, label: 'Une rencontre' }])] });
+})();
+const profils = (doc: unknown) => parserSousCatalogue(schema, doc, AVEC_LES_TABLES);
 
 describe('le schéma des profils de voyage (MyEdO/game#6498)', () => {
   it('le document de la fixture parse : un profil par défaut, des `quand` sur le groupe en route', () => {

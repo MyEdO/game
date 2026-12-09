@@ -10,7 +10,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { FormuleAuPeche } from '../data/schemas/grammaire/valeurs';
 import { opPsy } from '../engine/psych/opsPsy';
-import { marchandiseSemee, objetSeme, sorteSemee } from '../data/schemas/catalogue/semences';
+import { marchandiseSemee, objetSeme, rangeeSemee, sorteSemee } from '../data/schemas/catalogue/semences';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { OP_DEFS, testFixeDEquipageSchema, triggeredEffectSchema } from '../data/schemas/grammaire/mecanique';
@@ -281,6 +281,8 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'constructeurDEscale': return { op: 'constructeurDEscale', competence: 68, duree: { dice: { n: 1, sides: 10 } } };
     // L'op exige l'une de ses deux variations (`pct` ou `standing`) : la neuve naît par la première.
     case 'revenusDIntermede': return { op: 'revenusDIntermede', pct: -10 };
+    case 'statutDeSource': return { op: 'statutDeSource', standing: 1, jusqua: 'cloture' };
+    case 'suiteDEvenement': return { op: 'suiteDEvenement', rangee: rangeeSemee(cat) ?? '', quand: 'interludeSuivant' };
     // L'op exige l'un de ses trois effets (`mod`, `dr` ou `pctDuTuteur`) : la neuve naît par le premier.
     case 'modificateurDActivite': return { op: 'modificateurDActivite', activites: [''], mod: 10 };
     case 'coutDActivite': return { op: 'coutDActivite', activites: [''], delta: 1 };

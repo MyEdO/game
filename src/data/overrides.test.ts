@@ -11,9 +11,6 @@ import { moraleBase } from '../engine/crewMorale';
 import { manannBase } from '../engine/seaVoyage';
 import { versionDuDataset } from './versionDataset';
 import { critiqueDie } from './criticals';
-import { BIBLIOTHEQUE } from './_racines-vivantes.generated';
-import { composer } from './schemas/catalogue/catalogue';
-import { encounterDie, encounterTable, rollEncounter } from '../engine/travelTables';
 
 const fakeEtat = { label: 'TEST', desc: 'x', source: { book: 'X', page: 1 } } as never;
 
@@ -66,27 +63,20 @@ describe('overrides — en-tête d’une catégorie de niche, porte `setEnTete` 
     expect(versionDuDataset('criticalsTete'), 'toutes les clés du fichier sont versionnées').toBeGreaterThan(v0);
   });
 
-  it('une racine partagée par trois tables est UN nœud : écrite par l’une, lue par toutes, les trois versionnées', () => {
-    const cles = ['rencontresPositives', 'rencontresFortuites', 'rencontresDangereuses'] as const;
-    expect(cles.map(ancetreDuDe)).toEqual(['', '', '']);
+  it('une racine partagée par N tables est UN nœud : écrite par l’une, lue par toutes, toutes versionnées', () => {
+    const cles = ['shipCriticalsCargaison', 'shipCriticalsGreement', 'shipCriticalsCoque', 'shipCriticalsAvirons', 'shipCriticalsEquipements'] as const;
+    expect(cles.map(ancetreDuDe)).toEqual(cles.map(() => ''));
     const v0 = cles.map(versionDuDataset);
-    setEnTete('rencontresFortuites', [{ ancetre: '', champ: 'die', valeur: { n: 1, sides: 6 } }]);
+    setEnTete('shipCriticalsAvirons', [{ ancetre: '', champ: 'die', valeur: { n: 1, sides: 6 } }]);
     expect(cles.map(deDeLaTable)).toEqual(cles.map(() => ({ n: 1, sides: 6 })));
+    expect(SHIP_CRIT_SET.die, 'le lecteur de la racine suit l’écriture').toEqual({ n: 1, sides: 6 });
     cles.forEach((c, i) => expect(versionDuDataset(c), c).toBeGreaterThan(v0[i]));
-    const categories = ['positives', 'fortuites', 'dangereuses'] as const;
     const tableaux = cles.map((cle) => datasetArray(cle));
     const avantRangees = cles.map(versionDuDataset);
+    cles.forEach((cle, i) => setDataset(cle, [{ ...tableaux[i][0], id: `critique-de-test-${i}` }]));
     cles.forEach((cle, i) => {
-      const e = tableaux[i][0];
-      setDataset(cle, [{ ...e, id: `rencontre-de-test-${categories[i]}`, min: 1, max: 6 }]);
-    });
-    const cat = composer(BIBLIOTHEQUE, { regles: {} });
-    expect(encounterDie(cat)).toEqual({ n: 1, sides: 6 });
-    categories.forEach((categorie, i) => {
-      expect(versionDuDataset(cles[i])).toBeGreaterThan(avantRangees[i]);
-      expect(datasetArray(cles[i])).toBe(tableaux[i]);
-      expect(encounterTable(categorie, cat)).toBe(tableaux[i]);
-      expect(rollEncounter(categorie, 6, cat).id).toBe(`rencontre-de-test-${categorie}`);
+      expect(versionDuDataset(cle)).toBeGreaterThan(avantRangees[i]);
+      expect(datasetArray(cle), 'le tableau de la façade est muté en place').toBe(tableaux[i]);
     });
   });
 

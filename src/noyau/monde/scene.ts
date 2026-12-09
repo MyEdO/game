@@ -576,19 +576,6 @@ export function hauteurDe(scene: Scene, p: Pt): number {
   return heightAt(scene, Math.round(p.x), Math.round(p.y), p.z ?? 0);
 }
 
-/** Id de structure crénelée d'une case de chemin de ronde (couche `z`), ou `null`. Marqueur de RENDU PUR
- *  (la crénelure `cretesDePerimetre` en dérive les merlons de PÉRIMÈTRE) — n'affecte NI passabilité NI LdV. PUR. */
-export function crenellatedAt(scene: SceneDuVolume, x: number, y: number, z = 0): string | null {
-  if (x < 0 || y < 0 || x >= scene.dimensions.w || y >= scene.dimensions.h) return null;
-  const layer = scene.layers.find((l) => l.z === z) ?? scene.layers[0];
-  return layer.crenellated?.[y * scene.dimensions.w + x] ?? null;
-}
-
-/** La case (x,y,z) porte-t-elle une crénelure (marqueur de rendu) ? */
-export function isCrenellated(scene: SceneDuVolume, x: number, y: number, z = 0): boolean {
-  return crenellatedAt(scene, x, y, z) !== null;
-}
-
 /** Le GROUPE peut-il être posé en `pt`, case de SON étage ? Seule lecture de cette question : le pas du
  *  groupe (`deplacerLeGroupe`), l'atterrissage de l'Effet `fall` et la validation de ses réfs (`validateScene`). */
 export function groupePosable(scene: Scene, pt: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus()): boolean {

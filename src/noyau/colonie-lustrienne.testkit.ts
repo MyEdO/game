@@ -58,7 +58,7 @@ const LIVRE = {
   'cargoes.json': [{ id: BOIS, type: 'cargoes', label: 'Bois de fixture', voie: 'mer', price: { printemps: 1, ete: 1, automne: 1, hiver: 1 }, source }],
   'vehicles.json': [bateau(BARQUE, 6), bateau(ESQUIF, 45)],
   'tables.json': [{
-    id: TABLE, type: 'tables', label: 'Expédition de fixture', source, die: { n: 1, sides: 100 }, enjeu: { key: { dataset: 'combat', kind: TABLE } },
+    id: TABLE, type: 'tables', kind: 'tiree', label: 'Expédition de fixture', source, die: { n: 1, sides: 100 }, enjeu: { key: { dataset: 'combat', kind: TABLE } },
     entries: [
       { id: 'abjecte', min: 1, max: 55, label: 'Abjecte', ops: [] },
       { id: 'echec', min: 56, max: 80, label: 'Échec', ops: [] },

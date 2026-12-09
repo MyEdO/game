@@ -3,7 +3,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Jeu } from './etat';
-import { counterspellJoinable, counterspellSoutenu, counterspellSoutienFor, counterspellDeclarePhase, autoDeclareWitnessRows } from './combatFlow';
+import { refusDeSUnir, counterspellSoutenu, counterspellSoutienFor, counterspellDeclarePhase, autoDeclareWitnessRows } from './combatFlow';
 import { intentAllowedFor } from './netOwnership';
 import { seedBattleRng } from './battleRng';
 import { fermeturesDuFlux } from './verbesOuverts';
@@ -12,6 +12,9 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
 import type { CounterDeclaration, CounterParticipant } from './pendings';
+import { t } from '../i18n';
+import { nomDe } from '../engine/nom';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -160,27 +163,81 @@ describe('#1042/#1059 — Contre-sort : phase de déclaration puis Test Soutenu 
     expect(row(h1.id).declared).toBe('solo');
   });
 
-  it('ÉLIGIBILITÉ — même Domaine : l’union est offerte ; Domaines différents ou HOSTILES entre eux : non', () => {
+  it('ÉLIGIBILITÉ — même Domaine : l’union est offerte ; Domaines différents ou HOSTILES entre eux : refusée, et dite', () => {
     const { heroes, E } = setup();
     const [h1, h2, h3] = heroes;
     freezeCast(E, h1);
     openWindow([h1.id, h2.id]);
     let s = banc.getState();
-    expect(counterspellJoinable(s, s.pendingCounterspell, h1.id)).toBe(true);
-    expect(counterspellJoinable(s, s.pendingCounterspell, h2.id)).toBe(true);
+    expect(refusDeSUnir(s, s.pendingCounterspell, h1.id)).toBeNull();
+    expect(refusDeSUnir(s, s.pendingCounterspell, h2.id)).toBeNull();
+    const sansPartenaire = t('cs.refus.sansPartenaire');
     // Domaines différents (Feu vs Mort) : aucune union possible.
     openWindow([h1.id, h3.id]);
     s = banc.getState();
-    expect(counterspellJoinable(s, s.pendingCounterspell, h1.id)).toBe(false);
-    expect(counterspellJoinable(s, s.pendingCounterspell, h3.id)).toBe(false);
+    expect(refusDeSUnir(s, s.pendingCounterspell, h1.id)).toBe(sansPartenaire);
+    expect(refusDeSUnir(s, s.pendingCounterspell, h3.id)).toBe(sansPartenaire);
     // Même Domaine « feu » mais camps opposés : on n'unit pas sa voix à celle d'un adversaire.
     openWindow([h1.id, E.id]);
     s = banc.getState();
-    expect(counterspellJoinable(s, s.pendingCounterspell, h1.id)).toBe(false);
-    expect(counterspellJoinable(s, s.pendingCounterspell, E.id)).toBe(false);
-    // Et la garde du GESTE suit le prédicat : « s'unir » est refusé sans partenaire.
+    expect(refusDeSUnir(s, s.pendingCounterspell, h1.id)).toBe(sansPartenaire);
+    expect(refusDeSUnir(s, s.pendingCounterspell, E.id)).toBe(sansPartenaire);
+    // Et la garde du GESTE refuse « s'unir » sans partenaire, en le disant.
     declare(h1.id, 'soutenu');
     expect(row(h1.id).declared).toBeUndefined();
+    expect(banc.getState().refus?.texte).toBe(sansPartenaire);
+  });
+
+  it('PLAFOND À LA DÉCLARATION (l.198) — l’uni de trop est refusé, avec le motif du Test de groupe', () => {
+    const { heroes, E } = setup();
+    const [h1, h2, h3] = heroes;
+    h3.talents = [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }]; // 3 du même Domaine
+    live(h1.id).characteristics.intelligence = 19; // BInt 1 : un seul soutien compte
+    live(h1.id).skills = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 }]; // le plus fort
+    freezeCast(E, h1);
+    openWindow([h1.id, h2.id, h3.id]);
+    declare(h2.id, 'soutenu');
+    declare(h1.id, 'soutenu');
+    const s = banc.getState();
+    const grp = counterspellSoutenu(s, s.pendingCounterspell)!;
+    expect(grp.leader.id, 'le plus fort jette (LDB 12 l.189)').toBe(h1.id);
+    expect(grp.support?.ids, 'l’autre le soutient').toEqual([h2.id]);
+    declare(h3.id, 'soutenu');
+    expect(row(h3.id).declared, 'le troisième n’entre pas').toBeUndefined();
+    expect(banc.getState().refus?.texte).toBe(t('jet.refus.participants.plafond', { jeteur: nomDe(live(h1.id)), n: 1 }));
+  });
+
+  it('MENEUR — classé comme le jet le jette : l’Avantage compte (LDB 46 l.125)', () => {
+    const { heroes, E } = setup();
+    const [h1, h2] = heroes;
+    poserLElan(live(h2.id), 3); // W2 : 50 + Avantage, au-dessus de W1 (60)
+    freezeCast(E, h1);
+    openWindow([h1.id, h2.id]);
+    declare(h1.id, 'soutenu');
+    declare(h2.id, 'soutenu');
+    const s = banc.getState();
+    expect(castingValue(live(h2.id), incantationArcane())).toBeGreaterThan(castingValue(live(h1.id), incantationArcane()));
+    expect(counterspellSoutenu(s, s.pendingCounterspell)!.leader.id).toBe(h2.id);
+  });
+
+  it('MENEUR — classé comme le jet le jette : la Caractéristique d’incantation d’un Trait compte (ADE II 2 l.771)', () => {
+    const { heroes, E } = setup();
+    const [h1, h2] = heroes;
+    const CAT = catalogueAvec({ 'traits.json': [{
+      id: 'incantation-par-l-endurance', type: 'traits', label: 'Incantation par l’Endurance',
+      source: { book: 'archives-de-l-empire-2', page: 31 }, capabilities: { castingChar: 'endurance' },
+    }] });
+    const o = live(h2.id);
+    o.characteristics.intelligence = 20; // 30 en Intelligence, 80 en Endurance : au-dessus de W1 (60)
+    o.characteristics.endurance = 70;
+    o.traits = [{ id: 'incantation-par-l-endurance' }];
+    freezeCast(E, h1);
+    openWindow([h1.id, h2.id]);
+    declare(h1.id, 'soutenu');
+    declare(h2.id, 'soutenu');
+    const s = { ...banc.getState(), catalogue: CAT };
+    expect(castingValue(o, incantationArcane(), CAT)).toBeGreaterThan(castingValue(live(h1.id), incantationArcane(), CAT));
+    expect(counterspellSoutenu(s, s.pendingCounterspell)!.leader.id).toBe(h2.id);
   });
 
   it('UN SEUL JET — le MENEUR dérivé lance à sa valeur + 10 par soutien ; le soutien ne roule pas', () => {
@@ -193,7 +250,7 @@ describe('#1042/#1059 — Contre-sort : phase de déclaration puis Test Soutenu 
     const s = banc.getState();
     const grp = counterspellSoutenu(s, s.pendingCounterspell)!;
     expect(grp.leader.id, 'la plus forte valeur de Langue (Magick) mène').toBe(h1.id);
-    expect(grp.support.bonus, '+10 par soutien éligible').toBe(10);
+    expect(grp.support?.bonus, '+10 par soutien éligible').toBe(10);
     expect(counterspellSoutienFor(s, s.pendingCounterspell, h2.id), 'le Soutien ne s’ajoute qu’au meneur').toBeUndefined();
     const attendu = castingValue(live(h1.id), incantationArcane()) + 10;
     banc.getState().jetLancer('contreSort', h1.id);
@@ -251,7 +308,7 @@ describe('#1042/#1059 — Contre-sort : phase de déclaration puis Test Soutenu 
     const s = banc.getState();
     const grp = counterspellSoutenu(s, s.pendingCounterspell)!;
     expect(grp.leader.id, 'la valeur abaissée fait passer le meneur au suivant').toBe(h3.id);
-    expect(grp.support.bonus, 'deux soutiens, plafond BInt du meneur').toBe(20);
+    expect(grp.support?.bonus, 'deux soutiens, plafond BInt du meneur').toBe(20);
   });
 
   it('CONSOMMATION (A4) — meneur ET soutiens brûlent leur Dissipation à l’ENGAGE, jamais à la déclaration', () => {

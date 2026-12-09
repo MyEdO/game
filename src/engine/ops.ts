@@ -195,6 +195,8 @@ export {
   estOpDAttaquesSubies,
   estOpDeDeplacement,
   estOpDeLaBete,
+  estOpDeLEntreprise,
+  estOpDePeriodeDeLEntreprise,
   estOpDeLaBourseDuGroupe,
   estOpDePx,
   estOpDIntermede,
@@ -216,6 +218,7 @@ export {
   type DemandeDe,
   type OpDeDeplacement,
   type OpDeLaBete,
+  type OpDeLEntreprise,
   type OpDeLaTenue,
   type OpDesLieux,
   type OpDIntermede,
@@ -1318,6 +1321,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         absorber(releaseConditionLocks(target, ctx.sourceSpellId != null ? 'magic' : 'medicalAid', cat)); // LDB 18 l.53, l.308-311
         break;
       }
+      case 'guerisonComplete':
+        // LDB 51 l.212 ; EDOC 08 l.198
+        if (target.wounds.current < target.wounds.max) applyHealWounds(target, target.wounds.max - target.wounds.current, sortie, { wake: false, source: sourceDuLot(ctx) }, cat);
+        break;
       case 'healCaster': {
         const who = ctx.caster ?? target;
         const n = Math.max(0, formuleDuCtx(o.amount, sujets, ctx));
@@ -2333,6 +2340,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'failliteBancaire':
       case 'coutDActivite':
       case 'activiteOfferte':
+      case 'revenusObliges':
+      case 'financementInterdit':
+      case 'niveauProvisoire':
+      case 'interetOffert':
       case 'modificateurDActivite':
       case 'depotsRestreints':
       case 'activitesDuGroupe':
@@ -2340,6 +2351,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'etapes':
       case 'activiteDeVoyageSupplementaire':
       case 'embuscadeDeRoute':
+      case 'jourDeRetard':
       case 'montureEnFuite':
       case 'montureRetrouvee':
       case 'monturePerdue':
@@ -2350,6 +2362,22 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'inversionDuJet':
       case 'devoirsDuPouvoirLeves':
       case 'financerUneExpedition':
+      case 'rembourser':
+      case 'interetMajore':
+      case 'entrepriseSaisie':
+      case 'faveurAuCreancier':
+      case 'interetMultiplie':
+      case 'niveauPerdu':
+      case 'detteReduite':
+      case 'entrepriseRachetee':
+      case 'creancierChange':
+      case 'evenementDeLaSorte':
+      case 'statutDeSource':
+      case 'sourceInventee':
+      case 'modDeGain':
+      case 'suiteDEvenement':
+      case 'suiteLevee':
+      case 'faveurRabaissee':
       case 'incidentDeBete':
       case 'sequelleDeMonte':
       case 'modificateurDuMarche':
@@ -2554,6 +2582,14 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx);
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, vivresAssures: true });
+        appliquer(o, duree);
+        break;
+      }
+      // ADE3 17 l.33
+      case 'penalitesDeStatutIgnorees': {
+        const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx);
+        target.activeEffects = target.activeEffects ?? [];
+        target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, penalitesDeStatutIgnorees: true });
         appliquer(o, duree);
         break;
       }

@@ -39,10 +39,12 @@ import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { traitCapability } from './traits/dispatch';
 import { itemCapability } from './capabilities';
 import { bonus, effectiveChar, effectiveArmourAt } from './characteristics';
-import { aidantsEligibles, deBaseParEffet, effectiveSkillCharKey, skillBaseValue, soutienDe, type SupportDetail, type TestDesigne } from './skills';
+import { deBaseParEffet, effectiveSkillCharKey, skillBaseValue, type SupportDetail, type TestDesigne } from './skills';
 import { sortsConnus, sortsOuverts } from './sortsDuPnj';
 import { effectivelyHostile } from './relations';
-import { advantageModLine, hitLocationByShape, type IncidentDuCoup, type ToucheDuCoup } from './combat';
+import { advantageModLine, hitLocationByShape, type IncidentDuCoup, type ModLine, type ToucheDuCoup } from './combat';
+import { testStatePenalty } from './conditions';
+import { t } from '../i18n';
 import { nomDe } from './nom';
 import { resolveFormula, skillDRBonus, offTerrainTestDR } from './ops';
 import { valeurSansTirage } from './formule';
@@ -319,17 +321,23 @@ export function castingBaseValue(c: Combatant, test: TestDIncantation, cat: Cata
 
 /**
  * Valeur TESTÉE d'une incantation (Prière, Langue (Magick)) : le Niveau de Compétence
- * (`castingBaseValue`) une fois modulé par les contrecoups actifs (castPenalties) et, EN COMBAT, par
- * l'Avantage (LDB 46 l.125).
+ * (`castingBaseValue`) une fois modulé par les États (`testStatePenalty`, LDB 16 l.13), les contrecoups
+ * actifs (castPenalties) et, EN COMBAT, par l'Avantage (LDB 46 l.125).
  */
 export function castingValue(c: Combatant, test: Pick<CastInfo, 'skill' | 'caracDuLanceur' | 'sort'>, cat: Catalogue = catalogueDuProcessus()): number {
-  return castingBaseValue(c, test, cat) + castPenaltyMod(c, test.skill.id, test.sort, cat) + (advantageModLine(c, cat)?.value ?? 0);
+  return castingBaseValue(c, test, cat) + testStatePenalty(c, test.skill.id, {}, cat) + castPenaltyMod(c, test.skill.id, test.sort, cat) + (advantageModLine(c, cat)?.value ?? 0);
 }
 
-/** Valeur TESTÉE d'une Focalisation : le Niveau de Compétence et les contrecoups, sans l'Avantage
- *  (LDB 46 l.125). */
+/** Valeur TESTÉE d'une Focalisation : le Niveau de Compétence, les États (LDB 16 l.13) et les contrecoups, sans
+ *  l'Avantage (LDB 46 l.125). */
 export function focalisationValue(c: Combatant, skill: { id: 'focalisation'; spec?: string }, cat: Catalogue = catalogueDuProcessus()): number {
-  return castingBaseValue(c, { skill }, cat) + castPenaltyMod(c, skill.id, undefined, cat);
+  return castingBaseValue(c, { skill }, cat) + testStatePenalty(c, skill.id, {}, cat) + castPenaltyMod(c, skill.id, undefined, cat);
+}
+
+/** La ligne des contrecoups (`castPenaltyMod`) au Test de `skill` qui lance `sort`, `null` sans contrecoup. */
+export function castPenaltyLine(c: Combatant, skill: 'priere' | 'langue' | 'focalisation', sort?: string, cat: Catalogue = catalogueDuProcessus()): ModLine | null {
+  const value = castPenaltyMod(c, skill, sort, cat);
+  return value ? { label: t('op.nature.contrecoup'), value, famille: 'jet' } : null;
 }
 
 /** LDB 46 l.150-152 ; VDM 02 l.5 ; VDM 02 l.169 ; #1463 */
@@ -1096,7 +1104,7 @@ export function isDispellableSpell(spell: SpellLike): boolean {
 
 /** Le Test du Contre-sort et sa Difficulté. LDB 46 l.156 */
 export const TEST_DU_CONTRE_SORT: TestDesigne = { skill: incantationArcane().skill };
-const DIFFICULTE_DU_CONTRE_SORT: Difficulty = 'intermediaire';
+export const DIFFICULTE_DU_CONTRE_SORT: Difficulty = 'intermediaire';
 
 /** Reconstruit le Test d'Incantation FIGÉ d'un résultat d'incantation, pour l'opposition du
  *  Contre-sort (LDB 46 l.156). Source unique. La valeur NUE (`base`) traverse : c'est elle que le
@@ -1144,16 +1152,15 @@ export function counterspellOutcomeFrom(counter: Combatant, counterT: TestResult
 
 /** Jet de Contre-sort (LDB 46 l.156) : Test de Langue (Magick) au d100, DR passé par la source
  *  UNIQUE des modificateurs (`castTestDRMods`, `kind = 'dissipation'`). `env` = état magique du
- *  LIEU, fourni par l'appelant comme pour `resolveCasting`. `soutien` : le Soutien du groupe uni (`soutienDuGroupeUni`),
- *  son bonus à la VALEUR au `4e`, son aide au `5e`. LDB 12 l.189 ; CRB 024 l.144 */
+ *  LIEU, fourni par l'appelant comme pour `resolveCasting`. `soutien` : le Soutien du groupe uni que compose la porte du
+ *  Test de groupe, son bonus à la VALEUR au `4e`, son aide au `5e`. LDB 12 l.189 ; CRB 024 l.144 */
 export function resolveCounterspell(counter: Combatant, castT: TestResult, rng: RNG, env: MagicEnvironment = {}, soutien: SupportDetail | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): CounterspellOutcome {
   const value = counterspellValue(counter, cat) + (soutien?.bonus ?? 0);
   const t = rollTest({ porteur: counter.id, teste: TEST_DU_CONTRE_SORT }, value, DIFFICULTE_DU_CONTRE_SORT, rng, 0, undefined, cat, soutien?.avantage);
   return counterspellOutcomeFrom(counter, withCastTestDRMods(counter, 'dissipation', t, { env }, cat), castT, cat);
 }
 
-/** Valeur du Test de Contre-sort de `counter`, Soutien exclu : lue par le jet, la Résilience, le meneur d'un groupe uni et
- *  la fenêtre. LDB 46 l.156 */
+/** Valeur du Test de Contre-sort de `counter`, Soutien exclu : lue par le jet et la Résilience. LDB 46 l.156 */
 export function counterspellValue(counter: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   return castingValue(counter, incantationArcane(), cat);
 }
@@ -1172,25 +1179,6 @@ export function soutenuPartners(c: Combatant, candidates: readonly Combatant[], 
   const dom = counterspellDomainOf(c, cat);
   if (!dom) return [];
   return candidates.filter((o) => o.id !== c.id && counterspellDomainOf(o, cat) === dom && !effectivelyHostile(c, o));
-}
-
-/** MENEUR d'un groupe uni (`LDB 12 l.189` : « le Personnage qui possède la plus forte chance de
- *  réussite lance les dés ») — la plus forte valeur de Langue (Magick). DÉRIVÉ, jamais choisi. */
-export function soutenuLeaderOf(unis: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): Combatant | undefined {
-  return [...unis].sort((a, b) => counterspellValue(b, cat) - counterspellValue(a, cat))[0];
-}
-
-/**
- * Soutien du groupe uni pour SON meneur (`LDB 12 l.189`, plafond `l.198` — plafond et filtre « au moins une
- * Augmentation » (`l.195`) sont ceux d'`aidantsEligibles` et de `soutienDe`, qui en font l'aide du `5e`).
- * L'exigence d'adjacence (`l.196`, « doit normalement être adjacent ») n'est PAS transmise :
- * arbitrage utilisateur du 2026-08-04 [entériné 2026-08-04] — dissipateurs dispersés dans la fenêtre
- * réactive (`LDB 46 l.156` porte à FM/2 cases), maison, verbatim au ticket #1042.
- */
-export function soutienDuGroupeUni(unis: readonly Combatant[], leader: Combatant, cat: Catalogue = catalogueDuProcessus()): SupportDetail {
-  const test = incantationArcane();
-  const sujet = { skill: test.skill, characteristic: castingCharKey(leader, test, cat) };
-  return soutienDe(leader, sujet, aidantsEligibles(unis, leader, sujet, undefined, cat).map((c) => c.id), cat);
 }
 
 export interface MissileResult extends CastResult {

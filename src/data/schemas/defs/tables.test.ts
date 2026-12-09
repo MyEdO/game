@@ -26,14 +26,14 @@ describe('tables.json — chaque table couvre son dé depuis 1', () => {
 
   it('REFUSE une table fermée qui ne couvre pas son dé', () => {
     const doc = clone();
-    const fermee = doc.find((t) => t.die.n === 1 && t.die.sides === 10 && t.entries.every((r) => r.max !== null))!;
+    const fermee = doc.find((t) => t.die?.n === 1 && t.die.sides === 10 && t.entries.every((r) => r.max !== null))!;
     fermee.entries[fermee.entries.length - 1].max = 9;
     expect(validateDataset('tables.json', doc, catalogueDuProcessus())).toMatch(new RegExp(`${fermee.id} : .*s'arrête à 9 au lieu de 10`));
   });
 
   it('la couverture se mesure sur l’étendue du dé : un 2d10 se couvre de 2 à 20', () => {
     const doc = clone();
-    const fermee = doc.find((t) => t.die.n === 1 && t.die.sides === 10 && t.entries.every((r) => r.max !== null))!;
+    const fermee = doc.find((t) => t.die?.n === 1 && t.die.sides === 10 && t.entries.every((r) => r.max !== null))!;
     fermee.die = { n: 2, sides: 10 };
     expect(validateDataset('tables.json', doc, catalogueDuProcessus())).toMatch(new RegExp(`${fermee.id} : les rangées ne couvrent pas le 2d10 d'un seul tenant`));
   });

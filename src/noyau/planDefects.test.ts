@@ -251,8 +251,19 @@ function sceneFaiteHorsPignon(): Scene {
   return s;
 }
 
+/** Plain-pied 4×4 entier de plancher, un corps d'ouvrage dont une façade d'apparence à parapet nomme l'arête N de
+ *  (1,1) : aucune des deux cases ne domine l'autre, la couronne n'a pas où se dresser. */
+function sceneCouronneSansDenivele(): Scene {
+  const w = 4, h = 4;
+  const parapet = catalogueDuBanc()['structureAppearance.json'].find((a) => a.parapet)!.id;
+  return {
+    ...makeScene(w, h, [{ z: 0, tiles: new Array(w * h).fill('plancher') }], []),
+    architecture: [{ id: 'ouvrage', storeys: [], facades: [{ id: 'couronne', z: 0, appearance: parapet, edges: [{ x: 1, y: 1, side: 'N' }] }], masses: [] }],
+  };
+}
+
 describe('validateScene — AUCUNE famille ne peut cesser d’atteindre l’éditeur', () => {
-  const warnings = [scenePerFamily(), sceneEnceinteAuRas(), scenePorteOrpheline(), scenePorteDevant(blocPlein(), 0), sceneCloisonEnImpasse(), sceneSuspensionHorsSaut(), sceneFaiteHorsPignon()]
+  const warnings = [scenePerFamily(), sceneEnceinteAuRas(), scenePorteOrpheline(), scenePorteDevant(blocPlein(), 0), sceneCloisonEnImpasse(), sceneSuspensionHorsSaut(), sceneFaiteHorsPignon(), sceneCouronneSansDenivele()]
     .flatMap((scene) => validateScene([scene]))
     .filter((wa) => wa.scope === 'plan');
 

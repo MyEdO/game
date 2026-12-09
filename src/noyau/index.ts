@@ -138,7 +138,7 @@ export { qualityWearMods, wornArmourPenalty } from '../engine/wearPenalty';
 export { consommableDe, isConsumable } from '../engine/consumables';
 export { effectiveWeaponDamage } from '../engine/weaponDamage';
 export { ZONES_D_ARMURE } from '../engine/classementDeTrait';
-export { armourCastDRPenalty } from '../engine/magic';
+export { armourCastDRPenalty, priestCult } from '../engine/magic';
 export { maladieDeclaree } from '../engine/passifsDeMaladie';
 export { corruptionThreshold } from '../engine/corruption';
 export { HEAL_SKILL, type HealMode } from '../engine/healing';
@@ -408,8 +408,9 @@ export {
 } from './monde/volume/volume';
 export { couleurDeMatiere, nomDeMatiere, roofMaterial, solDuTerrain } from './monde/volume/matieres';
 export { buildRoofs } from './monde/volume/toits';
-export { cretesDePerimetre } from './monde/volume/creneaux';
+export { cretesDesFacades } from './monde/volume/creneaux';
 export { capsSolid, capsSolidDirect, DECK_THICKNESS_M } from './monde/volume/floors';
+export { METRES_PER_LEVEL } from './monde/relief';
 export { facesDuDecor } from './monde/volume/propVolumes';
 export { displayHeightAt, dessusDe, facesDuDessus, profilDArete } from './monde/volume/pente';
 export { memoByRef } from './monde/sceneMemo';
@@ -554,7 +555,6 @@ export {
 } from './edition/calque';
 export { terrainIds } from './monde/terrain';
 export {
-  crenellatedAt,
   emptyScene,
   tileAt,
   heightAt,
@@ -625,6 +625,7 @@ export { buildAdvancementView, type TalentDesigne } from './monde/advancement';
 export {
   budgetDeDevis,
   butDuPas,
+  divinitesDeLaCarriere,
   equipementManquant,
   equiperDuPlan,
   exigenceDuNiveau,
@@ -644,6 +645,7 @@ export {
   porterAuNiveau,
   porterParLeBudget,
   rangDansLePlan,
+  selectionDeLaDivinite,
   simulerUnPas,
   suivreLePlan,
   talentDeLaVue,
@@ -768,7 +770,7 @@ export {
   type CreatorDraft,
   type StepId,
 } from './creation/brouillon';
-export { ficheDeHerosDuBrouillon } from './creation/ficheDuBrouillon';
+export { brouillonALaDivinite, diviniteDuTalentDeCarriere, ficheDeHerosDuBrouillon } from './creation/ficheDuBrouillon';
 export { careersForSpecies } from '../data/schemas/catalogue/carrieresAleatoires';
 export { cheminLisible, type Faute } from '../data/schemas/validate';
 export {

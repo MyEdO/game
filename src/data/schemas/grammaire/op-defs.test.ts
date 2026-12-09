@@ -220,7 +220,7 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
     }
     const fantome = parserSousCatalogue(gameOpSchema, { op: 'rollTable', table: { id: 'table-fantome' } }, catalogueDuProcessus());
     expect(fantome.error!.issues.map((i) => [i.path.join('.'), i.message])).toEqual([
-      ['table.id', 'GameOp « rollTable » : « table-fantome » est absent du catalogue des tables (tables.json).'],
+      ['table.id', 'GameOp « rollTable » : « table-fantome » est hors de la sous-liste « tiree » du catalogue des tables (tables.json).'],
     ]);
     // Le diagnostic de la référence d’une op de rangée garde son chemin complet.
     const imbriquee = parserSousCatalogue(gameOpSchema, { op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: [{ op: 'contractDisease', disease: { id: 'maladie-fantome' } }] }] }, catalogueDuProcessus());

@@ -76,6 +76,7 @@ describe('Clôture — le devis est ce que le geste applique', () => {
     const [a, b, c] = banc.getState().party.map((h) => h.id);
     const devis = devisDeCloture(banc.getState());
     expect(devis).toEqual({
+      interets: [], // aucune Entreprise endettée
       gaspillages: [{ heroId: a, brass: 3600 }, { heroId: b, brass: 60 }], gaspille: 3660,
       revenus: [{ heroId: a, brass: 120 }], revenu: 120,
       retrogradations: [{ heroId: c, niveau: 2 }], // le mort ne poursuit pas sa Carrière

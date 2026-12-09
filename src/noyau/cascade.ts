@@ -71,7 +71,6 @@ import {
   avecLaLigneDe,
   candidatsDeLEtape,
   composerLeJet,
-  equipeProposee,
   libelleDuTeste,
   entreeDOppositionFigee,
   participantsDuJet,
@@ -1985,15 +1984,15 @@ export function poserLesParticipants(get: Get, set: Set, participants: readonly 
 }
 
 /** Le Test de groupe de l'étape `stepId` de la cascade ouverte, l'étape courante sans `stepId`, se jette sur la voie
- *  `voie` : l'équipe que la porte y propose (`equipeProposee`) le jette. LDB 12 l.195 ; EDOC 08 l.27 */
+ *  `voie` : l'équipe que la porte y a proposée (`CascadeStep.voies`) le jette. LDB 12 l.195 ; EDOC 08 l.27 */
 export function poserLaVoie(get: Get, set: Set, voie: IdDeVoie, stepId?: string): void {
   const lue = etapeDuReglage(get, stepId);
-  const candidats = lue?.etape.voies?.[voie];
-  if (!lue || !candidats) {
+  const equipe = lue?.etape.voies?.[voie]?.equipe;
+  if (!lue || !equipe) {
     refuserGeste(get, set, t('jet.refus.reglageAbsent'));
     return;
   }
-  poserLeJetDuGroupe(get, set, { ...lue, etape: { ...lue.etape, voie } }, equipeProposee(candidats, (id) => porteurParId(get(), id), get().catalogue));
+  poserLeJetDuGroupe(get, set, { ...lue, etape: { ...lue.etape, voie } }, equipe);
 }
 
 /** Les `participants` jettent le Test de groupe de l'étape `etape`, au rang `i` de la cascade `pc` : le jet qu'ils
@@ -2002,7 +2001,7 @@ export function poserLaVoie(get: Get, set: Set, voie: IdDeVoie, stepId?: string)
  *  du pilote (`curseurPose`) — dans le même `set`, sans quoi un abonné rendrait un état où la fenêtre suit un porteur et
  *  l'étape l'autre. Refus nommé d'une équipe qui ne compose pas le jet. LDB 12 l.187-200 */
 function poserLeJetDuGroupe(get: Get, set: Set, { pc, i, etape }: { pc: PendingCascade; i: number; etape: CascadeStep }, participants: readonly string[]): void {
-  const jet = composerLeJet(garanti(candidatsDeLEtape(etape), etape.id, 'candidats du Test de groupe'), participants, (id) => porteurParId(get(), id), get().catalogue);
+  const jet = composerLeJet(garanti(candidatsDeLEtape(etape), etape.id, 'candidats du Test de groupe'), participants, (id) => porteurParId(get(), id));
   if ('refus' in jet) {
     refuserGeste(get, set, jet.refus);
     return;
@@ -2051,7 +2050,7 @@ export function fenetreDesParticipants(s: Jeu & Partial<CatalogueDeLaPartie>): {
   } : null;
   if (!offert('participants')) return voie;
   const refus = (ids: readonly string[]): string | null => {
-    const jet = composerLeJet(candidats, ids, (id) => porteurParId(s, id), catalogueDu(s));
+    const jet = composerLeJet(candidats, ids, (id) => porteurParId(s, id));
     return 'refus' in jet ? jet.refus : null;
   };
   const choisies = participantsDuJet(porteurDuJetDeGroupe(s, etape));

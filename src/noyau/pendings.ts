@@ -2021,6 +2021,9 @@ export interface CascadeStepMeta {
   /** Le héros qui porte le Flow qu'une étape `choixDeFlux` reprend, et sa rangée (`PorteurDuFlow`). */
   flowPorteur?: string;
   flowSource?: string;
+  /** Le vote d'une série `volontaireDeFlux` est unanime : sa dernière étape joue `choiceYes` si tous ont dit oui,
+   *  `choiceNo` sinon ; absent, la feuille `choiceYes` se joue sur chacun de ceux qui ont dit oui. ADE3 09 l.139 */
+  flowUnanime?: true;
   /** Coût d'Avantage d'une étape `choixDeclenche` (dépensé sur OUI si payable) — absent = gratuit. */
   coutEnAvantage?: number;
   /** Prix du OUI d'une étape `choixDeFlux` ou `choixDeclenche`, résolu à l'offre en sous de cuivre, ses objets, son fret
@@ -2371,9 +2374,9 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   /** La voie retenue du Test de groupe à `voies` de l'étape : les joueurs la règlent (réglage `voie`). LDB 12 l.195 ;
    *  EDOC 08 l.27 */
   voie?: IdDeVoie;
-  /** Les candidats de chaque voie du Test de groupe de l'étape qu'au moins un membre peut tenter, quand plus d'une le
-   *  peut, chacun sur cette seule voie (`candidatsDuTest`). LDB 12 l.195 ; EDOC 08 l.27 */
-  voies?: Record<IdDeVoie, CandidatDuTest[]>;
+  /** Chaque voie du Test de groupe de l'étape qu'au moins un membre peut tenter, quand plus d'une le peut : ses candidats
+   *  sur cette seule voie et l'équipe que la porte y propose (`candidatsDuTest`). LDB 12 l.195 ; EDOC 08 l.27 */
+  voies?: Record<IdDeVoie, { candidats: CandidatDuTest[]; equipe: string[] }>;
   /** Le Soutien que reçoit le porteur d'un Test de groupe, ses aidants nommés : les participants retenus le remplacent avec la ligne.
    *  LDB 12 l.187-200 ; #6561 */
   support?: SupportDetail;

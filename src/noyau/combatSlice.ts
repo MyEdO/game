@@ -96,7 +96,7 @@ import {
   routeCounterspell,
   applyCounterspellOutcome,
   applyCounterspellFallback,
-  counterspellJoinable,
+  refusDeSUnir,
   counterspellDeclarePhase,
   counterspellRolls,
   resumeAfterCounterspell,
@@ -2551,7 +2551,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
    * lanceurs seuls coexistent dans la MÊME fenêtre) — arbitrages utilisateur 2026-08-04
    * [entériné 2026-08-04], verbatims aux tickets #1042/#1059.
    * GARDES : rangée jouable au siège qui agit (`influencesLocally`, la table de possession de
-   * l'affordance), éligibilité de Domaine pour `soutenu` (`counterspellJoinable`), et PHASE encore
+   * l'affordance), refus motivé de `soutenu` (`refusDeSUnir`, rendu par `refuserGeste`), et PHASE encore
    * ouverte (`counterspellDeclarePhase`) — la dernière déclaration FIGE la composition.
    */
   const declarerLaRangee = (pid: string, choice: CounterDeclaration): void => {
@@ -2560,7 +2560,8 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
     if (!pcs || !counterspellDeclarePhase(pcs)) return;
     const part = pcs.participants.find((p) => p.id === pid);
     if (!part || !part.interactive || !influencesLocally(s, pid)) return;
-    if (choice === 'soutenu' && !counterspellJoinable(s, pcs, pid)) return;
+    const refus = choice === 'soutenu' ? refusDeSUnir(s, pcs, pid) : null;
+    if (refus) { refuserGeste(get, set, refus); return; }
     set({ pendingCounterspell: { ...pcs, participants: pcs.participants.map((p) => (p.id === pid ? { ...p, declared: choice } : p)) } });
     // PORTE UNIQUE : la phase close SANS aucun lanceur (tout le monde passe) n'a plus rien à jouer —
     // la fenêtre se referme par le résolveur CANONIQUE (`jetValider('contreSort')`, qui agrège et retombe

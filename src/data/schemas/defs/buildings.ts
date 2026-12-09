@@ -29,13 +29,13 @@ const doc = document(
   'buildings',
   famille,
   {
-    roofMaterial: ref('material', undefined, 'roof'),
+    roofMaterial: ref('material', undefined, 'roof').optional(),
     features: z.array(ref('prop', { anchor: nommerNoeud(buildingAnchorSchema, { nom: 'ancrage' }) })).optional(),
   },
   {
     roofMaterial: {
       label: 'Couverture de référence',
-      hint: 'Couverture de référence du type de bâtiment (`materials.json`, domaine toiture)',
+      hint: 'Couverture de référence du type de bâtiment (`materials.json`, domaine toiture) ; absente, le type est à ciel ouvert : aucune toiture ne se dérive sur ses corps',
     },
     features: {
       label: 'Ornements d’identité',

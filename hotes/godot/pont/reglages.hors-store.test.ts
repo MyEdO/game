@@ -6,7 +6,7 @@
 import { afterEach, describe, it, expect } from 'vitest';
 import { drainer, erreurDe, ficheDuHeros, sectionDeLaFiche, suiteDe, table } from './pont.testkit';
 import { t } from '../../../src/i18n';
-import { OPTIONAL_RULES, PREFERENCES, type OptionalRule } from '../../../src/noyau/index';
+import { OPTIONAL_RULES, PREFERENCES, coeurDeLaPartie, regleOffertePour, type OptionalRule } from '../../../src/noyau/index';
 import { REGLES_PAR_PAGE } from '../../../src/hote/reglages';
 import type { Bouton, Choix, Curseur, Element, Entite, Ligne } from '../../../src/hote/elements';
 import type { ZonesDeLAccueil } from '../../../src/hote/accueil';
@@ -35,8 +35,14 @@ const feuillets = (z: ZonesDesReglages, groupe: string): Entite[] => z['reglages
 const texte = (es: readonly Element[], id: string): string | undefined => (es.find((e) => e.id === id) as Ligne | undefined)?.texte;
 const entiteDe = (z: ZonesDesReglages, id: string): Entite => regles(z).find((e): e is Entite => e.type === 'entite' && /^(gauche|droite)\//.test(e.id) && e.elements.some((c) => c.id === `regle/${id}`))!;
 const regle = (z: ZonesDesReglages, id: string): Element => regles(z).find((e) => e.id === `regle/${id}`)!;
+/** Les ids des règles dont les réglages posent le contrôle, triés. */
+const controlesDeRegle = (z: ZonesDesReglages): string[] => regles(z).flatMap((e) => (e.id.startsWith('regle/') ? [e.id.slice('regle/'.length)] : [])).sort();
 const pressee = (c: Element): unknown => ((c as Choix).valeurs.find((v) => v.presse)!.jeu as { args: unknown[] }).args[1];
 const curseur = (e: Element): Curseur => e as Curseur;
+/** Les règles optionnelles que le cœur `coeur` offre (`regleOffertePour`), dans l’ordre du registre. */
+const offertesSous = (coeur: Parameters<typeof regleOffertePour>[1]): OptionalRule[] => OPTIONAL_RULES.filter((r) => regleOffertePour(r, coeur));
+/** Celles que les réglages offrent sans partie, sous le cœur d’aucune partie. */
+const OFFERTES = offertesSous(coeurDeLaPartie(null));
 const PLAFOND = OPTIONAL_RULES.find((r): r is Extract<OptionalRule, { kind: 'param' }> => r.id === 'combat-plafond-avantage' && r.kind === 'param')!;
 
 describe('les réglages par le pont', () => {
@@ -45,14 +51,24 @@ describe('les réglages par le pont', () => {
     const z = zones(appel);
     const forme = (f: { kind: string; options?: readonly string[] }): string => (f.kind === 'flag' ? 'choix' : f.kind === 'param' ? 'curseur' : f.options!.length > 3 ? 'liste' : 'choix');
     expect(PREFERENCES.map((p) => [p.id, preference(z, p.id).type])).toEqual(PREFERENCES.map((p) => [p.id, forme(p)]));
-    expect(OPTIONAL_RULES.map((r) => [r.id, regle(z, r.id).type])).toEqual(OPTIONAL_RULES.map((r) => [r.id, forme(r)]));
-    expect(z['reglages.regles'].map((g) => g.nom), 'un domaine par entité, dans l’ordre du registre').toEqual([...new Set(OPTIONAL_RULES.map((r) => r.group))]);
+    expect(OFFERTES.map((r) => [r.id, regle(z, r.id)?.type])).toEqual(OFFERTES.map((r) => [r.id, forme(r)]));
+    expect(controlesDeRegle(z), 'exactement les règles que le cœur offre').toEqual(OFFERTES.map((r) => r.id).sort());
+    expect(z['reglages.regles'].map((g) => g.nom), 'un domaine par entité, dans l’ordre du registre').toEqual([...new Set(OFFERTES.map((r) => r.group))]);
     expect(curseur(regle(z, PLAFOND.id))).toMatchObject({ libelle: PLAFOND.label, valeur: PLAFOND.default, min: PLAFOND.min, max: PLAFOND.max, pas: 1, verbe: 'regle', arguments: [PLAFOND.id], refus: null });
     expect(curseur(preference(z, 'volume-musique')), 'un volume en pour cent').toMatchObject({ min: 0, max: 100, pas: 5, verbe: 'pourcent', arguments: ['volume-musique'] });
     expect(entiteDe(z, PLAFOND.id)).toMatchObject({ nom: PLAFOND.label, ton: 'neutre' });
     expect(texte(entiteDe(z, PLAFOND.id).elements, 'ref')).toBe(PLAFOND.ref);
     expect(regles(z).filter((e) => e.id.startsWith('retablir/')), 'aucune règle surchargée').toEqual([]);
     expect(z['reglages.gestes'].map((b) => b.jeu), 'le panneau se ferme').toEqual([{ reglages: false }]);
+  });
+
+  it('une partie du cœur 5e offre exactement les règles de ce cœur, ses règles réservées comprises', () => {
+    const { pont, appel } = table(undefined, null, { ...contenuDeTest, composition: { ...contenuDeTest.composition, coeur: '5e' } });
+    ouvert = pont;
+    appel('ouvrir', { graine: 7 });
+    const offertes = offertesSous('5e');
+    expect(offertes.some((r) => r.coeur === '5e'), 'le registre réserve au moins une règle au cœur 5e').toBe(true);
+    expect(controlesDeRegle(zones(appel))).toEqual(offertes.map((r) => r.id).sort());
   });
 
   it('une préférence se règle par le `jeu` de sa valeur, vit au stockage et revient sous un autre pont', () => {
@@ -98,7 +114,7 @@ describe('les réglages par le pont', () => {
   it('chaque domaine se range en feuillets de deux pages, chaque règle une fois, dans l’ordre du registre', () => {
     const z = zones(table().appel);
     for (const g of z['reglages.regles']) {
-      const attendues = OPTIONAL_RULES.filter((r) => r.group === g.nom);
+      const attendues = OFFERTES.filter((r) => r.group === g.nom);
       const fs = feuillets(z, g.nom);
       expect(texte(g.elements, 'nombre'), g.nom).toBe(String(attendues.length));
       expect(fs.map((f) => f.id), g.nom).toEqual(fs.map((_, i) => `feuillet/${g.nom}/${i + 1}`));
