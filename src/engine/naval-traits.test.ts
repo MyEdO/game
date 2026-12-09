@@ -25,6 +25,8 @@ import type { Combatant } from './types';
 import { schema as schemaDesTraitsNavals } from '../data/schemas/defs/naval-traits';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { idDeFixture } from '../data/idDeFixture.testkit';
 
 /**
  * EFFETS des Traits & Améliorations de navire (MDG 12) — DATA-DRIVEN : les valeurs vivent dans le catalogue
@@ -215,9 +217,6 @@ describe('Améliorations MSRC 12 (Personnalisation) — MÊME canal que MDG, ent
     expect(navalNavTestMod([{ id: 'lissage' }, { id: 'sabord' }])).toBe(0);
     expect(navalNavTestDR(undefined)).toBe(0);
   });
-  it('Murs blindés → deckCover totale (comme Sabord) sur le canal navalDeckCover', () => {
-    expect(navalDeckCover([{ id: 'murs-blindes' }])).toBe('totale');
-  });
   it('une coque hors des cinq types de MSRC 12 conserve le barème de longueur', () => {
     const bouteur = findNavalTrait('bouteur')!.install!;
     const murs = findNavalTrait('murs-blindes')!.install!;
@@ -274,36 +273,34 @@ describe('Améliorations MSRC 12 (Personnalisation) — MÊME canal que MDG, ent
   });
 });
 
-describe('Sabord/Plat-bord → couvert GRADUÉ des postes (MDG 12 l.362-364, MSRC 12 l.85/111), data-driven', () => {
-  /** Coque `cogue` portant les Améliorations `upgrades` (par instance, `hullNavalTraits`). */
-  const coque = (upgrades: { id: string }[]): Combatant => ({ id: 'h', creatureId: 'cogue', upgrades }) as unknown as Combatant;
+describe('couvert de pont : la Pénalité de Couvert de la Structure que l’Amélioration installe (MDG 12 l.364, MSRC 12 l.85, MSRC 12 l.111, AA 10 l.23)', () => {
+  const LIVRE = { book: 'livre-du-navire-de-test', page: 1 };
+  const structure = (id: string, couvertPenalty: 'difficile' | 'tresDifficile') =>
+    ({ id, type: 'structures' as const, label: id, kind: 'mur' as const, char: { BE: 1, B: 1 }, traits: [], couvertPenalty, taille: 'moyenne' as const, source: LIVRE, maison: 'Taille de test.' });
+  const amelioration = (id: string, structureId?: string) =>
+    ({ id, type: 'naval-traits' as const, label: id, kind: 'amelioration' as const, ...(structureId ? { structure: { id: idDeFixture('structure', structureId) } } : {}), source: LIVRE, desc: 'Amélioration de test.' });
+  const CAT = catalogueAvec({
+    'structures.json': [structure('bordage-de-test', 'difficile'), structure('blindage-de-test', 'tresDifficile')],
+    'naval-traits.json': [amelioration('bordage-de-test', 'bordage-de-test'), amelioration('blindage-de-test', 'blindage-de-test'), amelioration('gouvernail-de-test')],
+  });
+  /** Coque portant les Améliorations `upgrades` (par instance, `hullNavalTraits`). */
+  const coque = (upgrades: { id: string }[]): Combatant => ({ id: 'h', upgrades }) as unknown as Combatant;
 
-  it('navalDeckCover lit le champ `deckCover` gradué (Sabord → totale ; Plat-bord → moyenne ; autre/absent → none)', () => {
-    expect(navalDeckCover([{ id: 'sabord' }])).toBe('totale');
-    expect(navalDeckCover([{ id: 'plat-bord' }])).toBe('moyenne');
-    expect(navalDeckCover([{ id: 'lissage' }, { id: 'belier' }])).toBe('none');
-    expect(navalDeckCover(undefined)).toBe('none');
+  it('Difficile (−20) → couverture moyenne (MSRC 12 l.111) ; Très Difficile (−30) → couverture totale (MSRC 12 l.85, MDG 12 l.364)', () => {
+    expect(navalDeckCover([{ id: 'bordage-de-test' }], CAT)).toBe('moyenne');
+    expect(navalDeckCover([{ id: 'blindage-de-test' }], CAT)).toBe('totale');
   });
 
-  it('couvert PARTIEL (Plat-bord, moyenne) distinct du couvert TOTAL (Sabord/Murs, totale) — bonus moindre', () => {
-    // MSRC 12 l.111 « couverture moyenne … Difficiles » (−20) ≠ l.85/l.727 « couverture totale … Très Difficile » (−30).
-    expect(navalDeckCover([{ id: 'plat-bord' }])).not.toBe(navalDeckCover([{ id: 'sabord' }]));
-    // Cumul : le MEILLEUR couvert l'emporte (Plat-bord + Sabord → totale).
-    expect(navalDeckCover([{ id: 'plat-bord' }, { id: 'sabord' }])).toBe('totale');
+  it('le plus protecteur l’emporte ; sans Structure installée, le pont ne couvre pas (MDG 12 l.364)', () => {
+    expect(navalDeckCover([{ id: 'bordage-de-test' }, { id: 'blindage-de-test' }], CAT)).toBe('totale');
+    expect(navalDeckCover([{ id: 'gouvernail-de-test' }], CAT)).toBe('none');
+    expect(navalDeckCover(undefined, CAT)).toBe('none');
   });
 
-  it('sans Amélioration couvrante : tir depuis le pont, aucun couvert', () => {
-    expect(findVehicleById('cogue')!.ship!.traits.some((t) => findNavalTrait(t.id)?.deckCover)).toBe(false);
-    expect(couvertDuPoste(coque([]), {})).toBe('none');
-  });
-
-  it('Amélioration Sabord : le servant d’un poste est à couvert total', () => {
-    expect(couvertDuPoste(coque([{ id: 'sabord' }]), {})).toBe('totale');
-  });
-
-  it('Amélioration Plat-bord : couvert moyen ; un poste authoré plus couvert garde le sien', () => {
-    expect(couvertDuPoste(coque([{ id: 'plat-bord' }]), {})).toBe('moyenne');
-    expect(couvertDuPoste(coque([{ id: 'plat-bord' }]), { cover: 'totale' })).toBe('totale');
+  it('qui se tient sur le pont reçoit le couvert de la coque ; un poste authoré plus couvert garde le sien', () => {
+    expect(couvertDuPoste(coque([]), {}, CAT)).toBe('none');
+    expect(couvertDuPoste(coque([{ id: 'bordage-de-test' }]), undefined, CAT)).toBe('moyenne');
+    expect(couvertDuPoste(coque([{ id: 'bordage-de-test' }]), { cover: 'totale' }, CAT)).toBe('totale');
   });
 });
 

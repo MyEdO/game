@@ -82,6 +82,9 @@ export const SEA_PERIL_INTERRUPT = 'voyage-mer';
 import { type Scene, type VictoryCondition } from './monde/scene';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { rectangleDesPonts } from '../data/schemas/catalogue/poseDesPonts';
+import { provenanceDesNavires } from './planDeNavire';
+import { sceneEnJeu } from './lisiere';
+import { freeTilesNear } from './summonFlow';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { libelleOuAbsence, refLabel as refLabelDuCatalogue, testSkillLabel } from '../data/schemas/catalogue/libelles';
@@ -2454,7 +2457,7 @@ function combattreSurLePont(get: Get, set: Set, scene: Scene, encounterId: strin
 }
 
 /** L'abordage du navire hostile `b` sur le pont : sa coque porte sa première vague d'abordage
- *  et son chef comme équipage exposé (MDG 14). */
+ *  et son chef comme équipage exposé (MDG 14), posés sur les cases libres de ses ponts quand elle en a (`freeTilesNear`). */
 function buildBoardingScene(coque: CoqueDuPont, b: SeaBoarding, wave: number, cat: Catalogue): Scene {
   const chef = b.chefRef ? 1 : 0;
   // Équipage EXPOSÉ de la coque ennemie = la vague (crew + chef).
@@ -2464,7 +2467,20 @@ function buildBoardingScene(coque: CoqueDuPont, b: SeaBoarding, wave: number, ca
     ...Array.from({ length: wave }, (_, i) => ({ creature: { id: b.crewRef }, pos: { x: 12, y: 3 + (i % 6) } })),
     ...(b.chefRef ? [{ creature: { id: b.chefRef }, pos: { x: 16, y: 6 } }] : []),
   ];
-  return sceneDuPont(coque, `Abordage — ${b.label}`, t('sv.boardingStart', { ship: b.label }), { id: 'enc-abordage', ennemis }, cat);
+  const scene = sceneDuPont(coque, `Abordage — ${b.label}`, t('sv.boardingStart', { ship: b.label }), { id: 'enc-abordage', ennemis }, cat);
+  const enJeu = sceneEnJeu(scene, cat);
+  const hostile = garanti(enJeu.entities.find((e) => e.id === idDAbordage(0)), b.shipRef, 'coque d’abordage');
+  const aBord = new Set([...provenanceDesNavires(enJeu, cat).cases].filter(([, id]) => id === hostile.id).map(([cle]) => cle));
+  if (!aBord.size) return scene;
+  const cases = freeTilesNear(enJeu, { combatants: [], zones: [] }, { ...hostile.pos, z: hostile.z ?? 0 }, crewIds.length, {}, aBord);
+  const places = new Map(crewIds.map((id, i) => [id, cases[i]]));
+  return {
+    ...scene,
+    entities: scene.entities.map((e) => {
+      const p = places.get(e.id);
+      return p ? { ...e, pos: { x: p.x, y: p.y }, ...(p.z ? { z: p.z } : {}) } : e;
+    }),
+  };
 }
 
 /** Ouvre l'abordage GÉNÉRIQUE dérivé de l'événement (`SeaBoarding`) sur le pont (`combattreSurLePont`).

@@ -6,7 +6,7 @@
  * 2026-11-08 au ticket #3715. Une liste imprimée au profil fait foi.
  */
 import type { Combatant } from './types';
-import type { PorteurDeFiche } from './statblock';
+import { profilDuPorteur, type PorteurDeFiche } from './statblock';
 import { arcaneDomainsOf, casterTalents, ouvertAuxGroupes, talentOuvre } from './grimoire';
 import { groupesDe } from './groups';
 import { pettySpellQuotaFor } from './creation';
@@ -43,7 +43,7 @@ export interface QuotasDeSorts { mineure: number; domaine: number }
  *  même aucun (#5704). */
 export function sortsImprimes(p: PorteurDeFiche | undefined, cat: Catalogue = catalogueDuProcessus()): readonly string[] | undefined {
   if (p?.heros) return p.heros.spells;
-  const imprimes = p && (p.statblock?.spells ?? p.presetCreature?.spells ?? entreeDe('creatures', p.ref, cat)?.spells);
+  const imprimes = profilDuPorteur(p, cat)?.spells;
   return imprimes?.length ? imprimes : undefined;
 }
 

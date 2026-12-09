@@ -15,7 +15,7 @@ import { garanti } from '../lib/garanti';
 import { creditBourse } from './bourseFlow';
 import { campaignStart } from '../engine/clock';
 import { emptyScene } from './monde/scene';
-import type { MapRouteTrace, WorldMap } from './worldMap';
+import type { MapRouteTrace, Region, WorldMap } from './worldMap';
 import type { Combatant } from '../engine/types';
 import type { Possession } from '../engine/possession';
 import type { Season, Weather } from '../engine/travelStages';
@@ -26,9 +26,11 @@ import { weatherIdSchema } from '../data/schemas/defs/weather';
 import { bibliothequeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
-import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
-import { LIVRE_DES_PROFILS } from '../engine/profilsDeVoyageDeTest.testkit';
+import { LIVRE_DES_PROFILS, ORIENTATION_DIFFICILE, ORIENTATION_INTERMEDIAIRE, TEST_AVANCE_AU_DEPART } from '../engine/profilsDeVoyageDeTest.testkit';
+import { refusDOpDuMonde } from './opsDuMonde';
+import { mecaniqueDe, REGIMES_DE_SCENE } from '../data/schemas/grammaire/mecanique';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -83,15 +85,21 @@ const hilda = (): Combatant => (blessuresSurLeProfil({
   items: [], movement: 4, travelRole: { activityId: 'approvisionnement' },
 }) as Combatant);
 
-/** Pose le trajet `route` de A à B sous le catalogue des Étapes et sa `variante`, Hilda au départ. */
-function poser(route: Partial<MapRouteTrace>, voyageParEtapes = true, variante: Variante = {}): void {
+/** La région de la route quand elle déclare un profil de voyage (`poser`). */
+const REGION = regionDeTest('region-des-etapes');
+
+/** Pose le trajet `route` de A à B sous le catalogue des Étapes et sa `variante`, Hilda au départ ; sous `profil`, la
+ *  route traverse une région qui déclare ce profil de voyage, sinon elle lit le profil par défaut. */
+function poser(route: Partial<MapRouteTrace>, voyageParEtapes = true, variante: Variante = {}, profil?: NonNullable<Region['profilDeVoyage']>['id']): void {
   banc.recomposer(livreDesEtapes(voyageParEtapes, variante));
   seedBattleRng(7);
   const scene = (id: string) => { const s = emptyScene('scene-test', 10, 10); s.id = id; s.label = id; return s; };
-  const worldMap: WorldMap = { id: 'c', label: 'c', places: [
+  const worldMap: WorldMap = { id: 'c', label: 'c',
+    ...(profil ? { regions: [{ id: REGION, label: 'Région', profilDeVoyage: { id: profil }, provenanceDuProfilDeVoyage: { maison: 'Banc des Étapes.' } }] } : {}),
+    places: [
     { id: lieuDeTest('pa'), label: 'A', pos: { x: 20, y: 50 }, scene: { id: 'lieu-a' } },
     { id: lieuDeTest('pb'), label: 'B', pos: { x: 70, y: 40 }, scene: { id: 'lieu-b' } },
-  ], routes: [{ id: 'r1', a: { id: lieuDeTest('pa') }, b: { id: lieuDeTest('pb') }, km: 120, modes: ['pied', COCHE], perilDie: 0, ...route }] };
+  ], routes: [{ id: 'r1', a: { id: lieuDeTest('pa') }, b: { id: lieuDeTest('pb') }, km: 120, modes: ['pied', COCHE], perilDie: 0, ...(profil ? { region: { id: REGION } } : {}), ...route }] };
   banc.setState({ party: [hilda()], gameTime: campaignStart(), travelPlan: null, pendingRest: null, pendingCascade: null, travelRecap: null, journal: [] });
   get().chargerLeProjet({ scenes: [scene('lieu-a'), scene('lieu-b')], entryId: 'lieu-a', worldMap, projet: null });
   banc.setState({ gameTime: campaignStart() });
@@ -121,7 +129,7 @@ describe('le nombre d’Étapes se fixe au départ du trajet, sur sa route et le
 });
 
 /** Les étapes appliquées des genres relevés, chacune avec les km de son jour de route, son Étape et le `mod` de sa table. */
-const RELEVES = ['etape-meteo', 'etapePosteEnBande', 'etapeRencontre', 'etapeFinDEtape', 'etapeExposition', 'perilATerre'];
+const RELEVES = ['etapeOrientation', 'etape-meteo', 'etapePosteEnBande', 'etapeRencontre', 'etapeFinDEtape', 'etapeExposition', 'perilATerre'];
 type Applier = NonNullable<ReturnType<typeof tablesDuJeu>['appliers'][string]>;
 type Jouee = { kind: string; jour: number; kmFrom: number; kmTo: number; etape: unknown; mod: number };
 function relever(): Jouee[] {
@@ -137,12 +145,30 @@ function relever(): Jouee[] {
   return jouees;
 }
 
+/** Le d100 du prochain Test de scène lancé (`jeterLeTest`), consommé par ce seul jet. */
+let prochainD100: number | undefined;
+
+/** Part à pied, chaque dé à 5 (au plus la face haute), sauf le d100 que `jeterLeTest` pose. */
+function partir(): void {
+  prochainD100 = undefined;
+  const des = vi.spyOn(battleRng(), 'int').mockImplementation((min, max) => {
+    const d100 = prochainD100;
+    prochainD100 = undefined;
+    return d100 ?? Math.max(min, Math.min(max, 5));
+  });
+  onTestFinished(() => des.mockRestore());
+  get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
+}
+
 /** Joue le trajet jusqu'à l'arrivée, chaque dé à 5 (au plus la face haute) sauf ceux que `poserLeDe` pose : chaque Test
  *  réussit, aucune péripétie ne tombe sur son seuil ; rend le nombre de jours de route. */
 function voyagerJusquALArrivee(poserLeDe?: PoseDe): number {
-  const des = vi.spyOn(battleRng(), 'int').mockImplementation((min, max) => Math.max(min, Math.min(max, 5)));
-  onTestFinished(() => des.mockRestore());
-  get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
+  partir();
+  return poursuivreJusquALArrivee(poserLeDe);
+}
+
+/** Poursuit le trajet parti (`partir`) jusqu'à l'arrivée ; rend le nombre de jours de route. */
+function poursuivreJusquALArrivee(poserLeDe?: PoseDe): number {
   let jours = 0;
   log = [];
   for (let i = 0; i < 400 && get().travelPlan; i++) {
@@ -236,7 +262,110 @@ describe('chaque Étape se joue une fois sur sa part du trajet ; EDOC 08 l.9, l.
     expect(get().catalogue.composition.regles['voyage-etapes'], 'prémisse : règle éteinte').toBe(false);
     expect(jours, 'prémisse : plusieurs jours de route').toBeGreaterThan(1);
     expect(RELEVES.map((k) => [k, compte(jouees, k)])).toEqual([
-      ['etape-meteo', 0], ['etapePosteEnBande', 0], ['etapeRencontre', 0], ['etapeFinDEtape', 0], ['etapeExposition', 0], ['perilATerre', jours],
+      ['etapeOrientation', 0], ['etape-meteo', 0], ['etapePosteEnBande', 0], ['etapeRencontre', 0], ['etapeFinDEtape', 0], ['etapeExposition', 0], ['perilATerre', jours],
+    ]);
+  });
+});
+
+/** Otto, Initiative 70, le meilleur du groupe au Test d'Orientation, que Hilda (Initiative 30) soutient. */
+const otto = (): Combatant => ({ ...hilda(), id: 'o', label: 'Otto', characteristics: { ...hilda().characteristics, initiative: 70 }, travelRole: undefined });
+
+/** Avance la journée du départ jusqu'au Test qu'ouvre l'étape d'Orientation, et le rend. */
+function jusquAuTestDOrientation() {
+  for (let i = 0; i < 20 && get().pendingCascade && !get().pendingTest; i++) avanceEtapeCascade(get);
+  return garanti(get().pendingTest, 'etapeOrientation', 'Test d’Orientation ouvert');
+}
+
+/** Lance le Test de scène ouvert au d100 `d100` et le valide. */
+function jeterLeTest(d100: number): void {
+  prochainD100 = d100;
+  get().jetLancer('test');
+  get().jetValider('test');
+}
+
+describe('le Test d’Orientation au départ change le nombre d’Étapes ; EDOC 08 l.27 ; Lustria 83 l.17', () => {
+  for (const [issue, d100, base, etapes] of [['réussite', 5, 3, 2], ['échec', 96, 3, 3], ['réussite au minimum', 5, 1, 1]] as const) {
+    it(`${issue}, ${base} Étape(s) à la route : ${etapes}`, () => {
+      poser(enEtapes(base), true, {}, ORIENTATION_INTERMEDIAIRE);
+      partir();
+      expect(jusquAuTestDOrientation().sujet?.skill?.id, 'prémisse : le Test d’Orientation').toBe('orientation');
+      expect(get().travelPlan?.etapes, 'prémisse : la route fixe les Étapes').toBe(base);
+      jeterLeTest(d100);
+      expect(get().travelPlan?.etapes).toBe(etapes);
+    });
+  }
+
+  for (const [profil, difficulty] of [[ORIENTATION_INTERMEDIAIRE, 'intermediaire'], [ORIENTATION_DIFFICILE, 'difficile']] as const) {
+    it(`la Difficulté se lit sur le Test du profil : ${difficulty}`, () => {
+      poser(enEtapes(3), true, {}, profil);
+      partir();
+      expect(jusquAuTestDOrientation().difficulty).toBe(difficulty);
+    });
+  }
+
+  it('le meilleur est proposé ; le groupe désigne Hilda par le réglage `testeur`, et c’est elle qui jette', () => {
+    poser(enEtapes(3), true, {}, ORIENTATION_INTERMEDIAIRE);
+    banc.setState({ party: [hilda(), otto()] });
+    partir();
+    const test = jusquAuTestDOrientation();
+    expect([test.actorId, test.candidates?.map((c) => c.id)], 'prémisse : Otto proposé, Hilda candidate').toEqual(['o', ['h', 'o']]);
+    get().jetRegler('test', 'testeur', 'h');
+    expect(get().pendingTest?.actorId).toBe('h');
+    // Au d100 de 50, Otto (70, soutenu) réussirait ; Hilda (30, soutenue par Otto) échoue.
+    jeterLeTest(50);
+    expect(get().travelPlan?.etapes).toBe(3);
+  });
+
+  it('personne ne peut tenter : pas de jet, et le trajet part sur ses Étapes', () => {
+    // Le Pistage, Compétence avancée, que Hilda n'a pas apprise. LDB 09 l.30
+    poser(enEtapes(3), true, {}, TEST_AVANCE_AU_DEPART);
+    const jouees = relever();
+    partir();
+    for (let i = 0; i < 20 && get().pendingCascade && !get().pendingTest && !compte(jouees, 'etape-meteo'); i++) avanceEtapeCascade(get);
+    expect([compte(jouees, 'etapeOrientation'), get().pendingTest, compte(jouees, 'etape-meteo'), get().travelPlan?.etapes]).toEqual([1, null, 1, 3]);
+  });
+
+  it('un profil sans Test d’Orientation n’ouvre pas d’étape au départ', () => {
+    poser(enEtapes(3));
+    const jouees = relever();
+    voyagerJusquALArrivee();
+    expect([compte(jouees, 'etapeOrientation'), compte(jouees, 'etape-meteo')]).toEqual([0, 3]);
+  });
+
+  it('120 km, trois Étapes ramenées à deux : l’étape ne joue qu’une fois, et les Étapes s’ouvrent sur le nouveau nombre', () => {
+    poser(enEtapes(3), true, {}, ORIENTATION_INTERMEDIAIRE);
+    const jouees = relever();
+    const jours = voyagerJusquALArrivee();
+    expect(jours, 'prémisse : plusieurs jours de route').toBeGreaterThan(2);
+    expect(['etapeOrientation', 'etape-meteo', 'etapeFinDEtape'].map((k) => [k, compte(jouees, k)])).toEqual([['etapeOrientation', 1], ['etape-meteo', 2], ['etapeFinDEtape', 2]]);
+    // L'Étape k s'ouvre le jour dont la marche passe ses k × 60 km.
+    const ouvertures = jouees.filter((j) => j.kind === 'etape-meteo');
+    expect(ouvertures.map((j, k) => j.kmFrom <= k * 60 && (k === 0 || k * 60 < j.kmTo))).toEqual([true, true]);
+  });
+});
+
+describe('l’op `etapes` du trajet terrestre en cours ; EDOC 08 l.27', () => {
+  const op = { op: 'etapes', n: -1 } as const;
+
+  it('`n` est un entier non nul', () => {
+    const flow = (n: number) => ({ kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'etapes', n }] } });
+    expect([0, -1, 2].map((n) => mecaniqueDe(REGIMES_DE_SCENE).flow.safeParse(flow(n)).success)).toEqual([false, true, true]);
+  });
+
+  it('refusée sans trajet, sans Étapes au trajet (règle éteinte), puis une Étape ouverte', () => {
+    poser(enEtapes(3), false);
+    const sansTrajet = refusDOpDuMonde(get(), op);
+    partir();
+    const sansEtapes = refusDOpDuMonde(get(), op);
+    poser(enEtapes(3), true, {}, ORIENTATION_INTERMEDIAIRE);
+    partir();
+    jusquAuTestDOrientation();
+    const auDepart = refusDOpDuMonde(get(), op);
+    jeterLeTest(96);
+    for (let i = 0; i < 20 && get().pendingCascade && !get().travelPlan?.etapesOuvertes; i++) avanceEtapeCascade(get);
+    expect(get().travelPlan?.etapesOuvertes, 'prémisse : la Météo a ouvert la première Étape').toBe(1);
+    expect([sansTrajet, sansEtapes, auDepart, refusDOpDuMonde(get(), op)]).toEqual([
+      expect.any(String), expect.any(String), null, expect.any(String),
     ]);
   });
 });

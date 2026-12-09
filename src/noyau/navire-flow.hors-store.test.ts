@@ -59,6 +59,8 @@ import type { QuantitesDeVivres } from '../engine/provisions';
 import { lotsDeCale, quantitesDeCale } from '../engine/caleDeTest.testkit';
 import { setVesselSchema, adjustVesselSchema } from '../data/schemas/defs-scenes/effets';
 import { capEnCombat, provenanceDesNavires } from './planDeNavire';
+import { NAVIRE_A_PORTE, navireAPorteDuLivreDeTest } from './navireDuLivreDeTest.testkit';
+import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
 import { nomDe } from '../engine/nom';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { entreeDe, regle } from '../data/schemas/catalogue/catalogue';
@@ -826,6 +828,34 @@ describe('Périls et navires hostiles en grammaire (#1652 lot 4 — MDG 15, vale
     expect(coque().reserveDAbordage!.restant).toBe(24 - 2 * vague);
     expect(coque().exitReason).toBeUndefined();
     expect(JSON.stringify(get().battle!.log)).toContain(t('crew.vagueDAbordage', { ship: nomDe(coque()), n: vague, restant: 24 - 2 * vague }));
+  });
+
+  it('abordage d’un navire à ponts : chaque vague monte sur les cases libres de ses ponts (#6523)', () => {
+    banc.recomposer(catalogueDuBanc({ 'abordage-taille-de-vague': 2, 'cible-vulnerable-pct': 300 }));
+    const cat = get().catalogue;
+    const doc = cat['sea-events.json'];
+    const hostile = { op: 'navireHostile', navire: { id: NAVIRE_A_PORTE }, equipage: { id: BETE_DE_FIXTURE, nombre: 5 }, grandsCanons: 6, exigence: 'fouille' };
+    const pirate = { min: -200, max: -199, id: 'pirate-a-ponts-de-fixture', label: 'Pirate à ponts de fixture', desc: 'Fixture.', consequence: surLeNavire([hostile]), source: { book: 'livre-de-base', page: 1 } };
+    banc.recomposer(catalogueDeTest({
+      ...livreDe(cat),
+      'vehicles.json': [...cat['vehicles.json'], navireAPorteDuLivreDeTest()],
+      'creatures.json': [...cat['creatures.json'], ...(LIVRE_DE_LA_BETE['creatures.json'] ?? [])],
+      'planDeBestiaire.json': [...cat['planDeBestiaire.json'], ...(LIVRE_DE_LA_BETE['planDeBestiaire.json'] ?? [])],
+      'sea-events.json': { ...doc, boardEvents: { ...doc.boardEvents, entries: [...doc.boardEvents.entries, pirate] as SeaEventDef[] } },
+    }));
+    jour(pirate.id);
+    get().jetRegler('cascade', 'choix', 'combattre', 'merPiratesSommation');
+    get().jetValider('cascade');
+    const coque = () => get().battle!.combatants.find((c) => c.id === 'enemy-enc-abordage-0')!;
+    const surSesPonts = () => {
+      const ponts = provenanceDesNavires(get().scene!, get().catalogue).cases;
+      return coque().crewIds!.map((id) => get().battle!.combatants.find((c) => c.id === id)!).filter((c) => !c.dead)
+        .map((c) => ponts.get(`${c.pos!.x},${c.pos!.y},${c.pos!.z ?? 0}`));
+    };
+    expect(surSesPonts()).toEqual(['enemy-enc-abordage-0', 'enemy-enc-abordage-0']);
+    for (const id of coque().crewIds!) get().battle!.combatants.find((x) => x.id === id)!.dead = true;
+    expect(checkBattleOver(get, set)).toBe(false);
+    expect(surSesPonts()).toEqual(['enemy-enc-abordage-0', 'enemy-enc-abordage-0']);
   });
 });
 

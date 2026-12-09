@@ -42,8 +42,9 @@ export type Invocation = Summon | (Omit<Summon, 'creature'> & { porteur: Porteur
 
 /** Cases d'ancrage LIBRES autour de `center`, en anneaux croissants (≤8), sur l'ÉTAGE de `center` (z-aware, #802) : chaque
  *  case de l'empreinte de `pose` (`footprintN`, LDB 15 l.12) y tient debout (`tientDebout` : marchable, joignable à pied
- *  depuis `center`), hors de toute empreinte en bataille et des empreintes déjà rendues. Un lanceur posé sur un chemin de ronde `z>0` invoque sur SON étage, jamais au sol en contrebas. */
-export function freeTilesNear(scene: Scene, battle: Pick<BattleState, 'combatants' | 'zones'>, center: Pt, n: number, pose: Parameters<typeof footprintN>[0]): Pt[] {
+ *  depuis `center`), parmi les cases `dans` (clés `x,y,z`) quand elles sont données, hors de toute empreinte en bataille et
+ *  des empreintes déjà rendues. Un lanceur posé sur un chemin de ronde `z>0` invoque sur SON étage, jamais au sol en contrebas. */
+export function freeTilesNear(scene: Scene, battle: Pick<BattleState, 'combatants' | 'zones'>, center: Pt, n: number, pose: Parameters<typeof footprintN>[0], dans?: ReadonlySet<string>): Pt[] {
   const blocked = occupied(battle, '__summon-placement__'); // un id ⇒ toutes les empreintes bloquent
   const z = center.z ?? 0;
   const cote = footprintN(pose);
@@ -55,7 +56,7 @@ export function freeTilesNear(scene: Scene, battle: Pick<BattleState, 'combatant
         const x = center.x + dx, y = center.y + dy;
         if (chebyshev({ x, y }, center) !== r) continue; // seulement l'anneau de rayon r
         const cases = footprintTiles({ x, y }, cote);
-        if (!cases.every((t) => debout(t.x, t.y))) continue;
+        if (!cases.every((t) => debout(t.x, t.y) && (!dans || dans.has(`${t.x},${t.y},${z}`)))) continue;
         for (const t of cases) blocked.add(tileKey(t.x, t.y, z));
         out.push(pointDeCase(x, y, z));
       }

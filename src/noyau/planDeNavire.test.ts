@@ -28,7 +28,7 @@ import { sceneDeScenarioPosee } from '../scenes/fixtures/scenesPosees.testkit';
 import { edgeKey } from './monde/facades';
 import { aretesDeLaCouche, aretesDeLaScene, masqueDuRegard, plateauDeLaScene } from './monde/aretes';
 import { parseSceneDeProjet } from './worldMap';
-import { empreinteDesDecors, volumeDuMonde } from './monde/volume/volume';
+import { volumeDuMonde } from './monde/volume/volume';
 import { removeEntities } from './combatPlacement';
 import { casesMontrees, trianglesDuVolume } from './monde/volume/volume.testkit';
 import { ficheDEntite } from './monde/sceneNpc';
@@ -313,14 +313,18 @@ describe('ce qu’un hôte dessine d’une scène qui porte un navire', () => {
     expect(plateauDeLaScene(deplace(11), {}, [], 'immersion').cleDuMonde).not.toBe(plateauDeLaScene(deplace(10), {}, [], 'immersion').cleDuMonde);
   });
 
-  it('la clé du monde change quand le navire vaincu quitte la scène, ses décors restés sur ses ponts', () => {
-    let scene: Scene = s;
-    const get = (() => ({ scene, party: [], objetsAuSol: {}, fichesDesPnj: [] })) as never;
+  it('le navire vaincu qui quitte la scène emporte ses ponts et ce que sa fiche y pose : la clé du monde change (#6523)', () => {
+    resetSceneRegistry();
+    const auteur = authored('O');
+    const enJeu = registerScene(auteur, CAT);
+    let scene: Scene = structuredClone(enJeu);
+    const get = (() => ({ scene, party: [], objetsAuSol: {}, fichesDesPnj: [], catalogue: CAT })) as never;
     const set = ((patch: { scene: Scene }) => { scene = patch.scene; }) as never;
     removeEntities(get, set, ['c1']);
     expect(provenanceDesNavires(scene).cases.size).toBe(0);
-    expect(empreinteDesDecors(scene)).toBe(empreinteDesDecors(s));
-    expect(plateauDeLaScene(scene, {}, [], 'immersion').cleDuMonde).not.toBe(plateauDeLaScene(s, {}, [], 'immersion').cleDuMonde);
+    expect(scene.layers).toEqual(auteur.layers);
+    expect(scene.entities).toEqual([]);
+    expect(plateauDeLaScene(scene, {}, [], 'immersion').cleDuMonde).not.toBe(plateauDeLaScene(enJeu, {}, [], 'immersion').cleDuMonde);
   });
 
   it('le plateau ne dessine aucune arête des ponts, que la marche garde', () => {

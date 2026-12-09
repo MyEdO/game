@@ -36,37 +36,38 @@ const ZONES_DE_LA_MAIN = (zone: string): boolean => zone.startsWith('fenetre.') 
 const zonesDeLaMain = (zones: ZonesDeLEcran): ZonesDeLEcran =>
   Object.fromEntries(Object.entries(zones).map(([zone, els]) => [zone, ZONES_DE_LA_MAIN(zone) ? els : []])) as ZonesDeLEcran;
 
-/** Pose dans `racine` (l'écran de combat) la main du joueur sur la rencontre ouverte de `o`, sous le panneau `panneau` :
+/** Pose sur le plateau `plateau` et dans la zone `main` de l'écran de combat la main du joueur sur la rencontre ouverte de `o`, sous le panneau `panneau` :
  *  chaque case atteignable (`jouable`) et chaque combattant désigné portant son jeu (`data-jeu`), les cibles marquées (`ciblable`),
  *  dans `.main` le récit de la fenêtre de fin du combat qui tient la main (`recitDeLaFenetre`), monté au gabarit du kit, ou
  *  sinon les zones de la main, dessinés par `dessins`, `refus` dit au-dessus. */
-export function poserLaMain(racine: HTMLElement, o: PartieDeLHote, panneau: PanneauDeLHote, refus: string | null, dessins: DessinsDeLHote): void {
+export function poserLaMain(plateau: HTMLElement, main: HTMLElement, o: PartieDeLHote, panneau: PanneauDeLHote, refus: string | null, dessins: DessinsDeLHote): void {
   const etat = o.partie.etat();
   const projection = projeter(etat, 0, o.lignes, PROJECTION_SANS_BORNE);
   const champ = champDuClic(etat, projection);
   const designation = { projection, champ, occupants: occupantsEnVue(etat, projection) };
   const cibles = casesDesCiblesDe(etat, projection.combat);
   const atteignables = new Map((champ ? casesAtteignables(etat) : []).map((c) => [cleDeLaCase(c.case.x, c.case.y, c.case.z ?? 0), c.case]));
-  for (const el of racine.querySelectorAll<SVGElement>('.plateau .case')) {
+  for (const el of plateau.querySelectorAll<SVGElement>('.case')) {
     const c = atteignables.get(el.dataset.cle!);
     el.classList.toggle('jouable', !!c);
     if (c) el.dataset.jeu = JSON.stringify({ type: champ, args: [c] });
     else delete el.dataset.jeu;
   }
-  for (const el of racine.querySelectorAll<HTMLElement>('.plateau .pion')) {
+  for (const el of plateau.querySelectorAll<HTMLElement>('.pion')) {
     const jeu = clicDuCombattant(designation, el.dataset.id!);
     el.classList.toggle('ciblable', el.dataset.id! in cibles);
     if (jeu) el.dataset.jeu = JSON.stringify(jeu);
     else delete el.dataset.jeu;
   }
   const recit = recitDeLaFenetre(etat);
-  racine.querySelector('.main')!.innerHTML = (refus ? `<div class="refus">${glose({ texte: esc(refus), variante: 'avertissement' })}</div>` : '')
+  main.innerHTML = (refus ? `<div class="refus">${glose({ texte: esc(refus), variante: 'avertissement' })}</div>` : '')
     + (recit ? monterLeGabarit('recit', recit, dessins) : dessinerLesZones(zonesDeLaMain(zonesDeLEcran(etat, projection, fenetreADessiner(etat), panneau, null, [])), dessins));
 }
 
-/** Retire de `racine` la main du joueur : aucun jeu sur le plateau, aucune cible marquée, les zones vidées. */
-export function retirerLaMain(racine: HTMLElement): void {
-  for (const el of racine.querySelectorAll<HTMLElement | SVGElement>('.plateau [data-jeu]')) delete el.dataset.jeu;
-  for (const el of racine.querySelectorAll('.plateau .jouable, .plateau .ciblable')) el.classList.remove('jouable', 'ciblable');
-  racine.querySelector('.main')!.innerHTML = '';
+/** Retire du plateau `plateau` et de la zone `main` la main du joueur : aucun jeu sur le plateau, aucune cible marquée, les
+ *  zones vidées. */
+export function retirerLaMain(plateau: HTMLElement, main: HTMLElement): void {
+  for (const el of plateau.querySelectorAll<HTMLElement | SVGElement>('[data-jeu]')) delete el.dataset.jeu;
+  for (const el of plateau.querySelectorAll('.jouable, .ciblable')) el.classList.remove('jouable', 'ciblable');
+  main.innerHTML = '';
 }
