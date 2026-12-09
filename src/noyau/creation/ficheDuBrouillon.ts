@@ -2,10 +2,10 @@
  * LA FICHE DE HÉROS D'UN BROUILLON DE CRÉATION (MyEdO/game#5744) : la part mécanique (`ficheDeHerosSchema`) du héros que
  * le brouillon bâtit (`buildHero`), porté le long d'un parcours de carrière par les achats de progression du noyau.
  */
-import { buildHero, draftSpecies, ID_D_APERCU, type CreatorDraft } from './brouillon';
+import { buildHero, draftSpecies, ID_D_APERCU, withCareerTalentSpec, type CreatorDraft } from './brouillon';
 import { poseDeLaVariante, talentDeLaTaille, type ReferenceDeVariante } from '../../engine/character';
 import { buildAdvancementView } from '../monde/advancement';
-import { HORS_COMBAT, porterAuNiveau } from '../monde/planDuNiveau';
+import { divinitesDeLaCarriere, estUnTalentDePriere, HORS_COMBAT, porterAuNiveau, type SelectionDuJeu } from '../monde/planDuNiveau';
 import { simulerAchatsDeProgression } from '../partyFlow';
 import { fabriqueLocale, type FabriqueDId } from '../../engine/fabriqueDId';
 import { unitesDeLObjet } from '../../engine/items';
@@ -83,21 +83,36 @@ function ficheDuHeros(c: Combatant, carrieres: ParcoursDeCarriere['carrieres'], 
 }
 
 /** La fiche de héros du brouillon `d` (`ficheDeHerosSchema`), au parcours `carrieres` (absent : la carrière du brouillon
- *  au Niveau 1) : le héros qu'il bâtit (`buildHero`), porté au Niveau de sa carrière (`porterAuNiveau`), puis chaque
- *  carrière suivante prise à son Niveau 1 (`changerDeCarriere`) et portée à son Niveau. Lève sur un parcours qui ne
- *  commence pas par la carrière du brouillon, ou que la progression refuse. */
+ *  au Niveau 1) : le héros qu'il bâtit (`buildHero`), porté au Niveau de sa carrière (`porterAuNiveau`, sous `selection`),
+ *  puis chaque carrière suivante prise à son Niveau 1 (`changerDeCarriere`) et portée à son Niveau. Lève sur un parcours
+ *  qui ne commence pas par la carrière du brouillon, ou que la progression refuse. */
 export function ficheDeHerosDuBrouillon(
   d: CreatorDraft,
   carrieres: ParcoursDeCarriere['carrieres'] = { [d.careerId]: 1 },
   cat: Catalogue = catalogueDuProcessus(),
+  selection: SelectionDuJeu = () => true,
 ): FicheDeHerosEcrite {
   const etapes = Object.entries(carrieres);
   if (etapes[0]?.[0] !== d.careerId) throw new Error(`Fiche du brouillon : le parcours commence par ${etapes[0]?.[0]}, pas par la carrière du brouillon ${d.careerId}`);
   const idNeuf: FabriqueDId = fabriqueLocale(ID_D_APERCU);
   let c = buildHero(d, idNeuf, ID_D_APERCU, cat);
-  for (const [rang, [carriere, niveau]] of etapes.entries()) c = porterAuNiveau(rang ? prendreLaCarriere(c, carriere, cat) : c, niveau, idNeuf, cat);
+  for (const [rang, [carriere, niveau]] of etapes.entries()) c = porterAuNiveau(rang ? prendreLaCarriere(c, carriere, cat) : c, niveau, idNeuf, cat, selection);
   const sp = draftSpecies(d, cat);
   const pose = d.variante && sp ? poseDeLaVariante(sp, d.variante, cat) : undefined;
   const talentDeTaille = pose && talentDeLaTaille(pose, cat);
   return ficheDuHeros(c, carrieres, d.variante ? { ref: d.variante, ...(talentDeTaille ? { talentDeTaille } : {}) } : undefined, cat);
+}
+
+/** La divinité du brouillon `d` que porte son Talent de carrière, s'il est un Talent de Prière (`estUnTalentDePriere`). */
+export function diviniteDuTalentDeCarriere(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): string | undefined {
+  return d.careerTalent && estUnTalentDePriere(d.careerTalent.id, cat) ? d.careerTalent.spec : undefined;
+}
+
+/** Le brouillon `d` à la divinité `dieu` de sa carrière (`divinitesDeLaCarriere`) : posée à son Talent de carrière s'il
+ *  nomme un dieu (`diviniteDuTalentDeCarriere`) ; sinon rendue à part, que la fiche suit par sélection
+ *  (`selectionDeLaDivinite`). Lève sur un dieu que la carrière n'offre pas. LDB 05 l.535 ; LDB 10 l.109 ; LDB 10 l.625 ;
+ *  MyEdO/game#6622 */
+export function brouillonALaDivinite(d: CreatorDraft, dieu: string, cat: Catalogue = catalogueDuProcessus()): { brouillon: CreatorDraft; divinite?: string } {
+  if (!divinitesDeLaCarriere(d.careerId, cat).includes(dieu)) throw new Error(`Fiche du brouillon : ${dieu} n'est pas une divinité de ${d.careerId}`);
+  return diviniteDuTalentDeCarriere(d, cat) === undefined ? { brouillon: d, divinite: dieu } : { brouillon: withCareerTalentSpec(d, d.careerTalent!, dieu) };
 }

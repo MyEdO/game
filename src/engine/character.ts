@@ -215,7 +215,7 @@ export function poolDuJoker(kind: 'skill' | 'talent', ref: RefASpecialisation, c
 /** Rang retenu parmi `n` candidats : `proposition` (le 1er, que le créateur propose au joueur) ou `auDe` (tiré). */
 type Prendre = (n: number) => number;
 const proposition: Prendre = () => 0;
-const auDe = (rng: RNG): Prendre => (n) => rng.int(0, n - 1);
+export const auDe = (rng: RNG): Prendre => (n) => rng.int(0, n - 1);
 
 /** Désignation d'un emplacement : sa spécialisation fixe, la spécialisation `choisie`, sinon (joker) celle que
  *  `prendre` retient parmi les spécialisations du pool qui satisfont `libre` ; un pool dont aucune spécialisation

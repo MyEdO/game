@@ -50,6 +50,7 @@ import {
   competencesDeCarriere,
   repartitionDeCarriere,
   speciesSkillDefaults,
+  auDe,
   designer,
   poolDuJoker,
   fluxDeCreation,
@@ -931,6 +932,25 @@ export function withCareerTalent(d: CreatorDraft, talent: RefDesignee | null | u
 export function withCareerTalentSpec(d: CreatorDraft, ref: RefASpecialisation, spec: string): CreatorDraft {
   if (spec) return withCareerTalent(d, { id: ref.id, spec });
   return d.careerTalent?.id === ref.id ? withCareerTalent(d, undefined) : d;
+}
+/** Le brouillon `d` au Talent de carrière que posent les défauts de la création : celui qu'il tient, désigné ; sinon le
+ *  joker qu'il tient sans spécialisation, ou la première option dont le Maxi n'est pas atteint ; la spécialisation d'un
+ *  joker tirée au flux des spécialisations de sa graine (`designer`) parmi celles dont le Maxi n'est pas atteint.
+ *  LDB 05 l.535 ; LDB 10 l.17-18 */
+export function withDefaultCareerTalent(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
+  if (d.careerTalent?.spec) return d;
+  const probe = probeHero(d, false, false, cat);
+  const libre = (id: string) => (spec: string | undefined) => !talentMaxReached(probe, id, spec, cat);
+  const prendre = auDe(fluxDeCreation(d.seed, 'specialisations', 'talent-de-carriere'));
+  for (const o of careerTalentOptions(d, cat)) {
+    if (d.careerTalent && o.ref.id !== d.careerTalent.id) continue;
+    if (!o.choices) {
+      if (o.selected && libre(o.ref.id)(o.selected.spec)) return withCareerTalent(d, o.selected);
+      continue;
+    }
+    if (o.choices.some((c) => libre(o.ref.id)(c.spec))) return withCareerTalent(d, designer('talent', o.ref, undefined, libre(o.ref.id), prendre, cat));
+  }
+  return d;
 }
 
 // ── 5) Possessions ──
