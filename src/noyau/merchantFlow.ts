@@ -21,7 +21,7 @@ import { entreeDeFait, faitDAcquisition, faitDArgent, faitDePrix, objetRecu, typ
 import { prixDeLaFiche, shiftAvailability } from '../engine/qualities/craftEconomy';
 import type { RuleValue } from '../engine/policy';
 import type { SceneEntity } from './monde/scene';
-import { partyAssisted, partyBest, peutTenter, skillBaseValue, refusPersonneNePeutTenter, type SupportDetail } from '../engine/skills';
+import { partyAssisted, partyBest, skillBaseValue, refusPersonneNePeutTenter, type SupportDetail } from '../engine/skills';
 import { hasBargainBonus } from '../engine/combatFeatures/dispatch';
 import { appraiseEstimate } from '../engine/appraisal';
 import { makeRNG } from '../engine/dice';
@@ -448,6 +448,7 @@ const RAGOT_DE_GUILDE = { skill: { id: 'ragot' }, characteristic: 'sociabilite' 
 interface DemandeALaGuilde {
   echec: EchecDeDisponibilite;
   rolledAt: number;
+  /** Le héros qui décide de consulter la Guilde ; le Test de Ragot, lui, se désigne parmi les titulaires. */
   heroId: string;
 }
 
@@ -518,7 +519,7 @@ function ouvrirLeChoixDeGuilde(get: Get, set: Set, m: MerchantState, ligne: Lign
       { key: 'consulter', label: t('mf.guildeConsulter') },
       { key: 'renoncer', label: t('mf.guildeRenoncer') },
     ],
-    meta: { entityId, rolledAt, articleId: echec.id, availability: echec.availability, seuilDeRelance: echec.target, heroId },
+    meta: { entityId, rolledAt, articleId: echec.id, availability: echec.availability, seuilDeRelance: echec.target },
   });
   if (!step) return;
   const stock = get().merchantStocks[entityId];
@@ -548,16 +549,15 @@ function ajouterAuPanier(get: Get, set: Set, id: IdDArticleAAcheter): void {
 
 function lireLeRecoursDeGuilde(s: Jeu, meta: CascadeStepMeta | undefined, cat: Catalogue) {
   if (!meta) return null;
-  const { entityId, rolledAt, articleId, availability, seuilDeRelance, heroId } = meta;
+  const { entityId, rolledAt, articleId, availability, seuilDeRelance } = meta;
   const m = s.merchant;
   if (!m || m.entityId !== entityId) return null;
   if (typeof articleId !== 'string' || typeof seuilDeRelance !== 'number' || !estDisponibiliteTestee(availability)) return null;
   const stock = s.merchantStocks[m.entityId];
   if (!stock || stock.rolledAt !== rolledAt || stock.stock.some(({ id }) => id === articleId)) return null;
-  const hero = titulairesPourLeMarche(s, m, cat).find((h) => h.id === heroId && peutTenter(h, RAGOT_DE_GUILDE, cat));
   const article = catalogEntryOf(articleId, cat);
-  if (!hero || !article) return null;
-  return { m, stock, hero, articleId, article, availability, seuilDeRelance, meta } as const;
+  if (!article) return null;
+  return { m, stock, articleId, article, availability, seuilDeRelance, meta } as const;
 }
 
 function stockApresRecours(set: Set, recours: NonNullable<ReturnType<typeof lireLeRecoursDeGuilde>>, base: number) {
@@ -1710,8 +1710,7 @@ export const TABLES = {
         id: `${step.id}:${MERCHANT_GUILD_GOSSIP}`,
         kind: MERCHANT_GUILD_GOSSIP,
         label: stepDetail(t('mf.guildeTitre'), dataLabel(recours.article.label)),
-        actor: recours.hero,
-        ligne: { test: RAGOT_DE_GUILDE },
+        groupe: { membres: titulairesPourLeMarche(s, recours.m, cat), sansSoutien: true }, test: RAGOT_DE_GUILDE,
         difficulty: difficultySchema.parse(regle('marche-ragot-de-guilde-difficulte', cat)),
         stake: combatStakeRef(MERCHANT_GUILD_GOSSIP, undefined, cat),
         meta: recours.meta,

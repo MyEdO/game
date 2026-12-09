@@ -12,7 +12,7 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import { battleRng } from './battleRng';
 import { commerceDuLieu, lieuDuGroupe, marcheDuLieu } from './worldMap';
 import { MARCHANDAGE } from '../engine/bargain';
-import { partyAssisted, partyBest, testValue } from '../engine/skills';
+import { partyAssisted, testValue } from '../engine/skills';
 import { estJete } from '../engine/tests';
 import { rollMerchantOpposition } from '../engine/seaVoyage';
 import type { Applique } from '../engine/faits';
@@ -63,11 +63,10 @@ import type { IdDeCargaison, IdDePorteurDeCargaison } from './designations';
 
 import { refuserGeste } from './refusVisible';
 import type { Jeu } from './etat';
-import { appraiseRefus, APPRAISE_SKILL, remiseMaximaleDeMarchandage } from './merchantFlow';
+import { appraiseRefus, remiseMaximaleDeMarchandage } from './merchantFlow';
 import { currentSeason } from '../engine/travelStages';
 import { dayIndex } from '../engine/clock';
 import type { Get, Set } from './flowTypes';
-import type { Combatant } from '../engine/types';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
@@ -232,12 +231,10 @@ export function evaluerLeVin(get: Get, set: Set, cargoId: string): void {
   const refus = refusDEvaluerLeVin(get(), cargoId, cat);
   if (refus) { refuserGeste(get, set, refus); return; }
   const offer = garanti(get().landMarket?.offers.find((o) => o.cargoId === cargoId), cargoId, 'vin à évaluer');
-  const best = partyBest(get().party, { skill: APPRAISE_SKILL.evaluation.skill }, undefined, undefined, cat)!;
-  const diff = wineEvalDifficulty(testValue(best.actor, { skill: { id: 'resistance-a-l-alcool' } }, undefined, cat), cat);
   openPartyTest(get, set, {
     skill: { id: 'evaluation' }, sansSoutien: true,
     actionLabel: t('lm.evaluer', { offre: offer.label }),
-    difficulty: diff,
+    difficulty: (evaluateur) => wineEvalDifficulty(testValue(evaluateur, { skill: { id: 'resistance-a-l-alcool' } }, undefined, cat), cat),
     stake: combatStakeRef(LAND_WINE_EVAL_KIND, undefined, cat),
   }, LAND_WINE_EVAL_KIND, { cargoId });
 }
@@ -367,8 +364,8 @@ function conclureLAchatALaHalle(get: Get, set: Set, a: AchatALaHalle, issue: Iss
 }
 
 /** L'étape de Marchandage d'achat sur la transaction et l'opposition `meta`. MSRC 13 l.127 */
-const marchandageDAchatALaHalle = (s: Jeu, porteur: Combatant, meta: CascadeStepMeta, cat: Catalogue) =>
-  etapeDeMarchandage(s, porteur, LAND_BUY_BARGAIN_KIND, t('port.actionBuy'), combatStakeRef(LAND_BUY_BARGAIN_KIND, undefined, cat), meta, cat);
+const marchandageDAchatALaHalle = (s: Jeu, meta: CascadeStepMeta, cat: Catalogue) =>
+  etapeDeMarchandage(s, s.party, LAND_BUY_BARGAIN_KIND, t('port.actionBuy'), combatStakeRef(LAND_BUY_BARGAIN_KIND, undefined, cat), meta, cat);
 
 /** ACHAT d'une cargaison : refus de `devisDAchatDeCargaison`, puis Marchandage opposé contre le marchand, sa valeur
  *  et son jet figés à l'ouverture (MSRC 13 l.127-129). Le marchandeur marchande ou achète au prix plein (`etapeDAchat`) ;
@@ -388,7 +385,7 @@ export function acheterALaHalle(get: Get, set: Set, porteurId: IdDePorteurDeCarg
   }
   const meta = { ...achat, opposed: oppositionDuMarchand(rollMerchantOpposition(merchant, rng), 'achat') };
   const plein = decisionDAchatALaHalle(get(), achat, sansMarchander(best.actor, t('cargo.sansMarchanderPrixPlein')), cat);
-  ouvrirLEtape(get, set, plein.refus ? marchandageDAchatALaHalle(get(), best.actor, meta, cat)
+  ouvrirLEtape(get, set, plein.refus ? marchandageDAchatALaHalle(get(), meta, cat)
     : etapeDAchat(LAND_BUY_CHOICE_KIND, best.actor, meta, plein), t('port.actionBuy'));
 }
 
@@ -492,8 +489,8 @@ const conclusionDeVenteALaHalle = (s: Jeu, v: VenteALaHalle, issue: IssueDuNegoc
   etapeDeConclusion(s, LAND_SELL_CONCLUSION_KIND, { ...v }, issue, decisionDeVenteALaHalle(s, v, issue, cat), opposition);
 
 /** L'étape de Marchandage de vente sur la transaction et l'opposition `meta`. MSRC 13 l.158 */
-const marchandageDeVenteALaHalle = (s: Jeu, porteur: Combatant, meta: CascadeStepMeta, cat: Catalogue) =>
-  etapeDeMarchandage(s, porteur, LAND_SELL_BARGAIN_KIND, t('port.actionSell'), combatStakeRef(LAND_SELL_BARGAIN_KIND, undefined, cat), meta, cat);
+const marchandageDeVenteALaHalle = (s: Jeu, meta: CascadeStepMeta, cat: Catalogue) =>
+  etapeDeMarchandage(s, s.party, LAND_SELL_BARGAIN_KIND, t('port.actionSell'), combatStakeRef(LAND_SELL_BARGAIN_KIND, undefined, cat), meta, cat);
 
 /** 2. Une fois l'acheteur trouvé, la conclusion à la Mise à prix, qui propose le Marchandage opposé contre
  *  l'acheteur, sa valeur et son jet figés à l'ouverture (MSRC 13 l.129, l.158). Sans marchandeur dans le groupe, la
@@ -615,7 +612,7 @@ export const TABLES = {
     },
     [LAND_BUY_CHOICE_KIND]: (get, set, step) => appliqueDuChoixDeNegoce(step, 'acheter',
       () => conclureLAchatALaHalle(get, set, achatDeLEtape(step), sansMarchander(porteurDuChoix(get(), step), t('cargo.sansMarchanderPrixPlein'))),
-      (meta) => marchandageDAchatALaHalle(get(), porteurDuChoix(get(), step), meta, get().catalogue)),
+      (meta) => marchandageDAchatALaHalle(get(), meta, get().catalogue)),
     [LAND_BUY_BARGAIN_KIND]: (get, set, step) =>
       (estJete(step.result) ? { applique: conclureLAchatALaHalle(get, set, achatDeLEtape(step), issueDuNegoce(get(), step, 'achat', false, get().catalogue)) } : {}),
     [LAND_SELL_BARGAIN_KIND]: (get, _set, step) => {
@@ -627,7 +624,7 @@ export const TABLES = {
     },
     [LAND_SELL_CONCLUSION_KIND]: (get, set, step) => appliqueDuChoixDeNegoce(step, 'conclure',
       () => conclureLaVenteALaHalle(get, set, venteDeLEtape(step), issueFigee(step)),
-      (meta) => marchandageDeVenteALaHalle(get(), porteurDuChoix(get(), step), meta, get().catalogue)),
+      (meta) => marchandageDeVenteALaHalle(get(), meta, get().catalogue)),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   annonces: {
     [LAND_BUY_BARGAIN_KIND]: (s, step, cat: Catalogue) => decisionDAchatALaHalle(s, achatDeLEtape(step), issueDuNegoce(s, step, 'achat', false, cat), cat).applique,

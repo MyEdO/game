@@ -15,7 +15,7 @@ import { nomDe, nomOuAbsence } from '../engine/nom';
 import type { PlayerText } from '../i18n/playerText';
 import { cibleMesuree, ISSUE_AVANT_LE_JET } from '../engine/tests';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { partyAssisted, peutTenter, soutenuPar, testValue, type SupportDetail } from '../engine/skills';
+import { candidatsDuGroupe, type SupportDetail } from '../engine/skills';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import {
   besoinDuMode,
@@ -100,22 +100,18 @@ export const pratiqueLActe = (c: Combatant, act: HealMode): boolean => act !== '
  *  s'y prend qu'au réglage `soins.test`. LDB 09 l.255-261 ; LDB 09 l.521-528 */
 export const TESTS_DE_L_INFIRMERIE = ['guerison', 'soin-aux-animaux'] as const satisfies readonly TestDeSoin[];
 
-/** Le soigneur du groupe pour l'acte `act` sur `patient`, soutenu par les autres (LDB 12), et le Test qu'il jette : le
- *  premier des `TESTS_DE_L_INFIRMERIE` qu'un héros qui pratique l'acte (`pratiqueLActe`) ouvre sur le patient
- *  (`refusDuTestDeSoin`) ; le héros `soigneurId` s'il le jette, sinon le meilleur. */
-export function bestHealerFor(party: Combatant[], act: HealMode, patient: Combatant, soigneurId?: IdDeHeros): { actor: Combatant; value: number; support: SupportDetail; test: TestDeSoin } | null {
+/** Le soigneur du groupe pour l'acte `act` sur `patient`, soutenu par les autres (LDB 12 l.187-200), et le Test qu'il
+ *  jette : le premier des `TESTS_DE_L_INFIRMERIE` qu'un héros qui pratique l'acte (`pratiqueLActe`) ouvre sur le patient
+ *  (`refusDuTestDeSoin`) ; le héros `soigneurId` s'il le jette, sinon le proposé de la porte (`candidatsDuGroupe`). */
+function bestHealerFor(party: Combatant[], act: HealMode, patient: Combatant, soigneurId?: IdDeHeros): { actor: Combatant; value: number; support: SupportDetail | undefined; test: TestDeSoin } | null {
   const ouvre = (h: Combatant, test: TestDeSoin) => pratiqueLActe(h, act) && refusDuTestDeSoin(h, act, { test, bandages: false }, patient) === null;
   const test = TESTS_DE_L_INFIRMERIE.find((x) => party.some((h) => ouvre(h, x)));
   if (!test) return null;
   const ids = IDS_DU_TEST_DE_SOIN[test];
   const pool = party.filter((h) => ouvre(h, test));
-  if (soigneurId === undefined) {
-    const meilleur = partyAssisted(pool, ids);
-    return meilleur && { ...meilleur, test };
-  }
-  const choisi = pool.find((h) => h.id === soigneurId && peutTenter(h, ids));
-  const soutenu = choisi && soutenuPar(pool, { actor: choisi, value: testValue(choisi, ids) }, ids);
-  return soutenu ? { ...soutenu, test } : null;
+  const groupe = candidatsDuGroupe(pool, ids);
+  const soigneur = soigneurId === undefined ? groupe?.propose : groupe?.candidats.find((c) => c.actor.id === soigneurId);
+  return soigneur ? { actor: soigneur.actor, value: soigneur.soutenue, support: soigneur.support, test } : null;
 }
 
 /** Enjeu servi par chaque acte de soin ; `chirurgie`/`reeducation` : celui de l'opération que l'acte arme. */

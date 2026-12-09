@@ -4249,6 +4249,19 @@ describe('Soutien — il entre dans la CIBLE de toute étape soutenue (#1117)', 
     expect(attendu).toBe(st.base! + soutienDe(st) + modificateurDeDifficulte(st.difficulty!, '4e'));
   });
 
+  it('« Forcer le rythme » : le testeur désigné et ses seuls aidants manient la voile du jour (MDG 13 l.111 ; LDB 12 l.189)', () => {
+    seaDay({ forcePace: 1, paceToday: undefined });
+    runSeaDay(get, set);
+    const etape = () => get().pendingCascade!.participants.find((x) => x.kind === 'mer-forcer-le-rythme')!;
+    for (let n = 0; get().pendingCascade!.participants[get().pendingCascade!.cursor].kind !== 'mer-forcer-le-rythme' && n < 20; n++) avanceEtapeCascade(get);
+    const [, second] = [...etape().candidats!].sort((a, b) => b.value - a.value);
+    get().jetRegler('cascade', 'testeur', second.id, etape().id);
+    expect(etape()).toMatchObject({ actorId: second.id, target: second.target });
+    expect(etape().support).toEqual(second.support);
+    avanceEtapeCascade(get);
+    expect(get().travelPlan!.sea!.manieursToday).toEqual([second.id, ...(second.support?.ids ?? [])]);
+  });
+
   it('voie « Navigation » : une base SOUTENUE qui franchit le plafond NOMME son écrêtage', () => {
     partyThatSupports();
     // Un barreur très compétent : base soutenue > 99 → la cible est écrêtée, et l'écart doit se NOMMER.

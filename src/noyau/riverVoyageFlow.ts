@@ -827,9 +827,9 @@ function applyEchouageSteps(get: Get, set: Set, idPrefix: string, j: EntreeDuJou
   const { penalite } = echouagePenalty(get);
   j.push(ligneDeTexte(t('fleuve.echouage', { dmg: degats })));
   const st = monoStep({
-    id: `${idPrefix}-echouage`, kind: 'fleuveEchouageForce', actor: force.actor, icon: 'voyage/reparer',
-    label: t('step.riverEchouage'), rollLabel: t('char.force'), difficulty: ECHOUAGE_DIFFICULTY,
-    ligne: { test: FORCE_DE_RENFLOUAGE, valeur: force.value, soutien: force.support, ...(penalite ? { surLaCible: [penalite] } : {}) },
+    id: `${idPrefix}-echouage`, kind: 'fleuveEchouageForce', icon: 'voyage/reparer',
+    label: t('step.riverEchouage'), difficulty: ECHOUAGE_DIFFICULTY,
+    groupe: { membres: party }, test: FORCE_DE_RENFLOUAGE, ...(penalite ? { ligne: { surLaCible: [penalite] } } : {}),
     stake: stakeRef('voyage', 'fleuve-renflouage', undefined, catalogue),
   }, catalogue);
   return st ? [st] : [];

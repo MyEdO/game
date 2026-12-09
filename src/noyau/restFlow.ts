@@ -35,7 +35,7 @@ import { betesHorsRencontre, porteurParId, possessionEnJeu } from './monde/comba
 import { membresDeLaCompagnieDuGroupe } from './compagnies';
 import { touchActors } from './combatOrParty';
 import { reposDeLaScene } from './monde/scene';
-import { partyAssisted, partyBest, peutTenter, testValue } from '../engine/skills';
+import { partyBest, peutTenter, testValue } from '../engine/skills';
 import { designeGaranti } from './ligneDeJet';
 import { soberUpDissipate, soberUpHangover } from '../engine/drunkenness';
 import { addCondition, COND, faitsDesPoses, hasCondition, loseWounds } from '../engine/conditions';
@@ -588,17 +588,13 @@ function construireLesEtapesDeLaNuitReglee(
       const count = exposureTestCount(severity, true); // tente : extrême → rythme difficile, difficile → 0
       if (count > 0) steps.push(...buildExposureBand(party, camperIds, count, catalogue));
     } else {
-      const best = partyAssisted(party, { skill: { id: 'survie-en-exterieur' } }, undefined, undefined, catalogue); // Soutien (LDB 12)
-      if (best) {
-        const st = monoStep({ id: 'abri', kind: 'abri-de-fortune', actor: best.actor, label: t('step.abriDeFortune'), icon: 'repos/campement',
-          rollLabel: refLabel('skills', { id: 'survie-en-exterieur' }, undefined, catalogue), difficulty: 'intermediaire',
-          stake: stakeRef('nuit', 'abri-de-fortune', undefined, catalogue),
-          // `best.value` porte le Soutien FONDU : le monteur le ressort en ligne NOMMÉE (LDB 12 l.187-200),
-          // et décompose le reste en Niveau de Compétence nu + composantes.
-          ligne: { test: { skill: { id: 'survie-en-exterieur' } }, valeur: best.value, soutien: best.support },
-          meta: { severity, campers: camperIds.join(',') } }, catalogue);
-        pousseSi(steps, st);
-      } else {
+      // LDB 12 l.187-200
+      const st = monoStep({ id: 'abri', kind: 'abri-de-fortune', label: t('step.abriDeFortune'), icon: 'repos/campement', difficulty: 'intermediaire',
+        stake: stakeRef('nuit', 'abri-de-fortune', undefined, catalogue),
+        groupe: { membres: party }, test: { skill: { id: 'survie-en-exterieur' } },
+        meta: { severity, campers: camperIds.join(',') } }, catalogue);
+      if (st) steps.push(st);
+      else {
         const count = exposureTestCount(severity, false);
         if (count > 0) steps.push(...buildExposureBand(party, camperIds, count, catalogue));
       }

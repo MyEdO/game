@@ -7,7 +7,6 @@
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { MARCHANDAGE, variationDuNegoce, type SensDuPrix } from '../engine/bargain';
 import { hasBargainBonus } from '../engine/combatFeatures/dispatch';
-import { soutenuPar, testValue } from '../engine/skills';
 import type { StakeRef } from '../data';
 import { entreeDeFait, faitDePrix, type Applique } from '../engine/faits';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
@@ -38,21 +37,19 @@ export function prixDeCargaisonLocale(s: Jeu, placeId: IdDeLieu | undefined, car
   return { facteur: facteurDuPrixDesAliments(s, position), refus: motifDuRefusDuPrixDesAliments(s, position) };
 }
 
-/** L'étape de Marchandage du genre `kind` : le marchandeur `porteur`, soutenu par le groupe, contre l'opposition figée
- *  de `meta.opposed` ; `actionLabel` nomme l'achat ou la vente. MSRC 13 l.127, l.158 ; MDG 15 l.335, l.385 ;
- *  LDB 12 l.187 */
+/** L'étape de Marchandage du genre `kind` : le marchandeur que les `marchandeurs` désignent, soutenu par le groupe,
+ *  contre l'opposition figée de `meta.opposed` ; `actionLabel` nomme l'achat ou la vente. MSRC 13 l.127, l.158 ;
+ *  MDG 15 l.335, l.385 ; LDB 12 l.187-200 */
 export function etapeDeMarchandage(
-  s: Jeu, porteur: Combatant, kind: GenreDEtape, actionLabel: string, stake: StakeRef, meta: CascadeStepMeta,
+  s: Jeu, marchandeurs: readonly Combatant[], kind: GenreDEtape, actionLabel: string, stake: StakeRef, meta: CascadeStepMeta,
   cat: Catalogue = catalogueDuProcessus(),
 ): BuiltCascadeStep {
-  const meneur = { actor: porteur, value: testValue(porteur, MARCHANDAGE, undefined, cat) };
-  const best = garanti(soutenuPar(s.party, meneur, MARCHANDAGE, undefined, cat), kind, 'Test soutenu du marchandeur');
   return garanti(monoStep({
     id: kind,
     kind,
-    label: composeRollLabel(best.actor, actionLabel, MARCHANDAGE, cat),
-    actor: best.actor,
-    ligne: { test: MARCHANDAGE, valeur: best.value, soutien: best.support },
+    label: composeRollLabel(undefined, actionLabel, MARCHANDAGE, cat),
+    groupe: { membres: marchandeurs, soutiens: () => s.party },
+    test: MARCHANDAGE,
     difficulty: 'intermediaire',
     stake,
     meta,

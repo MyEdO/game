@@ -77,7 +77,6 @@ import type { CascadeStep, CascadeStepMeta } from './pendings';
 import { openPartyTest, openWorldTest, ouvrirLEtape } from './rollSeam';
 import { garanti } from '../lib/garanti';
 import type { Get, Set } from './flowTypes';
-import type { Combatant } from '../engine/types';
 import type { CampaignVessel, Jeu } from './etat';
 import { vivrePerissable, type QuantitesDeVivres } from '../engine/provisions';
 import { facteurDuPrixDesAliments, refusDuPrixDesAliments } from './opsDIntermede';
@@ -346,7 +345,7 @@ function issueDAchatAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeS
 }
 
 /** L'étape de Marchandage d'achat sur la transaction et l'opposition `meta`. MDG 15 l.335-341 */
-const marchandageDAchatAuPort = (s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant, meta: CascadeStepMeta) => etapeDeMarchandage(s, porteur, PORT_BUY_BARGAIN_KIND, t('port.actionBuy'),
+const marchandageDAchatAuPort = (s: Jeu & Partial<CatalogueDeLaPartie>, meta: CascadeStepMeta) => etapeDeMarchandage(s, s.party, PORT_BUY_BARGAIN_KIND, t('port.actionBuy'),
   combatStakeRef(PORT_BUY_BARGAIN_KIND, { values: { drDuVendeur: avecSigne(Number(meta.drDuVendeur ?? 0)) } }, catalogueDu(s)), meta, catalogueDu(s));
 
 /** ACHAT d'une cargaison : refus du devis, puis Marchandage opposé contre le commerçant (MDG 15 l.319-349), son jet
@@ -373,7 +372,7 @@ export function acheterAuPort(get: Get, set: Set, porteurId: IdDePorteurDeCargai
   const aT = bumpSL(rollMerchantOpposition(merchant.value, battleRng()), sellerDR);
   const meta = { ...achat, merchantNegotiator: merchant.negotiator, drDuVendeur: sellerDR, opposed: oppositionDuMarchand(aT, 'achat') };
   const plein = decisionDAchatAuPort(get(), achat, sansMarchander(best.actor, t('cargo.sansMarchanderPrixPlein')));
-  ouvrirLEtape(get, set, plein.refus ? marchandageDAchatAuPort(get(), best.actor, meta)
+  ouvrirLEtape(get, set, plein.refus ? marchandageDAchatAuPort(get(), meta)
     : etapeDAchat(PORT_BUY_CHOICE_KIND, best.actor, meta, plein), t('port.actionBuy'));
 }
 
@@ -448,7 +447,7 @@ const conclusionDeVenteAuPort = (s: Jeu & Partial<CatalogueDeLaPartie>, v: Vente
   etapeDeConclusion(s, PORT_SELL_CONCLUSION_KIND, { ...v }, issue, decisionDeVenteAuPort(s, v, issue), opposition);
 
 /** L'étape de Marchandage de vente sur la transaction et l'opposition `meta`. MDG 15 l.385-397 */
-const marchandageDeVenteAuPort = (s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant, meta: CascadeStepMeta) => etapeDeMarchandage(s, porteur, PORT_SELL_BARGAIN_KIND, t('port.actionSell'),
+const marchandageDeVenteAuPort = (s: Jeu & Partial<CatalogueDeLaPartie>, meta: CascadeStepMeta) => etapeDeMarchandage(s, s.party, PORT_SELL_BARGAIN_KIND, t('port.actionSell'),
   combatStakeRef(PORT_SELL_BARGAIN_KIND, { values: { drDuVendeur: avecSigne(Number(meta.drDuVendeur ?? 0)) } }, catalogueDu(s)), meta, catalogueDu(s));
 
 /** 3. La conclusion au prix d'offre, qui propose le Marchandage opposé contre l'acheteur, son jet figé à l'ouverture,
@@ -733,7 +732,7 @@ export const TABLES = {
   appliers: {
     [PORT_BUY_CHOICE_KIND]: (get, set, step) => appliqueDuChoixDeNegoce(step, 'acheter',
       () => conclureLAchatAuPort(get, set, achatDeLEtape(step), sansMarchander(porteurDuChoix(get(), step), t('cargo.sansMarchanderPrixPlein'))),
-      (meta) => marchandageDAchatAuPort(get(), porteurDuChoix(get(), step), meta)),
+      (meta) => marchandageDAchatAuPort(get(), meta)),
     [PORT_BUY_BARGAIN_KIND]: (get, set, step) =>
       (estJete(step.result) ? { applique: conclureLAchatAuPort(get, set, achatDeLEtape(step), issueDAchatAuPort(get(), step)) } : {}),
     [PORT_SELL_BARGAIN_KIND]: (get, _set, step) => {
@@ -743,7 +742,7 @@ export const TABLES = {
     },
     [PORT_SELL_CONCLUSION_KIND]: (get, set, step) => appliqueDuChoixDeNegoce(step, 'conclure',
       () => conclureLaVenteAuPort(get, set, venteDeLEtape(step), issueFigee(step)),
-      (meta) => marchandageDeVenteAuPort(get(), porteurDuChoix(get(), step), meta)),
+      (meta) => marchandageDeVenteAuPort(get(), meta)),
     [PORT_SELL_HALF_KIND]: (get, set, step) => {
       if (step.chosen === 'moitie') chainStep(get, () => openPortSellBuyerStep(get, set, String(step.meta?.lotId ?? ''), Number(step.meta?.sellEnc ?? 0), false, 2));
       return {};

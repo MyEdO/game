@@ -884,6 +884,21 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
     expect(inexplique(st)).toBe(0);
   });
 
+  it('le conducteur que le groupe désigne au 1ᵉʳ km garde les rênes au km suivant (LDB 12 l.189 ; EDOC 07 l.229)', () => {
+    ouvreJournee();
+    const st = () => get().pendingCascade!.participants.find((s) => s.kind === 'rythmeForceATerre')!;
+    expect(st().actorId, 'le plus fort est proposé').toBe('lead');
+    get().jetRegler('cascade', 'testeur', 'aide', st().id);
+    expect(st().actorId).toBe('aide');
+    const designe = st();
+    const reussi = { ...designe, result: { roll: 5, target: designe.target!, sl: 3, success: true } } as typeof designe;
+    const aide = get().party.find((h) => h.id === 'aide')!;
+    const out = applierDe('rythmeForceATerre')!(get, set, reussi, aide, { steps: [reussi], index: 0 });
+    const km2 = (out?.insert ?? []).find((s) => s.kind === 'rythmeForceATerre')!;
+    expect(km2.actorId).toBe('aide');
+    expect(km2.candidats, 'le conducteur ne se désigne qu’une fois').toBeUndefined();
+  });
+
   it('2ᵉ km : le −10/km est NOMMÉ une seule fois et la cible ne le compte pas deux fois (B1)', () => {
     ouvreJournee();
     const st = get().pendingCascade!.participants.find((s) => s.kind === 'rythmeForceATerre')!;

@@ -163,6 +163,10 @@ export interface ReglagesDuJet {
     /** Le candidat qui jette le Test de scène (`CascadeStep.candidats`). LDB 12 l.189 ; #6561 */
     testeur: IdDeCombattant;
   };
+  testEtendu: {
+    /** Le candidat qui mène le Test étendu (`CascadeStep.candidats`). LDB 12 l.189 ; #6561 */
+    testeur: IdDeCombattant;
+  };
   manoeuvreDuNavire: {
     /** MDG 13 ; crans d'octant. */
     virage: number;
@@ -268,6 +272,7 @@ export const REGLAGES_DU_JET = {
   battement: { adversaire: avant },
   distraire: { adversaire: avant },
   test: { testeur: { ...avant, offre: offreDuTesteur } },
+  testEtendu: { testeur: { ...avant, offre: offreDuTesteur } },
   manoeuvreDuNavire: { virage: horsDuJet },
   enfoncerLaPorte: { arme: { ...avant, portee: 'rangee' } },
 } as const satisfies { [F in FluxRegle]: { [K in ReglageDu<F>]: DeclarationDuReglage } };

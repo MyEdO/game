@@ -119,7 +119,7 @@ import { rollTest, evaluateTest, isDoubleRoll, extendedTestStep, estJete, cibleM
 import { getTestPolicy } from '../engine/testPolicy';
 import type { ModLine } from '../engine/combat';
 import { RULE_REF } from '../engine/ruleRefs';
-import { testValue, partyAssisted, partyBest, peutTenter, refusPersonneNePeutTenter, type SupportDetail, type TestDesigne } from '../engine/skills';
+import { testValue, partyAssisted, partyBest, peutTenter, refusPersonneNePeutTenter, type TestDesigne } from '../engine/skills';
 import { buildWeapon, consommerLaCapacite, encDeLaCapacite } from '../engine/items';
 import { maxBy } from '../engine/pick';
 import { applyOps, resolveFormula, type Formula, type GameOp, type PairedSense } from '../engine/ops';
@@ -864,18 +864,14 @@ function buildForcePaceStep(get: Get, set: Set): BuiltCascadeStep | undefined {
   if (refus) { tell(get, set, [ligneDeTexte(t('sv.paceRefus', { refus }))]); return undefined; }
   const skill = propulsion.competence;
   const modificateurDR = drDuCritiqueDeNavire(plan.vehicle?.critEntriesSuffered, skill.id, get().catalogue);
-  const best = partyAssisted(get().party, { skill }, undefined, undefined, get().catalogue)!;
-  const test = { skill, label: t('sv.forcePace') };
   return monoStep({
-    id: 'mer-forcer-le-rythme', kind: 'mer-forcer-le-rythme', actor: best.actor, icon: 'voyage/navire-a-voile',
-    label: composeRollLabel(best.actor, t('sv.forcePace'), test, get().catalogue),
+    id: 'mer-forcer-le-rythme', kind: 'mer-forcer-le-rythme', icon: 'voyage/navire-a-voile',
+    label: composeRollLabel(undefined, t('sv.forcePace'), { skill }, get().catalogue),
     difficulty: diff,
-    // Le Soutien est un bonus AU TEST (LDB 12, fiche `soutien`) : la valeur SOUTENUE (`best.value`,
-    // Soutien fondu par `partyAssisted`) donne la CIBLE — sans elle, la cible se recalculerait depuis
-    // la carac NUE et les soutiens ne changeraient rien au jet (recette #1117).
-    ligne: { test: { skill }, valeur: best.value, soutien: best.support, pont: activeSeaPrecipitation(get) },
+    // LDB 12 l.187-200
+    groupe: { membres: get().party }, test: { skill }, ligne: { pont: activeSeaPrecipitation(get) },
     stake: stakeRef('voyage', 'mer-forcer-le-rythme', { values: { paceM: sea.forcePace ?? 0 } }, get().catalogue),
-    meta: { forcePace: sea.forcePace, manieurs: manieursDe(best), ...(modificateurDR ? { modificateurDR } : {}) },
+    meta: { forcePace: sea.forcePace, ...(modificateurDR ? { modificateurDR } : {}) },
   }, get().catalogue);
 }
 
@@ -889,20 +885,13 @@ function helmSkill(get: Get): RefDesignee {
 function buildNavProgressionStep(get: Get): BuiltCascadeStep | undefined {
   const skill = helmSkill(get);
   const modificateurDR = drDuCritiqueDeNavire(get().travelPlan?.vehicle?.critEntriesSuffered, skill.id, get().catalogue);
-  const best = partyAssisted(get().party, { skill }, undefined, undefined, get().catalogue);
-  if (!best) return undefined;
-  const test = { skill, label: t('sv.navigation') };
-  const diff: Difficulty = 'intermediaire';
   return monoStep({
-    id: 'merProgressionNavigation', kind: 'merProgressionNavigation', actor: best.actor, icon: 'voyage/ancre',
-    label: composeRollLabel(best.actor, t('sv.progression'), test, get().catalogue),
-    difficulty: diff,
-    ligne: { test: { skill }, valeur: best.value, soutien: best.support, pont: activeSeaPrecipitation(get) },
+    id: 'merProgressionNavigation', kind: 'merProgressionNavigation', icon: 'voyage/ancre',
+    label: composeRollLabel(undefined, t('sv.progression'), { skill }, get().catalogue),
+    difficulty: 'intermediaire',
+    groupe: { membres: get().party }, test: { skill }, ligne: { pont: activeSeaPrecipitation(get) },
     stake: stakeRef('voyage', 'progression-navigation', undefined, get().catalogue),
-    meta: {
-      ...(estCompetenceDePropulsion(skill.id) ? { manieurs: manieursDe(best) } : {}),
-      ...(modificateurDR ? { modificateurDR } : {}),
-    },
+    ...(modificateurDR ? { meta: { modificateurDR } } : {}),
   }, get().catalogue);
 }
 
@@ -943,14 +932,12 @@ function seaStrandingPenalty(get: Get): ModLine[] {
  *  MDG 13 l.471-473) et l'empêtrement dans des Débris marins (`mer-degagement-debris`, l.491, Test
  *  étendu). `penalite` = les malus sur la cible (l.473). `undefined` = aucun PJ éligible à la Force. */
 function buildStrandedOrEntangledStep(get: Get, difficulty: Difficulty, kind: Extract<GenreDEtape, VoyageStakeId>, { penalite = [], stakeValues }: { penalite?: ModLine[]; stakeValues?: Record<string, number> } = {}): BuiltCascadeStep | undefined {
-  const force = partyAssisted(get().party, { characteristic: 'force' }, undefined, undefined, get().catalogue);
-  if (!force) return undefined;
   const test = { characteristic: 'force' as const };
   return monoStep({
-    id: kind, kind, actor: force.actor, icon: 'voyage/reparer',
-    label: composeRollLabel(force.actor, t('sv.degagement'), test, get().catalogue),
+    id: kind, kind, icon: 'voyage/reparer',
+    label: composeRollLabel(undefined, t('sv.degagement'), test, get().catalogue),
     difficulty,
-    ligne: { test: { characteristic: 'force' }, valeur: force.value, soutien: force.support, surLaCible: penalite, pont: activeSeaPrecipitation(get) },
+    groupe: { membres: get().party }, test, ligne: { surLaCible: penalite, pont: activeSeaPrecipitation(get) },
     stake: stakeRef('voyage', kind, { values: stakeValues }, get().catalogue),
   }, get().catalogue);
 }
@@ -1790,15 +1777,11 @@ function jouerLesEtapesDuJour(get: Get, set: Set, steps: BuiltCascadeStep[]): vo
 
 // ── Seam de jet (#275 Ronde 1) — appliers des sites de jet ouverts par `openRoll` ────────────────
 
-/** Acteur et soutiens d'un jet de Voile ou de Ramer (MDG 13 l.22-24, l.111). */
-function manieursDe(best: { actor: Combatant; support: SupportDetail }): string[] {
-  return [best.actor.id, ...best.support.ids];
-}
-
-/** Persiste les `manieurs` d'une étape jouée dans `sea.manieursToday` (MDG 13 l.111). */
+/** Persiste dans `sea.manieursToday` qui a manié la Voile ou les Rames à l'étape jouée : son testeur et ses aidants.
+ *  MDG 13 l.22-24, l.111 */
 function noteManieurs(get: Get, set: Set, step: CascadeStep): void {
-  const ids = step.meta?.manieurs;
-  if (!ids?.length) return;
+  if (!step.actorId || !step.teste?.skill || !estCompetenceDePropulsion(step.teste.skill.id)) return;
+  const ids = [step.actorId, ...(step.support?.ids ?? [])];
   patchSea(get, set, { manieursToday: [...new Set([...(get().travelPlan?.sea?.manieursToday ?? []), ...ids])] });
 }
 
