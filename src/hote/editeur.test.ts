@@ -50,7 +50,7 @@ describe('le geste d’édition du jeu d’un hôte (`gesteDuJeuDeLEdition`, #65
       expect(gesteDuJeuDeLEdition(s, { edition: { geste: 'coller', entite: venue } })).toEqual({ geste: 'coller', entite: venue });
       const collee = jouerDansLEdition(s, { edition: { geste: 'coller', entite: venue } });
       const posee = entiteDeLaSelection(sceneEditee(collee), collee.sel);
-      expect(posee).toMatchObject({ kind: 'personnage', label: 'Gardé', pos: { x: 2, y: 1 } });
+      expect(posee).toMatchObject({ kind: 'personnage', statblock: venue.statblock, label: 'Gardé', pos: { x: 2, y: 1 } });
       expect(posee?.id).not.toBe(venue.id);
     });
 
