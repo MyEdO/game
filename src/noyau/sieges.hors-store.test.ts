@@ -6,7 +6,7 @@ import { etatInitialDuJeu, initialNet, type EtatDeJeu, type NetState } from './e
 import {
   attribuerLaCompagnie, attribuerLEmplacement, attribuerLeHeros, emplacementsDuGroupe, fermerLeSiege, poserLeSiegeMJ, rangDAjout,
   refusDAttribuerLaCompagnie, refusDAttribuerLEmplacement, refusDAttribuerLeHeros, refusDuSiegeMJ, siegeDeLaCompagnie, siegeDuHeros,
-  siegesDeLaTable, siegesOfferts,
+  offreDuRoleDeMJ, siegesDeLaTable, siegesOfferts,
 } from './sieges';
 import { creerPartie, type EntreesDeLaPartie } from './partie';
 import { CLASSE_DES_ACTIONS_DU_NOYAU } from './classesDesActions';
@@ -367,4 +367,19 @@ describe('siegesOfferts (#3009)', () => {
     expect(compagnies(avecMJ)).toEqual([['compagnie/bande', [[null, 'Bruno', true], [0, 'Hôte', false], [1, 'Anna', false]]]]);
     expect(jouerChaqueChoix(sansMJ, 'sans MJ') + jouerChaqueChoix(avecMJ, 'avec MJ')).toBe(38);
   });
+});
+
+describe('offreDuRoleDeMJ', () => {
+  it.each([['solo', solo], ['hôte', hoteADeuxInvites], ['invité', inviteAnna]] as const)(
+    '%s : chaque choix offert du rôle MJ se joue et le pose là où il le dit, IA comprise (#6563)', (_mode, reseau) => {
+      const net = reseau();
+      const offre = offreDuRoleDeMJ(net);
+      expect(offre.choix.map((c) => c.siege)).toEqual(net.mode === 'invite' ? [] : [null, ...siegesDeLaTable(net).map(({ seat }) => seat)]);
+      for (const c of offre.choix) {
+        expect(c.intention).toEqual({ type: 'affecterLeSiegeMJ', args: [c.siege] });
+        const pose = poserLeSiegeMJ({ ...net, gmSeat: c.siege === null ? net.mySeat : undefined }, c.siege);
+        expect(pose.gmSeat, `choix ${c.siege}`).toBe(c.siege ?? undefined);
+        expect(offreDuRoleDeMJ(pose).choix.filter((d) => d.tenu).map((d) => d.siege)).toEqual([c.siege]);
+      }
+    });
 });
