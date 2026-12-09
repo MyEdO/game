@@ -127,10 +127,10 @@ import { buildWeapon, consommerLaCapacite, encDeLaCapacite } from '../engine/ite
 import { applyOps, resolveFormula, type Formula, type GameOp, type PairedSense } from '../engine/ops';
 import { damageHull, healHull } from './monde/shipDamage';
 import { MINUTES_PER_DAY, minutesUntilNext, duskMinute, dayIndex, semainesCompletes, termineUneSemaine } from '../engine/clock';
-import { currentSeason } from '../engine/travelStages';
+import { currentSeason, temperatureDef } from '../engine/travelStages';
 import {
   rollSeaWeather, rollWindDirection, directionOpposee, VENT_DOMINANT, windAspect, tickWindForceDay, windEffect, windAdjustedM,
-  seaWeatherLabel, dailyWaterLitres, temperatureDef, seaExposureTestsPerDay, affalerDe, windForces,
+  seaWeatherLabel, dailyWaterLitres, seaExposureTestsPerDay, affalerDe, windForces,
   axesImposes, visibilityTestDRMods, type SeaWeather, type WindDirection, type WindAspect,
 } from '../engine/seaWeather';
 import {

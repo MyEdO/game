@@ -2060,6 +2060,13 @@ const CODEX_SPECS = {
       ),
     })),
   },
+  weatherTemperatures: {
+    label: 'codex.fiche.temperatures', group: 'tables', cluster: 'codex.fiche.voyageTerrestre',
+    build: (_bibliotheque, cat) => collectionDuCatalogue('weatherTemperatures', cat).map((t) => ({
+      id: t.id, label: t.label, source: src(t.source, cat),
+      meta: facts(fact(tr('codex.fiche.temperature'), t.difficulty ? tr('codex.fiche.testToutesLesH', { testEveryHours: String(t.testEveryHours), v: libelleDeDifficulte(t.difficulty, coeurDeLaPartie(cat)), exposure: String(t.exposure) }) : null)),
+    })),
+  },
   raceAppearance: {
     label: 'codex.fiche.apparences', group: 'tables', cluster: 'codex.fiche.creationDePersonnage',
     build: (_bibliotheque, cat) => collectionDuCatalogue('raceAppearance', cat).map((r) => ({ id: r.id, label: r.label })),
@@ -2709,11 +2716,12 @@ const CODEX_SPECS = {
       const w = cat[fichierMeteoMaritime];
       if (!w) return [];
       // Les 4 aspects du tirage (`table[].precipitations`/`.temperature`/`.visibilite`/`.vent`) sont des
-      // références de catalogue (`w.precipitations`/`.temperatures`/`.visibilites`/`.vents`, CHACUN déjà porteur
+      // références de catalogue (`w.precipitations`/`weather.json › temperatures`/`w.visibilites`/`.vents`, CHACUN déjà porteur
       // de son `label` FR verbatim MDG) — la fiche résout id→label PAR LOOKUP (jamais l'id affiché ;
       // aucune duplication de `label` sur `table.entries[]`, la SOURCE UNIQUE du libellé reste le catalogue).
       const precipLabel = new Map(w.precipitations.map((p) => [p.id, p.label]));
-      const tempLabel = new Map(w.temperatures.map((t) => [t.id, t.label]));
+      const temperatures = collectionDuCatalogue('weatherTemperatures', cat).filter((t) => w.table.entries.some((row) => row.temperature.id === t.id));
+      const tempLabel = new Map(temperatures.map((t) => [t.id, t.label]));
       const visLabel = new Map(w.visibilites.map((v) => [v.id, v.label]));
       const windLabel = new Map(w.vents.map((v) => [v.id, v.label]));
       return [{
@@ -2739,7 +2747,7 @@ const CODEX_SPECS = {
           },
           {
             title: tr('codex.fiche.temperature'), layout: 'list',
-            rows: w.temperatures.map((t) => ({ t: 'kv', k: t.label, v: t.difficulty ? tr('codex.fiche.testToutesLesH', { testEveryHours: String(t.testEveryHours), v: libelleDeDifficulte(t.difficulty, coeurDeLaPartie(cat)), exposure: String(t.exposure) }) : '—' } as CodexRow)),
+            rows: temperatures.map((t) => ({ t: 'kv', k: t.label, v: t.difficulty ? tr('codex.fiche.testToutesLesH', { testEveryHours: String(t.testEveryHours), v: libelleDeDifficulte(t.difficulty, coeurDeLaPartie(cat)), exposure: String(t.exposure) }) : '—' } as CodexRow)),
           },
           {
             title: tr('codex.fiche.visibilite'), layout: 'list',

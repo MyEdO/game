@@ -9,7 +9,7 @@ import {
   plageOuverteSchema,
   saisonSchema,
   sourceRefSchema,
-  enumNomme,
+  temperatureSchema,
 } from '../grammaire/valeurs';
 import { ecartsDeCouvertureDeclaree } from '../grammaire/couverture-table';
 import { formatDice, type DiceSpec } from '../../../engine/dice';
@@ -20,9 +20,6 @@ import { estRegleAUneRangee } from '../../../engine/ruleRefs';
 
 export const file = 'weather.json';
 export const famille = 'config';
-
-/** La sévérité d'Exposition d'un temps, absente sous un temps clément. EDOC 08 l.90 ; LDB 18 l.328 */
-const expositionDuTempsSchema = enumNomme({ difficile: 'Difficile', extreme: 'Extrême' });
 
 const doc = document(
   'weather',
@@ -83,7 +80,8 @@ const doc = document(
       movementWalkOnly: z.boolean().optional(),
       /** Animaux au Trait Nerveux effrayables par les éclairs (pluie diluvienne). */
       lightningNervous: z.boolean().optional(),
-      exposition: expositionDuTempsSchema.optional(),
+      /** La température du temps, dont l'Exposition se dérive (`severiteDExposition`). EDOC 08 l.90 ; LDB 18 l.328 */
+      temperature: ref('temperature').optional(),
       /** Règle chiffrée à une rangée qui pénalise toute attaque sous ce temps. LDB 14 l.76 */
       attaque: ref('regle').optional(),
       /** Test de Résistance de traversée (ou État) — DISTINCT de l'Exposition de fin d'Étape.
@@ -103,11 +101,17 @@ const doc = document(
       physicalTestMod: { label: 'Modificateur des Tests physiques' },
       movementWalkOnly: { label: 'Marche uniquement' },
       lightningNervous: { label: 'Nervosité face à la foudre' },
-      exposition: { label: 'Exposition' },
+      temperature: { label: 'Température' },
       attaque: { label: 'Règle d’attaque' },
       resistanceTest: { label: 'Test de résistance' },
       source: { label: 'Source' },
     }),
+    'id',
+    { espace: {} },
+  ),
+  /** MDG 13 l.203-225 ; EDOC 08 l.90 ; LDB 18 l.328 */
+  temperatures: listeCle(
+    temperatureSchema,
     'id',
     { espace: {} },
   ),
@@ -118,10 +122,11 @@ const doc = document(
       label: 'Caractéristiques physiques',
       hint: 'Liste MAISON des Caractéristiques réputées « physiques » (non définie par la source)',
     },
-    conditions: { label: 'Conditions météo', hint: 'Effets par météo : visibilité, pénalités, Test de Résistance de traversée' },
+    conditions: { label: 'Conditions météo', hint: 'Effets par météo : visibilité, pénalités, température, Test de Résistance de traversée' },
+    temperatures: { label: 'Températures', hint: 'Catalogue des températures, terre et mer, et de leur exigence de Test d’Exposition' },
   },
   {
-    edit: { niche: { categories: { weather: 'seasons', weatherConditions: 'conditions' } } },
+    edit: { niche: { categories: { weather: 'seasons', weatherConditions: 'conditions', weatherTemperatures: 'temperatures' } } },
   },
   {
     // COUVERTURE du dé de chaque saison, sa borne haute DÉCLARÉE ouverte (`ecartsDeCouvertureDeclaree`) : les bornes

@@ -129,12 +129,13 @@ export const TYPES = {
   tourbillon: { espace: 'sea-perils.json#tourbillons', catalogue: 'tourbillons' },
   // MDG 13 l.170 : les axes d'une rangée de la météo marine et d'une op `meteoImposee` résolvent AU PARSE.
   seaPrecipitation: { espace: 'sea-weather.json#precipitations', catalogue: 'précipitations en mer' },
-  seaTemperature: { espace: 'sea-weather.json#temperatures', catalogue: 'températures en mer' },
   // MDG 13 l.227-243 : la visibilité d'un jour de mer et celle d'une scène (`Scene.visibilite`).
   visibilite: { espace: 'sea-weather.json#visibilites', catalogue: 'visibilités' },
   seaWind: { espace: 'sea-weather.json#vents', catalogue: 'forces de vent en mer' },
   // EDOC 08 l.52-59 : le temps qu'il fait en un lieu (`Scene.weather`).
   weatherCondition: { espace: 'weather.json#conditions', catalogue: 'conditions météo' },
+  // MDG 13 l.203-225 ; EDOC 08 l.90 : la température d'une rangée de la météo marine et d'une condition de météo.
+  temperature: { espace: 'weather.json#temperatures', catalogue: 'températures' },
   // EDOC 08 l.52-59 ; Lustria 83 l.21 : les saisons dont un profil de voyage tire la météo d'Étape.
   saisonDeMeteo: { espace: 'weather.json#seasons', catalogue: 'saisons de météo' },
   // APPARENCE d'objet (#2948) : `trappings.json › shape`/`formChoices` résolvent AU PARSE contre les

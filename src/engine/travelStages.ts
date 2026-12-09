@@ -90,7 +90,7 @@ export function stageCount(
 
 /** EDOC 08 l.90 */
 export function stageExposureDifficulty(weather: Weather, hasCloak: boolean, hasTent: boolean, cat: Catalogue = catalogueDuProcessus()): Difficulty | null {
-  const severity = expositionDuTemps(weather, cat);
+  const severity = severiteDExposition(weather, cat);
   if (severity === 'clement') return null;
   const missing = (hasCloak ? 0 : 1) + (hasTent ? 0 : 1);
   if (severity === 'difficile' && missing === 0) return null;
@@ -99,9 +99,20 @@ export function stageExposureDifficulty(weather: Weather, hasCloak: boolean, has
   return 'intermediaire';
 }
 
-/** EDOC 08 l.90 ; LDB 18 l.328 */
-export function expositionDuTemps(w: Weather, cat: Catalogue = catalogueDuProcessus()): ExposureSeverity {
-  return weatherCondition(w, cat).exposition ?? 'clement';
+/** Une température (`weather.json › temperatures[]`), commune à la terre et à la mer. */
+type TemperatureDef = EntreeDuDataset<'weatherTemperatures'>;
+
+/** MDG 13 l.203-225 ; EDOC 08 l.90 */
+export function temperatureDef(id: string, cat: Catalogue = catalogueDuProcessus()): TemperatureDef {
+  return garanti(entreeDe('weatherTemperatures', id, cat), id, 'weather.json › temperatures');
+}
+
+/** La sévérité d'Exposition du temps `w`, dérivée de la cadence de Test de sa température. LDB 18 l.328 ; EDOC 08 l.90 */
+export function severiteDExposition(w: Weather, cat: Catalogue = catalogueDuProcessus()): ExposureSeverity {
+  const temperature = weatherCondition(w, cat).temperature;
+  const heures = temperature && temperatureDef(temperature.id, cat).testEveryHours;
+  if (!heures) return 'clement';
+  return heures <= 2 ? 'extreme' : 'difficile';
 }
 
 export type WeatherCondition = EntreeDuDataset<'weatherConditions'>;

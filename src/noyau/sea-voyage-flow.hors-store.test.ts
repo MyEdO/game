@@ -221,13 +221,13 @@ function cataloguesDuJour() {
         windTickThreshold: a ? 1 : 2,
         windTicksPerDay: a ? 1 : 2,
         precipitations: [axe('aucune', 'Aucune'), axe('legeres', 'Légères')],
-        temperatures: [axe('mediane', 'Médiane'), a ? axe('froide', 'Froide') : axe('chaude', 'Chaude')],
         visibilites: [axe('degage', 'Dégagé'), axe('brume', 'Brume')],
         vents: ordre.map((id) => {
           const vent = meteo.vents.find((v) => v.id === id)!;
           return { ...vent, ...axe(id, vent.label) };
         }),
       },
+      'weather.json': { ...origine['weather.json'], temperatures: [axe('mediane', 'Médiane'), a ? axe('froide', 'Froide') : axe('chaude', 'Chaude')] },
     });
     return { version, cat, ordre };
   };
@@ -4023,13 +4023,13 @@ describe('Exposition en mer — une étape influençable par Test, une cascade p
   it('à l’échéance, le catalogue de mer fixe les vagues, la ligne de Résistance et son enjeu', () => {
     const origine = get().catalogue;
     const source = { book: 'livre-exposition-de-test', page: 1 };
-    const meteo = origine['sea-weather.json'];
+    const meteo = origine['weather.json'];
     const nav = origine['sea-navigation.json'];
     const sousExposition = (second: boolean) => catalogueDeTest({
       ...livreDe(origine),
       'books.json': [...origine['books.json'], { id: source.book, type: 'books', label: 'Exposition de test', abbr: 'TEST', language: 'VF', folder: null }],
       'sea-navigation.json': { ...nav, workPeriodHours: { ...nav.workPeriodHours, voile: second ? 4 : 8, source } },
-      'sea-weather.json': { ...meteo, source, temperatures: meteo.temperatures.map((temp) => temp.id === 'chaude'
+      'weather.json': { ...meteo, temperatures: meteo.temperatures.map((temp) => temp.id === 'chaude'
         ? { ...temp, label: second ? 'Chaleur témoin' : 'Chaude', testEveryHours: 2, difficulty: 'intermediaire' as const, source } : temp) },
       'skills.json': origine['skills.json'].map((skill) => second && skill.id === 'resistance'
         ? { ...skill, label: 'Résistance témoin', tool: { capability: 'lockpicks' as const, withoutMod: -11 }, source } : skill),

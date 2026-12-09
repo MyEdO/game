@@ -28,17 +28,17 @@ const copie = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 describe('les refus de schéma parlent français (#1588)', () => {
   it('porte par FICHIER — une OPTION hors énumération : refus français, au chemin, options conservées', () => {
     const doc = copie(weatherJson);
-    const condition = doc.conditions[0]!;
-    Object.assign(condition, { exposition: 'glaciale' });
+    const temperature = doc.temperatures[0]!;
+    Object.assign(temperature, { exposure: 'tiede' });
 
     const dit = validateDataset('weather.json', doc, catalogueDuProcessus());
 
     expect(dit, 'le document corrompu doit être refusé').not.toBeNull();
     expect(dit).not.toMatch(ANGLAIS);
-    expect(dit).toContain(`Conditions météo « ${condition.id} » › Exposition`);
+    expect(dit).toContain(`Températures « ${temperature.id} » › Exposition`);
     // Les options attendues restent NOMMÉES : un refus qui dirait seulement « invalide » n'apprend rien.
-    expect(dit).toContain('"difficile"');
-    expect(dit).toContain('"extreme"');
+    expect(dit).toContain('"chaleur"');
+    expect(dit).toContain('"froid"');
   });
 
   /**

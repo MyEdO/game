@@ -115,8 +115,6 @@ const NOMMES = [
   'incantation|focalisation|seconde-vue',
   // `perSLSchema.de` (#5363) : le Test dont une échelle « par +N DR » lit le DR. LRCC 23 l.235
   'incantation',
-  // `expositionDuTempsSchema` (#5493) : la sévérité d'Exposition d'un temps (`weather.json › conditions[].exposition`).
-  'difficile|extreme',
   'colombage|moellons|pierres-seches|porterie|cloture|herse|terrassement|enduit',
   // `kitDEscalierSchema` (#4471) : la famille du kit 3D d'escalier d'un terrain bâti (`terrains.json`).
   'bois|pierre',

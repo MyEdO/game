@@ -276,7 +276,9 @@
       "desc": "La pluie réduit la visibilité à 25 mètres ou moins. De plus, les armes à distance subissent une pénalité de -10 à cause du vent et de la pluie.",
       "visibiliteM": 25,
       "rangedMod": -10,
-      "exposition": "difficile",
+      "temperature": {
+        "id": "intemperies"
+      },
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 33,
@@ -292,7 +294,9 @@
       "rangedMod": -20,
       "powderUseless": true,
       "lightningNervous": true,
-      "exposition": "extreme",
+      "temperature": {
+        "id": "intemperies-violentes"
+      },
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 33,
@@ -310,7 +314,9 @@
         "onFail": "extenue",
         "enjeu": "Les Personnages qui se déplacent dans la neige doivent faire un Test de **Résistance Accessible (+20)** ou subir un État *Exténué*."
       },
-      "exposition": "difficile",
+      "temperature": {
+        "id": "intemperies"
+      },
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 33,
@@ -329,7 +335,9 @@
         "onFail": "extenue",
         "enjeu": "Les Personnages voyageant dans un blizzard doivent faire un Test de **Résistance Intermédiaire (+0)** gagner un État *Exténué.*"
       },
-      "exposition": "extreme",
+      "temperature": {
+        "id": "intemperies-violentes"
+      },
       "attaque": {
         "id": "climat-extreme"
       },
@@ -337,6 +345,97 @@
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 34,
         "note": "EDOC 8 « Blizzard » l.127"
+      }
+    }
+  ],
+  "temperatures": [
+    {
+      "id": "caniculaire",
+      "label": "Caniculaire",
+      "testEveryHours": 2,
+      "difficulty": "intermediaire",
+      "exposure": "chaleur",
+      "litresParJour": 4,
+      "source": {
+        "book": "mer-des-griffes",
+        "page": 106,
+        "note": "ch.13 « Navigation maritime » — Température (l.203-225)."
+      }
+    },
+    {
+      "id": "chaude",
+      "label": "Chaude",
+      "testEveryHours": 4,
+      "difficulty": "accessible",
+      "exposure": "chaleur",
+      "litresParJour": 3,
+      "source": {
+        "book": "mer-des-griffes",
+        "page": 106,
+        "note": "ch.13 « Navigation maritime » — Température (l.203-225)."
+      }
+    },
+    {
+      "id": "mediane",
+      "label": "Médiane",
+      "source": {
+        "book": "mer-des-griffes",
+        "page": 106,
+        "note": "ch.13 « Navigation maritime » — Température (l.203-225)."
+      }
+    },
+    {
+      "id": "froide",
+      "label": "Froide",
+      "testEveryHours": 4,
+      "difficulty": "accessible",
+      "exposure": "froid",
+      "source": {
+        "book": "mer-des-griffes",
+        "page": 106,
+        "note": "ch.13 « Navigation maritime » — Température (l.203-225)."
+      }
+    },
+    {
+      "id": "glaciale",
+      "label": "Glaciale",
+      "testEveryHours": 2,
+      "difficulty": "intermediaire",
+      "exposure": "froid",
+      "source": {
+        "book": "mer-des-griffes",
+        "page": 106,
+        "note": "ch.13 « Navigation maritime » — Température (l.203-225)."
+      }
+    },
+    {
+      "id": "intemperies",
+      "label": "Intempéries",
+      "testEveryHours": 4,
+      "difficulty": "intermediaire",
+      "exposure": "froid",
+      "gatedByRule": {
+        "id": "voyage-attraper-froid"
+      },
+      "source": {
+        "book": "ennemi-dans-l-ombre-compagnon",
+        "page": 33,
+        "note": "EDOC 8 « Options : attraper froid » l.90"
+      }
+    },
+    {
+      "id": "intemperies-violentes",
+      "label": "Intempéries violentes",
+      "testEveryHours": 2,
+      "difficulty": "intermediaire",
+      "exposure": "froid",
+      "gatedByRule": {
+        "id": "voyage-attraper-froid"
+      },
+      "source": {
+        "book": "ennemi-dans-l-ombre-compagnon",
+        "page": 33,
+        "note": "EDOC 8 « Options : attraper froid » l.90"
       }
     }
   ]

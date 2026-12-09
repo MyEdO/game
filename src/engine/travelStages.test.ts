@@ -6,7 +6,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { EPOCH_YEAR, fromDate, MINUTES_PER_DAY } from './clock';
 import {
   currentSeason, weatherFromRoll, weatherRanges, weatherDie,
-  stageCount, stageExposureDifficulty, forageYield, type GroupeEnRoute, type Season, type Weather,
+  stageCount, stageExposureDifficulty, severiteDExposition, forageYield, type GroupeEnRoute, type Season, type Weather,
 } from './travelStages';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { weatherTestMods } from './weatherTestMod';
@@ -22,6 +22,7 @@ import {
   CALENDRIER_DE_FIXTURE,
 } from './profilsDeVoyageDeTest.testkit';
 import { saisonSchema } from '../data/schemas/grammaire/valeurs';
+import { idDeFixture } from '../data/idDeFixture.testkit';
 
 const regles: LivreDeTest['reglesOptionnelles.json'] = [
   {
@@ -56,6 +57,7 @@ const meteoA = {
   seasons: [{ id: saisonId, label: 'Saison A', ...debut, die: { n: 1, sides: 6 }, entries: rangs }],
   physicalTestChars: ['force'],
   conditions: [{ id: 'pluie', label: 'Bruine A', physicalTestMod: -4 }],
+  temperatures: [],
 } satisfies NonNullable<LivreDeTest['weather.json']>;
 const meteoB = {
   ...meteoA,
@@ -227,25 +229,57 @@ describe('les Conditions du groupe en route (EDOC 8 l.25 ; contrat de `Condition
   });
 });
 
+/** Des temps de fixture sous des températures de fixture : une cadence de 4 h, de 2 h, aucune cadence, aucune température. */
+const sousLesTemperatures = (() => {
+  const source = { book: 'livre-meteo-de-test', page: 1 };
+  const [FRISQUET, MORDANT, TIEDE] = (['frisquet', 'mordant', 'tiede'] as const).map((id) => ({ id: idDeFixture('temperature', id) }));
+  return catalogueDeTest({
+    'weather.json': {
+      ...meteoA,
+      conditions: [
+        { id: 'pluie', label: 'Bruine de test', temperature: FRISQUET },
+        { id: 'neige', label: 'Neige de test', temperature: FRISQUET },
+        { id: 'pluie-diluvienne', label: 'Déluge de test', temperature: MORDANT },
+        { id: 'blizzard', label: 'Blizzard de test', temperature: MORDANT },
+        { id: 'sec', label: 'Sec de test', temperature: TIEDE },
+        { id: 'beau', label: 'Beau de test' },
+      ],
+      temperatures: [
+        { id: 'frisquet', label: 'Frisquet de test', testEveryHours: 4, difficulty: 'intermediaire', exposure: 'froid', source },
+        { id: 'mordant', label: 'Mordant de test', testEveryHours: 2, difficulty: 'intermediaire', exposure: 'froid', source },
+        { id: 'tiede', label: 'Tiède de test', source },
+      ],
+    },
+  });
+})();
+
+describe('severiteDExposition (LDB 18 l.328) — la sévérité se dérive de la cadence de Test de la température du temps', () => {
+  it('4 h → difficile, 2 h → extrême, sans cadence ou sans température → clément', () => {
+    const temps: Weather[] = ['pluie', 'blizzard', 'sec', 'beau'];
+    expect(temps.map((w) => severiteDExposition(w, sousLesTemperatures))).toEqual(['difficile', 'extreme', 'clement', 'clement']);
+  });
+});
+
 describe('stageExposureDifficulty (EDOC 8 l.90) — difficulté du Test selon équipement', () => {
-  it('beau temps / sec : aucun Test', () => {
-    expect(stageExposureDifficulty('beau', false, false)).toBeNull();
-    expect(stageExposureDifficulty('sec', false, false)).toBeNull();
+  const diff = (w: Weather, manteau: boolean, tente: boolean) => stageExposureDifficulty(w, manteau, tente, sousLesTemperatures);
+  it('temps clément : aucun Test', () => {
+    expect(diff('beau', false, false)).toBeNull();
+    expect(diff('sec', false, false)).toBeNull();
   });
   it('pluie/neige bien équipé (manteau + tente) : aucun Test', () => {
-    expect(stageExposureDifficulty('pluie', true, true)).toBeNull();
-    expect(stageExposureDifficulty('neige', true, true)).toBeNull();
+    expect(diff('pluie', true, true)).toBeNull();
+    expect(diff('neige', true, true)).toBeNull();
   });
   it('pluie/neige, un seul manquant → Complexe (-10) ; les deux → Difficile (-20)', () => {
-    expect(stageExposureDifficulty('pluie', true, false)).toBe('complexe');
-    expect(stageExposureDifficulty('pluie', false, true)).toBe('complexe');
-    expect(stageExposureDifficulty('neige', false, false)).toBe('difficile');
+    expect(diff('pluie', true, false)).toBe('complexe');
+    expect(diff('pluie', false, true)).toBe('complexe');
+    expect(diff('neige', false, false)).toBe('difficile');
   });
-  it('averse (pluie diluvienne) / blizzard : Test TOUJOURS, même manteau + tente (l.73)', () => {
-    expect(stageExposureDifficulty('pluie-diluvienne', true, true)).toBe('intermediaire');
-    expect(stageExposureDifficulty('blizzard', true, true)).toBe('intermediaire');
-    expect(stageExposureDifficulty('blizzard', true, false)).toBe('complexe');
-    expect(stageExposureDifficulty('blizzard', false, false)).toBe('difficile');
+  it('averse (pluie diluvienne) / blizzard : Test TOUJOURS, même manteau + tente', () => {
+    expect(diff('pluie-diluvienne', true, true)).toBe('intermediaire');
+    expect(diff('blizzard', true, true)).toBe('intermediaire');
+    expect(diff('blizzard', true, false)).toBe('complexe');
+    expect(diff('blizzard', false, false)).toBe('difficile');
   });
 });
 

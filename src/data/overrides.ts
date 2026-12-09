@@ -84,6 +84,7 @@ import {
   calendarPhases,
   weather,
   weatherConditions,
+  weatherTemperatures,
   symptoms,
   massBattleStructures,
   massBattleHazards,
@@ -249,7 +250,7 @@ const ARRAYS = {
   gardeRobe,
   // Presets de personnage entier (#3086) : édités au fichier.
   presetsDePersonnage,
-  calendarMonths, calendarIntercalary, calendarWeekdays, calendarPhases, weather, weatherConditions, symptoms,
+  calendarMonths, calendarIntercalary, calendarWeekdays, calendarPhases, weather, weatherConditions, weatherTemperatures, symptoms,
   massBattleStructures, massBattleHazards, massBattleMightModifiers, massBattlePowerEstimate,
   // #168 : catalogue UNIQUE des Activités (interlude/voyage/mer/bataille de masse) exposé au Codex —
   // MÊME référence d'array que le moteur (`ACTIVITIES`, singleton JSON) → l'édition

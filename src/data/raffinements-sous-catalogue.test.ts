@@ -313,6 +313,7 @@ describe('l’enjeu d’un dataset (`catalogStakeSchema`) se lit dans le catalog
     'weather.json': {
       id: 'weather', type: 'weather', label: 'Météo du livre', seasons: [], physicalTestChars: [],
       conditions: [{ id: METEO, label: 'Météo du livre', ...(resistanceTest ? { resistanceTest } : {}) }],
+      temperatures: [],
     },
   });
 

@@ -77,7 +77,7 @@ describe('les champs de donnée qui nomment une Caractéristique refusent le tok
         entries: [{ id: 'fixture-ligne', min: 1, max: 100, label: 'Ligne fixture', test: { test: { characteristic: carac, difficulty: 'accessible' }, onFail: [] } }] }] },
     { nom: 'weather.physicalTestChars', schema: weatherSchema,
       fixture: (carac) => ({ id: 'weather', type: 'weather', label: 'Météo fixture', seasons: saisonsDuCalendrierDeFixture([{ min: 1, max: null, weather: { id: 'beau' } }]), physicalTestChars: [carac],
-        conditions: [] }) },
+        conditions: [], temperatures: [] }) },
     { nom: 'incidents-monture.entries[].mount.riderTest.test.characteristic', schema: incidentsMontureSchema,
       fixture: (carac) => ({ id: 'incidents-fixture', type: 'incidents-monture', label: 'Incidents fixture', die: { n: 1, sides: 100 }, source: SOURCE,
         entries: [{ min: 1, max: 100, id: 'incident-fixture', label: 'Incident fixture', desc: 'Fixture.',

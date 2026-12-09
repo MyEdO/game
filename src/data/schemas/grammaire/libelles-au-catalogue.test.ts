@@ -30,6 +30,7 @@ const meteoDeTest = (label: (id: keyof typeof NOMS_DE_TEST) => string) => ({
   })),
   physicalTestChars: [],
   conditions: [{ id: 'sec', label: 'Météo sec de test' }],
+  temperatures: [],
 });
 
 const CAT = catalogueDeTest({ 'weather.json': meteoDeTest((id) => NOMS_DE_TEST[id]), 'calendarMonths.json': MOIS_DE_FIXTURE });

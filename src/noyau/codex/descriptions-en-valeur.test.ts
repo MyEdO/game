@@ -79,7 +79,7 @@ describe('descriptions du Codex sous le catalogue reçu', () => {
           table: { die, entries: [] },
           seasonMod: { saisons: { printemps: 0, ete: 0, automne: 0, hiver: 0 }, source: SOURCE },
           warmSeaMod: 0, precipitations: [{ id: precipitation, label: pluie, source: SOURCE }],
-          temperatures: [], visibilites: [], vents: [], windTickThreshold: 1, windTicksPerDay: 1,
+          visibilites: [], vents: [], windTickThreshold: 1, windTicksPerDay: 1,
           roseDesVents: { die, entries: [] }, effetDuVentGreementDelta: { arriere: 0, lateral: 0, face: 0 },
           affaler: { difficulty: 'intermediaire', failCritLocation: 'coque', driftPctOfSpeed: 0 },
           encalmine: { currentM: 0, towM: 0, towManDR: 0 },

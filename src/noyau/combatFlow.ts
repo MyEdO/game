@@ -697,7 +697,7 @@ import { sceneIsDark } from './monde/sceneRules';
 import { jourDeVoyageActif, meteoDuLieu } from './meteoDuLieu';
 import {
   weatherCondition, weatherRangedMod, weatherRangedUseless, weatherPowderUseless,
-  weatherLightningNervous, weatherRef, expositionDuTemps, weatherAttackLine,
+  weatherLightningNervous, weatherRef, severiteDExposition, weatherAttackLine,
 } from '../engine/travelStages';
 import type { ExposureSeverity } from '../engine/exposure';
 import { groupeAPoudre, isThrownWeapon, maniementRetenu, weaponGroup } from '../engine/weaponGroup';
@@ -1226,7 +1226,7 @@ export function nuitDispenseeParPleinAir(get: Get<JeuAvecCatalogue>): boolean {
 export function activeExposureSeverity(get: Get<JeuAvecCatalogue>): ExposureSeverity {
   if (nuitDispenseeParPleinAir(get)) return 'clement';
   const { temps } = meteoDuLieu(get());
-  return temps ? expositionDuTemps(temps, get().catalogue) : 'clement';
+  return temps ? severiteDExposition(temps, get().catalogue) : 'clement';
 }
 
 /** Estampille le temps du lieu (`meteoDuLieu`) sur CHAQUE combattant à l'ouverture du combat — SOURCE de

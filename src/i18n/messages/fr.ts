@@ -6271,6 +6271,7 @@ export const fr = {
   'codex.fiche.des': 'dès {v}:{v2}',
   'codex.fiche.meteoDeVoyage': 'Météo de voyage',
   'codex.fiche.conditionsMeteo': 'Conditions météo',
+  'codex.fiche.temperatures': 'Températures',
   'codex.fiche.visibilite': 'Visibilité',
   'codex.fiche.armesADistance': 'Armes à distance',
   'codex.fiche.testsPhysiques': 'Tests physiques',

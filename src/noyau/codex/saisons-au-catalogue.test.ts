@@ -28,6 +28,7 @@ const catalogueSaisonnier = (noms: Record<keyof typeof NOMS_DE_TEST, string>) =>
     })),
     physicalTestChars: [],
     conditions: [{ id: 'sec', label: 'Météo sec de test' }],
+    temperatures: [],
   },
 });
 

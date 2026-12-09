@@ -1094,7 +1094,7 @@ export type ProfilDeVoile = z.output<typeof profilDeVoileSchema>;
  *  qu'un événement impose. MDG 13 l.170 */
 const AXES_DE_LA_METEO_MARINE = {
   precipitations: ref('seaPrecipitation'),
-  temperature: ref('seaTemperature'),
+  temperature: ref('temperature'),
   visibilite: ref('visibilite'),
   vent: ref('seaWind'),
 };
@@ -1106,6 +1106,31 @@ const META_DE_LA_METEO_MARINE = {
 };
 export const meteoMarineSchema = nommerChamps(z.strictObject(AXES_DE_LA_METEO_MARINE), META_DE_LA_METEO_MARINE);
 /** Climat IMPOSÉ : les seuls axes qu'il fixe, un au moins. MDG 15 l.189, l.199, l.248 */
+/** Une température de la météo, commune à la terre et à la mer (`weather.json › temperatures[]`). MDG 13 l.203-225 ;
+ *  EDOC 08 l.90 ; LDB 18 l.328 */
+export const temperatureSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  id: z.string(),
+  label: z.string(),
+  testEveryHours: z.number().optional(),
+  difficulty: difficultySchema.optional(),
+  exposure: z.enum(['chaleur', 'froid']).optional(),
+  litresParJour: z.number().optional(),
+  gatedByRule: ref('regleOptionnelle').optional(),
+  source: sourceRefSchema,
+}), {
+  id: { label: 'Identifiant' },
+  label: { label: 'Libellé' },
+  testEveryHours: { label: 'Périodicité du Test (heures)' },
+  difficulty: { label: 'Difficulté' },
+  exposure: { label: 'Exposition' },
+  litresParJour: { label: 'Litres par jour' },
+  gatedByRule: { label: 'Règle optionnelle requise', hint: 'Présente : l’Exposition de cette température ne se joue que si cette règle optionnelle est active' },
+  source: { label: 'Source' },
+}), {
+  raison: 'une température de la météo, une seule collection pour la terre et la mer : référencée par les conditions de météo et par la table marine (#6655)',
+  ticket: 6498,
+});
+
 export const meteoImposeeSchema = nommerChamps(z.strictObject({
   precipitations: AXES_DE_LA_METEO_MARINE.precipitations.optional(),
   temperature: AXES_DE_LA_METEO_MARINE.temperature.optional(),

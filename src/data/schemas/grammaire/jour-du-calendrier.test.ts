@@ -12,6 +12,7 @@ import { MOIS_DE_FIXTURE, saisonsDuCalendrierDeFixture } from '../../../engine/p
 const meteo = (saisons = saisonsDuCalendrierDeFixture([{ min: 1, max: null, weather: { id: 'beau' } }])) => ({
   id: 'weather', type: 'weather', label: 'Météo de fixture', seasons: saisons, physicalTestChars: [],
   conditions: [{ id: 'beau', label: 'Beau de fixture' }],
+  temperatures: [],
 }) satisfies NonNullable<LivreDeTest['weather.json']>;
 /** Sous les douze mois de fixture de 30 jours, le jour 31 et le mois d'index 12 sont hors calendrier. */
 const cat = catalogueDeTest({ 'calendarMonths.json': MOIS_DE_FIXTURE, 'weather.json': meteo() });

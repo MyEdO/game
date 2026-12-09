@@ -14,14 +14,15 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { validateDataset } from './schemas/validate';
 import { setDataset } from './overrides';
-import { weather, weatherConditions } from './index';
+import { weather, weatherConditions, weatherTemperatures } from './index';
 import { activityById } from '../engine/activities';
 import { totalDuDe } from '../engine/dice';
 import {
   weatherCondition, weatherDie, weatherFromRoll, weatherLightningNervous, weatherMovementWalkOnly,
   weatherPowderUseless, weatherRanges, weatherRangedMod, weatherRangedUseless,
-  weatherResistanceTest, weatherVisibiliteM,
+  weatherResistanceTest, weatherVisibiliteM, temperatureDef,
 } from '../engine/travelStages';
+import { dailyWaterLitres } from '../engine/seaWeather';
 import { saisonSchema } from './schemas/grammaire/valeurs';
 import { t } from '../i18n';
 import { weatherTestMods } from '../engine/weatherTestMod';
@@ -232,5 +233,20 @@ describe('effets météo TERRESTRES en DONNÉE (EDOC 8 « conditions »)', () =>
     expect(weatherRangedMod('sec', cat)).toBe(0);
     expect(weatherRangedMod('beau', cat)).toBe(0);
     expect(weatherTestMods('pluie', 'force', cat).map((l) => l.value)).toEqual([]);
+  });
+});
+
+describe('weather.json › temperatures — la température s’édite par sa route (`weatherTemperatures`)', () => {
+  it('une entrée écrite par la route se lit à la porte (`temperatureDef`) ET au site réel (eau du jour en mer)', () => {
+    const orig = weatherTemperatures.map((t) => structuredClone(t));
+    const ecrite = { id: 'temperature-ecrite', label: 'Température écrite', litresParJour: 7, source: { book: 'livre-meteo-de-test', page: 1 } };
+    try {
+      setDataset('weatherTemperatures', [...orig, ecrite]);
+      expect(temperatureDef(ecrite.id, catalogueDuProcessus())).toMatchObject({ label: 'Température écrite', litresParJour: 7 });
+      expect(dailyWaterLitres(ecrite.id, catalogueDuProcessus())).toBe(7);
+    } finally {
+      setDataset('weatherTemperatures', orig);
+    }
+    expect(() => temperatureDef(ecrite.id, catalogueDuProcessus())).toThrow(/temperature-ecrite/);
   });
 });

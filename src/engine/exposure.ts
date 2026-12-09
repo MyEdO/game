@@ -22,7 +22,7 @@
  * sont maison, réglées par le registre `policy.ts` (`exposition-tests-nuit-difficile` /
  * `exposition-tests-nuit-extreme` / `exposition-tente-annule` / `exposition-dissipation-heures`) — cf.
  * `exposureTestCount`/`exposureShelterFromTent`. La sévérité est celle du temps du lieu
- * (`weather.json › conditions[].exposition`). Pur : mute `c`, renvoie jets + journal.
+ * (`severiteDExposition`, dérivée de `weather.json › conditions[].temperature`). Pur : mute `c`, renvoie jets + journal.
  */
 import { ligneDeTexte, type EntreeDuJournal } from './journal';
 import { CHAR_LABELS, DIFFICULTE_PAR_DEFAUT, type Combatant, type CharKey, type Difficulty, type ItemInstance } from './types';
