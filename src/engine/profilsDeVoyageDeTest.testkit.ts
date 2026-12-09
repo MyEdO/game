@@ -48,14 +48,14 @@ type RangeeDeTable = DocumentDeTable['entries'][number];
 /** Une rangée de table d'Étape de la fixture, sans op par défaut. */
 export type RangeeDEtape = Omit<RangeeDeTable, 'ops'> & { ops?: RangeeDeTable['ops'] };
 /** Les documents des tables d'Étape de la fixture (`tables.json`), au dé `die`, chacune de ses rangées `rangees`. */
-export const tablesDEtapeDeFixture = (die: DocumentDeTable['die'], rangees: (categorie: (typeof CATEGORIES)[number]) => RangeeDEtape[]): DocumentDeTable[] =>
+export const tablesDEtapeDeFixture = (die: NonNullable<DocumentDeTable['die']>, rangees: (categorie: (typeof CATEGORIES)[number]) => RangeeDEtape[]): DocumentDeTable[] =>
   CATEGORIES.map((categorie, i) => ({
-    type: 'tables', id: TABLES_D_ETAPE[i], label: `Rencontres ${categorie}`, source, die, kind: 'rencontre', categorie,
+    type: 'tables', kind: 'tiree', id: TABLES_D_ETAPE[i], label: `Rencontres ${categorie}`, source, die, nature: 'rencontre', categorie,
     enjeu: { key: { dataset: 'voyage', kind: 'etape-rencontre' } }, entries: rangees(categorie).map((rangee) => ({ ops: [], ...rangee })),
   }));
 /** Les documents `tables` de `tables.json`, leurs tables d'Étape de fixture remplacées par celles au dé `die` et aux rangées
  *  `rangees` (`tablesDEtapeDeFixture`). */
-export const avecLesTablesDEtape = (tables: readonly DocumentDeTable[], die: DocumentDeTable['die'], rangees: Parameters<typeof tablesDEtapeDeFixture>[1]): DocumentDeTable[] =>
+export const avecLesTablesDEtape = (tables: readonly DocumentDeTable[], die: NonNullable<DocumentDeTable['die']>, rangees: Parameters<typeof tablesDEtapeDeFixture>[1]): DocumentDeTable[] =>
   [...tables.filter((d) => !TABLES_D_ETAPE.some((id) => id === d.id)), ...tablesDEtapeDeFixture(die, rangees)];
 
 /** Les ops de la guérison complète d'une rangée : toutes les Blessures, tous les Exténué. LDB 51 l.212 ; EDOC 08 l.198 */
@@ -88,7 +88,7 @@ export interface TableDuJourDeFixture { id: IdsParEspace['tables.json']; lieu?: 
  *  LDB 51 l.208 ; CRB 076 l.183 */
 export function avecLesTablesDuJour(cat: Catalogue, tables: readonly TableDuJourDeFixture[], coeur: Coeur): Catalogue {
   const poses: DocumentDeTable[] = tables.map(({ id, lieu, rangee }) => ({
-    type: 'tables', id, label: id, source: { book: 'livre-de-base', page: 263 }, die: { n: 1, sides: 10 }, kind: 'rencontre',
+    type: 'tables', kind: 'tiree', id, label: id, source: { book: 'livre-de-base', page: 263 }, die: { n: 1, sides: 10 }, nature: 'rencontre',
     enjeu: { key: { dataset: 'voyage', kind: 'route-peripetie-table' } }, ...(lieu ? { lieu: { id: lieu } } : {}), entries: [{ ops: [], ...rangee, min: 1, max: 10 }],
   }));
   const { regles, ...fond } = livreDe(cat);

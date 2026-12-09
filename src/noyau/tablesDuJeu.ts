@@ -46,6 +46,7 @@ import { TABLES as trainDeVie } from './trainDeVie';
 import { TABLES as gages } from './gages';
 import { TABLES as travailDesCompagnies } from './travailDesCompagnies';
 import { TABLES as deroute } from './deroute';
+import { TABLES as grappins } from './grappins';
 import { TABLES as sequenceCore } from './sequenceCore';
 import { TABLES as conversation } from './conversation';
 import { TABLES as horloge } from './horloge';
@@ -105,7 +106,7 @@ function assembler() {
     tablesTirables: disjointes('tablesTirables', combatFlow.tablesTirables),
     famillesTirables: [...rencontresDeVoyage.famillesTirables, ...travelFlow.famillesTirables, ...seaVoyageFlow.famillesTirables, ...tavernFlow.famillesTirables,
       ...corruptionFlow.famillesTirables, ...combatFlow.famillesTirables, ...sites.famillesTirables, ...interludeFlow.famillesTirables, ...combatEffects.famillesTirables, ...creationEnCours.famillesTirables],
-    crochetsDeCombat: uniques('crochetsDeCombat', [...roundHooks.crochetsDeCombat, ...gages.crochetsDeCombat, ...deroute.crochetsDeCombat]),
+    crochetsDeCombat: uniques('crochetsDeCombat', [...roundHooks.crochetsDeCombat, ...gages.crochetsDeCombat, ...deroute.crochetsDeCombat, ...grappins.crochetsDeCombat]),
     modificateursDeTouche: uniques('modificateursDeTouche', hitModifiers.modificateursDeTouche),
     clotures,
     lancerLeSort: combatFlow.lancerLeSort,

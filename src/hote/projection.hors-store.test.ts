@@ -306,7 +306,7 @@ describe('projection du temps, du voyage et de la carte', () => {
     const ambiant = ouvrirLeBanc();
     const cat = ambiant.getState().catalogue;
     const tables = cat['tables.json']!;
-    const document = garanti(tables.find((t) => t.kind === 'rencontre'), 'tables.json', 'table de rencontre');
+    const document = garanti(tables.filter((t) => t.kind === 'tiree').find((t) => t.nature === 'rencontre'), 'tables.json', 'table de rencontre');
     const rencontre = document.entries[0];
     const evenement = {
       source: { table: document.id, id: garanti(rencontre.id, document.id, 'id de rangée') }, title: garanti(rencontre.label, document.id, 'libellé de rangée'),

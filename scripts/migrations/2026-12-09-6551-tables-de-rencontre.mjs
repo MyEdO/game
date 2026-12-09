@@ -1,5 +1,6 @@
 /**
- * Migration #6551 — les tables de rencontre de voyage deviennent des documents de `tables.json` (`kind: 'rencontre'`).
+ * Migration #6551 — les tables de rencontre de voyage deviennent des documents de `tables.json` tirées (`kind: 'tiree'`)
+ * de nature `rencontre` (`nature: 'rencontre'`).
  *
  * GESTES :
  * - `rencontres-edoc.json` (EDOC 08 l.182-233) : ses trois tables entrent dans `tables.json` (`rencontres-positives`,
@@ -31,7 +32,7 @@ import { existsSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs';
-import { cellRefFor, estErreur, normText, tablesDeLaLigne, unitesDeLAdresse } from '../../src/data/schemas/source/decoupe.ts';
+import { cellRefFor, estErreur, memeTexte, tablesDeLaLigne, unitesDeLAdresse } from '../../src/data/schemas/source/decoupe.ts';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -72,8 +73,8 @@ function caseDuLivre(book, ch, sec, row, col, titre) {
   const tables = tablesDeLaLigne(section, row).filter((t) => titre === undefined || t.table.titre === titre);
   if (tables.length !== 1) { erreurs.push(`${book} ${ch} › ${sec} › ${row} : ${tables.length} table(s) portent la rangée`); return undefined; }
   const [{ table, cle }] = tables;
-  const ligne = table.rows.find((r) => normText(r[0] ?? '') === normText(row));
-  const colonne = table.headers.findIndex((h) => normText(h) === normText(col));
+  const ligne = table.rows.find((r) => memeTexte(r[0] ?? '', row));
+  const colonne = table.headers.findIndex((h) => memeTexte(h, col));
   const fragment = ligne && colonne >= 0 ? cellRefFor(chapitre, { sec, secOcc: section.occ, table: cle, headers: table.headers, row: ligne, col: colonne }) : null;
   if (!fragment) { erreurs.push(`${book} ${ch} › ${sec} › ${row} × ${col} : case sans adresse`); return undefined; }
   const descRef = { book, ch, parts: [fragment] };
@@ -105,9 +106,9 @@ const pad = (n) => (n === 100 ? '00' : String(n).padStart(2, '0'));
 const tablesEdoc = Object.entries(edoc.tables).map(([categorie, rangees]) => {
   const ligneDuLivre = (r) => (categorie === 'positives' ? `${pad(r.min)}-${pad(r.max)}` : `${r.min}-${r.max === 100 ? '00' : r.max}`);
   return {
-    id: `rencontres-${categorie}`, type: 'tables', label: LIBELLES_EDOC[categorie],
+    id: `rencontres-${categorie}`, type: 'tables', kind: 'tiree', label: LIBELLES_EDOC[categorie],
     source: { book: 'ennemi-dans-l-ombre-compagnon', page: FOLIOS_EDOC[categorie], note: `EDOC 08 l.${LIGNES_EDOC[categorie]}` },
-    die: edoc.die, enjeu: { key: { dataset: 'voyage', kind: 'etape-rencontre' } }, kind: 'rencontre', categorie,
+    die: edoc.die, enjeu: { key: { dataset: 'voyage', kind: 'etape-rencontre' } }, nature: 'rencontre', categorie,
     entries: rangees.map((r) => {
       const inconnus = Object.keys(r).filter((k) => !['min', 'max', 'id', 'label', 'desc', 'consequence', 'stageOutcome'].includes(k));
       if (inconnus.length) erreurs.push(`${EDOC} › ${r.id} : champs inconnus ${inconnus.join(', ')}`);
@@ -146,8 +147,8 @@ const PAR_KIND = {
   }),
 };
 const tablePeripeties = {
-  id: 'peripeties', type: 'tables', label: peripeties.label, source: peripeties.source, die: peripeties.die,
-  enjeu: { key: { dataset: 'voyage', kind: 'route-peripetie-table' } }, kind: 'rencontre',
+  id: 'peripeties', type: 'tables', kind: 'tiree', label: peripeties.label, source: peripeties.source, die: peripeties.die,
+  enjeu: { key: { dataset: 'voyage', kind: 'route-peripetie-table' } }, nature: 'rencontre',
   entries: peripeties.entries.map((r) => {
     const forme = PAR_KIND[r.kind];
     if (!forme) { erreurs.push(`${PERIPETIES} › ${r.id} : kind « ${r.kind} » inconnu`); return undefined; }
@@ -171,7 +172,7 @@ const RENVOIS = {
  *  `[clé de ligne, min, max, id, libellé]`, chacune adressée à sa case `col`. */
 function tableDuLivre({ book, ch, col, die: deDuChapitre, enjeu }, { id, label, page, note, sec, titre, die = deDuChapitre, lieu, rangees }) {
   return {
-    id, type: 'tables', label, source: { book, page, note }, die, enjeu: { key: { dataset: 'voyage', kind: enjeu } }, kind: 'rencontre',
+    id, type: 'tables', kind: 'tiree', label, source: { book, page, note }, die, enjeu: { key: { dataset: 'voyage', kind: enjeu } }, nature: 'rencontre',
     ...(lieu ? { lieu: { id: lieu } } : {}),
     entries: rangees.map(([row, min, max, rid, libelle]) => ({ min, max, id: rid, label: libelle, descRef: caseDuLivre(book, ch, sec, row, col, titre), ops: RENVOIS[rid] ?? [] })),
   };

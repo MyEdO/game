@@ -37,7 +37,7 @@ function enRoute(avecContagion = false) {
   s = jouer(departDeLaCarte(s.vue, 'r-grandroute').valeurs[0].jeu);
   const depart = s.vue.projection.fenetre;
   expect(depart?.etape?.genre, 'le départ s’arrête d’abord au Test d’Orientation du groupe, un Test de scène (EDOC 8 l.27)').toBe('jetDeTestDeScene');
-  expect(depart?.gestes.some((g) => g.verbe === 'jetRegler' && g.reglage === 'testeur'), 'le groupe y désigne qui tente').toBe(true);
+  expect(depart?.gestes.some((g) => g.verbe === 'jetRegler' && g.reglage === 'participants'), 'le groupe y choisit qui participe').toBe(true);
   for (let pas = 0; s.vue.disposition !== 'voyage'; pas++) {
     expect(pas, 'le Test d’Orientation se joue en deux gestes').toBeLessThan(2);
     s = jouer((geste(s, 'Lancer') ?? geste(s, 'Appliquer'))!.jeu);

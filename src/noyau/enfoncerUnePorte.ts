@@ -1,12 +1,11 @@
 /** Enfoncer une porte à plusieurs (EDO 11 l.89-95) : le Test que chaque héros jette, ses dégâts et le
  *  bilan d'un Round. Lus par le résolveur (`FLOWS.enfoncerLaPorte`), par la clôture du Round (`jetValider('enfoncerLaPorte')`),
- *  par le choix de l'arme (réglage `enfoncerLaPorte.arme`) et par la fenêtre (`ForceDoorModal`). PUR. */
+ *  par le choix de l'arme (réglage `enfoncerLaPorte.arme`) et par la fenêtre (`ForceDoorModal`). Ses dégâts :
+ *  `degatsDEnfoncement` (`engine/woundsCalc.ts`). PUR. */
 import type { Combatant, Weapon } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { testValue, type TestDesigne } from '../engine/skills';
 import { attackTestOf } from '../engine/combat';
-import { effectiveWeaponDamage } from '../engine/weaponDamage';
-import { bonusDeForce, forceDuPorteur } from '../engine/characteristics';
 import type { ForceDoorParticipant, PendingForceDoor } from './pendings';
 
 /** EDO 11 l.93. */
@@ -31,12 +30,6 @@ export function testDEnfoncement(actor: Combatant, arme: Weapon | undefined, cat
 export function valeurDEnfoncement(actor: Combatant, arme: Weapon | undefined, cat: Catalogue): number {
   const t = testDEnfoncement(actor, arme, cat);
   return testValue(actor, t, undefined, cat);
-}
-
-/** Dégâts infligés à la porte au DR `sl` — EDO 11 l.93-95 ; décision de l'orchestrateur (2026-11-03,
- *  #3059) : avec une arme, ⌊dégâts de l'arme ÷ 2⌋ au lieu du Bonus de Force. */
-export function degatsDEnfoncement(actor: Combatant, arme: Weapon | undefined, sl: number, doorBE: number): number {
-  return Math.max(0, sl + (arme ? Math.floor(effectiveWeaponDamage(arme, forceDuPorteur(actor)) / 2) : bonusDeForce(actor)) - doorBE);
 }
 
 /** Bilan d'un Round d'enfoncement — EDO 11 l.89-95. `complet` : tous les héros ont frappé. */

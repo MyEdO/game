@@ -77,7 +77,7 @@ import {
   type PoseDe,
   lignesDeLApplier,
 } from './cascade.testkit';
-import { skillBaseValue, testValue, soutienDetail } from '../engine/skills';
+import { skillBaseValue, testValue } from '../engine/skills';
 import { lignesDe } from '../engine/modLine.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { ligneAllureForcee } from '../engine/vehicle';
@@ -843,7 +843,7 @@ describe('Péripétie terrestre — base NUE + Soutien NOMMÉ, cible invariante 
     const nue = skillBaseValue(lead, { skill: { id: 'survie-en-exterieur' } });
     const jetee = testValue(lead, { skill: { id: 'survie-en-exterieur' } });
     expect(jetee, 'l’État mord le jet, pas le Niveau de Compétence').toBeLessThan(nue);
-    const soutien = soutienDetail(get().party, lead, { skill: { id: 'survie-en-exterieur' } });
+    const soutien = testeurDOffice({ membres: get().party, impose: lead }, { skill: { id: 'survie-en-exterieur' } }, 'horsHote')!.support;
     expect(soutien.bonus, 'le camarade éligible soutient (l.195)').toBeGreaterThan(0);
 
     const st = peripetieTestee('peripetie-ereintante');
@@ -900,7 +900,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
     ouvreJournee();
     const st = () => get().pendingCascade!.participants.find((s) => s.kind === 'rythmeForceATerre')!;
     expect(st().actorId, 'le plus fort est proposé').toBe('lead');
-    get().jetRegler('cascade', 'testeur', 'aide', st().id);
+    get().jetRegler('cascade', 'participants', ['aide'], st().id);
     expect(st().actorId).toBe('aide');
     const designe = st();
     const reussi = { ...designe, result: { roll: 5, target: designe.target!, sl: 3, success: true } } as typeof designe;
@@ -1861,7 +1861,7 @@ describe('#3935 — la route de terre se joue sous les ordres du trajet', () => 
   });
 
   for (const [nom, peripetie, skill] of [['éreintant', PERIPETIE_EREINTANTE, 'survie-en-exterieur'], ['attaqués', PERIPETIE_ATTAQUE, 'perception']] as const) {
-    it(`péripétie ${nom} : le Test de ${skill} passe par la porte du testeur, sans étape de choix (LDB 51 l.215-221)`, () => {
+    it(`péripétie ${nom} : le Test de ${skill} passe par la porte des participants, sans étape de choix (LDB 51 l.215-221)`, () => {
       seedBattleRng(2);
       const membre = (id: string, advances: number) => hero({ id, label: id, skills: [{ id: 'survie-en-exterieur', characteristic: 'intelligence', advances }, { id: 'perception', characteristic: 'initiative', advances }] });
       setup(map({ perilDie: 8 }), [membre('faible', 0), membre('fort', 60)]);
@@ -1878,7 +1878,7 @@ describe('#3935 — la route de terre se joue sous les ordres du trajet', () => 
       expect(genres.some((k) => /choix|AuChoix|testeur/i.test(k)), 'aucune étape de choix dédiée').toBe(false);
       expect(get().pendingTest?.sujet.skill?.id).toBe(skill);
       expect(get().pendingTest?.actorId, 'le plus fort proposé').toBe('fort');
-      get().jetRegler('test', 'testeur', 'faible');
+      get().jetRegler('test', 'participants', ['faible']);
       expect(get().pendingTest?.actorId, 'le joueur désigne par la porte').toBe('faible');
     });
   }

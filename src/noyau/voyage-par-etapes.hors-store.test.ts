@@ -325,13 +325,13 @@ describe('le Test d’Orientation au départ change le nombre d’Étapes ; EDOC
     });
   }
 
-  it('le meilleur est proposé ; le groupe désigne Hilda par le réglage `testeur`, et c’est elle qui jette', () => {
+  it('le meilleur est proposé ; Hilda seule participe (réglage `participants`), et c’est elle qui jette', () => {
     poser(enEtapes(3), true, {}, ORIENTATION_INTERMEDIAIRE);
     banc.setState({ party: [hilda(), otto()] });
     partir();
     const test = jusquAuTestDOrientation();
     expect([test.actorId, candidatsDuTest(get()).map((c) => c.id)], 'prémisse : Otto proposé, Hilda candidate').toEqual(['o', ['h', 'o']]);
-    get().jetRegler('test', 'testeur', 'h');
+    get().jetRegler('test', 'participants', ['h']);
     expect(get().pendingTest?.actorId).toBe('h');
     // Au d100 de 50, Otto (70, soutenu) réussirait ; Hilda (30) échoue. LDB 12 l.189
     jeterLeTest(50);

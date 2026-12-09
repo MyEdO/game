@@ -14,6 +14,7 @@ import {
   cleDeDe,
   demandesDeDesDuMonde,
   estOpDeLaBete,
+  estOpDeLEntreprise,
   estOpDeLaBourseDuGroupe,
   estOpDePx,
   estOpDIntermede,
@@ -32,6 +33,7 @@ import {
   type DemandeDe,
   type GameOp,
   type NomDOpDuTrajet,
+  type OpDeLEntreprise,
   type OpDesLieux,
   type OpDuTrajet,
 } from '../engine/ops';
@@ -41,16 +43,17 @@ import { betesEnSelle } from '../engine/mountTravel';
 import { catalogueDu } from '../engine/catalogueDu';
 import { possessionLabel, type Possession } from '../engine/possession';
 import { dataLabel } from '../data/schemas/dataLabel';
+import type { PlayerText } from '../i18n/playerText';
 import { detruireLaPossession } from './possessionsFlow';
 import { entreeDeBetePerdue } from './incidentsDeBetes';
-import { toBrass } from '../engine/money';
-import { mouvementDeLaBourseDuGroupe, payerEnObjets, porteursDeLaCotisation } from './bourseFlow';
+import { fromBrass, toBrass } from '../engine/money';
+import { creditBourse, mouvementDeLaBourseDuGroupe, payerEnObjets, porteursDeLaCotisation } from './bourseFlow';
 import { alterLeMarche } from './portFlow';
 import { jouerLOpDIntermede, refusDeLOpDIntermede } from './opsDIntermede';
 import { jouerLOpDeLaBete } from './incidentsDeBetes';
 import { applyEffects, jouerFlowEntier, ouvrirLeDeDuMonde, runFlow } from './combatEffects';
 import { priestCult } from '../engine/magic';
-import { nomDe } from '../engine/nom';
+import { nomDe, nomOuAbsence } from '../engine/nom';
 import { valeurSansTirage, type Referent } from '../engine/formule';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -65,7 +68,23 @@ import {
   refusDEchangerDuRavitaillement,
   refusDeLEtatDuLieu,
 } from './etatsDesLieux';
-import { choixDesDestructions, detruireDesStructures, ravitaillementEnPlus } from './developpement';
+import { choixDesDestructions, detruireDesStructures, detruireLesEtablissements, niveauDe, perdreUnNiveau, ravitaillementEnPlus } from './developpement';
+import {
+  avecLEntreprise, coutDeReference, ecrireLesEntreprises, entrepriseAuModDeGain, entrepriseAvecReleve, entrepriseAvecSuite, entrepriseCedee,
+  entrepriseDe, entrepriseDesendettee, entrepriseDuHeros, entrepriseInnovante, entrepriseMajoree, entrepriseMultipliee, entrepriseSansSuites,
+  entrepriseSuspendue, sorteDeLEntreprise, sourcesDeLEntreprise, sourcesDuNiveauSuivant, type BorneDeLaPeriode, type Entreprise,
+} from './entreprises';
+import { rabaisserLaFaveur } from './favorFlow';
+import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { refLabel } from '../data/schemas/catalogue/libelles';
+import { jouerLaRangee } from './rangeesDeTable';
+import { choiceStep } from './rollSeam';
+import { pushStep } from './cascade';
+import type { CascadeStep } from './pendings';
+import { voiesDeGain } from './verdictsDInterlude';
+import { parseRefKey, refKey } from '../engine/careerSlots';
+import { statusMeets } from '../engine/social';
 import { sinistrerLesCoques } from './possessionsFlow';
 import { findTableEntry } from '../engine/tables';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
@@ -240,6 +259,7 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
   if (estOpDeTirageDeDivinite(o)) return jouerLeTirageDeDivinite(get, set, o, ctx);
   if (o.op === 'parChance') return jouerParChance(get, set, o, ctx);
   if (estOpDeLaBete(o)) return jouerLOpDeLaBete(get, set, o, ctx.heros(), ctx.source, ctx.bete);
+  if (estOpDeLEntreprise(o)) return ctx.heros().flatMap((id) => jouerLOpDeLEntreprise(get, set, o, id, ctx));
   if (estOpDIntermede(o)) return jouerLOpDIntermede(get, set, o, ctx.heros(), ctx.source);
   if (estOpDePx(o)) return crediterLesPx(get, set, ctx.heros(), (h) => resolveFormula(o.amount, referentAuGroupe(get(), h), ctx.rng), sourceDuLot({ label: ctx.label }));
   if (estOpDuMarche(o)) {
@@ -258,6 +278,205 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
   return porteurs.flatMap((heros) => Object.prototype.hasOwnProperty.call(allocation, heros.id)
     ? [entreeDeFait(heros, faitDArgent(heros, Math.sign(montant) * toBrass(allocation[heros.id])), sourceDuLot({ label: ctx.label }))]
     : []);
+}
+
+/** L'op `o` sur l'Entreprise du héros `heroId` (`entrepriseDuHeros`) : sa dette (intérêt majoré ou multiplié, Faveur due à
+ *  son créancier, saisie, réduction, vente à un autre créancier), son niveau perdu ou suspendu, son rachat, l'Événement de sa
+ *  sorte, le Statut de ses Sources, une Source inventée, le modificateur de ses Tests de gain, les suites de ses
+ *  Événements, une Faveur rabaissée ; rend les entrées du journal qui le disent, aucune sans Entreprise, ou sans dette pour
+ *  une op de la dette. ADE3 07 l.27-29 ; ADE3 09 ; ADE3 10-19 */
+function jouerLOpDeLEntreprise(get: Get, set: Set, o: OpDeLEntreprise, heroId: string, ctx: ContexteDuMonde): EntreeDuJournal[] {
+  const ref = entrepriseDuHeros(get(), heroId);
+  const e = ref && entrepriseDe(get(), ref);
+  if (!ref || !e) return [];
+  const dette = e.dette;
+  const sorte = sorteDeLEntreprise(get(), ref);
+  const entree = (detail: Parameters<typeof entreeDeDonnee>[1]) => [entreeDeDonnee({ category: 'lieuxServices', id: sorte }, detail)];
+  const ecrire = (f: (x: Entreprise) => Entreprise) => ecrireLesEntreprises(get, set, (es) => avecLEntreprise(es, ref, f));
+  switch (o.op) {
+    case 'interetMajore':
+      if (!dette) return [];
+      ecrire((x) => entrepriseMajoree(x, o.facteur));
+      return entree({ nature: 'interetMajore', facteur: o.facteur, creancier: dette.creancier });
+    case 'faveurAuCreancier':
+      if (dette) get().accorderLaFaveur(heroId, o.level, dette.creancier, t('favor.creancier.desc', { creancier: dette.creancier }), 'due');
+      return [];
+    case 'entrepriseSaisie':
+      if (!dette) return [];
+      detruireLesEtablissements(get, set, ref.lieu, [garanti(ref.etablissement, ref.lieu, 'établissement de l’Entreprise')]);
+      return entree({ nature: 'entrepriseSaisie', creancier: dette.creancier });
+    case 'interetMultiplie':
+      if (!dette) return [];
+      ecrire((x) => entrepriseMultipliee(x, o.facteur));
+      return entree({ nature: 'interetMultiplie', facteur: o.facteur, creancier: dette.creancier });
+    case 'niveauPerdu':
+      if (o.suspenduSousDette && dette) {
+        ecrire(entrepriseSuspendue);
+        return entree({ nature: 'niveauPerdu', suspendu: true });
+      }
+      if (niveauDe(get(), ref) <= 0) return [];
+      perdreUnNiveau(get, set, ref);
+      return entree({ nature: 'niveauPerdu', suspendu: false });
+    case 'detteReduite': {
+      if (!dette) return [];
+      const montant = Math.ceil((dette.montant * o.pct) / 100);
+      ecrire((x) => entrepriseDesendettee(x, montant));
+      return entree({ nature: 'detteReduite', montant, reste: entrepriseDe(get(), ref)?.dette?.montant ?? 0 });
+    }
+    case 'entrepriseRachetee': return racheterLEntreprise(get, set, ref, e, entree);
+    case 'creancierChange': return dette ? lignesOuDe(set, o, ctx, cederLaDette(get, set, ref, sorte, dette.creancier, ctx.des, entree)) : [];
+    case 'evenementDeLaSorte': {
+      const rangee = entreeDe('lieuxServices', sorte, catalogueDu(get()))?.evenements?.[o.rang - 1];
+      const hero = get().party.find((h) => h.id === heroId);
+      return rangee && hero ? jouerLaRangee(get, set, rangee, [hero], 'chaqueHeros') : [];
+    }
+    case 'statutDeSource': {
+      if (o.sourceVisee === 'auChoix') return choisirUneSource(get, set, ref, heroId, o);
+      const source = o.sourceVisee?.id;
+      ecrire((x) => entrepriseAvecReleve(x, { ...(source ? { source } : {}), standing: o.standing, jusqua: o.jusqua }));
+      const label = source && sourcesDeLEntreprise(get(), ref).find((x) => x.id === source)?.label;
+      return entree({ nature: 'statutDeSource', ...(label ? { source: dataLabel(label) } : {}), standing: o.standing });
+    }
+    case 'sourceInventee':
+      if (o.source) {
+        const source = structuredClone(o.source); // #2097
+        ecrire((x) => entrepriseInnovante(x, { ...source, jusqua: o.jusqua }));
+        return entree({ nature: 'sourceInventee', source: dataLabel(source.label) });
+      }
+      return o.deNiveauSuivant ? choisirUneSourceDuNiveauSuivant(get, set, ref, heroId, o.jusqua) : choisirUneInnovation(get, set, ref, heroId);
+    case 'suiteDEvenement':
+      ecrire((x) => entrepriseAvecSuite(x, o.apres ? { rangee: o.rangee, apres: o.apres.id } : { rangee: o.rangee, heroId, quand: 'interludeSuivant', ...(o.duTireur ? { duTireur: true } : {}) }));
+      return [];
+    case 'suiteLevee': {
+      const rangee = garanti(ctx.source, o.op, 'rangée de la suite');
+      ecrire((x) => entrepriseSansSuites(x, (suite) => suite.rangee === rangee));
+      return [];
+    }
+    case 'faveurRabaissee': return choisirUneFaveur(get, set, heroId, Object.keys(e.investi), dette?.creancier);
+    case 'modDeGain':
+      ecrire((x) => entrepriseAuModDeGain(x, { mod: o.mod, rangee: garanti(ctx.source, o.op, 'rangée du modificateur de gain') }));
+      return entree({ nature: 'modDeGain', mod: o.mod });
+  }
+}
+
+/** Le genre de l'étape où le héros choisit ce que vise une op de son Entreprise : la Source dont `statutDeSource` change le
+ *  Statut, la Compétence de gain de la Source qu'invente `sourceInventee` ou la Source du niveau suivant qu'elle lui
+ *  ouvre, la Faveur que `faveurRabaissee` rabaisse ; son applier (`noyau/interludeFlow.ts`) est
+ *  `appliquerLeChoixDeLEntreprise`. */
+const CHOIX_DE_L_ENTREPRISE = 'choixDeLEntreprise' as const;
+
+/** L'étape où le héros `heroId` choisit parmi `options` (la première par défaut), poussée dans la séquence de l'interlude,
+ *  `meta` portant ce que l'applier écrit. Sans option, aucune. */
+function pousserLeChoixDeLEntreprise(set: Set, heroId: string, label: PlayerText, options: { key: string; label: PlayerText }[], meta: NonNullable<CascadeStep['meta']>): [] {
+  const step = options.length ? choiceStep({
+    id: `${CHOIX_DE_L_ENTREPRISE}-${heroId}`, kind: CHOIX_DE_L_ENTREPRISE, actorId: heroId, icon: 'ressource/bourse', label, options, defaultChoice: options[0].key, meta,
+  }) : undefined;
+  if (step) pushStep(set, step, 'interlude');
+  return [];
+}
+
+/** Le choix, par le héros `heroId`, de la Source de l'Entreprise de l'établissement `ref` dont l'op `o` change le Statut.
+ *  ADE3 09 l.107, l.127 */
+function choisirUneSource(get: Get, set: Set, ref: RefDeLieu, heroId: string, o: Extract<OpDeLEntreprise, { op: 'statutDeSource' }>): [] {
+  const options = sourcesDeLEntreprise(get(), ref).map((x) => ({ key: x.id, label: dataLabel(x.label) }));
+  return pousserLeChoixDeLEntreprise(set, heroId, t('entreprise.choisirSource'), options, { standing: o.standing, jusqua: o.jusqua });
+}
+
+/** Le choix, par le héros `heroId`, de la Compétence de gain de la Source qu'invente l'Entreprise de l'établissement
+ *  `ref` : l'une des siennes (`voiesDeGain`) qu'aucune de ses Sources n'emploie. ADE3 09 l.123 ; valeur maison (M25, #5481) */
+function choisirUneInnovation(get: Get, set: Set, ref: RefDeLieu, heroId: string): [] {
+  const hero = get().party.find((h) => h.id === heroId);
+  const employees = new Set(sourcesDeLEntreprise(get(), ref).flatMap((x) => x.tests.flatMap((test) => (test.skill ? [test.skill.id] : []))));
+  const cat = catalogueDu(get());
+  const options = (hero ? voiesDeGain(hero, cat) : []).flatMap((v) => (v.skill && !employees.has(v.skill.id)
+    ? [{ key: refKey(v.skill.id, v.skill.spec), label: dataLabel(refLabel('skills', v.skill, undefined, cat)) }] : []));
+  return pousserLeChoixDeLEntreprise(set, heroId, t('entreprise.choisirCompetence'), options, { inventee: true });
+}
+
+/** Le choix, par le héros `heroId`, de la Source du niveau suivant de l'Entreprise de l'établissement `ref`
+ *  (`sourcesDuNiveauSuivant`) qu'elle lui ouvre jusqu'à `jusqua`. ADE3 17 l.37 */
+function choisirUneSourceDuNiveauSuivant(get: Get, set: Set, ref: RefDeLieu, heroId: string, jusqua: BorneDeLaPeriode | undefined): [] {
+  const options = sourcesDuNiveauSuivant(get(), ref, heroId).map((x) => ({ key: x.id, label: dataLabel(x.label) }));
+  return pousserLeChoixDeLEntreprise(set, heroId, t('entreprise.choisirSource'), options, { niveauSuivant: true, ...(jusqua ? { jusqua } : {}) });
+}
+
+/** Le choix, par le héros `heroId`, de la Faveur qu'il rabaisse (`rabaisserLaFaveur`) : l'une de celles qu'il doit, ou que
+ *  doit au créancier `creancier` de la dette de son Entreprise l'un de ses `investisseurs` ; la seule, sans choix.
+ *  ADE3 16 l.31 */
+function choisirUneFaveur(get: Get, set: Set, heroId: string, investisseurs: readonly string[], creancier: string | undefined): EntreeDuJournal[] {
+  const faveurs = (get().favors ?? []).filter((f) => f.sens === 'due' && (f.heroId === heroId || (creancier !== undefined && f.owedTo === creancier && investisseurs.includes(f.heroId))));
+  if (faveurs.length === 1) return [rabaisserLaFaveur(get, set, faveurs[0].id)];
+  const options = faveurs.map((f) => ({ key: f.id, label: t('entreprise.optionFaveur', { name: nomOuAbsence(get().party.find((h) => h.id === f.heroId), 'heros', f.heroId), level: f.level, owedTo: f.owedTo }) }));
+  return pousserLeChoixDeLEntreprise(set, heroId, t('entreprise.choisirFaveur'), options, { faveur: true });
+}
+
+/** Ce qu'écrit le choix de l'étape `step` du héros `heroId` (`CHOIX_DE_L_ENTREPRISE`) : la Faveur choisie rabaissée ; la
+ *  Source du niveau suivant choisie, ouverte à lui seul ; le Statut de la Source choisie changé ; ou la Source inventée
+ *  sur la Compétence choisie, au Statut de la deuxième plus haute de ses Sources (la sienne s'il n'en a qu'une).
+ *  ADE3 09 l.107, l.123, l.127 ; ADE3 16 l.31 ; ADE3 17 l.37 ; valeur maison (M25, #5481) */
+export function appliquerLeChoixDeLEntreprise(get: Get, set: Set, step: Pick<CascadeStep, 'chosen' | 'meta'>, heroId: string): EntreeDuJournal[] {
+  const ref = entrepriseDuHeros(get(), heroId);
+  const chosen = step.chosen;
+  if (chosen === undefined) return [];
+  if (step.meta?.faveur) return [rabaisserLaFaveur(get, set, chosen)];
+  if (!ref) return [];
+  const sorte = sorteDeLEntreprise(get(), ref);
+  const entree = (detail: Parameters<typeof entreeDeDonnee>[1]) => [entreeDeDonnee({ category: 'lieuxServices', id: sorte }, detail)];
+  const sources = sourcesDeLEntreprise(get(), ref);
+  if (step.meta?.niveauSuivant) {
+    const source = garanti(sourcesDuNiveauSuivant(get(), ref, heroId).find((x) => x.id === chosen), chosen, 'Source du niveau suivant');
+    const jusqua = step.meta.jusqua === 'aventure' ? 'aventure' : 'cloture';
+    ecrireLesEntreprises(get, set, (es) => avecLEntreprise(es, ref, (x) => entrepriseInnovante(x, { ...structuredClone({ id: source.id, label: source.label, tests: source.tests, statut: source.statut }), jusqua, heroId }))); // #2097
+    return entree({ nature: 'sourceInventee', source: dataLabel(source.label) });
+  }
+  if (step.meta?.inventee) {
+    const [premiere, deuxieme] = [...sources].sort((a, b) => (statusMeets(a.statut, b.statut) ? (statusMeets(b.statut, a.statut) ? 0 : -1) : 1));
+    const statut = (deuxieme ?? premiere)?.statut;
+    if (!statut) return [];
+    const { id, spec } = parseRefKey(chosen);
+    const inventees = entrepriseDe(get(), ref)?.sourcesInventees ?? [];
+    ecrireLesEntreprises(get, set, (es) => avecLEntreprise(es, ref, (x) => entrepriseInnovante(x, { id: `innovation-${inventees.length + 1}`, tests: [{ skill: { id, ...(spec ? { spec } : {}) } }], statut: { ...statut } })));
+    const inventee = sourcesDeLEntreprise(get(), ref);
+    return entree({ nature: 'sourceInventee', source: dataLabel(inventee[inventee.length - 1].label) });
+  }
+  const standing = Number(step.meta?.standing);
+  const jusqua = step.meta?.jusqua === 'aventure' || step.meta?.jusqua === 'durable' ? step.meta.jusqua : 'cloture';
+  ecrireLesEntreprises(get, set, (es) => avecLEntreprise(es, ref, (x) => entrepriseAvecReleve(x, { source: chosen, standing, jusqua })));
+  return entree({ nature: 'statutDeSource', source: dataLabel(sources.find((x) => x.id === chosen)?.label, chosen), standing });
+}
+
+/** L'Entreprise de l'établissement `ref` rachetée : le double de son coût de référence (`coutDeReference`) crédité à ses
+ *  investisseurs vivants du groupe au prorata de leur `investi` (à parts égales s'ils n'ont rien investi), l'arrondi au
+ *  premier ; puis l'établissement retiré avec sa dette (`detruireLesEtablissements`). ADE3 09 l.139 ; valeur maison (M26,
+ *  #5481) */
+function racheterLEntreprise(get: Get, set: Set, ref: RefDeLieu, e: Entreprise, entree: (detail: Parameters<typeof entreeDeDonnee>[1]) => EntreeDuJournal[]): EntreeDuJournal[] {
+  const montant = 2 * coutDeReference(get(), ref);
+  const vivants = Object.keys(e.investi).filter((id) => get().party.some((h) => h.id === id && !h.dead));
+  const total = vivants.reduce((n, id) => n + e.investi[id], 0);
+  const parts = vivants.map((id) => Math.floor(total > 0 ? (montant * e.investi[id]) / total : montant / vivants.length));
+  const reste = montant - parts.reduce((n, x) => n + x, 0);
+  const faits = vivants.flatMap((id, i) => {
+    const part = parts[i] + (i === 0 ? reste : 0);
+    const hero = get().party.find((h) => h.id === id)!;
+    if (part > 0) creditBourse(get, set, id, fromBrass(part));
+    return part > 0 ? [entreeDeFait(hero, faitDArgent(hero, part))] : [];
+  });
+  detruireLesEtablissements(get, set, ref.lieu, [garanti(ref.etablissement, ref.lieu, 'établissement de l’Entreprise')]);
+  return [...entree({ nature: 'entrepriseRachetee', montant }), ...faits];
+}
+
+/** La dette de l'Entreprise de l'établissement `ref`, due à `ancien`, vendue à un autre créancier de sa sorte (`creanciers`),
+ *  le seul, ou tiré au dé posé (`cleDeDe(0, 'creancier')`) ; la demande du dé tant qu'il n'est pas tombé ; sans autre
+ *  créancier, rien. ADE3 09 l.63 ; valeur maison (M24, #5481) */
+function cederLaDette(get: Get, set: Set, ref: RefDeLieu, sorte: string, ancien: string, des: ReadonlyMap<string, number> | undefined, entree: (detail: Parameters<typeof entreeDeDonnee>[1]) => EntreeDuJournal[]): EntreeDuJournal[] | DemandeDe {
+  const autres = (entreeDe('lieuxServices', sorte, catalogueDu(get()))?.creanciers ?? []).filter((c) => c !== ancien);
+  if (!autres.length) return [];
+  const cle = cleDeDe(0, 'creancier');
+  const tire = autres.length === 1 ? 1 : des?.get(cle);
+  if (tire === undefined) return { cle, spec: { n: 1, sides: autres.length }, libelle: t('op.creancierChange.de') };
+  const creancier = garanti(autres[tire - 1], String(tire), 'créancier tiré');
+  ecrireLesEntreprises(get, set, (es) => avecLEntreprise(es, ref, (x) => entrepriseCedee(x, creancier)));
+  return entree({ nature: 'creancierChange', ancien, creancier });
 }
 
 /** L'op du trajet `o`, jouée si son refus ne la retient pas. */
@@ -320,7 +539,7 @@ function jouerLOpDesLieux(get: Get, set: Set, o: Extract<GameOp, { op: OpDesLieu
 }
 
 /** UN tirage sur la table de l'op (son dé à la porte, clé `cleDeDe(0, 'tirage')`), puis les ops de la rangée tirée sur
- *  chaque porteur du groupe (`on: 'porteurs'`). Lustria 87 l.51 */
+ *  chaque porteur du groupe (`on: 'porteurs'`), ou sur le héros visé sous la cible `heros`. Lustria 87 l.51 ; ADE3 18 l.31 */
 function jouerLeTirageCommun(get: Get, set: Set, o: Extract<GameOp, { op: 'tirageCommun' }>, ctx: ContexteDuMonde): EntreeDuJournal[] {
   const cat = catalogueDu(get());
   const cle = cleDeDe(0, 'tirage');
@@ -329,6 +548,7 @@ function jouerLeTirageCommun(get: Get, set: Set, o: Extract<GameOp, { op: 'tirag
   if (jet === undefined) return lignesOuDe(set, o, ctx, { cle, spec: effectTableDie(o.table.id, cat), libelle: t('op.tirageCommun.de', { table: dataLabel(table.label) }) });
   const rangee = findTableEntry(table.entries, jet);
   const heroId = garanti(ctx.heros()[0], o.op, 'héros visé');
-  jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'porteurs', ops: rangee.ops, ...(ctx.label ? { label: ctx.label } : {}) }], undefined, undefined, { heroId, ...(ctx.source ? { source: ctx.source } : {}) }));
+  const cible = o.cible === 'heros' ? { on: 'heros' as const, heroId } : { on: 'porteurs' as const };
+  jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', ...cible, ops: rangee.ops, ...(ctx.label ? { label: ctx.label } : {}) }], undefined, undefined, { heroId, ...(ctx.source ? { source: ctx.source } : {}) }));
   return [entreeDeDonnee({ category: 'effectTableRows', id: garanti(rangee.id, o.table.id, 'id de rangée') }, { nature: 'rangeeCommune', jet, libelle: dataLabel(garanti(rangee.label, o.table.id, 'libellé de rangée')) })];
 }

@@ -89,7 +89,6 @@ import {
   buildRoofs,
   cretesDePerimetre,
   crenellatedAt,
-  faceDepthM,
   capsSolid,
   capsSolidDirect,
   DECK_THICKNESS_M,
@@ -98,6 +97,9 @@ import {
   horsCarteVuDeHaut,
   terrainDuPourtour,
   displayHeightAt,
+  dessusDe,
+  facesDuDessus,
+  profilDArete,
   facesDuDecor,
   memoByRef,
   posesDesDecors,
@@ -328,14 +330,47 @@ export type FaceDuMotif = keyof MotifDeTerrain;
  *  d'affichage en mètres (`displayHeightAt`, le bloc plein d'un mur compris), 1 explorée ou 2 vue (`visionDuMonde`, au
  *  plan `sol` de sa couche), et l'appareil de ses flancs, sa clé dans `appareils` : celui de l'apparence de sa
  *  crénelure (`Layer.crenellated`), à défaut celui que nomme son terrain (`TerrainDef.appareil`), `null` sans l'un ni
- *  l'autre. `piedM` est la hauteur en mètres d'où se dressent ses flancs : 0 pour une case de la couche du sol ou qui
+ *  l'autre ; `pente`, son dessus quand il se raccorde à ses voisines (`PenteEnVue`). `piedM` est la hauteur en mètres d'où se dressent ses flancs : 0 pour une case de la couche du sol ou qui
  *  coiffe un bloc plein (`capsSolidDirect`) ; pour une case posée par un navire dessiné, `coques`, le pont le plus bas
  *  au-dessus de sa cale, sa coque dessinée remplaçant ses flancs dessous ; pour le plancher d'une autre couche haute,
  *  le dessous de ce qui surplombe : la dalle d'un tablier (`DECK_THICKNESS_M`), ou, sur un passage que borde une masse
  *  pleine (`capsSolid`), sa maçonnerie descendue jusqu'à un pan d'arête (`metresParCase`) au-dessus du sol du passage.
  *  `sous` est la case montrée dessous, dans sa colonne, quand elle surplombe ; `navire`, l'id du navire dont un pont
  *  la pose (`provenanceDesNavires`), absent hors des ponts. MyEdO/game#6518 */
-export interface CaseEnVue { z: number; terrain: string; teintes: [clair: string, sombre: string]; bati: boolean; hauteurM: number; piedM: number; vue: 1 | 2; appareil: string | null; sous: CaseEnVue | null; navire?: string }
+export interface CaseEnVue { z: number; terrain: string; teintes: [clair: string, sombre: string]; bati: boolean; hauteurM: number; piedM: number; vue: 1 | 2; appareil: string | null; pente: PenteEnVue | null; sous: CaseEnVue | null; navire?: string }
+
+/** Le dessus d'une case qui se raccorde à ses voisines (`dessusDe`, `Dessus.pente`) : ses faces (`facesDuDessus`), en
+ *  pente ou en marches (`marches`) rangées de bas en haut, leurs sommets en cases continues et en mètres ; et le bord de
+ *  ce dessus le long de chacun de ses côtés (`profilDArete`), en points [t, hauteur en mètres] du premier coin (t = 0)
+ *  au second (t = 1), dans le sens des aiguilles d'une montre vu du ciel (`COINS_DES_BORDS`). `null` : un dessus plat,
+ *  à la hauteur `hauteurM`. MyEdO/game#6531 */
+export interface PenteEnVue { faces: [x: number, y: number, hM: number][][]; marches: boolean; bords: Record<CoteDuBord, [t: number, hM: number][]> }
+
+/** Un côté d'une case. */
+export type CoteDuBord = 'N' | 'E' | 'S' | 'O';
+/** Les deux coins de chaque côté d'une case (`PenteEnVue.bords`), relatifs à son centre, du premier au second. */
+export const COINS_DES_BORDS: Record<CoteDuBord, [[number, number], [number, number]]> = {
+  N: [[-0.5, -0.5], [0.5, -0.5]],
+  E: [[0.5, -0.5], [0.5, 0.5]],
+  S: [[0.5, 0.5], [-0.5, 0.5]],
+  O: [[-0.5, 0.5], [-0.5, -0.5]],
+};
+
+/** Le bord du dessus `d` de A à B (`profilDArete`), en points [t, hauteur] sans doublon consécutif (`PenteEnVue.bords`). */
+const bordDuDessus = (d: ReturnType<typeof dessusDe>, A: { x: number; y: number }, B: { x: number; y: number }): [number, number][] => {
+  const profil = profilDArete(d, A, B);
+  const points = profil.flatMap(([h0, h1], k): [number, number][] => [[k / profil.length, h0], [(k + 1) / profil.length, h1]]);
+  return points.filter(([t, hM], i) => i === 0 || t !== points[i - 1][0] || hM !== points[i - 1][1]);
+};
+
+/** La pente de la case (x, y, z) de `scene` (`PenteEnVue`), `null` si son dessus est plat. */
+function penteDeLaCase(scene: Scene, x: number, y: number, z: number, terrain: string, cat: Catalogue): PenteEnVue | null {
+  const d = dessusDe(scene, x, y, z, cat);
+  if (!d.pente) return null;
+  const coin = ([dx, dy]: [number, number]) => ({ x: x + dx, y: y + dy });
+  const bords = Object.fromEntries(Object.entries(COINS_DES_BORDS).map(([cote, [a, b]]) => [cote, bordDuDessus(d, coin(a), coin(b))])) as PenteEnVue['bords'];
+  return { faces: facesDuDessus(d, terrain).map((f) => f.poly.map((p): [number, number, number] => [p.x, p.y, p.h])), marches: d.marches, bords };
+}
 
 /** Le terrain que le groupe connaît, tel qu'un affichage le dessine : à chaque case, la couche que le regard montre
  *  (`masqueDuRegard`). */
@@ -351,12 +386,12 @@ export interface TerrainEnVue {
   cases: (CaseEnVue | null)[];
   /** Par id d'apparence de structure qu'une case ou une crête nomme, son appareil (`AppareilEnVue`). MyEdO/game#6518 */
   appareils: Record<string, AppareilEnVue>;
-  /** Les crêtes crénelées de la scène (`cretesDePerimetre`) dont la case est montrée : la case qu'elle ceint, le côté
+  /** Les crêtes crénelées de la scène (`cretesDePerimetre`) dont la case est montrée : la case qui la porte, le côté
    *  de cette case où elle se dresse, l'appareil de son apparence (sa clé dans `appareils`, `null` si elle n'en porte
-   *  pas) et les faces de sa couronne (`crownFaces`), chacune à sa pièce (parapet, bande, arase, merlon), à la teinte
-   *  que l'apparence lui donne (`wallPartColor`) et à l'épaisseur de son volume, centré sur l'arête (`faceDepthM`).
-   *  MyEdO/game#6518 */
-  cretes: { case: [x: number, y: number, z: number]; cote: 'N' | 'E' | 'S' | 'O'; appareil: string | null; faces: (FaceEnVue & { piece: WallPart; epaisseurM: number })[] }[];
+   *  pas) et les faces des volumes fermés de sa couronne sur cette arête (`couronnesDesParcours`), tournées vers leur
+   *  dehors, chacune à sa pièce (parapet, bande, arase, merlon) et à la teinte que l'apparence lui donne
+   *  (`wallPartColor`). MyEdO/game#6528 */
+  cretes: { case: [x: number, y: number, z: number]; cote: 'N' | 'E' | 'S' | 'O'; appareil: string | null; faces: (FaceEnVue & { piece: WallPart })[] }[];
   /** Par couche de la scène, la hauteur d'affichage en mètres de chacune de ses cases, rangée par rangée
    *  (`displayHeightAt`) : celle où se pose ce qui s'y tient. */
   hauteursParCouche: Record<number, number[]>;
@@ -728,7 +763,7 @@ const vueDuVehicule = ({ definition, cap }: VehiculeDuCombattant): CombattantPro
  *  (`solDuTerrain`) et sa hauteur d'affichage (`displayHeightAt`) ; par id d'entité, les faces du volume de chaque
  *  décor posé (`posesDesDecors`, `facesDuDecor`) et son dessin ; ses arêtes, ponts des navires compris
  *  (`toutesLesAretesDeLaScene`), et par clé d'arête le dessin de sa pièce (`dessinsDesAretes`) ; ses crêtes crénelées
- *  (`cretesDePerimetre`, chaque face de leur couronne à son épaisseur, `faceDepthM`) et l'appareil de chaque apparence que nomme une case ou une crête ; ses sources de lumière
+ *  (`cretesDePerimetre`) et l'appareil de chaque apparence que nomme une case ou une crête ; ses sources de lumière
  *  posées (`sourcesPoseesDeLaScene`) ; son hors-carte (`horsCarteEnVue`) ; le motif de chaque terrain de ses cases et de
  *  son pourtour qui en porte un ; la coque de chaque navire dessiné (`coquesDeLaScene`, `VehicleData.dessins`) avec les
  *  cases qu'il pose (`provenanceDesNavires`) et son pont le plus bas au-dessus de sa cale (`coqueDesPonts`), le pied
@@ -747,14 +782,14 @@ const formesDeLaScene = memoByRef((scene: Scene) => {
   const couches = new Map(scene.layers.map(({ z }) => [z, Array.from({ length: w * h }, (_, i) => {
     const [x, y] = [i % w, Math.floor(i / w)];
     const terrain = tileAt(scene, x, y, z);
-    return { terrain, ...solDuTerrain(terrain), hauteurM: displayHeightAt(scene, x, y, z), appareil: appareilDe(crenellatedAt(scene, x, y, z)) ?? appareilDe(entreeDe('terrains', terrain, cat)?.appareil?.id) };
+    return { terrain, ...solDuTerrain(terrain), hauteurM: displayHeightAt(scene, x, y, z), pente: penteDeLaCase(scene, x, y, z, terrain, cat), appareil: appareilDe(crenellatedAt(scene, x, y, z)) ?? appareilDe(entreeDe('terrains', terrain, cat)?.appareil?.id) };
   })]));
   const metresParCase = sceneMetresPerTile(scene);
   const cretes = cretesDePerimetre(scene, cat).map(({ case: c, arete, apparence, faces: couronne }) => ({
     case: [c.x, c.y, c.z] as [number, number, number],
     cote: arete.side === 'N' ? (arete.y === c.y ? 'N' as const : 'S' as const) : arete.x === c.x ? 'E' as const : 'O' as const,
     appareil: appareilDe(apparence.id),
-    faces: couronne.map((f) => ({ ...faceEnVue(f), piece: f.material.part as WallPart, epaisseurM: faceDepthM(f, cat)! })),
+    faces: couronne.map((f) => ({ ...faceEnVue(f), piece: f.material.part as WallPart })),
   }));
   const poses = posesDesDecors(scene);
   const idDeLaPose = (pose: (typeof poses)[number]) => pose.entId ?? pose.cle;

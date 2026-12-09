@@ -34,7 +34,7 @@ const TABLE_QUI_POUSSE = idDeFixture('table', 'table-qui-pousse-de-la-fixture-56
 const TABLE_QUI_TIRE_LA_POUSSEE = idDeFixture('table', 'table-qui-tire-la-poussee-de-la-fixture-5698');
 const TABLE_QUI_SOIGNE = idDeFixture('table', 'table-qui-soigne-de-la-fixture-5698');
 const TABLE_A_CONSEQUENCE = idDeFixture('table', 'table-a-consequence-de-la-fixture-5698');
-const table = (id: string, ops: readonly unknown[]) => ({ id, type: 'tables', label: id, die: { n: 1, sides: 10 }, source: { book: 'livre-de-base', page: 1 }, entries: [{ min: 1, max: 10, ops }] });
+const table = (id: string, ops: readonly unknown[]) => ({ id, type: 'tables', kind: 'tiree', label: id, die: { n: 1, sides: 10 }, source: { book: 'livre-de-base', page: 1 }, entries: [{ min: 1, max: 10, ops }] });
 /** La base vivante, plus la créature qu'invoque le témoin de `summon` et les tables que tire le témoin de `rollTable`. */
 const CATALOGUE = catalogueAvec({
   'creatures.json': [{

@@ -96,22 +96,42 @@ describe('l’embuscade fluviale sur l’écran de combat des pions (MyEdO/game#
     const o = partieDuScenario('embuscade-fluviale', 3, 'auto');
     try {
       const etat = o.partie.etat();
-      const barge = etat.battle!.combatants.find((c) => seMontreParLeMonde(etat.scene, c.id))!;
-      expect(barge, 'la barge, un combattant montré par le monde').toBeDefined();
+      const barges = etat.battle!.combatants.filter((c) => seMontreParLeMonde(etat.scene, c.id));
+      const barge = barges.find((c) => c.kind === 'heros')!;
+      expect(barge, 'la barge du groupe, un combattant montré par le monde').toBeDefined();
       expect(plateauEnVue(etat).map((c) => c.id), 'la barge au plateau du pas').toContain(barge.id);
       const terrain = terrainEnVue(etat);
-      expect(terrain.parLeMonde).toEqual([barge.id]);
-      expect(terrain.coques.map((c) => [c.id, c.dessin.miroir])).toEqual([[barge.id, true]]);
+      expect(terrain.parLeMonde).toEqual(barges.map((c) => c.id));
+      expect(terrain.coques.map((c) => [c.id, c.dessin.miroir])).toEqual(barges.map((c) => [c.id, true]));
       const conteneur = document.createElement('div');
       poserLePas(conteneur, pasDe(etat));
-      expect(conteneur.querySelector(`.coque[data-cle="${barge.id}"] use`), 'la coque posée par son dessin').not.toBeNull();
-      expect(conteneur.querySelectorAll(`.coque-d-epreuve-S`), 'le dessin du cap S, retourné au cap E').toHaveLength(1);
+      for (const { id } of barges) expect(conteneur.querySelector(`.coque[data-cle="${id}"] use`), `${id} : la coque posée par son dessin`).not.toBeNull();
+      expect(conteneur.querySelectorAll(`.coque-d-epreuve-S`), 'le dessin du cap S de leur type, retourné au cap E').toHaveLength(1);
       jetonSansFigure(conteneur.querySelector(`.pion[data-id="${barge.id}"]`));
       const pont = terrain.cases.flatMap((c, i) => (c && c.z === 1 && c.piedM > 0 && c.hauteurM <= c.piedM ? [cleDeLaCase(i % terrain.w, Math.floor(i / terrain.w), 1)] : []));
       expect(pont.length, 'une case du pont à la hauteur de la coque').toBeGreaterThan(0);
       for (const cle of pont) {
         expect(conteneur.querySelector(`.bloc[data-cle="${cle}"]`), `${cle} : ses flancs cèdent à la coque`).toBeNull();
         expect(conteneur.querySelector(`.case[data-cle="${cle}"]`)!.closest('.levee'), `${cle} : son losange levé`).not.toBeNull();
+      }
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('pose chaque ligne de grappin en vue à sa case du pont, son pion nommé', () => {
+    const o = partieDuScenario('embuscade-fluviale', 3, 'auto');
+    try {
+      const etat = o.partie.etat();
+      const cordes = plateauEnVue(etat).filter((c) => c.creature === 'grappin');
+      expect(cordes.length, 'une corde en vue du groupe').toBeGreaterThan(0);
+      const conteneur = document.createElement('div');
+      const plateau = poserLePas(conteneur, pasDe(etat));
+      for (const c of cordes) {
+        const pion = conteneur.querySelector<HTMLElement>(`.pion[data-id="${c.id}"]`);
+        expect(pion?.dataset.bulle, c.id).toBe(c.nom);
+        const [x, y, z] = c.pos!;
+        expect(Number(pion!.dataset.py), `${c.id} : à sa case du pont`).toBeCloseTo(plateau.centre(x, y, c.empreinte, z)[1], 3);
       }
     } finally {
       o.partie.fermer();
@@ -137,7 +157,7 @@ describe('l’embuscade fluviale sur l’écran de combat des pions (MyEdO/game#
     }
   });
 
-  it('garde la barge, montrée par ses ponts, dans l’ordre du tour et le rang des héros, Blessures lisibles', () => {
+  it('garde la barge du groupe, montrée par ses ponts, dans l’ordre du tour et le rang des héros, Blessures lisibles', () => {
     const o = partieDuScenario('embuscade-fluviale', 3, 'manuel');
     try {
       const ecran = document.createElement('div');
@@ -146,8 +166,8 @@ describe('l’embuscade fluviale sur l’écran de combat des pions (MyEdO/game#
       const racine = ecran.firstElementChild as HTMLElement;
       avancerJusquALaMain(ecran, racine);
       const etat = o.partie.etat();
-      const barge = plateauEnVue(etat).find((c) => seMontreParLeMonde(etat.scene, c.id))!;
-      expect(barge, 'la barge au plateau du pas').toBeDefined();
+      const barge = plateauEnVue(etat).find((c) => seMontreParLeMonde(etat.scene, c.id) && c.camp === 'heros')!;
+      expect(barge, 'la barge du groupe au plateau du pas').toBeDefined();
       jetonSansFigure(racine.querySelector(`.plateau .pion[data-id="${barge.id}"]`));
       expect([...racine.querySelectorAll<HTMLElement>('.ordre li')].map((li) => li.dataset.bulle), 'la barge dans l’ordre du tour').toContain(barge.nom);
       expect(racine.querySelector('.rang-heros')!.textContent, 'la barge au rang des héros').toContain(barge.nom);
@@ -172,7 +192,7 @@ describe('l’embuscade fluviale sur l’écran de combat des pions (MyEdO/game#
       const terrain = terrainEnVue(etat);
       const montrees = new Set(terrain.cases.flatMap((c, i) => (c ? [cleDeLaCase(i % terrain.w, Math.floor(i / terrain.w), c.z)] : [])));
       const atteignables = casesAtteignables(etat).map((c) => cleDeLaCase(c.case.x, c.case.y, c.case.z ?? 0)).filter((cle) => montrees.has(cle));
-      expect(atteignables.some((cle) => tileFromKey(cle).z === 1), 'une case atteignable sur le pont').toBe(true);
+      expect(atteignables.some((cle) => (tileFromKey(cle).z ?? 0) > 0), 'une case atteignable sur un pont').toBe(true);
       const jouables = [...racine.querySelectorAll<SVGElement>('.plateau .case.jouable')];
       expect(jouables.map((el) => el.dataset.cle).sort()).toEqual([...new Set(atteignables)].sort());
       for (const el of jouables) {

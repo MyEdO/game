@@ -2194,5 +2194,35 @@
     "modificateur": "bonus",
     "step": 1,
     "hint": "Une Carte marine donne +2 DR au Test d’Orientation quotidien (MDG 15 l.290), en principe UNIQUEMENT entre les deux ports désignés à sa création. Faute d’un graphe de ports navigables (chantier de la carte du monde), la carte aide ici sur TOUTE route maritime — simplification maison, éditable (0 = la carte n’aide plus)."
+  },
+  {
+    "id": "choix-du-creancier",
+    "type": "reglesOptionnelles",
+    "label": "Entreprises : sanction du créancier",
+    "ref": "ADE3 07 l.7, l.27-29",
+    "group": "Activités",
+    "kind": "mode",
+    "default": "joueur",
+    "options": [
+      "joueur",
+      "faveur"
+    ],
+    "libelles": {
+      "joueur": "Au choix du joueur",
+      "faveur": "Toujours une Faveur"
+    },
+    "hint": "Quand une Entreprise manque un intérêt, son créancier sanctionne l’investisseur qui en porte la plus grande part. « Au choix du joueur » offre, à chaque palier, la sanction chiffrée ou la Faveur due au créancier. « Toujours une Faveur » ne retient que la Faveur.",
+    "maison": "ADE3 07 l.7 et l.27-29 laissent au MJ le créancier et le choix entre la sanction et la Faveur. Sans MJ, le joueur choisit entre les deux, ou le créancier exige toujours la Faveur."
+  },
+  {
+    "id": "source-competence-de-carriere",
+    "type": "reglesOptionnelles",
+    "label": "Entreprises : gagner par sa Compétence de carrière",
+    "ref": "ADE3 06 l.40",
+    "group": "Activités",
+    "kind": "flag",
+    "default": false,
+    "hint": "Quand un héros prend ses Revenus ou gagne sa vie par une Source de revenu de son Entreprise, il fait le Test d’une Compétence que suggère la Source. Activée, cette règle lui permet aussi de faire le Test de sa Compétence de gain de carrière, au Statut de la Source.",
+    "maison": "ADE3 06 l.40 accepte d’autres Compétences que celles de la Source à la discrétion du MJ. Sans MJ, la règle ouvre la Compétence de gain de la carrière du héros, ou la refuse."
   }
 ]

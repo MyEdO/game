@@ -238,10 +238,10 @@ describe('casesDesCibles — un couple monté partage sa case', () => {
     lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(testScenarios.find((s) => s.id === 'embuscade-fluviale')!, idsDeTest, banc.getState().catalogue));
     const etat = () => banc.getState() as unknown as Jeu;
     banc.getState().fenetreValider('debutDuRound');
-    const [cavalier, monture] = ['enemy-enc-fluvial-1', 'enemy-enc-fluvial-2'];
+    const [cavalier, monture] = ['pirate-1', 'pirate-2'];
     const battle = etat().battle!;
     const chasseur = battle.combatants.find((c) => c.id === 'chasseur-de-test')!.pos!;
-    const pos = { ...chasseur, x: chasseur.x + 1 };
+    const pos = { ...chasseur, x: chasseur.x - 1, y: chasseur.y + 1 };
     const couple: Record<string, Partial<Combatant>> = { [cavalier]: { mountId: monture, pos }, [monture]: { riderId: cavalier, pos } };
     banc.setState({ battle: { ...battle, turn: battle.order.indexOf('chasseur-de-test'), combatants: battle.combatants.map((c) => ({ ...c, ...couple[c.id] })) } });
     const { combat } = projeter(etat(), 0, 0, PROJECTION_SANS_BORNE);

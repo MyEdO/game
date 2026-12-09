@@ -46,7 +46,7 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
 - Règle montrée : Test de Survie en extérieur Accessible (+20), sinon un jour plus tard avec un État Exténué
   (LDB 51 l.215 ; `src/noyau/travelFlow.ts:1418`, `:1293`).
 - À valider : le jeu désigne aujourd'hui d'office le meilleur héros (`travelFlow.ts:1418`) : la désignation au
-  bandeau demande le réglage `testeur` sur l'étape de cascade de route (il n'existe que pour le flux `test`), le
+  bandeau demande le réglage `participants` sur l'étape de cascade de route (il n'existe que pour le flux `test`), le
   livre ne disant pas lequel teste (règle 7 : choix du joueur) ; ruban « Péripétie de la route » ; date impériale et
   « 2ᵉ jour de route » dans l'objet du temps ; la route coupée par un pont effondré comme lecture du texte du livre.
 

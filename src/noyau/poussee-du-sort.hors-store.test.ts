@@ -36,7 +36,7 @@ const rangee = (id: string, min: number, max: number, direction: 'N' | 'S'): Tab
   ({ id, min, max, label: id, ops: [{ op: 'push', meters: 2, direction }] }) as Table['entries'][number];
 /** Une table de projection : 1-5 au Nord, 6-10 au Sud, tirée à la porte des jets (enjeu, rangées à id). */
 const PROJECTION: Table = {
-  id: 'table-de-projection-de-test', type: 'tables', label: 'Projection de test', die: { n: 1, sides: 10 }, source: SOURCE,
+  id: 'table-de-projection-de-test', type: 'tables', kind: 'tiree', label: 'Projection de test', die: { n: 1, sides: 10 }, source: SOURCE,
   enjeu: { key: { dataset: 'combat', kind: ENJEU_DE_PROJECTION.id } },
   entries: [rangee('nord', 1, 5, 'N'), rangee('sud', 6, 10, 'S')],
 } as Table;

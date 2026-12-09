@@ -27,9 +27,10 @@ import {
   porteAuteur,
   porteEnJeu,
   rectJouable,
-  structureIsDown,
   tileAt,
-  tuilesEffondreesSignature,
+  PREFIXE_STRUCTURE_ABATTUE,
+  PREFIXE_TUILE_EFFONDREE,
+  signatureDesFlags,
   wallEnds,
   wallIsOpen,
   type Scene,
@@ -319,15 +320,6 @@ export function aretesDeLaCouche(scene: Scene, z: number, cat: Catalogue = catal
   return aretesHorsDesNavires(scene, cat).filter((seg) => (seg.z ?? 0) === z).map((seg) => areteDessinee(scene, seg, cat));
 }
 
-/** Les clés (`edgeKey`) des couronnes crénelées de `scene` (`couronnesDuMonde`) tombées avec leur mur abattu
- *  (`structureIsDown`) ; celle d'un corps de garde (`door`) reste sur le linteau de son passage. */
-function couronnesAbattues(scene: Scene, dessinees: readonly WallSeg[], cat: Catalogue): string[] {
-  return dessinees.filter((seg) => {
-    const apparence = apparenceDe(apparenceDArete(scene, seg), cat);
-    return !!apparence?.parapet && !apparence.door && !!seg.structure && structureIsDown(scene, seg);
-  }).map(edgeKey);
-}
-
 /** Ce qui se dresse sur une arête de `scene` (une arête dessinée, un côté de marches) : sa clé et le panneau de son
  *  arête (`FacadePanel`, celui de sa façade authorée pour une arête dessinée). */
 interface SurUneArete { cle: string; panneau: FacadePanel }
@@ -445,13 +437,14 @@ const empreinteDesNavires = (scene: Scene, cat: Catalogue): string => {
 const clesRetenues = memoByRefDeps<Scene, { deLaScene: number; parRegard: Map<Regard, string> }>();
 
 /** La clé du monde de `scene` (`PlateauDeLaScene.cleDuMonde`) sous le regard `regard` : l'empreinte de ce qui ne tient
- *  qu'à la scène (ses décors, `empreinteDesDecors`, ses tuiles effondrées, `tuilesEffondreesSignature`, ses navires posés,
+ *  qu'à la scène (ses décors, `empreinteDesDecors`, ses tuiles effondrées et ses structures abattues, dont les couronnes tombent,
+ *  `signatureDesFlags`, ses navires posés,
  *  `empreinteDesNavires`) et de la version des datasets (`versionDesDatasets` : le volume lit les catalogues), poursuivie
  *  par celle de la météo du lieu `meteo` que le regard montre (`meteoDuRegard`). Retenue par scène, par cette version et
  *  par le temps et la visibilité du lieu, chaque regard au premier appel. */
 function cleDuMonde(scene: Scene, meteo: MeteoDuLieu, regard: Regard, cat: Catalogue): string {
   const { deLaScene, parRegard } = clesRetenues(scene, [cat, meteo.temps, meteo.visibilite], () => ({
-    deLaScene: hash32(empreinteDesDecors(scene), tuilesEffondreesSignature(scene), empreinteDesNavires(scene, cat), String(versionDesDatasets())),
+    deLaScene: hash32(empreinteDesDecors(scene), signatureDesFlags(scene, PREFIXE_TUILE_EFFONDREE), signatureDesFlags(scene, PREFIXE_STRUCTURE_ABATTUE), empreinteDesNavires(scene, cat), String(versionDesDatasets())),
     parRegard: new Map(),
   }));
   return parRegard.get(regard) ?? parRegard.set(regard, hash32(deLaScene, jsonCanonique(meteoDuRegard(scene, meteo, regard, cat))).toString(36)).get(regard)!;
@@ -517,7 +510,7 @@ export interface PlateauDeLaScene {
    * montre change (`meteoDuRegard`, `src/noyau/monde/meteo.ts` : un regard ou une météo changés sans météo à montrer,
    * en intérieur, ne la changent pas), quand un décor naît, sort ou change en jeu (`empreinteDesDecors`,
    * `src/noyau/monde/volume/volume.ts` : un objet posé au sol, un coffre vidé), quand une tuile s'effondre
-   * (`tuilesEffondreesSignature`), quand un navire bouge (`provenanceDesNavires`) et quand un catalogue est édité
+   * (`signatureDesFlags`), quand un navire bouge (`provenanceDesNavires`) et quand un catalogue est édité
    * (`versionDesDatasets`) : le jeu rappelle alors `monde`.
    */
   cleDuMonde: string;
@@ -543,11 +536,6 @@ export interface PlateauDeLaScene {
   aretesDegagees: AreteDegagee[];
   /** les nappes retirées (la clé `nappeKey` de chacune). */
   toitsLeves: string[];
-  /**
-   * les couronnes crénelées tombées avec leur mur abattu (la clé `edgeKey` de chacune ; celle d'un corps de garde
-   * reste).
-   */
-  couronnesAbattues: string[];
   /**
    * Un navire de la scène dont le regard retire des ponts (une couche au-dessus du groupe et une case qui couvre la
    * sienne au-dessus de son pied au plateau, une case du couvercle en tactique) se coupe à la hauteur du sol le plus
@@ -591,12 +579,11 @@ const plateauRetenu = memoByRefDeps<Scene, PlateauDeLaScene>();
  * (`rectJouable`), l'empreinte de ses arêtes
  * (`cleDesAretes`, `aretesDeLaScene`), son échelle métrique (`sceneMetresPerTile`), la hauteur de l'œil au-dessus du
  * sol debout (`EYE_H`) et sous le plafond de chaque case qui l'abaisse (`oeilsSousPlafond`), le regard et celui qui le
- * suit dans `REGARDS`, la clé du monde (`cleDuMonde` : météo du lieu `meteo` que le regard montre, décors, tuiles effondrées, navires
+ * suit dans `REGARDS`, la clé du monde (`cleDuMonde` : météo du lieu `meteo` que le regard montre, décors, tuiles effondrées, structures abattues, navires
  * posés, version des datasets), celle du masque du retrait (`cleDuRetrait`, `masqueDuRegard`), ce que le regard retire pour le groupe posé sur `allies` : les nappes de toit (`toitsLeves`
  * : en tactique, celles qu'il dégage ; au plateau, toutes), les arêtes (`aretesDegagees` : en tactique, celles qu'il
  * dégage ; au plateau, celles des couches au-dessus de la sienne, sous tout cran) et le haut des navires
- * (`coupesDesNavires`, la hauteur de la coupe de chacun, `retraitDuRegard`) ; et les couronnes crénelées tombées
- * (`couronnesAbattues`). Retenu par scène, version des datasets, météo du lieu, cases du groupe et regard
+ * (`coupesDesNavires`, la hauteur de la coupe de chacun, `retraitDuRegard`). Retenu par scène, version des datasets, météo du lieu, cases du groupe et regard
  * (`memoByRefDeps`) : une vue relue sans que le groupe, la scène ni un catalogue aient changé rend le même plateau.
  */
 export function plateauDeLaScene(scene: Scene, meteo: MeteoDuLieu, allies: readonly Pt[], regard: Regard, cat: Catalogue = catalogueDuProcessus()): PlateauDeLaScene {
@@ -618,7 +605,6 @@ function plateauDuRegard(scene: Scene, meteo: MeteoDuLieu, allies: readonly Pt[]
     cleDuRetrait: hash32AuMillieme(octetsDuRetrait(scene, activeZ, couvercle, cat)).toString(36),
     cleDesAretes: aretesEtEmpreinte(scene, cat).cle, aretesDegagees: aretesRetirees(),
     toitsLeves: regard === 'tactique' ? toitsLeves(scene, allies, cat) : regard === 'plateau' ? toutesLesNappes(scene, cat) : [],
-    couronnesAbattues: couronnesAbattues(scene, dessinees, cat),
     coupesDesNavires: coupes,
   };
 }

@@ -2,6 +2,7 @@
   {
     "id": "mendier-ennuis",
     "type": "tables",
+    "kind": "tiree",
     "label": "Mendier — Échec Stupéfiant : les ennuis",
     "maison": "LDB 09 l.97 nomme TROIS issues d'un Échec Stupéfiant à Mendier — « des ennuis avec les gardes locaux, ou avec d'autres mendiants du coin, ou […] d'importants échecs » — sans en chiffrer aucune ni les répartir. Table MAISON éditable (arbitrage utilisateur 2026-09-06) : trois volets d10, un par issue nommée par le livre, aucun autre. Le volet des gardes avait DEUX branches à l'arbitrage — verbatim de l'option retenue : « gardes (les sous du jour confisqués + 1 État, ou une amende) » —, EXCLUSIVES l'une de l'autre (« ou ») : le volet en porte UNE. La branche retenue est l'AMENDE, seule à mordre : cette table n'est tirée que par la bande « échec à −6 DR » (`activities.json › mendier.outcomes`), où aucune op `money` n'a crédité quoi que ce soit — confisquer les sous du jour retirerait zéro, et l'État qui l'accompagne appartient à cette branche-là. Montant éditable : règle `mendier-amende-sous`.",
     "source": {
@@ -78,6 +79,7 @@
   {
     "id": "animal-neglige-suite",
     "type": "tables",
+    "kind": "tiree",
     "label": "Bête négligée — les suites",
     "maison": "AA 09 l.15 annonce qu'une bête dont les soins sont négligés, après un premier Échec qui la laisse Exténuée, « va connaître des problèmes plus importants » — tomber malade, perdre un fer, attraper des parasites, les premier et dernier transmissibles au cavalier, ou s'enfuir — sans les chiffrer. Valeur maison (arbitrage du 2026-12-06 sur #6146, proposition jugée sur #6281), révisable : une bête négligée qui rate son Test de Résistance alors qu'elle est déjà Exténuée (EDOC 07 l.146) tire 1d10 ; 1-3 rien de plus ; 4-5 elle contracte la Vérole du Tanneur (LDB 20 l.108) et son propriétaire s'y expose (l.110) ; 6-7 elle perd un fer (EDOC 07 l.167) ; 8-9 elle attrape des Poux (MSR 08 l.68-76) et son propriétaire s'y expose ; 10 elle s'enfuit, son propriétaire la rattrape sur un Test de Dressage Accessible (+20) (LDB 22 l.24). Incubation de la bête instantanée, une exposition du propriétaire par tirage. Règle `entretien-des-animaux-suites`.",
     "source": {
@@ -197,6 +199,7 @@
   {
     "id": "allure-demoniaque-nurgle",
     "type": "tables",
+    "kind": "tiree",
     "label": "Allure démoniaque — Nurgle (EDOC)",
     "die": {
       "n": 1,
@@ -347,6 +350,7 @@
   {
     "id": "allure-demoniaque-slaanesh",
     "type": "tables",
+    "kind": "tiree",
     "label": "Allure démoniaque — Slaanesh (EDOC)",
     "die": {
       "n": 1,
@@ -497,6 +501,7 @@
   {
     "id": "allure-demoniaque-tzeentch",
     "type": "tables",
+    "kind": "tiree",
     "label": "Allure démoniaque — Tzeentch (EDOC)",
     "die": {
       "n": 1,
@@ -649,6 +654,7 @@
   {
     "id": "allure-demoniaque-indivisible",
     "type": "tables",
+    "kind": "tiree",
     "label": "Allure démoniaque — Indivisible (EDOC)",
     "die": {
       "n": 1,
@@ -800,6 +806,7 @@
   {
     "id": "contremaitre-lieu",
     "type": "tables",
+    "kind": "tiree",
     "label": "Remaniement du contremaître — Lieu (AA Annexe II)",
     "die": {
       "n": 1,
@@ -935,6 +942,7 @@
   {
     "id": "contremaitre-objectif",
     "type": "tables",
+    "kind": "tiree",
     "label": "Remaniement du contremaître — Objectif (AA Annexe II)",
     "die": {
       "n": 1,
@@ -1070,6 +1078,7 @@
   {
     "id": "contremaitre-personnalite",
     "type": "tables",
+    "kind": "tiree",
     "label": "Remaniement du contremaître — Personnalité (AA Annexe II)",
     "die": {
       "n": 1,
@@ -1205,6 +1214,7 @@
   {
     "id": "vdm-incantateur-hasardeux-domaine",
     "type": "tables",
+    "kind": "tiree",
     "label": "Domaine — Incantateur hasardeux (VDM)",
     "die": {
       "n": 1,
@@ -1409,6 +1419,7 @@
   {
     "id": "vdm-siphonnage-de-sort",
     "type": "tables",
+    "kind": "tiree",
     "label": "Siphonnage de sort (VDM)",
     "die": {
       "n": 1,
@@ -1474,6 +1485,7 @@
   {
     "id": "vdm-marques-arcaniques-lumiere",
     "type": "tables",
+    "kind": "tiree",
     "label": "Marques Arcaniques de Hysh (VDM)",
     "die": {
       "n": 1,
@@ -1636,6 +1648,7 @@
   {
     "id": "vdm-marques-arcaniques-metal",
     "type": "tables",
+    "kind": "tiree",
     "label": "Marques Arcaniques de Chamon (VDM)",
     "die": {
       "n": 1,
@@ -1831,6 +1844,7 @@
   {
     "id": "vdm-marques-arcaniques-vie",
     "type": "tables",
+    "kind": "tiree",
     "label": "Marques Arcaniques de Ghyran (VDM)",
     "die": {
       "n": 1,
@@ -1980,6 +1994,7 @@
   {
     "id": "vdm-marques-arcaniques-cieux",
     "type": "tables",
+    "kind": "tiree",
     "label": "Marques Arcaniques d'Azyr (VDM)",
     "die": {
       "n": 1,
@@ -2136,6 +2151,7 @@
   {
     "id": "vdm-marques-arcaniques-ombres",
     "type": "tables",
+    "kind": "tiree",
     "label": "Marques Arcaniques d'Ulgu (VDM)",
     "die": {
       "n": 1,
@@ -2337,6 +2353,7 @@
   {
     "id": "vdm-marques-arcaniques-mort",
     "type": "tables",
+    "kind": "tiree",
     "label": "Marques Arcaniques de Shyish (VDM)",
     "die": {
       "n": 1,
@@ -2486,6 +2503,7 @@
   {
     "id": "vdm-marques-arcaniques-feu",
     "type": "tables",
+    "kind": "tiree",
     "label": "Marques Arcaniques d'Aqshy (VDM)",
     "die": {
       "n": 1,
@@ -2624,6 +2642,7 @@
   {
     "id": "vdm-marques-arcaniques-bete",
     "type": "tables",
+    "kind": "tiree",
     "label": "Marques Arcaniques de Ghur (VDM)",
     "die": {
       "n": 1,
@@ -2767,6 +2786,7 @@
   {
     "id": "vdm-maladie-coups-de-poing-maudits",
     "type": "tables",
+    "kind": "tiree",
     "label": "Maladie des coups-de-poing maudits (VDM)",
     "die": {
       "n": 1,
@@ -2847,6 +2867,7 @@
   {
     "id": "vdm-catastrophes-de-brassage",
     "type": "tables",
+    "kind": "tiree",
     "label": "Catastrophes de brassage",
     "borneHauteOuverte": true,
     "die": {
@@ -3024,6 +3045,7 @@
   {
     "id": "vdm-symboles-augure",
     "type": "tables",
+    "kind": "tiree",
     "label": "Tableau des Symboles — Augure",
     "die": {
       "n": 1,
@@ -3166,6 +3188,7 @@
   {
     "id": "vdm-projection-de-la-tornade-de-thorsen",
     "type": "tables",
+    "kind": "tiree",
     "label": "Projection de la Tornade de Thorsen",
     "die": {
       "n": 1,
@@ -3516,6 +3539,7 @@
   {
     "id": "tableau-des-evenements",
     "type": "tables",
+    "kind": "tiree",
     "label": "Tableau des Événements",
     "source": {
       "book": "livre-de-base",
@@ -4664,6 +4688,7 @@
   {
     "id": "evenements-regionaux",
     "type": "tables",
+    "kind": "tiree",
     "label": "Regional Events",
     "source": {
       "book": "core-rulebook-5e",
@@ -5503,6 +5528,7 @@
   {
     "id": "tableau-des-destinees-5e",
     "type": "tables",
+    "kind": "tiree",
     "label": "Tableau des Destinées (5e)",
     "descRef": {
       "book": "core-rulebook-5e",
@@ -6211,6 +6237,7 @@
   {
     "id": "evenements-de-personnage",
     "type": "tables",
+    "kind": "tiree",
     "label": "Character Events",
     "source": {
       "book": "core-rulebook-5e",
@@ -7059,6 +7086,7 @@
   {
     "id": "poxes-du-chaudron",
     "type": "tables",
+    "kind": "tiree",
     "label": "Poxes du chaudron",
     "source": {
       "book": "lustria",
@@ -7201,6 +7229,7 @@
   {
     "id": "evenements-de-lustrie",
     "type": "tables",
+    "kind": "tiree",
     "label": "Événements de Lustrie",
     "maison": "Lecture consignée : sous la règle « Colonies hors du Nouveau Monde », la table vaut dans toute colonie. Une rangée qui nomme la sorte détruite reste substituable par une Fortification (Lustria 86 l.48), aucune ne l’excluant. Sous un Capitole en fonction que tient la compagnie du groupe ou une faction alliée de celle du groupe (Lustria 86 l.100), un héros par interlude peut inverser son jet ; le chef fantoche relève de la compagnie qui tient le Capitole.",
     "source": {
@@ -8430,6 +8459,7 @@
   {
     "id": "rencontres-positives",
     "type": "tables",
+    "kind": "tiree",
     "label": "Rencontres positives",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
@@ -8446,7 +8476,7 @@
         "kind": "etape-rencontre"
       }
     },
-    "kind": "rencontre",
+    "nature": "rencontre",
     "categorie": "positives",
     "entries": [
       {
@@ -8624,6 +8654,7 @@
   {
     "id": "rencontres-fortuites",
     "type": "tables",
+    "kind": "tiree",
     "label": "Rencontres fortuites",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
@@ -8640,7 +8671,7 @@
         "kind": "etape-rencontre"
       }
     },
-    "kind": "rencontre",
+    "nature": "rencontre",
     "categorie": "fortuites",
     "entries": [
       {
@@ -8858,6 +8889,7 @@
   {
     "id": "rencontres-dangereuses",
     "type": "tables",
+    "kind": "tiree",
     "label": "Rencontres dangereuses",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
@@ -8874,7 +8906,7 @@
         "kind": "etape-rencontre"
       }
     },
-    "kind": "rencontre",
+    "nature": "rencontre",
     "categorie": "dangereuses",
     "entries": [
       {
@@ -9245,6 +9277,7 @@
   {
     "id": "peripeties",
     "type": "tables",
+    "kind": "tiree",
     "label": "Péripéties",
     "source": {
       "book": "livre-de-base",
@@ -9261,7 +9294,7 @@
         "kind": "route-peripetie-table"
       }
     },
-    "kind": "rencontre",
+    "nature": "rencontre",
     "entries": [
       {
         "min": 1,
@@ -9572,6 +9605,7 @@
   {
     "id": "rencontres-de-route",
     "type": "tables",
+    "kind": "tiree",
     "label": "Voyage par la route",
     "source": {
       "book": "core-rulebook-5e",
@@ -9588,7 +9622,7 @@
         "kind": "rencontre-du-jour"
       }
     },
-    "kind": "rencontre",
+    "nature": "rencontre",
     "lieu": {
       "id": "route"
     },
@@ -9815,6 +9849,7 @@
   {
     "id": "rencontres-de-riviere",
     "type": "tables",
+    "kind": "tiree",
     "label": "Voyage par la rivière",
     "source": {
       "book": "core-rulebook-5e",
@@ -9831,7 +9866,7 @@
         "kind": "rencontre-du-jour"
       }
     },
-    "kind": "rencontre",
+    "nature": "rencontre",
     "lieu": {
       "id": "riviere"
     },
@@ -10068,6 +10103,7 @@
   {
     "id": "compagnons-de-route",
     "type": "tables",
+    "kind": "tiree",
     "label": "Compagnons de route",
     "source": {
       "book": "core-rulebook-5e",
@@ -10084,7 +10120,7 @@
         "kind": "rencontre-du-jour"
       }
     },
-    "kind": "rencontre",
+    "nature": "rencontre",
     "entries": [
       {
         "min": 1,
@@ -10311,6 +10347,7 @@
   {
     "id": "vie-urbaine",
     "type": "tables",
+    "kind": "tiree",
     "label": "Vie urbaine",
     "source": {
       "book": "core-rulebook-5e",
@@ -10327,7 +10364,7 @@
         "kind": "rencontre-du-jour"
       }
     },
-    "kind": "rencontre",
+    "nature": "rencontre",
     "lieu": {
       "id": "ville"
     },
@@ -10557,6 +10594,7 @@
   {
     "id": "rencontres-de-jungle",
     "type": "tables",
+    "kind": "tiree",
     "label": "Rencontres de la jungle",
     "source": {
       "book": "lustria",
@@ -10573,7 +10611,7 @@
         "kind": "etape-rencontre"
       }
     },
-    "kind": "rencontre",
+    "nature": "rencontre",
     "entries": [
       {
         "min": 1,
@@ -10881,6 +10919,7 @@
   {
     "id": "rencontres-de-riviere-lustrie",
     "type": "tables",
+    "kind": "tiree",
     "label": "Rencontres de rivière (Lustrie)",
     "source": {
       "book": "lustria",
@@ -10897,7 +10936,7 @@
         "kind": "etape-rencontre"
       }
     },
-    "kind": "rencontre",
+    "nature": "rencontre",
     "lieu": {
       "id": "riviere"
     },
@@ -11078,6 +11117,7 @@
   {
     "id": "expedition-lustrienne",
     "type": "tables",
+    "kind": "tiree",
     "label": "Issue de l’expédition",
     "source": {
       "book": "lustria",
@@ -11150,6 +11190,1569 @@
             }
           }
         ]
+      }
+    ]
+  },
+  {
+    "id": "impayes-d-entreprise",
+    "type": "tables",
+    "kind": "parValeur",
+    "label": "Intérêts manqués d’une Entreprise",
+    "maison": "ADE3 07 l.27-29 laisse au créancier la sanction de chaque intérêt manqué, selon sa sphère d’influence. L’arbitrage retient celles qui se jouent sans scénario : l’intérêt suivant triplé, les Trappings les plus précieux, la saisie de l’Entreprise, et la Faveur due au créancier ; les politiciens qui entravent l’aventure, les jambes brisées, la prison et l’exécution ne sont pas offerts. Au-delà du troisième intérêt manqué, le troisième palier se rejoue. Le palier vise l’investisseur vivant du groupe qui a le plus investi.",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 8
+    },
+    "borneHauteOuverte": true,
+    "entries": [
+      {
+        "id": "impayes-conversation",
+        "min": 1,
+        "max": 1,
+        "label": "Une Conversation",
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "regle",
+            "regle": {
+              "id": "choix-du-creancier"
+            },
+            "valeur": "faveur"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "faveurAuCreancier",
+                  "level": "mineure"
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "choix",
+            "invite": "Ton créancier accepte de passer l’éponge si ton prochain intérêt est triplé. Acceptes-tu, plutôt que de lui devoir une Faveur Mineure ?",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "interetMajore",
+                    "facteur": 3
+                  }
+                ]
+              }
+            },
+            "non": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "faveurAuCreancier",
+                    "level": "mineure"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "impayes-avertissement",
+        "min": 2,
+        "max": 2,
+        "label": "Un Avertissement",
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "regle",
+            "regle": {
+              "id": "choix-du-creancier"
+            },
+            "valeur": "faveur"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "faveurAuCreancier",
+                  "level": "majeure"
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "choix",
+            "invite": "Ton créancier envoie ses agents saisir ton bien le plus précieux. Les laisses-tu faire, plutôt que de lui devoir une Faveur Majeure ?",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "objetPerdu",
+                    "tirage": "plusPrecieux"
+                  }
+                ]
+              }
+            },
+            "non": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "faveurAuCreancier",
+                    "level": "majeure"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "impayes-exemple",
+        "min": 3,
+        "max": null,
+        "label": "Un Exemple",
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "regle",
+            "regle": {
+              "id": "choix-du-creancier"
+            },
+            "valeur": "faveur"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "faveurAuCreancier",
+                  "level": "importante"
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "choix",
+            "invite": "Ton créancier fait de toi un exemple et saisit ton Entreprise. La lui abandonnes-tu, plutôt que de lui devoir une Faveur Importante ?",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "entrepriseSaisie"
+                  }
+                ]
+              }
+            },
+            "non": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "faveurAuCreancier",
+                    "level": "importante"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "evenements-d-entreprise",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Événements d’Entreprise",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 9,
+      "note": "ENTERPRISE EVENTS, ADE3 09 l.5-139 (pp.9-11)"
+    },
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "enjeu": {
+      "key": {
+        "dataset": "combat",
+        "kind": "interlude-evenement"
+      }
+    },
+    "auChoix": {
+      "tables": [
+        "tableau-des-evenements",
+        "evenements-de-personnage"
+      ],
+      "quand": {
+        "kind": "gereUneEntreprise"
+      }
+    },
+    "entries": [
+      {
+        "id": "entreprise-looming-bankruptcy",
+        "min": 1,
+        "max": 2,
+        "label": "Faillite imminente",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "01-02-looming-bankruptcy",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "032e5c1137c1d274"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "gereUneEntreprise",
+            "expansee": true
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "niveauPerdu",
+                  "suspenduSousDette": true
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "niveauPerdu"
+                }
+              ]
+            }
+          }
+        },
+        "maison": "Faillite imminente (M27, #5481) : sans dette à solder, le dernier niveau est perdu sans retour ; sans Expansion, l’établissement redescend au niveau 0 et l’Entreprise garde sa dette ; la vente des Possessions attend le lot F ; le dernier stratagème désespéré, accroche d’aventure, est omis"
+      },
+      {
+        "id": "entreprise-recession",
+        "min": 3,
+        "max": 5,
+        "label": "Récession",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "03-05-recession",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "33a2aa6acae505cd"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusInterdits",
+            "parLEntreprise": true,
+            "investisseurs": true,
+            "pourLaProchaineAventure": "jusquALaFin"
+          }
+        ]
+      },
+      {
+        "id": "entreprise-shoplifter-strikes",
+        "min": 6,
+        "max": 8,
+        "label": "Vol à l’étalage",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "06-08-shoplifter-strikes",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "c5b301db8853a6cc"
+            }
+          ]
+        },
+        "ops": [],
+        "maison": "Rangée à Possession ou employé de l’Entreprise : sans effet joué tant que le lot F (#5481) ne pose pas les Possessions des niveaux ; écart au manifeste RAW"
+      },
+      {
+        "id": "entreprise-interest-inflation",
+        "min": 9,
+        "max": 10,
+        "label": "Inflation des intérêts",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "09-10-interest-inflation",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "0d74300b7a76ba7e"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "interetMultiplie",
+            "facteur": 2
+          }
+        ]
+      },
+      {
+        "id": "entreprise-trapping-degrades",
+        "min": 11,
+        "max": 13,
+        "label": "Possession dégradée",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "11-13-trapping-degrades",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "e152dbaf4fb10c1c"
+            }
+          ]
+        },
+        "ops": [],
+        "maison": "Rangée à Possession ou employé de l’Entreprise : sans effet joué tant que le lot F (#5481) ne pose pas les Possessions des niveaux ; écart au manifeste RAW"
+      },
+      {
+        "id": "entreprise-new-competition",
+        "min": 14,
+        "max": 16,
+        "label": "Nouvelle concurrence",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "14-16-new-competition",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "45f5ca9b19031f8c"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": -50,
+            "parLEntreprise": true
+          },
+          {
+            "op": "revenusObliges",
+            "parLEntreprise": true
+          }
+        ],
+        "maison": "Nouvelle concurrence : la menace durable de l’affaire rivale est narrative"
+      },
+      {
+        "id": "entreprise-forced-to-diversify",
+        "min": 17,
+        "max": 20,
+        "label": "Diversification forcée",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "17-20-forced-to-diversify",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "c0474706b1f0c555"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusInterdits",
+            "parLEntreprise": true,
+            "investisseurs": true,
+            "sourceVisee": "laPlusPrise"
+          }
+        ],
+        "maison": "Diversification forcée (M22, #5481) : la Source « la plus utilisée » est celle que les investisseurs ont le plus prise à l’interlude précédent, à égalité ou sans historique la première"
+      },
+      {
+        "id": "entreprise-the-dreaded-auditors",
+        "min": 21,
+        "max": 23,
+        "label": "Les redoutables contrôleurs",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "21-23-the-dreaded-auditors",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "32da57752232379e"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "gereUneEntreprise",
+            "sorte": {
+              "id": "entreprise-bande"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "evenementDeLaSorte",
+                  "rang": 1
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "choix",
+            "invite": "Payer aux contrôleurs 10 % du coût de l’Entreprise, plutôt que leur consacrer une Activité ?",
+            "prix": {
+              "montant": {
+                "deLEntreprise": {
+                  "base": "cout",
+                  "pct": 10
+                }
+              },
+              "payeur": "heros"
+            },
+            "oui": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "non": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "activitesDIntermede",
+                    "delta": -1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "entreprise-gimme-a-discount",
+        "min": 24,
+        "max": 26,
+        "label": "Une remise, et vite !",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "24-26-gimme-a-discount",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "bcbaf21b6c6c42be"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Céder à la remise exigée par le client ?",
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "statutDeSource",
+                  "standing": -1,
+                  "jusqua": "aventure"
+                }
+              ]
+            }
+          }
+        },
+        "maison": "Une remise, et vite ! (M23, #5481) : céder baisse de 1 le Standing de toutes les Sources de l’Entreprise jusqu’à la fin de la prochaine aventure ; refuser vaut la calomnie du client, narrative"
+      },
+      {
+        "id": "entreprise-i-need-a-holiday",
+        "min": 27,
+        "max": 30,
+        "label": "J’ai besoin de vacances",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "27-30-i-need-a-holiday",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "46ac6d873ba9be58"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "gereUneEntreprise",
+            "sorte": {
+              "id": "entreprise-bande"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "evenementDeLaSorte",
+                  "rang": 1
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "revenusInterdits"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "entreprise-conservative-investments",
+        "min": 31,
+        "max": 33,
+        "label": "Placements prudents",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "31-33-conservative-investments",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "270f1bf7a939eb4a"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "financementInterdit",
+            "groupe": true
+          }
+        ]
+      },
+      {
+        "id": "entreprise-the-grind",
+        "min": 34,
+        "max": 36,
+        "label": "Le turbin",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "34-36-the-grind",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "ffe1bfb078257edd"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusObliges"
+          }
+        ]
+      },
+      {
+        "id": "entreprise-i-quit",
+        "min": 37,
+        "max": 39,
+        "label": "Je démissionne !",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "37-39-i-quit",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "fb33ad6166f55d62"
+            }
+          ]
+        },
+        "ops": [],
+        "maison": "Rangée à Possession ou employé de l’Entreprise : sans effet joué tant que le lot F (#5481) ne pose pas les Possessions des niveaux ; écart au manifeste RAW"
+      },
+      {
+        "id": "entreprise-new-creditor",
+        "min": 40,
+        "max": 41,
+        "label": "Nouveau créancier",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "40-41-new-creditor",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "c3970b8372b144e6"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "creancierChange"
+          }
+        ],
+        "maison": "Nouveau créancier (M24, #5481) : le nouveau créancier est tiré au hasard parmi les autres créanciers de la sorte ; la dette garde son montant et ses intérêts manqués"
+      },
+      {
+        "id": "entreprise-closed-for-refurbishment",
+        "min": 42,
+        "max": 44,
+        "label": "Fermé pour rénovation",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "42-44-closed-for-refurbishment",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "e33a79238f2538a4"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusInterdits",
+            "parLEntreprise": true,
+            "investisseurs": true
+          },
+          {
+            "op": "modDeGain",
+            "mod": 10
+          }
+        ],
+        "maison": "Fermé pour rénovation (M28, #5481) : l’embellissement vaut +10 aux Tests de gain par les Sources de l’Entreprise, durablement"
+      },
+      {
+        "id": "entreprise-creditor-visits",
+        "min": 45,
+        "max": 48,
+        "label": "Visite du créancier",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "45-48-creditor-visits",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "41101e7b24c8f9b6"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "activiteOfferte",
+            "activites": [
+              "rembourser-sa-dette"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "entreprise-new-hire",
+        "min": 49,
+        "max": 51,
+        "label": "Nouvelle recrue",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "49-51-new-hire",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "dc76c2c4d4ccaf45"
+            }
+          ]
+        },
+        "ops": [],
+        "maison": "Rangée à Possession ou employé de l’Entreprise : sans effet joué tant que le lot F (#5481) ne pose pas les Possessions des niveaux ; écart au manifeste RAW"
+      },
+      {
+        "id": "entreprise-breakup-opportunity",
+        "min": 52,
+        "max": 54,
+        "label": "Occasion de scission",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "52-54-breakup-opportunity",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "0ec253a58cabae6e"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "gereUneEntreprise",
+            "expansee": true
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Céder la dernière Expansion de l’Entreprise contre le solde de sa dette ?",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "niveauPerdu"
+                  },
+                  {
+                    "op": "detteReduite",
+                    "pct": 100
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "maison": "Occasion de scission : la perte des Possessions de la dernière Expansion attend le lot F"
+      },
+      {
+        "id": "entreprise-alternate-event-1",
+        "min": 55,
+        "max": 57,
+        "label": "Événement alternatif 1",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "55-57-alternate-event-1",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "3f365afb47a5fc98"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "evenementDeLaSorte",
+            "rang": 1
+          }
+        ]
+      },
+      {
+        "id": "entreprise-alternate-event-2",
+        "min": 58,
+        "max": 60,
+        "label": "Événement alternatif 2",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "58-60-alternate-event-2",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "3f365afb47a5fc98"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "evenementDeLaSorte",
+            "rang": 2
+          }
+        ]
+      },
+      {
+        "id": "entreprise-business-as-usual",
+        "min": 61,
+        "max": 63,
+        "label": "Les affaires courantes",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "61-63-business-as-usual",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "2b4927207e593219"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "entreprise-co-ownership",
+        "min": 64,
+        "max": 66,
+        "label": "Copropriété",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "64-66-co-ownership",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "e7fd6d595ef4cc10"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Accepter le copropriétaire, qui solde la moitié de la dette de l’Entreprise ?",
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "detteReduite",
+                  "pct": 50
+                }
+              ]
+            }
+          }
+        },
+        "maison": "Copropriété : les idées « intéressantes » du copropriétaire sont narratives"
+      },
+      {
+        "id": "entreprise-upgraded-trapping",
+        "min": 67,
+        "max": 69,
+        "label": "Possession améliorée",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "67-69-upgraded-trapping",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "5ce38877fba191a8"
+            }
+          ]
+        },
+        "ops": [],
+        "maison": "Rangée à Possession ou employé de l’Entreprise : sans effet joué tant que le lot F (#5481) ne pose pas les Possessions des niveaux ; écart au manifeste RAW"
+      },
+      {
+        "id": "entreprise-merger-opportunity",
+        "min": 70,
+        "max": 72,
+        "label": "Occasion de fusion",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "70-72-merger-opportunity",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "8fdfdd59955f91c4"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "gereUneEntreprise",
+            "sorte": {
+              "id": "entreprise-bande"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "evenementDeLaSorte",
+                  "rang": 1
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "activiteOfferte",
+                  "activites": [
+                    "developper-son-entreprise"
+                  ],
+                  "malgreLaDette": true
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "entreprise-desperate-customer",
+        "min": 73,
+        "max": 75,
+        "label": "Client aux abois",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "73-75-desperate-customer",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "0d3155e39f005412"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "statutDeSource",
+            "standing": 1,
+            "sourceVisee": "auChoix",
+            "jusqua": "cloture"
+          }
+        ]
+      },
+      {
+        "id": "entreprise-in-the-black",
+        "min": 76,
+        "max": 78,
+        "label": "Dans le vert",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "76-78-in-the-black",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "27d2e1c9c9597920"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "entreprise-temporary-expansion",
+        "min": 79,
+        "max": 81,
+        "label": "Expansion temporaire",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "79-81-temporary-expansion",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "a0a3e320dabeccc9"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "niveauProvisoire",
+            "pourLaProchaineAventure": "jusquALaFin"
+          }
+        ]
+      },
+      {
+        "id": "entreprise-taking-care-of-itself",
+        "min": 82,
+        "max": 85,
+        "label": "L’affaire tourne toute seule",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "82-85-taking-care-of-itself",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "c2dc182bba196c32"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "activiteOfferte",
+            "activites": [
+              "revenus",
+              "revenus-5e"
+            ],
+            "parLEntreprise": true
+          }
+        ]
+      },
+      {
+        "id": "entreprise-innovation",
+        "min": 86,
+        "max": 88,
+        "label": "Innovation",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "86-88-innovation",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "92e5c6d1924c29b2"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "sourceInventee"
+          }
+        ],
+        "maison": "Innovation (M25, #5481) : la Source inventée prend pour Test de gain une Compétence de gain du héros qu’aucune Source n’emploie, à son choix, et le Statut de la deuxième plus haute Source (de la seule, s’il n’y en a qu’une) ; ses Possessions attendent le lot F"
+      },
+      {
+        "id": "entreprise-rolling-profits",
+        "min": 89,
+        "max": 91,
+        "label": "Bénéfices réinvestis",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "89-91-rolling-profits",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "6f3e20c19a73d898"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "statutDeSource",
+            "standing": 1,
+            "sourceVisee": "auChoix",
+            "jusqua": "durable"
+          }
+        ]
+      },
+      {
+        "id": "entreprise-new-trapping",
+        "min": 92,
+        "max": 94,
+        "label": "Nouvelle possession",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "92-94-new-trapping",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "39e7a07c8de0715d"
+            }
+          ]
+        },
+        "ops": [],
+        "maison": "Rangée à Possession ou employé de l’Entreprise : sans effet joué tant que le lot F (#5481) ne pose pas les Possessions des niveaux ; écart au manifeste RAW"
+      },
+      {
+        "id": "entreprise-unexpected-generosity",
+        "min": 95,
+        "max": 97,
+        "label": "Générosité inattendue",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "95-97-unexpected-generosity",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "3f121e3ff978466a"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "interetOffert"
+          }
+        ]
+      },
+      {
+        "id": "entreprise-offer-to-buy-out",
+        "min": 98,
+        "max": 100,
+        "label": "Offre de rachat",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "98-100-offer-to-buy-out",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "7c672ca9f59538c6"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "gereUneEntreprise",
+            "sorte": {
+              "id": "entreprise-bande"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "evenementDeLaSorte",
+                  "rang": 1
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "choix",
+            "invite": "Accepter l’offre de rachat de l’Entreprise ?",
+            "unanime": "investisseurs",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "entrepriseRachetee"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "maison": "Offre de rachat (M26, #5481) : le double du coût le plus haut se partage entre les investisseurs vivants au prorata de leur investissement, à parts égales s’ils n’ont rien investi"
+      }
+    ]
+  },
+  {
+    "id": "suites-des-evenements-d-entreprise",
+    "type": "tables",
+    "kind": "parValeur",
+    "label": "Suites des Événements d’Entreprise",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 14,
+      "note": "ADE3 11 l.27 ; ADE3 12 l.39 ; ADE3 15 l.27 ; ADE3 16 l.29 ; ADE3 18 l.31 ; ADE3 19 l.33"
+    },
+    "entries": [
+      {
+        "id": "atelier-nouvel-approvisionnement",
+        "min": 1,
+        "max": 1,
+        "label": "Un nouvel approvisionnement",
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Avez-vous trouvé une nouvelle source d’approvisionnement pendant l’aventure ?",
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "revenusDIntermede",
+                  "pct": 100,
+                  "parLEntreprise": true,
+                  "investisseurs": true
+                }
+              ]
+            }
+          }
+        },
+        "maison": "Un nouvel approvisionnement : le fait d’aventure dont dépend l’Événement est un choix du tireur, posé à l’ouverture de l’interlude suivant (M31, #5481)"
+      },
+      {
+        "id": "bande-se-faire-oublier",
+        "min": 2,
+        "max": 2,
+        "label": "Se faire oublier",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "12",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "alternate-event-2-58-60-on-the-enterprise-event-table",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "c5354f1640d29f0d"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusInterdits",
+            "parLEntreprise": true
+          }
+        ]
+      },
+      {
+        "id": "taverne-fournisseur",
+        "min": 3,
+        "max": 3,
+        "label": "Un fournisseur plus abordable",
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Avez-vous trouvé un fournisseur plus abordable pendant l’aventure ?",
+          "oui": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "non": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "statutDeSource",
+                  "standing": -1,
+                  "sourceVisee": {
+                    "id": "taverne-boire-et-manger"
+                  },
+                  "jusqua": "durable"
+                }
+              ]
+            }
+          }
+        },
+        "maison": "Un fournisseur plus abordable : le fait d’aventure dont dépend l’Événement est un choix du tireur, posé à l’ouverture de l’interlude suivant (M31, #5481) ; le Statut de la Source qui sert à boire et à manger baisse de 1 au Standing, durablement (M33, #5481)"
+      },
+      {
+        "id": "etal-demande-accumulee",
+        "min": 4,
+        "max": 4,
+        "label": "La demande accumulée",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "16",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "market-parlour",
+              "secOcc": 1,
+              "b0": 12,
+              "b1": 12,
+              "sum": "1c42645164305e36"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": 50,
+            "parLEntreprise": true,
+            "investisseurs": true
+          }
+        ]
+      },
+      {
+        "id": "troupe-mecene",
+        "min": 5,
+        "max": 5,
+        "label": "Le mécène de la Troupe",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "performance-troupe",
+              "secOcc": 1,
+              "b0": 13,
+              "b1": 13,
+              "sum": "98c075e8147b1977"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "tirageCommun",
+            "table": {
+              "id": "mecene-de-la-troupe"
+            },
+            "cible": "heros"
+          }
+        ]
+      },
+      {
+        "id": "edition-reimpression",
+        "min": 6,
+        "max": 6,
+        "label": "La réimpression",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "19",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "alternate-event-2-58-60-on-the-enterprise-event-table",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "d8ad22f578419d2e"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": 100,
+            "parLEntreprise": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mecene-de-la-troupe",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Le mécène de la Troupe",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 28,
+      "note": "ADE3 18 l.31"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "id": "mecene-perdu",
+        "min": 1,
+        "max": 2,
+        "label": "Le mécène se lasse",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "performance-troupe",
+              "secOcc": 1,
+              "b0": 13,
+              "b1": 13,
+              "sum": "98c075e8147b1977"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "suiteLevee"
+          }
+        ]
+      },
+      {
+        "id": "mecene-attentif",
+        "min": 3,
+        "max": 7,
+        "label": "Le mécène reste attentif",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "performance-troupe",
+              "secOcc": 1,
+              "b0": 13,
+              "b1": 13,
+              "sum": "98c075e8147b1977"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mecene-genereux",
+        "min": 8,
+        "max": 10,
+        "label": "Le mécène se montre généreux",
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": 100,
+            "parLEntreprise": true,
+            "investisseurs": true,
+            "pourLaProchaineAventure": "jusquALaFin"
+          },
+          {
+            "op": "faveurAcquise",
+            "level": "mineure",
+            "sens": "due"
+          }
+        ],
+        "maison": "Le mécène se montre généreux : la faveur que demande le mécène est une Faveur Mineure due par le tireur (M32, #5481)"
       }
     ]
   }

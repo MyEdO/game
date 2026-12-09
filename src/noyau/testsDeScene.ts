@@ -10,12 +10,12 @@ import { touchActors } from './combatOrParty';
 import { evDuGeste, journaliser } from './combatLog';
 import { nomDe } from '../engine/nom';
 import type { BuiltCascadeStep } from './stepBrand';
-import { pousseSi, hostStep, idDansLaSequence, openSequence } from './rollSeam';
+import { pousseSi, hostStep, idDansLaSequence, openSequence, participantsDuJet } from './rollSeam';
 import { progresDuRound, rangeesDuRound, roundsOuverts } from './progresEtendu';
 import { isFumble } from '../engine/oups';
 import { t } from '../i18n';
 import { dissipateSpell } from '../engine/dispel';
-import { designerLeTesteur, sortirDeLHote } from './cascade';
+import { poserLesParticipants, sortirDeLHote } from './cascade';
 import { tablesPosees, type FragmentDeTables } from './tablesPosees';
 import type { CloturesDuJet } from './rollFlowSpecs';
 import { armeDEnfoncement, bilanDuRound } from './enfoncerUnePorte';
@@ -30,7 +30,7 @@ import { chuteSurEchecDEscalade } from './monde/climbMove';
 import { campGain } from './combat/advantagePool';
 import { markActed } from './combatFlow';
 import { jouerLesFinsDEffet, reprendreTestSubi } from './combat/triggeredTest';
-import { avecLeTesteur, EMPTY_FLOW } from '../engine/flowCore';
+import { avecLesParticipants, EMPTY_FLOW } from '../engine/flowCore';
 import { garanti } from '../lib/garanti';
 import type { Cloture } from './pendings';
 import type { Get, Set } from './flowTypes';
@@ -83,10 +83,10 @@ export function reglagesDesTestsDeScene(get: Get, set: Set): Pick<CorpsDesReglag
       },
     },
     test: {
-      testeur: (id) => designerLeTesteur(get, set, id),
+      participants: (ids) => poserLesParticipants(get, set, ids),
     },
     testEtendu: {
-      testeur: (id) => designerLeTesteur(get, set, id),
+      participants: (ids) => poserLesParticipants(get, set, ids),
     },
   };
 }
@@ -189,8 +189,8 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
         }
         // Branche choisie, jouée par le marcheur qui parle SON vocabulaire — même aiguillage que
         // `reprendreFlow`/`reprendreFlowDeCombat` : un Test SUBI (`pt.subi`) parle `target`/`caster` et repart chez
-        // le marcheur d'ACTEUR ; un Test de scène parle `party`/`hero`/`testeur` et reste chez `runFlow` (butin de
-        // Test → fenêtre d'attribution), cuite sur son testeur (`avecLeTesteur`). La continuation du Flow parent est
+        // le marcheur d'ACTEUR ; un Test de scène parle `party`/`hero`/`participants` et reste chez `runFlow` (butin de
+        // Test → fenêtre d'attribution), cuite sur ses participants (`avecLesParticipants`). La continuation du Flow parent est
         // la suite confiée à l'étape-hôte : la sortie d'hôte la joue APRÈS les clôtures ci-dessous.
         const avant = comptePorteursDeSuite(get());
         let branch = pt.success ? pt.onSuccess : pt.onFailure;
@@ -211,7 +211,7 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
         }
         const issue = pt.subi
           ? reprendreTestSubi(get, set, pt, pt.success)
-          : runFlow(get, set, avecLeTesteur(branch ?? EMPTY_FLOW, pt.actorId), pt.label, pt.sl, pt.porteur, isFumble(lance, pt.success) || undefined);
+          : runFlow(get, set, avecLesParticipants(branch ?? EMPTY_FLOW, participantsDuJet(pt)), pt.label, pt.sl, pt.porteur, isFumble(lance, pt.success) || undefined);
         // CLÔTURES du Test (#1508) — elles suivent la branche, et attendent son dé s'il y en a un :
         //  · SEAM `onOwnTestFailed` (chemin modal JOUEUR — convergence des Tests de scène/compétence/combat,
         //    réf memory « JAMAIS rollTest inline chemin joueur ») : un Test RATÉ émet le trigger (Crampes

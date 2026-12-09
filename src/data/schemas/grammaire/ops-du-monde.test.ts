@@ -42,7 +42,7 @@ const feuille = (ops: readonly unknown[]) => ({ type: 'ops', ops });
 const effet = (ops: readonly unknown[]) => ({ kind: 'effet', effet: feuille(ops) });
 const reussite = (ops: readonly unknown[]) => ({ kind: 'test', test: { skill: { id: COMPETENCE }, difficulty: 'intermediaire' }, reussite: effet(ops), echec: effet([]) });
 const relance = (id: string) => ({ op: 'rollTable', table: { id } });
-const table = (id: string, rangees: readonly object[]) => ({ id, type: 'tables', label: id, source: SOURCE, die: { n: 1, sides: 10 }, entries: rangees });
+const table = (id: string, rangees: readonly object[]) => ({ id, type: 'tables', kind: 'tiree', label: id, source: SOURCE, die: { n: 1, sides: 10 }, entries: rangees });
 
 const CAT = catalogueAvec({
   'books.json': [{ id: SOURCE.book, type: 'books', label: 'Livre de la fixture', abbr: 'F.+', language: 'VF', folder: null }],

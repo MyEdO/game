@@ -250,7 +250,6 @@ export const STRUCTURES_LOCALES = [
   { fichier: 'src/data#symptoms', ref: '[].onTick', occurrence: 1 },
   { fichier: 'src/data#symptoms', ref: '[].onTick.difficultyBySeverity', occurrence: 1 },
   { fichier: 'src/data#symptoms', ref: '[].passiveBySeverity', occurrence: 1 },
-  { fichier: 'src/data#tables', ref: '[].entries[]', occurrence: 1 },
   { fichier: 'src/data#talents', ref: '[].combat', occurrence: 1 },
   { fichier: 'src/data#talents', ref: '[].combat.advantageDefenseReaction', occurrence: 1 },
   { fichier: 'src/data#talents', ref: '[].combat.offHandPenalty', occurrence: 1 },

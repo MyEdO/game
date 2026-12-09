@@ -1,5 +1,5 @@
 /**
- * Les RENCONTRES de voyage : les tables de rencontre (`tables.json`, `kind: 'rencontre'`), le choix de celles qu'un site
+ * Les RENCONTRES de voyage : les tables de rencontre (`tables.json`, `nature: 'rencontre'`), le choix de celles qu'un site
  * tire, par son lieu (`lieu`) et, à l'Étape, par la catégorie que tirent ses Activités (`categorie`), et le joueur unique
  * de la rangée tirée aux trois sites qui en tirent : l'Étape (`travelPostes.ts`), le jour à terre (`travelFlow.ts`) et
  * le jour sur la rivière (`riverVoyageFlow.ts`). La rangée se joue par `jouerLaRangee`, sa conséquence portée par le
@@ -102,7 +102,7 @@ const TON_DE_LA_CATEGORIE: Record<CategorieDeRencontre, RecapTone> = { positives
 export function rangeeDeRencontreDuJour(s: Jeu & { catalogue: Catalogue }): CodexTarget | undefined {
   const evenements = s.travelPlan?.evenements ?? [];
   for (let k = evenements.length - 1; k >= 0; k--) {
-    if (entreeDe('effectTables', evenements[k].source.table, s.catalogue)?.kind === 'rencontre') return { category: 'effectTableRows', id: evenements[k].source.id };
+    if (entreeDe('effectTables', evenements[k].source.table, s.catalogue)?.nature === 'rencontre') return { category: 'effectTableRows', id: evenements[k].source.id };
   }
   return undefined;
 }

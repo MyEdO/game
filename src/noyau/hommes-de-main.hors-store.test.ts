@@ -42,6 +42,7 @@ import { COND, removeCondition } from '../engine/conditions';
 import { constaterDeces } from '../engine/fortune';
 import { battleRng } from './battleRng';
 import type { Combatant } from '../engine/types';
+import { participantsDuJet } from './rollSeam';
 
 /** Un banc hôte à trois sièges d'un jeu qui tient une réserve, ses deux compagnies : `a`, `b`, `c` engagés au groupe (`a` et `b` au siège 1, `c`
  *  au siège 2), `r` dans la réserve des candidats, au siège 1. */
@@ -279,10 +280,12 @@ describe('la moitié des PX du patron (lot C)', () => {
     expect(gains(banc, () => gagner(banc, pxA({ bareme: 'seance/bonne' }, { on: 'heros', heroId: 'a' })))).toEqual({ a: 100, b: 50, c: 0, r: 0 });
   });
 
-  it('dans la branche d’un Test de scène : le testeur et son Homme de main', () => {
+  it('dans la branche d’un Test de scène : ses participants et leurs Hommes de main', () => {
     const banc = lie();
-    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'charme' } }, flowFromEffects([pxA(20, { on: 'testeur' })]), EMPTY_FLOW), 'Test', undefined, { heroId: 'a' });
-    expect(gains(banc, () => lesDesA(1, 1, () => { banc.getState().jetLancer('test'); banc.getState().jetValider('test'); }))).toEqual({ a: 20, b: 10, c: 0, r: 0 });
+    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'charme' } }, flowFromEffects([pxA(20, { on: 'participants' })]), EMPTY_FLOW), 'Test', undefined, { heroId: 'a' });
+    // LDB 12 l.189, l.199
+    expect(participantsDuJet(banc.getState().pendingTest!)).toEqual(['a', 'b', 'c']);
+    expect(gains(banc, () => lesDesA(1, 1, () => { banc.getState().jetLancer('test'); banc.getState().jetValider('test'); }))).toEqual({ a: 20, b: 10, c: 20, r: 0 });
   });
 
   it('en combat : la part de l’Homme de main de la file survit au report', () => {
@@ -349,7 +352,7 @@ describe('la moitié des PX du patron (lot C)', () => {
         expect(messageOpHorsDeSaCible({ on, ops: o }), genre).toBe(message);
         expect(() => gagner(banc, { type: 'ops', on, ops: o } as Effect), genre).toThrow(message);
       }
-      for (const on of [undefined, 'groupe', 'heros', 'testeur'] as const) expect(messageOpHorsDeSaCible({ on, ops: o }), String(on)).toBeUndefined();
+      for (const on of [undefined, 'groupe', 'heros', 'participants'] as const) expect(messageOpHorsDeSaCible({ on, ops: o }), String(on)).toBeUndefined();
     }
     expect(refusDOuvrirLeFlow(banc.getState(), { kind: 'effet', effet: pxA(25, { on: 'heros', heroId: 'absent' }) } as never)).toBe(t('eff.aucuneCible'));
   });

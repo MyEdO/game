@@ -33,7 +33,7 @@ import { poserEnjeu, reecrireFlow, type Flow, type FlowTestNode } from './flowCo
 import type * as criticalsDef from '../data/schemas/defs/criticals';
 import { suiteDesEntrees } from '../data/schemas/grammaire/cle-d-espace';
 import { type GameOp } from './ops';
-import { isStructure, isEngin } from './structures';
+import { isStructure, isEngin, isInanimate } from './structures';
 import { isVehicle, estNavire } from './coque';
 import { usesSuddenDeath } from './conditions';
 
@@ -268,7 +268,7 @@ export function porteurDeCritique(
 ): Porteur {
   if (isStructure(c)) return 'structure';
   if (isVehicle(c)) return estNavire(c, cat) ? 'navire' : 'vehicule-routier';
-  if (c.inert || isEngin(c)) return 'inerte';
+  if (isInanimate(c) || isEngin(c)) return 'inerte';
   const forme = c.bodyShape ?? 'humanoide';
   if (EST_UN_PERSONNAGE.has(forme)) return 'personnage';
   throw new Error(`porteurDeCritique : « ${c.label} » (forme « ${forme} ») n'a pas de ligne dans REGIMES_DE_PORTEUR.`);

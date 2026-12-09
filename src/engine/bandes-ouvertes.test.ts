@@ -41,7 +41,7 @@ describe('bandes ouvertes — la valeur extrême tombe dans la bande extrême', 
   it('Table d’effets (VDM 12 l.435) : dé déclaré et borne haute ouverte', () => {
     const id = 'catastrophes-de-test';
     const cat = catalogueDeTest({ 'tables.json': [{
-      id, type: 'tables', label: 'Catastrophes de test', die: { n: 2, sides: 10 }, borneHauteOuverte: true,
+      id, type: 'tables', kind: 'tiree', label: 'Catastrophes de test', die: { n: 2, sides: 10 }, borneHauteOuverte: true,
       entries: [{ min: 2, max: 10, ops: [] }, { min: 11, max: null, label: 'Explosion de test', ops: [] }],
     }] });
     expect(effectTableDie(id, cat)).toEqual({ n: 2, sides: 10 });

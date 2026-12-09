@@ -99239,5 +99239,288 @@
         "note": "TT 03 l.533"
       }
     }
+  },
+  {
+    "id": "boris-landsmaan",
+    "type": "creatures",
+    "label": "Boris Landsmaan",
+    "title": "Pirate humain typique (Canotier, Argent 1)",
+    "named": true,
+    "folder": "Naufrageurs, contrebandiers et pirates",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 36,
+      "capacite-de-tir": 30,
+      "force": 38,
+      "endurance": 44,
+      "initiative": 24,
+      "agilite": 37,
+      "dexterite": 37,
+      "intelligence": 29,
+      "force-mentale": 28,
+      "sociabilite": 32,
+      "B": 13
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "gaffe-2"
+      },
+      {
+        "id": "armure",
+        "parLocalisation": {
+          "tete": 0,
+          "brasG": 1,
+          "brasD": 1,
+          "corps": 1,
+          "jambeG": 0,
+          "jambeD": 0
+        },
+        "matiere": "leather"
+      },
+      {
+        "id": "prejuge",
+        "arg": "marins-d-eau-douce"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "corps-a-corps",
+        "spec": "bagarre",
+        "value": 46
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 41
+      },
+      {
+        "id": "esquive",
+        "value": 42
+      },
+      {
+        "id": "natation",
+        "value": 43
+      },
+      {
+        "id": "projectiles",
+        "spec": "lancer",
+        "value": 40
+      },
+      {
+        "id": "ragot",
+        "value": 37
+      },
+      {
+        "id": "ramer",
+        "value": 43
+      },
+      {
+        "id": "resistance",
+        "value": 49
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 54
+      },
+      {
+        "id": "voile",
+        "value": 42
+      }
+    ],
+    "talents": [
+      {
+        "id": "combat-deloyal"
+      },
+      {
+        "id": "destinee",
+        "spec": "Ce qui te mange est ce que tu manges"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "gaffe-2"
+      },
+      {
+        "id": "perche"
+      },
+      {
+        "id": "veste-de-cuir"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 82
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ]
+  },
+  {
+    "id": "reginhard-vieth",
+    "type": "creatures",
+    "label": "Reginhard Vieth",
+    "title": "Capitaine pirate humain (Maître abordeur, Or 1)",
+    "named": true,
+    "folder": "Naufrageurs, contrebandiers et pirates",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 36,
+      "capacite-de-tir": 43,
+      "force": 40,
+      "endurance": 39,
+      "initiative": 34,
+      "agilite": 31,
+      "dexterite": 24,
+      "intelligence": 39,
+      "force-mentale": 33,
+      "sociabilite": 31,
+      "B": 13
+    },
+    "traits": [
+      {
+        "id": "a-distance",
+        "value": 8,
+        "arg": "pistolet",
+        "range": 20
+      },
+      {
+        "id": "arme",
+        "value": 8,
+        "arg": "arme-simple"
+      },
+      {
+        "id": "mutation",
+        "arg": "aileron-de-requin"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 41
+      },
+      {
+        "id": "charme",
+        "value": 41
+      },
+      {
+        "id": "commandement",
+        "value": 54
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 56
+      },
+      {
+        "id": "esquive",
+        "value": 41
+      },
+      {
+        "id": "evaluation",
+        "value": 44
+      },
+      {
+        "id": "intimidation",
+        "value": 60
+      },
+      {
+        "id": "natation",
+        "value": 75
+      },
+      {
+        "id": "orientation",
+        "value": 44
+      },
+      {
+        "id": "perception",
+        "value": 44
+      },
+      {
+        "id": "projectiles",
+        "spec": "poudre-noire",
+        "value": 63
+      },
+      {
+        "id": "ramer",
+        "value": 50
+      },
+      {
+        "id": "resistance",
+        "value": 49
+      },
+      {
+        "id": "subornation",
+        "value": 41
+      },
+      {
+        "id": "voile",
+        "value": 51
+      }
+    ],
+    "talents": [
+      {
+        "id": "artilleur"
+      },
+      {
+        "id": "caid"
+      },
+      {
+        "id": "criminel"
+      },
+      {
+        "id": "destinee",
+        "spec": "Tu n'as pas besoin d'un plus grand bateau"
+      },
+      {
+        "id": "nageur-endurant"
+      },
+      {
+        "id": "sans-peur",
+        "spec": "patrouilleurs-fluviaux"
+      },
+      {
+        "id": "sans-peur",
+        "spec": "naufrageurs"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "arme-simple"
+      },
+      {
+        "label": "Flotte et équipage de pirates (trois barges, 18 pirates)",
+        "nature": "intangible"
+      },
+      {
+        "id": "pistolet"
+      },
+      {
+        "id": "balle-et-poudre",
+        "count": {
+          "fixed": 10
+        }
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 83
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ]
   }
 ]

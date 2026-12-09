@@ -40,6 +40,11 @@ export function isEngin(c: Pick<Combatant, 'bodyShape'>): boolean {
   return c.bodyShape === 'engin';
 }
 
+/** Objet noté BE et B (`bodyShape:'objet'`), qui se brise : une ligne de grappin. EDO 11 l.91-95 ; MSRC 14 l.161 */
+export function isObjet(c: Pick<Combatant, 'bodyShape'>): boolean {
+  return c.bodyShape === 'objet';
+}
+
 /** Nature d'AUTHORING d'une structure (posable sur une arête, comme cloison ou fermeture) : `edgeKind`
  *  s'il diverge du `kind` mécanique (Herse — Bélier n'y applique pas, cf. `structures-aa.test.ts`, mais
  *  se pose comme une fermeture), sinon `kind` ; `undefined` si `vehicle` (jamais posable, #830). */
@@ -58,12 +63,13 @@ export function isDoorEdgeStructure(s: StructureData): boolean {
 }
 
 /** Cette cible est-elle un OBJET INANIMÉ (pas une créature) — STRUCTURE de siège (ADE II 8), VÉHICULE-coque
- *  (navire/chariot/barge, MDG) ou pièce SERVIE explicitement inerte (`inert`, ex. un affût d'artillerie) ? Source
+ *  (navire/chariot/barge, MDG), objet noté BE et B (`isObjet`, EDO 11 l.91) ou pièce SERVIE explicitement inerte
+ *  (`inert`, ex. un affût d'artillerie) ? Source
  *  UNIQUE et NOMMÉE du « c'est un objet » : aucune réaction de combat (ni Parade/Esquive, ni Localisation, ni
  *  Engagement). La DESTRUCTION reste, elle, par-type (Siège ×2 propre aux structures, Critiques navals propres
  *  aux véhicules) → garder `isStructure`/`isVehicle` à ces sites-là. */
 export function isInanimate(c: Pick<Combatant, 'bodyShape' | 'inert'>): boolean {
-  return isStructure(c) || isVehicle(c) || !!c.inert;
+  return isStructure(c) || isVehicle(c) || isObjet(c) || !!c.inert;
 }
 
 function weaponHasCap(weapon: QualityCarrier | undefined, cap: 'siege' | 'ram', cat: Catalogue): boolean {

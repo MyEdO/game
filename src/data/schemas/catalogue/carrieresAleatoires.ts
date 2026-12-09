@@ -93,11 +93,12 @@ const ouverteSelon = (c: CareerData, sp: SpeciesData, table: ReadonlySet<string>
  *  sur la table de l'espèce (`surLaTable`). LDB 05 l.208, l.310-312 ; CRB 013 l.7 ; CRB 048 l.72 */
 export const carriereOuverteA = (c: CareerData, sp: SpeciesData, cat: Catalogue): boolean => ouverteSelon(c, sp, surLaTable(sp, cat), cat);
 
-/** Les carrières ouvertes au choix de `sp` (`carriereOuverteA`), toutes celles qu'ouvre leur règle si
- *  `ignoreRestrictions`. LDB 05 l.208, l.310-316 ; CRB 013 l.7 */
-export function careersForSpecies(sp: SpeciesData, ignoreRestrictions: boolean, cat: Catalogue): CareerData[] {
+/** Les carrières ouvertes au choix de `sp` (`carriereOuverteA`), aucune sans espèce ; toutes celles qu'ouvre leur
+ *  règle si `ignoreRestrictions`, espèce ou non. LDB 05 l.208, l.310-316 ; CRB 013 l.7 */
+export function careersForSpecies(sp: SpeciesData | undefined, ignoreRestrictions: boolean, cat: Catalogue): CareerData[] {
   const careers = collectionDuCatalogue('careers', cat);
   if (ignoreRestrictions) return careers.filter((c) => ouvertParSaRegle(c, cat));
+  if (!sp) return [];
   const table = surLaTable(sp, cat);
   return careers.filter((c) => ouverteSelon(c, sp, table, cat));
 }

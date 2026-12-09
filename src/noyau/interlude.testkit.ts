@@ -1,13 +1,14 @@
 /**
  * Pratiquer une Activité d'interlude comme un siège (LDB 23 l.5) : la composer par `fenetreChoisir('interlude', axe,
- * valeur, héros)` — l'Activité, puis ses cibles, son option d'Entraînement, son ouvrage, sa structure et ses qualités —, puis la
+ * valeur, héros)` — l'Activité, puis ses cibles, son option d'Entraînement, son ouvrage, sa structure, les apports de ses
+ * associés et son créancier, et ses qualités —, puis la
  * pratiquer. Le premier choix refusé se dit, et rien ne se joue après lui ; le dé du prix d'un tuteur se pose
  * (`Composee.tuteur`). Puis le banc d'un interlude ouvert (`bancDeLInterlude`).
  */
 import type { Jeu } from './etat';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { ArgumentsDuChoix } from './choixDesFenetres';
-import type { IdDeSort, IdDeSorteDEtablissement, IdDeVehicule } from './designations';
+import type { IdDeCreancier, IdDeHeros, IdDeSort, IdDeSorteDEtablissement, IdDeVehicule } from './designations';
 import type { IdDEtablissement } from '../lib/idDeLieu';
 import { refusDuChoix } from './choixDeFenetre';
 import type { CiblesChoisies } from './verdictsDInterlude';
@@ -19,15 +20,19 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { walkFlow } from '../engine/flowCore';
 import type { ActivityDef } from '../engine/activities';
 import type { GameOp } from '../engine/ops';
-import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe, type PoseDe } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe, type ChoisitCle, type PoseDe } from './cascade.testkit';
 import { desFixes, setDesFixes } from '../engine/fixedDie';
 import { tableDIntermede } from './verdictsDInterlude';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 /** Ce que compose l'Activité : ses cibles, l'option d'Entraînement (`cleDEntrainement`), l'ouvrage à engager et ses
- *  Atouts et Défauts, la structure à bâtir et sa Bénédiction, l'établissement visé, le bateau et le montant ; `tuteur`, la valeur posée sur chaque dé du prix de son tuteur qui s'ouvre à
- *  la porte. */
-export type Composee = Omit<CiblesChoisies, 'depotId'> & { entrainement?: string; ouvrage?: string; batiment?: IdDeSorteDEtablissement; benediction?: IdDeSort; etablissement?: IdDEtablissement; vehicule?: IdDeVehicule; montant?: number; qualites?: readonly string[]; tuteur?: number };
+ *  Atouts et Défauts, la structure à bâtir et sa Bénédiction, l'établissement visé, le bateau et le montant, l'apport de
+ *  chaque associé à l'Entreprise financée (héros, sous de cuivre), son créancier et sa Source de revenu ; `tuteur`, la valeur posée sur chaque
+ *  dé du prix de son tuteur qui s'ouvre à la porte. */
+export type Composee = Omit<CiblesChoisies, 'depotId'> & {
+  entrainement?: string; ouvrage?: string; batiment?: IdDeSorteDEtablissement; benediction?: IdDeSort; etablissement?: IdDEtablissement; vehicule?: IdDeVehicule; montant?: number;
+  apports?: readonly (readonly [IdDeHeros, number])[]; creancier?: IdDeCreancier; qualites?: readonly string[]; tuteur?: number;
+};
 
 export function pratiquer(get: () => Jeu & Pick<ActionsDuNoyau, 'fenetreChoisir'>, heroId: string, activite: string, c: Composee = {}): void {
   const choix: ArgumentsDuChoix[] = [
@@ -45,6 +50,9 @@ export function pratiquer(get: () => Jeu & Pick<ActionsDuNoyau, 'fenetreChoisir'
     ...(c.etablissement === undefined ? [] : [['interlude', 'etablissement', c.etablissement, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.vehicule === undefined ? [] : [['interlude', 'vehicule', c.vehicule, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.montant === undefined ? [] : [['interlude', 'montant', c.montant, heroId]] satisfies ArgumentsDuChoix[]),
+    ...(c.apports ?? []).flatMap(([associe, apport]): ArgumentsDuChoix[] => [['interlude', 'associe', associe, heroId], ['interlude', 'apport', apport, heroId]]),
+    ...(c.creancier === undefined ? [] : [['interlude', 'creancier', c.creancier, heroId]] satisfies ArgumentsDuChoix[]),
+    ...(c.sourceId === undefined ? [] : [['interlude', 'source', c.sourceId, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.qualites ?? []).map((q): ArgumentsDuChoix => ['interlude', 'ajouterLaQualite', q, heroId]),
     ['interlude', 'pratiquer', true, heroId],
   ];
@@ -123,9 +131,10 @@ export function offreALOp(a: Pick<ActivityDef, 'flow'>, op: GameOp['op']): boole
 }
 
 /** Valide l'interlude ouvert (`fenetreValider('interlude')`), puis draine le repos de clôture : ses issues différées
- *  (`closeOps`) sont posées. */
-export function clore(banc: Banc): void {
+ *  (`closeOps`) sont posées, chaque choix tranché par `choisir`, sinon par son défaut. Rend les sortes des étapes jouées. */
+export function clore(banc: Banc, choisir?: ChoisitCle): string[] {
   banc.actions.fenetreValider('interlude');
-  draineCascade(banc.getState, 200, poseSansEffet);
+  const etapes = draineCascade(banc.getState, 200, poseSansEffet, choisir);
   if (banc.getState().interlude) throw new Error('interlude non clos');
+  return etapes;
 }

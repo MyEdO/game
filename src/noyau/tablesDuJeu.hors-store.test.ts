@@ -54,7 +54,7 @@ describe('tablesDuJeu — une donnée tirable éditée se relit au tirage suivan
     expect(tablesPosees(), 'les tables posées sont celles du jeu, déjà rassemblées').toBe(tablesDuJeu());
     const { catalogue } = banc.getState();
     const tables = catalogue['tables.json']!;
-    const document = garanti(tables.find((t) => t.kind === 'rencontre' && t.die.n === 1), 'tables.json', 'table de rencontre');
+    const document = garanti(tables.filter((t) => t.kind === 'tiree').find((t) => t.nature === 'rencontre' && t.die.n === 1), 'tables.json', 'table de rencontre');
     const faces = document.die.sides;
     const livrees = document.entries;
     const rangeeA = (jet: number, rangees: typeof livrees) => rangees.find((r) => jet >= (r.min ?? 0) && jet <= (r.max ?? 0))?.id;

@@ -245,7 +245,7 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
     const rangee = table?.entries.find((r) => r.id === 'destinee-5e-01');
     if (!table || !rangee?.desc) throw new Error('prophétie de la première rangée absente');
     applyEffects(getState, setState, [{
-      type: 'ops', on: 'heros', heroId: 'v', ops: [{ op: 'rollTable', table: { id: table.id }, memoriser: 'destinee' }],
+      type: 'ops', on: 'heros', heroId: 'v', ops: [{ op: 'rollTable', table: { id: 'tableau-des-destinees-5e' }, memoriser: 'destinee' }],
     }]);
     draineEtapes(getState, 12, poseSurDeNonTombe(1));
     expect(getState().party[0].destinee).toEqual({ nature: 'table', rangee: rangee.id });
