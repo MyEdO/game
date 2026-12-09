@@ -741,7 +741,8 @@ export interface PendingShipBattery extends MultiPending<ShipBatteryParticipant>
  *  au pré-jet OptionChooser) s'applique à la confirmation (`jetValider('manoeuvreDuNavire')`). */
 export interface PendingShipManeuver extends MultiPending<ShipManeuverParticipant> {
   shipId: string;
-  /** Virage choisi : >0 tribord, <0 bâbord, 0 tout droit (crans d'octant — ±1 = 45°, ±2 = 90°). */
+  /** Virage choisi parmi ceux qu'admet la pose du navire (`viragesAdmis`) : >0 tribord, <0 bâbord, 0 tout droit, en
+   *  crans d'octant. */
   turnSteps: number;
   /** id du rôle essentiel (DR ×2) — lu du type de Test 'manoeuvre'. */
   essentialRoleId?: string;

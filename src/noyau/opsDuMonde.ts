@@ -117,11 +117,23 @@ const reecrireLeTrajet = (get: Get, set: Set, op: NomDOpDuTrajet, f: (plan: NonN
 const sansLaBeteEnFuite = (get: Get, set: Set, op: NomDOpDuTrajet): void =>
   reecrireLeTrajet(get, set, op, ({ montureEnFuite: _effacee, ...plan }) => plan);
 
-/** Les ops du trajet terrestre en cours (`estOpDuTrajet`), chacune refusée hors de lui. EDOC 08 l.195, l.227, l.230, l.233 */
+/** Les ops du trajet terrestre en cours (`estOpDuTrajet`), chacune refusée hors de lui. EDOC 08 l.27, l.195, l.227, l.230, l.233 */
 const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
   meteoDuProchainJet: {
     refus: (s) => (trajetTerrestre(s) ? null : t('eff.meteoHorsDuTrajet')),
     jouer: (get, set, o) => poserLaMeteoDuProchainJet(get, set, o.mod),
+  },
+  etapes: {
+    refus: (s) => {
+      const plan = trajetTerrestre(s);
+      if (plan?.etapes === undefined) return t('eff.etapesHorsDuTrajet');
+      // #6498 lot E
+      return plan.etapesOuvertes ? t('eff.etapesDejaOuvertes') : null;
+    },
+    jouer: (get, set, o) => {
+      reecrireLeTrajet(get, set, 'etapes', (plan) => ({ ...plan, etapes: Math.max(1, garanti(plan.etapes, 'etapes', 'Étapes du trajet') + o.n) }));
+      return [];
+    },
   },
   activiteDeVoyageSupplementaire: {
     refus: (s) => (trajetTerrestre(s)?.stage ? null : t('eff.activiteSupplementaireHorsDEtape')),

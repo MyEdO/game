@@ -22,13 +22,14 @@ import { campagneDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
  *  monde touche. */
 const pointe = (geste: string, x: number, y: number, fx: number, fy: number) => ({ geste, point: { case: { x, y }, f: { x: fx, y: fy } } });
 
-/** Les gestes de la recette après l'ouverture de la campagne de test, dans l'ordre : une scène neuve, l'outil Navire, qui offre la caraque en tête,
- *  le cap à l'est, l'appui qui la pose, l'outil de sélection, la caraque glissée de deux cases vers l'est par la case de
+/** Les gestes de la recette après l'ouverture de la campagne de test, dans l'ordre : une scène neuve, l'outil Navire, la caraque
+ *  choisie dans sa liste, le cap à l'est, l'appui qui la pose, l'outil de sélection, la caraque glissée de deux cases vers l'est par la case de
  *  son ancre, puis le pont du dessus, sa couche la plus haute. Un geste nommé est le `jeu` du bouton de cet id dans la
  *  réponse d'avant, que Godot a lu ; `couche/haute`, le dernier bouton du choix des couches. */
 const GESTES: readonly (string | ReturnType<typeof pointe>)[] = [
   'scenes/ajouter',
   'outil/navire',
+  'navire/caraque',
   'navire/cap/E',
   pointe('appui', 7, 6, 7.25, 6.25),
   'outil/select',

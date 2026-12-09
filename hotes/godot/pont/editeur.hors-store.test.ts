@@ -1862,9 +1862,9 @@ describe('l’éditeur de carte par le pont, le navire (#3772)', () => {
     const ouverte = editionDe(appel('editer', { ouvrir: CAMPAGNE }));
     expect(ouverte.coques).toEqual({});
     const outil = presser(boutonDe(ouverte, 'outil/navire'));
-    expect(valeursDe(outil, 'navires').map((b) => [b.id, b.libelle, b.refus])).toEqual([['navire/caraque', 'Caraque', null], ['navire/barge-fluviale', 'Barge fluviale', null]]);
+    expect(valeursDe(outil, 'navires').map((b) => [b.id, b.libelle, b.refus])).toEqual([['navire/barge-fluviale', 'Barge fluviale', null], ['navire/caraque', 'Caraque', null]]);
     expect(valeursDe(outil, 'navire/cap').map((b) => b.id)).toEqual(['navire/cap/N', 'navire/cap/E', 'navire/cap/S', 'navire/cap/O']);
-    presser(boutonDe(outil, 'navire/cap/E'));
+    presser(boutonDe(presser(boutonDe(outil, 'navire/caraque')), 'navire/cap/E'));
     const essayer = (x: number) => editionDe(appel('editer', { edition: { geste: 'appui', point: point(x, 6) } }));
     const refusee = essayer(6);
     expect(refusee.monde).toBeUndefined();

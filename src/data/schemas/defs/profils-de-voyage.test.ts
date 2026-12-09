@@ -1,0 +1,49 @@
+/**
+ * Ce que le SCHÉMA de `profils-de-voyage.json` tient au parse (MyEdO/game#6498) : exactement un profil par défaut, un
+ * `quand` de modificateur réduit aux kinds que nourrit le groupe en route ; et la région qui désigne un profil cite sa
+ * provenance (doctrine #1993).
+ */
+import { describe, expect, it } from 'vitest';
+import { schema } from './profils-de-voyage';
+import { regionSchema } from '../grammaire/region';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDeTest } from '../catalogue/catalogueDeTest.testkit';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
+import { regionDeTest } from '../../../engine/lieuDeTest.testkit';
+import { EMPIRE, LIVRE_DES_PROFILS } from '../../../engine/profilsDeVoyageDeTest.testkit';
+
+const PROFILS = LIVRE_DES_PROFILS['profils-de-voyage.json'];
+const messages = (r: ReturnType<typeof parserSousCatalogue>) => (r.success ? '' : r.error.issues.map((i) => i.message).join(' '));
+const profils = (doc: unknown) => parserSousCatalogue(schema, doc, catalogueDuProcessus());
+
+describe('le schéma des profils de voyage (MyEdO/game#6498)', () => {
+  it('le document de la fixture parse : un profil par défaut, des `quand` sur le groupe en route', () => {
+    const r = profils(PROFILS);
+    expect(r.success, messages(r)).toBe(true);
+  });
+
+  it('aucun profil par défaut, ou deux, sont refusés', () => {
+    const sans = PROFILS.map((p) => ({ ...p, parDefaut: undefined }));
+    const deux = PROFILS.map((p) => ({ ...p, parDefaut: true }));
+    expect([messages(profils(sans)), messages(profils(deux))].map((m) => m.includes('exactement un profil est par défaut'))).toEqual([true, true]);
+  });
+
+  it('un `quand` à un kind que le groupe en route ne nourrit pas (`time`) est refusé, même composé', () => {
+    const quand = { kind: 'all', of: [{ kind: 'groupeEnSelle' }, { kind: 'time', window: { afterHour: 6 } }] };
+    const doc = [{ ...PROFILS[0], modificateurs: [{ quand, effet: { divise: 2 } }] }];
+    expect(messages(profils(doc))).toContain('« time » n\'est pas évaluable sur le groupe en route');
+  });
+
+  it.each([{ charOf: 'force' }, { sum: [1, { charOf: 'force' }] }])('un `ajoute` qui lit un acteur (%j) est refusé', (ajoute) => {
+    const doc = [{ ...PROFILS[0], modificateurs: [{ quand: { kind: 'groupeEnSelle' }, effet: { ajoute } }] }];
+    expect(profils(doc).success).toBe(false);
+  });
+
+  it('une région qui désigne un profil sans sa provenance est refusée', () => {
+    const cat = catalogueDeTest(LIVRE_DES_PROFILS);
+    const region = { id: regionDeTest('duche'), label: 'Duché', profilDeVoyage: { id: EMPIRE } };
+    expect(messages(parserSousCatalogue(regionSchema, region, cat))).toContain('provenance manquante');
+    const r = parserSousCatalogue(regionSchema, { ...region, provenanceDuProfilDeVoyage: { maison: 'profil de la fixture' } }, cat);
+    expect(r.success, messages(r)).toBe(true);
+  });
+});

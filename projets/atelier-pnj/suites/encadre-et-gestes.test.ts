@@ -92,6 +92,7 @@ describe('la barre du haut', () => {
     choisir(racine, 'notes', 'Note de test');
     const avant = racine.querySelector('.atelier-corps .fiche')!.innerHTML;
     racine = recharger();
+    presser(racine, 'onglet', 'identite');
     expect([racine.querySelector<HTMLInputElement>('[data-a="nom"]')!.value, racine.querySelector<HTMLTextAreaElement>('[data-a="notes"]')!.value]).toEqual(['Nom de test', 'Note de test']);
     expect(racine.querySelector('.atelier-corps .fiche')!.innerHTML).toBe(avant);
   });

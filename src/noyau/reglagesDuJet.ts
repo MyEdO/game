@@ -164,7 +164,7 @@ export interface ReglagesDuJet {
     testeur: IdDeCombattant;
   };
   manoeuvreDuNavire: {
-    /** MDG 13 ; crans d'octant. */
+    /** MDG 13 ; crans d'octant, un des `viragesAdmis`. */
     virage: number;
   };
   enfoncerLaPorte: {

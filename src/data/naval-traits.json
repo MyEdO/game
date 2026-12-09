@@ -660,7 +660,10 @@
     "type": "naval-traits",
     "label": "Sabord",
     "kind": "amelioration",
-    "deckCover": "totale",
+    "structure": {
+      "id": "sabord"
+    },
+    "ouvreLeMot": "sabord",
     "install": {
       "installation": {
         "bands": [
@@ -799,7 +802,9 @@
     "type": "naval-traits",
     "label": "Murs blindés",
     "kind": "amelioration",
-    "deckCover": "totale",
+    "structure": {
+      "id": "murs-blindes"
+    },
     "install": {
       "installation": {
         "bands": [
@@ -1009,7 +1014,10 @@
     "type": "naval-traits",
     "label": "Plat-bord",
     "kind": "amelioration",
-    "deckCover": "moyenne",
+    "structure": {
+      "id": "plat-bord"
+    },
+    "allegeDuPourtour": 1,
     "install": {
       "installation": {
         "bands": [
@@ -1084,7 +1092,8 @@
       "book": "mort-sur-le-reik-compagnon",
       "page": 66
     },
-    "desc": "La coque est surélevée au-dessus du pont, environ à hauteur de taille pour un personnage humain. En plus d'empêcher les vagues hautes de noyer le pont du bateau, le plat-bord offre une couverture moyenne à un Personnage ou PNJ s'accroupissant sur le pont (**WFJDR**, p. 161) et les tirs de projectiles contre lui sont rendus Difficiles."
+    "desc": "La coque est surélevée au-dessus du pont, environ à hauteur de taille pour un personnage humain. En plus d'empêcher les vagues hautes de noyer le pont du bateau, le plat-bord offre une couverture moyenne à un Personnage ou PNJ s'accroupissant sur le pont (**WFJDR**, p. 161) et les tirs de projectiles contre lui sont rendus Difficiles.",
+    "maison": "Hauteur d’allège maison du pourtour : 1 m, la « hauteur de taille pour un personnage humain » de MSRC 12 l.111, enjambée à mi-vitesse (LDB 15 l.55)."
   },
   {
     "id": "allegement",
