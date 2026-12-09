@@ -19,6 +19,14 @@ const DE_LA_CARTE = { raison: 'la région de la carte du monde, que seule la car
 export const decalageMeteoSchema = z.int().refine((v) => v === 0 || (Math.abs(v) >= 10 && Math.abs(v) <= 30),
   { error: 'le décalage de météo vaut 0, ou de +10 à +30 au nord, ou de −30 à −10 au sud (EDOC 08 l.62-66).' });
 
+/** Les valeurs de scénario d'une région, chacune avec le champ de sa provenance exigée et l'objet que nomme le refus
+ *  (doctrine #1993). */
+const VALEURS_A_PROVENANCE = [
+  ['decalageMeteo', 'provenanceDuDecalage', 'du décalage de météo'],
+  ['milieux', 'provenanceDesMilieux', 'des milieux de la région'],
+  ['profilDeVoyage', 'provenanceDuProfilDeVoyage', 'du profil de voyage de la région'],
+] as const;
+
 /** `Region` — un nœud de la carte au-dessus des lieux, imbriqué par `parent` (province, domaine, fief). EDOC 05 l.23,
  *  l.38, l.67, l.73 ; Ubersreik 06 l.9 ; MyEdO/game#5490 */
 export const regionSchema = structureDuDomaine(nommerChamps(z.strictObject({
@@ -34,11 +42,13 @@ export const regionSchema = structureDuDomaine(nommerChamps(z.strictObject({
   /** VDM 12 l.147 ; MSRC 04 l.17 */
   milieux: refs('milieu', { min: 1 }).optional(),
   provenanceDesMilieux: provenanceDeValeurSchema.optional(),
+  /** EDOC 08 l.25 ; Lustria 83 l.15 ; MyEdO/game#6498 */
+  profilDeVoyage: ref('profilDeVoyage').optional(),
+  provenanceDuProfilDeVoyage: provenanceDeValeurSchema.optional(),
   /** La zone de la région sur la carte, tracée par l'auteur ; sans elle, la zone de ses lieux. */
   contour: contourSchema.optional(),
 }).superRefine((region, ctx) => {
-  if (region.decalageMeteo !== undefined && region.provenanceDuDecalage === undefined)
-    ctx.addIssue({ code: 'custom', path: ['provenanceDuDecalage'], message: 'provenance manquante : cite le livre et la page, ou dis la raison maison du décalage de météo.' });
-  if (region.milieux !== undefined && region.provenanceDesMilieux === undefined)
-    ctx.addIssue({ code: 'custom', path: ['provenanceDesMilieux'], message: 'provenance manquante : cite le livre et la page, ou dis la raison maison des milieux de la région.' });
-}), { id: { label: 'identifiant', texte: { regime: 'technique' } }, label: { label: 'libellé', texte: { regime: 'designation' } }, parent: { label: 'région parente', texte: { regime: 'technique' } }, tenant: { label: 'tenant' }, presences: { label: 'factions présentes', texte: { regime: 'technique' } }, decalageMeteo: { label: 'décalage de météo' }, provenanceDuDecalage: { label: 'provenance du décalage' }, merChaude: { label: 'mer chaude' }, milieux: { label: 'milieux' }, provenanceDesMilieux: { label: 'provenance des milieux' }, contour: { label: 'contour' } }), DE_LA_CARTE);
+  for (const [valeur, provenance, objet] of VALEURS_A_PROVENANCE)
+    if (region[valeur] !== undefined && region[provenance] === undefined)
+      ctx.addIssue({ code: 'custom', path: [provenance], message: `provenance manquante : cite le livre et la page, ou dis la raison maison ${objet}.` });
+}), { id: { label: 'identifiant', texte: { regime: 'technique' } }, label: { label: 'libellé', texte: { regime: 'designation' } }, parent: { label: 'région parente', texte: { regime: 'technique' } }, tenant: { label: 'tenant' }, presences: { label: 'factions présentes', texte: { regime: 'technique' } }, decalageMeteo: { label: 'décalage de météo' }, provenanceDuDecalage: { label: 'provenance du décalage' }, merChaude: { label: 'mer chaude' }, milieux: { label: 'milieux' }, provenanceDesMilieux: { label: 'provenance des milieux' }, profilDeVoyage: { label: 'profil de voyage' }, provenanceDuProfilDeVoyage: { label: 'provenance du profil de voyage' }, contour: { label: 'contour' } }), DE_LA_CARTE);

@@ -6,7 +6,7 @@
  *  est celle que rend le noyau pour l'entité écrite. MyEdO/game#5705 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { bonusDe, entreeDe, fautesDeLEntite, ficheEditee, emptyNarratif, statblockDeLaCreature, type CharKey, type SceneEntity } from '../../../src/noyau';
-import { aidesDeCreation, caracteristiqueDeLaCompetence, personnageDuProfil, profilsDuBestiaire, refusDesAides, type Statbloc } from '../atelier';
+import { aidesDeCreation, caracteristiqueDeLaCompetence, personnageDuProfil, profilsDuBestiaire, type Statbloc } from '../atelier';
 import type { Aide } from '../aides';
 import { cat, choisir, cles, ecrite, ficheDuNoyau, montreLaFiche, page, POS, presser } from './page.testkit';
 
@@ -110,6 +110,7 @@ describe('aides de création', () => {
     const racine = surLeProfil();
     appliquer(racine, aide, 1);
     appliquer(racine, aide, 2);
+    presser(racine, 'onglet', 'identite');
     const notes = racine.querySelector<HTMLTextAreaElement>('[data-a="notes"]')!.value;
     const ent = ecrite(racine);
     const depart = copie(arme.id);
@@ -162,7 +163,7 @@ describe('aides de création', () => {
     montreLaFiche(racine, ent);
   });
 
-  it('un PNJ de carrière : aucune aide offerte, et l’écran dit pourquoi', () => {
+  it('un PNJ de carrière : aucune aide offerte, ni leur bloc (MyEdO/game#6541)', () => {
     const racine = page();
     const profil = profilsDuBestiaire().find((p) => {
       choisir(racine, 'profil', p.id);
@@ -175,7 +176,6 @@ describe('aides de création', () => {
     presser(racine, 'mode', 'carriere');
     const ent = ecrite(racine);
     expect(ent.carrieres).toBeDefined();
-    expect(racine.querySelector('[data-a="appliquerAide"]')).toBeNull();
-    expect(racine.querySelector('.aides .message')!.textContent).toBe(refusDesAides(ent));
+    expect(racine.querySelector('.bloc.aides')).toBeNull();
   });
 });
