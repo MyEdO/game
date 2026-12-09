@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { candidatsDuTest, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { runFlow } from './combatEffects';
 import { creerPartie, etatInitialDuJeu, EVT, previsualiserLeTest } from './index';
@@ -331,12 +331,13 @@ describe('la LIGNE MONTÉE voyage jusqu’au pending (#1153 L2’ R4)', () => {
     banc.setState({ party: [h1, h2] });
     runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'athletisme' }, difficulty: 'intermediaire', requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
     const pt = banc.getState().pendingTest!;
-    expect(pt.candidates).toHaveLength(2);
-    const c1 = pt.candidates!.find((c) => c.id === 'h1')!;
-    const c2 = pt.candidates!.find((c) => c.id === 'h2')!;
+    const candidats = candidatsDuTest(banc.getState());
+    expect(candidats).toHaveLength(2);
+    const c1 = candidats.find((c) => c.id === 'h1')!;
+    const c2 = candidats.find((c) => c.id === 'h2')!;
     expect(c1.base).toBe(60); // Ag 55 + 5 avances, NU (l'État est une ligne)
     expect(c1.mods!.map((m) => [m.ref, m.value])).toEqual([[RULE_REF.soutien, 10], [{ category: 'etats', id: 'extenue' }, -10]]);
-    expect(c2.mods!.map((m) => m.ref)).toEqual([RULE_REF.soutien]);
+    expect(c2.mods, 'h1, plus fort, ne soutient pas h2 (LDB 12 l.189)').toBeUndefined();
     expect(pt.actorId).toBe('h1');
     expect(pt.mods).toEqual(c1.mods);
     banc.getState().jetRegler('test', 'testeur', 'h2');

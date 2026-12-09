@@ -32,7 +32,7 @@ import { cargoOverload } from '../engine/seaVoyage';
 import { METRES_PAR_POINT_DE_MOUVEMENT } from '../engine/seaNavigation';
 import { avarieDeVoile, drDuCritiqueDeNavire, exposedCrew, propulsionAvarieeDuNavire } from '../engine/shipCritical';
 import { crewRoleValue, crewRoleTestMods, crewTalentDR, moraleBand, capToSuccesMinime, crewTestSuccess } from '../engine/crewMorale';
-import { placementPenalty, translaterFormation } from './monde/shipPostes';
+import { emettreLaFormation, placementPenalty, translaterFormation } from './monde/shipPostes';
 import { placeCombatant } from './monde/spawn';
 import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
 import { deplacerLeNavire } from './monde/sceneInstance';
@@ -369,7 +369,7 @@ export function porterLeNavire(get: Get, set: Set, id: string, vers: PoseDemande
     deplaces.unshift({ mobile: hull, depart: { ...hull.pos! } });
     placeCombatant(hull, arrivee, hull.pos!, cat);
   }
-  for (const { mobile, depart } of deplaces) bus.emit(EVT.ANIM_MOVE, { id: mobile.id, path: [depart, { ...mobile.pos! }] });
+  emettreLaFormation(deplaces, id);
   return true;
 }
 
@@ -469,7 +469,7 @@ export function creerActionsDeManoeuvre(get: Get, set: Set) {
           moved--;
           victim = undefined;
         }
-        for (const { mobile, depart } of deplaces ?? []) bus.emit(EVT.ANIM_MOVE, { id: mobile.id, path: [depart, { ...mobile.pos! }] });
+        emettreLaFormation(deplaces ?? [], hull.id);
         if (moved === 0 && voulu > 0) refuserGeste(get, set, t('cs.refusFormationBloquee'));
       }
       if (moved > 0) get().ecrireAuJournal(ligneDeTexte(t('store.avancerLeNavire', { ship: nomDe(hull), n: moved, s: moved > 1 ? 's' : '', dir })));

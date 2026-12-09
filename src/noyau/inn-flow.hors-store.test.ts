@@ -180,7 +180,7 @@ describe('Recueillir des informations sous le Catalogue du jeu', () => {
       const step = get().pendingCascade?.participants[0];
       expect(step).toMatchObject({
         kind: 'rumeurDAuberge', actorId: porteur.id, difficulty: offre.difficulty,
-        label: `${porteur.label} — ${offre.label} (${offre.skillLabel})`,
+        label: `${offre.label} (${offre.skillLabel})`, // le testeur se désigne : le libellé ne le nomme pas (#6561)
         rollLabel: offre.skillLabel, base, target, stake: { key: enjeu },
       });
       if (!step || !step.stake || !('key' in step.stake)) throw new Error('Enjeu d’auberge absent de la cascade');

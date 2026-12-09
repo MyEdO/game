@@ -168,6 +168,20 @@ export type DialogueTransition = EtatDialogue | 'close';
  *  Tests jettent (`modulerLeJet`). LDB 22 l.5 ; LDB 23 l.197 ; CRB 024 l.50-54 ; CRB 046 l.5 ; CRB 047 l.5 */
 export interface PorteurDuFlow { heroId: string; source?: string; activite?: IdDActivite }
 
+/** Un membre qui peut jeter un Test de groupe, et sa ligne montée telle que la porte (`rollSeam.candidatsDuTest`) l'a
+ *  émise : la désignation par les joueurs la recopie sans recalcul (réglage `testeur`). #6561 */
+export type CandidatDuTest = {
+  id: string;
+  value: number;
+  base: number;
+  mods?: ModLine[];
+  difficulty: Difficulty;
+  psychMod?: number;
+  psychDetail?: string;
+  itemUid?: string;
+  support?: SupportDetail;
+} & Omit<CibleMesuree, 'forcee' | 'drDAvantage'>;
+
 /** Test de compétence interactif en attente d'acquittement par le joueur. */
 export interface PendingTest {
   actorId: string;
@@ -220,11 +234,6 @@ export interface PendingTest {
   modsDR?: ModLine[];
   /** Jet double du dé écrit (Maladresse si en plus c'est un échec) — pour casser un outil Bâclé hors combat. */
   isDouble?: boolean;
-  /** Membres du GROUPE pouvant tenter ce Test (le défaut `actorId` = le meilleur) — le joueur CHOISIT
-   *  qui lance via réglage `test.testeur` (au lieu d'une désignation automatique). Chaque entrée porte sa
-   *  valeur/cible/malus ET sa LIGNE MONTÉE (`base`/`mods` — le Soutien et les États diffèrent d'un
-   *  candidat à l'autre), pour re-cibler le Test sans recalcul. Absent/≤1 → pas de choix. */
-  candidates?: ({ id: string; label: string; value: number; target: number; base?: number; mods?: ModLine[]; psychMod?: number; psychDetail?: string; itemUid?: string; support?: SupportDetail } & Omit<CibleMesuree, 'forcee' | 'drDAvantage'>)[];
   /** ÉCRÊTAGE réellement subi par `target` (bornes de `TestPolicy`, `engine/tests.clampTarget`) —
    *  informatif : la modale NOMME « plafond 99 : −N » au lieu de le déduire de la valeur de la cible. */
   clamped?: number;
@@ -2272,6 +2281,9 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
    *  d'un navire ; posée par `worldStep`, `monoStep` porteur `monde`, `displayStep`, `tableStep`) : aucun `actorId`, l'arbitre route l'owner au siège du monde
    *  (`sieges.seatOwns` via le sentinel `WORLD_STEP_OWNER`). */
   worldOwner?: boolean;
+  /** Les membres qui peuvent jeter le Test de groupe de l'étape (plus d'un), le porteur `actorId` étant l'un d'eux :
+   *  les joueurs le désignent par le réglage `testeur`. #6561 */
+  candidats?: CandidatDuTest[];
   /** Libellé du Test affiché (« Résistance », « Calme », « Survie en extérieur »…) — la COMPÉTENCE
    *  lancée, pas la situation. LIÉ À `target` par le TYPE (cf. `CascadeStep` en fin d'interface) : une
    *  étape qui lance en porte un, une étape sans jet n'en porte pas. */

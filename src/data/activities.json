@@ -2479,7 +2479,32 @@
           "skill": {
             "id": "ragot"
           },
-          "difficulty": "intermediaire"
+          "difficulty": "intermediaire",
+          "modificateurs": [
+            {
+              "when": {
+                "kind": "regle",
+                "regle": {
+                  "id": "ragot-selon-la-taille"
+                },
+                "valeur": true
+              },
+              "mod": {
+                "times": {
+                  "of": {
+                    "sum": [
+                      {
+                        "tailleDuLieu": true
+                      },
+                      -2
+                    ]
+                  },
+                  "factor": 10
+                }
+              },
+              "label": "Taille du lieu"
+            }
+          ]
         },
         "reussite": {
           "kind": "effet",
@@ -2589,7 +2614,32 @@
           "skill": {
             "id": "ragot"
           },
-          "difficulty": "intermediaire"
+          "difficulty": "intermediaire",
+          "modificateurs": [
+            {
+              "when": {
+                "kind": "regle",
+                "regle": {
+                  "id": "ragot-selon-la-taille"
+                },
+                "valeur": true
+              },
+              "mod": {
+                "times": {
+                  "of": {
+                    "sum": [
+                      {
+                        "tailleDuLieu": true
+                      },
+                      -2
+                    ]
+                  },
+                  "factor": 10
+                }
+              },
+              "label": "Taille du lieu"
+            }
+          ]
         },
         "reussite": {
           "kind": "sequence",
@@ -6067,6 +6117,273 @@
       }
     },
     "maison": "Attuning With the Ancients : « any Pray Test rolls » donne un jeton jamais consommé pour l’aventure suivante, sur la seule Bénédiction du Monument choisi."
+  },
+  {
+    "id": "divertir-les-colons",
+    "type": "activities",
+    "label": "Divertir les colons",
+    "icon": "scenario/opera",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "lustria",
+      "ch": "88",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "entertaining",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "5007cf8367326c6a"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 217,
+      "note": "Lustria 88 l.43-52"
+    },
+    "tests": [
+      {
+        "skill": {
+          "id": "divertissement"
+        },
+        "difficulty": "accessible"
+      },
+      {
+        "skill": {
+          "id": "representation"
+        },
+        "difficulty": "accessible"
+      },
+      {
+        "skill": {
+          "id": "musicien"
+        },
+        "difficulty": "accessible"
+      }
+    ],
+    "resolver": "income",
+    "statut": {
+      "tier": "argent",
+      "standing": 3
+    },
+    "stake": "Les Revenus, au Statut Argent 3 quand il passe le tien. Réussite : la totalité. Échec : la moitié. Échec Stupéfiant (−6 DR) : rien.",
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "etablissements",
+      "sortes": [
+        "lieu-de-divertissement"
+      ],
+      "min": 1,
+      "enFonction": true
+    },
+    "refus": {
+      "texte": "Seul un interlude passé dans une colonie qui a un Lieu de divertissement en fonction permet cette Activité.",
+      "adapteDe": {
+        "book": "lustria",
+        "page": 217
+      }
+    },
+    "maison": "Entertaining suit les Revenus (Lustria 88 l.49) : Difficulté Accessible et issues des Revenus du modèle du héros ; l’Activité ne vaut pas les Revenus pour les devoirs du rang (aucun Standing regagné, rang non maintenu) — le livre n’en change que la Compétence et le Statut."
+  },
+  {
+    "id": "financer-une-expedition",
+    "type": "activities",
+    "label": "Financer une expédition",
+    "icon": "ressource/bourse",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "lustria",
+      "ch": "88",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sponsoring-an-expedition",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "8d788f35f2394904"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 217,
+      "note": "Lustria 88 l.70-87"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+          {
+            "op": "financerUneExpedition",
+            "table": {
+              "id": "expedition-lustrienne"
+            },
+            "bornes": {
+              "min": 1,
+              "max": 20
+            }
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "etablissements",
+      "sortes": [
+        "capitole"
+      ],
+      "min": 1,
+      "enFonction": true
+    },
+    "refus": {
+      "texte": "Seul un interlude passé dans une colonie qui a un Capitole en fonction permet cette Activité.",
+      "adapteDe": {
+        "book": "lustria",
+        "page": 217
+      }
+    }
+  },
+  {
+    "id": "construction-navale",
+    "type": "activities",
+    "label": "Construction navale",
+    "icon": "navigation/atelier",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "lustria",
+      "ch": "88",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "boatbuilding",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "4d241971eed8fe52"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 216,
+      "note": "Lustria 88 l.29-35"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "givePossession",
+        "nature": "navire",
+        "navires": [
+          "barque-fluviale",
+          "esquif",
+          "knarr",
+          "barge-fluviale",
+          "langskip",
+          "grande-barge",
+          "bateau-de-patrouille"
+        ],
+        "auLieu": true,
+        "fretEnRabais": {
+          "fret": {
+            "id": "bois-mer"
+          },
+          "parUnite": {
+            "gold": 2
+          }
+        }
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "etablissements",
+      "sortes": [
+        "port-de-colonie"
+      ],
+      "min": 1,
+      "enFonction": true
+    },
+    "refus": {
+      "texte": "Seul un interlude passé dans une colonie qui a un Port en fonction permet cette Activité.",
+      "adapteDe": {
+        "book": "lustria",
+        "page": 216
+      }
+    },
+    "maison": "Boatbuilding : le Timber est le Bois (`bois-mer`, 1 Timber = 1 Encombrement, Lustria 86 l.40) pris au lieu ; le rabais s’arrête au prix du bateau (« reduces the cost »). Le bateau reste au lieu de la colonie, au héros qui l’a fait construire."
+  },
+  {
+    "id": "rationnement",
+    "type": "activities",
+    "label": "Rationnement",
+    "icon": "action/consommer",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "lustria",
+      "ch": "88",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rationing",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "e198d641722ecb54"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 217,
+      "note": "Lustria 88 l.62-68"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+          {
+            "op": "vivresAssures",
+            "pourLaProchaineAventure": "pendant"
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "etablissements",
+      "sortes": [
+        "ferme"
+      ],
+      "min": 1,
+      "enFonction": true
+    },
+    "refus": {
+      "texte": "Seul un interlude passé dans une colonie qui a une Ferme en fonction permet cette Activité.",
+      "adapteDe": {
+        "book": "lustria",
+        "page": 217
+      }
+    }
   },
   {
     "id": "construction",
