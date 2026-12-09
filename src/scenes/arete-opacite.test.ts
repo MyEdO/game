@@ -68,7 +68,8 @@ describe('areteOcculte — les défauts OCCULTENT, seul un arbitrage déclaré l
     ['clôture en clayonnage (`occulte: false`)', { structure: 'cloture-en-clayonnage' }, false],
     ['herse (`occulte: false`)', { structure: 'herse' }, false],
     ['mur en pierres sèches (`occulte: false`)', { structure: 'mur-en-pierres-seches' }, false],
-    ['une arête d’escalade seule à ciel ouvert (`climb`, la falaise se voit par le relief)', { climb: { kind: 'ladder' } }, false],
+    ['une échelle seule à ciel ouvert (`climb.kind` `ladder`, la falaise se voit par le relief)', { climb: { kind: 'ladder' } }, false],
+    ['une paroi à ciel ouvert (`climb.kind` `surface`) : un mur qu’on gravit', { climb: { kind: 'surface' } }, true],
   ])('%s → occulte = %s', (_nom, seg, attendu) => {
     const s = sceneAvec(seg as Partial<WallSeg>);
     expect(areteOcculte(s, ARETE(s))).toBe(attendu);

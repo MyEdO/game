@@ -31,6 +31,7 @@ import {
   PREFIXE_STRUCTURE_ABATTUE,
   PREFIXE_TUILE_EFFONDREE,
   signatureDesFlags,
+  estUneEchelle,
   wallEnds,
   wallIsOpen,
   type Scene,
@@ -108,9 +109,6 @@ function pieceDArete(scene: Scene, seg: WallSeg): PieceDArete {
   if (estUneEchelle(seg) && !seg.structure) return 'echelle';
   return 'mur';
 }
-
-/** Le segment `seg` porte-t-il une échelle (`climb`, LDB 15 l.55) ? */
-const estUneEchelle = (seg: WallSeg): boolean => seg.climb?.kind === 'ladder';
 
 /** L'escalade la plus haute que porte l'échelle `seg` de `scene` : parmi les pas que la mécanique franchit par elle
  *  (`climbEdgeBetween`), d'une case qu'elle sépare à sa couche, où l'on se tient (`solPraticable`), à la case de l'autre
