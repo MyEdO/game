@@ -1223,7 +1223,8 @@ export const genreDeCible = (on: EffectOp['on']): string | undefined => (typeof 
  *  - `critiqueDeCoque` : `bandeTriggeredTest` sur les marins touchés (`engine/shipCritical.ts`, `applyCrewHit`) ;
  *  - `consequenceDeRangee` : `runFlow` sur la `consequence` d'une rangée de table tirée — `sea-events.json`
  *    (`resolveBoardEvent`, `resolvePortArrival`, `finalizeFastVoyage`, `seaVoyageFlow.ts`), `rencontres-edoc.json`
- *    (`etapeRencontre`, `travelPostes.ts`) et `tables.json` (`jouerLaRangee`, `rangeesDeTable.ts`) — le marcheur de
+ *    (`etapeRencontre`, `travelPostes.ts`), `tables.json` (`jouerLaRangee`, `rangeesDeTable.ts`), et le Test au départ
+ *    d'un profil de `profils-de-voyage.json` (`etapeOrientation`, `travelPostes.ts`) — le marcheur de
  *    scène, donc sa table, sans le testeur : sa grammaire (`mecaniqueDe(REGIMES_DE_SCENE).flow` en mer et en voyage,
  *    `mecaniqueDe(REGIMES_DU_MONDE).flow` aux tables) n'en prouve pas le placement ;
  *  - `offre` : `conclureLaPrise` (`interactionsDExploration.ts`) sur le `flow` d'une entrée d'offre de `activities.json`
