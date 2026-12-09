@@ -73,7 +73,8 @@ import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { nomDe } from '../engine/nom';
 import { profilDeVoyageDeLaRoute } from './worldMap';
-import { etapeDeRencontre, lieuDeLaRoute, tablesDEtape } from './rencontresDeVoyage';
+import { etapeDeRencontre, tablesDEtape } from './rencontresDeVoyage';
+import { lieuDeLaRoute } from '../engine/modeleDeProgression';
 
 const POSTE_ICON: Record<string, IconId> = {
   'plein-air': 'expedition/grand-air', approvisionnement: 'objet/consommable', 'recueillir-informations': 'expedition/rumeurs', 'rester-aux-aguets': 'interface/oeil',

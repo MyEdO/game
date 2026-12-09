@@ -9608,7 +9608,6 @@
               "secOcc": 1,
               "row": "1",
               "col": "Encounter",
-              "table": "travelling by road#1",
               "sum": "a96d9f984082fdbb"
             }
           ]
@@ -9630,7 +9629,6 @@
               "secOcc": 1,
               "row": "2",
               "col": "Encounter",
-              "table": "travelling by road#1",
               "sum": "dc575c5c27fe8faf"
             }
           ]
@@ -9652,7 +9650,6 @@
               "secOcc": 1,
               "row": "3",
               "col": "Encounter",
-              "table": "travelling by road#1",
               "sum": "132125a2c8aa04d1"
             }
           ]
@@ -9674,7 +9671,6 @@
               "secOcc": 1,
               "row": "4",
               "col": "Encounter",
-              "table": "travelling by road#1",
               "sum": "93ca7dbbe8d01318"
             }
           ]
@@ -9696,7 +9692,6 @@
               "secOcc": 1,
               "row": "5",
               "col": "Encounter",
-              "table": "travelling by road#1",
               "sum": "b264fa9af8d766d5"
             }
           ]
@@ -9725,7 +9720,6 @@
               "secOcc": 1,
               "row": "6",
               "col": "Encounter",
-              "table": "travelling by road#1",
               "sum": "c1d1d93a8c2f1e95"
             }
           ]
@@ -9747,7 +9741,6 @@
               "secOcc": 1,
               "row": "7",
               "col": "Encounter",
-              "table": "travelling by road#1",
               "sum": "65fefe466dfd73d3"
             }
           ]
@@ -9769,7 +9762,6 @@
               "secOcc": 1,
               "row": "8",
               "col": "Encounter",
-              "table": "travelling by road#1",
               "sum": "a49b39d479966d31"
             }
           ]
@@ -9791,7 +9783,6 @@
               "secOcc": 1,
               "row": "9",
               "col": "Encounter",
-              "table": "travelling by road#1",
               "sum": "96cbe45807212eb7"
             }
           ]
@@ -9813,7 +9804,6 @@
               "secOcc": 1,
               "row": "0",
               "col": "Encounter",
-              "table": "travelling by road#1",
               "sum": "c72b6cd06cca28ef"
             }
           ]
@@ -10600,7 +10590,6 @@
               "secOcc": 1,
               "row": "01–05",
               "col": "Encounter",
-              "table": "jungle encounters table#1",
               "sum": "dcff8e304cffd9c3"
             }
           ]
@@ -10622,7 +10611,6 @@
               "secOcc": 1,
               "row": "06-15",
               "col": "Encounter",
-              "table": "jungle encounters table#1",
               "sum": "6bd7d85a9cb3cf25"
             }
           ]
@@ -10644,7 +10632,6 @@
               "secOcc": 1,
               "row": "16-25",
               "col": "Encounter",
-              "table": "jungle encounters table#1",
               "sum": "abd40f93958e3ef2"
             }
           ]
@@ -10666,7 +10653,6 @@
               "secOcc": 1,
               "row": "26-35",
               "col": "Encounter",
-              "table": "jungle encounters table#1",
               "sum": "b988f3371b36e1c4"
             }
           ]
@@ -10688,7 +10674,6 @@
               "secOcc": 1,
               "row": "36-45",
               "col": "Encounter",
-              "table": "jungle encounters table#1",
               "sum": "8efb777b8a5d5eee"
             }
           ]
@@ -10717,7 +10702,6 @@
               "secOcc": 1,
               "row": "46-50",
               "col": "Encounter",
-              "table": "jungle encounters table#1",
               "sum": "8dae71518f4e0410"
             }
           ]
@@ -10739,7 +10723,6 @@
               "secOcc": 1,
               "row": "51-60",
               "col": "Encounter",
-              "table": "jungle encounters table#1",
               "sum": "ed3f5b99667587ae"
             }
           ]
@@ -10761,7 +10744,6 @@
               "secOcc": 1,
               "row": "61-65",
               "col": "Encounter",
-              "table": "jungle encounters table#1",
               "sum": "c8a6c4eafe9c434d"
             }
           ]
@@ -10783,7 +10765,6 @@
               "secOcc": 1,
               "row": "66-70",
               "col": "Encounter",
-              "table": "jungle encounters table#1",
               "sum": "64bceaea27a9d7fd"
             }
           ]
@@ -10805,7 +10786,6 @@
               "secOcc": 1,
               "row": "71-75",
               "col": "Encounter",
-              "table": "jungle encounters table#1",
               "sum": "76516f604a63008d"
             }
           ]
@@ -10827,7 +10807,6 @@
               "secOcc": 1,
               "row": "76-85",
               "col": "Encounter",
-              "table": "jungle encounters table#1",
               "sum": "7ad412a819e593dd"
             }
           ]
@@ -10849,7 +10828,6 @@
               "secOcc": 1,
               "row": "86-90",
               "col": "Encounter",
-              "table": "jungle encounters table#1",
               "sum": "47799f3698b6844d"
             }
           ]
@@ -10871,7 +10849,6 @@
               "secOcc": 1,
               "row": "91-95",
               "col": "Encounter",
-              "table": "jungle encounters table#1",
               "sum": "96da55ba8ae96db9"
             }
           ]
@@ -10893,7 +10870,6 @@
               "secOcc": 1,
               "row": "96-100",
               "col": "Encounter",
-              "table": "jungle encounters table#1",
               "sum": "051272d23a783931"
             }
           ]
@@ -10941,7 +10917,6 @@
               "secOcc": 1,
               "row": "1",
               "col": "Encounter",
-              "table": "river encounters#1",
               "sum": "8c0b833b5a9b942e"
             }
           ]
@@ -10963,7 +10938,6 @@
               "secOcc": 1,
               "row": "2",
               "col": "Encounter",
-              "table": "river encounters#1",
               "sum": "ac94c123b09c39fc"
             }
           ]
@@ -11029,7 +11003,6 @@
               "secOcc": 1,
               "row": "5",
               "col": "Encounter",
-              "table": "river encounters#1",
               "sum": "f8b80b01a6ef07d8"
             }
           ]
@@ -11073,7 +11046,6 @@
               "secOcc": 1,
               "row": "7-8",
               "col": "Encounter",
-              "table": "river encounters#1",
               "sum": "f72418b080b6c8b3"
             }
           ]
@@ -11095,7 +11067,6 @@
               "secOcc": 1,
               "row": "9-10",
               "col": "Encounter",
-              "table": "river encounters#1",
               "sum": "38d83743f78f7088"
             }
           ]

@@ -2061,7 +2061,33 @@
       "book": "livre-de-base",
       "page": 263,
       "note": "LDB 51 l.208"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "sights-and-sounds-of-the-empire",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "c7d79b17831059ce"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 269,
+          "note": "CRB 076 l.183"
+        }
+      }
+    ]
   },
   {
     "id": "symptomes-des-maladies",

@@ -1860,6 +1860,29 @@ describe('#3935 — la route de terre se joue sous les ordres du trajet', () => 
     expect(positionDuGroupe(get())?.lieu).toBe('pb');
   });
 
+  for (const [nom, peripetie, skill] of [['éreintant', PERIPETIE_EREINTANTE, 'survie-en-exterieur'], ['attaqués', PERIPETIE_ATTAQUE, 'perception']] as const) {
+    it(`péripétie ${nom} : le Test de ${skill} passe par la porte du testeur, sans étape de choix (LDB 51 l.215-221)`, () => {
+      seedBattleRng(2);
+      const membre = (id: string, advances: number) => hero({ id, label: id, skills: [{ id: 'survie-en-exterieur', characteristic: 'intelligence', advances }, { id: 'perception', characteristic: 'initiative', advances }] });
+      setup(map({ perilDie: 8 }), [membre('faible', 0), membre('fort', 60)]);
+      poserLesTablesDuVoyage(peripetie);
+      get().partirEnVoyage('r1', 'pied');
+      const genres: string[] = [];
+      for (let i = 0; i < 40 && get().pendingCascade; i++) {
+        const pc = get().pendingCascade!;
+        genres.push(pc.participants[pc.cursor].kind);
+        if (pc.participants[pc.cursor].kind === 'jetDeTestDeScene') break;
+        avanceEtapeCascade(get);
+      }
+      expect(genres[genres.length - 1], 'le Test de la péripétie tient la cascade').toBe('jetDeTestDeScene');
+      expect(genres.some((k) => /choix|AuChoix|testeur/i.test(k)), 'aucune étape de choix dédiée').toBe(false);
+      expect(get().pendingTest?.sujet.skill?.id).toBe(skill);
+      expect(get().pendingTest?.actorId, 'le plus fort proposé').toBe('fort');
+      get().jetRegler('test', 'testeur', 'faible');
+      expect(get().pendingTest?.actorId, 'le joueur désigne par la porte').toBe('faible');
+    });
+  }
+
   it('une péripétie qui ouvre un combat arrête le jour par l’interruption de terre', () => {
     seedBattleRng(326);
     setup(routeAEmbuscade(), [hero({ skills: [{ id: 'perception', advances: 20 } as any] })]);

@@ -23,6 +23,10 @@ export type CleDeProgression = Coeur;
 /** Le lieu d'un jour de trajet : la route, ou la rivière sur une route fluviale. CRB 076 l.183 */
 export type LieuDuJour = 'route' | 'riviere';
 
+/** Le lieu d'un jour sur la route `route` : la rivière sur une route fluviale, la route sinon. CRB 076 l.183 ;
+ *  Lustria 83 l.131 */
+export const lieuDeLaRoute = (route: { readonly river?: boolean }): LieuDuJour => (route.river ? 'riviere' : 'route');
+
 /** Critère du passage au niveau suivant de la carrière : complétion du niveau (LDB 07 l.124), ou cases cochées depuis
  *  l'entrée au niveau, `seuils[niveau - 1]` (CRB 048 l.45). `cout` : PX du passage. */
 export type PassageDeNiveau =

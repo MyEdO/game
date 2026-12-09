@@ -1004,6 +1004,10 @@
     "cascade": "voyage",
     "template": "La rencontre du jour : l’entrée tirée arrive au groupe.",
     "form": "descripteur",
+    "rule": {
+      "id": "peripeties-de-voyage",
+      "type": "regle"
+    },
     "source": {
       "book": "core-rulebook-5e",
       "page": 269,

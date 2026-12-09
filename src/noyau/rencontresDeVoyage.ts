@@ -9,7 +9,7 @@ import type { CodexTarget } from '../engine/ruleRefs';
 import type { CategorieDeRencontre } from '../engine/travelEncounter';
 import { entreeDeDonnee, ligneDeTexte, type RecapTone } from '../engine/journal';
 import { deDeLaTableTiree, facesDuDe, type DeDeTable } from '../engine/tables';
-import { MODELES_DE_PROGRESSION, modeleDe, type LieuDuJour } from '../engine/modeleDeProgression';
+import { MODELES_DE_PROGRESSION, lieuDeLaRoute, modeleDe } from '../engine/modeleDeProgression';
 import { TRAVEL_DEFAULTS } from '../engine/travel';
 import { entreeDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -34,10 +34,6 @@ type TableDeRencontre = EntreeDuDataset<'effectTables'>;
 /** Les genres d'étape que ce module déclare (table `appliers`) : le dé du jour, le choix de la table, le tirage. */
 export const GENRES_D_ETAPE = ['rencontreDeVoyageDuJour', 'rencontreDeVoyageAuChoix', 'rencontreDeVoyage'] as const;
 const [DU_JOUR, AU_CHOIX, RENCONTRE] = GENRES_D_ETAPE;
-
-/** Le lieu d'un jour sur la route `route` : la rivière sur une route fluviale, la route sinon. CRB 076 l.183 ;
- *  Lustria 83 l.131 */
-export const lieuDeLaRoute = (route: Pick<MapRoute, 'river'>): LieuDuJour => (route.river ? 'riviere' : 'route');
 
 /** Les tables `ids` qui valent au lieu `lieu` : sans lieu, en tout lieu ; sinon à leur lieu, ou à l'un de ses milieux
  *  englobés (`trouveDans`). CRB 076 l.183 ; Lustria 83 l.131 */

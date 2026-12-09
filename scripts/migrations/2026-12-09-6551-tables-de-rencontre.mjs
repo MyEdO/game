@@ -15,8 +15,8 @@
  *   rivière) entrent dans `tables.json` : id, libellé, `descRef`, aucune prose, aucune op.
  * - `profils-de-voyage.json` : `edoc` nomme ses tables d'Étape (`tablesDEtape`) ; le profil `lustrie` entre avec les
  *   siennes et ses modificateurs d'Étapes exprimables (Lustria 83 l.15).
- * - `stakes.json` : l'enjeu `rencontre-du-jour` entre ; `etape-rencontre` et `route-peripetie` ne nomment plus une seule
- *   table.
+ * - `stakes.json` : l'enjeu `rencontre-du-jour` entre, à la fiche des péripéties (`peripeties-de-voyage`) ; `etape-rencontre`
+ *   et `route-peripetie` ne nomment plus une seule table.
  * - `reglesOptionnelles.json` : `voyage-rencontres-du-jour`, la cadence 5e (CRB 076 l.183), entre.
  *
  * ENTRÉES : lues et écrites — `src/data/tables.json`, `src/data/profils-de-voyage.json`, `src/data/stakes.json`,
@@ -31,7 +31,7 @@ import { existsSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs';
-import { estErreur, fragmentCellule, tablesOf, unitesDeLAdresse } from '../../src/data/schemas/source/decoupe.ts';
+import { cellRefFor, estErreur, normText, tablesDeLaLigne, unitesDeLAdresse } from '../../src/data/schemas/source/decoupe.ts';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -62,15 +62,21 @@ const profils = lire(PROFILS);
 const stakes = lire(STAKES);
 const options = lire(OPTIONS);
 
-/** L'adresse de la case `col` de la rangée `row` de la table de la section `sec` du chapitre `ch` du livre `book`. */
-function caseDuLivre(book, ch, sec, row, col, table) {
+/** L'adresse de la case `col` de la rangée `row` de la table de la section `sec` du chapitre `ch` du livre `book`, de titre
+ *  `titre` s'il est donné : celle que `judge` rend (`cellRefFor`), qui ne nomme la table que si la rangée l'exige. */
+function caseDuLivre(book, ch, sec, row, col, titre) {
   const chapitre = LECTEUR_DU_DISQUE.lire(book, ch);
   if (!chapitre) { erreurs.push(`${book} ${ch} : chapitre introuvable`); return undefined; }
   const section = chapitre.sections.find((s) => s.slug === sec);
   if (!section) { erreurs.push(`${book} ${ch} › ${sec} : section introuvable`); return undefined; }
-  const cle = table === undefined ? undefined : tablesOf(section).find((t) => t.table.titre === table)?.cle;
-  if (table !== undefined && !cle) { erreurs.push(`${book} ${ch} › ${sec} : table « ${table} » introuvable`); return undefined; }
-  const descRef = { book, ch, parts: [fragmentCellule(chapitre, { sec, secOcc: section.occ, row, col, ...(cle ? { table: cle } : {}) })] };
+  const tables = tablesDeLaLigne(section, row).filter((t) => titre === undefined || t.table.titre === titre);
+  if (tables.length !== 1) { erreurs.push(`${book} ${ch} › ${sec} › ${row} : ${tables.length} table(s) portent la rangée`); return undefined; }
+  const [{ table, cle }] = tables;
+  const ligne = table.rows.find((r) => normText(r[0] ?? '') === normText(row));
+  const colonne = table.headers.findIndex((h) => normText(h) === normText(col));
+  const fragment = ligne && colonne >= 0 ? cellRefFor(chapitre, { sec, secOcc: section.occ, table: cle, headers: table.headers, row: ligne, col: colonne }) : null;
+  if (!fragment) { erreurs.push(`${book} ${ch} › ${sec} › ${row} × ${col} : case sans adresse`); return undefined; }
+  const descRef = { book, ch, parts: [fragment] };
   const unites = unitesDeLAdresse(chapitre, descRef);
   if (estErreur(unites)) erreurs.push(`${book} ${ch} › ${sec} › ${row} : ${unites.error} ${unites.detail ?? ''}`);
   return descRef;
@@ -161,8 +167,9 @@ const RENVOIS = {
   'voyageurs-sur-la-riviere': tirageCommun('compagnons-de-route'),
   'mal-nauseabond': tirageCommun('poxes-du-chaudron'),
 };
-/** Une table du livre : ses rangées `[clé de ligne, min, max, id, libellé]`, chacune adressée à sa case `col`. */
-function tableDuLivre({ id, label, book, ch, page, note, sec, titre, col, die, enjeu, lieu, rangees }) {
+/** Une table du chapitre `chapitre` (livre, chapitre, colonne des rangées, dé par défaut, enjeu) : ses rangées
+ *  `[clé de ligne, min, max, id, libellé]`, chacune adressée à sa case `col`. */
+function tableDuLivre({ book, ch, col, die: deDuChapitre, enjeu }, { id, label, page, note, sec, titre, die = deDuChapitre, lieu, rangees }) {
   return {
     id, type: 'tables', label, source: { book, page, note }, die, enjeu: { key: { dataset: 'voyage', kind: enjeu } }, kind: 'rencontre',
     ...(lieu ? { lieu: { id: lieu } } : {}),
@@ -172,22 +179,22 @@ function tableDuLivre({ id, label, book, ch, page, note, sec, titre, col, die, e
 const d10 = (liste) => liste.map(([rid, libelle], i) => [String((i + 1) % 10), i + 1, i + 1, rid, libelle]);
 const CRB = { book: 'core-rulebook-5e', ch: '076', col: 'Encounter', die: D10, enjeu: 'rencontre-du-jour' };
 const tablesDuCrb = [
-  tableDuLivre({ ...CRB, id: 'rencontres-de-route', label: 'Voyage par la route', page: 268, note: 'CRB 076 l.158-171', sec: 'roads-rivers', titre: 'TRAVELLING BY ROAD', lieu: 'route', rangees: d10([
+  tableDuLivre(CRB, { id: 'rencontres-de-route', label: 'Voyage par la route', page: 268, note: 'CRB 076 l.158-171', sec: 'roads-rivers', titre: 'TRAVELLING BY ROAD', lieu: 'route', rangees: d10([
     ['sanctuaire-de-bord-de-route', 'Sanctuaire en bord de route'], ['barriere-de-peage', 'Barrière de péage'], ['cortege-funebre', 'Cortège funèbre'],
     ['gibet-de-la-route', 'Gibet'], ['voyageurs-sur-la-route', 'Compagnons de route'], ['auberge-de-bord-de-route', 'Auberge de bord de route'],
     ['totem-d-hommes-betes', 'Totem d’hommes-bêtes'], ['troupes-en-marche', 'Troupes en marche'], ['cadavre-sur-la-route', 'Cadavre'], ['bucher-de-la-route', 'Bûcher'],
   ]) }),
-  tableDuLivre({ ...CRB, id: 'rencontres-de-riviere', label: 'Voyage par la rivière', page: 269, note: 'CRB 076 l.185-198', sec: 'sights-and-sounds-of-the-empire', titre: 'TRAVELLING BY RIVER', lieu: 'riviere', rangees: d10([
+  tableDuLivre(CRB, { id: 'rencontres-de-riviere', label: 'Voyage par la rivière', page: 269, note: 'CRB 076 l.185-198', sec: 'sights-and-sounds-of-the-empire', titre: 'TRAVELLING BY RIVER', lieu: 'riviere', rangees: d10([
     ['arbre-noye', 'Arbre noyé'], ['bac-de-la-riviere', 'Bac'], ['barque-du-mort', 'Barque du mort'], ['prise-du-pecheur', 'Prise du pêcheur'],
     ['voyageurs-sur-la-riviere', 'Compagnons de route'], ['barge-pestiferee', 'Barge pestiférée'], ['fete-au-fil-de-l-eau', 'Fête au fil de l’eau'],
     ['camp-abandonne', 'Camp abandonné'], ['tir-de-semonce', 'Tir de semonce'], ['gibets-de-la-rive', 'Gibets de la rive'],
   ]) }),
-  tableDuLivre({ ...CRB, id: 'compagnons-de-route', label: 'Compagnons de route', page: 270, note: 'CRB 076 l.200-213', sec: 'sights-and-sounds-of-the-empire', titre: 'FELLOW TRAVELLERS', rangees: d10([
+  tableDuLivre(CRB, { id: 'compagnons-de-route', label: 'Compagnons de route', page: 270, note: 'CRB 076 l.200-213', sec: 'sights-and-sounds-of-the-empire', titre: 'FELLOW TRAVELLERS', rangees: d10([
     ['voyageurs-gens-du-vieux-monde', 'Gens du Vieux Monde'], ['voyageurs-marchands', 'Marchands'], ['voyageurs-la-loi', 'La Loi'],
     ['voyageurs-individus-louches', 'Individus louches'], ['voyageurs-saltimbanques', 'Saltimbanques'], ['voyageurs-nobles', 'Noblesse'],
     ['voyageurs-halflings', 'Halflings'], ['voyageurs-nains', 'Nains'], ['voyageurs-elfes', 'Elfes'], ['voyageurs-de-contrees-lointaines', 'Voyageurs de contrées lointaines'],
   ]) }),
-  tableDuLivre({ ...CRB, id: 'vie-urbaine', label: 'Vie urbaine', page: 271, note: 'CRB 076 l.215-228', sec: 'sights-and-sounds-of-the-empire', titre: 'CITY LIFE', lieu: 'ville', rangees: d10([
+  tableDuLivre(CRB, { id: 'vie-urbaine', label: 'Vie urbaine', page: 271, note: 'CRB 076 l.215-228', sec: 'sights-and-sounds-of-the-empire', titre: 'CITY LIFE', lieu: 'ville', rangees: d10([
     ['tas-d-ordures', 'Tas d’ordures'], ['boucherie-de-la-rue', 'Boucherie'], ['sorciere-brulee', 'Sorcière brûlée'], ['carrosse-de-noble', 'Carrosse de noble'],
     ['avis-de-chasseur-de-sorcieres', 'Avis de chasseur de sorcières'], ['bouche-d-egout', 'Bouche d’égout'], ['precheur-de-rue', 'Prêcheur de rue'],
     ['etal-de-tourtes-halfling', 'Étal de tourtes halfling'], ['soldats-en-permission', 'En permission'], ['ogre-endormi', 'Ogre endormi'],
@@ -195,7 +202,7 @@ const tablesDuCrb = [
 ];
 const LUSTRIA = { book: 'lustria', ch: '83', col: 'Encounter', enjeu: 'etape-rencontre' };
 const tablesDeLustria = [
-  tableDuLivre({ ...LUSTRIA, id: 'rencontres-de-jungle', label: 'Rencontres de la jungle', page: 205, note: 'Lustria 83 l.106-127', sec: 'jungle-encounters', titre: 'JUNGLE ENCOUNTERS TABLE', die: D100, rangees: [
+  tableDuLivre(LUSTRIA, { id: 'rencontres-de-jungle', label: 'Rencontres de la jungle', page: 205, note: 'Lustria 83 l.106-127', sec: 'jungle-encounters', titre: 'JUNGLE ENCOUNTERS TABLE', die: D100, rangees: [
     ['01–05', 1, 5, 'migration-de-lezards-tonnerre', 'Migration de lézards-tonnerre'], ['06-15', 6, 15, 'pieges-des-hommes-lezards', 'Pièges des hommes-lézards'],
     ['16-25', 16, 25, 'predateurs-a-l-affut', 'Prédateurs à l’affût'], ['26-35', 26, 35, 'crues-subites', 'Crues subites'],
     ['36-45', 36, 45, 'mal-nauseabond', 'Mal nauséabond'], ['46-50', 46, 50, 'vivres-gates', 'Vivres gâtés'], ['51-60', 51, 60, 'terre-avide', 'Terre avide'],
@@ -204,7 +211,7 @@ const tablesDeLustria = [
     ['86-90', 86, 90, 'eruption-volcanique', 'Éruption volcanique'], ['91-95', 91, 95, 'mauvais-presages', 'Mauvais présages'],
     ['96-100', 96, 100, 'protections-de-desorientation', 'Protections de désorientation'],
   ] }),
-  tableDuLivre({ ...LUSTRIA, id: 'rencontres-de-riviere-lustrie', label: 'Rencontres de rivière (Lustrie)', page: 206, note: 'Lustria 83 l.129-147', sec: 'river-travel', titre: 'RIVER ENCOUNTERS', col: 'Encounter', die: D10, lieu: 'riviere', rangees: [
+  tableDuLivre(LUSTRIA, { id: 'rencontres-de-riviere-lustrie', label: 'Rencontres de rivière (Lustrie)', page: 206, note: 'Lustria 83 l.129-147', sec: 'river-travel', titre: 'RIVER ENCOUNTERS', die: D10, lieu: 'riviere', rangees: [
     ['1', 1, 1, 'greement-arrache', 'Gréement arraché'], ['2', 2, 2, 'gouvernail-brise', 'Gouvernail brisé'], ['3', 3, 3, 'machoires-claquantes', 'Mâchoires claquantes'],
     ['4', 4, 4, 'hauts-fonds-traitres', 'Hauts-fonds traîtres'], ['5', 5, 5, 'rapides-de-la-riviere', 'Rapides'], ['6', 6, 6, 'bome-folle', 'Bôme folle'],
     ['7-8', 7, 8, 'debris-genants', 'Débris gênants'], ['9-10', 9, 10, 'vent-contraire', 'Vent contraire'],
@@ -243,7 +250,7 @@ enjeu('etape-rencontre').template = 'La Rencontre de l’Étape : l’entrée ti
 enjeu('route-peripetie').template = 'Sur un résultat de {seuil}, un événement survient et se tire sur la table de rencontres du jour ; sinon, rien ce jour-là.';
 stakes.splice(stakes.indexOf(enjeu('etape-rencontre')) + 1, 0, {
   id: 'rencontre-du-jour', type: 'stakes', label: 'Rencontre du jour', cascade: 'voyage',
-  template: 'La rencontre du jour : l’entrée tirée arrive au groupe.', form: 'descripteur',
+  template: 'La rencontre du jour : l’entrée tirée arrive au groupe.', form: 'descripteur', rule: { id: 'peripeties-de-voyage', type: 'regle' },
   source: { book: 'core-rulebook-5e', page: 269, note: 'CRB 076 l.183' },
 });
 const voisine = options.findIndex((o) => o.id === 'voyage-etapes-supplementaires');

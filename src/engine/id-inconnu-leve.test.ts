@@ -75,8 +75,10 @@ describe('policy — un id de règle hors du registre lève', () => {
       expect(refusDesSurcharges({ [r.id]: nonConforme }), r.id).toEqual([{ id: r.id, raison }]);
       expect(refusDesSurcharges({ [r.id]: r.default }), r.id).toEqual([]);
       expect(() => surchargerUneSaisie(r.id, nonConforme), r.id).toThrow(raison);
-      // `rule` ne lit qu'une règle que le cœur de la partie offre.
-      if (regleOffertePour(r, coeurDeLaPartie(catalogueBranche()))) expect(rule(r.id), r.id).toBe(r.default);
+      // `rule` ne lit qu'une règle que le cœur de la partie offre ; une autre lève.
+      const coeur = coeurDeLaPartie(catalogueBranche());
+      if (regleOffertePour(r, coeur)) expect(rule(r.id), r.id).toBe(r.default);
+      else expect(() => rule(r.id), r.id).toThrow(t('houseRules.refus.horsCoeur', { id: r.id, coeur }));
     }
   });
 });
