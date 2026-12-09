@@ -45,7 +45,7 @@ import { t, type MsgKey } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import {
   stageCount, forageYield, stageExposureDifficulty, weatherResistanceTest,
-  isColdSeason, weatherCondition, type Weather, type Season, type GroupeEnRoute,
+  weatherCondition, type Weather, type SaisonDeMeteo, type GroupeEnRoute,
 } from '../engine/travelStages';
 import { weatherTestMods } from '../engine/weatherTestMod';
  // #341
@@ -64,7 +64,7 @@ import type { Get, Set } from './flowTypes';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { Jeu } from './etat';
 import { type TableStepDef, denouerLaRangee, pushStep, purposeDeLaCascadeEnCours } from './cascade';
-import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { garanti } from '../lib/garanti';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -98,7 +98,8 @@ export interface StageContext {
   /** Le rang de l'Étape dans le trajet (0 à `TravelPlan.etapes` − 1), qui suffixe les ids de ses étapes (`suffixeDEtape`). */
   index: number;
   weather: Weather;
-  season: Season;
+  /** La saison d'Étape, celle du profil de voyage de la route (`saisonDuProfil`). */
+  season: SaisonDeMeteo['id'];
   /** Ids des héros vivants (cibles potentielles de l'Exposition). */
   livingIds: string[];
   /** Résultats des postes déjà validés cette Étape — l'agrégation les relit (fourrage/camp/carte/Rencontre). */
@@ -193,7 +194,7 @@ const etapesDuPlan = (plan: NonNullable<Jeu['travelPlan']>): number => garanti(p
  * cumulé, camp, cartes, Rencontre) ; aucun pas sans poste. Sa fin vient à l'ouverture de la suivante ou à l'arrivée.
  * Ne consomme AUCUN RNG.
  */
-export function buildStageSteps(get: Get, set: Set, weather: Weather, season: Season, index: number): BuiltCascadeStep[] {
+export function buildStageSteps(get: Get, set: Set, weather: Weather, season: SaisonDeMeteo['id'], index: number): BuiltCascadeStep[] {
   const { travelPlan: plan, party, catalogue: cat } = get();
   if (!plan) return [];
   const livingIds = party.filter((h) => !h.dead && !h.outOfRencontre).map((h) => h.id);
@@ -398,7 +399,7 @@ function etapeDExposition(h: Combatant, stage: StageContext, difficulty: Difficu
     // MÊME Test d'Exposition que la nuit de repos : EDOC 08 l.90 renvoie à LDB p181, donc MÊME entrée.
     stake: stakeRef('voyage', 'voyage-exposition', { values: { chars: exposureFirstFailChars('froid') } }, cat),
     ligne: { test: { skill: { id: 'resistance' }, characteristic: 'endurance' } },
-    meta: { weatherLabel: dataLabel(weatherCondition(stage.weather, cat).label), warded: isWeatherWarded(h), coldSeason: isColdSeason(stage.season) },
+    meta: { weatherLabel: dataLabel(weatherCondition(stage.weather, cat).label), warded: isWeatherWarded(h), coldSeason: !!garanti(entreeDe('weather', stage.season, cat), stage.season, 'saison d’Étape').froide },
   }, cat);
 }
 

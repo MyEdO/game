@@ -1656,6 +1656,13 @@ export const plageDeSousTirageSchema = structureDuDomaine(
   { raison: 'la fourchette du sous-tirage d’un signe (Étoile du Sorcier), que seul le tableau des signes astrologiques compose', ticket: 5892 },
 );
 
+/** Le jour où s'ouvre une saison de météo : index 0-based du mois (`calendarMonths`) et jour 1-based, sans année
+ *  (`PeriodeDeLAnnee`, `engine/clock.ts`). EDOC 8 */
+export const debutDeSaisonSchema = structureDuDomaine(
+  nommerChamps(z.strictObject({ month: z.int().min(0), day: z.int().min(1) }), { month: { label: 'mois' }, day: { label: 'jour' } }),
+  { raison: 'le jour où s’ouvre une saison de météo, récurrent chaque année : mois et jour sans année ; `atDate` porte une date absolue', ticket: 6498 },
+);
+
 /**
  * FOURCHETTE À BORNE EXTRÊME OUVERTE — même concept `plage`, une seule divergence : la DERNIÈRE bande
  * n'a pas de plafond, ou la PREMIÈRE pas de plancher, et JSON n'a pas d'Infinity (`max: null`,

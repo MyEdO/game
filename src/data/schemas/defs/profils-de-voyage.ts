@@ -1,13 +1,15 @@
 /**
  * Schéma de `profils-de-voyage.json` — les profils du voyage par Étapes (EDOC 08 ; Lustria 83), que désigne une région
  * de la carte (`Region.profilDeVoyage`). Un profil porte les modificateurs du nombre d'Étapes, appliqués dans l'ordre sur
- * le total courant (`stageCount`), et le Test au départ qui le change encore (`orientation`). Exactement un profil est `parDefaut` : celui d'une route sans profil déclaré.
+ * le total courant (`stageCount`), le Test au départ qui le change encore (`orientation`), et les saisons dont l'Étape tire
+ * sa météo (`saisons`). Exactement un profil est `parDefaut` : celui d'une route sans profil déclaré.
  * MyEdO/game#6498
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { modificateurDEtapesSchema } from '../grammaire/profilDeVoyage';
 import { mecaniqueDe, REGIMES_DE_SCENE } from '../grammaire/mecanique';
+import { refs } from '../grammaire/ref';
 
 export const file = 'profils-de-voyage.json';
 export const famille = 'entite';
@@ -21,11 +23,18 @@ const doc = document(
     /** Le Test au départ du trajet qui change son nombre d'Étapes, un Flow de la famille de scène joué par `runFlow`
      *  (`etapeOrientation`, `src/noyau/travelPostes.ts`). EDOC 08 l.27 ; Lustria 83 l.17 */
     orientation: mecaniqueDe(REGIMES_DE_SCENE).flow.optional(),
+    /** Les saisons dont l'Étape tire sa météo, celle du début le plus récent à la date (`saisonDuProfil`). EDOC 08 l.50 ;
+     *  Lustria 83 l.21, l.25 */
+    saisons: refs('saisonDeMeteo', { min: 1 }),
+    /** Le jet de météo d'Étape admet le décalage de la région (`decalageMeteoDeLaRoute`). EDOC 08 l.62-66 */
+    decalageDeLatitude: z.literal(true).optional(),
   },
   {
     parDefaut: { label: 'Profil par défaut', hint: 'Le profil d’une route dont aucune région ne déclare de profil de voyage' },
     modificateurs: { label: 'Modificateurs d’Étapes', hint: 'Appliqués dans l’ordre sur le nombre d’Étapes du trajet, chacun quand sa Condition sur le groupe en route est vraie' },
     orientation: { label: 'Orientation au départ', hint: 'Le Test que le groupe tente avant le départ pour changer le nombre d’Étapes du trajet' },
+    saisons: { label: 'Saisons de météo', hint: 'Les saisons dont l’Étape tire sa météo, celle dont le début est le plus récent à la date' },
+    decalageDeLatitude: { label: 'Décalage de latitude', hint: 'Le jet de météo d’Étape admet le décalage de météo de la région' },
   },
   {
     codex: { keys: ['profilsDeVoyage'] },

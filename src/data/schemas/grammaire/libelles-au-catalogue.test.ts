@@ -10,11 +10,10 @@ import { parSaison, prixSaisonnierSchema, saisonSchema, settlementSchema, tirage
 import { catalogueDeTest } from '../catalogue/catalogueDeTest.testkit';
 import { cheminLisible, lieuDe, validateDataset, validateDocument } from '../validate';
 import { schema as seaWeatherSchema } from '../defs/sea-weather';
-import { weatherIdSchema } from '../defs/weather';
 
 const NOMS_DE_TEST = { printemps: 'Germinal de test', ete: 'Messidor de test', automne: 'Brumaire de test', hiver: 'Nivôse de test' };
 
-/** Un `weather.json` de suite : quatre saisons aux libellés de test, chacune à une seule rangée, et une fiche par météo. */
+/** Un `weather.json` de suite : quatre saisons aux libellés de test, chacune à une seule rangée, et la fiche de sa météo. */
 const meteoDeTest = (label: (id: keyof typeof NOMS_DE_TEST) => string) => ({
   id: 'weather',
   type: 'weather' as const,
@@ -23,11 +22,13 @@ const meteoDeTest = (label: (id: keyof typeof NOMS_DE_TEST) => string) => ({
   seasons: (Object.keys(NOMS_DE_TEST) as (keyof typeof NOMS_DE_TEST)[]).map((id) => ({
     id,
     label: label(id),
+    debut: { month: 1, day: 1 },
+    provenanceDuDebut: { maison: 'fixture de test' },
     die: { n: 1, sides: 100 },
-    entries: [{ min: 1, max: null, weather: 'sec' as const }],
+    entries: [{ min: 1, max: null, weather: { id: 'sec' as const } }],
   })),
   physicalTestChars: [],
-  conditions: weatherIdSchema.options.map((id) => ({ id, label: `Météo ${id} de test` })),
+  conditions: [{ id: 'sec', label: 'Météo sec de test' }],
 });
 
 const CAT = catalogueDeTest({ 'weather.json': meteoDeTest((id) => NOMS_DE_TEST[id]) });

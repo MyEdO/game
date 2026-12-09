@@ -1,8 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { t } from '../i18n';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { EPOCH_YEAR, fromDate, MINUTES_PER_DAY } from './clock';
 import {
-  seasonOfMonth, isColdSeason, weatherFromRoll, weatherRanges, weatherDie,
+  currentSeason, weatherFromRoll, weatherRanges, weatherDie,
   stageCount, stageExposureDifficulty, forageYield, type GroupeEnRoute, type Weather,
 } from './travelStages';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -31,15 +34,16 @@ const regles: LivreDeTest['reglesOptionnelles.json'] = [
 
 const saisonId = 'saison-de-test';
 const rangs = [
-  { min: 1, max: 2, weather: 'sec' },
-  { min: 3, max: 6, weather: 'beau' },
-] satisfies { min: number; max: number; weather: Weather }[];
+  { min: 1, max: 2, weather: { id: 'sec' } },
+  { min: 3, max: 6, weather: { id: 'beau' } },
+] satisfies { min: number; max: number; weather: { id: Weather } }[];
+const debut = { debut: { month: 1, day: 1 }, provenanceDuDebut: { maison: 'Témoin' } };
 const meteoA = {
   id: 'weather',
   type: 'weather',
   label: 'Météo A',
   maison: 'Témoin',
-  seasons: [{ id: saisonId, label: 'Saison A', die: { n: 1, sides: 6 }, entries: rangs }],
+  seasons: [{ id: saisonId, label: 'Saison A', ...debut, die: { n: 1, sides: 6 }, entries: rangs }],
   physicalTestChars: ['force'],
   conditions: [{ id: 'pluie', label: 'Bruine A', physicalTestMod: -4 }],
 } satisfies NonNullable<LivreDeTest['weather.json']>;
@@ -47,8 +51,8 @@ const meteoB = {
   ...meteoA,
   label: 'Météo B',
   seasons: [{
-    id: saisonId, label: 'Saison B', die: { n: 1, sides: 8 },
-    entries: [{ min: 1, max: 8, weather: 'blizzard' }],
+    id: saisonId, label: 'Saison B', ...debut, die: { n: 1, sides: 8 },
+    entries: [{ min: 1, max: 8, weather: { id: 'blizzard' } }],
   }],
   physicalTestChars: ['agilite'],
   conditions: [{ id: 'pluie', label: 'Bruine B', physicalTestMod: -7 }],
@@ -68,25 +72,25 @@ const catBAvec = (actives: boolean, nombre: number) => catalogueDeTest({
   regles: { 'voyage-etapes-supplementaires': actives, 'voyage-etapes-supplementaires-nombre': nombre, 'voyage-etapes-groupe-lent': 2, 'voyage-etapes-km-par-etape': 20 },
 });
 
-describe('seasonOfMonth (calendrier impérial → table de Météo)', () => {
-  it('Jahrdrung/Pflugzeit/Sigmarzeit = printemps ; Sommerzeit = été ; Erntezeit = automne ; Vorhexen/Nachhexen = hiver', () => {
-    expect(seasonOfMonth(1)).toBe('printemps'); // Jahrdrung (départ EiS)
-    expect(seasonOfMonth(2)).toBe('printemps'); // Pflugzeit
-    expect(seasonOfMonth(3)).toBe('printemps'); // Sigmarzeit
-    expect(seasonOfMonth(4)).toBe('ete'); // Sommerzeit
-    expect(seasonOfMonth(7)).toBe('automne'); // Erntezeit
-    expect(seasonOfMonth(10)).toBe('hiver'); // Ulriczeit
-    expect(seasonOfMonth(11)).toBe('hiver'); // Vorhexen
-    expect(seasonOfMonth(0)).toBe('hiver'); // Nachhexen
+describe('currentSeason : la saison du calendrier, celle dont le début (`weather.json`) est le plus récent', () => {
+  const cat = catalogueDuProcessus();
+  const le = (mois: number, day: number, year = EPOCH_YEAR + 1) => fromDate({ year, mois, day, hour: 12, minute: 0 }, cat);
+  const jours = (mois: number) => collectionDuCatalogue('calendarMonths', cat)[mois]!.days;
+
+  it('chaque saison s’ouvre à son début et la veille reste à la précédente, cyclique sur l’année', () => {
+    expect([le(1, 1), le(4, 1), le(7, 1), le(10, 1)].map((t) => currentSeason(t, cat))).toEqual(['printemps', 'ete', 'automne', 'hiver']);
+    expect([le(0, jours(0)), le(3, jours(3)), le(6, jours(6)), le(9, jours(9))].map((t) => currentSeason(t, cat))).toEqual(['hiver', 'printemps', 'ete', 'automne']);
   });
-  it('jour intercalaire (month null) → printemps par défaut', () => {
-    expect(seasonOfMonth(null)).toBe('printemps');
-  });
-  it('saisons froides (rhume, l.75) = printemps + hiver', () => {
-    expect(isColdSeason('printemps')).toBe(true);
-    expect(isColdSeason('hiver')).toBe(true);
-    expect(isColdSeason('ete')).toBe(false);
-    expect(isColdSeason('automne')).toBe(false);
+
+  it('un jour intercalaire tombe dans la saison du jour qui le précède', () => {
+    const intercalaires = collectionDuCatalogue('calendarIntercalary', cat).map((i) => {
+      const t = fromDate({ year: EPOCH_YEAR + 1, intercalaire: i.id, hour: 12, minute: 0 }, cat);
+      return [i.id, currentSeason(t, cat), currentSeason(t - MINUTES_PER_DAY, cat)];
+    });
+    expect(intercalaires.map(([id, saison]) => [id, saison])).toEqual([
+      ['hexenstag', 'hiver'], ['mitterfruhl', 'printemps'], ['sonnstill', 'ete'], ['geheimnistag', 'ete'], ['mittherbst', 'automne'], ['mondstille', 'automne'],
+    ]);
+    expect(intercalaires.filter(([, saison, veille]) => saison !== veille)).toEqual([]);
   });
 });
 

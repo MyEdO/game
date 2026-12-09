@@ -8,21 +8,21 @@ import { describe, it, expect, beforeEach, vi, onTestFinished } from 'vitest';
 import { candidatsDuTest, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battleRng, seedBattleRng } from './battleRng';
 import { avanceEtapeCascade, type PoseDe } from './cascade.testkit';
+import { tableStepDef } from './cascade';
 import { avecLesTables } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { tableTotale } from '../lib/tableTotale';
 import { garanti } from '../lib/garanti';
 import { creditBourse } from './bourseFlow';
-import { campaignStart } from '../engine/clock';
+import { campaignStart, fromDate, toDate } from '../engine/clock';
 import { emptyScene } from './monde/scene';
 import type { MapRouteTrace, Region, WorldMap } from './worldMap';
 import type { Combatant } from '../engine/types';
 import type { Possession } from '../engine/possession';
-import type { Season, Weather } from '../engine/travelStages';
+import type { Weather } from '../engine/travelStages';
 import type { TravelRecapDay } from './travelFlow';
 import { resetDesFixes, setDesFixes } from '../engine/fixedDie';
 import type { RencontreDEtape } from '../engine/travelTables';
-import { weatherIdSchema } from '../data/schemas/defs/weather';
 import { bibliothequeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
@@ -31,8 +31,14 @@ import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
 import {
   CARTE_DE_FIXTURE,
+  DEUX_SAISONS,
+  EMPIRE,
+  JUNGLE,
   LIVRE_DE_LA_CARTE,
+  LIVRE_DES_DEUX_SAISONS,
   LIVRE_DES_PROFILS,
+  SAISON_INONDEE,
+  SAISON_SECHE,
   ORIENTATION_A_LA_CARTE,
   ORIENTATION_DIFFICILE,
   ORIENTATION_INTERMEDIAIRE,
@@ -52,18 +58,17 @@ const get = () => banc.getState();
 const SOURCE = { book: 'livre-des-etapes', page: 1 } as const;
 /** Le coche de fixture : un passage payant au Mouvement 6. */
 const COCHE = 'coche-de-fixture';
-const SAISONS: Season[] = ['printemps', 'ete', 'automne', 'hiver'];
 
 /** Ce qu'un banc change au catalogue des Étapes : les rangées de Météo de chaque saison, la conséquence de chaque
  *  Rencontre, le retrait des Activités de voyage. */
 interface Variante {
-  meteos?: readonly { min: number; max: number | null; weather: Weather }[];
+  meteos?: readonly { min: number; max: number | null; weather: { id: Weather } }[];
   consequence?: RencontreDEtape['consequence'];
   sansActivite?: boolean;
 }
 
 /** Le catalogue du banc des Étapes : la règle `voyage-etapes` et ses réglages posés ; la bête de fixture à Mouvement 8 ;
- *  le coche ; chaque saison tire la Pluie (Exposition « difficile ») ; chaque table de Rencontre au d6 ne porte qu'une
+ *  le coche ; le profil à deux saisons et ses saisons ; chaque saison du calendrier tire la Pluie (Exposition « difficile ») ; chaque table de Rencontre au d6 ne porte qu'une
  *  rangée sans suite ; la `variante` posée. */
 function livreDesEtapes(voyageParEtapes: boolean, variante: Variante): Catalogue {
   const fond = get().catalogue;
@@ -71,7 +76,7 @@ function livreDesEtapes(voyageParEtapes: boolean, variante: Variante): Catalogue
   return catalogueDeTest({
     ...bibliothequeDe(fond),
     ...LIVRE_DES_PROFILS,
-    'profils-de-voyage.json': [...LIVRE_DES_PROFILS['profils-de-voyage.json'], LIVRE_DE_LA_CARTE.profil],
+    'profils-de-voyage.json': [...LIVRE_DES_PROFILS['profils-de-voyage.json'], LIVRE_DE_LA_CARTE.profil, LIVRE_DES_DEUX_SAISONS.profil],
     'trappings.json': [...fond['trappings.json'], LIVRE_DE_LA_CARTE.carte],
     regles: { ...fond.composition.regles, 'voyage-etapes': voyageParEtapes, 'voyage-etapes-km-par-etape': 50, 'voyage-etapes-supplementaires': false, 'voyage-etapes-groupe-lent': 1, 'voyage-attraper-froid': true, 'voyage-allures': true },
     'books.json': [...fond['books.json'], { id: SOURCE.book, type: 'books', label: 'Le livre des Étapes', abbr: 'TEST', language: 'VF', folder: null }],
@@ -82,8 +87,11 @@ function livreDesEtapes(voyageParEtapes: boolean, variante: Variante): Catalogue
     'vehicles.json': [...fond['vehicles.json'], { id: COCHE, type: 'vehicles', label: 'Coche de fixture', source: SOURCE, travel: { movement: 6, classes: [{ id: 'interieur', label: 'Intérieur', brassPerKm: 1 }] } }],
     'weather.json': {
       ...fond['weather.json'],
-      seasons: SAISONS.map((id) => ({ id, label: `Saison ${id}`, die: { n: 1, sides: 100 }, entries: [...(variante.meteos ?? [{ min: 1, max: null, weather: 'pluie' }])] })),
-      conditions: weatherIdSchema.options.map((id) => ({ id, label: `Météo ${id}`, ...(id === 'pluie' ? { exposition: 'difficile' as const } : {}) })),
+      seasons: [
+        ...fond['weather.json'].seasons.map((s) => ({ ...s, die: { n: 1, sides: 100 }, entries: [...(variante.meteos ?? [{ min: 1, max: null, weather: { id: 'pluie' as const } }])] })),
+        ...LIVRE_DES_DEUX_SAISONS.saisons,
+      ],
+      conditions: fond['weather.json'].conditions.map(({ id }) => ({ id, label: `Météo ${id}`, ...(id === 'pluie' ? { exposition: 'difficile' as const } : {}) })),
       physicalTestChars: [],
     },
     'rencontres-edoc.json': { id: 'rencontres-des-etapes', type: 'rencontres-edoc', label: 'Rencontres', source: SOURCE, die: { n: 1, sides: 6 },
@@ -251,7 +259,7 @@ describe('chaque Étape se joue une fois sur sa part du trajet ; EDOC 08 l.9, l.
   });
 
   it('120 km en trois Étapes, Hilda en Plein air : chaque jour porte la Météo et le Plein air de son Étape ; EDOC 08 l.50, l.90, l.141', () => {
-    poser(enEtapes(3), true, { meteos: [{ min: 1, max: 50, weather: 'pluie' }, { min: 51, max: null, weather: 'beau' }] });
+    poser(enEtapes(3), true, { meteos: [{ min: 1, max: 50, weather: { id: 'pluie' } }, { min: 51, max: null, weather: { id: 'beau' } }] });
     banc.setState({ party: [{ ...hilda(), travelRole: { activityId: 'plein-air' } }] });
     setDesFixes(true);
     onTestFinished(resetDesFixes);
@@ -364,6 +372,52 @@ describe('le Test d’Orientation au départ change le nombre d’Étapes ; EDOC
     const ouvertures = jouees.filter((j) => j.kind === 'etape-meteo');
     expect(ouvertures.map((j, k) => j.kmFrom <= k * 60 && (k === 0 || k * 60 < j.kmTo))).toEqual([true, true]);
   });
+});
+
+describe('la Météo d’Étape se tire dans la saison du profil de voyage de la route ; EDOC 08 l.50, l.62-66, l.92 ; Lustria 83 l.21, l.25', () => {
+  /** 8 h, le jour `day` du mois d'index `mois` de l'année de la campagne. */
+  const le = (mois: number, day: number) => fromDate({ year: toDate(campaignStart()).year, mois, day, hour: 8, minute: 0 });
+  /** L'étape de Météo de la première Étape, ouverte au départ. */
+  const meteoOuverte = () => garanti(get().pendingCascade?.participants.find((st) => st.kind === 'etape-meteo')?.table, 'etape-meteo', 'Météo d’Étape ouverte');
+
+  for (const [jour, saison, meteo] of [[16, SAISON_INONDEE, 'pluie'], [17, SAISON_SECHE, 'sec']] as const) {
+    it(`profil à deux saisons, le ${jour} Sommerzeit : la table et le dé de la saison ${saison}, sa météo tirée`, () => {
+      poser(enEtapes(1), true, {}, DEUX_SAISONS);
+      banc.setState({ gameTime: le(4, jour) });
+      partir();
+      const table = meteoOuverte();
+      expect([table.tableId, tableStepDef(table.tableId, get().catalogue)?.die]).toEqual([`stage-weather-${saison}`, { n: 1, sides: 10 }]);
+      poursuivreJusquALArrivee();
+      expect(log.map((d) => d.weather?.id)).toEqual(log.map(() => meteo));
+    });
+  }
+
+  /** La région mère de la route au nord, au décalage de +20. EDOC 08 l.62-66 */
+  const auNord = () => {
+    const carte = garanti(get().worldMap, 'carte', 'carte du banc');
+    banc.setState({ worldMap: { ...carte, regions: carte.regions?.map((r) => (r.id === REGION_MERE ? { ...r, decalageMeteo: 20, provenanceDuDecalage: { maison: 'Banc des Étapes.' } } : r)) } });
+  };
+  for (const [profil, nom, mod] of [[EMPIRE, 'qui admet le décalage de latitude', 20], [JUNGLE, 'qui ne l’admet pas', 0]] as const) {
+    it(`la région mère décale le jet de +20 ; la fille déclare un profil ${nom} : décalage de ${mod}`, () => {
+      poser(enEtapes(1), true, {}, profil);
+      auNord();
+      partir();
+      expect(meteoOuverte().mod ?? 0).toBe(mod);
+    });
+  }
+
+  /** Le dé du Test d'Exposition de fin d'Étape tombe à 100 ; tout autre dé suit le jet. */
+  const rateLExposition: PoseDe = (etape) => (etape.kind === 'etapeExposition' ? 100 : undefined);
+  for (const [mois, nom, rhume] of [[1, 'au printemps, saison froide', ['rhume-commun']], [4, 'en été', []]] as const) {
+    it(`Hilda rate son Exposition sous la Pluie ${nom} : ${rhume.length ? 'le rhume' : 'aucun rhume'}`, () => {
+      poser(enEtapes(1));
+      banc.setState({ gameTime: le(mois, 10) });
+      const jouees = relever();
+      voyagerJusquALArrivee(rateLExposition);
+      expect(compte(jouees, 'etapeExposition'), 'prémisse : un Test d’Exposition').toBe(1);
+      expect((garanti(get().party.find((h) => h.id === 'h'), 'h', 'Hilda').diseases ?? []).map((d) => d.id)).toEqual(rhume);
+    });
+  }
 });
 
 describe('une carte du trajet rend le Test d’Orientation au départ Accessible ; EDOC 08 l.163', () => {

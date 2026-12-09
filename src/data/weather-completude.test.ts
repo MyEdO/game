@@ -2,10 +2,9 @@
  * MÉTÉO DE VOYAGE — la DONNÉE est la seule vérité du libellé (#1580).
  *
  * Deux contrats, aux deux bouts de la chaîne :
- *  1. COMPLÉTUDE au SCHÉMA — le z.enum `weatherIdSchema` refuse un id INCONNU mais ne dit rien d'une
- *     SUPPRESSION : le `superRefine` de `defs/weather.ts` ferme ce trou, en NOMMANT l'id manquant.
- *     La sonde le mesure par la porte réelle (`validateDataset`), celle que les deux portes du projet
- *     empruntent (CI `schema-contract`, `validerMutation` du Compendium).
+ *  1. SCHÉMA — le document passe sa porte réelle (`validateDataset`), celle que les deux portes du projet empruntent
+ *     (CI `schema-contract`, `validerMutation` du Compendium) ; la météo que tire une saison est une
+ *     `ref('weatherCondition')`, qu'une condition supprimée laisse morte au parse.
  *  2. CANAL — éditer le `label` d'une condition au Codex se voit à la PORTE (`weatherCondition`) ET
  *     sur un site RÉEL (la `ModLine` « Météo : … » du canal `weatherTestMods`, EDOC 8 l.82). Sans ce
  *     second bout, une carte FR pourrait renaître ailleurs sans qu'aucun test ne la voie.
@@ -14,7 +13,6 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { validateDataset } from './schemas/validate';
-import { weatherIdSchema } from './schemas/defs/weather';
 import { setDataset } from './overrides';
 import { weather, weatherConditions } from './index';
 import { activityById } from '../engine/activities';
@@ -36,26 +34,9 @@ function disque(): { conditions: { id: string }[] } {
   return JSON.parse(readFileSync(join(DIR, 'weather.json'), 'utf8'));
 }
 
-describe('weather.json — COMPLÉTUDE des conditions (l’alphabet vit au SCHÉMA)', () => {
+describe('weather.json — les conditions au SCHÉMA', () => {
   it('le document du disque passe son schéma', () => {
     expect(validateDataset('weather.json', disque(), catalogueDuProcessus())).toBeNull();
-  });
-
-  it('une condition SUPPRIMÉE est refusée, l’id manquant NOMMÉ — et la remise ré-accepte', () => {
-    for (const id of weatherIdSchema.options) {
-      const ampute = disque();
-      ampute.conditions = ampute.conditions.filter((c) => c.id !== id);
-      const err = validateDataset('weather.json', ampute, catalogueDuProcessus());
-      expect(err, `suppression de « ${id} » acceptée — la météo n’aurait plus de libellé`).toBeTruthy();
-      expect(err).toContain(`manquante(s) — ${id}.`);
-      // REMISE : le refus tient à l'absence, pas à un état global de la sonde.
-      ampute.conditions = disque().conditions;
-      expect(validateDataset('weather.json', ampute, catalogueDuProcessus())).toBeNull();
-    }
-  });
-
-  it('l’alphabet du schéma et les ids de la donnée coïncident EXACTEMENT', () => {
-    expect(disque().conditions.map((c) => c.id).sort()).toEqual([...weatherIdSchema.options].sort());
   });
 
   it('un `label` VIDÉ est refusé — la chaîne vide n’est pas un nom de météo', () => {
@@ -171,7 +152,7 @@ describe('table de Météo VERBATIM (EDOC 08 l.50-59)', () => {
     expect(avant).toBe('pluie');
     try {
       setDataset('weather', originale.map((s) =>
-        s.id === saison ? { ...s, entries: [{ min: 1, max: null, weather: 'blizzard' }] } : s,
+        s.id === saison ? { ...s, entries: [{ min: 1, max: null, weather: { id: 'blizzard' } }] } : s,
       ));
       expect(weatherFromRoll(jet, saison)).toBe('blizzard');
     } finally {

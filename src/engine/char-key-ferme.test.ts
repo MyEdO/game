@@ -8,7 +8,7 @@ import type { MiscastRowEntry } from '../data/overrides';
 import { schema as creaturesSchema } from '../data/schemas/defs/creatures';
 import { schema as activitiesSchema } from '../data/schemas/defs/activities';
 import { schema as miscastSchema } from '../data/schemas/defs/miscast';
-import { schema as weatherSchema, weatherIdSchema } from '../data/schemas/defs/weather';
+import { schema as weatherSchema } from '../data/schemas/defs/weather';
 import { schema as incidentsMontureSchema } from '../data/schemas/defs/incidents-monture';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -76,7 +76,7 @@ describe('les champs de donnée qui nomment une Caractéristique refusent le tok
         entries: [{ id: 'fixture-ligne', min: 1, max: 100, label: 'Ligne fixture', test: { test: { characteristic: carac, difficulty: 'accessible' }, onFail: [] } }] }] },
     { nom: 'weather.physicalTestChars', schema: weatherSchema,
       fixture: (carac) => ({ id: 'weather', type: 'weather', label: 'Météo fixture', seasons: [], physicalTestChars: [carac],
-        conditions: weatherIdSchema.options.map((id) => ({ id, label: id })) }) },
+        conditions: [] }) },
     { nom: 'incidents-monture.entries[].mount.riderTest.test.characteristic', schema: incidentsMontureSchema,
       fixture: (carac) => ({ id: 'incidents-fixture', type: 'incidents-monture', label: 'Incidents fixture', die: { n: 1, sides: 100 }, source: SOURCE,
         entries: [{ min: 1, max: 100, id: 'incident-fixture', label: 'Incident fixture', desc: 'Fixture.',

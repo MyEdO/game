@@ -42,13 +42,12 @@ import { tablesDuJeu } from './tablesDuJeu';
 import { addCondition, stacks } from '../engine/conditions';
 import { jouerFlowEntier, runFlow } from './combatEffects';
 import { refusDOpDuMonde } from './opsDuMonde';
-import { weatherIdSchema } from '../data/schemas/defs/weather';
 import { setCadence } from '../engine/cadence';
 import { setDesFixes, resetDesFixes } from '../engine/fixedDie';
 import { t } from '../i18n';
 import type { Effect, FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { buildWeatherResistanceSteps, buildStageSteps } from './travelPostes';
-import { currentSeason, isColdSeason, weatherFromRoll, type Season } from '../engine/travelStages';
+import { currentSeason, weatherFromRoll, type Season, type Weather } from '../engine/travelStages';
 import { creditBourse } from './bourseFlow';
 import { modificateurDeDifficulte, type Combatant, type ItemInstance } from '../engine/types';
 import type { Possession } from '../engine/possession';
@@ -75,7 +74,7 @@ import { texteDe, jetDe, faitDEtat } from '../engine/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 import { faitsDe } from '../engine/faits';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
-import { bibliothequeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { bibliothequeDe, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { positionDuGroupe } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -215,7 +214,7 @@ describe('cascade du JOUR terrestre — les jets d’Étape sont influençables 
       const desordre = [...saison.entries].reverse();
       const rows = stageWeatherRows(desordre);
       for (let jet = 1; jet <= 100; jet++) {
-        expect(findTableEntry(rows, jet).id, `saison ${saison.id}, jet ${jet}`).toBe(findTableEntry(tableOuverte(desordre), jet).weather);
+        expect(findTableEntry(rows, jet).id, `saison ${saison.id}, jet ${jet}`).toBe(findTableEntry(tableOuverte(desordre), jet).weather.id);
       }
     }
   });
@@ -1506,7 +1505,6 @@ describe('Rencontre d’Étape porteuse d’une conséquence : jouée sous la jo
 describe('Rencontre « Très mauvais temps » : +40 au prochain jet de Météo (#4005)', () => {
   type Consequence = NonNullable<RencontreDEtape['consequence']>;
   const orage: Consequence = { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'meteoDuProchainJet', mod: 40 }] } };
-  const SAISONS: Season[] = ['printemps', 'ete', 'automne', 'hiver'];
   /** Chaque saison tire au d100 Beau temps (1-60), Pluie (61-90), puis Blizzard, ouvert en haut ; chaque table de Rencontre
    *  au d6 : l'orage (1-3, la conséquence), le calme (4-6, sans conséquence). */
   function livreDeLOrage(): Catalogue {
@@ -1521,10 +1519,10 @@ describe('Rencontre « Très mauvais temps » : +40 au prochain jet de Météo (
       'books.json': [...fond['books.json'], { id: source.book, type: 'books', label: 'Le livre de l’orage', abbr: 'TEST', language: 'VF', folder: null }],
       'weather.json': {
         ...fond['weather.json'],
-        seasons: SAISONS.map((id) => ({ id, label: `Saison ${id}`, die: { n: 1, sides: 100 }, entries: [
-          { min: 1, max: 60, weather: 'beau' }, { min: 61, max: 90, weather: 'pluie' }, { min: 91, max: null, weather: 'blizzard' },
+        seasons: fond['weather.json'].seasons.map((s) => ({ ...s, die: { n: 1, sides: 100 }, entries: [
+          { min: 1, max: 60, weather: { id: 'beau' } }, { min: 61, max: 90, weather: { id: 'pluie' } }, { min: 91, max: null, weather: { id: 'blizzard' } },
         ] })),
-        conditions: weatherIdSchema.options.map((id) => ({ id, label: `Météo ${id}` })),
+        conditions: fond['weather.json'].conditions.map(({ id }) => ({ id, label: `Météo ${id}` })),
         physicalTestChars: [],
       },
       'rencontres-edoc.json': { id: 'rencontres-de-test', type: 'rencontres-edoc', label: 'Rencontres', source, die: { n: 1, sides: 6 },
@@ -1628,7 +1626,6 @@ describe('Rencontre « Très mauvais temps » : +40 au prochain jet de Météo (
 describe('Rencontre « Temps libre » : une Activité de voyage supplémentaire par héros (#4005)', () => {
   type Consequence = NonNullable<RencontreDEtape['consequence']>;
   const tempsLibre: Consequence = { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'activiteDeVoyageSupplementaire' }] } };
-  const SAISONS: Season[] = ['printemps', 'ete', 'automne', 'hiver'];
   /** Chaque saison tire au d100 Beau temps (1-60), puis Pluie, à la Météo `pluie` dès 1 ; chaque table de Rencontre au d6
    *  ne porte qu'une rangée, le Temps libre. */
   function livreDuTempsLibre(pluie = false): Catalogue {
@@ -1640,10 +1637,10 @@ describe('Rencontre « Temps libre » : une Activité de voyage supplémentaire 
       'books.json': [...fond['books.json'], { id: source.book, type: 'books', label: 'Le livre du temps libre', abbr: 'TEST', language: 'VF', folder: null }],
       'weather.json': {
         ...fond['weather.json'],
-        seasons: SAISONS.map((id) => ({ id, label: `Saison ${id}`, die: { n: 1, sides: 100 }, entries: [
-          ...(pluie ? [] : [{ min: 1, max: 60, weather: 'beau' as const }]), { min: pluie ? 1 : 61, max: null, weather: 'pluie' as const },
+        seasons: fond['weather.json'].seasons.map((s) => ({ ...s, die: { n: 1, sides: 100 }, entries: [
+          ...(pluie ? [] : [{ min: 1, max: 60, weather: { id: 'beau' as const } }]), { min: pluie ? 1 : 61, max: null, weather: { id: 'pluie' as const } },
         ] })),
-        conditions: weatherIdSchema.options.map((id) => ({ id, label: `Météo ${id}`, ...(id === 'pluie' ? { exposition: 'difficile' as const } : {}) })),
+        conditions: fond['weather.json'].conditions.map(({ id }) => ({ id, label: `Météo ${id}`, ...(id === 'pluie' ? { exposition: 'difficile' as const } : {}) })),
         physicalTestChars: [],
       },
       'rencontres-edoc.json': { id: 'rencontres-de-test', type: 'rencontres-edoc', label: 'Rencontres', source, die: { n: 1, sides: 6 },
@@ -2265,17 +2262,15 @@ describe('Rencontre « Territoire hostile » : traverser ou contourner (#4005)',
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 describe('Rencontre « Monture en fuite » : chaque volontaire part chercher la bête (#4005)', () => {
   type Consequence = NonNullable<RencontreDEtape['consequence']>;
-  type Meteo = (typeof weatherIdSchema.options)[number];
   const QUESTION = 'Chercher la bête';
   const fuite: Consequence = { kind: 'sequence', etapes: [
     { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'montureEnFuite' }] } },
     { kind: 'effet', effet: { type: 'ops', on: { volontaires: QUESTION }, ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }, { op: 'testDExposition' }, { op: 'montureRetrouvee' }] } },
     { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'monturePerdue' }] } },
   ] };
-  const SAISONS: Season[] = ['printemps', 'ete', 'automne', 'hiver'];
   /** Chaque saison tire la Météo `meteo` ; chaque table de Rencontre au d6 ne porte qu'une rangée, la fuite ; la bête de
    *  fixture est au bestiaire. */
-  function livreDeLaFuite(meteo: Meteo): Catalogue {
+  function livreDeLaFuite(meteo: Weather): Catalogue {
     const fond = get().catalogue;
     const source = { book: 'livre-de-la-fuite', page: 1 };
     const rangee = (id: string): RencontreDEtape => ({ min: 1, max: 6, id, label: 'La fuite', desc: 'Une bête s’enfuit.', consequence: fuite });
@@ -2287,8 +2282,8 @@ describe('Rencontre « Monture en fuite » : chaque volontaire part chercher la 
       'planDeBestiaire.json': [...fond['planDeBestiaire.json'], ...LIVRE_DE_LA_BETE['planDeBestiaire.json']!],
       'weather.json': {
         ...fond['weather.json'],
-        seasons: SAISONS.map((id) => ({ id, label: `Saison ${id}`, die: { n: 1, sides: 100 }, entries: [{ min: 1, max: null, weather: meteo }] })),
-        conditions: weatherIdSchema.options.map((id) => ({ id, label: `Météo ${id}`, ...(id === 'pluie' ? { exposition: 'difficile' as const } : {}) })),
+        seasons: fond['weather.json'].seasons.map((s) => ({ ...s, die: { n: 1, sides: 100 }, entries: [{ min: 1, max: null, weather: { id: meteo } }] })),
+        conditions: fond['weather.json'].conditions.map(({ id }) => ({ id, label: `Météo ${id}`, ...(id === 'pluie' ? { exposition: 'difficile' as const } : {}) })),
         physicalTestChars: [],
       },
       'rencontres-edoc.json': { id: 'rencontres-de-test', type: 'rencontres-edoc', label: 'Rencontres', source, die: { n: 1, sides: 6 },
@@ -2327,7 +2322,7 @@ describe('Rencontre « Monture en fuite » : chaque volontaire part chercher la 
   const desA5 = () => { const des = vi.spyOn(battleRng(), 'int').mockImplementation((min, max) => Math.max(min, Math.min(max, 5))); onTestFinished(() => des.mockRestore()); };
   const finDuJour = () => !!get().pendingRest || !get().travelPlan;
   /** Part sous la Météo `meteo` avec le groupe et ses bêtes, puis joue le jour : les `volontaires` disent oui. */
-  const jouerLeJour = (meteo: Meteo, groupe: Combatant[], betes: Possession[], volontaires: readonly string[], orders?: { cadence: 'jourParJour' | 'commande' }, pose?: PoseDe) => {
+  const jouerLeJour = (meteo: Weather, groupe: Combatant[], betes: Possession[], volontaires: readonly string[], orders?: { cadence: 'jourParJour' | 'commande' }, pose?: PoseDe) => {
     banc.recomposer(livreDeLaFuite(meteo));
     relever();
     seedBattleRng(7);
@@ -2418,7 +2413,7 @@ describe('Rencontre « Monture en fuite » : chaque volontaire part chercher la 
       jouerLeJour('pluie', [anna({ items: [ration('ra'), cape('ca'), tente('ta')] }), bert({ items: [ration('rb'), cape('cb')] })], [bete('m1', 'a')], ['a'], { cadence: 'jourParJour' }, rateLExposition);
       const a = garanti(get().party.find((h) => h.id === 'a'), 'a', 'chercheuse');
       expect(expositions(), 'prémisse : le seul Test est celui de la chercheuse').toEqual([['a', 'complexe']]);
-      expect(isColdSeason(currentSeason(get().gameTime, get().catalogue)), 'prémisse : saison froide').toBe(true);
+      expect(entreeDe('weather', currentSeason(get().gameTime, get().catalogue), get().catalogue)?.froide, 'prémisse : saison froide').toBe(true);
       expect((a.activeEffects ?? []).some((e) => e.effectId === 'exposition-froid'), 'l’issue d’Exposition').toBe(true);
       expect((a.diseases ?? []).map((d) => d.id)).toEqual(rhume);
     });

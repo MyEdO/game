@@ -1,20 +1,24 @@
 /**
  * Les profils de voyage d'une fixture (MyEdO/game#6498), posés par le seam du catalogue (`catalogueDeTest`), leurs ids
- * frappés par `idDeFixtureSousCatalogue` :
+ * frappés par `idDeFixtureSousCatalogue`, chacun tirant la météo d'Étape des quatre saisons du calendrier hors les deux
+ * saisons :
  * - l'Empire, par défaut : groupe lent (Mouvement ≤ 3) + la règle `voyage-etapes-groupe-lent`, puis tous en selle à
- *   Mouvement ≥ 6 : moitié (EDOC 08 l.25) ;
+ *   Mouvement ≥ 6 : moitié (EDOC 08 l.25) ; le décalage de latitude de la région (EDOC 08 l.62-66) ;
  * - la jungle : groupe lent + 1, puis Mouvement ≥ 6 : − 1 (la forme de Lustria 83 l.15) ;
  * - l'ajout d'abord et la moitié d'abord : en selle, + 1 et moitié, dans un ordre puis dans l'autre ;
  * - l'orientation intermédiaire et l'orientation difficile : sans modificateur, le Test d'Orientation au départ, qui retire
  *   une Étape à sa réussite, à la Difficulté d'EDOC 08 l.27 puis à celle de Lustria 83 l.17 ;
  * - le Test avancé au départ : le même Test sur une Compétence avancée, le Pistage, que nul ne tente sans l'avoir apprise ;
+ * - à part (`LIVRE_DES_DEUX_SAISONS`), les deux saisons : sans modificateur, la météo d'Étape tirée de deux saisons de
+ *   fixture bornées au jour, la forme de Lustria 83 l.21, et ces saisons ;
  * - à part (`LIVRE_DE_LA_CARTE`), l'orientation à la carte : le Test au départ, Accessible quand le groupe porte la carte de
  *   fixture du trajet (EDOC 08 l.163), et cette carte.
  */
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
-import type { ProfilDeVoyage } from './travelStages';
+import { saisonSchema } from '../data/schemas/grammaire/valeurs';
+import type { ProfilDeVoyage, SaisonDeMeteo } from './travelStages';
 
 const VIDE = catalogueDeTest({});
 
@@ -29,10 +33,15 @@ export const ORIENTATION_INTERMEDIAIRE = profilDeTest('orientation-intermediaire
 export const ORIENTATION_DIFFICILE = profilDeTest('orientation-difficile-de-fixture');
 export const TEST_AVANCE_AU_DEPART = profilDeTest('test-avance-au-depart-de-fixture');
 export const ORIENTATION_A_LA_CARTE = profilDeTest('orientation-a-la-carte-de-fixture');
+export const DEUX_SAISONS = profilDeTest('deux-saisons-de-fixture');
+/** Les deux saisons de fixture du profil `DEUX_SAISONS`. */
+export const SAISON_SECHE = idDeFixtureSousCatalogue('saisonDeMeteo', 'seche-de-fixture', undefined, VIDE);
+export const SAISON_INONDEE = idDeFixtureSousCatalogue('saisonDeMeteo', 'inondee-de-fixture', undefined, VIDE);
 /** La carte de fixture, dont le sujet est un lieu de la carte du monde (`lieuxDeLaCarte`). */
 export const CARTE_DE_FIXTURE = idDeFixtureSousCatalogue('trapping', 'carte-de-fixture', undefined, VIDE);
 
 const source = { book: 'ennemi-dans-l-ombre-compagnon', page: 31 };
+const saisons = saisonSchema.options;
 type Modificateur = ProfilDeVoyage['modificateurs'][number];
 const lent: Modificateur['quand'] = { kind: 'mouvementDuGroupe', op: '<=', value: 3 };
 const ajoutDuGroupeLent: Modificateur = { quand: lent, effet: { ajoute: { rule: 'voyage-etapes-groupe-lent' } } };
@@ -50,24 +59,37 @@ const orientation = (difficulty: 'intermediaire' | 'difficile', skill = 'orienta
 /** Le document des profils de la fixture ; l'Empire est le profil par défaut. */
 export const LIVRE_DES_PROFILS = {
   'profils-de-voyage.json': [
-    { type: 'profils-de-voyage', id: EMPIRE, label: 'Empire', source, parDefaut: true, modificateurs: [ajoutDuGroupeLent, moitie] },
-    { type: 'profils-de-voyage', id: JUNGLE, label: 'Jungle', source, modificateurs: [
+    { type: 'profils-de-voyage', id: EMPIRE, label: 'Empire', source, parDefaut: true, modificateurs: [ajoutDuGroupeLent, moitie], saisons, decalageDeLatitude: true },
+    { type: 'profils-de-voyage', id: JUNGLE, label: 'Jungle', source, saisons, modificateurs: [
       { quand: lent, effet: { ajoute: 1 } },
       { quand: { kind: 'mouvementDuGroupe', op: '>=', value: 6 }, effet: { ajoute: -1 } },
     ] },
-    { type: 'profils-de-voyage', id: AJOUT_D_ABORD, label: 'Ajout d’abord', source, modificateurs: [unEnSelle, moitieEnSelle] },
-    { type: 'profils-de-voyage', id: MOITIE_D_ABORD, label: 'Moitié d’abord', source, modificateurs: [moitieEnSelle, unEnSelle] },
-    { type: 'profils-de-voyage', id: ORIENTATION_INTERMEDIAIRE, label: 'Orientation intermédiaire', source, modificateurs: [], orientation: orientation('intermediaire') },
-    { type: 'profils-de-voyage', id: ORIENTATION_DIFFICILE, label: 'Orientation difficile', source, modificateurs: [], orientation: orientation('difficile') },
-    { type: 'profils-de-voyage', id: TEST_AVANCE_AU_DEPART, label: 'Test avancé au départ', source, modificateurs: [], orientation: orientation('intermediaire', 'pistage') },
+    { type: 'profils-de-voyage', id: AJOUT_D_ABORD, label: 'Ajout d’abord', source, saisons, modificateurs: [unEnSelle, moitieEnSelle] },
+    { type: 'profils-de-voyage', id: MOITIE_D_ABORD, label: 'Moitié d’abord', source, saisons, modificateurs: [moitieEnSelle, unEnSelle] },
+    { type: 'profils-de-voyage', id: ORIENTATION_INTERMEDIAIRE, label: 'Orientation intermédiaire', source, saisons, modificateurs: [], orientation: orientation('intermediaire') },
+    { type: 'profils-de-voyage', id: ORIENTATION_DIFFICILE, label: 'Orientation difficile', source, saisons, modificateurs: [], orientation: orientation('difficile') },
+    { type: 'profils-de-voyage', id: TEST_AVANCE_AU_DEPART, label: 'Test avancé au départ', source, saisons, modificateurs: [], orientation: orientation('intermediaire', 'pistage') },
   ],
 } satisfies LivreDeTest;
+
+/** Une saison de fixture qui s'ouvre au jour `day` du mois d'index `month` et tire `weather` à tout jet de son d10. */
+const saisonDeFixture = (id: string, month: number, day: number, weather: SaisonDeMeteo['entries'][number]['weather']['id']): SaisonDeMeteo => ({
+  id, label: `Saison ${id}`, debut: { month, day }, provenanceDuDebut: { maison: 'Saison de fixture.' },
+  die: { n: 1, sides: 10 }, entries: [{ min: 1, max: null, weather: { id: weather } }],
+});
+
+/** Le profil à deux saisons, et ses saisons de fixture à ajouter à celles de `weather.json` : la sèche s'ouvre le 17
+ *  Sommerzeit (index 4) et tire le Temps sec, l'inondée le 17 Ulriczeit (index 10) et tire la Pluie. Lustria 83 l.21 */
+export const LIVRE_DES_DEUX_SAISONS = {
+  profil: { type: 'profils-de-voyage', id: DEUX_SAISONS, label: 'Deux saisons', source, saisons: [SAISON_SECHE, SAISON_INONDEE], modificateurs: [] },
+  saisons: [saisonDeFixture(SAISON_SECHE, 4, 17, 'sec'), saisonDeFixture(SAISON_INONDEE, 10, 17, 'pluie')],
+} as const satisfies { profil: NonNullable<LivreDeTest['profils-de-voyage.json']>[number]; saisons: readonly SaisonDeMeteo[] };
 
 /** Le profil à la carte : le Test d'Orientation ou de Savoir du lieu au départ, Intermédiaire, Accessible quand le groupe
  *  porte la carte de fixture du trajet ; et la carte, à poser au catalogue avec lui. EDOC 08 l.27, l.163 */
 export const LIVRE_DE_LA_CARTE = {
   profil: {
-    type: 'profils-de-voyage', id: ORIENTATION_A_LA_CARTE, label: 'Orientation à la carte', source, modificateurs: [],
+    type: 'profils-de-voyage', id: ORIENTATION_A_LA_CARTE, label: 'Orientation à la carte', source, saisons, modificateurs: [],
     orientation: {
       kind: 'test', test: { skill: { id: 'orientation' }, ou: [{ skill: { id: 'savoir' }, duTrajet: true }], difficulty: 'intermediaire', difficultyBy: [{ cond: { kind: 'hasItem', objet: { id: CARTE_DE_FIXTURE }, duTrajet: true }, difficulty: 'accessible' }] },
       reussite: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'etapes', n: -1 }] } },

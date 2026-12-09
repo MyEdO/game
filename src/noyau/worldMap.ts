@@ -472,8 +472,10 @@ export function dansLaRegion(carte: Pick<WorldMap, 'regions'> | null | undefined
 }
 
 /** Le décalage du jet de météo d'étape sur la route `route` : celui de sa région la plus interne qui en déclare un, 0
- *  sans. EDOC 08 l.62-66 */
-export function decalageMeteoDeLaRoute(carte: WorldMap | null | undefined, route: string): number {
+ *  sans, ou quand le profil de voyage de la route (`profilDeVoyageDeLaRoute`) n'admet pas le décalage de latitude.
+ *  EDOC 08 l.62-66 */
+export function decalageMeteoDeLaRoute(carte: WorldMap | null | undefined, route: string, cat: Catalogue = catalogueDuProcessus()): number {
+  if (!profilDeVoyageDeLaRoute(carte, route, cat).decalageDeLatitude) return 0;
   return lignee(carte, regionDe(carte, { route })).find((r) => r.decalageMeteo !== undefined)?.decalageMeteo ?? 0;
 }
 

@@ -7,7 +7,6 @@ import { z } from 'zod';
 import { choixDuNoeud, inferFields, unionDuNoeud } from './editFields';
 import { prixSaisonnierSchema, saisonSchema } from '../../data/schemas/grammaire/valeurs';
 import { nommerNoeud } from '../../data/schemas/grammaire/meta';
-import { weatherIdSchema } from '../../data/schemas/defs/weather';
 import { noeudDuChamp, noeudObjet, schemaForFile } from '../../data/schemas/validate';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 
@@ -22,11 +21,13 @@ const catalogueSaisonnier = (noms: Record<keyof typeof NOMS_DE_TEST, string>) =>
     seasons: saisonSchema.options.map((id) => ({
       id,
       label: noms[id],
+      debut: { month: 1, day: 1 },
+      provenanceDuDebut: { maison: 'fixture de test' },
       die: { n: 1, sides: 100 },
-      entries: [{ min: 1, max: null, weather: 'sec' as const }],
+      entries: [{ min: 1, max: null, weather: { id: 'sec' as const } }],
     })),
     physicalTestChars: [],
-    conditions: weatherIdSchema.options.map((id) => ({ id, label: `Météo ${id} de test` })),
+    conditions: [{ id: 'sec', label: 'Météo sec de test' }],
   },
 });
 

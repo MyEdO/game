@@ -6,6 +6,14 @@
     {
       "id": "printemps",
       "label": "Printemps",
+      "debut": {
+        "month": 1,
+        "day": 1
+      },
+      "provenanceDuDebut": {
+        "maison": "EDOC 8 l.52-59 nomme la saison sans la dater : elle s'ouvre au 1er Jahrdrung, son quart de trois mois du calendrier impérial (EDO 12 l.32-47)."
+      },
+      "froide": true,
       "die": {
         "n": 1,
         "sides": 100
@@ -14,27 +22,37 @@
         {
           "min": 1,
           "max": 10,
-          "weather": "sec"
+          "weather": {
+            "id": "sec"
+          }
         },
         {
           "min": 11,
           "max": 30,
-          "weather": "beau"
+          "weather": {
+            "id": "beau"
+          }
         },
         {
           "min": 31,
           "max": 90,
-          "weather": "pluie"
+          "weather": {
+            "id": "pluie"
+          }
         },
         {
           "min": 91,
           "max": 95,
-          "weather": "pluie-diluvienne"
+          "weather": {
+            "id": "pluie-diluvienne"
+          }
         },
         {
           "min": 96,
           "max": null,
-          "weather": "neige"
+          "weather": {
+            "id": "neige"
+          }
         }
       ],
       "source": {
@@ -46,6 +64,13 @@
     {
       "id": "ete",
       "label": "Été",
+      "debut": {
+        "month": 4,
+        "day": 1
+      },
+      "provenanceDuDebut": {
+        "maison": "EDOC 8 l.52-59 nomme la saison sans la dater : elle s'ouvre au 1er Sommerzeit, son quart de trois mois du calendrier impérial (EDO 12 l.32-47)."
+      },
       "die": {
         "n": 1,
         "sides": 100
@@ -54,22 +79,30 @@
         {
           "min": 1,
           "max": 40,
-          "weather": "sec"
+          "weather": {
+            "id": "sec"
+          }
         },
         {
           "min": 41,
           "max": 70,
-          "weather": "beau"
+          "weather": {
+            "id": "beau"
+          }
         },
         {
           "min": 71,
           "max": 95,
-          "weather": "pluie"
+          "weather": {
+            "id": "pluie"
+          }
         },
         {
           "min": 96,
           "max": null,
-          "weather": "pluie-diluvienne"
+          "weather": {
+            "id": "pluie-diluvienne"
+          }
         }
       ],
       "source": {
@@ -81,6 +114,13 @@
     {
       "id": "automne",
       "label": "Automne",
+      "debut": {
+        "month": 7,
+        "day": 1
+      },
+      "provenanceDuDebut": {
+        "maison": "EDOC 8 l.52-59 nomme la saison sans la dater : elle s'ouvre au 1er Erntezeit, son quart de trois mois du calendrier impérial (EDO 12 l.32-47)."
+      },
       "die": {
         "n": 1,
         "sides": 100
@@ -89,27 +129,37 @@
         {
           "min": 1,
           "max": 30,
-          "weather": "sec"
+          "weather": {
+            "id": "sec"
+          }
         },
         {
           "min": 31,
           "max": 60,
-          "weather": "beau"
+          "weather": {
+            "id": "beau"
+          }
         },
         {
           "min": 61,
           "max": 90,
-          "weather": "pluie"
+          "weather": {
+            "id": "pluie"
+          }
         },
         {
           "min": 91,
           "max": 98,
-          "weather": "pluie-diluvienne"
+          "weather": {
+            "id": "pluie-diluvienne"
+          }
         },
         {
           "min": 99,
           "max": null,
-          "weather": "neige"
+          "weather": {
+            "id": "neige"
+          }
         }
       ],
       "source": {
@@ -121,6 +171,14 @@
     {
       "id": "hiver",
       "label": "Hiver",
+      "debut": {
+        "month": 10,
+        "day": 1
+      },
+      "provenanceDuDebut": {
+        "maison": "EDOC 8 l.52-59 nomme la saison sans la dater : elle s'ouvre au 1er Ulriczeit, son quart de trois mois du calendrier impérial (EDO 12 l.32-47)."
+      },
+      "froide": true,
       "die": {
         "n": 1,
         "sides": 100
@@ -129,27 +187,37 @@
         {
           "min": 1,
           "max": 10,
-          "weather": "beau"
+          "weather": {
+            "id": "beau"
+          }
         },
         {
           "min": 11,
           "max": 60,
-          "weather": "pluie"
+          "weather": {
+            "id": "pluie"
+          }
         },
         {
           "min": 61,
           "max": 65,
-          "weather": "pluie-diluvienne"
+          "weather": {
+            "id": "pluie-diluvienne"
+          }
         },
         {
           "min": 66,
           "max": 90,
-          "weather": "neige"
+          "weather": {
+            "id": "neige"
+          }
         },
         {
           "min": 91,
           "max": null,
-          "weather": "blizzard"
+          "weather": {
+            "id": "blizzard"
+          }
         }
       ],
       "source": {

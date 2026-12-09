@@ -135,6 +135,8 @@ export const TYPES = {
   seaWind: { espace: 'sea-weather.json#vents', catalogue: 'forces de vent en mer' },
   // EDOC 08 l.52-59 : le temps qu'il fait en un lieu (`Scene.weather`).
   weatherCondition: { espace: 'weather.json#conditions', catalogue: 'conditions météo' },
+  // EDOC 08 l.52-59 ; Lustria 83 l.21 : les saisons dont un profil de voyage tire la météo d'Étape.
+  saisonDeMeteo: { espace: 'weather.json#seasons', catalogue: 'saisons de météo' },
   // APPARENCE d'objet (#2948) : `trappings.json › shape`/`formChoices` résolvent AU PARSE contre les
   // racines du catalogue, une variante nomme sa racine et ses étiquettes de naissance.
   apparence: { espace: 'apparences.json', catalogue: 'apparences' },

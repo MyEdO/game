@@ -94,6 +94,13 @@
         "kind": "sequence",
         "etapes": []
       }
-    }
+    },
+    "saisons": [
+      "printemps",
+      "ete",
+      "automne",
+      "hiver"
+    ],
+    "decalageDeLatitude": true
   }
 ]

@@ -32,7 +32,7 @@ import {
 import { estMention, groupeDeSiege, mentionsParNature } from '../../data/schemas/catalogue/objets';
 import { cibleCodex, traitProjectingManeuver } from '../../data/schemas/catalogue/references';
 import type { FoyerDeRegle, SourceRef, SpecsSource } from '../../data/schemas/grammaire/valeurs';
-import { availabilitySchema, harvestDangerSchema, harvestRaritySchema, symptomSeveritySchema } from '../../data/schemas/grammaire/valeurs';
+import { availabilitySchema, harvestDangerSchema, harvestRaritySchema, saisonSchema, symptomSeveritySchema } from '../../data/schemas/grammaire/valeurs';
 import { file as fichierDisponibilite } from '../../data/schemas/defs/disponibilite';
 import { file as fichierTailles } from '../../data/schemas/defs/sizes';
 import { file as fichierNavigationFluviale } from '../../data/schemas/defs/river-navigation';
@@ -2767,8 +2767,8 @@ const CODEX_SPECS = {
           },
           {
             title: tr('codex.fiche.modificateurSaisonnier'), layout: 'list',
-            rows: collectionDuCatalogue('weather', cat).map((s) => (
-              { t: 'kv', k: s.label, v: String((w.seasonMod.saisons as Record<string, number>)[s.id]) } as CodexRow
+            rows: saisonSchema.options.map((s) => (
+              { t: 'kv', k: entreeDe('weather', s, cat)?.label ?? s, v: String(w.seasonMod.saisons[s]) } as CodexRow
             )),
           },
           {

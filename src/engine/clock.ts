@@ -79,13 +79,17 @@ export type DateDuCalendrier = { year: number; hour: number; minute: number } & 
 
 const nomDuCalendrier = (e: { id: string; label: string }): NomDuCalendrier => ({ id: e.id, nom: e.label });
 
+/** Le rang dans l'année (`yearData().slots`) du jour de la minute `minutes`. */
+const jourDeLAnnee = (minutes: number, yd: ReturnType<typeof yearData>): number =>
+  ((Math.floor(minutes / MINUTES_PER_DAY) % yd.daysPerYear) + yd.daysPerYear) % yd.daysPerYear;
+
 /** Minutes depuis l'époque → date impériale. */
 export function toDate(minutes: number, cat: Catalogue = catalogueDuProcessus()): ImperialDate {
   const yd = yearData(cat);
   const totalDays = Math.floor(minutes / MINUTES_PER_DAY);
   const minOfDay = minutes - totalDays * MINUTES_PER_DAY;
   const year = EPOCH_YEAR + Math.floor(totalDays / yd.daysPerYear);
-  const dayOfYear = ((totalDays % yd.daysPerYear) + yd.daysPerYear) % yd.daysPerYear;
+  const dayOfYear = jourDeLAnnee(minutes, yd);
   const slot = yd.slots[dayOfYear];
   const base = { year, hour: Math.floor(minOfDay / 60), minute: minOfDay % 60 };
   if ('intercalaire' in slot) {
@@ -109,6 +113,23 @@ export function fromDate(d: DateDuCalendrier, cat: Catalogue = catalogueDuProces
   );
   const totalDays = (d.year - EPOCH_YEAR) * yd.daysPerYear + dayOfYear;
   return totalDays * MINUTES_PER_DAY + d.hour * 60 + d.minute;
+}
+
+/** Une période de l'année qui s'ouvre au jour `day` du mois d'index `month` (la forme de `ScheduleSpec.atDate` sans
+ *  l'année). */
+export interface PeriodeDeLAnnee { debut: { month: number; day: number } }
+
+/** La période en cours à la minute `minutes` : celle des `periodes` dont le début est le plus récent, cyclique sur
+ *  l'année ; un jour intercalaire tombe dans celle du jour qui le précède (ordre des jours de l'année). */
+export function periodeALaDate<P extends PeriodeDeLAnnee>(minutes: number, periodes: readonly P[], cat: Catalogue = catalogueDuProcessus()): P {
+  const yd = yearData(cat);
+  const jour = jourDeLAnnee(minutes, yd);
+  const ouvertures = periodes.map((p) => {
+    const rang = yd.slots.findIndex((s) => 'mois' in s && s.mois === p.debut.month && s.day === p.debut.day);
+    if (rang < 0) throw new Error(`periodeALaDate : le début ${p.debut.day}/${p.debut.month} n'est pas un jour du calendrier.`);
+    return { p, rang };
+  }).sort((a, b) => b.rang - a.rang);
+  return garanti(ouvertures.find((o) => o.rang <= jour) ?? ouvertures[0], 'periodeALaDate', 'période de l’année').p;
 }
 
 /** « 30 Jahrdrung 2512 CI » ou « Hexenstag 2512 CI » (intercalaire). */
