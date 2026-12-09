@@ -39,18 +39,17 @@ export function servesTeamWeapon(c: Combatant): boolean {
   return !!item && (item.qualities ?? []).some((q) => q.id === ARME_D_EQUIPE);
 }
 
-/** Chefs de pièce QUE `commander` peut diriger MAINTENANT : un combattant de SON camp, encore en action,
- *  servant une Arme d'équipe À PORTÉE de voix. SOURCE UNIQUE de l'éligibilité (affordance JOUEUR + IA). PURE. */
+/** Les alliés que `chef` commande MAINTENANT : un autre combattant de SON camp, encore en action, À PORTÉE de voix.
+ *  SOURCE UNIQUE de l'éligibilité d'un commandement en combat. AA 13 l.29-35 ; CRB 037 l.29 ; #6163 (Q5). PURE. */
+export function alliesAPorteeDeVoix(scene: Scene | null, chef: Combatant, combatants: readonly Combatant[]): Combatant[] {
+  if (!chef.pos) return [];
+  return combatants.filter((c) => c.id !== chef.id && c.kind === chef.kind && !isOutOfAction(c) && withinVoice(scene, chef, c));
+}
+
+/** Chefs de pièce QUE `commander` peut diriger MAINTENANT : un allié à portée de voix (`alliesAPorteeDeVoix`) servant une
+ *  Arme d'équipe. SOURCE UNIQUE de l'éligibilité (affordance JOUEUR + IA). PURE. */
 export function teamCommandTargets(scene: Scene | null, commander: Combatant, combatants: Combatant[]): Combatant[] {
-  if (!commander.pos) return [];
-  return combatants.filter(
-    (c) =>
-      c.id !== commander.id &&
-      c.kind === commander.kind && // on ne dirige QUE sa propre équipe
-      !isOutOfAction(c) &&
-      servesTeamWeapon(c) &&
-      withinVoice(scene, commander, c),
-  );
+  return alliesAPorteeDeVoix(scene, commander, combatants).filter(servesTeamWeapon);
 }
 
 /** `commander` peut-il lancer l'action « Diriger l'équipe » ? (porte le Talent ET ≥ 1 chef dirigeable à portée). */

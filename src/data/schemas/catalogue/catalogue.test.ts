@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { collectionDuCatalogue, entreeBruteDe, entreeDe, ouvertParSaRegle, regle, type CleDeListe } from './catalogue';
+import { collectionDuCatalogue, composer, entreeBruteDe, entreeDe, ouvertParSaRegle, regle, type CleDeListe } from './catalogue';
 import { idDObjet } from './objets';
 import { DATASET_DE_L_ESPACE } from '../_cles-de-dataset.generated';
 import { catalogueDeTest, type LivreDeTest } from './catalogueDeTest.testkit';
@@ -77,6 +77,42 @@ describe('composer — les entrées effectives sous les règles de la compositio
     expect(apres).not.toBe(avant);
     expect(regle(REGLE, avant)).toBe(false);
     expect(regle(REGLE, apres)).toBe(true);
+  });
+});
+
+describe('composer — les variantes du cœur de la partie (#1816)', () => {
+  const TRAIT = 'trait-du-coeur-de-test';
+  const MANOEUVRE = 'manoeuvre-du-coeur-de-test';
+  const OCTROYEE = idDeFixture('maneuver', 'manoeuvre-octroyee-de-test');
+  const source = { book: LIVRE, page: 1 };
+  const source5e = { book: LIVRE, page: 9 };
+  const bibliotheque = {
+    'traits.json': [{
+      id: TRAIT, type: 'traits', label: 'Trait du cœur de test', desc: 'Forme de base.', source,
+      grantsManeuvers: [{ id: OCTROYEE }],
+      variants: [{ when: { coeur: '5e' }, desc: 'Forme du cœur 5e.', source: source5e, grantsManeuvers: [] }],
+    }],
+    'maneuvers.json': [{
+      id: MANOEUVRE, type: 'maneuvers', label: 'Manœuvre du cœur de test', rendu: null, kind: 'souffle',
+      activation: 'free', coutEnAvantage: 2, ciblage: 'zone', effects: [], source,
+      variants: [{ when: { coeur: '5e' }, activation: 'action', coutEnAvantage: 0, source: source5e }],
+    }],
+  } satisfies LivreDeTest;
+  const sous = (coeur?: '4e' | '5e') => composer(bibliotheque, { regles: {}, ...(coeur ? { coeur } : {}) });
+
+  it('sous le cœur 5e, la variante `{ coeur: "5e" }` d’un trait et d’une manœuvre est l’entrée effective', () => {
+    const cat = sous('5e');
+    expect(entreeDe('traits', TRAIT, cat)).toMatchObject({ desc: 'Forme du cœur 5e.', source: source5e, grantsManeuvers: [] });
+    expect(entreeDe('maneuvers', MANOEUVRE, cat)).toMatchObject({ activation: 'action', coutEnAvantage: 0, source: source5e, ciblage: 'zone' });
+    expect(entreeBruteDe('traits', TRAIT, cat)).toBe(bibliotheque['traits.json'][0]);
+    expect(entreeBruteDe('maneuvers', MANOEUVRE, cat)).toBe(bibliotheque['maneuvers.json'][0]);
+  });
+
+  it('sous le cœur 4e, et sans cœur, l’entrée est rendue telle quelle', () => {
+    for (const cat of [sous('4e'), sous()]) {
+      expect(entreeDe('traits', TRAIT, cat)).toBe(bibliotheque['traits.json'][0]);
+      expect(entreeDe('maneuvers', MANOEUVRE, cat)).toBe(bibliotheque['maneuvers.json'][0]);
+    }
   });
 });
 

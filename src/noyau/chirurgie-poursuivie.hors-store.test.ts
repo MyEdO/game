@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
@@ -32,7 +33,7 @@ const CHARS = { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endu
 
 function heros(p: Partial<Combatant>): Combatant {
   return blessuresSurLeProfil({
-    kind: 'heros', characteristics: CHARS, wounds: blessuresDeBase(12), advantage: 0, conditions: [], movement: 4,
+    kind: 'heros', characteristics: CHARS, wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, skills: [], talents: [],
     fortune: 0, resilience: 0, fate: 0, traumas: [], critEntriesSuffered: [], pos: { x: 1, y: 1 }, ...p,
   } as Combatant) as Combatant;

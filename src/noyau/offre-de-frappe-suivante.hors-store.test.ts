@@ -3,6 +3,8 @@
  * LDB 85 l.362) est UNE étape `attaque` de l'attaquant, poussée derrière ce que le coup a poussé, dans la fenêtre
  * d'insertion de son hôte (`cascade.sortirDeLHote`) ; la frappe suivante pose son slot sur elle.
  */
+import { elanFixe } from '../engine/elan.testkit';
+import { poserLElan } from '../engine/elan';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState, Jeu } from './etat';
@@ -26,7 +28,7 @@ const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 50, force: 35, endu
 const epee: Weapon = { name: 'Épée', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, uid: 'ep', qualities: [] } as unknown as Weapon;
 const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }): Combatant =>
   (blessuresSurLeProfil({ id, name: id, label: id, kind, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
-    weapons: [epee], advantage: 0, size: 'moyenne', pos, wounds: blessuresDeBase(200),
+    weapons: [epee], advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(200),
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }) as unknown as Combatant);
 /** Une touche d'un plus grand : elle ouvre le balayage (LDB 85 l.362). */
 const touche = (): AttackResult => ({ hit: true, cleave: true, attackerRoll: 10, netSL: 5, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST, damage: 1, woundsLost: 1 } as unknown as AttackResult);
@@ -35,7 +37,7 @@ const touche = (): AttackResult => ({ hit: true, cleave: true, attackerRoll: 10,
 function monte(gmSeat: number | undefined): Combatant {
   seedBattleRng(7);
   const h = mk('h', 'heros', { x: 1, y: 1 });
-  h.size = 'enorme'; h.characteristics['capacite-de-combat'] = 95; h.advantage = 3;
+  h.size = 'enorme'; h.characteristics['capacite-de-combat'] = 95; poserLElan(h, 3);
   h.talents = [{ talentId: 'assaut-feroce', times: 1 }] as Combatant['talents'];
   const ennemis = [mk('e1', 'ennemi', { x: 2, y: 1 }), mk('e2', 'ennemi', { x: 1, y: 2 }), mk('e3', 'ennemi', { x: 0, y: 1 })];
   for (const e of ennemis) { e.characteristics['capacite-de-combat'] = 5; e.characteristics.agilite = 5; }
@@ -70,7 +72,7 @@ describe('#5636 — l’offre de frappe suivante est une étape de la séquence 
     monte(undefined);
     expect(frappePrimaire(), 'aucun état publié n’a un hôte orphelin au curseur').toEqual([]);
     const s = g();
-    expect(s.battle!.combatants.find((c) => c.id === 'h')!.freeAttacksThisTurn?.['assaut-feroce'], 'prémisse : la gratuite d’Assaut féroce a frappé').toBe(1);
+    expect(s.battle!.combatants.find((c) => c.id === 'h')!.freeAttacksThisRound?.['assaut-feroce'], 'prémisse : la gratuite d’Assaut féroce a frappé').toBe(1);
     expect(s.pendingCleave?.attackerId, 'le balayage est ouvert').toBe('h');
     const seq = s.pendingCascade!;
     expect(offres(s), 'une seule offre').toHaveLength(1);

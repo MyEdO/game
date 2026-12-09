@@ -16,6 +16,7 @@
  *  5. l'ENJEU est posé par le PRODUCTEUR (`rollShipCritical`) et renvoie à SA rangée dans la
  *     catégorie Codex de la Localisation touchée.
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 
@@ -61,7 +62,7 @@ const sailor = (id: string, over: Partial<Combatant> = {}): Combatant =>
     id, name: id, kind: 'pnj',
     characteristics: { 'capacite-de-combat': 31, 'capacite-de-tir': 31, force: 31, endurance: 31, initiative: 42, agilite: 36, dexterite: 36, intelligence: 31, 'force-mentale': 31, sociabilite: 36 },
     skills: [], talents: [], traits: [], conditions: [], activeEffects: [], liveTraits: [], weapons: [],
-    armour: { corps: 0 }, wounds: blessuresDeBase(40), advantage: 0, ...over,
+    armour: { corps: 0 }, wounds: blessuresDeBase(40), advantage: elanFixe(0), ...over,
   })) as unknown as Combatant;
 
 /** Coque RÉELLE (`barge-fluviale`) : elle porte le Trait naval `cale`, donc TOUTES les stations que

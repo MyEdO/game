@@ -107,6 +107,10 @@ export function enumNomme<const V extends Readonly<Record<string, string>>>(
   return noeud;
 }
 
+/** Un cœur de règles : celui d'une partie (`coeurDeLaPartie`), d'un livre (`books.coeur`), d'une règle optionnelle
+ *  (`reglesOptionnelles.coeur`) ou d'une variante (`variantWhenSchema`). #1816 #6161 */
+export const coeurSchema = enumNomme({ '4e': '4e édition', '5e': '5e édition' });
+
 /** Id d'icône du registre `src/data/schemas/icons/` (`npm run gen`) : un id hors registre se refuse au parse. */
 export const idDIconeSchema = enumNomme(LIBELLES_DES_ICONES);
 
@@ -326,7 +330,7 @@ export const availabilitySchema = enumNomme(LIBELLES_DE_DISPONIBILITE);
 export const dispoPctAvailabilitySchema = enumNomme({ limitee: LIBELLES_DE_DISPONIBILITE.limitee, rare: LIBELLES_DE_DISPONIBILITE.rare } satisfies Record<TestedAvailability, string>);
 /** Les effets DURABLES qu'une op pose (`effetDurable`, `ActiveEffect.effectId`) et que la Condition `effetDurable` lit.
  *  CRB 047 l.89 */
-export const effetDurableSchema = enumNomme({ 'accuse-de-sorcellerie': 'Accusé de sorcellerie' });
+export const effetDurableSchema = enumNomme({ 'accuse-de-sorcellerie': 'Accusé de sorcellerie', battue: 'Battu', distrait: 'Distrait' });
 /** Niveau d'une Faveur (`FavorLevel`, `src/engine/favor.ts`). LDB 23 l.145-151 */
 export const favorLevelSchema = enumNomme({
   mineure: 'Faveur Mineure',
@@ -606,6 +610,21 @@ export const castingKindSchema = z.enum(['mineure', 'arcane', 'invocation', 'ben
 /** Les dés qu'une capacité « lancez deux fois, gardez l'un » double (`deuxJets`). MSRC 17 l.307 */
 export const genreDeDeuxJetsSchema = z.enum(['mutation']);
 
+/** Les modes de touche qu'un combattant arme avant sa Melee Attack, qui la consomme. LDB 62 l.272-274 ; CRB 021 l.63 ;
+ *  CRB 021 l.195 */
+export const modeDeToucheSchema = enumNomme({ repousse: 'Repousser', battement: 'Battement', desarmement: 'Désarmement' });
+export type ModeDeTouche = z.infer<typeof modeDeToucheSchema>;
+
+/** Le Distraire d'un Talent : les Compétences que le porteur teste, au choix, celle que la cible lui oppose et la portée
+ *  en mètres (sans portée : toute la mêlée) ; ce que le Distraire gagné fait se déclare en `effects` (`onDistraction`).
+ *  LDB 10 l.364 ; CRB 021 l.199 */
+export const distraireSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  tests: z.array(refOuSpec('skill')).min(1),
+  contre: refOuSpec('skill'),
+  portee: z.number().positive().optional(),
+}), { tests: { label: 'Compétences du porteur' }, contre: { label: 'Compétence de la cible' }, portee: { label: 'portée (m)' } }),
+{ raison: 'le Test opposé de Distraire, que seul le talent qui le porte déclare', ticket: 6163 });
+
 export const combatFeatureSchema = z.lazy(() =>
   nommerChamps(z.strictObject({
     /** Pénalité de main secondaire transformée par niveau (Ambidextre, LDB 10 : -20 → -10 à 1×, 0 à `zeroAt`).
@@ -703,9 +722,17 @@ export const combatFeatureSchema = z.lazy(() =>
     /** Battement — variante « Avantage de groupe » (AA 13 l.17) : manœuvre d'Action retirant de l'Avantage
      *  à la réserve ADVERSE (−1 sur Succès de Corps à corps, −1 de plus à 6 DR). Le porteur peut la déclarer. */
     battement: z.boolean().optional(),
-    /** Distraire (LDB 10 / AA 13 l.51) : manœuvre de Mouvement — Test opposé Athlétisme/Calme ; sur Succès,
-     *  la cible (mode groupe : sa réserve) ne gagne aucun Avantage jusqu'à la fin du prochain Round. */
-    distraire: z.boolean().optional(),
+    /** Le Distraire que le porteur déclare au prix de son Mouvement. LDB 10 l.364 ; AA 13 l.51 ; CRB 021 l.199 */
+    distraire: distraireSchema.optional(),
+    /** La Compétence en laquelle la cible d'une Melee Attack du porteur défend quand il la feinte. CRB 021 l.262 */
+    feinte: refOuSpec('skill').optional(),
+    /** Un allié se désengage librement d'un adversaire avec qui le porteur est aussi Engagé. CRB 021 l.228 */
+    couvreLeDesengagement: z.literal(true).optional(),
+    /** Le porteur peut perdre le Momentum pour le donner aux alliés adjacents qui portent aussi cette capacité.
+     *  CRB 021 l.228 */
+    transmetLElanAuRang: z.literal(true).optional(),
+    /** Le mode de touche que le porteur arme (`Combatant.modeDeTouche`). CRB 021 l.63 */
+    armeLeModeDeTouche: modeDeToucheSchema.optional(),
     /** Maîtrise du combat : compte pour 1+niveau personnes au calcul du surnombre. */
     outnumberCount: z.boolean().optional(),
     /** Cœur vaillant : tente de retirer le Brisé même Engagé (Calme en fin de Round). */
@@ -760,7 +787,7 @@ export const combatFeatureSchema = z.lazy(() =>
     critRollTwice: z.boolean().optional(),
     /** Les dés que le porteur lance deux fois pour garder l'un (`lanceDeuxFois`, garde `rollSeam.gardeDeDeuxJets`). MSRC 17 l.307 */
     deuxJets: z.array(genreDeDeuxJetsSchema).optional(),
-  }), { offHandPenalty: { label: "malus de main secondaire" }, attackModes: { label: "modes d’attaque" }, dualStrikeDefense: { label: "pénalité de défense après double frappe" }, meleeDamageBonus: { label: "bonus de dégâts au contact" }, rangedDamageBonus: { label: "bonus de dégâts au tir" }, brawlDamageBonus: { label: "bonus de dégâts de bagarre" }, chargeDamageBonus: { label: "bonus de dégâts de charge" }, slayer: { label: "tueur" }, damageReduction: { label: "réduction des dégâts" }, critExtraWounds: { label: "Blessures critiques supplémentaires" }, rangedAPIgnore: { label: "armure ignorée au tir" }, ignoreCalledShotHead: { label: "ignorer la visée à la tête" }, ignoreCalledShotRanged: { label: "ignorer la visée à distance" }, ignoreSizeRangedMods: { label: "ignorer les modificateurs de Taille au tir" }, sniper: { label: "tireur d’élite" }, initiativeBonus: { label: "bonus d’Initiative" }, strikeFirstRanged: { label: "tirer le premier" }, surpriseSave: { label: "sauvegarde de surprise" }, reloadDR: { label: "DR de rechargement" }, runBonus: { label: "bonus de course" }, fleeBonus: { label: "bonus de fuite" }, pursuitTargetBonus: { label: "bonus de poursuite" }, shieldAdvantage: { label: "Avantage du bouclier" }, advantageDefenseReaction: { label: "réaction défensive avec Avantage" }, counterOnDefenseWin: { label: "riposte après défense réussie" }, counterRequiresFastParry: { label: "riposte avec parade rapide" }, counterDeclaredPerLevel: { label: "riposte déclarée, plafond par Niveau" }, stealAdvantage: { label: "vol d’Avantage" }, stealOne: { label: "voler un point" }, transferWeight: { label: "poids transféré" }, reloadAssessAdvantage: { label: "Avantage d’évaluation au rechargement" }, fearSizeAsMount: { label: "Taille de la monture pour la Peur" }, retreatCost: { label: "coût de retraite" }, keepAdvantageOnDisengage: { label: "conserver l’Avantage au désengagement" }, disengageWithLessAdvantage: { label: "désengagement avec moins d’Avantage" }, battement: { label: "battement" }, distraire: { label: "distraction" }, outnumberCount: { label: "nombre pour la supériorité numérique" }, braveheart: { label: "courage" }, fearImmune: { label: "immunité à la Peur" }, bleedIgnore: { label: "ignorer le saignement" }, focusNoMiscastOnDouble: { label: "aucune Imparfaite sur un double réussi de Focalisation" }, castNoMiscastOnDouble: { label: "aucune Imparfaite sur un double réussi d’incantation" }, causesFear: { label: "Peur provoquée" }, reverseFailed: { label: "inverser les échecs" }, bargainBonus: { label: "bonus de marchandage" }, encumbranceBonus: { label: "bonus d’encombrement" }, corruptionThreshold: { label: "seuil de Corruption" }, surgery: { label: "chirurgie" }, castingKind: { label: "type d’incantation" }, commandTeam: { label: "équipe commandée" }, seaShanty: { label: "chant de marin" }, critRollTwice: { label: "double jet de Critique" }, deuxJets: { label: "deux jets, en garder un", hint: "Dés que le porteur lance deux fois avant de choisir le résultat gardé" } }),
+  }), { offHandPenalty: { label: "malus de main secondaire" }, attackModes: { label: "modes d’attaque" }, dualStrikeDefense: { label: "pénalité de défense après double frappe" }, meleeDamageBonus: { label: "bonus de dégâts au contact" }, rangedDamageBonus: { label: "bonus de dégâts au tir" }, brawlDamageBonus: { label: "bonus de dégâts de bagarre" }, chargeDamageBonus: { label: "bonus de dégâts de charge" }, slayer: { label: "tueur" }, damageReduction: { label: "réduction des dégâts" }, critExtraWounds: { label: "Blessures critiques supplémentaires" }, rangedAPIgnore: { label: "armure ignorée au tir" }, ignoreCalledShotHead: { label: "ignorer la visée à la tête" }, ignoreCalledShotRanged: { label: "ignorer la visée à distance" }, ignoreSizeRangedMods: { label: "ignorer les modificateurs de Taille au tir" }, sniper: { label: "tireur d’élite" }, initiativeBonus: { label: "bonus d’Initiative" }, strikeFirstRanged: { label: "tirer le premier" }, surpriseSave: { label: "sauvegarde de surprise" }, reloadDR: { label: "DR de rechargement" }, runBonus: { label: "bonus de course" }, fleeBonus: { label: "bonus de fuite" }, pursuitTargetBonus: { label: "bonus de poursuite" }, shieldAdvantage: { label: "Avantage du bouclier" }, advantageDefenseReaction: { label: "réaction défensive avec Avantage" }, counterOnDefenseWin: { label: "riposte après défense réussie" }, counterRequiresFastParry: { label: "riposte avec parade rapide" }, counterDeclaredPerLevel: { label: "riposte déclarée, plafond par Niveau" }, stealAdvantage: { label: "vol d’Avantage" }, stealOne: { label: "voler un point" }, transferWeight: { label: "poids transféré" }, reloadAssessAdvantage: { label: "Avantage d’évaluation au rechargement" }, fearSizeAsMount: { label: "Taille de la monture pour la Peur" }, retreatCost: { label: "coût de retraite" }, keepAdvantageOnDisengage: { label: "conserver l’Avantage au désengagement" }, disengageWithLessAdvantage: { label: "désengagement avec moins d’Avantage" }, battement: { label: "battement" }, distraire: { label: "distraction" }, feinte: { label: "défense imposée par la feinte" }, couvreLeDesengagement: { label: "couvre le désengagement des alliés" }, transmetLElanAuRang: { label: "Momentum transmis au rang" }, armeLeModeDeTouche: { label: "mode de touche armé" }, outnumberCount: { label: "nombre pour la supériorité numérique" }, braveheart: { label: "courage" }, fearImmune: { label: "immunité à la Peur" }, bleedIgnore: { label: "ignorer le saignement" }, focusNoMiscastOnDouble: { label: "aucune Imparfaite sur un double réussi de Focalisation" }, castNoMiscastOnDouble: { label: "aucune Imparfaite sur un double réussi d’incantation" }, causesFear: { label: "Peur provoquée" }, reverseFailed: { label: "inverser les échecs" }, bargainBonus: { label: "bonus de marchandage" }, encumbranceBonus: { label: "bonus d’encombrement" }, corruptionThreshold: { label: "seuil de Corruption" }, surgery: { label: "chirurgie" }, castingKind: { label: "type d’incantation" }, commandTeam: { label: "équipe commandée" }, seaShanty: { label: "chant de marin" }, critRollTwice: { label: "double jet de Critique" }, deuxJets: { label: "deux jets, en garder un", hint: "Dés que le porteur lance deux fois avant de choisir le résultat gardé" } }),
 );
 
 /**
@@ -769,24 +796,29 @@ export const combatFeatureSchema = z.lazy(() =>
  */
 export const ruleValueSchema = z.union([z.boolean(), z.number(), z.string()]);
 
-/** Garde d'une variante RÉGLÉE : la règle optionnelle visée (`OPTIONAL_RULES`, `src/engine/policy.ts`)
- *  et la valeur attendue ; `equals` défaut `true`. */
-export const variantWhenSchema = nommerChamps(z.strictObject({ rule: idDe('regleOptionnelle'), equals: ruleValueSchema.optional() }), { rule: { label: "règle" }, equals: { label: "égalité" } });
+/** Garde d'une variante RÉGLÉE : le cœur de règles de la partie (`coeurSchema`), la règle optionnelle visée
+ *  (`OPTIONAL_RULES`, `src/engine/policy.ts`) et sa valeur attendue (`equals`, défaut `true`) ; chaque champ présent est
+ *  une condition, et la garde en porte au moins une. #563 #1816 */
+export const variantWhenSchema = nommerChamps(z.strictObject({
+  coeur: coeurSchema.optional(),
+  rule: idDe('regleOptionnelle').optional(),
+  equals: ruleValueSchema.optional(),
+}).superRefine((w, ctx) => {
+  if (w.coeur === undefined && w.rule === undefined) ctx.addIssue({ code: 'custom', message: 'condition vide : nommer un cœur (`coeur`) ou une règle (`rule`)' });
+  if (w.equals !== undefined && w.rule === undefined) ctx.addIssue({ code: 'custom', path: ['equals'], message: '`equals` sans `rule` : la valeur attendue nomme sa règle' });
+}), { coeur: { label: 'cœur' }, rule: { label: "règle" }, equals: { label: "égalité" } });
 
 /**
- * Fabrique de VARIANTE d'un dataset (#563/#564 — ex. « Aux Armes, Annexe I : Avantage de groupe »).
- * Une variante est un PATCH PARTIEL de l'entrée, TYPÉ PAR SON DATASET et RESTREINT aux champs que ce
- * dataset RÉSOUT réellement par `effectiveEntry` : `resolved` est la liste blanche, chaque def
- * déclare la sienne (`VARIANT_RESOLVED_FIELDS`) et n'y inscrit un champ qu'une fois son consommateur
- * routé par `effectiveEntry` — un champ admis mais lu BRUT ferait diverger l'affichage et le moteur.
- * À composer dans chaque def :
- * `variants: z.array(variantOf(<schéma d'ENTRÉE, sans le champ `variants`>, VARIANT_RESOLVED_FIELDS)).optional()`.
+ * Fabrique de VARIANTE d'un dataset (#563/#564, #1816). Une variante est un PATCH PARTIEL de l'entrée, TYPÉ PAR SON
+ * DATASET et RESTREINT à la liste blanche `resolved` des champs qu'il admet ; `document()` la compose depuis l'option
+ * `variantes` d'un def (`grammaire/document.ts`). Chaque lecteur lit l'entrée EFFECTIVE du catalogue composé
+ * (`entreeDe`, `composer`), jamais la fiche de base : un champ admis lu sur la fiche de base ferait diverger
+ * l'affichage et le moteur.
  *
- * Sémantique de fusion : REPLACE par champ DÉCLARÉ, au premier niveau (`effectiveEntry`,
- * `src/engine/variants.ts`) — un champ absent de la variante est hérité de l'entrée de base, un champ
- * présent remplace celui de base EN ENTIER (le livre republie l'entrée entière ; aucune fusion profonde
- * implicite). `desc`/`source` d'une variante portent la règle stricte 5 (verbatim + folio) comme
- * l'ancre — `folioIntegrity.mjs:citedEntriesOf` les découvre déjà à toute profondeur (#563).
+ * Sémantique de fusion : REPLACE par champ DÉCLARÉ, au premier niveau (`entreeEffective`, `src/engine/variantes.ts`) :
+ * un champ absent de la variante est hérité de l'entrée de base, un champ présent remplace celui de base EN ENTIER (le
+ * livre republie l'entrée entière). `desc`/`source` d'une variante portent la règle stricte 5 (verbatim + folio) comme
+ * l'ancre ; `folioIntegrity.mjs` les découvre à toute profondeur (#563).
  */
 export function variantOf<T extends z.ZodRawShape, K extends Extract<keyof T, string>>(
   entrySchema: z.ZodObject<T>,
@@ -1464,6 +1496,8 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, dialecte: DialecteDeFormule):
       marquerProduit(nommerChamps(z.strictObject({ corruption: z.literal(true) }), { corruption: { label: "Corruption" } }), 'optionsDeFormule', 'corruption'),
       // Lustria 53 l.73.
       marquerProduit(nommerChamps(z.strictObject({ paPortes: z.literal(true) }), { paPortes: { label: "PA portés" } }), 'optionsDeFormule', 'paPortes'),
+      // CRB 021 l.592.
+      marquerProduit(nommerChamps(z.strictObject({ paDuBouclier: z.literal(true) }), { paDuBouclier: { label: "PA du bouclier tenu" } }), 'optionsDeFormule', 'paDuBouclier'),
       // LDB 23 l.118.
       marquerProduit(nommerChamps(z.strictObject({ tailleDuLieu: z.literal(true) }), { tailleDuLieu: { label: "Taille du lieu" } }), 'optionsDeFormule', 'tailleDuLieu'),
     ),

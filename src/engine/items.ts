@@ -99,6 +99,18 @@ export function ficheDObjetPorte(objet: { trappingId?: string }, resolveTrapping
   return objet.trappingId ? resolveTrapping(objet.trappingId) : undefined;
 }
 
+/** L'objet dont `c` tient l'arme `w` : l'objet possédé (`objetSourceDeLArme`), sinon la fiche de son trapping. */
+export function objetDeLaTenue(c: Combatant, w: Weapon, resolveTrapping: TrappingResolver): ItemInstance | TrappingData | undefined {
+  return objetSourceDeLArme(c, w) ?? ficheDObjetPorte(w, resolveTrapping);
+}
+
+/** L'arme tenue `w` est-elle fixée à la main de `c`, qui ne peut en être désarmé (`disarmImmune`). ADE II 02 l.738 ;
+ *  CRB 021 l.195 */
+export function fixeeALaMain(c: Combatant, w: Weapon, cat: Catalogue = catalogueDuProcessus()): boolean {
+  const objet = objetDeLaTenue(c, w, trappingDuCatalogue(cat));
+  return !!objet && itemCapability(objet, 'disarmImmune');
+}
+
 /** Contexte explicite de la naissance d’un objet (#2948) : l'espèce et la classe du destinataire, et la route du trajet
  *  où il naît, sujet d'un objet dont le trapping déclare une source de lieux (`SourceDeLieux`). EDOC 08 l.161 ;
  *  MDG 15 l.290 */
@@ -348,6 +360,9 @@ export const isShieldTrapping = (id: string | undefined, resolveTrapping: Trappi
 
 /** LDB 62 l.33-35 */
 export const isShieldItem = (x: { shield?: boolean }): boolean => x.shield === true;
+
+/** Le bouclier que tient `c`. */
+export const bouclierTenu = (c: Pick<Combatant, 'weapons'>): Weapon | undefined => c.weapons.find(isShieldItem);
 
 /** #2967 */
 export type SourceDeForme = Pick<Weapon, 'shape' | 'apparence' | 'natural' | 'trappingId'>;
@@ -1691,6 +1706,20 @@ export function recevoirLObjet(c: Combatant, it: ItemInstance, cat: Catalogue = 
  *  remplace (`bandeDe`). CRB 018 l.25 ; #4208 */
 export function cocherLesDotationsRecues(c: Combatant, recus: readonly ItemInstance[], cat: Catalogue = catalogueDuProcessus()): void {
   for (const it of recus) cocherLaDotation(c, it.trappingId && (bandeDe(it.trappingId, cat)?.id ?? it.trappingId), cat);
+}
+
+/** `c` reçoit `it` (`recevoirLObjet`) et le prend dans une main libre du set actif qui peut le tenir, sinon le garde dans
+ *  son inventaire. CRB 021 l.195 ; LDB 14 l.138 */
+export function recevoirEnMainLibre(c: Combatant, it: ItemInstance, cat: Catalogue = catalogueDuProcessus()): void {
+  recevoirLObjet(c, it, cat);
+  const lo = activeLoadout(c);
+  if (!lo) return;
+  const uneMain = mainsDuPorteur(c, it, true, cat) === 1;
+  const libre: Main | undefined = !lo.main && (uneMain || !lo.secondaire) ? 'main'
+    : uneMain && !lo.secondaire && !setADeuxMains(c, lo, cat) && isOffHandEligible(it, cat) ? 'secondaire' : undefined;
+  if (!libre) return;
+  loadoutSetSlot(c, lo.id, libre, it.uid, cat);
+  recomputeLoadout(c, cat);
 }
 
 /** `recevoirLObjet` sur un CLONE du héros et une COPIE de `it` : la même instance s'écrit sur chaque copie de l'acteur

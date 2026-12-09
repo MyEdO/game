@@ -43,7 +43,7 @@ export function brancherLeJeu(b: Branchement, tables: TablesDuJeu): void {
   branche = b;
   const { get, set } = b;
   poserLesTables(tables);
-  setConditionGainedHook((c, name) => handleConditionGained(get, set, c, name));
+  setConditionGainedHook((c, name, faits) => handleConditionGained(get, set, c, name, faits));
   poserLeNommeur((id) => nomEnVue(get(), id));
   poserLeNommeurDeLieu((id) => nomDuSujetDeCarte(get().worldMap, id));
   poserLeLecteurDeFaction((c) => factionDuMembre(get(), c));
@@ -56,20 +56,21 @@ export function brancherLeJeu(b: Branchement, tables: TablesDuJeu): void {
 const activiteJetee = (s: Jeu, heroId: string): string | undefined =>
   [{ heroId: s.pendingActivity?.heroId, activite: s.pendingActivity?.activityId }, s.pendingTest?.porteur].find((p) => p?.heroId === heroId)?.activite;
 
-/** L'Avantage et le Désavantage du porteur d'un jet neuf (`avantageDuTest`), lus sur l'état : entre deux aventures tant
- *  qu'un intermède est ouvert, sur l'Activité que le porteur jette, et l'aide que porte la cible ; les jetons à usage
- *  unique qui ont servi lui sont retirés. CRB 024 l.50-54, l.140 */
+/** L'Avantage et le Désavantage du porteur d'un jet neuf (`avantageDuTest`), lus sur l'état sous son catalogue : entre
+ *  deux aventures tant qu'un intermède est ouvert, sur l'Activité que le porteur jette, et les sources que porte la
+ *  cible, seules comptées quand le porteur n'est pas résolu ; les jetons à usage unique qui ont servi lui sont retirés.
+ *  CRB 024 l.50-54, l.140 ; CRB 037 l.13 */
 function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: Cible): { roll: number; dr: number } | undefined {
-  if (jet.porteur === null || 'puissance' in jet.teste) return undefined;
+  if ('puissance' in jet.teste) return undefined;
   const s = get();
-  const c = porteurParId(s, jet.porteur);
-  if (!c) return undefined;
-  const activite = activiteJetee(s, c.id);
-  const q: ReverseQuery = { ...jet.teste, ...(s.interlude ? { horsAventure: true as const } : {}), ...(activite ? { activite } : {}), ...(cible.aide ? { aide: true as const } : {}) };
-  const m = avantageDuTest(c, q, roll, cible);
+  const c = jet.porteur === null ? null : porteurParId(s, jet.porteur) ?? null;
+  if (!c && !cible.sources.length) return undefined;
+  const activite = c ? activiteJetee(s, c.id) : undefined;
+  const q: ReverseQuery = { ...jet.teste, ...(s.interlude ? { horsAventure: true as const } : {}), ...(activite ? { activite } : {}) };
+  const m = avantageDuTest(c, q, roll, cible, s.catalogue);
   if (!m) return undefined;
-  const consommes = new Set(m.consommes.map((e) => (c.activeEffects ?? []).indexOf(e)));
-  if (consommes.size) set(ecrireActeur(get(), c.id, (x) => ({ ...x, activeEffects: (x.activeEffects ?? []).filter((_, i) => !consommes.has(i)) })));
+  const consommes = new Set(m.consommes.map((e) => (c?.activeEffects ?? []).indexOf(e)));
+  if (c && consommes.size) set(ecrireActeur(get(), c.id, (x) => ({ ...x, activeEffects: (x.activeEffects ?? []).filter((_, i) => !consommes.has(i)) })));
   return { roll: m.roll, dr: m.dr };
 }
 

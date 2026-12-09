@@ -1,3 +1,4 @@
+import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -18,7 +19,7 @@ const combatant = (over: Partial<Combatant>): Combatant =>
   (blessuresSurLeProfil({
     id: 'x', name: 'X', kind: 'ennemi',
     skills: [], talents: [], conditions: [], activeEffects: [], liveTraits: [],
-    wounds: blessuresDeBase(10), advantage: 0,
+    wounds: blessuresDeBase(10), advantage: elanFixe(0),
     ...over,
     characteristics: { ...CHARS, ...over.characteristics }, // profil complet : le retrait d'un effet (`removeActiveEffects`) réconcilie les Blessures
   })) as unknown as Combatant;
@@ -130,7 +131,7 @@ describe('roundHooks — Durée « + » PNJ (LDB 47 l.311, #543) : arbitrage —
 
 describe('roundHooks — Surnombre (LDB 14 l.110, LDB 10 l.765)', () => {
   it('le Surnombre retire 1 Avantage : un fait à la source de sa règle, rédigé avec son reste', () => {
-    const cible = combatant({ id: 'c', label: 'Cible', kind: 'heros', advantage: 2 });
+    const cible = combatant({ id: 'c', label: 'Cible', kind: 'heros', advantage: elanFixe(2)});
     const adversaires = [combatant({ id: 'e0' }), combatant({ id: 'e1' })];
     for (const e of adversaires) engage(cible, e);
     const recu: EntreeDuJournal[] = [];
@@ -155,7 +156,7 @@ describe('roundHooks — Surnombre (LDB 14 l.110, LDB 10 l.765)', () => {
       }],
     });
     const avantageRestant = (catalogue: Catalogue, nombre: number) => {
-      const cible = combatant({ id: 'c', kind: 'heros', advantage: 2, talents: [{ talentId: id, times: 1 }] });
+      const cible = combatant({ id: 'c', kind: 'heros', advantage: elanFixe(2), talents: [{ talentId: id, times: 1 }] });
       const adversaires = Array.from({ length: nombre }, (_, index) => combatant({ id: `e${index}` }));
       for (const e of adversaires) engage(cible, e);
       runCombatHooks('onRoundEnd', ctx([cible, ...adversaires], catalogue));

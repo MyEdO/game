@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { isPsychImmune, clearPsychOf, refreshAllDefendedPsych } from '../engine/psychology';
@@ -50,7 +51,7 @@ describe('clearPsychOf — la créature hors d\'action lève les afflictions qu\
 describe('Immunité psy → AUCUN modificateur de combat psy (psychDRAdjust, LDB 17 l.59)', () => {
   it('une Peur active donne −1 DR (psychDRAdjust), mais sous immunité Détermination ce malus disparaît', () => {
     const target = C({ id: 't', groups: [], conditions: [], size: 'moyenne' });
-    const afraid = C({ advantage: 0, conditions: [], psychState: [{ type: 'peur', sourceId: 't', indice: 2, calmeDR: 0 } as never] });
+    const afraid = C({ advantage: elanFixe(0), conditions: [], psychState: [{ type: 'peur', sourceId: 't', indice: 2, calmeDR: 0 } as never] });
     expect(psychDRAdjust(afraid, target)).toBe(-1); // RAW : −1 DR au jet, pas un −10 sur la cible
     afraid.activeEffects = [{ label: 'D', bonus: 0, duration: { scale: 'rounds', left: 2 }, psychImmune: true } as never]; // Détermination active
     expect(psychDRAdjust(afraid, target)).toBe(0); // immunisé (LDB 17 l.59) → plus de malus

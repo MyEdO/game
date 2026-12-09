@@ -7,6 +7,7 @@ import type { GateDAction } from '../data/schemas/defs/actions';
 import { desengagementSansAction } from './combat/desengagement';
 import { controlsCombatant } from './netOwnership';
 import { inBattleId } from './monde/combatants';
+import { catalogueDu } from '../engine/catalogueDu';
 
 /**
  * Le héros actif a-t-il ENCORE une option UTILE ce tour ? (R6 du diagnostic lisibilité-combat). Sert au
@@ -28,7 +29,7 @@ export function hasMeaningfulOption(ctx: ActionCtx): boolean {
     'attaque-libre-frenesie',
     'determination-en-reserve',
   ];
-  return gates.some((g) => ACTION_GATES[g](ctx).ok) || desengagementSansAction(ctx);
+  return gates.some((g) => ACTION_GATES[g](ctx).ok) || desengagementSansAction(ctx, catalogueDu(ctx));
 }
 
 /**

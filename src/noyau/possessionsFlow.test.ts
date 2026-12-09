@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import {
   ajouterLaPossession,
@@ -83,7 +84,7 @@ function makeHero(id: string): Combatant {
   return blessuresSurLeProfil({
     id, label: id, kind: 'heros',
     characteristics: { force: 30, endurance: 30 } as Combatant['characteristics'],
-    items: [], talents: [], skills: [], conditions: [], advantage: 0, wounds: blessuresDeBase(10),
+    items: [], talents: [], skills: [], conditions: [], advantage: elanFixe(0), wounds: blessuresDeBase(10),
   }) as unknown as Combatant;
 }
 

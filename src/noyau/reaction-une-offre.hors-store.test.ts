@@ -3,6 +3,7 @@
  * (`applyEffetDuTraits`) saute tout Flow `flowHasFreeAttack`, `resolveFreeAttacks` en est le seul
  * émetteur et lit la MÊME enveloppe d'effet (`ciblesDeLEffet`), avec l'arme de la touche.
  */
+import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -55,7 +56,7 @@ function fermerLaSequence(): void {
   for (let i = 0; i < 12 && banc.getState().pendingCascade; i++) avanceEtapeCascade(banc.getState);
 }
 /** Attaques gratuites imputées à `id` par source (`key`), hors marque « 1 par chargeur » (`<key>:<chargeur>`). */
-const imputees = (id: string, tiersId: string) => Object.entries(vif(id).freeAttacksThisTurn ?? {}).filter(([k]) => !k.endsWith(`:${tiersId}`)).reduce((a, [, n]) => a + (n ?? 0), 0);
+const imputees = (id: string, tiersId: string) => Object.entries(vif(id).freeAttacksThisRound ?? {}).filter(([k]) => !k.endsWith(`:${tiersId}`)).reduce((a, [, n]) => a + (n ?? 0), 0);
 
 /** Les Tests d'Initiative du journal, vus au fil des écritures (journal de combat et file différée). */
 function ecouterLesTestsDInitiative(): { vus: string[]; fin: () => void } {
@@ -90,12 +91,12 @@ describe('#3159 — une réaction n’est offerte qu’une fois par déclencheur
     if (reponse === 'oui') {
       expect(etapeCourante()?.kind).toBe('testDeclenche');
       avanceEtapeCascade(banc.getState);
-      expect(vif(H.id).freeAttacksThisTurn?.['frappe-reactive']).toBe(1);
+      expect(vif(H.id).freeAttacksThisRound?.['frappe-reactive']).toBe(1);
       fermerLaSequence();
       expect([...etapesVues.values()].filter((k) => k === 'testDeclenche')).toHaveLength(1);
     } else {
       expect(banc.getState().pendingCascade).toBeNull();
-      expect(vif(H.id).freeAttacksThisTurn).toBeUndefined();
+      expect(vif(H.id).freeAttacksThisRound).toBeUndefined();
     }
     for (let i = 0; i < 6 && banc.enAttente() && !banc.getState().pendingDefense; i++) banc.reprendreLesEnAttente();
     expect(banc.getState().pendingDefense?.attackerId).toBe(E.id);
@@ -115,7 +116,7 @@ describe('#3159 — une réaction n’est offerte qu’une fois par déclencheur
     for (let i = 0; i < 3 && banc.enAttente(); i++) banc.reprendreLesEnAttente();
     tests.fin();
     expect(tests.vus).toHaveLength(1);
-    expect(vif(E.id).freeAttacksThisTurn?.['frappe-reactive']).toBe(1);
+    expect(vif(E.id).freeAttacksThisRound?.['frappe-reactive']).toBe(1);
   });
 
   it('d : une Charge sans bonus d’Avantage (LDB 15 l.35-37) émet onCharged — la riposte est offerte', () => {
@@ -228,7 +229,7 @@ function scene(qui: Porteur) {
   banc.getState().ensemencerLeTirage(2);
   const { H, E } = setup();
   const [porteur, tiers] = qui === 'ennemi' ? [E, H] : [H, E];
-  porteur.advantage = 3;
+  poserLElan(porteur, 3);
   porteur.characteristics.initiative = 99;
   return { porteur, tiers };
 }
@@ -256,7 +257,7 @@ describe('#3159 — classe : le bus ne joue aucun Flow à attaque gratuite, reso
       expect(banc.getState().battle!.log.length).toBe(avant.log);
       expect(banc.getState().pendingLogQueue?.length ?? 0).toBe(avant.file);
       expect(vif(porteur.id).advantage).toBe(avant.adv);
-      expect(vif(porteur.id).freeAttacksThisTurn).toBeUndefined();
+      expect(vif(porteur.id).freeAttacksThisRound).toBeUndefined();
       expect(empetre(tiers.id) + empetre(porteur.id)).toBe(0);
       const trigger = DECLENCHEURS_D_ATTAQUE_GRATUITE.find((d) => d === eff.trigger);
       expect(trigger, 'la grammaire n’admet une attaque gratuite qu’aux déclencheurs de resolveFreeAttacks').toBeDefined();
@@ -275,7 +276,7 @@ describe('#3159 — enveloppe et arme', () => {
     const weapon = poser(porteur, MIXTE, false);
     resolveFreeAttacks(banc.getState, banc.setState, porteur, 'onHit', tiers, { weapon, attackType: 'melee' });
     expect(empetre(tiers.id) + empetre(porteur.id)).toBe(0);
-    expect(vif(porteur.id).freeAttacksThisTurn).toBeUndefined();
+    expect(vif(porteur.id).freeAttacksThisRound).toBeUndefined();
     resolveFreeAttacks(banc.getState, banc.setState, porteur, 'onHit', tiers, { weapon, attackType: 'distance' });
     expect(empetre(tiers.id)).toBe(1);
     expect(empetre(porteur.id)).toBe(0);
@@ -285,9 +286,9 @@ describe('#3159 — enveloppe et arme', () => {
     const { porteur, tiers } = scene('ennemi');
     const weapon = poser(porteur, ATOUT, true);
     resolveFreeAttacks(banc.getState, banc.setState, porteur, 'onHit', tiers);
-    expect(vif(porteur.id).freeAttacksThisTurn).toBeUndefined();
+    expect(vif(porteur.id).freeAttacksThisRound).toBeUndefined();
     resolveFreeAttacks(banc.getState, banc.setState, porteur, 'onHit', tiers, { weapon, attackType: 'melee' });
-    expect(Object.keys(vif(porteur.id).freeAttacksThisTurn ?? {}).filter((k) => k.startsWith('weapon:'))).toHaveLength(1);
+    expect(Object.keys(vif(porteur.id).freeAttacksThisRound ?? {}).filter((k) => k.startsWith('weapon:'))).toHaveLength(1);
   });
 
   it.each([
@@ -305,7 +306,7 @@ describe('#3159 — enveloppe et arme', () => {
     fermerLaSequence();
     expect(banc.getState().battle!.log.some((l) => l.actorId === porteur.id && l.kind === 'attaque'), 'la touche principale a eu lieu').toBe(true);
     const E = vif(porteur.id);
-    const cles = Object.keys(vif(E.id).freeAttacksThisTurn ?? {});
+    const cles = Object.keys(vif(E.id).freeAttacksThisRound ?? {});
     expect(cles.filter((k) => (enAtout ? k.startsWith('weapon:') : k === 'assaut-feroce'))).toHaveLength(1);
   });
 });

@@ -18,8 +18,7 @@ import type { ProjetDEdition } from './sceneEditLecture';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { actionNeuve, aUnRoleEnJeu } from './monde/usable';
 import { unreachableDescriptiveZones } from './mapQC';
-import { scatter } from '../engine/scatter';
-import { makeRNG } from '../engine/dice';
+import { demiDistance, scatter } from '../engine/scatter';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 /** Grille 12×8 d'herbe (`emptyScene`), zone jouable des colonnes 2 à 7 et des lignes 1 à 5. */
@@ -102,7 +101,7 @@ describe('zone jouable — navires et formation', () => {
     const s = dehors();
     const tireur = combattantDeTest({ id: 't', kind: 'heros', pos: { x: 2, y: 3 } });
     const cible = combattantDeTest({ id: 'c', kind: 'ennemi', pos: { x: 3, y: 3 } });
-    const arrivees = Array.from({ length: 200 }, (_, i) => scatter(tireur.pos!, { x: 0, y: 3 }, makeRNG(i), 2, s.dimensions));
+    const arrivees = Array.from({ length: 10 }, (_, i) => scatter(tireur.pos!, { x: 0, y: 3 }, i + 1, demiDistance(tireur.pos!, { x: 0, y: 3 }, 2), 2, s.dimensions));
     const dehorsZone = arrivees.find((p) => !dansLaZoneJouable(s, p.x, p.y));
     expect(dehorsZone).toBeDefined();
     expect(isWalkable(s, dehorsZone!.x, dehorsZone!.y)).toBe(false);

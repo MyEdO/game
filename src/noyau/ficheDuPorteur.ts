@@ -66,8 +66,8 @@ export interface Renvoyable { libelle: string; renvoi: CibleDuCompendium | null 
  *  Test (`testValue`), la Caractéristique qui la porte (`effectiveSkillCharKey`) et ses Augmentations. */
 export interface CompetenceDeLaFiche extends Renvoyable, RefDesignee { valeur: number; caracteristique: CharKey; avances: number }
 
-/** Un Talent effectif (`effectiveTalents`) : son nom, son niveau, sa description sous les règles actives
- *  (`effectiveEntry`), `null` sans description. */
+/** Un Talent effectif (`effectiveTalents`) : son nom, son niveau, sa description sur l'entrée effective du catalogue
+ *  (`composer`), `null` sans description. */
 export interface TalentDeLaFiche extends Renvoyable { fois: number; desc: string | null }
 
 /** Une arme tenue, puis rangée dans un autre de ses sets (`armesDuCombattant`, MyEdO/game#5817) : son nom, la valeur du Test qui l'emploie (`attackTestOf`, à la

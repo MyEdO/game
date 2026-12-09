@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { candidatsDuTest, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { runFlow } from './combatEffects';
@@ -21,7 +22,7 @@ function hero(id: string, agilite: number, over: Partial<Combatant> = {}): Comba
   return blessuresSurLeProfil({
     id, name: id, label: id, kind: 'heros',
     characteristics: { ...CHARS, agilite },
-    wounds: blessuresDeBase(10), advantage: 0, conditions: [], movement: 4,
+    wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4,
     skills: [{ id: 'athletisme', characteristic: 'agilite', advances: 5 }], talents: [], items: [], psychState: [], engagedWith: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     ...over,

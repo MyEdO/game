@@ -173,6 +173,8 @@ export interface SequenceRoundActors {
   perdants?: readonly string[];
   /** Tous les porteurs de la manche — `attrition` s'applique à ceux dont l'intervalle échoit. */
   tous?: readonly string[];
+  /** Les porteurs dont le Test de Corps à corps de la manche est raté (`testDeCorpsACorpsRate`). CRB 037 l.17 */
+  corpsACorpsRates?: readonly string[];
 }
 
 /** Ce que la clôture LIT de la manche close : ses étapes, rien d'autre. */

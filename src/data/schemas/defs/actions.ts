@@ -2,7 +2,7 @@
 import { z } from 'zod';
 import type { IconIdGenerated } from '../icones.generated';
 import { document } from '../grammaire/document';
-import { blocageDeLivraison, foyerDeRegleSchema } from '../grammaire/valeurs';
+import { blocageDeLivraison, foyerDeRegleSchema, modeDeToucheSchema } from '../grammaire/valeurs';
 import { ref } from '../grammaire/ref';
 import { champsDeMarqueFacultative, META_DE_LA_MARQUE } from '../grammaire/marque';
 
@@ -48,7 +48,9 @@ export const GATES_D_ACTION = [
   'battement-cible-eligible', 'distraire-cible-eligible', 'sort-focalisable', 'coop', 'equipage-suffisant', 'navire-action',
   'arme-a-recharger', 'chanteur-disponible', 'pieces-au-navire', 'fantassin', 'pas-deja-en-joue', 'set-de-melee', 'tireur',
   'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'frenesie-possible', 'equipe-a-aider', 'monte', 'poste-servi',
-  'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', 'mouvement-non-entame',
+  'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', 'mouvement-non-entame', 'regle-de-leadership',
+  'momentum-transmissible', 'battement-de-lame-connu', 'adversaire-a-battre', 'porte-bouclier-du-crb', 'reaction-de-bouclier-disponible',
+  'desarmement-connu', 'adversaire-a-desarmer', 'rang-a-transmettre',
 ] as const;
 export type GateDAction = (typeof GATES_D_ACTION)[number];
 
@@ -57,7 +59,7 @@ export const SELECTEURS_D_ACTION = [
   'montures-adjacentes', 'pieces-servables', 'piece-poussable', 'cibles-soin', 'cibles-aspersion', 'sorts-dissipables',
   'sorts-a-dissiper', 'competences-avantage', 'attaques-de-trait', 'attaques-de-zone', 'sorts-du-heros', 'etats-retirables',
   'consommables', 'objets-portes', 'armes-a-distance', 'armes-a-recharge', 'munitions-compatibles', 'manoeuvres-sur-soi',
-  'manoeuvres-sur-soi-gratuites', 'sets-d-armes', 'objets-au-sol',
+  'manoeuvres-sur-soi-gratuites', 'sets-d-armes', 'objets-au-sol', 'allies-a-portee-de-voix', 'allies-sans-bouclier-adjacents',
 ] as const;
 export type SelecteurDAction = (typeof SELECTEURS_D_ACTION)[number];
 
@@ -65,10 +67,10 @@ export type SelecteurDAction = (typeof SELECTEURS_D_ACTION)[number];
  *  (`VerbesDeLaBarre`, `src/noyau/actionsDuNoyau.ts`), puis les entrées hors de la barre. */
 export const RUNS_D_ACTION = [
   'armerLIntention', 'armerLeMode', 'armerLAttaque', 'lancerLAttaqueDeZone', 'prendreLaVisee', 'rechargerLArme',
-  'approvisionnerLArme', 'basculerLaRepousse', 'basculerLaPosture', 'aspergerDEau', 'prendreLaDefensive', 'rompreLEngagement',
+  'approvisionnerLArme', 'basculerLeModeDeTouche', 'basculerLaPosture', 'aspergerDEau', 'prendreLaDefensive', 'rompreLEngagement',
   'gagnerLAvantage', 'seRemettreDeLEtat', 'seRelever', 'faireUnBattement', 'tenterDeDistraire', 'entrerEnFrenesie',
   'manoeuvrerSurSoi', 'monterEnSelle', 'mettrePiedATerre', 'servirLePoste', 'quitterLePoste', 'pousserLEngin', 'aiderLEquipe',
-  'manoeuvrerLeNavire', 'chanterLaChanson', 'annulerLeDeplacement', 'terminerLeTour',
+  'transmettreLeMomentum', 'transmettreLeMomentumAuRang', 'transmettreLaProtection', 'manoeuvrerLeNavire', 'chanterLaChanson', 'annulerLeDeplacement', 'terminerLeTour',
   'utiliserLObjet', 'poserLObjet', 'ramasserLObjet', 'incanterLeSort', 'focaliserLeSort', 'dissiperLeSort', 'prendreLaPanoplie',
   'immuniserALaPsychologie', 'ignorerLesCritiques', 'retirerUnEtat', 'lancerLeRound', 'leverLaMain', 'fermerLeBalayage',
   'renoncerALaSecondeFrappe', 'renoncerALaCarte', 'renoncerALaZone', 'desarmerLaBatterie', 'resterSurPlace', 'quitterLaFocalisation',
@@ -120,6 +122,8 @@ const champs = {
   /** POSTURE de tir pré-armée basculée par cette action (`BattleState.stances`, champ du
    *  `PendingAttack` qu'elle pré-remplit) — exigée par le verbe `basculerLaPosture`. */
   stance: z.enum(['tirImmobile', 'dansLeTas']).optional(),
+  /** Le mode de touche basculé par cette action (`Combatant.modeDeTouche`), exigé par le verbe `basculerLeModeDeTouche`. */
+  modeDeTouche: modeDeToucheSchema.optional(),
   coutAction: coutActionSchema,
   /** FOYER de la règle : l'entrée Codex qui la porte (jamais une phrase recomposée). */
   rule: foyerDeRegleSchema.optional(),
@@ -171,6 +175,7 @@ const doc = document(
       label: 'Posture de tir pré-armée',
       hint: 'Posture basculée par cette action (tenir sa position/foncer dans la mêlée)',
     },
+    modeDeTouche: { label: 'Mode de touche', hint: 'Mode que l’action arme : la prochaine Melee Attack le consomme' },
     coutAction: { label: 'Coût en Action', hint: 'Ce que l’acte consomme dans l’économie du Tour (Action/Mouvement/gratuit/aucun)' },
     rule: { label: 'Règle associée', hint: 'Entrée Codex qui porte la règle' },
     blocked: { label: 'Dette bloquante', hint: 'Action déclarée sans verbe qui la joue' },
@@ -194,6 +199,9 @@ const doc = document(
     }
     if ((a.run === 'basculerLaPosture') !== !!a.stance) {
       ctx.addIssue({ code: 'custom', message: `${a.id} : la bascule de posture et le champ stance vont ensemble (run basculerLaPosture ⇔ stance)` });
+    }
+    if ((a.run === 'basculerLeModeDeTouche') !== !!a.modeDeTouche) {
+      ctx.addIssue({ code: 'custom', message: `${a.id} : la bascule de mode de touche et le champ modeDeTouche vont ensemble (run basculerLeModeDeTouche ⇔ modeDeTouche)` });
     }
     if (a.run && a.blocked) {
       ctx.addIssue({ code: 'custom', message: `${a.id} : dette déclarée alors que l’action se joue (run)` });

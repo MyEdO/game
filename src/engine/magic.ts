@@ -42,7 +42,7 @@ import { bonus, effectiveChar, effectiveArmourAt } from './characteristics';
 import { deBaseParEffet, effectiveSkillCharKey, skillBaseValue, soutienDetail, type SupportDetail, type TestDesigne } from './skills';
 import { sortsConnus, sortsOuverts } from './sortsDuPnj';
 import { effectivelyHostile } from './relations';
-import { hitLocationByShape, type IncidentDuCoup, type ToucheDuCoup } from './combat';
+import { advantageModLine, hitLocationByShape, type IncidentDuCoup, type ToucheDuCoup } from './combat';
 import { nomDe } from './nom';
 import { resolveFormula, skillDRBonus, offTerrainTestDR } from './ops';
 import { valeurSansTirage } from './formule';
@@ -323,7 +323,7 @@ export function castingBaseValue(c: Combatant, test: TestDIncantation, cat: Cata
  * l'Avantage (LDB 46 l.125).
  */
 export function castingValue(c: Combatant, test: Pick<CastInfo, 'skill' | 'caracDuLanceur' | 'sort'>, cat: Catalogue = catalogueDuProcessus()): number {
-  return castingBaseValue(c, test, cat) + castPenaltyMod(c, test.skill.id, test.sort, cat) + 10 * (c.advantage ?? 0);
+  return castingBaseValue(c, test, cat) + castPenaltyMod(c, test.skill.id, test.sort, cat) + (advantageModLine(c, cat)?.value ?? 0);
 }
 
 /** Valeur TESTÉE d'une Focalisation : le Niveau de Compétence et les contrecoups, sans l'Avantage

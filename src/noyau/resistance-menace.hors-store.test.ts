@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { openCombatEndCascade } from './combatFlow';
@@ -24,7 +25,7 @@ const hero = (p: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
     id: 'a', label: 'A', kind: 'heros',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 43, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-    wounds: blessuresDeBase(12), advantage: 0, conditions: [], skills: [],
+    wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [],
     talents: [
       { talentId: 'resistance', spec: 'corruption', times: 1 },
       { talentId: 'resistance', spec: 'maladie', times: 1 },

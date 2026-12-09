@@ -2,6 +2,8 @@
  * La boucle de jeu au banc du noyau : scène, combat, avancement par PX, fouille et butin, consommables, Chance,
  * Détermination, munitions, Destin et Résilience, horloge, marchand.
  */
+import { elanDe, poserLElan } from '../engine/elan';
+import { elanFixe } from '../engine/elan.testkit';
 import { degatsSubis } from '../engine/repair';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
@@ -175,13 +177,13 @@ describe('Boucle de jeu (store)', () => {
     const chars = { 'capacite-de-combat': 40, 'capacite-de-tir': 30, force: 40, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
     const enemy = combattantDeTest({
       id: 'e1', label: 'Brute', kind: 'ennemi', characteristics: chars, wounds: blessuresDeBase(20),
-      advantage: 0, conditions: [], movement: 4, skills: [], talents: [], engagedWith: [], pos: { x: 1, y: 0 },
+      advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [], engagedWith: [], pos: { x: 1, y: 0 },
       size: 'moyenne', weapons: [{ label: 'Gourdin', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] }],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [],
     });
     const hero = combattantDeTest({
       id: 'h1', label: 'Hardi', kind: 'heros', characteristics: chars, wounds: blessuresDeBase(15),
-      advantage: 0, conditions: [], movement: 4, skills: [], talents: [], engagedWith: [], pos: { x: 0, y: 0 },
+      advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [], engagedWith: [], pos: { x: 0, y: 0 },
       size: 'moyenne', weapons: [], items: [], criticalWounds: 0, fate: 0,
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 3, jambeG: 0, jambeD: 0 },
     });
@@ -258,12 +260,12 @@ describe('Boucle de jeu (store)', () => {
     const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 30, force: 40, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
     const hero = combattantDeTest({
       id: 'h1', label: 'Hardi', kind: 'heros', characteristics: chars, wounds: blessuresDeBase(15),
-      advantage: 0, conditions: [], movement: 4, skills: [], talents: [], engagedWith: [], pos: { x: 0, y: 0 },
+      advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [], engagedWith: [], pos: { x: 0, y: 0 },
       size: 'moyenne', weapons: [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] }], items: [], fate: 0,
     });
     const enemy = combattantDeTest({
       id: 'e1', label: 'Brute', kind: 'ennemi', important: true, characteristics: chars, wounds: blessuresDeBase(40),
-      advantage: 0, conditions: [], movement: 4, skills: [], talents: [], engagedWith: [], pos: { x: 1, y: 0 },
+      advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [], engagedWith: [], pos: { x: 1, y: 0 },
       size: 'moyenne', weapons: [{ label: 'Gourdin', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] }],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [], criticalWounds: 0,
     });
@@ -301,7 +303,7 @@ describe('Boucle de jeu (store)', () => {
     const chars = { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 55, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
     const hero = combattantDeTest(blessuresSurLeProfil({
       id: 'h1', label: 'Lest', kind: 'heros', characteristics: chars, wounds: blessuresDeBase(10),
-      advantage: 0, conditions: [], movement: 4, skills: [], talents: [],
+      advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
       // tool = 'marteau' (id catalogue) ; l'item porte trappingId: 'marteau' → match par id
       items: [{ uid: 't1', label: 'Marteau', trappingId: 'marteau', kind: 'trapping', qualities: [{ id: 'pratique' }], enc: 0, equipped: false }],
@@ -317,7 +319,7 @@ describe('Boucle de jeu (store)', () => {
     const chars = { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 55, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
     const hero = combattantDeTest(blessuresSurLeProfil({
       id: 'h1', label: 'Lest', kind: 'heros', characteristics: chars, wounds: blessuresDeBase(10),
-      advantage: 0, conditions: [], movement: 4, skills: [], talents: [],
+      advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
       // tool = 'outils-de-crochetage' (id catalogue) ; l'item porte trappingId → match par id, ≠ label 'Rossignols'
       items: [{ uid: 't2', label: 'Rossignols', trappingId: 'outils-de-crochetage', kind: 'trapping', qualities: [], enc: 0, equipped: false }],
@@ -331,7 +333,7 @@ describe('Boucle de jeu (store)', () => {
     const hero = combattantDeTest({
       id: 'h1', label: 'Lest', kind: 'heros',
       characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 50, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-      wounds: blessuresDeBase(10), advantage: 0, conditions: [], movement: 4, skills: [], talents: [],
+      wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [],
     });
     banc.setState({
@@ -367,7 +369,7 @@ describe('Boucle de jeu (store)', () => {
     const hero = combattantDeTest({
       id: 'h1', label: 'Lest', kind: 'heros',
       characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 50, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-      wounds: blessuresDeBase(10), advantage: 0, conditions: [], movement: 4, skills: [], talents: [],
+      wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [],
     });
     banc.setState({
@@ -732,7 +734,7 @@ describe('Boucle de jeu (store)', () => {
     const heroC = st.battle!.combatants.find((c) => c.kind === 'heros')!;
     const enemy = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
     enemy.conditions.push({ id: 'sonne', value: 1 });
-    heroC.advantage = 0;
+    poserLElan(heroC, 0);
     heroC.pos = { x: enemy.pos!.x - 1, y: enemy.pos!.y }; // adjacent
     const turn = st.battle!.order.indexOf(heroC.id);
     banc.setState({ battle: { ...st.battle!, turn, action: null, movementUsed: 99, movedPreAction: false, acted: false } });
@@ -926,7 +928,7 @@ describe('Boucle de jeu (store)', () => {
     const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
     const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
     H.pos = { x: 6, y: 10 };
-    H.advantage = 0;
+    poserLElan(H, 0);
     E.pos = { x: 8, y: 10 }; // 2 cases à l'est, couloir libre
     for (const c of st.battle!.combatants) if (c.kind === 'ennemi' && c.id !== E.id) c.dead = true;
     const turn = st.battle!.order.indexOf(H.id);
@@ -952,7 +954,7 @@ describe('Boucle de jeu (store)', () => {
     const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
     const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
     H.pos = { x: 6, y: 10 };
-    H.advantage = 0;
+    poserLElan(H, 0);
     H.engagedWith = [E.id];
     E.pos = { x: 8, y: 10 };
     const turn = st.battle!.order.indexOf(H.id);
@@ -1025,8 +1027,8 @@ describe('Boucle de jeu (store)', () => {
     const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
     H.engagedWith = [E.id];
     E.engagedWith = [H.id];
-    H.advantage = 2;
-    E.advantage = 0;
+    poserLElan(H, 2);
+    poserLElan(E, 0);
     const turn = st.battle!.order.indexOf(H.id);
     banc.setState({ battle: { ...st.battle!, turn, action: null, movementUsed: 0, movedPreAction: false, acted: false } });
     banc.getState().rompreLEngagement(); // ouvre le menu de choix
@@ -1086,7 +1088,7 @@ describe('Boucle de jeu (store)', () => {
     const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
     H.engagedWith = [E.id];
     E.engagedWith = [H.id];
-    H.advantage = 0;
+    poserLElan(H, 0);
     const turn = st.battle!.order.indexOf(H.id);
     banc.setState({
       battle: { ...st.battle!, turn, action: null, movementUsed: 0, movedPreAction: false, acted: false },
@@ -1149,8 +1151,8 @@ describe('Boucle de jeu (store)', () => {
     const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
     H.engagedWith = [E.id];
     E.engagedWith = [H.id];
-    H.advantage = 0;
-    E.advantage = 1; // force l'option B (Avantage non supérieur)
+    poserLElan(H, 0);
+    poserLElan(E, 1); // force l'option B (Avantage non supérieur)
     const turn = st.battle!.order.indexOf(H.id);
     banc.setState({ battle: { ...st.battle!, turn, action: null, movementUsed: 0, movedPreAction: false, acted: false } });
     banc.getState().cliquerLaCase({ x: H.pos!.x - 1, y: H.pos!.y }, undefined, { confirm: true });
@@ -1259,7 +1261,7 @@ describe('Boucle de jeu (store)', () => {
     E.engagedWith = [H.id];
     E.characteristics['capacite-de-combat'] = 90; // le coup dans le dos (+20) touche à coup sûr → Test `fuite`
     H.wounds = blessuresDeBase(40, 40, H);
-    const eAdvBefore = E.advantage;
+    const eAdvBefore = elanDe(E);
     const turn = st.battle!.order.indexOf(H.id);
     banc.setState({
       battle: { ...st.battle!, turn, action: null, movementUsed: 0, movedPreAction: false, acted: false },
@@ -1323,7 +1325,7 @@ describe('Avancement par PX (store) — câblage moteur', () => {
       careerLevel: 1,
       characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
       wounds: blessuresDeBase(12),
-      advantage: 0,
+      advantage: elanFixe(0),
       conditions: [],
       weapons: [],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -1640,7 +1642,7 @@ describe('Fouille / butin par objet cherchable (store)', () => {
         kind: 'heros',
         characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
         wounds: blessuresDeBase(12),
-        advantage: 0,
+        advantage: elanFixe(0),
         conditions: [],
         weapons: [],
         armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -2039,7 +2041,7 @@ describe('Utiliser un consommable en combat (store) — Action gratuite, LDB 13 
       kind: 'heros',
       characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 }, // BE = 3
       wounds: blessuresDeBase(12, 5),
-      advantage: 0,
+      advantage: elanFixe(0),
       conditions: [],
       weapons: [],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -3090,9 +3092,9 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
   it('Repousser : sans arme de mêlée qui repousse, ni offert ni basculé, refusé de sa raison', () => {
     const { H } = archer();
     expect(offerte('repousse'), 'arbalète seule : Repousser n’est pas offert').toBe(false);
-    banc.getState().basculerLaRepousse();
+    banc.getState().basculerLeModeDeTouche('repousse');
     expect(banc.getState().refus?.texte).toBe(t('agate.noPushbackWeapon'));
-    expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.pushbackMode).toBeFalsy();
+    expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.modeDeTouche).toBeFalsy();
   });
 
   // L'arme DÉRIVE d'un objet possédé : son registre de charge est l'ITEM, pas l'instance re-fabriquée à

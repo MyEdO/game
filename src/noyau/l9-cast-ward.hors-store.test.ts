@@ -4,6 +4,7 @@
  * Langue (Magick), en plus de toute autre pénalité. » — aura `castWard` du porteur, consommée
  * au CALCUL du Test d'incantation (jetLancer('incantation')/jetRelancer('incantation')/jetPactiser('incantation')).
  */
+import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -33,7 +34,7 @@ describe('castWard — pénalité −20 aux Sorts ciblant la zone du prêtre', (
     E.spells = ['flechette'];
     E.skills.push({ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 });
     E.characteristics.intelligence = 40;
-    E.advantage = 0;
+    poserLElan(E, 0);
     H.pos = { x: 11, y: 10 };
     P.pos = priestPos;
     E.pos = { x: 15, y: 10 };

@@ -1,3 +1,5 @@
+import { elanFixe } from '../engine/elan.testkit';
+import { poserLElan } from '../engine/elan';
 import { describe, it, expect, beforeEach, onTestFinished } from 'vitest';
 import { setCadence, CADENCE_DEFAULT } from '../engine/cadence';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -36,14 +38,14 @@ const ARM = () => ({ tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0
 
 const mkHero = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
   id: 'h', name: 'H', kind: 'heros', pos: { x: 0, y: 0 }, size: 'moyenne',
-  characteristics: CHARS(50), skills: [], talents: [], advantage: 0, conditions: [],
+  characteristics: CHARS(50), skills: [], talents: [], advantage: elanFixe(0), conditions: [],
   wounds: blessuresDeBase(12),
   weapons: [W('m', 'main'), W('o', 'secondaire')], armour: ARM(), ...over,
 }) as unknown as Combatant);
 
 const mkFoe = (id: string, x: number): Combatant => (blessuresSurLeProfil({
   id, name: id, kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, pos: { x, y: 0 }, size: 'moyenne',
-  characteristics: CHARS(30), skills: [], talents: [], advantage: 0, conditions: [],
+  characteristics: CHARS(30), skills: [], talents: [], advantage: elanFixe(0), conditions: [],
   wounds: blessuresDeBase(10),
   weapons: [{ name: 'Griffe', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] }], armour: ARM(),
 }) as unknown as Combatant);
@@ -113,7 +115,7 @@ describe('resolveDualSecond : 2ᵉ attaque du Maniement de deux armes (LDB 10 l.
 describe('applyAttackResult : defer de l’Avantage de l’attaquant', () => {
   it('deferAttackerAdvantage=true → n’incrémente PAS l’Avantage de l’attaquant', () => {
     const { h, f1 } = setupBattle();
-    h.advantage = 0;
+    poserLElan(h, 0);
     const res = { hit: true, attackerRoll: 10, netSL: 2, critical: false, advantageTo: 'attaquant',
       defenderDefeated: false, woundsLost: 0, location: 'corps', issue: TOUCHE_DE_TEST } as unknown as AttackResult;
     applyAttackResult(banc.getState, banc.setState, h, f1, h.weapons[0], res, { suite: { deferAttackerAdvantage: true } });
@@ -121,7 +123,7 @@ describe('applyAttackResult : defer de l’Avantage de l’attaquant', () => {
   });
   it('sans defer → incrémente normalement', () => {
     const { h, f1 } = setupBattle();
-    h.advantage = 0;
+    poserLElan(h, 0);
     const res = { hit: true, attackerRoll: 10, netSL: 2, critical: false, advantageTo: 'attaquant',
       defenderDefeated: false, woundsLost: 0, location: 'corps', issue: TOUCHE_DE_TEST } as unknown as AttackResult;
     applyAttackResult(banc.getState, banc.setState, h, f1, h.weapons[0], res);
@@ -199,7 +201,7 @@ describe('chaînage de l’Action « des deux armes »', () => {
 describe('Avantage : +1 UNIQUE et seulement si les DEUX frappes touchent (LDB 10 l.767-773)', () => {
   it('les deux touchent → +1 Avantage (pas +1 par frappe)', () => {
     const { h } = setupBattle();
-    h.advantage = 0;
+    poserLElan(h, 0);
     banc.setState({
       pendingDualStrike: { attackerId: 'h', offWeaponUid: 'o', jet: 3 } as any,
       pendingAttack: { attackerId: 'h', targetId: 'f2', location: 'corps', result: hitRes(), dualSecond: true, weaponUid: 'o' } as any,
@@ -211,7 +213,7 @@ describe('Avantage : +1 UNIQUE et seulement si les DEUX frappes touchent (LDB 10
 
   it('la 2ᵉ manque → 0 Avantage (pas « les deux »)', () => {
     const { h } = setupBattle();
-    h.advantage = 0;
+    poserLElan(h, 0);
     banc.setState({
       pendingDualStrike: { attackerId: 'h', offWeaponUid: 'o', jet: 3 } as any,
       pendingAttack: { attackerId: 'h', targetId: 'f2', location: 'corps', result: hitRes({ hit: false, advantageTo: 'defenseur' }), dualSecond: true, weaponUid: 'o' } as any,
@@ -626,7 +628,7 @@ describe('Maniement de deux armes de la machine (LDB 10 l.767-773 ; LDB 14 l.138
       arene(ennemiAuTalent(), objet('arme-simple', 'e1'), objet('dague', 'd2'), [h], 2);
       const e = vivant('e');
       e.talents = [...e.talents!, { talentId: 'assaut-feroce', times: 1 }] as Combatant['talents'];
-      e.advantage = 3;
+      poserLElan(e, 3);
       jouerLeTour('e');
       for (let i = 0; i < 5 && g().pendingDefense; i++) {
         g().jetLancer('defense');

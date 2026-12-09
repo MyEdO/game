@@ -2,6 +2,7 @@
  * Les SPÉCIAUX d'un jeu de taverne (NADJ 16 l.82) et la référence d'un PNJ joueur à son jeu se jugent
  * AU PARSE : `schema` de `schemas/defs/tavernGames.ts`, `sceneEntitySchema` de `schemas/defs-scenes/scene.ts`.
  */
+import { ELAN_NUL } from '../engine/elan';
 import { describe, expect, it } from 'vitest';
 import { schema } from './schemas/defs/tavernGames';
 import { sceneEntitySchema } from './schemas/defs-scenes/scene';
@@ -37,7 +38,7 @@ describe('catalogue des jeux de taverne (NADJ 16)', () => {
   it('chaque `roundOps.winner` est lisible par l’Avantage d’un camp sans fiche (#2333)', () => {
     for (const g of collectionDuCatalogue('tavernGames', catalogueDuProcessus())) {
       if (!g.roundOps?.winner) continue;
-      expect(() => avantageDeCampSansFiche(0, g.roundOps!.winner!, 10, desDuTest), g.id).not.toThrow();
+      expect(() => avantageDeCampSansFiche(ELAN_NUL, g.roundOps!.winner!, 10, desDuTest), g.id).not.toThrow();
     }
   });
 });

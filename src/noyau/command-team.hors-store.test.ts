@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { hasCommandTeam } from '../engine/combatFeatures/dispatch';
@@ -34,7 +35,7 @@ const CHARS = (over: Partial<Record<string, number>> = {}) =>
 const mkCommander = (id: string, pos: { x: number; y: number }, over: Partial<Record<string, number>> = {}, withTalent = true): Combatant =>
   combattantDeTest({
     id, label: id, kind: 'heros', characteristics: CHARS(over),
-    wounds: blessuresDeBase(12), advantage: 0, conditions: [], weapons: [],
+    wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], weapons: [],
     skills: [{ id: 'commandement', characteristic: 'sociabilite', advances: 30 }],
     talents: withTalent ? [{ talentId: 'commandant-d-equipe', times: 1 }] : [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos,
@@ -44,19 +45,19 @@ const mkCommander = (id: string, pos: { x: number; y: number }, over: Partial<Re
 const mkChief = (id: string, pos: { x: number; y: number }, over: Partial<Record<string, number>> = {}): Combatant =>
   combattantDeTest({
     id, label: id, kind: 'heros', characteristics: CHARS(over),
-    wounds: blessuresDeBase(12), advantage: 0, conditions: [], skills: [], talents: [], weapons: [],
+    wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [], talents: [], weapons: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos,
   });
 
 const mkEnemy = (id: string, x: number, y: number): Combatant =>
   combattantDeTest({ id, label: id, kind: 'ennemi', pos: { x, y }, conditions: [], weapons: [], skills: [], talents: [],
-    characteristics: CHARS({ 'capacite-de-tir': 0 }), wounds: blessuresDeBase(60), advantage: 0,
+    characteristics: CHARS({ 'capacite-de-tir': 0 }), wounds: blessuresDeBase(60), advantage: elanFixe(0),
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 } });
 
 /** Emplacement portant la baliste, servie par le chef `crewIds[0]`. */
 const mkEmplacement = (poste: ShipPoste, pos = { x: 7, y: 7 }): Combatant =>
   combattantDeTest({ id: 'emplacement', label: 'Affût', kind: 'heros', pos, conditions: [], weapons: [], skills: [], talents: [],
-    wounds: blessuresDeBase(30), advantage: 0, postes: [poste] });
+    wounds: blessuresDeBase(30), advantage: elanFixe(0), postes: [poste] });
 
 const mkPoste = (engineId: string, crewIds: string[]): ShipPoste =>
   hydratePoste({ engin: { id: engineId }, crewIds }, idsDeTest('it'));

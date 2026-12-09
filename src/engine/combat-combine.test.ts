@@ -1,3 +1,4 @@
+import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { attackModifiers, combineMods, defenseModifiers, rangeBandModifier, rangeBandName, weaponReachPenalty } from './combat';
 import { ligneDeRegle, refDeRegle } from './reglesChiffrees';
@@ -190,7 +191,7 @@ describe('rangeBandModifier / rangeBandName — table de portée unique (identit
 
 describe('defenseModifiers — Avantage hors plafond, circonstances plafonnées (B1, parité avec l’attaque)', () => {
   it('l’Avantage de la DÉFENSE est `famille: \'jet\'` → +80 NON plafonné à +60', () => {
-    const d = { advantage: 8, conditions: [], weapons: [], defensiveStance: false } as unknown as Combatant;
+    const d = { advantage: elanFixe(8), conditions: [], weapons: [], defensiveStance: false } as unknown as Combatant;
     const mods = defenseModifiers(d, 'esquive', undefined, undefined, cat);
     expect(ligneDe(mods, refDeRegle('avantage'))).toMatchObject({ value: 80, famille: 'jet' });
     expect(combineMods(mods, cat)).toBe(80);
@@ -200,7 +201,7 @@ describe('defenseModifiers — Avantage hors plafond, circonstances plafonnées 
     // Esquive en neige (−30, entrée de table l.82) + 2 pions Aveuglé (−20, État → jet) + Maniement de
     // deux armes (−10, Talent → jet) + Avantage +30 (jet). La combinaison ne borne QUE la neige :
     // −30 (circonstances) + (30 − 20 − 10) = −30.
-    const d = { advantage: 3, conditions: [{ id: 'aveugle', value: 2 }], weapons: [], defensiveStance: false, dualStrikeDefensePenalty: -10 } as unknown as Combatant;
+    const d = { advantage: elanFixe(3), conditions: [{ id: 'aveugle', value: 2 }], weapons: [], defensiveStance: false, dualStrikeDefensePenalty: -10 } as unknown as Combatant;
     const neige = ligneDeRegle('neige-eau-terrain-difficile', 'neige-eau-terrain-difficile', undefined, cat);
     const mods = defenseModifiers(d, 'esquive', [neige], undefined, cat);
     expect(mods.filter((m) => m.value < 0).map((m) => [m.ref, m.value, m.famille]))
@@ -221,7 +222,7 @@ describe('attackModifiers — Parasité et Allonge pèsent sur la CIBLE (#1218)'
   const fighter = (over: Record<string, unknown>): Combatant => (blessuresSurLeProfil({
     id: 'x', label: 'X', kind: 'ennemi',
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, 'force-mentale': 30, intelligence: 30, sociabilite: 30 },
-    wounds: blessuresDeBase(12), advantage: 0, conditions: [],
+    wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [], talents: [], movement: 4,
     ...over,

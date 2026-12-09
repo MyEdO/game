@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { runFlow } from './combatEffects';
@@ -25,7 +26,7 @@ describe('Météo maritime — Précipitations injectées au Test réel (#183, M
   const sailor = (): Combatant => (blessuresSurLeProfil({
     id: 'h1', name: 'Marin', kind: 'heros',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 40, dexterite: 40, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-    wounds: blessuresDeBase(10), advantage: 0, conditions: [], movement: 4,
+    wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4,
     skills: [
       { id: 'athletisme', characteristic: 'agilite', advances: 0 },
       { id: 'escalade', characteristic: 'agilite', advances: 0 },

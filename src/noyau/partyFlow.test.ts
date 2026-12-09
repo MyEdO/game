@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { poserLApparence, transmettreLObjet, equiperLObjet, rangerLObjet, garnirLaPanoplie } from './partyFlow';
@@ -60,7 +61,7 @@ function heroWithArmeSimple(cat = CAT): Combatant {
   it.equipped = true;
   const hero = blessuresSurLeProfil({
     id: 'h1', name: 'Test', kind: 'heros', characteristics: { force: 30, endurance: 30 } as Combatant['characteristics'],
-    items: [it], talents: [], skills: [], conditions: [], advantage: 0, wounds: blessuresDeBase(10),
+    items: [it], talents: [], skills: [], conditions: [], advantage: elanFixe(0), wounds: blessuresDeBase(10),
   }) as unknown as Combatant;
   recomputeLoadout(hero, cat);
   return hero;
@@ -204,12 +205,12 @@ function twoHeroes(fromItems: ItemInstance[]): { from: Combatant; to: Combatant 
   const from = blessuresSurLeProfil({
     id: 'h1', label: 'Aldric', name: 'Aldric', kind: 'heros',
     characteristics: { force: 30, endurance: 30 } as Combatant['characteristics'],
-    items: fromItems, talents: [], skills: [], conditions: [], advantage: 0, wounds: blessuresDeBase(10),
+    items: fromItems, talents: [], skills: [], conditions: [], advantage: elanFixe(0), wounds: blessuresDeBase(10),
   }) as unknown as Combatant;
   const to = blessuresSurLeProfil({
     id: 'h2', label: 'Brenna', name: 'Brenna', kind: 'heros',
     characteristics: { force: 30, endurance: 30 } as Combatant['characteristics'],
-    items: [], talents: [], skills: [], conditions: [], advantage: 0, wounds: blessuresDeBase(10),
+    items: [], talents: [], skills: [], conditions: [], advantage: elanFixe(0), wounds: blessuresDeBase(10),
   }) as unknown as Combatant;
   recomputeLoadout(from, CAT);
   recomputeLoadout(to, CAT);
@@ -281,7 +282,7 @@ describe('généralisation porteur (#620 SOCLE POSSESSIONS T1-e) — héros OU p
     it.equipped = false;
     const hero = blessuresSurLeProfil({
       id: 'h1', name: 'Test', kind: 'heros', characteristics: { force: 30, endurance: 30 } as Combatant['characteristics'],
-      items: [it], talents: [], skills: [], conditions: [], advantage: 0, wounds: blessuresDeBase(10),
+      items: [it], talents: [], skills: [], conditions: [], advantage: elanFixe(0), wounds: blessuresDeBase(10),
     }) as unknown as Combatant;
     const uid = it.uid;
     const { get, set } = makeHarness([hero]);
@@ -310,7 +311,7 @@ describe('généralisation porteur (#620 SOCLE POSSESSIONS T1-e) — héros OU p
     it.equipped = true;
     const hero = blessuresSurLeProfil({
       id: 'h1', name: 'Test', kind: 'heros', characteristics: { force: 30, endurance: 30 } as Combatant['characteristics'],
-      items: [it], talents: [], skills: [], conditions: [], advantage: 0, wounds: blessuresDeBase(10),
+      items: [it], talents: [], skills: [], conditions: [], advantage: elanFixe(0), wounds: blessuresDeBase(10),
     }) as unknown as Combatant;
     recomputeLoadout(hero, CAT);
     const { get, set } = makeHarness([hero]);
@@ -414,7 +415,7 @@ describe('rangerLObjet — ranger l’arme TENUE dans un sac', () => {
 // Un objet mis en main sort de son contenant : l'arme achetée (rangée d'office, `autoStowNewItem`) se choisit au set.
 describe('garnirLaPanoplie — une arme ACHETÉE, rangée dans un sac, choisie au set', () => {
   it('elle est en main, et n’est plus dans le sac', () => {
-    const base = blessuresSurLeProfil({ id: 'h1', label: 'Test', kind: 'heros', characteristics: { force: 30, endurance: 30 }, items: [{ ...itemFromTrappingById('sac', idsDeTest, undefined, undefined, CAT)!, uid: 'sac-1', equipped: true }], weapons: [], talents: [], skills: [], traits: [], activeEffects: [], conditions: [], advantage: 0, wounds: blessuresDeBase(10) }) as unknown as Combatant;
+    const base = blessuresSurLeProfil({ id: 'h1', label: 'Test', kind: 'heros', characteristics: { force: 30, endurance: 30 }, items: [{ ...itemFromTrappingById('sac', idsDeTest, undefined, undefined, CAT)!, uid: 'sac-1', equipped: true }], weapons: [], talents: [], skills: [], traits: [], activeEffects: [], conditions: [], advantage: elanFixe(0), wounds: blessuresDeBase(10) }) as unknown as Combatant;
     recomputeLoadout(base, CAT);
     const hero = avecObjet(base, itemFromTrappingById('arme-simple', idsDeTest, undefined, undefined, CAT)!, CAT);
     const achat = hero.items!.find((i) => i.kind === 'melee')!;

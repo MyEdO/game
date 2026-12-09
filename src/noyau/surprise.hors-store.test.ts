@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { applySurprise, computeMoveReach } from './combatFlow';
 import { chooseEnemyAction } from './monde/ai';
@@ -16,7 +17,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const scene = () => emptyScene('s', 10, 10);
 const C = (over: Partial<Combatant>): Combatant =>
-  combattantDeTest({ id: 'x', kind: 'heros', label: 'X', conditions: [], skills: [], characteristics: {}, wounds: blessuresDeBase(10), items: [], movement: 4, advantage: 0, ...over });
+  combattantDeTest({ id: 'x', kind: 'heros', label: 'X', conditions: [], skills: [], characteristics: {}, wounds: blessuresDeBase(10), items: [], movement: 4, advantage: elanFixe(0), ...over });
 
 describe('Surprise — établissement & comportement (LDB 13 l.52-81 / 16 l.130-136)', () => {
   it('applySurprise : le camp embusqué qui perd le Test opposé Perception vs Discrétion → Surpris', () => {

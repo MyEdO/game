@@ -1,3 +1,4 @@
+import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -45,7 +46,7 @@ function setup(seed: number, { destabilisante = true } = {}) {
     if (!destab) throw new Error('qualité Déstabilisante introuvable');
     ours.weapons = ours.weapons.map((w: Weapon, i: number) => (i === 0 ? { ...w, qualities: [...(w.qualities ?? []), destab] } : w));
   }
-  ours.advantage = 3;
+  poserLElan(ours, 3);
   const order = [...b.order, ours.id];
   banc.setState({ battle: { ...b, combatants: [...b.combatants, ours], order, turn: order.indexOf(ours.id), acted: false, movementUsed: 0, movedPreAction: false, action: null, tourEnCours: undefined } });
   return { tireur, ours: g().battle!.combatants.find((c) => c.id === 'spawn-ours')! };

@@ -4,6 +4,7 @@
  * (`freeAttackWeapon` via `armeDeLaGratuite`).
  * LDB 85 l.387 ; LDB 85 l.237 ; LDB 85 l.47 — #1765.
  */
+import { poserLElan } from '../engine/elan';
 import { findTrappingById } from '../data';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -45,7 +46,7 @@ function engage(tourDe: 'heros' | 'creature'): { H: Combatant; E: Combatant } {
   porteur.traits = TRAITS;
   porteur.size = 'enorme';
   cible.size = 'moyenne';
-  porteur.advantage = 6;
+  poserLElan(porteur, 6);
   H.pos = { x: 7, y: 10 }; E.pos = { x: 6, y: 10 };
   H.wounds = blessuresDeBase(300, 300, H);
   E.wounds = blessuresDeBase(300, 300, E);

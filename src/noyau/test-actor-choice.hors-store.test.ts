@@ -1,7 +1,9 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { candidatsDuTest, capterLeJournal, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { fenetreDuTesteur } from './cascade';
-import { openPartyTest } from './rollSeam';
+import { avecLaLigneDe, openPartyTest } from './rollSeam';
+import type { CandidatDuTest } from './pendings';
 import { cleDeFixture } from './noyau.testkit';
 import { t } from '../i18n';
 import { runFlow } from './combatEffects';
@@ -21,7 +23,7 @@ describe('Test de scène — choix du lanceur dans le groupe', () => {
   const mk = (id: string, name: string, dex: number) => (blessuresSurLeProfil({
     id, name, label: name, kind: 'heros',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: dex, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-    wounds: blessuresDeBase(10), advantage: 0, conditions: [], movement: 4, skills: [], talents: [],
+    wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [],
   }) as unknown as Combatant);
 
@@ -44,6 +46,15 @@ describe('Test de scène — choix du lanceur dans le groupe', () => {
     const pc = banc.getState().pendingCascade!;
     expect(pc.participants[pc.cursor].actorId).toBe('h2');
     expect(fenetreDuTesteur(banc.getState())?.testeur.choisie).toBe('h2');
+  });
+
+  it('la ligne du candidat désigné remplace TOUTE celle du porteur : rien du précédent ne survit', () => {
+    const porteur = {
+      id: 'etape', actorId: 'h1', base: 55, mods: [{ label: 'x', value: 10 }], target: 65, clamped: { brut: 105, borne: 95 }, drComptes: true,
+      drDAvantage: 1, combat: true, sources: ['aide'], forcee: true, difficulty: 'difficile',
+    };
+    const candidat: CandidatDuTest = { id: 'h2', value: 35, base: 35, target: 35, difficulty: 'intermediaire' };
+    expect(avecLaLigneDe(porteur, candidat)).toEqual({ id: 'etape', actorId: 'h1', base: 35, target: 35, difficulty: 'intermediaire' });
   });
 
   it('un héros hors des candidats ne se désigne pas : refus nommé, rien ne bouge', () => {
