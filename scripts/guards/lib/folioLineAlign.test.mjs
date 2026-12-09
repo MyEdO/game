@@ -80,6 +80,14 @@ test('folioGoverning tranche un span borné des deux côtés par des ancres CONT
   assert.deepEqual(folioGoverningWhy(sain, 1, 4), { folio: 151, reason: 'ok' })
 })
 
+test('folioGoverning lit TOUTES les ancres d\'une ligne : une page vide (7 puis 8 sur la même ligne) ne fait pas de trou', () => {
+  const pageVide = (n) =>
+    ({
+      1: ['<span data-folio="7"></span><span data-folio="8"></span>**Titre**', 'la règle', '<span data-folio="9"></span>'],
+    })[n] ?? null
+  assert.deepEqual(folioGoverningWhy(pageVide, 1, 2), { folio: 8, reason: 'ok' })
+})
+
 test('folioGoverning MESURE la ligne qui porte son ancre unique, même quand le span qu\'elle ouvre est troué', () => {
   // Forme de `ADE II 09` : l.3 porte l'ancre 92, la suivante vaut 95 (93 et 94 sans ancre).
   const ouvreUnTrou = (n) =>
@@ -111,6 +119,11 @@ test('citedEntries ne retient que les entrées portant À LA FOIS `source` et un
     { id: 'sans-source', ref: 'LDB 12 l.28' },
   ]
   assert.deepEqual(citedEntries(data, 'fixture.json').map((e) => e.id), ['avec-note', 'avec-ref'])
+})
+
+test('citedEntries nomme une sous-entrée sans id depuis l\'id de son ancêtre, jamais par un index (MyEdO/game#6550)', () => {
+  const data = [{ id: 'vouivre', provenanceDesMilieux: { source: { book: 'livre-de-base', page: 325, note: 'LDB 81 l.5' } } }]
+  assert.deepEqual(citedEntries(data, 'fixture.json').map((e) => e.id), ['vouivre.provenanceDesMilieux'])
 })
 
 test('MORSURE : un folio faux fait rouge, le folio mesuré fait vert (même entrée)', () => {
