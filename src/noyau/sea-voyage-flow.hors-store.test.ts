@@ -614,7 +614,7 @@ describe('Carte marine (MDG 15) — Orientation & Planque (#147)', () => {
     function orienter(avecCarte: boolean) {
       freshState();
       const [navigateur, ...autres] = get().party;
-      const carte = itemFromTrappingById('carte-marine', idsDeTest)!;
+      const carte = itemFromTrappingById('carte-marine', idsDeTest, undefined, { trajet: 'r1' })!;
       set({ party: [{
         ...navigateur,
         shipRole: 'navigateur',
@@ -656,11 +656,18 @@ describe('Carte marine (MDG 15) — Orientation & Planque (#147)', () => {
     return extra;
   }
 
-  it('un héros portant une Carte marine → +2 DR au Test d’Orientation quotidien (règle maison mer-carte-orientation-dr)', () => {
-    const chart = itemFromTrappingById('carte-marine', idsDeTest)!;
+  it('un héros portant la Carte marine de la route → +2 DR au Test d’Orientation quotidien (règle maison mer-carte-orientation-dr)', () => {
+    const chart = itemFromTrappingById('carte-marine', idsDeTest, undefined, { trajet: 'r1' })!;
     set({ party: get().party.map((h, i) => (i === 0 ? { ...h, items: [...(h.items ?? []), chart] } : h)) } as never);
     get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
     expect(driveDayCaptureOrientation()).toBe(2); // +2 DR de la carte (défaut de la règle éditable)
+  });
+
+  it('la Carte marine d’une autre route → aucun bonus d’Orientation : elle aide entre ses deux ports (MDG 15 l.290)', () => {
+    const chart = itemFromTrappingById('carte-marine', idsDeTest, undefined, { trajet: 'une-autre-route' })!;
+    set({ party: get().party.map((h, i) => (i === 0 ? { ...h, items: [...(h.items ?? []), chart] } : h)) } as never);
+    get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
+    expect(driveDayCaptureOrientation()).toBeUndefined();
   });
 
   it('sans Carte marine → aucun bonus d’Orientation (extraDR absent)', () => {

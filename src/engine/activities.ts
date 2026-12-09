@@ -477,15 +477,18 @@ export const STAGE_OUTCOME_AGG: Record<StageOutcome, StageOutcomeAgg> = {
  *  marche PERSISTANT (`Combatant.travelRole`) comme poste d'une Étape (`TravelPlan.postes`). */
 export interface StagePosting { activityId: string; freeSkill?: RefDesignee }
 
+/** Un jet d'un Test ÉTENDU d'Étape : son auteur, son Activité et son issue. */
+export type JetDEtendu = Pick<TravelActivityResult, 'actorId' | 'activityId' | 'success' | 'sl'>;
+
 /** Issues d'Étape agrégées pour l'appelant : portes de groupe, DR à répartir et issues individuelles. */
 export interface StageAggregation {
   /** Portes OUVERTES (≥ 1 succès) — ex. `suppressExposure`, `noSurprise`. */
   gates: StageOutcome[];
   /** DR à répartir par résultat réussi, dans l'ordre des tests — ex. `campCare`. */
   aRepartir: Partial<Record<StageOutcome, Pick<TravelActivityResult, 'actorId' | 'sl'>[]>>;
-  /** Jets d'un Test ÉTENDU par issue, dans l'ordre, réussis ou non — ex. `mapMade` ; cumulés par
-   *  `extendedTestSteps` (LDB 12 l.170-185). */
-  etendus: Partial<Record<StageOutcome, { success: boolean; sl: number }[]>>;
+  /** Jets d'un Test ÉTENDU par issue, dans l'ordre, réussis ou non, chacun avec son auteur et son Activité — ex.
+   *  `mapMade` ; cumulés par `extendedTestSteps` (LDB 12 l.170-185). */
+  etendus: Partial<Record<StageOutcome, JetDEtendu[]>>;
   /** Issues INDIVIDUELLES par héros (succès) — ex. `countsAsRest`, `reverseToken`. */
   selfByHero: Record<string, StageOutcome[]>;
 }
@@ -496,12 +499,12 @@ export function aggregateActivityOutcomes(results: TravelActivityResult[]): Stag
   const gates = new Set<StageOutcome>();
   const aRepartir: StageAggregation['aRepartir'] = {};
   const selfByHero: Record<string, StageOutcome[]> = {};
-  const etendus: Partial<Record<StageOutcome, { success: boolean; sl: number }[]>> = {};
+  const etendus: StageAggregation['etendus'] = {};
   for (const r of results) {
     if (!r.stageOutcome) continue;
     const mode = STAGE_OUTCOME_AGG[r.stageOutcome];
     if (mode === 'extended') {
-      if (r.roll != null) (etendus[r.stageOutcome] ??= []).push({ success: r.success, sl: r.sl });
+      if (r.roll != null) (etendus[r.stageOutcome] ??= []).push({ actorId: r.actorId, activityId: r.activityId, success: r.success, sl: r.sl });
       continue;
     }
     if (!r.success) continue;

@@ -12,6 +12,8 @@ import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import { setConditionGainedHook } from '../engine/conditions';
 import { poserLeNommeur } from '../engine/nom';
+import { poserLeNommeurDeLieu } from '../engine/nomDeLieu';
+import { nomDuSujetDeCarte } from './worldMap';
 import { poserLeLecteurDeFaction } from '../engine/groups';
 import { poserLObservateurDesJets, poserLeModulateurDesJets, type JetDeTest, type Cible } from '../engine/tests';
 import { avantageDuTest } from '../engine/reverseToken';
@@ -43,6 +45,7 @@ export function brancherLeJeu(b: Branchement, tables: TablesDuJeu): void {
   poserLesTables(tables);
   setConditionGainedHook((c, name) => handleConditionGained(get, set, c, name));
   poserLeNommeur((id) => nomEnVue(get(), id));
+  poserLeNommeurDeLieu((id) => nomDuSujetDeCarte(get().worldMap, id));
   poserLeLecteurDeFaction((c) => factionDuMembre(get(), c));
   poserLObservateurDesJets((jet, r, origine) => bus.emit(EVT.TEST_JETE, chargeDuJet(jet, r, origine)));
   poserLeModulateurDesJets((jet, roll, cible) => modulerLeJet(get, set, jet, roll, cible));
@@ -76,6 +79,7 @@ export function debrancherLeJeu(): void {
   retirerLesTables();
   setConditionGainedHook(undefined);
   poserLeNommeur(undefined);
+  poserLeNommeurDeLieu(undefined);
   poserLeLecteurDeFaction(undefined);
   poserLObservateurDesJets(undefined);
   poserLeModulateurDesJets(undefined);

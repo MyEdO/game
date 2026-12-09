@@ -206,7 +206,7 @@ import {
   confierLaSuite,
   fireScheduledEffects,
 } from './combatEffects';
-import { EMPTY_FLOW } from '../engine/flowCore';
+import { EMPTY_FLOW, evalCondition } from '../engine/flowCore';
 import type { ShipCritKey } from '../data/schemas/catalogue/shipCriticals';
 import {
   applyContraction,
@@ -1204,7 +1204,7 @@ function buildPostProgressionSteps(get: Get): BuiltCascadeStep[] {
     pousseSi(out, st);
   }
   // 5. Orientation quotidienne (« un Test par jour de voyage », ch.13 l.311), + Carte marine (+DR, MDG 15 l.290).
-  const chartDR = get().party.some((h) => h.items?.some((it) => it.trappingId === 'carte-marine'))
+  const chartDR = evalCondition({ kind: 'hasItem', objet: { id: 'carte-marine' }, duTrajet: true }, conditionCtxDe(get()), get().catalogue)
     ? regle('mer-carte-orientation-dr', get().catalogue) : 0;
   const orientStep = buildVoyageCrewStep(get, 'orientation', 'equipage-orientation', {
     distanceVueM: Number.POSITIVE_INFINITY, // MDG 13 l.309-311

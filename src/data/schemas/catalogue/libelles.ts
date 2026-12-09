@@ -1,5 +1,6 @@
 import { formatDice } from '../../../engine/dice';
 import { formuleDeMonnaie } from '../../../engine/money';
+import { nomDeLieu } from '../../../engine/nomDeLieu';
 import { CHAR_LABELS, type CharKey, type QualityInstance } from '../../../engine/types';
 import { listeEt, t, type MsgKey } from '../../../i18n';
 import type { PlayerText } from '../../../i18n/playerText';
@@ -12,7 +13,7 @@ import { cleNichee, libelleDeLElement, lireCleDEspace, suivreLeChemin } from '..
 import type { Avancement } from '../grammaire/avancement';
 import type { RefASpecialisation } from '../grammaire/ref';
 import type { ClasseDeQualite, DotationDePossession, Somme } from '../grammaire/reference';
-import { LIBELLE_AU_LABEL, SOURCES_DE_SPECS, type SourceDeSpecs } from '../grammaire/sourcesDeSpecs';
+import { LIBELLE_AU_LABEL, SOURCES_DE_SPECS, sourceAuCatalogue, type SourceDeCatalogue } from '../grammaire/sourcesDeSpecs';
 import type { CountSpec, Sexe, SourceRef, SpecsSource } from '../grammaire/valeurs';
 import { VOCABULAIRES } from '../grammaire/vocabulaires';
 import { collectionDuCatalogue, entreeBruteDe, entreeDe, entreeDeLaCollection, type Catalogue, type EntreeDuDataset } from './catalogue';
@@ -126,7 +127,7 @@ export function specEntryLabel(e: SpecEntry): PlayerText {
 
 /** Libellé d'affichage d'un id selon la déclaration de sa source de spécialisation. */
 export function libelleDeSource(
-  decl: SourceDeSpecs,
+  decl: SourceDeCatalogue,
   entree: (id: string) => Readonly<Record<string, unknown>> | undefined,
 ): (id: string) => string {
   const libelle = decl.libelle;
@@ -145,14 +146,18 @@ type EntreeNommable = Readonly<Record<string, unknown>> & { readonly id: string 
 const entreeDeCollection = (collection: unknown, id: string, cat: Catalogue): EntreeNommable | undefined =>
   Array.isArray(collection) ? entreeDeLaCollection<EntreeNommable>(collection, id, cat) : undefined;
 
-export function entreeDeSpecSource(source: keyof typeof SOURCES_DE_SPECS, id: string, cat: Catalogue): EntreeNommable | undefined {
+/** L'entrée de l'univers au catalogue de la source `source` que nomme `id` ; aucune pour une source de lieux. */
+export function entreeDeSpecSource(source: SpecsSource, id: string, cat: Catalogue): EntreeNommable | undefined {
+  if (!sourceAuCatalogue(source)) return undefined;
   const { fichier } = lireCleDEspace(SOURCES_DE_SPECS[source].univers);
   const d = DATASET_DE_L_ESPACE[fichier];
   return d && entreeDeCollection(suivreLeChemin(Reflect.get(cat, d.fichier), d.chemin), id, cat);
 }
 
-/** Libellé d'un id dans l'univers de la source de spécialisation. */
-export function libelleDeSpecSource(source: keyof typeof SOURCES_DE_SPECS, specId: string, cat: Catalogue): string {
+/** Libellé d'un id de la source de spécialisation : dans son univers au catalogue, ou, pour une source de lieux, le nom
+ *  que le nommeur de lieu lui donne (`nomDeLieu`) ; l'id quand rien ne le nomme, comme une précision imprimée. */
+export function libelleDeSpecSource(source: SpecsSource, specId: string, cat: Catalogue): string {
+  if (!sourceAuCatalogue(source)) return nomDeLieu(specId) ?? specId;
   return libelleDeSource(SOURCES_DE_SPECS[source], (id) => entreeDeSpecSource(source, id, cat))(specId);
 }
 

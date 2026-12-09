@@ -144,7 +144,15 @@
       }
     ],
     "extended": {
-      "drPerStage": 2
+      "drPerStage": 2,
+      "acheve": [
+        {
+          "op": "giveTrapping",
+          "objet": {
+            "id": "carte"
+          }
+        }
+      ]
     },
     "failExtenue": true,
     "stageOutcome": "mapMade",

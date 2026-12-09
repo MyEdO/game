@@ -53,6 +53,7 @@ import { isTradeHubEntry } from '../engine/cargo';
 import type { RestPlaces } from './restFlow';
 import { evalCondition, type ConditionCtx } from '../engine/flowCore';
 import { libelleOuAbsence } from '../data/schemas/catalogue/libelles';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { colonneDeLaTaille } from '../engine/disponibilite';
 import { apportAtteint, croissanceDuLieu, richesseEcrite, tailleEcrite } from '../engine/croissances';
 import type { Settlement } from '../data/schemas/grammaire/valeurs';
@@ -352,6 +353,20 @@ export function placeById(map: WorldMap, id: IdDeLieu): MapPlace | undefined {
 /** Le nom du lieu `id` de la carte `map`, son absence nommée sans carte ni lieu (`libelleOuAbsence`). */
 export function nomDuLieu(map: WorldMap | null | undefined, id: IdDeLieu) {
   return libelleOuAbsence(map ? placeById(map, id) : undefined, 'lieu', id);
+}
+
+/** Le nom de la route `route` de la carte `map` : « Départ – Arrivée », chaque bout nommé par `nomDuLieu`. */
+export function nomDeLaRoute(map: WorldMap | null | undefined, route: Pick<MapRouteTrace, 'a' | 'b'>) {
+  return t('carte.route', { depart: nomDuLieu(map, route.a.id), arrivee: nomDuLieu(map, route.b.id) });
+}
+
+/** Le nom du lieu `id` de la carte `map` que désigne le sujet d'un objet (`SourceDeLieux`) : une route (`nomDeLaRoute`)
+ *  ou une région (son libellé) ; `null` quand la carte ne le porte pas. EDOC 08 l.161, l.163 ; MDG 15 l.290 */
+export function nomDuSujetDeCarte(map: WorldMap | null | undefined, id: string) {
+  const route = map?.routes.find((r) => r.id === id);
+  if (route) return nomDeLaRoute(map, route);
+  const region = map?.regions?.find((r) => r.id === id);
+  return region ? dataLabel(region.label) : null;
 }
 
 /** La valeur EN JEU `cle` du lieu `place` sous `ctx` : la plus haute de sa valeur écrite `ecrite` et des paliers atteints de

@@ -6,7 +6,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 31,
-      "note": "EDOC 8 l.25, l.27"
+      "note": "EDOC 8 l.25, l.27, l.163"
     },
     "parDefaut": true,
     "modificateurs": [
@@ -48,6 +48,18 @@
           "id": "orientation"
         },
         "difficulty": "intermediaire",
+        "difficultyBy": [
+          {
+            "cond": {
+              "kind": "hasItem",
+              "objet": {
+                "id": "carte"
+              },
+              "duTrajet": true
+            },
+            "difficulty": "accessible"
+          }
+        ],
         "stake": {
           "key": {
             "dataset": "voyage",

@@ -150,7 +150,9 @@ const doc = document(
     combined: z.boolean().optional(),
     // ── ActivityDef propre ──
     freeSkill: z.array(refOuSpec('skill')).min(1).optional(),
-    extended: nommerChamps(z.strictObject({ drPerStage: z.number() }), { drPerStage: { label: "DR par étape" } }).optional(),
+    /** Test ÉTENDU (LDB 12 l.170-185) : les DR requis par Étape, et ce que l'achèvement applique à l'auteur du jet qui
+     *  atteint la cible. EDOC 08 l.161 */
+    extended: nommerChamps(z.strictObject({ drPerStage: z.number(), acheve: executeesDe().optional() }), { drPerStage: { label: "DR par étape" }, acheve: { label: "à l’achèvement" } }).optional(),
     failExtenue: z.boolean().optional(),
     weatherMod: z.partialRecord(weatherIdSchema, z.number()).optional(),
     resolver: activityResolverSchema.optional(),
