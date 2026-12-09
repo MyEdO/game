@@ -443,6 +443,8 @@ const STAKE_ENTRY_POOLS = {
   skills: (id) => !!byId('skill', id),
   // La RANGÉE tirée d'une table d'effets (rangée à `id`) : le foyer du Test qu'elle exige (`consequence`).
   effectTableRows: (id) => rangeesNommees().some((r) => r.rangee.id === id),
+  // Le profil de voyage qui porte le Test au départ (`orientation`) : le foyer de son enjeu. EDOC 08 l.27
+  profilsDeVoyage: (id) => profilsDeVoyage.some((p) => p.id === id),
 } satisfies Record<CategorieNommeeAPool, PoolDEntrees>;
 
 /** Le pool de la catégorie `categorie`, `undefined` quand elle n'en a pas (`categorieAPool`). */

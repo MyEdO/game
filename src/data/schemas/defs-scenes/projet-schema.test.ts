@@ -861,7 +861,7 @@ describe('sceneSchema — chaque tableau parallèle d’une couche porte EXACTEM
   });
 
   it('une couche TROP LONGUE est refusée de la même façon, et l’étage fautif est celui qui est nommé', () => {
-    expect(fautes(avecCouches([{ z: 0, tiles: pleine(16) }, { z: 1, tiles: pleine(17) }]))).toEqual([
+    expect(fautes(avecCouches([{ z: 0, tiles: pleine(16) }, { z: 1, tiles: pleine(17, 'vide') }]))).toEqual([
       'scène « scene-1 » › couches « 1 » › cases :: `tiles` porte 17 entrée(s) pour une grille 4×4 — il en faut EXACTEMENT 16',
     ]);
   });
@@ -877,6 +877,14 @@ describe('sceneSchema — chaque tableau parallèle d’une couche porte EXACTEM
       'scène « scene-1 » › couches « 0 » › créneaux :: `crenellated` porte 4 entrée(s) pour une grille 4×4 — il en faut EXACTEMENT 16',
     ]);
     expect(parserSousCatalogue(projetSchema, avecCouches([{ z: 0, tiles: pleine(16), height: Array.from({ length: 16 }, () => 0), crenellated: Array.from({ length: 16 }, () => null) }]), catalogueDuProcessus()).success).toBe(true);
+  });
+
+  it('un étage pose ses planchers à leur cote : un plancher d’une couche haute sans hauteur au-dessus du sol est refusé, ses cases nommées (MyEdO/game#6515)', () => {
+    const etage = (cote: number) => ({ z: 1, tiles: ['sol', ...pleine(15, 'vide')], height: [cote, ...Array<number>(15).fill(0)] });
+    expect(fautes(avecCouches([{ z: 0, tiles: pleine(16) }, etage(0)]))).toEqual([
+      'scène « scene-1 » › couches « 1 » › hauteurs :: la couche 1 pose 1 plancher(s) sans cote au-dessus du sol, dont (0, 0) : un étage porte la hauteur de son plancher',
+    ]);
+    expect(parserSousCatalogue(projetSchema, avecCouches([{ z: 0, tiles: pleine(16) }, etage(3)]), catalogueDuProcessus()).success).toBe(true);
   });
 
   it('une cellule crénelée désigne une apparence à parapet et conserve les autres cellules nulles', () => {

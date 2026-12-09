@@ -4,7 +4,10 @@
  * - l'Empire, par défaut : groupe lent (Mouvement ≤ 3) + la règle `voyage-etapes-groupe-lent`, puis tous en selle à
  *   Mouvement ≥ 6 : moitié (EDOC 08 l.25) ;
  * - la jungle : groupe lent + 1, puis Mouvement ≥ 6 : − 1 (la forme de Lustria 83 l.15) ;
- * - l'ajout d'abord et la moitié d'abord : en selle, + 1 et moitié, dans un ordre puis dans l'autre.
+ * - l'ajout d'abord et la moitié d'abord : en selle, + 1 et moitié, dans un ordre puis dans l'autre ;
+ * - l'orientation intermédiaire et l'orientation difficile : sans modificateur, le Test d'Orientation au départ, qui retire
+ *   une Étape à sa réussite, à la Difficulté d'EDOC 08 l.27 puis à celle de Lustria 83 l.17 ;
+ * - le Test avancé au départ : le même Test sur une Compétence avancée, le Pistage, que nul ne tente sans l'avoir apprise.
  */
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -20,6 +23,9 @@ export const EMPIRE = profilDeTest('empire-de-fixture');
 export const JUNGLE = profilDeTest('jungle-de-fixture');
 export const AJOUT_D_ABORD = profilDeTest('ajout-d-abord-de-fixture');
 export const MOITIE_D_ABORD = profilDeTest('moitie-d-abord-de-fixture');
+export const ORIENTATION_INTERMEDIAIRE = profilDeTest('orientation-intermediaire-de-fixture');
+export const ORIENTATION_DIFFICILE = profilDeTest('orientation-difficile-de-fixture');
+export const TEST_AVANCE_AU_DEPART = profilDeTest('test-avance-au-depart-de-fixture');
 
 const source = { book: 'ennemi-dans-l-ombre-compagnon', page: 31 };
 type Modificateur = ProfilDeVoyage['modificateurs'][number];
@@ -28,6 +34,13 @@ const ajoutDuGroupeLent: Modificateur = { quand: lent, effet: { ajoute: { rule: 
 const moitie: Modificateur = { quand: { kind: 'all', of: [{ kind: 'groupeEnSelle' }, { kind: 'mouvementDuGroupe', op: '>=', value: 6 }] }, effet: { divise: 2 } };
 const unEnSelle: Modificateur = { quand: { kind: 'groupeEnSelle' }, effet: { ajoute: 1 } };
 const moitieEnSelle: Modificateur = { quand: { kind: 'groupeEnSelle' }, effet: { divise: 2 } };
+/** Le Test au départ de la Compétence `skill` à la Difficulté `difficulty` : une Étape de moins à sa réussite, rien à son
+ *  échec. */
+const orientation = (difficulty: 'intermediaire' | 'difficile', skill = 'orientation'): NonNullable<ProfilDeVoyage['orientation']> => ({
+  kind: 'test', test: { skill: { id: skill }, difficulty },
+  reussite: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'etapes', n: -1 }] } },
+  echec: { kind: 'sequence', etapes: [] },
+});
 
 /** Le document des profils de la fixture ; l'Empire est le profil par défaut. */
 export const LIVRE_DES_PROFILS = {
@@ -39,6 +52,9 @@ export const LIVRE_DES_PROFILS = {
     ] },
     { type: 'profils-de-voyage', id: AJOUT_D_ABORD, label: 'Ajout d’abord', source, modificateurs: [unEnSelle, moitieEnSelle] },
     { type: 'profils-de-voyage', id: MOITIE_D_ABORD, label: 'Moitié d’abord', source, modificateurs: [moitieEnSelle, unEnSelle] },
+    { type: 'profils-de-voyage', id: ORIENTATION_INTERMEDIAIRE, label: 'Orientation intermédiaire', source, modificateurs: [], orientation: orientation('intermediaire') },
+    { type: 'profils-de-voyage', id: ORIENTATION_DIFFICILE, label: 'Orientation difficile', source, modificateurs: [], orientation: orientation('difficile') },
+    { type: 'profils-de-voyage', id: TEST_AVANCE_AU_DEPART, label: 'Test avancé au départ', source, modificateurs: [], orientation: orientation('intermediaire', 'pistage') },
   ],
 } satisfies LivreDeTest;
 
