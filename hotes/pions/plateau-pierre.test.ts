@@ -248,6 +248,13 @@ describe('un passage sous un rempart (#6518)', () => {
     expect(vue.cases[6]!.sous).toBeNull();
   });
 
+  it('descend la maçonnerie à la hauteur libre du type de bâtiment du corps qui voûte, quand il en déclare une (#6532)', () => {
+    const type = catalogueDuProcessus()['buildings.json'].find((b) => b.hauteurLibreM !== undefined)!;
+    const s = porterie(1);
+    const typee: Scene = { ...s, architecture: s.architecture!.map((corps) => ({ ...corps, style: { id: type.id } })) };
+    expect(terrainDeLaScene(typee).cases[7]!.piedM).toBe(type.hauteurLibreM);
+  });
+
   it('tient pour voûte un passage large que ses deux blocs encadrent, pour tablier celui que rien ne porte', () => {
     const large = porterie(3);
     expect([7, 8, 9].map((i) => capsSolid(large, i % 6, 1, 1))).toEqual([true, true, true]);
