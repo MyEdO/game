@@ -1235,6 +1235,11 @@
     },
     {
       "book": "livre-de-base",
+      "ch": 81,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "livre-de-base",
       "ch": 82,
       "catalogue": "creatures"
     },

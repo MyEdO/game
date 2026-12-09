@@ -5,7 +5,7 @@ import { nommerChamps, nommerNoeud } from '../grammaire/meta';
  * complet, pas d'échantillonnage).
  */
 import { z } from 'zod';
-import { document } from '../grammaire/document';
+import { document, exigerLesProvenances } from '../grammaire/document';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
 import {
   availabilitySchema,
@@ -116,13 +116,16 @@ const champs = {
     /** PX ajoutés à la valeur du profil (`valeurDuCombattant`, `noyau/valeurDuCombattant.ts`). MyEdO/game#6552 */
     ajustement: z.number().int().optional(),
     provenanceDeLAjustement: provenanceDeValeurSchema.optional(),
+    /** Les milieux où la créature se rencontre ; absents, elle ne se rencontre pas au hasard. MyEdO/game#6550 */
+    milieux: refs('milieu', { min: 1 }).optional(),
+    provenanceDesMilieux: provenanceDeValeurSchema.optional(),
 };
 
-/** Refuse un `ajustement` sans sa provenance. MyEdO/game#6552 */
-const ajustementProuve = (e: Record<string, unknown>, ctx: z.RefinementCtx): void => {
-  if (e.ajustement !== undefined && e.provenanceDeLAjustement === undefined)
-    ctx.addIssue({ code: 'custom', path: ['provenanceDeLAjustement'], message: 'provenance manquante : cite le livre et la page, ou dis la raison maison de l’ajustement de la valeur.' });
-};
+/** MyEdO/game#6552 ; MyEdO/game#6550 */
+const provenancesExigees = exigerLesProvenances([
+  ['ajustement', 'provenanceDeLAjustement', 'de l’ajustement de la valeur'],
+  ['milieux', 'provenanceDesMilieux', 'des milieux de la créature'],
+]);
 
 const doc = document(
   'creatures',
@@ -166,6 +169,8 @@ const doc = document(
     specialisationDeDressage: { label: 'Spécialisation du dresseur' },
     ajustement: { label: 'Ajustement de la valeur', hint: 'PX ajoutés à la valeur du profil, avec leur provenance' },
     provenanceDeLAjustement: { label: 'Provenance de l’ajustement' },
+    milieux: { label: 'Milieux', inverseCodex: true, hint: 'Milieux où la créature se rencontre ; absents, elle ne se rencontre pas au hasard' },
+    provenanceDesMilieux: { label: 'Provenance des milieux', hint: 'Le livre et la page, ou la raison maison des milieux, ou de leur absence' },
     competenceDuCavalier: {
       label: 'Compétence exigée du cavalier',
       hint: 'Monture belliqueuse : elle n’accepte qu’un cavalier qui possède cette Compétence',
@@ -182,7 +187,7 @@ const doc = document(
       affinerAvecCatalogues(entree.refine((e): e is { appearance: { species: string } } => estObjet(e.appearance) && typeof e.appearance.species === 'string', {
         path: ['appearance', 'species'],
         error: (iss) => `${estObjet(iss.input) ? String(iss.input.id) : ''} : statbloc sans \`appearance.species\` — son espèce range son corps au plan de bestiaire (planDeBestiaire.json).`,
-      }).superRefine(sansTraitAussiFacultatif).superRefine(ajustementProuve), (lire) => {
+      }).superRefine(sansTraitAussiFacultatif).superRefine(provenancesExigees), (lire) => {
         const admetLaMatiere = lireLaCapaciteDuTrait(lire, 'matiere');
         return (e, ctx) => {
           const decritArmure = Array.isArray(e.trappings) && e.trappings.some((p: unknown) => estObjet(p) && p.decritLeTraitArmure === true);
