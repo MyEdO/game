@@ -182,6 +182,8 @@ export type CandidatDuTest = {
   support?: SupportDetail;
   /** Ceux qui jettent avec lui chaque Round d'un Test étendu, au `5e`. CRB 076 l.115 */
   aidants?: AidantDuTestEtendu[];
+  /** Ce qu'il teste, la voie qu'il prend parmi les Tests au choix. */
+  teste?: TestDesigne;
 } & Omit<CibleMesuree, 'forcee' | 'drDAvantage'>;
 
 /** Test de compétence interactif en attente d'acquittement par le joueur. */

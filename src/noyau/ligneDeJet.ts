@@ -96,7 +96,7 @@ export type RollLineCombat = { kind: 'melee' | 'distance'; weapon?: Weapon } | {
  *  Un `soutien` sans `valeur` est INEXPRIMABLE : le Soutien n'existe que fondu dans une valeur. */
 type RollLineValeur =
   | {
-    /** Valeur FONDUE dont la cible dérive : valeur SOUTENUE de `partyAssisted`, valeur d'un porteur MONDE. */
+    /** Valeur FONDUE dont la cible dérive : valeur SOUTENUE du testeur (`candidatsDuTest`), valeur d'un porteur MONDE. */
     valeur: number;
     /** Détail du Soutien (LDB 12) DÉJÀ fondu dans `valeur` — il ressort en ligne NOMMÉE. */
     soutien?: SupportDetail;

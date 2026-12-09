@@ -22,7 +22,7 @@ import { battleRng } from './battleRng';
 import type { RNG } from '../engine/dice';
 import { ouvrirEtal } from './etalLotFlow';
 import { estBateauFluvial, lieuDuGroupe, placeById, portDuLieu, type MapPlace } from './worldMap';
-import { partyAssisted } from '../engine/skills';
+import { peutTenter } from '../engine/skills';
 import { bumpSL, estJete } from '../engine/tests';
 import type { Applique } from '../engine/faits';
 import {
@@ -74,7 +74,7 @@ import { currentSeason } from '../engine/travelStages';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { chainStep } from './enchainerEtape';
 import type { CascadeStep, CascadeStepMeta } from './pendings';
-import { openPartyTest, openWorldTest, ouvrirLEtape } from './rollSeam';
+import { openPartyTest, openWorldTest, ouvrirLEtape, testeurDOffice } from './rollSeam';
 import { garanti } from '../lib/garanti';
 import type { Get, Set } from './flowTypes';
 import type { CampaignVessel, Jeu } from './etat';
@@ -360,7 +360,7 @@ export function acheterAuPort(get: Get, set: Set, porteurId: IdDePorteurDeCargai
   const partial = want < offer.enc;
   const achat: AchatAuPort = { cargoId, want, basePrice: offer.basePrice };
   const { party, catalogue } = get();
-  const best = partyAssisted(party, MARCHANDAGE, undefined, undefined, catalogue);
+  const best = testeurDOffice({ membres: party, sansSoutien: true }, MARCHANDAGE, 'decideur', catalogue);
   // Tiré même sans marchandeur : l'ordre des tirages du RNG à graine ne dépend pas du groupe.
   const merchant = rollMerchantSkill(!!st.port.cosmopolite, battleRng(), catalogue);
   if (!best) {
@@ -459,7 +459,7 @@ function openPortSellBargainStep(get: Get, set: Set, lotId: IdDeCargaison, sellE
   const { st, vessel, lot } = cale;
   const { party, catalogue } = get();
   const vente: VenteAuPort = { lotId, sellEnc, offerPct: offerPricePct(st.port, lot.cargoId, catalogue) };
-  const best = partyAssisted(party, MARCHANDAGE, undefined, undefined, catalogue);
+  const best = testeurDOffice({ membres: party, sansSoutien: true }, MARCHANDAGE, 'decideur', catalogue);
   // Tiré même sans marchandeur : l'ordre des tirages du RNG à graine ne dépend pas du groupe.
   const merchant = rollMerchantSkill(!!st.port.cosmopolite, battleRng(), catalogue);
   if (!best) {
@@ -524,8 +524,7 @@ export function vendreAuPort(get: Get, set: Set, lotId: IdDeCargaison): void {
   const label = findCargoById(lot.cargoId, get().catalogue)?.label ?? lot.cargoId;
 
   if (chance.ragot) {
-    const best = partyAssisted(s.party, { skill: { id: 'ragot' } }, undefined, undefined, s.catalogue);
-    if (!best) {
+    if (!s.party.some((h) => peutTenter(h, { skill: { id: 'ragot' } }, s.catalogue))) {
       log(get, set, [ligneDeTexte(t('port.noCamelot', { label, relation: relationDuPort(st.port, lot.cargoId, get().catalogue) }))]);
       return;
     }

@@ -12,14 +12,14 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import { battleRng } from './battleRng';
 import { commerceDuLieu, lieuDuGroupe, marcheDuLieu } from './worldMap';
 import { MARCHANDAGE } from '../engine/bargain';
-import { partyAssisted, testValue } from '../engine/skills';
+import { testValue } from '../engine/skills';
 import { estJete } from '../engine/tests';
 import { rollMerchantOpposition } from '../engine/seaVoyage';
 import type { Applique } from '../engine/faits';
 import { type RNG } from '../engine/dice';
 import { ouvrirEtal } from './etalLotFlow';
 import { chainStep } from './enchainerEtape';
-import { openPartyTest, openWorldTest, ouvrirLEtape } from './rollSeam';
+import { openPartyTest, openWorldTest, ouvrirLEtape, testeurDOffice } from './rollSeam';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import {
@@ -377,7 +377,7 @@ export function acheterALaHalle(get: Get, set: Set, porteurId: IdDePorteurDeCarg
   if (devis.refus) { refuserGeste(get, set, raisonDuRefusDAchatDeCargaison(devis.refus)); return; }
   const achat: AchatALaHalle = { porteurId, cargoId, want: devis.enc };
   const rng = battleRng();
-  const best = partyAssisted(get().party, MARCHANDAGE, undefined, undefined, cat);
+  const best = testeurDOffice({ membres: get().party, sansSoutien: true }, MARCHANDAGE, 'decideur', cat);
   const merchant = rollMerchantSkill(rng, cat); // MSRC 13 l.129
   if (!best) {
     log(get, set, conclureLAchatALaHalle(get, set, achat, sansMarchandeur(t('cargo.sansMarchandeurPrixPlein'))));
@@ -501,7 +501,7 @@ function ouvrirLeMarchandageDeVente(get: Get, set: Set, lotId: IdDeCargaison, se
   if (!s.landMarket || !lotDeCargaison(s, lotId, cat)) return;
   const vente: VenteALaHalle = { lotId, sellEnc };
   const rng = battleRng();
-  const best = partyAssisted(get().party, MARCHANDAGE, undefined, undefined, cat);
+  const best = testeurDOffice({ membres: get().party, sansSoutien: true }, MARCHANDAGE, 'decideur', cat);
   const merchant = rollMerchantSkill(rng, cat);
   if (!best) {
     ouvrirLEtape(get, set, conclusionDeVenteALaHalle(get(), vente, sansMarchandeur(t('lm.sansMarchandeurVente')), undefined, cat), t('cargo.conclusionDeVente'));

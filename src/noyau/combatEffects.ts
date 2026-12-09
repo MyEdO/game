@@ -59,7 +59,6 @@ import {
 } from '../engine/sortsDuPnj';
 import { dialoguesDeLaScene } from './monde/scene';
 import {
-  bestForTests,
   peutTenter,
   possesses,
   isSocialTest,
@@ -239,7 +238,7 @@ import { effectiveTalents } from '../engine/talentEffects';
 import { ev, journaliser, type CombatEvent } from './combatLog';
 import { estTenueParUnSiege, tenuParUnHumain } from './sieges';
 import { t } from '../i18n';
-import { stepPrecision, stepDetail, type LigneMontee } from './rollSeam';
+import { stepPrecision, stepDetail, testeurDOffice, type LigneMontee } from './rollSeam';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { actionsAuthorees, objetDuSol, type Drapeaux } from './monde/usable';
 import type { SceneEntity } from './monde/scene';
@@ -587,7 +586,7 @@ export function harvestVictoryCreature(get: Get, set: SetFn, creatureId: string)
   const titre = stepDetail(t('eff.recolte'), dataLabel(name));
   // ZI 13 l.316 : sans MJ, le récolteur joue sa meilleure Compétence admise (choix d'ingénierie de l'orchestrateur).
   const admis = testsDeRecolte(c);
-  const { skill } = bestForTests(get().party, admis, undefined, cat)?.test ?? admis[0];
+  const { skill } = testeurDOffice({ membres: get().party, sansSoutien: true }, admis.map((test) => ({ test })), 'competence', cat)?.voie.test ?? admis[0];
   set({ pendingVictory: { ...pv, harvested: [...(pv.harvested ?? []), creatureId] } }); // grise le bouton
   jouerFlowEntier(runFlow(get, set, testFlow<Effect>(
     { skill, difficulty: 'intermediaire', label: titre, stake: combatStakeRef('recolte-creature', { values: { encPlein: harvestYield(p, size, 0).enc } }, cat) },

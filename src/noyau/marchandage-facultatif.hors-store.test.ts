@@ -5,6 +5,7 @@
  * le pilote immédiat tranche d'office. MSRC 13 l.127, l.146, l.158 ; MDG 15 l.335, l.362, l.385
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { testeurDOffice } from './rollSeam';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import {
@@ -22,7 +23,7 @@ import { devisDAchatDeCargaison } from './landMarketFlow';
 import { sellOfferPct } from '../engine/landCargo';
 import { offerPricePct } from '../engine/seaVoyage';
 import { fromBrass, PA_PER_CO, toBrass, toMoney } from '../engine/money';
-import { partyAssisted } from '../engine/skills';
+
 import { meneurDuMonde } from './monde/combatants';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
@@ -96,7 +97,7 @@ const auBilan = (): boolean => { const p = get().pendingCascade; return !p || p.
 /** Le groupe entier, son meneur choisi distinct du marchandeur du groupe ; rend les deux. */
 function meneurDistinct(lieu: Lieu): { best: Combatant; meneur: Combatant } {
   lieu.poser(tousLesHerosDeScenario(idsDeTest));
-  const best = garanti(partyAssisted(get().party, { skill: { id: 'marchandage' } }), lieu.nom, 'marchandeur du groupe').actor;
+  const best = garanti(testeurDOffice({ membres: get().party }, { skill: { id: 'marchandage' } }, 'horsHote'), lieu.nom, 'marchandeur du groupe').actor;
   const meneur = garanti(get().party.find((x) => x.id !== best.id), lieu.nom, 'meneur autre que le marchandeur');
   set({ meneurChoisi: meneur.id });
   return { best, meneur };

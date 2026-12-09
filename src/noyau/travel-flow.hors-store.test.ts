@@ -51,7 +51,7 @@ import { creditBourse } from './bourseFlow';
 import { modificateurDeDifficulte, type Combatant, type ItemInstance } from '../engine/types';
 import type { Possession } from '../engine/possession';
 import { applierDe, jouerLaJournee, rollTableStep, tableStepDef } from './cascade';
-import { bandStep, monoStep, rollStep } from './rollSeam';
+import { bandStep, monoStep, rollStep, testeurDOffice } from './rollSeam';
 import {
   inexplique,
   soutienDe,
@@ -63,7 +63,7 @@ import {
   type PoseDe,
   lignesDeLApplier,
 } from './cascade.testkit';
-import { skillBaseValue, testValue, soutienDetail, partyAssisted } from '../engine/skills';
+import { skillBaseValue, testValue, soutienDetail } from '../engine/skills';
 import { lignesDe } from '../engine/modLine.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { ligneAllureForcee } from '../engine/vehicle';
@@ -877,7 +877,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
   it('1ᵉʳ km : base NUE, Soutien NOMMÉ, aucune chip anonyme', () => {
     ouvreJournee();
     const st = get().pendingCascade!.participants.find((s) => s.kind === 'rythmeForceATerre')!;
-    const picked = partyAssisted(get().party, { skill: { id: 'conduite-d-attelage' } })!;
+    const picked = testeurDOffice({ membres: get().party }, { skill: { id: 'conduite-d-attelage' } }, 'horsHote')!;
     expect(st.base).toBe(skillBaseValue(picked.actor, { skill: { id: 'conduite-d-attelage' } }));
     expect(soutienDe(st)).toBe(picked.support.bonus);
     expect(st.target).toBe(picked.value + modificateurDeDifficulte('intermediaire', '4e'));
@@ -902,7 +902,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
   it('2ᵉ km : le −10/km est NOMMÉ une seule fois et la cible ne le compte pas deux fois (B1)', () => {
     ouvreJournee();
     const st = get().pendingCascade!.participants.find((s) => s.kind === 'rythmeForceATerre')!;
-    const picked = partyAssisted(get().party, { skill: { id: 'conduite-d-attelage' } })!;
+    const picked = testeurDOffice({ membres: get().party }, { skill: { id: 'conduite-d-attelage' } }, 'horsHote')!;
     // Le km courant RÉUSSIT → l'applier insère le km suivant (`galloped = 1`, pénalité −10).
     const reussi = { ...st, result: { roll: 5, target: st.target!, sl: 3, success: true } } as typeof st;
     const out = applierDe('rythmeForceATerre')!(get, set, reussi, get().party[0], { steps: [reussi], index: 0 });
@@ -985,7 +985,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
   it('reprise de contrôle : MÊME conducteur soutenu que le km, sur les DEUX surfaces (B4)', () => {
     ouvreJournee();
     const st = get().pendingCascade!.participants.find((s) => s.kind === 'rythmeForceATerre')!;
-    const picked = partyAssisted(get().party, { skill: { id: 'conduite-d-attelage' } })!;
+    const picked = testeurDOffice({ membres: get().party }, { skill: { id: 'conduite-d-attelage' } }, 'horsHote')!;
     // Échec STUPÉFIANT (−6 DR) : l'applier tire le Tableau des problèmes ; sur « Incontrôlable » il
     // insère la reprise de contrôle. Les autres tirages n'en insèrent pas — on cherche la graine qui
     // produit le cas, sans stub (le d100 vit dans `battleRng`).

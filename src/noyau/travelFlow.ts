@@ -72,7 +72,7 @@ import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { rollTest, seuilsDesPaliers, testDetail, type TestResult } from '../engine/tests';
-import { candidatsDuGroupe, peutTenter, supportSplit, type TestDesigne } from '../engine/skills';
+import { peutTenter, supportSplit, type TestDesigne } from '../engine/skills';
 import { addCondition, removeCondition, stacks } from '../engine/conditions';
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { formatMoney, type Money } from '../engine/money';
@@ -89,7 +89,7 @@ import {
 } from './travelPostes';
 import { rangerLesEvenements } from './evenementDuJour';
 import { jouerLaJournee, type TableStepDef, type TableStepRow } from './cascade';
-import { rollSansPilote, monoStep, displayStep, surfaceOf, tableStep, pousseSi } from './rollSeam';
+import { rollSansPilote, monoStep, displayStep, surfaceOf, tableStep, pousseSi, testeurDOffice } from './rollSeam';
 import { t } from '../i18n';
 import { effectifDeLaCompagnie, membresDebout, positionDuGroupe } from './compagnies';
 import { WORLD_STEP_OWNER, type CascadeStep, type PendingCascade } from './pendings';
@@ -1389,13 +1389,12 @@ function entreeDeRepriseDeControle(conducteur: Combatant, jet: TestResult): Entr
 }
 
 /** Le CONDUCTEUR d'un attelage forcé et son Soutien, quand aucune étape ne le fait désigner : `conducteur` s'il tient
- *  déjà les rênes, sinon le proposé de la porte (`candidatsDuGroupe`). Les passagers d'un même véhicule sont adjacents
+ *  déjà les rênes, sinon le testeur d'office (`testeurDOffice`). Les passagers d'un même véhicule sont adjacents
  *  (LDB 12 l.196) et la Conduite d'attelage n'est pas un Test de résistance (l.197). LDB 12 l.189 */
 function forcedPaceDriver(get: Get, conducteur?: Combatant) {
   const cat = get().catalogue;
   const tenu = conducteur && peutTenter(conducteur, CONDUITE_D_ATTELAGE, cat) ? { impose: conducteur } : {};
-  const c = candidatsDuGroupe(get().party, CONDUITE_D_ATTELAGE, tenu, cat)?.propose;
-  return c && { actor: c.actor, value: c.soutenue, support: c.support };
+  return testeurDOffice({ membres: get().party, ...tenu }, CONDUITE_D_ATTELAGE, 'sansSiege', cat);
 }
 
 /** L'étape du km `galloped` de l'allure forcée : le `conducteur` qui tient les rênes (`forcedPaceDriver`), sinon le groupe

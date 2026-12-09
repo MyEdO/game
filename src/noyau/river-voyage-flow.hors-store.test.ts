@@ -17,7 +17,7 @@ import {
 } from './riverVoyageFlow';
 import { applierDe } from './cascade';
 import { inexplique, soutienDe, avanceEtapeCascade, cascadeDeTest, draineCascade, TESTE_DE_TEST } from './cascade.testkit';
-import { composeRollLabel } from './rollSeam';
+import { composeRollLabel, testeurDOffice } from './rollSeam';
 import { t } from '../i18n';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -34,7 +34,7 @@ import { createHero, skillCharacteristicById } from '../engine/character';
 import { RULE_REF } from '../engine/ruleRefs';
 import { lignesDe } from '../engine/modLine.testkit';
 import { propulsionDuNavire } from '../engine/shipBuild';
-import { skillBaseValue, testValue, partyAssisted } from '../engine/skills';
+import { skillBaseValue, testValue } from '../engine/skills';
 import { modificateurDeDifficulte } from '../engine/types';
 import { buildScene } from './mapSpec';
 import type { Combatant, SkillInstance } from '../engine/types';
@@ -328,7 +328,7 @@ it('applique au même équipage les effets, les malus et le redressement du cata
     const savoir = second ? 3 : 1;
 
     const nav = jour('leger', 'arriere')('fleuveNavigation');
-    const pilote = garanti(partyAssisted(get().party, { skill: { id: 'voile', spec: 'chaland' } }), nav.actorId, 'pilote');
+    const pilote = garanti(testeurDOffice({ membres: get().party }, { skill: { id: 'voile', spec: 'chaland' } }, 'horsHote'), nav.actorId, 'pilote');
     expect(nav.actorId).toBe(pilote.actor.id);
     expect(nav.difficulty).toBe(difficulte);
     expect(malus(nav).map((m) => [m.ref, m.value])).toEqual(second ? [[RULE_REF['navigation-derive'], -30]] : []);
@@ -1055,7 +1055,7 @@ describe('chavirage — le redressement s’ouvre Round par Round (#1104a)', () 
     // Le redressement est un Test de NAVIGATION : le barreur et son Soutien sont RE-RÉSOLUS au moment
     // de l'insertion (#1153 décision (c)) — la cible suit la composition RÉELLE du bord, pas une valeur
     // figée à la construction du jour.
-    const pilote = partyAssisted(get().party, { skill: { id: 'voile', spec: 'chaland' } })!;
+    const pilote = testeurDOffice({ membres: get().party }, { skill: { id: 'voile', spec: 'chaland' } }, 'horsHote')!;
     expect(r1!.base).toBe(skillBaseValue(pilote.actor, { skill: { id: 'voile', spec: 'chaland' } })); // Niveau de Compétence NU
     expect(r1!.target).toBe(pilote.value + modificateurDeDifficulte('accessible', '4e'));
     expect(malus(r1!)).toEqual([]); // aucun MALUS de navigation au 1ᵉʳ Round
@@ -1079,7 +1079,7 @@ describe('chavirage — le redressement s’ouvre Round par Round (#1104a)', () 
     // MSRC 7 l.40
     expect(lignesDe(round1!.mods, RULE_REF['navigation-chavirage']))
       .toEqual([{ label: t('fleuve.cumulDeRedressement', { n: 2 }), value: -5, famille: 'circonstance', ref: RULE_REF['navigation-chavirage'] }]);
-    const pilote2 = partyAssisted(get().party, { skill: { id: 'voile', spec: 'chaland' } })!;
+    const pilote2 = testeurDOffice({ membres: get().party }, { skill: { id: 'voile', spec: 'chaland' } }, 'horsHote')!;
     expect(round1!.target).toBe(pilote2.value + modificateurDeDifficulte('accessible', '4e') - 5);
     expect(inexplique(round1!)).toBe(0);
     expect(get().travelPlan!.river!.sunk).toBeFalsy();
@@ -1310,7 +1310,7 @@ describe('Navigation du jour — base NUE + Soutien NOMMÉ, cible invariante (#1
     });
     set({ party, travelPlan: { ...plan, river: { ...plan.river!, windForce: 'leger', windDir: 'arriere' } } });
 
-    const picked = partyAssisted(get().party, { skill: competence })!;
+    const picked = testeurDOffice({ membres: get().party }, { skill: competence }, 'horsHote')!;
     const lead = picked.actor;
     const nue = skillBaseValue(lead, { skill: competence });
     const jetee = testValue(lead, { skill: competence });
@@ -1386,7 +1386,7 @@ describe('#1111 — le libellé de l’étape de Navigation est celui de `compos
  * matche AUCUNE instance, la compétence est réputée absente et la valeur retombe sur la caractéristique
  * NUE — le personnage est jaugé sans ses avances, en silence.
  *
- * Le site RÉEL : `bestShipwright` (`riverVoyageFlow.ts`) demandait `'Construction de bateaux'` puis
+ * Le site RÉEL : la réparation temporaire (`VOIES_DU_CALFAT`, `riverVoyageFlow.ts`) demandait `'Construction de bateaux'` puis
  * `'Charpentier'` — le charpentier du bord était donc jaugé à sa Dextérité nue au lieu de sa compétence.
  * La FIXTURE de ce fichier portait le même libellé (l.45) : les deux côtés se trompaient de la même
  * façon, et le test restait VERT. Elle passe à l'id avec le code.
@@ -1408,10 +1408,9 @@ describe('#1341 — la spec d’un Test se demande par ID (la donnée en stocke 
     expect(testValue(h, { skill: { id: 'metier', spec: libelle } }), 'par libellé : la compétence est réputée absente').toBe(30);
   });
 
-  it('le site réel (`bestShipwright` → étape de calfatage) jauge le charpentier AVEC ses avances', () => {
+  it('la porte du Test de groupe jauge le charpentier AVEC ses avances', () => {
     const h = charpentier();
-    // MÊME chemin que `bestShipwright` : `partyAssisted(party, 'metier', undefined, undefined, <spec>)`.
-    const parId = partyAssisted([h], { skill: { id: 'metier', spec: 'charpentier' } });
+    const parId = testeurDOffice({ membres: [h] }, { skill: { id: 'metier', spec: 'charpentier' } }, 'horsHote');
     expect(parId?.value, 'la porte du seam voit la compétence du charpentier').toBe(60);
   });
 
@@ -1423,7 +1422,7 @@ describe('#1341 — la spec d’un Test se demande par ID (la donnée en stocke 
   });
 
   it('BOUT-EN-BOUT : l’étape de réparation du gréement porte la valeur RÉELLE du charpentier du bord', () => {
-    // Le charpentier EMBARQUE (spec par id, comme la donnée) ; le gréement est brisé → `bestShipwright`
+    // Le charpentier EMBARQUE (spec par id, comme la donnée) ; le gréement est brisé → la réparation
     // monte l'étape `fleuveReparationDeCommande`. Sa cible DOIT venir de Métier (Charpentier), pas de la carac nue.
     launch(false, 45);
     const bran = charpentier();
@@ -1435,7 +1434,7 @@ describe('#1341 — la spec d’un Test se demande par ID (la donnée en stocke 
     expect(repair, 'gréement brisé → une étape de réparation est montée').toBeTruthy();
     // Gunnar a Métier (Construction de bateaux) 40 avances : c'est LUI le meilleur réparateur, et sa
     // valeur ne se lit que si la spec est demandée par ID.
-    const attendu = partyAssisted(get().party, { skill: { id: 'metier', spec: 'construction-de-bateaux' } })!;
+    const attendu = testeurDOffice({ membres: get().party }, { skill: { id: 'metier', spec: 'construction-de-bateaux' } }, 'horsHote')!;
     expect(attendu.value, 'la fixture a bien un réparateur compétent').toBeGreaterThan(45);
     expect(repair!.base, 'Niveau de Compétence NU du réparateur (jamais la carac nue)')
       .toBe(skillBaseValue(attendu.actor, { skill: { id: 'metier', spec: 'construction-de-bateaux' } }));

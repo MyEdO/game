@@ -43,7 +43,7 @@ import { estNavire, milieuDeLaCoque, profilNavalDe } from '../engine/coque';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { exposedCrew, propulsionAvarieeDuNavire } from '../engine/shipCritical';
 import { knownShanties } from '../engine/combatFeatures/dispatch';
-import { partyBest, peutTenter, testValue } from '../engine/skills';
+import { peutTenter, testValue } from '../engine/skills';
 import { maxBy } from '../engine/pick';
 import { semainesCompletes } from '../engine/clock';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -108,10 +108,9 @@ export function shipDefaultRoles(crew: Combatant[], testTypeId: string, navigati
   for (const roleId of specific) {
     if ([...out.values()].includes(roleId)) continue; // déjà tenu (épinglé)
     const role = entreeDe('crewRoles', roleId, cat)!;
-    // Meilleur marin FORMÉ encore libre : `partyBest` (skill/characteristic indéfinis → `testValue`=0) score PUREMENT sur
-    // `crewRoleValue`. Le `.filter` préserve l'ordre d'`apte` → first-max identique à la boucle strict-`>` d'origine.
+    // Meilleur marin FORMÉ encore libre, au premier maximum de `crewRoleValue` dans l'ordre d'`apte`.
     const candidates = apte.filter((c) => free.has(c.id) && trainedForRole(c, roleId, navigation, cat));
-    const winner = partyBest(candidates, {}, (c) => crewRoleValue(c, role, navigation, undefined, cat).value ?? -Infinity, undefined, cat)?.actor;
+    const winner = maxBy(candidates, (c) => crewRoleValue(c, role, navigation, undefined, cat).value ?? -Infinity)?.item;
     if (winner) { out.set(winner.id, roleId); free.delete(winner.id); }
   }
   // Le reste → rôle par défaut (MDG 14 l.15) s'il en a la formation.

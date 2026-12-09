@@ -12,9 +12,8 @@
  * DISTINCT de la mer (choix de fidélité, pas de raccourci) : MSRC 7 est un système PROPRE, plus simple que
  * MDG. Le Test de Navigation fluvial est le **barreur seul** (Voile) ou le **meilleur rameur** (Ramer), un par
  * étape (l.11-15) — PAS un Test d'équipage MDG (rôles multiples, Moral, rôle essentiel doublé, manque de bras :
- * rien de tout cela dans MSRC). On le résout donc comme le sibling maritime résout SON test de barreur unique
- * (Forcer le rythme) : INLINE, meilleur pilote avec Soutien (LDB 12, `partyAssisted`), remonté dans le récap de
- * la halte de nuit — la même présentation que les jets de bord du voyage maritime. La table des vents,
+ * rien de tout cela dans MSRC). Chaque étape est le Test d'un pilote, Soutien compris (LDB 12, `riverPilot`),
+ * remonté dans le récap de la halte de nuit, comme les jets de bord du voyage maritime. La table des vents,
  * le chavirage et les Critiques de bateau sont propres au fleuve (`engine/riverNavigation.ts`).
  *
  * EXPOSITION HYDRIQUE (MSRC 16 l.5-13) : un tirage d'auteur par étape (`MapRoute.riverExposure`) pose le
@@ -58,12 +57,11 @@ import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { StakeRef } from '../data';
 import { partyCargoTotalEnc, nomDuNavire } from './carriers';
-import { partyAssisted, possesses, refusPersonneNePeutTenter } from '../engine/skills';
-import { maxBy } from '../engine/pick';
+import { possesses, refusPersonneNePeutTenter } from '../engine/skills';
 import { rollTest, ECHEC_SANS_JET } from '../engine/tests';
 import type { ModLine } from '../engine/combat';
 import { RULE_REF } from '../engine/ruleRefs';
-import { testValue, type TestDesigne } from '../engine/skills';
+import { testValue, type TestDesigne, type VoieDuTest } from '../engine/skills';
 import { deMonde, tirer, type RNG } from '../engine/dice';
 import { strandingPenaltyLine } from '../engine/seaPerils';
 import { effectiveChar } from '../engine/characteristics';
@@ -79,7 +77,7 @@ import type { RiverWindDirId } from '../data/schemas/defs/river-navigation';
 import { type Combatant, type Difficulty, type NavalTraitRef, type VehicleData } from '../engine/types';
 import { jouerLaJournee, type CascadeApplier } from './cascade';
 import { checkPartyWiped } from './partyWipe';
-import { composeRollLabel, monoStep, choiceStep, displayStep, refusePorte, surfaceOf, pousseSi, worldStep, type LigneNommee } from './rollSeam';
+import { composeRollLabel, monoStep, choiceStep, displayStep, refusePorte, surfaceOf, pousseSi, testeurDOffice, worldStep, type LigneNommee } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import { equipageApte, porteurParId } from './monde/combatants';
 import { garanti } from '../lib/garanti';
@@ -268,10 +266,10 @@ function arriveRiver(get: Get, set: Set, to: MapPlace, jours: TravelRecapDay[]):
   arriverAuLieu(get, set, to);
 }
 
-/** Meilleur pilote (barreur/rameur) de l'équipage apte avec Soutien (LDB 12) pour la Compétence de Navigation. */
+/** Le pilote (barreur/rameur) de l'équipage apte, testeur d'office de la Compétence de Navigation, avec son Soutien. LDB 12 l.187-200 */
 function riverPilot(get: Get, competence: RefDesignee) {
   const { party, catalogue } = get();
-  return partyAssisted(equipageApte(party), { skill: competence }, undefined, undefined, catalogue);
+  return testeurDOffice({ membres: equipageApte(party) }, { skill: competence }, 'role', catalogue);
 }
 
 /**
@@ -387,10 +385,12 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
 
   // MSRC 07 l.41/78-82/115
   if ((river.broken || river.horsDeControle)) {
-    const repair = bestShipwright(get);
-    if (repair) pousseSi(steps, riverStep('river-repair', 'fleuveReparationDeCommande', repair.actor, t('step.riverRepair'), 'voyage/reparer',
-      refLabel('skills', { id: 'metier' }, undefined, catalogue), repair.ligne, regle('fleuve-reparation-temporaire-reparation-difficulte', catalogue), undefined,
-      { stake: stakeRef('voyage', 'fleuve-reparation-greement', { values: { malusDeDerive: driftNavPenalty(catalogue), malusHorsDeControle: horsDeControleDe(catalogue).navPenalty } }, catalogue) }, catalogue));
+    const reparation = monoStep({
+      id: 'river-repair', kind: 'fleuveReparationDeCommande', icon: 'voyage/reparer', label: t('step.riverRepair'),
+      difficulty: regle('fleuve-reparation-temporaire-reparation-difficulte', catalogue), groupe: { membres: get().party }, test: VOIES_DU_CALFAT,
+      stake: stakeRef('voyage', 'fleuve-reparation-greement', { values: { malusDeDerive: driftNavPenalty(catalogue), malusHorsDeControle: horsDeControleDe(catalogue).navPenalty } }, catalogue),
+    }, catalogue);
+    if (reparation) steps.push(reparation);
     else { logs.push(ligneDeTexte(t('fleuve.greementSansReparateur'))); patchDay(get, set, { sansReparateur: true }); }
   }
 
@@ -656,17 +656,9 @@ function applyBoatCritical(get: Get, set: Set, plan: TravelPlan, river: RiverVoy
 /** Le Test de détection d'un péril du fleuve par le barreur. MSRC 7 l.136 */
 const AGILITE: TestDesigne = { characteristic: 'agilite' };
 
-/** Le meilleur réparateur de la réparation temporaire : le meilleur des deux Métiers, Construction de
- *  bateaux et Charpentier, soutenu (LDB 12) ; `null` si personne. Rend la DÉCLARATION du jet (`ligne`). MSRC 7 l.115 */
-function bestShipwright(get: Get): { actor: Combatant; value: number; teste: TestDesigne; ligne: LigneNommee } | null {
-  const { party, catalogue } = get();
-  const r = maxBy([SPEC.constructionBateaux, SPEC.charpentier].flatMap((spec) => {
-    const test: TestDesigne = { skill: { id: 'metier', spec } };
-    const a = partyAssisted(party, test, undefined, undefined, catalogue);
-    return a ? [{ test, a }] : [];
-  }), (x) => x.a.value);
-  return r && { actor: r.item.a.actor, value: r.item.a.value, teste: r.item.test, ligne: { test: r.item.test, valeur: r.item.a.value, soutien: r.item.a.support } };
-}
+/** Les Tests au choix de la réparation temporaire : Construction de bateaux ou Charpentier. MSRC 7 l.115 */
+const VOIES_DU_CALFAT: readonly (VoieDuTest & { test: TestDesigne })[] = [SPEC.constructionBateaux, SPEC.charpentier]
+  .map((spec) => ({ test: { skill: { id: 'metier', spec } } }));
 
 /** Coque PERCÉE (« Y a un trou », l.101-105) : le bateau prend l'eau et coule en E minutes ; on tente une
  *  réparation temporaire (l.113-117), INFLUENÇABLE
@@ -675,14 +667,14 @@ function holeBoat(get: Get, set: Set, plan: TravelPlan, tell: (l: EntreeDuJourna
   tell(spoilVesselCargoOnLeak(get, set)); // la coque prend l'eau → voie d'eau gâte 1d10 Enc (lot D #327)
   const { catalogue } = get();
   const minutes = holeSinkMinutes(effectiveChar(plan.vehicle!, 'endurance', catalogue));
-  const repair = bestShipwright(get);
+  const membres = get().party;
+  const repair = testeurDOffice({ membres }, VOIES_DU_CALFAT, 'sansSiege', catalogue);
   const difficulty = regle('fleuve-reparation-temporaire-reparation-difficulte', catalogue);
   if (repair && surfaceOf(get, repair.actor.id)) {
     tell([ligneDeTexte(t('fleuve.coquePercee', { min: minutes }))]);
     const st = monoStep({
-      id: `${idPrefix}-hole`, kind: 'fleuveReparationDeBreche', actor: repair.actor, icon: 'voyage/reparer',
-      label: t('step.fleuveReparationDeBreche'), rollLabel: refLabel('skills', { id: 'metier' }, undefined, catalogue), difficulty,
-      ligne: repair.ligne,
+      id: `${idPrefix}-hole`, kind: 'fleuveReparationDeBreche', icon: 'voyage/reparer',
+      label: t('step.fleuveReparationDeBreche'), difficulty, groupe: { membres }, test: VOIES_DU_CALFAT,
       stake: stakeRef('voyage', 'fleuve-calfatage', { values: { minutes } }, catalogue),
     }, catalogue);
     if (st) return [st];
@@ -691,10 +683,10 @@ function holeBoat(get: Get, set: Set, plan: TravelPlan, tell: (l: EntreeDuJourna
   if (repair) {
     // Repli SANS pilote humain (pas d'étape insérée ci-dessus) : aucune rangée nulle part pour ce
     // jet — le journal est la SEULE surface, il PORTE le jet (#295 Lot 5, gardé nominativement).
-    const res = rollTest({ porteur: repair.actor.id, teste: repair.teste }, repair.value, difficulty, rng, 0, undefined, catalogue, repair.ligne.soutien?.avantage);
+    const res = rollTest({ porteur: repair.actor.id, teste: repair.voie.test }, repair.value, difficulty, rng, 0, undefined, catalogue, repair.support.avantage);
     tell([
       ligneDeTexte(t('fleuve.coquePercee', { min: minutes })),
-      { sorte: 'jet', camp: campDuJet(nomDe(repair.actor), { teste: repair.teste, difficulte: difficulty }, res), reussi: res.success, contexte: { id: 'calfatage' }, rattache: true },
+      { sorte: 'jet', camp: campDuJet(nomDe(repair.actor), { teste: repair.voie.test, difficulte: difficulty }, res), reussi: res.success, contexte: { id: 'calfatage' }, rattache: true },
     ]);
     if (res.success) {
       // Réparation temporaire (l.116) : restaure 1d10 Blessures de coque.
@@ -784,7 +776,7 @@ export function applyEchouage(get: Get, set: Set, tell: (l: EntreeDuJournal[]) =
   // Chemin IA/synchrone (`fleuveEchouageForce` gate l'acteur JOUEUR ci-dessus) : aucune rangée nulle
   // part pour ce jet — le journal est la SEULE surface, il PORTE le jet (#295 Lot 5, gardé nominativement).
   const { party, catalogue } = get();
-  const force = partyAssisted(party, FORCE_DE_RENFLOUAGE, undefined, undefined, catalogue);
+  const force = testeurDOffice({ membres: party }, FORCE_DE_RENFLOUAGE, 'sansSiege', catalogue);
   const res = force ? rollTest({ porteur: force.actor.id, teste: FORCE_DE_RENFLOUAGE }, force.value, ECHOUAGE_DIFFICULTY, battleRng(), penalite?.value ?? 0, undefined, catalogue, force.support?.avantage) : null;
   tell([
     ligneDeTexte(t('fleuve.echouage', { dmg: degats })),
@@ -816,7 +808,7 @@ function echouagePenalty(get: Get): { penalite: ModLine | null; encombrement: { 
  *  sinon délègue à `applyEchouage` (chemin IA/synchrone inchangé). */
 function applyEchouageSteps(get: Get, set: Set, idPrefix: string, j: EntreeDuJournal[]): BuiltCascadeStep[] {
   const { party, catalogue } = get();
-  const force = partyAssisted(party, FORCE_DE_RENFLOUAGE, undefined, undefined, catalogue);
+  const force = testeurDOffice({ membres: party, sansSoutien: true }, FORCE_DE_RENFLOUAGE, 'sansSiege', catalogue);
   if (!force || !surfaceOf(get, force.actor.id)) {
     applyEchouage(get, set, (l) => j.push(...l));
     return [];
@@ -1057,7 +1049,7 @@ const APPLIERS = {
       // (Force soutenue — bélier comme déblaiement), sinon le premier vivant. La porte de choix exige un
       // porteur : sans lui la fenêtre échoit au siège du monde, qui trancherait pour un autre siège.
       const decideur = step.actorId
-        ?? partyAssisted(get().party, { characteristic: 'force' }, undefined, undefined, catalogue)?.actor.id
+        ?? testeurDOffice({ membres: get().party, sansSoutien: true }, { characteristic: 'force' }, 'decideur', catalogue)?.actor.id
         ?? get().party.find((h) => !h.dead)?.id ?? '';
       const st = choiceStep({
         id: `${step.id}-obstacle`, kind: 'fleuveChoixDObstacle', actorId: decideur, icon: 'interface/attention',

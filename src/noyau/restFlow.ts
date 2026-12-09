@@ -35,7 +35,7 @@ import { betesHorsRencontre, porteurParId, possessionEnJeu } from './monde/comba
 import { membresDeLaCompagnieDuGroupe } from './compagnies';
 import { touchActors } from './combatOrParty';
 import { reposDeLaScene } from './monde/scene';
-import { partyBest, peutTenter, testValue } from '../engine/skills';
+import { peutTenter, testValue } from '../engine/skills';
 import { designeGaranti } from './ligneDeJet';
 import { soberUpDissipate, soberUpHangover } from '../engine/drunkenness';
 import { addCondition, COND, faitsDesPoses, hasCondition, loseWounds } from '../engine/conditions';
@@ -69,7 +69,7 @@ import { applyForcedMarch } from '../engine/travel';
 import { startCascade, runCascadeImmediate, confierLaHalte } from './cascade';
 import { nightBands, bandeDeNuit, nightRowId, genuineExposureFail, nextExposureWave, exposureWaveBand } from './nightBands';
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
-import { monoStep, choiceStep, displayStep, pousseSi, tableStep } from './rollSeam';
+import { monoStep, choiceStep, displayStep, pousseSi, tableStep, testeurDOffice } from './rollSeam';
 import { jouerLaRangee } from './rangeesDeTable';
 import { enjeuDuTirage } from './verdictsDInterlude';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
@@ -461,11 +461,11 @@ const SURVIE = { skill: { id: 'survie-en-exterieur' } } as const;
  *  `testes`. */
 interface ChaineDuCamp { day: number; campeurs: string[]; pourvus: string[]; testes: string[] }
 
-/** L'étape du camp du meilleur des `candidats` qui peut tenter le Test de Survie en extérieur (`partyBest`), à la
+/** L'étape du camp du meilleur des `candidats` qui peut tenter le Test de Survie en extérieur (`testeurDOffice`), à la
  *  Difficulté maison `campement-difficulte`, portant la chaîne `chaine` ; aucune sans candidat qui peut tenter.
  *  LDB 09 l.554 ; LDB 12 l.189 ; MyEdO/game#6112 */
 function etapeDuCamp(candidats: Combatant[], chaine: ChaineDuCamp, cat: Catalogue): BuiltCascadeStep | undefined {
-  const best = partyBest(candidats, SURVIE, undefined, undefined, cat);
+  const best = testeurDOffice({ membres: candidats, sansSoutien: true }, SURVIE, 'ordre', cat);
   if (!best) return undefined;
   return monoStep({ id: `campement-${best.actor.id}`, kind: 'campement', actor: best.actor, label: t('step.campement'), icon: 'repos/campement',
     rollLabel: refLabel('skills', SURVIE.skill, undefined, cat), difficulty: regle('campement-difficulte', cat),

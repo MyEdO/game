@@ -68,13 +68,14 @@ import type { VainqueurOppose } from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import {
   testValue,
-  candidatsDuGroupe,
   soutienDuMeneurEtendu,
   type OptionsDuGroupe,
   type SujetContextualise,
   type SupportDetail,
   type TestDesigne,
+  type VoieDuTest,
 } from '../engine/skills';
+import { candidatsDuGroupe } from '../engine/testDeGroupe';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { tenuParUnHumain, seatOwns, conduitParLeSiegeDuMonde } from './sieges';
@@ -621,18 +622,21 @@ export interface LigneDuGroupe {
  *  Soutien, et le proposé (`acteur`, sa fiche) ; `null` si personne ne peut tenter. Toute désignation du jeteur d'un
  *  Test du groupe en part. LDB 12 l.187-200 */
 export function candidatsDuTest(
-  groupe: GroupeDuTest, test: SujetDuJet, ligne: LigneDuGroupe, cat: Catalogue = catalogueDuProcessus(),
+  groupe: GroupeDuTest, voies: SujetDuJet | readonly VoieDuTest[], ligne: LigneDuGroupe, cat: Catalogue = catalogueDuProcessus(),
 ): { propose: CandidatDuTest; acteur: Combatant; candidats: CandidatDuTest[] } | null {
   const { membres, dansLaValeur, etendu, ...options } = groupe;
   const lignes = (c: Combatant): ModLine[] => dansLaValeur?.(c) ?? [];
-  const resultat = candidatsDuGroupe(membres, test, {
+  const resultat = candidatsDuGroupe(membres, voies, {
     ...options, sense: ligne.sense, ...(dansLaValeur ? { extraMod: (c: Combatant) => lignes(c).reduce((n, l) => n + l.value, 0) } : {}),
   }, cat);
   if (!resultat) return null;
-  const monter = ({ actor, soutenue, support }: (typeof resultat.candidats)[number]): CandidatDuTest => {
+  const monter = ({ actor, voie, soutenue, support }: (typeof resultat.candidats)[number]): CandidatDuTest => {
     const difficulty = typeof ligne.difficulty === 'function' ? ligne.difficulty(actor) : ligne.difficulty;
     const fondues = lignes(actor);
+    const { test } = voie;
     const sujet = { skill: test.skill, characteristic: test.characteristic, sense: ligne.sense, modificateurs: ligne.modificateurs };
+    const surLaCible = [...(ligne.surLaCible ?? []), ...(voie.surLaCible ?? [])];
+    const teste = designeDuSujet(test);
     const soutien = support && etendu ? soutienDuMeneurEtendu(support) : support;
     // CRB 076 l.115
     const aidants = support && !soutien ? support.ids.map((id) => {
@@ -646,11 +650,11 @@ export function candidatsDuTest(
       valeur: soutenue,
       ...(soutien ? { soutien } : {}),
       ...(fondues.length ? { dansLaValeur: fondues } : {}),
-      ...(ligne.surLaCible?.length ? { surLaCible: ligne.surLaCible } : {}),
+      ...(surLaCible.length ? { surLaCible } : {}),
       ...(ligne.pont !== undefined ? { pont: ligne.pont } : {}),
     }, cat);
     return {
-      id: actor.id, value: soutenue, difficulty,
+      id: actor.id, value: soutenue, difficulty, ...(teste ? { teste } : {}),
       base: montee.base, ...(montee.mods ? { mods: montee.mods } : {}), ...cibleMesuree(montee),
       ...(aidants.length ? { aidants } : support && (support.count > 0 || support.avantage) ? { support } : {}),
     };
@@ -658,6 +662,26 @@ export function candidatsDuTest(
   const candidats = resultat.candidats.map(monter);
   const acteur = resultat.propose.actor;
   return { propose: garanti(candidats.find((c) => c.id === acteur.id), acteur.id, 'proposé du Test de groupe'), acteur, candidats };
+}
+
+/** Pourquoi le jeteur d'un Test du groupe ne se désigne pas, liste fermée que la revue voit croître : aucun siège ne
+ *  tient la fenêtre (`sansSiege`), le jet vit hors de l'hôte unique (`horsHote`), il porte la décision qui ouvre le Test
+ *  (`decideur`), tient un rôle (`role`), mène la bande (`chef`), choisit la Compétence d'un
+ *  Test que d'autres jettent (`competence`) ou jette le sien à son rang, du plus fort au moins fort (`ordre`). #6561 */
+export type RaisonDOffice = 'sansSiege' | 'horsHote' | 'decideur' | 'role' | 'chef' | 'competence' | 'ordre';
+
+/** Le Soutien de qui n'en reçoit aucun. */
+const SANS_SOUTIEN: SupportDetail = { count: 0, bonus: 0, ids: [] };
+
+/** Le testeur d'office d'un Test du groupe, là où aucune étape ne le fait désigner (`_raison`) : le proposé de la porte,
+ *  sa voie, sa valeur soutenue et son Soutien ; `null` si personne ne peut tenter. LDB 12 l.189 */
+export function testeurDOffice<V extends VoieDuTest = VoieDuTest>(
+  groupe: { membres: readonly Combatant[] } & OptionsDuGroupe, voies: SujetDuJet | readonly V[], _raison: RaisonDOffice,
+  cat: Catalogue = catalogueDuProcessus(),
+): { actor: Combatant; voie: V; value: number; support: SupportDetail } | null {
+  const { membres, ...options } = groupe;
+  const c = candidatsDuGroupe(membres, voies, options, cat)?.propose;
+  return c ? { actor: c.actor, voie: c.voie, value: c.soutenue, support: c.support ?? SANS_SOUTIEN } : null;
 }
 
 /** Les champs de la ligne d'un Test que la désignation remplace (`ligneDuCandidat`, sa Difficulté, son Soutien). */
@@ -783,8 +807,7 @@ export function openPartyTest(
   const { skill, characteristic, sansSoutien, sense, menace, actionLabel, difficulty, stake } = spec;
   const cat = catalogueDu(get());
   const step = monoStep({
-    id: kind, kind, label: composeRollLabel(undefined, actionLabel, { skill, characteristic }, cat), difficulty,
-    rollLabel: testSkillLabel({ skill, characteristic }, cat) ?? actionLabel, stake,
+    id: kind, kind, label: composeRollLabel(undefined, actionLabel, { skill, characteristic }, cat), difficulty, stake,
     ...(menace ? { menace } : {}), ...(meta ? { meta } : {}),
     groupe: { membres: get().party, ...(sansSoutien ? { sansSoutien } : {}) }, test: { skill, characteristic }, ligne: { sense },
   }, cat);
@@ -1210,9 +1233,11 @@ export type MonoSpec = (MonoBase & (
 ))
   /** Test de GROUPE (#6561) : le porteur est le proposé de `candidatsDuTest`, et l'étape porte les candidats que les
    *  joueurs désignent (réglage `testeur`), chacun à sa Difficulté quand elle dépend de lui. */
-  | (Omit<MonoBase, 'difficulty'> & {
+  | (Omit<MonoBase, 'difficulty' | 'rollLabel'> & {
     difficulty: LigneDuGroupe['difficulty'];
-    groupe: GroupeDuTest; test: SujetDuJet; ligne?: Omit<LigneDuGroupe, 'difficulty'>; actor?: never; monde?: never; montee?: never; teste?: never;
+    /** Le Test, ou les Tests au choix : chaque candidat prend sa voie, et la ligne de jet nomme la sienne. */
+    test: SujetDuJet | readonly VoieDuTest[];
+    groupe: GroupeDuTest; ligne?: Omit<LigneDuGroupe, 'difficulty'>; rollLabel?: never; actor?: never; monde?: never; montee?: never; teste?: never;
   });
 
 /** LIGNE d'un porteur MONDE (`MonoSpec.monde`) : la valeur est POSÉE, il n'existe aucun acteur dont la
@@ -1271,15 +1296,18 @@ export function monoStep(spec: MonoSpec, cat: Catalogue = catalogueDuProcessus()
   } as BuiltCascadeStep;
 }
 
+/** Le libellé de la ligne de jet d'un Test de groupe : ce que teste son testeur. */
+export const libelleDuTeste = (teste: TestDesigne, cat: Catalogue): string => garanti(testSkillLabel(teste, cat), teste.skill?.id ?? teste.characteristic, 'libellé du Test');
+
 /** L'étape d'un Test de groupe : le proposé jette, par la porte mono (`monoStep`), et les candidats suivent l'étape.
  *  `undefined` : personne ne peut tenter. */
 function etapeDuGroupe(spec: Extract<MonoSpec, { groupe: GroupeDuTest }>, cat: Catalogue): BuiltCascadeStep | undefined {
   const { groupe, test, ligne, ...base } = spec;
   const g = candidatsDuTest(groupe, test, { ...ligne, difficulty: spec.difficulty }, cat);
   if (!g) return undefined;
-  const teste = designeDuSujet(test);
+  const teste = g.propose.teste;
   if (!teste) return refusSansSujet(`mono « ${spec.id} » (${spec.kind})`);
-  const etape = monoStep({ ...base, rollLabel: spec.rollLabel ?? testSkillLabel(test, cat), difficulty: g.propose.difficulty, actor: g.acteur, montee: ligneDuCandidat(g.propose), teste }, cat);
+  const etape = monoStep({ ...base, rollLabel: libelleDuTeste(teste, cat), difficulty: g.propose.difficulty, actor: g.acteur, montee: ligneDuCandidat(g.propose), teste }, cat);
   return etape && { ...etape, ...(g.propose.support ? { support: g.propose.support } : {}), ...(g.candidats.length > 1 ? { candidats: g.candidats } : {}) };
 }
 

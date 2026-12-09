@@ -21,7 +21,7 @@ import { memoParIdentite } from '../lib/memoParIdentite';
 import { findTableEntry, tableOuverte } from './tables';
 import { tirerSigne, type RNG } from './dice';
 import { rollTest, easeDifficulty, ECHEC_SANS_JET, type JetDeTest } from './tests';
-import { bestForTests, refusNePeutTenter } from './skills';
+import { meilleurTestDe, refusNePeutTenter } from './skills';
 import type { PlayerText } from '../i18n/playerText';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { talentTestSLBonus } from './magic';
@@ -357,7 +357,7 @@ export function crewRoleValue(
   sense: PairedSense | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
 ): CrewRoleValue {
   const skills = competencesDuRole(role, navigation);
-  const b = bestForTests([crew], skills.map((skill) => ({ skill })), sense, cat);
+  const b = meilleurTestDe(crew, skills.map((skill) => ({ skill })), sense, cat);
   if (!b) {
     const sk = skills[0];
     return {
@@ -403,7 +403,7 @@ export function crewTalentDR(crew: Combatant, role: CrewRoleData, navigation: Re
 /**
  * Test d'équipage PILOTÉ PAR LES RÔLES (MDG 14) — système PROPRE à la Mer des Griffes (vérifié ABSENT du
  * Compagnon de Mort sur le Reik, qui s'en tient au Personnage à la barre + Soutien LDB, déjà au moteur via
- * `partyAssisted`, et d'Aux Armes qui n'apporte que l'Atout « Arme d'équipe »). Pour chaque membre assigné à
+ * `candidatsDuGroupe`, et d'Aux Armes qui n'apporte que l'Atout « Arme d'équipe »). Pour chaque membre assigné à
  * un rôle, on lit sa VRAIE valeur de Compétence (la meilleure du rôle) ; le rôle désigné ESSENTIEL par le type
  * de Test voit son DR doublé ; on additionne via `resolveCrewTest`. Manque de bras : double rôle → +2 crans
  * sur SON jet (l.53) ; sous-effectif (`understaffed`) → −2 DR et jamais mieux qu'un Succès Minime (DR total

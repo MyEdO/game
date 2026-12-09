@@ -29,7 +29,7 @@ import {
   bumpSL,
 } from '../engine/tests';
 import { rollLine, type RollLineParts } from './ligneDeJet';
-import { testValue, partyBest, peutTenter, refusNePeutTenter, refusPersonneNePeutTenter } from '../engine/skills';
+import { testValue, peutTenter, refusNePeutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import { resolveShipManeuver, type ShipManeuverOutcome } from '../engine/shipNavigation';
 import { navalMoveMod, navalMoveMult, navalSkillTestDR, navalTestTypeDR, navalNavTestDR, hullNavalTraits } from '../engine/navalTraits';
 import { cargoOverload } from '../engine/seaVoyage';
@@ -64,6 +64,7 @@ import { footprintTiles, footprintN, porteParLaScene } from './monde/footprint';
 import { applyShipCollision } from './monde/shipCollision';
 import { capEnCombat, estPoseParSesPonts, seMontreParLeMonde } from './planDeNavire';
 import { nomDe } from '../engine/nom';
+import { testeurDOffice } from './rollSeam';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau'; // défini côté pendings (neutre) — cf. quarantaine #328
 
 /** Jet d'UN contributeur à son rôle : Test de la compétence du rôle (MDG 14). PUR (RNG injecté). Rend la LIGNE
@@ -155,13 +156,10 @@ export function deriveManeuverFromCrew(ship: Combatant, crewTotal: number, milie
   return { ...out, success: crewTestSuccess(out.dr, cat), navDR: crewTotal, advanced: 0 };
 }
 
-/** Le barreur : parmi l'équipage présent (`exposedCrew` : vivant, Blessures > 0) qui peut tenter le Test
- *  (`peutTenter`, lu par `partyBest` — un Inconscient ne tient pas la barre, LDB 16 l.113), celui qui a la
- *  MEILLEURE valeur de Test de `competence` (Voile/Ramer). */
+/** Le barreur : le testeur d'office de `competence` (Voile/Ramer) parmi l'équipage présent (`exposedCrew`).
+ *  LDB 16 l.113 */
 function bestHelmsman(crew: Combatant[], competence: RefDesignee, cat: Catalogue): Combatant | undefined {
-  // Argmax sur l'axe ACTEUR (`partyBest` = maxBy sur `testValue`) : first-max strict, identique au tri desc stable
-  // qui rendait le PREMIER max en `[0]`.
-  return partyBest(exposedCrew(crew), { skill: competence }, undefined, undefined, cat)?.actor;
+  return testeurDOffice({ membres: exposedCrew(crew), sansSoutien: true }, { skill: competence }, 'role', cat)?.actor;
 }
 
 export interface ManeuverResult extends ShipManeuverOutcome {

@@ -124,6 +124,15 @@ describe('le soigneur de l’infirmerie se choisit (réglage `soins.soigneur`)',
     expect(g().pendingHeal?.healerId, 'le choix tient d’un patient à l’autre').toBe('moyen');
   });
 
+  it('un soigneur Inconscient ne prend pas le soin : refusé, le soin reste au soigneur (LDB 16 l.113)', () => {
+    surLArene([heros('doc', { skills: guerison(30) }), heros('ko', { skills: guerison(40), conditions: [{ id: 'inconscient', value: 1 }] }), blesse('p')]);
+    g().ouvrirLeMedecin('p');
+    expect(g().pendingHeal?.healerId).toBe('doc');
+    g().jetRegler('soins', 'soigneur', 'ko');
+    expect(g().pendingHeal?.healerId).toBe('doc');
+    expect(fenetreDuSoin(g())?.soigneur?.options.map((o) => o.valeur)).toEqual(['doc']);
+  });
+
   it('un héros sans Guérison ne prend pas le soin : refusé, le soin reste au soigneur', () => {
     surLArene([heros('doc', { skills: guerison(30) }), blesse('p')]);
     g().ouvrirLeMedecin('p');

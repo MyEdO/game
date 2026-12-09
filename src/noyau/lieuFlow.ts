@@ -50,13 +50,12 @@ import { exigeLInterlude } from '../data/schemas/grammaire/mecanique';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { conclureLaPrise, offreAuNegoce, refusDeLOffre, type PriseDOffre } from './interactionsDExploration';
 import { MARCHANDAGE, type SensDuPrix } from '../engine/bargain';
-import { partyAssisted } from '../engine/skills';
 import { estJete } from '../engine/tests';
 import { rollMerchantOpposition, rollMerchantSkill } from '../engine/seaVoyage';
 import { fromBrass, type Money } from '../engine/money';
 import type { Applique } from '../engine/faits';
 import { battleRng } from './battleRng';
-import { ouvrirLEtape } from './rollSeam';
+import { ouvrirLEtape, testeurDOffice } from './rollSeam';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import {
   appliqueDuChoixDeNegoce,
@@ -377,7 +376,7 @@ function prendreLOffreDuService(get: Get, set: Set, id: IdentiteDeLaPrise): void
   const sens = prise.offre.negoce;
   if (!sens) return conclureLaPrise(get, set, prise, 0);
   const cat = catalogueDu(get());
-  const best = partyAssisted(marchandeursDe(get(), id), MARCHANDAGE, undefined, undefined, cat);
+  const best = testeurDOffice({ membres: marchandeursDe(get(), id), sansSoutien: true }, MARCHANDAGE, 'decideur', cat);
   // Tiré même sans marchandeur : l'ordre des tirages du RNG à graine ne dépend pas du groupe.
   const marchand = rollMerchantSkill(false, battleRng(), cat);
   if (!best) {

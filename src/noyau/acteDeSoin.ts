@@ -15,7 +15,8 @@ import { nomDe, nomOuAbsence } from '../engine/nom';
 import type { PlayerText } from '../i18n/playerText';
 import { cibleMesuree, ISSUE_AVANT_LE_JET } from '../engine/tests';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { candidatsDuGroupe, type SupportDetail } from '../engine/skills';
+import { type SupportDetail } from '../engine/skills';
+import { testeurDOffice } from './rollSeam';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import {
   besoinDuMode,
@@ -102,16 +103,16 @@ export const TESTS_DE_L_INFIRMERIE = ['guerison', 'soin-aux-animaux'] as const s
 
 /** Le soigneur du groupe pour l'acte `act` sur `patient`, soutenu par les autres (LDB 12 l.187-200), et le Test qu'il
  *  jette : le premier des `TESTS_DE_L_INFIRMERIE` qu'un héros qui pratique l'acte (`pratiqueLActe`) ouvre sur le patient
- *  (`refusDuTestDeSoin`) ; le héros `soigneurId` s'il le jette, sinon le proposé de la porte (`candidatsDuGroupe`). */
-function bestHealerFor(party: Combatant[], act: HealMode, patient: Combatant, soigneurId?: IdDeHeros): { actor: Combatant; value: number; support: SupportDetail | undefined; test: TestDeSoin } | null {
+ *  (`refusDuTestDeSoin`) ; le héros `soigneurId` s'il le jette, sinon le testeur d'office (`testeurDOffice`). */
+function bestHealerFor(party: Combatant[], act: HealMode, patient: Combatant, soigneurId?: IdDeHeros): { actor: Combatant; value: number; support: SupportDetail; test: TestDeSoin } | null {
   const ouvre = (h: Combatant, test: TestDeSoin) => pratiqueLActe(h, act) && refusDuTestDeSoin(h, act, { test, bandages: false }, patient) === null;
   const test = TESTS_DE_L_INFIRMERIE.find((x) => party.some((h) => ouvre(h, x)));
   if (!test) return null;
   const ids = IDS_DU_TEST_DE_SOIN[test];
   const pool = party.filter((h) => ouvre(h, test));
-  const groupe = candidatsDuGroupe(pool, ids);
-  const soigneur = soigneurId === undefined ? groupe?.propose : groupe?.candidats.find((c) => c.actor.id === soigneurId);
-  return soigneur ? { actor: soigneur.actor, value: soigneur.soutenue, support: soigneur.support, test } : null;
+  const membres = soigneurId === undefined ? pool : pool.filter((h) => h.id === soigneurId);
+  const soigneur = testeurDOffice({ membres, soutiens: () => pool }, ids, 'role');
+  return soigneur && { actor: soigneur.actor, value: soigneur.value, support: soigneur.support, test };
 }
 
 /** Enjeu servi par chaque acte de soin ; `chirurgie`/`reeducation` : celui de l'opération que l'acte arme. */
