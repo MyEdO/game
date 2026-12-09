@@ -37,7 +37,7 @@ interface Memoire { cle: string; etape: number; vers: string | null; essais: num
 const enfant = (parent: Element, classe: string) => [...parent.children].find((e) => e.classList.contains(classe)) as HTMLElement;
 
 /** Les zones de l'écran de combat `racine` (`.combat-ecran`) où l'automate cherche : la main, le plateau et son calque
- *  de pions. Chercher dans une zone plutôt que dans l'écran épargne le plateau SVG au moteur de sélecteurs de jsdom. */
+ *  de pions. */
 const zonesDuJeu = (racine: HTMLElement) => {
   const plateau = racine.querySelector<HTMLElement>('.plateau')!;
   return { main: enfant(racine, 'main'), plateau, pions: enfant(plateau, 'pions') };
