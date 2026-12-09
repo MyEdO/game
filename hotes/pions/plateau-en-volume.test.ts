@@ -3,14 +3,17 @@
  * Le plateau des pions en volume (MyEdO/game#6082) : une case à hauteur d'affichage se dresse en bloc, à proportion de
  * sa hauteur ; un décor à volume se dessine par les faces de ses primitives tournées vers le regard, un décor sans
  * volume reste une caisse ; la projection donne à chaque case sa hauteur (`displayHeightAt`) et à chaque décor les
- * faces de sa pose (`posesDesDecors`, `facesDuDecor`).
+ * faces de sa pose (`posesDesDecors`, `facesDuDecor`), celui que le terrain sème sans entité compris (MyEdO/game#6515).
  */
 import { afterAll, describe, expect, it } from 'vitest';
+import { catalogueDuProcessus } from '../../src/data/catalogueDuProcessus';
+import { poserLeDataset } from '../../src/data/datasetDeTest.testkit';
+import { collectionDuCatalogue } from '../../src/data/schemas/catalogue/catalogue';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../../src/data/schemas/catalogue/catalogueDeTest.testkit';
 import type { PropData } from '../../src/data/schemas/props.types';
-import { terrainEnVue, type FaceEnVue, type TerrainEnVue } from '../../src/hote/projection';
+import { terrainDeLaScene, terrainEnVue, type FaceEnVue, type TerrainEnVue } from '../../src/hote/projection';
 import { buildPropVolumes } from '../../src/noyau/monde/volume/propVolumes';
-import { displayHeightAt, facesDuDecor, posesDesDecors } from '../../src/noyau';
+import { displayHeightAt, emptyScene, facesDuDecor, posesDesDecors, type Scene } from '../../src/noyau';
 import { partieDuScenario } from './partie.testkit';
 import { dessinerLePlateau } from './plateau';
 import { terrainDeTest } from './plateau.testkit';
@@ -24,7 +27,7 @@ const CAISSE: PropData = {
   volume: { capIdentite: 'S', primitives: [{ kind: 'box', center: { xM: 0, yM: 0, hM: 0.5 }, size: { xM: 1, yM: 1, hM: 1 }, material: 'bois-chene' }] },
 };
 const faces: FaceEnVue[] = buildPropVolumes(CAISSE, { ancre: { x: 0, y: 0 }, facing: 'S', baseHeightM: 0 }, 2)
-  .map((f) => ({ sommets: f.poly.map((p) => [p.x, p.y, p.h]), couleur: '#806040' }));
+  .map((f) => ({ sommets: f.poly.map((p) => [p.x, p.y, p.h]), couleur: '#806040', mur: null }));
 
 /** Trois cases en rangée, à 0, 2 et 4 m, la caisse en volume sur la première, un décor sans volume sur la dernière. */
 const TERRAIN: TerrainEnVue = terrainDeTest({
@@ -78,12 +81,32 @@ describe('la projection du terrain en volume (MyEdO/game#6082)', () => {
     });
   });
 
-  it('donne à chaque décor les faces du volume de sa pose, ou aucune', () => {
-    const poses = new Map(posesDesDecors(scene).map((p) => [p.entId, p]));
+  it('donne à chaque décor, celui d’une entité comme celui du terrain, les faces du volume de sa pose, ou aucune', () => {
+    const poses = new Map(posesDesDecors(scene).map((p) => [p.entId ?? p.cle, p]));
     for (const d of terrain.decors) {
       const pose = poses.get(d.id);
       const attendu = pose ? facesDuDecor(pose.prop, { ancre: pose.ancre, facing: pose.cap, baseHeightM: pose.piedM }, terrain.metresParCase) : null;
       expect(d.faces?.map((f) => f.sommets), d.id).toEqual(attendu?.map((f) => f.poly.map((p) => [p.x, p.y, p.h])) ?? undefined);
     }
+  });
+});
+
+describe('les décors que le terrain pose sans entité (MyEdO/game#6515)', () => {
+  poserLeDataset('props', (livre) => [...livre, CAISSE]);
+  /** Le premier terrain plat du catalogue sème la caisse d'épreuve sur chacune de ses cases. */
+  poserLeDataset('terrains', (livre) => {
+    const plat = livre.find((t) => !t.absence && !t.solidHeightM)!.id;
+    return livre.map((t) => (t.id === plat ? { ...t, overlayProps: [CAISSE.id] } : t));
+  });
+
+  it('montre chaque décor que le terrain sème, sous l’id de sa pose, avec les faces de son volume', () => {
+    const plat = collectionDuCatalogue('terrains', catalogueDuProcessus()).find((t) => t.overlayProps?.includes(CAISSE.id))!.id;
+    const vide = emptyScene('semis-d-epreuve', 3, 2);
+    const scene: Scene = { ...vide, layers: [{ ...vide.layers[0], tiles: vide.layers[0].tiles.map(() => plat) }] };
+    const semes = posesDesDecors(scene).filter((p) => p.entId === undefined);
+    expect(semes, 'une caisse par case').toHaveLength(6);
+    const decors = terrainDeLaScene(scene).decors;
+    expect(decors.map((d) => d.id).sort()).toEqual(semes.map((p) => p.cle).sort());
+    expect(decors.every((d) => d.faces?.length), 'chacun en volume').toBe(true);
   });
 });
