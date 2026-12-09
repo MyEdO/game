@@ -182,3 +182,24 @@ describe('la couronne d’un parcours (#6528)', () => {
     expect(merlons(couronnesDesParcours([...parcours, etage], 3).slice(0, 3).flat())).toEqual(merlons(couronnesDesParcours(parcours, 3).flat()));
   });
 });
+
+describe('la rencontre de deux couronnes (#6531)', () => {
+  /** Les bornes en y (en cases) des faces `faces`. */
+  const enY = (faces: readonly Face[]) => { const ys = faces.flatMap((f) => f.poly.map((p) => p.y)); return [Math.min(...ys), Math.max(...ys)].map((v) => +v.toFixed(6)); };
+  const mur = wallMatterM(APPARENCE) / MPT;
+  /** Un mur d'arête qui file en x sur la ligne y = 0,5 (les arêtes nord des cases 0 à 2 de la rangée 1), et un mur qui
+   *  le butte en son milieu (l'arête est de la case (1, 1), de y = 0,5 à 1,5), à `baseH` mètres. */
+  const enT = (baseH: number) => couronnesDesParcours([...[0, 1, 2].map((x) => arete(x, 1, 'N', 0)), { ...arete(1, 1, 'E', 0), baseH }], MPT);
+
+  it('arrête le mur qui en butte un autre à sa face, sans recouvrement ; le traverse jusqu’à sa face opposée s’il le couvre', () => {
+    expect(enY(enT(4)[3])[0], 'à la face du mur traversant').toBeCloseTo(0.5 + mur / 2, 6);
+    expect(enY(enT(6)[3])[0], 'plus haut, jusqu’à sa face opposée').toBeCloseTo(0.5 - mur / 2, 6);
+  });
+
+  it('ferme l’angle saillant de deux crêtes de hauteurs différentes : la plus haute se prolonge de l’épaisseur de l’autre, l’autre s’arrête à l’angle', () => {
+    const [nord, est] = couronnesDesParcours([arete(1, 1, 'N', 1), { ...arete(1, 1, 'E', -1), baseH: 6 }], MPT);
+    expect(enY(est)[0], 'la plus haute couvre le coin').toBeCloseTo(0.5 - PARAPET.epaisseurM / MPT, 6);
+    const xs = nord.flatMap((f) => f.poly.map((p) => p.x));
+    expect(Math.max(...xs), 'la plus basse s’arrête à l’angle').toBeCloseTo(1.5, 6);
+  });
+});

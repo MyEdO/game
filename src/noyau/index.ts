@@ -411,7 +411,7 @@ export { buildRoofs } from './monde/volume/toits';
 export { cretesDePerimetre } from './monde/volume/creneaux';
 export { capsSolid, capsSolidDirect, DECK_THICKNESS_M } from './monde/volume/floors';
 export { facesDuDecor } from './monde/volume/propVolumes';
-export { displayHeightAt } from './monde/volume/pente';
+export { displayHeightAt, dessusDe, facesDuDessus, profilDArete } from './monde/volume/pente';
 export { memoByRef } from './monde/sceneMemo';
 export { echantillonDessine, famillesDEchantillons, sceneDEchantillon, type EchantillonDessine, type FamilleDEchantillons } from './monde/echantillons';
 export { PLAN_DEFECT_FAMILIES } from './planDefects';
