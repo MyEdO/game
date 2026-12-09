@@ -83,6 +83,7 @@ import {
   plancherPresent,
   tileKey,
   couleurDeMatiere,
+  murDeLApparence,
   buildRoofs,
   capsSolid,
   roofMaterial,
@@ -302,8 +303,9 @@ export interface EntiteProjetee {
 }
 
 /** Une face d'un décor en volume : ses sommets, en cases continues dans le plan (la case centrée sur l'entier) et en
- *  mètres en hauteur, et la couleur de sa matière (`couleurDeMatiere`). MyEdO/game#6082 */
-export interface FaceEnVue { sommets: [x: number, y: number, hM: number][]; couleur: string }
+ *  mètres en hauteur, la couleur de sa matière (`couleurDeMatiere`) et, d'une matière de mur, le dessin de ce mur et
+ *  sa palette (`murDeLApparence`). MyEdO/game#6082 MyEdO/game#6515 */
+export interface FaceEnVue { sommets: [x: number, y: number, hM: number][]; couleur: string; mur: { svg: string; palette: Record<string, string> } | null }
 
 /** Le motif d'un terrain (`TerrainDef.motif`) : sa tuile par face qu'elle habille. */
 type MotifDeTerrain = NonNullable<Catalogue['terrains.json'][number]['motif']>;
@@ -667,9 +669,10 @@ export const cleDeLaCase = (x: number, y: number, z: number): string => tileKey(
 export const hauteursDesCouches = (couches: ReadonlyMap<number, readonly { hauteurM: number }[]>): Record<number, number[]> =>
   Object.fromEntries([...couches].map(([z, sol]) => [z, sol.map((c) => c.hauteurM)]));
 
-/** Une face d'un volume (`buildPropVolumes`, `buildRoofs`), ses sommets et la couleur de sa matière (`FaceEnVue`). */
+/** Une face d'un volume (`buildPropVolumes`, `buildRoofs`), ses sommets, la couleur de sa matière et le dessin du mur
+ *  d'une matière de mur (`FaceEnVue`). */
 const faceEnVue = (f: { poly: { x: number; y: number; h: number }[]; material: Parameters<typeof couleurDeMatiere>[0] }): FaceEnVue =>
-  ({ sommets: f.poly.map((p) => [p.x, p.y, p.h]), couleur: couleurDeMatiere(f.material) });
+  ({ sommets: f.poly.map((p) => [p.x, p.y, p.h]), couleur: couleurDeMatiere(f.material), mur: f.material.domain === 'structure' ? murDeLApparence(f.material.id) : null });
 
 /** Le dessin d'un véhicule ou de sa coque à un cap : son document SVG, et s'il se retourne. */
 export interface VueDuVehicule { svg: string; miroir: boolean }

@@ -27,7 +27,7 @@ const CAISSE: PropData = {
   volume: { capIdentite: 'S', primitives: [{ kind: 'box', center: { xM: 0, yM: 0, hM: 0.5 }, size: { xM: 1, yM: 1, hM: 1 }, material: 'bois-chene' }] },
 };
 const faces: FaceEnVue[] = buildPropVolumes(CAISSE, { ancre: { x: 0, y: 0 }, facing: 'S', baseHeightM: 0 }, 2)
-  .map((f) => ({ sommets: f.poly.map((p) => [p.x, p.y, p.h]), couleur: '#806040' }));
+  .map((f) => ({ sommets: f.poly.map((p) => [p.x, p.y, p.h]), couleur: '#806040', mur: null }));
 
 /** Trois cases en rangée, à 0, 2 et 4 m, la caisse en volume sur la première, un décor sans volume sur la dernière. */
 const TERRAIN: TerrainEnVue = terrainDeTest({
