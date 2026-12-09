@@ -4650,6 +4650,10 @@ export const fr = {
   // ── #1318 V8c₅ — MANŒUVRE DE NAVIRE ratée (`noyau/shipManeuver.ts`, MDG 13).
   'shipManv.failLine': '{helmsman} rate la manœuvre de {ship} (DR {dr}) — le cap tient.',
   'shipManv.crewFallback': "L'équipage",
+  'shipManv.refusHorsDeLaZone': '{ship} ne passe pas : sa coque sortirait de la zone de jeu.',
+  'shipManv.refusEchouage': '{ship} ne passe pas : sa coque s’échouerait.',
+  'shipManv.refusOccupee': '{ship} ne passe pas : quelqu’un ou quelque chose est sur sa route.',
+  'shipManv.refusCollision': '{ship} ne vire pas : un autre navire est sur sa route.',
 
   // ── #1318 V8c₅ — IVRESSE (`engine/drunkenness.ts`, `drunk.*`, LDB 09 l.471-487).
   'drunk.failedTest': '{name} : {n} échec(s) à l’alcool, {malus} aux CC, CT, Ag, Dex et Int.',
@@ -4842,7 +4846,6 @@ export const fr = {
   'agate.noTeamToAid': 'aucune équipe à aider',
   'agate.notMounted': 'pas en selle',
   'agate.noPosteManned': 'ne sert aucune pièce',
-  'agate.navireAncre': 'Les ponts de ce navire font partie de la carte de combat.',
   'agate.notAtHelm': 'ni navire ni à la barre',
   'agate.notAVehicle': 'pas un véhicule',
   'agate.notRoundStart': 'hors de la pause de début de Round',

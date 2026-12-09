@@ -16,6 +16,7 @@ import { tileKey, type Pt } from './monde/path';
 import { type Scene } from './monde/scene';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { posteDeLaBataille, translaterFormation } from './monde/shipPostes';
+import { decalage } from './translationDeLaScene';
 import { pushCrewOk, pushEligible, pushReachable } from './siegePush';
 import { nomDe } from '../engine/nom';
 
@@ -42,7 +43,7 @@ export function executerPoussee(get: Get, set: Set, active: Combatant, to: Pt): 
   if (!plan || !plan.reachable.has(tileKey(to.x, to.y, to.z))) return false;
   const snapshot = (battle.movementUsed ?? 0) === 0 ? captureMoveSnapshot(battle, get().facing) : battle.moveSnapshot ?? null;
   const delta = { x: to.x - plan.origin.x, y: to.y - plan.origin.y };
-  const deplaces = translaterFormation(battle.combatants, scene, plan.hull, plan.poste.crewIds ?? [], delta);
+  const deplaces = translaterFormation(battle.combatants, scene, [plan.hull.id, ...plan.poste.crewIds ?? []], decalage(delta.x, delta.y));
   if (!deplaces) return false;
   for (const { mobile, depart } of deplaces) bus.emit(EVT.ANIM_MOVE, { id: mobile.id, path: [depart, { ...mobile.pos! }] });
   const servants = (plan.poste.crewIds ?? []).flatMap((id) => {

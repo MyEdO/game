@@ -629,11 +629,12 @@ import {
   posteDeLaBataille,
 } from './monde/shipPostes';
 import { isVehicle, profilNavalDe, estNavire } from '../engine/coque';
+import { ETATS_HORS_DE_COMBAT } from '../engine/etatsHorsDeCombat';
 import { targetArc, headingToBear } from './monde/fireArc';
 import { avecLesCapsDuGeste } from './orientation';
 import { capEnCombat } from './planDeNavire';
 import { bearingPostes, mostArmedSide } from './monde/shipBattery';
-import { maneuverShip } from './shipManeuver';
+import { maneuverShip, viragesAdmis } from './shipManeuver';
 import { crewedFireWeapon } from '../engine/crewedWeapon';
 import { warMachineFireWeapon, warMachineCrewRequired } from '../engine/warMachineCrew';
 import { meleeWarMachineHullOf, pushCrewOk } from './siegePush';
@@ -8198,10 +8199,12 @@ export function finalizeBattle(get: Get, set: SetFn): void {
     if (coqueDeTrajet) synchroniserLesEtatsNavals(coqueDeTrajet, hull, cat);
   }
   // Réconciliation de la scène : tout combattant ISSU d'une entité de scène (identité unifiée,
-  // Combatant.id === SceneEntity.id) et hors d'action quitte la scène. Victoire → les ennemis sont tous
-  // hors d'action = retirés ; défaite → ennemis vivants = conservés ; les héros du groupe ne sont jamais
-  // des entités de scène (jamais touchés).
-  const fallen = battle.combatants.filter((c) => entIds.has(c.id) && isOutOfAction(c, cat)).map((c) => c.id);
+  // Combatant.id === SceneEntity.id) et hors d'action quitte la scène, un navire seulement s'il a sombré : pris ou
+  // rendu, il reste à flot avec ses ponts (MDG 13 l.674 ; #6523). Les héros du groupe ne sont jamais des entités de
+  // scène (jamais touchés).
+  const quitteLaScene = (c: Combatant) =>
+    estNavire(c, cat) ? c.dead === true || hasCondition(c, ETATS_HORS_DE_COMBAT.vehicule, cat) : isOutOfAction(c, cat);
+  const fallen = battle.combatants.filter((c) => entIds.has(c.id) && quitteLaScene(c)).map((c) => c.id);
   if (fallen.length) removeEntities(get, set, fallen);
 }
 
@@ -9748,12 +9751,12 @@ function aiSelectLoadout(scene: Scene | null, set: SetFn, enemy: Combatant, batt
 }
 
 // ── IA DE COQUE (couche MER, navire-unité — MDG 13-14) ─────────────────────────────────────────────
-/** Cap le plus court (crans signés d'octant) de `from` vers `to`, BORNÉ à ±2 (90°/manœuvre — RAW-sober : un navire
- *  ne pivote pas de 180° en un seul Test). PUR. */
-function shipTurnToward(from: Dir8, to: Dir8): number {
+/** Le virage admis (`viragesAdmis`, crans signés d'octant) qui rapproche le plus le cap `from` de `to` par le plus
+ *  court, le plus franc à égalité. PUR. */
+function shipTurnToward(admis: readonly number[], from: Dir8, to: Dir8): number {
   const d = (DIR8_ORDER.indexOf(to) - DIR8_ORDER.indexOf(from) + 8) % 8; // 0..7
   const signed = d <= 4 ? d : d - 8; // −3..4
-  return Math.max(-2, Math.min(2, signed));
+  return admis.reduce((a, b) => (Math.abs(b - signed) < Math.abs(a - signed) || (Math.abs(b - signed) === Math.abs(a - signed) && Math.abs(b) > Math.abs(a)) ? b : a));
 }
 
 /** Portée NUMÉRIQUE (m) d'une pièce (une portée `{bf}` — arme perso résolue au BF — n'a pas cours pour une pièce de
@@ -9804,7 +9807,7 @@ function runShipAI(get: Get, set: SetFn, ship: Combatant): void {
   const primary = mostArmedSide(ship);
   const inRange = shipMaxPosteRange(ship) > 0 && distMetres <= shipMaxPosteRange(ship);
   const desired = inRange && primary ? headingToBear(primary, bearing) : bearing;
-  maneuverShip(get, set, ship.id, shipTurnToward(heading, desired)); // vire (si Test réussi) + avance ; journalise
+  maneuverShip(get, set, ship.id, shipTurnToward(viragesAdmis(scene, ship.id, get().catalogue), heading, desired)); // vire (si Test réussi) + avance ; journalise
   endShipTurn(get, set, ship);
 }
 

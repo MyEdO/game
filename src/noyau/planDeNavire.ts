@@ -12,7 +12,7 @@
  * ses ponts (`coquesDeLaScene`), le repère du plan étant celui du modèle (`pontsDeLaFiche.ts`) ; l'occupant d'une
  * case que ce modèle rogne s'y tient au centre de son emprise libre (`stationsDuNavire`, #3767).
  */
-import type { NavalTraitRef } from '../engine/types';
+import type { Combatant, NavalTraitRef } from '../engine/types';
 import { aLEchelleDesPonts, estUnNavireAPonts, rectangleDesPonts, rectangleDesPontsPoses } from '../data/schemas/catalogue/poseDesPonts';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -23,11 +23,26 @@ import { CAP_IDENTITE_PROP } from '../data/schemas/props.types';
 import { DIR4_ORDER, rotateDir8, type Dir4, type Dir8 } from '../geometry/dir8';
 import { garanti } from '../lib/garanti';
 import type { Scene, SceneEffectZone, SceneEntity, WallSeg } from './monde/scene';
-import { edgeOf, heightAt, plancherPresent, porteAuteur, tileAt } from './monde/scene';
+import {
+  casesDeLArete,
+  collapsedTileKey,
+  dansLaZoneJouable,
+  edgeOf,
+  FABRIQUES_DE_CLE_D_ARETE,
+  heightAt,
+  plancherPresent,
+  porteAuteur,
+  tileAt,
+} from './monde/scene';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { edgeKey } from './monde/facades';
 import type { Pt } from './monde/path';
-import { coteDeLEmpreinte, estCoqueTerrestrePosee, propFootTiles } from './monde/footprint';
+import { coteDeLEmpreinte, entiteFootTiles, estCoqueTerrestrePosee, footprintN, footprintTiles, porteParLaScene } from './monde/footprint';
+import { casesTenues } from './monde/combatGeometry';
+import { tileKey } from './monde/path';
+import { estNavire } from '../engine/coque';
+import { sceneEntitySchema } from '../data/schemas/defs-scenes/scene';
+import { porterLesCases, type CarteDeCases } from './translationDeLaScene';
 import { estAbsent, terrainDeCoque } from './monde/terrain';
 import { vehiculeDuCombattant, type VehiculeDuCombattant } from './apparence/combattant';
 import { ficheDEntite } from './monde/sceneNpc';
@@ -75,11 +90,23 @@ function versLHote(cap: Dir4, w: number, h: number): (x: number, y: number) => P
   }
 }
 
-/** Le vecteur (x, y) du plan tourné comme `versLHote` en tourne les cases : un quart horaire par quart du cap. */
-function tournerLeVecteur(cap: Dir4, v: { x: number; y: number }): { x: number; y: number } {
+/** Le vecteur (x, y) tourné de `quarts` quarts de tour horaires, comme `versLHote` tourne les cases d'un plan. */
+function tourner(quarts: number, v: { x: number; y: number }): { x: number; y: number } {
   let { x, y } = v;
-  for (let q = 0; q < QUARTS[cap]; q++) [x, y] = [0 - y, x]; // `0 - y` : jamais de zéro négatif dans la donnée
+  for (let q = 0; q < quarts; q++) [x, y] = [0 - y, x]; // `0 - y` : jamais de zéro négatif dans la donnée
   return { x, y };
+}
+
+/** L'entité `e` portée par `carte`, un déplacement rigide de `quarts` quarts de tour horaires : ses cases posées
+ *  (`porterLesCases`), son ancre au coin nord-ouest de ses cases portées, son cap et son calage tournés avec elle. */
+export function porterLEntite(e: SceneEntity, carte: CarteDeCases, quarts: number, mpt: number, cat: Catalogue): SceneEntity {
+  const cases = entiteFootTiles(e, mpt, cat).map(carte);
+  return {
+    ...porterLesCases(sceneEntitySchema, e, carte),
+    pos: { x: Math.min(...cases.map((c) => c.x)), y: Math.min(...cases.map((c) => c.y)) },
+    facing: rotateDir8(e.facing ?? CAP_IDENTITE_PROP, 2 * quarts),
+    ...(e.calage ? { calage: tourner(quarts, e.calage) } : {}),
+  };
 }
 
 /** Une pose associe l'entité et ses Améliorations à son rectangle de flottaison et à son pont le plus bas. */
@@ -90,12 +117,15 @@ interface PoseDeNavire extends NonNullable<ReturnType<typeof rectangleDesPonts>>
   z: number;
 }
 
+/** L'entité `ent` est-elle un navire à ponts (`estUnNavireAPonts`), dont la pose dérive les ponts d'une scène ? */
+export const estEntiteDeNavire = (ent: SceneEntity, cat: Catalogue): boolean =>
+  ent.kind === 'personnage' && estUnNavireAPonts(ent.vehicule?.id, cat);
+
 /** La pose effective d'un navire à ponts, contenue dans la carte. */
 function poseDe(scene: Pick<Scene, 'metresPerTile' | 'dimensions'>, ent: SceneEntity, cat: Catalogue): PoseDeNavire | null {
-  const ref = ent.kind === 'personnage' ? ent.vehicule?.id : undefined;
-  if (ref === undefined || !estUnNavireAPonts(ref, cat)) return null;
+  if (!estEntiteDeNavire(ent, cat) || !ent.vehicule) return null;
   const rectangle = rectangleDesPontsPoses(scene, ent, cat);
-  return rectangle && { ...rectangle, id: ent.id, ref, upgrades: ent.upgrades ?? [], z: ent.z ?? 0 };
+  return rectangle && { ...rectangle, id: ent.id, ref: ent.vehicule.id, upgrades: ent.upgrades ?? [], z: ent.z ?? 0 };
 }
 
 type SceneDesNavires = Pick<Scene, 'entities' | 'metresPerTile' | 'dimensions'>;
@@ -144,10 +174,6 @@ function versLaScene(navire: Pick<Scene, 'dimensions'>, pose: PoseDeNavire): (x:
   };
 }
 
-/** Les deux cases qu'une arête canonique sépare. */
-const casesDeLArete = (w: WallSeg): [Pt, Pt] =>
-  w.side === 'N' ? [{ x: w.x, y: w.y }, { x: w.x, y: w.y - 1 }] : [{ x: w.x, y: w.y }, { x: w.x + 1, y: w.y }];
-
 /** Les champs d'une arête au-delà de sa place. */
 function champsDeLArete(w: WallSeg): Partial<WallSeg> {
   const { x: _x, y: _y, side: _side, z: _z, ...champs } = w;
@@ -170,7 +196,7 @@ function emprise(navire: Scene, pose: PoseDeNavire, cat: Catalogue): { cases: (P
     estAbsent(tileAt(navire, x, y, z), cat) && heightAt(navire, x, y, z) !== 0 ? [{ ...vers(x, y), z: z0 + z, hauteur: heightAt(navire, x, y, z) }] : []);
   const aretes = (navire.walls ?? []).flatMap((arete) => {
     if (arete.side !== 'N' && arete.side !== 'E') return [];
-    const [a, b] = casesDeLArete(arete).map((c) => vers(c.x, c.y));
+    const [a, b] = casesDeLArete(arete.x, arete.y, arete.side).map((c) => vers(c.x, c.y));
     return [{ arete, place: { ...edgeOf(a.x, a.y, b.x, b.y)!, z: z0 + (arete.z ?? 0) } }];
   });
   return { cases, sols, aretes };
@@ -224,20 +250,13 @@ function poserLeNavire(hote: Scene, navire: Scene, pose: PoseDeNavire, cat: Cata
       z: z0 + (zone.z ?? 0),
     };
   });
-  // Un décor garde son emprise : son ancre est le coin nord-ouest de ses cases tournées ; son calage tourne avec le
-  // pont (le coffre reste contre la même cloison) et son appui prend le préfixe de la pose.
-  const decors: SceneEntity[] = (navire.entities ?? []).map((e) => {
-    const cases = propFootTiles(e.decor?.id, e.pos, e.facing, sceneMetresPerTile(navire)).map((c) => vers(c.x, c.y));
-    return {
-      ...e,
-      id: `${pose.id}-${e.id}`,
-      pos: { x: Math.min(...cases.map((c) => c.x)), y: Math.min(...cases.map((c) => c.y)) },
-      z: z0 + (e.z ?? 0),
-      facing: rotateDir8(e.facing ?? CAP_IDENTITE_PROP, 2 * QUARTS[pose.cap]),
-      ...(e.calage ? { calage: tournerLeVecteur(pose.cap, e.calage) } : {}),
-      ...(e.sur ? { sur: `${pose.id}-${e.sur}` } : {}),
-    };
-  });
+  // Un décor est porté par la pose (`porterLEntite`) ; son appui prend le préfixe de la pose.
+  const decors: SceneEntity[] = (navire.entities ?? []).map((e) => ({
+    ...porterLEntite(e, (c) => vers(c.x, c.y), QUARTS[pose.cap], sceneMetresPerTile(navire), cat),
+    id: `${pose.id}-${e.id}`,
+    z: z0 + (e.z ?? 0),
+    ...(e.sur ? { sur: `${pose.id}-${e.sur}` } : {}),
+  }));
   const remplaces = (ids: { id: string }[]) => new Set(ids.map((e) => e.id));
   const [idsDesPieces, idsDesDecors] = [remplaces(pieces), remplaces(decors)];
   return {
@@ -360,4 +379,94 @@ export function stationsDuNavire(scene: Scene, id: string, emprises: EmprisesDes
     const [x, y, z] = cle.split(',').map(Number);
     return { ...vers(x, y), z: pose.z + z, point: vers((x0 + x1 - 1) / 2, (y0 + y1 - 1) / 2) };
   });
+}
+
+/** Une pose demandée d'un navire à ponts : la case d'ancrage de son entité et son cap. */
+export interface PoseDemandee {
+  pos: Pt;
+  facing: SceneEntity['facing'];
+}
+
+/** Le déplacement d'un navire posé : `carte` porte chaque case de la scène comme le navire porte ses ponts, de
+ *  `quarts` quarts de tour horaires ; `bord`, les cases de ses ponts au départ (clés `x,y,z`) ; `cles`, chaque clé
+ *  de flag d'une case ou d'une arête de ses ponts au départ (`collapsedTileKey`, `FABRIQUES_DE_CLE_D_ARETE`) vers
+ *  celle de sa place à l'arrivée. */
+export interface DeplacementDuNavire {
+  carte: CarteDeCases;
+  quarts: number;
+  bord: ReadonlySet<string>;
+  cles: ReadonlyMap<string, string>;
+}
+
+/** Le déplacement du navire `id` de `scene` vers la pose `vers`, `null` s'il n'y est pas posé ou si ses ponts n'y
+ *  tiennent pas dans la carte. PUR. */
+export function deplacementDuNavire(scene: SceneDesNavires, id: string, vers: PoseDemandee, cat: Catalogue = catalogueDuProcessus()): DeplacementDuNavire | null {
+  const depart = naviresPoses(scene, cat).find((n) => n.pose.id === id);
+  const ent = scene.entities.find((e) => e.id === id);
+  const arrivee = ent && poseDe(scene, { ...ent, ...vers }, cat);
+  if (!depart || !arrivee) return null;
+  const { navire, pose } = depart;
+  const [a, b] = [versLaScene(navire, pose)(0, 0), versLaScene(navire, arrivee)(0, 0)];
+  const quarts = (QUARTS[arrivee.cap] - QUARTS[pose.cap] + 4) % 4;
+  const carte: CarteDeCases = (p) => {
+    const v = tourner(quarts, { x: p.x - a.x, y: p.y - a.y });
+    return { x: b.x + v.x, y: b.y + v.y };
+  };
+  const { cases, aretes } = emprise(navire, pose, cat);
+  const cles = new Map<string, string>();
+  for (const c of cases) {
+    const p = carte(c);
+    cles.set(collapsedTileKey(c.x, c.y, c.z), collapsedTileKey(p.x, p.y, c.z));
+  }
+  for (const { place } of aretes) {
+    const [p, q] = casesDeLArete(place.x, place.y, place.side).map(carte);
+    const arete = garanti(edgeOf(p.x, p.y, q.x, q.y), id, 'arête portée');
+    for (const cle of FABRIQUES_DE_CLE_D_ARETE) cles.set(cle(place.x, place.y, place.side, place.z), cle(arete.x, arete.y, arete.side, place.z));
+  }
+  return { carte, quarts, bord: new Set(cases.map((c) => `${c.x},${c.y},${c.z}`)), cles };
+}
+
+/** Pourquoi le navire posé `id` ne prend pas la pose demandée : ses ponts ou sa flottaison sortent de la zone jouable
+ *  (`horsDeLaZone`) ; sa flottaison touche un autre navire posé ou une coque en jeton (`collision`, la `victime` à la
+ *  case `contact`), une case de la scène auteur `auteur` d'un autre terrain que celui sous sa flottaison courante
+ *  (`echouage`), ou la case d'un combattant ou d'un décor qui ne sont pas à son bord (`occupee`). */
+export type RefusDePose =
+  | { kind: 'horsDeLaZone' | 'echouage' | 'occupee' }
+  | { kind: 'collision'; victime: string; contact: Pt };
+
+/** Le refus de la pose `vers` du navire posé `id` de `courante` parmi `combatants` (`RefusDePose`), `null` si elle
+ *  est libre. PUR. */
+export function refusDeLaPose(courante: Scene, auteur: Scene, id: string, vers: PoseDemandee, combatants: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): RefusDePose | null {
+  const ent = garanti(courante.entities.find((e) => e.id === id), id, 'entité du navire');
+  const pose = poseDe(courante, { ...ent, ...vers }, cat);
+  const cases = pose ? casesDeFlottaison(pose, pose.z) : [];
+  if (!pose || cases.some((c) => !dansLaZoneJouable(courante, c.x, c.y))) return { kind: 'horsDeLaZone' };
+  const { cases: ponts, flottaison } = provenanceDesNavires(courante, cat);
+  const coques = combatants.filter((c) => c.id !== id && c.pos && estNavire(c, cat) && !porteParLaScene(c, cat));
+  for (const c of cases) {
+    const autre = flottaison.get(`${c.x},${c.y},${pose.z}`);
+    const coque = coques.find((h) => (h.pos!.z ?? 0) === pose.z && footprintTiles(h.pos!, footprintN(h, cat)).some((t) => t.x === c.x && t.y === c.y));
+    const victime = autre !== undefined && autre !== id ? autre : coque?.id;
+    if (victime !== undefined) return { kind: 'collision', victime, contact: { x: c.x, y: c.y } };
+  }
+  const terrainAuteur = (x: number, y: number, z: number) => tileAt(auteur, x, y, z, cat);
+  const element = new Set([...flottaison].filter(([, n]) => n === id).map(([cle]) => terrainAuteur(...(cle.split(',').map(Number) as [number, number, number]))));
+  if (cases.some((c) => !element.has(terrainAuteur(c.x, c.y, pose.z)))) return { kind: 'echouage' };
+  const aBord = (p: Pt, z = 0) => ponts.get(`${p.x},${p.y},${z}`) === id;
+  const tenues = casesTenues(combatants, (c) => !aBord(c.pos!, c.pos!.z) && !estNavire(c, cat));
+  const mpt = sceneMetresPerTile(courante);
+  const decors = new Set(courante.entities.filter((e) => e.kind === 'prop' && (e.z ?? 0) === pose.z && !aBord(e.pos, e.z))
+    .flatMap((e) => entiteFootTiles(e, mpt, cat)).map((t) => tileKey(t.x, t.y, pose.z)));
+  return cases.some((c) => tenues.has(tileKey(c.x, c.y, pose.z)) || decors.has(tileKey(c.x, c.y, pose.z))) ? { kind: 'occupee' } : null;
+}
+
+/** La zone frappée par une collision reçue en la case `contact` de la flottaison du navire posé `id` de `scene`.
+ *  MDG 13 l.456-457 ; maison #6523. PUR. */
+export function zoneFrappee(scene: SceneDesNavires, id: string, contact: Pt, cat: Catalogue = catalogueDuProcessus()): 'milieu' | 'poupe' | undefined {
+  const pose = posesParId(scene, cat).get(id);
+  if (!pose) return undefined;
+  const longueur = pose.cap === 'N' || pose.cap === 'S' ? pose.h : pose.w;
+  const i = casesDeFlottaison(pose, pose.z).findIndex((c) => c.x === contact.x && c.y === contact.y);
+  if (i < 0) return undefined;
+  return (['milieu', 'poupe'] as const)[Math.floor((3 * (i % longueur)) / longueur) - 1];
 }
