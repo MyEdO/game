@@ -16,7 +16,19 @@ import type {
 } from './pendings';
 import { fleeBackstab, fleeTouche } from './pendings';
 import { attackTestOf, defenseTestOf, sommeDesModificateursDR, type AttackResult, type RollBreakdown } from '../engine/combat';
-import type { BodyShape, CauseDuDeces, CharKey, Combatant, ConditionId, Difficulty, HitLocation, LigneDeDR, ModLine, RaisonDuRetrait, Weapon } from '../engine/types';
+import type {
+  BodyShape,
+  CauseDuDeces,
+  CharKey,
+  Combatant,
+  ConditionId,
+  Difficulty,
+  HitLocation,
+  LigneDeDR,
+  ModLine,
+  RaisonDuRetrait,
+  Weapon,
+} from '../engine/types';
 import { CHAR_LABELS } from '../engine/types';
 import type { Status } from '../engine/money';
 import type { TestNomme } from '../engine/reglesChiffrees';

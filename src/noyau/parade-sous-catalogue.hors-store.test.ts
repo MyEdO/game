@@ -198,12 +198,11 @@ describe('Parade sous le catalogue de sa partie', () => {
   it('lit la rangée chiffrée et la capacité du talent Ambidextre dans le catalogue passé', () => {
     const { B, documents, arme } = cataloguesDeParade();
     const fiche = entreeDe('regles', 'main-secondaire', B)!;
-    const rangee = fiche.rangees!.find((r) => r.id === 'main-secondaire')!;
     const catChiffre = catalogueDeTest({
       ...documents,
       'regles.json': collectionDuCatalogue('regles', B).map((def) =>
         def.id === fiche.id
-          ? { ...fiche, rangees: [{ id: rangee.id, label: rangee.label, famille: rangee.famille, valeur: -15 }] }
+          ? { ...fiche, rangees: fiche.rangees!.map((r) => r.id === 'parade-main-secondaire' ? { id: r.id, label: r.label, famille: r.famille, valeur: -15 } : r) }
           : def),
     });
     const repli = catalogueDeTest({

@@ -24,7 +24,16 @@ import { mountedDodgeMods } from './mount';
 import { bouclierDuBinomeEnJeu } from './combat/surnombre';
 import { avantageDiffere } from './combat/advantagePool';
 import type { FaitApplique } from '../engine/faits';
-import { LOCALISATIONS_DE_COUP, montantAffiche, type Combatant, type Difficulty, type HitLocation, type LigneDeDR, type ModLine, type Weapon } from '../engine/types';
+import {
+  LOCALISATIONS_DE_COUP,
+  montantAffiche,
+  type Combatant,
+  type Difficulty,
+  type HitLocation,
+  type LigneDeDR,
+  type ModLine,
+  type Weapon,
+} from '../engine/types';
 import type { RollBreakdown } from '../engine/combat';
 import {
   crowdMod,

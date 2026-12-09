@@ -878,7 +878,7 @@ describe('Visibilité maritime du tir joué (MDG 13 l.234-243)', () => {
     const degage = ouvrir(seuil + 1, plan('degage'));
     expect(degage.tombe.modsDR).toBeUndefined();
     const distant = ouvrir(seuil + 1, plan(id));
-    const ligne = [expect.objectContaining({ label: libelle, value: malus })];
+    const ligne = [expect.objectContaining({ label: libelle, dr: malus })];
     expect(distant.attente?.modsDR).toEqual(ligne);
     expect(distant.tombe.modsDR).toEqual(ligne);
     expect(distant.attente?.target).toBe(degage.attente?.target);

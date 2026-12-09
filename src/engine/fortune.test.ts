@@ -13,11 +13,16 @@ import { faitsDe, type Applique } from './faits';
 import { getTestPolicy } from './testPolicy';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
+import { RANGEES_DE_REGLE } from './ruleRefs';
 
 const neutre = { minuscule: 0, tresPetite: 0, petite: 0, moyenne: 0, grande: 0, enorme: 0, monstrueuse: 0 };
 const CAT = catalogueDeTest({
   ...LIVRE_D_INCANTATION,
   'sizes.json': { id: 'sizes', type: 'sizes', label: 'Tailles du tir', cranCRB: neutre, shipboardEnc: neutre, footprintSide: { ...neutre, moyenne: 1 } },
+  'regles.json': [...LIVRE_D_INCANTATION['regles.json'], {
+    id: 'taille-cible-au-tir', type: 'regles', label: 'Taille de la cible au tir', desc: '', source: { book: 'livre-de-base', page: 162 },
+    rangees: RANGEES_DE_REGLE['taille-cible-au-tir'].map((id) => ({ id, label: id, valeur: 0, famille: 'circonstance' as const })),
+  }],
   'reglesOptionnelles.json': [
     ...LIVRE_D_INCANTATION['reglesOptionnelles.json'],
     { id: 'combat-plafond-bonus-difficulte', type: 'reglesOptionnelles', label: 'Plafond des bonus de Difficulté',

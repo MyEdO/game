@@ -143,29 +143,29 @@ describe('combineMods — plafonds de Difficulté réglables (LDB 14 l.95, règl
 describe("weaponReachPenalty — Longueur d'arme (LDB 62 l.172, règle optionnelle)", () => {
   const w = (reach: string | null) => ({ type: 'melee', reach }) as unknown as Weapon;
   it('off (défaut) : aucun malus de longueur', () => {
-    expect(weaponReachPenalty(w('Très courte'), w('Longue'), cat)).toBe(0);
+    expect(weaponReachPenalty(w('Très courte'), w('Longue'), cat)).toBeNull();
   });
   it('on : arme adverse PLUS LONGUE → −10 pour la toucher', () => {
     const cat = sousRegles({ 'combat-longueur-arme': true });
-    expect(weaponReachPenalty(w('Très courte'), w('Longue'), cat)).toBe(-10);
+    expect(weaponReachPenalty(w('Très courte'), w('Longue'), cat)).toMatchObject({ value: -10, ref: refDeRegle('allonge-longueur-d-arme') });
   });
   it('on : mon arme plus longue ou égale → pas de malus ; adversaire mains nues → pas de malus', () => {
     const cat = sousRegles({ 'combat-longueur-arme': true });
-    expect(weaponReachPenalty(w('Longue'), w('Très courte'), cat)).toBe(0);
-    expect(weaponReachPenalty(w('Moyenne'), w('Moyenne'), cat)).toBe(0);
-    expect(weaponReachPenalty(w('Moyenne'), undefined, cat)).toBe(0);
+    expect(weaponReachPenalty(w('Longue'), w('Très courte'), cat)).toBeNull();
+    expect(weaponReachPenalty(w('Moyenne'), w('Moyenne'), cat)).toBeNull();
+    expect(weaponReachPenalty(w('Moyenne'), undefined, cat)).toBeNull();
   });
   // LDB 62 l.172 compare deux LONGUEURS ; l.31 donne « Variable » à l'Arme improvisée, et l.156-164
   // n'échelonnent que les sept Allonges. Une longueur non ordonnable n'affirme donc rien.
   it('on : Allonge « Variable » (LDB 62 l.31) — aucune comparaison, dans les DEUX sens', () => {
     const cat = sousRegles({ 'combat-longueur-arme': true });
-    expect(weaponReachPenalty(w('Très courte'), w('Variable'), cat)).toBe(0);
-    expect(weaponReachPenalty(w('Variable'), w('Longue'), cat)).toBe(0);
+    expect(weaponReachPenalty(w('Très courte'), w('Variable'), cat)).toBeNull();
+    expect(weaponReachPenalty(w('Variable'), w('Longue'), cat)).toBeNull();
   });
   it('on : Allonge absente d’une arme de mêlée → aucune comparaison', () => {
     const cat = sousRegles({ 'combat-longueur-arme': true });
-    expect(weaponReachPenalty(w('Très courte'), w(null), cat)).toBe(0);
-    expect(weaponReachPenalty(w(null), w('Longue'), cat)).toBe(0);
+    expect(weaponReachPenalty(w('Très courte'), w(null), cat)).toBeNull();
+    expect(weaponReachPenalty(w(null), w('Longue'), cat)).toBeNull();
   });
 });
 
