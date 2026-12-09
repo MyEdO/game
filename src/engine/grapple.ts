@@ -16,6 +16,7 @@
  * État `grapplingWith` = relation SYMÉTRIQUE (les DEUX parties) — calque EXACT de `contactWith`
  * (engagement.ts). Tout vient de la Source (aucune invention). PUR.
  */
+import { elanDe } from './elan';
 import type { Combatant } from './types';
 import type { ModLine } from './combat';
 import { ligneDeRegle } from './reglesChiffrees';
@@ -74,6 +75,9 @@ export function membreDeLaPrise(holder: Combatant, foe: Combatant): string | und
 }
 
 
+/** `a` tient-il plus d'Avantage que `b`, son partenaire d'Empoignade. LDB 14 l.161, l.169 */
+export const dominePartenaireDEmpoignade = (a: Combatant, b: Combatant): boolean => elanDe(a) > elanDe(b);
+
 /**
  * Bonus de tiers (LDB 14 l.169) : un attaquant qui n'est PAS partie à l'Empoignade, selon que l'Empoigné
  * visé a l'Avantage le PLUS FAIBLE ou le plus IMPORTANT des deux. `partner` = l'AUTRE Empoigné (celui avec
@@ -86,7 +90,7 @@ export function grappleTierMod(
   attacker: Combatant, target: Combatant, partner: Combatant | undefined, cat: Catalogue = catalogueDuProcessus(),
 ): ModLine | null {
   if (!target.grapplingWith?.length || areGrappling(attacker, target) || !partner) return null;
-  const rangee = target.advantage <= partner.advantage ? 'avantage-le-plus-faible' : 'avantage-le-plus-fort';
+  const rangee = dominePartenaireDEmpoignade(target, partner) ? 'avantage-le-plus-fort' : 'avantage-le-plus-faible';
   return ligneDeRegle('empoignade', rangee, {}, cat);
 }
 

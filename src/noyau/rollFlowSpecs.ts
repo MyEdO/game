@@ -112,22 +112,20 @@ import { garanti } from '../lib/garanti';
 import { nomEnVue } from './visionDuGroupe';
 import {
   lancerLAttaque, lancerLIncantation, renoncerALIncantation, laisserPasserLeContreSort,
-  resolveAttack, attackWeaponOf, firedWeapon, effectiveSpellOf, disengageOutcome, castContextMods, counterspellDeclarePhase, counterspellRolls, counterspellSoutenu, counterspellSoutienFor, clearApproachMoves, overcastReset, surincantationDuMoteur, withPreRollFixedDie,
+  resolveAttack, feinteDuCoupEnAttente, attackWeaponOf, firedWeapon, effectiveSpellOf, disengageOutcome, castContextMods, counterspellDeclarePhase, counterspellRolls, counterspellSoutenu, counterspellSoutienFor, clearApproachMoves, overcastReset, surincantationDuMoteur, withPreRollFixedDie,
 } from './combatFlow';
 import {
   bestDefenseMode,
   rollManeuverAttacker,
   maneuverAttackerDifficulty,
   ligneDAttaquantDeManoeuvre,
-  distraireAttackValue,
-  distraireAttackBase,
-  ATHLETISME_DU_DISTRAIRE,
   refusDuPrixDeLEmpoignade,
 } from './combatManeuvers';
 import { bus, EVT } from './bus';
-import { campRestitue, campSpend } from './combat/advantagePool';
+import { campSpend, rendreLAttaqueAchetee } from './combat/advantagePool';
 import { attaqueDeCle } from '../engine/creatureAttacks';
 import { chargeDmgProxy, mountedDodgeMods } from './mount';
+import { ACROBATIES, testeDuDesengagement } from './combat/desengagement';
 import { type Scene } from './monde/scene';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { metresRetenus, phaseDeChute, rangeesDuesDeChute } from './fallMove';
@@ -149,6 +147,7 @@ import {
   hydrateAttackTR,
   sommeDesModificateursDR,
   type AttackResult,
+  substitutionJetee,
   type SubstitutionJetee,
 } from '../engine/combat';
 import { lignesDuTestRateALObjet } from '../engine/qualities/dispatch';
@@ -386,8 +385,7 @@ function forcedOpposedAtk(p: PendingDefense, def: TestResult): TestResult {
  *  `undefined` hors mode 'social'. Base = valeur de Test de la Compétence figée au choix
  *  (`substituteSkillId`, `skillBaseValue`) ; libellé = son nom d'affichage. */
 export function defenseSubOf(defender: Combatant, p: PendingDefense, cat: Catalogue = catalogueDuProcessus()): SubstitutionJetee | undefined {
-  if (p.mode !== 'social' || !p.substituteSkillId) return undefined;
-  return { base: skillBaseValue(defender, { skill: { id: p.substituteSkillId } }, cat), label: entreeDe('skills', p.substituteSkillId, cat)?.label ?? DEFENSE_LABEL_FALLBACK, skillId: p.substituteSkillId };
+  return p.mode === 'social' && p.substituteSkillId ? substitutionJetee(defender, p.substituteSkillId, cat) : undefined;
 }
 
 /** Ce que teste la défense de `defender` dans `p` : la Compétence substituée, sinon Parade ou Esquive (`defenseTestOf`,
@@ -403,7 +401,6 @@ function testeDeLAttaque(s: Jeu & Partial<CatalogueDeLaPartie>, p: PendingAttack
   const weapon = p.weapon ?? firedWeapon(objetDuNarratif(s.campaignNarratif, cat), s.scene, actor, target, p.weaponUid, s.battle?.combatants, p.harpoonRopeCut, undefined, cat);
   return attackTestOf(actor, weapon, weapon.type === 'distance' ? 'distance' : 'melee', { cat });
 }
-const DEFENSE_LABEL_FALLBACK = 'Intimidation';
 
 /** +DR d'un Test de Compétence/Caractéristique RÉUSSI (LDB 10) — règle UNIVERSELLE `talentTestSLBonus`
  *  (matcher STRUCTURÉ `test.matches`, par id ; son contexte `when` évalué sur l'état : Round de combat,
@@ -1124,7 +1121,7 @@ export const FLOWS = paresseux({
       }
       const battle = s.battle;
       if (!battle) return null;
-      const r = resolveAttack(get, actor, target, attackWeaponOf(objetDuNarratif(s.campaignNarratif, get().catalogue), s.scene, battle, actor, target, p, get().catalogue), p.location ?? undefined, p.fromCharge, p.dansLeTas, p.tirImmobile, p.withhold, p.siege);
+      const r = resolveAttack(get, actor, target, attackWeaponOf(objetDuNarratif(s.campaignNarratif, get().catalogue), s.scene, battle, actor, target, p, get().catalogue), p.location ?? undefined, p.fromCharge, p.dansLeTas, p.tirImmobile, p.withhold, p.siege, p.feinte ? feinteDuCoupEnAttente(s) : undefined);
       // MÊME gel que `jetLancer('attaque')` : l'OBJET arme réellement tiré (jamais l'uid, qui porte le choix du
       // joueur et discrimine l'attaque naturelle) — sans lui, toute re-dérivation re-passe par
       // `pickAttackWeaponList`, qui reprend la MÊLÉE dès qu'elle est à portée (`mount.ts`).
@@ -1174,7 +1171,7 @@ export const FLOWS = paresseux({
       // Prix de la déclaration payé et non joué (`coutPaye`) : rendu AVANT tout jet, quel que soit le geste.
       if (pa && !pa.result && pa.coutPaye) {
         const attacker = inBattleId(get().battle, pa.attackerId);
-        if (attacker) campRestitue(get, attacker, pa.coutPaye.advantage);
+        if (attacker) rendreLAttaqueAchetee(get, attacker, pa.coutPaye.advantage);
         const b = get().battle;
         if (b) set({ battle: { ...b, movementUsed: Math.max(0, (b.movementUsed ?? 0) - pa.coutPaye.movement) } });
       }
@@ -1861,7 +1858,7 @@ export const FLOWS = paresseux({
   }),
 
   /**
-   * Désengagement — Test opposé d'Esquive (LDB 15 l.43-68). Le JET INITIAL ouvre la phase (`ouvrirLeJet` :
+   * Désengagement — Test opposé d'Esquive, ou de Représentation (Acrobaties) (LDB 15 l.43-68 ; CRB 035 l.49). Le JET INITIAL ouvre la phase (`ouvrirLeJet` :
    * choice → esquive) ; le jet du foe (`p.atk`) reste figé.
    * Issue BINAIRE (success/tie/fail) → pas de choix du dé.
    */
@@ -1869,9 +1866,14 @@ export const FLOWS = paresseux({
     key: 'pendingDisengage',
     rolled: (p) => !!p.result,
     actorId: (p) => p.moverId,
-    rollActor: (s: Jeu & Partial<CatalogueDeLaPartie>, actor) =>
-      rollMeleeDefender(actor, 'esquive', battleRng(), mountedDodgeMods(actor), undefined, undefined, undefined, catalogueDu(s)),
-    teste: (actor, s) => designeGaranti(defenseTestOf(actor, 'esquive', undefined, undefined, catalogueDu(s)), actor.id),
+    // Esquive (`mountedDodgeMods`), ou Représentation (Acrobaties). LDB 15 l.49 ; CRB 035 l.49
+    rollActor: (s: Jeu & Partial<CatalogueDeLaPartie>, actor) => {
+      const cat = catalogueDu(s);
+      if (!s.pendingDisengage?.parAcrobaties) return rollMeleeDefender(actor, 'esquive', battleRng(), mountedDodgeMods(actor), undefined, undefined, undefined, cat);
+      const sujet = { skill: ACROBATIES };
+      return { ...rollTest({ porteur: actor.id, teste: sujet }, testValue(actor, sujet, undefined, cat), 'intermediaire', battleRng(), 0, undefined, cat), base: skillBaseValue(actor, sujet, cat) };
+    },
+    teste: (actor, s) => designeGaranti(testeDuDesengagement(actor, !!s.pendingDisengage?.parAcrobaties, catalogueDu(s)), actor.id),
     actorTR: (p) => p.def, putActorTR: (tr) => ({ def: tr }),
     foeTR: (p) => p.atk, // jet du foe FIGÉ (LDB 15 l.43-68)
     // « Esquiver » : au menu seulement, option fermée par `refusDEsquiveDeDesengagement`.
@@ -2042,22 +2044,22 @@ export const FLOWS = paresseux({
   }),
 
   /**
-   * Distraire (LDB 10 l.364 / AA 13 l.51) : Mouvement, Test OPPOSÉ Athlétisme (mover) vs Calme (foe).
-   * CALQUE EXACT du Désengagement/Au Contact : le jet de Calme du foe (`p.defRoll`) reste FIGÉ ; seul le
-   * jet d'Athlétisme du mover (`p.atk`) se (re)joue. Issue BINAIRE (success/tie/fail) → la Résilience fait
-   * simplement l'emporter. L'issue métier (`resolveDistraire` → `distractedRounds`) vit dans `jetValider('distraire')`.
+   * Distraire : Mouvement, Test OPPOSÉ du Test choisi du mover (`p.test`) contre celui du foe (`p.defRoll`, FIGÉ) ; seul
+   * le jet du mover (`p.atk`) se (re)joue. Issue BINAIRE (success/tie/fail) → la Résilience fait simplement l'emporter.
+   * L'issue métier (`resolveDistraire`) vit dans `jetValider('distraire')`. LDB 10 l.364 ; CRB 021 l.199 ; départage
+   * LDB 12 l.160.
    */
   distraire: () => opposedBinaryFlow<PendingDistraire>({
     key: 'pendingDistraire',
     actorId: (p) => p.moverId,
-    // LDB 10 l.364 ; départage LDB 12 l.160.
     rollActor: (s, actor) => {
       const cat = catalogueDu(s);
-      return { ...rollTest({ porteur: actor.id, teste: ATHLETISME_DU_DISTRAIRE }, distraireAttackValue(actor, cat), 'intermediaire', battleRng()), base: distraireAttackBase(actor, cat) };
+      const sujet = { skill: garanti(s.pendingDistraire, actor.id, 'Distraire en attente').test };
+      return { ...rollTest({ porteur: actor.id, teste: sujet }, testValue(actor, sujet, undefined, cat), 'intermediaire', battleRng()), base: skillBaseValue(actor, sujet, cat) };
     },
-    teste: () => ATHLETISME_DU_DISTRAIRE,
+    teste: (actor, s) => ({ skill: garanti(s.pendingDistraire, actor.id, 'Distraire en attente').test }),
     actorTR: (p) => p.atk, putActorTR: (tr) => ({ atk: tr }), // mover = « attaquant » : son jet = `p.atk`
-    foeTR: (p) => p.defRoll, // Calme du foe FIGÉ
+    foeTR: (p) => p.defRoll, // jet du foe FIGÉ
   }),
 
   /** Manœuvre de créature (Souffle/Vomi/Langue/Regard/Étreinte — LDB 85) qu'un héros active. Le jet

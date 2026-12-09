@@ -10,6 +10,7 @@
  * Pur : `chooseEnemyAction` est déterministe — on donne des Caractéristiques RÉELLES pour que les
  * espérances de dégâts (`expectedDamage`) soient chiffrables (≠ tests à `{} as never` qui restent neutres).
  */
+import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { chooseEnemyAction, type EnemyAction, type EnemyTurnInput, type CastableSpell } from './ai';
 import { emptyScene } from './scene';
@@ -30,7 +31,7 @@ function mk(id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number },
   return blessuresSurLeProfil({
     id, label: id, kind, pos,
     wounds: blessuresDeBase(12), weapons: [MELEE],
-    characteristics: { ...CHARS }, advantage: 0, conditions: [], armour: { ...ARMOUR },
+    characteristics: { ...CHARS }, advantage: elanFixe(0), conditions: [], armour: { ...ARMOUR },
     skills: [], talents: [], movement: 4,
     ...opts,
   }) as Combatant;

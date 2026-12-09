@@ -5,7 +5,8 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { matiereDuGroupe } from '../data/schemas/catalogue/objets';
 import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
-import { paNette, piecesPorteesA } from './items';
+import { bouclierTenu, paNette, piecesPorteesA } from './items';
+import { protectriceAP } from './qualities/dispatch';
 import { LOCALISATIONS_DE_COUP } from './localisations';
 export type { ArmourBypass };
 
@@ -27,6 +28,12 @@ export function sourcesDArmureA(c: Combatant, loc: HitLocation, cat: Catalogue =
   }));
   const trait = sourceDuTraitA(c, loc, cat);
   return trait ? [...pieces, trait] : pieces;
+}
+
+/** Les PA de la qualité Protectrice du bouclier que tient `c`, 0 sans bouclier tenu. CRB 021 l.592 */
+export function paDuBouclier(c: Pick<Combatant, 'weapons'>, cat: Catalogue = catalogueDuProcessus()): number {
+  const bouclier = bouclierTenu(c);
+  return bouclier ? protectriceAP(bouclier, undefined, cat) : 0;
 }
 
 /** Les PA PORTÉS par `c`, sommés sur ses Localisations : ceux de `armourPhysiqueAt` hors l'armure du Trait qui n'est pas

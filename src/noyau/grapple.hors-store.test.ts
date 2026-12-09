@@ -1,3 +1,4 @@
+import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -112,7 +113,7 @@ describe('Empoignade — store + funnel (LDB 14 l.159/161/169)', () => {
     const h = live(H.id), e = live(E.id);
     setGrapple(h, e);
     addCondition(h, COND.empetre, 1); // (met l'Avantage à 0)
-    h.advantage = 2; e.advantage = 0; // Avantage strictement supérieur
+    poserLElan(h, 2); poserLElan(e, 0); // Avantage strictement supérieur
     banc.getState().ouvrirLEmpoignade(E.id);
     const pd = banc.getState().pendingGrapple!;
     expect(pd.canBreak).toBe(true);
@@ -130,7 +131,7 @@ describe('Empoignade — store + funnel (LDB 14 l.159/161/169)', () => {
     activate(H, E);
     const h = live(H.id), e = live(E.id);
     setGrapple(h, e);
-    h.advantage = 0; e.advantage = 2;
+    poserLElan(h, 0); poserLElan(e, 2);
     banc.getState().ouvrirLEmpoignade(E.id);
     const pd = banc.getState().pendingGrapple!;
     expect(pd.canBreak).toBeFalsy();
@@ -230,7 +231,7 @@ describe('Empoignade — store + funnel (LDB 14 l.159/161/169)', () => {
     activate(H, E);
     const h = live(H.id), e = live(E.id);
     setGrapple(h, e);
-    e.advantage = 1;
+    poserLElan(e, 1);
     banc.getState().ouvrirLEmpoignade(E.id);
     const pd = banc.getState().pendingGrapple!;
     banc.setState({ pendingGrapple: { ...pd, def: pd.atk, result: 'echec' } });

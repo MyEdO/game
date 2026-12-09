@@ -29,7 +29,7 @@ import { miscastDie, miscastRowAt } from '../engine/miscast';
 import { deDuVoyageRapide, resolveFastVoyage } from '../engine/seaVoyage';
 import { makeRNG, type DiceSpec } from '../engine/dice';
 import { deSelonLaPlage } from '../engine/dice.testkit';
-import { scatter } from '../engine/scatter';
+import { deDeDispersion, scatter } from '../engine/scatter';
 import { sizeRangedMod } from '../engine/size';
 import { tirerLaReactionAuStatut, tirerLeCapricieux } from '../engine/social';
 import { auChemin } from '../lib/objet.mjs';
@@ -421,11 +421,9 @@ describe('enregistrerEntree — les tables tirées s’éditent et le lecteur su
     const rangees = datasetArray('dispersion');
     setDataset('dispersion', rangees.filter((r) => r.max <= 8));
     expect(confirmee(enregistrer('dispersion', rangees[0], 0, [{ ancetre: ancetreDeSonDe('dispersion', bibliothequeDe(catalogueDuProcessus()))!, champ: 'die', valeur: { n: 1, sides: 8 } }])).ok).toBe(true);
-    const plages: number[] = [];
-    const de = deSelonLaPlage((_min, max) => { plages.push(max); return max; });
-    // Face 8 du d8 = (+1, +1) ; 2d10 = 20 m, demi-distance 20 m → 10 tuiles.
-    expect(scatter({ x: 0, y: 0 }, { x: 20, y: 20 }, de, 2, undefined)).toEqual({ x: 30, y: 30 });
-    expect(plages[0]).toBe(8);
+    expect(deDeDispersion()).toMatchObject({ n: 1, sides: 8 });
+    // Face 8 du d8 = (+1, +1) ; 20 m → 10 tuiles.
+    expect(scatter({ x: 0, y: 0 }, { x: 20, y: 20 }, 8, 20, 2, undefined)).toEqual({ x: 30, y: 30 });
   });
 
   it('Capricieux et Réaction au Statut : le dé édité est celui que tire le lecteur', () => {

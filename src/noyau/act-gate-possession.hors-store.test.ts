@@ -9,6 +9,7 @@
  * En SOLO les deux prédicats coïncident (`ownsLocal` vrai pour tous) — d'où le harnais à deux
  * sièges de `roll-seam-socle.hors-store.test.ts` (#1262 B7) : sans lui la régression est invisible.
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { initialNet, type BattleState } from './etat';
@@ -36,7 +37,7 @@ const mk = (id: string, over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
     id, name: id, label: id, kind: 'heros', characteristics: { ...chars },
     conditions: [], engagedWith: [], skills: [], talents: [], weapons: [],
-    advantage: 0, size: 'moyenne', pos: { x: 0, y: 0 }, wounds: blessuresDeBase(12),
+    advantage: elanFixe(0), size: 'moyenne', pos: { x: 0, y: 0 }, wounds: blessuresDeBase(12),
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4,
     activeEffects: [{ label: 'Racine de mandragore', testDAgir: { characteristic: 'force-mentale' } }],
     ...over,

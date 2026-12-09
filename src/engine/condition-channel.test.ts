@@ -3,6 +3,7 @@
  * keyé par l'id de l'État, avec la variation de pions RÉELLEMENT appliquée — jamais par son libellé, jamais
  * pour un retrait qui n'a pas eu lieu.
  */
+import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Combatant } from './types';
@@ -26,7 +27,7 @@ function hero(p: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
     id: 'h', label: 'Cobaye', kind: 'heros',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 35 },
-    wounds: blessuresDeBase(12), advantage: 0, conditions: [], movement: 4,
+    wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [], talents: [], items: [], diseases: [],
     ...p,

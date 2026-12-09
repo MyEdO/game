@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
@@ -30,7 +31,7 @@ const CANCEL_FLAG = 'ghur-source-securisee';
 const guardian = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
   id: 'gardien', label: 'Prédateur sanglant', kind: 'ennemi', creatureId: GUARD_CREATURE, porteurDeFiche: { ref: GUARD_CREATURE },
   characteristics: { 'capacite-de-combat': 56, 'capacite-de-tir': 0, force: 75, endurance: 62, initiative: 45, agilite: 49, dexterite: 15, intelligence: 0, 'force-mentale': 0, sociabilite: 0 },
-  wounds: blessuresDeBase(104, 0), advantage: 0, conditions: [], skills: [], talents: [],
+  wounds: blessuresDeBase(104, 0), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
   traits: [{ id: 'gardien-eternel' }], weapons: [], armour: { corps: 0 }, pos: { x: 6, y: 6 }, dead: true,
   ...over,
 })) as unknown as Combatant;

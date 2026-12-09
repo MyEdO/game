@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { composer } from '../../data/schemas/catalogue/catalogue';
+import { idDeFixture } from '../../data/idDeFixture.testkit';
 import { file as fichierDesCompetences } from '../../data/schemas/defs/skills';
 import { file as fichierDesSorts } from '../../data/schemas/defs/spells';
 import { bookContents, labelIndex, reverseGroups, tokenizeLinks } from './relations';
@@ -142,5 +144,25 @@ describe('relations du Codex sous le couple bibliothèque et catalogue', () => {
     const texte = '— Texte sans vocabulaire.';
     expect(tokenizeLinks(texte, undefined, undefined, bibliotheque, cat)).toEqual([texte]);
     expect(tokenizeLinks('', undefined, undefined, bibliotheque, cat)).toEqual([]);
+  });
+
+  it('les inverses suivent l’entrée EFFECTIVE de l’auteur sous le cœur de la partie (#1816)', () => {
+    const source = { book: 'livre-de-test', page: 1 } as const;
+    const manoeuvre = idDeFixture('maneuver', 'manoeuvre-de-l-inverse-de-test');
+    const bibliotheque = {
+      'traits.json': [{
+        id: 'trait-de-l-inverse-de-test', type: 'traits', label: 'Trait octroyant', desc: 'Forme de base.', source,
+        grantsManeuvers: [{ id: manoeuvre }],
+        variants: [{ when: { coeur: '5e' }, grantsManeuvers: [] }],
+      }],
+      'maneuvers.json': [{
+        id: manoeuvre, type: 'maneuvers', label: 'Manœuvre octroyée', rendu: null, kind: 'souffle',
+        activation: 'free', coutEnAvantage: 2, ciblage: 'zone', effects: [], source,
+      }],
+    } satisfies LivreDeTest;
+    const inverses = (coeur: '4e' | '5e') => reverseGroups('maneuvers', manoeuvre, bibliotheque, composer(bibliotheque, { regles: {}, coeur }));
+
+    expect(inverses('4e').flatMap((g) => g.referrers.map((r) => r.id))).toEqual(['trait-de-l-inverse-de-test']);
+    expect(inverses('5e')).toEqual([]);
   });
 });

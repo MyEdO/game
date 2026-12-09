@@ -4,11 +4,11 @@
  * la règle stricte 5 (verbatim + folio), qui s'applique PAR VARIANTE comme pour l'ancre (item 2 — `folioIntegrity.mjs:citedEntriesOf` la découvre déjà, aucune
  * extension nécessaire : une variante est structurellement `{desc, source}` comme une entrée).
  *
- * `talents.json` et `spells.json` portent des variantes en donnée — la garde EXHAUSTIVE ci-dessous
- * DÉRIVE la liste autorisée des defs (`RESOLVED_BY_FILE`) et couvre ces fichiers réels ; les morsures
- * de la règle 5 restent des fixtures SYNTHÉTIQUES (patron partagé
- * avec `secondary-ref-integrity.test.ts`). Troisième garde (#564) : deux variantes d'une MÊME entrée ne
- * doivent jamais pouvoir être actives ensemble — `activeVariant` prend la première, silencieusement.
+ * La garde EXHAUSTIVE ci-dessous DÉRIVE des defs la liste des datasets à variantes (`RESOLVED_BY_FILE`) et couvre
+ * chaque fichier réel qui en porte ; les morsures de la règle 5 restent des fixtures SYNTHÉTIQUES (patron partagé avec
+ * `secondary-ref-integrity.test.ts`). Troisième garde (#564, #1816) : deux variantes d'une MÊME entrée ne doivent
+ * jamais pouvoir être actives ensemble, sous aucun cœur ni aucun jeu de règles — `varianteActive`
+ * (`src/engine/variantes.ts`) prend la première, silencieusement.
  */
 import { describe, it, expect, afterAll } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -20,6 +20,8 @@ import * as traitsDef from './schemas/defs/traits';
 import * as spellsDef from './schemas/defs/spells';
 import * as trappingsDef from './schemas/defs/trappings';
 import * as weaponGroupsDef from './schemas/defs/weaponGroups';
+import * as maneuversDef from './schemas/defs/maneuvers';
+import * as reglesDef from './schemas/defs/regles';
 import { characteristics, skills, traits } from './index';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
@@ -40,6 +42,8 @@ const SHAPE_BY_FILE = new Map<string, string[]>([
   [spellsDef.file, [...spellsDef.cles]],
   [trappingsDef.file, [...trappingsDef.cles]],
   [weaponGroupsDef.file, [...weaponGroupsDef.cles]],
+  [maneuversDef.file, [...maneuversDef.cles]],
+  [reglesDef.file, [...reglesDef.cles]],
 ]);
 
 /** id de la Caractéristique nommée par une ligne « Maxi : Bonus d'Agilité » — DÉRIVÉ de
@@ -100,22 +104,30 @@ describe('règle 5 PAR VARIANTE — `variants[i].desc` verbatim dans `variants[i
   });
 });
 
-// ── Conflit de variantes : deux gardes simultanément vraies sur la MÊME entrée (#564) ─────────────
-type When = { rule: string; equals?: unknown };
+// ── Conflit de variantes : deux gardes simultanément vraies sur la MÊME entrée (#564, #1816) ─────
+type When = { coeur?: string; rule?: string; equals?: unknown };
 
-/** Deux gardes peuvent-elles être vraies EN MÊME TEMPS ? Une garde contraint UNE règle à UNE valeur
- *  (`equals`, défaut `true`) : deux gardes ne s'excluent QUE si elles contraignent la même règle à des
- *  valeurs différentes. Tout le reste est simultanément satisfiable — donc un conflit. */
-function coActivable(a: When, b: When): boolean {
-  return a.rule !== b.rule || (a.equals ?? true) === (b.equals ?? true);
+/** Le cœur sous lequel chaque règle optionnelle est offerte (`coeur` de `reglesOptionnelles.json`) ; sans cœur, elle
+ *  l'est sous tous. */
+const COEUR_DE_LA_REGLE: ReadonlyMap<string, string | undefined> = new Map(
+  (JSON.parse(readFileSync(join(DIR, 'reglesOptionnelles.json'), 'utf8')) as { id: string; coeur?: string }[]).map((r) => [r.id, r.coeur]),
+);
+
+/** Deux gardes peuvent-elles être vraies EN MÊME TEMPS ? Il faut une partie dont le cœur satisfait les deux (leurs
+ *  `coeur` et le cœur où chacune de leurs règles est offerte s'accordent), et un jeu de règles qui satisfait les deux
+ *  (elles ne contraignent pas la même règle à deux valeurs différentes, `equals` défaut `true`). */
+function coActivable(a: When, b: When, coeurDe: ReadonlyMap<string, string | undefined> = COEUR_DE_LA_REGLE): boolean {
+  if (a.rule !== undefined && a.rule === b.rule && (a.equals ?? true) !== (b.equals ?? true)) return false;
+  const coeurs = [a.coeur, b.coeur, ...[a.rule, b.rule].map((r) => (r === undefined ? undefined : coeurDe.get(r)))];
+  return new Set(coeurs.filter((c) => c !== undefined)).size <= 1;
 }
 
-/** Entrées portant DEUX variantes co-activables, par chemin JSON — `activeVariant` ne peut pas les
- *  départager (premier match). Walk générique, à toute profondeur, comme `citedEntriesOf`. */
-function variantConflicts(node: unknown, path = ''): { key: string; rules: string[] }[] {
-  const out: { key: string; rules: string[] }[] = [];
+/** Entrées portant DEUX variantes co-activables, par chemin JSON — `varianteActive` ne peut pas les départager
+ *  (premier match). Walk générique, à toute profondeur, comme `citedEntriesOf`. */
+function variantConflicts(node: unknown, path = '', coeurDe?: ReadonlyMap<string, string | undefined>): { key: string; gardes: When[] }[] {
+  const out: { key: string; gardes: When[] }[] = [];
   if (Array.isArray(node)) {
-    node.forEach((v, i) => out.push(...variantConflicts(v, `${path}[${i}]`)));
+    node.forEach((v, i) => out.push(...variantConflicts(v, `${path}[${i}]`, coeurDe)));
     return out;
   }
   if (!node || typeof node !== 'object') return out;
@@ -126,13 +138,17 @@ function variantConflicts(node: unknown, path = ''): { key: string; rules: strin
     const whens = variants.map((v) => (v as { when?: When }).when).filter((w): w is When => !!w);
     for (let i = 0; i < whens.length; i++)
       for (let j = i + 1; j < whens.length; j++)
-        if (coActivable(whens[i], whens[j])) out.push({ key, rules: [whens[i].rule, whens[j].rule] });
+        if (coActivable(whens[i], whens[j], coeurDe)) out.push({ key, gardes: [whens[i], whens[j]] });
   }
-  for (const [k, v] of Object.entries(rec)) if (k !== 'variants') out.push(...variantConflicts(v, path ? `${path}.${k}` : k));
+  for (const [k, v] of Object.entries(rec)) if (k !== 'variants') out.push(...variantConflicts(v, path ? `${path}.${k}` : k, coeurDe));
   return out;
 }
 
-describe('garde-fou « deux variantes jamais actives ensemble » (#564)', () => {
+describe('garde-fou « deux variantes jamais actives ensemble » (#564, #1816)', () => {
+  /** Registre de FIXTURE : `r` et `s` offertes sous tous les cœurs, `r4` sous le seul cœur 4e. */
+  const OFFRE = new Map<string, string | undefined>([['r', undefined], ['s', undefined], ['r4', '4e']]);
+  const conflits = (gardes: When[]) => variantConflicts([{ id: 'fixture', variants: gardes.map((when) => ({ when })) }], '', OFFRE);
+
   it('0 entrée réelle de src/data/*.json ne porte deux variantes co-activables', () => {
     const offenders = DATASETS.flatMap((f) =>
       variantConflicts(JSON.parse(readFileSync(join(DIR, f), 'utf8'))).map((c) => ({ file: f, ...c })),
@@ -141,24 +157,27 @@ describe('garde-fou « deux variantes jamais actives ensemble » (#564)', () => 
   });
 
   it('MORSURE — deux variantes sur des règles DIFFÉRENTES (toutes deux activables) → rouge', () => {
-    const data = [{
-      id: 'fixture',
-      variants: [
-        { when: { rule: 'combat-aa-avantage-groupe' } },
-        { when: { rule: 'autre-regle-optionnelle' } },
-      ],
-    }];
-    expect(variantConflicts(data)).toEqual([{ key: 'fixture', rules: ['combat-aa-avantage-groupe', 'autre-regle-optionnelle'] }]);
+    expect(conflits([{ rule: 'r' }, { rule: 's' }])).toEqual([{ key: 'fixture', gardes: [{ rule: 'r' }, { rule: 's' }] }]);
   });
 
   it('MORSURE — deux variantes sur la MÊME règle à la MÊME valeur → rouge (la seconde est morte)', () => {
-    const data = [{ id: 'fixture', variants: [{ when: { rule: 'r', equals: true } }, { when: { rule: 'r' } }] }];
-    expect(variantConflicts(data)).toHaveLength(1);
+    expect(conflits([{ rule: 'r', equals: true }, { rule: 'r' }])).toHaveLength(1);
   });
 
   it('deux variantes de la MÊME règle à des valeurs EXCLUSIVES passent (vert)', () => {
-    const data = [{ id: 'fixture', variants: [{ when: { rule: 'r', equals: 'a' } }, { when: { rule: 'r', equals: 'b' } }] }];
-    expect(variantConflicts(data)).toEqual([]);
+    expect(conflits([{ rule: 'r', equals: 'a' }, { rule: 'r', equals: 'b' }])).toEqual([]);
+  });
+
+  it('deux variantes de cœurs DIFFÉRENTS passent (vert), un cœur et une règle offerte sous lui rougissent', () => {
+    expect(conflits([{ coeur: '4e' }, { coeur: '5e' }])).toEqual([]);
+    expect(conflits([{ coeur: '5e' }, { coeur: '4e', rule: 'r' }])).toEqual([]);
+    expect(conflits([{ coeur: '5e' }, { rule: 'r' }])).toHaveLength(1);
+    expect(conflits([{ coeur: '5e' }, { coeur: '5e', rule: 'r' }])).toHaveLength(1);
+  });
+
+  it('une règle offerte sous le seul cœur 4e n’est jamais active avec une variante du cœur 5e (vert)', () => {
+    expect(conflits([{ coeur: '5e' }, { rule: 'r4' }])).toEqual([]);
+    expect(conflits([{ coeur: '4e' }, { rule: 'r4' }])).toHaveLength(1);
   });
 });
 
@@ -216,7 +235,7 @@ describe('couverture du « Maxi » d’Aux Armes Annexe III (#564) — la forme 
 });
 
 // ── Champs republiables : la liste blanche de chaque dataset = ses champs RÉSOLUS (#564 audit) ─────
-/** Datasets autorisant des variantes, avec les champs que leur résolution APPLIQUE (`effectiveEntry`).
+/** Datasets autorisant des variantes, avec les champs qu'une variante peut republier (`VARIANT_RESOLVED_FIELDS`).
  *  Un dataset absent d'ici n'admet aucune variante (son schéma ne porte pas le champ `variants`). */
 const RESOLVED_BY_FILE = new Map<string, readonly string[]>([
   [talentsDef.file, talentsDef.VARIANT_RESOLVED_FIELDS],
@@ -224,6 +243,8 @@ const RESOLVED_BY_FILE = new Map<string, readonly string[]>([
   [spellsDef.file, spellsDef.VARIANT_RESOLVED_FIELDS],
   [trappingsDef.file, trappingsDef.VARIANT_RESOLVED_FIELDS],
   [weaponGroupsDef.file, weaponGroupsDef.VARIANT_RESOLVED_FIELDS],
+  [maneuversDef.file, maneuversDef.VARIANT_RESOLVED_FIELDS],
+  [reglesDef.file, reglesDef.VARIANT_RESOLVED_FIELDS],
 ]);
 
 /** Chaque nœud `variants[]` rencontré à toute profondeur, avec les champs qu'il DÉCLARE (hors `when`). */
@@ -246,8 +267,7 @@ function variantFieldsOf(node: unknown, path = ''): { key: string; fields: strin
   return out;
 }
 
-/** Champs déclarés hors de la liste blanche du dataset — un champ admis mais lu BRUT par le moteur
- *  ferait afficher la variante au Codex pendant que le moteur applique la base. */
+/** Champs déclarés hors de la liste blanche du dataset. */
 function unresolvedVariantFields(node: unknown, resolved: readonly string[] | undefined) {
   return variantFieldsOf(node)
     .map((v) => ({ key: v.key, extra: v.fields.filter((f) => !(resolved ?? []).includes(f)) }))
@@ -262,7 +282,7 @@ describe('garde-fou « une variante ne déclare QUE des champs résolus » (#564
     expect(offenders).toEqual([]);
   });
 
-  it('MORSURE — une variante déclarant `passive` (lu BRUT par talentEffects.ts) → rouge', () => {
+  it('MORSURE — une variante de talent déclarant `passive`, hors de sa liste blanche → rouge', () => {
     const data = [{ id: 'fixture', variants: [{ when: { rule: 'combat-aa-avantage-groupe' }, desc: 'x', passive: [] }] }];
     expect(unresolvedVariantFields(data, talentsDef.VARIANT_RESOLVED_FIELDS)).toEqual([
       { key: 'fixture.variants[0]', extra: ['passive'] },
@@ -389,7 +409,7 @@ const A_TRAITER_880 = [
 
 describe('garde-fou « une desc republiée n’abandonne pas ses ops » (#880)', () => {
   it('les datasets à Flow mécanique sont ceux que les defs déclarent (aucune liste de fichiers à la main)', () => {
-    expect(FLOW_FILES).toEqual([spellsDef.file]);
+    expect(FLOW_FILES).toEqual([talentsDef.file, traitsDef.file, spellsDef.file, maneuversDef.file]);
   });
 
   it('aucune variante réelle hors du reste-à-traiter #880 ne laisse ses `effects` périmés', () => {

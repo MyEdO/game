@@ -1,7 +1,7 @@
 import { nommerChamps } from '../grammaire/meta';
 /** LDB 18 ; LDB 65 */
 import { z } from 'zod';
-import { bornesSchema, ecartDeCoPresenceDesBornes, enumNomme, idDIconeSchema, ruleValueSchema } from '../grammaire/valeurs';
+import { bornesSchema, coeurSchema, ecartDeCoPresenceDesBornes, enumNomme, idDIconeSchema, ruleValueSchema } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
 import { estObjet } from '../../../lib/objet.mjs';
 import { ecartDeValeur, type FormeDeControle } from '../grammaire/formeDeControle';
@@ -62,7 +62,7 @@ const doc = document(
     modificateur: enumNomme({ bonus: 'Bonus', malus: 'Malus' }).optional(),
     hint: z.string().optional(),
     reprojetteEquipement: z.boolean().optional(),
-    coeur: enumNomme({ '4e': '4e édition', '5e': '5e édition' }).optional(),
+    coeur: coeurSchema.optional(),
     action: nommerChamps(z
       .strictObject({
         when: ruleValueSchema,

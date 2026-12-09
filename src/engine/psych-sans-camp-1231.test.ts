@@ -4,6 +4,7 @@
  * · trace d'attaque du Round (`markAttacked`) : ORIENTÉE attaquant→cible, purgée par `decayEngagement`.
  * · `targetedTrigger` (LDB 21) : Groupe-Cible seul ; `triggerOn:'threatened'` pour Amour/Camaraderie.
  */
+import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { agressifEnvers, fearSourceFor, targetedTrigger, sourceCombattant } from './psychology';
 import { markAttacked, decayEngagement, engage } from './engagement';
@@ -15,7 +16,7 @@ const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 35, force: 40, endu
 
 const mk = (id: string, kind: Combatant['kind'], over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
-    id, label: id, kind, advantage: 0, conditions: [], talents: [], activeEffects: [], skills: [],
+    id, label: id, kind, advantage: elanFixe(0), conditions: [], talents: [], activeEffects: [], skills: [],
     traits: [], psychTraits: [], psychState: [], groups: [], weapons: [], engagedWith: [],
     characteristics: { ...CHARS }, wounds: blessuresDeBase(10), size: 'moyenne',
     movement: 4, ...over,

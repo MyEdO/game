@@ -2,6 +2,7 @@
  * Un tour perdu est UN fait, émis à sa pose : l'`effet` de l'op `loseTurn` ; sa consommation à l'ouverture du tour se
  * tait (#4574). LDB 85 l.335 ; LDB 11 l.103 ; LDB 14 l.27-28
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
@@ -31,7 +32,7 @@ const TIR_RAPIDE = { kind: 'talent', id: 'tir-rapide' } as const;
 const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }, over: Partial<Combatant> = {}): Combatant =>
   blessuresSurLeProfil(combattantDeTest({
     id, label: id, kind, characteristics: { ...CHARS }, conditions: [], engagedWith: [], skills: [], talents: [], traits: [],
-    weapons: [ARC(`arc-${id}`)], advantage: 0, size: 'moyenne', pos, wounds: blessuresDeBase(200), fate: 0, fortune: 0, movement: 4,
+    weapons: [ARC(`arc-${id}`)], advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(200), fate: 0, fortune: 0, movement: 4,
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, ...over,
   }));
 

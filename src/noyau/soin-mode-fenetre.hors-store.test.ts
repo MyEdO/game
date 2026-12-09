@@ -5,6 +5,7 @@
  * jugeaient déjà par `raisonDeModeDeSoinEnCombat` puis `refusDuTestDeSoin`) ; la fenêtre ne portait pas l'acte.
  * LDB 09 l.255-261 ; LDB 74 l.41 ; LDB 62 l.250 ; LDB 18 l.222.
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -24,7 +25,7 @@ function cb(p: Partial<Combatant>): Combatant {
   return blessuresSurLeProfil({
     id: 'h1', label: 'Doc', kind: 'heros',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 30, sociabilite: 30 },
-    wounds: blessuresDeBase(12, 10), advantage: 0, conditions: [], movement: 4, engagedWith: [], items: [],
+    wounds: blessuresDeBase(12, 10), advantage: elanFixe(0), conditions: [], movement: 4, engagedWith: [], items: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [], talents: [], fortune: 0, resilience: 0, pos: { x: 1, y: 1 }, ...p,
   }) as Combatant;

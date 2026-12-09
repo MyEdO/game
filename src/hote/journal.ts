@@ -381,6 +381,12 @@ function teteDuCoup(e: EntreeDuCoup): string {
     case 'horsDePortee': return t('touche.horsDePortee', { attaquant: i.attaquant });
     // LDB 62 l.272
     case 'repoussement': return t('cf.repoussement', { name: i.attaquant, foe: i.cible, meters: i.metres, bloque: i.bloque ? t('cf.repoussementBloque') : '' });
+    // CRB 021 l.592
+    case 'repousseAuBouclier': return t('cf.repousseAuBouclier', { name: i.attaquant, foe: i.cible });
+    // CRB 021 l.63
+    case 'battement': return t('cf.battement', { name: i.attaquant, foe: i.cible });
+    // CRB 021 l.195
+    case 'desarmement': return t('cf.desarmement', { name: i.attaquant, foe: i.cible });
   }
 }
 

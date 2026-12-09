@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
@@ -12,7 +13,7 @@ const w = (uid: string, label: string): ItemInstance =>
 const hero = (): Combatant =>
   combattantDeTest({
     id: 'h', label: 'H', kind: 'heros', characteristics: { force: 30, endurance: 30 },
-    conditions: [], wounds: blessuresDeBase(12), advantage: 0,
+    conditions: [], wounds: blessuresDeBase(12), advantage: elanFixe(0),
     items: [w('e', 'Épée'), w('ha', 'Hache')],
     loadouts: [{ id: 'lo-epee', main: 'e' }, { id: 'lo-hache', main: 'ha' }],
     activeLoadoutId: 'lo-epee',

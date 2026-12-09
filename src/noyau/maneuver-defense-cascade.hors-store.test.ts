@@ -10,6 +10,7 @@
  * Le garde statique `roll-modal-invariant` exempte en bloc combatFlow/combatManeuvers (scan incapable de
  * distinguer défenseur héros vs IA) — d'où ce garde COMPORTEMENTAL complémentaire.
  */
+import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
@@ -42,7 +43,7 @@ describe('Défense de manœuvre de zone — cascade influençable (héros) vs si
     const h1 = b.combatants.find((c) => c.label === 'H1')!;
     const h2 = b.combatants.find((c) => c.label === 'H2')!;
     // Ennemi à Souffle (Feu) : range = BE+20 m (large), blast = BF (de la cible-centre).
-    E.traits = [{ id: 'souffle', value: 14, arg: 'feu' }]; E.advantage = 2; E.characteristics['capacite-de-tir'] = 85; E.characteristics.endurance = 40;
+    E.traits = [{ id: 'souffle', value: 14, arg: 'feu' }]; poserLElan(E, 2); E.characteristics['capacite-de-tir'] = 85; E.characteristics.endurance = 40;
     E.pos = { x: 5, y: 5 };
     // Deux héros à portée, adjacents entre eux (dans le blast), NON adjacents à l'ennemi (pas de Piétinement).
     for (const h of [h1, h2]) {
@@ -119,7 +120,7 @@ describe('Défense de manœuvre de zone — cascade influençable (héros) vs si
   it('défenseur IA (un HÉROS active la zone sur des ENNEMIS) : reste SILENCIEUX (aucune cascade)', () => {
     const { h1 } = setup();
     // Donne le Souffle au HÉROS et fais-le souffler : ses cibles sont des ENNEMIS → pas d'influence, silence.
-    h1.traits = [{ id: 'souffle', value: 14, arg: 'feu' }]; h1.advantage = 2; h1.characteristics['capacite-de-tir'] = 85;
+    h1.traits = [{ id: 'souffle', value: 14, arg: 'feu' }]; poserLElan(h1, 2); h1.characteristics['capacite-de-tir'] = 85;
     const enemy = banc.getState().battle!.combatants.find((c) => c.kind === 'ennemi' && !c.dead)!;
     enemy.pos = { x: 5, y: 10 }; enemy.characteristics.agilite = 1; // dans le blast du héros, esquive faible
     const a = creatureAttacks(h1.traits).find((x) => x.kind === 'souffle')!;

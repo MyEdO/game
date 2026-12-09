@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { findTrappingById } from '../data';
 import { describe, it, expect } from 'vitest';
 import { fireTriggers, freeAttackSourcesOf, effectSourcesOf } from './triggeredEffects';
@@ -21,7 +22,7 @@ const mk = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
   characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
   skills: [], talents: [], traits: [],
   conditions: [], activeEffects: [], liveTraits: [], weapons: [], armour: { corps: 0 },
-  wounds: blessuresDeBase(10), advantage: 0,
+  wounds: blessuresDeBase(10), advantage: elanFixe(0),
   ...over,
 })) as unknown as Combatant;
 

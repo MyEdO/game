@@ -1,3 +1,5 @@
+import { elanFixe } from '../engine/elan.testkit';
+import { elanDe, poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { sceneMetresPerTile } from '../geometry/grid';
@@ -31,7 +33,7 @@ const at = (kind: 'heros' | 'ennemi', id: string, x: number, y: number, over: Pa
   (blessuresSurLeProfil({
     id, name: id, kind,
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-    wounds: blessuresDeBase(20), advantage: 0, conditions: [],
+    wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [],
     weapons: [{ name: 'Patte', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] }],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [], talents: [], movement: 4, pos: { x, y }, ...over,
@@ -85,7 +87,7 @@ describe('Piétinement en combat (store)', () => {
     banc.getState().armerLAttaque('pietinement');
     cliquerSurLeCombattant(banc.getState, cibleId, { confirm: true });
   };
-  const advDe = (id: string): number => banc.getState().battle!.combatants.find((c) => c.id === id)!.advantage;
+  const advDe = (id: string): number => elanDe(banc.getState().battle!.combatants.find((c) => c.id === id)!);
 
   it('héros plus grand : le Piétinement est un Test OPPOSÉ de Corps à corps, gratuit (LDB 13 l.123 ; LDB 85 l.387)', () => {
     banc.getState().ensemencerLeTirage(2);
@@ -93,7 +95,7 @@ describe('Piétinement en combat (store)', () => {
     H.size = 'grande';
     H.characteristics['capacite-de-combat'] = 85;
     H.characteristics.force = 45;
-    H.advantage = 2;
+    poserLElan(H, 2);
     pietiner(E.id);
     expect(banc.getState().pendingAttack!.freeKind).toBe('pietinement');
     banc.getState().jetLancer('attaque');
@@ -109,7 +111,7 @@ describe('Piétinement en combat (store)', () => {
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
     H.size = 'enorme';
-    H.advantage = 3;
+    poserLElan(H, 3);
     E.pos = { x: 13, y: 10 };
     pietiner(E.id);
     expect(banc.getState().pendingAttack?.freeKind, 'le clic ouvre le jet du Piétinement').toBe('pietinement');
@@ -125,7 +127,7 @@ describe('Piétinement en combat (store)', () => {
     banc.getState().ensemencerLeTirage(3);
     const { H, E } = setup();
     H.traits = [{ id: 'morsure', value: 10 }];
-    H.advantage = 2;
+    poserLElan(H, 2);
     banc.getState().armerLAttaque('morsure');
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
     banc.getState().jetLancer('attaque');
@@ -143,8 +145,8 @@ describe('Piétinement en combat (store)', () => {
     H.characteristics['capacite-de-combat'] = 1;
     E.characteristics['capacite-de-combat'] = 95;
     E.characteristics.agilite = 95;
-    H.advantage = 2;
-    E.advantage = 0;
+    poserLElan(H, 2);
+    poserLElan(E, 0);
     const before = E.wounds.current;
     pietiner(E.id);
     banc.getState().jetLancer('attaque');
@@ -157,9 +159,9 @@ describe('Piétinement en combat (store)', () => {
   it('sans Avantage, ou contre une cible de même Taille : aucune option Piétinement', () => {
     const { H, E } = setup();
     H.size = 'grande';
-    H.advantage = 0;
+    poserLElan(H, 0);
     expect(availableAttacks(banc.getState().scene, H, banc.getState().battle!).some((o) => o.id === 'pietinement')).toBe(false);
-    H.advantage = 2;
+    poserLElan(H, 2);
     H.size = 'moyenne';
     E.size = 'moyenne';
     expect(availableAttacks(banc.getState().scene, H, banc.getState().battle!).some((o) => o.id === 'pietinement')).toBe(false);
@@ -174,7 +176,7 @@ describe('Piétinement en combat (store)', () => {
     H.size = 'grande';
     E.size = 'moyenne';
     E2.size = 'grande';
-    H.advantage = 2;
+    poserLElan(H, 2);
     pietiner(E2.id);
     expect(banc.getState().pendingAttack).toBeNull();
     expect(advDe(H.id), 'rien n’est débité').toBe(2);
@@ -186,7 +188,7 @@ describe('Piétinement en combat (store)', () => {
     const { H } = setup();
     H.size = 'grande';
     H.traits = [{ id: 'se-cabrer' }] as unknown as Combatant['traits'];
-    H.advantage = 0;
+    poserLElan(H, 0);
     const piet = availableAttacks(banc.getState().scene, H, banc.getState().battle!).find((o) => o.id === 'pietinement');
     expect(piet?.cost).toEqual({ action: false, advantage: 0, movement: true });
   });
@@ -195,7 +197,7 @@ describe('Piétinement en combat (store)', () => {
     const { H, E } = setup();
     H.size = 'grande';
     H.traits = [{ id: 'se-cabrer' }] as unknown as Combatant['traits'];
-    H.advantage = 2;
+    poserLElan(H, 2);
     expect(banc.getState().battle!.movementUsed).toBe(0);
     pietiner(E.id);
     const st = banc.getState();
@@ -208,7 +210,7 @@ describe('Piétinement en combat (store)', () => {
     const { H, E } = setup();
     H.size = 'grande';
     H.traits = [{ id: 'se-cabrer' }] as unknown as Combatant['traits'];
-    H.advantage = 2;
+    poserLElan(H, 2);
     const spent = mountMovement(banc.getState().battle!, H, sceneMetresPerTile(banc.getState().scene));
     banc.setState({ battle: { ...banc.getState().battle!, movementUsed: spent } });
     pietiner(E.id);
@@ -221,7 +223,7 @@ describe('Piétinement en combat (store)', () => {
     const { H } = setup();
     H.size = 'grande';
     H.traits = [{ id: 'se-cabrer' }] as unknown as Combatant['traits'];
-    H.advantage = 0;
+    poserLElan(H, 0);
     banc.setState({ battle: { ...banc.getState().battle!, movementUsed: mountMovement(banc.getState().battle!, H, sceneMetresPerTile(banc.getState().scene)) } });
     expect(availableAttacks(banc.getState().scene, H, banc.getState().battle!).some((o) => o.id === 'pietinement')).toBe(false);
   });
@@ -235,7 +237,7 @@ describe('Piétinement en combat (store)', () => {
     const { H, E } = setup();
     if (taille) H.size = taille;
     H.traits = [...traits] as unknown as Combatant['traits'];
-    H.advantage = 2;
+    poserLElan(H, 2);
     banc.getState().armerLAttaque(attaque);
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
     const paye = banc.getState();
@@ -257,7 +259,7 @@ describe('Piétinement en combat (store)', () => {
     E.size = 'enorme';
     E.characteristics['capacite-de-combat'] = 85;
     E.characteristics.force = 45;
-    E.advantage = 2;
+    poserLElan(E, 2);
     H.size = 'moyenne';
     H.wounds = blessuresDeBase(50, 50, H);
     H.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
@@ -278,7 +280,7 @@ describe('Piétinement en combat (store)', () => {
     E.characteristics.force = 45;
     E.traits = [{ id: 'se-cabrer' }] as unknown as Combatant['traits'];
     E.wounds = blessuresDeBase(30, 30, E);
-    E.advantage = 0;
+    poserLElan(E, 0);
     H.size = 'moyenne';
     H.wounds = blessuresDeBase(50, 50, H);
     H.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
@@ -304,7 +306,7 @@ describe('Piétinement en combat (store)', () => {
     E.characteristics['capacite-de-combat'] = 85;
     E.characteristics.force = 45;
     E.traits = [{ id: 'se-cabrer' }] as unknown as Combatant['traits'];
-    E.advantage = 0; // aucun Avantage, et l'Action de Mouvement (ci-dessous) est DÉJÀ dépensée
+    poserLElan(E, 0); // aucun Avantage, et l'Action de Mouvement (ci-dessous) est DÉJÀ dépensée
     H.size = 'moyenne';
     H.wounds = blessuresDeBase(50, 50, H);
     H.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
@@ -327,7 +329,7 @@ describe('Piétinement en combat (store)', () => {
     E.characteristics['capacite-de-combat'] = 85;
     E.characteristics.force = 45;
     E.traits = []; // aucun trait Se cabrer → Piétinement générique reste à coût 1 (LDB 85 l.387)
-    E.advantage = 0;
+    poserLElan(E, 0);
     H.size = 'moyenne';
     H.wounds = blessuresDeBase(50, 50, H);
     H.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
@@ -347,7 +349,7 @@ describe('Piétinement en combat (store)', () => {
     E.characteristics['capacite-de-combat'] = 85;
     E.characteristics.force = 45;
     E.traits = [{ id: 'se-cabrer' }] as unknown as Combatant['traits'];
-    E.advantage = 2;
+    poserLElan(E, 2);
     H.size = 'moyenne';
     H.wounds = blessuresDeBase(50, 50, H);
     H.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
@@ -371,7 +373,7 @@ describe('Piétinement en combat (store)', () => {
     E.characteristics['capacite-de-combat'] = 85;
     E.characteristics.force = 45;
     E.traits = [{ id: 'se-cabrer' }] as unknown as Combatant['traits'];
-    E.advantage = 0; // le Piétinement générique (coût 1) resterait de toute façon hors de portée
+    poserLElan(E, 0); // le Piétinement générique (coût 1) resterait de toute façon hors de portée
     E.pos = { x: 14, y: 10 }; // hors de portée de mêlée (3 cases) → l'IA DOIT approcher avant d'attaquer
     E.movement = 4;
     H.size = 'moyenne';
@@ -394,7 +396,7 @@ describe('Piétinement en combat (store)', () => {
     E.characteristics['capacite-de-combat'] = 85;
     E.characteristics.force = 45;
     E.traits = [{ id: 'se-cabrer' }] as unknown as Combatant['traits'];
-    E.advantage = 0;
+    poserLElan(E, 0);
     E.pos = { x: 11, y: 10 }; // déjà adjacent à H → aucun Mouvement requis
     H.size = 'moyenne';
     H.pos = { x: 10, y: 10 };
@@ -424,12 +426,12 @@ describe('Piétinement en combat (store)', () => {
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
     H.size = 'grande';
-    H.advantage = 3;
+    poserLElan(H, 3);
     pietiner(E.id);
     banc.getState().jetLancer('attaque');
     banc.getState().jetValider('attaque');
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
-    h.advantage = 3;
+    poserLElan(h, 3);
     expect(h.freeAttacksThisTurn?.pietinement).toBe(1);
     expect(availableAttacks(banc.getState().scene, h, banc.getState().battle!).some((o) => o.id === 'pietinement')).toBe(false);
   });
@@ -439,7 +441,7 @@ describe('Piétinement en combat (store)', () => {
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
     H.size = 'grande';
-    H.advantage = 3;
+    poserLElan(H, 3);
     expect(ACTION_GATES['pietinement-gratuit']({ scene: banc.getState().scene, active: H, battle: banc.getState().battle!, gameTime: banc.getState().gameTime }).ok).toBe(true);
     pietiner(E.id);
     banc.getState().jetLancer('attaque');
@@ -455,7 +457,7 @@ describe('Piétinement en combat (store)', () => {
     const { H } = setup();
     H.size = 'grande';
     H.traits = [{ id: 'se-cabrer' }] as unknown as Combatant['traits'];
-    H.advantage = 0;
+    poserLElan(H, 0);
     expect(ACTION_GATES['pietinement-gratuit']({ scene: banc.getState().scene, active: H, battle: banc.getState().battle!, gameTime: banc.getState().gameTime }).ok).toBe(true);
   });
 
@@ -470,7 +472,7 @@ describe('Piétinement en combat (store)', () => {
     E.size = 'enorme';
     E.traits = [...traits] as unknown as Combatant['traits'];
     E.wounds = blessuresDeBase(30, 30, E);
-    E.advantage = 5;
+    poserLElan(E, 5);
     H.size = 'moyenne';
     H.wounds = blessuresDeBase(200, 200, H);
     H.conditions = [{ id: 'surpris', value: 1 }];
@@ -479,7 +481,7 @@ describe('Piétinement en combat (store)', () => {
     expect(aiCreatureFreeAttacks(banc.getState, E)).toBe(false);
     const e = banc.getState().battle!.combatants.find((c) => c.id === E.id)!;
     expect(e.freeAttacksThisTurn?.[kind], 'l’IA joue exactement le plafond').toBe(plafond);
-    e.advantage = 5;
+    poserLElan(e, 5);
     expect(availableAttacks(banc.getState().scene, e, banc.getState().battle!).some((o) => o.freeKind === kind), 'le héros lit le même plafond').toBe(false);
   });
 });

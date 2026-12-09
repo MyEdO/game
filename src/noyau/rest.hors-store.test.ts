@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { sleepParty } from './restFlow';
@@ -27,7 +28,7 @@ const hero = (p: Partial<Combatant>): Combatant =>
   (blessuresSurLeProfil({
     id: 'h', label: 'H', kind: 'heros',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 },
-    wounds: blessuresDeBase(12), advantage: 0, conditions: [], skills: [], talents: [],
+    wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     ...p,
   }) as Combatant);
@@ -74,7 +75,7 @@ describe('restRecovery — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l.95)
       }],
     });
     const c = combattantDeTest({
-      kind: 'heros', characteristics: { endurance: 40 }, wounds: blessuresDeBase(12, 4), advantage: 3,
+      kind: 'heros', characteristics: { endurance: 40 }, wounds: blessuresDeBase(12, 4), advantage: elanFixe(3),
       diseases: [{
         id: 'mal-de-repos', phase: 'active', symptoms: [{ symptomId: 'malaise' }],
         minutesLeft: MINUTES_PER_DAY, durationMinutes: MINUTES_PER_DAY,

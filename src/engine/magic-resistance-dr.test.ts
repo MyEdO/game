@@ -8,6 +8,7 @@
  *
  * Fixture du juge : BFM 4 / BE 3 / Projectile Dégâts +4 / DR 3 / Résistance 2.
  */
+import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import {
   evaluateMissile, applyFullPower, spellDRModFor, spellSLFor, spellLandsOn, traitSpellDRMod, talentSpellDRMod,
@@ -49,7 +50,7 @@ function mk(p: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
     id: 'c', label: 'Sujet', kind: 'heros',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 42, sociabilite: 30 },
-    wounds: blessuresDeBase(14), advantage: 0, conditions: [], movement: 4,
+    wounds: blessuresDeBase(14), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [], talents: [], traits: [], spells: [], xp: 0,
     ...p,

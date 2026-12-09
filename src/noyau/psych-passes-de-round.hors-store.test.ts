@@ -1,3 +1,4 @@
+import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
@@ -190,15 +191,15 @@ describe('Cardinalité et immunité : un seul code pour le héros et l’IA', ()
       lu(autre).causesTerreur = 2;
       lu(porteur).engagedWith = [autre];
     }
-    lu(h).advantage = 2;
-    lu(e).advantage = 3;
+    poserLElan(lu(h), 2);
+    poserLElan(lu(e), 3);
     debut(1);
     expect(bandes().map((s) => s.participants!.map((p) => p.id)), 'le héros, à 2 contre 3, se teste').toEqual([[h]]);
     expect(psy(e, 'peur'), 'l’IA, à 3 contre 2, est immunisée').toEqual([]);
     const sansTerreur = (c: Combatant) => !(c.psychState ?? []).some(sousPeur);
     expect(sansTerreur(lu(e))).toBe(true);
     banc.setState({ pendingCascade: null });
-    lu(h).advantage = 4;
+    poserLElan(lu(h), 4);
     lu(e).psychState = [];
     debut(1);
     expect(bandes(), 'le héros, à 4 contre 3, est immunisé').toEqual([]);

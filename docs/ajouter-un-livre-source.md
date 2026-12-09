@@ -533,9 +533,8 @@ Trois points d'enregistrement, dans cet ordre :
    (§ Sources VF).
 
    **Livre de CŒUR (`coeur`)** — champ OPTIONNEL de la même entrée, la valeur nommant le corps de
-   règles dont ce livre est le livre de base (`"4e"`, `"5e"` ; graphie normalisée : minuscules, sans
-   espace de bord — deux livres ne portent jamais deux graphies d'un même cœur). Un supplément ne le
-   porte PAS. Le déclarer entraîne, sans une ligne de code (`coeurDe`, `scripts/raw/_lib.mjs`) :
+   règles dont ce livre est le livre de base, une valeur du domaine `coeurSchema`
+   (`src/data/schemas/grammaire/valeurs.ts`). Un supplément ne le porte PAS. Le déclarer entraîne, sans une ligne de code (`coeurDe`, `scripts/raw/_lib.mjs`) :
    - **R0** — le cœur est un DOSSIER de l'Atlas : ses fiches, ses catalogues et ses pages d'auteur
      vivent sous `docs/raw/<coeur>/`, et le nom du dossier EST la valeur du champ. Un cœur déclaré
      sans dossier est DIT dans le rapport pur `docs/raw/atlas.generated.md` (« dossier à créer »), référencé par le routeur `docs/raw/00-index.md` ; une
@@ -794,7 +793,8 @@ Pour un SYSTÈME de règles (ses termes), trois outils enchaînés, sans agent j
 > TYPE** (sort · carrière · compétence · **talent** · trait · qualité · objet/équipement · état ·
 > créature/PNJ · règle · activité · rituel · table · race), tout ce que le livre **ajoute / MODIFIE
 > (une entité déjà présente reste UNE entrée : un emplacement `(livre, folio)` de plus, et une variante
-> gatée par SA règle optionnelle, jamais par son livre, `user-doctrine-une-entite-n-livres-n-variantes`) / republie**,
+> gatée par SA règle optionnelle, ou par le cœur de la partie quand le CRB republie l'entrée (#1816), jamais par son
+> livre, `user-doctrine-une-entite-n-livres-n-variantes`) / republie**,
 > avec réf `<ABRÉV> NN l.X`. Sortie = un artefact DATÉ `docs/plans/AAAA-MM-JJ-<livre>-inventaire-entites.md`.
 > Puis **RÉCONCILIER** : chaque entité est soit déjà dans `src/data`, soit portée par un ticket. Rien
 > qui flotte. Le livre n'est « fait » que quand l'inventaire est soldé (précédent VDM :

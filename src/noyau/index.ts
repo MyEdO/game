@@ -51,6 +51,7 @@ export {
   type Difficulty,
   type EffectSource,
 } from '../engine/types';
+export { elanDe } from '../engine/elan';
 export { avecLeMontant, formatMoney, fromBrass, libelleDuStatut, PA_PER_CO, toBrass, type Money } from '../engine/money';
 export { EMPTY_FLOW } from '../engine/flowCore';
 export type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
@@ -127,6 +128,7 @@ export {
   cibleDuTest,
   libellesDesDifficultes,
   probabiliteDeReussite,
+  type SourceDeCible,
   type VerdictDuJet,
 } from '../engine/tests';
 export { actesDuSoinPayant, previsualiserLeTest } from './combatEffects';
@@ -162,7 +164,6 @@ export {
   findCreatureById,
   findQualityById,
   findSpeciesById,
-  findTalentById,
   findTrappingById,
   idDObjet,
   races,

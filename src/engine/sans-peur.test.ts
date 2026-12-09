@@ -7,6 +7,7 @@
  *  - pour la TERREUR, une réussite rend surmontée la Peur héritée (LDB 21 l.56) ;
  *  - un échec laisse le porteur sujet (la source RESTE détectée par fearSourceFor).
  */
+import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { pasDePeur, fearSourceFor, sansPeurVs, psychBranchOps, sousPeur, sansPeurLabel, psychTest, sourceCombattant } from './psychology';
@@ -18,7 +19,7 @@ import { blessuresSurLeProfil, blessuresDeBase, profilDeTest } from './combattan
 
 const rngOf = deFixe;
 const mk = (o: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
-  id: 'c', label: 'c', kind: 'ennemi', advantage: 0, conditions: [],
+  id: 'c', label: 'c', kind: 'ennemi', advantage: elanFixe(0), conditions: [],
   characteristics: profilDeTest({ 'force-mentale': 35 }), psychState: [], psychTraits: [], groups: [],
   weapons: [], armour: {} as never, skills: [], talents: [], movement: 4, wounds: blessuresDeBase(10), ...o,
 }) as Combatant);

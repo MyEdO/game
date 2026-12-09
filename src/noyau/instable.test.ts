@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { fireTriggers } from './triggeredEffects';
 import type { Combatant } from '../engine/types';
@@ -21,26 +22,26 @@ const roundEnd = (get: never, c: Combatant) => fireTriggers(get, c, 'onRoundEnd'
 
 describe('Instable — perte de PB = écart d’Avantage avec l’adversaire Engagé supérieur', () => {
   it('Avantage 0 vs adversaire Engagé à 2 → perd 2 PB (PA ignorée)', () => {
-    const z = mk({ traits: [{ id: 'instable' }] as never, advantage: 0, engagedWith: ['h'] as never });
-    const h = mk({ id: 'h', kind: 'heros', advantage: 2, engagedWith: ['u'] as never });
+    const z = mk({ traits: [{ id: 'instable' }] as never, advantage: elanFixe(0), engagedWith: ['h'] as never });
+    const h = mk({ id: 'h', kind: 'heros', advantage: elanFixe(2), engagedWith: ['u'] as never });
     roundEnd(battle([z, h]) as never, z);
     expect(z.wounds.current).toBe(6); // 8 − 2, sans déduire les 4 PA
   });
   it('Avantage ÉGAL ou supérieur → aucune perte (pas d’adversaire « supérieur »)', () => {
-    const z = mk({ traits: [{ id: 'instable' }] as never, advantage: 2, engagedWith: ['h'] as never });
-    const h = mk({ id: 'h', kind: 'heros', advantage: 2, engagedWith: ['u'] as never });
+    const z = mk({ traits: [{ id: 'instable' }] as never, advantage: elanFixe(2), engagedWith: ['h'] as never });
+    const h = mk({ id: 'h', kind: 'heros', advantage: elanFixe(2), engagedWith: ['u'] as never });
     roundEnd(battle([z, h]) as never, z);
     expect(z.wounds.current).toBe(8); // gap = 0
   });
   it('NON engagé → aucune perte (même si l’adversaire a plus d’Avantage)', () => {
-    const z = mk({ traits: [{ id: 'instable' }] as never, advantage: 0, engagedWith: [] as never });
-    const h = mk({ id: 'h', kind: 'heros', advantage: 3, engagedWith: [] as never });
+    const z = mk({ traits: [{ id: 'instable' }] as never, advantage: elanFixe(0), engagedWith: [] as never });
+    const h = mk({ id: 'h', kind: 'heros', advantage: elanFixe(3), engagedWith: [] as never });
     roundEnd(battle([z, h]) as never, z);
     expect(z.wounds.current).toBe(8);
   });
   it('créature SANS Instable → inerte (pas de perte relationnelle)', () => {
-    const z = mk({ traits: [{ id: 'bestial' }] as never, advantage: 0, engagedWith: ['h'] as never });
-    const h = mk({ id: 'h', kind: 'heros', advantage: 3, engagedWith: ['u'] as never });
+    const z = mk({ traits: [{ id: 'bestial' }] as never, advantage: elanFixe(0), engagedWith: ['h'] as never });
+    const h = mk({ id: 'h', kind: 'heros', advantage: elanFixe(3), engagedWith: ['u'] as never });
     roundEnd(battle([z, h]) as never, z);
     expect(z.wounds.current).toBe(8);
   });

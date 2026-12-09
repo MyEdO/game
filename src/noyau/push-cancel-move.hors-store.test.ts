@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -26,16 +27,16 @@ const mkPoste = (crewIds: string[]): ShipPoste => hydratePoste({ engin: { id: 'b
 
 const mkHull = (poste: ShipPoste, pos = { x: 5, y: 5 }): Combatant =>
   combattantDeTest({ id: 'hull', label: 'Bélier', kind: 'ennemi', pos, conditions: [], weapons: [],
-    inert: true, wounds: blessuresDeBase(0), advantage: 0, postes: [poste] });
+    inert: true, wounds: blessuresDeBase(0), advantage: elanFixe(0), postes: [poste] });
 
 const mkChef = (id: string, poste: ShipPoste, pos = { x: 5, y: 6 }): Combatant =>
-  combattantDeTest({ id, label: id, kind: 'heros', characteristics: CHARS, wounds: blessuresDeBase(12), advantage: 0,
+  combattantDeTest({ id, label: id, kind: 'heros', characteristics: CHARS, wounds: blessuresDeBase(12), advantage: elanFixe(0),
     conditions: [], skills: [], talents: [], weapons: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos,
     mannedPoste: poste });
 
 const mkServant = (id: string, pos: { x: number; y: number }): Combatant =>
-  combattantDeTest({ id, label: id, kind: 'pnj', characteristics: CHARS, wounds: blessuresDeBase(8), advantage: 0,
+  combattantDeTest({ id, label: id, kind: 'pnj', characteristics: CHARS, wounds: blessuresDeBase(8), advantage: elanFixe(0),
     conditions: [], skills: [], talents: [], weapons: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos });
 

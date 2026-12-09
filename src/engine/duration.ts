@@ -13,8 +13,10 @@
  *                   purgée à l'OUVERTURE de l'interlude SUIVANT (`purgeAdventureEffects`, appelée par
  *                   `ouvrirLInterlude`) : la borne « fin d'aventure » n'a pas d'échéance CHIFFRABLE
  *                   (Rounds/horloge) à la pose, contrairement à `clock`.
+ *  - `tours`      : « jusqu'à la fin du prochain Turn de `par` » (CRB 021 l.63) — décrémentée à chaque fin d'un Turn de
+ *                   `par`, joué ou sauté (`tickTurn`) ; 2 posée pendant son Turn, 1 sinon ; inerte au tick de Round.
  *
- * Les deux échelles sont MUTUELLEMENT EXCLUSIVES par construction (un sort a une durée en Rounds OU en
+ * Les échelles sont MUTUELLEMENT EXCLUSIVES par construction (un sort a une durée en Rounds OU en
  * minutes/heures/jours, jamais les deux — cf. `combatFlow` : `clockMin` n'est calculé que si `rounds`
  * est absent), ce que l'union discriminée reflète exactement.
  */
@@ -22,18 +24,18 @@ export type Duration =
   | { scale: 'rounds'; left: number }
   | { scale: 'clock'; until: number }
   | { scale: 'permanent' }
-  | { scale: 'adventure' };
+  | { scale: 'adventure' }
+  | { scale: 'tours'; par: string; left: number };
 
 /** Libellé CANONIQUE d'un RESTE de durée d'HORLOGE, en minutes de `gameTime` — vocabulaire UNIQUE de
- *  l'échelle `clock`, posé auprès du modèle comme `roundsLabel` l'est pour l'échelle tactique. L'unité
- *  suit la grandeur (minutes < 1 h, heures < 1 j, sinon jours), arrondie au cran SUPÉRIEUR : une
+ *  l'échelle `clock`. L'unité suit la grandeur (minutes < 1 h, heures < 1 j, sinon jours), arrondie au cran SUPÉRIEUR : une
  *  fenêtre « moins d'une minute » reste « 1 min » tant qu'elle n'est pas échue. À échéance ou au-delà :
  *  `undefined` (il n'y a plus de reste à dire — la purge d'horloge va l'emporter).
  *
  *  `exact` : forme DÉCOMPOSÉE d'une durée ÉCOULÉE ou estimée (« 2 h 40 min », « 1 j 6 h », « 3 j »),
  *  arrondie à la minute, l'unité de chaque part toujours dite (« 1 j 22 h 10 » se lirait comme une
  *  heure) — mêmes unités que la forme courte (le voyage : estimation d'avant départ et durée réelle du
- *  récapitulatif). Une seule fonction porte les deux formes, comme `roundsLabel`. */
+ *  récapitulatif). Une seule fonction porte les deux formes. */
 export function clockLabel(minutesLeft: number, opts?: { exact?: boolean }): string | undefined {
   if (minutesLeft <= 0) return undefined;
   if (opts?.exact) return exactClockLabel(Math.max(1, Math.round(minutesLeft)));
@@ -54,7 +56,16 @@ function exactClockLabel(minutes: number): string {
   return parts.join(' ');
 }
 
-/** Avance une durée d'UN Round. Les échelles `clock`/`permanent`/`adventure` sont inertes au tick de Round. */
+/** Avance une durée d'UN Round. Les échelles `clock`/`permanent`/`adventure`/`tours` sont inertes au tick de Round. */
 export function tickRound(d: Duration): Duration {
   return d.scale === 'rounds' ? { scale: 'rounds', left: d.left - 1 } : d;
+}
+
+/** La durée posée par `par` « jusqu'à la fin de son prochain Turn » : deux fins de Turn de `par` à passer si elle se pose
+ *  pendant son Turn, une sinon. CRB 021 l.63 */
+export const jusquALaFinDuProchainTourDe = (par: string, pendantSonTour: boolean): Duration => ({ scale: 'tours', par, left: pendantSonTour ? 2 : 1 });
+
+/** Avance une durée de la fin d'UN Turn de `parId`, joué ou sauté : seule l'échelle `tours` de ce `par` bouge. CRB 021 l.63 */
+export function tickTurn(d: Duration, parId: string): Duration {
+  return d.scale === 'tours' && d.par === parId ? { ...d, left: d.left - 1 } : d;
 }

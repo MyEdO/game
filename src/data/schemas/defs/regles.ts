@@ -67,6 +67,11 @@ const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
   test: { label: 'Test' },
 });
 
+/** Champs qu'une variante de `regles.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
+ *  (`entreeDe`, `collectionDuCatalogue`) ; le vocabulaire des rangées se contrôle sur la fiche de base
+ *  (`src/engine/reglesChiffrees.ts`). #1816 */
+export const VARIANT_RESOLVED_FIELDS = ['descRef', 'source', 'rangees'] as const;
+
 const doc = document(
   'regles',
   famille,
@@ -88,6 +93,7 @@ const doc = document(
   },
   {
     exiges: ['desc', 'source'],
+    variantes: VARIANT_RESOLVED_FIELDS,
     affinerEntree: (entree) => entree.superRefine((regle, ctx) => {
       if ((regle.exclusDeCorruption === undefined) === (regle.motifExclusionDeCorruption === undefined)) return;
       ctx.addIssue({
@@ -108,3 +114,5 @@ export const schema = doc.schema;
 export const meta = doc.meta;
 
 export const exposition = doc.exposition;
+
+export const cles = doc.cles;

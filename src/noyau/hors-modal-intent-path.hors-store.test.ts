@@ -14,6 +14,7 @@
  * `currentTargetingMode`) — `frapperEnBalayage`/`frapperDeLaSecondeArme` sont la machinerie que `targetingModes` appelle
  * (`MachinerieDuNoyau`, #3370), hors allowlist. Le clic et ce refus sont éprouvés ici.
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { initialNet, type BattleState } from './etat';
@@ -37,7 +38,7 @@ const W = (uid: string, hand: Main): Weapon =>
 
 const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }): Combatant =>
   (blessuresSurLeProfil({ id, name: id, label: id, kind, characteristics: { ...CHARS }, conditions: [], engagedWith: [], skills: [], talents: [],
-     weapons: [W('m', 'main'), W('o', 'secondaire')], advantage: 0, size: 'moyenne', pos, wounds: blessuresDeBase(18),
+     weapons: [W('m', 'main'), W('o', 'secondaire')], advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(18),
      resolve: 2, fortune: 2, armour: ARM(), movement: 4 }) as unknown as Combatant);
 
 /** Arène coop : `h2` (siège 1) au contact de `e1`/`e2` et ACTIF ; `h3` (siège 2) est la VICTIME dont

@@ -4,6 +4,7 @@
  * résiste (branche de réussite de son Test) n'en décide pas. Une opposition gardée (`opposed.garde`) ne décote que
  * les cibles qu'elle désigne (`oppositionDiscount`). LRCC 23 l.129 ; VDM 06 l.296 ; LDB 46 l.103-105 ; LDB 48 l.375
  */
+import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { chooseEnemyAction, type EnemyTurnInput, type CastableSpell } from './ai';
 import { oppositionDiscount, spellActionValue } from './aiSpellValue';
@@ -21,7 +22,7 @@ const CARACS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, end
 function combattant(id: string, kind: Combatant['kind'], pos: { x: number; y: number }, opts: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
     id, label: id, kind, pos, characteristics: CARACS,
-    wounds: blessuresDeBase(12), advantage: 0, conditions: [], weapons: [MELEE],
+    wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], weapons: [MELEE],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [], talents: [], movement: 4, ...opts,
   }) as Combatant;

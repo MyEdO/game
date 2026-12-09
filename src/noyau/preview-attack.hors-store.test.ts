@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { findTrappingById } from '../data';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { FLOWS } from './rollFlowSpecs';
@@ -46,7 +47,7 @@ const combatant = (over: Partial<Combatant>): Combatant =>
   (blessuresSurLeProfil({
     id: 'A', label: 'A', kind: 'heros',
     characteristics: { 'capacite-de-combat': 50, 'capacite-de-tir': 50, force: 35, endurance: 35, initiative: 30, agilite: 35, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-    wounds: blessuresDeBase(14), advantage: 0, conditions: [],
+    wounds: blessuresDeBase(14), advantage: elanFixe(0), conditions: [],
     weapons: [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, reach: 'Moyenne', qualities: [] }],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [], talents: [], movement: 4, bodyShape: 'humanoide', pos: { x: 0, y: 0 },
@@ -63,7 +64,7 @@ const mkGet = (combatants: Combatant[]): (() => JeuDuNoyau) =>
 
 describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
   it('la valeur de toucher prévue == la cible du jet réellement résolu', () => {
-    const a = combatant({ id: 'A', advantage: 1 });
+    const a = combatant({ id: 'A', advantage: elanFixe(1)});
     const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 } });
     const get = mkGet([a, b]);
     const preview = previewAttack(get, a, b);
@@ -251,7 +252,7 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
   });
 
   it('décomposition : target = base NUE + Σ mods (somme BRUTE — le plafond a sa propre ligne)', () => {
-    const a = combatant({ id: 'A', advantage: 1 });
+    const a = combatant({ id: 'A', advantage: elanFixe(1)});
     const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 } });
     const p = previewAttack(mkGet([a, b]), a, b);
     // La somme est BRUTE depuis #1153 L3a : re-combiner (`combineMods`) amputerait la ligne de plafond
@@ -287,7 +288,7 @@ describe('previewAttack — plafond des Difficultés NOMMÉ et cible écrêtée 
   const hors = (p: { mods: ModLine[] }) => p.mods.filter((m) => !renvoieA(PLAFOND)(m));
 
   it('NOMINAL (aucun plafond, aucune borne) : la cible rendue EST la cible non écrêtée', () => {
-    const a = combatant({ id: 'A', advantage: 1 });
+    const a = combatant({ id: 'A', advantage: elanFixe(1)});
     const b = foe();
     const p = previewAttack(mkGet([a, b]), a, b);
     expect(p.target).toBe(cibleNonEcretee(a, 'melee', p.weapon, hors(p)));
@@ -334,7 +335,7 @@ describe('previewAttack — plafond des Difficultés NOMMÉ et cible écrêtée 
   });
 
   it('BORNE : l’Avantage hors plafond ne promet plus une cible > 99 que le jet n’atteindra jamais', () => {
-    const a = combatant({ id: 'A', advantage: 6 }); // CC 50 + 60 hors plafond = 110
+    const a = combatant({ id: 'A', advantage: elanFixe(6)}); // CC 50 + 60 hors plafond = 110
     const b = foe();
     const p = previewAttack(mkGet([a, b]), a, b);
     const nonEcretee = cibleNonEcretee(a, 'melee', p.weapon, hors(p));
@@ -349,7 +350,7 @@ describe('previewAttack — plafond des Difficultés NOMMÉ et cible écrêtée 
     // La borne n'est pas un nombre en dur du monteur : `clampTarget` lit `targetMax`, que la règle
     // optionnelle `test-plus-de-100` porte à 999 (`engine/testPolicy.ts`). Le même aperçu rend alors la
     // cible entière, et le DR gagne ses tranches au-delà de 100 (LDB 12 l.77).
-    const a = combatant({ id: 'A', advantage: 6 });
+    const a = combatant({ id: 'A', advantage: elanFixe(6)});
     const b = foe();
     banc.recomposer(catalogueDuBanc({ 'test-plus-de-100': true }));
     const p = previewAttack(mkGet([a, b]), a, b);
@@ -396,7 +397,7 @@ describe('previewAttack — plafond des Difficultés NOMMÉ et cible écrêtée 
 
 describe('resolveDualSecond — la 2ᵉ frappe vise la cible que le moteur jetterait (#1153 L3a)', () => {
   it('BORNE : la cible de la 2ᵉ frappe est écrêtée à 99 comme tout autre jet (`rollTest`)', () => {
-    const a = combatant({ id: 'A', advantage: 6, weapons: [
+    const a = combatant({ id: 'A', advantage: elanFixe(6), weapons: [
       { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, reach: 'Moyenne', qualities: [], hand: 'main', hands: 1, uid: 'm' },
       { label: 'Dague', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, reach: 'Très courte', qualities: [], hand: 'main', hands: 1, uid: 'o' },
     ] as never });

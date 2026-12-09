@@ -4,6 +4,7 @@
  * Vents » (−1 DR/PA d'armure portée), Avantage sur l'Incantation (pas la
  * Focalisation).
  */
+import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Combatant, ItemInstance } from './types';
 import { makeRNG } from './dice';
@@ -55,7 +56,7 @@ function wiz(p: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
     id: 'w', label: 'Sorcière', kind: 'heros',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 50, 'force-mentale': 45, sociabilite: 30 },
-    wounds: blessuresDeBase(12), advantage: 0, conditions: [], movement: 4,
+    wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [
       { id: 'langue', spec: 'magick', advances: 10 },
@@ -158,7 +159,7 @@ describe('« Repousser les Vents » — armure portée (LDB 46 l.150-152)', () =
 
 describe('Avantage et magie (l.125)', () => {
   it('l\'Avantage s\'applique à l\'Incantation (+10/point), PAS à la Focalisation', () => {
-    const c = wiz({ advantage: 2 });
+    const c = wiz({ advantage: elanFixe(2)});
     expect(castingValue(c, incantationArcane(), CATALOGUE)).toBe(50 + 10 + 20);
     expect(focalisationValue(c, { id: 'focalisation', spec: 'feu' }, CATALOGUE)).toBe(45 + 10);
   });

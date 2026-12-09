@@ -1,3 +1,4 @@
+import { elanFixe } from './elan.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
 import { applyZeroWounds, loseWounds } from './conditions';
 import { setRule, resetRule } from './policy';
@@ -8,7 +9,7 @@ import type { Applique, FaitApplique } from './faits';
 const faitsDuPuits = (a: Applique): (FaitApplique | null)[] => a.map((e) => (e.sorte === 'fait' ? e.fait : null));
 
 /** « Gunther », héros à 8 PB sur 10 et 3 Avantages. */
-const gunther = (pb = 8, avantage = 3) => combattantDeTest({ id: 'gunther', label: 'Gunther', kind: 'heros', wounds: blessuresDeBase(10, pb), advantage: avantage });
+const gunther = (pb = 8, avantage = 3) => combattantDeTest({ id: 'gunther', label: 'Gunther', kind: 'heros', wounds: blessuresDeBase(10, pb), advantage: elanFixe(avantage)});
 /** « Ilyanwe saignée », 2 Hémorragique, au PB donné. */
 const ilyanwe = (pb: number) => combattantDeTest({ id: 'ilyanwe', label: 'Ilyanwe', kind: 'heros', wounds: blessuresDeBase(18, pb), conditions: [{ id: 'hemorragique', value: 2 }] });
 const puits = (): Applique => ([]);

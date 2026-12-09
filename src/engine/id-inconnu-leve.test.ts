@@ -4,6 +4,7 @@
  * le défaut ou de poser un pion fantôme. Les ids CONNUS se lisent dans le registre lui-même : aucun id réel
  * n'est épinglé ici.
  */
+import { elanFixe } from './elan.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
@@ -31,7 +32,7 @@ import type { Combatant } from './types';
 const INCONNU = idDeFixture('regleOptionnelle', 'id-hors-registre');
 const REGLE_INCONNUE = t('houseRules.refus.inconnue', { id: INCONNU });
 const ETAT_INCONNU = t('etats.inconnu', { id: INCONNU });
-const porteur = (conditions: { id: string; value: number }[] = []): Combatant => ({ id: 'c', label: 'C', advantage: 0, conditions } as unknown as Combatant);
+const porteur = (conditions: { id: string; value: number }[] = []): Combatant => ({ id: 'c', label: 'C', advantage: elanFixe(0), conditions } as unknown as Combatant);
 
 describe('policy — un id de règle hors du registre lève', () => {
   const connue = OPTIONAL_RULES[0];
