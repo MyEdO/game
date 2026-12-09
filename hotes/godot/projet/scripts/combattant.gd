@@ -39,6 +39,8 @@ var _tombe := false
 ## Couché par une marque de ses États (`coucher`).
 var _couche := false
 var _deplacement: Tween
+## Le glissement d'une coque qui l'emporte (`suivre`), tant qu'il le suit.
+var _suivi: Glissement = null
 ## Le lieu où la vue le pose en dernier (`montrer`), qu'il gagne ou a gagné.
 var _destination := Vector3.ZERO
 ## Le dernier corps reçu, `null` sans corps, et son empreinte.
@@ -143,10 +145,36 @@ static func tourner_vers(modele: Node3D, cible: Vector3) -> void:
 func parcourir(lieux: Array, metres: Array) -> void:
 	if _deplacement != null:
 		_deplacement.kill()
+	_suivi = null
 	_jouer(EtatsDuCorps.MARCHE)
 	_deplacement = create_tween()
 	parcourir_les_lieux(_deplacement, self, _montage, lieux, metres.map(_duree_du_pas))
 	_deplacement.tween_callback(_reposer)
+
+
+## Emporté par une coque qui glisse (`Glissement`, `MontageDesModeles`), il suit son mouvement de là où il est
+## (`Glissement.porter`), son modèle tourné avec elle, jusqu'au lieu où la vue le pose (`montrer`), sans marcher ; suivre
+## encore le glissement qu'il suit ne relance rien. Un parcours ou un glissement neuf le remplace.
+func suivre(g: Glissement) -> void:
+	if g == _suivi and _deplacement != null:
+		return
+	if _deplacement != null:
+		_deplacement.kill()
+	_suivi = g
+	var depuis := g.avance
+	var place := Transform3D(Basis.IDENTITY, position)
+	var arrivee := Transform3D(Basis.IDENTITY, _destination)
+	_deplacement = create_tween()
+	_deplacement.tween_method(_etre_porte.bind(g, depuis, place, arrivee, _montage.basis), depuis, 1.0, DUREE_DEPLACEMENT_S * (1.0 - depuis))
+	_deplacement.tween_callback(_reposer)
+
+
+## Porté par le glissement `g` depuis l'avance `depuis`, de sa place `place` au lieu `arrivee` (`Glissement.porter`), à
+## l'avance `w`, son modèle tourné avec la coque depuis sa tenue `tenue`.
+func _etre_porte(w: float, g: Glissement, depuis: float, place: Transform3D, arrivee: Transform3D, tenue: Basis) -> void:
+	var portee := g.porter(w, depuis, place, arrivee)
+	position = portee.origin
+	_montage.basis = portee.basis.orthonormalized() * tenue
 
 
 ## Porte la traînée `trace` (`Effets.trainee`) le long du parcours en cours, puis l'éteint à son arrivée
@@ -366,6 +394,7 @@ func _aller(lieu: Vector3) -> void:
 	tourner_vers(_montage, lieu)
 	if _deplacement != null:
 		_deplacement.kill()
+	_suivi = null
 	_jouer(EtatsDuCorps.MARCHE)
 	_deplacement = create_tween()
 	_deplacement.tween_property(self, "position", lieu, DUREE_DEPLACEMENT_S)
@@ -374,6 +403,7 @@ func _aller(lieu: Vector3) -> void:
 
 func _reposer() -> void:
 	_deplacement = null
+	_suivi = null
 	_jouer(EtatsDuCorps.REPOS)
 	deplacement_fini.emit()
 
