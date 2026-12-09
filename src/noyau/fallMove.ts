@@ -10,9 +10,8 @@ import { climbMovementCost } from '../engine/movement';
 
 /**
  * FRANCHISSEMENT d'une arête par un GESTE — planificateur UNIQUE de la chute VOLONTAIRE « à dessein »
- * (LDB 15 l.82) et de l'arête franchissable, croisée ou Structure (`WallSeg.crossable`, #700 ; EDO 01 l.229 ; MSRC 12
- * l.111), dont la hauteur de suspension
- * (`WallSeg.suspendu`, EDO 01 l.231). Répond :
+ * (LDB 15 l.82) et de l'arête franchissable, croisée ou Structure (`WallSeg.crossable`, #700 ; EDO 01 l.229 ;
+ * MSRC 12 l.111), dont la hauteur de suspension (`WallSeg.suspendu`, EDO 01 l.231). Répond :
  * « où atterrit-on, et de quelle hauteur tombe-t-on, quand on quitte volontairement une surface ? »
  * L'atterrissage vient de `surfaceDAtterrissage` (toutes couches) ; `gradeBetween` tranche : `cliff`
  * descendant → `fall` ; pas `flat`/`ramp` à travers une arête franchissable → `enjamber`
