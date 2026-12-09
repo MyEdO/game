@@ -46,7 +46,7 @@ import { type Scene, heightAt, tileAt } from './scene';
 import { porteParLaScene } from './footprint';
 import type { InventaireDAuteur, ObjetsLibres } from '../../data/schemas/defs-scenes/scene';
 import { terrainAbsent } from './terrain';
-import { randomizeChars, type PorteurDeFiche, CustomStatblock } from '../../engine/statblock';
+import { profilDuPorteur, randomizeChars, type PorteurDeFiche, CustomStatblock } from '../../engine/statblock';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
 import {
   apparencesObjetsDe,
@@ -105,22 +105,26 @@ export function positionPosee(scene: Scene | null | undefined, p: { x: number; y
 /**
  * Pose la position d'un combattant (`positionPosee`) et re-dérive ses drapeaux positionnels — SOURCE UNIQUE de la
  * cohérence position↔scène. À appeler au SPAWN et à CHAQUE déplacement (combat, poussée/traction, course, téléport,
- * chute, avance navale). Un corps que la scène porte (`porteParLaScene`) ne quitte pas sa case : `false`, rien ne bouge.
+ * chute, avance navale). Un corps que la scène porte (`porteParLaScene`) se tient à la case de son entité dans `scene`,
+ * sinon à la sienne : `p` ne le déplace pas, et `false` dit qu'il n'est pas allé en `p`.
  */
 export function placeCombatant(c: { id: string; pos?: Combatant['pos']; traits?: Combatant['traits']; offTerrain?: boolean; surSesPonts?: boolean; bodyShape?: Combatant['bodyShape']; creatureId?: string }, scene: Scene | null | undefined, p: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus()): boolean {
-  const z = p.z ?? 0;
-  if (c.pos && porteParLaScene(c, cat) && (c.pos.x !== p.x || c.pos.y !== p.y || (c.pos.z ?? 0) !== z)) return false;
-  c.pos = positionPosee(scene, p);
+  const porte = porteParLaScene(c, cat);
+  const entite = porte ? scene?.entities.find((e) => e.id === c.id) : undefined;
+  const ancre = entite ? { ...entite.pos, z: entite.z ?? 0 } : porte ? c.pos : undefined;
+  const pose = ancre ?? p;
+  const z = pose.z ?? 0;
+  c.pos = positionPosee(scene, pose);
   // Drapeau POSITIONNEL « hors de son terrain » (op passive `offTerrainMod` — Créature marine MDG 16 l.17 /
   // Aquatique MSRC 15 l.139) : re-dérivé à CHAQUE placement (chokepoint UNIQUE du positionnement). Un porteur
   // dont la case n'est pas de son terrain d'élection (`eau`) subit mSet/testDR ; sans passif, no-op.
   const req = c.traits ? requiredTerrains(c as Combatant, cat) : [];
-  if (req.length) c.offTerrain = !req.includes(tileAt2(scene ?? null, p.x, p.y, z, cat));
+  if (req.length) c.offTerrain = !req.includes(tileAt2(scene ?? null, pose.x, pose.y, z, cat));
   else if (c.offTerrain) delete c.offTerrain;
   // Drapeau POSITIONNEL « navire sur ses ponts » (#3686) : re-dérivé au même chokepoint.
   if (scene && estPoseParSesPonts(scene, c.id, cat)) c.surSesPonts = true;
   else if (c.surSesPonts) delete c.surSesPonts;
-  return true;
+  return pose.x === p.x && pose.y === p.y && z === (p.z ?? 0);
 }
 
 /** Terrain de la case, tolérant une scène absente : PAS de scène = pas de tuile, donc le terrain que le
@@ -466,6 +470,10 @@ function profilDAuteur(base: Characteristics, imprimes: Partial<Record<CharKey, 
   };
 }
 
+/** Les Augmentations `augmentations` de l'individu, gardées à `Combatant.charAdvances`. LDB 05 l.463 ; LDB 07 l.45 */
+const augmentationsGardees = (augmentations: Partial<Record<CharKey, number>>): Pick<Combatant, 'charAdvances'> =>
+  (Object.values(augmentations).some((n) => n) ? { charAdvances: { ...augmentations } } : {});
+
 export function creatureToCombatant(creature: CreatureData, id: string, pos?: { x: number; y: number; z?: number }, extras?: SpawnExtras, cat: Catalogue = catalogueDuProcessus()): Combatant {
   // « – » imprimé (`null`) → 0 : #2304. Int/FM nulles d'un Fabriqué : LDB 85 l.142. Individu nommé jamais varié : LDB 77 l.85, MyEdO/game#5883.
   const base = charsFrom(creature.char, 0);
@@ -501,6 +509,7 @@ export function creatureToCombatant(creature: CreatureData, id: string, pos?: { 
     ...(liveTraits.length ? { liveTraits } : {}),
     ...(creature.appearance?.species ? { species: creature.appearance.species } : {}), // espèce du record (P2)
     characteristics: chars,
+    ...augmentationsGardees(auteur.augmentations),
     advantage: 0,
     conditions: [],
     weapons: [],
@@ -589,6 +598,7 @@ export function statblockToCombatant(sb: CustomStatblock, id: string, pos?: { x:
     kind: 'ennemi',
     ...(traits.length ? { liveTraits: [...traits] } : {}), // statbloc d'éditeur : tous les traits en direct
     characteristics: chars,
+    ...augmentationsGardees(auteur.augmentations),
     advantage: 0,
     conditions: [],
     weapons: [],
@@ -762,7 +772,7 @@ export function spawnEnemy(
   // Tenue d'auteur (id) → `Combatant.career`, en combat comme en exploration.
   if (a?.tenue) c.career = a.tenue;
   const resolveTrapping: TrappingResolver = opts?.resolveTrapping ?? ((id) => entreeDe('trappings', id, cat));
-  const profil = porteur.presetCreature ?? porteur.statblock ?? entreeDe('creatures', porteur.ref, cat);
+  const profil = profilDuPorteur(porteur, cat);
   const trappings = porteur.heros ? possessionsAuxDes(porteur.heros) : profil?.trappings;
   const dotations = deplierLesDotations(opts?.gabarits ?? [], opts?.inventaire ?? {}, cat); // TT 03 l.341 ; MyEdO/game#6005
   if (trappings?.length || c.items?.length || Object.keys(dotations.inventaire).length) {

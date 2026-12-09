@@ -70,7 +70,7 @@ describe('la crénelure d’un bloc (#6518)', () => {
   });
 
   it('cerne l’appui d’un créneau coupé par une limite de case comme un seul appui, sans trait à la coupe', () => {
-    const appui = (x0: number, x1: number): TerrainEnVue['cretes'][number]['faces'][number] => ({ piece: 'arase', couleur: '#808080', sommets: [[x0, 0.3, 4.5], [x0, 0.5, 4.5], [x1, 0.5, 4.5], [x1, 0.3, 4.5]] });
+    const appui = (x0: number, x1: number): TerrainEnVue['cretes'][number]['faces'][number] => ({ piece: 'arase', couleur: '#808080', mur: null, sommets: [[x0, 0.3, 4.5], [x0, 0.5, 4.5], [x1, 0.5, 4.5], [x1, 0.3, 4.5]] });
     const plateau = document.createElement('div');
     plateau.innerHTML = dessinerLePlateau(terrainDeTest({
       w: 3, h: 1, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 3, h: 1 }, motifs: {}, horsCarte: { sol: null, fonduCases: 4, penombre: '#000000' }, lueurs: [], aretes: [], decors: [],
@@ -245,7 +245,7 @@ describe('ce qui se dresse hors de la zone jouable (#6518)', () => {
     el.innerHTML = dessinerLePlateau(terrainDeTest({
       w: 6, h: 1, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 2, h: 1 }, motifs: {}, horsCarte: { sol: null, fonduCases: 4, penombre: '#0a0b0c' }, lueurs: [], aretes: [], decors: [],
       cases: Array.from({ length: 6 }, (_, x) => ({ terrain: 'sol', teintes: ['#a7a39d', '#7c7872'] as [string, string], bati: true, hauteurM: x === 1 || x === 4 ? 4 : 0, vue: 2 as const })),
-      cretes: [1, 4].map((x) => ({ case: [x, 0, 0] as [number, number, number], cote: 'S' as const, appareil: null, faces: [{ sommets: [[x - 0.5, 0.5, 5], [x + 0.5, 0.5, 5], [x + 0.5, 0.5, 4], [x - 0.5, 0.5, 4]] as [number, number, number][], couleur: '#777777', piece: 'parapet' as const }] })),
+      cretes: [1, 4].map((x) => ({ case: [x, 0, 0] as [number, number, number], cote: 'S' as const, appareil: null, faces: [{ sommets: [[x - 0.5, 0.5, 5], [x + 0.5, 0.5, 5], [x + 0.5, 0.5, 4], [x - 0.5, 0.5, 4]] as [number, number, number][], couleur: '#777777', mur: null, piece: 'parapet' as const }] })),
     })).svg;
     const dresses = (x: number) => [`.bloc[data-cle="${cleDeLaCase(x, 0, 0)}"]`, `.crete[data-cle="${cleDeLaCase(x, 0, 0)}"]`].map((q) => el.querySelector(q)!).concat(el.querySelector(`.hors-zone[data-cle="${cleDeLaCase(x, 0, 0)}"], .case[data-cle="${cleDeLaCase(x, 0, 0)}"]`)!.closest('.levee')!);
     for (const e of dresses(1)) expect([e.hasAttribute('filter'), e.hasAttribute('opacity')]).toEqual([false, false]);

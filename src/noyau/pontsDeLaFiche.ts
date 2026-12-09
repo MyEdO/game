@@ -16,9 +16,16 @@ import { terrainAbsent, terrainsAvecGlyphe } from './monde/terrain';
 /** Ce qu'une Amélioration installée ajoute aux ponts. */
 type ApportDUneAmelioration = Pick<MapSpec, 'relief' | 'elevate' | 'walls' | 'entities'>;
 
+/** Le pont principal d'un plan de ponts : le deuxième, au-dessus de la cale (`coqueDesPonts`). */
+const PONT_PRINCIPAL = 1;
+
+/** Le pas vers la case voisine à travers chaque côté d'une case du plan. */
+const COTES = [['N', 0, -1], ['E', 1, 0], ['S', 0, 1], ['O', -1, 0]] as const;
+
 /** Les ponts du navire `id` : leur plan (`MapSpec`) complet, cases, cloisons, portes, échelles, pièces, sols et décors ; et
  *  ce que l'Amélioration `amelioration` (id de `naval-traits`) y ajoute, `undefined` quand elle n'y change rien : son
- *  apport de l'aménagement, et les arêtes du mot qu'elle ouvre (`ouvreLeMot`) en fenêtres aux volets clos. */
+ *  apport de l'aménagement, les arêtes du mot qu'elle ouvre (`ouvreLeMot`) en fenêtres aux volets clos, et sa Structure
+ *  posée au pourtour du pont principal (`allegeDuPourtour`), franchissable par son allège. */
 export function pontsDeLaFiche(id: string, cat: Catalogue): { plan: MapSpec; apportDe: (amelioration: string) => ApportDUneAmelioration | undefined } {
   const fiche = garanti(entreeDe('vehicles', id, cat), id, 'véhicule');
   const plancher = garanti(terrainsAvecGlyphe(cat)['='], '=', 'terrain du plancher');
@@ -35,6 +42,22 @@ export function pontsDeLaFiche(id: string, cat: Catalogue): { plan: MapSpec; app
   };
   const aretesDe = (mot: string): WallSpec[] => grille.aretes.filter((e) => e.glyphe === mot).map(areteDuPlan);
   const hauteurDe = (glyphe: string): number => garanti(hauteurs[glyphe], glyphe, 'hauteur du glyphe');
+  /** Le POURTOUR du pont principal (MSRC 12 l.111) : chaque côté sans arête du plan d'une de ses cases ou de ses sols
+   *  qui borde une colonne sans case ni sol à son étage ni à ceux du dessous, le dehors de la coque ; une trappe a sa
+   *  case au pont du dessous, le toit d'une cabine est au-dessus. */
+  const pourtourDuPont = (): WallSpec[] => {
+    const colonnes = new Set(grille.cases.filter((c) => c.z <= PONT_PRINCIPAL).map((c) => `${c.x},${c.y}`));
+    const pont = [
+      ...grille.cases.filter((c) => c.z === PONT_PRINCIPAL),
+      ...(sols ?? []).filter((s) => s.z === PONT_PRINCIPAL).flatMap(({ rect: { x, y, w, h } }) => Array.from({ length: w * h }, (_, i) => ({ x: x + (i % w), y: y + Math.floor(i / w) }))),
+    ];
+    for (const c of pont) colonnes.add(`${c.x},${c.y}`);
+    const dessinees = new Set(grille.aretes.filter((e) => e.z === PONT_PRINCIPAL).map((e) => `${e.sens},${e.x},${e.y}`));
+    const dessinee = (x: number, y: number, side: (typeof COTES)[number][0]): boolean =>
+      dessinees.has(side === 'E' ? `t,${x + 1},${y}` : side === 'O' ? `t,${x},${y}` : side === 'S' ? `l,${x},${y + 1}` : `l,${x},${y}`);
+    return pont.flatMap(({ x, y }) => COTES.flatMap(([side, dx, dy]) =>
+      (colonnes.has(`${x + dx},${y + dy}`) || dessinee(x, y, side) ? [] : [{ x, y, side, z: PONT_PRINCIPAL }])));
+  };
   const reliefDe = (liste: typeof sols): ReliefSpec[] => (liste ?? []).map(({ rect: { x, y, w, h }, z, glyphe }) => ({ rect: [x, y, x + w - 1, y + h - 1], height: hauteurDe(glyphe), z }));
   // Les cartes `walled` des ponts : une échelle y est une arête ouverte, un sabord une arête de coque murée.
   const cartes = Object.fromEntries(ponts.map((carte, z) => [`z${z}`, carte.split('\n').map((ligne, l) =>
@@ -84,15 +107,16 @@ export function pontsDeLaFiche(id: string, cat: Catalogue): { plan: MapSpec; app
     ...(decors ? { entities: decors } : {}),
   };
   const apportDe = (amelioration: string): ApportDUneAmelioration | undefined => {
-    const { ouvreLeMot } = garanti(entreeDe('navalTraits', amelioration, cat), amelioration, 'Amélioration de navire');
+    const { ouvreLeMot, structure, allegeDuPourtour } = garanti(entreeDe('navalTraits', amelioration, cat), amelioration, 'Amélioration de navire');
     const apport = ameliorations?.find((a) => a.amelioration.id === amelioration);
-    if (!apport && !ouvreLeMot) return undefined;
+    if (!apport && !ouvreLeMot && allegeDuPourtour === undefined) return undefined;
     return {
       relief: reliefDe(apport?.sols),
       elevate: Object.fromEntries(Object.entries(apport?.releves ?? {}).map(([glyphe, vers]) => [glyphe, hauteurDe(vers)])),
       walls: [
         ...(apport?.aretes ?? []),
         ...(ouvreLeMot ? aretesDe(MOTS_DES_PONTS[ouvreLeMot]).map((e): WallSpec => ({ ...e, window: true, shuttered: true })) : []),
+        ...(allegeDuPourtour !== undefined && structure ? pourtourDuPont().map((e): WallSpec => ({ ...e, structure: structure.id, crossable: true, allege: allegeDuPourtour })) : []),
       ],
       entities: apport?.decors ?? [],
     };

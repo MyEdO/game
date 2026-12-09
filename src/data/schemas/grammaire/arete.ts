@@ -66,11 +66,11 @@ export const wallSegSchema = nommerChamps(z.strictObject({
   window: z.boolean().optional(),
   /** Croisée aux VOLETS CLOS — arbitrage #1712 (2026-09-08). Exige `window`. */
   shuttered: z.boolean().optional(),
-  /** Croisée FRANCHISSABLE — #700 ; `LDB 15 l.82`, `LDB 15 l.55` (maison). Exige `window`. Geste
-   *  explicite (`noyau/fallMove.ts`), jamais un pas de pathfinding (arbitrage #1712, 2026-09-08). */
+  /** Arête FRANCHISSABLE — #700 ; `LDB 15 l.82`, `LDB 15 l.55` (maison) ; MSRC 12 l.111. Exige `window` ou
+   *  `structure`. Geste explicite (`noyau/fallMove.ts`), jamais un pas de pathfinding (arbitrage #1712, 2026-09-08). */
   crossable: z.boolean().optional(),
-  /** Hauteur d'ALLÈGE (m) de la croisée, enjambée à mi-vitesse sans Test — `LDB 15 l.55` ; arbitrage #700
-   *  (2026-10-04). Exigée par `crossable`, et l'exige. Lue par `noyau/fallMove.ts`. */
+  /** Hauteur d'ALLÈGE (m) de l'arête franchissable — `LDB 15 l.55` ; arbitrage #700 (2026-10-04). Exigée par
+   *  `crossable`, et l'exige. Lue par `noyau/fallMove.ts`. */
   allege: z.number().min(0).optional(),
   /** Hauteur de chute (m) de qui SE SUSPEND d'abord à la croisée — `EDO 01 l.231`. Exige `crossable`.
    *  Offerte par `noyau/fallMove.ts` seulement sous la hauteur géométrique du saut. */
@@ -79,18 +79,18 @@ export const wallSegSchema = nommerChamps(z.strictObject({
    *  (`porteEnJeu`, `setDoorRevealed`, `noyau/monde/scene.ts`). */
   secret: wallSecretSchema.optional(),
   /** ESCALADABLE (`LDB 15 l.53-57`) : l'arête sépare deux surfaces de hauteurs différentes (une FALAISE au
-   *  sens `surfaceLink` — infranchissable à pied) qu'un Personnage peut GRIMPER.
-   *  Bloque toujours passage+vue comme un mur PLEIN (une falaise n'est pas une ouverture) : la grimpe est
-   *  un geste EXPLICITE, pas un franchissement de pathfinding. Résolu par `noyau/monde/climbMove`. */
+   *  sens `surfaceLink` — infranchissable à pied) qu'un Personnage peut GRIMPER. Elle barre le passage ; sa vue suit
+   *  `areteOcculte`. La grimpe est un geste EXPLICITE, pas un franchissement de pathfinding. Résolu par
+   *  `noyau/monde/climbMove`. */
   climb: wallClimbSchema.optional(),
 }).superRefine((w, ctx) => {
   if (w.secret && !w.door) ctx.addIssue({ code: 'custom', path: ['secret'], message: 'porte secrète (`secret`) sans `door: true` — seule une porte peut être secrète' });
   if (w.secret && !w.closed) ctx.addIssue({ code: 'custom', path: ['secret'], message: 'porte secrète (`secret`) sans `closed: true` — une porte secrète est fermée au départ' });
   if (w.shuttered && !w.window) ctx.addIssue({ code: 'custom', path: ['shuttered'], message: 'volets clos (`shuttered`) sans `window: true` — seule une croisée a des volets' });
-  if (w.crossable && !w.window) ctx.addIssue({ code: 'custom', path: ['crossable'], message: 'croisée franchissable (`crossable`) sans `window: true` — seule une croisée se franchit' });
-  if (w.crossable && w.allege === undefined) ctx.addIssue({ code: 'custom', path: ['allege'], message: 'croisée franchissable (`crossable`) sans hauteur d’allège (`allege`) — chaque croisée franchissable porte la sienne' });
-  if (w.allege !== undefined && !w.crossable) ctx.addIssue({ code: 'custom', path: ['allege'], message: 'hauteur d’allège (`allege`) sans `crossable: true` — seule une croisée franchissable s’enjambe' });
-  if (w.suspendu !== undefined && !w.crossable) ctx.addIssue({ code: 'custom', path: ['suspendu'], message: 'hauteur de suspension (`suspendu`) sans `crossable: true` — on ne se suspend qu’à une croisée franchissable' });
+  if (w.crossable && !w.window && !w.structure) ctx.addIssue({ code: 'custom', path: ['crossable'], message: 'arête franchissable (`crossable`) sans `window: true` ni `structure` — seule une croisée ou une Structure se franchit' });
+  if (w.crossable && w.allege === undefined) ctx.addIssue({ code: 'custom', path: ['allege'], message: 'arête franchissable (`crossable`) sans hauteur d’allège (`allege`) — chaque arête franchissable porte la sienne' });
+  if (w.allege !== undefined && !w.crossable) ctx.addIssue({ code: 'custom', path: ['allege'], message: 'hauteur d’allège (`allege`) sans `crossable: true` — seule une arête franchissable s’enjambe' });
+  if (w.suspendu !== undefined && !w.crossable) ctx.addIssue({ code: 'custom', path: ['suspendu'], message: 'hauteur de suspension (`suspendu`) sans `crossable: true` — on ne se suspend qu’à une arête franchissable' });
   if (w.window && w.door) ctx.addIssue({ code: 'custom', path: ['window'], message: 'fenêtre (`window`) sur une porte (`door: true`) — une arête est porte OU croisée' });
   if (w.side === '\\' || w.side === '/') {
     for (const k of MUET_SUR_OBLIQUE) {

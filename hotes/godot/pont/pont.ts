@@ -137,7 +137,6 @@ import {
   type VisionDuMonde,
   projetEdite,
   entreesDesFiches,
-  refusDuRenommage,
   paquetDisqueDuJeu,
   ligneDeTexte,
   type Livre,
@@ -190,17 +189,11 @@ import { type Appel, type GesteDuRoster, type PanneauDeLHote } from '../../../sr
 import { boutonDeLaCreation } from '../../../src/hote/creation';
 import { lignesSuivantes, panneauApres, panneauDesEvenements, type HoteDuPanneau, type PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import {
-  boutonDeLEdition,
   calqueAffiche,
   cheminDeLaPlanche,
-  estLIssueDUnChargement,
   estLIssueDUnChapitre,
-  gesteDuFormulaire,
-  estLIssueDUnEnregistrement,
-  estUnGesteDuPointeur,
+  gesteDuJeuDeLEdition,
   memoireDesCalques,
-  refusDeLaValeurDit,
-  refusDuFormulaire,
   surcoucheDeLEdition,
   zonesDeLEditeur,
 } from '../../../src/hote/editeur';
@@ -452,10 +445,12 @@ export interface CorpsDuVehicule {
  * ses armes tenues, chacune à sa main (`prise`), puis rangées, chacune par ses apparences candidates
  * (`apparencesCandidates`), la première et, si elle est une variante, sa racine, sans les attaques naturelles ni les mains nues ; les
  * objets équipés qui revêtent des pièces (`piecesDeLObjet`) ; son armure : ses armures équipées, chacune par ses
- * localisations (`locs`), sinon, si son apparence déclare son armure de statbloc portée (`armurePortee`, de son
- * apparence d'auteur, sinon de sa créature, #774), un objet par Groupe d'armure atteint, couvrant les localisations
- * dont les PA (`armour`) ont ce Groupe pour palier (`palierPA` le plus haut atteint), de la `couche` la plus haute à la
- * plus basse ; chaque objet par le seul assembleur d'objet (`porteesDesObjets`), à sa teinte (`teinte` de l'arme ou de
+ * localisations (`locs`), sinon les pièces que le profil de son porteur décrit par son Trait Armure
+ * (`decritLeTraitArmure`, #6487), chacune par les localisations et le Groupe d'armure de son trapping, sinon, si son
+ * armure de statbloc est portée (`armurePortee` de son apparence d'auteur, sinon de sa créature, #774 ; sans
+ * déclaration, quand la matière lue de son Trait Armure n'est pas la peau), un objet par Groupe d'armure atteint,
+ * couvrant les localisations dont les PA ont ce Groupe pour palier (`seuil` le plus haut atteint), de la `couche` la
+ * plus haute à la plus basse ; chaque objet par le seul assembleur d'objet (`porteesDesObjets`), à sa teinte (`teinte` de l'arme ou de
  * l'objet, à défaut celle de son Groupe d'armure) ; puis la tenue et la coiffure de sa carrière et de son culte
  * (`tenueDeLaCarriere`, #3456, #5408), hors les pièces que masque la tenue (`sansLesPiecesMasquees`). Une pièce n'y est
  * portée qu'une fois, par le premier qui la revêt (sa pièce racine). Le couvre-chef de la tenue cède devant un objet de tête ou une armure portée à la tête.
@@ -2169,26 +2164,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       } else {
         valider(edition !== null, 'editer : aucune carte ouverte, editer { ouvrir } d’abord');
         const s = edition!.session;
-        const nomme = 'type' in e ? gesteDuFormulaire(zonesDeLEditeur(s), e) : undefined;
-        if ('type' in e) {
-          valider(nomme, 'editer : un formulaire des zones editeur.*, { type: nommer | identifier | decrire | drapeau, args: [texte] } ou { type: valeur, args: [porteur, chemin, valeur?] }');
-          const refuse = refusDuFormulaire(zonesDeLEditeur(s), e.type);
-          if (refuse) throw new ErreurDeGeste('regle', refuse);
-        }
-        else if (estLIssueDUnEnregistrement(e.edition)) valider(s.depot?.enCours, 'editer : aucun enregistrement en cours');
-        else if (estLIssueDUnChargement(e.edition)) valider(s.chargement, 'editer : aucun chargement de planche en cours');
-        else if (estLIssueDUnChapitre(e.edition)) {
-          const { book, ch } = e.edition;
-          valider(s.source.chapitreEnAttente?.book === book && s.source.chapitreEnAttente.ch === ch, `editer : chapitre, ${book} ch.${ch} n’est pas le chapitre attendu`);
-        }
-        else if (!estUnGesteDuPointeur(e.edition)) {
-          const b = boutonDeLEdition(zonesDeLEditeur(s), e.edition);
-          valider(b, 'editer : edition, un geste du pointeur ({ geste: appui | glisse | relache, point: { case: { x, y }, f: { x, y } } }, la case en entiers), l’issue d’un enregistrement ({ geste: enregistrement, reussi }), celle d’un chargement de planche ({ geste: chargement, image: { largeur, hauteur } | null }), celle du chapitre attendu ({ geste: chapitre, book, ch, texte: texte | null }) ou le geste `{ edition }` d’un bouton des zones editeur.*');
-          if (b!.refus) throw new ErreurDeGeste('regle', b!.refus);
-        }
-        const geste = nomme ?? (e.edition as GesteDEdition);
-        const refusDeValeur = geste.geste === 'valeur' ? refusDeLaValeurDit(s, geste) : geste.geste === 'nommer' || geste.geste === 'identifier' ? refusDuRenommage(s, geste) : null;
-        if (refusDeValeur) throw new ErreurDeGeste('regle', refusDeValeur);
+        const geste = gesteDuJeuDeLEdition(s, e);
         if (geste.geste === 'enregistrer') {
           const passe = texteAEnregistrer(s);
           if (!passe.ok) throw new ErreurDeGeste('regle', passe.refus);
