@@ -6949,8 +6949,6 @@ export function counterspellCandidates(
   return battle.combatants.filter((c) => {
     if (!effectivelyHostile(c, caster) || c.id === caster.id || isOutOfAction(c, cat) || c.dispelledThisRound) return false;
     if (!knowsCastingSkill(c, { id: 'langue', spec: 'magick' })) return false;
-    // LDB 16 l.125
-    if (hasCondition(c, COND.sonne, cat)) return false;
     if (c.id === target.id) return true;
     if (!c.pos || !target.pos) return false;
     if (distanceDeCombat(scene, c, target, cat) > casesDansLaPortee(effectiveChar(c, 'force-mentale', cat), sceneMetresPerTile(scene))) return false;
