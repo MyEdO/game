@@ -334,6 +334,8 @@ const NOMMES = [
   'regle|skill|talent|etat|quality|characteristic|spell|psychology|symptome|steamBreakdown',
   // `defs/garde-robe.ts` (#3114, #3113, #3111) : le `kind` d'une entrée, la catégorie d'une pièce, le type de ce qu'un ensemble habille.
   'tete|coiffure|tenue|emplacement|piece|variante|ensemble|embleme|corps|corps-de-race',
+  // `defs/tables.ts` (#5481) : le `kind` d'une table.
+  'tiree|parValeur',
   'vetement|armure|accessoire',
   'trapping|tenue',
   // `garde-robe.couvreChef` (#5408) : la pièce principale et ses ornements.

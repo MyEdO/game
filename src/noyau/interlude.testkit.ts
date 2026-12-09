@@ -20,7 +20,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { walkFlow } from '../engine/flowCore';
 import type { ActivityDef } from '../engine/activities';
 import type { GameOp } from '../engine/ops';
-import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe, type PoseDe } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe, type ChoisitCle, type PoseDe } from './cascade.testkit';
 import { desFixes, setDesFixes } from '../engine/fixedDie';
 import { tableDIntermede } from './verdictsDInterlude';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -130,9 +130,10 @@ export function offreALOp(a: Pick<ActivityDef, 'flow'>, op: GameOp['op']): boole
 }
 
 /** Valide l'interlude ouvert (`fenetreValider('interlude')`), puis draine le repos de clôture : ses issues différées
- *  (`closeOps`) sont posées. */
-export function clore(banc: Banc): void {
+ *  (`closeOps`) sont posées, chaque choix tranché par `choisir`, sinon par son défaut. Rend les sortes des étapes jouées. */
+export function clore(banc: Banc, choisir?: ChoisitCle): string[] {
   banc.actions.fenetreValider('interlude');
-  draineCascade(banc.getState, 200, poseSansEffet);
+  const etapes = draineCascade(banc.getState, 200, poseSansEffet, choisir);
   if (banc.getState().interlude) throw new Error('interlude non clos');
+  return etapes;
 }

@@ -307,12 +307,12 @@ function etatsParLieuRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
     || refuse(data.jungle, (n) => z.int().positive().safeParse(n).success);
 }
 
-/** Une Entreprise (`EtatDeJeu.entreprises`) à la frontière de la save : ce que chaque héros y a investi, sa dette et le
- *  refus de payer son intérêt. ADE3 06 l.22-24 ; ADE3 07 l.13, l.23 */
+/** Une Entreprise (`EtatDeJeu.entreprises`) à la frontière de la save : ce que chaque héros y a investi, sa dette, la
+ *  majoration de son intérêt, et le refus de l'intérêt ou de la dette. ADE3 06 l.22-24 ; ADE3 07 l.13, l.23, l.27, l.29 */
 const entrepriseSchema = z.strictObject({
   investi: z.record(z.string().min(1), z.int().nonnegative()),
-  dette: z.strictObject({ montant: z.int().positive(), creancier: z.string().min(1), impayes: z.int().nonnegative() }).optional(),
-  interetRefuse: z.literal(true).optional(),
+  dette: z.strictObject({ montant: z.int().positive(), creancier: z.string().min(1), impayes: z.int().nonnegative(), majoration: z.int().min(2).optional() }).optional(),
+  refus: z.enum(['interet', 'dette']).optional(),
 });
 
 /** Les Entreprises de `data` sont-elles refusées : une clé qui ne désigne aucun établissement de la carte de l'état dont la

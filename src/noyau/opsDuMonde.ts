@@ -14,6 +14,7 @@ import {
   cleDeDe,
   demandesDeDesDuMonde,
   estOpDeLaBete,
+  estOpDeLEntreprise,
   estOpDeLaBourseDuGroupe,
   estOpDePx,
   estOpDIntermede,
@@ -32,6 +33,7 @@ import {
   type DemandeDe,
   type GameOp,
   type NomDOpDuTrajet,
+  type OpDeLEntreprise,
   type OpDesLieux,
   type OpDuTrajet,
 } from '../engine/ops';
@@ -65,7 +67,9 @@ import {
   refusDEchangerDuRavitaillement,
   refusDeLEtatDuLieu,
 } from './etatsDesLieux';
-import { choixDesDestructions, detruireDesStructures, ravitaillementEnPlus } from './developpement';
+import { choixDesDestructions, detruireDesStructures, detruireLesEtablissements, ravitaillementEnPlus } from './developpement';
+import { avecLEntreprise, ecrireLesEntreprises, entrepriseDe, entrepriseDuHeros, entrepriseMajoree } from './entreprises';
+import { placeById } from './worldMap';
 import { sinistrerLesCoques } from './possessionsFlow';
 import { findTableEntry } from '../engine/tables';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
@@ -222,6 +226,7 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
   if (estOpDeTirageDeDivinite(o)) return jouerLeTirageDeDivinite(get, set, o, ctx);
   if (o.op === 'parChance') return jouerParChance(get, set, o, ctx);
   if (estOpDeLaBete(o)) return jouerLOpDeLaBete(get, set, o, ctx.heros(), ctx.source, ctx.bete);
+  if (estOpDeLEntreprise(o)) return ctx.heros().flatMap((id) => jouerLOpDeLEntreprise(get, set, o, id));
   if (estOpDIntermede(o)) return jouerLOpDIntermede(get, set, o, ctx.heros(), ctx.source);
   if (estOpDePx(o)) return crediterLesPx(get, set, ctx.heros(), (h) => resolveFormula(o.amount, referentAuGroupe(get(), h), ctx.rng), sourceDuLot({ label: ctx.label }));
   if (estOpDuMarche(o)) {
@@ -240,6 +245,27 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
   return porteurs.flatMap((heros) => Object.prototype.hasOwnProperty.call(allocation, heros.id)
     ? [entreeDeFait(heros, faitDArgent(heros, Math.sign(montant) * toBrass(allocation[heros.id])), sourceDuLot({ label: ctx.label }))]
     : []);
+}
+
+/** L'op `o` sur l'Entreprise du héros `heroId` (`entrepriseDuHeros`) : son intérêt suivant majoré, une Faveur due à son
+ *  créancier (`accorderLaFaveur`, qui la journalise), ou l'Entreprise saisie (`detruireLesEtablissements`), sa dette
+ *  éteinte avec elle ; rend l'entrée du journal qui le dit, aucune sans Entreprise endettée. ADE3 07 l.27-29 */
+function jouerLOpDeLEntreprise(get: Get, set: Set, o: OpDeLEntreprise, heroId: string): EntreeDuJournal[] {
+  const ref = entrepriseDuHeros(get(), heroId);
+  const dette = ref && entrepriseDe(get(), ref)?.dette;
+  if (!ref || !dette) return [];
+  const sorte = garanti(placeById(garanti(get().worldMap, heroId, 'carte de l’Entreprise'), ref.lieu)?.services?.find((sv) => sv.id === ref.etablissement), ref.lieu, 'établissement de l’Entreprise').kind.id;
+  const entree = (detail: Parameters<typeof entreeDeDonnee>[1]) => [entreeDeDonnee({ category: 'lieuxServices', id: sorte }, detail)];
+  if (o.op === 'interetMajore') {
+    ecrireLesEntreprises(get, set, (es) => avecLEntreprise(es, ref, (e) => entrepriseMajoree(e, o.facteur)));
+    return entree({ nature: 'interetMajore', facteur: o.facteur, creancier: dette.creancier });
+  }
+  if (o.op === 'faveurAuCreancier') {
+    get().accorderLaFaveur(heroId, o.level, dette.creancier, t('favor.creancier.desc', { creancier: dette.creancier }), 'due');
+    return [];
+  }
+  detruireLesEtablissements(get, set, ref.lieu, [garanti(ref.etablissement, ref.lieu, 'établissement de l’Entreprise')]);
+  return entree({ nature: 'entrepriseSaisie', creancier: dette.creancier });
 }
 
 /** L'op du trajet `o`, jouée si son refus ne la retient pas. */

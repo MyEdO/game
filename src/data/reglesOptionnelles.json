@@ -2166,5 +2166,24 @@
     "modificateur": "bonus",
     "step": 1,
     "hint": "Une Carte marine donne +2 DR au Test d’Orientation quotidien (MDG 15 l.290), en principe UNIQUEMENT entre les deux ports désignés à sa création. Faute d’un graphe de ports navigables (chantier de la carte du monde), la carte aide ici sur TOUTE route maritime — simplification maison, éditable (0 = la carte n’aide plus)."
+  },
+  {
+    "id": "choix-du-creancier",
+    "type": "reglesOptionnelles",
+    "label": "Entreprises : sanction du créancier",
+    "ref": "ADE3 07 l.7, l.27-29",
+    "group": "Activités",
+    "kind": "mode",
+    "default": "joueur",
+    "options": [
+      "joueur",
+      "faveur"
+    ],
+    "libelles": {
+      "joueur": "Au choix du joueur",
+      "faveur": "Toujours une Faveur"
+    },
+    "hint": "Quand une Entreprise manque un intérêt, son créancier sanctionne l’investisseur qui en porte la plus grande part. « Au choix du joueur » offre, à chaque palier, la sanction chiffrée ou la Faveur due au créancier. « Toujours une Faveur » ne retient que la Faveur.",
+    "maison": "ADE3 07 l.7 et l.27-29 laissent au MJ le créancier et le choix entre la sanction et la Faveur. Sans MJ, le joueur choisit entre les deux, ou le créancier exige toujours la Faveur."
   }
 ]

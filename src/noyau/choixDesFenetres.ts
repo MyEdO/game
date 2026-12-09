@@ -16,6 +16,7 @@ import type {
   IdDePosteDeBataille, IdDeSceneDeBataille, IdDeGesteDeCreation,
   IdDOffreDeCargaison, IdDePorteurDeCargaison, IdDeCargaison, IdDePointDInteret, IdDeCouchage, IdDePossession, IdDeDisciplineDeDressage, IdDeCompagnie,
 } from './designations';
+import type { RefusDeLaDette } from './entreprises';
 import type { IdDEtablissement } from '../lib/idDeLieu';
 import type { RestFood } from './restFlow';
 import type { ModeDeMarche } from './merchantFlow';
@@ -177,8 +178,9 @@ export interface ChoixDesFenetres {
     apport: number;
     /** ADE3 06 l.24 ; ADE3 07 l.7 : le créancier qui prête le reste du coût. */
     creancier: IdDeCreancier;
-    /** ADE3 07 l.23 : les investisseurs refusent de payer l'intérêt de leur Entreprise à la clôture. */
-    refuserLInteret: boolean;
+    /** ADE3 07 l.23, l.29 : les investisseurs de l'Entreprise paient l'intérêt à la clôture (`aucun`), le refusent
+     *  (`interet`) ou renient la dette (`dette`). */
+    refus: RefusDeLaDette | 'aucun';
     /** LDB 23 l.5 : l'Activité composée se pratique. */
     pratiquer: true;
   };
@@ -305,7 +307,7 @@ export const CHOIX_DES_FENETRES = {
   interlude: {
     activite: duHeros, talent: duHeros, entrainement: duHeros, ouvrage: duHeros, ajouterLaQualite: duHeros, retirerLaQualite: duHeros,
     objet: duHeros, sort: duHeros, traitPsychologique: duHeros, animal: duHeros, discipline: duHeros, batiment: duHeros, benediction: duHeros, etablissement: duHeros, vehicule: duHeros, montant: duHeros,
-    associe: duHeros, apport: duHeros, creancier: duHeros, refuserLInteret: duHeros, pratiquer: figeDuHeros,
+    associe: duHeros, apport: duHeros, creancier: duHeros, refus: duHeros, pratiquer: figeDuHeros,
   },
   batailleDeMasse: { scene: figeParLeMonde, engager: figeParLeMonde, rallier: figeParLeMonde, ajouterAuPoste: duHerosParLeMonde, retirerDuPoste: duHerosParLeMonde, alea: figeParLeMonde },
   // La bourse, la cale et les porteurs du groupe sont au siège du monde.

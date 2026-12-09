@@ -2,8 +2,8 @@
  * LES ENTREPRISES (MyEdO/game#5481, `docs/plans/2026-12-01-lieu-unique.md` § 3.4) : l'état joué d'un établissement dont la
  * sorte déclare du crédit (`credit` d'un niveau, `lieux-services.json`), keyé par le nœud de la carte qu'il occupe
  * (`EtatDeJeu.entreprises`, `cleDuNoeud`) : ce que chaque héros y a investi, et la dette qui court auprès de son
- * créancier. Ses lectures pures, et les écritures pures que les Effets `batir` et `developper`, l'op `rembourser` et la
- * clôture de l'interlude composent. ADE3 06 ; ADE3 07 ; ADE3 08
+ * créancier. Ses lectures pures, et les écritures pures que les Effets `batir` et `developper`, les ops `rembourser`,
+ * `interetMajore` et `entrepriseSaisie` et la clôture de l'interlude composent. ADE3 06 ; ADE3 07 ; ADE3 08
  */
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
@@ -14,14 +14,21 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { NiveauDEtablissement } from '../data/schemas/grammaire/etablissement';
 
-/** La dette d'une Entreprise, en sous de cuivre, le créancier qui l'a prêtée, et les intérêts manqués depuis qu'elle
- *  court. ADE3 07 l.13, l.23, l.27-29 */
-export interface DetteDEntreprise { montant: number; creancier: string; impayes: number }
+/** La dette d'une Entreprise, en sous de cuivre, le créancier qui l'a prêtée, les intérêts manqués depuis qu'elle
+ *  court, et le facteur qui majore l'intérêt dû jusqu'au premier payé (`majoration`). ADE3 07 l.13, l.23, l.27-29 */
+export interface DetteDEntreprise { montant: number; creancier: string; impayes: number; majoration?: number }
+
+/** Ce que refusent les investisseurs d'une Entreprise à la clôture de l'interlude : l'intérêt (`interet`), ou la dette
+ *  qu'ils renient (`dette`). ADE3 07 l.23, l.29 */
+export type RefusDeLaDette = 'interet' | 'dette';
 
 /** Une Entreprise : ce que chaque héros y a investi, en sous de cuivre, ses investisseurs étant ses clés (un apport nul
- *  compris) ; la dette qui court ; l'intérêt que ses investisseurs refusent de payer à la clôture de l'interlude.
- *  ADE3 06 l.22, l.24 ; ADE3 07 l.13, l.23 ; ADE3 12 l.19 */
-export interface Entreprise { investi: Record<IdDeHeros, number>; dette?: DetteDEntreprise; interetRefuse?: true }
+ *  compris) ; la dette qui court ; ce que ses investisseurs refusent à la clôture de l'interlude.
+ *  ADE3 06 l.22, l.24 ; ADE3 07 l.13, l.23, l.29 ; ADE3 12 l.19 */
+export interface Entreprise { investi: Record<IdDeHeros, number>; dette?: DetteDEntreprise; refus?: RefusDeLaDette }
+
+/** La table des intérêts manqués, lue par le compte des impayés d'une Entreprise. ADE3 07 l.27-29 */
+export const TABLE_DES_IMPAYES = 'impayes-d-entreprise';
 
 /** Ce que lisent les lectures des Entreprises. */
 export type EtatDesEntreprises = Pick<Jeu, 'entreprises' | 'worldMap'> & Partial<CatalogueDeLaPartie>;
@@ -52,11 +59,21 @@ function niveauxDe(s: EtatDesEntreprises, ref: RefDeLieu): { niveaux: readonly N
 }
 
 /** L'intérêt que doit l'Entreprise de l'établissement `ref` à la clôture de l'interlude, en sous de cuivre : celui du
- *  niveau atteint tant qu'une dette court, 0 sans dette. PUR. ADE3 06 l.36 ; ADE3 08 l.9 ; ADE3 09 l.103 */
+ *  niveau atteint tant qu'une dette court, majoré du facteur de sa dette, 0 sans dette. PUR. ADE3 06 l.36 ; ADE3 07 l.27 ;
+ *  ADE3 08 l.9 ; ADE3 09 l.103 */
 export function interetDu(s: EtatDesEntreprises, ref: RefDeLieu): number {
-  if (!entrepriseDe(s, ref)?.dette) return 0;
+  const dette = entrepriseDe(s, ref)?.dette;
+  if (!dette) return 0;
   const { niveaux, atteint } = niveauxDe(s, ref);
-  return niveaux[atteint - 1]?.credit?.interet ?? 0;
+  return (niveaux[atteint - 1]?.credit?.interet ?? 0) * (dette.majoration ?? 1);
+}
+
+/** Le héros qui reçoit le palier d'un intérêt manqué de l'Entreprise de l'établissement `ref` : l'investisseur vivant
+ *  du groupe au plus grand `investi`, à égalité le premier investi ; `undefined` : aucun. PUR. ADE3 07 l.27-29 */
+export function porteurDuPalier(s: Pick<Jeu, 'entreprises' | 'party'>, ref: RefDeLieu): IdDeHeros | undefined {
+  const investi = entrepriseDe(s, ref)?.investi ?? {};
+  const vivants = Object.keys(investi).filter((id) => s.party.some((h) => h.id === id && !h.dead));
+  return vivants.reduce<IdDeHeros | undefined>((meilleur, id) => (meilleur === undefined || investi[id] > investi[meilleur] ? id : meilleur), undefined);
 }
 
 /** `investi` accru de `montants`, héros par héros, un montant nul faisant du héros un investisseur. PUR.
@@ -84,12 +101,18 @@ export function entrepriseRemboursee(e: Entreprise, heroId: IdDeHeros, montant: 
   return { ...sans, investi: investiAccru(e.investi, { [heroId]: montant }), ...(dette && reste > 0 ? { dette: { ...dette, montant: reste } } : {}) };
 }
 
-/** L'Entreprise `e` après l'intérêt de la clôture : payé par `debits` (sous de cuivre par héros), investi ; manqué
- *  (`null`), un impayé de plus ; le refus de payer levé. PUR. ADE3 07 l.19, l.23 ; ADE3 12 l.19 */
+/** L'Entreprise `e` après l'intérêt de la clôture : payé par `debits` (sous de cuivre par héros), investi, sa majoration
+ *  effacée ; manqué (`null`), un impayé de plus, au moins le troisième quand la dette est reniée ; le refus levé. PUR.
+ *  ADE3 07 l.19, l.23, l.27, l.29 ; ADE3 12 l.19 */
 export function entrepriseApresLInteret(e: Entreprise, debits: Readonly<Record<IdDeHeros, number>> | null): Entreprise {
-  const { interetRefuse: _, ...sans } = e;
-  if (debits) return { ...sans, investi: investiAccru(e.investi, debits) };
-  return sans.dette ? { ...sans, dette: { ...sans.dette, impayes: sans.dette.impayes + 1 } } : sans;
+  const { refus, ...sans } = e;
+  if (!sans.dette) return sans;
+  if (debits) {
+    const { majoration: _, ...dette } = sans.dette;
+    return { ...sans, investi: investiAccru(e.investi, debits), dette };
+  }
+  const impayes = refus === 'dette' ? Math.max(sans.dette.impayes + 1, 3) : sans.dette.impayes + 1;
+  return { ...sans, dette: { ...sans.dette, impayes } };
 }
 
 /** Les Entreprises de l'état réécrites par `f`, en une écriture : leur écrivain hors de l'écriture de la carte
@@ -104,8 +127,14 @@ export const avecLEntreprise = (es: Jeu['entreprises'], ref: RefDeLieu, f: (e: E
   return e ? { ...es, [cleDuNoeud(ref)]: f(e) } : es;
 };
 
-/** L'Entreprise `e` dont les investisseurs refusent (`refuse`), ou non, de payer l'intérêt à la clôture. PUR. ADE3 07 l.23 */
-export function entrepriseQuiRefuse(e: Entreprise, refuse: boolean): Entreprise {
-  const { interetRefuse: _, ...sans } = e;
-  return refuse ? { ...sans, interetRefuse: true } : sans;
+/** L'Entreprise `e` dont les investisseurs refusent l'intérêt ou renient la dette (`refus`), ou paient (`undefined`) à
+ *  la clôture. PUR. ADE3 07 l.23, l.29 */
+export function entrepriseQuiRefuse(e: Entreprise, refus: RefusDeLaDette | undefined): Entreprise {
+  const { refus: _, ...sans } = e;
+  return refus ? { ...sans, refus } : sans;
+}
+
+/** L'Entreprise `e` dont l'intérêt suivant est multiplié par `facteur`, jusqu'au premier payé. PUR. ADE3 07 l.27 */
+export function entrepriseMajoree(e: Entreprise, facteur: number): Entreprise {
+  return e.dette ? { ...e, dette: { ...e.dette, majoration: facteur } } : e;
 }

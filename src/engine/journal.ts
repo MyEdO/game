@@ -43,7 +43,11 @@ type DetailDeDonnee =
   /** L'intérêt de `montant` sous de cuivre d'une Entreprise payé à son créancier, ou manqué (`impayes` : les intérêts
    *  manqués depuis que sa dette court). ADE3 07 l.19, l.23 */
   | { nature: 'interetPaye'; montant: number; creancier: string }
-  | { nature: 'interetManque'; montant: number; creancier: string; impayes: number };
+  | { nature: 'interetManque'; montant: number; creancier: string; impayes: number }
+  /** L'intérêt suivant d'une Entreprise multiplié par `facteur`, exigé par son créancier. ADE3 07 l.27 */
+  | { nature: 'interetMajore'; facteur: number; creancier: string }
+  /** Une Entreprise saisie par son créancier. ADE3 07 l.29 */
+  | { nature: 'entrepriseSaisie'; creancier: string };
 
 /** Les changements d'un état tenu par un lieu que dit le journal (`sorte: 'etatDuLieu'`). Lustria 87 l.15, l.75, l.91 */
 export type EtatDuLieuJournalise = 'ruineAnnoncee' | 'ruineTombee' | 'ruineLevee' | 'blocus' | 'blocusLeve' | 'jungle' | 'defriche';

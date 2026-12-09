@@ -306,6 +306,9 @@ const bornesDeLApport = (s: Jeu, pid: IdDeHeros, cat: Catalogue) => {
   const associe = lu && s.party.find((h) => h.id === associeDe(lu.c, pid));
   return lu && associe ? { min: 0, max: Math.min(lu.niveau.cout, toBrass(bourseOf(associe))) } : null;
 };
+/** Ce que règlent les investisseurs d'une Entreprise endettée à la clôture : payer, refuser l'intérêt, renier la dette.
+ *  ADE3 07 l.23, l.29 */
+const REFUS_DE_LA_DETTE = ['aucun', 'interet', 'dette'] as const;
 /** L'Entreprise endettée dont le héros `pid` de l'interlude est investisseur (`entrepriseDuHeros`). ADE3 07 l.23 */
 const entrepriseEndettee = (s: Jeu, pid: IdDeHeros | undefined) => {
   const ref = pid === undefined || !s.interlude?.perHero[pid] ? undefined : entrepriseDuHeros(s, pid);
@@ -579,8 +582,9 @@ export const OUVERTS_DU_CHOIX = {
       const etat = { ...s, catalogue: cat };
       return lu ? lu.niveau.creanciers.map((nom) => ouverte(nom, nom, refusDeLaValeur(etat, lu.h.id, lu.c, 'creancier', nom))) : [];
     }, (s, pid, cat) => financee(s, pid, cat)?.c.creancier ?? null),
-    // ADE3 07 l.23
-    refuserLInteret: reglage('interlude', 'refuserLInteret', ouiNon((s, pid) => entrepriseEndettee(s, pid) !== undefined), (s, pid) => entrepriseEndettee(s, pid)?.interetRefuse === true),
+    // ADE3 07 l.23, l.29
+    refus: reglage('interlude', 'refus', (s, pid) => (entrepriseEndettee(s, pid) ? REFUS_DE_LA_DETTE.map((v) => ouverte(v, garanti(libelleDuLitteral(v, 'refus'), v, 'refus de la dette'))) : []),
+      (s, pid) => { const e = entrepriseEndettee(s, pid); return e ? e.refus ?? 'aucun' : null; }),
     pratiquer: reglage('interlude', 'pratiquer', (s, pid, cat) => {
       const lu = composee(s, pid, () => true, cat);
       return lu ? [ouverte(true, libelleDuChoix('interlude', 'pratiquer'), refusDeLaComposition({ ...s, catalogue: cat }, lu.h.id, lu.c))] : [];

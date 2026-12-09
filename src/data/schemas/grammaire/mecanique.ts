@@ -875,7 +875,7 @@ const DECLARATIONS_D_OPS = {
   defricher: nommerChamps(z.strictObject({ op: z.literal('defricher') }), { op: { label: "opération" } }),
   /** `tirageCommun` — op du MONDE : une rangée de la table `table` tirée UNE fois (dé à la porte), ses ops jouées sur
    *  chaque porteur du groupe, cible `porteurs` (`noyau/opsDuMonde.ts`). Lustria 87 l.51 */
-  tirageCommun: nommerChamps(z.strictObject({ op: z.literal('tirageCommun'), table: ref('table') }), { op: { label: "opération" }, table: { label: "table", texte: { regime: "technique" } } }),
+  tirageCommun: nommerChamps(z.strictObject({ op: z.literal('tirageCommun'), table: ref('table', undefined, 'tiree') }), { op: { label: "opération" }, table: { label: "table", texte: { regime: "technique" } } }),
   /** Ops du MONDE de la tenue (`OPS_DE_LA_TENUE`, `engine/faitsDOp.ts`) : jouées sur la carte et les attitudes de l'état
    *  (`noyau/tenueFlow.ts`). MSRC 13 l.185 ; #5473 */
   changerDeTenant: nommerChamps(z.strictObject({ op: z.literal('changerDeTenant'), lieu: refDeLieuSchema, tenant: tenantDesigneSchema.nullable() }), { op: { label: "opération" }, lieu: { label: "lieu" }, tenant: { label: "tenant" } }),
@@ -977,7 +977,7 @@ const DECLARATIONS_D_OPS = {
   faveurAcquittee: nommerChamps(z.strictObject({ op: z.literal('faveurAcquittee'), niveaux: z.array(favorLevelSchema).min(1), continent: z.literal(true).optional() }), { op: { label: "opération" }, niveaux: { label: "niveaux" }, continent: { label: "sur le continent du lieu" } }),
   /** Le héros visé peut, une fois par interlude pour tout le groupe, inverser dizaines et unités de son jet d'intermède sur
    *  la table `table` (`inversionOfferte`). Lustria 86 l.100 */
-  inversionDuJet: nommerChamps(z.strictObject({ op: z.literal('inversionDuJet'), table: ref('table') }), { op: { label: "opération" }, table: { label: "table", texte: { regime: "technique" } } }),
+  inversionDuJet: nommerChamps(z.strictObject({ op: z.literal('inversionDuJet'), table: ref('table', undefined, 'tiree') }), { op: { label: "opération" }, table: { label: "table", texte: { regime: "technique" } } }),
   /** Le héros visé ne subit pas les devoirs du rang cet interlude : ni la rétrogradation (LDB 23 l.33), ni le Test de
    *  gain (CRB 048 l.19) (`devisDeCloture`). Lustria 86 l.100 */
   devoirsDuPouvoirLeves: nommerChamps(z.strictObject({ op: z.literal('devoirsDuPouvoirLeves') }), { op: { label: "opération" } }),
@@ -986,7 +986,7 @@ const DECLARATIONS_D_OPS = {
    *  choisit la composition de l'Activité, qui la pose (`flowDeLActivite`). Lustria 88 l.76-78 */
   financerUneExpedition: nommerChamps(z.strictObject({
     op: z.literal('financerUneExpedition'),
-    table: ref('table'),
+    table: ref('table', undefined, 'tiree'),
     mise: z.number().int().min(1).optional(),
     bornes: nommerChamps(z.strictObject({ min: z.number().int().min(1), max: z.number().int().min(1) }), { min: { label: "mise minimale (CO)" }, max: { label: "mise maximale (CO)" } }).optional(),
   }).refine((o) => (o.mise === undefined) !== (o.bornes === undefined), { message: 'financerUneExpedition : exactement l’une de `mise` (posée par la composition) ou `bornes` (en donnée).' }),
@@ -995,6 +995,13 @@ const DECLARATIONS_D_OPS = {
    *  (`flowDeLActivite`) et que sa prise a payé : la dette diminuée, effacée soldée, le remboursement investi
    *  (`entrepriseRemboursee`). ADE3 07 l.15 ; ADE3 12 l.19 */
   rembourser: nommerChamps(z.strictObject({ op: z.literal('rembourser'), montant: z.number().int().min(1).optional() }), { op: { label: "opération" }, montant: { label: "montant (sous de cuivre)" } }),
+  /** Ops de l'ENTREPRISE (`OPS_DE_L_ENTREPRISE`, `engine/faitsDOp.ts`) : jouées sur l'Entreprise de chaque héros visé
+   *  (`entrepriseDuHeros`). L'intérêt suivant de sa dette multiplié par `facteur` jusqu'au premier payé. ADE3 07 l.27 */
+  interetMajore: nommerChamps(z.strictObject({ op: z.literal('interetMajore'), facteur: z.number().int().min(2) }), { op: { label: "opération" }, facteur: { label: "facteur" } }),
+  /** L'Entreprise saisie par son créancier : son établissement retiré, sa dette éteinte avec elle. ADE3 07 l.29 */
+  entrepriseSaisie: nommerChamps(z.strictObject({ op: z.literal('entrepriseSaisie') }), { op: { label: "opération" } }),
+  /** Une Faveur de niveau `level` due au créancier de la dette de l'Entreprise (`accorderLaFaveur`). ADE3 07 l.27-29 */
+  faveurAuCreancier: nommerChamps(z.strictObject({ op: z.literal('faveurAuCreancier'), level: favorLevelSchema }), { op: { label: "opération" }, level: { label: "niveau" } }),
   /** Ops de NAVIRE (`OPS_DU_NAVIRE`, `engine/ops.ts`) : résolues sur la cible `navire` d'un EffectOp. */
   shipMorale: nommerChamps(z.strictObject({ op: z.literal('shipMorale'), delta: effetSigneSchema }), { op: { label: "opération"  }, delta: { label: "variation" } }),
   /** MDG 15 l.97-124 */
@@ -1413,7 +1420,7 @@ const tableDeTirageReferencee = nommerChamps(affinerAvecCatalogues(z.strictObjec
   mod: z.number().optional(),
   addNegativeSL: z.boolean().optional(),
   extraRollsPerStep: z.number().optional(),
-  table: ref('table'),
+  table: ref('table', undefined, 'tiree'),
   memoriser: enumNomme({ destinee: 'Destinée' }).optional(),
 }), (lire) => {
   const catalogue = lire.catalogueLu('table');
@@ -2762,6 +2769,9 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   devoirsDuPouvoirLeves: 'Devoirs du rang levés (intermède)',
   financerUneExpedition: 'Expédition financée (intermède)',
   rembourser: 'Dette d’Entreprise remboursée (intermède)',
+  interetMajore: 'Intérêt suivant de l’Entreprise majoré',
+  entrepriseSaisie: 'Entreprise saisie par son créancier',
+  faveurAuCreancier: 'Faveur due au créancier de l’Entreprise',
   failliteBancaire: 'Vérification de faillite bancaire',
   statusMod: 'Standing temporaire (prochaine aventure)',
   grantReverseToken: 'Jeton d’inversion (prochaine aventure)',

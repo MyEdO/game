@@ -274,7 +274,7 @@ describe('deux bornes : une seule graphie, et rien d’emboîté (#1463 L4, vagu
   it('E — le même plafond numérique est valide lorsque le dé d’une table d’effets le déclare', () => {
     const rangee = { min: 1, max: PLAFOND_HISTORIQUE, ops: [] };
     const table = {
-      id: 'table-de-couverture', type: 'tables', label: 'Table de couverture',
+      id: 'table-de-couverture', type: 'tables', kind: 'tiree', label: 'Table de couverture',
       source: { book: 'livre-de-base', page: 40 },
       die: { n: 1, sides: PLAFOND_HISTORIQUE }, entries: [rangee],
     };

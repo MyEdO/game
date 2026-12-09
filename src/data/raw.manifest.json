@@ -194,12 +194,6 @@
     "bloque": "LDB 66 l.26 ne chiffre ni Test ni effet : jouer la méfiance des voleurs de la chambre commune demande un arbitrage de règle (règle 7 d'AGENTS.md), non tranché."
   },
   {
-    "id": "4e/entreprises",
-    "type": "raw.manifest",
-    "label": "Atlas RAW — Entreprises (Archives of the Empire III)",
-    "ticket": "#5064"
-  },
-  {
     "id": "4e/lustrie#cites-temples-butin-et-consequences",
     "type": "raw.manifest",
     "label": "Cités-temples : butin et conséquences",

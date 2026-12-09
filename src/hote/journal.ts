@@ -498,6 +498,8 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
   if (detail?.nature === 'coqueSinistree') return t('eff.sinistreDesCoques.detruite', { nom: detail.nom });
   if (detail?.nature === 'detteRemboursee') return t(detail.reste > 0 ? 'entreprise.remboursee' : 'entreprise.detteSoldee', { name: detail.nom, entreprise: libelle, montant: formatMoney(fromBrass(detail.montant)), reste: formatMoney(fromBrass(detail.reste)) });
   if (detail?.nature === 'interetPaye') return t('entreprise.interetPaye', { entreprise: libelle, montant: formatMoney(fromBrass(detail.montant)), creancier: detail.creancier });
+  if (detail?.nature === 'interetMajore') return t('entreprise.interetMajore', { entreprise: libelle, facteur: detail.facteur, creancier: detail.creancier });
+  if (detail?.nature === 'entrepriseSaisie') return t('entreprise.saisie', { entreprise: libelle, creancier: detail.creancier });
   if (detail?.nature === 'interetManque') return t('entreprise.interetManque', { entreprise: libelle, montant: formatMoney(fromBrass(detail.montant)), creancier: detail.creancier, impayes: detail.impayes });
   if (detail?.nature === 'diviniteTiree') return detail.devots.length
     ? t('op.tirageDeDivinite', { dieu: libelle, devots: detail.devots.join(', ') })

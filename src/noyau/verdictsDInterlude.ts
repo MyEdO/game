@@ -1392,15 +1392,15 @@ export const periodeDeLInterlude = (gameTime: number, weeks: number, cat: Catalo
 };
 
 /** Les intérêts que doivent les Entreprises endettées de `s` à la clôture (`interetDu`) : chacun payé par les bourses de
- *  ses investisseurs vivants, dans leur ordre (`debitsDesPorteurs`), s'ils le couvrent en entier et ne refusent pas de le
- *  payer ; sinon manqué. PUR. ADE3 06 l.36 ; ADE3 07 l.19, l.23 */
+ *  ses investisseurs vivants, dans leur ordre (`debitsDesPorteurs`), s'ils le couvrent en entier et ne refusent ni
+ *  l'intérêt ni la dette ; sinon manqué. PUR. ADE3 06 l.36 ; ADE3 07 l.19, l.23, l.29 */
 export function interetsDeCloture(s: EtatDeCloture): InteretDeCloture[] {
   return etablissementsDEntreprise(s).flatMap((ref) => {
     const e = entrepriseDe(s, ref)!;
     const montant = interetDu(s, ref);
     if (!e.dette || montant <= 0) return [];
     const porteurs = porteursDeLaCotisation(s, { heros: Object.keys(e.investi) }).filter((h) => !h.dead);
-    const paye = !e.interetRefuse && bourseCouvre(porteurs, fromBrass(montant));
+    const paye = !e.refus && bourseCouvre(porteurs, fromBrass(montant));
     const debits = paye ? Object.fromEntries(Object.entries(debitsDesPorteurs(porteurs, montant)).map(([id, m]) => [id, toBrass(m)])) : null;
     return [{ entreprise: ref, montant, creancier: e.dette.creancier, debits }];
   });

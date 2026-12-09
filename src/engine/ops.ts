@@ -193,6 +193,7 @@ export {
   estOpDAttaquesSubies,
   estOpDeDeplacement,
   estOpDeLaBete,
+  estOpDeLEntreprise,
   estOpDeLaBourseDuGroupe,
   estOpDePx,
   estOpDIntermede,
@@ -214,6 +215,7 @@ export {
   type DemandeDe,
   type OpDeDeplacement,
   type OpDeLaBete,
+  type OpDeLEntreprise,
   type OpDeLaTenue,
   type OpDesLieux,
   type OpDIntermede,
@@ -2326,6 +2328,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'devoirsDuPouvoirLeves':
       case 'financerUneExpedition':
       case 'rembourser':
+      case 'interetMajore':
+      case 'entrepriseSaisie':
+      case 'faveurAuCreancier':
       case 'incidentDeBete':
       case 'sequelleDeMonte':
       case 'modificateurDuMarche':

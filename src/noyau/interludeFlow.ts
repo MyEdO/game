@@ -55,7 +55,17 @@ import {
   conditionCtxDe,
 } from './bourseFlow';
 import { lieuDuGroupe, placeById, tailleDuLieu } from './worldMap';
-import { avecLEntreprise, ecrireLesEntreprises, entrepriseApresLInteret, entrepriseDe, entrepriseDuHeros, entrepriseQuiRefuse } from './entreprises';
+import {
+  avecLEntreprise,
+  ecrireLesEntreprises,
+  entrepriseApresLInteret,
+  entrepriseDe,
+  entrepriseDuHeros,
+  entrepriseQuiRefuse,
+  porteurDuPalier,
+  TABLE_DES_IMPAYES,
+  type RefusDeLaDette,
+} from './entreprises';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { evalCondition, lierLesTirages } from '../engine/flowCore';
 import { apportAtteint, avecLaBenediction, etablissementsBatis, structuresVacantes } from '../engine/croissances';
@@ -220,9 +230,13 @@ export interface LotDeCloture {
   ctx: OpsCtxGele;
 }
 
+/** Ce qui se joue après le repos de la clôture : les lots différés, les Tests de gain, et le palier de chaque intérêt
+ *  manqué, porté par un investisseur de l'Entreprise (clé de son nœud, `cleDuNoeud`). LDB 23 l.15-17 ; CRB 048 l.19 ;
+ *  ADE3 07 l.27-29 */
 export interface SuiteDuReposDInterlude {
   lots: { heroId: string; lots: LotDeCloture[] }[];
   testsDeGain: string[];
+  impayes: { heroId: string; entreprise: string }[];
 }
 
 export interface InterludeState {
@@ -1592,28 +1606,33 @@ function appliquerLesChargesDuPouvoir(get: Get, set: Set, step: CascadeStep, her
 const ligneDuStanding = (h: Combatant, niveau: number | null): EntreeDuJournal =>
   ligneDeTexte(niveau === null ? msg('if.standingPerdu', { name: nomDe(h) }) : msg('if.careerDemotion', { name: nomDe(h), level: niveau }));
 
-/** Les investisseurs de l'Entreprise du héros `heroId` (`entrepriseDuHeros`) refusent (`refuse`), ou non, de payer son
- *  intérêt à la clôture (`interetsDeCloture`) ; sans Entreprise, rien. ADE3 07 l.23 */
-function refuserLInteret(get: Get, set: Set, heroId: string, refuse: boolean): void {
+/** Les investisseurs de l'Entreprise du héros `heroId` (`entrepriseDuHeros`) refusent son intérêt ou renient sa dette
+ *  (`refus`), ou paient (`undefined`) à la clôture (`interetsDeCloture`) ; sans Entreprise, rien. ADE3 07 l.23, l.29 */
+function refuserLaDette(get: Get, set: Set, heroId: string, refus: RefusDeLaDette | undefined): void {
   const ref = entrepriseDuHeros(get(), heroId);
-  if (ref) ecrireLesEntreprises(get, set, (es) => avecLEntreprise(es, ref, (e) => entrepriseQuiRefuse(e, refuse)));
+  if (ref) ecrireLesEntreprises(get, set, (es) => avecLEntreprise(es, ref, (e) => entrepriseQuiRefuse(e, refus)));
 }
 
 /** Les intérêts du devis (`interetsDeCloture`) : chacun payé, débité de ses investisseurs et investi, ou manqué, un impayé
- *  de plus ; le refus de payer levé sur toute Entreprise. Rend les entrées du journal qui les disent. ADE3 07 l.19, l.23 ;
- *  ADE3 12 l.19 */
-function reglerLesInterets(get: Get, set: Set, interets: readonly InteretDeCloture[]): EntreeDuJournal[] {
+ *  de plus ; le refus levé sur toute Entreprise. Rend les entrées du journal qui les disent, et le porteur du palier de
+ *  chaque intérêt manqué (`porteurDuPalier`). ADE3 07 l.19, l.23, l.27-29 ; ADE3 12 l.19 */
+function reglerLesInterets(get: Get, set: Set, interets: readonly InteretDeCloture[]): { lignes: EntreeDuJournal[]; impayes: SuiteDuReposDInterlude['impayes'] } {
   const regles = interets.map((i) => ({
     ...i, debits: i.debits && payWithAllocation(get, set, { debits: Object.fromEntries(Object.entries(i.debits).map(([id, n]) => [id, fromBrass(n)])), motif: 'interlude' }) ? i.debits : null,
   }));
-  const leves = (es: Jeu['entreprises']) => Object.fromEntries(Object.entries(es).map(([cle, e]) => [cle, entrepriseQuiRefuse(e, false)]));
-  ecrireLesEntreprises(get, set, (es) => regles.reduce((acc, i) => avecLEntreprise(acc, i.entreprise, (e) => entrepriseApresLInteret(e, i.debits)), leves(es)));
-  return regles.map((i) => {
+  const leves = (es: Jeu['entreprises']) => Object.fromEntries(Object.entries(es).map(([cle, e]) => [cle, entrepriseQuiRefuse(e, undefined)]));
+  ecrireLesEntreprises(get, set, (es) => leves(regles.reduce((acc, i) => avecLEntreprise(acc, i.entreprise, (e) => entrepriseApresLInteret(e, i.debits)), es)));
+  const lignes = regles.map((i) => {
     const sorte = garanti(placeById(garanti(get().worldMap, 'carte', 'carte des Entreprises'), i.entreprise.lieu)?.services?.find((sv) => sv.id === i.entreprise.etablissement), cleDuNoeud(i.entreprise), 'établissement de l’Entreprise').kind.id;
     return entreeDeDonnee({ category: 'lieuxServices', id: sorte }, i.debits
       ? { nature: 'interetPaye', montant: i.montant, creancier: i.creancier }
       : { nature: 'interetManque', montant: i.montant, creancier: i.creancier, impayes: entrepriseDe(get(), i.entreprise)?.dette?.impayes ?? 0 });
   });
+  const impayes = regles.flatMap((i) => {
+    const heroId = i.debits ? undefined : porteurDuPalier(get(), i.entreprise);
+    return heroId === undefined ? [] : [{ heroId, entreprise: cleDuNoeud(i.entreprise) }];
+  });
+  return { lignes, impayes };
 }
 
 /** Clôture : applique le devis (`devisDeCloture`) que le récap affiche, les intérêts des Entreprises avant le gaspillage,
@@ -1629,7 +1648,8 @@ function cloreLInterlude(get: Get, set: Set): void {
     h.careerLevel = niveau;
     lines.push(ligneDuStanding(h, niveau));
   }
-  lines.push(...reglerLesInterets(get, set, devis.interets));
+  const interets = reglerLesInterets(get, set, devis.interets);
+  lines.push(...interets.lignes);
   if (devis.gaspille > 0) lines.push(ligneDeTexte(msg('if.moneyWasted', { money: formatMoney(fromBrass(devis.gaspille)) })));
   for (const g of devis.gaspillages) debitBourse(get, set, g.heroId, fromBrass(g.brass), { motif: 'gaspillage' });
   for (const r of devis.revenus) creditBourse(get, set, r.heroId, fromBrass(r.brass));
@@ -1640,12 +1660,12 @@ function cloreLInterlude(get: Get, set: Set): void {
   resetInterruptedFavorProgress(get, set);
   set({ interlude: null, screen: 'campaign', party: [...get().party] });
   for (const l of lines) get().ecrireAuJournal(l);
-  const suite: SuiteDuReposDInterlude = structuredClone({ lots: devis.lots, testsDeGain: devis.testsDeGain });
+  const suite: SuiteDuReposDInterlude = structuredClone({ lots: devis.lots, testsDeGain: devis.testsDeGain, impayes: interets.impayes });
   // LDB 23 l.15-17
   sleepParty(get, set, devis.jours, { fedDaily: true, suite: [{ verbe: 'terminerLInterlude', suite }] });
 }
 
-/** ACE 12 l.15 ; CRB 048 l.19 ; ADE II 8 */
+/** ACE 12 l.15 ; CRB 048 l.19 ; ADE II 8 ; ADE3 07 l.27-29 */
 function terminerLInterludeApresLeRepos(get: Get, set: Set, suite: SuiteDuReposDInterlude): void {
   if (suite.lots.length) {
     const after: EntreeDuJournal[] = [];
@@ -1656,6 +1676,14 @@ function terminerLInterludeApresLeRepos(get: Get, set: Set, suite: SuiteDuReposD
     }
     set({ party: [...get().party] });
     for (const l of after) get().ecrireAuJournal(l);
+  }
+  // ADE3 07 l.27-29
+  for (const { heroId, entreprise } of suite.impayes) {
+    const h = get().party.find((x) => x.id === heroId);
+    const impayes = get().entreprises[entreprise]?.dette?.impayes;
+    if (!h || h.dead || impayes === undefined) continue;
+    const rangee = findTableEntry(findEffectTableById(TABLE_DES_IMPAYES, get().catalogue).entries, impayes);
+    for (const l of jouerLaRangee(get, set, rangee, [h])) get().ecrireAuJournal(l);
   }
   // Burdens of Power : le Test de gain de qui n'a pas pris les Revenus au dernier Niveau de sa carrière. CRB 048 l.19
   const etapes = suite.testsDeGain.flatMap((id) => {
@@ -1778,7 +1806,7 @@ export function choixDInterlude(get: Get, set: Set) {
         composer(pid, { ...c, apports: { ...c.apports, [c.associe ?? pid]: apport } });
       },
       creancier: poser('creancier'),
-      refuserLInteret: (refuse, pid) => refuserLInteret(get, set, pid, refuse),
+      refus: (refus, pid) => refuserLaDette(get, set, pid, refus === 'aucun' ? undefined : refus),
       pratiquer: (_vrai, pid) => pratiquer(get, set, pid, composee(pid)),
     },
   } satisfies Partial<CorpsDesChoix>;
