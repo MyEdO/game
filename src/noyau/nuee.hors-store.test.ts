@@ -1,3 +1,4 @@
+import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { advanceTurn } from './combatFlow';
@@ -143,7 +144,7 @@ describe('Nuée AUTHORÉE en scène — spawn et Round joués par le store (LDB 
     const { battle, heroId } = startNuee(scene);
     const hero = battle.combatants.find((c) => c.id === heroId)!;
     engage(hero, battle.combatants.find((c) => c.id === nueeId)!);
-    hero.advantage = 3;
+    poserLElan(hero, 3);
     hero.gainedAdvThisRound = true; // aucun Avantage perdu par l'usure du Round
     const avant = battle.log.length;
 

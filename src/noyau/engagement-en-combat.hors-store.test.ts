@@ -1,3 +1,4 @@
+import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
@@ -62,12 +63,12 @@ describe('L’IA Engagée ne quitte le contact que par une voie du Désengagemen
     ennemi.size = 'moyenne';
     h.size = 'moyenne';
     engage(h, ennemi);
-    h.advantage = 1;
-    ennemi.advantage = 1;
+    poserLElan(h, 1);
+    poserLElan(ennemi, 1);
     expect(buildAiInput(reluDans(get, ennemi), get).movement).toBe(0); // LDB 15 l.49
-    reluDans(get, ennemi).advantage = 2;
+    poserLElan(reluDans(get, ennemi), 2);
     expect(buildAiInput(reluDans(get, ennemi), get).movement).toBeGreaterThan(0); // LDB 15 l.47
-    reluDans(get, ennemi).advantage = 0;
+    poserLElan(reluDans(get, ennemi), 0);
     reluDans(get, ennemi).size = 'grande';
     expect(buildAiInput(reluDans(get, ennemi), get).movement).toBeGreaterThan(0); // LDB 85 l.373-374
   });
@@ -79,7 +80,7 @@ describe('L’IA Engagée ne quitte le contact que par une voie du Désengagemen
     e.pos = { x: 10, y: 10 };
     allie.pos = { x: 11, y: 10 };
     e.weapons = [{ label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 7 }, range: 30, qualities: [] }];
-    for (const c of [e, allie]) { c.advantage = 0; c.size = 'moyenne'; }
+    for (const c of [e, allie]) { poserLElan(c, 0); c.size = 'moyenne'; }
     engage(e, allie);
     aSonTour(e);
     const input = buildAiInput(reluDans(get, e), get);
@@ -133,7 +134,7 @@ describe('Engagé, on ne frappe au Corps à corps que ses Engagés (LDB 13 l.90,
     ennemi.pos = { x: 10, y: 10 };
     h1.pos = { x: 11, y: 10 };
     h2.pos = { x: 10, y: 11 };
-    for (const c of [ennemi, h1, h2]) { c.size = 'moyenne'; c.advantage = 0; }
+    for (const c of [ennemi, h1, h2]) { c.size = 'moyenne'; poserLElan(c, 0); }
     aSonTour(ennemi);
     const choix = chooseEnemyAction(buildAiInput(reluDans(get, ennemi), get));
     expect(choix.kind).toBe('melee');

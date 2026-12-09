@@ -12,20 +12,20 @@ describe('la vue et le tir sur les ponts et l’enceinte des scénarios livrés 
   const CAT = catalogueDuBanc();
   const construite = (id: string) => sceneDeScenarioPosee(id, CAT);
   const fluviale = construite('embuscade-fluviale');
-  const sousLePont = { x: 3, y: 8, z: 0 };
-  const surLePont = { x: 4, y: 8, z: 1 };
+  const sousLePont = { x: 4, y: 11, z: 0 };
+  const surLePont = { x: 5, y: 11, z: 1 };
   const PLEIN_JOUR = { at: () => 1 };
 
-  it('embuscade-fluviale : le pont (3,8,1) bloque le tir entre la cale dessous et le pont, dans les deux sens', () => {
+  it('embuscade-fluviale : le pont (4,11,1) bloque le tir entre la cale dessous et le pont, dans les deux sens', () => {
     expect(lineOfSightCover(fluviale, sousLePont, surLePont, [], undefined, CAT)).toEqual({ blocked: true, cover: 'totale' });
     expect(lineOfSightCover(fluviale, surLePont, sousLePont, [], undefined, CAT)).toEqual({ blocked: true, cover: 'totale' });
   });
 
-  it('un trou dans le pont (3,8,1) rouvre le tir, celui qui y passe sans y finir compris', () => {
-    const troue = setTileCollapsed(fluviale, 3, 8, 1);
+  it('un trou dans le pont (4,11,1) rouvre le tir, celui qui y passe sans y finir compris', () => {
+    const troue = setTileCollapsed(fluviale, 4, 11, 1);
     expect(lineOfSightCover(troue, sousLePont, surLePont, [], undefined, CAT)).toEqual({ blocked: false, cover: 'none' });
     expect(lineOfSightCover(troue, surLePont, sousLePont, [], undefined, CAT)).toEqual({ blocked: false, cover: 'none' });
-    const [deLAutreBord, auDela] = [{ x: 2, y: 8, z: 1 }, { x: 4, y: 8, z: 0 }];
+    const [deLAutreBord, auDela] = [{ x: 3, y: 11, z: 1 }, { x: 5, y: 11, z: 0 }];
     expect(lineOfSightCover(fluviale, deLAutreBord, auDela, [], undefined, CAT).blocked).toBe(true);
     expect(lineOfSightCover(troue, deLAutreBord, auDela, [], undefined, CAT).blocked).toBe(false);
   });
@@ -58,8 +58,8 @@ describe('la vue et le tir sur les ponts et l’enceinte des scénarios livrés 
   });
 
   it('embuscade-fluviale : le spectateur ne voit pas la case sous le pont où il se tient', () => {
-    const vues = computeVisible(fluviale, [{ pos: { x: 4, y: 8 }, z: 1, radiusTiles: 30, darkTiles: 0 }], PLEIN_JOUR, undefined, undefined, CAT);
-    expect([vues.has('3,8,1'), vues.has('4,8,0')]).toEqual([true, false]);
+    const vues = computeVisible(fluviale, [{ pos: { x: 5, y: 11 }, z: 1, radiusTiles: 30, darkTiles: 0 }], PLEIN_JOUR, undefined, undefined, CAT);
+    expect([vues.has('4,11,1'), vues.has('5,11,0')]).toEqual([true, false]);
   });
 
   it('pont-vitrine : du sol à ciel ouvert, le tablier (7,6,1) est en vue ; sous le tablier, aucune case du tablier ne l’est (#5864)', () => {

@@ -296,7 +296,7 @@ function estAppelDeDe(node) {
 }
 
 /**
- * EXPORTS de `src/engine` derrière lesquels UN DÉ TOMBE (#1508) — `applyFall`, `scatter`,
+ * EXPORTS de `src/engine` derrière lesquels UN DÉ TOMBE (#1508) — `applyFall`,
  * `createHero`… : le dé tombe dans le moteur, le nom le masque, et c'est le CALL-SITE
  * consommateur qui décide de la fenêtre.
  *

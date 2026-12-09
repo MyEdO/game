@@ -1,3 +1,4 @@
+import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { addCondition, testStatePenalty, combatTestPenalty, endOfRound, hasCondition, bleedDeathRoll, recoveredStacks } from './conditions';
@@ -18,11 +19,11 @@ function ajouter<N extends string>(c: Combatant, id: N & EtatSansAuteur<N>, vale
 }
 
 const C = (over: Partial<Combatant>): Combatant =>
-  (blessuresSurLeProfil({ id: 'c', name: 'C', kind: 'heros', conditions: [], skills: [], characteristics: profilDeTest({ endurance: 90 }), wounds: blessuresDeBase(20), advantage: 3, armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, ...over }) as unknown as Combatant);
+  (blessuresSurLeProfil({ id: 'c', name: 'C', kind: 'heros', conditions: [], skills: [], characteristics: profilDeTest({ endurance: 90 }), wounds: blessuresDeBase(20), advantage: elanFixe(3), armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, ...over }) as unknown as Combatant);
 
 describe('Finitions d\'États (LDB 16)', () => {
   it('subir un État quel qu\'il soit → perte de TOUT Avantage (l.15)', () => {
-    const c = C({ advantage: 4 });
+    const c = C({ advantage: elanFixe(4)});
     ajouter(c, 'aveugle');
     expect(c.advantage).toBe(0);
   });

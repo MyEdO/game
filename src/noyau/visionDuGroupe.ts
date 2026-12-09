@@ -79,10 +79,11 @@ export function corpsEnVue(etat: EntreesDeLaConnaissance, c: Combatant, ancre?: 
 }
 
 /** `c` est-il en vue du groupe : tout combattant l'est sans héros au groupe (`party` vide, la partie dérivée d'une
- *  rencontre du tour, plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.16) ; sinon du camp du groupe
- *  (`duCampDuGroupe`), ou son corps (`corpsEnVue`). */
+ *  rencontre du tour, plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.16), et un navire posé par ses ponts, qui est
+ *  le plateau (`coquesEnVue`) ; sinon du camp du groupe (`duCampDuGroupe`), ou son corps (`corpsEnVue`). */
 export function combattantEnVue(etat: EntreesDeLaConnaissance, c: Combatant): boolean {
-  return etat.party?.length === 0 || duCampDuGroupe(etat, c) || corpsEnVue(etat, c);
+  return etat.party?.length === 0 || estPoseParSesPonts(etat.scene, c.id, etat.catalogue ?? catalogueDuProcessus())
+    || duCampDuGroupe(etat, c) || corpsEnVue(etat, c);
 }
 
 /** Le porteur `id` est-il en vue : un combattant du champ (`inBattleId`) l'est par `combattantEnVue`, tout autre

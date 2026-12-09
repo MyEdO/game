@@ -715,7 +715,14 @@ hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, z
                             `src/hote/projection.ts`, en cases isométriques, chacune à la couche que le regard
                             `tactique` du noyau montre au-dessus de chaque pion (`masqueDuRegard`) et levée à sa
                             hauteur, les toits que `buildRoofs` ne lève pas, chaque pan découpé par case et couvert de
-                            la tuile de sa matière, un mur couvert monté jusqu'à sa hauteur, la coque d'un navire
+                            la tuile de sa matière, un mur couvert monté jusqu'à sa hauteur, les flancs d'un bloc
+                            de pierre appareillés des assises de l'apparence de sa crénelure ou de celle que nomme
+                            son terrain (`TerrainEnVue.appareils`, `TerrainDef.appareil`) et son dessus dallé de cette
+                            pierre, la crête de merlons au périmètre d'un bloc crénelé, dessinée des faces fermées que sert
+                            la couronne de son parcours (`TerrainEnVue.cretes`, `couronnesDesParcours`), un
+                            décor caché sous le toit gardé qui le couvre, la maçonnerie d'une case qui surplombe un passage
+                            au-dessus du sol montré dessous (`CaseEnVue.sous`, `capsSolid`), ce qui se dresse hors de
+                            la zone jouable assombri sans transparence, la coque d'un navire
                             au dessin en donnée (`VehicleData.dessins`) sous ses ponts, un véhicule de terre posé entier
                             (`VehicleData.vues`), sans pion pour ce que le plateau montre ainsi (`TerrainEnVue.parLeMonde`),
                             un véhicule en combat par son dessin entier (`CombattantProjete.vue`), arêtes par leur pièce, décors, sur le

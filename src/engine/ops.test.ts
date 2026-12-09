@@ -2,6 +2,7 @@
  * engine/ops — vocabulaire d'effets partagé (sorts / tables de contrecoup /
  * mutations) : formules, applicateur, pose des effets actifs (LDB 46 l.119, LDB 40 l.19, LDB 14 l.95).
  */
+import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Combatant } from './types';
@@ -32,7 +33,7 @@ function hero(p: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
     id: 'h', label: 'Cobaye', kind: 'heros',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 45, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 38, sociabilite: 30 },
-    wounds: blessuresDeBase(12, 10), advantage: 0, conditions: [], movement: 4,
+    wounds: blessuresDeBase(12, 10), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [], talents: [],
     ...p,
@@ -277,7 +278,7 @@ describe("op:'wounds' mode COUP D'ARME (S1) — délègue à woundsFromHit (qual
 
 describe('applyOps — opérations unitaires', () => {
   it('wounds : perte directe centralisée (Avantage purgé, À Terre à 0 PB)', () => {
-    const c = hero({ advantage: 2, wounds: blessuresDeBase(12, 3) });
+    const c = hero({ advantage: elanFixe(2), wounds: blessuresDeBase(12, 3) });
     const lines = applyOps(c, [{ op: 'wounds', amount: 5 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
     expect(c.wounds.current).toBe(0);
     expect(c.advantage).toBe(0);
@@ -672,7 +673,7 @@ describe('applyOps — opérations unitaires', () => {
   });
 
   it('reduceToZero : la perte de tous les PB, l’Avantage perdu, À Terre ; aucune ligne (LDB 40 l.79 ; LDB 18 l.15 ; LDB 14 l.219)', () => {
-    const c = hero({ advantage: 3 });
+    const c = hero({ advantage: elanFixe(3)});
     const journal = applyOps(c, [{ op: 'reduceToZero' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
     expect(journal.map((e) => e.sorte === 'fait' && e.fait)).toEqual([
       { genre: 'blessures', cible: 'h', camp: 'groupe', valeur: -10 },

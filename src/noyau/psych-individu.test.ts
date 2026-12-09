@@ -3,6 +3,7 @@
  * Une Cible `@id` vise le combattant de cet id et lui seul, de tout `kind`, à chaque lecteur.
  * Fiches fabriquées ; les entrées de donnée sont choisies par leur forme, jamais par leur nom.
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import {
@@ -40,7 +41,7 @@ const TEXTES_DU_CATALOGUE = import.meta.glob<string>('../data/*.json', { eager: 
 
 const MELEE: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] };
 const mk = (id: string, kind: 'heros' | 'ennemi', o: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
-  id, label: id, kind, advantage: 0, conditions: [], characteristics: profilDeTest(), psychState: [], psychTraits: [],
+  id, label: id, kind, advantage: elanFixe(0), conditions: [], characteristics: profilDeTest(), psychState: [], psychTraits: [],
   groups: [], weapons: [MELEE], armour: {} as never, skills: [], talents: [], movement: 4, wounds: blessuresDeBase(10), ...o,
 }) as Combatant);
 

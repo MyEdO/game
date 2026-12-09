@@ -3,6 +3,7 @@
  * `advanceTurn` et l'ouverture du Round, écrit dans le combattant qui devient actif chaque entrée qu'il possède au premier
  * emplacement rapide libre. Fiche `user-arbitrage-barre-materialisee-et-sans-pages`.
  */
+import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { fireTurnStartTriggers } from './turnHooks';
 import { retirerDeBarre } from '../dispositionConsole';
@@ -11,7 +12,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDe
 
 const lanceur = (spells: string[]): Combatant =>
   (blessuresSurLeProfil({
-    id: 'h1', name: 'h1', kind: 'heros', advantage: 0, conditions: [], talents: [], activeEffects: [], groups: [],
+    id: 'h1', name: 'h1', kind: 'heros', advantage: elanFixe(0), conditions: [], talents: [], activeEffects: [], groups: [],
     wounds: blessuresDeBase(10),
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 35, agilite: 40, dexterite: 45, intelligence: 40, 'force-mentale': 45, sociabilite: 30 },
     skills: [], weapons: [], items: [], spells, armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },

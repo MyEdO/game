@@ -9,11 +9,11 @@
  * `spellFlowFor` (`engine/flowCore.ts`, le Flow que `combatFlow` exécute) et `learnableSpells`
  * (`engine/grimoire.ts`, énumération du catalogue) ; le registre Codex (`noyau/codex/registry.ts`) :
  * `src/noyau/codex/codex-vdm-spells-variantes.test.ts`.
- * Débrancher `effectiveEntry` de l'un de ces sites rend le volet correspondant.
+ * Débrancher la lecture du catalogue composé de l'un de ces sites rend le volet correspondant.
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
 import { resetRule, setRule } from '../engine/policy';
-import { activeVariant } from '../engine/variants';
 import { findSpellById, spells, traits } from './index';
 import { schema as spellsSchema, VARIANT_RESOLVED_FIELDS } from './schemas/defs/spells';
 import { versDisque } from './schemas/grammaire/prose';
@@ -24,6 +24,7 @@ import type { Combatant } from '../engine/types';
 import { estObjet } from '../lib/objet.mjs';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { parserSousCatalogue } from './schemas/catalogue/references';
+import { entreeBruteDe } from './schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 
 const RULE = 'magie-vdm-incantation';
@@ -37,7 +38,7 @@ const CARRIERS = (spells as unknown as { id: string; variants?: unknown[] }[])
 /** Sorcier de Shyish : Langue (Magick) + Focalisation, de quoi faire un vrai Test d'Incantation. */
 const sorcier = (): Combatant =>
   (blessuresSurLeProfil({
-    id: 'w', label: 'Sorcier', kind: 'heros', size: 'moyenne', advantage: 0,
+    id: 'w', label: 'Sorcier', kind: 'heros', size: 'moyenne', advantage: elanFixe(0),
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 40, sociabilite: 30 },
     conditions: [], traits: [], groups: [], weapons: [], movement: 4, wounds: blessuresDeBase(12),
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -81,7 +82,7 @@ describe('point de lecture UNIQUE — `findSpellById` rend la forme EFFECTIVE', 
   it('règle ÉTEINTE : aucune variante active, l’entrée du Livre de base est rendue telle quelle', () => {
     for (const id of CARRIERS) {
       const s = findSpellById(id)!;
-      expect(activeVariant((s as unknown as { variants?: never[] }).variants)).toBeUndefined();
+      expect(s).toBe(entreeBruteDe('spells', id, catalogueDuProcessus()));
       expect(s.source.book, id).toBe('livre-de-base');
     }
   });
@@ -112,7 +113,7 @@ describe('NI — Caresse de Laniph passe de 7 (LDB 251) à 4 (VDM folio 122), ju
     setRule(RULE, true);
     expect(spell().cn).toBe(4);
     // Preuve de DÉBRANCHEMENT : l'ancre `spells.json` reste à 7 — un `findSpellById` qui cesserait de
-    // passer par `effectiveEntry` rendrait 7 ici, et cette assertion tomberait.
+    // passer par le catalogue composé rendrait 7 ici, et cette assertion tomberait.
     expect(brut()).toBe(7);
   });
 

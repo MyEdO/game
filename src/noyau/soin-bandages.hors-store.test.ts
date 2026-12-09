@@ -4,6 +4,7 @@
  * LDB 10 l.19, l.897-899 ; LDB 23 l.209. Valeurs de lacune (orchestrateur, 2026-11-03) : une unité s'use, la Dextérité
  * retire 1 État, Intermédiaire (+0).
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -31,7 +32,7 @@ function hero(p: Partial<Combatant>): Combatant {
   return blessuresSurLeProfil({
     id: 'h1', label: 'Doc', kind: 'heros',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 35, intelligence: 40, 'force-mentale': 30, sociabilite: 30 },
-    wounds: blessuresDeBase(12, 10), advantage: 0, conditions: [], movement: 4, traumas: [],
+    wounds: blessuresDeBase(12, 10), advantage: elanFixe(0), conditions: [], movement: 4, traumas: [],
     weapons: [unarmedWeapon()], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [], talents: [], fortune: 0, resilience: 0, items: [], pos: { x: 1, y: 1 }, ...p,
   }) as Combatant;

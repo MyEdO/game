@@ -4,6 +4,7 @@
  * le Mouvement seul, Charge comprise, dont la frappe est l'attaque gratuite (LDB 15 l.35). Elle entre quand P·S_A ≥
  * S_B. Fixtures sur le vrai `enc-mutants` : le héros du duel en (4,8), le Mutant frénétique à `distance` cases.
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { chooseEnemyAction, EnemyTurnInput } from './monde/ai';
@@ -34,7 +35,7 @@ function mk(id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number },
     wounds: blessuresDeBase(10),
     weapons: [MELEE],
     characteristics: {} as never,
-    advantage: 0, conditions: [], armour: {} as never,
+    advantage: elanFixe(0), conditions: [], armour: {} as never,
     skills: [], talents: [], movement: 4,
     ...opts,
   }) as Combatant;

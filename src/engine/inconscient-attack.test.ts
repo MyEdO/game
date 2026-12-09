@@ -1,3 +1,4 @@
+import { elanFixe } from './elan.testkit';
 import { findTrappingById } from '../data';
 import { describe, it, expect } from 'vitest';
 import { resolveMelee, resolveRanged } from './combat';
@@ -15,7 +16,7 @@ const mk = (_over: Partial<Combatant> = {}): Combatant =>
     kind: 'ennemi',
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 35, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12),
-    advantage: 0,
+    advantage: elanFixe(0),
     conditions: [],
     skills: [],
     talents: [],

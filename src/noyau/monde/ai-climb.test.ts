@@ -1,3 +1,4 @@
+import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { chooseEnemyAction, type EnemyTurnInput } from './ai';
 import { emptyScene, type Scene } from './scene';
@@ -27,7 +28,7 @@ function cliffScene(): Scene {
 function mk(id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number; h?: number }, opts: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
     id, label: id, kind, pos, wounds: blessuresDeBase(10), weapons: [MELEE],
-    characteristics: {} as never, advantage: 0, conditions: [], armour: {} as never, skills: [], talents: [], movement: 4,
+    characteristics: {} as never, advantage: elanFixe(0), conditions: [], armour: {} as never, skills: [], talents: [], movement: 4,
     ...opts,
   }) as Combatant;
 }

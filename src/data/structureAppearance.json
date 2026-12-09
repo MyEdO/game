@@ -256,11 +256,12 @@
     "rubbleHi": "#6a6253",
     "parapet": {
       "heightLevelFrac": 0.32,
-      "merlonCount": 5,
-      "merlonStep": 2,
-      "merlonHeightPx": 6,
-      "bandThickPx": 2.4,
-      "parapetBandFrac": 0.72,
+      "epaisseurM": 0.4,
+      "merlonM": 1.2,
+      "creneauM": 0.8,
+      "merlonHeightPx": 24,
+      "cordonM": 0.1,
+      "cordonSaillieM": 0.06,
       "arasePx": 3
     },
     "window": {
@@ -302,11 +303,12 @@
     "rubbleHi": "#6a6253",
     "parapet": {
       "heightLevelFrac": 0.32,
-      "merlonCount": 5,
-      "merlonStep": 2,
-      "merlonHeightPx": 6,
-      "bandThickPx": 2.4,
-      "parapetBandFrac": 0.72,
+      "epaisseurM": 0.4,
+      "merlonM": 1.2,
+      "creneauM": 0.8,
+      "merlonHeightPx": 24,
+      "cordonM": 0.1,
+      "cordonSaillieM": 0.06,
       "arasePx": 3
     },
     "door": {
@@ -450,13 +452,17 @@
     "cap": "#9095a0",
     "rubble": "#4c4640",
     "rubbleHi": "#6d675c",
+    "relief": {
+      "wallM": 0.5
+    },
     "parapet": {
       "heightLevelFrac": 0.34,
-      "merlonCount": 6,
-      "merlonStep": 2,
-      "merlonHeightPx": 8,
-      "bandThickPx": 2.6,
-      "parapetBandFrac": 0.74,
+      "epaisseurM": 0.5,
+      "merlonM": 1.2,
+      "creneauM": 0.8,
+      "merlonHeightPx": 26,
+      "cordonM": 0.108,
+      "cordonSaillieM": 0.06,
       "arasePx": 3.5
     },
     "window": {
@@ -494,13 +500,17 @@
     "cap": "#7d828c",
     "rubble": "#3d3833",
     "rubbleHi": "#59524a",
+    "relief": {
+      "wallM": 0.5
+    },
     "parapet": {
       "heightLevelFrac": 0.36,
-      "merlonCount": 5,
-      "merlonStep": 2,
-      "merlonHeightPx": 10,
-      "bandThickPx": 3,
-      "parapetBandFrac": 0.76,
+      "epaisseurM": 0.6,
+      "merlonM": 1.3,
+      "creneauM": 0.7,
+      "merlonHeightPx": 30,
+      "cordonM": 0.125,
+      "cordonSaillieM": 0.06,
       "arasePx": 4
     },
     "window": {

@@ -32,21 +32,6 @@ function rendu() {
 
   const errors = []
 
-  /**
-   * `fichier:ligne` d'une ANCRE de texte, MESURE a la generation : une citation ecrite a la main
-   * dans un generateur perime au premier commit voisin.
-   * L'ancre doit matcher EXACTEMENT une ligne — zero ou plusieurs, c'est une erreur nommee.
-   */
-  function citeLigne(chemin, ancre) {
-    const lignes = existsSync(chemin) ? readFileSync(chemin, 'utf8').split(String.fromCharCode(10)) : []
-    const trouvees = lignes.flatMap((l, i) => (l.includes(ancre) ? [i + 1] : []))
-    if (trouvees.length !== 1) {
-      errors.push(`citeLigne : « ${ancre} » a ${trouvees.length} porteur(s) dans ${chemin} — recaler l'ancre (une seule ligne attendue).`)
-      return chemin
-    }
-    return `${chemin}:${trouvees[0]}`
-  }
-
   // --- inventaire réel ---
   const filesOnDisk = listerDossier(DATA_DIR).filter((f) => f.endsWith('.json'))
   const defBasenames = new Set(listerDossier(DEFS_DIR).filter((f) => f.endsWith('.ts')).map((f) => f.replace(/\.ts$/, '')))
@@ -230,50 +215,20 @@ function rendu() {
   out += `  }\n`
   out += '  ```\n'
   out += `  (Lot 2, #563 : 15 entrées migrées — republications identiques et scissions prose/ligne-de-stats.)\n`
-  out += `- **\`variants?\`** (#563/#564, \`variantOf\`) — variante RÉGLÉE d'une entrée sous une **règle optionnelle**\n`
-  out += `  du registre \`OPTIONAL_RULES\` (\`src/engine/policy.ts\`, lue par \`rule(id)\`) : \`when.rule\` est\n`
-  out += `  un id du registre, refusé au parse hors de ses ids (\`idDe('regleOptionnelle')\`,\n`
-  out += `  \`src/data/schemas/grammaire/valeurs.ts\`), \`when.equals\` défaut \`true\` ; \`desc\`/\`source\` PROPRES\n`
-  out += `  portent la règle 5 **par variante** (le walk \`citedEntriesOf\` de \`folioIntegrity.mjs\` la découvre\n`
-  out += `  déjà, structurellement identique à une entrée) ; \`combat\` réutilise \`CombatFeature\` tel quel.\n`
-  out += `  Le Codex lit les entrées que \`composer\` a rendues effectives avec \`entreeEffective\`.\n`
-  out += `  Côté moteur, \`effectiveEntry(entry)\` (\`src/engine/variants.ts\`) applique la\n`
-  out += `  première variante active (\`activeVariant\`) en REPLACE par champ DÉCLARÉ au premier niveau, sinon\n`
-  out += `  rend la forme LDB de base. Une variante ne peut republier QUE les champs que son dataset **résout**\n`
-  out += `  effectivement (liste blanche \`VARIANT_RESOLVED_FIELDS\` de la def, passée à \`variantOf\` — schéma\n`
-  out += `  \`strictObject\`, donc tout autre champ est rejeté au parse ; **enforced** aussi côté donnée par\n`
-  out += `  \`src/data/variants-integrity.test.ts\`) — \`talents.json\` résout quatre champs, UNE CITATION PAR LIGNE,
-`
-  out += `  chacune à côté du SYMBOLE qu'elle porte (lignes MESURÉES à la génération, \`citeLigne\`) :
-`
-  out += `
-`
-  out += `  - \`desc\`/\`source\` — Codex, \`collectionDuCatalogue\`, \`${citeLigne('src/noyau/codex/registry.ts', "collectionDuCatalogue('talents', cat).map")}\`
-`
-  out += `  - \`test\` — \`talentTestSLBonus\`, \`${citeLigne('src/engine/magic.ts', 'export function talentTestSLBonus(')}\`
-`
-  out += `  - \`max\` — \`talentMaxById\`, \`${citeLigne('src/engine/acquisitionTalents.ts', 'export function talentMaxById(')}\`
-`
-  out += `  - \`combat\` — \`featuresOf\`, \`${citeLigne('src/engine/combatFeatures/talents.ts', 'export function featuresOf(')}\`
-`
-  out += `  - \`combat\` — \`castingKindOf\`, \`${citeLigne('src/engine/combatFeatures/dispatch.ts', 'export function castingKindOf(')}\`
-`
-  out += `
-`
-  out += `  \`traits.json\` ne résout, lui, que deux champs :
-`
-  out += `
-`
-  out += `  - \`desc\`/\`source\` — Codex, \`collectionDuCatalogue\`, \`${citeLigne('src/noyau/codex/registry.ts', "collectionDuCatalogue('traits', cat).map((t) => traitItem")}\`
-`
-  out += `
-`
-  out += `  \`passive\` et \`effects\` en sont EXCLUS — le moteur les lit sur
-`
-  out += `  l'entrée brute (\`src/engine/talentsPossedes.ts\`, \`src/engine/traits/dispatch.ts\`) ; un champ n'entre\n`
-  out += `  dans la liste qu'une fois son consommateur routé par \`effectiveEntry\`. \`careers\`/\`skills\`/\`spells\`\n`
-  out += `  n'admettent aucune variante (aucun consommateur \`effectiveEntry\`). Champ posé sur \`talents.json\` —\n`
-  out += `  11 talents d'Aux Armes Annexe III.\n`
+  out += `- **\`variants?\`** (#563/#564, #1816, \`variantOf\`) — variante d'une entrée, gatée par sa garde \`when\`\n`
+  out += `  (\`variantWhenSchema\`, \`src/data/schemas/grammaire/valeurs.ts\`) : \`when.coeur\` (le cœur de règles de la partie,\n`
+  out += `  \`coeurSchema\`), \`when.rule\` (un id du registre des règles optionnelles, refusé au parse hors de ses ids) et\n`
+  out += `  \`when.equals\` (défaut \`true\`, jamais sans \`rule\`) ; chaque champ présent est une condition, et la garde en porte\n`
+  out += `  au moins une. \`desc\`/\`source\` PROPRES portent la règle 5 **par variante** (le walk \`citedEntriesOf\` de\n`
+  out += `  \`folioIntegrity.mjs\` la découvre, structurellement identique à une entrée).\n`
+  out += `  \`composer\` (\`src/data/schemas/catalogue/catalogue.ts\`) rend chaque entrée EFFECTIVE sous les règles et le cœur\n`
+  out += `  de la composition (\`entreeEffective\`, \`src/engine/variantes.ts\`) : la première variante active remplace, champ\n`
+  out += `  DÉCLARÉ par champ déclaré au premier niveau, ceux de l'entrée, sans variante active l'entrée est rendue telle\n`
+  out += `  quelle ; tout lecteur (moteur, Codex) lit cette entrée effective (\`entreeDe\`, \`collectionDuCatalogue\`). Une\n`
+  out += `  variante ne republie QUE les champs de la liste blanche \`VARIANT_RESOLVED_FIELDS\` de sa def (schéma\n`
+  out += `  \`strictObject\`, tout autre champ est rejeté au parse) ; deux variantes d'une même entrée ne sont jamais actives\n`
+  out += `  ensemble sous un même cœur et un même jeu de règles (\`src/data/variants-integrity.test.ts\`). Les datasets qui\n`
+  out += `  admettent des variantes sont ceux dont la def déclare l'option \`variantes\` de \`document()\`.\n`
   out += `- **\`desc\`** et tout champ de prose (effet, règles) = **copié/collé VERBATIM** de la source, en **Markdown**\n`
   out += `  (\`**gras**\`, \`*ital*\`, listes \`-\`), jamais en HTML, jamais reformulé (règle stricte 5 ; garde\n`
   out += `  \`src/data/no-html-in-prose.test.ts\`).\n`

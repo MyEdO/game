@@ -6,6 +6,7 @@
  * Les attendus chiffrés ci-dessous sont relus au Source (`Source/Warhammer v4 - Les Vents de
  * Magie/14 - Les Vents a l'oeuvre.md`), folios 189-207.
  */
+import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { environmentTestDR, environmentWidensCrit, modDR } from './magicEnvironment';
 import {
@@ -302,7 +303,7 @@ describe('câblage — resolveCasting / castLandProbability / resolveFocus lisen
     (blessuresSurLeProfil({
       id: 'c', label: 'Sujet', kind: 'heros',
       characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 90, sociabilite: 30 },
-      wounds: blessuresDeBase(14), advantage: 0, conditions: [], movement: 4,
+      wounds: blessuresDeBase(14), advantage: elanFixe(0), conditions: [], movement: 4,
       weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
       skills: [{ id: 'langue', spec: 'magick', advances: 5 }, { id: 'focalisation', advances: 5 }],
       talents: [], spells: [], xp: 0,

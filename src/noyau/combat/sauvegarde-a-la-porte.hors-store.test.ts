@@ -18,6 +18,7 @@
  *  - ce que l'appelant allait faire APRÈS le coup (maillon de balayage, Action d'une frappe gratuite)
  *    est parqué sur SON étape, par IDENTITÉ, et rendu à la reprise.
  */
+import { elanFixe } from '../../engine/elan.testkit';
 import { tableTotale } from '../../lib/tableTotale';
 import { t as tr } from '../../i18n';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -49,7 +50,7 @@ const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 40, endu
 const mk = (kind: Combatant['kind'], id: string, over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
     id, label: id, kind, ...(kind === 'heros' ? {} : { porteurDeFiche: FICHE_DE_TEST }), characteristics: { ...CHARS },
-    wounds: blessuresDeBase(30), advantage: 0, conditions: [], traumas: [], criticalWounds: 0,
+    wounds: blessuresDeBase(30), advantage: elanFixe(0), conditions: [], traumas: [], criticalWounds: 0,
     weapons: [], items: [], skills: [], talents: [], traits: [], movement: 4, bodyShape: 'humanoide',
     pos: { x: 0, y: 0 }, fate: 0, engagedWith: [], size: 'moyenne',
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -326,14 +327,14 @@ describe('un dé déclaré ARRÊTE la chaîne des modifiers', () => {
     // Arme forgée pour le contrat, portant la qualité du CATALOGUE par son id (`src/data/qualities.json`
     // id `perturbante`, portée en donnée par le groupe d'armes `fleau`) — jamais un drapeau ad hoc.
     const baton = { label: 'Bâton', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [{ id: 'perturbante' }] } as unknown as Weapon;
-    const brute = mk('ennemi', 'brute', { pos: { x: 7, y: 5 }, weapons: [baton], pushbackMode: true } as never);
+    const brute = mk('ennemi', 'brute', { pos: { x: 7, y: 5 }, weapons: [baton], modeDeTouche: 'repousse' } as never);
     setBattle([gardien, cible, brute]);
     applyAttackResult(banc.getState, banc.setState, brute, cible, baton, touche());
-    expect(brute.pushbackMode, 'le mode Repousser n’est pas consommé tant que la touche n’est pas connue').toBe(true);
+    expect(brute.modeDeTouche, 'le mode Repousser n’est pas consommé tant que la touche n’est pas connue').toBe('repousse');
     expect(cible.pos, 'personne n’a reculé avant le dé').toEqual({ x: 6, y: 5 });
     poser(8); // Démoniaque (8+) : le coup est ignoré — la chaîne rejoue ENTIÈREMENT, une seule fois
     expect(cible.wounds.current).toBe(30);
-    expect(brute.pushbackMode, 'la chaîne rejouée à la reprise consomme le mode UNE fois').toBe(false);
+    expect(brute.modeDeTouche, 'la chaîne rejouée à la reprise consomme le mode UNE fois').toBeUndefined();
   });
 });
 
@@ -687,7 +688,7 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT dans `jetValider(
     const monte = (voisine: boolean): { ogre: Combatant; h1: Combatant; h2: Combatant } => {
       const ogre = mk('ennemi', 'ogre', {
         pos: { x: 5, y: 5 }, size: 'enorme', characteristics: { ...CHARS, 'capacite-de-combat': 90 },
-        weapons: [griffe], advantage: 3, traits: [{ id: 'attaque-caudale', value: 9 }], pendingFreeAttacks: ['caudale'],
+        weapons: [griffe], advantage: elanFixe(3), traits: [{ id: 'attaque-caudale', value: 9 }], pendingFreeAttacks: ['caudale'],
       } as never);
       const h1 = mk('heros', 'h1', { pos: { x: 5, y: 6 }, characteristics: nul(), aiControlled: true } as never);
       const h2 = mk('heros', 'h2', { pos: { x: 4, y: 5 }, characteristics: nul(), aiControlled: true } as never);

@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { findTrappingById } from '../data';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
@@ -35,7 +36,7 @@ const CHARS = (CT = 75) =>
 const mkGunner = (id: string, kind: 'heros' | 'pnj' | 'ennemi', pos: { x: number; y: number }, CT = 75): Combatant =>
   combattantDeTest({
     id, label: id, kind, characteristics: CHARS(CT),
-    wounds: blessuresDeBase(12), advantage: 0, conditions: [], skills: [], talents: [], weapons: [],
+    wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [], talents: [], weapons: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos,
   });
 
@@ -45,14 +46,14 @@ const mkCrewman = (id: string, alive = true): Combatant =>
 
 const mkEnemy = (id: string, x: number, y: number, E = 30, wounds = 40): Combatant =>
   combattantDeTest({ id, label: id, kind: 'ennemi', pos: { x, y }, conditions: [], weapons: [], skills: [], talents: [],
-    characteristics: { ...CHARS(0), endurance: E }, wounds: blessuresDeBase(wounds), advantage: 0,
+    characteristics: { ...CHARS(0), endurance: E }, wounds: blessuresDeBase(wounds), advantage: elanFixe(0),
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 } });
 
 /** Emplacement AU SOL : une SceneEntity NON-navire qui PORTE la pièce (`postes`) — SANS `crewIds` au niveau
  *  porteur (≠ coque) pour que `shipOfCrew(chef)` rate et que l'arc retombe sur l'orientation du chef. */
 const mkEmplacement = (poste: ShipPoste, pos = { x: 5, y: 7 }): Combatant =>
   combattantDeTest({ id: 'emplacement', label: 'Affût de baliste', kind: 'ennemi', pos, conditions: [], weapons: [],
-    inert: true, wounds: blessuresDeBase(0), advantage: 0, postes: [poste] }); // affût RAW-pur (AA 10 l.175-193) : 0 Blessure, immune
+    inert: true, wounds: blessuresDeBase(0), advantage: elanFixe(0), postes: [poste] }); // affût RAW-pur (AA 10 l.175-193) : 0 Blessure, immune
 
 const mkPoste = (engineId: string, crewIds: string[], side?: FireArc): ShipPoste =>
   hydratePoste({ engin: { id: engineId }, crewIds, side }, idsDeTest('it'));

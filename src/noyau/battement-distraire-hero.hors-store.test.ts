@@ -2,10 +2,11 @@
  * Battement & Distraire JOUÉS PAR LE HÉROS (flux par modale, ≠ IA). Prouve que le câblage des actions du noyau →
  * FLOWS.battement/FLOWS.distraire → resolveBattement/resolveDistraire produit bien l'effet RAW :
  *  - Battement (LDB 10 l.103) : Action, Test de CC non opposé → retire de l'Avantage adverse ;
- *  - Distraire (LDB 10 l.364) : Mouvement, Test opposé Athlétisme vs Calme → pose `distractedRounds`.
+ *  - Distraire (LDB 10 l.364) : Mouvement, Test opposé Athlétisme vs Calme → pose l'effet distrait jusqu'à la fin du prochain Round.
  * On pilote le VRAI flux (`faireUnBattement`/`tenterDeDistraire` → jetLancer(flux) → jetValider(flux)), avec des Caractéristiques rendant l'issue
  * déterministe, et on vérifie l'effet + le coût (Action pour Battement, Mouvement pour Distraire).
  */
+import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -15,6 +16,8 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { engage } from '../engine/engagement';
 import type { Combatant } from '../engine/types';
+import { effetActif } from '../engine/conditions';
+import { EFFET_DISTRAIT } from '../engine/effetsActifs';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -39,7 +42,7 @@ describe('Battement & Distraire — flux HÉROS (par modale, pas l’IA)', () =>
     E.pos = { x: 11, y: 10 }; // adjacent : Engagé pour le Battement
     // Ennemi ARMÉ (prérequis Battement l.103) + pourvu d'Avantage à retirer/nier.
     E.weapons = [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [], uid: 'sw' }] as Combatant['weapons'];
-    E.advantage = 3;
+    poserLElan(E, 3);
     const turn = b.order.indexOf(H.id);
     banc.setState({ battle: { ...b, turn, movementUsed: 0, acted: false } });
     return { H, E };
@@ -70,11 +73,11 @@ describe('Battement & Distraire — flux HÉROS (par modale, pas l’IA)', () =>
     expect(st.battle!.acted).toBe(true); // Battement = Action → consommée
   });
 
-  it('Distraire : Mouvement, Test opposé gagné → distractedRounds=2 ; le Mouvement est consommé, PAS l’Action', () => {
+  it('Distraire : Mouvement, Test opposé gagné → distrait jusqu’à la fin du prochain Round ; le Mouvement est consommé, PAS l’Action', () => {
     const { H, E } = setup();
     H.characteristics.agilite = 95; // Athlétisme très haut → gagne le Test opposé
     E.characteristics['force-mentale'] = 5; // Calme (figé à l’ouverture) très bas → perd
-    expect(E.distractedRounds ?? 0).toBe(0);
+    expect(effetActif(E, EFFET_DISTRAIT)).toBeUndefined();
 
     banc.getState().tenterDeDistraire(); // OUVRE (fige le Calme du foe), sans tirer l’Athlétisme
     const pd = banc.getState().pendingDistraire;
@@ -90,7 +93,7 @@ describe('Battement & Distraire — flux HÉROS (par modale, pas l’IA)', () =>
     const st = banc.getState();
     expect(st.pendingDistraire).toBeNull();
     const e2 = st.battle!.combatants.find((c) => c.id === E.id)!;
-    expect(e2.distractedRounds).toBe(2); // le foe est distrait (LDB 10 l.364)
+    expect(effetActif(e2, EFFET_DISTRAIT)?.duration).toEqual({ scale: 'rounds', left: 2 }); // le foe est distrait (LDB 10 l.364)
     expect(st.battle!.acted).toBe(false); // Distraire = Mouvement → l’Action reste disponible
     expect(st.battle!.movementUsed).toBeGreaterThan(0); // le Mouvement est consommé
   });

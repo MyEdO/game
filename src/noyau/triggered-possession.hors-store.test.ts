@@ -15,6 +15,7 @@
  * toutes deux réelles : un INVITÉ qui possède un héros (`ownership`) et le siège MJ (`gmSeat`) qui
  * conduit les ennemis (bac-à-sable — `sieges.seatOwns`/`jetSurfaced`).
  */
+import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -185,7 +186,7 @@ describe('#1262 lot 3 — un « Vous pouvez… » ne se tranche pas chez l’hô
   it('Frappe réactive (LDB 10 l.496-500) : le CHOIX de l’invité existe, et son Avantage est intact', () => {
     const { H, E } = setupCoop();
     H.talents = [...(H.talents ?? []), { talentId: 'frappe-reactive', times: 1 }];
-    H.advantage = 3; // payable : l'heuristique inline aurait dit OUI et débité
+    poserLElan(H, 3); // payable : l'heuristique inline aurait dit OUI et débité
 
     resolveFreeAttacks(g, banc.setState, H, 'onCharged', E[0]);
 
@@ -197,7 +198,7 @@ describe('#1262 lot 3 — un « Vous pouvez… » ne se tranche pas chez l’hô
     expect(seatOwns(g(), 1, H.id)).toBe(true);
     const h = g().battle!.combatants.find((c) => c.id === H.id)!;
     expect(h.advantage, 'l’hôte n’a pas dépensé l’Avantage d’autrui').toBe(3);
-    expect(h.freeAttacksThisTurn?.['frappe-reactive'], 'et n’a lancé aucune riposte').toBeUndefined();
+    expect(h.freeAttacksThisRound?.['frappe-reactive'], 'et n’a lancé aucune riposte').toBeUndefined();
   });
 
   /**

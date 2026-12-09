@@ -1,3 +1,4 @@
+import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
@@ -1212,7 +1213,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
     function desengagementSuivi(avantage: number): { heros: Combatant; ennemi: Combatant } {
       const { heros, ennemi } = duel();
       heros.engagedWith = [ennemi.id]; ennemi.engagedWith = [heros.id];
-      heros.advantage = avantage; ennemi.advantage = 0;
+      poserLElan(heros, avantage); poserLElan(ennemi, 0);
       startDisengage(banc.getState, banc.setState, heros);
       suiteDejaAppendue(heros);
       return { heros, ennemi };
@@ -1263,7 +1264,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
     it('charge défaite avant le jet : positions rendues, l’hôte est validé, l’étape qui le suit reste au curseur (LDB 15 l.35)', () => {
       const { heros, ennemi } = duel();
       const chargeUndo = { pos: { [heros.id]: { x: 6, y: 10 } }, facing: {}, movedPreAction: false, movementUsed: 0, advGained: 1, gainedAdvBefore: false, chargedBefore: false, avecAvantageBefore: false };
-      heros.advantage = 1;
+      poserLElan(heros, 1);
       openAttackCascade(banc.getState, banc.setState, { attackerId: heros.id, targetId: ennemi.id, location: null, result: null, fromCharge: true, chargeUndo }, 'Charge', 'action/attaquer');
       suiteDejaAppendue(heros);
       banc.getState().jetAnnuler('attaque');

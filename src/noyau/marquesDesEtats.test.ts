@@ -21,13 +21,14 @@ const CATALOGUE = catalogueDeTest({
   'actions.json': [
     action('visee', 'prendreLaVisee', { marqueCouleur: '#d8c060', marqueVisuel: 'mire' }),
     action('defensive', 'prendreLaDefensive', { marqueCouleur: '#7090b0', marqueVisuel: 'garde' }),
-    action('repousse', 'basculerLaRepousse'),
+    action('repousse', 'basculerLeModeDeTouche', { modeDeTouche: 'repousse' }),
+    action('battement-de-lame', 'basculerLeModeDeTouche', { modeDeTouche: 'battement' }),
     action('posture-tir', 'basculerLaPosture', { stance: 'tirImmobile', coutAction: 'aucun' }),
     action('posture-tas', 'basculerLaPosture', { stance: 'dansLeTas', coutAction: 'aucun' }),
     action('focalisation', 'focaliserLeSort', { marqueVisuel: 'concentration' }),
     action('dissipation-sort', 'dissiperLeSort', { marqueVisuel: 'concentration' }),
-    action('distraire', 'tenterDeDistraire', { marqueCouleur: '#e8b830', marqueVisuel: 'sursaut' }),
   ],
+  'talents.json': [{ id: 'distraire', type: 'talents', label: 'Distraire', max: null, test: null, marqueCouleur: '#e8b830', marqueVisuel: 'sursaut', source: SOURCE }],
   'rendus.json': [
     { id: 'sort-arcane', type: 'rendus', label: 'Arcane', couleur: '#9b7bff' },
     { id: 'sort-de-feu', type: 'rendus', label: 'Feu', couleur: '#ff6a2a' },
@@ -60,21 +61,22 @@ describe('marquesDuCombattant — chaque entité qui dure sur un combattant, sa 
     expect(entites(combattantDeTest({ psychState: [{ type: 'peur', surmontee: true }, { type: 'haine', active: true }] }), null, CATALOGUE)).toEqual([['psychologie', 'haine', null]]);
   });
 
-  it('ses effets actifs, nommés par leur source, une marque par source ; un effet sans source n’en porte aucune', () => {
+  it('ses effets actifs, nommés par leur source, une marque par source, teinte et visuel du Talent qui en déclare (Distrait) ; un effet sans source n’en porte aucune', () => {
     const effet = { label: 'Effet', bonus: 10, duration: { scale: 'rounds' as const, left: 2 } };
     const c = combattantDeTest({ activeEffects: [
       { ...effet, source: { kind: 'sort', id: 'cauteriser' } }, { ...effet, source: { kind: 'sort', id: 'cauteriser' } },
-      { ...effet, source: { kind: 'talent', id: 'tir-rapide' } }, effet,
+      { ...effet, source: { kind: 'talent', id: 'tir-rapide' } }, { ...effet, source: { kind: 'talent', id: 'distraire' } }, effet,
     ] });
-    expect(marquesDuCombattant(c, null, CATALOGUE).map((m) => [m.id.kind, m.id.id, m.couleur])).toEqual([
-      ['sort', 'cauteriser', '#ff5a2a'],
-      ['talent', 'tir-rapide', TEINTE_DE_LA_MARQUE],
+    expect(marquesDuCombattant(c, null, CATALOGUE).map((m) => [m.id.kind, m.id.id, m.couleur, m.visuel])).toEqual([
+      ['sort', 'cauteriser', '#ff5a2a', null],
+      ['talent', 'tir-rapide', TEINTE_DE_LA_MARQUE, null],
+      ['talent', 'distraire', '#e8b830', 'sursaut'],
     ]);
   });
 
-  it('ses postures et concentrations, chacune par l’action qui la prend : Viser, la Défensive, Repousser, les postures de tir, Focaliser et Dissiper teints du Domaine de leur sort, Distrait', () => {
+  it('ses postures et concentrations, chacune par l’action qui la prend : Viser, la Défensive, Repousser, les postures de tir, Focaliser et Dissiper teints du Domaine de leur sort', () => {
     const c = combattantDeTest({
-      id: 'c', aiming: true, defensiveStance: true, pushbackMode: true, distractedRounds: 1,
+      id: 'c', aiming: true, defensiveStance: true, modeDeTouche: 'repousse',
       focus: { spell: 'cauteriser', dr: 2 }, dispel: { spellId: 'cauteriser', spellCasterId: 'x', total: 1 },
     });
     const marques = marquesDuCombattant(c, { stances: { c: { dansLeTas: true } } }, CATALOGUE);
@@ -85,9 +87,8 @@ describe('marquesDuCombattant — chaque entité qui dure sur un combattant, sa 
       ['posture-tas', TEINTE_DE_LA_MARQUE, null],
       ['focalisation', '#ff5a2a', 'concentration'],
       ['dissipation-sort', '#ff5a2a', 'concentration'],
-      ['distraire', '#e8b830', 'sursaut'],
     ]);
-    expect(marquesDuCombattant(combattantDeTest({ distractedRounds: 0 }), { stances: {} }, CATALOGUE)).toEqual([]);
+    expect(marquesDuCombattant(combattantDeTest(), { stances: {} }, CATALOGUE)).toEqual([]);
   });
 
   it('les pertes de son prochain tour, nommées par leur cause : le tour entier d’une même cause, sinon l’Action et le Mouvement chacun la sienne, sans visuel', () => {

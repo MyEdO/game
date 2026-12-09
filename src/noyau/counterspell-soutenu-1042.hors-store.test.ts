@@ -1,3 +1,4 @@
+import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -35,7 +36,7 @@ function setup() {
     h.spells = ['flechette'];
     h.characteristics.intelligence = 40;
     h.characteristics['force-mentale'] = 60;
-    h.advantage = 0;
+    poserLElan(h, 0);
     h.skills = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances }];
     h.talents = [{ talentId: 'magie-des-arcanes', spec: domain, times: 1 }];
     return h;
@@ -51,7 +52,7 @@ function setup() {
   const E = enemies[0];
   E.characteristics.intelligence = 48;
   E.characteristics['force-mentale'] = 53;
-  E.advantage = 0;
+  poserLElan(E, 0);
   E.skills = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 15 }];
   E.talents = [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }];
   E.spells = ['carreau'];

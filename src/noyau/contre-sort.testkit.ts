@@ -1,3 +1,4 @@
+import { poserLElan } from '../engine/elan';
 import type { Combatant } from '../engine/types';
 import { tableTotale } from '../lib/tableTotale';
 import type { Scene } from './monde/scene';
@@ -32,7 +33,7 @@ export function armerLeCarreau(banc: Banc, scene: Scene, creerSorcier: () => Com
   const [ennemi, ...autres] = b.combatants.filter((c) => c.kind === 'ennemi');
   autres.forEach((e) => { e.dead = true; });
   ennemi.characteristics.intelligence = 50;
-  ennemi.advantage = 1;
+  poserLElan(ennemi, 1);
   ennemi.fortune = 1;
   ennemi.skills = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 15 }];
   ennemi.spells = ['carreau'];

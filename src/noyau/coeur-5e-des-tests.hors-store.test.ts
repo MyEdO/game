@@ -3,6 +3,7 @@
  * CRB : CRB 024 l.14, l.24-27, l.39, l.43-48, l.58-63, l.67-75, l.81-83, l.97-108, l.120-140 ; CRB 036 l.19, l.72-74 ;
  * CRB 076 l.111-113 ; arbitrage du 2026-12-06 sur #6162 (`+0` bat `−0`).
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, catalogueDuJeu5e } from './banc.testkit';
 import { FLOWS } from './rollFlowSpecs';
@@ -37,7 +38,7 @@ const jet = (roll: number, valeur: number, d: Parameters<typeof cibleDuTest>[1] 
 
 const heros = (id: string, talents: Combatant['talents'] = []): Combatant => blessuresSurLeProfil({
   id, name: id, label: id, kind: 'heros', characteristics: { force: 40, dexterite: 40, agilite: 40, endurance: 40, 'force-mentale': 40, 'capacite-de-combat': 45, 'capacite-de-tir': 45, initiative: 40, intelligence: 40, sociabilite: 40 },
-  wounds: blessuresDeBase(10), advantage: 0, conditions: [], traumas: [], resilience: 0, fortune: 0, weapons: [unarmedWeapon()], items: [],
+  wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], traumas: [], resilience: 0, fortune: 0, weapons: [unarmedWeapon()], items: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, skills: [], talents, movement: 4, bodyShape: 'humanoide', pos: { x: 0, y: 0 },
 }) as unknown as Combatant;
 

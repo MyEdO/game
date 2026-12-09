@@ -8,7 +8,7 @@
  * sens : #1540.
  */
 import { z } from 'zod';
-import { document } from '../grammaire/document';
+import { document, exigerLesProvenances } from '../grammaire/document';
 import { ref } from '../grammaire/ref';
 import { provenanceDeValeurSchema } from '../grammaire/route';
 import { tailleDuLieuSchema } from '../defs-scenes/worldmap';
@@ -40,13 +40,7 @@ const doc = document(
   // Un lieu porte une seule provenance : la référence au livre, ou la raison maison du lieu relevé sur une carte. MyEdO/game#5702
   {
     provenanceExclusive: true,
-    affinerEntree: (entree) =>
-      entree.superRefine((v, ctx) => {
-        const lieu = v as { taille?: number; provenanceDeLaTaille?: unknown };
-        if (lieu.taille !== undefined && !lieu.provenanceDeLaTaille) {
-          ctx.addIssue({ code: 'custom', path: ['provenanceDeLaTaille'], message: 'provenance manquante : cite le livre et la page, ou dis la raison maison de la taille.' });
-        }
-      }),
+    affinerEntree: (entree) => entree.superRefine(exigerLesProvenances([['taille', 'provenanceDeLaTaille', 'de la taille']])),
   },
 );
 

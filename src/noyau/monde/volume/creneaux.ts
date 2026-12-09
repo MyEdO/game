@@ -1,97 +1,229 @@
 /**
- * LA CRÉNELURE (#3476, lot C) : la couronne crénelée d'un mur fortifié (`StructureAppearanceDef.parapet`) et la crête
- * qui ceinture une zone crénelée (`Layer.crenellated`), en faces du pivot, que le builder des murs
- * et le volume du monde (`./volume`) dessinent.
+ * LA CRÉNELURE (#3476, #6528) : la couronne d'un parcours (`couronnesDesParcours`), que portent les murs d'arête
+ * fortifiés (`StructureAppearanceDef.parapet`, `couronnesDuMonde` de `./volume`) et le périmètre des zones crénelées
+ * (`Layer.crenellated`, `cretesDePerimetre`), en volumes fermés du pivot.
  */
 import type { WallPart } from '../../../data/schemas/structureAppearance.types';
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import type { EntreeVivante } from '../../../data/schemas/datasets';
 import { DIR4_ORDER, DIR8_DELTA } from '../../../geometry/dir8';
+import { sceneMetresPerTile } from '../../../geometry/grid';
 import { isoPxToM } from '../iso';
-import { METRES_PER_LEVEL, gradeBetween } from '../relief';
-import { crenellatedAt, edgeOf, heightAt, isCrenellated, solPraticable, structureAt, tileAt, wallEnds, type SceneDuVolume, type WallSide } from '../scene';
-import { estAbsent } from '../terrain';
+import { METRES_PER_LEVEL, STEP_MAX_M, gradeBetween } from '../relief';
+import { crenellatedAt, edgeOf, heightAt, isCrenellated, solPraticable, structureAt, tileAt, type SceneDuVolume, type WallSide } from '../scene';
+import { estAbsent, terrainSolidHeightM } from '../terrain';
+import { wallMatterM } from './montants';
+import { displayHeightAt, presenteDansLaGrille } from './pente';
 import { structureAppearance } from './structures';
 import type { Face, GP } from './types';
+import { gpToWorld, polyNormal } from './worldTris';
 
 type StructureAppearanceDef = Catalogue['structureAppearance.json'][number];
 
-type GXY = { x: number; y: number };
+/** Une arête de case que couronne `apparence` (`parapet`) à partir de la hauteur `baseH` : l'arête `side`
+ *  de la case (`x`, `y`) (`wallEnds`). `dedans` dit de quel côté de l'arête est la maçonnerie qui porte la couronne, dans
+ *  le sens des coordonnées croissantes (1), décroissantes (-1), ou 0 pour un mur d'arête, que la couronne coiffe centrée. */
+export interface AreteCouronnee {
+  x: number;
+  y: number;
+  side: 'N' | 'E';
+  baseH: number;
+  apparence: EntreeVivante<StructureAppearanceDef>;
+  dedans: -1 | 0 | 1;
+}
 
-/** COURONNE crénelée (parapet dressé + ferrure + arase + merlons) posée à partir de la hauteur `baseH`,
- *  le long de l'arête A→B. SOURCE UNIQUE : (a) le sommet d'une fortification (baseH = haut de la face pleine) ET
- *  (b) la crête de PÉRIMÈTRE d'une zone crénelée (baseH = surface de la zone). Merlons = 1 tronçon / `merlonStep`
- *  (fraction 0..1 de CETTE arête → motif périodique par case). */
-export function crownFaces(app: EntreeVivante<StructureAppearanceDef>, A: GXY, B: GXY, baseH: number): Face[] {
-  const par = app.parapet;
-  if (!par) return [];
-  const at = (t: number): GXY => ({ x: A.x + (B.x - A.x) * t, y: A.y + (B.y - A.y) * t });
-  const mat = (part: WallPart) => ({ domain: 'structure' as const, id: app.id, part });
-  const span = (part: WallPart, t0: number, t1: number, hLo: number, hHi: number): Face => {
-    const P0 = at(t0), P1 = at(t1);
-    return { poly: [{ ...P0, h: hHi }, { ...P1, h: hHi }, { ...P1, h: hLo }, { ...P0, h: hLo }], material: mat(part), oriented: false };
+/** Une arête couronnée dans le repère de son parcours : `axe`, la coordonnée le long de laquelle il file ; `ligne`, sa
+ *  coordonnée en travers ; `debut`, où l'arête commence le long de l'axe. */
+interface Troncon { axe: 'x' | 'y'; ligne: number; debut: number; arete: AreteCouronnee; rang: number }
+
+const tronconDe = (arete: AreteCouronnee, rang: number): Troncon =>
+  arete.side === 'N' ? { axe: 'x', ligne: arete.y - 0.5, debut: arete.x - 0.5, arete, rang } : { axe: 'y', ligne: arete.x + 0.5, debut: arete.y - 0.5, arete, rang };
+
+/** Deux arêtes de la même couronne : même apparence, même hauteur au millimètre. */
+const memeCouronne = (a: AreteCouronnee, b: AreteCouronnee) => a.apparence.id === b.apparence.id && Math.abs(a.baseH - b.baseH) < 1e-3;
+
+/** Le virage du parcours `troncons` à son bout (`fin` : le dernier, sinon le premier), dans le repère de sa profondeur
+ *  (positive vers la maçonnerie, vers les coordonnées croissantes pour un mur d'arête) : 1 quand le parcours qui le
+ *  prolonge d'équerre part du côté des profondeurs positives (angle saillant d'une maçonnerie), -1 de l'autre (angle
+ *  rentrant), 0 pour un bout libre. Un mur d'arête ne tourne que vers un seul autre. */
+function virage(troncons: readonly Troncon[], fin: boolean, tous: readonly Troncon[]): -1 | 0 | 1 {
+  const { axe, ligne, arete } = troncons[0];
+  const bout = fin ? troncons[troncons.length - 1].debut + 1 : troncons[0].debut;
+  const versLeParcours = fin ? -1 : 1;
+  const candidats = tous.flatMap((t): (-1 | 1)[] => {
+    if (t.axe === axe || t.ligne !== bout || !memeCouronne(t.arete, arete)) return [];
+    const part = t.debut === ligne ? 1 : t.debut + 1 === ligne ? -1 : 0;
+    if (part === 0) return [];
+    if (arete.dedans === 0) return t.arete.dedans === 0 ? [part] : [];
+    const sens = (part * arete.dedans) as -1 | 1;
+    return t.arete.dedans === sens * versLeParcours ? [sens] : [];
+  });
+  if (arete.dedans === 0) return candidats.length === 1 ? candidats[0] : 0;
+  return candidats.includes(1) ? 1 : candidats.includes(-1) ? -1 : 0;
+}
+
+/** Les merlons d'un parcours de `longueurM` mètres, chacun de son début à sa fin, au rythme de l'apparence (`merlonM`,
+ *  `creneauM`) étiré pour tomber juste sur le parcours. Un bout qui fait l'angle (`angles`) porte un merlon entier, le
+ *  bras du merlon d'angle ; tout autre bout finit par un demi-créneau, sans merlon collé à ce qu'il rejoint. Un seul
+ *  merlon plein quand un bras d'angle ne dépasserait pas l'épaisseur `epaisseurM` de l'onglet. */
+function merlonsDuParcours(longueurM: number, angles: readonly [boolean, boolean], { merlonM, creneauM }: NonNullable<StructureAppearanceDef['parapet']>, epaisseurM: number): [number, number][] {
+  const demiCreneaux = angles.filter((angle) => !angle).length;
+  const nombre = Math.max(demiCreneaux === 0 ? 2 : 1, Math.round((longueurM + creneauM * (1 - demiCreneaux / 2)) / (merlonM + creneauM)));
+  const etire = longueurM / (nombre * merlonM + (nombre - 1 + demiCreneaux / 2) * creneauM);
+  if (demiCreneaux < 2 && etire * merlonM <= epaisseurM) return [[0, longueurM]];
+  const premier = angles[0] ? 0 : creneauM / 2;
+  return Array.from({ length: nombre }, (_, i): [number, number] => {
+    const depart = etire * (premier + i * (merlonM + creneauM));
+    return [depart, i === nombre - 1 && angles[1] ? longueurM : depart + etire * merlonM];
+  });
+}
+
+/** LA COURONNE D'UN PARCOURS (#6528). Les arêtes couronnées `aretes` se chaînent en parcours : alignées, bout à bout,
+ *  de la même couronne (`memeCouronne`) et du même côté de leur maçonnerie. Chaque parcours porte, en volumes fermés
+ *  tournés vers leur dehors : son parapet plein et son arase, à l'épaisseur du parapet (`epaisseurM`), côté maçonnerie
+ *  et affleurant la face de l'arête, ou, pour un mur d'arête, centrés sur lui à sa propre épaisseur (`wallMatterM`) ;
+ *  un cordon en saillie au pied du parapet, côté dehors (sur les deux faces d'un mur d'arête) ; ses merlons
+ *  (`merlonsDuParcours`) d'un bout à l'autre. À un angle (`virage`), les deux parcours se joignent en onglet ; à
+ *  l'angle saillant d'une maçonnerie et au coude d'un mur d'arête, leurs deux merlons entiers font le merlon d'angle. Un
+ *  volume se coupe à chaque limite de case : chaque face va à son arête. La part d'une crête de maçonnerie n'a aucune
+ *  face à la coupe ni à l'onglet ; celle d'un mur d'arête, qu'un hôte cache seule (`aretesDegagees`), s'y ferme,
+ *  dos à dos avec sa voisine. Rend les faces de chaque
+ *  arête, dans l'ordre de `aretes` ; `mpt` : le côté d'une case en mètres. PUR. */
+export function couronnesDesParcours(aretes: readonly AreteCouronnee[], mpt: number): Face[][] {
+  const faces: Face[][] = aretes.map(() => []);
+  const tous = aretes.map(tronconDe);
+  const parcours = new Map<string, Troncon[]>();
+  for (const t of tous) {
+    const cle = `${t.axe}|${t.ligne}|${t.arete.dedans}`;
+    (parcours.get(cle) ?? parcours.set(cle, []).get(cle)!).push(t);
+  }
+  for (const alignes of parcours.values()) {
+    alignes.sort((a, b) => a.debut - b.debut);
+    const restants = new Set(alignes);
+    for (const premier of alignes) {
+      if (!restants.delete(premier)) continue;
+      const suite = [premier];
+      for (let suivant: Troncon | undefined = premier; suivant;) {
+        const dernier: Troncon = suivant;
+        suivant = [...restants].find((t) => t.debut === dernier.debut + 1 && memeCouronne(t.arete, dernier.arete));
+        if (suivant) { restants.delete(suivant); suite.push(suivant); }
+      }
+      couronneDuParcours(suite, tous, mpt, faces);
+    }
+  }
+  return faces;
+}
+
+/** Pose dans `faces` (par rang d'arête) la couronne du parcours `troncons`, bout à bout (`couronnesDesParcours`). */
+function couronneDuParcours(troncons: readonly Troncon[], tous: readonly Troncon[], mpt: number, faces: Face[][]): void {
+  const { axe, ligne, debut, arete: { apparence, baseH, dedans } } = troncons[0];
+  const par = apparence.parapet!;
+  const n = troncons.length;
+  const virages = [virage(troncons, false, tous), virage(troncons, true, tous)] as const;
+  const sens = dedans || 1;
+  const ferme = dedans === 0;
+  const enCases = (metres: number): number => metres / mpt;
+  /** Le point du parcours à `s` cases de son début et à la profondeur `d` (m), reculé ou avancé le long de l'onglet à un bout qui tourne. */
+  const point = (s: number, d: number, h: number): GP => {
+    const le = debut + s + (s === 0 ? virages[0] : Math.abs(s - n) < 1e-9 ? -virages[1] : 0) * enCases(d);
+    const travers = ligne + sens * enCases(d);
+    return axe === 'x' ? { x: le, y: travers, h } : { x: travers, y: le, h };
   };
-  const slab = (part: WallPart, hLo: number, hHi: number): Face => span(part, 0, 1, hLo, hHi);
-  const P = par.heightLevelFrac * METRES_PER_LEVEL;
-  const bandLo = baseH + P * par.parapetBandFrac;
-  const crest: Face[] = [
-    slab('parapet', baseH, baseH + P),
-    slab('bande', bandLo, bandLo + isoPxToM(par.bandThickPx)),
-    slab('arase', baseH + P - isoPxToM(par.arasePx), baseH + P),
-  ];
-  for (let i = 0; i < par.merlonCount; i += par.merlonStep)
-    crest.push(span('merlon', i / par.merlonCount, (i + 1) / par.merlonCount, baseH + P, baseH + P + isoPxToM(par.merlonHeightPx)));
-  return crest;
+  /** Le vecteur du repère de la scène (x, y, hauteur) qui suit le parcours de `le` et s'enfonce de `d`. */
+  const vers = (le: number, d: number, haut: number) => (axe === 'x' ? { x: le, y: sens * d, h: haut } : { x: sens * d, y: le, h: haut });
+  const poser = (rang: number, part: WallPart, poly: GP[], dehors: { x: number; y: number; h: number }) => {
+    const normale = polyNormal(poly.map((p) => gpToWorld(p, mpt)));
+    if (!normale) return;
+    const tournee = normale.x * dehors.x + normale.z * dehors.y + normale.y * dehors.h >= 0;
+    faces[rang].push({ poly: tournee ? poly : [...poly].reverse(), material: { domain: 'structure', id: apparence.id, part }, oriented: true });
+  };
+  /** Le volume de `part` de `m0` à `m1` mètres du début du parcours, des profondeurs `d0` à `d1` et des hauteurs `h0` à
+   *  `h1`, coupé à chaque limite de case : ses deux joues, son dessus s'il est `coiffe`, ses bouts s'ils sont dits, et,
+   *  sur un mur d'arête (`ferme`), chaque coupe et chaque onglet. */
+  const volume = (part: WallPart, [m0, m1]: readonly [number, number], [d0, d1]: readonly [number, number], [h0, h1]: readonly [number, number], coiffe: boolean, bouts: readonly [boolean, boolean]) => {
+    const [s0, s1] = [enCases(m0), enCases(m1)];
+    for (let k = Math.floor(s0 + 1e-9); k < n && k < s1 - 1e-9; k++) {
+      const [a, b] = [Math.max(s0, k), Math.min(s1, k + 1)];
+      const rang = troncons[k].rang;
+      for (const [d, dehors] of [[d0, -1], [d1, 1]] as const) poser(rang, part, [point(a, d, h1), point(b, d, h1), point(b, d, h0), point(a, d, h0)], vers(0, dehors, 0));
+      if (coiffe) poser(rang, part, [point(a, d0, h1), point(b, d0, h1), point(b, d1, h1), point(a, d1, h1)], vers(0, 0, 1));
+      if ((bouts[0] && a === s0) || (ferme && Math.abs(a - k) < 1e-9)) poser(rang, part, [point(a, d0, h1), point(a, d1, h1), point(a, d1, h0), point(a, d0, h0)], vers(-1, 0, 0));
+      if ((bouts[1] && b === s1) || (ferme && Math.abs(b - k - 1) < 1e-9)) poser(rang, part, [point(b, d0, h1), point(b, d1, h1), point(b, d1, h0), point(b, d0, h0)], vers(1, 0, 0));
+    }
+  };
+  const longueurM = n * mpt;
+  const libres = [virages[0] === 0, virages[1] === 0] as const;
+  const angles = [virages[0], virages[1]].map((v) => (dedans === 0 ? v !== 0 : v === 1)) as [boolean, boolean];
+  const epaisseurM = dedans === 0 ? wallMatterM(apparence) : par.epaisseurM;
+  const epaisseur: [number, number] = dedans === 0 ? [-epaisseurM / 2, epaisseurM / 2] : [0, epaisseurM];
+  const pied = baseH + par.heightLevelFrac * METRES_PER_LEVEL;
+  const arase = pied - isoPxToM(par.arasePx);
+  const sommet = pied + isoPxToM(par.merlonHeightPx);
+  const cordons: [number, number][] = [[epaisseur[0] - par.cordonSaillieM, epaisseur[0]], ...(dedans === 0 ? [[epaisseur[1], epaisseur[1] + par.cordonSaillieM] as [number, number]] : [])];
+  for (const cordon of cordons) volume('bande', [0, longueurM], cordon, [baseH, baseH + par.cordonM], true, libres);
+  volume('parapet', [0, longueurM], epaisseur, [baseH, arase], false, libres);
+  const merlons = merlonsDuParcours(longueurM, angles, par, epaisseurM);
+  /** Les bouts à fermer d'un volume de `m0` à `m1` : ceux qui sont un bout libre du parcours. */
+  const fermes = (m0: number, m1: number) => [m0 === 0 && libres[0], m1 === longueurM && libres[1]] as const;
+  const creneau = (m0: number, m1: number) => { if (m1 > m0) volume('arase', [m0, m1], epaisseur, [arase, pied], true, fermes(m0, m1)); };
+  merlons.forEach(([m0, m1], i) => {
+    creneau(i === 0 ? 0 : merlons[i - 1][1], m0);
+    volume('arase', [m0, m1], epaisseur, [arase, pied], false, fermes(m0, m1));
+    volume('merlon', [m0, m1], epaisseur, [pied, sommet], true, [m0 > 0 || libres[0], m1 < longueurM || libres[1]]);
+  });
+  creneau(merlons[merlons.length - 1][1], longueurM);
 }
 
 /** La crête d'une case crénelée sur une arête de son périmètre. */
 export interface CreteDePerimetre {
-  /** La case crénelée qu'elle ceinture. */
+  /** La case crénelée qu'elle ceinture, et qui la porte. */
   case: { x: number; y: number; z: number };
   /** L'arête où elle se dresse (`edgeOf`), à la couche de la case. */
   arete: { x: number; y: number; side: WallSide; z: number };
   apparence: EntreeVivante<StructureAppearanceDef>;
-  /** Ses extrémités, à la surface de la case (`wallEnds`, `heightAt`). */
-  ends: [GP, GP];
+  /** Les faces de sa couronne sur cette arête (`couronnesDesParcours`). */
   faces: Face[];
 }
 
-/** Les crêtes crénelées de `scene` : pour chaque arête de PÉRIMÈTRE d'une case crénelée (voisine de même couche NON
- *  crénelée), sa couronne (`crownFaces`) assise à la surface de la case. Merlons CEINTURANT la zone, jamais à
- *  l'intérieur. Une case crénelée sans sol (`estAbsent`) n'en porte aucune. Une crête n'est PAS un `WallSeg` de scène :
- *  elle ne coupe NI le passage NI la LdV plongeante (les défenseurs tirent par-dessus). La MAÇONNERIE, elle, vient du
- *  bloc plein du sol. */
+/** Les crêtes crénelées de `scene` : pour chaque arête de PÉRIMÈTRE d'une case crénelée, la part de la couronne de son
+ *  parcours (`couronnesDesParcours`) assise à la surface de la case, le dessus de son bloc plein s'il en porte un
+ *  (`displayHeightAt`), côté case. Une arête est de périmètre quand la colonne voisine ne porte, sur aucune couche, ni
+ *  surface crénelée à moins d'un pas de la sienne (`STEP_MAX_M` : le chemin de ronde file), ni masse pleine depuis le
+ *  sol qui monte jusqu'à ce pas ou plus haut (`sommetDeLaMasse` : la courtine n'en dresse aucune contre la tour, la
+ *  tour garde la sienne au-dessus de la courtine), ni accès praticable, et qu'aucune structure ne se tient sous elle.
+ *  Une case crénelée sans sol (`estAbsent`) n'en porte aucune. Une crête n'est PAS un `WallSeg` de scène : elle ne
+ *  coupe NI le passage NI la LdV plongeante. La MAÇONNERIE, elle, vient du bloc plein du sol. */
 export function cretesDePerimetre(scene: SceneDuVolume, cat: Catalogue = catalogueDuProcessus()): CreteDePerimetre[] {
   const { w, h } = scene.dimensions;
-  const out: CreteDePerimetre[] = [];
+  const out: Omit<CreteDePerimetre, 'faces'>[] = [];
+  const couronnees: AreteCouronnee[] = [];
+  /** Le sommet de la masse pleine de la colonne (x, y) de la grille : le sol de sa première couche ou le dessus d'un bloc plein. */
+  const sommetDeLaMasse = (x: number, y: number) => Math.max(-Infinity, ...scene.layers.flatMap((l, rang) =>
+    (rang === 0 || terrainSolidHeightM(tileAt(scene, x, y, l.z, cat), cat) > 0) && presenteDansLaGrille(scene, x, y, l.z, cat) ? [displayHeightAt(scene, x, y, l.z, cat)] : []));
   for (const { z, crenellated } of scene.layers) {
     if (!crenellated) continue;
     for (let y = 0; y < h; y++)
       for (let x = 0; x < w; x++) {
         const appId = crenellatedAt(scene, x, y, z);
         if (!appId || estAbsent(tileAt(scene, x, y, z), cat)) continue;
-        const surfaceH = heightAt(scene, x, y, z);
+        const surfaceH = displayHeightAt(scene, x, y, z, cat);
         const apparence = structureAppearance(appId, cat);
         for (const cap of DIR4_ORDER) {
           const nx = x + DIR8_DELTA[cap].gx, ny = y + DIR8_DELTA[cap].gy;
-          if (isCrenellated(scene, nx, ny, z)) continue;
+          if (scene.layers.some((l) => isCrenellated(scene, nx, ny, l.z) && Math.abs(displayHeightAt(scene, nx, ny, l.z, cat) - surfaceH) < STEP_MAX_M)) continue;
+          if (sommetDeLaMasse(nx, ny) > surfaceH - STEP_MAX_M) continue;
           // ACCÈS : une rampe ou un escalier qui atteint le chemin de ronde laisse l'entrée OUVERTE.
           if (scene.layers.some((l) => solPraticable(scene, nx, ny, l.z) && gradeBetween(surfaceH, heightAt(scene, nx, ny, l.z)) !== 'cliff')) continue;
           const e = edgeOf(x, y, nx, ny);
           if (!e) continue;
           // Une STRUCTURE (porte, herse) sous l'arête porte déjà sa couronne (corps de garde).
           if (scene.layers.some((l) => l.z < z && structureAt(scene, e.x, e.y, e.side, l.z))) continue;
-          const [A, B] = wallEnds({ x: e.x, y: e.y, side: e.side });
-          out.push({
-            case: { x, y, z },
-            arete: { x: e.x, y: e.y, side: e.side, z },
-            apparence,
-            ends: [{ ...A, h: surfaceH }, { ...B, h: surfaceH }],
-            faces: crownFaces(apparence, A, B, surfaceH),
-          });
+          out.push({ case: { x, y, z }, arete: { ...e, z }, apparence });
+          couronnees.push({ ...e, baseH: surfaceH, apparence, dedans: e.side === 'N' ? (e.y === y ? 1 : -1) : e.x === x ? -1 : 1 });
         }
       }
   }
-  return out;
+  const faces = couronnesDesParcours(couronnees, sceneMetresPerTile(scene));
+  return out.map((crete, i) => ({ ...crete, faces: faces[i] }));
 }

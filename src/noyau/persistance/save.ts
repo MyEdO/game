@@ -23,6 +23,7 @@ import { rencontreEngagee } from '../monde/combatants';
 import { narratifDuPaquet } from '../monde/registreDesScenes';
 import { combattantsReecrits } from '../combattantsDeLEtat';
 import { elaguerLePersiste, rienDElague, type RetraitsDElagage } from './elagage';
+import { sequenceRelue } from '../tavernFlow';
 import { FORMAT_SAVE } from './formats.generated';
 import {
   exigerUnRefus,
@@ -461,7 +462,7 @@ function elaguerSave(save: SaveGame, cat: Catalogue): { save: SaveGame; retraits
   const { regles, porteurs, retraits } = elaguerLePersiste({ regles: save.rules ?? {}, porteurs: portes }, cat);
   let rang = 0;
   const elagues = combattantsReecrits(save.data, () => porteurs[rang++], () => true);
-  return { save: { ...save, rules: regles, data: { ...save.data, ...elagues } }, retraits };
+  return { save: { ...save, rules: regles, data: { ...save.data, ...elagues, ...(save.data.sequence ? { sequence: sequenceRelue(save.data.sequence) } : {}) } }, retraits };
 }
 
 /** Une save chargée : l'état de jeu à ouvrir (`creerPartie`), ses règles maison, la graine de la partie qui l'ouvre

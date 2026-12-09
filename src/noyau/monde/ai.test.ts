@@ -1,3 +1,4 @@
+import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { chooseEnemyAction, EnemyTurnInput, type CastableSpell } from './ai';
 import { emptyScene } from './scene';
@@ -35,7 +36,7 @@ function mk(
     wounds: blessuresDeBase(10),
     weapons: [MELEE],
     characteristics: {} as never,
-    advantage: 0,
+    advantage: elanFixe(0),
     conditions: [],
     armour: {} as never,
     skills: [],

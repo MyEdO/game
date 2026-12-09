@@ -1,3 +1,4 @@
+import { elanFixe } from '../../engine/elan.testkit';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { applyShipCollision } from './shipCollision';
@@ -15,7 +16,7 @@ const hull = (id: string, creatureId: string, E: number, pb: number): Combatant 
   (blessuresSurLeProfil({
     id, name: id, kind: 'pnj', creatureId, bodyShape: 'vehicule',
     characteristics: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: E, initiative: 0, agilite: 0, dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 },
-    wounds: blessuresDeBase(pb), advantage: 0, conditions: [], weapons: [],
+    wounds: blessuresDeBase(pb), advantage: elanFixe(0), conditions: [], weapons: [],
     armour: { corps: 0 }, skills: [], talents: [],
   })) as unknown as Combatant;
 

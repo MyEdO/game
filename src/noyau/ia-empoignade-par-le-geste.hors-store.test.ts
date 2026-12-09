@@ -3,6 +3,7 @@
  * sans elle) et l'offre que paie la gratuite du Tentacule qui tient l'adversaire ; l'IA les joue sous son pilote.
  * LDB 14 l.161 ; LDB 85 l.405
  */
+import { poserLElan } from '../engine/elan';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
@@ -29,7 +30,7 @@ function lutte(tenant: 'H' | 'E', membre?: string): { H: Combatant; E: Combatant
   const [a, b] = tenant === 'H' ? [H, E] : [E, H];
   empoigner(a, b, membre);
   b.conditions = [...b.conditions.filter((c) => c.id !== 'empetre'), { id: 'empetre', value: 1, sourceId: a.id }];
-  H.advantage = 0; E.advantage = 0;
+  poserLElan(H, 0); poserLElan(E, 0);
   banc.setState({ battle: { ...g().battle! } });
   return { H, E };
 }
@@ -57,7 +58,7 @@ describe('le geste du joueur', () => {
 
   it('Sonné et l’Action prise, il Brise par l’Avantage supérieur ; le Test lui reste fermé', () => {
     const { H, E } = lutte('E');
-    vif(H).advantage = 2;
+    poserLElan(vif(H), 2);
     vif(H).conditions = [...vif(H).conditions, { id: 'sonne', value: 1 }];
     banc.setState({ battle: { ...g().battle!, acted: true } });
     expect(offres(H)).toContain('grapple');
@@ -126,7 +127,7 @@ describe('l’IA par ce geste', () => {
 
   it('tireuse à l’Avantage supérieur, elle Brise par le réglage du joueur, puis agit', () => {
     const { H, E } = lutte('H');
-    vif(E).weapons = [ARC]; vif(E).advantage = 3;
+    vif(E).weapons = [ARC]; poserLElan(vif(E), 3);
     const { armees, reglages } = tourDeE(H, E);
     expect(armees).toContain('grapple');
     expect(reglages).toContainEqual(['empoignade', 'briser', true]);

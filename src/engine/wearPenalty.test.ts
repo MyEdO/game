@@ -1,3 +1,4 @@
+import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { wornArmourPenalty, wornSocialMod } from './wearPenalty';
 import { testValue } from './skills';
@@ -29,7 +30,7 @@ function mkWearer(qualities: QualityInstance[]): Combatant {
   return blessuresSurLeProfil({
     id: 'h', name: 'A', kind: 'heros',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 40, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-    wounds: blessuresDeBase(10), advantage: 0, conditions: [], movement: 4, skills: [], talents: [],
+    wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     items: [{ uid: 'a1', name: 'Heaume', kind: 'armor', qualities, pa: 2, locs: ['tete'], enc: 2, equipped: true }],
   }) as unknown as Combatant;
@@ -63,7 +64,7 @@ describe('testValue + port d’armure', () => {
     return blessuresSurLeProfil({
       id, name: id, kind: 'heros',
       characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: ag, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-      wounds: blessuresDeBase(10), advantage: 0, conditions: [], movement: 4,
+      wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4,
       skills: [{ id: 'discretion', characteristic: 'agilite', advances: 0 }], talents: [],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items,
     }) as unknown as Combatant;

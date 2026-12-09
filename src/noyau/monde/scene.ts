@@ -437,7 +437,7 @@ export const CHAMPS_DES_TOITS = ['architecture', 'dimensions', 'effectZones', 'l
  *  dont les foyers montent leur souche. Le type de leur vue (`SceneDuBati`) et les dépendances du mémo des nappes du
  *  monde qui les portent (`toitsDuMonde`) en sont tirés. */
 export const CHAMPS_DU_BATI = [...CHAMPS_DES_TOITS, 'entities'] as const satisfies readonly (keyof Scene)[];
-export const CHAMPS_DES_COURONNES = ['architecture', 'dimensions', 'entities', 'layers', 'metresPerTile', 'walls'] as const satisfies readonly (keyof Scene)[];
+export const CHAMPS_DES_COURONNES = ['architecture', 'dimensions', 'entities', 'flags', 'layers', 'metresPerTile', 'walls'] as const satisfies readonly (keyof Scene)[];
 
 /** La scène vue par son volume (`CHAMPS_DU_VOLUME`). */
 export type SceneDuVolume = Pick<Scene, (typeof CHAMPS_DU_VOLUME)[number]>;
@@ -885,11 +885,13 @@ export function toggleDoorIn<S extends Pick<Scene, 'walls' | 'flags'>>(scene: S,
   return setDoorOpen(scene, x, y, side, z, !doorIsOpen(scene, seg));
 }
 
+export const PREFIXE_STRUCTURE_ABATTUE = '__struct_down_';
+
 /** Clé de flag d'état d'une structure d'arête (`scene.flags`) — présent & `true` = ABATTUE (brèche).
  *  Absent = défaut intact (une structure neuve tient ; pas de couche authored à inverser, à la différence
  *  d'une porte qui peut être `closed` au départ). */
 export function structureDownKey(x: number, y: number, side: WallSide, z = 0): string {
-  return `__struct_down_${x}_${y}_${side}_${z}`;
+  return `${PREFIXE_STRUCTURE_ABATTUE}${x}_${y}_${side}_${z}`;
 }
 
 /** Les fabriques des clés de flag d'une arête (`scene.flags`) : porte, porte secrète révélée et tentée, structure abattue. */
@@ -923,10 +925,12 @@ export function collapsedTileKey(x: number, y: number, z: number): string {
   return `${PREFIXE_TUILE_EFFONDREE}${x}_${y}_${z}`;
 }
 
-/** Les tuiles EFFONDRÉES de la scène, en une chaîne (clés de flag triées) — ce que la marchabilité
- *  d'étage (`isWalkable`, `tileCollapsed`) lit de `scene.flags`, et rien d'autre. */
-export function tuilesEffondreesSignature(scene: Pick<Scene, 'flags'>): string {
-  return Object.keys(scene.flags ?? {}).filter((k) => k.startsWith(PREFIXE_TUILE_EFFONDREE) && scene.flags![k] === true).sort().join(';');
+/** Les flags levés de la scène dont la clé commence par `prefixe`, en une chaîne (clés triées) : ses tuiles
+ *  EFFONDRÉES (`PREFIXE_TUILE_EFFONDREE`), ce que la marchabilité d'étage (`isWalkable`, `tileCollapsed`) lit de
+ *  `scene.flags` ; ses structures ABATTUES (`PREFIXE_STRUCTURE_ABATTUE`), ce qu'en lisent ses couronnes
+ *  (`couronnesDuMonde`). */
+export function signatureDesFlags(scene: Pick<Scene, 'flags'>, prefixe: string): string {
+  return Object.keys(scene.flags ?? {}).filter((k) => k.startsWith(prefixe) && scene.flags![k] === true).sort().join(';');
 }
 
 /** La tuile (x,y,z) est-elle EFFONDRÉE ? (passerelle d'étage abattue après destruction de la structure

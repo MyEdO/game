@@ -2,6 +2,7 @@
  * Corruption — flux du noyau (LDB 19) : exposition par modale (Effet d'éditeur),
  * gain → seuil → mutation → limites (damné), Sombre Pacte (relance à +1 Corruption).
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyEffects } from './combatEffects';
@@ -404,7 +405,7 @@ describe('corruptionTarget — #152 : reconditionné sur followsCharacterRules (
     (blessuresSurLeProfil({
       id: 'npc', label: 'PNJ', kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, followsCharacterRules: true,
       characteristics: e30,
-      wounds: blessuresDeBase(12), advantage: 0, conditions: [], skills: [], talents: [],
+      wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
       weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
       ...p,
     }) as Combatant);

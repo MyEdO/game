@@ -5,6 +5,7 @@
  *  - Condition `{slThreshold, atLeast}` : « si la marge ≥ N DR » (`ctx.sl`) → issues échelonnées d'une
  *    manœuvre (Regard pétrifiant : ≥6 → Pétrifié) authorées en Flow `si`.
  */
+import { elanFixe } from '../../engine/elan.testkit';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { resolveFormula, applyOps } from '../../engine/ops';
@@ -19,7 +20,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDe
 const mk = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
   id: 'c', label: 'C', kind: 'ennemi',
   characteristics: { 'capacite-de-combat': 35, 'capacite-de-tir': 25, force: 35, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 25, 'force-mentale': 25, sociabilite: 25 },
-  wounds: blessuresDeBase(20), advantage: 0, conditions: [], skills: [], talents: [],
+  wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
   weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [],
   ...over,
 }) as Combatant);

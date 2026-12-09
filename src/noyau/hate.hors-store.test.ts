@@ -2,6 +2,7 @@
  * Hâte (`poudre-d-escampette`), LRCC 23 l.467 : le Mouvement monte du Bonus de Force Mentale, plus un
  * point par +2 DR. Lancé du catalogue par `applyCast`, l'appel de la confirmation d'incantation.
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
@@ -21,7 +22,7 @@ const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 30, endu
 const lanceur = (): Combatant =>
   (blessuresSurLeProfil({
     id: 'mage', label: 'mage', kind: 'ennemi', characteristics: { ...CHARS },
-    wounds: blessuresDeBase(40), advantage: 0, conditions: [], traumas: [], criticalWounds: 0,
+    wounds: blessuresDeBase(40), advantage: elanFixe(0), conditions: [], traumas: [], criticalWounds: 0,
     weapons: [], items: [], skills: [], talents: [], traits: [], movement: 4, bodyShape: 'humanoide',
     pos: { x: 0, y: 0 }, fate: 0, resolve: 3, engagedWith: [], size: 'moyenne', activeEffects: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },

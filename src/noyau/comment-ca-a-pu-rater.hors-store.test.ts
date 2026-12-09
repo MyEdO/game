@@ -3,6 +3,7 @@
  * critiques, séquelles, historique des Critiques, États —, le Point de Destin reste dépensé ; « Meurs un autre jour »
  * (l.31) garde les effets du coup hors Hémorragique. #3988 ; #5693
  */
+import { poserLElan } from '../engine/elan';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalogueDeCibleInconsciente, frapper, horsBataille } from './coupHorsBataille.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE } from './banc.testkit';
@@ -138,7 +139,7 @@ describe('« Comment ça a pu rater ? » en bataille : les liens du héros réta
       h.weapons = [weaponFromItem(itemFromTrappingById('bouclier', idsDeTest, findTrappingById)!)];
     }],
   ] as const) it(`${cas} : l’Avantage d’avant le coup rendu`, () => {
-    const { banc, H } = coupADeuxCritiques((h, e) => { h.advantage = AVANT; poser(h, e); });
+    const { banc, H } = coupADeuxCritiques((h, e) => { poserLElan(h, AVANT); poser(h, e); });
     banc.getState().fenetreChoisir('destin', 'issue', 'eviter');
     expect(vivant(banc, H.id).advantage).toBe(AVANT);
   });
@@ -165,7 +166,7 @@ describe('« Comment ça a pu rater ? » ne dépend pas du chemin du Critique : 
     it(`${cas} : l’Avantage d’avant le coup rendu`, () => {
       const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) });
       const { H, E } = heroFaceAUnEnnemi(banc, testScene());
-      H.advantage = 3;
+      poserLElan(H, 3);
       armer(H);
       frapper(banc, E, H, [22, 5, 1, 100, 100, 100], MELEE);
       expect(subirJusquAuDestin(banc), 'chemin : étapes Dévier/Subir du Critique sec').toBe(etapesSelf);

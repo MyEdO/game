@@ -3,6 +3,7 @@
  * sous siège MJ, pilotés par les portes que la carte et les fenêtres offrent. Aucun combat ne gèle.
  * LDB 10 l.767-773, LDB 85 l.362, LDB 21 l.33.
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
@@ -24,7 +25,7 @@ const chars = { 'capacite-de-combat': 60, 'capacite-de-tir': 50, force: 40, endu
 const arme = (uid: string, hand: Main): Weapon => ({ uid, name: uid, label: uid, type: 'melee', damage: { plusBF: true, flat: 2, bare: true }, qualities: [], hand, hands: 1 } as unknown as Weapon);
 const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }, w: Weapon[]): Combatant =>
   (blessuresSurLeProfil({ id, name: id, label: id, kind, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [], traumas: [], items: [],
-     weapons: w, advantage: 0, size: 'moyenne', pos, wounds: blessuresDeBase(12), resilience: 0, fortune: 0, fate: 1,
+     weapons: w, advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(12), resilience: 0, fortune: 0, fate: 1,
      species: 'humains-reiklander', bodyShape: 'humanoide',
      armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }) as unknown as Combatant);
 const g = () => banc.getState();

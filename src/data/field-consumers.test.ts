@@ -181,7 +181,7 @@ dictionnaire['merchantFamilies.json'].find(f => f.homonyme);`,
     const sources = {
       'src/data/a.json': '{"id":"a","lu":"oui"}',
       'src/vue.ts': `import a from './data/a.json'; export const vue = a as { id: string; lu: string };`,
-      'src/data/schemas/grammaire/valeurs.ts': `export type Variant = { when: { rule: string; equals?: boolean } };`,
+      'src/data/schemas/grammaire/valeurs.ts': `export type Variant = { when: { coeur?: string; rule?: string; equals?: boolean } };`,
     };
     const session = virtualProgram(sources, { resolveJsonModule: true, allowSyntheticDefaultImports: true });
     try {
@@ -482,7 +482,7 @@ const RECOUVRES: readonly (readonly [string, string, string])[] = [
 const ZEROS: Readonly<Record<string, readonly string[]>> = {
   ActivityDef: ['rounds', 'stakeForm'],
   BookData: ['dir', 'language', 'niveauDeSection', 'pdf', 'teneur'],
-  CreatureData: ['provenanceDeLAjustement'],
+  CreatureData: ['milieux', 'provenanceDeLAjustement', 'provenanceDesMilieux'],
   DetailRecipe: ['courses', 'timber'],
   DomainData: ['grantGroups'],
   EtatData: ['severity'],
@@ -517,6 +517,8 @@ const RAISONS_DES_ZEROS: Readonly<Record<string, string>> = {
   'BookData.niveauDeSection': 'lu sous la vue `EntreeDeLivre` par `scripts/raw/_lib.mjs#niveauxDeSectionDe`',
   'BookData.pdf': 'lu sous la vue `EntreeDeLivre` par `scripts/raw/_lib.mjs#pdfDe`',
   'BookData.teneur': 'lu sous la vue `EntreeDeLivre` par `scripts/raw/_lib.mjs#teneursDe`',
+  'CreatureData.milieux': 'lu par clé dynamique : référence inverse du Codex (`inverseCodex`, `src/noyau/codex/projectionInverse.ts`) ; son lecteur de règle est le tirage de rencontre par milieux présents (MyEdO/game#6553)',
+  'CreatureData.provenanceDesMilieux': 'provenance des milieux, exigée au schéma (`exigerLesProvenances`) ; lue avec eux par le tirage de rencontre (MyEdO/game#6553)',
   'LocationData.taille': 'lu hors du corpus `src/`, une fois : la Taille de chaque lieu de la carte du Reikland, posée à la production du paquet manuscrit `projets/chroniques/chroniques-projet.json` (MyEdO/game#5631)',
   'DetailRecipe.courses': 'lu sous la vue apparence de structure par la teinte du joint (`wallPartColor`, `src/noyau/monde/volume/structures.ts`) et en Python par l’outillage d’arête (`scripts/personnage-3d/arete/apparences.py`)',
   'DetailRecipe.timber': 'lu en Python par l’outillage de colombage (`scripts/personnage-3d/arete/colombage/donnees.py`)',

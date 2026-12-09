@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { buildScene, type MapSpec } from './mapSpec';
@@ -52,7 +53,7 @@ const CAT = catalogueDeTest({
     {
       id: 'mur-en-pierre', type: 'structureAppearance', label: 'Mur crénelé du plan de test', kit: 'moellons',
       face: '#665544', post: '#554433',
-      parapet: { heightLevelFrac: 0.32, merlonCount: 5, merlonStep: 2, merlonHeightPx: 6, bandThickPx: 2.4, parapetBandFrac: 0.72, arasePx: 3 },
+      parapet: { heightLevelFrac: 0.32, epaisseurM: 0.4, merlonM: 1.2, creneauM: 0.8, merlonHeightPx: 6, cordonM: 0.1, cordonSaillieM: 0.06, arasePx: 3 },
     },
   ],
   'structures.json': [
@@ -689,7 +690,7 @@ describe('buildScene — encounters : marqueurs d’Avantage initial (Manœuvrab
   it('startAdvantagePools dérive l’Avantage initial depuis la rencontre buildée (bout en bout authoring → moteur)', async () => {
     const { startAdvantagePools } = await import('./combat/advantagePool');
     const mk = (id: string, kind: 'heros' | 'ennemi') =>
-      ({ id, kind, advantage: 0, conditions: [], talents: [], activeEffects: [], wounds: { current: 10, max: 10 } }) as unknown as Parameters<typeof startAdvantagePools>[0][number];
+      ({ id, kind, advantage: elanFixe(0), conditions: [], talents: [], activeEffects: [], wounds: { current: 10, max: 10 } }) as unknown as Parameters<typeof startAdvantagePools>[0][number];
     const hero = mk('h1', 'heros');
     const foe = mk('e1', 'ennemi');
     // Manœuvrabilité 'groupe' (+2) + Terrain 'groupe' heavy (+2) côté alliés ; Menace 'ennemis' dangereuse (+1) côté adverses.

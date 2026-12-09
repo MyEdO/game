@@ -182,6 +182,7 @@
     "default": 10,
     "min": 1,
     "max": 20,
+    "coeur": "4e",
     "hint": "Limiter les Avantages : valeur maximale d’Avantage qu’un combattant peut accumuler."
   },
   {
@@ -196,6 +197,7 @@
     "group": "Combat",
     "kind": "flag",
     "default": false,
+    "coeur": "4e",
     "hint": "L’Avantage d’un combattant ne peut dépasser son Bonus d’Initiative (plafond par combattant). Prime sur le plafond fixe ci-dessus."
   },
   {
@@ -312,6 +314,7 @@
     "group": "Combat",
     "kind": "flag",
     "default": false,
+    "coeur": "4e",
     "hint": "Avec cette option, les héros et leurs alliés alimentent une réserve d’Avantage commune, et les combattants hostiles ou neutres en alimentent une autre. En fin de Round, le camp le plus nombreux gagne 1 Avantage, pris à l’autre camp s’il lui en reste. Un combattant avec Coude-à-coude compte pour deux. Ce gain remplace la décroissance et le Surnombre du Livre de base. Les Talents et Traits qui ont une variante dans Aux Armes utilisent cette variante, indiquée dans le Compendium. Par défaut, chaque combattant conserve sa propre réserve."
   },
   {

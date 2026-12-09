@@ -4,14 +4,16 @@
  * diverge, chaque lecteur garde un seul corps. LDB 07 ; LDB 23 l.66-72, l.132-136 ; CRB 018 l.19-27, l.67-73 ;
  * CRB 045 ; CRB 048 l.45, l.72, l.214-226 ; CRB 116 l.35 ; LDB 51 l.232-249 ; CRB 076 l.127-138
  */
+import type { z } from 'zod';
 import { garanti } from '../lib/garanti';
+import type { coeurSchema } from '../data/schemas/grammaire/valeurs';
 import { t } from '../i18n';
 import type { Combatant } from './types';
 import type { OptionalEntry } from './statEntry';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 
 /** Un cœur de règles : celui d'une partie (`coeurDeLaPartie`), ou l'édition d'un héros (`cleDeProgression`). #6161 */
-export type Coeur = '4e' | '5e';
+export type Coeur = z.output<typeof coeurSchema>;
 
 export type CleDeProgression = Coeur;
 

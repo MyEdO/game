@@ -10,6 +10,7 @@
  * `structureCombatant` (`engine/structures.ts`) et `vehicleCombatant` (`engine/vehicle.ts`) sont de
  * minces adaptateurs vers ce builder : donnée → `InanimateSpec` → ici.
  */
+import { ELAN_NUL } from './elan';
 import type { Combatant, Characteristics, BodyShape } from './types';
 import type { TraitList } from './statEntry';
 import { emptyArmour } from './items';
@@ -54,7 +55,7 @@ export function inanimateCombatant(s: InanimateSpec, cat: Catalogue = catalogueD
     kind: 'pnj',
     creatureId: s.refId,
     characteristics: { ...ZERO_CHARS, endurance: s.hull?.e ?? 0 },
-    advantage: 0,
+    advantage: ELAN_NUL,
     conditions: [],
     weapons: [],
     armour: emptyArmour(),

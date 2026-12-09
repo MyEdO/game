@@ -1,3 +1,4 @@
+import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import {
   addCondition,
@@ -31,7 +32,7 @@ function ajouter<N extends string>(c: Combatant, id: N & EtatSansAuteur<N>, vale
 const mk = (): Combatant => (blessuresSurLeProfil({
   id: 'x', name: 'X', kind: 'heros', characteristics: {}, skills: [], talents: [], traits: [],
   conditions: [], activeEffects: [], liveTraits: [], weapons: [], armour: [],
-  wounds: blessuresDeBase(10), advantage: 0,
+  wounds: blessuresDeBase(10), advantage: elanFixe(0),
 })) as unknown as Combatant;
 
 it('fait jouer restrictions et pénalités de déplacement sous le seul catalogue reçu', () => {
