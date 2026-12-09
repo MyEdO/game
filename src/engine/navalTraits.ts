@@ -158,7 +158,7 @@ export function navalNavTestDR(traits: NavalTraitRef[] | undefined, cat: Catalog
 
 /** COUVERT de pont conféré par les Traits/Améliorations d'une coque : la Pénalité de Couvert de la Structure que
  *  chacun installe (`structure`, barème `couvertDepuisDifficulte`), la plus protectrice ; `none` sans elle.
- *  MDG 12 l.364 ; MSRC 12 l.85 ; MSRC 12 l.111 ; AA 10 l.22. PUR. */
+ *  MDG 12 l.364 ; MSRC 12 l.85 ; MSRC 12 l.111 ; AA 10 l.23. PUR. */
 export function navalDeckCover(traits: NavalTraitRef[] | undefined, cat: Catalogue = catalogueDuProcessus()): CoverClass {
   let best: CoverClass = 'none';
   for (const ref of traits ?? []) {
@@ -170,7 +170,7 @@ export function navalDeckCover(traits: NavalTraitRef[] | undefined, cat: Catalog
 
 /** Couvert de qui se tient sur le pont de la coque `hull` : le plus protecteur entre celui du poste qu'il sert (gun-port
  *  authoré, `poste`) et celui des Améliorations de la coque (`navalDeckCover`). MDG 12 l.362-364 ; MSRC 12 l.85 ;
- *  MSRC 12 l.111 ; AA 10 l.22. PUR. */
+ *  MSRC 12 l.111 ; AA 10 l.23. PUR. */
 export function couvertDuPoste(hull: Combatant, poste: { cover?: DeckCoverClass } = {}, cat: Catalogue = catalogueDuProcessus()): CoverClass {
   return couvertLePlusProtecteur(poste.cover ?? 'none', navalDeckCover(hullNavalTraits(hull, cat), cat));
 }

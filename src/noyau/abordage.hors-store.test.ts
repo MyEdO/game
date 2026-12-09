@@ -2,7 +2,7 @@
  * L'abordage d'un pont à l'autre (#6523) : deux barges bord à bord. Sans Plat-bord, le pont ne couvre pas et l'on passe en
  * marchant (MDG 12 l.364) ; le Plat-bord installé (MSRC 12 l.111) borde le pont principal d'une Structure qui s'enjambe à
  * son allège (LDB 15 l.55), par-dessus laquelle on frappe avec son couvert (arbitrage #4105 du 2026-11-13), et qui couvre
- * au tir qui se tient sur le pont (AA 10 l.22).
+ * au tir qui se tient sur le pont (AA 10 l.23).
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -76,7 +76,7 @@ describe('barge contre barge, bord à bord (#6523)', () => {
     expect(couvertDeLAttaque(true, surLePont(7, 8), surLePont(7, 5), arc)).toBe(-20);
   });
 
-  it('le couvert au tir vaut sur tout le pont, loin du bord (MSRC 12 l.111, AA 10 l.22)', () => {
+  it('le couvert au tir vaut sur tout le pont, loin du bord (MSRC 12 l.111, AA 10 l.23)', () => {
     expect(couvertDeLAttaque(true, surLePont(9, 4), surLePont(6, 4), arc)).toBe(-20);
     expect(couvertDeLAttaque(false, surLePont(9, 4), surLePont(6, 4), arc)).toBeUndefined();
   });

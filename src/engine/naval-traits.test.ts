@@ -273,7 +273,7 @@ describe('Améliorations MSRC 12 (Personnalisation) — MÊME canal que MDG, ent
   });
 });
 
-describe('couvert de pont : la Pénalité de Couvert de la Structure que l’Amélioration installe (MDG 12 l.364, MSRC 12 l.85, MSRC 12 l.111, AA 10 l.22)', () => {
+describe('couvert de pont : la Pénalité de Couvert de la Structure que l’Amélioration installe (MDG 12 l.364, MSRC 12 l.85, MSRC 12 l.111, AA 10 l.23)', () => {
   const LIVRE = { book: 'livre-du-navire-de-test', page: 1 };
   const structure = (id: string, couvertPenalty: 'difficile' | 'tresDifficile') =>
     ({ id, type: 'structures' as const, label: id, kind: 'mur' as const, char: { BE: 1, B: 1 }, traits: [], couvertPenalty, taille: 'moyenne' as const, source: LIVRE, maison: 'Taille de test.' });

@@ -1352,7 +1352,7 @@ export function attackEnv(
     if (tcMod) env.push(tcMod);
     // Couvert de PONT du défenseur (#248) : le servant d'un poste (`crewPosteOf`, chef ET support) ou qui se tient sur
     // une case des ponts d'une coque posée (`provenanceDesNavires`) reçoit le couvert de la coque (`couvertDuPoste`),
-    // le plus protecteur avec celui du terrain. MDG 12 l.364 ; MSRC 12 l.85 ; MSRC 12 l.111 ; AA 10 l.22.
+    // le plus protecteur avec celui du terrain. MDG 12 l.364 ; MSRC 12 l.85 ; MSRC 12 l.111 ; AA 10 l.23.
     const servi = crewPosteOf(target.id, battle.combatants);
     const bord = target.pos && provenanceDesNavires(scene, cat).cases.get(`${target.pos.x},${target.pos.y},${target.pos.z ?? 0}`);
     const coque = servi?.hull ?? (bord === undefined || bord === target.id ? undefined : inBattleId(battle, bord));

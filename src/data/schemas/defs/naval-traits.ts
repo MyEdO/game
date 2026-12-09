@@ -75,7 +75,7 @@ const doc = document(
     passive: passifsDe().optional(),
     /** MDG 12 l.221 */
     ram: nommerChamps(z.strictObject({ ic: z.number(), ap: z.number() }), { ic: { label: 'Indice de Critique' }, ap: { label: 'Points d’Armure' } }).optional(),
-    /** MDG 12 l.364 ; MSRC 12 l.85 ; MSRC 12 l.111 ; AA 10 l.22 */
+    /** MDG 12 l.364 ; MSRC 12 l.85 ; MSRC 12 l.111 ; AA 10 l.23 */
     structure: ref('structure').optional(),
     /** MSRC 12 l.111 ; LDB 15 l.55 */
     allegeDuPourtour: z.number().min(0).optional(),
