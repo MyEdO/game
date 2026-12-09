@@ -30,6 +30,7 @@ import type {
   RevealEntry,
   Perte,
   PertesDuMembre,
+  CandidatDuTest,
 } from './pendings';
 import { WORLD_STEP_OWNER, type PorteurDuFlow } from './pendings';
 import { ouvrirDialogue } from './dialogue';
@@ -63,10 +64,8 @@ import {
   soutenuPar,
   peutTenter,
   possesses,
-  soutienDetail,
   soutienDuMeneurEtendu,
   isSocialTest,
-  socialPsychMod,
   socialPsychLabel,
   socialPsychLines,
   testValue,
@@ -196,7 +195,20 @@ import {
   libererLesPnjsHeberges,
 } from './cascade';
 import { exposureWaveBand } from './nightBands';
-import { choiceStep, rollStep, hostStep, idDansLaSequence, monoStep, openBand, openChoice, openSequence, pousseSi, pushDie, tableStep } from './rollSeam';
+import {
+  candidatsDuTest,
+  choiceStep,
+  rollStep,
+  hostStep,
+  idDansLaSequence,
+  monoStep,
+  openBand,
+  openChoice,
+  openSequence,
+  pousseSi,
+  pushDie,
+  tableStep,
+} from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { refusDeLaPoursuite, startGroundPursuit } from './pursuitFlow';
 import { groupesLabel, refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
@@ -1414,79 +1426,61 @@ function preparerLeTestDeScene(
   options?: { impose: Combatant | undefined; reaction: IssueDeReaction | undefined },
 ) {
   const imposed = options?.impose;
+  if (imposed?.dead) return undefined;
   const groupes = isSocialTest(spec, cat) && spec.vsGroups?.length ? spec.vsGroups : undefined;
   const statut = statutDuTest(spec);
   const ligneStatut = (acteur: Combatant) => statut
     ? ligneDeStatut(statut.competence, actorStatus(acteur, cat), statut.target, { ...statut, reaction: options?.reaction }, cat)
     : undefined;
-  const socialMod = groupes || statut
-    ? (c: Combatant) => (groupes ? socialPsychMod(c, groupes, cat) : 0) + (ligneStatut(c)?.value ?? 0)
-    : undefined;
+  // LDB 21 ; LDB 08
+  const lignesPsy = (acteur: Combatant) => (groupes ? socialPsychLines(acteur, groupes, cat) : []);
+  const lignesSociales = (acteur: Combatant): ModLine[] => {
+    const ligne = ligneStatut(acteur);
+    return ligne ? [...lignesPsy(acteur), ligne] : lignesPsy(acteur);
+  };
   const admis = (c: Combatant): boolean => !parmi || parmi.includes(c.id);
-  const best = imposed
-    ? (!imposed.dead ? { actor: imposed } : null)
-    : partyBest(s.party.filter(admis), spec, socialMod, undefined, cat);
-  if (!best) return undefined;
-  // Sous `parmi` (la `gate` jugée par héros) comme sous un sujet imposé, la décision se lit sur le testeur retenu,
-  // seul. MDG 15 l.197 ; LDB 23 l.197
-  const decision = resoudreFlowTest(spec, { cc: parmi || imposed ? ccDuTesteur(cc, best.actor, cat) : cc, ...(imposed ? { sujet: imposed } : {}), groupe: s.party, catalogue: cat });
-  if (!decision.joue) return undefined;
-  const { difficulty } = decision;
+  // Sous `parmi` (la `gate` jugée par héros) comme sous un sujet imposé, la décision se lit sur chaque testeur, seul.
+  // MDG 15 l.197 ; LDB 23 l.197
+  const commune = parmi || imposed ? undefined : resoudreFlowTest(spec, { cc, groupe: s.party, catalogue: cat });
+  if (commune && !commune.joue) return undefined;
+  const decisionDe = (acteur: Combatant) => commune
+    ?? resoudreFlowTest(spec, { cc: ccDuTesteur(cc, acteur, cat), ...(imposed ? { sujet: imposed } : {}), groupe: s.party, catalogue: cat });
+  const membres = groupeEnJeu(s).filter(admis);
+  const acteurDe = (id: string): Combatant => garanti(imposed?.id === id ? imposed : membres.find((c) => c.id === id), id, 'candidat du Test de scène');
+  const groupe = candidatsDuTest({
+    membres,
+    ...(imposed ? { impose: imposed } : {}),
+    // LDB 12 l.187-197
+    soutiens: (testeur) => soutiensPossibles(s, testeur),
+    eligible: (aidant, testeur) => adjacentAuMeneur(s, testeur, cat)?.(aidant) ?? true,
+    ...(spec.noSupport ? { sansSoutien: true } : {}),
+    dansLaValeur: lignesSociales,
+  }, spec, {
+    difficulty: (acteur) => decisionDe(acteur).difficulty,
+    sense: spec.sense, modificateurs: spec.modificateurs, pont: activeSeaPrecipitation(() => s), // MDG 13 l.185
+  }, cat);
+  if (!groupe) return undefined;
+  const proposeDecision = decisionDe(groupe.acteur);
+  if (!proposeDecision.joue) return undefined;
   // L'allègement se NOMME : la difficulté affichée porte ce qui l'a permise (compétence ou talent).
-  const cause = decision.allegePar;
+  const cause = proposeDecision.allegePar;
   const easedBy = cause ? ('skill' in cause ? refLabel('skills', cause.skill, undefined, cat) : refLabel('talents', { id: cause.talent }, undefined, cat)) : undefined;
-  const pont = activeSeaPrecipitation(() => s); // MDG 13 l.185
-  // Deux populations DISTINCTES : `living` = qui peut SOUTENIR (`soutiensPossibles`, LDB 12 l.187-196) ; `runners` =
-  // qui peut LANCER, dans le groupe engagé (`groupeEnJeu`) ou le porteur imposé. `noSupport` : l.197. L'adjacence se
-  // lit sur la file (`adjacentAuMeneur`).
-  const runners = imposed ? [best.actor] : groupeEnJeu(s).filter((c) => admis(c) && peutTenter(c, { skill: spec.skill }, cat));
-  const candidates = runners.map((actor) => {
-    const living = soutiensPossibles(s, actor);
-    // Soutien (LDB 12 l.187-200) : si CET acteur mène, les AUTRES membres capables l'assistent (+10, plafond
-    // Bonus de Carac). Calculé par candidat car le sélecteur laisse le joueur choisir qui lance. `noSupport`
-    // (l.197 : maladie/poison/peur/danger) coupe le Soutien à la source ; adjacence (l.196) : `adjacentAuMeneur`.
-    const soutD = spec.noSupport ? null : soutienDetail(living, actor, spec, adjacentAuMeneur(s, actor, cat), cat);
-    const sout = soutD?.bonus ?? 0;
-    // `spec.sense` (vue/ouïe, LDB 18) restreint le malus de Surdité au seul Test de Perception auditif — le
-    // Soutien (`sout`, plafonné au Bonus de Carac du meneur) et le mod social ne dépendent pas du sens.
-    const lignesPsy = groupes ? socialPsychLines(actor, groupes, cat) : [];
-    const psychMod = lignesPsy.reduce((total, ligne) => total + ligne.value, 0);
-    const ligneDeStatutDuTest = ligneStatut(actor);
-    const socialLines = ligneDeStatutDuTest ? [...lignesPsy, ligneDeStatutDuTest] : lignesPsy;
-    const value = testValue(actor, spec, spec.sense, cat) + psychMod + (ligneDeStatutDuTest?.value ?? 0) + sout;
-    const psychLabel = groupes && socialPsychLabel(actor, groupes, cat);
+  const habiller = (c: CandidatDuTest): CandidatDuTest => {
+    const acteur = acteurDe(c.id);
+    const psychMod = lignesPsy(acteur).reduce((total, ligne) => total + ligne.value, 0);
+    const psychLabel = groupes && socialPsychLabel(acteur, groupes, cat);
     // Objet catalogué → match par `trappingId` STABLE (id, jamais le libellé).
-    const tool = spec.tool ? actor.items?.find((i) => i.trappingId === spec.tool && !i.destroyed) : undefined;
-    // Ligne montée par le MONTEUR CANONIQUE (`rollSeam.rollStep`) : la valeur FONDUE se déclare avec ses
-    // poches — Soutien (LDB 12), mod social FONDU (`dansLaValeur`, LDB 21 / LDB 08) — et la météo pèse
-    // sur la cible. Sa garde d'exactitude juge que cette valeur se reconstruit depuis le Niveau de
-    // Compétence nu ; la cible et l'écrêtage en dérivent par la MÊME primitive que `rollTest`.
-    const line = rollStep({
-      actor,
-      test: { skill: spec.skill, characteristic: spec.characteristic, sense: spec.sense, modificateurs: spec.modificateurs },
-      difficulty,
-      valeur: value,
-      ...(soutD ? { soutien: soutD } : {}),
-      ...(socialLines.length ? { dansLaValeur: socialLines } : {}),
-      pont,
-    }, cat);
+    const tool = spec.tool ? acteur.items?.find((i) => i.trappingId === spec.tool && !i.destroyed) : undefined;
     return {
-      id: actor.id, label: nomDe(actor), value,
-      // La LIGNE MONTÉE voyage avec le candidat : base NUE + lignes nommées telles que le monteur les
-      // a émises (famille et fiche comprises). L'affichage n'a rien à recomposer.
-      base: line.base, ...(line.mods ? { mods: line.mods } : {}),
-      ...cibleMesuree(line),
-      psychMod: psychMod || undefined,
-      psychDetail: groupes && psychLabel ? t('eff.psychologieSocialeEnvers', { mods: psychLabel, groupes: groupesLabel(groupes, cat) }) : undefined,
-      itemUid: tool?.uid,
-      // Détail du Soutien de CE candidat (il change avec le meneur : le plafond est celui de SA
-      // Caractéristique) — porté pour l'affichage, la valeur reste soutenue.
-      support: soutD && soutD.count > 0 ? soutD : undefined,
+      ...c,
+      ...(psychMod ? { psychMod } : {}),
+      ...(groupes && psychLabel ? { psychDetail: t('eff.psychologieSocialeEnvers', { mods: psychLabel, groupes: groupesLabel(groupes, cat) }) } : {}),
+      ...(tool ? { itemUid: tool.uid } : {}),
     };
-  });
-  const def = candidates.find((c) => c.id === best.actor.id) ?? candidates[0];
-  if (!def) return undefined;
-  return { candidates, def, difficulty, easedBy };
+  };
+  const candidats = groupe.candidats.map(habiller);
+  const propose = garanti(candidats.find((c) => c.id === groupe.propose.id), groupe.propose.id, 'proposé du Test de scène');
+  return { candidats, propose, easedBy };
 }
 
 /** La ligne du candidat et la probabilité (0 à 1) de réussite de son d100 naturel.
@@ -1500,10 +1494,10 @@ export function previsualiserLeTest(
   const cc = conditionCtxDe(s);
   const candidats = preparerLeTestDeScene(s, test, cc, testeursAdmis(s, test, cc, cat), cat);
   if (!candidats) return undefined;
-  const candidat = candidats.candidates.find(({ id }) => id === acteurId);
+  const candidat = candidats.candidats.find(({ id }) => id === acteurId);
   if (!candidat) return undefined;
-  const { base, mods } = candidat;
-  const ligne = { ...cibleMesuree(candidat), base, mods, difficulty: candidats.difficulty };
+  const { base, mods, difficulty } = candidat;
+  const ligne = { ...cibleMesuree(candidat), base, mods, difficulty };
   return { ligne, chances: probabiliteDeReussite(cibleDe(ligne)) };
 }
 
@@ -1540,7 +1534,7 @@ export function openSkillTest(
   if (opts?.actorId && !impose) return false;
   const preparation = preparerLeTestDeScene(get(), spec, cc, opts?.parmi, cat, { impose, reaction });
   if (!preparation) return false;
-  const { candidates, def, difficulty, easedBy } = preparation;
+  const { candidats, propose: def, easedBy } = preparation;
   // L'interlocuteur d'un dialogue déclare sur sa fiche ce qu'il est (amateur d'art, de théâtre) : ACE 12 l.60-62.
   const parle = get().dialogue?.speakerId;
   const contrepartie = parle ? get().scene?.entities.find((e) => e.id === parle)?.amateur : undefined;
@@ -1549,7 +1543,7 @@ export function openSkillTest(
   const label = spec.label || skill || 'Test';
   set({
     pendingTest: {
-      actorId: def.id, label, skill, skillValue: def.value, difficulty,
+      actorId: def.id, label, skill, skillValue: def.value, difficulty: def.difficulty,
       sujet: { skill: spec.skill && structuredClone(spec.skill), characteristic: spec.characteristic }, // #2097 ; réf structurée pour talentTestSLBonus (LDB 10)
       requireSL: spec.requireSL ?? 0, ...cibleMesuree(def), base: def.base, mods: def.mods, psychMod: def.psychMod, psychDetail: def.psychDetail,
       itemUid: def.itemUid, isDouble: false, roll: null, ...ISSUE_AVANT_LE_JET,
@@ -1557,7 +1551,6 @@ export function openSkillTest(
       capriciousRoll, capriciousDR: capDR || undefined,
       ...(contrepartie ? { contexte: contrepartie } : {}),
       ...structuredClone({ onSuccess, onFailure }), // #2097
-      candidates: candidates.length > 1 ? candidates : undefined,
       ...(opts?.noOwnTestFailed ? { noOwnTestFailed: true } : {}),
       ...(opts?.combatAdvantage ? { combatAdvantage: opts.combatAdvantage } : {}),
       ...(opts?.escalade ? { escalade: structuredClone(opts.escalade) } : {}),
@@ -1575,7 +1568,7 @@ export function openSkillTest(
   // lui, tout Flow joué par `runFlow` (Escalade, Saut, Récolte…) porterait un enjeu que rien n'affiche.
   const jet = hostStep(get, {
     id: idDansLaSequence(get, 'test-jet', 'test'), kind: 'jetDeTestDeScene', jet: 'test', actorId: def.id,
-    meta: { differeLaSuite: true }, ...(spec.stake ? { stake: spec.stake } : {}),
+    meta: { differeLaSuite: true }, ...(spec.stake ? { stake: spec.stake } : {}), candidats,
   });
   if (!jet) return false; // le mint ne refuse QUE si `pendingTest` manque — rien à défaire, il vient d'être posé
   openSequence(get, set, { title: label, icon: 'navigation/des', purpose: 'test', steps: [jet] });

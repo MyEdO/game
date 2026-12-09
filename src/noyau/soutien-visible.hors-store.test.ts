@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { candidatsDuTest, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { runFlow } from './combatEffects';
 import { cleDeFixture } from './noyau.testkit';
 import { openPartyTest } from './rollSeam';
@@ -42,7 +42,7 @@ describe('#1064 — le pending PORTE le détail du Soutien (couture)', () => {
     // …et DÉTAILLÉ pour l'affichage, NOMS COMPRIS (`ids` : la provenance de la chip « +20 Soutien »).
     expect(pt.support).toEqual({ count: 2, bonus: 20, ids: ['h2', 'h3'] });
     // Le détail suit le CANDIDAT (le plafond est celui de SA Caractéristique) : réglage `test.testeur` le recopie.
-    expect(pt.candidates?.find((c) => c.id === 'h1')?.support).toEqual({ count: 2, bonus: 20, ids: ['h2', 'h3'] });
+    expect(candidatsDuTest(banc.getState()).find((c) => c.id === 'h1')?.support).toEqual({ count: 2, bonus: 20, ids: ['h2', 'h3'] });
   });
 
   it('Test NON soutenu : aucun détail inventé (pas de ligne « Soutien +0 »)', () => {
@@ -96,7 +96,7 @@ describe('#1064 — le pending PORTE le détail du Soutien (couture)', () => {
     const leader = skilled('h1', undefined, 'perception', 5);
     const help = skilled('h2', undefined);
     banc.setState({ party: [leader, help] });
-    openPartyTest(banc.getState, banc.setState, { skill: { id: 'perception' }, actionLabel: 'Fouiller la pièce', difficulty: 'intermediaire' }, cleDeFixture('testSoutienSeam'));
+    openPartyTest(banc.getState, banc.setState, { skill: { id: 'perception' }, actionLabel: 'Fouiller la pièce', difficulty: 'intermediaire', stake: { key: { dataset: 'combat', kind: 'mutation' } } }, cleDeFixture('testSoutienSeam'));
     const step = banc.getState().pendingCascade!.participants[0];
     expect(step.base).toBe(35); // Niveau de Compétence NU du meneur (Ag 30 + 5), LDB 09 l.17
     expect(step.target).toBe(45); // …le Soutien reste un MODIFICATEUR compris dans la cible (l.189-190)
@@ -112,7 +112,7 @@ describe('#1064 — Cumuler l’Avantage passe par la COUTURE (LDB 09 l.305-308)
     banc.getState().gagnerLAvantage('intuition');
     const pt = banc.getState().pendingTest!;
     expect(pt.actorId).toBe('h1'); // l'observateur reste l'acteur imposé
-    expect(pt.candidates).toBeUndefined(); // …aucun autre candidat n'est offert
+    expect(candidatsDuTest(banc.getState())).toEqual([]); // …aucun autre candidat n'est offert
     expect(pt.combatAdvantage?.combatantId).toBe('h1'); // l'octroi d'Avantage voyage par le pending
     expect(pt.cancellable).toBe(true); // Action pas encore dépensée
     // Test PERSONNEL (LDB 09 l.308) : aucun Soutien, même avec un camarade adjacent et capable.
