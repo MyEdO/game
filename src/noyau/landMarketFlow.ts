@@ -179,7 +179,7 @@ function apresHalle(get: Get, set: Set): void {
   // MSRC 13 l.176-180 ; l'« index géographique du Reikland » (l.180) = les Lieux de la carte porteurs d'un `market`.
   const cat = get().catalogue;
   openPartyTest(get, set, {
-    skill: { id: 'ragot' }, assisted: false,
+    skill: { id: 'ragot' }, sansSoutien: true,
     actionLabel: t('lm.rumeurCommerciale'),
     difficulty: gossipRule(cat).difficulty,
     stake: combatStakeRef(LAND_GOSSIP_KIND, undefined, cat),
@@ -235,7 +235,7 @@ export function evaluerLeVin(get: Get, set: Set, cargoId: string): void {
   const best = partyBest(get().party, { skill: APPRAISE_SKILL.evaluation.skill }, undefined, undefined, cat)!;
   const diff = wineEvalDifficulty(testValue(best.actor, { skill: { id: 'resistance-a-l-alcool' } }, undefined, cat), cat);
   openPartyTest(get, set, {
-    skill: { id: 'evaluation' }, assisted: false,
+    skill: { id: 'evaluation' }, sansSoutien: true,
     actionLabel: t('lm.evaluer', { offre: offer.label }),
     difficulty: diff,
     stake: combatStakeRef(LAND_WINE_EVAL_KIND, undefined, cat),

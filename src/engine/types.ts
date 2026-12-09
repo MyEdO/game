@@ -813,6 +813,9 @@ export interface ActiveEffect {
   /** État (id) dont une dépense de Détermination retire tous les pions (op `retraitParDetermination`), lu par
    *  `retireEtatParDetermination` (noyau/combatSlice). Lustria 86 l.90 */
   retraitParDetermination?: string;
+  /** Le groupe du porteur se nourrit et s'abreuve sans entamer ses vivres (op `vivresAssures`), lu par l'entretien
+   *  quotidien (`noyau/upkeep.ts`). Lustria 88 l.68 */
+  vivresAssures?: true;
   /** Modificateur aux Tests INDIVIDUELS d'un Test d'équipage (op `crewTestMod` — « Naviguons tous
    *  ensemble », MDG 09 l.224 : +10). Lu par `crewRoleValue` (engine/crewMorale). */
   crewTestMod?: number;

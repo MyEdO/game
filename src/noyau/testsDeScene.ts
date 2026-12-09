@@ -15,7 +15,7 @@ import { progresDuRound, rangeesDuRound, roundsOuverts } from './progresEtendu';
 import { isFumble } from '../engine/oups';
 import { t } from '../i18n';
 import { dissipateSpell } from '../engine/dispel';
-import { curseurPose, sortirDeLHote } from './cascade';
+import { designerLeTesteur, sortirDeLHote } from './cascade';
 import { tablesPosees, type FragmentDeTables } from './tablesPosees';
 import type { CloturesDuJet } from './rollFlowSpecs';
 import { armeDEnfoncement, bilanDuRound } from './enfoncerUnePorte';
@@ -83,25 +83,7 @@ export function reglagesDesTestsDeScene(get: Get, set: Set): Pick<CorpsDesReglag
       },
     },
     test: {
-      /** Re-cible le Test sur le candidat `id` du groupe. */
-      testeur: (id) => {
-        const pt = get().pendingTest;
-        if (!pt) return;
-        const cand = pt.candidates?.find((c) => c.id === id);
-        if (!cand) return;
-        // La cascade-hôte porte l'`actorId` de l'étape (gating coop « chacun ses jets ») : re-cibler le
-        // lanceur le met à jour aussi, pour que la modale reste chez le bon propriétaire.
-        // Le PORTEUR de l'étape change : le curseur se re-pose par la porte du pilote (`curseurPose`), qui
-        // re-juge la surface du nouveau porteur — jamais un `cursor:` écrit à la main. Les DEUX porteurs
-        // (Test et étape) se publient dans le MÊME `set` : entre deux `set`, un abonné rendrait un état où
-        // la modale suit un porteur et l'étape l'autre.
-        const pc = get().pendingCascade;
-        const etape = pc ? curseurPose(get, { ...pc, participants: pc.participants.map((st, k) => (k === pc.cursor ? { ...st, actorId: cand.id } : st)) }, pc.cursor) : null;
-        set({
-          pendingTest: { ...pt, actorId: cand.id, skillValue: cand.value, target: cand.target, clamped: cand.clamped, drComptes: cand.drComptes, combat: cand.combat, sources: cand.sources, base: cand.base, mods: cand.mods, psychMod: cand.psychMod, psychDetail: cand.psychDetail, itemUid: cand.itemUid, support: cand.support },
-          ...(etape ? { pendingCascade: etape } : {}),
-        });
-      },
+      testeur: (id) => designerLeTesteur(get, set, id),
     },
   };
 }

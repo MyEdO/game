@@ -9,7 +9,10 @@
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { candidatsDuTest, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { runFlow } from './combatEffects';
+import { testFlow } from './monde/flow';
+import { EMPTY_FLOW } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 import type { PendingTest } from './pendings';
 import { isPsychImmune } from '../engine/psychology';
@@ -107,5 +110,15 @@ describe('Test de scène — Détermination contre un malus psy social (LDB 17 l
     banc.setState({ party: [mk('h1', 2)], pendingTest: { ...pending(), skillValue: 45, target: 45, psychMod: 0, psychDetail: undefined } as PendingTest });
     banc.getState().depenserLaDetermination('h1', 'immuniserALaPsychologie');
     expect(banc.getState().party[0].resolve).toBe(2);
+  });
+  it('Test de groupe ouvert : la ligne du candidat immunisé suit, sur l’étape comme sur le Test', () => {
+    const autre = { ...mk('h2', 0), characteristics: { ...mk('h2', 0).characteristics, sociabilite: 40 } } as Combatant;
+    banc.setState({ party: [{ ...avecAnimosite(2), characteristics: { ...mk('h1', 2).characteristics, sociabilite: 70 } } as Combatant, autre] });
+    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'charme' }, vsGroups: ['elfe'], requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+    expect(banc.getState().pendingTest!.actorId, 'h1 proposé : 70 − 20 l’emporte sur 40').toBe('h1');
+    banc.getState().depenserLaDetermination('h1', 'immuniserALaPsychologie');
+    const candidat = candidatsDuTest(banc.getState()).find((c) => c.id === 'h1')!;
+    expect([candidat.value, candidat.target, candidat.psychMod]).toEqual([70, 70, 0]);
+    expect(banc.getState().pendingTest!.skillValue).toBe(70);
   });
 });

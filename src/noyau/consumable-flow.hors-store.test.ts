@@ -9,7 +9,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { nomDe } from '../engine/nom';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { candidatsDuTest, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { itemFromTrappingById } from '../engine/items';
 import { seedBattleRng } from './battleRng';
@@ -59,7 +59,7 @@ describe('belladone (LDB 72 l.18) — Test au boire RESTREINT au buveur, sommeil
     const pt = banc.getState().pendingTest!;
     expect(pt).toBeTruthy();
     expect(pt.actorId).toBe('h2'); // restreint au buveur (pas partyBest)
-    expect(pt.candidates).toBeUndefined(); // pas de sélecteur : personne d'autre ne peut boire à sa place
+    expect(candidatsDuTest(banc.getState())).toEqual([]); // pas de sélecteur : personne d'autre ne peut boire à sa place
     expect(banc.getState().party.find((c) => c.id === 'h2')!.items!.some((i) => i.uid === 'bel1')).toBe(false); // consommé
 
     // Échec forcé → la branche `fail` programme le sommeil « au bout de 2-3 heures » (150 min).

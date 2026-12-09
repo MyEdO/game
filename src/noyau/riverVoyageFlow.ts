@@ -601,22 +601,22 @@ function rightingStep(get: Get, source: CascadeStep, round: number, be: number):
       + 'le bateau ne serait ni redressé ni coulé, la note 4 (l.40) resterait en suspens. Aucun jet ouvert.');
     return undefined;
   }
-  return monoStep({
+  const etape = {
     id: `${source.id}-right-${round}`, kind: 'fleuveRedressement', actor: porteur, icon: 'nautique/louvoyage',
     label: stepDetail(t('step.fleuveRedressement'), t('step.round', { n: round + 1, total: rounds })),
     rollLabel: source.rollLabel ?? t('fleuve.navigation'),
     difficulty: capsizeRightDifficulty(catalogue),
     stake: stakeRef('voyage', 'fleuve-redressement', { values: { nextPenalty: (round + 1) * cumulParRound, rounds: rounds } }, catalogue),
     meta: { rightRound: round, rightRounds: rounds, savoir },
-    // Barreur en poste : sa valeur SOUTENUE se décompose. Plus de barreur éligible (mort, débarqué) :
-    // la valeur figée à la construction tient lieu de seuil, DÉCLARÉE comme venant d'une autre formule
-    // (`valeurEtrangere`) — sans Test nommé dans la ligne, le monteur n'a RIEN à décomposer et rend la
-    // valeur en base (`testValueSplit` : « rien à décomposer » dès qu'aucune compétence ni
-    // caractéristique n'est déclarée), porteur nommé ou non ; l'étape dit son `teste` (MSRC 7 note 4).
-    ...(pilot
-      ? { ligne: { test: { skill: competence }, valeur: pilot.value, soutien: pilot.support, ...(cumul ? { surLaCible: cumul } : {}) } }
-      : { ligne: { valeur: Number(source.meta?.pilotValue ?? source.base ?? 0), valeurEtrangere: true, ...(cumul ? { surLaCible: cumul } : {}) }, teste: { skill: structuredClone(competence) } }), // #2097
-  }, catalogue);
+  } as const;
+  // Barreur en poste : sa valeur SOUTENUE se décompose. Plus de barreur éligible (mort, débarqué) :
+  // la valeur figée à la construction tient lieu de seuil, DÉCLARÉE comme venant d'une autre formule
+  // (`valeurEtrangere`) — sans Test nommé dans la ligne, le monteur n'a RIEN à décomposer et rend la
+  // valeur en base (`testValueSplit` : « rien à décomposer » dès qu'aucune compétence ni
+  // caractéristique n'est déclarée), porteur nommé ou non ; l'étape dit son `teste` (MSRC 7 note 4).
+  return pilot
+    ? monoStep({ ...etape, ligne: { test: { skill: competence }, valeur: pilot.value, soutien: pilot.support, ...(cumul ? { surLaCible: cumul } : {}) } }, catalogue)
+    : monoStep({ ...etape, ligne: { valeur: Number(source.meta?.pilotValue ?? source.base ?? 0), valeurEtrangere: true as const, ...(cumul ? { surLaCible: cumul } : {}) }, teste: { skill: structuredClone(competence) } }, catalogue); // #2097
 }
 
 /** Applique un Coup Critique de bateau (l.72-94) : Dégâts d'éclats à l'équipage — esquive INFLUENÇABLE

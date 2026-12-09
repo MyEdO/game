@@ -555,6 +555,50 @@ export function soutienDetail(
   return { count: b / 10, bonus: b, ids: elig.slice(0, b / 10).map((c) => c.id) };
 }
 
+/** Qui peut aider, et à quelles conditions, dans un Test de groupe : `soutiens` du testeur (défaut : les membres),
+ *  `eligible` juge un aidant pour un testeur (LDB 12 l.196) ; `sansSoutien` : LDB 12 l.197. `extraMod` entre dans la
+ *  valeur de chaque membre. */
+export interface OptionsDuGroupe {
+  soutiens?: (testeur: Combatant) => readonly Combatant[];
+  eligible?: (aidant: Combatant, testeur: Combatant) => boolean;
+  sansSoutien?: boolean;
+  extraMod?: (c: Combatant) => number;
+  sense?: PairedSense;
+  /** Le seul jeteur, que le geste ou la donnée impose (Test subi, LDB 16 l.74) : il n'a pas à pouvoir tenter. */
+  impose?: Combatant;
+}
+
+/** Un membre qui peut jeter un Test de groupe : sa valeur seule (`valeur`), et le Soutien qu'il reçoit, déjà fondu dans
+ *  `soutenue`. */
+export interface CandidatDuGroupe {
+  actor: Combatant;
+  valeur: number;
+  soutenue: number;
+  support: SupportDetail | undefined;
+}
+
+/** Le Test de groupe : chaque membre qui peut tenter `test`, soutenu par les aidants dont la valeur seule ne dépasse pas
+ *  la sienne, et le proposé, la plus forte valeur seule (premier maximum). `null` : personne ne peut tenter.
+ *  LDB 12 l.187-200 ; CRB 024 l.144-146 */
+export function candidatsDuGroupe(
+  membres: readonly Combatant[],
+  test: SujetDuJet,
+  opts: OptionsDuGroupe = {},
+  cat: Catalogue = catalogueDuProcessus(),
+): { propose: CandidatDuGroupe; candidats: CandidatDuGroupe[] } | null {
+  const valeurSeule = (c: Combatant): number => testValue(c, test, opts.sense, cat) + (opts.extraMod?.(c) ?? 0);
+  const candidats = (opts.impose ? [opts.impose] : membres.filter((actor) => peutTenter(actor, test, cat))).map((actor): CandidatDuGroupe => {
+    const valeur = valeurSeule(actor);
+    const eligible = opts.eligible;
+    // LDB 12 l.189
+    const aide = (aidant: Combatant): boolean => valeurSeule(aidant) <= valeur && (!eligible || eligible(aidant, actor));
+    const support = opts.sansSoutien ? undefined : soutienDetail([...(opts.soutiens?.(actor) ?? membres)], actor, test, aide, cat);
+    return { actor, valeur, soutenue: valeur + (support?.bonus ?? 0), support };
+  });
+  const propose = maxBy(candidats, (c) => c.valeur)?.item;
+  return propose ? { propose, candidats } : null;
+}
+
 /** Meilleur résultat SOUTENU d'un groupe pour une Scène à Tests AU CHOIX (ADE II 8) : pour chaque
  *  Test, `partyAssisted(crew, …)` (meneur + Soutien LDB 12) ; on garde le Test au plus haut score
  *  soutenu (argmax `maxBy`), rendu tel que l'élément de `tests`. `crew` vide ⇒ null. Réutilise `partyAssisted` + `maxBy`. Miroir SOUTENU de

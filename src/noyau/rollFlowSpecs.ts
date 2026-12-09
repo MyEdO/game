@@ -2916,11 +2916,17 @@ export function jetImmunise(s: Jeu, porteur: Combatant): { patch: Partial<Pick<J
     const mods = test.mods?.filter((mod) => mod.ref?.category !== 'psychologies');
     const value = test.skillValue - test.psychMod;
     const immunite = { target, clamped, mods: mods?.length ? mods : undefined, psychMod: 0, psychDetail: undefined };
-    const candidates = test.candidates?.map((candidat) => candidat.id === porteur.id
-      ? { ...candidat, value, ...immunite }
-      : candidat);
+    const pc = s.pendingCascade;
+    const etape = pc?.participants[pc.cursor];
+    const candidats = etape?.jet === 'test' ? etape.candidats : undefined;
+    const recandidates = pc && candidats && {
+      ...pc,
+      participants: pc.participants.map((st, i) => (i === pc.cursor
+        ? { ...st, candidats: candidats.map((candidat) => (candidat.id === porteur.id ? { ...candidat, value, ...immunite } : candidat)) }
+        : st)),
+    };
     return {
-      patch: { pendingTest: { ...test, skillValue: value, ...immunite, candidates } },
+      patch: { pendingTest: { ...test, skillValue: value, ...immunite }, ...(recandidates ? { pendingCascade: recandidates } : {}) },
       ligne: ligneDeTexte(t('psy.determinationSocial', { name: nomDe(porteur) })),
     };
   }

@@ -39,7 +39,7 @@ export function recueillirLesRumeurs(get: Get, set: Set, hebergementId: string):
   const test = def?.tests?.[0];
   if (!def || !test?.skill) return;
   openPartyTest(get, set, {
-    skill: test.skill, assisted: false,
+    skill: test.skill, sansSoutien: true,
     actionLabel: def.label,
     difficulty: test.difficulty ?? DIFFICULTE_PAR_DEFAUT,
     stake: stakeRef('activite', ACTIVITY_ID, undefined, cat),
