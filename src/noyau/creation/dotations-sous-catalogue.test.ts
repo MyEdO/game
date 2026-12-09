@@ -260,7 +260,7 @@ it('juge l’ouverture de l’interlude et lit sa rangée et sa compétence de g
     ],
     'skills.json': [{ id: skill, type: 'skills', label: 'Compétence de gain', characteristic: 'sociabilite', acces: 'base', source: SOURCE }],
     'tables.json': [{
-      id: table, type: 'tables', label: 'Table privée', die: { n: 1, sides: 10 },
+      id: table, type: 'tables', kind: 'tiree', label: 'Table privée', die: { n: 1, sides: 10 },
       enjeu: { key: { dataset: 'combat', kind: 'interlude-evenement' } },
       entries: [{ id: rang, label: rang, min: 1, max: 10, ops: [] }],
     }],

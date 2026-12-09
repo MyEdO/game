@@ -37,7 +37,34 @@ type DetailDeDonnee =
   | { nature: 'etablissementBati'; lieu: PlayerText }
   | { nature: 'etablissementDetruit'; lieu: PlayerText }
   | { nature: 'ravitaillementEnPlus'; lieu: PlayerText }
-  | { nature: 'coqueSinistree'; nom: PlayerText };
+  | { nature: 'coqueSinistree'; nom: PlayerText }
+  /** La dette d'une Entreprise remboursée de `montant` sous de cuivre par le héros `nom`, `reste` dû. ADE3 07 l.15 */
+  | { nature: 'detteRemboursee'; nom: PlayerText; montant: number; reste: number }
+  /** L'intérêt de `montant` sous de cuivre d'une Entreprise payé à son créancier, ou manqué (`impayes` : les intérêts
+   *  manqués depuis que sa dette court). ADE3 07 l.19, l.23 */
+  | { nature: 'interetPaye'; montant: number; creancier: string }
+  | { nature: 'interetManque'; montant: number; creancier: string; impayes: number }
+  /** L'intérêt suivant d'une Entreprise multiplié par `facteur`, exigé par son créancier. ADE3 07 l.27 */
+  | { nature: 'interetMajore'; facteur: number; creancier: string }
+  /** Une Entreprise saisie par son créancier. ADE3 07 l.29 */
+  | { nature: 'entrepriseSaisie'; creancier: string }
+  /** L'intérêt d'une Entreprise multiplié par `facteur` tant que sa dette court. ADE3 09 l.23 */
+  | { nature: 'interetMultiplie'; facteur: number; creancier: string }
+  /** Une Entreprise qui perd son dernier niveau, ou ses seuls avantages tant que sa dette court (`suspendu`). ADE3 09 l.11,
+   *  l.79 */
+  | { nature: 'niveauPerdu'; suspendu: boolean }
+  /** La dette d'une Entreprise réduite de `montant` sous de cuivre, `reste` dû. ADE3 09 l.79, l.95 */
+  | { nature: 'detteReduite'; montant: number; reste: number }
+  /** Une Entreprise rachetée, `montant` sous de cuivre partagés entre ses investisseurs. ADE3 09 l.139 */
+  | { nature: 'entrepriseRachetee'; montant: number }
+  /** La dette d'une Entreprise vendue par `ancien` à `creancier`. ADE3 09 l.63 */
+  | { nature: 'creancierChange'; ancien: string; creancier: string }
+  /** Le Standing d'une Source de l'Entreprise (`source`), ou de toutes, changé de `standing`. ADE3 09 l.43, l.107, l.127 */
+  | { nature: 'statutDeSource'; source?: PlayerText; standing: number }
+  /** Une Source de revenu inventée par l'Entreprise. ADE3 09 l.123 */
+  | { nature: 'sourceInventee'; source: PlayerText }
+  /** Le modificateur `mod` posé aux Tests de gain par les Sources d'une Entreprise. ADE3 09 l.67 */
+  | { nature: 'modDeGain'; mod: number };
 
 /** Les changements d'un état tenu par un lieu que dit le journal (`sorte: 'etatDuLieu'`). Lustria 87 l.15, l.75, l.91 */
 export type EtatDuLieuJournalise = 'ruineAnnoncee' | 'ruineTombee' | 'ruineLevee' | 'blocus' | 'blocusLeve' | 'jungle' | 'defriche';
@@ -211,8 +238,9 @@ export type EntreeDuJournal = HabitCommun & (
   /** Un état tenu par un lieu qui change (`EtatDeJeu.ruinesAnnoncees`, `blocus`, `jungle`) ; `n`, les Déforestations encore
    *  dues. Lustria 87 l.15, l.75, l.91 */
   | { sorte: 'etatDuLieu'; etat: EtatDuLieuJournalise; lieu: PlayerText; n?: number }
-  /** Une Faveur due par le héros `nom` acquittée envers `owedTo` (`acquitterLaFaveur`). LDB 23 l.147-149 ; Lustria 87 l.83 */
-  | { sorte: 'faveurAcquittee'; nom: PlayerText; level: FavorLevel; owedTo: PlayerText }
+  /** Une Faveur due par le héros `nom` envers `owedTo` acquittée (`acquitterLaFaveur`), ou rabaissée au niveau `level`
+   *  (`rabaisserLaFaveur`). LDB 23 l.147-149 ; Lustria 87 l.83 ; ADE3 16 l.31 */
+  | { sorte: 'faveurAcquittee' | 'faveurRabaissee'; nom: PlayerText; level: FavorLevel; owedTo: PlayerText }
   | { sorte: 'peur'; porteur: PlayerText; source: PlayerText; cumul: number; indice: number }
   | { sorte: 'qualiteJugee'; evaluateur: PlayerText; lot: PlayerText; qualite: PlayerText }
   | { sorte: 'etenduEchoue'; etendu: 'dissipation' | 'degagement'; objet: PlayerText }

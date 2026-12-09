@@ -4,11 +4,11 @@
  */
 import { afterEach, beforeEach, describe, expect, it, onTestFinished } from 'vitest';
 import { ouvrirLeBanc } from '../banc.testkit';
-import { buildHero, newDraft, withCareer, withSpecies } from '../creation/brouillon';
+import { buildHero, careerTalentOptions, newDraft, withCareer, withCareerTalent, withSpecies } from '../creation/brouillon';
 import { brouillonAuxJets } from '../creation/remplir.testkit';
 import { buildAdvancementView } from './advancement';
 import {
-  HORS_COMBAT, equipementDuPlan, equipementManquant, offreDAchat, pasDuPlan, planDe, planDuNiveau, porterAuNiveau, porterParLeBudget, rangDansLePlan, suivreLePlan,
+  HORS_COMBAT, equipementDuPlan, equipementManquant, estUnTalentDePriere, offreDAchat, pasDuPlan, planDe, planDuNiveau, pointsDe, porterAuNiveau, porterParLeBudget, rangDansLePlan, suivreLePlan,
   type AchatAuNoyau, type AchatDObjet, type SelectionDuJeu,
 } from './planDuNiveau';
 import { herosDeLEngagement } from '../creation/engagement';
@@ -27,9 +27,11 @@ import type { Combatant } from '../../engine/types';
 import { refKey } from '../../engine/careerSlots';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import { careersForSpecies, findTrappingById, plansDeCarriere, species, type PlanDeCarriere } from '../../data/index';
-import { refCouvre } from '../../data/schemas/grammaire/ref';
+import { refCouvre, type RefDesignee } from '../../data/schemas/grammaire/ref';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { spellCost } from '../../engine/grimoire';
+import { casterTalents, learnableSpells, spellCost, talentOuvre } from '../../engine/grimoire';
+import { effectiveChar } from '../../engine/characteristics';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { corruptionThreshold } from '../../engine/corruption';
 import { nomDe } from '../../engine/nom';
 import { t } from '../../i18n';
@@ -166,26 +168,42 @@ describe('suivreLePlan', () => {
 });
 
 describe('plans de carrière livrés', () => {
-  /** Un héros de niveau 1 de la carrière que `plan` vise, d'une espèce qui y accède, créé selon `procedure`. */
-  const recrue = (plan: PlanDeCarriere, procedure: CleDeProgression): Combatant => {
+  const lanceur = (id: string) => entreeDe('talents', id, catalogueDuProcessus())?.combat?.castingKind !== undefined;
+  /** Un héros de niveau 1 de la carrière que `plan` vise, d'une espèce qui y accède, créé selon `procedure`, d'id `id` ;
+   *  son Talent de carrière : `talent`, celui que la création pose (`'défaut'`), ou le premier que ni le plan ni un
+   *  lanceur ne nomme (`'hors du plan'`). MyEdO/game#6622 */
+  const recrue = (plan: PlanDeCarriere, procedure: CleDeProgression, talent: 'défaut' | 'hors du plan' | RefDesignee = 'défaut', id?: string): Combatant => {
     const espece = species.find((s) => careersForSpecies(s).some((k) => k.id === plan.carriere.id));
     if (!espece) throw new Error(`${plan.id} : aucune espèce n'accède à la carrière ${plan.carriere.id}`);
-    return buildHero(
-      brouillonAuxJets(withCareer(withSpecies({ ...newDraft(4242), procedure }, espece.id), plan.carriere.id), 'presentation'),
-      fabriqueLocale('n1'),
-    );
+    const d = withCareer(withSpecies({ ...newDraft(4242), procedure }, espece.id), plan.carriere.id);
+    const nommes = pasDuPlan(plan).flatMap((p) => (p.achat.genre === 'talent' ? [p.achat.ref] : []));
+    const horsDuPlan = () => careerTalentOptions(d).flatMap((o) => o.choices ?? (o.selected ? [o.selected] : []))
+      .find((o) => !lanceur(o.id) && !nommes.some((n) => refCouvre(n, o)));
+    const c = buildHero(brouillonAuxJets(talent === 'défaut' ? d : withCareerTalent(d, talent === 'hors du plan' ? horsDuPlan() : talent), 'presentation'), fabriqueLocale('n1'));
+    return id === undefined ? c : { ...c, id };
   };
   const possede = (c: Combatant, ref: { id: string; spec?: string }) => c.talents.some((t) => refCouvre(ref, { id: t.talentId, spec: t.spec }));
+  /** Le pas `p` du plan est-il atteint chez `c` ? */
+  const atteint = (c: Combatant, { achat, cible }: ReturnType<typeof pasDuPlan>[number]): boolean => {
+    switch (achat.genre) {
+      case 'talent': return c.talents.filter((t) => refCouvre(achat.ref, { id: t.talentId, spec: t.spec })).reduce((n, t) => n + t.times, 0) >= cible;
+      case 'sort': return (c.spells ?? []).includes(achat.id);
+      case 'competence': return c.skills.some((s) => refCouvre(achat.ref, s) && s.advances >= cible);
+      case 'carac': return pointsDe(c, { genre: 'carac', id: achat.id }) >= cible;
+    }
+  };
+  const nommeUnDieuSansSpec = (plan: PlanDeCarriere) => pasDuPlan(plan).some((p) => p.achat.genre === 'talent' && !p.achat.ref.spec && estUnTalentDePriere(p.achat.ref.id));
+  const prenantMagieMineure = (plan: PlanDeCarriere) => pasDuPlan(plan, 1).flatMap((p) => (p.achat.genre === 'talent' && entreeDe('talents', p.achat.ref.id, catalogueDuProcessus())?.combat?.castingKind === 'mineure' ? [p.achat.ref.id] : []))[0];
 
-  it.each(plansDeCarriere.flatMap((plan) => (['4e', '5e'] as const).map((procedure) => [plan.id, procedure, plan] as const)))(
-    '%s en %s : le Talent que le plan nomme au niveau n est pris par le plan du niveau et possédé au niveau suivant',
-    (_id, procedure, plan) => {
-      let h = recrue(plan, procedure);
+  it.each(plansDeCarriere.flatMap((plan) => (['4e', '5e'] as const).flatMap((procedure) => (['défaut', 'hors du plan'] as const).map((talent) => [plan.id, procedure, talent, plan] as const))))(
+    '%s en %s, Talent de carrière %s : le Talent que le plan nomme au niveau n est pris par le plan du niveau et possédé au niveau suivant ; porté par un budget large, chaque pas du plan est atteint et chaque Talent de lanceur connaît un sort qu’il ouvre (MyEdO/game#6622)',
+    (_id, procedure, talent, plan) => {
+      let h = recrue(plan, procedure, talent);
       expect(planDe(h)?.id).toBe(plan.id);
       const ecarts: string[] = [];
       for (let n = 1; n <= 4; n++) {
         const pris = planDuNiveau(h).flatMap((e) => (e.genre === 'talent' ? [e.ref] : []));
-        const apres = n < 4 ? porterAuNiveau(h, n + 1, IDS) : porterParLeBudget(h, { px: 20000, argent: SANS_ARGENT }, IDS);
+        const apres = n < 4 ? porterAuNiveau(h, n + 1, IDS) : porterParLeBudget(h, { px: 100_000, argent: SANS_ARGENT }, IDS);
         for (const vise of plan.talents[String(n) as keyof PlanDeCarriere['talents']] ?? []) {
           const nom = `niveau ${n}, ${refKey(vise.id, vise.spec)}`;
           if (!possede(h, vise) && !pris.some((r) => refCouvre(vise, r))) ecarts.push(`${nom} absent du plan du niveau`);
@@ -193,9 +211,64 @@ describe('plans de carrière livrés', () => {
         }
         h = apres;
       }
+      expect(h.careerLevel).toBe(4);
+      ecarts.push(...pasDuPlan(plan).filter((p) => !atteint(h, p)).map((p) => `niveau ${p.niveau}, ${JSON.stringify(p.achat)} (cible ${p.cible}) non atteint`));
+      for (const t of casterTalents(h)) {
+        if (!(h.spells ?? []).some((id) => talentOuvre(t, entreeDe('spells', id, catalogueDuProcessus())!))) ecarts.push(`${refKey(t.talentId, t.spec)} sans sort inclus`);
+      }
       expect(ecarts).toEqual([]);
     },
   );
+
+  it.each(plansDeCarriere.filter(nommeUnDieuSansSpec).map((plan) => [plan.id, plan] as const))(
+    '%s : l’Invocation suit le dieu du Béni, un Miracle de ce dieu est connu au niveau 3, et plusieurs héros tirent plus d’un dieu (LDB 10 l.109, l.625)',
+    (_id, plan) => {
+      const dieux = new Set<string>();
+      const ecarts: string[] = [];
+      for (let k = 0; k < 8; k++) {
+        const porte = porterAuNiveau(recrue(plan, '4e', 'hors du plan', `heros-${k}`), 3, IDS);
+        const specDe = (id: string) => porte.talents.find((t) => t.talentId === id)?.spec;
+        const dieu = specDe('beni');
+        if (!dieu || specDe('invocation') !== dieu) ecarts.push(`heros-${k} : Béni ${dieu}, Invocation ${specDe('invocation')}`);
+        if (!(porte.spells ?? []).some((id) => (entreeDe('gods', dieu ?? '', catalogueDuProcessus())?.miracles as readonly string[] | undefined)?.includes(id))) ecarts.push(`heros-${k} : aucun Miracle de ${dieu}`);
+        if (dieu) dieux.add(dieu);
+      }
+      expect(ecarts).toEqual([]);
+      expect(dieux.size).toBeGreaterThan(1);
+    },
+  );
+
+  describe.each(plansDeCarriere.filter((plan) => prenantMagieMineure(plan)).map((plan) => [plan.id, plan] as const))('%s : Magie mineure au plan du niveau 1 (LDB 10 l.714)', (_id, plan) => {
+    const magie = prenantMagieMineure(plan)!;
+    const sortsMineursGratuits = (etapes: ReturnType<typeof planDuNiveau>) =>
+      etapes.filter((x) => x.genre === 'sort' && x.cout === 0 && entreeDe('spells', x.id, catalogueDuProcessus())?.family === 'mineure');
+
+    it('le plan du niveau 1 l’achète, suivie d’autant de sorts mineurs à 0 PX que le Bonus de Force Mentale', () => {
+      const c = recrue(plan, '4e', 'hors du plan');
+      const etapes = planDuNiveau(c);
+      const i = etapes.findIndex((x) => x.genre === 'talent' && x.ref.id === magie);
+      expect(i).toBeGreaterThanOrEqual(0);
+      const bfm = Math.max(1, Math.floor(effectiveChar(c, 'force-mentale') / 10));
+      const suivants = etapes.slice(i + 1, i + 1 + bfm);
+      expect(suivants.map((x) => [x.genre, x.cout])).toEqual(Array.from({ length: bfm }, () => ['sort', 0]));
+      expect(sortsMineursGratuits(etapes)).toHaveLength(bfm);
+    });
+
+    it('un héros qui la tient de sa création ne rachète ni elle ni un sort gratuit', () => {
+      const c = recrue(plan, '4e', { id: magie });
+      expect(c.talents.some((t) => t.talentId === magie)).toBe(true);
+      const etapes = planDuNiveau(c);
+      expect(etapes.some((x) => x.genre === 'talent' && x.ref.id === magie)).toBe(false);
+      expect(sortsMineursGratuits(etapes)).toEqual([]);
+    });
+
+    it('la Force Mentale relevée après son achat n’ouvre aucun sort gratuit neuf au plan', () => {
+      const porte = porterAuNiveau(recrue(plan, '4e', 'hors du plan'), 2, IDS);
+      const releve: Combatant = { ...porte, characteristics: { ...porte.characteristics, 'force-mentale': porte.characteristics['force-mentale'] + 20 } };
+      expect(learnableSpells(releve).some((x) => x.cost === 0 && x.spell.family === 'mineure'), 'prémisse : un sort mineur est gratuit').toBe(true);
+      expect(sortsMineursGratuits(planDuNiveau(releve))).toEqual([]);
+    });
+  });
 
   it.each(plansDeCarriere.map((plan) => [plan.id, plan] as const))(
     '%s : chaque objet de l’équipement est au catalogue et a un prix ; une arme de tir a sa munition au même niveau ou avant',

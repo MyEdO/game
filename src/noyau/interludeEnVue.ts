@@ -72,7 +72,7 @@ export interface InterludeEnVue {
   achats: (GesteDInterlude & { id: string })[] | null; heros: HerosDInterlude[]; depots: DepotEnVue[];
 }
 
-type Etat = Pick<Jeu, 'interlude' | 'party' | 'bank' | 'compagnies' | 'compagnieDuGroupe' | 'massBattle' | 'favors' | 'worldMap'> & Partial<CatalogueDeLaPartie>;
+type Etat = Pick<Jeu, 'interlude' | 'party' | 'bank' | 'compagnies' | 'compagnieDuGroupe' | 'massBattle' | 'favors' | 'worldMap' | 'entreprises'> & Partial<CatalogueDeLaPartie>;
 
 /** Le choix `axe` de l'Activité que compose `h`, parmi ce que l'interlude lui ouvre (`OUVERTS_DU_CHOIX`). */
 function choix(s: Jeu, h: Combatant, axe: AxeDe<'interlude'>): ChoixDInterlude {

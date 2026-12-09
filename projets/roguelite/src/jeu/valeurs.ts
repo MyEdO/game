@@ -18,6 +18,7 @@ import {
   type IconId,
   type Id,
   TAILLE_DU_GROUPE,
+  priestCult,
   sortsDuPlan,
   SORTES_DU_HAMEAU,
   type IdEtablissement,
@@ -183,11 +184,11 @@ export const PROFILS: readonly Profil[] = [
   college('alchimiste', 2, 'metal', 'Le Collège Doré. Magie mineure.'),
   college('spirite', 2, 'mort', 'Le Collège d’Améthyste. Magie mineure.'),
 ];
-/** Le dieu d'un héros : la spécialisation de son Talent Béni. */
-export const dieuDe = (c: Pick<Combatant, 'talents'>): string | undefined => c.talents.find((t) => t.talentId === 'beni')?.spec;
+/** Le dieu d'un héros : son culte (`priestCult`). */
+export const dieuDe = (c: Combatant): string | undefined => priestCult(c);
 /** La voie de lanceur de la carrière `carriere` ; celle d'une carrière à dieu tiré suit le dieu du héros `c`. Ses sorts
- *  sont ceux du plan de carrière que la voie ouvre (`sortsDuPlan`). */
-export const voieDe = (carriere: string | undefined, c: Pick<Combatant, 'talents'>): Voie | undefined => {
+ *  sont ceux que la voie ouvre au plan de carrière (`sortsDuPlan`). */
+export const voieDe = (carriere: string | undefined, c: Combatant): Voie | undefined => {
   const p = profil(carriere);
   const dieu = p?.dieux ? dieuDe(c) : undefined;
   const v = dieu ? { talent: 'invocation' as const, spec: dieu } : p?.voie;

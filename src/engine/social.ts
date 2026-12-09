@@ -100,6 +100,10 @@ export function statusMeets(actual: Status, need: Status): boolean {
   return ecartDeStatut(actual, need) >= 0;
 }
 
+/** Le Statut auquel se comptent les gains d'un héros de Statut `sien` : `statut` quand il passe le sien, sinon le sien. PUR.
+ *  LDB 08 l.110 ; ADE3 06 l.40 ; Lustria 88 l.52 */
+export const statutDesGains = (sien: Status, statut: Status | undefined): Status => (statut && !statusMeets(sien, statut) ? statut : sien);
+
 /** Un tirage sur la table Capricieux (MSRC 15 l.151-159) : le jet et le modificateur de DR de sa rangée. PUR. */
 export function tirerLeCapricieux(rng: RNG, cat: Catalogue = catalogueDuProcessus()): { roll: number; dr: number } {
   const roll = rollDice(deDuCapricieux(cat), rng);

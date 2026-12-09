@@ -2,7 +2,8 @@ import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { describe, expect, it } from 'vitest';
 import { miscastTableRows } from '../engine/miscast';
 import { tirerAuDe } from '../engine/miscast.testkit';
-import { deDeLaTableTiree, facesDuDe } from '../engine/tables';
+import { facesDuDe } from '../engine/tables';
+import { effectTableDie } from './schemas/catalogue/effectTables';
 import { collectionDuCatalogue, entreeDe } from './schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from './schemas/catalogue/catalogueDeTest.testkit';
 
@@ -39,7 +40,7 @@ describe('Tableaux des Incantations Imparfaites — `VDM 02 l.218-263`', () => {
       const ops = tirerAuDe('mineure', 88, cat, { domaine: d.id }).ops;
       expect(ops, `${d.id} : aucune op de tirage`).toContainEqual({ op: 'rollTable', table: { id: arcaneMark } });
       const marques = entreeDe('effectTables', arcaneMark, cat)!;
-      expect(marques.entries).toHaveLength(facesDuDe(deDeLaTableTiree(marques)));
+      expect(marques.entries).toHaveLength(facesDuDe(effectTableDie(arcaneMark, cat)));
     }
   });
 
