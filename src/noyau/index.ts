@@ -374,6 +374,7 @@ export {
   aretesDeLaScene,
   dessinsDesAretes,
   masqueDuRegard,
+  murDeLApparence,
   paletteDeLApparence,
   plateauDeLaScene,
   regardDuJeu,
