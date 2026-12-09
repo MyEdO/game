@@ -245,6 +245,6 @@
     "type": "raw.manifest",
     "label": "Événements alternatifs des sortes d’Entreprise",
     "ticket": "#5481",
-    "bloque": "Lot D2 : les rangées 55-57 et 58-60 (ADE3 09 l.81-87) jouent l’Événement alternatif de la sorte (`evenementDeLaSorte`, `lieuxServices.evenements`, ADE3 06 l.48) ; aucune sorte n’en porte encore (ADE3 10-19), l’op ne joue rien."
+    "bloque": "Lot F : l’Événement alternatif 2 du Temple (ADE3 13 l.31) lit le dieu que fixe la consécration (ADE3 13 l.19) et accorde la Bénédiction pour la prochaine aventure : prose et `ops: []`. Le bonus de +20 aux interactions avec les criminels du lieu de l’Événement alternatif 1 de la Bande (ADE3 12 l.35) attend le ciblage social par groupe du même lot. Omission documentée : le +20 aux Tests sociaux envers « the grateful lay-person » de l’Événement alternatif 1 du Temple (ADE3 13 l.29) vise un PNJ que choisit le MJ, sans entité en jeu."
   }
 ]

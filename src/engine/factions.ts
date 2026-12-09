@@ -56,13 +56,13 @@ export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   readonly entreprises: Readonly<Partial<Record<string, { readonly investi: Readonly<Record<string, number>> }>>>;
 }
 
-/** Le niveau atteint de l'établissement dont l'un des héros `heroIds` est investisseur (`entreprises`) ; `undefined` :
- *  aucun ne gère d'Entreprise. ADE3 06 l.22 */
-export function niveauDeLEntrepriseGeree(monde: Pick<MondeEnLecture, 'worldMap' | 'entreprises'>, heroIds: readonly string[]): number | undefined {
+/** Le niveau atteint et la sorte de l'établissement dont l'un des héros `heroIds` est investisseur (`entreprises`) ;
+ *  `undefined` : aucun ne gère d'Entreprise. ADE3 06 l.22 ; ADE3 12 l.53 */
+export function entrepriseGeree(monde: Pick<MondeEnLecture, 'worldMap' | 'entreprises'>, heroIds: readonly string[]): { niveau: number; sorte: string } | undefined {
   for (const p of monde.worldMap?.places ?? []) {
     for (const sv of p.services ?? []) {
       const e = monde.entreprises[cleDuNoeud({ lieu: p.id, etablissement: sv.id })];
-      if (e && heroIds.some((id) => e.investi[id] !== undefined)) return sv.niveau ?? 0;
+      if (e && heroIds.some((id) => e.investi[id] !== undefined)) return { niveau: sv.niveau ?? 0, sorte: sv.kind.id };
     }
   }
   return undefined;

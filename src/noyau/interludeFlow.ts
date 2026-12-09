@@ -26,7 +26,7 @@ import {
   type Verdict,
 } from '../engine/tests';
 import { pushStep, startCascade } from './cascade';
-import { appliquerLaSourceChoisie } from './opsDuMonde';
+import { appliquerLeChoixDeLEntreprise } from './opsDuMonde';
 import {
   drainPendingLog,
   jouerLesClotures,
@@ -63,7 +63,9 @@ import {
   entrepriseDe,
   entrepriseDuHeros,
   entrepriseQuiRefuse,
+  entrepriseSansSuites,
   entreprisesALaCloture,
+  etablissementsDEntreprise,
   entreprisesPurgees,
   porteurDuPalier,
   sourceDuHeros,
@@ -162,7 +164,7 @@ import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, offertASonEdition, re
 import { catalogueDu } from '../engine/catalogueDu';
 import { qualityRefLabel, refLabel, skillInstanceLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
-import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
+import { effectTableDie, findEffectTableById, rangeesNommees } from '../data/schemas/catalogue/effectTables';
 import { idDObjet } from '../data/schemas/catalogue/objets';
 import { findTableEntry } from '../engine/tables';
 import { AVAILABILITIES, ETAPES_D_INVENTION, type Combatant, type Difficulty, type QualityInstance } from '../engine/types';
@@ -367,6 +369,34 @@ function appliquerLExpedition(get: Get, set: Set, step: CascadeStep, hero: Comba
   return jouerLaRangee(get, set, { ...rangee, ops }, [hero]);
 }
 
+/** Étape de la suite d'un Événement d'Entreprise (`Entreprise.suites`) : la rangée `rangee` jouée pour `hero` à son
+ *  rang (`suiteDEvenement`). ADE3 11 l.27 ; ADE3 12 l.39 ; ADE3 15 l.27 ; ADE3 16 l.29 ; ADE3 18 l.31 ; ADE3 19 l.33 */
+function etapeDeLaSuite(hero: Combatant, rangee: string): CascadeStep {
+  return {
+    id: `interlude-suite-${hero.id}-${rangee}`,
+    kind: 'suiteDEvenement', actorId: hero.id, icon: 'navigation/des',
+    label: t('step.suiteDEvenement'),
+    meta: { rangeeDeSuite: rangee },
+  };
+}
+
+/** Les étapes des suites que les Entreprises gardent pour l'interlude qui s'ouvre (`quand: 'interludeSuivant'`), chacune
+ *  retirée de son Entreprise : jouée pour son tireur s'il est des `participants`, sinon, hors `duTireur`, pour
+ *  l'investisseur que désigne `porteurDuPalier` ; sans porteur, elle tombe. ADE3 11 l.27 ; ADE3 12 l.39 ; ADE3 15 l.27 ;
+ *  ADE3 16 l.29 ; ADE3 19 l.33 */
+function etapesDesSuites(get: Get, set: Set, participants: readonly Combatant[]): CascadeStep[] {
+  return etablissementsDEntreprise(get()).flatMap((ref) => {
+    const suites = (entrepriseDe(get(), ref)?.suites ?? []).flatMap((x) => ('quand' in x ? [x] : []));
+    if (!suites.length) return [];
+    const palier = participants.find((h) => h.id === porteurDuPalier(get(), ref));
+    ecrireLesEntreprises(get, set, (es) => avecLEntreprise(es, ref, (e) => entrepriseSansSuites(e, (x) => 'quand' in x)));
+    return suites.flatMap((x) => {
+      const porteur = participants.find((h) => h.id === x.heroId) ?? (x.duTireur ? undefined : palier);
+      return porteur ? [etapeDeLaSuite(porteur, x.rangee)] : [];
+    });
+  });
+}
+
 /** Étape FINALE de la séquence : le dénouement de GROUPE (bourses), après TOUS les dénouements par
  *  héros (`pertesDArgentDuTirage`). */
 function purseStep(): CascadeStep {
@@ -450,7 +480,8 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   // dénouement de GROUPE la ferme. Seule l'étape du premier héros s'ouvre ici : celle de chaque suivant se juge à son
   // rang, poussée par le dénouement du précédent (`pousserLeHerosSuivant`, ADE3 09 l.5).
   const [premier] = party;
-  const steps: CascadeStep[] = [...expeditions, ...(regional ? [regionalStep(regional.tableId, cat)] : []), ...(premier ? [etapeDeLEvenement(premier, get())] : [])];
+  const suites = etapesDesSuites(get, set, party);
+  const steps: CascadeStep[] = [...expeditions, ...(regional ? [regionalStep(regional.tableId, cat)] : []), ...suites, ...(premier ? [etapeDeLEvenement(premier, get())] : [])];
   startCascade(get, set, { title: msg('if.drawTitle'), icon: 'navigation/des', purpose: INTERLUDE_PURPOSE, steps: [...steps, purseStep()] });
   set({ party: [...get().party] });
 }
@@ -477,8 +508,9 @@ function jouerLesSejours(get: Get, set: Set): EntreeDuJournal[] {
 
 /** DÉNOUEMENT d'un Événement pour UN héros, appelé par l'applier de son étape. Le dé et la table de l'étape sont
  *  l'autorité : ils sont persistés (`evenement`) et la rangée se résout sur cette table ; `inverse`, le jet est celui que
- *  le héros a inversé, et nul autre ne l'inversera cet interlude. Renvoie les lignes de journal.
- *  LDB 22 l.5 ; CRB 047 l.5 ; Lustria 87 l.7 ; Lustria 86 l.100 */
+ *  le héros a inversé, et nul autre ne l'inversera cet interlude ; les suites que son Entreprise garde après chaque tirage
+ *  de cette table, lues avant la rangée, se jouent derrière elle pour lui. Renvoie les lignes de journal.
+ *  LDB 22 l.5 ; CRB 047 l.5 ; Lustria 87 l.7 ; Lustria 86 l.100 ; ADE3 18 l.31 */
 function finishInterludeEvent(get: Get, set: Set, hero: Combatant, evenement: { tableId: string; roll: number }, inverse = false): Applique {
   const itl = get().interlude;
   const st = itl?.perHero[hero.id];
@@ -488,7 +520,10 @@ function finishInterludeEvent(get: Get, set: Set, hero: Combatant, evenement: { 
   if (st.elfDuty) lines.push(msg('if.elfDuty', { name: nomDe(hero) }));
   itl.perHero[hero.id] = { ...st, evenement };
   set({ interlude: { ...itl, ...(inverse ? { inversion: hero.id } : {}) }, party: [...get().party] });
+  const ref = entrepriseDuHeros(get(), hero.id);
+  const suites = (ref ? entrepriseDe(get(), ref)?.suites ?? [] : []).filter((x) => 'apres' in x && x.apres === evenement.tableId);
   const rangee = jouerLaRangee(get, set, ev, [hero]);
+  for (const x of suites) pushStep(set, etapeDeLaSuite(hero, x.rangee), INTERLUDE_PURPOSE);
   pousserLeHerosSuivant(get, set, hero);
   return [...lines.map((x) => ligneDeTexte(x)), ...rangee];
 }
@@ -950,9 +985,7 @@ function prendreLesRevenus(get: Get, set: Set, h: Combatant, st: InterludeHeroSt
   // Les Activités que la période fait valoir aux Revenus : leur réussite est acquise. CRB 046 l.49
   for (const id of parEvenement.effets.flatMap((m) => m.activitesComptees ?? [])) {
     const comptee = garanti(activityById(id, get().catalogue), id, 'Activité comptée aux Revenus');
-    const issue = jouerLesOpsDIssue(get, set, h, opsDeReussite(comptee) ?? [], comptee, 0);
-    lines.push(...issue.lines);
-    differerALaCloture(get, set, h.id, { ops: issue.closeOps, ctx: gelerOpsCtx({ idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: comptee.label, source: { kind: 'activite', id } }) });
+    lines.push(...jouerLesOpsDIssue(get, set, h, opsDeReussite(comptee) ?? [], comptee, 0));
   }
   return { lines, patch: { ...gain.patch, didRevenus: true } };
 }
@@ -1410,18 +1443,17 @@ function reprendreAvecLeTuteur(get: Get, set: Set, c: Extract<Cloture, { verbe: 
 }
 
 /** Joue sur `h` les ops d'issue `ops` de l'Activité `def` au DR `sl` : une issue sans objet se DIT (`applyOps` la tait),
- *  les ÉTATS sont rendus pour la clôture (les semaines ne s'écoulent qu'à la fermeture, et son repos dissiperait un État
- *  posé maintenant), celles « pendant la prochaine aventure » y partent (`reporterALaProchaineAventure`), le reste
- *  s'applique tout de suite. ACE 12 l.15 */
-function jouerLesOpsDIssue(get: Get, set: Set, h: Combatant, ops: GameOp[], def: ActivityDef, sl: number): { lines: EntreeDuJournal[]; closeOps: GameOp[] } {
+ *  celles « pendant la prochaine aventure » partent à la clôture (`reporterALaProchaineAventure`), le reste s'applique
+ *  tout de suite. Rend les lignes du journal. ACE 12 l.15 */
+function jouerLesOpsDIssue(get: Get, set: Set, h: Combatant, ops: GameOp[], def: ActivityDef, sl: number): EntreeDuJournal[] {
   const source: EffectSource = { kind: 'activite', id: def.id };
   const lines: EntreeDuJournal[] = [];
   const sansObjet = reussiteSansObjet(h, ops, { sl, source });
   if (sansObjet) lines.push(ligneDeTexte(sansObjet));
   const ctx: OpsCtx = { idNeuf: get().forgerUnId, auteurId: null, rng: battleRng(), label: def.label, now: get().gameTime, source, sl, catalogue: get().catalogue, ...crochetsDeCorruption(get, set) };
-  const immediate = reporterALaProchaineAventure(get, set, h.id, ops.filter((o) => o.op !== 'condition'), ctx);
+  const immediate = reporterALaProchaineAventure(get, set, h.id, ops, ctx);
   if (immediate.length) lines.push(...applyOps(h, immediate, ctx));
-  return { lines, closeOps: ops.filter((o) => o.op === 'condition') };
+  return lines;
 }
 
 /** Applique le jet d'une Activité à résolveur confirmé (consomme l'Activité) ; une entrée d'offre se joue par son Flow
@@ -1480,9 +1512,7 @@ function appliquerLActivite(get: Get, set: Set): void {
     if (fumble && outcomes?.some((b) => b.on === 'maladresse')) lines.push(ligneDeTexte(msg('if.fumble', { name: nomDe(h), roll: String(roll) })));
     for (const band of bands) {
       if (band.note) lines.push(ligneDeTexte(band.note)); // résultat VERBATIM de la table source
-      const issue = jouerLesOpsDIssue(get, set, h, band.ops ?? [], def, pa.sl);
-      lines.push(...issue.lines);
-      closeOps.push(...issue.closeOps);
+      lines.push(...jouerLesOpsDIssue(get, set, h, band.ops ?? [], def, pa.sl));
       if (band.payoutPct != null && pa.depotId) lines.push(...mecenatPayout(get, set, h, pa.depotId, band.payoutPct));
       if (band.resolver) {
         const r = runActivityResolver(get, set, band.resolver, pa, h, st, band);
@@ -1885,7 +1915,7 @@ export function cloturesDInterlude(get: Get, set: Set) {
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['evenementRegional', 'tableDEvenement', 'sourceDeLEntreprise', 'evenementDInterlude', 'inversionDEvenement', 'bourseDInterlude', 'deBancaire', 'chargesDuPouvoir', 'choixDeBete', 'testDeBete', 'bonusDeDressage', 'expeditionFinancee'] as const;
+export const GENRES_D_ETAPE = ['evenementRegional', 'tableDEvenement', 'choixDeLEntreprise', 'suiteDEvenement', 'evenementDInterlude', 'inversionDEvenement', 'bourseDInterlude', 'deBancaire', 'chargesDuPouvoir', 'choixDeBete', 'testDeBete', 'bonusDeDressage', 'expeditionFinancee'] as const;
 /** Le d100 d'un dépôt (`etapeDuDeBancaire`). */
 const DE_BANCAIRE = 'deBancaire' satisfies (typeof GENRES_D_ETAPE)[number];
 /** La FAMILLE des tables tirables d'intermède (`famillesTirables`) : les tables d'événements des modèles de progression et
@@ -1923,9 +1953,16 @@ export const TABLES = {
       pushStep(set, eventStep(hero, step.chosen, get().catalogue), INTERLUDE_PURPOSE);
       return { applique: [] };
     },
-    /** La Source, ou la Compétence de la Source inventée, choisie par le héros de l'étape (`appliquerLaSourceChoisie`).
-     *  ADE3 09 l.107, l.123, l.127 */
-    sourceDeLEntreprise: (get, set, step, hero) => (hero ? { applique: appliquerLaSourceChoisie(get, set, step, hero.id) } : undefined),
+    /** Ce que choisit le héros de l'étape pour une op de son Entreprise (`appliquerLeChoixDeLEntreprise`).
+     *  ADE3 09 l.107, l.123, l.127 ; ADE3 16 l.31 ; ADE3 17 l.37 */
+    choixDeLEntreprise: (get, set, step, hero) => (hero ? { applique: appliquerLeChoixDeLEntreprise(get, set, step, hero.id) } : undefined),
+    /** La rangée de la suite jouée pour le héros de l'étape (`etapeDeLaSuite`). ADE3 18 l.31 */
+    suiteDEvenement: (get, set, step, hero) => {
+      const id = step.meta?.rangeeDeSuite;
+      if (!hero || typeof id !== 'string') return;
+      const { rangee } = garanti(rangeesNommees(get().catalogue).find((r) => r.rangee.id === id), id, 'rangée de la suite');
+      return { applique: jouerLaRangee(get, set, rangee, [hero]) };
+    },
     /** La LIGNE tirée résout l'Événement du héros de l'étape, sauf si l'inversion de son jet lui est offerte : le choix
      *  d'inverser la suit (`inversionDEvenement`). Lustria 86 l.100 */
     evenementDInterlude: (get, set, step, hero) => {

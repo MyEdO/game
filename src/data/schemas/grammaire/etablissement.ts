@@ -5,7 +5,7 @@
  */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
-import { executeesDe, mecaniqueDe, prixSchema, REGIMES_DU_MONDE, testFixeSchema } from './mecanique';
+import { champsDeSourceNeuve, executeesDe, mecaniqueDe, prixSchema, REGIMES_DU_MONDE } from './mecanique';
 import { conditionCondCtxSchema } from './campagne';
 import { maisonSchema, qualiteDeReposSchema, sourceRefSchema, statutSchema } from './valeurs';
 import { listeCle } from './collection-cle';
@@ -28,15 +28,14 @@ const sejourSchema = structureDuDomaine(nommerChamps(z.strictObject({
  *  inférieur ouvre, le Statut auquel ce niveau la relève (`statut` seul). Le validateur des niveaux juge l'une ou
  *  l'autre forme (`niveauxDEtablissementSchema`). ADE3 06 l.40, l.46 ; ADE3 18 l.27 ; ADE3 19 l.25 */
 const sourceDeRevenuSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  id: z.string().min(1),
-  label: z.string().min(1).optional(),
-  tests: z.array(testFixeSchema).min(1).optional(),
-  statut: statutSchema,
+  id: champsDeSourceNeuve.id,
+  label: champsDeSourceNeuve.label.optional(),
+  tests: champsDeSourceNeuve.tests.optional(),
+  statut: champsDeSourceNeuve.statut,
   alterne: z.literal(true).optional(),
 }).superRefine((source, ctx) => {
   if (source.tests && source.label === undefined) ctx.addIssue({ code: 'custom', path: ['label'], message: 'une Source neuve porte son nom' });
   if (!source.tests && (source.label !== undefined || source.alterne)) ctx.addIssue({ code: 'custom', path: ['tests'], message: 'un relevé ne porte que son Statut ; une Source neuve porte ses Tests' });
-  if (source.tests?.some((test) => test.difficulty !== undefined)) ctx.addIssue({ code: 'custom', path: ['tests'], message: 'une Source ne porte pas de Difficulté : celle des Revenus vaut' });
 }), { id: { label: 'identifiant', texte: { regime: 'technique' } }, label: { label: 'nom', texte: { regime: 'designation' } }, tests: { label: 'Tests de gain' }, statut: { label: 'Statut' }, alterne: { label: 'un interlude sur deux' } }), ADMISSION);
 export type SourceDeRevenu = z.output<typeof sourceDeRevenuSchema>;
 

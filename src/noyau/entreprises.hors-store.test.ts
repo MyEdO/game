@@ -26,6 +26,11 @@
  * l'intérêt, ferment les Sources, offrent une Activité, relèvent un Statut, rachètent l'Entreprise au vote de ses
  * investisseurs ; la sauvegarde de ce qu'elles posent. ADE3 09
  *
+ * Lot D2 : les Événements des sortes et leurs suites, gardées sur l'Entreprise et jouées à l'ouverture de l'interlude
+ * suivant ou après chaque tirage de la table ; le prix d'un choix lu sur l'Entreprise du payeur ; les Sources du niveau
+ * suivant et fixes ; `uneFois`, `toutes` et le devoir de l'Elfe ; l'État reporté à la prochaine aventure ; la Faveur
+ * rabaissée ; les pénalités de Statut ignorées ; les exclusions de la Bande ; la sauvegarde des suites. ADE3 10-19
+ *
  * Sortes, Activités, table des impayés, règle du choix du créancier et héros DÉCLARÉS par la suite.
  */
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -71,6 +76,14 @@ import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { t } from '../i18n';
 import type { Combatant } from '../engine/types';
 import type { PlaceService } from './worldMap';
+import { hasCondition } from '../engine/conditions';
+import { porteurParId } from './monde/combatants';
+import { creditBourse } from './bourseFlow';
+import { runFlow } from './combatEffects';
+import { testFlow } from './monde/flow';
+import { EMPTY_FLOW } from '../engine/flowCore';
+import { RULE_REF } from '../engine/ruleRefs';
+import { ligneDe } from '../engine/modLine.testkit';
 
 const source = { book: 'archives-de-l-empire-3', page: 7 };
 const ENTREPRISE = 'entreprise-de-fixture';
@@ -90,6 +103,9 @@ const S_BRONZE = 'source-bronze-de-fixture';
 const S_ALTERNE = 'source-alternee-de-fixture';
 const RAVITAILLEUSE = 'entreprise-ravitailleuse-de-fixture';
 const EVENEMENTS = 'evenements-d-entreprise-de-fixture';
+const SUITES = 'suites-d-entreprise-de-fixture';
+const MECENE = 'mecene-de-fixture';
+const S_TOURNOI = 'source-tournoi-de-fixture';
 type Echelon = 'bronze' | 'argent' | 'or';
 const statut = (tier: Echelon, standing: number) => ({ tier, standing });
 const sourceNeuve = (id: string, skill: string, tier: Echelon, standing: number, alterne?: true) =>
@@ -114,13 +130,33 @@ const RANGEES_D_ENTREPRISE: readonly (readonly [string, object[], object?])[] = 
   ['renovation-de-fixture', [{ op: 'revenusInterdits', parLEntreprise: true, investisseurs: true }, { op: 'modDeGain', mod: 10 }]],
   ['rachat-de-fixture', [], { kind: 'choix', invite: 'Vendre ?', unanime: 'investisseurs', oui: auHeros({ op: 'entrepriseRachetee' }) }],
   ['expansion-de-fixture', [{ op: 'niveauProvisoire', pourLaProchaineAventure: 'jusquALaFin' }]],
+  ['penurie-de-fixture', [{ op: 'revenusInterdits', parLEntreprise: true, investisseurs: true }, { op: 'suiteDEvenement', rangee: 'approvisionnement-de-fixture', quand: 'interludeSuivant' }]],
+  ['gros-coup-de-fixture', [{ op: 'revenusDIntermede', pct: 50, parLEntreprise: true }, { op: 'revenusInterdits', parLEntreprise: true, uneFois: true }, { op: 'suiteDEvenement', rangee: 'oubli-de-fixture', quand: 'interludeSuivant', duTireur: true }]],
+  ['admirateur-de-fixture', [{ op: 'suiteDEvenement', rangee: 'mecene-suite-de-fixture', apres: { id: EVENEMENTS } }]],
+  ['auditeurs-de-fixture', [], { kind: 'choix', invite: 'Payer ?', prix: { montant: { deLEntreprise: { base: 'cout', pct: 10 } }, payeur: 'heros' }, oui: { kind: 'sequence', etapes: [] }, non: auHeros({ op: 'activitesDIntermede', delta: -1 }) }],
+  ['charite-de-fixture', [], { kind: 'choix', invite: 'Secourir ?', prix: { montant: { deLEntreprise: { base: 'interet', pct: 100 } }, payeur: 'heros' }, oui: auHeros({ op: 'penalitesDeStatutIgnorees', pourLaProchaineAventure: 'jusquALaFin' }) }],
+  ['maitre-absent-de-fixture', [{ op: 'sourceInventee', deNiveauSuivant: true, jusqua: 'cloture' }]],
+  ['tournoi-de-fixture', [{ op: 'sourceInventee', source: { id: S_TOURNOI, label: 'Tournoi de fixture', tests: [{ skill: { id: 'corps-a-corps', spec: 'cavalerie' } }], statut: statut('or', 2) }, jusqua: 'aventure' }]],
+  ['client-exigeant-de-fixture', [], { kind: 'si', condition: { kind: 'not', of: { kind: 'devoirDIntermede' } }, alors: { kind: 'choix', invite: 'Accepter ?', oui: auHeros({ op: 'revenusObliges', toutes: true }, { op: 'activiteOfferte', activites: ['revenus', 'revenus-5e'] }) } }],
+  ['riposte-de-fixture', [], { kind: 'choix', invite: 'Riposter ?', oui: auHeros({ op: 'condition', id: { id: 'extenue' }, pourLaProchaineAventure: 'pendant' }), non: auHeros({ op: 'revenusInterdits', parLEntreprise: true, investisseurs: true }) }],
+  ['dette-acquittee-de-fixture', [{ op: 'faveurRabaissee' }]],
+  ['garde-de-fixture', [], { kind: 'si', condition: { kind: 'gereUneEntreprise', sorte: { id: BANDE } }, alors: auHeros({ op: 'evenementDeLaSorte', rang: 1 }), sinon: auHeros({ op: 'activitesDIntermede', delta: -1 }) }],
+];
+/** Les rangées que gardent les Entreprises (`suiteDEvenement`), sans dé propre. */
+const SUITES_D_ENTREPRISE = [
+  { id: 'approvisionnement-de-fixture', ops: [], consequence: { kind: 'choix', invite: 'Trouvé ?', oui: auHeros({ op: 'revenusDIntermede', pct: 100, parLEntreprise: true, investisseurs: true }) } },
+  { id: 'oubli-de-fixture', ops: [{ op: 'revenusInterdits', parLEntreprise: true }] },
+  { id: 'mecene-suite-de-fixture', ops: [{ op: 'tirageCommun', table: { id: MECENE }, cible: 'heros' }] },
 ];
 /** Le dé de la rangée `id` de la table de fixture. */
 const rangee = (id: string) => RANGEES_D_ENTREPRISE.findIndex(([x]) => x === id) + 1;
 const LIVRE = {
   'lieux-services.json': [
     { id: ENTREPRISE, type: 'lieux-services', label: 'Entreprise de fixture', niveaux: [niveau(N1), niveau(N2)], creanciers: [PRETEUR, 'Banquier de fixture'] },
-    { id: BANDE, type: 'lieux-services', label: 'Bande de fixture', niveaux: [niveau({ cout: 1200, minimum: 0, interet: 120 })], creanciers: [PRETEUR] },
+    {
+      id: BANDE, type: 'lieux-services', label: 'Bande de fixture', niveaux: [niveau({ cout: 1200, minimum: 0, interet: 120 })], creanciers: [PRETEUR],
+      evenements: [{ id: 'bande-ae1-de-fixture', min: 55, max: 57, label: 'AE1', ops: [{ op: 'modDeGain', mod: 5 }] }, { id: 'bande-ae2-de-fixture', min: 58, max: 60, label: 'AE2', ops: [] }],
+    },
     { id: TAVERNE, type: 'lieux-services', label: 'Taverne de fixture' },
     {
       id: RAVITAILLEUSE, type: 'lieux-services', label: 'Entreprise ravitailleuse de fixture', creanciers: [PRETEUR], hebergement: true,
@@ -145,10 +181,20 @@ const LIVRE = {
     activite(SALAIRE, auHeros({ op: 'argentParEchelon', aLaCloture: true, parEchelon: ['bronze', 'argent', 'or'].map((echelon) => ({ echelon, montant: { gold: 10 } })) })),
   ],
   'tables.json': [{
-    id: EVENEMENTS, type: 'tables', kind: 'tiree', label: 'Événements d’Entreprise de fixture', source, die: { n: 1, sides: 13 },
+    id: EVENEMENTS, type: 'tables', kind: 'tiree', label: 'Événements d’Entreprise de fixture', source, die: { n: 1, sides: RANGEES_D_ENTREPRISE.length },
     enjeu: { key: { dataset: 'combat', kind: 'interlude-evenement' } },
     auChoix: { tables: ['tableau-des-evenements', 'evenements-de-personnage'], quand: { kind: 'gereUneEntreprise' } },
     entries: RANGEES_D_ENTREPRISE.map(([id, ops, consequence], i) => ({ id, min: i + 1, max: i + 1, label: id, ops, ...(consequence ? { consequence } : {}) })),
+  }, {
+    id: SUITES, type: 'tables', kind: 'parValeur', label: 'Suites de fixture', source,
+    entries: SUITES_D_ENTREPRISE.map((r, i) => ({ ...r, min: i + 1, max: i + 1, label: r.id })),
+  }, {
+    id: MECENE, type: 'tables', kind: 'tiree', label: 'Mécène de fixture', source, die: { n: 1, sides: 10 },
+    entries: [
+      { id: 'mecene-perdu-de-fixture', min: 1, max: 2, label: 'Perdu', ops: [{ op: 'suiteLevee' }] },
+      { id: 'mecene-attentif-de-fixture', min: 3, max: 7, label: 'Attentif', ops: [] },
+      { id: 'mecene-genereux-de-fixture', min: 8, max: 10, label: 'Généreux', ops: [{ op: 'revenusDIntermede', pct: 100, parLEntreprise: true, investisseurs: true, pourLaProchaineAventure: 'jusquALaFin' }, { op: 'faveurAcquise', level: 'mineure', sens: 'due' }] },
+    ],
   }],
 } as never; // ids de fixture hors de l'index des ids (`catalogueAvec`)
 const AVEC_LES_SORTES = catalogueAvec(LIVRE);
@@ -680,26 +726,28 @@ describe('les Sources de revenu d’une Entreprise (ADE3 06 l.40, l.46 ; ADE3 09
   });
 });
 
+/** Un interlude de `semaines` semaines (trois par défaut) ouvert où chaque héros de `rangees` choisit la table
+ *  `[table, dé]` quand elle lui est offerte et y tombe au dé ; tout autre dé de table posé sans effet, un dé du monde posé à
+ *  `deDuMonde` (lancé sans lui), tout autre choix tranché par `choisir`. Rend les étapes jouées. */
+function tirer(banc: Banc, rangees: Record<string, readonly [string, number]>, choisir?: ChoisitCle, { deDuMonde, semaines = 3 }: { deDuMonde?: number; semaines?: number } = {}): CascadeStep[] {
+  banc.actions.ouvrirLInterlude(semaines);
+  const pose: PoseDe = (e) => {
+    if (e.kind === 'operationsDuMondeDe' && e.de && !e.de.result) return deDuMonde;
+    if (!e.table || e.table.result) return undefined;
+    const r = e.actorId === undefined ? undefined : rangees[e.actorId];
+    return r?.[0] === e.table.tableId ? r[1] : jetSansEffet(e.table.tableId);
+  };
+  const choix: ChoisitCle = (e) => (e.kind === 'tableDEvenement' ? rangees[e.actorId ?? '']?.[0] : choisir?.(e));
+  return draineEtapes(banc.getState, 200, pose, choix);
+}
+/** Le meneur tire la rangée `id` de la table des Événements d'Entreprise de fixture. */
+const evenement = (banc: Banc, id: string, choisir?: ChoisitCle, options?: Parameters<typeof tirer>[3]) => tirer(banc, { [MENEUR]: [EVENEMENTS, rangee(id)] }, choisir, options);
+const ref = (banc: Banc) => entrepriseDuHeros(banc.getState(), MENEUR)!;
+const meneur = (banc: Banc) => banc.getState().party.find((h) => h.id === MENEUR)!;
+/** Le choix de flux ou la voix d'un vote tranchés `cle`. */
+const repond = (cle: 'oui' | 'non'): ChoisitCle => (e) => (e.kind === 'choixDeFlux' || e.kind === 'voteDeFlux' ? cle : undefined);
+
 describe('les Événements d’Entreprise (ADE3 09)', () => {
-  /** Un interlude de trois semaines ouvert où chaque héros de `rangees` choisit la table `[table, dé]` quand elle lui est
-   *  offerte et y tombe au dé ; tout autre dé de table posé sans effet, tout autre choix tranché par `choisir`. Rend les
-   *  étapes jouées. */
-  function tirer(banc: Banc, rangees: Record<string, readonly [string, number]>, choisir?: ChoisitCle): CascadeStep[] {
-    banc.actions.ouvrirLInterlude(3);
-    const pose: PoseDe = (e) => {
-      if (!e.table || e.table.result) return undefined;
-      const r = e.actorId === undefined ? undefined : rangees[e.actorId];
-      return r?.[0] === e.table.tableId ? r[1] : jetSansEffet(e.table.tableId);
-    };
-    const choix: ChoisitCle = (e) => (e.kind === 'tableDEvenement' ? rangees[e.actorId ?? '']?.[0] : choisir?.(e));
-    return draineEtapes(banc.getState, 200, pose, choix);
-  }
-  /** Le meneur tire la rangée `id` de la table des Événements d'Entreprise de fixture. */
-  const evenement = (banc: Banc, id: string, choisir?: ChoisitCle) => tirer(banc, { [MENEUR]: [EVENEMENTS, rangee(id)] }, choisir);
-  const ref = (banc: Banc) => entrepriseDuHeros(banc.getState(), MENEUR)!;
-  const meneur = (banc: Banc) => banc.getState().party.find((h) => h.id === MENEUR)!;
-  /** Le choix de flux ou la voix d'un vote tranchés `cle`. */
-  const repond = (cle: 'oui' | 'non'): ChoisitCle => (e) => (e.kind === 'choixDeFlux' || e.kind === 'voteDeFlux' ? cle : undefined);
   /** Ce que le meneur doit encore après avoir développé son Entreprise à crédit (`expansee`). */
   const RESTE = 100;
   /** Le meneur fonde l'Entreprise de fixture à tout son coût, la développe au niveau 2 à crédit, `RESTE` emprunté, et
@@ -728,7 +776,7 @@ describe('les Événements d’Entreprise (ADE3 09)', () => {
     clore(banc);
     const etapes = evenement(banc, 'client-de-fixture');
     expect(etapes.filter((e) => e.actorId !== undefined).map((e) => [e.kind, e.actorId])).toEqual([
-      ['tableDEvenement', MENEUR], ['evenementDInterlude', MENEUR], ['sourceDeLEntreprise', MENEUR], ['evenementDInterlude', ASSOCIE],
+      ['tableDEvenement', MENEUR], ['evenementDInterlude', MENEUR], ['choixDeLEntreprise', MENEUR], ['evenementDInterlude', ASSOCIE],
     ]);
   });
 
@@ -851,7 +899,7 @@ describe('les Événements d’Entreprise (ADE3 09)', () => {
     const banc = monter({ meneur: N1.cout }, [], { meneur: rentier() });
     fonderSourcee(banc);
     clore(banc);
-    const source = (id: string): ChoisitCle => (e) => (e.kind === 'sourceDeLEntreprise' ? id : undefined);
+    const source = (id: string): ChoisitCle => (e) => (e.kind === 'choixDeLEntreprise' ? id : undefined);
     evenement(banc, 'client-de-fixture', source(S_OR));
     const client = sources(banc);
     clore(banc);
@@ -888,7 +936,7 @@ describe('les Événements d’Entreprise (ADE3 09)', () => {
     for (const [id, choix] of [['faillite-de-fixture'], ['inflation-de-fixture'], ['profits-de-fixture', S_OR], ['renovation-de-fixture'], ['innovation-de-fixture']] as const) {
       pratiquer(banc.getState, MENEUR, SALAIRE);
       clore(banc);
-      evenement(banc, id, (e) => (e.kind === 'sourceDeLEntreprise' ? choix : undefined));
+      evenement(banc, id, (e) => (e.kind === 'choixDeLEntreprise' ? choix : undefined));
     }
     gagner(banc, S_OR);
     pratiquer(banc.getState, MENEUR, SALAIRE);
@@ -939,5 +987,243 @@ describe('les Événements d’Entreprise (ADE3 09)', () => {
     clore(seul);
     evenement(seul, 'expansion-de-fixture');
     expect([premier, deuxieme, suspendu, solde, ravitaillement(seul)]).toEqual([[1, 'normale'], [2, 'grande'], [1, 'normale'], [2, 'grande'], [2, 'grande']]);
+  });
+});
+
+describe('les Événements des sortes et leurs suites (ADE3 10-19)', () => {
+  /** Les étapes jouées de `kind`. */
+  const de = (etapes: CascadeStep[], kind: string) => etapes.filter((e) => e.kind === kind);
+  /** Les dés du monde jetés pour le mécène de fixture. */
+  const desDuMecene = (etapes: CascadeStep[]) => de(etapes, 'operationsDuMondeDe').length;
+  /** Le choix de l'Entreprise tranché `cle`. */
+  const choisit = (cle: string): ChoisitCle => (e) => (e.kind === 'choixDeLEntreprise' ? cle : undefined);
+  /** Les Sources de l'Entreprise du meneur que voit `heroId` (aucun : la lecture sans héros). */
+  const sourcesPour = (banc: Banc, heroId?: string) => sourcesDeLEntreprise(banc.getState(), ref(banc), heroId).map((x) => [x.id, x.statut.tier, x.statut.standing]);
+  /** Le meneur et l'associé fondent l'Entreprise à Sources à parts égales, sans dette. */
+  const fonderAPlusieurs = (banc: Banc) => pratiquer(banc.getState, MENEUR, FONDER, { batiment: sorte(SOURCEE), apports: [[MENEUR, N1.cout / 2], [ASSOCIE, N1.cout / 2]] });
+  const mort = (banc: Banc, id: string) => banc.setState((s) => ({ party: s.party.map((h) => (h.id === id ? { ...h, dead: true } : h)) }));
+  /** L'associé fonde seul une Bande, à tout son coût. */
+  const fonderLaBande = (banc: Banc) => pratiquer(banc.getState, ASSOCIE, FONDER, { batiment: sorte(BANDE), apports: [[ASSOCIE, 1200]] });
+
+  it('une suite de l’interlude suivant se joue une fois, à son ouverture, après le régional et avant l’Événement du premier héros (11 l.27)', () => {
+    const banc = monter({ meneur: N1.cout }, [], { meneur: rentier() });
+    fonderSourcee(banc);
+    clore(banc);
+    evenement(banc, 'penurie-de-fixture');
+    const gardee = entreprise(banc)?.suites;
+    clore(banc);
+    const etapes = tirer(banc, {}, repond('oui'));
+    const rang = (k: (e: CascadeStep) => boolean) => etapes.findIndex(k);
+    const ordre = [
+      rang((e) => e.kind === 'evenementRegional'), rang((e) => e.kind === 'suiteDEvenement'), rang((e) => e.kind === 'choixDeFlux'),
+      rang((e) => e.actorId === MENEUR && e.kind === 'tableDEvenement'),
+    ];
+    const posee = entreprise(banc)?.periode?.map((x) => [x.op.op, x.op.source, x.jusqua]);
+    clore(banc);
+    const ensuite = de(tirer(banc, {}), 'suiteDEvenement').length;
+    expect([gardee, ordre.slice(1).every((n, i) => n > ordre[i]), de(etapes, 'suiteDEvenement').map((e) => e.actorId), posee, ensuite]).toEqual([
+      [{ rangee: 'approvisionnement-de-fixture', heroId: MENEUR, quand: 'interludeSuivant' }], true, [MENEUR],
+      [['revenusDIntermede', 'approvisionnement-de-fixture', 'cloture']], 0,
+    ]);
+  });
+
+  it('le porteur d’une suite : son tireur mort, l’investisseur du palier la joue ; à `duTireur`, elle tombe avec lui (R11.4)', () => {
+    const suiteSansTireur = (id: string) => {
+      const banc = monter({ meneur: N1.cout, associe: N1.cout }, [], { meneur: rentier() });
+      fonderAPlusieurs(banc);
+      clore(banc);
+      evenement(banc, id);
+      clore(banc);
+      mort(banc, MENEUR);
+      const etapes = tirer(banc, {}, repond('oui'));
+      return [de(etapes, 'suiteDEvenement').map((e) => e.actorId), entreprise(banc, ASSOCIE)?.suites, (entreprise(banc, ASSOCIE)?.periode ?? []).map((x) => x.op.source)];
+    };
+    expect([suiteSansTireur('penurie-de-fixture'), suiteSansTireur('gros-coup-de-fixture')]).toEqual([
+      [[ASSOCIE], undefined, ['approvisionnement-de-fixture']], [[], undefined, []],
+    ]);
+  });
+
+  it('le mécène (18 l.31) : aucun d10 sur son propre tirage, un seul ensuite, AE2 deux fois donne une suite ; 3-7 la garde, 1-2 la lève', () => {
+    const banc = monter({ meneur: N1.cout, associe: 2400 }, [], { meneur: rentier() });
+    fonderSourcee(banc);
+    fonderLaBande(banc);
+    clore(banc);
+    const premier = desDuMecene(evenement(banc, 'admirateur-de-fixture', undefined, { deDuMonde: 5 }));
+    clore(banc);
+    const second = evenement(banc, 'admirateur-de-fixture', undefined, { deDuMonde: 5 });
+    const suites = entreprise(banc)?.suites;
+    clore(banc);
+    const deux = tirer(banc, { [MENEUR]: [EVENEMENTS, rangee('sans-effet-de-fixture')], [ASSOCIE]: [EVENEMENTS, rangee('sans-effet-de-fixture')] }, undefined, { deDuMonde: 1 });
+    const levee = entreprise(banc)?.suites;
+    clore(banc);
+    const apres = desDuMecene(evenement(banc, 'sans-effet-de-fixture', undefined, { deDuMonde: 9 }));
+    expect([premier, desDuMecene(second), suites, desDuMecene(deux), levee, apres]).toEqual([
+      0, 1, [{ rangee: 'mecene-suite-de-fixture', apres: EVENEMENTS }], 1, undefined, 0,
+    ]);
+  });
+
+  it('le mécène généreux (8-10) double le travail par une Source jusqu’à la fin de l’aventure, contre une Faveur Mineure (M32, 18 l.31)', () => {
+    const gainAuTravail = (jet: number) => {
+      const banc = monter({ meneur: N1.cout }, [], { meneur: rentier() });
+      fonderSourcee(banc);
+      clore(banc);
+      evenement(banc, 'admirateur-de-fixture');
+      clore(banc);
+      evenement(banc, 'sans-effet-de-fixture', undefined, { deDuMonde: jet });
+      clore(banc);
+      const avant = bourse(banc, MENEUR);
+      travailler(banc);
+      return [toBrass(bourseOf(garanti(porteurParId(banc.getState(), MENEUR), MENEUR, 'meneur au travail'))) - avant, faveurs(banc).map(([, level]) => level)] as const;
+    };
+    const [[simple, sansFaveur], [double, avecFaveur]] = [gainAuTravail(5), gainAuTravail(9)];
+    expect([simple > 0, double, sansFaveur, avecFaveur]).toEqual([true, 2 * simple, [], ['mineure']]);
+  });
+
+  it('le prix d’un choix lu sur l’Entreprise du payeur : bourse vide, 21-23 dépense l’Activité et la charité ne pose rien ; pleine, la somme exacte (R10.B3)', () => {
+    const jouer = (id: string, enBourse: number) => {
+      const banc = monter({ meneur: N1.cout }, [], { meneur: rentier() });
+      fonder(banc, [[MENEUR, N1.cout]]);
+      clore(banc);
+      creditBourse(banc.getState, banc.setState, MENEUR, fromBrass(enBourse));
+      const avant = bourse(banc, MENEUR);
+      const offerts = de(evenement(banc, id, repond('oui')), 'choixDeFlux').length;
+      return [offerts, avant - bourse(banc, MENEUR), 3 - restantes(banc), meneur(banc).activeEffects?.some((e) => e.penalitesDeStatutIgnorees) ?? false];
+    };
+    expect([jouer('auditeurs-de-fixture', 0), jouer('auditeurs-de-fixture', 1000), jouer('charite-de-fixture', 0), jouer('charite-de-fixture', 1000)]).toEqual([
+      [0, 0, 1, false], [1, N1.cout / 10, 0, false], [0, 0, 0, false], [1, N1.interet, 0, true],
+    ]);
+  });
+
+  it('la charité ignore la ligne de Statut négative d’un Test social jusqu’à l’interlude suivant (17 l.33)', () => {
+    const ligne = (charite: boolean) => {
+      const banc = monter({ meneur: N1.cout }, [], { meneur: rentier() });
+      fonder(banc, [[MENEUR, N1.cout]]);
+      clore(banc);
+      creditBourse(banc.getState, banc.setState, MENEUR, fromBrass(1000));
+      evenement(banc, charite ? 'charite-de-fixture' : 'sans-effet-de-fixture', repond('oui'));
+      clore(banc);
+      mort(banc, ASSOCIE);
+      const statutDuTest = () => {
+        runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'ragot' }, difficulty: 'intermediaire', noSupport: true, vsStatus: statut('or', 1) }, EMPTY_FLOW, EMPTY_FLOW));
+        const valeur = ligneDe(banc.getState().pendingTest!.mods, RULE_REF.statut)?.value;
+        banc.getState().jetLancer('test');
+        banc.getState().jetValider('test');
+        return valeur;
+      };
+      const pendant = statutDuTest();
+      rouvrir(banc);
+      return [pendant, statutDuTest()];
+    };
+    expect([ligne(false), ligne(true)]).toEqual([[-10, -10], [0, -10]]);
+  });
+
+  it('une Source du niveau suivant pour le seul tireur, purgée à la clôture ; une Source fixe pour tous, à son libellé, purgée à l’aventure (17 l.37 ; 14 l.37)', () => {
+    const banc = monter({ meneur: N1.cout, associe: N1.cout }, [], { meneur: rentier() });
+    fonderAPlusieurs(banc);
+    clore(banc);
+    evenement(banc, 'maitre-absent-de-fixture', choisit(S_BRONZE));
+    const suivant = [sourcesPour(banc, MENEUR), sourcesPour(banc, ASSOCIE), sourcesPour(banc)];
+    clore(banc);
+    const clos = sourcesPour(banc, MENEUR);
+    evenement(banc, 'tournoi-de-fixture');
+    const tournoi = sourcesDeLEntreprise(banc.getState(), ref(banc)).find((x) => x.id === S_TOURNOI);
+    clore(banc);
+    const apresLaCloture = sourcesPour(banc, ASSOCIE).some(([id]) => id === S_TOURNOI);
+    rouvrir(banc);
+    const base = [[S_OR, 'or', 2], [S_BRONZE, 'bronze', 1], [S_ALTERNE, 'or', 3]];
+    expect([suivant, clos, [tournoi?.label, tournoi?.statut], apresLaCloture, sourcesPour(banc, ASSOCIE)]).toEqual([
+      [[[S_OR, 'or', 2], [S_BRONZE, 'argent', 1], [S_ALTERNE, 'or', 3]], base, base], base, ['Tournoi de fixture', statut('or', 2)], true, base,
+    ]);
+  });
+
+  it('`uneFois` : une seule prise par une Source de l’Entreprise ; `toutes` : les autres Activités refusées (12 l.39 ; 11 l.29)', () => {
+    const banc = monter({ meneur: N1.cout }, [], { meneur: rentier() });
+    fonderSourcee(banc);
+    clore(banc);
+    evenement(banc, 'gros-coup-de-fixture');
+    banc.actions.fenetreChoisir('interlude', 'activite', revenus(banc), MENEUR);
+    const avant = valeursDeLaSource(banc).find(([v]) => v === S_OR)?.[1];
+    gagner(banc, S_OR);
+    banc.actions.fenetreChoisir('interlude', 'activite', revenus(banc), MENEUR);
+    const apres = valeursDeLaSource(banc).filter(([v]) => v !== null).map(([, refus]) => refus !== null);
+    clore(banc);
+    rouvrir(banc);
+    const exigeant = monter({ meneur: N1.cout }, [], { meneur: rentier() });
+    fonderSourcee(exigeant);
+    clore(exigeant);
+    evenement(exigeant, 'client-exigeant-de-fixture', repond('oui'));
+    expect([avant, apres, refusDuChoix(exigeant.getState(), 'interlude', 'activite', SALAIRE, MENEUR), offreDe(exigeant.getState(), MENEUR, revenus(exigeant)) >= 0]).toEqual([
+      null, [true, true, true], t('if.revenusObliges', { name: 'Meneur' }), true,
+    ]);
+  });
+
+  it('le devoir de l’Elfe (R11.1) : trois semaines, rien ne lui est demandé ; une semaine sans devoir, l’obligation et l’offre', () => {
+    const exigence = (semaines: number) => {
+      const banc = monter({ meneur: N1.cout }, [], { meneur: { ...rentier(), species: 'hauts-elfes' } });
+      fonderSourcee(banc);
+      clore(banc);
+      const etapes = evenement(banc, 'client-exigeant-de-fixture', repond('oui'), { semaines });
+      const mods = (banc.getState().interlude!.perHero[MENEUR].modificateurs ?? []).map((m) => m.op);
+      return [banc.getState().interlude!.perHero[MENEUR].elfDuty ?? false, de(etapes, 'choixDeFlux').length, mods];
+    };
+    expect([exigence(3), exigence(1)]).toEqual([[true, 0, []], [false, 1, ['revenusObliges', 'activiteOfferte']]]);
+  });
+
+  it('Exténué au début de la prochaine aventure : rien pendant l’interlude, posé à sa clôture (12 l.35)', () => {
+    const banc = monter({ meneur: N1.cout }, [], { meneur: rentier() });
+    fonderSourcee(banc);
+    clore(banc);
+    evenement(banc, 'riposte-de-fixture', repond('oui'));
+    const pendant = hasCondition(meneur(banc), 'extenue');
+    clore(banc);
+    expect([pendant, hasCondition(meneur(banc), 'extenue')]).toEqual([false, true]);
+  });
+
+  it('la Faveur rabaissée (16 l.31) : importante → majeure, mineure acquittée, au choix entre deux, et celle d’un co-investisseur au créancier', () => {
+    const rabaisser = (dues: [string, 'mineure' | 'majeure' | 'importante', string][], choix?: number) => {
+      const banc = monter({ meneur: N1.cout, associe: N1.cout });
+      pratiquer(banc.getState, MENEUR, FONDER, { batiment: sorte(ENTREPRISE), apports: [[MENEUR, N1.minimum], [ASSOCIE, N1.minimum]], creancier: PRETEUR });
+      clore(banc);
+      for (const [id, level, owedTo] of dues) banc.getState().accorderLaFaveur(id, level, owedTo, owedTo, 'due');
+      const cible = choix === undefined ? undefined : banc.getState().favors[choix].id;
+      const etapes = evenement(banc, 'dette-acquittee-de-fixture', cible === undefined ? undefined : choisit(cible));
+      return [de(etapes, 'choixDeLEntreprise').map((e) => (e.options ?? []).length), faveurs(banc)];
+    };
+    expect([
+      rabaisser([[MENEUR, 'importante', 'Comte']]), rabaisser([[MENEUR, 'mineure', 'Comte']]),
+      rabaisser([[MENEUR, 'majeure', 'Comte'], [MENEUR, 'mineure', 'Baron']], 0),
+      rabaisser([[ASSOCIE, 'majeure', PRETEUR], [ASSOCIE, 'mineure', 'Baron']]),
+    ]).toEqual([
+      [[], [[MENEUR, 'majeure', 'Comte']]], [[], []],
+      [[2], [[MENEUR, 'mineure', 'Comte'], [MENEUR, 'mineure', 'Baron']]],
+      [[], [[ASSOCIE, 'mineure', PRETEUR], [ASSOCIE, 'mineure', 'Baron']]],
+    ]);
+  });
+
+  it('les exclusions de la Bande (12 l.53-57) : sa rangée gardée joue l’Événement alternatif 1 de sa sorte ; une autre sorte, l’effet de la rangée', () => {
+    const garde = (id: string) => {
+      const banc = monter({ meneur: 2400 });
+      fonder(banc, [[MENEUR, N1.cout]], id);
+      clore(banc);
+      evenement(banc, 'garde-de-fixture');
+      return [entreprise(banc)?.modDeGain, 3 - restantes(banc)];
+    };
+    expect([garde(BANDE), garde(ENTREPRISE)]).toEqual([[5, 0], [undefined, 1]]);
+  });
+
+  it('la sauvegarde rouvre une suite de chaque forme et une Source inventée bornée (R10.C4)', () => {
+    const banc = monter({ meneur: N1.cout, associe: 2400 }, [], { meneur: rentier() });
+    fonderSourcee(banc);
+    fonderLaBande(banc);
+    clore(banc);
+    evenement(banc, 'admirateur-de-fixture');
+    clore(banc);
+    tirer(banc, { [MENEUR]: [EVENEMENTS, rangee('penurie-de-fixture')], [ASSOCIE]: [EVENEMENTS, rangee('tournoi-de-fixture')] }, undefined, { deDuMonde: 5 });
+    clore(banc);
+    const cat = banc.getState().catalogue;
+    const lue = lireSave(exporterLaSauvegarde(snapshotSave(banc.getState(), 'x')), null, cat);
+    if (typeof lue === 'string') throw new Error(`save refusée : ${JSON.stringify(lue)}`);
+    const rechargees = chargerLaSave(lue, cat).etat.entreprises;
+    expect([entreprise(banc)?.suites?.length, entreprise(banc, ASSOCIE)?.sourcesInventees?.[0]?.jusqua, rechargees]).toEqual([2, 'aventure', banc.getState().entreprises]);
   });
 });

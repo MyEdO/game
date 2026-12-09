@@ -131,7 +131,7 @@ export const estOpDeDeplacement = (o: GameOp): o is OpDeDeplacement => o.op === 
  *  inertes dans `applyOps`. ADE3 07 l.27-29 ; ADE3 09 */
 const OPS_DE_L_ENTREPRISE = [
   'interetMajore', 'entrepriseSaisie', 'faveurAuCreancier', 'interetMultiplie', 'niveauPerdu', 'detteReduite', 'entrepriseRachetee', 'creancierChange',
-  'partDuCout', 'evenementDeLaSorte', 'statutDeSource', 'sourceInventee', 'modDeGain',
+  'evenementDeLaSorte', 'statutDeSource', 'sourceInventee', 'modDeGain', 'suiteDEvenement', 'suiteLevee', 'faveurRabaissee',
 ] as const satisfies readonly GameOp['op'][];
 export type OpDeLEntreprise = Extract<GameOp, { op: (typeof OPS_DE_L_ENTREPRISE)[number] }>;
 export const estOpDeLEntreprise = (o: GameOp): o is OpDeLEntreprise => (OPS_DE_L_ENTREPRISE as readonly string[]).includes(o.op);

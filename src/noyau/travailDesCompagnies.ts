@@ -25,7 +25,7 @@ import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { battleRng } from './battleRng';
 import { activityById, matchOutcomes, statusIncome } from '../engine/activities';
 import { actorStatus, statutDesGains } from '../engine/social';
-import { sourceDeGain, sourceDuHeros } from './entreprises';
+import { pctDeLaPeriode, sourceDeGain, sourceDuHeros } from './entreprises';
 import { semaineCourante } from '../engine/gages';
 import { dayIndex, joursParSemaine } from '../engine/clock';
 import { fromBrass, toBrass } from '../engine/money';
@@ -121,7 +121,8 @@ export const TABLES = {
   appliers: {
     /** Le gain du Statut à la part de la bande d'issue de l'Activité (`payoutPct`), crédité à la bourse du membre, au
      *  Statut de la Source de son Entreprise qu'il a prise quand il passe le sien (`statutDesGains`). Le membre est le
-     *  porteur de l'étape, réserve comprise. LDB 08 l.110-118 ; CRB 048 l.145-153 ; ADE3 06 l.40 */
+     *  porteur de l'étape, réserve comprise ; accru du pourcentage que la période de son Entreprise pose sur cette Source
+     *  (`pctDeLaPeriode`). LDB 08 l.110-118 ; CRB 048 l.145-153 ; ADE3 06 l.40 ; ADE3 18 l.31 */
     [REVENUS_DU_TRAVAIL]: (get, set, step, hero) => {
       if (!hero || !step.result) return {};
       const cat = get().catalogue;
@@ -130,7 +131,8 @@ export const TABLES = {
       const bande = garanti(matchOutcomes(def, { success, sl, roll: roll ?? null }).find((b) => b.payoutPct != null), def.id, 'bande d’issue des Revenus');
       const source = sourceDuHeros(get(), hero.id, step.meta?.sourceDeRevenu === undefined ? undefined : String(step.meta.sourceDeRevenu));
       const { tier, standing } = statutDesGains(actorStatus(hero, cat), source?.statut);
-      const gain = toBrass(statusIncome(tier, standing, battleRng(), bande.payoutPct));
+      const pct = source ? pctDeLaPeriode(get(), hero.id, source.id) : 0;
+      const gain = Math.max(0, Math.floor((toBrass(statusIncome(tier, standing, battleRng(), bande.payoutPct)) * (100 + pct)) / 100));
       if (gain === 0) return {};
       creditBourse(get, set, hero.id, fromBrass(gain));
       return { applique: [entreeDeFait(hero, faitDArgent(hero, gain))] };

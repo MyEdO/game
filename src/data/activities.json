@@ -768,7 +768,8 @@
             "op": "condition",
             "id": {
               "id": "extenue"
-            }
+            },
+            "pourLaProchaineAventure": "pendant"
           }
         ],
         "note": "Si vous échouez ce Test, vous subissez 1 État Exténué le premier jour de votre prochaine aventure : vous souffrez d'une fatigue physique et spirituelle."
@@ -5942,7 +5943,8 @@
                         "op": "condition",
                         "id": {
                           "id": "extenue"
-                        }
+                        },
+                        "pourLaProchaineAventure": "pendant"
                       }
                     ]
                   }

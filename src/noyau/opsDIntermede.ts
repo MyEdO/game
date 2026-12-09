@@ -54,9 +54,10 @@ const regionOuSeTientLeGroupe = (s: Jeu): Region | undefined => regionDe(s.world
 export type ModificateurDIntermede = (OpModulante extends infer O ? O extends unknown ? Omit<O, 'groupe'> : never : never) & { source?: string; sourceId?: IdDeSource };
 
 /** Le modificateur `m` posé pour l'Entreprise de l'établissement `ref`, la Source qu'il vise résolue : la plus prise
- *  (`sourceLaPlusPrise`) sous `sourceVisee` `laPlusPrise`. ADE3 09 l.35 ; valeur maison (M22, #5481) */
+ *  (`sourceLaPlusPrise`) sous `sourceVisee` `laPlusPrise`, ou la Source nommée. ADE3 09 l.35 ; ADE3 19 l.29 ; valeur maison (M22, #5481) */
 function viseeDe(s: EtatDesEntreprises, ref: RefDeLieu | undefined, m: ModificateurDIntermede): ModificateurDIntermede {
-  const sourceId = ref && 'sourceVisee' in m && m.sourceVisee === 'laPlusPrise' ? sourceLaPlusPrise(s, ref)?.id : undefined;
+  const visee = 'sourceVisee' in m ? m.sourceVisee : undefined;
+  const sourceId = !ref || visee === undefined ? undefined : visee === 'laPlusPrise' ? sourceLaPlusPrise(s, ref)?.id : visee.id;
   return sourceId === undefined ? m : { ...m, sourceId };
 }
 
@@ -302,6 +303,6 @@ export function differerALaCloture(get: Get, set: Set, heroId: string, lot: LotD
  *  LDB 23 l.209 ; Lustria 86 l.82, l.90 */
 export function reporterALaProchaineAventure(get: Get, set: Set, heroId: string, ops: readonly GameOp[], ctx: OpsCtx): GameOp[] {
   const aReporter = get().interlude?.perHero[heroId] ? ops.filter(pendantLaProchaineAventure) : [];
-  if (aReporter.length) differerALaCloture(get, set, heroId, { ops: aReporter, ctx: gelerOpsCtx(ctx) });
+  if (aReporter.length) differerALaCloture(get, set, heroId, { ops: structuredClone(aReporter), ctx: gelerOpsCtx(ctx) }); // #2097
   return ops.filter((o) => !aReporter.includes(o));
 }

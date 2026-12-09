@@ -912,6 +912,75 @@
       "Lady Griselda, society gossip addict",
       "Aldwin the Spider, criminal mastermind",
       "Grafina Griselda von Wallenstein"
+    ],
+    "evenements": [
+      {
+        "id": "coursiers-colis-intercepte",
+        "min": 55,
+        "max": 57,
+        "label": "Colis intercepté",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "alternate-event-1-55-57-on-the-enterprise-event-table",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "5822a7c6e9f37303"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Dédommager le client du colis perdu, pour le triple de l’intérêt de l’Entreprise, plutôt que tenter de le récupérer pendant la prochaine aventure ?",
+          "prix": {
+            "montant": {
+              "deLEntreprise": {
+                "base": "interet",
+                "pct": 300
+              }
+            },
+            "payeur": "heros"
+          },
+          "oui": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        "maison": "Colis intercepté : l’intérêt de l’Entreprise est celui de son niveau réel, dû ou non (M30, #5481)"
+      },
+      {
+        "id": "coursiers-armee-en-campagne",
+        "min": 58,
+        "max": 60,
+        "label": "L’armée en campagne",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "alternate-event-2-58-60-on-the-enterprise-event-table",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "e1a230b7fb3138d6"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": 50,
+            "parLEntreprise": true,
+            "investisseurs": true
+          }
+        ]
+      }
     ]
   },
   {
@@ -1058,6 +1127,94 @@
       "Grimneth the Maverick, outcast of the Karak Kadrin Engineering Guild",
       "Eike Glitterstep, Wizard of the Gold College",
       "Grafina Griselda von Wallenstein"
+    ],
+    "evenements": [
+      {
+        "id": "atelier-penurie",
+        "min": 55,
+        "max": 57,
+        "label": "Pénurie d’une ressource précieuse",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "crafting-workshop",
+              "secOcc": 1,
+              "b0": 11,
+              "b1": 11,
+              "sum": "6fb79a7037cef9b9"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusInterdits",
+            "parLEntreprise": true,
+            "investisseurs": true
+          },
+          {
+            "op": "suiteDEvenement",
+            "rangee": "atelier-nouvel-approvisionnement",
+            "quand": "interludeSuivant"
+          }
+        ]
+      },
+      {
+        "id": "atelier-client-exigeant",
+        "min": 58,
+        "max": 60,
+        "label": "Un client exigeant",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "crafting-workshop",
+              "secOcc": 1,
+              "b0": 12,
+              "b1": 12,
+              "sum": "238048f862882477"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "devoirDIntermede"
+            }
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Accepter la commande, en consacrant toutes ses Activités de la période aux Revenus ?",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "revenusObliges",
+                    "toutes": true
+                  },
+                  {
+                    "op": "activiteOfferte",
+                    "activites": [
+                      "revenus",
+                      "revenus-5e"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
     ]
   },
   {
@@ -1256,6 +1413,101 @@
       "The Estalian, anonymous unseen mastermind of an Empire-spanning crime syndicate",
       "Magister Xemo, cultist of Tzeentch, eroding the rule of law within the Empire",
       "Grafina Griselda von Wallenstein"
+    ],
+    "evenements": [
+      {
+        "id": "bande-empietement",
+        "min": 55,
+        "max": 57,
+        "label": "Une bande rivale empiète",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "12",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "alternate-event-1-55-57-on-the-enterprise-event-table",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "e97d21d9b9b20a60"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Riposter contre la bande rivale, plutôt que reculer ?",
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "extenue"
+                  },
+                  "pourLaProchaineAventure": "pendant"
+                }
+              ]
+            }
+          },
+          "non": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "revenusInterdits",
+                  "parLEntreprise": true,
+                  "investisseurs": true
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "bande-gros-coup",
+        "min": 58,
+        "max": 60,
+        "label": "Un trop gros coup",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "12",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "alternate-event-2-58-60-on-the-enterprise-event-table",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "c5354f1640d29f0d"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": 50,
+            "parLEntreprise": true
+          },
+          {
+            "op": "revenusInterdits",
+            "parLEntreprise": true,
+            "uneFois": true
+          },
+          {
+            "op": "suiteDEvenement",
+            "rangee": "bande-se-faire-oublier",
+            "quand": "interludeSuivant",
+            "duTireur": true
+          }
+        ]
+      }
     ]
   },
   {
@@ -1432,6 +1684,67 @@
       "Rolanda Essen, lector of your cult",
       "Sir Rufus Adhemar, warrior templar and determined crusader",
       "Grafina Griselda von Wallenstein"
+    ],
+    "evenements": [
+      {
+        "id": "temple-transgression",
+        "min": 55,
+        "max": 57,
+        "label": "Une transgression dans le Temple",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "13",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "holy-temple",
+              "secOcc": 1,
+              "b0": 12,
+              "b1": 12,
+              "sum": "3470d07b76fa9790"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Assumer la transgression comme votre faute, plutôt qu’appeler le châtiment de votre dieu ?",
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "sinMod",
+                  "amount": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "temple-supplication",
+        "min": 58,
+        "max": 60,
+        "label": "Supplication",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "13",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "holy-temple",
+              "secOcc": 1,
+              "b0": 13,
+              "b1": 13,
+              "sum": "ed8b19c07ddb31ff"
+            }
+          ]
+        },
+        "ops": []
+      }
     ]
   },
   {
@@ -1600,6 +1913,71 @@
       "Baroness Ludgera, a distant cousin of the Emperor Karl-Franz",
       "Francesco of Miragliano, heavy cavalry mercenary commander",
       "Grafina Griselda von Wallenstein"
+    ],
+    "evenements": [
+      {
+        "id": "ordre-croisade",
+        "min": 55,
+        "max": 57,
+        "label": "Un chevalier part en croisade",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "14",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "alternate-event-1-55-57-on-the-enterprise-event-table",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "1b4b61e6fb54211b"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "ordre-tournoi",
+        "min": 58,
+        "max": 60,
+        "label": "Un tournoi de joute",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "14",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "alternate-event-2-58-60-on-the-enterprise-event-table",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "13e7235c1e59f977"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "sourceInventee",
+            "source": {
+              "id": "ordre-tournoi",
+              "label": "Tournoi de joute",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "corps-a-corps",
+                    "spec": "cavalerie"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "or",
+                "standing": 2
+              }
+            },
+            "jusqua": "aventure"
+          }
+        ]
+      }
     ]
   },
   {
@@ -1769,6 +2147,63 @@
       "Marcus Fairburne, route master for Castle Rock Coaches",
       "Roving Hartung, free company captain",
       "Grafina Griselda von Wallenstein"
+    ],
+    "evenements": [
+      {
+        "id": "taverne-boissons-coupees",
+        "min": 55,
+        "max": 57,
+        "label": "Des boissons coupées d’eau",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "15",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "tavern",
+              "secOcc": 1,
+              "b0": 11,
+              "b1": 11,
+              "sum": "d2d4f320be1f0203"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "suiteDEvenement",
+            "rangee": "taverne-fournisseur",
+            "quand": "interludeSuivant"
+          }
+        ]
+      },
+      {
+        "id": "taverne-fete",
+        "min": 58,
+        "max": 60,
+        "label": "Une fête locale",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "15",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "tavern",
+              "secOcc": 1,
+              "b0": 12,
+              "b1": 12,
+              "sum": "08177e0eff90cae9"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": 50,
+            "parLEntreprise": true,
+            "investisseurs": true
+          }
+        ]
+      }
     ]
   },
   {
@@ -1922,6 +2357,65 @@
       "Burgomeister Raina Brandtdfurt, mistress of the marketplatz",
       "Sassa Beutelg, desperate investor",
       "Grafina Griselda von Wallenstein"
+    ],
+    "evenements": [
+      {
+        "id": "etal-jour-de-marche-ferme",
+        "min": 55,
+        "max": 57,
+        "label": "Le jour de marché fermé",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "16",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "market-parlour",
+              "secOcc": 1,
+              "b0": 12,
+              "b1": 12,
+              "sum": "1c42645164305e36"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusInterdits",
+            "parLEntreprise": true,
+            "investisseurs": true
+          },
+          {
+            "op": "suiteDEvenement",
+            "rangee": "etal-demande-accumulee",
+            "quand": "interludeSuivant"
+          }
+        ]
+      },
+      {
+        "id": "etal-dette-acquittee",
+        "min": 58,
+        "max": 60,
+        "label": "Une dette acquittée en marchandises",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "16",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "market-parlour",
+              "secOcc": 1,
+              "b0": 13,
+              "b1": 13,
+              "sum": "33032b94b36ef269"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "faveurRabaissee"
+          }
+        ]
+      }
     ]
   },
   {
@@ -2093,6 +2587,83 @@
       "Governor Kurtz, regent-lord of Penzkirchen",
       "Duchess Salica, Tilean lady in exile",
       "Grafina Griselda von Wallenstein"
+    ],
+    "evenements": [
+      {
+        "id": "domaine-charite",
+        "min": 55,
+        "max": 57,
+        "label": "La charité aux plus pauvres",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "17",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "alternate-event-1-55-57-on-the-enterprise-event-table",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "cb36fbd6b509a0ef"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Secourir les travailleurs du Domaine, pour l’intérêt de l’Entreprise ?",
+          "prix": {
+            "montant": {
+              "deLEntreprise": {
+                "base": "interet",
+                "pct": 100
+              }
+            },
+            "payeur": "heros"
+          },
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "penalitesDeStatutIgnorees",
+                  "pourLaProchaineAventure": "jusquALaFin"
+                }
+              ]
+            }
+          }
+        },
+        "maison": "La charité aux plus pauvres : l’intérêt de l’Entreprise est celui de son niveau réel, dû ou non (M30, #5481)"
+      },
+      {
+        "id": "domaine-maitre-absent",
+        "min": 58,
+        "max": 60,
+        "label": "Le maître en voyage",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "17",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "alternate-event-2-58-60-on-the-enterprise-event-table",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "85620cb91c9a903c"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "sourceInventee",
+            "deNiveauSuivant": true,
+            "jusqua": "cloture"
+          }
+        ]
+      }
     ]
   },
   {
@@ -2305,6 +2876,58 @@
       "Asphodel Bridgefoot, retired Halfling ringmaster",
       "Wolfgang Berger, wealthy writer and propagandist",
       "Grafina Griselda von Wallenstein"
+    ],
+    "evenements": [
+      {
+        "id": "troupe-interdiction",
+        "min": 55,
+        "max": 57,
+        "label": "La danse proscrite",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "performance-troupe",
+              "secOcc": 1,
+              "b0": 12,
+              "b1": 12,
+              "sum": "3a4986f33bd0f408"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "troupe-admirateur",
+        "min": 58,
+        "max": 60,
+        "label": "Un riche admirateur",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "performance-troupe",
+              "secOcc": 1,
+              "b0": 13,
+              "b1": 13,
+              "sum": "98c075e8147b1977"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "suiteDEvenement",
+            "rangee": "troupe-mecene",
+            "apres": {
+              "id": "evenements-d-entreprise"
+            }
+          }
+        ]
+      }
     ]
   },
   {
@@ -2522,6 +3145,127 @@
       "Percival Curmoch, tyrannical media mogul",
       "Quolos, hierophant of the College of Light Magic",
       "Grafina Griselda von Wallenstein"
+    ],
+    "evenements": [
+      {
+        "id": "edition-annonce-controversee",
+        "min": 55,
+        "max": 57,
+        "label": "Une annonce controversée",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "19",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "alternate-event-1-55-57-on-the-enterprise-event-table",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "a0d97d77b6001138"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Retirer l’annonce, plutôt que la laisser paraître ?",
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "revenusDIntermede",
+                  "pct": -50,
+                  "parLEntreprise": true,
+                  "investisseurs": true,
+                  "sourceVisee": {
+                    "id": "edition-annonces"
+                  }
+                }
+              ]
+            }
+          },
+          "non": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "revenusDIntermede",
+                  "pct": -50,
+                  "parLEntreprise": true,
+                  "investisseurs": true
+                },
+                {
+                  "op": "revenusDIntermede",
+                  "pct": 50,
+                  "parLEntreprise": true,
+                  "investisseurs": true,
+                  "sourceVisee": {
+                    "id": "edition-annonces"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "edition-succes",
+        "min": 58,
+        "max": 60,
+        "label": "Un succès de librairie",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "19",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "alternate-event-2-58-60-on-the-enterprise-event-table",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "d8ad22f578419d2e"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "activitesDuGroupe",
+            "atLeast": 1,
+            "who": "any"
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Consacrer une Activité à la réimpression ?",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "activitesDIntermede",
+                    "delta": -1
+                  },
+                  {
+                    "op": "suiteDEvenement",
+                    "rangee": "edition-reimpression",
+                    "quand": "interludeSuivant",
+                    "duTireur": true
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
     ]
   }
 ]

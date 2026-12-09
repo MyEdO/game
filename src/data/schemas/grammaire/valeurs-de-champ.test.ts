@@ -296,6 +296,16 @@ const NOMMES = [
   'jusquALaFin',
   'cloture|aventure|durable',
   'investisseurs',
+  // `sourceInventee.jusqua`, `deLEntreprise.base` (#5481) : la borne d'une Source inventée et la base d'un prix lu sur
+  // l'Entreprise (ADE3 10 l.31 ; ADE3 17 l.37).
+  'cloture|aventure',
+  'cout|interet',
+  // `condition.pourLaProchaineAventure`, `suiteDEvenement.quand`, `tirageCommun.cible` (#5481) : l'État posé au début de
+  // la prochaine aventure, la suite jouée à l'interlude suivant, le tirage du seul héros visé (ADE3 12 l.35 ; ADE3 11 l.27 ;
+  // ADE3 18 l.31).
+  'pendant',
+  'interludeSuivant',
+  'heros',
   'held|mainHand',
   'magic',
   'maxUnits',

@@ -144,9 +144,9 @@ export function refusDActivite(s: EtatDInterlude, heroId: string, n = 1, pourLes
 }
 
 /** Les Activités que coûtent au héros `heroId` les Revenus que la période l'oblige à prendre (`revenusObliges` ; par une
- *  Source de son Entreprise sous `parLEntreprise`), au moins cher de leurs voies ; `undefined` : rien ne l'oblige, il les
- *  a pris, ou il ne le peut pas (`refusDeRevenus`). SEUL prédicat de l'obligation, lu par `refusDActivite` et par la
- *  clôture. ADE3 09 l.31, l.55 */
+ *  Source de son Entreprise sous `parLEntreprise`), au moins cher de leurs voies, ou, sous `toutes`, chacune de celles
+ *  qui lui restent ; `undefined` : rien ne l'oblige, il les a pris, ou il ne le peut pas (`refusDeRevenus`). SEUL
+ *  prédicat de l'obligation, lu par `refusDActivite` et par la clôture. ADE3 09 l.31, l.55 ; ADE3 11 l.29 */
 export function obligationDeRevenus(s: EtatDInterlude, heroId: string): number | undefined {
   const st = s.interlude?.perHero[heroId];
   const h = herosDe(s, heroId);
@@ -154,10 +154,12 @@ export function obligationDeRevenus(s: EtatDInterlude, heroId: string): number |
   const def = h && !h.dead ? activiteDuVerbe(h, 'income', catalogueDu(s)) : undefined;
   if (!st || !def || !obliges.length) return undefined;
   const parSource = obliges.some((m) => m.parLEntreprise);
-  if (parSource ? (st.sourcesDeRevenus ?? []).length > 0 : st.didRevenus) return undefined;
+  const toutes = obliges.some((m) => m.toutes);
+  if (!toutes && (parSource ? (st.sourcesDeRevenus ?? []).length > 0 : st.didRevenus)) return undefined;
   const voies: (IdDeSource | undefined)[] = parSource ? sourcesOuvertes(s, heroId).map((x) => x.id) : [undefined, ...sourcesOuvertes(s, heroId).map((x) => x.id)];
   const couts = voies.filter((id) => refusDeRevenus(s, heroId, def, id) === null).map((id) => coutDeLActivite(s, heroId, def, id));
-  return couts.length ? Math.min(...couts) : undefined;
+  if (!couts.length || (toutes && st.left <= 0)) return undefined;
+  return toutes ? st.left : Math.min(...couts);
 }
 
 /** L'Activité du catalogue de l'édition de `h` (`offertASonEdition`) que joue le verbe de résolveur `resolver` hors du
@@ -444,13 +446,14 @@ export function refusDeRevenus(s: EtatDInterlude & EtatDesEntreprises, heroId: s
 }
 
 /** Refus des Revenus de `h` par la Source `sourceId` : une Source que n'a pas l'Entreprise qu'il gère (`sourceDuHeros`),
- *  qu'un modificateur de la période interdit (`sourceInterditeDe`), qui se repose cet interlude (`sourcesOuvertes`), ou
+ *  qu'un modificateur de la période interdit (`sourceInterditeDe`, au compte des Revenus qu'il a pris par ses Sources
+ *  cet interlude), qui se repose cet interlude (`sourcesOuvertes`), ou
  *  dont aucune voie ne se tente (`testDeGain`). ADE3 06 l.40 ; ADE3 09 l.15, l.35, l.47, l.67 ; ADE3 18 l.27 ;
  *  ADE3 19 l.25 */
 function refusDeLaSource(s: EtatDInterlude & EtatDesEntreprises, h: Combatant, sourceId: IdDeSource): string | null {
   const source = sourceDuHeros(s, h.id, sourceId);
   if (!source) return t('entreprise.sourceInconnue', { name: nomDe(h) });
-  const interdite = sourceInterditeDe(modificateursDe(s, h.id), sourceId);
+  const interdite = sourceInterditeDe(modificateursDe(s, h.id), sourceId, (s.interlude?.perHero[h.id]?.sourcesDeRevenus ?? []).length);
   if (interdite) return t('entreprise.sourceInterdite', { source: source.label, event: libelleDuModificateur(interdite) });
   if (!sourcesOuvertes(s, h.id).some((x) => x.id === sourceId)) return t('entreprise.sourceEnRepos', { source: source.label });
   return testDeGain(h, catalogueDu(s), source) ? null : t('if.sansCompetenceDeGain', { name: nomDe(h) });

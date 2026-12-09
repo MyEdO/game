@@ -2341,11 +2341,13 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'detteReduite':
       case 'entrepriseRachetee':
       case 'creancierChange':
-      case 'partDuCout':
       case 'evenementDeLaSorte':
       case 'statutDeSource':
       case 'sourceInventee':
       case 'modDeGain':
+      case 'suiteDEvenement':
+      case 'suiteLevee':
+      case 'faveurRabaissee':
       case 'incidentDeBete':
       case 'sequelleDeMonte':
       case 'modificateurDuMarche':
@@ -2540,6 +2542,14 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx);
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, vivresAssures: true });
+        appliquer(o, duree);
+        break;
+      }
+      // ADE3 17 l.33
+      case 'penalitesDeStatutIgnorees': {
+        const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx);
+        target.activeEffects = target.activeEffects ?? [];
+        target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, penalitesDeStatutIgnorees: true });
         appliquer(o, duree);
         break;
       }

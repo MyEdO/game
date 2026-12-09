@@ -47,16 +47,28 @@ export interface EffetDePeriode { op: ModificateurDIntermede; jusqua: BorneDeLaP
  *  ADE3 09 l.43, l.107, l.127 */
 export interface ReleveDeStatut { source?: IdDeSource; standing: number; jusqua: BorneDeLaPeriode | 'durable' }
 
-/** Une Source de revenu inventée par l'Entreprise : ses Tests de gain et son Statut. ADE3 09 l.123 */
-export interface SourceInventee { id: IdDeSource; tests: SourceAtteinte['tests']; statut: SourceAtteinte['statut'] }
+/** Une Source de revenu inventée par l'Entreprise : ses Tests de gain, son Statut, son nom (sans lui, celui de
+ *  l'Innovation), la borne où elle meurt (sans elle, durable), et le seul héros qui la prend (sans lui, tous ses
+ *  investisseurs). ADE3 09 l.123 ; ADE3 14 l.37 ; ADE3 17 l.37 */
+export interface SourceInventee {
+  id: IdDeSource; tests: SourceAtteinte['tests']; statut: SourceAtteinte['statut']; label?: string; jusqua?: BorneDeLaPeriode; heroId?: IdDeHeros;
+}
+
+/** Une suite d'un Événement que l'Entreprise garde (`suiteDEvenement`) : la rangée de table `rangee`, jouée à
+ *  l'ouverture de l'interlude suivant pour son tireur `heroId` (`interludeSuivant`), qui tombe avec lui sous `duTireur` ;
+ *  ou après chaque tirage de la table `apres` par l'un de ses investisseurs. ADE3 11 l.27 ; ADE3 12 l.39 ; ADE3 15 l.27 ;
+ *  ADE3 16 l.29 ; ADE3 18 l.31 ; ADE3 19 l.33 */
+export type SuiteDEntreprise =
+  | { rangee: string; heroId: IdDeHeros; quand: 'interludeSuivant'; duTireur?: true }
+  | { rangee: string; apres: string };
 
 /** Une Entreprise : ce que chaque héros y a investi, en sous de cuivre, ses investisseurs étant ses clés (un apport nul
  *  compris) ; la dette qui court ; ce que ses investisseurs refusent à la clôture de l'interlude ; la Source que relève
  *  au choix chaque niveau atteint qui en relève une (`relevesChoisis[niveau]`) ; ce que ses Événements posent pour la
  *  période (`periode`) et sur le Statut de ses Sources (`relevesDeStatut`) ; les Sources que ses investisseurs ont prises
  *  à l'interlude précédent, une par Revenus pris (`dernieresPrises`) ; ses Sources inventées ; le modificateur de ses
- *  Tests de gain (`modDeGain`). ADE3 06 l.22, l.24, l.46 ; ADE3 07 l.13, l.23, l.29 ; ADE3 09 ; ADE3 12 l.19 ;
- *  ADE3 18 l.27 ; ADE3 19 l.25 */
+ *  Tests de gain (`modDeGain`) ; les suites de ses Événements (`suites`). ADE3 06 l.22, l.24, l.46 ; ADE3 07 l.13, l.23,
+ *  l.29 ; ADE3 09 ; ADE3 12 l.19 ; ADE3 18 l.27, l.31 ; ADE3 19 l.25 */
 export interface Entreprise {
   investi: Record<IdDeHeros, number>;
   dette?: DetteDEntreprise;
@@ -67,6 +79,7 @@ export interface Entreprise {
   dernieresPrises?: IdDeSource[];
   sourcesInventees?: SourceInventee[];
   modDeGain?: number;
+  suites?: SuiteDEntreprise[];
 }
 
 /** La table des intérêts manqués, lue par le compte des impayés d'une Entreprise. ADE3 07 l.27-29 */
@@ -141,18 +154,20 @@ function niveauxDe(s: EtatDesEntreprises, ref: RefDeLieu): { niveaux: readonly N
 export const niveauxEffectifs = (s: EtatDesEntreprises): Record<string, number> =>
   Object.fromEntries(etablissementsDEntreprise(s).map((ref) => [cleDuNoeud(ref), niveauxDe(s, ref).atteint]));
 
-/** Les Sources de revenu de l'Entreprise de l'établissement `ref` : celles de son niveau effectif (`sourcesAtteintes`,
- *  `niveauxDe`), puis celles qu'elle a inventées, chacune au Standing que ses relevés de Statut changent (jamais sous 0),
- *  avec le modificateur de ses Tests de gain. SEULE lecture des Sources d'une Entreprise. PUR. ADE3 06 l.40, l.46 ;
- *  ADE3 09 l.43, l.67, l.107, l.123, l.127 ; valeur maison (M28, #5481) */
-export function sourcesDeLEntreprise(s: EtatDesEntreprises, ref: RefDeLieu): SourceAtteinte[] {
+/** Les Sources de revenu de l'Entreprise de l'établissement `ref` pour le héros `heroId` : celles de son niveau effectif
+ *  (`sourcesAtteintes`, `niveauxDe`), puis celles qu'elle a inventées pour tous, et pour lui seul quand il est nommé,
+ *  chacune remplaçant la Source de même id, toutes au Standing que ses relevés de Statut changent (jamais sous 0), avec
+ *  le modificateur de ses Tests de gain. SEULE lecture des Sources d'une Entreprise. PUR. ADE3 06 l.40, l.46 ;
+ *  ADE3 09 l.43, l.67, l.107, l.123, l.127 ; ADE3 14 l.37 ; ADE3 17 l.37 ; valeur maison (M28, #5481) */
+export function sourcesDeLEntreprise(s: EtatDesEntreprises, ref: RefDeLieu, heroId?: IdDeHeros): SourceAtteinte[] {
   const { niveaux, atteint } = niveauxDe(s, ref);
   const e = entrepriseDe(s, ref);
-  const inventees = (e?.sourcesInventees ?? []).map((x): SourceAtteinte => {
+  const inventees = (e?.sourcesInventees ?? []).filter((x) => x.heroId === undefined || x.heroId === heroId).map(({ jusqua: _, heroId: __, label, ...x }): SourceAtteinte => {
     const skill = x.tests.find((test) => test.skill)?.skill;
-    return { ...x, label: t('entreprise.innovation', { competence: skill ? refLabel('skills', skill, undefined, catalogueDu(s)) : '' }) };
+    return { ...x, label: label ?? t('entreprise.innovation', { competence: skill ? refLabel('skills', skill, undefined, catalogueDu(s)) : '' }) };
   });
-  return [...sourcesAtteintes(niveaux, atteint, e?.relevesChoisis), ...inventees].map((x) => {
+  const parId = new Map([...sourcesAtteintes(niveaux, atteint, e?.relevesChoisis), ...inventees].map((x) => [x.id, x]));
+  return [...parId.values()].map((x) => {
     const delta = (e?.relevesDeStatut ?? []).filter((r) => r.source === undefined || r.source === x.id).reduce((n, r) => n + r.standing, 0);
     return { ...x, ...(delta ? { statut: { ...x.statut, standing: Math.max(0, x.statut.standing + delta) } } : {}), ...(e?.modDeGain ? { mod: e.modDeGain } : {}) };
   });
@@ -166,11 +181,24 @@ export function sourcesARelever(s: EtatDesEntreprises, ref: RefDeLieu): { source
   return niveaux[reel]?.apporte?.releveAuChoix ? { sources: sourcesAtteintes(niveaux, reel + 1, entrepriseDe(s, ref)?.relevesChoisis), niveau: reel + 1 } : undefined;
 }
 
+/** Les Sources que le niveau suivant le niveau réel de l'Entreprise de l'établissement `ref` ouvre au héros `heroId` :
+ *  celles de ce niveau (`sourcesAtteintes`) qui diffèrent des siennes (`sourcesDeLEntreprise`), par un id neuf ou un
+ *  Statut plus haut ; aucune sans niveau suivant. PUR. ADE3 17 l.37 */
+export function sourcesDuNiveauSuivant(s: EtatDesEntreprises, ref: RefDeLieu, heroId: IdDeHeros): SourceAtteinte[] {
+  const { niveaux, reel } = niveauxDe(s, ref);
+  if (reel >= niveaux.length) return [];
+  const siennes = new Map(sourcesDeLEntreprise(s, ref, heroId).map((x) => [x.id, x]));
+  return sourcesAtteintes(niveaux, reel + 1, entrepriseDe(s, ref)?.relevesChoisis).filter((x) => {
+    const sienne = siennes.get(x.id);
+    return !sienne || !statusMeets(sienne.statut, x.statut);
+  });
+}
+
 /** La Source `sourceId` de l'Entreprise du héros `heroId` (`entrepriseDuHeros`) ; `undefined` : il n'en gère aucune, ou
  *  elle n'en a pas. PUR. ADE3 09 l.47 */
 export function sourceDuHeros(s: EtatDesEntreprises, heroId: IdDeHeros, sourceId: IdDeSource | undefined): SourceAtteinte | undefined {
   const ref = sourceId === undefined ? undefined : entrepriseDuHeros(s, heroId);
-  return ref && sourcesDeLEntreprise(s, ref).find((x) => x.id === sourceId);
+  return ref && sourcesDeLEntreprise(s, ref, heroId).find((x) => x.id === sourceId);
 }
 
 /** Les Sources de l'Entreprise de l'établissement `ref` qui se reposent : celles d'un interlude sur deux (`alterne`) que
@@ -194,10 +222,11 @@ export function modificateursDeLEntreprise(s: EtatDesEntreprises, heroId: IdDeHe
 export const viseLesRevenus = (m: { parLEntreprise?: true; sourceId?: IdDeSource }, sourceId: IdDeSource | undefined): boolean =>
   !m.parLEntreprise || (sourceId !== undefined && (m.sourceId === undefined || m.sourceId === sourceId));
 
-/** Le modificateur de `mods` qui interdit les Revenus par la Source `sourceId` de l'Entreprise ; `undefined` : aucun.
- *  ADE3 09 l.15, l.35, l.67 */
-export const sourceInterditeDe = (mods: readonly ModificateurDIntermede[], sourceId: IdDeSource): ModificateurDIntermede | undefined =>
-  mods.find((m) => m.op === 'revenusInterdits' && m.parLEntreprise && viseLesRevenus(m, sourceId));
+/** Le modificateur de `mods` qui interdit les Revenus par la Source `sourceId` de l'Entreprise à qui en a pris `prises`
+ *  par ses Sources cet interlude (`uneFois` : après le premier) ; `undefined` : aucun. ADE3 09 l.15, l.35, l.67 ;
+ *  ADE3 12 l.39 */
+export const sourceInterditeDe = (mods: readonly ModificateurDIntermede[], sourceId: IdDeSource, prises = 0): ModificateurDIntermede | undefined =>
+  mods.find((m) => m.op === 'revenusInterdits' && m.parLEntreprise && viseLesRevenus(m, sourceId) && (!m.uneFois || prises >= 1));
 
 /** Les Sources de l'Entreprise du héros `heroId` qui servent maintenant : ni au repos (`sourcesEnRepos`), ni interdites par
  *  la période de l'Entreprise (`sourceInterditeDe`) ; aucune s'il n'en gère pas. PUR. ADE3 09 l.15, l.35, l.47, l.67 ;
@@ -207,7 +236,7 @@ export function sourcesOuvertes(s: EtatDesEntreprises, heroId: IdDeHeros): Sourc
   if (!ref) return [];
   const repos = sourcesEnRepos(s, ref);
   const effets = modificateursDeLEntreprise(s, heroId);
-  return sourcesDeLEntreprise(s, ref).filter((x) => !repos.includes(x.id) && !sourceInterditeDe(effets, x.id));
+  return sourcesDeLEntreprise(s, ref, heroId).filter((x) => !repos.includes(x.id) && !sourceInterditeDe(effets, x.id));
 }
 
 /** La Source de l'Entreprise de l'établissement `ref` que ses investisseurs ont le plus prise à l'interlude précédent
@@ -235,9 +264,31 @@ export function interetDu(s: EtatDesEntreprises, ref: RefDeLieu): number {
   const e = entrepriseDe(s, ref);
   const dette = e?.dette;
   if (!dette || (e.periode ?? []).some((x) => x.op.op === 'interetOffert')) return 0;
-  const { niveaux, reel } = niveauxDe(s, ref);
-  return (niveaux[Math.max(1, reel) - 1]?.credit?.interet ?? 0) * (dette.majoration ?? 1) * (dette.facteur ?? 1);
+  return interetDuNiveau(s, ref) * (dette.majoration ?? 1);
 }
+
+/** L'intérêt du niveau de l'Entreprise de l'établissement `ref`, en sous de cuivre : celui de son niveau réel, au moins du
+ *  premier, multiplié par le facteur de sa dette, dû ou non. SEULE lecture de l'intérêt d'un niveau. PUR. ADE3 06 l.36 ;
+ *  ADE3 09 l.11, l.23, l.115 ; ADE3 10 l.31 ; ADE3 17 l.33 ; valeur maison (M30, #5481) */
+export function interetDuNiveau(s: EtatDesEntreprises, ref: RefDeLieu): number {
+  const { niveaux, reel } = niveauxDe(s, ref);
+  return (niveaux[Math.max(1, reel) - 1]?.credit?.interet ?? 0) * (entrepriseDe(s, ref)?.dette?.facteur ?? 1);
+}
+
+/** Le montant, en sous de cuivre, que vaut `pct` pour cent de la base `base` de l'Entreprise du héros `heroId`
+ *  (`entrepriseDuHeros`) : son coût de référence (`coutDeReference`) ou l'intérêt de son niveau (`interetDuNiveau`),
+ *  arrondi au supérieur ; 0 s'il n'en gère pas. PUR. ADE3 09 l.39 ; ADE3 10 l.31 ; ADE3 17 l.33 */
+export function montantDeLEntreprise(s: EtatDesEntreprises, heroId: IdDeHeros, { base, pct }: { base: 'cout' | 'interet'; pct: number }): number {
+  const ref = entrepriseDuHeros(s, heroId);
+  if (!ref) return 0;
+  return Math.ceil(((base === 'cout' ? coutDeReference(s, ref) : interetDuNiveau(s, ref)) * pct) / 100);
+}
+
+/** Le pourcentage cumulé des Revenus de la période que l'Entreprise du héros `heroId` pose sur ceux pris par sa Source
+ *  `sourceId` (`revenusDIntermede` de `Entreprise.periode`, `viseLesRevenus`), hors interlude compris : ce que vaut le
+ *  travail par elle. PUR. ADE3 06 l.40 ; ADE3 09 l.35 ; ADE3 18 l.31 */
+export const pctDeLaPeriode = (s: EtatDesEntreprises, heroId: IdDeHeros, sourceId: IdDeSource): number =>
+  modificateursDeLEntreprise(s, heroId).reduce((n, m) => n + (m.op === 'revenusDIntermede' && viseLesRevenus(m, sourceId) ? (m.pct ?? 0) : 0), 0);
 
 /** Le coût de référence de l'Entreprise de l'établissement `ref`, en sous de cuivre : le plus haut du coût de fondation et
  *  du coût de son dernier niveau réel. PUR. ADE3 09 l.39, l.131, l.139 */
@@ -350,9 +401,25 @@ export const entrepriseAvecEffet = (e: Entreprise, effet: EffetDePeriode): Entre
 export const entrepriseAvecReleve = (e: Entreprise, releve: ReleveDeStatut): Entreprise =>
   ({ ...e, relevesDeStatut: [...(e.relevesDeStatut ?? []), releve] });
 
-/** L'Entreprise `e` qui invente la Source `source`. PUR. ADE3 09 l.123 */
+/** L'Entreprise `e` qui invente la Source `source`. PUR. ADE3 09 l.123 ; ADE3 14 l.37 ; ADE3 17 l.37 */
 export const entrepriseInnovante = (e: Entreprise, source: SourceInventee): Entreprise =>
   ({ ...e, sourcesInventees: [...(e.sourcesInventees ?? []), source] });
+
+/** La suite `suite` est-elle celle de `x` : même rangée, même déclencheur ? PUR. */
+const memeSuite = (x: SuiteDEntreprise, suite: SuiteDEntreprise): boolean =>
+  x.rangee === suite.rangee && ('apres' in x ? 'apres' in suite && x.apres === suite.apres : 'quand' in suite);
+
+/** L'Entreprise `e` qui garde la suite `suite`, sauf si elle la garde déjà (même rangée, même déclencheur). PUR.
+ *  ADE3 18 l.31 */
+export const entrepriseAvecSuite = (e: Entreprise, suite: SuiteDEntreprise): Entreprise =>
+  ((e.suites ?? []).some((x) => memeSuite(x, suite)) ? e : { ...e, suites: [...(e.suites ?? []), suite] });
+
+/** L'Entreprise `e` sans les suites que `retiree` désigne. PUR. ADE3 18 l.31 */
+export function entrepriseSansSuites(e: Entreprise, retiree: (x: SuiteDEntreprise) => boolean): Entreprise {
+  const { suites, ...sans } = e;
+  const restent = (suites ?? []).filter((x) => !retiree(x));
+  return restent.length ? { ...sans, suites: restent } : sans;
+}
 
 /** L'Entreprise `e` dont les Tests de gain prennent le modificateur `mod`, posé et non cumulé. PUR. ADE3 09 l.67 ; valeur
  *  maison (M28, #5481) */
@@ -369,13 +436,14 @@ export function entreprisesALaCloture(s: EtatDesEntreprises, prises: Readonly<Re
   })) };
 }
 
-/** `es` où meurt ce que les Événements ont posé jusqu'à la borne `borne` : effets de période et relevés de Statut. SEULE
- *  purge des Entreprises. PUR. ADE3 09 l.15, l.35, l.107 */
+/** `es` où meurt ce que les Événements ont posé jusqu'à la borne `borne` : effets de période, relevés de Statut et Sources
+ *  inventées. SEULE purge des Entreprises. PUR. ADE3 09 l.15, l.35, l.107 ; ADE3 14 l.37 ; ADE3 17 l.37 */
 export function entreprisesPurgees(es: Jeu['entreprises'], borne: BorneDeLaPeriode): Jeu['entreprises'] {
   return Object.fromEntries(Object.entries(es).map(([cle, e]) => {
-    const { periode, relevesDeStatut, ...sans } = e;
+    const { periode, relevesDeStatut, sourcesInventees, ...sans } = e;
     const effets = (periode ?? []).filter((x) => x.jusqua !== borne);
     const releves = (relevesDeStatut ?? []).filter((x) => x.jusqua !== borne);
-    return [cle, { ...sans, ...(effets.length ? { periode: effets } : {}), ...(releves.length ? { relevesDeStatut: releves } : {}) }];
+    const inventees = (sourcesInventees ?? []).filter((x) => x.jusqua !== borne);
+    return [cle, { ...sans, ...(effets.length ? { periode: effets } : {}), ...(releves.length ? { relevesDeStatut: releves } : {}), ...(inventees.length ? { sourcesInventees: inventees } : {}) }];
   }));
 }

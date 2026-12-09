@@ -54,7 +54,7 @@ import { gelerLaConstante } from '../lib/gelerProfond';
 import { estObjet } from '../lib/objet.mjs';
 import { unitesDuTrapping } from './items';
 import {
-  attitudeEnvers, factionsPresentes, memeTenant, niveauDeLEntrepriseGeree, tenantDe, tenuParLeGroupe, tenantDesigne, type CarteTenue, type MondeEnLecture,
+  attitudeEnvers, factionsPresentes, memeTenant, entrepriseGeree, tenantDe, tenuParLeGroupe, tenantDesigne, type CarteTenue, type MondeEnLecture,
 } from './factions';
 import { croissanceDuLieu, etablissementsBatis, ravitaillementDuLieu, structuresVacantes } from './croissances';
 import { faveursDuesDe } from './favor';
@@ -205,6 +205,9 @@ export interface ConditionCtx {
   /** Budget d'Activités NET de chaque participant de l'intermède ouvert, par id de héros — lu par la Condition
    *  `activitesDuGroupe`. Absent hors intermède. */
   activites?: Readonly<Record<string, number>>;
+  /** Les participants de l'intermède ouvert qui y doivent un devoir, par id de héros — lu par la Condition
+   *  `devoirDIntermede`. Absent hors intermède. LDB 23 l.54-56 */
+  devoirs?: Readonly<Record<string, true>>;
   /** La compagnie pour les Conditions qui la déclarent. MyEdO/game#5251 */
   compagnie?: { porteurs: NonNullable<ConditionCtx['party']>; bourse: Purse };
   /** ÉTATS DE CAMPAGNE posés (`GameState.etats` : id d'état → id de héros ou de valeur) — lus par la
@@ -389,9 +392,10 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     }
     case 'gereUneEntreprise': {
       const heros = (ctx.party ?? []).flatMap((m) => (m.id === undefined || m.dead ? [] : [m.id]));
-      const niveau = ctx.monde && niveauDeLEntrepriseGeree(ctx.monde, heros);
-      return niveau !== undefined && (!cond.expansee || niveau >= 2);
+      const geree = ctx.monde && entrepriseGeree(ctx.monde, heros);
+      return geree !== undefined && (!cond.expansee || geree.niveau >= 2) && (!cond.sorte || geree.sorte === cond.sorte.id);
     }
+    case 'devoirDIntermede': return (ctx.party ?? []).some((m) => m.id !== undefined && !m.dead && ctx.devoirs?.[m.id] === true);
     case 'blocus': {
       const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);
       return !!lieu && ctx.monde!.blocus[lieu.id] === true;
@@ -487,8 +491,8 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
 
 /** Construit le contexte d'évaluation depuis l'état de jeu (drapeaux/horloge/groupe/bourse) — source
  *  UNIQUE pour que tous les sites (triggers, `si`, choix de dialogue) lisent le MÊME état. */
-export function conditionCtx(s: { flags: Record<string, boolean>; gameTime: number; party?: ConditionCtx['party']; money?: Purse; etats?: Record<string, string>; activites?: Readonly<Record<string, number>> }): ConditionCtx {
-  return { flags: s.flags, gameTime: s.gameTime, party: s.party, money: s.money, etats: s.etats, ...(s.activites !== undefined ? { activites: s.activites } : {}) };
+export function conditionCtx(s: { flags: Record<string, boolean>; gameTime: number; party?: ConditionCtx['party']; money?: Purse; etats?: Record<string, string>; activites?: Readonly<Record<string, number>>; devoirs?: Readonly<Record<string, true>> }): ConditionCtx {
+  return { flags: s.flags, gameTime: s.gameTime, party: s.party, money: s.money, etats: s.etats, ...(s.activites !== undefined ? { activites: s.activites } : {}), ...(s.devoirs !== undefined ? { devoirs: s.devoirs } : {}) };
 }
 
 /** Spécification d'un jet de compétence/caractéristique différé (→ modale) : la sortie de `flowTestSchema`

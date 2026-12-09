@@ -12,7 +12,7 @@ import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { Get, Set } from './flowTypes';
 import { rule } from '../engine/policy';
-import { favorRequiredActivities, type Favor, type FavorLevel, type SensDeFaveur } from '../engine/favor';
+import { favorRequiredActivities, NIVEAUX_DE_FAVEUR, type Favor, type FavorLevel, type SensDeFaveur } from '../engine/favor';
 import { t } from '../i18n';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import { refusDeRompreUneFaveur, refuseSi } from './verrousDeFiche';
@@ -25,6 +25,7 @@ import { nomDe, nomOuAbsence } from '../engine/nom';
 import { ecrireAuLieu } from './etatsDesLieux';
 import { lieuDuGroupe, nomDuLieu } from './worldMap';
 import type { Jeu } from './etat';
+import { garanti } from '../lib/garanti';
 
 /** Crée une Faveur — primitive de création UNIQUE (contrepartie d'Activité/événement du Tableau,
  *  ou Effet d'éditeur `grantFavor`), contractée au lieu où se tient le groupe (`lieu`). Lustria 87 l.83 */
@@ -35,6 +36,11 @@ export function grantFavor(get: Get, set: Set, heroId: string, level: FavorLevel
   const h = get().party.find((x) => x.id === heroId);
   get().ecrireAuJournal(ligneDeTexte(t(sens === 'due' ? 'favor.granted' : 'favor.acquise', { name: nomOuAbsence(h, 'heros', heroId), level, owedTo })));
   return favor;
+}
+
+/** La Faveur `favorId` changée de `patch` (progression ou niveau) : POINT UNIQUE d'écriture d'une Faveur en place. */
+function changerLaFaveur(get: Get, set: Set, favorId: string, patch: Partial<Pick<Favor, 'progress' | 'level'>>): void {
+  set({ favors: (get().favors ?? []).map((f) => (f.id === favorId ? { ...f, ...patch } : f)) });
 }
 
 /** « Acquitter une Faveur » (l.147/149 ; CRB 048 l.202-204) : consomme UNE Activité d'interlude du héros (celle de son
@@ -51,7 +57,7 @@ export function settleFavorActivity(get: Get, set: Set, heroId: string, favorId:
   const progress = favor.progress + 1;
   depenserDesActivites(get, set, heroId, activiteDuVerbe(h, 'rachatDeFaveur'), { favorProgress: [...(st.favorProgress ?? []), favorId] });
   if (progress >= required) return void get().ecrireAuJournal(acquitterLaFaveur(get, set, favor));
-  set({ favors: (get().favors ?? []).map((f) => (f.id === favorId ? { ...f, progress } : f)) });
+  changerLaFaveur(get, set, favorId, { progress });
   get().ecrireAuJournal(ligneDeTexte(t('favor.progressed', { name: nomDe(h), level: favor.level, owedTo: favor.owedTo, progress, required })));
 }
 
@@ -62,6 +68,17 @@ export function acquitterLaFaveur(get: Get, set: Set, favor: Favor): EntreeDuJou
   retirerLaFaveur(get, set, favor.id);
   const h = get().party.find((x) => x.id === favor.heroId);
   return { sorte: 'faveurAcquittee', nom: nomOuAbsence(h, 'heros', favor.heroId), level: favor.level, owedTo: dataLabel(favor.owedTo) };
+}
+
+/** Rabaisse la Faveur `favorId` d'un niveau : une Mineure, ou une Faveur dont la progression atteint le seuil de son
+ *  nouveau niveau, est acquittée (`acquitterLaFaveur`). Rend l'entrée du journal qui le dit. ADE3 16 l.31 */
+export function rabaisserLaFaveur(get: Get, set: Set, favorId: string): EntreeDuJournal {
+  const favor = garanti((get().favors ?? []).find((f) => f.id === favorId), favorId, 'Faveur à rabaisser');
+  const level = NIVEAUX_DE_FAVEUR[NIVEAUX_DE_FAVEUR.indexOf(favor.level) - 1];
+  const requis = level && favorRequiredActivities(level);
+  if (!level || (requis != null && favor.progress >= requis)) return acquitterLaFaveur(get, set, favor);
+  changerLaFaveur(get, set, favorId, { level });
+  return ligneDeTexte(t('favor.rabaissee', { name: nomOuAbsence(get().party.find((x) => x.id === favor.heroId), 'heros', favor.heroId), level, owedTo: favor.owedTo }));
 }
 
 /** Retire la Faveur `favorId` des Faveurs de la partie : acquittée (`acquitterLaFaveur`) ou rompue (`breakFavor`). */

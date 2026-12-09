@@ -45,6 +45,7 @@ import { BUTS_DE_CAMPAGNE } from '../../engine/journal';
 import { fautesDImbrication } from '../../data/schemas/defs-scenes/worldmap';
 import { decalageMeteoSchema } from '../../data/schemas/grammaire/region';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { rangeesNommees } from '../../data/schemas/catalogue/effectTables';
 import { effectTableDie } from '../../data/schemas/catalogue/effectTables';
 import { facesDuDe } from '../../engine/tables';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -312,8 +313,9 @@ function etatsParLieuRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
 /** Une Entreprise (`EtatDeJeu.entreprises`) à la frontière de la save : ce que chaque héros y a investi, sa dette (sa
  *  majoration, son facteur, son niveau suspendu), le refus de l'intérêt ou de la dette, la Source que relève au choix
  *  chaque niveau (clé : le niveau), ce que ses Événements posent pour la période et sur le Statut de ses Sources, les
- *  Sources prises à l'interlude précédent, ses Sources inventées et le modificateur de ses Tests de gain.
- *  ADE3 06 l.22-24, l.46 ; ADE3 07 l.13, l.23, l.27, l.29 ; ADE3 09 ; ADE3 18 l.27 */
+ *  Sources prises à l'interlude précédent, ses Sources inventées (leur nom, leur borne, le héros à qui elles sont
+ *  ouvertes), le modificateur de ses Tests de gain et les suites de ses Événements.
+ *  ADE3 06 l.22-24, l.46 ; ADE3 07 l.13, l.23, l.27, l.29 ; ADE3 09 ; ADE3 14 l.37 ; ADE3 17 l.37 ; ADE3 18 l.27, l.31 */
 const entrepriseSchema = z.strictObject({
   investi: z.record(z.string().min(1), z.int().nonnegative()),
   dette: z.strictObject({
@@ -326,10 +328,22 @@ const entrepriseSchema = z.strictObject({
   relevesDeStatut: z.array(z.strictObject({ source: z.string().min(1).optional(), standing: z.int().refine((n) => n !== 0), jusqua: z.enum(['cloture', 'aventure', 'durable']) })).min(1).optional(),
   dernieresPrises: z.array(z.string().min(1)).min(1).optional(),
   sourcesInventees: z.array(z.strictObject({
-    id: z.string().min(1), tests: z.array(z.strictObject({ skill: z.strictObject({ id: z.string().min(1), spec: z.string().min(1).optional() }) })).min(1), statut: statutSchema,
+    id: z.string().min(1), tests: z.array(z.strictObject({ skill: z.strictObject({ id: z.string().min(1), spec: z.string().min(1).optional() }) })).min(1), statut: statutSchema, label: z.string().min(1).optional(),
+    jusqua: z.enum(['cloture', 'aventure']).optional(), heroId: z.string().min(1).optional(),
   })).min(1).optional(),
   modDeGain: z.int().optional(),
+  suites: z.array(z.union([
+    z.strictObject({ rangee: z.string().min(1), heroId: z.string().min(1), quand: z.literal('interludeSuivant'), duTireur: z.literal(true).optional() }),
+    z.strictObject({ rangee: z.string().min(1), apres: z.string().min(1) }),
+  ])).min(1).optional(),
 });
+
+/** L'Entreprise `e` porte-t-elle une suite dont la rangée n'est d'aucune table du catalogue, dont la table `apres` n'y est
+ *  pas, ou dont le tireur, comme celui d'une Source inventée, n'est pas son investisseur ? ADE3 17 l.37 ; ADE3 18 l.31 */
+const suitesRefusees = (e: z.output<typeof entrepriseSchema>, cat: Catalogue): boolean =>
+  (e.suites ?? []).some((x) => !rangeesNommees(cat).some((r) => r.rangee.id === x.rangee)
+    || ('apres' in x ? !entreeDe('effectTables', x.apres, cat) : !(x.heroId in e.investi)))
+  || (e.sourcesInventees ?? []).some((x) => x.heroId !== undefined && !(x.heroId in e.investi));
 
 /** Les Entreprises de `data` sont-elles refusées : une clé qui ne désigne aucun établissement de la carte de l'état dont la
  *  sorte porte un crédit, ou une Entreprise refusée par sa porte (`entrepriseSchema`) ? ADE3 06 l.24 */
@@ -337,7 +351,10 @@ function entreprisesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   const aCredit = new Set((data.worldMap?.places ?? []).flatMap((p) => (p.services ?? [])
     .filter((sv) => entreeDe('lieuxServices', sv.kind.id, cat)?.niveaux?.some((n) => n.credit))
     .map((sv) => cleDuNoeud({ lieu: p.id, etablissement: sv.id }))));
-  return Object.entries(data.entreprises ?? {}).some(([cle, e]) => !aCredit.has(cle) || !entrepriseSchema.safeParse(e).success);
+  return Object.entries(data.entreprises ?? {}).some(([cle, e]) => {
+    const lue = entrepriseSchema.safeParse(e);
+    return !aCredit.has(cle) || !lue.success || suitesRefusees(lue.data, cat);
+  });
 }
 
 /** L'Entreprise de départ d'un combattant (`Combatant.entrepriseDeDepart`) à la frontière de la save. ADE3 06 l.20, l.24 */

@@ -8992,36 +8992,57 @@
         },
         "ops": [],
         "consequence": {
-          "kind": "choix",
-          "invite": "Assister les contrôleurs (une Activité), plutôt que payer 10 % du coût de l’Entreprise ?",
-          "oui": {
+          "kind": "si",
+          "condition": {
+            "kind": "gereUneEntreprise",
+            "sorte": {
+              "id": "entreprise-bande"
+            }
+          },
+          "alors": {
             "kind": "effet",
             "effet": {
               "type": "ops",
               "on": "heros",
               "ops": [
                 {
-                  "op": "activitesDIntermede",
-                  "delta": -1
+                  "op": "evenementDeLaSorte",
+                  "rang": 1
                 }
               ]
             }
           },
-          "non": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "heros",
-              "ops": [
-                {
-                  "op": "partDuCout",
+          "sinon": {
+            "kind": "choix",
+            "invite": "Payer aux contrôleurs 10 % du coût de l’Entreprise, plutôt que leur consacrer une Activité ?",
+            "prix": {
+              "montant": {
+                "deLEntreprise": {
+                  "base": "cout",
                   "pct": 10
                 }
-              ]
+              },
+              "payeur": "heros"
+            },
+            "oui": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "non": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "activitesDIntermede",
+                    "delta": -1
+                  }
+                ]
+              }
             }
           }
-        },
-        "maison": "Les redoutables contrôleurs (M29, #5481) : le héros dont la bourse ne couvre pas l’amende y consacre une Activité"
+        }
       },
       {
         "id": "entreprise-gimme-a-discount",
@@ -9082,11 +9103,41 @@
             }
           ]
         },
-        "ops": [
-          {
-            "op": "revenusInterdits"
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "gereUneEntreprise",
+            "sorte": {
+              "id": "entreprise-bande"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "evenementDeLaSorte",
+                  "rang": 1
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "revenusInterdits"
+                }
+              ]
+            }
           }
-        ]
+        }
       },
       {
         "id": "entreprise-conservative-investments",
@@ -9471,15 +9522,45 @@
             }
           ]
         },
-        "ops": [
-          {
-            "op": "activiteOfferte",
-            "activites": [
-              "developper-son-entreprise"
-            ],
-            "malgreLaDette": true
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "gereUneEntreprise",
+            "sorte": {
+              "id": "entreprise-bande"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "evenementDeLaSorte",
+                  "rang": 1
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "activiteOfferte",
+                  "activites": [
+                    "developper-son-entreprise"
+                  ],
+                  "malgreLaDette": true
+                }
+              ]
+            }
           }
-        ]
+        }
       },
       {
         "id": "entreprise-desperate-customer",
@@ -9708,9 +9789,68 @@
         },
         "ops": [],
         "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "gereUneEntreprise",
+            "sorte": {
+              "id": "entreprise-bande"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "evenementDeLaSorte",
+                  "rang": 1
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "choix",
+            "invite": "Accepter l’offre de rachat de l’Entreprise ?",
+            "unanime": "investisseurs",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "entrepriseRachetee"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "maison": "Offre de rachat (M26, #5481) : le double du coût le plus haut se partage entre les investisseurs vivants au prorata de leur investissement, à parts égales s’ils n’ont rien investi"
+      }
+    ]
+  },
+  {
+    "id": "suites-des-evenements-d-entreprise",
+    "type": "tables",
+    "kind": "parValeur",
+    "label": "Suites des Événements d’Entreprise",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 14,
+      "note": "ADE3 11 l.27 ; ADE3 12 l.39 ; ADE3 15 l.27 ; ADE3 16 l.29 ; ADE3 18 l.31 ; ADE3 19 l.33"
+    },
+    "entries": [
+      {
+        "id": "atelier-nouvel-approvisionnement",
+        "min": 1,
+        "max": 1,
+        "label": "Un nouvel approvisionnement",
+        "ops": [],
+        "consequence": {
           "kind": "choix",
-          "invite": "Accepter l’offre de rachat de l’Entreprise ?",
-          "unanime": "investisseurs",
+          "invite": "Avez-vous trouvé une nouvelle source d’approvisionnement pendant l’aventure ?",
           "oui": {
             "kind": "effet",
             "effet": {
@@ -9718,13 +9858,159 @@
               "on": "heros",
               "ops": [
                 {
-                  "op": "entrepriseRachetee"
+                  "op": "revenusDIntermede",
+                  "pct": 100,
+                  "parLEntreprise": true,
+                  "investisseurs": true
                 }
               ]
             }
           }
         },
-        "maison": "Offre de rachat (M26, #5481) : le double du coût le plus haut se partage entre les investisseurs vivants au prorata de leur investissement, à parts égales s’ils n’ont rien investi"
+        "maison": "Un nouvel approvisionnement : le fait d’aventure dont dépend l’Événement est un choix du tireur, posé à l’ouverture de l’interlude suivant (M31, #5481)"
+      },
+      {
+        "id": "bande-se-faire-oublier",
+        "min": 2,
+        "max": 2,
+        "label": "Se faire oublier",
+        "ops": [
+          {
+            "op": "revenusInterdits",
+            "parLEntreprise": true
+          }
+        ]
+      },
+      {
+        "id": "taverne-fournisseur",
+        "min": 3,
+        "max": 3,
+        "label": "Un fournisseur plus abordable",
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Avez-vous trouvé un fournisseur plus abordable pendant l’aventure ?",
+          "oui": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "non": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "statutDeSource",
+                  "standing": -1,
+                  "sourceVisee": {
+                    "id": "taverne-boire-et-manger"
+                  },
+                  "jusqua": "durable"
+                }
+              ]
+            }
+          }
+        },
+        "maison": "Un fournisseur plus abordable : le fait d’aventure dont dépend l’Événement est un choix du tireur, posé à l’ouverture de l’interlude suivant (M31, #5481) ; le Statut de la Source qui sert à boire et à manger baisse de 1 au Standing, durablement (M33, #5481)"
+      },
+      {
+        "id": "etal-demande-accumulee",
+        "min": 4,
+        "max": 4,
+        "label": "La demande accumulée",
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": 50,
+            "parLEntreprise": true,
+            "investisseurs": true
+          }
+        ]
+      },
+      {
+        "id": "troupe-mecene",
+        "min": 5,
+        "max": 5,
+        "label": "Le mécène de la Troupe",
+        "ops": [
+          {
+            "op": "tirageCommun",
+            "table": {
+              "id": "mecene-de-la-troupe"
+            },
+            "cible": "heros"
+          }
+        ]
+      },
+      {
+        "id": "edition-reimpression",
+        "min": 6,
+        "max": 6,
+        "label": "La réimpression",
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": 100,
+            "parLEntreprise": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mecene-de-la-troupe",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Le mécène de la Troupe",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 28,
+      "note": "ADE3 18 l.31"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "id": "mecene-perdu",
+        "min": 1,
+        "max": 2,
+        "label": "Le mécène se lasse",
+        "ops": [
+          {
+            "op": "suiteLevee"
+          }
+        ]
+      },
+      {
+        "id": "mecene-attentif",
+        "min": 3,
+        "max": 7,
+        "label": "Le mécène reste attentif",
+        "ops": []
+      },
+      {
+        "id": "mecene-genereux",
+        "min": 8,
+        "max": 10,
+        "label": "Le mécène se montre généreux",
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": 100,
+            "parLEntreprise": true,
+            "investisseurs": true,
+            "pourLaProchaineAventure": "jusquALaFin"
+          },
+          {
+            "op": "faveurAcquise",
+            "level": "mineure",
+            "sens": "due"
+          }
+        ],
+        "maison": "Le mécène se montre généreux : la faveur que demande le mécène est une Faveur Mineure due par le tireur (M32, #5481)"
       }
     ]
   }
