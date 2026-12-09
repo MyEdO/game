@@ -13,8 +13,8 @@
  * case que ce modèle rogne s'y tient au centre de son emprise libre (`stationsDuNavire`, #3767).
  */
 import type { NavalTraitRef } from '../engine/types';
-import { aLEchelleDesPonts, rectangleDesPonts, rectangleDesPontsPoses } from '../data/schemas/catalogue/poseDesPonts';
-import { entreeDe, entreeDeLaCollection, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { aLEchelleDesPonts, estUnNavireAPonts, rectangleDesPonts, rectangleDesPontsPoses } from '../data/schemas/catalogue/poseDesPonts';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDu } from '../engine/catalogueDu';
 import { idDEntiteNeuf, type IdsDesAutresScenes } from './monde/idsDEntites';
@@ -34,54 +34,32 @@ import { ficheDEntite } from './monde/sceneNpc';
 import { memoByRefDeps } from './monde/sceneMemo';
 import { addEntity, addLayer, paintHeight, paintTiles, patchWall, setEdgeWall } from './sceneEdit';
 import { buildScene, type MapSpec } from './mapSpec';
-import { planDeLaCaraque } from './planDeLaCaraque';
-import { planDeLaBarge } from './planDeLaBarge';
+import { pontsDeLaFiche } from './pontsDeLaFiche';
 
-/** Ce qu'une Amélioration ajoute aux ponts d'un type de navire. */
-export type ApportAuxPonts = Pick<MapSpec, 'terrainRects' | 'relief' | 'elevate' | 'walls' | 'entities'>;
-
-/** Les ponts d'un type de navire (leur `id` est celui du véhicule), et ce que chacune de ses Améliorations (id de
- *  `naval-traits`) y ajoute. */
-interface PlanDeNavire {
-  ponts: MapSpec;
-  ameliorations: Readonly<Record<string, ApportAuxPonts>>;
-}
-
-const PLANS_DE_NAVIRE: readonly { id: string; compiler: (cat: Catalogue) => PlanDeNavire }[] = [
-  { id: 'caraque', compiler: planDeLaCaraque },
-  { id: 'barge-fluviale', compiler: (cat) => ({ ponts: planDeLaBarge(cat), ameliorations: {} }) },
-];
-
-const planDe = (ref: string, cat: Catalogue) => entreeDeLaCollection(PLANS_DE_NAVIRE, ref, cat);
-
-/** Les types de navire qui se posent par leurs ponts, chacun l'id de son véhicule et son nom. */
+/** Les types de navire qui se posent par leurs ponts (`estUnNavireAPonts`), chacun l'id de son véhicule et son nom, dans
+ *  l'ordre du dataset. */
 export function typesDeNavire(cat: Catalogue): readonly { id: string; label: string }[] {
-  return PLANS_DE_NAVIRE.flatMap(({ id }) => {
-    const fiche = entreeDe('vehicles', id, cat);
-    return fiche?.ponts ? [{ id, label: fiche.label }] : [];
-  });
+  return collectionDuCatalogue('vehicles', cat).flatMap(({ id, label }) => (estUnNavireAPonts(id, cat) ? [{ id, label }] : []));
 }
 
 /** Les caps où un navire se pose par ses ponts : les cardinaux (`poseDe`). */
 export const CAPS_DES_PONTS: readonly Dir4[] = DIR4_ORDER;
 
-/** Les ponts du type `ref` avec ce qu'y ajoutent les Améliorations `upgrades` ; une Amélioration qui ne change
- *  rien à bord (Bélier, Lissage…) n'y ajoute rien. */
+/** Les ponts du type `ref` avec ce qu'y ajoutent les Améliorations `upgrades` (`pontsDeLaFiche`) ; une Amélioration qui
+ *  ne change rien à bord (Bélier, Lissage…) n'y ajoute rien. */
 export function pontsDuNavire(ref: string, upgrades: readonly NavalTraitRef[], cat: Catalogue = catalogueDuProcessus()): MapSpec {
-  const plan = garanti(planDe(ref, cat), ref, 'plan de navire').compiler(cat);
+  const { plan, apportDe } = pontsDeLaFiche(ref, cat);
   return upgrades.reduce<MapSpec>((ponts, { id }) => {
-    garanti(entreeDe('navalTraits', id, cat), id, 'Amélioration de navire');
-    const apport = plan.ameliorations[id];
+    const apport = apportDe(id);
     if (!apport) return ponts;
     return {
       ...ponts,
-      terrainRects: [...(ponts.terrainRects ?? []), ...(apport.terrainRects ?? [])],
       relief: [...(ponts.relief ?? []), ...(apport.relief ?? [])],
       elevate: { ...ponts.elevate, ...apport.elevate },
       walls: [...(ponts.walls ?? []), ...(apport.walls ?? [])],
       entities: [...(ponts.entities ?? []), ...(apport.entities ?? [])],
     };
-  }, plan.ponts);
+  }, plan);
 }
 
 /** Quarts de tour horaires du plan vers l'hôte, par cap. */
@@ -115,7 +93,7 @@ interface PoseDeNavire extends NonNullable<ReturnType<typeof rectangleDesPonts>>
 /** La pose effective d'un navire à ponts, contenue dans la carte. */
 function poseDe(scene: Pick<Scene, 'metresPerTile' | 'dimensions'>, ent: SceneEntity, cat: Catalogue): PoseDeNavire | null {
   const ref = ent.kind === 'personnage' ? ent.vehicule?.id : undefined;
-  if (ref === undefined || !planDe(ref, cat)) return null;
+  if (ref === undefined || !estUnNavireAPonts(ref, cat)) return null;
   const rectangle = rectangleDesPontsPoses(scene, ent, cat);
   return rectangle && { ...rectangle, id: ent.id, ref, upgrades: ent.upgrades ?? [], z: ent.z ?? 0 };
 }

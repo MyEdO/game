@@ -5,6 +5,7 @@ import { document } from '../grammaire/document';
 import { passifsDe } from '../grammaire/mecanique';
 import { refs } from '../grammaire/ref';
 import { deckCoverSchema, dureeEnJoursSchema, enumNomme, maisonSchema } from '../grammaire/valeurs';
+import { MOTS_DES_PONTS } from '../grammaire/carte-ascii';
 
 export const file = 'naval-traits.json';
 export const famille = 'entite';
@@ -40,6 +41,10 @@ const installBaremeSchema = z.union([
   nommerNoeud(z.literal('modele'), { label: 'ceux du modèle embarqué' }),
 ]);
 
+/** Les mots des ponts (`MOTS_DES_PONTS`) qu'une Amélioration peut ouvrir : tous sauf l'échelle. */
+type MotOuvrable = Exclude<keyof typeof MOTS_DES_PONTS, 'echelle'>;
+const motOuvrableSchema = z.enum(Object.keys(MOTS_DES_PONTS).filter((mot) => mot !== 'echelle') as [MotOuvrable, ...MotOuvrable[]]);
+
 const navalInstallSchema = nommerChamps(z.strictObject({
   milieu: enumNomme({ maritime: 'Maritime', fluvial: 'Fluvial' }).optional(),
   installation: installBaremeSchema,
@@ -74,6 +79,8 @@ const doc = document(
     deckCover: deckCoverSchema.optional(),
     /** MSRC 12 l.66 */
     navTestMod: z.number().optional(),
+    /** MDG 12 l.364 */
+    ouvreLeMot: motOuvrableSchema.optional(),
   },
   {
     kind: { label: 'Nature', hint: 'Trait naval ou Amélioration installable' },
@@ -88,6 +95,10 @@ const doc = document(
     navTestMod: {
       label: 'Modificateur de manœuvre',
       hint: 'Points au Test de Navigation pour DIRIGER le navire (ex. Bouteur +20, Gréement de course −10)',
+    },
+    ouvreLeMot: {
+      label: 'Arêtes ouvertes à bord',
+      hint: 'Le mot des cartes des ponts dont l’Amélioration installée ouvre chaque arête en fenêtre aux volets clos',
     },
   },
   {

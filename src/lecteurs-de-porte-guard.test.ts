@@ -87,8 +87,8 @@ describe('lecteurs-de-porte-guard', () => {
   it('contrat positif : les lecteurs admis sont les deux prédicats auteur et la validation du schéma', () => {
     const admis = lectures().filter((l) => l.file === SCENE || l.auDeclarant).map((l) => `${l.file} @${l.symbole}.${l.field}`);
     expect([...new Set(admis)].sort()).toEqual([
-      'src/data/schemas/defs-scenes/scene.ts @wallSegSchema.door',
-      'src/data/schemas/defs-scenes/scene.ts @wallSegSchema.secret',
+      'src/data/schemas/grammaire/arete.ts @wallSegSchema.door',
+      'src/data/schemas/grammaire/arete.ts @wallSegSchema.secret',
       'src/noyau/monde/scene.ts @porteAuteur.door',
       'src/noyau/monde/scene.ts @secretAuteur.secret',
     ]);
