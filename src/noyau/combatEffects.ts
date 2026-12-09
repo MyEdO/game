@@ -3033,7 +3033,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     refs: (e) => (e.cible ? [] : [{ level: 'error', message: 'Effet → aucun établissement à développer désigné' }]),
     // Sans `cible` : la composition de l'interlude la remplit et juge son refus (`refusDeLaComposition`).
     refusDOuverture: (e, s) => (e.cible ? refusDeDevelopper(s, refDeLieuDe(e.cible)) : null),
-    apply: (e, env) => { if (e.cible) developper(env.get, env.set, refDeLieuDe(e.cible), e.entreprise); },
+    apply: (e, env) => { if (e.cible) developper(env.get, env.set, refDeLieuDe(e.cible), e.entreprise, e.releve?.source); },
   },
   batir: {
     group: 'Narration', label: libelleEffet('batir'), icon: 'navigation/atelier',

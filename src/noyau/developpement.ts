@@ -25,7 +25,7 @@ import { refusDesSejoursDus } from './lieuDeLaReserve';
 import { avecLaPosition } from './compagnies';
 import { ecrireAuLieu, entreeDeLEtat } from './etatsDesLieux';
 import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
-import { entrepriseDe, entrepriseInvestie, type ApportsDEntreprise } from './entreprises';
+import { avecLEntreprise, entrepriseDe, entrepriseInvestie, entrepriseReleve, type ApportsDEntreprise, type IdDeSource } from './entreprises';
 import type { NiveauDEtablissement } from '../data/schemas/grammaire/etablissement';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
@@ -66,14 +66,18 @@ const entreprisesInvesties = (s: Jeu, ref: RefDeLieu, cout: NiveauDEtablissement
 
 /** Monte d'un niveau l'établissement `ref`, sauf si `refusDeDevelopper` le refuse sur l'état du moment : une étape d'un
  *  Flow joué en entier n'a pas été jugée seule à son ouverture (`refusDOuvrirLeFlow`) ; les apports `entreprise` investis
- *  dans son Entreprise, le reste du coût du niveau ajouté à sa dette. ADE3 08 l.5-9 ; ADE3 09 l.103 */
-export function developper(get: Get, set: Set, ref: RefDeLieu, entreprise?: ApportsDEntreprise): void {
+ *  dans son Entreprise, le reste du coût du niveau ajouté à sa dette, et la Source `releve` relevée au choix par le niveau
+ *  atteint. ADE3 06 l.46 ; ADE3 08 l.5-9 ; ADE3 09 l.103 */
+export function developper(get: Get, set: Set, ref: RefDeLieu, entreprise?: ApportsDEntreprise, releve?: IdDeSource): void {
   const s = get();
   if (refusDeDevelopper(s, ref)) return;
   const service = garanti(etablissementDe(s.worldMap, ref), cleDuNoeud(ref), 'établissement à développer');
   const suivant = garanti(niveauQuiSuit(service, entreeDe('lieuxServices', service.kind.id, catalogueDu(s))?.niveaux), cleDuNoeud(ref), 'niveau suivant');
   const niveau = niveauDe(s, ref) + 1;
-  ecrireLaCarte(get, set, (carte) => carteAvecLeNoeud(carte, ref, (noeud) => ({ ...noeud, niveau })), { entreprises: entreprisesInvesties(s, ref, suivant.cout, entreprise) });
+  const investies = entreprisesInvesties(s, ref, suivant.cout, entreprise);
+  ecrireLaCarte(get, set, (carte) => carteAvecLeNoeud(carte, ref, (noeud) => ({ ...noeud, niveau })), {
+    entreprises: releve === undefined ? investies : avecLEntreprise(investies, ref, (e) => entrepriseReleve(e, niveau, releve)),
+  });
 }
 
 /** Pourquoi la sorte `sorte` ne se bâtit pas au lieu du groupe : elle n'a pas de niveau 1 (`niveaux`), le groupe ne se tient

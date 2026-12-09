@@ -42,10 +42,10 @@ import { possessionLabel } from '../engine/possession';
 import { ciblesDeDressage } from './dressageDInterlude';
 import { fromBrass, toBrass, type Money } from '../engine/money';
 import { bourseOf } from '../engine/bourse';
-import { entrepriseDe, entrepriseDuHeros } from './entreprises';
+import { entrepriseDe, entrepriseDuHeros, sourcesARelever, sourcesDeLEntreprise } from './entreprises';
 import { interludeCatalog } from './interludeFlow';
 import {
-  brouillonDe, ciblesDActivite, objetASpecialiser, ouvertureDe, ouvragesASpecialiser, benedictionsABatir, etablissementsBenis, laisseLaBenedictionALEtablissement, refusDeLaComposition, refusDeLaValeur, sortesABatir, navireAConstruire, bornesDuMontant, developpeLEntreprise, niveauAFinancer, type AxeDuBrouillon,
+  activiteDuVerbe, brouillonDe, ciblesDActivite, objetASpecialiser, ouvertureDe, ouvragesASpecialiser, benedictionsABatir, etablissementsBenis, laisseLaBenedictionALEtablissement, refusDeLaComposition, refusDeLaValeur, sortesABatir, navireAConstruire, bornesDuMontant, developpeLEntreprise, niveauAFinancer, type AxeDuBrouillon,
   type CompositionDActivite,
 } from './verdictsDInterlude';
 import {
@@ -305,6 +305,21 @@ const bornesDeLApport = (s: Jeu, pid: IdDeHeros, cat: Catalogue) => {
   const lu = financee(s, pid, cat);
   const associe = lu && s.party.find((h) => h.id === associeDe(lu.c, pid));
   return lu && associe ? { min: 0, max: Math.min(lu.niveau.cout, toBrass(bourseOf(associe))) } : null;
+};
+/** Les Sources de revenu qu'offre la composition du héros `pid` : à ses Revenus (`activiteDuVerbe`), celles de l'Entreprise
+ *  qu'il gère, sa carrière en tête (`carriere`) ; quand elle développe son Entreprise, celles dont le niveau suivant relève
+ *  une au choix (`sourcesARelever`). ADE3 06 l.40, l.46 ; ADE3 09 l.47 */
+const sourcesDeLaComposition = (s: Jeu, pid: IdDeHeros | undefined, cat: Catalogue) => {
+  const lu = composee(s, pid, () => true, cat);
+  const etat = { ...s, catalogue: cat };
+  const ref = lu && entrepriseDuHeros(etat, lu.h.id);
+  if (!lu || !ref) return null;
+  if (lu.def.id === activiteDuVerbe(lu.h, 'income', cat)?.id) {
+    const sources = sourcesDeLEntreprise(etat, ref);
+    return sources.length ? { ...lu, sources, carriere: true } : null;
+  }
+  const aRelever = developpeLEntreprise(lu.def) ? sourcesARelever(etat, ref) : undefined;
+  return aRelever ? { ...lu, sources: aRelever.sources, carriere: false } : null;
 };
 /** Ce que règlent les investisseurs d'une Entreprise endettée à la clôture : payer, refuser l'intérêt, renier la dette.
  *  ADE3 07 l.23, l.29 */
@@ -585,6 +600,17 @@ export const OUVERTS_DU_CHOIX = {
     // ADE3 07 l.23, l.29
     refus: reglage('interlude', 'refus', (s, pid) => (entrepriseEndettee(s, pid) ? REFUS_DE_LA_DETTE.map((v) => ouverte(v, garanti(libelleDuLitteral(v, 'refus'), v, 'refus de la dette'))) : []),
       (s, pid) => { const e = entrepriseEndettee(s, pid); return e ? e.refus ?? 'aucun' : null; }),
+    // ADE3 06 l.40, l.46 ; ADE3 09 l.47
+    source: reglage('interlude', 'source', (s, pid, cat) => {
+      const lu = sourcesDeLaComposition(s, pid, cat);
+      if (!lu) return [];
+      const etat = { ...s, catalogue: cat };
+      const { sourceId: _, ...cibles } = lu.c.cibles;
+      return [
+        ...(lu.carriere ? [ouverte(null, t('valeur.source.carriere'), refusDeLaComposition(etat, lu.h.id, { ...lu.c, cibles }, false))] : []),
+        ...lu.sources.map((x) => ouverte(x.id, x.label, refusDeLaValeur(etat, lu.h.id, lu.c, 'source', x.id))),
+      ];
+    }, (s, pid, cat) => sourcesDeLaComposition(s, pid, cat)?.c.cibles.sourceId ?? null),
     pratiquer: reglage('interlude', 'pratiquer', (s, pid, cat) => {
       const lu = composee(s, pid, () => true, cat);
       return lu ? [ouverte(true, libelleDuChoix('interlude', 'pratiquer'), refusDeLaComposition({ ...s, catalogue: cat }, lu.h.id, lu.c))] : [];

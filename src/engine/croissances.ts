@@ -7,7 +7,9 @@
  */
 import { collectionDuCatalogue, entreeDe, regle, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { Id } from '../data/schemas/grammaire/ref';
-import type { ApportDuNiveau, NiveauDEtablissement } from '../data/schemas/grammaire/etablissement';
+import type { ApportDuNiveau, NiveauDEtablissement, SourceDeRevenu } from '../data/schemas/grammaire/etablissement';
+import { statusMeets } from './social';
+import type { Status } from './money';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { GameOp } from './ops';
 
@@ -63,9 +65,37 @@ export function etablissementsBatis<E extends EtablissementCompte>(place: { read
 }
 
 /** L'apport `cle` du niveau atteint `niveau` d'une sorte aux `niveaux` : celui que fixe le plus haut niveau atteint qui en
- *  déclare un (`apporte`) ; `undefined` sans. SEULE lecture d'un apport de niveau. Lustria 86 l.30 */
-export const apportAtteint = <K extends keyof ApportDuNiveau>(niveaux: readonly NiveauDEtablissement[] | undefined, niveau: number | undefined, cle: K): ApportDuNiveau[K] | undefined =>
+ *  déclare un (`apporte`) ; `undefined` sans. SEULE lecture d'un apport de niveau qui ÉCRASE celui des niveaux inférieurs ;
+ *  les Sources de revenu (`sources`, `releveAuChoix`), qui se CUMULENT, se lisent par `sourcesAtteintes`. Lustria 86 l.30 */
+export const apportAtteint = <K extends Exclude<keyof ApportDuNiveau, 'sources' | 'releveAuChoix'>>(niveaux: readonly NiveauDEtablissement[] | undefined, niveau: number | undefined, cle: K): ApportDuNiveau[K] | undefined =>
   (niveaux ?? []).slice(0, niveau ?? 0).reduce<ApportDuNiveau[K] | undefined>((apport, n) => n.apporte?.[cle] ?? apport, undefined);
+
+/** Une Source de revenu d'un établissement au niveau qu'il atteint : son nom, ses Tests de gain, son Statut, et si elle ne
+ *  sert qu'un interlude sur deux. ADE3 06 l.40 */
+export type SourceAtteinte = Required<Pick<SourceDeRevenu, 'id' | 'label' | 'tests' | 'statut'>> & Pick<SourceDeRevenu, 'alterne'>;
+
+/** Les Sources de revenu du niveau atteint `niveau` d'une sorte aux `niveaux`, dont la Source que relève au choix chaque
+ *  niveau qui en relève une est `relevesChoisis[k]` (niveau k) : celles que les niveaux 1 à `niveau` ouvrent, dans leur
+ *  ordre, chacune au meilleur de son Statut et des Statuts auxquels ces niveaux la relèvent, jamais baissé (`statusMeets`).
+ *  SEULE lecture des Sources d'un niveau. PUR. ADE3 06 l.40, l.46 */
+export function sourcesAtteintes(
+  niveaux: readonly NiveauDEtablissement[] | undefined, niveau: number | undefined, relevesChoisis: Readonly<Partial<Record<number, string>>> = {},
+): SourceAtteinte[] {
+  const meilleur = (a: Status, b: Status): Status => (statusMeets(a, b) ? a : b);
+  const parId = new Map<string, SourceAtteinte>();
+  const relever = (id: string | undefined, statut: Status | undefined) => {
+    const source = id === undefined ? undefined : parId.get(id);
+    if (source && statut) parId.set(source.id, { ...source, statut: meilleur(source.statut, statut) });
+  };
+  (niveaux ?? []).slice(0, niveau ?? 0).forEach((n, k) => {
+    for (const s of n.apporte?.sources ?? []) {
+      if (s.tests && s.label !== undefined) parId.set(s.id, { id: s.id, label: s.label, tests: s.tests, statut: s.statut, ...(s.alterne ? { alterne: true } : {}) });
+      else relever(s.id, s.statut);
+    }
+    relever(relevesChoisis[k + 1], n.apporte?.releveAuChoix);
+  });
+  return [...parId.values()];
+}
 
 /** L'op `o` laisse-t-elle son sort à la Bénédiction d'un établissement (`PlaceService.benediction`) : un `sortOuvert` sans
  *  `spell`, un jeton `deLaBenediction`. Lustria 86 l.82 ; Lustria 88 l.27 */

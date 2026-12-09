@@ -62,8 +62,11 @@ import {
   entrepriseDe,
   entrepriseDuHeros,
   entrepriseQuiRefuse,
+  entreprisesAuRepos,
   porteurDuPalier,
+  sourceDuHeros,
   TABLE_DES_IMPAYES,
+  type IdDeSource,
   type RefusDeLaDette,
 } from './entreprises';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
@@ -138,7 +141,7 @@ import {
   RESOLVER_OWNER,
   type ActivityDef, type ActivityResolver, type GenreDeDepot, type OutcomeBand, type ResolverOf,
 } from '../engine/activities';
-import { actorStatus, statusMeets } from '../engine/social';
+import { actorStatus, statutDesGains } from '../engine/social';
 import { campOf } from '../engine/relations';
 import { applyOps, gelerOpsCtx, reussiteSansObjet, type GameOp, type OpsCtx, type OpsCtxGele } from '../engine/ops';
 import { isFumble } from '../engine/oups';
@@ -203,6 +206,9 @@ export interface InterludeHeroState {
   didRevenus?: boolean;
   /** Gains de Revenus, crédités APRÈS le gaspillage (LDB 23 l.191) — en sous de cuivre. */
   revenueBrass: number;
+  /** Les Sources de revenu par lesquelles le héros a pris ses Revenus cet interlude, lues à la clôture pour le repos de
+   *  celles d'un interlude sur deux (`entreprisesAuRepos`). ADE3 18 l.27 ; ADE3 19 l.25 */
+  sourcesDeRevenus?: IdDeSource[];
   /** Fonds retirés d'un dépôt pendant l'interlude, remis APRÈS le gaspillage — en sous de cuivre. LDB 23 l.172 ;
    *  CRB 048 l.64 */
   retraitsBrass?: number;
@@ -631,6 +637,8 @@ export interface PendingActivityFields extends PendingBase, CibleMesuree, MetaDu
   spellId?: string;
   /** Retrait de Mécénat (ACE 12 l.49) : le dépôt `bank` soldé par le Test d'Évaluation. */
   depotId?: IdDeDepot;
+  /** Revenus par une Source de revenu de l'Entreprise du héros, à son Statut quand il passe le sien. ADE3 06 l.40 */
+  sourceId?: IdDeSource;
   // ── Activité/Scène de BATAILLE de masse (ADE II 8 — contextes 'bataille'/'bataille-round') ──
   /** Activité de bataille : l'issue (delta de Puissance / modificateur de Test) porte sur l'ARMÉE, pas
    *  sur le héros — routée par `jetValider('activite')` vers le résolveur de bataille. `prep` = Activité de
@@ -857,6 +865,7 @@ function openCatalogActivity(get: Get, set: Set, heroId: string, def: ActivityDe
       ...(opts.itemUid ? { itemUid: opts.itemUid } : {}),
       ...(opts.spellId ? { spellId: opts.spellId } : {}),
       ...(opts.depotId ? { depotId: opts.depotId } : {}),
+      ...(opts.sourceId === undefined ? {} : { sourceId: opts.sourceId }),
       ...extra,
       difficulty: preJet.difficulty,
     },
@@ -885,8 +894,7 @@ interface ResolverResult { lines: EntreeDuJournal[]; patch?: Partial<InterludeHe
  *  ajusté des modificateurs de la période, crédité après le gaspillage (`revenueBrass`). LDB 08 l.110-118 ; LDB 22 ;
  *  LDB 23 l.191 ; CRB 048 l.143-155 ; Lustria 88 l.52 */
 function gagnerLesRevenus(get: Get, h: Combatant, st: InterludeHeroState, pct: number, statut?: Status): ResolverResult {
-  const sien = actorStatus(h, get().catalogue);
-  const { tier, standing } = statut && !statusMeets(sien, statut) ? statut : sien;
+  const { tier, standing } = statutDesGains(actorStatus(h, get().catalogue), statut);
   let brass = toBrass(statusIncome(tier, standing + standingDesRevenus(get(), h.id), battleRng(), pct));
   const lines: EntreeDuJournal[] = [];
   const parEvenement = revenusDeLaPeriode(get(), h.id);
@@ -898,11 +906,12 @@ function gagnerLesRevenus(get: Get, h: Combatant, st: InterludeHeroState, pct: n
   return { lines, patch: { revenueBrass: st.revenueBrass + brass } };
 }
 
-/** Les Revenus de `h` (`gagnerLesRevenus`) : ils maintiennent le rang (`didRevenus`), rendent un Standing perdu aux devoirs
- *  du rang, et acquièrent les Activités que la période leur fait valoir. LDB 23 l.191-193 ; CRB 048 l.19 ; CRB 046 l.49 */
-function prendreLesRevenus(get: Get, set: Set, h: Combatant, st: InterludeHeroState, pct: number): ResolverResult {
+/** Les Revenus de `h` (`gagnerLesRevenus`), au Statut `statut` quand il passe le sien : ils maintiennent le rang
+ *  (`didRevenus`), rendent un Standing perdu aux devoirs du rang, et acquièrent les Activités que la période leur fait
+ *  valoir. LDB 23 l.191-193 ; CRB 048 l.19 ; CRB 046 l.49 ; ADE3 06 l.40 */
+function prendreLesRevenus(get: Get, set: Set, h: Combatant, st: InterludeHeroState, pct: number, statut?: Status): ResolverResult {
   const cat = get().catalogue;
-  const gain = gagnerLesRevenus(get, h, st, pct);
+  const gain = gagnerLesRevenus(get, h, st, pct, statut);
   const lines = gain.lines;
   const parEvenement = revenusDeLaPeriode(get(), h.id);
   if (regagnerUnStanding(h)) lines.push(entreeDeFait(h, {
@@ -975,11 +984,15 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
     }
     case 'income': {
       // Revenus : le gain du Statut à la part de la bande (`payoutPct`), crédité après le gaspillage ; une autre Activité
-      // à `income` qu'ouvre une structure (`when`) n'en a que le gain, à son Statut. LDB 08 l.110-118 ; LDB 23 l.191 ; CRB 048 l.143-155 ;
-      // Lustria 88 l.49-52
+      // à `income` qu'ouvre une structure (`when`) n'en a que le gain, à son Statut ; les Revenus par une Source de
+      // l'Entreprise du héros, au Statut de la Source, la Source notée pour son repos. LDB 08 l.110-118 ; LDB 23 l.191 ;
+      // CRB 048 l.143-155 ; Lustria 88 l.49-52 ; ADE3 06 l.40 ; ADE3 18 l.27 ; ADE3 19 l.25
       const def = pa.activityId === undefined ? undefined : activityById(pa.activityId, cat);
       const pct = bande?.payoutPct ?? 100;
-      return def?.when ? gagnerLesRevenus(get, h, st, pct, def.statut) : prendreLesRevenus(get, set, h, st, pct);
+      if (def?.when) return gagnerLesRevenus(get, h, st, pct, def.statut);
+      const source = sourceDuHeros(get(), h.id, pa.sourceId);
+      const revenus = prendreLesRevenus(get, set, h, st, pct, source?.statut);
+      return source ? { ...revenus, patch: { ...revenus.patch, sourcesDeRevenus: [...st.sourcesDeRevenus ?? [], source.id] } } : revenus;
     }
     case 'craftExtended': {
       // Artisanat = Test ÉTENDU de Métier (LDB 23 l.78, l.102) : « les DR obtenus à chaque Round sont
@@ -1635,6 +1648,13 @@ function reglerLesInterets(get: Get, set: Set, interets: readonly InteretDeClotu
   return { lignes, impayes };
 }
 
+/** Les Sources d'un interlude sur deux que les investisseurs de chaque Entreprise ont prises cet interlude se reposent
+ *  jusqu'à la clôture suivante, les autres non (`entreprisesAuRepos`). ADE3 18 l.27 ; ADE3 19 l.25 */
+function reposerLesSources(get: Get, set: Set): void {
+  const prises = Object.fromEntries(Object.entries(get().interlude?.perHero ?? {}).map(([id, st]) => [id, st.sourcesDeRevenus ?? []]));
+  ecrireLesEntreprises(get, set, () => entreprisesAuRepos(get(), prises));
+}
+
 /** Clôture : applique le devis (`devisDeCloture`) que le récap affiche, les intérêts des Entreprises avant le gaspillage,
  *  puis le temps passe (repos standard), puis les Tests de gain des devoirs du rang. Touche toutes les bourses : geste du
  *  groupe, la validation de l'interlude (`fenetreValider('interlude')`). LDB 23 l.15, l.33, l.191 ; CRB 047 l.93 ;
@@ -1649,6 +1669,7 @@ function cloreLInterlude(get: Get, set: Set): void {
     lines.push(ligneDuStanding(h, niveau));
   }
   const interets = reglerLesInterets(get, set, devis.interets);
+  reposerLesSources(get, set);
   lines.push(...interets.lignes);
   if (devis.gaspille > 0) lines.push(ligneDeTexte(msg('if.moneyWasted', { money: formatMoney(fromBrass(devis.gaspille)) })));
   for (const g of devis.gaspillages) debitBourse(get, set, g.heroId, fromBrass(g.brass), { motif: 'gaspillage' });
@@ -1743,6 +1764,7 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
         ...(taille === undefined ? {} : { taille }),
         ...(finance ? { entreprise: { apports: apportsDeLaComposition(heroId, c), ...(c.creancier === undefined ? {} : { creancier: c.creancier }) } } : {}),
         ...(finance?.entreprise ? { cible: finance.entreprise } : {}),
+        ...(finance?.entreprise && c.cibles.sourceId !== undefined ? { releve: c.cibles.sourceId } : {}),
       }),
       nom: nomDe(heros), libelle: def.label, clotures: [], preneur: { heroId, activite: def.id },
     }, 0);
@@ -1806,6 +1828,11 @@ export function choixDInterlude(get: Get, set: Set) {
         composer(pid, { ...c, apports: { ...c.apports, [c.associe ?? pid]: apport } });
       },
       creancier: poser('creancier'),
+      source: (source, pid) => {
+        const c = composee(pid);
+        const { sourceId: _, ...cibles } = c.cibles;
+        composer(pid, source === null ? { ...c, cibles } : poserDansLeBrouillon(c, 'source', source));
+      },
       refus: (refus, pid) => refuserLaDette(get, set, pid, refus === 'aucun' ? undefined : refus),
       pratiquer: (_vrai, pid) => pratiquer(get, set, pid, composee(pid)),
     },

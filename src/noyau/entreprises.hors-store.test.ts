@@ -15,6 +15,12 @@
  * posée sur la carte, au lieu du groupe, aux trois points où un héros y arrive (entrée en scène, recrutement,
  * remplacement), une fois. ADE3 06 l.20, l.24 ; MyEdO/game#5484
  *
+ * Lot C : les Sources de revenu que les niveaux ouvrent et relèvent, cumulées ; les Revenus d'un investisseur par une
+ * Source, sur ses Tests, à son Statut quand il passe le sien ; la Source relevée au choix à l'Expansion ; le repos d'une
+ * Source d'un interlude sur deux ; la règle qui ouvre la Compétence de carrière ; le travail d'un investisseur par la
+ * Source qui passe son Statut ; la sauvegarde. ADE3 06 l.40, l.46 ; ADE3 09 l.47 ; ADE3 18 l.27 ; ADE3 19 l.25 ;
+ * LDB 08 l.105-112
+ *
  * Sortes, Activités, table des impayés, règle du choix du créancier et héros DÉCLARÉS par la suite.
  */
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -26,7 +32,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { withBourseMoney, bourseOf } from '../engine/bourse';
 import { formatMoney, fromBrass, toBrass } from '../engine/money';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { avecLaPosition } from './compagnies';
+import { avecLaCompagnie, avecLaPosition } from './compagnies';
 import { clore, pratiquer, tirerSansEffet } from './interlude.testkit';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { validateDataset } from '../data/schemas/validate';
@@ -35,8 +41,14 @@ import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
 import { customTrapping } from '../engine/items';
 import type { ChoisitCle } from './cascade.testkit';
 import { refusDuChoix, reglageDuChoixDeFenetre } from './choixDeFenetre';
-import { devisDeCloture } from './verdictsDInterlude';
-import { entrepriseDe, entrepriseDuHeros, interetDu, TABLE_DES_IMPAYES } from './entreprises';
+import { activiteDuVerbe, devisDeCloture } from './verdictsDInterlude';
+import { entrepriseDe, entrepriseDuHeros, interetDu, sourcesDeLEntreprise, TABLE_DES_IMPAYES } from './entreprises';
+import { refLabel } from '../data/schemas/catalogue/libelles';
+import { payerLeTravail } from './travailDesCompagnies';
+import { sourcesAtteintes } from '../engine/croissances';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { semaineCourante } from '../engine/gages';
+import { snapshotSave, exporterLaSauvegarde, lireSave, chargerLaSave } from './persistance/save';
 import { brouillonComplet, engage } from './creation/engagement.testkit';
 import { draftWealth, richesseDeDepart, validateStep, withEntrepriseDeDepart } from './creation/brouillon';
 import type { HerosEngage } from './creation/engagement';
@@ -63,6 +75,15 @@ const SALAIRE = 'salaire-de-fixture';
 const PRETEUR = 'Prêteur de fixture';
 const N1 = { cout: 1200, minimum: 120, interet: 60 };
 const N2 = { cout: 12000, minimum: 1200, interet: 600 };
+const SOURCEE = 'entreprise-a-sources-de-fixture';
+const RENTIER = 'rentier-de-fixture';
+const S_OR = 'source-or-de-fixture';
+const S_BRONZE = 'source-bronze-de-fixture';
+const S_ALTERNE = 'source-alternee-de-fixture';
+type Echelon = 'bronze' | 'argent' | 'or';
+const statut = (tier: Echelon, standing: number) => ({ tier, standing });
+const sourceNeuve = (id: string, skill: string, tier: Echelon, standing: number, alterne?: true) =>
+  ({ id, label: `Source ${id}`, tests: [{ skill: { id: skill } }], statut: statut(tier, standing), ...(alterne ? { alterne } : {}) });
 const niveau = (n: { cout: number; minimum: number; interet: number }) =>
   ({ cout: { montant: { brass: n.cout }, payeur: 'heros' }, credit: { minimum: n.minimum, interet: n.interet }, source });
 const auHeros = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops } });
@@ -72,9 +93,20 @@ const LIVRE = {
     { id: ENTREPRISE, type: 'lieux-services', label: 'Entreprise de fixture', niveaux: [niveau(N1), niveau(N2)], creanciers: [PRETEUR, 'Banquier de fixture'] },
     { id: BANDE, type: 'lieux-services', label: 'Bande de fixture', niveaux: [niveau({ cout: 1200, minimum: 0, interet: 120 })], creanciers: [PRETEUR] },
     { id: TAVERNE, type: 'lieux-services', label: 'Taverne de fixture' },
+    {
+      id: SOURCEE, type: 'lieux-services', label: 'Entreprise à Sources de fixture', creanciers: [PRETEUR], niveaux: [
+        { ...niveau(N1), apporte: { sources: [sourceNeuve(S_OR, 'intimidation', 'or', 2), sourceNeuve(S_BRONZE, 'charme', 'bronze', 1), sourceNeuve(S_ALTERNE, 'charme', 'or', 3, true)] } },
+        { ...niveau(N1), apporte: { sources: [{ id: S_BRONZE, statut: statut('argent', 1) }, { id: S_OR, statut: statut('argent', 5) }], releveAuChoix: statut('or', 4) } },
+      ],
+    },
   ],
+  'careers.json': [{ id: RENTIER, type: 'careers', label: 'Rentier de fixture', desc: 'Carrière de fixture.', class: { id: 'citadins' }, source }],
+  'careerLevels.json': ([[1, 'bronze', 1], [2, 'or', 3]] as const).map(([level, tier, standing]) => ({
+    id: `${RENTIER}-${level}`, type: 'careerLevels', label: `Niveau ${level}`, source, career: { id: RENTIER }, level,
+    skills: [{ id: 'ragot' }], talents: [], characteristics: ['sociabilite'], status: { tier, standing }, trappings: [], ...(level === 1 ? { gain: { id: 'ragot' } } : {}),
+  })),
   'activities.json': [
-    activite(FONDER, { kind: 'effet', effet: { type: 'batir', sortes: [ENTREPRISE, BANDE] } }),
+    activite(FONDER, { kind: 'effet', effet: { type: 'batir', sortes: [ENTREPRISE, BANDE, SOURCEE] } }),
     activite(DEVELOPPER, { kind: 'effet', effet: { type: 'developper' } }),
     activite(REMBOURSER, auHeros({ op: 'rembourser' })),
     activite(SALAIRE, auHeros({ op: 'argentParEchelon', aLaCloture: true, parEchelon: ['bronze', 'argent', 'or'].map((echelon) => ({ echelon, montant: { gold: 10 } })) })),
@@ -104,12 +136,13 @@ const PALIERS = [
 ];
 /** La table des impayés de la suite, sous l'id que lit la clôture. */
 const TABLE_DES_IMPAYES_DE_FIXTURE = { id: TABLE_DES_IMPAYES, type: 'tables', kind: 'parValeur', label: 'Impayés de fixture', source, borneHauteOuverte: true, entries: PALIERS };
-/** Le catalogue du banc, la règle du choix du créancier réglée sur `mode`. */
-const catalogueDuMode = (mode: ModeDuCreancier) => {
+/** Le catalogue du banc, la règle du choix du créancier réglée sur `mode`, la règle de la Compétence de carrière sur
+ *  `carriere`. */
+const catalogueDuMode = (mode: ModeDuCreancier, carriere = false) => {
   const base = livreDe(AVEC_LES_SORTES);
   return catalogueDeTest({
     ...base,
-    regles: { ...base.regles, [CHOIX_DU_CREANCIER]: mode },
+    regles: { ...base.regles, [CHOIX_DU_CREANCIER]: mode, 'source-competence-de-carriere': carriere },
     'reglesOptionnelles.json': [...(base['reglesOptionnelles.json'] ?? []), { type: 'reglesOptionnelles', id: CHOIX_DU_CREANCIER, label: 'Choix du créancier de fixture', ref: 'ADE3 07 l.7', group: 'Activités', kind: 'mode', default: 'joueur', options: ['joueur', 'faveur'] }],
     'tables.json': [
       ...(base['tables.json'] ?? []).filter((t) => t.id !== TABLE_DES_IMPAYES), TABLE_DES_IMPAYES_DE_FIXTURE,
@@ -123,16 +156,19 @@ const ICI = lieuDeTest('ville-des-entreprises');
 const MENEUR = 'meneur';
 const ASSOCIE = 'associe';
 
-/** Le héros `id`, `brass` sous de cuivre en bourse, porteur de `items`. */
-const heros = (id: string, brass: number, items: Combatant['items'] = []): Combatant =>
-  withBourseMoney(combattantDeTest({ id, label: id === MENEUR ? 'Meneur' : 'Associé', kind: 'heros', items }), { gold: 0, silver: 0, brass }, idsDeTest, CAT);
+/** Le héros `id`, `brass` sous de cuivre en bourse, porteur de `items`, sa fiche complétée de `fiche`. */
+const heros = (id: string, brass: number, items: Combatant['items'] = [], fiche: Partial<Combatant> = {}): Combatant =>
+  withBourseMoney(combattantDeTest({ id, label: id === MENEUR ? 'Meneur' : 'Associé', kind: 'heros', items, ...fiche }), { gold: 0, silver: 0, brass }, idsDeTest, CAT);
 
-/** Le banc : le meneur et l'associé aux bourses `bourses` (sous de cuivre), le meneur porteur de `items`, au lieu fait de
- *  `services`, sous la règle du choix du créancier `mode`, un interlude de trois semaines ouvert, ses dés d'Événement
- *  posés sans effet. */
-function monter(bourses: { meneur: number; associe?: number }, services: PlaceService[] = [], { items = [], mode = 'joueur' }: { items?: Combatant['items']; mode?: ModeDuCreancier } = {}): Banc {
-  const catalogue = mode === 'joueur' ? CAT : catalogueDuMode(mode);
-  const banc = ouvrirLeBanc({ catalogue, graine: 3, desFixes: true, etat: { party: [heros(MENEUR, bourses.meneur, items), heros(ASSOCIE, bourses.associe ?? 0)] } });
+/** Le banc : le meneur et l'associé aux bourses `bourses` (sous de cuivre), le meneur porteur de `items` et de la fiche
+ *  `meneur`, au lieu fait de `services`, sous la règle du choix du créancier `mode` et celle de la Compétence de carrière
+ *  `carriere`, un interlude de trois semaines ouvert, ses dés d'Événement posés sans effet. */
+function monter(
+  bourses: { meneur: number; associe?: number }, services: PlaceService[] = [],
+  { items = [], mode = 'joueur', meneur = {}, carriere = false }: { items?: Combatant['items']; mode?: ModeDuCreancier; meneur?: Partial<Combatant>; carriere?: boolean } = {},
+): Banc {
+  const catalogue = mode === 'joueur' && !carriere ? CAT : catalogueDuMode(mode, carriere);
+  const banc = ouvrirLeBanc({ catalogue, graine: 3, desFixes: true, etat: { party: [heros(MENEUR, bourses.meneur, items, meneur), heros(ASSOCIE, bourses.associe ?? 0)] } });
   banc.setState((s) => ({
     worldMap: { id: 'w', label: 'W', routes: [], places: [{ id: ICI, label: 'Ville', pos: { x: 0, y: 0 }, scene: { id: ICI }, services }] },
     ...avecLaPosition(s, { lieu: ICI }),
@@ -464,5 +500,136 @@ describe('l’Entreprise de départ posée sur la carte (ADE3 06 l.20, l.24 ; My
     const avant = bourse(banc, 'r1');
     g().remplacerLeHeros('r1', fondateur('r1'));
     expect([batis(banc), g().entreprises, fiche('r1'), bourse(banc, 'r1')]).toEqual([[], {}, undefined, avant]);
+  });
+});
+
+describe('les Sources de revenu d’une Entreprise (ADE3 06 l.40, l.46 ; ADE3 09 l.47)', () => {
+  /** Le meneur, Rentier de fixture au niveau `niveau`, Ragot de carrière poussé à `ragot`. */
+  const rentier = (niveau = 1, ragot = 0): Partial<Combatant> => ({ career: RENTIER, careerLevel: niveau, skills: [{ id: 'ragot', advances: ragot, characteristic: 'sociabilite' }] });
+  /** Le meneur fonde l'Entreprise à Sources à tout son coût, sans dette. */
+  const fonderSourcee = (banc: Banc, id = MENEUR) => pratiquer(banc.getState, id, FONDER, { batiment: sorte(SOURCEE), apports: [[id, N1.cout]] });
+  const revenus = (banc: Banc, id = MENEUR) => activiteDuVerbe(banc.getState().party.find((h) => h.id === id)!, 'income', banc.getState().catalogue)!.id;
+  /** Le héros `id` prend ses Revenus par la Source `sourceId` (sa carrière sans elle), son jet tombé à 05 ; rend la
+   *  Compétence du Test et son état d'interlude. */
+  function gagner(banc: Banc, sourceId?: string, id = MENEUR) {
+    pratiquer(banc.getState, id, revenus(banc, id), sourceId === undefined ? {} : { sourceId });
+    const test = banc.getState().pendingActivity?.skillLabel;
+    banc.getState().jetLancer('activite');
+    banc.getState().jetImposerLeResultat('activite', 5);
+    banc.getState().jetValider('activite');
+    return { test, st: banc.getState().interlude!.perHero[id] };
+  }
+  const competence = (banc: Banc, id: string) => refLabel('skills', { id }, undefined, banc.getState().catalogue);
+  const sources = (banc: Banc) => sourcesDeLEntreprise(banc.getState(), entrepriseDuHeros(banc.getState(), MENEUR)!).map((x) => [x.id, x.statut.tier, x.statut.standing]);
+  const valeursDeLaSource = (banc: Banc, id = MENEUR) => (reglageDuChoixDeFenetre(banc.getState(), 'interlude', 'source', id).valeurs ?? []).map((v) => [v.valeur, v.refus]);
+
+  it('les Revenus par une Source : son Test, et son Statut, Or 2, qui passe celui du héros', () => {
+    const banc = monter({ meneur: N1.cout }, [], { meneur: rentier() });
+    fonderSourcee(banc);
+    const { test, st } = gagner(banc, S_OR);
+    expect([test, st.revenueBrass, st.didRevenus, st.sourcesDeRevenus]).toEqual([competence(banc, 'intimidation'), 480, true, [S_OR]]);
+  });
+
+  it('le Statut du héros, Or 3, qui passe celui de la Source, reste le sien', () => {
+    const banc = monter({ meneur: N1.cout }, [], { meneur: rentier(2) });
+    fonderSourcee(banc);
+    expect(gagner(banc, S_OR).st.revenueBrass).toBe(720);
+  });
+
+  it('l’axe offre la carrière et les Sources à l’investisseur, rien à qui n’investit pas', () => {
+    const banc = monter({ meneur: N1.cout }, [], { meneur: rentier() });
+    fonderSourcee(banc);
+    for (const id of [MENEUR, ASSOCIE]) banc.actions.fenetreChoisir('interlude', 'activite', revenus(banc, id), id);
+    expect([valeursDeLaSource(banc), valeursDeLaSource(banc, ASSOCIE)]).toEqual([
+      [[null, null], [S_OR, null], [S_BRONZE, null], [S_ALTERNE, null]], [],
+    ]);
+  });
+
+  it('l’Expansion relève la Source nommée, jamais à la baisse, et celle que choisit le meneur, à choisir avant de la prendre', () => {
+    const banc = monter({ meneur: 2 * N1.cout }, [], { meneur: rentier() });
+    fonderSourcee(banc);
+    pratiquer(banc.getState, MENEUR, DEVELOPPER, { apports: [[MENEUR, N1.cout]] });
+    expect([refusDuChoix(banc.getState(), 'interlude', 'pratiquer', true, MENEUR), batis(banc)]).toEqual([t('interlude.choisir.sourceARelever'), [[SOURCEE, 1]]]);
+    pratiquer(banc.getState, MENEUR, DEVELOPPER, { apports: [[MENEUR, N1.cout]], sourceId: S_ALTERNE });
+    expect([batis(banc), entreprise(banc)?.relevesChoisis, sources(banc)]).toEqual([
+      [[SOURCEE, 2]], { 2: S_ALTERNE }, [[S_OR, 'or', 2], [S_BRONZE, 'argent', 1], [S_ALTERNE, 'or', 4]],
+    ]);
+  });
+
+  it('la Source relevée au choix se relève au Statut du niveau qui la relève, une fois ce niveau atteint', () => {
+    const niveaux = entreeDe('lieuxServices', SOURCEE, CAT)?.niveaux;
+    const alternee = (niveauAtteint: number) => sourcesAtteintes(niveaux, niveauAtteint, { 2: S_ALTERNE }).find((x) => x.id === S_ALTERNE)?.statut;
+    expect([alternee(1), alternee(2)]).toEqual([statut('or', 3), statut('or', 4)]);
+  });
+
+  it('une Source d’un interlude sur deux, prise, se repose à l’interlude suivant et rouvre au troisième', () => {
+    const banc = monter({ meneur: N1.cout }, [], { meneur: rentier() });
+    fonderSourcee(banc);
+    gagner(banc, S_ALTERNE);
+    clore(banc);
+    rouvrir(banc);
+    banc.actions.fenetreChoisir('interlude', 'activite', revenus(banc), MENEUR);
+    const reposee = valeursDeLaSource(banc).find(([v]) => v === S_ALTERNE);
+    clore(banc);
+    rouvrir(banc);
+    banc.actions.fenetreChoisir('interlude', 'activite', revenus(banc), MENEUR);
+    expect([reposee, valeursDeLaSource(banc).find(([v]) => v === S_ALTERNE), entreprise(banc)?.enRepos]).toEqual([
+      [S_ALTERNE, t('entreprise.sourceEnRepos', { source: `Source ${S_ALTERNE}` })], [S_ALTERNE, null], undefined,
+    ]);
+  });
+
+  it('la règle de la Compétence de carrière ouvre la Compétence de gain de la carrière au Test de la Source', () => {
+    const test = (carriere: boolean) => {
+      const banc = monter({ meneur: N1.cout }, [], { meneur: rentier(1, 40), carriere });
+      fonderSourcee(banc);
+      return [gagner(banc, S_OR).test, competence(banc, carriere ? 'ragot' : 'intimidation')];
+    };
+    const [sans, avec] = [test(false), test(true)];
+    expect([sans[0], avec[0]]).toEqual([sans[1], avec[1]]);
+  });
+
+  it('une Source neuve porte ses Tests ; un relevé relève une Source d’un niveau inférieur', () => {
+    const parse = (...niveaux: object[]) => jugerSousCatalogue(CAT, () => niveauxDEtablissementSchema.safeParse(niveaux).success);
+    const neuve = sourceNeuve('neuve-de-fixture', 'charme', 'bronze', 1);
+    const { tests: _, ...sansTests } = neuve;
+    expect([
+      parse({ ...niveau(N1), apporte: { sources: [neuve] } }, { ...niveau(N1), apporte: { sources: [{ id: neuve.id, statut: statut('argent', 1) }] } }),
+      parse({ ...niveau(N1), apporte: { sources: [sansTests] } }),
+      parse({ ...niveau(N1), apporte: { sources: [neuve] } }, { ...niveau(N1), apporte: { sources: [{ id: 'absente-de-fixture', statut: statut('argent', 1) }] } }),
+    ]).toEqual([true, false, false]);
+  });
+
+  it('au travail, l’investisseur gagne par la Source qui passe son Statut, pas par celle qui se repose', () => {
+    const banc = monter({ meneur: N1.cout }, [], { meneur: rentier() });
+    fonderSourcee(banc);
+    gagner(banc, S_ALTERNE);
+    clore(banc);
+    const g = banc.getState;
+    banc.setState({ tientUneReserve: true, profilsDeCompagnie: { travailleurs: { effectif: 1, recrues: [], periode: 60, recompense: { bareme: 'seance/bonne' } } } });
+    g().creerLaCompagnie('Travailleurs', 'travailleurs');
+    const ia = g().compagnies[g().compagnies.length - 1].id;
+    g().mettreEnReserve(MENEUR);
+    g().changerDeCompagnie(MENEUR, ia);
+    banc.setState((s) => ({ compagnies: avecLaCompagnie(s.compagnies, ia, (c) => ({ ...c, travail: { semaine: semaineCourante(s) - 1, depuis: { [MENEUR]: semaineCourante(s) - 1 } } })) }));
+    payerLeTravail(g, banc.setState);
+    expect(g().journal.slice(-2).map((e) => (e.sorte === 'jet' && 'teste' in e.camp.sujet ? e.camp.sujet.teste : e.sorte === 'fait' ? e.fait : e))).toEqual([
+      { skill: { id: 'intimidation' } }, { genre: 'argent', cible: MENEUR, camp: 'groupe', valeur: 480 },
+    ]);
+  });
+
+  it('la sauvegarde rouvre la Source relevée d’une Entreprise et le repos d’une autre', () => {
+    const banc = monter({ meneur: 2 * N1.cout, associe: N1.cout }, [], { meneur: rentier() });
+    fonderSourcee(banc);
+    pratiquer(banc.getState, MENEUR, DEVELOPPER, { apports: [[MENEUR, N1.cout]], sourceId: S_ALTERNE });
+    fonderSourcee(banc, ASSOCIE);
+    gagner(banc, S_ALTERNE, ASSOCIE);
+    clore(banc);
+    const cat = banc.getState().catalogue;
+    const lue = lireSave(exporterLaSauvegarde(snapshotSave(banc.getState(), 'x')), null, cat);
+    if (typeof lue === 'string') throw new Error(`save refusée : ${JSON.stringify(lue)}`);
+    const rechargees = chargerLaSave(lue, cat).etat.entreprises;
+    expect([Object.values(rechargees).map((e) => [e.relevesChoisis, e.enRepos]), rechargees]).toEqual([
+      [[{ 2: S_ALTERNE }, undefined], [undefined, [S_ALTERNE]]], banc.getState().entreprises,
+    ]);
   });
 });

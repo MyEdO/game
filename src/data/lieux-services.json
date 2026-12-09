@@ -800,6 +800,25 @@
           },
           "payeur": "heros"
         },
+        "apporte": {
+          "sources": [
+            {
+              "id": "coursiers-livraisons-a-pied",
+              "label": "Livraisons à pied",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "resistance"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "bronze",
+                "standing": 4
+              }
+            }
+          ]
+        },
         "credit": {
           "minimum": 240,
           "interet": 120
@@ -807,7 +826,7 @@
         "source": {
           "book": "archives-de-l-empire-3",
           "page": 12,
-          "note": "ADE3 10 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7"
+          "note": "ADE3 10 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 10 l.15 ; ADE3 06 l.40, l.46"
         }
       },
       {
@@ -834,6 +853,12 @@
           },
           "payeur": "heros"
         },
+        "apporte": {
+          "releveAuChoix": {
+            "tier": "argent",
+            "standing": 5
+          }
+        },
         "credit": {
           "minimum": 2400,
           "interet": 1200
@@ -850,6 +875,25 @@
             "brass": 72000
           },
           "payeur": "heros"
+        },
+        "apporte": {
+          "sources": [
+            {
+              "id": "coursiers-devanture",
+              "label": "Devanture ouverte aux clients : fournitures d’emballage, biens courants et entreposage",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "marchandage"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "argent",
+                "standing": 1
+              }
+            }
+          ]
         },
         "credit": {
           "minimum": 7200,
@@ -888,6 +932,45 @@
           },
           "payeur": "heros"
         },
+        "apporte": {
+          "sources": [
+            {
+              "id": "atelier-production-de-masse",
+              "label": "Production de masse de biens courants, vendus à un détaillant",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "metier"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "bronze",
+                "standing": 5
+              }
+            },
+            {
+              "id": "atelier-commande-unique",
+              "label": "Commande d’un objet unique",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "art"
+                  }
+                },
+                {
+                  "skill": {
+                    "id": "metier"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "argent",
+                "standing": 2
+              }
+            }
+          ]
+        },
         "credit": {
           "minimum": 360,
           "interet": 180
@@ -895,7 +978,7 @@
         "source": {
           "book": "archives-de-l-empire-3",
           "page": 13,
-          "note": "ADE3 11 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7"
+          "note": "ADE3 11 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 11 l.15 ; ADE3 06 l.40, l.46"
         }
       },
       {
@@ -939,6 +1022,25 @@
           },
           "payeur": "heros"
         },
+        "apporte": {
+          "sources": [
+            {
+              "id": "atelier-cotisations-de-guilde",
+              "label": "Collecte des cotisations de la guilde",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "commandement"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "or",
+                "standing": 1
+              }
+            }
+          ]
+        },
         "credit": {
           "minimum": 4800,
           "interet": 2400
@@ -976,6 +1078,85 @@
           },
           "payeur": "heros"
         },
+        "apporte": {
+          "sources": [
+            {
+              "id": "bande-vol",
+              "label": "Vol",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "discretion"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "bronze",
+                "standing": 4
+              }
+            },
+            {
+              "id": "bande-trafic",
+              "label": "Trafic de sorcières ou d’autres hors-la-loi",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "discretion"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "bronze",
+                "standing": 4
+              }
+            },
+            {
+              "id": "bande-extorsion",
+              "label": "Extorsion ou recouvrement de dettes",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "intimidation"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "bronze",
+                "standing": 5
+              }
+            },
+            {
+              "id": "bande-contrebande",
+              "label": "Vente de contrebande ou d’objets frauduleux",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "charme"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "bronze",
+                "standing": 5
+              }
+            },
+            {
+              "id": "bande-meurtre-sur-commande",
+              "label": "Meurtre sur commande",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "corps-a-corps"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "bronze",
+                "standing": 5
+              }
+            }
+          ]
+        },
         "credit": {
           "minimum": 0,
           "interet": 120
@@ -983,7 +1164,7 @@
         "source": {
           "book": "archives-de-l-empire-3",
           "page": 15,
-          "note": "ADE3 12 l.9, l.11, l.19 ; ADE3 06 l.24 ; ADE3 08 l.7"
+          "note": "ADE3 12 l.9, l.11, l.19 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 12 l.15 ; ADE3 06 l.40, l.46"
         }
       },
       {
@@ -992,6 +1173,12 @@
             "brass": 2400
           },
           "payeur": "heros"
+        },
+        "apporte": {
+          "releveAuChoix": {
+            "tier": "argent",
+            "standing": 2
+          }
         },
         "credit": {
           "minimum": 240,
@@ -1010,6 +1197,12 @@
           },
           "payeur": "heros"
         },
+        "apporte": {
+          "releveAuChoix": {
+            "tier": "argent",
+            "standing": 4
+          }
+        },
         "credit": {
           "minimum": 2400,
           "interet": 4800
@@ -1017,7 +1210,7 @@
         "source": {
           "book": "archives-de-l-empire-3",
           "page": 15,
-          "note": "ADE3 12 l.27 ; ADE3 06 l.24 ; ADE3 08 l.7"
+          "note": "ADE3 12 l.27 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 12 l.25 ; ADE3 06 l.40, l.46"
         }
       },
       {
@@ -1026,6 +1219,25 @@
             "brass": 96000
           },
           "payeur": "heros"
+        },
+        "apporte": {
+          "sources": [
+            {
+              "id": "bande-tribut",
+              "label": "Tribut des autres gangs",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "intimidation"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "or",
+                "standing": 1
+              }
+            }
+          ]
         },
         "credit": {
           "minimum": 9600,
@@ -1064,6 +1276,61 @@
           },
           "payeur": "heros"
         },
+        "apporte": {
+          "sources": [
+            {
+              "id": "temple-dons-des-fideles",
+              "label": "Dons des fidèles",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "charme"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "bronze",
+                "standing": 3
+              }
+            },
+            {
+              "id": "temple-devoirs-ceremoniels",
+              "label": "Devoirs cérémoniels, comme célébrer des mariages ou des funérailles",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "savoir",
+                    "spec": "theologie"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "argent",
+                "standing": 1
+              }
+            },
+            {
+              "id": "temple-services-savants",
+              "label": "Services savants, comme la traduction de textes sacrés",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "langue"
+                  }
+                },
+                {
+                  "skill": {
+                    "id": "savoir"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "argent",
+                "standing": 1
+              }
+            }
+          ]
+        },
         "credit": {
           "minimum": 120,
           "interet": 6
@@ -1071,7 +1338,7 @@
         "source": {
           "book": "archives-de-l-empire-3",
           "page": 17,
-          "note": "ADE3 13 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7"
+          "note": "ADE3 13 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 13 l.15 ; ADE3 06 l.40, l.46"
         }
       },
       {
@@ -1080,6 +1347,17 @@
             "brass": 2400
           },
           "payeur": "heros"
+        },
+        "apporte": {
+          "sources": [
+            {
+              "id": "temple-dons-des-fideles",
+              "statut": {
+                "tier": "argent",
+                "standing": 1
+              }
+            }
+          ]
         },
         "credit": {
           "minimum": 240,
@@ -1098,6 +1376,17 @@
           },
           "payeur": "heros"
         },
+        "apporte": {
+          "sources": [
+            {
+              "id": "temple-dons-des-fideles",
+              "statut": {
+                "tier": "argent",
+                "standing": 3
+              }
+            }
+          ]
+        },
         "credit": {
           "minimum": 2400,
           "interet": 1200
@@ -1105,7 +1394,7 @@
         "source": {
           "book": "archives-de-l-empire-3",
           "page": 17,
-          "note": "ADE3 13 l.25 ; ADE3 06 l.24 ; ADE3 08 l.7"
+          "note": "ADE3 13 l.25 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 13 l.23 ; ADE3 06 l.40, l.46"
         }
       },
       {
@@ -1114,6 +1403,17 @@
             "brass": 96000
           },
           "payeur": "heros"
+        },
+        "apporte": {
+          "sources": [
+            {
+              "id": "temple-dons-des-fideles",
+              "statut": {
+                "tier": "or",
+                "standing": 2
+              }
+            }
+          ]
         },
         "credit": {
           "minimum": 9600,
@@ -1152,6 +1452,55 @@
           },
           "payeur": "heros"
         },
+        "apporte": {
+          "sources": [
+            {
+              "id": "ordre-services-financiers",
+              "label": "Services financiers, dont la gestion des domaines des chevaliers en campagne",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "evaluation"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "argent",
+                "standing": 5
+              }
+            },
+            {
+              "id": "ordre-dons-charitables",
+              "label": "Dons charitables de l’armée de l’État impérial, de chefs religieux ou de figures politiques",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "charme"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "argent",
+                "standing": 4
+              }
+            },
+            {
+              "id": "ordre-butin-de-campagne",
+              "label": "Butin gagné en campagne",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "corps-a-corps"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "argent",
+                "standing": 4
+              }
+            }
+          ]
+        },
         "credit": {
           "minimum": 1200,
           "interet": 600
@@ -1159,7 +1508,7 @@
         "source": {
           "book": "archives-de-l-empire-3",
           "page": 19,
-          "note": "ADE3 14 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7"
+          "note": "ADE3 14 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 14 l.15 ; ADE3 06 l.40, l.46"
         }
       },
       {
@@ -1168,6 +1517,25 @@
             "brass": 24000
           },
           "payeur": "heros"
+        },
+        "apporte": {
+          "sources": [
+            {
+              "id": "ordre-cotisations",
+              "label": "Collecte des cotisations des membres",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "commandement"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "argent",
+                "standing": 5
+              }
+            }
+          ]
         },
         "credit": {
           "minimum": 2400,
@@ -1186,6 +1554,12 @@
           },
           "payeur": "heros"
         },
+        "apporte": {
+          "releveAuChoix": {
+            "tier": "or",
+            "standing": 2
+          }
+        },
         "credit": {
           "minimum": 7200,
           "interet": 3600
@@ -1202,6 +1576,12 @@
             "brass": 96000
           },
           "payeur": "heros"
+        },
+        "apporte": {
+          "releveAuChoix": {
+            "tier": "or",
+            "standing": 4
+          }
         },
         "credit": {
           "minimum": 9600,
@@ -1240,6 +1620,56 @@
           },
           "payeur": "heros"
         },
+        "apporte": {
+          "sources": [
+            {
+              "id": "taverne-boire-et-manger",
+              "label": "Servir à boire et à manger",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "metier",
+                    "spec": "cuisinier"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "bronze",
+                "standing": 4
+              }
+            },
+            {
+              "id": "taverne-chambres",
+              "label": "Entretien des chambres à louer",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "resistance"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "bronze",
+                "standing": 4
+              }
+            },
+            {
+              "id": "taverne-ragots",
+              "label": "Achat et vente de ragots et de secrets locaux",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "ragot"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "bronze",
+                "standing": 4
+              }
+            }
+          ]
+        },
         "credit": {
           "minimum": 120,
           "interet": 60
@@ -1247,7 +1677,7 @@
         "source": {
           "book": "archives-de-l-empire-3",
           "page": 21,
-          "note": "ADE3 15 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7"
+          "note": "ADE3 15 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 15 l.15 ; ADE3 06 l.40, l.46"
         }
       },
       {
@@ -1256,6 +1686,12 @@
             "brass": 12000
           },
           "payeur": "heros"
+        },
+        "apporte": {
+          "releveAuChoix": {
+            "tier": "argent",
+            "standing": 1
+          }
         },
         "credit": {
           "minimum": 1200,
@@ -1274,6 +1710,12 @@
           },
           "payeur": "heros"
         },
+        "apporte": {
+          "releveAuChoix": {
+            "tier": "argent",
+            "standing": 3
+          }
+        },
         "credit": {
           "minimum": 2400,
           "interet": 1200
@@ -1290,6 +1732,25 @@
             "brass": 48000
           },
           "payeur": "heros"
+        },
+        "apporte": {
+          "sources": [
+            {
+              "id": "taverne-evenements",
+              "label": "Accueil d’événements",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "marchandage"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "argent",
+                "standing": 4
+              }
+            }
+          ]
         },
         "credit": {
           "minimum": 4800,
@@ -1328,6 +1789,40 @@
           },
           "payeur": "heros"
         },
+        "apporte": {
+          "sources": [
+            {
+              "id": "etal-biens-courants",
+              "label": "Vente de biens courants",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "marchandage"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "bronze",
+                "standing": 5
+              }
+            },
+            {
+              "id": "etal-biens-specialises",
+              "label": "Vente de biens spécialisés, commandés à un contact hors de la ville ou faits sur commande",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "marchandage"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "bronze",
+                "standing": 5
+              }
+            }
+          ]
+        },
         "credit": {
           "minimum": 120,
           "interet": 60
@@ -1335,7 +1830,7 @@
         "source": {
           "book": "archives-de-l-empire-3",
           "page": 23,
-          "note": "ADE3 16 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7"
+          "note": "ADE3 16 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 16 l.15 ; ADE3 06 l.40, l.46"
         }
       },
       {
@@ -1345,6 +1840,12 @@
           },
           "payeur": "heros"
         },
+        "apporte": {
+          "releveAuChoix": {
+            "tier": "argent",
+            "standing": 1
+          }
+        },
         "credit": {
           "minimum": 1200,
           "interet": 600
@@ -1352,7 +1853,7 @@
         "source": {
           "book": "archives-de-l-empire-3",
           "page": 23,
-          "note": "ADE3 16 l.23 ; ADE3 06 l.24 ; ADE3 08 l.7"
+          "note": "ADE3 16 l.23 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 16 l.21 ; ADE3 06 l.40, l.46"
         }
       },
       {
@@ -1361,6 +1862,12 @@
             "brass": 24000
           },
           "payeur": "heros"
+        },
+        "apporte": {
+          "releveAuChoix": {
+            "tier": "argent",
+            "standing": 3
+          }
         },
         "credit": {
           "minimum": 2400,
@@ -1378,6 +1885,25 @@
             "brass": 48000
           },
           "payeur": "heros"
+        },
+        "apporte": {
+          "sources": [
+            {
+              "id": "etal-place-de-marche",
+              "label": "Part des profits des détaillants qui tiennent étal dans la place de marché",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "marchandage"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "argent",
+                "standing": 5
+              }
+            }
+          ]
         },
         "credit": {
           "minimum": 4800,
@@ -1416,6 +1942,40 @@
           },
           "payeur": "heros"
         },
+        "apporte": {
+          "sources": [
+            {
+              "id": "domaine-travail-domestique",
+              "label": "Travail domestique",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "resistance"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "bronze",
+                "standing": 4
+              }
+            },
+            {
+              "id": "domaine-travail-des-champs",
+              "label": "Travail des champs",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "resistance"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "bronze",
+                "standing": 3
+              }
+            }
+          ]
+        },
         "credit": {
           "minimum": 120,
           "interet": 60
@@ -1423,7 +1983,7 @@
         "source": {
           "book": "archives-de-l-empire-3",
           "page": 25,
-          "note": "ADE3 17 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7"
+          "note": "ADE3 17 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 17 l.15 ; ADE3 06 l.40, l.46"
         }
       },
       {
@@ -1433,6 +1993,25 @@
           },
           "payeur": "heros"
         },
+        "apporte": {
+          "sources": [
+            {
+              "id": "domaine-administration",
+              "label": "Tâches administratives : collecte des impôts, tenue des registres et renseignement",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "perception"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "argent",
+                "standing": 2
+              }
+            }
+          ]
+        },
         "credit": {
           "minimum": 1200,
           "interet": 600
@@ -1440,7 +2019,7 @@
         "source": {
           "book": "archives-de-l-empire-3",
           "page": 25,
-          "note": "ADE3 17 l.23 ; ADE3 06 l.24 ; ADE3 08 l.7"
+          "note": "ADE3 17 l.23 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 17 l.21 ; ADE3 06 l.40, l.46"
         }
       },
       {
@@ -1449,6 +2028,25 @@
             "brass": 72000
           },
           "payeur": "heros"
+        },
+        "apporte": {
+          "sources": [
+            {
+              "id": "domaine-impot",
+              "label": "Prélèvement de l’impôt sur les districts alentour",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "commandement"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "or",
+                "standing": 3
+              }
+            }
+          ]
         },
         "credit": {
           "minimum": 7200,
@@ -1466,6 +2064,17 @@
             "brass": 120000
           },
           "payeur": "heros"
+        },
+        "apporte": {
+          "sources": [
+            {
+              "id": "domaine-impot",
+              "statut": {
+                "tier": "or",
+                "standing": 5
+              }
+            }
+          ]
         },
         "credit": {
           "minimum": 12000,
@@ -1504,6 +2113,75 @@
           },
           "payeur": "heros"
         },
+        "apporte": {
+          "sources": [
+            {
+              "id": "troupe-dons-du-public",
+              "label": "Dons après des représentations publiques",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "divertissement"
+                  }
+                },
+                {
+                  "skill": {
+                    "id": "representation"
+                  }
+                },
+                {
+                  "skill": {
+                    "id": "musicien"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "bronze",
+                "standing": 4
+              }
+            },
+            {
+              "id": "troupe-evenements-prives",
+              "label": "Engagements pour des événements privés",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "divertissement"
+                  }
+                },
+                {
+                  "skill": {
+                    "id": "representation"
+                  }
+                },
+                {
+                  "skill": {
+                    "id": "musicien"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "argent",
+                "standing": 1
+              }
+            },
+            {
+              "id": "troupe-produits-derives",
+              "label": "Vente de produits dérivés",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "marchandage"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "bronze",
+                "standing": 5
+              }
+            }
+          ]
+        },
         "credit": {
           "minimum": 120,
           "interet": 60
@@ -1511,7 +2189,7 @@
         "source": {
           "book": "archives-de-l-empire-3",
           "page": 27,
-          "note": "ADE3 18 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7"
+          "note": "ADE3 18 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 18 l.15 ; ADE3 06 l.40, l.46"
         }
       },
       {
@@ -1520,6 +2198,12 @@
             "brass": 12000
           },
           "payeur": "heros"
+        },
+        "apporte": {
+          "releveAuChoix": {
+            "tier": "argent",
+            "standing": 3
+          }
         },
         "credit": {
           "minimum": 1200,
@@ -1538,6 +2222,25 @@
           },
           "payeur": "heros"
         },
+        "apporte": {
+          "sources": [
+            {
+              "id": "troupe-location-du-lieu",
+              "label": "Location du lieu de spectacle à d’autres artistes",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "marchandage"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "argent",
+                "standing": 3
+              }
+            }
+          ]
+        },
         "credit": {
           "minimum": 4800,
           "interet": 2400
@@ -1554,6 +2257,36 @@
             "brass": 72000
           },
           "payeur": "heros"
+        },
+        "apporte": {
+          "sources": [
+            {
+              "id": "troupe-celebrites",
+              "label": "Célébrités de votre art qui se produisent avec la Troupe",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "divertissement"
+                  }
+                },
+                {
+                  "skill": {
+                    "id": "representation"
+                  }
+                },
+                {
+                  "skill": {
+                    "id": "musicien"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "or",
+                "standing": 2
+              },
+              "alterne": true
+            }
+          ]
         },
         "credit": {
           "minimum": 7200,
@@ -1592,6 +2325,57 @@
           },
           "payeur": "heros"
         },
+        "apporte": {
+          "sources": [
+            {
+              "id": "edition-impression-de-masse",
+              "label": "Impression en masse d’ouvrages populaires",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "metier",
+                    "spec": "imprimerie"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "bronze",
+                "standing": 4
+              }
+            },
+            {
+              "id": "edition-editions-limitees",
+              "label": "Éditions limitées, faites à la main ou imprimées sur commande",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "metier",
+                    "spec": "imprimerie"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "bronze",
+                "standing": 5
+              }
+            },
+            {
+              "id": "edition-annonces",
+              "label": "Annonces et publireportages payés",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "marchandage"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "bronze",
+                "standing": 4
+              }
+            }
+          ]
+        },
         "credit": {
           "minimum": 240,
           "interet": 120
@@ -1599,7 +2383,7 @@
         "source": {
           "book": "archives-de-l-empire-3",
           "page": 29,
-          "note": "ADE3 19 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7"
+          "note": "ADE3 19 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 19 l.15 ; ADE3 06 l.40, l.46"
         }
       },
       {
@@ -1608,6 +2392,35 @@
             "brass": 12000
           },
           "payeur": "heros"
+        },
+        "apporte": {
+          "sources": [
+            {
+              "id": "edition-impression-de-masse",
+              "statut": {
+                "tier": "argent",
+                "standing": 1
+              }
+            },
+            {
+              "id": "edition-editions-limitees",
+              "statut": {
+                "tier": "argent",
+                "standing": 1
+              }
+            },
+            {
+              "id": "edition-annonces",
+              "statut": {
+                "tier": "argent",
+                "standing": 1
+              }
+            }
+          ],
+          "releveAuChoix": {
+            "tier": "argent",
+            "standing": 2
+          }
         },
         "credit": {
           "minimum": 1200,
@@ -1626,6 +2439,30 @@
           },
           "payeur": "heros"
         },
+        "apporte": {
+          "sources": [
+            {
+              "id": "edition-enquetes",
+              "label": "Enquêtes sur des sujets spécialisés, commandées par des mécènes",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "perception"
+                  }
+                },
+                {
+                  "skill": {
+                    "id": "recherche"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "argent",
+                "standing": 4
+              }
+            }
+          ]
+        },
         "credit": {
           "minimum": 2400,
           "interet": 1200
@@ -1642,6 +2479,31 @@
             "brass": 24000
           },
           "payeur": "heros"
+        },
+        "apporte": {
+          "sources": [
+            {
+              "id": "edition-ecrivains-celebres",
+              "label": "Écrits de célébrités de votre domaine",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "art",
+                    "spec": "ecriture"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "or",
+                "standing": 2
+              },
+              "alterne": true
+            }
+          ],
+          "releveAuChoix": {
+            "tier": "argent",
+            "standing": 5
+          }
         },
         "credit": {
           "minimum": 2400,

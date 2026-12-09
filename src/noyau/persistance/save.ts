@@ -309,11 +309,14 @@ function etatsParLieuRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
 }
 
 /** Une Entreprise (`EtatDeJeu.entreprises`) à la frontière de la save : ce que chaque héros y a investi, sa dette, la
- *  majoration de son intérêt, et le refus de l'intérêt ou de la dette. ADE3 06 l.22-24 ; ADE3 07 l.13, l.23, l.27, l.29 */
+ *  majoration de son intérêt, le refus de l'intérêt ou de la dette, la Source que relève au choix chaque niveau (clé : le
+ *  niveau) et les Sources qui se reposent. ADE3 06 l.22-24, l.46 ; ADE3 07 l.13, l.23, l.27, l.29 ; ADE3 18 l.27 */
 const entrepriseSchema = z.strictObject({
   investi: z.record(z.string().min(1), z.int().nonnegative()),
   dette: z.strictObject({ montant: z.int().positive(), creancier: z.string().min(1), impayes: z.int().nonnegative(), majoration: z.int().min(2).optional() }).optional(),
   refus: z.enum(['interet', 'dette']).optional(),
+  relevesChoisis: z.record(z.string().regex(/^[1-9]\d*$/), z.string().min(1)).optional(),
+  enRepos: z.array(z.string().min(1)).min(1).optional(),
 });
 
 /** Les Entreprises de `data` sont-elles refusées : une clé qui ne désigne aucun établissement de la carte de l'état dont la

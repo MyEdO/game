@@ -2,8 +2,9 @@
  * LES ENTREPRISES (MyEdO/game#5481, `docs/plans/2026-12-01-lieu-unique.md` § 3.4) : l'état joué d'un établissement dont la
  * sorte déclare du crédit (`credit` d'un niveau, `lieux-services.json`), keyé par le nœud de la carte qu'il occupe
  * (`EtatDeJeu.entreprises`, `cleDuNoeud`) : ce que chaque héros y a investi, et la dette qui court auprès de son
- * créancier. Ses lectures pures, et les écritures pures que les Effets `batir` et `developper`, les ops `rembourser`,
- * `interetMajore` et `entrepriseSaisie` et la clôture de l'interlude composent. ADE3 06 ; ADE3 07 ; ADE3 08
+ * créancier, les Sources de revenu que ses niveaux ouvrent et relèvent. Ses lectures pures, et les écritures pures que les
+ * Effets `batir` et `developper`, les ops `rembourser`, `interetMajore` et `entrepriseSaisie` et la clôture de l'interlude
+ * composent. ADE3 06 ; ADE3 07 ; ADE3 08
  */
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
@@ -14,8 +15,10 @@ import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/
 import { catalogueDu } from '../engine/catalogueDu';
 import { niveauQuiSuit } from './worldMap';
 import type { NiveauDEtablissement } from '../data/schemas/grammaire/etablissement';
-import type { EntrepriseDeDepart } from '../engine/types';
+import type { Combatant, EntrepriseDeDepart } from '../engine/types';
 import { formatMoney, fromBrass } from '../engine/money';
+import { sourcesAtteintes, type SourceAtteinte } from '../engine/croissances';
+import { actorStatus, statusMeets } from '../engine/social';
 import { t } from '../i18n';
 
 /** La dette d'une Entreprise, en sous de cuivre, le créancier qui l'a prêtée, les intérêts manqués depuis qu'elle
@@ -26,10 +29,20 @@ export interface DetteDEntreprise { montant: number; creancier: string; impayes:
  *  qu'ils renient (`dette`). ADE3 07 l.23, l.29 */
 export type RefusDeLaDette = 'interet' | 'dette';
 
+/** Une Source de revenu d'une sorte d'établissement, par son id (`apporte.sources`, `lieux-services.json`). ADE3 06 l.40 */
+export type IdDeSource = string;
+
 /** Une Entreprise : ce que chaque héros y a investi, en sous de cuivre, ses investisseurs étant ses clés (un apport nul
- *  compris) ; la dette qui court ; ce que ses investisseurs refusent à la clôture de l'interlude.
- *  ADE3 06 l.22, l.24 ; ADE3 07 l.13, l.23, l.29 ; ADE3 12 l.19 */
-export interface Entreprise { investi: Record<IdDeHeros, number>; dette?: DetteDEntreprise; refus?: RefusDeLaDette }
+ *  compris) ; la dette qui court ; ce que ses investisseurs refusent à la clôture de l'interlude ; la Source que relève
+ *  au choix chaque niveau atteint qui en relève une (`relevesChoisis[niveau]`) ; les Sources qui se reposent cet
+ *  interlude (`enRepos`). ADE3 06 l.22, l.24, l.46 ; ADE3 07 l.13, l.23, l.29 ; ADE3 12 l.19 ; ADE3 18 l.27 ; ADE3 19 l.25 */
+export interface Entreprise {
+  investi: Record<IdDeHeros, number>;
+  dette?: DetteDEntreprise;
+  refus?: RefusDeLaDette;
+  relevesChoisis?: Partial<Record<number, IdDeSource>>;
+  enRepos?: IdDeSource[];
+}
 
 /** La table des intérêts manqués, lue par le compte des impayés d'une Entreprise. ADE3 07 l.27-29 */
 export const TABLE_DES_IMPAYES = 'impayes-d-entreprise';
@@ -90,6 +103,45 @@ export const entrepriseDuHeros = (s: EtatDesEntreprises, heroId: IdDeHeros): Ref
 function niveauxDe(s: EtatDesEntreprises, ref: RefDeLieu): { niveaux: readonly NiveauDEtablissement[]; atteint: number } {
   const service = s.worldMap?.places.find((p) => p.id === ref.lieu)?.services?.find((sv) => sv.id === ref.etablissement);
   return { niveaux: (service && entreeDe('lieuxServices', service.kind.id, catalogueDu(s))?.niveaux) ?? [], atteint: service?.niveau ?? 0 };
+}
+
+/** Les Sources de revenu de l'Entreprise de l'établissement `ref` au niveau qu'il atteint (`sourcesAtteintes`). PUR.
+ *  ADE3 06 l.40, l.46 */
+export function sourcesDeLEntreprise(s: EtatDesEntreprises, ref: RefDeLieu): SourceAtteinte[] {
+  const { niveaux, atteint } = niveauxDe(s, ref);
+  return sourcesAtteintes(niveaux, atteint, entrepriseDe(s, ref)?.relevesChoisis);
+}
+
+/** Les Sources de revenu de l'Entreprise de l'établissement `ref` au niveau suivant celui qu'il atteint : celles dont la
+ *  sienne relève une au choix (`releveAuChoix`), avec le Statut de ce relevé ; `undefined` : ce niveau n'en relève aucune.
+ *  PUR. ADE3 06 l.46 */
+export function sourcesARelever(s: EtatDesEntreprises, ref: RefDeLieu): { sources: SourceAtteinte[]; niveau: number } | undefined {
+  const { niveaux, atteint } = niveauxDe(s, ref);
+  return niveaux[atteint]?.apporte?.releveAuChoix ? { sources: sourcesAtteintes(niveaux, atteint + 1, entrepriseDe(s, ref)?.relevesChoisis), niveau: atteint + 1 } : undefined;
+}
+
+/** La Source `sourceId` de l'Entreprise du héros `heroId` (`entrepriseDuHeros`) ; `undefined` : il n'en gère aucune, ou
+ *  elle n'en a pas. PUR. ADE3 09 l.47 */
+export function sourceDuHeros(s: EtatDesEntreprises, heroId: IdDeHeros, sourceId: IdDeSource | undefined): SourceAtteinte | undefined {
+  const ref = sourceId === undefined ? undefined : entrepriseDuHeros(s, heroId);
+  return ref && sourcesDeLEntreprise(s, ref).find((x) => x.id === sourceId);
+}
+
+/** Les Sources de l'Entreprise du héros `heroId` qui ne se reposent pas cet interlude (`enRepos`) ; aucune s'il n'en gère
+ *  pas. PUR. ADE3 09 l.47 ; ADE3 18 l.27 ; ADE3 19 l.25 */
+export function sourcesOuvertes(s: EtatDesEntreprises, heroId: IdDeHeros): SourceAtteinte[] {
+  const ref = entrepriseDuHeros(s, heroId);
+  const enRepos = (ref && entrepriseDe(s, ref)?.enRepos) ?? [];
+  return ref ? sourcesDeLEntreprise(s, ref).filter((x) => !enRepos.includes(x.id)) : [];
+}
+
+/** La Source de revenu par laquelle le héros `h`, du groupe ou d'une compagnie, gagne sa vie (LDB 08 l.105-112) : parmi les Sources de son Entreprise
+ *  qui ne se reposent pas (`sourcesOuvertes`), celle au plus haut Statut qui passe le sien (`statusMeets`), à égalité la
+ *  première ; `undefined` : aucune ne le passe, sa Carrière vaut. PUR. ADE3 06 l.40 ; valeur maison (M21, #5481) */
+export function sourceDeGain(s: EtatDesEntreprises, h: Combatant): SourceAtteinte | undefined {
+  const sien = actorStatus(h, catalogueDu(s));
+  return sourcesOuvertes(s, h.id).filter((x) => !statusMeets(sien, x.statut))
+    .reduce<SourceAtteinte | undefined>((meilleure, x) => (meilleure === undefined || !statusMeets(meilleure.statut, x.statut) ? x : meilleure), undefined);
 }
 
 /** L'intérêt que doit l'Entreprise de l'établissement `ref` à la clôture de l'interlude, en sous de cuivre : celui du
@@ -171,4 +223,21 @@ export function entrepriseQuiRefuse(e: Entreprise, refus: RefusDeLaDette | undef
 /** L'Entreprise `e` dont l'intérêt suivant est multiplié par `facteur`, jusqu'au premier payé. PUR. ADE3 07 l.27 */
 export function entrepriseMajoree(e: Entreprise, facteur: number): Entreprise {
   return e.dette ? { ...e, dette: { ...e.dette, majoration: facteur } } : e;
+}
+
+/** L'Entreprise `e` dont le niveau `niveau` relève au choix la Source `source`. PUR. ADE3 06 l.46 */
+export function entrepriseReleve(e: Entreprise, niveau: number, source: IdDeSource): Entreprise {
+  return { ...e, relevesChoisis: { ...e.relevesChoisis, [niveau]: source } };
+}
+
+/** Les Entreprises de `s` à la clôture de l'interlude où chaque héros a pris ses Revenus par les Sources `prises` : chacune
+ *  se repose, jusqu'à la clôture suivante, des Sources d'un interlude sur deux (`alterne`) que ses investisseurs ont prises,
+ *  et d'aucune autre. Le repos vaut pour toute l'Entreprise. PUR. ADE3 18 l.27 ; ADE3 19 l.25 ; valeur maison (M20, #5481) */
+export function entreprisesAuRepos(s: EtatDesEntreprises, prises: Readonly<Record<IdDeHeros, readonly IdDeSource[]>>): Jeu['entreprises'] {
+  return { ...s.entreprises, ...Object.fromEntries(etablissementsDEntreprise(s).map((ref) => {
+    const { enRepos: _, ...e } = entrepriseDe(s, ref)!;
+    const prisesIci = Object.keys(e.investi).flatMap((id) => prises[id] ?? []);
+    const enRepos = sourcesDeLEntreprise(s, ref).filter((x) => x.alterne && prisesIci.includes(x.id)).map((x) => x.id);
+    return [cleDuNoeud(ref), enRepos.length ? { ...e, enRepos } : e];
+  })) };
 }

@@ -155,6 +155,8 @@ export type IdDeSorteDEtablissement = string;
 export type IdDeVehicule = string;
 /** Un créancier que suggère une sorte d'établissement (`creanciers`, `lieux-services.json`), par son nom. ADE3 07 l.7 */
 export type IdDeCreancier = string;
+/** Une Source de revenu d'une sorte d'établissement (`apporte.sources`, `lieux-services.json`). ADE3 06 l.40 */
+export type IdDeSourceDeRevenu = string;
 /** Un Atout ou un Défaut qu'un ouvrage d'Artisanat peut viser (`qualitesDArtisanat`). */
 export type IdDeQualiteDArtisanat = string;
 /** AA 08 l.69-77 */
@@ -308,6 +310,9 @@ const formesConjurables = (s: JeuDesDesignations): string[] => {
 };
 /** Les créanciers que suggèrent les sortes d'établissement du catalogue. ADE3 07 l.7 */
 const lesCreanciers = (s: JeuDesDesignations): string[] => sansDoublon(collectionDuCatalogue('lieuxServices', catalogueDu(s)).flatMap((sorte) => sorte.creanciers ?? []));
+/** Les Sources de revenu que déclarent les niveaux des sortes d'établissement du catalogue, par id, nommées. ADE3 06 l.40 */
+const lesSources = (s: JeuDesDesignations): Map<string, string> => new Map(collectionDuCatalogue('lieuxServices', catalogueDu(s))
+  .flatMap((sorte) => (sorte.niveaux ?? []).flatMap((n) => (n.apporte?.sources ?? []).flatMap((x) => (x.label === undefined ? [] : [[x.id, x.label] as const])))));
 const nomDePossession = (s: Jeu): Nommer => indexe(s.possessions, (p) => p.uid, (p) => p.label ?? null);
 const lignesDuButin = (s: Jeu) => [...(s.pendingLoot?.gear ?? []), ...(s.pendingVictory?.gear ?? [])];
 const lesAttaques = (s: Jeu) => {
@@ -439,6 +444,7 @@ export const DESIGNATIONS = {
   IdDeSorteDEtablissement: { mot: 'id de sorte d’établissement', ...designationDeCollection('lieuxServices') },
   IdDeVehicule: { mot: 'id de véhicule', ...designationDeCollection('vehicles') },
   IdDeCreancier: { mot: 'nom de créancier', lire: lesCreanciers, nom: (s) => (id) => (lesCreanciers(s).includes(id) ? id : null) },
+  IdDeSourceDeRevenu: { mot: 'id de Source de revenu', lire: (s) => [...lesSources(s).keys()], nom: (s) => (id) => lesSources(s).get(id) ?? null },
   IdDObjetDuCatalogue: {
     mot: 'id d’objet du catalogue',
     lire: (s) => ids(trappingsInstanciables(catalogueDu(s))),
