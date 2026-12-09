@@ -442,29 +442,47 @@ function toitsDuPlateau(toits: TerrainEnVue['toits'], projete: (x: number, y: nu
 
 type Crete = TerrainEnVue['cretes'][number];
 
-/** La crête `crete` (`TerrainEnVue.cretes`), en volumes projetés (`projete`) : chaque face de sa couronne, dans l'ordre
- *  servi, devient la boîte de son épaisseur (`epaisseurM`, sur un côté de case de `metresParCase`) centrée sur son
- *  arête ; chaque boîte montre sa face sud-ouest éclairée, sa face sud-est à l'ombre (`TONS`) et son dessus, ses faces
- *  de parapet et de merlon couvertes de son appareil s'il en porte un, chaque merlon cerné. */
-function dessinDeLaCrete({ cote, appareil, faces }: Crete, projete: (x: number, y: number, hM: number) => [number, number], motif: MotifDeLAppareil, metresParCase: number): string {
-  const lelongDeX = cote === 'N' || cote === 'S';
-  return faces.map(({ sommets, couleur, piece, epaisseurM }) => {
-    const demi = epaisseurM / metresParCase / 2;
-    const [xs, ys, hs] = [0, 1, 2].map((k) => sommets.map((p) => p[k]));
-    const [x0, x1, y0, y1] = lelongDeX
-      ? [Math.min(...xs), Math.max(...xs), ys[0] - demi, ys[0] + demi]
-      : [xs[0] - demi, xs[0] + demi, Math.min(...ys), Math.max(...ys)];
-    const [h0, h1] = [Math.min(...hs), Math.max(...hs)];
-    const chemin = (...coins: [number, number, number][]) => `M${coins.map(([px, py, hM]) => pt(projete(px, py, hM))).join('L')}Z`;
-    const appareillee = piece === 'parapet' || piece === 'merlon';
-    const face = (ton: 'clair' | 'ombre', d: string) => {
-      const assises = appareillee ? motif(appareil, ton === 'clair' ? 'x' : 'y') : null;
-      return assises ? appareille('appareille', assises, d, ton) + (piece === 'merlon' ? `<path d="${d}" fill="none" ${TRAIT}/>` : '') : `<path class="flanc" d="${d}" fill="${TONS[ton](couleur)}" ${TRAIT}/>`;
-    };
-    return `<g class="${piece}">`
-      + face('ombre', chemin([x1, y1, h0], [x1, y0, h0], [x1, y0, h1], [x1, y1, h1]))
-      + face('clair', chemin([x0, y1, h0], [x1, y1, h0], [x1, y1, h1], [x0, y1, h1]))
-      + `<path class="dessus" d="${chemin([x0, y0, h1], [x1, y0, h1], [x1, y1, h1], [x0, y1, h1])}" fill="${couleur}" ${TRAIT}/></g>`;
+/** Une face de crête tournée vers le regard : son contour à l'écran, son ton et son rang de peintre dans sa crête. */
+interface FaceDeCrete { face: Crete['faces'][number]; ecran: [number, number][]; ton: Ton; profondeur: number; haut: number }
+
+/** Les faces de `crete` (`TerrainEnVue.cretes`) que le regard voit : celles dont le contour projeté (`projete`) tourne
+ *  dans le sens des faces vues, leur dehors porté par leur parcours ; un dessus garde sa teinte, une face qui regarde le
+ *  sud est éclairée, une face qui regarde l'est à l'ombre (`TONS`). Rangées du fond vers le regard, puis du bas vers le
+ *  haut. */
+function facesVuesDeLaCrete(crete: Crete, projete: (x: number, y: number, hM: number) => [number, number], metresParCase: number): FaceDeCrete[] {
+  return crete.faces.flatMap((face): FaceDeCrete[] => {
+    const ecran = face.sommets.map(([x, y, hM]) => projete(x, y, hM));
+    let aire = 0;
+    ecran.forEach((a, i) => { const b = ecran[(i + 1) % ecran.length]; aire += a[0] * b[1] - b[0] * a[1]; });
+    if (aire * SENS_DES_FACES_VUES <= 1e-6) return [];
+    const p = face.sommets.map(([x, y, hM]) => [x, y, hM / metresParCase]);
+    const centre = [0, 1, 2].map((k) => p.reduce((s, q) => s + q[k], 0) / p.length);
+    const normale = vectoriel(p[1].map((v, k) => v - p[0][k]), p[2].map((v, k) => v - p[0][k])).map(Math.abs);
+    const ton: Ton = normale[2] >= Math.max(normale[0], normale[1]) ? 'dessus' : normale[1] >= normale[0] ? 'clair' : 'ombre';
+    return [{ face, ecran, ton, profondeur: centre[0] + centre[1], haut: centre[2] }];
+  }).sort((a, b) => a.profondeur - b.profondeur || a.haut - b.haut);
+}
+
+/** Les clés des côtés d'une face de crête : sa pièce, son ton et ses deux bouts. Deux faces qui en partagent une sont
+ *  les morceaux d'un même pan, coupé à une limite de case ou joint en onglet. */
+const cotesDeLaFace = ({ face: { piece, sommets }, ton }: FaceDeCrete): string[] => {
+  const bouts = sommets.map((s) => s.map((v) => v.toFixed(4)).join(','));
+  return bouts.map((a, i) => `${piece}|${ton}|${[a, bouts[(i + 1) % bouts.length]].sort().join('|')}`);
+};
+
+/** La crête d'appareil `appareil` dessinée de ses faces vues `vues` (`facesVuesDeLaCrete`) : chacune à sa teinte et
+ *  à son ton, ses faces de parapet et de merlon couvertes de son appareil s'il en porte un (`motif`), cernée sur ses
+ *  seuls côtés qui ne sont pas une `couture` avec le morceau voisin du même pan. */
+function dessinDeLaCrete(appareil: string | null, vues: readonly FaceDeCrete[], motif: MotifDeLAppareil, couture: (cote: string) => boolean): string {
+  return vues.map((vue) => {
+    const { face: { piece, couleur }, ecran, ton } = vue;
+    const d = `M${ecran.map(pt).join('L')}Z`;
+    const assises = ton !== 'dessus' && (piece === 'parapet' || piece === 'merlon') ? motif(appareil, ton === 'clair' ? 'x' : 'y') : null;
+    const teinte = TONS[ton](couleur);
+    const cerne = cotesDeLaFace(vue).flatMap((cote, i) => (couture(cote) ? [] : [`M${pt(ecran[i])}L${pt(ecran[(i + 1) % ecran.length])}`])).join('');
+    return `<g class="${piece}" data-ton="${ton}">`
+      + (assises ? appareille('appareille', assises, d, ton as Exclude<Ton, 'dessus'>) : `<path d="${d}" fill="${teinte}" stroke="${teinte}" stroke-width=".6" stroke-linejoin="round"/>`)
+      + (cerne && `<path class="cerne" d="${cerne}" fill="none" ${TRAIT}/>`) + '</g>';
   }).join('');
 }
 
@@ -737,13 +755,16 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
         : [volume(cx, cy), [cx - A_CAISSE, cx + A_CAISSE, cy - leve - H_CAISSE - B_CAISSE, cy - leve + B_CAISSE]];
     return { profondeur: depth(ax, ay, dims), cadre, sousLesToits: e.sousLesToits, dessin: `<g class="decor" data-cle="${e.id}"${poseeA(leve, e.pos[0], e.pos[1])}>${dessin}</g>` };
   });
+  const cretes = terrain.cretes.map((crete) => ({ crete, vues: facesVuesDeLaCrete(crete, projete, terrain.metresParCase) }));
+  const cotesDesCretes = new Map<string, number>();
+  for (const { vues } of cretes) for (const cote of vues.flatMap(cotesDeLaFace)) cotesDesCretes.set(cote, (cotesDesCretes.get(cote) ?? 0) + 1);
   const debout: [number, string][] = [
     ...terrain.coques.map((c): [number, string] => [depth(...c.fond, dims) - 1, dessinDeLaCoque(c, point, dessins)]),
     ...blocs,
-    ...terrain.cretes.map((crete): [number, string] => {
+    ...cretes.map(({ crete, vues }): [number, string] => {
       const [x, y, z] = crete.case;
       const cle = cleDeLaCase(x, y, z);
-      return [depth(x + (crete.cote === 'E' ? 0.25 : 0), y + (crete.cote === 'S' ? 0.25 : 0), dims), `<g class="crete" data-cle="${cle}" data-cote="${crete.cote}"${voileDuDresse(x, y, terrain.cases[y * w + x]!.vue)}>${dessinDeLaCrete(crete, projete, appareils.motif, terrain.metresParCase)}</g>`];
+      return [depth(x + (crete.cote === 'E' ? 0.25 : 0), y + (crete.cote === 'S' ? 0.25 : 0), dims), `<g class="crete" data-cle="${cle}" data-cote="${crete.cote}"${voileDuDresse(x, y, terrain.cases[y * w + x]!.vue)}>${dessinDeLaCrete(crete.appareil, vues, appareils.motif, (cote) => cotesDesCretes.get(cote)! > 1)}</g>`];
     }),
     ...terrain.aretes.map((a): [number, string] => {
       const [d, f] = [point(a.milieu.x - a.sens.x / 2, a.milieu.y - a.sens.y / 2), point(a.milieu.x + a.sens.x / 2, a.milieu.y + a.sens.y / 2)];

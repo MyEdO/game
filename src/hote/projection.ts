@@ -85,7 +85,6 @@ import {
   buildRoofs,
   cretesDePerimetre,
   crenellatedAt,
-  faceDepthM,
   capsSolid,
   capsSolidDirect,
   DECK_THICKNESS_M,
@@ -341,12 +340,12 @@ export interface TerrainEnVue {
   cases: (CaseEnVue | null)[];
   /** Par id d'apparence de structure qu'une case ou une crête nomme, son appareil (`AppareilEnVue`). MyEdO/game#6518 */
   appareils: Record<string, AppareilEnVue>;
-  /** Les crêtes crénelées de la scène (`cretesDePerimetre`) dont la case est montrée : la case qu'elle ceint, le côté
+  /** Les crêtes crénelées de la scène (`cretesDePerimetre`) dont la case est montrée : la case qui la porte, le côté
    *  de cette case où elle se dresse, l'appareil de son apparence (sa clé dans `appareils`, `null` si elle n'en porte
-   *  pas) et les faces de sa couronne (`crownFaces`), chacune à sa pièce (parapet, bande, arase, merlon), à la teinte
-   *  que l'apparence lui donne (`wallPartColor`) et à l'épaisseur de son volume, centré sur l'arête (`faceDepthM`).
-   *  MyEdO/game#6518 */
-  cretes: { case: [x: number, y: number, z: number]; cote: 'N' | 'E' | 'S' | 'O'; appareil: string | null; faces: (FaceEnVue & { piece: WallPart; epaisseurM: number })[] }[];
+   *  pas) et les faces des volumes fermés de sa couronne sur cette arête (`couronnesDesParcours`), tournées vers leur
+   *  dehors, chacune à sa pièce (parapet, bande, arase, merlon) et à la teinte que l'apparence lui donne
+   *  (`wallPartColor`). MyEdO/game#6528 */
+  cretes: { case: [x: number, y: number, z: number]; cote: 'N' | 'E' | 'S' | 'O'; appareil: string | null; faces: (FaceEnVue & { piece: WallPart })[] }[];
   /** Par couche de la scène, la hauteur d'affichage en mètres de chacune de ses cases, rangée par rangée
    *  (`displayHeightAt`) : celle où se pose ce qui s'y tient. */
   hauteursParCouche: Record<number, number[]>;
@@ -685,7 +684,7 @@ export const hauteursDesCouches = (couches: ReadonlyMap<number, readonly { haute
  *  (`solDuTerrain`) et sa hauteur d'affichage (`displayHeightAt`) ; par id d'entité, les faces du volume de chaque
  *  décor posé (`posesDesDecors`, `facesDuDecor`) et son dessin ; ses arêtes, ponts des navires compris
  *  (`toutesLesAretesDeLaScene`), et par clé d'arête le dessin de sa pièce (`dessinsDesAretes`) ; ses crêtes crénelées
- *  (`cretesDePerimetre`, chaque face de leur couronne à son épaisseur, `faceDepthM`) et l'appareil de chaque apparence que nomme une case ou une crête ; ses sources de lumière
+ *  (`cretesDePerimetre`) et l'appareil de chaque apparence que nomme une case ou une crête ; ses sources de lumière
  *  posées (`sourcesPoseesDeLaScene`) ; son hors-carte (`horsCarteEnVue`) ; le motif de chaque terrain de ses cases et de
  *  son pourtour qui en porte un ; la coque de chaque navire dessiné (`coquesDeLaScene`, `VehicleData.dessins`) avec les
  *  cases qu'il pose (`provenanceDesNavires`) et son pont le plus bas au-dessus de sa cale (`coqueDesPonts`), le pied
@@ -713,7 +712,7 @@ const formesDeLaScene = memoByRef((scene: Scene) => {
     case: [c.x, c.y, c.z] as [number, number, number],
     cote: arete.side === 'N' ? (arete.y === c.y ? 'N' as const : 'S' as const) : arete.x === c.x ? 'E' as const : 'O' as const,
     appareil: appareilDe(apparence.id),
-    faces: couronne.map((f) => ({ ...faceEnVue(f), piece: f.material.part as WallPart, epaisseurM: faceDepthM(f, cat)! })),
+    faces: couronne.map((f) => ({ ...faceEnVue(f), piece: f.material.part as WallPart })),
   }));
   const poses = posesDesDecors(scene);
   const faces = new Map(poses.flatMap((pose) => {

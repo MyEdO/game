@@ -4,7 +4,7 @@ extends SceneTree
 ## sections « Vue », `plateau`, et « Monde », `RetraitDuMonde`) : sur un plateau de 2 m par case, un morceau du sol
 ## au rez, un morceau d'étage à 3 m que le masque du regard retire (`VolumeDeScene.retirer`), une nappe de toit à
 ## 5 m, deux arêtes en deux groupes, la boîte d'une arête sans famille et celle d'une famille sans modèle servi,
-## chacune sous sa couronne, et la couronne d'un mur abattu. Le toit
+## chacune sous sa couronne. Le toit
 ## levé, les arêtes dégagées sous tout cran : la caméra ne voit ni le toit, ni les arêtes, ni leurs couronnes, qui
 ## projettent toutes leur ombre ; la pose d'un décor que le toit porte (`PoseDeDecor.nappe`), sur une case de
 ## l'étage que le masque retire, est retirée avec le toit levé et montrée avec le toit rendu, seule la nappe en
@@ -17,7 +17,7 @@ extends SceneTree
 ## est dans une matière standard, dont Godot dessine l'ombre comme pour toute matière qui ne déplace pas ses
 ## sommets, et l'instance vue d'une nappe retirée est cachée ; une arête cachée sort du compte visible des instances
 ## vues de son groupe, ses instances en ombre seule entières ; de chaque case du sol, le rayon vers le soleil touche
-## le toit et l'étage ; la couronne du mur abattu ne projette rien. Le toit et les arêtes rendus, chacun se montre
+## le toit et l'étage. Le toit et les arêtes rendus, chacun se montre
 ## et projette, la pose du décor qu'il porte aussi. Le modèle du décor que le toit porte servi
 ## (`VolumeDeScene.peindre_sans`), la nappe ne peint plus ses surfaces ; plus servi, elle les repeint.
 
@@ -57,7 +57,7 @@ func _recetter() -> void:
 	var etage := _nappe("sol/1/0/0", 3.0).merged({rangee = ETAGE_AU_MASQUE, cases = [0, 0, 1, 0, 0, 1]}, true)
 	var toits := [_nappe("maison", 5.0)]
 	toits[0].surfaces[0].decor = "cheminee"
-	var nappes_des_murs := [_nappe("boite", 3.0), _nappe("sans-modele", 3.0), _nappe("abattue", 3.0)]
+	var nappes_des_murs := [_nappe("boite", 3.0), _nappe("sans-modele", 3.0)]
 	monde.poser({monde = {metresParCase = METRES_PAR_CASE, hauteurs = [{z = 0, rangees = SOLS}, {z = 1, rangees = SOLS}], morceaux = [rez, etage]},
 		toits = toits, couronnes = nappes_des_murs}, {volume = [rez, etage], toits = toits, couronnes = nappes_des_murs})
 	var masque := PackedByteArray()
@@ -70,10 +70,10 @@ func _recetter() -> void:
 	var degagees: Array = JSON.parse_string(JSON.stringify(["boite", "sans-modele"].map(func(cle: String) -> Dictionary: return {cle = cle, abattueSous = [0, 1, 2, 3]})))
 	var retraits := [0]
 	monde.volume.retire.connect(func() -> void: retraits[0] += 1)
-	monde.cacher_le_bati(["maison"], ["abattue"], degagees)
+	monde.cacher_le_bati(["maison"], degagees)
 	_poses_retirees(monde.volume, true, retraits[0], "le toit levé")
 	var signales_au_toit_leve: int = retraits[0]
-	monde.cacher_le_bati(["maison"], ["abattue"], degagees)
+	monde.cacher_le_bati(["maison"], degagees)
 	if retraits[0] != signales_au_toit_leve:
 		var signales: int = retraits[0] - signales_au_toit_leve
 		_fautes.append("le même toit levé à nouveau : le volume signale %d retraits" % signales)
@@ -102,8 +102,6 @@ func _recetter() -> void:
 		for maillage: GeometryInstance3D in _projetants(retires[nom]):
 			if not _matieres(maillage).all(func(matiere: Material) -> bool: return matiere is BaseMaterial3D):
 				_fautes.append("%s (%s) projette par une matière qui n'est pas standard : %s" % [nom, maillage.name, _matieres(maillage)])
-	if not _maillages(couronnes.abattue).all(func(m: GeometryInstance3D) -> bool: return not m.is_visible_in_tree()):
-		_fautes.append("la couronne du mur abattu projette encore son ombre")
 	var soleil := (monde.get_node("Lumiere/Soleil") as Node3D).global_basis.z
 	var sous_le_toit := 0
 	for y in 3:
@@ -116,7 +114,7 @@ func _recetter() -> void:
 					_fautes.append("le sol de la case %d,%d est au soleil sous %s retiré" % [x, y, "le toit" if nom == "toit" else "l'étage"])
 	print("[ombres-du-regard] %d rayons sur 18 du sol vers le soleil arrêtés par le toit et l'étage retirés" % sous_le_toit)
 	retires.erase("ombre de l'étage")
-	monde.cacher_le_bati([], ["abattue"], [])
+	monde.cacher_le_bati([], [])
 	_poses_retirees(monde.volume, false, retraits[0] - signales_au_toit_leve, "le toit rendu")
 	_aretes_montrees(groupes, 1, "rendues")
 	for nom: String in retires:

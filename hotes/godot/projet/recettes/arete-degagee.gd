@@ -30,7 +30,7 @@ func _recetter() -> void:
 			piece = Noyau.Piece.MUR, position = Noyau.Position.SEULE, famille = null, bloc = a.bloc}), [], [])
 	var couronne := {cle = "dessus", empreinte = "dessus", positions = [], normales = [], couleurs = [], cases = [], surfaces = []}
 	monde.volume.poser({monde = {metresParCase = 1.0, hauteurs = [{z = 0, rangees = [[0.0]]}], morceaux = []}, toits = [], couronnes = [couronne]}, {volume = [], toits = [], couronnes = [couronne]})
-	monde.cacher_le_bati([], [], JSON.parse_string(JSON.stringify([NORD, SUD, DESSUS].map(func(a: Dictionary) -> Dictionary: return {cle = a.cle, abattueSous = a.abattueSous}))))
+	monde.cacher_le_bati([], JSON.parse_string(JSON.stringify([NORD, SUD, DESSUS].map(func(a: Dictionary) -> Dictionary: return {cle = a.cle, abattueSous = a.abattueSous}))))
 	_verifier(monde, "de face")
 	var pivot: Node3D = monde.get_node("Pivot")
 	pivot.rotation.y += PI

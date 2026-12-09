@@ -29,10 +29,10 @@ import type { Face } from './types';
  *  — les PANS de toit (`N`/`E`/`S`/`O`) et les nappes de sol, pour la même raison.
  *  Seule la planche de rive (`roof:fascia`), verticale et de morphologie de plinthe, prend un volume. */
 export function faceDepthM(face: Face, cat: Catalogue = catalogueDuProcessus()): number | undefined {
+  // Une face qui porte son dehors ferme déjà un volume (décor volumique, `./propVolumes` ; couronne d'un parcours,
+  // `./creneaux`) : lui donner une épaisseur d'arête doublerait sa matière.
+  if (face.oriented) return undefined;
   const { domain, id, part } = face.material;
-  // Un DÉCOR volumique arrive déjà fermé (`noyau/monde/volume/propVolumes.ts` en compile toutes les faces) : lui
-  // donner une épaisseur d'arête doublerait sa matière.
-  if (domain === 'prop') return undefined;
   if (!part) return undefined;
   const app = domain === 'structure' ? facadeStructureAppearance(id, cat) : undefined;
   const montant = largeurDUnMontant(face, wallMatterM(app));

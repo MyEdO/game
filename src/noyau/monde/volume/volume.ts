@@ -12,8 +12,9 @@ import {
   piedDeLArete,
   tileAt,
   tileCollapsed,
-  tuilesEffondreesSignature,
-  wallEnds,
+  structureIsDown,
+  PREFIXE_STRUCTURE_ABATTUE,
+  signatureDesFlags,
   type CellSide,
   type Scene,
   type SceneDuVolume,
@@ -42,7 +43,7 @@ import { jsonCanonique } from '../../../lib/jsonCanonique.mjs';
 import { enBase64 } from '../../../lib/base64';
 import { couleurDeMatiere, nomDeMatiere, recetteDeMatiere, tintVarFactor } from './matieres';
 import { faceDepthM } from './profondeur';
-import { crownFaces, cretesDePerimetre } from './creneaux';
+import { couronnesDesParcours, cretesDePerimetre } from './creneaux';
 import { edgeAppearance } from './structures';
 import { edgeKey, facadeEdges } from '../facades';
 import { WALL_H_M } from '../iso';
@@ -160,7 +161,7 @@ interface GeometrieDuMonde {
  * Un morceau du volume (`MorceauDuMonde`) : les faces d'un genre des cases d'un bloc de `CASES_PAR_MORCEAU` ×
  * `CASES_PAR_MORCEAU` cases d'une couche de la scène, triangulées avec tout le volume. La face d'une case va au morceau
  * de sa case sur la carte (`caseSurLaCarte`, `cases`) : le sol, la mer, le décor à sa case d'ancrage, la crête à la case
- * crénelée qu'elle ceinture (`CreteDePerimetre.case`), quand la case de son arête peut sortir de la carte ; une face
+ * crénelée qui la porte (`CreteDePerimetre.case`), quand la case de son arête peut sortir de la carte ; une face
  * d'une couche absente de la scène (`Scene.layers`) va à la plus basse couche au-dessus d'elle, une face au-dessus de
  * la plus haute couche à aucun.
  */
@@ -188,7 +189,8 @@ export interface MorceauDuMonde extends GeometrieDuMonde {
  * noyau dérivent de la scène, triangulée, orientée et colorée depuis la donnée : le sol de toutes les couches (terrain
  * par case et sa variance de teinte, relief, raccords, piliers), la crête qui ceinture chaque zone crénelée
  * (`cretesDePerimetre`, `src/noyau/monde/volume/creneaux.ts`, matière `structure--<id>` de l'apparence que porte
- * `Layer.crenellated`) et les décors, chacun modelé par la recette de son type (`facesDuDecor`,
+ * `Layer.crenellated`), en volumes fermés posés sur la maçonnerie de la zone (`couronnesDesParcours`), et les décors,
+ * chacun modelé par la recette de son type (`facesDuDecor`,
  * `src/noyau/monde/volume/propVolumes.ts`) : celui que le terrain pose sur chacune de ses cases (`decorDuTerrain`,
  * les arbres du bois), les entités `prop` de la scène et les ornements de son bâti (`ornementsDuBati`,
  * `src/noyau/monde/volume/ornements.ts` : décors de façade, souches des foyers à conduit et décors d'identité de
@@ -558,14 +560,14 @@ const memesFaces = (a: readonly FaceDuMorceau[], b: readonly FaceDuMorceau[]): b
   });
 
 /** Les couches de `scene` vues par son volume, retenues par couches de la scène, tuiles effondrées
- *  (`tuilesEffondreesSignature`) et identité du catalogue (`terrainAbsent` lit les terrains). */
+ *  (`signatureDesFlags`) et identité du catalogue (`terrainAbsent` lit les terrains). */
 const couchesRetenues = memoByRefDeps<SceneDuVolume['layers'], SceneDuVolume['layers']>();
 
 /** Les couches de `scene` vues par son volume : une tuile d'étage effondrée (`tileCollapsed`) y est absente
  *  (`terrainAbsent`), comme une case où rien n'est bâti, et garde sa crénelure ; sans tuile effondrée, les couches mêmes
  *  de la scène, et chaque couche sans tuile effondrée elle-même. */
 const couchesDuVolume = (scene: Readonly<SceneDuVolume>, cat: Catalogue): SceneDuVolume['layers'] => {
-  const signature = tuilesEffondreesSignature(scene);
+  const signature = signatureDesFlags(scene, PREFIXE_TUILE_EFFONDREE);
   if (!signature) return scene.layers;
   const { w } = scene.dimensions;
   return couchesRetenues(scene.layers, [signature, cat], () => scene.layers.map((couche) => {
@@ -682,7 +684,7 @@ const projectionDuVolume = (scene: Scene): SceneDuVolume => tableTotale(CHAMPS_D
   : scene[c]) as SceneDuVolume;
 
 /** Le dernier volume calculé et son état de reprise, par l'identité du catalogue et les champs de la scène que lit le volume (`CHAMPS_DU_VOLUME`), les tuiles effondrées par la
- *  chaîne triée de leurs clés (`tuilesEffondreesSignature`) et les ids triés des décors servis. */
+ *  chaîne triée de leurs clés (`signatureDesFlags`) et les ids triés des décors servis. */
 const volumeRetenu = memoByDeps<{ volume: VolumeDuMonde; etat: EtatDuVolume }>();
 const volumeParScene = memoByRefDeps<Scene, VolumeDuMonde>();
 
@@ -693,7 +695,7 @@ export function volumeDuMonde(
 ): VolumeDuMonde {
   const selection = decorsServis ? [...decorsServis].sort() : [];
   return volumeParScene(scene, [cat, ...selection], () => {
-    const deps = [cat, ...CHAMPS_DU_VOLUME.map((c) => (c === 'flags' ? tuilesEffondreesSignature(scene) : scene[c])), ...selection];
+    const deps = [cat, ...CHAMPS_DU_VOLUME.map((c) => (c === 'flags' ? signatureDesFlags(scene, PREFIXE_TUILE_EFFONDREE) : scene[c])), ...selection];
     return volumeRetenu(deps, (precedent) => volumeDepuis(projectionDuVolume(scene), precedent?.value.etat ?? null, decorsServis, cat)).volume;
   });
 }
@@ -801,21 +803,23 @@ const couronnesRetenues = memoByDeps<NappeDuMonde[]>();
 const couronnesParScene = memoByRefDeps<Scene, NappeDuMonde[]>();
 
 /** Les couronnes crénelées des murs fortifiés de `scene` hors des ponts de ses navires (`aretesHorsDesNavires`), de
- *  toutes ses couches (`crownFaces`, apparence à `parapet`), une par arête, nommée par sa clé (`edgeKey`), posée au
- *  sommet de la face pleine du mur dressé à son pied (`piedDeLArete`, `wallHeightM`, sinon un étage) : l'hôte cache
- *  celles qui tombent avec leur mur (`couronnesAbattues`), chacune avec son empreinte. Mémoïsées par scène et catalogue,
+ *  toutes ses couches (apparence à `parapet`), une par arête droite, nommée par sa clé (`edgeKey`) : la part sur cette
+ *  arête de la couronne de son parcours (`couronnesDesParcours`), centrée sur le mur et posée au sommet de sa face
+ *  pleine dressée à son pied (`piedDeLArete`, `wallHeightM`, sinon un étage). Un mur abattu (`structureIsDown`) n'en
+ *  porte aucune et ne fait partie d'aucun parcours : ses voisins finissent là par un bout libre ; un corps de garde
+ *  (`door`) en brèche garde la sienne sur son linteau. Chacune avec son empreinte. Mémoïsées par scène et catalogue,
  *  puis retenues sur leurs entrées (`couronnesRetenues`). PUR. */
 export function couronnesDuMonde(scene: Scene, cat: Catalogue = catalogueDuProcessus()): NappeDuMonde[] {
   const vue: SceneDesCouronnes = scene;
-  return couronnesParScene(scene, [cat], () => couronnesRetenues([cat, ...CHAMPS_DES_COURONNES.map((c) => vue[c])], () => {
+  return couronnesParScene(scene, [cat], () => couronnesRetenues([cat, ...CHAMPS_DES_COURONNES.map((c) => (c === 'flags' ? signatureDesFlags(vue, PREFIXE_STRUCTURE_ABATTUE) : vue[c]))], () => {
     const facades = facadeEdges(vue);
-    return aretesHorsDesNavires(vue, cat).flatMap((seg) => {
-      const app = edgeAppearance(facades.get(edgeKey(seg)), seg, cat);
-      if (!app.parapet) return [];
-      const [a, b] = wallEnds(seg);
-      const faces = crownFaces(app, a, b, piedDeLArete(vue, seg, cat) + (app.wallHeightM ?? WALL_H_M));
-      const listees = faces.map((face) => ({ face, cell: { x: seg.x, y: seg.y, z: seg.z ?? 0 } }));
-      return [nappe(vue, edgeKey(seg), listees, undefined, cat)];
+    const murs = aretesHorsDesNavires(vue, cat).flatMap((seg) => {
+      const apparence = edgeAppearance(facades.get(edgeKey(seg)), seg, cat);
+      if (!apparence.parapet || (seg.side !== 'N' && seg.side !== 'E')) return [];
+      if (seg.structure && !apparence.door && structureIsDown(vue, seg)) return [];
+      return [{ seg, arete: { x: seg.x, y: seg.y, side: seg.side, baseH: piedDeLArete(vue, seg, cat) + (apparence.wallHeightM ?? WALL_H_M), apparence, dedans: 0 as const } }];
     });
+    const faces = couronnesDesParcours(murs.map((m) => m.arete), sceneMetresPerTile(vue));
+    return murs.map(({ seg }, i) => nappe(vue, edgeKey(seg), faces[i].map((face) => ({ face, cell: { x: seg.x, y: seg.y, z: seg.z ?? 0 } })), undefined, cat));
   }));
 }
