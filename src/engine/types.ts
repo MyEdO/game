@@ -13,7 +13,7 @@ import type { ConsumableDuration } from './consumables';
 import type { CritTestNode } from '../data/criticals';
 import type { ReachId, ProprietesIntrinsequesDObjet, ProprietesIntrinsequesDArme } from './items';
 import type { CodexTarget, ModProvenance, RangeeDe } from './ruleRefs';
-import type { WallSide as WallSideCanon } from '../data/schemas/defs-scenes/communs';
+import type { WallSide as WallSideCanon } from '../data/schemas/grammaire/arete';
 import type { ArmourBypass, SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
 import type { CibleEtendue, NatureDeMention } from '../data/schemas/grammaire/valeurs';
@@ -116,7 +116,7 @@ export const FORMES_DE_PERSONNAGE = ['humanoide', 'quadrupede', 'oiseau', 'serpe
 export type FormeDePersonnage = (typeof FORMES_DE_PERSONNAGE)[number];
 export type BodyShape = FormeDePersonnage | 'vehicule' | 'structure' | 'engin' | 'army';
 
-/** Côté d'arête de mur — DÉRIVÉ du canon `wallSideSchema` (`data/schemas/defs-scenes/communs.ts`),
+/** Côté d'arête de mur — DÉRIVÉ du canon `wallSideSchema` (`data/schemas/grammaire/arete.ts`),
  *  import de TYPE seul : le moteur PUR ne dépend ni de l'état ni d'un module zod à l'exécution
  *  (cf. `Combatant.structureEdge`). */
 export type WallEdgeSide = WallSideCanon;
@@ -1740,9 +1740,9 @@ export interface Combatant {
   // Avancement par Points d'Expérience (héros uniquement, LDB Carrières)
   /** PX disponibles à dépenser. */
   xp?: number;
-  /** POINTS d'Augmentation de Caractéristique déjà ajoutés à la valeur, par caractéristique (≠ valeur courante) ; le
-   *  nombre d'Augmentations achetées s'en dérive par le pas du modèle (`modeleDe`), qui chiffre la prochaine.
-   *  LDB 07 l.45 ; CRB 045 l.15 */
+  /** POINTS d'Augmentation de Caractéristique déjà ajoutés à la valeur, par caractéristique (≠ valeur courante), d'un
+   *  héros comme d'un PNJ (Augmentations d'auteur, de gabarit, de parcours) ; le nombre d'Augmentations achetées s'en
+   *  dérive par le pas du modèle (`modeleDe`), qui chiffre la prochaine. LDB 07 l.45 ; CRB 045 l.15 ; EDO 11 l.19 */
   charAdvances?: Partial<Record<CharKey, number>>;
   /** Modèle de progression (`MODELES_DE_PROGRESSION`, `engine/modeleDeProgression.ts`) ; absent = `'4e'`. */
   progression?: '5e';

@@ -8,6 +8,7 @@ import { dansLaZoneJouable, emptyScene, isWalkable, rectJouable, solPraticable, 
 import { pathTo, reachable } from './monde/path';
 import { isOverhang } from './monde/volume/floors';
 import { translaterFormation } from './monde/shipPostes';
+import { decalage } from './translationDeLaScene';
 import { combatantsWithinRadius, formationDeCombat } from './monde/combatGeometry';
 import { spawnFacing } from './monde/exploreNav';
 import { addEnemyMember, addStation, borneALaCarte, editEntry, moveSel, pasteEntity, patchStation, placeEntity, placeEntry } from './sceneEdit';
@@ -70,9 +71,9 @@ describe('zone jouable — navires et formation', () => {
 
   it('une formation rigide qui sortirait de la zone est refusée entière, sans rien déplacer', () => {
     const c = { ...coque, pos: { ...coque.pos! } }, m = { ...matelot, pos: { ...matelot.pos! } };
-    expect(translaterFormation([c, m], dehors(), c, ['m1'], { x: 2, y: 0 })).toBeNull();
+    expect(translaterFormation([c, m], dehors(), [c.id, 'm1'], decalage(2, 0))).toBeNull();
     expect(c.pos).toEqual({ x: 6, y: 3 });
-    expect(translaterFormation([c, m], dehors(), c, ['m1'], { x: 1, y: 0 })?.map((d) => d.mobile.pos)).toEqual([{ x: 7, y: 3 }, { x: 6, y: 3 }]);
+    expect(translaterFormation([c, m], dehors(), [c.id, 'm1'], decalage(1, 0))?.map((d) => d.mobile.pos)).toEqual([{ x: 7, y: 3 }, { x: 6, y: 3 }]);
   });
 
   it('la colonne du groupe au bord de la zone se pose dans la zone, et son repli aussi', () => {

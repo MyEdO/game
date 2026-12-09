@@ -1,7 +1,8 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { emptyScene, type Scene } from './monde/scene';
-import { wallSegSchema, type Terrain } from '../data/schemas/defs-scenes/scene';
+import type { Terrain } from '../data/schemas/defs-scenes/scene';
+import { wallSegSchema } from '../data/schemas/grammaire/arete';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { placeCombatant } from './monde/spawn';
@@ -74,7 +75,7 @@ describe('donnée : `WallSeg.suspendu`, sœur plate de `crossable`', () => {
     const r = wallSegSchema.safeParse({ x: 1, y: 1, side: 'E', window: true, suspendu: 2 });
     expect(r.success).toBe(false);
     expect(r.error!.issues.map((i) => [i.path.join('.'), i.message])).toEqual([
-      ['suspendu', 'hauteur de suspension (`suspendu`) sans `crossable: true` — on ne se suspend qu’à une croisée franchissable'],
+      ['suspendu', 'hauteur de suspension (`suspendu`) sans `crossable: true` — on ne se suspend qu’à une arête franchissable'],
     ]);
     expect(wallSegSchema.safeParse({ x: 1, y: 1, side: 'E', window: true, crossable: true, allege: 1, suspendu: 2 }).success).toBe(true);
   });

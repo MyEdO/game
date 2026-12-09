@@ -11,7 +11,6 @@ import {
   caseOpposee,
   casesADenivele,
   libellePortail,
-  LARGEUR_PRISE_ARETE,
   PRIORITE_ARETES,
   type AreteUtilisable,
   type ContexteAretes,
@@ -105,7 +104,6 @@ describe('aretesUtilisables — le dériveur d’arêtes rend ce que les overlay
       x: 1, y: 1, side: 'E', z: 0,
       capacite: 'escalade',
       ancrage: { x: 1, y: 1, z: 0 },
-      largeurPrise: 9,
       libelle: 'Escalader',
     });
   });
@@ -154,7 +152,6 @@ describe('aretesUtilisables — le dériveur d’arêtes rend ce que les overlay
       x: 2, y: 1, side: 'N', z: 0,
       capacite: 'chute',
       ancrage: { x: 2, y: 0, z: 0 },
-      largeurPrise: 9,
       libelle: 'Sauter en bas (4 m)',
     });
   });
@@ -176,7 +173,6 @@ describe('aretesUtilisables — le dériveur d’arêtes rend ce que les overlay
       // La case du mur (`Combatant.pos` de la Structure), jamais celle du frappeur en (0,1) : le geste
       // est le clic du jeton, et la prise se projette au lift du mur.
       ancrage: { x: 1, y: 1, z: 0 },
-      largeurPrise: 16,
       libelle: 'Mur à ossature en bois',
       cid: ID_MUR,
     }]);
@@ -206,7 +202,6 @@ describe('aretesUtilisables — le dériveur d’arêtes rend ce que les overlay
       x: 1, y: 1, side: 'E', z: 0,
       capacite: 'porte',
       ancrage: { x: 1, y: 1, z: 0 },
-      largeurPrise: 28,
       libelle: 'Passage vers une autre pièce',
       portail: passage,
     }]);
@@ -334,11 +329,6 @@ describe('aretesUtilisables — le dériveur d’arêtes rend ce que les overlay
     expect(aretesUtilisables({ catalogue: CAT, scene: scèneFortifiée(), visible: rien, controleur: null, activeZ: 0, battle: bataille([mur]) })).toEqual([]);
     expect(aretesUtilisables({ catalogue: CAT, scene: scèneÀDeuxPièces(), visible: rien, controleur: { x: 1, y: 1, z: 0 }, activeZ: 0 })).toEqual([]);
   });
-
-  it('la largeur de prise est PAR capacité — jamais un trait uniforme', () => {
-    expect(LARGEUR_PRISE_ARETE).toEqual({ structure: 16, chute: 9, fenetre: 9, escalade: 9, porte: 28 });
-    expect(new Set(Object.values(LARGEUR_PRISE_ARETE)).size, 'trois largeurs distinctes').toBe(3);
-  });
 });
 
 /** Un contexte par capacité, bâti des MÊMES fabriques que les bancs ci-dessus : la population
@@ -369,7 +359,6 @@ describe('caseOpposee — l’ancrage BORDE l’arête, sur les quatre dériveur
       cle: '1,1,E,0', x: 1, y: 1, side: 'E', z: 0,
       capacite: 'escalade',
       ancrage: { x: 4, y: 3, z: 0 },
-      largeurPrise: LARGEUR_PRISE_ARETE.escalade,
       libelle: 'Escalader',
     } as AreteUtilisable;
     expect(() => caseOpposee(horsSujet)).toThrow(/\(4,3\).*1,1,E,0/);

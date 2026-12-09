@@ -304,6 +304,15 @@ export function dessinsDesAretes(scene: Scene, cat: Catalogue = catalogueDuProce
   }));
 }
 
+/** Le dessin du mur de l'apparence `id` (`dessins.mur`) et sa palette (`paletteDeLApparence`) : ce que porte une face
+ *  dressée de cette matière, comme le pignon qui prolonge son mur ; `null` pour une apparence sans dessin de mur.
+ *  MyEdO/game#6515 */
+export function murDeLApparence(id: string, cat: Catalogue = catalogueDuProcessus()): { svg: string; palette: Record<string, string> } | null {
+  const apparence = apparenceDe(id, cat);
+  const svg = apparence?.dessins?.mur;
+  return svg ? { svg, palette: paletteDeLApparence(apparence, apparence, cat) } : null;
+}
+
 /** Les arêtes dessinées de la couche `z` de `scene`, hors des ponts de ses navires, que leur modèle montre
  *  (`aretesHorsDesNavires`). */
 export function aretesDeLaCouche(scene: Scene, z: number, cat: Catalogue = catalogueDuProcessus()): AreteDessinee[] {

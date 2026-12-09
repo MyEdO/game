@@ -2,11 +2,11 @@
 /** Les gabarits de créature à l'atelier (MyEdO/game#6005) : sur un PNJ de profil du bestiaire ou de statbloc, la liste
  *  offre chaque gabarit que son profil n'exclut pas ; l'appliquer écrit `combat.gabarits` à ses choix par défaut, la
  *  première option de chacun, et la fiche montrée est celle du noyau ; un choix changé et un gabarit retiré s'écrivent ;
- *  le gabarit fixe les quotas de sorts que montre la magie ; une fiche de carrière ou de héros les dit sans objet. Les
- *  gabarits réservés, exclusifs ou requis, les options et les options de monture : MyEdO/game#6016. */
+ *  le gabarit fixe les quotas de sorts que montre la magie ; une fiche de carrière ou de héros ne les montre pas
+ *  (MyEdO/game#6541). Les gabarits réservés, exclusifs ou requis, les options et les options de monture :
+ *  MyEdO/game#6016. */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe, fautesDeLEntite, type SceneEntity } from '../../../src/noyau';
-import { t } from '../../../src/i18n';
 import { entreesDuCodex, gabaritsDuPersonnage, personnageDuProfil, profilsDuBestiaire, sortsDuPersonnage } from '../atelier';
 import { cat, choisir, cles, ecrite, montreLaFiche, page, presser } from './page.testkit';
 
@@ -125,11 +125,11 @@ describe('gabarits de créature à l’atelier', () => {
     expect(sortsDuPersonnage(ent).listes.map((l) => l.quota)).toEqual([lanceur.sorts!.mineure, lanceur.sorts!.domaine]);
   });
 
-  it('une fiche de carrière les dit sans objet, et le passage en carrière retire les gabarits appliqués', () => {
+  it('une fiche de carrière ne les montre pas, et le passage en carrière retire les gabarits appliqués', () => {
     const racine = avecLeGabarit(libre.id, lanceur.id);
     presser(racine, 'mode', 'carriere');
     const ent: SceneEntity = ecrite(racine);
     expect(ent.combat?.gabarits).toBeUndefined();
-    expect(racine.querySelector('.bloc.gabarits .message')?.textContent).toBe(t('ecran.editeur.combat.gabaritsSansObjet'));
+    expect(racine.querySelector('.bloc.gabarits')).toBeNull();
   });
 });

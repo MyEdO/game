@@ -101,9 +101,13 @@ function semerLaLisiere(scene: Scene, cat: Catalogue): Scene {
   return { ...semee, entities: [...semee.entities, ...semes] };
 }
 
-/** La scène `scene` telle qu'elle entre en jeu : les ponts de ses navires posés (`poserLesNavires`), puis sa lisière
- *  semée (`semerLaLisiere`) ; la dériver de nouveau rend la même scène. Retenue par `scene` et le catalogue. */
-const memoriserLaSceneEnJeu = memoByRefDeps<Scene, Scene>();
-export function sceneEnJeu(scene: Scene, cat: Catalogue = catalogueDuProcessus()): Scene {
-  return memoriserLaSceneEnJeu(scene, [cat], () => semerLaLisiere(poserLesNavires(scene, cat), cat));
+/** Une scène entrée en jeu (`sceneEnJeu`) : ce qu'elle dérive de sa scène auteur ne se dérive pas une seconde fois, le
+ *  registre des scènes (`registerScene`) ne la reçoit pas. */
+export type SceneEnJeu = Scene & { readonly enJeu: true };
+
+/** La scène auteur `scene` telle qu'elle entre en jeu : les ponts de ses navires posés (`poserLesNavires`), puis sa
+ *  lisière semée (`semerLaLisiere`). Retenue par `scene` et le catalogue. */
+const memoriserLaSceneEnJeu = memoByRefDeps<Scene, SceneEnJeu>();
+export function sceneEnJeu(scene: Scene & { readonly enJeu?: never }, cat: Catalogue = catalogueDuProcessus()): SceneEnJeu {
+  return memoriserLaSceneEnJeu(scene, [cat], () => semerLaLisiere(poserLesNavires(scene, cat), cat) as SceneEnJeu);
 }
