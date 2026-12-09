@@ -115,7 +115,7 @@ export const HIT_LOCATION_LABELS: Record<HitLocation, PlayerText> = {
 export const FORMES_DE_PERSONNAGE = ['humanoide', 'quadrupede', 'oiseau', 'serpent', 'araignee'] as const;
 /** La table de Localisation d'une espèce, que son plan de bestiaire déclare (`planDeBestiaire.localisations`). LDB 76 l.15-29 */
 export type FormeDePersonnage = (typeof FORMES_DE_PERSONNAGE)[number];
-export type BodyShape = FormeDePersonnage | 'vehicule' | 'structure' | 'engin' | 'army';
+export type BodyShape = FormeDePersonnage | 'vehicule' | 'structure' | 'engin' | 'objet' | 'army';
 
 /** Côté d'arête de mur — DÉRIVÉ du canon `wallSideSchema` (`data/schemas/grammaire/arete.ts`),
  *  import de TYPE seul : le moteur PUR ne dépend ni de l'état ni d'un module zod à l'exécution
@@ -136,6 +136,7 @@ export const BODY_SHAPE_LOC_LABELS: Record<BodyShape, Partial<Record<HitLocation
   vehicule: {}, // localisations data-driven (coque/gréement/…)
   structure: {}, // structure de siège (porte/mur/tour, ADE II 8) — pas de Tableau de Localisation propre
   engin: {}, // engin de siège (affût servi, AA 10 l.136-193) — INERTE, jamais de Localisation (isInanimate)
+  objet: {}, // objet noté BE et B (EDO 11 l.91), jamais de Localisation (isInanimate)
   army: {}, // armée abstraite (Combat de masse, ADE II 8) : porte-Puissance inerte (wounds), jamais rendue ni localisée
 };
 

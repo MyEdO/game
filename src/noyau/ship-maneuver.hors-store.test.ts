@@ -97,22 +97,21 @@ describe('virerLeNavire (action store) — vire le cap, branché aux arcs', () =
 
 it('la barge de l’embuscade garde le cap de ses ponts pendant un geste d’orientation (#3835)', () => {
   lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(embuscadeFluviale, idsDeTest, banc.getState().catalogue));
-  const id = 'enemy-enc-fluvial-5';
+  const id = 'barge-du-groupe';
   const avant = banc.getState();
   expect(avant.facing[id]).toBeUndefined();
   expect(capEnCombat(avant, id)).toBe('E');
   // Une orientation de combat d'une partie antérieure ne commande pas le plateau.
   banc.setState({ facing: { ...avant.facing, [id]: 'N' } });
-  banc.getState().orienterVers(id, { x: 3, y: 6 }, { x: 3, y: 9 });
+  banc.getState().orienterVers(id, { x: 4, y: 9 }, { x: 4, y: 12 });
   const apres = banc.getState();
   expect(capEnCombat(apres, id)).toBe('E');
   expect(apres.facing[id]).toBe('N');
-  expect(apres.battle!.combatants.find((c) => c.id === id)?.pos).toMatchObject({ x: 3, y: 6 });
-  expect(coquesDeLaScene(apres.scene!, apres.catalogue)).toMatchObject([{ id, vehicule: { cap: 'E' }, centre: { x: 3.5, y: 7 } }]);
+  expect(apres.battle!.combatants.find((c) => c.id === id)?.pos).toMatchObject({ x: 4, y: 9 });
+  expect(coquesDeLaScene(apres.scene!, apres.catalogue).find((c) => c.id === id)).toMatchObject({ vehicule: { cap: 'E' }, centre: { x: 4.5, y: 10 } });
   const { flottaison } = provenanceDesNavires(apres.scene!, apres.catalogue);
-  expect(flottaison.size).toBe(24);
-  expect([...flottaison.keys()].sort()).toEqual(
-    Array.from({ length: 8 }, (_, x) => [6, 7, 8].map((y) => `${x},${y},0`)).flat().sort(),
+  expect([...flottaison].filter(([, navire]) => navire === id).map(([cle]) => cle).sort()).toEqual(
+    Array.from({ length: 8 }, (_, x) => [9, 10, 11].map((y) => `${x + 1},${y},0`)).flat().sort(),
   );
 });
 

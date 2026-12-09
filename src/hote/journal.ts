@@ -51,6 +51,7 @@ import {
   type CritiqueDuNavire,
   type CritiqueDeStructure,
   type FaitDEtat,
+  type FaitDuGrappin,
   type FaitDuTour,
   type CampDuJet,
   type RecapTone,
@@ -61,6 +62,7 @@ import {
   type MarqueDEtat,
   type SourceDuFait,
   CATEGORY_BY_SOURCE_KIND,
+  RAISON_DU_REFUS,
 } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
 
@@ -137,6 +139,7 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     case 'critiqueDeNavire': return texteDuCritiqueDeNavire(e.critique);
     case 'critiqueDeStructure': return texteDuCritiqueDeStructure(e.critique);
     case 'tour': return texteDuTour(e.fait);
+    case 'grappin': return texteDuGrappin(e.fait);
     case 'effondrementDeStructure': return t('structCrit.collapse', { name: e.structure });
     case 'chuteDeLaPasserelle': return t(e.sansSurface ? 'cf.effondrementDeLaPasserelleSansSurface' : 'cf.effondrementDeLaPasserelle', { name: e.nom });
     case 'mefiance': return t('mefiance.marchand', { marchand: e.marchand });
@@ -154,6 +157,18 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
       roll: e.roll,
       total: e.unite ? `${e.total} ${e.unite}` : e.total,
     });
+  }
+}
+
+/** La phrase d'un fait des lignes de grappin. MSRC 14 l.159-161 ; EDO 11 l.95 */
+function texteDuGrappin(f: FaitDuGrappin): string {
+  switch (f.genre) {
+    case 'tient': return t('grappins.tientSaLigne', { name: f.nom });
+    case 'rompue': return t('grappins.rompue', { name: f.nom });
+    case 'halage': return t('grappins.halage', { ship: f.coque, n: f.rangees });
+    case 'retenue': return t('grappins.halageRetenu', { ship: f.coque, raison: t(RAISON_DU_REFUS[f.refus], { ship: f.coque }) });
+    case 'reunies': return t('grappins.reunies', { ship: f.coque });
+    case 'echappee': return t('grappins.echappee');
   }
 }
 
@@ -516,7 +531,7 @@ export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
     case 'fait': return tonDuFait(e.fait);
     case 'ligne': return e.ton ?? 'neutre';
     case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure':
-    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'recharge': case 'peur': case 'qualiteJugee': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveurAcquittee': return 'neutre';
+    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'recharge': case 'peur': case 'qualiteJugee': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveurAcquittee': return 'neutre';
     case 'mefiance': case 'etenduEchoue': case 'recolteVide': return 'echec';
   }
 }

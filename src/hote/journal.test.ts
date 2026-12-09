@@ -549,6 +549,30 @@ describe('le journal rédige l’Effondrement d’une Structure et la chute de s
   });
 });
 
+describe('le journal rédige les lignes de grappin (MSRC 14 l.159-161 ; EDO 11 l.95)', () => {
+  it('chaque fait se dit sur les noms gelés de l’entrée, la coque retenue avec la raison de son refus', () => {
+    const grappin = (fait: Extract<EntreeDuJournal, { sorte: 'grappin' }>['fait']): EntreeDuJournal => ({ sorte: 'grappin', fait });
+    const barge = fixtureText('La Mouette');
+    const entrees = [
+      grappin({ genre: 'tient', nom: fixtureText('Pirate') }),
+      grappin({ genre: 'halage', coque: barge, rangees: 2 }),
+      grappin({ genre: 'retenue', coque: barge, refus: 'echouage' }),
+      grappin({ genre: 'reunies', coque: barge }),
+      grappin({ genre: 'rompue', nom: fixtureText('Ligne de grappin (Pirate)') }),
+      grappin({ genre: 'echappee' }),
+    ];
+    expect(entrees.map(redigerLEntree)).toEqual([
+      t('grappins.tientSaLigne', { name: 'Pirate' }),
+      t('grappins.halage', { ship: barge, n: 2 }),
+      t('grappins.halageRetenu', { ship: barge, raison: t('shipManv.refusEchouage', { ship: barge }) }),
+      t('grappins.reunies', { ship: barge }),
+      t('grappins.rompue', { name: 'Ligne de grappin (Pirate)' }),
+      t('grappins.echappee'),
+    ]);
+    expect(new Set(entrees.map(tonDeLEntree))).toEqual(new Set(['neutre']));
+  });
+});
+
 describe('les faits du tour au journal (MyEdO/game#5585)', () => {
   const camp = { id: 'c', nom: 'Couronne rouge de Grünburg' };
   const tour = (fait: Extract<EntreeDuJournal, { sorte: 'tour' }>['fait']): EntreeDuJournal => ({ sorte: 'tour', fait });

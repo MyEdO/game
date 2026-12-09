@@ -26,7 +26,7 @@ type Case = { x: number; y: number; z: number };
 const g = () => banc.getState();
 const construire = (id: string) => testScenarios.find((s) => s.id === id)!.construire(idsDeTest, g().catalogue);
 const cle = (c: Case) => `${c.x},${c.y},${c.z}`;
-const BARGE_ENNEMIE = 'enemy-enc-fluvial-5';
+const BARGE_ENNEMIE = 'barge-pirate';
 const ARC = (): Weapon => ({ uid: 'arc', label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 1 }, range: 30, qualities: [], loaded: true } as unknown as Weapon);
 
 /** Les cases tenables du dehors : praticables, nage comprise, hors flottaison et hors cases des navires. */
@@ -41,6 +41,9 @@ function dehors(raw: Scene, scene: Scene): Case[] {
   }
   return out;
 }
+
+/** La case `c` se tient à pied sec, sans nager. */
+const aPiedSec = (scene: Scene, c: Case): boolean => isWalkable(scene, c.x, c.y, c.z, undefined, g().catalogue);
 
 /** La case de plancher la plus haute de chaque colonne de l'empreinte de `coque`. */
 function pontHaut(scene: Scene, coque: Combatant): Case[] {
@@ -62,18 +65,20 @@ function navire(scenario: string, id: string): { raw: Scene; scene: Scene; coque
   return { raw, scene, coque };
 }
 
-/** La scène d'embuscade-fluviale où la barge posée par ses ponts entre en rencontre dans le camp ennemi. */
-function sceneALaBargeEnnemie(): Scene {
+/** La scène d'embuscade-fluviale où la barge des pirates, posée par ses ponts, reste en place et en lice : sans lignes de
+ *  grappin qui la halent, ni équipage dont la chute la livrerait. */
+function sceneALaBargeSeule(): Scene {
   const scene = construire('embuscade-fluviale').scene;
   return {
     ...scene,
-    encounters: scene.encounters.map((enc) => ({ ...enc, members: enc.members?.map(({ side: _side, ...m }) => m) })),
+    entities: scene.entities.map(({ crewIds, ...e }) => (e.id === BARGE_ENNEMIE ? e : { ...e, ...(crewIds && { crewIds }) })),
+    encounters: scene.encounters.map(({ grappins: _grappins, ...enc }) => enc),
   };
 }
 
 /** Le combat d'embuscade-fluviale réduit au héros et à la coque, le héros armé d'un arc à Tir rapide en `pos`. */
 function combatContreLaCoque(pos: Case): { H: Combatant; coque: Combatant } {
-  ouvrirLeCombat(banc, sceneALaBargeEnnemie(), [heroDuDuel()], 'enc-fluvial');
+  ouvrirLeCombat(banc, sceneALaBargeSeule(), [heroDuDuel()], 'enc-fluvial');
   const b = g().battle!;
   const coque = b.combatants.find((c) => c.id === BARGE_ENNEMIE)!;
   const H = b.combatants.find((c) => c.kind === 'heros' && !c.aiControlled)!;
@@ -122,7 +127,9 @@ describe('#4106 — la coque se vise au pont le plus haut de son empreinte', () 
   it('le Tir rapide hors tour vise la coque par sa case visée', () => {
     const { raw, scene, coque: posee } = navire('embuscade-fluviale', BARGE_ENNEMIE);
     const voit = makeLosMemo(scene).clear;
-    const pos = dehors(raw, scene).find((c) => cibleDegagee(scene, c, posee, voit) && !voit(c, posee.pos!))!;
+    const pos = dehors(raw, scene).filter((c) => aPiedSec(scene, c) && cibleDegagee(scene, c, posee, voit) && !voit(c, posee.pos!))
+      .sort((a, b) => footprintChebyshev(a, 1, posee.pos!, footprintN(posee)) - footprintChebyshev(b, 1, posee.pos!, footprintN(posee)))[0];
+    expect(pos, 'une case de la rive qui ne voit la coque que par sa case visée').toBeDefined();
     const { H, coque } = combatContreLaCoque(pos);
     for (let i = 0; i < 8 && !g().pendingRoundStart; i++) advanceTurn(g, banc.setState);
     expect(g().pendingRoundStart).toBeTruthy();
@@ -147,7 +154,9 @@ describe('#4106 — la coque se vise au pont le plus haut de son empreinte', () 
   it('l’IA tire sur la coque qu’elle ne voit que par sa case visée', () => {
     const { raw, scene, coque: posee } = navire('embuscade-fluviale', BARGE_ENNEMIE);
     const voit = makeLosMemo(scene).clear;
-    const pos = dehors(raw, scene).find((c) => cibleDegagee(scene, c, posee, voit) && !voit(c, posee.pos!))!;
+    const pos = dehors(raw, scene).filter((c) => aPiedSec(scene, c) && cibleDegagee(scene, c, posee, voit) && !voit(c, posee.pos!))
+      .sort((a, b) => footprintChebyshev(a, 1, posee.pos!, footprintN(posee)) - footprintChebyshev(b, 1, posee.pos!, footprintN(posee)))[0];
+    expect(pos, 'une case de la rive qui ne voit la coque que par sa case visée').toBeDefined();
     const { H, coque } = combatContreLaCoque(pos);
     const action = chooseEnemyAction(buildAiInput(H, g));
     expect(action).toMatchObject({ kind: 'tir', targetId: coque.id });
