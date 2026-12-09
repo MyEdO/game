@@ -206,7 +206,7 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     expect(interlude.filter((l) => adverses.some((n) => l.includes(n))), 'aucun adverse au journal de l’interlude').toEqual([]);
     expect(etat.compagnies.flatMap((c) => c.reserve).map((m) => m.heros.label), 'aucun adverse gardé').toEqual([]);
     // #2349 : 52 à 54 s en file à main le 2026-12-07, 61 s avec l'Activité Récolter de #5491 (44 et 46 s au poste).
-  }, 90_000);
+  }, 60_000);
 
   it('la page rouvre la bande que le stockage garde ; chaque geste joué la garde, la page rouverte égale à celle qu’on a quittée', () => {
     let ids: string[] = [];
@@ -411,7 +411,7 @@ describe('la bataille de la page malepierre jouée au clic dans l’écran de co
     const adverses = apres.compagnies.filter((c) => c.id !== apres.compagnieDuGroupe);
     expect(adverses.length, 'aucune bande adverse levée').toBeGreaterThan(0);
     expect(adverses.flatMap((c) => effectifDeLaCompagnie(apres, c.id)), 'la bande adverse quitte le monde').toEqual([]);
-  }, 120_000);
+  }, 60_000);
 
   it('pendant la bataille, Au bourg pressé sur la page ne fait rien : la bataille va à son issue et se solde', () => {
     const { p, avant, combat, racine } = livree();
@@ -421,7 +421,7 @@ describe('la bataille de la page malepierre jouée au clic dans l’écran de co
     const compte = jouerAuClic(combat, () => combat.hidden === true);
     expect(combat.hidden, `la bataille sans issue : ${JSON.stringify(compte)}`).toBe(true);
     solde(avant, p.gardee());
-  }, 120_000);
+  }, 60_000);
 
   it('basculée en auto en plein combat, la bataille pose ses pas un à un jusqu’à la fenêtre de fin, puis se solde ; la page offre le choix de la cadence, et repassée en manuel, la bataille suivante s’ouvre la main posée', () => {
     const { p, avant, combat, racine, remontes } = livree();
@@ -446,7 +446,7 @@ describe('la bataille de la page malepierre jouée au clic dans l’écran de co
     vi.runAllTimers();
     expect([combat.hidden, mainPosee(combat.firstElementChild as HTMLElement)], 'la bataille suivante s’ouvre la main posée').toEqual([false, true]);
     solde(avant, p.gardee());
-  }, 120_000);
+  }, 60_000);
 });
 
 describe('les variantes d’espèce de la page malepierre, sous la règle de sa composition (#6003)', () => {
@@ -524,5 +524,5 @@ describe('les variantes d’espèce de la page malepierre, sous la règle de sa 
       }
     }
     throw new Error('aucun des dix adversaires n’a été blessé par le gobelin');
-  }, 120_000);
+  }, 60_000);
 });

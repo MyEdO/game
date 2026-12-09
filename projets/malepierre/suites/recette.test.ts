@@ -309,7 +309,7 @@ describe('recette du projet malepierre', () => {
       } finally {
         o.partie.fermer();
       }
-    }, 180_000); // banc : trente héros créés puis quinze contre quinze en cadence auto (MyEdO/game#5203)
+    }, 60_000);
   }
 
   for (const attendu of APRES_LA_BATAILLE) {
@@ -396,6 +396,6 @@ describe('recette du projet malepierre', () => {
       } finally {
         o.partie.fermer();
       }
-    }, 300_000); // banc : jusqu’à soixante batailles cherchées par `batailleGagneeDuCas` avant le cas
+    }, 60_000);
   }
 });
