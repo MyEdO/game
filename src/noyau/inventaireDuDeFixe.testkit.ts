@@ -145,16 +145,7 @@ export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
     state: { pendingActivity: { teste: TESTE_DE_TEST, heroId: 'H', activityId: 'a', skillValue: T, difficulty: 'intermediaire', ligne: { base: T, mods: [], target: T, difficulty: 'intermediaire' }, ...rate } },
     read: flatRead('pendingActivity'),
   },
-  rechargement: {
-    state: { pendingReload: { actorId: 'H', weaponUid: 'w', reload: 1, progressBefore: 0, skillValue: T, difficulty: 'intermediaire', ...rate } },
-    read: flatRead('pendingReload'),
-  },
   mainEnsanglantee: { state: { pendingHandGate: { attackerId: 'H', ligne: { base: T, mods: [], target: T, difficulty: 'intermediaire' }, ...rate } }, read: flatRead('pendingHandGate') },
-  fuiteDeVapeur: { state: { pendingSteamSave: { actorId: 'H', skillValue: T, difficulty: 'intermediaire', ...rate } }, read: flatRead('pendingSteamSave') },
-  evaluation: {
-    state: { pendingAppraise: { actorId: 'H', itemUid: 'x', itemName: 'x', truePriceBrass: 1, availability: 'rare', ligne: { base: T, mods: [], target: T, difficulty: 'intermediaire' }, ...rate } },
-    read: flatRead('pendingAppraise'),
-  },
   soins: {
     state: { pendingHeal: { healerId: 'H', targetId: 'H', mode: 'blessures', intBonus: 4, test: 'guerison', bandagesDe: null, skillValue: T, difficulty: 'intermediaire', ...rate } },
     read: flatRead('pendingHeal'),
@@ -170,14 +161,9 @@ export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
     read: flatRead('pendingCorruption'),
   },
   recuperation: { state: { pendingStateRecovery: { teste: TESTE_DE_TEST, actorId: 'H', state: 'sonne', skillValue: T, difficulty: 'intermediaire', roll: rateTR } }, read: trRead('pendingStateRecovery') },
-  marchandage: {
-    state: { pendingBargain: { playerId: 'H', merchantId: 'm', playerSkill: T, merchantRoll: { roll: 20, target: 50, success: true, sl: 3, isDouble: false }, roll: rateTR } },
-    read: trRead('pendingBargain'),
-  },
   frenesie: { state: { pendingFrenzy: { combatantId: 'H', result: rate } }, read: resultRead('pendingFrenzy') },
   approche: { state: { pendingApproach: { combatantId: 'H', test: testDeRegle('calme-d-approche', 'se-rapprocher'), sourceId: 'E', result: rate } }, read: resultRead('pendingApproach') },
   protection: { state: { pendingWard: { attackerId: 'H', targetId: 'E', result: rate } }, read: resultRead('pendingWard') },
-  dissipation: { state: { pendingDispel: { casterId: 'H', value: T, spellId: 's', result: rate } }, read: resultRead('pendingDispel') },
   chansonDeMarin: { state: { pendingShanty: { singerId: 'H', shantyId: 'x', result: rate } }, read: resultRead('pendingShanty') },
   battement: { state: { pendingBattement: { attackerId: 'H', targetId: 'E', result: rateTR } }, read: resultRead('pendingBattement') },
   focalisation: {

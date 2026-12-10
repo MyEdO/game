@@ -38,10 +38,16 @@ const GESTE_DE_FENETRE: Readonly<Record<string, string>> = { fenetreValider: 'va
  *  ou la sortie d'une fenêtre, la clé propre à sa fenêtre (`verbe.<fenetre>.valider`, `verbe.<fenetre>.fermer`) ; pour
  *  le réglage d'un jet, celui du réglage (`libelleDuReglage`), `reglage.<flux>.<reglage>All` pour sa rangée omise ; pour un verbe de jet, la clé propre à son flux
  *  (`verbe.<flux>.<verbe>`, `verbe.<flux>.<verbe>All` pour sa rangée omise), sinon celle du verbe (`verbe.<verbe>`) ;
- *  tout autre geste, celui de son verbe (`libelleDuVerbe`). */
-export function libelleDuGeste(g: GesteDuJeu, s?: Pick<Jeu, 'interlude'>): string | null {
+ *  tout autre geste, celui de son verbe (`libelleDuVerbe`). Sur l'étape-jet courante de `s` qui porte ses issues
+ *  (`MonoSpec.issues`), la validation de la cascade et le réglage `cascade.issue` disent l'option qu'ils retiennent : son
+ *  défaut, la valeur du réglage. */
+export function libelleDuGeste(g: GesteDuJeu, s?: Pick<Jeu, 'interlude' | 'pendingCascade'>): string | null {
   if (g.fenetre === 'interlude' && g.verbe === 'fenetreValider' && s?.interlude?.phase === 'achats')
     return t('verbe.interlude.ouvrirLesActivites');
+  const etape = g.flux === 'cascade' && s?.pendingCascade ? s.pendingCascade.participants[s.pendingCascade.cursor] : undefined;
+  const issue = etape?.target != null ? (g.reglage === 'issue' ? g.valeur : verbeDeJetDe(g.verbe) === 'valider' ? etape.defaultChoice : undefined) : undefined;
+  const option = issue === undefined ? undefined : etape?.options?.find((o) => o.key === issue);
+  if (option) return option.label;
   if (g.fenetre) return texte(`verbe.${g.fenetre}.${g.axe ?? GESTE_DE_FENETRE[g.verbe]}`);
   if (g.flux && g.reglage) return g.toutes ? texte(`reglage.${g.flux}.${g.reglage}All`) : libelleDuReglage(g.flux, g.reglage);
   const deJet = verbeDeJetDe(g.verbe);

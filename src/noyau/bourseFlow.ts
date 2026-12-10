@@ -190,8 +190,10 @@ export type EtatDesConditions = Pick<Jeu, 'flags' | 'gameTime' | 'party' | 'etat
  *  porteurs (`cotisationDeLaCompagnie`), son effectif et sa position, dont le lieu est le lieu évalué des Conditions de
  *  lieu (`MondeEnLecture.lieuEvalue`) et celui de la contenance à flot (`contenanceAFlot`) ; les Faveurs dues de la
  *  partie, le continent d'un lieu : la région racine de sa lignée (`regionDe`, `lignee`), pour le groupe en route, son
- *  trajet (`TravelPlan.routeId`) et la lignée de sa région, et les héros que leur devoir retient (`elfDuty`). Forme PURE,
- *  pour un verdict sur un état. MyEdO/game#5214 ; MyEdO/game#5480 ; Lustria 87 l.83 ; EDOC 08 l.163 ; LDB 23 l.54-56 */
+ *  trajet (`TravelPlan.routeId`), la lignée de sa région et les Savoirs qu'elle déclare, et les héros que leur devoir
+ *  retient (`elfDuty`), et l'Étape ouverte de son voyage (`TravelPlan.stage`, `ConditionCtx.enRoute.etape`). Forme PURE,
+ *  pour un verdict sur un état. MyEdO/game#5214 ; MyEdO/game#5480 ; Lustria 87 l.83 ; EDOC 08 l.27, l.50, l.163 ;
+ *  LDB 23 l.54-56 */
 export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = s.compagnieDuGroupe): ConditionCtx {
   const activites = s.interlude ? tableTotale(Object.keys(s.interlude.perHero), (id) => activitesNettes(s, id)) : undefined;
   const party = porteursDeLaCotisation(s, cotisationDeLaCompagnie(s, compagnie));
@@ -200,7 +202,9 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
   const porteurs = effectifDeLaCompagnie(s, compagnie);
   const position = compagnieParId(s, compagnie)?.position ?? null;
   const route = compagnie === s.compagnieDuGroupe ? s.travelPlan?.routeId : undefined;
+  const etape = compagnie === s.compagnieDuGroupe ? s.travelPlan?.stage : undefined;
   const cat = catalogueDu(s);
+  const regionsDuTrajet = route === undefined ? undefined : lignee(s.worldMap, regionDe(s.worldMap, { route }));
   const monde: MondeEnLecture = {
     worldMap: s.worldMap ?? null, compagnies: s.compagnies, tenants: s.tenants ?? {}, attitudes: s.attitudes ?? {}, cat, compagnieDuGroupe: compagnie,
     positionDuGroupe: position, ...(position ? { lieuEvalue: position.lieu } : {}),
@@ -210,9 +214,11 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
     entreprises: s.entreprises ?? {},
     niveauxEffectifs: niveauxEffectifs({ ...s, entreprises: s.entreprises ?? {}, worldMap: s.worldMap ?? null }),
     continentDe: (lieu) => lignee(s.worldMap, regionDe(s.worldMap, { lieu })).reverse()[0]?.id,
-    ...(route === undefined ? {} : { trajet: { route, regions: lignee(s.worldMap, regionDe(s.worldMap, { route })).map((r) => r.id) } }),
+    ...(route === undefined || regionsDuTrajet === undefined ? {} : {
+      trajet: { route, regions: regionsDuTrajet.map((r) => r.id), savoirs: [...new Set(regionsDuTrajet.flatMap((r) => (r.savoir === undefined ? [] : [r.savoir])))] },
+    }),
   };
-  return { ...ctx, compagnie: { porteurs, bourse: totalDesBourses(porteurs) }, monde };
+  return { ...ctx, compagnie: { porteurs, bourse: totalDesBourses(porteurs) }, monde, ...(etape ? { enRoute: { etape: { saison: etape.season } } } : {}) };
 }
 
 /** Ce qu'une somme paie (`motif`) et pour qui (`beneficiaires`, la part de chacun ; défaut : les payeurs). */

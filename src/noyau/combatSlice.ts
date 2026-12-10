@@ -32,14 +32,14 @@ import { groupeAuxAguets } from './travelPostes';
 import { continueRestNights } from './restFlow';
 import { continueRiverDayAfterCascade, continueRiverDayAfterExposure } from './riverVoyageFlow';
 import { Combatant, CHAR_LABELS, DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR, type FireArc } from '../engine/types';
-import { hostStep, pushDisplay, temoinSiSansJet, testeurDOffice } from './rollSeam';
-import { rollLine, type RollLineParts } from './ligneDeJet';
+import { hostStep, ouvrirLEtape, pushDisplay, temoinSiSansJet } from './rollSeam';
+import { rollLine } from './ligneDeJet';
 import { attaqueDeCle, type AttackKind, selfManeuversOf } from '../engine/creatureAttacks';
 import { battleRng } from './battleRng';
 import {
   activeCombatant,
-  jetDeRecharge,
-  appliquerLaRecharge,
+  ouvrirLaRecharge,
+  etapeDeDissipation,
   firedWeapon,
   openAttackCascade,
   glisseDeLaMain,
@@ -215,7 +215,7 @@ import {
 import { domainSeaFocusCritMiscastMajeure } from '../engine/domainAttributes';
 import { type OvercastAxis, overcastSourceOf, extraTargetCapacity, overcastDurationParts } from '../engine/overcast';
 import { resolveOpposed, ligneSansJet, cibleMesuree, ISSUE_AVANT_LE_JET } from '../engine/tests';
-import { dispellableSpellsOn, dissipateSpell } from '../engine/dispel';
+import { dispellableSpellsOn } from '../engine/dispel';
 import { type Applique, type FaitApplique, entreeDeFait, faitsDe } from '../engine/faits';
 import { effectiveChar, bonus } from '../engine/characteristics';
 import { spendResolveForPsychImmunity, calmeDAcquisition, ciblesDAnimositeAcquise, PSY } from '../engine/psychology';
@@ -263,8 +263,8 @@ import { patientDuSoin, soinDeLActe } from './acteDeSoin';
 import { hasWaterContainer, waterSprayCandidates } from '../engine/suffocation';
 import { treatTrauma, receiveMedicalAid } from '../engine/trauma';
 import { suspendSource } from '../engine/suspension';
+import { actorHasSkill } from '../engine/skills';
 import { compteursDeRencontreRemis, entreeEnRencontre } from '../engine/persistence';
-import { testValue, actorHasSkill, soutienDuMeneurEtendu, type SupportDetail } from '../engine/skills';
 import { placeCombatant, projeterLaBete } from './monde/spawn';
 import { ficheExigeeDuPnjDeScene } from './monde/sceneNpc';
 import {
@@ -296,7 +296,6 @@ import {
 import { freeActFirst } from './turnEconomy';
 import { preemptShooterIds } from './targeting';
 import {
-  resolveSteamSave,
   continueSeaDayAfterCascade,
   continueSeaDayAfterScorbut,
   continueSeaDayAfterExposure,
@@ -309,7 +308,6 @@ import { continueSeaActivitiesAfterCascade } from './seaActivities';
 import { drDuCritiqueDeNavire, synchroniserLesEtatsNavals } from '../engine/shipCritical';
 import { resolveCrewTestByRoles, crewTestSuccess, capToSuccesMinime, crewRoleValue } from '../engine/crewMorale';
 import { knownShanties } from '../engine/combatFeatures/dispatch';
-import { dataLabel } from '../data/schemas/dataLabel';
 import { acquerirLeTrait } from './cibleAcquise';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { actionDuVerbe, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -334,13 +332,12 @@ import { porteurDeLObjet } from './monde/carrier';
 import { garanti } from '../lib/garanti';
 import { nomEnVue } from './visionDuGroupe';
 import { sourcePsyAuCombat } from './monde/porteurs';
-import { armeDuJetDeRecharge, progresDeDissipation, progresDeFocalisation } from './progresEtendu';
+import { progresDeFocalisation } from './progresEtendu';
 import { aPorteeDe } from './monde/exploreNav';
 import { aiDriven, controlsCombatant, influencesLocally, decidingSeat, refuserAuSiegeAgissant } from './netOwnership';
 import { batteryBlock, currentTargetingMode, type BattleClickOpts, type OptionsDuClic } from './targetingModes';
 import { appliquerLaRecuperation, entreeDeLaRecuperation, resolveRecoverTest } from './combat/recover';
 import { fireRoundStartTriggers } from './combat/roundHooks';
-import { jouerLesFinsDEffet } from './combat/triggeredTest';
 import { conjureFormOptions } from '../engine/conjuredWeapons';
 import { declarationDuReglageNomme, type CorpsDesReglages } from './reglagesDuJet';
 import type { ChoixDesFenetres, CorpsDesChoix } from './choixDesFenetres';
@@ -356,7 +353,7 @@ import { estCapDePoussee } from './reglagesDIncantation';
 import { sortDeDomaineAccessibleParTrait, sortsDisponibles } from '../engine/sortsDuPnj';
 import { moveReachFor, tileKey, Pt } from './monde/path';
 import { chebyshev } from '../engine/grid';
-import { distanceDeCombat, distanceDeContact } from './monde/footprint';
+import { distanceDeCombat } from './monde/footprint';
 import { combatOrder, rollInitiative } from './combatSetup';
 import { dansLaZoneJouable, isMerScene } from './monde/scene';
 import { sceneMetresPerTile } from '../geometry/grid';
@@ -368,6 +365,7 @@ import {
   finalizeCascade,
   setCascadeChoice,
   setCascadeAmount,
+  poserLaVoie,
   poserLesParticipants,
   suspendActiveCascade,
   reprendreLaPile,
@@ -389,10 +387,6 @@ import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal
 import { recapDe } from './recapLine';
 
 type SpellData = EntreeDuDataset<'spells'>;
-
-/** La ligne du jet de Dissipation, figée à son ouverture sur sa valeur, Soutien « même Domaine » compris. LDB 46 l.158-162 */
-const ligneDeDissipation = (lanceur: Combatant, value: number, soutien: SupportDetail, cat: Catalogue): RollLineParts =>
-  rollLine({ actor: lanceur, test: { skill: { id: 'langue', spec: 'magick' } }, difficulty: 'intermediaire', valeur: value, soutien: soutienDuMeneurEtendu(soutien) }, cat);
 
 /** Un flux DIFFÉRÉ tient la main (modale de jet/révélation, ciblage par carte : Frappe Mortelle,
  *  2ᵉ frappe, Surincantation +Cible, pose de zone) :
@@ -1774,7 +1768,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const active = activeCombatant(battle);
       if (!active) return;
       const recharge = rechargeDuTour(active, battle, weaponUid);
-      if (recharge) set({ pendingReload: jetDeRecharge(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, recharge.porteur, recharge.arme, battle.combatants, get().catalogue) });
+      if (recharge) ouvrirLaRecharge(get, set, recharge.porteur, recharge.arme);
     },
     seRemettreDeLEtat: (etat: string) => {
       const { battle } = get();
@@ -2359,9 +2353,9 @@ export function createCombatSlice(get: Get, set: Set) {
      *  le clic-token du mode Dissiper l'appelle, la fermeture du panneau-paramètre aussi. Aucun jet,
      *  aucune ressource : c'est un choix d'écran, annulable gratuitement. */
     designerLeSupport: (carrierId: string | null) => set({ dispelCarrierId: carrierId }),
-    /** Dissipe le Sort permanent `spellId` que porte `porteurId` (LDB 46 l.158-160), pour l'Action de `lanceurId` :
-     *  en combat comme hors combat, la règle n'étant pas bornée au combat (#461). Action RÉPÉTÉE chaque Round en combat
-     *  (comme la Focalisation) ; le DR cumule sur `caster.dispel` jusqu'au NI. */
+    /** Dissipe le Sort permanent `spellId` que porte `porteurId` (LDB 46 l.158-160), pour l'Action de `lanceurId` et des
+     *  participants de son Test de groupe (`etapeDeDissipation`) : en combat comme hors combat (#461). Action RÉPÉTÉE
+     *  chaque Round en combat ; le DR cumule sur le `dispel` de chaque participant jusqu'au NI. */
     dissiperLeSort: (lanceurId: string, spellId: string, porteurId: string) => {
       const s = get();
       const battle = s.battle;
@@ -2372,31 +2366,16 @@ export function createCombatSlice(get: Get, set: Set) {
         if (refus) return void refuserGesteDuSiege(get, set, refus);
         if (refuseParSonEntree(get, set, 'dissipation', lanceur, battle)) return;
       }
+      // LDB 46 l.160 ; LDB 09 l.30
       if (!actorHasSkill(lanceur, { id: 'langue', spec: 'magick' })) return void refuserGesteDuSiege(get, set, t('cs.cannotDispel'));
       const population = battle ? battle.combatants : s.party;
       const target = dispellableSpellsOn(population).find((d) => d.spellId === spellId && d.casterId === porteurId);
       if (!target) return void refuserGesteDuSiege(get, set, t('offre.sansCandidatDuContexte'));
-      // SOUTIEN « même Domaine » (LDB 46 l.162) : les AUTRES héros possédant Langue (Magick) ET partageant un Domaine
-      // (Vent) avec le meneur l'assistent, par la porte du Test de groupe, le lanceur imposé (LDB 12 l.187-200) ;
-      // en combat, l'adjacence (l.196) par le MÊME prédicat `distanceDeContact` que `openSkillTest`.
-      // `Combatant.spells` = ids STABLES au runtime → résolution par id SEULE (pas de repli libellé : interdit).
-      const domainsOf = (h: Combatant) => new Set((h.spells ?? []).map((id) => entreeDe('spells', id, s.catalogue)?.subType).filter(Boolean) as string[]);
-      const mine = domainsOf(lanceur);
-      const sup = garanti(testeurDOffice({
-        membres: population, impose: lanceur,
-        eligible: (c) => c.kind === lanceur.kind && [...domainsOf(c)].some((d) => mine.has(d))
-          && (!battle || !lanceur.pos || (!!c.pos && distanceDeContact(get().scene, lanceur, c, get().catalogue) <= 1)),
-      }, { skill: { id: 'langue', spec: 'magick' }, characteristic: 'intelligence' }, 'horsHote', get().catalogue), lanceur.id, 'lanceur de la dissipation').support;
-      const value = testValue(lanceur, { skill: { id: 'langue', spec: 'magick' } }, undefined, get().catalogue) + sup.bonus;
-      set({
-        pendingDispel: {
-          casterId: lanceur.id, spellId, spellCasterId: porteurId, label: target.label, ni: target.ni, value,
-          ligne: ligneDeDissipation(lanceur, value, sup, s.catalogue),
-          result: null,
-        },
-        // Le paramètre est choisi : le panneau borné qui l'a servi n'a plus lieu d'être.
-        dispelCarrierId: null,
-      });
+      const step = etapeDeDissipation(get, lanceur, target);
+      if (!step) return void refuserGesteDuSiege(get, set, t('cs.cannotDispel'));
+      // Le paramètre est choisi : le panneau borné qui l'a servi n'a plus lieu d'être.
+      set({ dispelCarrierId: null });
+      ouvrirLEtape(get, set, step, t('fenetre.dissipation'));
     },
     // ── Entrée en Frénésie d'un héros (LDB 21 l.31) ──
 
@@ -2780,7 +2759,15 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
       },
       choix: (cle, pid) => setCascadeChoice(get, set, garanti(pid, 'cascade', 'étape du choix'), cle),
       quantite: (n, pid) => setCascadeAmount(get, set, garanti(pid, 'cascade', 'étape de la quantité'), n),
+      issue: (cle, pid) => {
+        const id = garanti(pid, 'cascade', 'étape de l’issue');
+        setCascadeChoice(get, set, id, cle);
+        const pc = get().pendingCascade;
+        const e = pc?.participants[pc.cursor];
+        if (e?.id === id && e.chosen === cle) validerLEtape(get, set);
+      },
       participants: (ids, pid) => poserLesParticipants(get, set, ids, garanti(pid, 'cascade', 'étape du Test de groupe')),
+      voie: (voie, pid) => poserLaVoie(get, set, voie, garanti(pid, 'cascade', 'étape du Test de groupe')),
     },
     /** Sans rangée, « contrer seul » ou la valeur dite pour chaque rangée encore vierge de CE siège (le drive
      *  d'auto-cadence, `FENETRE_DU_JET`) ; les rangées TÉMOIN sont déjà déclarées à l'ouverture
@@ -3370,18 +3357,6 @@ export function cloturesDuCombat(get: Get, set: Set) {
       if (ok) get().cliquerLeCombattant(pw.targetId, { confirm: true, wardCleared: true, intentionId: pw.intentionId });
       bus.emit(EVT.SCENE_DIRTY);
     },
-    rechargement: () => {
-      const { battle, pendingReload: pr } = get();
-      if (!battle || !pr) return;
-      const sansTemoin = fenetreSansTemoin(get(), pr.actorId);
-      set({ pendingReload: null });
-      const porteur = inBattleId(battle, pr.actorId);
-      if (!porteur) return;
-      appliquerLaRecharge(get, set, pr, garanti(armeDuJetDeRecharge(pr, porteur), pr.weaponUid, 'arme rechargée'), sansTemoin);
-      // Acteur PILOTÉ par l'IA (Auto-combat) : son tour était suspendu par la modale → reprise (comme cast/défense).
-      const active = activeCombatant(get().battle!);
-      if (active && aiDriven(get(), active)) resumeEnemyTurn(get, set);
-    },
     // Main ensanglantée (AA 07 l.117) : « Appliquer » le Test de Dextérité PAR ACTION.
     mainEnsanglantee: () => {
       const { battle, pendingHandGate: pg } = get();
@@ -3400,7 +3375,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
           // 2ᵉ frappe « des deux armes » ratée : la 2ᵉ est renoncée (l'Action reste dépensée par la 1ʳᵉ frappe),
           // l'enchaînement se ferme avec son offre (calque `fenetreFermer('secondeFrappe')`).
           if (pg.pa.dualSecond) { fermerLEnchainement(get, set, { pendingDualStrike: null }); return; }
-          // Héros PILOTÉ par l'IA (Auto-combat) : son tour était suspendu par la modale → reprise (calque jetValider('rechargement')).
+          // Héros PILOTÉ par l'IA (Auto-combat) : son tour était suspendu par la modale → reprise.
           if (aiDriven(get(), attacker) && get().battle) resumeEnemyTurn(get, set);
           return;
         }
@@ -3421,12 +3396,6 @@ export function cloturesDuCombat(get: Get, set: Set) {
       const entrave = sr.opponentRoll;
       const trace = sansTemoin ? [entreeDeLaRecuperation(a, sr, jet, sr.success, entrave ? { jet: entrave, vainqueur: resolveOpposed(jet, entrave).winner } : undefined)] : [];
       finishPlayerAction(get, set, { auteur: a.id, action: actionDuVerbe(get().catalogue, 'seRemettreDeLEtat', sr.state) }, [...trace, ...appliquerLaRecuperation(get, a, sr.state, sr)], 'etat'); // consomme l'Action
-    },
-    fuiteDeVapeur: () => {
-      const p = get().pendingSteamSave;
-      if (!p) return;
-      set({ pendingSteamSave: null });
-      resolveSteamSave(get, set, p); // échec → ébouillanté (scaldOps), puis la boucle maritime reprend
     },
     attaque: () => {
       const { battle, pendingAttack: pa } = get();
@@ -3631,41 +3600,6 @@ export function cloturesDuCombat(get: Get, set: Set) {
       // jetValider('incantation')). No-op si une interaction bloquante s'est ouverte (Imparfaite/révélation) — elle
       // reprendra elle-même (resumeSuspendedAI à la clôture).
       if (aiDriven(get(), caster) && get().battle) resumeEnemyTurn(get, set);
-    },
-    // Dissipation COMMUNE combat/hors-combat (couture D, #461) : acteur via `actorIn`, sortie
-    // journal hors combat (calque `jetValider('focalisation')`).
-    dissipation: () => {
-      const { pendingDispel: pd } = get();
-      if (!pd) return;
-      const caster = actorIn(get(), pd.casterId);
-      set({ pendingDispel: null });
-      if (!caster) return;
-      const { step } = progresDeDissipation(pd, caster, get().catalogue);
-      const { total, done, echoue } = garanti(step, pd.spellId, 'jet de Dissipation');
-      const logLines: EntreeDuJournal[] = [];
-      if (done) {
-        // Réussite (DR cumulé ≥ NI, LDB 46 l.160) : retire les effets du sort de tous ses porteurs.
-        // Dissipation COMMUNE combat/hors-combat (couture D, #461) : le porteur du sort peut être
-        // hors du `battle.combatants` courant (cible du groupe hors combat) → cible la BONNE liste.
-        caster.dispel = undefined;
-        const b = get().battle;
-        // Les États PORTÉS par le Sort partent à ce geste (#1695) : leurs lignes rejoignent CELLES de
-        // l'Action (`finishPlayerAction` ci-dessous).
-        const portes: Applique = [];
-        const retraits = dissipateSpell(b ? b.combatants : get().party, pd.spellId, pd.spellCasterId, portes);
-        logLines.push(...portes);
-        const n = retraits.length;
-        logLines.push(ligneDeTexte(t('cs.dispelDone', { spell: pd.label, extra: n > 1 ? t('cs.fragTargetsFreed', { n }) : '' })));
-        for (const { porteur, echus } of retraits) logLines.push(...jouerLesFinsDEffet(get, set, porteur, echus));
-        set(touchActors(get()));
-      } else if (echoue) {
-        caster.dispel = undefined; // CRB 076 l.113
-        logLines.push({ sorte: 'etenduEchoue', etendu: 'dissipation', objet: dataLabel(pd.label) });
-      } else {
-        caster.dispel = { spellId: pd.spellId, spellCasterId: pd.spellCasterId, total };
-        logLines.push(ligneDeTexte(t('cs.dispelProgress', { spell: pd.label, total, ni: pd.ni })));
-      }
-      finishPlayerAction(get, set, { auteur: caster.id, action: 'dissipation-sort' }, logLines, 'sort'); // Action consommée (catégorie magie au journal)
     },
     frenesie: () => {
       const { battle, pendingFrenzy: pf } = get();

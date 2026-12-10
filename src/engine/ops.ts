@@ -1755,8 +1755,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'contractDisease': {
-        // LDB 20 l.27 ; EDOC 08 l.122
-        absorber(contractDiseaseOnce(target, o.disease.id, rng, undefined, cat));
+        // LDB 20 l.27 ; EDOC 08 l.92, l.122
+        absorber(contractDiseaseOnce(target, o.disease.id, rng, { ...(o.incubation ? { incubation: o.incubation } : {}), ...(o.contraction === false ? { contraction: false } : {}) }, cat));
         break;
       }
       case 'kill': {
@@ -2688,7 +2688,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'loseTurn': {
         // `what` cible UNE des deux ressources (issue du choix du gate de Mandragore) ; absent = les deux.
         const cause = garanti(structuredClone(sourceDuCtx(ctx)), o.op, 'cause du tour perdu'); // #2097
-        if (o.what !== 'movement') target.loseNextAction = cause;
+        if (o.what !== 'movement') target.loseNextAction = { ...cause, cause: o.cause ?? 'perdue' };
         if (o.what !== 'action') target.loseNextMovement = cause;
         appliquer(o);
         break;

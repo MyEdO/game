@@ -3,6 +3,7 @@
  * s'équipe, dépense ses PX, écrit son historique, reçoit un objet et se fait soigner ; un verbe de scène et un geste
  * du groupe engagé (utiliser un objet, le poser au sol) le refusent.
  */
+import { etapeCourante } from './cargaison.testkit';
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc } from './banc.testkit';
 import { engage } from './creation/engagement.testkit';
@@ -178,11 +179,12 @@ describe('à l’échoppe, un membre en réserve (MyEdO/game#5251)', () => {
     const { banc, enReserve } = aLEchoppe([anneau]);
     banc.setState((s) => ecrireActeur(s, 'g', (h) => ({ ...h, skills: [...h.skills.filter((sk) => sk.id !== 'evaluation'), { id: 'evaluation', advances: 90, characteristic: 'intelligence' }] })));
     banc.getState().evaluerLObjet('anneau-r');
-    expect(banc.getState().pendingAppraise).toMatchObject({ itemUid: 'anneau-r', actorId: 'g' });
+    const etape = etapeCourante(banc.getState);
+    expect(etape).toMatchObject({ actorId: 'g', meta: { aEvaluer: 'anneau-r' } });
     banc.getState().ensemencerLeTirage(1);
-    banc.getState().jetLancer('evaluation');
-    expect(banc.getState().pendingAppraise?.success).toBe(true);
-    banc.getState().jetValider('evaluation');
+    banc.getState().jetLancer('cascade', etape.id);
+    expect(etapeCourante(banc.getState).result?.success).toBe(true);
+    banc.getState().jetValider('cascade');
     expect(enReserve().items!.find((i) => i.uid === 'anneau-r')!.identified).not.toBe(false);
   });
 });

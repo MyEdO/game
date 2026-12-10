@@ -79,7 +79,7 @@ describe('descriptions du Codex sous le catalogue reçu', () => {
           table: { die, entries: [] },
           seasonMod: { saisons: { printemps: 0, ete: 0, automne: 0, hiver: 0 }, source: SOURCE },
           warmSeaMod: 0, precipitations: [{ id: precipitation, label: pluie, source: SOURCE }],
-          temperatures: [], visibilites: [], vents: [], windTickThreshold: 1, windTicksPerDay: 1,
+          visibilites: [], vents: [], windTickThreshold: 1, windTicksPerDay: 1,
           roseDesVents: { die, entries: [] }, effetDuVentGreementDelta: { arriere: 0, lateral: 0, face: 0 },
           affaler: { difficulty: 'intermediaire', failCritLocation: 'coque', driftPctOfSpeed: 0 },
           encalmine: { currentM: 0, towM: 0, towManDR: 0 },
@@ -97,7 +97,7 @@ describe('descriptions du Codex sous le catalogue reçu', () => {
     const a = lecture('Averse fine', 'Chute du balcon', 7);
     const b = lecture('Pluie battante', 'Chute du mât', 19);
     expect(seaWeatherLabel({ precipitations: '' }, vide)).toBe('');
-    expect(() => seaWeatherLabel({ precipitations: '', temperature: 'froid', vent: 'brise' }, vide))
+    expect(() => seaWeatherLabel({ precipitations: '', temperature: idDeFixtureSousCatalogue('temperature', 'froid', undefined, vide), vent: 'brise' }, vide))
       .toThrow('[document sea-weather.json] « froid »');
     expect(() => seaWeatherLabel({ vent: 'brise' }, a.cat)).toThrow('sea-weather.json : « brise » absent de vents');
     expect(humanizeOp(chute, vide)).toContain(table);

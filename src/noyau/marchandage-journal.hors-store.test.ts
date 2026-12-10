@@ -1,17 +1,17 @@
 /**
- * Le Marchandage au journal (#4574) : son acquittement écrit le prix que sa fenêtre prévoyait (`prixDuMarchandage`), ou
- * la méfiance du marchand ; un prix marchandé n'a qu'une voix, son fait. LDB 59 l.43 ; MSRC 13 l.127 ; MDG 15 l.335 ;
+ * Le Marchandage au journal (#4574) : sa validation écrit ce que son étape annonçait (`prixDuMarchandage`), le prix et la
+ * méfiance du marchand ; un prix marchandé n'a qu'une voix, son fait. LDB 59 l.43 ; MSRC 13 l.127 ; MDG 15 l.335 ;
  * EDO 01 l.142
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { imposerLesD100 } from './battleRng.testkit';
+import { lesDesA } from './battleRng.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { setRule } from '../engine/policy';
 import { emptyScene } from './monde/scene';
 import { testValue } from '../engine/skills';
-import { entreeDeFait } from '../engine/faits';
+import { entreeDeFait, faitDePrix } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
 import { formatMoney, fromBrass, PA_PER_CO, toBrass, toMoney } from '../engine/money';
 import { redigerLEntree } from '../hote/journal';
@@ -32,9 +32,12 @@ import {
   auPortDeTest,
   CONVOI_DE_TEST,
   deDuMarchandeur,
+  jeterLeMarchandage,
   marchander,
+  marchanderChezLeMarchand,
   ouvrirLeMarchandageDeVente,
   poserLeDeDuMarchandeur,
+  validerLeMarchandage,
 } from './cargaison.testkit';
 import { draineCascadeDifferee } from './cascade.testkit';
 import type { Combatant, SkillInstance } from '../engine/types';
@@ -54,48 +57,53 @@ function marchandeur(valeur = 80): Combatant {
   return h;
 }
 
-/** Le Marchandage `mode` de l'armurier ambulant (Marchandage 45) jeté aux d100 imposés (marchandeur, marchand) ; rend le
- *  prix que la fenêtre prévoit, puis les entrées que son acquittement écrit. */
-function marchanderChezLArmurier(mode: 'achat' | 'vente', joueur: number, marchand: number): { prevu: ReturnType<typeof prixDuMarchandage>; entrees: EntreeDuJournal[] } {
+/** Le Marchandage `mode` de l'armurier ambulant (Marchandage 45) jeté aux d100 (marchandeur, marchand) ; rend ce que
+ *  son étape annonce une fois jetée, puis les entrées que sa validation écrit. */
+function marchanderChezLArmurier(mode: 'achat' | 'vente', joueur: number, marchand: number): { prevu: EntreeDuJournal[]; entrees: EntreeDuJournal[] } {
   const sc = emptyScene('scene-test', 4, 4); sc.id = 'm';
   sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville' } } as never);
-  set({ party: [marchandeur()], scene: sc, merchant: null, merchantStocks: {}, journal: [], pendingCascade: null, pendingBargain: null } as never);
+  set({ party: [marchandeur()], scene: sc, merchant: null, merchantStocks: {}, journal: [], pendingCascade: null } as never);
   get().ouvrirLeMarchand('pnj');
-  get().fenetreChoisir('marchand', 'marchander', mode);
-  imposerLesD100(joueur, marchand);
-  get().jetLancer('marchandage');
-  const prevu = prixDuMarchandage(get(), garanti(get().pendingBargain, 'marchandage', 'fenêtre de Marchandage'));
-  const j0 = get().journal.length;
-  get().jetValider('marchandage');
-  return { prevu, entrees: get().journal.slice(j0) };
+  marchanderChezLeMarchand(get, mode, marchand);
+  const prevu = prixDuMarchandage(get(), jeterLeMarchandage(get, joueur)).applique;
+  return { prevu, entrees: validerLeMarchandage(get, reprendre).filter((e) => e.sorte === 'fait' || e.sorte === 'mefiance') };
 }
 
-describe('Marchandage chez un marchand — l’acquittement écrit le prix prévu par sa fenêtre (LDB 59 l.43)', () => {
-  it('achat gagné : exactement le fait de prix prévu, rédigé par l’hôte', () => {
+describe('Marchandage chez un marchand — la validation écrit ce que son étape annonce (LDB 59 l.43)', () => {
+  it('achat gagné : exactement le fait de prix annoncé, rédigé par l’hôte', () => {
     const { prevu, entrees } = marchanderChezLArmurier('achat', 70, 40);
     const H = get().party[0];
-    expect(prevu).toMatchObject({ genre: 'prix', valeur: -10, sens: 'achat' });
-    expect(entrees).toEqual([entreeDeFait(H, garanti(prevu, H.id, 'prix prévu'))]);
+    expect(prevu).toEqual([entreeDeFait(H, faitDePrix(H, -10, 'achat'))]);
+    expect(entrees).toEqual(prevu);
     expect(entrees.map(redigerLEntree)).toEqual([`${H.label} marchande le prix d’achat : −10 %.`]);
   });
 
-  it('vente gagnée : exactement le fait de prix prévu', () => {
+  it('vente gagnée : exactement le fait de prix annoncé, +100 % de la base de vente sans Marchandage (LDB 59 l.54)', () => {
     const { prevu, entrees } = marchanderChezLArmurier('vente', 70, 40);
-    expect(prevu).toMatchObject({ genre: 'prix', sens: 'vente' });
-    expect(entrees).toEqual([entreeDeFait(get().party[0], garanti(prevu, 'vente', 'prix prévu'))]);
+    const H = get().party[0];
+    expect(prevu).toEqual([entreeDeFait(H, faitDePrix(H, 100, 'vente'))]);
+    expect(entrees).toEqual(prevu);
   });
 
-  it('achat perdu sans méfiance : le prix reste plein, rien ne s’écrit', () => {
+  it('achat perdu sans méfiance : le prix reste plein, rien ne s’annonce ni ne s’écrit', () => {
     const { prevu, entrees } = marchanderChezLArmurier('achat', 90, 10);
-    expect(prevu).toBeNull();
+    expect(prevu).toEqual([]);
     expect(entrees).toEqual([]);
+  });
+
+  it('vente perdue sans méfiance : la base de vente reste à ½ du listé, rien ne s’écrit (LDB 59 l.54)', () => {
+    const { prevu, entrees } = marchanderChezLArmurier('vente', 90, 10);
+    expect(prevu).toEqual([]);
+    expect(entrees).toEqual([]);
+    expect(get().merchant!.bargainSell).toMatchObject({ won: false });
   });
 });
 
 describe('Marchandage raté de beaucoup — le marchand se méfie (LDB 59 l.43)', () => {
-  it('exactement l’entrée `mefiance` du marchand, et le marchand ne marchande plus', () => {
-    const { entrees } = marchanderChezLArmurier('achat', 100, 1);
+  it('exactement l’entrée `mefiance` du marchand, annoncée, et le marchand ne marchande plus', () => {
+    const { prevu, entrees } = marchanderChezLArmurier('achat', 100, 1);
     expect(entrees).toEqual([{ sorte: 'mefiance', marchand: 'Armurier' }]);
+    expect(prevu).toEqual(entrees);
     expect(entrees.map(redigerLEntree)).toEqual(['Armurier se méfie de vous : plus de Marchandage.']);
     expect(get().merchant!.soured).toBe(true);
   });
@@ -134,7 +142,7 @@ describe('Négoce de cargaison — un prix marchandé n’a qu’une voix, son f
     ]);
   });
 
-  it('vente au port : le fait de prix, puis la ligne de vente sans Marchandage', () => {
+  it('vente au port : le fait de prix, puis la ligne de vente que le Marchandage conclut', () => {
     const H = marchandeur(45);
     auPortDeTest(get, set, [H]);
     const j0 = get().journal.length;
@@ -152,7 +160,7 @@ describe('Négoce de cargaison — un prix marchandé n’a qu’une voix, son f
       expect.stringContaining('d100 à 1.'),
       expect.stringContaining(`${H.label} : d100 à 1.`),
       `${t('prix.venteConclu', { name: nomDe(H), variation: '+20', de: formatMoney(avant), vers: formatMoney(vers) })} ${t('journal.deFixe')}`,
-      t('port.sold', { enc: 20, label: 'Bois', pct: 100, money: formatMoney(vers) }),
+      `${t('port.sold', { enc: 20, label: 'Bois', pct: 100, money: formatMoney(vers) })} ${t('journal.deFixe')}`,
     ]);
   });
 });
@@ -188,7 +196,7 @@ describe('Négoce de cargaison — l’achat refusé faute de bourse dit le prix
 });
 
 describe('Billet marchandé — son prix n’a qu’une voix, le paiement du passage (EDO 01 l.142)', () => {
-  it('l’acquittement n’écrit rien ; le départ paie le billet marchandé, dit une fois', () => {
+  it('la validation n’écrit aucun prix ; le départ paie le billet marchandé, dit une fois', () => {
     const depart = emptyScene('depart-billet', 6, 6);
     const arrivee = emptyScene('arrivee-billet', 6, 6);
     const carte: WorldMap = {
@@ -202,12 +210,9 @@ describe('Billet marchandé — son prix n’a qu’une voix, le paiement du pas
     const projet = parseProject(documentDeProjet(identite, [depart, arrivee], { worldMap: carte, narratif: emptyNarratif() }));
     get().chargerLeProjet({ scenes: projet.scenes, entryId: depart.id, worldMap: projet.worldMap, projet });
     creditBourse(get, set, H.id, { gold: 50, silver: 0, brass: 0 });
-    ouvrirMarchandage(get, set, { kind: 'billet', routeId: 'r', vehicule: 'diligence', depuis: lieuDeTest('A'), titre: fixtureText('Billet') }, { label: 'Vendeur', valeur: 45 }, get().party);
-    imposerLesD100(5, 95);
-    get().jetLancer('marchandage');
+    lesDesA(1, 95, () => ouvrirMarchandage(get, set, { kind: 'billet', routeId: 'r', vehicule: 'diligence', depuis: lieuDeTest('A'), titre: fixtureText('Billet') }, { label: fixtureText('Vendeur'), valeur: 45 }, get().party));
+    expect(validerLeMarchandage(get, reprendre, 5).filter((e) => e.sorte === 'fait' || e.sorte === 'mefiance')).toEqual([]);
     const j0 = get().journal.length;
-    get().jetValider('marchandage');
-    expect(get().journal.slice(j0)).toEqual([]);
     const avant = toBrass(partyMoneyTotal(get));
     get().partirEnVoyage('r', 'diligence');
     const paye = avant - toBrass(partyMoneyTotal(get));

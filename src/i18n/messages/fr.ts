@@ -298,6 +298,7 @@ export const fr = {
   'reglage.cascade.abandon': 'Abandonner',
   'reglage.cascade.choix': 'Choisir',
   'reglage.cascade.quantite': 'Quantité',
+  'reglage.cascade.issue': 'Issue',
   'reglage.contreSort.declaration': 'Déclarer',
   'reglage.contreSort.declarationAll': 'Tout déclarer',
   'reglage.desengagement.sacrifier': 'Sacrifier l’Avantage',
@@ -310,6 +311,7 @@ export const fr = {
   'reglage.chute.tenter': 'Tenter le Test',
   'reglage.chute.suspendre': 'Se suspendre',
   'reglage.participants': 'Participants',
+  'reglage.voie': 'Test tenté',
   'reglage.manoeuvre.avantage': 'Avantage dépensé',
   'reglage.soins.mode': 'Soin',
   'reglage.soins.test': 'Test',
@@ -567,7 +569,6 @@ export const fr = {
   'fenetre.rechargement': 'Recharger',
   'fenetre.mainEnsanglantee': 'Main ensanglantée',
   'fenetre.recuperation': 'Récupération',
-  'fenetre.fuiteDeVapeur': 'Fuite de vapeur',
   'fenetre.activite': 'Activité',
   'fenetre.corruption': 'Corruption',
   'fenetre.marchandage': 'Marchandage',
@@ -2630,7 +2631,6 @@ export const fr = {
 
   // BATAILLE DE MASSE (`noyau/massBattleFlow.ts`, ADE II 8) — narration de journal et libellés d'aperçu.
   'mbf.inCombat': "Impossible d'ouvrir une bataille de masse en plein combat tactique.",
-  'mbf.endTestEnCours': 'Le Test « {test} » est en cours : terminez-le avant de clore la bataille.',
   'mbf.allyDefault': 'Armée des Personnages',
   'mbf.enemyDefault': 'Armée ennemie',
   'mbf.threats': "Menace sur le champ de bataille : {names} — les autres Scènes du Round subissent une pénalité tant qu'elle n'est pas vaincue.",
@@ -2659,11 +2659,11 @@ export const fr = {
   'mbf.issue': '{armee} l’emporte',
   'mbf.issueNulle': 'Aucun vainqueur clair',
   'mbf.postedCannot': 'Aucun Personnage désigné ({names}) ne peut tenter « {action} ».',
+  'mbf.aucunPoste': 'Aucun Personnage n’est posté à « {action} ».',
   'mbf.holdAlreadyBroken': 'Scène « {scene} » : la position a déjà cédé (déroute).',
   'mbf.rallyNobody': 'Tous les Personnages ont déjà tenté le Rassemblement ce Round.',
   'mbf.rallyHorsPhase': 'Le Rassemblement se tient entre deux Rounds de bataille.',
   'mbf.rallyLabel': 'Rassemblement',
-  'mbf.testFallback': 'Test',
   'mbf.nounScene': 'Scène',
   'mbf.nounActivity': 'Activité',
   'mbf.resolved': '{noun} « {label} » résolue : {deltas}.',
@@ -3178,7 +3178,6 @@ export const fr = {
   'eff.recompenseDePetitePriere': 'Petite Prière exaucée',
   'eff.meteoConjuree': '{name} ignore {what} (protection magique).',
   'eff.protectionDuFroid': 'le froid et les intempéries',
-  'eff.protectionDeLaChaleur': 'la chaleur',
   'eff.expoFroidTitre': 'Exposition au froid',
   'eff.expoChaleurTitre': 'Exposition à la chaleur',
   'eff.sceneDePsychologie': 'Scène',
@@ -3403,7 +3402,6 @@ export const fr = {
   'store.extendedDone': '{label} : {issue} (DR cumulé {total} / {target}).',
   'store.extendedOk': 'réussi',
   'store.extendedKo': 'échoué',
-  'cs.fragDispelFreed': ' ({n} cibles libérées)',
   'store.forceDoorTitle': 'Enfoncer la porte',
   'store.doorYields': '{label} cède ! ({n} dégât{s})',
   'store.armeDEnfoncementIndisponible': 'Cette arme ne peut pas servir à enfoncer la porte, ou le coup est déjà porté.',
@@ -3731,7 +3729,6 @@ export const fr = {
   'rf.nightmareFail': '{name} est en proie à de terribles cauchemars (Calme +40 raté) → Exténué.',
   'rf.shelterOk': '{name} dresse un abri — le camp tient la nuit.',
   'rf.shelterKo': 'Aucun abri ne protège du temps.',
-  'rf.sealskinHeld': '{name} — la peau de phoque retient le froid (échec de justesse tenu, +1 DR).',
   'rf.exposureEndured': '{name} endure {what} sans dommage.',
   'rf.pleinAirDispense': 'Plein air réussi : aucun Test d’Exposition dû au mauvais temps cette nuit.',
   'rf.cold': 'le froid',
@@ -3905,10 +3902,6 @@ export const fr = {
   'sv.reparationTemporaireDegats': 'Dégâts de la réparation temporaire',
   'sv.reparationTemporaireCoque': 'Réparation temporaire : la coque subit {n} Dégât(s).',
   'sv.foulingMax': 'Salissures : la coque est déjà au pire (niveau {level}).',
-  'sv.wardedExposure': '{name} ignore {what} (protection magique).',
-  'sv.wardCold': 'le froid et les intempéries',
-  'sv.wardHeat': 'la chaleur',
-  'sv.exposure': 'Exposition',
   'sv.exhaustion': 'Épuisement',
   'sv.exhaustionTitle': 'Entretien — Épuisement',
   'sv.arrive': '— Accostage à {to} —',
@@ -3950,6 +3943,7 @@ export const fr = {
   'sv.boilerBlast': 'Explosion de chaudière',
   'sv.blastWave': "{name} — souffle de l'explosion ({dmg} Dégâts, Perforante) :",
   'sv.engineDown': 'Moteur immobilisé ~{min} min — {miles} mille(s) perdu(s).',
+  'sv.fuiteDeVapeur': 'Fuite de vapeur',
   'sv.scalded': '{name} — ébouillanté par le jet de vapeur !',
   'sv.dodgedSteam': '{name} — esquive le jet de vapeur.',
   'sv.boardingStart': '{ship} accoste bord à bord — repoussez l’abordage !',
@@ -4038,8 +4032,7 @@ export const fr = {
   'suff.countdown': '{name} étouffe — mort dans {n} Round(s).',
 
   // ── #1318 V8c₄ — EXPOSITION (`engine/exposure.ts`, `exp.*`, LDB 18 l.330/334, MDG 14 l.277). La
-  // protection magique reprend `eff.meteoConjuree`/`eff.protectionDuFroid`/`eff.protectionDeLaChaleur` (V8c₂) : une
-  // seule phrase pour les deux sites, jamais une jumelle.
+  // protection magique reprend `eff.meteoConjuree`/`eff.protectionDuFroid` (V8c₂) et `rf.heat`.
   'exp.noCoatMod': 'Sans manteau',
   'exp.labelFroid': 'Exposition (froid)',
   'exp.labelChaleur': 'Exposition (chaleur)',
@@ -4052,7 +4045,6 @@ export const fr = {
   'exp.wounds': '{name} souffre {what}.',
   'exp.sinksFrozen': '{name} sombre, gelé — Inconscient.',
   'exp.sealskinHeld': '{name} — la peau de phoque retient le froid (échec de justesse tenu, +1 DR).',
-  'exp.noCoat': "{name} n'a ni manteau ni cape — le froid mord (−{pen} aux Tests d'Exposition).",
 
   // ── #1318 V8c₄ — LOCALISATIONS DE BATEAU (`engine/shipCritical.ts`, `shipLoc.*`, MDG 13 l.575-582
   // pour les six navales, MSRC 7 pour gouvernail/superstructure). FOYER UNIQUE des huit : la
@@ -4281,7 +4273,6 @@ export const fr = {
   'tp.mapDone': "La carte de l'itinéraire est ACHEVÉE ({dr}/{dr} DR).",
   'tp.mapProgress': 'Cartographie : {total}/{target} DR.',
   'tp.mapFailed': 'La carte de l’itinéraire est manquée : la Cartographie repart de zéro.',
-  'tp.exposureLine': "{name} — Exposition de fin d'Étape ({weather}) : transi par le froid.",
 
   // ── #1318 V8c₄ — CORRUPTION (`noyau/corruptionFlow.ts`, `cor.*`, LDB 19 l.70-87 / LDB 17 l.67). La
   // NATURE de la mutation était l'id interpolé (`physique`/`mentale`) : elle passe par ses deux clés.
@@ -4564,6 +4555,7 @@ export const fr = {
   'cargo.lAcheteur': 'L’acheteur',
   'cargo.conclusionDeVente': 'Conclure la vente ?',
   'cargo.conclure': 'Conclure à {prix}',
+  'cargo.conclureLeMarche': 'Conclure',
   'cargo.refuserLeMarche': 'Refuser le marché',
   'cargo.marchander': 'Marchander',
   'cargo.achatDeCargaison': 'Marchander l’achat ?',
@@ -4846,6 +4838,8 @@ export const fr = {
   // Liants des faces d'affichage de la donnée (#1988) — lus AUSSI par les parseurs de saisie « format
   // livre » (`data/refFormatLivre.ts`) : l'affichage et la saisie partagent la même clé.
   'ref.ou': 'ou',
+  // Le Savoir du lieu traversé d'un Test « de X ou de Y » (`duTrajet`). EDOC 08 l.27
+  'ref.duLieu': '{base} du lieu',
   // Tête de « n parmi », partagée par le texte (`advancementLabel`) et les chips (`EntityChoice`).
   'ref.parmi': '{n} parmi :',
   'ref.talentAleatoire': 'Talent aléatoire',
@@ -5191,8 +5185,6 @@ export const fr = {
   'codex.sujet.car': 'la {car} de {qui}',
   'codex.sujet.bonus': 'la {car} (Bonus) de {qui}',
   'codex.sujet.champ': '{champ} de {qui}',
-  'codex.sujet.competence': 'la valeur de {competence} de {qui}',
-  'codex.sujet.trait': "l'Indice du Trait {trait} de {qui}",
   'codex.cmp.porte': '{qui} porte {etat}',
   'codex.cmp.nePortePas': '{qui} ne porte pas {etat}',
   'codex.heure.entre': 'entre {a} et {b}',
@@ -5310,6 +5302,8 @@ export const fr = {
   'codex.c.elanEnJeu.non': "l'État ne met aucun Momentum en jeu",
   'codex.c.horsDeSonTerrain': 'la cible est hors de son terrain',
   'codex.c.horsDeSonTerrain.non': "la cible est sur son terrain",
+  'codex.c.etapeEnSaisonFroide': 'au cours d’une Étape de voyage en saison froide',
+  'codex.c.etapeEnSaisonFroide.non': 'hors d’une Étape de voyage en saison froide',
   'codex.c.allieAuContact': 'un allié au contact vérifie : {tel}',
   'codex.c.allieAuContact.non': "aucun allié au contact ne vérifie : {tel}",
   'codex.c.crewTest': "il s'agit d'un Test d'équipage",
@@ -5446,6 +5440,7 @@ export const fr = {
   'codex.op.aideMedicale': 'reçoit une Aide Médicale',
   'codex.op.expositionAUneMaladie': 'est exposé à la maladie {nom}',
   'codex.op.maladieContractee': 'contracte la maladie {nom}',
+  'codex.op.maladieProlonge': 'voit la maladie {nom} prolongée, s’il en est déjà atteint',
   'codex.op.mort': 'meurt (sauf point de Destin dépensé)',
   'codex.op.guerisonDeCritique': 'soigne {n} Blessure(s) critique(s)',
   'codex.op.amputer': 'perd {quantite}{sequelles}{echelle} — Amputation',
@@ -6258,6 +6253,7 @@ export const fr = {
   'codex.fiche.des': 'dès {v}:{v2}',
   'codex.fiche.meteoDeVoyage': 'Météo de voyage',
   'codex.fiche.conditionsMeteo': 'Conditions météo',
+  'codex.fiche.temperatures': 'Températures',
   'codex.fiche.visibilite': 'Visibilité',
   'codex.fiche.armesADistance': 'Armes à distance',
   'codex.fiche.testsPhysiques': 'Tests physiques',
@@ -6442,6 +6438,10 @@ export const fr = {
   'codex.fiche.precipitations': 'Précipitations',
   'codex.fiche.temperature': 'Température',
   'codex.fiche.testToutesLesH': 'Test toutes les {testEveryHours} h — {v} ({exposure})',
+  'codex.fiche.equipementQuiProtege': 'Équipement qui protège',
+  'codex.fiche.dispenseSiComplet': 'aucun Test si rien ne manque',
+  'codex.fiche.cransParPieceManquante': '{steps} cran{s} plus difficile par pièce manquante',
+  'codex.fiche.piecesEtRegles': '{pieces} — {regles}',
   'codex.fiche.drAuDelaDeM': '{drPenalty} DR au-delà de {beyondM} m',
   'codex.fiche.vents': 'Vents',
   'codex.fiche.monturesProfilsDeVoyage': 'Montures (profils de voyage)',

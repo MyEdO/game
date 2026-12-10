@@ -45,7 +45,7 @@ import { estNomDAttaqueGratuite, estNomDOpACrochet, opDemandeUnDe } from './fait
 import { valeurNonLiee } from './formule';
 import type { Formula, GameOp } from './ops';
 import type { CibleEnVue } from './psychology';
-import type { GroupeEnRoute } from './travelStages';
+import type { GroupeEnRoute, SaisonDeMeteo } from './travelStages';
 import { refCouvre, type Id } from '../data/schemas/grammaire/ref';
 // Type SEUL (effacé à la compilation — aucun cycle runtime) : `StakeRef` est la forme canonique de la
 // zone d'enjeu, et la redéclarer ici serait la 2ᵉ source du même vocabulaire que #1117 combat.
@@ -71,7 +71,7 @@ import { croissanceDuLieu, etablissementsBatis, niveauEnVue, ravitaillementDuLie
 import { faveursDuesDe } from './favor';
 import { cleDuNoeud, refDeLieuDe, type RefDeLieuEcrite } from '../data/schemas/grammaire/lieu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 
 export { poserEnjeu } from './enjeuDuTest';
 
@@ -145,16 +145,14 @@ export type ActorRef = 'target' | 'caster';
 /** Donnée numérique d'un acteur (`size` = ordinal de Taille SIZE_ORDER, lu contre un littéral ; `cranDeTaille` = cran
  *  de Taille sur l'échelle du cœur, lu contre le cran d'un autre acteur ; `advantage` = Avantage ; `blessuresRecues` =
  *  les Blessures qu'il reçoit de la touche courante, LDB 51 l.17). */
-export type ActorField = 'woundsCurrent' | 'woundsMax' | 'size' | 'cranDeTaille' | 'advantage' | 'blessuresRecues' | 'sortsConnus';
+export type ActorField = 'woundsCurrent' | 'woundsMax' | 'size' | 'cranDeTaille' | 'advantage' | 'blessuresRecues';
 /** Référence à UNE Caractéristique EFFECTIVE d'un acteur (`bonus:true` → son Bonus). Toutes les
  *  Caractéristiques sont exposées (pas de champ ad hoc) — lues par les seuils relatifs, ex. Voie d'eau
  *  « coule à Endurance » ⇔ `{who:'target', characteristic:'endurance'}` (MDG 13). */
 export type CharRef = { who: ActorRef; characteristic: CharKey; bonus?: boolean };
 /** SUJET d'une comparaison `compare` : `who` (cible/lanceur) × (une donnée fixe, la valeur/stacks d'un
- *  État nommé, ou une Caractéristique — 0 si absent → « la cible a l'État X » ⇔ `{who:'target', condition:X} >= 1`),
- *  la valeur d'une Compétence (`ActorView.competence`) ou l'Indice d'un Trait (`ActorView.indicesDesTraits`). */
-export type CompareSubject = { who: ActorRef; field: ActorField } | { who: ActorRef; condition: string } | CharRef
-  | { who: ActorRef; skill: { id: string } } | { who: ActorRef; trait: { id: string } };
+ *  État nommé, ou une Caractéristique — 0 si absent → « la cible a l'État X » ⇔ `{who:'target', condition:X} >= 1`). */
+export type CompareSubject = { who: ActorRef; field: ActorField } | { who: ActorRef; condition: string } | CharRef;
 /** Opérateur de comparaison (Condition `compare`). */
 export type CompareOp = '>=' | '<=' | '==' | '<' | '>';
 /** Vue d'un acteur lue par les Conditions d'acteur (`compare`/`relation`/`has`) : id + PB + Taille/
@@ -175,15 +173,6 @@ export interface ActorView {
   blessuresRecues?: number;
   /** Caractéristiques EFFECTIVES (toutes), lues par la Condition `compare` via `{who, characteristic}` (+ `bonus`). */
   chars: Record<CharKey, number>;
-  /** La valeur d'une Compétence par son id, la meilleure sur ses spécialisations (`skillBaseValue`) : sa Caractéristique
-   *  pour une Compétence de Base sans instance, 0 pour une Compétence Avancée non possédée (`possesses`) ; lue par la
-   *  Condition `compare` via `{who, skill}`. LDB 09 l.25, l.30 */
-  competence: (id: string) => number;
-  /** Indice de chaque Trait porté, le plus haut de ses instances (`indiceDuTrait`), lu par la Condition `compare` via
-   *  `{who, trait}` : 0 pour un Trait que l'acteur ne porte pas. */
-  indicesDesTraits: Record<string, number>;
-  /** Nombre de sorts connus (`Combatant.spells`), lu par la Condition `compare` via `{who, field:'sortsConnus'}`. */
-  sortsConnus: number;
   /** Niveau des CAPACITÉS de combat (`CombatFeature` agrégées) — lu par la Condition `capability`
    *  (Cœur vaillant `braveheart`…). Absent → toute capacité vaut 0. */
   capabilities?: Record<string, number>;
@@ -243,9 +232,11 @@ export interface ConditionCtx {
    *  `contenanceAFlot`, `interlude`, `mecene`, `blocus`, `jungle`, `faveurDue` et `gereUneEntreprise`.
    *  Absente → elles sont fausses. #5473 ; #5474 ; MyEdO/game#5480 */
   monde?: MondeEnLecture;
-  /** Le groupe en route (`GroupeEnRoute`), lu par les Conditions `mouvementDuGroupe` et `groupeEnSelle`. Absent → elles
-   *  sont fausses. EDOC 08 l.25 ; MyEdO/game#6498 */
-  enRoute?: GroupeEnRoute;
+  /** Le voyage en cours : le groupe en route (`GroupeEnRoute`, posé par `stageCount`), lu par les Conditions
+   *  `mouvementDuGroupe` et `groupeEnSelle`, et l'Étape ouverte (`TravelPlan.stage`, posée par `conditionCtxDe`), dont la
+   *  saison est celle de sa table tirée, lue par `etapeEnSaisonFroide`. Absents → elles sont fausses. EDOC 08 l.25, l.50,
+   *  l.92 ; MyEdO/game#6498 */
+  enRoute?: { groupe?: GroupeEnRoute; etape?: { saison: SaisonDeMeteo['id'] } };
   /** Acteurs du Flow lus par la Condition `compare` (`conditions` = stacks par nom d'État, 0 si absent).
    *  `target` = l'unité affectée (la « cible » du sous-Flow) ; `caster` = le lanceur/porteur. */
   target?: ActorView;
@@ -425,8 +416,8 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);
       return !!lieu && ctx.monde!.mecenes[lieu.id] !== undefined;
     }
-    case 'mouvementDuGroupe': return !!ctx.enRoute && applyCompareOp(ctx.enRoute.mouvementMin, cond.op, cond.value);
-    case 'groupeEnSelle': return ctx.enRoute?.enSelle === true;
+    case 'mouvementDuGroupe': return !!ctx.enRoute?.groupe && applyCompareOp(ctx.enRoute.groupe.mouvementMin, cond.op, cond.value);
+    case 'groupeEnSelle': return ctx.enRoute?.groupe?.enSelle === true;
     case 'faveurDue': {
       const heros = (ctx.party ?? []).flatMap((m) => (m.id === undefined || m.dead ? [] : [m.id]));
       return !!ctx.monde && faveursDuesDe(ctx.monde, heros, cond.niveaux, cond.continent).length > 0;
@@ -459,8 +450,6 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
         if (!a) return undefined;
         if ('condition' in sel) return a.conditions[sel.condition] ?? 0;
         if ('characteristic' in sel) { const v = a.chars[sel.characteristic]; return sel.bonus ? Math.floor(v / 10) : v; }
-        if ('skill' in sel) return a.competence(sel.skill.id);
-        if ('trait' in sel) return a.indicesDesTraits[sel.trait.id] ?? 0;
         return a[sel.field];
       };
       const lhs = read(cond.subject);
@@ -486,6 +475,10 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'aBougeOuAgi': return !!ctx.aBougeOuAgi;
     case 'elanEnJeu': return !!ctx.elanEnJeu;
     case 'horsDeSonTerrain': return ctx.target?.horsDeSonTerrain === true;
+    case 'etapeEnSaisonFroide': {
+      const saison = ctx.enRoute?.etape?.saison;
+      return !!saison && entreeDe('weather', saison, cat)?.froide === true;
+    }
     case 'allieAuContact': {
       if (!ctx.alliesAuContact) throw new Error('Condition « allieAuContact » : aucun relevé des alliés au contact dans le contexte — seul le dispatcher de combat (`applyTriggeredEffects`) la résout.');
       return ctx.alliesAuContact.some((allie) => evalCondition(cond.tel, { ...ctx, target: allie }, cat));
@@ -551,6 +544,9 @@ export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' 
   testeur?: z.output<typeof testDeSceneSchema>['testeur'];
   /** Chaque héros vivant admis fait le Test (`runFlow`). EDOC 08 l.227 */
   chacun?: z.output<typeof flowTestDeSceneSchema>['chacun'];
+  /** Les voies au choix : le Test se jette sur celle que les joueurs retiennent, la meilleure présélectionnée.
+   *  EDOC 08 l.27 ; ZI 13 l.316 ; LDB 12 l.195 */
+  ou?: z.output<typeof flowTestDeSceneSchema>['ou'];
 }
 
 /** Les champs de la DÉCISION d'un `FlowTest`, lus par `resoudreFlowTest` (`engine/decisionDuTest.ts`) seul. */

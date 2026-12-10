@@ -4,7 +4,13 @@
  */
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
-import { Combatant, CharKey, type LigneDeSource } from './types';
+import {
+  Combatant,
+  CharKey,
+  estCharKey,
+  type LigneDeSource,
+} from './types';
+import { parseRefKey, refKey } from './careerSlots';
 import { avecSigne } from '../lib/avecSigne';
 import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -133,6 +139,13 @@ function regleDuModificateur(mod: FormuleSansTirage): CodexTarget | undefined {
 /** Ce qu'un Test désigne : sa Compétence (`TestNomme` d'une fiche, `RefDesignee` d'une donnée) ou sa
  *  seule Caractéristique. */
 export type TestDesigne = { readonly skill: RefDesignee; readonly characteristic?: undefined } | { readonly characteristic: CharKey; readonly skill?: undefined };
+
+/** La clé d'une voie de Test : l'id de sa Compétence et sa spécialisation, ou sa Caractéristique, que nul id de
+ *  Compétence ne recouvre (`refKey`). */
+export const cleDuTeste = (teste: TestDesigne): string => (teste.skill ? refKey(teste.skill.id, teste.skill.spec) : teste.characteristic);
+
+/** La voie de Test que désigne la clé `cle` (`cleDuTeste`). */
+export const testeDeLaCle = (cle: string): TestDesigne => (estCharKey(cle) ? { characteristic: cle } : { skill: parseRefKey(cle) });
 
 export type SujetContextualise = SujetDuJet & Pick<EtatTestCtx, 'disease'> & Pick<FlowTest, 'modificateurs'>;
 
@@ -498,6 +511,8 @@ export interface OptionsDuGroupe {
   sense?: PairedSense;
   /** Le seul jeteur, que le geste ou la donnée impose (Test subi, LDB 16 l.74) : il n'a pas à pouvoir tenter. */
   impose?: Combatant;
+  /** Le nombre d'aidants au plus, que la règle du Test borne en deçà du plafond du jeteur, à toute édition. MDG 12 l.462 */
+  aidantsMax?: number;
 }
 
 /** Une voie d'un Test au choix : le Test, et les modificateurs qu'il pose sur la cible. */

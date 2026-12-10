@@ -1,4 +1,3 @@
-import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
@@ -6,19 +5,25 @@ import { lancerLeScenario } from '../lancementDeScenario';
 import { lancementDuScenario } from '../../scenes/test-scenarios/_shared';
 import { testScenarios } from '../../scenes/test-scenarios/index';
 import { seedBattleRng } from '../../noyau/battleRng';
-import { checkBattleOver } from '../../noyau/combatFlow';
+import { applyAttackResult, checkBattleOver, resolveAttack } from '../../noyau/combatFlow';
+import { draineCascade } from '../../noyau/cascade.testkit';
+import { garanti } from '../../lib/garanti';
 import { resolveShipUnits } from '../../noyau/shipCrew';
 import { rederivePassiveAttack } from '../../engine/combat';
-import { loseWounds, isOutOfAction, appliquerMortSubite, poserEtatAAuteur } from '../../engine/conditions';
+import { loseWounds, isOutOfAction, poserEtatAAuteur } from '../../engine/conditions';
 import { critiquesDuCoup, relanceLaLocalisation } from '../../engine/critical';
-import { pathTo } from '../../noyau/monde/path';
+import { pathTo, type Pt } from '../../noyau/monde/path';
 import { moveEnv } from '../../noyau/monde/combatGeometry';
 import { distanceDeContact } from '../../noyau/monde/footprint';
-import { placeCombatant } from '../../noyau/monde/spawn';
 import { currentTargetingMode } from '../../noyau/targetingModes';
+import { capEnCombat, pontsAuContact, provenanceDesNavires } from '../../noyau/planDeNavire';
+import { manoeuvrerLeNavirePose } from '../../noyau/shipManeuver';
+import { capaciteDuPas } from '../../noyau/aretes';
+import { donnerUnTourNeuf } from '../combatDeTest.testkit';
 import type { Combatant, Weapon } from '../../engine/types';
-import type { Scene } from '../../noyau/monde/scene';
 import type { BattleState } from '../../noyau/etat';
+import type { Scene } from '../../noyau/monde/scene';
+import { buildScene } from '../../noyau/mapSpec';
 import type { TestResult } from '../../engine/tests';
 import { makeRNG } from '../../engine/dice';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
@@ -28,15 +33,35 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const scen = testScenarios.find((s) => s.id === 'combat-naval')!;
-const COGUE = 'enemy-enc-naval-0';
+const COGUE = 'cogue-pirate';
+const BARGE = 'barge-du-groupe';
 
 /** Lance le scénario par le lanceur du menu (`lancerLeScenario`, combat direct) ; les échéances de l'IA restent en
  *  attente sur le banc, qui ne les reprend pas : on PILOTE le combat pas à pas (jets déterministes). */
-function launch(seed = 7): BattleState {
+function launch(seed = 7, scene?: (scene: Scene) => Scene): BattleState {
   seedBattleRng(seed);
-  lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(scen, idsDeTest, banc.getState().catalogue));
+  const lancement = lancementDuScenario(scen, idsDeTest, banc.getState().catalogue);
+  lancerLeScenario(banc.getState, banc.setState, scene ? { ...lancement, scene: scene(lancement.scene) } : lancement);
   if (banc.getState().pendingRoundStart) banc.getState().fenetreValider('debutDuRound');
   return banc.getState().battle!;
+}
+
+/** La scène du scénario reconstruite (`buildScene`) sur une mer de 80 cases de large, chaque navire de `decalages` porté
+ *  vers l'est de son nombre de cases avec ce qui est à son bord : son équipage, et, pour la barge, le départ du groupe. */
+function auLarge(scene: Scene, decalages: Readonly<Record<string, number>>): Scene {
+  const portePar = new Map<string, number>();
+  for (const [id, dx] of Object.entries(decalages)) {
+    const navire = scene.entities.find((e) => e.id === id)!;
+    for (const porte of [id, ...(navire.crewIds ?? []), ...(id === BARGE ? ['heroStart'] : [])]) portePar.set(porte, dx);
+  }
+  const decale = (e: Scene['entities'][number]) => ({ ...e, pos: { x: e.pos.x + (portePar.get(e.kind === 'heroStart' ? 'heroStart' : e.id) ?? 0), y: e.pos.y } });
+  const depart = decale(scene.entities.find((e) => e.kind === 'heroStart')!);
+  return buildScene({
+    id: 'test-bataille-au-large', label: 'Bataille au large', size: [80, scene.dimensions.h], terrain: 'eau',
+    heroStart: { x: depart.pos.x, y: depart.pos.y, z: depart.z ?? 0 },
+    entities: scene.entities.filter((e) => e.kind !== 'heroStart').map(decale),
+    encounters: scene.encounters,
+  }, banc.getState().catalogue);
 }
 
 const byId = (b: BattleState, id: string) => b.combatants.find((c) => c.id === id)!;
@@ -45,42 +70,39 @@ const byId = (b: BattleState, id: string) => b.combatants.find((c) => c.id === i
  *  Tailles, BE) reste celle du moteur réel via `rederivePassiveAttack`. */
 const goodHit: TestResult = { roll: 6, target: 70, ...issue(5, true), isDouble: false };
 
-/** Fait TRAVERSER `mover` jusqu'au contact de `target` : trouve une case adjacente ATTEIGNABLE (chemin réel,
- *  empreintes respectées), l'y place, et noue l'Engagement mutuel. Renvoie le chemin (preuve de traversée). */
-function boardOnto(battle: BattleState, scene: Scene, mover: Combatant, target: Combatant): { x: number; y: number }[] | null {
-  const env = moveEnv(battle, mover, catalogueDuProcessus());
-  const t = target.pos!;
-  const neigh = [
-    { x: t.x - 1, y: t.y }, { x: t.x + 1, y: t.y }, { x: t.x, y: t.y - 1 }, { x: t.x, y: t.y + 1 },
-    { x: t.x - 1, y: t.y - 1 }, { x: t.x + 1, y: t.y - 1 }, { x: t.x - 1, y: t.y + 1 }, { x: t.x + 1, y: t.y + 1 },
-  ];
-  for (const dest of neigh) {
-    if (dest.x < 0 || dest.y < 0 || dest.x >= scene.dimensions.w || dest.y >= scene.dimensions.h) continue;
-    const path = pathTo(scene, mover.pos!, dest, env);
-    if (!path) continue;
-    placeCombatant(mover, scene, dest);
-    mover.engagedWith = [...new Set([...(mover.engagedWith ?? []), target.id])];
-    target.engagedWith = [...new Set([...(target.engagedWith ?? []), mover.id])];
-    return path;
+/** `id` marche jusqu'à `dest` par le clic du joueur (`cliquerLaCase`), un pas par tour, le long d'un chemin réel
+ *  (`pathTo`) ; `false` sans chemin. */
+function marcherJusquA(id: string, dest: Pt): boolean {
+  const mobile = byId(banc.getState().battle!, id);
+  const chemin = pathTo(banc.getState().scene!, mobile.pos!, dest, moveEnv(banc.getState().battle!, mobile, banc.getState().catalogue));
+  if (!chemin) return false;
+  for (const pas of chemin.slice(1)) {
+    donnerUnTourNeuf(banc, id);
+    banc.getState().cliquerLaCase(pas, undefined, { confirm: true });
+    expect(byId(banc.getState().battle!, id).pos, `pas vers (${pas.x}, ${pas.y})`).toMatchObject(pas);
   }
-  return null;
+  return true;
 }
 
-/** Le boarder abat une cible au corps à corps (blessures RÉELLES du moteur), jusqu'à ce qu'elle soit hors de
- *  combat : LDB 18 l.46 ; AA 07 l.65, par `critiquesDuCoup` et `appliquerMortSubite`. Renvoie le nombre de coups
- *  portés (borné, anti-boucle). */
-function meleeDown(attacker: Combatant, target: Combatant): number {
-  const weapon = (attacker.weapons.find((w) => w.type === 'melee') ?? attacker.weapons[0]) as Weapon;
-  let blows = 0;
-  while (!isOutOfAction(target) && blows < 20) {
-    const res = rederivePassiveAttack(attacker, target, weapon, goodHit, 'melee', { rng: makeRNG(1595) });
-    const before = target.wounds.current;
-    if (res.hit && res.woundsLost) loseWounds(target, res.woundsLost, null, [], null);
-    const lost = res.woundsLost ?? 0;
-    if (res.hit && critiquesDuCoup(target, { coupCritique: null, prise: true, current: before, touche: true, relance: relanceLaLocalisation(target, { coupCritique: null, prise: true, current: before }), blessures: lost }).mortSubite) appliquerMortSubite(target, null, []);
-    blows++;
+/** `id` rejoint `cible` au contact : une case voisine de la sienne, à sa couche, qu'un chemin réel atteint. */
+function rejoindre(id: string, cible: Combatant): boolean {
+  const t = cible.pos!;
+  const voisines = [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]].map(([dx, dy]) => ({ x: t.x + dx, y: t.y + dy, z: t.z ?? 0 }));
+  return voisines.some((dest) => marcherJusquA(id, dest));
+}
+
+/** `id` frappe `cible` de son arme de mêlée par la résolution réelle (`resolveAttack`, `applyAttackResult`), coup après
+ *  coup, jusqu'à ce qu'elle soit hors de combat. Renvoie le nombre de coups portés (borné). */
+function abattre(id: string, cible: string): number {
+  let coups = 0;
+  for (; coups < 40 && !isOutOfAction(byId(banc.getState().battle!, cible)); coups++) {
+    const [a, c] = [byId(banc.getState().battle!, id), byId(banc.getState().battle!, cible)];
+    const arme = (a.weapons.find((w) => w.type === 'melee') ?? a.weapons[0]) as Weapon;
+    const r = garanti(resolveAttack(banc.getState, a, c, arme), id, 'attaque résolue');
+    applyAttackResult(banc.getState, banc.setState, a, c, arme, r.res);
+    draineCascade(banc.getState);
   }
-  return blows;
+  return coups;
 }
 
 /** Résout une éventuelle cascade de fin de combat (maladie/Corruption) pour atteindre l'écran de victoire. */
@@ -138,30 +160,42 @@ describe('resolveShipUnits — le navire est une UNITÉ (naufrage OU abordage)',
  * la victoire se déclenche — la cogue est PRISE à l'abordage (elle n'est pas entamable en mêlée : table des Tailles).
  */
 describe('Combat naval e2e — VICTOIRE par ABORDAGE', () => {
-  it('le Tueur traverse jusqu\'aux pirates, les abat, et la cogue crewless est prise → victoire', () => {
+  it('la cogue vient au contact, le Tueur y monte en escalade, abat l’équipage, et la cogue est prise → victoire', () => {
     const battle = launch(11);
-    const scene = banc.getState().scene!;
-    const tueur = byId(battle, 'tueur-de-test'); // boarder de mêlée (le Tueur du groupe d'arène)
+    const tueur = 'tueur-de-test'; // boarder de mêlée (le Tueur du groupe d'arène)
     const cogue = byId(battle, COGUE);
     const crewIds = [...cogue.crewIds!];
-
-    // au départ, personne n'a gagné, et la cogue compte comme un ennemi vivant
-    expect(battle.over).toBeFalsy();
     expect(checkBattleOver(() => banc.getState(), banc.setState)).toBe(false);
 
+    // 1. La cogue vient bord à bord, par la couture du déplacement d'un navire posé.
+    const ent = banc.getState().scene!.entities.find((e) => e.id === COGUE)!;
+    expect(manoeuvrerLeNavirePose(banc.getState, banc.setState, cogue, { pos: { x: 7, y: ent.pos.y }, facing: ent.facing })).toBeNull();
+    expect(pontsAuContact(banc.getState().scene!, BARGE, COGUE)).toBe(true);
+
+    // 2. Le Tueur gagne le flanc de la barge, puis monte au pont de la cogue en escalade (`franchirLArete`).
+    const { cases } = provenanceDesNavires(banc.getState().scene!);
+    const pied = { x: 5, y: 7, z: 1 };
+    const sommet = { x: 6, y: 7, z: 1 };
+    expect([cases.get('5,7,1'), cases.get('6,7,1')]).toEqual([BARGE, COGUE]);
+    expect(marcherJusquA(tueur, pied)).toBe(true);
+    expect(capaciteDuPas(banc.getState().scene!, pied, sommet)).toBe('escalade');
+    donnerUnTourNeuf(banc, tueur);
+    banc.getState().franchirLArete(sommet);
+    expect(byId(banc.getState().battle!, tueur).pos).toMatchObject(sommet);
+
+    // 3. Il rejoint chaque pirate par un chemin réel et l'abat au corps à corps.
     for (const id of crewIds) {
-      const pirate = byId(battle, id);
-      const path = boardOnto(battle, scene, tueur, pirate); // TRAVERSÉE : chemin réel jusqu'au contact
-      expect(path, `abordage injouable : aucun chemin vers ${id}`).not.toBeNull();
-      expect(distanceDeContact(banc.getState().scene, tueur, pirate)).toBeLessThanOrEqual(1); // ENGAGÉ
-      const blows = meleeDown(tueur, pirate); // VAINCU au corps à corps
-      expect(isOutOfAction(pirate), `le pirate ${id} n'est pas tombé en ${blows} coups`).toBe(true);
+      const pirate = byId(banc.getState().battle!, id);
+      expect(rejoindre(tueur, pirate), `abordage injouable : aucun chemin vers ${id}`).toBe(true);
+      expect(distanceDeContact(banc.getState().scene, byId(banc.getState().battle!, tueur), pirate)).toBeLessThanOrEqual(1);
+      const coups = abattre(tueur, id);
+      expect(isOutOfAction(byId(banc.getState().battle!, id)), `le pirate ${id} n'est pas tombé en ${coups} coups`).toBe(true);
     }
 
     // équipage vaincu → la cogue (invulnérable en mêlée) est PRISE, plus aucun ennemi debout → VICTOIRE
     settle();
     const b2 = banc.getState().battle!;
-    expect(isOutOfAction(byId(b2, COGUE))).toBe(true); // prise à l'abordage
+    expect(isOutOfAction(byId(b2, COGUE))).toBe(true);
     expect(b2.over).toBe('victoire');
   });
 });
@@ -173,42 +207,40 @@ describe('Combat naval e2e — VICTOIRE par ABORDAGE', () => {
  * trois verdicts distincts : à portée dans l'arc → `ok` ; au-delà de la bande Extrême → `range` ; hors arc → `arc`.
  */
 describe('Affordance de tir de pièce servie — ok / range / arc (chemin joueur)', () => {
-  const arm = (): { get: () => ReturnType<typeof banc.getState>; gunner: Combatant; cogue: Combatant; barge: Combatant } => {
-    launch(7);
+  const arm = (scene?: (scene: Scene) => Scene): { get: () => ReturnType<typeof banc.getState>; gunner: Combatant; cogue: Combatant; barge: Combatant } => {
+    launch(7, scene);
     const get = () => banc.getState();
     const battle = get().battle!;
     const gunner = battle.combatants.find((c) => c.kind === 'heros' && c.mannedPoste)!;
     const cogue = byId(battle, COGUE);
-    const barge = byId(battle, 'enemy-enc-naval-4');
-    expect(get().facing[barge.id]).toBe('N'); // cap authoré appliqué (arc tribord = plein Est)
-    gunner.pos = { x: 3, y: 6 }; // à bord de la barge (arc mesuré depuis la coque/le cap, pas depuis le canonnier)
+    const barge = byId(battle, BARGE);
+    expect(capEnCombat(get(), barge.id)).toBe('N'); // cap authoré appliqué (arc tribord = plein Est)
     banc.setState({ battle: { ...battle, action: null, acted: false, selectedAttack: 'poste' } });
     return { get, gunner, cogue, barge };
   };
   const affordanceKind = (get: () => ReturnType<typeof banc.getState>, gunner: Combatant, cogue: Combatant) =>
     currentTargetingMode(get).affordance!(get, gunner, cogue);
 
-  it('cible à portée dans l’arc tribord → ok', () => {
+  it('la cogue, à sa pose de départ, est à portée dans l’arc tribord → ok', () => {
     const { get, gunner, cogue } = arm();
-    cogue.pos = { x: 13, y: 6 }; // plein Est, ~20 m ≤ 30 m
     expect(affordanceKind(get, gunner, cogue).kind).toBe('ok');
   });
 
-  it('cible au-delà de la portée Extrême (Portée ×3 = 90 m) → range', () => {
-    const { get, gunner, cogue } = arm();
-    // La portée Extrême du pierrier (90 m = 45 cases à 2 m) dépasse la scène d'abordage (18 cases). On élargit
-    // le champ NAVIGABLE (mer ouverte) : les cases hors du calque original se résolvent en 'sol' (non opaque,
-    // cf. tileAt) → LdV dégagée jusqu'à la cible ; sans cela un bord de carte ('mur') masquerait le refus de PORTÉE.
-    banc.setState({ scene: { ...get().scene!, dimensions: { ...get().scene!.dimensions, w: 80 } } });
-    cogue.pos = { x: 60, y: 6 }; // plein Est, 57 cases ≈ 114 m > 90 m
+  it('la cogue au-delà de la portée Extrême (Portée ×3 = 90 m) → range', () => {
+    // Mer de 80 cases, la cogue portée de 47 cases plus à l'est : 57 cases de la barge, 114 m > 90 m.
+    const { get, gunner, cogue } = arm((scene) => auLarge(scene, { [COGUE]: 47 }));
+    expect(cogue.pos!.x - byId(get().battle!, BARGE).pos!.x).toBe(57);
     const aff = affordanceKind(get, gunner, cogue);
     expect(aff.kind).toBe('invalid');
     expect(aff.kind === 'invalid' && aff.reason).toBe('range');
   });
 
-  it('cible à portée mais hors de l’arc (bâbord, cap Nord) → arc', () => {
-    const { get, gunner, cogue } = arm();
-    cogue.pos = { x: 1, y: 6 }; // à l’Ouest de la barge = bâbord → hors de l’arc tribord de la pièce
+  it('la barge virée au cap Est, la cogue à portée passe en proue, hors de l’arc tribord → arc', () => {
+    // Au large, la barge a la place de virer : 6 cases plus à l'est, la cogue 12.
+    const { get, gunner, cogue, barge } = arm((scene) => auLarge(scene, { [BARGE]: 6, [COGUE]: 12 }));
+    expect(affordanceKind(get, gunner, cogue).kind).toBe('ok');
+    get().virerLeNavire(barge.id, 2);
+    expect(capEnCombat(get(), barge.id)).toBe('E');
     const aff = affordanceKind(get, gunner, cogue);
     expect(aff.kind).toBe('invalid');
     expect(aff.kind === 'invalid' && aff.reason).toBe('arc');

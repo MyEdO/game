@@ -17,6 +17,7 @@ import { creditBourse } from './bourseFlow';
 import { persistCarriersCargo } from './carriers';
 import type { Get, Set } from './flowTypes';
 import type { Combatant } from '../engine/types';
+import type { EntreeDuJournal } from '../engine/journal';
 import type { PortProfile } from '../engine/seaVoyage';
 
 /** Achète `enc` de l'offre `offre` sur le porteur `porteur` au marché `fenetre`, chaque choix joué par `jouer` (défaut :
@@ -39,6 +40,9 @@ export const etapeCourante = (get: () => Jeu): CascadeStep => {
   const p = garanti(get().pendingCascade, 'cascade', 'cascade ouverte');
   return garanti(p.participants[p.cursor], p.cursor, 'étape courante');
 };
+
+/** L'étape de genre `kind` que la cascade tient ouverte, ou rien. */
+export const etapeDuGenre = (get: () => Jeu, kind: string): CascadeStep | undefined => get().pendingCascade?.participants.find((e) => e.kind === kind);
 
 /** Tranche l'étape de choix courante par l'option `cle`, puis la valide. */
 export function trancher(get: () => Jeu, cle: string): void {
@@ -94,6 +98,31 @@ export function deDuMarchandeur(etape: CascadeStep, ecart = 0, dr: { marchand?: 
 /** Les faits de prix que publient les jets en vue. */
 export const prixEnVue = (get: () => Jeu): ConsequenceEnVue[] =>
   jetsEnVue(get()).flatMap((j) => j.lignes.flatMap((l) => l.consequences ?? [])).filter((c) => c.genre === 'prix');
+
+/** Ouvre le Marchandage `mode` chez le marchand dont la visite est ouverte (`marchand.marchander`), le jet figé de
+ *  l'opposant tombant au d100 `marchand` ; rend son étape. LDB 59 l.43 */
+export function marchanderChezLeMarchand(get: () => Jeu, mode: 'achat' | 'vente', marchand: number): CascadeStep {
+  lesDesA(1, marchand, () => get().fenetreChoisir('marchand', 'marchander', mode));
+  return etapeCourante(get);
+}
+
+/** L'étape de Marchandage courante jetée, le dé du marchandeur tombant au d100 `d100` ; rend l'étape jetée. */
+export function jeterLeMarchandage(get: () => Jeu, d100: number): CascadeStep {
+  const id = etapeCourante(get).id;
+  lesDesA(1, d100, () => get().jetLancer('cascade', id));
+  return etapeCourante(get);
+}
+
+/** L'étape de Marchandage courante, jetée au d100 `d100` du marchandeur si elle ne l'est pas, validée et sa suite
+ *  drainée (`reprendre`) ; rend ce que le journal a reçu de sa validation. */
+export function validerLeMarchandage(get: () => Jeu, reprendre: () => void, d100?: number): EntreeDuJournal[] {
+  if (d100 !== undefined) jeterLeMarchandage(get, d100);
+  const j0 = get().journal.length;
+  get().jetValider('cascade');
+  reprendre();
+  draineCascadeDifferee(get, reprendre);
+  return get().journal.slice(j0);
+}
 
 /** Le port de test : Taille 10, Richesse 4, sans production. */
 export const PORT_DE_TEST: PortProfile = { taille: 10, richesse: 4, production: [] } as PortProfile;

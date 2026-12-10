@@ -93,8 +93,8 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
 - Règle montrée : 75 km en diligence à 15 km/h (valeur maison de `projets/jeu-de-role/campagnes/diligence/diligence-projet.json`) ; à
   pied et en diligence, 6 h de route par jour (LDB 51 l.191-197) ; une maladie qui se déclare en pastille de cire.
 - Ce que l'image ne montre pas et que la plaque de mode ouvre : de nuit, la porte de départ (« Attendre l'aube »,
-  `fV('depart')`, ou « Rester », `fF('depart')`, `src/noyau/modalArbiter.ts:362`, valeur maison
-  `voyage-heure-de-depart`) ; « Marchander » le billet (flux `marchandage`, `commerce/marchandage.jpg`). Classe de
+  `fV('depart')`, ou « Rester », `fF('depart')`, `src/noyau/modalArbiter.ts:355`, valeur maison
+  `voyage-heure-de-depart`) ; « Marchander » le billet (étape `marchand-marchandage`, `commerce/marchandage.jpg`). Classe de
   passage, heures par jour, allure et cadence ne se règlent que sur la carte (« Ouvrir la carte »).
 - Un état par enceinte du lieu (inspiration, non validée : image `lieu-enceintes` de `../maquettes/`) : l'enceinte est une donnée du lieu (`enceinte` de l'état), le
   reste de l'écran ne change pas ; le cartouche la nomme (« sans enceinte », « palissade de bois », « rempart de
@@ -228,7 +228,7 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
   à la plume (`renommerLaPossession`, `src/noyau/possessionsFlow.ts:49`). « La Sterne » est un nom d'exemple.
 - Contenu du jeu : profil de la Cogue (M 5, E 45, B 50, Man −1, équipage 15 dont 8 aux voiles, capacité 300,
   25 mètres, 300 CO, `src/data/vehicles.json`) ; traits « Peu maniable » et « Robuste »
-  (`src/data/naval-traits.json`) ; état du navire (`src/noyau/etat.ts:282-327` : coque, moral, eau, vivres,
+  (`src/data/naval-traits.json`) ; état du navire (`src/noyau/etat.ts:279-327` : coque, moral, eau, vivres,
   salissures, avaries).
 - À valider : onglets « État », « Équipage », « Cargaison », « Améliorations » ; Moral en barre d'or sous la Coque ;
   trois médaillons (Équipage, Aux voiles, Héros à un poste) ; les traits sur le gabarit des armes de la fiche ;
@@ -357,7 +357,7 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
 - Même écran que `voyage-en-mer` : la panne en contenant d'événement, le dé de la table en sceau, l'entrée du livre
   entière ; dessous, le bandeau du jet avant le dé : Aldric, au moteur, Test d'Initiative, l'enjeu au centre,
   « Lancer » et ses réserves.
-- Flux `fuiteDeVapeur` (`src/noyau/seaVoyageFlow.ts:1982-1997`).
+- Étape `mer-fuite-de-vapeur` de la journée en mer (`etapeDeLaFuiteDeVapeur`, `src/noyau/seaVoyageFlow.ts`).
 - Règle montrée : Fuite de vapeur, 1d10–5 Dégâts (1 minimum) qui ignorent l'Armure (MDG 12 l.322-328). Seuil et dé
   d'exemple.
 - Le décor porte la cogue à vapeur, au large à droite du contenant : cheminée, fumée et jet de vapeur

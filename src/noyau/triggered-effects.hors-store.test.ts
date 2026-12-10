@@ -274,13 +274,13 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
   it('op loseTurn : pose les drapeaux lus au début du Round', () => {
     const c = mk();
     runPureFlowLines(c, c, { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'loseTurn' }] } }, { source: { kind: 'trait', id: 'stupide' }, catalogue: cat, auteurId: c.id, idNeuf: idsDeTest, rng: makeRNG(1), caster: c });
-    expect(c.loseNextAction).toEqual({ kind: 'trait', id: 'stupide' });
+    expect(c.loseNextAction).toEqual({ kind: 'trait', id: 'stupide', cause: 'perdue' });
     expect(c.loseNextMovement).toEqual({ kind: 'trait', id: 'stupide' });
   });
 
   it('Condition `compare` générique : who (cible/lanceur) × donnée/État · opérateur · valeur (const ou acteur)', () => {
-    const target = { id: 't', woundsCurrent: 5, woundsMax: 15, size: 2, cranDeTaille: 2, advantage: 0, camp: 'hostile' as const, groups: ['mort-vivant'], talents: [], traits: ['mort-vivant'], immunities: ['poison'], conditions: { brise: 3 }, chars: {} as Record<string, number>, competence: () => 0, indicesDesTraits: {}, sortsConnus: 0 }; // Petite (2), ennemi mort-vivant (conditions keyées par id)
-    const caster = { id: 'c', woundsCurrent: 12, woundsMax: 12, size: 4, cranDeTaille: 4, advantage: 1, camp: 'groupe' as const, groups: [], talents: [{ id: 'magie-des-arcanes', spec: 'feu' }], traits: [], conditions: {} as Record<string, number>, chars: {} as Record<string, number>, competence: () => 0, indicesDesTraits: {}, sortsConnus: 0 }; // Grande (4), mage de Feu
+    const target = { id: 't', woundsCurrent: 5, woundsMax: 15, size: 2, cranDeTaille: 2, advantage: 0, camp: 'hostile' as const, groups: ['mort-vivant'], talents: [], traits: ['mort-vivant'], immunities: ['poison'], conditions: { brise: 3 }, chars: {} as Record<string, number> }; // Petite (2), ennemi mort-vivant (conditions keyées par id)
+    const caster = { id: 'c', woundsCurrent: 12, woundsMax: 12, size: 4, cranDeTaille: 4, advantage: 1, camp: 'groupe' as const, groups: [], talents: [{ id: 'magie-des-arcanes', spec: 'feu' }], traits: [], conditions: {} as Record<string, number>, chars: {} as Record<string, number> }; // Grande (4), mage de Feu
     const ctx = { flags: {}, gameTime: 0, target, caster };
     expect(evalCondition({ kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '>=', value: 1 }, ctx)).toBe(true);
     expect(evalCondition({ kind: 'compare', subject: { who: 'target', condition: 'brise' }, op: '>=', value: 3 }, ctx)).toBe(true); // valeur d'État (stacks)
@@ -420,7 +420,7 @@ describe('Affamé — Test de trigger onKill routé (cadence-aware)', () => {
     fireTriggers(banc.getState, reluDans(banc.getState, hungry), 'onKill', { rng: makeRNG(1), set: banc.setState });
 
     const live = banc.getState().battle!.combatants.find((c) => c.id === hungry.id)!;
-    expect(live.loseNextAction).toEqual({ kind: 'trait', id: 'affame' });   // échec FM → festoie (op loseTurn)
+    expect(live.loseNextAction).toEqual({ kind: 'trait', id: 'affame', cause: 'perdue' });   // échec FM → festoie (op loseTurn)
     expect(live.loseNextMovement).toEqual({ kind: 'trait', id: 'affame' });
     expect(banc.getState().pendingLogQueue.map((q) => q.entree)).toContainEqual(jetDe({ characteristic: 'force-mentale' }));
   });

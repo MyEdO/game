@@ -1162,7 +1162,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
         return corps ? [[id, corps]] : [];
       })),
       coques: scene ? coquesServies(scene, coquesEnVue(etat, scene)) : {},
-      decors: scene && selection ? decorsServis(scene, selection, currentSeason(etat.gameTime), etat.catalogue) : {},
+      decors: scene && selection ? decorsServis(scene, selection, currentSeason(etat.gameTime, etat.catalogue), etat.catalogue) : {},
     };
   };
 

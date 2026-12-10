@@ -88,11 +88,13 @@ it.each([
       vi.restoreAllMocks();
       resetData();
     }
-    expect(get().pendingSteamSave?.actorId).toBe(heros.id);
+    const jour = get().pendingCascade!;
+    const fuite = jour.participants[jour.cursor];
+    expect([fuite.kind, fuite.actorId]).toEqual(['mer-fuite-de-vapeur', heros.id]);
     expect(get().battle).toBeNull();
-    get().jetLancer('fuiteDeVapeur');
-    get().jetImposerLeResultat('fuiteDeVapeur', 1);
-    get().jetValider('fuiteDeVapeur');
+    get().jetLancer('cascade', fuite.id);
+    get().jetImposerLeResultat('cascade', 1, fuite.id);
+    get().jetValider('cascade');
   } else {
     runSeaDay(get, set);
   }

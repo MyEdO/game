@@ -22,6 +22,7 @@ import { placeServiceMerchantId, type WorldMap } from './worldMap';
 import type { IdDeCompagnie } from './designations';
 import type { IdDeRegion } from '../lib/idDeLieu';
 import { avecLaPosition, placeDuHeros } from './compagnies';
+import { nomDe } from '../engine/nom';
 import { ecrireActeur } from './monde/combatants';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { toBrass } from '../engine/money';
@@ -217,7 +218,8 @@ describe('pendant la visite d’une compagnie hors du groupe, l’étal lit ses 
   it('le négociateur du Marchandage est un membre de la compagnie qui visite', () => {
     g().ouvrirLaBoutique(ECHOPPE, B);
     g().fenetreChoisir('marchand', 'marchander', 'achat');
-    expect(g().pendingBargain?.playerId).toBe('b1');
+    // L'étape de Marchandage, qu'aucun siège ne tient ici, se jette d'office (`ouvrirLEtape`) : son opposition au journal.
+    expect(g().journal.find((e) => e.sorte === 'opposition')).toMatchObject({ defenseur: { nom: nomDe(heros('b1')) } });
   });
 
   it('la vente, le Troc et la réparation proposent les objets des membres de la compagnie qui visite', () => {

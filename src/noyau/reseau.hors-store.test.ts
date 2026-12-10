@@ -202,7 +202,7 @@ describe('emettreIntentInvite — l’action d’un invité part en intention, s
     emettreIntentInvite(banc.getState, 'cliquerLaCase', banc.getState().cliquerLaCase as never, envoyer, [caseDe(banc, 'e1'), 'e1']);
     expect(banc.getState().dispelCarrierId, 'l’élection n’a pas eu lieu chez l’ÉMETTEUR').toBe('e1');
     expect(envoyer, 'l’élection est partie chez l’hôte').not.toHaveBeenCalled();
-    expect(banc.getState().pendingDispel).toBeNull();
+    expect(banc.getState().pendingCascade).toBeNull();
   });
 
   it('Dissiper, porteur à 1 Sort : rien à élire, rien d’armé : le geste part tel quel', () => {
@@ -210,7 +210,7 @@ describe('emettreIntentInvite — l’action d’un invité part en intention, s
     const envoyer = vi.fn();
     emettreIntentInvite(banc.getState, 'cliquerLaCase', banc.getState().cliquerLaCase as never, envoyer, [caseDe(banc, 'e1'), 'e1']);
     expect(banc.getState().dispelCarrierId).toBeNull();
-    expect(banc.getState().pendingDispel, 'le commit s’est joué EN LOCAL').toBeNull();
+    expect(banc.getState().pendingCascade, 'le commit s’est joué EN LOCAL').toBeNull();
     expect(envoyer.mock.calls).toEqual([['cliquerLaCase', [caseDe(banc, 'e1'), 'e1']]]);
   });
 

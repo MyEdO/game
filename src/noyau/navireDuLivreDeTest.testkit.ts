@@ -45,16 +45,16 @@ export const PLAT_BORD = 'plat-bord-du-livre-de-test';
 const pontDeBarge = (rangs: readonly [string, string, string]): string =>
   ['+ + + + + +', ...rangs.flatMap((rang) => [rang, '+ + + + + +'])].join('\n');
 
-/** L'entrée de la barge `BARGE` : une cale de trois cases sous un pont principal de 5 × 3 cases, un toit de cabine de deux
- *  cases au-dessus, sur une coque maritime d'empreinte 3 qui avance aux avirons. */
-export const bargeDuLivreDeTest = (): Vehicule => ({
-  ...vehiculeDuLivreDeTest(BARGE),
+/** L'entrée de la barge `id` : une cale de trois cases sous un pont principal de 5 × 3 cases à `pont` m, un toit de
+ *  cabine de deux cases 1,4 m au-dessus, sur une coque maritime d'empreinte 3 qui avance aux avirons. */
+export const bargeDuLivreDeTest = (id = BARGE, pont = 0.8): Vehicule => ({
+  ...vehiculeDuLivreDeTest(id),
   ship: { crew: 2, manoeuvre: 0, lengthM: 10, capacity: 100, oars: { m: 3, crew: 2 }, traits: [] },
   ponts: [[
     pontDeBarge(['           ', '   c c c   ', '           ']),
     pontDeBarge([' p p p p p ', ' p p p p p ', ' p p p p p ']),
     pontDeBarge(['           ', '   r r     ', '           ']),
-  ], { c: -0.6, p: 0.8, r: 2.2 }],
+  ], { c: -0.6, p: pont, r: pont + 1.4 }],
 });
 
 type LivreDuPlatBord = Pick<LivreDeTest, 'structures.json' | 'naval-traits.json'>;

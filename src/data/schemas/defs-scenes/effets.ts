@@ -17,7 +17,7 @@ import { libelleDeValeur, nommerChamps, nommerNoeud, nomDeNoeud } from '../gramm
 import { z } from 'zod';
 import { tableTotale } from '../../../lib/tableTotale';
 import { AVAILABILITIES } from '../../../engine/types';
-import { avecApparenceDObjetDonne, favorLevelSchema, objetDonneSchema } from '../grammaire/valeurs';
+import { avecApparenceDObjetDonne, favorLevelSchema, jourDuCalendrierSchema, objetDonneSchema } from '../grammaire/valeurs';
 import { ouverts } from '../grammaire/descente';
 import { controlerSousPortee } from '../grammaire/collection-cle';
 import { estObjet } from '../../../lib/objet.mjs';
@@ -132,11 +132,10 @@ export const scheduleShape = {
   atDate: nommerChamps(z
     .strictObject({
       year: z.number().optional(),
-      month: z.number(),
-      day: z.number(),
+      jour: jourDuCalendrierSchema,
       hour: z.number().optional(),
       minute: z.number().optional(),
-    }), { year: { label: "année" }, month: { label: "mois" }, day: { label: "jour" }, hour: { label: "heure" }, minute: { label: "minute" } })
+    }), { year: { label: "année" }, jour: { label: "jour" }, hour: { label: "heure" }, minute: { label: "minute" } })
     .optional(),
   atHour: z.number().optional(),
   atMinute: z.number().optional(),

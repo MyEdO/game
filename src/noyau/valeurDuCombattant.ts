@@ -1,128 +1,103 @@
 /**
- * La VALEUR d'un combattant : la Puissance de son profil nu en PX, les PX investis au-delà de ce profil, et la valeur de
- * son équipement en couronnes, une couronne valant un PX. ADE II 08 l.34-46 ; MyEdO/game#5201 ; MyEdO/game#6552
+ * La VALEUR d'un combattant, son danger chiffré en PX, lue sur le combattant stocké, au-dessus du profil standard de
+ * l'espèce de référence ; de ses Caractéristiques et Compétences, celles que leur entrée compte (`compteALaValeur`).
+ * LDB 05 l.355, l.369 ; LDB 07 l.105, l.107 ; LDB 10 l.382 ; LDB 85 l.342 ; LDB 77 l.9 ; MyEdO/game#5201 ;
+ * MyEdO/game#6552 ; MyEdO/game#6609
  */
 import type { Combatant } from '../engine/types';
 import { CHAR_KEYS } from '../engine/types';
-import type { PorteurDeFiche } from '../engine/statblock';
-import type { FicheDeHerosEcrite } from '../data/schemas/grammaire/ficheDeHeros';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { speciesSize } from '../data/schemas/catalogue/porteurs';
-import { memeSpecialisation } from '../data/schemas/grammaire/ref';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { estUnHeros } from '../engine/relations';
-import { conditionLockCtx } from '../engine/actorView';
-import { traitsDevantLEquipement } from '../engine/creatureEquip';
-import { evalCondition } from '../engine/flowCore';
-import { estimateMightFromAspects } from '../engine/massBattle';
-import {
-  caracteristiquesSansAugmentations,
-  carrieresAtteintes,
-  coutDuChangement,
-  prixDeLAugmentation,
-  prixDuTalent,
-  type CibleDAugmentation,
-} from '../engine/advancement';
+import { indiceDuTrait, traitsDevantLEquipement } from '../engine/creatureEquip';
+import { carrieresAtteintes, coutDuChangement, prixDeLAugmentation, prixDuTalent, type CibleDAugmentation } from '../engine/advancement';
 import { modeleDe } from '../engine/modeleDeProgression';
 import { prixDuSort } from '../engine/grimoire';
 import { objetsAPrix, valeurDeLObjet } from '../engine/items';
 import { PA_PER_CO } from '../engine/money';
-import { facultatifsOfferts, isOptionalNote } from '../engine/statEntry';
-import { spawnEnemy } from './monde/spawn';
+import { baseWithTraits, bonus, facteurDesBlessures, maxWounds } from '../engine/characteristics';
+import { effectiveSize, sizeValeur } from '../engine/size';
+import { isSwarm, traitPassiveMods } from '../engine/traits/dispatch';
+import { tableTotale } from '../lib/tableTotale';
+
+/** L'espèce dont le profil standard est la référence de la valeur. MyEdO/game#6609 */
+export const ESPECE_DE_REFERENCE = 'humains-reiklander';
 
 /** La valeur de `c` en PX, `undefined` pour un véhicule, un engin ou un objet inanimé. */
 export function valeurDuCombattant(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number | undefined {
-  const porteur = porteurNu(c);
-  if (!porteur) return undefined;
-  const nu: Combatant = {
-    ...spawnEnemy(porteur, c.id, undefined, { optionals: optionsPortees(c, cat) }, cat),
-    characteristics: caracteristiquesSansAugmentations(c),
-    size: porteur.heros ? speciesSize(garanti(entreeDe('species', porteur.heros.species.id, cat), porteur.heros.species.id, 'espèce'), cat) : c.size,
-  };
-  return puissanceDuProfil(c, nu, porteur, cat) + pxInvestis(c, nu, cat) + valeurDeLEquipement(c, cat);
-}
-
-/** Le porteur du profil nu de `c` : son porteur sans ce qui se paie en PX (le parcours d'une créature, tout l'acquis d'une
- *  fiche de héros), `undefined` sans profil chiffrable. Le profil nu garde les Caractéristiques de `c` sans ses
- *  Augmentations (`charAdvances`) et sa Taille, celle de son espèce pour un héros : tirage, notes et Facultatifs de
- *  l'auteur sont du profil, pas des PX. */
-function porteurNu(c: Combatant): PorteurDeFiche | undefined {
   const p = c.porteurDeFiche;
-  if (!p) return estUnHeros(c) ? { heros: ficheNue(c, undefined) } : undefined;
-  if (p.vehicule !== undefined || p.engin !== undefined) return undefined;
-  if (p.heros) return { heros: ficheNue(c, p.heros) };
-  return p.ref !== undefined ? { ref: p.ref } : p;
-}
-
-/** La fiche de héros nue de `c` : son espèce, sa variante, ses Caractéristiques sans ses Augmentations, sa première
- *  carrière au Niveau 1, sans Compétence, Talent, sort ni possession. */
-function ficheNue(c: Combatant, fiche: FicheDeHerosEcrite | undefined): FicheDeHerosEcrite {
-  const premiere = garanti(Object.keys(fiche?.carrieres ?? carrieresAtteintes(c))[0], c.id, 'première carrière');
-  return {
-    species: fiche?.species ?? { id: garanti(c.species, c.id, 'espèce') as FicheDeHerosEcrite['species']['id'] },
-    carrieres: { [premiere]: 1 },
-    initiales: caracteristiquesSansAugmentations(c),
-    charAdvances: {}, skills: [], talents: [], trappings: [], spells: [], fate: 0, resilience: 0,
-    ...(fiche?.variante ? { variante: fiche.variante } : {}),
-  };
-}
-
-/** Les options du profil de `c` qu'il porte (LDB 76 l.45) : les Facultatifs que `facultatifsOfferts` ne lui offre plus, et
- *  les notes « swap » dont il ne porte plus aucun des Traits retirés (ZI 02 l.138-140). */
-function optionsPortees(c: Combatant, cat: Catalogue) {
-  const p = c.porteurDeFiche;
-  const optionals = (p?.presetCreature ?? (p?.ref !== undefined ? entreeDe('creatures', p.ref, cat) : undefined))?.optionals ?? [];
-  const offerts = new Set(facultatifsOfferts(optionals, c.traits ?? []));
-  const porte = (id: string) => (c.traits ?? []).some((t) => t.id === id);
-  return optionals.filter((o) => (isOptionalNote(o) ? o.note === 'swap' && o.remove.length > 0 && !o.remove.some(porte) : !offerts.has(o)));
-}
-
-/** La Puissance du profil nu en PX : la Puissance des aspects dont il remplit la Condition (`si`), ses Traits devant
- *  l'équipement que `c` porte (`traitsDevantLEquipement`), au prix de la règle `valeur-px-par-point-de-puissance`, plus
- *  l'`ajustement` de son profil du bestiaire. ADE II 08 l.34 ; LDB 85 l.31, l.39 */
-function puissanceDuProfil(c: Combatant, nu: Combatant, porteur: PorteurDeFiche, cat: Catalogue): number {
-  const ctx = conditionLockCtx({ ...nu, traits: traitsDevantLEquipement(nu.traits ?? [], c.items ?? [], undefined, cat) }, cat);
-  const aspects = collectionDuCatalogue('massBattleMightModifiers', cat).filter((a) => evalCondition(a.si, ctx, cat)).map((a) => a.id);
-  const profil = porteur.presetCreature ?? (porteur.ref !== undefined ? entreeDe('creatures', porteur.ref, cat) : undefined);
-  return regle('valeur-px-par-point-de-puissance', cat) * estimateMightFromAspects(aspects, [], {}, cat) + (profil?.ajustement ?? 0);
-}
-
-/** Les PX que `c` a investis au-delà de `nu`, au prix en carrière de son modèle : Augmentations de Caractéristique
- *  (`charAdvances`) et de Compétence, prises de Talents, sorts dans leur ordre d'achat, passages de Niveau et changements
- *  de carrière. */
-function pxInvestis(c: Combatant, nu: Combatant, cat: Catalogue): number {
+  if (p?.vehicule !== undefined || p?.engin !== undefined || (!p && !estUnHeros(c))) return undefined;
+  const ref = profilDeReference(cat);
   const pas = modeleDe(c).pas;
-  const augmentations = (kind: CibleDAugmentation['kind'], depuis: number, jusqua: number): number => {
-    let px = 0;
-    for (let rang = Math.floor(depuis / pas); rang < Math.floor(jusqua / pas); rang++) px += prixDeLAugmentation(c, kind, rang, cat) ?? 0;
-    return px;
-  };
+  const parBlessure = prixDuTalent(c, 0) / bonus(ref.endurance ?? 0);
+  const chars = tableTotale(CHAR_KEYS, (k) => baseWithTraits(c, k, cat));
   let px = 0;
-  for (const k of CHAR_KEYS) px += augmentations('caracteristique', 0, c.charAdvances?.[k] ?? 0);
-  for (const s of c.skills) px += augmentations('competence', nu.skills.find((n) => n.id === s.id && memeSpecialisation(n.spec, s.spec))?.advances ?? 0, s.advances);
-  for (const t of c.talents) {
-    const prises = nu.talents.find((n) => n.talentId === t.talentId && memeSpecialisation(n.spec, t.spec))?.times ?? 0;
-    for (let n = prises; n < (t.times ?? 1); n++) px += prixDuTalent(c, n);
+  for (const k of CHAR_KEYS) {
+    if (entreeDe('characteristics', k, cat)?.compteALaValeur) px += pxDesRangs(c, 'caracteristique', Math.floor(Math.max(0, chars[k] - (ref[k] ?? 0)) / pas), cat);
   }
-  const connus = (c.spells ?? []).filter((id) => nu.spells?.includes(id));
+  const mouvement = c.movement + traitPassiveMods(c.liveTraits, cat).reduce((n, m) => (m.op.op === 'moveMod' ? n + m.op.mod : n), 0);
+  px += Math.max(0, mouvement - (ref.M ?? 0)) * prixDuTalent(c, 0);
+  for (const s of c.skills) if (entreeDe('skills', s.id, cat)?.compteALaValeur) px += pxDesRangs(c, 'competence', Math.floor(s.advances / pas), cat);
+  for (const t of c.talents) for (let n = 0; n < (t.times ?? 1); n++) px += prixDuTalent(c, n);
+  px += pxDesSorts(c, cat) + pxDesCarrieres(c, cat);
+  const blessures = (maxWounds(chars, effectiveSize(c.size), c.traits, cat) + c.wounds.ecart) * facteurDesBlessures(c.traits, cat);
+  px += Math.max(0, blessures - maxWounds(chars, 'moyenne', undefined, cat)) * parBlessure;
+  px += valeurDesTraits(c, bonus(chars.force), cat) + valeurDeLaTaille(c, cat) + valeurDeLEquipement(c, cat);
+  const profil = p?.presetCreature ?? (p?.ref !== undefined ? entreeDe('creatures', p.ref, cat) : undefined);
+  return px + (profil?.ajustement ?? 0);
+}
+
+/** Les Caractéristiques du profil standard de `ESPECE_DE_REFERENCE`. */
+function profilDeReference(cat: Catalogue) {
+  const espece = garanti(entreeDe('species', ESPECE_DE_REFERENCE, cat), ESPECE_DE_REFERENCE, 'espèce de référence');
+  return garanti(entreeDe('creatures', espece.profilStandard?.id, cat), ESPECE_DE_REFERENCE, 'profil standard').char;
+}
+
+/** Les PX des `rangs` premières Augmentations de `kind` au modèle de `c` ; au-delà d'une table fermée, chaque rang au prix
+ *  du dernier. */
+function pxDesRangs(c: Combatant, kind: CibleDAugmentation['kind'], rangs: number, cat: Catalogue): number {
+  let px = 0;
+  let dernier = 0;
+  for (let rang = 0; rang < rangs; rang++) px += (dernier = prixDeLAugmentation(c, kind, rang, cat) ?? dernier);
+  return px;
+}
+
+/** Les PX des sorts de `c`, chacun au prix qu'il coûte après ceux qui le précèdent (`prixDuSort`). */
+function pxDesSorts(c: Combatant, cat: Catalogue): number {
+  const connus: string[] = [];
+  let px = 0;
   for (const id of c.spells ?? []) {
     const sort = entreeDe('spells', id, cat);
-    if (connus.includes(id) || !sort) continue;
+    if (!sort || connus.includes(id)) continue;
     px += prixDuSort(c, sort, connus, cat) ?? 0;
     connus.push(id);
   }
-  return px + pxDesCarrieres(c, c, cat) - pxDesCarrieres(nu, c, cat);
+  return px;
 }
 
-/** Les PX des carrières de `h` au modèle de `prix` : chaque passage de Niveau, et chaque entrée après la première, au
- *  changement d'un Niveau validé. LDB 07 l.118, l.137, l.144 ; CRB 048 l.45, l.72 */
-function pxDesCarrieres(h: Combatant, prix: Combatant, cat: Catalogue): number {
-  const etapes = Object.entries(carrieresAtteintes(h));
+/** Les PX des carrières de `c` : chaque passage de Niveau, et chaque entrée après la première, au changement d'un Niveau
+ *  validé. LDB 07 l.118, l.137, l.144 ; CRB 048 l.45, l.72 */
+function pxDesCarrieres(c: Combatant, cat: Catalogue): number {
+  const etapes = Object.entries(carrieresAtteintes(c));
   const classe = (id: string) => entreeDe('careers', id, cat)?.class.id;
   return etapes.reduce((px, [id, niveau], i) =>
-    px + (niveau - 1) * modeleDe(prix).passage.cout + (i === 0 ? 0 : coutDuChangement(prix, true, classe(id) === classe(etapes[i - 1][0]))), 0);
+    px + (niveau - 1) * modeleDe(c).passage.cout + (i === 0 ? 0 : coutDuChangement(c, true, classe(id) === classe(etapes[i - 1][0]))), 0);
 }
+
+/** La valeur des Traits de `c` devant son équipement (`traitsDevantLEquipement`) : pour chacun, la `valeur` de son entrée,
+ *  par point d'Indice au-delà du Bonus de Force pour un Indice BF inclus, jamais sous 0. */
+function valeurDesTraits(c: Combatant, bf: number, cat: Catalogue): number {
+  return traitsDevantLEquipement(c.traits ?? [], c.items ?? [], undefined, cat).reduce((px, t) => {
+    const def = entreeDe('traits', t.id, cat);
+    if (!def?.valeur) return px;
+    const points = def.indice ? indiceDuTrait(t) - (def.bfInclus ? bf : 0) : 0;
+    return px + Math.max(0, def.valeur.base + (def.valeur.parPoint ?? 0) * points);
+  }, 0);
+}
+
+/** La valeur de la Taille de `c` (`sizeValeur`), aucune pour une Nuée. LDB 85 l.253 */
+const valeurDeLaTaille = (c: Combatant, cat: Catalogue): number => (isSwarm(c.traits, cat) ? 0 : sizeValeur(cat)[effectiveSize(c.size)] ?? 0);
 
 /** La valeur de l'équipement de `c` en couronnes (`objetsAPrix`, `valeurDeLObjet`). */
 const valeurDeLEquipement = (c: Combatant, cat: Catalogue): number =>

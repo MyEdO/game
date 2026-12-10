@@ -124,7 +124,7 @@ describe('Effet exposureNight (LDB 18 l.326-334) — BANDE influençable par VAG
 describe('Exposition CHALEUR — annulation par délestage d’une Possession lourde (LDB 18 l.332)', () => {
   const heavyItem = { uid: 'sac-1', trappingId: 'grand-sac', name: 'Grand sac à dos', kind: 'misc', qualities: [], equipped: true, enc: 3 } as never;
 
-  it('avec une Possession lourde : AUCUNE conséquence immédiate, un CHOIX est inséré qui NOMME la rangée qu’il tranche', () => {
+  it('avec une Possession lourde : AUCUNE conséquence immédiate, un CHOIX est inséré', () => {
     const party = tousLesHerosDeScenario(idsDeTest).slice(0, 1);
     banc.setState({ party, pendingCascade: null, journal: [] });
     banc.getState().party[0].items = [heavyItem];
@@ -138,8 +138,6 @@ describe('Exposition CHALEUR — annulation par délestage d’une Possession lo
     const choix = current();
     expect(choix.kind).toBe('exposition-delestage');
     expect(choix.options?.map((o) => o.key).sort()).toEqual(['garder', 'jeter']);
-    // La coordonnée de l'annulation est la RANGÉE, plus l'adjacence : une bande peut en produire N.
-    expect(choix.meta?.cancelsRowId).toBe(`${band.id}:${row.id}`);
   });
 
   it('« jeter » : retire l’objet, ANNULE le Test (aucune escalade)', () => {
@@ -147,7 +145,7 @@ describe('Exposition CHALEUR — annulation par délestage d’une Possession lo
     banc.setState({ party, pendingCascade: null, journal: [] });
     const h = banc.getState().party[0];
     h.items = [heavyItem];
-    const choice = { id: 'e0-drop', kind: 'exposition-delestage', actorId: h.id, chosen: 'jeter', meta: { failNumber: 1 } } as unknown as import('./pendings').CascadeStep;
+    const choice = { id: 'e0-drop', kind: 'exposition-delestage', actorId: h.id, chosen: 'jeter' } as unknown as import('./pendings').CascadeStep;
     const out = applierDe('exposition-delestage')!(banc.getState, banc.setState, choice, h, { steps: [choice], index: 0 });
     expect(h.items).toHaveLength(0); // délestée
     expect((h.conditions ?? []).some((c) => c.id === 'extenue')).toBe(false); // Test ANNULÉ, pas subi
@@ -159,7 +157,7 @@ describe('Exposition CHALEUR — annulation par délestage d’une Possession lo
     banc.setState({ party, pendingCascade: null, journal: [] });
     const h = banc.getState().party[0];
     h.items = [heavyItem];
-    const choice = { id: 'e0-drop', kind: 'exposition-delestage', actorId: h.id, chosen: 'garder', meta: { failNumber: 1 } } as unknown as import('./pendings').CascadeStep;
+    const choice = { id: 'e0-drop', kind: 'exposition-delestage', actorId: h.id, chosen: 'garder' } as unknown as import('./pendings').CascadeStep;
     const out = applierDe('exposition-delestage')!(banc.getState, banc.setState, choice, h, { steps: [choice], index: 0 });
     expect(h.items).toHaveLength(1); // conservé
     expect((h.conditions ?? []).some((c) => c.id === 'extenue')).toBe(true); // 1ᵉʳ échec chaleur (l.330)
@@ -173,15 +171,13 @@ describe('Exposition CHALEUR — annulation par délestage d’une Possession lo
     applyEffects(banc.getState, banc.setState, [{ type: 'exposureNight', kind: 'chaleur', count: 2, target: 'groupe' }]);
     const wave0 = current();
     commitRows([{ roll: 99, target: wave0.participants![0].target, sl: drFixe(-5), success: verdictFixe(false) }]);
-    // Le choix est courant : on JETTE → l'échec de la vague 0 est annulé, et c'est CE choix qui
-    // déclenche la construction de la vague 1 (jamais avant : son escalade compterait l'échec annulé).
+    // Le choix est courant : on JETTE → l'échec de la vague 0 est annulé, et ce choix déclenche la vague 1.
     expect(current().kind).toBe('exposition-delestage');
     banc.getState().jetRegler('cascade', 'choix', 'jeter', current().id);
     banc.getState().jetValider('cascade');
     const wave1 = current();
     expect(wave1.kind).toBe('exposition-nocturne');
     expect(wave1.meta?.wave).toBe(1);
-    expect(wave1.participants![0].meta?.priorFails).toBe(0); // l'échec ANNULÉ ne compte pas
     banc.setState({ journal: [] });
     commitRows([{ roll: 88, target: wave1.participants![0].target, sl: drFixe(-4), success: verdictFixe(false) }]);
     // Ce 2ᵉ Test GENUINE est donc le 1ᵉʳ échec RÉEL (l.330 : −10 Int/FM + Exténué), PAS le 2ᵉ.

@@ -722,7 +722,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     maladresseDuHeros(banc);
     const s = banc.getState();
     expect(s.journal.map((e) => texteDe(e)).some(ligneDOups(H.label, 'Vous ne tenez pas votre arme')), s.journal.map((e) => texteDe(e)).join(' | ')).toBe(true);
-    expect(s.party[0].loseNextAction).toEqual({ kind: 'regle', id: 'maladresse-tableau-des-oups' });
+    expect(s.party[0].loseNextAction).toEqual({ kind: 'regle', id: 'maladresse-tableau-des-oups', cause: 'perdue' });
     expect(s.serieSubie).toMatchObject({ restantes: 2 });
     expect(s.pendingDefense).toMatchObject({ attackerId: s.serieSubie!.assaillant.id, defenderId: H.id });
   });

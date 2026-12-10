@@ -164,9 +164,9 @@ describe('option OFF — l’option gate l’AFFORDANCE de celui qui clique, pas
 
 describe('Résilience — le choix du dé reste OFFERT sans l’option (deux affordances, un sélecteur)', () => {
   it('le choix du dé n’est plus le privilège des flux à `caps.picker` : un flux à LENTILLE l’expose aussi', () => {
-    // `rechargement`/`recuperation`/`evaluation`/`soins` ne déclarent AUCUN `caps.picker` — la fabrique le dérive de
+    // `recuperation`/`soins` ne déclarent AUCUN `caps.picker` — la fabrique le dérive de
     // leur lentille (`dieTarget` + `actorTR`), suggestion `bestForcedRoll` avant le jet.
-    for (const key of ['rechargement', 'mainEnsanglantee', 'evaluation', 'soins', 'fuiteDeVapeur', 'chirurgie', 'dissipation', 'chansonDeMarin'] as const) {
+    for (const key of ['mainEnsanglantee', 'soins', 'chirurgie', 'chansonDeMarin'] as const) {
       expect(typeof FLOWS[key].picker, key).toBe('function');
     }
   });

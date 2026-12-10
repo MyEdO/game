@@ -12,7 +12,7 @@ import { sceneMetresPerTile } from '../../geometry/grid';
 import { pruneSeatAssignments, type SeatAssignments } from './seating';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { jsonCanonique } from '../../lib/jsonCanonique.mjs';
+import { memeJsonCanonique } from '../../lib/jsonCanonique.mjs';
 
 /** Mutation runtime d'une scène (delta vs le document authored), persistée par `sceneId`. */
 export interface SceneMutation {
@@ -49,10 +49,10 @@ function seatShape(assignments: SeatAssignments | undefined): string {
 /** Dérive le delta de `current` vs `authored` (le document de `sceneRegistry`). Renvoie `undefined`
  *  si aucun changement (ne pas stocker une instance vide — garde `sceneInstances` propre). */
 export function captureMutation(current: Scene, authored: Scene): SceneMutation | undefined {
-  const authoredParId = new Map(authored.entities.map((e) => [e.id, jsonCanonique(e)]));
+  const authoredParId = new Map(authored.entities.map((e) => [e.id, e]));
   const currentIds = new Set(current.entities.map((e) => e.id));
   const removedEntityIds = [...authoredParId.keys()].filter((id) => !currentIds.has(id));
-  const entitesChangees = current.entities.filter((e) => authoredParId.get(e.id) !== jsonCanonique(e)).map((e) => structuredClone(e));
+  const entitesChangees = current.entities.filter((e) => !memeJsonCanonique(authoredParId.get(e.id), e)).map((e) => structuredClone(e));
   const flags: Record<string, boolean> = {};
   for (const k of Object.keys(current.flags ?? {})) {
     if (current.flags[k] !== authored.flags?.[k]) flags[k] = current.flags[k];
@@ -103,7 +103,7 @@ function auteurAuxNavires(auteur: Scene, navires: readonly SceneEntity[], cat: C
 /** La scène de base de `auteur` aux navires `navires` : la scène auteur entrée en jeu (`sceneEnJeu`), ses navires à
  *  leurs poses, leurs ponts et ce que leurs fiches posent à bord dérivés de ces poses. */
 export function sceneDeBase(auteur: Scene, navires: readonly SceneEntity[], cat: Catalogue = catalogueDuProcessus()): SceneEnJeu {
-  const memes = jsonCanonique(naviresDe(auteur, cat)) === jsonCanonique(navires);
+  const memes = memeJsonCanonique(naviresDe(auteur, cat), navires);
   return sceneEnJeu(memes ? auteur : auteurAuxNavires(auteur, navires, cat), cat);
 }
 
@@ -129,7 +129,7 @@ export function sceneAuxNavires(courante: Scene, auteur: Scene, navires: readonl
   const apres = sceneDeBase(auteur, navires, cat);
   const restent = new Set([...apres.entities, ...auteur.entities].map((e) => e.id));
   const parties = new Set(sceneDeBase(auteur, naviresDe(courante, cat), cat).entities.map((e) => e.id).filter((id) => !restent.has(id)));
-  const deLAuteur = new Map(naviresDe(auteur, cat).map((e) => [e.id, jsonCanonique(e)]));
+  const deLAuteur = new Map(naviresDe(auteur, cat).map((e) => [e.id, e]));
   const ids = new Set(navires.map((e) => e.id));
   const mutation: SceneMutation = {
     flags: m?.flags ?? {},
@@ -137,7 +137,7 @@ export function sceneAuxNavires(courante: Scene, auteur: Scene, navires: readonl
     removedEntityIds: [...(m?.removedEntityIds ?? []).filter((id) => !deLAuteur.has(id)), ...[...deLAuteur.keys()].filter((id) => !ids.has(id))],
     entitesChangees: [
       ...(m?.entitesChangees ?? []).filter((e) => !estEntiteDeNavire(e, cat) && !parties.has(e.id)),
-      ...navires.filter((e) => deLAuteur.get(e.id) !== jsonCanonique(e)),
+      ...navires.filter((e) => !memeJsonCanonique(deLAuteur.get(e.id), e)),
     ],
   };
   return applyMutation(structuredClone(apres), mutation, undefined, cat);

@@ -125,10 +125,10 @@ export function regleActive(id: RegleOptionnelleId, cat: Catalogue): RuleValue |
   return def && !regleOffertePour(def, coeurDeLaPartie(cat)) ? undefined : regle(id, cat);
 }
 
-/** Entrée OUVERTE au joueur (carrière, espèce, objet) sous `cat` : sans `gatedByRule`, ou sa règle optionnelle active.
- *  ADE I 07 l.9 ; NADJ 14 l.5 ; ADE II 02 l.110 ; #4208 */
+/** Entrée OUVERTE sous `cat` (carrière, espèce, objet, température) : sans `gatedByRule`, ou sa règle optionnelle active.
+ *  ADE I 07 l.9 ; NADJ 14 l.5 ; ADE II 02 l.110 ; EDOC 08 l.90 ; #4208 */
 export const ouvertParSaRegle = (
-  entree: Pick<EntreeDuDataset<'careers'> | EntreeDuDataset<'species'> | EntreeDuDataset<'trappings'>, 'gatedByRule'>,
+  entree: Pick<EntreeDuDataset<'careers'> | EntreeDuDataset<'species'> | EntreeDuDataset<'trappings'> | EntreeDuDataset<'weatherTemperatures'>, 'gatedByRule'>,
   cat: Catalogue,
 ): boolean =>
   !entree.gatedByRule || !!regleActive(entree.gatedByRule.id, cat);

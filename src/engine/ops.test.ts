@@ -1009,10 +1009,16 @@ describe('loseTurn — le tour perdu garde sa cause, l’entité qui joue les op
     const ctx = { auteurId: null, idNeuf: idsDeTest, rng: desDuTest };
     const parSource = combattantDeTest();
     applyOps(parSource, [{ op: 'loseTurn' }], { ...ctx, source: { kind: 'trait', id: 'trait-de-la-fixture-5876' } });
-    expect([parSource.loseNextAction, parSource.loseNextMovement]).toEqual([{ kind: 'trait', id: 'trait-de-la-fixture-5876' }, { kind: 'trait', id: 'trait-de-la-fixture-5876' }]);
+    expect([parSource.loseNextAction, parSource.loseNextMovement]).toEqual([{ kind: 'trait', id: 'trait-de-la-fixture-5876', cause: 'perdue' }, { kind: 'trait', id: 'trait-de-la-fixture-5876' }]);
     const parSort = combattantDeTest();
     applyOps(parSort, [{ op: 'loseTurn', what: 'movement' }], { ...ctx, sourceSpellId: 'sort-de-la-fixture-5876' });
     expect([parSort.loseNextAction, parSort.loseNextMovement]).toEqual([undefined, { kind: 'sort', id: 'sort-de-la-fixture-5876' }]);
     expect(() => applyOps(combattantDeTest(), [{ op: 'loseTurn' }], ctx)).toThrow();
+  });
+
+  it('l’Action prise par un autre geste garde sa cause, que l’ouverture du tour lit (VDM 02 l.139)', () => {
+    const prise = combattantDeTest();
+    applyOps(prise, [{ op: 'loseTurn', what: 'action', cause: 'prise' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, source: { kind: 'action', id: 'action-de-la-fixture-6586' } });
+    expect([prise.loseNextAction, prise.loseNextMovement]).toEqual([{ kind: 'action', id: 'action-de-la-fixture-6586', cause: 'prise' }, undefined]);
   });
 });

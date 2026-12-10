@@ -45,11 +45,7 @@ import type {
   PendingVictory,
   PendingLoot,
   PendingTest,
-  PendingSteamSave,
-  PendingReload,
   PendingStateRecovery,
-  PendingBargain,
-  PendingAppraise,
   PendingAttack,
   PendingHandGate,
   PendingSiegeAim,
@@ -66,7 +62,6 @@ import type {
   PendingApproach,
   PendingWard,
   PendingFocus,
-  PendingDispel,
   PendingFrenzy,
   PendingRenounce,
   PendingDefense,
@@ -774,8 +769,6 @@ export interface EtatDeJeu {
    *  vidé en nouvelle partie (`lancerLaScene`). */
   fichesDesPnj: FicheDePnjGardee[];
   pendingTest: PendingTest | null;
-  /** Sauvegarde d'Initiative d'une « Fuite de vapeur » (MDG 12 l.326-328) — Test perso différé par modale. */
-  pendingSteamSave: PendingSteamSave | null;
   /** Exposition à une Influence corruptrice en cours (LDB 19) — Test différé par modale. */
   pendingCorruption: PendingCorruption | null;
   /** Tests de SEUIL de Corruption (LDB 19 l.70) EN ATTENTE du slot `pendingCorruption`, dans l'ordre où
@@ -783,16 +776,13 @@ export interface EtatDeJeu {
    *  la MÊME bande de fin de combat) y ferait sinon tomber tous les suivants sur le repli auto-résolu :
    *  un Test RAW roulé en silence. Vidée un à un par `releaseCorruptionSlot` (`corruptionFlow`). */
   corruptionQueue: PendingCorruption[];
-  pendingBargain: PendingBargain | null;
-  pendingAppraise: PendingAppraise | null;
   pendingAttack: PendingAttack | null;
   /** Test de Dextérité PAR ACTION de « Main ensanglantée » (AA 07 l.117) — interposé AVANT l'attaque quand
-   *  l'arme employée est tenue dans une main gatée (`attackHandGate`). Modale influençable, calque `reload`. */
+   *  l'arme employée est tenue dans une main gatée (`attackHandGate`). Modale influençable. */
   pendingHandGate: PendingHandGate | null;
   /** Pilonnage INDIRECT en cours (« viser une case », AA 10 l.169-171) : pièce indirecte servie en attente du
    *  point d'impact (placeur de zone source 'siege'). Clic-case → `poserLePointDImpact`. */
   pendingSiegeAim: PendingSiegeAim | null;
-  pendingReload: PendingReload | null;
   /** « Se libérer » (Empêtré) / « se rouler » (En flammes) en cours — modale interactive (LDB 16). */
   pendingStateRecovery: PendingStateRecovery | null;
   pendingDefense: PendingDefense | null;
@@ -901,7 +891,6 @@ export interface EtatDeJeu {
   pendingWard: PendingWard | null;
   /** Focalisation en cours (modale interactive). */
   pendingFocus: PendingFocus | null;
-  pendingDispel: PendingDispel | null;
   // (Psychologie de combat : cascade de Round, cf. openRoundStartPsych/openRoundEndCascade.)
   /** Entrée en Frénésie d'un héros en cours (Test de FM, LDB 21 l.31). */
   pendingFrenzy: PendingFrenzy | null;

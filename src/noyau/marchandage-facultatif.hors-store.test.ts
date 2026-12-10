@@ -137,17 +137,51 @@ for (const lieu of LIEUX) {
       expect(auBilan()).toBe(true);
     });
 
-    it('« Marchander » : le Test du marchandeur contre le jet du marchand figé avant le choix, puis la conclusion sans Marchandage', () => {
+    it('« Marchander » : le Test du marchandeur contre le jet du marchand figé avant le choix, ses issues « Conclure », son défaut, et « Refuser le marché »', () => {
       const offre = jusquALOffre();
       const test = marchander(get);
       expect(test.kind).toBe(lieu.venteMarchandage);
       expect(test.actorId).toBe(offre.actorId);
       expect(test.meta?.opposed?.aT).toEqual(offre.meta?.opposed?.aT);
+      expect([cles(), test.defaultChoice]).toEqual([['conclure', 'refuser'], 'conclure']);
+    });
+
+    it('« Conclure » après le dé vend au prix marchandé, dans la même fenêtre', () => {
+      jusquALOffre();
+      marchander(get);
+      const avant = bourse();
       poserLeDeDuMarchandeur(get, 1);
       get().jetValider('cascade');
       reprendre();
-      expect(etapeCourante(get).kind).toBe(lieu.conclusion);
-      expect(cles()).toEqual(['conclure', 'renoncer']);
+      expect(lieu.encTenu(get())).toBe(0);
+      const pct = get().journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'prix' ? [e.fait.valeur] : []));
+      expect(pct).toHaveLength(1);
+      expect(bourse() - avant).toBe(lieu.recette(get(), pct[0]));
+      expect(auBilan()).toBe(true);
+    });
+
+    it('« Refuser le marché » après le dé renonce à la vente : ni la bourse ni le lot ne bougent (MSRC 13 l.158 ; MDG 15 l.385)', () => {
+      jusquALOffre();
+      const test = marchander(get);
+      const avant = bourse();
+      poserLeDeDuMarchandeur(get, 1);
+      get().jetRegler('cascade', 'issue', 'refuser', test.id);
+      reprendre();
+      expect(bourse()).toBe(avant);
+      expect(lieu.encTenu(get())).toBe(20);
+      expect(auBilan()).toBe(true);
+    });
+
+    it('« Annuler » avant le dé rend la conclusion au prix proposé, sans Marchandage', () => {
+      jusquALOffre();
+      marchander(get);
+      get().jetAnnuler('cascade');
+      reprendre();
+      const conclusion = etapeCourante(get);
+      expect([conclusion.kind, cles(), conclusion.actorId]).toEqual([lieu.conclusion, ['conclure', 'renoncer'], marchandeur().id]);
+      const avant = bourse();
+      trancher(get, 'conclure');
+      expect(bourse() - avant).toBe(lieu.recette(get(), 0));
     });
   });
 
@@ -188,6 +222,55 @@ for (const lieu of LIEUX) {
       reprendre();
       expect(lieu.charge(get())).toBe(lieu.achat.enc);
       expect(get().journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'prix')).toHaveLength(1);
+    });
+
+    it('« Refuser le marché » après le dé n’achète rien', () => {
+      ouvrirLAchat();
+      const test = marchander(get);
+      const avant = bourse();
+      poserLeDeDuMarchandeur(get, 1);
+      get().jetRegler('cascade', 'issue', 'refuser', test.id);
+      reprendre();
+      expect([avant - bourse(), lieu.charge(get())]).toEqual([0, 0]);
+      expect(auBilan()).toBe(true);
+    });
+
+    it('« Refuser le marché » consomme la tentative : l’achat rouvert se conclut au prix marchandé, sans remarchander (CRB 028 l.182)', () => {
+      ouvrirLAchat();
+      const plein = lieu.prixPlein(get());
+      const test = marchander(get);
+      poserLeDeDuMarchandeur(get, 1);
+      get().jetRegler('cascade', 'issue', 'refuser', test.id);
+      reprendre();
+      const avant = bourse();
+      expect(acheterAuMarche(get, lieu.fenetre, lieu.achat.porteur, lieu.achat.offre, lieu.achat.enc)).toBeNull();
+      reprendre();
+      expect([get().pendingCascade, lieu.charge(get())]).toEqual([null, lieu.achat.enc]);
+      expect(avant - bourse(), 'le prix marchandé, sous le prix plein').toBeLessThan(plein);
+    });
+
+    it('après « Refuser le marché », le devis dit le prix que l’achat rouvert paie (CRB 028 l.182)', () => {
+      ouvrirLAchat();
+      const plein = lieu.prixPlein(get());
+      const test = marchander(get);
+      poserLeDeDuMarchandeur(get, 1);
+      get().jetRegler('cascade', 'issue', 'refuser', test.id);
+      reprendre();
+      const devis = lieu.prixPlein(get());
+      const avant = bourse();
+      acheterAuMarche(get, lieu.fenetre, lieu.achat.porteur, lieu.achat.offre, lieu.achat.enc);
+      reprendre();
+      expect([devis < plein, avant - bourse()]).toEqual([true, devis]);
+    });
+
+    it('« Annuler » avant le dé n’achète rien et clôt la fenêtre', () => {
+      ouvrirLAchat();
+      marchander(get);
+      const avant = bourse();
+      get().jetAnnuler('cascade');
+      reprendre();
+      expect([avant - bourse(), lieu.charge(get())]).toEqual([0, 0]);
+      expect(auBilan()).toBe(true);
     });
 
     it('une bourse entre le plancher et le prix plein marchande d’office : le Test, sans choix', () => {
