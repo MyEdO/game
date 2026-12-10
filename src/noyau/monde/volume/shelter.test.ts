@@ -4,9 +4,13 @@ import { massFootprintCells } from '../buildings';
 import { effectiveArchitecture } from '../../sceneEdit';
 import { emptyScene, type BuildingMass, type Scene } from '../scene';
 import { relaisCouvert } from '../../../scenes/fixtures/volumes.testkit';
-import { catalogueDuBanc } from '../../banc.testkit';
+import { catalogueDeTest } from '../../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { LIVRE_DE_SCENE, terrainDeTest } from '../sceneCatalogue.testkit';
 
-const CAT = catalogueDuBanc();
+const CAT = catalogueDeTest({
+  ...LIVRE_DE_SCENE,
+  'terrains.json': [...LIVRE_DE_SCENE['terrains.json'], terrainDeTest('pave', { built: true, kitDEscalier: 'pierre' })],
+});
 
 /**
  * SOUS COUVERT (#1176 P2-6) — « cette case est-elle sous un toit ? » n'a qu'UNE réponse dans le
@@ -22,7 +26,7 @@ const masse = (patch: Partial<BuildingMass> = {}): BuildingMass => ({
 });
 
 const sceneAvec = (masses: BuildingMass[], w = 12): Scene => {
-  const scene = emptyScene('scene-test', w, w);
+  const scene = emptyScene('scene-test', w, w, CAT);
   scene.architecture = [{ id: 'corps', label: 'Corps', style: { id: 'maison' }, storeys: [], facades: [], masses }];
   return scene;
 };
@@ -30,7 +34,7 @@ const sceneAvec = (masses: BuildingMass[], w = 12): Scene => {
 /** Le couvert par BALAYAGE : la définition brute, masse par masse, telle que `clearedSpace` la lit. */
 function couvertBalaye(scene: Scene): Map<string, number> {
   const out = new Map<string, number>();
-  for (const body of effectiveArchitecture(scene))
+  for (const body of effectiveArchitecture(scene, CAT))
     for (const mass of body.masses) {
       const cells = massFootprintCells(mass.footprint);
       for (let y = 0; y < scene.dimensions.h; y++)
@@ -48,7 +52,7 @@ describe('Couvert bâti — UNE vérité pour le dégagement et pour la météo 
     ['relais à étage (masses dérivées aux deux niveaux)', relaisCouvert(CAT)],
   ])('%s : `shelterField` couvre EXACTEMENT les colonnes que `massCovers` couvre', (_cas, scene) => {
     const balaye = couvertBalaye(scene);
-    const champ = shelterField(scene);
+    const champ = shelterField(scene, CAT);
     expect([...champ.keys()].sort()).toEqual([...balaye.keys()].sort());
     for (const [key, topZ] of balaye) expect(champ.get(key)!.topZ).toBe(topZ);
   });
@@ -57,26 +61,26 @@ describe('Couvert bâti — UNE vérité pour le dégagement et pour la météo 
     const scene = sceneAvec([masse()]);
     for (let y = 0; y < scene.dimensions.h; y++)
       for (let x = 0; x < scene.dimensions.w; x++) {
-        const cleared = clearedSpace(scene, [{ x, y, z: 0 }]);
+        const cleared = clearedSpace(scene, [{ x, y, z: 0 }], CAT);
         const abriteParLeDegagement = cleared.roomlessCells.size > 0 || cleared.zoneIds.size > 0;
-        const plafond = shelterField(scene).get(`${x},${y}`)?.ceilingM ?? -Infinity;
-        if (abriteParLeDegagement) expect(isSheltered(shelterField(scene), x, y, plafond - 0.01)).toBe(true);
+        const plafond = shelterField(scene, CAT).get(`${x},${y}`)?.ceilingM ?? -Infinity;
+        if (abriteParLeDegagement) expect(isSheltered(shelterField(scene, CAT), x, y, plafond - 0.01)).toBe(true);
       }
   });
 
   it('un toit LEVÉ par le cutaway reste un toit : le couvert ignore la vue', () => {
     const scene = sceneAvec([masse()]);
     // L'allié est SOUS la nappe : le dégagement la lève…
-    const cleared = clearedSpace(scene, [{ x: 3, y: 2, z: 0 }]);
+    const cleared = clearedSpace(scene, [{ x: 3, y: 2, z: 0 }], CAT);
     expect(cleared.roomlessCells.size).toBeGreaterThan(0);
     // …et le couvert, lui, n'a pas bougé d'un pouce (aucun paramètre de vue n'y entre).
-    const champ = shelterField(scene);
+    const champ = shelterField(scene, CAT);
     expect(isSheltered(champ, 3, 2, champ.get('3,2')!.ceilingM - 0.01)).toBe(true);
   });
 
   it('une masse ABATTUE rouvre le ciel — la seule façon dont le couvert disparaît', () => {
-    const debout = shelterField(sceneAvec([masse()]));
-    const abattue = shelterField(sceneAvec([]));
+    const debout = shelterField(sceneAvec([masse()]), CAT);
+    const abattue = shelterField(sceneAvec([]), CAT);
     expect(debout.has('3,2')).toBe(true);
     expect(abattue.has('3,2')).toBe(false);
   });
@@ -93,7 +97,7 @@ describe('Couvert bâti — `sectionId` suit l’égout qui ARRÊTE, pas le nive
   /** `basse` est sur une butte (son égout est le plus HAUT), `haute` est déclarée AVANT elle et se
    *  tient dans le creux. Elles partagent la colonne (3,0). */
   function scèneÀButte(): Scene {
-    const scene = emptyScene('scene-test', 8, 8);
+    const scene = emptyScene('scene-test', 8, 8, CAT);
     const { w } = scene.dimensions;
     // Butte de 4 m sous les colonnes 0-1 seulement : la colonne PARTAGÉE (3,0) reste au niveau 0.
     scene.layers[0].height = Array.from({ length: w * w }, (_, i) => ((i % w) <= 1 ? 4 : 0));
@@ -108,7 +112,7 @@ describe('Couvert bâti — `sectionId` suit l’égout qui ARRÊTE, pas le nive
   }
 
   it('la colonne partagée : l’égout vient de la masse sur la BUTTE, et `sectionId` avec lui', () => {
-    const champ = shelterField(scèneÀButte());
+    const champ = shelterField(scèneÀButte(), CAT);
     const partagée = champ.get('3,0')!;
     const seuleButte = champ.get('0,0')!;
     const seulCreux = champ.get('5,0')!;
@@ -120,8 +124,8 @@ describe('Couvert bâti — `sectionId` suit l’égout qui ARRÊTE, pas le nive
 
   it('la cote d’arrêt et la section rendue désignent la MÊME masse, colonne par colonne', () => {
     const scene = scèneÀButte();
-    const champ = shelterField(scene);
-    const égoutDe = new Map([...effectiveArchitecture(scene)[0].masses].map((m) => [m.id, m]));
+    const champ = shelterField(scene, CAT);
+    const égoutDe = new Map([...effectiveArchitecture(scene, CAT)[0].masses].map((m) => [m.id, m]));
     for (const [key, col] of champ) {
       // La masse nommée par `sectionId` couvre bien cette colonne…
       const [x, y] = key.split(',').map(Number);
