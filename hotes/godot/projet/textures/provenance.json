@@ -228,14 +228,14 @@
     "traitement": "ImageMagick : -resize 512x512! -strip -quality 90"
   },
   "relief--pierre.jpg": {
-    "sha256": "743c4153be8ed4e495825faf942868d2f35f05cdaf7e536250a475d80a4dc943",
-    "source": "https://ambientcg.com/view?id=Rock051 (Rock051_1K-JPG.zip : Rock051_1K-JPG_Color.jpg)",
+    "sha256": "bebaec43bba7a53c2adbdea4c6432911df60f1af916f5309bb61471643cae904",
+    "source": "https://ambientcg.com/view?id=Bricks076A (Bricks076A_1K-JPG.zip : Bricks076A_1K-JPG_Color.jpg) ; dérivée de structure--mur-en-pierre.neutre.jpg",
     "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
-    "traitement": "ImageMagick : -resize 1024x1024! -strip -quality 85 -sampling-factor 4:2:0"
+    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor -colorspace RGB ( -size 1024x1024 xc:#6b6f76 -colorspace RGB ) -compose Multiply -composite -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
   },
   "relief--pierre.normale.jpg": {
-    "sha256": "f0076ee6374085a9f297e1cbb9492a5679abfb8b93bc672620e213b9d5b97f7d",
-    "source": "https://ambientcg.com/view?id=Rock051 (Rock051_1K-JPG.zip : Rock051_1K-JPG_NormalGL.jpg)",
+    "sha256": "0142a3cb47b8662002450d91e32ccde26f7810f02e45773c81e0169e8be14b17",
+    "source": "https://ambientcg.com/view?id=Bricks076A (Bricks076A_1K-JPG.zip : Bricks076A_1K-JPG_NormalGL.jpg)",
     "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
     "traitement": "ImageMagick : -resize 512x512! -strip -quality 90"
   },
