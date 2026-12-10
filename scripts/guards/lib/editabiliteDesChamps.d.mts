@@ -75,6 +75,10 @@ export function cheminsCreditesJoues(ecrituresJouees: readonly EcritureJouee[]):
 }[];
 /** La marque d'un crédit par aller-retour dans la colonne `authors`. */
 export const ALLER_RETOUR: string;
+/** La partie de l'audit que les écritures jouées ne changent pas, et ce que `crediterLAudit` lit du programme. */
+export function preparerLAudit(root: string, program: SessionProgramme, racine: Racine): object;
+/** Les lignes de l'audit préparé, créditées des chemins `credites` sur une copie. */
+export function crediterLAudit(etat: ReturnType<typeof preparerLAudit>, credites: ReturnType<typeof cheminsCreditesJoues>): FieldEditability[];
 /** `program` absent : bâti pour CET appel (~8 s). `ecrituresJouees` : créditées par aller-retour (`ALLER_RETOUR`). */
 export function auditerLEditabilite(root: string, program: SessionProgramme | undefined, options: { racine: Racine; ecrituresJouees?: readonly EcritureJouee[] }): FieldEditability[];
 export function orphanFields(rows: FieldEditability[]): FieldEditability[];

@@ -36,6 +36,13 @@ describe('destructeur du détenteur', () => {
   });
   it('libère exactement la valeur construite', () => { expect(liberations).toBe(1); });
 
+  let liberationAttendue = false;
+  describe('libération asynchrone', () => {
+    const lire = detenteur(() => ({}), () => new Promise<void>((resoudre) => setTimeout(() => { liberationAttendue = true; resoudre(); }, 20)));
+    it('bâtit la valeur', () => { expect(lire()).toBe(lire()); });
+  });
+  it('l’afterAll attend la libération rendue', () => { expect(liberationAttendue).toBe(true); });
+
   it('le module réévalué ne réutilise pas la précharge', () => {
     expect(detenteur).not.toBe(registre.precharge.detenteur);
     expect(enCollecte).not.toBe(registre.precharge.enCollecte);

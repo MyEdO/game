@@ -96,24 +96,23 @@ describe('#841 — chaque champ du document de scène a un chemin d’écriture 
   // type, `CustomStatblock.type` ; `OptionalSwap.note`, discriminant de PRÉSENCE, reste).
   // 1 538 = mesure #1468 avec Condition, Flow et GameOp, leurs déclarations récursives partagées.
   // L'audit du dépôt, les écritures que l'aller-retour de l'éditeur Godot joue comprises (`ecrituresJouees`).
-  // #2349 : 243 s en file à main le 2026-12-07, 254 s avec l'Effet de récolte de #5491.
-  const { perimetre, ecritures, audit: auditReel } = garderLaRacine('scene', ecrituresJouees, { plancher: 1_538, delai: 320_000 });
+  const { perimetre, ecritures, audit: auditReel, crediter } = garderLaRacine('scene', ecrituresJouees, { plancher: 1_538 });
 
-  it('l’aller-retour partagé crédite tout ce que crédite chaque porteur joué SEUL à ses branches', { timeout: 120_000 }, () => {
+  it('l’aller-retour partagé crédite tout ce que crédite chaque porteur joué SEUL à ses branches', { timeout: 60_000 }, async () => {
     // Un porteur rejoué ne s'ajoute pas à `out` aux empreintes déjà jouées (`ecrituresJouees.testkit.ts`) : une offre ainsi
     // sautée ne doit cacher aucune des offres qu'elle ouvre (`SceneEntity.combat.spells` sous `combat/ajouter`).
     const ligne = (r: { id: string; authors: string[] }) => `${r.id} ← ${r.authors.join(', ')}`;
-    const avecLesSeuls = auditerLEditabilite(ROOT, perimetre(), { racine: RACINES.scene, ecrituresJouees: [...ecritures(), ...ecrituresDesPorteursSeuls()] });
-    expect(avecLesSeuls.map(ligne)).toEqual(auditReel().map(ligne));
+    const avecLesSeuls = await crediter([...ecritures(), ...ecrituresDesPorteursSeuls()]);
+    expect(avecLesSeuls.map(ligne)).toEqual((await auditReel()).map(ligne));
   });
 
-  it('crédite une écriture qui traverse `Array.map` — sonde réelle : `SceneEffectZone.tiles` ← `mapSpec.ts`', { timeout: 120_000 }, () => {
+  it('crédite une écriture qui traverse `Array.map` — sonde réelle : `SceneEffectZone.tiles` ← `mapSpec.ts`', async () => {
     // Un littéral rendu par un callback de `map` perd sa freshness : `getContextualType` ne le
     // rattache à rien, et `tsc` lui-même ne signale pas la suppression du champ écrit. Un champ
     // vivant y était donc rapporté « écrivains : AUCUN » — un faux négatif qui invite à supprimer du
     // code vivant. `buildScene` (`src/noyau/mapSpec.ts`, `const namedZones: SceneEffectZone[] = […].map(…)`)
     // est la sonde : l'annotation de la collection porte le type, la garde doit la lire.
-    const rows = auditReel();
+    const rows = await auditReel();
     const zone = (field: string) => rows.find((r) => r.id === `SceneEffectZone.${field}`);
     for (const field of ['tiles', 'area', 'id', 'label', 'z']) {
       expect(zone(field)?.pipeline, `SceneEffectZone.${field} sans écrivain de pipeline`).toContain(
@@ -126,11 +125,11 @@ describe('#841 — chaque champ du document de scène a un chemin d’écriture 
     expect(zone('area.radius')?.pipeline).not.toContain('src/noyau/mapSpec.ts');
   });
 
-  it('crédite ce que l’éditeur Godot écrit en jouant `editer` — sonde réelle : le Test de traversée d’une zone d’effet', { timeout: 120_000 }, () => {
-    expect(auditReel().find((r) => r.id === 'SceneEffectZone.crossTest')?.authors).toContain(ALLER_RETOUR);
+  it('crédite ce que l’éditeur Godot écrit en jouant `editer` — sonde réelle : le Test de traversée d’une zone d’effet', async () => {
+    expect((await auditReel()).find((r) => r.id === 'SceneEffectZone.crossTest')?.authors).toContain(ALLER_RETOUR);
   });
 
-  it('retirer un poste réel ne crédite pas les munitions du poste décalé', { timeout: 120_000 }, () => {
+  it('retirer un poste réel ne crédite pas les munitions du poste décalé', () => {
     const retrait = ecritures().find((e) => {
       if (e.mouvement?.geste !== 'retirer' || e.chemin[e.chemin.length - 1] !== 'postes') return false;
       const rang = e.mouvement.chemin[e.chemin.length];
@@ -144,7 +143,7 @@ describe('#841 — chaque champ du document de scène a un chemin d’écriture 
     expect(cheminsCreditesJoues([retrait]).map((e) => e.chemin)).toEqual([retrait.chemin]);
   });
 
-  it('une racine est un argument : le programme partagé porte la carte du monde et le narratif, une racine introuvable lève en se nommant (#4234)', { timeout: 120_000 }, () => {
+  it('une racine est un argument : le programme partagé porte la carte du monde et le narratif, une racine introuvable lève en se nommant (#4234)', () => {
     for (const racine of [RACINES.carte, RACINES.narratif]) {
       const scope = perimetreDeLaRacine(perimetre(), ROOT, racine);
       expect(scope.length, `périmètre de \`${racine.type}\``).toBeGreaterThan(0);
@@ -643,7 +642,7 @@ export interface Scene { id: string; walls: (typeof murSchema)['sortie'][]; voc:
     expect([...manques].sort(), 'propriétés de la donnée que la marche ne voit pas').toEqual([]);
   });
 
-  it('la frontière par identité conserve les déclarations composées dans les trois documents', { timeout: 120_000 }, () => {
+  it('la frontière par identité conserve les déclarations composées dans les trois documents', () => {
     const programme = perimetre();
     const mecanique = programme.program.getSourceFile(path.resolve(ROOT, 'src/data/schemas/grammaire/mecanique.ts'));
     if (!mecanique) throw new Error('grammaire mécanique absente du programme');

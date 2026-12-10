@@ -175,7 +175,7 @@ export const COUCHES = Object.freeze({
     survit: true,
     outillage: {
       'src/compendiumJoue.testkit.ts': ['scripts/guards/lib/editabiliteDesChamps.mjs', 'scripts/source/prose-source-plugin.mjs'],
-      'src/ecrituresJouees.testkit.ts': ['scripts/guards/lib/editabiliteDesChamps.mjs', 'scripts/source/prose-source-plugin.mjs'],
+      'src/ecrituresJouees.testkit.ts': ['scripts/guards/lib/editabiliteDesChamps.mjs', 'scripts/guards/lib/auditDEditabiliteEnTache.mjs', 'scripts/source/prose-source-plugin.mjs'],
       'src/formulaireJoue.testkit.ts': ['scripts/guards/lib/editabiliteDesChamps.mjs'],
     },
   },

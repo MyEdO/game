@@ -28,8 +28,8 @@ export const enCollecte = (): boolean => {
   return tache?.type === 'suite' && tache.result === undefined;
 };
 
-/** Lecteur paresseux de `fabrique`, vidé en `afterAll`. */
-export function detenteur<T>(fabrique: () => T, liberer?: (valeur: T) => void): () => T {
+/** Lecteur paresseux de `fabrique`, vidé en `afterAll`, qui attend la libération rendue par `liberer`. */
+export function detenteur<T>(fabrique: () => T, liberer?: (valeur: T) => void | Promise<void>): () => T {
   if (!enCollecte())
     throw new Error(
       'detenteur : appel hors de la collecte (dans un `it` ou un hook) — son `afterAll` ne s’exécuterait ' +
@@ -40,7 +40,7 @@ export function detenteur<T>(fabrique: () => T, liberer?: (valeur: T) => void): 
   afterAll(() => {
     const precedent = tenu;
     tenu = undefined;
-    if (precedent) liberer?.(precedent.valeur);
+    if (precedent) return liberer?.(precedent.valeur);
   });
   return () => {
     const ici = tacheCourante()?.file?.filepath;

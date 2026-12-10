@@ -95,8 +95,9 @@ import { ElementFlags, SymbolFlags, TypeFlags } from 'typescript/unstable/sync';
 // rattache par l'annotation de la collection. Une colonne vide est donc un INDICE d'orphelin, jamais une preuve de champ
 // mort.
 //
-// Module ESM pur — consommé par les gardes des trois racines (`garderLaRacine`, `src/ecrituresJouees.testkit.ts`) et
-// par les preuves virtuelles de `src/scene-field-editability-guard.test.ts`.
+// Module ESM pur — consommé par les gardes des trois racines (`garderLaRacine`, `src/ecrituresJouees.testkit.ts`, qui
+// préparent et créditent l'audit dans la tâche de `scripts/guards/lib/auditDEditabiliteEnTache.mjs`) et par les preuves
+// virtuelles de `src/scene-field-editability-guard.test.ts`.
 import path from 'node:path';
 import * as ts from 'typescript/unstable/ast';
 import { repoProgram, libererSessions, membresDe } from './tsProgram.mjs';
@@ -1093,6 +1094,17 @@ export function auditerLEditabilite(root, program, { racine, ecrituresJouees = [
     catch (erreur) { erreurs.push(erreur); }
     finally { libererSessions([session], erreurs); }
   }
+  return crediterLAudit(preparerLAudit(root, program, racine), cheminsCreditesJoues(ecrituresJouees));
+}
+
+/**
+ * La partie de l'audit que les écritures jouées ne changent pas : le périmètre de la `racine` et ses lignes, écrivains
+ * du scan compris, et ce que `crediterLAudit` lit du programme.
+ * @param {string} root racine du dépôt
+ * @param {import('./tsProgram.mjs').SessionProgramme} program
+ * @param {import('./editabiliteDesChamps.mjs').Racine} racine
+ */
+export function preparerLAudit(root, program, racine) {
   const checker = program.checker;
   const scope = perimetreDeLaRacine(program, root, racine);
   const champs = scope.filter((e) => !e.position);
@@ -1136,8 +1148,18 @@ export function auditerLEditabilite(root, program, { racine, ecrituresJouees = [
       if (row) (author ? row.authors : row.pipeline).push(norm(rel));
     }
   }
-  const typeRacine = typeDeRacine(program, root, racine);
-  for (const { apres, chemin, temoin, incident } of cheminsCreditesJoues(ecrituresJouees)) {
+  return { checker, cles, slots, rows, typeRacine: typeDeRacine(program, root, racine) };
+}
+
+/**
+ * Les lignes de l'audit préparé, créditées des chemins `credites` (`cheminsCreditesJoues`) sous `ALLER_RETOUR`, sur une
+ * copie : l'état préparé sert tel quel au crédit suivant.
+ * @param {ReturnType<typeof preparerLAudit>} etat
+ * @param {ReturnType<typeof cheminsCreditesJoues>} credites
+ */
+export function crediterLAudit({ checker, cles, slots, rows: preparees, typeRacine }, credites) {
+  const rows = new Map([...preparees].map(([id, row]) => [id, { ...row, authors: [...row.authors], pipeline: [...row.pipeline] }]));
+  for (const { apres, chemin, temoin, incident } of credites) {
     const avant = temoin && idsDuChemin(checker, cles, slots, typeRacine, temoin.avant, temoin.chemin, !incident);
     for (const id of idsDuChemin(checker, cles, slots, typeRacine, apres, chemin, !incident)) {
       if (avant && !avant.has(id)) continue;

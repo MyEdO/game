@@ -41,7 +41,8 @@ import { entreesDesFiches } from './data/schemas/dossiers';
 import { ouverts } from './data/schemas/grammaire/descente';
 import { auChemin, estObjet } from './lib/objet.mjs';
 import { memoParIdentite } from './lib/memoParIdentite';
-import { auditerLEditabilite, orphanFields, programmeDuPerimetre, RACINES, type EcritureJouee } from '../scripts/guards/lib/editabiliteDesChamps.mjs';
+import { cheminsCreditesJoues, orphanFields, programmeDuPerimetre, RACINES, type EcritureJouee } from '../scripts/guards/lib/editabiliteDesChamps.mjs';
+import { tacheDAuditDEditabilite } from '../scripts/guards/lib/auditDEditabiliteEnTache.mjs';
 import { detenteur } from './lib/detenteur.testkit';
 import { ecrituresDesOutilsDeScene } from './ecrituresDesOutilsDeScene.testkit';
 // @ts-expect-error - plugin ESM JS (pas de types) — même convention que `vitest.config.ts`
@@ -907,21 +908,26 @@ export function ecrituresDuNarratif(): EcritureJouee[] {
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
 /** La GARDE #841 de la racine `racine` de `RACINES`, à appeler dans le `describe` de son fichier : l'audit du dépôt, les
- *  écritures du banc `banc` comprises, sans aucun orphelin, et son périmètre d'au moins `plancher` champs, chaque cas
- *  borné à `delai` ms. Rend le programme du périmètre, les écritures et l'audit, partagés avec les autres cas du
- *  fichier. */
-export function garderLaRacine(racine: keyof typeof RACINES, banc: () => EcritureJouee[], { plancher, delai }: { plancher: number; delai: number }) {
+ *  écritures du banc `banc` comprises, sans aucun orphelin, et son périmètre d'au moins `plancher` champs. L'audit se
+ *  prépare dans sa tâche (`tacheDAuditDEditabilite`), démarrée avant le banc. Rend le programme du périmètre, les
+ *  écritures, l'audit et le crédit d'autres écritures par la même tâche, partagés avec les autres cas du fichier. */
+export function garderLaRacine(racine: keyof typeof RACINES, banc: () => EcritureJouee[], { plancher }: { plancher: number }) {
   const perimetre = detenteur(() => programmeDuPerimetre(ROOT, Object.values(RACINES)), (session) => session.dispose());
+  const tache = detenteur(() => tacheDAuditDEditabilite(ROOT, RACINES[racine]), (t) => t.fermer());
   const ecritures = detenteur(banc);
-  const audit = detenteur(() => auditerLEditabilite(ROOT, perimetre(), { racine: RACINES[racine], ecrituresJouees: ecritures() }));
-  it(`aucun champ de la racine ${racine} n’est orphelin`, { timeout: delai }, () => {
-    const orphelins = orphanFields(audit());
+  const crediter = (jouees: EcritureJouee[]) => tache().crediter(cheminsCreditesJoues(jouees));
+  const audit = detenteur(() => {
+    tache();
+    return crediter(ecritures());
+  });
+  it(`aucun champ de la racine ${racine} n’est orphelin`, { timeout: 60_000 }, async () => {
+    const orphelins = orphanFields(await audit());
     // Rendu en TEXTE : l'échec NOMME les champs et leur `fichier:ligne`.
     const detail = orphelins.map((r) => `${r.id} (${r.at}) — écrivains : ${r.pipeline.join(', ') || 'AUCUN'}`).join('\n');
     expect(orphelins.map((r) => r.id), detail).toEqual([]);
   });
-  it(`le périmètre de la racine ${racine} ne s’effondre pas`, { timeout: delai }, () => {
-    expect(audit().length, 'périmètre effondré').toBeGreaterThanOrEqual(plancher);
+  it(`le périmètre de la racine ${racine} ne s’effondre pas`, async () => {
+    expect((await audit()).length, 'périmètre effondré').toBeGreaterThanOrEqual(plancher);
   });
-  return { perimetre, ecritures, audit };
+  return { perimetre, ecritures, audit, crediter };
 }
