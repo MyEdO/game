@@ -26,7 +26,6 @@ import { executeesDe, stageOutcomeSchema, testFixeSchema } from '../grammaire/me
 import { refuserLAccesMuet } from '../grammaire/acces';
 import { champsDuPrixEtDeLAcces, tempsDActiviteSchema } from '../grammaire/offre';
 import { sceneFlowSchema } from '../defs-scenes/effets';
-import { weatherIdSchema } from './weather';
 import { recordDIds, refOuSpec, refs } from '../grammaire/ref';
 import type { SLTier } from '../../../engine/tests';
 
@@ -155,7 +154,7 @@ const doc = document(
      *  atteint la cible. EDOC 08 l.161 */
     extended: nommerChamps(z.strictObject({ drPerStage: z.number(), acheve: executeesDe().optional() }), { drPerStage: { label: "DR par étape" }, acheve: { label: "à l’achèvement" } }).optional(),
     failExtenue: z.boolean().optional(),
-    weatherMod: z.partialRecord(weatherIdSchema, z.number()).optional(),
+    weatherMod: recordDIds('weatherCondition', z.number()).optional(),
     resolver: activityResolverSchema.optional(),
     onSuccess: executeesDe().optional(),
     outcomes: z.array(outcomeBandSchema).optional(),

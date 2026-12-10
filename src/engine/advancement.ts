@@ -2,8 +2,7 @@
  * Avancement par Points d'Expérience (PX), chiffré par le modèle de progression du héros (`modeleDe`).
  * LDB 07 l.35-109 ; CRB 045 ; CRB 048 l.45, l.72
  */
-import { CHAR_KEYS, Combatant, CharKey, type Characteristics } from './types';
-import { tableTotale } from '../lib/tableTotale';
+import { Combatant, CharKey } from './types';
 import {
   CareerSlot,
   acquerirTalent,
@@ -49,10 +48,6 @@ export function caracteristiqueInexistante(hero: Pick<Combatant, 'species' | 'pr
 
 /** Ce qu'une Augmentation augmente : une Caractéristique, ou une Compétence par sa référence (LDB 09 l.44). */
 export type CibleDAugmentation = { kind: 'caracteristique'; char: CharKey } | { kind: 'competence'; competence: RefDesignee };
-
-/** Les Caractéristiques stockées de `c` sans ses Augmentations (`charAdvances`) : son profil avant tout achat. LDB 07 l.45 */
-export const caracteristiquesSansAugmentations = (c: Pick<Combatant, 'characteristics' | 'charAdvances'>): Characteristics =>
-  tableTotale(CHAR_KEYS, (k) => c.characteristics[k] - (c.charAdvances?.[k] ?? 0));
 
 /** Points déjà ajoutés à la valeur de `cible` (0 pour une Compétence inconnue). */
 function pointsDe(hero: Combatant, cible: CibleDAugmentation): number {

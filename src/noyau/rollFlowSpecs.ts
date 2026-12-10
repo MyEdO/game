@@ -215,6 +215,7 @@ import { armeDEnfoncement, testDEnfoncement, valeurDEnfoncement } from './enfonc
 import { degatsDEnfoncement } from '../engine/woundsCalc';
 import { TEST_DE_CHANSON, valeurDeChanson } from './shipCrew';
 import { testValue, effectiveSkillCharKey, skillBaseValue, cibleSoutenue, type TestDesigne } from '../engine/skills';
+import { candidatsDeLEtape } from './rollSeam';
 import { skillDRBonus, charDRBonusOf, offTerrainTestDR } from '../engine/ops';
 import {
   resolveFocus,
@@ -2676,12 +2677,12 @@ export function jetImmunise(s: Jeu, porteur: Combatant): { patch: Partial<Pick<J
     const mods = test.mods?.filter((mod) => mod.ref?.category !== 'psychologies');
     const value = test.skillValue - test.psychMod;
     const immunite = { target, clamped, mods: mods?.length ? mods : undefined, psychMod: 0, psychDetail: undefined };
-    // La dépense vaut pour ce jeteur : ses participants ne se règlent plus (réglage `participants`). #6561
+    // La dépense vaut pour ce jeteur : ni ses participants ni sa voie ne se règlent plus (réglages `participants`, `voie`). #6561
     const pc = s.pendingCascade;
     const etape = pc?.participants[pc.cursor];
-    const fige = pc && etape?.jet === 'test' && etape.candidats && {
+    const fige = pc && etape?.jet === 'test' && candidatsDeLEtape(etape) && {
       ...pc,
-      participants: pc.participants.map((st, i) => (i === pc.cursor ? (({ candidats: _candidats, ...sans }) => sans)(st) : st)),
+      participants: pc.participants.map((st, i) => (i === pc.cursor ? (({ candidats: _candidats, voie: _voie, voies: _voies, ...sans }) => sans)(st) : st)),
     };
     return {
       patch: { pendingTest: { ...test, skillValue: value, ...immunite }, ...(fige ? { pendingCascade: fige } : {}) },

@@ -107,10 +107,11 @@ function ligneDEtat(h: J.Heros, visee: Visee | undefined, meilleur: boolean): st
  *  ligne d'état ; son identité et la cause de ses États au survol. `geste` : ce qu'un clic fait (ouvrir sa fiche, le
  *  servir, l'emmener) ; `refus` : pourquoi il n'est pas disponible pour ce geste, qui ferme la carte et se dit au survol ;
  *  `visee` : sa Compétence, la cible de son Test et ses chances, dites à la place de son état ; `meilleur` : ses chances
- *  sont les meilleures du socle ; `progresse` : il peut acheter un avancement. Un héros en séjour garde sa place et ses
+ *  sont les meilleures du socle ; `cle` : la voie du Test que la carte offre (`Socle.voies`) ; `progresse` : il peut
+ *  acheter un avancement. Un héros en séjour garde sa place et ses
  *  couleurs : sa carte, en retrait, porte la marque du bâtiment sur son portrait, et son séjour (jours restants, jauge)
  *  à la place de sa vie. */
-export function carteDeHeros(h: J.Heros, choisi: boolean, geste = 'heros', o: { refus?: string | null; progresse?: boolean; visee?: Visee; meilleur?: boolean } = {}) {
+export function carteDeHeros(h: J.Heros, choisi: boolean, geste = 'heros', o: { refus?: string | null; progresse?: boolean; visee?: Visee; meilleur?: boolean; cle?: string } = {}) {
   const c = h.c;
   const role = J.roleDe(h.c.career);
   const r = role && J.ROLES[role];
@@ -121,7 +122,7 @@ export function carteDeHeros(h: J.Heros, choisi: boolean, geste = 'heros', o: { 
     texte: [J.deviseDe(h.c.career), voie && [`**${voie.apercu.nom}**`, voie.apercu.texte].filter(Boolean).join(' : '), ...c.conditions.map((e) => `**${texteDeLEtat(e.id, e.value)}** : ${causeDEtat(c, e)}`)].filter(Boolean).join('\n\n'),
   };
   return carte({
-    nom: esc(c.label), sous: `${r ? picto(icone(r.icone), 12) : ''}${esc(nomDeCarriere(h.c))}`, attrs: `data-a="${geste}" data-id="${c.id}"`,
+    nom: esc(c.label), sous: `${r ? picto(icone(r.icone), 12) : ''}${esc(nomDeCarriere(h.c))}`, attrs: `data-a="${geste}" data-id="${c.id}"${o.cle === undefined ? '' : ` data-k="${o.cle}"`}`,
     portrait: `<span class="au-portrait">${portraitDeHeros(h, 'grand', true)}${s ? medaillon(icone(J.LIEUX_DE_SEJOUR[s.ou].icone), { taille: 'petit' }) : ''}${o.progresse ? '<i class="pastille-progres" aria-label="Peut progresser"></i>' : ''}</span>`,
     corps: `${s ? sejourDe(s) : ligneDeVie(c)}${ligneDEtat(h, o.visee, !!o.meilleur)}`,
     fermee: !!o.refus, titre: o.refus ? esc(o.refus) : '', apercu: identite, choisie: choisi, hors: !s && !J.valide(h), retrait: !!s,

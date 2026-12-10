@@ -32,7 +32,14 @@ import {
 import { estMention, groupeDeSiege, mentionsParNature } from '../../data/schemas/catalogue/objets';
 import { cibleCodex, traitProjectingManeuver } from '../../data/schemas/catalogue/references';
 import type { FoyerDeRegle, SourceRef, SpecsSource } from '../../data/schemas/grammaire/valeurs';
-import { availabilitySchema, harvestDangerSchema, harvestRaritySchema, symptomSeveritySchema } from '../../data/schemas/grammaire/valeurs';
+import {
+  availabilitySchema,
+  capaciteDObjetSchema,
+  harvestDangerSchema,
+  harvestRaritySchema,
+  saisonSchema,
+  symptomSeveritySchema,
+} from '../../data/schemas/grammaire/valeurs';
 import { file as fichierDisponibilite } from '../../data/schemas/defs/disponibilite';
 import { file as fichierTailles } from '../../data/schemas/defs/sizes';
 import { file as fichierNavigationFluviale } from '../../data/schemas/defs/river-navigation';
@@ -55,7 +62,7 @@ import { file as fichierSemencesDeScene } from '../../data/schemas/defs/semences
 import { reliefDefaultsSchema } from '../../data/schemas/defs-scenes/scene';
 import type { EnveloppeDocument } from '../../data/schemas/grammaire/document';
 import type { ZodRecord } from 'zod';
-import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
+import { libelleDeValeur, metaDesChamps } from '../../data/schemas/grammaire/meta';
 import { attitudeSchema } from '../../data/schemas/grammaire/faction';
 import { shipSizeSchema } from '../../data/schemas/grammaire/valeurs';
 import {
@@ -125,7 +132,7 @@ import { rangeSpecLabel, ammoRangeModLabel, conditionalDamageNote } from '../../
 import { formatSpellRange, formatSpellTarget, formatSpellDuration } from '../../engine/spellRangeFormat';
 import { talentMaxLabel } from '../../engine/careerSlots';
 import { AVAILABILITIES, montantAffiche } from '../../engine/types';
-import { weatherAttackLine } from '../../engine/travelStages';
+import { weatherAttackLine, type Weather } from '../../engine/travelStages';
 import { rangeesEnVigueur } from '../../engine/reglesChiffrees';
 import { testsDeLActivite } from '../../engine/activities';
 import type { OutcomeBand } from '../../engine/activities';
@@ -158,6 +165,7 @@ import { facesDeLaTable, opRows, tableRows } from './opRows';
 import { humanizeCastBonus, humanizeCondition, humanizeFormula, effetDeContrecoup } from './humanize';
 import type { NiveauDEtablissement } from '../../data/schemas/grammaire/etablissement';
 import { qualiteDeReposSchema } from '../../data/schemas/grammaire/valeurs';
+import { temperatureSchema } from '../../data/schemas/grammaire/temperature';
 import {
   libelleDUnEnginAuCodex,
   reverseGroups,
@@ -175,7 +183,7 @@ import { equipementDuPlan, pasDuPlan } from '../monde/planDuNiveau';
 // Ordre des arrêts d'une rampe de terrain : SOURCE UNIQUE partagée avec les émetteurs SVG — la fiche
 // Codex lit la rampe dans l'ordre où le rendu la peint, jamais dans l'ordre des clés du Record.
 import { terrainStopsOrdonnes } from '../monde/terrain';
-import { t as tr, type MsgKey } from '../../i18n'; // alias : `t` est un identifiant local très fréquent ici (traits, talents, tables)
+import { pluriel, t as tr, type MsgKey } from '../../i18n'; // alias : `t` est un identifiant local très fréquent ici (traits, talents, tables)
 import type { EtatDeclare } from '../../data/schemas/defs-scenes/formes-d-etat';
 
 /** Les états de campagne du Codex : aucun. Le Codex ne projette que `src/data`, jamais une couche de
@@ -520,6 +528,29 @@ const careerStatusRange = (levels: readonly EntreeDuDataset<'careerLevels'>[]): 
  */
 const valeurFR = (fichier: string, champ: string, valeur: string): string =>
   libelleDeValeur(noeudDuChamp(fichier, champ), valeur);
+
+/** Le Test d'Exposition d'une température (`weather.json › temperatures[]`), lu par sa fiche et par la météo marine ;
+ *  `null` sans Test. MDG 13 l.203-225 ; EDOC 08 l.90 */
+const testDeTemperature = (t: EntreeDuDataset<'weatherTemperatures'>, cat: Catalogue): string | null =>
+  t.difficulty && t.exposure
+    ? tr('codex.fiche.testToutesLesH', { testEveryHours: String(t.testEveryHours), v: libelleDeDifficulte(t.difficulty, coeurDeLaPartie(cat)), exposure: libelleDeValeur(temperatureSchema.shape.exposure, t.exposure) })
+    : null;
+
+/** L'équipement qui protège d'une température (`equipement`) : ses capacités d'objet, l'abri, la dispense quand rien ne
+ *  manque, les crans par pièce manquante ; `null` sans équipement. EDOC 08 l.90 */
+const equipementDeTemperature = (t: EntreeDuDataset<'weatherTemperatures'>): string | null => {
+  const e = t.equipement;
+  if (!e) return null;
+  const pieces = [
+    ...e.capacites.map((c) => libelleDeValeur(capaciteDObjetSchema, c)),
+    ...(e.abri ? [metaDesChamps(temperatureSchema.shape.equipement.unwrap(), { exigees: true }).abri.label] : []),
+  ];
+  const regles = [
+    ...(e.dispenseSiComplet ? [tr('codex.fiche.dispenseSiComplet')] : []),
+    ...(e.cransParPieceManquante ? [tr('codex.fiche.cransParPieceManquante', { steps: e.cransParPieceManquante, s: pluriel(e.cransParPieceManquante) })] : []),
+  ];
+  return tr('codex.fiche.piecesEtRegles', { pieces: pieces.join(', '), regles: regles.join(' ; ') });
+};
 
 /** Section « Issues par Degrés de Réussite » d'une Activité (bandes `OutcomeBand[]`) : une sous-tête par
  *  bande (issue + fourchette de DR + gate de bataille) puis note verbatim, résolveur, rendu, effets et
@@ -2052,7 +2083,7 @@ const CODEX_SPECS = {
     // Effets par condition (EDOC 8) — cible Codex des chips « Météo : … » des lignes de jet
     // (`engine/weatherTestMod.ts`, `noyau/combatFlow.ts`, `noyau/travelPostes.ts`).
     build: (_bibliotheque, cat) => collectionDuCatalogue('weatherConditions', cat).map((c) => {
-      const auTir = weatherAttackLine(c.id, 'distance', cat);
+      const auTir = weatherAttackLine(c.id as Weather, 'distance', cat);
       return {
       id: c.id, label: c.label, desc: c.desc, source: src(c.source, cat),
       meta: facts(
@@ -2064,6 +2095,14 @@ const CODEX_SPECS = {
       ),
       };
     }),
+  },
+  weatherTemperatures: {
+    label: 'codex.fiche.temperatures', group: 'tables',
+    build: (_bibliotheque, cat) => collectionDuCatalogue('weatherTemperatures', cat).map((t) => ({
+      id: t.id, label: t.label, source: src(t.source, cat),
+      meta: facts(fact(tr('codex.fiche.temperature'), testDeTemperature(t, cat)), fact(tr('codex.fiche.equipementQuiProtege'), equipementDeTemperature(t))),
+      sections: sections(spellFlowSection(t.consequence, ETATS_DU_CODEX, tr('codex.fiche.consequences'), cat)),
+    })),
   },
   raceAppearance: {
     label: 'codex.fiche.apparences', group: 'tables', cluster: 'codex.fiche.creationDePersonnage',
@@ -2714,11 +2753,12 @@ const CODEX_SPECS = {
       const w = cat[fichierMeteoMaritime];
       if (!w) return [];
       // Les 4 aspects du tirage (`table[].precipitations`/`.temperature`/`.visibilite`/`.vent`) sont des
-      // références de catalogue (`w.precipitations`/`.temperatures`/`.visibilites`/`.vents`, CHACUN déjà porteur
+      // références de catalogue (`w.precipitations`/`weather.json › temperatures`/`w.visibilites`/`.vents`, CHACUN déjà porteur
       // de son `label` FR verbatim MDG) — la fiche résout id→label PAR LOOKUP (jamais l'id affiché ;
       // aucune duplication de `label` sur `table.entries[]`, la SOURCE UNIQUE du libellé reste le catalogue).
       const precipLabel = new Map(w.precipitations.map((p) => [p.id, p.label]));
-      const tempLabel = new Map(w.temperatures.map((t) => [t.id, t.label]));
+      const temperatures = collectionDuCatalogue('weatherTemperatures', cat).filter((t) => w.table.entries.some((row) => row.temperature.id === t.id));
+      const tempLabel = new Map(temperatures.map((t) => [t.id, t.label]));
       const visLabel = new Map(w.visibilites.map((v) => [v.id, v.label]));
       const windLabel = new Map(w.vents.map((v) => [v.id, v.label]));
       return [{
@@ -2734,8 +2774,8 @@ const CODEX_SPECS = {
           },
           {
             title: tr('codex.fiche.modificateurSaisonnier'), layout: 'list',
-            rows: collectionDuCatalogue('weather', cat).map((s) => (
-              { t: 'kv', k: s.label, v: String((w.seasonMod.saisons as Record<string, number>)[s.id]) } as CodexRow
+            rows: saisonSchema.options.map((s) => (
+              { t: 'kv', k: entreeDe('weather', s, cat)?.label ?? s, v: String(w.seasonMod.saisons[s]) } as CodexRow
             )),
           },
           {
@@ -2744,7 +2784,7 @@ const CODEX_SPECS = {
           },
           {
             title: tr('codex.fiche.temperature'), layout: 'list',
-            rows: w.temperatures.map((t) => ({ t: 'kv', k: t.label, v: t.difficulty ? tr('codex.fiche.testToutesLesH', { testEveryHours: String(t.testEveryHours), v: libelleDeDifficulte(t.difficulty, coeurDeLaPartie(cat)), exposure: String(t.exposure) }) : '—' } as CodexRow)),
+            rows: temperatures.map((t) => ({ t: 'kv', k: t.label, v: testDeTemperature(t, cat) ?? '—' } as CodexRow)),
           },
           {
             title: tr('codex.fiche.visibilite'), layout: 'list',
