@@ -39,6 +39,7 @@ import {
   offresDeLActif,
   validTargets,
   verbeDeJetDe,
+  cleDuGeste,
   endTurnArmed,
   formeDuCombattant,
   porteeDuCombattant,
@@ -1097,10 +1098,12 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
   const jets = jetsEnVue(etat);
   const incantationMasquee = jets.some((j) => j.flux === 'incantation' && j.lignes.some((l) => l.etat === 'masque'));
   const moment = dayPhase(etat.gameTime);
+  const fermesDuJet = fenetre && incantationMasquee ? fermeturesDeLaFenetre(etat, fenetre) : null;
   const fenetreProjetee = fenetre && {
     ...fenetre,
-    // La validation ne lit pas le jet masqué : elle cède la main au Contre-sort. LDB 46 l.156
-    gestes: fenetre.gestes.filter((g) => !incantationMasquee || g.flux !== 'incantation' || verbeDeJetDe(g.verbe) === 'valider'),
+    // Du jet masqué, seule la validation ouverte reste : elle cède la main au Contre-sort, sa fermeture dirait le jet.
+    // LDB 46 l.156 ; fiche `user-doctrine-declaration-avant-jets`
+    gestes: fenetre.gestes.filter((g) => !fermesDuJet || g.flux !== 'incantation' || (verbeDeJetDe(g.verbe) === 'valider' && !fermesDuJet.get(cleDuGeste(g)))),
   };
   const cat = catalogueDu(etat);
   return {

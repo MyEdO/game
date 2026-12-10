@@ -155,7 +155,7 @@ describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N
     const [H] = heroes;
     freeze(H, E, { ...CRIT, cast: true }); // le héros manuel tient sa modale : le choix de Critique est DÛ
     openCastCascade(banc.getState, banc.setState, H);
-    expect(attendus(), 'le Contre-sort attend le choix').toEqual([]);
+    expect(attendus(), 'les candidats sont dus dès le jet, l’effet choisi ou non : le jet leur reste caché').toContain(E.id);
     // AUCUN clic : « Appliquer » n'applique RIEN (LDB 46 l.28 — sans choix, l'effet retenu n'est aucun
     // des trois) ; la situation reste ouverte au lieu d'avancer sur un défaut lu en douce.
     banc.getState().jetValider('incantation');
@@ -222,7 +222,7 @@ describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N
     expect(ecrit, 'l’IA a ÉCRIT son choix au jet (plus de défaut lu en douce par les gardes)').toBeTruthy();
   });
 
-  it('dé FIXÉ double : aucun Contre-sort avant le choix d’effet, puis la bande s’oppose au VRAI résultat', () => {
+  it('dé FIXÉ double : le Contre-sort suit le choix d’effet, la bande s’oppose au VRAI résultat', () => {
     banc.getState().ensemencerLeTirage(4);
     const { heroes, E } = setup();
     const [H] = heroes;
@@ -233,7 +233,9 @@ describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N
     const pc = banc.getState().pendingCast!;
     expect(pc.result!.roll, 'le jet retenu est la valeur SAISIE, pas le naturel').toBe(33);
     expect(pc.result!.isCritical, 'un double saisi EST un Critique').toBe(true);
-    expect(attendus(), 'le choix d’effet décide de la dissipabilité').toEqual([]);
+    expect(attendus(), 'les candidats sont dus avant le choix d’effet').toContain(E.id);
+    banc.getState().jetValider('incantation');
+    expect(reluDans(banc.getState, E).dispelledThisRound, 'la cession attend le choix d’effet').toBeFalsy();
     banc.getState().jetRegler('incantation', 'effetCritique', 'puissance');
     banc.getState().jetValider('incantation');
     expect(auCurseur().meta?.opposed?.aT.roll, 'la bande s’oppose au jet fixé').toBe(33);

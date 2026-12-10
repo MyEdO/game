@@ -6,7 +6,7 @@ import { setDataset } from '../data/overrides';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
-import { castZoneSpell, resolveCastChain } from './combatFlow';
+import { castZoneSpell } from './combatFlow';
 import type { Combatant } from '../engine/types';
 import { drFixe } from '../engine/tests.testkit';
 
@@ -14,8 +14,8 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
 
 /**
- * ORDRE de la chaîne d'incantation (`resolveCastChain`, src/noyau/combatFlow.ts) : Test opposé de la cible, puis
- * application ; le Contre-sort s'est joué avant, à la cession de l'hôte (`contre-sort-en-etapes.hors-store.test.ts`).
+ * ORDRE de la chaîne d'incantation (`jetValider('incantation')`, puis `jetValider('opposition')`) : Test opposé de la
+ * cible, puis application ; le Contre-sort s'est joué avant, à la cession de l'hôte (`contre-sort-en-etapes.hors-store.test.ts`).
  * LDB 46 l.156
  */
 describe('Chaîne d’incantation — l’opposition de cible avant l’application', () => {
@@ -53,22 +53,13 @@ describe('Chaîne d’incantation — l’opposition de cible avant l’applicat
     });
   }
 
-  it('opposition due → la chaîne ouvre l’opposition, sans appliquer', () => {
-    const { H, E } = setup();
-    frozenCast(H, E);
-    resolveCastChain(banc.getState, banc.setState);
-    expect(banc.getState().pendingCastOpposition, 'l’opposition de cible s’ouvre').toBeTruthy();
-    expect(banc.getState().pendingCast).toBeTruthy();
-    expect(banc.getState().battle!.combatants.find((c) => c.id === E.id)!.dead ?? false).toBe(false);
-  });
-
-  it('opposition résolue → la chaîne APPLIQUE (Fauche-démon annihile)', () => {
+  it('opposition résolue → « Valider » APPLIQUE (Fauche-démon annihile)', () => {
     banc.getState().ensemencerLeTirage(11);
     const { H, E } = setup();
     frozenCast(H, E);
     const pc = banc.getState().pendingCast!;
     banc.setState({ pendingCast: { ...pc, opposedOutcome: { [E.id]: { resisted: false, margin: 6 } } } });
-    resolveCastChain(banc.getState, banc.setState);
+    banc.getState().jetValider('incantation');
     expect(banc.getState().pendingCastOpposition).toBeNull();
     expect(banc.getState().pendingCast).toBeNull();
     expect(banc.getState().battle!.combatants.find((c) => c.id === E.id)!.dead).toBe(true);
@@ -91,7 +82,7 @@ describe('Chaîne d’incantation — l’opposition de cible avant l’applicat
     expect(banc.getState().battle!.combatants.find((c) => c.id === E.id)!.dead).toBe(true);
   });
 
-  it('ZdE non posée : `resolveCastChain` et `jetValider(\'incantation\')` laissent le MÊME état (la pose passe avant l’opposition)', () => {
+  it('ZdE non posée : `jetValider(\'incantation\')` passe en pose sans ouvrir l’opposition', () => {
     const sortDeZone: EntreeVivante<SpellData> = {
       ...findSpellById('fauche-demon')!,
       id: 'epreuve-zone-avec-opposition',
@@ -114,25 +105,9 @@ describe('Chaîne d’incantation — l’opposition de cible avant l’applicat
       jeu().jetImposerLeResultat('incantation', 3);
       expect(jeu().pendingCast).toMatchObject({ spellId: sortDeZone.id, zone: { center: null }, result: { cast: true, roll: 3 } });
     };
-    /** Ce que l'appelant observe : opposition ouverte ? zone passée en pose ? */
-    const etat = () => ({
-      opposition: !!banc.getState().pendingCastOpposition,
-      placing: banc.getState().pendingCast?.zone?.placing ?? null,
-    });
-
-    const parLaChaine = (() => {
-      zdeNonPosee();
-      resolveCastChain(banc.getState, banc.setState);
-      return etat();
-    })();
-    const parCastConfirm = (() => {
-      zdeNonPosee();
-      banc.getState().jetValider('incantation');
-      return etat();
-    })();
-
-    expect(parLaChaine).toEqual(parCastConfirm);
-    expect(parLaChaine.opposition, 'une ZdE non posée n’ouvre pas l’opposition : sa pose passe d’abord').toBe(false);
-    expect(parLaChaine.placing, 'la confirmation EST le passage en pose').toBe(true);
+    zdeNonPosee();
+    banc.getState().jetValider('incantation');
+    expect(banc.getState().pendingCastOpposition, 'une ZdE non posée n’ouvre pas l’opposition : sa pose passe d’abord').toBeNull();
+    expect(banc.getState().pendingCast?.zone?.placing, 'la confirmation EST le passage en pose').toBe(true);
   });
 });

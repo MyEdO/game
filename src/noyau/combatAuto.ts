@@ -72,7 +72,7 @@ export const VERBES_DU_JET_PSY = ['depenserLaDetermination'] as const satisfies 
 /** Le flux de jet (`FLOW_VERBS`) de chaque étape-jet de COMBAT : ses verbes (pose du dé, relance, Fortune…) et ses
  *  réglages (`REGLAGES_DU_JET`) s'ajoutent à son drive. Un flux multi déclare ses `rangees`, que ses verbes
  *  désignent par leur id (`pid`). `reactives` : les fenêtres que l'étape ouvre en son sein, dans l'ordre de la chaîne
- *  réelle (`resolveCastChain`). `verbes` : les verbes généraux que l'étape offre.
+ *  réelle (`jetValider('incantation')` puis `jetValider('opposition')`). `verbes` : les verbes généraux que l'étape offre.
  *  Record total : un `jet` neuf nomme son flux. */
 export const FENETRE_DU_JET: Record<NonNullable<CascadeStep['jet']>, { flux: FlowKey; rangees?: (s: Jeu) => readonly RangeeDeFenetre[] | undefined; reactives?: readonly FenetreReactive[]; verbes?: VerbesDeFenetre }> = {
   attaque: { flux: 'attaque' },

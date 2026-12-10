@@ -6193,10 +6193,11 @@ export function isDispellableCast(pc: PendingCast, spell: SpellLike, cat: Catalo
 }
 
 /** Les candidats au Contre-sort de l'incantation figée de `pc`, vide quand aucun n'est dû : en combat, le jet posé, le
- *  moment du Contre-sort à venir (`counterspellRouted` absent), l'effet d'une Incantation Critique choisi (hors Prière,
- *  LDB 46 l.28-32), le Sort dissipable (`isDispellableCast`) et au moins un candidat (`counterspellCandidates`, ancré au
- *  lanceur tant que la ZdE n'est pas posée). Lu par la cession de l'hôte (`jetValider('incantation')`) et le masquage du
- *  jet figé (`JET_FIGE.incantation`). LDB 46 l.156 */
+ *  moment du Contre-sort à venir (`counterspellRouted` absent), le Sort dissipable (`isDispellableCast`) et au moins un
+ *  candidat (`counterspellCandidates`, ancré au lanceur tant que la ZdE n'est pas posée), que l'effet d'une Incantation
+ *  Critique soit choisi ou non. Lu par la cession de l'hôte (`jetValider('incantation')`, que la clôture
+ *  `choixCritiqueDu` tient fermée jusqu'au choix, LDB 46 l.28-32), le masquage du jet figé (`JET_FIGE.incantation`) et
+ *  l'issue de la fenêtre (`fenetreDIncantation`). LDB 46 l.156 ; fiche `user-doctrine-declaration-avant-jets` */
 export function contreSortAttendu(s: JeuAvecCatalogue, pc: PendingCast): Combatant[] {
   const { battle, scene } = s;
   const cat = catalogueDu(s);
@@ -6205,7 +6206,6 @@ export function contreSortAttendu(s: JeuAvecCatalogue, pc: PendingCast): Combata
   const target = inBattleId(battle, pc.targetId);
   const spell = effectiveSpellOf(pc, cat);
   if (!caster || !target || !spell) return [];
-  if (pc.result.isCritical && !pc.critChoice && !castInfoIsPrayer(spell)) return [];
   if (!isDispellableCast(pc, spell, cat)) return [];
   return counterspellCandidates(battle, scene, caster, pc.zone && !pc.zone.center ? caster : target, cat);
 }
@@ -6355,18 +6355,6 @@ export function openCastOppositionStep(get: Get, set: SetFn): boolean {
   const spell = effectiveSpellOf(pc, get().catalogue);
   if (!caster || !target || !spell) return false;
   return openCastOpposition(get, set, pc, [target, ...castExtraTargets(get, pc)]);
-}
-
-/**
- * Chaîne d'incantation : route vers la première étape NON résolue — (1) Test opposé de la/des cible(s),
- * (2) application. (1)→(2) est gardé ici ET dans `jetValider('incantation')` par la MÊME implémentation
- * `openCastOppositionStep` ; la reprise après l'opposition (`jetValider('opposition')`) passe par ici. Le Contre-sort
- * s'est joué avant, à la cession de l'hôte (`contreSortAttendu`). LDB 46 l.156
- */
-export function resolveCastChain(get: Get, set: SetFn): void {
-  if (!get().pendingCast) return;
-  if (openCastOppositionStep(get, set)) return;
-  get().jetValider('incantation');
 }
 
 export function ancreDeLaZdE({ range, target }: Pick<SpellData, 'range' | 'target'>): 'point' | 'caster' | 'target' | undefined {

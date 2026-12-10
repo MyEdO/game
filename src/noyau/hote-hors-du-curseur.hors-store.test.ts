@@ -13,7 +13,7 @@ import { drFixe } from '../engine/tests.testkit';
 import { cibleDuTest, evaluateTest } from '../engine/tests';
 import { fixtureText } from '../i18n/fixtureText';
 import { testScene } from '../scenes/test-fixture';
-import { openAttackCascade, openCastCascade } from './combatFlow';
+import { maybeOpenDefense, openAttackCascade, openCastCascade } from './combatFlow';
 import { sortirDeLHote, pushStep, startCascade, evaluerRangeeBatch, rollBatchParticipant, stepOpposedFreeze } from './cascade';
 import { choiceStep, displayStep, hostStep, pushHost, surfaceRow } from './rollSeam';
 import { FLOWS, fermetureDuReglage } from './rollFlowSpecs';
@@ -76,6 +76,28 @@ describe('#6586 — un hôte hors du curseur ferme tous les verbes de son flux',
     const seq = g().pendingCascade!;
     expect(seq.participants[seq.cursor].id, 'prémisse : l’hôte est au curseur').toBe('incantation-suite');
     expect(FLOWS.incantation.fermetures(g).relancer).toBeNull();
+  });
+});
+
+describe('#6586 — un hôte dans une séquence suspendue n’a pas la main', () => {
+  it('défense lancée, séquence de combat suspendue par un Test : ses verbes se ferment, la défense attend la reprise', () => {
+    const e = combattantDeTest({ id: 'e', label: 'e', kind: 'ennemi', characteristics: chars, weapons: [epee], pos: { x: 1, y: 0 } });
+    const h = combattantDeTest({ id: 'h', label: 'h', kind: 'heros', characteristics: chars, weapons: [epee], pos: { x: 0, y: 0 } });
+    const battle = { combatants: [e, h], order: ['e', 'h'], baseOrder: ['e', 'h'], turn: 0, round: 1, action: null, selectedSpellId: null,
+      reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState;
+    banc.setState({ battle, mode: 'battle', scene: testScene(), party: [h], pendingDefense: null, pendingAttack: null, pendingCascade: null, suspendedCascades: [] });
+    expect(maybeOpenDefense(g, banc.setState, e, h, epee, undefined), 'prémisse : la défense du héros s’ouvre').toBe(true);
+    g().jetLancer('defense');
+    const jet = g().pendingDefense!.result;
+    expect(jet, 'prémisse : la défense est lancée').toBeTruthy();
+    expect(FLOWS.defense.fermetures(g).valider, 'prémisse : au curseur, « Valider » est ouvert').toBeNull();
+    startCascade(g, banc.setState, { title: 'Autre', purpose: 'test', steps: [displayStep({ id: 'note', kind: KIND_CHOIX, actorId: h.id, label: fixtureText('Note') })!] });
+    expect(g().suspendedCascades.map((c) => c.purpose), 'prémisse : la séquence de combat est suspendue').toEqual(['combat']);
+    expect(FLOWS.defense.fermetures(g)).toEqual(toutFerme);
+    g().jetValider('defense');
+    expect(g().pendingDefense?.result, 'la défense ne se résout pas pendant la suspension').toEqual(jet);
+    const hote = g().suspendedCascades[0].participants.find((st) => st.jet === 'defense');
+    expect(hote?.committed, 'son étape-hôte attend la reprise').toBeFalsy();
   });
 });
 

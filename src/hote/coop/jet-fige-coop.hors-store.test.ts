@@ -19,6 +19,8 @@ import { jetsEnVue } from '../../noyau/jetsEnVue';
 import type { FlowKey } from '../../noyau/flowVerbs';
 import { seedBattleRng } from '../../noyau/battleRng';
 import { armerLeCarreau, lancerLeCarreau, netDuTest as NET, repondantDuContreSort } from '../../noyau/contre-sort.testkit';
+import { imposerLesD100 } from '../../noyau/battleRng.testkit';
+import { fermetureDuReglage } from '../../noyau/rollFlowSpecs';
 import { PROJECTION_SANS_BORNE, projeter } from '../projection';
 import { fenetreADessiner } from '../gestes';
 import { zonesDeLEcran } from '../ecran';
@@ -207,6 +209,43 @@ describe('Test opposé à jet figé en coop : masqué chez l’invité avant sa 
       expect(lanceur(p)).toMatchObject({ etat: 'revele', cible: 75, jet: { d100: 30, dr: 4, verdict: 'reussite' } });
       expect(elementDuDe(p)).toMatchObject({ resultat: '30', cible: '≤ 75', dr: 'DR +4' });
     }
+  });
+
+  it('Contre-sort : l’Incantation Critique reste cachée au candidat avant et après son choix, son effet figé après la cession', () => {
+    onTestFinished(() => { vi.restoreAllMocks(); });
+    const banc = ouvrirLeBanc();
+    const get = banc.getState;
+    armerLeCarreau(banc, testScene(), sorcierDeTest);
+    const { guest, chezLInvite } = table(banc, repondantDuContreSort);
+    imposerLesD100(33, 95);
+    get().jetLancer('incantation');
+    expect(get().pendingCast!.result, 'chemin : un double réussi, Incantation Critique (LDB 46 l.26)').toMatchObject({ roll: 33, cast: true, isCritical: true });
+    const gestesDuJet = (p: ReturnType<typeof presentation>) => p.projection.fenetre!.gestes.filter((g) => g.flux === 'incantation');
+    const fuites = [/"d100":33/, /"resultat":"33"/, /"DR \+4"/, /isCritical/, /lanceCritique/, new RegExp(t('jet.ferme.choixCritiqueDu'))];
+    const masqueChezLInvite = (moment: string) => {
+      expect(contreSortAttendu(get(), get().pendingCast!).map((c) => c.id), `${moment} : le candidat doit déclarer`).toEqual([repondantDuContreSort]);
+      const p = presentation(chezLInvite());
+      expect(p.projection.jets.find((j) => j.flux === 'incantation')!.lignes[0], moment).toMatchObject({ etat: 'masque', jet: null });
+      for (const fuite of fuites) expect(p.json, `${moment} : ${fuite}`).not.toMatch(fuite);
+      return p;
+    };
+    expect(fermetureDuReglage(get, 'incantation', 'effetCritique'), 'l’hôte qui jette le lanceur choisit son effet').toBeNull();
+    expect(Object.values(presentation(get()).projection.fenetre!.fermes), 'chemin : chez l’hôte, « Valider » attend le choix').toContain(t('jet.ferme.choixCritiqueDu'));
+    expect(gestesDuJet(masqueChezLInvite('Critique sans choix')), 'la validation fermée ne se montre pas').toEqual([]);
+
+    get().jetRegler('incantation', 'effetCritique', 'puissance');
+    expect(get().pendingCast!.critChoice).toBe('puissance');
+    expect(gestesDuJet(masqueChezLInvite('Critique choisi')), 'la validation ouverte cède la main').toEqual([{ verbe: 'jetValider', flux: 'incantation' }]);
+
+    get().jetValider('incantation');
+    declarerSeul(get, guest);
+    guest.sendIntent('jetLancer', ['cascadeEnBande', repondantDuContreSort]);
+    get().jetValider('cascade');
+    const seq = get().pendingCascade!;
+    expect(seq.participants[seq.cursor].jet, 'l’hôte qui reprend l’incantation tient le curseur').toBe('incantation');
+    expect(fermetureDuReglage(get, 'incantation', 'effetCritique'), 'décision #6586 du 2026-12-10').toBe('jetFige');
+    get().jetRegler('incantation', 'effetCritique', 'critique');
+    expect(get().pendingCast!.critChoice, 'l’effet reste celui d’avant le Contre-sort').toBe('puissance');
   });
 
   it('Contre-sort : deux répondants reçoivent le jet figé de la bande après leur réponse respective', () => {

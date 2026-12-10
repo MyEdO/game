@@ -1439,9 +1439,9 @@ export interface PendingCast {
    *  le Sort a été RÉSISTÉ et la MARGE de DR (écart) pour les échelles `perSL`. Lu par `applyCast`
    *  qui saute les ops d'une cible résistante et passe la marge en `ctx.sl`. */
   opposedOutcome?: Record<string, { resisted: boolean; margin: number }>;
-  /** Le Contre-sort a été joué contre cette incantation : l'hôte lui a cédé la main à son « Valider »
-   *  (`jetValider('incantation')`, `contreSortAttendu`), et le jet du lanceur est figé (`RollFlowSpec.jetFige`).
-   *  LDB 46 l.156 */
+  /** Le moment du Contre-sort de cette incantation est passé : l'hôte lui a cédé la main à son « Valider »
+   *  (`jetValider('incantation')`, `contreSortAttendu`), que les candidats contrent ou passent, et le jet du lanceur est
+   *  figé (`RollFlowSpec.jetFige`). LDB 46 l.156 */
   counterspellRouted?: boolean;
 }
 

@@ -79,8 +79,8 @@ export type ReglageOffertDeLIncantation = Extract<
 >;
 
 /** Ce qui ferme le réglage `reglage` de l'incantation en attente là où il ne change rien au Sort ou que le moteur règle
- *  seul (`nonOffert`), et au siège qui ne pilote pas le lanceur (`rangeeTemoin`) ; `null` : il s'offre. Sans
- *  incantation, aucun ne s'offre. */
+ *  seul (`nonOffert`), au siège qui ne pilote pas le lanceur (`rangeeTemoin`), et l'effet du Critique sur le jet figé
+ *  (`jetFige`) ; `null` : il s'offre. Sans incantation, aucun ne s'offre. */
 export function offreDeLIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, reglage: ReglageOffertDeLIncantation): FermetureDuJet | null {
   const cat = catalogueDu(s);
   const pc = s.pendingCast;
@@ -107,5 +107,7 @@ export function offreDeLIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, regla
     // EDOC 13 l.276
     jetsDeTable: () => !!jet?.cast && (pc.overcast?.duration ?? 0) > 0 && spellHasOvercastTableRoll(ops),
   } satisfies Record<ReglageOffertDeLIncantation, () => boolean>;
-  return ici(offert[reglage]());
+  const fermeture = ici(offert[reglage]());
+  // L'effet du Critique se fige avec le jet (`RollFlowSpec.jetFige`). Décision #6586 du 2026-12-10
+  return reglage === 'effetCritique' && fermeture !== 'nonOffert' && pc.counterspellRouted ? 'jetFige' : fermeture;
 }

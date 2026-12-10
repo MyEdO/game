@@ -2,7 +2,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battleRng } from './battleRng';
-import { applyAttackResult, resolveCastChain } from './combatFlow';
+import { applyAttackResult } from './combatFlow';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { inBattleId } from './monde/combatants';
 import { draineCascade } from './cascade.testkit';
@@ -190,7 +190,7 @@ describe('le verdict de relance naît sur la cible au compte', () => {
       banc.getState().jetLancer('incantation');
       const jet = banc.getState().pendingCast!.result!;
       if (!jet.cast || jet.isCritical || jet.isFumble) continue;
-      resolveCastChain(banc.getState, banc.setState);
+      banc.getState().jetValider('incantation');
       draineCascade(banc.getState, 200, () => 1);
       return {
         journal: banc.getState().battle!.log.map((l) => texteRedige(l.entree)).join('\n'),
