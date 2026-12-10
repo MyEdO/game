@@ -312,7 +312,7 @@ function ouvrir(s: SessionDuCompendium, g: { geste: 'modifier' | 'creer' }): Ses
   const ds = editableDataset(categorie);
   const atelier = (entree: Entree, index: number, idDOrigine: string | null): SessionDuCompendium =>
     ({ ...s, atelier: { categorie, index, idDOrigine, entree: structuredClone(entree), enTete: [], enCours: null } });
-  if (g.geste === 'creer') return ds ? atelier(valeurNeuveDe(noeudsDesEntrees(ds)[0]) as Entree, -1, null) : refusee(s, tr('ecran.compendium.refus.creerConfiguration'));
+  if (g.geste === 'creer') return ds ? atelier(valeurNeuveDe(noeudsDesEntrees(ds)[0], s.catalogue) as Entree, -1, null) : refusee(s, tr('ecran.compendium.refus.creerConfiguration'));
   const bib = bibliothequeDe(s.catalogue);
   if (!ds) return atelier(objetDeLaCategorie(categorie, bib) as Entree, -1, null);
   const entrees = entreesDeLaCategorie(categorie, bib);
