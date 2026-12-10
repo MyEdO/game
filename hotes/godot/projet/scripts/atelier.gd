@@ -456,7 +456,8 @@ func _montrer_le_modele_pose() -> void:
 ## un relief en falaise, en rampe vers une case bâtie et en terrasse sur une couche haute, chaque partie à la matière
 ## ; chaque profil de toit (`roofProfileSchema`) sur sa masse, à la matière ; et un enclos de l'apparence, un mur, une
 ## porte fermée, une porte ouverte, une fenêtre, une fenêtre close et une brèche, et, pour une apparence à couronne
-## (`parapet`), une case haussée d'un étage, crénelée de l'apparence, que sa crête ceint (`cretesDePerimetre`, #3818).
+## (`parapet`), une case haussée d'un étage, qu'une façade couronnée de l'apparence ceint de sa crête
+## (`cretesDesFacades`, #3818, #6529).
 ## La réponse se pose sous le nœud `Echantillon/Scene` de l'atelier, une `VolumeDeScene` comme celle du monde de la
 ## partie (section « Monde ») : le volume en morceaux complets, les arêtes, les nappes de toit et les couronnes, et ses `decors` montés par leur modèle comme au
 ## plateau (section « Corps d'un combattant », `MontageDesModeles`, le nœud `Echantillon/Scene/Modeles`), à l'échelle de

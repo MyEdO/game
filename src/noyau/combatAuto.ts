@@ -180,8 +180,9 @@ const idDEtape = (e: CascadeStep): string => e.id;
  *  sinon l'id de l'étape. */
 const pidDuFlux = (cle: 'cascade' | 'cascadeEnBande') => (e: CascadeStep): string | undefined =>
   (FLOW_VERBS[cle].pidIsActor ? idDeLaRangeeDue(e.participants) : e.id);
-/** Les réglages du flux `cascade` qui sont chacun une interaction d'étape (`regleePar`), et ne se jouent que sur elle. */
-const REGLAGES_D_ETAPE = ['choix', 'quantite'] as const;
+/** Les réglages du flux `cascade` qui ne se jouent que sur l'étape : chacun une interaction d'étape (`regleePar`), ou
+ *  l'issue d'une étape-jet, un geste par option (`fenetreDuJeu`). */
+const REGLAGES_D_ETAPE = ['choix', 'quantite', 'issue'] as const;
 type ReglageDEtape = (typeof REGLAGES_D_ETAPE)[number];
 
 /** L'interaction d'étape que joue le flux de cascade `cle` : son flux, ses verbes, lus à l'usage (`reglagesDuJet.ts` est
@@ -195,7 +196,7 @@ const joueePar = (cle: 'cascade' | 'cascadeEnBande', verbes: VerbesDeFenetre = A
 
 /** L'interaction d'étape que règle le seul réglage `reglage` du flux `cascade`, sur l'étape (`pid`), d'après la lecture
  *  `lecture` ; lue à l'usage, comme `joueePar`. */
-const regleePar = (reglage: ReglageDEtape, lecture: (g: GesteDuJeu) => (e: CascadeStep) => Reglage) => {
+const regleePar = (reglage: Exclude<ReglageDEtape, 'issue'>, lecture: (g: GesteDuJeu) => (e: CascadeStep) => Reglage) => {
   const geste = (): GesteDuJeu => ({ verbe: VERBE_DE_REGLAGE, flux: 'cascade', reglage });
   return { get gestes() { return [geste()]; }, pid: idDEtape, get reglage() { return lecture(geste()); } };
 };
@@ -317,7 +318,10 @@ export function fenetreDuJeu(s: Jeu): FenetreDuJeu | null {
     }
     const parInteraction = etape ? VERBES_D_INTERACTION[stepInteraction(etape)] : null;
     const flux = parInteraction?.flux;
-    return { cle, proprietaire, gestes: uniques([...(parInteraction?.gestes ?? []), ...NAVIGATION_DE_CASCADE]), flux: [...new Set<FlowKey>([...(flux ? [flux] : []), 'cascade'])], ...avecPid(etape && parInteraction?.pid(etape)), ...(flux ? { drive: [{ verbe: NOM_DU_VERBE_DE_JET.lancer, flux }, NAVIGATION_DE_CASCADE[0]] } : {}), ...(etape ? { etape } : {}) };
+    // Les issues d'une étape-jet hors de son défaut (`MonoSpec.issues`), un réglage `cascade.issue` chacune ; son défaut
+    // est la validation de l'étape.
+    const issues = etape?.target != null ? (etape.options ?? []).filter((o) => o.key !== etape.defaultChoice).map((o): GesteDuJeu => ({ verbe: VERBE_DE_REGLAGE, flux: 'cascade', reglage: 'issue', valeur: o.key })) : [];
+    return { cle, proprietaire, gestes: uniques([...(parInteraction?.gestes ?? []), ...issues, ...NAVIGATION_DE_CASCADE]), flux: [...new Set<FlowKey>([...(flux ? [flux] : []), 'cascade'])], ...avecPid(etape && parInteraction?.pid(etape)), ...(flux ? { drive: [{ verbe: NOM_DU_VERBE_DE_JET.lancer, flux }, NAVIGATION_DE_CASCADE[0]] } : {}), ...(etape ? { etape } : {}) };
   }
   const hors = (HORS_MODAL as readonly HorsModalDef<(typeof HORS_MODAL)[number]['key']>[]).find((d) => d.tientLaMain && pendingOuvert(s[d.pendingKey]));
   if (hors) return { cle: hors.key, proprietaire: hors.owner(s), gestes: gestesDeLaFenetre(hors), flux: [], ...driveDeLIssue(hors) };

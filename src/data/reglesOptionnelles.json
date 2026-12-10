@@ -344,7 +344,8 @@
     "group": "Combat",
     "kind": "flag",
     "default": true,
-    "hint": "Tirer sur une cible Engagée : −20 au toucher ; si ce malus transforme une réussite en échec, le tir touche un allié au hasard. Désactiver retire le malus et le tir égaré."
+    "coeur": "4e",
+    "hint": "Tirer sur une cible Engagée avec un allié : −20 au toucher ; si ce malus transforme une réussite en échec, le tir touche au hasard l'un des adversaires de la cible. Désactiver retire le malus et le tir égaré."
   },
   {
     "id": "combat-croisee-melee-difficulte",
@@ -1530,6 +1531,18 @@
     "kind": "flag",
     "default": false,
     "hint": "Cette option du Compagnon tome 1 découpe le trajet en Étapes avec un jet de Météo et des activités à chaque Étape. Si elle est désactivée, le voyage se joue au jour le jour selon le Livre de base, sans les options qui dépendent des Étapes."
+  },
+  {
+    "id": "voyage-rencontres-du-jour",
+    "type": "reglesOptionnelles",
+    "label": "Rencontres du jour",
+    "ref": "CRB 076 l.183",
+    "maison": "CRB 076 l.183 laisse le tirage au MJ (« You may roll ») sans cadence : le dé quotidien d10 et la face de la route (LDB 51 l.208) sont maison.",
+    "group": "Voyage",
+    "kind": "flag",
+    "default": true,
+    "coeur": "5e",
+    "hint": "Chaque jour de trajet, un d10 sur la face de la route fait survenir une rencontre, tirée sur la table de la route ou de la rivière du Core Rulebook."
   },
   {
     "id": "voyage-etapes-supplementaires",

@@ -362,11 +362,6 @@ const V8C2: Site[] = [
     apres: t('tf.montureSoignee', { mount: BETE, owner: HEROS3, soin: t('tf.montureGuerie') }),
   },
   {
-    site: 'travelFlow.ts — péripétie de la table d10 (deux champs de donnée)',
-    avant: `Péripétie de voyage — ${'Averse'} : ${'La pluie détrempe la route.'}`,
-    apres: t('tf.tableDePeril', { label: 'Averse', text: 'La pluie détrempe la route.' }),
-  },
-  {
     site: 'riverVoyageFlow.ts — progression du jour (branche DÉRIVE, tiret cadratin + %)',
     avant: `Progression du jour : ${18} km${' (dérive — 25 % de la vitesse).'}`,
     apres: t('fleuve.progression', { km: 18, note: t('fleuve.fragmentDeDerive', { pct: 25 }) }),
@@ -724,11 +719,11 @@ describe('#1318 V8b/V8b₂/V8c₀/V8c₁/V8c₂ — la migration au catalogue es
     expect(MARQUAGE.length, 'les sites rougis par le MARQUAGE du contrat (V8b₂), panneau compris').toBe(9);
     expect(COMBAT.length, 'les littéraux de combatFlow rendus au catalogue (V8c₀)').toBe(5);
     expect(V8C1.length, 'échantillons des trois flux passés MIGRÉS par V8c₁ (interlude / bataille de masse / marchand)').toBe(14);
-    expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(22);
+    expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(21);
     expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(16);
     expect(V8C4.length, 'échantillons des QUATORZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(18);
     expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(19);
-    expect(TOUS.length).toBe(111);
+    expect(TOUS.length).toBe(110);
   });
 
   it('MUTATION : l’oracle est SENSIBLE — un tiret cadratin changé en tiret court diverge', () => {

@@ -4,6 +4,7 @@ import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catal
 import { texteDeLEnjeu } from '../data/schemas/catalogue/enjeux';
 import { MINUTES_PER_DAY, dayIndex } from '../engine/clock';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { LIVRE_DES_COMPETENCES } from '../engine/competencesDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { recueillirLesRumeurs } from './innFlow';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
@@ -133,6 +134,7 @@ interface OffreDAubergeDuBanc {
 function catalogueAuberge(offre: OffreDAubergeDuBanc, avecEnjeu = true): Catalogue {
   const refs = catalogueDeTest({});
   return catalogueDeTest({
+    'regles.json': LIVRE_DES_COMPETENCES['regles.json'],
     'skills.json': [{
       id: competence, type: 'skills', label: offre.skillLabel, desc: 'Compétence du banc',
       characteristic: offre.characteristic, acces: 'base', source,

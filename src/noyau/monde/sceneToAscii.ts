@@ -14,7 +14,7 @@
  * `seatAssignments` (qui est attablé à quel meuble),
  * `triggers`, `dialogues`, `encounters`, `architecture`, `stations`, `restZones`, zones d'effet
  * MÉCANIQUES (pièges/auras — seules les zones DESCRIPTIVES le sont), `heroStart`, `entryPoints`,
- * crénelure de rendu (`Layer.crenellated`), et les clés d'arête de `CLES_HORS_ASCII` (`climb`, `closed`,
+ * et les clés d'arête de `CLES_HORS_ASCII` (`climb`, `closed`,
  * `secret`, `shuttered`, `crossable`, `allege`, `suspendu`). Réimporter ce texte SANS reporter le reste du `MapSpec` source ÉCRASERAIT
  * ce contenu — d'où l'avertissement explicite en tête de `text` et l'exigence de ne coller QUE les
  * grilles/legend/wallLegend/zoneLegend/relief dans le fichier `*.ascii.ts` + `*.ts` d'origine.
@@ -320,10 +320,6 @@ export function sceneToAscii(scene: Scene, cat: Catalogue = catalogueDuProcessus
         const height = heightAt(scene, x, y, z);
         if (height !== 0) relief.push({ cell: [x, y], height, ...(z ? { z } : {}) });
       }
-
-  // ── Crénelure de rendu (non restituable ici) ──────────────────────────────────────────────────────
-  const hasCrenellated = scene.layers.some((l) => l.crenellated?.some((c) => c != null));
-  if (hasCrenellated) warn('crénelure de rendu (`Layer.crenellated`) présente — décorative, non réémise (nécessiterait `elevate {height,parapet}` ou `cells.wall`, à reporter à la main).');
 
   const notRestored: string[] = [
     "`cells.stair` (recette de VOLÉE d'escalier + habillage posé par case) — la RAMPE de hauteurs qui en résulte EST capturée (via `relief` ci-dessous), mais pas la recette : pour ré-éditer la volée elle-même (pas seulement ses hauteurs), reportez `cells.stair` à la main dans le fichier `*.ts` source, jamais dans les grilles ASCII.",

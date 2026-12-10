@@ -29,6 +29,7 @@ import { objetDuNarratif, presetDuNarratif } from '../monde/resolveursDuNarratif
 import { PARTS_RELIEF } from '../../data/schemas/materials.types';
 import type { Dir4, Dir8 } from '../../geometry/dir8';
 import type { FireArc } from '../../engine/types';
+import type { Equipe } from '../../engine/relations';
 import type { ParcoursDeCarriere } from '../../engine/pnjDeCarriere';
 import type { SeatOccupant } from '../monde/seating';
 import { documentDeProjet, parseProject, ProjetRefuse, texteDuDepot, type ProjectDoc } from '../worldMap';
@@ -138,7 +139,7 @@ import { sceneEnJeu } from '../lisiere';
 import { refusDePoseDesPonts } from '../../data/schemas/catalogue/poseDesPonts';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { jsonCanonique } from '../../lib/jsonCanonique.mjs';
+import { memeJsonCanonique } from '../../lib/jsonCanonique.mjs';
 import { nextEntityId } from '../../lib/entityId';
 import { idsDesAutresScenes } from '../monde/idsDEntites';
 import { groupeVitrine } from '../../data/pregens';
@@ -226,13 +227,16 @@ const TOUS_LES_CALQUES: Layers = { triggers: true, spawns: true, roofs: true, en
 export const ACTIONS_D_ARCHITECTURE = ['selection', 'facade', 'exclusion'] as const;
 export type ActionDArchitecture = (typeof ACTIONS_D_ARCHITECTURE)[number];
 
-/** Les outils que l'éditeur offre, dont celui qui pose un navire du type `ref` au cap `cap` (`poserUnNavire`), ceux
+/** Les outils que l'éditeur offre, dont le crénelage, qui pose au clic une façade couronnée de l'apparence à parapet
+ *  `apparence` (`apparencesCrenelables`) par le geste façade de l'architecture, celui qui pose un navire du type `ref`
+ *  au cap `cap` (`poserUnNavire`), ceux
  *  du plan de la carte du monde qui posent un lieu, tirent une route, posent le décor à leur motif et tracent une région
  *  (`OUTILS_DE_LA_CARTE`, `OutilDuDecor`), et celui du plan d'un lieu
  *  qui pose un point d'intérêt (`OUTILS_DU_PLAN_DU_LIEU`). */
 export type OutilDeLEditeur =
-  | Extract<Tool, { mode: 'selection' | 'terrain' | 'hauteur' | 'arete' | 'escalier' | 'crenelage' | 'entite' | 'emplacement' | 'entree' | 'zone' | 'casesDeZone' | 'gomme' }>
+  | Extract<Tool, { mode: 'selection' | 'terrain' | 'hauteur' | 'arete' | 'escalier' | 'entite' | 'emplacement' | 'entree' | 'zone' | 'casesDeZone' | 'gomme' }>
   | { mode: 'architecture'; action: ActionDArchitecture }
+  | { mode: 'crenelage'; apparence: string }
   | { mode: 'navire'; ref: string; cap: Dir4 }
   | { mode: 'lieu' }
   | { mode: 'chemin' }
@@ -521,7 +525,7 @@ export interface PatchDePoste {
 export interface PatchDeMembre {
   rencontre: string | null;
   enrole?: boolean;
-  camp?: 'ennemi' | 'allie';
+  camp?: Equipe;
   ia?: boolean;
 }
 
@@ -835,11 +839,13 @@ export function corpsActif(s: SessionDEdition): ArchitectureBody | null {
 export const etageActif = (s: SessionDEdition): ArchitectureStorey | null => corpsActif(s)?.storeys.find((e) => e.z === s.z) ?? null;
 
 /** Le contexte du pointeur de la session sur la scène : l'outil d'architecture y est la sélection, en mode
- *  architecture ; l'outil navire, que l'appui joue sans lui, la sélection, comme ceux de la carte du monde. */
+ *  architecture ; le crénelage, la sélection en mode architecture à l'action façade, préréglée sur son apparence ;
+ *  l'outil navire, que l'appui joue sans lui, la sélection, comme ceux de la carte du monde. */
 function contexte(s: SessionDEdition): ContexteDuPointeur {
   const outil = s.outil;
-  const architecture = outil.mode === 'architecture' ? { z: s.z, action: outil.action === 'facade' ? 'facade' as const : 'selection' as const, bodyId: corpsActif(s)?.id ?? null } : null;
-  return { tool: outil.mode === 'architecture' || outil.mode === 'navire' || outil.mode === 'lieu' || outil.mode === 'chemin' || outil.mode === 'epingler' || outil.mode === 'region' || estOutilDuDecor(outil) ? { mode: 'selection' } : outil, z: s.z, brush: s.pinceau, encId: '', encRef: '', layers: TOUS_LES_CALQUES, sel: s.sel, terrainRect: s.rectangle, architecture, catalogue: s.catalogue, autres: idsDesAutresScenes(scenesEnProjet(s)) };
+  const architecture = outil.mode === 'crenelage' ? { z: s.z, action: 'facade' as const, bodyId: corpsActif(s)?.id ?? null, apparence: outil.apparence }
+    : outil.mode === 'architecture' ? { z: s.z, action: outil.action === 'facade' ? 'facade' as const : 'selection' as const, bodyId: corpsActif(s)?.id ?? null } : null;
+  return { tool: outil.mode === 'architecture' || outil.mode === 'crenelage' || outil.mode === 'navire' || outil.mode === 'lieu' || outil.mode === 'chemin' || outil.mode === 'epingler' || outil.mode === 'region' || estOutilDuDecor(outil) ? { mode: 'selection' } : outil, z: s.z, brush: s.pinceau, encId: '', encRef: '', layers: TOUS_LES_CALQUES, sel: s.sel, terrainRect: s.rectangle, architecture, catalogue: s.catalogue, autres: idsDesAutresScenes(scenesEnProjet(s)) };
 }
 
 /** Si le clic de la session `s` tire une exclusion de toiture du corps actif. */
@@ -1079,7 +1085,7 @@ const zonesDe = (sc: Scene) => [sc.triggers, sc.restZones, sc.effectZones];
 /** La session `s` où la scène `scene` s'écrit sur un cran neuf si ce que `lire` y lit de la sélection change : sinon,
  *  `s` telle quelle. La sélection reste. */
 function ecrireSurLaSelection<T>(s: SessionDEdition, scene: Scene, lire: (sc: Scene) => T): SessionDEdition {
-  return jsonCanonique(lire(scene)) === jsonCanonique(lire(sceneEditee(s))) ? s : { ...s, historique: avecLaScene(s, scene, true) };
+  return memeJsonCanonique(lire(scene), lire(sceneEditee(s))) ? s : { ...s, historique: avecLaScene(s, scene, true) };
 }
 
 /** Le patch `patch` de l'inspecteur en patch d'entité pour `ent`, chaque absence posée par `champs` (`editEntity`) : le
@@ -1178,8 +1184,8 @@ function projetAvecLaDonnee<S extends SorteDePorteur>(s: SessionDEdition, porteu
  *  le document de ce porteur (`accesDe`, `DOCUMENTS`), là où la scène montrée l'est, y change : sinon, `s` telle quelle.
  *  La sélection reste. */
 function ecrireSurLesPorteurs(s: SessionDEdition, sorte: SorteDePorteur, projet: ProjetDEdition): SessionDEdition {
-  const document = (p: ProjetDEdition) => jsonCanonique(documentDe(accesDe(sorte).document).lire(p, idDeLaSceneEditee(s)) ?? null);
-  return document(projet) === document(projetEdite(s)) ? s : ecrireLeProjet(s, projet, s.sel);
+  const document = (p: ProjetDEdition) => documentDe(accesDe(sorte).document).lire(p, idDeLaSceneEditee(s)) ?? null;
+  return memeJsonCanonique(document(projet), document(projetEdite(s))) ? s : ecrireLeProjet(s, projet, s.sel);
 }
 
 /** Le projet édité de la session `s` où le geste `g` écrit sa valeur au formulaire de son porteur
@@ -1351,7 +1357,7 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
       if (!plan?.poi || !cible) return s;
       const carte = carteEditee(s);
       const ecrite = ciblerPoi(carte, plan.lieu.id, plan.poi, cible);
-      return jsonCanonique(ecrite) === jsonCanonique(carte) ? s : ecrireLeProjet(s, DOCUMENTS.carte.ecrire(projetEdite(s), idDeLaSceneEditee(s), ecrite), s.sel);
+      return memeJsonCanonique(ecrite, carte) ? s : ecrireLeProjet(s, DOCUMENTS.carte.ecrire(projetEdite(s), idDeLaSceneEditee(s), ecrite), s.sel);
     }
     case 'ajouterEtablissement': {
       const type = typesDEtablissement(s.catalogue).find((sv) => sv.id === g.kind);

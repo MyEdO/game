@@ -7,7 +7,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Combatant } from '../engine/types';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { etapeCourante } from './cargaison.testkit';
-import { avanceEtapeCascade } from './cascade.testkit';
+import { avanceEtapeCascade, retenirLesParticipants } from './cascade.testkit';
 import { participantsDuJet } from './rollSeam';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { garanti } from '../lib/garanti';
@@ -53,7 +53,7 @@ function setup(cts: { chef: number; s1: number; s2: number } = { chef: 70, s1: 4
 
 const vivant = (id: string): Combatant => garanti(banc.getState().battle!.combatants.find((c) => c.id === id), id, 'combattant');
 const ouvrir = (poste: ReturnType<typeof setup>) => banc.getState().rechargerLArme(poste.item.uid);
-const retenir = (...ids: string[]) => banc.getState().jetRegler('cascade', 'participants', ids, etapeCourante(banc.getState).id);
+const retenir = (...ids: string[]) => retenirLesParticipants(banc.getState, ids);
 const candidats = () => (etapeCourante(banc.getState).candidats ?? []).map((c) => c.id);
 const jeter = (de: number) => avanceEtapeCascade(banc.getState, () => de);
 
@@ -75,6 +75,16 @@ describe('C4 — la recharge d’une pièce, un Test de groupe borné à un aida
     jeter(5);
     expect(vivant('s1').loseNextAction).toBeUndefined();
     expect(vivant('s2').loseNextAction).toBeUndefined();
+  });
+
+  it('« Annuler » avant le dé referme l’étape : aucune Action dépensée', () => {
+    const poste = setup({ chef: 40, s1: 70, s2: 40 });
+    ouvrir(poste);
+    retenir('chef', 's1');
+    banc.getState().jetAnnuler('cascade');
+    expect(banc.getState().pendingCascade).toBeNull();
+    expect(banc.getState().battle!.acted).toBe(false);
+    expect(vivant('s1').loseNextAction).toBeUndefined();
   });
 
   it('le plus fort des participants jette, et chacun dépense son Action : l’actif son tour, l’aidant celle de son tour à venir', () => {

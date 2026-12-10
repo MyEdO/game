@@ -481,7 +481,7 @@ describe('La touche sans Dégâts au cœur 5e', () => {
     it('contre un adversaire devenu plus grand à la frappe, le mode ne joue pas : la touche inflige ses Dégâts', () => {
       const { H: [H], E } = duel(CAT_5E);
       vif(E).modeDeTouche = 'desarmement';
-      vif(E).size = 'petite';
+      vif(E).size = 'tresPetite';
       const arme = armeDeMainPrincipale(vif(H), CAT_5E).uid!;
       const blessures = vif(H).wounds.current;
       frapper(E, H, coupA(6));

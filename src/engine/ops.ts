@@ -1321,6 +1321,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         absorber(releaseConditionLocks(target, ctx.sourceSpellId != null ? 'magic' : 'medicalAid', cat)); // LDB 18 l.53, l.308-311
         break;
       }
+      case 'guerisonComplete':
+        // LDB 51 l.212 ; EDOC 08 l.198
+        if (target.wounds.current < target.wounds.max) applyHealWounds(target, target.wounds.max - target.wounds.current, sortie, { wake: false, source: sourceDuLot(ctx) }, cat);
+        break;
       case 'healCaster': {
         const who = ctx.caster ?? target;
         const n = Math.max(0, formuleDuCtx(o.amount, sujets, ctx));
@@ -2347,6 +2351,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'etapes':
       case 'activiteDeVoyageSupplementaire':
       case 'embuscadeDeRoute':
+      case 'jourDeRetard':
       case 'montureEnFuite':
       case 'montureRetrouvee':
       case 'monturePerdue':

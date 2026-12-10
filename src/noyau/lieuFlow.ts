@@ -360,12 +360,16 @@ function conclureAuNegoce(get: Get, set: Set, id: IdentiteDeLaPrise, sens: SensD
 const marchandeursDe = (s: Jeu, id: IdentiteDeLaPrise): Combatant[] =>
   porteursDeLaCotisation(s, id.compagnie === undefined ? undefined : { compagnie: id.compagnie });
 
-/** L'étape de Marchandage dans le sens `sens`, sur la prise et l'opposition de `meta`. */
-function marchandageDeLOffre(s: Jeu & Partial<CatalogueDeLaPartie>, sens: SensDuPrix, meta: CascadeStepMeta): BuiltCascadeStep {
+/** L'étape de Marchandage dans le sens `sens`, sur la prise et l'opposition de `meta`, que le marchandeur `porteur` a
+ *  choisie ; annulée, rien n'est acheté, et la vente se conclut au prix écrit (`etapeDeConclusion`). MDG 15 l.385 */
+function marchandageDeLOffre(s: Jeu & Partial<CatalogueDeLaPartie>, sens: SensDuPrix, meta: CascadeStepMeta, porteur: Combatant): BuiltCascadeStep {
   const cat = catalogueDu(s);
   const genre = GENRE_DU_MARCHANDAGE[sens];
   const id = identiteDuMeta(meta);
-  return etapeDeMarchandage(s, marchandeursDe(s, id), genre, priseDuService(s, id).libelle, combatStakeRef(genre, undefined, cat), meta, cat);
+  const issue = sansMarchander(porteur, t(SANS_MARCHANDER[sens]));
+  const decision = decisionDeLaPrise(s, id, sens, issue);
+  const annulable = sens === 'achat' ? {} : { remplacement: [etapeDeConclusion(s, OFFRE_VENTE_CHOIX, { ...id }, issue, garanti(decision.refus ? undefined : decision, id.offre, 'prise au prix écrit'))] };
+  return etapeDeMarchandage(s, marchandeursDe(s, id), genre, priseDuService(s, id).libelle, combatStakeRef(genre, undefined, cat), meta, annulable, cat);
 }
 
 /** Prend l'offre d'établissement de la prise `id` : sans `negoce`, au prix écrit (`conclureLaPrise`) ; sans marchandeur
@@ -414,11 +418,12 @@ export const GENRES_D_ETAPE = [OFFRE_ACHAT_CHOIX, OFFRE_ACHAT_MARCHANDAGE, OFFRE
  *  insère l'étape de Marchandage (`appliqueDuChoixDeNegoce`). */
 const appliqueDuChoix = (get: Get, set: Set, step: CascadeStep, sens: SensDuPrix, cle: 'acheter' | 'conclure') => appliqueDuChoixDeNegoce(step, cle,
   () => conclureAuNegoce(get, set, identiteDuMeta(step.meta), sens, sansMarchanderAuChoix(get(), step, sens)),
-  (meta) => marchandageDeLOffre(get(), sens, meta));
+  (meta) => marchandageDeLOffre(get(), sens, meta, porteurDuChoix(get(), step)));
 
-/** L'application de l'étape de Marchandage jetée `step` dans le sens `sens` : la prise conclue à son issue. */
+/** L'application de l'étape de Marchandage jetée `step` dans le sens `sens` : la prise conclue à son issue, sauf le
+ *  marché refusé (`step.chosen`). MDG 15 l.385 */
 const appliqueDuMarchandage = (get: Get, set: Set, step: CascadeStep, sens: SensDuPrix) =>
-  (estJete(step.result) ? { applique: conclureAuNegoce(get, set, identiteDuMeta(step.meta), sens, issueDeLOffre(get(), step, sens)) } : {});
+  (estJete(step.result) && step.chosen === 'conclure' ? { applique: conclureAuNegoce(get, set, identiteDuMeta(step.meta), sens, issueDeLOffre(get(), step, sens)) } : {});
 
 /** L'annonce de l'étape de Marchandage jetée `step` dans le sens `sens` : ce que sa conclusion écrira. */
 const annonceDuMarchandage = (s: Jeu, step: CascadeStep, sens: SensDuPrix) => decisionDeLaPrise(s, identiteDuMeta(step.meta), sens, issueDeLOffre(s, step, sens)).applique;

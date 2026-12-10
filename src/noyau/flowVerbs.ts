@@ -93,7 +93,7 @@ export const FLOW_VERBS = {
   // jeton d'inversion), donc ils sont routés sur LUI (`netOwnership`, `acteurDEtape`),
   // jamais sur la fenêtre — une étape de GROUPE ('*') laissait sinon n'importe quel siège brûler la
   // ressource d'autrui. `valider` valide l'étape courante, quelle que soit son interaction.
-  cascade:      { kind: 'multi', pidIsActor: false, verbs: ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'resister', 'inverser', 'valider'] },
+  cascade:      { kind: 'multi', pidIsActor: false, verbs: ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'resister', 'inverser', 'annuler', 'valider'] },
   opposition:   { kind: 'multi', pidIsActor: true, verbs: ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'resister', 'valider'] },
   // `pid` = id de ROUND (`ExtendedTestRound.id`), pas un combattant : même politique que `cascade`.
   testEtendu:   { kind: 'multi', pidIsActor: false, verbs: ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'inverser', 'annuler', 'valider'] },

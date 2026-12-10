@@ -1,6 +1,6 @@
 /** Tests et Degrés de Réussite. LDB 12 ; CRB 024 ; CRB 076 l.85-115 */
 import { d100, RNG } from './dice';
-import { DIFFICULTE_PAR_DEFAUT, Difficulty, libelleDeDifficulte, modificateurDeDifficulte } from './types';
+import { DIFFICULTE_PAR_DEFAUT, Difficulty, libelleDeDifficulte, modificateurDeDifficulte, type LigneDeModificateur, type LigneDeSource } from './types';
 import { tableTotale } from '../lib/tableTotale';
 import { type TestPolicy, getTestPolicy } from './testPolicy';
 import type { Coeur } from './modeleDeProgression';
@@ -64,19 +64,15 @@ export type DR = number & { readonly [MARQUE_DR]: true };
 /** Verdict (réussite ou échec) d'une issue de Test, fabriqué par les mêmes portes que son `DR`. */
 export type Verdict = boolean & { readonly [MARQUE_VERDICT]: true };
 
-/** Une source d'Avantage que porte la cible d'un Test, sans porteur qui la tienne : l'aide (CRB 024 l.144), le Momentum
- *  d'un camp sans fiche (CRB 037 l.13), la Melee Attack contre un adversaire battu (CRB 021 l.63). */
-export type SourceDeCible = 'aide' | 'elanDuCamp' | 'battue';
-
 /** Ce contre quoi un Test se juge : la valeur avant bornage, les modificateurs de DR (`CRB 024 l.58-63`, `076 l.91`), le
- *  drapeau d'un Test de Melee ou de Ranged fait en combat (`CRB 036 l.72-74`) et les sources d'Avantage qu'elle porte
- *  (`SourceDeCible`). Opaque : seuls `cibleDuTest`, `cibleDuJetDeCombat`, `cibleDe`, `cibleBrute`, `avecModificateur`
+ *  drapeau d'un Test de Melee ou de Ranged fait en combat (`CRB 036 l.72-74`) et les sources d'Avantage et de Désavantage
+ *  qu'elle porte sans porteur qui les tienne (`LigneDeSource`). Opaque : seuls `cibleDuTest`, `cibleDuJetDeCombat`, `cibleDe`, `cibleBrute`, `avecModificateur`
  *  et `avecSource` en fabriquent. */
 export interface Cible {
   readonly valeur: number;
   readonly dr: DR;
   readonly combat: boolean;
-  readonly sources: readonly SourceDeCible[];
+  readonly sources: readonly LigneDeSource[];
   readonly [MARQUE_CIBLE]: true;
 }
 
@@ -85,7 +81,7 @@ const enDR = (n: number): DR => n as DR;
 // eslint-disable-next-line murs/marques -- #6162 : l'unique cast de `Verdict`, frappé par les mêmes portes.
 const enVerdict = (b: boolean): Verdict => b as Verdict;
 // eslint-disable-next-line murs/marques -- #6162 : l'unique cast de `Cible` — ses constructeurs (cf. JSDoc de `Cible`) la frappent ici.
-const fabriquerCible = (valeur: number, dr: number, combat: boolean, sources: readonly SourceDeCible[]): Cible => ({ valeur, dr: enDR(dr), combat, sources }) as Cible;
+const fabriquerCible = (valeur: number, dr: number, combat: boolean, sources: readonly LigneDeSource[]): Cible => ({ valeur, dr: enDR(dr), combat, sources }) as Cible;
 
 export interface TestResult {
   roll: number;
@@ -108,8 +104,14 @@ export interface TestResult {
   drDAvantage?: DR;
   /** Test de Melee ou de Ranged fait en combat (CRB 036 l.72-74), absent hors de lui. */
   combat?: true;
-  /** Les sources d'Avantage que porte la cible (`SourceDeCible`), absentes sans elles. */
-  sources?: readonly SourceDeCible[];
+  /** Le d100 jeté avant que l'Avantage ou le Désavantage ne l'inverse (`roll` en est l'issue), absent quand il n'a pas
+   *  tourné : le rejeu d'une ligne en repart (`rejeuSansLaLigne`). CRB 024 l.50-54 */
+  deNaturel?: number;
+  /** Le solde net des sources d'Avantage (positif) et de Désavantage (négatif) que la porte des jets a pris au jet NEUF,
+   *  porteur distrait compris, absent à 0 : le rejeu d'une ligne le reprend sans relire le porteur. CRB 024 l.50-54 */
+  soldeDAvantage?: number;
+  /** Les sources d'Avantage et de Désavantage que porte la cible (`LigneDeSource`), absentes sans elles. */
+  sources?: readonly LigneDeSource[];
   /** Issue forcée (`OrigineDuJet.forcee`), absente sur un jet jeté. */
   forcee?: true;
   /** Double réussi/raté (11,22,…,99,00) — déclenche Critique/Maladresse en combat. */
@@ -191,7 +193,7 @@ function observer(jet: JetDeTest, r: TestResult): TestResult {
 /** Ce que les sources d'Avantage et de Désavantage du porteur font d'un jet NEUF (CRB 024 l.50-54) : le dé retenu et les
  *  DR ajoutés, `undefined` quand rien ne change. Le moteur ne connaît pas l'état (règle 3 d'AGENTS.md) : le noyau le pose
  *  (`brancherLeJeu`). Absent ⇒ aucune modulation. */
-export type ModulateurDesJets = (jet: JetDeTest, roll: number, cible: Cible) => { roll: number; dr: number } | undefined;
+export type ModulateurDesJets = (jet: JetDeTest, roll: number, cible: Cible) => { roll: number; dr: number; solde: number } | undefined;
 
 let modulateur: ModulateurDesJets | undefined;
 
@@ -203,15 +205,55 @@ export function poserLeModulateurDesJets(fn: ModulateurDesJets | undefined): Mod
 }
 
 /** Le dé `roll` jeté pour `jet` contre `cible` : l'issue d'un jet NEUF, modulée par l'Avantage et le Désavantage du
- *  porteur (`ModulateurDesJets`), dont le DR entre dans la cible avant l'évaluation, que l'observateur reçoit. Un dé déjà
- *  posé se relit par `evaluateTest`, qui n'observe rien. CRB 024 l.50-54 */
+ *  porteur (`ModulateurDesJets`), dont le DR entre dans la cible avant l'évaluation, que l'observateur reçoit ; le dé
+ *  naturel et le solde pris y restent (`deNaturel`, `soldeDAvantage`). Un dé déjà posé se relit par `evaluateTest`, qui
+ *  n'observe rien. CRB 024 l.50-54 */
 export function jeterLeDe(
   jet: JetDeTest, roll: number, cible: Cible, base: number | undefined = undefined, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
 ): TestResult {
   const m = modulateur?.(jet, roll, cible);
-  if (!m?.dr) return observer(jet, evaluateTest(m?.roll ?? roll, cible, base, policy, cat));
+  const prise = { ...(m && m.roll !== roll ? { deNaturel: roll } : {}), ...(m?.solde ? { soldeDAvantage: m.solde } : {}) };
+  if (!m?.dr) return observer(jet, { ...evaluateTest(m?.roll ?? roll, cible, base, policy, cat), ...prise });
   const r = evaluateTest(m.roll, fabriquerCible(cible.valeur, cible.dr + m.dr, cible.combat, cible.sources), base, policy, cat);
-  return observer(jet, { ...r, drDAvantage: enDR(m.dr) });
+  return observer(jet, { ...r, drDAvantage: enDR(m.dr), ...prise });
+}
+
+/** Rang d'une issue : la réussite d'abord, puis le DR. */
+const rangDeLIssue = (r: { success: boolean; sl: number }): number => (r.success ? 1000 : 0) + r.sl;
+
+/** Ce que le solde net `solde` des sources d'Avantage (positif) et de Désavantage (négatif) fait du d100 `roll` contre
+ *  `cible` : le dé, inversé quand l'Avantage améliore l'issue ou quand le Désavantage l'empire, et le DR des sources nettes
+ *  après la première (+1 chacune d'Avantage, −1 de Désavantage). CRB 024 l.50-54 */
+export function moduleParLeSolde(roll: number, cible: Cible, solde: number, policy: TestPolicy): { roll: number; dr: number } {
+  if (!solde) return { roll, dr: 0 };
+  const actuel = rangDeLIssue(evaluateTest(roll, cible, undefined, policy));
+  const inverse = rangDeLIssue(evaluateTest(reverseRoll(roll), cible, undefined, policy));
+  const inversion = solde > 0 ? inverse > actuel : inverse < actuel;
+  return { roll: inversion ? reverseRoll(roll) : roll, dr: solde > 0 ? solde - 1 : solde + 1 };
+}
+
+/** L'issue qu'aurait eue le jet posé `t` sans la ligne `ligne` de sa cible : sa valeur ou son DR retirés, ou la source de
+ *  Désavantage retirée de la cible et du solde pris, l'Avantage et le Désavantage rejoués sur le dé naturel
+ *  (`moduleParLeSolde`), sans relire aucun porteur ; le DR que `t` compte hors de sa cible (`bumpSL` au `4e`) le suit.
+ *  Une source d'Avantage ne s'y retire pas : le solde pris ne dit pas si un porteur distrait l'a comptée. Seule porte de
+ *  la question « aurait-il réussi sans cette circonstance ? ». LDB 14 l.106, l.116 ; LDB 12 l.119-121 ; CRB 024 l.50-54 ;
+ *  CRB 021 l.199 */
+export function rejeuSansLaLigne(
+  t: JetPose, ligne: Exclude<LigneDeModificateur, LigneDeSource> | (LigneDeSource & { sens: 'desavantage' }), policy: TestPolicy = getTestPolicy(),
+): TestResult {
+  const rejoue = (cible: Cible, solde: number): TestResult => {
+    const m = moduleParLeSolde(t.deNaturel ?? t.roll, cible, solde, policy);
+    return evaluateTest(m.roll, fabriquerCible(cible.valeur, cible.dr + m.dr, cible.combat, cible.sources), undefined, policy);
+  };
+  const avec = cibleDe(t);
+  const solde = t.soldeDAvantage ?? 0;
+  const retiree = 'sens' in ligne && avec.sources.some((s) => s.cause === ligne.cause);
+  const sans = 'sens' in ligne ? fabriquerCible(avec.valeur, avec.dr, avec.combat, avec.sources.filter((s) => s.cause !== ligne.cause))
+    : 'dr' in ligne ? fabriquerCible(avec.valeur, avec.dr - ligne.dr, avec.combat, avec.sources)
+      : avecModificateur(avec, -ligne.value);
+  const r = rejoue(sans, retiree ? solde + 1 : solde);
+  const horsCible = t.sl - rejoue(avec, solde).sl;
+  return horsCible ? bumpSL(r, horsCible, policy) : r;
 }
 
 /** Le d100 jeté pour `jet` contre `cible` (LDB 12 l.7-13). */
@@ -227,8 +269,8 @@ export function jeterLeTest(
  *  atteint `resolveOpposed` pose SA nue explicitement (accesseur canon `skillBaseValue`/`combatBaseValue`/
  *  `defenseBaseValue`, ou la valeur elle-même quand elle EST nue) ; à défaut, `openValues` retombe sur
  *  les cibles des DEUX camps — jamais un départage mixte, et le repli se JOURNALISE en DEV
- *  (`REPLIS_DEUX_CIBLES`) : il tranche sur une grandeur que le RAW ne désigne pas. `aide` : le Test est aidé au `5e`
- *  (`SupportDetail.avantage`, `avecSource`). CRB 024 l.144 */
+ *  (`REPLIS_DEUX_CIBLES`) : il tranche sur une grandeur que le RAW ne désigne pas. `sources` : celles que porte la
+ *  cible (`avecSource`), l'aide d'un soutien (`SupportDetail.avantage`) comprise. CRB 024 l.144 */
 export function rollTest(
   jet: JetDeTest,
   value: number,
@@ -237,11 +279,10 @@ export function rollTest(
   modifier = 0,
   policy: TestPolicy | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
-  aide = false,
+  sources: readonly LigneDeSource[] = [],
 ): TestResult {
   const p = policy ?? getTestPolicy(cat);
-  const cible = cibleDuTest(value, difficulty, modifier, p);
-  return jeterLeTest(jet, aide ? avecSource(cible, 'aide') : cible, rng, undefined, p, cat);
+  return jeterLeTest(jet, sources.reduce(avecSource, cibleDuTest(value, difficulty, modifier, p)), rng, undefined, p, cat);
 }
 
 /** Cible d'un Test : valeur testée + modificateurs, et la Difficulté dans la colonne de son cœur, la valeur au `4e`
@@ -253,16 +294,17 @@ export function cibleDuTest(value: number, difficulty: Difficulty = DIFFICULTE_P
     : fabriquerCible(value + modificateurDeDifficulte(difficulty, '4e') + modifier, 0, false, []);
 }
 
-/** `cibleDuTest` d'un Test de Melee ou de Ranged fait en combat : attaque, défense, riposte. CRB 036 l.72-74 */
-export function cibleDuJetDeCombat(value: number, difficulty: Difficulty = DIFFICULTE_PAR_DEFAUT, modifier = 0, policy: TestPolicy = getTestPolicy()): Cible {
+/** `cibleDuTest` d'un Test de Melee ou de Ranged fait en combat : attaque, défense, riposte, et ses modificateurs de DR
+ *  `dr`. CRB 036 l.72-74 ; CRB 024 l.58-63 */
+export function cibleDuJetDeCombat(value: number, difficulty: Difficulty = DIFFICULTE_PAR_DEFAUT, modifier = 0, policy: TestPolicy = getTestPolicy(), dr = 0): Cible {
   const c = cibleDuTest(value, difficulty, modifier, policy);
-  return fabriquerCible(c.valeur, c.dr, true, []);
+  return fabriquerCible(c.valeur, c.dr + dr, true, []);
 }
 
-/** La `cible` qui porte la source d'Avantage `s`, que la porte des jets compte (`avantageDuTest`), une fois.
- *  CRB 024 l.144 ; CRB 037 l.13 */
-export function avecSource(cible: Cible, s: SourceDeCible): Cible {
-  return cible.sources.includes(s) ? cible : fabriquerCible(cible.valeur, cible.dr, cible.combat, [...cible.sources, s]);
+/** La `cible` qui porte la source `s`, que la porte des jets compte (`avantageDuTest`), une fois par cause (`cause`).
+ *  CRB 024 l.50-54, l.144 ; CRB 037 l.13 */
+export function avecSource(cible: Cible, s: LigneDeSource): Cible {
+  return cible.sources.some((x) => x.cause === s.cause) ? cible : fabriquerCible(cible.valeur, cible.dr, cible.combat, [...cible.sources, s]);
 }
 
 /** Un d100 est-il un « double » (11, 22, …, 99, 00=100) ? Génère Critique (réussi) ou Maladresse (raté). */
@@ -353,7 +395,7 @@ export function cibleDe(p: CibleMesuree): Cible {
 /** Cible d'un jet telle que son constructeur l'a MESURÉE : la cible bornée, son écrêtage et ses composantes (DR comptés,
  *  combat, issue forcée) voyagent ENSEMBLE dans toute forme RANGÉE d'un jet — aucun stockage ne garde l'une sans
  *  l'autre. */
-export type CibleMesuree = Pick<TestResult, 'target' | 'clamped' | 'drComptes' | 'drDAvantage' | 'combat' | 'sources' | 'forcee'>;
+export type CibleMesuree = Pick<TestResult, 'target' | 'clamped' | 'drComptes' | 'drDAvantage' | 'deNaturel' | 'soldeDAvantage' | 'combat' | 'sources' | 'forcee'>;
 /** Projection UNIQUE de la cible mesurée d'un jet vers une forme rangée ou affichée ; ses composantes absentes à 0. */
 export function cibleMesuree(t: CibleMesuree): CibleMesuree {
   return {
@@ -361,6 +403,8 @@ export function cibleMesuree(t: CibleMesuree): CibleMesuree {
     ...(t.clamped ? { clamped: t.clamped } : {}),
     ...(t.drComptes ? { drComptes: t.drComptes } : {}),
     ...(t.drDAvantage ? { drDAvantage: t.drDAvantage } : {}),
+    ...(t.deNaturel ? { deNaturel: t.deNaturel } : {}),
+    ...(t.soldeDAvantage ? { soldeDAvantage: t.soldeDAvantage } : {}),
     ...(t.combat ? { combat: true as const } : {}),
     ...(t.sources?.length ? { sources: t.sources } : {}),
     ...(t.forcee ? { forcee: true as const } : {}),
@@ -482,7 +526,7 @@ export interface OpposedResult {
   netSL: number;
   /** Critère qui a TRANCHÉ, en ids STABLES (LDB 12 l.160 ; CRB 024 l.81-83) : `dr` = les issues diffèrent ; `valeur` =
    *  DR égaux, départage sur la valeur nue (`base`, à défaut la cible) ; `egalite` = rien n'a
-   *  départagé (`winner === 'egalite'`) ; `initiateur` = issues égales au `5e`, l'attaquant l'emporte ; `force` =
+   *  départagé (`winner === 'egalite'`) ; `initiateur` = issues égales au `5e`, l'initiateur l'emporte (CRB 024 l.83) ; `force` =
    *  victoire IMPOSÉE par une ressource/règle (Résilience LDB 17 l.68), aucun départage joué. Donnée d'AFFICHAGE en
    *  aval, aucun verdict n'en dépend. */
   decidedBy: 'dr' | 'valeur' | 'egalite' | 'initiateur' | 'force';
@@ -535,15 +579,18 @@ function openValues(attacker: TestResult, defender: TestResult): [number, number
   return [attacker.base, defender.base];
 }
 
-/** LDB 12 l.160 ; CRB 024 l.81-83 ; arbitrage du 2026-12-06 sur #6162 (`+0` bat `−0`) */
-export function resolveOpposed(attacker: TestResult, defender: TestResult, policy: TestPolicy = getTestPolicy()): OpposedResult {
+/** LDB 12 l.160 ; CRB 024 l.81-83 ; arbitrage du 2026-12-06 sur #6162 (`+0` bat `−0`). `initiateur` : le camp qui a
+ *  lancé le jet, lu au seul `5e` (CRB 024 l.83). */
+export function resolveOpposed(
+  attacker: TestResult, defender: TestResult, policy: TestPolicy = getTestPolicy(), initiateur: 'attaquant' | 'defenseur' = 'attaquant',
+): OpposedResult {
   const netSL = Math.abs(attacker.sl - defender.sl);
   const issue = (winner: VainqueurOppose, decidedBy: OpposedResult['decidedBy']): OpposedResult =>
     ({ attacker, defender, winner, attackerWins: winner === 'attaquant', netSL, decidedBy });
   const parLeDR = attacker.sl !== defender.sl ? issue(attacker.sl > defender.sl ? 'attaquant' : 'defenseur', 'dr') : null;
   if (policy.coeur === '5e') {
     if (parLeDR) return parLeDR;
-    return attacker.success === defender.success ? issue('attaquant', 'initiateur') : issue(attacker.success ? 'attaquant' : 'defenseur', 'dr');
+    return attacker.success === defender.success ? issue(initiateur, 'initiateur') : issue(attacker.success ? 'attaquant' : 'defenseur', 'dr');
   }
   const [aVal, dVal] = openValues(attacker, defender);
   if (parLeDR) return parLeDR;
@@ -561,6 +608,7 @@ export function resolveOpposed(attacker: TestResult, defender: TestResult, polic
  *    `LDB 62 l.235` : « Si vous remportez le Test, votre adversaire gagne un État Sonné » — « vous » = l'opposant) ;
  *  - `true` : le jeteur doit L'EMPORTER, la conséquence est portée par `success` (Piège-lame,
  *    `LDB 62 l.280` : « Si vous l'emportez, votre adversaire laisse tomber la lame »).
+ *  Au `5e`, ce camp est aussi l'initiateur de l'égalité d'issues (CRB 024 l.83, `resoudreOppositionDeCascade`).
  *
  * À égalité de DR et de valeur nue, `defenderMustWin` sélectionne la branche de statu quo. LDB 12 l.160.
  */
@@ -585,7 +633,7 @@ export interface VerdictReason {
  *  Les grandeurs sortent de `openValues`, la MÊME source que le départage — jamais recomposées en aval. */
 export function opposedReasons(opp: OpposedResult): [VerdictReason | undefined, VerdictReason | undefined] {
   if (opp.decidedBy === 'egalite') return [{ by: 'egalite' }, { by: 'egalite' }];
-  if (opp.decidedBy === 'initiateur') return [{ by: 'initiateur' }, undefined];
+  if (opp.decidedBy === 'initiateur') return opp.winner === 'attaquant' ? [{ by: 'initiateur' }, undefined] : [undefined, { by: 'initiateur' }];
   if (opp.decidedBy !== 'valeur') return [undefined, undefined];
   const [aVal, dVal] = openValues(opp.attacker, opp.defender);
   return opp.winner === 'attaquant'
@@ -638,7 +686,7 @@ export function reussiteForcee(
  *  Atome PARTAGÉ. */
 export function hydrateTR(d: JetPose & { base?: number; nue?: number }, cat: Catalogue = catalogueDuProcessus()): TestResult {
   const nue = d.nue ?? d.base;
-  return { roll: d.roll, success: d.success, sl: d.sl, isDouble: isDoubleRoll(d.roll), ...(nue != null ? { base: nue } : {}), ...clampTarget(cibleBrute(d), undefined, cat), ...(d.drDAvantage ? { drDAvantage: d.drDAvantage } : {}), ...(d.forcee ? { forcee: true as const } : {}) };
+  return { roll: d.roll, success: d.success, sl: d.sl, isDouble: isDoubleRoll(d.roll), ...(nue != null ? { base: nue } : {}), ...clampTarget(cibleBrute(d), undefined, cat), ...(d.drDAvantage ? { drDAvantage: d.drDAvantage } : {}), ...(d.deNaturel ? { deNaturel: d.deNaturel } : {}), ...(d.soldeDAvantage ? { soldeDAvantage: d.soldeDAvantage } : {}), ...(d.forcee ? { forcee: true as const } : {}) };
 }
 
 /** Test Soutenu (LDB 12 l.187-200) — BONUS de coopération : chaque soutien octroie +10 au Test, MAIS le
@@ -659,7 +707,7 @@ function clamp(v: number, policy: TestPolicy): number {
  *  de la laisser à `rollTest`. Un site qui bornait à la main (`Math.min(99, …)`) perdait l'info. */
 export function clampTarget(
   cible: Cible, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
-): Omit<CibleMesuree, 'forcee' | 'drDAvantage'> {
+): Omit<CibleMesuree, 'forcee' | 'drDAvantage' | 'deNaturel' | 'soldeDAvantage'> {
   const target = clamp(cible.valeur, policy ?? getTestPolicy(cat));
   return {
     target,

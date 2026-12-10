@@ -49,8 +49,8 @@ function retraiteCouverte({ active, battle }: CtxDeDesengagement, foe: Combatant
 export function voieDeDepartLibre(ctx: CtxDeDesengagement, cat: Catalogue): 'sans-desengagement' | 'retraite-couverte' | null {
   const foes = adversairesEngages(ctx);
   if (!foes.length) return null;
-  if (departSansDesengagement(ctx.active, foes)) return 'sans-desengagement';
-  return foes.every((f) => departSansDesengagement(ctx.active, [f]) || retraiteCouverte(ctx, f, cat)) ? 'retraite-couverte' : null;
+  if (departSansDesengagement(ctx.active, foes, cat)) return 'sans-desengagement';
+  return foes.every((f) => departSansDesengagement(ctx.active, [f], cat) || retraiteCouverte(ctx, f, cat)) ? 'retraite-couverte' : null;
 }
 
 /** Les adversaires Engagés de l'acteur dont un allié couvre la retraite (`retraiteCouverte`) : il les quitte librement,

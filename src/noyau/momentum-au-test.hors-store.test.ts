@@ -22,7 +22,7 @@ import { setRule } from '../engine/policy';
 import { campGain, reconcileAdvantageToPool } from './combat/advantagePool';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { CeQueTeste } from '../engine/tests';
-import type { Combatant, Weapon } from '../engine/types';
+import type { Combatant, LigneDeSource, Weapon } from '../engine/types';
 
 const CAT_5E = catalogueDuJeu5e();
 const CAT_4E = catalogueDuBanc();
@@ -32,14 +32,17 @@ afterEach(() => { vi.restoreAllMocks(); });
 
 /** Le dé 61 du Test `teste` de `porteur`, contre 40 à la Difficulté Challenging (+0), jeté par la porte des jets du banc
  *  sous `cat`, le héros `h` au groupe : 16 quand une source d'Advantage l'inverse (CRB 024 l.50-54). */
-function deDuTest(cat: Catalogue, h: Combatant, teste: CeQueTeste, porteur: string | null = h.id, sources: readonly ('elanDuCamp')[] = []): number {
+function deDuTest(cat: Catalogue, h: Combatant, teste: CeQueTeste, porteur: string | null = h.id, sources: readonly LigneDeSource[] = []): number {
   const banc = ouvrirLeBanc({ catalogue: cat });
   banc.setState({ battle: null, party: [h] });
   const policy = getTestPolicy(cat);
-  const cible = sources.reduce((c, s) => avecSource(c, s), cibleDuTest(40, 'intermediaire', 0, policy));
+  const cible = sources.reduce(avecSource, cibleDuTest(40, 'intermediaire', 0, policy));
   const jet: JetDeTest = { porteur, teste };
   return jeterLeDe(jet, 61, cible, undefined, policy, cat).roll;
 }
+
+/** Le Momentum d'un camp sans fiche, que porte la cible. CRB 037 l.13 */
+const MOMENTUM_DU_CAMP: LigneDeSource = { label: 'Momentum du camp', famille: 'jet', sens: 'avantage', cause: 'regles/avantage' };
 
 const heros = (elan: number): Combatant => combattantDeTest({ id: 'h', label: 'h', kind: 'heros', advantage: elanFixe(elan), weapons: [MELEE, ARC] });
 
@@ -72,8 +75,8 @@ describe('Momentum au Test, cœur 5e (CRB 037 l.13)', () => {
 
   it('la source que porte la cible compte sans porteur, nul ou introuvable (CRB 037 l.13)', () => {
     const teste = attackTestOf(h, MELEE, 'melee', { cat: CAT_5E });
-    expect(deDuTest(CAT_5E, heros(0), teste, null, ['elanDuCamp']), 'porteur nul').toBe(16);
-    expect(deDuTest(CAT_5E, heros(0), teste, 'fiche-hors-de-l-etat', ['elanDuCamp']), 'porteur introuvable').toBe(16);
+    expect(deDuTest(CAT_5E, heros(0), teste, null, [MOMENTUM_DU_CAMP]), 'porteur nul').toBe(16);
+    expect(deDuTest(CAT_5E, heros(0), teste, 'fiche-hors-de-l-etat', [MOMENTUM_DU_CAMP]), 'porteur introuvable').toBe(16);
     expect(deDuTest(CAT_5E, heros(0), teste, 'fiche-hors-de-l-etat'), 'sans source').toBe(61);
   });
 });

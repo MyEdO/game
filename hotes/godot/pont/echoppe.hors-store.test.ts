@@ -86,12 +86,18 @@ describe('l’échoppe par le pont', () => {
   });
 });
 
-describe('le Marchandage joué par le pont (LDB 59 l.43 ; maquette `marchandage-avant-le-de`)', () => {
+describe('le Marchandage joué par le pont (LDB 59 l.43 ; maquettes `marchandage-avant-le-de` et `marchandage`)', () => {
+  const jet = (suite: Suite) => suite.vue.projection.jets.find((j) => j.flux === 'cascade')!;
+  /** Les boutons de `fenetre.gestes` : leur libellé, `*` pour celui de l'Entrée. */
+  const boutonsDeLaFenetre = (suite: Suite) => gestesDessines(suite.vue).filter((g): g is Bouton => g.type === 'bouton').map((g) => `${g.libelle}${g.focus ? ' *' : ''}`);
+  /** La ligne du marchand dans le corps. */
+  const leMarchand = (suite: Suite) => suite.vue.zones['fenetre.corps'].find((e) => e.id === 'jets/0/0');
+  const geste = (suite: Suite, libelle: string) => gestesDessines(suite.vue).find((g): g is Bouton => g.type === 'bouton' && g.libelle === libelle)!;
+
   it.each(['achat', 'vente'] as const)('un testeur et le Soutien du groupe contre le seuil masqué du marchand, puis le prix (%s)', (sens) => {
     const { jouer } = echoppe();
     imposerLesD100(29);
     let s = jouer({ type: 'fenetreChoisir', args: ['marchand', 'marchander', sens] });
-    const jet = (suite: Suite) => suite.vue.projection.jets.find((j) => j.flux === 'cascade')!;
     expect(s.vue.projection.fenetre?.cle, 'le Marchandage dans le bandeau de jet').toBe('cascade');
     expect(jet(s), 'le marchand masqué, un seul testeur du côté des héros').toMatchObject({ sorte: 'oppose', lignes: [
       { id: 'adversaire', etat: 'masque', cible: null, jet: null, reference: { genre: 'competence', id: 'marchandage' } },
@@ -106,18 +112,50 @@ describe('le Marchandage joué par le pont (LDB 59 l.43 ; maquette `marchandage-
       { cible: null, resultat: 'jet caché' },
       { combattant: testeur.qui, cible: '≤ ' + testeur.cible, resultat: null },
     ]);
-    const gestes = gestesDessines(s.vue).filter((g): g is Bouton => g.type === 'bouton');
-    expect(gestes.map((g) => g.libelle), 'lancer, ou forcer la réussite').toEqual(expect.arrayContaining(['Lancer', 'Résilience']));
+    expect(boutonsDeLaFenetre(s), 'avant le dé : lancer, forcer la réussite, ou ne pas marchander').toEqual(['Lancer *', 'Résilience', 'Annuler']);
     imposerLesD100(5);
-    s = jouer(gestes.find((g) => g.libelle === 'Lancer')!.jeu);
+    s = jouer(geste(s, 'Lancer').jeu);
     expect(jet(s), 'les deux camps jetés, le DR net').toMatchObject({ sorte: 'oppose', oppose: { drNet: expect.any(Number) }, lignes: [
-      { id: 'adversaire', etat: 'revele', jet: { d100: 29 } },
+      { id: 'adversaire', etat: 'revele', cible: null, jet: { d100: 29, dr: expect.any(Number) } },
       { qui: testeur.qui, etat: 'revele', jet: { d100: 5, verdict: 'reussite' } },
     ] });
-    expect(jet(s).lignes[1].consequences, 'le prix que la validation appliquera').toEqual([expect.objectContaining({ genre: 'prix', qui: testeur.qui, detail: expect.objectContaining({ sens }) })]);
-    s = jouer({ type: 'jetValider', args: ['cascade'] });
-    if (s.vue.projection.fenetre?.cle === 'cascade') s = jouer({ type: 'fenetreFermer', args: ['cascade'] });
+    expect(leMarchand(s), 'le dé et le DR du marchand, son seuil masqué').toMatchObject({ resultat: '29', cible: null, dr: expect.stringMatching(/^DR /) });
+    expect(jet(s).lignes[1].consequences, 'le prix que « Conclure » appliquera').toEqual([expect.objectContaining({ genre: 'prix', qui: testeur.qui, detail: expect.objectContaining({ sens }) })]);
+    expect(boutonsDeLaFenetre(s), 'après le dé : conclure, les influences ouvertes, ou refuser le marché').toEqual(['Chance : +1 DR', 'Pacte', 'Conclure *', 'Refuser le marché']);
+    expect(s.vue.zones['fenetre.gestes'].some((e) => e.type === 'bouton' && e.libelle === 'Refuser le marché'), '« Refuser le marché » en bouton de la fenêtre').toBe(true);
+    s = jouer(geste(s, 'Conclure').jeu);
     expect(s.vue.projection.fenetre?.cle, 'l’échoppe reprend la main').toBe('marchand');
+  });
+
+  it('le seuil du marchand reste masqué après la Relance', () => {
+    const { jouer } = echoppe();
+    imposerLesD100(29);
+    let s = jouer({ type: 'fenetreChoisir', args: ['marchand', 'marchander', 'achat'] });
+    imposerLesD100(96);
+    s = jouer(geste(s, 'Lancer').jeu);
+    expect(jet(s).lignes[1], 'le testeur échoue').toMatchObject({ jet: { verdict: 'echec' } });
+    imposerLesD100(5);
+    s = jouer(geste(s, 'Relancer').jeu);
+    expect(jet(s).lignes[1], 'la Relance réussit').toMatchObject({ jet: { d100: 5, verdict: 'reussite' } });
+    expect(leMarchand(s), 'le dé du marchand, son seuil masqué').toMatchObject({ resultat: '29', cible: null });
+  });
+
+  it('« Refuser le marché » clôt la fenêtre et rend l’échoppe', () => {
+    const { jouer } = echoppe();
+    imposerLesD100(29);
+    let s = jouer({ type: 'fenetreChoisir', args: ['marchand', 'marchander', 'achat'] });
+    imposerLesD100(5);
+    s = jouer(geste(s, 'Lancer').jeu);
+    s = jouer(geste(s, 'Refuser le marché').jeu);
+    expect(s.vue.projection.fenetre?.cle).toBe('marchand');
+  });
+
+  it('« Annuler » avant le dé clôt la fenêtre et rend l’échoppe', () => {
+    const { jouer } = echoppe();
+    imposerLesD100(29);
+    let s = jouer({ type: 'fenetreChoisir', args: ['marchand', 'marchander', 'achat'] });
+    s = jouer(geste(s, 'Annuler').jeu);
+    expect(s.vue.projection.fenetre?.cle).toBe('marchand');
   });
 });
 

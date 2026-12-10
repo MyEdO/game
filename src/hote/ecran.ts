@@ -11,7 +11,6 @@
  */
 import {
   ACTIONS,
-  type SourceDeCible,
   CADRE,
   LARGEUR_DU_SYMBOLE,
   DECOR_DU_PLAN_VIDE,
@@ -103,8 +102,11 @@ import {
   type JetEnVue,
   type LigneDeJet,
   type LigneDuJournal,
+  type LigneDeDR,
+  type LigneDeSource,
   type ModLine,
   type TrajetEnVue,
+  montantAffiche,
   type DayPhaseId,
   cibleDuCodex,
   ordreDuRoundSuivant,
@@ -355,12 +357,12 @@ export interface ZonesDeLEcran extends ZonesDeLaCreation, ZonesDeLaPartie, Parti
 
 type Combat = NonNullable<Projection['combat']>;
 
-/** Les modificateurs de la cible et de DR, chacun une puce, puis chaque source d'Avantage que porte la cible.
- *  CRB 024 l.144 ; CRB 037 l.13 */
-const puces = (id: string, mods: readonly ModLine[] | undefined, modsDR?: readonly ModLine[], sources?: readonly SourceDeCible[]): Puce[] => [
-  ...(mods ?? []).map((m, i) => puce(`${id}/m${i}`, m.label, avecSigne(m.value))),
-  ...(modsDR ?? []).map((m, i) => puce(`${id}/mDR${i}`, m.label, `${avecSigne(m.value)} DR`)),
-  ...(sources ?? []).map((s) => puce(`${id}/${s}`, t(`ecran.jet.${s}`), t('ecran.jet.avantage'))),
+/** Les modificateurs de la cible et de DR, chacun une puce, puis chaque source d'Avantage ou de Désavantage que porte la
+ *  cible, son libellé et son sens. CRB 024 l.50-54 */
+const puces = (id: string, mods: readonly ModLine[] | undefined, modsDR?: readonly LigneDeDR[], sources?: readonly LigneDeSource[]): Puce[] => [
+  ...(mods ?? []).map((m, i) => puce(`${id}/m${i}`, m.label, montantAffiche(m))),
+  ...(modsDR ?? []).map((m, i) => puce(`${id}/mDR${i}`, m.label, montantAffiche(m))),
+  ...(sources ?? []).map((s) => puce(`${id}/${s.cause}`, s.label, montantAffiche(s))),
 ];
 
 type LigneDeTest = Extract<LigneDeJet, { genre: 'test' }>;

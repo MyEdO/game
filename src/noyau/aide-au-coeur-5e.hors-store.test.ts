@@ -12,7 +12,7 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { rollLine } from './ligneDeJet';
 import { cibleDe, jeterLeDe } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
-import { aidantsEligibles, soutienDe, type TestDesigne } from '../engine/skills';
+import { aidantsEligibles, soutienDe, type SupportDetail, type TestDesigne } from '../engine/skills';
 import { applyOps } from '../engine/ops';
 import { imposerLesD100 } from './battleRng.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -57,12 +57,17 @@ const soutienDuGroupe = (groupe: Combatant[], meneur: Combatant, id: string) =>
 
 const issue = (tr: { roll: number; success: boolean; sl: number }) => ({ roll: tr.roll, success: tr.success, sl: tr.sl });
 
+/** La cause de la source d'Avantage de l'aide : la rangée `aide` de `soutien`. CRB 024 l.144 */
+const CAUSE_DE_L_AIDE = 'regles/soutien/aide';
+/** Un Soutien, ses sources lues par leur cause. */
+const lu = ({ avantage, ...s }: SupportDetail) => ({ ...s, ...(avantage ? { avantage: avantage.map((a) => a.cause) } : {}) });
+
 describe('se faire aider au 5e (CRB 024 l.144-148)', () => {
   it('Brokk (Strength 53), aidé par Salundra, inverse 61 en 16 : réussite +4 (l.148)', () => {
     const { best, ligne, tr } = jetDuMeneur([heros('brokk', 53), heros('salundra', 40)], 61);
     expect(best.actor.id).toBe('brokk');
     expect(best.value, 'l’aide ne touche pas la valeur').toBe(53);
-    expect(ligne.sources).toEqual(['aide']);
+    expect(ligne.sources?.map((s) => [s.cause, s.sens])).toEqual([[CAUSE_DE_L_AIDE, 'avantage']]);
     expect(issue(tr)).toEqual({ roll: 16, success: true, sl: 4 });
   });
 
@@ -81,14 +86,14 @@ describe('se faire aider au 5e (CRB 024 l.144-148)', () => {
   it('un Test de Compétence avancée refuse l’aidant sans Advance (l.146)', () => {
     const meneur = heros('meneur', 40, [{ id: AVANCEE, characteristic: 'dexterite', advances: 10 }]);
     expect(soutienDuGroupe([meneur, heros('aidant', 40)], meneur, AVANCEE)).toEqual({ count: 0, bonus: 0, ids: [] });
-    expect(soutienDuGroupe([meneur, heros('aidant', 40, [{ id: AVANCEE, characteristic: 'dexterite', advances: 1 }])], meneur, AVANCEE))
-      .toEqual({ count: 1, bonus: 0, ids: ['aidant'], avantage: true });
+    expect(lu(soutienDuGroupe([meneur, heros('aidant', 40, [{ id: AVANCEE, characteristic: 'dexterite', advances: 1 }])], meneur, AVANCEE)))
+      .toEqual({ count: 1, bonus: 0, ids: ['aidant'], avantage: [CAUSE_DE_L_AIDE] });
   });
 
   it('un Test de Compétence de base accepte l’aidant sans Advance', () => {
     const meneur = heros('meneur', 40, [{ id: DE_BASE, characteristic: 'agilite', advances: 10 }]);
-    expect(soutienDuGroupe([meneur, heros('aidant', 40)], meneur, DE_BASE))
-      .toEqual({ count: 1, bonus: 0, ids: ['aidant'], avantage: true });
+    expect(lu(soutienDuGroupe([meneur, heros('aidant', 40)], meneur, DE_BASE)))
+      .toEqual({ count: 1, bonus: 0, ids: ['aidant'], avantage: [CAUSE_DE_L_AIDE] });
   });
 });
 

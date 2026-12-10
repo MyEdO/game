@@ -189,18 +189,18 @@ describe('combat-tir-dans-la-melee — −20 + tir égaré (LDB 14 l.112-116)', 
     return { shooter, targetEnemy, allyHero };
   }
 
-  it('défaut (true) : la cible Engagée avec un allié → inMelee + ligne −20', () => {
+  it('défaut (true) : la cible Engagée avec un allié → l’allié dans inMelee + ligne −20', () => {
     const { shooter, targetEnemy } = meleeShotSetup();
     const e = attackEnv(banc.getState, shooter, targetEnemy, bow);
-    expect(e.inMelee).toBe(true);
-    expect(ligneDe(e.env, refDeRegle('tir-dans-un-combat-au-corps-a-corps'))?.value).toBe(-20);
+    expect(e.inMelee.map((c) => c.id)).toEqual(['h2']);
+    expect(ligneDe(e.env, refDeRegle('tir-dans-un-combat-au-corps-a-corps'))).toMatchObject({ value: -20 });
   });
 
-  it('désactivée : pas de −20 NI artefact d’aperçu (inMelee reste false)', () => {
+  it('désactivée : pas de −20 NI tir dévié (inMelee vide)', () => {
     reglerLaPartie('combat-tir-dans-la-melee', false);
     const { shooter, targetEnemy } = meleeShotSetup();
     const e = attackEnv(banc.getState, shooter, targetEnemy, bow);
-    expect(e.inMelee).toBe(false); // pas d'artefact d'affichage
+    expect(e.inMelee).toEqual([]);
     expect(ligneDe(e.env, refDeRegle('tir-dans-un-combat-au-corps-a-corps'))).toBeUndefined(); // pas de malus
   });
 });

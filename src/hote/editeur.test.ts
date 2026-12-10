@@ -1,11 +1,17 @@
 /** Le jeu d'un hôte devient le geste d'édition par une seule porte (`gesteDuJeuDeLEdition`, MyEdO/game#6548) : un
  *  bouton qu'aucune zone ne porte se refuse en `validation`, le formulaire qui nomme la scène rend son geste, un
- *  identifiant déjà porté par une autre scène se refuse en `regle`. */
+ *  identifiant déjà porté par une autre scène se refuse en `regle` ; une entité venue d'ailleurs se colle sur la case
+ *  pointée, se refuse en `regle` de sa faute, ou sans case pointée sur la couche, du refus du bouton ; le terrain de
+ *  l'édition se lit sous le catalogue de la session (MyEdO/game#6549). */
 import { describe, expect, it } from 'vitest';
-import { emptyNarratif, emptyScene, ouvrirLEdition } from '../noyau/index';
+import { editer, emptyNarratif, emptyScene, entiteDeLaSelection, ouvrirLEdition, sceneEditee, type SceneEntity } from '../noyau/index';
+import { t } from '../i18n';
 import type { ProjetDEdition } from '../noyau/sceneEditLecture';
 import { ErreurDeGeste } from './partie';
-import { gesteDuJeuDeLEdition } from './editeur';
+import { gesteDuJeuDeLEdition, jouerDansLEdition, terrainDeLEdition } from './editeur';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { decorBoiteDeTest } from '../noyau/monde/sceneCatalogue.testkit';
 
 /** L'édition de la scène `atelier`, à côté de la scène `autre`. */
 const ouverte = () => ouvrirLEdition({ scenes: [emptyScene('atelier', 4, 4), emptyScene('autre', 4, 4)], narratif: emptyNarratif() } as ProjetDEdition, { duDepot: false });
@@ -32,5 +38,38 @@ describe('le geste d’édition du jeu d’un hôte (`gesteDuJeuDeLEdition`, #65
 
   it('identifier la scène d’un identifiant que porte une autre scène se refuse en règle, avec sa raison', () => {
     expect(refus(() => gesteDuJeuDeLEdition(ouverte(), { type: 'identifier', args: ['autre'] }))).toEqual({ categorie: 'regle', message: expect.stringContaining('autre') });
+  });
+
+  describe('une entité venue d’ailleurs à coller (#6549)', () => {
+    const venue: SceneEntity = { id: 'pnj-garde', kind: 'personnage', label: 'Gardé', statblock: { type: 'statblock', label: 'Gardé', char: { M: 4 } }, pos: { x: 0, y: 0 } };
+    /** L'édition ouverte, la case (2, 1) de la couche éditée pointée. */
+    const pointee = () => editer(ouverte(), { geste: 'appui', point: { case: { x: 2, y: 1 }, f: { x: 2, y: 1 } } });
+
+    it('se colle sur la case pointée, sous un id neuf', () => {
+      const s = pointee();
+      expect(gesteDuJeuDeLEdition(s, { edition: { geste: 'coller', entite: venue } })).toEqual({ geste: 'coller', entite: venue });
+      const collee = jouerDansLEdition(s, { edition: { geste: 'coller', entite: venue } });
+      const posee = entiteDeLaSelection(sceneEditee(collee), collee.sel);
+      expect(posee).toMatchObject({ kind: 'personnage', statblock: venue.statblock, label: 'Gardé', pos: { x: 2, y: 1 } });
+      expect(posee?.id).not.toBe(venue.id);
+    });
+
+    it('fautive, se refuse en règle de sa faute', () => {
+      expect(refus(() => gesteDuJeuDeLEdition(pointee(), { edition: { geste: 'coller', entite: { ...venue, creature: { id: 'creature-absente' } } } })))
+        .toEqual({ categorie: 'regle', message: expect.stringContaining('creature') });
+    });
+
+    it('sans case pointée sur la couche, se refuse en règle du refus du bouton', () => {
+      expect(refus(() => gesteDuJeuDeLEdition(ouverte(), { edition: { geste: 'coller', entite: venue } })))
+        .toEqual({ categorie: 'regle', message: t('ecran.editeur.coller.horsCouche') });
+    });
+  });
+
+  it('le terrain de l’édition se lit sous le catalogue de la session (#6549)', () => {
+    const cat = catalogueDeTest({ ...livreDe(catalogueAvec({})), 'props.json': [decorBoiteDeTest('abreuvoir', 1, 1, 3)] });
+    const scene = { ...emptyScene('atelier', 4, 4, cat), entities: [{ id: 'caisse', kind: 'prop' as const, pos: { x: 1, y: 1 }, decor: { id: 'abreuvoir' } }] };
+    const s = ouvrirLEdition({ scenes: [scene], narratif: emptyNarratif() } as ProjetDEdition, { duDepot: false }, cat);
+    const caisse = terrainDeLEdition(s).decors.find((d) => d.id === 'caisse')!;
+    expect(Math.max(...caisse.faces!.flatMap((f) => f.sommets.map(([, , h]) => h))), 'la boîte de 3 m du catalogue de la session').toBe(3);
   });
 });

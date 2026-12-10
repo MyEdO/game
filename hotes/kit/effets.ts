@@ -1840,6 +1840,8 @@ export interface CalqueDEffets {
   figer(ms: number): void;
   /** Le temps des effets va `vitesse` fois plus vite. */
   vitesse: number;
+  /** Les pixels de la toile par unité de la boîte : posée, la toile se refait à cette finesse et s'y repeint. */
+  finesse: number;
 }
 
 /**
@@ -1904,6 +1906,15 @@ export function calqueDEffets(hote: HTMLElement, { x, y, largeur, hauteur }: Boi
     set vitesse(v) {
       if (boucle) avancer();
       vitesse = v;
+    },
+    get finesse() {
+      return finesse;
+    },
+    set finesse(f) {
+      finesse = f;
+      toile.width = Math.ceil(largeur * f);
+      toile.height = Math.ceil(hauteur * f);
+      if (!boucle && actifs.length) image();
     },
     poser(dessin, enBoucle = false) {
       const reduit = mouvementReduit();

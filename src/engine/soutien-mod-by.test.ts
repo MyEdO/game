@@ -4,7 +4,7 @@
  */
 import { describe, it, expect, expectTypeOf } from 'vitest';
 import { soutienMod } from './skills';
-import { RULE_REF } from './ruleRefs';
+import { refDeRegle } from './reglesChiffrees';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -15,9 +15,8 @@ const SUP = { count: 2, bonus: 20, ids: ['h2', 'h3'] };
 
 describe('soutienMod — règle + provenance', () => {
   it('pointe l’entrée `regles/soutien` (la règle DÉPENSÉE, pas une caractéristique)', () => {
-    expect(soutienMod(SUP, cat)!.ref).toEqual(RULE_REF.soutien);
-    expect(RULE_REF.soutien).toEqual({ category: 'regles', id: 'soutien' });
-  });
+    expect(soutienMod(SUP, cat)!.ref).toEqual(refDeRegle('soutien'));
+      });
 
   it('`by` porte UN item par soutien, en IDENTITÉ SEULE — le moteur reste pur', () => {
     // AUCUN résolveur de nom en paramètre : le passer de site en site s'oublie, et l'écran affiche

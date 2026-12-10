@@ -41,6 +41,7 @@ const COMPETENCE = idDeFixture('skill', 'fixture-competence-5650');
 const feuille = (ops: readonly unknown[]) => ({ type: 'ops', ops });
 const effet = (ops: readonly unknown[]) => ({ kind: 'effet', effet: feuille(ops) });
 const reussite = (ops: readonly unknown[]) => ({ kind: 'test', test: { skill: { id: COMPETENCE }, difficulty: 'intermediaire' }, reussite: effet(ops), echec: effet([]) });
+const relance = (id: string) => ({ op: 'rollTable', table: { id } });
 const table = (id: string, rangees: readonly object[]) => ({ id, type: 'tables', kind: 'tiree', label: id, source: SOURCE, die: { n: 1, sides: 10 }, entries: rangees });
 
 const CAT = catalogueAvec({
@@ -50,6 +51,9 @@ const CAT = catalogueAvec({
     table('fixture-table-jouee', [{ min: 1, max: 10, ops: [{ op: 'heal', amount: 1 }] }]),
     table('fixture-table-du-monde', [{ min: 1, max: 10, ops: [{ op: 'px', amount: 10 }] }]),
     table('fixture-table-a-consequence', [{ min: 1, max: 10, ops: [], consequence: effet([{ op: 'heal', amount: 1 }]) }]),
+    table('fixture-table-relancee', [{ min: 1, max: 5, ops: [{ op: 'heal', amount: 1 }] }, { min: 6, max: 10, ops: [relance('fixture-table-relancee')] }]),
+    table('fixture-table-sans-fin', [{ min: 1, max: 10, ops: [relance('fixture-table-sans-fin-bis')] }]),
+    table('fixture-table-sans-fin-bis', [{ min: 1, max: 5, ops: [relance('fixture-table-sans-fin')] }, { min: 6, max: 10, ops: [relance('fixture-table-sans-fin-bis')] }]),
   ],
 } as never);
 
@@ -141,5 +145,21 @@ describe('#5650 — `rollTable` ne vise qu’une table dont il joue toutes les r
 
   it.each(['fixture-table-du-monde', 'fixture-table-a-consequence'])('%s : refusée à sa référence', (id) => {
     expect(refus(id)).toContain(REFUS);
+  });
+});
+
+describe('#6551 — `rollTable` ne vise qu’une table dont le tirage finit', () => {
+  const refus = (id: string) => {
+    const r = parserSousCatalogue(gameOpSchema, relance(id), CAT);
+    return r.success ? [] : r.error.issues.map((i) => `${i.path.join('.')} ${i.message}`);
+  };
+  const SANS_FIN = 'table.id GameOp « rollTable » : « rollTable » renvoie à une table dont aucune rangée n’arrête les renvois : le tirage ne finirait pas.';
+
+  it('une table dont une rangée relance la table elle-même finit par son autre rangée', () => {
+    expect(refus('fixture-table-relancee')).toEqual([]);
+  });
+
+  it.each(['fixture-table-sans-fin', 'fixture-table-sans-fin-bis'])('%s : chaque rangée renvoie dans le cercle, refusée à sa référence', (id) => {
+    expect(refus(id)).toContain(SANS_FIN);
   });
 });

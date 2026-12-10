@@ -3,19 +3,13 @@
 // page, sa feuille (celle du kit dans une page, `page.css`, puis celle des plateaux), et `paquets.json`, les paquets de
 // projet lus sur disque (`lireLesPaquets`). #6458
 // Usage : node hotes/pions/plateaux/construire.mjs
-import { globSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { lireProjetLivre } from '../../../scripts/source/projetLivre.mjs';
+import { lireLesPaquets } from '../../../scripts/source/projetLivre.mjs';
 import { construireUnePage } from '../../../scripts/web/construire-une-page.mjs';
 
 const ici = dirname(fileURLToPath(import.meta.url));
-const PROJETS = join(ici, '../../../projets');
-
-/** Les paquets de projet `projets/<projet>/<x>-projet.json`, chacun sous son chemin relatif à `projets/`, triés.
- *  @returns {import('../../../src/hote/plateauxDesProjets').PaquetLu[]} */
-export const lireLesPaquets = () => globSync('*/*-projet.json', { cwd: PROJETS }).map((f) => f.replaceAll('\\', '/')).sort()
-  .map((fichier) => ({ fichier, paquet: /** @type {import('../../../src/hote/plateauxDesProjets').PaquetLu['paquet']} */ (lireProjetLivre(fichier)) }));
 
 if (import.meta.main) {
   const sortie = join(ici, '../../../dist/plateaux');

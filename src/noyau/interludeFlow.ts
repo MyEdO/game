@@ -366,7 +366,7 @@ function appliquerLExpedition(get: Get, set: Set, step: CascadeStep, hero: Comba
   const mise = garanti(step.table.mod, step.id, 'mise de l’expédition');
   const rangee = garanti(findEffectTableById(step.table.tableId, get().catalogue).entries.find((r) => r.id === tire.id), tire.id, 'rangée d’expédition');
   const { ops } = lierLesTirages({ mise: { tire: 'mise', de: mise }, ops: rangee.ops }, () => mise);
-  return jouerLaRangee(get, set, { ...rangee, ops }, [hero]);
+  return jouerLaRangee(get, set, { ...rangee, ops }, [hero], 'chaqueHeros');
 }
 
 /** Étape de la suite d'un Événement d'Entreprise (`Entreprise.suites`) : la rangée `rangee` jouée pour `hero` à son
@@ -503,7 +503,7 @@ function jouerLesSejours(get: Get, set: Set): EntreeDuJournal[] {
     return sejour && (!sejour.when || evalCondition(sejour.when, ctx, cat)) ? [{ label: sv.label ?? sorte?.label, ops }] : [];
   });
   const heros = get().party.filter((h) => !h.dead && get().interlude?.perHero[h.id]);
-  return dus.flatMap((rangee) => jouerLaRangee(get, set, rangee, heros));
+  return dus.flatMap((rangee) => jouerLaRangee(get, set, rangee, heros, 'chaqueHeros'));
 }
 
 /** DÉNOUEMENT d'un Événement pour UN héros, appelé par l'applier de son étape. Le dé et la table de l'étape sont
@@ -522,7 +522,7 @@ function finishInterludeEvent(get: Get, set: Set, hero: Combatant, evenement: { 
   set({ interlude: { ...itl, ...(inverse ? { inversion: hero.id } : {}) }, party: [...get().party] });
   const ref = entrepriseDuHeros(get(), hero.id);
   const suites = (ref ? entrepriseDe(get(), ref)?.suites ?? [] : []).filter((x) => 'apres' in x && x.apres === evenement.tableId);
-  const rangee = jouerLaRangee(get, set, ev, [hero]);
+  const rangee = jouerLaRangee(get, set, ev, [hero], 'chaqueHeros');
   for (const x of suites) pushStep(set, etapeDeLaSuite(hero, x.rangee), INTERLUDE_PURPOSE);
   pousserLeHerosSuivant(get, set, hero);
   return [...lines.map((x) => ligneDeTexte(x)), ...rangee];
@@ -554,7 +554,7 @@ function finishRegionalEvent(get: Get, set: Set, roll: number): Applique {
   const heros = get().party.filter((h) => !h.dead && regional.heros.includes(h.id));
   return [
     entreeDeDonnee({ category: 'effectTableRows', id: ev.id }, { nature: 'evenementRegional', jet: roll, libelle: dataLabel(ev.label) }),
-    ...jouerLaRangee(get, set, ev, heros),
+    ...jouerLaRangee(get, set, ev, heros, 'chaqueHeros'),
   ];
 }
 
@@ -1703,7 +1703,7 @@ function terminerLInterludeApresLeRepos(get: Get, set: Set, suite: SuiteDuReposD
     const impayes = get().entreprises[entreprise]?.dette?.impayes;
     if (!h || h.dead || impayes === undefined) continue;
     const rangee = findTableEntry(findEffectTableById(TABLE_DES_IMPAYES, get().catalogue).entries, impayes);
-    for (const l of jouerLaRangee(get, set, rangee, [h])) get().ecrireAuJournal(l);
+    for (const l of jouerLaRangee(get, set, rangee, [h], 'chaqueHeros')) get().ecrireAuJournal(l);
   }
   // Burdens of Power : le Test de gain de qui n'a pas pris les Revenus au dernier Niveau de sa carrière. CRB 048 l.19
   const etapes = suite.testsDeGain.flatMap((id) => {
@@ -1899,7 +1899,7 @@ export const TABLES = {
       const id = step.meta?.rangeeDeSuite;
       if (!hero || typeof id !== 'string') return;
       const { rangee } = garanti(rangeesNommees(get().catalogue).find((r) => r.rangee.id === id), id, 'rangée de la suite');
-      return { applique: jouerLaRangee(get, set, rangee, [hero]) };
+      return { applique: jouerLaRangee(get, set, rangee, [hero], 'chaqueHeros') };
     },
     /** La LIGNE tirée résout l'Événement du héros de l'étape, sauf si l'inversion de son jet lui est offerte : le choix
      *  d'inverser la suit (`inversionDEvenement`). Lustria 86 l.100 */

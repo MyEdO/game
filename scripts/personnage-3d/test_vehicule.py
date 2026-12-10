@@ -330,13 +330,18 @@ def navires_a_ponts():
 
 
 class Navires(unittest.TestCase):
-    """Chaque navire à ponts (`ponts` de sa fiche) : toute case de ses ponts s'atteint, l'emprise libre que son modèle
-    publié laisse à chaque case (`cases` de son manifeste) tient un occupant debout, et sa coque bâtie est close
-    (`closes`)."""
+    """Chaque navire à ponts (`ponts` de sa fiche) : toute case de ses ponts s'atteint ; et chaque navire à ponts qui a
+    son modèle (`vehicule/<id>/`) : l'emprise libre que son modèle publié laisse à chaque case (`cases` de son
+    manifeste) tient un occupant debout, et sa coque bâtie est close (`closes`)."""
 
     def navires(self):
         sortie = navires_a_ponts()
         self.assertTrue(sortie, 'aucun navire à ponts')
+        return sortie
+
+    def navires_modeles(self):
+        sortie = [f for f in self.navires() if f['id'] in set(modeles('vehicule'))]
+        self.assertTrue(sortie, 'aucun navire à ponts modélisé')
         return sortie
 
     def test_toute_case_des_ponts_s_atteint(self):
@@ -346,14 +351,14 @@ class Navires(unittest.TestCase):
                 self.assertEqual(sorted(set(P['cases']) - atteintes(P, min(P['cases']))), [])
 
     def test_l_emprise_libre_de_chaque_case_tient_un_occupant_debout(self):
-        for fiche in self.navires():
+        for fiche in self.navires_modeles():
             with self.subTest(navire=fiche['id']):
                 publie = MODELES / f'vehicule--{fiche["id"]}.manifeste.json'
                 emprises = json.loads(publie.read_text(encoding='utf-8')).get('cases', {})
                 self.assertEqual({k: e for k, e in emprises.items() if min(e[2] - e[0], e[3] - e[1]) < CARRURE}, {})
 
     def test_la_coque_de_chaque_navire_est_close(self):
-        for fiche in self.navires():
+        for fiche in self.navires_modeles():
             for famille, mesures in closes(*batir(fiche)).items():
                 with self.subTest(navire=fiche['id'], famille=famille):
                     self.assertTrue(mesures, f'{famille} : rien de mesuré')

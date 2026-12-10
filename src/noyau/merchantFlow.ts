@@ -1325,7 +1325,7 @@ export function ouvrirMarchandage(get: Get, set: Set, contrepartie: Contrepartie
     ...(c.kind === 'marchand' ? { mode: c.mode } : { routeId: c.routeId, vehicule: c.vehicule, depuis: c.depuis }),
     opposed: oppositionDuMarchand(rollMerchantOpposition(opposant.valeur, battleRng()), opposant.label),
   };
-  ouvrirLEtape(get, set, etapeDeMarchandage(s, negociateurs, MERCHANT_BARGAIN_KIND, titre, combatStakeRef(MERCHANT_BARGAIN_KIND, undefined, cat), meta, cat), titre);
+  ouvrirLEtape(get, set, etapeDeMarchandage(s, negociateurs, MERCHANT_BARGAIN_KIND, titre, combatStakeRef(MERCHANT_BARGAIN_KIND, undefined, cat), meta, {}, cat), titre);
 }
 
 /**
@@ -1371,14 +1371,23 @@ export function prixDuMarchandage(s: Jeu, step: CascadeStep, cat: Catalogue = ca
 }
 
 /** L'application du Marchandage jeté `step` : son issue figée sur sa contrepartie, les prix de la visite du marchand et
- *  sa méfiance, ou le billet (`marchandagesDeBillet`, EDO 01 l.142), et ce que `prixDuMarchandage` écrit. LDB 59 l.43 */
+ *  sa méfiance, ou le billet (`marchandagesDeBillet`, EDO 01 l.142), et ce que `prixDuMarchandage` écrit. « Refuser le
+ *  marché » (`step.chosen`) consomme le Marchandage : le billet garde son prix sans rabais, l'échoppe refuse le marché
+ *  de ce côté (`refuserLeMarche`). LDB 59 l.43 ; CRB 028 l.182 */
 function acquitterLeMarchandage(get: Get, set: Set, step: CascadeStep): Applique {
   const { issue, mefiance, applique } = prixDuMarchandage(get(), step, get().catalogue);
   const meta = step.meta ?? {};
-  set((s) => (meta.routeId !== undefined
-    ? { marchandagesDeBillet: { ...s.marchandagesDeBillet, [cleDeBillet(String(meta.routeId), String(meta.vehicule), String(meta.depuis))]: issue } }
-    : { merchant: s.merchant ? { ...s.merchant, ...(meta.mode === 'vente' ? { bargainSell: issue } : { bargainBuy: issue }), soured: s.merchant.soured || mefiance } : s.merchant }));
-  return applique;
+  const refuse = step.chosen === 'refuser';
+  if (meta.routeId !== undefined) {
+    const cle = cleDeBillet(String(meta.routeId), String(meta.vehicule), String(meta.depuis));
+    set((s) => ({ marchandagesDeBillet: { ...s.marchandagesDeBillet, [cle]: refuse ? issueDuMarchandage(null, false) : issue } }));
+    return refuse ? [] : applique;
+  }
+  const mode: ModeDeMarche = meta.mode === 'vente' ? 'vente' : 'achat';
+  set((s) => ({ merchant: s.merchant ? { ...s.merchant, ...(mode === 'vente' ? { bargainSell: issue } : { bargainBuy: issue }), soured: s.merchant.soured || mefiance } : s.merchant }));
+  if (!refuse) return applique;
+  refuserLeMarche(get, set, mode);
+  return applique.filter((e) => 'sorte' in e && e.sorte === 'mefiance');
 }
 
 /** Talent « Détection d'artefact », id stable — LDB 10 l.336. */

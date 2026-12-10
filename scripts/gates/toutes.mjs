@@ -680,12 +680,18 @@ export const ECRIT_LU = {
     ecrit: [],
     ecritFerme: {
       'dist/atelier-pnj/':
-        'la page de l’Atelier des PNJ et ses feuilles sous la sortie ignorée par git, qu’aucune gate ne lit',
+        'la page de l’Atelier des PNJ, ses feuilles et `paquets.json` sous la sortie ignorée par git, qu’aucune gate ne lit',
     },
-    ...lectureDesZones(['atelier-pnj'], ['tsconfig.json', 'package.json', 'scripts/web/']),
-    raison:
+    ...lectureDesZones(['atelier-pnj'], ['projets/', 'scripts/', 'Source/', 'tsconfig.json', 'package.json']),
+    raison: RETRAIT_WORKTREE_FERME +
       'vite (scripts/web/construire-une-page.mjs, lu par projets/atelier-pnj/construire.mjs, #5582, #5705) empaquette la façade du noyau de l’Atelier des PNJ (`atelier.ts`) et sa page, ' +
-      'qui tirent les zones du dépôt, et recopie la page et ses feuilles sous dist/atelier-pnj/ (`ecritFerme`)',
+      'qui tirent les zones du dépôt, et recopie la page et ses feuilles sous dist/atelier-pnj/ (`ecritFerme`) ; ' +
+      '`lireLesPaquets` (scripts/source/projetLivre.mjs, #6549) liste projets/ entier par la porte de tous les projets ' +
+      '(`listerProjetsLivres`), lit chaque paquet direct `projets/<projet>/<x>-projet.json` et le matérialise ' +
+      '(`materialiserLeDocument`) : LIT Source/ par sa porte (scripts/source/porteDuSource.mjs) pour une adresse de prose ' +
+      'qu’un paquet porte ; `writeFileSync` y pose `paquets.json` sous dist/atelier-pnj/ (`ecritFerme`). ' +
+      'protectionWorktree.mjs est atteint par porteDuSource.mjs → scripts/raw/_lib.mjs → gitPorte.mjs ; ' +
+      'sonde strace 2026-12-09 : aucun git lancé, aucune écriture hors de dist/atelier-pnj/, `git status --porcelain --ignored` identique avant et après',
   },
   'ubersreik:construire': {
     ecrit: [],

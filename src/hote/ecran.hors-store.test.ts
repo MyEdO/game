@@ -13,10 +13,13 @@ import { choixPiegeLame, finishVictory } from '../noyau/combatFlow';
 import { choiceStep } from '../noyau/rollSeam';
 import { estUneCle, t } from '../i18n';
 import type { Bouton, Entite } from './elements';
-import { ouvrirLeBanc } from '../noyau/banc.testkit';
+import { catalogueDuJeu5e, ouvrirLeBanc } from '../noyau/banc.testkit';
 import { contenu as contenuDuCommun } from '../scenes/fixtures/contenuDuCommun';
 import { avanceEtapeCascade } from '../noyau/cascade.testkit';
-import { auContact, heroDuDuel } from '../noyau/combatDeTest.testkit';
+import { auContact, combatReduit, heroDuDuel, reluDans } from '../noyau/combatDeTest.testkit';
+import { setEngaged } from '../engine/engagement';
+import { applyOps } from '../engine/ops';
+import { desDuTest } from '../engine/dice.testkit';
 import { buildSeaPlan } from '../noyau/seaVoyageFlow';
 import type { CampaignVessel } from '../noyau/etat';
 import { resetSceneRegistry } from '../noyau/monde/registreDesScenes';
@@ -530,5 +533,40 @@ describe('la fiche à l’écran compose ses données (`fiche.porteur`, `fiche.o
     } finally {
       partie.fermer();
     }
+  });
+});
+
+describe('les sources d’Avantage dans l’écran de jet (CRB 024 l.50-54)', () => {
+  it('l’attaque de Corps à corps contre un adversaire battu montre la source et son sens, avant et après le jet (CRB 021 l.63)', () => {
+    const banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e() });
+    const jouer = banc.getState;
+    jouer().ensemencerLeTirage(3);
+    const { H: [H], E: [E] } = combatReduit(banc, testScene(), [heroDuDuel()], 1);
+    setEngaged(reluDans(jouer, H), reluDans(jouer, E));
+    const b = jouer().battle!;
+    banc.setState({ battle: { ...b, order: [H.id, E.id], baseOrder: [H.id, E.id], turn: 0 } });
+    applyOps(reluDans(jouer, E), [{ op: 'effetDurable', effet: 'battue', jusquALaFinDuProchainTour: true }], { auteurId: H.id, idNeuf: idsDeTest, rng: desDuTest, label: 'Battement' });
+    jouer().cliquerLaCase(reluDans(jouer, E).pos!, E.id, { confirm: true });
+    const battue = { type: 'puce', libelle: t('ecran.jet.battue'), valeur: t('ecran.jet.avantage') };
+    const zones = () => zonesDeLEcran(jouer(), projeter(jouer(), 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(jouer()), null, null, []);
+    const jet = () => zones()['fenetre.corps'].filter((e) => e.type === 'jet').find((e) => e.id === 'jet');
+    expect(jet()).toMatchObject({ resultat: null, modificateurs: expect.arrayContaining([expect.objectContaining(battue)]) });
+    jouer().jetLancer('attaque');
+    expect(jet()).toMatchObject({ resultat: expect.any(String), modificateurs: expect.arrayContaining([expect.objectContaining(battue)]) });
+  });
+});
+
+describe('les sources de Désavantage dans l’écran de jet (CRB 024 l.50-54)', () => {
+  it('le Désengagement en Surnombre montre la source et son sens après le jet (CRB 035 l.49)', () => {
+    const banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e() });
+    const jouer = banc.getState;
+    const { H: [H], E } = combatReduit(banc, testScene(), [heroDuDuel()], 2);
+    reluDans(jouer, H).engagedWith = E.map((e) => e.id);
+    for (const e of E) reluDans(jouer, e).engagedWith = [H.id];
+    jouer().rompreLEngagement();
+    jouer().jetLancer('desengagement');
+    const zones = zonesDeLEcran(jouer(), projeter(jouer(), 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(jouer()), null, null, []);
+    const jets = zones['fenetre.corps'].filter((e) => e.type === 'jet');
+    expect(jets.flatMap((j) => j.modificateurs ?? [])).toEqual(expect.arrayContaining([expect.objectContaining({ type: 'puce', libelle: 'En surnombre', valeur: t('ecran.jet.desavantage') })]));
   });
 });

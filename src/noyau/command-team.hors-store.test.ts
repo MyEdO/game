@@ -161,8 +161,7 @@ describe('(D) Substitution — l’équipe tire au score de Projectiles du comma
     const weapon = chief.weapons.find((w) => w.uid === posteUid)!;
     const { env } = attackEnv(mkGet(groundScene(), all), chief, foe, weapon);
     const tc = ligneDe(env, RULE_REF['commandant-d-equipe']);
-    expect(tc).toBeTruthy();
-    expect(tc!.value).toBe(45); // combatValue(commander)=75 − combatValue(chief)=30
+    expect(tc).toMatchObject({ value: 45 }); // combatValue(commander)=75 − combatValue(chief)=30
   });
 
   it('aperçu == résolution : le score effectif du tir reflète le commandant (cohérence)', () => {

@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { scenario } from '../../scenes/test-scenarios/19-grimpant';
 import { runEnemyAI } from '../../noyau/combatFlow';
+import { donnerUnTourNeuf } from '../combatDeTest.testkit';
 import { texteDe } from '../../engine/journal.testkit';
 
 const CAT = catalogueDuBanc();
@@ -38,7 +39,7 @@ function toursJusquAuPlateau(id: string): void {
     const b = banc.getState().battle!;
     const sp = b.combatants.find((c) => c.id === id)!;
     if (!sp.pos || sp.pos.y <= 2) break; // déjà sur le plateau
-    banc.setState({ battle: { ...b, round: b.round + round, turn: b.order.indexOf(id), acted: false, action: null, movementUsed: 0, fearGate: null } });
+    donnerUnTourNeuf(banc, id, { round: b.round + round, fearGate: null });
     runEnemyAI(banc.getState, banc.setState, id);
     banc.reprendreLesEnAttente();
     joues++;

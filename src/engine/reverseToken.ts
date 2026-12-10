@@ -22,9 +22,9 @@
  * succès ») et annoncée est celle de la RANGÉE du flux (`EvaluationDeRangee` : ré-opposition, +DR), la
  * même que celle qu'elle écrit.
  */
-import type { ActiveEffect, CharKey, Combatant, ContexteDeTest, JetonDInversion, ReverseQuery } from './types';
+import type { ActiveEffect, CharKey, Combatant, ContexteDeTest, JetonDInversion, ReverseQuery, SensDuJeton } from './types';
 import { refCouvre } from '../data/schemas/grammaire/ref';
-import { bumpSL, evaluateTest, reverseRoll, type Cible, type TestResult } from './tests';
+import { bumpSL, evaluateTest, moduleParLeSolde, reverseRoll, type Cible, type TestResult } from './tests';
 import { getTestPolicy, type TestPolicy } from './testPolicy';
 import { talentReverseFailed } from './combatFeatures/dispatch';
 import { isColdBlooded } from './traits/dispatch';
@@ -162,29 +162,22 @@ export function applyReverse(c: Combatant, q: ReverseQuery, roll: number, cible:
   return inv.tr;
 }
 
-/** Rang d'une issue : la réussite d'abord, puis le DR. */
-const rangDeLIssue = (r: { success: boolean; sl: number }): number => (r.success ? 1000 : 0) + r.sl;
-
-/** Ce que l'Avantage et le Désavantage de `c` font du d100 `roll` de son Test `q` contre `cible` : le dé, inversé quand
- *  l'Avantage améliore l'issue ou quand le Désavantage l'empire ; le DR des sources nettes après la première (+1 chacune
- *  d'Avantage, −1 de Désavantage) ; et les jetons à usage unique de la polarité nette, consommés seulement s'ils ont
- *  changé l'issue. Avantage et Désavantage s'annulent source pour source ; `null` quand rien ne change. Les sources sont
- *  les jetons à `sens` (`JetonDInversion`), le Momentum du porteur à un Test de Corps à corps (`momentumAuCorpsACorps`)
- *  et celles que porte la cible (`Cible.sources`), seules comptées sans porteur résolu (`c` à `null`) ; un porteur distrait
+/** Ce que l'Avantage et le Désavantage de `c` font du d100 `roll` de son Test `q` contre `cible` (`moduleParLeSolde`),
+ *  le solde net qui l'a décidé (`solde`), et les jetons à usage unique de la polarité nette, consommés seulement s'ils ont
+ *  changé l'issue. Avantage et Désavantage s'annulent source pour source ; `null` sans solde. Les sources sont les jetons
+ *  à `sens` (`JetonDInversion`), le Momentum du porteur à un Test de Corps à corps (`momentumAuCorpsACorps`) et celles
+ *  que porte la cible (`Cible.sources`), seules comptées sans porteur résolu (`c` à `null`) ; un porteur distrait
  *  (`estDistrait`) n'en compte aucune d'Avantage. CRB 024 l.50-54, l.144 ; CRB 037 l.13 ; CRB 021 l.199 */
-export function avantageDuTest(c: Combatant | null, q: ReverseQuery, roll: number, cible: Cible, cat: Catalogue = catalogueDuProcessus()): { roll: number; dr: number; consommes: ActiveEffect[] } | null {
+export function avantageDuTest(c: Combatant | null, q: ReverseQuery, roll: number, cible: Cible, cat: Catalogue = catalogueDuProcessus()): { roll: number; dr: number; solde: number; consommes: ActiveEffect[] } | null {
   const sources = c ? (c.activeEffects ?? []).filter((e) => e.reverseToken?.sens && tokenMatches(c, e.reverseToken, q, cat)) : [];
   const pour = sources.filter((e) => e.reverseToken!.sens === 'avantage');
   const contre = sources.filter((e) => e.reverseToken!.sens === 'desavantage');
   const momentum = c && regleDElanJoue('momentumAuCorpsACorps', cat) && q.skill?.id === weaponSkillId('melee') && elanDe(c) > 0 ? 1 : 0;
   const distrait = !!c && estDistrait(c);
-  const net = (distrait ? 0 : pour.length + momentum + cible.sources.length) - contre.length;
+  const deLaCible = (sens: SensDuJeton) => cible.sources.filter((s) => s.sens === sens).length;
+  const net = (distrait ? 0 : pour.length + momentum + deLaCible('avantage')) - contre.length - deLaCible('desavantage');
   if (!net) return null;
-  const policy = getTestPolicy(cat);
-  const actuel = rangDeLIssue(evaluateTest(roll, cible, undefined, policy));
-  const inverse = rangDeLIssue(evaluateTest(reverseRoll(roll), cible, undefined, policy));
-  const inversion = net > 0 ? inverse > actuel : inverse < actuel;
-  const dr = net > 0 ? net - 1 : net + 1;
-  if (!inversion && !dr) return null;
-  return { roll: inversion ? reverseRoll(roll) : roll, dr, consommes: (net > 0 ? pour : contre).filter((e) => !e.reverseToken!.illimite) };
+  const m = moduleParLeSolde(roll, cible, net, getTestPolicy(cat));
+  const change = m.roll !== roll || m.dr !== 0;
+  return { ...m, solde: net, consommes: change ? (net > 0 ? pour : contre).filter((e) => !e.reverseToken!.illimite) : [] };
 }

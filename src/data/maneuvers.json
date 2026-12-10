@@ -69,12 +69,12 @@
                 "kind": "compare",
                 "subject": {
                   "who": "target",
-                  "field": "size"
+                  "field": "cranDeTaille"
                 },
                 "op": "<",
                 "value": {
                   "who": "caster",
-                  "field": "size"
+                  "field": "cranDeTaille"
                 }
               }
             ]

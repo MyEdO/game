@@ -34,7 +34,7 @@ const SEXES = [['M', 'homme'], ['F', 'femme']] as const;
 
 /** Le pion de l'entité de scène `ent`, un personnage sans case. */
 const pion = (id: string, libelle: string, ent: Omit<SceneEntity, 'id' | 'kind' | 'pos'>, cat: Catalogue): PionDeLaGalerie =>
-  ({ id, libelle, apparence: apparenceDuCombattant(ficheDEntite({ id: `galerie-${id}`, kind: 'personnage', pos: { x: 0, y: 0 }, ...ent }, () => undefined, undefined, cat)) });
+  ({ id, libelle, apparence: apparenceDuCombattant(ficheDEntite({ id: `galerie-${id}`, kind: 'personnage', pos: { x: 0, y: 0 }, ...ent }, () => undefined, undefined, cat), cat) });
 
 /** `entrees` groupées par la clé que `cle` leur donne, dans l'ordre de leur première apparition. */
 function grouper<T>(entrees: readonly T[], cle: (e: T) => string): [string, T[]][] {
@@ -98,5 +98,5 @@ export interface DecorDeLaGalerie {
 /** Chaque décor du catalogue, seul sur une arène d'une case (`terrainDeLaScene`). */
 export const decorsDeLaGalerie = (cat: Catalogue = catalogueDu({})): DecorDeLaGalerie[] => collectionDuCatalogue('props', cat).map((p) => {
   const base = arena({ id: `galerie-${p.id}`, label: p.label, w: 1, h: 1 }, cat);
-  return { id: p.id, libelle: p.label, terrain: terrainDeLaScene({ ...base, entities: [...base.entities, { id: 'decor', kind: 'prop', decor: { id: p.id }, pos: { x: 0, y: 0 } }] }) };
+  return { id: p.id, libelle: p.label, terrain: terrainDeLaScene({ ...base, entities: [...base.entities, { id: 'decor', kind: 'prop', decor: { id: p.id }, pos: { x: 0, y: 0 } }] }, cat) };
 });

@@ -1221,7 +1221,7 @@ export const TABLES = {
       const bete = step.meta?.beteLiee;
       if (!proprietaire || !rangee || bete === undefined) return;
       const ev = garanti(findEffectTableById(ANIMAL_NEGLIGE_SUITE, get().catalogue).entries.find((r) => r.id === rangee), rangee, 'rangée des suites de la négligence');
-      return { applique: jouerLaRangee(get, set, ev, [proprietaire], bete) };
+      return { applique: jouerLaRangee(get, set, ev, [proprietaire], 'chaqueHeros', bete) };
     },
     // AA 09 l.13, l.15
     'soin-des-animaux': bandeDeNuit((get, _set, band, row) => {

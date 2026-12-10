@@ -5,7 +5,7 @@
  */
 import { z } from 'zod';
 import { CATEGORY_DATASET_DERIVE, DATASET_FICHIER_DERIVE, DATASET_SUITE_DERIVE, OBJECT_CATEGORY_DERIVE } from '../exposition-derivee';
-import { cheminLisible, lieuDe, noeudsDesEntrees, schemaForFile, validateDocument } from '../validate';
+import { cheminLisible, fauteLisible, lieuDe, noeudsDesEntrees, schemaForFile, validateDocument } from '../validate';
 import { DATASET_DE_LA_CATEGORIE, DATASET_DE_L_ESPACE, type CleDeDataset } from '../_cles-de-dataset.generated';
 import { cleNichee, pasDeLaSuite, suiteAvecPas, suivreLeChemin, type PasResolu } from '../grammaire/cle-d-espace';
 import { elementDeLaListe } from '../grammaire/collection-cle';
@@ -109,7 +109,7 @@ function refsDOpAChoisir(dataset: CleDeDataset, entree: Entry, cat: Catalogue): 
       const saisie = auChemin(valeur, faute.chemin);
       if (saisie != null && saisie !== '') continue;
       if (estId(faute.chemin) || (saisie == null && estId([...faute.chemin, 'id']))) {
-        erreurs.set(JSON.stringify([...chemin, ...faute.chemin]), `${cheminLisible(faute.lieu)} : ${faute.message}`);
+        erreurs.set(JSON.stringify([...chemin, ...faute.chemin]), fauteLisible(faute));
       }
     }
   });

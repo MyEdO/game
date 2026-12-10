@@ -15,10 +15,11 @@ import {
   type ChapitreParse, type CodeErreur, type DescRef, type ErreurResolution, type Fragment, type Section, type TableDeSection,
 } from '../../data/schemas/source/decoupe';
 import { estAdresseDeProse } from '../../data/schemas/grammaire/valeurs';
-import { coDescendre, noeudsAuChemin, ouverts, type PointDuChemin } from '../../data/schemas/grammaire/descente';
+import { estConteneur, noeudsAuChemin, ouverts, pasDeDonnee, type PointDuChemin } from '../../data/schemas/grammaire/descente';
 import { coupeAuMot } from '../../lib/coupeAuMot.mjs';
-import { jsonCanonique } from '../../lib/jsonCanonique.mjs';
+import { jsonCanonique, memeJsonCanonique } from '../../lib/jsonCanonique.mjs';
 import { auChemin, estObjet } from '../../lib/objet.mjs';
+import { memoByRefDeps } from '../monde/sceneMemo';
 import type { ChoixDuContexte } from '../codex/editFields';
 import type { Segment } from './formulaire';
 import { t } from '../../i18n';
@@ -112,16 +113,33 @@ export function chapitreDeLAdresse(source: SourceDeLEdition, adresse: Pick<DescR
 /** Une adresse de prose d'une donnée, à son chemin. */
 export interface AdresseAuChemin { chemin: readonly Segment[]; adresse: DescRef }
 
-/** Les adresses de prose de la donnée `donnee` de schéma `schema`, chacune à son chemin : les objets dont le nœud est
- *  une adresse (`estAdresseDeProse`), par la co-descente (`coDescendre`). */
-export function adressesDe(schema: unknown, donnee: unknown): AdresseAuChemin[] {
-  const adresses: AdresseAuChemin[] = [];
-  coDescendre(schema, donnee, (p) => {
-    if (!estObjet(p.valeur) || !p.noeuds.some(estAdresseDeProse)) return undefined;
-    adresses.push({ chemin: p.chemin, adresse: p.valeur as unknown as DescRef });
-    return 'elaguer';
+/** Les adresses de chaque sous-arbre de donnée retenues par sa valeur et par les nœuds de son pas, avant leur
+ *  ouverture par elle (`adressesDuSousArbre`, #6574). */
+const adressesRetenues = memoByRefDeps<object, readonly AdresseAuChemin[]>();
+
+/** Les adresses de prose du sous-arbre `valeur`, objet ou liste, que le pas de donnée qui y mène donne aux nœuds `noeuds`
+ *  (`pasDeDonnee`), chacune à son chemin depuis lui : la co-descente de `coDescendre`, dans son ordre, élaguée sous
+ *  chaque adresse ; un sous-arbre déjà lu sous les mêmes nœuds se relit de son mémo. */
+function adressesDuSousArbre(noeuds: readonly unknown[], valeur: Record<string | number, unknown>): readonly AdresseAuChemin[] {
+  return adressesRetenues(valeur, noeuds, () => {
+    const ouvertsIci = ouverts(noeuds, valeur);
+    if (estObjet(valeur) && ouvertsIci.some(estAdresseDeProse)) return [{ chemin: [], adresse: valeur as unknown as DescRef }];
+    const adresses: AdresseAuChemin[] = [];
+    const cles: Segment[] = Array.isArray(valeur) ? valeur.map((_, i) => i) : Object.keys(valeur);
+    for (const cle of cles) {
+      const enfant = valeur[cle];
+      const duPas = estConteneur(enfant) ? pasDeDonnee(ouvertsIci, cle) : [];
+      if (duPas.length) for (const { chemin, adresse } of adressesDuSousArbre(duPas, enfant as Record<string | number, unknown>)) adresses.push({ chemin: [cle, ...chemin], adresse });
+    }
+    return adresses;
   });
-  return adresses;
+}
+
+/** Les adresses de prose de la donnée `donnee` de schéma `schema`, chacune à son chemin : les objets dont le nœud est
+ *  une adresse (`estAdresseDeProse`), par la co-descente (`adressesDuSousArbre`) ; aucune hors d'un objet ou d'une
+ *  liste. */
+export function adressesDe(schema: unknown, donnee: unknown): readonly AdresseAuChemin[] {
+  return estConteneur(donnee) ? adressesDuSousArbre([schema], donnee) : [];
 }
 
 /** `o` où la valeur au chemin `[cle, ...reste]` vaut `v`. */
@@ -168,7 +186,7 @@ function avecLAdresse(donnee: unknown, chemin: readonly Segment[], adresse: Desc
   const ici = auChemin(donnee, porteur) as Record<string, unknown>;
   const { desc: _desc, ...sans } = ici;
   const ecrit = { ...sans, [chemin[chemin.length - 1]]: adresse, ...(desc === undefined ? {} : { desc }) };
-  return jsonCanonique(ecrit) === jsonCanonique(ici) ? donnee : pose(donnee, porteur, ecrit);
+  return memeJsonCanonique(ecrit, ici) ? donnee : pose(donnee, porteur, ecrit);
 }
 
 /** Le porteur `porteur` d'une adresse de clé `cle`, sans elle : ce qui l'identifie hors de son adresse, la prose

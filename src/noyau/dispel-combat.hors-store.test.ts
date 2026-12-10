@@ -1,12 +1,13 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { faitsDe } from '../engine/faits';
 import type { BattleState } from './etat';
 import type { Combatant } from '../engine/types';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { etapeCourante, etapeDuGenre } from './cargaison.testkit';
-import { avanceEtapeCascade, soutienDe } from './cascade.testkit';
+import { etapeDuGenre } from './cargaison.testkit';
+import { avanceEtapeCascade, soutienDe, retenirLesParticipants } from './cascade.testkit';
 import { participantsDuJet } from './rollSeam';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
@@ -17,7 +18,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const vivant = (id: string): Combatant => garanti(banc.getState().battle!.combatants.find((c) => c.id === id), id, 'combattant');
 const etape = () => garanti(etapeDuGenre(banc.getState, 'dissipation'), 'dissipation', 'étape');
-const retenir = (...ids: string[]) => banc.getState().jetRegler('cascade', 'participants', ids, etapeCourante(banc.getState).id);
+const retenir = (...ids: string[]) => retenirLesParticipants(banc.getState, ids);
 /** Jette l'étape courante à un DR de `dr` (le d100 posé `dr` dizaines sous la cible), puis la valide. */
 const jeterAuDR = (dr: number) => avanceEtapeCascade(banc.getState, (e) => garanti(e.target, e.id, 'cible') - 10 * dr);
 
@@ -68,6 +69,16 @@ describe('C6 — Dissipation permanente, un Test de groupe (LDB 46 l.158-162)', 
     expect(vivant('B').loseNextAction).toBeUndefined();
   });
 
+  it('« Annuler » avant le dé referme l’étape : ni Action dépensée, ni cumul', () => {
+    setup();
+    dissiper();
+    retenir('A', 'B');
+    banc.getState().jetAnnuler('cascade');
+    expect(banc.getState().pendingCascade).toBeNull();
+    expect(banc.getState().battle!.acted).toBe(false);
+    expect([vivant('A').dispel, vivant('B').loseNextAction]).toEqual([undefined, undefined]);
+  });
+
   it('chaque participant dépense son Action : l’actif son tour, l’aidant celle de son tour à venir', () => {
     setup();
     dissiper();
@@ -110,6 +121,17 @@ describe('C6 — Dissipation permanente, un Test de groupe (LDB 46 l.158-162)', 
     expect(encore()).toBe(false);
     expect(vivant('A').dispel).toBeUndefined();
     expect(vivant('B').dispel).toBeUndefined();
+  });
+
+  it('un octroi de Chance dissipé : le journal porte le fait du retrait réel (LDB 46 l.160 ; LDB 48 l.165)', () => {
+    const cible = mk('cible', 30, { talents: [], pos: { x: 5, y: 5 }, fortune: 2,
+      activeEffects: [{ label: 'Premier Signe d’Amul', bonus: 0, duration: { scale: 'rounds', left: 5 }, grantedFortune: 1,
+        spell: { spellId: 'premier-signe', ni: 2, casterId: 'ennemi', label: 'Premier Signe d’Amul' } }] } as unknown as Partial<Combatant>);
+    banc.setState({ battle: { combatants: [mk('A', 40), cible], order: ['A', 'cible'], turn: 0, round: 1, acted: false, over: false, log: [] } as unknown as BattleState });
+    banc.getState().dissiperLeSort('A', 'premier-signe', 'ennemi');
+    jeterAuDR(2);
+    expect((vivant('cible').activeEffects ?? []).some((e) => e.spell?.spellId === 'premier-signe')).toBe(false);
+    expect(faitsDe(banc.getState().battle!.log.map((l) => l.entree)).filter((f) => f.genre === 'reserve')).toEqual([{ genre: 'reserve', cible: 'cible', camp: 'groupe', champ: 'fortune', valeur: -1, total: 1 }]);
   });
 
   it('un lanceur du même Domaine éloigné n’aide pas (LDB 12 l.196)', () => {

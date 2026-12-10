@@ -1,12 +1,16 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import {
-  acheterAuMarche, deDuMarchandeur, etapeCourante, marchander, marchanderChezLeMarchand, marchanderEtLire, ouvrirLeMarchandageDeVente, validerLeMarchandage,
+  acheterAuMarche, deDuMarchandeur, etapeCourante, jeterLeMarchandage, marchander, marchanderChezLeMarchand, marchanderEtLire, ouvrirLeMarchandageDeVente, validerLeMarchandage,
 } from './cargaison.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { lesDesA } from './battleRng.testkit';
 import { ouvrirMarchandage } from './merchantFlow';
 import { fixtureText } from '../i18n/fixtureText';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { oppositionDeLEtape } from './cascade';
+import { estJete } from '../engine/tests';
+import { garanti } from '../lib/garanti';
+import type { CascadeStep } from './pendings';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
 import { setRule } from '../engine/policy';
@@ -19,7 +23,8 @@ import { createHero } from '../engine/character';
 import { testValue } from '../engine/skills';
 import type { Possession } from '../engine/possession';
 import type { Combatant, SkillInstance } from '../engine/types';
-import { RULE_REF } from '../engine/ruleRefs';
+import { cleDeBillet } from './worldMap';
+import { refDeRegle } from '../engine/reglesChiffrees';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -88,7 +93,7 @@ describe('Marchandage PORTUAIRE soutenu : le Soutien ne départage pas (LDB 12 l
     const step = marchander(get);
     expect(step.kind).toBe('port-achat-marchandage');
     expect(step.base).toBe(45); // Niveau de Compétence NU (LDB 09 l.17) — la grandeur du départage (l.160)
-    expect(step.mods?.[0]).toMatchObject({ ref: RULE_REF.soutien, value: 10 }); // 1 soutien éligible (l.189-190)
+    expect(step.mods?.[0]).toMatchObject({ ref: refDeRegle('soutien'), value: 10 }); // 1 soutien éligible (l.189-190)
     expect(step.target).toBe(55); // …compris dans la CIBLE, là où le RAW le met
   });
 
@@ -196,7 +201,7 @@ describe('Marchandage AMBULANT soutenu : le Soutien ne départage pas (LDB 12 l.
     expect(etape.kind).toBe('marchand-marchandage');
     expect(etape.actorId).toBe(leader.id);
     expect(etape.base).toBe(40);
-    expect(etape.mods?.[0]).toMatchObject({ ref: RULE_REF.soutien, value: 10 });
+    expect(etape.mods?.[0]).toMatchObject({ ref: refDeRegle('soutien'), value: 10 });
     expect(etape.target).toBe(50);
     expect(etape.meta?.opposed?.aT.base).toBe(45); // armurier.bargainSkill
   });
@@ -207,6 +212,70 @@ describe('Marchandage AMBULANT soutenu : le Soutien ne départage pas (LDB 12 l.
     const etape = marchanderChezLeMarchand(get, 'achat', 20);
     expect(validerLeMarchandage(get, () => banc.reprendreLesEnAttente(), deDuMarchandeur(etape))).not.toContainEqual(expect.objectContaining({ sorte: 'fait' }));
     expect(get().merchant!.bargainBuy).toMatchObject({ won: false });
+  });
+});
+
+/** Ne pas marchander, ou refuser le marché après le dé : une seule tentative par vendeur. CRB 028 l.182 ; LDB 59 l.43 */
+describe('Marchandage AMBULANT : « Annuler » avant le dé, « Refuser le marché » après (CRB 028 l.182)', () => {
+  beforeEach(() => setRule('test-bandes-auto', 'off'));
+
+  it('« Annuler » avant le dé n’écrit rien : la visite reste sans issue ni verrou, et se marchande encore', () => {
+    const { leader, helper } = pairAvecSoutien(40);
+    setupAmbulant([leader, helper]);
+    marchanderChezLeMarchand(get, 'achat', 20);
+    get().jetAnnuler('cascade');
+    banc.reprendreLesEnAttente();
+    expect(get().pendingCascade).toBeNull();
+    const m = get().merchant!;
+    expect([m.bargainBuy ?? null, m.bargainSell ?? null, m.bargainLocked]).toEqual([null, null, false]);
+    expect(marchanderChezLeMarchand(get, 'achat', 20).kind).toBe('marchand-marchandage');
+  });
+
+  it('« Refuser le marché » après le dé consomme la tentative : le côté effacé, la visite verrouillée', () => {
+    const { leader, helper } = pairAvecSoutien(40);
+    setupAmbulant([leader, helper]);
+    marchanderChezLeMarchand(get, 'achat', 20);
+    const etape = jeterLeMarchandage(get, 5);
+    get().jetRegler('cascade', 'issue', 'refuser', etape.id);
+    banc.reprendreLesEnAttente();
+    expect(get().pendingCascade).toBeNull();
+    expect(get().merchant).toMatchObject({ bargainBuy: null, bargainLocked: true });
+  });
+});
+
+/** Au `5e`, à DR égaux et même issue, l'égalité va à qui a lancé le jet : le groupe qui marchande, jamais le jet figé du
+ *  marchand (`OpposedFreeze.defenderMustWin`). CRB 024 l.83 ; LDB 59 l.43 */
+describe('Marchandage AMBULANT au cœur 5e : l’égalité d’issues revient au groupe (CRB 024 l.83)', () => {
+  beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e() }); setRule('test-bandes-auto', 'off'); });
+
+  /** Le Marchandage d'achat ouvert chez l'armurier (Marchandage 45, jet figé au 20 : DR +2, réussi), meneur à 40 aidé. */
+  function marchandageAu5e(): void {
+    const { leader, helper } = pairAvecSoutien(40);
+    setupAmbulant([leader, helper]);
+    marchanderChezLeMarchand(get, 'achat', 20);
+  }
+  const opposition = (etape: CascadeStep) => oppositionDeLEtape(etape, garanti(estJete(etape.result) ? etape.result : undefined, etape.id, 'jet du Marchandage'));
+
+  it('DR égaux, deux réussites : le groupe l’emporte par l’initiative, la visite porte la remise', () => {
+    marchandageAu5e();
+    const opp = garanti(opposition(jeterLeMarchandage(get, 25)), 'marchandage', 'opposition');
+    expect([opp.attacker.sl, opp.attacker.success]).toEqual([opp.defender.sl, opp.defender.success]);
+    expect(opp).toMatchObject({ winner: 'defenseur', decidedBy: 'initiateur' });
+    validerLeMarchandage(get, () => banc.reprendreLesEnAttente());
+    expect(get().merchant!.bargainBuy).toMatchObject({ won: true });
+  });
+
+  it('la Chance amène l’égalité : le verdict de l’étape et le prix donnent tous deux le groupe vainqueur', () => {
+    marchandageAu5e();
+    const avant = jeterLeMarchandage(get, 34);
+    expect(opposition(avant)).toMatchObject({ winner: 'attaquant', decidedBy: 'dr' });
+    get().party.forEach((h) => { h.fortune = 1; });
+    get().jetAjouterUnDR('cascade', avant.id);
+    const apres = etapeCourante(get);
+    expect(opposition(apres)).toMatchObject({ winner: 'defenseur', decidedBy: 'initiateur' });
+    expect(apres.result).toMatchObject({ success: true });
+    validerLeMarchandage(get, () => banc.reprendreLesEnAttente());
+    expect(get().merchant!.bargainBuy).toMatchObject({ won: true });
   });
 });
 
@@ -228,6 +297,15 @@ describe('C1 — les joueurs retiennent les marchandeurs du billet : le plus for
     const { aldric, greta, etape } = aldricEtGreta();
     get().jetRegler('cascade', 'participants', [aldric.id, greta.id], etape().id);
     expect(etape()).toMatchObject({ actorId: aldric.id, base: 45, target: 55, support: { ids: [greta.id], bonus: 10 } });
+  });
+
+  it('« Refuser le marché » consomme la tentative : le billet garde son prix plein, sans rabais (EDO 01 l.142 ; CRB 028 l.182)', () => {
+    const { etape } = aldricEtGreta();
+    jeterLeMarchandage(get, 5);
+    get().jetRegler('cascade', 'issue', 'refuser', etape().id);
+    banc.reprendreLesEnAttente();
+    expect(get().pendingCascade).toBeNull();
+    expect(get().marchandagesDeBillet[cleDeBillet('r', 'diligence', 'A')]).toEqual({ won: false, drNet: 0, negotiator: false });
   });
 
   it('Greta retenue seule : elle jette, sans Soutien', () => {
