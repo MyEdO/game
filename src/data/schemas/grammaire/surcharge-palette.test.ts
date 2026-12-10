@@ -1,22 +1,36 @@
-/**
- * PORTE d'une surcharge de palette persistée (#1903) : la palette d'une matière d'objet passe par
- * `surchargePaletteSchema` (clés dans `SLOTS`, valeurs `#rrggbb`). Une clé de rôle (`…O`/`…H`) ou une
- * couleur hors format est refusée.
- */
+/** #1903 */
 import { describe, it, expect } from 'vitest';
-import materialsJson from '../../materials.json';
-import { schema as materialsSchema } from '../defs/materials';
+import { catalogueDeTest } from '../catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../catalogue/references';
-import { catalogueDuProcessus } from '../../catalogueDuProcessus';
+import { schema as materialsSchema } from '../defs/materials';
 
 const BASE = { metal: '#8fd4ff' };
 const ROLE = { metal: '#8fd4ff', metalH: '#e6f7ff' };
 const HORS_FORMAT = { metal: 'bleu' };
 
-const doc = (s: Record<string, string>) => [...materialsJson.filter((m) => m.domain !== 'objet'), { id: 'palette-test', type: 'materials', label: 'Essai', domain: 'objet', palette: s }];
+const catalogue = catalogueDeTest({});
+const plan = { id: 'plan-de-palette-de-test', type: 'materials', label: 'Plan du témoin', domain: 'roof', vueDeDessus: true };
+const doc = (palette: Record<string, string>) => [
+  plan,
+  { id: 'palette-test', type: 'materials', label: 'Essai', domain: 'objet', palette },
+];
 
 describe('surcharge de palette persistée : clés dans SLOTS, valeurs #rrggbb (#1903)', () => {
-  it('matière objet : une base #rrggbb passe', () => expect(parserSousCatalogue(materialsSchema, doc(BASE), catalogueDuProcessus()).success).toBe(true));
-  it('matière objet : une clé de rôle est refusée', () => expect(parserSousCatalogue(materialsSchema, doc(ROLE), catalogueDuProcessus()).success).toBe(false));
-  it('matière objet : une couleur hors format est refusée', () => expect(parserSousCatalogue(materialsSchema, doc(HORS_FORMAT), catalogueDuProcessus()).success).toBe(false));
+  it('matière objet : une base #rrggbb passe', () => {
+    expect(parserSousCatalogue(materialsSchema, doc(BASE), catalogue).success).toBe(true);
+  });
+
+  it('matière objet : une clé de rôle est refusée', () => {
+    const resultat = parserSousCatalogue(materialsSchema, doc(ROLE), catalogue);
+    expect(resultat.error?.issues).toEqual([
+      expect.objectContaining({ code: 'unrecognized_keys', path: [1, 'palette'], keys: ['metalH'] }),
+    ]);
+  });
+
+  it('matière objet : une couleur hors format est refusée', () => {
+    const resultat = parserSousCatalogue(materialsSchema, doc(HORS_FORMAT), catalogue);
+    expect(resultat.error?.issues).toEqual([
+      expect.objectContaining({ path: [1, 'palette', 'metal'], message: 'couleur hexadécimale « #rrggbb » attendue' }),
+    ]);
+  });
 });
