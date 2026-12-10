@@ -51,7 +51,8 @@ describe('peutTenter — l\'élection du meneur et le Soutien', () => {
 
 describe('option `tenter` du Test de groupe : qui mène ou jette seul, sans toucher au Soutien', () => {
   it('le porteur du Trait Lanceur de Sorts et l’héritier d’une Compétence de Base tentent Langue (Magick) sans la soutenir ; l’Inconscient reste exclu (LDB 85 l.205-207 ; LDB 12 l.195 ; LDB 16 l.113)', () => {
-    // https://github.com/MyEdO/game/issues/6586#issuecomment-7600244717
+    // https://github.com/MyEdO/game/issues/6586#issuecomment-7600244717 ; héros porteur du Trait :
+    // https://github.com/MyEdO/game/issues/6039#issuecomment-7603707970
     const LANCEUR_DE_SORTS = 'lanceur-de-sorts-de-test';
     const cat = catalogueAvec({ 'traits.json': [{
       id: LANCEUR_DE_SORTS, type: 'traits', label: 'Lanceur de Sorts de test', source: { book: 'livre-de-base', page: 340 }, capabilities: { spellcaster: true },
