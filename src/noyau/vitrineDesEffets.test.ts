@@ -121,6 +121,7 @@ const catalogueDeLaVitrine = (couleurDeLaLame: string, nomDeLaMarque: string, co
   'weather.json': {
     id: 'weather', type: 'weather', label: 'Météo de la vitrine', maison: 'Témoin', seasons: [], physicalTestChars: [],
     conditions: [{ id: 'pluie', label: 'Pluie de la vitrine' }],
+    temperatures: [],
   },
   'sea-weather.json': livreDe(catalogueDuProcessus())['sea-weather.json'],
 });

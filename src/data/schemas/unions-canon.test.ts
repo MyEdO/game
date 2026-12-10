@@ -33,7 +33,7 @@ import { availabilitySchema, harvestRaritySchema, stakeFormSchema } from './gram
 import { dispoPctAvailabilitySchema } from './grammaire/valeurs';
 import type { Rarity } from '../../engine/harvest';
 import { wallSideSchema } from './grammaire/arete';
-import { weatherIdSchema } from './defs/weather';
+import { IDS_PAR_ESPACE } from '../_ids.generated';
 import type { WallSide } from '../../noyau/monde/scene';
 import type { WallEdgeSide } from '../../engine/types';
 
@@ -110,25 +110,19 @@ describe('unions partagées moteur ⇄ schémas de donnée (#1440)', () => {
   });
 
   /**
-   * ALPHABET MÉTÉO DE VOYAGE — le canon est le SCHÉMA (`weatherIdSchema`, `defs/weather.ts`) : le moteur
-   * en dérive `type Weather` (`engine/travelStages.ts`) et les domaines de test leur énumération
-   * (`noyau/codex/codex-rule-refs.test.ts`).
+   * ALPHABET MÉTÉO DE VOYAGE — le canon est la DONNÉE (`weather.json › conditions[]`), que désigne
+   * `ref('weatherCondition')` (les rangées des saisons, `defs/weather.ts` ; la météo de SCÈNE, `defs-scenes/scene.ts`,
+   * #5493) : l'espace des conditions, que `npm run gen` émet aux deux `_ids.generated.ts`, déclarés `foyer`. Le moteur
+   * en dérive `type Weather` (`engine/travelStages.ts`).
    *
    * SEUIL COMPLET (`complet: true`) : un vocabulaire voisin qui ne partage que deux noms (`pluie`, `neige`),
-   * telles les clés d'un rendu, n'est pas une recopie de l'alphabet. La météo de SCÈNE y renvoie par
-   * `ref('weatherCondition')` (`defs-scenes/scene.ts`, #5493) : l'espace des conditions, que `npm run gen` émet aux
-   * deux `_ids.generated.ts`, dérivés de la donnée, donc du foyer.
-   * Restent, sur le vrai axe : le FOYER (le `z.enum` lui-même, `defs/weather.ts`, déclaré `foyer` comme
-   * `arete.ts` l'est pour l'arête) et les deux narrowings RAW de `stageExposureDifficulty` (EDOC 8 l.90, modéré
-   * pluie/neige vs extrême diluvienne/blizzard) — un `case` sur une valeur DÉJÀ typée `Weather` n'est
-   * pas une recopie de type, le compilateur le borne (même verdict que `wallEnds` ci-dessus).
-   * Sous `complet`, `pluie`+`neige` ne suffisent pas : seule une vraie recopie des 6 rougit, une
-   * énumération des 6 en dur.
+   * telles les clés d'un rendu, n'est pas une recopie de l'alphabet. Sous `complet`, `pluie`+`neige` ne suffisent pas :
+   * seule une vraie recopie des 6 rougit, une énumération des 6 en dur.
    */
   it('l’alphabet météo de VOYAGE : les 6 ids ne sont re-tapés NULLE PART hors du canon', () => {
     const meteo = {
-      ...recopieDeCanon({ nom: 'WEATHER_IDS', membres: weatherIdSchema.options, complet: true }),
-      foyer: ['src/data/schemas/defs/weather.ts', 'src/data/_ids.generated.ts', 'src/data/schemas/_ids.generated.ts', ICI],
+      ...recopieDeCanon({ nom: 'WEATHER_IDS', membres: IDS_PAR_ESPACE['weather.json#conditions']!, complet: true }),
+      foyer: ['src/data/_ids.generated.ts', 'src/data/schemas/_ids.generated.ts', ICI],
     };
     expect(constructionsReserveesDuCorpus(corpusDesGardes(), [meteo])).toEqual([]);
     // DENTS : un vert ne prouve rien si la déclaration ne peut PAS mordre. Une recopie des 6, rejouée

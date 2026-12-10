@@ -311,6 +311,7 @@ export const fr = {
   'reglage.chute.tenter': 'Tenter le Test',
   'reglage.chute.suspendre': 'Se suspendre',
   'reglage.participants': 'Participants',
+  'reglage.voie': 'Test tenté',
   'reglage.manoeuvre.avantage': 'Avantage dépensé',
   'reglage.soins.mode': 'Soin',
   'reglage.soins.test': 'Test',
@@ -3183,7 +3184,6 @@ export const fr = {
   'eff.recompenseDePetitePriere': 'Petite Prière exaucée',
   'eff.meteoConjuree': '{name} ignore {what} (protection magique).',
   'eff.protectionDuFroid': 'le froid et les intempéries',
-  'eff.protectionDeLaChaleur': 'la chaleur',
   'eff.expoFroidTitre': 'Exposition au froid',
   'eff.expoChaleurTitre': 'Exposition à la chaleur',
   'eff.sceneDePsychologie': 'Scène',
@@ -3736,7 +3736,6 @@ export const fr = {
   'rf.nightmareFail': '{name} est en proie à de terribles cauchemars (Calme +40 raté) → Exténué.',
   'rf.shelterOk': '{name} dresse un abri — le camp tient la nuit.',
   'rf.shelterKo': 'Aucun abri ne protège du temps.',
-  'rf.sealskinHeld': '{name} — la peau de phoque retient le froid (échec de justesse tenu, +1 DR).',
   'rf.exposureEndured': '{name} endure {what} sans dommage.',
   'rf.pleinAirDispense': 'Plein air réussi : aucun Test d’Exposition dû au mauvais temps cette nuit.',
   'rf.cold': 'le froid',
@@ -3910,10 +3909,6 @@ export const fr = {
   'sv.reparationTemporaireDegats': 'Dégâts de la réparation temporaire',
   'sv.reparationTemporaireCoque': 'Réparation temporaire : la coque subit {n} Dégât(s).',
   'sv.foulingMax': 'Salissures : la coque est déjà au pire (niveau {level}).',
-  'sv.wardedExposure': '{name} ignore {what} (protection magique).',
-  'sv.wardCold': 'le froid et les intempéries',
-  'sv.wardHeat': 'la chaleur',
-  'sv.exposure': 'Exposition',
   'sv.exhaustion': 'Épuisement',
   'sv.exhaustionTitle': 'Entretien — Épuisement',
   'sv.arrive': '— Accostage à {to} —',
@@ -4043,8 +4038,7 @@ export const fr = {
   'suff.countdown': '{name} étouffe — mort dans {n} Round(s).',
 
   // ── #1318 V8c₄ — EXPOSITION (`engine/exposure.ts`, `exp.*`, LDB 18 l.330/334, MDG 14 l.277). La
-  // protection magique reprend `eff.meteoConjuree`/`eff.protectionDuFroid`/`eff.protectionDeLaChaleur` (V8c₂) : une
-  // seule phrase pour les deux sites, jamais une jumelle.
+  // protection magique reprend `eff.meteoConjuree`/`eff.protectionDuFroid` (V8c₂) et `rf.heat`.
   'exp.noCoatMod': 'Sans manteau',
   'exp.labelFroid': 'Exposition (froid)',
   'exp.labelChaleur': 'Exposition (chaleur)',
@@ -4057,7 +4051,6 @@ export const fr = {
   'exp.wounds': '{name} souffre {what}.',
   'exp.sinksFrozen': '{name} sombre, gelé — Inconscient.',
   'exp.sealskinHeld': '{name} — la peau de phoque retient le froid (échec de justesse tenu, +1 DR).',
-  'exp.noCoat': "{name} n'a ni manteau ni cape — le froid mord (−{pen} aux Tests d'Exposition).",
 
   // ── #1318 V8c₄ — LOCALISATIONS DE BATEAU (`engine/shipCritical.ts`, `shipLoc.*`, MDG 13 l.575-582
   // pour les six navales, MSRC 7 pour gouvernail/superstructure). FOYER UNIQUE des huit : la
@@ -4284,7 +4277,6 @@ export const fr = {
   'tp.mapDone': "La carte de l'itinéraire est ACHEVÉE ({dr}/{dr} DR).",
   'tp.mapProgress': 'Cartographie : {total}/{target} DR.',
   'tp.mapFailed': 'La carte de l’itinéraire est manquée : la Cartographie repart de zéro.',
-  'tp.exposureLine': "{name} — Exposition de fin d'Étape ({weather}) : transi par le froid.",
 
   // ── #1318 V8c₄ — CORRUPTION (`noyau/corruptionFlow.ts`, `cor.*`, LDB 19 l.70-87 / LDB 17 l.67). La
   // NATURE de la mutation était l'id interpolé (`physique`/`mentale`) : elle passe par ses deux clés.
@@ -4858,6 +4850,8 @@ export const fr = {
   // Liants des faces d'affichage de la donnée (#1988) — lus AUSSI par les parseurs de saisie « format
   // livre » (`data/refFormatLivre.ts`) : l'affichage et la saisie partagent la même clé.
   'ref.ou': 'ou',
+  // Le Savoir du lieu traversé d'un Test « de X ou de Y » (`duTrajet`). EDOC 08 l.27
+  'ref.duLieu': '{base} du lieu',
   // Tête de « n parmi », partagée par le texte (`advancementLabel`) et les chips (`EntityChoice`).
   'ref.parmi': '{n} parmi :',
   'ref.talentAleatoire': 'Talent aléatoire',
@@ -5320,6 +5314,8 @@ export const fr = {
   'codex.c.elanEnJeu.non': "l'État ne met aucun Momentum en jeu",
   'codex.c.horsDeSonTerrain': 'la cible est hors de son terrain',
   'codex.c.horsDeSonTerrain.non': "la cible est sur son terrain",
+  'codex.c.etapeEnSaisonFroide': 'au cours d’une Étape de voyage en saison froide',
+  'codex.c.etapeEnSaisonFroide.non': 'hors d’une Étape de voyage en saison froide',
   'codex.c.allieAuContact': 'un allié au contact vérifie : {tel}',
   'codex.c.allieAuContact.non': "aucun allié au contact ne vérifie : {tel}",
   'codex.c.crewTest': "il s'agit d'un Test d'équipage",
@@ -5456,6 +5452,7 @@ export const fr = {
   'codex.op.aideMedicale': 'reçoit une Aide Médicale',
   'codex.op.expositionAUneMaladie': 'est exposé à la maladie {nom}',
   'codex.op.maladieContractee': 'contracte la maladie {nom}',
+  'codex.op.maladieProlonge': 'voit la maladie {nom} prolongée, s’il en est déjà atteint',
   'codex.op.mort': 'meurt (sauf point de Destin dépensé)',
   'codex.op.guerisonDeCritique': 'soigne {n} Blessure(s) critique(s)',
   'codex.op.amputer': 'perd {quantite}{sequelles}{echelle} — Amputation',
@@ -6268,6 +6265,7 @@ export const fr = {
   'codex.fiche.des': 'dès {v}:{v2}',
   'codex.fiche.meteoDeVoyage': 'Météo de voyage',
   'codex.fiche.conditionsMeteo': 'Conditions météo',
+  'codex.fiche.temperatures': 'Températures',
   'codex.fiche.visibilite': 'Visibilité',
   'codex.fiche.armesADistance': 'Armes à distance',
   'codex.fiche.testsPhysiques': 'Tests physiques',
@@ -6452,6 +6450,10 @@ export const fr = {
   'codex.fiche.precipitations': 'Précipitations',
   'codex.fiche.temperature': 'Température',
   'codex.fiche.testToutesLesH': 'Test toutes les {testEveryHours} h — {v} ({exposure})',
+  'codex.fiche.equipementQuiProtege': 'Équipement qui protège',
+  'codex.fiche.dispenseSiComplet': 'aucun Test si rien ne manque',
+  'codex.fiche.cransParPieceManquante': '{steps} cran{s} plus difficile par pièce manquante',
+  'codex.fiche.piecesEtRegles': '{pieces} — {regles}',
   'codex.fiche.drAuDelaDeM': '{drPenalty} DR au-delà de {beyondM} m',
   'codex.fiche.vents': 'Vents',
   'codex.fiche.monturesProfilsDeVoyage': 'Montures (profils de voyage)',

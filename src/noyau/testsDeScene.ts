@@ -15,7 +15,7 @@ import { progresDuRound, rangeesDuRound, roundsOuverts } from './progresEtendu';
 import { isFumble } from '../engine/oups';
 import { t } from '../i18n';
 import { dissipateSpell } from '../engine/dispel';
-import { poserLesParticipants, sortirDeLHote } from './cascade';
+import { poserLaVoie, poserLesParticipants, sortirDeLHote } from './cascade';
 import { tablesPosees, type FragmentDeTables } from './tablesPosees';
 import type { CloturesDuJet } from './rollFlowSpecs';
 import { armeDEnfoncement, bilanDuRound } from './enfoncerUnePorte';
@@ -84,6 +84,7 @@ export function reglagesDesTestsDeScene(get: Get, set: Set): Pick<CorpsDesReglag
     },
     test: {
       participants: (ids) => poserLesParticipants(get, set, ids),
+      voie: (voie) => poserLaVoie(get, set, voie),
     },
     testEtendu: {
       participants: (ids) => poserLesParticipants(get, set, ids),

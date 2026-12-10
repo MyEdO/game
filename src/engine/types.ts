@@ -745,11 +745,9 @@ export interface ActiveEffect {
    *  `{scale:'rounds'}`, en heures = `{scale:'clock'}` (purgé
    *  par l'horloge), sans durée = `{scale:'permanent'}`. */
   duration: Duration;
-  /** POLITIQUE DE DURÉE déclarée à la pose : cet effet `permanent` reçoit une ÉCHÉANCE d'horloge dès que
-   *  le porteur passe un répit à l'abri de la cause (pénalités d'Exposition, `expireOnRespite`).
-   *  Le délai est le MÊME pour tous les répits — la règle éditable `exposition-dissipation-heures` (défaut 24 h),
-   *  lue par l'appelant (camp `restFlow`, jour de mer `seaVoyageFlow`). Absent = l'effet ne connaît pas
-   *  cette dissipation (le répit ne le touche pas). */
+  /** POLITIQUE DE DURÉE déclarée à la pose : chaque Test de la cause fixe l'ÉCHÉANCE d'horloge de cet effet et de
+   *  ses pareils sur le porteur (pénalités d'Exposition, `fixerLEcheanceDExposition`, qui lit la règle éditable
+   *  `exposition-dissipation-heures`). Absent = l'effet ne connaît pas cette dissipation. */
   expiresOnRespite?: true;
   /** SORT SOURCE de cet effet actif (posé à l'incantation via `OpsCtx.sourceSpell`) : identité + NI, pour
    *  la DISSIPATION (LDB 46 l.158-162 : Test étendu de Langue (Magick) jusqu'au NI → retrait de TOUS les
@@ -969,7 +967,7 @@ export interface ActiveEffect {
    *  lu par `prayerBannedOn`). LDB 40 l.64 */
   deityBan?: string;
   /** Immunité à l'EXPOSITION météo (froid/pluie/neige/tempête — Peau de loup d'hiver d'Ulric,
-   *  Protection contre la pluie) : `exposureNight` est sauté tant que l'effet dure. */
+   *  Protection contre la pluie) : aucun Test d'Exposition tant que l'effet dure (`isWeatherWarded`). */
   weatherImmune?: boolean;
   /** Mort suspendue (op `deathWard`, drapeau `mortSuspendue` de `activeFlags`). ISS 14 l.31 */
   mortSuspendue?: true;
@@ -1947,20 +1945,22 @@ export function modificateurDeDifficulte(id: Difficulty, coeur: Coeur): number {
   return coeur === '5e' ? DIFFICULTES[id].dr : DIFFICULTES[id].seuil;
 }
 
-/** VOCABULAIRE FERMÉ des étapes de la cascade de NUIT qui se jettent en bande (#1117) — les 19 `kind` réellement
- *  émis : 9 par les Tests d'entretien DIFFÉRÉS (`UpkeepDeferTest`, dont l'entretien des bêtes `animal-neglige` et
+/** VOCABULAIRE FERMÉ des étapes qui se jettent en bande par la machinerie de nuit (`nightBands`, #1117) — la cascade
+ *  de NUIT et les routes qui empruntent sa bande d'Exposition (mer, Étape) ; les 20 `kind` réellement émis : 9 par les Tests d'entretien DIFFÉRÉS (`UpkeepDeferTest`, dont l'entretien des bêtes `animal-neglige` et
  *  `soin-des-animaux`, `upkeep.ts`), 7 construits par le flux de nuit (l'abri de fortune, Test de groupe, n'en est pas :
  *  LDB 12 l.187-200),
  *  2 par le camp d'une compagnie au monde (`campement`, `campement-resistance`, `upkeep.ts`), 1 par l'entretien de MER (`merExposition` — MÊME règle d'Exposition, AUTRE route, donc autre kind :
- *  les ORDRES d'une traversée ne commandent que le sien, cf. `voyageCadence.KINDS_SOUS_ORDRES`).
+ *  les ORDRES d'une traversée ne commandent que le sien, cf. `voyageCadence.KINDS_SOUS_ORDRES`), 1 par l'Étape de
+ *  voyage (`etapeExposition`, même règle, route terrestre).
  *  Union au TYPE = premier rideau : un kind inventé ne compile pas ; le résolveur d'enjeu jette en
- *  second rideau. Ajouter une étape de nuit = l'ajouter ICI et lui authorer son entrée d'enjeu. */
+ *  second rideau. Ajouter une étape qui se jette en bande = l'ajouter ICI et lui authorer son entrée d'enjeu. */
 export const NIGHT_TEST_KINDS = [
   'faim', 'soif', 'recuperation', 'cauchemar', 'exposition-nocturne', 'merExposition', 'exposition-delestage',
   'marche-forcee', 'convalescence-fracture', 'maladie-test-quotidien', 'maladie-gangrene', 'maladie-persistance',
   'contagion', 'dessoulage', 'dessoulage-gueule-de-bois', 'campement', 'campement-resistance', 'animal-neglige', 'soin-des-animaux',
+  'etapeExposition',
 ] as const;
-/** `kind` d'une étape de la cascade de nuit — union FERMÉE dérivée de `NIGHT_TEST_KINDS`. */
+/** `kind` d'une étape qui se jette en bande de nuit — union FERMÉE dérivée de `NIGHT_TEST_KINDS`. */
 export type NightTestKind = (typeof NIGHT_TEST_KINDS)[number];
 /** Garde de vocabulaire — DÉCLARE le tri (une étape de nuit hors vocabulaire, révélation ou pas de
  *  météo, n'a pas d'enjeu de nuit à porter) au lieu de le faire en silence par un repli vide. */

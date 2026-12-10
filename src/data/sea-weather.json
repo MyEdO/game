@@ -367,67 +367,6 @@
       }
     }
   ],
-  "temperatures": [
-    {
-      "id": "caniculaire",
-      "label": "Caniculaire",
-      "testEveryHours": 2,
-      "difficulty": "intermediaire",
-      "exposure": "chaleur",
-      "litresParJour": 4,
-      "source": {
-        "book": "mer-des-griffes",
-        "page": 106,
-        "note": "ch.13 « Navigation maritime » — Température (l.203-225)."
-      }
-    },
-    {
-      "id": "chaude",
-      "label": "Chaude",
-      "testEveryHours": 4,
-      "difficulty": "accessible",
-      "exposure": "chaleur",
-      "litresParJour": 3,
-      "source": {
-        "book": "mer-des-griffes",
-        "page": 106,
-        "note": "ch.13 « Navigation maritime » — Température (l.203-225)."
-      }
-    },
-    {
-      "id": "mediane",
-      "label": "Médiane",
-      "source": {
-        "book": "mer-des-griffes",
-        "page": 106,
-        "note": "ch.13 « Navigation maritime » — Température (l.203-225)."
-      }
-    },
-    {
-      "id": "froide",
-      "label": "Froide",
-      "testEveryHours": 4,
-      "difficulty": "accessible",
-      "exposure": "froid",
-      "source": {
-        "book": "mer-des-griffes",
-        "page": 106,
-        "note": "ch.13 « Navigation maritime » — Température (l.203-225)."
-      }
-    },
-    {
-      "id": "glaciale",
-      "label": "Glaciale",
-      "testEveryHours": 2,
-      "difficulty": "intermediaire",
-      "exposure": "froid",
-      "source": {
-        "book": "mer-des-griffes",
-        "page": 106,
-        "note": "ch.13 « Navigation maritime » — Température (l.203-225)."
-      }
-    }
-  ],
   "visibilites": [
     {
       "id": "degage",

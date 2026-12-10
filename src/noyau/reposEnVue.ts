@@ -10,11 +10,11 @@ import type { Jeu } from './etat';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import type { Combatant } from '../engine/types';
 import type { PlayerText } from '../i18n/playerText';
-import { exposureShelterFromTent, exposureTestCount, type ExposureSeverity } from '../engine/exposure';
+import type { ExposureSeverity } from '../engine/exposure';
 import { refusDeRecuperation, type MotifDeRefusDeRecuperation } from '../engine/rest';
 import { toBrass, type Money } from '../engine/money';
 import { fenetreDuJeu } from './combatAuto';
-import { activeExposureSeverity, nuitDispenseeParPleinAir } from './combatFlow';
+import { expositionDeLaNuit, nuitDispenseeParPleinAir } from './combatFlow';
 import { couchagesDeLaNuit, noteDAubergeCouverte, restCost, toitDeLaNuit, type CouchageDeLaNuit, type ToitDeLaNuit } from './restFlow';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -72,9 +72,7 @@ function choix(s: Jeu, h: Combatant, axe: AxeDe<'repos'>): ChoixDeRepos {
 export function reposEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): ReposEnVue | null {
   const p = s.pendingRest;
   if (!p || fenetreDuJeu(s)?.cle !== 'repos') return null;
-  const severite = activeExposureSeverity(() => s);
-  const abrite = exposureShelterFromTent(s.party);
-  const expositions = exposureTestCount(severite, abrite);
+  const { severite, tente: abrite, tests: expositions } = expositionDeLaNuit(() => s);
   const cat = catalogueDu(s);
   const cout = restCost(p, s.party, cat);
   const nom = (id: IdDeLieu) => nomDuLieu(s.worldMap, id);

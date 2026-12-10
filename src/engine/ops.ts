@@ -1754,8 +1754,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'contractDisease': {
-        // LDB 20 l.27 ; EDOC 08 l.122
-        absorber(contractDiseaseOnce(target, o.disease.id, rng, undefined, cat));
+        // LDB 20 l.27 ; EDOC 08 l.92, l.122
+        absorber(contractDiseaseOnce(target, o.disease.id, rng, { ...(o.incubation ? { incubation: o.incubation } : {}), ...(o.contraction === false ? { contraction: false } : {}) }, cat));
         break;
       }
       case 'kill': {

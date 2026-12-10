@@ -9,7 +9,8 @@ import { RULE_REF } from '../../engine/ruleRefs';
 import { CATEGORIE_CODEX_DU_FICHIER } from '../../data/schemas/_cles-de-dataset.generated';
 import { IDS_PAR_ESPACE } from '../../data/_ids.generated';
 import { weatherRef } from '../../engine/travelStages';
-import { weatherIdSchema } from '../../data/schemas/defs/weather';
+import { collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { windsModLine, windsModFromRoll } from '../../engine/windsOfMagic';
 import { codexLookupById } from './registry';
 
@@ -29,10 +30,10 @@ describe('RULE_REF — la référence pointe une fiche Codex réelle', () => {
    * muette à l'écran sans qu'aucun test ne bronche. Chaque producteur dynamique est donc énuméré
    * sur son DOMAINE COMPLET.
    */
-  it('les refs PRODUITES résolvent au Codex — météo : les 6 conditions, force des Vents : les 10 faces du d10', () => {
-    // DOMAINE COMPLET dérivé de la DÉCLARATION (`weatherIdSchema`, `defs/weather.ts`) : une 7ᵉ météo
-    // ajoutée au schéma entre ici toute seule — une liste recopiée aurait laissé le trou en silence.
-    for (const w of weatherIdSchema.options) {
+  it('les refs PRODUITES résolvent au Codex — météo : chaque météo que tire une saison, force des Vents : les 10 faces du d10', () => {
+    // DOMAINE COMPLET dérivé de la DONNÉE (`weather.json › seasons[].entries[].weather`) : une météo qu'une saison
+    // ajoutée tire entre ici toute seule — une liste recopiée aurait laissé le trou en silence.
+    for (const w of new Set(collectionDuCatalogue('weather', catalogueDuProcessus()).flatMap((s) => s.entries.map((e) => e.weather.id)))) {
       const ref = weatherRef(w);
       expect(codexLookupById(ref.category, ref.id), `weatherRef('${w}') → ${ref.category}/${ref.id} introuvable au Codex`).toBeTruthy();
     }

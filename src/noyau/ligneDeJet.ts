@@ -24,6 +24,7 @@ import {
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
+import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { garanti } from '../lib/garanti';
 import type { PlayerText } from '../i18n/playerText';
 import { testStatePenaltyParts } from '../engine/conditions';
@@ -35,6 +36,17 @@ import { getTestPolicy } from '../engine/testPolicy';
 export function designeDuSujet(test: SujetDuJet | undefined): TestDesigne | undefined {
   if (test?.skill) return { skill: structuredClone(test.skill) }; // #2097
   return test?.characteristic ? { characteristic: test.characteristic } : undefined;
+}
+
+/** Le sujet du jet du jeteur qui prend la voie `teste` d'un Test au sujet `sujet` : `sujet` s'il la désigne, sa
+ *  Caractéristique d'emprunt comprise (LDB 20), sinon `teste` ; `sujet` sans voie (Test d'équipage). EDOC 08 l.27 */
+export function sujetDeLaVoie(teste: TestDesigne | undefined, sujet: SujetDuJet): SujetDuJet {
+  if (!teste) return sujet;
+  const courant = designeDuSujet(sujet);
+  const meme = teste.skill
+    ? courant?.skill?.id === teste.skill.id && memeSpecialisation(courant.skill.spec, teste.skill.spec)
+    : courant?.characteristic === teste.characteristic;
+  return meme ? sujet : structuredClone(teste); // #2097
 }
 
 /** Ce que désigne un Test dont le producteur garantit le sujet : Test de DONNÉE (`nommerCeQueTesteLeJet`,

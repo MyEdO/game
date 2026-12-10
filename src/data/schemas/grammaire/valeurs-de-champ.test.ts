@@ -115,14 +115,14 @@ const NOMMES = [
   'incantation|focalisation|seconde-vue',
   // `perSLSchema.de` (#5363) : le Test dont une échelle « par +N DR » lit le DR. LRCC 23 l.235
   'incantation',
-  // `expositionDuTempsSchema` (#5493) : la sévérité d'Exposition d'un temps (`weather.json › conditions[].exposition`).
-  'difficile|extreme',
   'colombage|moellons|pierres-seches|porterie|cloture|herse|terrassement|enduit',
   // `kitDEscalierSchema` (#4471) : la famille du kit 3D d'escalier d'un terrain bâti (`terrains.json`).
   'bois|pierre',
   // `kitDeToitSchema` (#4471) : la famille du kit 3D de toit d'une couverture (`materials.json`).
   'ardoise|tuile|chaume',
   'colonne|portion|variante',
+  // `temperatureSchema.exposure` (#6498) : l'Exposition d'une température (`weather.json › temperatures[]`).
+  'chaleur|froid',
   // `banishNarrationSchema` (#3045) : la prose du retrait du jeu (`banish.narration`).
   'chaos|unravel',
   // `nomDePointSchema` (#6455) : le point qu'une pièce de la garde-robe offre (`points`) ou où elle se pose (`pose`).
@@ -442,7 +442,6 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'bout-portant|courte|moyenne|longue|extreme',
   'brasPrincipal|random',
   'cargaison|greement|coque|avirons|equipements|gouvernail|superstructure',
-  'chaleur|froid',
   'classe|relais|compagnie|peage|patrouille',
   'complet|partiel',
   'current|ever',
