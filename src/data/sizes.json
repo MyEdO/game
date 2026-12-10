@@ -50,9 +50,9 @@
     "monstrueuse": 4
   },
   "valeur": {
-    "grande": 7500,
-    "enorme": 15000,
-    "monstrueuse": 22500
+    "grande": 2500,
+    "enorme": 5000,
+    "monstrueuse": 7500
   },
   "provenanceDeLaValeur": {
     "source": {

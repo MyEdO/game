@@ -1,6 +1,7 @@
 /** La valeur d'un combattant (`valeurDuCombattant`), lue sur le combattant stocké, part par part, au-dessus du profil
  *  standard de l'espèce de référence. Tout le catalogue est de fixture : la référence à 30 partout et M 4, une
- *  Caractéristique à 25 PX et une Compétence à 10 PX le rang en 4e. MyEdO/game#6609 */
+ *  Caractéristique à 25 PX et une Compétence à 10 PX le rang en 4e ; seules CC, CT, F et Ag et la Mêlée de test sont
+ *  comptées. MyEdO/game#6609 */
 import { describe, expect, it } from 'vitest';
 import { ESPECE_DE_REFERENCE, valeurDuCombattant } from './valeurDuCombattant';
 import { spawnEnemy } from './monde/spawn';
@@ -20,9 +21,11 @@ const maison = { maison: 'fixture' } as const;
 const VIDE = catalogueDeTest({});
 type Trait = NonNullable<LivreDeTest['traits.json']>[number];
 type Talent = NonNullable<LivreDeTest['talents.json']>[number];
+type Caracteristique = NonNullable<LivreDeTest['characteristics.json']>[number];
 
 const fixture = <T extends Parameters<typeof idDeFixtureSousCatalogue>[0]>(type: T, id: string) => idDeFixtureSousCatalogue(type, id, undefined, VIDE);
 const MELEE = fixture('skill', 'melee-de-test');
+const SAVOIR = fixture('skill', 'savoir-de-test');
 const BATON = fixture('trapping', 'baton-de-test');
 const PLASTRON = fixture('trapping', 'plastron-de-test');
 const CLASSE = fixture('classe', 'classe-de-test');
@@ -40,6 +43,11 @@ const REFERENCE = 'reference-de-test';
 
 const trait = (id: Trait['id'], o: Partial<Trait> = {}): Trait => ({ id, type: 'traits', label: id, desc: 'Trait de test.', source, ...o });
 const talent = (id: Talent['id'], o: Partial<Talent> = {}): Talent => ({ id, type: 'talents', label: id, max: 1, test: null, specs: [], source, ...o });
+
+const caracteristique = (id: Caracteristique['id'], compteALaValeur: boolean): Caracteristique => ({
+  id, type: 'characteristics', label: id, abr: id, nature: 'roll', desc: 'Caractéristique de test.', source,
+  ...(compteALaValeur ? { compteALaValeur: true, provenanceDeLaValeur: maison } : {}),
+});
 
 const PROFIL = { M: 4, B: 12, ...profilDeTest() };
 const creature = (id: string, o: Partial<Omit<CreatureData, 'id'>> = {}): CreatureData => ({
@@ -69,7 +77,14 @@ const cat = catalogueDeTest({
     { id: 'adv-5e-a-de-test', type: 'advancementCosts', label: 'Premier rang', min: 0, max: 0, coutCarac: 125, coutCompetence: 50, source, progression: '5e' },
     { id: 'adv-5e-b-de-test', type: 'advancementCosts', label: 'Second rang', min: 1, max: 1, coutCarac: 175, coutCompetence: 70, source, progression: '5e' },
   ],
-  'skills.json': [{ id: MELEE, type: 'skills', label: 'Mêlée de test', characteristic: 'capacite-de-combat', acces: 'avancee', specs: [], source }],
+  'characteristics.json': [
+    ...(['capacite-de-combat', 'capacite-de-tir', 'force', 'agilite'] as const).map((id) => caracteristique(id, true)),
+    caracteristique('intelligence', false),
+  ],
+  'skills.json': [
+    { id: MELEE, type: 'skills', label: 'Mêlée de test', characteristic: 'capacite-de-combat', acces: 'avancee', specs: [], source, compteALaValeur: true, provenanceDeLaValeur: maison },
+    { id: SAVOIR, type: 'skills', label: 'Savoir de test', characteristic: 'intelligence', acces: 'avancee', specs: [], source },
+  ],
   'traits.json': [
     trait('arme', { indice: { label: 'Indice' }, specsSource: 'weaponsMelee', specsOpen: true, attaque: true, bfInclus: true, valeur: { base: 0, parPoint: 20 }, provenanceDeLaValeur: maison }),
     trait('armure', { indice: { label: 'Indice' }, specsOpen: true, parLocalisation: true, valeur: { base: 0, parPoint: 30 }, provenanceDeLaValeur: maison }),
@@ -81,7 +96,7 @@ const cat = catalogueDeTest({
     trait(NUEE, { capabilities: { swarm: true } }),
     trait(BESTIAL),
     trait(VELOCE, {
-      passive: [{ op: 'charMod', characteristic: 'agilite', mod: 10 }, { op: 'moveMod', mod: 1 }], valeur: { base: 300 }, provenanceDeLaValeur: maison,
+      passive: [{ op: 'charMod', characteristic: 'agilite', mod: 10 }, { op: 'moveMod', mod: 1 }],
     }),
   ],
   'trappings.json': [
@@ -124,6 +139,10 @@ describe('valeurDuCombattant — part par part', () => {
     expect(valeur({ characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 20 } })).toBe(10 * 25);
   });
 
+  it('Caractéristiques : seules celles que leur entrée compte', () => {
+    expect(valeur({ characteristics: { intelligence: 50 } })).toBe(0);
+  });
+
   it('Caractéristiques en 5e : par pas de 5, au-delà de la table au prix du dernier rang', () => {
     expect(valeur({ progression: '5e', characteristics: { 'capacite-de-combat': 45 } })).toBe(125 + 175 + 175);
   });
@@ -133,8 +152,9 @@ describe('valeurDuCombattant — part par part', () => {
     expect(valeur({ movement: 3 })).toBe(0);
   });
 
-  it('Compétences : toutes les Avances, depuis 0', () => {
+  it('Compétences : toutes les Avances, depuis 0, de celles que leur entrée compte', () => {
     expect(valeur({ skills: [{ id: MELEE, characteristic: 'capacite-de-combat', advances: 12 }] })).toBe(12 * 10);
+    expect(valeur({ skills: [{ id: SAVOIR, characteristic: 'intelligence', advances: 12 }] })).toBe(0);
   });
 
   it('Talents : chaque prise à son prix', () => {
@@ -188,10 +208,10 @@ describe('valeurDuCombattant — part par part', () => {
     expect(valeur({ characteristics: { force: 40 }, traits: [{ id: 'arme', value: 7 }] })).toBe(10 * 25 + (7 - 4) * 20);
   });
 
-  it('Trait à modificateurs de profil : payé au Trait, jamais aux Caractéristiques ni au Mouvement, cuit ou en direct', () => {
+  it('Trait à modificateurs de profil : payé aux Caractéristiques et au Mouvement qu’il change, cuit ou en direct', () => {
     const veloce = [{ id: VELOCE }];
-    expect(valeur({ traits: veloce, characteristics: { agilite: 50 }, movement: 6 })).toBe(10 * 25 + 100 + 300);
-    expect(valeur({ traits: veloce, liveTraits: veloce, characteristics: { agilite: 40 }, movement: 5 })).toBe(10 * 25 + 100 + 300);
+    expect(valeur({ traits: veloce, characteristics: { agilite: 50 }, movement: 6 })).toBe(20 * 25 + 2 * 100);
+    expect(valeur({ traits: veloce, liveTraits: veloce, characteristics: { agilite: 40 }, movement: 5 })).toBe(20 * 25 + 2 * 100);
   });
 
   it('Trait sans valeur : il ne pèse pas', () => {

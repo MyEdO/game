@@ -422,13 +422,7 @@
         "mod": -1
       }
     ],
-    "standard": true,
-    "valeur": {
-      "base": 540
-    },
-    "provenanceDeLaValeur": {
-      "maison": "équivalence : +10 F et E au prix des Augmentations 4e depuis la référence (LDB 07 l.51-70) ; les malus ne retirent rien ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    "standard": true
   },
   {
     "id": "champion",
@@ -521,13 +515,7 @@
         "mod": 10
       }
     ],
-    "standard": true,
-    "valeur": {
-      "base": 540
-    },
-    "provenanceDeLaValeur": {
-      "maison": "équivalence : +10 E et FM au prix des Augmentations 4e depuis la référence (LDB 07 l.51-70) ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    "standard": true
   },
   {
     "id": "cornes",
@@ -672,12 +660,6 @@
       "grantGroups": [
         "animaux-domestiques"
       ]
-    },
-    "valeur": {
-      "base": 270
-    },
-    "provenanceDeLaValeur": {
-      "maison": "équivalence : +10 CC au prix des Augmentations 4e depuis la référence (LDB 07 l.51-70) ; valeur maison par équivalence, MyEdO/game#6609"
     }
   },
   {
@@ -844,13 +826,7 @@
         "mod": 20
       }
     ],
-    "standard": true,
-    "valeur": {
-      "base": 2100
-    },
-    "provenanceDeLaValeur": {
-      "maison": "équivalence : +20 CC, CT et FM au prix des Augmentations 4e depuis la référence (LDB 07 l.51-70) ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    "standard": true
   },
   {
     "id": "endurant",
@@ -1098,13 +1074,7 @@
         "mod": -5
       }
     ],
-    "standard": true,
-    "valeur": {
-      "base": 540
-    },
-    "provenanceDeLaValeur": {
-      "maison": "équivalence : +10 F et E au prix des Augmentations 4e depuis la référence (LDB 07 l.51-70) ; le malus ne retire rien ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    "standard": true
   },
   {
     "id": "grimpant",
@@ -1485,13 +1455,7 @@
         "mod": 10
       }
     ],
-    "standard": true,
-    "valeur": {
-      "base": 970
-    },
-    "provenanceDeLaValeur": {
-      "maison": "équivalence : +20 Int et +10 I au prix des Augmentations 4e depuis la référence (LDB 07 l.51-70) ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    "standard": true
   },
   {
     "id": "lanceur-de-sorts",
@@ -1631,13 +1595,7 @@
         "mod": 10
       }
     ],
-    "standard": true,
-    "valeur": {
-      "base": 540
-    },
-    "provenanceDeLaValeur": {
-      "maison": "équivalence : +10 Soc et FM au prix des Augmentations 4e depuis la référence (LDB 07 l.51-70) ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    "standard": true
   },
   {
     "id": "miracles",
@@ -2027,13 +1985,7 @@
         "mod": 1
       }
     ],
-    "standard": true,
-    "valeur": {
-      "base": 370
-    },
-    "provenanceDeLaValeur": {
-      "maison": "équivalence : Véloce (100) et +10 Ag au prix des Augmentations 4e depuis la référence (LDB 07 l.51-70) ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    "standard": true
   },
   {
     "id": "regard-petrifiant",
@@ -2212,13 +2164,7 @@
         "mod": 10
       }
     ],
-    "standard": true,
-    "valeur": {
-      "base": 810
-    },
-    "provenanceDeLaValeur": {
-      "maison": "équivalence : +10 Soc, Int et I au prix des Augmentations 4e depuis la référence (LDB 07 l.51-70) ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    "standard": true
   },
   {
     "id": "sang-corrosif",
