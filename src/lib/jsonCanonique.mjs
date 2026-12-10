@@ -1,5 +1,7 @@
-// JSON CANONIQUE (#3080) — module PUR sans import (patron de `src/lib/ordre.mjs` : un `.mjs` entre dans
-// la clôture statique de `npm run gates`, qui ne porte aucun module TypeScript).
+// JSON CANONIQUE (#3080) — module PUR qui n'importe qu'un `.mjs` (patron de `src/lib/ordre.mjs` : un `.mjs` entre
+// dans la clôture statique de `npm run gates`, qui ne porte aucun module TypeScript).
+
+import { estObjet } from './objet.mjs'
 
 /** Le JSON d'une valeur, clés TRIÉES à chaque niveau (ordre des unités de code, celui de `.sort()`), une clé
  *  de valeur `undefined` omise et un élément `undefined` de liste rendu `null`, comme par `JSON.stringify` :
@@ -31,7 +33,7 @@ export const memeJsonCanonique = (a, b) => {
     return true
   }
   if (a !== null && typeof a === 'object') {
-    if (b === null || typeof b !== 'object' || Array.isArray(b)) return false
+    if (!estObjet(b)) return false
     let cles = 0
     for (const cle of Object.keys(a)) {
       if (a[cle] === undefined) continue
