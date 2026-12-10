@@ -43,7 +43,7 @@ export const dessine = (branches: readonly string[] | undefined, id: string): bo
  *  sinon. */
 function identiteDeLElement(ecrivain: EcrivainDuFormulaire, f: FieldDesc, e: unknown, la: Segment[]): Formulaire[] {
   const [cle] = identiteTenue(f.noeud, e);
-  return cle === undefined || !ecrivain.identifie || identiteFigee(f.noeud, e, catalogueDu(f.contexte ?? {})) ? [] : [ecrivain.identifie(la, String((e as Record<string, unknown>)[cle] ?? ''))];
+  return cle === undefined || !ecrivain.identifie || identiteFigee(f.noeud, e, catalogueDu(f.contexte ?? {})) ? [] : [ecrivain.identifie(la, String((e as Record<string, unknown>)[cle] ?? ''))].filter((i) => dessine(ecrivain.branches, i.id));
 }
 
 /** Le jeu qui écrit `valeur` au chemin `chemin` du porteur de `ecrivain` (absente : le champ se retire). */
@@ -140,6 +140,7 @@ const SAISIES_DE_TEXTE: readonly string[] = ['saisieTexte', 'saisieMultiligne'];
  *  le geste `valeur` sans valeur (`GesteDuFormulaire`) ; tels quels si aucun n'y est. */
 function retraitDeclare(ecrivain: EcrivainDuFormulaire, elements: ElementDuFormulaire[], chemin: Segment[]): ElementDuFormulaire[] {
   const id = `valeur/${chemin.join('/')}`;
+  if (!dessine(ecrivain.branches, `${id}/retirer`)) return elements;
   const tete = elements.find((e): e is Ligne => e.type === 'ligne' && e.id === id);
   const fin = elements.map((e) => e.id === id || e.id.startsWith(`${id}/`)).lastIndexOf(true);
   if (!tete || fin < 0) return elements;
@@ -149,9 +150,9 @@ function retraitDeclare(ecrivain: EcrivainDuFormulaire, elements: ElementDuFormu
 /** Les champs offerts du nœud `noeud` à la donnée `objet` (`champsOfferts`, hors des discriminants `tenus`), sous le champ
  *  `f` au chemin `ici` : ceux que son contexte offre (`FieldDesc.contexte`), dans ce contexte, vidables si aucun porteur
  *  ne les exige (`ContexteDuChamp.exige`). */
-const champsSous = (f: FieldDesc, ici: Segment[], noeud: unknown, objet: Record<string, unknown>, tenus?: readonly string[]): FieldDesc[] => {
+const champsSous = (ecrivain: EcrivainDuFormulaire, f: FieldDesc, ici: Segment[], noeud: unknown, objet: Record<string, unknown>, tenus?: readonly string[]): FieldDesc[] => {
   const { contexte } = f;
-  const champs = champsOfferts(noeud, objet, tenus, catalogueDu(contexte ?? {}));
+  const champs = champsOfferts(noeud, objet, tenus, catalogueDu(contexte ?? {})).filter((c) => dessine(ecrivain.branches, `valeur/${[...ici, c.key].join('/')}`));
   return contexte
     ? champs.filter((c) => contexte.offert([...ici, c.key])).map((c) => ({ ...c, nullable: c.nullable && !contexte.exige([...ici, c.key]), contexte }))
     : champs;
@@ -177,22 +178,22 @@ function elementsDuChamp(ecrivain: EcrivainDuFormulaire, f: FieldDesc, valeur: u
   const id = `valeur/${ici.join('/')}`;
   if (!dessine(ecrivain.branches, id)) return [];
   const cat = catalogueDu(f.contexte ?? {});
-  const retirable = valeur != null && f.nullable && (f.contexte?.ecrivable(ici, valeur) ?? true);
+  const retirable = valeur != null && f.nullable && dessine(ecrivain.branches, `${id}/retirer`) && (f.contexte?.ecrivable(ici, valeur) ?? true);
   const retirer = retirable ? [bouton(`${id}/retirer`, t('ecran.formulaire.valeur.retirer', { libelle: f.label }), ecrire(ecrivain, ici))] : [];
   if (f.contexte && estChampDAdresse(f.noeud)) return elementsDeLAdresse(ecrivain, f, valeur, ici, retirer, f.contexte.source);
   if (champsDeclares(f.noeud)) {
     if (valeur == null) return ajoutDeLObjet(ecrivain, f, ici);
     const objet = valeur as Record<string, unknown>;
-    return [ligne(id, f.label), ...elementsDuFormulaire(ecrivain, champsSous(f, ici, f.noeud, objet, tenus), objet, ici), ...retirer];
+    return [ligne(id, f.label), ...elementsDuFormulaire(ecrivain, champsSous(ecrivain, f, ici, f.noeud, objet, tenus), objet, ici), ...retirer];
   }
   if (unionDuNoeud(f.noeud, cat)) return elementsDeLUnion(ecrivain, f, valeur, ici, tenus);
   if (elementDuNoeud(f.noeud) !== undefined) return elementsDeLaListe(ecrivain, f, valeur, ici, retirer);
   if (clesPosees(f, ici, cat)) return elementsDuRecord(ecrivain, f, valeur, ici, retirer);
   if (recordDuNoeud(f.noeud)) return elementsDuRecordOuvert(ecrivain, f, valeur, ici, retirer);
   const forme = formeAuPoint(f.noeud, valeur, cat)?.noeud;
-  if (estObjet(valeur) && champsDeclares(forme)) return [ligne(id, f.label), ...elementsDuFormulaire(ecrivain, champsSous(f, ici, forme, valeur, tenus), valeur, ici), ...retirer];
+  if (estObjet(valeur) && champsDeclares(forme)) return [ligne(id, f.label), ...elementsDuFormulaire(ecrivain, champsSous(ecrivain, f, ici, forme, valeur, tenus), valeur, ici), ...retirer];
   const a = argumentDeValeur(f, valeur, ici);
-  const aucune = a.saisie === 'choix' && f.nullable ? [bouton(`${id}/aucune`, t('ecran.formulaire.valeur.aucune'), ecrire(ecrivain, ici), valeur == null)] : [];
+  const aucune = a.saisie === 'choix' && f.nullable && dessine(ecrivain.branches, `${id}/aucune`) ? [bouton(`${id}/aucune`, t('ecran.formulaire.valeur.aucune'), ecrire(ecrivain, ici), valeur == null)] : [];
   return [elementDeValeur(id, ecrivain, ici, f, a), ...(a.saisie === 'choix' ? aucune : retirer)];
 }
 
@@ -209,13 +210,13 @@ function elementsDeLAdresse(ecrivain: EcrivainDuFormulaire, f: FieldDesc, valeur
   const adresse = valeur as Parameters<typeof etatDeLAdresse>[1];
   const etat = etatDeLAdresse(source, adresse);
   const charge = etat.etat === 'resolue' || etat.etat === 'refusee';
-  const champs = champsSous(f, ici, f.noeud, adresse as unknown as Record<string, unknown>).filter((c) => charge || c.key !== 'parts');
+  const champs = champsSous(ecrivain, f, ici, f.noeud, adresse as unknown as Record<string, unknown>).filter((c) => charge || c.key !== 'parts');
   const dit = (texte: string) => [ligne(`${id}/etat`, texte)];
-  const lignes = etat.etat === 'sansSource' ? [sansSource]
+  const lignes = !dessine(ecrivain.branches, `${id}/etat`) ? [] : etat.etat === 'sansSource' ? [sansSource]
     : etat.etat === 'resolue' ? (etat.md ? dit(t('ecran.formulaire.adresse.passage', { texte: coupeAuMot(etat.md, LONGUEUR_DU_PASSAGE) })) : [])
       : etat.etat === 'refusee' ? dit(etat.erreur.fragment === undefined ? PHRASE_REFUS[etat.erreur.error] : t('ecran.formulaire.adresse.refus', { rang: etat.erreur.fragment + 1, phrase: PHRASE_REFUS[etat.erreur.error] }))
         : dit(t(`ecran.formulaire.adresse.${etat.etat}`));
-  const resceller = etat.etat === 'refusee' && etat.erreur.error === 'empreinte-divergente'
+  const resceller = etat.etat === 'refusee' && etat.erreur.error === 'empreinte-divergente' && dessine(ecrivain.branches, `${id}/resceller`)
     ? [bouton(`${id}/resceller`, t('ecran.formulaire.adresse.resceller'), ecrivain.emballe({ geste: 'resceller', porteur: ecrivain.porteur, chemin: ici }))] : [];
   return [ligne(id, f.label), ...elementsDuFormulaire(ecrivain, champs, adresse as unknown as Record<string, unknown>, ici), ...lignes, ...resceller, ...retirer];
 }
@@ -228,7 +229,8 @@ function elementsDuRecord(ecrivain: EcrivainDuFormulaire, f: FieldDesc, valeur: 
   const id = `valeur/${ici.join('/')}`;
   const libelleAjout = t('ecran.formulaire.valeur.ajouter', { libelle: f.label });
   const cat = catalogueDu(f.contexte ?? {});
-  if (!estObjet(valeur)) return champsDuRecord(f, {}, ici, cat).length ? [bouton(`${id}/ajouter`, libelleAjout, ecrire(ecrivain, ici, valeurNeuveDe(f.noeud, cat)))] : [];
+  const ajoutDessine = dessine(ecrivain.branches, `${id}/ajouter`);
+  if (!estObjet(valeur)) return ajoutDessine && champsDuRecord(f, {}, ici, cat).length ? [bouton(`${id}/ajouter`, libelleAjout, ecrire(ecrivain, ici, valeurNeuveDe(f.noeud, cat)))] : [];
   const champs = champsDuRecord(f, valeur, ici, cat);
   const noeudDeListe = recordDuNoeud(f.noeud)!.valeur;
   if (elementDuNoeud(noeudDeListe) === undefined) return [ligne(id, f.label), ...elementsDuFormulaire(ecrivain, champs, valeur, ici), ...retirer];
@@ -236,7 +238,7 @@ function elementsDuRecord(ecrivain: EcrivainDuFormulaire, f: FieldDesc, valeur: 
   const clesPresentes = new Set(Object.keys(valeur));
   const presents = champs.filter(({ key }) => clesPresentes.has(key));
   const neuve = valeurNeuveDe(noeudDeListe, cat);
-  const ajouts = champs.flatMap(({ key, label }) => {
+  const ajouts = !ajoutDessine ? [] : champs.flatMap(({ key, label }) => {
     const chemin = [...ici, key];
     return clesPresentes.has(key) || !(f.contexte?.ecrivable(chemin, undefined) ?? true)
       ? [] : [bouton(`${id}/ajouter/${key}`, label, { type: 'valeur', args: [ecrivain.porteur, chemin, neuve] })];
@@ -258,8 +260,9 @@ function elementsDuRecord(ecrivain: EcrivainDuFormulaire, f: FieldDesc, valeur: 
 function elementsDuRecordOuvert(ecrivain: EcrivainDuFormulaire, f: FieldDesc, valeur: unknown, ici: Segment[], retirer: Bouton[]): ElementDuFormulaire[] {
   const cat = catalogueDu(f.contexte ?? {});
   const id = `valeur/${ici.join('/')}`;
-  if (!estObjet(valeur)) return [bouton(`${id}/ajouter`, t('ecran.formulaire.valeur.ajouter', { libelle: f.label }), ecrire(ecrivain, ici, valeurNeuveDe(f.noeud, cat)))];
-  return [ligne(id, f.label), ...elementsDuFormulaire(ecrivain, champsDuRecord(f, valeur, ici, cat), valeur, ici), ajoutDUneCle(ecrivain, f, ici), ...retirer];
+  const ajoutDessine = dessine(ecrivain.branches, `${id}/ajouter`);
+  if (!estObjet(valeur)) return ajoutDessine ? [bouton(`${id}/ajouter`, t('ecran.formulaire.valeur.ajouter', { libelle: f.label }), ecrire(ecrivain, ici, valeurNeuveDe(f.noeud, cat)))] : [];
+  return [ligne(id, f.label), ...elementsDuFormulaire(ecrivain, champsDuRecord(f, valeur, ici, cat), valeur, ici), ...(ajoutDessine ? [ajoutDUneCle(ecrivain, f, ici)] : []), ...retirer];
 }
 
 /** Le formulaire « Ajouter » d'une clé au record à clé ouverte `f`, au chemin `ici`, d'id `valeur/<chemin>/ajouter`, du
@@ -286,9 +289,7 @@ function elementsDeLUnion(ecrivain: EcrivainDuFormulaire, f: FieldDesc, valeur: 
   const id = `valeur/${ici.join('/')}`;
   const u = unionDuNoeud(f.noeud, cat)!;
   const idDuChoix = `${id}/${u.discriminant || 'forme'}`;
-  const variantes = f.contexte?.choix(ici) ?? variantesAChoisir(f.noeud, valeur, cat)!.map((v) => ({ valeur: v.valeur, libelle: v.libelle, refus: null }));
-  const a: ArgumentDuGeste = { nom: 'valeur', optionnel: false, saisie: 'choix', libelle: f.label, valeur: valeur ?? null, valeurs: [...variantes], bornes: null, note: null, champs: null };
-  const aucune = f.nullable ? [bouton(`${idDuChoix}/aucune`, t('ecran.formulaire.valeur.aucune'), ecrire(ecrivain, ici), valeur == null)] : [];
+  const aucune = f.nullable && dessine(ecrivain.branches, `${idDuChoix}/aucune`) ? [bouton(`${idDuChoix}/aucune`, t('ecran.formulaire.valeur.aucune'), ecrire(ecrivain, ici), valeur == null)] : [];
   const courante = varianteCourante(u, valeur);
   const choisis = [...tenus, u.discriminant];
   const suite = (): ElementDuFormulaire[] => {
@@ -300,9 +301,11 @@ function elementsDeLUnion(ecrivain: EcrivainDuFormulaire, f: FieldDesc, valeur: 
       return [elementDeValeur(id, ecrivain, ici, scalaire, argumentDeValeur(scalaire, valeur, ici))];
     }
     const objet = valeur as Record<string, unknown>;
-    return elementsDuFormulaire(ecrivain, champsSous(f, ici, courante.noeud, objet, choisis), objet, ici);
+    return elementsDuFormulaire(ecrivain, champsSous(ecrivain, f, ici, courante.noeud, objet, choisis), objet, ici);
   };
-  return [elementDeValeur(idDuChoix, ecrivain, ici, f, a), ...aucune, ...suite()];
+  const variantes = dessine(ecrivain.branches, idDuChoix) ? f.contexte?.choix(ici) ?? variantesAChoisir(f.noeud, valeur, cat)!.map((v) => ({ valeur: v.valeur, libelle: v.libelle, refus: null })) : undefined;
+  const choixDeLaVariante: ArgumentDuGeste | undefined = variantes && { nom: 'valeur', optionnel: false, saisie: 'choix', libelle: f.label, valeur: valeur ?? null, valeurs: [...variantes], bornes: null, note: null, champs: null };
+  return [...(choixDeLaVariante ? [elementDeValeur(idDuChoix, ecrivain, ici, f, choixDeLaVariante)] : []), ...aucune, ...suite()];
 }
 
 /** Les éléments du champ liste `f` (`elementDuNoeud`), de valeur `valeur`, au chemin `ici` : présente, son libellé puis
@@ -329,24 +332,28 @@ function elementsDeLaListe(ecrivain: EcrivainDuFormulaire, f: FieldDesc, valeur:
   };
   if (ariteDuNoeud(f.noeud) !== undefined) {
     return valeur === undefined
-      ? [bouton(`${id}/ajouter`, t('ecran.formulaire.valeur.ajouter', { libelle: f.label }), ecrire(ecrivain, ici, valeurNeuveDe(f.noeud, cat)))]
+      ? dessine(ecrivain.branches, `${id}/ajouter`) ? [bouton(`${id}/ajouter`, t('ecran.formulaire.valeur.ajouter', { libelle: f.label }), ecrire(ecrivain, ici, valeurNeuveDe(f.noeud, cat)))] : []
       : [ligne(id, f.label), ...liste.flatMap((e, rang) => elementsDuChamp(ecrivain, champ(e, rang), e, [...ici, rang])), ...retirer];
   }
-  if (!(f.contexte?.ecrivable(ici, valeur) ?? true)) return [ligne(id, f.label), ...liste.flatMap((e, rang) => [...elementsDuChamp(ecrivain, champ(e, rang), e, [...ici, rang], identiteTenue(f.noeud, e)), ...identiteDeLElement(ecrivain, f, e, [...ici, rang])]), ...ajoutAuRangNeuf(ecrivain, f, [...ici, liste.length])];
+  const dessines = (rang: number): boolean => dessine(ecrivain.branches, `${id}/${rang}`);
+  const ajoutDessine = dessine(ecrivain.branches, `${id}/ajouter`);
+  if (!(f.contexte?.ecrivable(ici, valeur) ?? true)) return [ligne(id, f.label), ...liste.flatMap((e, rang) => !dessines(rang) ? [] : [...elementsDuChamp(ecrivain, champ(e, rang), e, [...ici, rang], identiteTenue(f.noeud, e)), ...identiteDeLElement(ecrivain, f, e, [...ici, rang])]), ...(ajoutDessine ? ajoutAuRangNeuf(ecrivain, f, [...ici, liste.length]) : [])];
   const element = elementDuNoeud(f.noeud);
   const elements = liste.flatMap((e, rang) => {
+    if (!dessines(rang)) return [];
     const { label } = champ(e, rang);
     const la = [...ici, rang];
     return [
       ...elementsDuChamp(ecrivain, champ(e, rang), e, la, identiteTenue(f.noeud, e)),
       ...identiteDeLElement(ecrivain, f, e, la),
-      bouton(`${id}/${rang}/retirer`, t('ecran.formulaire.valeur.retirer', { libelle: label }), ecrire(ecrivain, la)),
-      ...(rang ? [bouton(`${id}/${rang}/monter`, t('ecran.formulaire.valeur.monter', { libelle: label }), ecrivain.emballe({ geste: 'monter', porteur: ecrivain.porteur, chemin: la }))] : []),
+      ...(dessine(ecrivain.branches, `${id}/${rang}/retirer`) ? [bouton(`${id}/${rang}/retirer`, t('ecran.formulaire.valeur.retirer', { libelle: label }), ecrire(ecrivain, la))] : []),
+      ...(rang && dessine(ecrivain.branches, `${id}/${rang}/monter`) ? [bouton(`${id}/${rang}/monter`, t('ecran.formulaire.valeur.monter', { libelle: label }), ecrivain.emballe({ geste: 'monter', porteur: ecrivain.porteur, chemin: la }))] : []),
     ];
   });
   const ajouter = ajoutALaListe(ecrivain, f, liste, ici, element);
   if (!ajouter) return [elementDeValeur(id, ecrivain, ici, f, argumentDeValeur(f, valeur, ici))];
-  return valeur === undefined ? [ajouter] : [ligne(id, f.label), ...elements, ajouter];
+  const ajout = ajoutDessine ? [ajouter] : [];
+  return valeur === undefined ? ajout : [ligne(id, f.label), ...elements, ...ajout];
 }
 
 /** « Ajouter » au rang neuf `rangNeuf` de la liste du champ `f`, d'id `valeur/<chemin>/ajouter`, là où son contexte
