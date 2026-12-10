@@ -667,7 +667,7 @@ function applyBattleBands(
   mb: MassBattleState, def: ActivityDef, res: BattleResolution, heroes: string[], isScene: boolean, idNeuf: FabriqueDId, cat: Catalogue,
 ): { mb: MassBattleState; lines: EntreeDuJournal[] } {
   let next = mb;
-  const bands = matchBattleOutcomes(def, res);
+  const bands = matchBattleOutcomes(def, res, cat);
   const shown: SceneDelta[] = [];
   const chains: string[] = [];
   const deltaLabels: string[] = [];
@@ -731,7 +731,7 @@ function applyHoldResolution(
   if (r.held) {
     // Tenu : issue `on:'success'` de la Scène (−2 Puissance ennemie), gated par la tenue.
     const tenue = testResolution(true, jet.sl, jet.roll, scene, cat);
-    for (const b of matchBattleOutcomes(scene, tenue)) {
+    for (const b of matchBattleOutcomes(scene, tenue, cat)) {
       for (const o of (b.battle ?? [])) {
         const amount = battleOutcomeAmount(o, tenue);
         if (amount === 0) continue;

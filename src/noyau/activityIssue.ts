@@ -31,7 +31,7 @@ export function appliquerIssueActivite(
   spec: TravelActivitySpec,
   roll: { roll: number; target: number; sl: number; success: boolean } | EchecSansJet | null,
 ): { result: TravelActivityResult; applique: Applique } {
-  const r = applyTravelActivityResult({ ...spec, actorId: hero.id }, def, roll);
+  const r = applyTravelActivityResult({ ...spec, actorId: hero.id }, def, roll, get().catalogue);
   const applique: Applique = [];
   if (roll == null && spec.refus != null) applique.push(ligneDeTexte(spec.refus));
   const jetonDePratique: GameOp[] = r.success && r.stageOutcome === 'reverseToken' && spec.target != null && spec.test.skill
@@ -49,6 +49,10 @@ export function appliquerIssueActivite(
  *  EDOC 08 l.161 */
 export function appliquerLesOpsDeLActivite(get: Get, hero: Combatant, def: ActivityDef, ops: readonly GameOp[]): Applique {
   if (!ops.length) return [];
-  const trajet = get().travelPlan?.routeId;
-  return applyOps(hero, [...ops], { idNeuf: get().forgerUnId, auteurId: null, label: def.label, rng: battleRng(), now: get().gameTime, source: { kind: 'activite', id: def.id }, ...(trajet === undefined ? {} : { trajet }) });
+  const { catalogue, forgerUnId, gameTime, travelPlan } = get();
+  const trajet = travelPlan?.routeId;
+  return applyOps(hero, [...ops], {
+    catalogue, idNeuf: forgerUnId, auteurId: null, label: def.label, rng: battleRng(), now: gameTime,
+    source: { kind: 'activite', id: def.id }, ...(trajet === undefined ? {} : { trajet }),
+  });
 }
