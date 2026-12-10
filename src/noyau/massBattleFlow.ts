@@ -39,11 +39,11 @@ import { applyOps } from '../engine/ops';
 import { bonus, effectiveChar, blessuresPosees } from '../engine/characteristics';
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { Applique } from '../engine/faits';
-import { jeterLeDe, cibleDuTest, seuilsDesPaliers, estJete, cibleMesuree } from '../engine/tests';
+import { jeterLeDe, cibleDuTest, isAstoundingSuccess, estJete, cibleMesuree } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import {
   activityById, activitiesFor, activityModLines, testsDeLActivite, matchBattleOutcomes, battleOutcomeAmount,
@@ -582,7 +582,7 @@ function oppositionDeLaTenue(mb: MassBattleState, scene: ActivityDef, cat: Catal
   const tenus = (mb.sceneState[scene.id] ?? initHoldState()).held;
   const puissance = armyMight(mb.ennemi);
   const policy = getTestPolicy(cat);
-  const aT = jeterLeDe(jetDePuissance(mb.ennemi.combatant.id), d100(battleRng()), cibleDuTest(puissance + holdEnemyBonus(hold, tenus), undefined, undefined, policy), puissance, policy);
+  const aT = jeterLeDe(jetDePuissance(mb.ennemi.combatant.id), d100(battleRng()), cibleDuTest(puissance + holdEnemyBonus(hold, tenus), undefined, undefined, policy), puissance, policy, cat);
   return { aT, attackerId: mb.ennemi.combatant.id, attackerName: dataLabel(mb.ennemi.label), test: { puissance: true }, attackerLabel: t('ecran.bataille.puissance') };
 }
 
@@ -653,12 +653,11 @@ function applyBattleOutcome(mb: MassBattleState, o: BattleOutcomeDelta, amount: 
   }
 }
 
-/** Construit la `BattleResolution` d'un Test (Scène de Test/Activité de préparation). La chute du
- *  général/capitaine (`generalDown`) suit la condition DÉCLARÉE par la Scène (`def.generalDownOn`,
- *  ADE II 8 l.208/217) : 'success' (Ligne de mire) ou 'stupefying' = Succès Stupéfiant du cœur (Survol). */
-function testResolution(success: boolean, sl: number, roll: number, def?: Pick<ActivityDef, 'generalDownOn'>): BattleResolution {
-  const gd = def?.generalDownOn;
-  const generalDown = success && (gd === 'stupefying' ? sl >= seuilsDesPaliers(getTestPolicy().coeur).stupefiant : gd === 'success');
+/** ADE II 08 l.208, l.217 */
+function testResolution(success: boolean, sl: number, roll: number, def: Pick<ActivityDef, 'generalDownOn'>, cat: Catalogue): BattleResolution {
+  const generalDown = def.generalDownOn === 'stupefying'
+    ? isAstoundingSuccess(success, sl, coeurDeLaPartie(cat))
+    : success && def.generalDownOn === 'success';
   return { success, sl, roll, hits: 0, kills: 0, generalDown, intervention: false, combat: false };
 }
 
@@ -668,7 +667,7 @@ function applyBattleBands(
   mb: MassBattleState, def: ActivityDef, res: BattleResolution, heroes: string[], isScene: boolean, idNeuf: FabriqueDId, cat: Catalogue,
 ): { mb: MassBattleState; lines: EntreeDuJournal[] } {
   let next = mb;
-  const bands = matchBattleOutcomes(def, res);
+  const bands = matchBattleOutcomes(def, res, cat);
   const shown: SceneDelta[] = [];
   const chains: string[] = [];
   const deltaLabels: string[] = [];
@@ -731,8 +730,8 @@ function applyHoldResolution(
   const shown: SceneDelta[] = [];
   if (r.held) {
     // Tenu : issue `on:'success'` de la Scène (−2 Puissance ennemie), gated par la tenue.
-    const tenue = testResolution(true, jet.sl, jet.roll, scene);
-    for (const b of matchBattleOutcomes(scene, tenue)) {
+    const tenue = testResolution(true, jet.sl, jet.roll, scene, cat);
+    for (const b of matchBattleOutcomes(scene, tenue, cat)) {
       for (const o of (b.battle ?? [])) {
         const amount = battleOutcomeAmount(o, tenue);
         if (amount === 0) continue;
@@ -766,7 +765,7 @@ function appliquerLaPreparation(get: Get, set: Set, step: CascadeStep & { result
   const mb = garanti(get().massBattle, step.id, 'bataille de la préparation');
   const def = garanti(battleActivityById(String(step.meta?.activite), cat), String(step.meta?.activite), 'Activité de préparation');
   const { success, sl } = issueEntiere(step); // ADE II 08 l.75, l.102
-  const applied = applyBattleBands(mb, def, testResolution(success, sl, step.result.roll, def), [], false, get().forgerUnId, cat);
+  const applied = applyBattleBands(mb, def, testResolution(success, sl, step.result.roll, def, cat), [], false, get().forgerUnId, cat);
   const next = success && def.grantsFlag ? { ...applied.mb, [def.grantsFlag]: true } as MassBattleState : applied.mb;
   set({ massBattle: { ...next, activitiesDone: uniq([...next.activitiesDone, def.id]) } });
   const meneur = String(step.meta?.heroId);
@@ -783,7 +782,7 @@ function appliquerLaScene(get: Get, set: Set, step: CascadeStep & { result: Casc
   const cat = get().catalogue;
   const scene = garanti(battleSceneById(String(step.meta?.activite), cat), String(step.meta?.activite), 'Scène de bataille');
   const r = issueEntiere(step);
-  const applied = applyBattleBands(garanti(get().massBattle, step.id, 'bataille de la Scène'), scene, testResolution(r.success, r.sl, r.roll, scene), participantsDuJet(step), true, get().forgerUnId, cat);
+  const applied = applyBattleBands(garanti(get().massBattle, step.id, 'bataille de la Scène'), scene, testResolution(r.success, r.sl, r.roll, scene, cat), participantsDuJet(step), true, get().forgerUnId, cat);
   set({ massBattle: applied.mb });
   return applied.lines;
 }

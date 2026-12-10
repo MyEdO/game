@@ -70,10 +70,12 @@ import {
   faitDAcquisition,
   objetRecu,
   faitDArgent,
+  faitDObjet,
   nomDeSource,
   type Applique,
   type DureeDuFait,
   type FaitAvecLigne,
+  type FaitDeDureeDeMaladie,
   type ObjetTenu,
   type OpAppliquee,
   sourceDuLot,
@@ -85,7 +87,7 @@ import {
   peutEtreEmpoigne,
 } from './grapple';
 import type { CodexTarget } from './ruleRefs'; // module FEUILLE (aucun import) : type de l'identité de source portée par PassiveMod
-import { cureDiseases, blessDiseaseDuration, maladieABenir, aucuneMaladieABenir, maladiesAGuerir } from './rest';
+import { cureDiseases, blessDiseaseDuration, maladieABenir, maladiesAGuerir } from './rest';
 import { applyAlcoholTest, EFFET_D_IVRESSE } from './drunkenness';
 import {
   cureCriticalWounds,
@@ -155,6 +157,7 @@ import {
   EffectSource,
   CharKey,
   Combatant,
+  type ConditionId,
   type ModLine,
   HitLocation,
   ItemInstance,
@@ -1084,8 +1087,6 @@ function poseSansEffet(c: Combatant, o: OpPose, cat: Catalogue): boolean {
 const etatImmunisant = (c: Combatant, type: string, cat: Catalogue): PsychAffliction | undefined =>
   (c.psychState ?? []).find((p) => p.type !== type && entreeDe('psychologies', p.type, cat)?.psychImmune);
 
-const libelleDePsychologie = (id: string, cat: Catalogue) => libelleDeRef('psychologies', { id }, undefined, cat);
-
 /** `c` porte-t-il la forme `tag` (effet actif de même `effectId`) ? */
 const dansLaForme = (c: Combatant, tag: string): boolean => !!effetActif(c, tag);
 
@@ -1117,52 +1118,77 @@ function aideOperante(c: Combatant, act: 'medicalAid' | 'magic'): boolean {
   return (c.traumas ?? []).some((tr) => tr.awaitingMedicalAid) || (c.activeEffects ?? []).some((e) => e.tantQue && 'sequelles' in e.tantQue) || aUnVerrouLevePar(c, act);
 }
 
+/** Pourquoi l'op n'a rien à changer à sa cible : son id d'op, et ce qui manque ou ce qui l'en empêche. Rendue par
+ *  `humanizeSansObjet` (`noyau/codex/humanize.ts`), au journal comme aux verdicts. */
+export type RaisonSansObjet =
+  /** `etat` absent : la cible ne porte aucun État. */
+  | { op: 'removeCondition'; etat?: ConditionId }
+  | { op: 'removeTrait'; trait: Extract<GameOp, { op: 'removeTrait' }>['trait'] }
+  /** `psych` absent : l'instance du contexte est introuvable. */
+  | { op: 'endPsych'; psych?: string }
+  /** LDB 21 l.33 */
+  | { op: 'beginPsych'; psych: string; immunisePar?: string }
+  | { op: 'transform' | 'endTransform' }
+  | { op: 'removePsychTrait' | 'sinMod' | 'cureDisease' | 'cureCriticalWound' | 'aideMedicale' | 'heal' | 'preventInfection' }
+  /** Aucune maladie active à raccourcir, `ciblee` par l'op, ou toutes `benie`s déjà. */
+  | { op: 'reduceDiseaseDays'; ciblee?: true; benie?: true }
+  | { op: 'augmentWeapon' | 'damageArmour' | 'suppressPsych' | 'deitySkillMod' }
+  /** Talent au Maxi, que seul un octroi permanent rend bloquant. */
+  | { op: 'grantTalent'; talent: Extract<GameOp, { op: 'grantTalent' }>['talent'] }
+  /** `fixee` : l'arme fixée à la main tirée, que rien ne désarme (ADE II 02 l.738) ; absente, la main était vide. */
+  | { op: 'disarm'; fixee?: ObjetTenu };
+
+/** L'entrée de journal qui dit que l'op est restée sans objet sur `c` ; une Durée de maladie qui ne peut pas raccourcir
+ *  se dit par son fait de valeur 0, comme l'application qui la tente. */
+export const entreeSansObjet = (c: Combatant, raison: RaisonSansObjet | FaitDeDureeDeMaladie): EntreeDuJournal =>
+  'genre' in raison ? entreeDeFait(c, raison) : { sorte: 'sansObjet', nom: nomDe(c), raison };
+
 /** La raison pour laquelle l'op de RETRAIT ou de SOIN `o` n'a rien à ôter ni à rendre à `c` sous `ctx` (État, Trait
  *  accordé, état ou Trait psychologique, maladie, Blessure critique, Péché, Blessures, Aide Médicale, pansement), ni
  *  l'op de POSE rien à poser (état psychologique déjà subi, forme déjà prise ou déjà quittée), ou `null` : l'op
- *  changerait la fiche. Prédicat
- *  UNIQUE : `applyOps` saute sans un mot l'op sans objet, les verdicts des gestes délibérés disent sa raison. */
-export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): string | null {
+ *  changerait la fiche. Prédicat UNIQUE : `applyOps` saute sans un mot l'op sans objet, les gestes délibérés disent sa
+ *  raison (`entreeSansObjet`) ; les ops dont seule l'application révèle l'absence la disent elles-mêmes. */
+export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): RaisonSansObjet | FaitDeDureeDeMaladie | null {
   const cat = catalogueDu(ctx);
   switch (o.op) {
     case 'removeCondition': {
       const id = o.id?.id ?? c.conditions[0]?.id;
-      if (!id) return t('op.sansEtatARetirer', { name: nomDe(c) });
-      return pionsRetirables(c, id, false, cat) > 0 ? null : t('op.sansPionDEtatARetirer', { name: nomDe(c), cond: libelleDeRef('etats', { id }, undefined, cat) });
+      if (!id) return { op: 'removeCondition' };
+      return pionsRetirables(c, id, false, cat) > 0 ? null : { op: 'removeCondition', etat: id };
     }
     case 'removeTrait':
-      return traitsAccordesPar(c, o.trait.id, ctx.source).length ? null : t('op.sansTraitARetirer', { name: nomDe(c), trait: libelleDeRef('traits', o.trait, undefined, cat) });
+      return traitsAccordesPar(c, o.trait.id, ctx.source).length ? null : { op: 'removeTrait', trait: o.trait };
     case 'endPsych': {
       if (afflictionsFinies(c, o, ctx, cat).length) return null;
       const type = typeDeFin(o, ctx);
-      return type ? t('op.sansPsychologieAFinir', { name: nomDe(c), psych: libelleDePsychologie(type, cat) }) : t('op.sansInstanceDePsychologie', { name: nomDe(c) });
+      return type ? { op: 'endPsych', psych: type } : { op: 'endPsych' };
     }
     case 'beginPsych': {
       const immunisant = o.active === false ? undefined : etatImmunisant(c, o.type.id, cat);
-      if (immunisant) return t('op.psychologieImmunisee', { name: nomDe(c), psych: libelleDePsychologie(o.type.id, cat), etat: libelleDePsychologie(immunisant.type, cat) });
-      return poseSansEffet(c, o, cat) ? t('op.sansPsychologieAPoser', { name: nomDe(c), psych: libelleDePsychologie(o.type.id, cat) }) : null;
+      if (immunisant) return { op: 'beginPsych', psych: o.type.id, immunisePar: immunisant.type };
+      return poseSansEffet(c, o, cat) ? { op: 'beginPsych', psych: o.type.id } : null;
     }
-    case 'transform': return dansLaForme(c, o.tag) ? t('op.dejaDansLaForme', { name: nomDe(c), tag: o.tag }) : null;
-    case 'endTransform': return dansLaForme(c, o.tag) ? null : t('op.horsDeLaForme', { name: nomDe(c), tag: o.tag });
-    case 'removePsychTrait': return rangDuTraitARetirer(c, o) < 0 ? t('op.sansPsychologieARetirer', { name: nomDe(c) }) : null;
-    case 'sinMod': return o.amount === 0 || (o.amount < 0 && !(c.sinPoints ?? 0)) ? t('op.sansPecheARetirer', { name: nomDe(c) }) : null;
+    case 'transform': return dansLaForme(c, o.tag) ? { op: 'transform' } : null;
+    case 'endTransform': return dansLaForme(c, o.tag) ? null : { op: 'endTransform' };
+    case 'removePsychTrait': return rangDuTraitARetirer(c, o) < 0 ? { op: 'removePsychTrait' } : null;
+    case 'sinMod': return o.amount === 0 || (o.amount < 0 && !(c.sinPoints ?? 0)) ? { op: 'sinMod' } : null;
     case 'cureDisease':
-      return maladiesAGuerir(c, o.disease?.id).length && comptePositif(o.count ?? 1, o.countPerSL, ctx) ? null : t('op.sansMaladieAGuerir', { name: nomDe(c) });
+      return maladiesAGuerir(c, o.disease?.id).length && comptePositif(o.count ?? 1, o.countPerSL, ctx) ? null : { op: 'cureDisease' };
     case 'cureCriticalWound':
-      return (c.traumas ?? []).some((tr) => tr.kind != null) && comptePositif(o.count ?? 1, o.countPerSL, ctx) ? null : t('op.sansCritiqueAGuerir', { name: nomDe(c) });
+      return (c.traumas ?? []).some((tr) => tr.kind != null) && comptePositif(o.count ?? 1, o.countPerSL, ctx) ? null : { op: 'cureCriticalWound' };
     case 'reduceDiseaseDays': {
       const opts = { disease: o.disease?.id, once: o.oncePerDisease };
       const dz = maladieABenir(c, opts, cat);
-      if (!dz) return aucuneMaladieABenir(c, opts);
+      if (!dz) return { op: 'reduceDiseaseDays', ...(opts.disease ? { ciblee: true } : {}), ...(opts.once ? { benie: true } : {}) };
       const raccourcit = dz.minutesLeft > MINUTES_PER_DAY && (!!o.dice || comptePositif(o.days ?? 1, o.daysPerSL, ctx));
-      return o.oncePerDisease || raccourcit ? null : t('rest.diseaseUnchanged', { name: nomDe(c), disease: libelleDeRef('maladies', { id: dz.id }, undefined, cat) });
+      return o.oncePerDisease || raccourcit ? null : { genre: 'dureeDeMaladie', cible: c.id, camp: campOf(c), id: dz.id, valeur: 0 };
     }
     case 'aideMedicale':
-      return aideOperante(c, 'medicalAid') ? null : t('op.sansAideMedicaleAttendue', { name: nomDe(c) });
+      return aideOperante(c, 'medicalAid') ? null : { op: 'aideMedicale' };
     case 'heal':
-      return (soinMagiqueOperant(c) && cappedHealAmount(c, 1) > 0) || aideOperante(c, ctx.sourceSpellId != null ? 'magic' : 'medicalAid') ? null : t('op.sansSoinAApporter', { name: nomDe(c) });
+      return (soinMagiqueOperant(c) && cappedHealAmount(c, 1) > 0) || aideOperante(c, ctx.sourceSpellId != null ? 'magic' : 'medicalAid') ? null : { op: 'heal' };
     case 'preventInfection':
-      return plaieAPanser(c) ? null : t('op.sansCritiqueAPanser', { name: nomDe(c) });
+      return plaieAPanser(c) ? null : { op: 'preventInfection' };
     default: return null;
   }
 }
@@ -1174,7 +1200,7 @@ export function ligneDExposition(c: Combatant, level: ExposureLevel): string {
 
 /** La raison pour laquelle les ops de RÉUSSITE `ops` d'un geste délibéré (Activité, consommable) n'auraient
  *  rien à changer à `c` : chacune est `opSansObjet`, et la première dit pourquoi ; `null` sinon. */
-export function reussiteSansObjet(c: Combatant, ops: readonly GameOp[], ctx: ContexteDeRetrait): string | null {
+export function reussiteSansObjet(c: Combatant, ops: readonly GameOp[], ctx: ContexteDeRetrait): RaisonSansObjet | FaitDeDureeDeMaladie | null {
   if (!ops.length) return null;
   const raisons = ops.map((o) => opSansObjet(c, o, ctx));
   return raisons.every((r) => r != null) ? raisons[0] : null;
@@ -1572,7 +1598,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'corruptionExposure': {
-        // Sens ABRI (VDM 05) : pose la protection en crans, aucune exposition posée.
+        // VDM 05 l.269
         if (o.easeSteps != null) {
           target.activeEffects = target.activeEffects ?? [];
           const duree = durationFromCtx(ctx);
@@ -1580,10 +1606,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           appliquer({ op: 'corruptionExposure', easeSteps: o.easeSteps }, duree);
           break;
         }
-        // LDB 19 l.29 ; VDM 05 (abri). Moteur pur sans hook : journalisé inerte, rien de tiré en silence.
+        // LDB 19 l.29 ; VDM 05 l.269
         const level = easeExposure(o.level ?? 'mineure', corruptionEaseSteps(target));
         if (level == null) {
-          lines.push(ligneDeTexte(t('op.corruptionConjuree', { name: nomDe(target) })));
+          if (recoitLaCorruption(target, cat)) emettre(target, { genre: 'corruption', ...sur(target), valeur: 0, contre: 'protection' });
           break;
         }
         if (ctx.onCorruptionExposure) lines.push(...ctx.onCorruptionExposure(target, level, o.nature, o.difficulty));
@@ -1633,7 +1659,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const objet = o.tirage === 'plusPrecieux' ? objetLePlusPrecieux(target, cat) : objetAuHasard(target, ctx.rng, cat);
         if (!objet) break;
         retirerLesUnites(target, { [objet.uid]: unitesDeLObjet(objet) }, cat);
-        lines.push(ligneDeTexte(t('op.objetPerdu', { name: nomDe(target), objet: objet.label })));
+        emettre(target, faitDObjet(target, objetTenu(objet), 'perdue'));
         break;
       }
       case 'statusMod': {
@@ -1697,7 +1723,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           .filter((i): i is ItemInstance => !!i && isWeaponActive(target, i.uid));
         const item = held.find((i) => !o.requiresWeapon || o.requiresWeapon.some((id) => id === i.shape?.id));
         if (!item) {
-          lines.push(ligneDeTexte(t('op.sansArmeAEnchanter', { name: nomDe(target), src: nomDeSource(ctx) })));
+          lines.push(entreeSansObjet(target, { op: 'augmentWeapon' }));
           break;
         }
         const enchantId = ctx.idNeuf('it');
@@ -1793,7 +1819,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         if (dur.scale === 'permanent') {
           const acquis = acquerirTalent(target, o.talent, cat);
           if (acquis) appliquer(o);
-          else lines.push(ligneDeTexte(t('op.talentAccorde.maximum', { name: nomDe(target), talent: libelleDeRef('talents', o.talent, undefined, cat), src: nomDeSource(ctx) })));
+          else lines.push(entreeSansObjet(target, { op: 'grantTalent', talent: o.talent }));
           break;
         }
         target.activeEffects = target.activeEffects ?? [];
@@ -1850,18 +1876,21 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'removeShipPoste': {
-        // « Canon perdu » (MDG 13 l.765) : une pièce passe par-dessus bord — retirée de la coque + son
-        // chef démancipé. La coque (`target`) est la source de vérité ; l'équipage vient de `ctx.crew`.
-        const postes = target.postes;
-        if (postes?.length) {
-          const [lost] = postes.splice(rng.int(0, postes.length - 1), 1);
+        // MDG 13 l.765 ; la coque (`target`) porte les postes, l'équipage vient de `ctx.crew`.
+        const postes = target.postes ?? [];
+        const familleDe = (p: (typeof postes)[number]) => entreeDe('siegeEngines', p.item.trappingId, cat)?.famille;
+        const famille = o.familles.find((f) => postes.some((p) => familleDe(p) === f));
+        const candidats = postes.filter((p) => famille !== undefined && familleDe(p) === famille);
+        if (candidats.length) {
+          const lost = candidats[rng.int(0, candidats.length - 1)];
+          postes.splice(postes.indexOf(lost), 1);
           const chef = lost.crewIds?.[0] ? ctx.crew?.find((c) => c.id === lost.crewIds![0]) : undefined;
           if (chef?.mannedPoste === lost) { // il ne sert plus rien
             chef.mannedPoste = undefined;
             const piece = (chef.weapons ?? []).find((w) => w.uid === lost.item.uid);
             if (piece) lacherLArme(chef, piece, cat);
           }
-          lines.push(ligneDeTexte(t('op.posteDeNavireRetire', { name: lost.item.label })));
+          emettre(target, faitDObjet(target, objetTenu(lost.item), 'perdue'));
         }
         break;
       }
@@ -1904,7 +1933,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'damageArmour': {
         const fait = damageLeatherArmour(target, cat);
         if (fait) emettre(target, fait);
-        else lines.push(ligneDeTexte(t('op.sansCuirAPourrir', { name: nomDe(target) })));
+        else lines.push(entreeSansObjet(target, { op: 'damageArmour' }));
         break;
       }
       case 'damageWornGear': {
@@ -1914,7 +1943,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'suppressPsych': {
         const duree = durationFromCtx(ctx);
         if (!target.psychTraits?.length && !effectivePsychTraits(target, cat).length && !isFrenzyCapable(target)) {
-          lines.push(ligneDeTexte(t('op.sansPsychologieASuspendre', { name: nomDe(target) })));
+          lines.push(entreeSansObjet(target, { op: 'suppressPsych' }));
           break;
         }
         target.activeEffects = target.activeEffects ?? [];
@@ -2117,17 +2146,15 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'rollMutation': {
-        // Mutation à DURÉE du Sort (EDOC 13 l.276-277) — même chemin que la Corruption (rollMutation +
-        // attacherLaMutation), sans reveal ni damnation (moteur pur ; la couche state expose la modale via son
-        // propre flux de mutation). Durée du ctx par défaut → ActiveEffect porteur qui la détache à
-        // l'expiration ; permanente (`duration:'permanent'` OU ctx sans durée) → aucun porteur (comme grantTrait).
+        // EDOC 13 l.276 ; durée du ctx par défaut : l'ActiveEffect porteur la détache à l'expiration ;
+        // permanente (`duration:'permanent'` ou ctx sans durée) : aucun porteur.
         const dur = o.duration === 'permanent' ? { scale: 'permanent' as const } : durationFromCtx(ctx);
-        const m = attacherLaMutation(target, rollMutation(o.table.id, rng, undefined, cat), rng, sortie, cat);
+        const m = attacherLaMutation(target, rollMutation(o.table.id, rng, undefined, cat), rng, sortie, cat, undefined,
+          dur.scale === 'permanent' ? undefined : dureeDuFait(dur).duree);
         if (dur.scale !== 'permanent') {
           target.activeEffects = target.activeEffects ?? [];
           target.activeEffects.push({ label: nomDeSource(ctx, 'mutation'), bonus: 0, duration: dur, grantedMutation: m });
         }
-        lines.push(ligneDeTexte(t('op.tirageDeMutation', { name: nomDe(target), mutation: m.label, durability: dur.scale === 'permanent' ? t('op.mutationPermanente') : t('op.mutationTemporaire') })));
         break;
       }
       case 'charDamage': {
@@ -2455,7 +2482,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'deitySkillMod': {
         const associees = deitySkills(target, cat);
         if (!associees.length) {
-          lines.push(ligneDeTexte(t('op.modificateurDeCompetenceDivine.sansListe', { name: nomDe(target), src: nomDeSource(ctx) })));
+          lines.push(entreeSansObjet(target, { op: 'deitySkillMod' }));
           break;
         }
         const frappees = o.pick === 'all' ? associees : [associees[rng.int(0, associees.length - 1)]];
@@ -2659,9 +2686,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const objet = tenue && objetDeLaTenue(target, tenue, resoudreTrapping);
         if (objet && itemCapability(objet, 'disarmImmune')) {
           // ADE II 02 l.738.
-          lines.push(ligneDeTexte(t('op.desarmementImmunise', { name: nomDe(target), item: objet.label })));
+          lines.push(entreeSansObjet(target, { op: 'disarm', fixee: objetTenu(tenue) }));
         } else if (!tenue) {
-          lines.push(ligneDeTexte(t('op.desarmementVain', { name: nomDe(target) })));
+          lines.push(entreeSansObjet(target, { op: 'disarm' }));
         } else {
           const saisisseur = o.saisie ? garanti(ctx.caster, 'disarm', 'auteur qui saisit l’arme') : undefined;
           const recoit = saisisseur
@@ -2702,10 +2729,12 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'critOnRoll':
       case 'offTerrainMod':
       case 'jetDeTraitDivise':
+      case 'visionNocturne':
         // PASSIFS d'arme (Atouts/Défauts) lus PAR ID par `engine/qualities/dispatch` aux moments de combat —
         // INERTES dans le moteur d'ops (comme skillDRBonus/attackKeyword/mitigateIncoming).
         // `offTerrainMod` : passif POSITIONNEL (Créature marine/Aquatique), lu par offTerrainMoveCap/TestDR.
         // `jetDeTraitDivise` : lu par `rollThreshold` (`diviseurDuJetDeTrait`).
+        // `visionNocturne` : passif de Talent, lu par `spectateurDe` (`noyau/visionState.ts`).
         break;
       case 'spendAdvantage': {
         const avant = elanDe(target);

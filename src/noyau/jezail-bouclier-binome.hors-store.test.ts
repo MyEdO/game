@@ -70,7 +70,7 @@ describe.each([
       expect(protectriceAP(defaultParryWeapon(X), b)).toBe(2);
       const atk = evaluateTest(11, cibleDuTest(90), 50);
       const def = evaluateTest(96, cibleDuTest(30), 30);
-      const coup = (bb?: Weapon) => finishMelee(archer, X, EPEE, atk, def, 'parade', { rng: makeRNG(1) }, 'corps', [], [], undefined, defaultParryWeapon(X), false, undefined, undefined, bb);
+      const coup = (bb?: Weapon) => finishMelee(archer, X, EPEE, atk, def, 'parade', { rng: makeRNG(1) }, 'corps', [], undefined, undefined, defaultParryWeapon(X), false, undefined, undefined, bb);
       expect(coup(undefined).woundsLost! - coup(b).woundsLost!).toBe(X === P ? 0 : 2); // P pare déjà de son bouclier
     }
   });
@@ -102,7 +102,7 @@ describe.each([
   it('sa propre monture n’est pas son partenaire : seul un autre allié au contact l’est — arbitrage du 2026-11-16, #4202', () => {
     const T = tireur({ x: 5, y: 5 });
     const monture = porteur('monture', kind, { x: 5, y: 5 }, [BOUCLIER]);
-    mountUp(T, monture);
+    mountUp(T, monture, []);
     const jezail = tenu(T, JEZAIL);
     expect(tireSansEquipe(null, T, jezail, [T, monture]), 'monté, sans autre allié : sans équipe').toBe(true);
     expect(bouclierDuBinome(null, [T, monture], T), 'le bouclier de sa monture ne forme pas le binôme').toBeUndefined();
@@ -167,7 +167,7 @@ describe('le Surnombre compte un cavalier et sa monture pour un — LDB 14 l.110
     const monture = combattantDeTest({ id: 'monture', label: 'monture', kind: 'ennemi', pos: { x: 6, y: 5 } });
     const libre = combattantDeTest({ id: 'libre', label: 'libre', kind: 'ennemi', pos: { x: 4, y: 4 } });
     expect(auContactParmi(null, [cible, cavalier, monture, libre], cible, 'ennemi').map((c) => c.id), 'monture libre : un combattant').toEqual(['cavalier', 'monture', 'libre']);
-    mountUp(cavalier, monture);
+    mountUp(cavalier, monture, []);
     expect(effectifAuContactParmi(null, [cible, cavalier, monture], cible, 'ennemi')).toBe(1);
     const fantassin = combattantDeTest({ id: 'fantassin', label: 'fantassin', kind: 'ennemi', pos: { x: 5, y: 6 } });
     expect(auContactParmi(null, [cible, cavalier, monture, fantassin], cible, 'ennemi').map((c) => c.id)).toEqual(['cavalier', 'fantassin']);

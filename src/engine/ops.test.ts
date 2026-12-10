@@ -14,7 +14,7 @@ import { woundsFromHit } from './combat';
 import type { Weapon } from './types';
 import { recomputeLoadout, isUnarmed, itemFromTrappingById, itemFromGive, loadoutSetSlot } from './items';
 import { effectiveChar, blessuresPosees } from './characteristics';
-import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from './combattantDeTest.testkit';
+import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest, FICHE_DE_TEST } from './combattantDeTest.testkit';
 import { spellOps } from './flowCore';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -56,7 +56,7 @@ describe('immunité psychologique sous le catalogue de l’opération', () => {
     expect(entreeDe('psychologies', immunite, cat)).toBeUndefined();
     expect(entreeDe('psychologies', choc, cat)).toBeUndefined();
 
-    const op: GameOp = {
+    const op: Extract<GameOp, { op: 'beginPsych' }> = {
       op: 'beginPsych',
       type: { id: idDeFixtureSousCatalogue('psychology', choc, undefined, avec) },
       cible: { personnage: 'interlocuteur-du-temoin' },
@@ -69,8 +69,7 @@ describe('immunité psychologique sous le catalogue de l’opération', () => {
       return { refus, journal, etats: cible.psychState?.map(({ type }) => type) };
     };
     const a = jouer(avec);
-    expect(a.refus).toContain('Veille immunisante du témoin');
-    expect(a.refus).toContain('Choc du témoin');
+    expect(a.refus).toEqual({ op: 'beginPsych', psych: op.type.id, immunisePar: immunite });
     expect(a.journal).toEqual([]);
     expect(a.etats).toEqual([immunite]);
 
@@ -79,6 +78,21 @@ describe('immunité psychologique sous le catalogue de l’opération', () => {
     expect(b.journal).toMatchObject([{ genre: 'psychologie', id: choc, valeur: 1 }]);
     expect(b.etats).toEqual([immunite, choc]);
     expect(jouer(avec)).toEqual(a);
+  });
+});
+
+describe('corruptionExposure ramenée à rien par l’abri : le fait de Corruption écarté par une protection (LDB 19 l.29 ; VDM 05 l.269)', () => {
+  const ABRI = [{ label: 'Abri', bonus: 0, duration: { scale: 'permanent' }, corruptionEase: 5 }] as Combatant['activeEffects'];
+  const exposer = (c: Combatant) => applyOps(c, [{ op: 'corruptionExposure', level: 'mineure' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+
+  it('qui reçoit la Corruption : exactement le fait écarté, aucune ligne, la Corruption inchangée', () => {
+    const c = hero({ activeEffects: ABRI, corruption: 2 });
+    expect(exposer(c)).toEqual([{ sorte: 'fait', nom: 'Cobaye', fait: { genre: 'corruption', cible: 'h', camp: 'groupe', valeur: 0, contre: 'protection' } }]);
+    expect(c.corruption).toBe(2);
+  });
+
+  it('qui ne reçoit pas la Corruption : rien n’est dit', () => {
+    expect(exposer(combattantDeTest({ kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, activeEffects: ABRI }))).toEqual([]);
   });
 });
 
@@ -565,7 +579,7 @@ describe('applyOps — opérations unitaires', () => {
     it('aucun objet tenu dans cette main → inerte, journalisé (ne plante pas)', () => {
       const c = hero();
       const lines = applyOps(c, [{ op: 'disarm' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, location: 'brasD' });
-      expect(texteDe(lines[0])).toMatch(/ne tenait rien/);
+      expect(lines).toEqual([{ sorte: 'sansObjet', nom: 'Cobaye', raison: { op: 'disarm' } }]);
     });
 
     it("localisation 'corps' (« au hasard l'un de vos deux bras ») → tirage aléatoire via ctx.rng", () => {
@@ -575,15 +589,15 @@ describe('applyOps — opérations unitaires', () => {
       expect(c.loadouts![0].main).toBeUndefined();
     });
 
-    // #476 — Poing de fer ogre (ADE II 02 l.737-741) : capacité `disarmImmune` (`ItemCapabilities`).
-    it("capacité disarmImmune (Poing de fer, ADE II 02 l.737-741) → refuse le désarmement, l'arme reste tenue", () => {
+    // #476 — Poing de fer ogre (ADE II 02 l.738) : capacité `disarmImmune` (`ItemCapabilities`).
+    it("capacité disarmImmune (Poing de fer, ADE II 02 l.738) → refuse le désarmement, l'arme reste tenue", () => {
       const c = hero({ items: [{ ...itemFromTrappingById('poing-de-fer', idsDeTest, undefined, undefined, cat)!, uid: 'w1', equipped: true }] });
       c.loadouts = [{ id: 'l1', main: 'w1' }];
       c.activeLoadoutId = 'l1';
       recomputeLoadout(c, cat);
       const lines = applyOps(c, [{ op: 'disarm' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, location: 'brasD' });
       expect(c.loadouts![0].main).toBe('w1'); // toujours tenu
-      expect(texteDe(lines[0])).toMatch(/impossible de le désarmer/);
+      expect(lines).toEqual([{ sorte: 'sansObjet', nom: 'Cobaye', raison: { op: 'disarm', fixee: { id: 'poing-de-fer', nom: c.items![0].label } } }]);
     });
 
     // L'op `disarm` est l'entrée DONNÉE de `items.lacherLArme` : l'arme TENUE se lit dans `c.weapons`.
@@ -999,7 +1013,7 @@ describe('augmentWeapon — l’arme tenue est celle du set actif résolu', () =
     loadoutSetSlot(c, lo.id, 'secondaire', 'dague', cat);
     recomputeLoadout(c, cat);
     const lignes = applyOps(c, [{ op: 'augmentWeapon', addQualities: ['magique'], requiresWeapon: ['dague'] }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Sonde', defaultDurationRounds: 2 });
-    expect(lignes).toEqual(['Cobaye : aucune arme en main à enchanter (Sonde).'].map((x) => ligneDeTexte(x)));
+    expect(lignes).toEqual([{ sorte: 'sansObjet', nom: 'Cobaye', raison: { op: 'augmentWeapon' } }]);
     expect(c.items!.find((i) => i.uid === 'dague')!.enchants).toBeUndefined();
   });
 });

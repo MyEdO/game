@@ -23,9 +23,9 @@ import { inBattleId } from './monde/combatants';
 import { spawnEnemy, traitsDeLIndividu } from './monde/spawn';
 import { grantTrait } from '../engine/grantedTraits';
 import { resolveFormula, type GameOp } from '../engine/ops';
-import { nomDeSource } from '../engine/faits';
+import type { Applique } from '../engine/faits';
 import { indiceSurLeProfil, slBonus, type DrsDuCtx } from '../engine/formule';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction, sortirDeLaRencontre } from '../engine/conditions';
 import { RNG } from '../engine/dice';
 import { t } from '../i18n';
 import { chebyshev } from '../engine/grid';
@@ -48,8 +48,8 @@ export type Invocation = Summon | (Omit<Summon, 'creature'> & { porteur: Porteur
 export function freeTilesNear(scene: Scene, battle: Pick<BattleState, 'combatants' | 'zones'>, center: Pt, n: number, pose: Parameters<typeof footprintN>[0], cat: Catalogue, dans?: ReadonlySet<string>): Pt[] {
   const blocked = occupied(battle, '__summon-placement__', cat); // un id ⇒ toutes les empreintes bloquent
   const z = center.z ?? 0;
-  const cote = footprintN(pose);
-  const debout = tientDebout(scene, center, blocked);
+  const cote = footprintN(pose, cat);
+  const debout = tientDebout(scene, center, blocked, cat);
   const out: Pt[] = [];
   for (let r = 1; r <= 8 && out.length < n; r++)
     for (let dy = -r; dy <= r && out.length < n; dy++)
@@ -115,7 +115,7 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
     const c = spawnEnemy(porteur, id, undefined, undefined, cat);
     c.kind = kind;
     if (summon.size) c.size = summon.size;
-    for (const t of traitsDeLIndividu(summon.addTraits ?? [], { id, indice: indiceSurLeProfil(c, cat) }, { dejaPortes: c.traits })) grantTrait(c, t); // traits surchargés (Frénésie, Magique…)
+    for (const t of traitsDeLIndividu(summon.addTraits ?? [], { id, indice: indiceSurLeProfil(c, cat) }, { dejaPortes: c.traits })) grantTrait(c, t, undefined, cat);
     return c;
   };
   const premier = invoquer(0);
@@ -143,23 +143,26 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
 
 /**
  * Dissipe les invocations expirées au franchissement de Round : durée écoulée (`round` a dépassé
- * `expiresAtRound`) OU lanceur hors de combat (`despawnIfSummonerDown`). Mute la bataille (retire
- * des combattants ET de l'ordre), renvoie le journal de dissipation.
+ * `expiresAtRound`) OU lanceur hors de combat (`despawnIfSummonerDown`). Chacune sort de la rencontre
+ * (`sortirDeLaRencontre`, raison `finDInvocation`), puis quitte la bataille (combattants ET ordre) ; rend leurs faits.
+ * LDB 46 l.93 ; LDB 47 l.29 ; LDB 50 l.43, l.94, l.106 ; LDB 43 l.234
  */
-export function purgeExpiredSummons(battle: BattleState, round: number): EntreeDuJournal[] {
+export function purgeExpiredSummons(battle: BattleState, round: number, cat: Catalogue): EntreeDuJournal[] {
   const gone = battle.combatants.filter((c) => {
     if (!c.summon) return false;
     if (c.summon.expiresAtRound != null && round >= c.summon.expiresAtRound) return true;
     if (c.summon.despawnIfSummonerDown) {
       const s = inBattleId(battle, c.summon!.byId);
-      if (!s || isOutOfAction(s)) return true;
+      if (!s || isOutOfAction(s, cat)) return true;
     }
     return false;
   });
   if (!gone.length) return [];
+  const a: Applique = [];
+  for (const c of gone) sortirDeLaRencontre(c, 'finDInvocation', null, a, cat);
   const goneIds = new Set(gone.map((c) => c.id));
   battle.combatants = battle.combatants.filter((c) => !goneIds.has(c.id));
   battle.order = battle.order.filter((id) => !goneIds.has(id));
   if (battle.baseOrder) battle.baseOrder = battle.baseOrder.filter((id) => !goneIds.has(id));
-  return gone.map((c) => ligneDeTexte(t('summon.dispels', { name: nomDe(c), label: nomDeSource(c.summon) })));
+  return a;
 }

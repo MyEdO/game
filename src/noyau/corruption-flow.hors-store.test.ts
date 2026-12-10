@@ -231,7 +231,7 @@ describe('gainCorruption : seuil → mutation → limites (l.80-95)', () => {
       const genres = entrees.map((e) => (e.sorte === 'fait' ? e.fait.genre : e.sorte));
       const corruption = faitsDe(entrees).filter((f) => f.genre === 'corruption');
       expect(corruption, `BFM ${debit}`).toEqual(debit ? [{ genre: 'corruption', cible: a.id, camp: 'groupe', valeur: -debit, total: 5 - debit }] : []);
-      if (debit) expect(genres.indexOf('corruption'), 'le débit précède la mutation').toBeLessThan(genres.indexOf('ligne'));
+      if (debit) expect(genres.indexOf('corruption'), 'le débit précède la mutation').toBeLessThan(genres.indexOf('mutation'));
       expect(banc.getState().party.find((h) => h.id === a.id)?.mutations ?? []).toHaveLength(1);
     }
   });

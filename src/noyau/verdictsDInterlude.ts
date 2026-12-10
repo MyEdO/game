@@ -113,6 +113,7 @@ import { bourseOf } from '../engine/bourse';
 import { aubeApresNuits, joursParSemaine } from '../engine/clock';
 import { garanti } from '../lib/garanti';
 import { nomDe, nomOuAbsence } from '../engine/nom';
+import { humanizeSansObjet } from './codex/humanize';
 import type { PlayerText } from '../i18n/playerText';
 
 /** L'état que lisent les verdicts d'interlude. */
@@ -1060,7 +1061,7 @@ function opsHorsDeLEchec(flow: FlowDeScene): GameOp[] {
  *  (`reussiteSansObjet`, jugée avant le jet). ACE 12 l.15, ADE II 09 l.33 */
 function refusDeReussiteSansObjet(h: Combatant, def: ActivityDef, opts: CiblesChoisies): string | null {
   const raison = reussiteSansObjet(h, opsCiblees(opsDeReussite(def) ?? [], viseDuTrait(h, opts.traitPsy)), { avantLeJet: true, source: { kind: 'activite', id: def.id } });
-  return raison ? t('if.reussiteSansObjet', { raison, label: def.label }) : null;
+  return raison ? t('if.reussiteSansObjet', { raison: humanizeSansObjet(raison, nomDe(h)), label: def.label }) : null;
 }
 
 /** Refus de la cible d'une Activité du catalogue : celle de son résolveur, puis le Trait psychologique au choix ; avant le

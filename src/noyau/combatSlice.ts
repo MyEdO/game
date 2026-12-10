@@ -114,6 +114,7 @@ import {
   windsOfMagicAtCombatStart,
   releaseSeatsOfCombatants,
   payerLeTirRapide,
+  defenseEnv,
 } from './combatFlow';
 import {
   auContactEligible,
@@ -238,6 +239,7 @@ import {
   soinDeDetermination,
   poseDeterminationCanceller,
   isActionLocked,
+  faitsDesPoses,
 } from '../engine/conditions';
 import {
   modesDOuverture,
@@ -303,7 +305,6 @@ import { continueSeaActivitiesAfterCascade } from './seaActivities';
 import { drDuCritiqueDeNavire, synchroniserLesEtatsNavals } from '../engine/shipCritical';
 import { resolveCrewTestByRoles, crewTestSuccess, capToSuccesMinime, crewRoleValue } from '../engine/crewMorale';
 import { knownShanties } from '../engine/combatFeatures/dispatch';
-import { refLabel } from '../data/schemas/catalogue/libelles';
 import { acquerirLeTrait } from './cibleAcquise';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { actionDuVerbe, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -372,14 +373,20 @@ import {
 } from './cascade';
 import { abandonSequence, closeSequenceRound, pasVersLAbandon } from './sequenceCore';
 import { checkPartyWiped } from './partyWipe';
-import { entreeDuJetDeFrenesie, jetImmunise, type CloturesDuJet } from './rollFlowSpecs';
+import {
+  entreeDuJetDeFrenesie,
+  jetImmunise,
+  type CloturesDuJet,
+  parryWeaponOf,
+} from './rollFlowSpecs';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import { actionsAuthorees } from './monde/usable';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { testDuCavalier } from '../engine/movement';
 import { varierLaReserve } from '../engine/talentEffects';
-import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, entreeDeConsequencePerdue, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { recapDe } from './recapLine';
 
 type SpellData = EntreeDuDataset<'spells'>;
@@ -722,18 +729,23 @@ function retireEtatParDetermination(c: Combatant, conditionName: string, now: nu
   if (soigne > 0) applyHealWounds(c, soigne, soin, { wake: false }, cat);
   const src = c.conditions.find((x) => x.id === conditionName)?.derivedFrom?.src;
   const fenetre = src ? fenetreDetermination(c, conditionName, now, battleRng(), cat) : undefined;
-  if (src && fenetre) {
-    // GRANULAIRE (#1695) : « Retirez un État » (LDB 17 l.61) — une source qui en porte PLUSIEURS
-    // (Transmutation de Chamon : Aveuglé, Assourdi, Sonné) ne perd que celui que la dépense vise.
-    suspendSource(c, src, fenetre, 'Détermination (conscience)', determinationWindowId(conditionName), conditionName);
-    // Le retrait du pion porté est dit par `cs.determinationRemove` : la réconciliation n'en verse que le fait.
-    const r = syncDerivedConditions(c, cat);
-    const dit = faitsDe(r).find((f): f is Extract<FaitApplique, { genre: 'etat' }> => f.genre === 'etat' && f.id === conditionName && f.valeur < 0);
-    retrait.push(...r.filter((e) => e.sorte !== 'fait' || e.fait !== dit));
-  }
-  // LDB 17 l.61 ; Lustria 86 l.90
-  const pions = (c.activeEffects ?? []).some((e) => e.retraitParDetermination === conditionName) ? stacks(c, conditionName, cat) : 1;
-  if (stacks(c, conditionName, cat) >= avant) removeCondition(c, conditionName, pions, retrait, cat);
+  const suites: Applique = [];
+  const pose = faitsDesPoses(c, [conditionName], () => {
+    if (src && fenetre) {
+      // GRANULAIRE (#1695) : « Retirez un État » (LDB 17 l.61) — une source qui en porte PLUSIEURS
+      // (Transmutation de Chamon : Aveuglé, Assourdi, Sonné) ne perd que celui que la dépense vise.
+      suspendSource(c, src, fenetre, 'Détermination (conscience)', determinationWindowId(conditionName), conditionName);
+      // Le retrait du pion visé est dit par `faitsDesPoses` : la réconciliation n'en verse que les suites.
+      const r = syncDerivedConditions(c, cat);
+      const dit = faitsDe(r).find((f): f is Extract<FaitApplique, { genre: 'etat' }> => f.genre === 'etat' && f.id === conditionName && f.valeur < 0);
+      suites.push(...r.filter((e) => e.sorte !== 'fait' || e.fait !== dit));
+    }
+    // LDB 17 l.61 ; Lustria 86 l.90
+    const pions = (c.activeEffects ?? []).some((e) => e.retraitParDetermination === conditionName) ? stacks(c, conditionName, cat) : 1;
+    if (stacks(c, conditionName, cat) >= avant) removeCondition(c, conditionName, pions, suites, cat);
+  });
+  for (const f of pose) retrait.push(entreeDeFait(c, f));
+  retrait.push(...suites);
   const retire = stacks(c, conditionName, cat) < avant;
   // ATOMICITÉ : le point n'est pas débité quand rien n'est levé (appelants) — le soin ne doit pas rester
   // non plus. Reste ici le retrait qu'un PLANCHER de pions dérivés refuse (`retireEtat`).
@@ -751,24 +763,26 @@ export type OptionDeDetermination = 'immuniserALaPsychologie' | 'ignorerLesCriti
 /** Dépense d'un Point de Détermination de `c` pour `option`, l'État `etat` pour le retrait : les lignes du journal, ou
  *  `null` quand rien n'est levé et que le point n'est pas débité. Le verdict (`refusDeDetermination`) précède. */
 function depenseDeDetermination(c: Combatant, option: OptionDeDetermination, etat: string | undefined, now: number, cat: Catalogue): EntreeDuJournal[] | null {
+  const entite = entiteDAction(actionDuVerbe(cat, option));
+  const dite = (depense: FaitApplique) => entreeDeFait(c, depense, entite && { entite });
   switch (option) {
     case 'immuniserALaPsychologie': {
       const sortie: Applique = [];
       const depense = spendResolveForPsychImmunity(c, sortie);
-      return depense && [ligneDeTexte(t('psy.determinationImmune', { name: nomDe(c) })), entreeDeFait(c, depense), ...sortie];
+      return depense && [dite(depense), ...sortie];
     }
     case 'ignorerLesCritiques': {
       const depense = garanti(varierLaReserve(c, 'determination', -1), c.id, 'Point de Détermination dépensé');
       const sortie: Applique = [];
       poseDeterminationCanceller(c, { scale: 'rounds', left: 1 }, 'Détermination (Critique)', sortie, cat);
-      return [ligneDeTexte(t('cs.determinationCrit', { name: nomDe(c) })), entreeDeFait(c, depense), ...sortie];
+      return [dite(depense), ...sortie];
     }
     case 'retirerUnEtat': {
       const sortie: Applique = [];
       const retire = retireEtatParDetermination(c, garanti(etat, c.id, 'État retiré par Détermination'), now, sortie, cat);
       if (!retire) return null;
       const depense = garanti(varierLaReserve(c, 'determination', -1), c.id, 'Point de Détermination dépensé');
-      return [ligneDeTexte(t('cs.determinationRemove', { name: nomDe(c), cond: refLabel('etats', { id: etat! }, etat, cat) })), entreeDeFait(c, depense), ...sortie];
+      return [dite(depense), ...sortie];
     }
     default: return option satisfies never;
   }
@@ -1035,9 +1049,10 @@ function frapperDeLaSeconde(get: Get, set: Set, targetId: string, testPasse: boo
     return;
   }
   // 2ᵉ frappe : jet IMPOSÉ + pénalité main 2nde + nouveau jet de défense (LDB 10 l.767-773).
-  const { res, victim } = resolveDualSecond(get, attacker, target, off, ds.jet);
-  // La frappe suivante pose son slot sur l'offre que la 1ʳᵉ frappe a poussée (#5636).
-  set({ pendingAttack: { attackerId: attacker.id, targetId, location: res.location ?? null, result: res, victimId: victim?.id, dualSecond: true, weaponUid: off.uid } });
+  const { res, victim, defenseEnv } = resolveDualSecond(get, attacker, target, off, ds.jet);
+  // La frappe suivante pose son slot sur l'offre que la 1ʳᵉ frappe a poussée (#5636) ; l'attente fige les lignes de
+  // défense que le jet a lues.
+  set({ pendingAttack: { attackerId: attacker.id, targetId, location: res.location ?? null, result: res, defenseEnv, victimId: victim?.id, dualSecond: true, weaponUid: off.uid } });
 }
 
 /** Actions de combat du store, spreadées EN TÊTE du `create`. */
@@ -1067,7 +1082,8 @@ export function createCombatSlice(get: Get, set: Set) {
       // sinon (touche du registre) → la plus proche. Même patron que `servirLePoste`.
       const mount = mountId ? montures.find((m) => m.id === mountId) : montures[0];
       if (!mount) return;
-      mountUp(active, mount);
+      const lien: Applique = [];
+      mountUp(active, mount, lien);
       // Monture Nerveux chevauchée : elle perd son tour propre (LDB 14 l.182) → la retirer de l'ordre
       // (et décaler le pointeur si son slot précédait l'actif). Un destrier (sans Nerveux) garde son tour.
       const orderPatch: Partial<BattleState> = {};
@@ -1077,7 +1093,7 @@ export function createCombatSlice(get: Get, set: Set) {
         orderPatch.baseOrder = (battle.baseOrder ?? battle.order).filter((id) => id !== mount.id);
         if (mIdx >= 0 && mIdx < battle.turn) Object.assign(orderPatch, pointeurDeplace(battle, active.id, battle.turn - 1));
       }
-      set({ battle: { ...battle, ...orderPatch, movementUsed: mountMovement(battle, active, sceneMetresPerTile(get().scene)), action: null, reachable: new Map(), log: [...battle.log, evDAction('deplacement', 'mise-en-selle', ligneDeTexte(t('cs.mount', { name: nomDe(active), mount: nomDe(mount) })), active.id)] } });
+      set({ battle: { ...battle, ...orderPatch, movementUsed: mountMovement(battle, active, sceneMetresPerTile(get().scene)), action: null, reachable: new Map(), log: [...battle.log, ...lien.map((e) => evDAction('deplacement', 'mise-en-selle', e, active.id))] } });
       bus.emit(EVT.SCENE_DIRTY);
     },
     mettrePiedATerre: () => {
@@ -1086,9 +1102,9 @@ export function createCombatSlice(get: Get, set: Set) {
       const active = activeCombatant(battle);
       if (!active || !active.mountId) return;
       const mount = mountOf(battle, active);
-      const mountName = nomOuAbsence(mount, 'combattant', active.mountId);
       const wasControlled = !!mount && isControlledMount(mount); // monture Nerveux exclue de l'ordre tant que montée
-      dismount(battle, scene, active);
+      const lien: Applique = [];
+      dismount(battle, scene, active, lien);
       // La monture Nerveux redevient un combattant indépendant → réintègre l'ordre à son rang d'Initiative.
       const orderPatch: Partial<BattleState> = {};
       if (wasControlled && mount) {
@@ -1096,7 +1112,7 @@ export function createCombatSlice(get: Get, set: Set) {
         orderPatch.baseOrder = insertByInitiative(battle.baseOrder ?? battle.order, battle.combatants, mount.id);
         Object.assign(orderPatch, pointeurDeplace(battle, active.id, orderPatch.order.indexOf(active.id))); // garder le pointeur sur le cavalier qui descend
       }
-      set({ battle: { ...battle, ...orderPatch, movementUsed: mountMovement(battle, active, sceneMetresPerTile(get().scene)), action: null, reachable: new Map(), log: [...battle.log, evDAction('deplacement', 'pied-a-terre', ligneDeTexte(t('cs.dismount', { name: nomDe(active), mount: mountName })), active.id)] } });
+      set({ battle: { ...battle, ...orderPatch, movementUsed: mountMovement(battle, active, sceneMetresPerTile(get().scene)), action: null, reachable: new Map(), log: [...battle.log, ...lien.map((e) => evDAction('deplacement', 'pied-a-terre', e, active.id))] } });
       bus.emit(EVT.SCENE_DIRTY);
     },
 
@@ -1984,7 +2000,7 @@ export function createCombatSlice(get: Get, set: Set) {
         const mount = mi == null ? undefined : enemies[mi];
         if (!mount || !accepteUnCavalier(mount, enemies[i], cat)) return;
         mount.mountable = true;
-        mountUp(enemies[i], mount); // partage la position/empreinte de la monture (LDB 14 l.179)
+        mountUp(enemies[i], mount, []); // partage la position/empreinte de la monture (LDB 14 l.179)
         harnacher(enemies[i], mount);
       });
       // Structures destructibles de siège (AA 10 l.94-127) : chaque arête portant une `structure` INTACTE devient
@@ -2013,7 +2029,7 @@ export function createCombatSlice(get: Get, set: Set) {
         if (!mp) continue;
         const mount = entreeEnRencontre(projeterLaBete(mp, hero.pos ? { ...hero.pos } : { x: 0, y: 0 }, cat), sortieALEntree, cat);
         mount.mountable = true;
-        mountUp(hero, mount); // câble mountId/riderId + partage la case (LDB 14 l.179)
+        mountUp(hero, mount, []); // câble mountId/riderId + partage la case (LDB 14 l.179)
         mountCombatants.push(mount);
       }
       // Bêtes-compagnons (#4804) : toute autre bête du héros avec le groupe, voisine de son maître, à son propre tour.
@@ -2427,7 +2443,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
       }
       const sacrifice = varierLaReserve(hero, 'fate', -1);
       const anim = acquireAnimositeOnFate(get, set, hero, p.cause.assaillantId); // ADE II 09 l.15
-      journaliser(get, set, [ligneDeTexte(t('cs.fateDodge', { name: nomDe(hero) })), ...(sacrifice ? [entreeDeFait(hero, sacrifice)] : [])], 'information', { actorId: hero.id });
+      journaliser(get, set, sacrifice ? [entreeDeFait(hero, sacrifice, { libelle: t('journal.destin.eviter') })] : [], 'information', { actorId: hero.id });
       if (anim) journaliser(get, set, [ligneDeTexte(anim)], 'peur', { actorId: hero.id });
       if (get().battle) reprendreApresLeDestin(get, set, p.source);
       else reprendreHorsBatailleApresLeDestin(get, set, p.heroId, 'eviter');
@@ -2573,9 +2589,15 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const substitut = mode === 'social' && defenseur && attaquant ? combatSubstitute(defenseur, attaquant, 'defense', cat)?.skillId : undefined;
         set({ pendingDefense: { ...pd, mode, substituteSkillId: substitut } });
       },
+      // L'arme déclarée est une entrée des lignes de contexte de la Parade (`defenseEnv`) : elles se recalculent pour elle.
       armeDeParade: (uid) => {
-        const pd = get().pendingDefense;
-        if (pd) set({ pendingDefense: { ...pd, parryWeaponUid: uid ?? undefined } });
+        const s = get();
+        const pd = s.pendingDefense;
+        if (!pd) return;
+        const declaree = { ...pd, parryWeaponUid: uid ?? undefined };
+        const defenseur = s.battle && inBattleId(s.battle, pd.defenderId);
+        const attaquant = s.battle && inBattleId(s.battle, pd.attackerId);
+        set({ pendingDefense: defenseur ? { ...declaree, defenseEnv: defenseEnv(s, defenseur, attaquant ?? undefined, parryWeaponOf(defenseur, declaree)) } : declaree });
       },
       porteBouclier: (kind) => {
         const pd = get().pendingDefense;
@@ -2969,7 +2991,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       // La queue du coup dont cette Maladresse est un temps d'après-coup (#1508 T3b-4) : elle reprend
       // une fois la Maladresse appliquée — ou voyage avec le dé de casse qui la diffère.
       const coup = step.maladresse.coup;
-      if (!c) journaliser(get, set, [ligneDeTexte(t('cascade.cibleDisparue', { label: step.maladresse.weapon.label }))], 'information');
+      if (!c) journaliser(get, set, [entreeDeConsequencePerdue({ libelle: dataLabel(step.maladresse.weapon.label) }, 'cible')], 'information');
       // Une casse d'arme peut partir à la porte (#1508 T3b-4) : la Maladresse n'est alors PAS appliquée,
       // son dé l'appliquera. L'étape de casse s'APPEND DERRIÈRE cette étape (`cascade.pushStep`), donc
       // le curseur y ARRIVE — la suite de ce verbe est le curseur, jamais une application.
@@ -3376,7 +3398,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       sortirDeLHote(get, set, { pendingDefense: null }, () => {
         if (!attacker || !defender) return;
         if (suite.mode === 'pilotee') {
-          resoudreLeCoup(get, set, { ...suite.pa, result: lance, location: lance.location ?? suite.pa.location, ...(reaction ? { reaction } : {}), ...riposte }, lance);
+          resoudreLeCoup(get, set, { ...suite.pa, result: lance, defenseEnv: pd.defenseEnv, location: lance.location ?? suite.pa.location, ...(reaction ? { reaction } : {}), ...riposte }, lance);
           return;
         }
         jouerFlowEntier(applyAttackResult(get, set, attacker, defender, pd.weapon, lance, { suite: { ...suite.coup, ...(reaction ? { reaction } : {}), ...riposte } }));

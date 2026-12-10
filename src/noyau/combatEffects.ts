@@ -36,7 +36,7 @@ import type {
 import { WORLD_STEP_OWNER, type PorteurDuFlow } from './pendings';
 import { ouvrirDialogue } from './dialogue';
 import { revealToStep } from './revealStep';
-import { Combatant, type Difficulty, type DiseaseExposure, type ItemInstance, type ModLine } from '../engine/types';
+import { Combatant, type Difficulty, type DiseaseExposure, type ItemInstance, type LigneDeSource, type ModLine } from '../engine/types';
 import { RULE_REF } from '../engine/ruleRefs';
 import { battleRng } from './battleRng';
 import { d10, d100, type RNG } from '../engine/dice';
@@ -151,7 +151,9 @@ import {
 import { exigeUnReferent, jouerLesOpsDuMonde, refusDOpDuMonde, type ContexteDuMonde } from './opsDuMonde';
 import { groupePosable, setDoorOpen, setDoorRevealed, setDoorTentee } from './monde/scene';
 import { triggersEnJeu, type TriggerEnJeu } from './monde/decouvertePorteSecrete';
-import { computeStateVisible } from './visionState';
+import { caseDuRegard, computeStateVisible, eclairagePourLePorteur } from './visionState';
+import { ligneDeRegle } from '../engine/reglesChiffrees';
+import type { Pt } from './monde/path';
 import { placeCombatant } from './monde/spawn';
 import { refuserGeste } from './refusVisible';
 import { flowFromEffects } from './monde/flow';
@@ -252,7 +254,7 @@ import { emporterLesObjets, normaliserLesAppuis } from './monde/poseDuDecor';
 import { nomDe } from '../engine/nom';
 import { hasActiveFlag } from '../engine/activeFlags';
 import { compagnieParId, effectifDeLaCompagnie, positionDuGroupe, refusAutreLieu, refusEnRoute, type CampsDeLaRencontre } from './compagnies';
-import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, entreeDeConsequencePerdue, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 
 // Effets de scène/campagne (`Effect[]`) appliqués par le store : le grand `applyEffects`
 // (setFlag/journal/dons/transitions/tests/soins…) + la brique de butin ATTRIBUABLE
@@ -1427,6 +1429,16 @@ export function voiesDuTestDeScene(test: Pick<FlowTest, 'skill' | 'characteristi
     : [{ skill, characteristic }]))];
 }
 
+/** Les sources du Test à la vue des cases `regarde` pour `acteur`, qui les regarde de sa case (`caseDuRegard`) : aucune
+ *  case éclairée pour lui (`eclairagePourLePorteur`), la cible est dans le noir. CRB 024 l.31 */
+function sourcesDuRegard(s: EtatDeJeu, regarde: readonly Pt[], acteur: Combatant, cat: Catalogue): LigneDeSource[] {
+  const depuis = caseDuRegard(s, acteur);
+  if (!depuis || regarde.some((c) => eclairagePourLePorteur(s, acteur, depuis, c, cat) !== 'noir')) return [];
+  const noir = ligneDeRegle('cible-dissimulee', 'obscurite', undefined, cat);
+  if (noir && !('sens' in noir)) throw new Error('Règle « cible-dissimulee » : la rangée « obscurite » en vigueur n’est pas une source de Désavantage.');
+  return noir ? [noir] : [];
+}
+
 function preparerLeTestDeScene(
   s: EtatDeJeu, spec: FlowTest, cc: ConditionCtx, parmi: readonly string[] | undefined, cat: Catalogue,
   options?: { impose: Combatant | undefined; reaction: IssueDeReaction | undefined },
@@ -1457,6 +1469,7 @@ function preparerLeTestDeScene(
   const acteurDe = (id: string): Combatant => garanti(imposed?.id === id ? imposed : membres.find((c) => c.id === id), id, 'candidat du Test de scène');
   // EDOC 08 l.27, l.163
   const voies = voiesDuTestDeScene(spec, cc.monde?.trajet?.savoirs ?? []).map((sujet) => ({ test: { ...spec, ...sujet } }));
+  const { regarde } = spec;
   const groupe = candidatsDuTest({
     membres,
     ...(imposed ? { impose: imposed } : {}),
@@ -1467,6 +1480,7 @@ function preparerLeTestDeScene(
     dansLaValeur: lignesSociales,
   }, voies, {
     difficulty: (acteur) => decisionDe(acteur).difficulty,
+    ...(regarde ? { sources: (acteur: Combatant) => sourcesDuRegard(s, regarde, acteur, cat) } : {}),
     sense: spec.sense, modificateurs: spec.modificateurs, pont: activeSeaPrecipitation(() => s), // MDG 13 l.185
   }, cat);
   if (!groupe) return undefined;
@@ -1498,7 +1512,7 @@ function preparerLeTestDeScene(
  *  naturel. `undefined` si aucune ligne certaine ne peut être préparée pour ces participants. LDB 12 l.187-200 */
 export function previsualiserLeTest(
   s: EtatDeJeu & Partial<CatalogueDeLaPartie>, participants: readonly string[], noeud: { test: FlowTest },
-): { ligne: Pick<LigneMontee, 'target' | 'clamped' | 'base' | 'mods'> & { difficulty: Difficulty }; chances: number; teste: TestDesigne | undefined } | undefined {
+): { ligne: Pick<LigneMontee, 'target' | 'clamped' | 'sources' | 'base' | 'mods'> & { difficulty: Difficulty }; chances: number; teste: TestDesigne | undefined } | undefined {
   const { test } = noeud;
   const cat = catalogueDu(s);
   if (test.crewTestType || reactionAuStatutActive(statutDuTest(test), cat)) return undefined;
@@ -3358,9 +3372,9 @@ export const TABLES = {
       const ops = opsDeLEtape(step);
       if (!ops || (!step.de?.result && !step.table?.result)) return;
       // Cible introuvable = conséquence PERDUE : elle se DIT, comme la coque disparue (`ctxRepris`).
-      if (!hero) return { applique: [ligneDeTexte(t('cascade.cibleDisparue', { label: step.label ?? '' }))] };
+      if (!hero) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       const ctx = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: { auteurId: null } });
-      if (!ctx) return { applique: [ligneDeTexte(t('cascade.coqueDisparue', { label: step.label ?? '' }))] };
+      if (!ctx) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'navire')] };
       const des = desDeLaGrappe(step, sctx);
       const reste = demandesDeDes(ops, hero, ctx).filter((d) => !des.has(d.cle));
       if (reste.length) { ouvrirDesDOps(set, hero, ops, ctx, reste[0], groupeDe(step)); return; }
@@ -3402,9 +3416,9 @@ export const TABLES = {
       const op = opsDeLEtape(step)?.[0];
       const choix = step.options?.find(({ key }) => key === step.chosen);
       if (op?.op !== 'grantTrait' || !choix) return;
-      if (!cible || cible.dead) return { applique: [ligneDeTexte(t('cascade.cibleDisparue', { label: step.label ?? '' }))] };
+      if (!cible || cible.dead) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       const ctx = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: { auteurId: null } });
-      if (!ctx) return { applique: [ligneDeTexte(t('cascade.coqueDisparue', { label: step.label ?? '' }))] };
+      if (!ctx) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'navire')] };
       return appliquerLesOpsReprises(get, set, cible, [resoudreLeChoixDuTrait(op, choix.key)], ctx);
     },
     /** Décision d'un nœud `choix` de `runFlow` (`ouvrirLeChoixDuFlow`) : la branche choisie, sous le libellé et le DR
@@ -3466,7 +3480,7 @@ export const TABLES = {
       // Le dé n'a pas encore de résultat : l'étape est ouverte, rien à appliquer — le goulot repassera.
       if (typeof metres !== 'number' || !step.de?.result) return;
       // Cible introuvable = conséquence PERDUE : elle se DIT, comme la coque disparue (`ctxRepris`).
-      if (!hero) return { applique: [ligneDeTexte(t('cascade.cibleDisparue', { label: step.label ?? '' }))] };
+      if (!hero) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       const chute: Applique = [];
       applyFall(hero, metres, step.de.result.total, chute);
       set(touchActors(get()));

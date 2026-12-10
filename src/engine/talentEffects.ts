@@ -42,7 +42,6 @@ export {
   talentPassiveMods,
   traitGrantedTalents,
   traitsConferes,
-  type PorteurDeTalents,
 } from './talentsPossedes';
 
 /**

@@ -11,7 +11,8 @@ import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catal
 import type { Combatant } from './types';
 import { deFixe, desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
-import { texteDe } from './journal.testkit';
+import { faitsDe } from './faits';
+import { campOf } from './relations';
 
 /**
  * Op `rollTable` variante `table` (dé-stub Allure démoniaque, EDOC 13) + multiplicité `extraRollsPerStep`
@@ -97,7 +98,7 @@ describe('op rollTable — variante table (tables.json)', () => {
   });
 });
 
-describe('op rollMutation — durée du Sort par défaut, permanent en option (EDOC 13 l.276-277)', () => {
+describe('op rollMutation — durée du Sort par défaut, permanent en option (EDOC 13 l.276)', () => {
   it('attache et journalise la mutation tirée dans la table du catalogue privé', () => {
     const table = 'table-corruption-du-temoin';
     expect(entreeDe('mutationTables', table, catalogue)).toBeUndefined();
@@ -118,7 +119,7 @@ describe('op rollMutation — durée du Sort par défaut, permanent en option (E
       }], { catalogue: prive, auteurId: null, idNeuf: idsDeTest, rng: fixed(3), defaultDurationRounds: 5 });
       expect(c.mutations).toMatchObject([{ id, label, roll: 3 }]);
       expect(c.activeEffects).toMatchObject([{ grantedMutation: { id }, duration: { scale: 'rounds', left: 5 } }]);
-      expect(lignes.map((ligne) => texteDe(ligne)).join(' ')).toContain(label);
+      expect(faitsDe(lignes)).toContainEqual(expect.objectContaining({ genre: 'mutation', id }));
     };
     jouer('crete-du-temoin', 'Crête du témoin');
     jouer('nageoire-du-temoin', 'Nageoire du témoin');
@@ -133,9 +134,8 @@ describe('op rollMutation — durée du Sort par défaut, permanent en option (E
     expect(eff).toHaveLength(1);
     expect(eff[0].duration).toEqual({ scale: 'rounds', left: 5 });
     expect(eff[0].grantedMutation!.id).toBe((c.mutations ?? [])[0].id);
-    // Le journal ne ment JAMAIS sur la temporalité : un octroi TEMPORISÉ n'affirme pas « permanente ».
-    expect(lines.some((l) => /pour la durée/.test(texteDe(l)))).toBe(true);
-    expect(lines.some((l) => /permanente/.test(texteDe(l)))).toBe(false);
+    expect(faitsDe(lines)[0]).toEqual({ genre: 'mutation', cible: 'x', camp: campOf(c), id: (c.mutations ?? [])[0].id, valeur: 1, duree: { rounds: 5 } });
+    expect(lines.filter((l) => l.sorte === 'ligne')).toEqual([]);
   });
 
   it('ctx SANS durée → mutation PERMANENTE (aucun ActiveEffect porteur) — parité chemin Corruption', () => {
@@ -143,7 +143,8 @@ describe('op rollMutation — durée du Sort par défaut, permanent en option (E
     const lines = applyOps(c, [{ op: 'rollMutation', table: { id: 'edoc-phys-nurgle' } }], { catalogue, auteurId: null, idNeuf: idsDeTest, rng: fixed(1) });
     expect((c.mutations ?? []).length).toBe(1);
     expect((c.activeEffects ?? []).some((e) => e.grantedMutation)).toBe(false);
-    expect(lines.some((l) => /mutation permanente/.test(texteDe(l)))).toBe(true);
+    expect(faitsDe(lines)[0]).toEqual({ genre: 'mutation', cible: 'x', camp: campOf(c), id: (c.mutations ?? [])[0].id, valeur: 1 });
+    expect(lines.filter((l) => l.sorte === 'ligne')).toEqual([]);
   });
 
   it('`duration:"permanent"` force le permanent MÊME avec un ctx à durée', () => {

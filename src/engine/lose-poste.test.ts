@@ -2,10 +2,13 @@ import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { applyCrewHit } from './shipCritical';
-import { applyOps } from './ops';
+import { applyOps, type GameOp } from './ops';
 import type { Combatant, ShipPoste } from './types';
 import type { ShipCrewHit } from '../data/shipCriticals';
-import { isUnarmed } from './items';
+import { hydratePoste, isUnarmed } from './items';
+import { faitsDe, surUnePieceDArmure } from './faits';
+import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { campOf } from './relations';
 import { deFixe, deSelonLaPlage } from './dice.testkit';
 import { combattantDeTest, blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 
@@ -16,6 +19,22 @@ const sailor = (id: string, over: Partial<Combatant> = {}): Combatant => (blessu
   armour: { corps: 0 }, wounds: blessuresDeBase(13), advantage: elanFixe(0), ...over,
 })) as unknown as Combatant;
 
+/** Un engin de fixture par famille, et un sans famille. MDG 12 l.381, l.385, l.393 */
+const source = { book: 'livre-de-base', page: 1 } as const;
+const GROUPE = idDeFixtureSousCatalogue('weaponGroup', 'groupe-de-siege', undefined, catalogueDeTest({}));
+const engin = (id: string, label: string, famille?: 'canon' | 'pierrier') => ({
+  id, type: 'siege-engines' as const, label, categorie: 'distance' as const, subType: { id: GROUPE }, ...(famille ? { famille } : {}),
+  qualities: [], availability: 'rare' as const, price: { gold: 1, silver: 0, brass: 0 }, source,
+});
+const cat = catalogueDeTest({
+  'trappings.json': [{
+    id: 'mains-nues', type: 'trappings', label: 'Mains nues', categorie: 'melee', subType: null,
+    availability: null, qualities: [], price: null, source, unarmed: true, damage: { plusBF: true, flat: 0 },
+  }],
+  'siege-engines.json': [engin('canon-de-fixture', 'Canon', 'canon'), engin('pierrier-de-fixture', 'Pierrier', 'pierrier'), engin('baliste-de-fixture', 'Baliste')],
+});
+const poste = (id: string, i: number, crewIds: string[] = []): ShipPoste => ({ ...hydratePoste({ engin: { id } }, `p${i}`, cat), side: 'tribord', crewIds });
+
 /**
  * « Canon perdu » (MDG 13 l.765) : une pièce passe par-dessus bord. Mécanisé par l'op GÉNÉRIQUE
  * `removeShipPoste` (authoré en DONNÉE — `ops` du Critique dans `ship-criticals.json`), aucun flag/branche
@@ -23,39 +42,66 @@ const sailor = (id: string, over: Partial<Combatant> = {}): Combatant => (blessu
  */
 describe('op removeShipPoste — Canon perdu (MDG 13 l.765)', () => {
   const setup = () => {
-    const poste: ShipPoste = { item: { uid: 'p1', name: 'Pierrier' } as never, side: 'tribord', crewIds: ['chef'] };
-    const hull = combattantDeTest({ id: 'hull', label: 'Cogue', postes: [poste] });
-    const chef = { id: 'chef', name: 'Canonnier', mannedPoste: poste, weapons: [{ uid: 'p1', name: 'Pierrier', type: 'distance' }] } as unknown as Combatant;
-    return { hull, chef, poste };
+    const p = poste('pierrier-de-fixture', 1, ['chef']);
+    const hull = combattantDeTest({ id: 'hull', label: 'Cogue', postes: [p] });
+    const chef = { id: 'chef', name: 'Canonnier', mannedPoste: p, weapons: [{ uid: 'p1', name: 'Pierrier', type: 'distance' }] } as unknown as Combatant;
+    return { hull, chef, poste: p };
   };
   const rng0 = deFixe(0); // tire le poste d'index 0
 
   it('retire le poste de la coque ET démancipe son chef (mannedPoste + arme du poste)', () => {
     const { hull, chef } = setup();
-    applyOps(hull, [{ op: 'removeShipPoste' }], { auteurId: null, idNeuf: idsDeTest, crew: [chef], rng: rng0 });
+    applyOps(hull, [{ op: 'removeShipPoste', familles: ['canon', 'pierrier'] }], { auteurId: null, idNeuf: idsDeTest, crew: [chef], rng: rng0, catalogue: cat });
     expect(hull.postes).toHaveLength(0); // passé par-dessus bord
     expect(chef.mannedPoste).toBeUndefined(); // il ne sert plus rien
     expect(chef.weapons.find((w) => w.uid === 'p1')).toBeUndefined(); // l'arme du poste disparaît du loadout
   });
 
+  it('la pièce perdue se dit par EXACTEMENT un fait d’objet `perdue` sur la coque, sans ligne', () => {
+    const { hull, chef } = setup();
+    const a = applyOps(hull, [{ op: 'removeShipPoste', familles: ['canon', 'pierrier'] }], { auteurId: null, idNeuf: idsDeTest, crew: [chef], rng: rng0, catalogue: cat });
+    expect(faitsDe(a)).toEqual([{ genre: 'objet', cible: 'hull', camp: campOf(hull), objet: { id: 'pierrier-de-fixture', nom: 'Pierrier' }, valeur: -1, issue: 'perdue' }]);
+    expect(a.filter((e) => e.sorte === 'ligne')).toEqual([]);
+  });
+
   // `LDB 62 l.28` : le chef qui ne tenait que la pièce frappe aux Mains nues (`items.lacherLArme`).
   it('le chef qui ne tenait que la pièce tient les Mains nues', () => {
     const { hull, chef } = setup();
-    applyOps(hull, [{ op: 'removeShipPoste' }], { auteurId: null, idNeuf: idsDeTest, crew: [chef], rng: rng0 });
+    applyOps(hull, [{ op: 'removeShipPoste', familles: ['canon', 'pierrier'] }], { auteurId: null, idNeuf: idsDeTest, crew: [chef], rng: rng0, catalogue: cat });
     expect(chef.weapons.map(isUnarmed)).toEqual([true]);
   });
 
   it('coque sans poste → inerte (aucun retrait fantôme)', () => {
     const hull = combattantDeTest({ id: 'hull', postes: [] });
-    applyOps(hull, [{ op: 'removeShipPoste' }], { auteurId: null, idNeuf: idsDeTest, crew: [], rng: rng0 });
+    applyOps(hull, [{ op: 'removeShipPoste', familles: ['canon', 'pierrier'] }], { auteurId: null, idNeuf: idsDeTest, crew: [], rng: rng0, catalogue: cat });
     expect(hull.postes).toHaveLength(0);
+  });
+
+  // MDG 13 l.765 : la première famille portée (canons, à défaut pierriers), tirée parmi ses seuls postes.
+  it('la pièce perdue est tirée dans la première famille que la coque porte ; sans aucune, rien n’est perdu', () => {
+    const perdue = (ids: string[], de: number) => {
+      const hull = combattantDeTest({ id: 'hull', label: 'Cogue', postes: ids.map((id, i) => poste(id, i)) });
+      const a = applyOps(hull, [{ op: 'removeShipPoste', familles: ['canon', 'pierrier'] }], { auteurId: null, idNeuf: idsDeTest, crew: [], rng: deFixe(de), catalogue: cat });
+      return { faits: faitsDe(a).map((f) => (f.genre === 'objet' && !surUnePieceDArmure(f) ? f.objet.id : f.genre)), restent: (hull.postes ?? []).map((p) => p.item.uid) };
+    };
+    expect(perdue(['baliste-de-fixture', 'canon-de-fixture', 'pierrier-de-fixture'], 0)).toEqual({ faits: ['canon-de-fixture'], restent: ['p0', 'p2'] });
+    expect(perdue(['baliste-de-fixture', 'pierrier-de-fixture'], 0)).toEqual({ faits: ['pierrier-de-fixture'], restent: ['p0'] });
+    expect(perdue(['baliste-de-fixture'], 0)).toEqual({ faits: [], restent: ['p0'] });
+    expect(perdue(['canon-de-fixture', 'baliste-de-fixture', 'canon-de-fixture'], 0)).toEqual({ faits: ['canon-de-fixture'], restent: ['p1', 'p2'] });
+    expect(perdue(['canon-de-fixture', 'baliste-de-fixture', 'canon-de-fixture'], 1)).toEqual({ faits: ['canon-de-fixture'], restent: ['p0', 'p1'] });
+  });
+
+  it('l’op nomme ses familles : sans elles, elle ne se type pas', () => {
+    // @ts-expect-error — `familles` est exigé.
+    const op: GameOp = { op: 'removeShipPoste' };
+    expect(op.op).toBe('removeShipPoste');
   });
 
   it('ne touche au chef QUE s’il servait bien CE poste (pas de démancipation parasite)', () => {
     const { hull, chef } = setup();
-    const autre: ShipPoste = { item: { uid: 'p2', name: 'Canon' } as never, side: 'babord', crewIds: ['chef'] };
+    const autre = poste('canon-de-fixture', 2, ['chef']);
     chef.mannedPoste = autre; // le chef sert un AUTRE poste
-    applyOps(hull, [{ op: 'removeShipPoste' }], { auteurId: null, idNeuf: idsDeTest, crew: [chef], rng: rng0 }); // retire `poste` (p1)
+    applyOps(hull, [{ op: 'removeShipPoste', familles: ['canon', 'pierrier'] }], { auteurId: null, idNeuf: idsDeTest, crew: [chef], rng: rng0, catalogue: cat }); // retire `poste` (p1)
     expect(chef.mannedPoste).toBe(autre); // intact : il ne servait pas le poste perdu
     expect(chef.weapons.find((w) => w.uid === 'p1')).toBeDefined();
   });

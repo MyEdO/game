@@ -4,10 +4,16 @@ import type { Terrain } from '../../data/schemas/defs-scenes/scene';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { flowEffects } from '../../engine/flowCore';
 import { planJump } from './jumpMove';
-import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { brancherLeCatalogue, catalogueBranche } from '../../engine/policy';
+import { decorBoiteDeTest, LIVRE_DE_SCENE, terrainDeTest } from './sceneCatalogue.testkit';
 
 const source = { book: 'livre-de-base', page: 166, note: 'LDB 15 l.76' } as const;
+const appui = 'appui-du-saut';
 const cat = catalogueDeTest({
+  ...LIVRE_DE_SCENE,
+  'terrains.json': [...LIVRE_DE_SCENE['terrains.json'], terrainDeTest(appui)],
+  'props.json': [{ ...decorBoiteDeTest('brasero'), solid: true }],
   'regles.json': [{
     type: 'regles', id: 'saut', label: 'Saut', source,
     tests: [
@@ -25,7 +31,7 @@ const cat = catalogueDeTest({
  * `test` + `fall` (déjà livrés) → zéro modale dédiée.
  */
 function platformGap(): Scene {
-  const s = emptyScene('scene-test', 5, 3); // couche 0 : herbe marchable PARTOUT (le parterre sous le gouffre), 0 m
+  const s = emptyScene('scene-test', 5, 3, cat); // couche 0 : herbe marchable PARTOUT (le parterre sous le gouffre), 0 m
   const z1 = new Array(15).fill('vide') as Terrain[];
   const h1 = new Array(15).fill(0) as number[];
   for (const x of [0, 1, 3, 4]) for (let y = 0; y < 3; y++) { z1[y * 5 + x] = 'plancher'; h1[y * 5 + x] = 4; } // 2 plateformes à 4 m, gouffre en x=2
@@ -62,6 +68,29 @@ describe('planJump', () => {
     expect(fall.metres).toBe(4); // 1 étage ≈ 4 m
   });
 
+  it('l’appui sous le gouffre suit le catalogue du saut', () => {
+    const scene = platformGap();
+    scene.layers[0].tiles[1 * 5 + 2] = appui;
+    const livre = livreDe(cat);
+    const sansAppui = catalogueDeTest({
+      ...livre,
+      'terrains.json': livre['terrains.json']?.map((t) => t.id === appui ? { ...t, walkable: false } : t),
+    });
+    const avant = catalogueBranche();
+    brancherLeCatalogue(() => cat);
+    try {
+      const resultats = [cat, sansAppui, cat].map((catalogue) => {
+        const plan = planJump(scene, { x: 1, y: 1, z: 1 }, { x: 3, y: 1, z: 1 }, 4, 0, catalogue);
+        if (plan.kind !== 'test' || plan.flow.kind !== 'test') return plan;
+        return { kind: 'test', chute: flowEffects(plan.flow.echec)[0] };
+      });
+      const chute = { kind: 'test', chute: { type: 'fall', target: 'groupe', metres: 4, to: { x: 2, y: 1, z: 0 } } };
+      expect(resultats).toEqual([chute, { kind: 'none', raison: 'aucune-surface' }, chute]);
+    } finally {
+      brancherLeCatalogue(avant ? () => avant : null);
+    }
+  });
+
   it('avec un élan suffisant (≥ M mètres), le Test est celui « avec élan » de la fiche `saut`', () => {
     const plan = planJump(scene, { x: 1, y: 1, z: 1 }, { x: 3, y: 1, z: 1 }, 4, 2, cat); // élan 2 cases × 2 m ≥ 4 m
     expect(plan.kind === 'test' && (plan.flow as Extract<Flow, { kind: 'test' }>).test).toMatchObject({ difficulty: 'accessible', label: 'Saut avec élan' });
@@ -73,7 +102,7 @@ describe('planJump', () => {
   });
 
   it('gouffre SANS surface sous lui (même étage, aucune couche) : refus NOMMÉ, jamais une chute sur rien', () => {
-    const s = emptyScene('scene-test', 5, 3);
+    const s = emptyScene('scene-test', 5, 3, cat);
     s.layers[0].tiles[1 * 5 + 2] = 'vide'; // le gouffre (2,1) au rez, rien dessous
     expect(planJump(s, { x: 1, y: 1 }, { x: 3, y: 1 }, 4, 0, cat)).toEqual({ kind: 'none', raison: 'aucune-surface' });
   });

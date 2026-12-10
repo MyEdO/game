@@ -41,7 +41,7 @@ describe('Substitution sociale en défense LIVE (LDB 09 l.287)', () => {
   function setDefense(H: Combatant, E: Combatant) {
     banc.setState({
       pendingDefense: {
-        attackerId: E.id, defenderId: H.id, weapon: E.weapons[0], location: null,
+        attackerId: E.id, defenderId: H.id, weapon: E.weapons[0], location: null, defenseEnv: { parade: [], esquive: [] },
         atk: { roll: 55, target: 40, success: verdictFixe(false), sl: drFixe(-1), isDouble: false },
         mode: 'parade', def: null, result: null, suite: { mode: 'machine', coup: {} },
       },

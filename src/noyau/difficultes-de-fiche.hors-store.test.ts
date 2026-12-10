@@ -84,7 +84,7 @@ function enSelle({ dejaEnSelle = true } = {}): { R: Combatant; monture: Combatan
   const monture = b.combatants.find((c) => c.mountable)!;
   const R = b.combatants.find((c) => c.id === 'sorcier-de-test')!;
   R.pos = { x: monture.pos!.x + 1, y: monture.pos!.y };
-  if (dejaEnSelle) mountUp(R, monture);
+  if (dejaEnSelle) mountUp(R, monture, []);
   banc.setState({ battle: { ...b, turn: b.order.indexOf(R.id), action: null, acted: false, movementUsed: 0, movedPreAction: false, runBudget: null } });
   return { R, monture };
 }

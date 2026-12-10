@@ -1,22 +1,44 @@
-/** #1595 — couverture des bandes de Moral (MDG 14 l.188, l.199), patron `structureCriticals.test.ts`. */
+/** MDG 14 l.188, l.199. */
 import { describe, expect, it } from 'vitest';
-import { validateDataset } from '../validate';
-import crewMoraleJson from '../../crew-morale.json';
-import { catalogueDuProcessus } from '../../catalogueDuProcessus';
+import { catalogueDeTest } from '../catalogue/catalogueDeTest.testkit';
+import { parserSousCatalogue } from '../catalogue/references';
+import { schema } from './crew-morale';
 
-const clone = () => structuredClone(crewMoraleJson);
+const source = { book: 'livre-du-moral-de-test', page: 1 };
+const cat = catalogueDeTest({
+  'books.json': [{ id: source.book, type: 'books', label: 'Livre du Moral de test', abbr: 'LMT', language: null, folder: null }],
+});
+const bandes = [
+  { id: 'moral-bas-de-test', label: 'Moral bas de test', min: null, max: 0 },
+  { id: 'moral-median-de-test', label: 'Moral médian de test', min: 1, max: 3 },
+  { id: 'moral-haut-de-test', label: 'Moral haut de test', min: 4, max: null },
+].map((bande) => ({ ...bande, captainCmdDR: 0, crewTestDR: 0, desc: 'Bande de test.', source }));
+const document = {
+  id: 'moral-de-test', type: 'crew-morale', label: 'Moral de test', source,
+  base: 0, factors: [], bands: bandes,
+};
 
 describe('crew-morale.json — les bandes de Moral couvrent le score d’un seul tenant', () => {
-  it('le schéma accepte les bandes, et REFUSE une bande du milieu sans plafond', () => {
-    expect(validateDataset('crew-morale.json', crewMoraleJson, catalogueDuProcessus())).toBeNull();
-    const trouee = clone();
-    trouee.bands[1].max = null;
-    expect(validateDataset('crew-morale.json', trouee, catalogueDuProcessus())).toMatch(/la bande « excellent-equipage » n'a pas de borne haute/);
+  it('accepte les bandes, puis refuse une bande du milieu sans plafond', () => {
+    expect(parserSousCatalogue(schema, document, cat).success).toBe(true);
+    const resultat = parserSousCatalogue(schema, { ...document, bands: [bandes[0], { ...bandes[1], max: null }, bandes[2]] }, cat);
+    expect(resultat.error?.issues).toEqual([
+      expect.objectContaining({
+        path: ['bands'],
+        message: "crew-morale.json : les bandes ne couvrent pas le score de Moral d'un seul tenant"
+          + " — la bande « moral-median-de-test » n'a pas de borne haute.",
+      }),
+    ]);
   });
 
-  it('REFUSE la bande « 50 ou moins » refermée par un plancher (MDG 14 l.199)', () => {
-    const refermee = clone();
-    refermee.bands[3].min = 0;
-    expect(validateDataset('crew-morale.json', refermee, catalogueDuProcessus())).toMatch(/la bande « canailles » est la PREMIÈRE et porte un plancher \(0\)/);
+  it('refuse la première bande refermée par un plancher, en la nommant', () => {
+    const resultat = parserSousCatalogue(schema, { ...document, bands: [{ ...bandes[0], min: 0 }, bandes[1], bandes[2]] }, cat);
+    expect(resultat.error?.issues).toEqual([
+      expect.objectContaining({
+        path: ['bands'],
+        message: "crew-morale.json : les bandes ne couvrent pas le score de Moral d'un seul tenant"
+          + ' — la bande « moral-bas-de-test » est la PREMIÈRE et porte un plancher (0) : sa borne basse reste OUVERTE (`min: null`).',
+      }),
+    ]);
   });
 });

@@ -147,6 +147,10 @@ describe('#1318 E4/C4-δ3 — parité des champs déclarés de la couche activit
     expect(lieuxServices.filter((s) => (s.offres ?? []).length > ecrans(s).length + dInterlude(s)).map((s) => s.id), 'une offre de sorte ouvre son écran ou attend l’interlude').toEqual([]);
   });
 
+  it('toute entrée du catalogue lieux-services.json porte une icône (source unique des icônes de service)', () => {
+    for (const def of lieuxServices) expect(def.icon, def.id).toBeTruthy();
+  });
+
   it('MALADRESSES — la catégorie Codex des lignes de chaque table tirée vient de l’exposition (#1667)', () => {
     const tables = catalogueDuProcessus()['miscast.json'];
     expect(Object.fromEntries(tables.map((t) => [t.id, categorieDeLaNiche('miscast.json', suiteDesEntrees(t.id))]))).toMatchObject({

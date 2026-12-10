@@ -1,9 +1,8 @@
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from '../engine/elan.testkit';
 import { findTrappingById } from '../data';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { FLOWS } from './rollFlowSpecs';
-import { ARME_INTROUVABLE, mountedDodgeMods, mountUp } from './mount';
+import { ARME_INTROUVABLE, mountUp } from './mount';
 import { attackWeaponOf, openAttackCascade } from './combatFlow';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import type { TravelPlan } from './travelFlow';
@@ -12,7 +11,7 @@ import type { PendingAttack } from './pendings';
 import type { RollBreakdown } from '../engine/combat';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
-import { previewAttack, previewDefense, firedWeapon, resolveAttack, outOfSightTargetIds, attackPlan, resolveDualSecond } from './combatFlow';
+import { previewAttack, previewDefense, defenseEnv, firedWeapon, resolveAttack, outOfSightTargetIds, attackPlan, resolveDualSecond } from './combatFlow';
 import { attackModifiers, bestRangedDefense, combatBaseValue, combatValue, combineMods, type ModLine } from '../engine/combat';
 import { clampTarget, evaluateTest, reverseRoll, cibleDuTest } from '../engine/tests';
 import { applyOps } from '../engine/ops';
@@ -157,7 +156,7 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
     const destrier = combatant({ id: 'D', bodyShape: 'quadrupede' });
     const cible = combatant({ id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 } });
     const allie = combatant({ id: 'A2', pos: { x: 1, y: 1 } });
-    mountUp(cavalier, destrier);
+    mountUp(cavalier, destrier, []);
     engage(cavalier, cible);
     engage(allie, cible);
 
@@ -173,7 +172,7 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
     const cavalier = combatant({ id: 'C', kind: 'ennemi', pos: { x: 1, y: 0 } });
     const destrier = combatant({ id: 'D', kind: 'ennemi', bodyShape: 'quadrupede', pos: { x: 1, y: 0 } });
     const allie = combatant({ id: 'A2', pos: { x: 1, y: 1 } });
-    mountUp(cavalier, destrier);
+    mountUp(cavalier, destrier, []);
     engage(a, cavalier);
     engage(allie, cavalier);
 
@@ -189,7 +188,7 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
     const cible = combatant({ id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 } });
     const cavalier = combatant({ id: 'C', pos: { x: 1, y: 1 } });
     const destrier = combatant({ id: 'D', bodyShape: 'quadrupede', pos: { x: 1, y: 1 } });
-    mountUp(cavalier, destrier);
+    mountUp(cavalier, destrier, []);
     engage(destrier, cible);
     const get = mkGet([a, cible, cavalier, destrier]);
     expect(previewAttack(get, a, cible).target).toBe(70);
@@ -513,8 +512,8 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
   /**
    * RANGÉE DÉFENSE — la ligne adverse du pré-jet annonce la Difficulté que le défenseur subira
    * VRAIMENT. Pour un défenseur monté (`LDB 14 l.184`), la résolution passe la pénalité d'esquive au
-   * jet ; l'aperçu doit dire la même. Les deux lisent la même liste (`defenseTargetMods`) et la même
-   * pénalité de contexte (`mountedDodgeMods`).
+   * jet ; l'aperçu doit dire la même. Les deux lisent la même liste (`defenseTargetMods`) et les mêmes
+   * lignes de contexte (`defenseEnv`).
    */
   it('la rangée DÉFENSE dit la même Difficulté avant et après le jet (défenseur monté)', () => {
     const a = combatant({ id: 'A' });
@@ -525,12 +524,12 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
       characteristics: { 'capacite-de-combat': 25, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 70, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     });
     const destrier = combatant({ id: 'D', kind: 'ennemi', bodyShape: 'quadrupede', pos: { x: 1, y: 0 } });
-    mountUp(b, destrier);
+    mountUp(b, destrier, []);
     const monte = mkGet([a, b, destrier]);
-    const dodge = mountedDodgeMods(b, catalogueDuProcessus());
-    expect(dodge.map((m) => m.ref), 'la fixture doit VRAIMENT porter la pénalité de monte').toEqual([refDeRegle('combat-monte')]);
+    const lignes = defenseEnv(monte(), b, a, b.weapons[0]);
+    expect(lignes.esquive.map((m) => m.ref), 'la fixture doit VRAIMENT porter la pénalité de monte').toEqual([refDeRegle('combat-monte')]);
 
-    const pending = previewDefense(b, { vsWeapon: a.weapons[0], dodgeMods: dodge });
+    const pending = previewDefense(b, { vsWeapon: a.weapons[0], defenseEnv: lignes });
     expect(pending.label).toBe('Esquive');
     expect(pending.difficulty, 'la circonstance compose le palier').toBe('difficile');
 
@@ -558,14 +557,14 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
       characteristics: { 'capacite-de-combat': 25, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 70, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     });
     const destrier = combatant({ id: 'D', kind: 'ennemi', bodyShape: 'quadrupede', pos: { x: 1, y: 0 } });
-    mountUp(b, destrier);
+    mountUp(b, destrier, []);
     const monte = mkGet([archer, b, destrier]);
-    const dodge = mountedDodgeMods(b, catalogueDuProcessus());
-    expect(dodge.map((m) => m.ref), 'la fixture doit VRAIMENT porter la pénalité de monte').toEqual([refDeRegle('combat-monte')]);
+    const lignes = defenseEnv(monte(), b, archer, b.weapons[0]);
+    expect(lignes.esquive.map((m) => m.ref), 'la fixture doit VRAIMENT porter la pénalité de monte').toEqual([refDeRegle('combat-monte')]);
 
     const rd = bestRangedDefense(findTrappingById, archer, b, archer.weapons[0], 1, true, 2);
     expect(rd?.mode, 'la fixture doit VRAIMENT ouvrir une défense au tir').toBe('esquive');
-    const pending = previewDefense(b, { mode: rd!.mode, parryWeapon: rd!.parryWeapon, vsWeapon: archer.weapons[0], dodgeMods: dodge });
+    const pending = previewDefense(b, { mode: rd!.mode, parryWeapon: rd!.parryWeapon, vsWeapon: archer.weapons[0], defenseEnv: lignes });
     expect(pending.difficulty).toBe('difficile');
 
     seedBattleRng(8);

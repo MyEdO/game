@@ -114,7 +114,7 @@ describe('#989 — surfaçage de la défense : le pilote de l’ATTAQUANT ne dé
     if (role === 'tireur') [enemy.pos, hero.pos] = [hero.pos, enemy.pos];
     const monture = mk('cheval', role === 'tireur' ? 'ennemi' : 'heros', cavalier.pos!, []);
     monture.footprint = 2;
-    mountUp(cavalier, monture);
+    mountUp(cavalier, monture, []);
     banc.setState({
       battle: { ...g().battle!, combatants: [...g().battle!.combatants, monture] },
       scene: { ...scene, metresPerTile: 2, layers: [{ z: 0, tiles: new Array(scene.dimensions.w * scene.dimensions.h).fill('herbe') }] },
@@ -256,7 +256,7 @@ describe('#989 LOT 0 — fermeture du siège MJ : `gmSeat` est PURGÉ', () => {
 
 /** Joue une attaque PILOTÉE de bout en bout (déclaration → jet → interposition → défense → application)
  *  et rend le résultat OPPOSÉ figé par la fenêtre (`pendingDefense.result`, avant l'Appliquer). */
-function playWindow(seed: number, pa: Partial<PendingAttack>, opts?: { force?: boolean }): AttackResult {
+function playWindow(seed: number, pa: Partial<Omit<PendingAttack, 'result' | 'defenseEnv'>>, opts?: { force?: boolean }): AttackResult {
   const { enemy, hero } = setup({ x: 1, y: 0 }, [sword], { gmSeat: 0 });
   const g = banc.getState;
   if (opts?.force) enemy.resilience = 1; // la Résilience est une RESSOURCE : sans point, `forcerLaReussite` est un no-op
@@ -283,7 +283,7 @@ describe('#989 R1 — le contexte d’opposition TRAVERSE la fenêtre (pas de D�
   });
 
   /** Le tir de l'ennemi sur le héros : à distance `x` > 1 il reste passif (`pendingAttack.result`), au contact il est défendu (`pendingDefense.result`). */
-  function tirerSur(seed: number, x: number, pa: Partial<PendingAttack>): AttackResult {
+  function tirerSur(seed: number, x: number, pa: Partial<Omit<PendingAttack, 'result' | 'defenseEnv'>>): AttackResult {
     const { enemy, hero } = setup({ x, y: 0 }, [bow], { gmSeat: 0 });
     const g = banc.getState;
     seedBattleRng(seed);

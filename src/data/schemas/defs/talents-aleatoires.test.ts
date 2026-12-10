@@ -1,27 +1,49 @@
-/** #3578 L1 — le Tableau des Talents aléatoires (LDB 05 l.514-531) : rangées en référence de Talent, couverture du d100. */
+/** #3578 L1 ; LDB 05 l.514-531. */
 import { describe, expect, it } from 'vitest';
-import { validateDataset } from '../validate';
-import talentsAleatoiresJson from '../../talents-aleatoires.json';
-import { catalogueDuProcessus } from '../../catalogueDuProcessus';
+import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../catalogue/catalogueDeTest.testkit';
+import { parserSousCatalogue } from '../catalogue/references';
+import { schema } from './talents-aleatoires';
 
-const clone = () => structuredClone(talentsAleatoiresJson);
+const source = { book: idDeFixtureSousCatalogue('book', 'livre-des-talents-de-test', undefined, catalogueDeTest({})), page: 1 };
+const talents = ['talent-de-l-aube', 'talent-de-brume', 'talent-du-soir'].map((id) => ({
+  id, type: 'talents' as const, label: id, max: 1, test: null, source,
+}));
+const [premier, median, dernier] = talents;
+const livre = {
+  'books.json': [{ id: source.book, type: 'books', label: 'Livre des Talents de test', abbr: 'LTT', language: null, folder: null }],
+  'talents.json': talents,
+} satisfies LivreDeTest;
+const catalogue = catalogueDeTest(livre);
+const catalogueSansTalent = catalogueDeTest({ ...livre, 'talents.json': [premier, dernier] });
+
+const table = {
+  id: 'table-des-talents-de-test', type: 'talents-aleatoires', label: 'Table des Talents de test', source,
+  die: { n: 1, sides: 100 },
+  entries: [{ id: premier.id, min: 1, max: 30 }, { id: median.id, min: 31, max: 60 }, { id: dernier.id, min: 61, max: 100 }],
+};
 
 describe('talents-aleatoires.json — références de Talent et couverture du dé', () => {
-  it('le schéma accepte le document RÉEL', () => {
-    expect(validateDataset('talents-aleatoires.json', talentsAleatoiresJson, catalogueDuProcessus())).toBeNull();
+  it('juge les rangées sous le catalogue passé', () => {
+    const document = [table];
+    expect(parserSousCatalogue(schema, document, catalogue).success).toBe(true);
+    const resultat = parserSousCatalogue(schema, document, catalogueSansTalent);
+    expect(resultat.error?.issues).toEqual([
+      expect.objectContaining({
+        path: [0, 'entries', 1, 'id'],
+        message: `« ${median.id} » est absent du catalogue des talents (talents.json).`,
+      }),
+    ]);
+    expect(parserSousCatalogue(schema, document, catalogue).success).toBe(true);
   });
 
-  it('REFUSE une rangée qui désigne un Talent inexistant', () => {
-    const doc = clone();
-    doc[0].entries[3].id = 'talent-qui-n-existe-pas';
-    expect(validateDataset('talents-aleatoires.json', doc, catalogueDuProcessus())).toMatch(/talent-qui-n-existe-pas/);
-  });
-
-  it('REFUSE, en nommant le trou, une rangée retirée', () => {
-    const doc = clone();
-    const [retiree] = doc[0].entries.splice(5, 1);
-    expect(validateDataset('talents-aleatoires.json', doc, catalogueDuProcessus())).toMatch(
-      new RegExp(`talents-aleatoires : les rangées ne couvrent pas le 1d100 d'un seul tenant — .*${retiree.min}`),
-    );
+  it('refuse une rangée retirée en nommant le trou dans le d100', () => {
+    const resultat = parserSousCatalogue(schema, [{ ...table, entries: [table.entries[0], table.entries[2]] }], catalogue);
+    expect(resultat.error?.issues).toEqual([
+      expect.objectContaining({
+        path: [0, 'entries'],
+        message: `talents-aleatoires.json › ${table.id} : les rangées ne couvrent pas le 1d100 d'un seul tenant`
+          + ` — la rangée « ${dernier.id} » commence à 61 au lieu de 31.`,
+      }),
+    ]);
   });
 });

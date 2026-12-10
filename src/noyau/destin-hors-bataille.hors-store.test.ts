@@ -10,7 +10,6 @@ import { hasCondition, COND } from '../engine/conditions';
 import type { Combatant } from '../engine/types';
 import { t as tr } from '../i18n';
 import { nomDe } from '../engine/nom';
-import { texteDe } from '../engine/journal.testkit';
 import { faitsDe } from '../engine/faits';
 
 afterEach(() => vi.restoreAllMocks());
@@ -32,6 +31,7 @@ describe('Destin sacrifié hors bataille (#3892) : LDB 17 l.29-32', () => {
   it('« Comment ça a pu rater ? » (l.32) : Blessures restaurées, Critique retiré, un Destin de moins', () => {
     const { banc, H, avant } = coupLetalHorsBataille();
     const groupe = banc.getState().party;
+    const j0 = banc.getState().journal.length;
     banc.getState().fenetreChoisir('destin', 'issue', 'eviter');
     const s = banc.getState();
     expect(s.party).not.toBe(groupe);
@@ -41,8 +41,9 @@ describe('Destin sacrifié hors bataille (#3892) : LDB 17 l.29-32', () => {
     expect(H.criticalWounds ?? 0).toBe(avant.crits);
     expect(H).not.toHaveProperty('deces');
     expect(H.outOfRencontre).toBeFalsy();
-    expect(s.journal.map((e) => texteDe(e))).toContain(tr('cs.fateDodge', { name: nomDe(H) }));
-    expect(faitsDe(s.journal).filter((f) => f.genre === 'reserve'), 'EXACTEMENT le Point de Destin sacrifié').toEqual([{ genre: 'reserve', cible: H.id, camp: 'groupe', champ: 'fate', valeur: -1, total: avant.fate - 1 }]);
+    expect(s.journal.slice(j0), 'EXACTEMENT le Point de Destin sacrifié, nommé par son option').toEqual([
+      { sorte: 'fait', fait: { genre: 'reserve', cible: H.id, camp: 'groupe', champ: 'fate', valeur: -1, total: avant.fate - 1 }, nom: nomDe(H), source: { libelle: tr('journal.destin.eviter') } },
+    ]);
   });
 
   it('« Meurs un autre jour » (l.31) : mis KO, Inconscient, vivant, un Destin de moins, aucune rencontre à quitter', () => {

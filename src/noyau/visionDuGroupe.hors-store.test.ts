@@ -97,7 +97,7 @@ describe('siege-enceinte — le rempart vu de la cour (#6527)', () => {
   });
 
   it('sous la voûte de la porte, la face du mur se voit jusqu’à la voûte, pas le chemin de ronde au-dessus', () => {
-    const vus = computeVisible(etat().scene!, [{ pos: { x: 14, y: 38 }, z: 0, radiusTiles: 1, darkTiles: 0 }], { at: () => 1 }, [], undefined, banc.getState().catalogue);
+    const vus = computeVisible(etat().scene!, [{ pos: { x: 14, y: 38 }, z: 0, radiusTiles: 1, darkTiles: 0 }], { at: () => 1, ambient: 1 }, [], undefined, banc.getState().catalogue);
     expect([vus.has('13,38,0'), vus.has('13,38,1')]).toEqual([true, false]);
   });
 

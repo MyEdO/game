@@ -282,7 +282,7 @@ describe('Boucle de jeu (store)', () => {
     };
     banc.setState({
       battle, mode: 'battle',
-      pendingAttack: { attackerId: 'h1', targetId: 'e1', location: null, result: res },
+      pendingAttack: { attackerId: 'h1', targetId: 'e1', location: null, result: res, defenseEnv: { parade: [], esquive: [] } },
       pendingCascade: cascadeDeTest([{ id: 'attack-jet', kind: 'jetDAttaque', jet: 'attaque', actorId: 'h1' }], { title: 'Attaque', icon: 'action/attaquer', purpose: 'combat' }),
     });
   }
@@ -491,7 +491,7 @@ describe('Boucle de jeu (store)', () => {
     banc.setState({
       battle: { ...b },
       pendingDefense: {
-        attackerId: e.id, defenderId: h.id, weapon: e.weapons[0], location: null,
+        attackerId: e.id, defenderId: h.id, weapon: e.weapons[0], location: null, defenseEnv: { parade: [], esquive: [] },
         atk: { roll: 50, target: 40, success: verdictFixe(false), sl: drFixe(-1), isDouble: false },
         mode: 'parade',
         def: { roll: 33, target: 40, success: verdictFixe(false), sl: drFixe(0), isDouble: true },
@@ -535,7 +535,7 @@ describe('Boucle de jeu (store)', () => {
     banc.setState({
       battle: { ...b },
       pendingDefense: {
-        attackerId: e.id, defenderId: h.id, weapon: e.weapons[0], location: 'corps',
+        attackerId: e.id, defenderId: h.id, weapon: e.weapons[0], location: 'corps', defenseEnv: { parade: [], esquive: [] },
         atk: { roll: 12, target: 40, success: verdictFixe(true), sl: drFixe(4), isDouble: false }, mode: 'parade',
         def: { roll: 60, target: 40, success: verdictFixe(false), sl: drFixe(0), isDouble: false }, result,
         suite: { mode: 'machine', coup: {} },
@@ -767,7 +767,7 @@ describe('Boucle de jeu (store)', () => {
         attackerId: E.id,
         defenderId: H.id,
         weapon: E.weapons[0],
-        location: null,
+        location: null, defenseEnv: { parade: [], esquive: [] },
         atk: { roll: 35, target: 50, success: verdictFixe(true), sl: drFixe(1), isDouble: false },
         mode: 'parade',
         def: null,
@@ -837,7 +837,7 @@ describe('Boucle de jeu (store)', () => {
       characteristics: { ...E.characteristics }, talents: [], items: [], weapons: [],
       wounds: blessuresDeBase(10), conditions: [], pos: { ...E.pos! },
     });
-    mountUp(E, horse);
+    mountUp(E, horse, []);
     banc.setState({
       battle: { ...st.battle!, combatants: [...st.battle!.combatants, horse], order: [H.id, E.id], turn: 0, action: null, movementUsed: 0, movedPreAction: false, acted: false },
       facing: { ...banc.getState().facing, [H.id]: 'E' }, // face à l'attaquant → pas de Flanc/dos parasite

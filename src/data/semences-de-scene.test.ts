@@ -67,11 +67,38 @@ describe('semences-de-scene.json — le schéma refuse une semence qui mentirait
     expect(validateDataset(FICHIER, { ...LIVRE, ambiance: 'souterrain' }, catalogueDuProcessus())).toContain('Ambiance');
   });
 
+  /**
+   * FORME COMPLÈTE d'une scène neuve (#1716) — l'attendu est un objet LITTÉRAL GELÉ, jamais la
+   * semence relue : comparer `emptyScene` au dataset qu'il vient de lire ne
+   * prouverait rien. Ce test est le témoin du passage des littéraux de code à la DONNÉE : la scène
+   * créée est byte-identique à celle d'avant le lot, `id` horodaté mis à part.
+   */
+  it('une scène NEUVE reçoit EXACTEMENT les semences d’aujourd’hui — forme complète, pente raide, ardoise, un étage de comble', () => {
+    const { id, ...scene } = emptyScene('scene-test', 8, 8, catalogueDuProcessus());
+    expect(id, 'l’id est celui de l’appelant').toBe('scene-test');
+    expect(scene).toEqual({
+      type: 'scene',
+      label: 'Nouvelle scène',
+      dimensions: { w: 8, h: 8 },
+      ambiance: 'exterieur',
+      metresPerTile: 2,
+      ambientLight: 'auto',
+      reliefDefaults: { cliff: { id: 'terre' }, ramp: { id: 'terre' }, deck: { id: 'pierre' }, pilier: { id: 'pilier' } },
+      roofDefaults: { material: { id: 'toit-ardoise' }, pitchDeg: 45, riseMaxStoreys: 1 },
+      layers: [{ z: 0, tiles: new Array(64).fill('herbe') }],
+      entities: [],
+      dialogues: [],
+      triggers: [],
+      encounters: [],
+      flags: {},
+    });
+  });
+
   it('ÉCLAIRAGE absent de la semence → la scène neuve porte `auto` EN CLAIR (#841 FU-A tenu)', () => {
     // Le câblage de la SENTINELLE : côté semence l’absence dit « suit l’horloge » (champ typé
     // `idDe('lightLevel')`, qui ne connaît aucun `auto`) ; côté SCÈNE le défaut reste ÉCRIT, pour que
     // l’inspecteur affiche la valeur réellement effective au lieu d’un vide à deviner.
     expect(semencesDeScene.ambientLight, 'la semence livrée ne doit nommer AUCUN palier').toBeUndefined();
-    expect(emptyScene('scene-test').ambientLight).toBe('auto');
+    expect(emptyScene('scene-test', undefined, undefined, catalogueDuProcessus()).ambientLight).toBe('auto');
   });
 });

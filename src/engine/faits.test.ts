@@ -11,6 +11,7 @@ import { applyOps, type OpsCtx, type GameOp } from './ops';
 import { addCondition, syncDerivedConditions, COND, poserEtatAAuteur } from './conditions';
 import { type Applique, type FaitApplique, faitsDe } from './faits';
 import { poserLeNommeur } from './nom';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { deFixe, desDuTest } from './dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
@@ -127,6 +128,23 @@ const CORPUS: Cas[] = [
 describe('applyOps rend ses faits en entrées', () => {
   it.each(CORPUS.map((c) => [c.nom, c] as const))('%s : ses faits, dans leur ordre', (_nom, cas) => {
     expect(faitsDe(cas.jouer())).toEqual(cas.faits);
+  });
+
+  it('l’objet perdu se dit par EXACTEMENT un fait d’objet `perdue`, sans ligne', () => {
+    const source = { book: 'livre-de-base', page: 1 } as const;
+    const catalogue = catalogueDeTest({ 'trappings.json': [{
+      id: 'babiole-de-fixture', type: 'trappings', label: 'Babiole de la fixture', categorie: 'trapping', subType: null,
+      availability: 'commune', qualities: [], price: { gold: 0, silver: 1, brass: 0 }, source,
+    }, {
+      id: 'mains-nues', type: 'trappings', label: 'Mains nues', categorie: 'melee', subType: null,
+      availability: null, qualities: [], price: null, source, unarmed: true, damage: { plusBF: true, flat: 0 },
+    }] });
+    const c = heros();
+    appliquer([{ op: 'giveTrapping', objet: { id: 'babiole-de-fixture' } }], c, { catalogue });
+    const a = appliquer([{ op: 'objetPerdu', tirage: 'auHasard' }], c, { catalogue });
+    expect(faitsDe(a)).toEqual([{ genre: 'objet', ...sur, objet: { id: 'babiole-de-fixture', nom: 'Babiole de la fixture' }, valeur: -1, issue: 'perdue' }]);
+    expect(a.filter((e) => e.sorte === 'ligne')).toEqual([]);
+    expect(c.items).toEqual([]);
   });
 
   it('chaque fait est une entrée nommée par sa cible, avec le libellé de son lot', () => {

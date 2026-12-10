@@ -186,6 +186,11 @@ describe('IA — vision réciproque (perceived)', () => {
     const tid = (action as { targetId?: string; thenTargetId?: string }).targetId ?? (action as { thenTargetId?: string }).thenTargetId;
     expect(tid).toBe('seen'); // l'invisible (pourtant adjacent/faible) est ignoré
   });
+  it('l’adversaire Engagé reste une cible, perçu ou non (LDB 14 l.79 ; CRB 024 l.31)', () => {
+    const e = mk('e', 'ennemi', { x: 5, y: 5 }, { engagedWith: ['h'] });
+    const h = mk('h', 'heros', { x: 6, y: 5 }, { engagedWith: ['e'] });
+    expect(chooseEnemyAction(input(e, [h], { perceived: new Set() }))).toMatchObject({ kind: 'melee', targetId: 'h' });
+  });
   it('aucun héros perçu mais des adversaires EXISTENT → avance vers le plus proche non perçu (anti-immobilisme), sans tirer/lancer dessus', () => {
     const e = mk('e', 'ennemi', { x: 5, y: 5 }, { movement: 3 });
     const h = mk('h', 'heros', { x: 5, y: 10 });

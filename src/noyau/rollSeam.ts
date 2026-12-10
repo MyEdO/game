@@ -36,7 +36,7 @@ import { nomDe, nomOuAbsence } from '../engine/nom';
 import type { IconId } from '../data/schemas/icons';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
-import type { Combatant, CharKey, Difficulty, Weapon, ContexteDeTest } from '../engine/types';
+import type { Combatant, CharKey, Difficulty, Weapon, ContexteDeTest, LigneDeSource } from '../engine/types';
 import type { PairedSense } from '../engine/ops';
 import type {
   CascadeStep, CascadeStepMeta, BatchParticipant, CascadeAggregate, CascadeSecondRead, PendingCascade, CascadeTableDecl, CascadeTableResult, RevealEntry,
@@ -161,7 +161,8 @@ type StakeRef = NonNullable<CascadeStep['stake']>;
  *  TOUJOURS `testValue` ICI. */
 export function effectiveTarget(actor: Combatant | undefined, test: RollRequest['test'], difficulty: Difficulty, baseOverride: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): Omit<CibleMesuree, 'forcee' | 'drDAvantage'> {
   const value = baseOverride ?? (actor ? testValue(actor, test, test.sense, cat) : 0);
-  return clampTarget(cibleDuTest(value, difficulty), getTestPolicy(cat));
+  const policy = getTestPolicy(cat);
+  return clampTarget(cibleDuTest(value, difficulty, 0, policy), policy, cat);
 }
 
 /**
@@ -260,8 +261,8 @@ export function stepPsych(kind: string, indice: number | string): PlayerText {
 }
 
 /** « {compétence} · Sans Peur » : la RANGÉE dont le Test est allégé par Sans Peur (Ennemi). LDB 10 l.1051 */
-export function stepSansPeur(skill: PlayerText): PlayerText {
-  return t('step.sansPeur', { skill, talent: sansPeurLabel() });
+export function stepSansPeur(skill: PlayerText, cat: Catalogue = catalogueDuProcessus()): PlayerText {
+  return t('step.sansPeur', { skill, talent: sansPeurLabel(cat) });
 }
 
 /**
@@ -620,9 +621,10 @@ export interface GroupeDuTest extends Omit<OptionsDuGroupe, 'extraMod' | 'sense'
 }
 
 /** Ce que la ligne de chaque candidat déclare : sa Difficulté, la même pour tous ou la sienne, le sens sollicité, les
- *  modificateurs du Test, ceux posés sur la cible et le pont (`RollLineSpec`). */
+ *  modificateurs du Test, ceux posés sur la cible, ses sources d'Avantage et de Désavantage et le pont (`RollLineSpec`). */
 export interface LigneDuGroupe {
   difficulty: Difficulty | ((actor: Combatant) => Difficulty);
+  sources?: (actor: Combatant) => readonly LigneDeSource[];
   sense?: PairedSense;
   modificateurs?: SujetContextualise['modificateurs'];
   surLaCible?: ModLine[];
@@ -666,6 +668,7 @@ export function candidatsDuTest(
   if (!resultat) return null;
   const monter = ({ actor, voie, valeur, chance, eligibles, support }: (typeof resultat.candidats)[number]): CandidatDuTest => {
     const difficulty = typeof ligne.difficulty === 'function' ? ligne.difficulty(actor) : ligne.difficulty;
+    const sources = ligne.sources?.(actor) ?? [];
     const fondues = lignes(actor);
     const { test } = voie;
     const sujet = { skill: test.skill, characteristic: test.characteristic, sense: ligne.sense, modificateurs: ligne.modificateurs };
@@ -682,6 +685,7 @@ export function candidatsDuTest(
         ...(soutien ? { soutien } : {}),
         ...(fondues.length ? { dansLaValeur: fondues } : {}),
         ...(surLaCible.length ? { surLaCible } : {}),
+        ...(sources.length ? { sources } : {}),
         ...(ligne.pont !== undefined ? { pont: ligne.pont } : {}),
       }, cat);
       return { value, base: montee.base, ...(montee.mods ? { mods: montee.mods } : {}), ...cibleMesuree(montee), ...(soutien && (soutien.count > 0 || soutien.avantage) ? { support: soutien } : {}) };
@@ -699,7 +703,8 @@ export function candidatsDuTest(
     // CRB 076 l.115
     const aidants = support && etendu && !soutienDuMeneurEtendu(support) ? retenables.map((id) => {
       const aidant = garanti([...(groupe.soutiens?.(actor) ?? membres)].find((c) => c.id === id), id, 'aidant du Test étendu');
-      return { id, ...cibleMesuree(rollStep({ actor: aidant, test: sujet, difficulty }, cat)) };
+      const siennes = ligne.sources?.(aidant) ?? [];
+      return { id, ...cibleMesuree(rollStep({ actor: aidant, test: sujet, difficulty, ...(siennes.length ? { sources: siennes } : {}) }, cat)) };
     }) : [];
     return {
       id: actor.id, chance, valeur, difficulty, ...(teste ? { teste } : {}), eligibles, lignes: crans, ...(aidants.length ? { aidants } : {}),

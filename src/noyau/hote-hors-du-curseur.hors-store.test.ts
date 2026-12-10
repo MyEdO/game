@@ -115,7 +115,7 @@ describe('#6586 — une étape-hôte au curseur reste jouable', () => {
       reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState;
     banc.setState({ battle, mode: 'battle', scene: testScene(), pendingAttack: null, pendingCascade: null, pendingCleave: null, pendingDualStrike: null });
     openAttackCascade(g, banc.setState, { attackerId: 'h', targetId: 'e1', location: null, result: null }, 'Attaque', 'action/attaquer');
-    banc.setState({ pendingAttack: { ...g().pendingAttack!, result: touche() } });
+    banc.setState({ pendingAttack: { ...g().pendingAttack!, result: touche(), defenseEnv: { parade: [], esquive: [] } } });
     g().jetValider('attaque');
     expect(g().pendingCleave?.attackerId, 'prémisse : le balayage est ouvert').toBe('h');
     const cible = g().battle!.combatants.find((c) => c.kind === 'ennemi' && !g().pendingCleave!.hitIds.includes(c.id))!;

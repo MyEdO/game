@@ -57,7 +57,7 @@ const COUP: AttackResult = {
   hit: true, attackerRoll: 21, netSL: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
   attackerDetail: bd('Corps à corps', 21, 45), defenderDetail: { ...bd('Esquive', 60, 40), mode: 'esquive' },
 };
-const ATTAQUE: PendingAttack = { attackerId: H.id, targetId: E.id, location: null, result: COUP };
+const ATTAQUE: PendingAttack = { attackerId: H.id, targetId: E.id, location: null, result: COUP, defenseEnv: { parade: [], esquive: [] } };
 
 /** Une cascade d'une étape. */
 const cascade = (step: CascadeStep, cursor = 0): PendingCascade => ({ title: 'Témoin', cursor, seq: 1, purpose: 'combat', participants: [step] });
@@ -119,7 +119,7 @@ const ETAPES_HOTES: Record<HostJet, Fixture> = {
   defense: {
     patch: {
       pendingCascade: cascade(etapeHote('defense')),
-      pendingDefense: { attackerId: E.id, defenderId: H.id, weapon: E.weapons[0], location: null, atk: tr(21, 45), mode: 'esquive', def: tr(60, 40), result: { ...COUP, attackerDetail: bd('Attaque', 21, 45) }, suite: { mode: 'pilotee', pa: { ...ATTAQUE, attackerId: E.id, targetId: H.id } } },
+      pendingDefense: { attackerId: E.id, defenderId: H.id, weapon: E.weapons[0], location: null, defenseEnv: { parade: [], esquive: [] }, atk: tr(21, 45), mode: 'esquive', def: tr(60, 40), result: { ...COUP, attackerDetail: bd('Attaque', 21, 45) }, suite: { mode: 'pilotee', pa: { ...ATTAQUE, attackerId: E.id, targetId: H.id } } },
     },
     flux: ['defense'],
     oppose: true,
@@ -257,7 +257,7 @@ describe('jetsEnVue — la classe des fenêtres à jet', () => {
     const attaque = jetsEnVue({ ...BASE, ...ETAPES_HOTES.attaque.patch } as Jeu)[0];
     expect(attaque.oppose).toEqual({ gagnante: 0, drNet: 2 });
     expect(attaque.lignes.map((l) => l.qui)).toEqual([H.id, E.id]);
-    const preAttaque = jetsEnVue({ ...BASE, ...ETAPES_HOTES.attaque.patch, pendingAttack: { ...ATTAQUE, result: null } } as Jeu)[0];
+    const preAttaque = jetsEnVue({ ...BASE, ...ETAPES_HOTES.attaque.patch, pendingAttack: { ...ATTAQUE, result: null, defenseEnv: undefined } } as Jeu)[0];
     expect(preAttaque.lignes[0].reference).not.toBeNull();
     expect(attaque.lignes[0].reference).toEqual(preAttaque.lignes[0].reference);
     expect(attaque.lignes[1].reference).toEqual({ genre: 'competence', id: 'esquive' });

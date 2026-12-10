@@ -102,8 +102,8 @@ export function ramVsNonDoor(weapon: Pick<Weapon, 'qualities'> | undefined, targ
 /** ADE II 08 l.296/300 */
 export function structureImmune(weapon: Weapon | undefined, target: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   const siege = weaponHasCap(weapon, 'siege', cat);
-  if (!siege && hasCapability(target, 'structImpenetrable')) return true;
-  if (!siege && weapon?.type === 'distance' && hasCapability(target, 'structResistant')) return true;
+  if (!siege && hasCapability(target, 'structImpenetrable', cat)) return true;
+  if (!siege && weapon?.type === 'distance' && hasCapability(target, 'structResistant', cat)) return true;
   return false;
 }
 

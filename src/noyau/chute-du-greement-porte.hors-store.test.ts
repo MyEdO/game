@@ -198,10 +198,8 @@ describe('#1657 B3-2b-c — la chute du gréement traverse la porte avec SA coqu
     };
     const rendu = applierDe('testDeclencheEnBande')!(get, set, rates, undefined, { steps: [rates], index: 0 });
 
-    const dit = JSON.stringify(rendu);
-    expect(dit, `le refus n'est pas NOMMÉ : ${dit}`).toContain('n’est plus en jeu');
-    // Le refus NOMME l'étape par son libellé (celui de la bande — la Compétence lancée).
-    expect(dit, 'le refus ne dit pas DE QUOI il parle').toContain(bande.label);
+    // La conséquence perdue NOMME l'étape par son libellé (celui de la bande — la Compétence lancée).
+    expect(rendu?.applique, 'la conséquence perdue se dit, nommée').toEqual([{ sorte: 'consequencePerdue', source: { libelle: bande.label }, absent: 'navire' }]);
     expect(get().party[0].wounds.current, 'une chute a été appliquée SANS hauteur connue').toBe(pvAvant);
   });
 

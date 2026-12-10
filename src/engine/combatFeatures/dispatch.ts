@@ -118,9 +118,10 @@ export function ignoresCalledShotPenalty(
   return location === 'tete' && weaponHasAssommante && featuresOf(c, cat).some(({ def }) => def.ignoreCalledShotHead);
 }
 
-/** Tireur d'élite (LDB 10) : ignore les modificateurs de Taille de la cible au tir. */
-export function ignoresSizeRangedMods(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return featuresOf(c, cat).some(({ def }) => def.ignoreSizeRangedMods);
+/** Les règles chiffrées dont `c` ignore les lignes (`reglesIgnorees` de ses Talents et Traits). LDB 10 « Tireur d'élite »,
+ *  « Combattant en espace clos » */
+export function reglesIgnorees(c: Combatant, cat: Catalogue = catalogueDuProcessus()): ReadonlySet<NonNullable<CombatFeature['reglesIgnorees']>[number]> {
+  return new Set(featuresOf(c, cat).flatMap(({ def }) => def.reglesIgnorees ?? []));
 }
 
 /** Tireur embusqué (LDB 10) : ajuste le modificateur `mod` de la bande de portée `band`. */

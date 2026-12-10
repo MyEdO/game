@@ -191,7 +191,7 @@ describe('provenance 4 — CombatFeature effective sous REPLACE, identique à la
  *  Aucune liste d'ids en dur — un porteur ajouté en donnée entre automatiquement dans les preuves. */
 function carriersDeclaring(field: 'max' | 'test') {
   return talents
-    .filter((t) => t.variants?.some((v) => field in v))
+    .filter((t) => t.variants?.some((v) => v.when.rule !== undefined && field in v))
     .map((t) => t.id);
 }
 
@@ -214,14 +214,14 @@ describe('provenance 5 — le Maxi EFFECTIF suit la variante (talentMaxById, AA 
       const base = findTalentById(id)!;
       expect(talentMaxById(c, id)).toBe(expectedMax(c, base.max));
       setRule(ruleOf(id), true);
-      const vMax = base.variants!.find((v) => 'max' in v)!.max;
+      const vMax = base.variants!.find((v) => v.when.rule !== undefined && 'max' in v)!.max;
       expect(talentMaxById(c, id)).toBe(expectedMax(c, vMax));
       expect(talentMaxById(c, id)).not.toBe(expectedMax(c, base.max)); // morsure : le Maxi CHANGE réellement
     });
 
     it(`${id} — talentMaxReached (le consommateur d'achat) applique le Maxi de la variante`, () => {
       const c = mkById(id);
-      const n = expectedMax(c, findTalentById(id)!.variants!.find((v) => 'max' in v)!.max)!;
+      const n = expectedMax(c, findTalentById(id)!.variants!.find((v) => v.when.rule !== undefined && 'max' in v)!.max)!;
       c.talents = [{ talentId: id, times: n }];
       expect(talentMaxReached(c, id)).toBe(false); // sous la base, le Maxi (Bonus de carac) est plus haut
       setRule(ruleOf(id), true);

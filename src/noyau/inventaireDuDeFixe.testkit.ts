@@ -64,14 +64,14 @@ const opposedFixture = (key: string, extra: Record<string, unknown>): Fixture =>
 
 export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
   attaque: {
-    state: { pendingAttack: { attackerId: 'H', targetId: 'E', location: null, result: atkResult } },
+    state: { pendingAttack: { attackerId: 'H', targetId: 'E', location: null, result: atkResult, defenseEnv: { parade: [], esquive: [] } } },
     read: (s) => ({ roll: P<{ result: { attackerRoll: number } }>(s, 'pendingAttack').result.attackerRoll, success: P<{ result: { attackerDetail: { success: boolean } } }>(s, 'pendingAttack').result.attackerDetail.success }),
   },
   defense: {
     state: {
       pendingDefense: {
         attackerId: 'E', defenderId: 'H', weapon: { name: 'Gourdin', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] },
-        location: null, atk: { roll: 30, target: 40, success: true, sl: 1, isDouble: false }, mode: 'esquive',
+        location: null, defenseEnv: { parade: [], esquive: [] }, atk: { roll: 30, target: 40, success: true, sl: 1, isDouble: false }, mode: 'esquive',
         def: rateTR, result: { ...atkResult, defenderDetail: { ...atkDetail, label: 'Esquive' } },
         suite: { mode: 'machine', coup: {} },
       },

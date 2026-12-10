@@ -11,6 +11,9 @@
  * l'atelier). Les références lisent leurs libellés sous le catalogue reçu, via `refLabel` ou le
  * lecteur du domaine. Les vocabulaires fermés gardent leurs libellés déclarés (`CHAR_LABELS`,
  * `libelleDeValeur`).
+ *
+ * Il rend aussi la raison pour laquelle une op est restée sans objet (`humanizeSansObjet`) : une phrase nommée, sujet
+ * compris, et non un fragment de logique authorée.
  */
 import { avecSigne } from '../../lib/avecSigne';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
@@ -21,6 +24,7 @@ import {
   attackKindSchema,
   contexteDeTestSchema,
   effetDurableSchema,
+  familleDEnginSchema,
   favorLevelSchema,
   genreDArmeSchema,
   posteDeRecompenseSchema,
@@ -36,8 +40,16 @@ import {
   zoneShapeSchema,
 } from '../../data/schemas/grammaire/mecanique';
 import { INDICE_TEMPLATE, type ActorRef, type CompareOp, type CompareSubject } from '../../engine/flowCore';
-import { DIFFICULTE_DE_LA_GARDE_PAR_FM, type GameOp, type Formula, type PerSL, type FormuleSansTirage, type ResolveWindow } from '../../engine/ops';
-import type { OpAppliquee, OpLevable } from '../../engine/faits';
+import {
+  DIFFICULTE_DE_LA_GARDE_PAR_FM,
+  type GameOp,
+  type Formula,
+  type PerSL,
+  type FormuleSansTirage,
+  type RaisonSansObjet,
+  type ResolveWindow,
+} from '../../engine/ops';
+import type { FaitDeDureeDeMaladie, OpAppliquee, OpLevable } from '../../engine/faits';
 import type { Camp, Relation } from '../../engine/relations';
 import { CHAR_LABELS, libelleDeDifficulte, HIT_LOCATION_LABELS, type CharKey, type ArmourBypass } from '../../engine/types';
 import { formatWardSave, traitLisible } from '../../engine/traits/dispatch';
@@ -59,6 +71,7 @@ import { effectTableDie, findEffectTableById, rangeesNommees } from '../../data/
 import { deDeTirageDe } from '../../data/schemas/rangees';
 import { facesDuDe, fourchette } from '../../engine/tables';
 import { deElide, pluriel, t, type MsgKey } from '../../i18n';
+import type { PlayerText } from '../../i18n/playerText';
 import { garanti } from '../../lib/garanti';
 import type { EtatDeclare } from '../../data/schemas/defs-scenes/formes-d-etat';
 import { libelleDEtat } from './libellesNarratifs';
@@ -822,7 +835,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       return o.severity ? t('codex.op.octroiDeSymptome.echelon', { nom, severite: libelleDeValeur(symptomSeveritySchema, o.severity) }) : t('codex.op.octroiDeSymptome', { nom });
     }
     case 'delayed': return t('codex.op.differe', { ops: o.ops.map((op) => humanizeOp(op, cat)).join(' ; ') });
-    case 'removeShipPoste': return t('codex.op.retraitDePoste');
+    case 'removeShipPoste': return t('codex.op.retraitDePoste', { familles: o.familles.map((f) => libelleDeValeur(familleDEnginSchema, f)).join(', ') });
     case 'teamCommander': return t('codex.op.commandantDEquipe');
     case 'weaponRollMod': return t('codex.op.modificateurDeJetDArme');
     case 'weaponDamageMod': return t('codex.op.modificateurDeDegatsDArme');
@@ -830,6 +843,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'critOnRoll': return t('codex.op.critiqueSurJet');
     case 'spendAdvantage': return o.amount == null ? t('codex.op.depenseDAvantage.tout') : t('codex.op.depenseDAvantage', { n: o.amount });
     case 'light': return t('codex.op.lumiere', { n: o.radiusM });
+    case 'visionNocturne': return t('codex.op.visionNocturne', { portee: o.porteeM, extension: o.extensionM });
     case 'intoxicate': return o.tantQuIvre?.length ? t('codex.op.ivresse.effet', { ops: o.tantQuIvre.map((op) => humanizeOp(op, cat)).join(' ; ') }) : t('codex.op.ivresse');
     case 'narrative': return o.nombre === undefined ? o.text : t('codex.op.nombreNarratif', { text: o.text, n: humanizeFormula(o.nombre, cat) });
     case 'shipMorale': return t('codex.op.moralDEquipage', { delta: formatEffetSigne(o.delta) });
@@ -1039,6 +1053,37 @@ export function humanizeLevee(o: OpLevable, cat: Catalogue = catalogueDuProcessu
     case 'loseTurn': return t('codex.op.tourRendu', { quoi: quoiDuTourPerdu(o) });
   }
   return assertNever(o);
+}
+
+/** La phrase joueur de la raison pour laquelle une op est restée sans objet sur le porteur `nom` (`opSansObjet`) : la
+ *  table UNIQUE que lisent le journal de l'hôte et les verdicts du noyau, patron `RAISON_DU_REFUS`
+ *  (`noyau/shipManeuver.ts`) ; une Durée de maladie inchangée n'y passe qu'aux verdicts, le journal la rédigeant par son
+ *  fait (`texteDeDureeDeMaladie`, `hote/journal.ts`). */
+export function humanizeSansObjet(r: RaisonSansObjet | FaitDeDureeDeMaladie, name: PlayerText, cat: Catalogue = catalogueDuProcessus()): string {
+  if ('genre' in r) return t('rest.diseaseUnchanged', { name, disease: refLabel('maladies', { id: r.id }, undefined, cat) });
+  const psych = (id: string) => refLabel('psychologies', { id }, undefined, cat);
+  switch (r.op) {
+    case 'removeCondition': return r.etat ? t('op.sansPionDEtatARetirer', { name, cond: refLabel('etats', { id: r.etat }, undefined, cat) }) : t('op.sansEtatARetirer', { name });
+    case 'removeTrait': return t('op.sansTraitARetirer', { name, trait: refLabel('traits', r.trait, undefined, cat) });
+    case 'endPsych': return r.psych ? t('op.sansPsychologieAFinir', { name, psych: psych(r.psych) }) : t('op.sansInstanceDePsychologie', { name });
+    case 'beginPsych': return r.immunisePar ? t('op.psychologieImmunisee', { name, psych: psych(r.psych), etat: psych(r.immunisePar) }) : t('op.sansPsychologieAPoser', { name, psych: psych(r.psych) });
+    case 'transform': return t('op.dejaDansLaForme', { name });
+    case 'endTransform': return t('op.horsDeLaForme', { name });
+    case 'removePsychTrait': return t('op.sansPsychologieARetirer', { name });
+    case 'sinMod': return t('op.sansPecheARetirer', { name });
+    case 'cureDisease': return t('op.sansMaladieAGuerir', { name });
+    case 'cureCriticalWound': return t('op.sansCritiqueAGuerir', { name });
+    case 'reduceDiseaseDays': return t('rest.noDiseaseToBless', { name, ciblee: r.ciblee ? t('rest.fragTargeted') : '', benie: r.benie ? t('rest.fragAlreadyBlessed') : '' });
+    case 'aideMedicale': return t('op.sansAideMedicaleAttendue', { name });
+    case 'heal': return t('op.sansSoinAApporter', { name });
+    case 'preventInfection': return t('op.sansCritiqueAPanser', { name });
+    case 'augmentWeapon': return t('op.sansArmeAEnchanter', { name });
+    case 'grantTalent': return t('op.talentAccorde.maximum', { name, talent: refLabel('talents', r.talent, undefined, cat) });
+    case 'damageArmour': return t('op.sansCuirAPourrir', { name });
+    case 'suppressPsych': return t('op.sansPsychologieASuspendre', { name });
+    case 'deitySkillMod': return t('op.modificateurDeCompetenceDivine.sansListe', { name });
+    case 'disarm': return r.fixee ? t('op.desarmementImmunise', { name, item: r.fixee.nom }) : t('op.desarmementVain', { name });
+  }
 }
 
 /** Wrapper : effet de Flow rendu comme UNE phrase (majuscule initiale). Utilisé par `describe`. */

@@ -44,6 +44,7 @@ import {
   ammoFamily,
 } from '../engine/items';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
 import { apparencesAdmissiblesDObjet } from './apparencesObjets';
 import { effectiveWeaponRange } from '../engine/weaponDamage';
 import { createHero } from '../engine/character';
@@ -123,6 +124,14 @@ describe('machine de guerre (Qualité `equipe` — ADE II 8 l.233) : jamais en l
   const heroWith = (items: ItemInstance[], lo?: { loadouts: any[]; activeLoadoutId: string }): Combatant =>
     (blessuresSurLeProfil({ id: 'h', label: 'H', kind: 'heros', characteristics: { force: 30, endurance: 30 } as any, items,
        talents: [], skills: [], conditions: [], wounds: blessuresDeBase(10), advantage: elanFixe(0), ...lo }) as unknown as Combatant);
+
+  it('le catalogue expose les deux balistes du catalogue des engins de siège', () => {
+    const engins = collectionDuCatalogue('siegeEngines', catalogueDuProcessus());
+    expect(engins.length).toBeGreaterThan(0);
+    expect(engins.every((t) => t.subType?.id === 'armes-de-siege')).toBe(true);
+    expect(engins.filter((t) => t.id === 'baliste' || t.id === 'baliste-ade2').map((t) => [t.id, t.source.book]))
+      .toEqual([['baliste', 'aux-armes'], ['baliste-ade2', 'archives-de-l-empire-2']]);
+  });
 
   it('un engin ne s’instancie pas comme objet de sac', () => {
     expect(itemFromTrappingById('belier-ade2', idsDeTest, undefined, undefined, catalogueDuProcessus())).toBeNull();

@@ -194,7 +194,7 @@ describe('couple monté (LDB 14 l.179 ; CRB 032 l.53 ; #2205) : refus NOMMÉ qui
       const { H, foe } = combat(c.scene(), c.de);
       foe.dead = false;
       placeCombatant(foe, g().scene!, c.de);
-      mountUp(H, foe);
+      mountUp(H, foe, []);
       c.agir(c.vers);
       expect(aAgi(H.id, c.de)).toBe(false);
       dit('geste.refus.monte', { action: 'Descendre' });
@@ -205,7 +205,7 @@ describe('couple monté (LDB 14 l.179 ; CRB 032 l.53 ; #2205) : refus NOMMÉ qui
       const { H, foe } = combat(c.scene(), c.de);
       foe.dead = false;
       placeCombatant(foe, g().scene!, c.de);
-      mountUp(H, foe);
+      mountUp(H, foe, []);
       banc.setState({ net: { ...NET0, gmSeat: 0 }, battle: { ...g().battle!, turn: g().battle!.order.indexOf(foe.id) } });
       c.agir(c.vers);
       expect(aAgi(foe.id, c.de)).toBe(false);

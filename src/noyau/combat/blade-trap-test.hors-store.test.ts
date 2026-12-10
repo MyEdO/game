@@ -16,6 +16,9 @@ import type { Combatant, Weapon } from '../../engine/types';
 import { setCadence } from '../../engine/cadence';
 import { faitsDe } from '../../engine/faits';
 import type { RecapLine } from '../recapLine';
+import { redigerLEntree } from '../../hote/journal';
+import { t } from '../../i18n';
+import { nomDe } from '../../engine/nom';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -149,6 +152,9 @@ describe('Piège-lame — Test opposé de Force CADENCE-AWARE (op breakBlade, d�
     const a = banc.getState().battle!.combatants.find((x) => x.id === A.id)!;
     expect(a.weapons.find((w) => w.uid === 'atk-blade')).toBeUndefined(); // arrachée des mains
     expect(issues(outcome), 'intacte, puis tombée des mains').toEqual(['intacte', 'lachee']);
+    expect(outcome.map((l) => redigerLEntree(l.entree)).filter((x) => x != null), 'l’arme Incassable le dit, puis sa chute').toEqual([
+      t('journal.objet.intacte', { name: nomDe(a), objet: 'Épée' }), t('journal.objet.lachee', { name: nomDe(a), objet: 'Épée' }),
+    ]);
   });
 
   /**

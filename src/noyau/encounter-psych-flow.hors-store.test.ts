@@ -8,7 +8,11 @@ import { psychDRAdjust } from '../engine/combat';
 import { stacks } from '../engine/conditions';
 import type { Combatant } from '../engine/types';
 import { createHero } from '../engine/character';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { LIVRE_DE_LA_PSYCHOLOGIE } from '../engine/psychologieDeTest.testkit';
+import { brancherLeCatalogue, catalogueBranche } from '../engine/policy';
 import { type Scene, type SceneEntity } from './monde/scene';
+import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 import { reliefEtToitureDeTest } from '../scenes/test-fixture';
 import { type CustomStatblock } from '../engine/statblock';
 import { emptyNarratif } from './monde/campaignNarratif';
@@ -20,15 +24,14 @@ import { groupesDe, groupesPercus } from '../engine/groups';
 import { itemFromTrappingById } from '../engine/items';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { parsePsychTraits } from '../engine/psych/registry';
-import { groupLabel, psychologyLabel, refLabel } from '../data';
+import { groupLabel, refLabel } from '../data/schemas/catalogue/libelles';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { t } from '../i18n';
+import { fixtureText } from '../i18n/fixtureText';
 import { ciblePsy } from '../engine/psych/ciblage';
 import { sceneEntitySchema } from '../data/schemas/defs-scenes/scene';
 import { idDEtiquetteDObjet } from '../lib/entityId';
-import { nomDe } from '../engine/nom';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { texteDe } from '../engine/journal.testkit';
 import { faitsDe } from '../engine/faits';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
@@ -54,9 +57,9 @@ function ent(over: Partial<SceneEntity> & Pick<SceneEntity, 'id'>): SceneEntity 
   return { kind: 'personnage', pos: { x: 1, y: 1 }, ...over } as SceneEntity;
 }
 
-function scene(entities: SceneEntity[]): Scene {
+function scene(entities: SceneEntity[], cat = CAT): Scene {
   return {
-    type: 'scene', id: 's', label: 'S', dimensions: { w: 4, h: 4 }, ...reliefEtToitureDeTest(CAT),
+    type: 'scene', id: 's', label: 'S', dimensions: { w: 4, h: 4 }, ...reliefEtToitureDeTest(cat),
     layers: [{ z: 0, tiles: Array(16).fill('herbe') }], entities,
     dialogues: [], triggers: [], encounters: [], flags: {},
   };
@@ -64,7 +67,7 @@ function scene(entities: SceneEntity[]): Scene {
 
 /** Héros au Calme bas (FM 1, 0 avance) → Test simple raté de façon déterministe (cible basse). */
 function timoreux(name: string, fm = 1) {
-  const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: name, seed: 1 });
+  const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: name, seed: 1 }, CAT);
   h.characteristics['force-mentale'] = fm;
   h.skills = []; // pas d'avance de Calme → calmeValue = FM brut
   return h;
@@ -131,8 +134,8 @@ describe('encounterPsychFlow — Psychologie à la rencontre HORS COMBAT (bandes
     expect(step.kind).toBe('psychologieDeRencontre');
     expect(step.psychologieDeRencontre?.kind).toBe('animosite');
     expect(step.psychologieDeRencontre?.cible).toBe(ciblePsy.groupe('elfe'));
-    const psych = psychologyLabel('animosite');
-    const groupe = groupLabel('elfe');
+    const psych = refLabel('psychologies', { id: 'animosite' }, undefined, CAT);
+    const groupe = groupLabel('elfe', CAT);
     expect(psych).not.toBe('animosite');
     expect(groupe).not.toBe('elfe');
     expect(step.label).toBe(t('step.sujetPrecision', { sujet: psych, precision: groupe }));
@@ -239,7 +242,7 @@ describe('encounterPsychFlow — Psychologie à la rencontre HORS COMBAT (bandes
     // Verdict PAR RANGÉE : chaque rangée porte SA conséquence (jamais un agrégat de bande) ; la dépense se dit à son verbe.
     const done = banc.getState().journal;
     expect(faitsDe(done).filter((f) => f.genre === 'psychologie')).toEqual([expect.objectContaining({ cible: b.id, id: 'animosite', valeur: 1 })]);
-    expect(done.map((l) => texteDe(l))).toContain(t('psy.determinationImmune', { name: nomDe(ha) }));
+    expect(done.filter((e) => e.sorte === 'fait' && e.fait.genre === 'reserve')).toEqual([expect.objectContaining({ fait: expect.objectContaining({ cible: a.id, champ: 'resolve', valeur: -1 }), source: { entite: { kind: 'action', id: 'determination-psychologie' } } })]);
   });
 
   // Sonde du juge (L1) : une bande ne doit pas être SOURDE au seam `onOwnTestFailed` — MSRC 16 l.152-158
@@ -320,9 +323,9 @@ describe('encounterPsychFlow — Psychologie à la rencontre HORS COMBAT (bandes
     banc.setState({ party: [brave, autre] });
     banc.getState().lancerLaScene(scene([ent({ id: 'arai', statblock: { type: 'statblock', label: 'Araignée géante', char: { B: 10 }, groups: ['bete'] } })]));
     const [b, a] = banc.getState().pendingCascade!.participants[0].participants!;
-    const { skill, difficulty } = psychTest('peur');
+    const { skill, difficulty } = psychTest('peur', false, CAT);
     expect(b.difficulty).toBe('accessible');
-    expect(b.label).toBe(t('step.sansPeur', { skill: refLabel('skills', skill), talent: sansPeurLabel() }));
+    expect(b.label).toBe(t('step.sansPeur', { skill: refLabel('skills', skill, undefined, CAT), talent: sansPeurLabel(CAT) }));
     expect(b.meta?.sansPeur).toBe(true);
     expect(a.difficulty).toBe(difficulty);
     expect(a.meta?.sansPeur).toBeUndefined();
@@ -379,19 +382,19 @@ describe('Terreur réussie : la Peur qui en découle est due à PLEIN Indice (LD
 
   it('SUCCÈS : aucun Brisé (l’exemption ne couvre que la Terreur), mais Peur d’Indice 3 ACTIVE — le −1 DR mord', () => {
     const hero = terreurBand(timoreux('H'), { success: verdictFixe(true), sl: drFixe(2) });
-    expect(stacks(hero, 'brise')).toBe(0); // « aucun effet supplémentaire à cause de la Terreur »
+    expect(stacks(hero, 'brise', CAT)).toBe(0); // « aucun effet supplémentaire à cause de la Terreur »
     const peur = peurOf(hero);
     expect(peur?.indice).toBe(3); // plein Indice, jamais 0
     expect(peur?.surmontee, 'jamais testée EN TANT QUE Peur').toBe(false);
     // Elle MORD : Peur active non vaincue vs sa source (LDB 21 l.27) — la couture réelle, pas le champ.
-    expect(psychDRAdjust(hero, spectre)).toBe(-1);
+    expect(psychDRAdjust(hero, spectre, CAT)).toBe(-1);
   });
 
   it('ÉCHEC : États Brisé posés ET la MÊME Peur d’Indice 3 active', () => {
     const hero = terreurBand(timoreux('H'), { success: verdictFixe(false), sl: drFixe(-2) });
-    expect(stacks(hero, 'brise')).toBeGreaterThan(0);
+    expect(stacks(hero, 'brise', CAT)).toBeGreaterThan(0);
     expect(peurOf(hero)?.indice).toBe(3);
-    expect(psychDRAdjust(hero, spectre)).toBe(-1);
+    expect(psychDRAdjust(hero, spectre, CAT)).toBe(-1);
   });
 
   it('DÉTERMINATION (LDB 17 l.59) : le Test est ignoré, la Peur reste due à PLEIN Indice pour l’après', () => {
@@ -402,10 +405,10 @@ describe('Terreur réussie : la Peur qui en découle est due à PLEIN Indice (LD
     banc.getState().depenserLaDetermination(h.id, 'immuniserALaPsychologie');
     banc.getState().jetValider('cascade');
     const hero = banc.getState().party[0];
-    expect(stacks(hero, 'brise')).toBe(0); // le Test de Terreur n'a pas eu lieu
+    expect(stacks(hero, 'brise', CAT)).toBe(0); // le Test de Terreur n'a pas eu lieu
     expect(peurOf(hero)?.indice).toBe(3); // l'immunité est TEMPORAIRE, jamais une Peur vaincue à jamais
     // …et pendant l'immunité, c'est le marqueur qui protège (`isPsychImmune` → 0), pas un Indice nul.
-    expect(psychDRAdjust(hero, spectre)).toBe(0);
+    expect(psychDRAdjust(hero, spectre, CAT)).toBe(0);
   });
 });
 
@@ -459,7 +462,7 @@ describe('encounterPsychFlow — l’étiquette de la scène, source sans PNJ (#
 
   it('Effrayé (Feu) dans une scène qui porte le feu : la bande de Peur (Indice 0) de l’étiquette (LDB 21 l.87 ; EDOC 12 l.241)', () => {
     const h = timoreux('H');
-    h.psychTraits = parsePsychTraits([{ id: 'effraye', arg: 'feu' }]).psychTraits;
+    h.psychTraits = parsePsychTraits([{ id: 'effraye', arg: 'feu' }], CAT).psychTraits;
     banc.setState({ party: [h] });
     banc.getState().lancerLaScene(etiquetee(['feu']));
     const ep = banc.getState().pendingCascade!.participants[0].psychologieDeRencontre;
@@ -505,13 +508,13 @@ describe('encounterPsychFlow — l’objet porté comme source de rencontre (#30
     expect(bande?.participants?.map((p) => p.id)).toEqual([h.id]);
 
     const porteurs = sceneFearSources({ ...banc.getState(), scene: s });
-    expect(groupesDe(porteurs[0])).not.toContain(groupe);
-    expect(groupesPercus(porteurs[0])).not.toContain(groupe);
+    expect(groupesDe(porteurs[0], CAT)).not.toContain(groupe);
+    expect(groupesPercus(porteurs[0], CAT)).not.toContain(groupe);
     banc.getState().jetLancer('cascadeEnBande', h.id);
     banc.getState().jetValider('cascade');
     const haineux = banc.getState().party[0];
     expect(haineux.psychState).toContainEqual(expect.objectContaining({ type: 'haine', cible, active: true }));
-    expect(ciblesDePulsion(haineux, porteurs)).toEqual([]);
+    expect(ciblesDePulsion(haineux, porteurs, CAT)).toEqual([]);
   });
 
   it('le parse autorise une ancienne graphie libre et réserve la nouvelle identité de l’objet', () => {
@@ -519,8 +522,8 @@ describe('encounterPsychFlow — l’objet porté comme source de rencontre (#30
     const voyageur = ent({ id: 'p', creature: { id: 'humain' }, inventaire: { [symbole.id]: true } });
     const uid = `p-objet-${symbole.id}`;
     const autre = ent({ id: `objet:p:${uid}`, label: 'Un autre voyageur', creature: { id: 'humain' } });
-    expect(parserSousCatalogue(sceneEntitySchema, autre, catalogueDuProcessus()).success).toBe(true);
-    expect(parserSousCatalogue(sceneEntitySchema, { ...autre, id: idDEtiquetteDObjet(voyageur.id, uid) }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(sceneEntitySchema, autre, CAT).success).toBe(true);
+    expect(parserSousCatalogue(sceneEntitySchema, { ...autre, id: idDEtiquetteDObjet(voyageur.id, uid) }, CAT).success).toBe(false);
     expect(idDEtiquetteDObjet('p:q', 'r')).not.toBe(idDEtiquetteDObjet('p', 'q:r'));
 
     banc.setState({ party: [h] });
@@ -534,7 +537,7 @@ describe('encounterPsychFlow — l’objet porté comme source de rencontre (#30
     (cas) => {
       const h = adversite();
       const compagnon = timoreux('Compagnon');
-      const item = itemFromTrappingById(symbole.id, idsDeTest, objetDuNarratif(narratif))!;
+      const item = itemFromTrappingById(symbole.id, idsDeTest, objetDuNarratif(narratif, CAT), undefined, CAT)!;
       if (cas !== 'absent') {
         (cas === 'à soi' ? h : compagnon).items = [{
           ...item,
@@ -553,11 +556,124 @@ describe('encounterPsychFlow — l’objet porté comme source de rencontre (#30
   it('un compagnon qui montre son propre symbole déclenche le Test de l’autre héros', () => {
     const h = adversite();
     const compagnon = adversite();
-    compagnon.items = [{ ...itemFromTrappingById(symbole.id, idsDeTest, objetDuNarratif(narratif))!, equipped: true }];
+    compagnon.items = [{ ...itemFromTrappingById(symbole.id, idsDeTest, objetDuNarratif(narratif, CAT), undefined, CAT)!, equipped: true }];
     banc.setState({ party: [h, compagnon] });
     banc.getState().lancerLaScene(scene([]), narratif);
     const bande = banc.getState().pendingCascade?.participants[0];
     expect(bande?.psychologieDeRencontre).toMatchObject({ kind: 'haine', cible, sourceName: symbole.label });
     expect(bande?.participants?.map((p) => p.id)).toEqual([h.id]);
+  });
+});
+
+describe('Rencontre sous le catalogue de la partie', () => {
+  const groupe = 'cible-de-rencontre';
+  const cible = ciblePsy.groupe(groupe);
+  const source = { book: 'livre-de-base', page: 192 };
+  const livreDeRencontre = (lettre: string, membre: 'elfe' | 'nain', indice: number, brise: number) => catalogueDeTest({
+    ...LIVRE_DE_SCENE,
+    ...LIVRE_DE_LA_PSYCHOLOGIE,
+    'groups.json': [
+      ...LIVRE_DE_LA_PSYCHOLOGIE['groups.json'],
+      { id: groupe, type: 'groups', label: `Groupe ${lettre}`, inclut: [membre] },
+    ],
+    'psychology.json': LIVRE_DE_LA_PSYCHOLOGIE['psychology.json'].map((p) => {
+      if (p.id === 'phobie') return { ...p, targetCauses: { kind: 'peur', indice } };
+      if (p.id === 'terreur') return { ...p, failAmount: { base: brise, perDegreeOfFailure: 0 } };
+      return p;
+    }),
+    'talents.json': [{
+      id: 'sans-peur', type: 'talents', label: `Courage ${lettre}`, max: 1, test: null, specs: [],
+      combat: { fearImmune: true }, source,
+    }],
+    'trappings.json': [{
+      id: 'mains-nues', type: 'trappings', label: 'Mains nues', categorie: 'melee', subType: null,
+      availability: null, qualities: [], price: null, unarmed: true, damage: { plusBF: true, flat: 0 }, source,
+    }],
+    'stakes.json': [{
+      id: 'rencontre-psychologie', type: 'stakes', cascade: 'combat', form: 'descripteur',
+      label: 'Rencontre du banc', template: 'Affronter la source de la rencontre.', source,
+    }],
+  });
+
+  const a = livreDeRencontre('A', 'elfe', 1, 1);
+  const b = livreDeRencontre('B', 'nain', 3, 3);
+  const c = livreDeRencontre('C', 'elfe', 1, 2);
+
+  it('l’entrée en scène ouvre les bandes et nomme Sans Peur sous le catalogue courant', () => {
+    brancherLeCatalogue(() => a);
+    try {
+      const ouvertures = [a, b, a].map((cat) => {
+        banc.recomposer(cat);
+        const phobique = combattantDeTest({
+          id: 'phobique', kind: 'heros',
+          psychTraits: [{ type: 'phobie', cible }],
+          talents: [{ talentId: 'sans-peur', spec: groupe, times: 1 }],
+        });
+        const hostile = combattantDeTest({ id: 'hostile', kind: 'heros', psychTraits: [{ type: 'animosite', cible }] });
+        banc.setState({ party: [phobique, hostile] });
+        banc.getState().lancerLaScene(scene([
+          ent({ id: 'source-a', statblock: ELFE }),
+          ent({ id: 'source-b', pos: { x: 2, y: 1 }, statblock: { ...ELFE, label: 'Nain', groups: ['nain'] } }),
+        ], cat));
+        expect(catalogueBranche()).toBe(a);
+        const [peur, animosite] = banc.getState().pendingCascade!.participants;
+        const courage = peur.participants?.[0];
+        const ordinaire = animosite.participants?.[0];
+        return {
+          crainte: [peur.psychologieDeRencontre?.sourceId, peur.psychologieDeRencontre?.indice],
+          courage: [courage?.id, courage?.label, courage?.meta?.sansPeur],
+          animosite: [animosite.psychologieDeRencontre?.kind, animosite.psychologieDeRencontre?.sourceId, ordinaire?.id, ordinaire?.meta?.sansPeur],
+        };
+      });
+      const attendu = (source: string, indice: number, talent: string) => ({
+        crainte: [source, indice],
+        courage: ['phobique', t('step.sansPeur', { skill: refLabel('skills', { id: 'calme' }, undefined, a), talent: fixtureText(talent) }), true],
+        animosite: ['animosite', source, 'hostile', undefined],
+      });
+      expect(ouvertures).toEqual([
+        attendu('source-a', 1, 'Courage A'),
+        attendu('source-b', 3, 'Courage B'),
+        attendu('source-a', 1, 'Courage A'),
+      ]);
+    } finally {
+      brancherLeCatalogue(() => banc.getState().catalogue);
+    }
+  });
+
+  it('une Terreur annoncée sous A applique la branche sous B après recomposition', () => {
+    banc.recomposer(a);
+    const h = combattantDeTest({ id: 'effraye', kind: 'heros', characteristics: { 'force-mentale': 1 } });
+    banc.setState({ party: [h] });
+    banc.getState().ensemencerLeTirage(2);
+    brancherLeCatalogue(() => c);
+    try {
+      openScriptedPsych(banc.getState, banc.setState, 'terreur', 3, 'Un spectre hurlant', [h]);
+      const annonce = banc.getState().pendingCascade?.participants[0].meta?.onFail;
+      expect(annonce).toMatchObject({
+        kind: 'effet',
+        effet: { type: 'ops', ops: expect.arrayContaining([{ op: 'condition', id: { id: 'brise' }, value: 1 }]) },
+      });
+
+      banc.recomposer(b);
+      expect(banc.getState().pendingCascade?.participants[0].meta?.onFail).toEqual(annonce);
+      expect(banc.getState().catalogue).toBe(b);
+      expect(catalogueBranche()).toBe(c);
+
+      banc.getState().jetLancer('cascadeEnBande', h.id);
+      expect(banc.getState().pendingCascade?.participants[0].participants?.[0].result?.success).toBe(false);
+      banc.getState().jetValider('cascade');
+
+      const hero = banc.getState().party[0];
+      expect(faitsDe(banc.getState().journal).filter((f) => f.genre === 'etat' && f.id === 'brise'))
+        .toEqual([expect.objectContaining({ cible: h.id, valeur: 3 })]);
+      expect(stacks(hero, 'brise', b)).toBe(3);
+      expect(hero.psychState).toContainEqual(expect.objectContaining({
+        type: 'peur', indice: 3, sourceId: 'scripted:Un spectre hurlant',
+      }));
+      expect(banc.getState().pendingCascade).toBeNull();
+      expect(catalogueBranche()).toBe(c);
+    } finally {
+      brancherLeCatalogue(() => banc.getState().catalogue);
+    }
   });
 });

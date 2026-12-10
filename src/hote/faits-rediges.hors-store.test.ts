@@ -45,6 +45,7 @@ const PHRASES: [FaitApplique, string, string?][] = [
   [{ genre: 'corruption', ...sur, valeur: -2, total: 3 }, 'Cobaye : -2 Point(s) de Corruption (total 3).'],
   [{ genre: 'corruption', ...sur, valeur: 1, total: 3 }, 'Cobaye : +1 Point de Corruption (total 3).'],
   [{ genre: 'corruption', ...sur, valeur: 2, total: 4 }, 'Cobaye : +2 Points de Corruption (total 4).'],
+  [{ genre: 'corruption', ...sur, valeur: 0, contre: 'protection' }, 'Cobaye : une protection écarte la Corruption (aucun gain).'],
   [{ genre: 'argent', ...sur, valeur: 250 }, 'Cobaye gagne 1 CO 10 sc (Effet).'],
   [{ genre: 'argent', ...sur, valeur: -30 }, 'Cobaye perd 2/6 (Péage).', 'Péage'],
   [{ genre: 'argent', ...sur, valeur: -30, pct: 10 }, 'La bourse de Cobaye perd 10 % (2/6).'],
@@ -69,6 +70,12 @@ const PHRASES: [FaitApplique, string, string?][] = [
   [{ genre: 'ivresse', ...sur, valeur: 1, total: 2, ivre: 'piece-tourne' }, 'Cobaye : 2 échec(s) à l’alcool, −20 aux CC, CT, Ag, Dex et Int. Cobaye est IVRE ! « Pourquoi est-ce que la pièce tourne ? » : À votre tour, vous pouvez soit effectuer un Mouvement, soit une Action, mais pas les deux.'],
   // LDB 20 l.10-14
   [{ genre: 'maladie', ...sur, id: 'rhume-commun', valeur: 1 }, 'Cobaye contracte : Rhume commun.'],
+  // LDB 19 l.76 ; EDOC 13 l.276
+  [{ genre: 'mutation', ...sur, id: 'pattes-d-animaux', valeur: 1 }, 'Cobaye mute : Pattes d’animaux.'],
+  [{ genre: 'mutation', ...sur, id: 'pattes-d-animaux', valeur: 1, duree: { rounds: 5 } }, 'Cobaye mute : Pattes d’animaux pendant 5 Rounds.'],
+  // LDB 14 l.179 ; AA 09 l.124
+  [{ genre: 'monture', ...sur, monture: { id: 'cheval', nom: fixtureText('Destrier') }, valeur: 1 }, 'Cobaye enfourche Destrier.'],
+  [{ genre: 'monture', ...sur, monture: { id: 'cheval', nom: fixtureText('Destrier') }, valeur: -1 }, 'Cobaye quitte sa monture (Destrier).'],
   // EDOC 08 l.122 ; LDB 20 l.200
   [{ genre: 'dureeDeMaladie', ...sur, id: 'rhume-commun', valeur: 4 }, 'Cobaye : Rhume commun persiste (+4 jours).'],
   // MSRC 04 l.186
@@ -87,7 +94,7 @@ describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
   });
 
   // LDB 63 l.19, l.21 ; LDB 62 l.280 ; LDB 60 l.30
-  it('un fait d’objet se rédige par son changement, la pièce par sa Localisation, l’objet tenu par son nom de naissance ; sans changement, aucune ligne', () => {
+  it('un fait d’objet se rédige par son changement, la pièce par sa Localisation, l’objet tenu par son nom de naissance ; intact ou imperdable, il le dit ; sauvé par son dé, aucune ligne', () => {
     const epee = { id: 'epee', nom: fixtureText('Épée') };
     const matrice: [FaitApplique, string | null][] = [
       [{ genre: 'objet', ...sur, objet: { armure: 'corps' }, valeur: -1, issue: 'usee' }, 'Cobaye : son armure perd 1 PA (Corps).'],
@@ -96,9 +103,10 @@ describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
       [{ genre: 'objet', ...sur, objet: epee, valeur: -1, issue: 'usee' }, 'Cobaye : Épée subit 1 Dégât.'],
       [{ genre: 'objet', ...sur, objet: epee, valeur: -1, issue: 'brisee' }, 'Cobaye : Épée se brise.'],
       [{ genre: 'objet', ...sur, objet: epee, valeur: 0, issue: 'lachee' }, 'Cobaye lâche Épée.'],
-      [{ genre: 'objet', ...sur, objet: epee, valeur: 0, issue: 'intacte' }, null],
+      [{ genre: 'objet', ...sur, objet: epee, valeur: -1, issue: 'perdue' }, 'Cobaye perd Épée.'],
+      [{ genre: 'objet', ...sur, objet: epee, valeur: 0, issue: 'intacte' }, 'Cobaye : Épée ne subit aucun dommage.'],
       [{ genre: 'objet', ...sur, objet: epee, valeur: 0, issue: 'sauvee' }, null],
-      [{ genre: 'objet', ...sur, objet: epee, valeur: 0, issue: 'imperdable' }, null],
+      [{ genre: 'objet', ...sur, objet: epee, valeur: 0, issue: 'imperdable' }, 'Cobaye : Épée résiste, sa Sauvegarde ne peut pas échouer.'],
     ];
     expect(matrice.map(([f]) => redigerLEntree(fait(f)))).toEqual(matrice.map(([, phrase]) => phrase));
   });

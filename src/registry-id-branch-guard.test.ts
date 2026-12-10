@@ -113,7 +113,6 @@ const RAW_KNOWN: Record<string, number> = {
   'src/noyau/monde/aiSpellValue.ts': 2,
   'src/noyau/combatEffects.ts': 3,
   'src/noyau/combatFlow.ts': 1, // `op.ref === 'self'` hors champ (mot du vocabulaire GameOp)
-  'src/noyau/monde/combatGeometry.ts': 1,
   'src/noyau/combatManeuvers.ts': 1,
   'src/noyau/combatSlice.ts': 1,
   'src/noyau/gesteDArete.ts': 1, // `talentId === 'grimpeur'` (LDB 15 l.57)
@@ -125,7 +124,6 @@ const RAW_KNOWN: Record<string, number> = {
   'src/noyau/seaVoyageFlow.ts': 1,
   'src/noyau/travelFlow.ts': 6,
   'src/noyau/verdictsDInterlude.ts': 1,
-  'src/noyau/monde/vision.ts': 1,
   // Le site de `noyau/combatAuto.ts` est la comparaison au sentinel `'*'` de l'arbitre de modales (owner =
   //  tous les sièges) dans la porte de possession `spectatorSeatOfModal` : un mot du VOCABULAIRE du
   //  protocole de modales, jamais un id d'entité — c'est la décision « qui nomme le siège attendu »,

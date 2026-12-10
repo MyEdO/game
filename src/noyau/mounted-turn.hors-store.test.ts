@@ -11,6 +11,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { spawnEnemy } from './monde/spawn';
 import { testScene } from '../scenes/test-fixture';
+import { nomDe } from '../engine/nom';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -49,6 +50,17 @@ describe('monture Nerveux chevauchée = pas de tour propre', () => {
     expect(hero.mountId).toBe('horse'); // appairage effectué
     expect(b.order).not.toContain('horse'); // la monture Nerveux quitte l'ordre
     expect(b.order[b.turn]).toBe(hero.id); // le cavalier reste l'actif (pointeur préservé)
+  });
+
+  // LDB 14 l.179
+  it('enfourcher puis descendre disent le lien posé puis défait, par son seul fait', () => {
+    const { hero, horse } = setup();
+    const lien = (valeur: 1 | -1) => ({ sorte: 'fait', fait: { genre: 'monture', cible: hero.id, camp: 'groupe', monture: { id: 'horse', nom: nomDe(horse) }, valeur }, nom: nomDe(hero) });
+    banc.getState().monterEnSelle();
+    expect(banc.getState().battle!.log.map((e) => e.entree)).toEqual([lien(1)]);
+    banc.setState({ battle: { ...banc.getState().battle!, movementUsed: 0 } });
+    banc.getState().mettrePiedATerre();
+    expect(banc.getState().battle!.log.map((e) => e.entree)).toEqual([lien(1), lien(-1)]);
   });
 
   it('descendre réintègre la monture dans l’ordre', () => {
