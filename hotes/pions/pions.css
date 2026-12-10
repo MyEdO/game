@@ -58,13 +58,13 @@
 .combat-ecran .case.jouable { cursor: pointer; stroke: var(--or-eclat); stroke-width: 1.5; }
 .combat-ecran .pion[data-jeu] { cursor: pointer; }
 .combat-ecran > .main { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow-y: auto; contain: size; scrollbar-width: thin; }
-/* le récit de la fin posé (vivant comme figé) : seuls restent le plateau en fond, sous le récit, et les réglages à leur place ;
-   la main, qui le porte, sort de la grille */
-.combat-ecran:has(.ecran-plein) > :not(.combat-tete, .options-du-son, .champ-de-bataille, .main, .ecran-plein),
-.combat-ecran:has(.ecran-plein) > .combat-tete > :not(.son-du-combat),
-.combat-ecran:has(.ecran-plein) .son-du-combat > .coupure { visibility: hidden; }
-.combat-ecran:has(.ecran-plein) { grid-template-columns: minmax(0, 1fr); }
-.combat-ecran:has(.ecran-plein) > .main { position: absolute; }
+/* le récit de la fin posé (vivant comme figé, `recit-pose`, `ajusterLeRecit` d'`ecranDeCombat.ts`) : seuls restent le plateau
+   en fond, sous le récit, et les réglages à leur place ; la main, qui le porte, sort de la grille */
+.combat-ecran.recit-pose > :not(.combat-tete, .options-du-son, .champ-de-bataille, .main, .ecran-plein),
+.combat-ecran.recit-pose > .combat-tete > :not(.son-du-combat),
+.combat-ecran.recit-pose .son-du-combat > .coupure { visibility: hidden; }
+.combat-ecran.recit-pose { grid-template-columns: minmax(0, 1fr); }
+.combat-ecran.recit-pose > .main { position: absolute; }
 .pion.tire .figurine { animation: recul .3s ease-out; }
 @keyframes recul { 30% { transform: translateX(-4px); } }
 .pion.frappe .corps { animation: frappe .45s ease-out; }
