@@ -95,7 +95,7 @@ export function pushReachable(battle: BattleState, scene: Scene, active: Combata
   const origin = active.pos;
   const crewIds = new Set(active.mannedPoste?.crewIds ?? []);
   const planifier = planifierTranslationFormation(battle.combatants, scene, [hull.id, ...crewIds]);
-  const blocked = new Set(moveEnv(battle, active).blocked);
+  const blocked = new Set(moveEnv(battle, active, cat).blocked);
   for (const c of battle.combatants) {
     if ((c.id !== hull.id && !crewIds.has(c.id)) || !c.pos) continue;
     for (const t of footprintTiles(c.pos, footprintN(c))) blocked.delete(tileKey(t.x, t.y, c.pos.z ?? 0));

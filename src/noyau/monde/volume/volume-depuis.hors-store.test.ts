@@ -5,22 +5,48 @@
  */
 import { describe, expect, it } from 'vitest';
 import { volumeDepuis, volumeDuMonde, type EtatDuVolume, type VolumeDuMonde } from './volume';
-import { collapsedTileKey, emptyScene, setTileCollapsed, structureDownKey, type Scene, type SceneEntity } from '../scene';
+import { canonEdge, casesDeLArete, collapsedTileKey, emptyScene, setTileCollapsed, structureDownKey, type Scene, type SceneEntity } from '../scene';
 import { buildScene } from '../../mapSpec';
 import { poserLesNavires, provenanceDesNavires } from '../../planDeNavire';
 import { catalogueDeTest, livreDe } from '../../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../../banc.testkit';
 import { jsonCanonique } from '../../../lib/jsonCanonique.mjs';
 import type { Dir8 } from '../../../geometry/dir8';
-import { addLayer, moveEntityTo, paintCrenellated, paintHeight, paintTiles, removeLayer, resizeGrid, setEdgeWall } from '../../sceneEdit';
+import {
+  addArchitectureBody,
+  addFacadeSection,
+  addLayer,
+  moveEntityTo,
+  paintHeight,
+  paintTiles,
+  patchFacadeSection,
+  removeLayer,
+  resizeGrid,
+  setEdgeWall,
+} from '../../sceneEdit';
 
 const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
 const W = 16;
 const H = 12;
 const i = (x: number, y: number) => y * W + x;
 
+/** `scene` où un corps neuf ceint les cases `cases` d'une façade couronnée (`mur-en-pierre`) à l'étage `z`, sur chacun
+ *  de leurs côtés qui ne borde pas l'une d'elles. */
+function couronner(scene: Scene, cases: readonly { x: number; y: number }[], z: number): Scene {
+  const dedans = new Set(cases.map((c) => `${c.x},${c.y}`));
+  const edges = cases.flatMap((c) => (['N', 'E', 'S', 'O'] as const)
+    .filter((side) => { const [, v] = casesDeLArete(c.x, c.y, side); return !dedans.has(`${v.x},${v.y}`); })
+    .map((side) => ({ ...canonEdge(c.x, c.y, side), z })));
+  const corps = addArchitectureBody(scene, undefined, { ...cases[0], w: 1, h: 1 });
+  const facade = addFacadeSection(corps.scene, corps.id, edges[0], 'mur-en-pierre', CAT)!;
+  return patchFacadeSection(facade.scene, corps.id, facade.id, { edges });
+}
+
+/** Le tablier de l'étage 1 de `fort`. */
+const TABLIER = [7, 8].flatMap((y) => [3, 4, 5, 6].map((x) => ({ x, y })));
+
 /** 16 × 12 cases de plancher : une volée de marches sur la rangée 3, un bois, un bloc `mur` en (8, 2) coiffé à
- *  l'étage d'un chemin de ronde de pierre crénelé, un tablier de planches à l'étage sur (3..6, 7..8), une case de
+ *  l'étage d'un chemin de ronde de pierre que ceint une façade couronnée, un tablier de planches à l'étage sur (3..6, 7..8), une case de
  *  planches au-dessus de lui en (4, 7), une table qui porte une lettre, un tonneau, deux murs. */
 function fort(): Scene {
   const s = emptyScene('fort', W, H, CAT);
@@ -29,10 +55,9 @@ function fort(): Scene {
   [0.4, 0.8, 1.2, 1.6].forEach((m, k) => (s.layers[0].height![i(3 + k, 3)] = m));
   for (const [x, y] of [[12, 8], [13, 8], [12, 9], [13, 9]]) s.layers[0].tiles[i(x, y)] = 'bois';
   s.layers[0].tiles[i(8, 2)] = 'mur';
-  s.layers.push({ z: 1, tiles: Array(W * H).fill('vide'), height: Array(W * H).fill(0), crenellated: Array(W * H).fill(null) });
+  s.layers.push({ z: 1, tiles: Array(W * H).fill('vide'), height: Array(W * H).fill(0) });
   s.layers[1].tiles[i(8, 2)] = 'pierre';
   s.layers[1].height![i(8, 2)] = 4;
-  s.layers[1].crenellated![i(8, 2)] = 'mur-en-pierre';
   for (let y = 7; y <= 8; y++)
     for (let x = 3; x <= 6; x++) {
       s.layers[1].tiles[i(x, y)] = 'planches';
@@ -47,8 +72,15 @@ function fort(): Scene {
     { id: 'tonneau-1', kind: 'prop', decor: { id: 'tonneau' }, pos: { x: 2, y: 9 } },
   );
   s.walls = [{ x: 5, y: 5, side: 'N', z: 0 }, { x: 10, y: 8, side: 'E', z: 0 }];
-  return s;
+  return couronner(s, [{ x: 8, y: 2 }], 1);
 }
+
+/** `scene` où un corps a une partie d'étage 1 sur tout le tablier, sans rien dessous : la voûte d'un passage couvert
+ *  (`capsSolid`). */
+const vouter = (scene: Scene): Scene => ({
+  ...scene,
+  architecture: [...(scene.architecture ?? []), { id: 'voute', storeys: [{ id: 'z1', z: 1, parts: [{ id: 'partie-1', foot: { x: 3, y: 7, w: 4, h: 2 } }], roomZoneIds: [] }], facades: [], masses: [] }],
+});
 
 /** Une caraque `id` ancrée en (`x`, `y`), cap `facing`. */
 const nav = (id: string, x: number, y: number, facing: Dir8 = 'O'): SceneEntity => ({ id, kind: 'personnage', vehicule: { id: 'caraque' }, pos: { x, y }, facing });
@@ -130,8 +162,14 @@ describe('volumeDepuis : la reprise rend le calcul entier (#3993)', () => {
     reprendEgal(apres, avant.etat, 'effondrement');
   });
 
-  it('une case crénelée', () => {
-    reprendEgal(paintCrenellated(s, { x: 5, y: 7 }, 'mur-en-pierre', 1, 1), avant.etat, 'crénelage');
+  it('une façade couronnée posée', () => {
+    reprendEgal(couronner(s, TABLIER, 1), avant.etat, 'crénelage');
+  });
+
+  it('une partie d’étage posée sur le tablier, qui en fait la voûte d’un passage : son sol se refait (#6529)', () => {
+    const voute = vouter(s);
+    expect(solDe(entier(voute).etat, 4, 7, 1), 'le sol de la voûte change').not.toBe(solDe(avant.etat, 4, 7, 1));
+    reprendEgal(voute, avant.etat, 'voûte');
   });
 
   it('un morceau dont seul le rang d’un quad change : les arbres du bois, après une hauteur peinte à côté', () => {
@@ -149,7 +187,8 @@ describe('volumeDepuis : la reprise rend le calcul entier (#3993)', () => {
       (t) => setEdgeWall(t, 7, 10, 'N', 0, 'wall'),
       (t) => moveEntityTo(t, 'table-1', { x: 12, y: 3 }, CAT),
       (t) => setTileCollapsed(t, 4, 7, 1),
-      (t) => paintCrenellated(t, { x: 5, y: 7 }, 'mur-en-pierre', 1, 1),
+      (t) => couronner(t, TABLIER, 1),
+      (t) => vouter(t),
       () => s,
       (t) => paintHeight(t, { x: 11, y: 7 }, 0.4, 1, 0),
     ];
@@ -185,9 +224,8 @@ describe('volumeDepuis : la reprise rend le calcul entier (#3993)', () => {
     expect(trianglesDeSol(v, 4, 7, 1), 'la tuile intacte de b').toBeGreaterThan(0);
   });
 
-  it('une tuile crénelée du chemin de ronde effondrée : ses crêtes tombent, aucune ne ceint le trou ; la reprise reste le calcul entier (#4044)', () => {
-    let ronde = s;
-    for (let y = 7; y <= 8; y++) for (let x = 3; x <= 6; x++) ronde = paintCrenellated(ronde, { x, y }, 'mur-en-pierre', 1, 1);
+  it('une tuile couronnée du chemin de ronde effondrée : ses crêtes tombent, aucune ne ceint le trou ; la reprise reste le calcul entier (#4044)', () => {
+    const ronde = couronner(s, TABLIER, 1);
     const effondree = setTileCollapsed(ronde, 5, 8, 1);
     const cretes = (t: Scene) => [...entier(t).etat.cretes.keys()].sort();
     const avant = cretes(ronde);

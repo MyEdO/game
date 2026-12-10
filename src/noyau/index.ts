@@ -128,7 +128,6 @@ export {
   cibleDuTest,
   libellesDesDifficultes,
   probabiliteDeReussite,
-  type SourceDeCible,
   type VerdictDuJet,
 } from '../engine/tests';
 export { actesDuSoinPayant, previsualiserLeTest } from './combatEffects';
@@ -138,7 +137,7 @@ export { qualityWearMods, wornArmourPenalty } from '../engine/wearPenalty';
 export { consommableDe, isConsumable } from '../engine/consumables';
 export { effectiveWeaponDamage } from '../engine/weaponDamage';
 export { ZONES_D_ARMURE } from '../engine/classementDeTrait';
-export { armourCastDRPenalty } from '../engine/magic';
+export { armourCastDRPenalty, priestCult } from '../engine/magic';
 export { maladieDeclaree } from '../engine/passifsDeMaladie';
 export { corruptionThreshold } from '../engine/corruption';
 export { HEAL_SKILL, type HealMode } from '../engine/healing';
@@ -152,7 +151,7 @@ export type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 export type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 export { estLigneDeTable, parseTable } from '../data/schemas/source/decoupe';
 export { arena, buildScene } from './mapSpec';
-export { avecRencontres, ennemiAuthoreDe, type AuthoredEnemy, type EnnemiSansPosition } from './monde/encounterAuthoring';
+export { avecRencontres, type AuthoredEnemy, type EnnemiSansPosition } from './monde/encounterAuthoring';
 export {
   advancementLabel,
   bandeDe,
@@ -346,7 +345,19 @@ export { conversationEnVue, libelleDuTestAnnonce, type ConversationEnVue } from 
 export { documentEnVue, type DocumentEnVue } from './campagne';
 export { swimTestLabel, type DocumentDeNaufrage } from './shipwreck';
 export { fenetreDesParticipants, stepInteraction } from './cascade';
-export type { ArmourPoints, Availability, CharKey, Combatant, ConditionInstance, ItemInstance, Main, ModLine, Trauma } from '../engine/types';
+export type {
+  ArmourPoints,
+  Availability,
+  CharKey,
+  Combatant,
+  ConditionInstance,
+  ItemInstance,
+  LigneDeDR,
+  LigneDeSource,
+  Main,
+  ModLine,
+  Trauma,
+} from '../engine/types';
 export {
   attackTestOf,
   combatBaseValue,
@@ -408,10 +419,11 @@ export {
 } from './monde/volume/volume';
 export { couleurDeMatiere, nomDeMatiere, roofMaterial, solDuTerrain } from './monde/volume/matieres';
 export { buildRoofs } from './monde/volume/toits';
-export { cretesDePerimetre } from './monde/volume/creneaux';
-export { capsSolid, capsSolidDirect, DECK_THICKNESS_M } from './monde/volume/floors';
+export { cretesDesFacades } from './monde/volume/creneaux';
+export { capsSolid, capsSolidDirect, DECK_THICKNESS_M, hauteurLibreSousLaVoute } from './monde/volume/floors';
+export { METRES_PER_LEVEL } from './monde/relief';
 export { facesDuDecor } from './monde/volume/propVolumes';
-export { displayHeightAt } from './monde/volume/pente';
+export { displayHeightAt, dessusDe, facesDuDessus, profilDArete } from './monde/volume/pente';
 export { memoByRef } from './monde/sceneMemo';
 export { echantillonDessine, famillesDEchantillons, sceneDEchantillon, type EchantillonDessine, type FamilleDEchantillons } from './monde/echantillons';
 export { PLAN_DEFECT_FAMILIES } from './planDefects';
@@ -554,7 +566,6 @@ export {
 } from './edition/calque';
 export { terrainIds } from './monde/terrain';
 export {
-  crenellatedAt,
   emptyScene,
   tileAt,
   heightAt,
@@ -625,6 +636,7 @@ export { buildAdvancementView, type TalentDesigne } from './monde/advancement';
 export {
   budgetDeDevis,
   butDuPas,
+  divinitesDeLaCarriere,
   equipementManquant,
   equiperDuPlan,
   exigenceDuNiveau,
@@ -644,6 +656,7 @@ export {
   porterAuNiveau,
   porterParLeBudget,
   rangDansLePlan,
+  selectionDeLaDivinite,
   simulerUnPas,
   suivreLePlan,
   talentDeLaVue,
@@ -719,7 +732,7 @@ export { effetDuGeste, reglagesDesElements, type Reglage, type ValeurDuReglage }
 export { declarationDuReglageNomme, REGLAGE_DE_L_AXE, VERBE_DE_REGLAGE } from './reglagesDuJet';
 export { VERBE_DE_CHOIX, declarationDuChoixNomme, type AxeDuChoix, type FenetreAChoix } from './choixDesFenetres';
 export { reglagesDesChoix, type CoutDeLaValeur } from './choixDeFenetre';
-export { CHAR_LABELS } from '../engine/types';
+export { CHAR_LABELS, montantAffiche } from '../engine/types';
 export { formatDice } from '../engine/dice';
 export { charAbr } from '../data';
 export { maniementDeLaForme } from './animation';
@@ -768,9 +781,9 @@ export {
   type CreatorDraft,
   type StepId,
 } from './creation/brouillon';
-export { ficheDeHerosDuBrouillon } from './creation/ficheDuBrouillon';
+export { brouillonALaDivinite, diviniteDuTalentDeCarriere, ficheDeHerosDuBrouillon } from './creation/ficheDuBrouillon';
 export { careersForSpecies } from '../data/schemas/catalogue/carrieresAleatoires';
-export { cheminLisible, type Faute } from '../data/schemas/validate';
+export { cheminLisible, fauteLisible, type Faute } from '../data/schemas/validate';
 export {
   apresLeGeste,
   brouillonDeLaPartie,
@@ -851,6 +864,7 @@ export {
   nomDeLaRoute,
   nomDuPoi,
   OFFRE_QUI_DEVELOPPE,
+  parseSceneDeProjet,
   placeById,
   placeServices,
   type ProjectDoc,

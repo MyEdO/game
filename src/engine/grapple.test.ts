@@ -6,7 +6,7 @@ import { combineMods } from './combat';
 import { applyOps } from './ops';
 import { reglesDEmpoignade } from '../data/schemas/catalogue/documentsDeCombat';
 import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import type { Combatant, ModLine } from './types';
+import { verser, type Combatant, type ModLine, type ModificateursDuTest } from './types';
 import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 
@@ -86,8 +86,7 @@ describe('grappleTierMod — bonus de tiers, rangée du catalogue reçu selon l�
     const partner = C('high', { advantage: elanFixe(3)});
     setGrapple(lowAdv, partner);
     const m = grappleTierMod(att, lowAdv, partner, cat);
-    expect(m).not.toBeNull();
-    expect(m!.value).toBe(25);
+    expect(m).toMatchObject({ value: 25 });
   });
   it('cible au PLUS FORT Avantage → rangée `avantage-le-plus-fort`', () => {
     const att = C('att');
@@ -95,7 +94,7 @@ describe('grappleTierMod — bonus de tiers, rangée du catalogue reçu selon l�
     const partner = C('high', { advantage: elanFixe(3)});
     setGrapple(lowAdv, partner);
     const m = grappleTierMod(att, partner, lowAdv, cat);
-    expect(m!.value).toBe(15);
+    expect(m).toMatchObject({ value: 15 });
   });
   it('attaquant PARTIE à l’Empoignade → AUCUN bonus', () => {
     const a = C('a', { advantage: elanFixe(2)}), b = C('b', { advantage: elanFixe(0)});
@@ -122,9 +121,11 @@ describe('grappleTierMod — bonus de tiers, rangée du catalogue reçu selon l�
       { label: 'À Terre', value: 20, famille: 'circonstance' },
     ];
     expect(combineMods(satures, cat)).toBe(60);
-    expect(combineMods([...satures, m], cat), 'absorbé : +60 (en famille `jet` : +85)').toBe(60);
+    const avecLeTiers: ModificateursDuTest = { mods: [...satures], modsDR: [], sources: [] };
+    verser(avecLeTiers, m);
+    expect(combineMods(avecLeTiers.mods, cat), 'absorbé : +60 (en famille `jet` : +85)').toBe(60);
     // Hors saturation, le classement ne déplace aucun chiffre.
-    expect(combineMods([m], cat)).toBe(25);
+    expect(combineMods(avecLeTiers.mods.slice(satures.length), cat)).toBe(25);
   });
   it('grappleEnvMod résout le partenaire dans la liste de combat', () => {
     const att = C('att');
@@ -132,7 +133,7 @@ describe('grappleTierMod — bonus de tiers, rangée du catalogue reçu selon l�
     const high = C('high', { advantage: elanFixe(4)});
     setGrapple(low, high);
     const m = grappleEnvMod(att, low, [att, low, high], cat);
-    expect(m!.value).toBe(25); // low a l'Avantage le plus faible
+    expect(m).toMatchObject({ value: 25 }); // low a l'Avantage le plus faible
     expect(grappleEnvMod(low, high, [att, low, high], cat)).toBeNull(); // low EST partie à l'Empoignade
   });
 });

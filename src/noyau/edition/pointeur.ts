@@ -13,6 +13,7 @@ import { sceneMetresPerTile } from '../../geometry/grid';
 import { ancreDuDecor } from '../monde/footprint';
 import {
   appliquerOutil,
+  addArchitectureBody,
   addFacadeSection,
   moveSel,
   poserLeDecorAuPoint,
@@ -69,7 +70,7 @@ export interface ContexteDuPointeur {
   layers: Layers;
   sel: Sel;
   terrainRect: boolean;
-  architecture: { z: number; action: 'selection' | 'facade'; bodyId: string | null } | null;
+  architecture: { z: number; action: 'selection' | 'facade'; bodyId: string | null; apparence?: string } | null;
   catalogue: Catalogue;
   autres: IdsDesAutresScenes;
 }
@@ -166,8 +167,9 @@ function peindre(scene: Scene, ctx: ContexteDuPointeur, trait: Extract<GesteEnCo
 
 const rectangle = (p: Pt): EffetDuPointeur => ({ geste: { sorte: 'rectangle', depart: p, rect: { x: p.x, y: p.y, w: 1, h: 1 } } });
 
-/** L'appui de l'outil de sélection : une façade sous le point, la façade posée sur l'arête en action « façade », la
- *  chose désignée sous la case en mode architecture ; hors de lui, une arête de mur proche l'emporte sur la case. Une
+/** L'appui de l'outil de sélection : une façade sous le point, la façade posée sur l'arête en action « façade » (de
+ *  l'apparence préréglée du crénelage, sur le corps actif, sinon sur un corps neuf du type
+ *  `defauts-de-compilation.json › ouvrage`), la chose désignée sous la case en mode architecture ; hors de lui, une arête de mur proche l'emporte sur la case. Une
  *  chose désignée sous la case ouvre son déplacement ; sans elle, une case des ponts d'un navire désigne son entité
  *  (`provenanceDesNavires`), sans la déplacer. */
 function selectionner(scene: Scene, ctx: ContexteDuPointeur, pt: PointDeCarte): EffetDuPointeur {
@@ -175,11 +177,12 @@ function selectionner(scene: Scene, ctx: ContexteDuPointeur, pt: PointDeCarte): 
   if (a) {
     const facade = pickArchitectureEdge(scene, pt.f.x, pt.f.y, a.z);
     if (facade) return { geste: null, sel: facade, architectureFinie: true };
-    if (a.action === 'facade' && a.bodyId) {
-      const { p, side } = areteDuPoint(pt.f);
-      const out = addFacadeSection(scene, a.bodyId, { ...canonEdge(p.x, p.y, side), ...(a.z ? { z: a.z } : {}) }, undefined, ctx.catalogue);
+    const { p, side } = areteDuPoint(pt.f);
+    const corps = a.bodyId ? { scene, id: a.bodyId } : a.apparence !== undefined ? addArchitectureBody(scene, ctx.catalogue['defauts-de-compilation.json'].ouvrage, { x: p.x, y: p.y, w: 1, h: 1 }) : undefined;
+    if (a.action === 'facade' && corps) {
+      const out = addFacadeSection(corps.scene, corps.id, { ...canonEdge(p.x, p.y, side), ...(a.z ? { z: a.z } : {}) }, a.apparence, ctx.catalogue);
       return out
-        ? { geste: null, scene: out.scene, cran: true, sel: { type: 'facadeSection', bodyId: a.bodyId, id: out.id }, architectureFinie: true }
+        ? { geste: null, scene: out.scene, cran: true, sel: { type: 'facadeSection', bodyId: corps.id, id: out.id }, architectureFinie: true }
         : { geste: null, architectureFinie: true };
     }
   } else {
@@ -212,7 +215,6 @@ export function appuyer(scene: Scene, ctx: ContexteDuPointeur, pt: PointDeCarte)
       return rectangle(p);
     case 'casesDeZone':
     case 'hauteur':
-    case 'crenelage':
     case 'gomme':
       return peindre(scene, ctx, { sorte: 'trait', cran: false, trace: [] }, p);
     case 'escalier':

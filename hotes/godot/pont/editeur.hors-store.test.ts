@@ -1490,19 +1490,16 @@ describe('l’éditeur de carte par le pont, l’inspecteur d’arête', () => {
 });
 
 describe('l’éditeur de carte par le pont, le crénelage et la gomme', () => {
-  it('le crénelage marque la case d’un parapet, que la case pointée dit ; sa gomme l’efface ; la gomme n’a pas d’option', () => {
+  it('le crénelage pose sur l’arête appuyée une façade couronnée de l’apparence choisie, et reste en main ; la gomme n’a pas d’option (#6529)', () => {
     const { appel } = table(undefined, null, contenuDeLEditeur);
     const jouer = (edition: unknown) => editionDe(appel('editer', { edition }));
     const presser = (b: Bouton) => editionDe(appel('editer', b.jeu));
     const crenelage = presser(boutonDe(editionDe(appel('editer', { ouvrir: CAMPAGNE })), 'outil/crenellated'));
     const parapet = valeursDe(crenelage, 'parapets')[0];
-    expect(parapet.presse, 'la première structure crénelable, portée par l’outil').toBe(true);
-    const dite = (e: Edition) => e.vue.zones['editeur.pointee'].find((l) => l.id === 'crenelage')?.texte;
-    jouer({ geste: 'appui', point: point(1, 1) });
-    expect(dite(jouer({ geste: 'relache', point: point(1, 1) }))).toBe(`Parapet crénelé : ${parapet.libelle}`);
-    presser(boutonDe(crenelage, 'crenelage/gomme'));
-    jouer({ geste: 'appui', point: point(1, 1) });
-    expect(dite(jouer({ geste: 'relache', point: point(1, 1) }))).toBeUndefined();
+    expect(parapet.presse, 'la première apparence à parapet, portée par l’outil').toBe(true);
+    const posee = jouer({ geste: 'appui', point: { case: { x: 2, y: 2 }, f: { x: 2, y: 1.55 } } });
+    expect(valeursDeLInspecteur(posee, 'facade/apparence').find((v) => v.presse)?.id, 'la façade posée, de l’apparence du crénelage').toBe(`facade/apparence/${parapet.id.slice('crenelage/'.length)}`);
+    expect(boutonDe(posee, 'outil/crenellated').presse, 'le crénelage reste en main').toBe(true);
 
     expect(presser(boutonDe(crenelage, 'outil/erase')).vue.zones['editeur.options'], 'la gomme, sans option').toEqual([]);
   });

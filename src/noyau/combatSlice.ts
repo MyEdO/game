@@ -31,7 +31,7 @@ import * as travelFlow from './travelFlow';
 import { groupeAuxAguets } from './travelPostes';
 import { continueRestNights } from './restFlow';
 import { continueRiverDayAfterCascade, continueRiverDayAfterExposure } from './riverVoyageFlow';
-import { Combatant, CHAR_LABELS, DIFFICULTE_PAR_DEFAUT, type FireArc } from '../engine/types';
+import { Combatant, CHAR_LABELS, DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR, type FireArc } from '../engine/types';
 import { hostStep, pushDisplay, temoinSiSansJet, testeurDOffice } from './rollSeam';
 import { rollLine, type RollLineParts } from './ligneDeJet';
 import { attaqueDeCle, type AttackKind, selfManeuversOf } from '../engine/creatureAttacks';
@@ -96,7 +96,7 @@ import {
   routeCounterspell,
   applyCounterspellOutcome,
   applyCounterspellFallback,
-  counterspellJoinable,
+  refusDeSUnir,
   counterspellDeclarePhase,
   counterspellRolls,
   resumeAfterCounterspell,
@@ -186,7 +186,7 @@ import {
 import { combatConditionCtx } from './combat/flowEval';
 import type { MovementBlockReason } from './combatFlow';
 import { t } from '../i18n';
-import { backstabWeapon, coupAuJet, coupAApplique, sommeDesModificateursDR, type AttackResult } from '../engine/combat';
+import { backstabWeapon, coupAuJet, coupAApplique, type AttackResult } from '../engine/combat';
 import { disengageFrom, isEngaged, setContact, setEngaged, clearContact, meleeReachRank } from '../engine/engagement';
 import { clearGrapple, setGrapple } from '../engine/grapple';
 import { applyOps } from '../engine/ops';
@@ -2034,7 +2034,7 @@ export function createCombatSlice(get: Get, set: Set) {
         if (!hero.pos) continue;
         for (const { bete, montable } of compagnonsDuHeros(hero, get().possessions, cat)) {
           const compagnon = entreeEnRencontre(projeterLaBete(bete, undefined, cat), sortieALEntree, cat);
-          const pos = freeTilesNear(scene, { combatants: [...heroes, ...adverses, ...enemies, ...structures, ...mountCombatants, ...compagnons], zones }, hero.pos, 1, compagnon)[0];
+          const pos = freeTilesNear(scene, { combatants: [...heroes, ...adverses, ...enemies, ...structures, ...mountCombatants, ...compagnons], zones }, hero.pos, 1, compagnon, cat)[0];
           if (!pos) continue;
           compagnon.pos = pos;
           if (montable) compagnon.mountable = true;
@@ -2550,7 +2550,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
    * lanceurs seuls coexistent dans la MÊME fenêtre) — arbitrages utilisateur 2026-08-04
    * [entériné 2026-08-04], verbatims aux tickets #1042/#1059.
    * GARDES : rangée jouable au siège qui agit (`influencesLocally`, la table de possession de
-   * l'affordance), éligibilité de Domaine pour `soutenu` (`counterspellJoinable`), et PHASE encore
+   * l'affordance), refus motivé de `soutenu` (`refusDeSUnir`, rendu par `refuserGeste`), et PHASE encore
    * ouverte (`counterspellDeclarePhase`) — la dernière déclaration FIGE la composition.
    */
   const declarerLaRangee = (pid: string, choice: CounterDeclaration): void => {
@@ -2559,7 +2559,8 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
     if (!pcs || !counterspellDeclarePhase(pcs)) return;
     const part = pcs.participants.find((p) => p.id === pid);
     if (!part || !part.interactive || !influencesLocally(s, pid)) return;
-    if (choice === 'soutenu' && !counterspellJoinable(s, pcs, pid)) return;
+    const refus = choice === 'soutenu' ? refusDeSUnir(s, pcs, pid) : null;
+    if (refus) { refuserGeste(get, set, refus); return; }
     set({ pendingCounterspell: { ...pcs, participants: pcs.participants.map((p) => (p.id === pid ? { ...p, declared: choice } : p)) } });
     // PORTE UNIQUE : la phase close SANS aucun lanceur (tout le monde passe) n'a plus rien à jouer —
     // la fenêtre se referme par le résolveur CANONIQUE (`jetValider('contreSort')`, qui agrège et retombe
@@ -2804,7 +2805,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
             battle: {
               ...b,
               action: null, // LDB 15 l.47
-              reachable: moveReachFor(geom, scene, mover.pos!, mountMovement(b, mover, sceneMetresPerTile(scene)), moveEnv(b, geom), get().catalogue),
+              reachable: moveReachFor(geom, scene, mover.pos!, mountMovement(b, mover, sceneMetresPerTile(scene)), moveEnv(b, geom, get().catalogue), get().catalogue),
               log: [...b.log, evDAction('fuite', 'desengagement', ligneDeTexte(t('cs.disengageSacrifice', { name: nomDe(mover) })), mover.id)],
             },
           });
@@ -3061,7 +3062,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
           log.push(evDAction('fuite', 'desengagement', ligneDeTexte(t('cs.disengageDodge', { name: nomDe(mover) })), mover.id, foe.id));
           const geom = mountOf(b, mover) ?? mover;
           set({
-            battle: { ...b, action: null, reachable: moveReachFor(geom, scene, mover.pos!, mountMovement(b, mover, sceneMetresPerTile(scene)), moveEnv(b, geom), get().catalogue), log },
+            battle: { ...b, action: null, reachable: moveReachFor(geom, scene, mover.pos!, mountMovement(b, mover, sceneMetresPerTile(scene)), moveEnv(b, geom, get().catalogue), get().catalogue), log },
           });
         } else if (pd.result === 'egalite') {
           // LDB 12 l.160 ; LDB 15 l.49
@@ -3236,7 +3237,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       // Budget du Tour de Course (`budgetDuTourDeCourse`) ; portée depuis la case courante = budget moins le parcouru.
       const runBudget = budgetDuTourDeCourse(battle, c, lance.dr, sceneMetresPerTile(scene));
       const range = Math.max(0, runBudget - (battle.movementUsed ?? 0));
-      const env = moveEnv(battle, geom);
+      const env = moveEnv(battle, geom, get().catalogue);
       // Le jet peut porter MOINS loin que la destination demandée : on suit le chemin et on s'arrête au
       // dernier point que le budget permet (« au max qu'il puisse faire »).
       const reach = moveReachFor(geom, scene, c.pos!, range, env, get().catalogue);

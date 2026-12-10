@@ -79,7 +79,8 @@ import {
 } from '../engine/skills';
 import { candidatsDuGroupe } from '../engine/testDeGroupe';
 import { maxBy } from '../engine/pick';
-import { RULE_REF } from '../engine/ruleRefs';
+import { refDeRegle } from '../engine/reglesChiffrees';
+import { memeSource } from '../engine/suspension';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { tenuParUnHumain, seatOwns, conduitParLeSiegeDuMonde } from './sieges';
@@ -626,7 +627,8 @@ export interface LigneDuGroupe {
  *  Soutien, et le proposé (`acteur`, sa fiche) ; `null` si personne ne peut tenter. Toute désignation du jeteur d'un
  *  Test du groupe en part. LDB 12 l.187-200 */
 export function candidatsDuTest(
-  groupe: GroupeDuTest, voies: SujetDuJet | readonly VoieDuTest[], ligne: LigneDuGroupe, cat: Catalogue = catalogueDuProcessus(),
+  groupe: GroupeDuTest, voies: SujetDuJet | readonly VoieDuTest[] | ((actor: Combatant) => SujetDuJet | readonly VoieDuTest[]), ligne: LigneDuGroupe,
+  cat: Catalogue = catalogueDuProcessus(),
 ): { propose: JetDuGroupe; acteur: Combatant; candidats: CandidatDuTest[] } | null {
   const { membres, dansLaValeur, etendu, ...options } = groupe;
   const lignes = (c: Combatant): ModLine[] => dansLaValeur?.(c) ?? [];
@@ -674,18 +676,17 @@ export function candidatsDuTest(
   };
   const candidats = resultat.candidats.map(monter);
   const acteur = resultat.propose.actor;
-  const proposeLeJet = composerLeJet(candidats, [acteur.id, ...(resultat.propose.support?.ids ?? [])], (id) => (id === acteur.id ? acteur : undefined), cat);
+  const proposeLeJet = composerLeJet(candidats, [acteur.id, ...(resultat.propose.support?.ids ?? [])], (id) => (id === acteur.id ? acteur : undefined));
   if ('refus' in proposeLeJet) throw new Error(`Test de groupe : l'équipe du proposé ${acteur.id} se refuse (${proposeLeJet.refus})`);
   return { propose: proposeLeJet, acteur, candidats };
 }
 
 /** Le jet que composent les `participants` d'un Test de groupe parmi ses `candidats` : le jeteur est le participant de
  *  plus forte chance (le premier dans l'ordre du groupe à égalité), ses aidants les autres, et la ligne celle du cran
- *  de leur Soutien (`soutienDe`), réécrit sur eux ; ou le refus qui dit pourquoi ces participants ne composent pas le
- *  jet. `porteur` lit la fiche d'un participant. LDB 12 l.189, l.195-198 ; CRB 024 l.144-146 ; CRB 076 l.115 */
+ *  de leur Soutien, que la porte a montée sur le Test du jeteur, réécrit sur eux ; ou le refus qui dit pourquoi ces
+ *  participants ne composent pas le jet. `porteur` nomme un participant. LDB 12 l.189, l.195-198 ; CRB 024 l.144-146 ; CRB 076 l.115 */
 export function composerLeJet(
   candidats: readonly CandidatDuTest[], participants: readonly string[], porteur: (id: string) => Combatant | undefined,
-  cat: Catalogue = catalogueDuProcessus(),
 ): JetDuGroupe | { refus: string } {
   const nom = (id: string) => nomOuAbsence(porteur(id), 'heros', id);
   const retenus = new Set(participants);
@@ -697,15 +698,17 @@ export function composerLeJet(
   // LDB 12 l.189
   const plusFort = aidants.find((a) => a.valeur > jeteur.valeur);
   if (plusFort) return { refus: t('jet.refus.participants.plusFort', { name: nom(plusFort.id), jeteur: nom(jeteur.id) }) };
-  const leader = garanti(porteur(jeteur.id), jeteur.id, 'jeteur du Test de groupe');
-  const support = soutienDe(leader, jeteur.teste ?? {}, aidants.map((a) => a.id), cat);
-  // LDB 12 l.198
-  if (support.ids.length < aidants.length) return { refus: t('jet.refus.participants.plafond', { jeteur: nom(jeteur.id), n: support.ids.length }) };
   const { lignes, eligibles: _eligibles, chance: _chance, valeur: _valeur, aidants: etendus, ...fiche } = jeteur;
-  const { support: soutienDuCran, ...auCran } = garanti(lignes[cranDuSoutien(support)], jeteur.id, 'ligne du cran de Soutien');
-  const mods = auCran.mods?.map((m) => (m.ref?.category === RULE_REF.soutien.category && m.ref.id === RULE_REF.soutien.id ? { ...m, by: support.ids.map((id) => ({ id })) } : m));
+  const ids = aidants.map((a) => a.id);
+  // CRB 024 l.144 ; CRB 076 l.115
+  const aideParAvantage = !!etendus || !!lignes[1]?.support?.avantage;
+  const ligneDuCran = lignes[aideParAvantage ? Math.min(ids.length, 1) : ids.length];
+  // LDB 12 l.198
+  if (!ligneDuCran) return { refus: t('jet.refus.participants.plafond', { jeteur: nom(jeteur.id), n: lignes.length - 1 }) };
+  const { support: soutienDuCran, ...auCran } = ligneDuCran;
+  const mods = auCran.mods?.map((m) => (memeSource(m.ref, refDeRegle('soutien')) ? { ...m, by: ids.map((id) => ({ id })) } : m));
   // CRB 076 l.115
-  const avec = etendus && aidants.length ? { aidants: etendus.filter((a) => retenus.has(a.id)) } : soutienDuCran ? { support } : {};
+  const avec = etendus && ids.length ? { aidants: etendus.filter((a) => retenus.has(a.id)) } : soutienDuCran ? { support: { ...soutienDuCran, count: ids.length, ids } } : {};
   return { ...fiche, ...auCran, ...(mods ? { mods } : {}), ...avec };
 }
 
@@ -730,7 +733,7 @@ const SANS_SOUTIEN: SupportDetail = { count: 0, bonus: 0, ids: [] };
 /** Le testeur d'office d'un Test du groupe, là où aucune étape ne le fait désigner (`_raison`) : le proposé de la porte,
  *  sa voie, sa valeur soutenue et son Soutien ; `null` si personne ne peut tenter. LDB 12 l.189 */
 export function testeurDOffice<V extends VoieDuTest = VoieDuTest>(
-  groupe: { membres: readonly Combatant[] } & OptionsDuGroupe, voies: SujetDuJet | readonly V[], _raison: RaisonDOffice,
+  groupe: { membres: readonly Combatant[] } & OptionsDuGroupe, voies: SujetDuJet | readonly V[] | ((actor: Combatant) => SujetDuJet | readonly V[]), _raison: RaisonDOffice,
   cat: Catalogue = catalogueDuProcessus(),
 ): { actor: Combatant; voie: V; value: number; support: SupportDetail } | null {
   const { membres, ...options } = groupe;
@@ -742,7 +745,7 @@ export function testeurDOffice<V extends VoieDuTest = VoieDuTest>(
  *  clé de `CibleMesuree`, ni plus ni moins, sans quoi la liste ne compile pas. */
 const CHAMPS_DE_LA_LIGNE: readonly string[] = Object.keys({
   base: true, mods: true, difficulty: true, support: true, aidants: true,
-  target: true, clamped: true, drComptes: true, drDAvantage: true, combat: true, sources: true, forcee: true,
+  target: true, clamped: true, drComptes: true, drDAvantage: true, deNaturel: true, soldeDAvantage: true, combat: true, sources: true, forcee: true,
 } satisfies Record<keyof CibleMesuree | 'base' | 'mods' | 'difficulty' | 'support' | 'aidants', true>);
 
 /** La ligne montée du jet `c` : base, lignes et cible mesurée, ses champs absents omis. */

@@ -28,7 +28,7 @@ import type { Condition } from '../../../engine/flowCore';
 export const CONDITION_KINDS_CARTE: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>([
   'always', 'flag', 'etat', 'time', 'hasItem', 'money', 'partyDead',
   'skill', 'career', 'species', 'status', 'effetDurable',
-  'tenant', 'dirigeant', 'presente', 'attitude', 'position', 'etablissements', 'croissance', 'ravitaillement', 'contenanceAFlot', 'interlude', 'mecene', 'blocus', 'jungle', 'faveurDue',
+  'tenant', 'dirigeant', 'presente', 'attitude', 'position', 'etablissements', 'croissance', 'ravitaillement', 'contenanceAFlot', 'interlude', 'mecene', 'blocus', 'jungle', 'faveurDue', 'gereUneEntreprise',
   'all', 'any', 'not',
 ]);
 
@@ -65,7 +65,7 @@ export type ConditionCondCtx = z.output<typeof conditionCondCtxSchema>;
 /** Les tables qu'une table remplace pour un héros (`tables`), quand sa Condition est vraie au lieu du groupe (`quand`).
  *  Lustria 87 l.7 ; Lustria 86 l.5 */
 export const remplacementDeTableSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  tables: refs('table', { min: 1 }),
+  tables: refs('table', { min: 1, sousListe: 'tiree' }),
   quand: conditionCondCtxSchema,
 }), { tables: { label: 'tables remplacées' }, quand: { label: 'quand' } }), {
   raison: 'le remplacement d’une table d’intermède, que seul le document des tables compose', ticket: 5480,

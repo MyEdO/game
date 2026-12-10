@@ -116,7 +116,7 @@ describe('recrues du relais', () => {
     const colleges = PROFILS.filter((p) => p.role === 'lanceur');
     expect(colleges.map((p) => p.id).sort()).toEqual(['alchimiste', 'chamane', 'druide', 'hierophante', 'pyromancien', 'spirite']);
     for (const palier of [0, 1, 2]) expect(colleges.some((p) => p.relais === palier)).toBe(true);
-    const feu = voieDe('pyromancien', { talents: [] })!;
+    const feu = voieDe('pyromancien', recrue(nouvellePartie(1), profilDe('pyromancien')).c)!;
     expect(feu).toMatchObject({ talent: 'magie-des-arcanes', spec: 'feu' });
     expect(feu.sorts.length).toBeGreaterThan(0);
     expect(feu.sorts).toEqual(pasDuPlan(planDe({ career: 'pyromancien' })!).flatMap(({ niveau, achat }) => (achat.genre === 'sort' ? [{ id: achat.id, niveau }] : [])));

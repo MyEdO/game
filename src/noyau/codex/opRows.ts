@@ -67,7 +67,7 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
     case 'charMod':
       return { t: 'ref', category: 'characteristics', id: o.characteristic, label: CHAR_LABELS[o.characteristic], show: CHAR_LABELS[o.characteristic], badge: [avecSigne(o.mod), plancher(o), dureePropre(o, cat)].filter((s): s is string => !!s).join(' · ') };
     case 'charDRBonus':
-      return { t: 'ref', category: 'characteristics', id: o.characteristic, label: CHAR_LABELS[o.characteristic], show: CHAR_LABELS[o.characteristic], badge: `${formuleSignee(o.bonus, cat)} DR` };
+      return { t: 'ref', category: 'characteristics', id: o.characteristic, label: CHAR_LABELS[o.characteristic], show: CHAR_LABELS[o.characteristic], badge: t('difficulty.montantDR', { mod: formuleSignee(o.bonus, cat) }) };
     // Mouvement voyage par sa propre famille d'ops (`moveMod`/`moveScale`, hors `CharKey`) mais
     // s'affiche COMME une Caractéristique (même entrée codex `characteristics/mouvement`, arbitrage
     // user 2026-07-17) — la sémantique moteur ne change pas, seul l'affichage converge.
@@ -104,7 +104,7 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
     case 'skillDRBonus': {
       if (!o.skill) return textRow(o, cat); // ancré sur un `testType` naval (hors catégorie Codex) → repli
       const l = refLabel('skills', o.skill, undefined, cat);
-      return { t: 'ref', category: 'skills', id: o.skill.id, label: statName(l), show: l, badge: `${formuleSignee(o.bonus, cat)} DR` };
+      return { t: 'ref', category: 'skills', id: o.skill.id, label: statName(l), show: l, badge: t('difficulty.montantDR', { mod: formuleSignee(o.bonus, cat) }) };
     }
     case 'grantTrait': {
       const label = refLabel('traits', { id: o.trait.id }, undefined, cat);
@@ -213,6 +213,9 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
 const tableRowRange = (r: { min: number | null; max: number | null; label?: string }, faces: number): string =>
   `${fourchette(r.min, r.max, faces)}${r.label ? ` · ${r.label}` : ''}`;
 
+/** Les faces du dé d'une table, que ses bandes cadrent (`fourchette`) ; 0 pour une table lue par une valeur, sans dé. */
+export const facesDeLaTable = (table: { die?: DiceSpec }): number => (table.die ? facesDuDe(deDeLaTableTiree({ die: table.die })) : 0);
+
 /** Profondeur d'expansion des tables IMBRIQUÉES (une rangée de table portant elle-même `rollTable`) —
  *  1 niveau : la table de tête s'expanse en rangées, une table trouvée DANS une rangée déjà expansée
  *  se rend par son libellé + lien codex (`opRowsForOp`), jamais ré-expansée (borne l'imbrication). */
@@ -221,8 +224,8 @@ const MAX_TABLE_DEPTH = 1;
 /** Rangées `[min,max] → ops` d'une table d'effets → lignes Codex (sous-titre de fourchette + ops de la
  *  rangée passées par la MÊME humanisation récursive). SOURCE UNIQUE, composée par la catégorie Codex
  *  « Tables d'effets » (`registry.ts`) ET par l'expansion générique de l'op `rollTable` ci-dessous. */
-export function tableRows(table: { die: DiceSpec; entries: { min: number | null; max: number | null; label?: string; ops: GameOp[] }[] }, depth = 0, ctx: OpRowCtx | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): CodexRow[] {
-  const faces = facesDuDe(deDeLaTableTiree(table));
+export function tableRows(table: { die?: DiceSpec; entries: { min: number | null; max: number | null; label?: string; ops: GameOp[] }[] }, depth = 0, ctx: OpRowCtx | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): CodexRow[] {
+  const faces = facesDeLaTable(table);
   return table.entries.flatMap((r): CodexRow[] => [
     { t: 'sub', label: tableRowRange(r, faces) },
     ...r.ops.flatMap((o) => opRowsForOp(o, depth, ctx, cat)),

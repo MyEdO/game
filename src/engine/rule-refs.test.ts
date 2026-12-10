@@ -9,26 +9,28 @@ import { ast, analyserCorpus } from '../../scripts/guards/lib/dialecte.mjs';
  * produisent encore aucune `ModLine`, pour détecter une première émission dans n'importe quel module.
  * MÉCANIQUE — parseur AST réel (`typescript`, même patron que `src/name-field-guard.test.ts`), pas
  * une regex de texte : les libellés en gabarit (`` `Météo : ${…}` ``) et les littéraux multi-lignes
- * échappaient à la forme textuelle. Un littéral compte comme `ModLine` quand :
- *   - c'est un `ObjectLiteralExpression` portant `label` ET `value` ;
- *   - toutes ses clés appartiennent à `ModLine` (`label`/`value`/`famille`/`ref`/`by`) — le contrôle
+ * échappaient à la forme textuelle. Un littéral compte comme `LigneDeModificateur` quand :
+ *   - c'est un `ObjectLiteralExpression` portant `label` ET son montant, `value` (`ModLine`) ou `dr` (`LigneDeDR`) ;
+ *   - toutes ses clés appartiennent à `LigneDeModificateur` (`label`/`value`/`dr`/`famille`/`ref`/`by`) — le contrôle
  *     de propriétés excédentaires de TypeScript garantit qu'une VRAIE `ModLine` n'en porte pas
  *     d'autre, si bien qu'un littéral à clé étrangère (`kref` d'un `CodexFact`, `id` d'un axe,
  *     `tone` d'une zone de fiche) est d'une AUTRE forme ;
  *   - sa `value` n'est pas syntaxiquement une chaîne (`'x'`, gabarit, `String(x)`) — `ModLine.value`
- *     est un nombre, un littéral à valeur-chaîne est un fait de Codex.
+ *     est un nombre, un littéral à valeur-chaîne est un fait de Codex ;
+ *   - il n'est pas l'argument d'un appel `t(…)` : les paramètres d'interpolation d'un message
+ *     (`t('…', { label, dr })`) sont du texte, pas une ligne.
  * Aucune exemption par fichier : la discrimination porte sur la FORME, à tous les sites.
  */
 import { describe, it, expect } from 'vitest';
 import * as ts from 'typescript/unstable/ast';
 import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 
-/** Les clés de `ModLine` (`engine/types.ts`) — un littéral qui en porte une autre est d'une autre
+/** Les clés de `LigneDeModificateur` (`engine/types.ts`) — un littéral qui en porte une autre est d'une autre
  *  forme. CLIQUET : ce jeu suit le TYPE clé pour clé. Une clé oubliée ici ferait sortir du scan tout
  *  littéral qui la porte, et le stock mesuré s'effondrerait sans qu'aucune règle soit liée (sonde A
  *  ci-dessous). La famille `'jet'` dit « hors du plafond des Difficultés » : `combineMods` ne combine
  *  que les circonstances (`LDB 14 l.48/95`) — aucun drapeau ne double cette information. */
-const MODLINE_KEYS = new Set(['label', 'value', 'famille', 'ref', 'by']);
+const MODLINE_KEYS = new Set(['label', 'value', 'dr', 'famille', 'ref', 'by']);
 
 /** L'expression est-elle syntaxiquement une CHAÎNE ? (`ModLine.value` est un nombre.) */
 function isStringExpr(e: ts.Expression): boolean {
@@ -44,7 +46,7 @@ export interface ModLiteral {
   /** `ModLine.famille` (#1153 L3b) quand elle est posée EN LITTÉRAL au site — `null` si absente, et
    *  `'?'` si elle est calculée (expression, variable) : présente mais non lisible statiquement. */
   famille: 'circonstance' | 'jet' | '?' | null;
-  /** `value` écrite en NOMBRE LITTÉRAL (`20`, `-10`, `c ? 20 : 10`) : une magnitude posée au site. */
+  /** Montant (`value` ou `dr`) écrit en NOMBRE LITTÉRAL (`20`, `-10`, `c ? 20 : 10`) : une magnitude posée au site. */
   valeurLitterale: boolean;
 }
 
@@ -64,9 +66,10 @@ export function modLineLiterals(path: string, raw: string, sf = ast({ rel: path,
     if (ts.isObjectLiteralExpression(node)) {
       const names = node.properties.map((p) => ('name' in p && p.name && ts.isIdentifier(p.name) ? p.name.text : null));
       const onlyModLineKeys = node.properties.every((p, i) => ts.isSpreadAssignment(p) || (!!names[i] && MODLINE_KEYS.has(names[i]!)));
-      if (onlyModLineKeys && names.includes('label') && names.includes('value')) {
+      const parametresDeMessage = ts.isCallExpression(node.parent) && ts.isIdentifier(node.parent.expression) && node.parent.expression.text === 't';
+      if (onlyModLineKeys && !parametresDeMessage && names.includes('label') && (names.includes('value') || names.includes('dr'))) {
         const prop = (k: string) => node.properties.find((_, i) => names[i] === k);
-        const value = prop('value');
+        const value = prop('value') ?? prop('dr');
         const stringValued = !!value && ts.isPropertyAssignment(value) && isStringExpr(value.initializer);
         if (!stringValued) {
           const label = prop('label');
@@ -139,7 +142,7 @@ function refLessProducers(): string[] {
  *    par le pending (`PendingTest.mods`), donc hors de ce stock : l'affichage n'en produit plus.
  */
 const RATCHET = [
-  "src/noyau/combatFlow.ts · 'Contrecoup'",
+  "src/engine/magic.ts · t('op.nature.contrecoup')",
   "src/engine/activities.ts · modLabel ?? 'Modificateur'",
 ].sort();
 
@@ -177,6 +180,7 @@ describe('Cliquet — les ModLine SANS règle liée sont ÉNUMÉRÉES et décroi
     expect(modLineLiterals('x.ts', 'const f = { label, value: String(v) };')).toEqual([]);
     expect(modLineLiterals('x.ts', "const f = { label: 'B', value: n, kref: { category: 'c', id: 'i', label: 'L' } };")).toEqual([]);
     expect(modLineLiterals('x.ts', "const a = { id: 'force', label: a.label, value: 3 };")).toEqual([]);
+    expect(modLineLiterals('x.ts', "const m = t('sv.cle', { label: w.label, dr: w.dr });")).toEqual([]);
   });
 });
 
@@ -197,8 +201,9 @@ describe('Famille — chaque ModLine ÉMISE dit si elle DÉTERMINE la Difficult�
   /** Une famille CALCULÉE n'est légitime qu'en RELAI : le site rhabille une composante déjà classée
    *  par son producteur, il ne la décide pas — la re-décider créerait deux classements pour une même
    *  règle. Le stock est ÉNUMÉRÉ pour qu'un vrai calcul ne s'y glisse pas : la seule fabrique des lignes
-   *  de règle chiffrée, qui relaie la famille DÉCLARÉE par la rangée (`regles.json`, #1173). */
-  const RELAIS: string[] = ['src/engine/reglesChiffrees.ts · r.label'];
+   *  de règle chiffrée, qui relaie la famille DÉCLARÉE par la rangée (`regles.json`, #1173), une fois par colonne
+   *  (valeur, DR). */
+  const RELAIS: string[] = ['src/engine/reglesChiffrees.ts · r.label', 'src/engine/reglesChiffrees.ts · r.label'];
 
   it('une famille CALCULÉE n’est qu’un RELAI énuméré (jamais une décision au site)', () => {
     const opaques = modLineSites().filter((s) => s.famille === '?').map((s) => s.at).sort();
@@ -225,6 +230,8 @@ describe('Famille — chaque ModLine ÉMISE dit si elle DÉTERMINE la Difficult�
   it('sonde A : un littéral PORTANT `famille` reste DÉTECTÉ (retirer la clé du jeu ferait fuir tout le stock)', () => {
     const src = "const m = { label: 'Viser', value: 20, famille: 'circonstance', ref: RULE_REF.viser };";
     expect(modLineLiterals('x.ts', src), 'le scan a perdu les littéraux à `famille` : MODLINE_KEYS est désynchronisé de ModLine')
+      .toEqual([{ line: 1, label: "'Viser'", hasRef: true, famille: 'circonstance', valeurLitterale: true }]);
+    expect(modLineLiterals('x.ts', "const m = { label: 'Viser', dr: 1, famille: 'circonstance', ref: RULE_REF.viser };"), 'le scan a perdu les lignes de DR : `dr` manque à MODLINE_KEYS')
       .toEqual([{ line: 1, label: "'Viser'", hasRef: true, famille: 'circonstance', valeurLitterale: true }]);
     // Et le stock mesuré en vrai est massivement peuplé — un jeu de clés désynchronisé l'aplatirait.
     expect(modLineSites().length).toBeGreaterThan(50);

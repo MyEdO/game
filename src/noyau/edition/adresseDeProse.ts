@@ -19,6 +19,7 @@ import { coDescendre, noeudsAuChemin, ouverts, type PointDuChemin } from '../../
 import { coupeAuMot } from '../../lib/coupeAuMot.mjs';
 import { jsonCanonique } from '../../lib/jsonCanonique.mjs';
 import { auChemin, estObjet } from '../../lib/objet.mjs';
+import { memoByRefDeps } from '../monde/sceneMemo';
 import type { ChoixDuContexte } from '../codex/editFields';
 import type { Segment } from './formulaire';
 import { t } from '../../i18n';
@@ -112,16 +113,22 @@ export function chapitreDeLAdresse(source: SourceDeLEdition, adresse: Pick<DescR
 /** Une adresse de prose d'une donnée, à son chemin. */
 export interface AdresseAuChemin { chemin: readonly Segment[]; adresse: DescRef }
 
+/** Les adresses retenues par donnée et par schéma (`adressesDe`, #6574). */
+const adressesRetenues = memoByRefDeps<object, readonly AdresseAuChemin[]>();
+
 /** Les adresses de prose de la donnée `donnee` de schéma `schema`, chacune à son chemin : les objets dont le nœud est
- *  une adresse (`estAdresseDeProse`), par la co-descente (`coDescendre`). */
-export function adressesDe(schema: unknown, donnee: unknown): AdresseAuChemin[] {
-  const adresses: AdresseAuChemin[] = [];
-  coDescendre(schema, donnee, (p) => {
-    if (!estObjet(p.valeur) || !p.noeuds.some(estAdresseDeProse)) return undefined;
-    adresses.push({ chemin: p.chemin, adresse: p.valeur as unknown as DescRef });
-    return 'elaguer';
+ *  une adresse (`estAdresseDeProse`), par la co-descente (`coDescendre`) ; aucune hors d'un objet ou d'une liste. */
+export function adressesDe(schema: unknown, donnee: unknown): readonly AdresseAuChemin[] {
+  if (typeof donnee !== 'object' || donnee === null) return [];
+  return adressesRetenues(donnee, [schema], () => {
+    const adresses: AdresseAuChemin[] = [];
+    coDescendre(schema, donnee, (p) => {
+      if (!estObjet(p.valeur) || !p.noeuds.some(estAdresseDeProse)) return undefined;
+      adresses.push({ chemin: p.chemin, adresse: p.valeur as unknown as DescRef });
+      return 'elaguer';
+    });
+    return adresses;
   });
-  return adresses;
 }
 
 /** `o` où la valeur au chemin `[cle, ...reste]` vaut `v`. */

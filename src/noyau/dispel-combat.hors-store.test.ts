@@ -1,11 +1,12 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { RULE_REF } from '../engine/ruleRefs';
+import { refDeRegle } from '../engine/reglesChiffrees';
+import { memeSource } from '../engine/suspension';
 import type { PendingDispel } from './pendings';
 
 /** La ligne de Soutien de la ligne figée au pending (LDB 46 l.162). */
-const soutienDe = (pd: PendingDispel) => pd.ligne.mods.find((m) => m.ref === RULE_REF.soutien);
+const soutienDe = (pd: PendingDispel) => pd.ligne.mods.find((m) => memeSource(m.ref, refDeRegle('soutien')));
 import type { BattleState } from './etat';
 import type { Combatant } from '../engine/types';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';

@@ -104,7 +104,7 @@ function drinkPure(c: Combatant, id: string): void {
 /** ActorView minimal pour les Conditions `compare`/`has` des flows de consommable. */
 function view(c: Combatant) {
   return {
-    id: c.id ?? 'x', woundsCurrent: c.wounds.current, woundsMax: c.wounds.max, size: 3, advantage: 0,
+    id: c.id ?? 'x', woundsCurrent: c.wounds.current, woundsMax: c.wounds.max, size: 3, cranDeTaille: 3, advantage: 0,
     camp: 'groupe' as const, groups: c.groups ?? [], talents: [], traits: [], conditions: {}, competence: () => 0, indicesDesTraits: {}, sortsConnus: 0,
     chars: Object.fromEntries(Object.entries(c.characteristics)) as never,
   };

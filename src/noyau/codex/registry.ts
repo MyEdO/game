@@ -83,8 +83,7 @@ import { rangeeDuSigne } from '../../engine/creation';
 import * as miscastDef from '../../data/schemas/defs/miscast';
 import * as incidentsDeMonte from '../../data/schemas/defs/incidents-monture';
 import * as problemesDeVehicule from '../../data/schemas/defs/problemes-vehicule';
-import * as rencontres from '../../data/schemas/defs/rencontres-edoc';
-import type { ProblemeDeVehicule, RangeeDeVoyage, RencontreDEtape } from '../../engine/travelTables';
+import type { ProblemeDeVehicule, RangeeDeVoyage } from '../../engine/travelTables';
 import { obsessionsDie } from '../../data/schemas/catalogue/obsessions';
 import { isNamed, levelsForCareer, tailleDuProfil } from '../../data/schemas/catalogue/porteurs';
 import { careersForSpecies, porteurDuDeDeCarrieres } from '../../data/schemas/catalogue/carrieresAleatoires';
@@ -108,7 +107,6 @@ import { isEchangeable } from '../../engine/cargo';
 import type { RiverWindEffect } from '../../engine/riverNavigation';
 import type { Formula } from '../../engine/ops';
 import { oupsDie } from '../../data/schemas/catalogue/oups';
-import * as peripetiesDeVoyage from '../../data/schemas/defs/peripeties';
 import { file as fichierBataille } from '../../data/schemas/defs/mass-battle';
 import { file as fichierDetails } from '../../data/schemas/defs/details';
 import { deDuTableauDeCouleur, documentDeRace, documentDuTableau, type TableauDeCouleur } from '../../data/schemas/catalogue/creation';
@@ -126,7 +124,9 @@ import { damageString } from '../../engine/items';
 import { rangeSpecLabel, ammoRangeModLabel, conditionalDamageNote } from '../../engine/weaponStats';
 import { formatSpellRange, formatSpellTarget, formatSpellDuration } from '../../engine/spellRangeFormat';
 import { talentMaxLabel } from '../../engine/careerSlots';
-import { AVAILABILITIES } from '../../engine/types';
+import { AVAILABILITIES, montantAffiche } from '../../engine/types';
+import { weatherAttackLine } from '../../engine/travelStages';
+import { rangeesEnVigueur } from '../../engine/reglesChiffrees';
 import { testsDeLActivite } from '../../engine/activities';
 import type { OutcomeBand } from '../../engine/activities';
 import { traitArgSkeleton, traitLisible } from '../../engine/traits/dispatch';
@@ -154,7 +154,7 @@ import { formatDiseaseTime, sujetDeContraction } from '../../engine/disease';
 import { costPerEnc } from '../../engine/harvest';
 import { formatMoney, fromBrass, libelleDuStatut, memeStatut, priceToMoney, type Money } from '../../engine/money';
 import { passiveSection, effectsSection, careerGrantSection, spellFlowSection } from './describe';
-import { opRows, tableRows } from './opRows';
+import { facesDeLaTable, opRows, tableRows } from './opRows';
 import { humanizeCastBonus, humanizeCondition, humanizeFormula, effetDeContrecoup } from './humanize';
 import type { NiveauDEtablissement } from '../../data/schemas/grammaire/etablissement';
 import { qualiteDeReposSchema } from '../../data/schemas/grammaire/valeurs';
@@ -824,7 +824,7 @@ function fichesDeCritiques(
 }
 
 /** Item Codex d'une rangée de table de voyage : sa bande au dé `de` de sa table, et son texte. EDOC 07 l.150-174,
- *  l.259-264 ; EDOC 08 l.182-233 */
+ *  l.259-264 */
 function travelEntryItem(e: RangeeDeVoyage, de: DeDeTable, cat: Catalogue): CodexItem {
   return depuisEnveloppe(e, { sub: bandeAuDe(de, e.min, e.max) }, cat);
 }
@@ -836,21 +836,6 @@ function problemeDeVehiculeItem(e: ProblemeDeVehicule, de: DeDeTable, cat: Catal
     meta: facts(fact(tr('codex.fiche.degatsVehicule'), e.vehicleWounds ? formatDice(e.vehicleWounds.dice) : null)),
     sections: sections(passiveSection(e.occupantOps, tr('codex.fiche.effetSurLesOccupants'), cat)),
   };
-}
-
-/** Item Codex d'une Rencontre d'étape : la rangée de voyage et sa conséquence jouée. EDOC 08 l.182-233 */
-function rencontreItem(e: RencontreDEtape, de: DeDeTable, cat: Catalogue): CodexItem {
-  return {
-    ...travelEntryItem(e, de, cat),
-    sections: sections(spellFlowSection(e.consequence, ETATS_DU_CODEX, tr('codex.fiche.consequences'), cat)),
-  };
-}
-
-function fichesDeRencontres(cle: 'rencontresPositives' | 'rencontresFortuites' | 'rencontresDangereuses', cat: Catalogue): CodexItem[] {
-  const tableau = cat[rencontres.file];
-  if (!tableau) return [];
-  const de = deDeLaTableTiree(tableau);
-  return collectionDuCatalogue(cle, cat).map((e) => rencontreItem(e, de, cat));
 }
 
 type CritiqueDeNavire = EntreeDuDataset<'shipCriticalsCoque'>;
@@ -1139,8 +1124,8 @@ function phenomenonScopeLabel(scope: PhenomenonScope | CastingNumberScope | unde
 function testModRow(m: PhenomenonTestMod, cat: Catalogue): CodexRow {
   const tests = m.tests.map((t) => libelleDeValeur(phenomenonTestSchema, t)).join(' / ');
   const drText = m.drMax != null && m.drMax !== m.dr
-    ? `${avecSigne(m.dr)}…${avecSigne(m.drMax)} DR`
-    : `${avecSigne(m.dr)} DR`;
+    ? tr('difficulty.montantDR', { mod: `${avecSigne(m.dr)}…${avecSigne(m.drMax)}` })
+    : montantAffiche({ dr: m.dr });
   const v = [
     drText,
     m.drDie ? `1d${m.drDie.faces}/${m.drDie.divide}${m.drDie.perRound ? tr('codex.fiche.parRound') : ''}` : undefined,
@@ -1307,7 +1292,7 @@ const CODEX_SPECS = {
       return [{
         id: 'sizes', label: tr('codex.fiche.taillesBarresParCategorie'),
         sections: sections(
-          table(tr('codex.fiche.modificateurDAToucherAuTir'), s.rangedMod, (n) => avecSigne(n)),
+          table(tr('codex.fiche.cranDeTailleCRB'), s.cranCRB, (n) => String(n)),
           table(tr('codex.fiche.encombrementOccupeABordSelonLa'), s.shipboardEnc, (n) => tr('codex.fiche.enc', { n: n })),
           table(tr('codex.fiche.empreinteDeGrilleParDefautCote'), s.footprintSide, (n) => tr('codex.fiche.caseS', { n: n, n2: n })),
         ),
@@ -1405,7 +1390,7 @@ const CODEX_SPECS = {
       return [{
         id: 'riverNavigation', label: tr('codex.fiche.navigationFluviale'), source: src(n.source, cat),
         meta: facts(
-          fact(tr('codex.fiche.savoirVoiesFluviales'), `+${n.savoirVoiesFluvialesDR} DR`),
+          fact(tr('codex.fiche.savoirVoiesFluviales'), montantAffiche({ dr: n.savoirVoiesFluvialesDR })),
           fact(tr('codex.fiche.difficulteDeBase'), libelleDeDifficulte(n.navBaseDifficulty, coeurDeLaPartie(cat))),
           fact(tr('codex.fiche.difficulteDeLouvoyer'), libelleDeDifficulte(n.tackDifficulty, coeurDeLaPartie(cat))),
         ),
@@ -1763,8 +1748,8 @@ const CODEX_SPECS = {
   effectTables: {
     label: 'codex.fiche.tablesDEffets', group: 'effets',
     build: (_bibliotheque, cat) => collectionDuCatalogue('effectTables', cat).map((t) => depuisEnveloppe(t, {
-      sub: tr('codex.fiche.rangeeS', { length: t.entries.length, die: formatDice(t.die) }),
-      sections: sections({ title: tr('codex.fiche.tirageEffet', { die: formatDice(t.die) }), layout: 'list', rows: tableRows(t, 0, undefined, cat) }),
+      sub: t.die ? tr('codex.fiche.rangeeS', { length: t.entries.length, die: formatDice(t.die) }) : tr('codex.fiche.rangeesParValeur', { length: t.entries.length }),
+      sections: sections({ title: t.die ? tr('codex.fiche.tirageEffet', { die: formatDice(t.die) }) : tr('codex.fiche.valeurEffet'), layout: 'list', rows: tableRows(t, 0, undefined, cat) }),
     }, cat)),
   },
   effectTableRows: {
@@ -1773,7 +1758,7 @@ const CODEX_SPECS = {
     // adressée au livre, groupée par table. Édition = catégorie « Tables d'effets » (source unique).
     build: (_bibliotheque, cat) => rangeesNommees(cat).map(({ table, rangee }) => depuisEnveloppe({ id: rangee.id, label: rangee.label ?? rangee.id, desc: rangee.desc, source: table.source, maison: rangee.maison }, {
       group: table.label,
-      sub: fourchette(rangee.min, rangee.max, facesDuDe(deDeLaTableTiree(table))),
+      sub: fourchette(rangee.min, rangee.max, facesDeLaTable(table)),
       sections: sections(
         { title: tr('codex.fiche.effet'), layout: 'list', rows: opRows(rangee.ops, undefined, cat) },
         spellFlowSection(rangee.consequence, ETATS_DU_CODEX, tr('codex.fiche.consequences'), cat),
@@ -2066,16 +2051,19 @@ const CODEX_SPECS = {
     label: 'codex.fiche.conditionsMeteo', group: 'tables', cluster: 'codex.fiche.voyageTerrestre',
     // Effets par condition (EDOC 8) — cible Codex des chips « Météo : … » des lignes de jet
     // (`engine/weatherTestMod.ts`, `noyau/combatFlow.ts`, `noyau/travelPostes.ts`).
-    build: (_bibliotheque, cat) => collectionDuCatalogue('weatherConditions', cat).map((c) => ({
+    build: (_bibliotheque, cat) => collectionDuCatalogue('weatherConditions', cat).map((c) => {
+      const auTir = weatherAttackLine(c.id, 'distance', cat);
+      return {
       id: c.id, label: c.label, desc: c.desc, source: src(c.source, cat),
       meta: facts(
         fact(tr('codex.fiche.visibilite'), c.visibiliteM != null ? `${c.visibiliteM} m` : null),
-        fact(tr('codex.fiche.armesADistance'), c.rangedUseless ? tr('codex.fiche.inutilisables') : c.rangedMod != null ? String(c.rangedMod) : null),
+        fact(tr('codex.fiche.armesADistance'), c.rangedUseless ? tr('codex.fiche.inutilisables') : auTir && montantAffiche(auTir)),
         fact(tr('codex.fiche.testsPhysiques'), c.physicalTestMod != null ? String(c.physicalTestMod) : null),
         fact(tr('codex.fiche.mouvement'), c.movementWalkOnly ? tr('codex.fiche.marcheSeulement') : null),
         fact(tr('codex.fiche.poudreExposee'), c.powderUseless ? tr('codex.fiche.inutilisable') : null),
       ),
-    })),
+      };
+    }),
   },
   raceAppearance: {
     label: 'codex.fiche.apparences', group: 'tables', cluster: 'codex.fiche.creationDePersonnage',
@@ -2103,15 +2091,6 @@ const CODEX_SPECS = {
           meta: facts(fact(tr('codex.fiche.type'), valeurFR(fichierOups, 'kind', o.kind))),
         }, cat);
       });
-    },
-  },
-  peripeties: {
-    label: 'codex.fiche.peripetiesDeVoyage', group: 'tables', cluster: 'codex.fiche.voyageTerrestre',
-    build: (_bibliotheque, cat) => {
-      const tableau = cat[peripetiesDeVoyage.file];
-      if (!tableau) return [];
-      const de = deDeTirageDe<typeof peripetiesDeVoyage>(tableau);
-      return collectionDuCatalogue('peripeties', cat).map((p) => depuisEnveloppe(p, { sub: `${bandeAuDe(de, p.roll, p.roll)} · ${p.kind}` }, cat));
     },
   },
   activities: {
@@ -2340,7 +2319,7 @@ const CODEX_SPECS = {
       const nom = (cle: string) => libelleDuChamp(cle, { meta }, cat);
       return collectionDuCatalogue('buildings', cat).map((b) => depuisEnveloppe(b, {
         meta: facts(
-          fact(nom('roofMaterial'), matiereLabel(b.roofMaterial.id, cat)),
+          fact(nom('roofMaterial'), b.roofMaterial && matiereLabel(b.roofMaterial.id, cat)),
           fact(
             nom('features'),
             b.features?.length
@@ -2471,18 +2450,6 @@ const CODEX_SPECS = {
       const de = deDeTirageDe<typeof problemesDeVehicule>(tableau);
       return collectionDuCatalogue('problemesVehicule', cat).map((e) => problemeDeVehiculeItem(e, de, cat));
     },
-  },
-  rencontresPositives: {
-    label: 'codex.fiche.rencontresPositives', group: 'tables', cluster: 'codex.fiche.rencontres',
-    build: (_bibliotheque, cat) => fichesDeRencontres('rencontresPositives', cat),
-  },
-  rencontresFortuites: {
-    label: 'codex.fiche.rencontresFortuites', group: 'tables', cluster: 'codex.fiche.rencontres',
-    build: (_bibliotheque, cat) => fichesDeRencontres('rencontresFortuites', cat),
-  },
-  rencontresDangereuses: {
-    label: 'codex.fiche.rencontresDangereuses', group: 'tables', cluster: 'codex.fiche.rencontres',
-    build: (_bibliotheque, cat) => fichesDeRencontres('rencontresDangereuses', cat),
   },
   shipCriticalsCargaison: {
     label: 'codex.fiche.critiquesDeNavireCargaison', group: 'effets', cluster: 'codex.fiche.critiquesDeNavire', sourceRef: 'MDG 13',
@@ -3077,10 +3044,18 @@ const CODEX_SPECS = {
     label: 'codex.fiche.reglesDeJeu', group: 'monde',
     // Une règle chiffrée montre les valeurs et les Tests que le moteur lit (`engine/reglesChiffrees.ts`, #1173).
     build: (_bibliotheque, cat) => collectionDuCatalogue('regles', cat).map((r) => {
+      const enVigueur = rangeesEnVigueur(r, cat);
       const sections: CodexSection[] = [
-        ...(r.rangees?.length ? [{
+        ...(enVigueur.length ? [{
           title: tr('codex.fiche.valeursChiffrees'), layout: 'list' as const,
-          rows: r.rangees.map((x): CodexRow => ({ t: 'kv', k: x.label, v: x.palier !== undefined ? libelleDeDifficulte(x.palier, coeurDeLaPartie(cat)) : avecSigne(x.valeur!) })),
+          rows: enVigueur.map(({ rangee, echelle, mod }): CodexRow => {
+            if (rangee.palier !== undefined) return { t: 'kv', k: rangee.label, v: libelleDeDifficulte(rangee.palier, coeurDeLaPartie(cat)) };
+            switch (echelle) {
+              case 'source': return { t: 'kv', k: rangee.label, v: montantAffiche({ sens: rangee.sens! }) };
+              case 'dr': return { t: 'kv', k: rangee.label, v: montantAffiche({ dr: mod }) };
+              case 'valeur': return { t: 'kv', k: rangee.label, v: montantAffiche({ value: mod }) };
+            }
+          }),
         }] : []),
         ...(r.tests?.length ? [{
           title: tr('codex.fiche.testsNommes'), layout: 'list' as const,

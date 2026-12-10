@@ -207,7 +207,7 @@ export function fearSourceFor(self: Combatant, s: SourcePsy, selfSizeForSize: Si
     // Cavalier émérite (AA 13 l.25) : la Taille prise en compte pour la Peur/Terreur causée UNIQUEMENT par la
     // Taille de l'adversaire est celle de la MONTURE (`selfSizeForSize`, fourni par l'appelant qui connaît la
     // bataille) — les Indices `causesPeur`/`causesTerreur` du statbloc (démon/mort-vivant) restent inchangés.
-    const size = agressifEnvers(foe, self) ? peurTerreurFromSize(foe.size, selfSizeForSize ?? self.size) : null;
+    const size = agressifEnvers(foe, self) ? peurTerreurFromSize(foe.size, selfSizeForSize ?? self.size, cat) : null;
     if (size) cands.push(size);
     if (foe.causesTerreur) cands.push({ kind: PSY.terreur, indice: foe.causesTerreur });
     if (foe.causesPeur) cands.push({ kind: PSY.peur, indice: foe.causesPeur });
@@ -426,8 +426,8 @@ export function restoreSuppressedPsych(c: Combatant, expired: { suppressedPsych?
 
 /** Peur/Terreur inspirée par la Taille (LDB 85 l.381-383), du point de vue de `self` face à `foe` :
  *  écart ≥ 1 cat. → Peur (Indice = écart) ; ≥ 2 → Terreur. `foe` plus petit/égal → rien. */
-export function peurTerreurFromSize(foe?: SizeCategory, self?: SizeCategory): { kind: string; indice: number } | null {
-  const gap = sizeGap(foe, self); // > 0 si `foe` est plus grand
+export function peurTerreurFromSize(foe: SizeCategory | undefined, self: SizeCategory | undefined, cat: Catalogue = catalogueDuProcessus()): { kind: string; indice: number } | null {
+  const gap = sizeGap(foe, self, cat); // > 0 si `foe` est plus grand
   if (gap >= 2) return { kind: PSY.terreur, indice: gap };
   if (gap >= 1) return { kind: PSY.peur, indice: gap };
   return null;

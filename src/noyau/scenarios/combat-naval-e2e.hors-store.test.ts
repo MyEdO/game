@@ -74,7 +74,7 @@ const goodHit: TestResult = { roll: 6, target: 70, ...issue(5, true), isDouble: 
  *  (`pathTo`) ; `false` sans chemin. */
 function marcherJusquA(id: string, dest: Pt): boolean {
   const mobile = byId(banc.getState().battle!, id);
-  const chemin = pathTo(banc.getState().scene!, mobile.pos!, dest, moveEnv(banc.getState().battle!, mobile));
+  const chemin = pathTo(banc.getState().scene!, mobile.pos!, dest, moveEnv(banc.getState().battle!, mobile, banc.getState().catalogue));
   if (!chemin) return false;
   for (const pas of chemin.slice(1)) {
     donnerUnTourNeuf(banc, id);

@@ -15,7 +15,7 @@ import { poserLeNommeur } from '../engine/nom';
 import { poserLeNommeurDeLieu } from '../engine/nomDeLieu';
 import { nomDuSujetDeCarte } from './worldMap';
 import { poserLeLecteurDeFaction } from '../engine/groups';
-import { poserLObservateurDesJets, poserLeModulateurDesJets, type JetDeTest, type Cible } from '../engine/tests';
+import { poserLObservateurDesJets, poserLeModulateurDesJets, type JetDeTest, type Cible, type ModulateurDesJets } from '../engine/tests';
 import { avantageDuTest } from '../engine/reverseToken';
 import type { ReverseQuery } from '../engine/types';
 import { ecrireActeur, porteurParId } from './monde/combatants';
@@ -60,7 +60,7 @@ const activiteJetee = (s: Jeu, heroId: string): string | undefined =>
  *  deux aventures tant qu'un intermède est ouvert, sur l'Activité que le porteur jette, et les sources que porte la
  *  cible, seules comptées quand le porteur n'est pas résolu ; les jetons à usage unique qui ont servi lui sont retirés.
  *  CRB 024 l.50-54, l.140 ; CRB 037 l.13 */
-function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: Cible): { roll: number; dr: number } | undefined {
+function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: Cible): ReturnType<ModulateurDesJets> {
   if ('puissance' in jet.teste) return undefined;
   const s = get();
   const c = jet.porteur === null ? null : porteurParId(s, jet.porteur) ?? null;
@@ -71,7 +71,7 @@ function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: C
   if (!m) return undefined;
   const consommes = new Set(m.consommes.map((e) => (c?.activeEffects ?? []).indexOf(e)));
   if (c && consommes.size) set(ecrireActeur(get(), c.id, (x) => ({ ...x, activeEffects: (x.activeEffects ?? []).filter((_, i) => !consommes.has(i)) })));
-  return { roll: m.roll, dr: m.dr };
+  return { roll: m.roll, dr: m.dr, solde: m.solde };
 }
 
 /** Retire ce que `brancherLeJeu` a posé. */

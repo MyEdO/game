@@ -9,6 +9,7 @@ import {
 import { planDuNiveau, porterAuNiveau, porterParLeBudget, poserLesReglesDuRoguelite } from '../noyau';
 import { brouillonDeLaPartie, fabriqueLocale, findSpeciesById, races, rangeesDuTirageDEspece, recrueDeLaCarriere } from '../../../../src/noyau';
 import { casesDuNiveau, modeleDe, type Combatant } from '../../../../src/noyau';
+import { detenteur } from '../../../../src/lib/detenteur.testkit';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 
@@ -33,6 +34,8 @@ function recruesDe(p: Profil): Heros[] {
   expect([...parEspece.keys()].sort(), p.id).toEqual([...voulues].sort());
   return [...parEspece.values()];
 }
+/** Les recrues de chaque profil (`recruesDe`), tirées une fois pour le fichier. */
+const recruesDesProfils = detenteur(() => PROFILS.map((p) => [p, recruesDe(p)] as const));
 
 /** Les points de chaque Caractéristique et Compétence de `c` hors d'un multiple de 5. CRB 014 l.21 ; CRB 015 l.7 */
 const horsDuPas = (c: Combatant): string[] => [
@@ -57,8 +60,8 @@ describe('recrues : la création 5e du noyau', () => {
   it('PROFILS × espèces : la recrue au niveau du profil en 5e ; portée au niveau suivant par son plan, ses PX exacts et ses cases au seuil de chaque niveau passé ; portée par un budget, un reliquat sous le coût de l’étape suivante. CRB 018 l.21-25 ; CRB 048 l.45', () => {
     const ecarts: string[] = [];
     const BUDGET = 1500;
-    for (const p of PROFILS) {
-      for (const h of recruesDe(p)) {
+    for (const [p, recrues] of recruesDesProfils()) {
+      for (const h of recrues) {
         const cle = `${p.id} × ${h.c.species}`;
         const c = h.c;
         if (c.progression !== '5e') ecarts.push(`${cle} : progression ${c.progression}`);
@@ -95,8 +98,8 @@ describe('recrues : la création 5e du noyau', () => {
   it('le nom d’une recrue se tire au sexe tiré de la recrue : son prénom, et le suffixe de son patronyme nain, dans la banque de son sexe. LDB 05 l.621-633', () => {
     const ecarts: string[] = [];
     const sexes = new Set<string>();
-    for (const p of PROFILS) {
-      for (const h of recruesDe(p)) {
+    for (const [p, recrues] of recruesDesProfils()) {
+      for (const h of recrues) {
         const sexe = h.c.appearance?.sex;
         const banque = races.find((n) => n.id === findSpeciesById(h.c.species)?.refChar)!;
         const [prenom, ...reste] = h.c.label.split(' ');

@@ -32,6 +32,7 @@ import { chebyshev } from '../engine/grid';
 import { mirrorPools } from '../engine/advantagePool';
 import { nomDe } from '../engine/nom';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** Descripteur d'invocation = la charge utile de l'op `summon` du Flow (donnée éditable du sort) ;
  *  le discriminant `op` est superflu pour cette fonction dédiée → l'op complète s'assigne quand même. */
@@ -44,8 +45,8 @@ export type Invocation = Summon | (Omit<Summon, 'creature'> & { porteur: Porteur
  *  case de l'empreinte de `pose` (`footprintN`, LDB 15 l.12) y tient debout (`tientDebout` : marchable, joignable à pied
  *  depuis `center`), parmi les cases `dans` (clés `x,y,z`) quand elles sont données, hors de toute empreinte en bataille et
  *  des empreintes déjà rendues. Un lanceur posé sur un chemin de ronde `z>0` invoque sur SON étage, jamais au sol en contrebas. */
-export function freeTilesNear(scene: Scene, battle: Pick<BattleState, 'combatants' | 'zones'>, center: Pt, n: number, pose: Parameters<typeof footprintN>[0], dans?: ReadonlySet<string>): Pt[] {
-  const blocked = occupied(battle, '__summon-placement__'); // un id ⇒ toutes les empreintes bloquent
+export function freeTilesNear(scene: Scene, battle: Pick<BattleState, 'combatants' | 'zones'>, center: Pt, n: number, pose: Parameters<typeof footprintN>[0], cat: Catalogue, dans?: ReadonlySet<string>): Pt[] {
+  const blocked = occupied(battle, '__summon-placement__', cat); // un id ⇒ toutes les empreintes bloquent
   const z = center.z ?? 0;
   const cote = footprintN(pose);
   const debout = tientDebout(scene, center, blocked);
@@ -118,7 +119,7 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
     return c;
   };
   const premier = invoquer(0);
-  const tiles = freeTilesNear(scene, battle, caster.pos, count, premier);
+  const tiles = freeTilesNear(scene, battle, caster.pos, count, premier, cat);
   const placed: Combatant[] = [];
   tiles.forEach((pos, i) => {
     const c = i === 0 ? premier : invoquer(i);

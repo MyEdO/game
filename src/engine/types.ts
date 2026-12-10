@@ -631,6 +631,69 @@ export interface ModLine {
   by?: ModProvenance[];
 }
 
+/** UN modificateur ÉTIQUETÉ du DR d'un Test (« Visée +1 DR ») : le pendant de `ModLine`, compté au DR du jet, jamais à
+ *  sa valeur. CRB 024 l.58-75 */
+export interface LigneDeDR extends Omit<ModLine, 'value'> {
+  dr: number;
+}
+
+/** UNE source d'Avantage ou de Désavantage d'un Test, sans montant : le pendant de `ModLine` que la porte des jets
+ *  compte (`avantageDuTest`). `cause` dit qui la pose, la règle et sa rangée (`regles/<règle>/<rangée>`) ou l'entrée
+ *  (`<catégorie>/<id>`) : une cause ne compte qu'une source. CRB 024 l.50-54, l.144 */
+export interface LigneDeSource extends Omit<ModLine, 'value' | 'by'> {
+  sens: SensDuJeton;
+  cause: string;
+}
+
+/** Un modificateur de Test, de valeur, de DR ou de source selon la rangée qui l'émet. */
+export type LigneDeModificateur = ModLine | LigneDeDR | LigneDeSource;
+
+export const estLigneDeDR = (l: LigneDeModificateur): l is LigneDeDR => 'dr' in l;
+
+/** Le nombre que porte une ligne, dans sa colonne ; une source n'en porte aucun, et LÈVE. */
+export function montantDe(l: LigneDeModificateur): number {
+  if ('sens' in l) throw new Error(`Ligne « ${l.label} » : une source d'${l.sens} ne porte aucun montant.`);
+  if ('dr' in l) return l.dr;
+  if ('value' in l) return l.value;
+  const jamais: never = l;
+  return jamais;
+}
+
+/** Le montant d'une ligne tel qu'il s'affiche : signé, suivi de « DR » dans la colonne du DR, le sens d'une source. */
+export function montantAffiche(l: Pick<LigneDeDR, 'dr'> | Pick<ModLine, 'value'> | Pick<LigneDeSource, 'sens'>): string {
+  if ('sens' in l) return t(`ecran.jet.${l.sens}`);
+  if ('dr' in l) return t('difficulty.montantDR', { mod: avecSigne(l.dr) });
+  if ('value' in l) return avecSigne(l.value);
+  const jamais: never = l;
+  return jamais;
+}
+
+/** Les modificateurs d'un Test rangés par colonne : la valeur (`mods`), le DR (`modsDR`) et les sources (`sources`). */
+export interface ModificateursDuTest {
+  mods: ModLine[];
+  modsDR: LigneDeDR[];
+  sources: LigneDeSource[];
+}
+
+/** `m` augmenté des lignes de DR `dr`. */
+export const avecDR = (m: ModificateursDuTest, dr: readonly LigneDeDR[]): ModificateursDuTest => ({ mods: m.mods, modsDR: [...m.modsDR, ...dr], sources: m.sources });
+
+/** La somme des modificateurs de DR `mods`. CRB 024 l.58-63 */
+export function sommeDesModificateursDR(mods: readonly LigneDeDR[] | undefined): number {
+  return mods?.reduce((somme, mod) => somme + mod.dr, 0) ?? 0;
+}
+
+/** Range chaque ligne présente de `lignes` dans sa colonne de `m`. */
+export function verser(m: ModificateursDuTest, ...lignes: (LigneDeModificateur | null | undefined)[]): void {
+  for (const l of lignes) {
+    if (!l) continue;
+    if ('sens' in l) m.sources.push(l);
+    else if ('dr' in l) m.modsDR.push(l);
+    else if ('value' in l) m.mods.push(l);
+    else { const jamais: never = l; return jamais; }
+  }
+}
+
 /** Renvoi Codex d'un effet actif : son entité SOURCE (`EffectSource`, table TOTALE
  *  `CATEGORY_BY_SOURCE_KIND` ci-dessus), sinon le sort qui l'a posé. Absent = effet dont le
  *  déclencheur n'a pas propagé la source (seul cas structurellement non liable, cf.
@@ -817,6 +880,9 @@ export interface ActiveEffect {
   /** Le groupe du porteur se nourrit et s'abreuve sans entamer ses vivres (op `vivresAssures`), lu par l'entretien
    *  quotidien (`noyau/upkeep.ts`). Lustria 88 l.68 */
   vivresAssures?: true;
+  /** Une ligne de Statut négative d'un Test du porteur tombe à 0 (op `penalitesDeStatutIgnorees`), lue par `ligneStatut`
+   *  (noyau/combatEffects). ADE3 17 l.33 */
+  penalitesDeStatutIgnorees?: true;
   /** Modificateur aux Tests INDIVIDUELS d'un Test d'équipage (op `crewTestMod` — « Naviguons tous
    *  ensemble », MDG 09 l.224 : +10). Lu par `crewRoleValue` (engine/crewMorale). */
   crewTestMod?: number;
@@ -852,6 +918,9 @@ export interface ActiveEffect {
    *  futures : +N) — STACKE par-dessus la pénalité d'État (≠ État, donc non soumis au non-cumul ni à
    *  `ignoreStatePenalties`). Lu par `combatTestPenalty`/`testStatePenalty` (engine/conditions). */
   testMod?: number;
+  /** Le pendant de DR de `testMod`, sous les mêmes restrictions (`testModChar`, `testModHand`, `testModMovementOnly`) :
+   *  compté au DR du Test (`activeCharTestDRParts`). CRB 024 l.58-75 */
+  testModDR?: number;
   /** QUALIFIE `testMod` par Caractéristique (op `testMod{characteristic}` exécutée — Mystracine « +10 aux Tests
    *  d'Endurance et de FM, −10 Ag/I/Int », LDB 71 l.33) : le mod ne s'applique qu'aux Tests de cette
    *  carac, lu par `testValue` (engine/skills) ; EXCLU des `testMod` GLOBAUX (`effectGlobalTestMod`). */
@@ -1312,6 +1381,10 @@ export type RaisonDuRetrait =
   /** MSRC 14 l.163-165 ; LDB 13 l.19 */
   | 'fuite';
 
+/** L'Entreprise de départ d'un héros, choisie à l'Étape 5 de sa création : la sorte d'établissement qu'elle fonde, l'apport
+ *  payé sur sa richesse de départ, en sous de cuivre, et le créancier qui prête le reste du coût. ADE3 06 l.20, l.24 */
+export interface EntrepriseDeDepart { sorte: IdsParEspace['lieux-services.json']; apport: number; creancier?: string }
+
 /** CRB 021 l.203 ; CRB 047 l.53 */
 export type Destinee = { nature: 'proposee' | 'convenue'; texte: string } | { nature: 'table'; rangee: string };
 
@@ -1603,6 +1676,9 @@ export interface Combatant {
   motivation?: string;
   /** Les mentions de ses dotations (`DotationDeMention`), posées par `doterLePorteur` ; absent si aucune. #4053 */
   mentions?: MentionDuPorteur[];
+  /** L'Entreprise de départ choisie à sa création (`EntrepriseDeDepart`), jusqu'à ce que la carte la porte
+   *  (`poserLEntrepriseDeDepart`). ADE3 06 l.20 */
+  entrepriseDeDepart?: EntrepriseDeDepart;
   /** Signe astral (« Naissance sous les Étoiles », ADE II) — `id` STABLE du signe (≠ libellé —
    *  multilangue-safe) ; résolu à l'affichage par `findStarById`. */
   star?: string;

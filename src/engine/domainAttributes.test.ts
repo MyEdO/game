@@ -290,7 +290,7 @@ describe('Cieux — arc d’Azyr (LDB 48 l.106) : géométrie on:{near} + bypass
     const parTaille = { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 };
     const cat = catalogueDeTest({
       ...livreDe(CATALOGUE),
-      'sizes.json': { id: 'sizes', type: 'sizes', label: 'Tailles de test', rangedMod: parTaille, shipboardEnc: parTaille, footprintSide: parTaille },
+      'sizes.json': { id: 'sizes', type: 'sizes', label: 'Tailles de test', cranCRB: parTaille, shipboardEnc: parTaille, footprintSide: parTaille },
     });
     const get = (() => ({ battle: { combatants: all }, catalogue: cat })) as unknown as Get;
     applyTriggeredEffects(get, caster, domainOnHitEffects({ domainId: { id: 'cieux' } }, cat), 'onHit', { rng: desDuTest, victim });

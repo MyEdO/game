@@ -1,15 +1,13 @@
 /** La façade du noyau de l'Atelier des PNJ (`construire.mjs`) : ce que sa page lit du noyau, par sa porte et
  *  `src/hote`, sous le catalogue de la bibliothèque de l'hôte sans règle maison, et l'écriture de l'entité personnage
  *  du schéma de Scène que chaque geste de la page fait. Un outil sans partie : son état durable est son document ; la
- *  rencontre de deux camps de ses PNJ s'ouvre dans une partie fermée à son issue, jouée par l'écran de combat des pions.
- *  MyEdO/game#5705, MyEdO/game#5706, MyEdO/game#6541 */
+ *  scène d'une rencontre s'édite dans une session d'édition du noyau, et sa rencontre s'ouvre dans une partie fermée à
+ *  son issue, jouée par l'écran de combat des pions. MyEdO/game#5705, MyEdO/game#5706, MyEdO/game#6541, MyEdO/game#6549 */
 import { z } from 'zod';
 import { bibliothequeDeLHote, composerLeJeu } from '../../src/hote/catalogue';
 import {
-  areneDuCombat,
   bilanDesCombats,
   jouerLeCombat,
-  RENCONTRE_DE_L_ARENE,
   type BilanDesCombats,
   type IssueDuCombat,
   type PertesDuCamp,
@@ -38,8 +36,8 @@ import {
   champsDeChoix,
   careersForSpecies,
   categoryByKey,
+  documentDeProjet,
   emptyNarratif,
-  ennemiAuthoreDe,
   entreeDe,
   estSpecialisable,
   especesOffertes,
@@ -47,6 +45,9 @@ import {
   fautesDeLEntite,
   isOutOfAction,
   apresLeGeste,
+  brouillonALaDivinite,
+  divinitesDeLaCarriere,
+  diviniteDuTalentDeCarriere,
   ficheDeHerosDuBrouillon,
   ficheDuCombattant,
   ficheEditee,
@@ -56,6 +57,7 @@ import {
   libelleDeCouleur,
   makeRNG,
   offreDuRoleDeMJ,
+  ouvrirLEdition,
   listesDeSorts,
   choixOuvertsDuGabarit,
   choixParDefautDuGabarit,
@@ -76,6 +78,7 @@ import {
   refKey,
   refusDeLaPage,
   rubriquesDeLaPage,
+  selectionDeLaDivinite,
   skillSlots,
   talentsDuParcours,
   parseSkillRef,
@@ -90,12 +93,15 @@ import {
   type ChoixDeCreation,
   type CodexItem,
   type CreatorDraft,
+  type Equipe,
   type Faute,
   type FicheDuPorteur,
   type GesteDuBrouillon,
   type ParcoursDeCarriere,
   type ResultatDeLAppel,
+  type Scene,
   type SceneEntity,
+  type SessionDEdition,
   type StepId,
   type TraitPose,
   BOURSE_TRAPPING_ID,
@@ -106,18 +112,24 @@ import {
 export {
   CHAR_KEYS,
   charAbr,
-  cheminLisible,
+  fauteLisible,
   formatMoney,
+  parseSceneDeProjet,
+  ProjetRefuse,
+  sceneEditee,
   weaponStatParts,
   type CharKey,
   type CodexItem,
+  type Equipe,
   type Faute,
   type CreatorDraft,
   type FicheDuPorteur,
   type GesteDuBrouillon,
   type Money,
   type ObjetDAuteur,
+  type Scene,
   type SceneEntity,
+  type SessionDEdition,
 } from '../../src/noyau';
 
 /** Ce que l'atelier déclare à la partie de ses rencontres (`ouvrirLeLancement`) : aucun groupe à engager
@@ -238,33 +250,45 @@ function apresLeTirage(d: CreatorDraft, page: 'career'): CreatorDraft {
 /** Les Niveaux que tire « PNJ au hasard », un par chance : valeur d'adaptation de l'atelier d'origine (`randomNpc`),
  *  MyEdO/game#5817. */
 const NIVEAUX_DU_HASARD = [1, 1, 2, 2, 3, 4] as const;
-/** Ce que l'auteur fige au tirage d'un PNJ au hasard : son espèce, sa carrière, ou la classe de sa carrière. */
-export interface Figes { espece?: string; carriere?: string; classe?: string }
+/** Ce que l'auteur fige au tirage d'un PNJ au hasard : son espèce, sa carrière, ou la classe de sa carrière, sa divinité. */
+export interface Figes { espece?: string; carriere?: string; classe?: string; divinite?: string }
 /** Le PNJ que tire « PNJ au hasard » sur la graine `graine`, hors ce que l'auteur fige (`figes`) : l'espèce et la
  *  carrière comme à la création d'un héros (l'espèce levée par la porte, `leve`, puis le geste de tirage de la page
- *  `career`, LDB 04 l.91, LDB 05 l.204), une carrière de la classe figée parmi celles ouvertes à l'espèce, le Niveau (`NIVEAUX_DU_HASARD`) et
- *  le sexe. MyEdO/game#5817 */
-export function tirageDuHasard(graine: number, figes: Figes): { espece: string; carriere: string; niveau: number; sexe: 'M' | 'F' } {
+ *  `career`, LDB 04 l.91, LDB 05 l.204), une carrière de la classe figée parmi celles ouvertes à l'espèce, le Niveau (`NIVEAUX_DU_HASARD`),
+ *  le sexe, et une divinité de la carrière (`divinitesOffertes`), la figée si la carrière l'offre. MyEdO/game#5817 ;
+ *  MyEdO/game#6622 */
+export function tirageDuHasard(graine: number, figes: Figes): { espece: string; carriere: string; niveau: number; sexe: 'M' | 'F'; divinite?: string } {
   const rng = makeRNG(graine);
   const neuf = newDraft(graine);
   const d = figes.espece ? withSpecies(neuf, figes.espece) : leve(neuf, 'species');
   const deLaClasse = figes.classe ? carrieresOuvertes(d.speciesId, false).filter((c) => entreeDe('careers', c.id, catalogue())?.class.id === figes.classe) : [];
   const carriere = figes.carriere ?? (deLaClasse.length ? deLaClasse[rng.int(0, deLaClasse.length - 1)].id : apresLeTirage(d, 'career').careerId);
-  return { espece: d.speciesId, carriere, niveau: NIVEAUX_DU_HASARD[rng.int(0, NIVEAUX_DU_HASARD.length - 1)], sexe: rng.int(0, 1) ? 'F' : 'M' };
+  const tire = { espece: d.speciesId, carriere, niveau: NIVEAUX_DU_HASARD[rng.int(0, NIVEAUX_DU_HASARD.length - 1)], sexe: rng.int(0, 1) ? 'F' as const : 'M' as const };
+  const dieux = divinitesDeLaCarriere(carriere, catalogue());
+  const divinite = figes.divinite && dieux.includes(figes.divinite) ? figes.divinite : dieux.length ? dieux[rng.int(0, dieux.length - 1)] : undefined;
+  return { ...tire, ...(divinite ? { divinite } : {}) };
 }
+/** Les divinités qu'offre la carrière `carriere` (`divinitesDeLaCarriere`), chacune son libellé. MyEdO/game#6622 */
+export const divinitesOffertes = (carriere: string): { id: string; label: string }[] =>
+  divinitesDeLaCarriere(carriere, catalogue()).map((id) => ({ id, label: entreeDe('gods', id, catalogue())?.label ?? id }));
 /** La classe de la carrière `id`. MyEdO/game#5817 */
 export const classeDeLaCarriere = (id: string): string | undefined => entreeDe('careers', id, catalogue())?.class.id;
 /** Le premier profil du bestiaire qui désigne l'espèce `espece` (`especesDuProfil`). MyEdO/game#5817 */
 export const profilDeLEspece = (espece: string): string | undefined =>
   profilsDuBestiaire().find((p) => especesDuProfil(personnageDuProfil(p.id)).some((x) => x.id === espece))?.id;
 
-/** `ent` créé façon PJ (`heros`), l'espèce de son apparence laissée à sa fiche : la fiche du brouillon `brouillon`
- *  (`brouillonDuPJ`) au parcours `carrieres`, dont la première carrière est celle du brouillon
- *  (`ficheDeHerosDuBrouillon`). */
-export function faconPJ(ent: SceneEntity, brouillon: CreatorDraft, carrieres: Parcours): SceneEntity {
+/** La fiche de héros du brouillon `d` au parcours `carrieres` (`ficheDeHerosDuBrouillon`), sous la divinité `divinite`
+ *  que son Talent de carrière ne porte pas (`selectionDeLaDivinite`). MyEdO/game#6622 */
+const ficheALaDivinite = (d: CreatorDraft, carrieres: Parcours, divinite: string | undefined) =>
+  ficheDeHerosDuBrouillon(d, carrieres, catalogue(), divinite === undefined ? undefined : selectionDeLaDivinite(divinite, catalogue()));
+
+/** `ent` créé façon PJ (`heros`), l'espèce de son apparence laissée à sa fiche : la fiche du brouillon suivi `suivi`
+ *  (`brouillonSuiviNeuf`) au parcours `carrieres`, dont la première carrière est celle du brouillon
+ *  (`ficheALaDivinite`). */
+export function faconPJ(ent: SceneEntity, suivi: BrouillonSuivi, carrieres: Parcours): SceneEntity {
   const { appearance, ...reste } = sansCorps(ent);
   const { species: _e, ...apparence } = appearance ?? {};
-  return { ...reste, ...(Object.keys(apparence).length ? { appearance: apparence } : {}), heros: ficheDeHerosDuBrouillon(brouillon, carrieres, catalogue()) };
+  return { ...reste, ...(Object.keys(apparence).length ? { appearance: apparence } : {}), heros: ficheALaDivinite(suivi.brouillon, carrieres, suivi.divinite) };
 }
 
 /** Les entrées de `tenus` changées de l'écart de `de` à `vers`, chacune à sa désignation (`refKey`) et à son nombre `n`
@@ -281,11 +305,12 @@ function decalees<T extends { id: string; spec?: string }>(tenus: readonly T[], 
   });
 }
 
-/** `ent` créé façon PJ dont la fiche suit le brouillon passé de `avant` à `apres` : ses Compétences et ses Talents
- *  changés de l'écart des deux fiches (`ficheDeHerosDuBrouillon`), ce que l'auteur y a écrit gardé. MyEdO/game#5815 */
-export function selonLeBrouillon(ent: SceneEntity, avant: CreatorDraft, apres: CreatorDraft): SceneEntity {
+/** `ent` créé façon PJ dont la fiche suit le brouillon passé de `avant` à `apres`, sous la divinité `divinite` : ses
+ *  Compétences et ses Talents changés de l'écart des deux fiches (`ficheALaDivinite`), ce que l'auteur y a écrit gardé.
+ *  MyEdO/game#5815 */
+export function selonLeBrouillon(ent: SceneEntity, avant: CreatorDraft, apres: CreatorDraft, divinite?: string): SceneEntity {
   const heros = ent.heros!;
-  const [a, b] = [avant, apres].map((d) => ficheDeHerosDuBrouillon(d, heros.carrieres, catalogue()));
+  const [a, b] = [avant, apres].map((d) => ficheALaDivinite(d, heros.carrieres, divinite));
   return { ...ent, heros: {
     ...heros,
     skills: decalees(heros.skills, a.skills, b.skills, (x) => x.advances, (x, advances) => ({ ...x, advances }), true),
@@ -327,43 +352,63 @@ export function talentsDEspece(d: CreatorDraft): TalentsDEspece {
 }
 
 /** Le brouillon que suit un PNJ créé façon PJ : celui que l'auteur règle, et le dernier dont la répartition des
- *  Compétences d'espèce est soldée, que sa fiche suit (`refusDeLaPage`, `skills.race`). MyEdO/game#5815 */
-export interface BrouillonSuivi { brouillon: CreatorDraft; applique: CreatorDraft }
+ *  Compétences d'espèce est soldée, que sa fiche suit (`refusDeLaPage`, `skills.race`) ; sa divinité, quand son Talent
+ *  de carrière ne la porte pas (`brouillonALaDivinite`). MyEdO/game#5815 ; MyEdO/game#6622 */
+export interface BrouillonSuivi { brouillon: CreatorDraft; applique: CreatorDraft; divinite?: string }
+
+/** La divinité du brouillon suivi `s` : celle de son Talent de carrière (`diviniteDuTalentDeCarriere`), ou la sienne. */
+export const diviniteDuSuivi = (s: BrouillonSuivi): string | undefined => diviniteDuTalentDeCarriere(s.applique, catalogue()) ?? s.divinite;
+
+/** Le brouillon suivi du brouillon `d` à la divinité `divinite` (`brouillonALaDivinite`) ; sans elle, celle de son
+ *  Talent de carrière, sinon une des divinités de sa carrière tirée sur la graine `graine` (`divinitesDeLaCarriere`).
+ *  MyEdO/game#6622 */
+function suiviALaDivinite(d: CreatorDraft, graine: number, divinite: string | undefined): BrouillonSuivi {
+  const dieux = divinitesDeLaCarriere(d.careerId, catalogue());
+  const dieu = divinite ?? diviniteDuTalentDeCarriere(d, catalogue()) ?? (dieux.length ? dieux[makeRNG(graine).int(0, dieux.length - 1)] : undefined);
+  const { brouillon, divinite: aPart } = dieu === undefined ? { brouillon: d } : brouillonALaDivinite(d, dieu, catalogue());
+  return { brouillon, applique: brouillon, ...(aPart === undefined ? {} : { divinite: aPart }) };
+}
 
 /** Le brouillon suivi neuf du PNJ créé façon PJ d'espèce `espece` et de carrière `carriere`, sur la graine `graine`
- *  (`brouillonDuPJ`). MyEdO/game#5815 */
-export function brouillonSuiviNeuf(espece: string, carriere: string, graine: number): BrouillonSuivi {
-  const brouillon = brouillonDuPJ(espece, carriere, graine);
-  return { brouillon, applique: brouillon };
-}
+ *  (`brouillonDuPJ`), à la divinité `divinite` (`suiviALaDivinite`). MyEdO/game#5815 ; MyEdO/game#6622 */
+export const brouillonSuiviNeuf = (espece: string, carriere: string, graine: number, divinite?: string): BrouillonSuivi =>
+  suiviALaDivinite(brouillonDuPJ(espece, carriere, graine), graine, divinite);
 
-/** Ce que Mes PNJ garde du brouillon suivi : les choix d'espèce que sa fiche suit (`ChoixDeCreation`). MyEdO/game#5815 */
-export type ChoixDuBrouillon = Pick<ChoixDeCreation, 'seed' | 'speciesSkillAdvances' | 'speciesTalentChoices' | 'randomSpecPicks' | 'talentRerolls' | 'talentsRolled' | 'specChoices'>;
+/** Ce que Mes PNJ garde du brouillon suivi : les choix d'espèce et le Talent de carrière que sa fiche suit
+ *  (`ChoixDeCreation`), et sa divinité quand ce Talent ne la porte pas (`BrouillonSuivi`). MyEdO/game#5815 ;
+ *  MyEdO/game#6622 */
+export type ChoixDuBrouillon = Pick<ChoixDeCreation, 'seed' | 'speciesSkillAdvances' | 'speciesTalentChoices' | 'randomSpecPicks' | 'talentRerolls' | 'talentsRolled' | 'specChoices' | 'careerTalent'> & { divinite?: string };
 
 /** Les choix du brouillon que suit la fiche de `suivi`. MyEdO/game#5815 */
-export const choixDuBrouillon = ({ applique: d }: BrouillonSuivi): ChoixDuBrouillon => ({
-  seed: d.seed, speciesSkillAdvances: { plus5: d.speciesPlus5, plus3: d.speciesPlus3 }, speciesTalentChoices: d.speciesTalentChoices,
-  randomSpecPicks: d.randomSpecPicks, talentRerolls: d.talentRerolls, ...(d.talentsRolled === undefined ? {} : { talentsRolled: d.talentsRolled }), specChoices: d.specChoices,
-});
+export const choixDuBrouillon = (suivi: BrouillonSuivi): ChoixDuBrouillon => {
+  const { applique: d, divinite } = suivi;
+  return {
+    seed: d.seed, speciesSkillAdvances: { plus5: d.speciesPlus5, plus3: d.speciesPlus3 }, speciesTalentChoices: d.speciesTalentChoices,
+    randomSpecPicks: d.randomSpecPicks, talentRerolls: d.talentRerolls, ...(d.talentsRolled === undefined ? {} : { talentsRolled: d.talentsRolled }), specChoices: d.specChoices,
+    ...(d.careerTalent === undefined ? {} : { careerTalent: d.careerTalent }), ...(divinite === undefined ? {} : { divinite }),
+  };
+};
 
 /** Le brouillon suivi que reprend `ent`, créé façon PJ, gardé avec les choix `c` (`choixDuBrouillon`) : celui de leur
- *  graine, à son espèce et à sa première carrière, sous ces choix ; lève si ses choix le refusent. MyEdO/game#5815 */
+ *  graine, à son espèce et à sa première carrière, sous ces choix et leur divinité (`suiviALaDivinite`) ; lève si ses
+ *  choix le refusent. MyEdO/game#5815 ; MyEdO/game#6622 */
 export function brouillonRepris(ent: SceneEntity, c: ChoixDuBrouillon): BrouillonSuivi {
   const heros = ent.heros!;
-  const { brouillon: neuf } = brouillonSuiviNeuf(heros.species.id, Object.keys(heros.carrieres)[0], c.seed);
-  const brouillon: CreatorDraft = {
-    ...neuf, speciesPlus5: c.speciesSkillAdvances?.plus5 ?? [], speciesPlus3: c.speciesSkillAdvances?.plus3 ?? [],
-    speciesTalentChoices: c.speciesTalentChoices ?? {}, randomSpecPicks: c.randomSpecPicks ?? {}, talentRerolls: c.talentRerolls ?? {},
-    talentsRolled: c.talentsRolled, specChoices: c.specChoices ?? {},
-  };
-  ficheDeHerosDuBrouillon(brouillon, heros.carrieres, catalogue());
-  return { brouillon, applique: brouillon };
+  const leve = brouillonDuPJ(heros.species.id, Object.keys(heros.carrieres)[0], c.seed);
+  const suivi = suiviALaDivinite({
+    ...leve, ...(c.careerTalent === undefined ? {} : { careerTalent: c.careerTalent }), speciesPlus5: c.speciesSkillAdvances?.plus5 ?? [],
+    speciesPlus3: c.speciesSkillAdvances?.plus3 ?? [], speciesTalentChoices: c.speciesTalentChoices ?? {}, randomSpecPicks: c.randomSpecPicks ?? {},
+    talentRerolls: c.talentRerolls ?? {}, talentsRolled: c.talentsRolled, specChoices: c.specChoices ?? {},
+  }, c.seed, c.divinite);
+  ficheALaDivinite(suivi.brouillon, heros.carrieres, suivi.divinite);
+  return suivi;
 }
 
-/** La forme des choix du brouillon gardés (`ChoixDuBrouillon`), clé à clé celle des choix de création. */
+/** La forme des choix du brouillon gardés (`ChoixDuBrouillon`), clé à clé celle des choix de création, et la divinité. */
 const choixDuBrouillonSchema = z.strictObject({
   seed: champsDeChoix.seed, speciesSkillAdvances: champsDeChoix.speciesSkillAdvances, speciesTalentChoices: champsDeChoix.speciesTalentChoices,
   randomSpecPicks: champsDeChoix.randomSpecPicks, talentRerolls: champsDeChoix.talentRerolls, talentsRolled: champsDeChoix.talentsRolled, specChoices: champsDeChoix.specChoices,
+  careerTalent: champsDeChoix.careerTalent, divinite: z.string().optional(),
 });
 
 /** Les choix du brouillon `brut` lus d'un document, gardés avec `ent` : jugés sous le catalogue, puis repris
@@ -387,8 +432,8 @@ export const resteARepartir = (suivi: BrouillonSuivi): string | null => refusDeL
 /** `ent` créé façon PJ, de brouillon suivi `suivi`, quand ce brouillon devient `brouillon` : sa fiche le suit
  *  (`selonLeBrouillon`) si la répartition de ses Compétences d'espèce est soldée. */
 function suivre(ent: SceneEntity, suivi: BrouillonSuivi, brouillon: CreatorDraft): { ent: SceneEntity; suivi: BrouillonSuivi } {
-  if (refusDeLaPage(brouillon, 'skills.race', catalogue()) !== null) return { ent, suivi: { brouillon, applique: suivi.applique } };
-  return { ent: selonLeBrouillon(ent, suivi.applique, brouillon), suivi: { brouillon, applique: brouillon } };
+  if (refusDeLaPage(brouillon, 'skills.race', catalogue()) !== null) return { ent, suivi: { ...suivi, brouillon } };
+  return { ent: selonLeBrouillon(ent, suivi.applique, brouillon, suivi.divinite), suivi: { ...suivi, brouillon, applique: brouillon } };
 }
 
 /** `ent` créé façon PJ, de brouillon suivi `suivi`, après le geste `g` de ce brouillon (`apresLeGeste`). MyEdO/game#5815 */
@@ -1261,23 +1306,22 @@ export function aFaireEnMagie(ent: SceneEntity): string[] {
 export type { IssueDuCombat } from '../../src/hote/combat';
 export { texteDeLEtat } from '../../src/hote/journal';
 
-/** Les deux camps d'une rencontre de l'atelier : ses PNJ alliés et ses PNJ ennemis, chacun une entité personnage. */
-export interface CampsDeLaRencontre { allies: readonly SceneEntity[]; ennemis: readonly SceneEntity[] }
+/** La session d'édition de la scène `scene` de la rencontre `nom`, son projet d'une scène sans narratif
+ *  (`documentDeProjet`), sous le catalogue de l'atelier. MyEdO/game#6549 */
+export const editionDeLaRencontre = (nom: string, scene: Scene): SessionDEdition =>
+  ouvrirLEdition(documentDeProjet({ type: 'projet', id: 'atelier-des-pnj', label: nom, versionContenu: 1, maison: 'Rencontre de l’Atelier des PNJ' }, [scene], { narratif: NARRATIF }), { duDepot: false }, catalogue());
 
-/** Ouvre sur les `entrees` la rencontre des `camps`, sans héros : chaque PNJ passé en ennemi authoré (`ennemiAuthoreDe`),
- *  les alliés du camp du groupe, sur l'arène commune en plein jour (`areneDuCombat`). L'issue se lit pour le camp allié. */
-function ouvrirLesCamps(camps: CampsDeLaRencontre, entrees: EntreesDeLEntete): PartieOuverte {
-  const adversaires = [...camps.ennemis.map(ennemiAuthoreDe), ...camps.allies.map((ent) => ({ ...ennemiAuthoreDe(ent), side: 'allie' as const }))];
-  const scene = areneDuCombat({ effectif: 0, adversaires, lumiere: 'jour' });
-  return ouvrirLeLancement(entrees, JEU_DE_L_ATELIER, () => ({ party: [], scene, projet: null, combatDirect: RENCONTRE_DE_L_ARENE }), () => {});
-}
+/** Ouvre sur les `entrees` la rencontre `combat` de la scène `scene`, sans héros : ses membres alliés du camp du groupe.
+ *  MyEdO/game#6549 */
+const lancer = (scene: Scene, combat: string, entrees: EntreesDeLEntete): PartieOuverte =>
+  ouvrirLeLancement(entrees, JEU_DE_L_ATELIER, () => ({ party: [], scene, projet: null, combatDirect: combat }), () => {});
 
-/** Ouvre à la graine `graine` la rencontre des `camps` (`ouvrirLesCamps`), à la cadence et aux dés fixés des préférences
- *  (`entreesDuJeu`) ; les ennemis tenus aussi à la main si `ennemisALaMain`, le siège de la page pris au rôle de MJ que
- *  le noyau offre (`offreDuRoleDeMJ`). Rend la partie, que l'appelant ferme à l'issue, et les résultats de ses appels.
- *  MyEdO/game#5706, MyEdO/game#6541 */
-export function ouvrirLaRencontre(camps: CampsDeLaRencontre, graine: number, ennemisALaMain: boolean): { partie: PartieDeLHote; recus: ResultatDeLAppel[] } {
-  const o = ouvrirLesCamps(camps, entreesDuJeu(graine, JEU_DE_L_ATELIER.composition.regles));
+/** Ouvre à la graine `graine` la rencontre `combat` de la scène `scene` (`lancer`), à la cadence et aux dés fixés des
+ *  préférences (`entreesDuJeu`) ; les ennemis tenus aussi à la main si `ennemisALaMain`, le siège de la page pris au
+ *  rôle de MJ que le noyau offre (`offreDuRoleDeMJ`). Rend la partie, que l'appelant ferme à l'issue, et les résultats
+ *  de ses appels. MyEdO/game#5706, MyEdO/game#6541, MyEdO/game#6549 */
+export function ouvrirLaRencontre(scene: Scene, combat: string, graine: number, ennemisALaMain: boolean): { partie: PartieDeLHote; recus: ResultatDeLAppel[] } {
+  const o = lancer(scene, combat, entreesDuJeu(graine, JEU_DE_L_ATELIER.composition.regles));
   const recus = [o.lancement];
   if (ennemisALaMain) {
     const { net } = o.partie.etat();
@@ -1288,14 +1332,14 @@ export function ouvrirLaRencontre(camps: CampsDeLaRencontre, graine: number, enn
 }
 
 /** Le bilan de N combats d'une rencontre (`BilanDesCombats`), ses issues lues pour le camp allié, ses pertes par camp. */
-export type MesureDeLaRencontre = Omit<BilanDesCombats, 'parCamp'> & { parCamp: Record<keyof CampsDeLaRencontre, PertesDuCamp> };
+export type MesureDeLaRencontre = Omit<BilanDesCombats, 'parCamp'> & { parCamp: Record<Equipe, PertesDuCamp> };
 
-/** Le bilan (`bilanDesCombats`) de la rencontre des `camps` (`ouvrirLesCamps`) jouée `combats` fois en cadence
- *  automatique, aux graines `graine`, `graine + 1`…, chaque camp tenu par l'IA (`jouerLeCombat`) ; les alliés sont le
- *  camp du groupe. MyEdO/game#6546 */
-export function mesurerLaRencontre(camps: CampsDeLaRencontre, graine: number, combats: number): MesureDeLaRencontre {
+/** Le bilan (`bilanDesCombats`) de la rencontre `combat` de la scène `scene` (`lancer`) jouée `combats` fois en
+ *  cadence automatique, aux graines `graine`, `graine + 1`…, chaque camp tenu par l'IA (`jouerLeCombat`) ; les alliés
+ *  sont le camp du groupe. MyEdO/game#6546, MyEdO/game#6549 */
+export function mesurerLaRencontre(scene: Scene, combat: string, graine: number, combats: number): MesureDeLaRencontre {
   const issues = Array.from({ length: combats }, (_, i) => {
-    const o = ouvrirLesCamps(camps, nouvellesEntrees({ graine: graine + i, regles: JEU_DE_L_ATELIER.composition.regles, cadence: 'auto', desFixes: false }));
+    const o = lancer(scene, combat, nouvellesEntrees({ graine: graine + i, regles: JEU_DE_L_ATELIER.composition.regles, cadence: 'auto', desFixes: false }));
     try {
       return jouerLeCombat(o, [o.lancement]);
     } finally {
@@ -1304,7 +1348,7 @@ export function mesurerLaRencontre(camps: CampsDeLaRencontre, graine: number, co
   });
   const { parCamp, ...issuesComptees } = bilanDesCombats(issues, catalogue());
   const aucune: PertesDuCamp = { engages: 0, horsDeCombat: 0, morts: 0 };
-  return { ...issuesComptees, parCamp: { allies: parCamp.heros ?? aucune, ennemis: parCamp.ennemi ?? aucune } };
+  return { ...issuesComptees, parCamp: { allie: parCamp.heros ?? aucune, ennemi: parCamp.ennemi ?? aucune } };
 }
 
 /** Un combattant debout à l'issue d'une rencontre : son nom, ses Blessures restantes sur leur maximum, ses États. */
@@ -1313,8 +1357,8 @@ export interface Survivant { nom: string; blessures: [restantes: number, max: nu
 /** Les survivants de chaque camp de la rencontre `issue`, lus sur l'état de chaque combattant de la bataille à sa fin
  *  (`IssueDuCombat.combattants`) : ceux qui ne sont pas hors de combat (`isOutOfAction`), les alliés du camp du groupe.
  *  MyEdO/game#5706 */
-export function survivantsDeLaRencontre(issue: IssueDuCombat): Record<keyof CampsDeLaRencontre, Survivant[]> {
+export function survivantsDeLaRencontre(issue: IssueDuCombat): Record<Equipe, Survivant[]> {
   const debout = (kind: 'heros' | 'ennemi'): Survivant[] => issue.combattants.filter((c) => c.kind === kind && !isOutOfAction(c, catalogue()))
     .map((c) => ({ nom: c.label, blessures: [c.wounds.current, c.wounds.max], etats: c.conditions.map((e) => ({ id: e.id, valeur: e.value })) }));
-  return { allies: debout('heros'), ennemis: debout('ennemi') };
+  return { allie: debout('heros'), ennemi: debout('ennemi') };
 }

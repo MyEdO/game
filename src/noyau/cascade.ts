@@ -20,7 +20,6 @@ import { nomDe, nomOuAbsence } from '../engine/nom';
 import type { PlayerText } from '../i18n/playerText';
 import type { IconId } from '../data/schemas/icons';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { catalogueDu } from '../engine/catalogueDu';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Get, PatchDeFlux, Set } from './flowTypes';
 import type { Jeu } from './etat';
@@ -28,9 +27,8 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { Applique, FaitApplique } from '../engine/faits';
 import { garderLesFichesDesPnj } from './combatPlacement';
-import type { Combatant, Difficulty } from '../engine/types';
+import { sommeDesModificateursDR, type Combatant, type Difficulty } from '../engine/types';
 import type { TestDesigne } from '../engine/skills';
-import { sommeDesModificateursDR } from '../engine/combat';
 import { roll, d100, totalDuDe, type RNG, type DiceSpec } from '../engine/dice';
 import { findTableEntry, type DeDeTable } from '../engine/tables';
 import type {
@@ -1973,7 +1971,7 @@ export function poserLesParticipants(get: Get, set: Set, participants: readonly 
     refuserGeste(get, set, t('jet.refus.reglageAbsent'));
     return;
   }
-  const jet = composerLeJet(etape.candidats, participants, (id) => porteurParId(get(), id), get().catalogue);
+  const jet = composerLeJet(etape.candidats, participants, (id) => porteurParId(get(), id));
   if ('refus' in jet) {
     refuserGeste(get, set, jet.refus);
     return;
@@ -2011,7 +2009,7 @@ export function fenetreDesParticipants(s: Jeu & Partial<CatalogueDeLaPartie>): {
     || fermetureDuReglage(() => s, flux, 'participants', etape.jet ? undefined : etape.id)) return null;
   const { candidats } = etape;
   const refus = (ids: readonly string[]): string | null => {
-    const jet = composerLeJet(candidats, ids, (id) => porteurParId(s, id), catalogueDu(s));
+    const jet = composerLeJet(candidats, ids, (id) => porteurParId(s, id));
     return 'refus' in jet ? jet.refus : null;
   };
   const choisies = participantsDuJet(porteurDuJetDeGroupe(s, etape));

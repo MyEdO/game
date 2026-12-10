@@ -1,8 +1,8 @@
 /**
  * Ligne de Vue & Couvert (LDB 14 l.72/81/86 — les trois étalons de couvert ; l.75 — le tir dissimulé).
  * Lit la Scène (terrain, bâtiments, décors, occupants) — vit au noyau car l'engine pur ne dépend
- * jamais de `Scene`. Le barème et la fusion des classes vivent au moteur (`engine/cover.ts`) ; leur
- * `coverModifier` numérique est injecté dans `attackModifiers` via `env: ModLine[]` (cf. combatFlow).
+ * jamais de `Scene`. L'ordre et la fusion des classes vivent au moteur (`engine/cover.ts`) ; la rangée de la classe
+ * (`cible-sous-couverture`) entre dans `attackModifiers` par `env` (cf. combatFlow).
  * La table de couvert n'est pas exhaustive (LDB 14 l.48 : « servez-vous de ces exemples comme guide »)
  * — la classification des décors/créatures est une extrapolation des étalons ; celle des STRUCTURES
  * d'arête est authored et sourcée (`couvertPenalty`, `AA 10 l.23`).

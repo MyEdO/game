@@ -2,6 +2,7 @@
   {
     "id": "mendier-ennuis",
     "type": "tables",
+    "kind": "tiree",
     "label": "Mendier — Échec Stupéfiant : les ennuis",
     "maison": "LDB 09 l.97 nomme TROIS issues d'un Échec Stupéfiant à Mendier — « des ennuis avec les gardes locaux, ou avec d'autres mendiants du coin, ou […] d'importants échecs » — sans en chiffrer aucune ni les répartir. Table MAISON éditable (arbitrage utilisateur 2026-09-06) : trois volets d10, un par issue nommée par le livre, aucun autre. Le volet des gardes avait DEUX branches à l'arbitrage — verbatim de l'option retenue : « gardes (les sous du jour confisqués + 1 État, ou une amende) » —, EXCLUSIVES l'une de l'autre (« ou ») : le volet en porte UNE. La branche retenue est l'AMENDE, seule à mordre : cette table n'est tirée que par la bande « échec à −6 DR » (`activities.json › mendier.outcomes`), où aucune op `money` n'a crédité quoi que ce soit — confisquer les sous du jour retirerait zéro, et l'État qui l'accompagne appartient à cette branche-là. Montant éditable : règle `mendier-amende-sous`.",
     "source": {
@@ -78,6 +79,7 @@
   {
     "id": "animal-neglige-suite",
     "type": "tables",
+    "kind": "tiree",
     "label": "Bête négligée — les suites",
     "maison": "AA 09 l.15 annonce qu'une bête dont les soins sont négligés, après un premier Échec qui la laisse Exténuée, « va connaître des problèmes plus importants » — tomber malade, perdre un fer, attraper des parasites, les premier et dernier transmissibles au cavalier, ou s'enfuir — sans les chiffrer. Valeur maison (arbitrage du 2026-12-06 sur #6146, proposition jugée sur #6281), révisable : une bête négligée qui rate son Test de Résistance alors qu'elle est déjà Exténuée (EDOC 07 l.146) tire 1d10 ; 1-3 rien de plus ; 4-5 elle contracte la Vérole du Tanneur (LDB 20 l.108) et son propriétaire s'y expose (l.110) ; 6-7 elle perd un fer (EDOC 07 l.167) ; 8-9 elle attrape des Poux (MSR 08 l.68-76) et son propriétaire s'y expose ; 10 elle s'enfuit, son propriétaire la rattrape sur un Test de Dressage Accessible (+20) (LDB 22 l.24). Incubation de la bête instantanée, une exposition du propriétaire par tirage. Règle `entretien-des-animaux-suites`.",
     "source": {
@@ -197,6 +199,7 @@
   {
     "id": "allure-demoniaque-nurgle",
     "type": "tables",
+    "kind": "tiree",
     "label": "Allure démoniaque — Nurgle (EDOC)",
     "die": {
       "n": 1,
@@ -347,6 +350,7 @@
   {
     "id": "allure-demoniaque-slaanesh",
     "type": "tables",
+    "kind": "tiree",
     "label": "Allure démoniaque — Slaanesh (EDOC)",
     "die": {
       "n": 1,
@@ -497,6 +501,7 @@
   {
     "id": "allure-demoniaque-tzeentch",
     "type": "tables",
+    "kind": "tiree",
     "label": "Allure démoniaque — Tzeentch (EDOC)",
     "die": {
       "n": 1,
@@ -649,6 +654,7 @@
   {
     "id": "allure-demoniaque-indivisible",
     "type": "tables",
+    "kind": "tiree",
     "label": "Allure démoniaque — Indivisible (EDOC)",
     "die": {
       "n": 1,
@@ -800,6 +806,7 @@
   {
     "id": "contremaitre-lieu",
     "type": "tables",
+    "kind": "tiree",
     "label": "Remaniement du contremaître — Lieu (AA Annexe II)",
     "die": {
       "n": 1,
@@ -935,6 +942,7 @@
   {
     "id": "contremaitre-objectif",
     "type": "tables",
+    "kind": "tiree",
     "label": "Remaniement du contremaître — Objectif (AA Annexe II)",
     "die": {
       "n": 1,
@@ -1070,6 +1078,7 @@
   {
     "id": "contremaitre-personnalite",
     "type": "tables",
+    "kind": "tiree",
     "label": "Remaniement du contremaître — Personnalité (AA Annexe II)",
     "die": {
       "n": 1,
@@ -1205,6 +1214,7 @@
   {
     "id": "vdm-incantateur-hasardeux-domaine",
     "type": "tables",
+    "kind": "tiree",
     "label": "Domaine — Incantateur hasardeux (VDM)",
     "die": {
       "n": 1,
@@ -1409,6 +1419,7 @@
   {
     "id": "vdm-siphonnage-de-sort",
     "type": "tables",
+    "kind": "tiree",
     "label": "Siphonnage de sort (VDM)",
     "die": {
       "n": 1,
@@ -1474,6 +1485,7 @@
   {
     "id": "vdm-marques-arcaniques-lumiere",
     "type": "tables",
+    "kind": "tiree",
     "label": "Marques Arcaniques de Hysh (VDM)",
     "die": {
       "n": 1,
@@ -1636,6 +1648,7 @@
   {
     "id": "vdm-marques-arcaniques-metal",
     "type": "tables",
+    "kind": "tiree",
     "label": "Marques Arcaniques de Chamon (VDM)",
     "die": {
       "n": 1,
@@ -1831,6 +1844,7 @@
   {
     "id": "vdm-marques-arcaniques-vie",
     "type": "tables",
+    "kind": "tiree",
     "label": "Marques Arcaniques de Ghyran (VDM)",
     "die": {
       "n": 1,
@@ -1980,6 +1994,7 @@
   {
     "id": "vdm-marques-arcaniques-cieux",
     "type": "tables",
+    "kind": "tiree",
     "label": "Marques Arcaniques d'Azyr (VDM)",
     "die": {
       "n": 1,
@@ -2136,6 +2151,7 @@
   {
     "id": "vdm-marques-arcaniques-ombres",
     "type": "tables",
+    "kind": "tiree",
     "label": "Marques Arcaniques d'Ulgu (VDM)",
     "die": {
       "n": 1,
@@ -2337,6 +2353,7 @@
   {
     "id": "vdm-marques-arcaniques-mort",
     "type": "tables",
+    "kind": "tiree",
     "label": "Marques Arcaniques de Shyish (VDM)",
     "die": {
       "n": 1,
@@ -2486,6 +2503,7 @@
   {
     "id": "vdm-marques-arcaniques-feu",
     "type": "tables",
+    "kind": "tiree",
     "label": "Marques Arcaniques d'Aqshy (VDM)",
     "die": {
       "n": 1,
@@ -2624,6 +2642,7 @@
   {
     "id": "vdm-marques-arcaniques-bete",
     "type": "tables",
+    "kind": "tiree",
     "label": "Marques Arcaniques de Ghur (VDM)",
     "die": {
       "n": 1,
@@ -2767,6 +2786,7 @@
   {
     "id": "vdm-maladie-coups-de-poing-maudits",
     "type": "tables",
+    "kind": "tiree",
     "label": "Maladie des coups-de-poing maudits (VDM)",
     "die": {
       "n": 1,
@@ -2847,6 +2867,7 @@
   {
     "id": "vdm-catastrophes-de-brassage",
     "type": "tables",
+    "kind": "tiree",
     "label": "Catastrophes de brassage",
     "borneHauteOuverte": true,
     "die": {
@@ -3024,6 +3045,7 @@
   {
     "id": "vdm-symboles-augure",
     "type": "tables",
+    "kind": "tiree",
     "label": "Tableau des Symboles — Augure",
     "die": {
       "n": 1,
@@ -3166,6 +3188,7 @@
   {
     "id": "vdm-projection-de-la-tornade-de-thorsen",
     "type": "tables",
+    "kind": "tiree",
     "label": "Projection de la Tornade de Thorsen",
     "die": {
       "n": 1,
@@ -3516,6 +3539,7 @@
   {
     "id": "tableau-des-evenements",
     "type": "tables",
+    "kind": "tiree",
     "label": "Tableau des Événements",
     "source": {
       "book": "livre-de-base",
@@ -4664,6 +4688,7 @@
   {
     "id": "evenements-regionaux",
     "type": "tables",
+    "kind": "tiree",
     "label": "Regional Events",
     "source": {
       "book": "core-rulebook-5e",
@@ -5503,6 +5528,7 @@
   {
     "id": "tableau-des-destinees-5e",
     "type": "tables",
+    "kind": "tiree",
     "label": "Tableau des Destinées (5e)",
     "descRef": {
       "book": "core-rulebook-5e",
@@ -6211,6 +6237,7 @@
   {
     "id": "evenements-de-personnage",
     "type": "tables",
+    "kind": "tiree",
     "label": "Character Events",
     "source": {
       "book": "core-rulebook-5e",
@@ -7059,6 +7086,7 @@
   {
     "id": "poxes-du-chaudron",
     "type": "tables",
+    "kind": "tiree",
     "label": "Poxes du chaudron",
     "source": {
       "book": "lustria",
@@ -7201,6 +7229,7 @@
   {
     "id": "evenements-de-lustrie",
     "type": "tables",
+    "kind": "tiree",
     "label": "Événements de Lustrie",
     "maison": "Lecture consignée : sous la règle « Colonies hors du Nouveau Monde », la table vaut dans toute colonie. Une rangée qui nomme la sorte détruite reste substituable par une Fortification (Lustria 86 l.48), aucune ne l’excluant. Sous un Capitole en fonction que tient la compagnie du groupe ou une faction alliée de celle du groupe (Lustria 86 l.100), un héros par interlude peut inverser son jet ; le chef fantoche relève de la compagnie qui tient le Capitole.",
     "source": {
@@ -8428,8 +8457,2667 @@
     ]
   },
   {
+    "id": "rencontres-positives",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Rencontres positives",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 35,
+      "note": "EDOC 08 l.186-199"
+    },
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "enjeu": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "etape-rencontre"
+      }
+    },
+    "nature": "rencontre",
+    "categorie": "positives",
+    "entries": [
+      {
+        "min": 1,
+        "max": 25,
+        "id": "bonne-compagnie",
+        "label": "Bonne compagnie",
+        "descRef": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "ch": "08",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rencontres-positives",
+              "secOcc": 1,
+              "row": "01-25",
+              "col": "Rencontre",
+              "sum": "bdfbdc61c4a6b434"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 26,
+        "max": 45,
+        "id": "utile",
+        "label": "Voilà qui est utile !",
+        "descRef": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "ch": "08",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rencontres-positives",
+              "secOcc": 1,
+              "row": "26-45",
+              "col": "Rencontre",
+              "sum": "b3ed4ce8acb25411"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 46,
+        "max": 60,
+        "id": "merveilleux-hebergement",
+        "label": "Un merveilleux hébergement",
+        "descRef": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "ch": "08",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rencontres-positives",
+              "secOcc": 1,
+              "row": "46-60",
+              "col": "Rencontre",
+              "sum": "1fe87ebd181145e2"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 61,
+        "max": 75,
+        "id": "temps-libre",
+        "label": "Temps libre",
+        "descRef": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "ch": "08",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rencontres-positives",
+              "secOcc": 1,
+              "row": "61-75",
+              "col": "Rencontre",
+              "sum": "8a5f1a8fa3a85de4"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "activiteDeVoyageSupplementaire"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 76,
+        "max": 90,
+        "id": "un-mot-gentil",
+        "label": "Un mot gentil",
+        "descRef": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "ch": "08",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rencontres-positives",
+              "secOcc": 1,
+              "row": "76-90",
+              "col": "Rencontre",
+              "sum": "edc752d9adbacd50"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 91,
+        "max": 95,
+        "id": "raccourci",
+        "label": "Raccourci",
+        "descRef": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "ch": "08",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rencontres-positives",
+              "secOcc": 1,
+              "row": "91-95",
+              "col": "Rencontre",
+              "sum": "67141fa70cdd0f08"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 96,
+        "max": 100,
+        "id": "voyage-tranquille",
+        "label": "Voyage tranquille",
+        "descRef": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "ch": "08",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rencontres-positives",
+              "secOcc": 1,
+              "row": "96-00",
+              "col": "Rencontre",
+              "sum": "591bf7f2ff207973"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "guerisonComplete"
+          },
+          {
+            "op": "removeCondition",
+            "id": {
+              "id": "extenue"
+            },
+            "all": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rencontres-fortuites",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Rencontres fortuites",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 35,
+      "note": "EDOC 08 l.201-217"
+    },
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "enjeu": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "etape-rencontre"
+      }
+    },
+    "nature": "rencontre",
+    "categorie": "fortuites",
+    "entries": [
+      {
+        "min": 1,
+        "max": 10,
+        "id": "environnement-suspect",
+        "label": "Environnement suspect",
+        "descRef": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "ch": "08",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rencontres-fortuites",
+              "secOcc": 1,
+              "row": "1-10",
+              "col": "Rencontre",
+              "sum": "15893678b59fc38f"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 11,
+        "max": 20,
+        "id": "champ-de-bataille",
+        "label": "Champ de bataille",
+        "descRef": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "ch": "08",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rencontres-fortuites",
+              "secOcc": 1,
+              "row": "11-20",
+              "col": "Rencontre",
+              "sum": "3d9868a4ea59c9fd"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 21,
+        "max": 30,
+        "id": "deplacement-de-masse",
+        "label": "Déplacement de masse",
+        "descRef": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "ch": "08",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rencontres-fortuites",
+              "secOcc": 1,
+              "row": "21-30",
+              "col": "Rencontre",
+              "sum": "3a1e6d4b321da974"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 31,
+        "max": 40,
+        "id": "un-rival",
+        "label": "Oh non, pas eux !",
+        "descRef": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "ch": "08",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rencontres-fortuites",
+              "secOcc": 1,
+              "row": "31-40",
+              "col": "Rencontre",
+              "sum": "c8b44feac37fae4d"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 41,
+        "max": 50,
+        "id": "tentations",
+        "label": "Tentations sur la route",
+        "descRef": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "ch": "08",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rencontres-fortuites",
+              "secOcc": 1,
+              "row": "41-50",
+              "col": "Rencontre",
+              "sum": "35722c560f73d347"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 51,
+        "max": 65,
+        "id": "mauvaise-influence",
+        "label": "Mauvaise influence !",
+        "descRef": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "ch": "08",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rencontres-fortuites",
+              "secOcc": 1,
+              "row": "51-65",
+              "col": "Rencontre",
+              "sum": "732d1fd2270443a5"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 66,
+        "max": 75,
+        "id": "route-a-peage",
+        "label": "Route à péage",
+        "descRef": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "ch": "08",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rencontres-fortuites",
+              "secOcc": 1,
+              "row": "66-75",
+              "col": "Rencontre",
+              "sum": "0fea1e52d5023c2b"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 76,
+        "max": 80,
+        "id": "chose-anormale",
+        "label": "La chose qui ne devrait pas être",
+        "descRef": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "ch": "08",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rencontres-fortuites",
+              "secOcc": 1,
+              "row": "76-80",
+              "col": "Rencontre",
+              "sum": "283c907ce4e40f2d"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 81,
+        "max": 90,
+        "id": "providence",
+        "label": "La Providence",
+        "descRef": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "ch": "08",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rencontres-fortuites",
+              "secOcc": 1,
+              "row": "81-90",
+              "col": "Rencontre",
+              "sum": "e5ae80d8b1776d77"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 91,
+        "max": 100,
+        "id": "ami-dans-le-besoin",
+        "label": "Un ami dans le besoin",
+        "descRef": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "ch": "08",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rencontres-fortuites",
+              "secOcc": 1,
+              "row": "91-00",
+              "col": "Rencontre",
+              "sum": "e5d3ed81839f6d1a"
+            }
+          ]
+        },
+        "ops": []
+      }
+    ]
+  },
+  {
+    "id": "rencontres-dangereuses",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Rencontres dangereuses",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 36,
+      "note": "EDOC 08 l.219-233"
+    },
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "enjeu": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "etape-rencontre"
+      }
+    },
+    "nature": "rencontre",
+    "categorie": "dangereuses",
+    "entries": [
+      {
+        "min": 1,
+        "max": 10,
+        "id": "voyage-fatigant",
+        "label": "Voyage fatigant !",
+        "descRef": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "ch": "08",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rencontres-dangereuses",
+              "secOcc": 1,
+              "row": "1-10",
+              "col": "Rencontre",
+              "sum": "c982ee98049d6d8d"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "survie-en-exterieur"
+            },
+            "difficulty": "accessible",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-voyage-fatigant",
+                "entryId": "voyage-fatigant",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "extenue"
+                  },
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "min": 11,
+        "max": 20,
+        "id": "voleurs",
+        "label": "Voleurs !",
+        "descRef": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "ch": "08",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rencontres-dangereuses",
+              "secOcc": 1,
+              "row": "11-20",
+              "col": "Rencontre",
+              "sum": "eb95906a0320573d"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 21,
+        "max": 30,
+        "id": "territoire-hostile",
+        "label": "Territoire hostile",
+        "descRef": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "ch": "08",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rencontres-dangereuses",
+              "secOcc": 1,
+              "row": "21-30",
+              "col": "Rencontre",
+              "sum": "1c8f29f5fe237e82"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Traverser le territoire",
+          "oui": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "discretion",
+                "spec": "rurale"
+              },
+              "difficulty": "intermediaire",
+              "chacun": true,
+              "stake": {
+                "key": {
+                  "dataset": "voyage",
+                  "kind": "etape-rencontre-territoire-hostile",
+                  "entryId": "territoire-hostile",
+                  "entryCategory": "effectTableRows"
+                }
+              }
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "embuscadeDeRoute",
+                    "surpris": true
+                  }
+                ]
+              }
+            }
+          },
+          "non": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "extenue"
+                  },
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "min": 31,
+        "max": 40,
+        "id": "terre-empoisonnee",
+        "label": "Terre empoisonnée",
+        "descRef": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "ch": "08",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rencontres-dangereuses",
+              "secOcc": 1,
+              "row": "31-40",
+              "col": "Rencontre",
+              "sum": "cfb9e0c2d6525713"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 41,
+        "max": 50,
+        "id": "nature-hostile",
+        "label": "Même la nature vous déteste !",
+        "descRef": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "ch": "08",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rencontres-dangereuses",
+              "secOcc": 1,
+              "row": "41-50",
+              "col": "Rencontre",
+              "sum": "7fb62c0a651c78d7"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 51,
+        "max": 70,
+        "id": "tres-mauvais-temps",
+        "label": "Très mauvais temps",
+        "descRef": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "ch": "08",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rencontres-dangereuses",
+              "secOcc": 1,
+              "row": "51-70",
+              "col": "Rencontre",
+              "sum": "31385246b9f91c79"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "meteoDuProchainJet",
+                "mod": 40
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 71,
+        "max": 80,
+        "id": "equipement-endommage",
+        "label": "Équipement essentiel endommagé",
+        "descRef": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "ch": "08",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rencontres-dangereuses",
+              "secOcc": 1,
+              "row": "71-80",
+              "col": "Rencontre",
+              "sum": "2e02eded36214c0c"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 81,
+        "max": 90,
+        "id": "conditions-repugnantes",
+        "label": "Conditions répugnantes !",
+        "descRef": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "ch": "08",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rencontres-dangereuses",
+              "secOcc": 1,
+              "row": "81-90",
+              "col": "Rencontre",
+              "sum": "33365b8acaa36d99"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "exposeDisease",
+                "disease": {
+                  "id": "verole-du-tanneur"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 91,
+        "max": 100,
+        "id": "monture-en-fuite",
+        "label": "Monture en fuite",
+        "descRef": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "ch": "08",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rencontres-dangereuses",
+              "secOcc": 1,
+              "row": "91-00",
+              "col": "Rencontre",
+              "sum": "862b0f30096a7f4b"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "montureEnFuite"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": {
+                  "volontaires": "Récupérer la bête égarée"
+                },
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "extenue"
+                    },
+                    "value": 1
+                  },
+                  {
+                    "op": "testDExposition"
+                  },
+                  {
+                    "op": "montureRetrouvee"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "monturePerdue"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "peripeties",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Péripéties",
+    "source": {
+      "book": "livre-de-base",
+      "page": 263,
+      "note": "Péripéties (conseils de voyage MJ), LDB 51 l.210-221"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "enjeu": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "route-peripetie-table"
+      }
+    },
+    "nature": "rencontre",
+    "entries": [
+      {
+        "min": 1,
+        "max": 1,
+        "id": "voyage-reposant",
+        "label": "Voyage reposant",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "peripeties",
+              "secOcc": 1,
+              "row": "1",
+              "col": "Péripéties",
+              "sum": "ad5a67d2c5d3d3bb"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "guerisonComplete"
+          },
+          {
+            "op": "removeCondition",
+            "id": {
+              "id": "extenue"
+            },
+            "all": true
+          }
+        ]
+      },
+      {
+        "min": 2,
+        "max": 2,
+        "id": "quelque-chose-d-interessant",
+        "label": "Quelque chose d’intéressant !",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "peripeties",
+              "secOcc": 1,
+              "row": "2",
+              "col": "Péripéties",
+              "sum": "b182baee99f4989b"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "id": "a-present-c-est-utile",
+        "label": "À présent, c’est utile !",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "peripeties",
+              "secOcc": 1,
+              "row": "3",
+              "col": "Péripéties",
+              "sum": "b56e38675aeee092"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 4,
+        "max": 4,
+        "id": "voyage-ereintant",
+        "label": "Voyage éreintant !",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "peripeties",
+              "secOcc": 1,
+              "row": "4",
+              "col": "Péripéties",
+              "sum": "3168b450e89839f9"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "survie-en-exterieur"
+            },
+            "difficulty": "accessible",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "route-peripetie-survie",
+                "entryId": "voyage-ereintant",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "extenue"
+                  },
+                  "value": 1
+                },
+                {
+                  "op": "jourDeRetard"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "min": 5,
+        "max": 5,
+        "id": "poursuivis",
+        "label": "Poursuivis !",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "peripeties",
+              "secOcc": 1,
+              "row": "5",
+              "col": "Péripéties",
+              "sum": "8f715ccec3605073"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 6,
+        "max": 6,
+        "id": "voleurs-ldb",
+        "label": "Voleurs !",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "peripeties",
+              "secOcc": 1,
+              "row": "6",
+              "col": "Péripéties",
+              "sum": "a4ecd4836ae656e4"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 7,
+        "max": 7,
+        "id": "pas-encore",
+        "label": "Pas encore !",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "peripeties",
+              "secOcc": 1,
+              "row": "7",
+              "col": "Péripéties",
+              "sum": "d83f4e896f6f6d4e"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 8,
+        "max": 8,
+        "id": "mauvaise-influence-ldb",
+        "label": "Mauvaise influence !",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "peripeties",
+              "secOcc": 1,
+              "row": "8",
+              "col": "Péripéties",
+              "sum": "5f7156accc057c65"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 9,
+        "max": 9,
+        "id": "meme-la-nature-vous-deteste",
+        "label": "Même la nature vous déteste !",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "peripeties",
+              "secOcc": 1,
+              "row": "9",
+              "col": "Péripéties",
+              "sum": "0b63a54baab1caa6"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 10,
+        "max": 10,
+        "id": "attaques",
+        "label": "Attaqués !",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "51",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "peripeties",
+              "secOcc": 1,
+              "row": "10",
+              "col": "Péripéties",
+              "sum": "8e5b8c8d8e051738"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "perception"
+            },
+            "difficulty": "accessible",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "route-peripetie-perception",
+                "entryId": "attaques",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "embuscadeDeRoute",
+                  "surpris": false
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "embuscadeDeRoute",
+                  "surpris": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "rencontres-de-route",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Voyage par la route",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 268,
+      "note": "CRB 076 l.158-171"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "enjeu": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "rencontre-du-jour"
+      }
+    },
+    "nature": "rencontre",
+    "lieu": {
+      "id": "route"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 1,
+        "id": "sanctuaire-de-bord-de-route",
+        "label": "Sanctuaire en bord de route",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "roads-rivers",
+              "secOcc": 1,
+              "row": "1",
+              "col": "Encounter",
+              "sum": "a96d9f984082fdbb"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 2,
+        "max": 2,
+        "id": "barriere-de-peage",
+        "label": "Barrière de péage",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "roads-rivers",
+              "secOcc": 1,
+              "row": "2",
+              "col": "Encounter",
+              "sum": "dc575c5c27fe8faf"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "id": "cortege-funebre",
+        "label": "Cortège funèbre",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "roads-rivers",
+              "secOcc": 1,
+              "row": "3",
+              "col": "Encounter",
+              "sum": "132125a2c8aa04d1"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 4,
+        "max": 4,
+        "id": "gibet-de-la-route",
+        "label": "Gibet",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "roads-rivers",
+              "secOcc": 1,
+              "row": "4",
+              "col": "Encounter",
+              "sum": "93ca7dbbe8d01318"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 5,
+        "max": 5,
+        "id": "voyageurs-sur-la-route",
+        "label": "Compagnons de route",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "roads-rivers",
+              "secOcc": 1,
+              "row": "5",
+              "col": "Encounter",
+              "sum": "b264fa9af8d766d5"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "tirageCommun",
+            "table": {
+              "id": "compagnons-de-route"
+            }
+          }
+        ]
+      },
+      {
+        "min": 6,
+        "max": 6,
+        "id": "auberge-de-bord-de-route",
+        "label": "Auberge de bord de route",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "roads-rivers",
+              "secOcc": 1,
+              "row": "6",
+              "col": "Encounter",
+              "sum": "c1d1d93a8c2f1e95"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 7,
+        "max": 7,
+        "id": "totem-d-hommes-betes",
+        "label": "Totem d’hommes-bêtes",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "roads-rivers",
+              "secOcc": 1,
+              "row": "7",
+              "col": "Encounter",
+              "sum": "65fefe466dfd73d3"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 8,
+        "max": 8,
+        "id": "troupes-en-marche",
+        "label": "Troupes en marche",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "roads-rivers",
+              "secOcc": 1,
+              "row": "8",
+              "col": "Encounter",
+              "sum": "a49b39d479966d31"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 9,
+        "max": 9,
+        "id": "cadavre-sur-la-route",
+        "label": "Cadavre",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "roads-rivers",
+              "secOcc": 1,
+              "row": "9",
+              "col": "Encounter",
+              "sum": "96cbe45807212eb7"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 10,
+        "max": 10,
+        "id": "bucher-de-la-route",
+        "label": "Bûcher",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "roads-rivers",
+              "secOcc": 1,
+              "row": "0",
+              "col": "Encounter",
+              "sum": "c72b6cd06cca28ef"
+            }
+          ]
+        },
+        "ops": []
+      }
+    ]
+  },
+  {
+    "id": "rencontres-de-riviere",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Voyage par la rivière",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 269,
+      "note": "CRB 076 l.185-198"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "enjeu": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "rencontre-du-jour"
+      }
+    },
+    "nature": "rencontre",
+    "lieu": {
+      "id": "riviere"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 1,
+        "id": "arbre-noye",
+        "label": "Arbre noyé",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sights-and-sounds-of-the-empire",
+              "secOcc": 1,
+              "row": "1",
+              "col": "Encounter",
+              "table": "travelling by river#1",
+              "sum": "7f67827eb8fa9071"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 2,
+        "max": 2,
+        "id": "bac-de-la-riviere",
+        "label": "Bac",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sights-and-sounds-of-the-empire",
+              "secOcc": 1,
+              "row": "2",
+              "col": "Encounter",
+              "table": "travelling by river#1",
+              "sum": "3b6fce8dfb33616e"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "id": "barque-du-mort",
+        "label": "Barque du mort",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sights-and-sounds-of-the-empire",
+              "secOcc": 1,
+              "row": "3",
+              "col": "Encounter",
+              "table": "travelling by river#1",
+              "sum": "9f3f5077622d3868"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 4,
+        "max": 4,
+        "id": "prise-du-pecheur",
+        "label": "Prise du pêcheur",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sights-and-sounds-of-the-empire",
+              "secOcc": 1,
+              "row": "4",
+              "col": "Encounter",
+              "table": "travelling by river#1",
+              "sum": "21498587bfff90b8"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 5,
+        "max": 5,
+        "id": "voyageurs-sur-la-riviere",
+        "label": "Compagnons de route",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sights-and-sounds-of-the-empire",
+              "secOcc": 1,
+              "row": "5",
+              "col": "Encounter",
+              "table": "travelling by river#1",
+              "sum": "791836761e793ddb"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "tirageCommun",
+            "table": {
+              "id": "compagnons-de-route"
+            }
+          }
+        ]
+      },
+      {
+        "min": 6,
+        "max": 6,
+        "id": "barge-pestiferee",
+        "label": "Barge pestiférée",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sights-and-sounds-of-the-empire",
+              "secOcc": 1,
+              "row": "6",
+              "col": "Encounter",
+              "table": "travelling by river#1",
+              "sum": "0aee5e33b2445e46"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 7,
+        "max": 7,
+        "id": "fete-au-fil-de-l-eau",
+        "label": "Fête au fil de l’eau",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sights-and-sounds-of-the-empire",
+              "secOcc": 1,
+              "row": "7",
+              "col": "Encounter",
+              "table": "travelling by river#1",
+              "sum": "7818fc6346637354"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 8,
+        "max": 8,
+        "id": "camp-abandonne",
+        "label": "Camp abandonné",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sights-and-sounds-of-the-empire",
+              "secOcc": 1,
+              "row": "8",
+              "col": "Encounter",
+              "table": "travelling by river#1",
+              "sum": "93f1f25670618517"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 9,
+        "max": 9,
+        "id": "tir-de-semonce",
+        "label": "Tir de semonce",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sights-and-sounds-of-the-empire",
+              "secOcc": 1,
+              "row": "9",
+              "col": "Encounter",
+              "table": "travelling by river#1",
+              "sum": "3085612d519868ac"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 10,
+        "max": 10,
+        "id": "gibets-de-la-rive",
+        "label": "Gibets de la rive",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sights-and-sounds-of-the-empire",
+              "secOcc": 1,
+              "row": "0",
+              "col": "Encounter",
+              "table": "travelling by river#1",
+              "sum": "2182f4b96b751d04"
+            }
+          ]
+        },
+        "ops": []
+      }
+    ]
+  },
+  {
+    "id": "compagnons-de-route",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Compagnons de route",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 270,
+      "note": "CRB 076 l.200-213"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "enjeu": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "rencontre-du-jour"
+      }
+    },
+    "nature": "rencontre",
+    "entries": [
+      {
+        "min": 1,
+        "max": 1,
+        "id": "voyageurs-gens-du-vieux-monde",
+        "label": "Gens du Vieux Monde",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sights-and-sounds-of-the-empire",
+              "secOcc": 1,
+              "row": "1",
+              "col": "Encounter",
+              "table": "fellow travellers#1",
+              "sum": "b671d740dc570e2f"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 2,
+        "max": 2,
+        "id": "voyageurs-marchands",
+        "label": "Marchands",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sights-and-sounds-of-the-empire",
+              "secOcc": 1,
+              "row": "2",
+              "col": "Encounter",
+              "table": "fellow travellers#1",
+              "sum": "f737dc6dd132014a"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "id": "voyageurs-la-loi",
+        "label": "La Loi",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sights-and-sounds-of-the-empire",
+              "secOcc": 1,
+              "row": "3",
+              "col": "Encounter",
+              "table": "fellow travellers#1",
+              "sum": "14647c3d2286c698"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 4,
+        "max": 4,
+        "id": "voyageurs-individus-louches",
+        "label": "Individus louches",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sights-and-sounds-of-the-empire",
+              "secOcc": 1,
+              "row": "4",
+              "col": "Encounter",
+              "table": "fellow travellers#1",
+              "sum": "4ee3d4adeb6fdb68"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 5,
+        "max": 5,
+        "id": "voyageurs-saltimbanques",
+        "label": "Saltimbanques",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sights-and-sounds-of-the-empire",
+              "secOcc": 1,
+              "row": "5",
+              "col": "Encounter",
+              "table": "fellow travellers#1",
+              "sum": "45c273cf68656f8e"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 6,
+        "max": 6,
+        "id": "voyageurs-nobles",
+        "label": "Noblesse",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sights-and-sounds-of-the-empire",
+              "secOcc": 1,
+              "row": "6",
+              "col": "Encounter",
+              "table": "fellow travellers#1",
+              "sum": "a907a9f8e6d173fd"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 7,
+        "max": 7,
+        "id": "voyageurs-halflings",
+        "label": "Halflings",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sights-and-sounds-of-the-empire",
+              "secOcc": 1,
+              "row": "7",
+              "col": "Encounter",
+              "table": "fellow travellers#1",
+              "sum": "cf2f6dfca54b602f"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 8,
+        "max": 8,
+        "id": "voyageurs-nains",
+        "label": "Nains",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sights-and-sounds-of-the-empire",
+              "secOcc": 1,
+              "row": "8",
+              "col": "Encounter",
+              "table": "fellow travellers#1",
+              "sum": "8640b12a2e9076e7"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 9,
+        "max": 9,
+        "id": "voyageurs-elfes",
+        "label": "Elfes",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sights-and-sounds-of-the-empire",
+              "secOcc": 1,
+              "row": "9",
+              "col": "Encounter",
+              "table": "fellow travellers#1",
+              "sum": "121a2302db9fca47"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 10,
+        "max": 10,
+        "id": "voyageurs-de-contrees-lointaines",
+        "label": "Voyageurs de contrées lointaines",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sights-and-sounds-of-the-empire",
+              "secOcc": 1,
+              "row": "0",
+              "col": "Encounter",
+              "table": "fellow travellers#1",
+              "sum": "61dc6a63804896b0"
+            }
+          ]
+        },
+        "ops": []
+      }
+    ]
+  },
+  {
+    "id": "vie-urbaine",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Vie urbaine",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 271,
+      "note": "CRB 076 l.215-228"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "enjeu": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "rencontre-du-jour"
+      }
+    },
+    "nature": "rencontre",
+    "lieu": {
+      "id": "ville"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 1,
+        "id": "tas-d-ordures",
+        "label": "Tas d’ordures",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sights-and-sounds-of-the-empire",
+              "secOcc": 1,
+              "row": "1",
+              "col": "Encounter",
+              "table": "city life#1",
+              "sum": "4232019f94dc77be"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 2,
+        "max": 2,
+        "id": "boucherie-de-la-rue",
+        "label": "Boucherie",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sights-and-sounds-of-the-empire",
+              "secOcc": 1,
+              "row": "2",
+              "col": "Encounter",
+              "table": "city life#1",
+              "sum": "999fc0c8c8b18437"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "id": "sorciere-brulee",
+        "label": "Sorcière brûlée",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sights-and-sounds-of-the-empire",
+              "secOcc": 1,
+              "row": "3",
+              "col": "Encounter",
+              "table": "city life#1",
+              "sum": "2c321dd05cdaeccd"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 4,
+        "max": 4,
+        "id": "carrosse-de-noble",
+        "label": "Carrosse de noble",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sights-and-sounds-of-the-empire",
+              "secOcc": 1,
+              "row": "4",
+              "col": "Encounter",
+              "table": "city life#1",
+              "sum": "4873dc3857ff3d11"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 5,
+        "max": 5,
+        "id": "avis-de-chasseur-de-sorcieres",
+        "label": "Avis de chasseur de sorcières",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sights-and-sounds-of-the-empire",
+              "secOcc": 1,
+              "row": "5",
+              "col": "Encounter",
+              "table": "city life#1",
+              "sum": "1052c33424c57707"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 6,
+        "max": 6,
+        "id": "bouche-d-egout",
+        "label": "Bouche d’égout",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sights-and-sounds-of-the-empire",
+              "secOcc": 1,
+              "row": "6",
+              "col": "Encounter",
+              "table": "city life#1",
+              "sum": "4f4e3b4fef65d4e8"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 7,
+        "max": 7,
+        "id": "precheur-de-rue",
+        "label": "Prêcheur de rue",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sights-and-sounds-of-the-empire",
+              "secOcc": 1,
+              "row": "7",
+              "col": "Encounter",
+              "table": "city life#1",
+              "sum": "0d89a5609e6dbc5f"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 8,
+        "max": 8,
+        "id": "etal-de-tourtes-halfling",
+        "label": "Étal de tourtes halfling",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sights-and-sounds-of-the-empire",
+              "secOcc": 1,
+              "row": "8",
+              "col": "Encounter",
+              "table": "city life#1",
+              "sum": "d4c07fc96ca6df0a"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 9,
+        "max": 9,
+        "id": "soldats-en-permission",
+        "label": "En permission",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sights-and-sounds-of-the-empire",
+              "secOcc": 1,
+              "row": "9",
+              "col": "Encounter",
+              "table": "city life#1",
+              "sum": "2bfeb98c3d72463f"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 10,
+        "max": 10,
+        "id": "ogre-endormi",
+        "label": "Ogre endormi",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sights-and-sounds-of-the-empire",
+              "secOcc": 1,
+              "row": "0",
+              "col": "Encounter",
+              "table": "city life#1",
+              "sum": "8bb2fc2aee69351f"
+            }
+          ]
+        },
+        "ops": []
+      }
+    ]
+  },
+  {
+    "id": "rencontres-de-jungle",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Rencontres de la jungle",
+    "source": {
+      "book": "lustria",
+      "page": 205,
+      "note": "Lustria 83 l.106-127"
+    },
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "enjeu": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "etape-rencontre"
+      }
+    },
+    "nature": "rencontre",
+    "entries": [
+      {
+        "min": 1,
+        "max": 5,
+        "id": "migration-de-lezards-tonnerre",
+        "label": "Migration de lézards-tonnerre",
+        "descRef": {
+          "book": "lustria",
+          "ch": "83",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "jungle-encounters",
+              "secOcc": 1,
+              "row": "01–05",
+              "col": "Encounter",
+              "sum": "dcff8e304cffd9c3"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 6,
+        "max": 15,
+        "id": "pieges-des-hommes-lezards",
+        "label": "Pièges des hommes-lézards",
+        "descRef": {
+          "book": "lustria",
+          "ch": "83",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "jungle-encounters",
+              "secOcc": 1,
+              "row": "06-15",
+              "col": "Encounter",
+              "sum": "6bd7d85a9cb3cf25"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 16,
+        "max": 25,
+        "id": "predateurs-a-l-affut",
+        "label": "Prédateurs à l’affût",
+        "descRef": {
+          "book": "lustria",
+          "ch": "83",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "jungle-encounters",
+              "secOcc": 1,
+              "row": "16-25",
+              "col": "Encounter",
+              "sum": "abd40f93958e3ef2"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 26,
+        "max": 35,
+        "id": "crues-subites",
+        "label": "Crues subites",
+        "descRef": {
+          "book": "lustria",
+          "ch": "83",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "jungle-encounters",
+              "secOcc": 1,
+              "row": "26-35",
+              "col": "Encounter",
+              "sum": "b988f3371b36e1c4"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 36,
+        "max": 45,
+        "id": "mal-nauseabond",
+        "label": "Mal nauséabond",
+        "descRef": {
+          "book": "lustria",
+          "ch": "83",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "jungle-encounters",
+              "secOcc": 1,
+              "row": "36-45",
+              "col": "Encounter",
+              "sum": "8efb777b8a5d5eee"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "tirageCommun",
+            "table": {
+              "id": "poxes-du-chaudron"
+            }
+          }
+        ]
+      },
+      {
+        "min": 46,
+        "max": 50,
+        "id": "vivres-gates",
+        "label": "Vivres gâtés",
+        "descRef": {
+          "book": "lustria",
+          "ch": "83",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "jungle-encounters",
+              "secOcc": 1,
+              "row": "46-50",
+              "col": "Encounter",
+              "sum": "8dae71518f4e0410"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 51,
+        "max": 60,
+        "id": "terre-avide",
+        "label": "Terre avide",
+        "descRef": {
+          "book": "lustria",
+          "ch": "83",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "jungle-encounters",
+              "secOcc": 1,
+              "row": "51-60",
+              "col": "Encounter",
+              "sum": "ed3f5b99667587ae"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 61,
+        "max": 65,
+        "id": "malediction-magique",
+        "label": "Malédiction magique",
+        "descRef": {
+          "book": "lustria",
+          "ch": "83",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "jungle-encounters",
+              "secOcc": 1,
+              "row": "61-65",
+              "col": "Encounter",
+              "sum": "c8a6c4eafe9c434d"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 66,
+        "max": 70,
+        "id": "pistes-mouvantes",
+        "label": "Pistes mouvantes",
+        "descRef": {
+          "book": "lustria",
+          "ch": "83",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "jungle-encounters",
+              "secOcc": 1,
+              "row": "66-70",
+              "col": "Encounter",
+              "sum": "64bceaea27a9d7fd"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 71,
+        "max": 75,
+        "id": "nuage-de-spores",
+        "label": "Nuage de spores",
+        "descRef": {
+          "book": "lustria",
+          "ch": "83",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "jungle-encounters",
+              "secOcc": 1,
+              "row": "71-75",
+              "col": "Encounter",
+              "sum": "76516f604a63008d"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 76,
+        "max": 85,
+        "id": "nuee-d-insectes",
+        "label": "Nuée d’insectes",
+        "descRef": {
+          "book": "lustria",
+          "ch": "83",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "jungle-encounters",
+              "secOcc": 1,
+              "row": "76-85",
+              "col": "Encounter",
+              "sum": "7ad412a819e593dd"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 86,
+        "max": 90,
+        "id": "eruption-volcanique",
+        "label": "Éruption volcanique",
+        "descRef": {
+          "book": "lustria",
+          "ch": "83",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "jungle-encounters",
+              "secOcc": 1,
+              "row": "86-90",
+              "col": "Encounter",
+              "sum": "47799f3698b6844d"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 91,
+        "max": 95,
+        "id": "mauvais-presages",
+        "label": "Mauvais présages",
+        "descRef": {
+          "book": "lustria",
+          "ch": "83",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "jungle-encounters",
+              "secOcc": 1,
+              "row": "91-95",
+              "col": "Encounter",
+              "sum": "96da55ba8ae96db9"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 96,
+        "max": 100,
+        "id": "protections-de-desorientation",
+        "label": "Protections de désorientation",
+        "descRef": {
+          "book": "lustria",
+          "ch": "83",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "jungle-encounters",
+              "secOcc": 1,
+              "row": "96-100",
+              "col": "Encounter",
+              "sum": "051272d23a783931"
+            }
+          ]
+        },
+        "ops": []
+      }
+    ]
+  },
+  {
+    "id": "rencontres-de-riviere-lustrie",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Rencontres de rivière (Lustrie)",
+    "source": {
+      "book": "lustria",
+      "page": 206,
+      "note": "Lustria 83 l.129-147"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "enjeu": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "etape-rencontre"
+      }
+    },
+    "nature": "rencontre",
+    "lieu": {
+      "id": "riviere"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 1,
+        "id": "greement-arrache",
+        "label": "Gréement arraché",
+        "descRef": {
+          "book": "lustria",
+          "ch": "83",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "river-travel",
+              "secOcc": 1,
+              "row": "1",
+              "col": "Encounter",
+              "sum": "8c0b833b5a9b942e"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 2,
+        "max": 2,
+        "id": "gouvernail-brise",
+        "label": "Gouvernail brisé",
+        "descRef": {
+          "book": "lustria",
+          "ch": "83",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "river-travel",
+              "secOcc": 1,
+              "row": "2",
+              "col": "Encounter",
+              "sum": "ac94c123b09c39fc"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "id": "machoires-claquantes",
+        "label": "Mâchoires claquantes",
+        "descRef": {
+          "book": "lustria",
+          "ch": "83",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "river-travel",
+              "secOcc": 1,
+              "row": "3",
+              "col": "Encounter",
+              "table": "river encounters#1",
+              "sum": "6f8738f6308cd4cb"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 4,
+        "max": 4,
+        "id": "hauts-fonds-traitres",
+        "label": "Hauts-fonds traîtres",
+        "descRef": {
+          "book": "lustria",
+          "ch": "83",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "river-travel",
+              "secOcc": 1,
+              "row": "4",
+              "col": "Encounter",
+              "table": "river encounters#1",
+              "sum": "1c2dc2bc97e52431"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 5,
+        "max": 5,
+        "id": "rapides-de-la-riviere",
+        "label": "Rapides",
+        "descRef": {
+          "book": "lustria",
+          "ch": "83",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "river-travel",
+              "secOcc": 1,
+              "row": "5",
+              "col": "Encounter",
+              "sum": "f8b80b01a6ef07d8"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 6,
+        "max": 6,
+        "id": "bome-folle",
+        "label": "Bôme folle",
+        "descRef": {
+          "book": "lustria",
+          "ch": "83",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "river-travel",
+              "secOcc": 1,
+              "row": "6",
+              "col": "Encounter",
+              "table": "river encounters#1",
+              "sum": "684c210283800fcf"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 7,
+        "max": 8,
+        "id": "debris-genants",
+        "label": "Débris gênants",
+        "descRef": {
+          "book": "lustria",
+          "ch": "83",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "river-travel",
+              "secOcc": 1,
+              "row": "7-8",
+              "col": "Encounter",
+              "sum": "f72418b080b6c8b3"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 9,
+        "max": 10,
+        "id": "vent-contraire",
+        "label": "Vent contraire",
+        "descRef": {
+          "book": "lustria",
+          "ch": "83",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "river-travel",
+              "secOcc": 1,
+              "row": "9-10",
+              "col": "Encounter",
+              "sum": "38d83743f78f7088"
+            }
+          ]
+        },
+        "ops": []
+      }
+    ]
+  },
+  {
     "id": "expedition-lustrienne",
     "type": "tables",
+    "kind": "tiree",
     "label": "Issue de l’expédition",
     "source": {
       "book": "lustria",
@@ -8502,6 +11190,1569 @@
             }
           }
         ]
+      }
+    ]
+  },
+  {
+    "id": "impayes-d-entreprise",
+    "type": "tables",
+    "kind": "parValeur",
+    "label": "Intérêts manqués d’une Entreprise",
+    "maison": "ADE3 07 l.27-29 laisse au créancier la sanction de chaque intérêt manqué, selon sa sphère d’influence. L’arbitrage retient celles qui se jouent sans scénario : l’intérêt suivant triplé, les Trappings les plus précieux, la saisie de l’Entreprise, et la Faveur due au créancier ; les politiciens qui entravent l’aventure, les jambes brisées, la prison et l’exécution ne sont pas offerts. Au-delà du troisième intérêt manqué, le troisième palier se rejoue. Le palier vise l’investisseur vivant du groupe qui a le plus investi.",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 8
+    },
+    "borneHauteOuverte": true,
+    "entries": [
+      {
+        "id": "impayes-conversation",
+        "min": 1,
+        "max": 1,
+        "label": "Une Conversation",
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "regle",
+            "regle": {
+              "id": "choix-du-creancier"
+            },
+            "valeur": "faveur"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "faveurAuCreancier",
+                  "level": "mineure"
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "choix",
+            "invite": "Ton créancier accepte de passer l’éponge si ton prochain intérêt est triplé. Acceptes-tu, plutôt que de lui devoir une Faveur Mineure ?",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "interetMajore",
+                    "facteur": 3
+                  }
+                ]
+              }
+            },
+            "non": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "faveurAuCreancier",
+                    "level": "mineure"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "impayes-avertissement",
+        "min": 2,
+        "max": 2,
+        "label": "Un Avertissement",
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "regle",
+            "regle": {
+              "id": "choix-du-creancier"
+            },
+            "valeur": "faveur"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "faveurAuCreancier",
+                  "level": "majeure"
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "choix",
+            "invite": "Ton créancier envoie ses agents saisir ton bien le plus précieux. Les laisses-tu faire, plutôt que de lui devoir une Faveur Majeure ?",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "objetPerdu",
+                    "tirage": "plusPrecieux"
+                  }
+                ]
+              }
+            },
+            "non": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "faveurAuCreancier",
+                    "level": "majeure"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "impayes-exemple",
+        "min": 3,
+        "max": null,
+        "label": "Un Exemple",
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "regle",
+            "regle": {
+              "id": "choix-du-creancier"
+            },
+            "valeur": "faveur"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "faveurAuCreancier",
+                  "level": "importante"
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "choix",
+            "invite": "Ton créancier fait de toi un exemple et saisit ton Entreprise. La lui abandonnes-tu, plutôt que de lui devoir une Faveur Importante ?",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "entrepriseSaisie"
+                  }
+                ]
+              }
+            },
+            "non": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "faveurAuCreancier",
+                    "level": "importante"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "evenements-d-entreprise",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Événements d’Entreprise",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 9,
+      "note": "ENTERPRISE EVENTS, ADE3 09 l.5-139 (pp.9-11)"
+    },
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "enjeu": {
+      "key": {
+        "dataset": "combat",
+        "kind": "interlude-evenement"
+      }
+    },
+    "auChoix": {
+      "tables": [
+        "tableau-des-evenements",
+        "evenements-de-personnage"
+      ],
+      "quand": {
+        "kind": "gereUneEntreprise"
+      }
+    },
+    "entries": [
+      {
+        "id": "entreprise-looming-bankruptcy",
+        "min": 1,
+        "max": 2,
+        "label": "Faillite imminente",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "01-02-looming-bankruptcy",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "032e5c1137c1d274"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "gereUneEntreprise",
+            "expansee": true
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "niveauPerdu",
+                  "suspenduSousDette": true
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "niveauPerdu"
+                }
+              ]
+            }
+          }
+        },
+        "maison": "Faillite imminente (M27, #5481) : sans dette à solder, le dernier niveau est perdu sans retour ; sans Expansion, l’établissement redescend au niveau 0 et l’Entreprise garde sa dette ; la vente des Possessions attend le lot F ; le dernier stratagème désespéré, accroche d’aventure, est omis"
+      },
+      {
+        "id": "entreprise-recession",
+        "min": 3,
+        "max": 5,
+        "label": "Récession",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "03-05-recession",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "33a2aa6acae505cd"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusInterdits",
+            "parLEntreprise": true,
+            "investisseurs": true,
+            "pourLaProchaineAventure": "jusquALaFin"
+          }
+        ]
+      },
+      {
+        "id": "entreprise-shoplifter-strikes",
+        "min": 6,
+        "max": 8,
+        "label": "Vol à l’étalage",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "06-08-shoplifter-strikes",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "c5b301db8853a6cc"
+            }
+          ]
+        },
+        "ops": [],
+        "maison": "Rangée à Possession ou employé de l’Entreprise : sans effet joué tant que le lot F (#5481) ne pose pas les Possessions des niveaux ; écart au manifeste RAW"
+      },
+      {
+        "id": "entreprise-interest-inflation",
+        "min": 9,
+        "max": 10,
+        "label": "Inflation des intérêts",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "09-10-interest-inflation",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "0d74300b7a76ba7e"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "interetMultiplie",
+            "facteur": 2
+          }
+        ]
+      },
+      {
+        "id": "entreprise-trapping-degrades",
+        "min": 11,
+        "max": 13,
+        "label": "Possession dégradée",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "11-13-trapping-degrades",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "e152dbaf4fb10c1c"
+            }
+          ]
+        },
+        "ops": [],
+        "maison": "Rangée à Possession ou employé de l’Entreprise : sans effet joué tant que le lot F (#5481) ne pose pas les Possessions des niveaux ; écart au manifeste RAW"
+      },
+      {
+        "id": "entreprise-new-competition",
+        "min": 14,
+        "max": 16,
+        "label": "Nouvelle concurrence",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "14-16-new-competition",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "45f5ca9b19031f8c"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": -50,
+            "parLEntreprise": true
+          },
+          {
+            "op": "revenusObliges",
+            "parLEntreprise": true
+          }
+        ],
+        "maison": "Nouvelle concurrence : la menace durable de l’affaire rivale est narrative"
+      },
+      {
+        "id": "entreprise-forced-to-diversify",
+        "min": 17,
+        "max": 20,
+        "label": "Diversification forcée",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "17-20-forced-to-diversify",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "c0474706b1f0c555"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusInterdits",
+            "parLEntreprise": true,
+            "investisseurs": true,
+            "sourceVisee": "laPlusPrise"
+          }
+        ],
+        "maison": "Diversification forcée (M22, #5481) : la Source « la plus utilisée » est celle que les investisseurs ont le plus prise à l’interlude précédent, à égalité ou sans historique la première"
+      },
+      {
+        "id": "entreprise-the-dreaded-auditors",
+        "min": 21,
+        "max": 23,
+        "label": "Les redoutables contrôleurs",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "21-23-the-dreaded-auditors",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "32da57752232379e"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "gereUneEntreprise",
+            "sorte": {
+              "id": "entreprise-bande"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "evenementDeLaSorte",
+                  "rang": 1
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "choix",
+            "invite": "Payer aux contrôleurs 10 % du coût de l’Entreprise, plutôt que leur consacrer une Activité ?",
+            "prix": {
+              "montant": {
+                "deLEntreprise": {
+                  "base": "cout",
+                  "pct": 10
+                }
+              },
+              "payeur": "heros"
+            },
+            "oui": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "non": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "activitesDIntermede",
+                    "delta": -1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "entreprise-gimme-a-discount",
+        "min": 24,
+        "max": 26,
+        "label": "Une remise, et vite !",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "24-26-gimme-a-discount",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "bcbaf21b6c6c42be"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Céder à la remise exigée par le client ?",
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "statutDeSource",
+                  "standing": -1,
+                  "jusqua": "aventure"
+                }
+              ]
+            }
+          }
+        },
+        "maison": "Une remise, et vite ! (M23, #5481) : céder baisse de 1 le Standing de toutes les Sources de l’Entreprise jusqu’à la fin de la prochaine aventure ; refuser vaut la calomnie du client, narrative"
+      },
+      {
+        "id": "entreprise-i-need-a-holiday",
+        "min": 27,
+        "max": 30,
+        "label": "J’ai besoin de vacances",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "27-30-i-need-a-holiday",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "46ac6d873ba9be58"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "gereUneEntreprise",
+            "sorte": {
+              "id": "entreprise-bande"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "evenementDeLaSorte",
+                  "rang": 1
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "revenusInterdits"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "entreprise-conservative-investments",
+        "min": 31,
+        "max": 33,
+        "label": "Placements prudents",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "31-33-conservative-investments",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "270f1bf7a939eb4a"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "financementInterdit",
+            "groupe": true
+          }
+        ]
+      },
+      {
+        "id": "entreprise-the-grind",
+        "min": 34,
+        "max": 36,
+        "label": "Le turbin",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "34-36-the-grind",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "ffe1bfb078257edd"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusObliges"
+          }
+        ]
+      },
+      {
+        "id": "entreprise-i-quit",
+        "min": 37,
+        "max": 39,
+        "label": "Je démissionne !",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "37-39-i-quit",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "fb33ad6166f55d62"
+            }
+          ]
+        },
+        "ops": [],
+        "maison": "Rangée à Possession ou employé de l’Entreprise : sans effet joué tant que le lot F (#5481) ne pose pas les Possessions des niveaux ; écart au manifeste RAW"
+      },
+      {
+        "id": "entreprise-new-creditor",
+        "min": 40,
+        "max": 41,
+        "label": "Nouveau créancier",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "40-41-new-creditor",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "c3970b8372b144e6"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "creancierChange"
+          }
+        ],
+        "maison": "Nouveau créancier (M24, #5481) : le nouveau créancier est tiré au hasard parmi les autres créanciers de la sorte ; la dette garde son montant et ses intérêts manqués"
+      },
+      {
+        "id": "entreprise-closed-for-refurbishment",
+        "min": 42,
+        "max": 44,
+        "label": "Fermé pour rénovation",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "42-44-closed-for-refurbishment",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "e33a79238f2538a4"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusInterdits",
+            "parLEntreprise": true,
+            "investisseurs": true
+          },
+          {
+            "op": "modDeGain",
+            "mod": 10
+          }
+        ],
+        "maison": "Fermé pour rénovation (M28, #5481) : l’embellissement vaut +10 aux Tests de gain par les Sources de l’Entreprise, durablement"
+      },
+      {
+        "id": "entreprise-creditor-visits",
+        "min": 45,
+        "max": 48,
+        "label": "Visite du créancier",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "45-48-creditor-visits",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "41101e7b24c8f9b6"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "activiteOfferte",
+            "activites": [
+              "rembourser-sa-dette"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "entreprise-new-hire",
+        "min": 49,
+        "max": 51,
+        "label": "Nouvelle recrue",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "49-51-new-hire",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "dc76c2c4d4ccaf45"
+            }
+          ]
+        },
+        "ops": [],
+        "maison": "Rangée à Possession ou employé de l’Entreprise : sans effet joué tant que le lot F (#5481) ne pose pas les Possessions des niveaux ; écart au manifeste RAW"
+      },
+      {
+        "id": "entreprise-breakup-opportunity",
+        "min": 52,
+        "max": 54,
+        "label": "Occasion de scission",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "52-54-breakup-opportunity",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "0ec253a58cabae6e"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "gereUneEntreprise",
+            "expansee": true
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Céder la dernière Expansion de l’Entreprise contre le solde de sa dette ?",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "niveauPerdu"
+                  },
+                  {
+                    "op": "detteReduite",
+                    "pct": 100
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "maison": "Occasion de scission : la perte des Possessions de la dernière Expansion attend le lot F"
+      },
+      {
+        "id": "entreprise-alternate-event-1",
+        "min": 55,
+        "max": 57,
+        "label": "Événement alternatif 1",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "55-57-alternate-event-1",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "3f365afb47a5fc98"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "evenementDeLaSorte",
+            "rang": 1
+          }
+        ]
+      },
+      {
+        "id": "entreprise-alternate-event-2",
+        "min": 58,
+        "max": 60,
+        "label": "Événement alternatif 2",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "58-60-alternate-event-2",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "3f365afb47a5fc98"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "evenementDeLaSorte",
+            "rang": 2
+          }
+        ]
+      },
+      {
+        "id": "entreprise-business-as-usual",
+        "min": 61,
+        "max": 63,
+        "label": "Les affaires courantes",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "61-63-business-as-usual",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "2b4927207e593219"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "entreprise-co-ownership",
+        "min": 64,
+        "max": 66,
+        "label": "Copropriété",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "64-66-co-ownership",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "e7fd6d595ef4cc10"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Accepter le copropriétaire, qui solde la moitié de la dette de l’Entreprise ?",
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "detteReduite",
+                  "pct": 50
+                }
+              ]
+            }
+          }
+        },
+        "maison": "Copropriété : les idées « intéressantes » du copropriétaire sont narratives"
+      },
+      {
+        "id": "entreprise-upgraded-trapping",
+        "min": 67,
+        "max": 69,
+        "label": "Possession améliorée",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "67-69-upgraded-trapping",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "5ce38877fba191a8"
+            }
+          ]
+        },
+        "ops": [],
+        "maison": "Rangée à Possession ou employé de l’Entreprise : sans effet joué tant que le lot F (#5481) ne pose pas les Possessions des niveaux ; écart au manifeste RAW"
+      },
+      {
+        "id": "entreprise-merger-opportunity",
+        "min": 70,
+        "max": 72,
+        "label": "Occasion de fusion",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "70-72-merger-opportunity",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "8fdfdd59955f91c4"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "gereUneEntreprise",
+            "sorte": {
+              "id": "entreprise-bande"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "evenementDeLaSorte",
+                  "rang": 1
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "activiteOfferte",
+                  "activites": [
+                    "developper-son-entreprise"
+                  ],
+                  "malgreLaDette": true
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "entreprise-desperate-customer",
+        "min": 73,
+        "max": 75,
+        "label": "Client aux abois",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "73-75-desperate-customer",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "0d3155e39f005412"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "statutDeSource",
+            "standing": 1,
+            "sourceVisee": "auChoix",
+            "jusqua": "cloture"
+          }
+        ]
+      },
+      {
+        "id": "entreprise-in-the-black",
+        "min": 76,
+        "max": 78,
+        "label": "Dans le vert",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "76-78-in-the-black",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "27d2e1c9c9597920"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "entreprise-temporary-expansion",
+        "min": 79,
+        "max": 81,
+        "label": "Expansion temporaire",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "79-81-temporary-expansion",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "a0a3e320dabeccc9"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "niveauProvisoire",
+            "pourLaProchaineAventure": "jusquALaFin"
+          }
+        ]
+      },
+      {
+        "id": "entreprise-taking-care-of-itself",
+        "min": 82,
+        "max": 85,
+        "label": "L’affaire tourne toute seule",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "82-85-taking-care-of-itself",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "c2dc182bba196c32"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "activiteOfferte",
+            "activites": [
+              "revenus",
+              "revenus-5e"
+            ],
+            "parLEntreprise": true
+          }
+        ]
+      },
+      {
+        "id": "entreprise-innovation",
+        "min": 86,
+        "max": 88,
+        "label": "Innovation",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "86-88-innovation",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "92e5c6d1924c29b2"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "sourceInventee"
+          }
+        ],
+        "maison": "Innovation (M25, #5481) : la Source inventée prend pour Test de gain une Compétence de gain du héros qu’aucune Source n’emploie, à son choix, et le Statut de la deuxième plus haute Source (de la seule, s’il n’y en a qu’une) ; ses Possessions attendent le lot F"
+      },
+      {
+        "id": "entreprise-rolling-profits",
+        "min": 89,
+        "max": 91,
+        "label": "Bénéfices réinvestis",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "89-91-rolling-profits",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "6f3e20c19a73d898"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "statutDeSource",
+            "standing": 1,
+            "sourceVisee": "auChoix",
+            "jusqua": "durable"
+          }
+        ]
+      },
+      {
+        "id": "entreprise-new-trapping",
+        "min": 92,
+        "max": 94,
+        "label": "Nouvelle possession",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "92-94-new-trapping",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "39e7a07c8de0715d"
+            }
+          ]
+        },
+        "ops": [],
+        "maison": "Rangée à Possession ou employé de l’Entreprise : sans effet joué tant que le lot F (#5481) ne pose pas les Possessions des niveaux ; écart au manifeste RAW"
+      },
+      {
+        "id": "entreprise-unexpected-generosity",
+        "min": 95,
+        "max": 97,
+        "label": "Générosité inattendue",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "95-97-unexpected-generosity",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "3f121e3ff978466a"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "interetOffert"
+          }
+        ]
+      },
+      {
+        "id": "entreprise-offer-to-buy-out",
+        "min": 98,
+        "max": 100,
+        "label": "Offre de rachat",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "98-100-offer-to-buy-out",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "7c672ca9f59538c6"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "gereUneEntreprise",
+            "sorte": {
+              "id": "entreprise-bande"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "evenementDeLaSorte",
+                  "rang": 1
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "choix",
+            "invite": "Accepter l’offre de rachat de l’Entreprise ?",
+            "unanime": "investisseurs",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "entrepriseRachetee"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "maison": "Offre de rachat (M26, #5481) : le double du coût le plus haut se partage entre les investisseurs vivants au prorata de leur investissement, à parts égales s’ils n’ont rien investi"
+      }
+    ]
+  },
+  {
+    "id": "suites-des-evenements-d-entreprise",
+    "type": "tables",
+    "kind": "parValeur",
+    "label": "Suites des Événements d’Entreprise",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 14,
+      "note": "ADE3 11 l.27 ; ADE3 12 l.39 ; ADE3 15 l.27 ; ADE3 16 l.29 ; ADE3 18 l.31 ; ADE3 19 l.33"
+    },
+    "entries": [
+      {
+        "id": "atelier-nouvel-approvisionnement",
+        "min": 1,
+        "max": 1,
+        "label": "Un nouvel approvisionnement",
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Avez-vous trouvé une nouvelle source d’approvisionnement pendant l’aventure ?",
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "revenusDIntermede",
+                  "pct": 100,
+                  "parLEntreprise": true,
+                  "investisseurs": true
+                }
+              ]
+            }
+          }
+        },
+        "maison": "Un nouvel approvisionnement : le fait d’aventure dont dépend l’Événement est un choix du tireur, posé à l’ouverture de l’interlude suivant (M31, #5481)"
+      },
+      {
+        "id": "bande-se-faire-oublier",
+        "min": 2,
+        "max": 2,
+        "label": "Se faire oublier",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "12",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "alternate-event-2-58-60-on-the-enterprise-event-table",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "c5354f1640d29f0d"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusInterdits",
+            "parLEntreprise": true
+          }
+        ]
+      },
+      {
+        "id": "taverne-fournisseur",
+        "min": 3,
+        "max": 3,
+        "label": "Un fournisseur plus abordable",
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Avez-vous trouvé un fournisseur plus abordable pendant l’aventure ?",
+          "oui": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "non": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "statutDeSource",
+                  "standing": -1,
+                  "sourceVisee": {
+                    "id": "taverne-boire-et-manger"
+                  },
+                  "jusqua": "durable"
+                }
+              ]
+            }
+          }
+        },
+        "maison": "Un fournisseur plus abordable : le fait d’aventure dont dépend l’Événement est un choix du tireur, posé à l’ouverture de l’interlude suivant (M31, #5481) ; le Statut de la Source qui sert à boire et à manger baisse de 1 au Standing, durablement (M33, #5481)"
+      },
+      {
+        "id": "etal-demande-accumulee",
+        "min": 4,
+        "max": 4,
+        "label": "La demande accumulée",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "16",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "market-parlour",
+              "secOcc": 1,
+              "b0": 12,
+              "b1": 12,
+              "sum": "1c42645164305e36"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": 50,
+            "parLEntreprise": true,
+            "investisseurs": true
+          }
+        ]
+      },
+      {
+        "id": "troupe-mecene",
+        "min": 5,
+        "max": 5,
+        "label": "Le mécène de la Troupe",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "performance-troupe",
+              "secOcc": 1,
+              "b0": 13,
+              "b1": 13,
+              "sum": "98c075e8147b1977"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "tirageCommun",
+            "table": {
+              "id": "mecene-de-la-troupe"
+            },
+            "cible": "heros"
+          }
+        ]
+      },
+      {
+        "id": "edition-reimpression",
+        "min": 6,
+        "max": 6,
+        "label": "La réimpression",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "19",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "alternate-event-2-58-60-on-the-enterprise-event-table",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "d8ad22f578419d2e"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": 100,
+            "parLEntreprise": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mecene-de-la-troupe",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Le mécène de la Troupe",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 28,
+      "note": "ADE3 18 l.31"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "id": "mecene-perdu",
+        "min": 1,
+        "max": 2,
+        "label": "Le mécène se lasse",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "performance-troupe",
+              "secOcc": 1,
+              "b0": 13,
+              "b1": 13,
+              "sum": "98c075e8147b1977"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "suiteLevee"
+          }
+        ]
+      },
+      {
+        "id": "mecene-attentif",
+        "min": 3,
+        "max": 7,
+        "label": "Le mécène reste attentif",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "performance-troupe",
+              "secOcc": 1,
+              "b0": 13,
+              "b1": 13,
+              "sum": "98c075e8147b1977"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mecene-genereux",
+        "min": 8,
+        "max": 10,
+        "label": "Le mécène se montre généreux",
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": 100,
+            "parLEntreprise": true,
+            "investisseurs": true,
+            "pourLaProchaineAventure": "jusquALaFin"
+          },
+          {
+            "op": "faveurAcquise",
+            "level": "mineure",
+            "sens": "due"
+          }
+        ],
+        "maison": "Le mécène se montre généreux : la faveur que demande le mécène est une Faveur Mineure due par le tireur (M32, #5481)"
       }
     ]
   }

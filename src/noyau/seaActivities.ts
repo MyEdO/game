@@ -16,7 +16,6 @@ import { blessuresPayeesParLesPieces, piecesDeLaReparation } from '../engine/shi
 import { reparationMaritime } from '../engine/seaNavigation';
 import { ligneDeRegle } from '../engine/reglesChiffrees';
 import { shipHasNavalTrait, vesselNavalTraits } from '../engine/navalTraits';
-import type { ModLine } from '../engine/combat';
 import { bourseOf } from '../engine/bourse';
 import { commerceDOpportunite, opportunityTradePct } from '../engine/seaVoyage';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -28,7 +27,7 @@ import { texteDeLEnjeu } from '../data/schemas/catalogue/enjeux';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { t } from '../i18n';
-import type { Combatant } from '../engine/types';
+import { sommeDesModificateursDR, verser, type Combatant, type ModificateursDuTest } from '../engine/types';
 import type { TravelRecapDay } from './travelFlow';
 import type { Get, Set } from './flowTypes';
 import type { CampaignVessel, Jeu } from './etat';
@@ -305,7 +304,7 @@ interface EtatDEntretien {
   maximum: number;
   manquantes: number;
   usure: number;
-  mod: ModLine[];
+  mod: ModificateursDuTest;
   lissage: boolean;
   pieces: number;
   bois: number;
@@ -319,16 +318,16 @@ function etatDEntretien(get: Get): EtatDEntretien | PlayerText {
   const pending = s.pendingSeaActivities;
   if (!pending) return t('sact.entretienIndisponible');
 
-  let mod: ModLine[] = [];
+  const mod: ModificateursDuTest = { mods: [], modsDR: [], sources: [] };
   if (pending.escale !== undefined) {
     const port = currentPort(get);
     if (refusAQuai(s) || port?.placeId !== pending.escale) return t('port.pasAQuai');
     if (port.ref && entreeDe('navalPorts', port.ref, s.catalogue)?.chantierNavalSpecialise) {
-      mod = [ligneDeRegle('lieu-de-l-entretien-du-navire', 'chantier-specialise', undefined, get().catalogue)];
+      verser(mod, ligneDeRegle('lieu-de-l-entretien-du-navire', 'chantier-specialise', undefined, get().catalogue));
     }
   } else {
     if (!s.travelPlan?.sea || !coqueDuNavireDeCampagne(s.travelPlan, vessel)) return t('sact.entretienSansNavire');
-    mod = [ligneDeRegle('lieu-de-l-entretien-du-navire', 'en-mer', undefined, get().catalogue)];
+    verser(mod, ligneDeRegle('lieu-de-l-entretien-du-navire', 'en-mer', undefined, get().catalogue));
   }
 
   const { current: courant, max: maximum, missing: manquantes } = blessuresDeCoqueARestaurer(vessel, get().catalogue);
@@ -452,7 +451,8 @@ function testDEntretien(
   get: Get, hero: Combatant, def: ActivityDef, kind: 'merEntretienUsure' | 'merEntretienCritique',
   etat: EtatDEntretien, meta: CascadeStep['meta'],
 ): BuiltCascadeStep | undefined {
-  const spec = travelActivitySpec(hero, def, { mods: etat.mod });
+  const spec = travelActivitySpec(hero, def, { mods: etat.mod.mods }, get().catalogue);
+  const modificateurDR = sommeDesModificateursDR(etat.mod.modsDR);
   if (!spec || spec.target == null || spec.refus) return undefined;
   const label = kind === 'merEntretienUsure'
     ? t('sact.entretienUsure') : t('sact.entretienCritique', { note: noteDuCritiqueDeNavire(String(meta?.cibleCritique), get().catalogue) });
@@ -462,7 +462,7 @@ function testDEntretien(
     difficulty: kind === 'merEntretienCritique' ? 'difficile' : spec.difficulty,
     ligne: { test: spec.test, surLaCible: spec.mods },
     stake: stakeRef('activite', def.id, undefined, get().catalogue),
-    meta,
+    meta: { ...meta, ...(modificateurDR ? { modificateurDR } : {}) },
   }, get().catalogue);
 }
 
