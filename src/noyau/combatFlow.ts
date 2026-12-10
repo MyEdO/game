@@ -749,8 +749,7 @@ import { displaceSmaller, garderLesFichesDesPnj, removeEntities, applyZoneCrossi
 import { releaseSeat, releaseUnavailableSeats } from './monde/seating';
 import { resolveWeaponArea, areaTargets, blastRadiusTiles, type AreaTargets } from './combatArea';
 import { combatAdvanceBlocked } from './combatGate';
-import { perceivedTiles, sceneLightField, spectateurDe } from './visionState';
-import { eclairageDeLaCase } from './monde/vision';
+import { eclairagePourLePorteur, perceivedTiles } from './visionState';
 import { cadenceAutoCombat } from '../engine/cadence';
 
 
@@ -1402,12 +1401,11 @@ export function attackEnv(
   // L'éclairage de la case de la cible pour l'attaquant, chaque rangée de son état sur son canal : LDB 14 l.75, l.79,
   // l.85 ; CRB 024 l.31 ; CRB 036 l.160. Hors bataille, la cible se tient à la case du groupe et l'assaillant à son contact.
   const caseCible = target.pos ?? s.partyPos;
-  const regard = spectateurDe(scene, s.gameTime, [attacker], attacker.pos ?? caseCible, cat);
   const obscurite = ({
     plein: [],
     penombre: ['penombre'],
     noir: ['noir', 'combat-rapproche-dans-le-noir', 'obscurite'],
-  } as const)[eclairageDeLaCase(caseCible, sceneLightField({ ...s, battle: enBataille ?? null }, undefined, cat, regard.extensionTiles).light, regard, cat)]
+  } as const)[eclairagePourLePorteur({ ...s, battle: enBataille ?? null }, attacker, attacker.pos ?? caseCible, caseCible, cat)]
     .map((cle) => ligneDeRegle('cible-dissimulee', cle, { canal }, cat));
   // Le sol sous l'attaquant (`terrains.json › difficulte`), sur le canal de sa rangée : LDB 14 l.82 ; CRB 036 l.167.
   const caseAttaquant = attacker.pos ?? caseCible;
@@ -1515,7 +1513,7 @@ function estUnEspaceClos(scene: Scene, p: Pt, cat: Catalogue): boolean {
  *  symétrique d'`attackEnv` : l'aperçu et le jet les lisent, l'attente (`PendingAttack`, `PendingDefense`) les fige à
  *  sa création ; le réglage de l'arme de parade (`armeDeParade`, celle que le jet lira) les recalcule. Esquive : la monture
  *  (`mountedDodgeMods`) et le sol profond sous le défenseur. Parade : `attaquant` dans le noir pour le défenseur
- *  (`eclairageDeLaCase`, le spectateur et le champ de lumière de l'attaque), les rangées de `cible-dissimulee` au canal
+ *  (`eclairagePourLePorteur` sous le champ de lumière de l'attaque), les rangées de `cible-dissimulee` au canal
  *  du Corps à corps, contre la mêlée comme contre le tir ; l'espace clos du pareur à l'Allonge de `armeDeParade`. Sans
  *  attaquant (Désengagement), l'Esquive seule. PUR.
  *  LDB 14 l.74, l.79, l.82, l.184 ; CRB 024 l.31 ; CRB 036 l.72-74, l.151 */
@@ -1530,8 +1528,7 @@ export function defenseEnv(s: JeuAvecCatalogue, defenseur: Combatant, attaquant:
   ];
   if (!attaquant) return { parade: [], esquive };
   const enBataille = s.battle && withAttackerAt(s.battle, attaquant);
-  const regard = spectateurDe(s.scene!, s.gameTime, [defenseur], caseDuDefenseur, cat);
-  const eclairage = eclairageDeLaCase(attaquant.pos ?? caseDuDefenseur, sceneLightField({ ...s, battle: enBataille ?? null }, undefined, cat, regard.extensionTiles).light, regard, cat);
+  const eclairage = eclairagePourLePorteur({ ...s, battle: enBataille ?? null }, defenseur, caseDuDefenseur, attaquant.pos ?? caseDuDefenseur, cat);
   const noir = eclairage === 'noir'
     ? (['combat-rapproche-dans-le-noir', 'obscurite'] as const).map((cle) => ligneDeRegle('cible-dissimulee', cle, { canal: 'melee' }, cat))
     : [];

@@ -17,6 +17,7 @@ import {
   rayonEnCases,
   combatantLights,
   buildOpaque,
+  eclairageDeLaCase,
   type LightSource,
   type Occ,
   type Viewer,
@@ -152,6 +153,19 @@ export function spectateurDe(scene: Scene, gameTime: number, porteurs: readonly 
   };
 }
 
+/** La case d'où `c` regarde : la sienne en combat, celle du groupe hors combat ; aucune en combat sans case. PUR. */
+export function caseDuRegard(s: Pick<VisionInput, 'battle' | 'partyPos'>, c: Pick<Combatant, 'pos'>): Pt | undefined {
+  return s.battle ? c.pos : s.partyPos;
+}
+
+/** L'éclairage de la case `vise` pour `porteur` qui regarde depuis `depuis` (`spectateurDe`), sous le champ de lumière de
+ *  `s` étendu par sa Vision nocturne (`sceneLightField`, `eclairageDeLaCase`). SOURCE UNIQUE de l'éclairage d'une case pour
+ *  un porteur : cible d'une attaque, attaquant d'une parade, cases d'un Test à la vue. PUR. CRB 024 l.31 */
+export function eclairagePourLePorteur(s: VisionInput, porteur: Combatant, depuis: Pt, vise: Pt, cat: Catalogue): 'plein' | 'penombre' | 'noir' {
+  const regard = spectateurDe(s.scene!, s.gameTime, [porteur], depuis, cat);
+  return eclairageDeLaCase(vise, sceneLightField(s, undefined, cat, regard.extensionTiles).light, regard, cat);
+}
+
 /** Les yeux du groupe : les alliés vivants en combat, sinon la position du groupe. PUR. */
 function regardsDuGroupe(scene: Scene, s: VisionInput, cat: Catalogue): Viewer[] {
   if (!s.battle) return [spectateurDe(scene, s.gameTime, s.party ?? [], s.partyPos, cat)];
@@ -162,8 +176,11 @@ function regardsDuGroupe(scene: Scene, s: VisionInput, cat: Catalogue): Viewer[]
   // postée sur le rempart (z=1), elle dévoilerait sinon tout le champ d'en contrebas par-dessus le parapet.
   // `z` du viewer = ÉTAGE du combattant (vision cross-niveau : un défenseur sur le rempart z=1 voit en contrebas z=0).
   return s.battle.combatants
-    .filter((c) => c.kind === 'heros' && !c.aiControlled && !c.inert && !isOutOfAction(c, cat) && c.pos)
-    .map((c) => spectateurDe(scene, s.gameTime, [c], c.pos!, cat));
+    .filter((c) => c.kind === 'heros' && !c.aiControlled && !c.inert && !isOutOfAction(c, cat))
+    .flatMap((c) => {
+      const pos = caseDuRegard(s, c);
+      return pos ? [spectateurDe(scene, s.gameTime, [c], pos, cat)] : [];
+    });
 }
 
 /** Toutes les cases construites (tous les étages) — repli REVEAL_ALL (recette : brouillard OFF).

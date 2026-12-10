@@ -57,7 +57,7 @@ describe('Scénario « La fenêtre sur les écuries »', () => {
     expect(porteMasquee(scene, porte())).toBe(true);
     const bureau = roomFocusAt(scene, { x: 2, y: 2, z: 1 })!;
     expect(bureau.id).toBe('bureau');
-    expect(portesDeLaPiece(scene, bureau)).toEqual([porte()]);
+    expect(portesDeLaPiece(scene, bureau).map((p) => p.seg)).toEqual([porte()]);
   });
 
   it('la cachette ne la vise pas (face non découvrable)', () => {
