@@ -111,8 +111,8 @@ describe('rollMeleeDefender : pénalité de main secondaire APPLIQUÉE au jet de
   const off: Weapon = { label: 'Dague', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [], hand: 'secondaire', hands: 1, uid: 'o' };
   it('parer avec l’arme de main secondaire (non Parade) → cible du jet -20 vs main principale', () => {
     const d = mk({ weapons: [main, off] });
-    const withMain = rollMeleeDefender(d, 'parade', makeRNG(1), [], main, undefined, undefined, cat).target;
-    const withOff = rollMeleeDefender(d, 'parade', makeRNG(1), [], off, undefined, undefined, cat).target;
+    const withMain = rollMeleeDefender(d, 'parade', makeRNG(1), undefined, main, undefined, undefined, cat).target;
+    const withOff = rollMeleeDefender(d, 'parade', makeRNG(1), undefined, off, undefined, undefined, cat).target;
     expect(withMain - withOff).toBe(20);
   });
 });
@@ -138,15 +138,15 @@ describe('parade : pénalité de main secondaire + exception Parade/Défensive (
   const parrySpec = { id: 'corps-a-corps', spec: 'parade', characteristic: 'capacite-de-combat', advances: 0 } as any;
   const offShield: Weapon = { label: 'Bouclier', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [{ id: 'defensive' }], hand: 'secondaire', hands: 1 };
   it('parade main secondaire : bouclier Défensive + spé Parade → AUCUNE pénalité', () => {
-    const mods = defenseModifiers(mk({ skills: [parrySpec] }), 'parade', [], offShield, cat).mods;
+    const mods = defenseModifiers(mk({ skills: [parrySpec] }), 'parade', undefined, offShield, cat).mods;
     expect(ligneDe(mods, refDeRegle('main-secondaire'))).toBeUndefined();
   });
   it('parade main secondaire SANS spé Parade → -20', () => {
-    const mods = defenseModifiers(mk({ skills: [] }), 'parade', [], offShield, cat).mods;
+    const mods = defenseModifiers(mk({ skills: [] }), 'parade', undefined, offShield, cat).mods;
     expect(ligneDe(mods, refDeRegle('main-secondaire'))?.value).toBe(-20);
   });
   it('parade main principale → aucune pénalité', () => {
-    const mods = defenseModifiers(mk(), 'parade', [], { ...offShield, hand: 'main' }, cat).mods;
+    const mods = defenseModifiers(mk(), 'parade', undefined, { ...offShield, hand: 'main' }, cat).mods;
     expect(ligneDe(mods, refDeRegle('main-secondaire'))).toBeUndefined();
   });
 });
@@ -196,18 +196,6 @@ describe('Taille en combat (T1) + env injecté — attackModifiers (LDB 14 l.118
     const no = resolveMelee(mk(), tgt, sword, makeRNG(graine), { defense: 'aucune' }, cat);
     expect([fr.hit, no.hit], `graine ${graine} : les deux coups touchent`).toEqual([true, true]);
     expect(fr.woundsLost!).toBe(no.woundsLost! + 1);
-  });
-});
-
-describe('Esquive dans une haute épaisseur de neige −30 (LDB 14 l.82)', () => {
-  it('defenseModifiers : −30 en esquive seulement (pas en parade)', () => {
-    expect(defenseModifiers(mk(), 'esquive', [{ label: 'Neige épaisse', value: -30, famille: 'circonstance' }], undefined, cat).mods.some((m) => m.value === -30)).toBe(true);
-    expect(defenseModifiers(mk(), 'parade', [{ label: 'Neige épaisse', value: -30, famille: 'circonstance' }], undefined, cat).mods.some((m) => m.value === -30)).toBe(false);
-  });
-  it('rollMeleeDefender : la neige abaisse la cible de l’esquive, pas de la parade', () => {
-    const d = mk();
-    expect(rollMeleeDefender(d, 'esquive', makeRNG(1), [{ label: 'Neige épaisse', value: -30, famille: 'circonstance' }], undefined, undefined, undefined, cat).target).toBe(rollMeleeDefender(d, 'esquive', makeRNG(1), undefined, undefined, undefined, undefined, cat).target - 30);
-    expect(rollMeleeDefender(d, 'parade', makeRNG(1), [{ label: 'Neige épaisse', value: -30, famille: 'circonstance' }], undefined, undefined, undefined, cat).target).toBe(rollMeleeDefender(d, 'parade', makeRNG(1), undefined, undefined, undefined, undefined, cat).target);
   });
 });
 
@@ -537,7 +525,7 @@ describe('MÊLÉE + Chance : le surnombre survit au re-jet (#1153 L4)', () => {
     expect(inexplique(origine)).toBe(0);
     const re = finishMelee(
       a, b, sword, bumpSL(hydrateTR(origine)), hydrateTR(r.defenderDetail!), 'parade',
-      { catalogue: cat, rng: makeRNG(1595) }, undefined, [], [], undefined, undefined, false, undefined, frozenDifficulty(origine), undefined, cat
+      { catalogue: cat, rng: makeRNG(1595) }, undefined, [], undefined, undefined, undefined, false, undefined, frozenDifficulty(origine), undefined, cat
     );
     expect(dit(re.attackerDetail!)).toEqual(dit(origine));
     expect(inexplique(re.attackerDetail!)).toBe(0);

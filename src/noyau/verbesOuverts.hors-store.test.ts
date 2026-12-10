@@ -72,9 +72,9 @@ const COUP: AttackResult = {
 const cascade = (step: CascadeStep): PendingCascade => ({ title: 'Témoin', cursor: 0, seq: 1, purpose: 'combat', participants: [step] });
 const etape = (jet: HostJet): CascadeStep => ({ id: `hote-${jet}`, kind: 'testDeclenche', actorId: H.id, jet, label: fixtureText(`hote-${jet}`) });
 
-const attaque = (result: AttackResult | null = null): PendingAttack => ({ attackerId: H.id, targetId: E.id, location: null, result });
+const attaque = (result: AttackResult | null = null): PendingAttack => (result ? { attackerId: H.id, targetId: E.id, location: null, result, defenseEnv: { parade: [], esquive: [] } } : { attackerId: H.id, targetId: E.id, location: null, result });
 const defense = (jete: boolean, def = tr(60, 40)): PendingDefense => ({
-  attackerId: E.id, defenderId: H.id, weapon: E.weapons[0], location: null, atk: tr(21, 45), mode: 'esquive',
+  attackerId: E.id, defenderId: H.id, weapon: E.weapons[0], location: null, defenseEnv: { parade: [], esquive: [] }, atk: tr(21, 45), mode: 'esquive',
   def: jete ? def : null,
   result: jete ? COUP : null,
   suite: { mode: 'pilotee', pa: { attackerId: E.id, targetId: H.id, location: null, result: null } },

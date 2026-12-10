@@ -203,7 +203,7 @@ describe('defenseModifiers — Avantage hors plafond, circonstances plafonnées 
     // −30 (circonstances) + (30 − 20 − 10) = −30.
     const d = { advantage: elanFixe(3), conditions: [{ id: 'aveugle', value: 2 }], weapons: [], defensiveStance: false, dualStrikeDefensePenalty: -10 } as unknown as Combatant;
     const neige = ligneDeValeur('neige-eau-terrain-difficile', 'neige-eau-terrain-difficile', undefined, cat)!;
-    const mods = defenseModifiers(d, 'esquive', [neige], undefined, cat).mods;
+    const mods = defenseModifiers(d, 'esquive', { parade: [], esquive: [neige] }, undefined, cat).mods;
     expect(mods.filter((m) => m.value < 0).map((m) => [m.ref, m.value, m.famille]))
       .toEqual([[{ category: 'etats', id: 'aveugle' }, -20, 'jet'], [neige.ref, -30, 'circonstance'], [RULE_REF['combat-deux-armes'], -10, 'jet']]);
     expect(combineMods(mods, cat)).toBe(-30);

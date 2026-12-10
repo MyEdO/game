@@ -760,7 +760,7 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     }, cat)];
     const defense = annonce.defense;
     if (defense && 'pending' in defense) lignes.push(ligne(pa.targetId, defense.pending.label, null, null, {
-      id: 'defenseur', reference: referenceDuSujet(defense.pending.test), mods: defense.pending.mods, modsDR: defense.pending.modsDR, composition: compositionDuJet({ ...defense.pending, base: null }),
+      id: 'defenseur', reference: referenceDuSujet(defense.pending.test), mods: defense.pending.mods, modsDR: defense.pending.modsDR, sources: defense.pending.sources, composition: compositionDuJet({ ...defense.pending, base: null }),
     }, cat));
     return vue('attaque', lignes, null, undefined, defense ? 'oppose' : 'simple');
   },
@@ -780,7 +780,7 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     const annonce = fenetreDeDefense(s);
     if (annonce?.jet) {
       lignes.push(ligne(pd.defenderId, annonce.test, null, annonce.jet.target, {
-        id: 'defenseur', reference: referenceDefense, mods: annonce.jet.mods, modsDR: annonce.jet.modsDR, composition: compositionDuJet(annonce.jet),
+        id: 'defenseur', reference: referenceDefense, mods: annonce.jet.mods, modsDR: annonce.jet.modsDR, sources: annonce.jet.sources, composition: compositionDuJet(annonce.jet),
       }, cat));
     }
     return vue('defense', lignes, null, undefined, 'oppose');

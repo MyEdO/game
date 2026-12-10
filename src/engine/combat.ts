@@ -462,6 +462,11 @@ export function hasWeaponGroupSkill(c: Combatant, weapon: Weapon, kind: 'melee' 
  *  n'ouvre que Parade/Esquive). Sa valeur de base voyage dans `socialBase` (calculée par la couche
  *  état/UI via `combatSubstitute`), son libellé dans `DefenseSub.label`. */
 export type DefenseMode = 'parade' | 'esquive' | 'social';
+/** Les modes qui défendent une attaque : Parade et Esquive, hors substitution sociale. */
+export type ModeDeDefenseArmee = Exclude<DefenseMode, 'social'>;
+/** Les lignes de contexte d'une défense, par mode (`defenseEnv`) : figées à la création de l'attente, lues par
+ *  `defenseModifiers` pour le mode choisi. LDB 14 l.79, l.184 ; CRB 024 l.31 */
+export type LignesDeDefense = Record<ModeDeDefenseArmee, LigneDeModificateur[]>;
 /** Descripteur d'une défense par substitution sociale : valeur de Test de la Compétence substituée
  *  (`base`) + son libellé d'affichage (`label`, ex. « Intimidation »). Thread depuis la couche état. */
 export interface DefenseSub { base: number; label: string }
@@ -534,7 +539,7 @@ export function defenseTestOf(c: Combatant, mode: DefenseMode, weapon: Weapon | 
 }
 
 /** Test d'une défense Parade ou Esquive, la même arme que `defenseBaseValue`. LDB 13 l.161-167 */
-function testDeDefenseArmee(c: Combatant, mode: 'parade' | 'esquive', weapon: Weapon | undefined, cat: Catalogue): TestDesigne {
+function testDeDefenseArmee(c: Combatant, mode: ModeDeDefenseArmee, weapon: Weapon | undefined, cat: Catalogue): TestDesigne {
   return mode === 'parade' ? attackTestOf(c, weapon ?? defaultParryWeapon(c), 'melee', { ...EN_OPPOSITION, cat }) : { skill: { id: 'esquive' } };
 }
 
@@ -860,12 +865,12 @@ export function frozenDifficulty(d: RollBreakdown | undefined): AttackCompositio
 export function defenseTargetMods(
   defender: Combatant,
   mode: DefenseMode,
-  dodgeMods: LigneDeModificateur[] = [],
+  defenseEnv: LignesDeDefense | undefined = undefined,
   parryWeapon: Weapon | undefined = undefined,
   vsWeapon: Weapon | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): ModificateursDuTest {
-  const mods = defenseModifiers(defender, mode, dodgeMods, parryWeapon, cat);
+  const mods = defenseModifiers(defender, mode, defenseEnv, parryWeapon, cat);
   const rapide = mode === 'parade' ? rapideParryMod(vsWeapon, parryWeapon, cat) : 0;
   if (rapide) mods.mods.push({ label: 'Rapide', value: rapide, famille: 'jet', ref: RULE_REF.rapide });
   return mods;
@@ -1060,12 +1065,13 @@ function parryPenalty(defender: Combatant, weapon: Weapon | undefined, cat: Cata
   return penaliteDeParadeSecondaire(defender, cat);
 }
 
-/** Modificateurs étiquetés d'un Test de défense, rangés par colonne ; la table des modificateurs d'attaque n'y entre
- *  pas. LDB 14 l.82, l.184. LDB 62 l.151 ; CRB 036 l.151 */
+/** Modificateurs étiquetés d'un Test de défense, rangés par colonne, les lignes de contexte du mode (`defenseEnv`)
+ *  comprises ; la table des modificateurs d'attaque n'y entre pas. LDB 14 l.79, l.82, l.184. LDB 62 l.151 ;
+ *  CRB 024 l.31 ; CRB 036 l.151 */
 export function defenseModifiers(
   defender: Combatant,
   mode: DefenseMode,
-  dodgeMods: LigneDeModificateur[] = [],
+  defenseEnv: LignesDeDefense | undefined = undefined,
   weapon: Weapon | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): ModificateursDuTest {
@@ -1073,7 +1079,7 @@ export function defenseModifiers(
   verser(out, advantageModLine(defender, cat));
   out.mods.push(...conditionModLines(defender, { skill: mode === 'parade' ? weaponSkillId('melee') : mode === 'esquive' ? 'esquive' : undefined }, cat));
   if (defender.defensiveStance) verser(out, ligneDeRegle('sur-la-defensive', 'sur-la-defensive', undefined, cat));
-  if (mode === 'esquive') verser(out, ...dodgeMods);
+  if (mode !== 'social') verser(out, ...(defenseEnv?.[mode] ?? []));
   if (mode === 'parade') {
     verser(out, parryPenalty(defender, weapon, cat));
     // LDB 18 l.251 l.263
@@ -1151,8 +1157,8 @@ export interface AttackOptions {
   location?: HitLocation;
   /** Modificateurs dérivés de la scène (couvert/obscurité/météo/mouvement/tir-mêlée), injectés par combatFlow. */
   env?: LigneDeModificateur[];
-  /** Lignes d'Esquive du contexte (monté `LDB 14 l.184`), injectées par combatFlow. */
-  dodgeMods?: LigneDeModificateur[];
+  /** Lignes de contexte de la défense, par mode (`defenseEnv`), injectées par combatFlow. */
+  defenseEnv?: LignesDeDefense;
   /** Combat monté — CHARGE (LDB 14 l.183) : pour le calcul des DÉGÂTS seulement, on substitue la Force
    *  (Bonus `sb`) et la Taille de la MONTURE à celles du cavalier (le toucher reste la CC du cavalier). */
   dmgProxy?: { sb: number; size: Combatant['size'] };
@@ -1226,25 +1232,27 @@ export function jeterLAttaque(jet: JetDeTest, roll: number, cibleNue: Cible, bas
 }
 
 /** Jet du DÉFENSEUR seul (Parade = Corps à corps, Esquive = Agilité + avances ;
- *  « Sur la défensive »). C'est le SEUL jet relancé par un point de Chance. */
+ *  « Sur la défensive »). C'est le SEUL jet relancé par un point de Chance. Sa cible porte les valeurs et les sources de
+ *  la composition entière de la défense (`defenseTargetMods`), que l'aperçu et la ligne résolue lisent ; son DR compte
+ *  au Test opposé (`combineOpposed`), comme celui de l'attaque. CRB 024 l.50-54, l.58-63 */
 export function rollMeleeDefender(
   defender: Combatant,
   mode: DefenseMode,
   rng: RNG,
-  dodgeMods: LigneDeModificateur[] = [], // lignes d'Esquive du contexte (LDB 14 l.82, l.184) ; n'affectent pas la parade
+  defenseEnv: LignesDeDefense | undefined = undefined,
   parryWeapon: Weapon | undefined = defaultParryWeapon(defender), // arme de parade choisie (spé + pénalité main 2nde)
   vsWeapon: Weapon | undefined = undefined, // LDB 62 l.298-302
   sub: SubstitutionJetee | undefined = undefined, // substitution sociale (mode 'social') : base = Test de la Compétence substituée
   cat: Catalogue = catalogueDuProcessus(),
-  sources: readonly LigneDeSource[] = [], // CRB 024 l.50-54
 ): TestResult {
   const defVal = defenseValue(defender, mode, parryWeapon, sub?.base, cat);
   const teste = mode !== 'social' ? testDeDefenseArmee(defender, mode, parryWeapon, cat) : sub && { skill: { id: sub.skillId } };
   if (!teste) throw new Error('rollMeleeDefender : défense sociale sans Compétence substituée');
-  const mods = combineMods(defenseTargetMods(defender, mode, dodgeMods, parryWeapon, vsWeapon, cat).mods, cat);
+  const m = defenseTargetMods(defender, mode, defenseEnv, parryWeapon, vsWeapon, cat);
+  const mods = combineMods(m.mods, cat);
   // La Parade est un Test de Corps à corps fait en combat, l'Esquive non. CRB 036 l.72-74
   const cible = mode === 'parade' ? cibleDuJetDeCombat(defVal, 'intermediaire', mods) : cibleDuTest(defVal, 'intermediaire', mods);
-  return { ...jeterLeTest({ porteur: defender.id, teste }, sources.reduce(avecSource, cible), rng), base: defenseBaseValue(defender, mode, parryWeapon, sub?.base, cat) }; // LDB 12 l.160
+  return { ...jeterLeTest({ porteur: defender.id, teste }, m.sources.reduce(avecSource, cible), rng), base: defenseBaseValue(defender, mode, parryWeapon, sub?.base, cat) }; // LDB 12 l.160
 }
 
 /** Jet de Corps à corps « brut » d'un combattant pour le Test opposé de Désengagement
@@ -1332,7 +1340,7 @@ export function finishMelee(
   tirage: TirageDeLocalisation,
   location: HitLocation | undefined = undefined,
   env: LigneDeModificateur[] = [],
-  dodgeMods: LigneDeModificateur[] = [],
+  defenseEnv: LignesDeDefense | undefined = undefined,
   dmgProxy: AttackOptions['dmgProxy'] | undefined = undefined, // Charge montée : Force+Taille de la monture pour les dégâts (LDB 14 l.183)
   parryWeapon: Weapon | undefined = defaultParryWeapon(defender), // arme de parade choisie (spé + Atouts + pénalité main 2nde)
   withhold = false, // LDB 18 l.30 ; AA 07 l.59, l.61
@@ -1342,7 +1350,7 @@ export function finishMelee(
   cat: Catalogue = catalogueDuProcessus(),
 ): AttackResult {
   const atkBd = bd(attackTestLabel(attacker, weapon, 'melee', cat), combatValue(attacker, 'melee', weapon, cat), atk, compo ?? composeAttack(attackModifiers(attacker, defender, weapon, { kind: 'melee', location, env }, cat), cat), cat);
-  return combineOpposed(attacker, defender, weapon, atk, def, defenseMode, atkBd, tirage, { location, dmgProxy, parryWeapon, dodgeMods, withhold, sub, bouclierDuBinome }, cat);
+  return combineOpposed(attacker, defender, weapon, atk, def, defenseMode, atkBd, tirage, { location, dmgProxy, parryWeapon, defenseEnv, withhold, sub, bouclierDuBinome }, cat);
 }
 
 /**
@@ -1362,19 +1370,18 @@ function combineOpposed(
   defenseMode: DefenseMode,
   atkBd: ReturnType<typeof bd>,
   tirage: TirageDeLocalisation,
-  opts: { location?: HitLocation; dmgProxy?: AttackOptions['dmgProxy']; parryWeapon?: Weapon; dodgeMods?: LigneDeModificateur[]; withhold?: boolean; sub?: DefenseSub; bouclierDuBinome?: Weapon },
+  opts: { location?: HitLocation; dmgProxy?: AttackOptions['dmgProxy']; parryWeapon?: Weapon; defenseEnv?: LignesDeDefense; withhold?: boolean; sub?: DefenseSub; bouclierDuBinome?: Weapon },
   cat: Catalogue,
 ): AttackResult {
   const { location, dmgProxy } = opts;
   const parryWeapon = opts.parryWeapon ?? defaultParryWeapon(defender);
-  const dodgeMods = opts.dodgeMods ?? [];
   const noSize = !!attacker.swarm || !!defender.swarm; // Nuée : ignore toutes les règles de Taille (LDB 85 l.253)
   const parrySizePenalty = defenseMode === 'parade' && !noSize ? 2 * Math.max(0, sizeGap(attacker.size, defender.size, cat)) : 0;
   const defLabel = defenseMode === 'social' ? (opts.sub?.label ?? DEFENSE_LABEL.parade) : DEFENSE_LABEL[defenseMode];
   // Difficulté de la DÉFENSE : mêmes modificateurs que le jet réellement roulé (`defenseTargetMods`,
   // Rapide compris) — sans lui, la ligne résolue annoncerait une Difficulté que la cible contredit. Son DR compté
   // (`modsDR`) est celui qu'oppose la défense. CRB 024 l.58-75
-  const defBd = bd(defLabel, defenseValue(defender, defenseMode, parryWeapon, opts.sub?.base, cat), def, composeAttack(defenseTargetMods(defender, defenseMode, dodgeMods, parryWeapon, weapon, cat), cat), cat, defenseMode);
+  const defBd = bd(defLabel, defenseValue(defender, defenseMode, parryWeapon, opts.sub?.base, cat), def, composeAttack(defenseTargetMods(defender, defenseMode, opts.defenseEnv, parryWeapon, weapon, cat), cat), cat, defenseMode);
   const atkSL = attackTestDR(attacker, defender, weapon, atkBd, weapon.type === 'distance' ? 'distance' : 'melee', cat);
   const defSL = defBd.sl - parrySizePenalty + vsDefenseDRAdjust(weapon, cat)
     + (defenseMode === 'parade' ? parryDRAdjust(parryWeapon, weapon, cat) + craftTestDRAdjust(parryWeapon, defBd.success, cat) : 0)
@@ -1524,8 +1531,8 @@ export function resolveMelee(
   if (defenseMode === 'aucune') {
     res = resolveMeleePassive(attacker, defender, weapon, atk, { rng, catalogue: cat }, opts.location, opts.env, opts.dmgProxy, opts.withhold, compo);
   } else {
-    const def = rollMeleeDefender(defender, defenseMode, rng, opts.dodgeMods, defaultParryWeapon(defender), weapon, opts.sub, cat);
-    res = finishMelee(attacker, defender, weapon, atk, def, defenseMode, { rng, catalogue: cat }, opts.location, opts.env, opts.dodgeMods, opts.dmgProxy, defaultParryWeapon(defender), opts.withhold, opts.sub, compo, opts.bouclierDuBinome, cat);
+    const def = rollMeleeDefender(defender, defenseMode, rng, opts.defenseEnv, defaultParryWeapon(defender), weapon, opts.sub, cat);
+    res = finishMelee(attacker, defender, weapon, atk, def, defenseMode, { rng, catalogue: cat }, opts.location, opts.env, opts.defenseEnv, opts.dmgProxy, defaultParryWeapon(defender), opts.withhold, opts.sub, compo, opts.bouclierDuBinome, cat);
   }
   if (autoKill && res.hit) res.autoKill = true;
   return res;
@@ -1626,7 +1633,7 @@ export function resolveRanged(
   distanceTiles: number | undefined,
   location: HitLocation | undefined,
   env: LigneDeModificateur[] | undefined,
-  defense: { mode: 'parade' | 'esquive'; parryWeapon?: Weapon; dodgeMods?: LigneDeModificateur[]; bouclierDuBinome?: Weapon } | undefined,
+  defense: { mode: ModeDeDefenseArmee; parryWeapon?: Weapon; defenseEnv?: LignesDeDefense; bouclierDuBinome?: Weapon } | undefined,
   metresPerTile: number,
   withhold = false, // LDB 18 l.30 ; AA 07 l.59
   modsDR: LigneDeDR[] | undefined = undefined,
@@ -1645,8 +1652,8 @@ export function resolveRanged(
   // Tir DÉFENDU (RAW : Protectrice 2+ LDB 62 l.296 / Bout Portant 14 l.40 / tireur Engagé 14 l.41) →
   // Test OPPOSÉ, cœur partagé avec la mêlée (`combineOpposed`). L'Inconscient ne se défend pas.
   if (defense && !isHelplessTarget(defender, cat)) {
-    const def = rollMeleeDefender(defender, defense.mode, rng, defense.dodgeMods ?? [], defense.parryWeapon ?? defaultParryWeapon(defender), weapon, undefined, cat);
-    return combineOpposed(attacker, defender, weapon, atk, def, defense.mode, atkBd, { rng, catalogue: cat }, { location, parryWeapon: defense.parryWeapon, dodgeMods: defense.dodgeMods, withhold, bouclierDuBinome: defense.bouclierDuBinome }, cat);
+    const def = rollMeleeDefender(defender, defense.mode, rng, defense.defenseEnv, defense.parryWeapon ?? defaultParryWeapon(defender), weapon, undefined, cat);
+    return combineOpposed(attacker, defender, weapon, atk, def, defense.mode, atkBd, { rng, catalogue: cat }, { location, parryWeapon: defense.parryWeapon, defenseEnv: defense.defenseEnv, withhold, bouclierDuBinome: defense.bouclierDuBinome }, cat);
   }
   return passiveOutcome(attacker, defender, weapon, atk, atkBd, 'distance', { rng, catalogue: cat }, location, undefined, withhold);
 }
@@ -1687,7 +1694,7 @@ export function finishRanged(
   location: HitLocation | undefined,
   env: LigneDeModificateur[] | undefined,
   parryWeapon: Weapon | undefined,
-  dodgeMods: LigneDeModificateur[] | undefined,
+  defenseEnv: LignesDeDefense | undefined,
   metresPerTile: number,
   compo: AttackComposition | undefined = undefined, // Difficulté FIGÉE par le jet d'origine (#1153 L4) ; absente = composée ici
   withhold = false, // LDB 18 l.30 ; AA 07 l.59
@@ -1695,7 +1702,7 @@ export function finishRanged(
   cat: Catalogue = catalogueDuProcessus(),
 ): AttackResult {
   const atkBd = bd(attackTestLabel(attacker, weapon, 'distance', cat), combatValue(attacker, 'distance', weapon, cat), atk, compo ?? composeAttack(attackModifiers(attacker, defender, weapon, { kind: 'distance', location, distanceTiles, env, metresPerTile, resolveTrapping }, cat), cat), cat);
-  return combineOpposed(attacker, defender, weapon, atk, def, defenseMode, atkBd, tirage, { location, parryWeapon, dodgeMods, withhold, bouclierDuBinome }, cat);
+  return combineOpposed(attacker, defender, weapon, atk, def, defenseMode, atkBd, tirage, { location, parryWeapon, defenseEnv, withhold, bouclierDuBinome }, cat);
 }
 
 /**

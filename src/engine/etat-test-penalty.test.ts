@@ -245,7 +245,7 @@ describe('composantes NOMMÉES de la pénalité de Test (combatTestPenaltyParts)
     const expected = nommee('etats', 'brise', -10);
     expect(conditionModLines(c)).toContainEqual(expected);
     expect(baseTestModLines(c)).toContainEqual(expected);
-    expect(defenseModifiers(c, 'esquive', [], undefined, cat).mods).toContainEqual(expected);
+    expect(defenseModifiers(c, 'esquive', undefined, undefined, cat).mods).toContainEqual(expected);
   });
 
   it('identité DÉBRANCHÉE : la chip retombe MUETTE, sur la nature de SA famille — jamais celle d’une autre', () => {

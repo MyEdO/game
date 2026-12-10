@@ -17,10 +17,9 @@ import { sceneMetresPerTile } from '../geometry/grid';
 import { inBattleId } from './monde/combatants';
 import {
   attackWeaponOf, victimeDuCoup, crowdEligible, previewAttack, previewDefense, distanceDeLAttaque,
-  surfacedDefensePending, heldGroundStanceBlock, intoCrowdStanceBlock, tireSansEquipe, faitsAuJet, paireDesDeuxArmes, feinteDuCoupEnAttente,
+  surfacedDefensePending, heldGroundStanceBlock, intoCrowdStanceBlock, tireSansEquipe, faitsAuJet, paireDesDeuxArmes, feinteDuCoupEnAttente, defenseEnv,
 } from './combatFlow';
 import { tenuParUnHumain } from './sieges';
-import { mountedDodgeMods } from './mount';
 import { bouclierDuBinomeEnJeu } from './combat/surnombre';
 import { avantageDiffere } from './combat/advantagePool';
 import type { FaitApplique } from '../engine/faits';
@@ -217,14 +216,15 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
     ? bestRangedDefense(resolveTrapping, attaquant, cible, arme, distanceDeLAttaque(s, attaquant, cible, arme, cat),
       true, sceneMetresPerTile(s.scene), bouclierDuBinomeEnJeu(s, cible, cat), cat)
     : undefined;
-  const esquive = mountedDodgeMods(cible, cat);
+  // Les lignes de contexte de la défense, avant le jet seulement : après lui, la ligne résolue les porte.
+  const lignesDeDefense = res ? undefined : defenseEnv(s, cible, attaquant);
   // CRB 021 l.262
   const feinte = !res && heros ? feinteDuCoupEnAttente(s) : undefined;
   const annonce = res
     ? undefined
     : tir
-      ? (defenseAuTir ? previewDefense(cible, { mode: defenseAuTir.mode, parryWeapon: defenseAuTir.parryWeapon, vsWeapon: arme, dodgeMods: esquive }, cat) : undefined)
-      : isInanimate(cible) ? undefined : previewDefense(cible, { vsWeapon: arme, dodgeMods: esquive, ...(feinte && pa.feinte ? { sub: substitutionJetee(cible, feinte.id, cat) } : {}) }, cat);
+      ? (defenseAuTir ? previewDefense(cible, { mode: defenseAuTir.mode, parryWeapon: defenseAuTir.parryWeapon, vsWeapon: arme, defenseEnv: lignesDeDefense }, cat) : undefined)
+      : isInanimate(cible) ? undefined : previewDefense(cible, { vsWeapon: arme, defenseEnv: lignesDeDefense, ...(feinte && pa.feinte ? { sub: substitutionJetee(cible, feinte.id, cat) } : {}) }, cat);
   const defenseAnnoncee: DefenseAnnoncee | undefined = annonce && { ...annonce, difficulte: difficultyText(annonce.difficulty) };
   const inversion = FLOWS.attaque.reverseAvailable(get) ? { apercu: FLOWS.attaque.reversePreview(get) } : null;
   const bloque = apercu && (apercu.blocked || !apercu.inRange) ? t(apercu.blocked ? 'attaque.sansLigneDeVue' : 'attaque.horsDePortee') : null;

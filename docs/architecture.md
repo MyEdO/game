@@ -521,7 +521,7 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                               checkTriggers, pushReveal), combatManeuvers.ts, combatHooks.ts, combatSetup.ts,
                               combat/. Un module feuille n'importe RIEN de combatFlow (tout passe par
                               get().xxx / modules feuilles). NE PAS extraire le preview
-                              (previewAttack/Defense) : il partage attackEnv/bestDefenseMode avec la
+                              (previewAttack/Defense) : il partage attackEnv/defenseEnv/bestDefenseMode avec la
                               résolution → cycle. La cohésion preview↔résolution est voulue.
   rollFlowFactory.ts / rollFlowSpecs.ts  FABRIQUE générique des flux de jet différé (« une situation = une modale ») +
                               specs des flux (attack/defense/cast/disengage/run/focus/psych/

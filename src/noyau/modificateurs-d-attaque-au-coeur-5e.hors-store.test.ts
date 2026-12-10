@@ -176,16 +176,16 @@ describe('la table des modificateurs d’attaque en mêlée, au cœur 5e (CRB 03
 
   it('la défense ne reçoit aucune ligne de la table (CRB 036 l.151)', () => {
     const defenseur = mk('c', 6, { weapons: [{ ...EPEE, hand: 'secondaire' }] });
-    const parade = defenseModifiers(defenseur, 'parade', [], { ...EPEE, hand: 'secondaire' }, CAT_5E);
+    const parade = defenseModifiers(defenseur, 'parade', undefined, { ...EPEE, hand: 'secondaire' }, CAT_5E);
     expect([...parade.mods, ...parade.modsDR].filter(deLaTable)).toEqual([]);
-    expect(defenseModifiers(defenseur, 'parade', [], { ...EPEE, hand: 'secondaire' }, CAT_4E).mods.filter(deLaTable).map((l) => l.ref?.id), 'témoin 4e').toEqual(['main-secondaire']);
+    expect(defenseModifiers(defenseur, 'parade', undefined, { ...EPEE, hand: 'secondaire' }, CAT_4E).mods.filter(deLaTable).map((l) => l.ref?.id), 'témoin 4e').toEqual(['main-secondaire']);
   });
 
   it('l’aperçu de la Défense montre les lignes de DR que sa résolution compte (CRB 024 l.58-75)', () => {
     const defenseur = mk('c', 6, { weapons: [EPEE], activeEffects: [{ label: 'Effet du témoin', testModChar: 'capacite-de-combat', testModDR: -1 }] as never });
     const apercu = previewDefense(defenseur, { mode: 'parade', parryWeapon: EPEE, vsWeapon: EPEE }, CAT_5E);
     expect(apercu.modsDR?.map((l) => [l.label, l.dr])).toEqual([['Effet du témoin', -1]]);
-    expect(apercu.modsDR).toEqual(defenseTargetMods(defenseur, 'parade', [], EPEE, EPEE, CAT_5E).modsDR);
+    expect(apercu.modsDR).toEqual(defenseTargetMods(defenseur, 'parade', undefined, EPEE, EPEE, CAT_5E).modsDR);
   });
 
   it('Beat Blade : un Halfling bat la lame d’un Humain, même cran de Taille (CRB 021 l.63 ; CRB 115 l.206-216)', () => {
