@@ -95,17 +95,16 @@ export function resolveRecoverTest(
 /** L'issue d'une tentative de récupération, joueur ou IA, et ce que l'État figé y attache. */
 type TentativeDeRecuperation = Pick<RecoverResolution, 'entangleOnFail' | 'struggleDamage'> & { success: boolean; netSL: number };
 
-/** L'application d'une tentative de récupération de l'État `etat` par `porteur`, joueur ou IA : Dégâts de débattement,
- *  retrait de `1 + DR` pions (op `removeCondition`, dont le fait dit le compte réellement retiré), pion supplémentaire
- *  sur un échec (op `condition`). LDB 16 l.66, l.84 ; ZI 02 l.176, l.178 */
+/** LDB 16 l.66, l.84 ; ZI 02 l.176, l.178 */
 export function appliquerLaRecuperation(get: Get, porteur: Combatant, etat: string, tentative: TentativeDeRecuperation): Applique {
-  const retires = recoveredStacks(tentative.netSL, stacks(porteur, etat), tentative.success);
+  const { catalogue, forgerUnId } = get();
+  const retires = recoveredStacks(tentative.netSL, stacks(porteur, etat, catalogue), tentative.success);
   const ops: GameOp[] = [
     ...(tentative.struggleDamage != null ? [{ op: 'wounds' as const, amount: tentative.struggleDamage, ignoreTB: false }] : []),
     ...(retires > 0 ? [{ op: 'removeCondition' as const, id: { id: etat }, value: retires }] : []),
     ...(!tentative.success && tentative.entangleOnFail ? [{ op: 'condition' as const, id: { id: etat }, value: 1 }] : []),
   ];
-  return ops.length ? applyOps(porteur, ops, { idNeuf: get().forgerUnId, rng: battleRng(), caster: porteur, auteurId: sourceDeLEtat(porteur, etat), catalogue: get().catalogue, source: { kind: 'etat', id: etat } }) : [];
+  return ops.length ? applyOps(porteur, ops, { idNeuf: forgerUnId, rng: battleRng(), caster: porteur, auteurId: sourceDeLEtat(porteur, etat), catalogue, source: { kind: 'etat', id: etat } }) : [];
 }
 
 /** L'entrée d'une tentative de récupération qu'aucune surface n'a montrée, joueur ou IA : le jet de `porteur`, ou son
