@@ -19,6 +19,7 @@ import { careers, findSpeciesById, spells, testSkillLabel } from '../data';
 import { preJetDActivite, type CiblesChoisies } from './verdictsDInterlude';
 import { battlePrepEntries, refusDePrepaDeBataille } from './massBattleFlow';
 import { etapeCourante } from './cargaison.testkit';
+import { retenirLesParticipants } from './cascade.testkit';
 import type { Combatant, Difficulty, ItemInstance } from '../engine/types';
 import type { ActivityDef } from '../engine/activities';
 import { pratiquer, tirerSansEffet } from './interlude.testkit';
@@ -255,7 +256,7 @@ describe('Préparation de bataille — l’étape posée porte le Soutien et le 
     b.actions.amorcerLaBataille({ puissanceAlliee: 50, puissanceEnnemie: 55, plannedRounds: 3 });
     b.actions.fenetreChoisir('batailleDeMasse', 'ajouterAuPoste', 'planification', second.id);
     b.actions.menerLActionDeBataille(meneur.id, 'planification');
-    b.actions.jetRegler('cascade', 'participants', [meneur.id, second.id], etapeCourante(b.getState).id);
+    retenirLesParticipants(b.getState, [meneur.id, second.id]);
     const e = etapeCourante(b.getState);
     expect(e.support, 'témoin : le Second soutient').toMatchObject({ count: 1, ids: [second.id] });
     expect({ base: e.base, cible: e.target }).toEqual({ base: PLANIF.base, cible: PLANIF.cible });
@@ -284,7 +285,7 @@ describe('Préparation de bataille — l’étape posée porte le Soutien et le 
       b.setState(() => ({ pendingCascade: null }));
       b.actions.menerLActionDeBataille(a.id, def.id);
       if (!b.getState().pendingCascade) { if (refus == null) ecarts.push(`${def.id} : aucun refus, aucune étape`); continue; }
-      if (def.assisted) b.actions.jetRegler('cascade', 'participants', [a.id, second.id], etapeCourante(b.getState).id);
+      if (def.assisted) retenirLesParticipants(b.getState, [a.id, second.id]);
       const e = etapeCourante(b.getState);
       const soutien = soutienMod(e.support);
       if (soutien && !e.mods?.some((m) => m.ref?.id === soutien.ref?.id && m.value === soutien.value)) ecarts.push(`${def.id} : Soutien absent de la ligne`);
