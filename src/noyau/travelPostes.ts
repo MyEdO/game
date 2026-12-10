@@ -16,7 +16,6 @@
  *    EDOC 08 l.90, l.131, l.133, l.195
  */
 import type { IconId } from '../data/schemas/icons';
-import type { CodexTarget } from '../engine/ruleRefs';
 import { battleRng } from './battleRng';
 import {
   travelActivitySpec, aggregateActivityOutcomes, activityById, activitiesFor, competencesAPratiquer,
@@ -26,22 +25,20 @@ import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { stageEncounterCategory } from '../engine/travelEncounter';
-import { encounterTable, rollEncounter, encounterDie, type EncounterCategory } from '../engine/travelTables';
 import { applyOps, type GameOp } from '../engine/ops';
 import { applyHealWounds, cappedHealAmount } from '../engine/healing';
 import { bonusDe } from '../engine/characteristics';
-import { pionsRetirables, removeCondition, stacks } from '../engine/conditions';
+import { COND, pionsRetirables, removeCondition, stacks } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
 import { extendedTestSteps, type EchecSansJet } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { appliquerIssueActivite, appliquerLesOpsDeLActivite } from './activityIssue';
-import { rollStep, monoStep, displayStep, bandStep, choiceStep, idDansLaSequence, pousseSi, tableStep } from './rollSeam';
+import { rollStep, monoStep, displayStep, bandStep, choiceStep, idDansLaSequence, pousseSi } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { recapDe } from './recapLine';
-import { ligneDeTexte, type EntreeDuJournal, type RecapTone } from '../engine/journal';
-import { noteEvent } from './evenementDuJour';
+import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { jouerFlowEntier, refusDOuvrirLeFlow, runFlow } from './combatEffects';
-import { t, type MsgKey } from '../i18n';
+import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import {
   stageCount, forageYield, stageExposureDifficulty, weatherResistanceTest,
@@ -61,11 +58,9 @@ import { partyMounts } from '../engine/mountTravel';
 import type { Possession } from '../engine/possession';
 import type { CascadeStepMeta, BatchParticipant } from './pendings';
 import type { Get, Set } from './flowTypes';
-import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { Jeu } from './etat';
-import { type TableStepDef, denouerLaRangee, pushStep, purposeDeLaCascadeEnCours } from './cascade';
+import { denouerLaRangee, pushStep, purposeDeLaCascadeEnCours } from './cascade';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { memoParIdentite } from '../lib/memoParIdentite';
 import { garanti } from '../lib/garanti';
 import { dataLabel } from '../data/schemas/dataLabel';
 import {
@@ -78,18 +73,12 @@ import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { nomDe } from '../engine/nom';
 import { profilDeVoyageDeLaRoute } from './worldMap';
+import { etapeDeRencontre, tablesDEtape } from './rencontresDeVoyage';
+import { lieuDeLaRoute } from '../engine/modeleDeProgression';
 
 const POSTE_ICON: Record<string, IconId> = {
   'plein-air': 'expedition/grand-air', approvisionnement: 'objet/consommable', 'recueillir-informations': 'expedition/rumeurs', 'rester-aux-aguets': 'interface/oeil',
   'etablir-cartes': 'expedition/cartographie', 'pratiquer-competence': 'expedition/entrainement', recuperer: 'repos/lit', 'monter-camp': 'repos/campement',
-};
-
-/** Clés de libellé d'une catégorie de Rencontre (EDOC 8) — des CLÉS, jamais des phrases figées à
- *  l'évaluation du module (dette nommée de `src/i18n/index.ts`). */
-const ENCOUNTER_KEY: Record<EncounterCategory, MsgKey> = {
-  positives: 'tp.encounterPositive',
-  fortuites: 'tp.encounterChance',
-  dangereuses: 'tp.encounterDanger',
 };
 
 /** L'Étape en cours (posée par `buildStageSteps`, lue par les appliers et par chaque jour de l'Étape, remplacée par
@@ -107,12 +96,9 @@ export interface StageContext {
   relevesDuCamp: string[];
 }
 
-/** Les pions d'Exténué que porte le héros `h`, seul site du module qui lit cet État. */
-const pionsDExtenue = (h: Combatant): number => stacks(h, 'extenue');
-
 /** EDOC 08 l.176 */
 function aSouffertDExtenue(hero: Combatant, stage: StageContext): boolean {
-  return pionsDExtenue(hero) > 0 || stage.relevesDuCamp.includes(hero.id);
+  return stacks(hero, COND.extenue) > 0 || stage.relevesDuCamp.includes(hero.id);
 }
 
 /** Un Plein air réussi à l'Étape `stage` dispense le groupe de tout Test d'Exposition dû au mauvais temps. EDOC 08 l.141 */
@@ -448,17 +434,9 @@ export function creerActionsDesPostesDeVoyage(get: Get, set: Set) {
   } satisfies FabriqueDuNoyau;
 }
 
-/** Joue le Flow de donnée `flow` du voyage sous la cascade du jour, à moins qu'il ne s'ouvre pas (`refusDOuvrirLeFlow`) :
- *  rend les lignes du journal, l'annonce de ce qui le porte puis ce refus. */
-function jouerLeFlowDuVoyage(get: Get, set: Set, flow: Flow | undefined, label: string, annonce?: string): EntreeDuJournal[] {
-  const refus = flow ? refusDOuvrirLeFlow(get(), flow) : null;
-  if (flow && !refus) jouerFlowEntier(runFlow(get, set, flow, label));
-  return [annonce, refus].flatMap((texte) => (texte ? [ligneDeTexte(texte)] : []));
-}
-
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
-  'etapePoste', 'etapePosteEnBande', 'resistanceALaMeteo', 'etapeBilan', 'etapePosteCamp', 'etapeOrientation', 'etapeRencontre', 'etapeExposition',
+  'etapePoste', 'etapePosteEnBande', 'resistanceALaMeteo', 'etapeBilan', 'etapePosteCamp', 'etapeOrientation', 'etapeExposition',
   'choixDActiviteSupplementaire', 'etapeBilanSupplementaire',
 ] as const;
 
@@ -558,42 +536,6 @@ function choixDuCamp(
   });
 }
 
-/** Les catégories de Rencontre, une table tirable chacune. EDOC 8 l.186-233 */
-const CATEGORIES_DE_RENCONTRE = ['positives', 'fortuites', 'dangereuses'] as const satisfies readonly EncounterCategory[];
-const tableDeRencontre = (c: EncounterCategory) => `rencontres-${c}` as const;
-/** La catégorie de Codex des rangées de chaque table de Rencontre (`src/data/schemas/defs/rencontres-edoc.ts`). */
-const FICHE_DE_RENCONTRE = { positives: 'rencontresPositives', fortuites: 'rencontresFortuites', dangereuses: 'rencontresDangereuses' } as const satisfies Record<EncounterCategory, string>;
-
-/** La rangée de Rencontre tirée ce jour, dernier événement d'une table de Rencontre (`noteEvent`) : la donnée qui cause
- *  les conséquences qu'elle joue. EDOC 08 l.233 */
-export function rangeeDeRencontreDuJour(s: Jeu): CodexTarget | undefined {
-  const evenements = s.travelPlan?.evenements ?? [];
-  for (let k = evenements.length - 1; k >= 0; k--) {
-    const categorie = CATEGORIES_DE_RENCONTRE.find((c) => tableDeRencontre(c) === evenements[k].source.table);
-    if (categorie) return { category: FICHE_DE_RENCONTRE[categorie], id: evenements[k].source.id };
-  }
-  return undefined;
-}
-/** Le ton de l'événement du jour d'une Rencontre, par sa catégorie. EDOC 8 l.186-233 */
-const TON_DE_RENCONTRE: Record<EncounterCategory, RecapTone> = { positives: 'reussite', fortuites: 'neutre', dangereuses: 'echec' };
-
-/** EDOC 08 l.182-233 */
-const tablesDeRencontres = memoParIdentite((cat: Catalogue) => {
-  const tables = new Map<string, TableStepDef>();
-  if (!cat['rencontres-edoc.json']) return tables;
-  for (const categorie of CATEGORIES_DE_RENCONTRE) {
-    const rows = encounterTable(categorie, cat);
-    if (!rows.length) continue;
-    tables.set(tableDeRencontre(categorie), {
-      label: t(ENCOUNTER_KEY[categorie]),
-      die: encounterDie(cat),
-      rows: rows.map(({ id, min, max, label }) => ({ id, min, max, label })),
-      lines: (roll) => [rollEncounter(categorie, roll, cat).label],
-    });
-  }
-  return tables;
-});
-
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
@@ -644,12 +586,12 @@ export const TABLES = {
     etapeBilan: (get, set, step) => {
       const solde = solderLeBilan(get, set, Number(step.meta?.stages ?? 1), 0);
       if (!solde) return;
-      const categorie = stageEncounterCategory(get().travelPlan?.stage?.results ?? []);
-      pousseSi(solde.insert, categorie && tablesDeRencontres(get().catalogue).has(tableDeRencontre(categorie)) ? tableStep({
-        id: `etape-rencontre${suffixeDEtape(get().travelPlan?.stage?.index)}`, kind: 'etapeRencontre', worldOwner: true, icon: 'interface/attention', label: t(ENCOUNTER_KEY[categorie]),
-        table: { tableId: tableDeRencontre(categorie) },
-        stake: stakeRef('voyage', 'etape-rencontre', undefined, get().catalogue),
-      }) : undefined);
+      const { travelPlan, worldMap, catalogue } = get();
+      const plan = garanti(travelPlan, step.id, 'trajet en cours');
+      const route = garanti(worldMap?.routes.find((r) => r.id === plan.routeId), plan.routeId, 'route du trajet');
+      const ids = profilDeVoyageDeLaRoute(worldMap, plan.routeId, catalogue).tablesDEtape;
+      const tables = tablesDEtape(ids, lieuDeLaRoute(route), stageEncounterCategory(plan.stage?.results ?? []), catalogue);
+      pousseSi(solde.insert, etapeDeRencontre(get, tables, `etape-rencontre${suffixeDEtape(plan.stage?.index)}`));
       return solde;
     },
     /** EDOC 08 l.195 ; EDOC 09 l.5 */
@@ -698,28 +640,10 @@ export const TABLES = {
     etapeOrientation: (get, set) => {
       const plan = garanti(get().travelPlan, 'etapeOrientation', 'trajet en cours');
       const { orientation } = profilDeVoyageDeLaRoute(get().worldMap, plan.routeId, get().catalogue);
-      return { applique: jouerLeFlowDuVoyage(get, set, garanti(orientation, plan.routeId, 'Test au départ du profil de voyage'), t('step.stageOrientation')) };
-    },
-    /** EDOC 08 l.182-233 */
-    etapeRencontre: (get, set, step) => {
-      const tiree = step.table?.result;
-      const categorie = CATEGORIES_DE_RENCONTRE.find((c) => tableDeRencontre(c) === step.table?.tableId);
-      const entree = tiree && categorie && encounterTable(categorie, get().catalogue).find((e) => e.id === tiree.id);
-      if (!tiree || !categorie || !entree) return;
-      const evenement = noteEvent(get, set, { source: { table: tableDeRencontre(categorie), id: entree.id }, title: entree.label, text: entree.desc, jet: { naturel: tiree.roll, effectif: tiree.die }, tone: TON_DE_RENCONTRE[categorie] });
-      const j = jouerLeFlowDuVoyage(get, set, entree.consequence, entree.label, evenement);
-      if (entree.stageOutcome === 'fullRecovery') {
-        for (const h of get().party.filter((x) => !x.dead)) {
-          const sortie: Applique = [];
-          if (h.wounds.current < h.wounds.max) applyHealWounds(h, h.wounds.max - h.wounds.current, sortie, { wake: false }, get().catalogue);
-          const ex = pionsDExtenue(h);
-          if (ex > 0) removeCondition(h, 'extenue', ex, sortie, get().catalogue);
-          j.push(...sortie);
-        }
-        set({ party: [...get().party] });
-        j.push(ligneDeTexte(t('tp.calmTravel')));
-      }
-      return { applique: j };
+      const flow = garanti(orientation, plan.routeId, 'Test au départ du profil de voyage');
+      const refus = refusDOuvrirLeFlow(get(), flow);
+      if (!refus) jouerFlowEntier(runFlow(get, set, flow, t('step.stageOrientation')));
+      return { applique: refus ? [ligneDeTexte(refus)] : [] };
     },
     /** Un Test d'EXPOSITION de fin d'Étape (l.73) : échec → escalade cumulative de froid (l.415), rhume
      *  CONTRACTÉ en saison froide ou PROLONGÉ (`coldExposureChill`). Protection magique = ignorée d'office.
@@ -739,5 +663,4 @@ export const TABLES = {
       return { applique: j };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
-  famillesTirables: [tablesDeRencontres],
 } satisfies FragmentDeTables;

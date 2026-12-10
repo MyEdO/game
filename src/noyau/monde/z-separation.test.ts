@@ -139,13 +139,13 @@ describe('z-blindness #807 — zoneCovers / onCross / perRound / barrière', () 
   it('barrière (barrierTilesFor → occupied) — NÉGATIF : mover z0 non bloqué par la barrière z1 au même (x,y)', () => {
     const mover = mk('m', 0, 0, 0);
     const battle = { combatants: [], zones: [zoneOnZ1] } as unknown as Parameters<typeof occupied>[0];
-    const blocked = occupied(battle, mover);
+    const blocked = occupied(battle, mover, CAT);
     expect(blocked.has('4,4')).toBe(false);
   });
   it('barrière (barrierTilesFor → occupied) — POSITIF : mover z1 bloqué par la barrière sur sa propre couche', () => {
     const mover = mk('m', 0, 0, 1);
     const battle = { combatants: [], zones: [zoneOnZ1] } as unknown as Parameters<typeof occupied>[0];
-    const blocked = occupied(battle, mover);
+    const blocked = occupied(battle, mover, CAT);
     expect(blocked.has('4,4,1')).toBe(true);
   });
 

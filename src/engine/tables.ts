@@ -66,7 +66,7 @@ declare const DE_DE_TABLE: unique symbol;
 export type DeDeTable = DiceSpec & { readonly [DE_DE_TABLE]: true };
 
 /** Le nœud qui porte le dé d'une table, sous sa clé `die` (`deDeTirageSchema`) : la table elle-même, ou le
- *  sous-tirage qui départage ses rangées (`stars.json › sub`, `peripeties.json › tirageQuotidien`). */
+ *  sous-tirage qui départage ses rangées (`stars.json › sub`). */
 export type PorteurDeDe = { readonly die: DiceSpec };
 
 /** LE constructeur du dé d'une table tirée : il le lit sur son nœud. PUR. */

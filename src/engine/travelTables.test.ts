@@ -1,12 +1,9 @@
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import {
-  encounterTable,
   rollMountIncident,
   mountIncidentEffects,
   rollVehicleProblem,
-  rollEncounter,
-  encounterDie,
   mountIncidentDie,
   vehicleProblemDie,
 } from './travelTables';
@@ -14,7 +11,6 @@ import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { schema as incidentsMontureSchema } from '../data/schemas/defs/incidents-monture';
 import { schema as problemesVehiculeSchema } from '../data/schemas/defs/problemes-vehicule';
-import { schema as rencontresSchema } from '../data/schemas/defs/rencontres-edoc';
 
 describe('tables de voyage EDOC (data-driven, JSON)', () => {
   it('Incidents de monte : la rangée tirée et sa séquelle suivent le catalogue reçu (EDOC 07 l.150-174)', () => {
@@ -53,29 +49,19 @@ describe('tables de voyage EDOC (data-driven, JSON)', () => {
       expect(rollVehicleProblem(faces, cat).vehicleWounds).toEqual({ dice: { n: blessures, sides: 10 } });
     }
   });
-
-  it('les lecteurs requis nomment le document de Rencontres absent', () => {
-    const cat = catalogueDeTest({});
-    expect(() => encounterDie(cat)).toThrow('rencontres-edoc.json');
-    expect(() => encounterTable('fortuites', cat)).toThrow('rencontres-edoc.json');
-    expect(() => rollEncounter('dangereuses', 1, cat)).toThrow('rencontres-edoc.json');
-  });
 });
 
-describe('chaque table de voyage a sa rangée (EDOC 07 l.150-174, l.259-264 ; EDOC 08 l.182-233)', () => {
+describe('chaque table de voyage a sa rangée (EDOC 07 l.150-174, l.259-264)', () => {
   const SOURCE = { book: 'ennemi-dans-l-ombre-compagnon', page: 1 };
   const DE = { n: 1, sides: 100 };
   const rangee = (champs: object) => ({ min: 1, max: 100, id: 'rangee-fixture', label: 'Rangée fixture', desc: 'Fixture.', ...champs });
   const incidents = (champs: object) => ({ id: 'incidents-monture', type: 'incidents-monture', label: 'Incidents fixture', die: DE, source: SOURCE, entries: [rangee(champs)] });
   const problemes = (champs: object) => ({ id: 'problemes-vehicule', type: 'problemes-vehicule', label: 'Problèmes fixture', die: DE, source: SOURCE, entries: [rangee(champs)] });
-  const rencontres = (champs: object) => ({ id: 'rencontres-edoc', type: 'rencontres-edoc', label: 'Rencontres fixture', die: DE, source: SOURCE,
-    tables: { positives: [rangee(champs)], fortuites: [rangee({})], dangereuses: [rangee({})] } });
   const MOUNT = { mount: { preventsMount: true } };
   const VEHICULE = { vehicleWounds: { dice: { n: 1, sides: 10 } } };
   const cas = [
-    { table: 'incidents-monture', schema: incidentsMontureSchema, document: incidents, propre: MOUNT, etrangers: [VEHICULE, { stageOutcome: 'fullRecovery' }] },
-    { table: 'problemes-vehicule', schema: problemesVehiculeSchema, document: problemes, propre: VEHICULE, etrangers: [MOUNT, { stageOutcome: 'fullRecovery' }] },
-    { table: 'rencontres-edoc', schema: rencontresSchema, document: rencontres, propre: { stageOutcome: 'fullRecovery' }, etrangers: [MOUNT, VEHICULE, { stageOutcome: 'skipStage' }] },
+    { table: 'incidents-monture', schema: incidentsMontureSchema, document: incidents, propre: MOUNT, etrangers: [VEHICULE] },
+    { table: 'problemes-vehicule', schema: problemesVehiculeSchema, document: problemes, propre: VEHICULE, etrangers: [MOUNT] },
   ];
 
   for (const { table, schema, document, propre, etrangers } of cas) {

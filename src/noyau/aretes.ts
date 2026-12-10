@@ -33,11 +33,10 @@
  * réponse que la navigation d'exploration (`exploreNav.ts`) ; aucun contrôleur, aucun accès.
  */
 import { t, type MsgKey } from '../i18n';
-import { heightAt, edgeOf, isWalkable, metresDEscalade, porteMasquee, structureIsDown, type Scene, type WallSeg, type WallSide } from './monde/scene';
+import { heightAt, edgeOf, isWalkable, porteMasquee, structureIsDown, type Scene, type WallSeg, type WallSide } from './monde/scene';
 import { memoByRef, memoByRefDeps } from './monde/sceneMemo';
 import { aretesA, cleArete } from './monde/wallIndex';
-import { mouvementDeLAllege, planFranchissement } from './fallMove';
-import { climbMovementCost } from '../engine/movement';
+import { mouvementDeLEnjambee, mouvementDEscalade, planFranchissement } from './fallMove';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { inBattleId } from './monde/combatants';
 import { portalsForParty, type RoomPortal } from './monde/roomPortals';
@@ -258,16 +257,17 @@ export interface Franchissement {
 const franchissementsParScene = memoByRefDeps<Scene, readonly Franchissement[]>();
 
 /** Les franchissements de `scene` qu'un mobile mène de lui-même, d'une case où il se tient (`casesADenivele`) : enjamber
- *  et escalader. La chute ouvre la déclaration du tombant (`pendingFall`, LDB 15 l.82). Calculés une fois par scène. PUR. */
+ *  et escalader, chacun le geste que le pas offre (`capaciteDuPas`). La chute ouvre la déclaration du tombant (`pendingFall`, LDB 15 l.82). Calculés une fois par scène. PUR. */
 export function franchissementsDeLaScene(scene: Scene, cat: Catalogue = catalogueDuProcessus()): readonly Franchissement[] {
   const mpt = sceneMetresPerTile(scene);
   return franchissementsParScene(scene, [cat], () => scene.layers.flatMap(({ z }) => casesADenivele(scene, z, cat).flatMap(({ x, y }) =>
     denivelesDe(scene, x, y, z).flatMap(({ arete }): Franchissement[] => {
       const de = { x, y, z };
       const vers = caseOpposee(arete);
-      if (arete.capacite === 'escalade') return [{ de, vers, arrivee: vers, mouvement: climbMovementCost(metresDEscalade(scene, de, vers), mpt) }];
+      if (capaciteDuPas(scene, de, vers) !== arete.capacite) return [];
+      if (arete.capacite === 'escalade') return [{ de, vers, arrivee: vers, mouvement: mouvementDEscalade(scene, de, vers, mpt) }];
       const plan = arete.capacite === 'enjamber' ? planFranchissement(scene, de, vers, cat) : null;
-      return plan?.kind === 'enjamber' ? [{ de, vers, arrivee: { ...plan.to, z: plan.to.z ?? z }, mouvement: 1 + mouvementDeLAllege(plan.allege, mpt) }] : [];
+      return plan?.kind === 'enjamber' ? [{ de, vers, arrivee: { ...plan.to, z: plan.to.z ?? z }, mouvement: mouvementDeLEnjambee(plan.allege, mpt) }] : [];
     }))));
 }
 

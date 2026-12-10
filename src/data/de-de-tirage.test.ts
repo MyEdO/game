@@ -12,15 +12,12 @@ import { deDeTirageDe } from './schemas/rangees';
 import type { DiceSpec } from '../engine/dice';
 import { estObjet } from '../lib/objet.mjs';
 import { weatherDie, type Season } from '../engine/travelStages';
-import { encounterDie, encounterTable, rollEncounter } from '../engine/travelTables';
 import { SHIP_CRIT_SET } from './shipCriticals';
 import { massBattleHazardsDie, starSubDie, weather } from './index';
-import { peripetieSeuilDie } from './peripeties';
 import type * as obsessions from './schemas/defs/obsessions';
 import type * as miscast from './schemas/defs/miscast';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { BIBLIOTHEQUE } from './_racines-vivantes.generated';
-import { composer } from './schemas/catalogue/catalogue';
 import { catalogueDeTest } from './schemas/catalogue/catalogueDeTest.testkit';
 import { deDuTableauDeCouleur } from './schemas/catalogue/creation';
 
@@ -136,6 +133,15 @@ const LIVRE: Record<string, { die: DiceSpec; ref: string }> = {
   'panne-de-vapeur': { die: { n: 1, sides: 100 }, ref: 'MDG 12 l.323' },
   'signes-astrologiques': { die: { n: 1, sides: 100 }, ref: 'ADE II 03 l.42' },
   peripeties: { die: { n: 1, sides: 10 }, ref: 'LDB 51 l.210' },
+  'rencontres-positives': { die: { n: 1, sides: 100 }, ref: 'EDOC 08 l.190' },
+  'rencontres-fortuites': { die: { n: 1, sides: 100 }, ref: 'EDOC 08 l.190' },
+  'rencontres-dangereuses': { die: { n: 1, sides: 100 }, ref: 'EDOC 08 l.190' },
+  'rencontres-de-route': { die: { n: 1, sides: 10 }, ref: 'CRB 076 l.160' },
+  'rencontres-de-riviere': { die: { n: 1, sides: 10 }, ref: 'CRB 076 l.187' },
+  'compagnons-de-route': { die: { n: 1, sides: 10 }, ref: 'CRB 076 l.202' },
+  'vie-urbaine': { die: { n: 1, sides: 10 }, ref: 'CRB 076 l.217' },
+  'rencontres-de-jungle': { die: { n: 1, sides: 100 }, ref: 'Lustria 83 l.112' },
+  'rencontres-de-riviere-lustrie': { die: { n: 1, sides: 10 }, ref: 'Lustria 83 l.137' },
 };
 
 /** Le dé IMPRIMÉ par le livre pour chaque table tirée NICHÉE (`tableTiree`, `grammaire/document.ts`),
@@ -211,29 +217,14 @@ describe('dé de tirage — en donnée, lu par le lecteur (#1667)', () => {
 
   it('les tables à dé hors fabrique portent le dé imprimé par le livre, tel que leur lecteur le tire', () => {
     expect(SHIP_CRIT_SET.die!, 'ship-criticals (MDG 13 l.692)').toEqual({ n: 1, sides: 10 });
-    expect(encounterDie(composer(BIBLIOTHEQUE, { regles: {} })), 'rencontres-edoc (EDOC 08 l.190)').toEqual({ n: 1, sides: 100 });
     expect(starSubDie(), 'stars.json › sub (ADE II 03 l.63)').toEqual({ n: 1, sides: 10 });
-    expect(peripetieSeuilDie(catalogueDeTest(BIBLIOTHEQUE)), 'peripeties.json › tirageQuotidien (LDB 51 l.208)').toEqual({ n: 1, sides: 10 });
     expect(massBattleHazardsDie(), 'mass-battle.json › hazards (ADE II 08 l.311)').toEqual({ n: 1, sides: 10 });
     expect(deDuTableauDeCouleur('eyes', catalogueDeTest(BIBLIOTHEQUE)), 'eyes.json › tirage (LDB 05 l.744)').toEqual({ n: 2, sides: 10 });
     expect(deDuTableauDeCouleur('hairs', catalogueDeTest(BIBLIOTHEQUE)), 'hairs.json › tirage (LDB 05 l.758)').toEqual({ n: 2, sides: 10 });
   });
 
-  it('les trois tables de Rencontres EDOC couvrent chaque bande et portent les suites du livre', () => {
-    const cat = composer(BIBLIOTHEQUE, { regles: {} });
-    for (const categorie of ['positives', 'fortuites', 'dangereuses'] as const) {
-      const entries = [...encounterTable(categorie, cat)].sort((a, b) => a.min - b.min);
-      expect(entries[0].min).toBe(1);
-      expect(entries[entries.length - 1].max).toBe(100);
-      for (let i = 1; i < entries.length; i++) expect(entries[i].min).toBe(entries[i - 1].max + 1);
-      for (const e of entries) expect(e.id && e.label && e.desc).toBeTruthy();
-    }
-    expect(rollEncounter('positives', 96, cat).stageOutcome).toBe('fullRecovery');
-    expect(rollEncounter('fortuites', 100, cat).id).toBe('ami-dans-le-besoin');
-  });
-
   it('un sous-tirage n’a qu’une forme, `{ die }` : le `Tirage` (`{ dice }`) est refusé à la porte du Codex', () => {
-    for (const [fichier, cle] of [['stars.json', 'sub'], ['peripeties.json', 'tirageQuotidien']] as const) {
+    for (const [fichier, cle] of [['stars.json', 'sub']] as const) {
       const doc = JSON.parse(readFileSync(join(process.cwd(), 'src/data', fichier), 'utf8')) as Record<string, unknown>;
       expect(validateDataset(fichier, { ...doc, [cle]: { die: { n: 1, sides: 10 } } }, catalogueDuProcessus()), `${fichier} › ${cle} en \`{ die }\``).toBeNull();
       expect(validateDataset(fichier, { ...doc, [cle]: { dice: { n: 1, sides: 10 } } }, catalogueDuProcessus()), `${fichier} › ${cle} en \`Tirage\``).toContain('"dice"');

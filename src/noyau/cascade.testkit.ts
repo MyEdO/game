@@ -13,10 +13,19 @@ import type { Jeu } from './etat';
 import type { BatchParticipant, CascadeStep, PendingCascade } from './pendings';
 import { modificateurDeDifficulte, type Difficulty } from '../engine/types';
 import type { ModLine } from '../engine/combat';
-import { RULE_REF } from '../engine/ruleRefs';
+import { refDeRegle } from '../engine/reglesChiffrees';
 import { lignesDe } from '../engine/modLine.testkit';
 import type { TestDesigne } from '../engine/skills';
 import { texteDe } from '../engine/journal.testkit';
+import type { IdDeCombattant } from './designations';
+
+/** Retient les participants du Test de l'étape courante (réglage `participants`). LDB 12 l.193-198 */
+export function retenirLesParticipants(get: () => Jeu, ids: readonly IdDeCombattant[]): void {
+  const p = get().pendingCascade;
+  const cur = p?.participants[p.cursor];
+  if (!cur) throw new Error('retenirLesParticipants : aucune étape courante');
+  get().jetRegler('cascade', 'participants', ids, cur.id);
+}
 
 /** Ce que teste une étape ou une rangée de fixture qui ne juge que le dé contre sa cible (calque de `JET_DE_TEST`). */
 export const TESTE_DE_TEST: TestDesigne = { characteristic: 'capacite-de-combat' };
@@ -70,7 +79,7 @@ export function jetDe(st: CascadeStep, heroId?: string): LigneJugeable & { label
 /** Le Soutien (LDB 12) porté par une ligne, tel qu'il s'AFFICHE : la ou les lignes de mod identifiées
  *  par leur RÈGLE (`soutienMod` — `ref`), jamais par leur libellé. `0` si la ligne n'en porte pas. */
 export function soutienDe(st: LigneJugeable): number {
-  return lignesDe(st.mods, RULE_REF.soutien).reduce((sum, m) => sum + m.value, 0);
+  return lignesDe(st.mods, refDeRegle('soutien')).reduce((sum, m) => sum + m.value, 0);
 }
 
 /** Dé NATUREL que le banc POSE sur une rangée de Test (étape mono, ou `rangee` d'une bande), sur la TABLE

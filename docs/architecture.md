@@ -124,7 +124,7 @@ déclare les seules zones du dépôt.
 | `jeu-de-role` (`projets/jeu-de-role/`) | projet : le jeu de rôle | les droits d'un projet, l'affichage `godot` et les ouvertures déclarées dans `COUCHES` |
 | `malepierre` (`projets/malepierre/`) | projet : malepierre | les droits d'un projet (`DROITS_D_UN_PROJET`), les affichages `pions` et `kit` |
 | `chroniques` (`projets/chroniques/`) | projet : chroniques | les droits d'un projet (`DROITS_D_UN_PROJET`), les affichages `pions` et `kit` |
-| `atelier-pnj` (`projets/atelier-pnj/`) | projet : l'Atelier des PNJ | les droits d'un projet (`DROITS_D_UN_PROJET`), l'affichage `kit` |
+| `atelier-pnj` (`projets/atelier-pnj/`) | projet : l'Atelier des PNJ | les droits d'un projet (`DROITS_D_UN_PROJET`), les affichages `pions` et `kit` |
 | `ubersreik` (`projets/ubersreik/`) | projet : ubersreik | les droits d'un projet (`DROITS_D_UN_PROJET`), les affichages `pions` et `kit` |
 | racine de `src/` | tests transverses et leur préparation | toutes les zones, hors des projets |
 
@@ -716,10 +716,11 @@ hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, z
                             `tactique` du noyau montre au-dessus de chaque pion (`masqueDuRegard`) et levée à sa
                             hauteur, les toits que `buildRoofs` ne lève pas, chaque pan découpé par case et couvert de
                             la tuile de sa matière, un mur couvert monté jusqu'à sa hauteur, les flancs d'un bloc
-                            de pierre appareillés des assises de l'apparence de sa crénelure ou de celle que nomme
-                            son terrain (`TerrainEnVue.appareils`, `TerrainDef.appareil`) et son dessus dallé de cette
-                            pierre, la crête de merlons au périmètre d'un bloc crénelé, dessinée des faces fermées que sert
-                            la couronne de son parcours (`TerrainEnVue.cretes`, `couronnesDesParcours`), un
+                            de pierre appareillés des assises de l'apparence de la crête qu'il maçonne ou de celle que
+                            nomme son terrain (`TerrainEnVue.appareils`, `TerrainDef.appareil`) et son dessus dallé de
+                            cette pierre, la crête de merlons de chaque arête de façade couronnée (`cretesDesFacades`),
+                            dessinée des faces fermées que sert la couronne de son parcours (`TerrainEnVue.cretes`,
+                            `couronnesDesParcours`), un
                             décor caché sous le toit gardé qui le couvre, la maçonnerie d'une case qui surplombe un passage
                             au-dessus du sol montré dessous (`CaseEnVue.sous`, `capsSolid`), ce qui se dresse hors de
                             la zone jouable assombri sans transparence, la coque d'un navire

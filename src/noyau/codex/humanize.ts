@@ -255,7 +255,7 @@ function subjectNoun(s: CompareSubject, cat: Catalogue): string {
   if ('skill' in s) return t('codex.sujet.competence', { competence: entreeDe('skills', s.skill.id, cat)?.label ?? s.skill.id, qui: who });
   if ('trait' in s) return t('codex.sujet.trait', { trait: entreeDe('traits', s.trait.id, cat)?.label ?? s.trait.id, qui: who });
   const FIELD: Record<typeof s.field, string> = {
-    woundsCurrent: 'les PB', woundsMax: 'les PB maximum', size: 'la Taille', advantage: "l'Avantage", blessuresRecues: 'les Blessures reçues de la touche', sortsConnus: 'les sorts connus',
+    woundsCurrent: 'les PB', woundsMax: 'les PB maximum', size: 'la Taille', cranDeTaille: 'le cran de Taille', advantage: "l'Avantage", blessuresRecues: 'les Blessures reçues de la touche', sortsConnus: 'les sorts connus',
   };
   return t('codex.sujet.champ', { champ: FIELD[s.field], qui: who });
 }
@@ -548,6 +548,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
   switch (o.op) {
     case 'wounds': return `${t('codex.op.blessures', { n: humanizeFormula(o.amount, cat) })}${o.ignoreAP === false ? '' : t('codex.op.blessures.ignorerLesPA')}${o.bypassArmour === 'metal' ? t('codex.op.blessures.metal') : o.bypassArmour === 'nonMagic' ? t('codex.op.blessures.nonMagique') : ''}`;
     case 'heal': return t('codex.op.soin', { n: humanizeFormula(o.amount, cat) });
+    case 'guerisonComplete': return t('codex.op.guerisonComplete');
     case 'healCaster': return t('codex.op.soinDuLanceur', { n: humanizeFormula(o.amount, cat) });
     case 'condition': {
       const perSL = o.valuePerSL ? ` (${humanizePerSL(o.valuePerSL)})` : '';
@@ -930,7 +931,8 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'meteoDuProchainJet': return t('codex.op.meteoDuProchainJet', { mod: formuleSignee(o.mod, cat) });
     case 'etapes': return t('codex.op.etapes', { n: avecSigne(o.n) });
     case 'activiteDeVoyageSupplementaire': return t('codex.op.activiteDeVoyageSupplementaire');
-    case 'embuscadeDeRoute': return t('codex.op.embuscadeDeRoute');
+    case 'embuscadeDeRoute': return t(o.surpris ? 'codex.op.embuscadeDeRoute' : 'codex.op.embuscadeDeRoute.averti');
+    case 'jourDeRetard': return t('codex.op.jourDeRetard');
     case 'montureEnFuite': return t('codex.op.montureEnFuite');
     case 'montureRetrouvee': return t('codex.op.montureRetrouvee');
     case 'monturePerdue': return t('codex.op.monturePerdue');

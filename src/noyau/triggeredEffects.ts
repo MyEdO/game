@@ -51,7 +51,7 @@ import { surfaceOf } from './rollSeam';
 import { porteurParId } from './monde/combatants';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { engagesDe, isEngagedWith, isEngaged, resteEngageAuRoundSuivant } from '../engine/engagement';
-import { SIZE_ORDER, effectiveSize } from '../engine/size';
+import { cranDeTaille } from '../engine/size';
 import { distanceDeCombat } from './monde/footprint';
 import { chebyshev, porteeEnCases } from '../engine/grid';
 import { tileSeenByFoe } from './monde/lineOfSight';
@@ -236,11 +236,11 @@ function targetsFor(get: Get, actor: Combatant, on: TriggeredEffect['on'], victi
       const held = actor.grapplingWith ?? [];
       const capacity = Math.max(0, on.max - held.length);
       if (capacity === 0) return [];
-      const selfSize = SIZE_ORDER[effectiveSize(actor.size)];
+      const selfSize = cranDeTaille(actor.size, cat);
       const eligible = battle.combatants.filter((c) =>
         c.id !== actor.id && c.kind !== actor.kind
         && isEngagedWith(actor, c) && !held.includes(c.id)
-        && (on.sizeAtMost !== 'soi' || SIZE_ORDER[effectiveSize(c.size)] <= selfSize));
+        && (on.sizeAtMost !== 'soi' || cranDeTaille(c.size, cat) <= selfSize));
       eligible.sort((a, b) => distanceDeCombat(get().scene, actor, a, cat) - distanceDeCombat(get().scene, actor, b, cat)); // les plus proches d'abord
       return eligible.slice(0, capacity);
     }

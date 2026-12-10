@@ -814,12 +814,7 @@ export const layerSchema = nommerChamps(z.strictObject({
    *  dataset est refusée AU PARSE, nommément, au lieu de peindre le repli d'alarme en silence. */
   tiles: refs('terrain'),
   height: z.array(z.number()).optional(),
-  /** CRÉNELURE (RENDU PUR) : parallèle à `tiles` (`y·w+x`). `null` = pas de crénelure ; une chaîne = id de
-   *  structure crénelée (`structureAppearance.json`) → la crénelure (`cretesDePerimetre`) en dérive des MERLONS
-   *  sur le PÉRIMÈTRE (arête dont le voisin même-z n'est pas crénelé) — jamais à l'intérieur. Marqueur de
-   *  DÉCORATION seulement (comme un toit auto-dessiné) : n'affecte NI la passabilité NI la LdV plongeante. */
-  crenellated: z.array(idDe('apparenceCrenelee', undefined, { nue: true }).nullable()).optional(),
-}), { z: { label: "étage" }, tiles: { label: "cases" , texte: { regime: "technique"} }, height: { label: "hauteurs" }, crenellated: { label: "créneaux" , texte: { regime: "technique"} } });
+}), { z: { label: "étage" }, tiles: { label: "cases" , texte: { regime: "technique"} }, height: { label: "hauteurs" } });
 
 /** `ZoneArea` — rectangle ou disque de Chebyshev (rayon en CASES). */
 export const zoneAreaSchema = z.discriminatedUnion('kind', [
@@ -950,13 +945,12 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
   const cat = lire.catalogueLu('vehicle', 'terrain');
   return (scene, ctx) => {
     // CARDINAL de la grille (#1789) : chaque tableau PARALLÈLE d'une couche porte EXACTEMENT `w×h`
-    // entrées — la grille est aplatie, indexée `y·w+x` (`tiles`, et quand ils sont présents `height`
-    // et `crenellated`) ; un tableau plus court rendrait des trous que les lectures devraient replier,
+    // entrées — la grille est aplatie, indexée `y·w+x` (`tiles`, et quand il est présent `height`) ; un tableau plus court rendrait des trous que les lectures devraient replier,
     // et le repli masquerait le document malformé. C'est ce qui permet à `tileAt` de n'avoir AUCUN
     // repli de tuile (`noyau/monde/scene.ts`) et à `heightAt` de ne replier que l'absence du tableau ENTIER.
     const attendu = scene.dimensions.w * scene.dimensions.h;
     (scene.layers ?? []).forEach((l, i) => {
-      const paralleles: [string, number | undefined][] = [['tiles', l.tiles.length], ['height', l.height?.length], ['crenellated', l.crenellated?.length]];
+      const paralleles: [string, number | undefined][] = [['tiles', l.tiles.length], ['height', l.height?.length]];
       for (const [champ, n] of paralleles) {
         if (n === undefined || n === attendu) continue;
         ctx.addIssue({

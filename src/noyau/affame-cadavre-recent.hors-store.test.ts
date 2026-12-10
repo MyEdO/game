@@ -82,7 +82,7 @@ const aFestoye = () => {
   const e = vivant('e');
   return { action: e.loseNextAction, mouvement: e.loseNextMovement };
 };
-const FESTOIE = { action: { kind: 'trait', id: AFFAME }, mouvement: { kind: 'trait', id: AFFAME } };
+const FESTOIE = { action: { kind: 'trait', id: AFFAME, cause: 'perdue' }, mouvement: { kind: 'trait', id: AFFAME } };
 const RIEN = { action: undefined, mouvement: undefined };
 const repu = () => { const e = vivant('e'); delete e.loseNextAction; delete e.loseNextMovement; };
 

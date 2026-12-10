@@ -8,7 +8,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
 import type { Combatant, Weapon } from '../engine/types';
 import type { CastResult } from '../engine/magic';
-import type { EtatDeJeu } from './etat';
+import type { BattleState, EtatDeJeu } from './etat';
 import type { CombatEvent } from './combatLog';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import type { Scene } from './monde/scene';
@@ -46,6 +46,13 @@ export function auContact(etat: EtatDeJeu): { H: Combatant; E: Combatant; patch:
   H.pos = { x: 10, y: 10 }; E.pos = { x: 11, y: 10 };
   H.engagedWith = []; E.engagedWith = [];
   return { H, E, patch: { battle: { ...b, turn: b.order.indexOf(H.id), acted: false, movementUsed: 0 }, pendingFrenzy: null } };
+}
+
+/** Donne à `id` un tour neuf, posé sur le combat ouvert chez `p` sans ouvrir le tour (`advanceTurn`) : la main, son
+ *  Action et son Mouvement entiers ; `aussi`, ce que le test pose en plus sur le combat. */
+export function donnerUnTourNeuf(p: Pick<ProprietaireDuDuel, 'getState' | 'setState'>, id: string, aussi: Partial<BattleState> = {}): void {
+  const b = p.getState().battle!;
+  p.setState({ battle: { ...b, turn: b.order.indexOf(id), acted: false, action: null, movementUsed: 0, ...aussi } });
 }
 
 /** Le propriétaire qui ouvre le duel (le store, un banc) : son état, son écriture, et l'abandon des suites programmées. */

@@ -37,6 +37,7 @@ import { valeurNeuveDe } from '../valeursNeuves';
 import { choixDeLaReferenceLocale, choixDesApparencesDObjets } from '../sceneEditLecture';
 import { armesDEntite } from '../equipementDessine';
 import { auChemin } from '../../lib/objet.mjs';
+import { memoByRefDeps } from '../monde/sceneMemo';
 import {
   champsDuFormulaire,
   cheminOffert,
@@ -151,17 +152,21 @@ const datasetDe = (categorie: string): string => editableDataset(categorie) ?? e
 /** Le champ d'identité d'une entrée, que seul `identifier` écrit, et seulement d'un atelier identifiable (`atelierIdentifiable`). */
 export const CLE_D_IDENTITE = 'id';
 
+const formesRetenues = memoByRefDeps<Entree, FormeDuFormulaire>();
+
 /** La forme du formulaire de l'atelier `a` sous `cat` : le nœud de son entrée (`noeudDeLEntree`), ouvert sur son cas, chacun de ses
  *  champs offerts (`champsOfferts`) hors de son identité, que change `identifier`, et de ce qu'une adresse de prose
- *  dérive (`estCheminDerive`), aucun retrait déclaré. */
+ *  dérive (`estCheminDerive`), aucun retrait déclaré. Retenue par brouillon, catégorie et catalogue. */
 function formeDeLAtelier(a: AtelierDuCompendium, cat: Catalogue): FormeDuFormulaire {
-  const dataset = datasetDe(a.categorie);
-  const noeud = noeudDeLEntree(dataset, a.entree, cat);
-  const provenanceEcartee = champDeProvenanceEcarte(DATASET_FICHIER_DERIVE[dataset], a.entree);
-  const champs = champsOfferts(noeud, a.entree, [CLE_D_IDENTITE])
-    .filter((f) => f.key !== provenanceEcartee && !estCheminDerive(noeud, a.entree, [f.key]))
-    .map((f) => [f.key]);
-  return { noeud, champs, retraits: [] };
+  return formesRetenues(a.entree, [a.categorie, cat], () => {
+    const dataset = datasetDe(a.categorie);
+    const noeud = noeudDeLEntree(dataset, a.entree, cat);
+    const provenanceEcartee = champDeProvenanceEcarte(DATASET_FICHIER_DERIVE[dataset], a.entree);
+    const champs = champsOfferts(noeud, a.entree, [CLE_D_IDENTITE])
+      .filter((f) => f.key !== provenanceEcartee && !estCheminDerive(noeud, a.entree, [f.key]))
+      .map((f) => [f.key]);
+    return { noeud, champs, retraits: [] };
+  });
 }
 
 /** Les choix que le contexte de l'atelier `a`, de nœud `noeud`, pose sous `cat` à un chemin de son brouillon : sous une adresse de

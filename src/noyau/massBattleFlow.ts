@@ -372,7 +372,7 @@ function etapeDeBataille(
   const cat = get().catalogue;
   const tests = testsDeLActivite(def);
   const base = {
-    id: idDansLaSequence(get, kind, 'test'), kind, label: dataLabel(def.label), stake: combatStakeRef(kind, undefined, cat), meta: { activite: def.id, ...meta },
+    id: idDansLaSequence(get, kind, 'test'), kind, label: dataLabel(def.label), stake: combatStakeRef(kind, { entryId: def.id }, cat), meta: { activite: def.id, ...meta },
   };
   const step = 'membres' in jeteur
     ? monoStep({

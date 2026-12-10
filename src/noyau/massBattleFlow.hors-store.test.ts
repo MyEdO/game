@@ -37,6 +37,7 @@ import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { texteDe } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { etapeCourante } from './cargaison.testkit';
+import { retenirLesParticipants } from './cascade.testkit';
 import { participantsDuJet } from './rollSeam';
 import { secondReadOf } from './cascade';
 import type { CascadeRoll, CascadeStep } from './pendings';
@@ -120,8 +121,8 @@ const engager = (sceneId: string, ...heroIds: string[]) => {
   poster(sceneId, ...(heroIds.length ? heroIds : [banc.getState().party[0].id]));
   banc.getState().fenetreChoisir('batailleDeMasse', 'scene', sceneId);
 };
-/** Règle les participants de l'étape courante (`jetRegler('cascade', 'participants')`). */
-const retenir = (...ids: string[]) => banc.getState().jetRegler('cascade', 'participants', ids, etapeCourante(banc.getState).id);
+/** Retient les participants de l'étape courante (`retenirLesParticipants`). */
+const retenir = (...ids: string[]) => retenirLesParticipants(banc.getState, ids);
 
 /** Le premier héros du groupe qui peut tenter la préparation `id` (`peutTenterAction`), à défaut le premier. */
 const meneurCapable = (id: string): string => {
@@ -159,10 +160,12 @@ describe('amorcerLaBataille / état', () => {
     expect(banc.getState().massBattle).toBeNull();
   });
 
-  it('le Test d’une préparation est une étape de la cascade, de son genre, qui porte son Activité', () => {
+  it('le Test d’une préparation est une étape de la cascade, de son genre, qui porte son Activité et son enjeu', () => {
     start();
     prep('inspire');
-    expect(etape()).toMatchObject({ kind: 'bataille-preparation', meta: { activite: 'inspire' } });
+    expect(etape()).toMatchObject({
+      kind: 'bataille-preparation', meta: { activite: 'inspire' }, stake: { key: { kind: 'bataille-preparation', entryId: 'inspire' } },
+    });
     expect(banc.getState().pendingActivity).toBeNull();
   });
 });

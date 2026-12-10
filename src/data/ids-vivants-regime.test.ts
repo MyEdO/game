@@ -121,12 +121,12 @@ describe('régime vivant — un arbre posé à deux éléments de même clé se 
 });
 
 describe('régime vivant — un espace NICHÉ se lit sur la racine vivante de son fichier (#1463)', () => {
-  it('une clé posée dans `sizes.json#rangedMod` par `setObjectDataset` entre aussitôt dans l’espace et au catalogue d’une entrée à `specsSource: sizes`', () => {
+  it('une clé posée dans `sizes.json#cranCRB` par `setObjectDataset` entre aussitôt dans l’espace et au catalogue d’une entrée à `specsSource: sizes`', () => {
     const porteur = traits.find((t) => t.specsSource === 'sizes')!.id;
-    expect(idsDeLEspaceSous('sizes.json#rangedMod', catalogueDuProcessus())?.has('colossale')).toBe(false);
+    expect(idsDeLEspaceSous('sizes.json#cranCRB', catalogueDuProcessus())?.has('colossale')).toBe(false);
     expect(specAuCatalogue('trait', porteur, 'colossale', catalogueDuProcessus())).toBe(false);
-    setObjectDataset('sizes', { ...structuredClone(TAILLES_LIVREES), rangedMod: Object.assign(structuredClone(TAILLES_LIVREES.rangedMod), { colossale: 80 }) });
-    expect(idsDeLEspaceSous('sizes.json#rangedMod', catalogueDuProcessus())?.has('colossale')).toBe(true);
+    setObjectDataset('sizes', { ...structuredClone(TAILLES_LIVREES), cranCRB: Object.assign(structuredClone(TAILLES_LIVREES.cranCRB), { colossale: 5 }) });
+    expect(idsDeLEspaceSous('sizes.json#cranCRB', catalogueDuProcessus())?.has('colossale')).toBe(true);
     expect(specAuCatalogue('trait', porteur, 'colossale', catalogueDuProcessus())).toBe(true);
   });
 });

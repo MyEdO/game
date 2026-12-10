@@ -83,7 +83,6 @@ function peindre(depart: SessionDEdition, { presser, cliquer }: OutilsDuBanc, ou
   const cases = [
     { outil: 'outil/tile', liste: 'terrains', champ: 'tiles', initialiser: false },
     { outil: 'outil/height', liste: 'hauteurs', champ: 'height', initialiser: true },
-    { outil: 'outil/crenellated', liste: 'parapets', champ: 'crenellated', initialiser: true },
   ] as const;
   for (const { outil, liste, champ, initialiser } of cases) {
     let s = presser(presser(depart, outil), 'pinceau/1');
@@ -93,8 +92,7 @@ function peindre(depart: SessionDEdition, { presser, cliquer }: OutilsDuBanc, ou
       if (!g || g.geste !== 'outil') return false;
       const choix = g.outil;
       if (choix.mode === 'terrain') return choix.terrain !== courant;
-      if (choix.mode === 'hauteur') return choix.metres !== 0;
-      return choix.mode === 'crenelage' && choix.structure !== null;
+      return choix.mode === 'hauteur' && choix.metres !== 0;
     });
     if (!bouton) throw new Error(`aucune autre peinture pour ${champ}`);
     s = presser(s, bouton.id);
@@ -104,8 +102,7 @@ function peindre(depart: SessionDEdition, { presser, cliquer }: OutilsDuBanc, ou
     const avant = auChemin(sceneEditee(s), ici);
     const apres = auChemin(sceneEditee(suite), ici);
     const outilSaisi = s.outil;
-    const valeur = outilSaisi.mode === 'terrain' ? outilSaisi.terrain
-      : outilSaisi.mode === 'hauteur' ? outilSaisi.metres : outilSaisi.mode === 'crenelage' ? outilSaisi.structure : undefined;
+    const valeur = outilSaisi.mode === 'terrain' ? outilSaisi.terrain : outilSaisi.mode === 'hauteur' ? outilSaisi.metres : undefined;
     if (!Array.isArray(avant) || !isDeepStrictEqual(apres, avant.map((v, i) => i === rang ? valeur : v))) {
       throw new Error(`le pinceau ${champ} n’a pas écrit la seule case visée`);
     }

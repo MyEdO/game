@@ -2429,7 +2429,7 @@ function buildBoardingScene(coque: CoqueDuPont, b: SeaBoarding, wave: number, ca
   const hostile = garanti(enJeu.entities.find((e) => e.id === idDAbordage(0)), b.shipRef, 'coque d’abordage');
   const aBord = new Set([...provenanceDesNavires(enJeu, cat).cases].filter(([, id]) => id === hostile.id).map(([cle]) => cle));
   if (!aBord.size) return scene;
-  const cases = freeTilesNear(enJeu, { combatants: [], zones: [] }, { ...hostile.pos, z: hostile.z ?? 0 }, crewIds.length, {}, aBord);
+  const cases = freeTilesNear(enJeu, { combatants: [], zones: [] }, { ...hostile.pos, z: hostile.z ?? 0 }, crewIds.length, {}, cat, aBord);
   const places = new Map(crewIds.map((id, i) => [id, cases[i]]));
   return {
     ...scene,

@@ -59,23 +59,23 @@ describe('avantageDuTest (CRB 024 l.50-54)', () => {
   };
 
   it('Avantage : les chiffres s’inversent quand l’issue s’améliore (71 → 17), jamais sinon (12 reste 12)', () => {
-    expect(avantageDuTest(avec('avantage'), RAGOT, 71, cibleDuTest(50), CAT)).toEqual({ roll: 17, dr: 0, consommes: [] });
-    expect(avantageDuTest(avec('avantage'), RAGOT, 12, cibleDuTest(50), CAT)).toBeNull();
+    expect(avantageDuTest(avec('avantage'), RAGOT, 71, cibleDuTest(50), CAT)).toEqual({ roll: 17, dr: 0, solde: 1, consommes: [] });
+    expect(avantageDuTest(avec('avantage'), RAGOT, 12, cibleDuTest(50), CAT)).toEqual({ roll: 12, dr: 0, solde: 1, consommes: [] });
   });
 
   it('Désavantage : les chiffres s’inversent quand l’issue empire (19 → 91), jamais sinon (91 reste 91)', () => {
-    expect(avantageDuTest(avec('desavantage'), RAGOT, 19, cibleDuTest(50), CAT)).toEqual({ roll: 91, dr: 0, consommes: [] });
-    expect(avantageDuTest(avec('desavantage'), RAGOT, 91, cibleDuTest(50), CAT)).toBeNull();
+    expect(avantageDuTest(avec('desavantage'), RAGOT, 19, cibleDuTest(50), CAT)).toEqual({ roll: 91, dr: 0, solde: -1, consommes: [] });
+    expect(avantageDuTest(avec('desavantage'), RAGOT, 91, cibleDuTest(50), CAT)).toEqual({ roll: 91, dr: 0, solde: -1, consommes: [] });
   });
 
   it('Avantage et Désavantage s’annulent, source pour source', () => {
     expect(avantageDuTest(avec('avantage', 'desavantage'), RAGOT, 71, cibleDuTest(50), CAT)).toBeNull();
-    expect(avantageDuTest(avec('avantage', 'avantage', 'desavantage'), RAGOT, 71, cibleDuTest(50), CAT)).toEqual({ roll: 17, dr: 0, consommes: [] });
+    expect(avantageDuTest(avec('avantage', 'avantage', 'desavantage'), RAGOT, 71, cibleDuTest(50), CAT)).toEqual({ roll: 17, dr: 0, solde: 1, consommes: [] });
   });
 
   it('chaque source après la première : +1 DR d’Avantage, −1 DR de Désavantage', () => {
-    expect(avantageDuTest(avec('avantage', 'avantage', 'avantage'), RAGOT, 12, cibleDuTest(50), CAT)).toEqual({ roll: 12, dr: 2, consommes: [] });
-    expect(avantageDuTest(avec('desavantage', 'desavantage'), RAGOT, 19, cibleDuTest(50), CAT)).toEqual({ roll: 91, dr: -1, consommes: [] });
+    expect(avantageDuTest(avec('avantage', 'avantage', 'avantage'), RAGOT, 12, cibleDuTest(50), CAT)).toEqual({ roll: 12, dr: 2, solde: 3, consommes: [] });
+    expect(avantageDuTest(avec('desavantage', 'desavantage'), RAGOT, 19, cibleDuTest(50), CAT)).toEqual({ roll: 91, dr: -1, solde: -2, consommes: [] });
   });
 
   it('portée : une source ne vaut que sur les Tests de sa Compétence, et pas l’inversion offerte au joueur', () => {
@@ -96,7 +96,7 @@ describe('avantageDuTest (CRB 024 l.50-54)', () => {
   it('une source à usage unique n’est consommée que si elle a changé l’issue', () => {
     const c = mk();
     applyOps(c, [{ op: 'grantReverseToken', sens: 'avantage' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: CAT, label: 'Grand Procession' });
-    expect(avantageDuTest(c, RAGOT, 12, cibleDuTest(50), CAT), 'un 12 ne s’améliore pas : la source attend').toBeNull();
-    expect(avantageDuTest(c, RAGOT, 71, cibleDuTest(50), CAT)).toEqual({ roll: 17, dr: 0, consommes: [c.activeEffects![0]] });
+    expect(avantageDuTest(c, RAGOT, 12, cibleDuTest(50), CAT)?.consommes, 'un 12 ne s’améliore pas : la source attend').toEqual([]);
+    expect(avantageDuTest(c, RAGOT, 71, cibleDuTest(50), CAT)).toEqual({ roll: 17, dr: 0, solde: 1, consommes: [c.activeEffects![0]] });
   });
 });

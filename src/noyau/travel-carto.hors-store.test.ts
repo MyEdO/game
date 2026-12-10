@@ -37,6 +37,7 @@ describe('Voyage — poste Cartographie (Établir des cartes, test étendu)', ()
   beforeEach(() => {
     banc.setState({
       party: [cartoHero()],
+      worldMap: { routes: [{ id: 'r' }] } as never,
       travelPlan: { routeId: 'r', km: 24, etapes: 1, postes: { h: { activityId: 'etablir-cartes' } }, extendedProgress: 1 } as never,
     });
   });
@@ -116,6 +117,7 @@ describe('l’achèvement d’un Test étendu d’Étape donne à l’auteur du 
     }));
     banc.setState({
       party: [cartoHero(), otto()],
+      worldMap: { routes: [{ id: 'r' }] } as never,
       travelPlan: { routeId: 'r', km: 24, etapes: 2, postes: { h: { activityId: CARTES_DE_FIXTURE }, o: { activityId: CARTES_DE_FIXTURE } }, extendedProgress: 0 } as never,
     });
   });

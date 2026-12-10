@@ -36,11 +36,11 @@ import { isEditableCategory } from '../data/schemas/catalogue/atelier';
 import { enregistrerEntree, supprimerEntree, type Enregistrement } from '../data/atelierDuCodex';
 import { remplacerLaBibliotheque } from './catalogue';
 import { t } from '../i18n';
-import { jsonCanonique } from '../lib/jsonCanonique.mjs';
+import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { estObjet } from '../lib/objet.mjs';
 import { bouton, choix, ligne, puce, SANS_BORNE, type Appel, type Bouton, type Choix, type Entite, type Formulaire, type Ligne, type Puce } from './elements';
 import { ErreurDeGeste, valider } from './partie';
-import { elementsDuFormulaireTire, refusDeValeurDit, valeurDuFormulaire, type ElementDuFormulaire, type EcrivainDuFormulaire } from './formulaire';
+import { dessine, elementsDuFormulaireTire, refusDeValeurDit, valeurDuFormulaire, type ElementDuFormulaire, type EcrivainDuFormulaire } from './formulaire';
 
 /**
  * La réponse de `compendium` porte les zones du Compendium (`zonesDuCompendium`, `src/hote/compendium.ts`) : chaque
@@ -154,9 +154,11 @@ function ficheDe(s: SessionDuCompendium, categorie: string, item: CodexItem, ins
 }
 
 /** L'écrivain du formulaire de l'atelier, porteur la catégorie ouverte : ses gestes se jouent en gestes du Compendium ;
- *  l'identité d'un élément de liste à clé, au formulaire `identifier/<chemin>`, son chemin fixé en tête. */
-const ecrivainDe = (categorie: string): EcrivainDuFormulaire<string> => ({
+ *  l'identité d'un élément de liste à clé, au formulaire `identifier/<chemin>`, son chemin fixé en tête ; ses éléments
+ *  sous les préfixes d'id `branches` (`dessine`). */
+const ecrivainDe = (categorie: string, branches?: readonly string[]): EcrivainDuFormulaire<string> => ({
   porteur: categorie,
+  ...(branches ? { branches } : {}),
   emballe: ({ porteur: _, ...g }) => jeu(g),
   identifie: (chemin, id) => formulaireDeTexte(`identifier/${chemin.join('/')}`, t('ecran.compendium.identifiant'), 'identifier', 'id', id, null, [{ type: 'fixe', id: 'chemin', nom: 'chemin', optionnel: false, valeur: chemin }]),
 });
@@ -176,30 +178,32 @@ const formulaireDeTexte = (id: string, libelle: string, verbe: string, nom: stri
 
 /** Les éléments de l'atelier de `s`, sa zone `compendium.atelier` : fermé, « Modifier » et « Nouvelle entrée » ;
  *  ouvert, son formulaire tiré du schéma (`formulaireDeLAtelier`, `elementsDuFormulaireTire`), le formulaire de son
- *  identifiant, celui du dé de sa table s'il en porte un, et ses trois boutons. */
-function atelierDuCompendium(s: SessionDuCompendium): (Ligne | Bouton | Choix | Formulaire)[] {
+ *  identifiant, celui du dé de sa table s'il en porte un, et ses trois boutons, chacun sous les préfixes d'id
+ *  `branches` (`dessine`). */
+function atelierDuCompendium(s: SessionDuCompendium, branches?: readonly string[]): (Ligne | Bouton | Choix | Formulaire)[] {
   const a = s.atelier;
   if (!a) {
     if (s.categorie === null || !isEditableCategory(s.categorie)) return [];
     return [boutonDuGeste(s, 'modifier', t('ecran.compendium.modifier'), { geste: 'modifier' }), boutonDuGeste(s, 'creer', t('ecran.compendium.creer'), { geste: 'creer' })];
   }
   const f = formulaireDeLAtelier(s)!;
-  const elements: ElementDuFormulaire[] = elementsDuFormulaireTire(ecrivainDe(a.categorie), f.champs, f.donnee, f.retire, f.retraits);
+  const elements: ElementDuFormulaire[] = elementsDuFormulaireTire(ecrivainDe(a.categorie, branches), f.champs, f.donnee, f.retire, f.retraits);
   const id = typeof a.entree.id === 'string' ? a.entree.id : '';
-  const de = deDeLAtelier(a, s.catalogue);
+  const de = dessine(branches, 'enTete') ? deDeLAtelier(a, s.catalogue) : undefined;
   return [
     ligne('titre', t('ecran.compendium.atelier', { categorie: categoryByKey(a.categorie, ...paireDuCompendium(s))!.label })),
     ...elements,
-    ...(atelierIdentifiable(a) ? [formulaireDeTexte('identifier', t('ecran.compendium.identifiant'), 'identifier', 'id', id)] : []),
+    ...(atelierIdentifiable(a) && dessine(branches, 'identifier') ? [formulaireDeTexte('identifier', t('ecran.compendium.identifiant'), 'identifier', 'id', id)] : []),
     ...(de === undefined ? [] : [formulaireDuDe(de)]),
-    boutonDuGeste(s, 'abandonner', t('ecran.compendium.abandonner'), { geste: 'abandonner' }),
-    boutonDuGeste(s, 'enregistrer', t('ecran.compendium.enregistrer'), { geste: 'enregistrer' }),
-    boutonDuGeste(s, 'supprimer', t('ecran.compendium.supprimer'), { geste: 'supprimer' }),
+    ...(dessine(branches, 'abandonner') ? [boutonDuGeste(s, 'abandonner', t('ecran.compendium.abandonner'), { geste: 'abandonner' })] : []),
+    ...(dessine(branches, 'enregistrer') ? [boutonDuGeste(s, 'enregistrer', t('ecran.compendium.enregistrer'), { geste: 'enregistrer' })] : []),
+    ...(dessine(branches, 'supprimer') ? [boutonDuGeste(s, 'supprimer', t('ecran.compendium.supprimer'), { geste: 'supprimer' })] : []),
   ];
 }
 
-/** Les zones de la session `s` (`ZonesDuCompendium`). */
-export function zonesDuCompendium(s: SessionDuCompendium): ZonesDuCompendium {
+/** Les zones de la session `s` (`ZonesDuCompendium`), son atelier réduit aux éléments sous les préfixes d'id `branches`
+ *  (`dessine`). */
+export function zonesDuCompendium(s: SessionDuCompendium, { branches }: { branches?: readonly string[] } = {}): ZonesDuCompendium {
   const { flat, clusters } = categoriesDeLaFamille(s);
   const boutonDeCategorie = (c: { key: string; label: string }) => bouton(c.key, c.label, jeu({ geste: 'categorie', categorie: c.key }), s.categorie === c.key);
   const montree = entreeMontree(s);
@@ -216,7 +220,7 @@ export function zonesDuCompendium(s: SessionDuCompendium): ZonesDuCompendium {
     ],
     'compendium.liste': s.categorie === null ? [] : [choix('entrees', categoryByKey(s.categorie, ...paireDuCompendium(s))!.label, entreesListees(s).map((i) => bouton(i.id, i.label, jeu({ geste: 'montrer', id: i.id }), s.montree?.id === i.id)), 'liste')],
     'compendium.fiche': montree && s.categorie !== null ? ficheDe(s, s.categorie, montree, s.montree?.instance) : [],
-    'compendium.atelier': atelierDuCompendium(s),
+    'compendium.atelier': atelierDuCompendium(s, branches),
     'compendium.etat': refus === null ? [] : [ligne('refus', refusDuCompendiumDit(refus), 'alerte')],
   };
 }
@@ -248,7 +252,7 @@ export function gesteDuCompendium(z: ZonesDuCompendium, s: SessionDuCompendium, 
   }
   const fixes = (f: Formulaire) => f.champs.flatMap((c) => (c.type === 'fixe' ? [c.valeur] : []));
   const offert = [...z['compendium.recherche'], ...z['compendium.atelier']].find((e): e is Formulaire =>
-    e.type === 'formulaire' && e.verbe === jeuJoue.type && args.length - fixes(e).length <= 1 && jsonCanonique(fixes(e)) === jsonCanonique(args.slice(0, fixes(e).length)));
+    e.type === 'formulaire' && e.verbe === jeuJoue.type && args.length - fixes(e).length <= 1 && memeJsonCanonique(fixes(e), args.slice(0, fixes(e).length)));
   const texte = offert ? args[fixes(offert).length] : undefined;
   if (!offert || (texte !== undefined && typeof texte !== 'string')) return undefined;
   const valeur = (texte as string | undefined) ?? '';
@@ -258,9 +262,9 @@ export function gesteDuCompendium(z: ZonesDuCompendium, s: SessionDuCompendium, 
 
 /** Le bouton des zones `z` qui joue `{ compendium: geste }`, celui qui l'offre sans refus d'abord ; `undefined` sans lui. */
 export function boutonDuCompendium(z: ZonesDuCompendium, geste: unknown): Bouton | undefined {
-  const cle = jsonCanonique({ compendium: geste });
+  const joue = { compendium: geste };
   const boutons = Object.values(z).flat().flatMap((e: Ligne | Bouton | Choix | Formulaire | Entite) => (e.type === 'bouton' ? [e] : e.type === 'choix' || e.type === 'liste' ? e.valeurs : e.type === 'entite' ? e.elements.filter((x): x is Bouton => x.type === 'bouton') : []));
-  const jouant = boutons.filter((b) => jsonCanonique(b.jeu) === cle);
+  const jouant = boutons.filter((b) => memeJsonCanonique(b.jeu, joue));
   return jouant.find((b) => !b.refus) ?? jouant[0];
 }
 

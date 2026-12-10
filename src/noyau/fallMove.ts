@@ -1,6 +1,6 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { Scene, WallSeg, wallIsOpen, edgeOf, heightAt, surfaceDAtterrissage } from './monde/scene';
+import { Scene, WallSeg, wallIsOpen, edgeOf, heightAt, surfaceDAtterrissage, climbEdgeBetween, metresDEscalade } from './monde/scene';
 import { gradeBetween } from './monde/relief';
 import { aretesA } from './monde/wallIndex';
 import type { Pt } from './monde/path';
@@ -85,9 +85,23 @@ export function defautDeSuspension(scene: Scene, from: Pt, to: Pt, cat: Catalogu
 }
 
 /** Mouvement (cases) que coûte l'allège `allege` (m) de l'arête franchie — LDB 15 l.55.
- *  Lu par l'enjambée (`franchirLArete`) et par la chute (`mouvementDeLaChute`). */
+ *  Lu par l'enjambée (`mouvementDeLEnjambee`), l'escalade (`mouvementDEscalade`) et la chute (`mouvementDeLaChute`). */
 export function mouvementDeLAllege(allege: number, metresParCase: number): number {
   return climbMovementCost(allege, metresParCase);
+}
+
+/** Mouvement (cases) que coûte l'enjambée d'une arête franchissable d'allège `allege` (m) : le pas et l'allège
+ *  (`mouvementDeLAllege`). LDB 15 l.55 */
+export function mouvementDeLEnjambee(allege: number, metresParCase: number): number {
+  return 1 + mouvementDeLAllege(allege, metresParCase);
+}
+
+/** Mouvement (cases) que coûte l'escalade de `from` à `to` à un mobile sans Trait de grimpe : ses mètres
+ *  (`metresDEscalade`), et l'allège du segment franchissable qui porte la grimpe (`climbEdgeBetween`). LDB 15 l.55 */
+export function mouvementDEscalade(scene: Scene, from: Pt, to: Pt, metresParCase: number): number {
+  const seg = climbEdgeBetween(scene, from, to);
+  const allege = seg && estFranchissable(seg) ? mouvementDeLAllege(seg.allege, metresParCase) : 0;
+  return climbMovementCost(metresDEscalade(scene, from, to), metresParCase) + allege;
 }
 
 /** Mouvement (cases) que coûte à un tombant, en combat, le geste de chute : le pas, l’allège de l’arête

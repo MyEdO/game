@@ -1,6 +1,6 @@
 /**
  * CLÉ D'ESPACE (#1463) — la graphie UNIQUE d'un espace de noms : `fichier` pour la collection de
- * racine, `fichier#…` pour une collection nichée (`skills.json#[art].specs`, `sizes.json#rangedMod`),
+ * racine, `fichier#…` pour une collection nichée (`skills.json#[art].specs`, `sizes.json#cranCRB`),
  * suffixée d'un FILTRE : `?champ=valeur` (les éléments dont le champ DISCRIMINANT vaut la valeur,
  * `materials.json?domain=prop`), `?champ` (les éléments qui PORTENT le champ MARQUEUR,
  * `props.json?volume`) ou `?!champ,…` (la `SousListeMarquee` : ceux qui ne portent aucun de ces marqueurs,
@@ -67,7 +67,7 @@ export const vocabulaireDuFichier = (fichier: string): string | undefined =>
 export type PasDeSuite = { readonly champ: string } | { readonly cle: string } | { readonly rang: true };
 
 /** SEUL écrivain d'une suite nichée : `suite` prolongée de `pas` — premier pas sans point, `.champ`
- *  ensuite, `[clé]` et `[]` collés (`[art].specs`, `rangedMod`, `lots[].items`). */
+ *  ensuite, `[clé]` et `[]` collés (`[art].specs`, `cranCRB`, `lots[].items`). */
 export function suiteAvecPas(suite: string, pas: PasDeSuite): string {
   if ('champ' in pas) return suite === '' ? pas.champ : `${suite}.${pas.champ}`;
   return 'cle' in pas ? `${suite}[${pas.cle}]` : `${suite}[]`;
@@ -114,7 +114,7 @@ export function estPrefixeDeSuite(prefixe: string, suite: string): boolean {
 }
 
 /** Clé d'une collection NICHÉE sous `base` (un fichier, ou déjà une clé nichée) : `suite` est le pas
- *  qui y mène, `[clé]` d'un élément ou `champ` (`skills.json#[art].specs`, `sizes.json#rangedMod`) ;
+ *  qui y mène, `[clé]` d'un élément ou `champ` (`skills.json#[art].specs`, `sizes.json#cranCRB`) ;
  *  une suite vide désigne `base` elle-même. */
 export function cleNichee(base: string, suite: string): string {
   if (suite === '') return base;

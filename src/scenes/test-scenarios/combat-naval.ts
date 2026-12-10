@@ -36,6 +36,12 @@ function makeNavalParty(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   return party;
 }
 
+/** Le pont principal des deux navires. */
+const PONT = 1;
+
+const COGUE = 'cogue-pirate';
+const EQUIPAGE = ['pirate-1', 'pirate-2', 'jaego-roth'] as const;
+
 // Bataille navale (MDG 13-14) — vitrine jouable de la chaîne navale :
 //  - chaque canon est un POSTE de la coque, SERVI par un chef de pièce (MDG 12) : les 2 canonniers du
 //    groupe servent les pierriers de LEUR barge (attaque « Servir le pierrier », arc de bordée) au lieu de
@@ -43,35 +49,36 @@ function makeNavalParty(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
 //  - le NAVIRE ennemi (cogue, coque E45/B50) est un Combattant à PV : on le bombarde comme un ennemi ; un
 //    Coup Critique se résout sur les tables de NAVIRE (localisation par gréement → États Voie d'eau / En
 //    flammes) et son ÉQUIPAGE exposé (pirates, `crewIds`) encaisse les Éclats / un Critique « Équipage ».
+// Valeurs d'adaptation (#6523) : la cogue à six cases d'eau de la barge, dans l'arc de sa bordée tribord (cap N) et à
+// portée de pierrier, hors de portée de mêlée ; l'équipage sur son pont principal.
 const construireScene = (cat: Catalogue): Scene => buildScene({
   id: 'test-bataille-navale',
   label: 'Bataille navale',
-  size: [18, 12],
-  terrain: 'planches',
-  heroStart: [2, 6],
+  size: [20, 15],
+  terrain: 'eau',
+  heroStart: { x: 4, y: 6, z: PONT },
   startMessage:
     { texte: 'Le capitaine rugit par-dessus le vent : « Cogue pirate à l’horizon, coque blindée de fer — ça va cogner dur ! ' +
     'Canonniers, à vos pièces, servez les pierriers et arrosez-la de boulets ! Un coup bien placé peut l’ouvrir à ' +
     'la voie d’eau ou y mettre le feu. Le reste, apprêtez les grappins, on aborde ! » Sur le pont adverse, les ' +
     'pirates restent exposés au feu et à l’abordage.' },
+  entities: [
+    // Amélioration d'INSTANCE « Blindage (fer) » (MDG 12 l.236) → +2 PA de coque.
+    { id: COGUE, kind: 'personnage', vehicule: { id: 'cogue' }, pos: { x: 13, y: 6 }, label: 'Cogue pirate', upgrades: [{ id: 'blindage-fer' }], crewIds: [...EQUIPAGE] },
+    // Cap NORD : la cogue, plein EST, tombe dans l'arc de la bordée TRIBORD ; virer le cap l'en sort.
+    { id: 'barge-du-groupe', kind: 'personnage', vehicule: { id: 'bateau-de-patrouille' }, pos: { x: 3, y: 6 }, facing: 'N', label: 'Barge des aventuriers',
+      crewIds: [...GUNNERS], postes: [pierrierPoste(GUNNERS[0]), pierrierPoste(GUNNERS[1])] },
+    { id: 'pirate-1', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 13, y: 4 }, z: PONT, label: 'Pirate' },
+    { id: 'pirate-2', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 13, y: 8 }, z: PONT, label: 'Pirate' },
+    { id: 'jaego-roth', kind: 'personnage', creature: { id: 'jaego-roth' }, pos: { x: 15, y: 6 }, z: PONT },
+  ],
   encounters: [
     {
       id: 'enc-naval',
-      enemies: [
-        // index 0 = la cogue ennemie ; équipage exposé = les pirates (index 1-3), ids `enemy-enc-naval-<i>`.
-        // Amélioration d'INSTANCE « Blindage (fer) » (MDG 12 l.236) → +2 PA de coque : les pierriers tapent
-        // moins fort, la cogue encaisse plus longtemps (démontre les améliorations qui modifient le navire).
-        { vehicule: { id: 'cogue' }, pos: { x: 13, y: 6 }, label: 'Cogue pirate', upgrades: [{ id: 'blindage-fer' }],
-          crewIds: ['enemy-enc-naval-1', 'enemy-enc-naval-2', 'enemy-enc-naval-3'] },
-        { creature: { id: 'humain' }, pos: { x: 11, y: 4 }, label: 'Pirate' },
-        { creature: { id: 'humain' }, pos: { x: 11, y: 8 }, label: 'Pirate' },
-        { creature: { id: 'jaego-roth' }, pos: { x: 15, y: 6 } },
-        // index 4 = la BARGE AMIE (côté allié) : 2 pierriers SERVIS par les 2 canonniers du groupe. Son
-        // équipage exposé (`crewIds`) = ces canonniers ; `applyShipPostes` leur pose le `mannedPoste`. Cap NORD
-        // (appliqué par `orienterLesCombattants`) → la cogue, plein EST, tombe pile dans l'arc de la bordée TRIBORD
-        // (octant 2) ; vire le cap (Phase 2 Manœuvre) et la cogue sort de l'arc.
-        { vehicule: { id: 'bateau-de-patrouille' }, pos: { x: 3, y: 6 }, side: 'allie', facing: 'N', label: 'Barge des aventuriers',
-          crewIds: [...GUNNERS], postes: [pierrierPoste(GUNNERS[0]), pierrierPoste(GUNNERS[1])] },
+      members: [
+        { entityId: { id: COGUE } },
+        { entityId: { id: 'barge-du-groupe' }, side: 'allie' },
+        ...EQUIPAGE.map((id) => ({ entityId: { id } })),
       ],
     },
   ],
@@ -88,8 +95,7 @@ export const scenario: TestScenario = {
     'Postes d’artillerie SERVIS : 2 héros servent les pierriers de leur barge (« Servir un ' +
     'poste », arc de bordée) au lieu de les porter en inventaire ; navire-Combattant à PV avec Amélioration ' +
     'd’instance « Blindage (fer) » (+2 PA de coque) ; Coup Critique → tables de NAVIRE (Voie d’eau / En flammes) ; ' +
-    'équipage lié (crewIds) → Éclats / critique « Équipage » sur de vrais marins ; le Tueur + le Sorcier abordent. ' +
-    'L’échelle de la scène (metresPerTile) est éditable : à 10 m/case, vue « mer ouverte » où chaque navire occupe sa Taille.',
+    'équipage lié (crewIds) → Éclats / critique « Équipage » sur de vrais marins ; le Tueur + le Sorcier abordent.',
   partyNote: 'Groupe d’arène ; le Soldat + le Chasseur servent les pierriers, le Tueur + le Sorcier abordent',
   construire: (idNeuf, cat) => ({ party: makeNavalParty(idNeuf, cat), scene: construireScene(cat) }),
   autoCombat: 'enc-naval',

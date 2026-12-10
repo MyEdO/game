@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { bibliothequeDe, composer, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { schema as schemaActivites } from '../data/schemas/defs/activities';
 import type { ActivityDef } from '../engine/activities';
@@ -73,10 +73,10 @@ function heros(index: number, spec?: string, pieces = 0) {
 
 type Lieu = 'mer' | 'port' | 'chantier';
 
-function fixture(lieu: Lieu, navire: Partial<CampaignVessel> = {}, party = [heros(0, CHARPENTIER)]) {
+function fixture(lieu: Lieu, navire: Partial<CampaignVessel> = {}, party = [heros(0, CHARPENTIER)], coeur?: '5e') {
   const fond = catalogueDuBanc();
   const navigation = fond['sea-navigation.json'];
-  const catalogue = catalogueDeTest({
+  const livre = catalogueDeTest({
     ...livreDe(fond),
     'sea-navigation.json': {
       ...navigation,
@@ -99,6 +99,7 @@ function fixture(lieu: Lieu, navire: Partial<CampaignVessel> = {}, party = [hero
       ...(lieu === 'chantier' ? { chantierNavalSpecialise: SOURCE_D_ESSAI } : {}),
     }],
   });
+  const catalogue = coeur ? composer(bibliothequeDe(livre), { ...livre.composition, coeur }) : livre;
 
   const worldMap: WorldMap = {
     id: 'carte', label: 'Mer', places: [
@@ -206,6 +207,14 @@ describe('Entretien du navire (MDG 15 l.302-306)', () => {
     expect(stock(get, BOIS)).toBe(30);
     expect(get().vessel!.criticals).toHaveLength(3);
     choisir(get, 'terminer');
+  });
+
+  it.each([['mer', -1], ['chantier', 3]] as const)('sous le cœur 5e, le lieu en %s compte au DR du Test d’Usure, jamais à sa cible (CRB 116 l.17-19)', (lieu, dr) => {
+    const { getState: get } = fixture(lieu, {}, [heros(0, CHARPENTIER)], '5e');
+    entretien(get);
+    choisir(get, 'usure');
+    const usure = courant(get);
+    expect([usure.meta?.modificateurDR, usure.target! - usure.base!, inexplique(usure)]).toEqual([dr, 0, 0]);
   });
 
   it('à la huitième journée, restaure seulement l’Usure et débite 25 Enc sur la cale puis les héros', () => {

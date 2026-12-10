@@ -1,9 +1,9 @@
 import { catalogueDeTest } from './../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 import { describe, it, expect } from 'vitest';
-import { emptyScene, crenellatedAt, heightAt, tileAt } from './monde/scene';
+import { emptyScene, heightAt, tileAt } from './monde/scene';
 import { empriseDuPinceau } from './sceneEditLecture';
-import { paintCrenellated, paintHeight, paintTiles } from './sceneEdit';
+import { paintHeight, paintTiles } from './sceneEdit';
 
 const CAT = catalogueDeTest(LIVRE_DE_SCENE);
 
@@ -44,14 +44,8 @@ describe('empriseDuPinceau — une seule emprise pour tous les peintres de case 
     expect(casesChangees(dims.w, dims.h, (x, y) => heightAt(apres, x, y), (x, y) => heightAt(s, x, y))).toEqual(attendu);
   });
 
-  it('paintCrenellated peint exactement l’emprise', () => {
-    const apres = paintCrenellated(s, coin, 'mur-en-pierre', 3);
-    expect(casesChangees(dims.w, dims.h, (x, y) => crenellatedAt(apres, x, y), (x, y) => crenellatedAt(s, x, y))).toEqual(attendu);
-  });
-
   it('un centre hors carte laisse la scène intacte', () => {
     expect(paintTiles(s, { x: -1, y: 0 }, 'eau', 3)).toBe(s);
     expect(paintHeight(s, { x: -1, y: 0 }, 2, 3)).toBe(s);
-    expect(paintCrenellated(s, { x: -1, y: 0 }, 'mur-en-pierre', 3)).toBe(s);
   });
 });

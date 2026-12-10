@@ -1,3 +1,4 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, it, expect } from 'vitest';
 import { reculPerturbant, displaceSmaller } from './combatPlacement';
 import { emptyScene, type Scene } from './monde/scene';
@@ -24,14 +25,14 @@ describe('reculPerturbant — la poussée glisse sur SON étage (#802)', () => {
     const scene = twoLayerScene();
     const attacker = mk('a', 4, 5);
     const target = mk('t', 5, 5, 1); // à l'étage 1
-    expect(reculPerturbant({ scene, battle: battle([attacker, target]) }, attacker, target, 1)).toBeNull(); // reste à z=1
+    expect(reculPerturbant({ scene, battle: battle([attacker, target]) }, attacker, target, 1, catalogueDuProcessus())).toBeNull(); // reste à z=1
   });
 
   it('même géométrie mais cible au sol (z=0) : le mur de l’étage 1 ne la concerne pas, elle glisse', () => {
     const scene = twoLayerScene();
     const attacker = mk('a', 4, 5);
     const target = mk('t', 5, 5); // sol
-    expect(reculPerturbant({ scene, battle: battle([attacker, target]) }, attacker, target, 1)).toEqual({ pos: { x: 6, y: 5 }, moved: 1 });
+    expect(reculPerturbant({ scene, battle: battle([attacker, target]) }, attacker, target, 1, catalogueDuProcessus())).toEqual({ pos: { x: 6, y: 5 }, moved: 1 });
   });
 });
 

@@ -184,7 +184,7 @@ export function cibleDEcartDeTaille(scene: Scene | null, battle: BattleState, c:
       !!t.pos &&
       !!c.pos &&
       distanceDeContact(scene, c, t, cat) <= 1 &&
-      sizeGap(c.size, t.size) >= ecart,
+      sizeGap(c.size, t.size, cat) >= ecart,
   );
 }
 
@@ -768,7 +768,7 @@ export const defenseDeMelee = (defender: Combatant, feinte: RefDesignee | undefi
 export function battementEligible(attacker: Combatant, foe: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (foe.kind === attacker.kind || isOutOfAction(foe, cat)) return false;
   const foeArmed = (foe.weapons ?? []).some((w) => w.type === 'melee' || w.type === 'distance');
-  return foeArmed && sizeGap(foe.size, attacker.size) < 1 && isEngagedWith(attacker, foe);
+  return foeArmed && sizeGap(foe.size, attacker.size, cat) < 1 && isEngagedWith(attacker, foe);
 }
 
 /** Avantage retiré à l'adversaire par un Battement RÉUSSI de `dr` DR : LDB (l.103) « −1 et −1 par DR » ;
