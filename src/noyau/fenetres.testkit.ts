@@ -24,7 +24,7 @@ import type { Jeu } from './etat';
 import { FLOW_VERBS, type FlowKey } from './flowVerbs';
 import { cleDeFixture } from './noyau.testkit';
 import { cibleDuTest, evaluateTest } from '../engine/tests';
-import { fixtureText } from '../i18n/fixtureText';
+import { t } from '../i18n';
 import { catalogueDuBanc } from './banc.testkit';
 import { TESTE_DE_TEST } from './cascade.testkit';
 
@@ -45,7 +45,7 @@ const CASCADE = (MODAL_DEFS as readonly ModalDef[]).find((d) => d.auto.mode === 
 /** Chaque fenêtre que `fenetreDuJeu` peut rendre, le `pid` d'une interaction lu sur l'étape témoin à rangées `temoin`. */
 export const fenetresDuJeu = (temoin: CascadeStep): readonly Fenetre[] => {
   // L'étape-jet à issues (`MonoSpec.issues`) : ses issues hors du défaut, rendues par `fenetreDuJeu`.
-  const options = [{ key: 'a', label: fixtureText('a') }, { key: 'b', label: fixtureText('b') }];
+  const options = [{ key: 'a', label: t('cargo.conclureLeMarche') }, { key: 'b', label: t('cargo.refuserLeMarche') }];
   const aIssues: CascadeStep = { id: 'etape', kind: cleDeFixture('note'), teste: TESTE_DE_TEST, difficulty: 'intermediaire', rollLabel: 'Marchandage', target: 50, result: evaluateTest(1, cibleDuTest(50)), options, defaultChoice: 'a' };
   const issues = fenetreDuJeu({ ...ETAT, pendingCascade: { title: 'Témoin', purpose: 'test', cursor: 0, seq: 1, participants: [aIssues] } } as Jeu)!;
   return [
