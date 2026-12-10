@@ -30,7 +30,7 @@ export function planJump(scene: Scene, takeoff: Pt, landing: Pt, movement: numbe
   const dx = Math.sign(landing.x - takeoff.x), dy = Math.sign(landing.y - takeoff.y);
   const gap = { x: takeoff.x + dx, y: takeoff.y + dy }; // 1re case du gouffre franchi
   const hDepart = heightAt(scene, takeoff.x, takeoff.y, takeoff.z ?? 0);
-  const sol = surfaceDAtterrissage(scene, gap.x, gap.y, hDepart);
+  const sol = surfaceDAtterrissage(scene, gap.x, gap.y, hDepart, undefined, undefined, cat);
   if (sol.kind === 'aucune-surface') return { kind: 'none', raison: 'aucune-surface' };
   // Chute = hauteur métrique entre la surface de décollage et celle d'atterrissage (LDB 15 l.80).
   const metres = Math.max(0, hDepart - sol.hauteur);
