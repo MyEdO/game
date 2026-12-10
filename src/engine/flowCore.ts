@@ -145,16 +145,14 @@ export type ActorRef = 'target' | 'caster';
 /** Donnée numérique d'un acteur (`size` = ordinal de Taille SIZE_ORDER, lu contre un littéral ; `cranDeTaille` = cran
  *  de Taille sur l'échelle du cœur, lu contre le cran d'un autre acteur ; `advantage` = Avantage ; `blessuresRecues` =
  *  les Blessures qu'il reçoit de la touche courante, LDB 51 l.17). */
-export type ActorField = 'woundsCurrent' | 'woundsMax' | 'size' | 'cranDeTaille' | 'advantage' | 'blessuresRecues' | 'sortsConnus';
+export type ActorField = 'woundsCurrent' | 'woundsMax' | 'size' | 'cranDeTaille' | 'advantage' | 'blessuresRecues';
 /** Référence à UNE Caractéristique EFFECTIVE d'un acteur (`bonus:true` → son Bonus). Toutes les
  *  Caractéristiques sont exposées (pas de champ ad hoc) — lues par les seuils relatifs, ex. Voie d'eau
  *  « coule à Endurance » ⇔ `{who:'target', characteristic:'endurance'}` (MDG 13). */
 export type CharRef = { who: ActorRef; characteristic: CharKey; bonus?: boolean };
 /** SUJET d'une comparaison `compare` : `who` (cible/lanceur) × (une donnée fixe, la valeur/stacks d'un
- *  État nommé, ou une Caractéristique — 0 si absent → « la cible a l'État X » ⇔ `{who:'target', condition:X} >= 1`),
- *  la valeur d'une Compétence (`ActorView.competence`) ou l'Indice d'un Trait (`ActorView.indicesDesTraits`). */
-export type CompareSubject = { who: ActorRef; field: ActorField } | { who: ActorRef; condition: string } | CharRef
-  | { who: ActorRef; skill: { id: string } } | { who: ActorRef; trait: { id: string } };
+ *  État nommé, ou une Caractéristique — 0 si absent → « la cible a l'État X » ⇔ `{who:'target', condition:X} >= 1`). */
+export type CompareSubject = { who: ActorRef; field: ActorField } | { who: ActorRef; condition: string } | CharRef;
 /** Opérateur de comparaison (Condition `compare`). */
 export type CompareOp = '>=' | '<=' | '==' | '<' | '>';
 /** Vue d'un acteur lue par les Conditions d'acteur (`compare`/`relation`/`has`) : id + PB + Taille/
@@ -175,15 +173,6 @@ export interface ActorView {
   blessuresRecues?: number;
   /** Caractéristiques EFFECTIVES (toutes), lues par la Condition `compare` via `{who, characteristic}` (+ `bonus`). */
   chars: Record<CharKey, number>;
-  /** La valeur d'une Compétence par son id, la meilleure sur ses spécialisations (`skillBaseValue`) : sa Caractéristique
-   *  pour une Compétence de Base sans instance, 0 pour une Compétence Avancée non possédée (`possesses`) ; lue par la
-   *  Condition `compare` via `{who, skill}`. LDB 09 l.25, l.30 */
-  competence: (id: string) => number;
-  /** Indice de chaque Trait porté, le plus haut de ses instances (`indiceDuTrait`), lu par la Condition `compare` via
-   *  `{who, trait}` : 0 pour un Trait que l'acteur ne porte pas. */
-  indicesDesTraits: Record<string, number>;
-  /** Nombre de sorts connus (`Combatant.spells`), lu par la Condition `compare` via `{who, field:'sortsConnus'}`. */
-  sortsConnus: number;
   /** Niveau des CAPACITÉS de combat (`CombatFeature` agrégées) — lu par la Condition `capability`
    *  (Cœur vaillant `braveheart`…). Absent → toute capacité vaut 0. */
   capabilities?: Record<string, number>;
@@ -459,8 +448,6 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
         if (!a) return undefined;
         if ('condition' in sel) return a.conditions[sel.condition] ?? 0;
         if ('characteristic' in sel) { const v = a.chars[sel.characteristic]; return sel.bonus ? Math.floor(v / 10) : v; }
-        if ('skill' in sel) return a.competence(sel.skill.id);
-        if ('trait' in sel) return a.indicesDesTraits[sel.trait.id] ?? 0;
         return a[sel.field];
       };
       const lhs = read(cond.subject);

@@ -937,6 +937,13 @@ export const sizeCategorySchema = enumNomme({
   monstrueuse: 'Monstrueuse',
 });
 
+/** La VALEUR en PX d'une entrée à Indice : sa `base`, et `parPoint` par point d'Indice (`valeurDuCombattant`,
+ *  `noyau/valeurDuCombattant.ts`). MyEdO/game#6609 */
+export const valeurParIndiceSchema = structureDuDomaine(nommerChamps(z.strictObject({ base: z.number().int(), parPoint: z.number().int().optional() }), {
+  base: { label: 'Base', hint: 'PX de l’entrée portée' },
+  parPoint: { label: 'Par point d’Indice', hint: 'PX ajoutés par point d’Indice, au-delà du Bonus de Force pour un Indice BF inclus ; négatif quand un Indice plus bas vaut plus' },
+}), { raison: 'la valeur d’un Trait : seuls les Traits portent un Indice qui se chiffre en PX', ticket: 6609 });
+
 /** Couleur `#rrggbb` en minuscules, la SEULE graphie de couleur du dépôt : toute couleur persistée, dont
  *  chaque surcharge de palette (#1903). */
 export const couleurHexSchema = z.string().regex(/^#[0-9a-f]{6}$/, 'couleur hexadécimale « #rrggbb » attendue');

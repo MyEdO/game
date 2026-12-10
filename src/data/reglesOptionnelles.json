@@ -1882,19 +1882,6 @@
     "hint": "« à moins qu’il ne souhaite se suspendre d’abord, ce qui réduira la hauteur de chute à 2 mètres » (EDO 01 l.231). En combat, « Descente facile » fait payer en Mouvement à demi-vitesse la hauteur que la suspension vous épargne (LDB 15 l.55 et l.57). Avec « Libre », la suspension ne coûte rien de plus que le pas."
   },
   {
-    "id": "valeur-px-par-point-de-puissance",
-    "type": "reglesOptionnelles",
-    "label": "PX par point de Puissance",
-    "ref": "ADE II 08 l.34",
-    "group": "Combat",
-    "kind": "param",
-    "default": 10,
-    "min": 1,
-    "max": 100,
-    "hint": "Valeur d’un combattant : chaque point de Puissance de son profil vaut ce nombre de PX, comptés avec ses PX investis et la valeur de son équipement en couronnes.",
-    "maison": "ADE II 08 l.34 chiffre la Puissance d’une armée, jamais son prix en PX : la valeur d’un point de Puissance est une valeur maison, révisable jusqu’à la revue du module (#6552) ; le générateur de rencontres la confronte au danger mesuré (#6553)."
-  },
-  {
     "id": "chute-tombant-non-debout",
     "type": "reglesOptionnelles",
     "label": "Chute volontaire du groupe avec un compagnon qui n’est pas debout",

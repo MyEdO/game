@@ -9,6 +9,10 @@
     "source": {
       "book": "livre-de-base",
       "page": 33
+    },
+    "compteALaValeur": true,
+    "provenanceDeLaValeur": {
+      "maison": "compte au danger : Caractéristiques et Compétences de combat, retenues sur le danger mesuré au banc de combats automatiques ; valeur maison, MyEdO/game#6609"
     }
   },
   {
@@ -21,6 +25,10 @@
     "source": {
       "book": "livre-de-base",
       "page": 33
+    },
+    "compteALaValeur": true,
+    "provenanceDeLaValeur": {
+      "maison": "compte au danger : Caractéristiques et Compétences de combat, retenues sur le danger mesuré au banc de combats automatiques ; valeur maison, MyEdO/game#6609"
     }
   },
   {
@@ -33,6 +41,10 @@
     "source": {
       "book": "livre-de-base",
       "page": 34
+    },
+    "compteALaValeur": true,
+    "provenanceDeLaValeur": {
+      "maison": "compte au danger : Caractéristiques et Compétences de combat, retenues sur le danger mesuré au banc de combats automatiques ; valeur maison, MyEdO/game#6609"
     }
   },
   {
@@ -45,6 +57,10 @@
     "source": {
       "book": "livre-de-base",
       "page": 34
+    },
+    "compteALaValeur": true,
+    "provenanceDeLaValeur": {
+      "maison": "compte au danger : Caractéristiques et Compétences de combat, retenues sur le danger mesuré au banc de combats automatiques ; valeur maison, MyEdO/game#6609"
     }
   },
   {
@@ -57,6 +73,10 @@
     "source": {
       "book": "livre-de-base",
       "page": 34
+    },
+    "compteALaValeur": true,
+    "provenanceDeLaValeur": {
+      "maison": "compte au danger : Caractéristiques et Compétences de combat, retenues sur le danger mesuré au banc de combats automatiques ; valeur maison, MyEdO/game#6609"
     }
   },
   {
@@ -69,6 +89,10 @@
     "source": {
       "book": "livre-de-base",
       "page": 34
+    },
+    "compteALaValeur": true,
+    "provenanceDeLaValeur": {
+      "maison": "compte au danger : Caractéristiques et Compétences de combat, retenues sur le danger mesuré au banc de combats automatiques ; valeur maison, MyEdO/game#6609"
     }
   },
   {
