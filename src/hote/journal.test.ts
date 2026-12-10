@@ -680,6 +680,15 @@ describe('le journal rédige l’op restée sans objet, raison par raison, en to
     aideMedicale: [[{ op: 'aideMedicale' }, t('op.sansAideMedicaleAttendue', { name: 'Cobaye' })]],
     heal: [[{ op: 'heal' }, t('op.sansSoinAApporter', { name: 'Cobaye' })]],
     preventInfection: [[{ op: 'preventInfection' }, t('op.sansCritiqueAPanser', { name: 'Cobaye' })]],
+    augmentWeapon: [[{ op: 'augmentWeapon' }, t('op.sansArmeAEnchanter', { name: 'Cobaye' })]],
+    grantTalent: [[{ op: 'grantTalent', talent: { id: 'affable' } }, t('op.talentAccorde.maximum', { name: 'Cobaye', talent: refLabel('talents', { id: 'affable' }) })]],
+    damageArmour: [[{ op: 'damageArmour' }, t('op.sansCuirAPourrir', { name: 'Cobaye' })]],
+    suppressPsych: [[{ op: 'suppressPsych' }, t('op.sansPsychologieASuspendre', { name: 'Cobaye' })]],
+    deitySkillMod: [[{ op: 'deitySkillMod' }, t('op.modificateurDeCompetenceDivine.sansListe', { name: 'Cobaye' })]],
+    disarm: [
+      [{ op: 'disarm' }, t('op.desarmementVain', { name: 'Cobaye' })],
+      [{ op: 'disarm', fixee: { id: 'gantelet', nom: fixtureText('Gantelet fixé') } }, t('op.desarmementImmunise', { name: 'Cobaye', item: fixtureText('Gantelet fixé') })],
+    ],
   } as const satisfies { [O in RaisonSansObjet['op']]: readonly (readonly [RaisonSansObjet & { op: O }, string])[] };
   for (const [op, cas] of Object.entries(RAISONS)) {
     it(op, () => {

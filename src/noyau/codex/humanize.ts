@@ -1076,6 +1076,12 @@ export function humanizeSansObjet(r: RaisonSansObjet | FaitDeDureeDeMaladie, nam
     case 'aideMedicale': return t('op.sansAideMedicaleAttendue', { name });
     case 'heal': return t('op.sansSoinAApporter', { name });
     case 'preventInfection': return t('op.sansCritiqueAPanser', { name });
+    case 'augmentWeapon': return t('op.sansArmeAEnchanter', { name });
+    case 'grantTalent': return t('op.talentAccorde.maximum', { name, talent: refLabel('talents', r.talent, undefined, cat) });
+    case 'damageArmour': return t('op.sansCuirAPourrir', { name });
+    case 'suppressPsych': return t('op.sansPsychologieASuspendre', { name });
+    case 'deitySkillMod': return t('op.modificateurDeCompetenceDivine.sansListe', { name });
+    case 'disarm': return r.fixee ? t('op.desarmementImmunise', { name, item: r.fixee.nom }) : t('op.desarmementVain', { name });
   }
 }
 

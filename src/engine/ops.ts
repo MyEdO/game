@@ -1131,7 +1131,12 @@ export type RaisonSansObjet =
   | { op: 'transform' | 'endTransform' }
   | { op: 'removePsychTrait' | 'sinMod' | 'cureDisease' | 'cureCriticalWound' | 'aideMedicale' | 'heal' | 'preventInfection' }
   /** Aucune maladie active à raccourcir, `ciblee` par l'op, ou toutes `benie`s déjà. */
-  | { op: 'reduceDiseaseDays'; ciblee?: true; benie?: true };
+  | { op: 'reduceDiseaseDays'; ciblee?: true; benie?: true }
+  | { op: 'augmentWeapon' | 'damageArmour' | 'suppressPsych' | 'deitySkillMod' }
+  /** Talent au Maxi, que seul un octroi permanent rend bloquant. */
+  | { op: 'grantTalent'; talent: Extract<GameOp, { op: 'grantTalent' }>['talent'] }
+  /** `fixee` : l'arme fixée à la main tirée, que rien ne désarme (ADE II 02 l.738) ; absente, la main était vide. */
+  | { op: 'disarm'; fixee?: ObjetTenu };
 
 /** L'entrée de journal qui dit que l'op est restée sans objet sur `c` ; une Durée de maladie qui ne peut pas raccourcir
  *  se dit par son fait de valeur 0, comme l'application qui la tente. */
@@ -1718,7 +1723,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           .filter((i): i is ItemInstance => !!i && isWeaponActive(target, i.uid));
         const item = held.find((i) => !o.requiresWeapon || o.requiresWeapon.some((id) => id === i.shape?.id));
         if (!item) {
-          lines.push(ligneDeTexte(t('op.sansArmeAEnchanter', { name: nomDe(target), src: nomDeSource(ctx) })));
+          lines.push(entreeSansObjet(target, { op: 'augmentWeapon' }));
           break;
         }
         const enchantId = ctx.idNeuf('it');
@@ -1814,7 +1819,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         if (dur.scale === 'permanent') {
           const acquis = acquerirTalent(target, o.talent, cat);
           if (acquis) appliquer(o);
-          else lines.push(ligneDeTexte(t('op.talentAccorde.maximum', { name: nomDe(target), talent: libelleDeRef('talents', o.talent, undefined, cat), src: nomDeSource(ctx) })));
+          else lines.push(entreeSansObjet(target, { op: 'grantTalent', talent: o.talent }));
           break;
         }
         target.activeEffects = target.activeEffects ?? [];
@@ -1928,7 +1933,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'damageArmour': {
         const fait = damageLeatherArmour(target, cat);
         if (fait) emettre(target, fait);
-        else lines.push(ligneDeTexte(t('op.sansCuirAPourrir', { name: nomDe(target) })));
+        else lines.push(entreeSansObjet(target, { op: 'damageArmour' }));
         break;
       }
       case 'damageWornGear': {
@@ -1938,7 +1943,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'suppressPsych': {
         const duree = durationFromCtx(ctx);
         if (!target.psychTraits?.length && !effectivePsychTraits(target, cat).length && !isFrenzyCapable(target)) {
-          lines.push(ligneDeTexte(t('op.sansPsychologieASuspendre', { name: nomDe(target) })));
+          lines.push(entreeSansObjet(target, { op: 'suppressPsych' }));
           break;
         }
         target.activeEffects = target.activeEffects ?? [];
@@ -2477,7 +2482,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'deitySkillMod': {
         const associees = deitySkills(target, cat);
         if (!associees.length) {
-          lines.push(ligneDeTexte(t('op.modificateurDeCompetenceDivine.sansListe', { name: nomDe(target), src: nomDeSource(ctx) })));
+          lines.push(entreeSansObjet(target, { op: 'deitySkillMod' }));
           break;
         }
         const frappees = o.pick === 'all' ? associees : [associees[rng.int(0, associees.length - 1)]];
@@ -2681,9 +2686,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const objet = tenue && objetDeLaTenue(target, tenue, resoudreTrapping);
         if (objet && itemCapability(objet, 'disarmImmune')) {
           // ADE II 02 l.738.
-          lines.push(ligneDeTexte(t('op.desarmementImmunise', { name: nomDe(target), item: objet.label })));
+          lines.push(entreeSansObjet(target, { op: 'disarm', fixee: objetTenu(tenue) }));
         } else if (!tenue) {
-          lines.push(ligneDeTexte(t('op.desarmementVain', { name: nomDe(target) })));
+          lines.push(entreeSansObjet(target, { op: 'disarm' }));
         } else {
           const saisisseur = o.saisie ? garanti(ctx.caster, 'disarm', 'auteur qui saisit l’arme') : undefined;
           const recoit = saisisseur

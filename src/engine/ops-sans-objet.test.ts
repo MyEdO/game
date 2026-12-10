@@ -10,6 +10,11 @@ import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { applyOps, entreeSansObjet, opSansObjet, type GameOp, type OpsCtx, type RaisonSansObjet } from './ops';
 import type { FaitDeDureeDeMaladie } from './faits';
+import { combattantDeTest } from './combattantDeTest.testkit';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { recomputeLoadout } from './items';
+import type { ItemInstance } from './types';
+import { fixtureText } from '../i18n/fixtureText';
 import { createHero } from './character';
 import { addCondition } from './conditions';
 import { makeRNG } from './dice';
@@ -105,6 +110,33 @@ describe('opSansObjet rend la raison typée, op par op', () => {
     const jugee = FICHES.maladeAuDernierJour();
     const appliquee = structuredClone(jugee);
     expect([entreeSansObjet(jugee, opSansObjet(jugee, o, ctx())!)]).toEqual(applyOps(appliquee, [{ ...o, oncePerDisease: true }], ctx()));
+  });
+});
+
+describe('une garde d’`applyOps` que seule l’application révèle dit l’op sans objet, une fois, et laisse la fiche intacte', () => {
+  const TALENT = 'talent-au-maxi-du-livre-de-test';
+  const cat = catalogueDeTest({ 'talents.json': [{ id: TALENT, type: 'talents', label: 'Talent au Maxi', source: { book: 'livre-de-base', page: 1 }, max: 1, test: null }] });
+  /** Un porteur dont la main principale tient un gantelet fixé à sa main (`disarmImmune`). ADE II 02 l.738 */
+  const gantele = (): Combatant => {
+    const gantelet = { uid: 'gantelet', label: 'Gantelet fixé', kind: 'melee', equipped: true, qualities: [], enc: 1, capabilities: { disarmImmune: true } } as unknown as ItemInstance;
+    const c = combattantDeTest({ id: 'ogre', label: 'Ogre', items: [gantelet], loadouts: [{ id: 'l1', main: 'gantelet' }], activeLoadoutId: 'l1' });
+    recomputeLoadout(c, cat);
+    return c;
+  };
+  const GARDES: [titre: string, c: () => Combatant, o: GameOp, raison: RaisonSansObjet][] = [
+    ['arme à enchanter', () => combattantDeTest(), { op: 'augmentWeapon', damageBonus: 1 }, { op: 'augmentWeapon' }],
+    ['Talent au Maxi, octroi permanent', () => combattantDeTest({ talents: [{ talentId: TALENT, times: 1 }] }), { op: 'grantTalent', talent: { id: TALENT } }, { op: 'grantTalent', talent: { id: TALENT } }],
+    ['cuir à pourrir', () => combattantDeTest(), { op: 'damageArmour', material: 'cuir' }, { op: 'damageArmour' }],
+    ['Trait psychologique à apaiser', () => combattantDeTest(), { op: 'suppressPsych' }, { op: 'suppressPsych' }],
+    ['Compétences de la divinité', () => combattantDeTest(), { op: 'deitySkillMod', mod: -10, pick: 'all', durationHours: 1 }, { op: 'deitySkillMod' }],
+    ['main vide à désarmer', () => combattantDeTest(), { op: 'disarm' }, { op: 'disarm' }],
+    ['arme fixée à la main', gantele, { op: 'disarm' }, { op: 'disarm', fixee: { id: 'gantelet', nom: fixtureText('Gantelet fixé') } }],
+  ];
+  it.each(GARDES)('%s', (_titre, fiche, o, raison) => {
+    const c = fiche();
+    const avant = JSON.stringify(c);
+    expect(applyOps(c, [o], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), catalogue: cat, location: 'brasD' })).toEqual([{ sorte: 'sansObjet', nom: c.label, raison }]);
+    expect(JSON.stringify(c), 'la fiche est intacte').toBe(avant);
   });
 });
 
