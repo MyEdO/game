@@ -128,7 +128,7 @@ export function metresRetenus(p: PendingFall, part: TombantParticipant): number 
   return p.suspendu;
 }
 
-/** PHASE d'une chute volontaire, DÉRIVÉE de l'état (patron `counterspellDeclarePhase`) : `'choice'` tant
+/** PHASE d'une chute volontaire, DÉRIVÉE de l'état : `'choice'` tant
  *  qu'une rangée n'a pas déclaré ses DEUX axes — le Test (`attempt`) et, quand la suspension est offerte,
  *  la hauteur (`suspendre`) —, `'roll'` ensuite. */
 export function phaseDeChute(p: PendingFall): 'choix' | 'jet' {

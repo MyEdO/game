@@ -16,7 +16,7 @@ import type { OvercastAxis } from '../engine/overcast';
 import type { FermetureDuJet } from './rollFlowFactory';
 import type { FlowKey } from './flowVerbs';
 import type { Jeu } from './etat';
-import type { CounterDeclaration, IssueDEmpoignade, ReactionDeBouclier } from './pendings';
+import type { IssueDEmpoignade, ReactionDeBouclier } from './pendings';
 import type {
   IdDAdversaireADistraire,
   IdDeTestDuDistraire,
@@ -115,10 +115,6 @@ export interface ReglagesDuJet {
     /** La voie du Test de groupe à voies de l'étape (`CascadeStep.voies`). LDB 12 l.195 ; EDOC 08 l.27 */
     voie: IdDeVoie;
   };
-  contreSort: {
-    /** LDB 46 l.162 ; #1042, #1059 */
-    declaration: CounterDeclaration;
-  };
   desengagement: {
     /** LDB 15 l.47 */
     sacrifier: true;
@@ -216,14 +212,11 @@ export type EffetDuChoix = 'reprenable' | 'fige' | 'clot';
 
 /** La déclaration d'un réglage : sa phase, sa portée, son effet, le siège qui le joue quand ce n'est pas le porteur du
  *  jet (`qui` : le siège du monde ; `porteurDeLaValeur` : le combattant lu sur la valeur, `netOwnership`), et ce qui le ferme
- *  dans sa phase là où il ne change rien au jet (`offre`, `null` : il s'offre). Un réglage de rangée qui déclare
- *  `toutes` (les rangées encore à régler, de tout siège) se joue aussi sans rangée, sur chacune de celles du siège qui
- *  agit (« Tout déclarer »). */
+ *  dans sa phase là où il ne change rien au jet (`offre`, `null` : il s'offre). */
 export interface DeclarationDuReglage {
   phase: PhaseDuReglage;
   portee: PorteeDuReglage;
   effet: EffetDuChoix;
-  toutes?: (s: Pick<Jeu, 'pendingCounterspell'>) => readonly string[];
   qui?: 'monde';
   porteurDeLaValeur?: (s: Pick<Jeu, 'pendingHeal'>, valeur: unknown) => string | undefined;
   offre?: (s: Jeu) => FermetureDuJet | null;
@@ -278,9 +271,6 @@ export const REGLAGES_DU_JET = {
     issue: { phase: 'apresLeJet', portee: 'rangee', effet: 'clot', offre: offreDesIssues },
     participants: { ...avant, portee: 'rangee', offre: offreDesParticipants },
     voie: { ...avant, portee: 'rangee', offre: offreDeLaVoie },
-  },
-  contreSort: {
-    declaration: { ...horsDuJet, portee: 'rangee', effet: 'fige', toutes: (s) => (s.pendingCounterspell?.participants ?? []).filter((x) => !x.declared && x.interactive).map((x) => x.id) },
   },
   desengagement: {
     sacrifier: { ...horsDuJet, effet: 'clot', offre: (s) => (s.pendingDisengage?.phase === 'choix' && s.pendingDisengage.canSacrifice ? null : 'nonOffert') },

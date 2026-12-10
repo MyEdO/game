@@ -45,7 +45,6 @@ import {
   estJete,
   evaluateTest,
   hydrateTR,
-  resolveOpposed,
   type EchecSansJet,
   type CeQueTeste,
   type JetDeTest,
@@ -511,7 +510,6 @@ const TESTS_FIXES = {
   esquive: testFixeDeCompetence({ id: 'esquive' }),
   chant: testFixeDeCompetence({ id: 'divertissement', spec: 'chant' }),
   focalisation: testFixeDeCompetence({ id: 'focalisation' }),
-  'langue-magick': testFixeDeCompetence({ id: 'langue', spec: 'magick' }),
   guerison: testFixeDeCompetence({ id: 'guerison' }),
   'soin-aux-animaux': testFixeDeCompetence({ id: 'soin-aux-animaux' }),
   projectiles: testFixeDeCompetence({ id: 'projectiles' }),
@@ -793,27 +791,6 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
       mods: annonce?.mods,
       composition: annonce && compositionDuJet(annonce),
     }, cat)]);
-  },
-  contreSort: (s, cat) => {
-    const csp = s.pendingCounterspell;
-    const pc = s.pendingCast;
-    if (!csp) return null;
-    const cast = pc?.result && jetFigeRevele(s, JET_FIGE.incantation(s, pc, contreSortAttendu(s, pc))) ? castTestOf(pc.result, cat) : null;
-    const reponses = rangees(csp.participants, (p) => ligneFixe(p.id, 'langue-magick', p.result?.counter, undefined, undefined, cat));
-    const attente = vue('contreSort', reponses, null, undefined, 'oppose');
-    if (!pc || !cast) return attente;
-    const tranche = csp.participants.length === 1 && csp.participants[0].result;
-    if (tranche) {
-      const lanceur = ligne(pc.casterId, libelleDIncantation(pc.spellId, cat), cast, undefined, referencesDIncantation(pc.spellId, cat), cat);
-      return vue('contreSort', [lanceur, ...reponses], oppositionEnVue(resolveOpposed(cast, tranche.counter)), undefined, 'oppose');
-    }
-    const comparaisons = reponses.flatMap((l, i) => {
-      const resultat = csp.participants.find((p) => p.id === l.qui)?.result;
-      if (!resultat) return [];
-      const verdict = resolveOpposed(cast, resultat.counter);
-      return [{ reponse: i, gagnante: verdict.winner === 'egalite' ? null : verdict.winner === 'attaquant' ? 'fige' as const : 'reponse' as const, drNet: verdict.netSL }];
-    });
-    return comparaisons.length ? { ...attente, comparaisons } : attente;
   },
   opposition: (s, cat) => {
     const pcs = s.pendingCastOpposition;

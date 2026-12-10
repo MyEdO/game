@@ -33,6 +33,10 @@ import { fluxAccepte, type RollVerb } from './flowVerbs';
 import { contreSortAttendu } from './combatFlow';
 import { JET_FIGE, jetFigeRevele } from './netOwnership';
 import { snapshotSave, chargerLaSave } from './persistance/save';
+import { poserLElan } from '../engine/elan';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { nomDe } from '../engine/nom';
+import { castingValue, incantationArcane } from '../engine/magic';
 
 const SORT = sortDeTest('sort-contre-sort-en-etapes', { label: 'Fléchette de test', cn: 2 });
 poserLesSorts(SORT);
@@ -319,6 +323,17 @@ describe('#6586 — l’incantation cède la main au Contre-sort (« Valider » 
     expect(g().pendingCast, 'appliqué au premier « Valider »').toBeNull();
   });
 
+  it('un Lanceur de Sorts sans Langue (Magick) n’est pas candidat : la porte du Test ne compose pas son jet', () => {
+    banc = ouvrirLeBanc({ catalogue: catalogueAvec({ 'traits.json': [{
+      id: 'lanceur-de-sorts-de-test', type: 'traits', label: 'Lanceur de Sorts de test', source: { book: 'livre-de-base', page: 340 }, capabilities: { spellcaster: true },
+    }] }) });
+    const sorcier = combattantDeTest({ id: 'e1', label: 'e1', kind: 'ennemi', characteristics: { intelligence: 50, 'force-mentale': 40 }, traits: [{ id: 'lanceur-de-sorts-de-test' }] });
+    incantationFigee([lanceur('h', 'heros', 40, 10), sorcier], 'h', 'e1', { roll: 1, target: 99, sl: 9 });
+    expect(contreSortAttendu(g(), g().pendingCast!)).toEqual([]);
+    g().jetValider('incantation');
+    expect(g().pendingCast, 'aucune cession : appliqué au premier « Valider »').toBeNull();
+  });
+
   it('le jet figé ferme ce qui le change sur l’hôte qui reprend ; « Valider » reste ouvert', () => {
     herosContreTemoins({ roll: 90, target: 50, sl: -4 });
     g().pendingCast!.result!.cast = false;
@@ -480,5 +495,79 @@ describe('#6586 — lanceur conduit par l’IA : la chaîne passe par le pilote 
     expect([g().pendingCast, g().pendingCascade]).toEqual([null, null]);
     expect(entreesDuContreSort(g, 'e1').map((e) => e.actorId)).toEqual(['berta']);
     expect(g().battle!.acted, 'le tour de l’IA reprend').toBe(true);
+  });
+});
+
+describe('#6586 — Contre-sort en étapes : plusieurs jeteurs', () => {
+  /** Le DR d'une rangée jetée de la bande. */
+  const drDe = (id: string): number => { const r = bandeDuContreSort().participants!.find((p) => p.id === id)!.result!; return 'sl' in r ? r.sl : 0; };
+  const reussie = (id: string): boolean => { const r = bandeDuContreSort().participants!.find((p) => p.id === id)!.result!; return 'success' in r && r.success; };
+
+  it('deux « Contrer seul » jettent chacun leur rangée et engagent leur essai ; un succès quelconque dissipe', () => {
+    incantationFigee([lanceur('chamane', 'ennemi', 30, 10), lanceur('faible', 'heros', 10, 1), lanceur('fort', 'heros', 60, 60)], 'chamane', 'faible', { roll: 50, target: 50, sl: 0 });
+    contrer(['faible', 'fort']);
+    declarer('solo');
+    declarer('solo');
+    expect(courante().participants!.map((p) => p.id), 'chacun jette séparément').toEqual(['faible', 'fort']);
+    expect([combattant('faible').dispelledThisRound, combattant('fort').dispelledThisRound]).toEqual([true, true]);
+    seedBattleRng(3);
+    g().jetLancer('cascadeEnBande', 'faible');
+    g().jetLancer('cascadeEnBande', 'fort');
+    expect([reussie('faible'), reussie('fort')], 'prémisse : le premier rate, le second l’emporte').toEqual([false, true]);
+    g().jetValider('cascade');
+    expect(g().pendingCast!.result).toMatchObject({ dispelled: true, cast: false });
+    expect(derniereEntree()).toMatchObject({ kind: 'sort', actorId: 'fort' });
+  });
+
+  it('échec collectif : l’incantation prend le DR du meilleur Test opposé', () => {
+    incantationFigee([lanceur('chamane', 'ennemi', 30, 10), lanceur('a', 'heros', 10, 1), lanceur('b', 'heros', 12, 1)], 'chamane', 'a', { roll: 10, target: 60, sl: 5 });
+    contrer(['a', 'b']);
+    declarer('solo');
+    declarer('solo');
+    seedBattleRng(4);
+    g().jetLancer('cascadeEnBande', 'a');
+    g().jetLancer('cascadeEnBande', 'b');
+    expect([reussie('a'), reussie('b')], 'prémisse : les deux ratent').toEqual([false, false]);
+    expect(drDe('a'), 'prémisse : des DR distincts').not.toBe(drDe('b'));
+    const meilleur = drDe('a') > drDe('b') ? 'a' : 'b';
+    const dr = Math.max(drDe('a'), drDe('b'));
+    g().jetValider('cascade');
+    expect(g().pendingCast!.result!.dispelled).toBeFalsy();
+    expect(g().pendingCast!.result!.sl).toBe(5 - dr);
+    expect(derniereEntree()).toMatchObject({ kind: 'sort', actorId: meilleur });
+  });
+
+  it('deux unis et un seul : la rangée du meneur des unis et celle du seul', () => {
+    incantationFigee([lanceur('chamane', 'ennemi', 30, 10), lanceur('w1', 'heros', 50, 20, 'feu'), lanceur('w2', 'heros', 40, 10, 'feu'), lanceur('w3', 'heros', 30, 10, 'mort')], 'chamane', 'w1', { roll: 50, target: 50, sl: 0 });
+    contrer(['w1', 'w2', 'w3']);
+    declarer('soutenu');
+    declarer('soutenu');
+    declarer('solo');
+    expect(courante().participants!.map((p) => p.id)).toEqual(['w3', 'w1']);
+    expect(['w1', 'w2', 'w3'].map((id) => combattant(id).dispelledThisRound)).toEqual([true, true, true]);
+  });
+
+  it('un candidat du même Domaine qui lui est hostile n’est pas un partenaire : « S’unir » naît refusé', () => {
+    incantationFigee([lanceur('chamane', 'ennemi', 30, 10, 'mort'), lanceur('w1', 'heros', 50, 20, 'feu'), lanceur('e1', 'ennemi', 40, 10, 'feu')], 'chamane', 'w1', { roll: 50, target: 50, sl: 0 });
+    contrer(['w1', 'e1']);
+    expect(courante().options!.find((o) => o.key === 'soutenu')!.refus).toBe(t('cs.refus.sansPartenaire'));
+  });
+
+  it('au-delà du Bonus de Caractéristique du meneur, l’uni de trop est refusé avec le motif du Test de groupe (LDB 12 l.198)', () => {
+    incantationFigee([lanceur('chamane', 'ennemi', 30, 10), lanceur('w1', 'heros', 19, 60, 'feu'), lanceur('w2', 'heros', 40, 10, 'feu'), lanceur('w3', 'heros', 30, 10, 'feu')], 'chamane', 'w1', { roll: 50, target: 50, sl: 0 });
+    contrer(['w1', 'w2', 'w3']);
+    declarer('soutenu');
+    declarer('soutenu');
+    expect(courante().options!.find((o) => o.key === 'soutenu')!.refus).toBe(t('jet.refus.participants.plafond', { jeteur: nomDe(combattant('w1')), n: 1 }));
+  });
+
+  it('le meneur des unis est celui que le jet classe le plus fort, Avantage compris (LDB 46 l.125)', () => {
+    incantationFigee([lanceur('chamane', 'ennemi', 30, 10), lanceur('w1', 'heros', 50, 20, 'feu'), lanceur('w2', 'heros', 40, 20, 'feu')], 'chamane', 'w1', { roll: 50, target: 50, sl: 0 });
+    expect(castingValue(combattant('w2'), incantationArcane()), 'prémisse : sans l’Avantage, w1 est le plus fort').toBeLessThan(castingValue(combattant('w1'), incantationArcane()));
+    poserLElan(combattant('w2'), 3);
+    contrer(['w1', 'w2']);
+    declarer('soutenu');
+    declarer('soutenu');
+    expect(courante().participants!.map((p) => p.id)).toEqual(['w2']);
   });
 });

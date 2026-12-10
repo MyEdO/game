@@ -120,24 +120,4 @@ describe('la clôture `jetValider(flux)` (#3324) : jugée sur la fenêtre, comme
     expect(g().refus?.texte).toBe(libelleDeLaFermeture('declarationsDues'));
     expect(g().pendingFall).toBe(avant);
   });
-
-  it('un Contre-sort en déclaration (LDB 46 l.156) : ni clôture ni annulation tant qu’un candidat n’a pas déclaré', () => {
-    const { H } = heroFaceAUnEnnemi(banc, testScene());
-    banc.setState({ pendingCounterspell: { participants: [{ id: H.id, interactive: true, base: 40, target: 40, result: null }] } } as unknown as Partial<Jeu>);
-    const fermetures = fermeturesDuFlux(g(), 'contreSort');
-    expect([fermetures.valider, fermetures.annuler]).toEqual(['declarationsDues', 'declarationsDues']);
-    const avant = g().pendingCounterspell;
-    g().jetValider('contreSort');
-    expect(g().refus?.texte).toBe(libelleDeLaFermeture('declarationsDues'));
-    expect(g().pendingCounterspell).toBe(avant);
-  });
-
-  it('un Contre-sort déclaré : la clôture attend le jet de chaque contre-lanceur qui lance (#3324)', () => {
-    const { H } = heroFaceAUnEnnemi(banc, testScene());
-    const rangee = { id: H.id, interactive: true, base: 40, target: 40, declared: 'solo' as const };
-    banc.setState({ pendingCounterspell: { participants: [{ ...rangee, result: null }] } } as unknown as Partial<Jeu>);
-    expect(fermeturesDuFlux(g(), 'contreSort').valider, 'le contre-lanceur déclaré n’a pas lancé').toBe('jetNonLance');
-    banc.setState({ pendingCounterspell: { participants: [{ ...rangee, result: { dispelled: false, counter: { roll: 90, target: 40, sl: -3, success: false, isDouble: false } } }] } } as unknown as Partial<Jeu>);
-    expect(fermeturesDuFlux(g(), 'contreSort').valider, 'son jet est tombé').toBeNull();
-  });
 });

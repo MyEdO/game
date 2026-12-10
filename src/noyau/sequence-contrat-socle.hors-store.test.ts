@@ -29,7 +29,7 @@ import type { BuiltCascadeStep } from './stepBrand';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import type { GenreDeCascade } from './tablesPosees';
-import { openCastCascade, activeCombatant, commitPlacedZone, startDisengage, openAttackCascade, advanceTurn } from './combatFlow';
+import { applyCounterspellOutcome, openCastCascade, activeCombatant, commitPlacedZone, startDisengage, openAttackCascade, advanceTurn } from './combatFlow';
 import { emptyScene } from './monde/scene';
 import { bus, EVT } from './bus';
 import { avanceEtapeCascade, TESTE_DE_TEST } from './cascade.testkit';
@@ -1035,13 +1035,10 @@ describe('#4248 — l’hôte d’incantation se clôt par la sortie d’hôte',
         result: { cast: true, roll: 22, target: 60, sl: drFixe(4), isCritical: true, isFumble: false },
         ...(zone ? { zone: { center: null } } : {}),
       },
-      pendingCounterspell: { participants: [{
-        id: cible.id, interactive: true, declared: 'solo',
-        result: { dispelled: true, counter: { roll: 5, target: 60, sl: drFixe(6), success: verdictFixe(true), isDouble: false }, casterNetSL: -2, log: ligneDeTexte('Dissipé') },
-      }] },
     });
     openCastCascade(banc.getState, banc.setState, lanceur);
-    banc.getState().jetValider('contreSort');
+    applyCounterspellOutcome(banc.getState, banc.setState, cible,
+      { dispelled: true, counter: { roll: 5, target: 60, sl: drFixe(6), success: verdictFixe(true), isDouble: false }, casterNetSL: -2, log: ligneDeTexte('Dissipé') });
     expect(banc.getState().pendingCast?.result).toMatchObject({ dispelled: true, cast: false, isCritical: true });
     banc.getState().jetValider('incantation');
 

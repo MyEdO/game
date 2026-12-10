@@ -215,21 +215,11 @@ describe('fermeturesDeLaFenetre — une étape-jet de combat n’ouvre que ce qu
 });
 
 describe('fermeturesDeLaFenetre — un geste de jet se juge sur SON flux (#3311)', () => {
-  it('l’incantation jetée et son Contre-sort à jeter : le même verbe, fermé sur l’un, ouvert sur l’autre', () => {
-    const contre = { participants: [{ id: E.id, interactive: true, declared: 'solo', result: null }] } as unknown as Jeu['pendingCounterspell'];
-    const { ouverts, fermes } = verbes(enEtape('incantation', { pendingCast: incantation(true), pendingCounterspell: contre }));
+  it('l’incantation jetée et son opposition à jeter : le même verbe, fermé sur l’un, ouvert sur l’autre', () => {
+    const opposition = { test: { characteristic: 'force-mentale' }, participants: [{ id: E.id, interactive: true, ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, result: null }] } as unknown as Jeu['pendingCastOpposition'];
+    const { ouverts, fermes } = verbes(enEtape('incantation', { pendingCast: incantation(true), pendingCastOpposition: opposition }));
     expect(fermes['jetLancer@incantation'], 'le jet d’incantation est tombé').toBe('jetLance');
-    expect(ouverts, 'la rangée du Contre-sort, elle, reste à jeter').toContain('jetLancer@contreSort');
-  });
-
-  it('le Contre-sort ouvert : « Tout déclarer » tant qu’une rangée d’ici est vierge, l’incantation ne s’applique qu’après lui (LDB 46 l.156)', () => {
-    const contre = (declared: string | undefined) => ({ participants: [{ id: H.id, interactive: true, declared, result: null }] }) as unknown as Jeu['pendingCounterspell'];
-    const vierge = verbes(enEtape('incantation', { pendingCast: incantation(true), pendingCounterspell: contre(undefined) }), true);
-    expect(vierge.ouverts, 'une rangée du héros reste à déclarer').toContain('jetRegler@contreSort*#declaration');
-    const declare = verbes(enEtape('incantation', { pendingCast: incantation(true), pendingCounterspell: contre('solo') }));
-    expect(verbes(enEtape('incantation', { pendingCast: incantation(true), pendingCounterspell: contre('solo') }), true).fermes['jetRegler@contreSort*#declaration'], 'plus rien à déclarer : l’Entrée passe au jet').toBe('rienADeclarer');
-    expect(declare.ouverts).toContain('jetLancer@contreSort');
-    expect(verbes(enEtape('incantation', { pendingCast: incantation(true) })).ouverts, 'sans Contre-sort, l’incantation s’applique').toContain('jetValider@incantation');
+    expect(ouverts, 'la rangée de l’opposition, elle, reste à jeter').toContain('jetLancer@opposition');
   });
 
   it('l’incantation n’offre que les réglages qui changent son Sort', () => {

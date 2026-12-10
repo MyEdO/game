@@ -38,7 +38,7 @@ describe('ZdE ennemie — télégraphe visuel actorAoe (pose pendant le télégr
     const h = herosDeScenario(idsDeTest, 'sorcier');
     h.id = id; h.label = id; h.pos = { x, y };
     h.wounds = blessuresDeBase(30, 30, h);
-    h.skills = []; // pas de Langue (Magick) → ne peut pas Dissiper → pas de pendingCounterspell
+    h.skills = []; // pas de Langue (Magick) → ne peut pas Dissiper → pas de Contre-sort
     h.spells = [];
     h.talents = [];
     return h;

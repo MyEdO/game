@@ -230,8 +230,8 @@ export const MODAL_DEFS = [
     'pendingCascade',
     // Porteurs de données des étapes-jet (cf. `CascadeStep.jet`), rendues par CETTE entrée :
     ...PORTEURS_D_ETAPE,
-    // Coexistent DANS l'étape `jet:'incantation'` (Contre-sort/opposition de cible, rendus par CastModal) :
-    'pendingCounterspell', 'pendingCastOpposition',
+    // Coexiste DANS l'étape `jet:'incantation'` (opposition de cible, rendue par CastModal) :
+    'pendingCastOpposition',
   ] },
   // (L'incantation — la situation « lancer un sort » : jet → Contre-sort → opposition de cible →
   //  Surincantation/pose de zone → Critique → effets — est une étape `jet:'incantation'` de la cascade, rendue

@@ -97,7 +97,7 @@ export type FermetureDuJet =
   | 'sansChance' | 'chanceInterdite' | 'sansResilience' | 'reserveAuxHeros'
   | 'deNonFixable' | 'desFixesInactifs' | 'sansVoieDInversion' | 'sansMenace' | 'sansResistance'
   | 'declarationsDues' | 'oppositionsDues' | 'choixCritiqueDu' | 'actionEngagee'
-  | 'choixDu' | 'etapeHoteEnAttente' | 'horsSiege' | 'etapesDues' | 'etapesJouees' | 'rienADeclarer' | 'soinEnCours' | 'acteAChanger' | 'paieDue' | 'halteDeVoyage' | 'herosADesigner'
+  | 'choixDu' | 'etapeHoteEnAttente' | 'horsSiege' | 'etapesDues' | 'etapesJouees' | 'soinEnCours' | 'acteAChanger' | 'paieDue' | 'halteDeVoyage' | 'herosADesigner'
   | 'quorumAttendu' | 'noteNonCouverte' | 'evenementsATirer' | 'revenusObliges' | 'rienARepartir' | 'seanceDuChapitre' | 'choixAReprendre'
   | 'preparationDeBataille' | 'batailleTerminee' | 'testSpectaculaireDu';
 
@@ -463,9 +463,6 @@ export interface RollFlowHandlers {
   slotOf: (get: Get, pid?: string) => PendingBase | null;
   /** Les ids des rangées du flux ouvert (`multi.idOf` de chaque slot) ; vide : un flux à un jet, ou fermé. */
   rangees: (get: Get<Jeu>) => string[];
-  /** Refus du slot `pid` d'un flux multi (`spec.multi.refusDuSlot`), `null` s'il se joue : le texte que TOUT verbe
-   *  du slot dit en se refusant (`locate`), lu tel quel par la rangée qui ferme ses gestes. */
-  refusDuSlot: (get: Get, pid?: string) => string | null;
   /** Le jet sans rangée d'un flux multi : son corps propre (`multi.sansRangee`), sinon chaque rangée à lancer, sans jet
    *  et que le flux ne refuse pas ; `duSiege` (la rangée est son acteur, `pidIsActor`), les seules rangées `interactive`
    *  que le siège qui décide influence (`influencesLocally`). */
@@ -898,7 +895,6 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const s = get(); const p = pendingOf(s);
       return p && spec.multi ? spec.multi.slots(p, s).map(spec.multi.idOf) : [];
     },
-    refusDuSlot: (get, pid) => (pid != null ? spec.multi?.refusDuSlot?.(get(), pid) ?? null : null),
     lancerSansRangee(get, set, duSiege) {
       const s = get(); const p = pendingJouable(s);
       if (!p || !spec.multi) return;
@@ -1072,7 +1068,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
 //    `spec.multi`). Cf. docs/superpowers/specs/2026-06-14-multi-roll-modal-design.md. ──
 
 /** État d'UN jet dans un groupe (mêmes drapeaux d'influence que le mono). Les flux concrets
- *  l'ÉTENDENT pour porter leur résultat (ex. `CounterParticipant` ajoute `counter`). */
+ *  l'ÉTENDENT pour porter leur résultat. */
 export interface RollParticipant extends PendingBase {
   /** Combattant qui lance ce jet. */
   id: string;

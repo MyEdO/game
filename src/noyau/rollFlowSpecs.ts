@@ -47,8 +47,6 @@ import type {
   FleeBackstabSlot,
   PendingAuContact,
   PendingGrapple,
-  PendingCounterspell,
-  CounterParticipant,
   PendingExtendedTest,
   ExtendedTestRound,
   PendingForceDoor,
@@ -91,7 +89,6 @@ import {
   declarationDuReglageNomme,
   fermetureDeLaPhase,
   type CorpsDesReglages,
-  type DeclarationDuReglage,
   type FluxRegle,
   type ReglageDuJet,
   type VerbeDeReglage,
@@ -106,8 +103,8 @@ import { actorIn, inBattleId, porteurParId } from './monde/combatants';
 import { garanti } from '../lib/garanti';
 import { nomEnVue } from './visionDuGroupe';
 import {
-  lancerLAttaque, lancerLIncantation, renoncerALIncantation, laisserPasserLeContreSort,
-  resolveAttack, feinteDuCoupEnAttente, attackWeaponOf, firedWeapon, effectiveSpellOf, disengageOutcome, castContextMods, counterspellDeclarePhase, counterspellRolls, counterspellSoutenu, counterspellSoutienFor, clearApproachMoves, overcastReset, surincantationDuMoteur,
+  lancerLAttaque, lancerLIncantation, renoncerALIncantation,
+  resolveAttack, feinteDuCoupEnAttente, attackWeaponOf, firedWeapon, effectiveSpellOf, disengageOutcome, castContextMods, clearApproachMoves, overcastReset, surincantationDuMoteur,
 } from './combatFlow';
 import {
   bestDefenseMode,
@@ -213,7 +210,7 @@ import { designeDuSujet, designeGaranti, rollLine, type RollLineParts } from './
 import { armeDEnfoncement, testDEnfoncement, valeurDEnfoncement } from './enfoncerUnePorte';
 import { degatsDEnfoncement } from '../engine/woundsCalc';
 import { TEST_DE_CHANSON, valeurDeChanson } from './shipCrew';
-import { testValue, effectiveSkillCharKey, skillBaseValue, cibleSoutenue, type TestDesigne } from '../engine/skills';
+import { testValue, effectiveSkillCharKey, skillBaseValue, type TestDesigne } from '../engine/skills';
 import { candidatsDeLEtape } from './rollSeam';
 import { skillDRBonus, charDRBonusOf, offTerrainTestDR } from '../engine/ops';
 import {
@@ -222,14 +219,10 @@ import {
   resolveCasting,
   rederiveCastSL,
   talentTestSLBonus,
-  resolveCounterspell,
-  counterspellOutcomeFrom,
-  TEST_DU_CONTRE_SORT,
   withCastTestDRMods,
   castTestOf,
   castTestTarget,
   castInfoIsPrayer,
-  counterspellValue,
   malepierreDR,
   malepierreReserveOf,
   castingNumberOf,
@@ -244,7 +237,7 @@ import { discreetPrayerDifficulty } from '../engine/prayer';
 import { difficulteDEntreeEnFrenesie } from '../engine/psychology';
 import { t } from '../i18n';
 import { libelleDeLaFermeture } from './libelles';
-import { influencesLocally, refusDeDecisionDeGroupe } from './netOwnership';
+import { refusDeDecisionDeGroupe } from './netOwnership';
 import { estOperation } from './acteDeSoin';
 import { lancerLActeDeSoin } from './medicFlow';
 import { crewRoleValue } from '../engine/crewMorale';
@@ -1295,100 +1288,6 @@ export const FLOWS = paresseux({
         if (!target || !spell || courant.target <= 0) return null;
         const result = rederiveCastSL(actor, target, spell, courant, p.missile, 1, catalogueDu(s));
         return castRelance(s, p, courant.slPropre == null ? result : { ...result, slPropre: courant.slPropre + 1 });
-      },
-    },
-  }),
-
-  /**
-   * Contre-sort (Dissipation, LDB 46 l.156) — flux MULTI : le jet d'incantation est figé (`p.cast`) ;
-   * les contre-lanceurs éligibles ont chacun leur rangée, avec son PROPRE cycle Chance/+1 DR/Pacte/
-   * Résilience. PLUSIEURS peuvent tenter contre la même incantation (#1040, cf. `jetValider('contreSort')`
-   * dans `src/noyau/combatSlice.ts`) : `counterspellEngage` consomme l'essai du Round de chaque
-   * chanteur au moment de SON jet, et `jetValider('contreSort')` (store) agrège les issues.
-   */
-  contreSort: () => makeRollFlow<PendingCounterspell, CounterParticipant>({
-    key: 'pendingCounterspell',
-    onCancel: laisserPasserLeContreSort,
-    clotures: { valider: 'toujours' },
-    // PORTE UNIQUE en phase de déclaration (#1042/#1059) : décliner s'y dit `passer` sur sa rangée ; ni laisser passer
-    // ni appliquer avant que chacun ait déclaré (LDB 46 l.156), ni appliquer avant le jet de chaque rangée qui lance
-    // tant que le Sort n'est pas dissipé (#3324).
-    annulation: (p) => (counterspellDeclarePhase(p) ? 'declarationsDues' : null),
-    cloture: (p, s) => (counterspellDeclarePhase(p) ? 'declarationsDues' : contreSortsDus(s, p).length ? 'jetNonLance' : null),
-    // PARALLÈLE : chaque participant est un contre-lanceur (slot indépendant).
-    multi: { slots: (p) => p.participants, idOf: (part) => part.id, replace: (p, parts) => ({ ...p, participants: parts }), refusDuSlot: refusDuContreSort },
-    rolled: (part) => !!part.result,
-    actor: (s, part) => porteurParId(s, part.id),
-    // Le jet d'incantation ENNEMI vit dans `pendingCast` (figé) ; le participant oppose son Langue
-    // (Magick). Jet NORMAL (RNG) ou Résilience (`forced`).
-    resolve: (s, part, actor, get, forced) => {
-      const pcCast = s.pendingCast?.result;
-      if (!actor || !pcCast) return null;
-      const { catalogue } = get();
-      counterspellEngage(s, part, actor);
-      const castT = castTestOf(pcCast, catalogue);
-      // Test SOUTENU du groupe uni (`LDB 12 l.189` ; `CRB 024 l.144`) : le meneur lance
-      // (`counterspellSoutienFor` — aucun soutien pour un lanceur seul, le pipeline aval est le MÊME).
-      const soutien = counterspellSoutienFor(s, s.pendingCounterspell, part.id);
-      if (forced) {
-        // Résilience « Je ne faillirai pas ! » : le Contre-sort l'emporte (dissipe). Rien à forcer si déjà dissipé.
-        const cur = part.result;
-        if (cur?.dispelled) return null;
-        const value = counterspellValue(actor, catalogue) + (soutien?.bonus ?? 0);
-        const roll = cur ? cur.counter.roll : 1; // 01 = jet propre garanti (LDB 17 l.68)
-        // Le dé passé par la MÊME source de modificateurs que les deux autres voies (`castTestDRMods`),
-        // puis planché : Test opposé → l'emporter d'au moins DR +1, minimum 1 (LDB 17 l.68).
-        const policy = getTestPolicy(catalogue);
-        const cible = cibleSoutenue(cibleDuTest(value, undefined, undefined, policy), soutien);
-        const nat = withCastTestDRMods(actor, 'dissipation', evaluateTest(roll, cible, undefined, policy), undefined, catalogue);
-        const sl = Math.max(nat.sl, cur?.counter.sl ?? 1, castT.sl + 1, 1);
-        // `base` non fourni : la valeur NUE du chanteur est RELUE par `counterspellOutcomeFrom` — `value`
-        // porte le Soutien du groupe uni (LDB 12 l.189), qui n'est pas un Niveau de Compétence.
-        const counterT = forcedTR({ porteur: actor.id, teste: TEST_DU_CONTRE_SORT }, roll, cible, sl, undefined, policy);
-        return { result: counterspellOutcomeFrom(actor, counterT, castT, catalogue) };
-      }
-      return { result: resolveCounterspell(actor, castT, battleRng(), {}, soutien, catalogue) };
-    },
-    // Issue CANONIQUE : le Contre-sort du contre-lanceur RÉUSSIT (son jet propre passe) → sinon Chance (LDB 12).
-    outcome: (part) => testOutcome(part.result?.counter),
-    perdu: (part) => !!part.result && !part.result.dispelled,
-    caps: { forcer: true },
-    // ACCESSEUR DE DÉ : le dé du Contre-sort vit dans `result.counter`. LDB 17 l.68 — « au lieu de lancer
-    // les dés pour un Test, vous choisissez le résultat » ; Test opposé → « vous l'emportez avec au moins
-    // DR +1 » (`resilience`). Un dé FIXÉ (option de confort) s'évalue au naturel, modificateurs propres
-    // du Contre-sort compris (`castTestDRMods`, la même source que le jet RNG et que la Résilience).
-    die: {
-      read: (part) => part.result ? deDuJet(part.result.counter) : null,
-      policy: (s) => getTestPolicy(catalogueDu(s)),
-      write: (s, part, actor, get, tr) => {
-        const pcCast = s.pendingCast?.result;
-        if (!actor || !pcCast) return null;
-        const { catalogue } = get();
-        counterspellEngage(s, part, actor);
-        const counterT = withCastTestDRMods(actor, 'dissipation', tr, undefined, catalogue);
-        return { result: counterspellOutcomeFrom(actor, counterT, castTestOf(pcCast, catalogue), catalogue) };
-      },
-      // `tr` est la réussite achetée par le socle (`forcedTR`) : seul son DR se planche ici.
-      resilience: (s, part, actor, get, tr) => {
-        const pcCast = s.pendingCast?.result;
-        if (!actor || !pcCast) return null;
-        const { catalogue } = get();
-        counterspellEngage(s, part, actor);
-        const castT = castTestOf(pcCast, catalogue);
-        const adj = withCastTestDRMods(actor, 'dissipation', tr, undefined, catalogue);
-        return { result: counterspellOutcomeFrom(actor, bumpSL(tr, Math.max(adj.sl, castT.sl + 1, 1) - tr.sl), castT, catalogue) };
-      },
-      teste: () => TEST_DU_CONTRE_SORT,
-    },
-    bonus: {
-      // Chance « +1 DR » : améliore le DR du Contre-sort, peut basculer l'opposition (LDB 17 l.24).
-      derive: (s, part, actor) => {
-        const pcCast = s.pendingCast?.result;
-        const cur = part.result;
-        if (!cur || !pcCast) return null;
-        const cat = catalogueDu(s);
-        const counterT = bumpSL(cur.counter);
-        return { result: counterspellOutcomeFrom(actor, counterT, castTestOf(pcCast, cat), cat) };
       },
     },
   }),
@@ -2566,7 +2465,7 @@ export const oppositionsEnAttente = (p: PendingCastOpposition): OppositionPartic
 function refusDuReglage(s: Jeu, flux: unknown, reglage: unknown, pid: unknown): string | null {
   const declaration = declarationDuReglage(flux, reglage);
   if (!declaration) return t('jet.refus.reglageAbsent');
-  if (typeof pid === 'string' ? declaration.portee !== 'rangee' : declaration.portee === 'rangee' && !declaration.toutes) return t('jet.refus.rangee');
+  if (typeof pid === 'string' ? declaration.portee !== 'rangee' : declaration.portee === 'rangee') return t('jet.refus.rangee');
   return declaration.qui === 'monde' ? refusDeDecisionDeGroupe(s) : null;
 }
 
@@ -2594,36 +2493,6 @@ export function creerReglageDuJet(get: Get, set: Set, corps: CorpsDesReglages): 
       corpsDuFlux[reglage](valeur, pid);
     },
   };
-}
-
-/** Les rangées INTERACTIVES de Contre-sort qui lancent (`counterspellRolls`) sans avoir lancé, tant qu'aucune n'a
- *  dissipé le Sort (LDB 46 l.156) : la clôture les attend. */
-const contreSortsDus = (s: Jeu, p: PendingCounterspell): CounterParticipant[] =>
-  p.participants.some((x) => x.result?.dispelled) ? [] : p.participants.filter((x) => x.interactive && !x.result && counterspellRolls(s, p, x));
-
-/** Les rangées que le réglage `toutes` de `declaration` a encore à régler sur CE siège (`influencesLocally`). */
-export const rangeesAReglerIci = (s: Jeu, declaration: DeclarationDuReglage | null): readonly string[] =>
-  (declaration?.toutes?.(s) ?? []).filter((id) => influencesLocally(s, id));
-
-/** Le refus de la rangée de Contre-sort `pid` (`null` si elle lance maintenant) : phase de déclaration ouverte
- *  (`counterspellDeclarePhase`, #1042/#1059), Sort déjà dissipé par une AUTRE rangée (LDB 46 l.156 ; la rangée
- *  qui a dissipé garde son propre cycle), rangée qui ne lance pas (`counterspellRolls`, LDB 12 l.189). */
-function refusDuContreSort(s: Jeu, pid: string): string | null {
-  const pcs = s.pendingCounterspell;
-  const part = pcs?.participants.find((x) => x.id === pid);
-  if (!pcs || !part) return null;
-  if (counterspellDeclarePhase(pcs)) return t('declaration.attenteFenetre');
-  const dissipe = pcs.participants.find((x) => x.id !== pid && x.result?.dispelled);
-  if (dissipe) return t('cs.refus.dejaDissipe', { name: nomDeLActeur(s, dissipe.id) });
-  return counterspellRolls(s, pcs, part) ? null : t('cs.refus.neLancePas', { name: nomDeLActeur(s, pid) });
-}
-
-/** Consomme l'essai du Round (LDB 46 l.156) de CELUI qui chante, au moment de son jet, et pour un jet de GROUPE
- *  celui de CHAQUE uni (#1042 [entériné 2026-08-04]). Le refus de la rangée est `refusDuContreSort`. */
-function counterspellEngage(s: Jeu, part: CounterParticipant, actor: Combatant): void {
-  const pcs = s.pendingCounterspell;
-  const grp = part.declared === 'soutenu' ? counterspellSoutenu(s, pcs) : null;
-  for (const c of grp ? grp.unis : [actor]) c.dispelledThisRound = true;
 }
 
 /** L'étape de bande courante de la séquence, `null` hors d'elle. */

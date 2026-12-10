@@ -43,7 +43,7 @@ function setup() {
   E.spells = ['carreau'];
   H.pos = { x: 10, y: 10 };
   E.pos = { x: 12, y: 10 };
-  banc.setState({ battle: { ...b }, pendingCounterspell: null, net: { ...banc.getState().net, ...NET0 } });
+  banc.setState({ battle: { ...b }, net: { ...banc.getState().net, ...NET0 } });
   return { H: reluDans(banc.getState, H), E: reluDans(banc.getState, E) };
 }
 

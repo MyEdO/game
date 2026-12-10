@@ -39,7 +39,7 @@ import type { AttackKind, ManoeuvreComposee } from '../engine/creatureAttacks';
 import type { CriticalResolved, OrigineCritique } from '../engine/critical';
 import type { OupsResolved } from '../engine/oups';
 import type { StakeRef, SpellData } from '../data';
-import type { CastResult, CritChoice, MissileResult, FocusResult, CounterspellOutcome, IncantationDuProjectile } from '../engine/magic';
+import type { CastResult, CritChoice, MissileResult, FocusResult, IncantationDuProjectile } from '../engine/magic';
 import type { HealMode, TestDeSoin } from '../engine/healing';
 import type { TypeAcquis } from '../engine/psychology';
 import type { CiblePsy } from '../engine/psych/ciblage';
@@ -599,8 +599,7 @@ export interface PendingRun {
 }
 /** Chute VOLONTAIRE en attente (LDB 15 l.82 ; EDO 01 l.231) : posée par `franchirLArete` (case de départ en
  *  bordure d'une falaise, `noyau/fallMove.planFranchissement`) vers `to` (case d'atterrissage, couche
- *  comprise), hauteur RÉELLE `metres` (relief). Étape À PARTICIPANTS, patron Contre-sort
- *  (`CounterParticipant.declared`) : UNE rangée par TOMBANT, chacune déclare son choix pré-jet. La PHASE
+ *  comprise), hauteur RÉELLE `metres` (relief). Étape À PARTICIPANTS : UNE rangée par TOMBANT, chacune déclare son choix pré-jet. La PHASE
  *  (`'choix' | 'jet'`) se DÉRIVE de l'état par `phaseDeChute` (`noyau/fallMove.ts`), jamais stockée
  *  ni déduite au site UI (#1117). `initiateurId` = qui a ouvert le geste (le meneur en exploration,
  *  l'actif en combat) : propriétaire de la fenêtre (Confirmer / Annuler). */
@@ -1446,32 +1445,13 @@ export interface PendingCast {
   counterspellRouted?: boolean;
 }
 
-/** DÉCLARATION d'une rangée de Contre-sort : contrer SEUL, s'UNIR au Test Soutenu (LDB 46 l.162), ou
- *  PASSER. Source UNIQUE de la composition de la fenêtre — il n'y a pas d'autre drapeau d'union. */
+/** DÉCLARATION d'un candidat au Contre-sort : contrer SEUL, s'UNIR au Test Soutenu, ou PASSER. LDB 46 l.162 */
 export type CounterDeclaration = 'solo' | 'soutenu' | 'passer';
 
 /** Un candidat au Contre-sort d'une incantation et sa déclaration, absente tant qu'il n'a pas déclaré. LDB 46 l.156,
  *  l.162 */
 export interface DeclarationDeContreSort { id: string; choix?: CounterDeclaration }
 
-/** Un lanceur qui tente le Contre-sort : participant du flux MULTI (son propre jet + influence). */
-export interface CounterParticipant extends RollParticipant {
-  /** Résultat du Test opposé de Langue (Magick) de CE contre-lanceur, ou null = pas encore lancé.
-   *  Rangée UNIE non meneuse : reste `null` — le groupe n'a qu'un jet, celui du meneur (LDB 12 l.189). */
-  result: CounterspellOutcome | null;
-  /** Déclaration de la rangée, `undefined` = pas encore déclarée (PHASE 1 : les jets sont verrouillés
-   *  tant qu'une rangée ne l'a pas fait ; à la dernière déclaration la composition est FIGÉE — ni
-   *  entrée, ni ralliement, ni retrait). Mix libre : chaque rangée choisit pour elle
-   *  (arbitrages utilisateur 2026-08-04 [entériné 2026-08-04], verbatims aux tickets #1042/#1059). */
-  declared?: CounterDeclaration;
-}
-/** Contre-sort (Dissipation, LDB 46 l.156) — flux multi-participants « réaction type défense ». Le
- *  jet d'incantation FIGÉ vit dans `pendingCast` ; ce pending porte les contre-lanceurs — rangée INTERACTIVE pour ceux qu'un siège possède (héros, ennemi sous siège
- *  MJ), rangée TÉMOIN pour les autres. PLUSIEURS peuvent chanter contre la même incantation (#1040,
- *  cf. `jetValider('contreSort')` dans `src/noyau/combatSlice.ts`), qui agrège les issues à l'application.
- *  « Laisser passer » = personne n'a chanté → repli sur le meilleur candidat IA s'il en reste un,
- *  sinon le Sort se résout tel quel. */
-export type PendingCounterspell = MultiPending<CounterParticipant>;
 
 /** Issue du Test d'OPPOSITION d'UNE cible contre l'incantation figée (résist FM/Int ou contact Bagarre). */
 export interface OppositionOutcome {

@@ -52,7 +52,7 @@ function setup(spells: string[], n = 1, magick = true) {
   H.pos = { x: 10, y: 10 };
   H.wounds = blessuresDeBase(99, 99, H);
   banc.setState({
-    battle: { ...b }, pendingCounterspell: null, pendingCastOpposition: null, pendingCast: null, pendingCascade: null,
+    battle: { ...b }, pendingCastOpposition: null, pendingCast: null, pendingCascade: null,
     net: { ...banc.getState().net, ...NET0, gmSeat: 0 } as Jeu['net'],
   });
   return { H: reluDans(banc.getState, H), cibles: cibles.map((c) => reluDans(banc.getState, c)) };
@@ -126,7 +126,7 @@ describe('#1030 — opposition de cible : même politique d’auto-résolution',
    *  y trouve l'étape `jet:'incantation'` réelle. Aucun contre-lanceur en lice (cible sans Langue (Magick)). */
   function frozenOpposedCast(H: Combatant, target: Combatant) {
     banc.setState({
-      pendingCounterspell: null, pendingCastOpposition: null,
+      pendingCastOpposition: null,
       pendingCast: {
         casterId: H.id, targetId: target.id, spellId: 'parole-de-tzeentch', missile: false,
         counterspellRouted: true, // le moment de la Dissipation est passé (aucun candidat)
@@ -229,7 +229,7 @@ describe('#1030 — opposition de cible : même politique d’auto-résolution',
   });
 
   /** PORTÉE DU SLOT — la fenêtre d'opposition ne survit pas à l'incantation qu'elle oppose : elle est
-   *  purgée à l'ouverture d'un combat, comme `pendingCast`/`pendingCounterspell` (`stateFields`).
+   *  purgée à l'ouverture d'un combat, comme `pendingCast` (`stateFields`).
    *  Contrôle de causalité du juge de #1030 (P-B2) : une fenêtre ORPHELINE d'un combat précédent
    *  bloquait, via la garde d'idempotence, l'application d'une incantation NON opposée du suivant. */
   it('e — une fenêtre d’opposition ne SURVIT PAS à son combat (aucun orphelin ne bloque le combat suivant)', () => {
