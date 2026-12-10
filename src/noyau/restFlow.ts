@@ -368,15 +368,15 @@ function symptomOf(meta: CascadeStepMeta | undefined): string | undefined {
 }
 
 /** BANDE d'Exposition des campeurs `camperIds` sous l'Exposition `nuit` de la nuit (`expositionDeLaNuit`), `tests`
- *  vagues. LDB 18 l.326-334 */
+ *  vagues, abrités (`abri` : la Tente, ou l'abri de fortune réussi) ou non. LDB 18 l.326-334 ; LDB 12 l.187-200 ; EDOC 08 l.90 */
 function buildExposureBand(
-  get: Get, camperIds: readonly string[], nuit: ReturnType<typeof expositionDeLaNuit>, tests: number,
+  get: Get, camperIds: readonly string[], nuit: ReturnType<typeof expositionDeLaNuit>, tests: number, abri: boolean,
 ): ReturnType<typeof exposureWaveBand> {
   const { party, catalogue } = get();
   if (!nuit.temperature || tests <= 0) return { bande: [], applique: [] };
   const campeurs = camperIds.flatMap((id) => party.filter((h) => h.id === id));
   return exposureWaveBand(campeurs, {
-    route: 'exposition-nocturne', volet: nuit.temperature.volet, difficulte: nuit.temperature.difficulte, vagues: tests, temperature: nuit.temperature.id,
+    route: 'exposition-nocturne', volet: nuit.temperature.volet, difficulte: nuit.temperature.difficulte, vagues: tests, temperature: nuit.temperature.id, abri,
     stake: stakeRef('nuit', 'exposition-nocturne', undefined, catalogue),
   }, catalogue);
 }
@@ -571,7 +571,7 @@ function construireLesEtapesDeLaNuitReglee(
     if (nuit.tente) log.push(ligneDeTexte(t('rf.tentUp')));
     if (abri) steps.push(abri);
     else {
-      const { bande, applique } = buildExposureBand(get, camperIds, nuit, nuit.tests);
+      const { bande, applique } = buildExposureBand(get, camperIds, nuit, nuit.tests, nuit.tente);
       log.push(...applique);
       steps.push(...bande);
     }
@@ -1125,7 +1125,7 @@ export const TABLES = {
       const sheltered = step.result.success; // LDB 09 l.554
       const camperIds = String(step.meta?.campers ?? '').split(',').filter(Boolean);
       const nuit = expositionDeLaNuit(get);
-      const { bande, applique } = buildExposureBand(get, camperIds, nuit, exposureTestCount(nuit.severite, sheltered, get().catalogue));
+      const { bande, applique } = buildExposureBand(get, camperIds, nuit, exposureTestCount(nuit.severite, sheltered, get().catalogue), sheltered);
       const bandeEnCours = get().pendingCascade?.participants === ctx.steps;
       return {
         applique: [ligneDeTexte(sheltered ? t('rf.shelterOk', { name: nomDe(hero) }) : t('rf.shelterKo')), ...applique],

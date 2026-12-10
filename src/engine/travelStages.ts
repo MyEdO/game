@@ -1,4 +1,4 @@
-import type { CharKey, Difficulty, ModLine } from './types';
+import type { CharKey, ModLine } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import {
   collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDataset,
@@ -86,17 +86,6 @@ export function stageCount(
     return 'ajoute' in effet ? n + Math.floor(valeurSansActeur(effet.ajoute, cat)) : Math.floor(n / effet.divise);
   }, stages);
   return Math.max(1, modifie);
-}
-
-/** EDOC 08 l.90 */
-export function stageExposureDifficulty(weather: Weather, hasCloak: boolean, hasTent: boolean, cat: Catalogue = catalogueDuProcessus()): Difficulty | null {
-  const severity = severiteDExposition(weather, cat);
-  if (severity === 'clement') return null;
-  const missing = (hasCloak ? 0 : 1) + (hasTent ? 0 : 1);
-  if (severity === 'difficile' && missing === 0) return null;
-  if (missing === 2) return 'difficile';
-  if (missing === 1) return 'complexe';
-  return 'intermediaire';
 }
 
 /** Une température (`weather.json › temperatures[]`), commune à la terre et à la mer. */

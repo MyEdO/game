@@ -22,11 +22,22 @@ const maladieDeTest = (champs: { incubation: 'raw' } | { contraction: false }): 
   ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'contractDisease', disease: { id: MALADIE_DE_TEST.id }, ...champs }] } });
 const SUITE_DE_TEST: SuiteDeTest = { kind: 'si', condition: { kind: 'etapeEnSaisonFroide' }, alors: maladieDeTest({ incubation: 'raw' }), sinon: maladieDeTest({ contraction: false }) };
 
+/** L'équipement qui protège des températures de fixture : manteau et abri ; la dispense quand rien ne manque, ou un
+ *  cran par pièce manquante. EDOC 08 l.90 */
+const PIECES_DE_TEST: NonNullable<NonNullable<LivreDeTest['weather.json']>['temperatures'][number]['equipement']>['pieces'] = ['weatherProtection', 'isShelter'];
+
 /** Les températures froides des temps d'une suite (`weather.json › temperatures`), sévérité « difficile » (4 h) et
- *  « extrême » (2 h), à des libellés de fixture, sous l'option « Attraper froid ». LDB 18 l.328 ; EDOC 08 l.90 */
+ *  « extrême » (2 h), à des libellés de fixture, sous l'option « Attraper froid », chacune son équipement qui
+ *  protège. LDB 18 l.328 ; EDOC 08 l.90 */
 export const TEMPERATURES_DE_TEST = [
-  { id: 'froid-de-test', label: 'Froid de test', testEveryHours: 4, difficulty: 'intermediaire', exposure: 'froid', gatedByRule: { id: 'voyage-attraper-froid' }, consequence: SUITE_DE_TEST, source: { book: 'livre-meteo-de-test', page: 1 } },
-  { id: 'grand-froid-de-test', label: 'Grand froid de test', testEveryHours: 2, difficulty: 'intermediaire', exposure: 'froid', gatedByRule: { id: 'voyage-attraper-froid' }, consequence: SUITE_DE_TEST, source: { book: 'livre-meteo-de-test', page: 1 } },
+  {
+    id: 'froid-de-test', label: 'Froid de test', testEveryHours: 4, difficulty: 'intermediaire', exposure: 'froid', gatedByRule: { id: 'voyage-attraper-froid' }, consequence: SUITE_DE_TEST,
+    equipement: { pieces: PIECES_DE_TEST, dispenseSiComplet: true, cransParPieceManquante: 0 }, source: { book: 'livre-meteo-de-test', page: 1 },
+  },
+  {
+    id: 'grand-froid-de-test', label: 'Grand froid de test', testEveryHours: 2, difficulty: 'intermediaire', exposure: 'froid', gatedByRule: { id: 'voyage-attraper-froid' }, consequence: SUITE_DE_TEST,
+    equipement: { pieces: PIECES_DE_TEST, dispenseSiComplet: false, cransParPieceManquante: 1 }, source: { book: 'livre-meteo-de-test', page: 1 },
+  },
 ] as const satisfies NonNullable<LivreDeTest['weather.json']>['temperatures'];
 const FROID = { id: idDeFixture('temperature', TEMPERATURES_DE_TEST[0].id) };
 const GRAND_FROID = { id: idDeFixture('temperature', TEMPERATURES_DE_TEST[1].id) };

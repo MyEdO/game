@@ -1,7 +1,8 @@
 /**
  * Un Test d'Exposition, quelle que soit sa route : la nuit lit volet et Difficulté de la température du temps du lieu,
- * le rang d'un échec se lit des effets d'Exposition persistés du héros, la protection magique dispense du Test et le
- * manteau manquant est la même ligne nommée. LDB 18 l.326-334 ; LDB 65 l.44
+ * le rang d'un échec se lit des effets d'Exposition persistés du héros, la protection magique dispense du Test, le
+ * manteau manquant est la même ligne nommée, et l'équipement qui protège d'une température se lit sur son entrée.
+ * LDB 18 l.326-334 ; LDB 65 l.44 ; EDOC 08 l.90, l.92
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -26,6 +27,9 @@ import { catalogueSousLesTempsDeTest, MALADIE_DE_TEST } from './meteoDuLieu.test
 import { stacks } from '../engine/conditions';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import type { CascadeStep } from './pendings';
+import { buildExposureSteps, type StageContext } from './travelPostes';
+import { openSequence } from './rollSeam';
+import type { Weather } from '../engine/travelStages';
 
 let banc: Banc;
 const get = () => banc.getState();
@@ -300,5 +304,93 @@ describe('le manteau manquant : la même ligne nommée sur chaque route', () => 
     const scene = p.participants[p.cursor];
     expect(sansManteau(nocturne)).toHaveLength(1);
     expect(sansManteau(scene)).toEqual(sansManteau(nocturne));
+  });
+});
+
+/** Un objet porté qui donne la capacité `capacite` : un manteau (`weatherProtection`) ou une tente (`isShelter`). */
+const objet = (uid: string, capacite: 'weatherProtection' | 'isShelter') =>
+  ({ uid, trappingId: idDeFixture('trapping', uid), label: uid, kind: 'misc', qualities: [], equipped: true, enc: 1, capabilities: { [capacite]: true } }) as never;
+const manteau = (uid: string) => objet(`manteau-${uid}`, 'weatherProtection');
+const tente = objet('tente-de-test', 'isShelter');
+const equipe = (id: string, items: never[]): Combatant => ({ ...heros(id), items });
+
+/** L'Étape de rang `index` sous le temps `temps`, à la saison `season`, que tiennent les héros du groupe. */
+const etapeSous = (temps: Weather, index = 0, season: StageContext['season'] = 'ete'): StageContext =>
+  ({ index, weather: temps, season, livingIds: get().party.map((h) => h.id), results: [], relevesDuCamp: [] });
+
+/** La fin de l'Étape `stage` : le Test d'Exposition qu'elle monte, joué dans une séquence, chaque rangée au d100 `d100`.
+ *  Rend la bande montée. EDOC 08 l.90 */
+function finDEtape(stage: StageContext, d100: number): CascadeStep[] {
+  const { bande, applique } = buildExposureSteps(get(), stage);
+  if (applique.length) get().ecrireAuJournal(applique);
+  banc.setState({ pendingCascade: null });
+  if (bande.length) openSequence(get, banc.setState, { title: fixtureText('Fin d’Étape'), icon: 'repos/froid', purpose: 'test', steps: bande });
+  draineEtapes(get, 20, (_etape, rangee) => (rangee ? d100 : undefined));
+  return bande;
+}
+
+/** Les rangées de la bande, porteur et Difficulté. */
+const rangees = (bande: CascadeStep[]) => bande.flatMap((b) => b.participants!.map((r) => [r.id, r.difficulty]));
+
+describe('l’équipement qui protège d’une température, en donnée de son entrée, lu par la fabrique héros par héros. EDOC 08 l.90 ; LDB 65 l.44', () => {
+  beforeEach(() => { banc.recomposer(catalogueSousLesTempsDeTest(get().catalogue)); reglerLaPartie('voyage-attraper-froid', true); });
+  afterEach(() => retablirLaPartie('voyage-attraper-froid'));
+
+  it('sous la Pluie, le héros sans manteau, le groupe sous tente : Test à la Difficulté nue, sans ligne « Sans manteau »', () => {
+    banc.setState({ party: [equipe('a', [tente]), equipe('b', [manteau('b')])] });
+    const bande = finDEtape(etapeSous('pluie'), 1);
+    expect(rangees(bande)).toEqual([['a', 'intermediaire']]);
+    expect(bande[0].participants![0].mods?.filter((m) => m.label === t('exp.noCoatMod')) ?? []).toEqual([]);
+  });
+
+  it('sous la Pluie, manteau et tente : aucun Test', () => {
+    banc.setState({ party: [equipe('a', [tente, manteau('a')])] });
+    expect(finDEtape(etapeSous('pluie'), 1)).toEqual([]);
+  });
+
+  it('sous le Déluge, un cran par pièce manquante, aucune dispense : manteau et tente Intermédiaire, sans tente Complexe, sans rien Difficile', () => {
+    banc.setState({ party: [equipe('a', [tente, manteau('a')]), heros('b')] });
+    expect(rangees(finDEtape(etapeSous('pluie-diluvienne'), 1))).toEqual([['a', 'intermediaire'], ['b', 'complexe']]);
+    banc.setState({ party: [equipe('a', [manteau('a')]), heros('b')] });
+    expect(rangees(finDEtape(etapeSous('pluie-diluvienne'), 1))).toEqual([['a', 'complexe'], ['b', 'difficile']]);
+  });
+
+  it('deux Étapes de Pluie, deux échecs : rang 1, puis rang 2', () => {
+    banc.setState({ party: [heros('a')] });
+    finDEtape(etapeSous('pluie', 0), 100);
+    expect(effetsDe('a', 'froid')).toEqual(FROID_1);
+    finDEtape(etapeSous('pluie', 1), 100);
+    expect(effetsDe('a', 'froid')).toEqual(FROID_2);
+  });
+
+  it('la nuit sous la Pluie lit le même équipement : l’abri de fortune raté, le héros au manteau tente le Test à la Difficulté nue, sans ligne « Sans manteau »', () => {
+    banc.setState({ party: [equipe('a', [manteau('a')]), heros('b')] });
+    const [bande] = nuitDehors('pluie', () => true);
+    expect(bande.participants!.map((r) => [r.id, r.difficulty, r.mods?.some((m) => m.label === t('exp.noCoatMod')) ?? false])).toEqual([['a', 'intermediaire', false], ['b', 'intermediaire', false]]);
+  });
+});
+
+describe('la nuit pendant une Étape lit la saison de l’Étape : la maladie de la suite se contracte sous une Étape froide, pas sous une Étape chaude ni hors Étape. EDOC 08 l.92', () => {
+  afterEach(() => retablirLaPartie('voyage-attraper-froid'));
+  /** Le premier jour de jeu dont la saison du calendrier n'est PAS froide, et une saison du calendrier `froide` ou non. */
+  const jourChaud = () => { let j = 0; while (entreeDe('weather', currentSeason(j * MINUTES_PER_DAY, get().catalogue), get().catalogue)?.froide) j++; return j * MINUTES_PER_DAY + 8 * 60; };
+  const saison = (froide: boolean) => {
+    let j = 0;
+    while (!!entreeDe('weather', currentSeason(j * MINUTES_PER_DAY, get().catalogue), get().catalogue)?.froide !== froide) j++;
+    return currentSeason(j * MINUTES_PER_DAY, get().catalogue);
+  };
+  for (const [nom, plan, maladie] of [
+    ['une Étape froide ouverte, au calendrier d’une saison chaude', () => ({ routeId: 'r', stage: etapeSous('pluie', 0, saison(true)) }), [MALADIE_DE_TEST.id]],
+    ['une Étape chaude ouverte', () => ({ routeId: 'r', stage: etapeSous('pluie', 0, saison(false)) }), []],
+    ['un trajet sans Étape', () => ({ routeId: 'r' }), []],
+    ['aucun trajet', () => null, []],
+  ] as const) it(`${nom} : ${maladie.length ? 'la maladie' : 'aucune maladie'}`, () => {
+    banc.recomposer(catalogueSousLesTempsDeTest(get().catalogue));
+    reglerLaPartie('voyage-attraper-froid', true);
+    banc.setState({ party: [heros('a')] });
+    banc.setState({ gameTime: jourChaud(), travelPlan: plan() as never });
+    nuitDehors('pluie', (n) => n > 0);
+    expect(effetsDe('a', 'froid'), 'prémisse : l’échec s’applique').toEqual(FROID_1);
+    expect((get().party[0].diseases ?? []).map((d) => d.id)).toEqual(maladie);
   });
 });

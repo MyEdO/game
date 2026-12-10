@@ -58,6 +58,7 @@ import { refusDOpDuMonde } from './opsDuMonde';
 import { setCadence } from '../engine/cadence';
 import { setDesFixes, resetDesFixes } from '../engine/fixedDie';
 import { t } from '../i18n';
+import { nomDe } from '../engine/nom';
 import type { Effect, FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { buildWeatherResistanceSteps, buildStageSteps } from './travelPostes';
 import { currentSeason, weatherFromRoll, type Season, type Weather } from '../engine/travelStages';
@@ -330,9 +331,9 @@ describe('GOLDEN — issues figées à graine égale', () => {
     expect(faitsDe(st.journal)).toContainEqual(faitDEtat(h.id, 'extenue'));
   });
 
-  it('Exposition seed 2 : transi → escalade de froid (3 effets exposition-froid, rang 1)', () => {
+  it('Exposition seed 4 : transi → escalade de froid (3 effets exposition-froid, rang 1)', () => {
     reglerLaPartie('voyage-attraper-froid', true); allumerLesEtapes();
-    seedBattleRng(2);
+    seedBattleRng(4);
     const h = hero({ travelRole: { activityId: 'recuperer' } });
     setup(map({ km: 12, perilDie: 0 }), [h]);
     get().partirEnVoyage('r1', 'pied');
@@ -341,7 +342,7 @@ describe('GOLDEN — issues figées à graine égale', () => {
     const eff = (st.party[0].activeEffects ?? []).map((e) => e.effectId);
     expect(eff.filter((e) => e === 'exposition-froid').length).toBe(3); // rang 1 : −10 CT/Ag/Dex
     // Le jet est DÉJÀ affiché par la rangée de l'étape (CascadeModal) — pas de re-print (#295 Lot 5).
-    expect(st.journal.map((e) => texteDe(e)).join('\n')).toContain("Exposition de fin d'Étape (Pluie) : transi par le froid.");
+    expect(st.journal.map((e) => texteDe(e))).toContain(t('exp.shivers', { name: nomDe(st.party[0]) }));
   });
 
   it('Péripétie seed 2 : Test de Survie réussi → pas de retard', () => {
@@ -1740,9 +1741,7 @@ describe('Rencontre « Temps libre » : une Activité de voyage supplémentaire 
         ['etapePosteEnBande', [['a', 'plein-air'], ['c', 'approvisionnement']], null],
         ['etapeBilanSupplementaire', null, null],
         ['etapeFinDEtape', null, null],
-        ['etapeExposition', 'a', null],
-        ['etapeExposition', 'b', null],
-        ['etapeExposition', 'c', null],
+        ['etapeExposition', [['a', ''], ['b', ''], ['c', '']], null],
       ]);
       expect(jouees.filter((j) => j.kind === 'rencontreDeVoyage'), `une seule Rencontre à l’Étape (${nom}) ; EDOC 09 l.5`).toHaveLength(1);
       expect(positionDuGroupe(get())?.lieu, `le trajet arrive (${nom})`).toBe('pb');
@@ -1787,7 +1786,7 @@ describe('Rencontre « Temps libre » : une Activité de voyage supplémentaire 
       ], { cadence: 'jourParJour' }, true, 12);
       jouer(finDuJour, choisir({ a: choix, b: 'renoncer' }), poser({}));
       expect(jouees.some((j) => j.kind === 'etapeFinDEtape'), 'prémisse : la fin d’Étape est jouée').toBe(true);
-      expect(jouees.filter((j) => j.kind === 'etapeExposition').map((j) => j.actorId), 'un Plein air supplémentaire réussi dispense le groupe').toEqual(attendues);
+      expect(jouees.filter((j) => j.kind === 'etapeExposition').flatMap((j) => j.rangees?.map(([id]) => id) ?? []), 'un Plein air supplémentaire réussi dispense le groupe').toEqual(attendues);
     });
 
     it('la chaîne de camp du bilan supplémentaire s’ouvre au camp neuf : le camp de la première bande ne se rejoue pas', () => {
@@ -2330,9 +2329,9 @@ describe('Rencontre « Monture en fuite » : chaque volontaire part chercher la 
   const cape = (uid: string): ItemInstance => ({ ...itemFromTrappingById('cape', idsDeTest)!, uid, equipped: true });
   const tente = (uid: string): ItemInstance => ({ ...itemFromTrappingById('tente', idsDeTest)!, uid });
   type Applier = NonNullable<ReturnType<typeof tablesDuJeu>['appliers'][string]>;
-  /** Les étapes appliquées, dans l'ordre : genre, porteur, Difficulté, et à l'instant de l'application la bête marquée en
-   *  fuite et les bêtes détruites. */
-  const jouees: { kind: string; actorId?: string; difficulty?: string; faces?: number; enFuite?: string; detruites: string[] }[] = [];
+  /** Les étapes appliquées, dans l'ordre : genre, porteur, Difficulté de chaque rangée, et à l'instant de l'application la
+   *  bête marquée en fuite et les bêtes détruites. */
+  const jouees: { kind: string; actorId?: string; rangees?: [string, string | undefined][]; faces?: number; enFuite?: string; detruites: string[] }[] = [];
   const GENRES = ['rencontreDeVoyage', 'volontaireDeFlux', 'operationsDuMondeDe', 'etapeExposition', 'etapeFinDEtape'];
   const detruites = () => get().possessions.filter((p) => p.destroyed).map((p) => p.uid);
   const relever = () => {
@@ -2340,7 +2339,8 @@ describe('Rencontre « Monture en fuite » : chaque volontaire part chercher la 
     const jeu = tablesDuJeu().appliers;
     const espion = (kind: string): Applier => (g, s, step, h, sctx) => {
       jouees.push({
-        kind: step.kind, ...(step.actorId ? { actorId: step.actorId } : {}), ...('difficulty' in step && step.difficulty ? { difficulty: step.difficulty } : {}),
+        kind: step.kind, ...(step.actorId ? { actorId: step.actorId } : {}),
+        ...(step.participants ? { rangees: step.participants.map((r): [string, string | undefined] => [r.id, r.difficulty]) } : {}),
         ...(step.de ? { faces: step.de.spec.sides } : {}),
         ...(g().travelPlan?.montureEnFuite ? { enFuite: g().travelPlan!.montureEnFuite!.possessionUid } : {}), detruites: detruites(),
       });
@@ -2379,7 +2379,7 @@ describe('Rencontre « Monture en fuite » : chaque volontaire part chercher la 
   const anna = (p: Partial<Combatant> = {}) => hero({ id: 'a', label: 'Anna', items: [ration('ra')], ...poste('approvisionnement'), ...p });
   const bert = (p: Partial<Combatant> = {}) => hero({ id: 'b', label: 'Bert', items: [ration('rb')], ...poste('approvisionnement'), ...p });
   const extenues = () => get().party.map((h) => [h.id, stacks(h, 'extenue')]);
-  const expositions = () => jouees.filter((j) => j.kind === 'etapeExposition').map((j) => [j.actorId, j.difficulty]);
+  const expositions = () => jouees.filter((j) => j.kind === 'etapeExposition').flatMap((j) => j.rangees ?? []);
 
   beforeEach(() => { reglerLaPartie('voyage-attraper-froid', false); allumerLesEtapes(); });
   afterEach(() => { setCadence('manuel'); retablirLaPartie('voyage-etapes'); retablirLaPartie('voyage-attraper-froid'); });
@@ -2408,10 +2408,10 @@ describe('Rencontre « Monture en fuite » : chaque volontaire part chercher la 
       expect(expositions(), 'Beau temps : aucun Test d’Exposition').toEqual([]);
     });
 
-    it('cape et tente sous la Pluie : un seul Test, celui du chercheur, à la Difficulté sans tente', () => {
+    it('cape et tente sous la Pluie : un seul Test, celui du chercheur, hors de l’abri, à la Difficulté nue de la Pluie ; EDOC 08 l.90', () => {
       reglerLaPartie('voyage-attraper-froid', true);
       jouerLeJour('pluie', [anna({ items: [ration('ra'), cape('ca'), tente('ta')] }), bert({ items: [ration('rb'), cape('cb')] })], [bete('m1', 'a')], ['a'], orders);
-      expect(expositions()).toEqual([['a', 'complexe']]);
+      expect(expositions()).toEqual([['a', 'intermediaire']]);
     });
 
     it('option « Attraper froid » éteinte, l’Exposition encore ouverte : la bête retrouvée n’est pas perdue', () => {
@@ -2448,7 +2448,7 @@ describe('Rencontre « Monture en fuite » : chaque volontaire part chercher la 
       reglerLaPartie('voyage-attraper-froid', option);
       jouerLeJour('pluie', [anna({ items: [ration('ra'), cape('ca'), tente('ta')] }), bert({ items: [ration('rb'), cape('cb')] })], [bete('m1', 'a')], ['a'], { cadence: 'jourParJour' }, rateLExposition);
       const a = garanti(get().party.find((h) => h.id === 'a'), 'a', 'chercheuse');
-      expect(expositions(), 'prémisse : le seul Test est celui de la chercheuse').toEqual([['a', 'complexe']]);
+      expect(expositions(), 'prémisse : le seul Test est celui de la chercheuse').toEqual([['a', 'intermediaire']]);
       expect(entreeDe('weather', garanti(get().travelPlan?.stage, 'a', 'Étape en cours').season, get().catalogue)?.froide, 'prémisse : Étape en saison froide').toBe(true);
       expect((a.activeEffects ?? []).some((e) => e.effectId === 'exposition-froid'), 'l’issue d’Exposition').toBe(true);
       expect((a.diseases ?? []).map((d) => d.id)).toEqual(maladie);

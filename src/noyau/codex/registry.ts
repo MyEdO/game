@@ -32,7 +32,14 @@ import {
 import { estMention, groupeDeSiege, mentionsParNature } from '../../data/schemas/catalogue/objets';
 import { cibleCodex, traitProjectingManeuver } from '../../data/schemas/catalogue/references';
 import type { FoyerDeRegle, SourceRef, SpecsSource } from '../../data/schemas/grammaire/valeurs';
-import { availabilitySchema, harvestDangerSchema, harvestRaritySchema, saisonSchema, symptomSeveritySchema } from '../../data/schemas/grammaire/valeurs';
+import {
+  availabilitySchema,
+  capaciteDObjetSchema,
+  harvestDangerSchema,
+  harvestRaritySchema,
+  saisonSchema,
+  symptomSeveritySchema,
+} from '../../data/schemas/grammaire/valeurs';
 import { file as fichierDisponibilite } from '../../data/schemas/defs/disponibilite';
 import { file as fichierTailles } from '../../data/schemas/defs/sizes';
 import { file as fichierNavigationFluviale } from '../../data/schemas/defs/river-navigation';
@@ -526,6 +533,18 @@ const testDeTemperature = (t: EntreeDuDataset<'weatherTemperatures'>, cat: Catal
   t.difficulty && t.exposure
     ? tr('codex.fiche.testToutesLesH', { testEveryHours: String(t.testEveryHours), v: libelleDeDifficulte(t.difficulty, coeurDeLaPartie(cat)), exposure: libelleDeValeur(temperatureSchema.shape.exposure, t.exposure) })
     : null;
+
+/** L'équipement qui protège d'une température (`equipement`) : ses pièces, la dispense quand rien ne manque, les crans
+ *  par pièce manquante ; `null` sans équipement. EDOC 08 l.90 */
+const equipementDeTemperature = (t: EntreeDuDataset<'weatherTemperatures'>): string | null => {
+  const e = t.equipement;
+  if (!e) return null;
+  const regles = [
+    ...(e.dispenseSiComplet ? [tr('codex.fiche.dispenseSiComplet')] : []),
+    ...(e.cransParPieceManquante ? [tr('codex.fiche.cransParPieceManquante', { steps: e.cransParPieceManquante, v: e.cransParPieceManquante > 1 ? 's' : '' })] : []),
+  ];
+  return tr('codex.fiche.piecesEtRegles', { pieces: e.pieces.map((p) => libelleDeValeur(capaciteDObjetSchema, p)).join(', '), regles: regles.join(' ; ') });
+};
 
 /** Section « Issues par Degrés de Réussite » d'une Activité (bandes `OutcomeBand[]`) : une sous-tête par
  *  bande (issue + fourchette de DR + gate de bataille) puis note verbatim, résolveur, rendu, effets et
@@ -2072,7 +2091,7 @@ const CODEX_SPECS = {
     label: 'codex.fiche.temperatures', group: 'tables',
     build: (_bibliotheque, cat) => collectionDuCatalogue('weatherTemperatures', cat).map((t) => ({
       id: t.id, label: t.label, source: src(t.source, cat),
-      meta: facts(fact(tr('codex.fiche.temperature'), testDeTemperature(t, cat))),
+      meta: facts(fact(tr('codex.fiche.temperature'), testDeTemperature(t, cat)), fact(tr('codex.fiche.equipementQuiProtege'), equipementDeTemperature(t))),
       sections: sections(spellFlowSection(t.consequence, ETATS_DU_CODEX, tr('codex.fiche.consequences'), cat)),
     })),
   },

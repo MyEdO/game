@@ -4276,7 +4276,6 @@ export const fr = {
   'tp.mapDone': "La carte de l'itinéraire est ACHEVÉE ({dr}/{dr} DR).",
   'tp.mapProgress': 'Cartographie : {total}/{target} DR.',
   'tp.mapFailed': 'La carte de l’itinéraire est manquée : la Cartographie repart de zéro.',
-  'tp.exposureLine': "{name} — Exposition de fin d'Étape ({weather}) : transi par le froid.",
 
   // ── #1318 V8c₄ — CORRUPTION (`noyau/corruptionFlow.ts`, `cor.*`, LDB 19 l.70-87 / LDB 17 l.67). La
   // NATURE de la mutation était l'id interpolé (`physique`/`mentale`) : elle passe par ses deux clés.
@@ -6451,6 +6450,10 @@ export const fr = {
   'codex.fiche.precipitations': 'Précipitations',
   'codex.fiche.temperature': 'Température',
   'codex.fiche.testToutesLesH': 'Test toutes les {testEveryHours} h — {v} ({exposure})',
+  'codex.fiche.equipementQuiProtege': 'Équipement qui protège',
+  'codex.fiche.dispenseSiComplet': 'aucun Test si rien ne manque',
+  'codex.fiche.cransParPieceManquante': '{steps} cran{v} plus difficile par pièce manquante',
+  'codex.fiche.piecesEtRegles': '{pieces} — {regles}',
   'codex.fiche.drAuDelaDeM': '{drPenalty} DR au-delà de {beyondM} m',
   'codex.fiche.vents': 'Vents',
   'codex.fiche.monturesProfilsDeVoyage': 'Montures (profils de voyage)',

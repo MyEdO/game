@@ -1515,8 +1515,9 @@ export const TABLES = {
       const plan = garanti(get().travelPlan, step.id, 'trajet en cours');
       const stage = garanti(plan.stage, step.id, 'Étape terrestre en cours');
       const kmFin = Number(garanti(step.meta?.kmFin, step.id, 'km parcourus au soir'));
-      return { insert: [
-        ...(dispenseParLePleinAir(stage) ? [] : buildExposureSteps(get(), stage)),
+      const { bande, applique } = dispenseParLePleinAir(stage) ? { bande: [], applique: [] } : buildExposureSteps(get(), stage);
+      return { applique, insert: [
+        ...bande,
         ...(etapeSuivanteAtteinte(plan, stage.index, kmFin) ? etapeDeMeteo(get, stage.index + 1, kmFin) : []),
       ] };
     },

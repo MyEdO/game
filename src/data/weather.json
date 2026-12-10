@@ -414,6 +414,14 @@
       "testEveryHours": 4,
       "difficulty": "intermediaire",
       "exposure": "froid",
+      "equipement": {
+        "pieces": [
+          "weatherProtection",
+          "isShelter"
+        ],
+        "dispenseSiComplet": true,
+        "cransParPieceManquante": 0
+      },
       "gatedByRule": {
         "id": "voyage-attraper-froid"
       },
@@ -467,6 +475,14 @@
       "testEveryHours": 2,
       "difficulty": "intermediaire",
       "exposure": "froid",
+      "equipement": {
+        "pieces": [
+          "weatherProtection",
+          "isShelter"
+        ],
+        "dispenseSiComplet": false,
+        "cransParPieceManquante": 1
+      },
       "gatedByRule": {
         "id": "voyage-attraper-froid"
       },

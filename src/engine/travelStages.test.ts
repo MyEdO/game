@@ -6,7 +6,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { EPOCH_YEAR, fromDate, MINUTES_PER_DAY } from './clock';
 import {
   currentSeason, weatherFromRoll, weatherRanges, weatherDie,
-  stageCount, stageExposureDifficulty, severiteDExposition, forageYield, type GroupeEnRoute, type Season, type Weather,
+  stageCount, severiteDExposition, forageYield, type GroupeEnRoute, type Season, type Weather,
 } from './travelStages';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { weatherTestMods } from './weatherTestMod';
@@ -257,29 +257,6 @@ describe('severiteDExposition (LDB 18 l.328) — la sévérité se dérive de la
   it('4 h → difficile, 2 h → extrême, sans cadence ou sans température → clément', () => {
     const temps: Weather[] = ['pluie', 'blizzard', 'sec', 'beau'];
     expect(temps.map((w) => severiteDExposition(w, sousLesTemperatures))).toEqual(['difficile', 'extreme', 'clement', 'clement']);
-  });
-});
-
-describe('stageExposureDifficulty (EDOC 8 l.90) — difficulté du Test selon équipement', () => {
-  const diff = (w: Weather, manteau: boolean, tente: boolean) => stageExposureDifficulty(w, manteau, tente, sousLesTemperatures);
-  it('temps clément : aucun Test', () => {
-    expect(diff('beau', false, false)).toBeNull();
-    expect(diff('sec', false, false)).toBeNull();
-  });
-  it('pluie/neige bien équipé (manteau + tente) : aucun Test', () => {
-    expect(diff('pluie', true, true)).toBeNull();
-    expect(diff('neige', true, true)).toBeNull();
-  });
-  it('pluie/neige, un seul manquant → Complexe (-10) ; les deux → Difficile (-20)', () => {
-    expect(diff('pluie', true, false)).toBe('complexe');
-    expect(diff('pluie', false, true)).toBe('complexe');
-    expect(diff('neige', false, false)).toBe('difficile');
-  });
-  it('averse (pluie diluvienne) / blizzard : Test TOUJOURS, même manteau + tente', () => {
-    expect(diff('pluie-diluvienne', true, true)).toBe('intermediaire');
-    expect(diff('blizzard', true, true)).toBe('intermediaire');
-    expect(diff('blizzard', true, false)).toBe('complexe');
-    expect(diff('blizzard', false, false)).toBe('difficile');
   });
 });
 

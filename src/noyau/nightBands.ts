@@ -18,7 +18,7 @@
  *  - vague N → vague N+1 d'Exposition (`nextExposureWave`) : elle suit les délestages de la vague N. LDB 18 l.332
  */
 import type { CascadeStep, BatchParticipant, CascadeRoll } from './pendings';
-import type { EchecSansJet } from '../engine/tests';
+import { easeDifficulty, type EchecSansJet } from '../engine/tests';
 import type { Combatant, Difficulty } from '../engine/types';
 import type { Get, Set } from './flowTypes';
 import type { Id } from '../data/schemas/grammaire/ref';
@@ -41,11 +41,13 @@ import {
 import { type BuiltCascadeStep } from './stepBrand';
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
 import { exposureCoatMods, isWeatherWarded, sealskinDR, type ExposureKind } from '../engine/exposure';
+import { hasCapability } from '../engine/capabilities';
+import { temperatureDef } from '../engine/travelStages';
 import { ligneDeTexte } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { t } from '../i18n';
 import type { StakeRef } from '../data';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { ouvertParSaRegle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { type Applique } from '../engine/faits';
 
 /** Discriminant d'ENTRÉE DE RÈGLE d'une étape de nuit, lu dans son `meta` : la maladie et son symptôme
@@ -244,20 +246,25 @@ export function nextExposureWave(band: CascadeStep): BuiltCascadeStep[] {
 }
 
 /**
- * FABRIQUE UNIQUE du Test d'Exposition, toutes routes : la première vague de la bande `route` des `heros`, au volet
- * et à la Difficulté donnés, `vagues` vagues que `nextExposureWave` déroule ; la `temperature` qui l'impose, quand une
- * température l'impose, passe au `meta` de la bande pour la suite d'un échec (`appliquerLEchecDExposition`). Un héros sous protection magique ne
- * jette pas : sa ligne de journal sort dans `applique`. La bande est re-mintée avec son `meta` de vague (#1262).
- * LDB 18 l.326-334 ; LDB 65 l.44 ; MDG 13 l.185
+ * FABRIQUE UNIQUE du Test d'Exposition, toutes routes : la première vague de la bande `route` des `heros`, à l'adresse
+ * `id` (la route par défaut), au volet et à la Difficulté donnés, `vagues` vagues que `nextExposureWave` déroule ; la
+ * `temperature` qui l'impose, quand une température l'impose, passe au `meta` de la bande pour la suite d'un échec
+ * (`appliquerLEchecDExposition`). L'équipement qui protège de cette température (`equipement`, sous sa règle
+ * optionnelle) fixe, héros par héros, la dispense et la Difficulté, l'abri étant celui que la route fournit (`abri`) ;
+ * sans lui, le froid porte la pénalité sans manteau. Un héros sous protection magique ne jette pas : sa ligne de
+ * journal sort dans `applique`. La bande est re-mintée avec son `meta` de vague (#1262).
+ * LDB 18 l.326-334 ; LDB 65 l.44 ; MDG 13 l.185 ; EDOC 08 l.90
  */
 export function exposureWaveBand(
   heros: readonly Combatant[],
-  { route, volet, difficulte, vagues, stake, pont, temperature }: {
-    route: (typeof EXPOSURE_BAND_KINDS)[number]; volet: ExposureKind; difficulte: Difficulty; vagues: number; stake: StakeRef; pont?: string;
-    temperature?: Id<'temperature'>;
+  { route, id = route, volet, difficulte, vagues, stake, pont, temperature, abri = false }: {
+    route: (typeof EXPOSURE_BAND_KINDS)[number]; id?: string; volet: ExposureKind; difficulte: Difficulty; vagues: number; stake: StakeRef; pont?: string;
+    temperature?: Id<'temperature'>; abri?: boolean;
   },
   cat: Catalogue,
 ): { bande: BuiltCascadeStep[]; applique: Applique } {
+  const def = temperature === undefined ? undefined : temperatureDef(temperature, cat);
+  const equipement = def && ouvertParSaRegle(def, cat) ? def.equipement : undefined;
   const applique: Applique = [];
   const steps: BuiltCascadeStep[] = [];
   for (const h of heros) {
@@ -265,11 +272,13 @@ export function exposureWaveBand(
       applique.push(ligneDeTexte(t('eff.meteoConjuree', { name: nomDe(h), what: t(volet === 'froid' ? 'eff.protectionDuFroid' : 'rf.heat') })));
       continue;
     }
+    const manquantes = equipement?.pieces.filter((piece) => !(piece === 'isShelter' ? abri : hasCapability(h, piece, cat))).length ?? 0;
+    if (equipement?.dispenseSiComplet && !manquantes) continue;
     const st = monoStep({
-      id: `${route}-${h.id}`, kind: route, actor: h, icon: 'repos/froid',
+      id: `${id}-${h.id}`, kind: route, actor: h, icon: 'repos/froid',
       label: stepPrecision(t('step.exposition'), t(volet === 'froid' ? 'step.froid' : 'step.chaleur')),
-      difficulty: difficulte, stake,
-      ligne: { test: { skill: { id: 'resistance' } }, surLaCible: exposureCoatMods(h, volet, cat), pont },
+      difficulty: equipement ? easeDifficulty(difficulte, -manquantes * equipement.cransParPieceManquante) : difficulte, stake,
+      ligne: { test: { skill: { id: 'resistance' } }, surLaCible: equipement ? [] : exposureCoatMods(h, volet, cat), pont },
       meta: { kind: volet },
     }, cat);
     if (st) steps.push(st);

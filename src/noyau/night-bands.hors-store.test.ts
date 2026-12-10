@@ -312,14 +312,14 @@ describe('une bande par MALADIE', () => {
 
 /**
  * Le Test d'Exposition naît d'une seule fabrique, `exposureWaveBand`, quelle que soit sa route : aucun fichier hors d'elle
- * ne monte d'étape d'un genre de bande d'Exposition, et ses routes la nomment par `route:`. LDB 18 l.326-334
+ * ne monte d'étape d'un genre de bande d'Exposition, et ses routes la nomment par `route:`. LDB 18 l.326-334 ; EDOC 08 l.90
  */
 describe('le Test d’Exposition sort d’une seule fabrique, toutes routes', () => {
-  it('les routes de mer, de nuit et d’effet de scène appellent la fabrique, et elle seule monte l’étape', () => {
+  it('les routes de mer, de nuit, d’effet de scène et d’Étape appellent la fabrique, et elle seule monte l’étape', () => {
     const genres = EXPOSURE_BAND_KINDS.join('|');
     const corpus = readCorpus(['src']);
     expect(corpus.filter((f) => new RegExp(`route: '(?:${genres})'`).test(f.text)).map((f) => f.rel))
-      .toEqual(['src/noyau/combatEffects.ts', 'src/noyau/restFlow.ts', 'src/noyau/seaVoyageFlow.ts']);
+      .toEqual(['src/noyau/combatEffects.ts', 'src/noyau/restFlow.ts', 'src/noyau/seaVoyageFlow.ts', 'src/noyau/travelPostes.ts']);
     expect(corpus.filter((f) => new RegExp(`kind: '(?:${genres})'`).test(f.text)).map((f) => f.rel), 'étape d’Exposition montée hors de la fabrique')
       .toEqual([]);
   });
