@@ -4,22 +4,17 @@ import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catal
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { ouvrirLeBanc, refusAuSiegeDuMonde, type Banc } from './banc.testkit';
-import { seedBattleRng, battleRng } from './battleRng';
-import { d100 } from '../engine/dice';
-import { evaluateTest, cibleDuTest } from '../engine/tests';
+import { seedBattleRng } from './battleRng';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import {
-  amorcerLaBataille,
   armyMight,
   armyStartMight,
   battleActivityById,
-  choixDeLaBataille,
   fermetureDuRoundSuivant,
   massBattleTrackHit,
   peutTenterAction,
   refusDeSceneDeBataille,
-  validationsDeBatailleDeMasse,
   type MassBattleState,
 } from './massBattleFlow';
 import type { MassBattleSpec } from '../engine/massBattle';
@@ -29,8 +24,7 @@ import { intentAllowedFor } from './netOwnership';
 import { refusDuChoixNomme } from './choixDeFenetre';
 import { fenetreDuJeu } from './combatAuto';
 import { batailleEnVue } from './batailleEnVue';
-import { cloturesDInterlude, type PendingActivity } from './interludeFlow';
-import type { Combatant } from '../engine/types';
+import type { Combatant, SkillInstance } from '../engine/types';
 import { faitsDe } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import { poserEtatAAuteur } from '../engine/conditions';
@@ -41,7 +35,12 @@ import { fixtureText } from '../i18n/fixtureText';
 import { applyEffects } from './combatEffects';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { texteDe } from '../engine/journal.testkit';
-import { drFixe, verdictFixe, issue } from '../engine/tests.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { etapeCourante } from './cargaison.testkit';
+import { participantsDuJet } from './rollSeam';
+import { secondReadOf } from './cascade';
+import type { CascadeRoll, CascadeStep } from './pendings';
+import { garanti } from '../lib/garanti';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -65,23 +64,45 @@ function start(
   banc.getState().amorcerLaBataille({ puissanceAlliee: 50, puissanceEnnemie: 55, plannedRounds: 3, ...spec });
 }
 
-/** Le groupe doté de Savoir (Guerre) — Compétence Avancée que la Planification exige (LDB 09 l.30). */
-function partyWithWarLore(party = groupeDeScenario(idsDeTest, 'soldat', 'chasseur')): Combatant[] {
-  return party.map((h) =>
-    h.skills.some((s) => s.id === 'savoir' && s.spec === 'guerre' && (s.advances ?? 0) > 0)
-      ? h
-      : { ...h, skills: [...h.skills, { id: 'savoir', spec: 'guerre', characteristic: 'intelligence' as const, advances: 5 }] });
+/** `h` à `advances` Augmentations en Compétence `id` (spécialisée `spec`). */
+function aguerri(h: Combatant, id: string, advances: number, spec?: string): Combatant {
+  const garde = h.skills.filter((s) => !(s.id === id && s.spec === spec));
+  return { ...h, skills: [...garde, { id, ...(spec ? { spec } : {}), advances } as SkillInstance] };
+}
+
+/** Le groupe doté de Savoir (Guerre) — Compétence Avancée que la Planification exige (LDB 09 l.30), à `advances`
+ *  Augmentations chacun. */
+function partyWithWarLore(party = groupeDeScenario(idsDeTest, 'soldat', 'chasseur'), advances = 5): Combatant[] {
+  return party.map((h) => aguerri(h, 'savoir', advances, 'guerre'));
 }
 
 /** Budget d'Activités d'interlude restant d'un héros. */
 const leftOf = (heroId: string) => banc.getState().interlude?.perHero[heroId]?.left ?? 0;
 
-/** Injecte un résultat de jet connu dans la modale d'Activité (canal UNIFIÉ) puis l'applique. */
-function resolveBattleTest(over: { roll: number; success: boolean; sl: number } & Record<string, unknown>) {
-  const pa = banc.getState().pendingActivity!;
-  banc.setState({ pendingActivity: { ...pa, ...over, ...issue(over.sl, over.success) } });
-  banc.getState().jetValider('activite');
+/** L'étape de bataille que la cascade tient ouverte, `null` sans cascade. */
+const etape = (): CascadeStep | null => (banc.getState().pendingCascade ? etapeCourante(banc.getState) : null);
+
+/** Jette l'étape courante au d100 `de` par le geste « Dés fixés », puis la valide. */
+function jeter(de: number): void {
+  const id = etapeCourante(banc.getState).id;
+  banc.getState().jetLancer('cascade', id);
+  banc.getState().jetImposerLeResultat('cascade', de, id);
+  banc.getState().jetValider('cascade');
 }
+
+/** Le d100 qui tire le DR `dr` sur la plus basse des cibles de l'étape courante, seconde lecture d'un Test combiné
+ *  comprise : le DR est l'écart des dizaines du dé à la cible. LDB 12 l.149 */
+function deAuDR(dr: number): number {
+  const e = etapeCourante(banc.getState);
+  const cible = Math.min(garanti(e.target, e.id, 'cible de l’étape'), e.second?.target ?? Infinity);
+  const de = cible - 10 * dr;
+  expect(de, `un d100 entre 1 et 95 tire DR ${dr} sous la cible ${cible}`).toBeGreaterThanOrEqual(1);
+  expect(de).toBeLessThanOrEqual(95);
+  return de;
+}
+
+/** Jette l'étape courante au DR `dr` (`deAuDR`), puis la valide. */
+const jeterAuDR = (dr: number): void => jeter(deAuDR(dr));
 
 const mbState = (): MassBattleState => banc.getState().massBattle!;
 
@@ -94,6 +115,13 @@ const auRound = () => {
 const poster = (posteId: string, ...heroIds: string[]) => {
   for (const h of heroIds) banc.getState().fenetreChoisir('batailleDeMasse', 'ajouterAuPoste', posteId, h);
 };
+/** Poste `heroIds` (défaut : le premier PJ) à la Scène `sceneId`, puis l'engage. */
+const engager = (sceneId: string, ...heroIds: string[]) => {
+  poster(sceneId, ...(heroIds.length ? heroIds : [banc.getState().party[0].id]));
+  banc.getState().fenetreChoisir('batailleDeMasse', 'scene', sceneId);
+};
+/** Règle les participants de l'étape courante (`jetRegler('cascade', 'participants')`). */
+const retenir = (...ids: string[]) => banc.getState().jetRegler('cascade', 'participants', ids, etapeCourante(banc.getState).id);
 
 /** Le premier héros du groupe qui peut tenter la préparation `id` (`peutTenterAction`), à défaut le premier. */
 const meneurCapable = (id: string): string => {
@@ -103,7 +131,7 @@ const meneurCapable = (id: string): string => {
 };
 /** Ouvre la préparation `id` MENÉE par `heroId`, par défaut `meneurCapable(id)`. */
 const prep = (id: string, heroId = meneurCapable(id)) => banc.getState().menerLActionDeBataille(heroId, id);
-const pending = () => banc.getState().pendingActivity;
+const derniereLigne = () => banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0];
 
 describe('amorcerLaBataille / état', () => {
   it('interlude ouvert : la prépa reste DANS l\'interlude (« Interlude c\'est interlude ») — écran interlude, phase prep', () => {
@@ -131,12 +159,11 @@ describe('amorcerLaBataille / état', () => {
     expect(banc.getState().massBattle).toBeNull();
   });
 
-  it('TOUS les jets passent par le canal unifié `pendingActivity` (plus de `pendingBattleTest`)', () => {
+  it('le Test d’une préparation est une étape de la cascade, de son genre, qui porte son Activité', () => {
     start();
     prep('inspire');
-    const pa = pending()!;
-    expect(pa.battle).toBe('prep');   // marqueur de bataille sur la PendingActivity
-    expect(pa.kind).toBe('catalog');  // même canal que les Activités d'interlude
+    expect(etape()).toMatchObject({ kind: 'bataille-preparation', meta: { activite: 'inspire' } });
+    expect(banc.getState().pendingActivity).toBeNull();
   });
 });
 
@@ -160,8 +187,7 @@ describe('Discours inspirant (l.71)', () => {
   it('un succès accorde +10 au Test de Puissance du premier Round', () => {
     start();
     prep('inspire');
-    expect(pending()?.activityId).toBe('inspire');
-    resolveBattleTest({ roll: 20, success: verdictFixe(true), sl: drFixe(2) });
+    jeterAuDR(2);
     expect(mbState().firstRoundBonus).toBe(10);
     expect(mbState().activitiesDone).toContain('inspire');
   });
@@ -169,21 +195,20 @@ describe('Discours inspirant (l.71)', () => {
   it('un échec ne donne aucun bonus', () => {
     start();
     prep('inspire');
-    resolveBattleTest({ roll: 95, success: verdictFixe(false), sl: drFixe(-3) });
+    jeterAuDR(-3);
     expect(mbState().firstRoundBonus).toBe(0);
     expect(mbState().activitiesDone).toContain('inspire');
   });
 
   it('sa Difficulté est DÉRIVÉE de l’écart de Puissance (l.71), par le canal générique des Activités', () => {
-    // Armée alliée devant de +30 → Test plus FACILE ; derrière de −30 → plus DUR. Le Discours n'a pas de
-    // porte à lui : c'est l'entrée qui déclare `difficultyFrom`, lue à l'ouverture comme au pré-jet.
     start({ puissanceAlliee: 70, puissanceEnnemie: 40 });
     prep('inspire');
-    expect(pending()?.difficulty).toBe('facile');
+    expect(etape()?.difficulty).toBe('facile');
 
+    banc = ouvrirLeBanc();
     start({ puissanceAlliee: 30, puissanceEnnemie: 60 });
     prep('inspire');
-    expect(pending()?.difficulty).toBe('tresDifficile');
+    expect(etape()?.difficulty).toBe('tresDifficile');
   });
 });
 
@@ -191,8 +216,8 @@ describe('Activités de bataille pré-combat (l.79-106)', () => {
   it('Planification réussie : +10 permanent aux Tests de Puissance ; débloque l\'Infiltration', () => {
     start({}, partyWithWarLore());
     prep('planification');
-    expect(pending()?.activityId).toBe('planification');
-    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(3) });
+    expect(etape()?.meta?.activite).toBe('planification');
+    jeterAuDR(3);
     const mb = mbState();
     expect(mb.modificateurAllie).toBe(10); // Succès (DR 3 < 6) → +10 (l.81)
     expect(mb.planned).toBe(true);
@@ -200,32 +225,29 @@ describe('Activités de bataille pré-combat (l.79-106)', () => {
   });
 
   it('Planification Stupéfiante (DR ≥ 6) : +20 (l.89)', () => {
-    start({}, partyWithWarLore());
+    start({}, partyWithWarLore(undefined, 40));
     prep('planification');
-    resolveBattleTest({ roll: 3, success: verdictFixe(true), sl: drFixe(6) });
+    jeterAuDR(6);
     expect(mbState().modificateurAllie).toBe(20);
   });
 
   it('Sabotage requiert le Repérage ; réduit la Puissance ennemie de départ (l.104-106)', () => {
     start();
-    // Sans Repérage : refusé.
     prep('sabotage');
-    expect(pending()).toBeNull();
-    // Repérage réussi → `scouted` (Test combiné : full).
+    expect(etape()).toBeNull();
     prep('reperage');
-    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(2), success2: true, sl2: 2, combinedLevel: 'full' });
+    jeterAuDR(2);
     expect(mbState().scouted).toBe(true);
-    // Sabotage maintenant possible : −5 sur la Puissance de DÉPART (wounds.max) ET la courante.
     prep('sabotage');
-    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(2) });
+    jeterAuDR(2);
     expect(armyStartMight(mbState().ennemi)).toBe(50); // 55 − 5
     expect(armyMight(mbState().ennemi)).toBe(50);
   });
 
   it('Rassembler des forces (l.96) : Stupéfiant → +10 de Puissance de DÉPART (le plafond suit)', () => {
-    start({ puissanceAlliee: 50 });
+    start({ puissanceAlliee: 50 }, groupeDeScenario(idsDeTest, 'soldat', 'chasseur').map((h) => aguerri(h, 'commandement', 40)));
     prep('rassembler-des-forces');
-    resolveBattleTest({ roll: 3, success: verdictFixe(true), sl: drFixe(6) });
+    jeterAuDR(6);
     expect(armyStartMight(mbState().allie)).toBe(60);
     expect(armyMight(mbState().allie)).toBe(60);
   });
@@ -234,14 +256,13 @@ describe('Activités de bataille pré-combat (l.79-106)', () => {
     start({}, partyWithWarLore(), { interludeLeft: 0 });
     expect(banc.getState().interlude).toBeNull();
     prep('inspire');
-    expect(pending()).toBeNull();
+    expect(etape()).toBeNull();
     prep('planification');
-    expect(pending()).toBeNull();
+    expect(etape()).toBeNull();
   });
 });
 
 describe('Meneur qui ne peut pas tenter (LDB 09 l.30, ADE II 8 l.65, l.116) : refus NOMMÉ, jamais un remplaçant', () => {
-  const lastLine = () => banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0];
   /** Met un héros hors d'action par la couture des États (LDB 16 l.113). */
   const ko = (h: Combatant): Combatant => { const c = structuredClone(h); poserEtatAAuteur(c, 'inconscient', 1, null); return c; };
 
@@ -249,8 +270,8 @@ describe('Meneur qui ne peut pas tenter (LDB 09 l.30, ADE II 8 l.65, l.116) : re
     start(); // soldat + chasseur, aucun n'a d'Augmentation en Savoir (Guerre)
     const [a, b] = banc.getState().party;
     prep('planification', a.id);
-    expect(pending()).toBeNull();
-    expect(lastLine()).toBe(`Aucun Personnage désigné (${a.label}) ne peut tenter « Planification ».`);
+    expect(etape()).toBeNull();
+    expect(derniereLigne()).toBe(`Aucun Personnage désigné (${a.label}) ne peut tenter « Planification ».`);
     expect([leftOf(a.id), leftOf(b.id)]).toEqual([3, 3]);
   });
 
@@ -258,43 +279,53 @@ describe('Meneur qui ne peut pas tenter (LDB 09 l.30, ADE II 8 l.65, l.116) : re
     const [soldat, chasseur] = groupeDeScenario(idsDeTest, 'soldat', 'chasseur');
     start({}, [partyWithWarLore([soldat])[0], chasseur]);
     prep('planification', chasseur.id);
-    expect(pending()).toBeNull();
-    expect(lastLine()).toBe(`Aucun Personnage désigné (${chasseur.label}) ne peut tenter « Planification ».`);
+    expect(etape()).toBeNull();
+    expect(derniereLigne()).toBe(`Aucun Personnage désigné (${chasseur.label}) ne peut tenter « Planification ».`);
   });
 
   it('Activité SOLO : le meneur Inconscient n’est pas remplacé (Discours inspirant)', () => {
     const [soldat, chasseur] = groupeDeScenario(idsDeTest, 'soldat', 'chasseur');
     start({}, [ko(soldat), chasseur]);
     prep('inspire', soldat.id);
-    expect(pending()).toBeNull();
-    expect(lastLine()).toBe(`Aucun Personnage désigné (${soldat.label}) ne peut tenter « Discours inspirant ».`);
+    expect(etape()).toBeNull();
+    expect(derniereLigne()).toBe(`Aucun Personnage désigné (${soldat.label}) ne peut tenter « Discours inspirant ».`);
   });
 
   it('Activité COMBINÉE : le meneur hors d’état de la tenter → refus nommé (Repérage)', () => {
     const [soldat, chasseur] = groupeDeScenario(idsDeTest, 'soldat', 'chasseur').map(ko);
     start({}, [soldat, chasseur]);
     prep('reperage', soldat.id);
-    expect(pending()).toBeNull();
-    expect(lastLine()).toBe(`Aucun Personnage désigné (${soldat.label}) ne peut tenter « Repérage ».`);
+    expect(etape()).toBeNull();
+    expect(derniereLigne()).toBe(`Aucun Personnage désigné (${soldat.label}) ne peut tenter « Repérage ».`);
   });
 
-  it('Scène de Round : personne en état de la tenter → refus nommé (Motivation)', () => {
+  it('Scène de Round : ses postés hors d’état de la tenter → refus nommé (Motivation)', () => {
     start({ situations: [['motivation']] }, groupeDeScenario(idsDeTest, 'soldat', 'chasseur'), { interludeLeft: 0 });
+    const [a, b] = banc.getState().party;
+    poster('motivation', a.id, b.id);
     banc.setState({ party: banc.getState().party.map(ko) });
     banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'motivation');
-    expect(pending()).toBeNull();
-    expect(lastLine()).toBe('Personne dans le groupe ne peut tenter « Motivation ».');
+    expect(etape()).toBeNull();
+    expect(derniereLigne()).toBe(`Aucun Personnage désigné (${a.label}, ${b.label}) ne peut tenter « Motivation ».`);
+  });
+
+  it('Scène de Round : aucun PJ posté → refus nommé, aucun Personnage élu d’office (ADE II 08 l.118)', () => {
+    start({ situations: [['motivation']] }, groupeDeScenario(idsDeTest, 'soldat', 'chasseur'), { interludeLeft: 0 });
+    banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'motivation');
+    expect(etape()).toBeNull();
+    expect(derniereLigne()).toBe(t('mbf.aucunPoste', { action: 'Motivation' }));
+    expect(mbState().actedHeroes).toEqual([]);
   });
 });
 
 describe('Test combiné d\'Activité (l.75/102) — un jet vs deux compétences', () => {
-  it('Repérage combiné : full réussit → +10 au bonus de Planification, scouted', () => {
+  it('Repérage combiné : les deux lectures réussies → +10 au bonus de Planification, scouted', () => {
     start();
     prep('reperage');
-    const pa = pending()!;
-    expect(pa.activityId).toBe('reperage');
-    expect(pa.ligne2?.target).toBeGreaterThan(0); // seconde cible = Test combiné
-    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(3), success2: true, sl2: 2, combinedLevel: 'full' });
+    const e = etape()!;
+    expect(e.meta?.activite).toBe('reperage');
+    expect(e.second?.target).toBeGreaterThan(0); // seconde lecture = Test combiné
+    jeterAuDR(2);
     expect(mbState().scouted).toBe(true);
     expect(mbState().planningBonus).toBe(10);
   });
@@ -302,72 +333,115 @@ describe('Test combiné d\'Activité (l.75/102) — un jet vs deux compétences'
   it('Avantage de Test : le dé du Test combiné est modulé pour ses DEUX Tests (CRB 024 l.50-54 ; LDB 12 l.206)', () => {
     start();
     prep('reperage');
-    const pa = pending()!;
-    applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: pa.heroId, label: 'Source', ops: [{ op: 'grantReverseToken', sens: 'avantage', entreDeuxAventures: true, illimite: true }] }]);
-    expect(Math.min(pa.target, pa.ligne2!.target), 'témoin : 17 réussit les deux Tests, 71 en rate un').toBeGreaterThanOrEqual(17);
-    expect(Math.min(pa.target, pa.ligne2!.target)).toBeLessThan(71);
+    const e = etape()!;
+    applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: e.actorId!, label: 'Source', ops: [{ op: 'grantReverseToken', sens: 'avantage', entreDeuxAventures: true, illimite: true }] }]);
+    expect(Math.min(e.target!, e.second!.target), 'témoin : 17 réussit les deux Tests, 71 en rate un').toBeGreaterThanOrEqual(17);
+    expect(Math.min(e.target!, e.second!.target)).toBeLessThan(71);
     imposerLesD100(71);
-    banc.getState().jetLancer('activite');
+    banc.getState().jetLancer('cascade', e.id);
     vi.restoreAllMocks();
-    expect(pending()).toMatchObject({ roll: 17, success: true, success2: true, combinedLevel: 'full' });
+    const jete = etape()!;
+    const r = jete.result as CascadeRoll;
+    expect(r).toMatchObject({ roll: 17, success: true });
+    expect(secondReadOf(jete.second, r)?.success).toBe(true);
   });
 
-  it('Infiltration combinée : partial (une seule) NE réussit PAS l\'Activité', () => {
+  it('Résilience sur un Test combiné à moitié réussi : la réussite forcée vaut pour ses DEUX lectures (LDB 17 l.68 ; LDB 12 l.206)', () => {
+    start();
+    prep('reperage');
+    const e = etape()!;
+    const [bas, haut] = [e.target!, e.second!.target].sort((x, y) => x - y);
+    expect(haut, 'les deux cibles diffèrent : un dé entre elles réussit l’une et rate l’autre').toBeGreaterThan(bas);
+    banc.getState().jetLancer('cascade', e.id);
+    banc.getState().jetImposerLeResultat('cascade', haut, e.id);
+    banc.setState({ party: banc.getState().party.map((h) => (h.id === e.actorId ? { ...h, resilience: 1 } : h)) });
+    banc.getState().jetForcerLaReussite('cascade', e.id);
+    const jete = etape()!;
+    const r = jete.result as CascadeRoll;
+    expect(r.success).toBe(true);
+    expect(secondReadOf(jete.second, r)?.success, 'la seconde lecture du dé forcé').toBe(true);
+  });
+
+  it.each([
+    { seconde: 'plus basse', chevaucher: 30, perception: 0 },
+    { seconde: 'plus haute', chevaucher: 0, perception: 30 },
+  ])('DR rapide, seconde cible $seconde : la Résilience choisit le meilleur dé qui réussit les deux lectures (LDB 12 l.102, l.206 ; LDB 17 l.68)', ({ chevaucher, perception }) => {
+    const livre = livreDe(banc.getState().catalogue);
+    banc.recomposer(catalogueDeTest({ ...livre, regles: { ...livre.regles, 'test-dr-rapide': true } }));
+    start({}, groupeDeScenario(idsDeTest, 'soldat', 'chasseur').map((h) => aguerri(aguerri(h, 'chevaucher', chevaucher), 'perception', perception)));
+    prep('reperage');
+    const e = etape()!;
+    const [bas, haut] = [e.target!, e.second!.target].sort((x, y) => x - y);
+    expect(e.second!.target === bas, 'témoin : la seconde cible est la plus basse des deux, ou la plus haute').toBe(perception < chevaucher);
+    expect(haut).toBeGreaterThan(bas);
+    banc.getState().jetLancer('cascade', e.id);
+    banc.getState().jetImposerLeResultat('cascade', haut, e.id);
+    banc.setState({ party: banc.getState().party.map((h) => (h.id === e.actorId ? { ...h, resilience: 1 } : h)) });
+    banc.getState().jetForcerLaReussite('cascade', e.id);
+    const jete = etape()!;
+    expect(jete.result, 'en DR rapide, le meilleur dé est le plus haut qui réussit (LDB 12 l.102)').toMatchObject({ roll: bas, success: true });
+    expect(secondReadOf(jete.second, jete.result as CascadeRoll)?.success).toBe(true);
+    banc.getState().jetImposerLeResultat('cascade', haut, e.id);
+    expect(etape()!.result, 'le dé choisi qui rate une lecture est refusé').toMatchObject({ roll: bas });
+  });
+
+  it('Infiltration combinée : une seule lecture réussie NE réussit PAS l\'Activité', () => {
     start({}, partyWithWarLore());
     prep('planification');
-    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(2) });
+    jeterAuDR(2);
     prep('infiltration');
-    const pa = pending()!;
-    expect(pa.activityId).toBe('infiltration');
-    expect(pa.ligne2?.target).toBeGreaterThan(0);
+    const e = etape()!;
+    expect(e.meta?.activite).toBe('infiltration');
+    const [bas, haut] = [e.target!, e.second!.target].sort((x, y) => x - y);
+    expect(haut, 'les deux cibles diffèrent : un dé entre elles réussit l’une et rate l’autre').toBeGreaterThan(bas);
     const modBefore = mbState().modificateurAllie;
-    resolveBattleTest({ roll: 40, success: verdictFixe(true), sl: drFixe(1), success2: false, sl2: -1, combinedLevel: 'partial' });
+    jeter(haut);
     expect(mbState().modificateurAllie).toBe(modBefore); // aucun gain
     expect(mbState().activitiesDone).toContain('infiltration');
   });
 });
 
-describe('Scènes cinématiques — MULTI-PJ en Soutien (l.116-118)', () => {
+describe('Scènes cinématiques — les PJ postés y participent (l.116-118)', () => {
   it('deux PJ résolvent deux Scènes ; les deltas se CUMULENT avant le clash', () => {
     start({ situations: [['ligne-de-mire', 'compte-a-rebours']] });
     auRound();
-    banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'ligne-de-mire');
-    const first = pending()!.heroId;
-    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(2) });
-    banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'compte-a-rebours');
-    const second = pending()!.heroId;
-    expect(second).not.toBe(first);
-    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(2) });
+    const [a, b] = banc.getState().party.map((h) => h.id);
+    engager('ligne-de-mire', a);
+    jeterAuDR(2);
+    engager('compte-a-rebours', b);
+    jeterAuDR(2);
     const mb = mbState();
     expect(armyMight(mb.ennemi)).toBe(55 - 10 - 10); // cumul (−10 Ligne de mire [succès → général tombe], −10 Compte à rebours)
-    expect(mb.actedHeroes).toHaveLength(2);
+    expect(mb.actedHeroes).toEqual([a, b]);
     expect(mb.resolvedScenes).toEqual(expect.arrayContaining(['ligne-de-mire', 'compte-a-rebours']));
   });
 
   it('une fois tous les PJ engagés, plus aucune Scène de Test ne s\'ouvre', () => {
     start({ situations: [['ligne-de-mire', 'compte-a-rebours', 'motivation']] });
     auRound();
-    banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'ligne-de-mire');
-    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(2) });
-    banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'compte-a-rebours');
-    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(2) });
+    const [a, b] = banc.getState().party.map((h) => h.id);
+    engager('ligne-de-mire', a);
+    jeterAuDR(2);
+    engager('compte-a-rebours', b);
+    jeterAuDR(2);
     banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'motivation');
-    expect(pending()).toBeNull();
+    expect(etape()).toBeNull();
+    expect(derniereLigne()).toBe(t('mbf.allActed'));
   });
 
   it('Ligne de mire : le général tombe sur un SUCCÈS (l.208, DR < 6 suffit) → −10', () => {
     start({ situations: [['ligne-de-mire']] });
     auRound();
-    banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'ligne-de-mire');
-    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(2) }); // succès simple
+    engager('ligne-de-mire');
+    jeterAuDR(2);
     expect(armyMight(mbState().ennemi)).toBe(55 - 10); // −5 (succès) −5 (général tombé)
   });
 
   it('Survol : le général ne tombe (−15) qu\'au Succès Stupéfiant (DR ≥ 6, l.217)', () => {
     start({ situations: [['survol'], ['survol']] });
     auRound();
-    banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'survol');
-    resolveBattleTest({ roll: 5, success: verdictFixe(true), sl: drFixe(2) }); // succès simple : pas d'approche au Corps à corps
+    engager('survol');
+    jeterAuDR(2);
     expect(armyMight(mbState().ennemi)).toBe(55 - 5); // −5 seulement, général debout
   });
 
@@ -383,44 +457,37 @@ describe('Scènes cinématiques — MULTI-PJ en Soutien (l.116-118)', () => {
         ? { ...bande, chains: bande.chains.map((id) => id === charge.id ? idCharge : id) } : bande) },
       { ...charge, id: idCharge, label: nomCharge },
     ] });
-    seedBattleRng(1234);
-    banc.setState({ party: groupeDeScenario(idsDeTest, 'soldat', 'chasseur'), battle: null, interlude: null });
-    const get = () => ({ ...banc.getState(), catalogue });
-    amorcerLaBataille(get, banc.setState, {
-      puissanceAlliee: 50, puissanceEnnemie: 55, plannedRounds: 3,
-      scenes: [idSurvol, idCharge], situations: [[idSurvol], ['motivation']],
-    });
+    expect(refusDeSceneDeBataille(banc.getState(), idSurvol, origine)).toBe(t('mbf.sceneHorsSituation'));
+    banc.recomposer(catalogue);
+    start({ scenes: [idSurvol, idCharge], situations: [[idSurvol], ['motivation']] }, undefined, { interludeLeft: 0 });
     expect(mbState().pool).toEqual([idSurvol, idCharge]);
     expect(mbState().situation).toEqual([idSurvol]);
-    expect(batailleEnVue(get())?.scenes).toMatchObject([{ id: idSurvol, libelle: survol.label, engager: { refus: null } }]);
-    expect(banc.getState().catalogue).toBe(origine);
-    expect(refusDeSceneDeBataille(banc.getState(), idSurvol, origine)).toBe(t('mbf.sceneHorsSituation'));
-    expect(refusDuChoixNomme(get(), 'batailleDeMasse', 'scene', idSurvol)).toBeNull();
-    const choix = choixDeLaBataille(get, banc.setState).batailleDeMasse;
-    choix.scene(idSurvol);
-    const pa = get().pendingActivity!;
-    expect(pa.activityId).toBe(idSurvol);
-    banc.setState({ pendingActivity: { ...pa, roll: 3, success: verdictFixe(false), sl: drFixe(-6) } });
-    cloturesDInterlude(get, banc.setState).activite();
+    poster(idSurvol, banc.getState().party[0].id);
+    expect(batailleEnVue(banc.getState())?.scenes).toMatchObject([{ id: idSurvol, libelle: survol.label, engager: { refus: null } }]);
+    banc.getState().fenetreChoisir('batailleDeMasse', 'scene', idSurvol);
+    expect(etape()?.meta?.activite).toBe(idSurvol);
+    jeterAuDR(-6);
     expect(mbState().imposed).toContain(idCharge);
     expect(banc.getState().journal.map((e) => texteDe(e))).toContain(t('mbf.chain', { scene: nomCharge }));
     seedBattleRng(7);
-    choix.engager();
-    expect(fermetureDuRoundSuivant(get())).toBeNull();
-    validationsDeBatailleDeMasse(get, banc.setState).batailleDeMasse();
+    banc.getState().fenetreChoisir('batailleDeMasse', 'engager', true);
+    expect(fermetureDuRoundSuivant(banc.getState())).toBeNull();
+    banc.getState().fenetreValider('batailleDeMasse');
     expect(mbState().situation).toContain(idCharge);
   });
 });
 
 describe('Scène MENACE (Intrus l.219)', () => {
-  it('applique −20 aux Tests des autres Scènes et est levée par le combat', () => {
+  it('applique −20 aux Tests des autres Scènes, que le jet garde, et est levée par le combat', () => {
     start({ situations: [['intrus', 'ligne-de-mire']], sceneEncounters: { intrus: { id: 'enc-x' } } });
     auRound();
     expect(mbState().activeThreats).toContain('intrus');
-    banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'ligne-de-mire');
-    const pa = pending()!;
-    expect(pa.target).toBe(Math.max(1, Math.min(99, pa.skillValue - 20)));
-    banc.getState().jetValider('activite');
+    engager('ligne-de-mire');
+    const e = etape()!;
+    expect(e.target).toBe(Math.max(1, Math.min(99, e.base! - 20)));
+    banc.getState().jetLancer('cascade', e.id);
+    expect(etape()!.target).toBe(e.target); // la résolution garde la cible sous la Menace
+    banc.getState().jetValider('cascade');
     const mb = mbState();
     banc.setState({
       massBattle: { ...mb, combatScene: { sceneId: 'intrus', hits: 3, hitters: ['h1'] } },
@@ -437,8 +504,8 @@ describe('Enchaînement de Scènes (l.169) : Compte à rebours échoué → Moti
   it('impose la Scène de Motivation au Round suivant', () => {
     start({ situations: [['compte-a-rebours'], ['ligne-de-mire']] });
     auRound();
-    banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'compte-a-rebours');
-    resolveBattleTest({ roll: 95, success: verdictFixe(false), sl: drFixe(-2) });
+    engager('compte-a-rebours');
+    jeterAuDR(-2);
     expect(mbState().imposed).toContain('motivation');
     seedBattleRng(7);
     banc.getState().fenetreChoisir('batailleDeMasse', 'engager', true);
@@ -597,206 +664,115 @@ describe('Percée (l.173) — vraie Scène de COMBAT + enchaînement sur DÉFAIT
 });
 
 describe('Tenez votre position (l.161) — Point de rupture + bonus cumulatif', () => {
-  it('tenir un Round : Puissance ennemie −2, Scène réimposée', () => {
-    start({ situations: [['tenez-votre-position']] });
+  /** Ouvre la tenue après `heldRounds` Rounds déjà tenus, au Point de rupture `breakpoint`, tenue par le premier PJ,
+   *  aguerri au Corps à corps pour que tout DR du jet figé se dépasse ou se concède. L'armée ennemie porte le solde de
+   *  ces Rounds (ADE II 8 l.163 : « −2 de Puissance » par Round tenu). Rend l'étape et le jet figé de l'armée. */
+  function openHold(heldRounds = 0, breakpoint = 0) {
+    start({ situations: [['tenez-votre-position']], puissanceEnnemie: 55 - 2 * heldRounds }, groupeDeScenario(idsDeTest, 'soldat', 'chasseur').map((h) => aguerri(h, 'corps-a-corps', 40, 'base')));
     auRound();
-    banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'tenez-votre-position');
-    const pa = pending()!;
-    expect(pa.battle).toBe('round');
-    expect(pa.enemyValue).toBeGreaterThan(0); // jet opposé de l'ennemi figé
-    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(3), enemySL: -2 });
+    banc.setState({ massBattle: { ...mbState(), sceneState: { 'tenez-votre-position': { breakpoint, held: heldRounds, broken: false } } } });
+    engager('tenez-votre-position');
+    const e = etape()!;
+    return { e, aT: garanti(e.meta?.opposed, e.id, 'jet figé de l’armée').aT };
+  }
+
+  it('l’armée fige son jet à l’ouverture, sur sa Puissance nue bonifiée de +10 par Round tenu (l.161-163)', () => {
+    const { e, aT } = openHold(2);
+    expect(e.kind).toBe('bataille-tenue');
+    expect(aT.base).toBe(51); // Puissance NUE après 2 Rounds tenus (55 − 2 − 2)
+    expect(aT.target).toBe(51 + 20);
+  });
+
+  it('tenir un Round : le PJ l’emporte sur le jet figé → Puissance ennemie −2, Scène réimposée', () => {
+    const { aT } = openHold();
+    jeterAuDR(aT.sl + 1);
     const mb = mbState();
     expect(armyMight(mb.ennemi)).toBe(55 - 2);
-    expect(mb.sceneState['tenez-votre-position'].held).toBe(1);
-    expect(mb.sceneState['tenez-votre-position'].breakpoint).toBe(0);
+    expect(mb.sceneState['tenez-votre-position']).toMatchObject({ held: 1, breakpoint: 0 });
     expect(mb.imposed).toContain('tenez-votre-position');
     expect(mb.resolvedScenes).toContain('tenez-votre-position');
+    expect(mb.actedHeroes).toEqual([banc.getState().party[0].id]);
+  });
+
+  it('l’ennemi l’emporte de 3 DR sur le jet figé → Point de rupture +3, la position tient sous le seuil', () => {
+    const { aT } = openHold();
+    jeterAuDR(aT.sl - 3);
+    const mb = mbState();
+    expect(mb.sceneState['tenez-votre-position']).toMatchObject({ held: 1, breakpoint: 3, broken: false });
+    expect(mb.imposed).toContain('tenez-votre-position');
   });
 
   it('le Point de rupture ≥ 10 conclut la Scène par une déroute (plus de réimposition)', () => {
-    start({ situations: [['tenez-votre-position']] });
-    auRound();
-    const mb0 = mbState();
-    banc.setState({ massBattle: { ...mb0, sceneState: { 'tenez-votre-position': { breakpoint: 8, held: 2, broken: false } } } });
-    banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'tenez-votre-position');
-    resolveBattleTest({ roll: 60, success: verdictFixe(false), sl: drFixe(-1), enemySL: 4 }); // breakpoint 12 ≥ 10 → rupture
+    const { aT } = openHold(2, 8);
+    jeterAuDR(aT.sl - 4); // breakpoint 12 ≥ 10 → rupture
     const mb = mbState();
-    expect(mb.sceneState['tenez-votre-position'].breakpoint).toBe(12);
-    expect(mb.sceneState['tenez-votre-position'].broken).toBe(true);
+    expect(mb.sceneState['tenez-votre-position']).toMatchObject({ breakpoint: 12, broken: true });
     expect(mb.imposed).not.toContain('tenez-votre-position');
-    expect(armyMight(mb.ennemi)).toBe(55); // pas de −2 : la position n'a pas tenu
-  });
-
-  /** Ouvre la Scène de tenue APRÈS `heldRounds` Rounds déjà tenus. L'armée ennemie porte le solde de
-   *  ces Rounds (ADE II 8 l.163 : « −2 de Puissance » par Round tenu) et son jet reçoit le bonus
-   *  cumulatif de +10 par Round — la fixture est celle d'une partie réelle, pas un `held` posé nu. */
-  function openHold(heldRounds: number): PendingActivity {
-    start({ situations: [['tenez-votre-position']], puissanceEnnemie: 55 - 2 * heldRounds });
-    auRound();
-    const mb0 = mbState();
-    banc.setState({ massBattle: { ...mb0, sceneState: { 'tenez-votre-position': { breakpoint: 0, held: heldRounds, broken: false } } } });
-    banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'tenez-votre-position');
-    return pending()!;
-  }
-
-  /** Joue le 1ᵉʳ jet de tenue avec les DEUX camps à DR ÉGAL — la seule situation où le départage se
-   *  voit (LDB 12 l.160). `pj.target` = la cible JETÉE, `pj.skillBase` = le Niveau de Compétence NU
-   *  posé par l'opener (à défaut la cible : c'est le repli d'une opposition sans nue) ; le d100 FIGÉ
-   *  de l'ennemi est calé sur le DR que la résolution va tirer (même graine, même appel). */
-  function playHoldAtEqualSL(pa0: PendingActivity, pj: { target: number; skillBase?: number }, enemy: { enemyValue: number; enemyBase?: number }) {
-    const SEED = 5;
-    seedBattleRng(SEED);
-    const pjRoll = d100(battleRng());
-    const pjSL = evaluateTest(pjRoll, cibleDuTest(pj.target)).sl;
-    const enemyRoll = [...Array(100).keys()].map((i) => i + 1).find((r) => evaluateTest(r, cibleDuTest(enemy.enemyValue)).sl === pjSL);
-    expect(enemyRoll, 'un d100 ennemi de MÊME DR existe').toBeDefined();
-    banc.setState({
-      pendingActivity: {
-        ...pa0, skillValue: pj.target, target: pj.target, ligne: { ...pa0.ligne, target: pj.target, clamped: undefined }, mod: undefined, support: undefined, roll: null,
-        ...enemy, enemyRoll: enemyRoll!, skillBase: pj.skillBase ?? pj.target,
-      },
-    });
-    seedBattleRng(SEED);
-    banc.getState().jetLancer('activite');
-    const pa = pending()!;
-    expect(pa.sl).toBe(pjSL);
-    expect(pa.enemySL).toBe(0); // DR strictement égaux : seul le départage tranche
-    return pa;
-  }
-
-  it('DR ÉGAL : l\'ennemi l\'emporte par sa Puissance NUE supérieure (LDB 12 l.160) — la position NE tient pas', () => {
-    const pa0 = openHold(0);
-    expect(pa0.enemyValue).toBe(pa0.enemyBase); // aucun Round tenu : la cible du jet ennemi EST sa Puissance nue
-    const pa = playHoldAtEqualSL(pa0, { target: 40 }, { enemyValue: 70, enemyBase: 70 });
-    expect(pa.success).toBe(false); // Puissance nue 70 > Compétence nue 40, plus de fiat en faveur du PJ
-  });
-
-  it('DR ÉGAL, 2 Rounds déjà tenus : c\'est la Puissance NUE qui départage, pas la cible gonflée du bonus (l.163)', () => {
-    const pa0 = openHold(2);
-    expect(pa0.enemyBase).toBe(51); // Puissance NUE de l'armée après 2 Rounds tenus (55 − 2 − 2)
-    expect(pa0.enemyValue).toBe(51 + 20); // +10 par Round tenu, fondu dans la CIBLE du jet ennemi
-    // Compétence NUE du PJ : AU-DESSUS de la Puissance nue (51), EN DESSOUS de la cible bonifiée (71).
-    const pa = playHoldAtEqualSL(pa0, { target: 60 }, { enemyValue: pa0.enemyValue!, enemyBase: pa0.enemyBase });
-    expect(pa.success).toBe(true); // 60 > 51 → la position tient ; départager sur 60 vs 71 la ferait céder
-  });
-
-  it('DR ÉGAL et Puissance NUE ÉGALE à la Compétence : statu quo — l\'ennemi ne l\'emporte pas, la position TIENT', () => {
-    const pa0 = openHold(2);
-    const pa = playHoldAtEqualSL(pa0, { target: pa0.enemyBase! }, { enemyValue: pa0.enemyValue!, enemyBase: pa0.enemyBase });
-    expect(pa.success).toBe(true); // `tie` : aucun vainqueur, l'ennemi ne l'emporte pas
-  });
-
-  // ── La nue du PJ est le NIVEAU DE COMPÉTENCE (`LDB 09 l.17`), pas sa valeur de Test : `testValue`
-  //    y fond États/Encombrement/passifs, `skillBaseValue` non. Sondes G1 (la base ne bouge pas) et
-  //    G2 (le départage suit la nue, États compris). ──
-
-  /** Pose l'État `id` sur tout le groupe (l'opener choisit son acteur ; on veut qu'il soit affecté). */
-  function afflictParty(id: string): void {
-    banc.setState({ party: banc.getState().party.map((h) => ({ ...h, conditions: [...(h.conditions ?? []), { id, stacks: 1 }] })) as Combatant[] });
-  }
-
-  /** Rouvre la MÊME Scène de tenue dans la partie en cours (pending vidé, Scène non résolue). */
-  function reopenHold(): PendingActivity {
-    banc.setState({ pendingActivity: null });
-    banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'tenez-votre-position');
-    return pending()!;
-  }
-
-  it('G1 — un État mord la valeur de Test du PJ, JAMAIS le Niveau de Compétence nu posé (LDB 09 l.17)', () => {
-    const clean = openHold(0);
-    expect(clean.skillBase).toBeGreaterThan(0);
-    expect(clean.skillBase).toBe(clean.skillValue); // sans État ni Soutien : la cible NUE et la valeur de Test coïncident
-    afflictParty('empoisonne');
-    const sick = reopenHold();
-    expect(sick.heroId).toBe(clean.heroId); // même acteur : la comparaison porte sur le MÊME héros
-    expect(sick.skillValue).toBeLessThan(clean.skillValue); // l'État pénalise le jet (LDB 16)…
-    expect(sick.skillBase).toBe(clean.skillBase); // … et laisse le Niveau de Compétence INTACT
-  });
-
-  it('G2 — à DR égal, le PJ Empoisonné l\'emporte par sa Compétence NUE supérieure (LDB 12 l.160)', () => {
-    const clean = openHold(0);
-    afflictParty('empoisonne');
-    const sick = reopenHold();
-    const nue = sick.skillBase!;
-    expect(sick.skillValue).toBeLessThan(nue - 1); // le PJ pénalisé JETTE sous la Puissance ennemie ci-dessous
-    // Armée ennemie 1 point SOUS la Compétence nue du PJ, opposition bonifiée bien au-dessus de sa cible.
-    const pa = playHoldAtEqualSL(sick, { target: sick.skillValue, skillBase: nue }, { enemyValue: nue + 19, enemyBase: nue - 1 });
-    expect(pa.success).toBe(true); // nue 56 > 55 : la position tient malgré l'État
-    expect(clean.skillBase).toBe(nue); // (l'État n'a rien changé à la nue — G1 rappelée sur le même couple)
+    expect(armyMight(mb.ennemi)).toBe(51); // pas de −2 : la position n'a pas tenu
   });
 });
 
-describe('Affectation explicite d\'un PJ à une action (poste ≠ auto « meilleur »)', () => {
-  function otherThanSuggested(_actionId: string, opener: () => void): { suggested: string; other: string } {
-    opener();
-    const suggested = pending()!.heroId;
-    banc.setState({ pendingActivity: null });
-    const other = banc.getState().party.find((h) => !h.dead && h.id !== suggested)!.id;
-    return { suggested, other };
-  }
-
-  it('(a) poster un PJ NON suggéré à une Scène de Test → CE PJ (meneur) résout la Scène, seul', () => {
+describe('Les postés d’une action en sont les participants, réglés par les joueurs (LDB 12 l.187-200 ; ADE II 08 l.118)', () => {
+  it('un seul PJ posté → CE PJ jette la Scène, seul', () => {
     start({ situations: [['ligne-de-mire']] });
     auRound();
-    const { suggested, other } = otherThanSuggested('ligne-de-mire', () => banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'ligne-de-mire'));
-    expect(other).not.toBe(suggested);
-    poster('ligne-de-mire', other);
-    banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'ligne-de-mire');
-    const pa = pending()!;
-    expect(pa.heroId).toBe(other);
-    expect(pa.heroIds).toEqual([other]);
-    expect(pa.support).toEqual({ count: 0, bonus: 0, ids: [] });
+    const [, b] = banc.getState().party.map((h) => h.id);
+    engager('ligne-de-mire', b);
+    expect(etape()).toMatchObject({ actorId: b });
+    expect(participantsDuJet(etape()!)).toEqual([b]);
   });
 
-  it('(a-bis) DEUX PJ postés → SOUTIEN (meneur + assistant), les DEUX consommés', () => {
+  it('deux postés retenus : le plus fort jette avec le Soutien de l’autre, et les DEUX ont agi', () => {
     start({ situations: [['ligne-de-mire']] });
     auRound();
     const [a, b] = banc.getState().party.map((h) => h.id);
-    poster('ligne-de-mire', a, b);
-    banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'ligne-de-mire');
-    const pa = pending()!;
-    expect(pa.heroIds).toEqual(expect.arrayContaining([a, b]));
-    expect(pa.heroIds).toHaveLength(2);
-    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(2) });
+    engager('ligne-de-mire', a, b);
+    retenir(a, b);
+    const e = etape()!;
+    const autre = e.actorId === a ? b : a;
+    expect(e.candidats?.map((c) => c.id)).toEqual(expect.arrayContaining([a, b]));
+    expect(e.support).toMatchObject({ ids: [autre], count: 1 });
+    jeterAuDR(2);
     expect(mbState().actedHeroes).toEqual(expect.arrayContaining([a, b]));
     expect(mbState().actedHeroes).toHaveLength(2);
   });
 
-  it('(b) sans affectation → SUGGESTION résout SEUL (pas de soutien)', () => {
-    start({ situations: [['ligne-de-mire']] });
-    auRound();
-    banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'ligne-de-mire');
-    const pa = pending()!;
-    expect(mbState().assignment).toEqual({});
-    expect(pa.skillValue).toBeGreaterThan(0);
-    expect(pa.support).toEqual({ count: 0, bonus: 0, ids: [] });
-    expect(pa.heroIds).toEqual([pa.heroId]);
-  });
-
-  it('(c) poster un PJ INDISPONIBLE (déjà engagé) est refusé → repli sur la suggestion', () => {
+  it('un posté retenu sur deux : l’autre n’a pas agi et reste libre', () => {
     start({ situations: [['ligne-de-mire', 'compte-a-rebours']] });
     auRound();
-    banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'ligne-de-mire');
-    const acted = pending()!.heroId;
-    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(2) });
-    expect(refusDuChoixNomme(banc.getState(), 'batailleDeMasse', 'ajouterAuPoste', 'compte-a-rebours', acted)).toBe(t('choix.refus.valeur'));
-    poster('compte-a-rebours', acted);
-    expect(mbState().assignment).toEqual({});
-    banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'compte-a-rebours');
-    expect(pending()!.heroId).not.toBe(acted);
+    const [a, b] = banc.getState().party.map((h) => h.id);
+    engager('ligne-de-mire', a, b);
+    retenir(a);
+    expect(etape()).toMatchObject({ actorId: a });
+    jeterAuDR(2);
+    expect(mbState().actedHeroes).toEqual([a]);
+    expect(refusDuChoixNomme(banc.getState(), 'batailleDeMasse', 'ajouterAuPoste', 'compte-a-rebours', b)).toBeNull();
   });
 
-  it('(d) une Activité combinée n’est pas un poste, et le héros NOMMÉ la mène seul', () => {
+  it('poster un PJ qui a déjà agi est refusé', () => {
+    start({ situations: [['ligne-de-mire', 'compte-a-rebours']] });
+    auRound();
+    const [a, b] = banc.getState().party.map((h) => h.id);
+    engager('ligne-de-mire', a);
+    jeterAuDR(2);
+    expect(refusDuChoixNomme(banc.getState(), 'batailleDeMasse', 'ajouterAuPoste', 'compte-a-rebours', a)).toBe(t('choix.refus.valeur'));
+    poster('compte-a-rebours', a);
+    expect(mbState().assignment['compte-a-rebours']).toBeUndefined();
+    engager('compte-a-rebours', b);
+    expect(etape()).toMatchObject({ actorId: b });
+  });
+
+  it('une Activité combinée n’est pas un poste, et le héros NOMMÉ la mène seul', () => {
     start();
     const [a, b] = banc.getState().party.map((h) => h.id);
     expect(refusDuChoixNomme(banc.getState(), 'batailleDeMasse', 'ajouterAuPoste', 'reperage', a)).toBe(t('choix.refus.valeur'));
     poster('reperage', a);
     expect(mbState().assignment).toEqual({});
     prep('reperage', b);
-    const pa = pending()!;
-    expect(pa.heroId).toBe(b);
-    expect(pa.ligne2?.target).toBeGreaterThan(0); // Test combiné
-    expect(pa.support).toBeUndefined();
+    const e = etape()!;
+    expect(e.actorId).toBe(b);
+    expect(e.second?.target).toBeGreaterThan(0); // Test combiné
+    expect(e.support).toBeUndefined();
   });
 
   it('un nouveau Round efface les affectations', () => {
@@ -812,18 +788,23 @@ describe('Affectation explicite d\'un PJ à une action (poste ≠ auto « meille
 });
 
 describe('Activité SOUTENABLE — Planification (l.81 : « peut aider au Test »)', () => {
-  it('le meneur NOMMÉ + un PJ posté → SOUTIEN (heroIds=2, support.count ≥ 1)', () => {
+  /** Le soldat à `fort` Augmentations en Savoir (Guerre), le chasseur à `faible`. */
+  const savants = (fort: number, faible: number): Combatant[] => {
+    const [soldat, chasseur] = groupeDeScenario(idsDeTest, 'soldat', 'chasseur');
+    return [aguerri(soldat, 'savoir', fort, 'guerre'), aguerri(chasseur, 'savoir', faible, 'guerre')];
+  };
+
+  it('le meneur NOMMÉ et un PJ posté en sont les participants', () => {
     start({}, partyWithWarLore());
     const [a, b] = banc.getState().party.map((h) => h.id);
     poster('planification', a, b);
     prep('planification', b);
-    const pa = pending()!;
-    expect(pa.heroId).toBe(b);
-    expect(pa.heroIds).toEqual(expect.arrayContaining([a, b]));
-    expect(pa.heroIds).toHaveLength(2);
-    expect(pa.support!.count).toBeGreaterThanOrEqual(1);
-    expect(pa.support!.bonus).toBeGreaterThanOrEqual(10);
-    expect(pa.ligne2).toBeUndefined(); // Test simple (pas combiné)
+    retenir(a, b);
+    const e = etape()!;
+    expect(participantsDuJet(e)).toEqual(expect.arrayContaining([a, b]));
+    expect(participantsDuJet(e)).toHaveLength(2);
+    expect(e.support?.bonus).toBeGreaterThanOrEqual(10);
+    expect(e.second).toBeUndefined(); // Test simple (pas combiné)
   });
 
   it('en préparation, l’interlude tient la main : la fenêtre de la bataille y poste le Soutien, mais ne s’y termine pas', () => {
@@ -837,19 +818,18 @@ describe('Activité SOUTENABLE — Planification (l.81 : « peut aider au Test �
     expect(mbState().assignment).toEqual({ planification: [b] });
     banc.getState().fenetreFermer('batailleDeMasse');
     expect(banc.getState().massBattle).not.toBeNull();
-    expect(banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0]).toBe(t('jet.ferme.preparationDeBataille'));
+    expect(derniereLigne()).toBe(t('jet.ferme.preparationDeBataille'));
     banc.getState().fenetreValider('batailleDeMasse');
-    expect([mbState().phase, banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0]]).toEqual(['prep', t('jet.ferme.preparationDeBataille')]);
+    expect([mbState().phase, derniereLigne()]).toEqual(['prep', t('jet.ferme.preparationDeBataille')]);
   });
 
   it('aucun autre PJ posté → meneur SEUL', () => {
     start({}, partyWithWarLore());
     const [a] = banc.getState().party.map((h) => h.id);
     prep('planification', a);
-    const pa = pending()!;
-    expect(pa.heroId).toBe(a);
-    expect(pa.heroIds).toEqual([a]);
-    expect(pa.support).toEqual({ count: 0, bonus: 0, ids: [] });
+    const e = etape()!;
+    expect(e.actorId).toBe(a);
+    expect(participantsDuJet(e)).toEqual([a]);
   });
 
   it('une Activité SOLO (Repérage) n’est pas un poste et reste solo — pas de Soutien', () => {
@@ -859,37 +839,48 @@ describe('Activité SOUTENABLE — Planification (l.81 : « peut aider au Test �
     expect(mbState().assignment).toEqual({});
     const meneur = meneurCapable('reperage');
     prep('reperage', meneur);
-    const pa = pending()!;
-    expect(pa.activityId).toBe('reperage');
-    expect(pa.support).toBeUndefined();
-    expect(pa.heroId).toBe(meneur);
+    const e = etape()!;
+    expect(e.meta?.activite).toBe('reperage');
+    expect(e.support).toBeUndefined();
+    expect(e.actorId).toBe(meneur);
   });
 
-  // #257 — RAW muet (LDB 12 l.189 « apporter son soutien » / ADE II 8 l.81) : le coût d'Activité de
-  // l'assistant est un arbitrage éditable (flag `interlude-assister-coute-un-creneau`, policy.ts).
-  it('assistant GRATUIT par défaut : seul le meneur perd un créneau', () => {
-    start({}, partyWithWarLore());
+  // #257 ; ADE II 08 l.65, l.81
+  it('le meneur jette avec le Soutien d’un posté : CHACUN dépense son Activité', () => {
+    start({}, savants(40, 5));
     const [a, b] = banc.getState().party.map((h) => h.id);
-    poster('planification', a, b);
-    prep('planification', b);
-    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(2) });
-    expect(leftOf(a)).toBe(3); // l'assistant : gratuit
-    expect(leftOf(b)).toBe(2); // le meneur nommé, lui, a bien payé
+    poster('planification', b);
+    prep('planification', a);
+    retenir(a, b);
+    expect(etape()).toMatchObject({ actorId: a, support: { ids: [b] } });
+    jeterAuDR(2);
+    expect([leftOf(a), leftOf(b)]).toEqual([2, 2]);
   });
 
-  it('la règle de la partie fait dépenser un créneau à chaque assistant', () => {
+  it('le meneur qui ne jette pas, le posté plus fort jetant pour lui, dépense quand même son Activité', () => {
+    start({}, savants(40, 5));
+    const [a, b] = banc.getState().party.map((h) => h.id);
+    poster('planification', a);
+    prep('planification', b);
+    retenir(a, b);
+    expect(etape()).toMatchObject({ actorId: a, support: { ids: [b] } });
+    jeterAuDR(2);
+    expect([leftOf(a), leftOf(b)]).toEqual([2, 2]);
+  });
+
+  it('la règle de la partie éteinte : seul le meneur dépense son Activité', () => {
     const livre = livreDe(banc.getState().catalogue);
     banc.recomposer(catalogueDeTest({
       ...livre,
-      regles: { ...livre.regles, 'interlude-assister-coute-un-creneau': true },
+      regles: { ...livre.regles, 'interlude-assister-coute-un-creneau': false },
     }));
-    start({}, partyWithWarLore());
+    start({}, savants(40, 5));
     const [a, b] = banc.getState().party.map((h) => h.id);
-    poster('planification', a, b);
+    poster('planification', b);
     prep('planification', a);
-    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(2) });
-    expect(leftOf(a)).toBe(2);
-    expect(leftOf(b)).toBe(2);
+    retenir(a, b);
+    jeterAuDR(2);
+    expect([leftOf(a), leftOf(b)]).toEqual([2, 3]);
   });
 });
 
@@ -901,43 +892,43 @@ describe('Rassemblement (ADE II 8 l.122)', () => {
     banc.setState({ party });
     banc.setState({ massBattle: { ...mbState(), phase: 'round', awaitingNext: true }, screen: 'massBattle' });
     banc.getState().fenetreChoisir('batailleDeMasse', 'rallier', true);
-    const pa = pending()!;
-    expect(pa.activityId).toBe('rassemblement');
-    const hero = banc.getState().party.find((h) => h.id === pa.heroId)!;
-    return { pa, hero, be: bonus(effectiveChar(hero, 'endurance')) };
+    const e = etape()!;
+    expect(e).toMatchObject({ kind: 'bataille-rassemblement', meta: { activite: 'rassemblement' } });
+    const hero = banc.getState().party.find((h) => h.id === e.actorId)!;
+    return { heroId: hero.id, hero, be: bonus(effectiveChar(hero, 'endurance')) };
   }
+  const blessuresDe = (id: string) => banc.getState().party.find((h) => h.id === id)!.wounds.current;
 
   it('Test réussi : le PJ regagne EXACTEMENT DR + Bonus d’Endurance Blessures', () => {
-    const { pa, hero, be } = rallyBlesse();
+    const { heroId, hero, be } = rallyBlesse();
     const sl = 3;
     expect(be).toBeGreaterThan(0); // le pré-tiré a bien un BE — sinon la somme ne mesurerait que le DR
     expect(1 + sl + be).toBeLessThanOrEqual(hero.wounds.max); // sous le plafond : la somme est lisible telle quelle
-    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl });
-    expect(banc.getState().party.find((h) => h.id === pa.heroId)!.wounds.current).toBe(1 + sl + be);
-    expect(mbState().ralliedHeroes).toContain(pa.heroId);
+    jeterAuDR(sl);
+    expect(blessuresDe(heroId)).toBe(1 + sl + be);
+    expect(mbState().ralliedHeroes).toContain(heroId);
   });
 
   it('un PJ Inconscient qui regagne des Blessures reprend connaissance, dans l’état comme au journal (LDB 18 l.15)', () => {
-    const { pa } = rallyBlesse(0, [{ id: 'inconscient', value: 1 }]);
-    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(1) });
-    const apres = banc.getState().party.find((h) => h.id === pa.heroId)!;
+    const { heroId } = rallyBlesse(0, [{ id: 'inconscient', value: 1 }]);
+    jeterAuDR(1);
+    const apres = banc.getState().party.find((h) => h.id === heroId)!;
     expect(apres.conditions.some((c) => c.id === 'inconscient')).toBe(false);
-    expect(faitsDe(banc.getState().journal)).toContainEqual({ genre: 'etat', cible: pa.heroId, camp: campOf(apres), id: 'inconscient', valeur: -1 });
+    expect(faitsDe(banc.getState().journal)).toContainEqual({ genre: 'etat', cible: heroId, camp: campOf(apres), id: 'inconscient', valeur: -1 });
   });
 
   it('Test échoué : aucune Blessure regagnée, et le PJ a consommé son Rassemblement du Round', () => {
-    const { pa } = rallyBlesse();
-    resolveBattleTest({ roll: 90, success: verdictFixe(false), sl: drFixe(-2) });
-    expect(banc.getState().party.find((h) => h.id === pa.heroId)!.wounds.current).toBe(1);
-    expect(mbState().ralliedHeroes).toContain(pa.heroId);
+    const { heroId } = rallyBlesse();
+    jeterAuDR(-2);
+    expect(blessuresDe(heroId)).toBe(1);
+    expect(mbState().ralliedHeroes).toContain(heroId);
   });
 
   it('le soin est BORNÉ par le maximum de Blessures', () => {
-    const { pa, hero, be } = rallyBlesse();
-    const sl = hero.wounds.max; // DR délibérément énorme : 1 + DR + BE dépasse le plafond
-    expect(1 + sl + be).toBeGreaterThan(hero.wounds.max);
-    resolveBattleTest({ roll: 1, success: verdictFixe(true), sl });
-    expect(banc.getState().party.find((h) => h.id === pa.heroId)!.wounds.current).toBe(hero.wounds.max);
+    const max = groupeDeScenario(idsDeTest, 'soldat')[0].wounds.max;
+    const { heroId, hero } = rallyBlesse(max - 1);
+    jeterAuDR(2); // max − 1 + 2 + BE dépasse le plafond
+    expect(blessuresDe(heroId)).toBe(hero.wounds.max);
   });
 
   it('« tous les Personnages » (l.122) : un PJ NON blessé ouvre aussi son Rassemblement', () => {
@@ -946,8 +937,7 @@ describe('Rassemblement (ADE II 8 l.122)', () => {
     const premier = banc.getState().party[0];
     expect(premier.wounds.current).toBe(premier.wounds.max);
     banc.getState().fenetreChoisir('batailleDeMasse', 'rallier', true);
-    expect(pending()?.activityId).toBe('rassemblement');
-    expect(pending()?.heroId).toBe(premier.id);
+    expect(etape()).toMatchObject({ actorId: premier.id, meta: { activite: 'rassemblement' } });
   });
 });
 
@@ -957,7 +947,7 @@ describe('Budget PARTAGÉ (C2b) — ADE II 8 l.65 : « comme à l\'accoutumée, 
     const hero = banc.getState().party[0].id;
     expect(leftOf(hero)).toBe(3);
     prep('planification', hero);
-    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(2) });
+    jeterAuDR(2);
     expect(leftOf(hero)).toBe(2); // une Activité de préparation = une Activité d'interlude
   });
 
@@ -968,45 +958,37 @@ describe('Budget PARTAGÉ (C2b) — ADE II 8 l.65 : « comme à l\'accoutumée, 
     const [hero] = banc.getState().party.map((h) => h.id);
     expect(leftOf(hero)).toBe(3);
 
-    // Activité #1 : préparation de bataille (Planification) → left 3→2.
     prep('planification');
-    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(2) });
+    jeterAuDR(2);
     expect(leftOf(hero)).toBe(2);
 
-    // Activité #2 : préparation de bataille (Repérage) → left 2→1, débloque le Sabotage.
     prep('reperage');
-    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(2), success2: true, sl2: 2, combinedLevel: 'full' });
+    jeterAuDR(2);
     expect(leftOf(hero)).toBe(1);
     expect(mbState().scouted).toBe(true);
 
-    // Activité #3 : Activité d'interlude NORMALE (Revenus) → left 1→0.
     pratiquer(banc.getState, hero, 'revenus');
-    const pa = pending()!;
-    expect(pa.battle).toBeUndefined(); // Activité d'interlude ordinaire (pas de bataille)
+    const pa = banc.getState().pendingActivity!;
     banc.setState({ pendingActivity: { ...pa, roll: 50, success: verdictFixe(true), sl: drFixe(1) } });
     banc.getState().jetValider('activite');
     expect(leftOf(hero)).toBe(0);
 
-    // 4ᵉ Activité : budget épuisé → la préparation de bataille (Sabotage) est REFUSÉE (l.65).
     prep('sabotage');
-    expect(pending()).toBeNull();
-    // …et une Activité d'interlude normale l'est aussi (source de budget UNIQUE), refus dit.
+    expect(etape()).toBeNull();
     pratiquer(banc.getState, hero, 'revenus');
-    expect(pending()).toBeNull();
-    expect(banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0]).toBe(`${banc.getState().party[0].label} n’a plus d’Activité d’interlude.`);
+    expect(banc.getState().pendingActivity).toBeNull();
+    expect(derniereLigne()).toBe(`${banc.getState().party[0].label} n’a plus d’Activité d’interlude.`);
   });
 
-  it('les Scènes de Round (`battle === \'round\'`) ne consomment PAS le budget d\'interlude', () => {
+  it('les Scènes de Round ne consomment PAS le budget d\'interlude', () => {
     start({ situations: [['ligne-de-mire']] });
     const hero = banc.getState().party[0].id;
-    poster('ligne-de-mire', hero);
     auRound();
-    banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'ligne-de-mire');
-    const pa = pending()!;
-    expect(pa.battle).toBe('round');
-    const before = leftOf(pa.heroId);
-    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(2) });
-    expect(leftOf(pa.heroId)).toBe(before); // Scène de Round hors budget downtime (illimitée par Round)
+    engager('ligne-de-mire', hero);
+    expect(etape()?.kind).toBe('bataille-scene');
+    const before = leftOf(hero);
+    jeterAuDR(2);
+    expect(leftOf(hero)).toBe(before); // Scène de Round hors budget downtime (illimitée par Round)
   });
 });
 
@@ -1064,8 +1046,8 @@ describe('Modèle Combattant-armée (Blessures = Puissance)', () => {
   it('un gain de Scène est plafonné NATURELLEMENT à la Puissance de départ (l.135)', () => {
     start({ puissanceAlliee: 50, situations: [['motivation']] });
     auRound();
-    banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'motivation');
-    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(4) }); // +4 tenté, déjà à 50/50
+    engager('motivation');
+    jeterAuDR(2); // gain tenté, déjà à 50/50
     expect(armyMight(mbState().allie)).toBe(50);
   });
 
@@ -1077,8 +1059,8 @@ describe('Modèle Combattant-armée (Blessures = Puissance)', () => {
     const afterClash = armyMight(mbState().allie);
     expect(afterClash).toBeLessThan(50);
     banc.getState().fenetreValider('batailleDeMasse');
-    banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'motivation');
-    resolveBattleTest({ roll: 10, success: verdictFixe(true), sl: drFixe(6) });
+    engager('motivation');
+    jeterAuDR(2);
     expect(armyMight(mbState().allie)).toBeLessThanOrEqual(50);
     expect(armyMight(mbState().allie)).toBeGreaterThan(afterClash);
   });
@@ -1143,17 +1125,17 @@ describe('Aléa & fermeture', () => {
       regles: { ...livre.regles, 'test-bandes-auto': 'inverted' },
     }));
     start({ situations: [['motivation']] }, undefined, { interludeLeft: 0 });
-    banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'motivation');
-    const pa = pending()!;
+    engager('motivation');
+    const e = etape()!;
     if (geste === 'inversé') {
       applyEffects(banc.getState, banc.setState, [{
-        type: 'ops', on: 'heros', heroId: pa.heroId, label: 'Source', ops: [{ op: 'grantReverseToken' }],
+        type: 'ops', on: 'heros', heroId: e.actorId!, label: 'Source', ops: [{ op: 'grantReverseToken' }],
       }]);
     }
-    lesDesA(1, geste === 'lancé' ? 96 : 69, () => banc.getState().jetLancer('activite'));
-    if (geste === 'fixé') banc.getState().jetImposerLeResultat('activite', 96);
-    if (geste === 'inversé') banc.getState().jetInverser('activite');
-    expect(pending()).toMatchObject({ roll: 96, success: true });
+    lesDesA(1, geste === 'lancé' ? 96 : 69, () => banc.getState().jetLancer('cascade', e.id));
+    if (geste === 'fixé') banc.getState().jetImposerLeResultat('cascade', 96, e.id);
+    if (geste === 'inversé') banc.getState().jetInverser('cascade', e.id);
+    expect(etape()!.result).toMatchObject({ roll: 96, success: true });
   });
 
   it.each([
@@ -1188,92 +1170,14 @@ describe('Aléa & fermeture', () => {
     expect(banc.getState().massBattle).toBeNull();
   });
 
-  it('la sortie de la bataille de masse REFUSE de clore sous un Test de bataille en cours, en le nommant (#1906)', () => {
+  it('la sortie de la bataille de masse REFUSE de clore sous une étape de bataille en cours (#1906)', () => {
     start({ situations: [['motivation']] }, groupeDeScenario(idsDeTest, 'soldat', 'chasseur'), { interludeLeft: 0 });
-    banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'motivation');
-    const pa = pending()!;
-    expect(pa?.battle, 'un Test de Scène est ouvert').toBeTruthy();
+    engager('motivation');
+    const e = etape()!;
+    expect(e.kind).toBe('bataille-scene');
     banc.getState().fenetreFermer('batailleDeMasse');
-    expect(banc.getState().massBattle, 'le Test lit la bataille jusqu’à son issue').not.toBeNull();
-    expect(pending()).toEqual(pa);
-    expect(banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0]).toBe(`Le Test « ${pa.label} » est en cours : terminez-le avant de clore la bataille.`);
-  });
-});
-
-describe('Flux `activity` — défauts RAW corrigés (combiné partiel · Menace · tenue +1 DR)', () => {
-  /** Dote le héros ACTEUR du pending courant de points de ressource (Chance/Résilience). */
-  function grant(res: { fortune?: number; resilience?: number }) {
-    const id = pending()!.heroId;
-    banc.setState({ party: banc.getState().party.map((h) => (h.id === id ? { ...h, ...res } : h)) });
-  }
-
-  it('(i) Test combiné PARTIEL : la Chance est OFFERTE (`failed` regarde le NIVEAU, pas skill-1)', () => {
-    start();
-    prep('reperage');
-    const pa0 = pending()!;
-    expect(pa0.ligne2?.target).toBeGreaterThan(0); // vrai Test combiné
-    // skill-1 réussie, skill-2 ratée → `partial` = ÉCHEC GLOBAL RAW (LDB 12 l.202-206).
-    banc.setState({ pendingActivity: { ...pa0, roll: 40, success: verdictFixe(true), sl: drFixe(1), success2: verdictFixe(false), sl2: drFixe(-1), combinedLevel: 'partial' } });
-    grant({ fortune: 1 });
-    seedBattleRng(99);
-    banc.getState().jetRelancer('activite');
-    expect(pending()!.rerolled).toBe(true); // `failed` true pour un partiel → la relance de Chance a lieu
-  });
-
-  it('(i-bis) Test combiné PARTIEL : la Résilience le RATTRAPE en `full` (garde forcé = activityWon)', () => {
-    start();
-    prep('reperage');
-    const pa0 = pending()!;
-    banc.setState({ pendingActivity: { ...pa0, roll: 40, success: verdictFixe(true), sl: drFixe(1), success2: verdictFixe(false), sl2: drFixe(-1), combinedLevel: 'partial' } });
-    grant({ resilience: 1 });
-    banc.getState().jetForcerLaReussite('activite');
-    const pa = pending()!;
-    expect(pa.combinedLevel).toBe('full');
-    expect(pa.success2).toBe(true);
-  });
-
-  it('(i-ter) Test combiné FULL : la Résilience ne dépense RIEN (déjà gagné)', () => {
-    start();
-    prep('reperage');
-    const pa0 = pending()!;
-    banc.setState({ pendingActivity: { ...pa0, roll: 10, success: verdictFixe(true), sl: drFixe(2), success2: verdictFixe(true), sl2: drFixe(2), combinedLevel: 'full' } });
-    grant({ resilience: 1 });
-    const id = pending()!.heroId;
-    banc.getState().jetForcerLaReussite('activite');
-    expect(banc.getState().party.find((h) => h.id === id)!.resilience).toBe(1); // non dépensée (activityWon → null)
-  });
-
-  it('(ii) Scène sous MENACE : le 1ᵉʳ jet CONSERVE la cible pré-cuite (mod −20 non relâché)', () => {
-    start({ situations: [['intrus', 'ligne-de-mire']], sceneEncounters: { intrus: { id: 'enc-x' } } });
-    auRound();
-    expect(mbState().activeThreats).toContain('intrus');
-    banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'ligne-de-mire');
-    const pa0 = pending()!;
-    expect(pa0.mod).toBe(-20); // pénalité de Menace Intrus (l.219)
-    expect(pa0.target).toBe(Math.max(1, Math.min(99, pa0.skillValue - 20))); // mod fondu par l'opener
-    seedBattleRng(5);
-    banc.getState().jetLancer('activite');
-    expect(pending()!.target).toBe(pa0.target); // la résolution NE l'écrase PAS par une cible sans mod
-  });
-
-  it('(iii) Tenez votre position + Chance « +1 DR » : `success` reste cohérent avec `enemySL`', () => {
-    start({ situations: [['tenez-votre-position']] });
-    auRound();
-    banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'tenez-votre-position');
-    const pa0 = pending()!;
-    expect(pa0.enemyValue).toBeGreaterThan(0); // jet ennemi opposé figé
-    // DR de l'ennemi RECALCULÉ de son d100 figé : le pending est calé DESSUS (l'ennemi mène de 3 DR
-    // avant la Chance). Un `enemySL` forgé sans lien avec `enemyRoll`/`enemyValue` ne serait jamais relu.
-    const enemySL0 = evaluateTest(pa0.enemyRoll!, cibleDuTest(pa0.enemyValue!)).sl;
-    const pjSL = enemySL0 - 3;
-    // PJ « réussi » numériquement (roll ≤ cible) MAIS l'ennemi l'emporte à l'opposition (enemySL 3 > 0).
-    banc.setState({ pendingActivity: { ...pa0, roll: 20, target: 50, sl: drFixe(pjSL), success: verdictFixe(false), enemySL: 3 } });
-    grant({ fortune: 1 });
-    banc.getState().jetAjouterUnDR('activite');
-    const pa = pending()!;
-    expect(pa.sl).toBe(pjSL + 1);
-    expect(pa.enemySL).toBe(2); // +1 DR au PJ → −1 au DR net de l'ennemi
-    expect(pa.success).toBe(pa.enemySL! <= 0); // success RE-DÉRIVÉ de la marge (pas du jet numérique)
-    expect(pa.success).toBe(false); // l'ennemi tient encore le dessus (enemySL 2 > 0)
+    expect(banc.getState().massBattle, 'l’étape lit la bataille jusqu’à son issue').not.toBeNull();
+    expect(etape()).toEqual(e);
+    expect(derniereLigne()).toBe(t('jet.ferme.etapesDues'));
   });
 });

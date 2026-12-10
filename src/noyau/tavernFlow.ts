@@ -556,6 +556,7 @@ function combinedSecondRead(game: TavernGame, acteur: Combatant | undefined, dif
   const test = testDeSequence(regles.second);
   return {
     label: testSkillLabel(test, cat) ?? game.label,
+    teste: test,
     base: acteur ? testValue(acteur, test, undefined, cat) : nue,
     ...combinedSecondTarget(regles, acteur, difficulty, nue, cat),
     difficulty,
@@ -1075,7 +1076,13 @@ function tavernRound(get: Get, seq: SequenceState<TavernPayload>, rng: RNG): Seq
   const valeurAdverse = p.ficheAdverseDeLaPartie ? testValue(p.ficheAdverseDeLaPartie, optMien.test, undefined, cat) : p.opponentValue;
   const porteurAdverse = p.ficheAdverseDeLaPartie?.id;
   const cibleAdverse = cibleDuTest(valeurAdverse, difficulteAdverse, avantageAdverse);
-  const rolled = rollTavernTest({ porteur: porteurAdverse ?? null, teste: test }, valeurAdverse, rng, momentumDuCamp(optMien, elanAdverse, cat) ? avecSource(cibleAdverse, 'elanDuCamp') : cibleAdverse);
+  const jetAdverse = { porteur: porteurAdverse ?? null, teste: test };
+  const cibleDuJetAdverse = momentumDuCamp(optMien, elanAdverse, cat) ? avecSource(cibleAdverse, 'elanDuCamp') : cibleAdverse;
+  // Le Test combiné de l'adversaire jette ses deux lectures sur le même dé. NADJ 16 l.90 ; LDB 12 l.206
+  const rolled = rollTavernTest(jetAdverse, valeurAdverse, rng, cibleDuJetAdverse, game.combined && {
+    jet: { ...jetAdverse, teste: testDeSequence(game.combined.second) },
+    cible: cibleDe(combinedSecondTarget(game.combined, p.ficheAdverseDeLaPartie, difficulteAdverse, p.opponentValue, cat)),
+  });
   const surLaCible = avantageSurLaCible(optMien, challenger, cat);
   // TEST COMBINÉ (Cerevis l.90) : la fenêtre annonce SES DEUX cibles — sans quoi le second Test ne se
   // découvrait qu'en le ratant (friction mesurée en recette, #1279 S3).

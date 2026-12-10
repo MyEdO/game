@@ -1120,11 +1120,11 @@
     "type": "reglesOptionnelles",
     "label": "Assister une Entreprise coûte un créneau (maison)",
     "ref": "LDB 12 l.189 / ADE II 8 l.81",
-    "maison": "LDB 23 l.5 et ADE II 8 l.65 bornent le nombre d’Activités. Le Soutien (LDB 12 l.187-200) et la Planification de bataille (ADE II 8 l.81) ne fixent aucun coût d’Activité pour les personnes qui aident.",
+    "maison": "LDB 23 l.5 et ADE II 8 l.65 bornent à trois les Activités auxquelles un Personnage participe ; ADE II 8 l.81 fait de celui qui aide au Test un participant de l’Activité, qui en dépense une comme le meneur.",
     "group": "Activités",
     "kind": "flag",
-    "default": false,
-    "hint": "Lors d’une Entreprise comme la Planification de bataille, seul le meneur dépense une Activité par défaut. Si cette option est activée, chaque personne qui prête son Soutien dépense aussi une de ses trois Activités, s’il lui en reste une."
+    "default": true,
+    "hint": "Lors d’une Entreprise comme la Planification de bataille, le meneur et chaque personne qui participe au jet dépensent une de leurs trois Activités. Si cette option est désactivée, seul le meneur en dépense une."
   },
   {
     "id": "auberge-recueillir-informations-minutes",

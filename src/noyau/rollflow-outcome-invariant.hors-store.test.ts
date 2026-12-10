@@ -457,53 +457,5 @@ describe.each([{ rapide: true, mode: 'rapide' }, { rapide: false, mode: 'standar
         forcee: true, success: verdictFixe(true), target: 40, roll: rapide ? 40 : 1, sl: drFixe(4),
       });
     });
-
-    it('activité combinée : le dé par défaut et le dé choisi donnent les deux DR', () => {
-      const fixture = FIXTURES.activite!.make(false);
-      banc.setState({
-        ...fixture,
-        pendingActivity: {
-          ...fixture.pendingActivity as Record<string, unknown>,
-          target: 58,
-          ligne: { base: 58, mods: [], target: 58, difficulty: 'intermediaire' },
-          ligne2: { base: 36, mods: [], target: 36, difficulty: 'intermediaire' },
-          teste2: TESTE_DE_TEST,
-          success2: false,
-          sl2: -6,
-          combinedLevel: 'fail',
-        },
-      } as never);
-      const resultat = () => banc.getState().pendingActivity;
-      const force = () => banc.getState().jetForcerLaReussite('activite');
-      const choisir = (de: number) => banc.getState().jetImposerLeResultat('activite', de);
-
-      force();
-      expect(resultat()).toMatchObject(rapide
-        ? { roll: 36, sl: drFixe(3), sl2: 3, combinedLevel: 'full' }
-        : { roll: 1, sl: drFixe(5), sl2: 3, combinedLevel: 'full' });
-
-      choisir(45);
-      expect(resultat()).toMatchObject({ roll: rapide ? 36 : 1, combinedLevel: 'full' });
-
-      choisir(26);
-      expect(resultat()).toMatchObject(rapide
-        ? { roll: 26, sl: drFixe(2), sl2: 2, combinedLevel: 'full' }
-        : { roll: 26, sl: drFixe(3), sl2: 1, combinedLevel: 'full' });
-
-      choisir(6);
-      expect(resultat()).toMatchObject(rapide
-        ? { roll: 6, sl: drFixe(1), sl2: 1, combinedLevel: 'full' }
-        : { roll: 6, sl: drFixe(5), sl2: 3, combinedLevel: 'full' });
-
-      choisir(36);
-      expect(resultat()).toMatchObject(rapide
-        ? { roll: 36, sl: drFixe(3), sl2: 3, combinedLevel: 'full' }
-        : { roll: 36, sl: drFixe(2), sl2: 1, combinedLevel: 'full' });
-
-      const livre = livreDe(banc.getState().catalogue);
-      banc.recomposer(catalogueDeTest({ ...livre, regles: { ...livre.regles, 'test-bandes-auto': 'inverted' } }));
-      choisir(3);
-      expect(resultat()).toMatchObject({ roll: 3, sl: -1, sl2: -1 });
-    });
   },
 );

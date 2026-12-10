@@ -881,7 +881,7 @@ const ETAPE_A_LA_MAIN_STOCK: Record<string, number> = {
   'src/data/schemas/defs/spells.ts': 1,
   'src/data/schemas/defs-scenes/effets.ts': 2, // schémas `inflictPsychology` et `exposureNight`
   'src/noyau/upkeep.ts': 1, // DeferredUpkeepTest
-  'src/noyau/interludeFlow.ts': 2, // PendingActivityFields (type) + `target: 0` sentinelle d'ouverture
+  'src/noyau/interludeFlow.ts': 2, // PendingActivity (type) + `target: 0` sentinelle d'ouverture
   // RELAIS d'une ligne DÉJÀ montée par le monteur (rien à recalculer ici) — EXEMPTION AU SITE
   'src/noyau/restFlow.ts': 1, // `deferredUpkeepSteps` : `montee` recopie base/target/mods/clamped de la
   // ligne que `rollStep` a montée AU MOMENT DÛ (`differe`, `upkeep.ts`). Le scanner est TEXTUEL : il ne voit pas
@@ -917,9 +917,7 @@ const sansEnveloppe = (e: ts.Expression): ts.Expression =>
  *  trois niveaux et lui échappe. Comptés au même critère que lui, lu sur l'arbre : une clé `kind` et une
  *  clé `target` écrites `clé: valeur` (directes ou dans un spread conditionnel), ni spread du monteur
  *  (`...rollStep(…)`, `...rollLine(…)`) ni `montee` qui en sort. Une clé que `sansDeclarationsDeMetadonnees` a blanchie n'existe
- *  pas. Limite DÉCLARÉE, commune aux deux passes : une clé abrégée (`{ kind, target }`) n'est pas lue ;
- *  mesurée à un site, `noyau/massBattleFlow.ts` (`pendingDeBataille`), qui relaie la `target` d'une
- *  ligne de `rollLine`. */
+ *  pas. Limite DÉCLARÉE, commune aux deux passes : une clé abrégée (`{ kind, target }`) n'est pas lue. */
 function litterauxProfonds(sf: ts.SourceFile, texte: string, lus: readonly [number, number][]): number {
   const vive = (nom: ts.Node): boolean => texte.slice(nom.getStart(sf), nom.end).trim() !== '';
   const duMonteur = (e: ts.Expression): boolean => {

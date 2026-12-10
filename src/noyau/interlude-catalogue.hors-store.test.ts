@@ -230,9 +230,10 @@ describe('Préparation de bataille', () => {
     const { banc, heroId } = auLieu();
     banc.actions.amorcerLaBataille({ puissanceAlliee: 50, puissanceEnnemie: 55, plannedRounds: 3 });
     banc.actions.menerLActionDeBataille(heroId, 'inspire');
-    expect(banc.getState().pendingActivity?.activityId, 'témoin : le Discours s’ouvre').toBe('inspire');
-    banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 20, success: verdictFixe(true), sl: drFixe(2) } }));
-    banc.actions.jetValider('activite');
+    const etape = banc.getState().pendingCascade?.participants[0];
+    expect(etape?.meta?.activite, 'témoin : le Discours s’ouvre').toBe('inspire');
+    banc.actions.jetLancer('cascade', etape!.id);
+    banc.actions.jetValider('cascade');
     expect(banc.getState().massBattle?.activitiesDone, 'témoin : le Discours est fait').toContain('inspire');
     expect(refuse(banc, () => banc.actions.menerLActionDeBataille(heroId, 'inspire'))).toEqual(['Déjà réalisée cette bataille (Activité non répétable).']);
   });

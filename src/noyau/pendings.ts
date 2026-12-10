@@ -30,7 +30,7 @@ import type { CapDePoussee } from './reglagesDIncantation';
 import type { Dialogue, Scene } from './monde/scene';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import type { GameOp, OpsCtx, OpsCtxGele, PairedSense } from '../engine/ops';
-import type { TestResult, EchecSansJet, JetPose, CibleMesuree, DR, Verdict } from '../engine/tests';
+import type { TestResult, EchecSansJet, JetPose, CibleMesuree, DR, Verdict, CeQueTeste } from '../engine/tests';
 import type { AttackComposition, AttackResult, DefenseMode, JetDePiece, ModLine } from '../engine/combat';
 import type { AttackKind, ManoeuvreComposee } from '../engine/creatureAttacks';
 import type { CriticalResolved, OrigineCritique } from '../engine/critical';
@@ -1662,10 +1662,10 @@ export interface OpposedFreeze {
   attackerId?: string;
   /** Nom de l'attaquant (affichage de la ligne d'opposition) — tout producteur a un adversaire nommé. */
   attackerName: PlayerText;
-  /** CE QUE TESTE l'attaquant, en STRUCTURE (ids de Compétence/Caractéristique) : le libellé de sa
-   *  ligne en est DÉRIVÉ par le rendu (`testSkillLabel`), jamais composé par le flux qui fige le jet —
+  /** CE QUE TESTE l'attaquant, en STRUCTURE (Compétence, Caractéristique, ou Puissance d'une armée) : le libellé
+   *  de sa ligne en est DÉRIVÉ par le rendu (`testSkillLabel`), jamais composé par le flux qui fige le jet —
    *  un flux déclare, le renderer écrit. */
-  test?: SujetDuJet;
+  test?: CeQueTeste;
   /** Libellé AUTHORÉ du côté attaquant, quand aucune structure ne peut le porter : une alternative
    *  écrite en donnée (`FlowTest.opposed.attackerLabel`, « Force/Athlétisme ») ou le nom de la
    *  manœuvre affrontée. Lu en second, quand `test` ne rend rien. */
@@ -2061,6 +2061,8 @@ export type CascadeAggregate = 'best' | 'opposed' | 'summed-dr' | 'tous' | 'none
 export interface CascadeSecondRead extends Omit<CibleMesuree, 'forcee' | 'drDAvantage'> {
   /** Libellé de la seconde lecture — la Compétence/Caractéristique comparée, jamais la situation. */
   label: string;
+  /** Ce que teste la seconde lecture : son jet le nomme (`jeterLEtape`, `TestJete`). */
+  teste: TestDesigne;
   /** Valeur NUE de la seconde lecture (`skillBaseValue`, `LDB 09 l.17`) — même contrat que `base`. */
   base?: number;
   /** Difficulté du Test combiné, telle qu'elle se lit sur la ligne (elle est déjà dans `target`). */

@@ -99,7 +99,6 @@ import {
   devisDeDepot,
   poserDansLeBrouillon,
   optionDEntrainement,
-  refusDActivite,
   refusDeCommande,
   refusDeConfirmerLActivite,
   testDeGain,
@@ -139,7 +138,7 @@ import {
   type CompositionDActivite,
 } from './verdictsDInterlude';
 import { resetInterruptedFavorProgress } from './favorFlow';
-import { confirmBattleActivity, engagerLaBataille, battlePrepEntries } from './massBattleFlow';
+import { engagerLaBataille, battlePrepEntries } from './massBattleFlow';
 import {
   craftTarget, craftSpecOf, metierOf, qualitesDArtisanat, statusIncome, statusIncomeMax, bankWithdrawOutcome, seuilDePerteBancaire, bankPayout,
   activitiesFor, activityById, activityRolls, learnOptionOf, matchOutcomes, activityAvailableAt,
@@ -156,7 +155,7 @@ import { crochetsDeCorruption } from './corruptionFlow';
 import { fireOwnTestFailed } from './triggeredEffects';
 import { applyMiscast } from './combatFlow';
 import { depenserPx, jouerAchatDeProgression } from './partyFlow';
-import type { SupportDetail, TestDesigne } from '../engine/skills';
+import type { TestDesigne } from '../engine/skills';
 import { groupsFor } from '../engine/groups';
 import { buyTalent as engineBuyTalent, buySkillAdvance as engineBuySkillAdvance, buyCharAdvance as engineBuyCharAdvance } from '../engine/advancement';
 import { skillCharacteristicById } from '../engine/character';
@@ -645,26 +644,10 @@ function fixerLaPhaseDInterlude(set: Set, phase: 'achats' | 'activities', perHer
 
 // ── Activités (LDB 23) — flux de jet par modale (fabrique rollFlow) ────────────────────────────
 
-/** Grandeurs d'un Test OPPOSÉ d'Activité — Scène « Tenez votre position » (ADE II 8 l.161-163) —
- *  POSÉES D'UN BLOC à l'ouverture : `enemyValue` = cible du jet ennemi (bonus cumulatif de tenue
- *  l.163 déjà fondu), `enemyRoll` = son d100 FIGÉ, et les DEUX valeurs NUES que `resolveOpposed`
- *  compare à DR égal (LDB 12 l.160) — `enemyBase` (Puissance de l'armée) et `skillBase` (Niveau de
- *  Compétence du PJ, `LDB 09 l.17`, ni États ni Encombrement ni Soutien : la valeur que
- *  `skillBaseValue` calcule, JAMAIS une soustraction faite au site de lecture).
- *  Le TYPE porte le couplage : ces champs ne se posent qu'ENSEMBLE, ou aucun. Les deux nues restent
- *  optionnelles (un pending qui n'en porte pas → repli deux-cibles d'`openValues`).
- *  Forme PLATE parce que ces champs sont SÉRIALISÉS dans le snapshot de partie (`persistance/save.ts`). */
-export type ActivityOppositionOn = { enemyValue: number; enemyRoll: number; enemyBase?: number; skillBase?: number };
-export type ActivityOpposition = ActivityOppositionOn | { enemyValue?: undefined; enemyRoll?: undefined; enemyBase?: undefined; skillBase?: undefined };
-
 /** Jet d'Activité en attente (modale) : Revenus / lancer d'Artisanat (Test étendu) / Apprentissage /
  *  Identification d'artefact (ADE II 4) / Activité du CATALOGUE data-driven (`activities.json` —
  *  Convalescence ADE II, Activités d'Altdorf ACE Annexe I). */
-export type PendingActivity = PendingActivityFields & ActivityOpposition;
-
-/** Champs COMMUNS d'une `PendingActivity`, hors opposition ennemie : ce qu'assemble un producteur
- *  d'Activité d'interlude (jamais opposée). */
-export interface PendingActivityFields extends PendingBase, CibleMesuree, MetaDuPrix {
+export interface PendingActivity extends PendingBase, CibleMesuree, MetaDuPrix {
   heroId: string;
   /** TOUTES les Activités à jet passent par le CATALOGUE data-driven (`activities.json` + `resolver`). */
   kind: 'catalog';
@@ -704,34 +687,9 @@ export interface PendingActivityFields extends PendingBase, CibleMesuree, MetaDu
   depotId?: IdDeDepot;
   /** Revenus par une Source de revenu de l'Entreprise du héros, à son Statut quand il passe le sien. ADE3 06 l.40 */
   sourceId?: IdDeSource;
-  // ── Activité/Scène de BATAILLE de masse (ADE II 8 — contextes 'bataille'/'bataille-round') ──
-  /** Activité de bataille : l'issue (delta de Puissance / modificateur de Test) porte sur l'ARMÉE, pas
-   *  sur le héros — routée par `jetValider('activite')` vers le résolveur de bataille. `prep` = Activité de
-   *  préparation ('bataille') ; `round` = Scène cinématique d'un Round ('bataille-round'). */
-  battle?: 'prep' | 'round';
-  /** Modificateur de SITUATION (fondu dans la cible, en LIGNE de mod pour la modale) : Menace −20 (l.219)
-   *  ou bonus de Planification (l.75/100). */
+  /** Modificateurs NOMMÉS du pré-jet (`preJetDActivite`), fondus en UNE ligne de mod de la fenêtre. */
   mod?: number;
   modLabel?: string;
-  /** Détail du SOUTIEN multi-PJ fondu dans `skillValue` (l.153/157, LDB 12) — affiché en LIGNE de mod. */
-  support?: SupportDetail;
-  /** TOUS les PJ engagés dans une Scène/Activité MULTI-PJ (meneur `heroId` compris, l.116-118) — tous
-   *  marqués « ayant agi » à la résolution. */
-  heroIds?: string[];
-  // ── Test COMBINÉ (Infiltration/Repérage, l.75/102 — un jet vs DEUX compétences, LDB 12 l.202-206) ──
-  skill2?: string;
-  /** Ce que teste la seconde lecture du dé d'un Test combiné. */
-  teste2?: TestDesigne;
-  skillValue2?: number;
-  /** Ligne du second Test, montée comme `ligne` (`rollLine`). */
-  ligne2?: RollLineParts;
-  sl2?: DR;
-  success2?: Verdict;
-  /** Niveau du Test combiné : `full` = les deux réussies ; `partial` = une seule ; `fail` = aucune. */
-  combinedLevel?: 'full' | 'partial' | 'fail';
-  // ── Test OPPOSÉ de « Tenez votre position » (l.161) : l'opposition ennemie vit dans `ActivityOpposition` ──
-  /** DR net de l'ennemi au Test opposé de tenue (positif = l'ennemi l'emporte). */
-  enemySL?: number;
   /** Coût en sous de cuivre engagé par CETTE Activité (Réputation, LDB 23 l.228-234 : « le maximum de
    *  vos revenus standards », dépensé MÊME sur échec — calculé à l'ouverture, débité à la résolution). */
   costBrass?: number;
@@ -838,7 +796,7 @@ export function interludeCatalog(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'
  *  `resolveFocus` (`engine/magic.ts`), branché dans `FLOWS.activite` (rollFlowSpecs.ts). */
 export function openRitualFocus(
   get: Get, set: Set, h: Combatant, spellId: string | undefined,
-): (Partial<PendingActivityFields> & { label: string }) | undefined {
+): (Partial<PendingActivity> & { label: string }) | undefined {
   const cat = get().catalogue;
   const id = spellId ?? h.ritual?.spellId;
   const sp = entreeDe('spells', id, cat);
@@ -876,7 +834,7 @@ function openCatalogActivity(get: Get, set: Set, heroId: string, def: ActivityDe
   const h = get().party.find((x) => x.id === heroId);
   if (!st || !h) return ouverteSansCible(def);
   // Champs de pending propres au résolveur (Test étendu, Talent, item…) — annexés à la fin.
-  const extra: Partial<PendingActivityFields> = {};
+  const extra: Partial<PendingActivity> = {};
   if (def.resolver === 'craftExtended') {
     // Artisanat (LDB 23 l.74-102) : Test ÉTENDU de Métier, DR cumulé par Activité — l'ouvrage doit avoir
     // été engagé (`craftStart` : matériaux ¼ prix + `h.craft`).
@@ -887,7 +845,7 @@ function openCatalogActivity(get: Get, set: Set, heroId: string, def: ActivityDe
   } else if (def.resolver === 'ritualFocus') {
     const r = openRitualFocus(get, set, h, opts.spellId);
     if (!r) return;
-    // eslint-disable-next-line murs/conteneur -- La cible est `Partial<PendingActivityFields>` (le pending d'activité), PAS une étape de cascade : ce `label` n'est pas le champ marqué #1318.
+    // eslint-disable-next-line murs/conteneur -- La cible est `Partial<PendingActivity>` (le pending d'activité), PAS une étape de cascade : ce `label` n'est pas le champ marqué #1318.
     Object.assign(extra, r, { label: stepDetail(dataLabel(def.label), dataLabel(r.label)) });
   } else if (def.resolver === 'dressageAnimal') {
     const { animalUid, disciplineId } = opts;
@@ -1464,26 +1422,6 @@ function jouerLesOpsDIssue(get: Get, set: Set, h: Combatant, ops: GameOp[], def:
 function appliquerLActivite(get: Get, set: Set): void {
   const pa = get().pendingActivity;
   if (!pa || !pa.activityId) return;
-  // Activité/Scène de BATAILLE de masse (ADE II 8) : l'issue porte sur l'ARMÉE (application distincte
-  // par `confirmBattleActivity`, canal de jet identique). BUDGET UNIQUE (l.65 : « comme à l'accoutumée,
-  // ils ne peuvent participer qu'à un maximum de trois Activités ») : une prépa de bataille EST une
-  // Activité d'interlude → elle DÉCRÉMENTE `interlude.perHero[id].left` comme toute Activité. Les Scènes
-  // de Round (`battle === 'round'`) sont HORS budget downtime (illimitées par Round) — jamais décomptées.
-  if (pa.battle) {
-    // Budget partagé (l.65) : une préparation (`'prep'`) EST une Activité d'interlude, refusée en AMONT
-    // par `refusDActivite` comme le chemin interlude plus bas. Les Scènes de Round (`'round'`) hors budget.
-    set({ pendingActivity: null });
-    if (pa.battle === 'prep' && refuseSi(get, set, (s) => refusDActivite(s, pa.heroId))) return;
-    confirmBattleActivity(get, set, pa);
-    if (pa.battle === 'prep') {
-      depenserDesActivites(get, set, pa.heroId);
-      // #257, LDB 23 l.5, ADE II 8 l.65/l.81 ; les assistants gardent une Activité (`budgetedParty`, massBattleFlow).
-      if (regle('interlude-assister-coute-un-creneau', get().catalogue) === true) {
-        for (const hid of pa.heroIds ?? []) if (hid !== pa.heroId) depenserDesActivites(get, set, hid);
-      }
-    }
-    return;
-  }
   const itl = get().interlude;
   const st = itl?.perHero[pa.heroId];
   const h = get().party.find((x) => x.id === pa.heroId);

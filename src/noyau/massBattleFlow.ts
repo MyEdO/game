@@ -11,11 +11,11 @@
  *     Scènes cinématiques MULTI-PJ (l.116-118) résolues en SOUTIEN (LDB 12) ; (3) Test spectaculaire de
  *     Puissance NON opposé (l.120) ; (4) Rassemblement (l.122) entre Rounds.
  *
- * TOUS les jets des PJ passent par le CANAL UNIQUE des Activités : `PendingActivity` (marqué `battle`) +
- * la modale `RollShell` (via la fabrique `activity` de `rollFlowSpecs`). Les Activités de préparation et
- * les Scènes sont des `ActivityDef` (contextes 'bataille'/'bataille-round') d'`activities.json`, dont
- * l'issue (bandes `outcomes` + `battle`) est appliquée à l'ARMÉE par `confirmBattleActivity`. Le Test
- * spectaculaire NON opposé est un jet d'ARMÉE (sans Chance/Résilience personnelles) résolu directement.
+ * Chaque Test des PJ est une étape de la cascade (`ouvrirLEtape`), de groupe quand plusieurs PJ y participent. Les
+ * Activités de préparation et les Scènes sont des `ActivityDef` (contextes 'bataille'/'bataille-round')
+ * d'`activities.json`, dont l'issue (bandes `outcomes` + `battle`) est appliquée à l'ARMÉE par l'applier du genre de
+ * l'étape (`TABLES`). Le Test spectaculaire NON opposé est un jet d'ARMÉE (sans Chance/Résilience personnelles)
+ * résolu directement.
  * Une Scène `combat`/`threat` réutilise le combat tactique existant (`lancerLeCombat`).
  */
 import { avecSigne } from '../lib/avecSigne';
@@ -23,37 +23,34 @@ import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
-import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty } from '../engine/types';
+import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty, type ModLine } from '../engine/types';
 import { battleRng } from './battleRng';
 import { ecrireActeur } from './monde/combatants';
 import { d100, rollDice, type RNG } from '../engine/dice';
-import {
-  testValue,
-  skillBaseValue,
-  meilleurTestDe,
-  peutTenter,
-  refusPersonneNePeutTenter,
-  type SupportDetail,
-  type TestDesigne,
-} from '../engine/skills';
+import { meilleurTestDe, peutTenter, type TestDesigne } from '../engine/skills';
 import { isStructure } from '../engine/structures';
-import { testeurDOffice } from './rollSeam';
+import { idDansLaSequence, libelleDuTeste, monoStep, ouvrirLEtape, participantsDuJet, rollStep } from './rollSeam';
+import { issueEntiere, oppositionDeLEtape } from './cascade';
+import type { BuiltCascadeStep } from './stepBrand';
+import type { CascadeRoll, CascadeSecondRead, CascadeStep, CascadeStepMeta, OpposedFreeze } from './pendings';
+import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { inanimateCombatant } from '../engine/inanimate';
 import { applyOps } from '../engine/ops';
 import { bonus, effectiveChar, blessuresPosees } from '../engine/characteristics';
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { testSkillLabel } from '../data/schemas/catalogue/libelles';
-import { jeterLeDe, cibleDuTest, seuilsDesPaliers, ISSUE_AVANT_LE_JET } from '../engine/tests';
+import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { dataLabel } from '../data/schemas/dataLabel';
+import type { Applique } from '../engine/faits';
+import { jeterLeDe, cibleDuTest, seuilsDesPaliers, estJete, cibleMesuree } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
-import { rollLine } from './ligneDeJet';
 import {
   activityById, activitiesFor, activityModLines, testsDeLActivite, matchBattleOutcomes, battleOutcomeAmount,
   type ActivityDef, type BattleResolution, type BattleOutcome as BattleOutcomeDelta,
   type BattleMeasure, type BattleTestModPool,
 } from '../engine/activities';
-import type { PendingActivity, PendingActivityFields, ActivityOppositionOn } from './interludeFlow';
+import { depenserDesActivites } from './opsDIntermede';
 import {
   gapDifficulty, resolveClash, rallyHealAmount, battleOutcome, isDestroyed,
   battleHazard, deDAleaDeBataille, clampMight, initHoldState, resolveHoldRound, holdEnemyBonus, jetDePuissance,
@@ -351,57 +348,41 @@ function describeThreats(threats: string[], cat: Catalogue): string | null {
   return t('mbf.threats', { names });
 }
 
-// ── Construction de la modale de jet (canal UNIQUE : PendingActivity + flux `activite`) ────────────
+// ── Les Tests de la bataille : des étapes de la cascade (ADE II 08 l.65-122 ; LDB 12 l.187-206) ─────────
 
-/** Ouverture d'un Test de bataille (préparation ou Scène) : le meneur, sa valeur et ce qui pèse sur la cible. */
-interface OuvertureDeBataille {
-  actor: Combatant; battle: 'prep' | 'round'; def: ActivityDef;
-  skillValue: number; test: TestDesigne; difficulty: Difficulty;
-  label?: string; mod?: number; modLabel?: string;
-  combined?: { test: TestDesigne; value: number };
-  opposition?: ActivityOppositionOn;
-  heroIds?: string[]; support?: SupportDetail;
-}
+/** Les genres d'étape des Tests de la bataille : l'Activité de préparation, la Scène de Test, la Scène « Tenez votre
+ *  position » et le Rassemblement. ADE II 08 l.65-122 */
+const BATTLE_PREP_KIND = 'bataille-preparation';
+const BATTLE_SCENE_KIND = 'bataille-scene';
+const BATTLE_HOLD_KIND = 'bataille-tenue';
+const BATTLE_RALLY_KIND = 'bataille-rassemblement';
 
-/** Un Test de bataille monté : sa `PendingActivity` (sa ligne de jet comprise, `pending.ligne`), que le flux
- *  `activity` (RollShell) résout (combiné/opposé compris) et dont `confirmBattleActivity` applique l'issue, et la
- *  ligne de la seconde compétence d'un Test combiné, que le volet rend. */
-export interface TestDeBataille { pending: PendingActivity }
+/** Les genres d'étape que ce module déclare (table `appliers`). */
+export const GENRES_D_ETAPE = [BATTLE_PREP_KIND, BATTLE_SCENE_KIND, BATTLE_HOLD_KIND, BATTLE_RALLY_KIND] as const;
 
-/** Monte le Test de bataille de `o`. PUR. */
-function pendingDeBataille(o: OuvertureDeBataille, cat: Catalogue): TestDeBataille {
-  const skillLabel = testSkillLabel(o.test, cat) ?? t('mbf.testFallback');
-  // Cibles montées par le monteur canonique (`rollLine`, #1153) : le modificateur de SITUATION (Menace
-  // ADE II 8 l.219 / Planification l.75) pèse SUR LA CIBLE (il n'est pas dans la valeur) et se nomme.
-  const surLaCible = activityModLines(o.mod, o.modLabel);
-  const ligne = rollLine({
-    actor: o.actor,
-    test: o.test,
-    valeur: o.skillValue, soutien: o.support, difficulty: o.difficulty, surLaCible,
-  }, cat);
-  const ligne2 = o.combined
-    ? rollLine({ actor: o.actor, test: o.combined.test, valeur: o.combined.value, difficulty: o.difficulty, surLaCible }, cat)
-    : undefined;
-  const target = ligne.target;
-  const combined = o.combined && ligne2
-    ? { skill2: testSkillLabel(o.combined.test, cat), teste2: structuredClone(o.combined.test), skillValue2: o.combined.value, ligne2 }
-    : {};
-  const pa: PendingActivityFields = {
-    heroId: o.actor.id, kind: 'catalog', activityId: o.def.id, battle: o.battle,
-    label: o.label ?? o.def.label, skillLabel, skillValue: o.skillValue, difficulty: o.difficulty, ligne,
-    roll: null, target, ...ISSUE_AVANT_LE_JET,
-    ...(o.mod ? { mod: o.mod, modLabel: o.modLabel } : {}),
-    ...(o.support ? { support: o.support } : {}),
-    ...(o.heroIds ? { heroIds: o.heroIds } : {}),
-    teste: structuredClone(o.test), // #2097
-    ...combined,
+/** L'étape du Test de bataille de genre `kind` que pose l'Activité ou la Scène `def`, sous le modificateur de situation
+ *  `surLaCible`, avec sa conséquence `meta` : tentée par le groupe `membres`, dont chaque membre prend l'option de `def`
+ *  qu'il réussit le mieux, à sa Difficulté, le plus fort jetant et les autres soutenant ; ou par `actor` seul, sur
+ *  `test`, `second` étant la seconde lecture du même dé d'un Test combiné. LDB 12 l.187-206 ; ADE II 08 l.75, l.81,
+ *  l.102, l.116-118, l.122 */
+function etapeDeBataille(
+  get: Get, mb: MassBattleState, kind: (typeof GENRES_D_ETAPE)[number], def: ActivityDef, surLaCible: ModLine[], meta: CascadeStepMeta,
+  jeteur: { membres: readonly Combatant[] } | { actor: Combatant; test: TestDesigne; difficulty: Difficulty; second?: CascadeSecondRead },
+): BuiltCascadeStep {
+  const cat = get().catalogue;
+  const tests = testsDeLActivite(def);
+  const base = {
+    id: idDansLaSequence(get, kind, 'test'), kind, label: dataLabel(def.label), stake: combatStakeRef(kind, undefined, cat), meta: { activite: def.id, ...meta },
   };
-  return { pending: o.opposition ? { ...pa, ...o.opposition } : pa };
-}
-
-/** Ouvre la modale d'un Test de bataille (canal UNIQUE : PendingActivity + flux `activite`). */
-function openBattlePending(set: Set, o: OuvertureDeBataille, cat: Catalogue): void {
-  set({ pendingActivity: pendingDeBataille(o, cat).pending });
+  const step = 'membres' in jeteur
+    ? monoStep({
+      ...base, groupe: { membres: jeteur.membres }, test: tests.map((test) => ({ test })), ligne: { surLaCible },
+      difficulty: (actor) => battleActivityDifficulty(def, mb, tests, meilleurTestDe(actor, tests, undefined, cat)?.test ?? tests[0]),
+    }, cat)
+    : monoStep({
+      ...base, actor: jeteur.actor, ligne: { test: jeteur.test, surLaCible }, difficulty: jeteur.difficulty, ...(jeteur.second ? { second: jeteur.second } : {}),
+    }, cat);
+  return garanti(step, def.id, 'étape de la bataille');
 }
 
 /** Héros éligibles au SOUTIEN d'une Activité de préparation : vivants ET que `refusDActivite` laisse agir (budget
@@ -522,64 +503,42 @@ export function peutTenterAction(c: Combatant, def: ActivityDef, cat: Catalogue 
   return tests.length ? tests.some(tentable) : peutTenter(c, undefined, cat);
 }
 
-/** Refus NOMMÉ d'une action de bataille que personne ne peut tenter (`peutTenterAction`) : les postés, à défaut le
- *  groupe. ADE II 8 l.65, l.116 ; LDB 09 l.30. */
+/** Refus NOMMÉ d'une action de bataille que ses postés `posted` ne peuvent tenter (`peutTenterAction`).
+ *  ADE II 8 l.65, l.116 ; LDB 09 l.30. */
 export function refusTenterAction(posted: Combatant[], def: ActivityDef): string {
-  return posted.length
-    ? t('mbf.postedCannot', { names: posted.map(nomDe).join(', '), action: def.label })
-    : refusPersonneNePeutTenter({ action: def.label });
+  return t('mbf.postedCannot', { names: posted.map(nomDe).join(', '), action: def.label });
 }
 
-/** Refus NOMMÉ de l'action quand ni ses postés ni, à défaut, `party` ne peuvent la tenter ; `null` sinon. */
+/** Refus NOMMÉ de l'action sans PJ posté, ou que ses postés ne peuvent tenter ; `null` sinon. ADE II 08 l.118 */
 function battleActionRefus(mb: MassBattleState, party: Combatant[], def: ActivityDef, cat: Catalogue): string | null {
   const posted = assignedHeroesFor(mb, party, def.id);
-  return (posted.length ? posted : party).some((c) => peutTenterAction(c, def, cat)) ? null : refusTenterAction(posted, def);
+  if (!posted.length) return t('mbf.aucunPoste', { action: def.label });
+  return posted.some((c) => peutTenterAction(c, def, cat)) ? null : refusTenterAction(posted, def);
 }
 
-/** L'équipe d'une Scène de Round et son testeur d'office : les PJ POSTÉS, soutenus (LDB 12 l.187-200), à défaut le
- *  testeur seul du groupe, sur le Test au choix qu'il prend. Personne qui puisse tenter : refus nommé au journal,
- *  `null`. Source UNIQUE du motif des Scènes (multi-PJ l.116-118, tenue l.161). */
-function resolveAssistedTeam(
-  get: Get, mb: MassBattleState, party: Combatant[], def: ActivityDef,
-): { team: Combatant[]; picked: { actor: Combatant; value: number; test: TestDesigne; support: SupportDetail }; difficulty: Difficulty } | null {
-  const crew = assignedHeroesFor(mb, party, def.id);
-  const tests = testsDeLActivite(def);
-  const cat = get().catalogue;
-  const r = testeurDOffice({ membres: crew.length ? crew : party, ...(crew.length ? {} : { sansSoutien: true }) }, tests.map((test) => ({ test })), 'horsHote', cat);
-  if (!r) { get().ecrireAuJournal(ligneDeTexte(refusTenterAction(crew, def))); return null; }
-  const picked = { actor: r.actor, value: r.value, test: r.voie.test, support: r.support };
-  return { team: crew.length ? crew : [r.actor], picked, difficulty: difficulteDeLOption(def, tests, picked.test) };
-}
-
-/** PRÉ-JET d'une Activité de bataille pré-combat (Planification/Infiltration/… l.79-106) MENÉE par `hero` : le
- *  Test que son geste pose et dont son volet rend les lignes (`TestDeBataille`). Un Test COMBINÉ (Infiltration/Repérage, `def.combined`)
- *  confronte UN jet aux DEUX compétences du meneur ; une Activité SOUTENABLE (`def.assisted`, Planification l.81)
- *  reçoit le Soutien des PJ postés qui gardent une Activité. `null` = le meneur ne peut tenter aucun Test.
- *  ADE II 8 l.65, LDB 09 l.30, LDB 12 l.187-206. PUR. */
-export function preJetDePreparation(s: EtatDInterlude, mb: MassBattleState, hero: Combatant, def: ActivityDef): TestDeBataille | null {
+/** L'étape du Test d'une Activité de bataille pré-combat (Planification/Infiltration/… l.79-106) MENÉE par `hero`. Un
+ *  Test COMBINÉ (Infiltration/Repérage, `def.combined`) confronte UN jet aux DEUX compétences du meneur ; une Activité
+ *  SOUTENABLE (`def.assisted`, Planification l.81) se tente avec les PJ postés qui gardent une Activité, le plus fort
+ *  jetant. `null` = le meneur ne peut tenter aucun Test. ADE II 8 l.65, LDB 09 l.30, LDB 12 l.187-206. */
+function preJetDePreparation(get: Get, mb: MassBattleState, hero: Combatant, def: ActivityDef): BuiltCascadeStep | null {
+  const s = get();
   const cat = catalogueDu(s);
-  // Le Test dépense le RÉSERVOIR de modificateur que l'entrée déclare (Planification ⇐ Repérage/
-  // Infiltration, `testModFrom: planningBonus`, l.75/100), et sa Difficulté peut être DÉRIVÉE de
-  // l'écart d'armées (Discours inspirant, `difficultyFrom`, l.71).
+  // ADE II 08 l.71, l.75, l.100
   const mod = def.testModFrom ? battleTestModPool(mb, def.testModFrom) : 0;
+  const surLaCible = activityModLines(mod, mod ? t('mbf.modPrep') : undefined);
   const tests = testsDeLActivite(def);
-  const commun = (test: TestDesigne) => ({ battle: 'prep' as const, def, test, difficulty: battleActivityDifficulty(def, mb, tests, test), mod, modLabel: mod ? t('mbf.modPrep') : undefined });
+  const difficulte = (test: TestDesigne) => battleActivityDifficulty(def, mb, tests, test);
+  const etape = (jeteur: Parameters<typeof etapeDeBataille>[6]) => etapeDeBataille(get, mb, BATTLE_PREP_KIND, def, surLaCible, { heroId: hero.id }, jeteur);
   if (def.combined && tests.length >= 2) {
     const [t1, t2] = tests;
-    return peutTenter(hero, t1, cat) && peutTenter(hero, t2, cat)
-      ? pendingDeBataille({ ...commun(t1), actor: hero, skillValue: testValue(hero, t1, undefined, cat), combined: { test: t2, value: testValue(hero, t2, undefined, cat) } }, cat)
-      : null;
+    if (!peutTenter(hero, t1, cat) || !peutTenter(hero, t2, cat)) return null;
+    const ligne2 = rollStep({ actor: hero, test: t2, difficulty: difficulte(t2), surLaCible }, cat);
+    return etape({ actor: hero, test: t1, difficulty: difficulte(t1), second: { label: libelleDuTeste(t2, cat), teste: structuredClone(t2), base: ligne2.base, difficulty: difficulte(t2), ...cibleMesuree(ligne2) } });
   }
-  if (def.assisted) {
-    const team = [hero, ...assignedHeroesFor(mb, budgetedParty(s), def.id).filter((h) => h.id !== hero.id)];
-    const picked = testeurDOffice({ membres: [hero], soutiens: () => team }, tests.map((test) => ({ test })), 'horsHote', cat);
-    return picked
-      ? pendingDeBataille({ ...commun(picked.voie.test), actor: hero, skillValue: picked.value, heroIds: team.map((h) => h.id), support: picked.support }, cat)
-      : null;
-  }
-  // Activité SOLO (RAW l.75/102/106 « un Personnage », sans aide).
+  if (def.assisted) return etape({ membres: [hero, ...assignedHeroesFor(mb, budgetedParty(s), def.id).filter((h) => h.id !== hero.id)] });
+  // ADE II 08 l.75, l.102, l.106
   const picked = meilleurTestDe(hero, tests, undefined, cat);
-  return picked ? pendingDeBataille({ ...commun(picked.test), actor: hero, skillValue: picked.value }, cat) : null;
+  return picked ? etape({ actor: hero, test: picked.test, difficulty: difficulte(picked.test) }) : null;
 }
 
 /** Ouvre le Test d'une Activité de bataille pré-combat MENÉE par `heroId` (`preJetDePreparation`). Le meneur sans
@@ -591,8 +550,8 @@ export function openMassBattleActivity(get: Get, set: Set, heroId: string, activ
   const hero = get().party.find((h) => h.id === heroId);
   if (!mb || mb.phase !== 'prep' || !def || !hero) return;
   if (refuseSi(get, set, (s) => refusDePrepaDeBataille(mb, hero, def, cat) ?? refusDActivite(s, heroId))) return;
-  const pa = preJetDePreparation(get(), mb, hero, def);
-  if (pa) set({ pendingActivity: pa.pending });
+  const step = preJetDePreparation(get, mb, hero, def);
+  if (step) ouvrirLEtape(get, set, step, def.label);
 }
 
 // ── Scènes cinématiques (l.116-225) ──────────────────────────────────────────────────────────────
@@ -616,59 +575,31 @@ export function refusDeSceneDeBataille(s: Pick<Jeu, 'massBattle' | 'party'>, sce
   return libres.length ? battleActionRefus(mb, libres, scene, cat) : t('mbf.allActed');
 }
 
-/** Engage une Scène de la SITUATION que `refusDeSceneDeBataille` admet : 'test' → modale de jet ; 'hold' → Test
- *  opposé de tenue ; 'combat'/'threat' → combat tactique. Scène MULTI-PJ (l.116-118) résolue en SOUTIEN (LDB 12). */
+/** Le jet de l'armée ennemie contre la position que tiennent les PJ dans la Scène « Tenez votre position » `scene`,
+ *  figé à l'ouverture : sa Puissance, au bonus cumulatif des Rounds déjà tenus. ADE II 08 l.161-163 ; LDB 12 l.160 */
+function oppositionDeLaTenue(mb: MassBattleState, scene: ActivityDef, cat: Catalogue): OpposedFreeze {
+  const hold = garanti(scene.hold, scene.id, 'tenue de la Scène');
+  const tenus = (mb.sceneState[scene.id] ?? initHoldState()).held;
+  const puissance = armyMight(mb.ennemi);
+  const policy = getTestPolicy(cat);
+  const aT = jeterLeDe(jetDePuissance(mb.ennemi.combatant.id), d100(battleRng()), cibleDuTest(puissance + holdEnemyBonus(hold, tenus), undefined, undefined, policy), puissance, policy);
+  return { aT, attackerId: mb.ennemi.combatant.id, attackerName: dataLabel(mb.ennemi.label), test: { puissance: true }, attackerLabel: t('ecran.bataille.puissance') };
+}
+
+/** Engage une Scène de la SITUATION que `refusDeSceneDeBataille` admet : 'test' → étape de groupe de ses PJ postés ;
+ *  'hold' → la même, opposée au jet figé de l'armée ennemie ; 'combat'/'threat' → combat tactique. ADE II 08 l.116-118,
+ *  l.161, l.219-221 ; LDB 12 l.187-200 */
 function openMassBattleScene(get: Get, set: Set, sceneId: string): void {
   const mb = get().massBattle!;
   const cat = get().catalogue;
   const scene = battleSceneById(sceneId, cat)!;
   if (isCombatScene(scene)) { startBattleCombat(get, set, scene); return; }
-  if (scene.sceneKind === 'hold') { openHoldScene(get, set, scene); return; }
-  // Scène 'test' MULTI-PJ (l.116-118/151/153) : compétences AU CHOIX, Soutien LDB 12.
-  const at = resolveAssistedTeam(get, mb, herosLibres(mb, get().party), scene);
-  if (!at) return;
-  const { team, picked, difficulty } = at;
-  // ADE II 08 l.219-221
   const mod = massBattleThreatPenalty(mb, cat);
-  openBattlePending(set, {
-    actor: picked.actor, battle: 'round', def: scene, skillValue: picked.value, test: picked.test,
-    difficulty, mod, modLabel: mod ? t('mbf.modThreat') : undefined,
-    heroIds: team.map((h) => h.id), support: picked.support,
-  }, cat);
-}
-
-/** Ouvre le Test OPPOSÉ d'une Scène « Tenez votre position » (l.161-163) : les PJ engagés défendent en
- *  SOUTIEN ; l'ennemi oppose un jet FIGÉ (Puissance ennemie + bonus cumulatif de tenue). */
-function openHoldScene(get: Get, set: Set, scene: ActivityDef): void {
-  const mb = get().massBattle;
-  if (!mb || !scene.hold) return;
-  const cat = get().catalogue;
-  const state = mb.sceneState[scene.id] ?? initHoldState();
-  const at = resolveAssistedTeam(get, mb, herosLibres(mb, get().party), scene);
-  if (!at) return;
-  const { team, picked, difficulty } = at;
-  const enemyBonus = holdEnemyBonus(scene.hold, state.held); // +10 cumulatif par Round déjà tenu (l.163).
-  const mod = massBattleThreatPenalty(mb, cat);
-  // `enemyValue`/`skillValue` = les CIBLES jetées (bonus de tenue ADE II 8 l.163, Soutien, États,
-  // Menace) ; `enemyBase`/`skillBase` = les valeurs NUES que `resolveOpposed` compare (LDB 12 l.160).
-  // Les quatre voyagent ensemble jusqu'au verdict — aucun site en aval ne re-dérive une nue.
-  // Niveau de Compétence NU du PJ retenu (`LDB 09 l.17`) — Compétence si le Test retenu en nomme une,
-  // Caractéristique effective sinon.
-  const skillBase = 'skill' in picked.test ? skillBaseValue(picked.actor, { skill: picked.test.skill }, cat) : effectiveChar(picked.actor, picked.test.characteristic, cat);
-  // Seuil de l'opposition (aucune Difficulté : Puissance + tenue), écrêté par l'évaluation PARTAGÉE.
-  const policy = getTestPolicy(cat);
-  const tenue = jeterLeDe(jetDePuissance(mb.ennemi.combatant.id), d100(battleRng()), cibleDuTest(armyMight(mb.ennemi) + enemyBonus, undefined, undefined, policy), armyMight(mb.ennemi), policy);
-  const opposition: ActivityOppositionOn = {
-    enemyValue: tenue.target,
-    enemyRoll: tenue.roll,
-    enemyBase: armyMight(mb.ennemi),
-    skillBase,
-  };
-  openBattlePending(set, {
-    actor: picked.actor, battle: 'round', def: scene, skillValue: picked.value, test: picked.test,
-    difficulty, mod, modLabel: mod ? t('mbf.modThreat') : undefined,
-    opposition, heroIds: team.map((h) => h.id), support: picked.support,
-  }, cat);
+  const surLaCible = activityModLines(mod, mod ? t('mbf.modThreat') : undefined);
+  const tenue = scene.sceneKind === 'hold';
+  const membres = assignedHeroesFor(mb, get().party, scene.id);
+  ouvrirLEtape(get, set, etapeDeBataille(get, mb, tenue ? BATTLE_HOLD_KIND : BATTLE_SCENE_KIND, scene, surLaCible,
+    tenue ? { opposed: oppositionDeLaTenue(mb, scene, cat) } : {}, { membres }), scene.label);
 }
 
 // ── Rassemblement (ADE II 08 l.122) ──────────────────────────────────────────────────────────────
@@ -690,17 +621,14 @@ export function refusDeRassemblement(s: Pick<Jeu, 'massBattle' | 'party'>): stri
  *  (`heroDuRassemblement`), entre les Rounds. ADE II 08 l.122 */
 function openMassBattleRally(get: Get, set: Set): void {
   const mb = get().massBattle!;
-  const cat = get().catalogue;
-  const def = activityById('rassemblement', cat);
+  const def = activityById('rassemblement', get().catalogue);
   if (!def) return;
   const hero = heroDuRassemblement(mb, get().party)!;
-  openBattlePending(set, {
-    actor: hero, battle: 'round', def, skillValue: testValue(hero, { skill: { id: 'resistance' } }, undefined, cat), test: { skill: { id: 'resistance' } },
-    difficulty: 'intermediaire', label: t('mbf.rallyLabel'), heroIds: [hero.id],
-  }, cat);
+  const tests = testsDeLActivite(def);
+  ouvrirLEtape(get, set, etapeDeBataille(get, mb, BATTLE_RALLY_KIND, def, [], {}, { actor: hero, test: tests[0], difficulty: difficulteDeLOption(def, tests, tests[0]) }), def.label);
 }
 
-// ── Application des issues (appelée par `jetValider('activite')` pour une `PendingActivity` de bataille) ───
+// ── Application des issues (les appliers des genres d'étape de la bataille, `TABLES`) ──────────────────
 
 /** Applique un delta de Puissance COURANTE à un camp par `GameOp` (`heal`/`wounds`). */
 function applyDelta(mb: MassBattleState, side: 'allie' | 'ennemi', delta: number, idNeuf: FabriqueDId, cat: Catalogue): MassBattleState {
@@ -723,13 +651,6 @@ function applyBattleOutcome(mb: MassBattleState, o: BattleOutcomeDelta, amount: 
     case 'firstRoundBonus': return { mb: { ...mb, firstRoundBonus: mb.firstRoundBonus + amount } };
     case 'planningBonus': return { mb: { ...mb, planningBonus: mb.planningBonus + amount } };
   }
-}
-
-/** Issue effective (Succès + DR de palier) d'une Activité/Scène, Test COMBINÉ compris (l.75/102) : un Test
- *  combiné RÉUSSIT sur `full` ; son DR de palier = le PLUS FAIBLE des deux DR (facteur limitant). */
-function activityTestResult(pa: PendingActivity): { success: boolean; sl: number } {
-  if (pa.combinedLevel) return { success: pa.combinedLevel === 'full', sl: Math.min(pa.sl, pa.sl2 ?? pa.sl) };
-  return { success: pa.success, sl: pa.sl };
 }
 
 /** Construit la `BattleResolution` d'un Test (Scène de Test/Activité de préparation). La chute du
@@ -800,17 +721,17 @@ function outcomeLabel(o: BattleOutcomeDelta, amount: number): string {
  *  tenue, et — TANT QUE la position TIENT — applique l'issue `on:'success'` de la Scène (−2 Puissance
  *  ennemie) et RÉIMPOSE la Scène au Round suivant. Rupture → déroute. */
 function applyHoldResolution(
-  mb: MassBattleState, scene: ActivityDef, pa: PendingActivity, roll: number, heroes: string[], idNeuf: FabriqueDId, cat: Catalogue,
+  mb: MassBattleState, scene: ActivityDef, jet: { sl: number; roll: number; enemySL: number }, heroes: string[], idNeuf: FabriqueDId, cat: Catalogue,
 ): { mb: MassBattleState; lines: EntreeDuJournal[] } {
   const hold = scene.hold as BattleHold;
   const prev = mb.sceneState[scene.id] ?? initHoldState();
-  const r = resolveHoldRound(prev, hold, pa.enemySL ?? 0);
+  const r = resolveHoldRound(prev, hold, jet.enemySL);
   const lines: EntreeDuJournal[] = [];
   let next: MassBattleState = { ...mb, sceneState: { ...mb.sceneState, [scene.id]: r.next } };
   const shown: SceneDelta[] = [];
   if (r.held) {
     // Tenu : issue `on:'success'` de la Scène (−2 Puissance ennemie), gated par la tenue.
-    const tenue = testResolution(true, pa.sl, roll, scene);
+    const tenue = testResolution(true, jet.sl, jet.roll, scene);
     for (const b of matchBattleOutcomes(scene, tenue)) {
       for (const o of (b.battle ?? [])) {
         const amount = battleOutcomeAmount(o, tenue);
@@ -837,59 +758,67 @@ function applyHoldResolution(
   return { mb: next, lines };
 }
 
-/** Applique l'issue d'une `PendingActivity` de BATAILLE à `MassBattleState` (appelé par `jetValider('activite')`).
- *  Route selon le contexte (préparation / Scène de Round) et le genre. Le budget d'Activité (une prépa =
- *  une Activité d'interlude, l.65) est décrémenté par `jetValider('activite')`, PAS ici (application ⊥ budget). */
-export function confirmBattleActivity(get: Get, set: Set, pa: PendingActivity): void {
-  const mb = get().massBattle;
-  if (!mb || pa.roll == null || !pa.activityId) return;
-  const lines: EntreeDuJournal[] = [];
-  let next = mb;
-
+/** L'application de l'Activité de préparation jetée `step` à l'armée, puis le budget d'Activité : le héros qui la mène
+ *  (`meta.heroId`) en dépense une, qu'il jette ou non, et chaque autre participant la sienne sous la règle
+ *  `interlude-assister-coute-un-creneau`. ADE II 08 l.65-106 ; LDB 23 l.5 ; LDB 12 l.187-200 */
+function appliquerLaPreparation(get: Get, set: Set, step: CascadeStep & { result: CascadeRoll }): Applique {
   const cat = get().catalogue;
-  const prepDef = pa.battle === 'prep' ? battleActivityById(pa.activityId, cat) : undefined;
-  const scene = pa.battle === 'round' ? battleSceneById(pa.activityId, cat) : undefined;
-
-  if (prepDef) {
-    const { success, sl } = activityTestResult(pa);
-    const res = testResolution(success, sl, pa.roll, prepDef);
-    const applied = applyBattleBands(next, prepDef, res, [], false, get().forgerUnId, cat);
-    next = applied.mb;
-    if (success && prepDef.grantsFlag) next = { ...next, [prepDef.grantsFlag]: true } as MassBattleState;
-    next = { ...next, activitiesDone: uniq([...next.activitiesDone, pa.activityId]) };
-    lines.push(...applied.lines);
-
-  } else if (scene?.sceneKind === 'rally') {
-    // Rassemblement (l.122) : Test de Résistance de guérison sur le héros acteur (pas l'armée).
-    const hero = get().party.find((h) => h.id === pa.heroId);
-    if (hero) {
-      const be = bonus(effectiveChar(hero, 'endurance', cat));
-      const heal = pa.success ? rallyHealAmount(pa.sl, be) : 0;
-      if (heal > 0) {
-        // HÉROS (pas la coque) : `applyOps` sur une copie entière, réveil et États compris.
-        const healed = structuredClone(hero);
-        lines.push(...applyOps(healed, [{ op: 'heal', amount: heal }], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: cat }));
-        set((s) => ecrireActeur(s, hero.id, () => healed));
-      } else {
-        lines.push(ligneDeTexte(t('mbf.rallyFail', { name: nomDe(hero) })));
-      }
-      next = { ...next, ralliedHeroes: uniq([...next.ralliedHeroes, hero.id]) };
-    }
-
-  } else if (scene?.sceneKind === 'hold') {
-    const applied = applyHoldResolution(next, scene, pa, pa.roll, pa.heroIds ?? [pa.heroId], get().forgerUnId, cat);
-    next = applied.mb;
-    lines.push(...applied.lines);
-
-  } else if (scene) {
-    // Scène de Test (l.116-225) : delta de Puissance par l'issue.
-    const applied = applyBattleBands(next, scene, testResolution(pa.success, pa.sl, pa.roll, scene), pa.heroIds ?? [pa.heroId], true, get().forgerUnId, cat);
-    next = applied.mb;
-    lines.push(...applied.lines);
+  const mb = garanti(get().massBattle, step.id, 'bataille de la préparation');
+  const def = garanti(battleActivityById(String(step.meta?.activite), cat), String(step.meta?.activite), 'Activité de préparation');
+  const { success, sl } = issueEntiere(step); // ADE II 08 l.75, l.102
+  const applied = applyBattleBands(mb, def, testResolution(success, sl, step.result.roll, def), [], false, get().forgerUnId, cat);
+  const next = success && def.grantsFlag ? { ...applied.mb, [def.grantsFlag]: true } as MassBattleState : applied.mb;
+  set({ massBattle: { ...next, activitiesDone: uniq([...next.activitiesDone, def.id]) } });
+  const meneur = String(step.meta?.heroId);
+  depenserDesActivites(get, set, meneur);
+  if (regle('interlude-assister-coute-un-creneau', cat) === true) {
+    for (const id of participantsDuJet(step)) if (id !== meneur) depenserDesActivites(get, set, id);
   }
+  return applied.lines;
+}
 
-  set({ massBattle: next });
-  for (const l of lines) get().ecrireAuJournal(l);
+/** L'application de la Scène de Test jetée `step` : le delta de Puissance de son issue ; chacun de ses participants a
+ *  agi ce Round. ADE II 08 l.116-225 */
+function appliquerLaScene(get: Get, set: Set, step: CascadeStep & { result: CascadeRoll }): Applique {
+  const cat = get().catalogue;
+  const scene = garanti(battleSceneById(String(step.meta?.activite), cat), String(step.meta?.activite), 'Scène de bataille');
+  const r = issueEntiere(step);
+  const applied = applyBattleBands(garanti(get().massBattle, step.id, 'bataille de la Scène'), scene, testResolution(r.success, r.sl, r.roll, scene), participantsDuJet(step), true, get().forgerUnId, cat);
+  set({ massBattle: applied.mb });
+  return applied.lines;
+}
+
+/** L'application d'un Round de « Tenez votre position » jeté `step`, le groupe défendant contre le jet figé de l'armée
+ *  ennemie (`meta.opposed`) : le DR net de l'ennemi accumule le Point de rupture ; chacun des participants a agi ce
+ *  Round. ADE II 08 l.161-163 ; LDB 12 l.160 */
+function appliquerLaTenue(get: Get, set: Set, step: CascadeStep & { result: CascadeRoll }): Applique {
+  const cat = get().catalogue;
+  const scene = garanti(battleSceneById(String(step.meta?.activite), cat), String(step.meta?.activite), 'Scène de tenue');
+  const o = garanti(oppositionDeLEtape(step, step.result), step.id, 'opposition de la tenue');
+  const jet = { sl: step.result.sl, roll: step.result.roll, enemySL: o.attacker.sl - o.defender.sl };
+  const applied = applyHoldResolution(garanti(get().massBattle, step.id, 'bataille de la tenue'), scene, jet, participantsDuJet(step), get().forgerUnId, cat);
+  set({ massBattle: applied.mb });
+  return applied.lines;
+}
+
+/** L'application du Rassemblement jeté `step` : le Test de Résistance guérit son héros, pas l'armée. ADE II 08 l.122 */
+function appliquerLeRassemblement(get: Get, set: Set, step: CascadeStep & { result: CascadeRoll }): Applique {
+  const cat = get().catalogue;
+  const mb = garanti(get().massBattle, step.id, 'bataille du Rassemblement');
+  const hero = garanti(get().party.find((h) => h.id === step.actorId), step.actorId, 'héros du Rassemblement');
+  const { success, sl } = step.result;
+  const heal = success ? rallyHealAmount(sl, bonus(effectiveChar(hero, 'endurance', cat))) : 0;
+  const lines: EntreeDuJournal[] = [];
+  if (heal > 0) {
+    // HÉROS (pas la coque) : `applyOps` sur une copie entière, réveil et États compris.
+    const healed = structuredClone(hero);
+    lines.push(...applyOps(healed, [{ op: 'heal', amount: heal }], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: cat }));
+    set((s) => ecrireActeur(s, hero.id, () => healed));
+  } else {
+    lines.push(ligneDeTexte(t('mbf.rallyFail', { name: nomDe(hero) })));
+  }
+  set({ massBattle: { ...mb, ralliedHeroes: uniq([...mb.ralliedHeroes, hero.id]) } });
+  return lines;
 }
 
 // ── Scène de COMBAT tactique (l.137-145/211-225) ─────────────────────────────────────────────────
@@ -1058,11 +987,8 @@ function outcomeLine(mb: MassBattleState, outcome: BattleOutcome, destroyed: boo
   return t(destroyed ? 'mbf.outcomeDestroyed' : 'mbf.outcomeSuperior', { winner, loser });
 }
 
-/** Ferme la bataille et revient au jeu. Un Test de bataille en cours (`pendingActivity.battle`) lit
- *  la bataille jusqu'à son issue (`confirmBattleActivity`) : la clôture est alors REFUSÉE, jamais purgée. */
+/** Ferme la bataille et revient au jeu. */
 function cloreLaBataille(get: Get, set: Set): void {
-  const enCours = get().pendingActivity;
-  if (enCours?.battle) { get().ecrireAuJournal(ligneDeTexte(t('mbf.endTestEnCours', { test: enCours.label }))); return; }
   set({ massBattle: null, screen: get().scene ? 'campaign' : 'menu' });
 }
 
@@ -1109,3 +1035,13 @@ export function creerActionsDeBatailleDeMasse(get: Get, set: Set) {
 export function sortiesDeBatailleDeMasse(get: Get, set: Set) {
   return { batailleDeMasse: () => cloreLaBataille(get, set) } satisfies Partial<SortiesDeFenetre>;
 }
+
+/** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
+export const TABLES = {
+  appliers: {
+    [BATTLE_PREP_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaPreparation(get, set, { ...step, result: step.result }) } : {}),
+    [BATTLE_SCENE_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaScene(get, set, { ...step, result: step.result }) } : {}),
+    [BATTLE_HOLD_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaTenue(get, set, { ...step, result: step.result }) } : {}),
+    [BATTLE_RALLY_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLeRassemblement(get, set, { ...step, result: step.result }) } : {}),
+  } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
+} satisfies FragmentDeTables;

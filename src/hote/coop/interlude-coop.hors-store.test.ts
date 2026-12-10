@@ -94,7 +94,7 @@ describe('Interlude en coop : l’invité mène les Activités de SON héros', (
     const { banc, guest, invite } = table();
     banc.actions.amorcerLaBataille({ puissanceAlliee: 50, puissanceEnnemie: 55, plannedRounds: 3 });
     guest.sendIntent('menerLActionDeBataille', [invite.id, prepaDe(invite)]);
-    expect(banc.getState().pendingActivity?.heroId).toBe(invite.id);
+    expect(banc.getState().pendingCascade?.participants[0]?.meta?.heroId).toBe(invite.id);
   });
 });
 
@@ -102,12 +102,12 @@ describe('Interlude en coop : l’invité est refusé sur le héros d’un autre
   it('Entraînement, Faveur, préparation de bataille du héros de l’hôte : rien ne bouge, le refus se dit', () => {
     const { banc, guest, hote, refusRecus } = table();
     banc.actions.amorcerLaBataille({ puissanceAlliee: 50, puissanceEnnemie: 55, plannedRounds: 3 });
-    const avant = JSON.stringify([banc.getState().interlude, banc.getState().favors, banc.getState().pendingActivity]);
+    const avant = JSON.stringify([banc.getState().interlude, banc.getState().favors, banc.getState().pendingActivity, banc.getState().pendingCascade]);
     const journal = banc.getState().journal.length;
     for (const args of entrainement(hote.id)) guest.sendIntent('fenetreChoisir', args);
     guest.sendIntent('solderLaFaveur', [hote.id, `faveur-${hote.id}`]);
     guest.sendIntent('menerLActionDeBataille', [hote.id, prepaDe(hote)]);
-    expect(JSON.stringify([banc.getState().interlude, banc.getState().favors, banc.getState().pendingActivity])).toBe(avant);
+    expect(JSON.stringify([banc.getState().interlude, banc.getState().favors, banc.getState().pendingActivity, banc.getState().pendingCascade])).toBe(avant);
     expect(banc.getState().journal.map((e) => (e.sorte === 'ligne' ? e.texte : null)).slice(journal)).toEqual([]);
     expect(refusRecus).toEqual(Array(5).fill(t('coop.intentRefused')));
   });
