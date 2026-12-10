@@ -243,7 +243,7 @@
     "id": "5e/deplacement#city-life-table-d10",
     "type": "raw.manifest",
     "label": "CITY LIFE — table d10",
-    "ticket": "#6611",
+    "ticket": "#6597",
     "bloque": "Aucun consommateur : aucun flux ne traverse une ville (CRB 076 l.183) ; la table `vie-urbaine` (lieu `ville`) n’est tirée par aucun jour."
   },
   {
