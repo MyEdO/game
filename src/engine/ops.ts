@@ -2117,17 +2117,15 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'rollMutation': {
-        // Mutation à DURÉE du Sort (EDOC 13 l.276-277) — même chemin que la Corruption (rollMutation +
-        // attacherLaMutation), sans reveal ni damnation (moteur pur ; la couche state expose la modale via son
-        // propre flux de mutation). Durée du ctx par défaut → ActiveEffect porteur qui la détache à
-        // l'expiration ; permanente (`duration:'permanent'` OU ctx sans durée) → aucun porteur (comme grantTrait).
+        // EDOC 13 l.276 ; durée du ctx par défaut : l'ActiveEffect porteur la détache à l'expiration ;
+        // permanente (`duration:'permanent'` ou ctx sans durée) : aucun porteur.
         const dur = o.duration === 'permanent' ? { scale: 'permanent' as const } : durationFromCtx(ctx);
-        const m = attacherLaMutation(target, rollMutation(o.table.id, rng, undefined, cat), rng, sortie, cat);
+        const m = attacherLaMutation(target, rollMutation(o.table.id, rng, undefined, cat), rng, sortie, cat, undefined,
+          dur.scale === 'permanent' ? undefined : dureeDuFait(dur).duree);
         if (dur.scale !== 'permanent') {
           target.activeEffects = target.activeEffects ?? [];
           target.activeEffects.push({ label: nomDeSource(ctx, 'mutation'), bonus: 0, duration: dur, grantedMutation: m });
         }
-        lines.push(ligneDeTexte(t('op.tirageDeMutation', { name: nomDe(target), mutation: m.label, durability: dur.scale === 'permanent' ? t('op.mutationPermanente') : t('op.mutationTemporaire') })));
         break;
       }
       case 'charDamage': {

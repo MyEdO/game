@@ -815,7 +815,7 @@ export interface ActiveEffect {
    *  exacte posée dans `c.psychTraits`, retirée à l'expiration (`dropExpiredGrantedPsych`). */
   grantedPsychTrait?: import('./psychology').PsychTrait;
   /** Mutation TEMPORISÉE accordée par cet effet (op `rollMutation` à durée — Allure démoniaque,
-   *  EDOC 13 l.276-277) : la `Mutation` exacte posée dans `c.mutations`, DÉTACHÉE à l'expiration
+   *  EDOC 13 l.276) : la `Mutation` exacte posée dans `c.mutations`, DÉTACHÉE à l'expiration
    *  (`dropExpiredGrantedMutations`, engine/corruption). Une mutation de CORRUPTION (permanente) n'a pas
    *  d'effet porteur — elle vit seule dans `c.mutations`, jamais détachée. */
   grantedMutation?: import('./corruption').Mutation;

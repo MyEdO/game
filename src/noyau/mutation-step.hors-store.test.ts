@@ -174,10 +174,16 @@ describe('Mutation — les trois tirages en étapes à table (#942 L5)', () => {
     expect(hero.mutations ?? []).toHaveLength(0);
     // La séquence jouée dénoue : nature → table → mutation attachée + révélation (#942 L8 : la
     // révélation n'est pas une file parallèle, c'est une étape d'AFFICHAGE de la même séquence).
+    const j0 = banc.getState().journal.length;
     const kinds = draineCascade(banc.getState);
     expect(kinds.slice(0, 2)).toEqual(['mutationNature', 'mutationTable']);
     expect(banc.getState().party[0].mutations?.length).toBe(1);
     expect(kinds).toContain('mutation');
+    // LDB 19 l.76 : la mutation acquise se dit par son seul fait, aucune ligne ne la nomme.
+    const journal = banc.getState().journal.slice(j0);
+    const mutation = banc.getState().party[0].mutations![0];
+    expect(journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'mutation' ? [e.fait] : []))).toEqual([{ genre: 'mutation', cible: hero.id, camp: 'groupe', id: mutation.id, valeur: 1 }]);
+    expect(journal.filter((e) => e.sorte === 'ligne' && e.texte.includes(mutation.label))).toEqual([]);
   });
 
   it('une race sans document est refusée avant le débit de Corruption', () => {
@@ -260,7 +266,6 @@ describe('Mutation — les trois tirages en étapes à table (#942 L5)', () => {
     banc.getState().jetValider('cascade');
     const table = banc.getState().pendingCascade!.participants[1];
     expect(table.table!.tableId, 'la table insérée n’est pas celle de la ligne AFFICHÉE').toBe('mentale');
-    expect(table.mutation!.kind).toBe('mentale');
   });
 
   it('POSER les dés, ligne à SOUS-TABLE : une TROISIÈME étape est insérée et pilotée', () => {

@@ -1272,16 +1272,13 @@ export interface PendingDeuxJets {
 export type ColonnesDeMutation = NonNullable<NonNullable<import('../data').CareerData['mutationALEntreeDeNiveau']>['colonnes']>;
 /** Contexte SÉRIALISABLE des tirages CHAÎNÉS d'une mutation de Corruption (#942 L5, LDB 19 l.73-83) :
  *  nature (corps ou esprit) → Tableau de Corruption → sous-table éventuelle (« Tête bestiale », EDOC 12).
- *  `tableId` = la table de CETTE étape (absent sur l'étape de nature) ; `kind`/`natureRoll` = l'issue de
- *  l'étape de nature, reportée aux étapes suivantes (journal + Limites de Corruption). */
+ *  `tableId` = la table de CETTE étape (absent sur l'étape de nature). */
 export interface PendingMutationStep {
   heroId: string;
   align?: import('../engine/corruption').ChaosAlign;
   /** La colonne de la table de chaque nature qu'elle désigne (`applyMutation`). EDOC 13 l.143 */
   colonnes?: ColonnesDeMutation;
   tableId?: string;
-  kind?: 'physique' | 'mentale';
-  natureRoll?: number;
   /** La rangée de la mutation atteinte, quand ses Cibles se tirent avant l'attache. EDOC 12 l.217, l.241 */
   ligne?: { id: string; roll: number };
   /** Les Cibles déjà tirées pour cette mutation (`tablesDeCiblesDe`). EDOC 12 l.217, l.241 */

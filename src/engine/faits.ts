@@ -320,6 +320,16 @@ export interface FaitDeMaladie extends FaitSurUneCible {
   valeur: 1;
 }
 
+/** Une mutation acquise. LDB 19 l.76 ; EDOC 13 l.276 */
+export interface FaitDeMutation extends FaitSurUneCible {
+  genre: 'mutation';
+  /** Id de la mutation (`mutations.json`). */
+  id: string;
+  valeur: 1;
+  /** Durée d'une mutation temporaire (op `rollMutation` à durée). */
+  duree?: DureeDuFait;
+}
+
 /** La Durée d'une maladie portée allongée (+) ou raccourcie (−) de `valeur` jours ; 0 : inchangée. EDOC 08 l.122 ;
  *  LDB 41 l.84 ; MSRC 04 l.186, l.241 ; LDB 20 l.200 */
 export interface FaitDeDureeDeMaladie extends FaitSurUneCible {
@@ -352,7 +362,7 @@ export type FaitDePlanDInvention = FaitSurUneCible & { genre: 'planDInvention'; 
 /** Un fait que le journal dit par une phrase (`redigerLEntree`). */
 export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding
   | FaitDeTrainDeVie | FaitDeGages | FaitDeLogement | FaitDeMort | FaitDeMortSuspendue | FaitDeRetrait | FaitDeReserve | FaitDePeche | FaitDAcquisition | FaitDePx | FaitDEffet | FaitDePlanDInvention | FaitDePsychologie
-  | FaitDeSequelle | FaitDePrivation | FaitDeMaladie | FaitDeDureeDeMaladie | FaitDAideMedicale | FaitDIvresse | FaitDObjet;
+  | FaitDeSequelle | FaitDePrivation | FaitDeMaladie | FaitDeMutation | FaitDeDureeDeMaladie | FaitDAideMedicale | FaitDIvresse | FaitDObjet;
 
 export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix;
 

@@ -106,7 +106,7 @@ describe('Allure démoniaque — Flow end-to-end (RNG figé)', () => {
     expect(eff[0].duration).toEqual({ scale: 'rounds', left: 9 }); // durée prolongée du MÊME pas
   });
 
-  it('rangée Mutation (Nurgle 8) → mutation attachée POUR LA DURÉE DU SORT (EDOC 13 l.276-277)', () => {
+  it('rangée Mutation (Nurgle 8) → mutation attachée POUR LA DURÉE DU SORT (EDOC 13 l.276)', () => {
     const c = caster('nurgle');
     runPureFlowLines(c, c, spellFlow(), { auteurId: c.id, idNeuf: idsDeTest, rng: fixed(8), caster: c, defaultDurationRounds: 3, label: 'Allure démoniaque' });
     expect((c.mutations ?? []).length).toBe(1); // die=8 → Nurgle 8 = Mutation → rollMutation edoc-phys-nurgle
