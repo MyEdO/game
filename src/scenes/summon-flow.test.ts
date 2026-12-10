@@ -1,4 +1,6 @@
 import { elanFixe } from '../engine/elan.testkit';
+import { faitsDe } from '../engine/faits';
+import { campOf } from '../engine/relations';
 import { describe, it, expect } from 'vitest';
 import { applySummon, purgeExpiredSummons } from '../noyau/summonFlow';
 import type { Combatant } from '../engine/types';
@@ -111,8 +113,10 @@ describe('purgeExpiredSummons', () => {
     applySummon(h.get, h.set, c, { creature: { id: 'loup' }, count: 1, allyOfCaster: true }, { rng: desDuTest, rounds: 2, label: 'Hurlement du loup' }); // expiresAtRound = 1 + 2 = 3
     const b = h.state().battle;
     expect(purgeExpiredSummons(b, 2)).toHaveLength(0); // pas encore
+    const loup = b.combatants.find((x: Combatant) => x.summon)!;
     const gone = purgeExpiredSummons(b, 3); // round 3 ≥ 3 → dissipe
-    expect(gone).toHaveLength(1);
+    expect(faitsDe(gone), 'LDB 46 l.93 : EXACTEMENT sa sortie de la rencontre, sans ligne').toEqual([{ genre: 'retrait', cible: loup.id, camp: campOf(loup), raison: 'finDInvocation', valeur: -1 }]);
+    expect(gone.filter((e) => e.sorte === 'ligne')).toEqual([]);
     expect(b.combatants.some((x: Combatant) => x.summon)).toBe(false);
     expect(b.order.length).toBe(1); // retiré de l'ordre
   });
@@ -124,8 +128,12 @@ describe('purgeExpiredSummons', () => {
     const b = h.state().battle;
     expect(purgeExpiredSummons(b, 5)).toHaveLength(0); // lanceur debout, pas d'expiration de durée
     c.conditions = [{ id: 'inconscient', value: 1 }]; // le sorcier tombe
-    expect(purgeExpiredSummons(b, 5)).toHaveLength(2); // les 2 squelettes s'effondrent
+    const squelettes = b.combatants.filter((x: Combatant) => x.summon);
+    const gone = purgeExpiredSummons(b, 5); // les 2 squelettes s'effondrent
+    expect(faitsDe(gone)).toEqual(squelettes.map((x: Combatant) => ({ genre: 'retrait', cible: x.id, camp: campOf(x), raison: 'finDInvocation', valeur: -1 })));
+    expect(gone.filter((e) => e.sorte === 'ligne')).toEqual([]);
     expect(b.combatants.filter((x: Combatant) => x.summon)).toHaveLength(0);
+    expect(b.order.some((id: string) => squelettes.some((x: Combatant) => x.id === id))).toBe(false);
   });
 });
 

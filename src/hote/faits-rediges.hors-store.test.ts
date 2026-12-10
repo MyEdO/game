@@ -69,6 +69,12 @@ const PHRASES: [FaitApplique, string, string?][] = [
   [{ genre: 'ivresse', ...sur, valeur: 1, total: 2, ivre: 'piece-tourne' }, 'Cobaye : 2 échec(s) à l’alcool, −20 aux CC, CT, Ag, Dex et Int. Cobaye est IVRE ! « Pourquoi est-ce que la pièce tourne ? » : À votre tour, vous pouvez soit effectuer un Mouvement, soit une Action, mais pas les deux.'],
   // LDB 20 l.10-14
   [{ genre: 'maladie', ...sur, id: 'rhume-commun', valeur: 1 }, 'Cobaye contracte : Rhume commun.'],
+  // LDB 19 l.76 ; EDOC 13 l.276
+  [{ genre: 'mutation', ...sur, id: 'pattes-d-animaux', valeur: 1 }, 'Cobaye mute : Pattes d’animaux.'],
+  [{ genre: 'mutation', ...sur, id: 'pattes-d-animaux', valeur: 1, duree: { rounds: 5 } }, 'Cobaye mute : Pattes d’animaux pendant 5 Rounds.'],
+  // LDB 14 l.179 ; AA 09 l.124
+  [{ genre: 'monture', ...sur, monture: { id: 'cheval', nom: fixtureText('Destrier') }, valeur: 1 }, 'Cobaye enfourche Destrier.'],
+  [{ genre: 'monture', ...sur, monture: { id: 'cheval', nom: fixtureText('Destrier') }, valeur: -1 }, 'Cobaye quitte sa monture (Destrier).'],
   // EDOC 08 l.122 ; LDB 20 l.200
   [{ genre: 'dureeDeMaladie', ...sur, id: 'rhume-commun', valeur: 4 }, 'Cobaye : Rhume commun persiste (+4 jours).'],
   // MSRC 04 l.186
@@ -96,6 +102,7 @@ describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
       [{ genre: 'objet', ...sur, objet: epee, valeur: -1, issue: 'usee' }, 'Cobaye : Épée subit 1 Dégât.'],
       [{ genre: 'objet', ...sur, objet: epee, valeur: -1, issue: 'brisee' }, 'Cobaye : Épée se brise.'],
       [{ genre: 'objet', ...sur, objet: epee, valeur: 0, issue: 'lachee' }, 'Cobaye lâche Épée.'],
+      [{ genre: 'objet', ...sur, objet: epee, valeur: -1, issue: 'perdue' }, 'Cobaye perd Épée.'],
       [{ genre: 'objet', ...sur, objet: epee, valeur: 0, issue: 'intacte' }, null],
       [{ genre: 'objet', ...sur, objet: epee, valeur: 0, issue: 'sauvee' }, null],
       [{ genre: 'objet', ...sur, objet: epee, valeur: 0, issue: 'imperdable' }, null],

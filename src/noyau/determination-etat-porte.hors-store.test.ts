@@ -12,14 +12,13 @@ import { deFixe } from '../engine/dice.testkit';
 import { declarerLesSorties } from '../engine/sortiesDeTest.testkit';
 
 import { t } from '../i18n';
-import { conditionLabel } from '../data';
 import { createHero } from '../engine/character';
-import { hasCondition } from '../engine/conditions';
+import { addCondition, hasCondition } from '../engine/conditions';
 import { testScene } from '../scenes/test-fixture';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { faitsDe } from '../engine/faits';
 import type { Combatant } from '../engine/types';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import type { EntreeDuJournal } from '../engine/journal';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -67,12 +66,13 @@ describe('Détermination contre un Inconscient porté (LDB 16 l.117, LDB 17 l.61
   it('Détermination dépensée : l’État est RETIRÉ, puis REGAGNÉ en fin de Round tant que le porteur dure', () => {
     const h = preparer();
     const n = roundsDuPorteur(h);
+    const l0 = banc.getState().battle!.log.length;
     banc.getState().depenserLaDetermination(h.id, 'retirerUnEtat', 'inconscient');
     expect(hasCondition(vivant(h.id), 'inconscient'), 'le retrait A LIEU (LDB 17 l.61)').toBe(false);
     expect(vivant(h.id).resolve).toBe(0);
-    expect(banc.getState().battle!.log.slice(-3).map((e) => e.entree), 'la dépense dit le retrait une fois, le point dépensé, puis la sortie du pion porté').toEqual([
-      ligneDeTexte(t('cs.determinationRemove', { name: 'H', cond: conditionLabel('inconscient'), extra: '' })),
-      { sorte: 'fait', fait: { genre: 'reserve', cible: h.id, camp: 'groupe', champ: 'resolve', valeur: -1, total: 0 }, nom: 'H' },
+    expect(banc.getState().battle!.log.slice(l0).map((e) => e.entree), 'la dépense dit EXACTEMENT le point dépensé par son option, le pion porté retiré, puis sa sortie').toEqual([
+      { sorte: 'fait', fait: { genre: 'reserve', cible: h.id, camp: 'groupe', champ: 'resolve', valeur: -1, total: 0 }, nom: 'H', source: { entite: { kind: 'action', id: 'determination-etat' } } },
+      { sorte: 'fait', fait: { genre: 'etat', cible: h.id, camp: 'groupe', id: 'inconscient', valeur: -1 }, nom: 'H' },
       expect.objectContaining({ sorte: 'fait', fait: { genre: 'etat', cible: h.id, camp: 'groupe', id: 'assourdi', valeur: 1 } }),
     ]);
 
@@ -96,14 +96,29 @@ describe('Détermination contre un Inconscient porté (LDB 16 l.117, LDB 17 l.61
 });
 
 describe('le Point de Détermination dépensé ou regagné est un fait `reserve` (LDB 17 l.59-61, l.81)', () => {
-  it('chaque option de la dépense écrit EXACTEMENT un fait du point dépensé', () => {
-    for (const option of ['immuniserALaPsychologie', 'ignorerLesCritiques'] as const) {
+  it('chaque option de la dépense écrit EXACTEMENT un fait du point dépensé, nommé par son action, sans ligne', () => {
+    for (const [option, action] of [['immuniserALaPsychologie', 'determination-psychologie'], ['ignorerLesCritiques', 'determination-critique']] as const) {
       const h = preparer();
       const l0 = banc.getState().battle!.log.length;
       banc.getState().depenserLaDetermination(h.id, option);
-      const reserves = faitsDe(banc.getState().battle!.log.slice(l0).map((e) => e.entree)).filter((f) => f.genre === 'reserve');
-      expect(reserves, option).toEqual([{ genre: 'reserve', cible: h.id, camp: 'groupe', champ: 'resolve', valeur: -1, total: 0 }]);
+      const entrees = banc.getState().battle!.log.slice(l0).map((e) => e.entree);
+      expect(entrees.filter((e) => e.sorte === 'fait' && e.fait.genre === 'reserve'), option).toEqual([
+        { sorte: 'fait', fait: { genre: 'reserve', cible: h.id, camp: 'groupe', champ: 'resolve', valeur: -1, total: 0 }, nom: 'H', source: { entite: { kind: 'action', id: action } } },
+      ]);
+      expect(entrees.filter((e) => e.sorte === 'ligne'), option).toEqual([]);
     }
+  });
+
+  // LDB 17 l.61
+  it('retirer un État natif dit EXACTEMENT un pion retiré de cet État, sans ligne', () => {
+    const h = preparer();
+    addCondition(vivant(h.id), 'assourdi', 2);
+    const l0 = banc.getState().battle!.log.length;
+    banc.getState().depenserLaDetermination(h.id, 'retirerUnEtat', 'assourdi');
+    const entrees = banc.getState().battle!.log.slice(l0).map((e) => e.entree);
+    expect(faitsDe(entrees).filter((f) => f.genre === 'etat' && f.id === 'assourdi')).toEqual([{ genre: 'etat', cible: h.id, camp: 'groupe', id: 'assourdi', valeur: -1 }]);
+    expect(entrees.filter((e) => e.sorte === 'ligne')).toEqual([]);
+    expect(vivant(h.id).conditions.find((x) => x.id === 'assourdi')!.value).toBe(1);
   });
 
   it('agir selon sa Motivation regagne un point jusqu’au maximum, en fait à sa source ; au maximum, aucun fait', () => {

@@ -27,6 +27,11 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { Scene } from './monde/scene';
 import type { Possession } from '../engine/possession';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { faitsDe } from '../engine/faits';
+import { applyOps } from '../engine/ops';
+import { desDuTest } from '../engine/dice.testkit';
+import { campOf } from '../engine/relations';
+import { nomDe } from '../engine/nom';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -326,6 +331,23 @@ describe('Combat monté AUTHORÉ — `mount` / `ridesEntityId` au spawn (LDB 14 
     expect(monture.riderId).toBe(cavalierId);
     expect(cavalier.mountId).toBe(montureId);
     expect(cavalier.pos).toEqual(monture.pos);
+    expect(faitsDe(battle.log.map((e) => e.entree)).filter((f) => f.genre === 'monture'), 'la mise en place ne dit aucun lien').toEqual([]);
+  });
+
+  // AA 09 l.124
+  it('la monture tuée désarçonne son cavalier : EXACTEMENT le lien défait', () => {
+    const { scene, montureId, cavalierId } = cavalerieScene(true);
+    const battle = startCavalerie(scene);
+    const monture = battle.combatants.find((c) => c.id === montureId)!;
+    const cavalier = battle.combatants.find((c) => c.id === cavalierId)!;
+    const mort = applyOps(monture, [{ op: 'kill' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, round: battle.round, catalogue: banc.getState().catalogue });
+    expect(faitsDe(mort).map((f) => f.genre)).toEqual(['mort']);
+    const l0 = banc.getState().battle!.log.length;
+    checkBattleOver(banc.getState, banc.setState);
+    expect(banc.getState().battle!.log.slice(l0).map((e) => e.entree)).toEqual([
+      { sorte: 'fait', fait: { genre: 'monture', cible: cavalierId, camp: campOf(cavalier), monture: { id: montureId, nom: nomDe(monture) }, valeur: -1 }, nom: nomDe(cavalier) },
+    ]);
+    expect(cavalier.mountId).toBeUndefined();
   });
 
   it('membre `mount` SANS `ridesEntityId` : la monture reste chevauchable, personne ne la monte', () => {

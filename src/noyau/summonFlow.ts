@@ -23,9 +23,9 @@ import { inBattleId } from './monde/combatants';
 import { spawnEnemy, traitsDeLIndividu } from './monde/spawn';
 import { grantTrait } from '../engine/grantedTraits';
 import { resolveFormula, type GameOp } from '../engine/ops';
-import { nomDeSource } from '../engine/faits';
+import type { Applique } from '../engine/faits';
 import { indiceSurLeProfil, slBonus, type DrsDuCtx } from '../engine/formule';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction, sortirDeLaRencontre } from '../engine/conditions';
 import { RNG } from '../engine/dice';
 import { t } from '../i18n';
 import { chebyshev } from '../engine/grid';
@@ -143,8 +143,9 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
 
 /**
  * Dissipe les invocations expirées au franchissement de Round : durée écoulée (`round` a dépassé
- * `expiresAtRound`) OU lanceur hors de combat (`despawnIfSummonerDown`). Mute la bataille (retire
- * des combattants ET de l'ordre), renvoie le journal de dissipation.
+ * `expiresAtRound`) OU lanceur hors de combat (`despawnIfSummonerDown`). Chacune sort de la rencontre
+ * (`sortirDeLaRencontre`, raison `finDInvocation`), puis quitte la bataille (combattants ET ordre) ; rend leurs faits.
+ * LDB 46 l.93 ; LDB 47 l.29 ; LDB 50 l.43, l.94, l.106 ; LDB 43 l.234
  */
 export function purgeExpiredSummons(battle: BattleState, round: number): EntreeDuJournal[] {
   const gone = battle.combatants.filter((c) => {
@@ -157,9 +158,11 @@ export function purgeExpiredSummons(battle: BattleState, round: number): EntreeD
     return false;
   });
   if (!gone.length) return [];
+  const a: Applique = [];
+  for (const c of gone) sortirDeLaRencontre(c, 'finDInvocation', null, a);
   const goneIds = new Set(gone.map((c) => c.id));
   battle.combatants = battle.combatants.filter((c) => !goneIds.has(c.id));
   battle.order = battle.order.filter((id) => !goneIds.has(id));
   if (battle.baseOrder) battle.baseOrder = battle.baseOrder.filter((id) => !goneIds.has(id));
-  return gone.map((c) => ligneDeTexte(t('summon.dispels', { name: nomDe(c), label: nomDeSource(c.summon) })));
+  return a;
 }

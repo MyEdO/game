@@ -88,7 +88,7 @@ describe('« Je te renie ! » sans choix : le roguelite ne gère pas la Résilie
     const r = jouerLEpreuve([heros], autel, 5);
     const journal = r.journal.join(' ');
     expect(journal).toContain(`${heros.label} échoue à contenir sa Corruption`);
-    expect(journal).toContain(`${heros.label} MUTE`);
+    expect(journal).toContain(`${heros.label} mute :`);
     expect(r.groupe[0].mutations).toHaveLength(1);
     expect(r.groupe[0].resilience).toBe(2);
   });

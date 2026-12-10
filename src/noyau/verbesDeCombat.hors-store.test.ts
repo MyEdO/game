@@ -188,7 +188,7 @@ describe('Course : un seul verdict pour l’offre, le geste et la zone (`refusDe
       const b = partie.etat().battle!;
       const R = activeCombatant(b)!;
       const monture = b.combatants.find((c) => c.mountable)!;
-      mountUp(R, monture);
+      mountUp(R, monture, []);
       R.engagedWith = [];
       R.talents = [...(R.talents ?? []), { talentId: 'sprinter', times: 1 }];
       R.resilience = 2;

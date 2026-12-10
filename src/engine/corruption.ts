@@ -199,7 +199,7 @@ export function attachMutation(
  *  ap/skillMod/grantNaturalWeapon/apparence — lus EN DIRECT sur `c.mutations` par passiveMods/le
  *  loadout — disparaissent avec elle) et RÉVERSE les grants STRUCTURELS posés à l'attache (Trait, Trait psy,
  *  Talent). Sert la mutation TEMPORISÉE de l'op `rollMutation` (Allure démoniaque « pour toute la durée du
- *  Sort », EDOC 13 l.276-277) ; le chemin CORRUPTION (corruptionFlow → `attacherLaMutation`, sans effet
+ *  Sort », EDOC 13 l.276) ; le chemin CORRUPTION (corruptionFlow → `attacherLaMutation`, sans effet
  *  actif porteur) reste PERMANENT, jamais détaché. Armes, PA et Blessures dérivés se rapprochent chez l'appelant
  *  (`rapprocherDesMutations`, `engine/items.ts`), comme à l'attache. Mute `c`. */
 export function detachMutation(c: Combatant, m: Mutation): void {

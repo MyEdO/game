@@ -84,7 +84,7 @@ import { armesDuProfil, profilDArmeDuTrait, uidDeLArmeDuTrait } from './creature
 import { armourPhysiqueAt, sourceDuTraitA, userLePADuTrait } from './armourBypass';
 import { removeGrantedTrait, sameInstance } from './grantedTraits';
 import { reconcilierLesBlessures, removeActiveEffects } from './conditions';
-import { entreeDeFait, faitDObjet, type Applique, type FaitDObjet, type ObjetTenu, type OpAppliquee } from './faits';
+import { entreeDeFait, faitDObjet, type Applique, type DureeDuFait, type FaitDObjet, type ObjetTenu, type OpAppliquee } from './faits';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { campOf } from './relations';
 import { classesDeCarriere } from './groups';
@@ -1431,10 +1431,16 @@ export function rapprocherDesMutations<T>(c: Combatant, changer: () => T, a: App
   return change;
 }
 
-/** `c` porte la mutation `m` (`attachMutation`) et s'y rapproche (`rapprocherDesMutations`). Rend l'instance
- *  attachée. LDB 85 l.245 */
-export function attacherLaMutation(c: Combatant, m: Mutation, rng: RNG, a: Applique, cat: Catalogue = catalogueDuProcessus(), cibles?: readonly string[]): Mutation {
-  return rapprocherDesMutations(c, () => attachMutation(c, m, rng, cat, cibles), a, cat);
+/** `c` porte la mutation `m` (`attachMutation`), le dit dans `a` par le fait `mutation` (de durée `duree` si elle est
+ *  temporaire), puis s'y rapproche (`rapprocherDesMutations`). Rend l'instance attachée. LDB 85 l.245 ; LDB 19 l.76 */
+export function attacherLaMutation(
+  c: Combatant, m: Mutation, rng: RNG, a: Applique, cat: Catalogue = catalogueDuProcessus(), cibles?: readonly string[], duree?: DureeDuFait,
+): Mutation {
+  return rapprocherDesMutations(c, () => {
+    const inst = attachMutation(c, m, rng, cat, cibles);
+    a.push(entreeDeFait(c, { genre: 'mutation', cible: c.id, camp: campOf(c), id: inst.id, valeur: 1, ...(duree ? { duree } : {}) }));
+    return inst;
+  }, a, cat);
 }
 
 /** Traits d'arme de fiche de `c` dont l'objet est porté, par uid d'objet. PUR. */

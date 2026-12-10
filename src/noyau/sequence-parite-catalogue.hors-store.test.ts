@@ -267,7 +267,7 @@ const V8C1: Site[] = [
 ];
 
 /* ── V8c₂ : les cinq fichiers de la tranche 2 rendus au catalogue (invariant ZÉRO) ────────────────
- * `combatEffects` (`eff.*`), `store` (`store.*`), `travelFlow` (`tf.*`), `riverVoyageFlow` (`fleuve.*`),
+ * `combatEffects` (`eff.*`), `store` (`store.*`), `travelFlow` (`tf.*`), `riverVoyageFlow`,
  * `engine/disease` (`dz.*`). Échantillons pris sur les formes qui se cassent le plus vite : signe
  * porté par l'appelant, pluriels multiples dans UNE phrase, fragments optionnels concaténés, unités
  * accolées, ponctuation typographique (≤, −, ÷, —, …), et les compositions à DEUX clés. */
@@ -479,10 +479,10 @@ const V8C3: Site[] = [
   },
 ];
 
-/* ── V8c₄ : les treize fichiers de la LONGUE TRAÎNE rendus au catalogue (invariant ZÉRO) ─────────
+/* ── V8c₄ : les douze fichiers de la LONGUE TRAÎNE rendus au catalogue (invariant ZÉRO) ─────────
  * `provisions` (`prov.*`), `suffocation` (`suff.*`), `exposition-nocturne` (`exp.*`), `mountTravel` (`mt.*`),
  * `shipCritical` (`shipCrit.*`/`shipLoc.*`), `spellRangeFormat` (`spellFmt.*`), `upkeep`, `medicFlow`
- * (`medic.*`), `netFlow` (`coop.*`), `travelPostes` (`tp.*`), `corruptionFlow` (`cor.*`),
+ * (`medic.*`), `riverVoyageFlow`,
  * `seaActivities` (`sact.*`), `portFlow` (`port.*`), `partyFlow` (`pf.*`). DEUX oracles portent le
  * texte CORRIGÉ, pas celui d'avant : la LOCALISATION de Critique de navire et la CARRIÈRE d'arrivée
  * étaient rendues en ID brut (« Critique navire (greement) », « carrière → chasseur-de-primes ») —
@@ -548,11 +548,6 @@ const V8C4: Site[] = [
     site: 'medicFlow.ts — passe de Chirurgie (signe du DR)',
     avant: `${HEROS3} ${'opère'} ${'Kurt'} — passe : DR ${'+2'} (total ${5}/${10}).`,
     apres: t('medic.pass', { healer: HEROS3, verb: t('medic.verbSurgery'), patient: 'Kurt', dr: '+2', cum: 5, target: 10 }),
-  },
-  {
-    site: 'corruptionFlow.ts — mutation (la NATURE et le MOT de nature en deux clés)',
-    avant: `${HEROS3} MUTE : ${'Peau écailleuse'} — Corruption ${'physique'} (${37} → ${'corps'}).`,
-    apres: t('cor.mutates', { name: HEROS3, label: 'Peau écailleuse', kind: t('cor.kindPhysique'), roll: 37, what: t('cor.body') }),
   },
   {
     site: 'seaActivities.ts — Planque de Cartographie (≤ typographique, monnaie formatée)',
@@ -636,11 +631,6 @@ const V8C5: Site[] = [
     apres: t('turn.exhausted', { name: HEROS5 }),
   },
   {
-    site: 'mount.ts — monture hors de combat : le cavalier est désarçonné (LDB 14 l.182)',
-    avant: `${HEROS5} est désarçonné — sa monture (${'Destrier'}) est hors de combat.`,
-    apres: t('mount.unhorsed', { rider: HEROS5, mount: 'Destrier' }),
-  },
-  {
     site: 'rollFlowFactory.ts — relance OFFERTE (repli sur « Bénédiction de Chance »)',
     avant: `${HEROS5} relance sans dépenser de Chance (${'Bénédiction de Chance'}).`,
     apres: t('roll.freeReroll', { name: HEROS5, src: t('roll.blessingFallback') }),
@@ -711,9 +701,9 @@ describe('#1318 V8b/V8b₂/V8c₀/V8c₁/V8c₂ — la migration au catalogue es
     expect(V8C1.length, 'échantillons des trois flux passés MIGRÉS par V8c₁ (interlude / bataille de masse / marchand)').toBe(14);
     expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(21);
     expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(16);
-    expect(V8C4.length, 'échantillons des TREIZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(16);
-    expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(19);
-    expect(TOUS.length).toBe(108);
+    expect(V8C4.length, 'échantillons des DOUZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(15);
+    expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(18);
+    expect(TOUS.length).toBe(106);
   });
 
   it('MUTATION : l’oracle est SENSIBLE — un tiret cadratin changé en tiret court diverge', () => {

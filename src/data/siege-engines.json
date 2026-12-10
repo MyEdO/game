@@ -513,6 +513,7 @@
     "subType": {
       "id": "armes-de-siege"
     },
+    "famille": "canon",
     "weaponGroup": {
       "id": "poudre-noire"
     },
@@ -591,6 +592,7 @@
     "subType": {
       "id": "armes-de-siege"
     },
+    "famille": "canon",
     "weaponGroup": {
       "id": "poudre-noire"
     },
@@ -669,6 +671,7 @@
     "subType": {
       "id": "armes-de-siege"
     },
+    "famille": "canon",
     "weaponGroup": {
       "id": "poudre-noire"
     },
@@ -815,6 +818,7 @@
     "subType": {
       "id": "armes-de-siege"
     },
+    "famille": "pierrier",
     "weaponGroup": {
       "id": "poudre-noire"
     },
@@ -1224,6 +1228,7 @@
     "subType": {
       "id": "armes-de-siege"
     },
+    "famille": "canon",
     "weaponGroup": {
       "id": "machine-de-guerre"
     },

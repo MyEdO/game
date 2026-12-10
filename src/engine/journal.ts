@@ -152,7 +152,8 @@ type Coup =
   | ({ sorte: 'coup'; issue: Exclude<IssueDuCoup, ToucheDuCoup> } & Incidents)
   | ({ sorte: 'coup'; issue: ToucheDuCoup; chiffres: ChiffresDuCoup; sansPrise?: SansPrise } & Incidents);
 
-/** Une compagnie ou un lieu d'un fait du tour : son id, et son nom tel que le groupe le connaît à la naissance de l'entrée. */
+/** Une compagnie, un lieu d'un fait du tour ou un combattant : son id, et son nom tel que le groupe le connaît à la naissance
+ *  de l'entrée. */
 export interface Designe { id: string; nom: string }
 
 /** Où se tient une rencontre du tour au journal : son lieu, ou les deux lieux de sa route (MyEdO/game#5585). */

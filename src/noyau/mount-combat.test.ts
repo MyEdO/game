@@ -17,7 +17,7 @@ describe('mount — modificateurs de Combat monté (LDB 14 l.179-184)', () => {
   it('+20 : un cavalier frappe une cible plus petite que sa monture (l.180), mêlée ET tir', () => {
     const horse = mk('h', 'grande', { movement: 8 });
     const knight = mk('k', 'moyenne');
-    mountUp(knight, horse);
+    mountUp(knight, horse, []);
     const b = battle([horse, knight]);
     const ogre = mk('o', 'moyenne'); // plus petit que la monture (grande)
     expect(mountedAttackMods(b, knight, ogre, 'melee', CAT)).toContainEqual(ligneDeRegle('combat-monte', 'cible-plus-petite'));
@@ -30,7 +30,7 @@ describe('mount — modificateurs de Combat monté (LDB 14 l.179-184)', () => {
   it('−10 : viser le cavalier en mêlée quand on est plus petit que sa monture (l.181) — pas au tir', () => {
     const horse = mk('h', 'grande');
     const knight = mk('k', 'moyenne');
-    mountUp(knight, horse);
+    mountUp(knight, horse, []);
     const goblin = mk('gob', 'petite'); // plus petit que la monture (grande)
     const b = battle([horse, knight, goblin]);
     expect(mountedAttackMods(b, goblin, knight, 'melee', CAT)).toContainEqual(ligneDeRegle('combat-monte', 'cibler-le-cavalier'));
@@ -55,7 +55,7 @@ describe('mount — modificateurs de Combat monté (LDB 14 l.179-184)', () => {
   it('mountMovement : le cavalier se déplace avec le Mouvement de sa monture (l.179)', () => {
     const horse = mk('h', 'grande', { movement: 8 });
     const knight = mk('k', 'moyenne', { movement: 4 });
-    mountUp(knight, horse);
+    mountUp(knight, horse, []);
     const b = battle([horse, knight]);
     expect(mountMovement(b, knight, 2)).toBe(8); // monture : Marche 16 m à 2 m par case
     expect(mountMovement(b, horse, 2)).toBe(8);  // la monture elle-même

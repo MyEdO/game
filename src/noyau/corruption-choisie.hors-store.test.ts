@@ -190,7 +190,7 @@ function tirerLaMutationACible(talent: boolean, faces: readonly number[]) {
   try {
     pushStep(banc.setState, () => tableStep({
       id: 'mutation-a-cible', kind: 'mutationTable', label: t('step.mutation'), actorId: 'h', table: { tableId: TABLE_CIBLEE },
-      mutation: { heroId: 'h', tableId: TABLE_CIBLEE, kind: 'mentale', natureRoll: 1 }, stake: combatStakeRef('mutation-tableau', undefined, CATALOGUE),
+      mutation: { heroId: 'h', tableId: TABLE_CIBLEE }, stake: combatStakeRef('mutation-tableau', undefined, CATALOGUE),
     }), 'test');
     const vues = new Map<string, CascadeStep>();
     const journal: string[] = [];

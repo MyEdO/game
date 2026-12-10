@@ -70,6 +70,7 @@ import {
   faitDAcquisition,
   objetRecu,
   faitDArgent,
+  faitDObjet,
   nomDeSource,
   type Applique,
   type DureeDuFait,
@@ -1633,7 +1634,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const objet = o.tirage === 'plusPrecieux' ? objetLePlusPrecieux(target, cat) : objetAuHasard(target, ctx.rng, cat);
         if (!objet) break;
         retirerLesUnites(target, { [objet.uid]: unitesDeLObjet(objet) }, cat);
-        lines.push(ligneDeTexte(t('op.objetPerdu', { name: nomDe(target), objet: objet.label })));
+        emettre(target, faitDObjet(target, objetTenu(objet), 'perdue'));
         break;
       }
       case 'statusMod': {
@@ -1850,18 +1851,21 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'removeShipPoste': {
-        // « Canon perdu » (MDG 13 l.765) : une pièce passe par-dessus bord — retirée de la coque + son
-        // chef démancipé. La coque (`target`) est la source de vérité ; l'équipage vient de `ctx.crew`.
-        const postes = target.postes;
-        if (postes?.length) {
-          const [lost] = postes.splice(rng.int(0, postes.length - 1), 1);
+        // MDG 13 l.765 ; la coque (`target`) porte les postes, l'équipage vient de `ctx.crew`.
+        const postes = target.postes ?? [];
+        const familleDe = (p: (typeof postes)[number]) => entreeDe('siegeEngines', p.item.trappingId, cat)?.famille;
+        const famille = o.familles.find((f) => postes.some((p) => familleDe(p) === f));
+        const candidats = postes.filter((p) => famille !== undefined && familleDe(p) === famille);
+        if (candidats.length) {
+          const lost = candidats[rng.int(0, candidats.length - 1)];
+          postes.splice(postes.indexOf(lost), 1);
           const chef = lost.crewIds?.[0] ? ctx.crew?.find((c) => c.id === lost.crewIds![0]) : undefined;
           if (chef?.mannedPoste === lost) { // il ne sert plus rien
             chef.mannedPoste = undefined;
             const piece = (chef.weapons ?? []).find((w) => w.uid === lost.item.uid);
             if (piece) lacherLArme(chef, piece, cat);
           }
-          lines.push(ligneDeTexte(t('op.posteDeNavireRetire', { name: lost.item.label })));
+          emettre(target, faitDObjet(target, objetTenu(lost.item), 'perdue'));
         }
         break;
       }
@@ -2117,17 +2121,15 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'rollMutation': {
-        // Mutation à DURÉE du Sort (EDOC 13 l.276-277) — même chemin que la Corruption (rollMutation +
-        // attacherLaMutation), sans reveal ni damnation (moteur pur ; la couche state expose la modale via son
-        // propre flux de mutation). Durée du ctx par défaut → ActiveEffect porteur qui la détache à
-        // l'expiration ; permanente (`duration:'permanent'` OU ctx sans durée) → aucun porteur (comme grantTrait).
+        // EDOC 13 l.276 ; durée du ctx par défaut : l'ActiveEffect porteur la détache à l'expiration ;
+        // permanente (`duration:'permanent'` ou ctx sans durée) : aucun porteur.
         const dur = o.duration === 'permanent' ? { scale: 'permanent' as const } : durationFromCtx(ctx);
-        const m = attacherLaMutation(target, rollMutation(o.table.id, rng, undefined, cat), rng, sortie, cat);
+        const m = attacherLaMutation(target, rollMutation(o.table.id, rng, undefined, cat), rng, sortie, cat, undefined,
+          dur.scale === 'permanent' ? undefined : dureeDuFait(dur).duree);
         if (dur.scale !== 'permanent') {
           target.activeEffects = target.activeEffects ?? [];
           target.activeEffects.push({ label: nomDeSource(ctx, 'mutation'), bonus: 0, duration: dur, grantedMutation: m });
         }
-        lines.push(ligneDeTexte(t('op.tirageDeMutation', { name: nomDe(target), mutation: m.label, durability: dur.scale === 'permanent' ? t('op.mutationPermanente') : t('op.mutationTemporaire') })));
         break;
       }
       case 'charDamage': {

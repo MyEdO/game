@@ -25,10 +25,8 @@ import { t } from '../i18n';
 import { ciblePsy } from '../engine/psych/ciblage';
 import { sceneEntitySchema } from '../data/schemas/defs-scenes/scene';
 import { idDEtiquetteDObjet } from '../lib/entityId';
-import { nomDe } from '../engine/nom';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { texteDe } from '../engine/journal.testkit';
 import { faitsDe } from '../engine/faits';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
@@ -239,7 +237,7 @@ describe('encounterPsychFlow — Psychologie à la rencontre HORS COMBAT (bandes
     // Verdict PAR RANGÉE : chaque rangée porte SA conséquence (jamais un agrégat de bande) ; la dépense se dit à son verbe.
     const done = banc.getState().journal;
     expect(faitsDe(done).filter((f) => f.genre === 'psychologie')).toEqual([expect.objectContaining({ cible: b.id, id: 'animosite', valeur: 1 })]);
-    expect(done.map((l) => texteDe(l))).toContain(t('psy.determinationImmune', { name: nomDe(ha) }));
+    expect(done.filter((e) => e.sorte === 'fait' && e.fait.genre === 'reserve')).toEqual([expect.objectContaining({ fait: expect.objectContaining({ cible: a.id, champ: 'resolve', valeur: -1 }), source: { entite: { kind: 'action', id: 'determination-psychologie' } } })]);
   });
 
   // Sonde du juge (L1) : une bande ne doit pas être SOURDE au seam `onOwnTestFailed` — MSRC 16 l.152-158

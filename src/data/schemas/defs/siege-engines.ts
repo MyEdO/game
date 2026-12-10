@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { metaDesChamps } from '../grammaire/meta';
 import { affinerAvecCatalogues, ref } from '../grammaire/ref';
-import { availabilitySchema, moneySchema } from '../grammaire/valeurs';
+import { availabilitySchema, familleDEnginSchema, moneySchema } from '../grammaire/valeurs';
 import { champsDesVues, metaDesVues, refuserLesVues } from '../grammaire/vues';
 import { categorieDArmeSchema, lireLesGroupesDeSiege, profilDArmeDeCatalogueSchema } from './trappings';
 
@@ -17,6 +17,8 @@ const doc = document(
     categorie: categorieDArmeSchema,
     subType: ref('weaponGroup'),
     siegeFootprint: z.number().optional(),
+    /** La famille qu'une règle lit (`removeShipPoste`). MDG 12 l.385, l.393 */
+    famille: familleDEnginSchema.optional(),
     enc: z.number().optional(),
     availability: availabilitySchema,
     price: moneySchema,
@@ -28,6 +30,7 @@ const doc = document(
     categorie: { label: 'Catégorie' },
     subType: { label: 'Sous-type', inverseCodex: true },
     siegeFootprint: { label: 'Empreinte au sol' },
+    famille: { label: 'Famille' },
     enc: { label: 'Encombrement' },
     availability: { label: 'Disponibilité' },
     price: { label: 'Prix' },
