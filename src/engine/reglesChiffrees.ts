@@ -105,6 +105,11 @@ export function rangeesDeRegle(id: RegleChiffree, cat: Catalogue = catalogueDuPr
   return [...rangees(id, cat).values()].map((r) => r.rangee);
 }
 
+/** La rangée `cle` de la règle `id` quand elle est en vigueur sous `cat`, pour qui lit un champ de la rangée et non sa ligne. */
+export function rangeeDeRegle<R extends RegleChiffree>(id: R, cle: RangeeDe<R>, cat: Catalogue): RangeeDeRegleData | undefined {
+  return rangees(id, cat).get(cle)?.rangee;
+}
+
 /** Ce que précise une lecture de rangée : `ajuste` transforme le modificateur LU, dans l'échelle de la rangée, quand une
  *  autre règle le module (Salve par tir, Ambidextre, Tireur embusqué) ; `canal`, la portée de l'attaque qui la lit. */
 export interface LectureDeRangee {

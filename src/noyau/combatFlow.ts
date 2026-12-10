@@ -160,7 +160,7 @@ import {
   type SuiteDuMode,
   rangeBandId,
 } from '../engine/combat';
-import { ligneDeRegle, rangeesDeRegle, testDeRegle } from '../engine/reglesChiffrees';
+import { ligneDeRegle, rangeeDeRegle, testDeRegle } from '../engine/reglesChiffrees';
 import {
   cibleDeMeleeOuverte,
   engage,
@@ -1144,7 +1144,7 @@ export function strayShotVictim(res: AttackResult, penalite: Parameters<typeof r
  *  la cible est engagée avec l'un de ceux que nomme son `engageeAvec` (un allié de l'attaquant, ou quiconque) ; aucun
  *  sinon. LDB 14 l.114 ; CRB 036 l.203 */
 export function engagesDuTirDansLaMelee(battle: BattleState, attaquant: Combatant, cible: Combatant, cat: Catalogue = catalogueDuProcessus()): Combatant[] {
-  const rangee = rangeesDeRegle('tir-dans-un-combat-au-corps-a-corps', cat).find((r) => r.id === 'tir-dans-la-melee');
+  const rangee = rangeeDeRegle('tir-dans-un-combat-au-corps-a-corps', 'tir-dans-la-melee', cat);
   if (!rangee) return [];
   const engages = engagesDe(cible, battle.combatants, cat);
   const allie = (c: Combatant) => relationBetween({ id: attaquant.id, camp: campOf(attaquant) }, { id: c.id, camp: campOf(c) }) === 'allie';
