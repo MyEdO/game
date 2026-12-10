@@ -1,15 +1,16 @@
 /**
- * RENONCER À LA VENTE (#5257) : au port comme à la halle, avec ou sans Test de Marchandage, la vente d'une cargaison se
- * conclut ou se refuse au prix proposé, dans une étape de choix qui suit le jet. Rien n'est crédité ni retiré de la cale
- * ou du convoi sans « Conclure » validé ; seul le pilote immédiat conclut d'office. MSRC 13 l.158 ; MDG 15 l.385
+ * RENONCER À LA VENTE (#5257) : au port comme à la halle, la vente d'une cargaison se conclut ou se refuse au prix
+ * proposé : sur l'étape de Marchandage jetée (« Conclure », « Refuser le marché ») avec un marchandeur, dans l'étape de
+ * choix qui suit la recherche d'acheteur sans lui. Rien n'est crédité ni retiré de la cale ou du convoi sans « Conclure »
+ * validé ; seul le pilote immédiat conclut d'office. MSRC 13 l.158 ; MDG 15 l.385
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { testeurDOffice } from './rollSeam';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import {
-  aLaHalleDeTest, auPortDeTest, etapeCourante, ouvrirLeMarchandageDeVente, PORT_DE_TEST, poserLeDeDuMarchandeur,
-  trancherLaConclusion,
+  aLaHalleDeTest, auPortDeTest, etapeCourante, marchanderEtLire, ouvrirLeMarchandageDeVente, PORT_DE_TEST,
+  poserLeDeDuMarchandeur, trancherLaConclusion,
 } from './cargaison.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { poserEtatAAuteur } from '../engine/conditions';
@@ -72,20 +73,24 @@ function inconscient(): Combatant {
   return h;
 }
 
-/** Une vente au lieu `lieu` menée jusqu'à son étape de conclusion : avec marchandeur, le Marchandage gagné (dé 1 contre
- *  un acheteur aux dés hauts) puis validé ; sans, la recherche d'acheteur validée. Rend la variation du prix, l'acteur
- *  du Marchandage, la bourse et l'Enc tenu avant le geste de vente. */
-function jusquALaConclusion(lieu: LieuDeVente, avecMarchandeur: boolean): { pct: number; marchandeur?: string; bourse: number; enc: number } {
+/** Une vente au lieu `lieu` ouverte : avec marchandeur, l'étape de Marchandage courante, sans dé ; sans, l'étape de
+ *  conclusion qui suit la recherche d'acheteur. Rend l'acteur du Marchandage, la bourse et l'Enc tenu avant le geste. */
+function ouvrirLaVente(lieu: LieuDeVente, avecMarchandeur: boolean): { marchandeur?: string; bourse: number; enc: number } {
   const bourse = toBrass(partyMoneyTotal(get));
   const enc = lieu.encTenu(get());
   get().fenetreChoisir(lieu.fenetre, 'vendre', lieu.lotId);
   const etape = ouvrirLeMarchandageDeVente(get, reprendre, 10, 100);
-  if (!avecMarchandeur) return { pct: 0, bourse, enc };
+  if (!avecMarchandeur) return { bourse, enc };
   expect(etape.kind).toBe(lieu.marchandage);
-  poserLeDeDuMarchandeur(get, 1);
-  get().jetValider('cascade');
-  reprendre();
-  return { pct: Number(etapeCourante(get).meta?.pct), marchandeur: etape.actorId, bourse, enc };
+  return { marchandeur: etape.actorId, bourse, enc };
+}
+
+/** Une vente au lieu `lieu` menée jusqu'à son choix : avec marchandeur, le Marchandage gagné (dé 1 contre un acheteur
+ *  aux dés hauts), jeté sans être validé ; sans, l'étape de conclusion. */
+function jusquAuChoix(lieu: LieuDeVente, avecMarchandeur: boolean): { marchandeur?: string; bourse: number; enc: number } {
+  const ouverte = ouvrirLaVente(lieu, avecMarchandeur);
+  if (avecMarchandeur) poserLeDeDuMarchandeur(get, 1);
+  return ouverte;
 }
 
 /** La cascade a atteint son bilan, ou s'est close. */
@@ -95,28 +100,31 @@ for (const lieu of LIEUX) {
   for (const avecMarchandeur of [true, false]) {
     const groupe = () => [avecMarchandeur ? marchandeur() : inconscient()];
     describe(`${lieu.nom}, ${avecMarchandeur ? 'avec' : 'sans'} marchandeur : la conclusion de la vente`, () => {
-      it('après le jet validé : l’étape de conclusion, « Conclure » au prix prévu ou « Refuser le marché », rien encaissé ni retiré', () => {
+      it('au choix : « Conclure » ou « Refuser le marché », rien encaissé ni retiré', () => {
         lieu.poser(groupe());
-        const { pct, bourse, enc } = jusquALaConclusion(lieu, avecMarchandeur);
-        if (avecMarchandeur) expect(pct, 'le marchandeur l’emporte').toBeGreaterThan(0);
+        const { bourse, enc } = jusquAuChoix(lieu, avecMarchandeur);
         const etape = etapeCourante(get);
-        expect(etape.kind).toBe(lieu.conclusion);
-        expect(etape.options?.map((o) => [o.key, o.label])).toEqual([
-          ['conclure', t('cargo.conclure', { prix: formatMoney(fromBrass(lieu.recette(get(), pct))) })], ['renoncer', t('cargo.refuserLeMarche')],
-        ]);
+        expect(etape.kind).toBe(avecMarchandeur ? lieu.marchandage : lieu.conclusion);
+        expect([etape.defaultChoice, etape.options?.map((o) => [o.key, o.label])]).toEqual(avecMarchandeur
+          ? ['conclure', [['conclure', t('cargo.conclureLeMarche')], ['refuser', t('cargo.refuserLeMarche')]]]
+          : ['conclure', [['conclure', t('cargo.conclure', { prix: formatMoney(fromBrass(lieu.recette(get(), 0))) })], ['renoncer', t('cargo.refuserLeMarche')]]]);
         expect(toBrass(partyMoneyTotal(get))).toBe(bourse);
         expect(lieu.encTenu(get())).toBe(enc);
       });
 
       it('« Refuser le marché » : l’étape validée sur cette option, bourse et lot inchangés, le bilan atteint', () => {
         lieu.poser(groupe());
-        const { bourse, enc } = jusquALaConclusion(lieu, avecMarchandeur);
+        const { bourse, enc } = jusquAuChoix(lieu, avecMarchandeur);
         let vue: Jeu['pendingCascade'] = null;
         const desabonne = banc.subscribe((s) => { if (s.pendingCascade) vue = s.pendingCascade; });
-        trancherLaConclusion(get, 'renoncer');
+        if (avecMarchandeur) {
+          get().jetRegler('cascade', 'issue', 'refuser', etapeCourante(get).id);
+          reprendre();
+        } else trancherLaConclusion(get, 'renoncer');
         desabonne();
-        const conclusion = (vue as Jeu['pendingCascade'])?.participants.filter((e) => e.kind === lieu.conclusion).pop();
-        expect(conclusion?.chosen, 'l’option retenue sur l’étape').toBe('renoncer');
+        const kind = avecMarchandeur ? lieu.marchandage : lieu.conclusion;
+        const choisie = (vue as Jeu['pendingCascade'])?.participants.filter((e) => e.kind === kind).pop();
+        expect(choisie?.chosen, 'l’option retenue sur l’étape').toBe(avecMarchandeur ? 'refuser' : 'renoncer');
         expect(toBrass(partyMoneyTotal(get))).toBe(bourse);
         expect(lieu.encTenu(get())).toBe(enc);
         expect(auBilan()).toBe(true);
@@ -124,8 +132,10 @@ for (const lieu of LIEUX) {
 
       it('« Conclure » : la bourse croît de la recette, le lot quitte son porteur', () => {
         lieu.poser(groupe());
-        const { pct, bourse } = jusquALaConclusion(lieu, avecMarchandeur);
-        trancherLaConclusion(get, 'conclure');
+        const { bourse } = ouvrirLaVente(lieu, avecMarchandeur);
+        const pct = avecMarchandeur ? garanti(marchanderEtLire(get, reprendre, 1), lieu.nom, 'fait de prix du Marchandage') : 0;
+        if (avecMarchandeur) expect(pct, 'le marchandeur l’emporte').toBeGreaterThan(0);
+        else trancherLaConclusion(get, 'conclure');
         expect(toBrass(partyMoneyTotal(get)) - bourse).toBe(lieu.recette(get(), pct));
         expect(lieu.encTenu(get())).toBe(0);
         expect(auBilan()).toBe(true);
@@ -144,15 +154,15 @@ for (const lieu of LIEUX) {
     });
   }
 
-  it(`${lieu.nom}, coop : l’étape de conclusion appartient au siège du marchandeur, pas au meneur`, () => {
+  it(`${lieu.nom}, coop : le choix sur l’étape jetée appartient au siège du marchandeur, pas au meneur`, () => {
     lieu.poser(tousLesHerosDeScenario(idsDeTest));
     const best = garanti(testeurDOffice({ membres: get().party }, { skill: { id: 'marchandage' } }, 'horsHote'), lieu.nom, 'marchandeur du groupe').actor;
     const meneur = garanti(get().party.find((x) => x.id !== best.id), lieu.nom, 'meneur autre que le marchandeur');
     set({ meneurChoisi: meneur.id });
-    const { marchandeur: acteur } = jusquALaConclusion(lieu, true);
+    const { marchandeur: acteur } = jusquAuChoix(lieu, true);
     expect(acteur, 'le Marchandage est joué par le marchandeur').toBe(best.id);
     set({ net: { ...get().net, mode: 'hote', mySeat: 0, seatNames: { 0: 'Hôte', 1: 'Antoine' }, ownership: { [best.id]: 1 } } });
-    expect(etapeCourante(get).kind).toBe(lieu.conclusion);
+    expect(etapeCourante(get).kind).toBe(lieu.marchandage);
     expect(modalOwnerOf(get())).toBe(acteur);
     expect(ownsLocal({ ...get(), net: { ...get().net, mySeat: 1 } }, best.id)).toBe(true);
     expect(ownsLocal(get(), best.id), 'l’hôte ne tranche pas pour l’invité').toBe(false);

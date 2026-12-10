@@ -15,7 +15,13 @@ import type {
   BatchParticipant, CascadeRoll, IssueOpposee, CascadeStep, PendingCastOpposition, PendingDefense, SeuilDeSauvegarde,
 } from './pendings';
 import { fleeBackstab, fleeTouche } from './pendings';
-import { attackTestOf, defenseTestOf, type AttackResult, type RollBreakdown } from '../engine/combat';
+import {
+  attackTestOf,
+  defenseTestOf,
+  type AttackResult,
+  type RollBreakdown,
+  type RollMask,
+} from '../engine/combat';
 import type {
   BodyShape,
   CauseDuDeces,
@@ -64,15 +70,14 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { t } from '../i18n';
-import { HORS_MODAL, MODAL_DEFS, type HorsModalDef, type ModalDef } from './modalArbiter';
+import { MODAL_DEFS, type ModalDef } from './modalArbiter';
 import { attackWeaponOf, faitsPrevusDeLaRangee, faitsPrevusDeLOups, faitsPrevusDuCritique } from './combatFlow';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { FENETRE_DU_JET, fenetreDuJeu } from './combatAuto';
 import { faitsAnnonces, maladresseCourante, resoudreOppositionDeCascade, stepOpposedFreeze, tableStepDef } from './cascade';
 import { opposedAttackerLabel, stepPrecision } from './rollSeam';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
-import { APPRAISE_SKILL, prixDuMarchandage } from './merchantFlow';
-import { cibleDuMarchandeur, ligneDeFrenesie, ligneDuTestNomme, parryWeaponOf } from './rollFlowSpecs';
+import { ligneDeFrenesie, ligneDuTestNomme, parryWeaponOf } from './rollFlowSpecs';
 import { cibleDeLaRangee, porteurDeLaRangee, rangeesDuRoundCourant } from './progresEtendu';
 import { JET_FIGE, jetFigeRevele } from './netOwnership';
 import { tonDuFait } from './recapLine';
@@ -509,7 +514,6 @@ const TESTS_FIXES = {
   guerison: testFixeDeCompetence({ id: 'guerison' }),
   'soin-aux-animaux': testFixeDeCompetence({ id: 'soin-aux-animaux' }),
   projectiles: testFixeDeCompetence({ id: 'projectiles' }),
-  marchandage: testFixeDeCompetence({ id: 'marchandage' }),
   bagarre: testFixeDeCompetence({ id: 'corps-a-corps', spec: 'bagarre' }, () => 'Bagarre'),
   force: testFixeDeCaracteristique('force'),
   'force-mentale': testFixeDeCaracteristique('force-mentale'),
@@ -552,10 +556,6 @@ export const libelleDeForceAdverse = (nom: string, cat: Catalogue = catalogueDuP
 
 /** Le libellé de ligne du jet de Puissance d'une armée adverse (bataille rangée). */
 export const libelleDePuissance = (nom: string): string => `${nom} · Puissance`;
-
-/** Le libellé de ligne d'une Évaluation/Détection. */
-export const libelleDEvaluation = (pa: { skillLabel?: string; mode?: keyof typeof APPRAISE_SKILL }, cat: Catalogue = catalogueDuProcessus()): string =>
-  pa.skillLabel ?? refLabel('skills', APPRAISE_SKILL[pa.mode ?? 'evaluation'].skill, undefined, cat);
 
 /** Le libellé de ligne d'une opposition de cible à une incantation. */
 export const libelleDOppositionDeSort = (pcs: Pick<PendingCastOpposition, 'test'>, cat: Catalogue = catalogueDuProcessus()): string => testSkillLabel(pcs.test, cat);
@@ -610,8 +610,7 @@ type ReglagesDeLigne = {
   id?: string;
   reference?: ReferenceDeJet | null;
   sort?: ReferenceDeSort;
-  masque?: 'roll' | 'value';
-  cacherDR?: boolean;
+  masque?: RollMask;
   composition?: CompositionDeJet;
   seuil?: RollBreakdown['seuil'];
   mods?: ModLine[];
@@ -630,12 +629,12 @@ export function referenceDuSujet(sujet: { skill?: RefDesignee; characteristic?: 
 }
 
 function ligne(qui: string | null | undefined, test: string, r: JetLu, cible: number | null | undefined, options: ReglagesDeLigne = {}, cat: Catalogue): LigneLue {
-  const { id, reference, sort, masque, cacherDR, composition, seuil, mods, modsDR, forcee, puissance } = options;
+  const { id, reference, sort, masque, composition, seuil, mods, modsDR, forcee, puissance } = options;
   const sources = options.sources ?? r?.sources;
   const teste: TestJete['reference'] | null | undefined = puissance ? { genre: 'puissance' } : reference;
   const c = r?.target ?? cible ?? null;
   const reussi = r?.success ?? (r != null && c != null && evaluateTest(r.roll, cibleBrute({ ...r, target: c }), undefined, getTestPolicy(cat)).success);
-  const dr = cacherDR || !r ? null : r.sl ?? 0;
+  const dr = r ? r.sl ?? 0 : null;
   return {
     genre: 'test', id, qui: qui ?? null, test, reference, ...(sort ? { sort } : {}),
     cible: masque ? null : c,
@@ -667,7 +666,7 @@ function referenceDeLAttaque(attaquant: Combatant | undefined, arme: Weapon | un
 }
 
 const ligneDuDetail = (id: 'attaquant' | 'defenseur', qui: string, d: RollBreakdown, reference: ReferenceDeJet | null, cat: Catalogue): LigneLue =>
-  ligne(qui, d.label, d, undefined, { id, reference, masque: d.mask, cacherDR: d.mask === 'value', mods: d.mods,
+  ligne(qui, d.label, d, undefined, { id, reference, mods: d.mods,
     modsDR: d.modsDR, composition: compositionDuJet(d), seuil: d.seuil }, cat);
 
 const jete = <T extends object>(r: T | EchecSansJet | null | undefined): T | null => (estJete(r) ? r : null);
@@ -973,24 +972,6 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     lignes.push(ligne(armee.combatant.id, libelleDePuissance(armee.label), evaluateTest(pa.enemyRoll, cibleDuTest(pa.enemyValue, undefined, undefined, getTestPolicy(cat)), undefined, getTestPolicy(cat)), null, { masque: r ? undefined : 'roll', puissance: true }, cat));
     return vue('activite', lignes, r && { gagnante: pa.success ? 0 : lignes.length - 1, drNet: Math.abs(pa.enemySL ?? 0) }, undefined, 'oppose');
   },
-  marchandage: (s, cat) => {
-    const pb = s.pendingBargain;
-    if (!pb) return null;
-    const revele = jetFigeRevele(s, JET_FIGE.marchandage(pb));
-    const prix = revele ? prixDuMarchandage(s, pb) : null;
-    const mesure = clampTarget(cibleDuMarchandeur(pb), getTestPolicy(cat));
-    const lignes = [
-      { ...ligneFixe(pb.playerId, 'marchandage', pb.roll, mesure.target, { id: 'joueur', sources: mesure.sources }, cat),
-        ...(prix ? { faits: [prix] } : {}) },
-      ligneFixe(null, 'marchandage', pb.merchantRoll, null, { id: 'marchand', masque: revele ? 'value' : 'roll' }, cat),
-    ];
-    const oppose = revele && pb.roll && pb.result ? oppositionEnVue(pb.result) : null;
-    return vue('marchandage', lignes, oppose, undefined, 'oppose');
-  },
-  evaluation: (s, cat) => {
-    const p = s.pendingAppraise;
-    return p && vue('evaluation', [ligne(p.actorId, libelleDEvaluation(p, cat), p.roll != null ? { roll: p.roll, target: p.target, sl: p.sl, success: p.success } : null, p.target, { reference: referenceDuSujet(APPRAISE_SKILL[p.mode ?? 'evaluation']) }, cat)]);
-  },
   chansonDeMarin: (s, cat) => s.pendingShanty && vue('chansonDeMarin', [ligneFixe(s.pendingShanty.singerId, 'chant', s.pendingShanty.result, undefined, undefined, cat)]),
   manoeuvreDuNavire: (s, cat) => s.pendingShipManeuver && vue('manoeuvreDuNavire', rangees(s.pendingShipManeuver.participants, (p) => ligne(p.id, libelleDeRole(p, cat), jete(p.result), undefined, undefined, cat))),
   tirDeBatterie: (s, cat) => {
@@ -1050,7 +1031,7 @@ function opposeDEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, 
   const auteur = opp.attackerId && !porteurEnVue(s, opp.attackerId)
     ? { ...opp, attackerName: nomEnVue(s, opp.attackerId) ?? '' }
     : opp;
-  const adversaire = ligne(opp.attackerId, libelleDuJetFige(auteur, cat), opp.aT, undefined, { id: 'adversaire', masque: revele ? undefined : 'roll', reference: referenceDuSujet(opp.test) }, cat);
+  const adversaire = ligne(opp.attackerId, libelleDuJetFige(auteur, cat), opp.aT, undefined, { id: 'adversaire', masque: revele ? opp.masque : 'roll', reference: referenceDuSujet(opp.test) }, cat);
   const jetDeReponse = reponse.genre === 'test' && reponse.jet;
   const naturel = r && jetDeReponse && jetPropre(r, true, jetDeReponse.forcee, cat);
   const test = naturel && hydrateTR({ ...naturel, base });
@@ -1120,10 +1101,9 @@ function jetsDeLaCascade(s: Jeu & Partial<CatalogueDeLaPartie>, cat: Catalogue):
   });
 }
 
-/** Les flux qu'une fenêtre déclare rendre (`ModalDef.flux`, `HorsModalDef.flux`). */
+/** Les flux qu'une fenêtre déclare rendre (`ModalDef.flux`). */
 function fluxDeLaFenetre(cle: string): readonly FlowKey[] {
-  const def = (MODAL_DEFS as readonly ModalDef[]).find((d) => d.key === cle) ?? (HORS_MODAL as readonly HorsModalDef[]).find((d) => d.key === cle);
-  return def?.flux ?? [];
+  return (MODAL_DEFS as readonly ModalDef[]).find((d) => d.key === cle)?.flux ?? [];
 }
 
 /** Un fait appliqué tel que le groupe le voit : son porteur hors de vue n'est pas nommé, le ton suit son camp. */

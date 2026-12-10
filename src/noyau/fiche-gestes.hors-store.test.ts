@@ -184,7 +184,7 @@ describe('gestes d’objet et de fiche en combat — un verdict par famille, cel
         expect(refusNeuf(partie, envoyer), `${nom} n’a pas prononcé son refus`).toBe(refusDInventaire(partie.etat()));
         expect(lu().items, `${nom} a touché à l’objet en combat`).toEqual(avant);
         expect(partie.etat().party[0].items, `${nom} a touché à la copie du groupe`).toEqual(H0.items);
-        expect(partie.etat().pendingAppraise ?? null, `${nom} a ouvert une évaluation en combat`).toBeNull();
+        expect(partie.etat().pendingCascade?.participants.some((e) => e.kind === 'marchand-evaluation') ?? false, `${nom} a ouvert une évaluation en combat`).toBe(false);
       }
     }, { party: [H0] });
   });

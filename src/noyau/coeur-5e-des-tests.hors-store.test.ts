@@ -111,6 +111,12 @@ describe('Test opposé au 5e', () => {
     expect(o).toMatchObject({ winner: 'attaquant', decidedBy: 'initiateur', netSL: 0 });
     expect(opposedReasons(o)).toEqual([{ by: 'initiateur' }, undefined]);
   });
+
+  it('à issue égale, le défenseur initiateur l’emporte et la raison va à sa ligne (CRB 024 l.83)', () => {
+    const o = resolveOpposed(jet(24, 45), jet(34, 55), p5(), 'defenseur');
+    expect(o).toMatchObject({ winner: 'defenseur', decidedBy: 'initiateur', netSL: 0 });
+    expect(opposedReasons(o)).toEqual([undefined, { by: 'initiateur' }]);
+  });
 });
 
 describe('Test étendu au 5e (CRB 076 l.111-113)', () => {

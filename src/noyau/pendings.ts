@@ -6,7 +6,6 @@
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { IconId } from '../data/schemas/icons';
 import type {
-  Availability,
   CharKey,
   Difficulty,
   HitLocation,
@@ -27,14 +26,14 @@ import type { PorteurDeFiche } from '../engine/statblock';
 import type { ConjureForm } from '../engine/conjuredWeapons';
 import type { Pt } from './monde/path';
 import type { EscaladeEnAttente } from './monde/climbMove';
-import type { ModeDEvaluation, ModeDeMarche } from './merchantFlow';
+import type { ModeDeMarche } from './merchantFlow';
 import type { Dir8 } from '../geometry/dir8';
 import type { CapDePoussee } from './reglagesDIncantation';
 import type { Dialogue, Scene } from './monde/scene';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import type { GameOp, OpsCtx, OpsCtxGele, PairedSense } from '../engine/ops';
-import type { TestResult, OpposedResult, EchecSansJet, JetPose, CibleMesuree, DR, Verdict } from '../engine/tests';
-import type { AttackComposition, AttackResult, DefenseMode, JetDePiece, ModLine } from '../engine/combat';
+import type { TestResult, EchecSansJet, JetPose, CibleMesuree, DR, Verdict } from '../engine/tests';
+import type { AttackComposition, AttackResult, DefenseMode, JetDePiece, ModLine, RollMask } from '../engine/combat';
 import type { AttackKind, ManoeuvreComposee } from '../engine/creatureAttacks';
 import type { CriticalResolved, OrigineCritique } from '../engine/critical';
 import type { OupsResolved } from '../engine/oups';
@@ -48,7 +47,7 @@ import type { RecapLine } from './recapLine';
 import type { FaitApplique } from '../engine/faits';
 import type { RollLineParts } from './ligneDeJet';
 import type { RollParticipant, MultiPending, PendingBase } from './rollFlowFactory';
-import type { PlayerText, SansMarqueNonAffichable } from '../i18n/playerText';
+import type { PlayerText } from '../i18n/playerText';
 import type { Money } from '../engine/money';
 import type { AidantPossible, SupportDetail, TestDesigne } from '../engine/skills';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
@@ -393,80 +392,20 @@ export type ReactionDeBouclier = 'degats' | 'repousser';
 /** L'issue d'un Test opposé d'Empoignade gagné, clé de `grapple.json` `win`. */
 export type IssueDEmpoignade = 'degats' | 'empetrer' | 'liberer';
 
-/** Ce que le Marchandage négocie : les prix d'un marchand (achat ou vente, LDB 59 l.43), ou un
- *  billet de passage (EDO 01 l.142), avec le titre de sa modale. La confirmation
- *  (`jetValider('marchandage')`) y aiguille l'issue. */
+/** Ce que le Marchandage négocie : les prix d'un marchand (achat ou vente, LDB 59 l.43), ou un billet de passage
+ *  (EDO 01 l.142), avec le titre de son étape (`ouvrirMarchandage`), où son application fige l'issue. */
 export type ContrepartieDeMarchandage = { titre: PlayerText } & (
   | { kind: 'marchand'; mode: ModeDeMarche }
   | { kind: 'billet'; routeId: string; vehicule: string; depuis: string }
 );
 
-/** L'opposant d'un Marchandage, résolu à l'ouverture : son nom, sa valeur de Marchandage NUE (grandeur
- *  du départage, LDB 12 l.160) et la fiche qui porte son portrait. */
+/** L'opposant d'un Marchandage, résolu à l'ouverture : son nom et sa valeur de Marchandage NUE (grandeur du départage,
+ *  LDB 12 l.160). */
 export interface OpposantDeMarchandage {
-  label: SansMarqueNonAffichable;
+  label: PlayerText;
   valeur: number;
-  portrait?: Combatant;
 }
 
-/** Marchandage en attente (LDB 59 l.43) : Test OPPOSÉ Marchandage (joueur) vs Marchandage (opposant).
- *  La modale affiche « Lancer » (2 jets), puis le verdict + Chance. 1 jet verrouillé par contrepartie. */
-export interface PendingBargain {
-  playerId: string;
-  playerName: PlayerText;
-  contrepartie: ContrepartieDeMarchandage;
-  opposant: OpposantDeMarchandage;
-  playerSkill: number; // valeur Marchandage du meilleur négociateur du groupe (Soutien FONDU)
-  /** SOUTIEN (LDB 12) des conseillers du groupe, déjà fondu dans `playerSkill` — porté pour l'affichage. */
-  support?: SupportDetail;
-  /** NIVEAU DE COMPÉTENCE NU du négociateur (`LDB 09 l.17`) — la grandeur que `resolveOpposed`
-   *  compare à DR égal (`LDB 12 l.160`). Posé à l'accesseur canon (`skillBaseValue`) par le site qui
-   *  SAIT quelle Compétence est testée (`merchantFlow.marchanderLePrix`), jamais reconstitué à partir de
-   *  `playerSkill` : celle-ci porte le Soutien et TOUS les modificateurs de la valeur de Test
-   *  (inventaire exhaustif : `skills.testValueParts`). */
-  playerBase: number;
-  /** Le négociateur possède-t-il le talent Négociateur (LDB 10 l.818) ? */
-  negotiator: boolean;
-  /** Jet du joueur ; null tant que pas lancé (Chance possible ensuite). */
-  roll: TestResult | null;
-  /** Jet de l'opposant, figé au 1ᵉʳ lancer (les relances Chance ne re-roulent que le joueur). */
-  merchantRoll: TestResult | null;
-  /** Résultat opposé (joueur = attaquant). */
-  result: OpposedResult | null;
-  /** Relance par Chance déjà effectuée (1 max/Test, LDB 12 l.40). */
-  rerolled?: boolean;
-}
-/** Évaluation en attente (LDB 59 l.41 : « estimer les prix … à ±10 % ») — Test d'Évaluation (Int) ;
- *  un succès RÉVÈLE l'objet (`identified = true`, ses qualités cachées deviennent visibles) et donne
- *  une fourchette de prix. OU Détection d'artefact (`mode:'detection'`, LDB 10 l.336) — Test
- *  d'Intuition au toucher : succès = l'objet est senti MAGIQUE, chaque DR apprend une règle (qualité) ;
- *  une seule tentative par artefact. Même modale (« Lancer », résultat, Chance, acquittement). */
-export interface PendingAppraise {
-  actorId: string;
-  /** Objet d'un héros (uid d'inventaire)… */
-  itemUid?: string;
-  /** …ou ligne de butin ENCORE en fenêtre (loot/victoire) — révélation AVANT attribution. */
-  gear?: { scope: 'butin' | 'victoire'; uid: IdDeLigneDeButin };
-  itemName: string;
-  /** 'evaluation' (défaut) = Évaluation marchande ; 'detection' = Détection d'artefact (Intuition). */
-  mode?: ModeDEvaluation;
-  /** Libellé de la compétence affiché en modale (« Évaluation » / « Intuition »). */
-  skillLabel?: string;
-  truePriceBrass: number; // valeur réelle de base (catalogue) en sous de cuivre
-  availability: Availability | 'ND' | null; // APPRAISED_AVAILABILITIES
-  /** La ligne du jet, figée à l'ouverture (`rollLine`, Soutien LDB 12 compris) : ce que la fenêtre annonce et ce
-   *  que le résolveur jette. */
-  ligne: RollLineParts;
-  target: number;
-  /** Écrêtage de `target`, mesuré avec elle (`engine/tests.cibleMesuree`). */
-  clamped?: number;
-  /** Rempli après « Lancer » ; null tant que le jet n'a pas eu lieu (Chance possible ensuite). */
-  roll: number | null;
-  success: Verdict;
-  sl: DR;
-  /** Relance par Chance déjà effectuée (1 max/Test, LDB 12 l.40). */
-  rerolled?: boolean;
-}
 /** Attaque en attente : la modale affiche « Lancer », puis le résultat + Chance. */
 export interface PendingAttack {
   attackerId: string;
@@ -1742,9 +1681,12 @@ export interface OpposedFreeze {
   difficulty?: Difficulty;
   /** Le DÉFENSEUR (le jeteur de CE Test) est le camp que le RAW nomme « vous », celui qui doit
    *  REMPORTER pour que la conséquence tombe (Piège-lame, LDB 62 l.280) — `FlowTest.opposed.
-   *  defenderMustWin` figé. Absent : le jeteur RÉSISTE (Assommante, l.235). Lu au SEUL cas d'égalité
-   *  parfaite (`opposedBranchSuccess`, LDB 12 l.160). */
+   *  defenderMustWin` figé. Absent : le jeteur RÉSISTE (Assommante, l.235). Lu aux SEULS cas d'égalité :
+   *  parfaite (`opposedBranchSuccess`, LDB 12 l.160), et d'issues au `5e`, où il est l'initiateur (CRB 024 l.83). */
   defenderMustWin?: boolean;
+  /** Le masque de la ligne de l'attaquant une fois révélée (`'value'` : sa cible reste cachée, son dé et son DR se
+   *  montrent) ; absent : la ligne entière se montre. */
+  masque?: RollMask;
 }
 
 /** Ce qu'une RANGÉE lit du freeze pour trancher son issue (`stepOpposedFreeze` → `opposedCascadeRoll`) :
@@ -2431,6 +2373,9 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   meta?: CascadeStepMeta;
   /** Étape déjà validée (conséquence appliquée). */
   committed?: boolean;
+  /** L'étape s'annule avant son dé (`annulerLEtapeCourante`) : elle se valide sans jet, son applier n'y faisant rien,
+   *  et les étapes de `remplacement` prennent sa place. */
+  annulable?: { remplacement?: readonly CascadeStep[] };
   /** Conséquence appliquée à la validation (journal) — gardée pour rester lisible dans la pile.
    *  Ligne STRUCTURÉE (#349) : `RecapLine[]`. */
   outcome?: RecapLine[];

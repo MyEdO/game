@@ -4,7 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { findTrappingById } from '../data';
 import { bourseOf } from '../engine/bourse';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { fromBrass, toBrass } from '../engine/money';
+import { formatMoney, fromBrass, toBrass } from '../engine/money';
+import { appraiseEstimate } from '../engine/appraisal';
+import { lesDesA } from './battleRng.testkit';
 import { t } from '../i18n';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { applyEffects, applyEffectsLoot } from './combatEffects';
@@ -62,10 +64,19 @@ describe('lectures marchandes des possessions de campagne (#2967)', () => {
     expect(get().journal.map((e) => texteDe(e)).slice(-1)[0]).toContain(bien.label);
   });
 
-  it('l’évaluation d’une possession locale annonce le prix et la disponibilité de sa fiche', () => {
+  /** L'estimation que l'Évaluation réussie de `bien` écrit : le prix et la Disponibilité de sa fiche (LDB 59 l.41). */
+  const estimationDuBien = () => {
+    const est = appraiseEstimate('commune', 480);
+    expect(est, 'une Disponibilité commune s’estime au juste prix').toEqual({ min: 480, max: 480 });
+    return t('mf.evaluationValeur', { item: bien.label, range: formatMoney(fromBrass(480)) });
+  };
+
+  it('l’évaluation d’une possession locale estime le prix et la disponibilité de sa fiche', () => {
     const { get, item } = jouer(bien);
     get().evaluerLObjet(item(bien.id).uid);
-    expect(get().pendingAppraise).toMatchObject({ itemUid: item(bien.id).uid, truePriceBrass: 480, availability: 'commune' });
+    lesDesA(1, 1, () => get().jetLancer('cascade'));
+    get().jetValider('cascade');
+    expect(get().journal.map((e) => texteDe(e))).toContain(estimationDuBien());
   });
 
   it('le butin de campagne est évalué avec la même fiche avant son attribution', () => {
@@ -73,7 +84,9 @@ describe('lectures marchandes des possessions de campagne (#2967)', () => {
     applyEffectsLoot(get, set, [{ type: 'giveTrapping', objet: { id: bien.id }, identified: false }], 'Coffre du relais');
     const { uid } = get().pendingLoot!.gear![0];
     get().evaluerLObjet(uid);
-    expect(get().pendingAppraise).toMatchObject({ gear: { scope: 'butin', uid }, truePriceBrass: 480, availability: 'commune' });
+    lesDesA(1, 1, () => get().jetLancer('cascade'));
+    get().jetValider('cascade');
+    expect(get().journal.map((e) => texteDe(e))).toContain(estimationDuBien());
   });
 
   it('le geste de réparation débite le prix de la fiche de campagne', () => {

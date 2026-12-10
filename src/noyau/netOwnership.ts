@@ -44,7 +44,6 @@ import { WORLD_STEP_OWNER } from './pendings';
 import type {
   CascadeStep,
   PendingAuContact,
-  PendingBargain,
   PendingCast,
   PendingDefense,
   PendingDisengage,
@@ -310,8 +309,6 @@ export const JET_FIGE = {
   empoignade: (pd: PendingGrapple): JetFige => ({ ownerId: pd.foeId, participants: repondant(pd.actorId, pd.def) }),
   /** Le jet figé est le Calme du foe ; la réponse, l'Athlétisme du mover (`atk`). */
   distraire: (pd: PendingDistraire): JetFige => ({ ownerId: pd.foeId, participants: repondant(pd.moverId, pd.atk) }),
-  /** L'opposant du Marchandage n'est pas un combattant. */
-  marchandage: (pb: PendingBargain): JetFige => ({ ownerId: undefined, participants: repondant(pb.playerId, pb.roll ?? undefined) }),
   /** L'étape opposée d'une cascade (`meta.opposed`) : chaque rangée de sa bande, ou son acteur. */
   cascade: (step: CascadeStep): JetFige => ({
     ownerId: step.meta?.opposed?.attackerId,

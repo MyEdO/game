@@ -50,7 +50,6 @@ import { creerActionsDInteraction } from './interactionsDExploration';
 import { choixDeConversation } from './conversation';
 import {
   choixDuMarchand,
-  cloturesDuMarchand,
   creerActionsDuMarchand,
   sortiesDuMarchand,
   validationsDuMarchand,
@@ -91,7 +90,6 @@ import type {
   EnchainementDuCoup,
   IssueDEmpoignade,
   IssueOpposee,
-  PendingAppraise,
   PendingAuContact,
   PendingDisengage,
   PendingGrapple,
@@ -309,7 +307,6 @@ const verrousDuLexique: [
   Verrou<Mots<ReturnType<typeof bankWithdrawOutcome>>, MotDuLexique>,
   Verrou<Mots<GenreDeFlottant>, MotDuLexique>,
   Verrou<Mots<CargoRaidOutcome>, MotDuLexique>,
-  Verrou<Mots<NonNullable<PendingAppraise['gear']>['scope']>, MotDuLexique>,
   Verrou<Mots<RiverPerilKind>, MotDuLexique>,
   Verrou<Mots<TargetingMode['id']>, MotDuLexique>,
   Verrou<Mots<NetState['connection']>, MotDuLexique>,
@@ -360,7 +357,7 @@ const verrousDuLexique: [
   Verrou<Mots<keyof SequenceState | Exclude<ClesDeLUnion<SequenceVerdict<unknown>>, 'log'> | SequenceVerdict<unknown>['suite'] | keyof SequenceRoundActors
     | Exclude<keyof SequenceCloseCtx<unknown>, 'get' | 'seq' | 'rng'> | keyof SequenceDef | Exclude<keyof SequenceBoard, 'title' | 'unit'> | Exclude<keyof SequenceAbandon, 'label' | 'title'>
     | keyof ReturnType<typeof sequenceCumulsDeLaManche>>, MotDuLexique>, // #3977
-] = [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true];
+] = [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true];
 void verrousDuLexique;
 
 /** Le corps de la clôture de chaque flux, que seul `jetValider(flux)` appelle : un flux sans clôture ne compile pas. */
@@ -372,7 +369,6 @@ function cloturesDuJet(get: Get, set: SetDesClesReservees): CloturesDuJet {
     ...cloturesDeFranchissement(get, set),
     ...cloturesDInterlude(get, set),
     ...cloturesDuMedecin(get, set),
-    ...cloturesDuMarchand(get, set),
     ...cloturesDesTestsDeScene(get, set),
   } satisfies CloturesDuJet;
 }

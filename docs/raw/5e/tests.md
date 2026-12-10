@@ -1109,6 +1109,8 @@ Une action **résistée** — chercher à passer furtivement devant quelqu'un, f
 
 **Conduite du Test opposé par le GM** : quelque chose doit toujours découler d'un Test opposé, y compris quand les deux SL sont identiques — « Something should always happen as a result of an Opposed Test. Even when both Characters achieve the same SL and the Test ends in a stalemate, use the result to point towards a way forward. » (`CRB 076 l.77`). Cette consigne est **narrative** : mécaniquement, l'égalité de SL reste tranchée en faveur de l'initiateur (`CRB 024 l.83`), et la consigne du chapitre du GM porte sur ce que l'on en fait à la table (remarquer une faiblesse, découvrir un indice, comprendre comment rompre l'impasse), pas sur la désignation du vainqueur.
 
+**Test opposé hors combat, le Marchandage** : « Characters wishing to haggle can instead make an **Opposed Challenging (+0 SL) Haggle Test** against the seller. On a success, the total price is reduced by 10%, or 20% with an Astounding Success (+6 SL). Only one Haggle Test can be made per vendor, as most merchants have little patience for negotiating every individual item. » (`CRB 028 l.182`). Le groupe qui marchande initie le jet : l'égalité lui revient (`CRB 024 l.83`). Une seule tentative par vendeur.
+
 ### Test Example — Opposed Tests
 
 Les deux exemples du livre, verbatim (`CRB 024 l.138-140`) :
@@ -1123,6 +1125,7 @@ Ce que chaque exemple démontre :
 
 **Sources RAW** :
 - `CRB 024 l.79-84` — sous-système **Opposed Tests** complet : définition (action résistée), victoire au plus haut SL, victoire possible sans réussite, SL du Test opposé = différence des SL, égalité au profit de l'initiateur (l'attaquant en combat).
+- `CRB 028 l.182` — **Negotiating a Discount** : Haggle Test opposé au vendeur, une seule tentative par vendeur
 - `CRB 024 l.81` — « Whichever of you achieved the higher SL wins… The difference between your SL is the SL of the Opposed Test » + exemple nu `-1 SL` bat `-4 SL` = victoire de `3 SL`, Impressive Success.
 - `CRB 024 l.83` — départage d'égalité : l'initiateur du jet, en combat l'attaquant.
 - `CRB 024 l.77` — Difficulty par défaut **Challenging (+0 SL)** si non spécifiée ; la plupart des Tests en combat sont Challenging (+0 SL).

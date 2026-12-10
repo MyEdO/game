@@ -11,7 +11,6 @@
  */
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { PlayerText } from '../i18n/playerText';
-import { MARCHANDAGE } from '../engine/bargain';
 import type { TrappingResolver } from '../engine/items';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -39,8 +38,6 @@ import type {
   PendingStateRecovery,
   PendingTest,
   PendingSteamSave,
-  PendingAppraise,
-  PendingBargain,
   PendingHeal,
   PendingSurgery,
   PendingCorruption,
@@ -216,6 +213,7 @@ import {
   stepInteraction,
   stepReady,
   sortirDeLHote,
+  annulerLEtapeCourante,
 } from './cascade';
 import { designeDuSujet, designeGaranti, rollLine, type RollLineParts } from './ligneDeJet';
 import { armeDEnfoncement, testDEnfoncement, valeurDEnfoncement } from './enfoncerUnePorte';
@@ -254,7 +252,6 @@ import { libelleDeLaFermeture } from './libelles';
 import { influencesLocally, refusDeDecisionDeGroupe } from './netOwnership';
 import { estOperation } from './acteDeSoin';
 import { lancerLActeDeSoin } from './medicFlow';
-import { APPRAISE_SKILL } from './merchantFlow';
 import { crewRoleValue } from '../engine/crewMorale';
 import { armeDuJetDeRecharge, cibleDeLaRangee, porteurDeLaRangee } from './progresEtendu';
 import { nomDe, nomOuAbsence } from '../engine/nom';
@@ -351,22 +348,6 @@ function attaquantForce(p: PendingDefense): boolean {
  *  s'évalue au naturel, DR 0 compris (LDB 12 l.94). */
 function plancherOpposeForce(opponentSL: number, cancelled: boolean): number {
   return cancelled ? 0 : Math.max(opponentSL + 1, 1);
-}
-
-/** Jet du MARCHANDEUR prêt pour l'opposition (LDB 59 l.43) : `playerSkill` porte le Soutien et TOUS les
- *  modificateurs de la valeur de Test (États, mutation, qualité d'objet… — `skills.testValueParts` en
- *  tient l'inventaire), qui restent dans la CIBLE mais ne départagent pas à DR égal (LDB 12 l.160) — la
- *  grandeur comparée est le Niveau de Compétence NU posé à l'accesseur canon par `marchanderLePrix`
- *  (`PendingBargain.playerBase`), jamais reconstitué ici par soustraction. SOURCE UNIQUE des jets
- *  joueur du flux `marchandage` (lancer, relance, dé de Résilience). */
-function bargainPlayerTR(p: PendingBargain, tr: TestResult): TestResult {
-  return { ...tr, base: p.playerBase };
-}
-
-/** La cible AVANT bornage du marchandeur : `playerSkill` à la Difficulté du Marchandage, aidée par son soutien.
- *  LDB 59 l.43 ; CRB 024 l.144 */
-export function cibleDuMarchandeur(p: Pick<PendingBargain, 'playerSkill' | 'support'>): Cible {
-  return cibleSoutenue(cibleDuTest(p.playerSkill, 'intermediaire'), p.support);
 }
 
 /** Jet d'attaque figé, HONORANT « Je ne faillirai pas ! » (LDB 17 l.68 : « S'il s'agit d'un Test opposé,
@@ -1031,8 +1012,6 @@ function testeDeFocalisation(actor: Combatant, spell: SpellLike): TestDesigne | 
  *  Soutien de `jetDeRecharge`). LDB 62 l.335 */
 const testeDuRechargement = (p: PendingReload, actor: Combatant, cat: Catalogue): TestDesigne => attackTestOf(actor, armeDuJetDeRecharge(p, actor), 'distance', { cat });
 
-/** Ce que teste l'Évaluation `p` : Évaluation, ou Intuition en Détection (`APPRAISE_SKILL`). LDB 59 l.41 ; LDB 10 l.336 */
-const testeDEvaluation = (p: PendingAppraise): TestDesigne => designeGaranti(APPRAISE_SKILL[p.mode ?? 'evaluation'], p.actorId);
 
 
 /** Test d'Initiative de la personne au moteur. MDG 12 l.326-328 */
@@ -1641,8 +1620,10 @@ export const FLOWS = paresseux({
    */
   cascade: () => makeRollFlow<PendingCascade, CascadeStep>({
     key: 'pendingCascade',
-    clotures: { valider: 'toujours' },
+    clotures: { valider: 'toujours', annuler: 'toujours' },
     cloture: fermetureDeLEtape,
+    annulation: (p) => { const e = p.participants[p.cursor]; return !e?.annulable ? 'nonOffert' : e.result ? 'jetLance' : null; },
+    onCancel: (get, set) => annulerLEtapeCourante(get, set),
     multi: { slots: (p) => p.participants, idOf: (st) => st.id, replace: (p, parts) => ({ ...p, participants: parts }), refusDuSlot: refusDuJetDEtape, sansRangee: toutResoudre },
     rolled: (st) => !!st.result,
     actor: (s, st) => (st.actorId ? porteurParId(s, st.actorId) : undefined),
@@ -1720,16 +1701,7 @@ export const FLOWS = paresseux({
         // `sl` reporté, qui reste le DR propre +1).
         if (opp) {
           const def2 = bumpSL(hydrateTR({ ...st.result, base: st.base }));
-          const o = resolveOpposed(opp.aT, bumpSL(def2, opp.bonusSL ?? 0));
-          // La BRANCHE et le statu quo se lisent au socle (`opposedBranchSuccess`, LDB 12 l.160) : la Chance
-          // peut amener à l'ÉGALITÉ, qui n'est une victoire pour personne.
-          return {
-            result: {
-              roll: def2.roll, target: st.target!, sl: def2.sl,
-              success: opposedBranchSuccess(o, opp.defenderMustWin),
-              ...(o.winner === 'egalite' ? { statuQuo: true as const } : {}),
-            },
-          };
+          return { result: opposedCascadeRoll(def2, opp, st.target!, st.base) };
         }
         return bumpResultSL(st);
       },
@@ -2716,74 +2688,6 @@ export const FLOWS = paresseux({
       applyRoll: (_s, _slot, _actor, _get, tr) => jetPose(tr),
       dieTarget: (p, actor, s) => cibleDe(ligneDuTestNomme(actor, p.test, catalogueDu(s ?? {}))),
       teste: (_s, p) => designeGaranti(p.test, p.test.label),
-    },
-  }),
-
-  /** Évaluation (LDB 59 l.41) : révèle la qualité cachée + estime le prix. */
-  evaluation: () => makeRollFlow<PendingAppraise>({
-    key: 'pendingAppraise',
-    rolled: (p) => p.roll != null,
-    actor: (s, p) => porteurParId(s, p.actorId),
-    touch: touchActors,
-    // Vrai Test joueur → Résilience GLOBALE (LDB 17 l.68) via la lentille (`caps.forced` + verbe
-    // `forcerLaReussite`) ; Chance « +1 DR » par `bumpSL` (success intact).
-    caps: { forcer: true },
-    resolve: (_s, p) => jetPose(jetDeLaLigne({ porteur: p.actorId, teste: testeDEvaluation(p) }, p.ligne)) as Partial<PendingAppraise>, // ligne FIGÉE à l'ouverture
-    outcome: (p) => rollOutcome(p),
-    lens: flatRollLens((p) => cibleDe(p), testeDEvaluation),
-  }),
-
-  /** Marchandage (LDB 59 l.43) : Test OPPOSÉ joueur vs opposant (marchand, vendeur de billet) — l'opposant garde son jet figé. */
-  marchandage: () => makeRollFlow<PendingBargain>({
-    key: 'pendingBargain',
-    die: {
-      ...trDie<PendingBargain>(() => MARCHANDAGE),
-      // Test opposé vs un marchand FIGÉ : le plancher RAW est « l'emporter d'au moins DR +1 » (LDB 17 l.68).
-      // `cancelled:false` STRUCTUREL : le marchand est figé, aucun verbe ne lui ouvre de forçage (#1000).
-      floorSL: (p) => plancherOpposeForce(p.merchantRoll?.sl ?? 0, false),
-      resilience: (_s, p, _a, _g, chosen) => {
-        if (p.merchantRoll == null) return null;
-        const tr = bargainPlayerTR(p, chosen);
-        const result = resolveOpposed(tr, p.merchantRoll);
-        return { roll: tr, result: { ...result, winner: 'attaquant' as const, attackerWins: true, netSL: Math.max(1, result.netSL), decidedBy: 'force' as const } };
-      },
-    },
-    rolled: (p) => p.roll != null,
-    actor: (s, p) => porteurParId(s, p.playerId),
-    touch: touchActors,
-    // Test opposé de héros vs marchand FIGÉ → Résilience GLOBALE (LDB 17 l.68) : le résolveur forcé fait
-    // L'EMPORTER le joueur sur le marchand figé (`p.merchantRoll`), calque `recover`/`disengage`.
-    caps: { forcer: true },
-    resolve: (_s, p, _actor, _get, forced) => {
-      if (forced) {
-        if (p.result?.attackerWins) return null; // le joueur l'emporte déjà → rien à forcer
-        if (p.merchantRoll == null) return null; // pas de jet marchand figé (avant le 1er Lancer) → rien à opposer
-        const cible = p.roll ? cibleBrute(p.roll) : cibleDuMarchandeur(p);
-        const die = bestForcedRoll(cible.valeur); // dé DR-MAX policy-aware (JAMAIS 01 en dur)
-        const player = bargainPlayerTR(p, forcedTR({ porteur: p.playerId, teste: MARCHANDAGE }, die, cible, Math.max(evaluateTest(die, cible).sl, 1)));
-        const result = resolveOpposed(player, p.merchantRoll); // re-oppose vs le marchand FIGÉ
-        // Résilience = le joueur l'emporte d'au moins un Degré (LDB 17 l.68).
-        return { roll: player, result: { ...result, winner: 'attaquant' as const, attackerWins: true, netSL: Math.max(1, result.netSL), decidedBy: 'force' as const } };
-      }
-      const player = bargainPlayerTR(p, jeterLeTest({ porteur: p.playerId, teste: MARCHANDAGE }, cibleDuMarchandeur(p), battleRng()));
-      // `opposant.valeur` = valeur NUE de l'opposant (aucun modificateur) — grandeur du départage à DR
-      // égal (LDB 12 l.160), face à la nue du joueur posée par `bargainPlayerTR`. L'opposant n'a pas de fiche.
-      const merchant = { ...rollTest({ porteur: null, teste: MARCHANDAGE }, p.opposant.valeur, 'intermediaire', battleRng()), base: p.opposant.valeur };
-      return { roll: player, merchantRoll: merchant, result: resolveOpposed(player, merchant) };
-    },
-    reresolve: (_s, p) => {
-      if (p.merchantRoll == null) return null;
-      const player = bargainPlayerTR(p, jeterLeTest({ porteur: p.playerId, teste: MARCHANDAGE }, cibleDuMarchandeur(p), battleRng()));
-      return { roll: player, result: resolveOpposed(player, p.merchantRoll) };
-    },
-    outcome: (p) => rollOutcome(p.roll),
-    perdu: (p) => !p.result?.attackerWins,
-    bonus: {
-      derive: (_s, p) => {
-        if (p.roll == null || p.merchantRoll == null) return null;
-        const boosted = bargainPlayerTR(p, bumpSL(p.roll));
-        return { roll: boosted, result: resolveOpposed(boosted, p.merchantRoll) };
-      },
     },
   }),
 
