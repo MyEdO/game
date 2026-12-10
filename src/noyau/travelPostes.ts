@@ -8,7 +8,7 @@
  * Deux temps, zéro duplication de formule (moteur PUR `engine/activities` + `engine/exposure`) :
  *  - `buildStageSteps` construit les ÉTAPES influençables de l'ouverture d'une Étape (la bande des postes, le bilan)
  *    et pose l'Étape en cours sur le plan (`travelPlan.stage`) ;
- *  - les APPLIERS (`etapePoste`, `etapeBilan`, `etapeExposition`) appliquent la conséquence
+ *  - les APPLIERS (`etapePoste`, `etapeBilan`) appliquent la conséquence
  *    RAW à la VALIDATION de chaque étape — un poste réussi/raté (ops/Exténué/issue de portée Étape), puis
  *    l'agrégation (fourrage cumulé, camp, cartes, Rencontre), puis la fin d'Étape (`travelFlow`) qui INSÈRE les jets
  *    d'Exposition sur TOUS les postes tenus, ceux de l'Activité supplémentaire compris (op du groupe
@@ -33,24 +33,23 @@ import type { Applique } from '../engine/faits';
 import { extendedTestSteps, type EchecSansJet } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { appliquerIssueActivite, appliquerLesOpsDeLActivite } from './activityIssue';
-import { rollStep, monoStep, displayStep, bandStep, choiceStep, idDansLaSequence, pousseSi } from './rollSeam';
+import { rollStep, displayStep, bandStep, choiceStep, idDansLaSequence, pousseSi } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { recapDe } from './recapLine';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { ligneDeTexte } from '../engine/journal';
 import { jouerFlowEntier, refusDOuvrirLeFlow, runFlow } from './combatEffects';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import {
-  stageCount, forageYield, stageExposureDifficulty, weatherResistanceTest,
-  isColdSeason, weatherCondition, type Weather, type Season, type GroupeEnRoute,
+  stageCount, forageYield, weatherResistanceTest, severiteDExposition,
+  weatherCondition, temperatureDef, type Weather, type SaisonDeMeteo, type GroupeEnRoute,
 } from '../engine/travelStages';
 import { weatherTestMods } from '../engine/weatherTestMod';
  // #341
-import { hasCoat, partyHasTent, applyExposureFailure, exposureFailureRank, isWeatherWarded, exposureFirstFailChars } from '../engine/exposure';
+import { partyHasTent, exposureFirstFailChars } from '../engine/exposure';
 import { donnerLesRations } from '../engine/provisions';
-import { contractDiseaseOnce } from '../engine/disease';
 import { effectiveSkillCharKey } from '../engine/skills';
-import type { Difficulty, Combatant } from '../engine/types';
+import { DIFFICULTE_PAR_DEFAUT, type Combatant } from '../engine/types';
 import type { ModLine } from '../engine/combat';
 import { weatherRef } from '../engine/travelStages';
 import { partyWalkSpeed, vehicleTravel, type TravelMode } from '../engine/travel';
@@ -60,7 +59,8 @@ import type { CascadeStepMeta, BatchParticipant } from './pendings';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import { denouerLaRangee, pushStep, purposeDeLaCascadeEnCours } from './cascade';
-import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { ouvertParSaRegle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { exposureWaveBand } from './nightBands';
 import { garanti } from '../lib/garanti';
 import { dataLabel } from '../data/schemas/dataLabel';
 import {
@@ -87,7 +87,8 @@ export interface StageContext {
   /** Le rang de l'Étape dans le trajet (0 à `TravelPlan.etapes` − 1), qui suffixe les ids de ses étapes (`suffixeDEtape`). */
   index: number;
   weather: Weather;
-  season: Season;
+  /** La saison d'Étape, celle du profil de voyage de la route (`saisonDuProfil`). */
+  season: SaisonDeMeteo['id'];
   /** Ids des héros vivants (cibles potentielles de l'Exposition). */
   livingIds: string[];
   /** Résultats des postes déjà validés cette Étape — l'agrégation les relit (fourrage/camp/carte/Rencontre). */
@@ -179,7 +180,7 @@ const etapesDuPlan = (plan: NonNullable<Jeu['travelPlan']>): number => garanti(p
  * cumulé, camp, cartes, Rencontre) ; aucun pas sans poste. Sa fin vient à l'ouverture de la suivante ou à l'arrivée.
  * Ne consomme AUCUN RNG.
  */
-export function buildStageSteps(get: Get, set: Set, weather: Weather, season: Season, index: number): BuiltCascadeStep[] {
+export function buildStageSteps(get: Get, set: Set, weather: Weather, season: SaisonDeMeteo['id'], index: number): BuiltCascadeStep[] {
   const { travelPlan: plan, party, catalogue: cat } = get();
   if (!plan) return [];
   const livingIds = party.filter((h) => !h.dead && !h.outOfRencontre).map((h) => h.id);
@@ -374,55 +375,42 @@ export function buildWeatherResistanceSteps(get: Get, weather: Weather, index: n
   return out;
 }
 
-/** L'étape `id` du Test d'EXPOSITION du héros `h` sous la Météo de l'Étape `stage`, à la Difficulté `difficulty`
- *  (`stageExposureDifficulty`), appliquée par `etapeExposition`. Protection magique = pas de jet (issue directe).
+/** Le Test d'EXPOSITION des `heros` sous la température de la Météo de l'Étape `stage`, à l'adresse `id`, l'abri du
+ *  groupe fourni ou non (`abri`) : la fabrique commune, sur la route d'Étape ; rien sans température qui expose.
  *  EDOC 08 l.90 ; LDB 18 l.326-334 */
-function etapeDExposition(h: Combatant, stage: StageContext, difficulty: Difficulty, id: string, cat: Catalogue): BuiltCascadeStep | undefined {
-  return monoStep({
-    id, kind: 'etapeExposition', actor: h, icon: 'repos/froid', label: t('step.exposition'),
-    rollLabel: refLabel('skills', { id: 'resistance' }, undefined, cat), difficulty,
-    // MÊME Test d'Exposition que la nuit de repos : EDOC 08 l.90 renvoie à LDB p181, donc MÊME entrée.
-    stake: stakeRef('voyage', 'voyage-exposition', { values: { chars: exposureFirstFailChars('froid') } }, cat),
-    ligne: { test: { skill: { id: 'resistance' }, characteristic: 'endurance' } },
-    meta: { weatherLabel: dataLabel(weatherCondition(stage.weather, cat).label), warded: isWeatherWarded(h), coldSeason: isColdSeason(stage.season) },
+function expositionDeLEtape(
+  heros: readonly Combatant[], stage: StageContext, abri: boolean, id: string, cat: Catalogue,
+): ReturnType<typeof exposureWaveBand> {
+  const temperature = weatherCondition(stage.weather, cat).temperature;
+  const def = temperature && temperatureDef(temperature.id, cat);
+  if (!temperature || !def?.exposure || severiteDExposition(stage.weather, cat) === 'clement') return { bande: [], applique: [] };
+  return exposureWaveBand(heros, {
+    route: 'etapeExposition', id, volet: def.exposure, difficulte: def.difficulty ?? DIFFICULTE_PAR_DEFAUT, vagues: 1, etape: { abri },
+    temperature: temperature.id, stake: stakeRef('voyage', 'voyage-exposition', { values: { chars: exposureFirstFailChars(def.exposure) } }, cat),
   }, cat);
 }
 
-/** Jets d'EXPOSITION de fin d'Étape (l.73) à insérer : un par héros vivant devant un Test de Résistance
- *  (météo × équipement via `stageExposureDifficulty`). */
-export function buildExposureSteps(state: { party: Combatant[]; catalogue: Catalogue }, stage: StageContext): BuiltCascadeStep[] {
+/** Le Test d'EXPOSITION de fin d'Étape (EDOC 08 l.90) des héros vivants de l'Étape, sous la Tente du groupe s'il en a
+ *  une, sous la règle optionnelle de la température. */
+export function buildExposureSteps(state: { party: Combatant[]; catalogue: Catalogue }, stage: StageContext): ReturnType<typeof exposureWaveBand> {
   const { party, catalogue: cat } = state;
-  if (!regle('voyage-attraper-froid', cat)) return [];
-  const tent = partyHasTent(party);
-  const out: BuiltCascadeStep[] = [];
-  for (const id of stage.livingIds) {
-    const h = party.find((x) => x.id === id);
-    if (!h || h.dead) continue;
-    const diff = stageExposureDifficulty(stage.weather, hasCoat(h), tent, cat);
-    if (!diff) continue; // bien équipé sous pluie/neige normale, ou beau temps → aucun Test
-    pousseSi(out, etapeDExposition(h, stage, diff, `expo-${id}${suffixeDEtape(stage.index)}`, cat));
-  }
-  return out;
+  const temperature = weatherCondition(stage.weather, cat).temperature;
+  if (!temperature || !ouvertParSaRegle(temperatureDef(temperature.id, cat), cat)) return { bande: [], applique: [] };
+  const heros = stage.livingIds.flatMap((id) => party.filter((h) => h.id === id && !h.dead));
+  return expositionDeLEtape(heros, stage, partyHasTent(party), `etapeExposition${suffixeDEtape(stage.index)}`, cat);
 }
 
-/** Ouvre, dans la séquence en cours, le Test d'EXPOSITION de chaque héros vivant des `heros` qui cherche hors du camp, sans
- *  tente : aucun sous une Météo clémente ni après un Plein air réussi à l'Étape. EDOC 08 l.90, l.141, l.233 */
+/** Ouvre, dans la séquence en cours, le Test d'EXPOSITION des héros vivants des `heros` qui cherchent hors du camp, sans
+ *  abri : aucun sous une Météo clémente ni après un Plein air réussi à l'Étape. EDOC 08 l.90, l.141, l.233 */
 export function ouvrirLeTestDExposition(get: Get, set: Set, heros: readonly string[]): [] {
   const { party, catalogue: cat, travelPlan } = get();
   const stage = garanti(travelPlan?.stage, 'testDExposition', 'Étape terrestre en cours');
   if (dispenseParLePleinAir(stage)) return [];
-  for (const h of party.filter((x) => !x.dead && heros.includes(x.id))) {
-    const diff = stageExposureDifficulty(stage.weather, hasCoat(h), false);
-    const st = diff ? etapeDExposition(h, stage, diff, idDansLaSequence(get, `expo-${h.id}`), cat) : undefined;
-    if (st) pushStep(set, st, purposeDeLaCascadeEnCours);
-  }
+  const chercheurs = party.filter((x) => !x.dead && heros.includes(x.id));
+  const { bande, applique } = expositionDeLEtape(chercheurs, stage, false, idDansLaSequence(get, 'etapeExposition'), cat);
+  if (applique.length) get().ecrireAuJournal(applique);
+  for (const st of bande) pushStep(set, st, purposeDeLaCascadeEnCours);
   return [];
-}
-
-/** Suite « Rhume commun » d'une Exposition ratée (`contractDiseaseOnce`) : contraction à l'incubation authorée en saison
- *  froide, sinon la seule ré-exposition. Mute `hero.diseases`. EDOC 08 l.90-92, l.122 */
-function coldExposureChill(hero: Combatant, coldSeason: boolean, cat: Catalogue): Applique {
-  return contractDiseaseOnce(hero, 'rhume-commun', battleRng(), { incubation: 'raw', contraction: coldSeason }, cat);
 }
 
 export function creerActionsDesPostesDeVoyage(get: Get, set: Set) {
@@ -436,7 +424,7 @@ export function creerActionsDesPostesDeVoyage(get: Get, set: Set) {
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
-  'etapePoste', 'etapePosteEnBande', 'resistanceALaMeteo', 'etapeBilan', 'etapePosteCamp', 'etapeOrientation', 'etapeExposition',
+  'etapePoste', 'etapePosteEnBande', 'resistanceALaMeteo', 'etapeBilan', 'etapePosteCamp', 'etapeOrientation',
   'choixDActiviteSupplementaire', 'etapeBilanSupplementaire',
 ] as const;
 
@@ -644,23 +632,6 @@ export const TABLES = {
       const refus = refusDOuvrirLeFlow(get(), flow);
       if (!refus) jouerFlowEntier(runFlow(get, set, flow, t('step.stageOrientation')));
       return { applique: refus ? [ligneDeTexte(refus)] : [] };
-    },
-    /** Un Test d'EXPOSITION de fin d'Étape (l.73) : échec → escalade cumulative de froid (l.415), rhume
-     *  CONTRACTÉ en saison froide ou PROLONGÉ (`coldExposureChill`). Protection magique = ignorée d'office.
-     *  Le RANG d'échec se déduit des effets de froid DÉJÀ PERSISTÉS (activeEffects `exposition-froid`,
-     *  seule mémoire du cumul inter-Étapes) par `exposureFailureRank`. */
-    etapeExposition: (get, _set, step, hero) => {
-      if (!hero || !step.result) return;
-      const weatherLabel = String(step.meta?.weatherLabel ?? '');
-      if (step.meta?.warded) return { applique: [ligneDeTexte(t('eff.meteoConjuree', { name: nomDe(hero), what: t('eff.protectionDuFroid') }))] };
-      // Le jet est DÉJÀ affiché par la rangée de l'étape (CascadeModal) — pas de re-print (#295 Lot 5) ;
-      // succès sans effet (rien à ajouter) → aucune conséquence.
-      if (step.result.success) return { applique: [] };
-      const j: EntreeDuJournal[] = [ligneDeTexte(t('tp.exposureLine', { name: nomDe(hero), weather: weatherLabel }))];
-      const prior = (hero.activeEffects ?? []).filter((e) => e.effectId === 'exposition-froid').length;
-      j.push(...applyExposureFailure(hero, exposureFailureRank(prior), battleRng()).log);
-      if (regle('voyage-attraper-froid', get().catalogue)) j.push(...coldExposureChill(hero, !!step.meta?.coldSeason, get().catalogue));
-      return { applique: j };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;

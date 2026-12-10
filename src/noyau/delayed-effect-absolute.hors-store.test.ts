@@ -20,7 +20,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 describe('scheduleAt — résolveur ScheduleSpec (engine/clock)', () => {
   it('atDate : résout via fromDate (date impériale absolue)', () => {
     const now = 12345;
-    const spec = { atDate: { month: 2, day: 10, hour: 9, minute: 30 } };
+    const spec = { atDate: { jour: { month: 2, day: 10 }, hour: 9, minute: 30 } };
     const y = toDate(now).year;
     expect(scheduleAt(now, spec)).toBe(fromDate({ year: y, mois: 2, day: 10, hour: 9, minute: 30 }));
   });
@@ -142,7 +142,7 @@ describe('effets de temps sous le catalogue de la partie', () => {
       ],
     });
     const get: Banc['getState'] = () => ({ ...banc.getState(), catalogue });
-    const atDate = { month: 1, day: 2, hour: 9, minute: 15 };
+    const atDate = { jour: { month: 1, day: 2 }, hour: 9, minute: 15 };
     banc.setState({
       battle: null, gameTime: 200, objectives: [], scheduledEffects: [],
       party: [combattantDeTest({ id: 'voyageur', kind: 'heros' })],

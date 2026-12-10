@@ -13,6 +13,8 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
 import { parseProject } from './worldMap';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
+import { etapeDuGenre } from './cargaison.testkit';
+import { avanceEtapeCascade } from './cascade.testkit';
 import { firedAttackBlock } from './combatFlow';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import type { BattleState } from './etat';
@@ -180,9 +182,8 @@ describe('Arme de campagne qui nomme son projectile (#2967 ; #4360)', () => {
     };
     const recharger = () => {
       banc.actions.rechargerLArme(arme().uid);
-      expect(banc.getState().pendingReload?.weaponUid).toBe(arme().uid);
-      banc.actions.jetImposerLeResultat('rechargement', 14);
-      banc.actions.jetValider('rechargement');
+      expect(etapeDuGenre(banc.getState, 'recharge')?.meta?.arme).toBe(arme().uid);
+      avanceEtapeCascade(banc.getState, () => 14);
     };
     return { banc, combat, tireur, cible, arme, munitionsNommees, generique, donner, tirer, recharger };
   }

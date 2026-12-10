@@ -5,7 +5,7 @@ import { collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDa
 import { effectTableDie, findEffectTableById, issueDeTable } from '../data/schemas/catalogue/effectTables';
 import { findTableEntry } from '../engine/tables';
 import { libelleEffet, type Effect, type Flow } from '../data/schemas/defs-scenes/effets';
-import { cibleDeFeuilleSchema, type PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
+import { cibleDeFeuilleSchema, type PorteeDeCotisation, type SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import type { EtatDeJeu, Jeu, Objective } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -68,6 +68,7 @@ import {
   testValue,
   refusPersonneNePeutTenter,
   refusNePeutTenter,
+  type TestDesigne,
 } from '../engine/skills';
 import { actorStatus, estUneCompetenceDeStatut, ligneDeStatut, tirerLeCapricieux, tirerLaReactionAuStatut, type IssueDeReaction } from '../engine/social';
 import { cibleDe, cibleMesuree, probabiliteDeReussite, ISSUE_AVANT_LE_JET } from '../engine/tests';
@@ -115,7 +116,7 @@ import { batir, developper, refusDeBatir, refusDeDevelopper } from './developpem
 import { reporterALaProchaineAventure } from './opsDIntermede';
 import { leverAuLieu } from './etatsDesLieux';
 import { apresLaPrise, choixDeRecolte, herbesARecolter, RECOLTE, TERMINER, zonesDeRecolte, type EtatDeRecolte } from './recolte';
-import { AVAILABILITIES } from '../engine/types';
+import { AVAILABILITIES, DIFFICULTE_PAR_DEFAUT } from '../engine/types';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { exposesALaPsychologie, openScriptedPsych } from './encounterPsychFlow';
 import { refusDOuvrirLaTaverne, tavernNpcOffers } from './tavernFlow';
@@ -134,7 +135,6 @@ import { traumaAvecConvalescence, avecSequelles, dechirureFractureFicheId, perma
 import { MINUTES_PER_DAY, ancreDePhase, dayIndex, minutesUntilNext, scheduleAt, semainesCompletes } from '../engine/clock';
 import { TIME_COST } from '../engine/timeCost';
 import { feedFromMeal, applyFaimTest, applySoifTest, embarquerDesVivres, rationsDeCale, rationsDuVivre, retirerDuVivre } from '../engine/provisions';
-import { isWeatherWarded, exposureTarget, exposureCoatMods, type ExposureKind } from '../engine/exposure';
 import { avecLeMontant, toBrass, fromBrass } from '../engine/money';
 import {
   metaDuPrix,
@@ -199,11 +199,11 @@ import {
   rollStep,
   hostStep,
   idDansLaSequence,
+  libelleDuTeste,
   monoStep,
   openBand,
   openChoice,
   openSequence,
-  pousseSi,
   pushDie,
   tableStep,
 } from './rollSeam';
@@ -212,7 +212,7 @@ import { refusDeLaPoursuite, startGroundPursuit } from './pursuitFlow';
 import { groupesLabel, refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { premierOffert, sorteSemee } from '../data/schemas/catalogue/semences';
-import { designeGaranti } from './ligneDeJet';
+import { designeGaranti, sujetDeLaVoie } from './ligneDeJet';
 import { waterExposureDe, sourceExposureMod, autoExposureMods, drawWaterDisease, isWounded } from '../engine/waterExposure';
 import { loseWounds, inDeathCondition, isOutOfAction, hasCondition, COND } from '../engine/conditions';
 import { campOf } from '../engine/relations';
@@ -242,7 +242,7 @@ import { effectiveTalents } from '../engine/talentEffects';
 import { ev, journaliser, type CombatEvent } from './combatLog';
 import { estTenueParUnSiege, tenuParUnHumain } from './sieges';
 import { t } from '../i18n';
-import { composerLeJet, stepPrecision, stepDetail, testeurDOffice, type LigneMontee } from './rollSeam';
+import { composerLeJet, stepPrecision, stepDetail, type LigneMontee } from './rollSeam';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { actionsAuthorees, objetDuSol, type Drapeaux } from './monde/usable';
 import type { SceneEntity } from './monde/scene';
@@ -589,12 +589,11 @@ export function harvestVictoryCreature(get: Get, set: SetFn, creatureId: string)
     ? EMPTY_FLOW
     : { kind: 'si', condition: { kind: 'slThreshold', op: '>=', value: dr }, alors: pieces(dr), sinon: parDegre(dr - 1) });
   const titre = stepDetail(t('eff.recolte'), dataLabel(name));
-  // ZI 13 l.316 : sans MJ, le récolteur joue sa meilleure Compétence admise (choix d'ingénierie de l'orchestrateur).
-  const admis = testsDeRecolte(c);
-  const { skill } = testeurDOffice({ membres: get().party, sansSoutien: true }, admis.map((test) => ({ test })), 'competence', cat)?.voie.test ?? admis[0];
+  // ZI 13 l.316
+  const [{ skill }, ...ou] = testsDeRecolte(c);
   set({ pendingVictory: { ...pv, harvested: [...(pv.harvested ?? []), creatureId] } }); // grise le bouton
   jouerFlowEntier(runFlow(get, set, testFlow<Effect>(
-    { skill, difficulty: 'intermediaire', label: titre, stake: combatStakeRef('recolte-creature', { values: { encPlein: harvestYield(p, size, 0).enc } }, cat) },
+    { skill, ...(ou.length ? { ou } : {}), difficulty: 'intermediaire', label: titre, stake: combatStakeRef('recolte-creature', { values: { encPlein: harvestYield(p, size, 0).enc } }, cat) },
     pieces(0),
     parDegre(0),
   ), titre));
@@ -919,9 +918,6 @@ function appliquerLesOpsReprises(get: Get, set: SetFn, cible: Combatant, ops: Ga
   return { applique: journal };
 }
 
-/** Le Test d'Exposition (Résistance). LDB 18 l.327-334 */
-const SUJET_RESISTANCE = { skill: { id: 'resistance' }, characteristic: 'endurance' } as const;
-
 /** IDENTITÉ de la grappe de dés d'une étape : celle qu'elle DÉCLARE, sinon la SIENNE (elle l'ouvre). */
 const groupeDe = (s: CascadeStep): string => (typeof s.meta?.opsDeGroupe === 'string' ? s.meta.opsDeGroupe : s.id);
 
@@ -1235,10 +1231,11 @@ export const genreDeCible = (on: EffectOp['on']): string | undefined => (typeof 
  *  - `consequenceDeRangee` : `runFlow` sur la `consequence` d'une rangée de table tirée — `sea-events.json`
  *    (`resolveBoardEvent`, `resolvePortArrival`, `finalizeFastVoyage`, `seaVoyageFlow.ts`), `tables.json` et les
  *    Événements d'une sorte d'Entreprise de `lieux-services.json` (`jouerLaRangee`, `rangeesDeTable.ts`), et le Test au
- *    départ d'un profil de `profils-de-voyage.json` (`etapeOrientation`, `travelPostes.ts`) — le marcheur de scène, donc
- *    sa table, sans les participants : sa grammaire (`mecaniqueDe(REGIMES_DE_SCENE).flow` en mer, au départ du voyage
- *    et aux tables `nature: rencontre`, `mecaniqueDe(REGIMES_DU_MONDE).flow` aux autres tables et aux Événements
- *    d'Entreprise) n'en prouve pas le placement ;
+ *    départ d'un profil de `profils-de-voyage.json` (`etapeOrientation`, `travelPostes.ts`), et la suite d'un échec
+ *    d'Exposition d'une température de `weather.json` (`appliquerLEchecDExposition`, `echecDExposition.ts`) — le
+ *    marcheur de scène, donc sa table, sans les participants : sa grammaire (`mecaniqueDe(REGIMES_DE_SCENE).flow` en mer,
+ *    au départ du voyage et aux tables `nature: rencontre`, `mecaniqueDe(REGIMES_DU_MONDE).flow` aux autres tables et aux
+ *    Événements d'Entreprise, `mecaniqueDe(REGIMES_DES_HEROS_VISES).flow` à la température) n'en prouve pas le placement ;
  *  - `offre` : `conclureLaPrise` (`interactionsDExploration.ts`) sur le `flow` d'une entrée d'offre de `activities.json`
  *    (`pratiquer`, `interludeFlow.ts`) et sur celui d'une offre de sorte d'établissement de `lieux-services.json`
  *    (`prendreLOffre`, `lieuFlow.ts`), prises par la même queue — le marcheur de scène sous son porteur
@@ -1421,6 +1418,15 @@ function statutDuTest(spec: FlowTest) {
 const reactionAuStatutActive = (statut: ReturnType<typeof statutDuTest>, cat: Catalogue): boolean =>
   statut !== undefined && regle('social-reaction-au-statut', cat);
 
+/** Les voies du Test `test` : sa Compétence ou sa Caractéristique, puis chacune de ses voies au choix (`ou`), le Savoir
+ *  du lieu (`duTrajet`) déplié en un Savoir par spécialisation `savoirs` du trajet (`TrajetEnLecture.savoirs`), chacune
+ *  le sujet complet de son jet. EDOC 08 l.27, l.163 */
+export function voiesDuTestDeScene(test: Pick<FlowTest, 'skill' | 'characteristic' | 'ou'>, savoirs: readonly string[]): SujetDuJet[] {
+  return [{ skill: test.skill, characteristic: test.characteristic }, ...(test.ou ?? []).flatMap(({ duTrajet, skill, characteristic }) => (duTrajet
+    ? savoirs.map((savoir) => ({ skill: { id: garanti(skill, 'duTrajet', 'Compétence de la voie du trajet').id, spec: savoir }, characteristic: undefined }))
+    : [{ skill, characteristic }]))];
+}
+
 function preparerLeTestDeScene(
   s: EtatDeJeu, spec: FlowTest, cc: ConditionCtx, parmi: readonly string[] | undefined, cat: Catalogue,
   options?: { impose: Combatant | undefined; reaction: IssueDeReaction | undefined },
@@ -1449,6 +1455,8 @@ function preparerLeTestDeScene(
     ?? resoudreFlowTest(spec, { cc: ccDuTesteur(cc, acteur, cat), ...(imposed ? { sujet: imposed } : {}), groupe: s.party, catalogue: cat });
   const membres = groupeEnJeu(s).filter(admis);
   const acteurDe = (id: string): Combatant => garanti(imposed?.id === id ? imposed : membres.find((c) => c.id === id), id, 'candidat du Test de scène');
+  // EDOC 08 l.27, l.163
+  const voies = voiesDuTestDeScene(spec, cc.monde?.trajet?.savoirs ?? []).map((sujet) => ({ test: { ...spec, ...sujet } }));
   const groupe = candidatsDuTest({
     membres,
     ...(imposed ? { impose: imposed } : {}),
@@ -1457,7 +1465,7 @@ function preparerLeTestDeScene(
     eligible: (aidant, jeteur) => adjacentAuMeneur(s, jeteur, cat)?.(aidant) ?? true,
     ...(spec.noSupport ? { sansSoutien: true } : {}),
     dansLaValeur: lignesSociales,
-  }, spec, {
+  }, voies, {
     difficulty: (acteur) => decisionDe(acteur).difficulty,
     sense: spec.sense, modificateurs: spec.modificateurs, pont: activeSeaPrecipitation(() => s), // MDG 13 l.185
   }, cat);
@@ -1480,14 +1488,17 @@ function preparerLeTestDeScene(
       ...(tool ? { itemUid: tool.uid } : {}),
     };
   };
-  return { candidats: groupe.candidats.map(habiller), propose: habiller(groupe.propose), easedBy };
+  const voie = groupe.voies && groupe.voie !== undefined
+    ? { voie: groupe.voie, voies: Object.fromEntries(Object.entries(groupe.voies).map(([cle, v]) => [cle, { ...v, candidats: v.candidats.map(habiller) }])) }
+    : {};
+  return { candidats: groupe.candidats.map(habiller), ...voie, propose: habiller(groupe.propose), easedBy };
 }
 
 /** La ligne du jet que composent les `participants` (`composerLeJet`) et la probabilité (0 à 1) de réussite de son d100
  *  naturel. `undefined` si aucune ligne certaine ne peut être préparée pour ces participants. LDB 12 l.187-200 */
 export function previsualiserLeTest(
   s: EtatDeJeu & Partial<CatalogueDeLaPartie>, participants: readonly string[], noeud: { test: FlowTest },
-): { ligne: Pick<LigneMontee, 'target' | 'clamped' | 'base' | 'mods'> & { difficulty: Difficulty }; chances: number } | undefined {
+): { ligne: Pick<LigneMontee, 'target' | 'clamped' | 'base' | 'mods'> & { difficulty: Difficulty }; chances: number; teste: TestDesigne | undefined } | undefined {
   const { test } = noeud;
   const cat = catalogueDu(s);
   if (test.crewTestType || reactionAuStatutActive(statutDuTest(test), cat)) return undefined;
@@ -1496,9 +1507,9 @@ export function previsualiserLeTest(
   if (!candidats) return undefined;
   const candidat = composerLeJet(candidats.candidats, participants, (id) => groupeEnJeu(s).find((c) => c.id === id));
   if ('refus' in candidat) return undefined;
-  const { base, mods, difficulty } = candidat;
+  const { base, mods, difficulty, teste } = candidat;
   const ligne = { ...cibleMesuree(candidat), base, mods, difficulty };
-  return { ligne, chances: probabiliteDeReussite(cibleDe(ligne)) };
+  return { ligne, chances: probabiliteDeReussite(cibleDe(ligne)), teste };
 }
 
 /** Ouvre la modale d'un Test de compétence — SOURCE UNIQUE (le nœud Flow `test` ET `Effect.test` y
@@ -1534,17 +1545,18 @@ export function openSkillTest(
   if (opts?.actorId && !impose) return false;
   const preparation = preparerLeTestDeScene(get(), spec, cc, opts?.parmi, cat, { impose, reaction });
   if (!preparation) return false;
-  const { candidats, propose: def, easedBy } = preparation;
+  const { candidats, voie, voies, propose: def, easedBy } = preparation;
   // L'interlocuteur d'un dialogue déclare sur sa fiche ce qu'il est (amateur d'art, de théâtre) : ACE 12 l.60-62.
   const parle = get().dialogue?.speakerId;
   const contrepartie = parle ? get().scene?.entities.find((e) => e.id === parle)?.amateur : undefined;
   // Compétence/Caractéristique RÉELLE (cadre de jet) ≠ intitulé de situation (titre). Char → libellé long.
-  const skill = testSkillLabel(spec, cat);
-  const label = spec.label || skill || 'Test';
+  const skill = def.teste ? libelleDuTeste(def.teste, cat) : testSkillLabel(spec, cat);
+  // Le titre nomme le Test entier, toutes ses voies ; la ligne de jet, la voie jetée. EDOC 08 l.27
+  const label = spec.label || testSkillLabel(spec, cat) || 'Test';
   set({
     pendingTest: {
       actorId: def.id, label, skill, skillValue: def.value, difficulty: def.difficulty,
-      sujet: { skill: spec.skill && structuredClone(spec.skill), characteristic: spec.characteristic }, // #2097 ; réf structurée pour talentTestSLBonus (LDB 10)
+      sujet: sujetDeLaVoie(def.teste, { skill: spec.skill && structuredClone(spec.skill), characteristic: spec.characteristic }), // #2097 ; réf structurée pour talentTestSLBonus (LDB 10)
       requireSL: spec.requireSL ?? 0, ...cibleMesuree(def), base: def.base, mods: def.mods, psychMod: def.psychMod, psychDetail: def.psychDetail,
       itemUid: def.itemUid, isDouble: false, roll: null, ...ISSUE_AVANT_LE_JET,
       support: def.support, easedBy,
@@ -1568,7 +1580,7 @@ export function openSkillTest(
   // lui, tout Flow joué par `runFlow` (Escalade, Saut, Récolte…) porterait un enjeu que rien n'affiche.
   const jet = hostStep(get, {
     id: idDansLaSequence(get, 'test-jet', 'test'), kind: 'jetDeTestDeScene', jet: 'test', actorId: def.id,
-    meta: { differeLaSuite: true }, ...(spec.stake ? { stake: spec.stake } : {}), candidats,
+    meta: { differeLaSuite: true }, ...(spec.stake ? { stake: spec.stake } : {}), candidats, voie, voies,
   });
   if (!jet) return false; // le mint ne refuse QUE si `pendingTest` manque — rien à défaire, il vient d'être posé
   openSequence(get, set, { title: label, icon: 'navigation/des', purpose: 'test', steps: [jet] });
@@ -1842,7 +1854,7 @@ function makeEffectEnv(get: Get, set: SetFn, sl?: number, label?: string, porteu
 
 /** Le filtre d'adjacence du Soutien autour de `meneur`, lu sur les positions de la file de combat, après le report
  *  compris (#4860) ; `undefined` hors combat. LDB 12 l.196 */
-function adjacentAuMeneur(s: Pick<EtatDeJeu, 'battle' | 'scene'>, meneur: Combatant, cat: Catalogue): ((c: Combatant) => boolean) | undefined {
+export function adjacentAuMeneur(s: Pick<EtatDeJeu, 'battle' | 'scene'>, meneur: Combatant, cat: Catalogue): ((c: Combatant) => boolean) | undefined {
   const lui = inBattleId(s.battle, meneur.id);
   if (!lui?.pos) return undefined;
   return (c) => {
@@ -2691,37 +2703,15 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: () => ({ type: 'exposureNight', kind: 'froid', count: 2, target: 'groupe' }),
     refusDOuverture: (e, s) => refusSansCible(effectTargets(s, e.target ?? 'groupe', e.heroId)),
     apply: (e, env) => {
-      // Exposition (LDB 18 l.326-334) posée par l'auteur (nuit glaciale, désert, tempête) : `count` Tests
-      // de Résistance PAR HÉROS, chacun une ÉTAPE de cascade INFLUENÇABLE (Chance/Résilience) — jamais de
-      // jet silencieux (calque `waterExposure` / la nuit de repos). L'escalade froid/chaleur (`meta.kind`)
-      // + la peau de phoque vivent dans l'applier partagé `exposition-nocturne`. La protection magique (`weatherWard`)
-      // court-circuite comme dans le moteur eager `exposureNight`.
-      const heroes = env.targets(e.target ?? 'groupe', e.heroId);
-      const count = Math.max(1, e.count ?? 2);
-      const kind: ExposureKind = e.kind ?? 'froid';
+      // LDB 18 l.326-334
+      const kind = e.kind;
       const cat = env.get().catalogue;
-      const steps: BuiltCascadeStep[] = [];
-      const lines: EntreeDuJournal[] = [];
-      for (const c of heroes) {
-        if (isWeatherWarded(c)) { lines.push(ligneDeTexte(t('eff.meteoConjuree', { name: nomDe(c), what: t(kind === 'froid' ? 'eff.protectionDuFroid' : 'eff.protectionDeLaChaleur') }))); continue; }
-        const resVal = testValue(c, SUJET_RESISTANCE, undefined, cat);
-        const target = kind === 'froid' ? exposureTarget(c, resVal) : Math.max(0, resVal);
-        // Ligne montée ICI : au FROID la cible vient d'`exposureTarget` (le manteau manquant y est fondu,
-        // et ressort en chip nommée) — une autre arithmétique que celle du monteur, à ne pas refaire.
-        const st = monoStep({
-          id: `expo-${c.id}`, kind: 'exposition-nocturne', actor: c, icon: 'repos/froid',
-          rollLabel: 'Résistance', label: stepPrecision(t('step.exposition'), t(kind === 'froid' ? 'step.froid' : 'step.chaleur')),
-          difficulty: 'intermediaire',
-          montee: { base: resVal, ...(kind === 'froid' ? exposureCoatMods(c) : {}), target }, teste: { skill: structuredClone(SUJET_RESISTANCE.skill) }, // #2097
-          meta: { kind }, stake: stakeRef('nuit', 'exposition-nocturne', undefined, cat),
-        }, cat);
-        pousseSi(steps, st);
-      }
-      if (lines.length) { env.set(touchActors(env.get())); lines.forEach((l) => env.get().ecrireAuJournal(l)); }
-      // BANDE d'Exposition (#1117 L3) : une fenêtre par VAGUE, les héros exposés en rangées — les
-      // vagues suivantes se déroulent APRÈS les délestages de la précédente (`nextExposureWave`).
-      const band = exposureWaveBand(steps, kind, count);
-      if (band.length) openSequence(env.get, env.set, { title: t(kind === 'froid' ? 'eff.expoFroidTitre' : 'eff.expoChaleurTitre'), icon: 'repos/froid', purpose: 'test', steps: band });
+      const { bande, applique } = exposureWaveBand(env.targets(e.target ?? 'groupe', e.heroId), {
+        route: 'exposition-nocturne', volet: kind, difficulte: DIFFICULTE_PAR_DEFAUT, vagues: Math.max(1, e.count ?? 2), etape: null,
+        stake: stakeRef('nuit', 'exposition-nocturne', undefined, cat),
+      }, cat);
+      if (applique.length) { env.set(touchActors(env.get())); applique.forEach((l) => env.get().ecrireAuJournal(l)); }
+      if (bande.length) openSequence(env.get, env.set, { title: t(kind === 'froid' ? 'eff.expoFroidTitre' : 'eff.expoChaleurTitre'), icon: 'repos/froid', purpose: 'test', steps: bande });
     },
   },
   inflictTrauma: {

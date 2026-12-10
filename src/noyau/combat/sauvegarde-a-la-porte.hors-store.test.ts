@@ -805,7 +805,7 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT dans `jetValider(
     // Le coup a été SUSPENDU par la sauvegarde poussée DANS la cascade-hôte : refermer celle-ci d'office
     // l'aurait emportée avec le coup — le tir n'aurait JAMAIS été appliqué.
     expect(demon.wounds.current, 'le tir d’interruption s’applique, à travers sa sauvegarde').toBeLessThan(30);
-    expect(tireur.loseNextAction, 'le PRIX du tir est dû quelle que soit l’issue').toEqual({ kind: 'talent', id: 'tir-rapide' });
+    expect(tireur.loseNextAction, 'le PRIX du tir est dû quelle que soit l’issue').toEqual({ kind: 'talent', id: 'tir-rapide', cause: 'prise' });
     expect(tireur.loseNextMovement, 'le PRIX du tir est dû quelle que soit l’issue').toEqual({ kind: 'talent', id: 'tir-rapide' });
     expect(banc.getState().pendingCascade, 'la cascade se referme par ses propres étapes, une fois épuisées').toBeNull();
     expect(banc.getState().pendingRoundStart, 'toujours à la pause de début de Round').not.toBeNull();

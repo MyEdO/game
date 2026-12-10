@@ -8,6 +8,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import { emptyScene } from './monde/scene';
+import { etapeDuGenre } from './cargaison.testkit';
 import type { BattleState } from './etat';
 
 let banc: Banc;
@@ -25,7 +26,7 @@ function mortier() {
     combatants: [H, E], order: [H.id, E.id], turn: 0, round: 1, action: null, selectedSpellId: null,
     reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   } as unknown as BattleState;
-  banc.setState({ party: [H], mode: 'battle', battle, scene: emptyScene('scene-test', 8, 8), pendingReload: null });
+  banc.setState({ party: [H], mode: 'battle', battle, scene: emptyScene('scene-test', 8, 8) });
   return { arme: arme.uid, balle: balle.uid, grappin: grappin.uid };
 }
 
@@ -37,7 +38,6 @@ describe('Test de rechargement : Recharge de l’arme fusionnée avec la munitio
     const uids = mortier();
     banc.getState().approvisionnerLArme(uids[munition], uids.arme);
     banc.getState().rechargerLArme(uids.arme);
-    expect(banc.getState().pendingReload?.weaponUid).toBe(uids.arme);
-    expect(banc.getState().pendingReload?.reload).toBe(attendu);
+    expect(etapeDuGenre(banc.getState, 'recharge')?.meta).toMatchObject({ arme: uids.arme, indice: attendu });
   });
 });

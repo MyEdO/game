@@ -549,8 +549,8 @@ function testDeDefenseArmee(c: Combatant, mode: ModeDeDefenseArmee, weapon: Weap
 // lecteurs historiques (une définition, deux chemins d'import).
 export type { ModLine } from './types';
 
-/** Degré de masquage d'une ligne de jet à l'écran — DÉFINITION UNIQUE, partagée par le jet RÉSOLU
- *  (`RollBreakdown`) et le pré-jet (`PendingRoll`). Rendu par la ligne de jet. */
+/** Degré de masquage d'une ligne de jet à l'écran, jamais une donnée de règle : `'value'` cache la cible seule, le dé
+ *  et le DR restent montrés ; `'roll'` cache la ligne entière (#990). Rendu par la ligne de jet. */
 export type RollMask = 'value' | 'roll';
 
 /**
@@ -617,10 +617,6 @@ export interface RollBreakdown extends JetPose {
   mods?: ModLine[];
   /** Modificateurs appliqués au DR du jet. */
   modsDR?: LigneDeDR[];
-  /** Masque d'AFFICHAGE de la ligne (jamais une donnée de règle — les valeurs restent EXACTES) :
-   *  `'value'` = base/cible cachées (adversaire opaque, ex. Marchandage du marchand) ; `'roll'` ⊃
-   *  `'value'` = ligne entière masquée, « ? » à la place du dé et du ✓/✗ ±DR (#990). */
-  mask?: RollMask;
   /** Z5c — RAISON du verdict de CETTE ligne quand la comparaison des DR ne le dit pas seule
    *  (départage d'un Test opposé, LDB 12 l.160). Posée par le résolveur du Test opposé sur la ligne
    *  concernée ; la ligne de jet en rend la phrase. Absente = rien à expliquer. */

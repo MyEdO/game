@@ -22,12 +22,12 @@
  */
 import { garanti } from '../../lib/garanti';
 import { nomDe } from '../../engine/nom';
-import { rollTest, jeterLeTest, bumpSL, cibleDe, resolveOpposed, opposedBranchSuccess, type TestResult } from '../../engine/tests';
+import { rollTest, jeterLeTest, bumpSL, cibleDe, opposedBranchSuccess, type TestResult } from '../../engine/tests';
 import { combatTestPenalty, type FaitsDeLaPose } from '../../engine/conditions';
 import { testValue, rawCombatTestBase, skillBaseValue, type TestDesigne } from '../../engine/skills';
 import { auteurDeLEffet, auteurDuFlow, type ContexteDOps, type OpsCtx } from '../../engine/ops';
 import { nomDeSource } from '../../engine/faits';
-import type { ActiveEffect, CharKey, Combatant, Difficulty, EffectSource } from '../../engine/types';
+import type { ActiveEffect, Combatant, Difficulty, EffectSource } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { derivedStake } from '../../data/schemas/catalogue/enjeuDeCascade';
@@ -60,7 +60,7 @@ import { openSkillTest, applyLeafOps, drainPendingLog, enfilerAuJournal,
   confierLaSuite, porterOpsCtx, ctxRepris, comptePorteursDeSuite, lierLaSuite, MAIN_RENDUE, type SignalDeSuite } from '../combatEffects';
 import { journaliser } from '../combatLog';
 import { refuserGeste } from '../refusVisible';
-import { ancreDeLaCascade, pushStep } from '../cascade';
+import { ancreDeLaCascade, pushStep, resoudreOppositionDeCascade } from '../cascade';
 import type { Jeu } from '../etat';
 
 
@@ -286,9 +286,9 @@ export function rollFrozenOpposedAttacker(
  * (`FlowTest.opposed.attackerLabel` : « Force/Athlétisme », une alternative). Aucun libellé n'est
  * composé ici : un flux déclare, le renderer écrit.
  */
-function opposedAttackerFreeze(opp: NonNullable<FlowTest['opposed']>): Pick<OpposedFreeze, 'attackerLabel'> & { test: { characteristic: CharKey; skill?: { id: string } } } {
+function opposedAttackerFreeze(opp: NonNullable<FlowTest['opposed']>): Pick<OpposedFreeze, 'attackerLabel'> & { test: TestDesigne } {
   return {
-    test: { characteristic: opp.attacker, ...(opp.attackerSkill ? { skill: { id: opp.attackerSkill } } : {}) },
+    test: opp.attackerSkill ? { skill: { id: opp.attackerSkill } } : { characteristic: opp.attacker },
     ...(opp.attackerLabel ? { attackerLabel: opp.attackerLabel } : {}),
   };
 }
@@ -650,7 +650,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
     const bonusSL = opp.bonusSL ?? 0;
     // Départage à DR égal (LDB 12 l.160) : les DEUX camps portent leur valeur NUE — l'attaquant depuis
     // son pré-jet (`rollFrozenOpposedAttacker`), le défenseur posée ICI (le `t` de `rollTest` n'en a pas).
-    const o = resolveOpposed(aT, { ...bumpSL(t, bonusSL), base: skillBaseValue(c, ft, cat) });
+    const o = resoudreOppositionDeCascade(t, { aT, bonusSL, defenderMustWin: opp.defenderMustWin }, skillBaseValue(c, ft, cat));
     const branchSuccess = opposedBranchSuccess(o, opp.defenderMustWin);
     // Chemin INLINE (défenseur non piloté par un humain — l.358) : ni l'attaquant ni le défenseur
     // n'ont de rangée `CascadeModal`/RollLine — le journal de combat est la SEULE surface des DEUX

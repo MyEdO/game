@@ -234,14 +234,28 @@ export function qualityRefLabel(q: QualityInstance, cat: Catalogue): PlayerText 
   return dataLabel(unite ? base + ' (' + q.value + unite + ')' : base + ' ' + q.value);
 }
 
-/** Ce que déclare un Test : sa Compétence par RÉFÉRENCE (la Spé vit DANS la référence, emplacement `choix`
- *  compris) ou sa Caractéristique. */
-export type TestDeclare = { readonly skill?: RefASpecialisation; readonly characteristic?: CharKey; readonly crewTestType?: string };
-/** LDB 14 l.155 ; LDB 46 l.24 ; MDG 15 l.144-145 */
+/** Ce que déclare une voie d'un Test : sa Compétence par RÉFÉRENCE (la Spé vit DANS la référence, emplacement `choix`
+ *  compris), le Savoir du lieu traversé (`duTrajet`) ou sa Caractéristique. */
+type VoieDeclaree = { readonly skill?: RefASpecialisation; readonly characteristic?: CharKey; readonly duTrajet?: true };
+/** Ce que déclare un Test : sa voie, son Test d'équipage, et ses voies au choix (`ou`). */
+export type TestDeclare = VoieDeclaree & { readonly crewTestType?: string; readonly ou?: readonly VoieDeclaree[] };
+/** Le libellé d'un Test : sa voie, puis ses voies au choix, liées par « ou ». LDB 14 l.155 ; LDB 46 l.24 ;
+ *  MDG 15 l.144-145 ; EDOC 08 l.27 */
 export function testSkillLabel(test: { readonly skill: RefASpecialisation } | { readonly characteristic: CharKey }, cat: Catalogue): PlayerText;
 export function testSkillLabel(test: TestDeclare, cat: Catalogue): PlayerText | undefined;
 export function testSkillLabel(test: TestDeclare, cat: Catalogue): PlayerText | undefined {
-  if (test.skill) return refLabel('skills', test.skill, undefined, cat);
+  const premiere = libelleDeLaVoie(test, cat);
+  return premiere !== undefined && test.ou
+    ? ouListe([premiere, ...test.ou.flatMap((v) => libelleDeLaVoie(v, cat) ?? [])])
+    : premiere;
+}
+
+/** Le libellé d'une voie : sa Compétence, son Test d'équipage, ou sa Caractéristique. */
+function libelleDeLaVoie(test: TestDeclare, cat: Catalogue): PlayerText | undefined {
+  if (test.skill) {
+    const base = refLabel('skills', test.skill, undefined, cat);
+    return test.duTrajet ? t('ref.duLieu', { base }) : base;
+  }
   if (test.crewTestType) {
     const typeDeTest = entreeDe('crewTestTypes', test.crewTestType, cat);
     return dataLabel(garanti(typeDeTest, test.crewTestType, 'type de Test d’équipage').label);

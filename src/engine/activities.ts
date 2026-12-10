@@ -13,7 +13,7 @@ import type { Prix } from '../data/schemas/grammaire/mecanique';
 import { walkFlow } from './flowCore';
 import { classesDeCarriere } from './groups';
 import type { ModLine } from './combat';
-import { bestSkilledOption, peutTenter, refusNePeutTenter, testValue, type TestDesigne } from './skills';
+import { bestSkilledOption, peutTenter, refusNePeutTenter, testeDeLaCle, testValue, type TestDesigne } from './skills';
 import { maxBy } from './pick';
 import type { PlayerText } from '../i18n/playerText';
 import { refCouvre, type RefDesignee, memeSpecialisation } from '../data/schemas/grammaire/ref';
@@ -22,7 +22,7 @@ import type { TrappingData } from '../data/schemas/trappings.types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, offertASonEdition, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { poolDeSpecs, specCatalogOf } from '../data/schemas/catalogue/ids';
-import { refLabel } from '../data/schemas/catalogue/libelles';
+import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { trappingsEnVente } from '../data/schemas/catalogue/objets';
 import { memoParIdentite } from '../lib/memoParIdentite';
@@ -30,7 +30,7 @@ import { talentSlotsUpTo, designationsFor, talentMaxReached, talentAcquisitions,
 import { coutDuTalent, coutDeLAugmentation, inCareerChar, type CibleDAugmentation } from './advancement';
 import { cleDeProgression, modeleDe } from './modeleDeProgression';
 import { competenceEnCarriere, talentEnCarriere } from './talentEffects';
-import { CHAR_KEYS, CHAR_LABELS, DIFFICULTE_PAR_DEFAUT, estCharKey } from './types';
+import { CHAR_KEYS, DIFFICULTE_PAR_DEFAUT } from './types';
 import { isTradable } from './disponibilite';
 import type { EntreeDe, EntreeVivante } from '../data/schemas/datasets';
 import type * as activitiesDef from '../data/schemas/defs/activities';
@@ -108,7 +108,7 @@ export type ResolverOwner = 'interlude' | 'mer' | 'voyage';
  *    dans le dispatch) ;
  *  - `mer` → `src/noyau/seaActivities.ts` (+ `SeaActivitiesModal`) ; `voyage` → `travelPostes.ts`.
  * La bataille de masse n'est PAS une famille : ses Scènes se résolvent par `sceneKind`
- * (`massBattleFlow.confirmBattleActivity`), le Rassemblement par `rallyHealAmount` (ADE II 8 l.122).
+ * (appliers des genres d'étape de `massBattleFlow.TABLES`), le Rassemblement par `rallyHealAmount` (ADE II 8 l.122).
  * Table TOTALE (`satisfies Record<ActivityResolver, …>`) : un résolveur ajouté sans propriétaire
  * ne compile pas.
  */
@@ -632,9 +632,10 @@ interface EntrainementCommun {
  *  Compétence ne recouvre (`refKey`). */
 export const cleDEntrainement = (o: Pick<EntrainementOption, 'id' | 'spec'>): string => refKey(o.id, o.spec);
 
-/** Le libellé d'une option d'Entraînement, lu de son id et de sa spécialisation (`cleDEntrainement`). */
-export const libelleDEntrainement = ({ id, spec }: Pick<EntrainementOption, 'id' | 'spec'>, cat: Catalogue = catalogueDuProcessus()): string =>
-  estCharKey(id) ? CHAR_LABELS[id] : refLabel('skills', { id, spec }, undefined, cat);
+/** Le libellé d'une option d'Entraînement, lu de sa clé (`cleDEntrainement`), la voie de Test qu'elle désigne
+ *  (`testeDeLaCle`). */
+export const libelleDEntrainement = (o: Pick<EntrainementOption, 'id' | 'spec'>, cat: Catalogue = catalogueDuProcessus()): string =>
+  testSkillLabel(testeDeLaCle(cleDEntrainement(o)), cat);
 
 /** Options d'Entraînement : Compétences et Caractéristiques HORS carrière seulement — celles DE carrière s'achètent
  *  par l'Avancement normal (`buySkillAdvance`/`buyCharAdvance`), sans tuteur à payer ; une Compétence à

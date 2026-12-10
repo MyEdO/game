@@ -172,7 +172,7 @@ describe('Famille (4)+(6) — le socle DÉCLENCHE les ops de manche, et s’arr�
     expect(source).toEqual({ kind: 'jeuDeTaverne', id: 'jeu-de-la-fixture-5876' });
     const seq = { definition: JOUTE, manche: 1, cumuls: {}, parametres: { source, rounds: { winner: [{ op: 'loseTurn', what: 'action' }], attrition: [{ op: 'loseTurn', what: 'movement' }], attritionEvery: 1 } }, chargeUtile: { lices: [], passes: [] } } as never;
     sequenceRoundOps(get, banc.setState, seq, 1, { vainqueurs: [h.id], tous: [h.id] });
-    expect([h.loseNextAction, h.loseNextMovement]).toEqual([source, source]);
+    expect([h.loseNextAction, h.loseNextMovement]).toEqual([{ ...source, cause: 'perdue' }, source]);
   });
 
   it('LDB 14 l.219 : sous une séquence qui admet l’Avantage, le perdant de la manche le perd tout', () => {

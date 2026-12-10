@@ -278,6 +278,13 @@ describe('areteDessinee — l’ouverture et le mur qui la porte (#4471)', () =>
     for (const a of portes(rangee(1, autre.id)))
       expect(tenue(a)).toEqual({ famille: autre.kit, palette: melee(autre) });
   });
+  it('sans mur sur sa ligne, une porte prend la famille et la hauteur du mur qui la rejoint en coin (#6658)', () => {
+    const [mur, muret] = [apparence('mur-de-pierre-aa'), apparence('mur-en-pierres-seches')];
+    const s = rangee(1);
+    const enCoin = (bout: WallSeg) => portes({ ...s, walls: [...s.walls!, bout] });
+    for (const a of enCoin({ x: 0, y: 1, side: 'E', structure: mur.id })) expect(a.famille).toBe(mur.kit);
+    for (const a of enCoin({ x: 1, y: 0, side: 'E', structure: muret.id })) expect(a.hauteurM).toBe(muret.wallHeightM);
+  });
   it('une porte prend la hauteur du mur qui la porte, la pièce de son kit étant un pan de ce mur', () => {
     const muret = apparence('mur-en-pierres-seches');
     expect(muret.wallHeightM).not.toBe(apparence(PORTE).wallHeightM);

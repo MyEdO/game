@@ -150,12 +150,23 @@ describe('autre chose de son Action avec une réserve : Interruption (VDM 02 l.1
     vivant(H.id).focus = { spell: SORT_A.id, dr: 2 };
     finDuTour();
     expect(testsDInterruption(H.id), 'tour sans Action').toEqual([]);
-    vivant(H.id).loseNextAction = { kind: 'regle', id: 'maladresse-tableau-des-oups' };
+    vivant(H.id).loseNextAction = { kind: 'regle', id: 'maladresse-tableau-des-oups', cause: 'perdue' };
     auTourSuivant(E.id, H.id);
     expect(g().battle!.acted).toBe(true);
     finDuTour();
     expect(testsDInterruption(H.id), 'Action perdue').toEqual([]);
     expect(vivant(H.id).focus?.dr).toBe(2);
+  });
+
+  it('Action prise d’avance par un autre geste (Tir rapide : `loseNextAction` en `prise`) : Test', () => {
+    const { H, E } = auCombat();
+    vivant(H.id).focus = { spell: SORT_A.id, dr: 2 };
+    finDuTour();
+    vivant(H.id).loseNextAction = { kind: 'talent', id: 'tir-rapide', cause: 'prise' };
+    auTourSuivant(E.id, H.id);
+    expect(g().battle!.acted).toBe(true);
+    finDuTour();
+    expect(testsDInterruption(H.id), 'Action prise').toHaveLength(1);
   });
 
   it('Action cédée au gate d’action (`choixDAgir` « mouvement ») : aucun Test', () => {

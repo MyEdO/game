@@ -23,6 +23,9 @@ function reset() {
 
 const hero = (): Combatant => combattantDeTest({ id: 'h', label: 'H', items: [], characteristics: { sociabilite: 35 }, skills: [], wounds: blessuresDeBase(10), conditions: [], weapons: [] });
 
+/** Le Marchandage d'achat de la visite s'est-il joué ? Son étape, qu'aucun siège ne tient ici, se jette d'office (`ouvrirLEtape`). */
+const marchandageJoue = () => !!banc.getState().merchant?.bargainBuy;
+
 const sceneWith = (merchant: Record<string, unknown>) => {
   const sc = emptyScene('scene-test', 4, 4); sc.id = 'm';
   sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville', ...merchant } });
@@ -36,7 +39,7 @@ describe('#93 — marketRule : override par-entité prime sur le catalogue', () 
     banc.setState({ party: [hero()], scene: sceneWith({ marketMode: 'sans-marchandage' }) });
     banc.getState().ouvrirLeMarchand('pnj');
     banc.getState().fenetreChoisir('marchand', 'marchander', 'achat');
-    expect(banc.getState().pendingBargain).toBeNull(); // override local désactive le Marchandage
+    expect(marchandageJoue()).toBe(false); // override local désactive le Marchandage
   });
 
   it('marketMode : absent → hérite du catalogue', () => {
@@ -44,7 +47,7 @@ describe('#93 — marketRule : override par-entité prime sur le catalogue', () 
     banc.recomposer(catalogueDuBanc({ 'marche-mode': 'sans-marchandage' }));
     banc.getState().ouvrirLeMarchand('pnj');
     banc.getState().fenetreChoisir('marchand', 'marchander', 'achat');
-    expect(banc.getState().pendingBargain).toBeNull(); // hérité du catalogue, pas un 3ᵉ état
+    expect(marchandageJoue()).toBe(false); // hérité du catalogue, pas un 3ᵉ état
   });
 
   it('marketMode : override "complet" prime même si le catalogue est "sans-marchandage"', () => {
@@ -52,7 +55,7 @@ describe('#93 — marketRule : override par-entité prime sur le catalogue', () 
     banc.recomposer(catalogueDuBanc({ 'marche-mode': 'sans-marchandage' }));
     banc.getState().ouvrirLeMarchand('pnj');
     banc.getState().fenetreChoisir('marchand', 'marchander', 'achat');
-    expect(banc.getState().pendingBargain).not.toBeNull(); // l'override local rouvre le Marchandage
+    expect(marchandageJoue()).toBe(true); // l'override local rouvre le Marchandage
   });
 
   it('guild : override true prime alors que le catalogue est désactivé (stock valide, sans casse)', () => {

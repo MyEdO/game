@@ -17,7 +17,7 @@ import type { Get, Set as SetFn } from './flowTypes';
 
 export type CombatEventKind =
   | 'charge' | 'attaque' | 'tir' | 'sort' | 'objet' | 'soin' | 'deplacement' | 'fuite'
-  | 'defensive' | 'visee' | 'focalisation' | 'frenesie' | 'rechargement'
+  | 'defensive' | 'visee' | 'focalisation' | 'frenesie'
   | 'parade' | 'esquive' | 'degats' | 'critique'
   | 'etat' | 'peur' | 'mort' | 'round' | 'detail' | 'information';
 

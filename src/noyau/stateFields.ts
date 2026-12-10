@@ -36,8 +36,6 @@ const STATE_FIELDS = {
   // combat quitté (`quitterLaScene` → `cloreLeCombatQuitte`) les ouvre avant la transition, la scène d'arrivée les joue. #5612
   pendingCorruption: { init: null, resetOn: [] },
   corruptionQueue: { init: [], resetOn: [] },
-  pendingBargain: { init: null, resetOn: [] },
-  pendingAppraise: { init: null, resetOn: [] },
   pendingAttack: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingHandGate: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingSiegeAim: { init: null, resetOn: ['scene', 'combatStart'] },
@@ -48,9 +46,7 @@ const STATE_FIELDS = {
   // télégraphe `actorAim` ci-dessus — un refus prononcé dans un combat n'ouvre pas le suivant, et
   // n'entre pas dans le checkpoint d'entrée de scène (`quitterLaScene` → `autoSave`).
   refus: { init: null, resetOn: ['scene', 'combatStart'] },
-  pendingReload: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingStateRecovery: { init: null, resetOn: ['scene', 'combatStart'] },
-  pendingSteamSave: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingDefense: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingRenounce: { init: null, resetOn: [] },
   pendingMountTarget: { init: null, resetOn: ['combatStart'] },
@@ -97,7 +93,6 @@ const STATE_FIELDS = {
   pendingApproach: { init: null, resetOn: ['scene'] },
   pendingWard: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingFocus: { init: null, resetOn: ['scene', 'combatStart'] },
-  pendingDispel: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingFrenzy: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingRoundStart: { init: null, resetOn: [] },
   preemptAiming: { init: null, resetOn: ['scene', 'combatStart'] },

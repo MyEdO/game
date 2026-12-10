@@ -118,13 +118,13 @@ function offreIci(get: Get, routeId: string, vehicule: string): OffreDePassage |
 
 /** « Marchander » le billet (EDO 01 l.142) : Test opposé contre le vendeur du preset, UN par billet. */
 export function marchanderLeBillet(get: Get, set: Set, routeId: string, vehicule: string): void {
-  if (get().battle || get().pendingBargain) return;
+  if (get().battle || get().pendingCascade) return;
   const offre = offreIci(get, routeId, vehicule);
   if (!offre || offre.couvert || !offre.vendeurPresetId || offre.issue) return;
   const { campaignNarratif } = get();
   const vendeur = pnjAuPreset(offre.vendeurPresetId, `vendeur-${offre.cle}`, presetDuNarratif(campaignNarratif), objetDuNarratif(campaignNarratif));
   if (!vendeur) return;
-  ouvrirMarchandage(get, set, { kind: 'billet', routeId, vehicule, depuis: offre.depuis, titre: t('out.bargainTitreBillet') }, { label: nomDe(vendeur), valeur: skillBaseValue(vendeur, { skill: { id: 'marchandage' } }), portrait: vendeur }, get().party);
+  ouvrirMarchandage(get, set, { kind: 'billet', routeId, vehicule, depuis: offre.depuis, titre: t('out.bargainTitreBillet') }, { label: nomDe(vendeur), valeur: skillBaseValue(vendeur, { skill: { id: 'marchandage' } }) }, get().party);
 }
 
 export function creerActionsDuBillet(get: Get, set: Set) {

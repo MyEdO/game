@@ -23,9 +23,13 @@ import { porteurDeLObjet } from './monde/carrier';
 import { t } from '../i18n';
 import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { lesDesA } from './battleRng.testkit';
+import { etapeDuGenre } from './cargaison.testkit';
 
 let banc: Banc;
 const g = () => banc.getState();
+/** L'étape d'Évaluation ou de Détection ouverte. */
+const etapeDEvaluation = () => etapeDuGenre(g, 'marchand-evaluation');
 const dernier = () => texteDe(g().journal[g().journal.length - 1]);
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
@@ -112,7 +116,7 @@ describe('chaque verbe d’objet joue sur le porteur lu dans l’état, jamais s
   it('evaluerLObjet', () => {
     banc.setState({ party: [heros('a'), heros('b', { items: [objet({ uid: 'inconnu', kind: 'melee', identified: false })] })] });
     g().evaluerLObjet('inconnu');
-    expect(g().pendingAppraise?.itemUid).toBe('inconnu');
+    expect(etapeDEvaluation()?.meta?.aEvaluer).toBe('inconnu');
   });
 });
 
@@ -228,13 +232,25 @@ describe('evaluerLObjet : chaque refus est dit', () => {
   it('la Détection déjà tentée par chaque détecteur (LDB 10 l.336)', () => {
     banc.setState({ party: [heros('a', { talents: [detecteur], items: [objet({ uid: 'inconnu', label: 'Anneau', identified: false, detectTriedBy: ['a'] })] })] });
     g().evaluerLObjet('inconnu', 'detection');
-    expect([dernier(), g().pendingAppraise]).toEqual([t('mf.detectionDejaTentee', { label: 'Anneau' }), null]);
+    expect([dernier(), etapeDEvaluation()]).toEqual([t('mf.detectionDejaTentee', { label: 'Anneau' }), undefined]);
   });
 
   it('un second détecteur tente encore l’artefact qu’un premier a sondé (LDB 10 l.336)', () => {
     banc.setState({ party: [heros('a', { talents: [detecteur], items: [objet({ uid: 'inconnu', label: 'Anneau', identified: false, detectTriedBy: ['a'] })] }), heros('b', { talents: [detecteur] })] });
     g().evaluerLObjet('inconnu', 'detection');
-    expect(g().pendingAppraise?.actorId).toBe('b');
+    expect(etapeDEvaluation()?.actorId).toBe('b');
+  });
+
+  it('chaque participant de la Détection l’a tentée, pas le seul jeteur (LDB 10 l.336 ; LDB 12 l.189)', () => {
+    const sonde = { skills: [{ id: 'intuition', characteristic: 'initiative', advances: 10 }], talents: [detecteur] } as Partial<Combatant>;
+    banc.setState({ party: [heros('a', { ...sonde, items: [objet({ uid: 'inconnu', label: 'Anneau', identified: false })] }), heros('b', sonde)] });
+    g().evaluerLObjet('inconnu', 'detection');
+    const etape = etapeDEvaluation()!;
+    g().jetRegler('cascade', 'participants', ['a', 'b'], etape.id);
+    expect(etapeDEvaluation()?.support?.ids, 'b soutient a').toEqual(['b']);
+    lesDesA(1, 90, () => g().jetLancer('cascade'));
+    g().jetValider('cascade');
+    expect(objetDe('a', 'inconnu')?.detectTriedBy).toEqual(['a', 'b']);
   });
 });
 

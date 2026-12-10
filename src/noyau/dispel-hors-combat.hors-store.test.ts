@@ -2,105 +2,83 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { refDeRegle } from '../engine/reglesChiffrees';
-import { memeSource } from '../engine/suspension';
-import type { PendingDispel } from './pendings';
-
-/** La ligne de Soutien de la ligne figée au pending (LDB 46 l.162). */
-const soutienDe = (pd: PendingDispel) => pd.ligne.mods.find((m) => memeSource(m.ref, refDeRegle('soutien')));
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { etapeDuGenre } from './cargaison.testkit';
+import { avanceEtapeCascade, soutienDe } from './cascade.testkit';
+import { garanti } from '../lib/garanti';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-/** Dissipation HORS COMBAT (couture D, #461, LDB 46 l.160-162) : « pour votre Action » n'est pas
- *  bornée au combat — calque `focaliserLeSort`, réutilise `dispel.ts`/`jetValider('dissipation')` tels quels. */
-describe('Dissipation permanente — hors combat (couture D, #461)', () => {
+const membre = (id: string): Combatant => garanti(banc.getState().party.find((c) => c.id === id), id, 'membre du groupe');
+const etape = () => garanti(etapeDuGenre(banc.getState, 'dissipation'), 'dissipation', 'étape');
+/** Jette l'étape courante à un DR de `dr` (le d100 posé `dr` dizaines sous la cible), puis la valide. */
+const jeterAuDR = (dr: number) => avanceEtapeCascade(banc.getState, (e) => garanti(e.target, e.id, 'cible') - 10 * dr);
+
+/** Dissipation HORS COMBAT (#461, LDB 46 l.160-162) : l'étape de groupe de la cascade, sans géométrie ni Round. */
+describe('Dissipation permanente — hors combat (#461)', () => {
   const langue = { id: 'langue', spec: 'magick', characteristic: 'intelligence' as const, advances: 20 };
-  const mk = (id: string, spells: string[], extra: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
+  const mk = (id: string, extra: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
     id, name: id, kind: 'heros',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
-    skills: [langue], talents: [], spells,
+    skills: [langue], talents: [{ talentId: 'magie-des-arcanes', spec: 'bete', times: 1 }],
     ...extra,
   }) as unknown as Combatant);
+  const malediction = (ni: number, casterId: string) => [{ label: 'Malédiction', characteristic: 'agilite', bonus: -10, duration: { scale: 'rounds', left: 9 },
+    spell: { spellId: 'malefice', ni, casterId, label: 'Maléfice' } }] as unknown as Combatant['activeEffects'];
 
+  /** Deux lanceurs du même Domaine, sans `pos`, et un membre du groupe porteur d'un Sort durable. */
   function setup() {
-    // Deux lanceurs du MÊME Domaine (Bête), sans `pos` (hors combat) + une cible du groupe porteuse
-    // d'un sort durable.
-    const mage = mk('mage', ['forme-bestiale']);
-    const allie = mk('allie', ['incarnation-de-wyssan']);
-    const cible = mk('cible', [], {
-      activeEffects: [{ label: 'Malédiction', characteristic: 'agilite', bonus: -10, duration: { scale: 'rounds', left: 9 },
-        spell: { spellId: 'malefice', ni: 1, casterId: 'ennemi', label: 'Maléfice' } }],
-    });
-    banc.setState({ party: [mage, allie, cible] });
-    return { mage, allie, cible };
+    banc.setState({ party: [mk('mage'), mk('allie'), mk('cible', { talents: [], activeEffects: malediction(1, 'ennemi') })] });
   }
 
-  it('ouvre le pending hors combat, Soutien « même Domaine » compté sans géométrie (l.162)', () => {
+  it('l’allié du même Domaine, retenu, soutient sans géométrie (LDB 46 l.162)', () => {
     setup();
     banc.getState().dissiperLeSort('mage', 'malefice', 'ennemi');
-    const pd = banc.getState().pendingDispel!;
-    expect(pd).toBeTruthy();
-    expect(pd.ni).toBe(1);
-    expect(soutienDe(pd), 'allie (même Domaine Bête, Langue Magick) assiste — pas de portée hors combat').toMatchObject({ value: 10, by: [{ id: 'allie' }] });
-    expect(pd.value).toBe(60 + 10); // Int 40 + 20 avances Langue = 60, + Soutien 10
+    expect(etape().candidats?.map((c) => c.id)).toEqual(['mage', 'allie']);
+    banc.getState().jetRegler('cascade', 'participants', ['mage', 'allie'], etape().id);
+    expect(soutienDe(etape())).toBe(10);
+    expect(etape().target).toBe(60 + 10); // Int 40 + 20 avances de Langue, + Soutien
   });
 
-  it('Test résolu (Round unique DR≥NI) dissipe le sort permanent sur la cible du groupe', () => {
-    const { cible } = setup();
+  it('le DR atteint le NI : le Sort permanent quitte le membre du groupe', () => {
+    setup();
     banc.getState().dissiperLeSort('mage', 'malefice', 'ennemi');
-    const pd = banc.getState().pendingDispel!;
-    banc.setState({ pendingDispel: { ...pd, result: { roll: 10, target: pd.value, sl: drFixe(1), success: verdictFixe(true) } } });
-    banc.getState().jetValider('dissipation');
-    const cibleAfter = banc.getState().party.find((c) => c.id === cible.id)!;
-    expect((cibleAfter.activeEffects ?? []).some((e) => e.spell?.spellId === 'malefice')).toBe(false);
-    const mageAfter = banc.getState().party.find((c) => c.id === 'mage')!;
-    expect(mageAfter.dispel).toBeUndefined();
-    expect(banc.getState().pendingDispel).toBeNull();
+    jeterAuDR(1);
+    expect((membre('cible').activeEffects ?? []).some((e) => e.spell?.spellId === 'malefice')).toBe(false);
+    expect(membre('mage').dispel).toBeUndefined();
+    expect(banc.getState().pendingCascade).toBeNull();
   });
 
-  // Dissiper son PROPRE Sort (`VDM 02 l.186`), hors combat — mesuré OFF puis ON sur un jet IDENTIQUE :
-  // le bonus est un DR (`caster.dispel.total`, l'accumulateur RÉEL), jamais la cible du Test
-  // (`pendingDispel.value`, en points — un DR vaut une dizaine, `evaluateTest` d'`engine/tests.ts`).
-  it('dissipe son propre Sort hors combat : +1 DR CUMULÉ seulement sous `magie-vdm-incantation`', () => {
-    const freshMage = () => mk('mage', ['forme-bestiale'], {
-      activeEffects: [{ label: 'Malédiction', characteristic: 'agilite', bonus: -10, duration: { scale: 'rounds', left: 9 },
-        spell: { spellId: 'malefice', ni: 3, casterId: 'mage', label: 'Maléfice' } }],
-    });
+  // Dissiper son PROPRE Sort (`VDM 02 l.186`), hors combat, mesuré OFF puis ON sur un jet de même DR.
+  it('dissipe son propre Sort hors combat : +1 DR cumulé seulement sous `magie-vdm-incantation`', () => {
     const roundDR = (rule: boolean) => {
-      banc.setState({ party: [freshMage()], pendingDispel: null });
+      banc.setState({ party: [mk('mage', { activeEffects: malediction(3, 'mage') })] });
       if (rule) reglerLaPartie('magie-vdm-incantation', true);
-      banc.getState().dissiperLeSort('mage', 'malefice', 'mage');
-      const pd = banc.getState().pendingDispel!;
-      banc.setState({ pendingDispel: { ...pd, result: { roll: 10, target: pd.value, sl: drFixe(1), success: verdictFixe(true) } } });
-      banc.getState().jetValider('dissipation');
-      const total = banc.getState().party.find((c) => c.id === 'mage')!.dispel!.total;
-      if (rule) retablirLaPartie('magie-vdm-incantation');
-      return total;
+      try {
+        banc.getState().dissiperLeSort('mage', 'malefice', 'mage');
+        jeterAuDR(1);
+        return membre('mage').dispel?.total;
+      } finally {
+        if (rule) retablirLaPartie('magie-vdm-incantation');
+      }
     };
-    expect(roundDR(false)).toBe(1); // OFF (LDB 46 l.154-162) : le DR du jet seul (sl:1), aucun bonus.
-    expect(roundDR(true)).toBe(2); // ON (VDM 02 l.186) : +1 DR cumulé de plus sur le MÊME jet.
+    expect(roundDR(false)).toBe(1); // LDB 46 l.154-162
+    expect(roundDR(true)).toBe(2); // VDM 02 l.186
   });
 
-  it('sans la compétence Langue (Magick) : refus journalisé, aucun pending', () => {
-    const mage = mk('mage', ['forme-bestiale'], { skills: [] });
-    const cible = mk('cible', [], {
-      activeEffects: [{ label: 'Malédiction', characteristic: 'agilite', bonus: -10, duration: { scale: 'rounds', left: 9 },
-        spell: { spellId: 'malefice', ni: 1, casterId: 'ennemi', label: 'Maléfice' } }],
-    });
-    banc.setState({ party: [mage, cible] });
+  it('sans la compétence Langue (Magick) : aucune étape', () => {
+    banc.setState({ party: [mk('mage', { skills: [] }), mk('cible', { talents: [], activeEffects: malediction(1, 'ennemi') })] });
     banc.getState().dissiperLeSort('mage', 'malefice', 'ennemi');
-    expect(banc.getState().pendingDispel).toBeNull();
+    expect(banc.getState().pendingCascade).toBeNull();
   });
 
-  it('aucun sort dissipable ne matche : no-op', () => {
+  it('aucun sort dissipable ne matche : aucune étape', () => {
     setup();
     banc.getState().dissiperLeSort('mage', 'introuvable', 'ennemi');
-    expect(banc.getState().pendingDispel).toBeNull();
+    expect(banc.getState().pendingCascade).toBeNull();
   });
 });

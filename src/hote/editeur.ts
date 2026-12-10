@@ -11,6 +11,7 @@
  * qu'il garde (`cheminDeLaPlanche`) et ce qu'il garde des calques (`memoireDesCalques`).
  */
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { Id } from '../data/schemas/grammaire/ref';
 import { libelleDAuteur, refLabel as libelleDeRefAuCatalogue } from '../data/schemas/catalogue/libelles';
 import { choixDeLaFeuilleDId } from '../data/schemas/catalogue/choix';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
@@ -201,7 +202,7 @@ import {
 import { pluriel, t, type MsgKey } from '../i18n';
 import { libelleDuStatut } from '../noyau/index';
 import { coupeAuMot } from '../lib/coupeAuMot.mjs';
-import { jsonCanonique } from '../lib/jsonCanonique.mjs';
+import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { auChemin, estObjet } from '../lib/objet.mjs';
 import { bouton, choix, ligne, type Bouton, type Choix, type EsquisseDuPlan, type Formulaire, type Ligne, type Plan } from './elements';
 import { planDeLaCarte } from './ecran';
@@ -2075,7 +2076,7 @@ function inspecteurDeScene(s: SessionDEdition, branches?: readonly string[]): (C
       boutonDEdition(`scene/environnement/${e ?? 'aucun'}`, e ? t(`ecran.editeur.scene.environnement.${e}`) : nonDit, scalaire({ environment: e }), (scene.environment ?? null) === e))),
     choix('scene/meteo', t('ecran.editeur.scene.meteo'), [
       boutonDEdition('scene/meteo/aucune', nonDit, scalaire({ weather: null }), scene.weather === undefined),
-      ...collectionDuCatalogue('weatherConditions', s.catalogue).map((m) => boutonDEdition(`scene/meteo/${m.id}`, m.label, scalaire({ weather: { id: m.id } }), scene.weather?.id === m.id)),
+      ...collectionDuCatalogue('weatherConditions', s.catalogue).map((m) => boutonDEdition(`scene/meteo/${m.id}`, m.label, scalaire({ weather: { id: m.id as Id<'weatherCondition'> } }), scene.weather?.id === m.id)),
     ], 'liste'),
     choix('scene/visibilite', t('ecran.editeur.scene.visibilite'), [
       boutonDEdition('scene/visibilite/aucune', nonDit, scalaire({ visibilite: null }), scene.visibilite === undefined),
@@ -2535,10 +2536,10 @@ function defautSuivi(s: SessionDEdition): ZoneDeLEdition[] {
 /** Le bouton des zones `z`, toutes ou certaines, qui joue le geste d'édition `edition`, un qui l'offre sans refus
  *  d'abord ; `undefined` si aucun ne le joue. */
 export function boutonDeLEdition(z: Partial<ZonesDeLEditeur>, edition: unknown): Bouton | undefined {
-  const cle = jsonCanonique({ edition });
+  const joue = { edition };
   const geste = estObjet(edition) ? edition.geste : undefined;
   const jouant = Object.values(z).flat().flatMap((e: Ligne | Choix | Bouton | Formulaire | Plan) => (e.type === 'bouton' ? [e] : e.type === 'choix' || e.type === 'liste' ? e.valeurs : []))
-    .filter((b) => 'edition' in b.jeu && b.jeu.edition.geste === geste && jsonCanonique(b.jeu) === cle);
+    .filter((b) => 'edition' in b.jeu && b.jeu.edition.geste === geste && memeJsonCanonique(b.jeu, joue));
   return jouant.find((b) => !b.refus) ?? jouant[0];
 }
 
@@ -2567,8 +2568,7 @@ export function gesteDuFormulaire(z: Pick<ZonesDeLEditeur, 'editeur.inspecteur'>
   if (jeu.type === 'identifier') {
     const designe = (jeu.args as unknown[]).slice(0, -1);
     const id: unknown = jeu.args[jeu.args.length - 1];
-    const pose = jsonCanonique(designe);
-    const offert = formulaires.some((f) => jsonCanonique(f.champs.flatMap((c) => (c.type === 'fixe' ? [c.valeur] : []))) === pose);
+    const offert = formulaires.some((f) => memeJsonCanonique(f.champs.flatMap((c) => (c.type === 'fixe' ? [c.valeur] : [])), designe));
     if (!offert || typeof id !== 'string') return undefined;
     const [element, parent] = [...designe].reverse() as (string | undefined)[];
     return { geste: 'identifier', id, ...(element === undefined ? {} : { element }), ...(parent === undefined ? {} : { parent }) };

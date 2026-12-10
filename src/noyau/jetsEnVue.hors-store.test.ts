@@ -1,6 +1,6 @@
 /**
  * LES JETS EN VUE (`jetsEnVue`) — la classe des fenêtres à jet : chaque modale qui déclare un flux de jet
- * (`ModalDef.flux`, `HorsModalDef.flux`), chaque étape-jet hôte de cascade (`HostJet`) et chaque interaction de
+ * (`ModalDef.flux`), chaque étape-jet hôte de cascade (`HostJet`) et chaque interaction de
  * cascade qui lance un dé rend, une fois le dé tombé, une ligne avec d100, cible, DR et verdict (la ligne tirée
  * pour une table) ; un Test opposé rend sa ligne gagnante et son DR net. Le duel est celui de
  * `combatDeTest.testkit.ts` ; les deux témoins du dôme passent par la surface de la partie.
@@ -11,7 +11,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { creerPartie, etatInitialDuJeu, jetsEnVue, type EntreesDeLaPartie, type EtatDeJeu, type Jeu, type JetEnVue, type LigneDeJet } from './index';
 import { auContact, heroDuDuel } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
-import { MODAL_DEFS, HORS_MODAL, type ModalDef, type HorsModalDef, type ModalKey } from './modalArbiter';
+import { MODAL_DEFS, type ModalDef, type ModalKey } from './modalArbiter';
 import { FLOW_VERBS, type FlowKey } from './flowVerbs';
 import type { HostJet } from './slotsDeJet';
 import type { CascadeStep, PendingAttack, PendingCascade } from './pendings';
@@ -83,7 +83,6 @@ const FENETRES_A_JET: Partial<Record<ModalKey, Fixture>> = {
   tirDeBatterie: { patch: { pendingShipBattery: { shipId: 'nef', targetId: 'autre', side: 'babord', moraleScore: 0, participants: [{ id: H.id, roleId: 'capitaine', essential: false, navigation: { id: 'navigation' }, result: jet(40, 45) }] } }, flux: ['tirDeBatterie'] },
   chansonDeMarin: { patch: { pendingShanty: { shipId: 'nef', singerId: H.id, shantyId: 'x', result: jet(40, 45) } }, flux: ['chansonDeMarin'] },
   focalisation: { patch: { pendingFocus: { casterId: H.id, spellId: 'x', result: { dr: 2, success: true, isCritical: false, isFumble: false, roll: 21, target: 45, sl: 2 } } }, flux: ['focalisation'] },
-  dissipation: { patch: { pendingDispel: { casterId: H.id, spellId: 'x', spellCasterId: E.id, label: 'Sort', ni: 4, value: 45, ligne: { base: 45, mods: [], target: 45, difficulty: 'intermediaire' }, result: jet(21, 45) } }, flux: ['dissipation'] },
   infirmerie: {
     patch: {
       medic: {} as NonNullable<Jeu['medic']>,
@@ -92,7 +91,6 @@ const FENETRES_A_JET: Partial<Record<ModalKey, Fixture>> = {
     flux: ['chirurgie'],
   },
   soins: { patch: { pendingHeal: { healerId: H.id, healerName: fixtureText(H.label), targetId: H.id, mode: 'blessures', intBonus: 3, test: 'guerison', bandagesDe: null, skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, target: 40, roll: 33, success: verdictFixe(true), sl: drFixe(0) } }, flux: ['soins'] },
-  rechargement: { patch: { pendingReload: { teste: { skill: { id: 'distance', spec: 'arbaletes' } }, actorId: H.id, weaponUid: 'w', reload: 2, progressBefore: 0, skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, roll: 12, target: 40, sl: drFixe(2), success: verdictFixe(true) } }, flux: ['rechargement'] },
   mainEnsanglantee: { patch: { pendingHandGate: { attackerId: H.id, hand: 'main', ligne: { base: 40, mods: [], target: 60, difficulty: 'accessible' }, roll: 70, target: 60, sl: drFixe(-1), success: verdictFixe(false), pa: ATTAQUE, title: 'Main', icon: 'melee/au-contact' } }, flux: ['mainEnsanglantee'] },
   recuperation: {
     patch: {
@@ -104,36 +102,16 @@ const FENETRES_A_JET: Partial<Record<ModalKey, Fixture>> = {
     flux: ['recuperation'],
     oppose: true,
   },
-  fuiteDeVapeur: { patch: { pendingSteamSave: { actorId: H.id, skillValue: 40, target: 40, difficulty: 'intermediaire', scaldOps: [], roll: 41, success: verdictFixe(false), sl: drFixe(0) } }, flux: ['fuiteDeVapeur'] },
   activite: {
     patch: {
       pendingActivity: {
-        heroId: H.id, kind: 'catalog', label: 'Tenez', skillLabel: 'Commandement', teste: { skill: { id: 'commandement' } }, skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, roll: 30, target: 40, sl: drFixe(1), success: verdictFixe(true),
-        enemyValue: 45, enemyRoll: 60, enemySL: -2,
+        heroId: H.id, kind: 'catalog', label: 'Revenus', skillLabel: 'Commandement', teste: { skill: { id: 'commandement' } }, skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, roll: 30, target: 40, sl: drFixe(1), success: verdictFixe(true),
       },
-      massBattle: { ennemi: { label: 'Orques', combatant: { id: 'army-Orques' } } } as NonNullable<Jeu['massBattle']>,
     },
     flux: ['activite'],
-    oppose: true,
   },
   etalLot: { patch: { pendingEtalLot: { label: 'Étal', cible: 'land', participants: [{ id: 'q', label: 'Quantité', min: 1, max: 6, value: 4, interactive: true, result: null }] } } as Partial<Jeu>, flux: ['etalLot'] },
   corruption: { patch: { pendingCorruption: { heroId: H.id, test: { ...TEST, skill: { id: 'calme' } }, roll: 30, target: 40, sl: drFixe(1), success: verdictFixe(true) } }, flux: ['corruption'] },
-};
-
-/** Les fenêtres hors registre qui tiennent la main et déclarent un flux de jet (`HorsModalDef.flux`). */
-const HORS_REGISTRE_A_JET: Record<string, Fixture> = {
-  marchandage: {
-    patch: {
-      pendingBargain: {
-        playerId: H.id, playerName: nomDe(H), contrepartie: { titre: fixtureText(H.label), kind: 'marchand', mode: 'achat' }, opposant: { label: 'Marchand', valeur: 40 },
-        playerSkill: 45, playerBase: 45, negotiator: false, roll: tr(20, 45), merchantRoll: tr(50, 40),
-        result: { attacker: tr(20, 45), defender: tr(50, 40), winner: 'attaquant', attackerWins: true, netSL: 4, decidedBy: 'dr' },
-      },
-    },
-    flux: ['marchandage'],
-    oppose: true,
-  },
-  evaluation: { patch: { pendingAppraise: { actorId: H.id, itemName: 'Dague', truePriceBrass: 20, availability: null, ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, target: 40, roll: 35, success: verdictFixe(true), sl: drFixe(0) } }, flux: ['evaluation'] },
 };
 
 /** Chaque étape-JET hôte de cascade (`HostJet`) et les flux que sa fenêtre héberge. Table TOTALE. */
@@ -253,15 +231,10 @@ describe('jetsEnVue — la classe des fenêtres à jet', () => {
   it('chaque modale du registre qui déclare un flux de jet a sa fixture, et rien d’autre', () => {
     const aJet = (MODAL_DEFS as readonly ModalDef[]).filter((d) => d.flux?.length).map((d) => d.key).sort();
     expect(Object.keys(FENETRES_A_JET).sort()).toEqual(aJet);
-    const horsAJet = (HORS_MODAL as readonly HorsModalDef[]).filter((d) => d.flux?.length).map((d) => d.key).sort();
-    expect(Object.keys(HORS_REGISTRE_A_JET).sort()).toEqual(horsAJet);
   });
 
   for (const [nom, f] of Object.entries(FENETRES_A_JET)) {
     it(`modale « ${nom} » : chaque ligne lancée dit son dé`, () => { for (const x of verifier(nom, f!)) vus.add(x); });
-  }
-  for (const [nom, f] of Object.entries(HORS_REGISTRE_A_JET)) {
-    it(`fenêtre « ${nom} » : chaque ligne lancée dit son dé`, () => { for (const x of verifier(nom, f)) vus.add(x); });
   }
   for (const [nom, f] of Object.entries(ETAPES_HOTES)) {
     it(`étape-jet « ${nom} » : chaque ligne lancée dit son dé`, () => { for (const x of verifier(nom, f)) vus.add(x); });

@@ -1559,10 +1559,10 @@
     }
   },
   {
-    "id": "vapeur-sauvegarde-test",
+    "id": "mer-fuite-de-vapeur",
     "type": "stakes",
     "label": "Fuite de vapeur — sauvegarde d’Initiative",
-    "cascade": "flux",
+    "cascade": "voyage",
     "template": "Raté : ébouillanté — 1d10−5 Dégâts (1 minimum), qui ignorent l’Armure.",
     "form": "descripteur",
     "rule": {
@@ -2658,6 +2658,79 @@
       "book": "livre-de-base",
       "page": 291,
       "note": "LDB 59 l.50"
+    }
+  },
+  {
+    "id": "marchand-marchandage",
+    "type": "stakes",
+    "label": "Marchandage",
+    "cascade": "combat",
+    "template": "Test opposé de Marchandage contre le marchand ou le vendeur. Vous l’emportez : le prix tourne de 10 % en votre faveur, de 10 % de plus sur un DR net stupéfiant, et de 10 % de plus avec le Talent Négociateur. Il l’emporte d’un DR net stupéfiant : le marchand se méfie de votre monnaie.",
+    "form": "descripteur",
+    "rule": {
+      "id": "marchandage",
+      "type": "skill"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 291,
+      "note": "LDB 59 l.43"
+    }
+  },
+  {
+    "id": "bataille-preparation",
+    "type": "stakes",
+    "label": "Préparation de la bataille",
+    "cascade": "combat",
+    "template": "Test de l’Activité de préparation. Réussi : l’armée gagne l’avantage que l’Activité promet avant la bataille. Un Test combiné ne réussit que sur ses deux Compétences.",
+    "form": "descripteur",
+    "entryCategory": "activities",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 84,
+      "note": "ADE II 08 l.65-106"
+    }
+  },
+  {
+    "id": "bataille-scene",
+    "type": "stakes",
+    "label": "Scène cinématique",
+    "cascade": "combat",
+    "template": "Test de la Scène, tenté par les Personnages postés : le plus fort jette, les autres soutiennent. Son issue change la Puissance des armées ; chaque participant a agi ce Round.",
+    "form": "descripteur",
+    "entryCategory": "activities",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 85,
+      "note": "ADE II 08 l.116-118"
+    }
+  },
+  {
+    "id": "bataille-tenue",
+    "type": "stakes",
+    "label": "Tenez votre position",
+    "cascade": "combat",
+    "template": "Test opposé contre l’armée ennemie. Le DR net de l’ennemi s’ajoute au Point de rupture ; tant que la position tient, l’ennemi perd 2 de Puissance et la Scène revient au Round suivant.",
+    "form": "descripteur",
+    "entryCategory": "activities",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 86,
+      "note": "ADE II 08 l.161-163"
+    }
+  },
+  {
+    "id": "bataille-rassemblement",
+    "type": "stakes",
+    "label": "Rassemblement",
+    "cascade": "combat",
+    "template": "Test de Résistance entre deux Rounds de bataille. Réussi : vous guérissez autant de Blessures que le DR plus votre Bonus d’Endurance.",
+    "form": "descripteur",
+    "entryCategory": "activities",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 85,
+      "note": "ADE II 08 l.122"
     }
   },
   {

@@ -7,12 +7,12 @@ import { resolveVolley } from '../engine/volley';
 import { serveChef } from './monde/shipPostes';
 import { applyOups } from './combatFlow';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { avanceEtapeCascade } from './cascade.testkit';
 import { seedBattleRng } from './battleRng';
 import { makeRNG } from '../engine/dice';
 import type { Combatant, ItemInstance, ShipPoste, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { texteDe } from '../engine/journal.testkit';
-import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -149,7 +149,7 @@ describe('Munition FIXÉE AU CHARGEMENT — pièces d’artillerie', () => {
   const mkBattle = (hull: Combatant, crew: Combatant[], order: string[]) =>
     banc.setState({
       battle: { combatants: [hull, ...crew, foeHull()], order, turn: 0, round: 1, acted: false, log: [], crewActed: {} } as never,
-      party: crew, facing: { ship: 'N' }, pendingShipBattery: null, pendingReload: null, scene: null as never,
+      party: crew, facing: { ship: 'N' }, pendingShipBattery: null, scene: null as never,
     });
 
   it('approvisionnerLaPiece sur une pièce CHARGÉE la décharge (le chef perd son gate de tir), sans rien détruire', () => {
@@ -201,10 +201,8 @@ describe('Munition FIXÉE AU CHARGEMENT — pièces d’artillerie', () => {
     mkBattle(hull, [chef, aide], ['ship']);
 
     banc.getState().rechargerLArme('canon');
-    // Jet FORCÉ à la réussite franche (le dé n'est pas l'objet du test, la CAPTURE l'est) : le Test étendu aboutit.
-    const pr = banc.getState().pendingReload!;
-    banc.setState({ pendingReload: { ...pr, roll: 5, sl: drFixe(20), success: verdictFixe(true) } });
-    banc.getState().jetValider('rechargement');
+    // Dé POSÉ à la réussite franche (le dé n'est pas l'objet du test, la CAPTURE l'est) : le Test étendu aboutit.
+    avanceEtapeCascade(banc.getState, () => 1);
     expect(poste.loaded).toBe(true);
     expect(poste.loadedAmmoUid).toBe('mitraille');
 

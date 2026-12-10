@@ -144,11 +144,12 @@ describe('projection.jets[].consequences : la Corruption et le prix prévus', ()
       const sc = emptyScene('scene-test', 4, 4); sc.id = 'm';
       sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville' } } as never);
       g().fixerLeGroupe([heros]);
-      banc.setState({ scene: sc, merchant: null, merchantStocks: {}, pendingBargain: null } as never);
+      banc.setState({ scene: sc, merchant: null, merchantStocks: {} } as never);
       g().ouvrirLeMarchand('pnj');
+      imposerLesD100(99);
       g().fenetreChoisir('marchand', 'marchander', 'achat');
-      imposerLesD100(1, 99);
-      g().jetLancer('marchandage');
+      imposerLesD100(1);
+      g().jetLancer('cascade', g().pendingCascade!.participants[0].id);
     })).toEqual([{ genre: 'prix', valeur: -20, qui: heros.id, ton: 'reussite', detail: { sens: 'achat' } }]);
   });
 });

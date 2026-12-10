@@ -80,7 +80,7 @@ import { refusEnCombat, refuseSi } from './verrousDeFiche';
 import { rollDice } from '../engine/dice';
 import { tableOuverte, type BandeOuverte } from '../engine/tables';
 import { isTravelDaylight, dawnMinute, minutesUntilNext, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
-import { currentSeason, weatherDie, weatherFromRoll, weatherCondition, weatherRef, type Season, type Weather } from '../engine/travelStages';
+import { saisonDuProfil, weatherDie, weatherFromRoll, weatherCondition, weatherRef, type SaisonDeMeteo, type Weather } from '../engine/travelStages';
 import { stageAssignmentFromRoles, type StagePosting } from '../engine/activities';
 import {
   buildExposureSteps, buildStageSteps, buildWeatherResistanceSteps, dispenseParLePleinAir, etapesDuTrajet, groupeAuxAguets,
@@ -856,10 +856,12 @@ export function continueTravelAfterNight(get: Get, set: Set): void {
  * Les deux bornes viennent de la rangée : reconstruire la basse par POSITION donnerait deux vérités
  * sur un même jet — la rangée APPLIQUÉE (`step.table.result`) et la ligne AFFICHÉE (`weatherFromRoll`,
  * qui lit les `min` authorés) divergeraient dès qu'une borne est éditée au Codex.
- * La saison choisit la TABLE, jamais un modificateur de dé. Le `mod` de l'étape somme le décalage de la région de la
- * route (`decalageMeteoDeLaRoute`, EDOC 08 l.62-66) et celui d'un événement (`TravelPlan.prochaineMeteo`,
- * EDOC 08 l.230), borné à la table (`clamp: 'plage'`, MyEdO/game#5490) ; la dernière rangée de chaque saison, ouverte
- * en haut, lit le résultat au-delà de la dernière face (EDOC 08 l.230 ; LDB 40 l.89 ; MDG 15 l.235).
+ * La saison du profil de voyage de la route (`saisonDuProfil`), prise une fois à l'ouverture de l'Étape et portée par
+ * son `meta`, choisit la TABLE, jamais un modificateur de dé (EDOC 08 l.50, l.92). Le `mod` de l'étape somme le
+ * décalage de la région de la route quand ce profil l'admet (`decalageMeteoDeLaRoute`, EDOC 08 l.62-66) et celui d'un
+ * événement (`TravelPlan.prochaineMeteo`, EDOC 08 l.230), borné à la table (`clamp: 'plage'`, MyEdO/game#5490) ; la
+ * dernière rangée de chaque saison, ouverte en haut, lit le résultat au-delà de la dernière face (EDOC 08 l.230 ;
+ * LDB 40 l.89 ; MDG 15 l.235).
  */
 const STAGE_WEATHER_KIND = 'etape-meteo';
 
@@ -867,18 +869,18 @@ const STAGE_WEATHER_KIND = 'etape-meteo';
 const decalageDeLaMeteo = (mod: number) => (mod === 0 ? {} : { mod, clamp: 'plage' as const });
 const STAGE_WEATHER_STEP_ID = 'etape-meteo';
 const ETAPE_FIN_KIND = 'etapeFinDEtape';
-const stageWeatherTableId = (season: Season): string => `stage-weather-${season}`;
+const stageWeatherTableId = (season: SaisonDeMeteo['id']): string => `stage-weather-${season}`;
 
 /** Les rangées de la table d'une saison : la fourchette AUTHORÉE de `weather.json`, ouverte par `tableOuverte`, l'id
  *  stable étant la météo. Aucune borne n'est recalculée — c'est ce que `weatherFromRoll` lit pour la ligne montrée. */
-export const stageWeatherRows = (entries: readonly (BandeOuverte & { weather: string })[]): TableStepRow[] =>
-  tableOuverte(entries).map((r) => ({ id: r.weather, min: r.min, max: r.max }));
+export const stageWeatherRows = (entries: readonly (BandeOuverte & { weather: { id: string } })[]): TableStepRow[] =>
+  tableOuverte(entries).map((r) => ({ id: r.weather.id, min: r.min, max: r.max }));
 
 /** Les tables de météo par saison — FAMILLE dérivée de `weather` du catalogue lu (#1692) : chaque catalogue a les
  *  siennes, donc une saison ajoutée au Codex a sa table et une saison retirée n'en a plus — pour TOUS les lecteurs, y
  *  compris une cascade reprise d'une sauvegarde, jamais seulement pour celui qui ouvre l'étape. */
 const tablesDeMeteo = memoParIdentite((cat: Catalogue) => new Map<string, TableStepDef>(
-  collectionDuCatalogue('weather', cat).map((saison) => [stageWeatherTableId(saison.id as Season), {
+  collectionDuCatalogue('weather', cat).map((saison) => [stageWeatherTableId(saison.id), {
     label: t('step.stageWeather'),
     die: weatherDie(saison.id, cat),
     rows: stageWeatherRows(saison.entries),
@@ -903,15 +905,16 @@ const finDEtapeAtteinte = (plan: TravelPlan, index: number, kmFin: number): bool
  *  l'Étape s'ouvre, elle sert le `mod` du prochain jet qu'un événement des Étapes passées a posé (EDOC 08 l.230). Son
  *  applier ouvre l'Étape et insère ce que son temps commande. */
 function etapeDeMeteo(get: Get, index: number, kmFin: number): BuiltCascadeStep[] {
-  const { catalogue, travelPlan } = get();
+  const { catalogue, travelPlan, worldMap } = get();
   const plan = garanti(travelPlan, 'etape-meteo', 'trajet en cours');
+  const saison = saisonDuProfil(get().gameTime, profilDeVoyageDeLaRoute(worldMap, plan.routeId, catalogue), catalogue);
   const steps: BuiltCascadeStep[] = [];
   pousseSi(steps, tableStep({
     id: `${STAGE_WEATHER_STEP_ID}${suffixeDEtape(index)}`, kind: STAGE_WEATHER_KIND, worldOwner: true, icon: 'voyage/vague',
     label: t('step.stageWeather'),
-    table: { tableId: stageWeatherTableId(currentSeason(get().gameTime, catalogue)), ...decalageDeLaMeteo(decalageMeteoDeLaRoute(get().worldMap, plan.routeId) + (plan.prochaineMeteo?.mod ?? 0)) },
+    table: { tableId: stageWeatherTableId(saison.id), ...decalageDeLaMeteo(decalageMeteoDeLaRoute(worldMap, plan.routeId, catalogue) + (plan.prochaineMeteo?.mod ?? 0)) },
     stake: stakeRef('voyage', STAGE_WEATHER_KIND, undefined, catalogue),
-    meta: { etape: index, kmFin },
+    meta: { etape: index, kmFin, saison: saison.id },
   }));
   return steps;
 }
@@ -1490,13 +1493,10 @@ export const TABLES = {
       const index = Number(step.meta?.etape);
       const kmFin = Number(garanti(step.meta?.kmFin, step.id, 'km parcourus au soir'));
       const w = tiree.id as Weather;
-      const season = currentSeason(get().gameTime, get().catalogue);
-      const plan = get().travelPlan;
+      const season = garanti(step.meta?.saison, step.id, 'saison d’Étape');
       // La Météo tirée ouvre son Étape et sert le `mod` du prochain jet.
-      if (plan) {
-        const { prochaineMeteo: _servie, ...reste } = plan;
-        set({ travelPlan: { ...reste, etapesOuvertes: index + 1 } });
-      }
+      const { prochaineMeteo: _servie, ...reste } = garanti(get().travelPlan, step.id, 'trajet en cours');
+      set({ travelPlan: { ...reste, etapesOuvertes: index + 1 } });
       // CONTEXTE DU JOUR : il vit dans l'état (`plan.recap.days[dernier]`, poussé avant le build) — une
       // fenêtre de pose peut s'intercaler entre le dé et la suite, donc la pile ne peut pas le porter.
       const jours = get().travelPlan?.recap?.days ?? [];
@@ -1516,8 +1516,9 @@ export const TABLES = {
       const plan = garanti(get().travelPlan, step.id, 'trajet en cours');
       const stage = garanti(plan.stage, step.id, 'Étape terrestre en cours');
       const kmFin = Number(garanti(step.meta?.kmFin, step.id, 'km parcourus au soir'));
-      return { insert: [
-        ...(dispenseParLePleinAir(stage) ? [] : buildExposureSteps(get(), stage)),
+      const { bande, applique } = dispenseParLePleinAir(stage) ? { bande: [], applique: [] } : buildExposureSteps(get(), stage);
+      return { applique, insert: [
+        ...bande,
         ...(etapeSuivanteAtteinte(plan, stage.index, kmFin) ? etapeDeMeteo(get, stage.index + 1, kmFin) : []),
       ] };
     },

@@ -31,6 +31,7 @@ import {
   PREFIXE_STRUCTURE_ABATTUE,
   PREFIXE_TUILE_EFFONDREE,
   signatureDesFlags,
+  estUneEchelle,
   wallEnds,
   wallIsOpen,
   type Scene,
@@ -99,18 +100,15 @@ const apparenceDe = (id: string, cat: Catalogue): Apparence | undefined =>
 
 /** La pièce de l'arête du segment `seg` de `scene` : une porte en jeu (`porteEnJeu`) ouverte si elle laisse passer
  *  (`wallIsOpen`), une brèche pour tout autre segment qui laisse passer, une fenêtre (`window`, `shuttered`), une échelle
- *  (`climb`, LDB 15 l.55), sinon un mur. */
+ *  (`climb`, LDB 15 l.55) hors d'une Structure, sinon un mur. */
 function pieceDArete(scene: Scene, seg: WallSeg): PieceDArete {
   const ouverte = wallIsOpen(scene, seg);
   if (porteEnJeu(scene, seg)) return ouverte ? 'porte-ouverte' : 'porte-fermee';
   if (ouverte) return 'breche';
   if (seg.window) return seg.shuttered ? 'fenetre-close' : 'fenetre';
-  if (estUneEchelle(seg)) return 'echelle';
+  if (estUneEchelle(seg) && !seg.structure) return 'echelle';
   return 'mur';
 }
-
-/** Le segment `seg` porte-t-il une échelle (`climb`, LDB 15 l.55) ? */
-const estUneEchelle = (seg: WallSeg): boolean => seg.climb?.kind === 'ladder';
 
 /** L'escalade la plus haute que porte l'échelle `seg` de `scene` : parmi les pas que la mécanique franchit par elle
  *  (`climbEdgeBetween`), d'une case qu'elle sépare à sa couche, où l'on se tient (`solPraticable`), à la case de l'autre
@@ -181,17 +179,21 @@ interface DansLOuverture { position: PositionDansLOuverture; bouts: [Pt, Pt]; po
  *  d'arêtes hors des navires (`aretesHorsDesNavires`) alignées et bout à bout, de même couche, de même nature
  *  d'ouverture (`natureDOuverture`) et de même apparence. Son sens est celui de sa première arête qui a un dehors
  *  (`outwardSide`), sinon de sa première ; le mur qui porte une ouverture de portes est l'arête sans nature
- *  d'ouverture qui la prolonge sur sa ligne, au bout -X, sinon au bout +X, d'une apparence du catalogue. Retenues par
+ *  d'ouverture qui la prolonge sur sa ligne, au bout -X, sinon au bout +X, sinon celle qui la rejoint en coin à l'un
+ *  de ses bouts, dans le même ordre, d'une apparence du catalogue. Retenues par
  *  scène et catalogue (`memoByRefDeps`). */
 const ouverturesRetenues = memoByRefDeps<Scene, ReadonlyMap<string, DansLOuverture>>();
 
 function calculerLesOuvertures(scene: Scene, cat: Catalogue): ReadonlyMap<string, DansLOuverture> {
   const lignes = new Map<string, { d: Pt; poses: Posee[] }>();
+  const parBout = new Map<string, Posee[]>();
+  const cleDuBout = (z: number, p: Pt) => `${z}|${p.x},${p.y}`;
   for (const seg of aretesHorsDesNavires(scene, cat)) {
     const { ligne, d } = ligneDuSegment(seg);
     const [t0, t1] = wallEnds(seg).map((p) => p.x * d.x + p.y * d.y).sort((u, v) => u - v);
     const posee = { seg, t0, t1, nature: natureDOuverture(scene, seg, cat), apparence: apparenceDArete(scene, seg) };
     (lignes.get(ligne) ?? lignes.set(ligne, { d, poses: [] }).get(ligne)!).poses.push(posee);
+    for (const cle of wallEnds(seg).map((p) => cleDuBout(seg.z ?? 0, p))) (parBout.get(cle) ?? parBout.set(cle, []).get(cle)!).push(posee);
   }
   const ouvertures = new Map<string, DansLOuverture>();
   for (const { d, poses } of lignes.values()) {
@@ -208,7 +210,15 @@ function calculerLesOuvertures(scene: Scene, cat: Catalogue): ReadonlyMap<string
       const bord = (p: Posee | undefined, t: number, bout: 't0' | 't1') =>
         nature === 'porte-en-jeu' && p && !p.nature && p[bout] === t ? apparenceDe(p.apparence, cat) : undefined;
       const [avant, apres] = [bord(poses[i - 1], suite[0].t0, 't1'), bord(poses[j], suite[suite.length - 1].t1, 't0')];
-      const porteur = croissant ? avant ?? apres : apres ?? avant;
+      const [premiere, derniere] = [suite[0], suite[suite.length - 1]];
+      const enCoin = ({ seg }: Posee, t: number) => {
+        const bout = wallEnds(seg).find((p) => p.x * d.x + p.y * d.y === t)!;
+        return nature === 'porte-en-jeu'
+          ? (parBout.get(cleDuBout(seg.z ?? 0, bout)) ?? []).filter((q) => !q.nature).map((q) => apparenceDe(q.apparence, cat)).find((a) => a !== undefined)
+          : undefined;
+      };
+      const [coinAvant, coinApres] = [enCoin(premiere, premiere.t0), enCoin(derniere, derniere.t1)];
+      const porteur = (croissant ? avant ?? apres : apres ?? avant) ?? (croissant ? coinAvant ?? coinApres : coinApres ?? coinAvant);
       const rangees = croissant ? suite : [...suite].reverse();
       rangees.forEach(({ seg }, rang) => {
         const [a, b] = wallEnds(seg);

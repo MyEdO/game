@@ -21,7 +21,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { evaluateTest, cibleDuTest } from '../engine/tests';
+import { bestForcedRoll, evaluateTest, cibleDuTest } from '../engine/tests';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
 import { findTavernGameById } from '../engine/tavernGame';
@@ -40,6 +40,8 @@ import { type EtatDeFamille, type MancheClose } from './sequenceContract';
 import { TAVERN_SEQUENCE, TAVERN_ROUND_KIND, type TavernPayload, type TavernCombinedState, HABITUE } from './tavernFlow';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
+import { issueEntiere } from './cascade';
+import { garanti } from '../lib/garanti';
 import { pnjAuProfil } from './monde/sceneNpc';
 import { TESTE_DE_TEST } from './cascade.testkit';
 import { texteDe } from '../engine/journal.testkit';
@@ -193,6 +195,7 @@ describe('Le Cerevis — la donnée porte la règle, et dit ce qui est maison', 
     const attendue = effectiveTarget(get().party[0], { characteristic: 'initiative' }, 'accessible').target;
     expect(step.second, 'aucun second Test caché : la rangée le DIT').toEqual({
       label: 'Initiative',
+      teste: { characteristic: 'initiative' },
       base: testValue(get().party[0], { characteristic: 'initiative' }),
       target: attendue,
       difficulty: 'accessible',
@@ -211,6 +214,7 @@ describe('Le Cerevis — la donnée porte la règle, et dit ce qui est maison', 
       const porteur = get().party.find((h) => h.id === r.id)!;
       expect(r.second, `la rangée de ${porteur.label} dit sa seconde cible`).toEqual({
         label: 'Initiative',
+        teste: { characteristic: 'initiative' },
         base: testValue(porteur, { characteristic: 'initiative' }),
         target: effectiveTarget(porteur, { characteristic: 'initiative' }, 'accessible').target,
         difficulty: 'accessible',
@@ -260,6 +264,26 @@ describe('Le Cerevis — les deux lectures du MÊME dé', () => {
     expect(compte().echecs).toEqual({ joueur: avant + 1, adversaire: 0 });
     expect(etapeCourante().kind).toBe('taverneEffacement');
     expect(ivresseDesCamps()).toEqual([0, 0]);
+  });
+
+  it('une rangée au Pari réussi et à l’Initiative ratée n’est pas réussie : la Résilience y est offerte, et son dé réussit les deux lectures (LDB 17 l.68 ; LDB 12 l.206)', () => {
+    const [a] = ouvrirLeDuel({});
+    const rangee = () => garanti(etapeCourante().participants?.find((r) => r.id === a.id), a.id, 'rangée du challenger');
+    const { target, second } = rangee();
+    const initiative = garanti(second, a.id, 'seconde lecture').target;
+    expect(target, 'témoin : le Pari vise plus haut que l’Initiative').toBeGreaterThan(initiative + 1);
+    poserLeDe('cascadeEnBande', a.id, initiative + 1);
+    expect(rangee().result, 'le Pari réussit').toMatchObject({ success: true });
+    expect(issueEntiere(rangee()), 'l’Initiative ratée défait le Test combiné').toMatchObject({ success: false });
+    banc.setState({ party: get().party.map((h) => (h.id === a.id ? { ...h, resilience: 1 } : h)) });
+    expect(appliquerLIntentionDUnSiege(get, 0, 'jetForcerLaReussite', ['cascadeEnBande', a.id])).toBe('appliquee');
+    expect(rangee().result).toMatchObject({ roll: bestForcedRoll(initiative) });
+    expect(issueEntiere(rangee())).toMatchObject({ success: true });
+    get().jetImposerLeResultat('cascadeEnBande', initiative + 1, a.id);
+    expect(rangee().result, 'le dé choisi qui rate l’Initiative est refusé').toMatchObject({ roll: bestForcedRoll(initiative) });
+    get().jetImposerLeResultat('cascadeEnBande', initiative, a.id);
+    expect(rangee().result).toMatchObject({ roll: initiative });
+    expect(issueEntiere(rangee())).toMatchObject({ success: true });
   });
 
   it.each([

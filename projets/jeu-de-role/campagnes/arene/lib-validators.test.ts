@@ -1,5 +1,5 @@
 import { idsDeTest } from '../../../../src/noyau/moteur.testkit';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 // @ts-expect-error — lib .mjs des générateurs de campagne, sans types (validateurs id-only branchés dans NPC/scene/poste).
 import { NPC, NUEE_DE_RATS, poste, scene } from '../lib.mjs';
 import { sceneMetresPerTile } from '../../../../src/geometry/grid';
@@ -11,6 +11,9 @@ import { testScenarios } from '../../../../src/scenes/test-scenarios';
 import type { Scene } from '../../../../src/noyau/monde/scene';
 import { parserSousCatalogue } from '../../../../src/data/schemas/catalogue/references';
 import { catalogueDuBanc } from '../../../../src/noyau/banc.testkit';
+import { catalogueAvec } from '../../../../src/data/catalogueAvec.testkit';
+import { vehiculeDuLivreDeTest } from '../../../../src/noyau/navireDuLivreDeTest.testkit';
+import * as hote from '../../../../src/hote/catalogue';
 
 const CAT = catalogueDuBanc();
 
@@ -127,7 +130,10 @@ describe('lib.mjs — validateurs id-only (id passe, libellé THROW)', () => {
 // #218 — `corpsValide()` accepte une COQUE (`vehicles.json`) comme corps d'entité légitime (naval).
 describe('lib.mjs — corpsValide : chaque corps dans son catalogue (coque terse #218)', () => {
   it('un NAVIRE (vehicles.json) sous `vehicule` dans un enemies[] terse ne lève PAS', () => {
-    expect(() => sceneWithEnemyCorps({ vehicule: { id: 'cogue' } })).not.toThrow();
+    const coque = 'coque-du-livre-de-test';
+    const catalogue = catalogueAvec({ 'vehicles.json': [vehiculeDuLivreDeTest(coque)] });
+    vi.spyOn(hote as unknown as Record<string, unknown>, 'composerLeJeu', 'get').mockReturnValue(() => catalogue);
+    expect(() => sceneWithEnemyCorps({ vehicule: { id: coque } })).not.toThrow();
   });
 
   it('un corps irrésoluble lève en pointant le catalogue de sa clé', () => {

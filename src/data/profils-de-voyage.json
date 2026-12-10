@@ -47,6 +47,14 @@
         "skill": {
           "id": "orientation"
         },
+        "ou": [
+          {
+            "skill": {
+              "id": "savoir"
+            },
+            "duTrajet": true
+          }
+        ],
         "difficulty": "intermediaire",
         "difficultyBy": [
           {
@@ -87,6 +95,13 @@
         "etapes": []
       }
     },
+    "saisons": [
+      "printemps",
+      "ete",
+      "automne",
+      "hiver"
+    ],
+    "decalageDeLatitude": true,
     "tablesDEtape": [
       "rencontres-positives",
       "rencontres-fortuites",
@@ -131,6 +146,12 @@
           "ajoute": -1
         }
       }
+    ],
+    "saisons": [
+      "printemps",
+      "ete",
+      "automne",
+      "hiver"
     ],
     "tablesDEtape": [
       "rencontres-de-jungle",

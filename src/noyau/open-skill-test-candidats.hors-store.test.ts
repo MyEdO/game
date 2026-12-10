@@ -1,11 +1,13 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { candidatsDuTest, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { runFlow } from './combatEffects';
+import { previsualiserLeTest, runFlow } from './combatEffects';
 import { testFlow } from './monde/flow';
+import { fenetreDesParticipants } from './cascade';
+import { testValue } from '../engine/skills';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -41,5 +43,51 @@ describe('openSkillTest — candidats', () => {
     const pt = banc.getState().pendingTest!;
     expect(pt.actorId).toBe('a');
     expect(candidatsDuTest(banc.getState()).map((c) => c.id), 'l’Inconscient n’est pas candidat').toEqual(['a', 'b']);
+  });
+});
+
+describe('previsualiserLeTest — la voie visée ; LDB 12 l.195 ; EDOC 08 l.27', () => {
+  it('la visée nomme ce que jette son jeteur : la voie retenue d’un Test « de X ou de Y », ou la seule', () => {
+    banc.setState({ battle: null, pendingTest: null, pendingCascade: null, travelPlan: null, scene: null, flags: {}, party: [hero('a', 50)] });
+    const test = { skill: { id: 'athletisme' }, difficulty: 'intermediaire' as const, requireSL: 0 };
+    const visee = (t: typeof test & { ou?: { skill: { id: string } }[] }) => previsualiserLeTest(banc.getState(), ['a'], { test: t })?.teste;
+    expect([visee({ ...test, ou: [{ skill: { id: 'esquive' } }] }), visee({ ...test, skill: { id: 'esquive' } })])
+      .toEqual([{ skill: { id: 'athletisme' } }, { skill: { id: 'esquive' } }]);
+  });
+});
+
+describe('Test « de X ou de Y » imposé à son porteur — seules ses voies tentables s’offrent ; LDB 12 l.195 ; EDOC 08 l.27', () => {
+  const porteur = (id: string, skills: unknown[]): Combatant => combattantDeTest({ id, label: id, kind: 'heros', skills: skills as never });
+  const ORIENTATION = { skill: { id: 'orientation' } };
+  const SAVOIR = { skill: { id: 'savoir', spec: 'reikland' } };
+  const ouvrir = (guide: Combatant, [premiere, ...ou] = [ORIENTATION, SAVOIR]) => {
+    const savant = porteur('savant', [{ id: 'savoir', spec: 'reikland', advances: 40 }]);
+    banc.setState({ battle: null, pendingTest: null, pendingCascade: null, travelPlan: null, scene: null, flags: {}, party: [guide, savant] });
+    const test = { ...premiere, ou, difficulty: 'intermediaire' as const, requireSL: 0 };
+    runFlow(banc.getState, banc.setState, testFlow(test, EMPTY_FLOW, EMPTY_FLOW), 'imposé', undefined, { heroId: guide.id });
+  };
+  const options = () => fenetreDesParticipants(banc.getState())?.voie?.options.map((o) => o.valeur);
+
+  it('le porteur qui n’a que l’une des voies ne se voit offrir qu’elle, et l’autre lui est refusée', () => {
+    ouvrir(porteur('guide', [{ id: 'orientation', advances: 30 }]));
+    const avant = banc.getState().pendingTest!;
+    expect([avant.actorId, avant.sujet, options()]).toEqual(['guide', { skill: { id: 'orientation' } }, undefined]);
+    banc.getState().jetRegler('test', 'voie', 'savoir|reikland');
+    const apres = banc.getState().pendingTest!;
+    expect([apres.actorId, apres.sujet, apres.skill]).toEqual([avant.actorId, avant.sujet, avant.skill]);
+  });
+
+  it('le porteur qui a les deux voies se voit offrir les deux', () => {
+    ouvrir(porteur('guide', [{ id: 'orientation', advances: 30 }, { id: 'savoir', spec: 'reikland', advances: 10 }]));
+    expect(options()?.sort()).toEqual(['orientation', 'savoir|reikland']);
+  });
+
+  it('le porteur qui ne peut tenter aucune des voies subit le Test sur celle de sa plus forte chance, sans voie offerte', () => {
+    const guide = porteur('guide', []);
+    const charpentier = { skill: { id: 'metier', spec: 'charpentier' } };
+    ouvrir(guide, [SAVOIR, charpentier]);
+    const forte = testValue(guide, charpentier) > testValue(guide, SAVOIR) ? charpentier : SAVOIR;
+    const pt = banc.getState().pendingTest!;
+    expect([pt.actorId, pt.sujet, options()]).toEqual(['guide', forte, undefined]);
   });
 });

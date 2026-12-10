@@ -126,7 +126,7 @@ import {
   type Segment,
   fauteNeuve,
 } from './edition/formulaire';
-import { jsonCanonique } from '../lib/jsonCanonique.mjs';
+import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { buildingRoofMaterial, massFootprintCells } from './monde/buildings';
 import { sceneZoneTiles, zoneAreaTiles } from './monde/zones';
 import { tileKey, type Pt as ScenePt } from './monde/path';
@@ -1457,7 +1457,7 @@ function surLaCarte(projet: ProjetDEdition, f: (carte: WorldMap) => WorldMap): P
 function routeEcrite(projet: ProjetDEdition, _sceneId: string, avant: MapRoute, apres: MapRoute): EcritureDeValeur<ProjetDEdition> {
   const carte = projet.worldMap!;
   const ecrite = majRoute(carte, avant.id, patchEntre(avant, apres) as PatchDeRoute);
-  if (ecrite === carte && jsonCanonique(avant) !== jsonCanonique(apres)) return { ok: false, refus: { regle: tr('ecran.editeur.route.modeDuBillet', { id: avant.id }) } };
+  if (ecrite === carte && !memeJsonCanonique(avant, apres)) return { ok: false, refus: { regle: tr('ecran.editeur.route.modeDuBillet', { id: avant.id }) } };
   return { ok: true, valeur: DOCUMENTS.carte.ecrire(projet, '', ecrite) };
 }
 

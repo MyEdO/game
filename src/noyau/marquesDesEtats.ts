@@ -82,7 +82,8 @@ export function marqueDeLEntite(id: EffectSource, cat: Catalogue = catalogueDuPr
 /** Les pertes du prochain tour de `c`, une par cause : son tour entier quand une même cause lui ôte Action et
  *  Mouvement. */
 function pertesDuTour(c: Combatant): { cause: EffectSource; perte: PerteDuTour }[] {
-  const { loseNextAction: action, loseNextMovement: mouvement } = c;
+  const action = c.loseNextAction && { kind: c.loseNextAction.kind, id: c.loseNextAction.id };
+  const mouvement = c.loseNextMovement;
   if (action && mouvement && action.kind === mouvement.kind && action.id === mouvement.id) return [{ cause: action, perte: 'tour' }];
   return [...(action ? [{ cause: action, perte: 'action' as const }] : []), ...(mouvement ? [{ cause: mouvement, perte: 'mouvement' as const }] : [])];
 }

@@ -2,7 +2,7 @@
  * Flux de combat (tour par tour) — module à part du store.
  * Fonctions (get,set) : combat, magie, IA, desengagement, effets. RNG via ./battleRng.
  */
-import type { RefDesignee } from '../data/schemas/grammaire/ref';
+import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
 import { estDistrait } from '../engine/effetsActifs';
 import { nomDe } from '../engine/nom';
 import type { IconId } from '../data/schemas/icons';
@@ -26,12 +26,12 @@ import type {
   BladeTrapFreeze,
   ScheduledRespawn,
   PendingVictory,
-  PendingReload,
   PendingAttack,
   CascadeTableDecl,
   CascadeTableDone,
   PendingMiscastStep,
   CascadeStep,
+  CascadeRoll,
   BatchParticipant,
   PendingCounterspell,
   CounterParticipant,
@@ -54,6 +54,7 @@ import {
   type Main,
   type DiseaseExposure,
   type ItemInstance,
+  DIFFICULTE_PAR_DEFAUT,
   type LigneDeDR,
   type LigneDeSource,
   type LigneDeModificateur,
@@ -396,7 +397,7 @@ import {
 } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { effectiveChar, bonus, bonusDe, forceDuPorteur } from '../engine/characteristics';
-import { testValue, soutienDuMeneurEtendu, type SupportDetail, type TestDesigne } from '../engine/skills';
+import { testValue, type SupportDetail, type TestDesigne } from '../engine/skills';
 import { libelleDeSpecSource, refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
@@ -428,7 +429,7 @@ import { checkPartyWiped } from './partyWipe';
 import { choixDeCiblesDuSort, filtreDeCiblesDuSort } from './reglagesDIncantation';
 import { ficheDuPnjDeScene, nomDIndividu } from './monde/sceneNpc';
 import { garanti } from '../lib/garanti';
-import { progresDeRecharge } from './progresEtendu';
+import { progresDeDissipation, progresDeRecharge } from './progresEtendu';
 import { touchActors, windsMagicModOf, seaMagicContext, ventsAnnonces } from './combatOrParty';
 import { campOf, relationBetween, estUnHeros, followsCharacterRules, effectivelyHostile, tireSesMunitions } from '../engine/relations';
 import type { ShipRig } from '../engine/combat';
@@ -567,7 +568,7 @@ import {
   type WeaponContext,
 } from '../engine/weaponDamage';
 import { deDeDispersion, demiDistance, rangeeADistance, rangeeDeDispersion, scatter } from '../engine/scatter';
-import { dissipateSpell } from '../engine/dispel';
+import { dissipateSpell, type DispellableSpell } from '../engine/dispel';
 import { TIME_COST } from '../engine/timeCost';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -582,7 +583,7 @@ import {
   type EntreeDuDataset,
   actionDuVerbe,
 } from '../data/schemas/catalogue/catalogue';
-import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import {
   documentDesCritiquesDeStructure,
   porteLesIncidentsDeSalve,
@@ -702,10 +703,15 @@ import { opPsy } from '../engine/psych/opsPsy';
 import { estCibleType, identiteDeCiblage, libelleDePsy, type CiblePsy } from '../engine/psych/ciblage';
 import { jourDeVoyageActif, meteoDuLieu } from './meteoDuLieu';
 import {
-  weatherRangedUseless, weatherPowderUseless,
-  weatherLightningNervous, expositionDuTemps, weatherAttackLine,
+  weatherRangedUseless,
+  weatherPowderUseless,
+  weatherLightningNervous,
+  severiteDExposition,
+  weatherAttackLine,
+  weatherCondition,
+  temperatureDef,
 } from '../engine/travelStages';
-import type { ExposureSeverity } from '../engine/exposure';
+import { exposureShelterFromTent, exposureTestCount, type ExposureKind, type ExposureSeverity } from '../engine/exposure';
 import { groupeAPoudre, isThrownWeapon, maniementRetenu, weaponGroup } from '../engine/weaponGroup';
 import { moveReachFor, flyReachable, fleeReachable, pushAway, pullToward, pathTo, sensDepuis, tileKey, tileFromKey, Pt } from './monde/path';
 import { casesDansLaPortee, chebyshev, porteeEnCases } from '../engine/grid';
@@ -751,6 +757,12 @@ export function activeCombatant(battle: BattleState): Combatant | undefined {
   return inBattleId(battle, battle.order[battle.turn]);
 }
 
+/** `id` a-t-il déjà eu son tour ce Round : rangé avant l'actif dans l'ordre d'Initiative. LDB 13 l.23 */
+export const aAgiCeRound = (battle: Pick<BattleState, 'order' | 'turn'>, id: string): boolean => {
+  const rang = battle.order.indexOf(id);
+  return rang >= 0 && rang < battle.turn;
+};
+
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import {
   pushReveal,
@@ -773,6 +785,7 @@ import {
   jouerLesClotures,
   rendreALEquipage,
   MAIN_RENDUE,
+  adjacentAuMeneur,
   type SignalDeSuite,
 } from './combatEffects';
 import { teamCommandMod } from './monde/commandTeam';
@@ -894,6 +907,8 @@ import {
   testeurDOffice,
   candidatsDuTest,
   composerLeJet,
+  participantsDuJet,
+  ouvrirLEtape,
   type ChoiceSpec,
   type TableSpec,
 } from './rollSeam';
@@ -1240,12 +1255,22 @@ export function nuitDispenseeParPleinAir(get: Get<JeuAvecCatalogue>): boolean {
   return jourDeVoyageActif(get().travelPlan)?.pleinAir === true;
 }
 
-/** Sévérité d'Exposition du lieu où le groupe passe la nuit : celle du temps du lieu (`meteoDuLieu`). SOURCE unique
- *  de l'Exposition de nuit (`buildNightCascade`). #2533 c.6071899887 */
-export function activeExposureSeverity(get: Get<JeuAvecCatalogue>): ExposureSeverity {
-  if (nuitDispenseeParPleinAir(get)) return 'clement';
+/** L'Exposition de la nuit du groupe : sévérité, volet et Difficulté de la température du temps du lieu
+ *  (`meteoDuLieu`), la Tente qui l'abrite et le nombre de Tests qu'elle laisse. #2533 c.6071899887 ; LDB 18 l.328 */
+export function expositionDeLaNuit(get: Get<JeuAvecCatalogue>): {
+  severite: ExposureSeverity; tente: boolean; tests: number; temperature?: { id: Id<'temperature'>; volet: ExposureKind; difficulte: Difficulty };
+} {
+  const catalogue = catalogueDu(get());
+  const tente = exposureShelterFromTent(get().party, catalogue);
   const { temps } = meteoDuLieu(get());
-  return temps ? expositionDuTemps(temps, get().catalogue) : 'clement';
+  const severite = temps && !nuitDispenseeParPleinAir(get) ? severiteDExposition(temps, catalogue) : 'clement';
+  if (!temps || severite === 'clement') return { severite, tente, tests: 0 };
+  const id = garanti(weatherCondition(temps, catalogue).temperature, temps, 'température du temps').id;
+  const def = temperatureDef(id, catalogue);
+  return {
+    severite, tente, tests: exposureTestCount(severite, tente, catalogue),
+    temperature: def.exposure && { id, volet: def.exposure, difficulte: def.difficulty ?? DIFFICULTE_PAR_DEFAUT },
+  };
 }
 
 /** Estampille le temps du lieu (`meteoDuLieu`) sur CHAQUE combattant à l'ouverture du combat — SOURCE de
@@ -4175,7 +4200,7 @@ export function runPreemptShots(get: Get, set: SetFn, faits: string[] = []): boo
 export function payerLeTirRapide(get: Get, set: SetFn, tireur: Combatant): void {
   const { catalogue } = get();
   const source = garanti(tirRapideDe(tireur, catalogue), tireur.id, 'Tir rapide').source;
-  const faits = applyOps(tireur, [{ op: 'loseTurn' }], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue, source });
+  const faits = applyOps(tireur, [{ op: 'loseTurn', cause: 'prise' }], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue, source });
   const battle = get().battle!;
   set({ battle: { ...battle, log: [...battle.log, ...evLines(faits, 'tir', tireur.id)] } });
 }
@@ -4206,7 +4231,8 @@ function ouvrirLeTour(get: Get, set: SetFn, battle: BattleState, turn: number): 
     actif.defensiveStance = false;
     actif.dualStrikeDefensePenalty = undefined;
     if (actif.loseNextMovement) { movementUsed = mountMovement(battle, actif, sceneMetresPerTile(get().scene)); actif.loseNextMovement = undefined; }
-    if (actif.loseNextAction) { acted = true; reserveTenue = true; actif.loseNextAction = undefined; }
+    // VDM 02 l.139
+    if (actif.loseNextAction) { acted = true; reserveTenue = actif.loseNextAction.cause === 'perdue' ? true : undefined; actif.loseNextAction = undefined; }
     fireTurnStartTriggers(get, set, actif);
     const gate = resolveActGates(get, set, actif);
     for (const line of gate.lines) battle.log.push(ev('detail', line, actif.id));
@@ -9680,59 +9706,155 @@ export function markActed(get: Get, set: SetFn): BattleState {
   return { ...garanti(get().battle, 'battle', 'markActed'), acted: true }; // RE-LU après le scellement : ce qu'il a écrit ne se réverte pas
 }
 
-/** Le jet de recharge de `arme` par `porteur`, avant le dé : l'arme fusionnée avec la munition que la recharge
- *  charge (`selectedAmmo`, celle que `loadWeapon` capture), bakée par l'effectif de la pièce qu'elle est
- *  (`mannedPoste`), le Soutien de son équipage, le cumul déjà fait. Lu par `rechargerLArme` et le tour de l'IA.
- *  LDB 62 l.335 ; AA 08 l.497 ; MDG 12 l.448-462 ; LDB 12 l.187-200 */
-export function jetDeRecharge(resolveTrapping: TrappingResolver, scene: Scene | null, porteur: Combatant, arme: Weapon, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): PendingReload {
-  const piece = porteur.mannedPoste?.item.uid === arme.uid ? porteur.mannedPoste : undefined;
-  const present = piece ? servingCrewPresent(porteur, combatants, cat) : undefined;
-  const munition = selectedAmmo(resolveTrapping, porteur, arme, cat);
-  const chargee = munition ? weaponWithAmmo(arme, munition, cat) : arme;
-  const w = present != null ? crewedFireWeapon(chargee, present, cat) : chargee;
-  const equipage = (piece?.crewIds ?? []).map((id) => combatants.find((c) => c.id === id)).filter((c): c is Combatant => !!c);
-  const teste = attackTestOf(porteur, w, 'distance', { cat });
-  const sout = garanti(testeurDOffice({
-    membres: equipage, impose: porteur,
-    ...(porteur.pos ? { eligible: (c: Combatant) => !!c.pos && distanceDeContact(scene, porteur, c, cat) <= 1 } : {}),
-  }, teste, 'horsHote', cat), porteur.id, 'porteur de la recharge').support;
-  const soutien = sout.count ? soutienDuMeneurEtendu(sout) : undefined;
-  const skillValue = combatValue(porteur, 'distance', w, cat) + sout.bonus;
-  const ligne = rollLine({ actor: porteur, difficulty: 'intermediaire', valeur: skillValue, soutien, combat: { kind: 'distance', weapon: w } }, cat);
-  return {
-    actorId: porteur.id, weaponUid: w.uid ?? '',
-    reload: reloadDRTarget(w, cat), progressBefore: reloadProgressOf(porteur, arme),
-    skillValue, teste: structuredClone(teste), difficulty: 'intermediaire', // #2097
-    roll: null, ligne, ...cibleMesuree(ligne), ...ISSUE_AVANT_LE_JET, soutien,
-  };
+// ── La recharge et la dissipation : des Tests de groupe de la cascade (LDB 12 l.187-200) ───────────────────
+
+/** Le genre d'étape de la recharge d'une arme. LDB 62 l.335 */
+const RECHARGE_KIND = 'recharge';
+/** Le genre d'étape de la dissipation d'un Sort durable. LDB 46 l.158-162 */
+const DISSIPATION_KIND = 'dissipation';
+
+/** `c` a-t-il encore une Action à donner ce Round : son tour n'est pas passé, son Action n'est pas déjà due, et il n'est
+ *  pas déjà engagé sur une coque. LDB 13 l.23 ; MDG 14 l.53 */
+function aUneActionADonner(battle: BattleState, c: Combatant): boolean {
+  return !aAgiCeRound(battle, c.id) && !c.loseNextAction && !Object.values(battle.crewActed ?? {}).some((ids) => ids.includes(c.id));
 }
 
-/** Applique le jet de recharge `pr` jeté sur `arme` : cumul du Test étendu dans son registre, Avantage d'Évaluer, et
- *  l'Action du porteur dépensée (celle du Tour s'il est l'actif ; sinon son engagement du Round), son équipage engagé.
- *  Journalise le cumul (entrée `recharge`), précédé du jet quand aucune surface ne l'a montré (`sansTemoin`).
- *  Lu par `jetValider('rechargement')` et le tour de l'IA. LDB 62 l.335 ; LDB 13 l.106 (arbitrage #3595) ; AA 13 l.9/90 ;
- *  MDG 14 l.37 */
-export function appliquerLaRecharge(get: Get, set: SetFn, pr: PendingReload, arme: Weapon, sansTemoin: boolean): void {
+/** L'Action que le jet de `step` coûte : celle de l'actif `actifId`, qu'il y participe ou non, et celle de chaque
+ *  participant hors `exemptes`. L'actif paie par son tour (`markActed`) ; un combattant sans tour propre, par son
+ *  engagement du Round sur sa coque (`crewActed`) ; un autre, par l'Action de son tour à venir, prise par ce jet (op
+ *  `loseTurn`). Rend les faits du journal. LDB 13 l.23, l.106 ; LDB 12 l.189 ; MDG 14 l.37, l.53 ; VDM 02 l.139 */
+function payerLesActions(get: Get, set: SetFn, step: CascadeStep, actifId: string, exemptes: readonly string[], source: EffectSource | undefined): Applique {
   const battle = get().battle;
-  const porteur = battle && inBattleId(battle, pr.actorId);
-  if (!battle || !porteur) return;
-  porteur.aiming = false;
-  const { total: cumul, done, echoue } = progresDeRecharge(pr, porteur);
-  const total = echoue ? 0 : cumul; // CRB 076 l.113
-  if (done) loadWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), porteur, arme, undefined, get().catalogue);
-  else setReloadProgress(porteur, arme, total);
-  if (pr.success && reloadGrantsAssessAdvantage(porteur, get().catalogue)) campGain(get, porteur, 1, 'contenu');
-  const trace: EntreeDuJournal[] = sansTemoin
-    ? [{ sorte: 'jet', camp: campDuJet(nomDe(porteur), { teste: pr.teste, difficulte: pr.difficulty }, { roll: garanti(pr.roll, pr.actorId, 'jet de recharge'), target: pr.target, sl: pr.sl, success: pr.success }), reussi: pr.success }]
-    : [];
-  const recharge: EntreeDuJournal = { sorte: 'recharge', porteur: nomDe(porteur), arme: dataLabel(arme.label), cumul: total, indice: pr.reload };
+  if (!battle) {
+    set(touchActors(get()));
+    return [];
+  }
+  const payeurs = [...new Set([actifId, ...participantsDuJet(step).filter((id) => !exemptes.includes(id))])];
+  const faits: Applique = [];
+  let crewActed = battle.crewActed;
+  for (const id of payeurs) {
+    const c = inBattleId(battle, id);
+    if (!c || id === activeCombatant(battle)?.id) continue;
+    const coque = battle.order.includes(id) ? undefined : crewPosteOf(id, battle.combatants)?.hull;
+    if (coque) crewActed = withCrewActed(crewActed, coque.id, [id]);
+    else faits.push(...applyOps(c, [{ op: 'loseTurn', what: 'action', cause: 'prise' }], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue, source }));
+  }
+  const b = payeurs.includes(activeCombatant(battle)?.id ?? '') ? markActed(get, set) : get().battle!;
+  set({ battle: { ...b, action: null, crewActed } });
+  return faits;
+}
+
+/** L'étape de la recharge de `arme` par `porteur` : l'arme fusionnée avec la munition que la recharge charge
+ *  (`selectedAmmo`), bakée par l'effectif de la pièce qu'elle est (`mannedPoste`) ; tentée par le porteur et l'équipage
+ *  de la pièce qui a encore son Action, un seul aidant adjacent au jeteur. Lue par
+ *  `rechargerLArme` et le tour de l'IA. LDB 62 l.335 ; AA 08 l.497 ; MDG 12 l.448-462 ; LDB 12 l.187-200 */
+function etapeDeRecharge(get: Get, porteur: Combatant, arme: Weapon): BuiltCascadeStep | undefined {
+  const s = get();
+  const cat = s.catalogue;
+  const battle = garanti(s.battle, porteur.id, 'combat de la recharge');
   const piece = porteur.mannedPoste?.item.uid === arme.uid ? porteur.mannedPoste : undefined;
+  const present = piece ? servingCrewPresent(porteur, battle.combatants, cat) : undefined;
+  const munition = selectedAmmo(objetDuNarratif(s.campaignNarratif, cat), porteur, arme, cat);
+  const chargee = munition ? weaponWithAmmo(arme, munition, cat) : arme;
+  const w = present != null ? crewedFireWeapon(chargee, present, cat) : chargee;
+  const equipage = (piece?.crewIds ?? []).flatMap((id) => {
+    const c = inBattleId(battle, id);
+    return c && c.id !== porteur.id && aUneActionADonner(battle, c) ? [c] : [];
+  });
+  const indice = reloadDRTarget(w, cat);
+  return monoStep({
+    id: idDansLaSequence(get, RECHARGE_KIND), kind: RECHARGE_KIND, label: dataLabel(w.label), difficulty: 'intermediaire',
+    stake: stakeRef('flux', 'rechargement-test', { values: { indice } }, cat),
+    groupe: { membres: [porteur, ...equipage], aidantsMax: 1, sansAidantPropose: true, eligible: (aidant, jeteur) => adjacentAuMeneur(s, jeteur, cat)?.(aidant) ?? true },
+    // LDB 09 l.44
+    test: (c) => {
+      const projectiles = attackTestOf(c, w, 'distance', { cat });
+      return projectiles.skill ? [{ test: projectiles }, { test: { characteristic: 'capacite-de-tir' } }] : [{ test: projectiles }];
+    },
+    meta: { porteur: porteur.id, arme: arme.uid ?? '', indice },
+    annulable: {},
+  }, cat);
+}
+
+/** Ouvre la recharge de `arme` par `porteur` (`etapeDeRecharge`) ; rend l'étape résolue sur place, sinon `undefined`. */
+export function ouvrirLaRecharge(get: Get, set: SetFn, porteur: Combatant, arme: Weapon): CascadeStep[] | undefined {
+  const step = etapeDeRecharge(get, porteur, arme);
+  return step && ouvrirLEtape(get, set, step, tr('fenetre.rechargement'));
+}
+
+/** Applique la recharge jetée `step` : cumul du Test étendu sur l'arme du porteur, Avantage d'Évaluer du jeteur, et
+ *  l'Action de chacun (`payerLesActions`), l'aidant exempté sous `recharge-aidant-depense-son-action`, et l'équipage sans tour propre de la pièce engagé sur sa coque
+ *  (`crewActed`). LDB 62 l.335 ; LDB 13 l.106 (arbitrage #3595) ; AA 13 l.9/90 ; MDG 12 l.462 */
+function appliquerLaRecharge(get: Get, set: SetFn, step: CascadeStep & { result: CascadeRoll }): Applique {
+  const cat = get().catalogue;
+  const battle = garanti(get().battle, step.id, 'combat de la recharge');
+  const porteur = garanti(inBattleId(battle, String(step.meta?.porteur)), String(step.meta?.porteur), 'porteur de la recharge');
+  const jeteur = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'jeteur de la recharge');
+  const arme = garanti(porteur.weapons.find((w) => (w.uid ?? '') === step.meta?.arme), String(step.meta?.arme), 'arme rechargée');
+  const indice = Number(step.meta?.indice);
+  porteur.aiming = false;
+  const { total: cumul, done, echoue } = progresDeRecharge(step.result, reloadProgressOf(porteur, arme), indice, jeteur, arme);
+  const total = echoue ? 0 : cumul; // CRB 076 l.113
+  if (done) loadWeapon(objetDuNarratif(get().campaignNarratif, cat), porteur, arme, undefined, cat);
+  else setReloadProgress(porteur, arme, total);
+  if (step.result.success && reloadGrantsAssessAdvantage(jeteur, cat)) campGain(get, jeteur, 1, 'contenu');
+  const piece = porteur.mannedPoste?.item.uid === arme.uid ? porteur.mannedPoste : undefined;
+  const aidants = regle('recharge-aidant-depense-son-action', cat) === true ? [] : participantsDuJet(step).slice(1);
+  const faits = payerLesActions(get, set, step, porteur.id, aidants, entiteDAction(piece ? 'rechargement-piece' : 'rechargement'));
   const coque = piece && posteDeLaBataille(piece.item.uid, battle.combatants)?.porteur;
-  const b = activeCombatant(battle)?.id === porteur.id ? markActed(get, set) : get().battle!;
-  set({ battle: { ...b, action: null,
-    crewActed: piece && coque ? withCrewActed(b.crewActed, coque.id, piece.crewIds ?? []) : b.crewActed,
-    log: [...b.log, ...evLines([...trace, recharge], 'rechargement', porteur.id, undefined, entiteDAction(piece ? 'rechargement-piece' : 'rechargement'))] } });
+  // MDG 12 l.442-458 ; MDG 14 l.39, l.53
+  const sansTour = (piece?.crewIds ?? []).filter((id) => !battle.order.includes(id));
+  if (coque && sansTour.length) set({ battle: { ...get().battle!, crewActed: withCrewActed(get().battle!.crewActed, coque.id, sansTour) } });
   bus.emit(EVT.SCENE_DIRTY);
+  return [{ sorte: 'recharge', porteur: nomDe(porteur), arme: dataLabel(arme.label), cumul: total, indice }, ...faits];
+}
+
+/** L'étape de la dissipation du Sort `cible` par `lanceur` : tentée par le lanceur et les lanceurs du même Domaine qui ne
+ *  lui sont pas hostiles (`soutenuPartners`) et ont encore leur Action, chacun sur sa Caractéristique d'incantation, un
+ *  aidant adjacent au jeteur en combat. LDB 46 l.158-162 ; VDM 02 l.182-184 ;
+ *  LDB 12 l.187-200 */
+export function etapeDeDissipation(get: Get, lanceur: Combatant, cible: DispellableSpell): BuiltCascadeStep | undefined {
+  const s = get();
+  const cat = s.catalogue;
+  const battle = s.battle;
+  const partenaires = soutenuPartners(lanceur, battle ? battle.combatants : s.party, cat).filter((c) => !battle || aUneActionADonner(battle, c));
+  return monoStep({
+    id: idDansLaSequence(get, DISSIPATION_KIND), kind: DISSIPATION_KIND, label: dataLabel(cible.label), difficulty: 'intermediaire',
+    stake: stakeRef('flux', 'dissipation-test', { values: { ni: cible.ni } }, cat),
+    groupe: {
+      membres: [lanceur, ...partenaires],
+      sansAidantPropose: true,
+      eligible: (aidant, jeteur) => soutenuPartners(jeteur, [aidant], cat).length > 0 && (adjacentAuMeneur(s, jeteur, cat)?.(aidant) ?? true),
+    },
+    test: voieDuContreSort(cat),
+    meta: { lanceur: lanceur.id, sort: cible.spellId, lanceurDuSort: cible.casterId, ni: cible.ni, libelle: cible.label },
+    annulable: {},
+  }, cat);
+}
+
+/** Applique la dissipation jetée `step` : le cumul de l'équipe (`progresDeDissipation`) écrit sur chaque participant, le
+ *  Sort dissipé au NI, et l'Action du lanceur et de chaque participant (`payerLesActions`). LDB 46 l.158-162 ;
+ *  VDM 02 l.182-186 ; CRB 076 l.113 */
+function appliquerLaDissipation(get: Get, set: SetFn, step: CascadeStep & { result: CascadeRoll }): Applique {
+  const cat = get().catalogue;
+  const sort = { spellId: String(step.meta?.sort), spellCasterId: String(step.meta?.lanceurDuSort), ni: Number(step.meta?.ni) };
+  const libelle = dataLabel(String(step.meta?.libelle));
+  const participants = participantsDuJet(step).flatMap((id) => actorIn(get(), id) ?? []);
+  const { total, done, echoue } = progresDeDissipation(sort, participants, step.result, cat);
+  const lignes: Applique = [];
+  for (const c of participants) c.dispel = echoue ? undefined : { spellId: sort.spellId, spellCasterId: sort.spellCasterId, total };
+  if (done) {
+    const b = get().battle;
+    const tous = b ? b.combatants : get().party;
+    for (const c of tous) if (c.dispel?.spellId === sort.spellId && c.dispel.spellCasterId === sort.spellCasterId) c.dispel = undefined;
+    const portes: Applique = [];
+    const retraits = dissipateSpell(tous, sort.spellId, sort.spellCasterId, portes);
+    lignes.push(...portes, ligneDeTexte(tr('cs.dispelDone', { spell: libelle, extra: retraits.length > 1 ? tr('cs.fragTargetsFreed', { n: retraits.length }) : '' })));
+    for (const { porteur, echus } of retraits) lignes.push(...jouerLesFinsDEffet(get, set, porteur, echus));
+  } else if (echoue) lignes.push({ sorte: 'etenduEchoue', etendu: 'dissipation', objet: libelle });
+  else lignes.push(ligneDeTexte(tr('cs.dispelProgress', { spell: libelle, total, ni: sort.ni })));
+  set(touchActors(get()));
+  return [...lignes, ...payerLesActions(get, set, step, String(step.meta?.lanceur), [], entiteDAction('dissipation-sort'))];
 }
 
 /** Un Test de Psychologie de combat DÛ (cumul `prevDR` = 0 sauf Peur étendue), allégé par Sans Peur
@@ -10454,15 +10576,14 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
       attackThenAdvance(targetOf(action.targetId), action.weaponUid, action.deuxArmes);
       return;
     case 'rechargement': {
-      // Sans fenêtre ni Chance : le jet de `rechargerLArme`, jeté sur place ; le journal est sa seule surface. LDB 62 l.335
+      // L'étape de `rechargerLArme`, par l'ouvreur unique : jetée sur place sans siège, sinon sa fenêtre, dont la
+      // clôture reprend le tour. LDB 62 l.335
       if (!canAct) return advanceTurn(get, set);
       const rw = enemy.weapons.find((w) => w.type === 'distance');
       const recharge = rw && rechargeDuTour(enemy, battle, rw.uid);
-      if (!recharge) return advanceTurn(get, set);
-      const jet = jetDeRecharge(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, recharge.porteur, recharge.arme, battle.combatants, get().catalogue);
-      const test = rollSansPilote(get, recharge.porteur, jet.teste, jet.skillValue, 'intermediaire', battleRng());
-      appliquerLaRecharge(get, set, { ...jet, roll: test.roll, target: test.target, sl: test.sl, success: test.success }, recharge.arme, true);
-      armerLaSuite(get, set, enemy, { kind: 'poursuivre' }, beatHold(get, 'afterMove'));
+      const step = recharge && etapeDeRecharge(get, recharge.porteur, recharge.arme);
+      if (!step) return advanceTurn(get, set);
+      if (ouvrirLEtape(get, set, step, tr('fenetre.rechargement'))) armerLaSuite(get, set, enemy, { kind: 'poursuivre' }, beatHold(get, 'afterMove'));
       return;
     }
     case 'melee':
@@ -10537,7 +10658,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
 export const GENRES_D_ETAPE = [
   'mouvementDeFuite', 'sauvegarde', 'casseDArme', 'deviation', 'tableDIncantationImparfaite', 'maladieDeFinDeCombat',
   'corruptionDeFinDeCombat', 'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
-  'saisieEnLAir',
+  'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND,
 ] as const;
 /** Les genres d'étape à pli que ce module déclare (table `plis`). */
 export const PLIS = ['deviation'] as const satisfies readonly (typeof GENRES_D_ETAPE)[number][];
@@ -10547,6 +10668,8 @@ export const GENRES_HOTES = ['jetDAttaque', 'jetDeDefense', 'jetDeMaladresse', '
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
+    [RECHARGE_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaRecharge(get, set, { ...step, result: step.result }) } : {}),
+    [DISSIPATION_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaDissipation(get, set, { ...step, result: step.result }) } : {}),
     /** Étape de reprise « fuite » : la Déviation Critique du coup dans le dos a SUSPENDU l'application ; une
      *  fois le Critique tranché (Dévier/Subir), la fuite se complète ICI — jamais avant (LDB 15 l.68). */
     mouvementDeFuite: (get, set, step) => {

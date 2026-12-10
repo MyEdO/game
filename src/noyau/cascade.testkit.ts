@@ -17,6 +17,15 @@ import { refDeRegle } from '../engine/reglesChiffrees';
 import { lignesDe } from '../engine/modLine.testkit';
 import type { TestDesigne } from '../engine/skills';
 import { texteDe } from '../engine/journal.testkit';
+import type { IdDeCombattant } from './designations';
+
+/** Retient les participants du Test de l'étape courante (réglage `participants`). LDB 12 l.193-198 */
+export function retenirLesParticipants(get: () => Jeu, ids: readonly IdDeCombattant[]): void {
+  const p = get().pendingCascade;
+  const cur = p?.participants[p.cursor];
+  if (!cur) throw new Error('retenirLesParticipants : aucune étape courante');
+  get().jetRegler('cascade', 'participants', ids, cur.id);
+}
 
 /** Ce que teste une étape ou une rangée de fixture qui ne juge que le dé contre sa cible (calque de `JET_DE_TEST`). */
 export const TESTE_DE_TEST: TestDesigne = { characteristic: 'capacite-de-combat' };

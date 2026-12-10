@@ -2,7 +2,7 @@
 // MyEdO/game#6457
 import { describe, expect, it } from 'vitest';
 import { props, siegeEngines, structureAppearances, terrains, vehicles } from '../../src/data';
-import { coqueDesPonts } from '../../src/data/schemas/grammaire/carte-ascii';
+import { coqueDesPonts, grilleDesPonts } from '../../src/data/schemas/grammaire/carte-ascii';
 import { cadreDeLaCoque, cadreDeLEmpreinte } from '../../src/data/schemas/grammaire/svg';
 import { sectionsDesDecors } from '../../src/hote/galerieDesDecors';
 import { PAGES } from '../../scripts/web/accueil/accueil';
@@ -16,6 +16,13 @@ monterLaGalerie(racine, sections);
 const ids = (id: string) => [...racine.querySelectorAll(`[data-section="${id}"] .decor-de-galerie`)].map((v) => v.querySelector('code')!.textContent);
 const sansDessin = (id: string) => [...racine.querySelectorAll(`[data-section="${id}"] .decor-de-galerie`)]
   .filter((v) => v.textContent!.includes('Sans dessin')).map((v) => v.querySelector('code')!.textContent);
+
+/** Les cases du plan des ponts `ponts` se retrouvent-elles après un demi-tour ? Ses caps S et N montrent alors les mêmes couches. */
+const symetriqueAuDemiTour = (ponts: readonly string[]): boolean => {
+  const { w, h, cases } = grilleDesPonts(ponts);
+  const cles = new Set(cases.map((c) => `${c.x},${c.y},${c.z}`));
+  return cases.every((c) => cles.has(`${w - 1 - c.x},${h - 1 - c.y},${c.z}`));
+};
 
 describe('la galerie des décors', () => {
   it('montre chaque décor au cap S et au cap E, et marque ceux qui n’ont pas de dessin', () => {
@@ -74,7 +81,7 @@ describe('la galerie des décors', () => {
         expect(gabarit.coques, `${v.id} : le gabarit sans coque dessinée`).toEqual([]);
         expect(gabarit.cases.some((c) => c && c.z > 0 && c.hauteurM > 0 && c.piedM === 0), `${v.id} : ses ponts en blocs`).toBe(true);
       }
-      expect(auSud.cases.map((c) => c?.z ?? null), `${v.id} : un quart de tour du cap S au cap N`).not.toEqual(auNord.cases.map((c) => c?.z ?? null));
+      if (!symetriqueAuDemiTour(v.ponts![0])) expect(auSud.cases.map((c) => c?.z ?? null), `${v.id} : un demi-tour du cap S au cap N`).not.toEqual(auNord.cases.map((c) => c?.z ?? null));
     }
   });
 
