@@ -65,7 +65,7 @@ import type { DoctrineDeLaSelection } from '../../data/schemas/defs/doctrines';
 import type { Id } from '../../data/schemas/grammaire/ref';
 import { hasCondition, canTakeAction, isActionLocked, restrictingConditions, COND } from '../../engine/conditions';
 import { effectiveMovement } from '../../engine/encumbrance';
-import { cibleDeMeleeOuverte, isEngaged, meleeReachTiles, reachTiles } from '../../engine/engagement';
+import { cibleDeMeleeOuverte, isEngaged, isEngagedWith, meleeReachTiles, reachTiles } from '../../engine/engagement';
 import { isFlankOrRear } from './combatGeometry';
 import { facingToward, type Dir8 } from '../../geometry/dir8';
 import { groupMatch, groupesDe } from '../../engine/groups';
@@ -585,7 +585,8 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   // Les alliés posés et en action servent à la cohésion d'escouade.
   const squad = input.squad ?? [];
   // Vision réciproque : l'ennemi ne cible/poursuit que les héros qu'il PERÇOIT (LoS + lumière, comme le
-  // groupe). `perceived` absent = aucun gate (comportement historique / tests purs).
+  // groupe), et l'adversaire avec qui il est Engagé, perçu ou non (LDB 14 l.79 ; CRB 024 l.31). `perceived` absent =
+  // aucun gate (comportement historique / tests purs).
   const adversaires = adversairesDe(input);
   const combattants = combattantsDeLaDecision(input);
   // Géométrie de combat : la monture d'un cavalier porte portée, contact et empreinte. LDB 14 l.179
@@ -598,7 +599,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
     const p = pointVise(scene, enemy.pos!, h, los.clear);
     return input.perceived!.has(`${p.x},${p.y},${p.z ?? 0}`);
   };
-  const heroes = input.perceived ? adversaires.filter((h) => h.pos && percu(h)) : adversaires;
+  const heroes = input.perceived ? adversaires.filter((h) => h.pos && (percu(h) || isEngagedWith(enemy, h, input.catalogue))) : adversaires;
   // Gardes FORCÉES (psychologie/RAW, hors scoring) : la trace = action forcée, classement VIDE.
   const forced = (a: EnemyAction): EnemyAction => { if (AI_TRACE) _lastRanking = []; return a; };
   const meleeDeStructure = input.meleeDeStructure;

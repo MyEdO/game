@@ -1,6 +1,6 @@
 /**
- * Géométrie de combat : placement, empreintes/déplacement des combattants (LDB 15/85), flanc-dos et
- * vision dans l'obscurité. Fonctions PURES de l'état lu (engine + path/footprint/zones/scene) ;
+ * Géométrie de combat : placement, empreintes/déplacement des combattants (LDB 15/85) et flanc-dos.
+ * Fonctions PURES de l'état lu (engine + path/footprint/zones/scene) ;
  * les gestes qui écrivent la bataille vivent dans `combatPlacement.ts`.
  */
 import type { BattleState } from '../etat';
@@ -13,11 +13,8 @@ import { inBattleId } from './combatants';
 import { sizeGap } from '../../engine/size';
 import { requiredTerrains } from '../../engine/ops';
 import { isOutOfAction } from '../../engine/conditions';
-import { traitSeesInDark } from '../../engine/traits/dispatch';
 import { losBlockingTiles, barrierTilesFor } from './zones';
 import { chebyshev } from '../../engine/grid';
-import { effectiveTalents } from '../../engine/talentEffects';
-import { sceneIsDark } from './sceneRules';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
@@ -224,17 +221,6 @@ export function isFlankOrRear(targetFacing: Dir8, dirToAttacker: Dir8): boolean 
   const a = DIR8_RING.indexOf(targetFacing);
   const b = DIR8_RING.indexOf(dirToAttacker);
   return Math.min(Math.abs(a - b), 8 - Math.abs(a - b)) >= 2;
-}
-
-/** Voit dans l'obscurité : Trait Vision nocturne / Infravision (LDB 85) ou Talent Vision nocturne (LDB 10). */
-function seesInDark(c: Combatant): boolean {
-  return traitSeesInDark(c.traits) || effectiveTalents(c).some((t) => t.talentId === 'vision-nocturne');
-}
-
-/** La cible d'une attaque de `attaquant` est-elle dans l'obscurité pour lui : la scène est sombre (`sceneIsDark`) et il
- *  n'y voit pas (`seesInDark`). LDB 14 l.75, l.79 ; CRB 024 l.31 */
-export function cibleDansLeNoir(scene: Pick<Scene, 'ambiance'>, gameTime: number, attaquant: Combatant): boolean {
-  return sceneIsDark(scene, gameTime) && !seesInDark(attaquant);
 }
 
 /** Instantané de `annulerLeDeplacement` (R6/LOT 6, #199) : ce que capture le PREMIER segment de Mouvement (ou de

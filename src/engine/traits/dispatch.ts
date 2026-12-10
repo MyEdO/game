@@ -382,7 +382,8 @@ export function runMultiplier(traits: TraitList | undefined, cat: Catalogue = ca
   return 1;
 }
 
-/** Vision nocturne / Infravision : voit dans l'obscurité (annule la pénalité d'obscurité). */
+/** Voit dans l'obscurité comme en plein jour (Infravision) : toute case est en pleine lumière pour lui. LDB 85 l.191 ;
+ *  CRB 115 l.80-82 */
 export function traitSeesInDark(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   return (traits ?? []).some((t) => !!entreeDe('traits', t.id, cat)?.capabilities?.seesInDark);
 }

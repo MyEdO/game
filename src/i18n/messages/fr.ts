@@ -5744,6 +5744,7 @@ export const fr = {
   'codex.op.depenseDAvantage': "dépense {n} point(s) d'Avantage",
   'codex.op.depenseDAvantage.tout': 'perd tous ses Avantages',
   'codex.op.lumiere': 'émet de la lumière sur {n} m',
+  'codex.op.visionNocturne': 'voit clairement à {portee} m sous une lumière, et étend de {extension} m le rayon de toute lumière',
   'codex.op.ivresse': "échoue à résister à l'alcool",
   'codex.op.ivresse.effet': "échoue à résister à l'alcool ; tant qu'ivre : {ops}",
   'codex.op.nombreNarratif': '{text} : {n}',

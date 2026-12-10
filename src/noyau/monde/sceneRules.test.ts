@@ -9,7 +9,7 @@ const CAT = catalogueDeTest(LIVRE_DES_REGLES_DE_SCENE);
 const DAY = 12 * 60;   // midi (clair)
 const NIGHT = 23 * 60; // nuit (obscurité)
 
-describe('sceneIsDark — obscurité de la scène, par l’horloge (LDB 14 l.75, #T1c)', () => {
+describe('sceneIsDark — la nuit de la scène sans niveau de lumière posé, par l’horloge (#T1c)', () => {
   it('extérieur : obscur la nuit, pas le jour', () => {
     expect(sceneIsDark({ ambiance: 'exterieur' }, NIGHT)).toBe(true);
     expect(sceneIsDark({ ambiance: 'exterieur' }, DAY)).toBe(false);

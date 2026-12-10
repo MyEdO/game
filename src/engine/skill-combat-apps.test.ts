@@ -105,19 +105,19 @@ describe('Mode de défense « social » branché dans le moteur (LDB 09 l.287)',
     expect(defenseValue(defender(), 'social', undefined, 44, cat)).toBe(44);
     expect(defenseValue(defender(), 'social', undefined, undefined, cat)).toBe(0);
   });
-  it('defenseModifiers(social) : ni « Main secondaire », ni « Neige », ni « Maniement deux armes »', () => {
-    const neige: ModLine = { label: 'Neige', value: -10, famille: 'circonstance', ref: refDeRegle('neige-eau-terrain-difficile') };
-    const mods = defenseModifiers(defender(), 'social', [neige], defender().weapons[0], cat).mods;
+  it('defenseModifiers(social) : ni « Main secondaire », ni ligne de contexte de Parade ou d’Esquive, ni « Maniement deux armes »', () => {
+    const contexte: ModLine = { label: 'Esquive en neige épaisse, dans l’eau ou en terrain difficile', value: -30, famille: 'circonstance', ref: refDeRegle('neige-eau-terrain-difficile') };
+    const mods = defenseModifiers(defender(), 'social', { parade: [contexte], esquive: [contexte] }, defender().weapons[0], cat).mods;
     expect(ligneDe(mods, RULE_REF['combat-deux-armes'])).toBeUndefined();
     expect(ligneDe(mods, refDeRegle('main-secondaire'))).toBeUndefined();
-    expect(ligneDe(mods, neige.ref!)).toBeUndefined();
+    expect(ligneDe(mods, contexte.ref!)).toBeUndefined();
   });
   it('finishMelee(social) : le breakdown défenseur porte le libellé + la base de la Compétence', () => {
     const def = defender(); const atk = attacker();
     const sub = combatSubstitute(def, atk, 'defense', cat)!;
-    const dRoll = rollMeleeDefender(def, 'social', makeRNG(1), [], undefined, atk.weapons[0], { base: sub.value, label: 'Intimidation', skillId: 'intimidation' }, cat);
+    const dRoll = rollMeleeDefender(def, 'social', makeRNG(1), undefined, undefined, atk.weapons[0], { base: sub.value, label: 'Intimidation', skillId: 'intimidation' }, cat);
     const aRoll = { roll: 55, target: 40, success: verdictFixe(false), sl: drFixe(-1), isDouble: false };
-    const res = finishMelee(atk, def, atk.weapons[0], aRoll, dRoll, 'social', { rng: makeRNG(1595) }, undefined, [], [], undefined, undefined, false, { base: sub.value, label: 'Intimidation' }, undefined, undefined, cat);
+    const res = finishMelee(atk, def, atk.weapons[0], aRoll, dRoll, 'social', { rng: makeRNG(1595) }, undefined, [], undefined, undefined, undefined, false, { base: sub.value, label: 'Intimidation' }, undefined, undefined, cat);
     expect(res.defenderDetail?.mode).toBe('social');
     expect(res.defenderDetail?.label).toBe('Intimidation');
     expect(res.defenderDetail?.base).toBe(sub.value); // = F + Augmentations d'Intimidation

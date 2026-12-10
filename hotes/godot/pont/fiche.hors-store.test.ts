@@ -147,7 +147,7 @@ describe('la fiche d’un porteur par le pont', () => {
     expect(s.vue.zones['fiche.porteur'], 'son bouton pressé la ferme').toEqual([]);
   });
 
-  it('la fiche d’un adversaire : sans Points, ses Attaques, son Armure, ses Traits, la source de son profil', () => {
+  it('la fiche d’un adversaire : sans Points, ses Attaques, son Armure, ses Traits, ses Talents accordés, la source de son profil', () => {
     const s = suiteDe(appel('fiche', { fiche: { porteur: 'enemy-enc-dome-1' } }));
     const [orc] = s.vue.zones['fiche.porteur'];
     const rang = s.vue.zones['combat.ordre'].find((r): r is Entite => r.type === 'entite' && r.id.endsWith('/enemy-enc-dome-1'));
@@ -155,7 +155,8 @@ describe('la fiche d’un porteur par le pont', () => {
     expect(orc.elements.some((e) => e.id === 'bourse'), 'un adversaire n’a pas de bourse').toBe(false);
     expect(orc.elements.map((e) => e.id).filter((id) => ['espece', 'carriere', 'destin', 'chance', 'resilience', 'determination'].includes(id)), 'ni espèce, ni carrière, ni Points pour une créature').toEqual([]);
     expect(HEROS.some((h) => ficheDuHeros(s.vue, h).presse), 'aucun héros pressé').toBe(false);
-    expect(s.vue.zones['fiche.sections'].map((e) => e.nom), 'chaque section non vide, dans l’ordre du statbloc').toEqual(['Attaques', 'Armure', 'Traits']);
+    expect(s.vue.zones['fiche.sections'].map((e) => e.nom), 'chaque section non vide, dans l’ordre du statbloc').toEqual(['Attaques', 'Armure', 'Traits', 'Talents']);
+    expect(puces(s, 'talents').map((p) => p.libelle), 'le Trait Vision nocturne accorde le Talent homonyme (LDB 85 l.429)').toEqual(['Vision nocturne']);
     expect(armes(s).map((a) => [a.nom, ...(a.elements as Puce[]).map((p) => [p.libelle, p.valeur])]), 'une arme : la valeur de son Test, ses Dégâts résolus')
       .toEqual([['Arme', ['Test', '35'], ['Dégâts +8 (8)', null]]]);
     expect(puces(s, 'armure').map((p) => [p.libelle, p.valeur])[0], 'les PA de chaque localisation qui en porte').toEqual(['Tête', '3']);

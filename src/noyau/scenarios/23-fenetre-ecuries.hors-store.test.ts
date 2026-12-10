@@ -57,7 +57,7 @@ describe('Scénario « La fenêtre sur les écuries »', () => {
     expect(porteMasquee(scene, porte())).toBe(true);
     const bureau = roomFocusAt(scene, { x: 2, y: 2, z: 1 })!;
     expect(bureau.id).toBe('bureau');
-    expect(portesDeLaPiece(scene, bureau)).toEqual([porte()]);
+    expect(portesDeLaPiece(scene, bureau).map((p) => p.seg)).toEqual([porte()]);
   });
 
   it('la cachette ne la vise pas (face non découvrable)', () => {
@@ -156,7 +156,7 @@ describe('Scénario « La fenêtre sur les écuries » — l’homme de main se 
 
 describe('Scénario « La fenêtre sur les écuries » — la vue d’un étage à l’autre s’arrête aux murs (#5864)', () => {
   const scene = scenario.construire(idsDeTest, CAT).scene;
-  const vues = (x: number, y: number, z: number) => computeVisible(scene, [{ pos: { x, y }, z, radiusTiles: 30, darkTiles: 0 }], { at: () => 1 }, [], undefined, CAT);
+  const vues = (x: number, y: number, z: number) => computeVisible(scene, [{ pos: { x, y }, z, radiusTiles: 30, darkTiles: 0 }], { at: () => 1, ambient: 1 }, [], undefined, CAT);
   const cachette = ['4,1,1', '5,1,1', '4,2,1', '5,2,1', '4,3,1', '5,3,1'];
 
   it('de la cour, la cachette close de murs reste cachée ; le couloir se voit par la croisée', () => {

@@ -23,7 +23,7 @@ import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { gestesDExploration } from './gestesDExploration';
 import { ACTION_RAMASSER, estUtilisable } from './monde/usable';
 import { DESIGNATIONS } from './designations';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { refusDePoser } from './objetsAuSol';
 import { t } from '../i18n';
@@ -76,7 +76,7 @@ describe('poser un objet au sol et le ramasser', () => {
   it('la pose, la désignation et le ramassage nomment le même objet sous le catalogue du jeu', () => {
     const { a, sac } = partie();
     const entree = entreeDe('trappings', sac.trappingId, banc.getState().catalogue)!;
-    const sous = (label: string) => catalogueDeTest({ 'trappings.json': [{ ...entree, label }] });
+    const sous = (label: string) => catalogueDeTest({ 'reglesOptionnelles.json': REGLES_DES_FLUX, 'trappings.json': [{ ...entree, label }] });
     const labelDeLaPose = 'Besace des roseaux';
     banc.setState({ catalogue: sous(labelDeLaPose) });
     banc.getState().poserLObjet(sac.uid);

@@ -5,10 +5,11 @@ import type { TestScenario } from './_shared';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
- * « Mêlée dans le noir » (#4028) : deux héros sans Vision nocturne ni lampe, au contact de deux gobelins (Vision
- * nocturne) dans une scène en ténèbres. Le groupe ne voit que ses propres cases ; les gobelins se ciblent par leur case
- * et frappent sans être vus (`docs/raw/4e/combat.md`, « Combat rapproché dans le noir »). Prose de FIXTURE
- * (test-scenario dev, pas du contenu de campagne livré).
+ * « Mêlée dans le noir » (#4028) : deux héros sans Vision nocturne ni lampe, au contact de deux gobelins dans une scène
+ * en ténèbres, sans aucune lumière. Les deux camps sont au noir : la Vision nocturne des gobelins demande au moins une
+ * faible lumière (LDB 11 l.176 ; CRB 021 l.432), et ils ne voient rien. Le groupe ne voit que ses propres cases et vise
+ * les gobelins par leur case ; un gobelin frappe l'adversaire avec qui il est Engagé. Chaque attaque porte la rangée du
+ * noir (LDB 14 l.79 ; CRB 024 l.31). Prose de FIXTURE (test-scenario dev, pas du contenu de campagne livré).
  */
 const construireScene = (cat: Catalogue): Scene => buildScene({
   id: 'test-melee-dans-le-noir',

@@ -45,7 +45,7 @@ export const LIVRE_DES_ASSISES = {
 
 export const LIVRE_D_INTERACTION = {
   ...LIVRE_DES_ASSISES,
-  'reglesOptionnelles.json': [{
+  'reglesOptionnelles.json': [...LIVRE_DES_ASSISES['reglesOptionnelles.json'], {
     id: 'conserver-les-apparences', type: 'reglesOptionnelles', label: 'Conserver les apparences',
     ref: 'LDB 08 l.93-101', group: 'Social', kind: 'flag', default: false,
   }],

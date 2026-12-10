@@ -1,6 +1,6 @@
 import type { PropData } from '../../data/schemas/props.types';
 import type { EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
-import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DES_FLUX, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { EntreeVivante } from '../../data/schemas/datasets';
 
 type TerrainDeTest = EntreeVivante<EntreeDuDataset<'terrains'>>;
@@ -20,6 +20,7 @@ export function terrainDeTest(id: string, champs: Partial<TerrainDeTest> = {}): 
 }
 
 export const LIVRE_DE_SCENE = {
+  'reglesOptionnelles.json': REGLES_DES_FLUX,
   'semences-de-scene.json': {
     id: 'semences-de-scene',
     type: 'semences-de-scene',
