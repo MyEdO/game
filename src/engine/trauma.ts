@@ -1010,10 +1010,9 @@ export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   // `label` : une mutation MAISON (hors `mutations.json`) n'a pas de fiche — elle se nomme par son
   // libellé propre plutôt que par son id brut (arbitrage hors-catalogue, cf. `passivePartLine`).
   for (const m of c.mutations ?? []) for (const op of m.passive ?? []) out.push({ op, kind: 'intrinseque', src: { category: 'mutations', id: m.id }, label: m.label });
-  // Qualités d'objet équipées (LDB 60), producteurs sans cycle (wearPenalty est une feuille) : objet Laid →
-  // −Soc aux Tests sociaux (testMod char-qualifié) ; port d'armure → −N% par compétence (skillMod, intrinsèque).
-  out.push(...wornSocialMods(c)); // une entrée PAR qualité émettrice (`src` = la qualité : « −10 Laid »)
-  out.push(...qualityWearMods(c));
+  // LDB 60 l.22, l.54, l.58 ; LDB 63 l.12, l.92
+  out.push(...wornSocialMods(c, cat));
+  out.push(...qualityWearMods(c, cat));
   // Objets PORTÉS (equipped) ou TENUS (arme du loadout actif `c.weapons`) : leur `passive: OpPassive[]`
   // (skillMod des Bésicles…) émis kind 'intrinseque' — comme les mutations. Les objets RANGÉS (inside) ne
   // comptent pas (ni equipped ni tenus). Lu par `passiveSkillSum` → `testValue`.
