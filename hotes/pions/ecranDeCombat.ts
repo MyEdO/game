@@ -94,6 +94,36 @@ function poserLaFigurine(el: HTMLElement, c: CombattantProjete, parLeMonde: bool
   sourcesDesFigurines.set(el, dessin);
 }
 
+/** Le sol posé `sol` (`Plateau.svg`) devenu le dessin `svg` d'un plateau redessiné, sans reposer ce qui n'a pas changé :
+ *  ses attributs repris, puis les enfants de ses définitions et ceux de son corps réconciliés (`reconcilier`). Le
+ *  navigateur ne recalcule et ne repeint que les nœuds changés, quand le terrain que le groupe connaît change d'un pas à
+ *  l'autre. */
+function reposerLeSol(sol: SVGSVGElement, svg: string): void {
+  const modele = document.createElement('template');
+  modele.innerHTML = svg;
+  const neuf = modele.content.firstElementChild as SVGSVGElement;
+  for (const { name } of [...sol.attributes]) if (!neuf.hasAttribute(name)) sol.removeAttribute(name);
+  for (const { name, value } of [...neuf.attributes]) if (sol.getAttribute(name) !== value) sol.setAttribute(name, value);
+  const [defs, defsNeuves] = [sol, neuf].map((s) => s.querySelector(':scope > defs')!);
+  reconcilier(defs, [...defsNeuves.children]);
+  reconcilier(sol, [defs, ...[...neuf.children].filter((e) => e !== defsNeuves)]);
+}
+
+/** Les enfants de `parent` devenus `neufs`, dans leur ordre : chaque neuf garde à sa place l'enfant posé de même balisage
+ *  (`outerHTML`), sinon entre ; l'enfant posé qui n'en garde aucun sort. Un neuf déjà enfant de `parent` y reste. */
+function reconcilier(parent: Element, neufs: readonly Element[]): void {
+  const deja = new Set(neufs);
+  const poses = new Map<string, Element[]>();
+  for (const e of parent.children) if (!deja.has(e)) (poses.get(e.outerHTML) ?? poses.set(e.outerHTML, []).get(e.outerHTML)!).push(e);
+  const gardes = neufs.map((n) => (n.parentElement === parent ? n : poses.get(n.outerHTML)?.shift() ?? n));
+  for (const restes of poses.values()) for (const e of restes) e.remove();
+  let curseur = parent.firstElementChild;
+  for (const e of gardes) {
+    if (e === curseur) curseur = curseur.nextElementSibling;
+    else parent.insertBefore(e, curseur);
+  }
+}
+
 /** Chaque navire du plateau `apres` du conteneur `conteneur` que le plateau `avant` dessinait ailleurs au même dessin
  *  (`TerrainEnVue.coques`, son `centre`) : chacun de ses éléments (`data-navire`) reposé d'un coup à son ancienne
  *  place, puis glissé à la nouvelle (`.glisse`, `pions.css`), comme les pions ; un navire qui a viré change de dessin et
@@ -133,8 +163,8 @@ export function poserLePas(conteneur: HTMLElement, pas: Pas): Plateau {
     const avant = plateau;
     plateau = dessinerLePlateau(pas.terrain);
     dessines.set(conteneur, plateau);
-    const sol = conteneur.querySelector(':scope > .plateau-sol');
-    if (sol) sol.outerHTML = plateau.svg;
+    const sol = conteneur.querySelector<SVGSVGElement>(':scope > svg.plateau-sol');
+    if (sol) reposerLeSol(sol, plateau.svg);
     else conteneur.innerHTML = `${plateau.svg}<div class="pions"></div>`;
     if (avant) glisserLesNavires(conteneur, avant, plateau);
   }
@@ -458,6 +488,7 @@ function jouerDansLaPartie(coup: () => CoupJoue | null) {
   }
   v.close = v.clore(v.partie.partie.etat());
   retirerLaMain($('.plateau'), $('.main'));
+  ajusterLeRecit();
   $('.cadence').innerHTML = dessinerLaCadence(v.dessins);
   const p = r.pas[r.i];
   if (p && (p.journal.length > r.vus.journal || p.coups.length > r.vus.coups || p.effets.length > r.vus.effets)) poserDeLaFile();
@@ -913,9 +944,13 @@ const HAUTEUR_DU_RECIT = 720;
 /** Le récit de la fin du combat (`GABARITS.recit`) est-il posé sur l'écran de combat ouvert ? */
 const recitPose = (): boolean => !!enCours?.scene.querySelector('.combat-ecran .ecran-plein');
 
-/** Pose à l'écran la scène du récit de la fin du combat, s'il est posé (`ajusterLaScene`). */
+/** Dit sur l'écran de combat ouvert si le récit de la fin du combat y est posé, par la classe `recit-pose` de
+ *  `.combat-ecran` que lit `pions.css` (un `:has()` y ferait recalculer le style du plateau entier à chaque pas), et pose
+ *  alors à l'écran la scène du récit (`ajusterLaScene`). */
 function ajusterLeRecit() {
-  if (recitPose()) ajusterLaScene(HAUTEUR_DU_RECIT);
+  const pose = recitPose();
+  $('.combat-ecran').classList.toggle('recit-pose', pose);
+  if (pose) ajusterLaScene(HAUTEUR_DU_RECIT);
 }
 
 /** Les dessins du récit d'une issue figée : ceux de la page, sans partie dont tirer un portrait, que le récit d'une issue

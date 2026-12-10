@@ -59,6 +59,24 @@ describe('le combat de « La salle et le réduit » posé pas à pas sur le plat
     }
   });
 
+  it('un terrain neuf repose le sol sans reposer ce qui n’a pas changé : le sol posé est le dessin du terrain neuf, et chaque nœud inchangé reste le même', () => {
+    const pas = issue.pas[0];
+    const k = pas.terrain.cases.findIndex((c) => c?.vue === 2);
+    const neuf = { ...pas.terrain, cases: pas.terrain.cases.map((c, i) => (i === k ? { ...c!, vue: 1 as const } : c)) };
+    const racine = document.createElement('div');
+    poserLePas(racine, pas);
+    const sol = racine.querySelector('svg.plateau-sol')!;
+    const avant = new Set(sol.querySelectorAll('*'));
+    poserLePas(racine, { ...pas, terrain: neuf });
+    const temoin = document.createElement('div');
+    poserLePas(temoin, { ...pas, terrain: neuf });
+    expect(racine.querySelector('svg.plateau-sol'), 'le même sol').toBe(sol);
+    expect(sol.outerHTML, 'le dessin du terrain neuf').toBe(temoin.querySelector('svg.plateau-sol')!.outerHTML);
+    const apres = [...sol.querySelectorAll('*')];
+    expect(apres.filter((e) => !avant.has(e)).length, 'quelques nœuds neufs').toBeGreaterThan(0);
+    expect(apres.filter((e) => avant.has(e)).length / apres.length, 'presque tous gardés').toBeGreaterThan(0.9);
+  });
+
   it('chaque figure pose toute la palette et ses ombres, à sa couleur ou `initial`, pour qu’aucune variable de la page n’y entre (#6433)', () => {
     poserLePas(conteneur, issue.pas[0]);
     const figures = [...conteneur.querySelectorAll<SVGGElement>('.pion .corps > g')];
@@ -431,6 +449,7 @@ describe('l’écran de combat tient tous ses minuteurs et les annule ensemble (
     expect([recit.querySelector('[data-piece="issue"] .banniere')!.textContent === t(cle), recit.querySelector('[data-place="issue/suite"]')?.textContent ?? '', !!recit.querySelector('#jet')],
       'la bannière, la suite, aucune fenêtre du bas').toEqual([true, suite, false]);
     expect(recit.querySelector('.scene-fixe')!.getAttribute('style'), 'la scène du récit posée à l’écran').toMatch(/scale\(/);
+    expect(ecran.querySelector('.combat-ecran')!.classList.contains('recit-pose'), 'l’écran dit le récit posé (`pions.css`)').toBe(true);
     const geste = recit.querySelector<HTMLElement>(GESTE_DU_RECIT)!;
     expect([JSON.parse(geste.dataset.jeu!), document.activeElement === geste], 'le geste en focus, qui finit le combat').toEqual([{ finDuCombat: true }, true]);
     cliquer(geste);
