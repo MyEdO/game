@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { texteDe } from '../engine/journal.testkit';
 import { nomDe } from '../engine/nom';
@@ -250,8 +250,8 @@ it('compose et confirme l’activité locale de l’interlude sous le catalogue 
     source: { book: 'livre-de-base', page: 195 },
   };
   const autre = { ...activite, label: 'Activité du second livre', endeavours: 2 };
-  const a = catalogueDeTest({ 'activities.json': [activite] });
-  const b = catalogueDeTest({ 'activities.json': [autre] });
+  const a = catalogueDeTest({ 'activities.json': [activite], 'reglesOptionnelles.json': REGLES_DES_FLUX });
+  const b = catalogueDeTest({ 'activities.json': [autre], 'reglesOptionnelles.json': REGLES_DES_FLUX });
   const heros = combattantDeTest({ id: 'heros-de-l-interlude', kind: 'heros' });
   const interlude: NonNullable<Jeu['interlude']> = {
     weeks: 2, phase: 'activities', perHero: { [heros.id]: { left: 2, granted: 2, revenueBrass: 0 } },
