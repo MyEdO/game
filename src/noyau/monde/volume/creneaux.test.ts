@@ -6,16 +6,26 @@ import { couronnesDesParcours, cretesDesFacades, type AreteCouronnee } from './c
 import type { Face } from './types';
 import { wallMatterM } from './montants';
 import { gpToWorld, polyNormal } from './worldTris';
-import { catalogueDeTest, livreDe } from '../../../data/schemas/catalogue/catalogueDeTest.testkit';
-import { catalogueDuBanc } from '../../banc.testkit';
+import { catalogueDeTest } from '../../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { LIVRE_DE_SCENE } from '../sceneCatalogue.testkit';
 import { scenePlanDefects } from '../../planDefects';
 
-const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
+const CAT = catalogueDeTest({
+  ...LIVRE_DE_SCENE,
+  'structureAppearance.json': [{
+    id: 'courtine-de-la-suite', type: 'structureAppearance', label: 'Courtine du test',
+    kit: 'moellons', face: '#887766', post: '#665544',
+    parapet: {
+      heightLevelFrac: 0.3, epaisseurM: 0.42, merlonM: 1.2, creneauM: 0.8,
+      merlonHeightPx: 20, cordonM: 0.15, cordonSaillieM: 0.08, arasePx: 3,
+    },
+  }],
+});
 /** Une apparence à couronne, un terrain à bloc plein, un sol bâti sans bloc et le terrain de l'absence du catalogue. */
-const APPARENCE = CAT['structureAppearance.json'].find((a) => a.parapet)!;
-const MUR = CAT['terrains.json'].find((t) => t.solidHeightM !== undefined)!.id;
-const PLANCHER = CAT['terrains.json'].find((t) => t.built && t.walkable && t.solidHeightM === undefined)!.id;
-const VIDE = CAT['terrains.json'].find((t) => t.absence)!.id;
+const [APPARENCE] = CAT['structureAppearance.json'];
+const MUR = 'mur';
+const PLANCHER = 'plancher';
+const VIDE = 'vide';
 
 /** Une scène de 4 × 3 cases : sa couche du sol, puis chaque couche de `hautes`, toutes vides hors des cases dites, à
  *  la case `i` le terrain et la hauteur que leur donne `cases` ; et un corps d'architecture dont une façade de
