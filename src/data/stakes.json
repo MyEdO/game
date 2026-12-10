@@ -2667,6 +2667,7 @@
     "cascade": "combat",
     "template": "Test de l’Activité de préparation. Réussi : l’armée gagne l’avantage que l’Activité promet avant la bataille. Un Test combiné ne réussit que sur ses deux Compétences.",
     "form": "descripteur",
+    "entryCategory": "activities",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 84,
@@ -2680,6 +2681,7 @@
     "cascade": "combat",
     "template": "Test de la Scène, tenté par les Personnages postés : le plus fort jette, les autres soutiennent. Son issue change la Puissance des armées ; chaque participant a agi ce Round.",
     "form": "descripteur",
+    "entryCategory": "activities",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 85,
@@ -2693,6 +2695,7 @@
     "cascade": "combat",
     "template": "Test opposé contre l’armée ennemie. Le DR net de l’ennemi s’ajoute au Point de rupture ; tant que la position tient, l’ennemi perd 2 de Puissance et la Scène revient au Round suivant.",
     "form": "descripteur",
+    "entryCategory": "activities",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 86,
@@ -2706,6 +2709,7 @@
     "cascade": "combat",
     "template": "Test de Résistance entre deux Rounds de bataille. Réussi : vous guérissez autant de Blessures que le DR plus votre Bonus d’Endurance.",
     "form": "descripteur",
+    "entryCategory": "activities",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 85,
