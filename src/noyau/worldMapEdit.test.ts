@@ -4,7 +4,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { catalogueDuBanc } from './banc.testkit';
+import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
+import { LIVRE_DES_SERVICES_DE_CARTE } from './worldMapCatalogue.testkit';
 import { emptyScene, type Scene } from './monde/scene';
 import {
   couchagesDeLAubergeDeScene,
@@ -25,7 +26,10 @@ const lieu = (id: string, x: number, y = 50): MapPlace => ({ id: lieuDeTest(id),
 const route = (id: string, a: string, b: string, plus: Partial<MapRoute> = {}): MapRoute => ({ id, a: { id: a }, b: { id: b }, km: 5, modes: ['pied'], ...plus }) as MapRoute;
 const carte = (places: MapPlace[] = [], routes: MapRoute[] = []): WorldMap => ({ id: 'm', label: 'Carte', places, routes });
 
-const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
+const CAT = catalogueDeTest({
+  ...LIVRE_DES_SERVICES_DE_CARTE,
+  'semences-de-scene.json': LIVRE_DE_SCENE['semences-de-scene.json'],
+});
 
 describe('ajouterLieu', () => {
   it('pose le libellé de la semence et la première scène du projet', () => {
@@ -211,7 +215,7 @@ describe('couchages d’auberge d’un établissement (#4277)', () => {
 
   it('l’asile vend en plus une chambre du livre, sans prix ni risque propres, ses couchages déclarées et sa qualité gardées', () => {
     const patch = couchageAjoute(avec(asile, auberge), 'asile', 'chambre', CAT);
-    expect(patch?.services?.[0].rest).toEqual({ quality: 'pietre', couchages: [...ASILE, { id: 'chambre', source: { book: 'livre-de-base', page: 302 } }] });
+    expect(patch?.services?.[0].rest).toEqual({ quality: 'pietre', couchages: [...ASILE, { id: 'chambre', source: { book: 'registre-du-bourg', page: 12 } }] });
     expect(patch?.services?.[1], 'l’autre établissement inchangé').toBe(auberge);
   });
 

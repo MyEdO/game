@@ -30,17 +30,55 @@ import { validateScene } from './validateScene';
 import { emptyScene, type Scene } from './monde/scene';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { catalogueDuBanc } from './banc.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE, avecLaPosition } from './compagnies';
 import { etatInitialDuJeu } from './etat';
 import type { IdDeRegion } from '../lib/idDeLieu';
-import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import { etablissementDeTest, lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
+import { LIVRE_DE_SCENE, terrainDeTest } from './monde/sceneCatalogue.testkit';
+import { LIVRE_DES_SERVICES_DE_CARTE } from './worldMapCatalogue.testkit';
 
-const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
+const SOURCE = { book: 'carnet-de-la-cote', page: 7 };
+const VIDE = catalogueDeTest({});
+const PLAQUE = idDeFixtureSousCatalogue('cargo', 'commerce-du-large', 'mer', VIDE);
+const POISSON = idDeFixtureSousCatalogue('cargo', 'poisson-fume-du-large', 'mer', VIDE);
+const SEL = idDeFixtureSousCatalogue('cargo', 'sel-du-large', 'mer', VIDE);
+const CIDRE = idDeFixtureSousCatalogue('cargo', 'cidre-du-bourg', 'terre', VIDE);
+const PORT_DE_LA_DUNE = {
+  id: 'port-de-la-dune', type: 'naval-ports', label: 'Port de la Dune', source: SOURCE,
+  region: 'Côte du Banc', taille: 5, richesse: 3, production: [PLAQUE, POISSON], demande: { [SEL]: 2 },
+} satisfies NonNullable<LivreDeTest['naval-ports.json']>[number];
+const PORT_DU_CLOCHER = {
+  id: 'port-du-clocher', type: 'naval-ports', label: 'Port du Clocher', source: SOURCE,
+  region: 'Côte du Banc', taille: 2, richesse: 1, signal: 'clocher',
+} satisfies NonNullable<LivreDeTest['naval-ports.json']>[number];
+const COCHE = 'coche-du-bourg';
+const BARQUE = {
+  id: 'barque-du-canal', type: 'vehicles', label: 'Barque du Canal', source: SOURCE,
+  hull: { char: { endurance: 2, B: 3 }, bodyShape: 'vehicule', propulsion: 'fluvial' },
+} satisfies NonNullable<LivreDeTest['vehicles.json']>[number];
+
+const CAT = catalogueDeTest({
+  ...LIVRE_DES_SERVICES_DE_CARTE,
+  'semences-de-scene.json': LIVRE_DE_SCENE['semences-de-scene.json'],
+  'terrains.json': [...LIVRE_DE_SCENE['terrains.json'], terrainDeTest('sable')],
+  'materials.json': LIVRE_DE_SCENE['materials.json'],
+  'naval-ports.json': [PORT_DE_LA_DUNE, PORT_DU_CLOCHER],
+  'vehicles.json': [
+    BARQUE,
+    {
+      id: COCHE, type: 'vehicles', label: 'Coche du Bourg', source: SOURCE,
+      travel: { movement: 6, classes: [{ id: 'interieur', label: 'Intérieur', brassPerKm: 3 }] },
+    },
+  ],
+  'cargoes.json': [
+    { id: PLAQUE, type: 'cargoes', label: 'Commerce du large', source: SOURCE, voie: 'mer', echangeable: false, tradeHub: true },
+    { id: POISSON, type: 'cargoes', label: 'Poisson fumé du large', source: SOURCE, voie: 'mer', price: { dice: { n: 1, sides: 6 } } },
+    { id: SEL, type: 'cargoes', label: 'Sel du large', source: SOURCE, voie: 'mer', price: { dice: { n: 1, sides: 8 } } },
+    { id: CIDRE, type: 'cargoes', label: 'Cidre du bourg', source: SOURCE, voie: 'terre', price: { dice: { n: 1, sides: 4 } } },
+  ],
+});
 const navalPorts = collectionDuCatalogue('navalPorts', CAT);
-const lieuxServices = CAT['lieux-services.json'];
 
 const scene = (id: string): Scene => ({ ...emptyScene('scene-test', 3, 3, CAT), id, label: id });
 
@@ -61,12 +99,12 @@ const trajet = (route: Record<string, unknown>) => projet([scene('s1'), scene('s
 });
 
 describe('parseProject — modes et tarifs du trajet', () => {
-  const modes = ['pied', 'monture', 'mer', 'barque-fluviale', 'diligence'];
+  const modes = ['pied', 'monture', 'mer', BARQUE.id, COCHE];
   const provenance = { maison: 'Valeur de test' };
 
   it('admet les modes réservés et les véhicules du catalogue avec des records partiels', () => {
-    const speed = { pied: 4, 'barque-fluviale': 7 };
-    const billets = { diligence: { prix: { interieur: 4 }, ...provenance } };
+    const speed = { pied: 4, [BARQUE.id]: 7 };
+    const billets = { [COCHE]: { prix: { interieur: 4 }, ...provenance } };
     const projet = trajet({ modes, speed, provenances: { speed: provenance }, billets });
     expect(parseProject(projet, CAT).worldMap!.routes[0]).toMatchObject({ modes, speed, billets });
     expect(parseProject(trajet({ modes, speed: {}, billets: {} }), CAT).worldMap!.routes[0]).toMatchObject({ speed: {}, billets: {} });
@@ -83,14 +121,14 @@ describe('parseProject — modes et tarifs du trajet', () => {
   it('refuse un billet sur une réserve ou un véhicule sans passage et un prix de classe inconnue', () => {
     const billet = { prix: { interieur: 4 }, ...provenance };
     expect(() => parseProject(trajet({ modes, billets: { mer: billet } }), CAT)).toThrow(/« mer »/);
-    expect(() => parseProject(trajet({ modes, billets: { 'barque-fluviale': billet } }), CAT)).toThrow(/pas un véhicule à passage payant/);
-    expect(() => parseProject(trajet({ modes, billets: { diligence: { ...billet, prix: { cabine: 4 } } } }), CAT)).toThrow(/classe « cabine » inconnue/);
+    expect(() => parseProject(trajet({ modes, billets: { [BARQUE.id]: billet } }), CAT)).toThrow(/pas un véhicule à passage payant/);
+    expect(() => parseProject(trajet({ modes, billets: { [COCHE]: { ...billet, prix: { cabine: 4 } } } }), CAT)).toThrow(/classe « cabine » inconnue/);
   });
 
   it('distingue une absence de clé d’une valeur explicitement undefined avant la sérialisation', () => {
     expect(() => parseProject(trajet({ modes, speed: { pied: undefined } }), CAT)).toThrow();
-    expect(() => parseProject(trajet({ modes, billets: { diligence: undefined } }), CAT)).toThrow();
-    expect(() => parseProject(trajet({ modes, billets: { diligence: { prix: { interieur: undefined }, ...provenance } } }), CAT)).toThrow();
+    expect(() => parseProject(trajet({ modes, billets: { [COCHE]: undefined } }), CAT)).toThrow();
+    expect(() => parseProject(trajet({ modes, billets: { [COCHE]: { prix: { interieur: undefined }, ...provenance } } }), CAT)).toThrow();
   });
 
   it('exige un libellé de transition, y compris pour un POI qui porte la valeur undefined', () => {
@@ -185,30 +223,30 @@ describe('parseProject — validation du format projet', () => {
     // Un Lieu-port complet : taille/richesse/production/surplus/demande/cosmopolite/signal — édité
     // par la section « Port » de WorldMapEditor, préservé tel quel par le round-trip du projet.
     const port = {
-      taille: 4, richesse: 5, production: ['commerce-mer', 'produits-de-luxe-mer'],
-      surplus: { 'produits-de-luxe-mer': 1 }, demande: { cereales: 2 }, cosmopolite: true, signal: 'phare',
+      taille: 4, richesse: 5, production: [PLAQUE, POISSON],
+      surplus: { [POISSON]: 1 }, demande: { [SEL]: 2 }, cosmopolite: true, signal: 'phare',
     };
-    const mapWithPort = { id: 'm', label: 'Côte', places: [{ id: 'l1', label: 'Marienburg', pos: { x: 50, y: 50 }, scene: { id: 's1' }, port }], routes: [] };
+    const mapWithPort = { id: 'm', label: 'Côte', places: [{ id: 'l1', label: 'Havre du Large', pos: { x: 50, y: 50 }, scene: { id: 's1' }, port }], routes: [] };
     const doc = projet([scene('s1')], { worldMap: mapWithPort as never });
     const round = parseProject(JSON.parse(JSON.stringify(doc)), CAT);
     expect(round.worldMap!.places[0].port).toEqual(port);
   });
 
   it('#217 : MapPlace.port.ref seul → résolu aux valeurs du catalogue naval-ports.json au chargement', () => {
-    const mapWithRef = { id: 'm', label: 'Côte', places: [{ id: 'l1', label: 'Salzenmund', pos: { x: 50, y: 50 }, scene: { id: 's1' }, port: { ref: 'salzenmund' } }], routes: [] };
+    const mapWithRef = { id: 'm', label: 'Côte', places: [{ id: 'l1', label: PORT_DE_LA_DUNE.label, pos: { x: 50, y: 50 }, scene: { id: 's1' }, port: { ref: PORT_DE_LA_DUNE.id } }], routes: [] };
     const doc = projet([scene('s1')], { worldMap: mapWithRef as never });
     const round = parseProject(JSON.parse(JSON.stringify(doc)), CAT);
     const port = round.worldMap!.places[0].port!;
-    expect(port.taille).toBe(4);
-    expect(port.richesse).toBe(4);
-    expect(port.ref).toBe('salzenmund');
+    expect(port.taille).toBe(5);
+    expect(port.richesse).toBe(3);
+    expect(port.ref).toBe(PORT_DE_LA_DUNE.id);
     const depot = projetVersDepot(round, CAT);
-    expect(depot.worldMap!.places[0].port).toEqual({ ref: 'salzenmund' });
+    expect(depot.worldMap!.places[0].port).toEqual({ ref: PORT_DE_LA_DUNE.id });
     expect(parseProject(depot, CAT).worldMap!.places[0].port).toEqual(port);
   });
 
   it('le même projet hérite du port et du sol de son catalogue, puis se réécrit sans recopier ses défauts', () => {
-    const port = { ...navalPorts[0], id: 'port-du-livre-prive', production: [], surplus: undefined, demande: undefined };
+    const port = { ...PORT_DE_LA_DUNE, id: 'port-du-livre-prive' };
     const catalogue = (taille: number, terrain: 'terre' | 'sable') => catalogueDeTest({
       ...livreDe(CAT),
       'naval-ports.json': [{ ...port, taille }],
@@ -233,16 +271,16 @@ describe('parseProject — validation du format projet', () => {
   });
 
   it('#217 : MapPlace.port.ref + surcharge locale → la surcharge gagne sur le catalogue', () => {
-    const mapWithOverride = { id: 'm', label: 'Côte', places: [{ id: 'l1', label: 'Salzenmund', pos: { x: 50, y: 50 }, scene: { id: 's1' }, port: { ref: 'salzenmund', taille: 1 } }], routes: [] };
+    const mapWithOverride = { id: 'm', label: 'Côte', places: [{ id: 'l1', label: PORT_DE_LA_DUNE.label, pos: { x: 50, y: 50 }, scene: { id: 's1' }, port: { ref: PORT_DE_LA_DUNE.id, taille: 1 } }], routes: [] };
     const doc = projet([scene('s1')], { worldMap: mapWithOverride as never });
     const round = parseProject(JSON.parse(JSON.stringify(doc)), CAT);
     const port = round.worldMap!.places[0].port!;
     expect(port.taille).toBe(1); // surcharge locale
-    expect(port.richesse).toBe(4); // hérité du catalogue
+    expect(port.richesse).toBe(3); // hérité du catalogue
   });
 
   it('#217 : MapPlace.port SANS ref → comportement inchangé (aucune résolution)', () => {
-    const port = { taille: 2, richesse: 2, production: ['sel'] };
+    const port = { taille: 2, richesse: 2, production: [SEL] };
     const mapNoRef = { id: 'm', label: 'Côte', places: [{ id: 'l1', label: 'Port maison', pos: { x: 50, y: 50 }, scene: { id: 's1' }, port }], routes: [] };
     const doc = projet([scene('s1')], { worldMap: mapNoRef as never });
     const round = parseProject(JSON.parse(JSON.stringify(doc)), CAT);
@@ -262,16 +300,16 @@ describe('parseProject — validation du format projet', () => {
 
   it('#217 : resolvePortRef({ ref }) SPARSE (picker) — le catalogue l\'emporte sur le port neuf de l\'éditeur', () => {
     // Verrou anti-régression : le port neuf de l'éditeur (`portNeuf`, taille:2, richesse:2) ne doit JAMAIS écraser le catalogue.
-    const resolved = resolvePortRef({ ref: 'salzenmund' }, CAT);
-    expect(resolved!.taille).toBe(4); // Salzenmund, MDG 15 l.452 — pas le défaut d'auteur (2)
-    expect(resolved!.richesse).toBe(4);
+    const resolved = resolvePortRef({ ref: PORT_DE_LA_DUNE.id }, CAT);
+    expect(resolved!.taille).toBe(5);
+    expect(resolved!.richesse).toBe(3);
   });
 
-  it('#4357 : le signal du port vient du catalogue (Bilbali, clocher — MDG 13 l.351), une surcharge locale l\'emporte', () => {
-    expect(resolvePortRef({ ref: 'bilbali' }, CAT)!.signal).toBe('clocher');
-    expect(resolvePortRef({ ref: 'salzenmund', signal: 'phare' }, CAT)!.signal).toBe('phare');
-    expect(portVersDepot(resolvePortRef({ ref: 'salzenmund', signal: 'phare' }, CAT), CAT)).toEqual({ ref: 'salzenmund', signal: 'phare' });
-    expect(portVersDepot(resolvePortRef({ ref: 'bilbali', signal: 'clocher' }, CAT), CAT)).toEqual({ ref: 'bilbali' });
+  it('#4357 : le signal du port vient du catalogue, une surcharge locale l\'emporte', () => {
+    expect(resolvePortRef({ ref: PORT_DU_CLOCHER.id }, CAT)!.signal).toBe('clocher');
+    expect(resolvePortRef({ ref: PORT_DE_LA_DUNE.id, signal: 'phare' }, CAT)!.signal).toBe('phare');
+    expect(portVersDepot(resolvePortRef({ ref: PORT_DE_LA_DUNE.id, signal: 'phare' }, CAT), CAT)).toEqual({ ref: PORT_DE_LA_DUNE.id, signal: 'phare' });
+    expect(portVersDepot(resolvePortRef({ ref: PORT_DU_CLOCHER.id, signal: 'clocher' }, CAT), CAT)).toEqual({ ref: PORT_DU_CLOCHER.id });
   });
 });
 
@@ -311,8 +349,8 @@ describe('placeServices — vocabulaire unique des services de lieu (#343)', () 
     ({ id: lieuDeTest('l1'), label: 'Lieu', pos: { x: 0, y: 0 }, scene: { id: 's1' }, ...patch });
 
   it('lieu COMPLET (port + marché + auberge propre) → 3 services, port, marché et couchages RÉFÉRENCÉS ; le profil du marché à la Taille et à la Richesse du port', () => {
-    const port = { taille: 4, richesse: 5, production: ['commerce-mer'] };
-    const market: NonNullable<MapPlace['market']> = { produits: ['vin-eau-de-vie'] };
+    const port = { taille: 4, richesse: 5, production: [PLAQUE] };
+    const market: NonNullable<MapPlace['market']> = { produits: [CIDRE] };
     const couchages = [{ id: 'repas' as const, source: { book: 'livre-de-base', page: 302 } }];
     const p = place({ port, market, services: [{ id: etablissementDeTest('auberge'), kind: { id: 'auberge' }, rest: { quality: 'grande', couchages } }] });
     const svc = placeServices(p, undefined, CAT);
@@ -322,21 +360,17 @@ describe('placeServices — vocabulaire unique des services de lieu (#343)', () 
     expect(marcheDuLieu(p, conditionCtx({ flags: {}, gameTime: 0 })), 'le profil du marché à la Taille et à la Richesse du port').toEqual({ ...market, taille: 4, richesse: 5 });
     expect(svc[2].rest).toEqual({ places: { auberge: true }, quality: 'grande', couchages });
     expect(svc[2].rest?.couchages).toBe(couchages);
-    expect(svc[2].label).toBe('Auberge'); // libellé du catalogue lieux-services.json
-    expect(svc[0].icon).toBe('voyage/ancre'); // icône LUE au catalogue, pas codée en dur
-    expect(svc[1].icon).toBe('marchand/panier');
-  });
-
-  it('toute entrée du catalogue lieux-services.json porte une icône (source unique des icônes de service)', () => {
-    for (const def of lieuxServices) expect(def.icon, def.id).toBeTruthy();
+    expect(svc[2].label).toBe('Auberge de la Traverse');
+    expect(svc[0].icon).toBe('voyage/phare');
+    expect(svc[1].icon).toBe('marchand/pieces');
   });
 
   it('services de catalogue (temple/forgeron) → catégorie « autre », libellé/icône du catalogue', () => {
     const svc = placeServices(place({ services: [{ id: etablissementDeTest('temple'), kind: { id: 'temple' } }, { id: etablissementDeTest('forgeron'), kind: { id: 'forgeron' } }] }), undefined, CAT);
     expect(svc.map((s) => s.id)).toEqual(['temple', 'forgeron']);
     expect(svc.every((s) => s.category === 'autre')).toBe(true);
-    expect(svc[0].label).toBe('Temple');
-    expect(svc[0].icon).toBe('foi/chapelle');
+    expect(svc[0].label).toBe('Temple du Clocher');
+    expect(svc[0].icon).toBe('foi/priere');
   });
 
   it('hameau NU (aucun service, aucune scène offrant l\'auberge) → liste VIDE', () => {
@@ -443,8 +477,8 @@ describe('parseProject — offre de l’établissement', () => {
   const typeDeService = 'hebergement-de-test';
   const cat = catalogueDeTest({
     ...livreDe(CAT),
-    'books.json': [...collectionDuCatalogue('books', CAT), { id: livre, type: 'books', label: 'Livre de test', abbr: 'LDT', language: 'VF', folder: null }],
-    'lieux-services.json': [...lieuxServices, { id: typeDeService, type: 'lieux-services', label: 'Hébergement de test', icon: 'repos/lit', hebergement: true }],
+    'books.json': [{ id: livre, type: 'books', label: 'Livre de test', abbr: 'LDT', language: 'VF', folder: null }],
+    'lieux-services.json': [...LIVRE_DES_SERVICES_DE_CARTE['lieux-services.json'], { id: typeDeService, type: 'lieux-services', label: 'Hébergement de test', icon: 'repos/lit', hebergement: true }],
   });
 
   function lireLHebergement(rest: Record<string, unknown>) {
@@ -465,16 +499,15 @@ describe('parseProject — offre de l’établissement', () => {
 
 describe('quaiDuGroupe', () => {
   it('un même bateau est à quai dans un lieu sans port si le catalogue le dit fluvial', () => {
-    const fiche = vehiculeDuLivreDeTest('barque-du-livre-prive');
-    const fluvial = catalogueDeTest({ 'vehicles.json': [{ ...fiche, hull: { ...fiche.hull!, propulsion: 'fluvial' } }] });
-    const maritime = catalogueDeTest({ 'vehicles.json': [fiche] });
+    const fluvial = catalogueDeTest({ 'vehicles.json': [BARQUE] });
+    const maritime = catalogueDeTest({ 'vehicles.json': [{ ...BARQUE, hull: { ...BARQUE.hull, propulsion: 'maritime' } }] });
     const lieu = lieuDeTest('halte');
     const s = {
       compagnieDuGroupe: ID_DE_LA_COMPAGNIE_DU_GROUPE,
       compagnies: [{ id: ID_DE_LA_COMPAGNIE_DU_GROUPE, label: 'Groupe', reserve: [], position: { lieu } }],
       worldMap: { ...wm, places: [{ ...place('s1'), id: lieu }] },
     };
-    const navire = { vehicleId: fiche.id };
+    const navire = { vehicleId: BARQUE.id };
     const ctx = conditionCtx({ flags: {}, gameTime: 0 });
     expect(quaiDuGroupe(s, navire, ctx, fluvial)).toEqual({ escale: lieu });
     expect(quaiDuGroupe(s, navire, ctx, maritime)).toEqual({});
@@ -500,7 +533,7 @@ describe('la région où se tient le groupe (`ouSeTient`, `regionDe`, `dansLaReg
   } as const;
 
   it('`ouSeTient` : le lieu de la position du groupe, la route de son trajet hors de tout lieu, rien hors carte', () => {
-    const etat = etatInitialDuJeu();
+    const etat = etatInitialDuJeu(0);
     expect(ouSeTient({ ...etat, ...avecLaPosition(etat, { lieu: lieuDeTest('bourg') }), travelPlan: enVoyage })).toEqual({ lieu: lieuDeTest('bourg') });
     expect(ouSeTient({ ...etat, ...avecLaPosition(etat, null), travelPlan: enVoyage })).toEqual({ route: 'chemin' });
     expect(ouSeTient({ ...etat, ...avecLaPosition(etat, null), travelPlan: null })).toBeUndefined();
@@ -554,8 +587,8 @@ describe('distancesDepuis — distances depuis un lieu sur un ensemble de routes
 
 describe('produitsDuProfil — colonne Produits d’un profil commercial (MDG 15 l.321)', () => {
   it('le marqueur « commerce » nomme la plaque tournante ; seules les marchandises se listent', () => {
-    const { plaque, marchandises } = produitsDuProfil(['commerce-mer', 'poisson-sale'], CAT);
+    const { plaque, marchandises } = produitsDuProfil([PLAQUE, POISSON], CAT);
     expect(plaque).toBeTruthy();
-    expect(marchandises).toEqual([findCargoEntryById('poisson-sale', CAT)!.label]);
+    expect(marchandises).toEqual([findCargoEntryById(POISSON, CAT)!.label]);
   });
 });
