@@ -3,7 +3,9 @@
  * l'hôte du siège 0 tient le rôle MJ et jette pour l'ennemi ; l'invité du siège 1 répond avec son héros, chez l'hôte
  * (`appliquerLIntentionDUnSiege`). Avant la réponse, le jet figé de l'ennemi est révélé à l'hôte, qui l'a jeté, et
  * masqué chez l'invité (`jetFigeRevele`), dans la fenêtre comme dans ses jets en vue (`jetsEnVue`) ; après, les deux côtés
- * voient la même ligne. En Défense, puis au Contre-sort.
+ * voient la même ligne. En Défense, puis au Contre-sort : le jet du lanceur caché au candidat jusqu'au « Valider » de
+ * l'hôte d'incantation (`JET_FIGE.incantation`), puis révélé par la bande opposée à sa réponse (`JET_FIGE.cascade`).
+ * Fiche `user-doctrine-declaration-avant-jets`.
  */
 import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect, onTestFinished, vi } from 'vitest';
@@ -11,7 +13,7 @@ import { FakeTransport } from './transport.testkit';
 import { HostSession, GuestSession } from './session';
 import { ouvrirLeBanc, type Banc } from '../../noyau/banc.testkit';
 import { appliquerLIntentionDUnSiege } from '../../noyau/intentionsDeSiege';
-import { openAttackCascade } from '../../noyau/combatFlow';
+import { contreSortAttendu, openAttackCascade } from '../../noyau/combatFlow';
 import { JET_FIGE, jetFigeRevele } from '../../noyau/netOwnership';
 import { jetsEnVue } from '../../noyau/jetsEnVue';
 import type { FlowKey } from '../../noyau/flowVerbs';
@@ -81,6 +83,19 @@ function attaqueVue(s: Jeu): { revele: boolean; ligne: unknown } {
 /** La ligne de `qui` dans les jets en vue du flux `flux`. */
 const ligneEnVue = (s: Jeu, flux: FlowKey, qui: string) => jetsEnVue(s).find((v) => v.flux === flux)?.lignes.find((l) => l.qui === qui);
 
+/** L'invité de `guest` déclare « Contrer seul » à l'étape de déclaration qui tient le curseur. */
+function declarerSeul(get: () => Jeu, guest: GuestSession): void {
+  const seq = get().pendingCascade!;
+  const etape = seq.participants[seq.cursor];
+  expect(etape.kind, 'chemin : une déclaration de Contre-sort tient le curseur').toBe('declaration-de-contre-sort');
+  guest.sendIntent('jetRegler', ['cascade', 'choix', 'solo', etape.id]);
+  guest.sendIntent('jetValider', ['cascade']);
+}
+
+/** La rangée de `id` dans la bande du Contre-sort. */
+const rangeeDuContreSort = (get: () => Jeu, id: string) =>
+  get().pendingCascade!.participants.find((st) => st.kind === 'contre-sort')!.participants!.find((p) => p.id === id)!;
+
 describe('Test opposé à jet figé en coop : masqué chez l’invité avant sa réponse, la même ligne ensuite', () => {
   it.each(['mêlée', 'tir en mer'] as const)('Défense du héros de l’invité contre l’ennemi que l’hôte jette au siège MJ (%s)', (attaque) => {
     const banc = ouvrirLeBanc({ etat: { net: NET('hote', 0, 'h') } });
@@ -130,7 +145,7 @@ describe('Test opposé à jet figé en coop : masqué chez l’invité avant sa 
     expect(jetsEnVue(chezLInvite()), 'après la réponse : les mêmes jets en vue des deux côtés').toEqual(jetsEnVue(banc.getState()));
   });
 
-  it('le Contre-sort révèle le jet figé à l’hôte, puis au répondant et aux deux tiers', () => {
+  it('Contre-sort : le jet figé caché au candidat jusqu’au « Valider » de l’hôte, puis la bande opposée le révèle à sa réponse', () => {
     onTestFinished(() => { vi.restoreAllMocks(); });
     const banc = ouvrirLeBanc();
     const get = banc.getState;
@@ -148,78 +163,75 @@ describe('Test opposé à jet figé en coop : masqué chez l’invité avant sa 
       expect(elementDuDe(p)).toMatchObject({ cible: '≤ 75', resultat: null, dr: null, modificateurs: [expect.objectContaining({ valeur: '+10' })] });
     }
 
-    lancerLeCarreau(banc);
-    expect(get().pendingCounterspell?.participants).toMatchObject([{ id: 'L', interactive: true, result: null }]);
+    lancerLeCarreau(banc, 95);
+    expect(contreSortAttendu(get(), get().pendingCast!).map((c) => c.id), 'chemin : le sorcier de l’invité doit déclarer').toEqual([repondantDuContreSort]);
     const test = get().pendingCast!.result!;
     expect(test).toMatchObject({ roll: 30, target: 75 });
-    const [hote, ...avantReponse] = vues();
+    const [hote, ...avantDeclaration] = vues();
     expect(elementDuDe(hote)).toMatchObject({ resultat: '30', cible: '≤ 75', dr: 'DR +4' });
-    for (const p of avantReponse) {
+    expect(lanceur(hote)).toMatchObject({ etat: 'revele', jet: { d100: 30, dr: 4 } });
+    for (const p of avantDeclaration) {
       expect(elementDuDe(p)).toMatchObject({ resultat: t('ecran.jet.cache'), cible: null, dr: null, verdict: null, detail: null, modificateurs: [] });
       expect(p.json).not.toMatch(/"≤ 75"|"d100":30|"resultat":"30"|"DR \+4"|"1 pas sur 1"/);
       expect(p.zones['fenetre.corps'].map((e) => e.id)).not.toContain('surincantation');
       expect(lanceur(p)).toMatchObject({ etat: 'masque', cible: null, jet: null });
       expect(lanceur(p)).not.toHaveProperty('composition');
       expect(lanceur(p)).not.toHaveProperty('mods');
-      expect(p.projection.jets.find((j) => j.flux === 'contreSort')?.oppose).toBeNull();
       expect(p.projection.fenetre!.gestes.every((g) => g.flux !== 'incantation')).toBe(true);
-      expect(p.projection.fenetre!.gestes.some((g) => g.flux === 'contreSort' && g.verbe === 'jetLancer')).toBe(true);
       expect(Object.keys(p.projection.fenetre!.fermes).every((id) => !id.includes('@incantation'))).toBe(true);
       const ligneTexte = rendreLaVue(p.projection).find((l) => l.startsWith('jet incantation :'));
       expect(ligneTexte).toContain(t('ecran.jet.cache'));
       expect(ligneTexte).not.toContain('30/75');
     }
-    expect(lanceur(hote)).toMatchObject({ etat: 'revele', jet: { d100: 30, dr: 4 } });
 
-    guest.sendIntent('jetRegler', ['contreSort', 'declaration', 'solo', 'L']);
-    guest.sendIntent('jetLancer', ['contreSort', 'L']);
-    expect(get().pendingCounterspell?.participants[0].result).toBeTruthy();
-    for (const p of vues()) {
-      expect(lanceur(p)).toMatchObject({ id: expect.any(String), etat: 'revele', cible: 75, jet: { d100: 30, dr: 4, verdict: 'reussite' } });
-      expect(elementDuDe(p)).toMatchObject({ resultat: '30', cible: '≤ 75', dr: 'DR +4' });
+    get().jetValider('incantation');
+    declarerSeul(get, guest);
+    const bande = (p: ReturnType<typeof presentation>) => p.projection.jets.find((j) => j.flux === 'cascadeEnBande')!;
+    const [hoteBande, ...avantReponse] = vues();
+    expect(bande(hoteBande).lignes[0]).toMatchObject({ etat: 'revele', jet: { d100: 30, dr: 4 } });
+    for (const p of avantReponse) {
+      expect(bande(p).lignes.map((l) => l.etat), 'la bande opposée : le jet figé masqué, la rangée à jouer').toEqual(['masque', 'aJouer']);
+      expect(bande(p).oppose, 'aucune opposition avant la réponse').toBeNull();
+      expect(p.json).not.toMatch(/"d100":30|"DR \+4"/);
     }
-    get().jetValider('contreSort');
-    expect(get().pendingCounterspell).toBeNull();
+
+    guest.sendIntent('jetLancer', ['cascadeEnBande', repondantDuContreSort]);
+    expect(rangeeDuContreSort(get, repondantDuContreSort).result, 'la réponse de l’invité est posée chez l’hôte').toBeTruthy();
+    for (const p of vues()) {
+      expect(bande(p).lignes[0]).toMatchObject({ etat: 'revele', jet: { d100: 30, dr: 4, verdict: 'reussite' } });
+    }
+    get().jetValider('cascade');
     expect(get().pendingCast?.result).toBeTruthy();
     for (const p of vues()) {
-      expect(p.projection.jets.some((j) => j.flux === 'contreSort')).toBe(false);
-      expect(lanceur(p).jet).toMatchObject({ d100: 30, dr: 4, verdict: 'reussite' });
-    }
-    const resultat = get().pendingCast!.result!;
-    expect(resultat.sl).not.toBe(4);
-    get().jetAjouterUnDR('incantation');
-    expect(get().pendingCast!.result!.sl).toBe(resultat.sl + 1);
-    for (const p of vues()) {
-      expect(lanceur(p).jet).toMatchObject({ d100: 30, dr: 5, verdict: 'reussite' });
+      expect(p.projection.jets.some((j) => j.flux === 'cascadeEnBande')).toBe(false);
+      expect(lanceur(p)).toMatchObject({ etat: 'revele', cible: 75, jet: { d100: 30, dr: 4, verdict: 'reussite' } });
+      expect(elementDuDe(p)).toMatchObject({ resultat: '30', cible: '≤ 75', dr: 'DR +4' });
     }
   });
 
-  it('Contre-sort : deux répondants reçoivent le jet figé après leur réponse respective', () => {
+  it('Contre-sort : deux répondants reçoivent le jet figé de la bande après leur réponse respective', () => {
     onTestFinished(() => { vi.restoreAllMocks(); });
     const banc = ouvrirLeBanc();
+    const get = banc.getState;
     const [premier, second] = armerLeCarreau(banc, testScene(), sorcierDeTest, 2);
     const { invites } = table(banc, premier);
     lancerLeCarreau(banc, 95, 98);
-    const reponses = () => banc.getState().pendingCounterspell!.participants;
-    expect(reponses()).toEqual(expect.arrayContaining([
-      expect.objectContaining({ id: premier, interactive: true, result: null }),
-      expect.objectContaining({ id: second, interactive: true, result: null }),
-    ]));
     const lire = () => invites.map(({ etat }) => presentation(etat()).projection.jets);
-    const etats = () => lire().map((jets) => jets.find((j) => j.flux === 'incantation')!.lignes[0].etat);
-    expect(etats()).toEqual(['masque', 'masque', 'masque']);
+    expect(lire().map((jets) => jets.find((j) => j.flux === 'incantation')!.lignes[0].etat)).toEqual(['masque', 'masque', 'masque']);
 
-    invites[0].guest.sendIntent('jetRegler', ['contreSort', 'declaration', 'solo', premier]);
-    invites[1].guest.sendIntent('jetRegler', ['contreSort', 'declaration', 'solo', second]);
-    invites[0].guest.sendIntent('jetLancer', ['contreSort', premier]);
-    expect(reponses().find((p) => p.id === premier)?.result).toBeTruthy();
-    expect(reponses().find((p) => p.id === second)?.result).toBeNull();
-    expect(etats()).toEqual(['revele', 'masque', 'revele']);
-    expect(lire().map((jets) => jets.find((j) => j.flux === 'contreSort')!.comparaisons?.length ?? 0)).toEqual([1, 0, 1]);
+    get().jetValider('incantation');
+    declarerSeul(get, invites[0].guest);
+    declarerSeul(get, invites[1].guest);
+    /** Par siège, l'état du jet figé face à chaque rangée de la bande. */
+    const etats = () => lire().map((jets) => jets.filter((j) => j.flux === 'cascadeEnBande').map((j) => j.lignes[0].etat));
+    expect(etats()).toEqual([['masque', 'masque'], ['masque', 'masque'], ['masque', 'masque']]);
 
-    invites[1].guest.sendIntent('jetLancer', ['contreSort', second]);
-    expect(reponses().find((p) => p.id === second)?.result).toBeTruthy();
-    expect(etats()).toEqual(['revele', 'revele', 'revele']);
-    expect(lire().map((jets) => jets.find((j) => j.flux === 'contreSort')!.comparaisons?.length ?? 0)).toEqual([2, 2, 2]);
+    invites[0].guest.sendIntent('jetLancer', ['cascadeEnBande', premier]);
+    expect([rangeeDuContreSort(get, premier).result, rangeeDuContreSort(get, second).result ?? null]).toEqual([expect.anything(), null]);
+    expect(etats()).toEqual([['revele', 'revele'], ['masque', 'masque'], ['revele', 'revele']]);
+
+    invites[1].guest.sendIntent('jetLancer', ['cascadeEnBande', second]);
+    expect(rangeeDuContreSort(get, second).result).toBeTruthy();
+    expect(etats()).toEqual([['revele', 'revele'], ['revele', 'revele'], ['revele', 'revele']]);
   });
 });

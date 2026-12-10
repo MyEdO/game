@@ -132,7 +132,6 @@ const ETAPES_HOTES: Record<HostJet, Fixture> = {
       pendingCastOpposition: { test: { characteristic: 'force-mentale' }, participants: [{ id: H.id, ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, result: { oppose: tr(30, 40), resisted: true, margin: 1 } }] },
     },
     flux: ['incantation', 'opposition'],
-    oppose: true,
   },
   test: { patch: { pendingCascade: cascade(etapeHote('test')), pendingTest: { sujet: TESTE_DE_TEST, actorId: H.id, label: 'Escalade', skillValue: 40, difficulty: 'intermediaire', requireSL: 0, target: 40, roll: 25, success: verdictFixe(true), sl: drFixe(1) } }, flux: ['test'] },
   testEtendu: {

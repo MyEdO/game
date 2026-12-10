@@ -4,7 +4,7 @@
  * d'Incantation figé et son applier écrit l'issue sur l'incantation. LDB 46 l.156, l.162 ; LDB 12 l.153-166, l.189,
  * l.198 ; fiche `user-doctrine-declaration-avant-jets`.
  */
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, onTestFinished } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import type { BattleState } from './etat';
@@ -37,6 +37,8 @@ import { poserLElan } from '../engine/elan';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { nomDe } from '../engine/nom';
 import { castingValue, incantationArcane } from '../engine/magic';
+import { resetDesFixes, setDesFixes } from '../engine/fixedDie';
+import { lesDesA } from './battleRng.testkit';
 
 const SORT = sortDeTest('sort-contre-sort-en-etapes', { label: 'Fléchette de test', cn: 2 });
 poserLesSorts(SORT);
@@ -226,6 +228,86 @@ describe('#6586 — Contre-sort en étapes : DR de Dissipation', () => {
     expect(bonus, 'prémisse : le Talent lié donne un DR sur réussite').toBeGreaterThan(0);
     expect(castTestDRMods(combattant('ilyanwe'), 'dissipation', { success: false }), 'prémisse : rien sur un échec').toBe(0);
     expect(courante().participants![0].bonusSlOnSuccess).toBe(bonus);
+  });
+});
+
+describe('#6586 — Contre-sort en étapes : trois voies du jet, un DR (#948)', () => {
+  /** Le dé commun aux trois voies : celui que la Résilience prend d'elle-même en policy standard. */
+  const DE = 1;
+  /** Ilyanwe, Diction instinctive ×1 (Langue (Magick)) et un plastron de 2 PA, contre seule l'incantation figée à DR 0 :
+   *  sa rangée après la voie `voie`. */
+  function rangeeApres(voie: (id: string) => void): { sl?: number; roll?: number; target: number } {
+    const ilyanwe = lanceur('ilyanwe', 'heros', 40, 21, undefined, [{ talentId: 'diction-instinctive', times: 1 }]);
+    ilyanwe.items = [{ uid: 'plastron', kind: 'armor', label: fixtureText('Plastron'), equipped: true, pa: 2, locs: ['corps'], qualities: [], enc: 0 }];
+    ilyanwe.resilience = 1;
+    incantationFigee([lanceur('chamane', 'ennemi', 30, 10), ilyanwe, lanceur('berta', 'heros', 20, 0)], 'chamane', 'berta', { roll: 50, target: 50, sl: 0 });
+    contrer(['ilyanwe']);
+    declarer('solo');
+    voie('ilyanwe');
+    const rangee = bandeDuContreSort().participants![0];
+    const r = rangee.result!;
+    return { ...('sl' in r ? { sl: r.sl, roll: r.roll } : {}), target: rangee.target! };
+  }
+
+  it('dé naturel, dé saisi et Résilience portent les DR de Dissipation, sans l’armure (LDB 10 l.19 ; LDB 46 l.150, l.156 ; LDB 17 l.68)', () => {
+    onTestFinished(resetDesFixes);
+    const naturel = rangeeApres((id) => lesDesA(1, DE, () => g().jetLancer('cascadeEnBande', id)));
+    setDesFixes(true);
+    const saisi = rangeeApres((id) => {
+      lesDesA(1, 88, () => g().jetLancer('cascadeEnBande', id));
+      g().jetImposerLeResultat('cascadeEnBande', DE, id);
+    });
+    const resilience = rangeeApres((id) => g().jetForcerLaReussite('cascadeEnBande', id));
+    const attendu = evaluateTest(DE, cibleDuTest(naturel.target)).sl + 1;
+    expect(attendu, 'prémisse : au-dessus du plancher du Test opposé').toBeGreaterThan(1);
+    expect([naturel, saisi, resilience].map((r) => [r.roll, r.sl])).toEqual([[DE, attendu], [DE, attendu], [DE, attendu]]);
+  });
+});
+
+describe('#6586 — Contre-sort en étapes : le dé de la rangée visée, le départage à DR égal', () => {
+  it('le dé choisi par la Résilience va à la rangée visée, l’autre reste intacte, et l’emporte d’au moins +1 DR sur le jet figé (LDB 17 l.68)', () => {
+    onTestFinished(resetDesFixes);
+    incantationFigee([lanceur('chamane', 'ennemi', 30, 10), lanceur('a', 'heros', 40, 20), lanceur('b', 'heros', 40, 20)], 'chamane', 'a', { roll: 5, target: 90, sl: 8 });
+    combattant('b').resilience = 2;
+    contrer(['a', 'b']);
+    declarer('solo');
+    declarer('solo');
+    setDesFixes(true);
+    g().jetForcerLaReussite('cascadeEnBande', 'b');
+    expect(combattant('b').resilience, 'un point de Résilience dépensé').toBe(1);
+    g().jetImposerLeResultat('cascadeEnBande', 11, 'b');
+    const rangees = bandeDuContreSort().participants!;
+    expect(rangees.find((p) => p.id === 'a')!.result, 'la rangée de a n’a rien reçu').toBeNull();
+    const r = rangees.find((p) => p.id === 'b')!.result!;
+    expect('sl' in r && [r.roll, r.sl], 'le dé choisi, au plancher du jet figé').toEqual([11, 9]);
+    expect(combattant('b').resilience, 'le dé choisi ne re-dépense rien').toBe(1);
+    lesDesA(1, 99, () => g().jetLancer('cascadeEnBande', 'a'));
+    g().jetValider('cascade');
+    expect(g().pendingCast!.result).toMatchObject({ dispelled: true });
+    expect(derniereEntree()).toMatchObject({ kind: 'sort', actorId: 'b' });
+  });
+
+  /** Le jet figé du chamane, valeur nue 60, DR 1 ; Ilyanwe de valeur nue `nue` jette `de` à DR 1 aussi. */
+  function aDREgal(nue: number, de: number): void {
+    incantationFigee([lanceur('chamane', 'ennemi', 30, 10), lanceur('ilyanwe', 'heros', 30, nue - 30), lanceur('berta', 'heros', 20, 0)], 'chamane', 'berta', { roll: 13, target: 25, sl: 1 });
+    banc.setState({ pendingCast: { ...g().pendingCast!, result: { ...g().pendingCast!.result!, base: 60 } } });
+    contrer(['ilyanwe']);
+    declarer('solo');
+    lesDesA(1, 99, () => g().jetLancer('cascadeEnBande', 'ilyanwe'));
+    g().jetImposerLeResultat('cascadeEnBande', de, 'ilyanwe');
+    const r = bandeDuContreSort().participants![0].result!;
+    expect('sl' in r && r.sl, 'prémisse : DR égal au jet figé').toBe(1);
+    g().jetValider('cascade');
+  }
+
+  it.each([
+    ['la plus haute dissipe', 75, 65, true],
+    ['la plus basse laisse le Sort', 45, 33, false],
+  ] as const)('à DR égal, la valeur nue relue du chanteur départage contre celle du lanceur : %s (LDB 12 l.160)', (_cas, nue, de, dissipe) => {
+    onTestFinished(resetDesFixes);
+    setDesFixes(true);
+    aDREgal(nue, de);
+    expect(!!g().pendingCast!.result!.dispelled).toBe(dissipe);
   });
 });
 

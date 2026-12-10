@@ -1,6 +1,6 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { castingValue, counterspellValue, incantationArcane } from './magic';
+import { castingValue, incantationArcane } from './magic';
 import { COND, testStatePenalty } from './conditions';
 import { effectiveSkillCharKey, testValue } from './skills';
 import type { Combatant, CharKey } from './types';
@@ -46,12 +46,11 @@ describe('caractéristique d’incantation — DATA-DRIVEN (point unique, zéro 
 });
 
 describe('États au Test d’incantation (LDB 16 l.13)', () => {
-  it('la valeur testée de Langue (Magick), Contre-sort compris, porte la pénalité d’État comme tout Test', () => {
+  it('la valeur testée de Langue (Magick) porte la pénalité d’État comme tout Test', () => {
     const sain = mk({ skills: [langue('intelligence')] });
     const extenue = mk({ skills: [langue('intelligence')], conditions: [{ id: COND.extenue, value: 2 }] });
     const etats = testStatePenalty(extenue, 'langue');
     expect(etats).toBeLessThan(0);
     expect(castingValue(extenue, incantationArcane())).toBe(castingValue(sain, incantationArcane()) + etats);
-    expect(counterspellValue(extenue)).toBe(counterspellValue(sain) + etats);
   });
 });
