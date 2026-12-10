@@ -4,13 +4,13 @@
  * Chaque résultat passe `validateScene` sans faute de dialogue.
  */
 import { describe, it, expect } from 'vitest';
-import { emptyScene, type Dialogue, type Scene, type SceneEntity } from './monde/scene';
+import { emptyScene, type Dialogue, type Scene } from './monde/scene';
 import { addDialogueNode, removeDialogueNode, renameDialogue, renameDialogueNode } from './sceneEdit';
 import { validateScene } from './validateScene';
-import { catalogueDuBanc } from './banc.testkit';
-import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE, PERSONNAGE_DE_SCENE } from './monde/sceneCatalogue.testkit';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
-const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
+const CAT = catalogueDeTest({ ...LIVRE_DE_SCENE, ...LIVRE_DU_PERSONNAGE });
 
 const dialogue = (): Dialogue => ({
   id: 'd1', start: { id: 'n1' },
@@ -23,7 +23,7 @@ const dialogue = (): Dialogue => ({
 const ouvrir = (id: string) => ({ kind: 'effet' as const, effet: { type: 'startDialogue' as const, dialogue: { id } } });
 const scene = (): Scene => ({
   ...emptyScene('scene-test', 8, 8, CAT),
-  entities: [{ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 1, y: 1 }, label: 'Aubergiste', dialogueId: { id: 'd1' } } as SceneEntity],
+  entities: [{ id: 'pnj', kind: 'personnage', creature: { id: PERSONNAGE_DE_SCENE }, pos: { x: 1, y: 1 }, label: 'Aubergiste', dialogueId: { id: 'd1' } }],
   triggers: [{ id: 't1', rect: { x: 0, y: 0, w: 1, h: 1 }, once: true, flow: { kind: 'sequence', etapes: [ouvrir('d1')] } }],
   dialogues: [dialogue(), { id: 'd2', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: 'autre', choices: [{ id: 'choix-1', label: 'autre', flow: ouvrir('d1') }] }] }],
 });

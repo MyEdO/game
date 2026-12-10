@@ -8,10 +8,10 @@ import { describe, it, expect } from 'vitest';
 import { appliquerOutil } from './sceneEdit';
 import { emptyScene, type Scene } from './monde/scene';
 import { sceneZoneTiles } from './monde/zones';
-import { catalogueDuBanc } from './banc.testkit';
-import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
-const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
+const CAT = catalogueDeTest(LIVRE_DE_SCENE);
 
 const geste = { z: 0, brush: 1, encId: '', encRef: '', autres: HORS_PROJET };
 const scene = (): Scene => ({ ...emptyScene('zones', 8, 8, CAT), effectZones: [{ id: 'cour', label: 'Cour', area: { kind: 'rect', x: 1, y: 1, w: 2, h: 2 } }] });
