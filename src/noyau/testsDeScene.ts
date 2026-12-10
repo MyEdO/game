@@ -1,7 +1,7 @@
 /** Tests de scène hors combat : Test simple, Test étendu (LDB 12), enfoncer une porte (EDO Appendice 2). */
 import { elanDe } from '../engine/elan';
 import { ligneDeTexte } from '../engine/journal';
-import { entreeDeFait, faitDObjet, type Applique } from '../engine/faits';
+import { entreeDeFait, faitDObjet } from '../engine/faits';
 import { objetTenu } from '../engine/items';
 import { runFlow, cloturer, comptePorteursDeSuite, drainPendingLog, MAIN_RENDUE } from './combatEffects';
 import { fireOwnTestFailed } from './triggeredEffects';
@@ -14,7 +14,6 @@ import { pousseSi, hostStep, idDansLaSequence, openSequence, participantsDuJet }
 import { progresDuRound, rangeesDuRound, roundsOuverts } from './progresEtendu';
 import { isFumble } from '../engine/oups';
 import { t } from '../i18n';
-import { dissipateSpell } from '../engine/dispel';
 import { poserLesParticipants, sortirDeLHote } from './cascade';
 import { tablesPosees, type FragmentDeTables } from './tablesPosees';
 import type { CloturesDuJet } from './rollFlowSpecs';
@@ -29,7 +28,7 @@ import { poserLeGroupe } from './marcheDuGroupe';
 import { chuteSurEchecDEscalade } from './monde/climbMove';
 import { campGain } from './combat/advantagePool';
 import { markActed } from './combatFlow';
-import { jouerLesFinsDEffet, reprendreTestSubi } from './combat/triggeredTest';
+import { reprendreTestSubi } from './combat/triggeredTest';
 import { avecLesParticipants, EMPTY_FLOW } from '../engine/flowCore';
 import { garanti } from '../lib/garanti';
 import type { Cloture } from './pendings';
@@ -123,17 +122,6 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
       if (done || exhausted) {
         sortirDeLHote(get, set, { pendingExtendedTest: null }, () => { // ferme la cascade-hôte aussi
           get().ecrireAuJournal(ligneDeTexte(t('store.extendedDone', { label: p.label, issue: t(done ? 'store.extendedOk' : 'store.extendedKo'), total, target: p.drCible })));
-          if (done && p.dispel) {
-            // DISSIPATION réussie (LDB 46 l.160) : retire tous les effets du Sort de tous ses porteurs.
-            const b = get().battle;
-            const portes: Applique = [];
-            const retraits = b ? dissipateSpell(b.combatants, p.dispel.spellId, p.dispel.casterId, portes) : [];
-            const n = retraits.length;
-            if (portes.length) get().ecrireAuJournal(portes);
-            get().ecrireAuJournal(ligneDeTexte(t('cs.dispelDone', { spell: p.dispel.label, extra: n > 1 ? t('cs.fragDispelFreed', { n }) : '' })));
-            for (const { porteur, echus } of retraits) get().ecrireAuJournal(jouerLesFinsDEffet(get, set, porteur, echus));
-            set(touchActors(get()));
-          }
           if (done && p.flag) set({ flags: { ...get().flags, [p.flag]: true } }); // gate la suite (porte/serrure d'éditeur)
           // Issue de DOMAINE en donnée (kind-agnostique) : appliée qu'elle ait réussi ou buté sur `tentativesMax`.
           if (p.outcome) {

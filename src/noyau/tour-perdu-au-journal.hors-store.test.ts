@@ -55,7 +55,7 @@ function arene(turn: number, over: { h?: Partial<Combatant>; e?: Partial<Combata
 /** L'entrée du tour perdu posé sur `c` par `entite`, au kind `kind`. */
 const pose = (c: Combatant, entite: { kind: string; id: string }, kind: CombatEvent['kind']) => ({
   kind, actorId: c.id,
-  entree: { sorte: 'fait', nom: nomDe(c), source: { entite }, fait: { genre: 'effet', cible: c.id, camp: campOf(c), op: { op: 'loseTurn' }, valeur: 1 } },
+  entree: { sorte: 'fait', nom: nomDe(c), source: { entite }, fait: { genre: 'effet', cible: c.id, camp: campOf(c), op: { op: 'loseTurn', cause: 'prise' }, valeur: 1 } },
 });
 
 /** Les évènements de `log` dont `id` est l'acteur. */
@@ -102,7 +102,8 @@ describe('la pose d’un tour perdu parle', () => {
 describe('la consommation d’un tour perdu se tait', () => {
   it('à l’ouverture de son tour, l’actif privé de son Action et de son Mouvement n’ajoute aucune entrée, son budget consommé', () => {
     const { a } = arene(0);
-    a.loseNextAction = a.loseNextMovement = { kind: 'trait', id: 'stupide' };
+    a.loseNextMovement = { kind: 'trait', id: 'stupide' };
+    a.loseNextAction = { ...a.loseNextMovement, cause: 'perdue' };
     const avant = g().battle!.log.length;
     advanceTurn(banc.getState, banc.setState);
     const b = g().battle!;

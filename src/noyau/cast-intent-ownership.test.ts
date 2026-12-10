@@ -43,7 +43,7 @@ const ENTRIES = Object.entries(FLOW_VERBS) as [string, Entry][];
 const JET_OWNED = ENTRIES.filter(([, w]) => w.kind === 'mono' && !!w.jetOwner);
 
 /**
- * INVENTAIRE NOMINATIF des 27 flux mono (#1015, étendu #1017) — par flux, la liste LITTÉRALE de ses
+ * INVENTAIRE NOMINATIF des 23 flux mono (#1015, étendu #1017) — par flux, la liste LITTÉRALE de ses
  * verbes, écrite à la main. Elle est confrontée à DEUX mesures qui, depuis #1017, doivent coïncider :
  *  - `FLOW_VERBS` : les verbes que le flux accepte, dont la possession suit le porteur du jet (`jetOwner`) — TOUS,
  *    `annuler` compris (fermer le jet d'autrui par une fenêtre partagée `'*'` était ouvert à tous les sièges) ;
@@ -64,11 +64,9 @@ const INVENTORY: Record<string, readonly RollVerb[]> = {
   distraire:  ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'],
   manoeuvre:   ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'],
   course:        ['lancer', 'relancer', 'ajouterUnDR', 'forcerLaReussite', 'imposerLeResultat', 'pactiser', 'annuler', 'valider'],
-  rechargement:     ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'],
   mainEnsanglantee:   ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'],
   recuperation:    ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'],
   focalisation:      ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'],
-  dissipation:     ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'],
   frenesie:     ['lancer', 'relancer', 'forcerLaReussite', 'imposerLeResultat', 'pactiser', 'annuler', 'valider'],
   approche:   ['lancer', 'relancer', 'forcerLaReussite', 'imposerLeResultat', 'pactiser', 'inverser', 'annuler', 'valider'],
   protection:       ['lancer', 'relancer', 'forcerLaReussite', 'imposerLeResultat', 'pactiser', 'annuler', 'valider'],

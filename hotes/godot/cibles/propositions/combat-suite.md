@@ -91,8 +91,10 @@ exemple.
   centre le Dôme, son Niveau d'incantation et le cumul déjà acquis, « Encore 5 DR pour dissiper le Dôme. » ; à droite
   le lanceur du Sort ; au pied `avantLeDe` du socle : les trois réserves, « Lancer », « Résilience » (LDB 17 l.68),
   « Annuler ».
-- Verbes : `jetLancer('dissipation')`, `jetForcerLaReussite('dissipation')`, `jetAnnuler('dissipation')`
-  (`src/noyau/flowVerbs.ts:76`). Le flux n'a aucun réglage : aucun dé réglable n'est montré.
+- Verbes : l'étape `dissipation` de la cascade (`etapeDeDissipation`, `src/noyau/combatFlow.ts`) :
+  `jetLancer('cascade', etapeId)`, `jetForcerLaReussite('cascade', etapeId)`, `jetValider('cascade')`
+  (`FLOW_VERBS.cascade`, `src/noyau/flowVerbs.ts`) ; un seul réglage, `jetRegler('cascade', 'participants', ids, etapeId)`,
+  les lanceurs du même Domaine qui s'ajoutent au Test (LDB 46 l.162). « Annuler » n'a pas de verbe sur l'étape.
 - À valider : la phrase « Encore 5 DR pour dissiper le Dôme. » (absente du jeu) ; un cumul de 2 DR en exemple, le
   Test étant repris d'un Round à l'autre.
 
@@ -103,10 +105,10 @@ exemple.
   (l.160) ; à droite le porteur désigné ; « Dissiper » commet la carte choisie, « Annuler » rend le porteur.
 - Verbes : `armerLeMode('dissipation')`, `designerLeSupport(porteurId)` au clic sur le pion,
   `dissiperLeSort(lanceurId, spellId, porteurId)` sur « Dissiper », `designerLeSupport(null)` sur « Annuler »
-  (`src/noyau/combatSlice.ts:2002-2006`). Le Test s'ouvre ensuite avant le dé (`jetLancer('dissipation')`,
-  `jetAnnuler('dissipation')`).
+  (`src/noyau/combatSlice.ts`, `dissiperLeSort`). Le Test s'ouvre ensuite avant le dé, en étape de cascade
+  (`jetLancer('cascade', etapeId)`).
 - À valider : la carte puis la plaque, quand le jeu ouvre le Test au clic sur le Sort (`ecran.offre.dissipation-sort`) ;
-  le Soutien d'un lanceur du même Domaine (l.162), que le noyau fond dans le seuil, n'est pas montré ; Arme
+  le Soutien d'un lanceur du même Domaine (l.162), retenu par le réglage `participants` puis fondu dans le seuil, n'est pas montré ; Arme
   aethyrique (NI 2) en second Sort d'exemple.
 
 ## focalisation

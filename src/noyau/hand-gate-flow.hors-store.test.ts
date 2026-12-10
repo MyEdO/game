@@ -215,6 +215,6 @@ describe('runPreemptShots — le Tir rapide de l\'IA joue le MÊME Test de Main 
     runPreemptShots(banc.getState, banc.setState);
     const s = banc.getState();
     expect(s.battle!.log.filter((l) => estLeTestDeMain(l.entree)).length).toBe(1);
-    expect(s.battle!.combatants.find((c) => c.id === 'f')!.loseNextAction).toEqual({ kind: 'talent', id: 'tir-rapide' }); // il a bien tiré (sur la cible dégagée)
+    expect(s.battle!.combatants.find((c) => c.id === 'f')!.loseNextAction).toEqual({ kind: 'talent', id: 'tir-rapide', cause: 'prise' }); // il a bien tiré (sur la cible dégagée)
   });
 });

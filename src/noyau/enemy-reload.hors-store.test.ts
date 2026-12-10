@@ -119,14 +119,14 @@ describe('#126 — Rechargement des ennemis (parité héros, LDB 62 l.333-335)',
 
       runEnemyAI(banc.getState, banc.setState, enemy.id);
 
-      const entrees = banc.getState().battle!.log.filter((x) => x.kind === 'rechargement' && x.actorId === enemy.id).map((x) => x.entree);
+      const entrees = banc.getState().battle!.log.filter((x) => x.actorId === enemy.id && (x.entree.sorte === 'jet' || x.entree.sorte === 'recharge')).map((x) => x.entree);
       expect(entrees.map((x) => x.sorte)).toEqual(['jet', 'recharge']);
-      expect(entrees[0]).toMatchObject({ camp: { nom: 'Arbalétrier', sujet: { teste: { skill: { id: 'projectiles' } } } } });
+      expect(entrees[0]).toMatchObject({ camp: { nom: 'Arbalétrier', sujet: { teste: { characteristic: 'capacite-de-tir' } } } }); // sans Projectiles : LDB 09 l.44
       expect(entrees[1]).toMatchObject({ porteur: 'Arbalétrier', arme: 'Arbalète', indice: 1 });
     });
 
     // La munition se fixe au CHARGEMENT : la voie IA (dispatch INLINE, aucune fenêtre) pose la MÊME capture
-    // que la voie joueur (`jetValider('rechargement')`) — un combattant piloté ne joue pas une autre règle que le même
+    // que la voie joueur (l'étape `recharge` de la cascade) — un combattant piloté ne joue pas une autre règle que le même
     // combattant joué à la souris.
     it('le rechargement de l’IA CAPTURE la munition choisie (parité stricte avec la voie joueur)', () => {
       seedBattleRng(7);

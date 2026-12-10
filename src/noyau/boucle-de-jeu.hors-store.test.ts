@@ -108,7 +108,6 @@ function reset() {
     pendingHeal: null,
     pendingRoundStart: null,
     pendingFateSave: null,
-    pendingReload: null,
     pendingCascade: null,
     pendingLoot: null,
     document: null,
@@ -460,7 +459,7 @@ describe('Boucle de jeu (store)', () => {
     banc.abandonner();
     const b = banc.getState().battle!;
     const h = b.combatants.find((c) => c.kind === 'heros')!;
-    h.loseNextAction = { kind: 'regle', id: 'maladresse-tableau-des-oups' };
+    h.loseNextAction = { kind: 'regle', id: 'maladresse-tableau-des-oups', cause: 'perdue' };
     const enemyIds = b.combatants.filter((c) => c.kind === 'ennemi').map((c) => c.id);
     const order = [...enemyIds, h.id]; // héros en dernier
     banc.setState({ battle: { ...b, order, turn: order.length - 2 } }); // tour juste avant le héros
@@ -2493,7 +2492,7 @@ describe('Chance — 3e usage : pré-emption d’initiative en début de Round (
     expect(st.pendingRoundStart).not.toBeNull();          // TOUJOURS à la pause de début de Round (aucun tour avancé)
     expect(st.battle!.order).toEqual(orderBefore);        // AUCUN réordonnancement (≠ Chance / arme Rapide)
     const h1 = st.battle!.combatants.find((c) => c.id === H.id)!;
-    expect(h1.loseNextAction).toEqual({ kind: 'talent', id: 'tir-rapide' });                 // tour normal : Action dépensée (= le tir)
+    expect(h1.loseNextAction).toEqual({ kind: 'talent', id: 'tir-rapide', cause: 'prise' });                 // tour normal : Action dépensée (= le tir)
     expect(h1.loseNextMovement).toEqual({ kind: 'talent', id: 'tir-rapide' });               // ... et Mouvement épuisé
     // Son tour NORMAL : on le place en tête et on démarre le Round → le tour a lieu (effets début/fin) mais épuisé.
     banc.setState({ battle: { ...st.battle!, order: [H.id, ...st.battle!.order.filter((id) => id !== H.id)] } });
@@ -2521,7 +2520,7 @@ describe('Chance — 3e usage : pré-emption d’initiative en début de Round (
     expect(st.pendingAttack).toBeNull();       // l'IA résout son tir INLINE (aucune modale ouverte)
     expect(st.pendingRoundStart).toBeNull();   // le Round a démarré derrière l'interruption
     const e1 = st.battle!.combatants.find((c) => c.id === E.id)!;
-    expect(e1.loseNextAction).toEqual({ kind: 'talent', id: 'tir-rapide' });      // a tiré → tour normal épuisé (Action + Mouvement)
+    expect(e1.loseNextAction).toEqual({ kind: 'talent', id: 'tir-rapide', cause: 'prise' });      // a tiré → tour normal épuisé (Action + Mouvement)
     expect(e1.loseNextMovement).toEqual({ kind: 'talent', id: 'tir-rapide' });
     expect(st.battle!.log.some((l) => /Tir rapide/.test(texteRedige(l.entree)))).toBe(true); // interruption journalisée
   });
@@ -2705,6 +2704,12 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     banc.abandonner();
   });
 
+  /** Ouvre la recharge du Tour, la jette au d100 `de` (dés fixés) et la valide. LDB 62 l.335 */
+  function rechargerAuDe(de: number): void {
+    banc.getState().rechargerLArme();
+    avanceEtapeCascade(banc.getState, () => de);
+  }
+
   function archer() {
     const H = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
     H.weapons = [{ uid: 'w-arb', label: 'Arbalète', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 60, qualities: [{ id: 'recharge', value: 1 }], subType: 'Arbalète', reload: 1 }];
@@ -2722,7 +2727,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
       combatants: [H, E], order: [H.id, E.id], turn: 0, round: 1, action: null, selectedSpellId: null,
       reachable: new Map(), movementUsed: 99, movedPreAction: false, acted: false, log: [], over: null,
     };
-    banc.setState({ party: [H], mode: 'battle', battle, scene: emptyScene('scene-test', 8, 8), pendingReload: null, pendingAttack: null });
+    banc.setState({ party: [H], mode: 'battle', battle, scene: emptyScene('scene-test', 8, 8), pendingAttack: null });
     return { H, E };
   }
 
@@ -2745,29 +2750,27 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     expect(banc.getState().pendingAttack).toBeNull();
   });
 
-  it('rechargerLArme OUVRE la modale (Test de Projectiles, Action pas encore consommée)', () => {
+  it('rechargerLArme OUVRE l’étape de la recharge (Test de Projectiles, Action pas encore consommée)', () => {
     const { H } = archer();
     rangedOf(H).loaded = false;
     rangedOf(H).reloadProgress = 0;
     banc.getState().rechargerLArme();
-    const pr = banc.getState().pendingReload;
-    expect(pr).not.toBeNull();
-    expect(pr!.reload).toBe(1); // Indice DR
-    expect(pr!.roll).toBeNull(); // pas encore lancé
+    const e = etapeDuGenre(banc.getState, 'recharge')!;
+    expect(e.meta?.indice).toBe(1); // Indice DR
+    expect(e.result ?? null).toBeNull(); // pas encore lancé
     expect(banc.getState().battle!.acted).toBe(false); // l'Action n'est consommée qu'à Appliquer
   });
 
-  it('jetLancer@rechargement + jetValider@rechargement : cumule le DR (Test étendu), recharge à ≥ Indice, consomme l’Action', () => {
+  it('la recharge jetée puis validée : cumule le DR (Test étendu), recharge à ≥ Indice, consomme l’Action', () => {
     const { H } = archer();
     rangedOf(H).loaded = false;
     rangedOf(H).reloadProgress = 0;
     banc.getState().ensemencerLeTirage(2);
     banc.getState().rechargerLArme();
-    banc.getState().jetLancer('rechargement');
-    const pr = banc.getState().pendingReload!;
-    expect(pr.roll).not.toBeNull();
-    const expected = Math.max(0, 0 + pr.sl); // formule du Test étendu (clamp à 0)
-    banc.getState().jetValider('rechargement');
+    banc.getState().jetLancer('cascade', etapeDuGenre(banc.getState, 'recharge')!.id);
+    const r = etapeDuGenre(banc.getState, 'recharge')!.result as { sl: number };
+    const expected = Math.max(0, 0 + r.sl); // formule du Test étendu (clamp à 0)
+    banc.getState().jetValider('cascade');
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     if (expected >= 1) {
       expect(rangedOf(h).loaded).toBe(true);
@@ -2777,20 +2780,20 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
       expect(rangedOf(h).reloadProgress).toBe(expected);
     }
     expect(banc.getState().battle!.acted).toBe(true);
-    expect(banc.getState().pendingReload).toBeNull();
+    expect(banc.getState().pendingCascade).toBeNull();
   });
 
-  it('jetValider@rechargement : un DR insuffisant (Recharge 2) laisse l’arme déchargée et garde le progrès', () => {
+  it('la recharge validée : un DR insuffisant (Recharge 2) laisse l’arme déchargée et garde le progrès', () => {
     const { H } = archer();
     H.weapons = [{ label: 'Arbalète lourde', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 100, qualities: [{ id: 'recharge', value: 2 }], subType: 'Arbalète', reload: 2 }];
     rangedOf(H).loaded = false;
     rangedOf(H).reloadProgress = 0;
     banc.getState().ensemencerLeTirage(2);
     banc.getState().rechargerLArme();
-    banc.getState().jetLancer('rechargement');
-    const pr = banc.getState().pendingReload!;
-    const expected = Math.max(0, 0 + pr.sl);
-    banc.getState().jetValider('rechargement');
+    banc.getState().jetLancer('cascade', etapeDuGenre(banc.getState, 'recharge')!.id);
+    const r = etapeDuGenre(banc.getState, 'recharge')!.result as { sl: number };
+    const expected = Math.max(0, 0 + r.sl);
+    banc.getState().jetValider('cascade');
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     expect(rangedOf(h).loaded).toBe(expected >= 2);
     expect(rangedOf(h).reloadProgress).toBe(expected >= 2 ? 0 : expected);
@@ -2801,7 +2804,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     rangedOf(H).loaded = false;
     banc.setState({ battle: { ...banc.getState().battle!, acted: true } });
     banc.getState().rechargerLArme();
-    expect(banc.getState().pendingReload).toBeNull();
+    expect(banc.getState().pendingCascade).toBeNull();
   });
 
   it('plus de munitions : tir refusé', () => {
@@ -2885,11 +2888,11 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
 
     // (2) Le rechargement vise l'arme DÉSIGNÉE : la modale s'ouvre sur le gauche, pas sur le droit.
     banc.getState().rechargerLArme('p2');
-    expect(banc.getState().pendingReload?.weaponUid).toBe('p2');
-    banc.getState().jetAnnuler('rechargement');
+    expect(etapeDuGenre(banc.getState, 'recharge')!.meta?.arme).toBe('p2');
+    banc.setState({ pendingCascade: null });
     // (3) Sans uid : la 1re arme DÉCHARGÉE (ici le gauche) — jamais une arme déjà prête.
     banc.getState().rechargerLArme();
-    expect(banc.getState().pendingReload?.weaponUid).toBe('p2');
+    expect(etapeDuGenre(banc.getState, 'recharge')!.meta?.arme).toBe('p2');
   });
 
   it('approvisionnerLArme sur arme NON chargée : libre, et le Test étendu en cours garde son progrès', () => {
@@ -2930,19 +2933,13 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     expect(rangedOf(h).loadedAmmoUid).toBe('am1');
   });
 
-  it('jetValider@rechargement CAPTURE la munition choisie sur le coup chargé', () => {
+  it('la recharge validée CAPTURE la munition choisie sur le coup chargé', () => {
     const { H } = archer();
     H.items!.push(am2());
     rangedOf(H).loaded = false;
     rangedOf(H).reloadProgress = 0;
     rangedOf(H).ammoUid = 'am2';
-    banc.setState({
-      pendingReload: {
-        teste: TESTE_DE_TEST, actorId: H.id, weaponUid: 'w-arb', reload: 1, progressBefore: 0,
-        skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, roll: 10, target: 40, sl: drFixe(3), success: verdictFixe(true),
-      },
-    });
-    banc.getState().jetValider('rechargement');
+    rechargerAuDe(1);
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     expect(rangedOf(h).loaded).toBe(true);
     expect(rangedOf(h).loadedAmmoUid).toBe('am2');
@@ -2956,13 +2953,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     rangedOf(H).loaded = false;
     rangedOf(H).reloadProgress = 0;
     rangedOf(H).ammoUid = 'am2';
-    banc.setState({
-      pendingReload: {
-        teste: TESTE_DE_TEST, actorId: H.id, weaponUid: 'w-arb', reload: 1, progressBefore: 0,
-        skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, roll: 10, target: 40, sl: drFixe(3), success: verdictFixe(true),
-      },
-    });
-    banc.getState().jetValider('rechargement');
+    rechargerAuDe(1);
     banc.setState({ battle: { ...banc.getState().battle!, acted: false } });
     // La sélection change APRÈS le chargement : le coup déjà chargé, lui, ne change pas.
     rangedOf(banc.getState().battle!.combatants.find((c) => c.id === H.id)!).ammoUid = 'am1';
@@ -3023,19 +3014,14 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     expect(banc.getState().pendingAttack).not.toBeNull();
   });
 
-  it('jetValider@rechargement : cumul sous 0 → reloadProgress revient à 0 (Test étendu « recommence », LDB 12 l.174)', () => {
+  it('la recharge validée : cumul sous 0 → reloadProgress revient à 0 (Test étendu « recommence », LDB 12 l.174)', () => {
     const { H } = archer();
     rangedOf(H).loaded = false;
     rangedOf(H).reloadProgress = 1;
-    banc.setState({
-      pendingReload: {
-        teste: TESTE_DE_TEST, actorId: H.id, weaponUid: 'w-arb', reload: 2, progressBefore: 1,
-        skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, roll: 95, target: 40, sl: drFixe(-2), success: verdictFixe(false),
-      },
-    });
-    banc.getState().jetValider('rechargement');
+    H.weapons = [{ ...H.weapons[0], qualities: [{ id: 'recharge', value: 2 }], reload: 2 }];
+    rechargerAuDe(95);
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
-    expect(rangedOf(h).reloadProgress).toBe(0); // 1 + (-2) = -1 → plancher 0
+    expect(rangedOf(h).reloadProgress).toBe(0); // 1 + un DR négatif → plancher 0
     expect(rangedOf(h).loaded).toBe(false);
   });
 
@@ -3045,7 +3031,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     const h1 = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     expect(h1.aiming).toBe(true);
     expect(banc.getState().battle!.acted).toBe(true);
-    expect(banc.getState().pendingReload).toBeNull(); // « pas de Test exigé pour viser »
+    expect(banc.getState().pendingCascade).toBeNull(); // « pas de Test exigé pour viser »
     // Tirer : la ligne NOMME « Viser +20 », puis aiming est consommée. « Tirer alors que vous avez
     // passé votre dernière action à viser » est une entrée de la table (`LDB 14`) : elle COMPOSE la
     // Difficulté du jet (#1153) au lieu de flotter en chip — on lit donc TOUT ce que la ligne nomme.

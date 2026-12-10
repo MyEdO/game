@@ -46,7 +46,6 @@ import type {
   PendingLoot,
   PendingTest,
   PendingSteamSave,
-  PendingReload,
   PendingStateRecovery,
   PendingAttack,
   PendingHandGate,
@@ -64,7 +63,6 @@ import type {
   PendingApproach,
   PendingWard,
   PendingFocus,
-  PendingDispel,
   PendingFrenzy,
   PendingRenounce,
   PendingDefense,
@@ -783,12 +781,11 @@ export interface EtatDeJeu {
   corruptionQueue: PendingCorruption[];
   pendingAttack: PendingAttack | null;
   /** Test de Dextérité PAR ACTION de « Main ensanglantée » (AA 07 l.117) — interposé AVANT l'attaque quand
-   *  l'arme employée est tenue dans une main gatée (`attackHandGate`). Modale influençable, calque `reload`. */
+   *  l'arme employée est tenue dans une main gatée (`attackHandGate`). Modale influençable. */
   pendingHandGate: PendingHandGate | null;
   /** Pilonnage INDIRECT en cours (« viser une case », AA 10 l.169-171) : pièce indirecte servie en attente du
    *  point d'impact (placeur de zone source 'siege'). Clic-case → `poserLePointDImpact`. */
   pendingSiegeAim: PendingSiegeAim | null;
-  pendingReload: PendingReload | null;
   /** « Se libérer » (Empêtré) / « se rouler » (En flammes) en cours — modale interactive (LDB 16). */
   pendingStateRecovery: PendingStateRecovery | null;
   pendingDefense: PendingDefense | null;
@@ -897,7 +894,6 @@ export interface EtatDeJeu {
   pendingWard: PendingWard | null;
   /** Focalisation en cours (modale interactive). */
   pendingFocus: PendingFocus | null;
-  pendingDispel: PendingDispel | null;
   // (Psychologie de combat : cascade de Round, cf. openRoundStartPsych/openRoundEndCascade.)
   /** Entrée en Frénésie d'un héros en cours (Test de FM, LDB 21 l.31). */
   pendingFrenzy: PendingFrenzy | null;

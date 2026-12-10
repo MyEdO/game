@@ -83,7 +83,6 @@ const FENETRES_A_JET: Partial<Record<ModalKey, Fixture>> = {
   tirDeBatterie: { patch: { pendingShipBattery: { shipId: 'nef', targetId: 'autre', side: 'babord', moraleScore: 0, participants: [{ id: H.id, roleId: 'capitaine', essential: false, navigation: { id: 'navigation' }, result: jet(40, 45) }] } }, flux: ['tirDeBatterie'] },
   chansonDeMarin: { patch: { pendingShanty: { shipId: 'nef', singerId: H.id, shantyId: 'x', result: jet(40, 45) } }, flux: ['chansonDeMarin'] },
   focalisation: { patch: { pendingFocus: { casterId: H.id, spellId: 'x', result: { dr: 2, success: true, isCritical: false, isFumble: false, roll: 21, target: 45, sl: 2 } } }, flux: ['focalisation'] },
-  dissipation: { patch: { pendingDispel: { casterId: H.id, spellId: 'x', spellCasterId: E.id, label: 'Sort', ni: 4, value: 45, ligne: { base: 45, mods: [], target: 45, difficulty: 'intermediaire' }, result: jet(21, 45) } }, flux: ['dissipation'] },
   infirmerie: {
     patch: {
       medic: {} as NonNullable<Jeu['medic']>,
@@ -92,7 +91,6 @@ const FENETRES_A_JET: Partial<Record<ModalKey, Fixture>> = {
     flux: ['chirurgie'],
   },
   soins: { patch: { pendingHeal: { healerId: H.id, healerName: fixtureText(H.label), targetId: H.id, mode: 'blessures', intBonus: 3, test: 'guerison', bandagesDe: null, skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, target: 40, roll: 33, success: verdictFixe(true), sl: drFixe(0) } }, flux: ['soins'] },
-  rechargement: { patch: { pendingReload: { teste: { skill: { id: 'distance', spec: 'arbaletes' } }, actorId: H.id, weaponUid: 'w', reload: 2, progressBefore: 0, skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, roll: 12, target: 40, sl: drFixe(2), success: verdictFixe(true) } }, flux: ['rechargement'] },
   mainEnsanglantee: { patch: { pendingHandGate: { attackerId: H.id, hand: 'main', ligne: { base: 40, mods: [], target: 60, difficulty: 'accessible' }, roll: 70, target: 60, sl: drFixe(-1), success: verdictFixe(false), pa: ATTAQUE, title: 'Main', icon: 'melee/au-contact' } }, flux: ['mainEnsanglantee'] },
   recuperation: {
     patch: {

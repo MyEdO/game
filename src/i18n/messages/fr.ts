@@ -3409,7 +3409,6 @@ export const fr = {
   'store.extendedDone': '{label} : {issue} (DR cumulé {total} / {target}).',
   'store.extendedOk': 'réussi',
   'store.extendedKo': 'échoué',
-  'cs.fragDispelFreed': ' ({n} cibles libérées)',
   'store.forceDoorTitle': 'Enfoncer la porte',
   'store.doorYields': '{label} cède ! ({n} dégât{s})',
   'store.armeDEnfoncementIndisponible': 'Cette arme ne peut pas servir à enfoncer la porte, ou le coup est déjà porté.',

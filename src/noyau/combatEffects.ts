@@ -1842,7 +1842,7 @@ function makeEffectEnv(get: Get, set: SetFn, sl?: number, label?: string, porteu
 
 /** Le filtre d'adjacence du Soutien autour de `meneur`, lu sur les positions de la file de combat, après le report
  *  compris (#4860) ; `undefined` hors combat. LDB 12 l.196 */
-function adjacentAuMeneur(s: Pick<EtatDeJeu, 'battle' | 'scene'>, meneur: Combatant, cat: Catalogue): ((c: Combatant) => boolean) | undefined {
+export function adjacentAuMeneur(s: Pick<EtatDeJeu, 'battle' | 'scene'>, meneur: Combatant, cat: Catalogue): ((c: Combatant) => boolean) | undefined {
   const lui = inBattleId(s.battle, meneur.id);
   if (!lui?.pos) return undefined;
   return (c) => {

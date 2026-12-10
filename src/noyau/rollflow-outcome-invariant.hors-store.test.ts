@@ -136,7 +136,7 @@ const FIXTURES: Partial<Record<FlowKey, Fix>> = {
       suite: { mode: 'machine', coup: {} },
     },
   }) },
-  // ── Incantation / Focalisation / dissipation (jet propre / DR) ──
+  // ── Incantation / Focalisation (jet propre / DR) ──
   incantation: {
     make: (win) => ({
       battle: arena(),
@@ -154,7 +154,6 @@ const FIXTURES: Partial<Record<FlowKey, Fix>> = {
     battle: { combatants: [hero({ skills: [{ id: 'focalisation', spec: 'feu', characteristic: 'force-mentale', advances: 10 }] }), foe()], log: [] },
     pendingFocus: { casterId: 'A', spellId: sort.id, result: { dr: win ? 2 : 0, isCritical: false, isFumble: false, roll: win ? 8 : 95, target: 40, sl: drFixe(win ? 2 : -5) } },
   }) },
-  dissipation: { make: (win) => ({ battle: arena(), pendingDispel: { casterId: 'A', value: 40, result: win ? WIN : LOSE } }) },
   // ── Opposés BINAIRES (issue = jet de l'ACTEUR, foe figé) ──
   desengagement: { plancherOppose: 2, make: (win) => ({ battle: arena(), pendingDisengage: { moverId: 'A', atk: { roll: 40, target: 45, success: verdictFixe(true), sl: drFixe(1), isDouble: false }, def: win ? WIN : LOSE, result: win ? 'reussite' : 'echec' } }) },
   auContact: { plancherOppose: 2, make: (win) => ({ battle: arena(), pendingAuContact: { moverId: 'A', atk: { roll: 40, target: 45, success: verdictFixe(true), sl: drFixe(1), isDouble: false }, def: win ? WIN : LOSE, result: win ? 'reussite' : 'echec' } }) },
@@ -178,8 +177,7 @@ const FIXTURES: Partial<Record<FlowKey, Fix>> = {
   frenesie: { make: (win) => ({ battle: arena(), pendingFrenzy: { combatantId: 'A', result: win ? WIN : LOSE } }) },
   approche: { make: (win) => ({ battle: arena(), pendingApproach: { combatantId: 'A', test: testDeRegle('calme-d-approche', 'se-rapprocher'), result: win ? WIN : LOSE } }) },
   protection: { make: (win) => ({ battle: arena(), pendingWard: { attackerId: 'A', result: win ? WIN : LOSE } }) },
-  // ── Tests numériques « jet propre » (soin/rechargement/corruption/activité/test) ──
-  rechargement: { make: (win) => ({ battle: arena(), pendingReload: { actorId: 'A', skillValue: 40, difficulty: 'intermediaire', roll: win ? 8 : 95, target: 40, sl: drFixe(win ? 3 : -5), success: verdictFixe(win) } }) },
+  // ── Tests numériques « jet propre » (soin/corruption/activité/test) ──
   mainEnsanglantee: { make: (win) => ({ battle: arena(), pendingHandGate: { attackerId: 'A', hand: 'main', ligne: { base: 40, mods: [], target: 60, difficulty: 'accessible' }, roll: win ? 8 : 95, target: 60, sl: drFixe(win ? 3 : -5), success: verdictFixe(win), pa: { attackerId: 'A', targetId: 'B', location: null, result: null }, title: 'Attaque', icon: 'action/attaquer' } }) },
   soins: { make: (win) => ({ battle: arena(), pendingHeal: { healerId: 'A', mode: 'first-aid', test: 'guerison', bandagesDe: null, skillValue: 40, difficulty: 'intermediaire', roll: win ? 8 : 95, target: 40, sl: drFixe(win ? 3 : -5), success: verdictFixe(win) } }) },
   chirurgie: { make: (win) => ({ battle: arena(), pendingSurgery: { healerId: 'A', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, roll: win ? 8 : 95, target: 40, sl: drFixe(win ? 3 : -5), success: verdictFixe(win) } }) },

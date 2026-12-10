@@ -30,11 +30,9 @@ import type {
   ShipBatteryParticipant,
   PendingShanty,
   PendingFocus,
-  PendingDispel,
   PendingFrenzy,
   PendingApproach,
   PendingWard,
-  PendingReload,
   PendingStateRecovery,
   PendingTest,
   PendingSteamSave,
@@ -251,7 +249,7 @@ import { influencesLocally, refusDeDecisionDeGroupe } from './netOwnership';
 import { estOperation } from './acteDeSoin';
 import { lancerLActeDeSoin } from './medicFlow';
 import { crewRoleValue } from '../engine/crewMorale';
-import { armeDuJetDeRecharge, cibleDeLaRangee, porteurDeLaRangee } from './progresEtendu';
+import { cibleDeLaRangee, porteurDeLaRangee } from './progresEtendu';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import type { IssueDuDe } from '../engine/reverseToken';
@@ -611,7 +609,7 @@ const testOutcome = (r: { roll?: number; target?: number; success?: boolean; sl?
   sealOutcome(!!r?.success, r?.sl ?? 0, r?.roll ?? 0, r?.target ?? 0);
 
 /** Issue d'un Test dont on lit le d100 BRUT (réussite propre = `evaluateTest`, LDB 12 l.25-28) + son DR — les
- *  flux qui gatent la Chance sur le jet propre (soin/rechargement/évaluation/marchandage/corruption…). */
+ *  flux qui gatent la Chance sur le jet propre (soin/évaluation/marchandage/corruption…). */
 const rollOutcome = (r: ({ roll?: number | null; sl?: number | null; target?: number } & Omit<CibleMesuree, 'target'>) | null | undefined): TestOutcome =>
   r?.roll != null
     ? sealOutcome(evaluateTest(r.roll, cibleBrute({ ...r, roll: r.roll, target: r.target ?? 0 })).success, r.sl ?? 0, r.roll, r.target ?? 0)
@@ -948,12 +946,6 @@ function testeDeFocalisation(actor: Combatant, spell: SpellLike): TestDesigne | 
   const skill = focalisationTestee(actor, spell);
   return skill ? { skill } : undefined;
 }
-
-/** Ce que teste le Rechargement `p` de `actor` : Projectiles avec l'arme rechargée (`attackTestOf`, le sujet du
- *  Soutien de `jetDeRecharge`). LDB 62 l.335 */
-const testeDuRechargement = (p: PendingReload, actor: Combatant, cat: Catalogue): TestDesigne => attackTestOf(actor, armeDuJetDeRecharge(p, actor), 'distance', { cat });
-
-
 
 /** Test d'Initiative de la personne au moteur. MDG 12 l.326-328 */
 const TEST_DE_LA_FUITE_DE_VAPEUR: TestDesigne = { characteristic: 'initiative' };
@@ -2279,21 +2271,6 @@ export const FLOWS = paresseux({
     },
   }),
 
-  /** Dissipation permanente (LDB 46 l.158-160) : un Round du Test étendu de Langue (Magick). `value` porte
-   *  déjà le Soutien « même Domaine ». Le DR cumule sur `caster.dispel` au confirm. Calque `focus`. */
-  dissipation: () => makeRollFlow<PendingDispel>({
-    key: 'pendingDispel',
-    clotures: { annuler: 'toujours' },
-    rolled: (p) => !!p.result,
-    actor: (s, p) => porteurParId(s, p.casterId),
-    caps: { forcer: true },
-    resolve: simpleTestResultResolve((p) => p.value, 'intermediaire', TEST_DU_CONTRE_SORT),
-    outcome: (p) => testOutcome(p.result), // Round réussi → pas de Chance ; le cumul gère le DR négatif
-    // Chance « +1 DR » (`bumpSL`) + Résilience GLOBALES via la lentille `result` (LDB 17) ; cible = valeur de Langue (Magick),
-    // le Test du Contre-sort (LDB 46 l.158-160).
-    lens: resultRollLens((p) => cibleDuTest(p.value), TEST_DU_CONTRE_SORT),
-  }),
-
   /** Entrée en Frénésie (LDB 21 l.31-35) : Test de FM. */
   frenesie: () => makeRollFlow<PendingFrenzy>({
     key: 'pendingFrenzy',
@@ -2419,24 +2396,9 @@ export const FLOWS = paresseux({
     touch: touchActors,
   }),
 
-  /** Rechargement (LDB 62 l.335) : Test ÉTENDU de Projectiles — le DR se cumule à l'Appliquer. */
-  rechargement: () => makeRollFlow<PendingReload>({
-    key: 'pendingReload',
-    rolled: (p) => p.roll != null,
-    actor: (s, p) => porteurParId(s, p.actorId),
-    // Vrai Test joueur → Résilience GLOBALE (LDB 17 l.68) via la lentille (`caps.forced` + verbe
-    // `forcerLaReussite`) ; Chance « +1 DR » par `bumpSL` (success intact). Calque `heal`.
-    caps: { forcer: true },
-    resolve: simpleTestResolve((p) => p.skillValue, (p) => p.difficulty, testeDuRechargement), // Test étendu de Projectiles, valeur bakée
-    outcome: (p) => rollOutcome(p),
-    // Chance « +1 DR » (le Test étendu cumule le DR) + Résilience GLOBALE via la lentille plate ; le garde du
-    // forceSuccess (déjà réussi → rien à forcer, LDB 17 l.68) vit dans `dieTarget` (→ null), pas dans `actorTR`.
-    lens: flatRollLens((p) => p.success ? null : cibleDe(p), testeDuRechargement),
-  }),
-
   /** Main ensanglantée (AA 07 l.117) : Test de Dextérité Accessible (+20) PAR ACTION, AVANT d'ouvrir une
    *  attaque avec l'arme tenue dans la main gatée. Vrai Test joueur → Résilience GLOBALE (LDB 17 l.68) via
-   *  la lentille (`caps.forced` + verbe `forcerLaReussite`) ; Chance « +1 DR » par `bumpSL`. Calque `reload`.
+   *  la lentille (`caps.forced` + verbe `forcerLaReussite`) ; Chance « +1 DR » par `bumpSL`.
    *  L'issue (RÉUSSITE → ouvre l'attaque ; ÉCHEC → `disarm` + Action consommée) vit dans `jetValider('mainEnsanglantee')`. */
   mainEnsanglantee: () => makeRollFlow<PendingHandGate>({
     key: 'pendingHandGate',

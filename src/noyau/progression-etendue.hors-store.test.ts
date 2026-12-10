@@ -17,7 +17,9 @@ import { ciblePsy } from '../engine/psych/ciblage';
 import { serveChef } from './monde/shipPostes';
 import { buildStageSteps } from './travelPostes';
 import { applierDe } from './cascade';
-import { TESTE_DE_TEST } from './cascade.testkit';
+import { avanceEtapeCascade } from './cascade.testkit';
+import { etapeDuGenre } from './cargaison.testkit';
+import { garanti } from '../lib/garanti';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 /**
@@ -110,12 +112,10 @@ describe('Poste servi à effectif COMPLET — la cible appliquée est celle anno
     const servants = crew.map(servant);
     serveChef(servants[0], poste); // le chef sert la pièce : il en porte l'arme dérivée (`shipPostes.ts`)
     banc.setState({ battle: { combatants: [ship, ...servants], order: ['ship'], turn: 0, round: 1, acted: false, log: [], crewActed: {} } as never,
-      party: crew.map(servant), facing: { ship: 'N' }, pendingReload: null, scene: null as never });
+      party: crew.map(servant), facing: { ship: 'N' }, scene: null as never });
     banc.getState().rechargerLArme('canon');
-    const pr = banc.getState().pendingReload!;
-    expect(pr.reload).toBe(6);
-    banc.setState({ pendingReload: { ...pr, roll: 20, sl: drFixe(2), success: verdictFixe(true) } });
-    banc.getState().jetValider('rechargement');
+    expect(etapeDuGenre(banc.getState, 'recharge')?.meta?.indice).toBe(6);
+    avanceEtapeCascade(banc.getState, (e) => garanti(e.target, e.id, 'cible') - 20);
     const apres = banc.getState().battle!.combatants.find((c) => c.id === 'ship')!.postes![0];
     expect(apres.loaded).toBe(true);
   });
@@ -127,9 +127,9 @@ describe('Règle optionnelle « DR 0 = ±1 » lue par le pas canonique (LDB 12 l
     const arbalete = { uid: 'arb', label: 'Arbalète', type: 'distance', group: 'arbalete', damage: { flat: 9, plusBF: false }, range: 60,
       reload: 2, loaded: false, reloadProgress: 0, qualities: [{ id: 'recharge', value: 2 }] } as unknown as Weapon;
     const tireur = combattantDeTest({ id: 't', label: 'Tireur', kind: 'heros', weapons: [unarmedWeapon(), arbalete], pos: { x: 5, y: 5 } });
-    banc.setState({ battle: { combatants: [tireur], order: ['t'], turn: 0, round: 1, acted: false, log: [] } as never, party: [tireur], scene: null as never,
-      pendingReload: { teste: TESTE_DE_TEST, actorId: 't', weaponUid: 'arb', reload: 2, progressBefore: 0, skillValue: 50, difficulty: 'intermediaire', ligne: { base: 50, mods: [], target: 50, difficulty: 'intermediaire' }, roll: 45, target: 50, sl: drFixe(0), success: verdictFixe(true) } });
-    banc.getState().jetValider('rechargement');
+    banc.setState({ battle: { combatants: [tireur], order: ['t'], turn: 0, round: 1, acted: false, log: [] } as never, party: [tireur], scene: null as never });
+    banc.getState().rechargerLArme('arb');
+    avanceEtapeCascade(banc.getState, (e) => garanti(e.target, e.id, 'cible'));
     const w = banc.getState().battle!.combatants[0].weapons.find((x) => x.uid === 'arb')!;
     expect(w.reloadProgress).toBe(1);
   });

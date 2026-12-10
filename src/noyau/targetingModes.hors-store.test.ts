@@ -3,6 +3,7 @@
  * les modes à liste exposent les bonnes `candidates` (soin = alliés soignables ; Surincantation =
  * overcastTargetCandidates ; attaque = ennemis via l'affordance par défaut).
  */
+import { etapeDuGenre } from './cargaison.testkit';
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -362,30 +363,30 @@ describe('DISPEL_MODE — le clic-token élit le PORTEUR, il n’attaque jamais'
     }));
   }
 
-  beforeEach(() => { banc.setState({ battle: null, party: [], pendingDispel: null, pendingAttack: null, dispelCarrierId: null }); });
+  beforeEach(() => { banc.setState({ battle: null, party: [], pendingCascade: null, pendingAttack: null, dispelCarrierId: null }); });
 
   it('deux Sorts sur le porteur → le clic ÉLIT le porteur (aucune attaque, aucun jet ouvert)', () => {
     const { hero, e1 } = combat({ action: 'dissipation' });
-    hero.skills.push({ id: 'langue', spec: 'magick', advances: 0 } as never);
+    hero.skills.push({ id: 'langue', spec: 'magick', advances: 10 } as never);
     porteur(e1, 2);
     cliquerSurLeCombattant(banc.getState, 'e1');
     expect(banc.getState().dispelCarrierId, 'le porteur est élu — le SORT reste à choisir').toBe('e1');
     expect(banc.getState().pendingAttack, 'cliquer le porteur ne l’attaque JAMAIS en mode Dissiper').toBeNull();
-    expect(banc.getState().pendingDispel, 'rien n’est engagé tant que le paramètre n’est pas choisi').toBeNull();
+    expect(banc.getState().pendingCascade, 'rien n’est engagé tant que le paramètre n’est pas choisi').toBeNull();
   });
 
   it('UN seul Sort → commit DIRECT (un panneau à un choix serait du bruit)', () => {
     const { hero, e1 } = combat({ action: 'dissipation' });
-    hero.skills.push({ id: 'langue', spec: 'magick', advances: 0 } as never);
+    hero.skills.push({ id: 'langue', spec: 'magick', advances: 10 } as never);
     porteur(e1, 1);
     cliquerSurLeCombattant(banc.getState, 'e1');
     expect(banc.getState().dispelCarrierId, 'aucun paramètre à demander').toBeNull();
-    expect(banc.getState().pendingDispel).toMatchObject({ spellId: 'sort-1', spellCasterId: 'e2', ni: 3 });
+    expect(etapeDuGenre(banc.getState, 'dissipation')?.meta).toMatchObject({ sort: 'sort-1', lanceurDuSort: 'e2', ni: 3 });
   });
 
   it('cible SANS Sort dissipable : rien au survol, et le clic d’une SURFACE dit son refus', () => {
     const { hero, e1, e2 } = combat({ action: 'dissipation' });
-    hero.skills.push({ id: 'langue', spec: 'magick', advances: 0 } as never);
+    hero.skills.push({ id: 'langue', spec: 'magick', advances: 10 } as never);
     porteur(e1, 2);
     const mode = currentTargetingMode(banc.getState);
     expect(mode.affordance!(banc.getState, hero, e2), 'invalide = le survol n’affiche rien').toMatchObject({ kind: 'invalid', reason: 'sans-sort-dissipable' });
@@ -401,7 +402,7 @@ describe('DISPEL_MODE — le clic-token élit le PORTEUR, il n’attaque jamais'
 
   it('le refus ne CONSOMME rien : ni Action, ni Mouvement, ni Avantage, ni jet ouvert', () => {
     const { hero, e1, e2 } = combat({ action: 'dissipation' });
-    hero.skills.push({ id: 'langue', spec: 'magick', advances: 0 } as never);
+    hero.skills.push({ id: 'langue', spec: 'magick', advances: 10 } as never);
     porteur(e1, 2);
     const avant = { ...banc.getState().battle! } as unknown as Record<string, unknown>;
     const avAvantage = hero.advantage;

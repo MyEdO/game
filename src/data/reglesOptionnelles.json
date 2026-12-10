@@ -1869,6 +1869,17 @@
     "hint": "« à moins qu’il ne souhaite se suspendre d’abord, ce qui réduira la hauteur de chute à 2 mètres » (EDO 01 l.231). En combat, « Descente facile » fait payer en Mouvement à demi-vitesse la hauteur que la suspension vous épargne (LDB 15 l.55 et l.57). Avec « Libre », la suspension ne coûte rien de plus que le pas."
   },
   {
+    "id": "recharge-aidant-depense-son-action",
+    "type": "reglesOptionnelles",
+    "label": "Aider à recharger coûte l’Action (maison)",
+    "ref": "LDB 13 l.106 / MDG 12 l.462",
+    "maison": "LDB 13 l.106 laisse au MJ ce qui coûte l’Action ; MDG 12 l.462 laisse un membre de l’équipage soutenir la recharge d’une Arme d’équipe sans en dire le coût. Tous ceux qui participent au jet en portent les conséquences (arbitrage du 2026-12-09, ticket #6561).",
+    "group": "Combat",
+    "kind": "flag",
+    "default": true,
+    "hint": "Le membre de l’équipage qui soutient la recharge d’une pièce y dépense son Action, comme celui qui jette. Si cette option est désactivée, seuls celui qui jette et le combattant dont c’est le tour dépensent la leur."
+  },
+  {
     "id": "valeur-px-par-point-de-puissance",
     "type": "reglesOptionnelles",
     "label": "PX par point de Puissance",

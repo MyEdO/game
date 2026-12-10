@@ -8,6 +8,7 @@ import { evaluateTest, cibleDuTest } from '../engine/tests';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { applyShipPostes } from './monde/shipPostes';
 import { addCondition } from '../engine/conditions';
+import { etapeDuGenre } from './cargaison.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -38,28 +39,29 @@ const ship = (poste: ShipPoste): Combatant =>
 const setup = (poste = firedPoste(), equipage = [marin('gunner')]) => {
   const all = [ship(poste), ...equipage];
   applyShipPostes(all);
-  banc.setState({ battle: { combatants: all, order: ['ship'], turn: 0, round: 1, acted: false, log: [], crewActed: {} } as never, party: equipage, facing: { ship: 'N' }, pendingReload: null, scene: null as never });
+  banc.setState({ battle: { combatants: all, order: ['ship'], turn: 0, round: 1, acted: false, log: [], crewActed: {} } as never, party: equipage, facing: { ship: 'N' }, scene: null as never });
   return all;
 };
 const pieceDe = () => banc.getState().battle!.combatants.find((c) => c.id === 'ship')!.postes![0];
+/** L'étape de la recharge ouverte, `undefined` sans elle. */
+const recharge = () => etapeDuGenre(banc.getState, 'recharge');
 
 describe('rechargerLArme sur la pièce d’un navire — Test étendu du chef (LDB 62 l.335 ; MDG 12 l.462)', () => {
-  it('ouvre la modale de recharge sur le CHEF de pièce, cible = Recharge N, cumul repris', () => {
+  it('ouvre l’étape de recharge sur le CHEF de pièce, cible = Recharge N', () => {
     setup();
     banc.getState().rechargerLArme('canon');
-    const pr = banc.getState().pendingReload!;
-    expect(pr.actorId).toBe('gunner');
-    expect(pr.weaponUid).toBe('canon');
-    expect(pr.reload).toBe(6);
-    expect(pr.progressBefore).toBe(5);
+    const e = recharge()!;
+    expect(e.actorId).toBe('gunner');
+    expect(e.meta?.arme).toBe('canon');
+    expect(e.meta?.indice).toBe(6);
   });
 
   it('réussite suffisante → la PIÈCE est rechargée ; l’Action du chef est dépensée, pas celle du navire (LDB 13 l.106, arbitrage #3595)', () => {
     seedBattleRng(1); // jet bas → réussite, DR ≥ 1 → 5 + DR ≥ 6 → rechargée
     setup();
     banc.getState().rechargerLArme('canon');
-    banc.getState().jetLancer('rechargement');
-    banc.getState().jetValider('rechargement');
+    banc.getState().jetLancer('cascade');
+    banc.getState().jetValider('cascade');
     const st = banc.getState();
     expect(pieceDe().loaded).toBe(true);
     expect(pieceDe().reloadProgress).toBe(0);
@@ -72,44 +74,54 @@ describe('rechargerLArme sur la pièce d’un navire — Test étendu du chef (L
     banc.setState({ travelPlan: { sea: { weather: { precipitations: 'aucune', visibilite: 'brouillard' } } } as TravelPlan });
     seedBattleRng(1);
     banc.getState().rechargerLArme('canon');
-    banc.getState().jetLancer('rechargement');
-    const p = banc.getState().pendingReload!;
-    expect(p.roll).toEqual(expect.any(Number));
-    expect(p.ligne.mods.some((m) => m.label === 'Brouillard')).toBe(false);
-    expect(p.sl).toBe(evaluateTest(p.roll!, cibleDuTest(p.target)).sl);
-    banc.getState().jetValider('rechargement');
+    banc.getState().jetLancer('cascade');
+    const p = recharge()!;
+    const r = p.result as { roll: number; sl: number };
+    expect(r.roll).toEqual(expect.any(Number));
+    expect((p.mods ?? []).some((m) => m.label === 'Brouillard')).toBe(false);
+    expect(r.sl).toBe(evaluateTest(r.roll, cibleDuTest(p.target!)).sl);
+    banc.getState().jetValider('cascade');
     expect(pieceDe().loaded).toBe(true);
   });
 
   it('une pièce DÉJÀ chargée → rien à recharger', () => {
     setup(firedPoste({ loaded: true }));
     banc.getState().rechargerLArme('canon');
-    expect(banc.getState().pendingReload).toBeNull();
+    expect(recharge()).toBeUndefined();
   });
 
   it('chef qui a DÉJÀ pris son Action ce Round (crewActed) → refusé : une recharge par Action', () => {
     setup();
     banc.setState({ battle: { ...banc.getState().battle!, crewActed: { ship: ['gunner'] } } as never });
     banc.getState().rechargerLArme('canon');
-    expect(banc.getState().pendingReload).toBeNull();
+    expect(recharge()).toBeUndefined();
   });
 
   it('chef Sonné → refusé : la recharge est son Action, qu’il ne peut prendre (LDB 16 l.125)', () => {
     const [, chef] = setup();
     addCondition(chef, 'sonne');
     banc.getState().rechargerLArme('canon');
-    expect(banc.getState().pendingReload).toBeNull();
+    expect(recharge()).toBeUndefined();
   });
 
-  it('un servant adjacent qualifié SOUTIENT le Test de recharge (+10) et voit son Round engagé (MDG 12 l.462 ; LDB 12 l.187-196)', () => {
+  it('un servant adjacent qualifié, retenu, SOUTIENT le Test de recharge (+10) (MDG 12 l.462 ; LDB 12 l.187-196)', () => {
     seedBattleRng(1);
     setup(firedPoste({ crewIds: ['gunner', 'aide'] }), [marin('gunner'), marin('aide', { x: 5, y: 6 })]);
     banc.getState().rechargerLArme('canon');
-    const pr = banc.getState().pendingReload!;
-    expect(pr.soutien?.ids).toEqual(['aide']);
-    expect(pr.soutien?.bonus).toBe(10);
-    banc.getState().jetLancer('rechargement');
-    banc.getState().jetValider('rechargement');
+    expect(recharge()!.support).toBeUndefined();
+    banc.getState().jetRegler('cascade', 'participants', ['gunner', 'aide'], recharge()!.id);
+    const e = recharge()!;
+    expect(e.support?.ids).toEqual(['aide']);
+    expect(e.support?.bonus).toBe(10);
+  });
+
+  it('toute l’équipe qui sert la pièce est engagée ce Round, qu’elle aide au Test ou non (MDG 12 l.442-458 ; MDG 14 l.53)', () => {
+    seedBattleRng(1);
+    setup(firedPoste({ crewIds: ['gunner', 'aide'] }), [marin('gunner'), marin('aide', { x: 5, y: 6 })]);
+    banc.getState().rechargerLArme('canon');
+    const id = recharge()!.id;
+    banc.getState().jetLancer('cascade', id);
+    banc.getState().jetValider('cascade');
     expect(banc.getState().battle!.crewActed?.['ship']).toEqual(expect.arrayContaining(['gunner', 'aide']));
   });
 });
@@ -140,7 +152,7 @@ describe('cycle bordée → recharge → re-bordée (MDG 12-14)', () => {
     seedBattleRng(1);
     const all = [cycleShip(), gunnerPJ(), foe()];
     applyShipPostes(all);
-    banc.setState({ battle: { combatants: all, order: ['ship'], turn: 0, round: 1, acted: false, log: [], crewActed: {} } as never, party: [gunnerPJ()], facing: { ship: 'N' }, pendingShipBattery: null, pendingReload: null, scene: null as never });
+    banc.setState({ battle: { combatants: all, order: ['ship'], turn: 0, round: 1, acted: false, log: [], crewActed: {} } as never, party: [gunnerPJ()], facing: { ship: 'N' }, pendingShipBattery: null, scene: null as never });
     // Round 1 : bordée tribord → la pièce tire puis est DÉCHARGÉE.
     banc.getState().ouvrirLaBordee('ship', 'target');
     banc.getState().jetLancer('tirDeBatterie', 'gunner');
@@ -152,9 +164,9 @@ describe('cycle bordée → recharge → re-bordée (MDG 12-14)', () => {
     // Round 2 (crewActed réinitialisé) : recharge de la pièce.
     banc.setState({ battle: { ...banc.getState().battle!, round: 2, crewActed: {} } as never });
     banc.getState().rechargerLArme('canon');
-    expect(banc.getState().pendingReload).toBeTruthy();
-    banc.getState().jetLancer('rechargement');
-    banc.getState().jetValider('rechargement');
+    expect(recharge()).toBeTruthy();
+    banc.getState().jetLancer('cascade');
+    banc.getState().jetValider('cascade');
     expect(banc.getState().battle!.combatants.find((c) => c.id === 'ship')!.postes![0].loaded).toBe(true); // rechargée
     // Round 2, après recharge : la bordée redevient possible.
     banc.getState().ouvrirLaBordee('ship', 'target');

@@ -608,6 +608,9 @@ export interface GroupeDuTest extends Omit<OptionsDuGroupe, 'extraMod' | 'sense'
   dansLaValeur?: (actor: Combatant) => ModLine[];
   /** Test étendu : au `5e`, les aidants jettent chacun leur Test au lieu de soutenir (`soutienDuMeneurEtendu`). */
   etendu?: true;
+  /** Le Test coûte à chaque participant : le jet proposé est l'acteur seul, les aidants s'ajoutent par le réglage
+   *  `participants`. LDB 46 l.160, l.162 ; LDB 12 l.187 */
+  sansAidantPropose?: true;
 }
 
 /** Ce que la ligne de chaque candidat déclare : sa Difficulté, la même pour tous ou la sienne, le sens sollicité, les
@@ -627,7 +630,7 @@ export function candidatsDuTest(
   groupe: GroupeDuTest, voies: SujetDuJet | readonly VoieDuTest[] | ((actor: Combatant) => SujetDuJet | readonly VoieDuTest[]), ligne: LigneDuGroupe,
   cat: Catalogue = catalogueDuProcessus(),
 ): { propose: JetDuGroupe; acteur: Combatant; candidats: CandidatDuTest[] } | null {
-  const { membres, dansLaValeur, etendu, ...options } = groupe;
+  const { membres, dansLaValeur, etendu, sansAidantPropose, ...options } = groupe;
   const lignes = (c: Combatant): ModLine[] => dansLaValeur?.(c) ?? [];
   const resultat = candidatsDuGroupe(membres, voies, {
     ...options, sense: ligne.sense, ...(dansLaValeur ? { extraMod: (c: Combatant) => lignes(c).reduce((n, l) => n + l.value, 0) } : {}),
@@ -658,7 +661,8 @@ export function candidatsDuTest(
     // LDB 12 l.189
     const retenables = eligibles.filter((a) => a.valeur <= valeur).map((a) => a.id);
     const crans: LigneDuCran[] = [];
-    for (let k = 0; k <= retenables.length; k++) {
+    // MDG 12 l.462
+    for (let k = 0; k <= Math.min(retenables.length, options.aidantsMax ?? Infinity); k++) {
       const s = support && soutienDe(actor, test, retenables.slice(0, k), cat);
       // LDB 12 l.198
       if (s && s.ids.length < k) break;
@@ -669,11 +673,14 @@ export function candidatsDuTest(
       const aidant = garanti([...(groupe.soutiens?.(actor) ?? membres)].find((c) => c.id === id), id, 'aidant du Test étendu');
       return { id, ...cibleMesuree(rollStep({ actor: aidant, test: sujet, difficulty }, cat)) };
     }) : [];
-    return { id: actor.id, chance, valeur, difficulty, ...(teste ? { teste } : {}), eligibles, lignes: crans, ...(aidants.length ? { aidants } : {}) };
+    return {
+      id: actor.id, chance, valeur, difficulty, ...(teste ? { teste } : {}), eligibles, lignes: crans, ...(aidants.length ? { aidants } : {}),
+      ...(options.aidantsMax !== undefined ? { aidantsMax: options.aidantsMax } : {}),
+    };
   };
   const candidats = resultat.candidats.map(monter);
   const acteur = resultat.propose.actor;
-  const proposeLeJet = composerLeJet(candidats, [acteur.id, ...(resultat.propose.support?.ids ?? [])], (id) => (id === acteur.id ? acteur : undefined));
+  const proposeLeJet = composerLeJet(candidats, [acteur.id, ...(sansAidantPropose ? [] : resultat.propose.support?.ids ?? [])], (id) => (id === acteur.id ? acteur : undefined));
   if ('refus' in proposeLeJet) throw new Error(`Test de groupe : l'équipe du proposé ${acteur.id} se refuse (${proposeLeJet.refus})`);
   return { propose: proposeLeJet, acteur, candidats };
 }
@@ -695,8 +702,10 @@ export function composerLeJet(
   // LDB 12 l.189
   const plusFort = aidants.find((a) => a.valeur > jeteur.valeur);
   if (plusFort) return { refus: t('jet.refus.participants.plusFort', { name: nom(plusFort.id), jeteur: nom(jeteur.id) }) };
-  const { lignes, eligibles: _eligibles, chance: _chance, valeur: _valeur, aidants: etendus, ...fiche } = jeteur;
+  const { lignes, eligibles: _eligibles, chance: _chance, valeur: _valeur, aidants: etendus, aidantsMax, ...fiche } = jeteur;
   const ids = aidants.map((a) => a.id);
+  // MDG 12 l.462
+  if (aidantsMax !== undefined && ids.length > aidantsMax) return { refus: t('jet.refus.participants.plafond', { jeteur: nom(jeteur.id), n: aidantsMax }) };
   // CRB 024 l.144 ; CRB 076 l.115
   const aideParAvantage = !!etendus || !!lignes[1]?.support?.avantage;
   const ligneDuCran = lignes[aideParAvantage ? Math.min(ids.length, 1) : ids.length];
@@ -1293,8 +1302,9 @@ export type MonoSpec = (MonoBase & (
    *  lesquels les joueurs retiennent les participants (réglage `participants`), chacun à sa Difficulté quand elle dépend de lui. */
   | (Omit<MonoBase, 'difficulty' | 'rollLabel'> & {
     difficulty: LigneDuGroupe['difficulty'];
-    /** Le Test, ou les Tests au choix : chaque candidat prend sa voie, et la ligne de jet nomme la sienne. */
-    test: SujetDuJet | readonly VoieDuTest[];
+    /** Le Test, ou les Tests au choix, les mêmes pour tous ou ceux de chaque candidat : chaque candidat prend sa voie, et
+     *  la ligne de jet nomme la sienne. */
+    test: SujetDuJet | readonly VoieDuTest[] | ((actor: Combatant) => SujetDuJet | readonly VoieDuTest[]);
     groupe: GroupeDuTest; ligne?: Omit<LigneDuGroupe, 'difficulty'>; rollLabel?: never; actor?: never; monde?: never; montee?: never; teste?: never;
   });
 

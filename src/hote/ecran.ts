@@ -108,6 +108,7 @@ import {
   type DayPhaseId,
   cibleDuCodex,
   ordreDuRoundSuivant,
+  aAgiCeRound,
   humanizeLevee,
   opRow,
   type Renvoyable,
@@ -1391,7 +1392,7 @@ function ordreDuTour(etat: Jeu, c: Combat, ouverte: FicheOuverte | null): (Entit
   const suite = ordreDuRoundSuivant(b);
   return [
     ...(suite ? [...rangs('suite', suite.filter((id) => enVue.includes(id)).slice(0, TETE_DU_ROUND_SUIVANT)), ligne('round', t('ecran.round', { round: c.round + 1 }))] : []),
-    ...rangs('ordre', enVue.filter((id) => b.order.indexOf(id) >= b.turn)),
+    ...rangs('ordre', enVue.filter((id) => !aAgiCeRound(b, id))),
   ];
 }
 

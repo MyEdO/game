@@ -2,11 +2,13 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { inexplique } from './cascade.testkit';
+import { etapeDuGenre } from './cargaison.testkit';
+import { garanti } from '../lib/garanti';
 import { rollLine, assertSeparabilite, SEPARABILITE, type RollLineCombat } from './ligneDeJet';
 import { openCombatEndCascade, openContractionCascade, openAttackCascade } from './combatFlow';
 import { resolveActGates } from './combat/turnHooks';
 import { forceCrewRole } from './shipManeuver';
-import { combatBaseValue, combatValue, combatValueMods, combineMods, type ModLine } from '../engine/combat';
+import { attackTestOf, combatBaseValue, combatValue, combineMods, type ModLine } from '../engine/combat';
 import { combatTestPenalty, testStatePenalty, testStatePenaltyParts } from '../engine/conditions';
 import { testValue, testValueParts, skillBaseValue, rawCombatTestBase } from '../engine/skills';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
@@ -82,12 +84,12 @@ function setBattle(combatants: Combatant[], activeId: string) {
       action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, acted: false,
       log: [], over: null,
     },
-    pendingHeal: null, pendingReload: null, pendingHandGate: null, pendingCascade: null,
+    pendingHeal: null, pendingHandGate: null, pendingCascade: null,
   } as never);
 }
 
-describe('Rechargement (combatSlice) — canal COMBAT du monteur', () => {
-  it('base = valeur de combat NUE, l’effet char-qualifié est une chip NOMMÉE, cible INCHANGÉE', () => {
+describe('Rechargement — Test de Projectiles de la porte du Test de groupe (LDB 62 l.335 ; LDB 16 l.86-101)', () => {
+  it('cible = valeur du Test, États et effet char-qualifié compris ; l’écart base→cible intégralement nommé', () => {
     const tireur = hero({
       id: 'tir', label: 'Tireur', conditions: ETAT, activeEffects: effetCT,
       skills: [{ id: 'projectiles', advances: 20, characteristic: 'capacite-de-tir' }] as never,
@@ -96,20 +98,15 @@ describe('Rechargement (combatSlice) — canal COMBAT du monteur', () => {
     setBattle([tireur], 'tir');
 
     // ORACLE recalculé à la main depuis les jumelles du moteur (jamais relu du site).
-    const nue = combatBaseValue(tireur, 'distance', tireur.weapons[0], { cat: get().catalogue });
-    const jetee = combatValue(tireur, 'distance', tireur.weapons[0]);
-    expect(jetee, 'l’effet char-qualifié sépare la nue de la valeur jetée — sinon le test ne prouve rien').toBeLessThan(nue);
-    expect(jetee, 'la valeur de COMBAT n’est pas la valeur hors combat : le canal a un sens')
-      .not.toBe(testValue(tireur, { skill: { id: 'projectiles' }, characteristic: 'capacite-de-tir' }));
+    const sujet = attackTestOf(tireur, tireur.weapons[0], 'distance', { cat: get().catalogue });
+    const valeur = testValue(tireur, sujet);
+    const sain = testValue({ ...tireur, conditions: [], activeEffects: [] }, sujet);
+    expect(valeur, 'l’État et l’effet char-qualifié comptent au Test — sinon le test ne prouve rien').toBe(sain - 20);
 
     get().rechargerLArme();
-    const pr = get().pendingReload!;
-    expect(pr.target).toBe(clampTarget(cibleDuTest(jetee + modificateurDeDifficulte('intermediaire', '4e'))).target);
-
-    const ligne = rollLine({ actor: tireur, difficulty: 'intermediaire', valeur: pr.skillValue, combat: { kind: 'distance', weapon: tireur.weapons[0] } });
-    expect(ligne.base, 'Niveau de combat NU (LDB 09 l.17 sur CC/CT + Spé du Groupe)').toBe(nue);
-    expect(ligne.mods.reduce((s, m) => s + m.value, 0)).toBe(combatValueMods(tireur, 'distance', tireur.weapons[0]));
-    expect(inexplique({ ...ligne, difficulty: pr.difficulty }), 'aucune chip « autres »').toBe(0);
+    const e = garanti(etapeDuGenre(get, 'recharge'), 'recharge', 'étape');
+    expect(e.target).toBe(clampTarget(cibleDuTest(valeur + modificateurDeDifficulte('intermediaire', '4e'))).target);
+    expect(inexplique(e), 'aucune chip « autres »').toBe(0);
   });
 });
 
