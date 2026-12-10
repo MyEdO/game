@@ -20,8 +20,8 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 /**
  * LA RECHARGE D'UNE PIÈCE, TEST DE GROUPE (C4 de #6586) : le servant qui recharge et l'équipage de la pièce qui a encore
  * son Action en sont les candidats ; un seul membre de l'équipage peut l'aider (MDG 12 l.462) ; le plus fort des
- * participants jette (LDB 12 l.189) ; chaque participant dépense son Action, l'actif aussi quand il est écarté (LDB 13
- * l.23, l.106 ; arbitrage du 2026-12-09 au ticket #6561).
+ * participants jette (LDB 12 l.189) ; chaque participant dépense son Action, l'actif aussi quand il est écarté
+ * (LDB 13 l.23, l.106 ; arbitrage du 2026-12-09 au ticket #6561).
  */
 const servant = (id: string, x: number, ct: number): Combatant => combattantDeTest({
   id, label: id, kind: 'heros', pos: { x, y: 6 },
