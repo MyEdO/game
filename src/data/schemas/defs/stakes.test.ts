@@ -1,66 +1,97 @@
-/**
- * #1681 — ce que le SCHÉMA de `stakes.json` tient au parse, sur le document RÉEL : ses invariants
- * d'entrée, rendus par cascade (`schemas/defs/stakes.ts`).
- */
+/** #1681, #5070. */
 import { describe, expect, it } from 'vitest';
-import { schema } from './stakes';
-import stakesJson from '../../stakes.json';
+import { adresseDeTest, catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../catalogue/references';
-import { catalogueDuProcessus } from '../../catalogueDuProcessus';
+import { schema } from './stakes';
 
-type Entree = { id: string; cascade: string; [k: string]: unknown };
-const clone = (): Entree[] => structuredClone(stakesJson) as unknown as Entree[];
-const uneDe = (doc: Entree[], cascade: string, filtre: (e: Entree) => boolean = () => true): Entree => {
-  const e = doc.find((x) => x.cascade === cascade && filtre(x));
-  expect(e, `aucune entrée de cascade « ${cascade} » — la fixture ne mesure rien`).toBeDefined();
-  return e!;
-};
-/** Message(s) d'erreur du parse, à plat. */
-const refus = (doc: unknown): string => {
-  const r = parserSousCatalogue(schema, doc, catalogueDuProcessus());
-  expect(r.success, 'le document a parsé alors qu’il devait être REFUSÉ').toBe(false);
-  return r.success ? '' : r.error.issues.map((i) => i.message).join(' ');
-};
+const livre = {
+  'books.json': [{
+    id: 'livre-des-enjeux-de-test', type: 'books', label: 'Livre des enjeux de test',
+    abbr: 'LET', language: null, folder: null,
+  }],
+} satisfies LivreDeTest;
+const catalogueSansFoyer = catalogueDeTest(livre);
+const source = { book: idDeFixtureSousCatalogue('book', livre['books.json'][0].id, undefined, catalogueSansFoyer), page: 1 };
+const foyer = {
+  id: 'foyer-des-enjeux-de-test', type: 'regles', label: 'Foyer des enjeux de test', source,
+  descRef: adresseDeTest(source.book),
+} satisfies NonNullable<LivreDeTest['regles.json']>[number];
+const catalogue = catalogueDeTest({ ...livre, 'regles.json': [foyer] });
+
+const rule = { type: 'regle', id: idDeFixtureSousCatalogue('regle', foyer.id, undefined, catalogue) } as const;
+const [nuit, voyage, flux, combatSansGabarit, combatSurSource] = [
+  {
+    id: 'enjeu-de-nuit-de-test', type: 'stakes', label: 'Enjeu de nuit de test', source,
+    cascade: 'nuit', template: 'Gabarit de nuit', form: 'descripteur', rule,
+  },
+  {
+    id: 'enjeu-de-voyage-de-test', type: 'stakes', label: 'Enjeu de voyage de test', source,
+    cascade: 'voyage', template: 'Gabarit de voyage', form: 'descripteur', rule,
+  },
+  {
+    id: 'enjeu-de-flux-de-test', type: 'stakes', label: 'Enjeu de flux de test', source,
+    cascade: 'flux', template: 'Gabarit de flux', form: 'descripteur', entryCategory: 'symptoms',
+  },
+  {
+    id: 'enjeu-de-combat-de-test', type: 'stakes', label: 'Enjeu de combat de test', source,
+    cascade: 'combat', rule,
+  },
+  {
+    id: 'enjeu-de-combat-sur-source-de-test', type: 'stakes', label: 'Enjeu de combat sur source de test', source,
+    cascade: 'combat', template: 'Gabarit de combat', form: 'descripteur', entryFromSource: true,
+  },
+] as const satisfies NonNullable<LivreDeTest['stakes.json']>;
+
+const refus = (doc: unknown) => parserSousCatalogue(schema, doc, catalogue).error?.issues;
 
 describe('stakes.json — une collection, quatre cascades, leurs invariants gardés au parse', () => {
-  it('TÉMOIN : le document RÉEL parse', () => {
-    expect(parserSousCatalogue(schema, stakesJson, catalogueDuProcessus()).success).toBe(true);
+  it('accepte les quatre cascades quand le foyer cité figure dans le catalogue reçu', () => {
+    const doc = [nuit, voyage, flux, combatSansGabarit, combatSurSource];
+    expect(parserSousCatalogue(schema, doc, catalogue).success).toBe(true);
+    expect(parserSousCatalogue(schema, doc, catalogueSansFoyer).error?.issues).toEqual(
+      [0, 1, 3].map((rang) => expect.objectContaining({
+        path: [rang, 'rule', 'id'],
+        message: expect.stringContaining(`« ${foyer.id} » est absent du catalogue`),
+      })),
+    );
+    expect(parserSousCatalogue(schema, doc, catalogue).success).toBe(true);
   });
 
   it('`form` et `template` vont ensemble', () => {
-    const doc = clone();
-    delete uneDe(doc, 'nuit').form;
-    expect(refus(doc)).toMatch(/la forme qualifie le gabarit/);
+    const { form: _forme, ...sansForme } = nuit;
+    expect(refus([sansForme])).toContainEqual(expect.objectContaining({
+      path: [0, 'form'], message: expect.stringContaining('la forme qualifie le gabarit'),
+    }));
   });
 
   it('une cascade à PORTE refuse une entrée sans foyer ni catégorie d’entrée ; le voyage l’admet', () => {
-    const nuit = clone();
-    delete uneDe(nuit, 'nuit').rule;
-    expect(refus(nuit)).toMatch(/ni foyer \(rule\) ni catégorie d’entrée/);
-    const voyage = clone();
-    delete uneDe(voyage, 'voyage', (e) => !!e.rule).rule;
-    expect(parserSousCatalogue(schema, voyage, catalogueDuProcessus()).success).toBe(true);
+    const { rule: _foyerDeNuit, ...nuitSansFoyer } = nuit;
+    expect(refus([nuitSansFoyer])).toContainEqual(expect.objectContaining({
+      path: [0, 'rule'], message: expect.stringContaining('ni foyer (rule) ni catégorie d’entrée'),
+    }));
+    const { rule: _foyerDeVoyage, ...voyageSansFoyer } = voyage;
+    expect(parserSousCatalogue(schema, [voyageSansFoyer], catalogue).success).toBe(true);
   });
 
   it('une clé de CHARGE d’une autre cascade est refusée, en nommant la cascade', () => {
-    const doc = clone();
-    uneDe(doc, 'nuit').entryCategory = 'symptoms';
-    expect(refus(doc)).toMatch(/« entryCategory » n’appartient qu’au\(x\) cas cascade « flux, combat »/);
+    expect(refus([{ ...nuit, entryCategory: flux.entryCategory }])).toContainEqual(expect.objectContaining({
+      message: expect.stringContaining('« entryCategory » n’appartient qu’au(x) cas cascade « flux, combat »'),
+    }));
   });
 
   it('l’id est la seule identité : deux entrées ne portent pas le même, une `cle` est refusée', () => {
-    const doublon = clone();
-    const [a, b] = doublon.filter((e) => e.cascade === 'combat');
-    b.id = a.id;
-    expect(refus(doublon)).toMatch(new RegExp(`« ${a.id} » dupliqué`));
-    const cle = clone();
-    uneDe(cle, 'voyage').cle = 'fleuveNavigation';
-    expect(refus(cle)).toMatch(/Clé non reconnue : "cle"/);
+    expect(refus([combatSansGabarit, { ...combatSurSource, id: combatSansGabarit.id }])).toContainEqual(expect.objectContaining({
+      message: expect.stringContaining(`« ${combatSansGabarit.id} » dupliqué`),
+    }));
+    expect(refus([{ ...voyage, cle: 'fleuveNavigation' }])).toContainEqual(expect.objectContaining({
+      message: expect.stringContaining('Clé non reconnue : "cle"'),
+    }));
   });
 
   it('une catégorie d’entrée sans pool est refusée', () => {
-    const doc = clone();
-    uneDe(doc, 'flux').entryCategory = 'categorie-sans-pool';
-    expect(refus(doc)).toMatch(/ : la catégorie d’entrée « categorie-sans-pool » n’a aucun pool/);
+    expect(refus([{ ...flux, entryCategory: 'categorie-sans-pool' }])).toContainEqual(expect.objectContaining({
+      path: [0, 'entryCategory'],
+      message: expect.stringContaining('la catégorie d’entrée « categorie-sans-pool » n’a aucun pool'),
+    }));
   });
 });
