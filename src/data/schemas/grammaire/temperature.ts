@@ -12,19 +12,26 @@ import { ref } from './ref';
 import { mecaniqueDe, REGIMES_DES_HEROS_VISES } from './mecanique';
 import { structureDuDomaine } from './interne/domaine';
 
-/** L'équipement qui protège d'une température : les capacités d'objet qui le font (`isShelter` : l'abri que la route
- *  fournit ; toute autre : portée par le héros), la dispense quand rien ne manque et les crans de Difficulté qu'ajoute
- *  chaque pièce manquante. EDOC 08 l.90 ; LDB 65 l.44 */
+/** L'équipement qui protège d'une température, à l'Étape : les capacités d'objet que porte le héros (`capacites`), l'abri
+ *  que la route fournit (`abri`), la dispense quand rien ne manque et les crans de Difficulté qu'ajoute chaque pièce
+ *  manquante. EDOC 08 l.90 ; LDB 65 l.44 */
 const equipementSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  pieces: z.array(capaciteDObjetSchema).min(1),
+  capacites: z.array(capaciteDObjetSchema),
+  abri: z.boolean(),
   dispenseSiComplet: z.boolean(),
   cransParPieceManquante: z.number().int().min(0),
+}).superRefine((e, ctx) => {
+  const doublons = e.capacites.filter((c, i) => e.capacites.indexOf(c) !== i);
+  if (doublons.length) ctx.addIssue({ code: 'custom', path: ['capacites'], message: `l’équipement qui protège répète ${doublons.join(', ')}` });
+  if (!e.capacites.length && !e.abri) ctx.addIssue({ code: 'custom', path: ['capacites'], message: 'l’équipement qui protège nomme une pièce : une capacité d’objet, ou l’abri' });
+  if (!e.dispenseSiComplet && !e.cransParPieceManquante) ctx.addIssue({ code: 'custom', path: ['dispenseSiComplet'], message: 'l’équipement qui protège dispense du Test quand rien ne manque, ou coûte des crans par pièce manquante' });
 }), {
-  pieces: { label: 'Pièces qui protègent' },
+  capacites: { label: 'Capacités d’objet qui protègent' },
+  abri: { label: 'Abri' },
   dispenseSiComplet: { label: 'Aucun Test si rien ne manque' },
   cransParPieceManquante: { label: 'Crans de Difficulté par pièce manquante' },
 }), {
-  raison: 'l’équipement qui protège d’une température, que seule la température compose : lu par la fabrique du Test d’Exposition (#6655)',
+  raison: 'l’équipement qui protège d’une température, que seule la température compose : lu par la fabrique du Test d’Exposition à l’Étape (#6655)',
   ticket: 6498,
 });
 
@@ -51,7 +58,7 @@ export const temperatureSchema = structureDuDomaine(nommerChamps(z.strictObject(
   difficulty: { label: 'Difficulté' },
   exposure: { label: 'Exposition' },
   litresParJour: { label: 'Litres par jour' },
-  equipement: { label: 'Équipement qui protège', hint: 'Présent, et sa règle optionnelle active quand la température en nomme une : il fixe, héros par héros, la dispense et la Difficulté du Test d’Exposition, à la place de la pénalité sans manteau ; absent : la pénalité sans manteau s’applique au froid' },
+  equipement: { label: 'Équipement qui protège', hint: 'Présent, et sa règle optionnelle active quand la température en nomme une : il fixe, héros par héros, la dispense et la Difficulté du Test d’Exposition de fin d’Étape, et remplace la pénalité sans manteau quand il coûte des crans ; la nuit, la mer et les effets de scène ne le lisent pas' },
   gatedByRule: { label: 'Règle optionnelle requise', hint: 'Présente : le Test d’Exposition de fin d’Étape et la suite d’un échec ne se jouent que si cette règle optionnelle est active' },
   consequence: { label: 'Suite d’un échec', hint: 'Ce qu’un Test d’Exposition raté à cette température déclenche en plus de son escalade, joué sur le héros qui l’a raté' },
   source: { label: 'Source' },

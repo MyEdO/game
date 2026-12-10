@@ -415,10 +415,10 @@
       "difficulty": "intermediaire",
       "exposure": "froid",
       "equipement": {
-        "pieces": [
-          "weatherProtection",
-          "isShelter"
+        "capacites": [
+          "weatherProtection"
         ],
+        "abri": true,
         "dispenseSiComplet": true,
         "cransParPieceManquante": 0
       },
@@ -476,10 +476,10 @@
       "difficulty": "intermediaire",
       "exposure": "froid",
       "equipement": {
-        "pieces": [
-          "weatherProtection",
-          "isShelter"
+        "capacites": [
+          "weatherProtection"
         ],
+        "abri": true,
         "dispenseSiComplet": false,
         "cransParPieceManquante": 1
       },

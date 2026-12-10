@@ -6452,7 +6452,7 @@ export const fr = {
   'codex.fiche.testToutesLesH': 'Test toutes les {testEveryHours} h — {v} ({exposure})',
   'codex.fiche.equipementQuiProtege': 'Équipement qui protège',
   'codex.fiche.dispenseSiComplet': 'aucun Test si rien ne manque',
-  'codex.fiche.cransParPieceManquante': '{steps} cran{v} plus difficile par pièce manquante',
+  'codex.fiche.cransParPieceManquante': '{steps} cran{s} plus difficile par pièce manquante',
   'codex.fiche.piecesEtRegles': '{pieces} — {regles}',
   'codex.fiche.drAuDelaDeM': '{drPenalty} DR au-delà de {beyondM} m',
   'codex.fiche.vents': 'Vents',

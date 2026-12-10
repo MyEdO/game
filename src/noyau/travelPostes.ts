@@ -385,7 +385,7 @@ function expositionDeLEtape(
   const def = temperature && temperatureDef(temperature.id, cat);
   if (!temperature || !def?.exposure || severiteDExposition(stage.weather, cat) === 'clement') return { bande: [], applique: [] };
   return exposureWaveBand(heros, {
-    route: 'etapeExposition', id, volet: def.exposure, difficulte: def.difficulty ?? DIFFICULTE_PAR_DEFAUT, vagues: 1, abri,
+    route: 'etapeExposition', id, volet: def.exposure, difficulte: def.difficulty ?? DIFFICULTE_PAR_DEFAUT, vagues: 1, etape: { abri },
     temperature: temperature.id, stake: stakeRef('voyage', 'voyage-exposition', { values: { chars: exposureFirstFailChars(def.exposure) } }, cat),
   }, cat);
 }

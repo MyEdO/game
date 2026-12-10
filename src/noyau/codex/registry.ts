@@ -62,7 +62,7 @@ import { file as fichierSemencesDeScene } from '../../data/schemas/defs/semences
 import { reliefDefaultsSchema } from '../../data/schemas/defs-scenes/scene';
 import type { EnveloppeDocument } from '../../data/schemas/grammaire/document';
 import type { ZodRecord } from 'zod';
-import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
+import { libelleDeValeur, metaDesChamps } from '../../data/schemas/grammaire/meta';
 import { attitudeSchema } from '../../data/schemas/grammaire/faction';
 import { shipSizeSchema } from '../../data/schemas/grammaire/valeurs';
 import {
@@ -181,7 +181,7 @@ import { equipementDuPlan, pasDuPlan } from '../monde/planDuNiveau';
 // Ordre des arrêts d'une rampe de terrain : SOURCE UNIQUE partagée avec les émetteurs SVG — la fiche
 // Codex lit la rampe dans l'ordre où le rendu la peint, jamais dans l'ordre des clés du Record.
 import { terrainStopsOrdonnes } from '../monde/terrain';
-import { t as tr, type MsgKey } from '../../i18n'; // alias : `t` est un identifiant local très fréquent ici (traits, talents, tables)
+import { pluriel, t as tr, type MsgKey } from '../../i18n'; // alias : `t` est un identifiant local très fréquent ici (traits, talents, tables)
 import type { EtatDeclare } from '../../data/schemas/defs-scenes/formes-d-etat';
 
 /** Les états de campagne du Codex : aucun. Le Codex ne projette que `src/data`, jamais une couche de
@@ -534,16 +534,20 @@ const testDeTemperature = (t: EntreeDuDataset<'weatherTemperatures'>, cat: Catal
     ? tr('codex.fiche.testToutesLesH', { testEveryHours: String(t.testEveryHours), v: libelleDeDifficulte(t.difficulty, coeurDeLaPartie(cat)), exposure: libelleDeValeur(temperatureSchema.shape.exposure, t.exposure) })
     : null;
 
-/** L'équipement qui protège d'une température (`equipement`) : ses pièces, la dispense quand rien ne manque, les crans
- *  par pièce manquante ; `null` sans équipement. EDOC 08 l.90 */
+/** L'équipement qui protège d'une température (`equipement`) : ses capacités d'objet, l'abri, la dispense quand rien ne
+ *  manque, les crans par pièce manquante ; `null` sans équipement. EDOC 08 l.90 */
 const equipementDeTemperature = (t: EntreeDuDataset<'weatherTemperatures'>): string | null => {
   const e = t.equipement;
   if (!e) return null;
+  const pieces = [
+    ...e.capacites.map((c) => libelleDeValeur(capaciteDObjetSchema, c)),
+    ...(e.abri ? [metaDesChamps(temperatureSchema.shape.equipement.unwrap(), { exigees: true }).abri.label] : []),
+  ];
   const regles = [
     ...(e.dispenseSiComplet ? [tr('codex.fiche.dispenseSiComplet')] : []),
-    ...(e.cransParPieceManquante ? [tr('codex.fiche.cransParPieceManquante', { steps: e.cransParPieceManquante, v: e.cransParPieceManquante > 1 ? 's' : '' })] : []),
+    ...(e.cransParPieceManquante ? [tr('codex.fiche.cransParPieceManquante', { steps: e.cransParPieceManquante, s: pluriel(e.cransParPieceManquante) })] : []),
   ];
-  return tr('codex.fiche.piecesEtRegles', { pieces: e.pieces.map((p) => libelleDeValeur(capaciteDObjetSchema, p)).join(', '), regles: regles.join(' ; ') });
+  return tr('codex.fiche.piecesEtRegles', { pieces: pieces.join(', '), regles: regles.join(' ; ') });
 };
 
 /** Section « Issues par Degrés de Réussite » d'une Activité (bandes `OutcomeBand[]`) : une sous-tête par

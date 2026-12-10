@@ -2707,7 +2707,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const kind = e.kind;
       const cat = env.get().catalogue;
       const { bande, applique } = exposureWaveBand(env.targets(e.target ?? 'groupe', e.heroId), {
-        route: 'exposition-nocturne', volet: kind, difficulte: DIFFICULTE_PAR_DEFAUT, vagues: Math.max(1, e.count ?? 2),
+        route: 'exposition-nocturne', volet: kind, difficulte: DIFFICULTE_PAR_DEFAUT, vagues: Math.max(1, e.count ?? 2), etape: null,
         stake: stakeRef('nuit', 'exposition-nocturne', undefined, cat),
       }, cat);
       if (applique.length) { env.set(touchActors(env.get())); applique.forEach((l) => env.get().ecrireAuJournal(l)); }

@@ -1994,7 +1994,7 @@ function jouerLaTemperatureDuJour(get: Get, set: Set): void {
       route: 'merExposition', volet: tdef.exposure, difficulte: tdef.difficulty ?? DIFFICULTE_PAR_DEFAUT, vagues: expCount,
       stake: stakeRef('voyage', 'voyage-exposition', { values: { chars: exposureFirstFailChars(tdef.exposure) } }, catalogue),
       pont: activeSeaPrecipitation(get), // MDG 13 l.185
-      temperature: sea.weather.temperature,
+      temperature: sea.weather.temperature, etape: null,
     }, catalogue);
     if (applique.length) tell(get, set, applique);
     if (bande.length) {

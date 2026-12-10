@@ -329,6 +329,9 @@ function finDEtape(stage: StageContext, d100: number): CascadeStep[] {
   return bande;
 }
 
+/** La rangée porte-t-elle la ligne « Sans manteau » ? LDB 65 l.44 */
+const sansManteauSur = (rangee: NonNullable<CascadeStep['participants']>[number]) => rangee.mods?.some((m) => m.label === t('exp.noCoatMod')) ?? false;
+
 /** Les rangées de la bande, porteur et Difficulté. */
 const rangees = (bande: CascadeStep[]) => bande.flatMap((b) => b.participants!.map((r) => [r.id, r.difficulty]));
 
@@ -336,11 +339,18 @@ describe('l’équipement qui protège d’une température, en donnée de son e
   beforeEach(() => { banc.recomposer(catalogueSousLesTempsDeTest(get().catalogue)); reglerLaPartie('voyage-attraper-froid', true); });
   afterEach(() => retablirLaPartie('voyage-attraper-froid'));
 
-  it('sous la Pluie, le héros sans manteau, le groupe sous tente : Test à la Difficulté nue, sans ligne « Sans manteau »', () => {
+  it('sous la Pluie, le héros sans manteau, le groupe sous tente : Test à la Difficulté nue, avec la ligne « Sans manteau ». LDB 18 l.334 ; LDB 65 l.44', () => {
     banc.setState({ party: [equipe('a', [tente]), equipe('b', [manteau('b')])] });
     const bande = finDEtape(etapeSous('pluie'), 1);
     expect(rangees(bande)).toEqual([['a', 'intermediaire']]);
-    expect(bande[0].participants![0].mods?.filter((m) => m.label === t('exp.noCoatMod')) ?? []).toEqual([]);
+    expect(sansManteauSur(bande[0].participants![0])).toBe(true);
+  });
+
+  it('sous la Pluie, le héros au manteau, le groupe sans tente : Test à la Difficulté nue, sans ligne « Sans manteau »', () => {
+    banc.setState({ party: [equipe('a', [manteau('a')])] });
+    const bande = finDEtape(etapeSous('pluie'), 1);
+    expect(rangees(bande)).toEqual([['a', 'intermediaire']]);
+    expect(sansManteauSur(bande[0].participants![0])).toBe(false);
   });
 
   it('sous la Pluie, manteau et tente : aucun Test', () => {
@@ -363,10 +373,20 @@ describe('l’équipement qui protège d’une température, en donnée de son e
     expect(effetsDe('a', 'froid')).toEqual(FROID_2);
   });
 
-  it('la nuit sous la Pluie lit le même équipement : l’abri de fortune raté, le héros au manteau tente le Test à la Difficulté nue, sans ligne « Sans manteau »', () => {
-    banc.setState({ party: [equipe('a', [manteau('a')]), heros('b')] });
-    const [bande] = nuitDehors('pluie', () => true);
-    expect(bande.participants!.map((r) => [r.id, r.difficulty, r.mods?.some((m) => m.label === t('exp.noCoatMod')) ?? false])).toEqual([['a', 'intermediaire', false], ['b', 'intermediaire', false]]);
+  const dehors = () => [equipe('a', [manteau('a')]), heros('b')];
+  const sousTente = () => [equipe('a', [tente, manteau('a')]), heros('b')];
+  for (const [temps, abri, groupe] of [
+    ['pluie', 'l’abri de fortune raté', dehors], ['pluie-diluvienne', 'l’abri de fortune raté', dehors], ['pluie-diluvienne', 'sous tente', sousTente],
+  ] as const) it(`la nuit sous ${temps}, ${abri}, ne lit pas l’équipement : option allumée ou non, les mêmes rangées, la ligne « Sans manteau » au héros qui n’en a pas`, () => {
+    const rangeesDeLaNuit = (option: boolean) => {
+      reglerLaPartie('voyage-attraper-froid', option);
+      banc.setState({ party: groupe() });
+      return nuitDehors(temps, () => true).flatMap((b) => b.participants!.map((r) => ({ id: r.id, difficulte: r.difficulty, cible: r.target, mods: r.mods ?? [] })));
+    };
+    const eteinte = rangeesDeLaNuit(false);
+    const sansManteau = eteinte.filter((r) => r.id === 'b');
+    expect(sansManteau.length && sansManteau.every((r) => r.mods.some((m) => m.label === t('exp.noCoatMod'))), 'prémisse : la nuit éteinte jette, avec la ligne « Sans manteau »').toBeTruthy();
+    expect(rangeesDeLaNuit(true)).toEqual(eteinte);
   });
 });
 
