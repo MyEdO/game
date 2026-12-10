@@ -128,9 +128,10 @@ const terrainDeLaMer = (cat: Catalogue) => garanti(terrainsAvecGlyphe(cat)['~'],
 interface GeometrieDuMonde {
   /**
    * 3 nombres par sommet, 3 sommets par triangle, dans le sens trigonométrique vu du dehors. Chaque triangle porte le
-   * dehors que lui donne la loi d'orientation (`orienterPoly`, `src/noyau/monde/volume/worldTris.ts`) : vers le haut
-   * une face horizontale, hors de la carte une face verticale ouverte (une falaise, une paroi), qui peut donc tourner
-   * le dos à la caméra ; le monde de Godot rend et touche le volume des deux côtés.
+   * dehors que lui donne la loi d'orientation (`orienterPoly`, `src/noyau/monde/volume/worldTris.ts`) : celui que la face
+   * porte (une paroi vers sa voisine plus basse, une coquille de décor vers son dehors), sinon vers le haut une face
+   * horizontale et hors de la carte une face verticale sans dehors (un montant) ; une face peut donc tourner le dos à la
+   * caméra, et le monde de Godot rend et touche le volume des deux côtés.
    */
   positions: number[];
   /** Normale unitaire de la face de chaque sommet, 3 nombres par sommet, hors des surfaces `priseSeulement`. */
