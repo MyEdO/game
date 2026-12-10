@@ -49,6 +49,8 @@ export const REGLES_DES_FLUX: NonNullable<LivreDeTest['reglesOptionnelles.json']
     group: 'Combat', kind: 'param', default: 0.18, min: 0, max: 1 },
   { type: 'reglesOptionnelles', id: 'eclairage-seuil-pleine-lumiere', label: 'Seuil de pleine lumière', ref: 'CRB 036 l.160',
     group: 'Combat', kind: 'param', default: 0.5, min: 0, max: 1 },
+  { type: 'reglesOptionnelles', id: 'espace-clos-seuil', label: 'Seuil de l’espace clos', ref: 'LDB 14 l.74',
+    group: 'Combat', kind: 'param', default: 6, min: 1, max: 8 },
 ];
 
 /** Portée qu'aucun objet n'ouvre (`ouvrirPortees`) : sa feuille admet un id absent du registre sans le juger. */

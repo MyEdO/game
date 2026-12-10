@@ -1074,6 +1074,11 @@
     "source": {
       "book": "livre-de-base",
       "page": 135
+    },
+    "combat": {
+      "reglesIgnorees": [
+        "espace-clos"
+      ]
     }
   },
   {
@@ -5639,7 +5644,9 @@
       "page": 146
     },
     "combat": {
-      "ignoreSizeRangedMods": true
+      "reglesIgnorees": [
+        "taille-cible-au-tir"
+      ]
     }
   },
   {

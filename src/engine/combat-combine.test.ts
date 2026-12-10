@@ -198,11 +198,10 @@ describe('defenseModifiers — Avantage hors plafond, circonstances plafonnées 
   });
 
   it('la CIRCONSTANCE se plafonne (LDB 14 l.95), les modificateurs du jeteur s’ajoutent à côté', () => {
-    // Esquive en neige (−30, entrée de table l.82) + 2 pions Aveuglé (−20, État → jet) + Maniement de
-    // deux armes (−10, Talent → jet) + Avantage +30 (jet). La combinaison ne borne QUE la neige :
-    // −30 (circonstances) + (30 − 20 − 10) = −30.
+    // Esquive en terrain profond (−30, entrée de table l.82) + 2 pions Aveuglé (−20, État → jet) + Maniement de deux armes
+    // (−10, Talent → jet) + Avantage +30 (jet). La combinaison ne borne QUE la neige : −30 (circonstances) + (30 − 20 − 10) = −30.
     const d = { advantage: elanFixe(3), conditions: [{ id: 'aveugle', value: 2 }], weapons: [], defensiveStance: false, dualStrikeDefensePenalty: -10 } as unknown as Combatant;
-    const neige = ligneDeValeur('neige-eau-terrain-difficile', 'neige-eau-terrain-difficile', undefined, cat)!;
+    const neige = ligneDeValeur('neige-eau-terrain-difficile', 'esquive-en-terrain-profond', undefined, cat)!;
     const mods = defenseModifiers(d, 'esquive', { parade: [], esquive: [neige] }, undefined, cat).mods;
     expect(mods.filter((m) => m.value < 0).map((m) => [m.ref, m.value, m.famille]))
       .toEqual([[{ category: 'etats', id: 'aveugle' }, -20, 'jet'], [neige.ref, -30, 'circonstance'], [RULE_REF['combat-deux-armes'], -10, 'jet']]);
@@ -235,7 +234,7 @@ describe('attackModifiers — Parasité et Allonge pèsent sur la CIBLE (#1218)'
     const attaquant = fighter({ id: 'a', weapons: [arme] });
     const cible = fighter({ id: 't', traits: [{ id: 'parasite' }], weapons: [melee('Longue')] });
     // Neige épaisse −30 (`LDB 14 l.82`) : les circonstances sont DÉJÀ au plafond avant les deux −10.
-    const env: ModLine[] = [ligneDeValeur('neige-eau-terrain-difficile', 'neige-eau-terrain-difficile', undefined, cat)!];
+    const env: ModLine[] = [ligneDeValeur('neige-eau-terrain-difficile', 'profond', undefined, cat)!];
     const mods = attackModifiers(attaquant, cible, arme, { kind: 'melee', env }, cat).mods;
 
     expect(mods.filter((m) => m.value < 0).map((m) => [m.ref, m.value, m.famille]))

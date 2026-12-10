@@ -292,8 +292,9 @@ export function rederiveAttack(resolveTrapping: TrappingResolver, scene: Scene |
     { rng: battleRng(), fige: r.critLocation, catalogue: cat }, p.location ?? undefined, p.withhold, compo, dmgProxy);
 }
 
-/** Arme avec laquelle cette Défense pare : la DÉCLARÉE (réglage `defense.armeDeParade`), sinon `defaultParryWeapon`. Lue par le jet et par sa fenêtre. */
-export function parryWeaponOf(defender: Combatant, p: PendingDefense): Weapon | undefined {
+/** Arme avec laquelle cette Défense pare : la DÉCLARÉE (réglage `defense.armeDeParade`), sinon `defaultParryWeapon`. Lue par le jet et par sa fenêtre,
+ *  et par les sites qui figent les lignes de contexte de la Parade (`defenseEnv`) avant que l'attente existe. */
+export function parryWeaponOf(defender: Combatant, p: Pick<PendingDefense, 'parryWeaponUid'>): Weapon | undefined {
   return (p.parryWeaponUid ? defender.weapons.find((w) => w.uid === p.parryWeaponUid) : undefined) ?? defaultParryWeapon(defender);
 }
 
@@ -1771,7 +1772,7 @@ export const FLOWS = paresseux({
       if (enSurnombre && !('sens' in enSurnombre)) throw new Error('Règle « desengagement » : la rangée « en-surnombre » en vigueur n’est pas une source de Désavantage.');
       const sources = enSurnombre && s.battle && surnombreSubi(s.battle.combatants, actor, cat) ? [enSurnombre] : [];
       if (!s.pendingDisengage?.parAcrobaties) {
-        const { parade, esquive } = defenseEnv(s, actor, undefined);
+        const { parade, esquive } = defenseEnv(s, actor, undefined, undefined);
         return rollMeleeDefender(actor, 'esquive', battleRng(), { parade, esquive: [...esquive, ...sources] }, undefined, undefined, undefined, cat);
       }
       const sujet = { skill: ACROBATIES };

@@ -587,6 +587,20 @@
     "hint": "Éclairement ambiant (0 à 1) à partir duquel une case est en pleine lumière sans source. Sous ce seuil, la cible est dans la pénombre (LDB 14 l.75 ; CRB 036 l.160)."
   },
   {
+    "id": "espace-clos-seuil",
+    "type": "reglesOptionnelles",
+    "label": "Seuil de l’espace clos",
+    "ref": "LDB 14 l.74",
+    "maison": "Le livre nomme l’espace clos (LDB 14 l.74 ; « tunnel or narrow hallway », CRB 036 l.195) sans le mesurer. Par défaut, la case d’un combattant est close quand au moins 6 de ses 8 voisines sont fermées (mur, sol infranchissable) : un couloir d’une case et le seuil d’une porte le sont, un coin de salle ne l’est pas.",
+    "group": "Combat",
+    "kind": "param",
+    "default": 6,
+    "min": 1,
+    "max": 8,
+    "step": 1,
+    "hint": "Nombre de cases voisines fermées (sur 8) à partir duquel la case d’un combattant est un espace clos."
+  },
+  {
     "id": "porte-secrete-rayon-m",
     "type": "reglesOptionnelles",
     "label": "Rayon de découverte d’une porte secrète",

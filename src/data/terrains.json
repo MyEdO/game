@@ -28,6 +28,7 @@
     "label": "Boue",
     "maison": "la boue d’un chemin défoncé ou d’une berge, gorgée d’eau ; aucun folio n’imprime de catalogue de sols, donc ce que ce terrain est et ce qu’il vaut en jeu comme à l’écran sont des arbitrages maison.",
     "walkable": true,
+    "difficulte": "boue",
     "priority": 2,
     "swatch": "#4a3d28",
     "stops": {
@@ -221,8 +222,9 @@
     "id": "neige",
     "type": "terrains",
     "label": "Neige",
-    "maison": "la neige tassée qui recouvre le sol ; aucun folio n’imprime de catalogue de sols, donc ce que ce terrain est et ce qu’il vaut en jeu comme à l’écran sont des arbitrages maison.",
+    "maison": "la neige épaisse qui recouvre le sol, où l’on enfonce : sa Difficulté de combat est celle du terrain profond (LDB 14 l.82 ; CRB 036 l.167) ; aucun folio n’imprime de catalogue de sols, donc ce que ce terrain est et ce qu’il vaut en jeu comme à l’écran sont des arbitrages maison.",
     "walkable": true,
+    "difficulte": "profond",
     "priority": 2,
     "swatch": "#d8dce2",
     "stops": {
@@ -457,8 +459,9 @@
     "id": "tourbe",
     "type": "terrains",
     "label": "Tourbe",
-    "maison": "la tourbe spongieuse d’une tourbière ; aucun folio n’imprime de catalogue de sols, donc ce que ce terrain est et ce qu’il vaut en jeu comme à l’écran sont des arbitrages maison.",
+    "maison": "la tourbe spongieuse d’une tourbière, où l’on enfonce comme dans la boue : sa Difficulté de combat est celle de la boue (LDB 14 l.68 ; CRB 036 l.167) ; aucun folio n’imprime de catalogue de sols, donc ce que ce terrain est et ce qu’il vaut en jeu comme à l’écran sont des arbitrages maison.",
     "walkable": true,
+    "difficulte": "boue",
     "priority": 2,
     "swatch": "#4f4226",
     "stops": {

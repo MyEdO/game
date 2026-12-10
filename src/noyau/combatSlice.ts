@@ -119,6 +119,7 @@ import {
   windsOfMagicAtCombatStart,
   releaseSeatsOfCombatants,
   payerLeTirRapide,
+  defenseEnv,
 } from './combatFlow';
 import {
   auContactEligible,
@@ -376,7 +377,7 @@ import {
 } from './cascade';
 import { abandonSequence, closeSequenceRound, pasVersLAbandon } from './sequenceCore';
 import { checkPartyWiped } from './partyWipe';
-import { entreeDuJetDeFrenesie, jetImmunise, rangeesAReglerIci, type CloturesDuJet } from './rollFlowSpecs';
+import { entreeDuJetDeFrenesie, jetImmunise, parryWeaponOf, rangeesAReglerIci, type CloturesDuJet } from './rollFlowSpecs';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import { actionsAuthorees } from './monde/usable';
@@ -2606,9 +2607,15 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const substitut = mode === 'social' && defenseur && attaquant ? combatSubstitute(defenseur, attaquant, 'defense', cat)?.skillId : undefined;
         set({ pendingDefense: { ...pd, mode, substituteSkillId: substitut } });
       },
+      // L'arme déclarée est une entrée des lignes de contexte de la Parade (`defenseEnv`) : elles se recalculent pour elle.
       armeDeParade: (uid) => {
-        const pd = get().pendingDefense;
-        if (pd) set({ pendingDefense: { ...pd, parryWeaponUid: uid ?? undefined } });
+        const s = get();
+        const pd = s.pendingDefense;
+        if (!pd) return;
+        const declaree = { ...pd, parryWeaponUid: uid ?? undefined };
+        const defenseur = s.battle && inBattleId(s.battle, pd.defenderId);
+        const attaquant = s.battle && inBattleId(s.battle, pd.attackerId);
+        set({ pendingDefense: defenseur ? { ...declaree, defenseEnv: defenseEnv(s, defenseur, attaquant ?? undefined, parryWeaponOf(defenseur, declaree)) } : declaree });
       },
       porteBouclier: (kind) => {
         const pd = get().pendingDefense;

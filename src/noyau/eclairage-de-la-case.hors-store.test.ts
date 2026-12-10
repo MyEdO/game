@@ -6,16 +6,18 @@ import { jetsEnVue } from './index';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import type { Get } from './flowTypes';
 import type { Scene } from './monde/scene';
-import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
+import { ouvrirLeBanc } from './banc.testkit';
 import { computeLightField, eclairageDeLaCase, rayonEnCases, type Viewer } from './monde/vision';
 import { sceneLightField, spectateurDe, type VisionInput } from './visionState';
 import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { terrainDeTest } from './monde/sceneCatalogue.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { desEnSuite } from '../engine/dice.testkit';
 import { attackModifiers, type RollBreakdown } from '../engine/combat';
 import { refDeRegle } from '../engine/reglesChiffrees';
-import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { composer, type Catalogue, type Composition } from '../data/schemas/catalogue/catalogue';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { talentMaxById } from '../engine/acquisitionTalents';
 import type { Combatant, LigneDeModificateur, Weapon } from '../engine/types';
 
@@ -102,16 +104,22 @@ describe('eclairageDeLaCase — la primitive (catalogue de fixture)', () => {
   });
 });
 
-/** Les fixtures de production : une plaine de 60 cases sur 20, à 2 m par case, sous `ambientLight` ; l’état du combat. */
-const CAT_4E = catalogueDuBanc();
-const CAT_5E = catalogueDuJeu5e();
+/** Les fixtures de production : une plaine de 60 cases sur 20, à 2 m par case, sous `ambientLight` ; l’état du combat. Ses
+ *  porteurs sont déclarés en fixture : la pelouse de la plaine, et un Trait qui accorde un Talent de Vision nocturne. */
+const avecPorteurs = (composition: Composition) => catalogueAvec({
+  'terrains.json': [terrainDeTest('pelouse-du-banc')],
+  'traits.json': [{ id: 'yeux-du-banc', type: 'traits', label: 'Yeux du banc', source: { book: 'livre-de-base', page: 1 }, passive: [{ op: 'grantTalent', talent: { id: 'nyctalope-du-banc' } }] }],
+  'talents.json': [{ id: 'nyctalope-du-banc', type: 'talents', label: 'Nyctalope du banc', source: { book: 'livre-de-base', page: 1 }, max: 1, test: null, specs: [], passive: [{ op: 'visionNocturne', porteeM: 20, extensionM: 20 }] }],
+}, composition);
+const CAT_4E = avecPorteurs({ regles: {} });
+const CAT_5E = avecPorteurs({ regles: {}, coeur: '5e' });
 const ARC: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 8 }, range: 100, qualities: [], uid: 'arc' } as Weapon;
 const EPEE: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], uid: 'epee', hand: 'main', hands: 1 } as Weapon;
 const mk = (id: string, x: number, over: Parameters<typeof combattantDeTest>[0] = {}): Combatant =>
   combattantDeTest({ id, label: id, kind: 'ennemi', pos: { x, y: 5 }, wounds: blessuresDeBase(12), characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40 }, ...over });
 const scene = (ambientLight?: string): Scene =>
   ({ id: 's', name: 's', dimensions: { w: 60, h: 20 }, ambiance: 'exterieur', metresPerTile: 2, ambientLight,
-     layers: [{ z: 0, tiles: new Array(60 * 20).fill('herbe') }], entities: [], dialogues: [], triggers: [], encounters: [] }) as unknown as Scene;
+     layers: [{ z: 0, tiles: new Array(60 * 20).fill('pelouse-du-banc') }], entities: [], dialogues: [], triggers: [], encounters: [] }) as unknown as Scene;
 const etat = (cat: Catalogue, combattants: Combatant[], sc: Scene, gameTime = MIDI) =>
   (() => ({ scene: sc, battle: { combatants: combattants, movementUsed: 0 }, facing: {}, gameTime, catalogue: cat, net: initialNet(), ecrireAuJournal: () => {} })) as unknown as Get & (() => JeuDuNoyau);
 const montants = (l: LigneDeModificateur[]) => l.map((x) => ('value' in x ? x.value : 'dr' in x ? `DR ${x.dr}` : x.sens));
@@ -152,7 +160,7 @@ describe('l’éclairage de la cible à l’attaque, par la production, aux deux
   });
 
   it('la lanterne en main éclaire la cible de son halo : plus aucune ligne dans les ténèbres (LDB 74 l.58)', () => {
-    const lanterne = { uid: 'l', trappingId: 'lanterne', equipped: true, passive: [{ op: 'light' as const, radiusM: 20 }] };
+    const lanterne = { uid: 'l', trappingId: 'lanterne-du-banc', equipped: true, passive: [{ op: 'light' as const, radiusM: 20 }] };
     const porteur = mk('t', 5, { kind: 'heros', weapons: [ARC], items: [lanterne] as Combatant['items'] });
     const { env } = attackEnv(etat(CAT_4E, [porteur, cibleAuContact], scene('tenebres')), porteur, cibleAuContact, EPEE);
     expect(env.filter((l) => l.ref?.id === 'cible-dissimulee')).toEqual([]);
@@ -175,7 +183,7 @@ describe('l’éclairage de la cible à l’attaque, par la production, aux deux
     const heros = mk('h', 12, { kind: 'heros' });
     const au = (cat: Catalogue, sc: Scene, tireurDe: Combatant, cible: Combatant, w: Weapon) =>
       montants(attackEnv(etat(cat, [tireurDe, cible], sc), tireurDe, cible, w, { tirImmobile: true }).env.filter((l) => l.ref?.id === 'cible-dissimulee'));
-    const gobelin = mk('g', 5, { traits: [{ id: 'vision-nocturne' }], weapons: [ARC] });
+    const gobelin = mk('g', 5, { traits: [{ id: 'yeux-du-banc' }], weapons: [ARC] });
     const archer = mk('a', 5, { weapons: [ARC] });
     expect([au(CAT_4E, scene('nuit'), gobelin, heros, ARC), au(CAT_4E, scene('nuit'), archer, heros, ARC)]).toEqual([[], [-20]]);
     expect([au(CAT_5E, scene('nuit'), gobelin, heros, ARC), au(CAT_5E, scene('nuit'), archer, heros, ARC)]).toEqual([[], ['DR -1']]);
@@ -192,7 +200,7 @@ describe('la défense dans le noir, de `defenseEnv` au jet, aux deux cœurs', ()
     mk('d', 6, { weapons: [EPEE], characteristics: { 'capacite-de-combat': 50, agilite: 20 }, ...over });
   /** Les lignes de contexte de la défense de `defenseur` contre `attaquant` (`defenseEnv`), en montants, par mode. */
   const parMode = (cat: Catalogue, sc: Scene, attaquant: Combatant | undefined, defenseur = pareur()) => {
-    const { parade, esquive } = defenseEnv(etat(cat, [...(attaquant ? [attaquant] : []), defenseur], sc)(), defenseur, attaquant);
+    const { parade, esquive } = defenseEnv(etat(cat, [...(attaquant ? [attaquant] : []), defenseur], sc)(), defenseur, attaquant, defenseur.weapons[0]);
     return { parade: montants(parade), esquive: montants(esquive) };
   };
   /** Le détail du jet de défense d'une attaque d'`assaillant` résolue par la production (`resolveAttack`), dés posés. */
@@ -229,7 +237,7 @@ describe('la défense dans le noir, de `defenseEnv` au jet, aux deux cœurs', ()
     expect(clair.target - noir.target).toBe(20);
     const defenseur = pareur();
     const sc = scene('tenebres');
-    const apercu = previewDefense(defenseur, { mode: 'parade', parryWeapon: EPEE, vsWeapon: EPEE, defenseEnv: defenseEnv(etat(CAT_4E, [assaillant, defenseur], sc)(), defenseur, assaillant) }, CAT_4E);
+    const apercu = previewDefense(defenseur, { mode: 'parade', parryWeapon: EPEE, vsWeapon: EPEE, defenseEnv: defenseEnv(etat(CAT_4E, [assaillant, defenseur], sc)(), defenseur, assaillant, EPEE) }, CAT_4E);
     expect([apercu.difficulty, apercu.difficultyParts]).toEqual([noir.difficulty, noir.difficultyParts]);
   });
 
@@ -239,7 +247,7 @@ describe('la défense dans le noir, de `defenseEnv` au jet, aux deux cœurs', ()
     expect([clair.roll, clair.sources]).toEqual([19, undefined]);
     expect([noir.roll, noir.sources?.map((s) => s.cause)]).toEqual([91, ['regles/cible-dissimulee/obscurite']]);
     const defenseur = pareur();
-    const apercu = previewDefense(defenseur, { mode: 'parade', parryWeapon: EPEE, vsWeapon: EPEE, defenseEnv: defenseEnv(etat(CAT_5E, [assaillant, defenseur], scene('tenebres'))(), defenseur, assaillant) }, CAT_5E);
+    const apercu = previewDefense(defenseur, { mode: 'parade', parryWeapon: EPEE, vsWeapon: EPEE, defenseEnv: defenseEnv(etat(CAT_5E, [assaillant, defenseur], scene('tenebres'))(), defenseur, assaillant, EPEE) }, CAT_5E);
     expect(apercu.sources?.map((s) => s.cause)).toEqual(['regles/cible-dissimulee/obscurite']);
   });
 

@@ -145,7 +145,7 @@ import {
   isSlayer,
   talentRangedAPIgnore,
   ignoresCalledShotPenalty,
-  ignoresSizeRangedMods,
+  reglesIgnorees,
   sniperRangeAdjust,
 } from './combatFeatures/dispatch';
 import { isEngagedWith, meleeReachRank } from './engagement';
@@ -963,7 +963,7 @@ export function attackModifiers(
     if (salve && salvoShots > 0) out.mods.push({ label: `${salve.def.key} (tir suivant)`, value: salve.caps!.salvo! * salvoShots, famille: 'jet', ref: { category: 'qualities', id: salve.id } });
     // Une Nuée ignore la Taille (LDB 85 l.253) ; son bonus au tir est une op de son trait.
     if (target) out.mods.push(...incomingAttackLines(target, 'distance', cat));
-    if (target && !target.swarm && !ignoresSizeRangedMods(attacker, cat)) verser(out, ligneDeTailleAuTir(attacker, target, cat)); // Tireur d'élite (LDB 10)
+    if (target && !target.swarm && !reglesIgnorees(attacker, cat).has('taille-cible-au-tir')) verser(out, ligneDeTailleAuTir(attacker, target, cat)); // Tireur d'élite (LDB 10)
   } else if (target) {
     // Cible vulnérable : une ligne PAR État qui l'expose (« +20 À Terre », « +10 Assourdi » de dos),
     // chacune liée à sa fiche — jamais un « Cible vulnérable » anonyme qui fond deux règles distinctes.

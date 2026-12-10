@@ -1924,14 +1924,144 @@
     "source": {
       "book": "livre-de-base",
       "page": 161,
-      "note": "LDB 14, Tableau des Difficultés de Combat — Très Difficile (-30)"
+      "note": "LDB 14 l.82"
     },
     "rangees": [
       {
-        "id": "neige-eau-terrain-difficile",
-        "label": "Neige épaisse",
+        "id": "profond",
+        "label": "Neige épaisse, eau ou terrain difficile",
         "palier": "tresDifficile",
         "famille": "circonstance"
+      },
+      {
+        "id": "esquive-en-terrain-profond",
+        "label": "Esquive en neige épaisse, dans l’eau ou en terrain difficile",
+        "palier": "tresDifficile",
+        "famille": "circonstance"
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "036",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "combat-modifiers",
+              "secOcc": 1,
+              "b0": 4,
+              "b1": 5,
+              "sum": "dd364f72c9e8f41d"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 166,
+          "note": "CRB 036 l.167"
+        },
+        "rangees": [
+          {
+            "id": "profond",
+            "label": "Eau ou terrain difficile",
+            "dr": -1,
+            "famille": "circonstance",
+            "canal": "melee"
+          },
+          {
+            "id": "boue",
+            "label": "Boue",
+            "dr": -1,
+            "famille": "circonstance",
+            "canal": "melee"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "espace-clos",
+    "type": "regles",
+    "label": "Combat dans un espace clos",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "14",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "difficultes-de-combat",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "bd733519b57bbaea"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 161,
+      "note": "LDB 14 l.74"
+    },
+    "rangees": [
+      {
+        "id": "allonge-superieure",
+        "label": "Espace clos, Allonge supérieure à Moyenne",
+        "palier": "difficile",
+        "famille": "circonstance",
+        "canal": "melee"
+      },
+      {
+        "id": "parade-allonge-superieure",
+        "label": "Parade en espace clos, Allonge supérieure à Moyenne",
+        "palier": "difficile",
+        "famille": "circonstance",
+        "canal": "melee"
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "036",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "combat-modifiers",
+              "secOcc": 1,
+              "b0": 4,
+              "b1": 5,
+              "sum": "dd364f72c9e8f41d"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 166,
+          "note": "CRB 036 l.168"
+        },
+        "rangees": [
+          {
+            "id": "allonge-moyenne",
+            "label": "Espace clos, Allonge Moyenne",
+            "dr": -1,
+            "famille": "circonstance",
+            "canal": "melee"
+          },
+          {
+            "id": "allonge-superieure",
+            "label": "Espace clos, Allonge supérieure à Moyenne",
+            "dr": -2,
+            "famille": "circonstance",
+            "canal": "melee"
+          }
+        ]
       }
     ]
   },

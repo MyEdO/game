@@ -105,12 +105,12 @@ describe('Mode de défense « social » branché dans le moteur (LDB 09 l.287)',
     expect(defenseValue(defender(), 'social', undefined, 44, cat)).toBe(44);
     expect(defenseValue(defender(), 'social', undefined, undefined, cat)).toBe(0);
   });
-  it('defenseModifiers(social) : ni « Main secondaire », ni « Neige », ni « Maniement deux armes »', () => {
-    const neige: ModLine = { label: 'Neige', value: -10, famille: 'circonstance', ref: refDeRegle('neige-eau-terrain-difficile') };
-    const mods = defenseModifiers(defender(), 'social', { parade: [neige], esquive: [neige] }, defender().weapons[0], cat).mods;
+  it('defenseModifiers(social) : ni « Main secondaire », ni ligne de contexte de Parade ou d’Esquive, ni « Maniement deux armes »', () => {
+    const contexte: ModLine = { label: 'Esquive en neige épaisse, dans l’eau ou en terrain difficile', value: -30, famille: 'circonstance', ref: refDeRegle('neige-eau-terrain-difficile') };
+    const mods = defenseModifiers(defender(), 'social', { parade: [contexte], esquive: [contexte] }, defender().weapons[0], cat).mods;
     expect(ligneDe(mods, RULE_REF['combat-deux-armes'])).toBeUndefined();
     expect(ligneDe(mods, refDeRegle('main-secondaire'))).toBeUndefined();
-    expect(ligneDe(mods, neige.ref!)).toBeUndefined();
+    expect(ligneDe(mods, contexte.ref!)).toBeUndefined();
   });
   it('finishMelee(social) : le breakdown défenseur porte le libellé + la base de la Compétence', () => {
     const def = defender(); const atk = attacker();
