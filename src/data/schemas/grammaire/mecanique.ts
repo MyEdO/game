@@ -1514,7 +1514,13 @@ const DECLARATIONS_D_OPS = {
     difficultyShift: z.number().optional(),
     incubation: z.literal('instant').optional(),
   }), { op: { label: "opération"  }, disease: { label: "maladie", texte: { regime: "technique"} }, difficultyShift: { label: "décalage de difficulté" }, incubation: { label: "incubation"  } }),
-  contractDisease: nommerChamps(z.strictObject({ op: z.literal('contractDisease'), disease: ref('maladie') }), { op: { label: "opération"  }, disease: { label: "maladie", texte: { regime: "technique"} } }),
+  // EDOC 08 l.92, l.122
+  contractDisease: nommerChamps(z.strictObject({
+    op: z.literal('contractDisease'),
+    disease: ref('maladie'),
+    incubation: z.literal('raw').optional(),
+    contraction: z.literal(false).optional(),
+  }), { op: { label: "opération"  }, disease: { label: "maladie", texte: { regime: "technique"} }, incubation: { label: "incubation tirée de la maladie" }, contraction: { label: "contraction", hint: "Faux : seule la ré-exposition d’un porteur déjà atteint se joue" } }),
   reduceDiseaseDays: nommerChamps(z.strictObject({
     op: z.literal('reduceDiseaseDays'),
     days: z.number().nonnegative().optional(),
@@ -2276,6 +2282,8 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Engagé avec un ennemi', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('engaged') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.engaged')),
     variante('A bougé ou agi ce tour', reservee('aBougeOuAgi', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('aBougeOuAgi') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.aBougeOuAgi'))),
     variante('Le Momentum en jeu à la pose de l’État', reservee('elanEnJeu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('elanEnJeu') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.elanEnJeu'))),
+    // EDOC 08 l.52-59, l.92
+    variante('Saison froide', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('saisonFroide') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.saisonFroide')),
     variante('Hors de son terrain', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('horsDeSonTerrain') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.horsDeSonTerrain')),
     variante('Allié au contact', reservee('allieAuContact', conditionAllieAuContactSchema)),
     variante('Au sein d’un Test d’équipage (à bord)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('crewTest') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.crewTest')),

@@ -78,11 +78,11 @@ import { WORLD_STEP_OWNER } from './pendings';
 import { type BuiltCascadeStep } from './stepBrand';
 import type { CascadeStep, CascadeStepMeta, Cloture } from './pendings';
 import { isRation, feedFromMeal, applyFaimTest, applySoifTest, donnerLesRations, jourSansSoins } from '../engine/provisions';
-import { forageYield } from '../engine/travelStages';
+import { forageYield, temperatureDef } from '../engine/travelStages';
 import { toBrass, fromBrass, priceToMoney, toMoney, type Money } from '../engine/money';
 import { payFromGroup, totalDesBourses } from './bourseFlow';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, ouvertParSaRegle, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { libelleOuAbsence, refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
@@ -90,7 +90,7 @@ import { aubeApresNuits, MINUTES_PER_DAY, dayIndex } from '../engine/clock';
 import { runDailyUpkeep, testDeLaBeteNegligee } from './upkeep';
 import { etapesDuTrainDeVie, offrirLeTrainDeVie } from './trainDeVie';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
-import { comptePorteursDeSuite, confierLaSuite, jouerLesClotures, MAIN_RENDUE } from './combatEffects';
+import { comptePorteursDeSuite, confierLaSuite, jouerFlowEntier, jouerLesClotures, MAIN_RENDUE, runFlow } from './combatEffects';
 import { checkPartyWiped } from './partyWipe';
 import { continueTravelAfterNight } from './travelFlow';
 import { expositionDeLaNuit } from './combatFlow';
@@ -377,13 +377,22 @@ function buildExposureBand(
   if (!nuit.temperature || tests <= 0) return { bande: [], applique: [] };
   const campeurs = camperIds.flatMap((id) => party.filter((h) => h.id === id));
   return exposureWaveBand(campeurs, {
-    route: 'exposition-nocturne', volet: nuit.temperature.volet, difficulte: nuit.temperature.difficulte, vagues: tests,
+    route: 'exposition-nocturne', volet: nuit.temperature.volet, difficulte: nuit.temperature.difficulte, vagues: tests, temperature: nuit.temperature.id,
     stake: stakeRef('nuit', 'exposition-nocturne', undefined, catalogue),
   }, catalogue);
 }
 
+/** La suite d'un échec d'Exposition de `hero` à la température `temperature` (`consequence`), jouée sous lui quand sa
+ *  porte (`gatedByRule`) est ouverte. EDOC 08 l.92, l.122 */
+export function jouerLaSuiteDExposition(get: Get, set: Set, hero: Combatant, temperature: CascadeStepMeta[string]): void {
+  if (typeof temperature !== 'string') return;
+  const { catalogue } = get();
+  const def = temperatureDef(temperature, catalogue);
+  if (def.consequence && ouvertParSaRegle(def, catalogue)) jouerFlowEntier(runFlow(get, set, def.consequence, dataLabel(def.label), undefined, { heroId: hero.id }));
+}
+
 /** L'applier commun des routes d'Exposition (`EXPOSURE_BAND_KINDS`). LDB 18 l.330-334 ; MDG 14 l.277 */
-const appliquerLExposition = bandeDeNuit((get, _set, band, row, hero) => {
+const appliquerLExposition = bandeDeNuit((get, set, band, row, hero) => {
   const kind = band.meta?.kind as ExposureKind;
   fixerLEcheanceDExposition(hero, get().gameTime, get().catalogue);
   if (!genuineExposureFail(hero, kind, row.result)) {
@@ -407,6 +416,7 @@ const appliquerLExposition = bandeDeNuit((get, _set, band, row, hero) => {
     };
   }
   const { log } = applyExposureFailure(hero, exposureFailureRank(hero, kind), battleRng(), kind, get().gameTime, get().catalogue);
+  jouerLaSuiteDExposition(get, set, hero, band.meta?.temperature);
   return { applique: log };
 }, (_get, _set, band, _ctx, drops) => {
   // La vague suivante se construit après les délestages : le dernier la déclenche (`meta.nextWaveOf`).

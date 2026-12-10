@@ -3,7 +3,7 @@
  * le rang d'un échec se lit des effets d'Exposition persistés du héros, la protection magique dispense du Test et le
  * manteau manquant est la même ligne nommée. LDB 18 l.326-334 ; LDB 65 l.44
  */
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
 import { applyEffects } from './combatEffects';
@@ -20,6 +20,8 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import type { Combatant, Difficulty } from '../engine/types';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { regle } from '../data/schemas/catalogue/catalogue';
+import { stacks } from '../engine/conditions';
+import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import type { CascadeStep } from './pendings';
 
 let banc: Banc;
@@ -27,24 +29,30 @@ const get = () => banc.getState();
 
 const GIVRE = idDeFixture('weatherCondition', 'givre-de-test');
 const FOURNAISE = idDeFixture('weatherCondition', 'fournaise-de-test');
+const VERGLAS = idDeFixture('weatherCondition', 'verglas-de-test');
 
-/** Le catalogue du banc, plus deux temps de fixture : un givre (froid, Difficile) et une fournaise (chaleur), chacun à
- *  un Test toutes les 4 h. */
+/** Le catalogue du banc, plus trois temps de fixture : un givre (froid, Difficile), une fournaise (chaleur), chacun à
+ *  un Test toutes les 4 h, et un verglas, le givre dont l'échec rend Exténué sous l'option « Attraper froid ». */
 function sousLesTempsDeTest(): void {
   const origine = get().catalogue;
   const source = { book: 'livre-de-base', page: 1 };
   const meteo = origine['weather.json'];
   const GLACE = { id: idDeFixture('temperature', 'glace-de-test') };
   const BRULANT = { id: idDeFixture('temperature', 'brulant-de-test') };
+  const VERGLACANT = { id: idDeFixture('temperature', 'verglacant-de-test') };
   banc.recomposer(catalogueDeTest({
     ...livreDe(origine),
     'weather.json': {
       ...meteo,
-      conditions: [...meteo.conditions, { id: GIVRE, label: 'Givre de test', temperature: GLACE }, { id: FOURNAISE, label: 'Fournaise de test', temperature: BRULANT }],
+      conditions: [...meteo.conditions, { id: GIVRE, label: 'Givre de test', temperature: GLACE }, { id: FOURNAISE, label: 'Fournaise de test', temperature: BRULANT }, { id: VERGLAS, label: 'Verglas de test', temperature: VERGLACANT }],
       temperatures: [
         ...meteo.temperatures,
         { id: GLACE.id, label: 'Glace de test', testEveryHours: 4, difficulty: 'difficile', exposure: 'froid', source },
         { id: BRULANT.id, label: 'Brûlant de test', testEveryHours: 4, difficulty: 'complexe', exposure: 'chaleur', source },
+        {
+          id: VERGLACANT.id, label: 'Verglaçant de test', testEveryHours: 4, difficulty: 'difficile', exposure: 'froid', gatedByRule: { id: 'voyage-attraper-froid' },
+          consequence: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] } }, source,
+        },
       ],
     },
   }));
@@ -119,6 +127,22 @@ const FROID_1 = ['agilite', 'capacite-de-tir', 'dexterite'];
 const FROID_2 = ['agilite', 'capacite-de-combat', 'capacite-de-tir', 'dexterite', 'endurance', 'force', 'force-mentale', 'initiative', 'intelligence', 'sociabilite'];
 const blessures = (id: string) => get().party.find((h) => h.id === id)!.wounds.current;
 const bonusDExposition = (id: string) => (get().party.find((h) => h.id === id)!.activeEffects ?? []).filter((e) => e.expiresOnRespite).map((e) => e.bonus);
+
+describe('la nuit dehors joue la suite d’un échec que porte la température, sous sa règle optionnelle. EDOC 08 l.92', () => {
+  afterEach(() => retablirLaPartie('voyage-attraper-froid'));
+  const extenue = (id: string) => stacks(get().party.find((h) => h.id === id)!, 'extenue', get().catalogue);
+
+  for (const [option, vague, attendu] of [[true, false, 1], [true, true, 0], [false, false, 0]] as const) {
+    it(`option ${option ? 'allumée' : 'éteinte'}, la vague ${vague ? 'tenue' : 'ratée'} : ${attendu ? 'la suite rend Exténué' : 'aucune suite'}`, () => {
+      reglerLaPartie('voyage-attraper-froid', option);
+      banc.setState({ party: [heros('a')] });
+      const [bande] = nuitDehors(VERGLAS, (n) => n > 0 || vague);
+      expect(bande.meta?.temperature, 'la bande nomme la température').toBe(idDeFixture('temperature', 'verglacant-de-test'));
+      expect(effetsDe('a', 'froid'), 'l’escalade de LDB 18 suit l’issue').toEqual(vague ? [] : FROID_1);
+      expect(extenue('a')).toBe(attendu);
+    });
+  }
+});
 
 describe('une seule mémoire d’escalade, qui se dissipe d’un bloc passé N heures sans Test. LDB 18 l.330, l.334', () => {
   it('trois nuits de givre, un échec par nuit : rang 1, rang 2, puis des Dégâts, jamais −20', () => {

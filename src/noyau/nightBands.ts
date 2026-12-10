@@ -243,14 +243,16 @@ export function nextExposureWave(band: CascadeStep): BuiltCascadeStep[] {
 
 /**
  * FABRIQUE UNIQUE du Test d'Exposition, toutes routes : la première vague de la bande `route` des `heros`, au volet
- * et à la Difficulté donnés, `vagues` vagues que `nextExposureWave` déroule. Un héros sous protection magique ne
+ * et à la Difficulté donnés, `vagues` vagues que `nextExposureWave` déroule ; la `temperature` qui l'impose, quand une
+ * température l'impose, passe au `meta` de la bande pour la suite d'un échec (`jouerLaSuiteDExposition`). Un héros sous protection magique ne
  * jette pas : sa ligne de journal sort dans `applique`. La bande est re-mintée avec son `meta` de vague (#1262).
  * LDB 18 l.326-334 ; LDB 65 l.44 ; MDG 13 l.185
  */
 export function exposureWaveBand(
   heros: readonly Combatant[],
-  { route, volet, difficulte, vagues, stake, pont }: {
+  { route, volet, difficulte, vagues, stake, pont, temperature }: {
     route: (typeof EXPOSURE_BAND_KINDS)[number]; volet: ExposureKind; difficulte: Difficulty; vagues: number; stake: StakeRef; pont?: string;
+    temperature?: string;
   },
   cat: Catalogue,
 ): { bande: BuiltCascadeStep[]; applique: Applique } {
@@ -276,7 +278,7 @@ export function exposureWaveBand(
       refusePorte(`Exposition « ${b.id} » (${b.kind}) : étape non bandable — ni rangée, ni vague à dérouler. Étape écartée.`);
       return [];
     }
-    const band = bandStep({ ...bandSpecOf(b), meta: { ...b.meta, kind: volet, wave: 0, waves: vagues } }, b.participants);
+    const band = bandStep({ ...bandSpecOf(b), meta: { ...b.meta, kind: volet, wave: 0, waves: vagues, ...(temperature ? { temperature } : {}) } }, b.participants);
     return band ? [band] : [];
   });
   return { bande, applique };

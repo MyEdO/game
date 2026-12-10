@@ -9,8 +9,8 @@ import {
   plageOuverteSchema,
   saisonSchema,
   sourceRefSchema,
-  temperatureSchema,
 } from '../grammaire/valeurs';
+import { temperatureSchema } from '../grammaire/temperature';
 import { ecartsDeCouvertureDeclaree } from '../grammaire/couverture-table';
 import { formatDice, type DiceSpec } from '../../../engine/dice';
 import { listeCle } from '../grammaire/collection-cle';

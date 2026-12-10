@@ -4,11 +4,18 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Weather } from '../engine/travelStages';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 
+/** La suite d'un échec d'Exposition des températures de fixture : le rhume contracté en saison froide, sinon prolongé
+ *  chez qui l'a déjà. EDOC 08 l.92, l.122 */
+type SuiteDeTest = NonNullable<NonNullable<LivreDeTest['weather.json']>['temperatures'][number]['consequence']>;
+const rhumeDeTest = (champs: { incubation: 'raw' } | { contraction: false }): SuiteDeTest =>
+  ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'contractDisease', disease: { id: 'rhume-commun' }, ...champs }] } });
+const SUITE_DE_TEST: SuiteDeTest = { kind: 'si', condition: { kind: 'saisonFroide' }, alors: rhumeDeTest({ incubation: 'raw' }), sinon: rhumeDeTest({ contraction: false }) };
+
 /** Les températures froides des temps d'une suite (`weather.json › temperatures`), sévérité « difficile » (4 h) et
- *  « extrême » (2 h), à des libellés de fixture. LDB 18 l.328 ; EDOC 08 l.90 */
+ *  « extrême » (2 h), à des libellés de fixture, sous l'option « Attraper froid ». LDB 18 l.328 ; EDOC 08 l.90 */
 export const TEMPERATURES_DE_TEST = [
-  { id: 'froid-de-test', label: 'Froid de test', testEveryHours: 4, difficulty: 'intermediaire', exposure: 'froid', source: { book: 'livre-meteo-de-test', page: 1 } },
-  { id: 'grand-froid-de-test', label: 'Grand froid de test', testEveryHours: 2, difficulty: 'intermediaire', exposure: 'froid', source: { book: 'livre-meteo-de-test', page: 1 } },
+  { id: 'froid-de-test', label: 'Froid de test', testEveryHours: 4, difficulty: 'intermediaire', exposure: 'froid', gatedByRule: { id: 'voyage-attraper-froid' }, consequence: SUITE_DE_TEST, source: { book: 'livre-meteo-de-test', page: 1 } },
+  { id: 'grand-froid-de-test', label: 'Grand froid de test', testEveryHours: 2, difficulty: 'intermediaire', exposure: 'froid', gatedByRule: { id: 'voyage-attraper-froid' }, consequence: SUITE_DE_TEST, source: { book: 'livre-meteo-de-test', page: 1 } },
 ] as const satisfies NonNullable<LivreDeTest['weather.json']>['temperatures'];
 const FROID = { id: idDeFixture('temperature', TEMPERATURES_DE_TEST[0].id) };
 const GRAND_FROID = { id: idDeFixture('temperature', TEMPERATURES_DE_TEST[1].id) };

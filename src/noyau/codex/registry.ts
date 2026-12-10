@@ -155,7 +155,8 @@ import { passiveSection, effectsSection, careerGrantSection, spellFlowSection } 
 import { facesDeLaTable, opRows, tableRows } from './opRows';
 import { humanizeCastBonus, humanizeCondition, humanizeFormula, effetDeContrecoup } from './humanize';
 import type { NiveauDEtablissement } from '../../data/schemas/grammaire/etablissement';
-import { qualiteDeReposSchema, temperatureSchema } from '../../data/schemas/grammaire/valeurs';
+import { qualiteDeReposSchema } from '../../data/schemas/grammaire/valeurs';
+import { temperatureSchema } from '../../data/schemas/grammaire/temperature';
 import {
   libelleDUnEnginAuCodex,
   reverseGroups,

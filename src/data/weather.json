@@ -417,6 +417,44 @@
       "gatedByRule": {
         "id": "voyage-attraper-froid"
       },
+      "consequence": {
+        "kind": "si",
+        "condition": {
+          "kind": "saisonFroide"
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "contractDisease",
+                "disease": {
+                  "id": "rhume-commun"
+                },
+                "incubation": "raw"
+              }
+            ]
+          }
+        },
+        "sinon": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "contractDisease",
+                "disease": {
+                  "id": "rhume-commun"
+                },
+                "contraction": false
+              }
+            ]
+          }
+        }
+      },
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 33,
@@ -431,6 +469,44 @@
       "exposure": "froid",
       "gatedByRule": {
         "id": "voyage-attraper-froid"
+      },
+      "consequence": {
+        "kind": "si",
+        "condition": {
+          "kind": "saisonFroide"
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "contractDisease",
+                "disease": {
+                  "id": "rhume-commun"
+                },
+                "incubation": "raw"
+              }
+            ]
+          }
+        },
+        "sinon": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "contractDisease",
+                "disease": {
+                  "id": "rhume-commun"
+                },
+                "contraction": false
+              }
+            ]
+          }
+        }
       },
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
