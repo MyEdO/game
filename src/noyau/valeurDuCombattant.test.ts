@@ -61,7 +61,7 @@ const cat = catalogueDeTest({
   'planDeBestiaire.json': LIVRE_DU_PERSONNAGE['planDeBestiaire.json'],
   'encumbranceTiers.json': LIVRE_DU_PERSONNAGE['encumbranceTiers.json'],
   'sizes.json': {
-    id: 'sizes', type: 'sizes', label: 'Tailles de test', source, rangedMod: PAR_TAILLE, shipboardEnc: PAR_TAILLE, footprintSide: PAR_TAILLE,
+    id: 'sizes', type: 'sizes', label: 'Tailles de test', source, cranCRB: PAR_TAILLE, shipboardEnc: PAR_TAILLE, footprintSide: PAR_TAILLE,
     valeur: { grande: 100, enorme: 200 }, provenanceDeLaValeur: maison,
   },
   'advancementCosts.json': [

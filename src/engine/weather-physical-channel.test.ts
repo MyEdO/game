@@ -31,17 +31,17 @@ const METEO = (mods: ModLine[]) => mods.filter((m) => m.ref?.category === 'weath
 
 describe('#341 — canal météo « Tests physiques » : les 4 familles traversent LE MÊME canal', () => {
   it('pluie diluvienne → −10 à l’ATTAQUE (CC en mêlée, CT au tir), une seule ligne', () => {
-    const melee = METEO(attackModifiers(mk({ envWeather: DELUGE }), mk(), sword, { kind: 'melee' }));
+    const melee = METEO(attackModifiers(mk({ envWeather: DELUGE }), mk(), sword, { kind: 'melee' }).mods);
     expect(melee).toHaveLength(1); // pas de double-compte
     expect(melee[0].value).toBe(-10);
-    const ranged = METEO(attackModifiers(mk({ envWeather: DELUGE }), mk(), bow, { kind: 'distance', distanceTiles: 5, metresPerTile: 2, resolveTrapping: findTrappingById }));
+    const ranged = METEO(attackModifiers(mk({ envWeather: DELUGE }), mk(), bow, { kind: 'distance', distanceTiles: 5, metresPerTile: 2, resolveTrapping: findTrappingById }).mods);
     expect(ranged.map((m) => m.value)).toEqual([-10]);
   });
 
   it('pluie diluvienne → −10 à la DÉFENSE, Parade (CC) ET Esquive (Agilité)', () => {
     const d = mk({ envWeather: DELUGE, weapons: [sword] });
-    expect(METEO(defenseModifiers(d, 'parade', [], sword)).map((m) => m.value)).toEqual([-10]);
-    expect(METEO(defenseModifiers(d, 'esquive')).map((m) => m.value)).toEqual([-10]);
+    expect(METEO(defenseModifiers(d, 'parade', [], sword).mods).map((m) => m.value)).toEqual([-10]);
+    expect(METEO(defenseModifiers(d, 'esquive').mods).map((m) => m.value)).toEqual([-10]);
   });
 
   it('pluie diluvienne → −10 à une ACTIVITÉ de voyage physique (carac de la compétence)', () => {
@@ -58,8 +58,8 @@ describe('#341 — canal météo « Tests physiques » : les 4 familles traverse
   });
 
   it('pluie SIMPLE → aucune pénalité « Tests physiques » nulle part (attaque/défense/force)', () => {
-    expect(METEO(attackModifiers(mk({ envWeather: 'pluie' }), mk(), sword, { kind: 'melee' }))).toEqual([]);
-    expect(METEO(defenseModifiers(mk({ envWeather: 'pluie', weapons: [sword] }), 'esquive'))).toEqual([]);
+    expect(METEO(attackModifiers(mk({ envWeather: 'pluie' }), mk(), sword, { kind: 'melee' }).mods)).toEqual([]);
+    expect(METEO(defenseModifiers(mk({ envWeather: 'pluie', weapons: [sword] }), 'esquive').mods)).toEqual([]);
     expect(baseTestMods(mk({ envWeather: 'pluie' }), 'force')).toBe(0);
     expect(weatherTestMods('pluie', 'agilite')).toEqual([]);
   });

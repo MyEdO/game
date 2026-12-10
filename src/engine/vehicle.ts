@@ -18,13 +18,22 @@ import { t } from '../i18n';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { FabriqueDId } from './fabriqueDId';
-import { Combatant, DIFFICULTE_PAR_DEFAUT, VehicleData, type Difficulty, type ModLine } from './types';
+import {
+  Combatant,
+  DIFFICULTE_PAR_DEFAUT,
+  VehicleData,
+  sommeDesModificateursDR,
+  verser,
+  type Difficulty,
+  type LigneDeModificateur,
+  type ModificateursDuTest,
+} from './types';
 import { ligneDeRegle } from './reglesChiffrees';
 import { RNG, d10 } from './dice';
 import { applyOps } from './ops';
 import { inanimateCombatant } from './inanimate';
 import { rollVehicleProblem, type ProblemeDeVehicule } from './travelTables';
-import { rollTest, isImpressiveFailure, isAstoundingFailure, type JetDeTest, type TestResult } from './tests';
+import { bumpSL, rollTest, isImpressiveFailure, isAstoundingFailure, type JetDeTest, type TestResult } from './tests';
 import { COND } from './conditions';
 import { getTestPolicy } from './testPolicy';
 import type { MilieuDeNavigation } from './shipBuild';
@@ -137,7 +146,7 @@ export interface ForcedPaceAnimalOutcome {
 export interface ForcedPaceResult {
   conduite: TestResult;
   /** Ligne NOMMÉE du modificateur appliqué au Test de Conduite d'attelage ; `null` au premier kilomètre. */
-  ligne: ModLine | null;
+  ligne: LigneDeModificateur | null;
   /** Échec du conducteur : les bêtes repassent au pas (EDOC 07 l.229). */
   retourAuPas: boolean;
   /** Vide tant que le conducteur réussit — les bêtes ne sont éprouvées qu'à son échec. */
@@ -149,7 +158,7 @@ export interface ForcedPaceResult {
  * `null` au premier kilomètre — EDOC 07 l.229. SOURCE UNIQUE : toute surface qui annonce ou qui roule ce
  * Test passe par ici.
  */
-export function ligneAllureForcee(kmDejaCourus: number | undefined = 0, cat: Catalogue = catalogueDuProcessus()): ModLine | null {
+export function ligneAllureForcee(kmDejaCourus: number | undefined = 0, cat: Catalogue = catalogueDuProcessus()): LigneDeModificateur | null {
   return kmDejaCourus === 0 ? null : ligneDeRegle('allure-forcee-attelage', 'par-km', { ajuste: (parKm) => parKm * kmDejaCourus }, cat);
 }
 
@@ -206,7 +215,12 @@ export function forcedPaceCheck(p: {
 }, cat: Catalogue = catalogueDuProcessus()): ForcedPaceResult {
   const rng = p.rng;
   const ligne = ligneAllureForcee(p.kmDejaCourus, cat);
-  const conduite = rollTest(p.jetConduite, p.valeurConduite, DIFFICULTE_DE_L_ALLURE_FORCEE, rng, ligne?.value ?? 0, undefined, cat, p.soutienConduite?.avantage);
+  const m: ModificateursDuTest = { mods: [], modsDR: [], sources: [] };
+  verser(m, ligne);
+  const conduite = bumpSL(
+    rollTest(p.jetConduite, p.valeurConduite, DIFFICULTE_DE_L_ALLURE_FORCEE, rng, m.mods.reduce((n, l) => n + l.value, 0), undefined, cat, p.soutienConduite?.avantage),
+    sommeDesModificateursDR(m.modsDR), getTestPolicy(cat),
+  );
   if (conduite.success) return { conduite, ligne, retourAuPas: false, animaux: [] };
   return { conduite, ligne, retourAuPas: true, animaux: p.animaux.map((a) => forcedPaceBeastCheck(a, rng)) };
 }

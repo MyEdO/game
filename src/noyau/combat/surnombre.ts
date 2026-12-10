@@ -5,7 +5,8 @@ import { isOutOfAction } from '../../engine/conditions';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { isEngagedWith } from '../../engine/engagement';
-import { outnumberMod, type ModLine } from '../../engine/combat';
+import { outnumberMod } from '../../engine/combat';
+import type { LigneDeModificateur } from '../../engine/types';
 import { outnumberCountBonus } from '../../engine/combatFeatures/dispatch';
 import { isInanimate } from '../../engine/structures';
 import { distanceDeContact } from '../monde/footprint';
@@ -44,7 +45,7 @@ function unitesEngagees(a: UniteDeCombat, b: UniteDeCombat): boolean {
 interface Surnombre {
   attaquants: number;
   defenseurs: number;
-  mod: ModLine;
+  mod: LigneDeModificateur;
 }
 
 /** LDB 13 l.171 ; LDB 14 l.110 ; LDB 10 l.765 ; CRB 036 l.191 ; arbitrage #4202. */
@@ -63,12 +64,12 @@ function surnombreDuDuel(unites: readonly UniteDeCombat[], attaquant: UniteDeCom
 
   const effectifDefense = defenseurs.reduce((effectif, { representant }) =>
     effectif + 1 + (compteDansLeCombat(representant, cat) ? outnumberCountBonus(representant, cat) : 0), 0);
-  const mod = outnumberMod(Math.floor(attaquants / effectifDefense));
+  const mod = outnumberMod(Math.floor(attaquants / effectifDefense), cat);
   return mod ? { attaquants, defenseurs: effectifDefense, mod } : null;
 }
 
 /** Surnombre de l'attaque résolue ou envisagée. LDB 13 l.171 ; LDB 14 l.110 */
-export function surnombreDeLAttaque(combattants: readonly Combatant[], attaquant: Combatant, cible: Combatant, cat: Catalogue = catalogueDuProcessus()): ModLine | null {
+export function surnombreDeLAttaque(combattants: readonly Combatant[], attaquant: Combatant, cible: Combatant, cat: Catalogue = catalogueDuProcessus()): LigneDeModificateur | null {
   const { unites, parMembre } = unitesDuSurnombre(combattants, cat, attaquant, cible);
   const offensive = parMembre.get(attaquant.id);
   const defensive = parMembre.get(cible.id);

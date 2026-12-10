@@ -24,7 +24,7 @@ const C = (x: number, y: number, size?: SizeCategory): Combatant => ({ pos: { x,
 
 const cotes = { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 };
 const catalogueDesEmpreintes = (footprintSide = cotes) => catalogueDeTest({
-  'sizes.json': { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles du banc', rangedMod: cotes, shipboardEnc: cotes, footprintSide },
+  'sizes.json': { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles du banc', cranCRB: cotes, shipboardEnc: cotes, footprintSide },
 });
 const catTailles = catalogueDesEmpreintes();
 

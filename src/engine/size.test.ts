@@ -2,7 +2,6 @@ import { describe, it, expect } from 'vitest';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import {
   SIZE_ORDER,
-  sizeRangedMod,
   sizeShipboardEnc,
   effectiveSize,
   sizeGap,
@@ -17,6 +16,9 @@ import {
   type SizeCategory,
 } from './size';
 import type { Characteristics } from './types';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+
+const CAT = catalogueDuProcessus();
 
 describe('sizeFromProfile — Taille d’un profil : Trait Taille, sinon Talent (LDB 85 l.342-344 ; LDB 10 l.943)', () => {
   const tailles: Record<string, SizeCategory> = { petit: 'petite', massif: 'grande' };
@@ -40,28 +42,24 @@ describe('size — modèle de Taille (LDB 85 l.342-344 ; 14 l.151-170)', () => {
     expect(SIZE_ORDER.moyenne).toBe(3);
     expect(SIZE_ORDER.monstrueuse).toBe(6);
   });
-  it('le modificateur au tir et l’Enc à bord se lisent dans le catalogue reçu (LDB 14 l.118-131 ; MDG 12 l.25-33)', () => {
+  it('l’Enc à bord se lit dans le catalogue reçu (MDG 12 l.25-33)', () => {
     const barre = (base: number): Record<SizeCategory, number> =>
       Object.fromEntries(Object.entries(SIZE_ORDER).map(([taille, rang]) => [taille, base + rang])) as Record<SizeCategory, number>;
-    const catalogueDesTailles = (tir: number, aBord: number) => catalogueDeTest({
+    const catalogueDesTailles = (aBord: number) => catalogueDeTest({
       'sizes.json': { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Barèmes du témoin', source: { book: 'livre-de-base' },
-        rangedMod: barre(tir), shipboardEnc: barre(aBord), footprintSide: barre(1) },
+        cranCRB: barre(0), shipboardEnc: barre(aBord), footprintSide: barre(1) },
     });
-    for (const [tir, aBord] of [[-7, 2], [11, 40]] as const) {
-      const cat = catalogueDesTailles(tir, aBord);
-      expect(sizeRangedMod(cat).grande).toBe(tir + SIZE_ORDER.grande);
-      expect(sizeShipboardEnc(cat).petite).toBe(aBord + SIZE_ORDER.petite);
-    }
-    expect(() => sizeRangedMod(catalogueDeTest({}))).toThrow('sizes.json');
+    for (const aBord of [2, 40]) expect(sizeShipboardEnc(catalogueDesTailles(aBord)).petite).toBe(aBord + SIZE_ORDER.petite);
+    expect(() => sizeShipboardEnc(catalogueDeTest({}))).toThrow('sizes.json');
   });
   it('Taille effective par défaut = Moyenne (standard implicite, LDB 14 l.128)', () => {
     expect(effectiveSize(undefined)).toBe('moyenne');
     expect(effectiveSize('grande')).toBe('grande');
   });
   it("sizeGap > 0 si l'attaquant est plus grand", () => {
-    expect(sizeGap('grande', 'moyenne')).toBe(1);
-    expect(sizeGap('moyenne', 'enorme')).toBe(-2);
-    expect(sizeGap(undefined, undefined)).toBe(0);
+    expect(sizeGap('grande', 'moyenne', CAT)).toBe(1);
+    expect(sizeGap('moyenne', 'enorme', CAT)).toBe(-2);
+    expect(sizeGap(undefined, undefined, CAT)).toBe(0);
   });
   it('parseSizeLabel — catégories simples (accents/casse insensibles)', () => {
     expect(parseSizeLabel('Énorme')).toBe('enorme');
@@ -79,22 +77,22 @@ describe('size — modèle de Taille (LDB 85 l.342-344 ; 14 l.151-170)', () => {
 
 describe('Taille en combat (T2/T3/T4) — LDB 85 l.293-352', () => {
   it('sizeDamageMultiplier : ×1 si ≤ +1 cat, ×N si ≥ +2', () => {
-    expect(sizeDamageMultiplier('moyenne', 'moyenne')).toBe(1);
-    expect(sizeDamageMultiplier('grande', 'moyenne')).toBe(1); // +1 cat → ×1 (no-op)
-    expect(sizeDamageMultiplier('enorme', 'moyenne')).toBe(2); // +2 → ×2
-    expect(sizeDamageMultiplier('monstrueuse', 'moyenne')).toBe(3); // +3 → ×3
-    expect(sizeDamageMultiplier('petite', 'moyenne')).toBe(1); // plus petit → ×1
+    expect(sizeDamageMultiplier('moyenne', 'moyenne', CAT)).toBe(1);
+    expect(sizeDamageMultiplier('grande', 'moyenne', CAT)).toBe(1); // +1 cat → ×1 (no-op)
+    expect(sizeDamageMultiplier('enorme', 'moyenne', CAT)).toBe(2); // +2 → ×2
+    expect(sizeDamageMultiplier('monstrueuse', 'moyenne', CAT)).toBe(3); // +3 → ×3
+    expect(sizeDamageMultiplier('petite', 'moyenne', CAT)).toBe(1); // plus petit → ×1
   });
   it('sizeGrantedQualities : ∅ / Dévastatrice / Dévastatrice+Percutante (cumul)', () => {
-    expect(sizeGrantedQualities('moyenne', 'moyenne')).toEqual([]);
-    expect(sizeGrantedQualities('grande', 'moyenne')).toEqual(['devastatrice']); // ids stables
-    expect(sizeGrantedQualities('enorme', 'moyenne')).toEqual(['devastatrice', 'percutante']);
+    expect(sizeGrantedQualities('moyenne', 'moyenne', CAT)).toEqual([]);
+    expect(sizeGrantedQualities('grande', 'moyenne', CAT)).toEqual(['devastatrice']); // ids stables
+    expect(sizeGrantedQualities('enorme', 'moyenne', CAT)).toEqual(['devastatrice', 'percutante']);
   });
   it('forceOpposedOutcome : autoWin / needCrit / normal', () => {
-    expect(forceOpposedOutcome('enorme', 'moyenne')).toBe('autoWin'); // a ≥ +2 cat
-    expect(forceOpposedOutcome('grande', 'moyenne')).toBe('normal'); // a +1 cat → normal (b plus petit, pas a)
-    expect(forceOpposedOutcome('moyenne', 'moyenne')).toBe('normal');
-    expect(forceOpposedOutcome('petite', 'grande')).toBe('needCrit'); // a plus petit → doit un Critique
+    expect(forceOpposedOutcome('enorme', 'moyenne', CAT)).toBe('autoWin'); // a ≥ +2 cat
+    expect(forceOpposedOutcome('grande', 'moyenne', CAT)).toBe('normal'); // a +1 cat → normal (b plus petit, pas a)
+    expect(forceOpposedOutcome('moyenne', 'moyenne', CAT)).toBe('normal');
+    expect(forceOpposedOutcome('petite', 'grande', CAT)).toBe('needCrit'); // a plus petit → doit un Critique
   });
   it('woundsForSize : table par catégorie (BF=3, BE=4, BFM=3 → Moyenne 14)', () => {
     expect(woundsForSize(3, 4, 3, 'moyenne')).toBe(14);

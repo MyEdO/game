@@ -1,5 +1,5 @@
 import { nommerChamps } from '../grammaire/meta';
-/** LDB 14 l.118-131 ; MDG 12 l.25-33 ; LDB 15 l.12 */
+/** CRB 115 l.206-216 ; MDG 12 l.25-33 ; LDB 15 l.12 */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { sizeCategorySchema } from '../grammaire/valeurs';
@@ -32,7 +32,7 @@ const doc = document(
   famille,
   {
     // Univers de la source `sizes` (`grammaire/sourcesDeSpecs.ts`).
-    rangedMod: marquerCollection(sizeTable, marqueDeRecord({ espace: {} })),
+    cranCRB: marquerCollection(sizeTable, marqueDeRecord({ espace: {} })),
     shipboardEnc: marquerCollection(sizeTable, marqueDeRecord()),
     footprintSide: marquerCollection(sizeTable, marqueDeRecord()),
     /** PX que la Taille ajoute à la valeur d'un combattant (`valeurDuCombattant`, `noyau/valeurDuCombattant.ts`). LDB 85 l.342 ; MyEdO/game#6609 */
@@ -40,7 +40,7 @@ const doc = document(
     provenanceDeLaValeur: provenanceDeValeurSchema,
   },
   {
-    rangedMod: { label: 'Modificateur de tir (cible)', hint: 'Modificateur au Test de Tir selon la Taille de la cible' },
+    cranCRB: { label: 'Cran de Taille du 5e', hint: 'Le cran de la Taille sur l’échelle à cinq crans du cœur 5e' },
     shipboardEnc: { label: 'Encombrement à bord', hint: "Encombrement occupé à bord selon la Taille de l'être" },
     footprintSide: {
       label: "Côté d'empreinte",

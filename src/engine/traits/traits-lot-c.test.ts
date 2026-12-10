@@ -125,7 +125,7 @@ describe('câblages moteur', () => {
   it('Parasité : −10 pour toucher en mêlée (attackModifiers)', () => {
     const atk = mk({ id: 'a' });
     const tgt = mk({ id: 't', traits: [{ id: 'parasite' }] });
-    const mods = attackModifiers(atk, tgt, { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] }, { kind: 'melee' });
+    const mods = attackModifiers(atk, tgt, { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] }, { kind: 'melee' }).mods;
     expect(ligneDe(mods, { category: 'traits', id: 'parasite' })?.value).toBe(-10);
   });
   it('À sang-froid (LDB 85 l.13) : un Test de Force Mentale raté est inversé s’il devient réussi', () => {

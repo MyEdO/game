@@ -4,7 +4,11 @@
  * soin / buff marginal / contrôle / invocation / défaut signé) + escompte d'opposition. PUR, déterministe.
  */
 import { elanFixe } from '../../engine/elan.testkit';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { brancherLeCatalogue, catalogueBranche } from '../../engine/policy';
+import { attackModifiers } from '../../engine/combat';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { catalogueDuJeu5e } from '../banc.testkit';
 import { opValue, oppositionDiscount, hitProbability, type OpEvalCtx } from './aiSpellValue';
 import { findConditionById, type SpellData } from '../../data';
 import { etatIdsConnus } from '../../engine/conditions';
@@ -134,5 +138,18 @@ describe('hitProbability — chaque pion d’État coûte sa marche à l’IA (C
     // comparaison « ≤ » sans rien prouver), et le 4ᵉ pion doit peser (le plafond l'aurait mangé).
     expect(p[0]).toBeGreaterThan(p[5]);
     for (let i = 1; i < 4; i++) expect(p[i - 1]! - p[i]!).toBeCloseTo(0.1, 10);
+  });
+});
+
+describe('hitProbability — les modificateurs de DR de l’attaque, au cœur 5e (CRB 036 l.170 ; CRB 024 l.58-63)', () => {
+  let avant: Catalogue | null = null;
+  beforeEach(() => { avant = catalogueBranche(); brancherLeCatalogue(() => catalogueDuJeu5e()); });
+  afterEach(() => brancherLeCatalogue(avant ? () => avant! : null));
+
+  it('la main secondaire (−2 DR) baisse la probabilité de toucher', () => {
+    const cible = combatant({ id: 'B', kind: 'heros', pos: { x: 1, y: 0 } });
+    const avec = (hand: 'main' | 'secondaire') => hitProbability(combatant({ id: 'A' }), cible, { ...MELEE, hand, hands: 1 } as Weapon, { kind: 'melee' });
+    expect(attackModifiers(combatant({ id: 'A' }), cible, { ...MELEE, hand: 'secondaire', hands: 1 } as Weapon, { kind: 'melee' }).modsDR.map((l) => l.dr)).toEqual([-2]);
+    expect(avec('secondaire')).toBeLessThan(avec('main'));
   });
 });

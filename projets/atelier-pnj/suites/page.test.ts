@@ -6,10 +6,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   careersForSpecies,
-  cheminLisible,
   emptyNarratif,
   entreeDe,
   especesOffertes,
+  fauteLisible,
   fautesDeLEntite,
   ficheDeHerosDuBrouillon,
   ficheEditee,
@@ -69,7 +69,7 @@ describe('la page de l’atelier écrit l’entité et montre la fiche du noyau'
     const fautes = fautesDeLEntite({ id: 'pnj-0', kind: 'personnage', pos: POS, creature: { id } }, cat);
     expect(fautes.length).toBeGreaterThan(0);
     const fiche = racine.querySelector('.atelier-corps .fiche')!;
-    expect([...fiche.querySelectorAll('.fautes li')].map((li) => li.textContent)).toEqual(fautes.map((x) => `${cheminLisible(x.lieu)} : ${x.message}`));
+    expect([...fiche.querySelectorAll('.fautes li')].map((li) => li.textContent)).toEqual(fautes.map(fauteLisible));
     expect(fiche.querySelector('[data-section]')).toBeNull();
   });
 
@@ -245,11 +245,11 @@ describe('Mes PNJ', () => {
   it('écarte au chargement une entité fautive, et dit sa faute', () => {
     const bonne: SceneEntity = { id: 'a', kind: 'personnage', pos: POS, creature: { id: profils[0].id } };
     const fautive = { id: 'b', kind: 'personnage', pos: POS, creature: { id: `${profils[0].id}-hors-du-bestiaire` } };
-    const racine = page(JSON.stringify({ format: 'atelier-des-pnj', version: 2, pnj: [{ entite: bonne }, { entite: fautive }] }));
+    const racine = page(JSON.stringify({ format: 'atelier-des-pnj', version: 3, pnj: [{ entite: bonne }, { entite: fautive }], rencontres: [] }));
     presser(racine, 'voirMesPnj');
     expect(racine.querySelectorAll('.mes-pnj .garde')).toHaveLength(1);
     const [faute] = fautesDeLEntite(fautive, cat);
-    expect(racine.querySelector('.message[role="status"]')!.textContent).toBe(`PNJ 2 : ${cheminLisible(faute.lieu)} : ${faute.message}`);
+    expect(racine.querySelector('.message[role="status"]')!.textContent).toBe(`PNJ 2 : ${fauteLisible(faute)}`);
   });
 
   it('garde une troupe de N entités aux ids distincts, variées, rangées dans sa rencontre', () => {

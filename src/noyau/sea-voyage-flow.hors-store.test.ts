@@ -1101,7 +1101,7 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
     expect(phareDegage.mods).toEqual([]);
     expect(phareMasque.rangs).toEqual(phareDegage.rangs);
     expect(phareMasque.result.sl).toBe(phareDegage.result.sl + value);
-    expect(phareMasque.mods).toEqual([{ label, value, famille: 'circonstance', ref: RULE_REF['meteo-maritime'] }]);
+    expect(phareMasque.mods).toEqual([{ label, dr: value, famille: 'circonstance', ref: RULE_REF['meteo-maritime'] }]);
     expect(clocherDegage.mods).toEqual([]);
     expect(clocherMasque).toEqual(clocherDegage);
   });
@@ -1141,7 +1141,7 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
     expect(degage.mods).toEqual([]);
     expect(masque.cibles).toEqual(degage.cibles);
     expect(masque.dr).toBe(degage.dr + value);
-    expect(masque.mods).toEqual([{ label, value, famille: 'circonstance', ref: RULE_REF['meteo-maritime'] }]);
+    expect(masque.mods).toEqual([{ label, dr: value, famille: 'circonstance', ref: RULE_REF['meteo-maritime'] }]);
   });
 
   it('clocher : le Test de Perception est AUDITIF — la Vigie SOURDE y est pénalisée (MDG 13 l.351)', () => {
@@ -1565,7 +1565,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
     expect(auSeuil).toEqual(degage);
     expect(auDela.rangs).toEqual(degage.rangs);
     expect(auDela.dr).toBe(degage.dr + value);
-    expect(auDela.mods).toEqual([{ label, value, famille: 'circonstance', ref: RULE_REF['meteo-maritime'] }]);
+    expect(auDela.mods).toEqual([{ label, dr: value, famille: 'circonstance', ref: RULE_REF['meteo-maritime'] }]);
   });
 
   it('Brouillard à 20 m de la coque d’embarquement malgré une autre coque déclarée à 10 m', () => {
@@ -1578,7 +1578,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
     const coque = get().battle!.combatants.find((c) => c.label === 'Coque de la Vigie');
     expect(coque?.crewIds).toEqual(expect.arrayContaining(get().party.map((h) => h.id)));
     expect(brouillard.dr).toBe(degage.dr - 2);
-    expect(brouillard.mods).toEqual([{ label: 'Brouillard', value: -2, famille: 'circonstance', ref: RULE_REF['meteo-maritime'] }]);
+    expect(brouillard.mods).toEqual([{ label: 'Brouillard', dr: -2, famille: 'circonstance', ref: RULE_REF['meteo-maritime'] }]);
   });
 
   it('le repérage lit la coque hostile et la désignée dans le catalogue du voyage', () => {
@@ -1630,7 +1630,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
       const vigie = sortie?.insert?.find((st) => st.kind === 'equipage-embuscade');
       expect(vigie).toBeDefined();
       expect(vigie!.meta?.aggregateDRMods ?? []).toEqual(catalogue === catA
-        ? [{ label: 'Brouillard', value: -2, famille: 'circonstance', ref: RULE_REF['meteo-maritime'] }]
+        ? [{ label: 'Brouillard', dr: -2, famille: 'circonstance', ref: RULE_REF['meteo-maritime'] }]
         : []);
     }
   });

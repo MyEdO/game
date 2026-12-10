@@ -8,8 +8,7 @@ import { Scene } from './monde/scene';
 import { Combatant } from '../engine/types';
 import type { ModLine, RollBreakdown } from '../engine/combat';
 import { ligneDe } from '../engine/modLine.testkit';
-import { refDeRegle } from '../engine/reglesChiffrees';
-import { RULE_REF } from '../engine/ruleRefs';
+import { ligneDeValeur, refDeRegle } from '../engine/reglesChiffrees';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { initialNet } from './etat'; // `resolveAttack` lit `net` (surfaçage de la défense, #989) — l'état forgé le porte
 import type { JeuDuNoyau } from './machinerieDuNoyau';
@@ -73,7 +72,7 @@ describe('resolveAttack — gate Ligne de Vue + Couvert (LDB 13 l.114 / 14)', ()
     const a = shooter();
     const b = target({ pos: { x: 6, y: 0 } });
     const r = resolveAttack(mkGet(s, [a, b]), a, b, firedWeapon(findTrappingById, s, a, b, undefined, [a, b]));
-    expect(ligneDe(nomme(r!.res.attackerDetail!), RULE_REF['cible-sous-couverture'])).toBeDefined();
+    expect(ligneDe(nomme(r!.res.attackerDetail!), refDeRegle('cible-sous-couverture'))).toBeDefined();
   });
 
   it('tir en bougeant (Mouvement dépensé ce tour) → -10 (LDB 14 l.70)', () => {
@@ -137,35 +136,31 @@ describe('resolveAttack — Allonge en mêlée (RAW-3, LDB 62 l.163/164)', () =>
   });
 });
 
-describe('strayShotVictim — tir dévié vers un allié (LDB 14 l.116)', () => {
-  const att = shooter();
+describe('strayShotVictim — tir dévié vers l’un des engagés de la cible (LDB 14 l.116)', () => {
+  const PENALITE = ligneDeValeur('tir-dans-un-combat-au-corps-a-corps', 'tir-dans-la-melee')!;
   const ally = { id: 'ALLY', kind: 'heros', wounds: { current: 10, max: 10 }, conditions: [] } as unknown as Combatant;
-  const tgt = target({ pos: { x: 6, y: 0 }, engagedWith: ['ALLY'] });
-  const battle = { combatants: [att, tgt, ally] } as any;
-  const miss = (roll: number, t: number) => ({ hit: false, attackerRoll: roll, attackerDetail: { target: t } }) as any;
+  const miss = (roll: number, t: number) => ({ hit: false, attackerRoll: roll, attackerDetail: { roll, target: t } }) as any;
 
-  it('le -20 a fait rater (jet ≤ cible+20) + allié Engagé → redirige vers l’allié', () => {
-    expect(strayShotVictim(miss(40, 30), att, tgt, battle, makeRNG(1))?.id).toBe('ALLY'); // 40 ≤ 30+20
+  it('le -20 a fait rater (jet ≤ cible+20) → l’engagé est la victime', () => {
+    expect(strayShotVictim(miss(40, 30), PENALITE, [ally], makeRNG(1))?.id).toBe('ALLY'); // 40 ≤ 30+20
   });
-  it('trois alliés Engagés : la victime est tirée au hasard, deux graines, deux victimes', () => {
+  it('trois engagés : la victime est tirée au hasard, deux graines, deux victimes', () => {
     const allie = (id: string) => ({ id, kind: 'heros', wounds: { current: 10, max: 10 }, conditions: [] }) as unknown as Combatant;
     const trois = [allie('A1'), allie('A2'), allie('A3')];
-    const cible = target({ pos: { x: 6, y: 0 }, engagedWith: ['A1', 'A2', 'A3'] });
-    const b = { combatants: [att, cible, ...trois] } as any;
-    const victimes = [1, 2, 3, 4, 5, 6].map((graine) => strayShotVictim(miss(40, 30), att, cible, b, makeRNG(graine))?.id);
+    const victimes = [1, 2, 3, 4, 5, 6].map((graine) => strayShotVictim(miss(40, 30), PENALITE, trois, makeRNG(graine))?.id);
     expect(victimes.every((id) => ['A1', 'A2', 'A3'].includes(id!))).toBe(true);
     expect(new Set(victimes).size).toBeGreaterThan(1);
   });
   it('97 contre une cible+20 au-delà de 99 : raté de toute façon (bande 96-00, LDB 12 l.25-28) → pas de redirection', () => {
-    expect(strayShotVictim(miss(97, 85), att, tgt, battle, makeRNG(1))).toBeNull();
+    expect(strayShotVictim(miss(97, 85), PENALITE, [ally], makeRNG(1))).toBeNull();
   });
   it('jet > cible+20 (aurait raté de toute façon) → pas de redirection', () => {
-    expect(strayShotVictim(miss(60, 30), att, tgt, battle, makeRNG(1))).toBeNull();
+    expect(strayShotVictim(miss(60, 30), PENALITE, [ally], makeRNG(1))).toBeNull();
   });
   it('le tir a touché → pas de redirection', () => {
-    expect(strayShotVictim({ hit: true } as any, att, tgt, battle, makeRNG(1))).toBeNull();
+    expect(strayShotVictim({ hit: true } as any, PENALITE, [ally], makeRNG(1))).toBeNull();
   });
-  it('cible non engagée avec un allié → pas de redirection', () => {
-    expect(strayShotVictim(miss(40, 30), att, target({ pos: { x: 6, y: 0 } }), battle, makeRNG(1))).toBeNull();
+  it('aucun engagé de la cible → pas de redirection', () => {
+    expect(strayShotVictim(miss(40, 30), PENALITE, [], makeRNG(1))).toBeNull();
   });
 });

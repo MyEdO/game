@@ -15,9 +15,10 @@ import { openSkillTest, runFlow } from './combatEffects';
 import { condCtx } from './bourseFlow';
 import { testFlow } from './monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
-import { RULE_REF } from '../engine/ruleRefs';
+import { refDeRegle } from '../engine/reglesChiffrees';
+import { memeSource } from '../engine/suspension';
 import type { ModLine } from '../engine/combat';
-import type { Combatant } from '../engine/types';
+import type { Combatant, LigneDeSource } from '../engine/types';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
@@ -36,7 +37,7 @@ const grimpeur = (id: string, ag: number, advances = 5) => mk(id, { ag, skills: 
 
 const selection = () => fenetreDesParticipants(banc.getState())?.participants;
 const options = () => selection()?.options.map((o) => [o.libelle, o.valeur, o.refus]);
-const soutienDeLaLigne = (mods: readonly ModLine[] | undefined) => mods?.find((m) => m.ref?.id === RULE_REF.soutien.id)?.by;
+const soutienDeLaLigne = (mods: readonly ModLine[] | undefined) => mods?.find((m) => memeSource(m.ref, refDeRegle('soutien')))?.by;
 
 /** Test de SCÈNE : les joueurs retiennent les participants (réglage `test.participants`) ; le plus fort d'entre eux jette,
  *  les autres le soutiennent. LDB 12 l.187-200 ; #6561 */
@@ -67,7 +68,7 @@ describe('Test de scène — les participants que les joueurs retiennent', () =>
   it('la ligne du jet composé remplace TOUTE celle du porteur : rien du précédent ne survit', () => {
     const porteur = {
       id: 'etape', actorId: 'h1', base: 55, mods: [{ label: 'x', value: 10 }], target: 65, clamped: { brut: 105, borne: 95 }, drComptes: true,
-      drDAvantage: 1, combat: true, sources: ['aide'], forcee: true, difficulty: 'difficile',
+      drDAvantage: 1, deNaturel: 71, soldeDAvantage: 1, combat: true, sources: [{ label: 'Aide', famille: 'jet', sens: 'avantage', cause: 'regles/soutien/aide' } satisfies LigneDeSource], forcee: true, difficulty: 'difficile',
     };
     const jet: JetDuGroupe = { id: 'h2', value: 35, base: 35, target: 35, difficulty: 'intermediaire' };
     expect(avecLaLigneDe(porteur, jet)).toEqual({ id: 'etape', actorId: 'h1', base: 35, target: 35, difficulty: 'intermediaire' });
@@ -204,8 +205,9 @@ describe('composerLeJet — au cœur 5e', () => {
 
   it('l’aide des participants retenus est un Avantage, nommé sur eux', () => {
     const g = candidatsDuTest({ membres: groupe }, { characteristic: 'force' }, { difficulty: 'intermediaire' }, CAT_5E)!;
-    expect(g.propose).toMatchObject({ id: 'a', sources: ['aide'], support: { count: 2, ids: ['b', 'c'], avantage: true } });
-    expect(composerLeJet(g.candidats, ['a', 'c'], porteur)).toMatchObject({ id: 'a', sources: ['aide'], support: { count: 1, bonus: 0, ids: ['c'], avantage: true } });
+    const aide = [{ sens: 'avantage', cause: 'regles/soutien/aide' }];
+    expect(g.propose).toMatchObject({ id: 'a', sources: aide, support: { count: 2, ids: ['b', 'c'], avantage: aide } });
+    expect(composerLeJet(g.candidats, ['a', 'c'], porteur)).toMatchObject({ id: 'a', sources: aide, support: { count: 1, bonus: 0, ids: ['c'], avantage: aide } });
     const seul = composerLeJet(g.candidats, ['a'], porteur);
     expect(seul).toMatchObject({ id: 'a', value: 55 });
     expect('sources' in seul ? seul.sources : undefined).toBeUndefined();

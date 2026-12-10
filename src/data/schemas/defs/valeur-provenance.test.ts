@@ -20,7 +20,7 @@ describe('valeur d’un Trait et d’une Taille', () => {
   const source = { book: 'livre-de-base', page: 1 };
   const trait = { id: idDeFixture('trait', 'trait-de-fixture'), type: 'traits', label: 'Trait de fixture', desc: 'Trait de fixture.', source, valeur: { base: 50, parPoint: -10 } };
   const TABLE = { minuscule: 0, tresPetite: 0, petite: 0, moyenne: 0, grande: 0, enorme: 0, monstrueuse: 0 };
-  const tailles = { id: 'sizes', type: 'sizes', label: 'Tailles de fixture', source, rangedMod: TABLE, shipboardEnc: TABLE, footprintSide: TABLE, valeur: { grande: 100 } };
+  const tailles = { id: 'sizes', type: 'sizes', label: 'Tailles de fixture', source, cranCRB: TABLE, shipboardEnc: TABLE, footprintSide: TABLE, valeur: { grande: 100 } };
 
   it.each([
     ['un Trait', traits, [trait], '0.provenanceDeLaValeur'],

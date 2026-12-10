@@ -24,7 +24,8 @@
  * Réservé aux tables qui activent l'option `jeux-de-taverne`.
  */
 import { avecSigne } from '../lib/avecSigne';
-import { libelleDeDifficulte, type Combatant, type Difficulty } from '../engine/types';
+import { libelleDeDifficulte, type Combatant, type Difficulty, type LigneDeSource } from '../engine/types';
+import { refDeRegle } from '../engine/reglesChiffrees';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import type { FlowTest, JetFixe } from '../engine/flowCore';
 import type { Get, Set } from './flowTypes';
@@ -49,7 +50,6 @@ import {
   type JetPose,
   type CibleMesuree,
   type CeQueTeste,
-  type SourceDeCible,
 } from '../engine/tests';
 import { isDrunk } from '../engine/drunkenness';
 import { hasCondition } from '../engine/conditions';
@@ -613,12 +613,16 @@ function avantageSurLaCible(opt: TavernOption, porteur: Combatant | Elan, cat: C
 
 /** Le Momentum d'un camp sans fiche à un Test de Corps à corps : une source d'Avantage que porte la cible, le porteur
  *  à fiche comptant le sien à la porte des jets (`avantageDuTest`). CRB 037 l.13 */
-const momentumDuCamp = (opt: TavernOption, porteur: Combatant | Elan, cat: Catalogue): boolean =>
-  !estCombattant(porteur) && estAuCorpsACorps(opt) && regleDElanJoue('momentumAuCorpsACorps', cat) && elanDe({ advantage: porteur }) > 0;
+const momentumDuCamp = (opt: TavernOption, porteur: Combatant | Elan, cat: Catalogue): LigneDeSource | null =>
+  (!estCombattant(porteur) && estAuCorpsACorps(opt) && regleDElanJoue('momentumAuCorpsACorps', cat) && elanDe({ advantage: porteur }) > 0
+    ? { label: t('ecran.jet.elanDuCamp'), famille: 'jet', ref: refDeRegle('avantage'), sens: 'avantage', cause: 'regles/avantage' }
+    : null);
 
 /** Les sources de la cible d'un Test de `porteur` (`momentumDuCamp`), à étaler dans la ligne du jet. */
-const sourcesDuCamp = (opt: TavernOption, porteur: Combatant | Elan, cat: Catalogue): { sources?: readonly SourceDeCible[] } =>
-  (momentumDuCamp(opt, porteur, cat) ? { sources: ['elanDuCamp'] } : {});
+const sourcesDuCamp = (opt: TavernOption, porteur: Combatant | Elan, cat: Catalogue): { sources?: readonly LigneDeSource[] } => {
+  const momentum = momentumDuCamp(opt, porteur, cat);
+  return momentum ? { sources: [momentum] } : {};
+};
 
 /** RANGÉE d'un FIGURANT : témoin AUTO (aucun siège ne le tient), son jet déjà roulé — patron des
  *  rangées témoins de la bande (`pursuitFlow.pursuitRow`). Aucun Combatant : sa valeur est celle que
@@ -1075,7 +1079,8 @@ function tavernRound(get: Get, seq: SequenceState<TavernPayload>, rng: RNG): Seq
   const valeurAdverse = p.ficheAdverseDeLaPartie ? testValue(p.ficheAdverseDeLaPartie, optMien.test, undefined, cat) : p.opponentValue;
   const porteurAdverse = p.ficheAdverseDeLaPartie?.id;
   const cibleAdverse = cibleDuTest(valeurAdverse, difficulteAdverse, avantageAdverse);
-  const rolled = rollTavernTest({ porteur: porteurAdverse ?? null, teste: test }, valeurAdverse, rng, momentumDuCamp(optMien, elanAdverse, cat) ? avecSource(cibleAdverse, 'elanDuCamp') : cibleAdverse);
+  const momentum = momentumDuCamp(optMien, elanAdverse, cat);
+  const rolled = rollTavernTest({ porteur: porteurAdverse ?? null, teste: test }, valeurAdverse, rng, momentum ? avecSource(cibleAdverse, momentum) : cibleAdverse);
   const surLaCible = avantageSurLaCible(optMien, challenger, cat);
   // TEST COMBINÉ (Cerevis l.90) : la fenêtre annonce SES DEUX cibles — sans quoi le second Test ne se
   // découvrait qu'en le ratant (friction mesurée en recette, #1279 S3).

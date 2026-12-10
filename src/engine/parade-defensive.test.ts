@@ -51,7 +51,7 @@ function parade(c: Combatant, w: Weapon) {
   return {
     spe: defenseTestOf(c, 'parade', w).skill?.spec,
     valeur: defenseBaseValue(c, 'parade', w),
-    ligne: ligneDe(defenseModifiers(c, 'parade', [], w, cat), MAIN_SECONDAIRE)?.value,
+    ligne: ligneDe(defenseModifiers(c, 'parade', [], w, cat).mods, MAIN_SECONDAIRE)?.value,
   };
 }
 
@@ -93,7 +93,7 @@ describe('Parade d’une arme Défensive à une main d’un autre Groupe (LDB 62
     const ennemi = combattantDeTest({ id: 'e' });
     const haute = porteur([cac(GROUPE, 5), cac(PARANT, 15)]);
     expect(attackTestOf(haute, arme(), 'melee', { cat }).skill?.spec).toBe(PARANT);
-    expect(ligneDe(attackModifiers(haute, ennemi, arme(), { kind: 'melee' }), MAIN_SECONDAIRE)?.value).toBe(-20);
+    expect(ligneDe(attackModifiers(haute, ennemi, arme(), { kind: 'melee' }).mods, MAIN_SECONDAIRE)?.value).toBe(-20);
     expect(attackTestOf(porteur([cac(GROUPE, 15), cac(PARANT, 5)]), arme(), 'melee', { cat }).skill?.spec).toBe(GROUPE);
   });
 });

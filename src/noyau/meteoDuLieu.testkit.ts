@@ -4,10 +4,10 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Weather } from '../engine/travelStages';
 
 /** Les temps d'une suite (`weather.json › conditions`), à des valeurs de fixture que nulle donnée livrée ne porte : un
- *  test qui les retrouve prouve qu'il les a LUES. EDOC 08 l.52-127 */
+ *  test qui les retrouve prouve qu'il les a LUES ; leur règle d'attaque est celle de la donnée. EDOC 08 l.52-127 */
 export const TEMPS_DE_TEST = [
-  { id: 'pluie', label: 'Pluie de test', rangedMod: -5, exposition: 'difficile' },
-  { id: 'pluie-diluvienne', label: 'Déluge de test', rangedMod: -15, physicalTestMod: -7, powderUseless: true, lightningNervous: true, exposition: 'extreme' },
+  { id: 'pluie', label: 'Pluie de test', attaque: { id: 'tir-sous-la-pluie' }, exposition: 'difficile' },
+  { id: 'pluie-diluvienne', label: 'Déluge de test', attaque: { id: 'tir-sous-la-pluie-diluvienne' }, physicalTestMod: -7, powderUseless: true, lightningNervous: true, exposition: 'extreme' },
   { id: 'neige', label: 'Neige de test', exposition: 'difficile' },
   { id: 'blizzard', label: 'Blizzard de test', rangedUseless: true, attaque: { id: 'climat-extreme' }, exposition: 'extreme' },
 ] as const satisfies NonNullable<LivreDeTest['weather.json']>['conditions'];

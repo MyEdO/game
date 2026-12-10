@@ -1,6 +1,7 @@
 import { sizeFromProfile, sizeFromTalents, type SizeCategory } from '../../../engine/size';
 import type { RefDesignee } from '../grammaire/ref';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from './catalogue';
+import { memoParIdentiteEtDeps } from '../../../lib/memoParIdentite';
 
 /** LDB 10 l.943 */
 export const tailleDuTalent = (id: string, cat: Catalogue): SizeCategory | undefined => entreeDe('talents', id, cat)?.size;
@@ -20,9 +21,17 @@ export function speciesSize(sp: EntreeDuDataset<'species'>, cat: Catalogue): Siz
   return sizeFromTalents(ids, (id) => tailleDuTalent(id, cat)) ?? 'moyenne';
 }
 
+/** L'index des Niveaux par carrière, chacun trié par rang, mémoïsé par l'identité de la collection et par celle du catalogue. */
+const niveauxParCarriere = memoParIdentiteEtDeps<readonly EntreeDuDataset<'careerLevels'>[], ReadonlyMap<string, readonly EntreeDuDataset<'careerLevels'>[]>>();
+
 /** LDB 05 l.572 */
-export function levelsForCareer(careerId: string, cat: Catalogue): EntreeDuDataset<'careerLevels'>[] {
-  return collectionDuCatalogue('careerLevels', cat).filter((c) => c.career.id === careerId).sort((a, b) => a.level - b.level);
+export function levelsForCareer(careerId: string, cat: Catalogue): readonly EntreeDuDataset<'careerLevels'>[] {
+  const collection = collectionDuCatalogue('careerLevels', cat);
+  return niveauxParCarriere(collection, [cat], () => {
+    const index = new Map<string, EntreeDuDataset<'careerLevels'>[]>();
+    for (const c of [...collection].sort((a, b) => a.level - b.level)) index.set(c.career.id, [...(index.get(c.career.id) ?? []), c]);
+    return index;
+  }).get(careerId) ?? [];
 }
 
 export function isNamed(c: EntreeDuDataset<'creatures'>): boolean {
