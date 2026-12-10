@@ -56,7 +56,7 @@ describe('immunité psychologique sous le catalogue de l’opération', () => {
     expect(entreeDe('psychologies', immunite, cat)).toBeUndefined();
     expect(entreeDe('psychologies', choc, cat)).toBeUndefined();
 
-    const op: GameOp = {
+    const op: Extract<GameOp, { op: 'beginPsych' }> = {
       op: 'beginPsych',
       type: { id: idDeFixtureSousCatalogue('psychology', choc, undefined, avec) },
       cible: { personnage: 'interlocuteur-du-temoin' },
@@ -69,8 +69,7 @@ describe('immunité psychologique sous le catalogue de l’opération', () => {
       return { refus, journal, etats: cible.psychState?.map(({ type }) => type) };
     };
     const a = jouer(avec);
-    expect(a.refus).toContain('Veille immunisante du témoin');
-    expect(a.refus).toContain('Choc du témoin');
+    expect(a.refus).toEqual({ op: 'beginPsych', psych: op.type.id, immunisePar: immunite });
     expect(a.journal).toEqual([]);
     expect(a.etats).toEqual([immunite]);
 

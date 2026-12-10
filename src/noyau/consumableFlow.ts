@@ -31,6 +31,7 @@ import type { Get, Set as SetFn } from './flowTypes';
 import { t } from '../i18n';
 import { reussiteSansObjet, type GameOp } from '../engine/ops';
 import { nomDe } from '../engine/nom';
+import { humanizeSansObjet } from './codex/humanize';
 import { dayIndex } from '../engine/clock';
 import type { Jeu } from './etat';
 import { acteursEnJeu } from './monde/combatants';
@@ -148,7 +149,7 @@ export function refusDeConsommer(s: EtatDeConsommation, hero: Combatant, item: I
   const ops = opsAtteintes(flow, cc, 'reussite');
   const source: EffectSource | undefined = item.trappingId ? { kind: 'objet', id: item.trappingId } : undefined;
   const raison = ops ? reussiteSansObjet(hero, ops, { avantLeJet: true, ...(source ? { source } : {}) }) : null;
-  return raison ? t('cs.consommableSansObjet', { raison, item: item.label }) : null;
+  return raison ? t('cs.consommableSansObjet', { raison: humanizeSansObjet(raison, nomDe(hero)), item: item.label }) : null;
 }
 
 /** Consigne sur `hero` la dose de `item` qu'il prend, quand sa fiche en porte une. LDB 72 l.22-30 */

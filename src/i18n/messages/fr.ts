@@ -1883,8 +1883,8 @@ export const fr = {
   'op.nombreNarratif': '{text} : {n}.',
   'op.desarmementVain': '{name} ne tenait rien dans cette main.',
   'op.desarmementImmunise': '{item} est solidement fixé à {name} — impossible de le désarmer.',
-  'op.dejaDansLaForme': '{name} a déjà pris cette forme ({tag}).',
-  'op.horsDeLaForme': '{name} n’a pas pris cette forme ({tag}).',
+  'op.dejaDansLaForme': '{name} a déjà pris cette forme.',
+  'op.horsDeLaForme': '{name} n’a pas pris cette forme.',
   // Fragments composés DANS les lignes ci-dessus (un 2ᵉ catalogue les traduit aussi).
   'op.frag.atoutsPerdus': 'tous ses Atouts disparaissent',
   'op.frag.defautsPerdus': 'tous ses Défauts disparaissent',

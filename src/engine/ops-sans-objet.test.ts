@@ -8,7 +8,8 @@
  */
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { applyOps, opSansObjet, type GameOp, type OpsCtx } from './ops';
+import { applyOps, entreeSansObjet, opSansObjet, type GameOp, type OpsCtx, type RaisonSansObjet } from './ops';
+import type { FaitDeDureeDeMaladie } from './faits';
 import { createHero } from './character';
 import { addCondition } from './conditions';
 import { makeRNG } from './dice';
@@ -70,6 +71,42 @@ const OPS: GameOp[] = [
   RETEST_DE_HAINE, opPsy.pose('haine', { cible: ciblePsy.groupe('elfe'), active: false, fromTest: true }),
   PRENDRE_LA_FORME, QUITTER_LA_FORME,
 ];
+
+describe('opSansObjet rend la raison typée, op par op', () => {
+  const RAISONS: [fiche: string, o: GameOp, raison: RaisonSansObjet | ((c: Combatant) => FaitDeDureeDeMaladie)][] = [
+    ['vierge', { op: 'removeCondition' }, { op: 'removeCondition' }],
+    ['vierge', { op: 'removeCondition', id: { id: 'extenue' } }, { op: 'removeCondition', etat: 'extenue' }],
+    ['aTerreVerrouille', { op: 'removeCondition', id: { id: 'a-terre' } }, { op: 'removeCondition', etat: 'a-terre' }],
+    ['vierge', { op: 'removeTrait', trait: { id: 'amphibie' } }, { op: 'removeTrait', trait: { id: 'amphibie' } }],
+    ['vierge', { op: 'endPsych', type: { id: 'peur' } }, { op: 'endPsych', psych: 'peur' }],
+    ['vierge', { op: 'endPsych', instance: 'courante' }, { op: 'endPsych' }],
+    ['enFrenesie', opPsy.pose('peur'), { op: 'beginPsych', psych: 'peur', immunisePar: 'frenesie' }],
+    ['enHaine', opPsy.pose('haine', { cible: ciblePsy.groupe('elfe') }), { op: 'beginPsych', psych: 'haine' }],
+    ['enForme', PRENDRE_LA_FORME, { op: 'transform' }],
+    ['vierge', QUITTER_LA_FORME, { op: 'endTransform' }],
+    ['vierge', { op: 'removePsychTrait' }, { op: 'removePsychTrait' }],
+    ['vierge', { op: 'sinMod', amount: -2 }, { op: 'sinMod' }],
+    ['vierge', { op: 'cureDisease' }, { op: 'cureDisease' }],
+    ['vierge', { op: 'cureCriticalWound' }, { op: 'cureCriticalWound' }],
+    ['vierge', { op: 'reduceDiseaseDays', days: 1 }, { op: 'reduceDiseaseDays' }],
+    ['vierge', { op: 'reduceDiseaseDays', days: 1, disease: { id: 'infection-mineure' }, oncePerDisease: true }, { op: 'reduceDiseaseDays', ciblee: true, benie: true }],
+    ['maladeAuDernierJour', { op: 'reduceDiseaseDays', days: 1 }, (c) => ({ genre: 'dureeDeMaladie', cible: c.id, camp: 'groupe', id: 'infection-mineure', valeur: 0 })],
+    ['vierge', { op: 'aideMedicale' }, { op: 'aideMedicale' }],
+    ['vierge', { op: 'heal', amount: 2 }, { op: 'heal' }],
+    ['vierge', { op: 'preventInfection' }, { op: 'preventInfection' }],
+  ];
+  it.each(RAISONS.map(([fiche, o, r]) => [JSON.stringify(o), fiche, o, r] as const))('%s sur %s', (_o, fiche, o, r) => {
+    const c = FICHES[fiche]();
+    expect(opSansObjet(c, o, ctx())).toEqual(typeof r === 'function' ? r(c) : r);
+  });
+
+  it('une Durée de maladie qui ne peut pas raccourcir se dit par le même fait de valeur 0, que l’op soit jugée sans objet ou appliquée une fois par maladie', () => {
+    const o: GameOp = { op: 'reduceDiseaseDays', days: 1 };
+    const jugee = FICHES.maladeAuDernierJour();
+    const appliquee = structuredClone(jugee);
+    expect([entreeSansObjet(jugee, opSansObjet(jugee, o, ctx())!)]).toEqual(applyOps(appliquee, [{ ...o, oncePerDisease: true }], ctx()));
+  });
+});
 
 describe('opSansObjet ≡ applyOps ne change rien', () => {
   const cas = OPS.flatMap((o) => Object.keys(FICHES).map((f) => [JSON.stringify(o), f, o] as const));

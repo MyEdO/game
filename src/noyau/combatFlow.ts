@@ -347,6 +347,7 @@ import { combatConditionCtx } from './combat/flowEval';
 import {
   applyOps,
   estOpDAttaquesSubies,
+  entreeSansObjet,
   reussiteSansObjet,
   resolveFormula,
   SELF_REF,
@@ -7173,7 +7174,7 @@ function runCastFlow(get: Get, set: SetFn, target: Combatant, caster: Combatant,
   const certaines = certainFlowOps(flow);
   const sansObjet = certaines ? reussiteSansObjet(target, certaines, withSpell) : null;
   runCombatFlow({ get, set, target, caster, label: withSpell.label ?? nomDe(caster), opsCtx: withSpell }, flow);
-  return [...(sansObjet ? [ligneDeTexte(sansObjet)] : []), ...drainPendingLog(get, set).map((e) => e.entree)];
+  return [...(sansObjet ? [entreeSansObjet(target, sansObjet)] : []), ...drainPendingLog(get, set).map((e) => e.entree)];
 }
 
 /** L'ÉTAT DE FENÊTRE d'une touche de Projectile (#1508) — ce que l'appelant doit savoir pour décider

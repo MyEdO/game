@@ -75,6 +75,7 @@ import {
   type Applique,
   type DureeDuFait,
   type FaitAvecLigne,
+  type FaitDeDureeDeMaladie,
   type ObjetTenu,
   type OpAppliquee,
   sourceDuLot,
@@ -86,7 +87,7 @@ import {
   peutEtreEmpoigne,
 } from './grapple';
 import type { CodexTarget } from './ruleRefs'; // module FEUILLE (aucun import) : type de l'identité de source portée par PassiveMod
-import { cureDiseases, blessDiseaseDuration, maladieABenir, aucuneMaladieABenir, maladiesAGuerir } from './rest';
+import { cureDiseases, blessDiseaseDuration, maladieABenir, maladiesAGuerir } from './rest';
 import { applyAlcoholTest, EFFET_D_IVRESSE } from './drunkenness';
 import {
   cureCriticalWounds,
@@ -156,6 +157,7 @@ import {
   EffectSource,
   CharKey,
   Combatant,
+  type ConditionId,
   type ModLine,
   HitLocation,
   ItemInstance,
@@ -1085,8 +1087,6 @@ function poseSansEffet(c: Combatant, o: OpPose, cat: Catalogue): boolean {
 const etatImmunisant = (c: Combatant, type: string, cat: Catalogue): PsychAffliction | undefined =>
   (c.psychState ?? []).find((p) => p.type !== type && entreeDe('psychologies', p.type, cat)?.psychImmune);
 
-const libelleDePsychologie = (id: string, cat: Catalogue) => libelleDeRef('psychologies', { id }, undefined, cat);
-
 /** `c` porte-t-il la forme `tag` (effet actif de même `effectId`) ? */
 const dansLaForme = (c: Combatant, tag: string): boolean => !!effetActif(c, tag);
 
@@ -1118,52 +1118,72 @@ function aideOperante(c: Combatant, act: 'medicalAid' | 'magic'): boolean {
   return (c.traumas ?? []).some((tr) => tr.awaitingMedicalAid) || (c.activeEffects ?? []).some((e) => e.tantQue && 'sequelles' in e.tantQue) || aUnVerrouLevePar(c, act);
 }
 
+/** Pourquoi l'op n'a rien à changer à sa cible : son id d'op, et ce qui manque ou ce qui l'en empêche. Rendue par
+ *  `humanizeSansObjet` (`noyau/codex/humanize.ts`), au journal comme aux verdicts. */
+export type RaisonSansObjet =
+  /** `etat` absent : la cible ne porte aucun État. */
+  | { op: 'removeCondition'; etat?: ConditionId }
+  | { op: 'removeTrait'; trait: Extract<GameOp, { op: 'removeTrait' }>['trait'] }
+  /** `psych` absent : l'instance du contexte est introuvable. */
+  | { op: 'endPsych'; psych?: string }
+  /** LDB 21 l.33 */
+  | { op: 'beginPsych'; psych: string; immunisePar?: string }
+  | { op: 'transform' | 'endTransform' }
+  | { op: 'removePsychTrait' | 'sinMod' | 'cureDisease' | 'cureCriticalWound' | 'aideMedicale' | 'heal' | 'preventInfection' }
+  /** Aucune maladie active à raccourcir, `ciblee` par l'op, ou toutes `benie`s déjà. */
+  | { op: 'reduceDiseaseDays'; ciblee?: true; benie?: true };
+
+/** L'entrée de journal qui dit que l'op est restée sans objet sur `c` ; une Durée de maladie qui ne peut pas raccourcir
+ *  se dit par son fait de valeur 0, comme l'application qui la tente. */
+export const entreeSansObjet = (c: Combatant, raison: RaisonSansObjet | FaitDeDureeDeMaladie): EntreeDuJournal =>
+  'genre' in raison ? entreeDeFait(c, raison) : { sorte: 'sansObjet', nom: nomDe(c), raison };
+
 /** La raison pour laquelle l'op de RETRAIT ou de SOIN `o` n'a rien à ôter ni à rendre à `c` sous `ctx` (État, Trait
  *  accordé, état ou Trait psychologique, maladie, Blessure critique, Péché, Blessures, Aide Médicale, pansement), ni
  *  l'op de POSE rien à poser (état psychologique déjà subi, forme déjà prise ou déjà quittée), ou `null` : l'op
- *  changerait la fiche. Prédicat
- *  UNIQUE : `applyOps` saute sans un mot l'op sans objet, les verdicts des gestes délibérés disent sa raison. */
-export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): string | null {
+ *  changerait la fiche. Prédicat UNIQUE : `applyOps` saute sans un mot l'op sans objet, les gestes délibérés disent sa
+ *  raison (`entreeSansObjet`) ; les ops dont seule l'application révèle l'absence la disent elles-mêmes. */
+export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): RaisonSansObjet | FaitDeDureeDeMaladie | null {
   const cat = catalogueDu(ctx);
   switch (o.op) {
     case 'removeCondition': {
       const id = o.id?.id ?? c.conditions[0]?.id;
-      if (!id) return t('op.sansEtatARetirer', { name: nomDe(c) });
-      return pionsRetirables(c, id, false, cat) > 0 ? null : t('op.sansPionDEtatARetirer', { name: nomDe(c), cond: libelleDeRef('etats', { id }, undefined, cat) });
+      if (!id) return { op: 'removeCondition' };
+      return pionsRetirables(c, id, false, cat) > 0 ? null : { op: 'removeCondition', etat: id };
     }
     case 'removeTrait':
-      return traitsAccordesPar(c, o.trait.id, ctx.source).length ? null : t('op.sansTraitARetirer', { name: nomDe(c), trait: libelleDeRef('traits', o.trait, undefined, cat) });
+      return traitsAccordesPar(c, o.trait.id, ctx.source).length ? null : { op: 'removeTrait', trait: o.trait };
     case 'endPsych': {
       if (afflictionsFinies(c, o, ctx, cat).length) return null;
       const type = typeDeFin(o, ctx);
-      return type ? t('op.sansPsychologieAFinir', { name: nomDe(c), psych: libelleDePsychologie(type, cat) }) : t('op.sansInstanceDePsychologie', { name: nomDe(c) });
+      return type ? { op: 'endPsych', psych: type } : { op: 'endPsych' };
     }
     case 'beginPsych': {
       const immunisant = o.active === false ? undefined : etatImmunisant(c, o.type.id, cat);
-      if (immunisant) return t('op.psychologieImmunisee', { name: nomDe(c), psych: libelleDePsychologie(o.type.id, cat), etat: libelleDePsychologie(immunisant.type, cat) });
-      return poseSansEffet(c, o, cat) ? t('op.sansPsychologieAPoser', { name: nomDe(c), psych: libelleDePsychologie(o.type.id, cat) }) : null;
+      if (immunisant) return { op: 'beginPsych', psych: o.type.id, immunisePar: immunisant.type };
+      return poseSansEffet(c, o, cat) ? { op: 'beginPsych', psych: o.type.id } : null;
     }
-    case 'transform': return dansLaForme(c, o.tag) ? t('op.dejaDansLaForme', { name: nomDe(c), tag: o.tag }) : null;
-    case 'endTransform': return dansLaForme(c, o.tag) ? null : t('op.horsDeLaForme', { name: nomDe(c), tag: o.tag });
-    case 'removePsychTrait': return rangDuTraitARetirer(c, o) < 0 ? t('op.sansPsychologieARetirer', { name: nomDe(c) }) : null;
-    case 'sinMod': return o.amount === 0 || (o.amount < 0 && !(c.sinPoints ?? 0)) ? t('op.sansPecheARetirer', { name: nomDe(c) }) : null;
+    case 'transform': return dansLaForme(c, o.tag) ? { op: 'transform' } : null;
+    case 'endTransform': return dansLaForme(c, o.tag) ? null : { op: 'endTransform' };
+    case 'removePsychTrait': return rangDuTraitARetirer(c, o) < 0 ? { op: 'removePsychTrait' } : null;
+    case 'sinMod': return o.amount === 0 || (o.amount < 0 && !(c.sinPoints ?? 0)) ? { op: 'sinMod' } : null;
     case 'cureDisease':
-      return maladiesAGuerir(c, o.disease?.id).length && comptePositif(o.count ?? 1, o.countPerSL, ctx) ? null : t('op.sansMaladieAGuerir', { name: nomDe(c) });
+      return maladiesAGuerir(c, o.disease?.id).length && comptePositif(o.count ?? 1, o.countPerSL, ctx) ? null : { op: 'cureDisease' };
     case 'cureCriticalWound':
-      return (c.traumas ?? []).some((tr) => tr.kind != null) && comptePositif(o.count ?? 1, o.countPerSL, ctx) ? null : t('op.sansCritiqueAGuerir', { name: nomDe(c) });
+      return (c.traumas ?? []).some((tr) => tr.kind != null) && comptePositif(o.count ?? 1, o.countPerSL, ctx) ? null : { op: 'cureCriticalWound' };
     case 'reduceDiseaseDays': {
       const opts = { disease: o.disease?.id, once: o.oncePerDisease };
       const dz = maladieABenir(c, opts, cat);
-      if (!dz) return aucuneMaladieABenir(c, opts);
+      if (!dz) return { op: 'reduceDiseaseDays', ...(opts.disease ? { ciblee: true } : {}), ...(opts.once ? { benie: true } : {}) };
       const raccourcit = dz.minutesLeft > MINUTES_PER_DAY && (!!o.dice || comptePositif(o.days ?? 1, o.daysPerSL, ctx));
-      return o.oncePerDisease || raccourcit ? null : t('rest.diseaseUnchanged', { name: nomDe(c), disease: libelleDeRef('maladies', { id: dz.id }, undefined, cat) });
+      return o.oncePerDisease || raccourcit ? null : { genre: 'dureeDeMaladie', cible: c.id, camp: campOf(c), id: dz.id, valeur: 0 };
     }
     case 'aideMedicale':
-      return aideOperante(c, 'medicalAid') ? null : t('op.sansAideMedicaleAttendue', { name: nomDe(c) });
+      return aideOperante(c, 'medicalAid') ? null : { op: 'aideMedicale' };
     case 'heal':
-      return (soinMagiqueOperant(c) && cappedHealAmount(c, 1) > 0) || aideOperante(c, ctx.sourceSpellId != null ? 'magic' : 'medicalAid') ? null : t('op.sansSoinAApporter', { name: nomDe(c) });
+      return (soinMagiqueOperant(c) && cappedHealAmount(c, 1) > 0) || aideOperante(c, ctx.sourceSpellId != null ? 'magic' : 'medicalAid') ? null : { op: 'heal' };
     case 'preventInfection':
-      return plaieAPanser(c) ? null : t('op.sansCritiqueAPanser', { name: nomDe(c) });
+      return plaieAPanser(c) ? null : { op: 'preventInfection' };
     default: return null;
   }
 }
@@ -1175,7 +1195,7 @@ export function ligneDExposition(c: Combatant, level: ExposureLevel): string {
 
 /** La raison pour laquelle les ops de RÉUSSITE `ops` d'un geste délibéré (Activité, consommable) n'auraient
  *  rien à changer à `c` : chacune est `opSansObjet`, et la première dit pourquoi ; `null` sinon. */
-export function reussiteSansObjet(c: Combatant, ops: readonly GameOp[], ctx: ContexteDeRetrait): string | null {
+export function reussiteSansObjet(c: Combatant, ops: readonly GameOp[], ctx: ContexteDeRetrait): RaisonSansObjet | FaitDeDureeDeMaladie | null {
   if (!ops.length) return null;
   const raisons = ops.map((o) => opSansObjet(c, o, ctx));
   return raisons.every((r) => r != null) ? raisons[0] : null;
