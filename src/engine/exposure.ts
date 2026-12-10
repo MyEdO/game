@@ -149,13 +149,11 @@ export function applyExposureFailure(
   return { log, wounds };
 }
 
-/** Échéance des pénalités d'Exposition de `c` (`ActiveEffect.expiresOnRespite`) : un répit commencé à la minute
- *  `debutDuRepit` les arme toutes, à `exposition-dissipation-heures` heures de là (une pénalité déjà armée garde son
- *  échéance) ; un Test d'Exposition (`debutDuRepit` nul) les remet toutes sans échéance. LDB 18 l.330, l.334 */
-export function expireOnRespite(c: Combatant, debutDuRepit: number | null, cat: Catalogue = catalogueDuProcessus()): void {
-  for (const e of c.activeEffects ?? []) {
-    if (!e.expiresOnRespite) continue;
-    if (debutDuRepit === null) e.duration = { scale: 'permanent' };
-    else if (e.duration.scale === 'permanent') e.duration = { scale: 'clock', until: debutDuRepit + regle('exposition-dissipation-heures', cat) * 60 };
-  }
+/** Échéance des pénalités d'Exposition de `c` (`ActiveEffect.expiresOnRespite`), fixée par le Test d'Exposition
+ *  subi à la minute `minuteDuTest` : toutes, celles qu'il vient de poser comprises, échoient d'un bloc une fois
+ *  écoulées plus de `exposition-dissipation-heures` heures sans autre Test (la minute de plus fait du seuil
+ *  d'`echuAHorloge` une borne stricte). LDB 18 l.330, l.334 */
+export function expireOnRespite(c: Combatant, minuteDuTest: number, cat: Catalogue = catalogueDuProcessus()): void {
+  const until = minuteDuTest + regle('exposition-dissipation-heures', cat) * 60 + 1;
+  for (const e of c.activeEffects ?? []) if (e.expiresOnRespite) e.duration = { scale: 'clock', until };
 }

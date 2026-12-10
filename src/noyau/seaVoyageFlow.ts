@@ -138,7 +138,7 @@ import {
   lighthouseSpotDifficulty, lighthouseOrientationDR, pursuitDistanceGain,
   pursuitLowMPenalty, voileSansProfil, forcePaceDifficulty, exhaustionDifficulty, reparationMaritime, overspeedRow, overspeedDamage,
 } from '../engine/seaNavigation';
-import { expireOnRespite, exposureFirstFailChars } from '../engine/exposure';
+import { exposureFirstFailChars } from '../engine/exposure';
 import { pursuitOutcome } from '../engine/pursuit';
 import { addCondition, poserEtatAAuteur, removeCondition } from '../engine/conditions';
 import { effectiveChar, blessuresPosees } from '../engine/characteristics';
@@ -1989,8 +1989,6 @@ function jouerLaTemperatureDuJour(get: Get, set: Set): void {
   if (!sea) return;
   const tdef = temperatureDef(sea.weather.temperature, catalogue);
   const expCount = seaExposureTestsPerDay(sea.weather.temperature, catalogue);
-  for (const h of get().party) if (!h.dead) expireOnRespite(h, get().gameTime, catalogue);
-  set({ party: [...get().party] });
   if (tdef.exposure && expCount > 0) {
     const { bande, applique } = exposureWaveBand(get().party.filter((h) => !h.dead), {
       route: 'merExposition', volet: tdef.exposure, difficulte: tdef.difficulty ?? DIFFICULTE_PAR_DEFAUT, vagues: expCount,

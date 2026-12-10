@@ -18,6 +18,8 @@ import { texteDe } from '../engine/journal.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Combatant, Difficulty } from '../engine/types';
+import { MINUTES_PER_DAY } from '../engine/clock';
+import { regle } from '../data/schemas/catalogue/catalogue';
 import type { CascadeStep } from './pendings';
 
 let banc: Banc;
@@ -118,7 +120,7 @@ const FROID_2 = ['agilite', 'capacite-de-combat', 'capacite-de-tir', 'dexterite'
 const blessures = (id: string) => get().party.find((h) => h.id === id)!.wounds.current;
 const bonusDExposition = (id: string) => (get().party.find((h) => h.id === id)!.activeEffects ?? []).filter((e) => e.expiresOnRespite).map((e) => e.bonus);
 
-describe('une seule mémoire d’escalade, qui se dissipe d’un bloc au répit. LDB 18 l.330, l.334', () => {
+describe('une seule mémoire d’escalade, qui se dissipe d’un bloc passé N heures sans Test. LDB 18 l.330, l.334', () => {
   it('trois nuits de givre, un échec par nuit : rang 1, rang 2, puis des Dégâts, jamais −20', () => {
     banc.setState({ party: [heros('a')] });
     nuitDehors(GIVRE, (n) => n !== 1);
@@ -150,6 +152,28 @@ describe('une seule mémoire d’escalade, qui se dissipe d’un bloc au répit.
     nuit(GIVRE, () => true, false);
     nuit(GIVRE, () => true, false);
     expect(effetsDe('a', 'froid')).toEqual([]);
+  });
+
+  it('un échec à l’effet de scène, dix jours sans aucun Test par le temps qui passe, puis un échec : rang 1', () => {
+    banc.setState({ party: [heros('a')] });
+    froidDeScene(() => issue(false));
+    get().laisserPasserLeTemps(10 * MINUTES_PER_DAY);
+    draineEtapes(get, 200);
+    expect(effetsDe('a', 'froid')).toEqual([]);
+    froidDeScene(() => issue(false));
+    expect(effetsDe('a', 'froid')).toEqual(FROID_1);
+  });
+
+  it('deux échecs espacés d’exactement N heures escaladent ; d’une minute de plus, non', () => {
+    const heures = Number(regle('exposition-dissipation-heures', get().catalogue)) * 60;
+    for (const [ecart, attendu] of [[heures, FROID_2], [heures + 1, FROID_1]] as const) {
+      banc.setState({ party: [heros('a')] });
+      froidDeScene(() => issue(false));
+      get().laisserPasserLeTemps(ecart);
+      draineEtapes(get, 200);
+      froidDeScene(() => issue(false));
+      expect(effetsDe('a', 'froid'), `écart ${ecart} min`).toEqual(attendu);
+    }
   });
 });
 

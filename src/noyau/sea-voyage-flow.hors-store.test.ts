@@ -4194,16 +4194,15 @@ describe('Exposition en mer — une étape influençable par Test, une cascade p
 });
 
 /**
- * #1104(b) — DISSIPATION des pénalités d'Exposition en mer : un jour de Test les laisse sans échéance, un jour sans
- * Test (répit) les arme à `exposition-dissipation-heures`. LDB 18 l.330, l.334
+ * #1104(b) — DISSIPATION des pénalités d'Exposition en mer : le Test fixe leur échéance, d'un bloc, à plus de
+ * `exposition-dissipation-heures` heures ; le temps sans Test les dissipe. LDB 18 l.330, l.334
  */
-describe('Exposition en mer — un jour de Test laisse les pénalités sans échéance, un jour de répit les arme (#1104b)', () => {
+describe('Exposition en mer — le Test fixe l’échéance des pénalités, le temps sans Test les dissipe (#1104b)', () => {
   beforeEach(freshState);
 
-  /** Échelles de durée des pénalités d'Exposition portées par le groupe. */
-  const exposureScales = (): string[] => get().party
-    .flatMap((h) => (h.activeEffects ?? []).filter((e) => String(e.effectId).startsWith('exposition')))
-    .map((e) => e.duration.scale);
+  /** Chaque héros rate la première vague d'Exposition du jour et tient les suivantes. */
+  const premiereVagueRatee: PoseDe = (etape, rangee) =>
+    (etape.kind === 'merExposition' && rangee ? (Number(etape.meta?.wave) === 0 ? 100 : 1) : undefined);
 
   /** Joue UN jour de mer de température `temperature` (clôture comprise), sans siège MJ (résolution I). */
   function seaDay(temperature: 'glaciale' | 'mediane'): void {
@@ -4211,36 +4210,41 @@ describe('Exposition en mer — un jour de Test laisse les pénalités sans éch
     set({ travelPlan: { ...plan, sea: { ...plan.sea!, daysAtSea: 1, milesToday: 50, weather: { ...plan.sea!.weather, temperature } } } });
     set({ pendingRest: null });
     continueSeaDayAfterCascade(get, set);
-    draineCascade(get); // les fenêtres du jour se jouent (#1479) — le drainage EST le geste du joueur
+    draineCascade(get, 200, premiereVagueRatee); // les fenêtres du jour se jouent (#1479) — le drainage EST le geste du joueur
   }
 
-  it('un jour GLACIAL pose des pénalités qui restent sans échéance : le héros vient de subir un Test', () => {
-    seedBattleRng(3);
+  /** Les échéances distinctes des pénalités d'Exposition portées par le groupe. */
+  const echeances = (): number[] => [...new Set(get().party
+    .flatMap((h) => (h.activeEffects ?? []).filter((e) => e.expiresOnRespite))
+    .map((e) => (e.duration.scale === 'clock' ? e.duration.until : Number.NaN)))];
+  const froidDe = (id: string) => (get().party.find((h) => h.id === id)!.activeEffects ?? []).filter((e) => e.effectId === 'exposition-froid');
+
+  it('un jour GLACIAL raté fixe une seule échéance d’horloge à toutes les pénalités du groupe', () => {
     seaDay('glaciale');
-    expect(exposureScales().length).toBeGreaterThan(0);
-    expect(exposureScales()).toEqual(exposureScales().map(() => 'permanent'));
+    expect(froidDe(get().party[0].id)).toHaveLength(3);
+    expect(echeances()).toHaveLength(1);
+    expect(Number.isFinite(echeances()[0])).toBe(true);
   });
 
-  it('un jour CLÉMENT suivant est un répit : toutes les pénalités sont armées', () => {
-    seedBattleRng(3);
+  it('la règle ÉDITABLE `exposition-dissipation-heures` gouverne AUSSI l’échéance en MER (48 h la recule de 24 h)', () => {
     seaDay('glaciale');
-    const subies = exposureScales().length;
-    expect(subies).toBeGreaterThan(0);
-    seaDay('mediane');
-    expect(exposureScales()).toEqual(Array.from({ length: subies }, () => 'clock'));
-  });
-
-  it('la règle ÉDITABLE `exposition-dissipation-heures` gouverne AUSSI le répit de MER (48 h ⇒ échéance à 48 h)', () => {
+    const [sous24] = echeances();
+    freshState();
     banc.recomposer(catalogueDuBanc({ 'exposition-dissipation-heures': 48 }));
-    seedBattleRng(3);
     seaDay('glaciale');
-    const t0 = get().gameTime;
-    seaDay('mediane');
-    const echeances = get().party
-      .flatMap((h) => (h.activeEffects ?? []).filter((e) => String(e.effectId).startsWith('exposition')))
-      .map((e) => (e.duration as { scale: string; until?: number }).until);
-    expect(echeances.length).toBeGreaterThan(0);
-    for (const u of echeances) expect(u).toBeGreaterThanOrEqual(t0 + 48 * 60);
+    expect(echeances()).toEqual([sous24 + 24 * 60]);
+  });
+
+  it('un jour glacial raté, dix jours à terre sans Test, un nouveau jour glacial raté : rang 1', () => {
+    const id = get().party[0].id;
+    seaDay('glaciale');
+    expect(froidDe(id)).toHaveLength(3);
+    set({ travelPlan: null, pendingRest: null });
+    get().laisserPasserLeTemps(10 * MINUTES_PER_DAY);
+    draineCascade(get);
+    expect(froidDe(id)).toHaveLength(0);
+    seaDay('glaciale');
+    expect(froidDe(id), 'premier échec après la dissipation').toHaveLength(3);
   });
 });
 

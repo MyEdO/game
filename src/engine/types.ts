@@ -682,10 +682,9 @@ export interface ActiveEffect {
    *  `{scale:'rounds'}`, en heures = `{scale:'clock'}` (purgé
    *  par l'horloge), sans durée = `{scale:'permanent'}`. */
   duration: Duration;
-  /** POLITIQUE DE DURÉE déclarée à la pose : cet effet `permanent` reçoit une ÉCHÉANCE d'horloge dès que
-   *  le porteur passe un répit à l'abri de la cause, et la perd au Test suivant (pénalités d'Exposition,
-   *  `expireOnRespite`, qui lit la règle éditable `exposition-dissipation-heures`). Absent = l'effet ne connaît pas
-   *  cette dissipation (le répit ne le touche pas). */
+  /** POLITIQUE DE DURÉE déclarée à la pose : chaque Test de la cause fixe l'ÉCHÉANCE d'horloge de cet effet et de
+   *  ses pareils sur le porteur (pénalités d'Exposition, `expireOnRespite`, qui lit la règle éditable
+   *  `exposition-dissipation-heures`). Absent = l'effet ne connaît pas cette dissipation. */
   expiresOnRespite?: true;
   /** SORT SOURCE de cet effet actif (posé à l'incantation via `OpsCtx.sourceSpell`) : identité + NI, pour
    *  la DISSIPATION (LDB 46 l.158-162 : Test étendu de Langue (Magick) jusqu'au NI → retrait de TOUS les

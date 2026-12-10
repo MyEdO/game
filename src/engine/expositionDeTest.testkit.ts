@@ -3,7 +3,7 @@ import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../data/sche
 const source = { book: 'livre-de-base', page: 1 } as const;
 
 /** Ce que lit l'Exposition (`engine/exposure`) : ses États, le jet de Résistance, la pénalité sans Manteau et la
- *  dissipation au répit. LDB 18 l.326-334 */
+ *  dissipation de ses pénalités. LDB 18 l.326-334 */
 export const LIVRE_D_EXPOSITION = {
   'etats.json': ['extenue', 'inconscient', 'a-terre'].map((id) => ({ id, type: 'etats' as const, label: id, marqueCouleur: '#6a6a90', source })),
   'skills.json': [{ id: 'resistance', type: 'skills', label: 'Résistance', characteristic: 'endurance', acces: 'base', source }],

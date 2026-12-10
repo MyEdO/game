@@ -264,7 +264,6 @@ function reprendreLeRepos(get: Get, set: Set, reprise: RepriseDuRepos): NightEnt
       const contagion = calculerLesTestsDExposition(get, set, minutes, [dormeurs]);
       const avant = comptePorteursDeSuite(get());
       get().avancerLHorloge(minutes);
-      for (const h of get().party) if (!h.dead) expireOnRespite(h, get().gameTime, catalogue);
       phase = { genre: 'entretien', contagion };
       if (comptePorteursDeSuite(get()) > avant) {
         confierLeRepos(rang, phase);
@@ -384,9 +383,9 @@ function buildExposureBand(
 }
 
 /** L'applier commun des routes d'Exposition (`EXPOSURE_BAND_KINDS`). LDB 18 l.330-334 ; MDG 14 l.277 */
-const appliquerLExposition = bandeDeNuit((_get, _set, band, row, hero) => {
+const appliquerLExposition = bandeDeNuit((get, _set, band, row, hero) => {
   const kind = band.meta?.kind as ExposureKind;
-  expireOnRespite(hero, null);
+  expireOnRespite(hero, get().gameTime, get().catalogue);
   if (!genuineExposureFail(hero, kind, row.result)) {
     const held = !row.result!.success;
     return { applique: [ligneDeTexte(held
@@ -407,7 +406,9 @@ const appliquerLExposition = bandeDeNuit((_get, _set, band, row, hero) => {
       insert: [drop],
     };
   }
-  return { applique: applyExposureFailure(hero, exposureFailureRank(hero, kind), battleRng(), kind).log };
+  const { log } = applyExposureFailure(hero, exposureFailureRank(hero, kind), battleRng(), kind, get().catalogue);
+  expireOnRespite(hero, get().gameTime, get().catalogue);
+  return { applique: log };
 }, (_get, _set, band, _ctx, drops) => {
   // La vague suivante se construit après les délestages : le dernier la déclenche (`meta.nextWaveOf`).
   if (!drops.length) return nextExposureWave(band);
@@ -577,7 +578,6 @@ function construireLesEtapesDeLaNuitReglee(
       steps.push(...bande);
     }
   }
-  for (const h of party) if (!h.dead) expireOnRespite(h, get().gameTime, catalogue);
 
   // Récupération + cauchemars (`nuitDuDormeur`) : un jet = une étape ; sans jet, la récupération s'applique et la nuit
   // dit pourquoi un dormeur ne récupère pas.
@@ -1134,7 +1134,7 @@ export const TABLES = {
         insert: bande.length ? nightBands(bande, bandeEnCours ? get : undefined) : [],
       };
     },
-    'exposition-delestage': (_get, _set, step, hero, ctx) => {
+    'exposition-delestage': (get, _set, step, hero, ctx) => {
       if (!hero || step.chosen == null) return;
       const band = ctx.steps.find((s) => s.id === step.meta?.nextWaveOf);
       const insert = band ? nextExposureWave(band) : [];
@@ -1143,7 +1143,9 @@ export const TABLES = {
         // LDB 18 l.332
         return { applique: [ligneDeTexte(t('rf.dropped', { name: nomDe(hero), what: name ?? t('rf.fragHeaviest') }))], insert };
       }
-      return { applique: applyExposureFailure(hero, exposureFailureRank(hero, 'chaleur'), battleRng(), 'chaleur').log, insert };
+      const { log } = applyExposureFailure(hero, exposureFailureRank(hero, 'chaleur'), battleRng(), 'chaleur', get().catalogue);
+      expireOnRespite(hero, get().gameTime, get().catalogue);
+      return { applique: log, insert };
     },
     // LDB 09 l.554 ; MyEdO/game#6112
     campement: bandeDeNuit((get, _set, band, row, hero) => {
