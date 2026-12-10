@@ -44,6 +44,9 @@ export const sizeRangedMod = (cat: Catalogue): Record<SizeCategory, number> => t
 /** Enc qu'un être occupe à bord (place d'Équipage/Contenance selon sa Taille), au catalogue `cat`. MDG 12 l.25-33 */
 export const sizeShipboardEnc = (cat: Catalogue): Record<SizeCategory, number> => taillesDe(cat).shipboardEnc;
 
+/** PX que chaque Taille ajoute à la valeur d'un combattant, au catalogue `cat`. MyEdO/game#6609 */
+export const sizeValeur = (cat: Catalogue): Partial<Record<SizeCategory, number>> => taillesDe(cat).valeur;
+
 /** Libellés des 7 catégories — graphies de la table du LDB 85 l.348-354. */
 export const SIZE_LABEL: Record<SizeCategory, string> = {
   minuscule: 'Minuscule',

@@ -1,11 +1,20 @@
 import { metaDesChamps, nommerChamps } from '../grammaire/meta';
 /** LDB 85 */
 import { z } from 'zod';
-import { castingKindSchema, charKeySchema, deDeTirageSchema, enumNomme, mutationKindSchema, specsSourceSchema } from '../grammaire/valeurs';
+import {
+  castingKindSchema,
+  charKeySchema,
+  deDeTirageSchema,
+  enumNomme,
+  mutationKindSchema,
+  specsSourceSchema,
+  valeurParIndiceSchema,
+} from '../grammaire/valeurs';
 import { tableTotale } from '../../../lib/tableTotale';
 import { idDe, ref, refs } from '../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
-import { document } from '../grammaire/document';
+import { document, exigerLesProvenances } from '../grammaire/document';
+import { provenanceDeValeurSchema } from '../grammaire/route';
 import {
   champsDAura,
   exigerLeRenduDuGeste,
@@ -170,6 +179,9 @@ const capaciteDeTraitSchema = enumNomme(tableTotale(traitCapabilitiesSchema.keyo
  *  (`entreeDe`, `collectionDuCatalogue`). #563 #1816 */
 export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'capabilities', 'effects', 'grantsManeuvers'] as const;
 
+/** MyEdO/game#6609 */
+const provenancesExigees = exigerLesProvenances([['valeur', 'provenanceDeLaValeur', 'de la valeur du Trait']]);
+
 const doc = document(
   'traits',
   famille,
@@ -208,6 +220,10 @@ const doc = document(
     standard: z.boolean().optional(),
     /** Exigé, nullable, d'un trait à `effects` (`affinerEntree`). */
     rendu: ref('rendu').nullable().optional(),
+    /** PX que le Trait ajoute à la valeur de son porteur (`valeurDuCombattant`, `noyau/valeurDuCombattant.ts`) ; refusée au
+     *  Trait de Taille (`specsSource: 'sizes'`, `affinerEntree`). MyEdO/game#6609 */
+    valeur: valeurParIndiceSchema.optional(),
+    provenanceDeLaValeur: provenanceDeValeurSchema.optional(),
   },
   {
     indice: {
@@ -261,6 +277,8 @@ const doc = document(
     aura: { label: 'Aura', hint: 'Effet passif diffusé à portée aux alliés/ennemis/tous' },
     standard: { label: 'Trait standard' },
     rendu: { label: 'Rendu du geste', hint: 'Rendu dont l’impact joue sous la vignette du geste (`rendus.json`) ; vide : la vignette seule' },
+    valeur: { label: 'Valeur du Trait', hint: 'PX ajoutés à la valeur du porteur, jamais sous 0 ; vide : le Trait ne pèse pas' },
+    provenanceDeLaValeur: { label: 'Provenance de la valeur' },
   },
   {
     codex: { keys: ['traits', 'psychologie'] },
@@ -272,6 +290,10 @@ const doc = document(
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
         exigerLeRenduDuGeste(v as EntreeAGeste, ctx);
+        provenancesExigees(v, ctx);
+        if (v.valeur !== undefined && v.specsSource === 'sizes') {
+          ctx.addIssue({ code: 'custom', path: ['valeur'], message: 'Le Trait de Taille ne porte pas de valeur : la Taille se chiffre par ses Blessures et par la valeur de sa catégorie (`sizes.json`).' });
+        }
         const bonus = v.bonusDeCaracteristiqueAppris as object | undefined;
         if (bonus !== undefined && Object.keys(bonus).length !== 1) {
           ctx.addIssue({ code: 'custom', path: ['bonusDeCaracteristiqueAppris'], message: 'Le bonus doit désigner exactement une caractéristique.' });

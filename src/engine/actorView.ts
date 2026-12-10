@@ -25,14 +25,6 @@ import { PSY, sousPeur } from './psychology';
 import type { ActorView, ConditionCtx } from './flowCore';
 import { effectiveTalents } from './talentEffects';
 import { estNavire } from './coque';
-import { possesses, skillBaseValue } from './skills';
-import { uidDeLArmeDuTrait } from './creatureEquip';
-import type { TraitInstance } from './statEntry';
-
-/** L'Indice que le corps porte par l'instance `t` : sa valeur ; lecture maison (#6552) : le plus haut de ses PA par
- *  Localisation, et 0 pour l'arme qu'un objet concrétise (`uidDeLArmeDuTrait`). LDB 85 l.35, l.39 ; AA 09 l.184 */
-const indiceDuTrait = (t: TraitInstance): number =>
-  uidDeLArmeDuTrait(t) !== undefined ? 0 : t.parLocalisation ? Math.max(...Object.values(t.parLocalisation)) : t.value ?? 0;
 
 /** Vue d'un combattant pour les Conditions d'acteur (`compare`/`relation`/`has`/`capability`) : PB +
  *  Taille/Avantage + camp + appartenances (Groupes/Talents/Traits) + valeur d'États par nom + niveau des
@@ -51,11 +43,6 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
     chars: tableTotale(CHAR_KEYS, (k) => effectiveChar(c, k, cat)),
     navire: estNavire(c, cat),
     horsDeSonTerrain: c.offTerrain === true,
-    competence: (id) => (possesses(c, { id }, cat)
-      ? Math.max(skillBaseValue(c, { skill: { id } }, cat), ...c.skills.filter((s) => s.id === id).map((s) => skillBaseValue(c, { skill: { id, spec: s.spec } }, cat)))
-      : 0),
-    indicesDesTraits: (c.traits ?? []).reduce<Record<string, number>>((m, t) => ({ ...m, [t.id]: Math.max(m[t.id] ?? 0, indiceDuTrait(t)) }), {}),
-    sortsConnus: c.spells?.length ?? 0,
   };
   // `visiblePassive` est PARESSEUX : `aPassifVisible` rebalaie tout le collecteur `passiveMods`
   // (séquelles, maladies, faim/soif, ivresse…), et une seule famille de `Condition` le lit. La vue se

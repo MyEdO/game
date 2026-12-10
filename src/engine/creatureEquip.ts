@@ -254,6 +254,11 @@ export function uidDeLArmeDuTrait(t: TraitInstance): string | undefined {
     ? t.src.id.slice(PREFIXE_SOURCE_ARME_DE_FICHE.length) : undefined;
 }
 
+/** L'Indice que le corps porte par l'instance `t` : sa valeur ; lecture maison (#6552) : le plus haut de ses PA par
+ *  Localisation, et 0 pour l'arme qu'un objet concrétise (`uidDeLArmeDuTrait`). LDB 85 l.35, l.39 ; AA 09 l.184 */
+export const indiceDuTrait = (t: TraitInstance): number =>
+  uidDeLArmeDuTrait(t) !== undefined ? 0 : t.parLocalisation ? Math.max(...Object.values(t.parLocalisation)) : t.value ?? 0;
+
 function lierArmeDuProfil(t: TraitInstance, profil: readonly ItemInstance[], armes: Set<string>, cat: Catalogue): TraitInstance | undefined {
   const w = weaponFromTrait(t, undefined, cat);
   if (!w || !estUneVraieArme(w)) return undefined;

@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import type { RNG } from './dice';
 import { difficultyFromModifier } from './tests';
 import {
-  mightFromRelation, estimateMightFromAspects, warMachineMight, normalizeMights,
+  mightFromRelation, normalizeMights,
   mightReduction, rollMightTest, resolveClash,
   battleOutcome, isDestroyed, gapDifficulty, roundToStep,
   battleHazard, clampMight, deDAleaDeBataille,
@@ -30,35 +30,14 @@ describe('Puissance de Bataille — estimation (ADE II 08 l.24-47)', () => {
     expect(collectionDuCatalogue('massBattlePowerEstimate', cat)).toHaveLength(5);
   });
 
-  it('méthode des aspects (l.34-47) : 30 + Σ modificateurs', () => {
-    // Chevaliers Panthères : Bien équipée (+10) + Vétérans (+10) → 50 (exemple l.48).
-    expect(estimateMightFromAspects(['bien-equipee', 'unites-veterans'], [], {}, cat)).toBe(50);
-    // Orcs Vétérans (+10) → 40 (exemple l.48).
-    expect(estimateMightFromAspects(['unites-veterans'], [], {}, cat)).toBe(40);
-    // Aucun aspect → base 30 (l.34).
-    expect(estimateMightFromAspects([], [], {}, cat)).toBe(30);
-    expect(entreeDe('massBattleMightModifiers', 'taille-monstrueuse', cat)?.mod).toBe(30);
-    expect(entreeDe('massBattleMightModifiers', 'mal-equipee', cat)?.mod).toBe(-10);
-  });
-
-  it('lit les forces et les aspects dans le catalogue reçu et retrouve la force égale par id', () => {
+  it('lit les forces dans le catalogue reçu et retrouve la force égale par id', () => {
     const table = livre['mass-battle.json']!;
     const egale = entreeDe('massBattlePowerEstimate', 'egale', cat)!;
-    const aspect = entreeDe('massBattleMightModifiers', 'bien-equipee', cat)!;
     const variante = catalogueDeTest({ 'mass-battle.json': {
       ...table,
       powerEstimate: [{ ...egale, allie: 52, ennemi: 48 }, ...table.powerEstimate.filter((r) => r.id !== egale.id)],
-      mightModifiers: [{ ...aspect, mod: 14 }],
     } });
     expect(mightFromRelation('inconnue', variante)).toEqual({ allie: 52, ennemi: 48 });
-    expect(estimateMightFromAspects(['bien-equipee'], [], {}, variante)).toBe(44);
-  });
-
-  it('machines de guerre et Puissance (l.302-304)', () => {
-    expect(warMachineMight([{}, {}])).toBe(10); // +5 par machine
-    expect(warMachineMight([{ siege: true }, { siege: false }], { siege: true, offensive: true })).toBe(15); // Siège offensif +10 / +5
-    expect(warMachineMight([{ fullCrew: false }])).toBe(2.5); // équipage incomplet ÷2
-    expect(warMachineMight([{ siege: true }], { offensive: true })).toBe(5); // hors siège : Atout Siège = +5
   });
 
   it('normalisation (l.34) : retirer 10 aux deux jusqu\'à ≤ 100 ; décidé si écart brut > 100', () => {

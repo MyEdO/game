@@ -22,7 +22,7 @@ const bande = (id: 'minuscule' | 'moyenne' | 'enorme', min: number, max: number 
 const neutre = { minuscule: 0, tresPetite: 0, petite: 0, moyenne: 0, grande: 0, enorme: 0, monstrueuse: 0 };
 /** Trois navires de longueurs déclarées, et la colonne « Taille » qui les classe (MDG 12 l.123-129). */
 const cat = catalogueDeTest({
-  'sizes.json': { id: 'sizes', type: 'sizes', label: 'Tailles du tir', rangedMod: neutre, shipboardEnc: neutre, footprintSide: { ...neutre, moyenne: 1 } },
+  'sizes.json': { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles du tir', rangedMod: neutre, shipboardEnc: neutre, footprintSide: { ...neutre, moyenne: 1 } },
   'vehicles.json': [navire('barque-temoin', 3), navire('navire-temoin', 25), navire('galion-temoin', 60)],
   'ship-construction.json': {
     id: 'ship-construction', type: 'ship-construction', label: 'Construction témoin',

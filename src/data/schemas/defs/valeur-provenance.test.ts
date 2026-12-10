@@ -1,8 +1,9 @@
-/** Les valeurs d'auteur portent leur provenance, refusée absente par le schéma : la Condition `si` d'un aspect de
- *  Puissance (`mass-battle.json`), l'`ajustement` et les `milieux` d'un profil du bestiaire (`creatures.json`).
- *  MyEdO/game#6552 ; MyEdO/game#6550 */
+/** Les valeurs d'auteur portent leur provenance, refusée absente par le schéma : la `valeur` d'un Trait (`traits.json`) et
+ *  des Tailles (`sizes.json`), l'`ajustement` et les `milieux` d'un profil du bestiaire (`creatures.json`).
+ *  MyEdO/game#6552 ; MyEdO/game#6550 ; MyEdO/game#6609 */
 import { describe, expect, it } from 'vitest';
-import { schema as massBattle } from './mass-battle';
+import { schema as traits } from './traits';
+import { schema as sizes } from './sizes';
 import { schema as creatures } from './creatures';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
@@ -15,30 +16,24 @@ const vivant = livreDe(cat);
 const chemins = (r: { success: boolean; error?: { issues: readonly { path: readonly PropertyKey[] }[] } }): string[] =>
   r.success ? [] : r.error!.issues.map((i) => i.path.join('.'));
 
-describe('provenance de la Condition d’un aspect de Puissance', () => {
+describe('valeur d’un Trait et d’une Taille', () => {
   const source = { book: 'livre-de-base', page: 1 };
-  const rangee = {
-    id: 'aspect-de-fixture', label: 'Aspect de fixture', mod: -10, example: 'Exemple de fixture', source,
-    si: { kind: 'compare', subject: { who: 'target', trait: { id: 'armure' } }, op: '<=', value: 1 },
-    provenanceDuSi: { maison: 'raison' },
-  };
-  const docDe = (r: object) => ({
-    id: 'bataille-de-fixture', type: 'mass-battle', label: 'Bataille de fixture',
-    powerEstimate: [], mightModifiers: [r], warMachines: [], structures: [],
-    hazards: { die: { n: 1, sides: 1 }, entries: [{ id: 'alea-de-fixture', min: 1, max: 1, label: 'Aléa de fixture', desc: 'Texte de fixture.', source }] },
+  const trait = { id: idDeFixture('trait', 'trait-de-fixture'), type: 'traits', label: 'Trait de fixture', desc: 'Trait de fixture.', source, valeur: { base: 50, parPoint: -10 } };
+  const TABLE = { minuscule: 0, tresPetite: 0, petite: 0, moyenne: 0, grande: 0, enorme: 0, monstrueuse: 0 };
+  const tailles = { id: 'sizes', type: 'sizes', label: 'Tailles de fixture', source, rangedMod: TABLE, shipboardEnc: TABLE, footprintSide: TABLE, valeur: { grande: 100 } };
+
+  it.each([
+    ['un Trait', traits, [trait], '0.provenanceDeLaValeur'],
+    ['une Taille', sizes, tailles, 'provenanceDeLaValeur'],
+  ] as const)('la valeur d’%s sans provenance est refusée, avec sa provenance elle est admise', (_, schema, entree, chemin) => {
+    expect(chemins(parserSousCatalogue(schema, entree, cat))).toEqual([chemin]);
+    const prouvee = Array.isArray(entree) ? [{ ...entree[0], provenanceDeLaValeur: { maison: 'raison' } }] : { ...entree, provenanceDeLaValeur: { maison: 'raison' } };
+    expect(chemins(parserSousCatalogue(schema, prouvee, cat))).toEqual([]);
   });
 
-  it('admet l’aspect de fixture', () => {
-    expect(chemins(parserSousCatalogue(massBattle, docDe(rangee), cat))).toEqual([]);
-  });
-
-  it('un aspect sans provenance de sa Condition est refusé', () => {
-    const { provenanceDuSi: _, ...sans } = rangee;
-    expect(chemins(parserSousCatalogue(massBattle, docDe(sans), cat))).toContain('mightModifiers.0.provenanceDuSi');
-  });
-
-  it('une provenance vide est refusée', () => {
-    expect(chemins(parserSousCatalogue(massBattle, docDe({ ...rangee, provenanceDuSi: {} }), cat))).toContain('mightModifiers.0.provenanceDuSi.source');
+  it('le Trait de Taille ne porte pas de valeur', () => {
+    const taille = { ...trait, specsSource: 'sizes', provenanceDeLaValeur: { maison: 'raison' } };
+    expect(chemins(parserSousCatalogue(traits, [taille], cat))).toEqual(['0.valeur']);
   });
 });
 
