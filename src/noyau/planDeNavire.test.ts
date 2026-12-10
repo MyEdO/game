@@ -42,6 +42,7 @@ import { lireSave, chargerLaSave } from './persistance/save';
 import { sauverLeBanc } from './persistance/save.testkit';
 import { reachable, walkNeighbors } from './monde/path';
 import { garanti } from '../lib/garanti';
+import { dimensionsDesPonts } from '../data/schemas/grammaire/carte-ascii';
 import { validateScene } from './validateScene';
 import type { Dir4 } from '../geometry/dir8';
 import { capsOfferts } from './sceneEditLecture';
@@ -435,11 +436,18 @@ describe('le navire combattant ne tient pas ses propres ponts', () => {
 
 describe('chaque navire à ponts se parcourt d’un bout à l’autre (#3772)', () => {
   const navires = CAT['vehicles.json'].filter((v) => v.ponts).map((v) => v.id);
-  /** Le navire `ref` posé au cap `cap` dans un bassin de 30 × 30 cases. */
-  const bassin = (ref: string, cap: 'N' | 'E' | 'S' | 'O') => poserLesNavires(buildScene({
-    id: 'bassin', label: 'Bassin', size: [30, 30], terrain: 'eau',
-    entities: [{ id: 'n1', kind: 'personnage', vehicule: { id: ref }, pos: { x: 13, y: 13 }, facing: cap }],
-  }));
+  /** Le navire `ref` posé au cap `cap` au centre d'un bassin carré qui borde de deux cases le plus long côté de ses
+   *  ponts (`dimensionsDesPonts`) : il y tient à chaque cap. */
+  const bassin = (ref: string, cap: 'N' | 'E' | 'S' | 'O') => {
+    const fiche = garanti(CAT['vehicles.json'].find((v) => v.id === ref), ref, 'navire à ponts');
+    const { w, h } = dimensionsDesPonts(garanti(fiche.ponts, ref, 'ponts du navire')[0]);
+    const cote = Math.max(w, h) + 4;
+    const centre = Math.floor((cote - (fiche.hull?.footprint ?? 1)) / 2);
+    return poserLesNavires(buildScene({
+      id: 'bassin', label: 'Bassin', size: [cote, cote], terrain: 'eau',
+      entities: [{ id: 'n1', kind: 'personnage', vehicule: { id: ref }, pos: { x: centre, y: centre }, facing: cap }],
+    }));
+  };
   const k = (p: { x: number; y: number; z?: number }) => `${p.x},${p.y},${p.z ?? 0}`;
   /** Les cases que joignent, de proche en proche depuis `depart`, la marche (`walkReachableFrom`) et les arêtes
    *  escaladables (`climb`) des échelles. */
