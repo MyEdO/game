@@ -26,7 +26,7 @@ import type { Bouton } from './elements';
 import { JEU_DE_TEST } from '../noyau/banc.testkit';
 import { heros } from '../noyau/herosDeRencontre.testkit';
 import type { CustomStatblock } from '../engine/statblock';
-import { ennemiAuthoreDe, type Combatant, type FlowDeScene, type Lisiere, type ResultatDeLAppel, type Scene, type SceneEntity } from '../noyau/index';
+import { type Combatant, type FlowDeScene, type Lisiere, type ResultatDeLAppel, type Scene } from '../noyau/index';
 import type { PropData } from '../data/schemas/props.types';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue, documentDeRaceDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -171,18 +171,17 @@ describe('MyEdO/game#5786 — deux camps d’entités personnage sans héros, ch
     skills: [], talents: [], characteristics: [], status: { tier: 'bronze', standing: 1 }, trappings: [],
   }]);
 
-  /** Une entité personnage de chaque porteur : créature, statbloc, PNJ de carrière, PNJ façon PJ. */
-  const personnage = (id: string, fiche: Partial<SceneEntity>): SceneEntity => ({ id, kind: 'personnage', pos: { x: 0, y: 0 }, ...fiche });
-  const ENTITES = {
-    creature: personnage('creature', { creature: { id: 'creature-de-la-fixture-arene' } }),
-    statbloc: personnage('statbloc', { statblock: { type: 'statblock', label: 'Statbloc de la fixture', char: { M: 4, ...CHAR, B: 12 }, traits: [{ id: ARME, value: 7 }] } }),
-    carriere: personnage('carriere', { creature: { id: 'creature-de-la-fixture-arene' }, carrieres: { [CARRIERE]: 1 } }),
-    pj: personnage('pj', { heros: { species: { id: ESPECE }, carrieres: { [CARRIERE]: 1 }, initiales: CHAR, charAdvances: {}, skills: [], talents: [], trappings: [], spells: [], fate: 0, resilience: 0 } }),
-  };
+  /** Un adversaire de chaque porteur : créature, statbloc, PNJ de carrière, PNJ façon PJ. */
+  const ADVERSAIRES = {
+    creature: { creature: { id: 'creature-de-la-fixture-arene' } },
+    statbloc: { statblock: { type: 'statblock', label: 'Statbloc de la fixture', char: { M: 4, ...CHAR, B: 12 }, traits: [{ id: ARME, value: 7 }] } },
+    carriere: { creature: { id: 'creature-de-la-fixture-arene' }, carrieres: { [CARRIERE]: 1 } },
+    pj: { heros: { species: { id: ESPECE }, carrieres: { [CARRIERE]: 1 }, initiales: CHAR, charAdvances: {}, skills: [], talents: [], trappings: [], spells: [], fate: 0, resilience: 0 } },
+  } satisfies Record<string, Adversaire>;
 
   it('les ennemis en ligne au nord tournés vers le sud, les alliés en ligne devant la tête du groupe tournés vers le nord ; joué jusqu’à son issue', () => {
-    const allie = (e: SceneEntity) => ({ ...ennemiAuthoreDe(e), side: 'allie' as const, ai: true });
-    const adversaires = [ennemiAuthoreDe(ENTITES.creature), allie(ENTITES.carriere), ennemiAuthoreDe(ENTITES.statbloc), allie(ENTITES.pj)];
+    const allie = (a: Adversaire): Adversaire => ({ ...a, side: 'allie', ai: true });
+    const adversaires: Adversaire[] = [ADVERSAIRES.creature, allie(ADVERSAIRES.carriere), ADVERSAIRES.statbloc, allie(ADVERSAIRES.pj)];
     const scene = areneDuCombat({ effectif: 0, adversaires, lumiere: 'jour' });
     const depart = scene.entities.find((e) => e.kind === 'heroStart')!.pos;
     const poses = scene.entities.filter((e) => e.kind === 'personnage');

@@ -29,6 +29,7 @@ import { objetDuNarratif, presetDuNarratif } from '../monde/resolveursDuNarratif
 import { PARTS_RELIEF } from '../../data/schemas/materials.types';
 import type { Dir4, Dir8 } from '../../geometry/dir8';
 import type { FireArc } from '../../engine/types';
+import type { Equipe } from '../../engine/relations';
 import type { ParcoursDeCarriere } from '../../engine/pnjDeCarriere';
 import type { SeatOccupant } from '../monde/seating';
 import { documentDeProjet, parseProject, ProjetRefuse, texteDuDepot, type ProjectDoc } from '../worldMap';
@@ -524,7 +525,7 @@ export interface PatchDePoste {
 export interface PatchDeMembre {
   rencontre: string | null;
   enrole?: boolean;
-  camp?: 'ennemi' | 'allie';
+  camp?: Equipe;
   ia?: boolean;
 }
 

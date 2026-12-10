@@ -1,5 +1,5 @@
 /* Les ronds du kit commun (#5236) : le disque numéroté, les réserves, le médaillon, le sceau, le bouton rond et les
-   gestes qui le portent (croix, retour, coins, ouvrir, outil, moins-plus). Une seule source, que `kit.css` et la feuille des maquettes
+   gestes qui le portent (croix, retour, coins, ouvrir, outil, moins-plus, ronds du zoom). Une seule source, que `kit.css` et la feuille des maquettes
    (`hotes/godot/cibles/propositions/sources/gestes.css`) importent après `jetons.css`, avant `plaques.css`. Cotes et teintes :
    `hotes/godot/cibles/propositions/kit.md`. */
 .disque{flex:none;border-radius:50%;box-shadow:0 2px 5px var(--ombre-forte)}
@@ -58,6 +58,8 @@
 /* régler une quantité */
 .moins-plus{display:flex;align-items:center;gap:6px}
 .moins-plus .bouton-rond{box-shadow:0 1px 3px var(--ombre),0 0 0 1px var(--contour)}
+/* rapprocher et éloigner */
+.ronds-du-zoom{display:flex;flex-direction:column;align-items:center;gap:8px}
 /* le bouton rond : menu, petit, moyen, grand, maitre ; repos, survol, armé, fermé */
 .bouton-rond{display:block;flex:none;border-radius:50%;padding:3px;color:var(--or);box-shadow:0 4px 8px var(--ombre-forte),0 0 0 1px var(--contour)}
 .bouton-rond>div{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 40% 30%,var(--chene),var(--chene-nuit) 70%);box-shadow:inset 0 0 0 1px var(--ombre-forte),inset 0 2px 5px var(--ombre-forte)}

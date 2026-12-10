@@ -13,7 +13,9 @@ import {
   outil,
   plaque,
   portrait,
+  reposerLesRondsDuZoom,
   rond,
+  rondsDuZoom,
   signets,
   picto,
 } from './kit';
@@ -101,6 +103,20 @@ describe('les primitives du kit', () => {
   it('le −/+ ferme le rond du bord atteint', () => {
     const r = poser(moinsPlus('<b>0</b>', { dessins: { moins: { trace: '<path/>' }, plus: { trace: '<path/>' } }, attrsMoins: 'data-a="moins"', attrsPlus: 'data-a="plus"', moins: false }));
     expect([...r.querySelectorAll('button')].map((b) => [b.dataset.a, b.disabled])).toEqual([['moins', true], ['plus', false]]);
+  });
+
+  it('les ronds du zoom reposés gardent le focus sur le rond qui le tenait, sauf fermé à sa borne (#6549)', () => {
+    const dessins = { zoomAvant: { trace: '<path/>' }, zoomArriere: { trace: '<path/>' } };
+    const hote = poser(rondsDuZoom(dessins));
+    document.body.append(hote);
+    /** Le rond de la pile posée qui tient le focus. */
+    const focus = () => [...hote.querySelectorAll<HTMLElement>('[data-zoom]')].find((b) => b === document.activeElement)?.dataset.zoom ?? null;
+    hote.querySelector<HTMLButtonElement>('[data-zoom="1"]')!.focus();
+    reposerLesRondsDuZoom(hote.querySelector('.ronds-du-zoom')!, rondsDuZoom(dessins, { eloigner: false }));
+    expect([hote.querySelectorAll('.ronds-du-zoom').length, focus()]).toEqual([1, '1']);
+    reposerLesRondsDuZoom(hote.querySelector('.ronds-du-zoom')!, rondsDuZoom(dessins, { rapprocher: false }));
+    expect([hote.querySelector<HTMLButtonElement>('[data-zoom="1"]')!.disabled, focus()]).toEqual([true, null]);
+    hote.remove();
   });
 
   it('la carte de choix est un bouton : choisie, elle se distingue de l’armée ; fermée, elle ne se presse pas et dit son refus', () => {
