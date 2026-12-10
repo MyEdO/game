@@ -912,6 +912,7 @@ import {
   participantsDuJet,
   ouvrirLEtape,
   type ChoiceSpec,
+  type HostSpec,
   type TableSpec,
 } from './rollSeam';
 import { rollLine, type RollLineParts } from './ligneDeJet';
@@ -6102,11 +6103,6 @@ export function lancerLIncantation(get: Get, set: SetFn): void {
     : {};
   const auto = surincantationDuMoteur(get(), pc, caster, spell, res, critIA.critChoice);
   set({ pendingCast: { ...pc, result: res, ...auto, ...critIA } });
-  // Dissipation (LDB 46 l.156) : le Contre-sort s'aiguille ICI, AU JET, pour TOUT lanceur (héros,
-  // ennemi IA, ennemi du siège MJ) — l'objet du Test opposé est le Test d'Incantation, et le DR
-  // opposé module les DR (donc le budget de Surincantation) AVANT la pose. Gate + ancre de zone
-  // vivent dans l'aiguilleur UNIQUE (`routeCounterspell`).
-  routeCounterspell(get, set);
 }
 
 /** Renoncer à l'incantation (verbe `annuler` du flux `incantation`, `FLOWS.incantation.onCancel`). */
@@ -6184,7 +6180,7 @@ export function castSpell(
   });
   openCastCascade(get, set, caster); // « Une situation = une modale » : hôte la situation d'incantation dans la cascade
   // Lanceur PILOTÉ PAR L'IA : le MOTEUR roule l'incantation (plus de « Lancer » joueur — on ne lance pas
-  // le dé d'un combattant automate) ; `jetLancer('incantation')` aiguille ensuite le Contre-sort comme pour tout lanceur.
+  // le dé d'un combattant automate) ; son « Valider » cède ensuite la main au Contre-sort comme pour tout lanceur.
   // Lanceur dont l'étape est tenue (ennemi `groupOwner`, héros en Auto-combat) : sans fenêtre, la modale
   // pré-roulée sert de RÉVÉLATION (résultat + « Appliquer », sans « Lancer ») ; non tenue, `jouerLHoteDOffice` (#3892).
   if (aiDriven(get(), caster) && get().battle) get().jetLancer('incantation');
@@ -6210,6 +6206,24 @@ export function isDispellableCast(pc: PendingCast, spell: SpellLike, cat: Catalo
   const ineluctable = pc.critChoice === 'ineluctable'
     && (regle('magie-vdm-incantation', cat) === true || pc.result.cast);
   return !ineluctable;
+}
+
+/** Les candidats au Contre-sort de l'incantation figée de `pc`, vide quand aucun n'est dû : en combat, le jet posé, le
+ *  moment pas encore passé (`counterspellRouted`), l'effet d'une Incantation Critique choisi (hors Prière, LDB 46
+ *  l.28-32), le Sort dissipable (`isDispellableCast`) et au moins un candidat (`counterspellCandidates`, ancré au lanceur
+ *  tant que la ZdE n'est pas posée). Lu par la cession de l'hôte (`jetValider('incantation')`) et le masquage du jet figé
+ *  (`JET_FIGE.incantation`). LDB 46 l.156 */
+export function contreSortAttendu(s: JeuAvecCatalogue, pc: PendingCast): Combatant[] {
+  const { battle, scene } = s;
+  const cat = catalogueDu(s);
+  if (!pc.result || pc.counterspellRouted || !battle) return [];
+  const caster = inBattleId(battle, pc.casterId);
+  const target = inBattleId(battle, pc.targetId);
+  const spell = effectiveSpellOf(pc, cat);
+  if (!caster || !target || !spell) return [];
+  if (pc.result.isCritical && !pc.critChoice && !castInfoIsPrayer(spell)) return [];
+  if (!isDispellableCast(pc, spell, cat)) return [];
+  return counterspellCandidates(battle, scene, caster, pc.zone && !pc.zone.center ? caster : target, cat);
 }
 
 /** Le Test de Contre-sort de chaque contre-lanceur : Langue (Magick) sur sa Caractéristique d'incantation. LDB 46 l.156 ;
@@ -6303,92 +6317,6 @@ export function counterspellRolls(s: Jeu & Partial<CatalogueDeLaPartie>, pcs: Pe
   if (part.declared === 'solo') return true;
   if (part.declared !== 'soutenu') return false;
   return counterspellSoutenu(s, pcs)?.leader.id === part.id;
-}
-
-/**
- * DÉCLARATION AUTOMATIQUE des rangées non surfacées à l'ouverture de la fenêtre : la fenêtre ne peut
- * pas attendre une décision d'un contrôleur qui n'en rendra jamais. Les rangées TÉMOIN suivent leur
- * repli existant — le contre-lanceur d'office des rangées non surfacées (`contreLanceurDOffice`, la MÊME sélection que
- * `applyCounterspellFallback`) contrerait, les autres non : `solo` pour lui, `passer` pour elles.
- * Les rangées SURFACÉES restent vierges : c'est leur siège qui déclare.
- */
-export function autoDeclareWitnessRows(participants: CounterParticipant[], actors: readonly Combatant[], cat: Catalogue): CounterParticipant[] {
-  const witnesses = participants.filter((p) => !p.interactive);
-  const ia = contreLanceurDOffice(witnesses.map((p) => actors.find((c) => c.id === p.id)).filter((c): c is Combatant => !!c), cat);
-  return participants.map((p) => (p.interactive ? p : { ...p, declared: (p.id === ia?.id ? 'solo' : 'passer') as CounterDeclaration }));
-}
-
-/** Un geste de dé PRÉ-ARMÉ est-il en cours ? (drapeau de module, cf. `withPreRollFixedDie`). */
-let preRollFixedDiePending = false;
-
-/**
- * GESTE ATOMIQUE du dé pré-armé (socle des dés fixés #939 : « Fixer le dé » AVANT le jet, et Résilience
- * pré-jet) — SIÈGE UNIQUE. Le socle procède en deux temps : `roll()` produit un jet NATUREL, puis
- * `apply()` SUBSTITUE la valeur saisie/forcée. Entre les deux, le résultat posé est PROVISOIRE : tout
- * consommateur aval qui s'y branche décide sur un jet qui n'aura jamais existé pour le joueur —
- * trouvaille de recette navigateur (#1029) : dé saisi 99 sur cible 99, la fenêtre de Contre-sort
- * s'ouvrait et se résolvait sur le jet naturel, puis le résultat devenait Critique, laissant à l'écran
- * une Dissipation actée ET un choix d'effet encore dû. Ici : le geste est encadré, les routages
- * s'abstiennent (`routeCounterspell`), et l'aiguillage rejoue UNE fois sur le résultat FINAL.
- */
-export function withPreRollFixedDie(get: Get, set: SetFn, roll: () => void, apply: () => void): void {
-  preRollFixedDiePending = true;
-  try {
-    roll();
-    apply();
-  } finally {
-    preRollFixedDiePending = false;
-  }
-  routeCounterspell(get, set); // no-op hors incantation (aucun `pendingCast`) ou si déjà routé
-}
-
-/**
- * Aiguillage UNIQUE du Contre-sort (Dissipation, `LDB 46 l.156`) contre l'incantation FIGÉE de
- * `pendingCast` — un seul MOMENT (le jet) et une seule garde (`isDispellableCast`), pour TOUT lanceur
- * (héros, ennemi IA, ennemi conduit par le siège MJ) : la répartition suit la POSSESSION, jamais le
- * `kind` (doctrine #989/#1005) —
- *  - au moins un contre-lanceur SURFACÉ (`jetSurfaced` : héros non-IA, ennemi sous siège MJ) → la
- *    FENÊTRE s'ouvre : chaque candidat y a sa rangée (surfacé = interactive, IA = témoin), chacun
- *    peut chanter la sienne (#1040, cf. `jetValider('contreSort')`) ; personne ne roule d'office ;
- *  - aucun surfacé → aucune fenêtre : le meilleur lanceur chante seul, jet inline.
- * DIFFÈRE tant que l'effet d'une Incantation Critique n'est pas ÉCRIT dans `pc.critChoice`
- * (`LDB 46 l.28-32` : le choix décide de la dissipabilité) — un lanceur conduit par le moteur l'écrit à son jet
- * (`jetLancer('incantation')`), un lanceur surfacé le tranche dans sa modale, et `jetValider('incantation')` rappelle l'aiguilleur.
- * Renvoie `true` quand une FENÊTRE est ouverte (le flux appelant se suspend jusqu'à
- * `jetValider('contreSort')`/`Cancel`).
- * NE ROUTE PAS pendant un geste de dé PRÉ-ARMÉ (`preRollFixedDiePending`) : ce geste lance d'abord un
- * jet naturel puis SUBSTITUE la valeur saisie, et router entre les deux ouvrirait la Dissipation sur un
- * résultat périmé (trouvaille de recette navigateur #1029 : dé saisi 99 sur cible 99 → fenêtre déjà
- * résolue ET choix de Critique encore à faire). `withPreRollFixedDie` rappelle l'aiguilleur une fois le
- * résultat FINAL posé.
- */
-export function routeCounterspell(get: Get, set: SetFn): boolean {
-  const { pendingCast: pc, battle, scene, catalogue } = get();
-  if (preRollFixedDiePending) return false; // résultat encore provisoire : ni fenêtre, ni marquage
-  if (!pc?.result || pc.counterspellRouted || !battle) return false;
-  const caster = inBattleId(battle, pc.casterId);
-  const target = inBattleId(battle, pc.targetId);
-  const spell = effectiveSpellOf(pc, catalogue);
-  if (!caster || !target || !spell) return false;
-  // Choix d'effet de Critique encore DÛ (LDB 46 l.28-32) : la dissipabilité en dépend, la fenêtre attend.
-  if (pc.result.isCritical && !pc.critChoice && !castInfoIsPrayer(spell)) return false;
-  set({ pendingCast: { ...pc, counterspellRouted: true } });
-  if (!isDispellableCast(pc, spell, catalogue)) return false;
-  // ZdE non posée : aucun point de zone à ce stade — l'ancre de la clause de distance est le LANCEUR.
-  const anchor = pc.zone && !pc.zone.center ? caster : target;
-  const candidates = counterspellCandidates(battle, scene, caster, anchor, catalogue);
-  const participants: CounterParticipant[] = candidates.map((c) => ({ id: c.id, interactive: jetSurfaced(get(), c), result: null }));
-  if (participants.some((p) => p.interactive)) {
-    // PHASE 1 : les rangées TÉMOIN déclarent d'office (leur contrôleur ne rendra jamais de décision) ;
-    // les surfacées déclarent depuis leur siège, et les jets restent verrouillés jusque-là.
-    set({ pendingCounterspell: { participants: autoDeclareWitnessRows(participants, candidates, catalogue) } });
-    // Contre-lanceurs joués ≠ lanceur → fenêtre partagée (MÊME couture que l'opposition de cible).
-    shareCastStep(get, set, participants.filter((p) => p.interactive).map((p) => p.id), caster.id);
-    return true;
-  }
-  const best = contreLanceurDOffice(candidates, catalogue);
-  if (best) applyCounterspell(get, set, best);
-  return false;
 }
 
 /**
@@ -6565,13 +6493,19 @@ export function castZoneSpell(get: Get, set: SetFn, caster: Combatant, label: st
   return true;
 }
 
+/** L'étape-hôte d'incantation de `caster`, d'id `id` : celle qu'ouvre `openCastCascade` et celle qui reprend le jet
+ *  figé derrière le Contre-sort (`jetValider('incantation')`). Lanceur ENNEMI en combat → `groupOwner:true` (l'arbitre
+ *  `cascade` met l'owner à '*' : moment partagé en coop) ; sinon owner dérivé de `actorId` (le lanceur). */
+export function hoteDIncantation(get: Get, caster: Combatant, id: string): HostSpec {
+  return { id, kind: 'incantation', jet: 'incantation', actorId: caster.id, ...(caster.kind === 'ennemi' && get().battle ? { groupOwner: true } : {}) };
+}
+
 /** « Une situation = une modale » (pattern wrapper-fold) : OUVRE une cascade `combat` à UNE étape
- *  `jet:'incantation'` qui HÔTE toute la situation d'incantation (jet → opposition de cible → Contre-sort →
+ *  `jet:'incantation'` (`hoteDIncantation`) qui HÔTE la situation d'incantation (jet → Contre-sort → opposition de cible →
  *  Surincantation/pose de zone → Critique → effets). `pendingCast` reste le porteur de données ; ses
- *  résolveurs (`jetValider('incantation')`/`jetAnnuler('incantation')`/`castCommitZone`/`jetValider('opposition')`/`jetValider('contreSort')`)
- *  ferment LES DEUX au point terminal. La cascade reste OUVERTE pour TOUTE la situation. Lanceur
- *  ENNEMI en combat → `groupOwner:true` (l'arbitre `cascade` met l'owner à '*' : moment partagé + Contre-sort
- *  multi en coop, `routeCounterspell`) ; sinon owner dérivé de `actorId` (le lanceur). Hôte aussi l'incantation HORS
+ *  résolveurs (`jetValider('incantation')`/`jetAnnuler('incantation')`/`castCommitZone`/`jetValider('opposition')`)
+ *  ferment LES DEUX au point terminal. Le Contre-sort dû fait céder la main à l'hôte (`jetValider('incantation')`) :
+ *  ses étapes, puis un second hôte au jet figé. Hôte aussi l'incantation HORS
  *  COMBAT (couture D) : la fenêtre lit les acteurs en jeu (`actorIn`), l'owner = le lanceur — héros, ou PNJ de scène
  *  hébergé (`pnjsHeberges`) qu'aucun humain ne tient, dont l'étape se joue d'office (`jouerLHoteDOffice`) —, et les
  *  résolveurs de cast ferment le pending directement (jamais la sortie du bilan → pas de reprise IA).
@@ -6579,10 +6513,7 @@ export function castZoneSpell(get: Get, set: SetFn, caster: Combatant, label: st
  *  RENVOIE si la fenêtre s'est ouverte : le mint refuse l'étape sans `pendingCast`, et l'appelant reste
  *  maître de la dégradation (il vient de poser le pending, il sait quoi en faire). */
 export function openCastCascade(get: Get, set: SetFn, caster: Combatant): boolean {
-  const step = hostStep(get, {
-    id: idDansLaSequence(get, `incantation-${caster.id}`, 'combat'), kind: 'incantation', jet: 'incantation', actorId: caster.id,
-    ...(caster.kind === 'ennemi' && get().battle ? { groupOwner: true } : {}),
-  });
+  const step = hostStep(get, hoteDIncantation(get, caster, idDansLaSequence(get, `incantation-${caster.id}`, 'combat')));
   if (!step) return false;
   openSequence(get, set, { title: tr('step.incantation'), icon: 'action/incanter', purpose: 'combat', steps: [step] });
   return true;
@@ -9365,8 +9296,8 @@ function jouerLaSuite(get: Get, set: SetFn, acteurId: string, cle: string, n: nu
         const avant = etatDuGeste(get, acteur);
         castSpell(get, set, acteur, cible, geste.spellId);
         // Étape tenue (ennemi `groupOwner`, héros en Auto-combat) : la modale d'incantation témoin (Lancer →
-        // Contre-sort → Appliquer) SUSPEND le tour de l'IA ; non tenue, elle se joue d'office (#3892). La reprise
-        // est portée par jetValider('incantation')/jetAnnuler('incantation') → resumeEnemyTurn. castSpell peut refuser (contrecoup bloquant,
+        // Appliquer, Contre-sort en étapes entre deux) SUSPEND le tour de l'IA ; non tenue, elle se joue d'office (#3892). La reprise
+        // est portée par le dénouement de la séquence → resumeEnemyTurn. castSpell peut refuser (contrecoup bloquant,
         // hors de portée…) → pas de modale → l'acteur passe.
         if (get().pendingCast) return;
         if (rienNaBouge(get, acteur, avant)) advanceTurn(get, set);
@@ -9497,15 +9428,12 @@ function lancerLaZone(get: Get, set: SetFn, acteur: Combatant, spellId: string, 
   const pc = get().pendingCast;
   if (!pc) { resumeEnemyTurn(get, set); return; } // refus (contrecoup bloquant) — castZoneSpell a journalisé
   // Porte le centre auto-choisi sur le pending (zone non encore posée, `center` reste null pour que le
-  // Contre-sort s'intercale) — `jetValider('incantation')` PARTAGÉ posera la zone dessus une fois la fenêtre close.
+  // Contre-sort s'intercale) — `jetValider('incantation')` PARTAGÉ posera la zone dessus, sur l'hôte qui l'applique.
   if (pc.zone) set({ pendingCast: { ...pc, zone: { ...pc.zone, autoCenter: centre } } });
-  // Jet figé de l'IA (Surincantation no-op pour une ZdE — toutes cibles arrosées) ; `jetLancer('incantation')`
-  // aiguille le Contre-sort : fenêtre ouverte → le tour de l'IA est SUSPENDU, repris par
-  // jetValider('contreSort')/jetAnnuler('contreSort') (→ resolveCastChain : pose & reprise).
+  // Jet figé de l'IA (Surincantation no-op pour une ZdE — toutes cibles arrosées), puis le MÊME « Valider » PARTAGÉ que
+  // le missile : il cède la main au Contre-sort dû, sinon pose la zone sur autoCenter (caster aiDriven) et reprend le
+  // tour de l'IA.
   get().jetLancer('incantation');
-  if (get().pendingCounterspell) return;
-  // Aucun Contre-sort : MÊME résolveur PARTAGÉ que le missile — jetValider('incantation') pose la zone sur autoCenter
-  // (caster aiDriven) puis reprend le tour de l'IA. Zéro chemin spécial.
   get().jetValider('incantation');
 }
 
@@ -10618,8 +10546,8 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
       // héros) dans `pendingCast.zone.autoCenter`. Ce centre est l'ÉQUIVALENT du curseur souris d'un héros :
       // le `jetValider('incantation')` PARTAGÉ le lira pour poser la zone tout seul (gardé par `aiDriven`), exactement
       // comme l'auto-combat fournit ses jets. PLUS de `castCommitZone` bespoke ici : la pose vit dans le
-      // `jetValider('incantation')` UNIQUE. PARITÉ RAW (LDB 46 l.156) : la fenêtre de Contre-sort s'intercale AVANT la
-      // pose (`routeCounterspell`, appelé par `jetLancer('incantation')`) ; dissipée → `jetValider('incantation')` ne pose RIEN.
+      // `jetValider('incantation')` UNIQUE. PARITÉ RAW (LDB 46 l.156) : le Contre-sort s'intercale AVANT la
+      // pose (le « Valider » de l'incantation lui cède la main) ; dissipée → `jetValider('incantation')` ne pose RIEN.
       // Télégraphe de ZONE (parité missile) : peint les cases de la ZdE ~0,7 s avant la résolution, au lieu de
       // l'ancien `actorAim` dégénéré (ligne enemy→enemy, n'indiquait PAS l'aire). Forme = celle du sort CHOISI
       // (`area` portée par `input.spells`).

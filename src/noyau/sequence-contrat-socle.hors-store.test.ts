@@ -904,6 +904,8 @@ describe('#4248 — l’hôte d’incantation se clôt par la sortie d’hôte',
     H.pos = { x: 10, y: 10 }; E.pos = { x: 14, y: 10 };
     H.wounds = blessuresDeBase(99, 99, H); E.wounds = blessuresDeBase(99, 99, E);
     if (ia) b.turn = b.order.indexOf(E.id);
+    // Le Sort de l'IA sans Contre-sort : le sorcier a déjà tenté sa Dissipation ce Round. LDB 46 l.156
+    if (ia) H.dispelledThisRound = true;
     banc.setState({ battle: { ...b }, pendingCast: null, pendingCascade: null });
     return ia ? { lanceur: E, cible: H } : { lanceur: H, cible: E };
   }

@@ -71,7 +71,7 @@ import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { t } from '../i18n';
 import { MODAL_DEFS, type ModalDef } from './modalArbiter';
-import { attackWeaponOf, faitsPrevusDeLaRangee, faitsPrevusDeLOups, faitsPrevusDuCritique } from './combatFlow';
+import { attackWeaponOf, contreSortAttendu, faitsPrevusDeLaRangee, faitsPrevusDeLOups, faitsPrevusDuCritique } from './combatFlow';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { FENETRE_DU_JET, fenetreDuJeu } from './combatAuto';
 import { faitsAnnonces, maladresseCourante, resoudreOppositionDeCascade, secondReadOf, stepOpposedFreeze, tableStepDef } from './cascade';
@@ -785,7 +785,7 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     const pc = s.pendingCast;
     if (!pc) return null;
     const r = pc.result;
-    const revele = jetFigeRevele(s, JET_FIGE.incantation(s, pc));
+    const revele = jetFigeRevele(s, JET_FIGE.incantation(s, pc, contreSortAttendu(s, pc)));
     const annonce = !r || revele ? fenetreDIncantation(s)?.ligne : undefined;
     return vue('incantation', [ligne(pc.casterId, libelleDIncantation(pc.spellId, cat), r && { ...castTestOf(r, cat), sl: r.slPropre ?? r.sl }, annonce?.target, {
       masque: revele ? undefined : 'roll',
@@ -798,7 +798,7 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     const csp = s.pendingCounterspell;
     const pc = s.pendingCast;
     if (!csp) return null;
-    const cast = pc?.result && jetFigeRevele(s, JET_FIGE.incantation(s, pc)) ? castTestOf(pc.result, cat) : null;
+    const cast = pc?.result && jetFigeRevele(s, JET_FIGE.incantation(s, pc, contreSortAttendu(s, pc))) ? castTestOf(pc.result, cat) : null;
     const reponses = rangees(csp.participants, (p) => ligneFixe(p.id, 'langue-magick', p.result?.counter, undefined, undefined, cat));
     const attente = vue('contreSort', reponses, null, undefined, 'oppose');
     if (!pc || !cast) return attente;

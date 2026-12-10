@@ -6,7 +6,6 @@ import type { Combatant } from '../engine/types';
 import { fenetreADessiner } from '../hote/gestes';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade, poseSurDeNonTombe } from './cascade.testkit';
-import { withPreRollFixedDie } from './combatFlow';
 import type { BattleState } from './etat';
 import { parseAsciiRows } from './monde/asciiMap';
 import { emptyScene, type Scene } from './monde/scene';
@@ -79,10 +78,11 @@ function ouvrirLeCombat(...autres: Combatant[]) {
 
 /** Lance `sortId` à 7 DR (13 sous 85), après `regler`. */
 function lancer(banc: Banc, lanceurId: string, sortId: string, regler: () => void = () => {}): void {
-  const { getState: jeu, setState } = banc;
+  const { getState: jeu } = banc;
   jeu().incanterLeSort(lanceurId, sortId);
   regler();
-  withPreRollFixedDie(jeu, setState, () => jeu().jetLancer('incantation'), () => jeu().jetImposerLeResultat('incantation', 13));
+  jeu().jetLancer('incantation');
+  jeu().jetImposerLeResultat('incantation', 13);
   expect(jeu().pendingCast?.result).toMatchObject({ cast: true, sl: 7 });
   jeu().jetValider('incantation');
   expect(jeu().pendingCast).toBeNull();

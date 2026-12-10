@@ -27,6 +27,11 @@ import { tickCombatAuto } from './combatAuto';
 import { resetCadence, setCadence } from '../engine/cadence';
 import { libelleDuGeste } from './libelles';
 import { t } from '../i18n';
+import { fermeturesDuFlux } from './verbesOuverts';
+import { fluxAccepte, type RollVerb } from './flowVerbs';
+import { contreSortAttendu } from './combatFlow';
+import { JET_FIGE, jetFigeRevele } from './netOwnership';
+import { snapshotSave, chargerLaSave } from './persistance/save';
 
 const SORT = sortDeTest('sort-contre-sort-en-etapes', { label: 'Fléchette de test', cn: 2 });
 poserLesSorts(SORT);
@@ -242,5 +247,137 @@ describe('#6586 — Contre-sort en étapes : cadence et sauvegarde', () => {
     expect(courante().meta).toEqual({ contreSort: [{ id: 'w1', choix: 'soutenu' }, { id: 'w2' }] });
     declarer('soutenu');
     expect(courante().participants!.map((p) => p.id), 'la déclaration restaurée compose le Test Soutenu').toEqual(['w1']);
+  });
+});
+
+describe('#6586 — l’incantation cède la main au Contre-sort (« Valider » de l’hôte)', () => {
+  /** Le héros `h` incante sur `e1`, les ennemis `e1` et `e2` (Langue (Magick), sans siège) au contact. */
+  const herosContreTemoins = (jet = { roll: 1, target: 99, sl: 9 }) =>
+    incantationFigee([lanceur('h', 'heros', 40, 10), lanceur('e1', 'ennemi', 50, 30), lanceur('e2', 'ennemi', 20, 1)], 'h', 'e1', jet);
+  const etapes = (): string[] => g().pendingCascade!.participants.map((st) => `${st.kind}${st.committed ? '[C]' : ''}`);
+  /** Le Sort du chamane sur Berta, Ilyanwe à portée : la candidate tenue. */
+  const chamaneSurBerta = (ilyanwe: Combatant, jet: { roll: number; target: number; sl: number }) => {
+    incantationFigee([lanceur('chamane', 'ennemi', 30, 10), ilyanwe, lanceur('berta', 'heros', 20, 0)], 'chamane', 'berta', jet);
+    combattant('chamane').pos = { x: 0, y: 0 };
+    combattant('ilyanwe').pos = { x: 1, y: 1 };
+    combattant('berta').pos = { x: 1, y: 0 };
+    expect(contreSortAttendu(g(), g().pendingCast!).map((c) => c.id), 'prémisse : Ilyanwe est candidate').toContain('ilyanwe');
+  };
+
+  it('lanceur héros, candidats ennemis : déclarés d’office, l’hôte validé garde le jet figé, la bande puis l’hôte qui reprend', () => {
+    herosContreTemoins();
+    const jet = g().pendingCast!.result;
+    seedBattleRng(5);
+    g().jetValider('incantation');
+    expect(etapes(), 'l’hôte cède : bande des témoins, puis l’hôte qui reprend').toEqual(['incantation[C]', 'contre-sort', 'incantation']);
+    expect(g().pendingCast, 'le jet figé reste, le moment du Contre-sort est consommé').toMatchObject({ result: jet, counterspellRouted: true });
+    expect(courante().participants!.map((p) => [p.id, p.interactive])).toEqual([['e1', false]]);
+    g().jetValider('cascade');
+    expect(courante(), 'l’hôte qui reprend tient le curseur').toMatchObject({ jet: 'incantation', actorId: 'h' });
+    expect(courante().committed).toBeFalsy();
+    expect(contreSortAttendu(g(), g().pendingCast!), 'sur l’hôte qui reprend, plus de Contre-sort dû').toEqual([]);
+    g().jetValider('incantation');
+    expect(g().pendingCast, '« Valider » de l’hôte qui reprend applique et vide le slot').toBeNull();
+  });
+
+  it('candidate héroïne tenue : sa déclaration précède la bande, puis l’hôte qui reprend ; dissipé, rien ne s’applique', () => {
+    chamaneSurBerta(lanceur('ilyanwe', 'heros', 60, 60), { roll: 50, target: 50, sl: 0 });
+    g().jetValider('incantation');
+    expect(etapes()).toEqual(['incantation[C]', 'declaration-de-contre-sort', 'incantation']);
+    declarer('solo');
+    expect(etapes(), 'la bande s’insère avant l’hôte qui reprend').toEqual(['incantation[C]', 'declaration-de-contre-sort[C]', 'contre-sort', 'incantation']);
+    seedBattleRng(3);
+    g().jetLancer('cascadeEnBande', 'ilyanwe');
+    g().jetValider('cascade');
+    expect(g().pendingCast!.result).toMatchObject({ dispelled: true, cast: false });
+    const journal = g().battle!.log.length;
+    g().jetValider('incantation');
+    expect(g().pendingCast).toBeNull();
+    expect(g().battle!.log.slice(journal).some((l) => l.kind === 'sort' && l.actorId === 'chamane'), 'le Sort dissipé ne s’applique pas').toBe(false);
+  });
+
+  it('Contre-sort raté : l’hôte qui reprend applique le DR du Test opposé', () => {
+    chamaneSurBerta(lanceur('ilyanwe', 'heros', 10, 1), { roll: 10, target: 60, sl: 5 });
+    g().jetValider('incantation');
+    declarer('solo');
+    seedBattleRng(3);
+    g().jetLancer('cascadeEnBande', 'ilyanwe');
+    const r = bandeDuContreSort().participants![0].result!;
+    g().jetValider('cascade');
+    const net = 5 - ('sl' in r ? r.sl : 0);
+    expect(g().pendingCast!.result!.sl, 'prémisse : l’issue du Test opposé est écrite avant l’hôte qui reprend').toBe(net);
+    g().jetValider('incantation');
+    expect(g().pendingCast).toBeNull();
+  });
+
+  it('sans candidat : aucune cession, l’hôte seul applique', () => {
+    incantationFigee([lanceur('h', 'heros', 40, 10), lanceur('e1', 'ennemi', 50, 30)], 'h', 'e1', { roll: 1, target: 99, sl: 9 });
+    combattant('e1').dispelledThisRound = true;
+    expect(contreSortAttendu(g(), g().pendingCast!)).toEqual([]);
+    g().jetValider('incantation');
+    expect(g().pendingCast, 'appliqué au premier « Valider »').toBeNull();
+  });
+
+  it('le jet figé ferme ce qui le change sur l’hôte qui reprend ; « Valider » reste ouvert', () => {
+    herosContreTemoins({ roll: 90, target: 50, sl: -4 });
+    g().pendingCast!.result!.cast = false;
+    combattant('h').fortune = 2;
+    combattant('h').resilience = 2;
+    seedBattleRng(5);
+    g().jetValider('incantation');
+    g().jetValider('cascade');
+    expect(courante()).toMatchObject({ jet: 'incantation', actorId: 'h' });
+    const fermes = fermeturesDuFlux(g(), 'incantation');
+    const figes = (['relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'inverser'] as const).filter((v) => fluxAccepte('incantation', v));
+    expect(figes, 'prémisse : l’incantation offre six de ces gestes').toHaveLength(6);
+    expect(Object.fromEntries(figes.map((v) => [v, fermes[v]]))).toEqual(Object.fromEntries(figes.map((v) => [v, 'jetFige'])));
+    expect(fermes.valider, 'la clôture reste ouverte').toBeNull();
+    const avant = { cast: g().pendingCast, fortune: combattant('h').fortune, resilience: combattant('h').resilience };
+    const gestes: [RollVerb, () => void][] = [
+      ['relancer', () => g().jetRelancer('incantation')],
+      ['ajouterUnDR', () => g().jetAjouterUnDR('incantation')],
+      ['pactiser', () => g().jetPactiser('incantation')],
+      ['forcerLaReussite', () => g().jetForcerLaReussite('incantation')],
+      ['imposerLeResultat', () => g().jetImposerLeResultat('incantation', 1)],
+      ['annuler', () => g().jetAnnuler('incantation')],
+    ];
+    for (const [verbe, geste] of gestes.filter(([v]) => fluxAccepte('incantation', v))) {
+      banc.setState({ refus: null });
+      geste();
+      expect({ verbe, cast: g().pendingCast, fortune: combattant('h').fortune, resilience: combattant('h').resilience }, `${verbe} ne change pas le jet figé`).toEqual({ verbe, ...avant });
+      expect(g().refus?.texte, `${verbe} : le refus se dit`).toBe(t('jet.ferme.jetFige'));
+    }
+    g().jetValider('incantation');
+    expect(g().pendingCast).toBeNull();
+  });
+
+  it('avant « Valider », le jet du lanceur reste caché à la candidate ; après la cession, la bande prend le relais', () => {
+    chamaneSurBerta(lanceur('ilyanwe', 'heros', 60, 60), { roll: 50, target: 50, sl: 0 });
+    const revele = () => jetFigeRevele(g(), JET_FIGE.incantation(g(), g().pendingCast!, contreSortAttendu(g(), g().pendingCast!)));
+    expect(revele(), 'la candidate n’a pas déclaré').toBe(false);
+    g().jetValider('incantation');
+    expect(revele(), 'le moment consommé : le jet figé n’est plus masqué par l’incantation').toBe(true);
+  });
+
+  it('une sauvegarde en pleine chaîne rend le jet figé et la séquence', () => {
+    chamaneSurBerta(lanceur('ilyanwe', 'heros', 60, 60), { roll: 50, target: 50, sl: 0 });
+    g().jetValider('incantation');
+    expect(courante().kind, 'prémisse : en pleine chaîne').toBe('declaration-de-contre-sort');
+    const save = JSON.parse(JSON.stringify(snapshotSave(g(), '2026-12-10T00:00:00Z')));
+    const { etat } = chargerLaSave(save, g().catalogue);
+    expect(etat.pendingCast).toEqual(g().pendingCast);
+    expect(etat.pendingCascade).toEqual(g().pendingCascade);
+  });
+});
+
+describe('#6586 — une option refusée ne se choisit pas', () => {
+  it('« S’unir » refusé : le choix est refusé et dit, rien n’est posé', () => {
+    incantationFigee([lanceur('chamane', 'ennemi', 30, 10), lanceur('w1', 'heros', 50, 20, 'feu'), lanceur('w3', 'heros', 40, 10, 'mort')], 'chamane', 'w1', { roll: 50, target: 50, sl: 0 });
+    contrer(['w1', 'w3']);
+    const refus = courante().options!.find((o) => o.key === 'soutenu')!.refus;
+    expect(refus, 'prémisse : « S’unir » naît refusé').toBe(t('cs.refus.sansPartenaire'));
+    g().jetRegler('cascade', 'choix', 'soutenu', courante().id);
+    expect(courante().chosen, 'le choix refusé n’est pas posé').toBeUndefined();
+    expect(g().refus?.texte).toBe(refus);
   });
 });

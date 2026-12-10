@@ -32,7 +32,7 @@ import { groupeAuxAguets } from './travelPostes';
 import { continueRestNights } from './restFlow';
 import { continueRiverDayAfterCascade, continueRiverDayAfterExposure } from './riverVoyageFlow';
 import { Combatant, CHAR_LABELS, DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR, type FireArc } from '../engine/types';
-import { hostStep, ouvrirLEtape, pushDisplay, temoinSiSansJet } from './rollSeam';
+import { hostStep, ouvrirLEtape, pushDisplay, pushHost, temoinSiSansJet } from './rollSeam';
 import { rollLine } from './ligneDeJet';
 import { attaqueDeCle, type AttackKind, selfManeuversOf } from '../engine/creatureAttacks';
 import { battleRng } from './battleRng';
@@ -93,7 +93,9 @@ import {
   castCommitZone,
   ancreDeLaZdE,
   resoudreLeSortDeZone,
-  routeCounterspell,
+  contreSortAttendu,
+  hoteDIncantation,
+  pousserLeContreSort,
   applyCounterspellOutcome,
   applyCounterspellFallback,
   refusDeSUnir,
@@ -3457,8 +3459,17 @@ export function cloturesDuCombat(get: Get, set: Set) {
       const { pendingCast: pc } = get();
       if (!pc) return;
       const lance = garanti(pc.result, pc.casterId, 'jet d’incantation');
-      // Choix tranché : l'aiguilleur du Contre-sort, différé au jet, s'exécute maintenant.
-      if (lance.isCritical && !pc.counterspellRouted && routeCounterspell(get, set)) return;
+      // Contre-sort dû : l'hôte cède la main, le jet figé (`counterspellRouted`). Sa suite pousse les étapes du
+      // Contre-sort puis l'hôte qui reprend l'incantation et l'applique. LDB 46 l.156 ; contrat-hote.md
+      const candidats = contreSortAttendu(get(), pc);
+      if (candidats.length) {
+        const caster = garanti(actorIn(get(), pc.casterId), pc.casterId, 'lanceur');
+        sortirDeLHote(get, set, { pendingCast: { ...pc, counterspellRouted: true } }, () => {
+          pousserLeContreSort(get, set, candidats);
+          pushHost(get, set, (index) => hoteDIncantation(get, caster, `incantation-${caster.id}-${index}`));
+        });
+        return;
+      }
       // ZONE non posée → la confirmation NE résout JAMAIS en mono-cible sur l'ancre lanceur : ce bloc est
       // l'UNIQUE sortie d'une ZdE non posée (héros comme IA), exactement la même pour tous. Seul l'éventuel
       // « clic » de pose change de SOURCE (souris du héros / décision de l'IA), comme l'auto-combat fournit

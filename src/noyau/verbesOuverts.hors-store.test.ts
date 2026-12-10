@@ -229,7 +229,6 @@ describe('fermeturesDeLaFenetre — un geste de jet se juge sur SON flux (#3311)
     const declare = verbes(enEtape('incantation', { pendingCast: incantation(true), pendingCounterspell: contre('solo') }));
     expect(verbes(enEtape('incantation', { pendingCast: incantation(true), pendingCounterspell: contre('solo') }), true).fermes['jetRegler@contreSort*#declaration'], 'plus rien à déclarer : l’Entrée passe au jet').toBe('rienADeclarer');
     expect(declare.ouverts).toContain('jetLancer@contreSort');
-    expect(declare.fermes['jetValider@incantation'], 'l’incantation attend son Contre-sort').toBe('contreSortDu');
     expect(verbes(enEtape('incantation', { pendingCast: incantation(true) })).ouverts, 'sans Contre-sort, l’incantation s’applique').toContain('jetValider@incantation');
   });
 

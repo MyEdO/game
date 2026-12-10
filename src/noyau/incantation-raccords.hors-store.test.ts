@@ -233,6 +233,10 @@ describe('pose de la Zone d’Effet : refusée sur un Sort qui ne part pas, la p
     banc.getState().jetRegler('incantation', 'carte', 'zone');
     expect(banc.getState().pendingCast!.zone!.placing, 'la fenêtre ne s’efface pas').toBeFalsy();
     banc.getState().jetValider('incantation');
+    const courante = () => { const p = banc.getState().pendingCascade!; return p.participants[p.cursor]; };
+    expect(courante().kind, 'le jet raté reste dissipable : l’ennemi témoin contre (LDB 46 l.156)').toBe('contre-sort');
+    banc.getState().jetValider('cascade');
+    banc.getState().jetValider('incantation');
     expect(banc.getState().pendingCast, 'l’incantation ratée se clôt : rien ne bloque').toBeNull();
   });
 });

@@ -194,10 +194,9 @@ export const MODAL_DEFS = [
   // auto ne l'ouvre pas).
   { key: 'conseil', when: (s) => !!s.pendingCouncil, owner: () => WORLD_STEP_OWNER, auto: { mode: 'never' }, covers: ['pendingCouncil'], sortie: 'monde', sortieFermee: (s) => (s.pendingCouncil?.phase === 'bilan' ? null : 'paieDue') },
   { key: 'soins', when: (s) => !!s.pendingHeal && !s.medic, owner: (s) => s.pendingHeal?.healerId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'soins' }, { verbe: 'jetValider', flux: 'soins' }] }, covers: ['pendingHeal'], flux: ['soins'] },
-  // (Le Contre-sort (Dissipation) est une RÉACTION au Sort figé dans `pendingCast`, rendue DANS la
-  //  modale `cast` ci-dessous : une rangée `RollRow` par contre-lanceur (`pendingCounterspell
-  //  .participants`), comme l'opposition de cible. « Le contre-sort, c'est le lancement d'un sort qui
-  //  peut être opposé → pas une modale différente. » L'owner du Sort ennemi est déjà '*' (cf. `cast`).)
+  // (Le Contre-sort (Dissipation) est une RÉACTION au Sort figé dans `pendingCast` : l'hôte d'incantation lui cède la
+  //  main, et il se joue en étapes de la cascade ci-dessous — une déclaration par candidat tenu, puis la bande des
+  //  jeteurs —, avant l'hôte qui reprend le jet figé.)
   // (L'enfoncement de porte est une étape `jet:'enfoncerLaPorte'` (groupOwner) de la cascade, rendue par
   //  `cascade` ci-dessous (`ForceDoorModal` bespoke) — `pendingForceDoor` coexiste comme porteur de
   //  données/participants ; chacun ne pilote que ses héros (gating per-participant côté UI).)
@@ -234,11 +233,12 @@ export const MODAL_DEFS = [
     // Coexistent DANS l'étape `jet:'incantation'` (Contre-sort/opposition de cible, rendus par CastModal) :
     'pendingCounterspell', 'pendingCastOpposition',
   ] },
-  // (L'incantation — la situation « lancer un sort » : jet → opposition de cible → Contre-sort →
+  // (L'incantation — la situation « lancer un sort » : jet → Contre-sort → opposition de cible →
   //  Surincantation/pose de zone → Critique → effets — est une étape `jet:'incantation'` de la cascade, rendue
-  //  par `cascade` ci-dessus (`CastModal` bespoke). `pendingCast` coexiste comme porteur de données ; ses
+  //  par `cascade` ci-dessus (`CastModal` bespoke) ; le Contre-sort dû la scinde en deux hôtes du même slot, ses
+  //  étapes entre eux. `pendingCast` coexiste comme porteur de données ; ses
   //  résolveurs ferment LES DEUX. OWNER équivalent : un Sort ENNEMI ouvre la cascade avec `groupOwner:true`
-  //  → l'entrée `cascade` met l'owner à '*' (moment partagé + Contre-sort multi en coop) ; un Sort de HÉROS
+  //  → l'entrée `cascade` met l'owner à '*' (moment partagé en coop) ; un Sort de HÉROS
   //  sans `groupOwner` → owner = `actorId` (le lanceur). Le ciblage CARTE (pickingTargets / pose de zone)
   //  efface la modale via le `return null` du renderer `cast` dans CascadeModal.)
   // Main ensanglantée (AA 07 l.117) : Test de Dextérité PAR ACTION — jet PROPRE de l'attaquant (`self`) ;

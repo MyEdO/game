@@ -6,7 +6,7 @@ import { setDataset } from '../data/overrides';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
-import { castZoneSpell, resolveCastChain, withPreRollFixedDie } from './combatFlow';
+import { castZoneSpell, resolveCastChain } from './combatFlow';
 import type { Combatant } from '../engine/types';
 import { drFixe } from '../engine/tests.testkit';
 
@@ -130,9 +130,8 @@ describe('Chaîne d’incantation — le Contre-sort se règle avant l’opposit
       H.spells = [sortDeZone.id];
       H.skills = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 }];
       expect(castZoneSpell(jeu, banc.setState, H, sortDeZone.id)).toBe(true);
-      withPreRollFixedDie(jeu, banc.setState,
-        () => jeu().jetLancer('incantation'),
-        () => jeu().jetImposerLeResultat('incantation', 3));
+      jeu().jetLancer('incantation');
+      jeu().jetImposerLeResultat('incantation', 3);
       expect(jeu().pendingCast).toMatchObject({ spellId: sortDeZone.id, zone: { center: null }, result: { cast: true, roll: 3 } });
     };
     /** Ce que l'appelant observe : opposition ouverte ? zone passée en pose ? */

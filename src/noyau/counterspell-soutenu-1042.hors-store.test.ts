@@ -3,7 +3,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Jeu } from './etat';
-import { refusDeSUnir, counterspellSoutenu, counterspellSoutienFor, counterspellDeclarePhase, autoDeclareWitnessRows } from './combatFlow';
+import { refusDeSUnir, counterspellSoutenu, counterspellSoutienFor, counterspellDeclarePhase } from './combatFlow';
 import { intentAllowedFor } from './netOwnership';
 import { seedBattleRng } from './battleRng';
 import { fermeturesDuFlux } from './verbesOuverts';
@@ -11,7 +11,7 @@ import { castingValue, incantationArcane } from '../engine/magic';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
-import type { CounterDeclaration, CounterParticipant } from './pendings';
+import type { CounterDeclaration } from './pendings';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -347,20 +347,6 @@ describe('#1042/#1059 — Contre-sort : phase de déclaration puis Test Soutenu 
     expect(row(h2.id).result, 'le soutien n’a pas de jet propre').toBeNull();
     // Deux participants ROULÉS entrent dans l'agrégation (le groupe compte pour un).
     expect(banc.getState().pendingCounterspell!.participants.filter((p) => p.result).length).toBe(2);
-  });
-
-  it('TÉMOINS — les rangées non surfacées déclarent d’office à l’ouverture (la fenêtre ne les attend pas)', () => {
-    const { heroes, E } = setup();
-    const parts: CounterParticipant[] = [
-      { id: heroes[0].id, interactive: true, result: null },
-      { id: E.id, interactive: false, result: null },
-      { id: heroes[1].id, interactive: false, result: null },
-    ];
-    const out = autoDeclareWitnessRows(parts, [live(heroes[0].id), live(E.id), live(heroes[1].id)], banc.getState().catalogue);
-    expect(out[0].declared, 'la rangée surfacée déclare depuis son siège').toBeUndefined();
-    const witnesses = out.slice(1);
-    expect(witnesses.every((p) => !!p.declared), 'les témoins sont déclarés').toBe(true);
-    expect(witnesses.filter((p) => p.declared === 'solo').length, 'le meilleur contre-lanceur témoin contrerait, les autres passent').toBe(1);
   });
 
   it('CADENCE — le drive DÉCLARE d’abord les rangées de ce siège, puis les fait toutes chanter', () => {

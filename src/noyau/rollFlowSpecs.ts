@@ -107,7 +107,7 @@ import { garanti } from '../lib/garanti';
 import { nomEnVue } from './visionDuGroupe';
 import {
   lancerLAttaque, lancerLIncantation, renoncerALIncantation, laisserPasserLeContreSort,
-  resolveAttack, feinteDuCoupEnAttente, attackWeaponOf, firedWeapon, effectiveSpellOf, disengageOutcome, castContextMods, counterspellDeclarePhase, counterspellRolls, counterspellSoutenu, counterspellSoutienFor, clearApproachMoves, overcastReset, surincantationDuMoteur, withPreRollFixedDie,
+  resolveAttack, feinteDuCoupEnAttente, attackWeaponOf, firedWeapon, effectiveSpellOf, disengageOutcome, castContextMods, counterspellDeclarePhase, counterspellRolls, counterspellSoutenu, counterspellSoutienFor, clearApproachMoves, overcastReset, surincantationDuMoteur,
 } from './combatFlow';
 import {
   bestDefenseMode,
@@ -487,16 +487,14 @@ export interface VerbesDeJet {
 /** Le corps de la clôture de chaque flux qui se clôt : sa seule entrée est `jetValider`. */
 export type CloturesDuJet = { readonly [F in FluxDuVerbe<'valider'>]: () => void };
 
-/** Le geste PRÉ-ARMÉ de la Résilience avant le jet (LDB 17 l.68), encadré en un geste (`withPreRollFixedDie`) : « au
- *  lieu de lancer les dés », le forçage se passe du dé quand le flux le sait ; sinon le jet du flux tombe d'abord, par
- *  son verbe `lancer` quand il l'accepte, puis il est forcé. */
+/** Le geste PRÉ-ARMÉ de la Résilience avant le jet (LDB 17 l.68) : « au lieu de lancer les dés », le forçage se passe
+ *  du dé quand le flux le sait ; sinon le jet du flux tombe d'abord, par son verbe `lancer` quand il l'accepte, puis il
+ *  est forcé. */
 function auJetDu(h: RollFlowHandlers, flux: FlowKey, get: Get, set: Set, pid?: string): (forcer: () => boolean) => void {
   return (forcer) => {
-    let sansDe = false;
-    withPreRollFixedDie(get, set, () => {
-      sansDe = forcer();
-      if (!sansDe && fluxAccepte(flux, 'lancer')) h.lancer(get, set, pid);
-    }, () => { if (!sansDe) forcer(); });
+    if (forcer()) return;
+    if (fluxAccepte(flux, 'lancer')) h.lancer(get, set, pid);
+    forcer();
   };
 }
 
@@ -1192,13 +1190,14 @@ export const FLOWS = paresseux({
     rolled: (p) => !!p.result,
     // Sort non lancé malgré un jet propre réussi (DR sous le NI) : la Résilience s'y ouvre. LDB 17 l.68, l.75
     perdu: (p) => !!p.result && !p.result.cast,
-    // Le Contre-sort ouvert se résout avant l'incantation, LDB 46 l.156 ; l'Incantation Critique d'un Sort attend son
-    // `critChoice`, LDB 46 l.28-32
+    // L'Incantation Critique d'un Sort attend son `critChoice`, LDB 46 l.28-32
     cloture: (p, s) => {
-      if (s.pendingCounterspell) return 'contreSortDu';
       const spell = effectiveSpellOf(p, catalogueDu(s));
       return p.result?.isCritical && !p.critChoice && spell && !castInfoIsPrayer(spell) ? 'choixCritiqueDu' : null;
     },
+    // Le Contre-sort joué fige le jet du lanceur : son influence précède l'opposition. LDB 46 l.156 ; fiche
+    // `user-doctrine-declaration-avant-jets` ; décision #6586 du 2026-12-10
+    jetFige: (p) => !!p.counterspellRouted,
     actor: (s, p) => porteurParId(s, p.casterId),
     // Résolveur UNIQUE (`caps.forced`) : jet normal (Relance Chance/Pacte) OU Résilience
     // (LDB 17 l.68) selon `forced` — plus de dérives `force`/`forceRoll` séparées. La localisation d'un
