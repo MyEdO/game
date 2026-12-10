@@ -10,7 +10,7 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { entreesDuContreSort, reluDans } from './combatDeTest.testkit';
+import { reluDans } from './combatDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -59,45 +59,43 @@ function setup(spells: string[], n = 1, magick = true) {
 }
 
 describe('#1030 — Contre-sort : politique d’auto-résolution de la cadence AUTO', () => {
-  /** Ouvre la fenêtre : le héros incante sur le 1ᵉʳ ennemi, dont la rangée est tenue par le siège MJ. */
+  /** Le héros incante sur le 1ᵉʳ ennemi, candidat au Contre-sort tenu par le siège MJ. */
   function openWindow(H: Combatant, target: Combatant) {
     castSpell(banc.getState, banc.setState, H, target, 'flechette');
     banc.getState().jetLancer('incantation');
-    return banc.getState().pendingCounterspell;
   }
 
-  it('a — Auto-combat + siège MJ : la fenêtre surfacée se résout SANS clic, la chaîne va au bout', () => {
+  it('a — Auto-combat + siège MJ : le Contre-sort du candidat tenu se joue sans clic, la chaîne va au bout', () => {
     banc.getState().ensemencerLeTirage(3);
     setCadence('auto');
     const { H, cibles } = setup(['flechette']);
     seedBattleRng(11);
-    const pcs = openWindow(H, cibles[0]);
-    expect(pcs?.participants[0].interactive, 'rangée du MJ : la fenêtre attend un jet').toBe(true);
-    expect(pcs?.participants[0].result).toBeNull();
+    openWindow(H, cibles[0]);
 
     tickCombatAuto(banc.getState, banc.setState);
     banc.avancer(5000);
 
     const s = banc.getState();
-    expect(s.pendingCounterspell, 'la fenêtre s’est résolue seule (sonde P4 INVERSÉE)').toBeNull();
     expect(s.pendingCast, 'l’incantation est appliquée, plus rien à cliquer').toBeNull();
     expect(s.pendingCascade, 'la situation d’incantation est refermée').toBeNull();
-    expect(cibles[0].dispelledThisRound, 'le contre-lanceur a bien CHANTÉ (essai consommé, LDB 46 l.156)').toBe(true);
+    expect(cibles[0].dispelledThisRound, 'le contre-lanceur a bien contré (essai consommé, LDB 46 l.156)').toBe(true);
   });
 
-  it('b — cadence MANUELLE : la fenêtre attend le MJ (inchangé)', () => {
+  it('b — cadence MANUELLE : la déclaration du candidat attend le MJ', () => {
     banc.getState().ensemencerLeTirage(3);
     const { H, cibles } = setup(['flechette']); // cadence manuelle (défaut)
     seedBattleRng(11);
-    expect(openWindow(H, cibles[0])).toBeTruthy();
+    openWindow(H, cibles[0]);
+    banc.getState().jetValider('incantation');
 
     tickCombatAuto(banc.getState, banc.setState);
     banc.avancer(5000);
 
     const s = banc.getState();
-    expect(s.pendingCounterspell, 'personne n’a chanté à la place du MJ').toBeTruthy();
-    expect(s.pendingCounterspell!.participants[0].result).toBeNull();
-    expect(s.pendingCast, 'l’incantation reste figée sous la fenêtre').toBeTruthy();
+    const p = s.pendingCascade!;
+    expect(p.participants[p.cursor], 'personne n’a déclaré à la place du MJ').toMatchObject({ kind: 'declaration-de-contre-sort', actorId: cibles[0].id });
+    expect(cibles[0].dispelledThisRound).toBeFalsy();
+    expect(s.pendingCast, 'l’incantation reste figée').toBeTruthy();
   });
 
   it('c — le drive ne re-tire plus à vide : plus aucun beat en vol une fois la chaîne close', () => {
@@ -111,92 +109,7 @@ describe('#1030 — Contre-sort : politique d’auto-résolution de la cadence A
     expect(banc.enAttente(), 'la boucle de drive s’est ARRÊTÉE (elle re-tirait à vide sans fin)').toBe(0);
   });
 
-  it('d — l’issue auto est celle de l’agrégation #1040 (tous chantent, un succès dissipe / meilleur DR)', () => {
-    banc.getState().ensemencerLeTirage(3);
-    // (1) référence MANUELLE : les deux rangées chantent, `jetValider('contreSort')` agrège.
-    const manual = setup(['flechette'], 2);
-    seedBattleRng(23);
-    const pcsM = openWindow(manual.H, manual.cibles[0])!;
-    expect(pcsM.participants).toHaveLength(2);
-    // PHASE 1 (#1042/#1059) : la composition se déclare avant les dés — le drive auto pose le même
-    // geste sans rangée (`jetRegler('contreSort', 'declaration', 'solo')`), la référence manuelle le pose à la main.
-    for (const p of pcsM.participants) banc.getState().jetRegler('contreSort', 'declaration', 'solo', p.id);
-    for (const p of pcsM.participants) banc.getState().jetLancer('contreSort', p.id);
-    banc.getState().jetValider('contreSort');
-    const ref = banc.getState().pendingCast!.result;
-    const refChanted = manual.cibles.map((c) => !!c.dispelledThisRound);
-    expect(refChanted.some(Boolean), 'référence non vide : au moins une rangée a chanté').toBe(true);
-    expect(entreesDuContreSort(banc.getState, manual.H.id), 'la référence porte bien une issue de Contre-sort').toHaveLength(1);
 
-    // (2) MÊME jet, résolu par la CADENCE AUTO : même issue déposée dans `pendingCast`.
-    banc.getState().ensemencerLeTirage(3);
-    setCadence('auto');
-    const auto = setup(['flechette'], 2);
-    seedBattleRng(23);
-    expect(openWindow(auto.H, auto.cibles[0])!.participants).toHaveLength(2);
-    tickCombatAuto(banc.getState, banc.setState);
-    // On lit l'issue dès la fermeture de la fenêtre, AVANT que la chaîne n'applique et ne ferme `pendingCast`.
-    banc.jusquA((s) => s.pendingCounterspell === null);
-    expect(banc.getState().pendingCounterspell).toBeNull();
-    expect(banc.getState().pendingCast!.result).toEqual(ref);
-    expect(auto.cibles.map((c) => !!c.dispelledThisRound), 'tous les surfacés ont tenté').toEqual(refChanted);
-  });
-
-  /** POSSESSION (#1005) — l'étape `cast` partagée a l'owner `'*'` : TOUS les sièges la voient et la
-   *  pilotent. Le drive doit donc se juger RANGÉE PAR RANGÉE, sinon un siège en Auto-combat referme
-   *  « Appliquer » sur la fenêtre d'un autre et FORFAIT son jet (sonde P-F du juge de #1030). */
-  it('e — la fenêtre dont une rangée DUE appartient à un AUTRE siège n’est pas drivée : elle ATTEND (jet jamais forfait)', () => {
-    banc.getState().ensemencerLeTirage(3);
-    setCadence('auto');
-    const { H, cibles } = setup(['flechette']);
-    seedBattleRng(11);
-    // Auto-combat au siège 0 ; la rangée ENNEMIE est tenue par le MJ, siège 1.
-    banc.setState({ net: { ...banc.getState().net, mode: 'hote', mySeat: 0, gmSeat: 1, ownership: {} } as Jeu['net'] });
-    const pcs = openWindow(H, cibles[0]);
-    expect(pcs!.participants[0].interactive, 'la rangée du MJ est bien DUE').toBe(true);
-
-    tickCombatAuto(banc.getState, banc.setState);
-    banc.avancer(5000);
-
-    const s = banc.getState();
-    expect(s.pendingCounterspell, 'la fenêtre du MJ est INTACTE (elle attend son siège)').toBeTruthy();
-    expect(s.pendingCounterspell!.participants[0].result, 'personne n’a jeté à sa place').toBeNull();
-    expect(cibles[0].dispelledThisRound, 'sa Dissipation n’est pas FORFAITE').toBeFalsy();
-    expect(s.pendingCast, 'le Sort ne s’applique pas par-dessus').toBeTruthy();
-    expect(banc.enAttente(), 'aucun POLL : le pilote ne planifie rien tant que la fenêtre n’est pas à lui').toBe(0);
-  });
-
-  it('f — deux sièges dans la MÊME fenêtre : rien n’est jeté tant qu’une rangée d’un autre siège est due', () => {
-    banc.getState().ensemencerLeTirage(3);
-    setCadence('auto');
-    const { H, cibles } = setup(['flechette']);
-    seedBattleRng(11);
-    // Sort ENNEMI (IA, aucun siège MJ) : les DEUX contre-lanceurs sont des héros — l'un au siège 0
-    // (local), l'autre au siège 1. Un contre-lanceur doit être HOSTILE au lanceur (`counterspellCandidates`).
-    const b = banc.getState().battle!;
-    const h2 = { ...b.combatants.find((c) => c.kind === 'heros')!, id: 'h2', label: 'W2', pos: { x: 10, y: 11 }, dispelledThisRound: undefined } as Combatant;
-    banc.setState({
-      battle: { ...b, combatants: [...b.combatants, h2], order: [...b.order, h2.id] },
-      net: { ...banc.getState().net, mode: 'hote', mySeat: 0, gmSeat: undefined, ownership: { h2: 1 }, slots: [0, 1, 0, 0] } as Jeu['net'],
-    });
-    castSpell(banc.getState, banc.setState, cibles[0], H, 'carreau'); // lanceur IA : jet figé + aiguillage
-    const pcs = banc.getState().pendingCounterspell!;
-    expect(pcs.participants.map((p) => p.id), 'les deux contre-lanceurs sont en lice').toEqual(expect.arrayContaining([H.id, 'h2']));
-    expect(pcs.participants.every((p) => p.interactive), 'deux rangées DUES').toBe(true);
-
-    tickCombatAuto(banc.getState, banc.setState);
-    banc.avancer(5000);
-
-    const apres = banc.getState().pendingCounterspell;
-    expect(apres, 'la fenêtre attend la rangée du siège 1').toBeTruthy();
-    // Identité de la fenêtre : si le drive l'avait résolue, la chaîne aurait rendu la main à l'IA, qui
-    // en rouvrirait une AUTRE (sans le contre-lanceur ayant déjà usé sa tentative) — un simple
-    // « une fenêtre existe » serait donc vert à tort.
-    expect(apres!.participants.map((p) => p.id), 'c’est la MÊME fenêtre, entière').toEqual(expect.arrayContaining([H.id, 'h2']));
-    expect(apres!.participants.every((p) => !p.result), 'aucune rangée jetée…').toBe(true);
-    expect(H.dispelledThisRound, '…y compris celle du siège LOCAL : « Appliquer » agrégerait la fenêtre entière, donc on ne jette rien').toBeFalsy();
-    expect(banc.enAttente(), 'aucun poll en vol').toBe(0);
-  });
 });
 
 /**

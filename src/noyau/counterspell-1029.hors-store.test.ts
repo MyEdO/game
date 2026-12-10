@@ -3,8 +3,7 @@ import { ligneDeTexte } from '../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Jeu } from './etat';
-import { castSpell, routeCounterspell, counterspellCandidates, isDispellableCast, withPreRollFixedDie } from './combatFlow';
-import { FLOWS } from './rollFlowSpecs';
+import { castSpell, contreSortAttendu, counterspellCandidates, isDispellableCast, openCastCascade } from './combatFlow';
 import { effectivelyHostile } from '../engine/relations';
 import type { SpellLike } from '../engine/magic';
 import { createHero } from '../engine/character';
@@ -75,6 +74,18 @@ function freeze(caster: Combatant, target: Combatant, result: Record<string, unk
   } as unknown as Partial<Jeu>);
 }
 
+/** Les ids des candidats au Contre-sort de l'incantation figée. */
+const attendus = (): string[] => contreSortAttendu(banc.getState(), banc.getState().pendingCast!).map((c) => c.id);
+
+/** L'étape au curseur de la séquence. */
+const auCurseur = () => { const p = banc.getState().pendingCascade!; return p.participants[p.cursor]; };
+
+/** Déclare `choix` pour le candidat au curseur. */
+function declarer(choix: string): void {
+  banc.getState().jetRegler('cascade', 'choix', choix, auCurseur().id);
+  banc.getState().jetValider('cascade');
+}
+
 describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N contre-lanceurs', () => {
   it('la composition de la partie décide si une Force inéluctable au DR insuffisant ouvre le Contre-sort', () => {
     const { heroes: [h1], E } = setup();
@@ -82,17 +93,14 @@ describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N
     const livre = livreDe(ldb);
     banc.recomposer(catalogueDeTest({ ...livre, regles: { ...livre.regles, 'magie-vdm-incantation': true } }));
     freeze(E, h1, { ...CRIT, cast: false }, { missile: false, critChoice: 'ineluctable' });
-    expect(routeCounterspell(banc.getState, banc.setState)).toBe(false);
-    expect(banc.getState().pendingCounterspell).toBeNull();
+    expect(attendus()).toEqual([]);
 
     banc.recomposer(ldb);
-    freeze(E, h1, { ...CRIT, cast: false }, { missile: false, critChoice: 'ineluctable' });
-    expect(routeCounterspell(banc.getState, banc.setState)).toBe(true);
-    expect(banc.getState().pendingCounterspell?.participants.map((p) => p.id)).toContain(h1.id);
+    expect(attendus()).toContain(h1.id);
   });
 
   it('un Contre-sort lancé puis fixé lit le plafond et les bandes du catalogue de la partie', () => {
-    const { heroes: [h1, h2], E } = setup();
+    const { heroes: [h1], E } = setup();
     const livre = livreDe(banc.getState().catalogue);
     banc.recomposer(catalogueDeTest({
       ...livre,
@@ -101,33 +109,32 @@ describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N
     const chanteur = reluDans(banc.getState, h1);
     chanteur.characteristics.intelligence = 115;
     chanteur.characteristics['force-mentale'] = 115;
-    freeze(E, chanteur, { cast: true, roll: 12, target: 60, sl: 20, isCritical: false, isFumble: false });
-    expect(routeCounterspell(banc.getState, banc.setState)).toBe(true);
-    banc.getState().jetRegler('contreSort', 'declaration', 'solo', chanteur.id);
-    banc.getState().jetRegler('contreSort', 'declaration', 'passer', h2.id);
-    const resultat = () => banc.getState().pendingCounterspell!.participants.find((p) => p.id === chanteur.id)!.result!.counter;
-    banc.getState().jetLancer('contreSort', chanteur.id);
-    expect(resultat().target).toBeGreaterThan(99);
+    freeze(E, chanteur, { cast: true, roll: 50, target: 50, sl: 0, isCritical: false, isFumble: false });
+    openCastCascade(banc.getState, banc.setState, E);
+    banc.getState().jetValider('incantation');
+    for (const choix of ['solo', 'passer']) declarer(choix);
+    const resultat = () => {
+      const r = auCurseur().participants!.find((p) => p.id === chanteur.id)!.result!;
+      return 'success' in r ? r : null;
+    };
+    banc.getState().jetLancer('cascadeEnBande', chanteur.id);
+    expect(resultat()!.target).toBeGreaterThan(99);
 
-    banc.getState().jetImposerLeResultat('contreSort', 96, chanteur.id);
+    banc.getState().jetImposerLeResultat('cascadeEnBande', 96, chanteur.id);
     expect(resultat()).toMatchObject({ roll: 96, success: true });
-    expect(resultat().target).toBeGreaterThan(99);
+    expect(resultat()!.target).toBeGreaterThan(99);
   });
 
   it('« Puissance totale » (LDB 46 l.31) est DISSIPABLE : la fenêtre s’ouvre malgré un DR insuffisant', () => {
     const { heroes, E } = setup();
     freeze(E, heroes[0], { ...CRIT, cast: false, missile: false }, { missile: false, critChoice: 'puissance' });
-    expect(routeCounterspell(banc.getState, banc.setState)).toBe(true);
-    expect(banc.getState().pendingCounterspell!.participants.map((p) => p.id)).toContain(heroes[0].id);
+    expect(attendus()).toContain(heroes[0].id);
   });
 
   it('« Force inéluctable » (LDB 46 l.32) avec DR suffisant : AUCUNE fenêtre, aucun jet de Dissipation', () => {
     const { heroes, E } = setup();
     freeze(E, heroes[0], { ...CRIT, cast: true }, { missile: false, critChoice: 'ineluctable' });
-    expect(routeCounterspell(banc.getState, banc.setState)).toBe(false);
-    expect(banc.getState().pendingCounterspell).toBeNull();
-    expect(banc.getState().pendingCast!.result!.slPropre, 'aucun Contre-sort inline non plus').toBeUndefined();
-    expect(heroes[0].dispelledThisRound).toBeFalsy();
+    expect(attendus()).toEqual([]);
     // Le MÊME choix sans le DR (« si vous obtenez suffisamment de DR ») ne verrouille rien.
     const SORT: SpellLike = { label: 'Carreau', ecole: 'Sort', family: 'arcane', cn: 4, duration: null };
     freeze(E, heroes[0], { ...CRIT, cast: false }, { missile: false, critChoice: 'ineluctable' });
@@ -142,20 +149,16 @@ describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N
   it('« Incantation Critique » (LDB 46 l.30) reste dissipable : la fenêtre s’ouvre', () => {
     const { heroes, E } = setup();
     freeze(E, heroes[0], { ...CRIT, cast: true }, { critChoice: 'critique' });
-    expect(routeCounterspell(banc.getState, banc.setState)).toBe(true);
-    expect(banc.getState().pendingCounterspell).toBeTruthy();
+    expect(attendus()).toContain(heroes[0].id);
   });
 
-  it('MOMENT : lanceur SURFACÉ à Critique — rien au jet, la fenêtre suit le choix d’effet (jetValider@incantation)', () => {
+  it('MOMENT : lanceur SURFACÉ à Critique — le Contre-sort suit le choix d’effet (jetValider@incantation)', () => {
     banc.getState().ensemencerLeTirage(9);
     const { heroes, E } = setup();
     const [H] = heroes;
     freeze(H, E, { ...CRIT, cast: true }); // le héros manuel tient sa modale : le choix de Critique est DÛ
-    expect(routeCounterspell(banc.getState, banc.setState), 'la Dissipation attend le choix').toBe(false);
-    expect(banc.getState().pendingCounterspell).toBeNull();
-    expect(banc.getState().pendingCast!.counterspellRouted, 'le moment n’est pas consommé').toBeFalsy();
-    expect(banc.getState().pendingCast!.result!.slPropre, 'aucune Dissipation avant le choix').toBeUndefined();
-    expect(E.dispelledThisRound).toBeFalsy();
+    openCastCascade(banc.getState, banc.setState, H);
+    expect(attendus(), 'le Contre-sort attend le choix').toEqual([]);
     // AUCUN clic : « Appliquer » n'applique RIEN (LDB 46 l.28 — sans choix, l'effet retenu n'est aucun
     // des trois) ; la situation reste ouverte au lieu d'avancer sur un défaut lu en douce.
     banc.getState().jetValider('incantation');
@@ -164,8 +167,8 @@ describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N
     expect(E.dispelledThisRound, 'aucune Dissipation tant que le choix n’est pas écrit').toBeFalsy();
     banc.getState().jetRegler('incantation', 'effetCritique', 'puissance'); // choix tranché → dissipable (l.31)
     banc.getState().jetValider('incantation');
-    // Contre-lanceur ENNEMI sans siège MJ : pas de fenêtre, c'est le chant INLINE — mais il a bien
-    // lieu, et APRÈS le choix : le moment du Contre-sort suit la résolution du Critique.
+    // Contre-lanceur ENNEMI sans siège MJ : déclaré d'office, sa rangée née roulée, après le choix.
+    banc.getState().jetValider('cascade');
     expect(banc.getState().battle!.combatants.find((c) => c.id === E.id)!.dispelledThisRound,
       'la Dissipation s’est jouée une fois le choix d’effet tranché').toBe(true);
     expect(banc.getState().battle!.log.some((e) => e.entree.sorte === 'jet' && e.entree.contexte?.id === 'contreSort')).toBe(true);
@@ -181,27 +184,26 @@ describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N
     expect(ids).toContain(heroes[0].id);
   });
 
-  it('PLUSIEURS candidats : la fenêtre naît vierge, la PHASE 1 verrouille les dés, puis chaque déclaré chante', () => {
+  it('PLUSIEURS candidats d’un Sort d’IA : chacun déclare avant tout dé, seul le déclaré « Contrer seul » jette et engage son essai', () => {
     banc.getState().ensemencerLeTirage(9);
     const { heroes, E } = setup();
     const [h1, h2] = heroes;
-    castSpell(banc.getState, banc.setState, E, h1, 'carreau'); // lanceur IA : jet figé + aiguillage
-    const pcs = banc.getState().pendingCounterspell!;
-    expect(pcs.participants.map((p) => p.id)).toEqual(expect.arrayContaining([h1.id, h2.id]));
-    expect(pcs.participants.every((p) => !p.result), 'personne ne roule d’office').toBe(true);
-    const laisserPasser = () => FLOWS.contreSort.fermetures(banc.getState).annuler;
-    expect(laisserPasser(), 'phase 1 : « Laisser passer » attend les déclarations').toBe('declarationsDues');
+    castSpell(banc.getState, banc.setState, E, h1, 'carreau'); // lanceur IA : jet figé, « Valider » à la table
+    expect(attendus()).toEqual(expect.arrayContaining([h1.id, h2.id]));
+    banc.getState().jetValider('incantation');
     const cur = () => banc.getState().battle!.combatants;
-    // PHASE 1 (#1042/#1059) : la composition se règle AVANT les dés — un jet lancé ici ne part pas.
-    banc.getState().jetLancer('contreSort', h1.id);
-    expect(banc.getState().pendingCounterspell!.participants.every((p) => !p.result), 'aucun dé tant que la fenêtre n’a pas déclaré').toBe(true);
-    expect(cur().find((c) => c.id === h1.id)!.dispelledThisRound, 'le verrou de phase ne brûle rien').toBeFalsy();
-    banc.getState().jetRegler('contreSort', 'declaration', 'solo', h1.id);
-    banc.getState().jetRegler('contreSort', 'declaration', 'passer', h2.id);
-    banc.getState().jetLancer('contreSort', h1.id);
-    expect(laisserPasser(), 'phase 2 : le déclaré chante, « Laisser passer » se ferme').toBe('jetLance');
-    expect(cur().find((c) => c.id === h1.id)!.dispelledThisRound, 'l’essai du chanteur est consommé').toBe(true);
-    expect(cur().find((c) => c.id === h2.id)!.dispelledThisRound, 'celui qui a passé garde le sien').toBeFalsy();
+    const declarants: string[] = [];
+    for (const choix of ['solo', 'passer']) {
+      expect(auCurseur().kind, 'aucun dé tant que la composition n’est pas arrêtée').toBe('declaration-de-contre-sort');
+      declarants.push(auCurseur().actorId!);
+      declarer(choix);
+    }
+    expect(declarants.sort()).toEqual([h1.id, h2.id].sort());
+    const chanteur = cur().find((c) => c.id === declarants[0])!;
+    const passeur = cur().find((c) => c.id === declarants[1])!;
+    expect(auCurseur().participants!.map((p) => p.id), 'la bande ne porte que le déclaré').toEqual([chanteur.id]);
+    expect(chanteur.dispelledThisRound, 'l’essai du chanteur est engagé').toBe(true);
+    expect(passeur.dispelledThisRound, 'celui qui a passé garde le sien').toBeFalsy();
   });
 
   it('AGRÉGATION (#1040) : une rangée gagnante d’un AUTRE que le premier chanteur dissipe', () => {
@@ -253,49 +255,39 @@ describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N
     expect(ecrit, 'l’IA a ÉCRIT son choix au jet (plus de défaut lu en douce par les gardes)').toBeTruthy();
   });
 
-  /** Le geste « Fixer le dé » AVANT le jet, tel que le socle #939 le pose : jet naturel PUIS
-   *  substitution, encadrés en UN geste atomique (`withPreRollFixedDie`). */
-  const preArmer = (de: number) => withPreRollFixedDie(
-    banc.getState, banc.setState,
-    () => banc.getState().jetLancer('incantation'),
-    () => banc.getState().jetImposerLeResultat('incantation', de),
-  );
-
-  it('dé PRÉ-ARMÉ double (repro recette #1029) : aucune fenêtre avant le choix d’effet, puis fenêtre sur le VRAI résultat', () => {
+  it('dé FIXÉ double : aucun Contre-sort avant le choix d’effet, puis la bande s’oppose au VRAI résultat', () => {
     banc.getState().ensemencerLeTirage(4);
     const { heroes, E } = setup();
     const [H] = heroes;
     H.characteristics.intelligence = 99; // le dé 33 PASSE et fait un double (Critique) ; 99 serait un échec (LDB 12 l.25-28)
     castSpell(banc.getState, banc.setState, H, E, 'flechette');
-    preArmer(33);
+    banc.getState().jetLancer('incantation');
+    banc.getState().jetImposerLeResultat('incantation', 33);
     const pc = banc.getState().pendingCast!;
     expect(pc.result!.roll, 'le jet retenu est la valeur SAISIE, pas le naturel').toBe(33);
     expect(pc.result!.isCritical, 'un double saisi EST un Critique').toBe(true);
-    expect(banc.getState().pendingCounterspell, 'aucune Dissipation actée sur un résultat périmé').toBeNull();
-    expect(E.dispelledThisRound, 'aucun chant inline sur le jet naturel').toBeFalsy();
-    expect(pc.counterspellRouted, 'le moment reste DÛ : le choix d’effet décide de la dissipabilité').toBeFalsy();
-    // Choix tranché → l'aiguilleur s'exécute sur le résultat FINAL.
+    expect(attendus(), 'le choix d’effet décide de la dissipabilité').toEqual([]);
     banc.getState().jetRegler('incantation', 'effetCritique', 'puissance');
     banc.getState().jetValider('incantation');
-    expect(banc.getState().battle!.combatants.find((c) => c.id === E.id)!.dispelledThisRound,
-      'la Dissipation se joue une fois le Critique tranché').toBe(true);
+    expect(auCurseur().meta?.opposed?.aT.roll, 'la bande s’oppose au jet fixé').toBe(33);
+    expect(reluDans(banc.getState, E).dispelledThisRound).toBe(true);
   });
 
-  it('dé PRÉ-ARMÉ non-double : la Dissipation part AU jet, sur la valeur armée', () => {
+  it('dé FIXÉ non-double : la bande s’oppose à la valeur fixée', () => {
     banc.getState().ensemencerLeTirage(4);
     const { heroes, E } = setup();
     const [H] = heroes;
     H.characteristics.intelligence = 99;
     castSpell(banc.getState, banc.setState, H, E, 'flechette');
-    preArmer(23); // réussite, non-double
-    const pc = banc.getState().pendingCast!;
-    expect(pc.result!.roll).toBe(23);
-    expect(pc.result!.isCritical).toBe(false);
-    expect(pc.counterspellRouted, 'le moment du Contre-sort a bien eu lieu AU jet').toBe(true);
-    expect(E.dispelledThisRound, 'le contre-lanceur IA a chanté sur le résultat FINAL').toBe(true);
+    banc.getState().jetLancer('incantation');
+    banc.getState().jetImposerLeResultat('incantation', 23);
+    expect(banc.getState().pendingCast!.result).toMatchObject({ roll: 23, isCritical: false });
+    banc.getState().jetValider('incantation');
+    expect(auCurseur().meta?.opposed?.aT.roll).toBe(23);
+    expect(reluDans(banc.getState, E).dispelledThisRound).toBe(true);
   });
 
-  it('Résilience PRÉ-JET : même contrat atomique (aucune Dissipation sur le jet naturel)', () => {
+  it('Résilience : la bande s’oppose au résultat FORCÉ, jamais au jet naturel', () => {
     banc.getState().ensemencerLeTirage(4);
     const { heroes, E } = setup();
     const [H] = heroes;
@@ -305,9 +297,10 @@ describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N
     banc.getState().jetForcerLaReussite('incantation'); // avant le jet : le geste lance puis force (`auJetDu`)
     const pc = banc.getState().pendingCast!;
     expect(pc.forcee, 'la réussite est achetée par la Résilience').toBe(true);
-    // L'aiguillage a vu le résultat FINAL : soit il a routé (non-critique), soit il attend le choix
-    // d'effet (Critique) — jamais une Dissipation jouée sur le jet naturel intermédiaire.
-    expect(pc.result!.isCritical ? !pc.counterspellRouted : pc.counterspellRouted).toBe(true);
+    if (pc.result!.isCritical) banc.getState().jetRegler('incantation', 'effetCritique', 'puissance');
+    banc.getState().jetValider('incantation');
+    expect(auCurseur().meta?.opposed?.aT.roll).toBe(pc.result!.roll);
+    expect(reluDans(banc.getState, E).dispelledThisRound).toBe(true);
   });
 
   it('« Laisser passer » : aucun surfacé n’a tenté → le meilleur contre-lanceur IA de la fenêtre chante', () => {

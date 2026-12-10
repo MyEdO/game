@@ -799,8 +799,8 @@ export interface EtatDeJeu {
    *  d'une place longe la table, et la fouille/assise s'y déclenchait à mi-parcours, hors de l'abord). */
   pendingInteract: PendingInteract | null;
   pendingCast: PendingCast | null;
-  /** Contre-sort à PLUSIEURS (réaction au Sort figé dans `pendingCast`) : les contre-lanceurs
-   *  enrôlés par `routeCounterspell`, chacun son jet (flux multi `FLOWS.contreSort`). Null = pas de réaction. */
+  /** Contre-sort à PLUSIEURS (réaction au Sort figé dans `pendingCast`) : les contre-lanceurs, chacun son jet (flux
+   *  multi `FLOWS.contreSort`). Null = pas de réaction. */
   pendingCounterspell: PendingCounterspell | null;
   /** Test Étendu en cours (LDB 12 : DR cumulé vers une cible, ex. crochetage) : flux multi
    *  SÉQUENTIEL — un Round à la fois (`FLOWS.testEtendu`), cumul dans `jetValider('testEtendu')`. */

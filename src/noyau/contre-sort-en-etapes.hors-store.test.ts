@@ -12,7 +12,8 @@ import type { BatchParticipant, CascadeStep } from './pendings';
 import type { Combatant } from '../engine/types';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
-import { openCastCascade, pousserLeContreSort } from './combatFlow';
+import { castSpell, openCastCascade, pousserLeContreSort } from './combatFlow';
+import { entreesDuContreSort } from './combatDeTest.testkit';
 import { sortirDeLHote, rollBatchParticipant, stepOpposedFreeze } from './cascade';
 import { pushBand } from './rollSeam';
 import { battleRng, seedBattleRng } from './battleRng';
@@ -379,5 +380,105 @@ describe('#6586 — une option refusée ne se choisit pas', () => {
     g().jetRegler('cascade', 'choix', 'soutenu', courante().id);
     expect(courante().chosen, 'le choix refusé n’est pas posé').toBeUndefined();
     expect(g().refus?.texte).toBe(refus);
+  });
+});
+
+describe('#6586 — lanceur conduit par l’IA : la chaîne passe par le pilote de la séquence, le tour d’IA reprend', () => {
+  const POS: Record<string, { x: number; y: number }> = { lanceur: { x: 0, y: 0 }, e1: { x: 1, y: 1 }, berta: { x: 1, y: 1 }, cible: { x: 1, y: 0 }, h: { x: 6, y: 6 } };
+  /** Le combat de `combattants` (dans l'ordre du tour), au Tour du premier, sans Action consommée. */
+  function tourDe(combattants: Combatant[]): void {
+    const ids = combattants.map((c) => c.id);
+    const battle = { combatants: combattants, order: ids, baseOrder: ids, turn: 0, round: 1, action: null, selectedSpellId: null,
+      reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState;
+    banc.setState({ party: combattants.filter((c) => c.kind === 'heros'), battle, mode: 'battle', scene: testScene(), pendingCascade: null, pendingCast: null });
+  }
+  const pose = (c: Combatant, ou: keyof typeof POS, extra: Partial<Combatant> = {}): Combatant => Object.assign(c, { pos: POS[ou] }, extra);
+  /** Les étapes que la séquence a montrées, relevées à chaque écriture du slot. */
+  function releve(): { etapes: Set<string>; stop: () => void } {
+    const etapes = new Set<string>();
+    const stop = banc.subscribe((s) => { for (const st of s.pendingCascade?.participants ?? []) etapes.add(`${st.kind}:${st.actorId ?? ''}`); });
+    return { etapes, stop };
+  }
+  const lancerLeSort = (lanceurId: string, cibleId: string) => castSpell(g, banc.setState, combattant(lanceurId), combattant(cibleId), SORT.id);
+
+  it('a — lanceur ennemi, candidate tenue : déclaration puis rangée à l’humaine, l’hôte qui reprend est le moment partagé, puis le tour reprend', () => {
+    tourDe([pose(lanceur('e1', 'ennemi', 50, 20), 'lanceur'), pose(lanceur('berta', 'heros', 60, 60), 'berta'), pose(lanceur('cible', 'heros', 20, 0), 'cible'), pose(lanceur('h', 'heros', 20, 0), 'h')]);
+    seedBattleRng(4);
+    lancerLeSort('e1', 'cible');
+    expect(courante(), 'prémisse : l’incantation de l’IA est jetée, son « Valider » est à la table').toMatchObject({ jet: 'incantation', actorId: 'e1', groupOwner: true });
+    g().jetValider('incantation');
+    expect(courante(), 'la déclaration attend l’humaine').toMatchObject({ kind: 'declaration-de-contre-sort', actorId: 'berta' });
+    expect(g().battle!.acted, 'le tour de l’IA reste suspendu').toBe(false);
+    declarer('solo');
+    expect(courante().participants!.map((p) => [p.id, p.interactive, p.result]), 'sa rangée lui est surfacée').toEqual([['berta', true, null]]);
+    g().jetLancer('cascadeEnBande', 'berta');
+    g().jetValider('cascade');
+    expect(courante(), 'l’hôte qui reprend, même spécification que l’hôte qui a cédé').toMatchObject({ jet: 'incantation', actorId: 'e1', groupOwner: true });
+    expect(courante().committed).toBeFalsy();
+    g().jetValider('incantation');
+    expect([g().pendingCast, g().pendingCascade]).toEqual([null, null]);
+    expect(g().battle!.acted, 'le tour de l’IA reprend : son Action est consommée').toBe(true);
+    banc.avancer(5000);
+    expect(g().battle!.order[g().battle!.turn], 'la main passe au combattant suivant').toBe('berta');
+  });
+
+  it('a — lanceur héros conduit par l’IA, candidat tenu par le siège MJ : sa déclaration et sa rangée attendent, l’hôte qui reprend se joue d’office', () => {
+    tourDe([pose(lanceur('lanceur', 'heros', 50, 20), 'lanceur', { aiControlled: true }), pose(lanceur('e1', 'ennemi', 60, 60), 'e1'), pose(lanceur('cible', 'ennemi', 20, 0), 'cible')]);
+    banc.setState({ net: { ...g().net, gmSeat: 0 } });
+    seedBattleRng(4);
+    lancerLeSort('lanceur', 'cible');
+    expect(courante(), 'l’hôte joué d’office a cédé : la déclaration du MJ attend').toMatchObject({ kind: 'declaration-de-contre-sort', actorId: 'e1' });
+    expect(genres()[0]).toBe('incantation');
+    expect(g().pendingCascade!.participants[0].committed).toBe(true);
+    declarer('solo');
+    expect(courante().participants!.map((p) => [p.id, p.interactive, p.result])).toEqual([['e1', true, null]]);
+    g().jetLancer('cascadeEnBande', 'e1');
+    g().jetValider('cascade');
+    expect([g().pendingCast, g().pendingCascade], 'l’hôte qui reprend s’est joué d’office').toEqual([null, null]);
+    expect(derniereEntree()).toMatchObject({ kind: 'sort' });
+    expect(g().battle!.acted, 'le tour de l’IA reprend').toBe(true);
+    banc.avancer(5000);
+    expect(g().battle!.order[g().battle!.turn]).toBe('e1');
+  });
+
+  it('b — lanceur héros conduit par l’IA, seuls candidats sans siège : toute la chaîne se joue d’office et le tour reprend', () => {
+    tourDe([pose(lanceur('lanceur', 'heros', 50, 20), 'lanceur', { aiControlled: true }), pose(lanceur('h', 'heros', 20, 0), 'h'), pose(lanceur('e1', 'ennemi', 60, 60), 'e1'), pose(lanceur('cible', 'ennemi', 20, 0), 'cible')]);
+    const vu = releve();
+    seedBattleRng(4);
+    try { lancerLeSort('lanceur', 'cible'); } finally { vu.stop(); }
+    expect([...vu.etapes], 'cession, bande des témoins, hôte qui reprend : aucune déclaration').toEqual(['incantation:lanceur', 'contre-sort:e1']);
+    expect([g().pendingCast, g().pendingCascade]).toEqual([null, null]);
+    expect(entreesDuContreSort(g, 'lanceur').map((e) => e.actorId), 'le témoin a contré').toEqual(['e1']);
+    expect(combattant('e1').dispelledThisRound).toBe(true);
+    expect(g().battle!.acted, 'le tour de l’IA reprend').toBe(true);
+    banc.avancer(5000);
+    expect(g().battle!.order[g().battle!.turn], 'la main passe au héros suivant').toBe('h');
+  });
+
+  it('c — Auto-combat : la candidate prend « Contrer seul », sa rangée naît témoin, la chaîne va au bout', () => {
+    tourDe([pose(lanceur('e1', 'ennemi', 50, 20), 'lanceur'), pose(lanceur('berta', 'heros', 60, 60), 'berta'), pose(lanceur('cible', 'heros', 20, 0), 'cible')]);
+    setCadence('auto');
+    const choix: (string | undefined)[] = [];
+    const rangees: [string, boolean | undefined][] = [];
+    const stop = banc.subscribe((s) => {
+      for (const st of s.pendingCascade?.participants ?? []) {
+        if (st.kind === 'declaration-de-contre-sort' && st.chosen && !choix.length) choix.push(st.chosen);
+        if (st.kind === 'contre-sort' && !rangees.length) rangees.push(...st.participants!.map((p): [string, boolean | undefined] => [p.id, p.interactive]));
+      }
+    });
+    try {
+      seedBattleRng(4);
+      lancerLeSort('e1', 'cible');
+      tickCombatAuto(g, banc.setState);
+      banc.jusquA((s) => !s.pendingCast && !s.pendingCascade);
+    } finally {
+      stop();
+      resetCadence();
+    }
+    expect(choix, 'la déclaration prend son défaut').toEqual(['solo']);
+    expect(rangees, 'Auto-combat : la rangée est un témoin né roulé').toEqual([['berta', false]]);
+    expect([g().pendingCast, g().pendingCascade]).toEqual([null, null]);
+    expect(entreesDuContreSort(g, 'e1').map((e) => e.actorId)).toEqual(['berta']);
+    expect(g().battle!.acted, 'le tour de l’IA reprend').toBe(true);
   });
 });

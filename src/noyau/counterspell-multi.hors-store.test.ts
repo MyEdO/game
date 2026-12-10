@@ -198,19 +198,4 @@ describe('Contre-sort à plusieurs candidats — N tenteurs (flux multi)', () =>
     expect(parLaisser.chanteurs, 'l’IA chante dans les deux cas').toEqual(['IA']);
     expect(parAppliquer, 'deux boutons, même état → même issue').toEqual(parLaisser);
   });
-
-  it('« Laisser passer » après déclaration (aucun Contre-sort chanté) → le Sort se résout tel quel', () => {
-    banc.getState().ensemencerLeTirage(3);
-    const { heroes, E } = setup();
-    const [h1] = heroes;
-    enemyCast(E, h1);
-    openCounter([h1.id]);
-    // PHASE 1 (#1042/#1059) : la porte de sortie s'ouvre une fois la composition arrêtée — ici le seul
-    // candidat déclare qu'il contrera, puis renonce sans jeter.
-    banc.getState().jetRegler('contreSort', 'declaration', 'solo', h1.id);
-    banc.getState().jetAnnuler('contreSort'); // personne ne contre
-    expect(banc.getState().pendingCounterspell).toBeNull();
-    expect(banc.getState().pendingCast).toBeNull();
-    expect(entreesDuContreSort(banc.getState, E.id), 'le jet ennemi n’a pas été opposé').toEqual([]);
-  });
 });

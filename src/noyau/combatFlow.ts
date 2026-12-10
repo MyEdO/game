@@ -6209,7 +6209,7 @@ export function isDispellableCast(pc: PendingCast, spell: SpellLike, cat: Catalo
 }
 
 /** Les candidats au Contre-sort de l'incantation figée de `pc`, vide quand aucun n'est dû : en combat, le jet posé, le
- *  moment pas encore passé (`counterspellRouted`), l'effet d'une Incantation Critique choisi (hors Prière, LDB 46
+ *  moment du Contre-sort à venir (`counterspellRouted` absent), l'effet d'une Incantation Critique choisi (hors Prière, LDB 46
  *  l.28-32), le Sort dissipable (`isDispellableCast`) et au moins un candidat (`counterspellCandidates`, ancré au lanceur
  *  tant que la ZdE n'est pas posée). Lu par la cession de l'hôte (`jetValider('incantation')`) et le masquage du jet figé
  *  (`JET_FIGE.incantation`). LDB 46 l.156 */
