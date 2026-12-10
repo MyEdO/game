@@ -243,7 +243,7 @@ describe('Test opposé à jet figé en coop : masqué chez l’invité avant sa 
     get().jetValider('cascade');
     const seq = get().pendingCascade!;
     expect(seq.participants[seq.cursor].jet, 'l’hôte qui reprend l’incantation tient le curseur').toBe('incantation');
-    expect(fermetureDuReglage(get, 'incantation', 'effetCritique'), 'décision #6586 du 2026-12-10').toBe('jetFige');
+    expect(fermetureDuReglage(get, 'incantation', 'effetCritique'), 'jet figé (`RollFlowSpec.jetFige`) : le Critique est tranché avant la cession (`choixCritiqueDu`)').toBe('jetFige');
     get().jetRegler('incantation', 'effetCritique', 'critique');
     expect(get().pendingCast!.critChoice, 'l’effet reste celui d’avant le Contre-sort').toBe('puissance');
   });

@@ -8,6 +8,7 @@ import { crewRoleValue } from './crewMorale';
 import { findCrewRoleById } from '../data';
 import { propulsionDuNavire } from './shipBuild';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
 
 /** Compétence de Navigation d'une Cogue (`propulsionDuNavire`, MDG 13 l.18-19). */
 const NAVIGATION = propulsionDuNavire('cogue', undefined, 'maritime')!.competence;
@@ -51,12 +52,16 @@ describe('peutTenter — l\'élection du meneur et le Soutien', () => {
 describe('option `tenter` du Test de groupe : qui mène ou jette seul, sans toucher au Soutien', () => {
   it('le porteur du Trait Lanceur de Sorts et l’héritier d’une Compétence de Base tentent Langue (Magick) sans la soutenir ; l’Inconscient reste exclu (LDB 85 l.205-207 ; LDB 12 l.195 ; LDB 16 l.113)', () => {
     // https://github.com/MyEdO/game/issues/6586#issuecomment-7600244717
+    const LANCEUR_DE_SORTS = 'lanceur-de-sorts-de-test';
+    const cat = catalogueAvec({ 'traits.json': [{
+      id: LANCEUR_DE_SORTS, type: 'traits', label: 'Lanceur de Sorts de test', source: { book: 'livre-de-base', page: 340 }, capabilities: { spellcaster: true },
+    }] });
     const langueMagick = incantationArcane().skill;
     const meneur = { ...hero('meneur', 50), skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 }] } as Combatant;
-    const trait = { ...hero('trait', 40), traits: [{ id: 'lanceur-de-sorts' }] } as Combatant;
+    const trait = { ...hero('trait', 40), traits: [{ id: LANCEUR_DE_SORTS }] } as Combatant;
     const effet = { ...hero('effet', 40), activeEffects: [{ label: 'effet', bonus: 0, duration: { scale: 'permanent' }, competenceDeBase: 'langue' }] } as Combatant;
-    const ko = { ...hero('ko', 70, { inconscient: true }), traits: [{ id: 'lanceur-de-sorts' }] } as Combatant;
-    const g = candidatsDuGroupe([meneur, trait, effet, ko], { skill: langueMagick, characteristic: 'intelligence' }, { tenter: (c) => knowsCastingSkill(c, langueMagick) });
+    const ko = { ...hero('ko', 70, { inconscient: true }), traits: [{ id: LANCEUR_DE_SORTS }] } as Combatant;
+    const g = candidatsDuGroupe([meneur, trait, effet, ko], { skill: langueMagick, characteristic: 'intelligence' }, { tenter: (c) => knowsCastingSkill(c, langueMagick, cat) });
     expect(g?.candidats.map((c) => [c.actor.id, c.eligibles.map((a) => a.id)])).toEqual([['meneur', []], ['trait', ['meneur']], ['effet', ['meneur']]]);
   });
 });

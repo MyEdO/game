@@ -108,6 +108,6 @@ export function offreDeLIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, regla
     jetsDeTable: () => !!jet?.cast && (pc.overcast?.duration ?? 0) > 0 && spellHasOvercastTableRoll(ops),
   } satisfies Record<ReglageOffertDeLIncantation, () => boolean>;
   const fermeture = ici(offert[reglage]());
-  // L'effet du Critique se fige avec le jet (`RollFlowSpec.jetFige`). Décision #6586 du 2026-12-10
+  // `RollFlowSpec.jetFige` ; la clôture `choixCritiqueDu` précède la cession au Contre-sort (`contreSortAttendu`)
   return reglage === 'effetCritique' && fermeture !== 'nonOffert' && pc.counterspellRouted ? 'jetFige' : fermeture;
 }

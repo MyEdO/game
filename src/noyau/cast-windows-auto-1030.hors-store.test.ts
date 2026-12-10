@@ -139,8 +139,8 @@ describe('#1030 — Contre-sort : politique d’auto-résolution de la cadence A
 
 /**
  * MÊME CLASSE, MÊME PATRON — l'opposition de cible (`SpellSpec.opposed`) s'ouvre DANS la même étape
- * `cast`, APRÈS le Contre-sort (`resolveCastChain` : la Dissipation d'abord, `jetValider('incantation')` s'abstient
- * sous fenêtre ouverte) — POUR UNE MÊME INCANTATION, les deux ne sont jamais dues ensemble. Son
+ * `cast`, APRÈS le Contre-sort (joué à la cession de l'hôte, puis `jetValider('incantation')`, puis
+ * `jetValider('opposition')`, `cast-chain-order.hors-store.test.ts`) — POUR UNE MÊME INCANTATION, les deux ne sont jamais dues ensemble. Son
  * blocage était PIRE qu'une attente —
  * `jetValider('opposition')` refusant d'agréger, le drive repassait par `jetValider('incantation')`, qui RÉOUVRAIT la
  * fenêtre (`openCastOppositionStep`) et jetait les jets déjà faits.

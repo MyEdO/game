@@ -14,6 +14,7 @@ import type { DispellableSpell } from '../engine/dispel';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -146,7 +147,10 @@ describe('C6 — Dissipation permanente, un Test de groupe (LDB 46 l.158-162)', 
 
   it('le porteur du seul Trait Lanceur de Sorts dissipe, sur sa seule Intelligence (LDB 46 l.160 ; LDB 85 l.205-207)', () => {
     // https://github.com/MyEdO/game/issues/6586#issuecomment-7600244717
-    const battle = { combatants: [mk('A', 40, { skills: [], traits: [{ id: 'lanceur-de-sorts' }] }), maudit(2)], order: ['A', 'cible'], turn: 0, round: 1, acted: false, over: false, log: [] } as unknown as BattleState;
+    banc = ouvrirLeBanc({ catalogue: catalogueAvec({ 'traits.json': [{
+      id: 'lanceur-de-sorts-de-test', type: 'traits', label: 'Lanceur de Sorts de test', source: { book: 'livre-de-base', page: 340 }, capabilities: { spellcaster: true },
+    }] }) });
+    const battle = { combatants: [mk('A', 40, { skills: [], traits: [{ id: 'lanceur-de-sorts-de-test' }] }), maudit(2)], order: ['A', 'cible'], turn: 0, round: 1, acted: false, over: false, log: [] } as unknown as BattleState;
     banc.setState({ battle });
     const offres = ACTION_CANDIDATES['sorts-dissipables']({ active: vivant('A'), battle: banc.getState().battle!, state: banc.getState() } as never) as DispellableSpell[];
     expect(offres.map((d) => d.spellId)).toEqual(['malefice']);
