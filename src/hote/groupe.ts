@@ -20,7 +20,7 @@ import {
 } from '../noyau/index';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { jsonCanonique } from '../lib/jsonCanonique.mjs';
+import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { avecCout, bouton, jauge, ligne, puce, type Bouton, type Entite, type Ligne, type Portrait, type Puce } from './elements';
 import type { ContenuDUnJeu } from './contenu';
 import type { RosterMontre } from './roster';
@@ -136,8 +136,8 @@ export function zonesDeLaPartie(
 }
 
 /** Le bouton des zones `groupe.roster` et `groupe.import` de `z` qui joue le geste du roster `roster`, égal en
- *  profondeur (`jsonCanonique`) ; `undefined` quand l'écran n'en offre aucun. */
+ *  profondeur (`memeJsonCanonique`) ; `undefined` quand l'écran n'en offre aucun. */
 export function boutonDuRoster(z: Pick<ZonesDeLaPartie, 'groupe.roster' | 'groupe.import'>, roster: unknown): Bouton | undefined {
-  const cle = jsonCanonique({ roster });
-  return [...z['groupe.import'], ...z['groupe.roster'].flatMap((e) => e.elements.filter((x): x is Bouton => x.type === 'bouton'))].find((b) => jsonCanonique(b.jeu) === cle);
+  const joue = { roster };
+  return [...z['groupe.import'], ...z['groupe.roster'].flatMap((e) => e.elements.filter((x): x is Bouton => x.type === 'bouton'))].find((b) => memeJsonCanonique(b.jeu, joue));
 }

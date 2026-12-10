@@ -6,7 +6,7 @@
 import { siegesDeLaTable, siegesOfferts, type TableDesSieges } from '../noyau/index';
 import { t } from '../i18n';
 import { estObjet } from '../lib/objet.mjs';
-import { jsonCanonique } from '../lib/jsonCanonique.mjs';
+import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { ligne, type Appel, type Bouton, type Choix, type Formulaire, type Jeu, type Ligne, type Saisie } from './elements';
 import { ErreurDeGeste } from './partie';
 
@@ -108,8 +108,7 @@ export function lireUnGesteDuSalon(zones: ZonesDuSalon, entree: unknown): GesteD
     return formulaire.verbe === 'rejoindre' ? { sorte: 'rejoindre', code: args[0], nom: args[1] } : { sorte: 'heberger', nom: args[0] };
   }
   const boutons = [...zones['salon.gestes'], ...zones['salon.sieges'].flatMap((c) => c.valeurs)].filter((g): g is Bouton => g.type === 'bouton');
-  const cle = jsonCanonique(entree);
-  const jeu: Jeu | undefined = boutons.find((b) => jsonCanonique(b.jeu) === cle)?.jeu;
+  const jeu: Jeu | undefined = boutons.find((b) => memeJsonCanonique(b.jeu, entree))?.jeu;
   if (jeu === undefined) return refuser('validation', `geste non offert : ${JSON.stringify(entree)}`);
   if ('salon' in jeu && jeu.salon === 'quitter') return { sorte: 'quitter' };
   if ('type' in jeu) return { sorte: 'siege', intention: jeu };

@@ -36,7 +36,7 @@ import { isEditableCategory } from '../data/schemas/catalogue/atelier';
 import { enregistrerEntree, supprimerEntree, type Enregistrement } from '../data/atelierDuCodex';
 import { remplacerLaBibliotheque } from './catalogue';
 import { t } from '../i18n';
-import { jsonCanonique } from '../lib/jsonCanonique.mjs';
+import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { estObjet } from '../lib/objet.mjs';
 import { bouton, choix, ligne, puce, SANS_BORNE, type Appel, type Bouton, type Choix, type Entite, type Formulaire, type Ligne, type Puce } from './elements';
 import { ErreurDeGeste, valider } from './partie';
@@ -252,7 +252,7 @@ export function gesteDuCompendium(z: ZonesDuCompendium, s: SessionDuCompendium, 
   }
   const fixes = (f: Formulaire) => f.champs.flatMap((c) => (c.type === 'fixe' ? [c.valeur] : []));
   const offert = [...z['compendium.recherche'], ...z['compendium.atelier']].find((e): e is Formulaire =>
-    e.type === 'formulaire' && e.verbe === jeuJoue.type && args.length - fixes(e).length <= 1 && jsonCanonique(fixes(e)) === jsonCanonique(args.slice(0, fixes(e).length)));
+    e.type === 'formulaire' && e.verbe === jeuJoue.type && args.length - fixes(e).length <= 1 && memeJsonCanonique(fixes(e), args.slice(0, fixes(e).length)));
   const texte = offert ? args[fixes(offert).length] : undefined;
   if (!offert || (texte !== undefined && typeof texte !== 'string')) return undefined;
   const valeur = (texte as string | undefined) ?? '';
@@ -262,9 +262,9 @@ export function gesteDuCompendium(z: ZonesDuCompendium, s: SessionDuCompendium, 
 
 /** Le bouton des zones `z` qui joue `{ compendium: geste }`, celui qui l'offre sans refus d'abord ; `undefined` sans lui. */
 export function boutonDuCompendium(z: ZonesDuCompendium, geste: unknown): Bouton | undefined {
-  const cle = jsonCanonique({ compendium: geste });
+  const joue = { compendium: geste };
   const boutons = Object.values(z).flat().flatMap((e: Ligne | Bouton | Choix | Formulaire | Entite) => (e.type === 'bouton' ? [e] : e.type === 'choix' || e.type === 'liste' ? e.valeurs : e.type === 'entite' ? e.elements.filter((x): x is Bouton => x.type === 'bouton') : []));
-  const jouant = boutons.filter((b) => jsonCanonique(b.jeu) === cle);
+  const jouant = boutons.filter((b) => memeJsonCanonique(b.jeu, joue));
   return jouant.find((b) => !b.refus) ?? jouant[0];
 }
 
