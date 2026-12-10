@@ -23,11 +23,11 @@ import { campagneDuJeu, paquetDisqueDuJeu, paquetDuJeu } from '../../../src/noya
 import { groupeVitrineDeScenario } from '../../../src/scenes/test-scenarios/_heros';
 import { creditBourse, partyMoneyTotal } from '../../../src/noyau/bourseFlow';
 import { toBrass } from '../../../src/noyau/index';
-import { t } from '../../../src/i18n';
 import { billetApresDepart, offreDePassage } from '../../../src/noyau/billetFlow';
 import { cleDeBillet, parseProject, ProjetRefuse, type ProjectDoc } from '../../../src/noyau/worldMap';
 import { pnjAuPreset } from '../../../src/noyau/monde/sceneNpc';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';
+import { etapeDuGenre } from '../../../src/noyau/cargaison.testkit';
 import { presetDuNarratif } from '../../../src/noyau/monde/resolveursDuNarratif';
 import { poserLeGroupe } from '../../../src/noyau/marcheDuGroupe';
 import { lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
@@ -88,15 +88,26 @@ function tarifDuBillet(): TarifDePassage {
   return offre.tarif;
 }
 
+/** L'étape de Marchandage du billet que la cascade tient ouverte. */
+const etapeDuMarchandage = () => etapeDuGenre(get, 'marchand-marchandage');
+
+/** Ouvre le Marchandage du billet, Gunnar et Hultz tombant au d100 `vendeur` ; rend son étape. */
+function ouvrirLeMarchandage(vendeur: number) {
+  imposerLesD100(vendeur);
+  get().marchanderLeBillet(T1, 'diligence');
+  vi.restoreAllMocks();
+  const etape = etapeDuMarchandage()!;
+  expect(etape.meta).toMatchObject({ routeId: T1, vehicule: 'diligence', depuis: 'la-diligence' });
+  return etape;
+}
+
 /** « Marchander » le billet puis « Conclure » : le joueur jette `joueur`, Gunnar et Hultz `vendeur`. */
 function marchander(joueur: (cible: number) => number, vendeur: number): BargainOutcome {
-  get().marchanderLeBillet(T1, 'diligence');
-  const pb = get().pendingBargain!;
-  expect(pb.contrepartie).toEqual({ kind: 'billet', routeId: T1, vehicule: 'diligence', depuis: 'la-diligence', titre: t('out.bargainTitreBillet') });
-  imposerLesD100(joueur(pb.playerSkill), vendeur);
-  get().jetLancer('marchandage');
+  const etape = ouvrirLeMarchandage(vendeur);
+  imposerLesD100(joueur(etape.target!));
+  get().jetLancer('cascade', etape.id);
   vi.restoreAllMocks();
-  get().jetValider('marchandage');
+  get().jetValider('cascade');
   return get().marchandagesDeBillet[cleDeBillet(T1, 'diligence', 'la-diligence')];
 }
 /** Victoire nette de 1 à 5 DR : le joueur réussit d'un Degré (cible − 10), le vendeur fait 27 sur 27 (DR 0). */
@@ -171,18 +182,19 @@ describe('(c) un seul Test de Marchandage par billet', () => {
   it('le vendeur est Gunnar et Hultz, au Marchandage de leur fiche ; après conclusion, le billet ne se remarchande plus', () => {
     aBord();
     const gunnar = pnjAuPreset('edo-gunnar-et-hultz', 'probe', presetPnjById)!;
-    get().marchanderLeBillet(T1, 'diligence');
-    const pb = get().pendingBargain!;
-    expect(pb.opposant.label).toBe('Gunnar et Hultz');
-    expect(pb.opposant.valeur).toBe(skillBaseValue(gunnar, { skill: { id: 'marchandage' } }));
-    expect(pb.opposant.valeur).toBe(27); // Sociabilité 27, sans Augmentation en Marchandage
+    const etape = ouvrirLeMarchandage(1);
+    const vendeur = etape.meta?.opposed;
+    expect(vendeur?.attackerName).toBe('Gunnar et Hultz');
+    expect(vendeur?.aT.base).toBe(skillBaseValue(gunnar, { skill: { id: 'marchandage' } }));
+    expect(vendeur?.aT.base).toBe(27); // Sociabilité 27, sans Augmentation en Marchandage
+    imposerLesD100(99);
+    get().jetLancer('cascade', etape.id);
     vi.restoreAllMocks();
-    get().jetAnnuler('marchandage');
-    marchander(() => 99, 1);
-    expect(get().pendingBargain).toBeNull();
+    get().jetValider('cascade');
+    expect(etapeDuMarchandage()).toBeUndefined();
     expect(get().marchandagesDeBillet[cleDeBillet(T1, 'diligence', 'la-diligence')]?.won).toBe(false);
     get().marchanderLeBillet(T1, 'diligence');
-    expect(get().pendingBargain, 'le billet est déjà marchandé').toBeNull();
+    expect(etapeDuMarchandage(), 'le billet est déjà marchandé').toBeUndefined();
   });
 
   it('gagné d’au moins 6 DR : 4 × 2/- débités au départ', () => {

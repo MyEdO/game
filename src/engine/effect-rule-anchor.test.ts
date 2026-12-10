@@ -144,7 +144,7 @@ const BASELINE: string[] = [
   'engine/shipCritical.ts | extra.ops | { rng, idNeuf, auteurId: auteur, catalogue: cat }', // ops d'un critique de navire supplémentaire
   'noyau/combatEffects.ts | e.ops | { idNeuf: etat.forgerUnId, rng: battleRng(), auteurId: null, catalogue: etat.catalogue, resolveTrapping, }', // ops d'un Souffle de zone (effet de scène)
   'noyau/combatFlow.ts | ops | { ...contexte, auteurId: auteur }', // ops d'une Blessure critique en combat (`appliquerLesOpsDuCritique` : application et prévision)
-  'noyau/seaVoyageFlow.ts | p.scaldOps | { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, now: get().gameTime, catalogue: get().catalogue }', // brûlure de vapeur (scaldOps) d'une pièce de machine
+  'noyau/seaVoyageFlow.ts | step.meta?.opsEchec ?? [] | { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, now: get().gameTime, catalogue: get().catalogue }', // ébouillantage d'une Fuite de vapeur (ops d'échec de l'étape)
   'noyau/travelFlow.ts | r.entry.occupantOps | { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue }', // ops subies par les occupants d'un Problème de véhicule
   'noyau/travelPostes.ts | [op] | { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue }', // Exténué du Test de résistance de traversée (État : ancré par son condId)
 ];

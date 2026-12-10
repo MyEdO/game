@@ -6,7 +6,7 @@
  */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
-import { ref, refs } from './ref';
+import { ref, refs, specDe } from './ref';
 import { contourSchema } from './decor';
 import { tenantDeFactionSchema } from './faction';
 import { idDeRegionSchema } from './lieu';
@@ -25,6 +25,7 @@ const provenancesExigees = exigerLesProvenances([
   ['decalageMeteo', 'provenanceDuDecalage', 'du décalage de météo'],
   ['milieux', 'provenanceDesMilieux', 'des milieux de la région'],
   ['profilDeVoyage', 'provenanceDuProfilDeVoyage', 'du profil de voyage de la région'],
+  ['savoir', 'provenanceDuSavoir', 'du Savoir de la région'],
 ]);
 
 /** `Region` — un nœud de la carte au-dessus des lieux, imbriqué par `parent` (province, domaine, fief). EDOC 05 l.23,
@@ -47,6 +48,9 @@ export const regionSchema = structureDuDomaine(nommerChamps(z.strictObject({
   /** EDOC 08 l.25 ; Lustria 83 l.15 ; MyEdO/game#6498 */
   profilDeVoyage: ref('profilDeVoyage').optional(),
   provenanceDuProfilDeVoyage: provenanceDeValeurSchema.optional(),
+  /** La spécialisation de Savoir en rapport avec la région, comme Savoir (Reikland). EDOC 08 l.27 */
+  savoir: specDe('skill', 'savoir').optional(),
+  provenanceDuSavoir: provenanceDeValeurSchema.optional(),
   /** La zone de la région sur la carte, tracée par l'auteur ; sans elle, la zone de ses lieux. */
   contour: contourSchema.optional(),
-}).superRefine(provenancesExigees), { id: { label: 'identifiant', texte: { regime: 'technique' } }, label: { label: 'libellé', texte: { regime: 'designation' } }, parent: { label: 'région parente', texte: { regime: 'technique' } }, tenant: { label: 'tenant' }, presences: { label: 'factions présentes', texte: { regime: 'technique' } }, decalageMeteo: { label: 'décalage de météo' }, provenanceDuDecalage: { label: 'provenance du décalage' }, merChaude: { label: 'mer chaude' }, nouveauMonde: { label: 'Nouveau Monde' }, milieux: { label: 'milieux' }, provenanceDesMilieux: { label: 'provenance des milieux' }, profilDeVoyage: { label: 'profil de voyage' }, provenanceDuProfilDeVoyage: { label: 'provenance du profil de voyage' }, contour: { label: 'contour' } }), DE_LA_CARTE);
+}).superRefine(provenancesExigees), { id: { label: 'identifiant', texte: { regime: 'technique' } }, label: { label: 'libellé', texte: { regime: 'designation' } }, parent: { label: 'région parente', texte: { regime: 'technique' } }, tenant: { label: 'tenant' }, presences: { label: 'factions présentes', texte: { regime: 'technique' } }, decalageMeteo: { label: 'décalage de météo' }, provenanceDuDecalage: { label: 'provenance du décalage' }, merChaude: { label: 'mer chaude' }, nouveauMonde: { label: 'Nouveau Monde' }, milieux: { label: 'milieux' }, provenanceDesMilieux: { label: 'provenance des milieux' }, profilDeVoyage: { label: 'profil de voyage' }, provenanceDuProfilDeVoyage: { label: 'provenance du profil de voyage' }, savoir: { label: 'Savoir de la région' }, provenanceDuSavoir: { label: 'provenance du Savoir' }, contour: { label: 'contour' } }), DE_LA_CARTE);

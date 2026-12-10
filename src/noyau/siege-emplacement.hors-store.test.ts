@@ -16,6 +16,7 @@ import type { Scene } from './monde/scene';
 import { initialNet } from './etat'; // `resolveAttack` lit `net` (surfaçage de la défense, #989) — l'état forgé le porte
 import { desDuTest } from '../engine/dice.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { etapeDuGenre } from './cargaison.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -179,7 +180,7 @@ describe('(C) Sous-effectif — la pénalité d’Arme d’équipe s’applique 
 
 // (D) RECHARGE — le chef d'une pièce AU SOL la recharge à SON Tour, de son Action, comme une arme portée (LDB 62 l.335 ;
 //     LDB 13 l.106, arbitrage #3595 du 2026-11-07), soutenu par un servant adjacent (MDG 12 l.462).
-describe('(D) Recharge — Test étendu du chef rechargeant l’emplacement au sol (rechargerLArme/jetValider@rechargement)', () => {
+describe('(D) Recharge — Test étendu du chef rechargeant l’emplacement au sol (rechargerLArme, étape `recharge`)', () => {
   const setup = (order = ['chef', 'emplacement', 's1']) => {
     const poste = hydratePoste({ engin: { id: 'baliste' }, crewIds: [], loaded: false, reloadProgress: 2 }, idsDeTest('it'));
     const { item } = poste;
@@ -193,27 +194,27 @@ describe('(D) Recharge — Test étendu du chef rechargeant l’emplacement au s
     serveAtPoste(s1, poste, all); // renfort
     banc.setState({
       battle: { combatants: all, order, turn: 0, round: 1, acted: false, log: [], crewActed: {} } as never,
-      party: [chef], facing: {}, pendingReload: null, scene: null as never,
+      party: [chef], facing: {}, scene: null as never,
     });
     return { item, poste };
   };
 
-  it('ouvre la modale de recharge sur le CHEF, cible = Recharge (effectif complet → pas de ×2), Soutien du renfort', () => {
+  it('ouvre l’étape de recharge sur le CHEF, cible = Recharge (effectif complet → pas de ×2), Soutien du renfort retenu', () => {
     const { item } = setup();
     banc.getState().rechargerLArme(item.uid);
-    const pr = banc.getState().pendingReload!;
-    expect(pr.actorId).toBe('chef');
-    expect(pr.reload).toBe(3); // Recharge 3, équipage complet (chef + s1 ≥ Indice 2) → pas doublée
-    expect(pr.progressBefore).toBe(2);
-    expect(pr.soutien?.ids).toEqual(['s1']); // MDG 12 l.462
+    const e = etapeDuGenre(banc.getState, 'recharge')!;
+    expect(e.actorId).toBe('chef');
+    expect(e.meta?.indice).toBe(3); // Recharge 3, équipage complet (chef + s1 ≥ Indice 2) → pas doublée
+    banc.getState().jetRegler('cascade', 'participants', ['chef', 's1'], e.id);
+    expect(etapeDuGenre(banc.getState, 'recharge')!.support?.ids).toEqual(['s1']); // MDG 12 l.462
   });
 
   it('réussite suffisante → la PIÈCE est rechargée, et l’Action du chef est prise (LDB 13 l.106, arbitrage #3595)', () => {
     seedBattleRng(1); // CT 80 → réussite, DR ≥ 1 → 2 + DR ≥ 3 → rechargée
     const { item, poste } = setup();
     banc.getState().rechargerLArme(item.uid);
-    banc.getState().jetLancer('rechargement');
-    banc.getState().jetValider('rechargement');
+    banc.getState().jetLancer('cascade');
+    banc.getState().jetValider('cascade');
     expect(poste.loaded).toBe(true);
     expect(poste.reloadProgress).toBe(0);
     expect(banc.getState().battle!.acted).toBe(true);
@@ -222,7 +223,7 @@ describe('(D) Recharge — Test étendu du chef rechargeant l’emplacement au s
   it('au Tour de l’emplacement, son chef qui a un Tour propre ne recharge pas : il le fera au sien', () => {
     const { item } = setup(['emplacement', 'chef', 's1']);
     banc.getState().rechargerLArme(item.uid);
-    expect(banc.getState().pendingReload).toBeNull();
+    expect(banc.getState().pendingCascade).toBeNull();
   });
 });
 

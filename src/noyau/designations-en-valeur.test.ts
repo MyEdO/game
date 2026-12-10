@@ -227,8 +227,9 @@ it('lit les scènes de la situation et les postes proposés dans le catalogue de
     expect(nomDePoste('scene-absente')).toBeNull();
 
     const scene = reglageDuChoixDeFenetre(partie, 'batailleDeMasse', 'scene');
-    expect(scene.valeurs).toEqual([{ valeur: id, libelle, refus: null }]);
-    expect(refusDuChoixNomme(partie, 'batailleDeMasse', 'scene', id)).toBeNull();
+    const sansPoste = postesAttendus.length ? t('mbf.aucunPoste', { action: libelle }) : null;
+    expect(scene.valeurs).toEqual([{ valeur: id, libelle, refus: sansPoste }]);
+    expect(refusDuChoixNomme(partie, 'batailleDeMasse', 'scene', id)).toBe(sansPoste);
 
     banc.setState({ massBattle });
     const get = () => ({ ...banc.getState(), catalogue: partie.catalogue });

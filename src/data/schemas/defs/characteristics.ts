@@ -6,7 +6,8 @@ import { nommerChamps } from '../grammaire/meta';
  * `src/noyau/codex/registry.ts` (`{ label, abr?, nature?, desc?, source? }`, `c.nature === 'roll'`).
  */
 import { z } from 'zod';
-import { document } from '../grammaire/document';
+import { document, exigerLesProvenances } from '../grammaire/document';
+import { provenanceDeValeurSchema } from '../grammaire/route';
 import { sourceRefSchema, charKeySchema } from '../grammaire/valeurs';
 
 export const file = 'characteristics.json';
@@ -48,6 +49,9 @@ const champs = {
       }),
     )
     .optional(),
+  /** Caractéristique que compte la valeur d'un combattant (`valeurDuCombattant`). MyEdO/game#6609 */
+  compteALaValeur: z.literal(true).optional(),
+  provenanceDeLaValeur: provenanceDeValeurSchema.optional(),
 };
 
 const doc = document(
@@ -61,12 +65,18 @@ const doc = document(
       hint: 'jet, Blessures, ressource à sauvetage, Mouvement, points, jauge (Chance/Détermination), compteur (Corruption/Péché)',
     },
     options: { label: 'Dépenses de la ressource', hint: 'Usages qu’offre la ressource (ex. Résilience : « Je ne faillirai pas ! »)' },
+    compteALaValeur: { label: 'Comptée dans la valeur', hint: 'La Caractéristique, au-dessus du profil de référence, pèse sur la valeur d’un combattant' },
+    provenanceDeLaValeur: { label: 'Provenance du compte dans la valeur' },
   },
   {
     codex: { keys: ['characteristics'] },
     edit: { dataset: 'characteristics' },
   },
-  { idDocument: characteristicIdSchema, exiges: ['desc', 'source'] },
+  {
+    idDocument: characteristicIdSchema,
+    exiges: ['desc', 'source'],
+    affinerEntree: (entree) => entree.superRefine(exigerLesProvenances([['compteALaValeur', 'provenanceDeLaValeur', 'du compte dans la valeur']])),
+  },
 );
 
 export const schema = doc.schema;

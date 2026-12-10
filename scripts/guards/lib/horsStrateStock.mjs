@@ -198,7 +198,6 @@ export const STRUCTURES_LOCALES = [
   { fichier: 'src/data#sea-weather', ref: '.roseDesVents.entries[]', occurrence: 1 },
   { fichier: 'src/data#sea-weather', ref: '.seasonMod', occurrence: 1 },
   { fichier: 'src/data#sea-weather', ref: '.table.entries[]', occurrence: 1 },
-  { fichier: 'src/data#sea-weather', ref: '.temperatures[]', occurrence: 1 },
   { fichier: 'src/data#sea-weather', ref: '.vents[]', occurrence: 1 },
   { fichier: 'src/data#sea-weather', ref: '.vents[].effet{}', occurrence: 1 },
   { fichier: 'src/data#sea-weather', ref: '.visibilites[]', occurrence: 1 },

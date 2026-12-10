@@ -159,8 +159,9 @@ export function profilDArete(d: Dessus, A: Point, B: Point): [number, number][] 
   });
 }
 
-/** Faces verticales de l'arête A→B là où le bord `haut` dépasse le bord `bas` : un quad [haut-A, haut-B, bas-B, bas-A]
- *  par segment, les segments de mêmes hauteurs constantes fondus en un seul, un triangle là où les bords se croisent. */
+/** Faces verticales de l'arête A→B là où le bord `haut` dépasse le bord `bas`, leur dehors à gauche de A→B vu de dessus
+ *  (Y au sud) : un quad [haut-A, haut-B, bas-B, bas-A] par segment, les segments de mêmes hauteurs constantes fondus en
+ *  un seul, un triangle là où les bords se croisent. */
 export function parois(A: Point, B: Point, haut: [number, number][], bas: [number, number][]): GP[][] {
   const out: GP[][] = [];
   let fondu: { t0: number; h: number; b: number } | null = null;
@@ -218,7 +219,7 @@ export function facesDuDessus(d: Dessus, terrain: string): Face[] {
       i0 = i1;
     }
   // Contremarches : sur chaque ligne intérieure de la grille, de la plus haute à la plus basse des deux marches qu'elle
-  // sépare, fondues tant que ces deux hauteurs restent les mêmes.
+  // sépare, fondues tant que ces deux hauteurs restent les mêmes, parcourues la marche basse à gauche : leur dehors.
   for (const sens of ['x', 'y'] as const)
     for (let l = 1; l < n; l++) {
       const de = (k: number): [number, number] => (sens === 'x' ? [q[k][l - 1], q[k][l]] : [q[l - 1][k], q[l][k]]);
@@ -229,8 +230,8 @@ export function facesDuDessus(d: Dessus, terrain: string): Face[] {
         while (k1 < n && de(k1)[0] === a && de(k1)[1] === b) k1++;
         if (a !== b) {
           const [hi, lo] = [Math.max(a, b), Math.min(a, b)];
-          const [P, Q] = [coin(k0), coin(k1)];
-          rangees.push({ cle: lo + CONTREMARCHE_M / 2, face: face([{ ...P, h: hi }, { ...Q, h: hi }, { ...Q, h: lo }, { ...P, h: lo }]) });
+          const [P, Q] = (sens === 'x') === (a > b) ? [coin(k0), coin(k1)] : [coin(k1), coin(k0)];
+          rangees.push({ cle: lo + CONTREMARCHE_M / 2, face: { poly: [{ ...P, h: hi }, { ...Q, h: hi }, { ...Q, h: lo }, { ...P, h: lo }], material, oriented: true } });
         }
         k0 = k1;
       }

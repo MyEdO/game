@@ -139,7 +139,7 @@ import { sceneEnJeu } from '../lisiere';
 import { refusDePoseDesPonts } from '../../data/schemas/catalogue/poseDesPonts';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { jsonCanonique } from '../../lib/jsonCanonique.mjs';
+import { memeJsonCanonique } from '../../lib/jsonCanonique.mjs';
 import { nextEntityId } from '../../lib/entityId';
 import { idsDesAutresScenes } from '../monde/idsDEntites';
 import { groupeVitrine } from '../../data/pregens';
@@ -1085,7 +1085,7 @@ const zonesDe = (sc: Scene) => [sc.triggers, sc.restZones, sc.effectZones];
 /** La session `s` où la scène `scene` s'écrit sur un cran neuf si ce que `lire` y lit de la sélection change : sinon,
  *  `s` telle quelle. La sélection reste. */
 function ecrireSurLaSelection<T>(s: SessionDEdition, scene: Scene, lire: (sc: Scene) => T): SessionDEdition {
-  return jsonCanonique(lire(scene)) === jsonCanonique(lire(sceneEditee(s))) ? s : { ...s, historique: avecLaScene(s, scene, true) };
+  return memeJsonCanonique(lire(scene), lire(sceneEditee(s))) ? s : { ...s, historique: avecLaScene(s, scene, true) };
 }
 
 /** Le patch `patch` de l'inspecteur en patch d'entité pour `ent`, chaque absence posée par `champs` (`editEntity`) : le
@@ -1184,8 +1184,8 @@ function projetAvecLaDonnee<S extends SorteDePorteur>(s: SessionDEdition, porteu
  *  le document de ce porteur (`accesDe`, `DOCUMENTS`), là où la scène montrée l'est, y change : sinon, `s` telle quelle.
  *  La sélection reste. */
 function ecrireSurLesPorteurs(s: SessionDEdition, sorte: SorteDePorteur, projet: ProjetDEdition): SessionDEdition {
-  const document = (p: ProjetDEdition) => jsonCanonique(documentDe(accesDe(sorte).document).lire(p, idDeLaSceneEditee(s)) ?? null);
-  return document(projet) === document(projetEdite(s)) ? s : ecrireLeProjet(s, projet, s.sel);
+  const document = (p: ProjetDEdition) => documentDe(accesDe(sorte).document).lire(p, idDeLaSceneEditee(s)) ?? null;
+  return memeJsonCanonique(document(projet), document(projetEdite(s))) ? s : ecrireLeProjet(s, projet, s.sel);
 }
 
 /** Le projet édité de la session `s` où le geste `g` écrit sa valeur au formulaire de son porteur
@@ -1357,7 +1357,7 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
       if (!plan?.poi || !cible) return s;
       const carte = carteEditee(s);
       const ecrite = ciblerPoi(carte, plan.lieu.id, plan.poi, cible);
-      return jsonCanonique(ecrite) === jsonCanonique(carte) ? s : ecrireLeProjet(s, DOCUMENTS.carte.ecrire(projetEdite(s), idDeLaSceneEditee(s), ecrite), s.sel);
+      return memeJsonCanonique(ecrite, carte) ? s : ecrireLeProjet(s, DOCUMENTS.carte.ecrire(projetEdite(s), idDeLaSceneEditee(s), ecrite), s.sel);
     }
     case 'ajouterEtablissement': {
       const type = typesDEtablissement(s.catalogue).find((sv) => sv.id === g.kind);

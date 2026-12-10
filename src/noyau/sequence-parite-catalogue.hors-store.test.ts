@@ -341,9 +341,9 @@ const V8C2: Site[] = [
     apres: t('store.doorHolds', { label: 'Porte de chêne', n: 3, s: 's', left: 1, sB: '' }),
   },
   {
-    site: 'testsDeScene.ts — dissipation (clé `cs.*` REPRISE, fragment optionnel)',
+    site: 'combatFlow.ts — dissipation (clé `cs.*` REPRISE, fragment optionnel)',
     avant: `${'Dard de feu'} est dissipé${` (${3} cibles libérées)`}.`,
-    apres: t('cs.dispelDone', { spell: 'Dard de feu', extra: t('cs.fragDispelFreed', { n: 3 }) }),
+    apres: t('cs.dispelDone', { spell: 'Dard de feu', extra: t('cs.fragTargetsFreed', { n: 3 }) }),
   },
   {
     site: 'travelFlow.ts — départ (fragment d’allure optionnel, minuscules du LABEL de donnée)',
@@ -479,7 +479,7 @@ const V8C3: Site[] = [
   },
 ];
 
-/* ── V8c₄ : les quatorze fichiers de la LONGUE TRAÎNE rendus au catalogue (invariant ZÉRO) ─────────
+/* ── V8c₄ : les treize fichiers de la LONGUE TRAÎNE rendus au catalogue (invariant ZÉRO) ─────────
  * `provisions` (`prov.*`), `suffocation` (`suff.*`), `exposition-nocturne` (`exp.*`), `mountTravel` (`mt.*`),
  * `shipCritical` (`shipCrit.*`/`shipLoc.*`), `spellRangeFormat` (`spellFmt.*`), `upkeep`, `medicFlow`
  * (`medic.*`), `netFlow` (`coop.*`), `travelPostes` (`tp.*`), `corruptionFlow` (`cor.*`),
@@ -530,11 +530,6 @@ const V8C4: Site[] = [
     apres: t('exp.wounds', { name: HEROS3, what: t('exp.fromCold') }),
   },
   {
-    site: "exposure.ts — sans manteau ni cape (pénalité maison lue à la policy)",
-    avant: `${HEROS3} n'a ni manteau ni cape — le froid mord (−${10} aux Tests d'Exposition).`,
-    apres: t('exp.noCoat', { name: HEROS3, pen: 10 }),
-  },
-  {
     site: 'mountTravel.ts — Test d’effondrement d’une monture (Compétence lue à `skills.json`)',
     avant: `Résistance (${BETE4}, effondrement)`,
     apres: t('mt.testCollapseOf', { skill: refLabel('skills', { id: 'resistance' }), mount: BETE4 }),
@@ -558,11 +553,6 @@ const V8C4: Site[] = [
     site: 'corruptionFlow.ts — mutation (la NATURE et le MOT de nature en deux clés)',
     avant: `${HEROS3} MUTE : ${'Peau écailleuse'} — Corruption ${'physique'} (${37} → ${'corps'}).`,
     apres: t('cor.mutates', { name: HEROS3, label: 'Peau écailleuse', kind: t('cor.kindPhysique'), roll: 37, what: t('cor.body') }),
-  },
-  {
-    site: 'travelPostes.ts — Exposition de fin d’Étape (météo lue au meta)',
-    avant: `${HEROS3} — Exposition de fin d'Étape (${'Neige'}) : transi par le froid.`,
-    apres: t('tp.exposureLine', { name: HEROS3, weather: 'Neige' }),
   },
   {
     site: 'seaActivities.ts — Planque de Cartographie (≤ typographique, monnaie formatée)',
@@ -721,9 +711,9 @@ describe('#1318 V8b/V8b₂/V8c₀/V8c₁/V8c₂ — la migration au catalogue es
     expect(V8C1.length, 'échantillons des trois flux passés MIGRÉS par V8c₁ (interlude / bataille de masse / marchand)').toBe(14);
     expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(21);
     expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(16);
-    expect(V8C4.length, 'échantillons des QUATORZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(18);
+    expect(V8C4.length, 'échantillons des TREIZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(16);
     expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(19);
-    expect(TOUS.length).toBe(110);
+    expect(TOUS.length).toBe(108);
   });
 
   it('MUTATION : l’oracle est SENSIBLE — un tiret cadratin changé en tiret court diverge', () => {

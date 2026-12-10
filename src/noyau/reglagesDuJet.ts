@@ -31,11 +31,13 @@ import type {
   IdDeRangee,
   IdDObjet,
   IdDOptionDEtape,
+  IdDeVoie,
 } from './designations';
 import { offreDeLIncantation, type ReglageOffertDeLIncantation } from './reglagesDIncantation';
 import { sequenceAbandonOf } from './sequenceCore';
 import { testsDuDistraireEnAttente } from './combatManeuvers';
 import { feinteDuCoupEnAttente } from './combatFlow';
+import { candidatsDeLEtape, plusieursParticipants } from './rollSeam';
 
 /** Le verbe qui règle un jet (`ActionsDuNoyau.jetRegler`). */
 export const VERBE_DE_REGLAGE = 'jetRegler' as const satisfies keyof VerbeDeReglage;
@@ -106,8 +108,12 @@ export interface ReglagesDuJet {
     choix: IdDOptionDEtape;
     /** Le nombre saisi à l'étape « quantité » courante, ramené à sa plage (`clampStepAmount`). */
     quantite: number;
+    /** L'issue retenue à l'étape-jet courante jetée, hors de son défaut (`MonoSpec.issues`) : elle valide l'étape. */
+    issue: IdDOptionDEtape;
     /** Les participants du Test de groupe de l'étape (`CascadeStep.candidats`). LDB 12 l.187-200 ; #6561 */
     participants: readonly IdDeCombattant[];
+    /** La voie du Test de groupe à voies de l'étape (`CascadeStep.voies`). LDB 12 l.195 ; EDOC 08 l.27 */
+    voie: IdDeVoie;
   };
   contreSort: {
     /** LDB 46 l.162 ; #1042, #1059 */
@@ -171,6 +177,8 @@ export interface ReglagesDuJet {
   test: {
     /** Les participants du Test de scène (`CascadeStep.candidats`). LDB 12 l.187-200 ; #6561 */
     participants: readonly IdDeCombattant[];
+    /** La voie du Test de scène « de X ou de Y » (`CascadeStep.voies`). LDB 12 l.195 ; EDOC 08 l.27 */
+    voie: IdDeVoie;
   };
   testEtendu: {
     /** Les participants du Test étendu (`CascadeStep.candidats`). LDB 12 l.170-200 ; #6561 */
@@ -228,11 +236,26 @@ const horsDuJet = { phase: 'horsDuJet', portee: 'fenetre', effet: 'reprenable' }
 const offertDuSort = (d: Omit<DeclarationDuReglage, 'offre'>, reglage: ReglageOffertDeLIncantation): DeclarationDuReglage =>
   ({ ...d, offre: (s) => offreDeLIncantation(s, reglage) });
 
-/** Les participants ne se règlent que là où l'étape courante en offre plus d'un (`CascadeStep.candidats`, posés par
- *  `plusieursParticipants`). #6561 */
+/** Les participants ne se règlent que là où l'étape courante en offre plus d'un parmi les candidats de sa voie retenue
+ *  (`candidatsDeLEtape`, `plusieursParticipants`). #6561 */
 const offreDesParticipants = (s: Jeu): FermetureDuJet | null => {
   const pc = s.pendingCascade;
-  return pc?.participants[pc.cursor]?.candidats ? null : 'nonOffert';
+  const candidats = candidatsDeLEtape(pc?.participants[pc.cursor]);
+  return candidats && plusieursParticipants(candidats) ? null : 'nonOffert';
+};
+
+/** La voie ne se règle que là où l'étape courante porte plusieurs voies que le groupe peut tenter (`CascadeStep.voies`).
+ *  LDB 12 l.195 */
+const offreDeLaVoie = (s: Jeu): FermetureDuJet | null => {
+  const pc = s.pendingCascade;
+  return pc?.participants[pc.cursor]?.voies ? null : 'nonOffert';
+};
+
+/** Une issue ne se retient que sur l'étape courante jetée qui en porte une hors de son défaut (`MonoSpec.issues`). */
+const offreDesIssues = (s: Jeu): FermetureDuJet | null => {
+  const pc = s.pendingCascade;
+  const e = pc?.participants[pc.cursor];
+  return e?.result && e.options?.some((o) => o.key !== e.defaultChoice) ? null : 'nonOffert';
 };
 
 /** La déclaration de chaque réglage, table TOTALE sur `ReglagesDuJet`. */
@@ -252,7 +275,9 @@ export const REGLAGES_DU_JET = {
     abandon: { ...horsDuJet, effet: 'clot', qui: 'monde', offre: (s) => (sequenceAbandonOf(() => s) ? null : 'nonOffert') },
     choix: { ...horsDuJet, portee: 'rangee' },
     quantite: { ...horsDuJet, portee: 'rangee' },
+    issue: { phase: 'apresLeJet', portee: 'rangee', effet: 'clot', offre: offreDesIssues },
     participants: { ...avant, portee: 'rangee', offre: offreDesParticipants },
+    voie: { ...avant, portee: 'rangee', offre: offreDeLaVoie },
   },
   contreSort: {
     declaration: { ...horsDuJet, portee: 'rangee', effet: 'fige', toutes: (s) => (s.pendingCounterspell?.participants ?? []).filter((x) => !x.declared && x.interactive).map((x) => x.id) },
@@ -282,7 +307,7 @@ export const REGLAGES_DU_JET = {
   manoeuvre: { avantage: avant },
   battement: { adversaire: avant },
   distraire: { adversaire: avant, test: { ...avant, offre: (s) => (testsDuDistraireEnAttente(s).length > 1 ? null : 'nonOffert') } },
-  test: { participants: { ...avant, offre: offreDesParticipants } },
+  test: { participants: { ...avant, offre: offreDesParticipants }, voie: { ...avant, offre: offreDeLaVoie } },
   testEtendu: { participants: { ...avant, offre: offreDesParticipants } },
   manoeuvreDuNavire: { virage: horsDuJet },
   enfoncerLaPorte: { arme: { ...avant, portee: 'rangee' } },

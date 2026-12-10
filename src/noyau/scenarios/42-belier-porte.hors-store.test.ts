@@ -13,6 +13,7 @@ import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.te
 import { hoverTargeting } from '../../noyau/targeting';
 import type { Combatant } from '../../engine/types';
 import { chebyshev } from '../../engine/grid';
+import { donnerUnTourNeuf } from '../combatDeTest.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -46,13 +47,6 @@ function startBelier(): { soldat: Combatant; crew: Combatant[]; ram: Combatant; 
   const crew = (ram.postes![0].crewIds ?? []).map((id) => b.combatants.find((c) => c.id === id)!);
   const porte = b.combatants.find((c) => c.creatureId === 'porte-de-ville')!;
   return { soldat, crew, ram, porte };
-}
-
-/** Force le tour de `id` (le Soldat, chef de pièce) — la poussée exige que l'ACTIF soit le chef. */
-function setActive(id: string): void {
-  const b = banc.getState().battle!;
-  // Tour NEUF : réinitialise l'Action ET le Mouvement (pousser consomme le Mouvement → une poussée par tour).
-  banc.setState({ battle: { ...b, turn: b.order.indexOf(id), acted: false, action: null, movementUsed: 0 } });
 }
 
 describe('Bélier — porte (belier-porte) : engin de siège CREWÉ, jamais une arme portée', () => {
@@ -149,7 +143,7 @@ describe('Bélier — porte (belier-porte) : engin de siège CREWÉ, jamais une 
 
   it("pousserLEngin peuple `battle.reachable` de cases VALIDES (aperçu de portée non vide) — pas seulement le commit", () => {
     const { soldat } = startBelier();
-    setActive(soldat.id);
+    donnerUnTourNeuf(banc, soldat.id);
     const start = { ...soldat.pos! };
     banc.getState().pousserLEngin();
     const reach = banc.getState().battle!.reachable;
@@ -175,7 +169,7 @@ describe('Bélier — porte (belier-porte) : engin de siège CREWÉ, jamais une 
 
   it("le CHEF pousse → l'engin ET tous les servants translatent du MÊME delta (formation rigide, comme avancerLeNavire)", () => {
     const { soldat, crew, ram } = startBelier();
-    setActive(soldat.id);
+    donnerUnTourNeuf(banc, soldat.id);
     const movers = [ram, ...crew];
     const before = new Map(movers.map((c) => [c.id, { ...c.pos! }]));
     banc.getState().pousserLEngin();
@@ -215,7 +209,7 @@ describe('Bélier — porte (belier-porte) : engin de siège CREWÉ, jamais une 
 
   it('portée de poussée PLAFONNÉE à la vitesse maison (`engin-de-siege-vitesse-de-poussee`, défaut 2 cases) — RAW muet, ADE II 8 l.258', () => {
     const { soldat, ram } = startBelier();
-    setActive(soldat.id);
+    donnerUnTourNeuf(banc, soldat.id);
     const cap = pushMovement(banc.getState().catalogue);
     expect(cap).toBe(2);
     const start = { ...soldat.pos! };
@@ -235,14 +229,14 @@ describe('Bélier — porte (belier-porte) : engin de siège CREWÉ, jamais une 
 
   it('seuil de pousseurs (ADE II 8 l.233, MÊME seuil que le tir) : 3/6 (≥ moitié) autorise, 2/6 (sous la moitié) refuse', () => {
     const { soldat: soldatA, crew: crewA } = startBelier();
-    setActive(soldatA.id);
+    donnerUnTourNeuf(banc, soldatA.id);
     for (const c of crewA.filter((x) => x.id !== soldatA.id).slice(0, 3)) c.wounds = { ...c.wounds, current: 0 }; // 3/6 restants
     banc.getState().pousserLEngin();
     expect(banc.getState().battle!.action).toBe('poussee'); // effectif suffisant → poussée ouverte
 
     banc.setState({ battle: null });
     const { soldat: soldatB, crew: crewB } = startBelier();
-    setActive(soldatB.id);
+    donnerUnTourNeuf(banc, soldatB.id);
     for (const c of crewB.filter((x) => x.id !== soldatB.id).slice(0, 4)) c.wounds = { ...c.wounds, current: 0 }; // 2/6 restants
     banc.getState().pousserLEngin();
     expect(banc.getState().battle!.action).toBeNull(); // sous la moitié → poussée IMPOSSIBLE (comme un tir sous-effectif)
@@ -251,7 +245,7 @@ describe('Bélier — porte (belier-porte) : engin de siège CREWÉ, jamais une 
   it("EXACTEMENT 2 poussées plein Nord (cap 2, cases 2 puis 1) amènent l'empreinte au contact DIRECT de la porte (anti-régression du grind)", () => {
     const { soldat, ram, porte } = startBelier();
     const pushBy = (dy: number) => {
-      setActive(soldat.id);
+      donnerUnTourNeuf(banc, soldat.id);
       banc.getState().pousserLEngin();
       banc.getState().cliquerLaCase({ x: soldat.pos!.x, y: soldat.pos!.y - dy });
     };
@@ -272,7 +266,7 @@ describe('Bélier — porte (belier-porte) : engin de siège CREWÉ, jamais une 
     // La Force déplace le maximum des Blessures : l'écriture suivante copie le soldat, il se relit par son id.
     const lu = () => banc.getState().battle!.combatants.find((c) => c.id === avant.id)!;
     const pushBy = (dy: number) => {
-      setActive(avant.id);
+      donnerUnTourNeuf(banc, avant.id);
       banc.getState().pousserLEngin();
       banc.getState().cliquerLaCase({ x: lu().pos!.x, y: lu().pos!.y - dy });
     };
@@ -295,7 +289,7 @@ describe('Bélier — porte (belier-porte) : engin de siège CREWÉ, jamais une 
   it("option générique « Attaque » (auto, SANS weaponUid) : jamais le Bélier, même coque adjacente et chef loin — réservé à « Servir »", () => {
     const { soldat, porte } = startBelier();
     const pushBy = (dy: number) => {
-      setActive(soldat.id);
+      donnerUnTourNeuf(banc, soldat.id);
       banc.getState().pousserLEngin();
       banc.getState().cliquerLaCase({ x: soldat.pos!.x, y: soldat.pos!.y - dy });
     };
@@ -321,13 +315,13 @@ describe('Bélier — porte (belier-porte) : engin de siège CREWÉ, jamais une 
   it("survol (hover/aim) : « Servir le Bélier » sélectionné → libellé de compétence « Force » ; « Attaque » générique → l'arme personnelle du chef (jamais « Force »)", () => {
     const { soldat, porte } = startBelier();
     const pushBy = (dy: number) => {
-      setActive(soldat.id);
+      donnerUnTourNeuf(banc, soldat.id);
       banc.getState().pousserLEngin();
       banc.getState().cliquerLaCase({ x: soldat.pos!.x, y: soldat.pos!.y - dy });
     };
     pushBy(2);
     pushBy(1); // coque adjacente (le clic « Servir » doit fonctionner sans approche)
-    setActive(soldat.id);
+    donnerUnTourNeuf(banc, soldat.id);
     const b = () => banc.getState().battle!;
     banc.setState({ battle: { ...b(), selectedAttack: 'poste' } });
     const hoverPoste = hoverTargeting(() => banc.getState(), soldat, porte);

@@ -78,7 +78,7 @@ describe('composeur — canal journal: déprécié des CascadeApplier (#295, ver
  * ci-dessus), mais la migration Lot 1 n'avait touché que le TYPE — pas le TEXTE. Cette seconde garde
  * scanne, PAR FICHIER, le motif `${…roll}/${…target}` sur TOUT le fichier (pas seulement les
  * littéraux `journal:`, morts) : un re-print du jet dans un texte de conséquence (`ligneDeTexte(...)`,
- * `tell(...)`, `log(...)`…) juste au-dessus d'une rangée qui l'affiche déjà (CascadeModal, SteamSaveModal,
+ * `tell(...)`, `log(...)`…) juste au-dessus d'une rangée qui l'affiche déjà (CascadeModal,
  * RenounceModal…) est le symptôme exact du mandat user (« le pire c'est les résultats qui remettent le
  * résultat du jet visible juste au-dessus »).
  *

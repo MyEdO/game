@@ -4,6 +4,7 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { avanceEtapeCascade } from './cascade.testkit';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { redigerLEntree } from '../hote/journal';
@@ -22,36 +23,40 @@ const arbalete = (indice: number): Weapon => ({
   qualities: [{ id: 'recharge', value: indice }], subType: 'Arbalète', reload: indice, loaded: false, reloadProgress: 0,
 });
 
-/** Les entrées du flux `rechargement` de `id` depuis `l0`. */
+/** Le jet et la recharge que l'étape `recharge` de `id` a journalisés depuis `l0`. */
 const duRechargement = (b: Banc, id: string, l0: number): EntreeDuJournal[] =>
-  b.getState().battle!.log.slice(l0).filter((e: CombatEvent) => e.kind === 'rechargement' && e.actorId === id).map((e) => e.entree);
+  b.getState().battle!.log.slice(l0).filter((e: CombatEvent) => e.actorId === id && (e.entree.sorte === 'jet' || e.entree.sorte === 'recharge')).map((e) => e.entree);
 
-/** H recharge son arbalète par la fenêtre, le d100 choisi à `roll` ; rend les entrées du flux et le DR du jet. */
-function recharger(b: Banc, H: Combatant, roll: number): { entrees: EntreeDuJournal[]; sl: number } {
+/** H recharge son arbalète par la fenêtre, le d100 posé à `roll` ; rend les entrées du flux. */
+function recharger(b: Banc, H: Combatant, roll: number): EntreeDuJournal[] {
   b.setState({ battle: { ...b.getState().battle!, acted: false } });
   const l0 = b.getState().battle!.log.length;
   b.getState().rechargerLArme();
-  b.getState().jetImposerLeResultat('rechargement', roll);
-  const sl = b.getState().pendingReload!.sl;
-  b.getState().jetValider('rechargement');
-  return { entrees: duRechargement(b, H.id, l0), sl };
+  avanceEtapeCascade(b.getState, () => roll);
+  return duRechargement(b, H.id, l0);
 }
 
 describe('Rechargement — l’entrée `recharge` dit le cumul vers l’Indice (LDB 62 l.335)', () => {
-  it('partiel puis complet : exactement deux entrées `recharge`, rédigées par l’hôte', () => {
-    const { H } = heroFaceAUnEnnemi(banc, testScene());
-    H.weapons = [arbalete(3)];
-    H.characteristics['capacite-de-tir'] = 30;
-    H.resilience = 2;
-    banc.setState({ battle: { ...banc.getState().battle! } });
-    const partiel = recharger(banc, H, 11);
-    expect(partiel.sl, 'DR du premier jet').toBe(2);
-    const complet = recharger(banc, H, 11);
-    expect([...partiel.entrees, ...complet.entrees]).toEqual([
+  it('partiel puis complet : exactement une entrée `recharge` chacun, rédigée par l’hôte', () => {
+    /** Une recharge au d100 11 (CT 30 : DR 2) d'une arbalète à Recharge 3, depuis le cumul `avant`. */
+    const uneRecharge = (avant: number) => {
+      banc = ouvrirLeBanc();
+      const { H } = heroFaceAUnEnnemi(banc, testScene());
+      H.weapons = [{ ...arbalete(3), reloadProgress: avant }];
+      H.characteristics['capacite-de-tir'] = 30;
+      H.resilience = 2;
+      banc.setState({ battle: { ...banc.getState().battle! } });
+      return { H, entrees: recharger(banc, H, 11) };
+    };
+    const { entrees: partiel } = uneRecharge(0);
+    const { H, entrees: complet } = uneRecharge(2);
+    // Le d100 posé (dés fixés) marque l'entrée ; la recharge seule est l'objet du test.
+    const entrees = [...partiel, ...complet].map(({ deFixe: _pose, ...e }) => e as EntreeDuJournal);
+    expect(entrees).toEqual([
       { sorte: 'recharge', porteur: H.label, arme: 'Arbalète lourde', cumul: 2, indice: 3 },
       { sorte: 'recharge', porteur: H.label, arme: 'Arbalète lourde', cumul: 4, indice: 3 },
     ]);
-    expect([...partiel.entrees, ...complet.entrees].map(redigerLEntree)).toEqual([
+    expect(entrees.map(redigerLEntree)).toEqual([
       `${H.label} recharge Arbalète lourde (2/3 DR).`,
       `${H.label} a rechargé Arbalète lourde.`,
     ]);
@@ -77,8 +82,7 @@ describe('Rechargement — le jet n’entre au journal que sans témoin', () => 
     seedBattleRng(1);
     const l0 = banc.getState().battle!.log.length;
     banc.getState().rechargerLArme();
-    banc.getState().jetLancer('rechargement');
-    banc.getState().jetValider('rechargement');
+    avanceEtapeCascade(banc.getState);
     expect(duRechargement(banc, H.id, l0).map((e) => e.sorte)).toEqual(['recharge']);
   });
 
@@ -93,6 +97,6 @@ describe('Rechargement — le jet n’entre au journal que sans témoin', () => 
     banc.reprendreTout();
     const entrees = duRechargement(banc, H.id, l0);
     expect(entrees.map((e) => e.sorte)).toEqual(['jet', 'recharge']);
-    expect(entrees[0]).toMatchObject({ sorte: 'jet', camp: { nom: H.label, sujet: { teste: { skill: { id: 'projectiles' } } } } });
+    expect(entrees[0]).toMatchObject({ sorte: 'jet', camp: { nom: H.label, sujet: { teste: { characteristic: 'capacite-de-tir' } } } }); // sans Projectiles : LDB 09 l.44
   });
 });

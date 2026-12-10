@@ -284,7 +284,7 @@ export function floorFaces(scene: SceneDuVolume, x: number, y: number, z: number
     const bas = deck
       ? haut.map(([a, b]): [number, number] => [a - DECK_THICKNESS_M, b - DECK_THICKNESS_M])
       : voisine ? profilDArete(voisine, A, B) : haut.map((): [number, number] => [plancher, plancher]);
-    for (const poly of parois(A, B, haut, bas)) faces.push({ poly, side, material, oriented: false }); // paroi OUVERTE
+    for (const poly of parois(A, B, haut, bas)) faces.push({ poly, side, material, oriented: true }); // arête horaire (`edgeCorners`) : dehors vers la voisine
   }
 
   // DESSUS (matériau = id du terrain) : la dalle de la case à sa hauteur, ou ses marches et sa pente (`./pente`). SAUF

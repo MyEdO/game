@@ -182,6 +182,15 @@ describe('Test de groupe — la porte compose le jet des participants', () => {
     banc.getState().jetRegler('cascade', 'participants', ['h2'], etape().id);
     expect(etape().actorId).toBe('h1');
   });
+
+  it('le même Test de groupe rouvert pendant que le premier attend : deux étapes de la séquence, deux ids (#1298)', () => {
+    banc.setState({ party: [grimpeur('h1', 55), grimpeur('h2', 35)] });
+    franchir();
+    franchir();
+    const etapes = banc.getState().pendingCascade!.participants;
+    expect(etapes.map((e) => e.kind)).toEqual([cleDeFixture('testDeGroupe'), cleDeFixture('testDeGroupe')]);
+    expect(new Set(etapes.map((e) => e.id)).size).toBe(2);
+  });
 });
 
 /** La composition sous un jeteur imposé, qui n'a pas à être le plus fort : un aidant plus fort que lui ne le soutient pas.

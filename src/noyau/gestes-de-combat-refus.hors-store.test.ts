@@ -3,6 +3,7 @@
  * (`etatDeLaBarre` : combat clos, actif non piloté, main tenue), un Sort qui désigne ses cibles ou pose sa zone
  * (`pendingCast`), puis ses refus propres, chacun dit par `refuserGesteDuSiege`. Refusé, le geste ne change rien d'autre.
  */
+import { etapeDuGenre } from './cargaison.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -55,7 +56,7 @@ const vif = (id: string) => g().battle!.combatants.find((c) => c.id === id)!;
 
 /** Ce que chaque geste change quand il joue : refusé, rien de tout cela ne bouge. */
 const empreinte = () => ({
-  pendings: [g().pendingAuContact, g().pendingGrapple, g().pendingRun, g().pendingFocus, g().pendingDispel].map((p) => p ?? null),
+  pendings: [g().pendingAuContact, g().pendingGrapple, g().pendingRun, g().pendingFocus, g().pendingCascade].map((p) => p ?? null),
   action: g().battle!.action, armee: g().battle!.endTurnArmed ?? null, set: vif('a').activeLoadoutId, swap: g().battle!.loadoutSwapped,
 });
 
@@ -165,13 +166,13 @@ describe('les refus propres à chaque geste sont dits', () => {
   it('dissiperLeSort : sans Langue (Magick)', () => {
     enBataille({}, { skills: [] });
     g().dissiperLeSort('a', 'malefice', 'sorcier');
-    expect([refus(), g().pendingDispel ?? null]).toEqual([t('cs.cannotDispel'), null]);
+    expect([refus(), etapeDuGenre(g, 'dissipation') ?? null]).toEqual([t('cs.cannotDispel'), null]);
   });
 
   it('dissiperLeSort : un Sort que le porteur ne porte pas', () => {
     enBataille();
     g().dissiperLeSort('a', 'malefice', 'personne');
-    expect([refus(), g().pendingDispel ?? null]).toEqual([t('offre.sansCandidatDuContexte'), null]);
+    expect([refus(), etapeDuGenre(g, 'dissipation') ?? null]).toEqual([t('offre.sansCandidatDuContexte'), null]);
   });
 });
 
@@ -229,6 +230,6 @@ describe('admis, chaque geste joue encore', () => {
   it('dissiperLeSort ouvre la Dissipation', () => {
     enBataille();
     g().dissiperLeSort('a', 'malefice', 'sorcier');
-    expect([refus() ?? null, g().pendingDispel?.ni]).toEqual([null, 2]);
+    expect([refus() ?? null, etapeDuGenre(g, 'dissipation')?.meta?.ni]).toEqual([null, 2]);
   });
 });

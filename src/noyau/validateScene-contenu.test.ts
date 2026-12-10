@@ -13,11 +13,15 @@ import { flowFromEffects } from './monde/flow';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from './banc.testkit';
+import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import type { MapPlace, WorldMap } from './worldMap';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
+/** La coque sans ponts que la suite déclare (`vehiculeDuLivreDeTest`). */
+const COQUE = 'coque-du-livre-de-test';
+const LIVRE = livreDe(catalogueDuBanc());
 /** Ids LUS AUX REGISTRES (jamais un littéral : le bestiaire et les catalogues vivent). */
-const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
+const CAT = catalogueDeTest({ ...LIVRE, 'vehicles.json': [...(LIVRE['vehicles.json'] ?? []), vehiculeDuLivreDeTest(COQUE)] });
 const REF_CREATURE = collectionDuCatalogue('creatures', CAT)[0].id;
 const REF_COQUE = collectionDuCatalogue('vehicles', CAT).find((v) => v.hull)!.id;
 const REF_ENGIN = collectionDuCatalogue('siegeEngines', CAT)[0].id;
@@ -165,8 +169,8 @@ describe('un CORPS que le spawn ne résout pas est une erreur, pas une surprise 
 
     for (const porteur of [
       { creature: { id: REF_CREATURE } },
-      { vehicule: { id: 'cogue' } },
-      { engin: { id: 'baliste' } },
+      { vehicule: { id: COQUE } },
+      { engin: { id: REF_ENGIN } },
       { statblock: { type: 'statblock' as const, label: 'Brigand', char: { B: 10 } } },
       { presetId: 'pnj-de-la-campagne' },
     ]) {

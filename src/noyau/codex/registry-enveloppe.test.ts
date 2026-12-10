@@ -122,6 +122,7 @@ const CLES: Record<string, string> = {
   "calendarPhases": '06f42ede145518a6',
   "weather": '8d0caf6fd088004a',
   "weatherConditions": '632aa0a2a519310f',
+  "weatherTemperatures": 'c36032d40e3c6576',
   "raceAppearance": '42a66dc2ab19b49c',
   "pregens": '75ef39049b87be63',
   "oups": '865800cac699c951',
@@ -275,6 +276,7 @@ const FORME: Record<string, string> = {
   "calendarPhases": 'id label sub',
   "weather": 'id label source sub',
   "weatherConditions": 'desc id label meta source',
+  "weatherTemperatures": 'id label meta sections source',
   "raceAppearance": 'id label',
   "pregens": 'desc id label maison meta source sub',
   "oups": 'id label meta source sub',
@@ -381,7 +383,7 @@ const PARTIELS: string[] = [
   "sea-perils.json#0",
   "sea-perils.json#1",
   "sea-perils.json#2",
-  "sea-weather.json#3",
+  "sea-weather.json#2",
   "water-exposure.json#0",
 ];
 
@@ -400,7 +402,6 @@ const ORPHELINS: string[] = [
   "sea-navigation.json#1",
   "sea-weather.json#0",
   "sea-weather.json#1",
-  "sea-weather.json#2",
   // La table « Tomber du gréement » (#1657 B3-2b-c, MDG 13 l.684) : un document-table de PLUS, même
   // angle mort que `criticals.json#0` — ce que le Codex expose, ce sont les RANGÉES de Critiques qui
   // s'y réfèrent (l'op `fall` de leur échec), jamais la table de hauteurs elle-même.

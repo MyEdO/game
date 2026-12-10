@@ -189,6 +189,7 @@ describe('cliquet — un enjeu porte sa RÈGLE (#1117)', () => {
   it('chaque `entryCategory` déclarée fait DESCENDRE le renvoi à l’entrée jouée', () => {
     const POOLS: Record<string, { id: string }[]> = {
       symptoms, seaShanties, crewTestTypes, maladies, psychologies, maneuvers, spells, skills,
+      activities: ACTIVITIES,
       especes: species,
       careers,
       stars,

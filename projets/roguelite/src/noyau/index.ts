@@ -16,6 +16,7 @@ export type {
   Lisiere,
   RNG,
   SaveGame,
+  SujetDuJet,
 } from '../../../../src/noyau';
 export {
   arena,
@@ -47,6 +48,8 @@ export {
   previsualiserLeTest,
   priestCult,
   probabiliteDeReussite,
+  testSkillLabel,
+  voiesDuTestDeScene,
   formatMoney,
   fromBrass,
   prixDAchat,

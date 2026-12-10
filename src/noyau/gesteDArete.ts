@@ -14,10 +14,10 @@ import type { Pt } from './monde/path';
 import type { IdDeCombattant } from './designations';
 import type { MsgKey } from '../i18n';
 import { capaciteDuPas, caseOpposee, type AreteUtilisable, type CapaciteArete } from './aretes';
-import { mouvementDeLaChute, type RefusFranchissement, metresRetenus, planFranchissement, mouvementDeLAllege } from './fallMove';
+import { mouvementDeLaChute, type RefusFranchissement, metresRetenus, planFranchissement, mouvementDeLEnjambee, mouvementDEscalade } from './fallMove';
 import { tombantsNommes } from './refusDeChute';
 import type { CloturesDuJet } from './rollFlowSpecs';
-import { type Scene, isWalkable, metresDEscalade } from './monde/scene';
+import { type Scene, isWalkable } from './monde/scene';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { inBattleId, meneurDeboutDuMonde, estDebout } from './monde/combatants';
 import { garanti } from '../lib/garanti';
@@ -39,7 +39,6 @@ import { refuserGeste } from './refusVisible';
 import { hasAutoClimb, hasClimbFullSpeed } from '../engine/traits/dispatch';
 import { planClimb } from './monde/climbMove';
 import { gesteDuPortail, poserLeGroupe, type GesteDuPortail } from './marcheDuGroupe';
-import { climbMovementCost } from '../engine/movement';
 import { ev } from './combatLog';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { effectiveTalents } from '../engine/talentEffects';
@@ -252,9 +251,8 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
     if (plan.kind === 'impossible') return void refuserGeste(get, set, t('climb.tooHard', { name: nomDe(mover) }));
     if (!isWalkable(scene, to.x, to.y, to.z ?? 0)) return void refuserGeste(get, set, t('climb.sommetInaccessible', { name: nomDe(mover) }));
     if (battle) {
-      const metres = metresDEscalade(scene, from, to);
       // LDB 85 l.162 · LDB 15 l.55
-      const cost = hasClimbFullSpeed(mover.traits, cat) ? 1 : climbMovementCost(metres, sceneMetresPerTile(scene));
+      const cost = hasClimbFullSpeed(mover.traits, cat) ? 1 : mouvementDEscalade(scene, from, to, sceneMetresPerTile(scene));
       if (movementRemaining(battle, mover, sceneMetresPerTile(scene)) < cost) return void refuserGeste(get, set, t('climb.mouvementInsuffisant', { name: nomDe(mover), cout: cost }));
       if (plan.kind === 'test' && battle.acted) return void refuserGeste(get, set, t('climb.actionDejaPrise', { name: nomDe(mover) }));
       if (arriveeOccupee(battle, mover, to, get().catalogue)) return void refuserGeste(get, set, t('franchir.caseOccupee', { name: nomDe(mover) }));
@@ -313,7 +311,7 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
       poserLeGroupe(get, set, plan.to);
       return;
     }
-    const cout = 1 + mouvementDeLAllege(plan.allege, sceneMetresPerTile(scene));
+    const cout = mouvementDeLEnjambee(plan.allege, sceneMetresPerTile(scene));
     if (movementRemaining(battle, mover, sceneMetresPerTile(scene)) < cout) return void refuserGeste(get, set, t('enjamber.mouvementInsuffisant', { name: nomDe(mover), cout }));
     if (arriveeOccupee(battle, mover, plan.to, get().catalogue)) return void refuserGeste(get, set, t('franchir.caseOccupee', { name: nomDe(mover) }));
     placeCombatant(mover, scene, plan.to);

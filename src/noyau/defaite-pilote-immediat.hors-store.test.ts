@@ -29,7 +29,6 @@ import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -96,25 +95,6 @@ describe('#1595 — un groupe à terre est vaincu, quel que soit le pilote de sa
       expect(issue()).toEqual(DEFAITE);
     });
   }
-});
-
-describe('#1595 — le reste du jour repris après une Fuite de vapeur, sans jet : un groupe à terre est vaincu', () => {
-  it('sauvegarde confirmée, aucun Test de reste du jour : défaite, voyage et halte purgés', () => {
-    seedBattleRng(1);
-    set({
-      party: tousLesHerosDeScenario(idsDeTest).slice(0, 3),
-      scene: { ...emptyScene('port-a', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
-      battle: null, worldMap: seaMap, travelPlan: null, travelRecap: null, pendingRest: null,
-      pendingCascade: null, suspendedCascades: [], gameTime: 8 * 60, lastUpkeepDay: 0,
-      vessel: { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } }, journal: [], partyWiped: false,
-    } as never);
-    set({ travelPlan: buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0] as never, { cadence: 'commande' })!, party: aTerre(get().party) });
-    const h = get().party[0];
-    set({ pendingSteamSave: { actorId: h.id, skillValue: 40, target: 40, difficulty: 'intermediaire', scaldOps: [], roll: 5, success: verdictFixe(true), sl: drFixe(3) } });
-    get().jetValider('fuiteDeVapeur');
-    expect(issue()).toEqual(DEFAITE);
-    expect(get().party.flatMap((x) => x.diseases ?? []), 'la clôture du jour s’est jouée avant la défaite').toEqual([]);
-  });
 });
 
 describe('#1595 — le pilote immédiat s’arrête sur un groupe anéanti EN VOL', () => {

@@ -226,6 +226,10 @@
     "source": {
       "book": "livre-de-base",
       "page": 121
+    },
+    "compteALaValeur": true,
+    "provenanceDeLaValeur": {
+      "maison": "compte au danger : Caractéristiques et Compétences de combat, retenues sur le danger mesuré au banc de combats automatiques ; valeur maison, MyEdO/game#6609"
     }
   },
   {
@@ -542,7 +546,11 @@
       "book": "livre-de-base",
       "page": 122
     },
-    "movement": true
+    "movement": true,
+    "compteALaValeur": true,
+    "provenanceDeLaValeur": {
+      "maison": "compte au danger : Caractéristiques et Compétences de combat, retenues sur le danger mesuré au banc de combats automatiques ; valeur maison, MyEdO/game#6609"
+    }
   },
   {
     "id": "evaluation",
@@ -1271,6 +1279,10 @@
     "source": {
       "book": "livre-de-base",
       "page": 127
+    },
+    "compteALaValeur": true,
+    "provenanceDeLaValeur": {
+      "maison": "compte au danger : Caractéristiques et Compétences de combat, retenues sur le danger mesuré au banc de combats automatiques ; valeur maison, MyEdO/game#6609"
     }
   },
   {
@@ -1406,6 +1418,10 @@
     "source": {
       "book": "livre-de-base",
       "page": 129
+    },
+    "compteALaValeur": true,
+    "provenanceDeLaValeur": {
+      "maison": "compte au danger : Caractéristiques et Compétences de combat, retenues sur le danger mesuré au banc de combats automatiques ; valeur maison, MyEdO/game#6609"
     }
   },
   {

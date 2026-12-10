@@ -526,7 +526,7 @@ export interface OpposedResult {
   netSL: number;
   /** Critère qui a TRANCHÉ, en ids STABLES (LDB 12 l.160 ; CRB 024 l.81-83) : `dr` = les issues diffèrent ; `valeur` =
    *  DR égaux, départage sur la valeur nue (`base`, à défaut la cible) ; `egalite` = rien n'a
-   *  départagé (`winner === 'egalite'`) ; `initiateur` = issues égales au `5e`, l'attaquant l'emporte ; `force` =
+   *  départagé (`winner === 'egalite'`) ; `initiateur` = issues égales au `5e`, l'initiateur l'emporte (CRB 024 l.83) ; `force` =
    *  victoire IMPOSÉE par une ressource/règle (Résilience LDB 17 l.68), aucun départage joué. Donnée d'AFFICHAGE en
    *  aval, aucun verdict n'en dépend. */
   decidedBy: 'dr' | 'valeur' | 'egalite' | 'initiateur' | 'force';
@@ -579,15 +579,18 @@ function openValues(attacker: TestResult, defender: TestResult): [number, number
   return [attacker.base, defender.base];
 }
 
-/** LDB 12 l.160 ; CRB 024 l.81-83 ; arbitrage du 2026-12-06 sur #6162 (`+0` bat `−0`) */
-export function resolveOpposed(attacker: TestResult, defender: TestResult, policy: TestPolicy = getTestPolicy()): OpposedResult {
+/** LDB 12 l.160 ; CRB 024 l.81-83 ; arbitrage du 2026-12-06 sur #6162 (`+0` bat `−0`). `initiateur` : le camp qui a
+ *  lancé le jet, lu au seul `5e` (CRB 024 l.83). */
+export function resolveOpposed(
+  attacker: TestResult, defender: TestResult, policy: TestPolicy = getTestPolicy(), initiateur: 'attaquant' | 'defenseur' = 'attaquant',
+): OpposedResult {
   const netSL = Math.abs(attacker.sl - defender.sl);
   const issue = (winner: VainqueurOppose, decidedBy: OpposedResult['decidedBy']): OpposedResult =>
     ({ attacker, defender, winner, attackerWins: winner === 'attaquant', netSL, decidedBy });
   const parLeDR = attacker.sl !== defender.sl ? issue(attacker.sl > defender.sl ? 'attaquant' : 'defenseur', 'dr') : null;
   if (policy.coeur === '5e') {
     if (parLeDR) return parLeDR;
-    return attacker.success === defender.success ? issue('attaquant', 'initiateur') : issue(attacker.success ? 'attaquant' : 'defenseur', 'dr');
+    return attacker.success === defender.success ? issue(initiateur, 'initiateur') : issue(attacker.success ? 'attaquant' : 'defenseur', 'dr');
   }
   const [aVal, dVal] = openValues(attacker, defender);
   if (parLeDR) return parLeDR;
@@ -605,6 +608,7 @@ export function resolveOpposed(attacker: TestResult, defender: TestResult, polic
  *    `LDB 62 l.235` : « Si vous remportez le Test, votre adversaire gagne un État Sonné » — « vous » = l'opposant) ;
  *  - `true` : le jeteur doit L'EMPORTER, la conséquence est portée par `success` (Piège-lame,
  *    `LDB 62 l.280` : « Si vous l'emportez, votre adversaire laisse tomber la lame »).
+ *  Au `5e`, ce camp est aussi l'initiateur de l'égalité d'issues (CRB 024 l.83, `resoudreOppositionDeCascade`).
  *
  * À égalité de DR et de valeur nue, `defenderMustWin` sélectionne la branche de statu quo. LDB 12 l.160.
  */
@@ -629,7 +633,7 @@ export interface VerdictReason {
  *  Les grandeurs sortent de `openValues`, la MÊME source que le départage — jamais recomposées en aval. */
 export function opposedReasons(opp: OpposedResult): [VerdictReason | undefined, VerdictReason | undefined] {
   if (opp.decidedBy === 'egalite') return [{ by: 'egalite' }, { by: 'egalite' }];
-  if (opp.decidedBy === 'initiateur') return [{ by: 'initiateur' }, undefined];
+  if (opp.decidedBy === 'initiateur') return opp.winner === 'attaquant' ? [{ by: 'initiateur' }, undefined] : [undefined, { by: 'initiateur' }];
   if (opp.decidedBy !== 'valeur') return [undefined, undefined];
   const [aVal, dVal] = openValues(opp.attacker, opp.defender);
   return opp.winner === 'attaquant'

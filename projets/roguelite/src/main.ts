@@ -5,7 +5,7 @@
  * (`hotes/kit/ecran`, habillé par `./ui/ecran`) et montés sur les pièces du kit (`./ui/pieces`).
  */
 import * as J from './jeu';
-import { suivreLePlan, type CharKey } from './noyau';
+import { suivreLePlan, voiesTentables, type CharKey, type SujetDuJet } from './noyau';
 import { charger, effacer, sauver } from './sauvegarde';
 import type { Vignette } from './vignettes';
 import { DEGRADES_DES_FIGURINES } from '../../../hotes/pions/figures';
@@ -82,9 +82,9 @@ const recitDeLaSalle = (recit: J.RecitDeSalle, { type, route, destination }: Ret
 /** Joue l'action choisie dans la salle ouverte (`J.agirDansLaSalle`) et raconte son récit en carton ; son refus, en
  *  toast. La salle, sa route et son rang se lisent avant l'action, qui peut ramener le groupe au hameau. Le combat
  *  qu'une épreuve ratée déclenche se livre ensuite, par « Combattre » au carton (`avancer`). */
-function raconterLAction(action: J.ActionDeSalle, herosId?: string) {
+function raconterLAction(action: J.ActionDeSalle, herosId?: string, voie?: SujetDuJet) {
   const salle = salleCourante();
-  const r = J.agirDansLaSalle(etat, action, herosId);
+  const r = J.agirDansLaSalle(etat, action, herosId, voie);
   if (typeof r === 'string') return toast(r);
   choixDAction = null;
   sauver(etat);
@@ -241,13 +241,24 @@ function demarrer(): void {
       }
       case 'tenter': {
         if (!choixDAction || !id) return;
-        if (choixDAction.action !== 'soigner') return raconterLAction(choixDAction.action, id);
+        if (choixDAction.action !== 'soigner') {
+          const { action } = choixDAction;
+          const h = J.herosDuGroupe(etat).find((g) => g.c.id === id);
+          if (!h || J.refusDAction(h, action) || voiesTentables(h.c, J.ACTIONS_A_JET[action].epreuve.flux).length < 2) return raconterLAction(action, id);
+          choixDAction = { action, heros: id };
+          return rendre();
+        }
         const r = J.soignerEnRoute(etat, choixDAction.soigneur, id);
         if (typeof r === 'string') return toast(r);
         choixDAction = null;
         sauver(etat);
         ouvert = { type: 'recit', recit: r, ruban: J.SOIN_EN_ROUTE.libelle, vignette: VIGNETTE_DE_SALLE.camp, surTitre: J.destinationCourante(etat)!.nom, destination: etat.expedition!.destination };
         return rendre();
+      }
+      case 'voie': {
+        const h = J.herosDuGroupe(etat).find((g) => g.c.id === id);
+        if (!choixDAction || choixDAction.action === 'soigner' || !h) return;
+        return raconterLAction(choixDAction.action, id, voiesTentables(h.c, J.ACTIONS_A_JET[choixDAction.action].epreuve.flux)[Number(k)]);
       }
       case 'revoir': {
         if (ouvert?.type !== 'recit' || !ouvert.recit.combat) return;

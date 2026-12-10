@@ -1091,7 +1091,8 @@
               },
               {
                 "op": "loseTurn",
-                "what": "action"
+                "what": "action",
+                "cause": "prise"
               }
             ]
           }
@@ -1130,7 +1131,8 @@
               },
               {
                 "op": "loseTurn",
-                "what": "action"
+                "what": "action",
+                "cause": "prise"
               }
             ]
           }

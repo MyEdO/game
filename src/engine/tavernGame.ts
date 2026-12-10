@@ -1,6 +1,6 @@
 /** NADJ 16 l.9-11 */
-import { RNG } from './dice';
-import { cibleDuTest, jeterLeTest, resolveOpposed, easeDifficulty, bumpSL, TestResult, type Cible, type JetDeTest } from './tests';
+import { d100, RNG } from './dice';
+import { cibleDuTest, jeterLeCombine, jeterLeDe, resolveOpposed, easeDifficulty, bumpSL, TestResult, type Cible, type JetDeTest } from './tests';
 import { Difficulty, type Combatant } from './types';
 import { hasTalent } from './magic';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -67,10 +67,14 @@ export function roundSL(t: TestResult, cap?: number): number {
  * `value` d'un adversaire ABSTRAIT est déjà la valeur NUE de la table : elle se pose en grandeur de
  * départage (LDB 12 l.160). Un adversaire INCARNÉ (héros) a une valeur de Test fondue — son porteur
  * (`noyau/tavernFlow.ts`) réécrit alors `base` à l'accesseur canon. `cible` : celle du Test, Difficulté, Avantage et
- * sources d'Avantage de la cible comprises (`avecSource`).
+ * sources d'Avantage de la cible comprises (`avecSource`). `second` : la seconde lecture d'un Test combiné, jetée sur le
+ * même dé (`jeterLeCombine`, LDB 12 l.206 ; NADJ 16 l.90).
  */
-export function rollTavernTest(jet: JetDeTest, value: number, rng: RNG, cible: Cible = cibleDuTest(value, TAVERN_TEST_DIFFICULTY)): TestResult {
-  return { ...jeterLeTest(jet, cible, rng), base: value };
+export function rollTavernTest(
+  jet: JetDeTest, value: number, rng: RNG, cible: Cible = cibleDuTest(value, TAVERN_TEST_DIFFICULTY), second?: { jet: JetDeTest; cible: Cible },
+): TestResult {
+  const roll = d100(rng);
+  return { ...(second ? jeterLeCombine(jet, second.jet, roll, cible, second.cible).a : jeterLeDe(jet, roll, cible)), base: value };
 }
 
 /** Issue d'UNE manche entre deux `TestResult` DÉJÀ roulés — PUR (aucun rng, aucune décision de

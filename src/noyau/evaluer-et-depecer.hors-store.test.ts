@@ -9,7 +9,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { resetRule } from '../engine/policy';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { ouvrirLeBanc, refusAuSiegeDuMonde, type Banc, partieDuBanc } from './banc.testkit';
+import { candidatsDuTest, ouvrirLeBanc, refusAuSiegeDuMonde, type Banc, partieDuBanc } from './banc.testkit';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { createHero } from '../engine/character';
@@ -27,11 +27,14 @@ import { t } from '../i18n';
 import { findCreatureById } from '../data';
 import { fixtureText } from '../i18n/fixtureText';
 import { texteDe } from '../engine/journal.testkit';
+import { etapeDuGenre } from './cargaison.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 const g = () => banc.getState();
 const dernier = () => texteDe(g().journal[g().journal.length - 1]);
+/** L'étape d'Évaluation ou de Détection que la cascade tient ouverte. */
+const etapeDEvaluation = () => etapeDuGenre(g, 'marchand-evaluation');
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 function heros(id: string, p: Partial<Combatant> = {}): Combatant {
@@ -53,19 +56,19 @@ describe('evaluerLObjet : un verbe pour l’objet porté et la ligne de butin en
   it('une ligne du butin hors combat (`butin`)', () => {
     banc.setState({ party: [heros('a')], pendingLoot: { title: 'Coffre', gear: [ligne('L0')] } } as never);
     g().evaluerLObjet('L0');
-    expect(g().pendingAppraise?.gear).toEqual({ scope: 'butin', uid: 'L0' });
+    expect(etapeDEvaluation()?.meta?.aEvaluer).toBe('L0');
   });
 
   it('une ligne de l’écran de victoire (`victoire`)', () => {
     banc.setState({ party: [heros('a')], pendingVictory: victoire({ gear: [ligne('L0')] }) } as never);
     g().evaluerLObjet('L0', 'evaluation');
-    expect(g().pendingAppraise?.gear).toEqual({ scope: 'victoire', uid: 'L0' });
+    expect(etapeDEvaluation()?.meta?.aEvaluer).toBe('L0');
   });
 
   it('un objet porté par un héros, hors de toute fenêtre', () => {
     banc.setState({ party: [heros('a', { items: [{ uid: 'anneau', label: 'Anneau', kind: 'misc', qualities: [], enc: 0, equipped: false, identified: false } as ItemInstance] })] });
     g().evaluerLObjet('anneau');
-    expect(g().pendingAppraise?.itemUid).toBe('anneau');
+    expect(etapeDEvaluation()?.meta?.aEvaluer).toBe('anneau');
   });
 });
 
@@ -73,19 +76,19 @@ describe('evaluerLObjet : chaque refus est dit, aucune évaluation ne s’ouvre'
   it('un uid qui ne désigne ni un objet porté ni une ligne en fenêtre', () => {
     banc.setState({ party: [heros('a')], pendingLoot: { title: 'Coffre', gear: [ligne('L0')] } } as never);
     g().evaluerLObjet('L9');
-    expect([dernier(), g().pendingAppraise]).toEqual([t('pf.objetSansPorteur'), null]);
+    expect([dernier(), etapeDEvaluation()]).toEqual([t('pf.objetSansPorteur'), undefined]);
   });
 
   it('la Détection d’une ligne déjà tentée par le seul détecteur (LDB 10 l.336)', () => {
     banc.setState({ party: [heros('a', DETECTEUR)], pendingLoot: { title: 'Coffre', gear: [ligne('L0', { detectTriedBy: ['a'] })] } } as never);
     g().evaluerLObjet('L0', 'detection');
-    expect([dernier(), g().pendingAppraise]).toEqual([t('mf.detectionDejaTentee', { label: 'Épée' }), null]);
+    expect([dernier(), etapeDEvaluation()]).toEqual([t('mf.detectionDejaTentee', { label: 'Épée' }), undefined]);
   });
 
   it('l’Évaluation d’une ligne manquée ce jour, tant que court le délai maison (`marche-evaluation-delai-jours`)', () => {
     banc.setState({ party: [heros('a')], pendingLoot: { title: 'Coffre', gear: [ligne('L0', { appraiseTriedDay: dayIndex(g().gameTime) })] } } as never);
     g().evaluerLObjet('L0');
-    expect([dernier(), g().pendingAppraise]).toEqual([t('mf.evaluationARetenter', { label: 'Épée', jours: 1 }), null]);
+    expect([dernier(), etapeDEvaluation()]).toEqual([t('mf.evaluationARetenter', { label: 'Épée', jours: 1 }), undefined]);
   });
 });
 
@@ -108,10 +111,9 @@ describe.each(['inventaire', 'butin', 'victoire'] as const)('relance d’une Év
 
     g().evaluerLObjet(uid);
     if (refus !== null) {
-      expect([dernier(), g().pendingAppraise]).toEqual([refus, null]);
+      expect([dernier(), etapeDEvaluation()]).toEqual([refus, undefined]);
     } else {
-      const cible = porteur === 'inventaire' ? { itemUid: uid } : { gear: { scope: porteur, uid } };
-      expect(g().pendingAppraise).toMatchObject(cible);
+      expect(etapeDEvaluation()?.meta?.aEvaluer).toBe(uid);
     }
   }
 
@@ -127,10 +129,10 @@ describe.each(['inventaire', 'butin', 'victoire'] as const)('relance d’une Év
     if (delai !== undefined) expect(reglerUneRegleMaison(null, {}, partieDuBanc(banc), regle, delai)).toEqual({ [regle]: delai });
     g().ensemencerLeTirage(graine);
     ouvrirEvaluation(null);
-    g().jetLancer('evaluation');
-    expect(g().pendingAppraise).toMatchObject({ target: 40, roll, success: false, sl: dr });
-    g().jetValider('evaluation');
-    expect(g().pendingAppraise).toBeNull();
+    g().jetLancer('cascade', etapeDEvaluation()!.id);
+    expect(etapeDEvaluation()?.result).toMatchObject({ target: 40, roll, success: false, sl: dr });
+    g().jetValider('cascade');
+    expect(g().pendingCascade).toBeNull();
   }
 
   const attendre = (jours: number) => ouvrirEvaluation(t('mf.evaluationARetenter', { label, jours }));
@@ -195,7 +197,7 @@ describe('victory.depecer : le dépeçage est un choix de la victoire, au siège
   });
 });
 
-describe('victory.depecer : la récolte suit le DR du jet, et le récolteur sa meilleure Compétence admise (ZI 13 l.316)', () => {
+describe('victory.depecer : la récolte suit le DR du jet, et chaque candidat jette sa meilleure Compétence admise (ZI 13 l.316)', () => {
   /** Dépèce `creatureId`, puis valide le jet ouvert à `roll` contre `target` : les pièces que reçoit la fenêtre du butin. */
   function recolter(creatureId: string, roll: number, target: number, h: Combatant = heros('a', { skills: [{ id: 'savoir', spec: 'betes-sauvages', characteristic: 'intelligence', advances: 10 }] as never })) {
     banc.setState({ party: [h], pendingVictory: victoire({ defeated: [{ nom: fixtureText('X'), count: 1, creatureId, enVue: true }] }) } as never);
@@ -220,11 +222,18 @@ describe('victory.depecer : la récolte suit le DR du jet, et le récolteur sa m
     expect(recolter('griffon', 99, 30)).toEqual([]);
   });
 
-  it('une créature venimeuse : le récolteur joue Métier (Empoisonneur), sa meilleure Compétence admise', () => {
+  it('une créature venimeuse : le Test se jette sur la seule Compétence admise que les joueurs retiennent, celle du meilleur présélectionnée ; LDB 12 l.195', () => {
     const empoisonneur = heros('a', { skills: [{ id: 'savoir', spec: 'betes-sauvages', characteristic: 'intelligence', advances: 5 }, { id: 'metier', spec: 'empoisonneur', characteristic: 'dexterite', advances: 30 }] as never });
-    banc.setState({ party: [empoisonneur], pendingVictory: victoire({ defeated: [{ nom: fixtureText('Vouivre'), count: 1, creatureId: 'vouivre', enVue: true }] }) } as never);
+    const naturaliste = heros('b', { skills: [{ id: 'savoir', spec: 'betes-sauvages', characteristic: 'intelligence', advances: 20 }] as never });
+    banc.setState({ party: [empoisonneur, naturaliste], pendingVictory: victoire({ defeated: [{ nom: fixtureText('Vouivre'), count: 1, creatureId: 'vouivre', enVue: true }] }) } as never);
     g().fenetreChoisir('victoire', 'depecer', 'vouivre');
-    expect(g().pendingTest?.sujet).toEqual({ skill: { id: 'metier', spec: 'empoisonneur' } });
+    const METIER = { skill: { id: 'metier', spec: 'empoisonneur' } };
+    const SAVOIR = { skill: { id: 'savoir', spec: 'betes-sauvages' } };
+    expect(candidatsDuTest(g()).map((c) => [c.id, c.teste]), 'le naturaliste, sans Métier (Empoisonneur), ne le tente pas').toEqual([['a', METIER]]);
+    expect([g().pendingTest?.actorId, g().pendingTest?.sujet]).toEqual(['a', METIER]);
+    g().jetRegler('test', 'voie', 'savoir|betes-sauvages');
+    expect(candidatsDuTest(g()).map((c) => [c.id, c.teste])).toEqual([['a', SAVOIR], ['b', SAVOIR]]);
+    expect([g().pendingTest?.actorId, g().pendingTest?.sujet, g().pendingTest?.support?.ids]).toEqual(['b', SAVOIR, ['a']]);
   });
 });
 
@@ -243,7 +252,7 @@ describe('coop à 3 sièges : évaluer une ligne en fenêtre à tout siège, dé
   ] as const)('evaluerLObjet sur %s : la fenêtre est à tous, chaque siège ouvre l’Évaluation (#5287)', (_cas, poser, args) => {
     const issues = PAR_SIEGE.map((siege) => {
       poser();
-      return [intentAllowedFor(g(), siege, 'evaluerLObjet', [...args]), appliquerLIntentionDUnSiege(g, siege, 'evaluerLObjet', args), !!g().pendingAppraise];
+      return [intentAllowedFor(g(), siege, 'evaluerLObjet', [...args]), appliquerLIntentionDUnSiege(g, siege, 'evaluerLObjet', args), !!etapeDEvaluation()];
     });
     expect(issues).toEqual(PAR_SIEGE.map(() => [true, 'appliquee', true]));
   });

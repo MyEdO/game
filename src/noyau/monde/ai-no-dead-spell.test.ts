@@ -77,7 +77,7 @@ describe('cloneSousLesOps — la simulation d’une manœuvre joue ses ops au no
     const c = combattantDeTest({ id: 'simule' });
     const source = { kind: 'manoeuvre' as const, id: 'manoeuvre-de-la-fixture-5876' };
     const clone = cloneSousLesOps(c, [{ op: 'loseTurn', what: 'action' }], source);
-    expect(clone.loseNextAction).toEqual(source);
+    expect(clone.loseNextAction).toEqual({ ...source, cause: 'perdue' });
     expect(c.loseNextAction).toBeUndefined();
   });
 });

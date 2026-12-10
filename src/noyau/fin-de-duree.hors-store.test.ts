@@ -7,7 +7,8 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
-import { draineEtapes } from './cascade.testkit';
+import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
+import { garanti } from '../lib/garanti';
 import { purgeClockEffects } from './upkeep';
 import { itemFromTrappingById } from '../engine/items';
 import { nomDe } from '../engine/nom';
@@ -23,7 +24,7 @@ import { desDuTest } from '../engine/dice.testkit';
 import { testScene } from '../scenes/test-fixture';
 import type { Flow } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
-import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => {
@@ -191,9 +192,7 @@ describe('fin de durée — un sort dissipé s’achève et joue sa fin (LDB 46 
     const b = banc.getState().battle!;
     banc.setState({ battle: { ...b, turn: b.order.indexOf(heros.id), acted: false } as BattleState });
     banc.getState().dissiperLeSort(heros.id, sort.spellId, sort.casterId);
-    const pd = banc.getState().pendingDispel!;
-    banc.setState({ pendingDispel: { ...pd, result: { roll: 10, target: pd.value, sl: drFixe(1), success: verdictFixe(true) } } });
-    banc.getState().jetValider('dissipation');
+    avanceEtapeCascade(banc.getState, (e) => garanti(e.target, e.id, 'cible') - 10);
     expect(ennemi.activeEffects?.some((e) => e.flowAtExpiry)).toBe(false);
     expect(stacks(ennemi, COND.extenue)).toBe(avant + 1);
     const log = banc.getState().battle!.log.map((e) => e.entree);

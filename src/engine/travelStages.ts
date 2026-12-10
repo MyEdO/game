@@ -1,13 +1,17 @@
-import type { CharKey, Difficulty, LigneDeModificateur } from './types';
+import type {
+  CharKey,
+  LigneDeModificateur,
+} from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import {
   collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDataset,
 } from '../data/schemas/catalogue/catalogue';
-import type { weatherIdSchema } from '../data/schemas/defs/weather';
-import type { saisonSchema } from '../data/schemas/grammaire/valeurs';
+import { saisonSchema } from '../data/schemas/grammaire/valeurs';
+import type { Id } from '../data/schemas/grammaire/ref';
 import { deDeLaTableTiree, findTableEntry, tableOuverte, type DeDeTable } from './tables';
 import type { ExposureSeverity } from './exposure';
-import { toDate } from './clock';
+import { periodeALaDate } from './clock';
+import { garanti } from '../lib/garanti';
 import { ligneDeRegle } from './reglesChiffrees';
 import { estRegleAUneRangee, RANGEES_DE_REGLE, type CodexTarget } from './ruleRefs';
 import { evalCondition, type ConditionCtx } from './flowCore';
@@ -16,33 +20,24 @@ import { valeurSansActeur } from './formule';
 /** EDOC 08 l.52-59 */
 export type Season = (typeof saisonSchema.options)[number];
 
-/** EDOC 08 l.92 */
-export const COLD_SEASONS: Season[] = ['printemps', 'hiver'];
+/** Une saison de météo (`weather.json › seasons[]`), que tire une Étape ou que nomme le calendrier. */
+export type SaisonDeMeteo = EntreeDuDataset<'weather'>;
 
-/**
- * Saison dérivée de l'index de mois impérial (0 = Nachhexen … 11 = Vorhexen). Le calendrier impérial
- * suit les saisons terrestres. Découpage en 4 quarts de 3 mois (ancré sur l'année qui démarre à
- * Nachhexen) :
- *  printemps = Jahrdrung(1)/Pflugzeit(2)/Sigmarzeit(3) ; été = Sommerzeit(4)/Vorgeheim(5)/Nachgeheim(6) ;
- *  automne = Erntezeit(7)/Brauzeit(8)/Kaldezeit(9) ; hiver = Ulriczeit(10)/Vorhexen(11)/Nachhexen(0).
- *  Un jour intercalaire (month = null) prend le défaut printemps (la campagne EiS démarre fin Jahrdrung).
- */
-export function seasonOfMonth(monthIndex: number | null): Season {
-  if (monthIndex == null) return 'printemps';
-  const m = ((monthIndex % 12) + 12) % 12;
-  if (m >= 1 && m <= 3) return 'printemps'; // Jahrdrung, Pflugzeit, Sigmarzeit
-  if (m >= 4 && m <= 6) return 'ete';       // Sommerzeit, Vorgeheim, Nachgeheim
-  if (m >= 7 && m <= 9) return 'automne';   // Erntezeit, Brauzeit, Kaldezeit
-  return 'hiver';                           // Ulriczeit(10), Vorhexen(11), Nachhexen(0)
+/** La saison du calendrier à la minute `gameTime` : celle des saisons de `saisonSchema` dont le début (`weather.json`)
+ *  est le plus récent (`periodeALaDate`). EDOC 08 l.52-59 */
+export function currentSeason(gameTime: number, cat: Catalogue = catalogueDuProcessus()): Season {
+  const saisons = saisonSchema.options.map((id) => ({ id, debut: garanti(entreeDe('weather', id, cat), id, 'saison du calendrier').debut }));
+  return periodeALaDate(gameTime, saisons, cat).id;
 }
 
-/** EDOC 08 l.52-59 */
-export function currentSeason(gameTime: number, cat: Catalogue = catalogueDuProcessus()): Season {
-  return seasonOfMonth(toDate(gameTime, cat).mois?.index ?? null);
+/** La saison d'Étape à la minute `gameTime` sous le profil `profil` : celle de ses `saisons` dont le début est le plus
+ *  récent (`periodeALaDate`). EDOC 08 l.50 ; Lustria 83 l.21 */
+export function saisonDuProfil(gameTime: number, profil: ProfilDeVoyage, cat: Catalogue = catalogueDuProcessus()): SaisonDeMeteo {
+  return periodeALaDate(gameTime, profil.saisons.map((id) => garanti(entreeDe('weather', id, cat), id, 'saison du profil de voyage')), cat);
 }
 
 /** EDOC 08 l.50-59 */
-export type Weather = (typeof weatherIdSchema.options)[number];
+export type Weather = Id<'weatherCondition'>;
 
 export function weatherRef(w: Weather): CodexTarget {
   return { category: 'weatherConditions', id: w };
@@ -65,7 +60,7 @@ export function weatherDie(seasonId: string, cat: Catalogue = catalogueDuProcess
 
 /** EDOC 08 l.52-59 */
 export function weatherFromRoll(roll: number, seasonId: string, cat: Catalogue = catalogueDuProcessus()): Weather {
-  return findTableEntry(weatherRanges(seasonId, cat), roll).weather;
+  return findTableEntry(weatherRanges(seasonId, cat), roll).weather.id;
 }
 
 /** Le Mouvement le plus faible du groupe en route, et s'il voyage tout entier en selle. EDOC 08 l.25 */
@@ -88,7 +83,7 @@ export function stageCount(
 ): number {
   const base = trajet.etapes ?? Math.min(4, Math.max(1, Math.ceil(trajet.km / regle('voyage-etapes-km-par-etape', cat))));
   const stages = base + (regle('voyage-etapes-supplementaires', cat) ? Math.floor(regle('voyage-etapes-supplementaires-nombre', cat)) : 0);
-  const ctx: ConditionCtx = { flags: {}, gameTime: 0, ...(groupe ? { enRoute: groupe } : {}) };
+  const ctx: ConditionCtx = { flags: {}, gameTime: 0, ...(groupe ? { enRoute: { groupe } } : {}) };
   const modifie = profil.modificateurs.reduce((n, { quand, effet }) => {
     if (!evalCondition(quand, ctx, cat)) return n;
     return 'ajoute' in effet ? n + Math.floor(valeurSansActeur(effet.ajoute, cat)) : Math.floor(n / effet.divise);
@@ -96,25 +91,20 @@ export function stageCount(
   return Math.max(1, modifie);
 }
 
-/** EDOC 08 l.90 */
-export function stageExposureDifficulty(weather: Weather, hasCloak: boolean, hasTent: boolean, cat: Catalogue = catalogueDuProcessus()): Difficulty | null {
-  const severity = expositionDuTemps(weather, cat);
-  if (severity === 'clement') return null;
-  const missing = (hasCloak ? 0 : 1) + (hasTent ? 0 : 1);
-  if (severity === 'difficile' && missing === 0) return null;
-  if (missing === 2) return 'difficile';
-  if (missing === 1) return 'complexe';
-  return 'intermediaire';
+/** Une température (`weather.json › temperatures[]`), commune à la terre et à la mer. */
+type TemperatureDef = EntreeDuDataset<'weatherTemperatures'>;
+
+/** MDG 13 l.203-225 ; EDOC 08 l.90 */
+export function temperatureDef(id: string, cat: Catalogue): TemperatureDef {
+  return garanti(entreeDe('weatherTemperatures', id, cat), id, 'weather.json › temperatures');
 }
 
-/** EDOC 08 l.90 ; LDB 18 l.328 */
-export function expositionDuTemps(w: Weather, cat: Catalogue = catalogueDuProcessus()): ExposureSeverity {
-  return weatherCondition(w, cat).exposition ?? 'clement';
-}
-
-/** EDOC 08 l.92 */
-export function isColdSeason(season: Season): boolean {
-  return COLD_SEASONS.includes(season);
+/** La sévérité d'Exposition du temps `w`, dérivée de la cadence de Test de sa température. LDB 18 l.328 ; EDOC 08 l.90 */
+export function severiteDExposition(w: Weather, cat: Catalogue = catalogueDuProcessus()): ExposureSeverity {
+  const temperature = weatherCondition(w, cat).temperature;
+  const heures = temperature && temperatureDef(temperature.id, cat).testEveryHours;
+  if (!heures) return 'clement';
+  return heures <= 2 ? 'extreme' : 'difficile';
 }
 
 export type WeatherCondition = EntreeDuDataset<'weatherConditions'>;

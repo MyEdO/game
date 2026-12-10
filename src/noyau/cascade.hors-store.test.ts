@@ -246,7 +246,7 @@ describe('Cascade séquentielle influençable', () => {
     expect(annonceEtEffet(), 'le choix tranché : ouvert, joué').toEqual([null, true]);
     expect(banc.getState().pendingCascade?.cursor, 'bilan après la révélation prête').toBe(3);
     expect(banc.getState().pendingCascade?.participants[2].committed).toBe(true);
-    expect(annonceEtEffet(), 'au bilan : fermé, refusé').toEqual(['etapesJouees', false]);
+    expect(annonceEtEffet(), 'au bilan : fermé, refusé').toEqual(['nonOffert', false]);
   });
 
   it('« Tout résoudre » résout les étapes auto mais S\'ARRÊTE sur un CHOIX (pas d\'auto-tranche)', () => {
