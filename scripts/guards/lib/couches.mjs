@@ -159,7 +159,7 @@ export const COUCHES = Object.freeze({
   }),
   'atelier-pnj': ligneDeProjet('projets/atelier-pnj', {
     affichages: ['pions', 'kit'],
-    outillage: { 'projets/atelier-pnj/construire.mjs': ['scripts/web/construire-une-page.mjs'] },
+    outillage: { 'projets/atelier-pnj/construire.mjs': ['scripts/web/construire-une-page.mjs', 'scripts/source/projetLivre.mjs'] },
   }),
   ubersreik: ligneDeProjet('projets/ubersreik', {
     affichages: ['pions', 'kit'],

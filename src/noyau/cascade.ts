@@ -28,10 +28,9 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { Applique, FaitApplique } from '../engine/faits';
 import { garderLesFichesDesPnj } from './combatPlacement';
-import type { Combatant, Difficulty } from '../engine/types';
 import { testeDeLaCle, type TestDesigne } from '../engine/skills';
 import type { IdDeVoie } from './designations';
-import { sommeDesModificateursDR } from '../engine/combat';
+import { sommeDesModificateursDR, type Combatant, type Difficulty } from '../engine/types';
 import { roll, d100, totalDuDe, type RNG, type DiceSpec } from '../engine/dice';
 import { findTableEntry, type DeDeTable } from '../engine/tables';
 import type {

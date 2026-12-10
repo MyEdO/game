@@ -628,7 +628,7 @@ export function datasetObjectSerializeRoot(key: ObjectDatasetKey): unknown {
 /** Fusion EN PLACE RÉCURSIVE : les sous-objets et sous-tableaux gardent leur identité (mutés par
  *  `mergeInPlace`/`splice`), seules les feuilles sont réassignées ; une clé absente de `next` est
  *  supprimée. Nécessaire parce qu'un consommateur peut capturer une table NICHÉE (`engine/size.ts`
- *  garde `sizesJson.rangedMod`) : une réassignation du parent lui laisserait une référence morte. */
+ *  garde `sizesJson.cranCRB`) : une réassignation du parent lui laisserait une référence morte. */
 function mergeInPlace(target: Record<string, unknown>, next: Record<string, unknown>): void {
   for (const k of Object.keys(target)) if (!(k in next)) delete target[k];
   for (const [k, v] of Object.entries(next)) poserEnPlace(target, k, v);

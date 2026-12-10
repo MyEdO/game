@@ -66,15 +66,15 @@ export function isEngagedWith(a: Combatant, b: Combatant, cat: Catalogue = catal
 
 /** `a` quitte-t-il ses Engagés `engages` sans se Désengager : Nuée, ou plus grand que chacun. LDB 85 l.253,
  *  l.373-374 */
-export function departSansDesengagement(a: Combatant, engages: readonly Combatant[]): boolean {
-  return !!a.swarm || engages.every((f) => sizeGap(a.size, f.size) >= 1);
+export function departSansDesengagement(a: Combatant, engages: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): boolean {
+  return !!a.swarm || engages.every((f) => sizeGap(a.size, f.size, cat) >= 1);
 }
 
 /** `a` peut-il frapper `cible` au Corps à corps : il n'est Engagé avec personne, il l'est avec elle, ou il quitte ses
  *  Engagés sans se Désengager (`departSansDesengagement`). LDB 13 l.90, l.114 ; LDB 15 l.47 ; CRB 036 l.5 */
 export function cibleDeMeleeOuverte(a: Combatant, cible: Combatant, roster: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): boolean {
   const engages = engagesDe(a, roster, cat);
-  return !engages.length || engages.some((f) => f.id === cible.id) || departSansDesengagement(a, engages);
+  return !engages.length || engages.some((f) => f.id === cible.id) || departSansDesengagement(a, engages, cat);
 }
 
 /** Pose Engagé symétriquement ET marque le coup échangé ce Round (les deux côtés).

@@ -20,7 +20,7 @@ import {
   hitLocationByShape,
   type AttackResult,
 } from '../engine/combat';
-import { reverseRoll } from '../engine/tests';
+import { cibleDuJetDeCombat, evaluateTest, reverseRoll } from '../engine/tests';
 import { makeRNG } from '../engine/dice';
 import { armureUtilisable, recomputeLoadout } from '../engine/items';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
@@ -233,7 +233,7 @@ function devieePuisApplication(cas: 'tas' | 'melee') {
   e1.important = cas === 'tas';
   e2.important = false;
   const [cible, victime] = cas === 'tas' ? [e1, e2] : [e1, A];
-  const res = resolveStrayRangedHit(H, victime, arc, 44, 90, { rng: makeRNG(3) }, tirDOrigine(44, 90));
+  const res = resolveStrayRangedHit(H, victime, arc, evaluateTest(44, cibleDuJetDeCombat(90)), { rng: makeRNG(3) }, tirDOrigine(44, 90));
   banc.setState({ pendingAttack: { attackerId: H.id, targetId: cible.id, location: null, result: res, victimId: victime.id, weapon: arc } });
   const apercu = fenetreDAttaque(banc.getState())?.issue;
   const debutDuJournal = banc.getState().battle!.log.length;

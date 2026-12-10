@@ -16,7 +16,7 @@ import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { itemFromTrappingById } from '../engine/items';
 import { activitiesFor } from '../engine/activities';
 import { describe, it, expect, beforeEach, afterEach, vi, onTestFinished } from 'vitest';
-import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avecLesProfils, saisonsDuCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
 import { FLOWS } from './rollFlowSpecs';
 import { battleRng, seedBattleRng } from './battleRng';
@@ -63,7 +63,7 @@ import type { Effect, FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { buildWeatherResistanceSteps, buildStageSteps } from './travelPostes';
 import { currentSeason, weatherFromRoll, type Season, type Weather } from '../engine/travelStages';
 import { creditBourse } from './bourseFlow';
-import { modificateurDeDifficulte, type Combatant, type ItemInstance } from '../engine/types';
+import { modificateurDeDifficulte, montantDe, type Combatant, type ItemInstance } from '../engine/types';
 import type { Possession } from '../engine/possession';
 import { applierDe, jouerLaJournee, rollTableStep } from './cascade';
 import { bandStep, monoStep, rollStep, testeurDOffice } from './rollSeam';
@@ -924,8 +924,18 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
     expect(km2.base, 'base NUE : ni le Soutien ni la pénalité ne s’y cachent').toBe(skillBaseValue(picked.actor, { skill: { id: 'conduite-d-attelage' } }));
     expect(lignesDe(km2.mods, refDeRegle('allure-forcee-attelage'))).toEqual([ligneAllureForcee(1)]);
     expect(soutienDe(km2)).toBe(picked.support.bonus);
-    expect(km2.target).toBe(picked.value + ligneAllureForcee(1)!.value + modificateurDeDifficulte('intermediaire', '4e'));
+    expect(km2.target).toBe(picked.value + montantDe(ligneAllureForcee(1)!) + modificateurDeDifficulte('intermediaire', '4e'));
     expect(inexplique(km2), 'aucune chip « autres » : le −10 compte UNE fois').toBe(0);
+  });
+
+  it('sous le cœur 5e, le km suivant porte sa pénalité au DR du Test, jamais à sa cible (CRB 116 l.17-19 ; CRB 024 l.58-63)', () => {
+    banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e() });
+    ouvreJournee();
+    const st = get().pendingCascade!.participants.find((s) => s.kind === 'rythmeForceATerre')!;
+    const reussi = { ...st, result: { roll: 5, target: st.target!, sl: 3, success: true } } as typeof st;
+    const out = applierDe('rythmeForceATerre')!(get, set, reussi, get().party[0], { steps: [reussi], index: 0 });
+    const km2 = (out?.insert ?? []).find((s) => s.kind === 'rythmeForceATerre')!;
+    expect([km2.meta?.modificateurDR, km2.target, lignesDe(km2.mods, refDeRegle('allure-forcee-attelage'))]).toEqual([-1, st.target, []]);
   });
 
   /**

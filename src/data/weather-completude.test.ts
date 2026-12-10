@@ -18,9 +18,18 @@ import { weather, weatherConditions, weatherTemperatures } from './index';
 import { activityById } from '../engine/activities';
 import { totalDuDe } from '../engine/dice';
 import {
-  weatherCondition, weatherDie, weatherFromRoll, weatherLightningNervous, weatherMovementWalkOnly,
-  weatherPowderUseless, weatherRanges, weatherRangedMod, weatherRangedUseless,
-  weatherResistanceTest, weatherVisibiliteM, temperatureDef,
+  weatherCondition,
+  weatherDie,
+  weatherFromRoll,
+  weatherLightningNervous,
+  weatherMovementWalkOnly,
+  weatherPowderUseless,
+  weatherRanges,
+  weatherRangedUseless,
+  weatherResistanceTest,
+  weatherVisibiliteM,
+  temperatureDef,
+  weatherAttackLine,
 } from '../engine/travelStages';
 import { dailyWaterLitres } from '../engine/seaWeather';
 import { saisonSchema } from './schemas/grammaire/valeurs';
@@ -196,7 +205,7 @@ describe('effets météo TERRESTRES en DONNÉE (EDOC 8 « conditions »)', () =>
   it('Pluie : visibilité 25 m, tir -10, aucune poudre/mouvement/Résistance', () => {
     const cat = catalogueDuProcessus();
     expect(weatherVisibiliteM('pluie', cat)).toBe(25);
-    expect(weatherRangedMod('pluie', cat)).toBe(-10);
+    expect(weatherAttackLine('pluie', 'distance', cat)).toMatchObject({ value: -10 });
     expect(weatherPowderUseless('pluie', cat)).toBe(false);
     expect(weatherMovementWalkOnly('pluie', cat)).toBe(false);
     expect(weatherResistanceTest('pluie', cat)).toBeUndefined();
@@ -204,7 +213,7 @@ describe('effets météo TERRESTRES en DONNÉE (EDOC 8 « conditions »)', () =>
   it('Pluie diluvienne : visibilité ~0, tir -20, poudre morte, Tests physiques -10, éclairs Nerveux', () => {
     const cat = catalogueDuProcessus();
     expect(weatherVisibiliteM('pluie-diluvienne', cat)).toBe(0);
-    expect(weatherRangedMod('pluie-diluvienne', cat)).toBe(-20);
+    expect(weatherAttackLine('pluie-diluvienne', 'distance', cat)).toMatchObject({ value: -20 });
     expect(weatherPowderUseless('pluie-diluvienne', cat)).toBe(true);
     expect(weatherLightningNervous('pluie-diluvienne', cat)).toBe(true);
     expect(weatherTestMods('pluie-diluvienne', 'force', cat).map((l) => l.value)).toEqual([-10]);
@@ -230,8 +239,8 @@ describe('effets météo TERRESTRES en DONNÉE (EDOC 8 « conditions »)', () =>
   });
   it('Temps sec / beau : aucun effet de combat/mouvement', () => {
     const cat = catalogueDuProcessus();
-    expect(weatherRangedMod('sec', cat)).toBe(0);
-    expect(weatherRangedMod('beau', cat)).toBe(0);
+    expect(weatherAttackLine('sec', 'distance', cat)).toBeNull();
+    expect(weatherAttackLine('beau', 'distance', cat)).toBeNull();
     expect(weatherTestMods('pluie', 'force', cat).map((l) => l.value)).toEqual([]);
   });
 });

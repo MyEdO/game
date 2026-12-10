@@ -30,6 +30,7 @@ import {
   type SorteDeRepere,
   capsDeLaPose,
   entiteDeLaSelection,
+  fautesDeLEntite,
   ficheEditee,
   ficheDePersonnage,
   fichesDePersonnage,
@@ -201,11 +202,12 @@ import {
 import { pluriel, t, type MsgKey } from '../i18n';
 import { libelleDuStatut } from '../noyau/index';
 import { coupeAuMot } from '../lib/coupeAuMot.mjs';
-import { jsonCanonique } from '../lib/jsonCanonique.mjs';
+import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { auChemin, estObjet } from '../lib/objet.mjs';
 import { bouton, choix, ligne, type Bouton, type Choix, type EsquisseDuPlan, type Formulaire, type Ligne, type Plan } from './elements';
 import { planDeLaCarte } from './ecran';
-import { elementsDuFormulaireTire, refusDeValeurDit, valeurDuFormulaire, type EcrivainDuFormulaire } from './formulaire';
+import { dessine, elementsDuFormulaireTire, refusDeValeurDit, valeurDuFormulaire, type EcrivainDuFormulaire } from './formulaire';
+import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import { tableTotale } from '../lib/tableTotale';
 import { ErreurDeGeste, valider } from './partie';
 import { terrainDeLaScene, type TerrainEnVue } from './projection';
@@ -1029,7 +1031,7 @@ const choixDeLaCouche = (s: SessionDEdition, id: string, z: number, jeu: (z: num
  *  le poste d'un emplacement de siège et l'équipage exposé d'une coque ; l'inventaire d'un personnage, son parcours de carrière, son
  *  profil porté, ses sorts, ses rencontres, et le formulaire qui en pose une troupe ; les entrées de fiche qu'elle
  *  couvre ; le formulaire tiré du schéma de son type (`formulaireDe`) ; la supprimer. */
-function inspecteurDEntite(s: SessionDEdition, ent: Scene['entities'][number]): (Choix | Ligne | Bouton | Formulaire)[] {
+function inspecteurDEntite(s: SessionDEdition, ent: Scene['entities'][number], branches?: readonly string[]): (Choix | Ligne | Bouton | Formulaire)[] {
   const fiches = fichesDePersonnage(s.catalogue);
   const types = ent.kind === 'prop' ? collectionDuCatalogue('props', s.catalogue) : fiches.some((f) => f.id === ent.creature?.id) ? fiches : [];
   const scene = sceneEditee(s);
@@ -1050,7 +1052,7 @@ function inspecteurDEntite(s: SessionDEdition, ent: Scene['entities'][number]): 
       : []),
     ...(ent.kind === 'personnage' ? [...inventaire(s, ent), ...carrieres(s, ent), ...profilDeLEntite(s, ent), ...sorts(s, ent), ...rencontres(s, ent), formulaireDeLaTroupe()] : []),
     ...couverture(s, 'entite/couvre', ent.couvre, (couvre) => ({ geste: 'entite', patch: { couvre } })),
-    ...formulaireDuPorteur(s, { sorte: 'entite', id: ent.id }, ent),
+    ...formulaireDuPorteur(s, { sorte: 'entite', id: ent.id }, ent, branches),
     boutonDEdition('entite/supprimer', t('ecran.editeur.inspecteur.supprimer'), { geste: 'supprimer' }),
   ];
 }
@@ -1543,14 +1545,14 @@ function emprise(zoneId: string, outil: SessionDEdition['outil']): Choix[] {
 type PorteurDeValeur = Extract<GesteDEdition, { geste: 'valeur' }>['porteur'];
 
 /** L'écrivain du porteur `porteur` (`EcrivainDuFormulaire`) : chaque geste de ses boutons se joue en geste d'édition. */
-const ecrivainDe = (porteur: PorteurDeValeur): EcrivainDuFormulaire<PorteurDeValeur> => ({ porteur, emballe: (edition) => ({ edition }) });
+const ecrivainDe = (porteur: PorteurDeValeur, branches?: readonly string[]): EcrivainDuFormulaire<PorteurDeValeur> => ({ porteur, emballe: (edition) => ({ edition }), ...(branches ? { branches } : {}) });
 
 /** Les éléments du formulaire tiré du schéma (`formulaireDe`) du porteur `porteur`, de donnée `donnee`, dans le cadre de
  *  la session `s` (`elementsDuFormulaireTire`), sa saisie de texte optionnelle là où le retrait de son champ s'écrit
  *  (`retraitOffert`), après ses retraits déclarés (`retraitsDuPorteur`). */
-function formulaireDuPorteur<S extends SorteDePorteur>(s: SessionDEdition, porteur: { sorte: S; id: string }, donnee: DonneeDuPorteur[S]): (Choix | Ligne | Bouton | Formulaire)[] {
+function formulaireDuPorteur<S extends SorteDePorteur>(s: SessionDEdition, porteur: { sorte: S; id: string }, donnee: DonneeDuPorteur[S], branches?: readonly string[]): (Choix | Ligne | Bouton | Formulaire)[] {
   const cadre = cadreDeLaSession(s);
-  return elementsDuFormulaireTire(ecrivainDe(porteur), formulaireDe(porteur.sorte, donnee, cadre), donnee, retraitOffert(porteur.sorte, donnee, cadre), retraitsDuPorteur(porteur.sorte, donnee));
+  return elementsDuFormulaireTire(ecrivainDe(porteur, branches), formulaireDe(porteur.sorte, donnee, cadre), donnee, retraitOffert(porteur.sorte, donnee, cadre), retraitsDuPorteur(porteur.sorte, donnee));
 }
 
 /** L'inspecteur de la zone sélectionnée `zone` de la session `s` : la poignée qui la redimensionne ; d'un déclencheur,
@@ -1560,7 +1562,7 @@ function formulaireDuPorteur<S extends SorteDePorteur>(s: SessionDEdition, porte
  *  d'un déclencheur, s'il ne joue qu'une fois, les entrées de fiche qu'il couvre et le formulaire tiré du schéma de sa
  *  condition d'entrée et de son flux ; d'une zone de repos, ses lieux et
  *  sa qualité ; la supprimer. */
-function inspecteurDeZone(s: SessionDEdition, zone: ZoneLue): (Choix | Ligne | Bouton | Formulaire)[] {
+function inspecteurDeZone(s: SessionDEdition, zone: ZoneLue, branches?: readonly string[]): (Choix | Ligne | Bouton | Formulaire)[] {
   const scene = sceneEditee(s);
   const sur = (patch: PatchDeZone): GesteDEdition => ({ geste: 'zone', patch });
   const sel = zone.sel;
@@ -1579,7 +1581,7 @@ function inspecteurDeZone(s: SessionDEdition, zone: ZoneLue): (Choix | Ligne | B
       boutonDEdition('zone/blocksLoS', t('ecran.editeur.zone.blocksLoS'), sur({ blocksLoS: !ez.blocksLoS }), !!ez.blocksLoS),
       boutonDEdition('zone/barrier', t('ecran.editeur.zone.barrier'), sur({ barrier: !ez.barrier }), !!ez.barrier),
       ...couverture(s, 'zone/couvre', ez.couvre, (couvre) => sur({ couvre })),
-      ...formulaireDuPorteur(s, { sorte: 'zone', id: ez.id }, ez),
+      ...formulaireDuPorteur(s, { sorte: 'zone', id: ez.id }, ez, branches),
     );
   }
   propre.push(choixDeLaCouche(s, 'zone/couche', zone.z, (z) => sur({ z })));
@@ -1589,7 +1591,7 @@ function inspecteurDeZone(s: SessionDEdition, zone: ZoneLue): (Choix | Ligne | B
       ...propre,
       boutonDEdition('zone/uneFois', t('ecran.editeur.zone.uneFois'), sur({ once: !declencheur.once }), !!declencheur.once),
       ...couverture(s, 'zone/couvre', declencheur.couvre, (couvre) => sur({ couvre })),
-    ])];
+    ], true, branches)];
   }
   if (sel?.type === 'restZone') {
     const repos = scene.restZones![sel.idx];
@@ -1601,10 +1603,13 @@ function inspecteurDeZone(s: SessionDEdition, zone: ZoneLue): (Choix | Ligne | B
   return [ligne('zone/poignee', t('ecran.editeur.zone.poignee')), ...propre, boutonDEdition('zone/supprimer', t('ecran.editeur.inspecteur.supprimer'), { geste: 'supprimer' })];
 }
 
+/** Pourquoi rien ne se colle dans la session `s` : la case pointée n'est pas sur la couche éditée ; `null` si elle l'est. */
+const refusHorsCouche = (s: SessionDEdition): string | null => (s.pointee?.z !== s.z ? t('ecran.editeur.coller.horsCouche') : null);
+
 /** Copier l'entité sélectionnée de la session `s`, la coller sur la case pointée, la dupliquer. */
 function presse(s: SessionDEdition): Bouton[] {
   const choisie = entiteDeLaSelection(sceneEditee(s), s.sel) ? null : t('ecran.editeur.presse.aucune');
-  const coller = !s.presse ? t('ecran.editeur.coller.vide') : s.pointee?.z !== s.z ? t('ecran.editeur.coller.horsCouche') : null;
+  const coller = !s.presse ? t('ecran.editeur.coller.vide') : refusHorsCouche(s);
   return [
     boutonDEdition('copier', t('ecran.editeur.copier'), { geste: 'copier' }, false, choisie),
     boutonDEdition('coller', t('ecran.editeur.coller'), { geste: 'coller' }, false, coller),
@@ -1757,17 +1762,18 @@ function inspecteurDuPorteur(
   porteur: { sorte: SorteDePorteur; id: string },
   propres: (Choix | Ligne | Bouton | Formulaire)[],
   avecRetrait = true,
+  branches?: readonly string[],
 ): (Choix | Ligne | Bouton | Formulaire)[] {
   const donnee = porteurDuProjet(accesDe(porteur.sorte), projetEdite(s), idDeLaSceneEditee(s), porteur.id)!.donnee;
   const { renommer, retirer, avecs } = ECRITURES_DES_PORTEURS[porteur.sorte];
-  const retrait = avecRetrait
+  const retrait = avecRetrait && dessine(branches, `${prefixe}/supprimer`)
     ? [boutonDEdition(`${prefixe}/supprimer`, t('ecran.editeur.inspecteur.supprimer'), { geste: 'supprimer' }, false, retirer ? refusDeRetrait(s) : null)]
     : [];
   const noms = avecs && [porteur.id, ...avecs(projetEdite(s), idDeLaSceneEditee(s), s.sel, s.entreesDeFiche)];
   return [
     ...(renommer ? [formulaireDuNom(porteur.id, false, noms)] : []),
     ...propres,
-    ...formulaireDuPorteur(s, porteur, donnee),
+    ...formulaireDuPorteur(s, porteur, donnee, branches),
     ...retrait,
   ];
 }
@@ -1936,9 +1942,10 @@ function inspecteurDeLaLogique<S extends SorteDePorteur>(
   sorte: S,
   donnee: DonneeDuPorteur[S],
   avecRetrait: boolean,
+  branches?: readonly string[],
 ): (Choix | Ligne | Bouton | Formulaire)[] {
   const propres: ((s: SessionDEdition, donnee: DonneeDuPorteur[S]) => (Choix | Ligne | Bouton | Formulaire)[]) | undefined = PROPRES_DE_LA_LOGIQUE[sorte];
-  return inspecteurDuPorteur(s, sorte, { sorte, id: idDuPorteur(accesDe(sorte), donnee, idDeLaSceneEditee(s)) }, propres?.(s, donnee) ?? [], avecRetrait);
+  return inspecteurDuPorteur(s, sorte, { sorte, id: idDuPorteur(accesDe(sorte), donnee, idDeLaSceneEditee(s)) }, propres?.(s, donnee) ?? [], avecRetrait, branches);
 }
 
 /** Les documents dont l'inspecteur de la carte du monde, sans sélection, montre le porteur singulier : la carte, puis le
@@ -1948,11 +1955,11 @@ const DOCUMENTS_DE_L_INSPECTEUR_DE_LA_CARTE = ['carte', 'projet'] as const;
 /** L'inspecteur de la carte du monde ouverte de la session `s`, sans sélection : le formulaire qui change son
  *  identifiant (`formulaireDeLIdentifiant`), puis le formulaire tiré du schéma du porteur singulier de chacun de ses
  *  documents (`DOCUMENTS_DE_L_INSPECTEUR_DE_LA_CARTE`, `porteurDeLaSel`). */
-const inspecteurDeLaCarte = (s: SessionDEdition): (Choix | Ligne | Bouton | Formulaire)[] => [
+const inspecteurDeLaCarte = (s: SessionDEdition, branches?: readonly string[]): (Choix | Ligne | Bouton | Formulaire)[] => [
   formulaireDeLIdentifiant(projetEdite(s).worldMap!.id),
   ...DOCUMENTS_DE_L_INSPECTEUR_DE_LA_CARTE.flatMap((document) => {
     const porteur = porteurDeLaSel(null, document, idDeLaSceneEditee(s))!;
-    return formulaireDuPorteur(s, porteur, porteurDuProjet(accesDe(porteur.sorte), projetEdite(s), idDeLaSceneEditee(s), porteur.id)!.donnee);
+    return formulaireDuPorteur(s, porteur, porteurDuProjet(accesDe(porteur.sorte), projetEdite(s), idDeLaSceneEditee(s), porteur.id)!.donnee, branches);
   }),
 ];
 
@@ -1963,10 +1970,11 @@ const inspecteurDeLaCarte = (s: SessionDEdition): (Choix | Ligne | Bouton | Form
  *  son formulaire tiré du schéma (`formulaireDuPorteur`), puis, quand sa sorte se retire par la table (la carte du
  *  monde), le bouton qui le retire du projet, refusé avec sa raison (`refusDeRetrait`) ; rien sans lui. Chaque
  *  inspecteur propre s'appelle par son nom dans la table : la fermeture d'appels de la garde #841 le suit depuis
- *  `editer`. `retraitDuPorteurLogique` inclut le bouton de retrait du porteur entier dans l'inspecteur de la zone Logique. */
+ *  `editer`. `retraitDuPorteurLogique` inclut le bouton de retrait du porteur entier dans l'inspecteur de la zone Logique ;
+ *  `branches` ne rend que les éléments sous ces préfixes d'id (`dessine`). */
 export function inspecteurDeLaSession(
   s: SessionDEdition,
-  { retraitDuPorteurLogique = true }: { retraitDuPorteurLogique?: boolean } = {},
+  { retraitDuPorteurLogique = true, branches }: { retraitDuPorteurLogique?: boolean; branches?: readonly string[] } = {},
 ): (Choix | Ligne | Bouton | Formulaire)[] {
   const scene = sceneEditee(s);
   const ent = entiteDeLaSelection(scene, s.sel);
@@ -1974,18 +1982,18 @@ export function inspecteurDeLaSession(
   const zone = zonesLues(scene).find((z) => sameSel(z.sel, s.sel));
   const porteur = porteurDeLaSel(s.sel, s.document, idDeLaSceneEditee(s));
   const donnee = porteur && porteurDuProjet(accesDe(porteur.sorte), projetEdite(s), idDeLaSceneEditee(s), porteur.id)?.donnee;
-  if (ent) return inspecteurDEntite(s, ent);
+  if (ent) return inspecteurDEntite(s, ent, branches);
   if (entree) return inspecteurDEntree(s, entree);
-  if (zone) return inspecteurDeZone(s, zone);
-  if (s.sel && porteur && donnee) return inspecteurDeLaLogique(s, porteur.sorte, donnee, retraitDuPorteurLogique);
+  if (zone) return inspecteurDeZone(s, zone, branches);
+  if (s.sel && porteur && donnee) return inspecteurDeLaLogique(s, porteur.sorte, donnee, retraitDuPorteurLogique, branches);
   const architecture = inspecteurDArchitecture(s);
   if (architecture.length) return architecture;
   if (s.sel) return inspecteurDArete(s);
   if (!porteur || !donnee) return [];
-  const retrait = ECRITURES_DES_PORTEURS[porteur.sorte].retirer
+  const retrait = ECRITURES_DES_PORTEURS[porteur.sorte].retirer && dessine(branches, `${porteur.sorte}/retirer`)
     ? [boutonDEdition(`${porteur.sorte}/retirer`, t('ecran.editeur.singulier.retirer'), { geste: 'supprimer' }, false, refusDeRetrait(s))] : [];
-  const propres: { readonly [S in SorteDePorteur]?: () => (Choix | Ligne | Bouton | Formulaire)[] } = { scene: () => inspecteurDeScene(s), carte: () => inspecteurDeLaCarte(s) };
-  return [...(propres[porteur.sorte]?.() ?? formulaireDuPorteur(s, porteur, donnee)), ...retrait];
+  const propres: { readonly [S in SorteDePorteur]?: () => (Choix | Ligne | Bouton | Formulaire)[] } = { scene: () => inspecteurDeScene(s, branches), carte: () => inspecteurDeLaCarte(s, branches) };
+  return [...(propres[porteur.sorte]?.() ?? formulaireDuPorteur(s, porteur, donnee, branches)), ...retrait];
 }
 
 /** Les pas des réglettes de la grille, en cases, de l'échelle, en mètres par case, et du nord, en degrés. */
@@ -2036,7 +2044,7 @@ function ancresDeBataille(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
  *  défaut ; son repos sur place, et, s'il offre l'auberge, ses couchages (`boutonsDesCouchages`), ses couchages déclarés à retirer ;
  *  ses drapeaux de départ, et le
  *  formulaire qui en ajoute un ; ses ancres de bataille. */
-function inspecteurDeScene(s: SessionDEdition): (Choix | Ligne | Bouton | Formulaire)[] {
+function inspecteurDeScene(s: SessionDEdition, branches?: readonly string[]): (Choix | Ligne | Bouton | Formulaire)[] {
   const scene = sceneEditee(s);
   const sur = (patch: PatchDeScene): GesteDEdition => ({ geste: 'scene', patch });
   const scalaire = (patch: NonNullable<PatchDeScene['scalaires']>) => sur({ scalaires: patch });
@@ -2075,7 +2083,7 @@ function inspecteurDeScene(s: SessionDEdition): (Choix | Ligne | Bouton | Formul
       ...choixDeLaFeuilleDId({ type: 'visibilite' }, s.catalogue).map((v) => boutonDEdition(`scene/visibilite/${v.id}`, v.label, scalaire({ visibilite: { id: v.id } }), scene.visibilite?.id === v.id)),
     ], 'liste'),
     ...musiqueDeLaScene(scene),
-    ...formulaireDuPorteur(s, { sorte: 'scene', id: scene.id }, scene),
+    ...formulaireDuPorteur(s, { sorte: 'scene', id: scene.id }, scene, branches),
     ...PARTS_RELIEF.map((part) => choix(`scene/relief/${part}`, t(`ecran.editeur.scene.relief.${part}`), matieresDuCatalogue('relief', s.catalogue).map((m) => {
       const matiere: Scene['reliefDefaults'][typeof part] = { id: m.id };
       return boutonDEdition(`scene/relief/${part}/${m.id}`, m.label, sur({ relief: { [part]: matiere } }), scene.reliefDefaults[part].id === m.id);
@@ -2528,10 +2536,10 @@ function defautSuivi(s: SessionDEdition): ZoneDeLEdition[] {
 /** Le bouton des zones `z`, toutes ou certaines, qui joue le geste d'édition `edition`, un qui l'offre sans refus
  *  d'abord ; `undefined` si aucun ne le joue. */
 export function boutonDeLEdition(z: Partial<ZonesDeLEditeur>, edition: unknown): Bouton | undefined {
-  const cle = jsonCanonique({ edition });
+  const joue = { edition };
   const geste = estObjet(edition) ? edition.geste : undefined;
   const jouant = Object.values(z).flat().flatMap((e: Ligne | Choix | Bouton | Formulaire | Plan) => (e.type === 'bouton' ? [e] : e.type === 'choix' || e.type === 'liste' ? e.valeurs : []))
-    .filter((b) => 'edition' in b.jeu && b.jeu.edition.geste === geste && jsonCanonique(b.jeu) === cle);
+    .filter((b) => 'edition' in b.jeu && b.jeu.edition.geste === geste && memeJsonCanonique(b.jeu, joue));
   return jouant.find((b) => !b.refus) ?? jouant[0];
 }
 
@@ -2560,8 +2568,7 @@ export function gesteDuFormulaire(z: Pick<ZonesDeLEditeur, 'editeur.inspecteur'>
   if (jeu.type === 'identifier') {
     const designe = (jeu.args as unknown[]).slice(0, -1);
     const id: unknown = jeu.args[jeu.args.length - 1];
-    const pose = jsonCanonique(designe);
-    const offert = formulaires.some((f) => jsonCanonique(f.champs.flatMap((c) => (c.type === 'fixe' ? [c.valeur] : []))) === pose);
+    const offert = formulaires.some((f) => memeJsonCanonique(f.champs.flatMap((c) => (c.type === 'fixe' ? [c.valeur] : [])), designe));
     if (!offert || typeof id !== 'string') return undefined;
     const [element, parent] = [...designe].reverse() as (string | undefined)[];
     return { geste: 'identifier', id, ...(element === undefined ? {} : { element }), ...(parent === undefined ? {} : { parent }) };
@@ -2632,7 +2639,9 @@ function estUnGesteDuPointeur(g: unknown): g is Extract<GesteDEdition, { point: 
 /** Le geste d'édition que joue `jeu` sur la session `s`, le même pour tous les hôtes : `{ type, args }`, le formulaire de
  *  l'inspecteur (`gesteDuFormulaire`), refusé en `validation` s'il n'est pas celui des zones, en `regle` de son refus
  *  (`refusDuFormulaire`) ; ou `{ edition }` : l'issue d'un enregistrement, d'un chargement de planche ou du chapitre
- *  attendu, refusée en `validation` hors de leur attente, un geste du pointeur, ou le geste d'un bouton des zones
+ *  attendu, refusée en `validation` hors de leur attente, un geste du pointeur, l'entité `entite` venue d'ailleurs à
+ *  coller (`{ geste: 'coller', entite }`), refusée en `regle` sans case pointée sur la couche (`refusHorsCouche`) ou de sa
+ *  première faute (`fautesDeLEntite`, dite par `refusDeValeurDit`), ou le geste d'un bouton des zones
  *  (`boutonDeLEdition`), refusé en `validation` sans lui, en `regle` de son refus. Une valeur que la session n'écrit pas
  *  (`refusDeLaValeurDit`) ou un nom, un identifiant qu'elle ne donne pas (`refusDuRenommage`) se refuse en `regle`. Les
  *  effets d'`enregistrer` et de `tester` restent à l'hôte qui les porte. #6548 */
@@ -2653,6 +2662,12 @@ export function gesteDuJeuDeLEdition(s: SessionDEdition, jeu: object): GesteDEdi
       const { book, ch } = edition;
       valider(s.source.chapitreEnAttente?.book === book && s.source.chapitreEnAttente.ch === ch, `editer : chapitre, ${book} ch.${ch} n’est pas le chapitre attendu`);
     }
+    else if (estObjet(edition) && edition.geste === 'coller' && 'entite' in edition && Object.keys(edition).length === 2) {
+      const horsCouche = refusHorsCouche(s);
+      if (horsCouche) throw new ErreurDeGeste('regle', horsCouche);
+      const [faute] = fautesDeLEntite(edition.entite, s.catalogue);
+      if (faute) throw new ErreurDeGeste('regle', refusDeValeurDit({ regle: faute.message }, faute.chemin));
+    }
     else if (!estUnGesteDuPointeur(edition)) {
       const b = boutonDeLEdition(zonesDeLEditeur(s), edition);
       valider(b, 'editer : edition, un geste du pointeur ({ geste: appui | glisse | relache, point: { case: { x, y }, f: { x, y } } }, la case en entiers), l’issue d’un enregistrement ({ geste: enregistrement, reussi }), celle d’un chargement de planche ({ geste: chargement, image: { largeur, hauteur } | null }), celle du chapitre attendu ({ geste: chapitre, book, ch, texte: texte | null }) ou le geste `{ edition }` d’un bouton des zones editeur.*');
@@ -2669,9 +2684,12 @@ export function gesteDuJeuDeLEdition(s: SessionDEdition, jeu: object): GesteDEdi
  *  `enregistrer` ni à `tester`. #6548 */
 export const jouerDansLEdition = (s: SessionDEdition, jeu: object): SessionDEdition => editer(s, gesteDuJeuDeLEdition(s, jeu));
 
-/** Le terrain de la scène en jeu d'une session (`terrainDeLaScene`), une fois par scène. */
-const terrainDeLaVue = memoByRef(terrainDeLaScene);
+/** Le terrain de la scène en jeu d'une session (`terrainDeLaScene`), une fois par scène et par catalogue. */
+const terrainDeLaVue = memoParIdentiteEtDeps<Scene, TerrainEnVue>(memoByRef);
 
-/** Le terrain de la scène éditée de la session `s`, telle qu'elle se joue (`vueDeLaScene`), tout en vue : le même objet
- *  tant que la scène ne change pas. #6548 */
-export const terrainDeLEdition = (s: SessionDEdition): TerrainEnVue => terrainDeLaVue(vueDeLaScene(s));
+/** Le terrain de la scène éditée de la session `s`, telle qu'elle se joue (`vueDeLaScene`), tout en vue sous le catalogue
+ *  de la session : le même objet tant que ni la scène ni le catalogue ne changent. #6548 */
+export const terrainDeLEdition = (s: SessionDEdition): TerrainEnVue => {
+  const scene = vueDeLaScene(s);
+  return terrainDeLaVue(scene, [s.catalogue], () => terrainDeLaScene(scene, s.catalogue));
+};

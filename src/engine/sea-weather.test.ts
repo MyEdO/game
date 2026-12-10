@@ -268,9 +268,9 @@ describe('effets d’ambiance — Précipitations / Température / Visibilité (
       pluie: precipitationTestMods('abondantes', { id: 'voile' }, cat)[0],
       brume: visibilityTestDRMods('brume', 25, cat)[0],
     }))).toMatchObject([
-      { pluie: { value: -10 }, brume: { value: -1 } },
-      { pluie: { value: -5, label: t('tp.modWeather', { weather: 'Averse du témoin' }) }, brume: { value: -4, label: 'Brume du témoin' } },
-      { pluie: { value: -10 }, brume: { value: -1 } },
+      { pluie: { value: -10 }, brume: { dr: -1 } },
+      { pluie: { value: -5, label: t('tp.modWeather', { weather: 'Averse du témoin' }) }, brume: { dr: -4, label: 'Brume du témoin' } },
+      { pluie: { value: -10 }, brume: { dr: -1 } },
     ]);
   });
 

@@ -275,7 +275,9 @@
       "label": "Pluie",
       "desc": "La pluie réduit la visibilité à 25 mètres ou moins. De plus, les armes à distance subissent une pénalité de -10 à cause du vent et de la pluie.",
       "visibiliteM": 25,
-      "rangedMod": -10,
+      "attaque": {
+        "id": "tir-sous-la-pluie"
+      },
       "temperature": {
         "id": "intemperies"
       },
@@ -291,9 +293,11 @@
       "desc": "De terribles orages réduisent la visibilité à un niveau proche de zéro, rendant tout son inférieur à un cri impossible à entendre et imposant une pénalité de -10 à tous les Tests physiques. Tout et tous ceux qui ne sont pas à l'abri sont trempés en quelques minutes. L'eau ruisselle sur la route, creusant de profonds sillons, de sorte que la route n'est plus qu'un marécage. Les armes à distance subissent une pénalité de -20 à cause du mauvais temps, et la poudre à canon exposée est immédiatement inutilisable. Les animaux ayant le Trait Nerveux peuvent également être effrayés par des éclairs soudains pendant les orages.",
       "visibiliteM": 0,
       "physicalTestMod": -10,
-      "rangedMod": -20,
       "powderUseless": true,
       "lightningNervous": true,
+      "attaque": {
+        "id": "tir-sous-la-pluie-diluvienne"
+      },
       "temperature": {
         "id": "intemperies-violentes"
       },

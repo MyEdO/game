@@ -45,6 +45,7 @@ export const MAISON_MASQUEES = [
   { famille: 'maison-masquee', fichier: 'src/data/actions.json', ref: '["retour-zone","maison","",""]', occurrence: 1 },
   { famille: 'maison-masquee', fichier: 'src/data/actions.json', ref: '["sur-place","maison","",""]', occurrence: 1 },
   { famille: 'maison-masquee', fichier: 'src/data/actions.json', ref: '["validation-surincantation","maison","",""]', occurrence: 1 },
+  { famille: 'maison-masquee', fichier: 'src/data/buildings.json', ref: '["caveau","maison","",""]', occurrence: 1 },
   { famille: 'maison-masquee', fichier: 'src/data/buildings.json', ref: '["chapelle","maison","",""]', occurrence: 1 },
   { famille: 'maison-masquee', fichier: 'src/data/buildings.json', ref: '["echoppe","maison","",""]', occurrence: 1 },
   { famille: 'maison-masquee', fichier: 'src/data/buildings.json', ref: '["forge","maison","",""]', occurrence: 1 },

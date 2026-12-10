@@ -31,6 +31,7 @@ import {
   edgeOf,
   FABRIQUES_DE_CLE_D_ARETE,
   heightAt,
+  isWalkable,
   plancherPresent,
   porteAuteur,
   tileAt,
@@ -45,6 +46,7 @@ import { estNavire } from '../engine/coque';
 import { sceneEntitySchema } from '../data/schemas/defs-scenes/scene';
 import { porterLesCases, type CarteDeCases } from './translationDeLaScene';
 import { estAbsent, terrainDeCoque } from './monde/terrain';
+import { gradeBetween } from './monde/relief';
 import { vehiculeDuCombattant, type VehiculeDuCombattant } from './apparence/combattant';
 import { ficheDEntite } from './monde/sceneNpc';
 import { memoByRefDeps } from './monde/sceneMemo';
@@ -270,13 +272,55 @@ function poserLeNavire(hote: Scene, navire: Scene, pose: PoseDeNavire, cat: Cata
   };
 }
 
-/** `scene` avec les ponts de chacun de ses navires posés (`poserLeNavire`) : la dérivation qu'une scène subit à son
- *  chargement en jeu, et la vue que l'éditeur en montre ; la dériver de nouveau rend la même scène. Retenue par
+/** Un flanc : l'arête `place` entre les ponts de deux navires au contact, de l'un à l'autre une escalade facile ;
+ *  `navire`, celui dont le pont est le plus haut ; `franchissable`, si l'arête porte déjà un segment franchissable des
+ *  ponts posés (un plat-bord). LDB 15 l.53, l.55 ; CRB 032 l.13 */
+interface Flanc {
+  place: { x: number; y: number; side: 'N' | 'E'; z: number };
+  navire: string;
+  franchissable: boolean;
+}
+
+/** Une scène dont les ponts des navires sont posés (`poserLeNavire`), ce que la marche y lit (`isWalkable`). */
+type SceneDesPontsPoses = SceneDesNavires & Parameters<typeof isWalkable>[0];
+
+/** Les flancs des navires de `scene`, ses ponts posés (`Flanc`) : chaque arête entre deux cases voisines orthogonales des
+ *  ponts de deux navires, à la même couche, où l'on se tient (`isWalkable`), entre lesquelles le relief est une falaise
+ *  (`gradeBetween`), et que les ponts posés laissent sans segment ou couvrent d'un segment franchissable. Retenus par
  *  `scene` et la version des datasets (`memoByRef`). */
+const memoriserLesFlancs = memoByRefDeps<SceneDesPontsPoses, readonly Flanc[]>();
+const flancsDesNavires = (scene: SceneDesPontsPoses, cat: Catalogue): readonly Flanc[] =>
+  memoriserLesFlancs(scene, [cat], () => {
+    const cases = new Map<string, { navire: string; hauteur: number }>();
+    const segments = new Map<string, WallSeg>();
+    for (const { pose, navire } of naviresPoses(scene, cat)) {
+      const e = emprise(navire, pose, cat);
+      for (const c of e.cases) if (isWalkable(scene, c.x, c.y, c.z, undefined, cat)) cases.set(`${c.x},${c.y},${c.z}`, { navire: pose.id, hauteur: c.hauteur });
+      for (const { arete, place } of e.aretes) segments.set(edgeKey(place), arete);
+    }
+    return [...cases].flatMap(([cle, a]) => {
+      const [x, y, z] = cle.split(',').map(Number);
+      return [[1, 0], [0, 1]].flatMap(([dx, dy]): Flanc[] => {
+        const b = cases.get(`${x + dx},${y + dy},${z}`);
+        if (!b || b.navire === a.navire || gradeBetween(a.hauteur, b.hauteur) !== 'cliff') return [];
+        const place = { ...garanti(edgeOf(x, y, x + dx, y + dy), cle, 'arête du flanc'), z };
+        const segment = segments.get(edgeKey(place));
+        if (segment && !segment.crossable) return [];
+        return [{ place, navire: a.hauteur > b.hauteur ? a.navire : b.navire, franchissable: !!segment }];
+      });
+    });
+  });
+
+/** `scene` avec les ponts de chacun de ses navires posés (`poserLeNavire`), et l'escalade facile de leurs flancs
+ *  (`flancsDesNavires`) : la dérivation qu'une scène subit à son chargement en jeu, et la vue que l'éditeur en montre ;
+ *  la dériver de nouveau rend la même scène. Retenue par `scene` et la version des datasets (`memoByRef`). */
 const memoriserLaScenePosee = memoByRefDeps<Scene, Scene>();
 export function poserLesNavires(scene: Scene, cat: Catalogue = catalogueDuProcessus()): Scene {
-  return memoriserLaScenePosee(scene, [cat], () =>
-    naviresPoses(scene, cat).reduce((s, { pose, navire }) => poserLeNavire(s, navire, pose, cat), scene));
+  return memoriserLaScenePosee(scene, [cat], () => {
+    const posee = naviresPoses(scene, cat).reduce((s, { pose, navire }) => poserLeNavire(s, navire, pose, cat), scene);
+    return flancsDesNavires(posee, cat).reduce((s, { place: { x, y, side, z }, franchissable }) =>
+      patchWall(franchissable ? s : setEdgeWall(s, x, y, side, z, 'wall'), x, y, side, z, { climb: { kind: 'ladder' } }), posee);
+  });
 }
 
 /** Pose à la case demandée le navire et son cap, si toute sa flottaison tient dans la carte. */
@@ -307,12 +351,13 @@ export function flottaisonDuNavire(scene: Pick<Scene, 'metresPerTile'>, entite: 
 }
 
 /** Ce que les ponts des navires de `scene` y posent, par l'id de leur entité : leurs cases (clés `x,y,z`) et leurs arêtes
- *  (`edgeKey`), qu'un hôte garde pour la marche et le pointage, le navire se montrant par son modèle 3D
+ *  (`edgeKey`), avec, pour le navire le plus haut, chaque flanc (`flancsDesNavires`) qu'aucune arête de ses ponts ne
+ *  porte déjà, qu'un hôte garde pour la marche et le pointage, le navire se montrant par son modèle 3D
  *  (`coquesDeLaScene`) ; sa flottaison : les cases (clés `x,y,z`) du rectangle de ses ponts à l'étage de son pont le
  *  plus bas, la mer qui borde sa coque, sa flottaison étant à la hauteur 0 de la scène ; et les entités qu'il emporte
  *  quand il se déplace (`deplacerLeNavire`), par leur id : celles de ses ponts (`poserLeNavire`) et toute autre posée
  *  sur l'une de ses cases. */
-export function provenanceDesNavires(scene: SceneDesNavires, cat: Catalogue = catalogueDuProcessus()): { cases: ReadonlyMap<string, string>; aretes: ReadonlyMap<string, string>; flottaison: ReadonlyMap<string, string>; entites: ReadonlyMap<string, string> } {
+export function provenanceDesNavires(scene: SceneDesPontsPoses, cat: Catalogue = catalogueDuProcessus()): { cases: ReadonlyMap<string, string>; aretes: ReadonlyMap<string, string>; flottaison: ReadonlyMap<string, string>; entites: ReadonlyMap<string, string> } {
   const cases = new Map<string, string>();
   const aretes = new Map<string, string>();
   const flottaison = new Map<string, string>();
@@ -324,6 +369,7 @@ export function provenanceDesNavires(scene: SceneDesNavires, cat: Catalogue = ca
     for (const c of casesDeFlottaison(pose, pose.z)) flottaison.set(`${c.x},${c.y},${c.z}`, pose.id);
     for (const d of navire.entities ?? []) entites.set(idSurLaScene(pose.id, d.id), pose.id);
   }
+  for (const { place, navire } of flancsDesNavires(scene, cat)) if (!aretes.has(edgeKey(place))) aretes.set(edgeKey(place), navire);
   for (const e of scene.entities) {
     const navire = cases.get(`${e.pos.x},${e.pos.y},${e.z ?? 0}`);
     if (navire && navire !== e.id && !entites.has(e.id)) entites.set(e.id, navire);
@@ -333,7 +379,7 @@ export function provenanceDesNavires(scene: SceneDesNavires, cat: Catalogue = ca
 
 /** Les navires posés `a` et `b` de `scene` se touchent-ils : une case de la flottaison de l'un orthogonalement voisine
  *  d'une case de la flottaison de l'autre, au même étage (`provenanceDesNavires`) ? PUR. MSRC 14 l.161, l.165 */
-export function pontsAuContact(scene: SceneDesNavires, a: string, b: string, cat: Catalogue = catalogueDuProcessus()): boolean {
+export function pontsAuContact(scene: SceneDesPontsPoses, a: string, b: string, cat: Catalogue = catalogueDuProcessus()): boolean {
   const { flottaison } = provenanceDesNavires(scene, cat);
   return [...flottaison].some(([cle, id]) => {
     if (id !== a) return false;
@@ -343,7 +389,7 @@ export function pontsAuContact(scene: SceneDesNavires, a: string, b: string, cat
 }
 
 /** Les arêtes de `scene` hors de celles des ponts de ses navires (`provenanceDesNavires`) : celles qu'un hôte dessine. */
-export function aretesHorsDesNavires(scene: SceneDesNavires & Pick<Scene, 'walls'>, cat: Catalogue = catalogueDuProcessus()): WallSeg[] {
+export function aretesHorsDesNavires(scene: SceneDesPontsPoses & Pick<Scene, 'walls'>, cat: Catalogue = catalogueDuProcessus()): WallSeg[] {
   const { aretes } = provenanceDesNavires(scene, cat);
   return (scene.walls ?? []).filter((seg) => !aretes.has(edgeKey(seg)));
 }
@@ -414,7 +460,8 @@ export interface PoseDemandee {
  *  `quarts` quarts de tour horaires ; `bord`, les cases de ses ponts au départ (clés `x,y,z`) ; `cles`, chaque clé
  *  de flag d'une case ou d'une arête de ses ponts au départ (`collapsedTileKey`, `FABRIQUES_DE_CLE_D_ARETE`) vers
  *  celle de sa place à l'arrivée. Une arête que deux navires au contact partagent porte le segment du dernier posé
- *  (`provenanceDesNavires`) : sa clé suit ce navire seul. */
+ *  (`provenanceDesNavires`) : sa clé suit ce navire seul ; un flanc (`flancsDesNavires`) n'est l'arête d'aucun plan, il
+ *  ne suit aucun navire et se dérive de nouveau à l'arrivée (`poserLesNavires`). */
 export interface DeplacementDuNavire {
   carte: CarteDeCases;
   quarts: number;
@@ -424,7 +471,7 @@ export interface DeplacementDuNavire {
 
 /** Le déplacement du navire `id` de `scene` vers la pose `vers`, `null` s'il n'y est pas posé ou si ses ponts n'y
  *  tiennent pas dans la carte. PUR. */
-export function deplacementDuNavire(scene: SceneDesNavires, id: string, vers: PoseDemandee, cat: Catalogue = catalogueDuProcessus()): DeplacementDuNavire | null {
+export function deplacementDuNavire(scene: SceneDesPontsPoses, id: string, vers: PoseDemandee, cat: Catalogue = catalogueDuProcessus()): DeplacementDuNavire | null {
   const depart = naviresPoses(scene, cat).find((n) => n.pose.id === id);
   const ent = scene.entities.find((e) => e.id === id);
   const arrivee = ent && poseDe(scene, { ...ent, ...vers }, cat);

@@ -24,6 +24,7 @@ import {
   portrait,
   retour,
   rond,
+  rondsDuZoom,
   ruban,
   signets,
   apercu,
@@ -64,7 +65,7 @@ const ICONES = {
   fermer: 'interface/fermer', fait: 'interface/fait', ajouter: 'interface/ajouter', precedent: 'interface/precedent',
   suivant: 'interface/suivant', revenir: 'interface/revenir', journal: 'navigation/journal', reglages: 'interface/reglages',
   arme: 'objet/arme', carte: 'expedition/cartographie', bourse: 'ressource/bourse', voyage: 'scenario/voyage', chope: 'repos/chope',
-  destin: 'ressource/destin', blessures: 'ressource/blessures',
+  destin: 'ressource/destin', blessures: 'ressource/blessures', zoomAvant: 'interface/zoom-avant', zoomArriere: 'interface/zoom-arriere',
 } as const;
 /** Les dessins de la planche, par le nom de leur rôle (`ICONES`). */
 type Dessins = Record<keyof typeof ICONES, DessinDIcone>;
@@ -88,7 +89,8 @@ const boutons = (D: Dessins) => feuille('Boutons', 'bois',
     piece('{ ferme }', rond(D.arme, 'Attaquer', '', 'moyen', { ferme: true })), piece("rond(2, …, 'petit')", rond(2, 'Deux', '', 'petit'))),
   suite(piece('outil(carte, …)', outil(D.carte, 'Carte', '')), piece('{ ouvert }', outil(D.carte, 'Carte', '', { ouvert: true })), piece('{ ferme }', outil(D.carte, 'Carte', '', { ferme: true })),
     piece("{ taille: 'grand' }", outil(D.carte, 'Carte', '', { taille: 'grand' })),
-    piece('moinsPlus(entre, reglage)', moinsPlus('<b class="chiffres">3</b>', reglage(D))), piece('{ moins: false }', moinsPlus('<b class="chiffres">0</b>', reglage(D, false)))),
+    piece('moinsPlus(entre, reglage)', moinsPlus('<b class="chiffres">3</b>', reglage(D))), piece('{ moins: false }', moinsPlus('<b class="chiffres">0</b>', reglage(D, false))),
+    piece('rondsDuZoom(dessins)', rondsDuZoom(D)), piece('{ rapprocher: false }', rondsDuZoom(D, { rapprocher: false }))),
   suite(...(['grand', 'moyen', 'petit'] as const).map((t) => piece(`medaillon(carte, { taille: '${t}' })`, medaillon(D.carte, { taille: t }))),
     piece('{ vise }', medaillon(D.carte, { taille: 'grand', vise: true })), piece('{ ferme }', medaillon(D.carte, { taille: 'grand', ferme: true })), piece('{ inerte }', medaillon(D.carte, { taille: 'grand', inerte: true }))),
   suite(piece('croix(fermer, attrs) · coins(ronds) · retour(…) · ouvrir(…)', scene(300, croix(D.fermer, 'data-a="fermer"')

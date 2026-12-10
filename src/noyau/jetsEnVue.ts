@@ -15,9 +15,22 @@ import type {
   BatchParticipant, CascadeRoll, IssueOpposee, CascadeStep, PendingCastOpposition, PendingDefense, SeuilDeSauvegarde,
 } from './pendings';
 import { fleeBackstab, fleeTouche } from './pendings';
-import { attackTestOf, defenseTestOf, sommeDesModificateursDR, type AttackResult, type RollBreakdown } from '../engine/combat';
-import type { BodyShape, CauseDuDeces, CharKey, Combatant, ConditionId, Difficulty, HitLocation, ModLine, RaisonDuRetrait, Weapon } from '../engine/types';
-import { CHAR_LABELS } from '../engine/types';
+import { attackTestOf, defenseTestOf, type AttackResult, type RollBreakdown } from '../engine/combat';
+import type {
+  BodyShape,
+  CauseDuDeces,
+  CharKey,
+  Combatant,
+  ConditionId,
+  Difficulty,
+  HitLocation,
+  LigneDeDR,
+  LigneDeSource,
+  ModLine,
+  RaisonDuRetrait,
+  Weapon,
+} from '../engine/types';
+import { CHAR_LABELS, sommeDesModificateursDR } from '../engine/types';
 import type { Status } from '../engine/money';
 import type { TestNomme } from '../engine/reglesChiffrees';
 import { getTestPolicy } from '../engine/testPolicy';
@@ -34,10 +47,10 @@ import {
   type OrigineDuJet,
   palierDuJet,
   type TestResult,
+  bumpSL,
   cibleBrute,
   cibleMesuree,
   type CibleMesuree,
-  type SourceDeCible,
   verdictNaturel,
   type VerdictDuJet,
 } from '../engine/tests';
@@ -113,7 +126,7 @@ export interface CompositionDeJet {
 }
 
 type DonneesDeLigne =
-  | { genre: 'test'; qui: string | null; test: string; cible: number | null; jet: DeDuTest | null; sort?: ReferenceDeSort; mods?: ModLine[]; modsDR?: ModLine[]; composition?: CompositionDeJet; seuil?: RollBreakdown['seuil']; /** Les sources d'Avantage que porte la cible. CRB 024 l.144 ; CRB 037 l.13 */ sources?: readonly SourceDeCible[] }
+  | { genre: 'test'; qui: string | null; test: string; cible: number | null; jet: DeDuTest | null; sort?: ReferenceDeSort; mods?: ModLine[]; modsDR?: LigneDeDR[]; composition?: CompositionDeJet; seuil?: RollBreakdown['seuil']; /** Les sources d'Avantage et de Désavantage que porte la cible. CRB 024 l.50-54 */ sources?: readonly LigneDeSource[] }
   | { genre: 'table'; qui: string | null; table: string; jet: { d100: number; effectif: number; ligne: string } | null }
   | { genre: 'de'; qui: string | null; de: string; jet: { naturel: number; total: number; lecture: string } | null };
 
@@ -471,7 +484,7 @@ export interface JetEnVue {
   lignes: LigneDeJet[];
   /** Comparaison attestée. Un Test peut avoir été forcé sans marge d'opposition calculée. */
   oppose: OppositionEnVue | null;
-  modsDR?: ModLine[];
+  modsDR?: LigneDeDR[];
   /** Comparaisons d'un même jet figé avec plusieurs réponses, indexées par rangée de réponse. */
   comparaisons?: { reponse: number; gagnante: 'fige' | 'reponse' | null; drNet: number }[];
 }
@@ -570,9 +583,9 @@ export const libelleDeLAttaqueFigee = (pd: Pick<PendingDefense, 'suite' | 'weapo
   (pd.suite.mode === 'machine' && pd.suite.coup.manoeuvre?.kind ? pd.weapon.label : t('jet.attaque'));
 
 /** Le jet d'attaque figé tel qu'il se lit avant la réponse de la Défense. */
-export function lectureDeLAttaqueFigee(pd: Pick<PendingDefense, 'atk' | 'atkCompo'>) {
+export function lectureDeLAttaqueFigee(pd: Pick<PendingDefense, 'atk' | 'atkCompo'>, cat: Catalogue) {
   const modsDR = pd.atkCompo?.modsDR;
-  return { jet: { ...pd.atk, sl: pd.atk.sl + sommeDesModificateursDR(modsDR) }, modsDR };
+  return { jet: bumpSL(pd.atk, sommeDesModificateursDR(modsDR), getTestPolicy(cat)), modsDR };
 }
 
 /** La graphie du seuil d'un dé (#1508). */
@@ -602,8 +615,8 @@ type ReglagesDeLigne = {
   composition?: CompositionDeJet;
   seuil?: RollBreakdown['seuil'];
   mods?: ModLine[];
-  modsDR?: ModLine[];
-  sources?: readonly SourceDeCible[];
+  modsDR?: LigneDeDR[];
+  sources?: readonly LigneDeSource[];
   forcee?: boolean;
   puissance?: true;
 };
@@ -617,7 +630,8 @@ export function referenceDuSujet(sujet: { skill?: RefDesignee; characteristic?: 
 }
 
 function ligne(qui: string | null | undefined, test: string, r: JetLu, cible: number | null | undefined, options: ReglagesDeLigne = {}, cat: Catalogue): LigneLue {
-  const { id, reference, sort, masque, cacherDR, composition, seuil, mods, modsDR, sources, forcee, puissance } = options;
+  const { id, reference, sort, masque, cacherDR, composition, seuil, mods, modsDR, forcee, puissance } = options;
+  const sources = options.sources ?? r?.sources;
   const teste: TestJete['reference'] | null | undefined = puissance ? { genre: 'puissance' } : reference;
   const c = r?.target ?? cible ?? null;
   const reussi = r?.success ?? (r != null && c != null && evaluateTest(r.roll, cibleBrute({ ...r, target: c }), undefined, getTestPolicy(cat)).success);
@@ -666,7 +680,7 @@ function sorteDe(flux: FlowKey, lignes: LigneLue[], oppose: OppositionEnVue | nu
   return lignes.length > 1 ? 'multiple' : 'simple';
 }
 
-const vue = (flux: FlowKey, lignes: LigneLue[], oppose: OppositionEnVue | null = null, modsDR?: ModLine[], sorte = sorteDe(flux, lignes, oppose)): JetLuEnVue =>
+const vue = (flux: FlowKey, lignes: LigneLue[], oppose: OppositionEnVue | null = null, modsDR?: LigneDeDR[], sorte = sorteDe(flux, lignes, oppose)): JetLuEnVue =>
   ({ flux, sorte, lignes, oppose, ...(modsDR?.length ? { modsDR } : {}) });
 
 const oppositionEnVue = (o: Pick<OpposedResult, 'winner' | 'netSL'>): OppositionEnVue =>
@@ -741,12 +755,12 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     if (!annonce?.jet || !('pending' in annonce.jet)) return null;
     const attaque = annonce.jet.pending;
     const lignes = [ligne(pa.attackerId, attaque.label, null, attaque.target, {
-      id: 'attaquant', reference: referenceAttaque, mods: attaque.mods, modsDR: attaque.modsDR,
+      id: 'attaquant', reference: referenceAttaque, mods: attaque.mods, modsDR: attaque.modsDR, sources: attaque.sources,
       composition: compositionDuJet(attaque),
     }, cat)];
     const defense = annonce.defense;
     if (defense && 'pending' in defense) lignes.push(ligne(pa.targetId, defense.pending.label, null, null, {
-      id: 'defenseur', reference: referenceDuSujet(defense.pending.test), mods: defense.pending.mods, composition: compositionDuJet({ ...defense.pending, base: null }),
+      id: 'defenseur', reference: referenceDuSujet(defense.pending.test), mods: defense.pending.mods, modsDR: defense.pending.modsDR, composition: compositionDuJet({ ...defense.pending, base: null }),
     }, cat));
     return vue('attaque', lignes, null, undefined, defense ? 'oppose' : 'simple');
   },
@@ -761,12 +775,12 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     const referenceDefense = referenceDuSujet(test || undefined);
     if (pd.result) return lireCoup('defense', pd.attackerId, pd.defenderId, pd.result, referenceAttaque, referenceDefense, fenetreDeDefense(s)?.issue?.faits, cat);
     const revele = jetFigeRevele(s, JET_FIGE.defense(pd));
-    const attaque = lectureDeLAttaqueFigee(pd);
+    const attaque = lectureDeLAttaqueFigee(pd, cat);
     const lignes = [ligne(pd.attackerId, libelleDeLAttaqueFigee(pd), attaque.jet, undefined, { id: 'attaquant', reference: referenceAttaque, masque: revele ? undefined : 'roll', modsDR: attaque.modsDR }, cat)];
     const annonce = fenetreDeDefense(s);
     if (annonce?.jet) {
       lignes.push(ligne(pd.defenderId, annonce.test, null, annonce.jet.target, {
-        id: 'defenseur', reference: referenceDefense, mods: annonce.jet.mods, composition: compositionDuJet(annonce.jet),
+        id: 'defenseur', reference: referenceDefense, mods: annonce.jet.mods, modsDR: annonce.jet.modsDR, composition: compositionDuJet(annonce.jet),
       }, cat));
     }
     return vue('defense', lignes, null, undefined, 'oppose');

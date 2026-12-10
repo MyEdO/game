@@ -13,7 +13,7 @@ import {
 } from './combat';
 import { critiquesDuCoup, relanceLaLocalisation } from './critical';
 import { setRule, resetRule } from './policy';
-import { evaluateTest, cibleDuTest } from './tests';
+import { evaluateTest, cibleDuTest, cibleDuJetDeCombat } from './tests';
 import type { Combatant, Weapon } from './types';
 import type { TriggeredEffect } from './flowCore';
 import { makeRNG } from './dice';
@@ -202,8 +202,8 @@ describe("Retenir ses coups au tir en 'ldb' : la règle de la mêlée retenue (L
   });
 
   it('tir dévié (`resolveStrayRangedHit`) : Coup Critique ignoré sur l’allié touché', () => {
-    const normal = resolveStrayRangedHit(att(), mk(), bowCrit, 33, 60, { rng: makeRNG(1595) }, tirDOrigine(33, 60), false);
-    const withheld = resolveStrayRangedHit(att(), mk(), bowCrit, 33, 60, { rng: makeRNG(1595) }, tirDOrigine(33, 60), true);
+    const normal = resolveStrayRangedHit(att(), mk(), bowCrit, evaluateTest(33, cibleDuJetDeCombat(60)), { rng: makeRNG(1595) }, tirDOrigine(33, 60), false);
+    const withheld = resolveStrayRangedHit(att(), mk(), bowCrit, evaluateTest(33, cibleDuJetDeCombat(60)), { rng: makeRNG(1595) }, tirDOrigine(33, 60), true);
     expect(normal.critical).toBe(true);
     expect(withheld.critical).toBe(false);
     expect(withheld.woundsLost).toBe(normal.woundsLost);

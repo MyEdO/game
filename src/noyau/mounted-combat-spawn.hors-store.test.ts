@@ -1,3 +1,4 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -247,7 +248,7 @@ describe('#4804 — la bête-compagnon entre en rencontre comme membre du groupe
     const maitre = combattantDeTest({ id: 'h', kind: 'heros', pos: { x: 3, y: 2 } });
     const chien = combattantDeTest({ id: 'c', kind: 'heros', size: 'petite' });
     expect(tientDebout(emptyScene('nu', 8, 6), maitre.pos!, new Set())(2, 1), 'prémisse : sans le mur, la case voisine à l’ouest est joignable').toBe(true);
-    const [pos] = freeTilesNear(scene, { combatants: [maitre], zones: [] }, maitre.pos!, 1, chien);
+    const [pos] = freeTilesNear(scene, { combatants: [maitre], zones: [] }, maitre.pos!, 1, chien, catalogueDuProcessus());
     expect(chebyshev(pos, maitre.pos!)).toBe(1);
     expect(pos.x, JSON.stringify(pos)).toBeGreaterThan(2);
   });
@@ -264,7 +265,7 @@ describe('#4804 — la bête-compagnon entre en rencontre comme membre du groupe
     const invoque = spawnEnemy({ ref: 'mutant' }, 'invocation-alliee', undefined);
     invoque.kind = 'heros';
     invoque.summon = { byId: hero.id };
-    invoque.pos = freeTilesNear(banc.getState().scene!, battle, cheval.pos!, 1, invoque)[0];
+    invoque.pos = freeTilesNear(banc.getState().scene!, battle, cheval.pos!, 1, invoque, catalogueDuProcessus())[0];
     inscrireEnBataille(battle, invoque, hero.id);
     banc.setState({ battle: { ...battle, acted: false, movementUsed: 0, turn: battle.order.indexOf(invoque.id), action: null } });
     expect(mountablesNear(banc.getState(), banc.getState().battle!, banc.getState().scene, invoque), 'le cheval n’est pas offert à l’invocation').toEqual([]);

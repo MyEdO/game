@@ -14,6 +14,7 @@ import { refCouvre, type Id, type RefDesignee } from '../data/schemas/grammaire/
 import { temperatureDef, type Season } from './travelStages';
 import { RULE_REF } from './ruleRefs';
 import type { ModLine } from './combat';
+import type { LigneDeDR } from './types';
 import { navigationMaritime } from './seaNavigation';
 import { t } from '../i18n';
 
@@ -166,10 +167,10 @@ export function visibilityDRPenalty(vis: string, distanceM: number, cat: Catalog
 }
 
 /** MDG 13 l.234-243. */
-export function visibilityTestDRMods(visibility: string | undefined, distanceM: number, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
+export function visibilityTestDRMods(visibility: string | undefined, distanceM: number, cat: Catalogue = catalogueDuProcessus()): LigneDeDR[] {
   if (!visibility) return [];
-  const value = visibilityDRPenalty(visibility, distanceM, cat);
-  return value ? [{ label: visibilityDef(visibility, cat).label, value, famille: 'circonstance', ref: RULE_REF['meteo-maritime'] }] : [];
+  const dr = visibilityDRPenalty(visibility, distanceM, cat);
+  return dr ? [{ label: visibilityDef(visibility, cat).label, dr, famille: 'circonstance', ref: RULE_REF['meteo-maritime'] }] : [];
 }
 
 /** CANAL UNIQUE des Précipitations sur le Test d'un Personnage sur le pont (MDG 13 l.185) : la ligne

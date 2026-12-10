@@ -1,4 +1,7 @@
-import type { CharKey, ModLine } from './types';
+import type {
+  CharKey,
+  LigneDeModificateur,
+} from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import {
   collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDataset,
@@ -116,11 +119,6 @@ export function weatherCondition(w: Weather, cat: Catalogue = catalogueDuProcess
   return found;
 }
 
-/** EDOC 08 l.76, l.82 */
-export function weatherRangedMod(w: Weather, cat: Catalogue = catalogueDuProcessus()): number {
-  return weatherCondition(w, cat).rangedMod ?? 0;
-}
-
 /** EDOC 08 l.127 */
 export function weatherRangedUseless(w: Weather, cat: Catalogue = catalogueDuProcessus()): boolean {
   return !!weatherCondition(w, cat).rangedUseless;
@@ -146,10 +144,11 @@ export function weatherResistanceTest(w: Weather, cat: Catalogue = catalogueDuPr
   return weatherCondition(w, cat).resistanceTest;
 }
 
-/** LDB 14 l.76 */
-export function weatherAttackLine(w: Weather, cat: Catalogue = catalogueDuProcessus()): ModLine | null {
+/** La ligne de la règle d'attaque du temps `w` pour une attaque de portée `canal`. LDB 14 l.76 ; EDOC 08 l.76, l.82 ;
+ *  CRB 036 l.160 */
+export function weatherAttackLine(w: Weather, canal: 'melee' | 'distance', cat: Catalogue = catalogueDuProcessus()): LigneDeModificateur | null {
   const regle = weatherCondition(w, cat).attaque?.id;
-  return regle !== undefined && estRegleAUneRangee(regle) ? ligneDeRegle(regle, RANGEES_DE_REGLE[regle][0], undefined, cat) : null;
+  return regle !== undefined && estRegleAUneRangee(regle) ? ligneDeRegle(regle, RANGEES_DE_REGLE[regle][0], { canal }, cat) : null;
 }
 
 /** EDOC 08 l.82 */

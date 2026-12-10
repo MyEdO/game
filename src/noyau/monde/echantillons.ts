@@ -170,7 +170,7 @@ const ENCLOS: readonly PanDeLEnclos[] = [
 const CRENELEE = { x: 4, y: 1 };
 
 /** L'enclos (`ENCLOS`) dont chaque pan porte l'apparence `id`, et, pour une apparence à couronne, la case maçonnée
- *  (`CRENELEE`), corps du premier type de bâtiment à ciel ouvert du catalogue (`buildings.json › roofMaterial` absent)
+ *  (`CRENELEE`), corps du type `defauts-de-compilation.json › ouvrage`
  *  dont une façade de cette apparence ceint les quatre côtés. */
 function sceneDuMur(id: string, cat: Catalogue): Scene {
   const crenelee = structureAppearance(id, cat).parapet !== undefined;

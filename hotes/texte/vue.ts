@@ -9,7 +9,7 @@ import {
   LOCALISATIONS_DE_COUP, ACTIONS, cleDuGeste, lieuDuGroupe, trajetsDepuis, libelleDeDistance,
   CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet, fenetreDesParticipants, fenetreDuJeu, tenueDuLieu,
   type ConsequenceEnVue, type TenantEnVue, type GesteDExploration, type GesteDuJeu, type Jeu, type JetEnVue, type LigneDeJet, type Offre, type SiteEnVue, type TrajetEnVue, type WorldMap,
-  elanDe,
+  elanDe, montantAffiche,
 } from '../../src/noyau/index';
 import type { LigneNumerotee } from './partieTexte';
 import { t } from '../../src/i18n';
@@ -229,7 +229,7 @@ function texteDuDeDeLigne(l: LigneDeJet): string {
     case 'test': {
       const sujet = `${qui}${l.test}`;
       if (l.etat === 'masque') return `${sujet} ${t('ecran.jet.cache')}`;
-      const sources = (l.sources ?? []).map((s) => ` ${t(`ecran.jet.${s}`)} : ${t('ecran.jet.avantage')}`).join('');
+      const sources = (l.sources ?? []).map((s) => ` ${s.label} : ${montantAffiche(s)}`).join('');
       if (!l.jet) return `${sujet} à jeter${l.cible === null ? '' : ` (cible ${l.cible})`}${sources}`;
       const dr = l.jet.dr === null ? '' : ` DR ${avecSigne(l.jet.dr)}`;
       const verdict = l.jet.stupefiant ? libelleDuStupefiant(l.jet.verdict) : l.jet.verdict === 'reussite' ? 'réussi' : 'raté';
