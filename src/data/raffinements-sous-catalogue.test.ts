@@ -307,13 +307,13 @@ describe('l’enjeu d’un dataset (`catalogStakeSchema`) se lit dans le catalog
     ],
   });
   const enjeu = (key: Record<string, string>) => messages(catalogStakeSchema, { key }, CAT_DES_ENJEUX);
-  /** Les ids de météo sont l'énumération FERMÉE `weatherIdSchema` (`defs/weather.ts`) : la même condition se déclare
-   *  avec enjeu dans un catalogue et sans enjeu dans l'autre. */
+  /** La même condition de météo se déclare avec enjeu dans un catalogue et sans enjeu dans l'autre. */
   const METEO = 'sec';
   const catAvecLaMeteo = (resistanceTest?: { difficulty: 'accessible'; onFail: 'extenue'; enjeu: string }) => catalogueDeTest({
     'weather.json': {
       id: 'weather', type: 'weather', label: 'Météo du livre', seasons: [], physicalTestChars: [],
       conditions: [{ id: METEO, label: 'Météo du livre', ...(resistanceTest ? { resistanceTest } : {}) }],
+      temperatures: [],
     },
   });
 

@@ -43,7 +43,26 @@ const SANS_ETABLISSEMENT = (e) => poserLesNiveaux(e, { relais: 0, hospice: 0, sa
     await fermer();
     constater(await q.isVisible('[data-a="avancer"]') && !(await q.$('.chronique')), 'la Chronique fermée rend la salle');
   }
-  await q.context().close();
+  // À la cache piégée, un héros qui sait tenter Piégeage et Crochetage choisit sa Compétence après son nom : une carte
+  // par voie à sa visée, la plus forte présélectionnée ; la voie choisie est celle que le Test joue. EDOC 08 l.27 ; LDB 12 l.195
+  const v = await recharger(q, (e) => {
+    const x = contenu(e).expedition;
+    x.salles[x.index] = { type: 'tresor', ennemis: [], faite: false, ouverte: true };
+    const h = e.data.party[0];
+    const lesDeuxVoies = [{ id: 'piegeage', characteristic: 'dexterite', advances: 20 }, { id: 'crochetage', characteristic: 'dexterite', advances: 5 }];
+    h.skills = [...h.skills.filter((c) => !lesDeuxVoies.some((v) => v.id === c.id)), ...lesDeuxVoies];
+  }, '.carton [data-a="action"][data-k="desarmer"]');
+  const lePolyvalent = (await sauvegarde(v)).data.party[0].id;
+  await v.click('.carton [data-a="action"][data-k="desarmer"]');
+  await v.click(`.socle-compagnie .carte[data-a="tenter"][data-id="${lePolyvalent}"]`);
+  const voies = await v.$$eval('.socle-compagnie .carte[data-a="voie"]', (e) => e.map((x) => [x.dataset.k, x.getAttribute('aria-pressed'), x.querySelector('.ligne-etat.visee')?.textContent ?? '']));
+  constater(voies.length === 2 && voies[0][1] === 'true' && voies[1][1] === 'false' && /^Piégeage \d+ · \d+\s%$/.test(voies[0][2]) && /^Crochetage \d+ · \d+\s%$/.test(voies[1][2]),
+    `la cache : qui sait tenter les deux voies choisit sa Compétence, la plus forte présélectionnée (${voies.map((x) => x.join(' ')).join(' ; ')})`);
+  await polices(v); await v.mouse.move(0, 0);
+  await v.screenshot({ path: `${CAPTURES}/partie-voie.png` });
+  await v.click('.socle-compagnie .carte[data-a="voie"][data-k="1"]');
+  constater((await v.textContent('.carton .recit')).includes('Test de Crochetage'), 'la cache : le Test se joue sur la voie choisie, Crochetage');
+  await v.context().close();
   let p = await page(b, [1366, 768], surLaPartieFixe((e) => {
     SANS_ETABLISSEMENT(e);
     poserLesTrophees(e, 4);

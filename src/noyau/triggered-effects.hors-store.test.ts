@@ -279,8 +279,8 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
   });
 
   it('Condition `compare` générique : who (cible/lanceur) × donnée/État · opérateur · valeur (const ou acteur)', () => {
-    const target = { id: 't', woundsCurrent: 5, woundsMax: 15, size: 2, cranDeTaille: 2, advantage: 0, camp: 'hostile' as const, groups: ['mort-vivant'], talents: [], traits: ['mort-vivant'], immunities: ['poison'], conditions: { brise: 3 }, chars: {} as Record<string, number>, competence: () => 0, indicesDesTraits: {}, sortsConnus: 0 }; // Petite (2), ennemi mort-vivant (conditions keyées par id)
-    const caster = { id: 'c', woundsCurrent: 12, woundsMax: 12, size: 4, cranDeTaille: 4, advantage: 1, camp: 'groupe' as const, groups: [], talents: [{ id: 'magie-des-arcanes', spec: 'feu' }], traits: [], conditions: {} as Record<string, number>, chars: {} as Record<string, number>, competence: () => 0, indicesDesTraits: {}, sortsConnus: 0 }; // Grande (4), mage de Feu
+    const target = { id: 't', woundsCurrent: 5, woundsMax: 15, size: 2, cranDeTaille: 2, advantage: 0, camp: 'hostile' as const, groups: ['mort-vivant'], talents: [], traits: ['mort-vivant'], immunities: ['poison'], conditions: { brise: 3 }, chars: {} as Record<string, number> }; // Petite (2), ennemi mort-vivant (conditions keyées par id)
+    const caster = { id: 'c', woundsCurrent: 12, woundsMax: 12, size: 4, cranDeTaille: 4, advantage: 1, camp: 'groupe' as const, groups: [], talents: [{ id: 'magie-des-arcanes', spec: 'feu' }], traits: [], conditions: {} as Record<string, number>, chars: {} as Record<string, number> }; // Grande (4), mage de Feu
     const ctx = { flags: {}, gameTime: 0, target, caster };
     expect(evalCondition({ kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '>=', value: 1 }, ctx)).toBe(true);
     expect(evalCondition({ kind: 'compare', subject: { who: 'target', condition: 'brise' }, op: '>=', value: 3 }, ctx)).toBe(true); // valeur d'État (stacks)

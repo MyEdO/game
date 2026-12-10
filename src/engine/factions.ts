@@ -71,11 +71,13 @@ export function entrepriseGeree(monde: Pick<MondeEnLecture, 'worldMap' | 'entrep
   return undefined;
 }
 
-/** Le trajet en cours que lisent les Conditions : sa route, et les ids des régions de sa lignée, de la plus interne à la
- *  plus large (`regionDe`, `lignee`, `noyau/worldMap.ts`). EDOC 08 l.163 */
+/** Le trajet en cours que lisent les Conditions et les Tests : sa route, les ids des régions de sa lignée, de la plus
+ *  interne à la plus large (`regionDe`, `lignee`, `noyau/worldMap.ts`), et les spécialisations de Savoir que ces régions
+ *  déclarent (`Region.savoir`), sans doublon. EDOC 08 l.27, l.163 */
 export interface TrajetEnLecture {
   readonly route: string;
   readonly regions: readonly string[];
+  readonly savoirs: readonly string[];
 }
 
 /** Le mécène d'une colonie : la Faveur due que lui doit le héros qui l'a courtisé. Lustria 86 l.38 */

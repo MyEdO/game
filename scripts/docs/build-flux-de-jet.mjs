@@ -271,7 +271,8 @@ Commencer par la fenêtre et la cascade qui portent la situation. Un Test s'ouvr
 
 - **Le groupe choisit qui tente** : un nœud \`test\` de Flow en donnée, joué par \`runFlow\`
   (\`src/noyau/combatEffects.ts\`), qui ouvre le Test de scène (\`openSkillTest\`) : candidats du groupe, Soutien,
-  meilleur proposé, participants réglés par le réglage \`test.participants\`. Une étape de cascade qui doit le jouer appelle
+  meilleur proposé, participants réglés par le réglage \`test.participants\`, voie d'un Test « de X ou de Y » par le
+  réglage \`test.voie\`. Une étape de cascade qui doit le jouer appelle
   \`runFlow\` depuis son applier (patron : l'applier \`etapeOrientation\` de \`src/noyau/travelPostes.ts\`).
 - **L'acteur est déjà fixé** (le héros à son poste, le combattant qui agit) : une étape de la cascade, ci-dessous.
 

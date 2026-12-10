@@ -219,7 +219,7 @@ describe('Nuit — contagion / cauchemars / entretien différé montés par `rol
 
 /**
  * VOLET A (#1153) — les 5 lignes que `restFlow` montait HORS monteur : leur cible sortait d'un
- * helper qui intégrait déjà la Difficulté ou la pénalité (`forcedMarchTarget`, `exposureTarget`),
+ * helper qui intégrait déjà la Difficulté ou la pénalité (`forcedMarchTarget`),
  * donc ni le cliquet lexical ni `inexplique` ne les voyaient. L'abri de fortune était l'angle mort
  * DOUBLE (Soutien du testeur fondu dans la base, `target = base`).
  */

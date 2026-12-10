@@ -11,6 +11,7 @@ import type { z } from 'zod';
 import { executeesDe, flowSchema, gameOpSchema, mecaniqueDe, OP_DEFS, REGIMES_DU_MONDE, triggeredEffectSchema } from './mecanique';
 import { effectSchema, sceneFlowSchema, zoneBlastSchema } from '../defs-scenes/effets';
 import { rangee, schema as tablesSchema } from '../defs/tables';
+import { temperatureSchema } from './temperature';
 import { MODELES_DE_PROGRESSION } from '../../../engine/modeleDeProgression';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueAvec } from '../../catalogueAvec.testkit';
@@ -95,6 +96,7 @@ const CONTENEURS_DES_HEROS_VISES: { conteneur: string; parse: (o: unknown) => bo
   { conteneur: '`delayed` d’un consommable (programmé en feuille de scène)', parse: (o) => parse(mecaniqueDe({ opsDifferees: 'admis' }).flow, effet([differee(o)])) },
   { conteneur: '`delayed` d’une feuille de scène', parse: (o) => parse(effectSchema, feuille([differee(o)])) },
   { conteneur: '`tirageDeDivinite.ops`', parse: (o) => parse(champ('tirageDeDivinite', 'ops'), [o]) },
+  { conteneur: '`consequence` d’une température', parse: (o) => parse(temperatureSchema, { id: 'fixture-temperature-6655', label: 'Température de la fixture', exposure: 'froid', consequence: effet([o]), source: SOURCE }) },
 ];
 
 describe('#5650 — une op du monde n’est exprimable que là où un chemin la joue', () => {

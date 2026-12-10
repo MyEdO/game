@@ -2,10 +2,11 @@
  * LES ÉLÉMENTS DU VOLUME DU MONDE (#3476) : ce que les builders purs dérivent d'une scène, en espace MONDE (unités de
  * grille continues + mètres), sans caméra ni projection — la géométrie que tout hôte dessine.
  *
- * SENS DES FACES : toute `Face` déclare son régime (`oriented`, requis) — une face de coquille close
- * porte son dehors dans son sens de parcours ; une surface ouverte (sol, mur nu, toit, montant) déclare
- * `false` et reçoit alors le régime de la cuisson : normale vers le HAUT si elle est horizontale, vers
- * l'EXTÉRIEUR de la carte si elle est verticale (`orienterPoly`, `./worldTris.ts`).
+ * SENS DES FACES : toute `Face` déclare son régime (`oriented`, requis) — une face de coquille close, comme
+ * une paroi ou une contremarche de sol, porte son dehors dans son sens de parcours ; une surface ouverte
+ * (nappe de sol, toit, montant) déclare `false` et reçoit alors le régime de la cuisson : normale vers le
+ * HAUT si elle est horizontale, vers l'EXTÉRIEUR de la carte si elle est verticale (`orienterPoly`,
+ * `./worldTris.ts`).
  */
 import type { CellSide, FacadeFeature } from '../scene';
 import type { MaterialRef } from '../../../data/schemas/materials.types';
@@ -29,9 +30,10 @@ export interface Face {
   side?: CellSide;
   /** REQUIS — chaque producteur DÉCLARE le régime de sa face, le compilateur refuse l'oubli.
    *  `true` : le SENS DE PARCOURS du polygone porte déjà le DEHORS du volume que la face ferme
-   *  (`noyau/monde/volume/propVolumes.ts` : chaque primitive sort tournée vers son dehors) ; un consommateur qui
+   *  (`noyau/monde/volume/propVolumes.ts` : chaque primitive sort tournée vers son dehors ; `./floors`, `./pente` :
+   *  une paroi vers la voisine plus basse, une contremarche vers sa marche basse) ; un consommateur qui
    *  a besoin d'une normale la prend TELLE QUELLE (`faceQuadsOriented`, `./worldTris.ts`).
-   *  `false` : surface OUVERTE, sans convention de sens (sol, mur nu, toit, montant) — le consommateur
+   *  `false` : surface OUVERTE, sans convention de sens (nappe de sol, toit, montant) — le consommateur
    *  l'oriente lui-même, et le régime déclaré de ces faces est l'heuristique de la LOI D'ORIENTATION
    *  (vers le HAUT si horizontale, vers l'EXTÉRIEUR de la carte si verticale,
    *  `orienterPoly`, `./worldTris.ts`). */

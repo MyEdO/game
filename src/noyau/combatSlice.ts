@@ -368,6 +368,7 @@ import {
   finalizeCascade,
   setCascadeChoice,
   setCascadeAmount,
+  poserLaVoie,
   poserLesParticipants,
   suspendActiveCascade,
   reprendreLaPile,
@@ -2780,6 +2781,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         if (e?.id === id && e.chosen === cle) validerLEtape(get, set);
       },
       participants: (ids, pid) => poserLesParticipants(get, set, ids, garanti(pid, 'cascade', 'étape du Test de groupe')),
+      voie: (voie, pid) => poserLaVoie(get, set, voie, garanti(pid, 'cascade', 'étape du Test de groupe')),
     },
     /** Sans rangée, « contrer seul » ou la valeur dite pour chaque rangée encore vierge de CE siège (le drive
      *  d'auto-cadence, `FENETRE_DU_JET`) ; les rangées TÉMOIN sont déjà déclarées à l'ouverture

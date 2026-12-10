@@ -20,6 +20,7 @@ import type {
   LigneDeModificateur,
 } from '../engine/types';
 import type { DiceSpec } from '../engine/dice';
+import type { SaisonDeMeteo } from '../engine/travelStages';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { IssueDOppose } from '../engine/elan';
 import type { PorteurDeFiche } from '../engine/statblock';
@@ -50,7 +51,7 @@ import type { RollParticipant, MultiPending, PendingBase } from './rollFlowFacto
 import type { PlayerText } from '../i18n/playerText';
 import type { Money } from '../engine/money';
 import type { AidantPossible, SupportDetail, TestDesigne } from '../engine/skills';
-import type { RefDesignee } from '../data/schemas/grammaire/ref';
+import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Prix, SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { TestNomme } from '../engine/reglesChiffrees';
 import type { GenreDeCascade, IssueDeTestEtendu, RegleDeSucces } from './tablesPosees';
@@ -65,6 +66,7 @@ import type {
   IdDeLigneDeButin,
   IdDePlaieDeLOperation,
   IdDIntention,
+  IdDeVoie,
 } from './designations';
 /** Résultat du jet d'UN contributeur à un Test d'équipage par rôle (MDG 14). Défini ICI (neutre,
  *  avec les autres types de pending) pour que ce module ne dépende de RIEN du domaine naval —
@@ -1875,6 +1877,11 @@ export interface CascadeStepMeta {
    *  et `cascade.commitStep` (`combatEffects.comptePorteursDeSuite`), qui n'ont ainsi aucune liste de `kind` à tenir —
    *  un kind de plus déclare le même champ et il est servi. */
   differeLaSuite?: boolean;
+  /** La saison d'Étape (`weather.json › seasons[]`) dont l'étape `etape-meteo` tire la table, relue par son applier. EDOC 08 l.50, l.92 */
+  saison?: SaisonDeMeteo['id'];
+  /** La température (`weather.json › temperatures[]`) qui impose le Test d'Exposition de l'étape, dont un échec joue la
+   *  suite (`appliquerLEchecDExposition`). EDOC 08 l.90, l.92 ; LDB 18 l.328 */
+  temperature?: Id<'temperature'>;
   /** CRB 021 l.203 */
   defuntId?: string;
   /** LDB 14 l.142-151 ; CRB 021 l.195 */
@@ -2310,8 +2317,15 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
    *  (`sieges.seatOwns` via le sentinel `WORLD_STEP_OWNER`). */
   worldOwner?: boolean;
   /** Les membres qui peuvent jeter le Test de groupe de l'étape, quand plus d'un peut y participer, le porteur `actorId`
-   *  étant l'un d'eux : les joueurs retiennent les participants par le réglage `participants`. #6561 */
+   *  étant l'un d'eux : les joueurs retiennent les participants par le réglage `participants`. Absent d'un Test à
+   *  `voies`, dont les candidats sont ceux de sa voie retenue (`candidatsDeLEtape`). #6561 */
   candidats?: CandidatDuTest[];
+  /** La voie retenue du Test de groupe à `voies` de l'étape : les joueurs la règlent (réglage `voie`). LDB 12 l.195 ;
+   *  EDOC 08 l.27 */
+  voie?: IdDeVoie;
+  /** Chaque voie du Test de groupe de l'étape qu'au moins un membre peut tenter, quand plus d'une le peut : ses candidats
+   *  sur cette seule voie et l'équipe que la porte y propose (`candidatsDuTest`). LDB 12 l.195 ; EDOC 08 l.27 */
+  voies?: Record<IdDeVoie, { candidats: CandidatDuTest[]; equipe: string[] }>;
   /** Le Soutien que reçoit le porteur d'un Test de groupe, ses aidants nommés : les participants retenus le remplacent avec la ligne.
    *  LDB 12 l.187-200 ; #6561 */
   support?: SupportDetail;

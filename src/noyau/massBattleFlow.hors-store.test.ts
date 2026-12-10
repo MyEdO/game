@@ -38,7 +38,7 @@ import { texteDe } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { etapeCourante } from './cargaison.testkit';
 import { retenirLesParticipants } from './cascade.testkit';
-import { participantsDuJet } from './rollSeam';
+import { candidatsDeLEtape, participantsDuJet } from './rollSeam';
 import { secondReadOf } from './cascade';
 import type { CascadeRoll, CascadeStep } from './pendings';
 import { garanti } from '../lib/garanti';
@@ -733,7 +733,7 @@ describe('Les postés d’une action en sont les participants, réglés par les 
     retenir(a, b);
     const e = etape()!;
     const autre = e.actorId === a ? b : a;
-    expect(e.candidats?.map((c) => c.id)).toEqual(expect.arrayContaining([a, b]));
+    expect(candidatsDeLEtape(e)?.map((c) => c.id)).toEqual(expect.arrayContaining([a, b]));
     expect(e.support).toMatchObject({ ids: [autre], count: 1 });
     jeterAuDR(2);
     expect(mbState().actedHeroes).toEqual(expect.arrayContaining([a, b]));

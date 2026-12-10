@@ -101,7 +101,7 @@ describe('calendrier impérial sous catalogue', () => {
   });
 
   it('programme une date absolue dans l’année courante du catalogue', () => {
-    const spec = { atDate: { month: 1, day: 2, hour: 12, minute: 15 } };
+    const spec = { atDate: { jour: { month: 1, day: 2 }, hour: 12, minute: 15 } };
     expect(scheduleAt(8 * jour, spec, catA)).toBe(12 * jour + 12 * 60 + 15);
     expect(scheduleAt(8 * jour, spec, catB)).toBe(6 * jour + 12 * 60 + 15);
   });

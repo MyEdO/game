@@ -106,8 +106,8 @@ const duFlux = (flux: FlowKey, reglages?: readonly string[]) => (g: GesteDuJeu):
 const parmi = (verbes: readonly string[]) => (g: GesteDuJeu): boolean => verbes.includes(g.verbe);
 /** Les choix de la fenêtre ouverte (`fenetreChoisir`). */
 const sesChoix = (g: GesteDuJeu): boolean => g.verbe === VERBE_DE_CHOIX;
-/** Le réglage `participants` de tout flux qui le déclare. */
-const lesParticipants = (g: GesteDuJeu): boolean => g.verbe === VERBE_DE_REGLAGE && g.reglage === 'participants';
+/** Les réglages `participants` et `voie` du Test de groupe de tout flux qui les déclare. */
+const duTestDeGroupe = (g: GesteDuJeu): boolean => g.verbe === VERBE_DE_REGLAGE && (g.reglage === 'participants' || g.reglage === 'voie');
 
 /** Les réglages des flux de jet dont la lecture `lecture` nomme un réglage : elle règle le flux entier, et un réglage
  *  qu'elle ne nomme pas maintenant ne s'offre pas. */
@@ -125,8 +125,9 @@ const LECTEURS: readonly { lire: (s: Jeu) => object | null; regle?: (g: GesteDuJ
   // désignent sur la carte, que la carte tient (`carte`) ; les jets sur le Tableau sont un réglage qu'elle ne nomme pas.
   { lire: fenetreDIncantation, regle: duFlux('incantation', ['discret', 'formeConjuree', 'choixDeCibles', 'effetAuChoix', 'directionDePoussee', 'effetCritique', 'ciblesSupplementaires', 'carte', ...Object.values(REGLAGE_DE_L_AXE)]) },
   { lire: fenetreDuSoin },
-  // Les participants d'un Test de groupe se retiennent parmi les membres qui peuvent y participer (#6561).
-  { lire: fenetreDesParticipants, regle: lesParticipants },
+  // Les participants d'un Test de groupe se retiennent parmi les membres qui peuvent y participer (#6561), sur la voie
+  // retenue parmi celles du Test (LDB 12 l.195).
+  { lire: fenetreDesParticipants, regle: duTestDeGroupe },
   { lire: fenetreDuButin, regle: parmi(REGLAGES_DU_BUTIN) },
   { lire: fenetreDeDetermination, regle: parmi(VERBES_DU_JET_PSY) },
   // Le repos règle la nuit de ses dormeurs sur leurs cartes (`reposEnVue`) : il ne nomme aucun réglage, la fenêtre ne redit

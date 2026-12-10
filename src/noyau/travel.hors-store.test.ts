@@ -471,6 +471,12 @@ describe('rations des nuits en route — les haltes consomment (LDB 66 l.20)', (
  * Exposition de fin d'Étape optionnels.
  */
 describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
+  /** Le journal de `st` dit-il l'issue d'un Test d'Exposition au froid d'un héros du groupe, tenu ou raté ? LDB 18 l.334 */
+  const exposeAuFroid = (st: ReturnType<typeof banc.getState>): boolean => st.party.some((h) => {
+    const nom = nomDe(h);
+    const issues = [t('rf.exposureEndured', { name: nom, what: t('rf.cold') }), t('exp.shivers', { name: nom }), t('exp.frozen', { name: nom })];
+    return st.journal.some((l) => issues.some((issue) => texteDe(l) === issue));
+  });
   it('OFF (défaut) : voyage INCHANGÉ — aucune ligne de Météo/Étape, arrivée identique au chemin de base', () => {
     setup(map({ km: 12, perilDie: 0 }));
     const t0 = banc.getState().gameTime;
@@ -483,7 +489,7 @@ describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
     // Aucune trace du sous-système d'Étapes (la règle est éteinte → chemin court-circuité).
     expect(st.journal.some((l) => texteDe(l).includes('Météo'))).toBe(false);
     expect(st.journal.some((l) => texteDe(l).includes('Approvisionnement'))).toBe(false);
-    expect(st.journal.some((l) => texteDe(l).includes("Exposition de fin d'Étape"))).toBe(false);
+    expect(exposeAuFroid(st)).toBe(false);
   });
 
   it('ON : la Météo du jour est journalisée par sa donnée (le d100 est un tirage de MONDE, pas montré)', () => {
@@ -505,7 +511,7 @@ describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
     banc.getState().partirEnVoyage('r1', 'pied');
     drainCascade(); // cascade travelDay (poste Récupérer) → drainer
     const st = banc.getState();
-    expect(st.journal.some((l) => texteDe(l).includes("Exposition de fin d'Étape"))).toBe(false);
+    expect(exposeAuFroid(st)).toBe(false);
     // Le poste assigné (Récupérer) a bien été résolu pour l'Étape (EDOC 8 l.131 : un héros = une Activité).
     expect(st.journal.map(texteDe), 'Récupérer résolu : l’Étape compte comme un repos').toContain(t('tp.countsAsRest', { name: nomDe(h) }));
   });
@@ -539,7 +545,7 @@ describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
       banc.setState({ gameTime: winter });
       banc.getState().partirEnVoyage('r1', 'pied');
       drainCascade(); // cascade travelDay (poste + Exposition insérée) → drainer
-      if (banc.getState().journal.some((l) => texteDe(l).includes("Exposition de fin d'Étape"))) exposed = true;
+      if (exposeAuFroid(banc.getState())) exposed = true;
     }
     expect(exposed).toBe(true);
   });
@@ -604,11 +610,10 @@ describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
       banc.getState().partirEnVoyage('r1', 'pied');
       drainCascade(); // cascade travelDay (Plein air, l'Exposition sautée si réussi) → drainer
       const st = banc.getState();
-      const j = st.journal;
       // Plein air joué et réussi (aucun Exténué — l'échec en porte un, #295 Lot 5 : le Test lui-même
       // est DÉJÀ affiché par la rangée de l'étape), et aucune Exposition cette Étape.
       const exhausted = st.party[0].conditions.some((c) => c.id === 'extenue');
-      if (!exhausted && !j.some((l) => texteDe(l).includes("Exposition de fin d'Étape"))) suppressed = true;
+      if (!exhausted && !exposeAuFroid(st)) suppressed = true;
     }
     expect(suppressed).toBe(true);
   });

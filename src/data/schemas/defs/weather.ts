@@ -5,24 +5,21 @@ import { document, tableTiree } from '../grammaire/document';
 import {
   charKeySchema,
   difficultySchema,
+  jourDuCalendrierSchema,
   plageOuverteSchema,
+  saisonSchema,
   sourceRefSchema,
-  enumNomme,
 } from '../grammaire/valeurs';
+import { temperatureSchema } from '../grammaire/temperature';
 import { ecartsDeCouvertureDeclaree } from '../grammaire/couverture-table';
 import { formatDice, type DiceSpec } from '../../../engine/dice';
 import { listeCle } from '../grammaire/collection-cle';
 import { ref } from '../grammaire/ref';
+import { provenanceDeValeurSchema } from '../grammaire/route';
 import { estRegleAUneRangee } from '../../../engine/ruleRefs';
 
 export const file = 'weather.json';
 export const famille = 'config';
-
-/** EDOC 8 l.50-59 */
-export const weatherIdSchema = z.enum(['sec', 'beau', 'pluie', 'pluie-diluvienne', 'neige', 'blizzard']);
-
-/** La sévérité d'Exposition d'un temps, absente sous un temps clément. EDOC 08 l.90 ; LDB 18 l.328 */
-const expositionDuTempsSchema = enumNomme({ difficile: 'Difficile', extreme: 'Extrême' });
 
 const doc = document(
   'weather',
@@ -32,11 +29,27 @@ const doc = document(
     tableTiree(
       nommerChamps(z.strictObject({
         ...plageOuverteSchema.shape,
-        weather: weatherIdSchema,
+        weather: ref('weatherCondition'),
       }), { ...metaDesChamps(plageOuverteSchema, { exigees: true }), weather: { label: 'Météo' } }),
       {
-        champs: { id: z.string(), label: z.string().min(1), source: sourceRefSchema.optional() },
-        meta: { id: { label: 'Identifiant' }, label: { label: 'Libellé' }, source: { label: 'Source' } },
+        champs: {
+          id: z.string(),
+          label: z.string().min(1),
+          /** Le jour où la saison s'ouvre (`periodeALaDate`). EDO 12 l.66-181 */
+          debut: jourDuCalendrierSchema,
+          provenanceDuDebut: provenanceDeValeurSchema,
+          /** EDOC 08 l.92 */
+          froide: z.literal(true).optional(),
+          source: sourceRefSchema.optional(),
+        },
+        meta: {
+          id: { label: 'Identifiant' },
+          label: { label: 'Libellé' },
+          debut: { label: 'Début' },
+          provenanceDuDebut: { label: 'Provenance du début' },
+          froide: { label: 'Saison froide' },
+          source: { label: 'Source' },
+        },
       },
     ),
     'id',
@@ -46,7 +59,7 @@ const doc = document(
   physicalTestChars: z.array(charKeySchema),
   conditions: listeCle(
     nommerChamps(z.strictObject({
-      id: weatherIdSchema,
+      id: z.string(),
       /** Le NOM de la météo à l'écran, et le seul (`weatherCondition(w).label`). `.min(1)` STRUCTUREL,
        *  patron de l'enveloppe (`grammaire/document.ts`) : tant que le nom venait du catalogue i18n, le
        *  non-vide était acquis par construction — la donnée reprend la garantie avec la charge. */
@@ -65,7 +78,8 @@ const doc = document(
       movementWalkOnly: z.boolean().optional(),
       /** Animaux au Trait Nerveux effrayables par les éclairs (pluie diluvienne). */
       lightningNervous: z.boolean().optional(),
-      exposition: expositionDuTempsSchema.optional(),
+      /** La température du temps, dont l'Exposition se dérive (`severiteDExposition`). EDOC 08 l.90 ; LDB 18 l.328 */
+      temperature: ref('temperature').optional(),
       /** Règle chiffrée à une rangée qui pénalise les attaques sous ce temps, sur le canal de sa rangée. LDB 14 l.76 ;
        *  EDOC 08 l.76, l.82 */
       attaque: ref('regle').optional(),
@@ -85,11 +99,17 @@ const doc = document(
       physicalTestMod: { label: 'Modificateur des Tests physiques' },
       movementWalkOnly: { label: 'Marche uniquement' },
       lightningNervous: { label: 'Nervosité face à la foudre' },
-      exposition: { label: 'Exposition' },
+      temperature: { label: 'Température' },
       attaque: { label: 'Règle d’attaque' },
       resistanceTest: { label: 'Test de résistance' },
       source: { label: 'Source' },
     }),
+    'id',
+    { espace: {} },
+  ),
+  /** MDG 13 l.203-225 ; EDOC 08 l.90 ; LDB 18 l.328 */
+  temperatures: listeCle(
+    temperatureSchema,
     'id',
     { espace: {} },
   ),
@@ -100,32 +120,21 @@ const doc = document(
       label: 'Caractéristiques physiques',
       hint: 'Liste MAISON des Caractéristiques réputées « physiques » (non définie par la source)',
     },
-    conditions: { label: 'Conditions météo', hint: 'Effets par météo : visibilité, pénalités, Test de Résistance de traversée' },
+    conditions: { label: 'Conditions météo', hint: 'Effets par météo : visibilité, pénalités, température, Test de Résistance de traversée' },
+    temperatures: { label: 'Températures', hint: 'Catalogue des températures, terre et mer, et de leur exigence de Test d’Exposition' },
   },
   {
-    edit: { niche: { categories: { weather: 'seasons', weatherConditions: 'conditions' } } },
+    edit: { niche: { categories: { weather: 'seasons', weatherConditions: 'conditions', weatherTemperatures: 'temperatures' } } },
   },
   {
-    // BIJECTION alphabet ⇄ conditions — le z.enum ferme l'id INCONNU, `listeCle` l'id EN DOUBLE ; reste :
-    //  - COMPLÉTUDE : une condition SUPPRIMÉE au Codex éteindrait le libellé et les effets d'une météo
-    //    que la table saisonnière tire encore (`weatherCondition`, engine, ne lit que ce tableau).
     // COUVERTURE du dé de chaque saison, sa borne haute DÉCLARÉE ouverte (`ecartsDeCouvertureDeclaree`) : les bornes
     //    étant éditables au Codex, le schéma vérifie qu'à chaque jet correspond une seule météo, la dernière
     //    au-delà de la dernière face. EDOC 08 l.230 ; LDB 40 l.89 ; MDG 15 l.235
+    // SAISONS : chacune de `saisonSchema` a son entrée, que le calendrier date (`currentSeason`).
     // RÈGLE D'ATTAQUE : une règle chiffrée à une seule rangée, la ligne que `weatherAttackLine` (engine) émet.
     // Refus NOMINATIF dans chaque cas, aux deux portes (CI `schema-contract`, `validerMutation` du Compendium).
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
-        const ids = ((v as { conditions?: { id?: string }[] }).conditions ?? []).map((c) => c.id);
-        const manquants = weatherIdSchema.options.filter((id) => !ids.includes(id));
-        if (manquants.length) {
-          ctx.addIssue({
-            code: 'custom',
-            path: ['conditions'],
-            message: `weather.json : condition(s) manquante(s) — ${manquants.join(', ')}. Chaque météo de l'alphabet (${weatherIdSchema.options.join(', ')}) porte sa fiche : le libellé et les effets ne vivent QUE là.`,
-          });
-        }
-
         for (const [i, c] of ((v as { conditions?: { id: string; attaque?: { id: string } }[] }).conditions ?? []).entries()) {
           const regle = c.attaque?.id;
           if (regle !== undefined && !estRegleAUneRangee(regle)) {
@@ -137,9 +146,18 @@ const doc = document(
           }
         }
 
-        const saisons = (v as { seasons: { id: string; die: DiceSpec; entries: { min: number | null; max: number | null; weather: string }[] }[] }).seasons;
+        const saisons = (v as { seasons: { id: string; die: DiceSpec; entries: { min: number | null; max: number | null; weather: { id: string } }[] }[] }).seasons;
+        for (const id of saisonSchema.options) {
+          if (!saisons.some((s) => s.id === id)) {
+            ctx.addIssue({
+              code: 'custom',
+              path: ['seasons'],
+              message: `weather.json : la saison « ${id} » manque ; le calendrier en date chacune (saisonSchema).`,
+            });
+          }
+        }
         for (const [i, s] of saisons.entries()) {
-          const ecarts = ecartsDeCouvertureDeclaree(s, 'ouverte', (r) => `« ${r.weather} » (${r.min}-${r.max})`);
+          const ecarts = ecartsDeCouvertureDeclaree(s, 'ouverte', (r) => `« ${r.weather.id} » (${r.min}-${r.max})`);
           if (ecarts.length) {
             ctx.addIssue({
               code: 'custom',

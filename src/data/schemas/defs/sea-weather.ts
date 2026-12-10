@@ -84,27 +84,6 @@ const champs = {
     'id',
     { espace: {} },
   ),
-  temperatures: listeCle(
-    nommerChamps(z.strictObject({
-      id: z.string(),
-      label: z.string(),
-      testEveryHours: z.number().optional(),
-      difficulty: difficultySchema.optional(),
-      exposure: z.enum(['chaleur', 'froid']).optional(),
-      litresParJour: z.number().optional(),
-      source: sourceRefSchema,
-    }), {
-      id: { label: 'Identifiant' },
-      label: { label: 'Libellé' },
-      testEveryHours: { label: 'Périodicité du Test (heures)' },
-      difficulty: { label: 'Difficulté' },
-      exposure: { label: 'Exposition' },
-      litresParJour: { label: 'Litres par jour' },
-      source: { label: 'Source' },
-    }),
-    'id',
-    { espace: {} },
-  ),
   visibilites: listeCle(
     nommerChamps(z.strictObject({
       id: z.string(),
@@ -183,7 +162,6 @@ const doc = document(
       label: 'Précipitations',
       hint: "Catalogue des paliers de précipitations et de leurs pénalités (dont par spécialisation d'arme)",
     },
-    temperatures: { label: 'Températures', hint: "Catalogue des paliers de température et de leur exigence de Test/exposition" },
     visibilites: { label: 'Visibilités', hint: 'Catalogue des paliers de visibilité et de leur pénalité/portée' },
     vents: { label: 'Forces de vent', hint: 'Les 6 forces de vent, du calme plat à la violente tempête, et leur effet par vent relatif (% voiles/autre, encalminage, affalage, virement), standard et clinfoc' },
     windTickThreshold: {

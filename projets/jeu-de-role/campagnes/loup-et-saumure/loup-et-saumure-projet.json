@@ -3604,7 +3604,14 @@
   "regions": [
    {
     "id": "nordland",
-    "label": "Nordland"
+    "label": "Nordland",
+    "savoir": "nordland",
+    "provenanceDuSavoir": {
+     "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 31
+     }
+    }
    },
    {
     "id": "kislev",

@@ -351,9 +351,10 @@ en minute absolue par `scheduleAt(now, spec, cat)` sous le catalogue de la parti
 
 - `afterMinutes` — dans N minutes depuis maintenant.
 - `afterDays` (+ `atHour`/`atMinute` optionnels, défaut minuit) — dans N jours, à l'heure dite.
-- `atDate: { year?, month, day, hour?, minute? }` — date impériale ABSOLUE ; `year` absent = année
-  courante de la partie. ⚠ `month` est **0-based** (index dans la collection `calendarMonths` du catalogue de la partie) —
-  utiliser le formulaire de l’éditeur Godot pour la saisie.
+- `atDate: { year?, jour: { month, day }, hour?, minute? }` — date impériale ABSOLUE ; `year` absent = année
+  courante de la partie. `jour` est le jour du calendrier (`jourDuCalendrierSchema`, `grammaire/valeurs.ts`), refusé au
+  parse hors du calendrier de la partie ; ⚠ `month` est **0-based** (index dans la collection `calendarMonths` du
+  catalogue de la partie) — utiliser le formulaire de l’éditeur Godot pour la saisie.
 - `atHour`/`atMinute` seuls (aucun autre champ) — prochaine occurrence de cette heure du jour.
 
 Une échéance déjà passée à la pose (date antérieure, ou `afterDays:0` avec l'heure du jour déjà écoulée)
