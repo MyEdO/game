@@ -274,7 +274,7 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
   it('op loseTurn : pose les drapeaux lus au début du Round', () => {
     const c = mk();
     runPureFlowLines(c, c, { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'loseTurn' }] } }, { source: { kind: 'trait', id: 'stupide' }, catalogue: cat, auteurId: c.id, idNeuf: idsDeTest, rng: makeRNG(1), caster: c });
-    expect(c.loseNextAction).toEqual({ kind: 'trait', id: 'stupide' });
+    expect(c.loseNextAction).toEqual({ kind: 'trait', id: 'stupide', cause: 'perdue' });
     expect(c.loseNextMovement).toEqual({ kind: 'trait', id: 'stupide' });
   });
 
@@ -420,7 +420,7 @@ describe('Affamé — Test de trigger onKill routé (cadence-aware)', () => {
     fireTriggers(banc.getState, reluDans(banc.getState, hungry), 'onKill', { rng: makeRNG(1), set: banc.setState });
 
     const live = banc.getState().battle!.combatants.find((c) => c.id === hungry.id)!;
-    expect(live.loseNextAction).toEqual({ kind: 'trait', id: 'affame' });   // échec FM → festoie (op loseTurn)
+    expect(live.loseNextAction).toEqual({ kind: 'trait', id: 'affame', cause: 'perdue' });   // échec FM → festoie (op loseTurn)
     expect(live.loseNextMovement).toEqual({ kind: 'trait', id: 'affame' });
     expect(banc.getState().pendingLogQueue.map((q) => q.entree)).toContainEqual(jetDe({ characteristic: 'force-mentale' }));
   });

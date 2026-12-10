@@ -146,11 +146,9 @@ describe('Test étendu au 5e (CRB 076 l.111-113)', () => {
     const mage = { ...heros('mage'), dispel: { spellId: 'malefice', spellCasterId: 'ennemi', total: 1 } };
     const cible = { ...heros('cible'), kind: 'ennemi', pos: { x: 5, y: 5 }, activeEffects: [effet] } as unknown as Combatant;
     banc.setState({ battle: { combatants: [mage, cible], order: ['mage', 'cible'], turn: 0, round: 1, acted: false, over: false, log: [] } as never });
-    banc.setState({ pendingDispel: {
-      casterId: 'mage', spellId: 'malefice', spellCasterId: 'ennemi', label: 'Maléfice', ni: 5, value: 50,
-      ligne: rollLine({ valeur: 50, valeurEtrangere: true, difficulty: 'intermediaire' }, CAT_5E), result: jetPose(jet(70, 50)),
-    } });
-    banc.getState().jetValider('dissipation');
+    const step = { id: 'dissipation', kind: 'dissipation', label: 'Maléfice', actorId: 'mage', result: jetPose(jet(70, 50)),
+      meta: { lanceur: 'mage', sort: 'malefice', lanceurDuSort: 'ennemi', ni: 5, libelle: 'Maléfice' } };
+    applierDe('dissipation')!(banc.getState, banc.setState, step as never, undefined, { steps: [], index: 0 });
     const [m, c] = banc.getState().battle!.combatants;
     expect({ dispel: m.dispel, effets: c.activeEffects?.length }).toEqual({ dispel: undefined, effets: 1 });
   });

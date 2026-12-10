@@ -670,7 +670,7 @@ const jete = <T extends object>(r: T | EchecSansJet | null | undefined): T | nul
 
 function sorteDe(flux: FlowKey, lignes: LigneLue[], oppose: OppositionEnVue | null): SorteDeJet {
   if (oppose) return 'oppose';
-  if (flux === 'testEtendu' || flux === 'rechargement' || flux === 'focalisation' || flux === 'dissipation' || flux === 'chirurgie') return 'etendu';
+  if (flux === 'testEtendu' || flux === 'focalisation' || flux === 'chirurgie') return 'etendu';
   if (lignes.every((l) => l.genre === 'de')) return 'de';
   if (lignes.every((l) => l.genre === 'table')) return 'table';
   return lignes.length > 1 ? 'multiple' : 'simple';
@@ -903,10 +903,6 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     const test = libelleDuTestNomme(p.test, cat);
     return vue('chute', p.participants.filter((x) => x.attempt === true).map((x) => ligne(x.id, test, x.result && { ...x.result, sl: x.result.dr }, cibleDuLecteur(s, x.id, (c) => ligneDuTestNomme(c, p.test, cat)), { reference: referenceDuSujet(p.test) }, cat)));
   },
-  rechargement: (s, cat) => {
-    const p = s.pendingReload;
-    return p && vue('rechargement', [ligneFixe(p.actorId, 'projectiles', p.roll != null ? { roll: p.roll, target: p.target, sl: p.sl, success: p.success } : null, p.target, undefined, cat)]);
-  },
   mainEnsanglantee: (s, cat) => {
     const p = s.pendingHandGate;
     return p && vue('mainEnsanglantee', [ligneFixe(p.attackerId, 'dexterite', p.roll != null ? { roll: p.roll, target: p.target, sl: p.sl, success: p.success } : null, p.target, undefined, cat)]);
@@ -924,7 +920,6 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     const r = p?.result;
     return p && vue('focalisation', [ligneFixe(p.casterId, 'focalisation', r && { roll: r.roll, target: r.target, sl: r.sl ?? r.dr, success: r.success }, undefined, undefined, cat)]);
   },
-  dissipation: (s, cat) => s.pendingDispel && vue('dissipation', [ligneFixe(s.pendingDispel.casterId, 'langue-magick', s.pendingDispel.result, undefined, undefined, cat)]),
   frenesie: (s, cat) => s.pendingFrenzy && vue('frenesie', [ligneFixe(s.pendingFrenzy.combatantId, 'force-mentale', s.pendingFrenzy.result, cibleDuLecteur(s, s.pendingFrenzy.combatantId, (c) => ligneDeFrenesie(c, cat)), undefined, cat)]),
   approche: (s, cat) => {
     const p = s.pendingApproach;

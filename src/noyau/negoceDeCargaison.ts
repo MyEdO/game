@@ -45,7 +45,7 @@ export function etapeDeMarchandage(
   s: Jeu, marchandeurs: readonly Combatant[], kind: GenreDEtape, actionLabel: string, stake: StakeRef, meta: CascadeStepMeta,
   annulable: NonNullable<CascadeStep['annulable']>, cat: Catalogue = catalogueDuProcessus(),
 ): BuiltCascadeStep {
-  const etape = garanti(monoStep({
+  return garanti(monoStep({
     id: `${kind}-${compteurDeSequence(s, 'test')}`,
     kind,
     label: composeRollLabel(undefined, actionLabel, MARCHANDAGE, cat),
@@ -55,8 +55,8 @@ export function etapeDeMarchandage(
     stake,
     meta,
     issues: [{ key: 'conclure', label: t('cargo.conclureLeMarche') }, { key: 'refuser', label: t('cargo.refuserLeMarche') }],
+    annulable,
   }, cat), kind, 'étape de Marchandage');
-  return { ...etape, annulable };
 }
 
 /** L'opposition de l'opposant `nom` d'un Marchandage (le marchand, l'acheteur, le vendeur d'un billet), figée à

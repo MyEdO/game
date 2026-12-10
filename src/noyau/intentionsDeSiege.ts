@@ -99,13 +99,11 @@ const OUVERTURE_DES_FLUX = {
   distraire: { parInvite: ['tenterDeDistraire'] },
   manoeuvre: { parInvite: ['cliquerLaCase'] }, // manœuvre de créature : ciblage (targetingModes.attackClickCommit)
   course: { parInvite: ['cliquerLaCase'] }, // course armée (combatSlice.cliquerLaCaseDuCombat)
-  rechargement: { parInvite: ['rechargerLArme'] },
   // Main ensanglantée (AA 07 l.117) : posé par l'ouverture d'attaque (interne) ET par la 2ᵉ frappe à
   // deux armes, que joue le clic du combattant.
   mainEnsanglantee: { parInvite: ['cliquerLaCase'], interne: 'combatFlow.openAttackCascade (Test par Action)' },
   recuperation: { parInvite: ['seRemettreDeLEtat'] },
   focalisation: { parInvite: ['focaliserLeSort'] },
-  dissipation: { parInvite: ['dissiperLeSort'] },
   frenesie: { parInvite: ['entrerEnFrenesie'] },
   approche: { parInvite: ['cliquerLaCase'] }, // gate de Peur (combatSlice.fearGateBlocks)
   protection: { parInvite: ['cliquerLaCase'] }, // ciblage (targetingModes.attackClickCommit)

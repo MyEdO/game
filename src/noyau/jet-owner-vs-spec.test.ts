@@ -59,7 +59,8 @@ describe('#1015 — le porteur déclaré (`FLOW_VERBS.jetOwner`) EST l’acteur 
     // 29 → 28 (#700, 2026-09-30) : `fall` passe MULTI (une rangée par tombant, EDO 01 l.231).
     // 28 → 27 (#1765, 2026-10-13) : `trample` devient l’option canonique `pietinement` des attaques gratuites (LDB 85 l.387).
     // 27 → 25 (#6586, 2026-12-09) : `marchandage` et `evaluation` deviennent des étapes de groupe de la cascade (LDB 12 l.187-200).
-    expect(MONO.length).toBeGreaterThanOrEqual(25);
+    // 25 → 23 (#6586, 2026-12-10) : `rechargement` et `dissipation` deviennent des étapes de groupe de la cascade (LDB 12 l.187-200).
+    expect(MONO.length).toBeGreaterThanOrEqual(23);
     expect(MONO.filter(([, w]) => !w.jetOwner).map(([k]) => k)).toEqual([]);
   });
 

@@ -1745,8 +1745,9 @@ export interface Combatant {
   // Maladresse (LDB 14 — Tableau des Oups !) : effets reportés au prochain Round.
   /** Modificateur de l'Action au prochain Round, lu sur la bande des Oups ! (`OupsEntry.mod`). Consommé au prochain Test d'attaque. */
   nextActionPenalty?: number;
-  /** L'entité qui lui fait perdre sa prochaine Action, consommée à l'ouverture de son tour (Oups! 71-80, op `loseTurn`, Tir rapide). */
-  loseNextAction?: EffectSource;
+  /** L'entité qui lui retire sa prochaine Action, consommée à l'ouverture de son tour (Oups! 71-80, op `loseTurn`, Tir rapide,
+   *  Soutien), et si cette Action est prise par un autre geste ou perdue. VDM 02 l.139 */
+  loseNextAction?: EffectSource & { cause: 'prise' | 'perdue' };
   /** L'entité qui lui fait perdre son prochain Mouvement, consommée à l'ouverture de son tour (Oups! 61-70, op `loseTurn`, Tir rapide, poussée d'engin). */
   loseNextMovement?: EffectSource;
   /** Agira en dernier au prochain Round (Oups! 21-40). */

@@ -18,6 +18,7 @@ import { etatInitialDuJeu, initialNet, type Jeu, type NetState } from '../../noy
 import { testScene } from '../../scenes/test-fixture';
 import { herosDeScenario } from '../../scenes/test-scenarios/_heros';
 import type { Combatant } from '../../engine/types';
+import { etapeDuGenre } from '../../noyau/cargaison.testkit';
 
 const NET = (mode: 'hote' | 'invite', mySeat: number): NetState => ({
   ...initialNet(), mode, mySeat, roomCode: 'ABCDEF', seatNames: { 0: 'Hôte', 1: 'Antoine' }, presence: {},
@@ -117,16 +118,17 @@ describe('Sorts hors combat en coop : l’invité joue le geste et le jet de SON
   it('dissiper : la fenêtre s’ouvre au héros de l’invité, la même chez lui, et il la joue jusqu’à sa clôture', () => {
     const t = table();
     expect(t.envoyer('dissiperLeSort', ['L', 'malefice', 'ennemi'])).toBe('appliquee');
-    expect(t.banc.getState().pendingDispel).toMatchObject({ casterId: 'L', spellCasterId: 'ennemi', result: null });
+    const etape = etapeDuGenre(t.banc.getState, 'dissipation')!;
+    expect(etape).toMatchObject({ actorId: 'L', meta: { lanceur: 'L', lanceurDuSort: 'ennemi' } });
     expect(quiTientLaMain(t.banc.getState())).toBe('L');
     const invite = t.chezLInvite();
-    expect(invite.pendingDispel).toEqual(t.banc.getState().pendingDispel);
+    expect(invite.pendingCascade).toEqual(t.banc.getState().pendingCascade);
     expect(fenetreDuJeu(invite)).toEqual(fenetreDuJeu(t.banc.getState()));
-    expect(fenetreDuJeu(invite)).toMatchObject({ cle: 'dissipation', proprietaire: 'L' });
-    expect(t.envoyer('jetLancer', ['dissipation'])).toBe('appliquee');
-    expect(t.banc.getState().pendingDispel!.result).toBeTruthy();
-    expect(t.envoyer('jetValider', ['dissipation'])).toBe('appliquee');
-    expect(t.banc.getState().pendingDispel ?? null).toBeNull();
+    expect(fenetreDuJeu(invite)).toMatchObject({ cle: 'cascade', proprietaire: 'L' });
+    expect(t.envoyer('jetLancer', ['cascade', etape.id])).toBe('appliquee');
+    expect(etapeDuGenre(t.banc.getState, 'dissipation')!.result).toBeTruthy();
+    expect(t.envoyer('jetValider', ['cascade'])).toBe('appliquee');
+    expect(t.banc.getState().pendingCascade ?? null).toBeNull();
   });
 
   it('avec le héros de l’hôte, incanter, focaliser et dissiper sont refusés', () => {
@@ -135,6 +137,6 @@ describe('Sorts hors combat en coop : l’invité joue le geste et le jet de SON
     expect(t.envoyer('focaliserLeSort', ['H', 'arme-aethyrique'])).toBe('refusee');
     expect(t.envoyer('dissiperLeSort', ['H', 'malefice', 'ennemi'])).toBe('refusee');
     const s = t.banc.getState();
-    expect([s.pendingCast ?? null, s.pendingFocus ?? null, s.pendingDispel ?? null]).toEqual([null, null, null]);
+    expect([s.pendingCast ?? null, s.pendingFocus ?? null, s.pendingCascade ?? null]).toEqual([null, null, null]);
   });
 });

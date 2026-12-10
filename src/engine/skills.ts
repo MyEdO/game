@@ -511,6 +511,8 @@ export interface OptionsDuGroupe {
   sense?: PairedSense;
   /** Le seul jeteur, que le geste ou la donnée impose (Test subi, LDB 16 l.74) : il n'a pas à pouvoir tenter. */
   impose?: Combatant;
+  /** Le nombre d'aidants au plus, que la règle du Test borne en deçà du plafond du jeteur, à toute édition. MDG 12 l.462 */
+  aidantsMax?: number;
 }
 
 /** Une voie d'un Test au choix : le Test, et les modificateurs qu'il pose sur la cible. */

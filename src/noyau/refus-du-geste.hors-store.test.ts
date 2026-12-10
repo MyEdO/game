@@ -6,6 +6,7 @@
  *  - un verbe appelé sans son argument omissible est jugé comme le candidat que son corps prend par défaut ;
  *  - un argument hors de tout candidat (id inconnu, combattant de l'autre camp) est refusé.
  */
+import { etapeDuGenre } from './cargaison.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -129,6 +130,6 @@ describe('#3610 — Dissiper : le mode s’offre une fois, chaque Sort dissipabl
       { verbe: 'dissiperLeSort', args: ['mage', 'aveuglement', 'e2'] },
     ]);
     banc.getState().dissiperLeSort('mage', 'aveuglement', 'e2');
-    expect(banc.getState().pendingDispel, 'le geste du candidat n’ouvre pas sa Dissipation').toMatchObject({ spellId: 'aveuglement' });
+    expect(etapeDuGenre(banc.getState, 'dissipation')?.meta, 'le geste du candidat n’ouvre pas sa Dissipation').toMatchObject({ sort: 'aveuglement' });
   });
 });

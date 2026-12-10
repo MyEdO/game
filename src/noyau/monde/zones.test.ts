@@ -131,10 +131,10 @@ describe('le tour qu’une zone fait perdre a pour cause l’entité qui l’a p
     const zone: BattleZone = { label: 'Zone de test', tiles: [{ x: 5, y: 5 }], rounds: 1, source, perRound: [{ op: 'loseTurn' }], onCross: [{ op: 'loseTurn' }] };
     const occupant = mk();
     zonesRoundTick([zone], [occupant], rng, idsDeTest, undefined, CAT);
-    expect([occupant.loseNextAction, occupant.loseNextMovement]).toEqual([source, source]);
+    expect([occupant.loseNextAction, occupant.loseNextMovement]).toEqual([{ ...source, cause: 'perdue' }, source]);
     const passant = mk({ pos: { x: 4, y: 5 } });
     crossZones([zone], passant, [{ x: 5, y: 5 }], () => undefined, rng, idsDeTest, undefined, CAT);
-    expect([passant.loseNextAction, passant.loseNextMovement]).toEqual([source, source]);
+    expect([passant.loseNextAction, passant.loseNextMovement]).toEqual([{ ...source, cause: 'perdue' }, source]);
   });
 });
 

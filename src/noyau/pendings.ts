@@ -202,6 +202,8 @@ export type CandidatDuTest = FicheDuCandidat & {
   eligibles: AidantPossible[];
   lignes: LigneDuCran[];
   aidants?: AidantDuTestEtendu[];
+  /** Le nombre d'aidants au plus que la règle du Test admet (`OptionsDuGroupe.aidantsMax`), que la composition refuse au-delà. */
+  aidantsMax?: number;
 };
 
 /** Le jet d'un Test de groupe que ses participants composent : la fiche de son jeteur, la ligne de son cran, son Soutien
@@ -332,31 +334,6 @@ export interface PendingSteamSave {
   sl: DR;
   forcee?: true;
   rerolled?: boolean;
-}
-/** Rechargement en attente (LDB 62 l.335 : Test étendu de Projectiles, Indice DR).
- *  La modale affiche « Lancer », le DR, puis Chance avant d'acquitter (cumul vers `reload`). */
-export interface PendingReload {
-  actorId: string;
-  weaponUid: string; // arme de rechargement (loadout) — résolue en NOM à l'affichage
-  reload: number; // Indice DR cible
-  progressBefore: number; // DR déjà cumulés (Test étendu)
-  skillValue: number; // combatValue(active, 'distance')
-  /** Ce que teste le jet (#4848) : la Compétence de tir de l'arme chargée (`attackTestOf`). LDB 62 l.335 */
-  teste: TestDesigne;
-  difficulty: Difficulty; // 'intermediaire' (le canon ne spécifie pas → défaut)
-  /** Ligne du jet montée à l'ouverture (`rollLine`, arme bakée et Soutien compris) — lue par la fenêtre. */
-  ligne: RollLineParts;
-  /** Rempli après « Lancer » ; null tant que le jet n'a pas eu lieu (Chance possible ensuite). */
-  roll: number | null;
-  target: number; // cible effective après difficulté
-  /** Écrêtage de `target`, mesuré avec elle (`engine/tests.cibleMesuree`). */
-  clamped?: number;
-  sl: DR; // DR du jet
-  success: Verdict;
-  /** Relance par Chance déjà effectuée (1 max/Test, LDB 12 l.40). */
-  rerolled?: boolean;
-  /** Soutien générique (LDB 12) déjà FONDU dans `skillValue` : nb de servants assistants + bonus total (affichage). */
-  soutien?: SupportDetail;
 }
 /** « Se libérer » / « se rouler au sol » en attente (LDB 16 l.66 Empêtré / l.84 En flammes) :
  *  une Action pour retirer l'État via un Test ; succès ⇒ 1 + DR pions retirés. Empêtré = Test OPPOSÉ
@@ -776,22 +753,6 @@ export interface PendingFocus extends PendingBase {
   casterId: string;
   spellId: string;
   result: FocusResult | null;
-}
-/** Dissipation permanente en attente (LDB 46 l.158-160 : Test étendu de Langue (Magick) → NI). Un Round =
- *  un jet (Lancer → Chance → Appliquer) ; le DR cumule sur `caster.dispel` jusqu'au NI. Le Soutien « même
- *  Domaine » (l.162) est déjà fondu dans `value`. Calque `PendingFocus`. */
-export interface PendingDispel {
-  casterId: string;
-  /** Sort DURABLE visé (id + son lanceur), pour retirer ses effets à la réussite (`dissipateSpell`). */
-  spellId: string;
-  spellCasterId: string;
-  label: string;
-  ni: number; // NI du sort = DR cumulé cible
-  value: number; // valeur de Langue (Magick) du lanceur, Soutien « même Domaine » inclus
-  /** La ligne du jet, figée à l'ouverture sur `value` (`rollLine`) : ce que la fenêtre annonce. */
-  ligne: RollLineParts;
-  result: JetPose | null;
-  rerolled?: boolean;
 }
 // Psychologie de COMBAT (Peur/Terreur/Traits ciblés, LDB 21) : passes de DÉBUT et de FIN de Round —
 //  étapes `kind:'psychologieDeCombat'` (cf. CascadeStep.psychologieDeCombat). LDB 21 l.9, l.25
@@ -1644,13 +1605,10 @@ export interface PendingExtendedTest extends PendingBase, Omit<CibleMesuree, 'fo
   support?: SupportDetail;
   /** Au `5e`, les aidants : chacun jette à chaque Round et son DR s'ajoute au total partagé. CRB 076 l.115 */
   aidants?: AidantDuTestEtendu[];
-  /** Issue DISSIPATION (LDB 46 l.158-160) : à la réussite (DR cumulé ≥ NI), retire les effets du Sort
-   *  (`dissipateSpell` sur les combattants) au lieu de poser un flag de scène. */
-  dispel?: { spellId: string; casterId: string; label: string };
   /** Issue de DOMAINE en donnée (kind-agnostique — Commerce d'opportunité, artisanat futur…) : résolue
    *  par la table `issuesDeTestEtendu` (calque de la table `appliers`) à la clôture du Test,
    *  qu'il ait ATTEINT sa cible ou buté sur `tentativesMax`. `meta` = paramètres sérialisables (jamais de
-   *  closure — coop). Absent ⇒ comportement historique (`flag`/`dispel`, réussite seule). */
+   *  closure — coop). Absent ⇒ le `flag`, à la réussite seule. */
   outcome?: { kind: IssueDeTestEtendu; meta?: CascadeStepMeta };
 }
 

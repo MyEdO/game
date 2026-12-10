@@ -27,7 +27,7 @@ const DUS: readonly Du[] = ['loseNextAction', 'loseNextMovement', 'dualStrikeDef
 
 /** Pose le dû `du` sur le héros `H` (le Test du gate échoue). */
 function poser(H: Combatant, du: Du): void {
-  if (du === 'loseNextAction') H.loseNextAction = { kind: 'regle', id: 'maladresse-tableau-des-oups' };
+  if (du === 'loseNextAction') H.loseNextAction = { kind: 'regle', id: 'maladresse-tableau-des-oups', cause: 'perdue' };
   else if (du === 'loseNextMovement') H.loseNextMovement = { kind: 'regle', id: 'maladresse-tableau-des-oups' };
   else if (du === 'dualStrikeDefensePenalty') H.dualStrikeDefensePenalty = -10;
   else H.activeEffects = [{ label: 'Racine de mandragore', bonus: 0, duration: { scale: 'rounds', left: 9 }, testDAgir: { characteristic: 'force-mentale' } }];

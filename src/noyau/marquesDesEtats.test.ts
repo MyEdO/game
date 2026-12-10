@@ -93,17 +93,17 @@ describe('marquesDuCombattant — chaque entité qui dure sur un combattant, sa 
 
   it('les pertes de son prochain tour, nommées par leur cause : le tour entier d’une même cause, sinon l’Action et le Mouvement chacun la sienne, sans visuel', () => {
     const stupide = { kind: 'trait' as const, id: 'stupide' };
-    expect(marquesDuCombattant(combattantDeTest({ loseNextAction: stupide, loseNextMovement: { ...stupide } }), null, CATALOGUE)).toEqual([
+    expect(marquesDuCombattant(combattantDeTest({ loseNextAction: { ...stupide, cause: 'perdue' }, loseNextMovement: { ...stupide } }), null, CATALOGUE)).toEqual([
       { id: stupide, valeur: 1, perte: 'tour', couleur: TEINTE_DE_LA_MARQUE, visuel: null, famille: null, son: null, couche: false },
     ]);
     const oups = { kind: 'regle' as const, id: 'maladresse-tableau-des-oups' };
-    expect(entites(combattantDeTest({ loseNextAction: oups, loseNextMovement: stupide }), null, CATALOGUE)).toEqual([['regle', oups.id, 'action'], ['trait', 'stupide', 'mouvement']]);
+    expect(entites(combattantDeTest({ loseNextAction: { ...oups, cause: 'perdue' }, loseNextMovement: stupide }), null, CATALOGUE)).toEqual([['regle', oups.id, 'action'], ['trait', 'stupide', 'mouvement']]);
     expect(entites(combattantDeTest({ loseNextMovement: { kind: 'etat', id: 'a-terre' } }), null, CATALOGUE)).toEqual([['etat', 'a-terre', 'mouvement']]);
     expect(marqueDeLEntite({ kind: 'etat', id: 'a-terre' }, CATALOGUE, { perte: 'mouvement' }).couche, 'une perte ne couche pas son porteur').toBe(false);
   });
 
   it('un mort ne porte aucune marque ; un combattant Hors de combat garde les siennes', () => {
-    const porteur = { conditions: [{ id: 'hemorragique', value: 1 }], psychState: [{ type: 'frenesie' }], aiming: true, loseNextAction: { kind: 'trait' as const, id: 'stupide' } };
+    const porteur = { conditions: [{ id: 'hemorragique', value: 1 }], psychState: [{ type: 'frenesie' }], aiming: true, loseNextAction: { kind: 'trait' as const, id: 'stupide', cause: 'perdue' as const } };
     expect(marquesDuCombattant(combattantDeTest({ ...porteur, dead: true }), null, CATALOGUE)).toEqual([]);
     expect(entites(combattantDeTest({ ...porteur, conditions: [...porteur.conditions, { id: 'inconscient', value: 1 }] }), null, CATALOGUE)).toEqual([
       ['etat', 'hemorragique', null], ['etat', 'inconscient', null], ['psychologie', 'frenesie', null], ['action', 'visee', null], ['trait', 'stupide', 'action'],
