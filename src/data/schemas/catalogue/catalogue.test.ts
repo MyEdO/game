@@ -2,11 +2,11 @@ import { describe, it, expect } from 'vitest';
 import { collectionDuCatalogue, composer, entreeBruteDe, entreeDe, ouvertParSaRegle, regle, type CleDeListe } from './catalogue';
 import { idDObjet } from './objets';
 import { DATASET_DE_L_ESPACE } from '../_cles-de-dataset.generated';
-import { catalogueDeTest, type LivreDeTest } from './catalogueDeTest.testkit';
-import { idDeFixture } from '../../idDeFixture.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from './catalogueDeTest.testkit';
 
-const LIVRE = idDeFixture('book', 'livre-de-test');
-const REGLE = idDeFixture('regleOptionnelle', 'regle-du-livre-de-test');
+const CATALOGUE_VIDE = catalogueDeTest({});
+const LIVRE = idDeFixtureSousCatalogue('book', 'livre-de-test', undefined, CATALOGUE_VIDE);
+const REGLE = idDeFixtureSousCatalogue('regleOptionnelle', 'regle-du-livre-de-test', undefined, CATALOGUE_VIDE);
 const GROUPE = 'groupe-du-livre-de-test';
 
 const REGISTRE: LivreDeTest['reglesOptionnelles.json'] = [
@@ -83,7 +83,7 @@ describe('composer — les entrées effectives sous les règles de la compositio
 describe('composer — les variantes du cœur de la partie (#1816)', () => {
   const TRAIT = 'trait-du-coeur-de-test';
   const MANOEUVRE = 'manoeuvre-du-coeur-de-test';
-  const OCTROYEE = idDeFixture('maneuver', 'manoeuvre-octroyee-de-test');
+  const OCTROYEE = idDeFixtureSousCatalogue('maneuver', 'manoeuvre-octroyee-de-test', undefined, CATALOGUE_VIDE);
   const source = { book: LIVRE, page: 1 };
   const source5e = { book: LIVRE, page: 9 };
   const bibliotheque = {

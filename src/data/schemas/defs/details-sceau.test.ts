@@ -1,36 +1,42 @@
-/**
- * #1525 — le sceau des surcharges par race de `details.texts` : `bySpecies` est keyé par les ids du catalogue des
- * races (`details.ts`, champ `bySpecies`). Le SCHÉMA refuse toute autre clé AU CHARGEMENT (une surcharge d'une race
- * inconnue serait chargée et jamais rendue).
- */
 import { describe, expect, it } from 'vitest';
 import { schema } from './details';
-import detailsJson from '../../details.json';
 import { parserSousCatalogue } from '../catalogue/references';
-import { catalogueDeTest, documentDeRaceDeTest, livreDe } from '../catalogue/catalogueDeTest.testkit';
-import { catalogueDuProcessus } from '../../catalogueDuProcessus';
+import { catalogueDeTest, documentDeRaceDeTest } from '../catalogue/catalogueDeTest.testkit';
 
-type Details = { texts: { nom: { all: string; bySpecies: Record<string, string> } } };
-const clone = (): Details => structuredClone(detailsJson) as unknown as Details;
+const RACE = documentDeRaceDeTest('race-de-fixture', { book: 'livre-de-la-race-de-fixture', page: 1 });
+const CATALOGUE_AVEC_RACE = catalogueDeTest({ 'races.json': [RACE] });
+const CATALOGUE_SANS_RACE = catalogueDeTest({});
 
-const livre = livreDe(catalogueDuProcessus());
-const RACE_DE_FIXTURE = 'race-de-fixture';
-const cat = catalogueDeTest({ ...livre, 'races.json': [...livre['races.json']!, documentDeRaceDeTest(RACE_DE_FIXTURE, { book: 'livre-de-base', page: 1 })] });
+const AIDE = { all: 'Texte commun', bySpecies: {} };
+const details = (cle: string) => ({
+  id: 'details',
+  type: 'details',
+  label: 'Détails de test',
+  maison: 'Document synthétique pour le test.',
+  texts: {
+    nom: { ...AIDE, bySpecies: { [cle]: 'Texte propre à la race' } },
+    age: AIDE,
+    taille: AIDE,
+    ambitionShort: AIDE,
+    ambitionLong: AIDE,
+  },
+});
 
-describe('details.json — les surcharges par race sont SCELLÉES par le catalogue des races', () => {
-  it('m0 TÉMOIN : le document RÉEL parse, et la clé d’une race du catalogue est acceptée', () => {
-    expect(parserSousCatalogue(schema, detailsJson, cat).success).toBe(true);
-    const doc = clone();
-    doc.texts.nom.bySpecies[RACE_DE_FIXTURE] = 'texte';
-    expect(parserSousCatalogue(schema, doc, cat).success).toBe(true);
+describe('details.json — les surcharges par race suivent le catalogue passé', () => {
+  it('une même clé est acceptée seulement quand le catalogue contient la race', () => {
+    const doc = details(RACE.id);
+    expect(parserSousCatalogue(schema, doc, CATALOGUE_AVEC_RACE).success).toBe(true);
+    const resultat = parserSousCatalogue(schema, doc, CATALOGUE_SANS_RACE);
+    expect(resultat.error?.issues).toEqual([
+      expect.objectContaining({ path: ['texts', 'nom', 'bySpecies', RACE.id] }),
+    ]);
+    expect(parserSousCatalogue(schema, doc, CATALOGUE_AVEC_RACE).success).toBe(true);
   });
 
-  const refusees = ['race-absente', 'Race race-de-fixture', ''];
-  for (const cle of refusees) {
-    it(`refuse la clé hors catalogue « ${cle} »`, () => {
-      const doc = clone();
-      doc.texts.nom.bySpecies[cle] = 'texte';
-      expect(parserSousCatalogue(schema, doc, cat).success).toBe(false);
-    });
-  }
+  it.each(['race-absente', RACE.label, ''])('refuse la clé hors catalogue « %s »', (cle) => {
+    const resultat = parserSousCatalogue(schema, details(cle), CATALOGUE_AVEC_RACE);
+    expect(resultat.error?.issues).toEqual([
+      expect.objectContaining({ path: ['texts', 'nom', 'bySpecies', cle] }),
+    ]);
+  });
 });
