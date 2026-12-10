@@ -1,12 +1,9 @@
-import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { bibliothequeDe, collectionDuCatalogue, composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { ouvrirLeBanc, refusAuSiegeDuMonde, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { bonus, effectiveChar } from '../engine/characteristics';
-import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import {
   armyMight,
   armyStartMight,
@@ -24,17 +21,24 @@ import { intentAllowedFor } from './netOwnership';
 import { refusDuChoixNomme } from './choixDeFenetre';
 import { fenetreDuJeu } from './combatAuto';
 import { batailleEnVue } from './batailleEnVue';
-import type { Combatant, SkillInstance } from '../engine/types';
+import type { CharKey, Combatant } from '../engine/types';
 import { faitsDe } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import { poserEtatAAuteur } from '../engine/conditions';
-import { blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
+import { blessuresSurLeProfil, combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { ETATS_DU_COMBAT, REGLES_DU_COMBAT } from '../engine/armesDeTest.testkit';
+import { LIVRE_DES_COMPETENCES } from '../engine/competencesDeTest.testkit';
+import { brancherLeCatalogue } from '../engine/policy';
+import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
+import { LIVRE_DU_PERSONNAGE } from './monde/sceneCatalogue.testkit';
+import { LIVRE_DES_EMPREINTES } from './monde/sceneRulesCatalogue.testkit';
 import { pratiquer } from './interlude.testkit';
 import { buildScene } from './mapSpec';
 import { fixtureText } from '../i18n/fixtureText';
 import { applyEffects } from './combatEffects';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { texteDe } from '../engine/journal.testkit';
+import * as tests from '../engine/tests';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { etapeCourante } from './cargaison.testkit';
 import { retenirLesParticipants } from './cascade.testkit';
@@ -43,16 +47,200 @@ import { secondReadOf } from './cascade';
 import type { CascadeRoll, CascadeStep } from './pendings';
 import { garanti } from '../lib/garanti';
 
-let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+type Activite = Extract<NonNullable<LivreDeTest['activities.json']>[number], { flow?: undefined }>;
+type Bande = NonNullable<Activite['outcomes']>[number];
+type EffetDeBataille = NonNullable<Bande['battle']>[number];
 
-/** Amorce une bataille avec un vrai groupe (pré-tirés) et le RNG seedé. Par défaut ouvre AUSSI un
+const source = { book: 'archives-de-l-empire-2', page: 83 };
+const vide = catalogueDeTest({});
+const sceneId = (id: string) => idDeFixtureSousCatalogue('sceneDeBataille', id, undefined, vide);
+const testDe = (id: string, spec?: string) => ({
+  skill: { id: idDeFixtureSousCatalogue('skill', id, undefined, vide), ...(spec === undefined ? {} : { spec }) },
+  difficulty: 'intermediaire' as const,
+});
+const effet = (
+  target: EffetDeBataille['target'], amount: number, side?: EffetDeBataille['side'], scale: EffetDeBataille['scale'] = 'fixed',
+): EffetDeBataille => ({ target, scale, amount, side });
+const reussite = (...battle: EffetDeBataille[]): Bande => ({ on: 'reussite', battle });
+const selonLePalier = (ordinaire: EffetDeBataille, stupefiant: EffetDeBataille): Bande[] => [
+  { ...reussite(stupefiant), palier: 'stupefiant' },
+  { ...reussite(ordinaire), palier: 'minime' },
+  { ...reussite(ordinaire), palier: 'normal' },
+  { ...reussite(ordinaire), palier: 'impressionnant' },
+];
+const activite = (
+  id: string, label: string, context: Activite['contexts'][number], champs: Partial<Activite> = {},
+): Activite => ({ id, label, contexts: [context], type: 'activities', icon: 'action/attaquer', source, ...champs });
+const preparation = (id: string, label: string, champs: Partial<Activite>): Activite =>
+  activite(id, label, 'bataille', { stake: label, stakeForm: 'descripteur', ...champs });
+const scene = (id: string, label: string, sceneKind: Activite['sceneKind'], champs: Partial<Activite> = {}): Activite =>
+  activite(id, label, 'bataille-round', { sceneKind, ...(champs.tests ? { stake: label, stakeForm: 'descripteur' } : {}), ...champs });
+
+const combatDeRound = reussite(effet('might', -1, 'ennemi', 'perHit'), effet('might', -2, 'ennemi', 'perKill'));
+const competenceDeBataille = (id: string, characteristic: CharKey) => ({
+  id, characteristic, label: id, acces: 'base' as const, type: 'skills' as const, source,
+});
+const catalogueDeBataille = catalogueDeTest({
+  ...LIVRE_DES_EMPREINTES,
+  ...LIVRE_DU_PERSONNAGE,
+  ...LIVRE_DES_COMPETENCES,
+  'lightLevels.json': LIVRE_D_AMBIANCE['lightLevels.json'],
+  'creatures.json': ['mutant', 'troll'].map((id) => ({ ...LIVRE_DU_PERSONNAGE['creatures.json'][0], id, label: id })),
+  'etats.json': [
+    ...ETATS_DU_COMBAT,
+    { id: 'munition-logee', type: 'etats', label: 'Munition logée', marqueCouleur: '#808080',
+      source: { book: 'livre-de-base', page: 297 } },
+  ],
+  'trappings.json': [{
+    id: 'mains-nues', type: 'trappings', label: 'Mains nues', categorie: 'melee', subType: null,
+    availability: null, qualities: [], price: null, unarmed: true, damage: { plusBF: true, flat: 0 },
+    source: { book: 'livre-de-base', page: 294 },
+  }],
+  'stakes.json': ['bataille-preparation', 'bataille-scene', 'bataille-tenue', 'bataille-rassemblement'].map((id) => ({
+    id, type: 'stakes' as const, label: id, cascade: 'combat' as const,
+    template: 'Résoudre le Test de bataille du banc.', form: 'descripteur' as const, entryCategory: 'activities', source,
+  })),
+  'reglesOptionnelles.json': [
+    ...REGLES_DU_COMBAT,
+    ...LIVRE_DES_COMPETENCES['reglesOptionnelles.json'],
+    { id: 'combat-methode-initiative', type: 'reglesOptionnelles', label: 'Méthode d’Initiative', ref: 'LDB 13 l.29',
+      group: 'Combat', kind: 'mode', default: 'fixed-i', options: ['fixed-i', 'roll-i', 'roll-bi'] },
+    { id: 'vents-tourbillonnants', type: 'reglesOptionnelles', label: 'Vents Tourbillonnants', ref: 'LDB 46 l.179-190',
+      group: 'Magie', kind: 'mode', default: 'off', options: ['off', 'scene', 'round'] },
+    { id: 'interlude-assister-coute-un-creneau', type: 'reglesOptionnelles', label: 'Créneau de soutien', ref: 'ADE II 08 l.65',
+      group: 'Activités', kind: 'flag', default: true },
+  ],
+  'skills.json': [
+    ...LIVRE_DES_COMPETENCES['skills.json'],
+    competenceDeBataille('commandement', 'sociabilite'),
+    competenceDeBataille('chevaucher', 'agilite'),
+    competenceDeBataille('divertissement', 'sociabilite'),
+    competenceDeBataille('projectiles', 'capacite-de-tir'),
+    competenceDeBataille('resistance', 'endurance'),
+  ],
+  'activities.json': [
+    preparation('inspire', 'Discours inspirant', {
+      tests: [testDe('commandement')], difficultyFrom: { gap: 'armyMight', roundTo: 10 },
+      outcomes: [reussite(effet('firstRoundBonus', 10))],
+    }),
+    preparation('planification', 'Planification', {
+      tests: [testDe('savoir', 'guerre')], assisted: true, grantsFlag: 'planned', testModFrom: 'planningBonus',
+      outcomes: selonLePalier(effet('allyTestMod', 10), effet('allyTestMod', 20)),
+    }),
+    preparation('infiltration', 'Infiltration', {
+      tests: [testDe('discretion'), testDe('perception')], combined: true, requires: ['planned'],
+      outcomes: [reussite(effet('planningBonus', 20))],
+    }),
+    preparation('rassembler-des-forces', 'Rassembler des forces', {
+      tests: [testDe('commandement'), testDe('charme'), testDe('intimidation')],
+      outcomes: [
+        ...selonLePalier(effet('startMight', 5, 'allie'), effet('startMight', 10, 'allie')),
+        { on: 'echec', palier: 'stupefiant', battle: [effet('startMight', -10, 'allie')] },
+      ],
+    }),
+    preparation('reperage', 'Repérage', {
+      tests: [testDe('chevaucher'), testDe('perception')], combined: true, grantsFlag: 'scouted',
+      outcomes: [reussite(effet('planningBonus', 10))],
+    }),
+    preparation('sabotage', 'Sabotage', {
+      tests: [testDe('discretion'), testDe('divertissement')], requires: ['scouted'],
+      outcomes: selonLePalier(effet('startMight', -5, 'ennemi'), effet('startMight', -10, 'ennemi')),
+    }),
+    scene('motivation', 'Motivation', 'test', {
+      tests: [testDe('commandement'), testDe('intimidation'), testDe('charme')],
+      outcomes: [reussite(effet('might', 1, 'allie', 'perDR'))],
+    }),
+    scene('pluie-de-fleches', 'Pluie de flèches', 'combat', { rounds: 2, outcomes: [combatDeRound] }),
+    scene('tenez-votre-position', 'Tenez votre position', 'hold', {
+      rounds: 5, tests: [testDe('corps-a-corps'), testDe('athletisme')],
+      hold: { breakpoint: 10, maxRounds: 5, enemyBonusPerHold: 10 },
+      outcomes: [reussite(effet('might', -2, 'ennemi'))],
+    }),
+    scene('compte-a-rebours', 'Compte à rebours', 'test', {
+      rounds: 3, tests: [testDe('corps-a-corps'), testDe('athletisme')],
+      outcomes: [reussite(effet('might', -10, 'ennemi')), { on: 'echec', chains: [sceneId('motivation')] }],
+    }),
+    scene('percee', 'Percée', 'combat', {
+      rounds: 3, outcomes: [
+        { ...reussite(effet('might', 10, 'allie')), when: 'combatWon' },
+        { on: 'echec', when: 'combatLost', chains: [sceneId('charge')] },
+      ],
+    }),
+    scene('ligne-de-mire', 'Ligne de mire', 'test', {
+      tests: [testDe('corps-a-corps'), testDe('projectiles')], generalDownOn: 'success',
+      outcomes: [
+        reussite(effet('might', -5, 'ennemi')),
+        { ...reussite(effet('might', -5, 'ennemi')), when: 'generalDown' },
+      ],
+    }),
+    scene('survol', 'Survol', 'test', {
+      tests: [testDe('chevaucher')], generalDownOn: 'stupefying',
+      outcomes: [
+        reussite(effet('might', -5, 'ennemi')),
+        { ...reussite(effet('might', -15, 'ennemi')), when: 'generalDown' },
+        { on: 'echec', palier: 'stupefiant', chains: [sceneId('charge')] },
+      ],
+    }),
+    scene('charge', 'Charge', 'combat', { rounds: 2, outcomes: [combatDeRound] }),
+    scene('duel', 'Duel', 'combat', {
+      outcomes: [
+        { ...reussite(effet('might', -20, 'ennemi')), when: 'noIntervention' },
+        { ...reussite(effet('might', -10, 'ennemi')), when: 'intervention', chains: [sceneId('charge')] },
+        { on: 'echec', when: 'combatLost', battle: [effet('might', -20, 'allie')] },
+      ],
+    }),
+    scene('intrus', 'Intrus', 'threat', { threat: { penalty: -20 } }),
+    scene('rassemblement', 'Rassemblement', 'rally', { tests: [testDe('resistance')] }),
+    activite('exercice-au-camp', 'Exercice au camp', 'interlude', {
+      tests: [testDe('athletisme')], stake: 'Faire un exercice au camp', stakeForm: 'descripteur',
+    }),
+  ],
+  'mass-battle.json': {
+    id: 'mass-battle', type: 'mass-battle', label: 'Aléas de bataille',
+    powerEstimate: [], mightModifiers: [], warMachines: [], structures: [],
+    hazards: {
+      die: { n: 1, sides: 10 },
+      entries: [
+        { id: 'tempete', min: 1, max: 5, label: 'Tempête', desc: 'Le vent se lève.', source },
+        { id: 'peur', min: 6, max: 10, label: 'Peur', desc: 'La troupe vacille.', source },
+      ],
+    },
+  },
+});
+
+let banc: Banc;
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDeBataille }); });
+
+const groupeDeBataille = () => [
+  combattantDeTest({
+    id: 'soldat-du-banc', label: 'Soldat', kind: 'heros',
+    characteristics: { 'capacite-de-combat': 32, 'capacite-de-tir': 25, force: 35, endurance: 37, initiative: 35,
+      agilite: 34, intelligence: 33, sociabilite: 23 },
+    skills: [
+      { id: 'commandement', characteristic: 'sociabilite', advances: 5 },
+      { id: 'corps-a-corps', spec: 'base', characteristic: 'capacite-de-combat', advances: 8 },
+      { id: 'resistance', characteristic: 'endurance', advances: 5 },
+    ],
+  }),
+  combattantDeTest({
+    id: 'chasseur-du-banc', label: 'Chasseur', kind: 'heros',
+    characteristics: { 'capacite-de-combat': 49, 'capacite-de-tir': 42, endurance: 36, initiative: 50, agilite: 44,
+      intelligence: 44, sociabilite: 30 },
+    skills: [
+      { id: 'perception', characteristic: 'initiative', advances: 5 },
+      { id: 'discretion', spec: 'rurale', characteristic: 'agilite', advances: 5 },
+      { id: 'resistance', characteristic: 'endurance', advances: 5 },
+    ],
+  }),
+];
+
+/** Amorce une bataille avec un groupe de test et le RNG seedé. Par défaut ouvre AUSSI un
  *  interlude doté du budget d'Activités (3 par héros) : c'est le budget UNIQUE dans lequel puise la
  *  préparation de bataille (ADE II 8 l.65 / LDB 23 l.5). `interludeLeft: 0` (ou absence) simule une
  *  bataille SANS interlude (aucune préparation possible → Round 1 direct). */
 function start(
   spec: Partial<MassBattleSpec> = {},
-  party = groupeDeScenario(idsDeTest, 'soldat', 'chasseur'),
+  party = groupeDeBataille(),
   opts: { interludeLeft?: number } = {},
 ) {
   seedBattleRng(1234);
@@ -68,12 +256,13 @@ function start(
 /** `h` à `advances` Augmentations en Compétence `id` (spécialisée `spec`). */
 function aguerri(h: Combatant, id: string, advances: number, spec?: string): Combatant {
   const garde = h.skills.filter((s) => !(s.id === id && s.spec === spec));
-  return { ...h, skills: [...garde, { id, ...(spec ? { spec } : {}), advances } as SkillInstance] };
+  const characteristic = garanti(entreeDe('skills', id, banc.getState().catalogue), id, 'compétence du banc').characteristic;
+  return { ...h, skills: [...garde, { id, spec, characteristic, advances }] };
 }
 
 /** Le groupe doté de Savoir (Guerre) — Compétence Avancée que la Planification exige (LDB 09 l.30), à `advances`
  *  Augmentations chacun. */
-function partyWithWarLore(party = groupeDeScenario(idsDeTest, 'soldat', 'chasseur'), advances = 5): Combatant[] {
+function partyWithWarLore(party = groupeDeBataille(), advances = 5): Combatant[] {
   return party.map((h) => aguerri(h, 'savoir', advances, 'guerre'));
 }
 
@@ -126,9 +315,9 @@ const retenir = (...ids: string[]) => retenirLesParticipants(banc.getState, ids)
 
 /** Le premier héros du groupe qui peut tenter la préparation `id` (`peutTenterAction`), à défaut le premier. */
 const meneurCapable = (id: string): string => {
-  const def = battleActivityById(id)!;
-  const party = banc.getState().party;
-  return (party.find((h) => peutTenterAction(h, def)) ?? party[0]).id;
+  const { catalogue, party } = banc.getState();
+  const def = battleActivityById(id, catalogue)!;
+  return (party.find((h) => peutTenterAction(h, def, catalogue)) ?? party[0]).id;
 };
 /** Ouvre la préparation `id` MENÉE par `heroId`, par défaut `meneurCapable(id)`. */
 const prep = (id: string, heroId = meneurCapable(id)) => banc.getState().menerLActionDeBataille(heroId, id);
@@ -147,7 +336,7 @@ describe('amorcerLaBataille / état', () => {
   });
 
   it('sans interlude : aucune préparation possible → bataille engagée directement (écran massBattle, phase round)', () => {
-    start({}, groupeDeScenario(idsDeTest, 'soldat', 'chasseur'), { interludeLeft: 0 });
+    start({}, groupeDeBataille(), { interludeLeft: 0 });
     const s = banc.getState();
     expect(s.screen).toBe('massBattle');
     expect(s.massBattle?.phase).toBe('round'); // Round 1 direct (pas de prep sans budget)
@@ -208,7 +397,7 @@ describe('Discours inspirant (l.71)', () => {
     prep('inspire');
     expect(etape()?.difficulty).toBe('facile');
 
-    banc = ouvrirLeBanc();
+    banc = ouvrirLeBanc({ catalogue: catalogueDeBataille });
     start({ puissanceAlliee: 30, puissanceEnnemie: 60 });
     prep('inspire');
     expect(etape()?.difficulty).toBe('tresDifficile');
@@ -248,7 +437,7 @@ describe('Activités de bataille pré-combat (l.79-106)', () => {
   });
 
   it('Rassembler des forces (l.96) : Stupéfiant → +10 de Puissance de DÉPART (le plafond suit)', () => {
-    start({ puissanceAlliee: 50 }, groupeDeScenario(idsDeTest, 'soldat', 'chasseur').map((h) => aguerri(h, 'commandement', 40)));
+    start({ puissanceAlliee: 50 }, groupeDeBataille().map((h) => aguerri(h, 'commandement', 40)));
     prep('rassembler-des-forces');
     jeterAuDR(6);
     expect(armyStartMight(mbState().allie)).toBe(60);
@@ -267,7 +456,7 @@ describe('Activités de bataille pré-combat (l.79-106)', () => {
 
 describe('Meneur qui ne peut pas tenter (LDB 09 l.30, ADE II 8 l.65, l.116) : refus NOMMÉ, jamais un remplaçant', () => {
   /** Met un héros hors d'action par la couture des États (LDB 16 l.113). */
-  const ko = (h: Combatant): Combatant => { const c = structuredClone(h); poserEtatAAuteur(c, 'inconscient', 1, null); return c; };
+  const ko = (h: Combatant): Combatant => { const c = structuredClone(h); poserEtatAAuteur(c, 'inconscient', 1, null, {}, undefined, banc.getState().catalogue); return c; };
 
   it('Planification (soutenable) : le meneur sans Savoir (Guerre) est refusé, budget intact', () => {
     start(); // soldat + chasseur, aucun n'a d'Augmentation en Savoir (Guerre)
@@ -279,7 +468,7 @@ describe('Meneur qui ne peut pas tenter (LDB 09 l.30, ADE II 8 l.65, l.116) : re
   });
 
   it('Planification : le meneur sans Savoir (Guerre) n’est pas remplacé par celui qui l’a', () => {
-    const [soldat, chasseur] = groupeDeScenario(idsDeTest, 'soldat', 'chasseur');
+    const [soldat, chasseur] = groupeDeBataille();
     start({}, [partyWithWarLore([soldat])[0], chasseur]);
     prep('planification', chasseur.id);
     expect(etape()).toBeNull();
@@ -287,7 +476,7 @@ describe('Meneur qui ne peut pas tenter (LDB 09 l.30, ADE II 8 l.65, l.116) : re
   });
 
   it('Activité SOLO : le meneur Inconscient n’est pas remplacé (Discours inspirant)', () => {
-    const [soldat, chasseur] = groupeDeScenario(idsDeTest, 'soldat', 'chasseur');
+    const [soldat, chasseur] = groupeDeBataille();
     start({}, [ko(soldat), chasseur]);
     prep('inspire', soldat.id);
     expect(etape()).toBeNull();
@@ -295,7 +484,7 @@ describe('Meneur qui ne peut pas tenter (LDB 09 l.30, ADE II 8 l.65, l.116) : re
   });
 
   it('Activité COMBINÉE : le meneur hors d’état de la tenter → refus nommé (Repérage)', () => {
-    const [soldat, chasseur] = groupeDeScenario(idsDeTest, 'soldat', 'chasseur').map(ko);
+    const [soldat, chasseur] = groupeDeBataille().map(ko);
     start({}, [soldat, chasseur]);
     prep('reperage', soldat.id);
     expect(etape()).toBeNull();
@@ -303,7 +492,7 @@ describe('Meneur qui ne peut pas tenter (LDB 09 l.30, ADE II 8 l.65, l.116) : re
   });
 
   it('Scène de Round : ses postés hors d’état de la tenter → refus nommé (Motivation)', () => {
-    start({ situations: [['motivation']] }, groupeDeScenario(idsDeTest, 'soldat', 'chasseur'), { interludeLeft: 0 });
+    start({ situations: [['motivation']] }, groupeDeBataille(), { interludeLeft: 0 });
     const [a, b] = banc.getState().party;
     poster('motivation', a.id, b.id);
     banc.setState({ party: banc.getState().party.map(ko) });
@@ -313,7 +502,7 @@ describe('Meneur qui ne peut pas tenter (LDB 09 l.30, ADE II 8 l.65, l.116) : re
   });
 
   it('Scène de Round : aucun PJ posté → refus nommé, aucun Personnage élu d’office (ADE II 08 l.118)', () => {
-    start({ situations: [['motivation']] }, groupeDeScenario(idsDeTest, 'soldat', 'chasseur'), { interludeLeft: 0 });
+    start({ situations: [['motivation']] }, groupeDeBataille(), { interludeLeft: 0 });
     banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'motivation');
     expect(etape()).toBeNull();
     expect(derniereLigne()).toBe(t('mbf.aucunPoste', { action: 'Motivation' }));
@@ -371,7 +560,7 @@ describe('Test combiné d\'Activité (l.75/102) — un jet vs deux compétences'
   ])('DR rapide, seconde cible $seconde : la Résilience choisit le meilleur dé qui réussit les deux lectures (LDB 12 l.102, l.206 ; LDB 17 l.68)', ({ chevaucher, perception }) => {
     const livre = livreDe(banc.getState().catalogue);
     banc.recomposer(catalogueDeTest({ ...livre, regles: { ...livre.regles, 'test-dr-rapide': true } }));
-    start({}, groupeDeScenario(idsDeTest, 'soldat', 'chasseur').map((h) => aguerri(aguerri(h, 'chevaucher', chevaucher), 'perception', perception)));
+    start({}, groupeDeBataille().map((h) => aguerri(aguerri(h, 'chevaucher', chevaucher), 'perception', perception)));
     prep('reperage');
     const e = etape()!;
     const [bas, haut] = [e.target!, e.second!.target].sort((x, y) => x - y);
@@ -448,6 +637,44 @@ describe('Scènes cinématiques — les PJ postés y participent (l.116-118)', (
     expect(armyMight(mbState().ennemi)).toBe(55 - 5); // −5 seulement, général debout
   });
 
+  it('la chute du général au Survol suit le cœur de la partie au moment de valider', () => {
+    const id = 'survol-du-banc';
+    const livre = livreDe(catalogueDeBataille);
+    const quatrieme = catalogueDeTest({
+      ...livre,
+      'activities.json': [
+        ...livre['activities.json']!,
+        scene(id, 'Survol du banc', 'test', {
+          tests: [{ characteristic: 'initiative', difficulty: 'intermediaire' }], generalDownOn: 'stupefying',
+          outcomes: [{ ...reussite(effet('might', -15, 'ennemi')), when: 'generalDown' }],
+        }),
+      ],
+    });
+    const cinquieme = composer(bibliothequeDe(quatrieme), { ...quatrieme.composition, coeur: '5e' });
+    const pilote = combattantDeTest({ id: 'pilote', kind: 'heros', characteristics: { initiative: 65 } });
+    function survolAvec(catalogue: Catalogue): number {
+      banc.recomposer(catalogue);
+      start({ puissanceEnnemie: 50, situations: [[id]] }, [pilote], { interludeLeft: 0 });
+      poster(id, pilote.id);
+      expect(batailleEnVue(banc.getState())?.scenes).toMatchObject([{ id, engager: { refus: null } }]);
+      banc.getState().fenetreChoisir('batailleDeMasse', 'scene', id);
+      const etapeId = etapeCourante(banc.getState).id;
+      banc.getState().jetLancer('cascade', etapeId);
+      banc.getState().jetImposerLeResultat('cascade', 12, etapeId);
+      expect(etape()?.result).toMatchObject({ roll: 12, target: 65, success: true, sl: 5 });
+
+      brancherLeCatalogue(() => quatrieme);
+      try {
+        banc.getState().jetValider('cascade');
+      } finally {
+        brancherLeCatalogue(() => banc.getState().catalogue);
+      }
+      return armyMight(mbState().ennemi);
+    }
+
+    expect([quatrieme, cinquieme, quatrieme].map(survolAvec)).toEqual([50, 35, 50]);
+  });
+
   it('Survol : Échec Stupéfiant impose une Charge au Round suivant (l.217)', () => {
     const origine = banc.getState().catalogue;
     const survol = entreeDe('activities', 'survol', origine)!;
@@ -455,7 +682,9 @@ describe('Scènes cinématiques — les PJ postés y participent (l.116-118)', (
     const idSurvol = idDeFixtureSousCatalogue('sceneDeBataille', 'survol-prive', undefined, origine);
     const idCharge = idDeFixtureSousCatalogue('sceneDeBataille', 'charge-privee', undefined, origine);
     const nomCharge = 'Charge de la réserve';
-    const catalogue = catalogueAvec({ 'activities.json': [
+    const livre = livreDe(origine);
+    const catalogue = catalogueDeTest({ ...livre, 'activities.json': [
+      ...livre['activities.json']!,
       { ...survol, id: idSurvol, outcomes: survol.outcomes!.map((bande) => bande.chains
         ? { ...bande, chains: bande.chains.map((id) => id === charge.id ? idCharge : id) } : bande) },
       { ...charge, id: idCharge, label: nomCharge },
@@ -609,7 +838,7 @@ describe('combat tactique d’une bataille de masse (#4235)', () => {
     { cas: 'lance la rencontre explicitement désignée', sceneEncounters: { duel: { id: 'enc-champion' } }, ennemis: ['troll'] },
     { cas: 'laisse la bataille de masse ouverte sans rencontre désignée', sceneEncounters: undefined, ennemis: undefined },
   ])('$cas', ({ sceneEncounters, ennemis }) => {
-    const party = groupeDeScenario(idsDeTest, 'soldat', 'chasseur');
+    const party = groupeDeBataille();
     banc.getState().fixerLeGroupe(party);
     banc.getState().lancerLaScene(buildScene({
       id: 'champ-de-bataille',
@@ -620,7 +849,7 @@ describe('combat tactique d’une bataille de masse (#4235)', () => {
         { id: 'enc-duel', enemies: [{ creature: { id: 'mutant' }, pos: { x: 7, y: 2 } }] },
         { id: 'enc-champion', enemies: [{ creature: { id: 'troll' }, pos: { x: 8, y: 4 } }] },
       ],
-    }));
+    }, banc.getState().catalogue));
     start({ situations: [['duel']], sceneEncounters }, party);
     auRound();
     banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'duel');
@@ -671,7 +900,7 @@ describe('Tenez votre position (l.161) — Point de rupture + bonus cumulatif', 
    *  aguerri au Corps à corps pour que tout DR du jet figé se dépasse ou se concède. L'armée ennemie porte le solde de
    *  ces Rounds (ADE II 8 l.163 : « −2 de Puissance » par Round tenu). Rend l'étape et le jet figé de l'armée. */
   function openHold(heldRounds = 0, breakpoint = 0) {
-    start({ situations: [['tenez-votre-position']], puissanceEnnemie: 55 - 2 * heldRounds }, groupeDeScenario(idsDeTest, 'soldat', 'chasseur').map((h) => aguerri(h, 'corps-a-corps', 40, 'base')));
+    start({ situations: [['tenez-votre-position']], puissanceEnnemie: 55 - 2 * heldRounds }, groupeDeBataille().map((h) => aguerri(h, 'corps-a-corps', 40, 'base')));
     auRound();
     banc.setState({ massBattle: { ...mbState(), sceneState: { 'tenez-votre-position': { breakpoint, held: heldRounds, broken: false } } } });
     engager('tenez-votre-position');
@@ -684,6 +913,18 @@ describe('Tenez votre position (l.161) — Point de rupture + bonus cumulatif', 
     expect(e.kind).toBe('bataille-tenue');
     expect(aT.base).toBe(51); // Puissance NUE après 2 Rounds tenus (55 − 2 − 2)
     expect(aT.target).toBe(51 + 20);
+  });
+
+  it('fige le jet de l’armée avec le catalogue de la bataille', () => {
+    const jeterLeDe = vi.spyOn(tests, 'jeterLeDe');
+    try {
+      const { aT } = openHold();
+      const jetDeLArmee = jeterLeDe.mock.calls.find(([jet]) => jet.porteur === mbState().ennemi.combatant.id);
+      expect(jetDeLArmee?.[5]).toBe(banc.getState().catalogue);
+      expect(aT.base).toBe(55);
+    } finally {
+      jeterLeDe.mockRestore();
+    }
   });
 
   it('tenir un Round : le PJ l’emporte sur le jet figé → Puissance ennemie −2, Scène réimposée', () => {
@@ -793,7 +1034,7 @@ describe('Les postés d’une action en sont les participants, réglés par les 
 describe('Activité SOUTENABLE — Planification (l.81 : « peut aider au Test »)', () => {
   /** Le soldat à `fort` Augmentations en Savoir (Guerre), le chasseur à `faible`. */
   const savants = (fort: number, faible: number): Combatant[] => {
-    const [soldat, chasseur] = groupeDeScenario(idsDeTest, 'soldat', 'chasseur');
+    const [soldat, chasseur] = groupeDeBataille();
     return [aguerri(soldat, 'savoir', fort, 'guerre'), aguerri(chasseur, 'savoir', faible, 'guerre')];
   };
 
@@ -898,14 +1139,14 @@ describe('Rassemblement (ADE II 8 l.122)', () => {
     const e = etape()!;
     expect(e).toMatchObject({ kind: 'bataille-rassemblement', meta: { activite: 'rassemblement' } });
     const hero = banc.getState().party.find((h) => h.id === e.actorId)!;
-    return { heroId: hero.id, hero, be: bonus(effectiveChar(hero, 'endurance')) };
+    return { heroId: hero.id, hero, be: bonus(effectiveChar(hero, 'endurance', banc.getState().catalogue)) };
   }
   const blessuresDe = (id: string) => banc.getState().party.find((h) => h.id === id)!.wounds.current;
 
   it('Test réussi : le PJ regagne EXACTEMENT DR + Bonus d’Endurance Blessures', () => {
     const { heroId, hero, be } = rallyBlesse();
     const sl = 3;
-    expect(be).toBeGreaterThan(0); // le pré-tiré a bien un BE — sinon la somme ne mesurerait que le DR
+    expect(be).toBeGreaterThan(0); // le héros a bien un BE — sinon la somme ne mesurerait que le DR
     expect(1 + sl + be).toBeLessThanOrEqual(hero.wounds.max); // sous le plafond : la somme est lisible telle quelle
     jeterAuDR(sl);
     expect(blessuresDe(heroId)).toBe(1 + sl + be);
@@ -928,7 +1169,7 @@ describe('Rassemblement (ADE II 8 l.122)', () => {
   });
 
   it('le soin est BORNÉ par le maximum de Blessures', () => {
-    const max = groupeDeScenario(idsDeTest, 'soldat')[0].wounds.max;
+    const max = groupeDeBataille()[0].wounds.max;
     const { heroId, hero } = rallyBlesse(max - 1);
     jeterAuDR(2); // max − 1 + 2 + BE dépasse le plafond
     expect(blessuresDe(heroId)).toBe(hero.wounds.max);
@@ -957,7 +1198,7 @@ describe('Budget PARTAGÉ (C2b) — ADE II 8 l.65 : « comme à l\'accoutumée, 
   it('un héros ne peut faire que 3 Activités AU TOTAL (mix prépa bataille + interlude normale) — la 4ᵉ est REFUSÉE', () => {
     // GROUPE À UN SEUL HÉROS : son budget d'interlude (3) est le SEUL budget de préparation → l'épuiser
     // épuise toute la préparation (le budget est UNIQUE, l.65). Repérage réussi débloque le Sabotage.
-    start({}, partyWithWarLore(groupeDeScenario(idsDeTest, 'soldat')));
+    start({}, partyWithWarLore(groupeDeBataille().slice(0, 1)));
     const [hero] = banc.getState().party.map((h) => h.id);
     expect(leftOf(hero)).toBe(3);
 
@@ -970,7 +1211,7 @@ describe('Budget PARTAGÉ (C2b) — ADE II 8 l.65 : « comme à l\'accoutumée, 
     expect(leftOf(hero)).toBe(1);
     expect(mbState().scouted).toBe(true);
 
-    pratiquer(banc.getState, hero, 'revenus');
+    pratiquer(banc.getState, hero, 'exercice-au-camp');
     const pa = banc.getState().pendingActivity!;
     banc.setState({ pendingActivity: { ...pa, roll: 50, success: verdictFixe(true), sl: drFixe(1) } });
     banc.getState().jetValider('activite');
@@ -978,7 +1219,7 @@ describe('Budget PARTAGÉ (C2b) — ADE II 8 l.65 : « comme à l\'accoutumée, 
 
     prep('sabotage');
     expect(etape()).toBeNull();
-    pratiquer(banc.getState, hero, 'revenus');
+    pratiquer(banc.getState, hero, 'exercice-au-camp');
     expect(banc.getState().pendingActivity).toBeNull();
     expect(derniereLigne()).toBe(`${banc.getState().party[0].label} n’a plus d’Activité d’interlude.`);
   });
@@ -1168,13 +1409,13 @@ describe('Aléa & fermeture', () => {
   });
 
   it('la sortie de la bataille de masse la ferme', () => {
-    start({}, groupeDeScenario(idsDeTest, 'soldat', 'chasseur'), { interludeLeft: 0 });
+    start({}, groupeDeBataille(), { interludeLeft: 0 });
     banc.getState().fenetreFermer('batailleDeMasse');
     expect(banc.getState().massBattle).toBeNull();
   });
 
   it('la sortie de la bataille de masse REFUSE de clore sous une étape de bataille en cours (#1906)', () => {
-    start({ situations: [['motivation']] }, groupeDeScenario(idsDeTest, 'soldat', 'chasseur'), { interludeLeft: 0 });
+    start({ situations: [['motivation']] }, groupeDeBataille(), { interludeLeft: 0 });
     engager('motivation');
     const e = etape()!;
     expect(e.kind).toBe('bataille-scene');

@@ -1,6 +1,7 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import type { RNG } from './dice';
-import { difficultyFromModifier } from './tests';
+import * as tests from './tests';
+import { verdictFixe } from './tests.testkit';
 import {
   mightFromRelation, normalizeMights,
   mightReduction, rollMightTest, resolveClash,
@@ -10,12 +11,28 @@ import {
 } from './massBattle';
 import { desEnSuite } from './dice.testkit';
 import { facesDuDe } from './tables';
-import { catalogueDu } from './catalogueDu';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
-const livre = livreDe(catalogueDu({}));
-const cat = catalogueDeTest(livre);
+const source = { book: 'archives-de-l-empire-2', page: 82 };
+const cat = catalogueDeTest({
+  'reglesOptionnelles.json': REGLES_DES_FLUX,
+  'mass-battle.json': {
+    id: 'mass-battle', type: 'mass-battle', label: 'Puissances et aléas du test',
+    powerEstimate: ['insignifiante', 'desavantagee', 'egale', 'avantagee', 'ecrasante'].map((id, i) => ({
+      id, label: id, allie: 30 + 10 * i, ennemi: 70 - 10 * i, example: '', source,
+    })),
+    mightModifiers: [],
+    warMachines: [],
+    structures: [{ id: 'mur-en-pierre', label: 'Mur en pierre', be: 12, wounds: 40, traits: '', source }],
+    hazards: {
+      die: { n: 1, sides: 10 },
+      entries: Array.from({ length: 10 }, (_, i) => ({
+        id: `alea-${i + 1}`, min: i + 1, max: i + 1, label: i === 0 ? 'Tempête' : i === 9 ? 'Peur' : `Aléa ${i + 1}`, desc: '', source,
+      })),
+    },
+  },
+});
 
 /** RNG déterministe : renvoie tour à tour les d100 fournis (bornés à [min,max]). */
 function seqRNG(...vals: number[]): RNG {
@@ -31,7 +48,7 @@ describe('Puissance de Bataille — estimation (ADE II 08 l.24-47)', () => {
   });
 
   it('lit les forces dans le catalogue reçu et retrouve la force égale par id', () => {
-    const table = livre['mass-battle.json']!;
+    const table = livreDe(cat)['mass-battle.json']!;
     const egale = entreeDe('massBattlePowerEstimate', 'egale', cat)!;
     const variante = catalogueDeTest({ 'mass-battle.json': {
       ...table,
@@ -66,6 +83,25 @@ describe('Test spectaculaire de Puissance (l.120)', () => {
     expect(t.sl).toBe(3); // dizaines(60) − dizaines(34) = 6 − 3
   });
 
+  it('la Puissance transmet le catalogue et ses bandes de d100 à chaque Test', () => {
+    const catalogueSansBandes = catalogueDeTest({ ...livreDe(cat), regles: { 'test-bandes-auto': 'off' } });
+    const catalogueInverse = catalogueDeTest({ ...livreDe(cat), regles: { 'test-bandes-auto': 'inverted' } });
+    const rollTest = vi.spyOn(tests, 'rollTest');
+    try {
+      const catalogues = [catalogueSansBandes, catalogueInverse, catalogueSansBandes];
+      const resultats = catalogues.map((catalogue) => rollMightTest('armée privée', 40, 0, seqRNG(96), catalogue));
+      expect(resultats.map(({ roll, target, success }) => ({ roll, target, success }))).toEqual([
+        { roll: 96, target: 40, success: verdictFixe(false) },
+        { roll: 96, target: 40, success: verdictFixe(true) },
+        { roll: 96, target: 40, success: verdictFixe(false) },
+      ]);
+      expect(rollTest).toHaveBeenCalledTimes(3);
+      catalogues.forEach((catalogue, i) => expect(rollTest.mock.calls[i][6]).toBe(catalogue));
+    } finally {
+      rollTest.mockRestore();
+    }
+  });
+
   it('affrontement simultané : chaque armée réduit l\'adverse de 10 + son DR (min 5)', () => {
     // Allié 60 → jette 34 (DR +3) ; Ennemi 40 → jette 55 (échec, DR −1 : dizaines 4 − 5).
     const c = resolveClash({ allie: 'army-Alliés', ennemi: 'army-Ennemis' }, 60, 40, { rng: seqRNG(34, 55) }, cat);
@@ -86,9 +122,9 @@ describe('Discours inspirant (l.71)', () => {
   });
 
   it('mappe un modificateur sur la bande de Difficulté la plus proche', () => {
-    expect(difficultyFromModifier(0)).toBe('intermediaire');
-    expect(difficultyFromModifier(40)).toBe('facile');
-    expect(difficultyFromModifier(-20)).toBe('difficile');
+    expect(tests.difficultyFromModifier(0)).toBe('intermediaire');
+    expect(tests.difficultyFromModifier(40)).toBe('facile');
+    expect(tests.difficultyFromModifier(-20)).toBe('difficile');
   });
 
   it('bonus +10 au premier Round sur Succès (l.71)', () => {
@@ -157,7 +193,7 @@ describe('Issue de la bataille (l.124) & aléa (l.309)', () => {
     expect(isDestroyed(5)).toBe(false);
   });
 
-  it('facteur environnemental 1d10 (l.311-322) + tables verbatim', () => {
+  it('facteur environnemental 1d10 et structure du catalogue', () => {
     expect(collectionDuCatalogue('massBattleHazards', cat)).toHaveLength(facesDuDe(deDAleaDeBataille(cat)!));
     expect(battleHazard(1, cat).label).toBe('Tempête');
     expect(battleHazard(10, cat).label).toBe('Peur');
