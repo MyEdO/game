@@ -683,7 +683,7 @@ export interface ActiveEffect {
    *  par l'horloge), sans durée = `{scale:'permanent'}`. */
   duration: Duration;
   /** POLITIQUE DE DURÉE déclarée à la pose : chaque Test de la cause fixe l'ÉCHÉANCE d'horloge de cet effet et de
-   *  ses pareils sur le porteur (pénalités d'Exposition, `expireOnRespite`, qui lit la règle éditable
+   *  ses pareils sur le porteur (pénalités d'Exposition, `fixerLEcheanceDExposition`, qui lit la règle éditable
    *  `exposition-dissipation-heures`). Absent = l'effet ne connaît pas cette dissipation. */
   expiresOnRespite?: true;
   /** SORT SOURCE de cet effet actif (posé à l'incantation via `OpsCtx.sourceSpell`) : identité + NI, pour

@@ -25,7 +25,7 @@ const dummy = (p: Partial<Combatant> = {}): Combatant =>
 describe('applyExposureFailure — volet CHALEUR (LDB 18 l.330)', () => {
   it('1er échec : −10 Int/FM + 1 Exténué', () => {
     const c = dummy({});
-    applyExposureFailure(c, 1, makeRNG(1), 'chaleur', cat);
+    applyExposureFailure(c, 1, makeRNG(1), 'chaleur', 0, cat);
     const chars = (c.activeEffects ?? []).map((e) => e.characteristic).sort();
     expect(chars).toEqual(['force-mentale', 'intelligence']);
     expect((c.conditions ?? []).some((x) => x.id === 'extenue')).toBe(true);
@@ -33,7 +33,7 @@ describe('applyExposureFailure — volet CHALEUR (LDB 18 l.330)', () => {
 
   it('3e échec : 1d10 Blessures (ignore PA), pas d’Inconscient (spécifique au froid)', () => {
     const c = dummy({ wounds: blessuresDeBase(12, 3) });
-    const r = applyExposureFailure(c, 3, makeRNG(1), 'chaleur', cat);
+    const r = applyExposureFailure(c, 3, makeRNG(1), 'chaleur', 0, cat);
     expect(r.wounds).toBeGreaterThanOrEqual(1);
     expect((c.conditions ?? []).some((x) => x.id === 'inconscient')).toBe(false);
   });
@@ -41,7 +41,7 @@ describe('applyExposureFailure — volet CHALEUR (LDB 18 l.330)', () => {
   it.each(['chaleur', 'froid'] as const)('%s, 3e échec : le BE se déduit du 1d10, au moins 1 Blessure (LDB 18 l.330, l.334)', (kind) => {
     for (let graine = 1; graine <= 20; graine++) {
       const coriace = dummy({ characteristics: { ...dummy().characteristics, endurance: 100 }, wounds: blessuresDeBase(12, 12) });
-      const r = applyExposureFailure(coriace, 3, makeRNG(graine), kind);
+      const r = applyExposureFailure(coriace, 3, makeRNG(graine), kind, 0, cat);
       expect(r.wounds, `graine ${graine}`).toBe(1);
       expect(coriace.wounds.current).toBe(11);
       expect(faitsDe(r.log)).toContainEqual(expect.objectContaining({ genre: 'blessures', valeur: -1, mitigation: { pa: 'ignores', be: 'deduit' } }));
@@ -50,7 +50,7 @@ describe('applyExposureFailure — volet CHALEUR (LDB 18 l.330)', () => {
 
   it('froid, 2e échec : le maximum baissé emporte les derniers PB, et 0 PB rend Inconscient (LDB 18 l.334)', () => {
     const c = dummy({ wounds: blessuresDeBase(12, 1) });
-    const r = applyExposureFailure(c, 2, makeRNG(1), 'froid');
+    const r = applyExposureFailure(c, 2, makeRNG(1), 'froid', 0, cat);
     expect(c.wounds.current).toBe(0);
     expect(faitsDe(r.log)).toContainEqual(expect.objectContaining({ genre: 'blessures', valeur: -1 }));
     expect((c.conditions ?? []).some((x) => x.id === 'inconscient')).toBe(true);

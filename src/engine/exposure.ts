@@ -115,11 +115,12 @@ export function dropHeaviestPossession(c: Combatant): string | undefined {
 }
 
 /**
- * Applique la `failures`-ième défaillance d'Exposition de genre `kind`. Mute `c` ; renvoie le journal et les
- * Blessures infligées. LDB 18 l.330, l.334
+ * Applique la `failures`-ième défaillance d'Exposition de genre `kind`, subie au Test de la minute `minuteDuTest`,
+ * puis fixe l'échéance de toutes les pénalités d'Exposition de `c` (`fixerLEcheanceDExposition`). Mute `c` ;
+ * renvoie le journal et les Blessures infligées. LDB 18 l.330, l.334
  */
 export function applyExposureFailure(
-  c: Combatant, failures: number, rng: RNG, kind: ExposureKind = 'froid', cat: Catalogue = catalogueDuProcessus(),
+  c: Combatant, failures: number, rng: RNG, kind: ExposureKind, minuteDuTest: number, cat: Catalogue,
 ): { log: EntreeDuJournal[]; wounds: number } {
   const log: EntreeDuJournal[] = [];
   const label = kind === 'froid' ? t('exp.labelFroid') : t('exp.labelChaleur');
@@ -146,6 +147,7 @@ export function applyExposureFailure(
     poserInconscient(c, null, undefined, cat);
     if (!deja) log.push(ligneDeTexte(t('exp.sinksFrozen', { name: nomDe(c) })));
   }
+  fixerLEcheanceDExposition(c, minuteDuTest, cat);
   return { log, wounds };
 }
 
@@ -153,7 +155,7 @@ export function applyExposureFailure(
  *  subi à la minute `minuteDuTest` : toutes, celles qu'il vient de poser comprises, échoient d'un bloc une fois
  *  écoulées plus de `exposition-dissipation-heures` heures sans autre Test (la minute de plus fait du seuil
  *  d'`echuAHorloge` une borne stricte). LDB 18 l.330, l.334 */
-export function expireOnRespite(c: Combatant, minuteDuTest: number, cat: Catalogue = catalogueDuProcessus()): void {
+export function fixerLEcheanceDExposition(c: Combatant, minuteDuTest: number, cat: Catalogue): void {
   const until = minuteDuTest + regle('exposition-dissipation-heures', cat) * 60 + 1;
   for (const e of c.activeEffects ?? []) if (e.expiresOnRespite) e.duration = { scale: 'clock', until };
 }

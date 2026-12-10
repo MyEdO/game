@@ -46,7 +46,15 @@ import {
 } from '../engine/travelStages';
 import { weatherTestMods } from '../engine/weatherTestMod';
  // #341
-import { hasCoat, partyHasTent, applyExposureFailure, exposureFailureRank, expireOnRespite, isWeatherWarded, exposureFirstFailChars } from '../engine/exposure';
+import {
+  hasCoat,
+  partyHasTent,
+  applyExposureFailure,
+  exposureFailureRank,
+  fixerLEcheanceDExposition,
+  isWeatherWarded,
+  exposureFirstFailChars,
+} from '../engine/exposure';
 import { donnerLesRations } from '../engine/provisions';
 import { contractDiseaseOnce } from '../engine/disease';
 import { effectiveSkillCharKey } from '../engine/skills';
@@ -654,13 +662,12 @@ export const TABLES = {
       if (!hero || !step.result) return;
       const weatherLabel = String(step.meta?.weatherLabel ?? '');
       if (step.meta?.warded) return { applique: [ligneDeTexte(t('eff.meteoConjuree', { name: nomDe(hero), what: t('eff.protectionDuFroid') }))] };
-      expireOnRespite(hero, get().gameTime, get().catalogue);
+      fixerLEcheanceDExposition(hero, get().gameTime, get().catalogue);
       // Le jet est DÉJÀ affiché par la rangée de l'étape (CascadeModal) — pas de re-print (#295 Lot 5) ;
       // succès sans effet (rien à ajouter) → aucune conséquence.
       if (step.result.success) return { applique: [] };
       const j: EntreeDuJournal[] = [ligneDeTexte(t('tp.exposureLine', { name: nomDe(hero), weather: weatherLabel }))];
-      j.push(...applyExposureFailure(hero, exposureFailureRank(hero, 'froid'), battleRng()).log);
-      expireOnRespite(hero, get().gameTime, get().catalogue);
+      j.push(...applyExposureFailure(hero, exposureFailureRank(hero, 'froid'), battleRng(), 'froid', get().gameTime, get().catalogue).log);
       if (regle('voyage-attraper-froid', get().catalogue)) j.push(...coldExposureChill(hero, !!step.meta?.coldSeason, get().catalogue));
       return { applique: j };
     },

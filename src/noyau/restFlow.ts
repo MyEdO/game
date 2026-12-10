@@ -55,7 +55,7 @@ import { applyFractureEnd } from '../engine/trauma';
 import type { DeferredUpkeepTest } from './upkeep';
 import {
   exposureTestCount,
-  expireOnRespite,
+  fixerLEcheanceDExposition,
   applyExposureFailure,
   exposureFailureRank,
   heaviestPossession,
@@ -385,7 +385,7 @@ function buildExposureBand(
 /** L'applier commun des routes d'Exposition (`EXPOSURE_BAND_KINDS`). LDB 18 l.330-334 ; MDG 14 l.277 */
 const appliquerLExposition = bandeDeNuit((get, _set, band, row, hero) => {
   const kind = band.meta?.kind as ExposureKind;
-  expireOnRespite(hero, get().gameTime, get().catalogue);
+  fixerLEcheanceDExposition(hero, get().gameTime, get().catalogue);
   if (!genuineExposureFail(hero, kind, row.result)) {
     const held = !row.result!.success;
     return { applique: [ligneDeTexte(held
@@ -406,8 +406,7 @@ const appliquerLExposition = bandeDeNuit((get, _set, band, row, hero) => {
       insert: [drop],
     };
   }
-  const { log } = applyExposureFailure(hero, exposureFailureRank(hero, kind), battleRng(), kind, get().catalogue);
-  expireOnRespite(hero, get().gameTime, get().catalogue);
+  const { log } = applyExposureFailure(hero, exposureFailureRank(hero, kind), battleRng(), kind, get().gameTime, get().catalogue);
   return { applique: log };
 }, (_get, _set, band, _ctx, drops) => {
   // La vague suivante se construit après les délestages : le dernier la déclenche (`meta.nextWaveOf`).
@@ -1143,8 +1142,7 @@ export const TABLES = {
         // LDB 18 l.332
         return { applique: [ligneDeTexte(t('rf.dropped', { name: nomDe(hero), what: name ?? t('rf.fragHeaviest') }))], insert };
       }
-      const { log } = applyExposureFailure(hero, exposureFailureRank(hero, 'chaleur'), battleRng(), 'chaleur', get().catalogue);
-      expireOnRespite(hero, get().gameTime, get().catalogue);
+      const { log } = applyExposureFailure(hero, exposureFailureRank(hero, 'chaleur'), battleRng(), 'chaleur', get().gameTime, get().catalogue);
       return { applique: log, insert };
     },
     // LDB 09 l.554 ; MyEdO/game#6112

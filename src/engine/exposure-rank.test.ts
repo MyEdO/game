@@ -18,7 +18,7 @@ describe('exposureFailureRank — rang d’échec lu des effets d’Exposition d
       for (let i = 0; i < 3; i++) {
         const rang = exposureFailureRank(c, kind);
         rangs.push(rang);
-        applyExposureFailure(c, rang, makeRNG(1), kind, cat);
+        applyExposureFailure(c, rang, makeRNG(1), kind, 0, cat);
       }
       expect(rangs).toEqual([1, 2, 3]);
     });
