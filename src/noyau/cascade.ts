@@ -556,6 +556,7 @@ export function stepInteraction(step: CascadeStep): 'jet' | 'table' | 'de' | 'ba
  *  `result` n'en obtiendrait donc jamais — et comme elle ne freine pas ce prédicat, son jet serait
  *  simplement PERDU à la validation. */
 export function stepReady(step: CascadeStep, s: Partial<Jeu>): boolean {
+  if (step.committed) return true;
   switch (stepInteraction(step)) {
     case 'jet': return !!step.result;
     case 'table': return !!step.table!.result;
@@ -933,10 +934,11 @@ function poserLaCourante(get: Get, set: Set, etape: CascadeStep): void {
   set({ pendingCascade: { ...p, participants: p.participants.map((x, k) => (k === p.cursor ? etape : x)) } });
 }
 
-/** Pose le choix du joueur sur l'étape « choix » COURANTE (`etapeServie`, `key ∈ options`). Analogue de
- *  `jetLancer('cascade', id)` côté jet : prépare l'étape ; la VALIDATION (conséquence) reste à `advanceCascade`. */
+/** Pose le choix du joueur sur l'étape « choix » COURANTE, ou sur l'étape-jet jetée qui porte ses issues
+ *  (`MonoSpec.issues`) (`etapeServie`, `key ∈ options`). Analogue de `jetLancer('cascade', id)` côté jet : prépare
+ *  l'étape ; la VALIDATION (conséquence) reste à `advanceCascade`. */
 export function setCascadeChoice(get: Get, set: Set, stepId: string, key: string): void {
-  const cur = etapeServie(get, set, stepId, 'choix');
+  const cur = etapeServie(get, set, stepId, 'choix', (c) => !!c.options && !!c.result);
   if (!cur) return;
   if (!cur.options?.some((o) => o.key === key)) {
     refuserGeste(get, set, t('cascade.refus.choixInconnu', { cle: key, etape: cur.label ?? cur.id, voies: (cur.options ?? []).map((o) => o.key).join(', ') }));
@@ -1785,6 +1787,20 @@ export function sortirDeLHote(get: Get, set: Set, libere: PatchDeFlux, suite: ()
     if (externe) enSortieDHote.delete(get);
   }
   if (externe) reprendreLaPile(get, set);
+}
+
+/**
+ * L'ANNULATION DE L'ÉTAPE COURANTE avant son dé (`CascadeStep.annulable`, l'`onCancel` du flux `cascade`) : comme la
+ * sortie d'hôte au curseur (`sortirDeLHote`), l'étape se marque validée sans jet (`rendreLHoteAuCurseur`), ses
+ * étapes de `remplacement` se posent derrière elle dans la fenêtre d'insertion de son commit (`avancerDepuis`), puis la
+ * séquence continue ou se dénoue (`clotureDeCascade`) et la pile reprend (`reprendreLaPile`).
+ */
+export function annulerLEtapeCourante(get: Get, set: Set): void {
+  const p = garanti(get().pendingCascade, 'cascade', 'séquence de l’étape annulée');
+  const { remplacement = [] } = garanti(p.participants[p.cursor]?.annulable, p.cursor, 'étape annulable');
+  rendreLHoteAuCurseur(set, {});
+  clotureDeCascade(avancerDepuis(get, set, remplacement.length ? () => remplacement.forEach((st) => pushStep(set, st, p.purpose)) : undefined));
+  reprendreLaPile(get, set);
 }
 
 /**

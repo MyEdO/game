@@ -214,6 +214,7 @@ import {
   stepInteraction,
   stepReady,
   sortirDeLHote,
+  annulerLEtapeCourante,
 } from './cascade';
 import { designeDuSujet, designeGaranti, rollLine, type RollLineParts } from './ligneDeJet';
 import { armeDEnfoncement, testDEnfoncement, valeurDEnfoncement } from './enfoncerUnePorte';
@@ -1620,8 +1621,10 @@ export const FLOWS = paresseux({
    */
   cascade: () => makeRollFlow<PendingCascade, CascadeStep>({
     key: 'pendingCascade',
-    clotures: { valider: 'toujours' },
+    clotures: { valider: 'toujours', annuler: 'toujours' },
     cloture: fermetureDeLEtape,
+    annulation: (p) => { const e = p.participants[p.cursor]; return !e?.annulable ? 'nonOffert' : e.result ? 'jetLance' : null; },
+    onCancel: (get, set) => annulerLEtapeCourante(get, set),
     multi: { slots: (p) => p.participants, idOf: (st) => st.id, replace: (p, parts) => ({ ...p, participants: parts }), refusDuSlot: refusDuJetDEtape, sansRangee: toutResoudre },
     rolled: (st) => !!st.result,
     actor: (s, st) => (st.actorId ? porteurParId(s, st.actorId) : undefined),

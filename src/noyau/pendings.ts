@@ -31,7 +31,7 @@ import type { Dialogue, Scene } from './monde/scene';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import type { GameOp, OpsCtx, OpsCtxGele, PairedSense } from '../engine/ops';
 import type { TestResult, EchecSansJet, JetPose, CibleMesuree, DR, Verdict } from '../engine/tests';
-import type { AttackComposition, AttackResult, DefenseMode, JetDePiece, ModLine } from '../engine/combat';
+import type { AttackComposition, AttackResult, DefenseMode, JetDePiece, ModLine, RollMask } from '../engine/combat';
 import type { AttackKind, ManoeuvreComposee } from '../engine/creatureAttacks';
 import type { CriticalResolved, OrigineCritique } from '../engine/critical';
 import type { OupsResolved } from '../engine/oups';
@@ -1682,6 +1682,9 @@ export interface OpposedFreeze {
    *  defenderMustWin` figé. Absent : le jeteur RÉSISTE (Assommante, l.235). Lu aux SEULS cas d'égalité :
    *  parfaite (`opposedBranchSuccess`, LDB 12 l.160), et d'issues au `5e`, où il est l'initiateur (CRB 024 l.83). */
   defenderMustWin?: boolean;
+  /** Le masque de la ligne de l'attaquant une fois révélée (`'value'` : sa cible reste cachée, son dé et son DR se
+   *  montrent) ; absent : la ligne entière se montre. */
+  masque?: RollMask;
 }
 
 /** Ce qu'une RANGÉE lit du freeze pour trancher son issue (`stepOpposedFreeze` → `opposedCascadeRoll`) :
@@ -2368,6 +2371,9 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   meta?: CascadeStepMeta;
   /** Étape déjà validée (conséquence appliquée). */
   committed?: boolean;
+  /** L'étape s'annule avant son dé (`annulerLEtapeCourante`) : elle se valide sans jet, son applier n'y faisant rien,
+   *  et les étapes de `remplacement` prennent sa place. */
+  annulable?: { remplacement?: readonly CascadeStep[] };
   /** Conséquence appliquée à la validation (journal) — gardée pour rester lisible dans la pile.
    *  Ligne STRUCTURÉE (#349) : `RecapLine[]`. */
   outcome?: RecapLine[];

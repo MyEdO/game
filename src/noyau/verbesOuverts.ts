@@ -29,12 +29,14 @@ function verbeDuCycle(flux: FlowKey, g: GesteDuJeu): { verbe: RollVerb; enFenetr
   return deJet && g.flux === flux ? { verbe: deJet, enFenetre: estVerbeDeFenetre(deJet) } : null;
 }
 
-/** Ce qui ferme maintenant « tout résoudre » sur la cascade `pc` (`TOUT_RESOUDRE`) : la validation de l'étape
+/** Ce qui ferme maintenant « tout résoudre » sur la cascade `pc` (`TOUT_RESOUDRE`) : rien à résoudre au-delà de l'étape
+ *  courante ; la validation de l'étape
  *  (`jetValider('cascade')`) quand l'étape attend un choix que rien ne tranche à la place du joueur
  *  (`resolveRemainingCascade`), ou au bilan ; la fermeture de l’étape hôte ; sur une bande dont les rangées
  *  en attente ne sont pas au siège qui décide
  *  (`resoutLaRangeeIci`, #1273), ses jets lancés. */
 function fermetureDeToutResoudre(s: Jeu, pc: PendingCascade): FermetureDuJet | null {
+  if (pc.participants.length - pc.cursor <= 1) return 'nonOffert';
   const etape = pc.participants[pc.cursor];
   if (!etape || stepInteraction(etape) === 'choix') return fermeturesDuFlux(s, 'cascade').valider;
   const fermeture = fermetureHoteDeToutResoudre(s, etape);

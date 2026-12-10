@@ -24,6 +24,7 @@ import { testValue } from '../engine/skills';
 import type { Possession } from '../engine/possession';
 import type { Combatant, SkillInstance } from '../engine/types';
 import { RULE_REF } from '../engine/ruleRefs';
+import { cleDeBillet } from './worldMap';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -214,6 +215,34 @@ describe('Marchandage AMBULANT soutenu : le Soutien ne départage pas (LDB 12 l.
   });
 });
 
+/** Ne pas marchander, ou refuser le marché après le dé : une seule tentative par vendeur. CRB 028 l.182 ; LDB 59 l.43 */
+describe('Marchandage AMBULANT : « Annuler » avant le dé, « Refuser le marché » après (CRB 028 l.182)', () => {
+  beforeEach(() => setRule('test-bandes-auto', 'off'));
+
+  it('« Annuler » avant le dé n’écrit rien : la visite reste sans issue ni verrou, et se marchande encore', () => {
+    const { leader, helper } = pairAvecSoutien(40);
+    setupAmbulant([leader, helper]);
+    marchanderChezLeMarchand(get, 'achat', 20);
+    get().jetAnnuler('cascade');
+    banc.reprendreLesEnAttente();
+    expect(get().pendingCascade).toBeNull();
+    const m = get().merchant!;
+    expect([m.bargainBuy ?? null, m.bargainSell ?? null, m.bargainLocked]).toEqual([null, null, false]);
+    expect(marchanderChezLeMarchand(get, 'achat', 20).kind).toBe('marchand-marchandage');
+  });
+
+  it('« Refuser le marché » après le dé consomme la tentative : le côté effacé, la visite verrouillée', () => {
+    const { leader, helper } = pairAvecSoutien(40);
+    setupAmbulant([leader, helper]);
+    marchanderChezLeMarchand(get, 'achat', 20);
+    const etape = jeterLeMarchandage(get, 5);
+    get().jetRegler('cascade', 'issue', 'refuser', etape.id);
+    banc.reprendreLesEnAttente();
+    expect(get().pendingCascade).toBeNull();
+    expect(get().merchant).toMatchObject({ bargainBuy: null, bargainLocked: true });
+  });
+});
+
 /** Au `5e`, à DR égaux et même issue, l'égalité va à qui a lancé le jet : le groupe qui marchande, jamais le jet figé du
  *  marchand (`OpposedFreeze.defenderMustWin`). CRB 024 l.83 ; LDB 59 l.43 */
 describe('Marchandage AMBULANT au cœur 5e : l’égalité d’issues revient au groupe (CRB 024 l.83)', () => {
@@ -268,6 +297,15 @@ describe('C1 — les joueurs retiennent les marchandeurs du billet : le plus for
     const { aldric, greta, etape } = aldricEtGreta();
     get().jetRegler('cascade', 'participants', [aldric.id, greta.id], etape().id);
     expect(etape()).toMatchObject({ actorId: aldric.id, base: 45, target: 55, support: { ids: [greta.id], bonus: 10 } });
+  });
+
+  it('« Refuser le marché » consomme la tentative : le billet garde son prix plein, sans rabais (EDO 01 l.142 ; CRB 028 l.182)', () => {
+    const { etape } = aldricEtGreta();
+    jeterLeMarchandage(get, 5);
+    get().jetRegler('cascade', 'issue', 'refuser', etape().id);
+    banc.reprendreLesEnAttente();
+    expect(get().pendingCascade).toBeNull();
+    expect(get().marchandagesDeBillet[cleDeBillet('r', 'diligence', 'A')]).toEqual({ won: false, drNet: 0, negotiator: false });
   });
 
   it('Greta retenue seule : elle jette, sans Soutien', () => {

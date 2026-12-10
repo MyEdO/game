@@ -1260,6 +1260,9 @@ interface MonoBase {
   reveal?: RevealEntry;
   /** Lignes de conséquence DÉJÀ écrites qui exposent l'enjeu du jet. */
   outcome?: RecapLine[];
+  /** Les issues du jet tombé, que l'étape porte en `options` : la première, son défaut (`defaultChoice`), retenue
+   *  d'avance (`chosen`), que le réglage `cascade.issue` remplace par l'autre. */
+  issues?: readonly [defaut: NonNullable<CascadeStep['options']>[number], autre: NonNullable<CascadeStep['options']>[number]];
 }
 
 /**
@@ -1352,6 +1355,7 @@ export function monoStep(spec: MonoSpec, cat: Catalogue = catalogueDuProcessus()
     ...(spec.reveal ? { reveal: spec.reveal } : {}),
     ...(spec.outcome ? { outcome: spec.outcome } : {}),
     ...(spec.meta ? { meta: spec.meta } : {}),
+    ...(spec.issues ? { options: spec.issues.map((o) => ({ ...o })), defaultChoice: spec.issues[0].key, chosen: spec.issues[0].key } : {}),
   // eslint-disable-next-line murs/marques -- #1262 : porte `monoStep` du seam — forger `BuiltCascadeStep` depuis sa spec est son corps de métier.
   } as BuiltCascadeStep;
 }

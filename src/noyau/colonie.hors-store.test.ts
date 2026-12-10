@@ -630,6 +630,34 @@ describe('le Marchandage des imports et des exports (Lustria 86 l.40 ; LDB 59 l.
     expect(issues).toEqual([[1, 0, 20], [-1, 0, 20]]);
   });
 
+  it('« Refuser le marché » après le dé renonce à l’import comme à l’export : ni bourse ni fret ne bougent (MDG 15 l.385)', () => {
+    const issues = ['importer-du-bois', 'exporter-du-bois'].map((offreId) => {
+      const banc = colonie();
+      const avant = bourseDuColon(banc);
+      jeter(banc, offreId, GAGNE);
+      banc.getState().jetRegler('cascade', 'issue', 'refuser', etapeCourante(banc.getState).id);
+      banc.reprendreLesEnAttente();
+      return [bourseDuColon(banc) - avant, boisIci(banc), banc.getState().pendingCascade];
+    });
+    expect(issues).toEqual([[0, 30, null], [0, 30, null]]);
+  });
+
+  it('« Annuler » avant le dé : l’import ne prend rien, l’export revient à sa conclusion au prix écrit', () => {
+    const [importe, exporte] = [colonie(), colonie()];
+    for (const [banc, offreId] of [[importe, 'importer-du-bois'], [exporte, 'exporter-du-bois']] as const) {
+      ouvrir(banc, offreId, 100);
+      marchander(banc.getState);
+      banc.getState().jetAnnuler('cascade');
+      banc.reprendreLesEnAttente();
+    }
+    expect([importe.getState().pendingCascade, boisIci(importe)]).toEqual([null, 30]);
+    const conclusion = etapeCourante(exporte.getState);
+    expect([conclusion.kind, conclusion.options?.map((o) => o.key)]).toEqual(['offre-vente-choix', ['conclure', 'renoncer']]);
+    const avant = bourseDuColon(exporte);
+    trancher(exporte.getState, 'conclure');
+    expect([bourseDuColon(exporte) - avant, boisIci(exporte)]).toEqual([120, 20]);
+  });
+
   it('sans marchandeur, l’offre se prend au prix écrit, sans étape', () => {
     const banc = colonie({ inconscient: true });
     const avant = bourseDuColon(banc);

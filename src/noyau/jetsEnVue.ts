@@ -15,7 +15,7 @@ import type {
   BatchParticipant, CascadeRoll, IssueOpposee, CascadeStep, PendingCastOpposition, PendingDefense, SeuilDeSauvegarde,
 } from './pendings';
 import { fleeBackstab, fleeTouche } from './pendings';
-import { attackTestOf, defenseTestOf, sommeDesModificateursDR, type AttackResult, type RollBreakdown } from '../engine/combat';
+import { attackTestOf, defenseTestOf, sommeDesModificateursDR, type AttackResult, type RollBreakdown, type RollMask } from '../engine/combat';
 import type { BodyShape, CauseDuDeces, CharKey, Combatant, ConditionId, Difficulty, HitLocation, ModLine, RaisonDuRetrait, Weapon } from '../engine/types';
 import { CHAR_LABELS } from '../engine/types';
 import type { Status } from '../engine/money';
@@ -591,8 +591,7 @@ type ReglagesDeLigne = {
   id?: string;
   reference?: ReferenceDeJet | null;
   sort?: ReferenceDeSort;
-  masque?: 'roll' | 'value';
-  cacherDR?: boolean;
+  masque?: RollMask;
   composition?: CompositionDeJet;
   seuil?: RollBreakdown['seuil'];
   mods?: ModLine[];
@@ -611,11 +610,11 @@ export function referenceDuSujet(sujet: { skill?: RefDesignee; characteristic?: 
 }
 
 function ligne(qui: string | null | undefined, test: string, r: JetLu, cible: number | null | undefined, options: ReglagesDeLigne = {}, cat: Catalogue): LigneLue {
-  const { id, reference, sort, masque, cacherDR, composition, seuil, mods, modsDR, sources, forcee, puissance } = options;
+  const { id, reference, sort, masque, composition, seuil, mods, modsDR, sources, forcee, puissance } = options;
   const teste: TestJete['reference'] | null | undefined = puissance ? { genre: 'puissance' } : reference;
   const c = r?.target ?? cible ?? null;
   const reussi = r?.success ?? (r != null && c != null && evaluateTest(r.roll, cibleBrute({ ...r, target: c }), undefined, getTestPolicy(cat)).success);
-  const dr = cacherDR || !r ? null : r.sl ?? 0;
+  const dr = r ? r.sl ?? 0 : null;
   return {
     genre: 'test', id, qui: qui ?? null, test, reference, ...(sort ? { sort } : {}),
     cible: masque ? null : c,
@@ -647,7 +646,7 @@ function referenceDeLAttaque(attaquant: Combatant | undefined, arme: Weapon | un
 }
 
 const ligneDuDetail = (id: 'attaquant' | 'defenseur', qui: string, d: RollBreakdown, reference: ReferenceDeJet | null, cat: Catalogue): LigneLue =>
-  ligne(qui, d.label, d, undefined, { id, reference, masque: d.mask, cacherDR: d.mask === 'value', mods: d.mods,
+  ligne(qui, d.label, d, undefined, { id, reference, mods: d.mods,
     modsDR: d.modsDR, composition: compositionDuJet(d), seuil: d.seuil }, cat);
 
 const jete = <T extends object>(r: T | EchecSansJet | null | undefined): T | null => (estJete(r) ? r : null);
@@ -1012,7 +1011,7 @@ function opposeDEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, 
   const auteur = opp.attackerId && !porteurEnVue(s, opp.attackerId)
     ? { ...opp, attackerName: nomEnVue(s, opp.attackerId) ?? '' }
     : opp;
-  const adversaire = ligne(opp.attackerId, libelleDuJetFige(auteur, cat), opp.aT, undefined, { id: 'adversaire', masque: revele ? undefined : 'roll', reference: referenceDuSujet(opp.test) }, cat);
+  const adversaire = ligne(opp.attackerId, libelleDuJetFige(auteur, cat), opp.aT, undefined, { id: 'adversaire', masque: revele ? opp.masque : 'roll', reference: referenceDuSujet(opp.test) }, cat);
   const jetDeReponse = reponse.genre === 'test' && reponse.jet;
   const naturel = r && jetDeReponse && jetPropre(r, true, jetDeReponse.forcee, cat);
   const test = naturel && hydrateTR({ ...naturel, base });

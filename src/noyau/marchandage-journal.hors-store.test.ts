@@ -142,7 +142,7 @@ describe('Négoce de cargaison — un prix marchandé n’a qu’une voix, son f
     ]);
   });
 
-  it('vente au port : le fait de prix, puis la ligne de vente sans Marchandage', () => {
+  it('vente au port : le fait de prix, puis la ligne de vente que le Marchandage conclut', () => {
     const H = marchandeur(45);
     auPortDeTest(get, set, [H]);
     const j0 = get().journal.length;
@@ -160,7 +160,7 @@ describe('Négoce de cargaison — un prix marchandé n’a qu’une voix, son f
       expect.stringContaining('d100 à 1.'),
       expect.stringContaining(`${H.label} : d100 à 1.`),
       `${t('prix.venteConclu', { name: nomDe(H), variation: '+20', de: formatMoney(avant), vers: formatMoney(vers) })} ${t('journal.deFixe')}`,
-      t('port.sold', { enc: 20, label: 'Bois', pct: 100, money: formatMoney(vers) }),
+      `${t('port.sold', { enc: 20, label: 'Bois', pct: 100, money: formatMoney(vers) })} ${t('journal.deFixe')}`,
     ]);
   });
 });
