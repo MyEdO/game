@@ -71,11 +71,18 @@ describe('#1030 — Contre-sort : politique d’auto-résolution de la cadence A
     const { H, cibles } = setup(['flechette']);
     seedBattleRng(11);
     openWindow(H, cibles[0]);
+    const declarations: [string | undefined, string][] = [];
+    const stop = banc.subscribe((etat) => {
+      const decl = etat.pendingCascade?.participants.find((st) => st.kind === 'declaration-de-contre-sort' && st.chosen);
+      if (decl && !declarations.length) declarations.push([decl.actorId, decl.chosen!]);
+    });
 
     tickCombatAuto(banc.getState, banc.setState);
     banc.avancer(5000);
+    stop();
 
     const s = banc.getState();
+    expect(declarations, 'candidat tenu, pas témoin : sa déclaration a pris son défaut sans clic').toEqual([[cibles[0].id, 'solo']]);
     expect(s.pendingCast, 'l’incantation est appliquée, plus rien à cliquer').toBeNull();
     expect(s.pendingCascade, 'la situation d’incantation est refermée').toBeNull();
     expect(cibles[0].dispelledThisRound, 'le contre-lanceur a bien contré (essai consommé, LDB 46 l.156)').toBe(true);
@@ -109,7 +116,25 @@ describe('#1030 — Contre-sort : politique d’auto-résolution de la cadence A
     expect(banc.enAttente(), 'la boucle de drive s’est ARRÊTÉE (elle re-tirait à vide sans fin)').toBe(0);
   });
 
+  /** POSSESSION (#1005) : le pilote d'un siège en Auto-combat ne tranche pas l'étape d'un candidat qu'un autre siège tient. */
+  it('e — Auto-combat au siège 0, candidat tenu par le siège MJ 1 : sa déclaration attend son siège', () => {
+    banc.getState().ensemencerLeTirage(3);
+    setCadence('auto');
+    const { H, cibles } = setup(['flechette']);
+    banc.setState({ net: { ...banc.getState().net, mode: 'hote', mySeat: 0, gmSeat: 1, ownership: {} } as Jeu['net'] });
+    seedBattleRng(11);
+    openWindow(H, cibles[0]);
 
+    tickCombatAuto(banc.getState, banc.setState);
+    banc.avancer(5000);
+
+    const s = banc.getState();
+    const p = s.pendingCascade!;
+    expect(p.participants[p.cursor], 'la déclaration du MJ tient le curseur, non tranchée').toMatchObject({ kind: 'declaration-de-contre-sort', actorId: cibles[0].id });
+    expect(p.participants[p.cursor].chosen).toBeUndefined();
+    expect(cibles[0].dispelledThisRound, 'son essai du Round n’est pas engagé à sa place').toBeFalsy();
+    expect(s.pendingCast, 'le Sort ne s’applique pas par-dessus').toBeTruthy();
+  });
 });
 
 /**

@@ -846,6 +846,7 @@ describe('#3981 — la clôture d’un jet hôte hors combat rend le slot à son
     startCascade(get, set, { title: 'Avant', purpose: 'test', steps: [auCurseur] });
     runFlow(get, set, { ...testDeForce, reussite: posee('x'), echec: posee('x') });
     expect(get().pendingCascade?.participants.map((s) => s.jet ?? s.id), 'prémisse : l’hôte est appendu derrière le curseur').toEqual([auCurseur.id, 'test']);
+    const sequence = get().pendingCascade!.participants.map((s) => s.id);
     get().jetLancer('test');
     get().jetValider('test');
     expect(get().pendingTest?.roll ?? null, 'le Test hors du curseur ne se lance pas').toBeNull();
@@ -853,7 +854,7 @@ describe('#3981 — la clôture d’un jet hôte hors combat rend le slot à son
     expect(apples, 'l’étape au curseur n’est pas appliquée à la place de l’hôte').toBe(0);
     const slot = get().pendingCascade;
     expect(slot?.title, 'le slot « Avant » est conservé').toBe('Avant');
-    expect([slot?.participants.map((s) => s.id), slot?.cursor], 'la séquence est intacte, le curseur sur son étape').toEqual([[auCurseur.id, slot?.participants[1]?.id], 0]);
+    expect([slot?.participants.map((s) => s.id), slot?.cursor], 'la séquence est intacte, le curseur sur son étape').toEqual([sequence, 0]);
     avanceEtapeCascade(get);
     expect(get().pendingCascade?.participants[get().pendingCascade!.cursor]?.jet, 'l’hôte prend le curseur').toBe('test');
     avanceEtapeCascade(get);
