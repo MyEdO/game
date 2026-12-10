@@ -37,10 +37,18 @@ import { buildingRoofMaterial } from './monde/buildings';
 import { encloseRect } from './sceneEdit.testkit';
 import type { ActionAuthoree, SceneEntity } from './monde/scene';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { catalogueDuBanc } from './banc.testkit';
-import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { decorBoiteDeTest, LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE, PERSONNAGE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 
-const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
+const CAT = catalogueDeTest({
+  ...LIVRE_DE_SCENE,
+  ...LIVRE_DU_PERSONNAGE,
+  'buildings.json': [
+    ...LIVRE_DE_SCENE['buildings.json'],
+    { id: 'echoppe', type: 'buildings', label: 'Échoppe du banc', maison: 'Second style du test.', roofMaterial: { id: 'toit-ardoise' } },
+  ],
+  'props.json': [decorBoiteDeTest('coffre')],
+});
 
 /** Primitives pures consommées par le headless-editor `buildScene`. */
 
@@ -157,7 +165,7 @@ describe('édition de scène — zone d’effet : presentation/id (#841 FU-B, le
 describe('édition de scène — patch d’entité', () => {
   const base = (): Scene => {
     const s = emptyScene('scene-test', 6, 6, CAT);
-    s.entities = [{ id: 'e0', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 1, y: 1 }, combat: { hiddenUntilCombat: true } }];
+    s.entities = [{ id: 'e0', kind: 'personnage', creature: { id: PERSONNAGE_DE_SCENE }, pos: { x: 1, y: 1 }, combat: { hiddenUntilCombat: true } }];
     return s;
   };
 
