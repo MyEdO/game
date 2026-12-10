@@ -35,7 +35,7 @@ export const TOUR_DE_L_ORC = (journal: EntreeDuJournal[]): Combat => tour(4, 4, 
 export const TOUR = tour;
 
 /** Les raisons de fermeture des gestes d'un jet (`jet.ferme.*`, `src/i18n/messages/fr.ts`). */
-const FERME = { jetReussi: 'Le jet est réussi.', dejaRelance: 'Ce Test a déjà été relancé.', sansChance: 'Plus de Point de Chance.', sansResilience: 'Plus de Point de Résilience.' };
+const FERME = { jetReussi: 'Le jet est réussi.', dejaRelance: 'Ce Test a déjà été relancé.', sansChance: 'Plus de Point de Chance.', sansResilience: 'Plus de Point de Résilience.', jetFige: 'Le jet est figé par le Contre-sort.' };
 
 /** Les réserves d'un héros. */
 export interface Reserves {
@@ -64,12 +64,13 @@ export const avantLeDe = (r: Reserves, { annuler = false } = {}): Geste[] => [
 ];
 
 /** Les gestes d'un jet après le dé : « Appliquer » (ou `valider`), « Relancer », « Chance : +1 DR », « Pacte »,
- *  « Résilience », fermés sur une réussite, un Test déjà relancé ou une réserve vide (LDB 17 l.23-24, l.68) ; `survol`, le
- *  geste fermé dont la raison se lit. */
-export const apresLeDe = (r: Reserves, { echec = false, relance = false, survol = null as 'relancer' | null, valider = 'Appliquer' } = {}): Geste[] => [
+ *  « Résilience », fermés sur une réussite, un Test déjà relancé, une réserve vide (LDB 17 l.23-24, l.68) ou un jet figé par le
+ *  Test opposé qui lui a répondu (`fige`, fiche `user-doctrine-declaration-avant-jets`) ; `survol`, le geste fermé dont la
+ *  raison se lit. */
+export const apresLeDe = (r: Reserves, { echec = false, relance = false, fige = false, survol = null as 'relancer' | null, valider = 'Appliquer' } = {}): Geste[] => [
   { libelle: valider, principal: true },
-  ferme('Relancer', relance ? FERME.dejaRelance : !echec ? FERME.jetReussi : r.chance > 0 ? null : FERME.sansChance, survol === 'relancer'),
-  ferme('Chance : +1 DR', r.chance > 0 ? null : FERME.sansChance, false),
-  { libelle: 'Pacte' },
-  ferme('Résilience', !echec ? FERME.jetReussi : r.resilience > 0 ? null : FERME.sansResilience, false),
+  ferme('Relancer', fige ? FERME.jetFige : relance ? FERME.dejaRelance : !echec ? FERME.jetReussi : r.chance > 0 ? null : FERME.sansChance, survol === 'relancer'),
+  ferme('Chance : +1 DR', fige ? FERME.jetFige : r.chance > 0 ? null : FERME.sansChance, false),
+  fige ? ferme('Pacte', FERME.jetFige, false) : { libelle: 'Pacte' },
+  ferme('Résilience', fige ? FERME.jetFige : !echec ? FERME.jetReussi : r.resilience > 0 ? null : FERME.sansResilience, false),
 ];
