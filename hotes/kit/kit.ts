@@ -1,6 +1,6 @@
 /**
  * Les primitives de base du kit d'interface web commun (#5220), en chaînes HTML : matières, pictogramme, cadre et ruban,
- * plaque, action de coin, rond et les gestes qui le portent (outil, croix, coins, retour, ouvrir, moins-plus), médaillon, jauge,
+ * plaque, action de coin, rond et les gestes qui le portent (outil, croix, coins, retour, ouvrir, moins-plus, ronds du zoom), médaillon, jauge,
  * portrait, onglets et signets, case d'objet, et ce qui se pose au survol : l'aperçu d'une chose
  * (`apercu`, que `apercuDe` lui fait porter) et la bulle (`bulle`), posés par `./survols`. Un pictogramme est le dessin d'une icône du
  * catalogue (`DessinDIcone`, `src/data/schemas/icons`), que l'appelant passe ; `picto` peint un tracé nu au trait de la primitive
@@ -124,6 +124,20 @@ export interface Reglage { dessins: { moins: DessinDIcone; plus: DessinDIcone };
 /** Régler une quantité : − et +, la valeur réglée (`entre`) entre les deux. */
 export const moinsPlus = (entre: string, { dessins, attrsMoins, attrsPlus, moins = true, plus = true }: Reglage): string =>
   `<div class="moins-plus" data-primitive="moinsPlus">${rond(dessins.moins, 'Moins', attrsMoins, 'menu', { ferme: !moins })}${entre}${rond(dessins.plus, 'Plus', attrsPlus, 'menu', { ferme: !plus })}</div>`;
+
+/** Les ronds du zoom, Rapprocher au-dessus d'Éloigner (`data-zoom` : 1, -1), leurs dessins (`interface/zoom-avant`,
+ *  `interface/zoom-arriere`), chacun fermé à sa borne (`rapprocher` ou `eloigner` faux) ; `attrs`, ceux de leur pile. */
+export const rondsDuZoom = (dessins: { zoomAvant: DessinDIcone; zoomArriere: DessinDIcone }, { rapprocher = true, eloigner = true } = {}, attrs = ''): string =>
+  `<div class="ronds-du-zoom"${attrs ? ` ${attrs}` : ''} data-primitive="rondsDuZoom">${rond(dessins.zoomAvant, 'Rapprocher', 'data-zoom="1"', 'moyen', { ferme: !rapprocher })}${rond(dessins.zoomArriere, 'Éloigner', 'data-zoom="-1"', 'moyen', { ferme: !eloigner })}</div>`;
+/** Remplace la pile `pile` des ronds du zoom par `ronds` (`rondsDuZoom`) : le rond qui tenait le focus le garde, sauf
+ *  fermé à sa borne. */
+export function reposerLesRondsDuZoom(pile: Element, ronds: string): void {
+  const focus = pile.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.zoom : undefined;
+  pile.insertAdjacentHTML('afterend', ronds);
+  const neuve = pile.nextElementSibling!;
+  pile.remove();
+  if (focus) neuve.querySelector<HTMLButtonElement>(`[data-zoom="${focus}"]:not([disabled])`)?.focus();
+}
 
 /** Le texte `s` échappé pour le HTML. */
 export const esc = (s: unknown) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));

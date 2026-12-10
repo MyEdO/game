@@ -25,7 +25,7 @@ const armesSansDegatsDeCatalogue = [
 ] as const;
 
 const modDeTaille = (c: Combatant, arme: Weapon): number | undefined =>
-  ligneDe(attackModifiers(c, null, arme, { kind: 'melee' }), refDeRegle('possession-pas-a-sa-taille'))?.value;
+  ligneDe(attackModifiers(c, null, arme, { kind: 'melee' }).mods, refDeRegle('possession-pas-a-sa-taille'))?.value;
 
 function armeDuCatalogue(c: Combatant, id: string): Weapon {
   const active = c.weapons.find((arme) => arme.trappingId === id);

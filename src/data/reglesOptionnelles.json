@@ -344,7 +344,8 @@
     "group": "Combat",
     "kind": "flag",
     "default": true,
-    "hint": "Tirer sur une cible Engagée : −20 au toucher ; si ce malus transforme une réussite en échec, le tir touche un allié au hasard. Désactiver retire le malus et le tir égaré."
+    "coeur": "4e",
+    "hint": "Tirer sur une cible Engagée avec un allié : −20 au toucher ; si ce malus transforme une réussite en échec, le tir touche au hasard l'un des adversaires de la cible. Désactiver retire le malus et le tir égaré."
   },
   {
     "id": "combat-croisee-melee-difficulte",

@@ -641,6 +641,54 @@
     "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
     "traitement": "ImageMagick : -resize 512x512! -strip -quality 90"
   },
+  "structure--mur-en-pierre.neutre.jpg": {
+    "sha256": "98d2b3cea6a67a184ae3e182e54101177708a99d95d5ea60058d6280f64a90d1",
+    "source": "https://ambientcg.com/view?id=Bricks076A (Bricks076A_1K-JPG.zip : Bricks076A_1K-JPG_Color.jpg)",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -resize 1024x1024! -colorspace Gray -auto-level +level 50%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "structure--mur-en-pierre.normale.jpg": {
+    "sha256": "0142a3cb47b8662002450d91e32ccde26f7810f02e45773c81e0169e8be14b17",
+    "source": "https://ambientcg.com/view?id=Bricks076A (Bricks076A_1K-JPG.zip : Bricks076A_1K-JPG_NormalGL.jpg)",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -resize 512x512! -strip -quality 90"
+  },
+  "structure--porte-de-ville.neutre.jpg": {
+    "sha256": "98d2b3cea6a67a184ae3e182e54101177708a99d95d5ea60058d6280f64a90d1",
+    "source": "https://ambientcg.com/view?id=Bricks076A (Bricks076A_1K-JPG.zip : Bricks076A_1K-JPG_Color.jpg)",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -resize 1024x1024! -colorspace Gray -auto-level +level 50%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "structure--porte-de-ville.normale.jpg": {
+    "sha256": "0142a3cb47b8662002450d91e32ccde26f7810f02e45773c81e0169e8be14b17",
+    "source": "https://ambientcg.com/view?id=Bricks076A (Bricks076A_1K-JPG.zip : Bricks076A_1K-JPG_NormalGL.jpg)",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -resize 512x512! -strip -quality 90"
+  },
+  "structure--mur-de-chateau.neutre.jpg": {
+    "sha256": "4d95d37182c9533248f1bbf32d598b7732536fc75a912bbfae9e29108b9f79ca",
+    "source": "https://ambientcg.com/view?id=Bricks008 (Bricks008_1K-JPG.zip : Bricks008_1K-JPG_Color.jpg)",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -resize 1024x1024! -colorspace Gray -auto-level +level 50%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "structure--mur-de-chateau.normale.jpg": {
+    "sha256": "24ed5f2885177751388c9b5ecfea248a2a9af67df37b182ff7f7c2eb5cc2c3a8",
+    "source": "https://ambientcg.com/view?id=Bricks008 (Bricks008_1K-JPG.zip : Bricks008_1K-JPG_NormalGL.jpg)",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -resize 512x512! -strip -quality 90"
+  },
+  "structure--mur-de-forteresse-naine.neutre.jpg": {
+    "sha256": "9e63574c598684bb1ed1429df4cec673c4da426d9ebf7c0593a7e299fdb48c70",
+    "source": "https://ambientcg.com/view?id=Bricks068 (Bricks068_1K-JPG.zip : Bricks068_1K-JPG_Color.jpg)",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -crop 1024x683+0+0 +repage -resize 1024x1024! -colorspace Gray -auto-level +level 50%,100% -colorspace sRGB -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "structure--mur-de-forteresse-naine.normale.jpg": {
+    "sha256": "67fbe098625d52f84c18d792e29f26fed51282089681f3bad1b65d6a10cb4207",
+    "source": "https://ambientcg.com/view?id=Bricks068 (Bricks068_1K-JPG.zip : Bricks068_1K-JPG_NormalGL.jpg)",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -crop 1024x683+0+0 +repage -resize 512x512! -strip -quality 90"
+  },
   "prop--papier.jpg": {
     "sha256": "f33fcf56000b9b838943126ddafde8e741514224b018cc01eedb62531bc432a4",
     "source": "https://ambientcg.com/view?id=Paper006 (Paper006_1K-JPG.zip : Paper006_1K-JPG_Color.jpg) ; dérivée de prop--papier.neutre.jpg",

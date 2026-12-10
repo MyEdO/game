@@ -3,6 +3,7 @@
  * Sort : `sceneZonesToBattle` convertit `Scene.effectZones` → `BattleZone` PERMANENTES (pas de TTL),
  * appliquées par `crossZones` (traversée) / `zonesRoundTick` (stationnement). `lancerLeCombat` les sème.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -115,12 +116,12 @@ describe('barrières — infranchissables pour les créatures gatées (via occup
 
   it('occupied : un Démon est bloqué par la barrière sacrée, pas un vivant', () => {
     const b = battleWith([barrier(['Démon'])]);
-    expect(occupied(b, mk({ id: 'd', groups: ['Démon'] })).has('5,5')).toBe(true);
-    expect(occupied(b, mk({ id: 'h', groups: ['Humain'] })).has('5,5')).toBe(false);
+    expect(occupied(b, mk({ id: 'd', groups: ['Démon'] }), catalogueDuProcessus()).has('5,5')).toBe(true);
+    expect(occupied(b, mk({ id: 'h', groups: ['Humain'] }), catalogueDuProcessus()).has('5,5')).toBe(false);
   });
 
   it('occupied : une barrière sans filtre bloque même un vivant', () => {
-    expect(occupied(battleWith([barrier()]), mk({ id: 'h', groups: ['Humain'] })).has('5,5')).toBe(true);
+    expect(occupied(battleWith([barrier()]), mk({ id: 'h', groups: ['Humain'] }), catalogueDuProcessus()).has('5,5')).toBe(true);
   });
 });
 

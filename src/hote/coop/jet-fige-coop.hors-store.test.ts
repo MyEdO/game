@@ -112,7 +112,7 @@ describe('Test opposé à jet figé en coop : masqué chez l’invité avant sa 
     banc.getState().jetValider('attaque');
     const pd = banc.getState().pendingDefense;
     expect(pd?.result, 'chemin : la Défense du héros de l’invité s’ouvre, sans réponse').toBeNull();
-    const modsDR = enMer ? [expect.objectContaining({ label: 'Brouillard', value: -2 })] : undefined;
+    const modsDR = enMer ? [expect.objectContaining({ label: 'Brouillard', dr: -2 })] : undefined;
     expect(attaqueJouee.modsDR).toEqual(modsDR);
     expect(attaqueVue(banc.getState()).revele, 'l’hôte a jeté l’attaque : il la voit').toBe(true);
     expect(attaqueVue(chezLInvite()).revele, 'l’invité n’a pas répondu : l’attaque lui est masquée').toBe(false);

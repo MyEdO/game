@@ -106,7 +106,7 @@ import {
 } from './seaVoyageFlow';
 import { aAugmente, buildRiverPlan, coqueDeDescente, competencesDuPilote, runRiverDays, vitesseDeDescente } from './riverVoyageFlow';
 import type { BuiltCascadeStep } from './stepBrand';
-import type { Combatant, Difficulty } from '../engine/types';
+import { sommeDesModificateursDR, verser, type Combatant, type Difficulty, type ModificateursDuTest } from '../engine/types';
 
 import type { Get, Set } from './flowTypes';
 import { DEFAULT_VOYAGE_ORDERS, traverseeCommandee } from './voyageCadence';
@@ -1211,9 +1211,8 @@ function forcedPaceDay(get: Get, set: Set, kmLeft: number, driver: NonNullable<R
   const driverLine = supportSplit(driver.value, driver.support); // base RÉELLE du conducteur + sa ligne de Soutien
   let galloped = 0;
   while (out.hours < plan.hoursPerDay - 1e-9 && out.km < kmLeft - 1e-9) {
-    // SOURCE UNIQUE du kilomètre : `forcedPaceCheck` roule le conducteur (pénalité en MODIFICATEUR de
-    // `rollTest`, dont la politique de clamp est la seule) puis, à son échec, chaque bête avec
-    // l'aggravation de l.253. Ce chemin et la cascade joueur lisent le MÊME résolveur.
+    // SOURCE UNIQUE du kilomètre : `forcedPaceCheck` roule le conducteur (pénalité versée à la colonne de son Test)
+    // puis, à son échec, chaque bête avec l'aggravation de l.253. Ce chemin et la cascade joueur lisent le MÊME résolveur.
     const res = forcedPaceCheck({
       valeurConduite: driver.value,
       soutienConduite: driver.support,
@@ -1221,8 +1220,9 @@ function forcedPaceDay(get: Get, set: Set, kmLeft: number, driver: NonNullable<R
       kmDejaCourus: galloped,
       animaux: draftAnimals(veh.draft!.count, draft.e),
       rng: battleRng(),
-    });
-    const gallopMod = res.ligne;
+    }, get().catalogue);
+    const gallopMods: ModificateursDuTest = { mods: [...driverLine.mods], modsDR: [], sources: [] };
+    verser(gallopMods, res.ligne);
     const roll = res.conduite;
     if (roll.success) {
       out.km += 1;
@@ -1235,8 +1235,7 @@ function forcedPaceDay(get: Get, set: Set, kmLeft: number, driver: NonNullable<R
       actorId: driver.actor.id, icon: 'voyage/charrette', label: 'Conduite d’attelage (allure forcée)',
       // La rangée du récap NOMME ce qui compose la valeur : le Soutien des passagers (LDB 12, fondu
       // dans `driver.value`) et les crans déjà avalés au pas de course.
-      d: testDetail('Conduite d’attelage', driverLine.base, roll, DIFFICULTE_DE_L_ALLURE_FORCEE,
-        [...driverLine.mods, ...(gallopMod ? [gallopMod] : [])]),
+      d: { ...testDetail('Conduite d’attelage', driverLine.base, roll, DIFFICULTE_DE_L_ALLURE_FORCEE, gallopMods.mods), ...(gallopMods.modsDR.length ? { modsDR: gallopMods.modsDR } : {}) },
       issue: [ligneDeTexte(stupefiant ? t('tf.marcheForceeStupefiante') : t('tf.marcheForceeRetourAuPas'))], tone: 'echec',
     });
     // Le jet est porté par `day.entries` du même jour (#295 Lot 5) ; la ligne ne garde que le verdict.
@@ -1339,7 +1338,9 @@ function forcedPaceDriver(get: Get, conducteur?: Combatant) {
 /** L'étape du km `galloped` de l'allure forcée : le `conducteur` qui tient les rênes (`forcedPaceDriver`), sinon le groupe
  *  désigne qui conduit (régime de groupe de `monoStep`). EDOC 07 l.229 ; LDB 12 l.189 */
 function buildForcedPaceStep(party: Combatant[], conducteur: Combatant | undefined, kmLeft: number, galloped: number, km: number, hours: number, catalogue: Catalogue): BuiltCascadeStep | undefined {
-  const penalty = ligneAllureForcee(galloped); // l.229, SOURCE UNIQUE avec le résolveur pur
+  const penalite: ModificateursDuTest = { mods: [], modsDR: [], sources: [] };
+  verser(penalite, ligneAllureForcee(galloped, catalogue)); // l.229, SOURCE UNIQUE avec le résolveur pur
+  const modificateurDR = sommeDesModificateursDR(penalite.modsDR);
   return monoStep({
     id: `land-forced-${galloped}`, kind: 'rythmeForceATerre', icon: 'voyage/charrette',
     label: t('step.conduiteForcee'),
@@ -1347,10 +1348,10 @@ function buildForcedPaceStep(party: Combatant[], conducteur: Combatant | undefin
     stake: stakeRef('voyage', 'route-allure-forcee', undefined, catalogue),
     groupe: {
       membres: party, ...(conducteur ? { impose: conducteur } : {}),
-      ...(penalty ? { dansLaValeur: () => [penalty] } : {}),
+      ...(penalite.mods.length ? { dansLaValeur: () => penalite.mods } : {}),
     },
     test: CONDUITE_D_ATTELAGE,
-    meta: { kmLeft, galloped, km, hours },
+    meta: { kmLeft, galloped, km, hours, ...(modificateurDR ? { modificateurDR } : {}) },
   }, catalogue);
 }
 

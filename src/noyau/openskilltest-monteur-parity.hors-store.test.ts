@@ -14,6 +14,7 @@ import { clampTarget, cibleDuTest } from '../engine/tests';
 import { testStatePenalty } from '../engine/conditions';
 import { battleRng, seedBattleRng } from './battleRng';
 import { RULE_REF } from '../engine/ruleRefs';
+import { refDeRegle } from '../engine/reglesChiffrees';
 import { ligneDe, lignesDe } from '../engine/modLine.testkit';
 import type { TravelPlan } from './travelFlow';
 import { ciblePsy } from '../engine/psych/ciblage';
@@ -331,7 +332,7 @@ describe('la LIGNE MONTÉE voyage jusqu’au pending (#1153 L2’ R4)', () => {
     expect(candidatsDuTest(banc.getState()).map((c) => c.id)).toEqual(['h1', 'h2']);
     expect(pt.actorId).toBe('h1');
     expect(pt.base).toBe(60); // Ag 55 + 5 avances, NU (l'État est une ligne)
-    expect(pt.mods!.map((m) => [m.ref, m.value])).toEqual([[RULE_REF.soutien, 10], [{ category: 'etats', id: 'extenue' }, -10]]);
+    expect(pt.mods!.map((m) => [m.ref, m.value])).toEqual([[refDeRegle('soutien'), 10], [{ category: 'etats', id: 'extenue' }, -10]]);
     banc.getState().jetRegler('test', 'participants', ['h2']);
     const apres = banc.getState().pendingTest!;
     expect([apres.actorId, apres.base, apres.mods, apres.support]).toEqual(['h2', 42, undefined, undefined]);

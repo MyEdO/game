@@ -56,7 +56,7 @@ export const SOURCES_DE_SPECS = {
   ciblesPsy: { univers: 'groups.json', libelle: LIBELLE_AU_LABEL },
   groupesDAppartenance: { univers: cleFiltree('groups.json', CIBLE_D_APPARTENANCE), libelle: LIBELLE_AU_LABEL },
   diseases: { univers: 'maladies.json', libelle: LIBELLE_AU_LABEL },
-  sizes: { univers: 'sizes.json#rangedMod', libelle: { vocabulaire: 'tailles' } },
+  sizes: { univers: 'sizes.json#cranCRB', libelle: { vocabulaire: 'tailles' } },
   mutations: { univers: 'mutations.json', libelle: LIBELLE_AU_LABEL },
   breathTypes: { univers: 'breath-types.json', libelle: LIBELLE_AU_LABEL },
   damageTypes: { univers: 'damage-types.json', libelle: LIBELLE_AU_LABEL },

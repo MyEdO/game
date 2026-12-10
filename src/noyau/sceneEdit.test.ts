@@ -864,6 +864,20 @@ it('la duplication et la troupe jugent les terrains de la même scène sous le c
   expect(dupliquerLEntite(s, garde, contexte(ferme))).toEqual({ scene: s, id: garde.id });
 });
 
+it('la copie dupliquée entre dans les rencontres du modèle à son camp, comme une troupe', () => {
+  const s = emptyScene('copies-enrolees', 3, 3, CAT);
+  s.layers[0].tiles = new Array(9).fill('herbe');
+  const garde: SceneEntity = { id: 'garde', kind: 'personnage', pos: { x: 1, y: 1 }, statblock: { type: 'statblock', label: 'Garde', char: {} } };
+  s.entities.push(garde);
+  s.encounters = [{ id: 'escarmouche', members: [{ entityId: { id: 'garde' }, side: 'allie', ai: true }] }, { id: 'autre' }];
+  const contexte = { catalogue: CAT, autres: HORS_PROJET, presetDe: () => undefined };
+  const membres = (sc: Scene) => sc.encounters.map((e) => e.members ?? []);
+  const copie = dupliquerLEntite(s, garde, contexte);
+  const troupe = poserUneTroupe(s, garde, 1, contexte);
+  expect(membres(copie.scene)).toEqual([[{ entityId: { id: 'garde' }, side: 'allie', ai: true }, { entityId: { id: copie.id }, side: 'allie', ai: true }], []]);
+  expect(membres(troupe.scene)).toEqual([[{ entityId: { id: 'garde' }, side: 'allie', ai: true }, { entityId: { id: troupe.ids[0] }, side: 'allie', ai: true }], []]);
+});
+
 describe('écritures mécaniques d’entité — privées au module, le seam est la seule porte (#2724)', () => {
   it('`patchEntity` et `patchEntityCombat` ne se nomment pas hors de `sceneEdit.ts`', () => {
     // @ts-expect-error TS2339
