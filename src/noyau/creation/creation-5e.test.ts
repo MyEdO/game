@@ -16,7 +16,7 @@ import type { CharKey, Combatant } from '../../engine/types';
 import {
   newDraft, stepIds, especesOffertes, draftSpecies, avecLeJetDEspece, avecLeJetDeCarriere, rerollDraftChars, withSpecies, withCareer,
   withCharMode, withCompteur, withDotationDuNiveauSuivant, withSpeciesSkillTier, gainDEspece, gainDeCarriere, gainDeLaMethode, ohFickleFate,
-  bornesDuCompteur, repartition, careerSkillEntries, careerCharKeys, validateStep, buildHero, draftWealth, draftChars, speciesSkillRefs,
+  bornesDuCompteur, repartition, careerSkillEntries, careerCharKeys, validateStep, buildHero, draftWealth, draftChars, speciesSkillRefs, historiqueDuHeros,
   type CreatorDraft,
 } from './brouillon';
 import { avecLesFaces, avecLesJets, brouillonAuxJets } from './remplir.testkit';
@@ -202,6 +202,17 @@ const TEMOINS: Record<string, () => CreatorDraft> = {
   'Halfling, jets réassignés': () => withCharMode(avecLesJets(tire(5, 32 /* Soldat */, JET_HALFLING), [12, 7, 15, 9, 18, 4, 11, 16, 6, 13]), 'reassigne'),
   'Nain choisi, 100 points': () => withCharMode(withCareer(withSpecies(brouillon5e(9), 'nains'), 'mineur'), 'repartition'),
 };
+
+describe('historique du héros 5e', () => {
+  it('une seule Ambition, à long terme, sans Motivation : le héros bâti et le brouillon rouvert ne portent que celle-là (CRB 017 l.13 ; CRB 116 l.35)', () => {
+    const d = { ...brouillonAuxJets(humainGarde(), 'presentation', cat), motivation: 'Foi', ambitionShort: 'Survivre', ambitionLong: 'Régner' };
+    const h = buildHero(d, idsDeTest, 'x', cat);
+    expect({ motivation: h.motivation, ambitionShort: h.details?.ambitionShort, ambitionLong: h.details?.ambitionLong })
+      .toEqual({ motivation: undefined, ambitionShort: undefined, ambitionLong: 'Régner' });
+    expect(historiqueDuHeros({ ...h, motivation: 'Foi', details: { ...h.details, ambitionShort: 'Survivre' } }))
+      .toEqual({ motivation: '', ambitionShort: '', ambitionLong: 'Régner' });
+  });
+});
 
 describe('création 5e — golden', () => {
   it('les témoins de la procédure 5e', async () => {

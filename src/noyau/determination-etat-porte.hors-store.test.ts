@@ -113,7 +113,7 @@ describe('le Point de Détermination dépensé ou regagné est un fait `reserve`
       const entrees = capterLesEntrees(banc);
       banc.getState().fenetreValider('finDeSeance');
       const regains = entrees.filter((e) => e.sorte === 'fait' && e.fait.genre === 'reserve');
-      expect(regains, `Détermination ${resolve}`).toEqual(attendus.map((fait) => ({ sorte: 'fait', fait, nom: 'M', source: { libelle: t('codex.fiche.motivation') } })));
+      expect(regains, `Détermination ${resolve}`).toEqual(attendus.map((fait) => ({ sorte: 'fait', fait, nom: 'M', source: { libelle: t('verbe.finDeSeance.motivation') } })));
     }
   });
 });

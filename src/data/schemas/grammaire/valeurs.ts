@@ -1440,7 +1440,8 @@ export const termeBonusDe = nommerChamps(z.strictObject({ bonusOf: charKeySchema
 /** Le Maxi d'un Talent « Nombre de Sorts disponibles dans le Domaine de Magie du Chaos choisi » (`LDB 10 l.704`). */
 export const maxiSortsDuDomaine = nommerNoeud(z.literal('sortsDuDomaine'), { label: 'Sorts du Domaine' });
 
-/** Le libellé de chaque poste du barème de récompense. LDB 51 l.234, l.242-249 ; CRB 076 l.129-138 */
+/** Le libellé de chaque poste du barème de récompense. LDB 51 l.234, l.242-249 ; CRB 076 l.129-138 ; LDB 05 l.795-841 ;
+ *  CRB 017 l.23-25 */
 export const posteDeRecompenseSchema = enumNomme({
   'seance/insuffisante': 'Séance, Performance insuffisante', 'seance/bonne': 'Séance, bonne Performance', 'seance/exceptionnelle': 'Séance, Performance exceptionnelle',
   'finDAventure/insuffisante': "Fin d'aventure, Performance insuffisante", 'finDAventure/bonne': "Fin d'aventure, bonne Performance", 'finDAventure/exceptionnelle': "Fin d'aventure, Performance exceptionnelle",
@@ -1448,6 +1449,8 @@ export const posteDeRecompenseSchema = enumNomme({
   bonus: 'Bonus', survie: 'Survivre à la séance', pnjSauve: 'Sauver un PNJ important', information: 'Trouver une information importante',
   antagoniste: 'Vaincre un antagoniste notable', objectifMineur: 'Atteindre un objectif mineur', objectifPrincipal: "Atteindre l'objectif principal de l'aventure",
   serieDAventures: "Achever une série d'aventures liées",
+  'ambition/courte': 'Ambition à court terme accomplie', 'ambition/longue': 'Ambition à long terme accomplie',
+  'ambition/progres': 'Progrès réel vers son Ambition', 'ambition/accomplie': 'Ambition accomplie',
 } satisfies Record<PosteDeRecompense, string>);
 
 /** Le terme « poste du barème », jugé par `refusDuTermeDeBareme`. */

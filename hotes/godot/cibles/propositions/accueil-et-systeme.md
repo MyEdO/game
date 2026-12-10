@@ -93,16 +93,18 @@ affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé l
   Ambitions à court et à long terme), ses trois cases et ce que chacune octroie, sa Détermination sur son maximum, et
   en tête ce que la séance lui vaut ; le groupe en bande, ses deux cases ; « Terminer la séance » ; la croix referme
   sans rien octroyer. Une Ambition cochée ouvre le champ de la suivante.
-- Règles : Ambition à court terme accomplie +50 PX, à long terme +500 PX, et une nouvelle se choisit en fin de séance
-  (LDB 05 l.795-799) ; Ambitions de groupe, +50 et +500 PX à chaque héros (LDB 05 l.837-841) ; +1 Détermination pour
-  qui a agi selon sa Motivation, plafonnée (LDB 17 l.81, `src/engine/session.ts:28-45`) ; la Chance revient à la
-  séance suivante (LDB 17 l.41). Libellés des cases : `verbe.finDeSeance.*`.
+- Règles : les cases d'un héros, et ce que chacune lui octroie, sont celles de son modèle de progression
+  (`ModeleDeProgression.finDeSeance`, `src/engine/modeleDeProgression.ts`, lu par `recompenseDeLaSeance`,
+  `src/engine/session.ts`) : en 4e, Ambitions personnelles et de groupe à court et à long terme, Motivation
+  (LDB 05 l.795-799, l.837-841 ; LDB 17 l.81) ; en 5e, progrès réel vers l'Ambition, Ambition accomplie, Ambition de
+  groupe accomplie, sans Motivation (CRB 017 l.23-25, l.70 ; CRB 116 l.35). La Chance revient à la séance suivante
+  (LDB 17 l.41). Libellés des cases : `verbe.finDeSeance.*`.
 - Ouverte par le scénario (Effet `sessionEnd`, récap de chapitre, #5295). Verbes : `fenetreChoisir('finDeSeance', axe, booléen, heroId?)` par case, au siège MJ,
   `fenetreValider('finDeSeance')` sur « Terminer la séance », `fenetreFermer('finDeSeance')` sur la croix,
-  `ecrireLHistorique(membreId, { ambitionShort | ambitionLong | motivation })` pour le champ ouvert
-  (`src/noyau/partyFlow.ts:650-716`).
+  `ecrireLHistorique(membreId, { ambitionShort | ambitionLong | motivation })` pour le champ que le modèle du héros ouvre
+  (`CASE_DU_CHAMP_D_HISTORIQUE`, `src/engine/modeleDeProgression.ts`).
 - À valider : la croix plutôt que la plaque « Continuer » du jeu (`verbe.finDeSeance.fermer`) ; le gain par héros en
-  tête du feuillet, qu'aucune vue de `src/hote` ne sert (`heroSessionXp`) ; Motivations et Ambitions d'exemple, celles
+  tête du feuillet, qu'aucune vue de `src/hote` ne sert ; les cases d'un héros 5e, que le gabarit ne dessine pas ; Motivations et Ambitions d'exemple, celles
   de LDB 05 l.443, l.776-778, l.786-788 ; « Aucune Ambition … notée » (`src/ui/SessionEndModal.tsx:70-74`) ; la
   retraite du héros à l'Ambition à long terme accomplie (LDB 05 l.800) n'est pas offerte, le jeu ne l'a pas.
 - Verbe qui manque : l'Ambition de groupe n'est écrite nulle part (ni champ d'état, ni verbe) : l'écran ne montre que

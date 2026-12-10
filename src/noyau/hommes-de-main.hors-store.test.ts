@@ -31,7 +31,7 @@ import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { EffectOp } from '../engine/flowCore';
 import type { Formula, GameOp } from '../engine/ops';
 import type { EntreeDuJournal } from '../engine/journal';
-import { modeleDe } from '../engine/modeleDeProgression';
+import { modeleDe, type AxeDuHerosDeLaSeance } from '../engine/modeleDeProgression';
 import { tableTotale } from '../lib/tableTotale';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -305,7 +305,7 @@ describe('la moitié des PX du patron (lot C)', () => {
   it('fin de séance : Ambitions au patron, la moitié à l’Homme de main, ses cases d’Ambition fermées, sa Motivation ouverte', () => {
     const banc = lie();
     banc.setState((s) => ({ net: { ...s.net, gmSeat: 0 }, finDeSeance: { heros: { a: { ambitionPersonnelleCourte: true } }, groupe: { ambitionCourte: true } } }));
-    const refus = (axe: 'ambitionPersonnelleCourte' | 'ambitionPersonnelleLongue' | 'motivation', id: string) =>
+    const refus = (axe: AxeDuHerosDeLaSeance, id: string) =>
       reglageDuChoixDeFenetre(banc.getState(), 'finDeSeance', axe, id).valeurs?.map((v) => v.refus);
     expect(refus('ambitionPersonnelleCourte', 'b')).toEqual([t('finDeSeance.refus.hommeDeMain'), t('finDeSeance.refus.hommeDeMain')]);
     expect(refus('ambitionPersonnelleLongue', 'b')).toEqual([t('finDeSeance.refus.hommeDeMain'), t('finDeSeance.refus.hommeDeMain')]);
@@ -313,9 +313,23 @@ describe('la moitié des PX du patron (lot C)', () => {
     expect(refus('ambitionPersonnelleCourte', 'a')).toEqual([null, null]);
     const entrees = capterLesEntrees(banc);
     expect(gains(banc, () => banc.getState().fenetreValider('finDeSeance'))).toEqual({ a: 100, b: 50, c: 50, r: 0 });
-    expect(faitsDePx(entrees).map(([cible, n, , source]) => [cible, n, source])).toEqual([
-      ['a', 100, { libelle: t('pf.ambitionAccomplie') }], ['b', 50, { libelle: t('pf.ambitionAccomplie') }], ['c', 50, { libelle: t('pf.ambitionAccomplie') }],
+    const groupe = { libelle: t('verbe.finDeSeance.ambitionCourte') };
+    const perso = { libelle: t('verbe.finDeSeance.ambitionPersonnelleCourte') };
+    expect(faitsDePx(entrees).map(([cible, n, , source]) => [cible, n, source]), 'un crédit et une ligne par case').toEqual([
+      ['a', 50, groupe], ['b', 25, groupe], ['c', 50, groupe], ['a', 50, perso], ['b', 25, perso],
     ]);
+  });
+
+  it('fin de séance 5e : l’Ambition de groupe accomplie donne +1 Destin à chaque héros, pas à l’Homme de main ; ses cases d’Ambition fermées (CRB 017 l.70 ; CRB 101 l.17)', () => {
+    const banc = lie();
+    banc.setState((s) => ({ ...ecrireActeur(s, ['a', 'b', 'c'], (h) => ({ ...h, progression: '5e', fate: 2 })), net: { ...s.net, gmSeat: 0 } }));
+    banc.setState({ finDeSeance: { heros: { a: { ambitionPersonnelleProgres: true } }, groupe: { ambitionLongue: true } } });
+    const refus = (axe: AxeDuHerosDeLaSeance, id: string) =>
+      reglageDuChoixDeFenetre(banc.getState(), 'finDeSeance', axe, id).valeurs?.map((v) => v.refus);
+    expect(refus('ambitionPersonnelleProgres', 'b')).toEqual([t('finDeSeance.refus.hommeDeMain'), t('finDeSeance.refus.hommeDeMain')]);
+    expect(refus('ambitionPersonnelleLongue', 'b')).toEqual([t('finDeSeance.refus.hommeDeMain'), t('finDeSeance.refus.hommeDeMain')]);
+    expect(gains(banc, () => banc.getState().fenetreValider('finDeSeance'))).toEqual({ a: 50, b: 25, c: 0, r: 0 });
+    expect(['a', 'b', 'c'].map((id) => membreParId(banc.getState(), id)?.fate)).toEqual([3, 2, 3]);
   });
 
   it('fin de séance : un patron mort ne reçoit rien de l’Ambition du groupe, ni son Homme de main', () => {
