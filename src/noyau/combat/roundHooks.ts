@@ -417,7 +417,7 @@ export const TABLES = {
       id: 'purge-expired-summons', // invocations à durée écoulée OU lanceur tombé ; round = battle.round+1 (set après le dispatch)
       phase: 'onRoundEnd',
       order: 79.5,
-      run: ({ battle, sink }) => { purgeExpiredSummons(battle, battle.round + 1).forEach((e) => sink(e)); },
+      run: ({ get, battle, sink }) => { purgeExpiredSummons(battle, battle.round + 1, get().catalogue).forEach((e) => sink(e)); },
     },
     {
       id: 'se-fatiguer',
