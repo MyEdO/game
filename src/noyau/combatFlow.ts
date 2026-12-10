@@ -4653,9 +4653,10 @@ export function maybeOpenDefense(
       atkCompo: composeAttack(avecDR(attackModifiers(attacker, target, weapon, { kind: 'distance', distanceTiles: dist, env, metresPerTile: mpt, resolveTrapping }, get().catalogue), visibiliteDeLAttaque(get, weapon, dist * mpt)), get().catalogue),
     };
     const best = bestRangedDefense(resolveTrapping, attacker, target, weapon, dist, true, mpt, bouclierDuBinomeEnJeu(get(), target, get().catalogue), get().catalogue);
+    const lignesDeDefense = defenseEnv(get(), target, attacker);
     set({
       pendingDefense: {
-        attackerId: attacker.id, defenderId: target.id, weapon, location: null, atk, env, atkCompo, defenseEnv: defenseEnv(get(), target, attacker),
+        attackerId: attacker.id, defenderId: target.id, weapon, location: null, atk, env, atkCompo, defenseEnv: lignesDeDefense,
         mode: best?.mode ?? modes[0], parryWeaponUid: best?.parryWeapon?.uid, modes, distanceTiles: dist, def: null, result: null,
         suite: { mode: 'machine', coup: suite ?? {} },
       },
@@ -4678,6 +4679,7 @@ export function maybeOpenDefense(
   // proxy, sinon l'opposition différée le perdrait (le chemin inline le passe, resolveAttack).
   const dmgProxy = chargeDmgProxy(get().battle?.combatants, attacker, fromCharge);
   const defense = defenseDeMelee(target, feinte, get().catalogue);
+  const lignesDeDefense = defenseEnv(get(), target, attacker);
   set({
     pendingDefense: {
       attackerId: attacker.id,
@@ -4687,7 +4689,7 @@ export function maybeOpenDefense(
       atk,
       env,
       atkCompo,
-      defenseEnv: defenseEnv(get(), target, attacker),
+      defenseEnv: lignesDeDefense,
       ...(dmgProxy ? { dmgProxy } : {}),
       ...defense,
       def: null,
