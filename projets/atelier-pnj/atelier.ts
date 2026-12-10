@@ -47,6 +47,9 @@ import {
   fautesDeLEntite,
   isOutOfAction,
   apresLeGeste,
+  brouillonALaDivinite,
+  divinitesDeLaCarriere,
+  diviniteDuTalentDeCarriere,
   ficheDeHerosDuBrouillon,
   ficheDuCombattant,
   ficheEditee,
@@ -76,6 +79,7 @@ import {
   refKey,
   refusDeLaPage,
   rubriquesDeLaPage,
+  selectionDeLaDivinite,
   skillSlots,
   talentsDuParcours,
   parseSkillRef,
@@ -238,33 +242,45 @@ function apresLeTirage(d: CreatorDraft, page: 'career'): CreatorDraft {
 /** Les Niveaux que tire « PNJ au hasard », un par chance : valeur d'adaptation de l'atelier d'origine (`randomNpc`),
  *  MyEdO/game#5817. */
 const NIVEAUX_DU_HASARD = [1, 1, 2, 2, 3, 4] as const;
-/** Ce que l'auteur fige au tirage d'un PNJ au hasard : son espèce, sa carrière, ou la classe de sa carrière. */
-export interface Figes { espece?: string; carriere?: string; classe?: string }
+/** Ce que l'auteur fige au tirage d'un PNJ au hasard : son espèce, sa carrière, ou la classe de sa carrière, sa divinité. */
+export interface Figes { espece?: string; carriere?: string; classe?: string; divinite?: string }
 /** Le PNJ que tire « PNJ au hasard » sur la graine `graine`, hors ce que l'auteur fige (`figes`) : l'espèce et la
  *  carrière comme à la création d'un héros (l'espèce levée par la porte, `leve`, puis le geste de tirage de la page
- *  `career`, LDB 04 l.91, LDB 05 l.204), une carrière de la classe figée parmi celles ouvertes à l'espèce, le Niveau (`NIVEAUX_DU_HASARD`) et
- *  le sexe. MyEdO/game#5817 */
-export function tirageDuHasard(graine: number, figes: Figes): { espece: string; carriere: string; niveau: number; sexe: 'M' | 'F' } {
+ *  `career`, LDB 04 l.91, LDB 05 l.204), une carrière de la classe figée parmi celles ouvertes à l'espèce, le Niveau (`NIVEAUX_DU_HASARD`),
+ *  le sexe, et une divinité de la carrière (`divinitesOffertes`), la figée si la carrière l'offre. MyEdO/game#5817 ;
+ *  MyEdO/game#6622 */
+export function tirageDuHasard(graine: number, figes: Figes): { espece: string; carriere: string; niveau: number; sexe: 'M' | 'F'; divinite?: string } {
   const rng = makeRNG(graine);
   const neuf = newDraft(graine);
   const d = figes.espece ? withSpecies(neuf, figes.espece) : leve(neuf, 'species');
   const deLaClasse = figes.classe ? carrieresOuvertes(d.speciesId, false).filter((c) => entreeDe('careers', c.id, catalogue())?.class.id === figes.classe) : [];
   const carriere = figes.carriere ?? (deLaClasse.length ? deLaClasse[rng.int(0, deLaClasse.length - 1)].id : apresLeTirage(d, 'career').careerId);
-  return { espece: d.speciesId, carriere, niveau: NIVEAUX_DU_HASARD[rng.int(0, NIVEAUX_DU_HASARD.length - 1)], sexe: rng.int(0, 1) ? 'F' : 'M' };
+  const tire = { espece: d.speciesId, carriere, niveau: NIVEAUX_DU_HASARD[rng.int(0, NIVEAUX_DU_HASARD.length - 1)], sexe: rng.int(0, 1) ? 'F' as const : 'M' as const };
+  const dieux = divinitesDeLaCarriere(carriere, catalogue());
+  const divinite = figes.divinite && dieux.includes(figes.divinite) ? figes.divinite : dieux.length ? dieux[rng.int(0, dieux.length - 1)] : undefined;
+  return { ...tire, ...(divinite ? { divinite } : {}) };
 }
+/** Les divinités qu'offre la carrière `carriere` (`divinitesDeLaCarriere`), chacune son libellé. MyEdO/game#6622 */
+export const divinitesOffertes = (carriere: string): { id: string; label: string }[] =>
+  divinitesDeLaCarriere(carriere, catalogue()).map((id) => ({ id, label: entreeDe('gods', id, catalogue())?.label ?? id }));
 /** La classe de la carrière `id`. MyEdO/game#5817 */
 export const classeDeLaCarriere = (id: string): string | undefined => entreeDe('careers', id, catalogue())?.class.id;
 /** Le premier profil du bestiaire qui désigne l'espèce `espece` (`especesDuProfil`). MyEdO/game#5817 */
 export const profilDeLEspece = (espece: string): string | undefined =>
   profilsDuBestiaire().find((p) => especesDuProfil(personnageDuProfil(p.id)).some((x) => x.id === espece))?.id;
 
-/** `ent` créé façon PJ (`heros`), l'espèce de son apparence laissée à sa fiche : la fiche du brouillon `brouillon`
- *  (`brouillonDuPJ`) au parcours `carrieres`, dont la première carrière est celle du brouillon
- *  (`ficheDeHerosDuBrouillon`). */
-export function faconPJ(ent: SceneEntity, brouillon: CreatorDraft, carrieres: Parcours): SceneEntity {
+/** La fiche de héros du brouillon `d` au parcours `carrieres` (`ficheDeHerosDuBrouillon`), sous la divinité `divinite`
+ *  que son Talent de carrière ne porte pas (`selectionDeLaDivinite`). MyEdO/game#6622 */
+const ficheALaDivinite = (d: CreatorDraft, carrieres: Parcours, divinite: string | undefined) =>
+  ficheDeHerosDuBrouillon(d, carrieres, catalogue(), divinite === undefined ? undefined : selectionDeLaDivinite(divinite, catalogue()));
+
+/** `ent` créé façon PJ (`heros`), l'espèce de son apparence laissée à sa fiche : la fiche du brouillon suivi `suivi`
+ *  (`brouillonSuiviNeuf`) au parcours `carrieres`, dont la première carrière est celle du brouillon
+ *  (`ficheALaDivinite`). */
+export function faconPJ(ent: SceneEntity, suivi: BrouillonSuivi, carrieres: Parcours): SceneEntity {
   const { appearance, ...reste } = sansCorps(ent);
   const { species: _e, ...apparence } = appearance ?? {};
-  return { ...reste, ...(Object.keys(apparence).length ? { appearance: apparence } : {}), heros: ficheDeHerosDuBrouillon(brouillon, carrieres, catalogue()) };
+  return { ...reste, ...(Object.keys(apparence).length ? { appearance: apparence } : {}), heros: ficheALaDivinite(suivi.brouillon, carrieres, suivi.divinite) };
 }
 
 /** Les entrées de `tenus` changées de l'écart de `de` à `vers`, chacune à sa désignation (`refKey`) et à son nombre `n`
@@ -281,11 +297,12 @@ function decalees<T extends { id: string; spec?: string }>(tenus: readonly T[], 
   });
 }
 
-/** `ent` créé façon PJ dont la fiche suit le brouillon passé de `avant` à `apres` : ses Compétences et ses Talents
- *  changés de l'écart des deux fiches (`ficheDeHerosDuBrouillon`), ce que l'auteur y a écrit gardé. MyEdO/game#5815 */
-export function selonLeBrouillon(ent: SceneEntity, avant: CreatorDraft, apres: CreatorDraft): SceneEntity {
+/** `ent` créé façon PJ dont la fiche suit le brouillon passé de `avant` à `apres`, sous la divinité `divinite` : ses
+ *  Compétences et ses Talents changés de l'écart des deux fiches (`ficheALaDivinite`), ce que l'auteur y a écrit gardé.
+ *  MyEdO/game#5815 */
+export function selonLeBrouillon(ent: SceneEntity, avant: CreatorDraft, apres: CreatorDraft, divinite?: string): SceneEntity {
   const heros = ent.heros!;
-  const [a, b] = [avant, apres].map((d) => ficheDeHerosDuBrouillon(d, heros.carrieres, catalogue()));
+  const [a, b] = [avant, apres].map((d) => ficheALaDivinite(d, heros.carrieres, divinite));
   return { ...ent, heros: {
     ...heros,
     skills: decalees(heros.skills, a.skills, b.skills, (x) => x.advances, (x, advances) => ({ ...x, advances }), true),
@@ -327,43 +344,63 @@ export function talentsDEspece(d: CreatorDraft): TalentsDEspece {
 }
 
 /** Le brouillon que suit un PNJ créé façon PJ : celui que l'auteur règle, et le dernier dont la répartition des
- *  Compétences d'espèce est soldée, que sa fiche suit (`refusDeLaPage`, `skills.race`). MyEdO/game#5815 */
-export interface BrouillonSuivi { brouillon: CreatorDraft; applique: CreatorDraft }
+ *  Compétences d'espèce est soldée, que sa fiche suit (`refusDeLaPage`, `skills.race`) ; sa divinité, quand son Talent
+ *  de carrière ne la porte pas (`brouillonALaDivinite`). MyEdO/game#5815 ; MyEdO/game#6622 */
+export interface BrouillonSuivi { brouillon: CreatorDraft; applique: CreatorDraft; divinite?: string }
+
+/** La divinité du brouillon suivi `s` : celle de son Talent de carrière (`diviniteDuTalentDeCarriere`), ou la sienne. */
+export const diviniteDuSuivi = (s: BrouillonSuivi): string | undefined => diviniteDuTalentDeCarriere(s.applique, catalogue()) ?? s.divinite;
+
+/** Le brouillon suivi du brouillon `d` à la divinité `divinite` (`brouillonALaDivinite`) ; sans elle, celle de son
+ *  Talent de carrière, sinon une des divinités de sa carrière tirée sur la graine `graine` (`divinitesDeLaCarriere`).
+ *  MyEdO/game#6622 */
+function suiviALaDivinite(d: CreatorDraft, graine: number, divinite: string | undefined): BrouillonSuivi {
+  const dieux = divinitesDeLaCarriere(d.careerId, catalogue());
+  const dieu = divinite ?? diviniteDuTalentDeCarriere(d, catalogue()) ?? (dieux.length ? dieux[makeRNG(graine).int(0, dieux.length - 1)] : undefined);
+  const { brouillon, divinite: aPart } = dieu === undefined ? { brouillon: d } : brouillonALaDivinite(d, dieu, catalogue());
+  return { brouillon, applique: brouillon, ...(aPart === undefined ? {} : { divinite: aPart }) };
+}
 
 /** Le brouillon suivi neuf du PNJ créé façon PJ d'espèce `espece` et de carrière `carriere`, sur la graine `graine`
- *  (`brouillonDuPJ`). MyEdO/game#5815 */
-export function brouillonSuiviNeuf(espece: string, carriere: string, graine: number): BrouillonSuivi {
-  const brouillon = brouillonDuPJ(espece, carriere, graine);
-  return { brouillon, applique: brouillon };
-}
+ *  (`brouillonDuPJ`), à la divinité `divinite` (`suiviALaDivinite`). MyEdO/game#5815 ; MyEdO/game#6622 */
+export const brouillonSuiviNeuf = (espece: string, carriere: string, graine: number, divinite?: string): BrouillonSuivi =>
+  suiviALaDivinite(brouillonDuPJ(espece, carriere, graine), graine, divinite);
 
-/** Ce que Mes PNJ garde du brouillon suivi : les choix d'espèce que sa fiche suit (`ChoixDeCreation`). MyEdO/game#5815 */
-export type ChoixDuBrouillon = Pick<ChoixDeCreation, 'seed' | 'speciesSkillAdvances' | 'speciesTalentChoices' | 'randomSpecPicks' | 'talentRerolls' | 'talentsRolled' | 'specChoices'>;
+/** Ce que Mes PNJ garde du brouillon suivi : les choix d'espèce et le Talent de carrière que sa fiche suit
+ *  (`ChoixDeCreation`), et sa divinité quand ce Talent ne la porte pas (`BrouillonSuivi`). MyEdO/game#5815 ;
+ *  MyEdO/game#6622 */
+export type ChoixDuBrouillon = Pick<ChoixDeCreation, 'seed' | 'speciesSkillAdvances' | 'speciesTalentChoices' | 'randomSpecPicks' | 'talentRerolls' | 'talentsRolled' | 'specChoices' | 'careerTalent'> & { divinite?: string };
 
 /** Les choix du brouillon que suit la fiche de `suivi`. MyEdO/game#5815 */
-export const choixDuBrouillon = ({ applique: d }: BrouillonSuivi): ChoixDuBrouillon => ({
-  seed: d.seed, speciesSkillAdvances: { plus5: d.speciesPlus5, plus3: d.speciesPlus3 }, speciesTalentChoices: d.speciesTalentChoices,
-  randomSpecPicks: d.randomSpecPicks, talentRerolls: d.talentRerolls, ...(d.talentsRolled === undefined ? {} : { talentsRolled: d.talentsRolled }), specChoices: d.specChoices,
-});
+export const choixDuBrouillon = (suivi: BrouillonSuivi): ChoixDuBrouillon => {
+  const { applique: d, divinite } = suivi;
+  return {
+    seed: d.seed, speciesSkillAdvances: { plus5: d.speciesPlus5, plus3: d.speciesPlus3 }, speciesTalentChoices: d.speciesTalentChoices,
+    randomSpecPicks: d.randomSpecPicks, talentRerolls: d.talentRerolls, ...(d.talentsRolled === undefined ? {} : { talentsRolled: d.talentsRolled }), specChoices: d.specChoices,
+    ...(d.careerTalent === undefined ? {} : { careerTalent: d.careerTalent }), ...(divinite === undefined ? {} : { divinite }),
+  };
+};
 
 /** Le brouillon suivi que reprend `ent`, créé façon PJ, gardé avec les choix `c` (`choixDuBrouillon`) : celui de leur
- *  graine, à son espèce et à sa première carrière, sous ces choix ; lève si ses choix le refusent. MyEdO/game#5815 */
+ *  graine, à son espèce et à sa première carrière, sous ces choix et leur divinité (`suiviALaDivinite`) ; lève si ses
+ *  choix le refusent. MyEdO/game#5815 ; MyEdO/game#6622 */
 export function brouillonRepris(ent: SceneEntity, c: ChoixDuBrouillon): BrouillonSuivi {
   const heros = ent.heros!;
-  const { brouillon: neuf } = brouillonSuiviNeuf(heros.species.id, Object.keys(heros.carrieres)[0], c.seed);
-  const brouillon: CreatorDraft = {
-    ...neuf, speciesPlus5: c.speciesSkillAdvances?.plus5 ?? [], speciesPlus3: c.speciesSkillAdvances?.plus3 ?? [],
-    speciesTalentChoices: c.speciesTalentChoices ?? {}, randomSpecPicks: c.randomSpecPicks ?? {}, talentRerolls: c.talentRerolls ?? {},
-    talentsRolled: c.talentsRolled, specChoices: c.specChoices ?? {},
-  };
-  ficheDeHerosDuBrouillon(brouillon, heros.carrieres, catalogue());
-  return { brouillon, applique: brouillon };
+  const leve = brouillonDuPJ(heros.species.id, Object.keys(heros.carrieres)[0], c.seed);
+  const suivi = suiviALaDivinite({
+    ...leve, ...(c.careerTalent === undefined ? {} : { careerTalent: c.careerTalent }), speciesPlus5: c.speciesSkillAdvances?.plus5 ?? [],
+    speciesPlus3: c.speciesSkillAdvances?.plus3 ?? [], speciesTalentChoices: c.speciesTalentChoices ?? {}, randomSpecPicks: c.randomSpecPicks ?? {},
+    talentRerolls: c.talentRerolls ?? {}, talentsRolled: c.talentsRolled, specChoices: c.specChoices ?? {},
+  }, c.seed, c.divinite);
+  ficheALaDivinite(suivi.brouillon, heros.carrieres, suivi.divinite);
+  return suivi;
 }
 
-/** La forme des choix du brouillon gardés (`ChoixDuBrouillon`), clé à clé celle des choix de création. */
+/** La forme des choix du brouillon gardés (`ChoixDuBrouillon`), clé à clé celle des choix de création, et la divinité. */
 const choixDuBrouillonSchema = z.strictObject({
   seed: champsDeChoix.seed, speciesSkillAdvances: champsDeChoix.speciesSkillAdvances, speciesTalentChoices: champsDeChoix.speciesTalentChoices,
   randomSpecPicks: champsDeChoix.randomSpecPicks, talentRerolls: champsDeChoix.talentRerolls, talentsRolled: champsDeChoix.talentsRolled, specChoices: champsDeChoix.specChoices,
+  careerTalent: champsDeChoix.careerTalent, divinite: z.string().optional(),
 });
 
 /** Les choix du brouillon `brut` lus d'un document, gardés avec `ent` : jugés sous le catalogue, puis repris
@@ -387,8 +424,8 @@ export const resteARepartir = (suivi: BrouillonSuivi): string | null => refusDeL
 /** `ent` créé façon PJ, de brouillon suivi `suivi`, quand ce brouillon devient `brouillon` : sa fiche le suit
  *  (`selonLeBrouillon`) si la répartition de ses Compétences d'espèce est soldée. */
 function suivre(ent: SceneEntity, suivi: BrouillonSuivi, brouillon: CreatorDraft): { ent: SceneEntity; suivi: BrouillonSuivi } {
-  if (refusDeLaPage(brouillon, 'skills.race', catalogue()) !== null) return { ent, suivi: { brouillon, applique: suivi.applique } };
-  return { ent: selonLeBrouillon(ent, suivi.applique, brouillon), suivi: { brouillon, applique: brouillon } };
+  if (refusDeLaPage(brouillon, 'skills.race', catalogue()) !== null) return { ent, suivi: { ...suivi, brouillon } };
+  return { ent: selonLeBrouillon(ent, suivi.applique, brouillon, suivi.divinite), suivi: { ...suivi, brouillon, applique: brouillon } };
 }
 
 /** `ent` créé façon PJ, de brouillon suivi `suivi`, après le geste `g` de ce brouillon (`apresLeGeste`). MyEdO/game#5815 */

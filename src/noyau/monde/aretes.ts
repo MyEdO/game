@@ -290,10 +290,10 @@ const PLACE_OPPOSEE = { seule: 'seule', gauche: 'droite', milieu: 'milieu', droi
 /** Par clé d'arête (`edgeKey`), les dessins que porte chaque arête de `scene`, ponts de ses navires compris
  *  (`toutesLesAretesDeLaScene`), pris aux `dessins` de son apparence (`apparenceDArete`) : celui de sa pièce
  *  (`pieceDArete`) à sa place dans son ouverture (`ouverturesDeLaScene`), sinon celui de sa pièce ; et celui du mur qui
- *  la porte (`mur` du porteur de son ouverture, sinon de son apparence, sinon celui de sa pièce), qui monte au-dessus
- *  d'elle ; aucune entrée pour une arête sans dessin. Un dessin se trace le long des coordonnées croissantes de la
+ *  la porte (`mur` du porteur de son ouverture, sinon de son apparence), qui monte au-dessus d'elle, `null` sans
+ *  l'un ni l'autre : la pièce emplit alors seule toute la hauteur de son arête (#6529) ; aucune entrée pour une arête sans dessin. Un dessin se trace le long des coordonnées croissantes de la
  *  grille, sa gauche au bout le plus bas : la place d'une ouverture dont le sens les descend se lit à l'autre bout. */
-export function dessinsDesAretes(scene: Scene, cat: Catalogue = catalogueDuProcessus()): Map<string, { piece: string; mur: string }> {
+export function dessinsDesAretes(scene: Scene, cat: Catalogue = catalogueDuProcessus()): Map<string, { piece: string; mur: string | null }> {
   const ouvertures = ouverturesDeLaScene(scene, cat);
   return new Map((scene.walls ?? []).flatMap((seg) => {
     const dessins = apparenceDe(apparenceDArete(scene, seg), cat)?.dessins;
@@ -301,7 +301,7 @@ export function dessinsDesAretes(scene: Scene, cat: Catalogue = catalogueDuProce
     const ouverture = ouvertures.get(edgeKey(seg));
     const place = ouverture === undefined ? 'seule' : descend(ouverture.bouts) ? PLACE_OPPOSEE[ouverture.position] : ouverture.position;
     const dessin = (place === 'seule' ? undefined : dessins?.[`${piece}--${place}`]) ?? dessins?.[piece];
-    return dessin ? [[edgeKey(seg), { piece: dessin, mur: ouverture?.porteur?.dessins?.mur ?? dessins?.mur ?? dessin }] as const] : [];
+    return dessin ? [[edgeKey(seg), { piece: dessin, mur: ouverture?.porteur?.dessins?.mur ?? dessins?.mur ?? null }] as const] : [];
   }));
 }
 

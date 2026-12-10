@@ -67,7 +67,6 @@ import {
   presetsDePersonnage,
   pregens,
   oups,
-  peripeties,
   talentsAleatoires,
   carrieresAleatoires,
   especesAleatoires,
@@ -197,7 +196,6 @@ const aaCriticalsCorps = critiqueEntries('criticals-aa-corps');
 const aaCriticalsJambe = critiqueEntries('criticals-aa-jambe');
 
 type CleDeCollectionDeVoyage =
-  | 'rencontresPositives' | 'rencontresFortuites' | 'rencontresDangereuses'
   | 'cargoes' | 'montures' | 'incidentsMonture' | 'problemesVehicule' | 'riverPerils' | 'crewMoraleFactors' | 'crewMoraleBands'
   | 'seaManannFactors' | 'seaBoardEvents' | 'seaPortEvents' | 'seaFastVoyage'
   | 'shipCriticalsCargaison' | 'shipCriticalsGreement' | 'shipCriticalsCoque' | 'shipCriticalsAvirons' | 'shipCriticalsEquipements'
@@ -208,9 +206,6 @@ function collectionVivanteDeVoyage<K extends CleDeCollectionDeVoyage>(cle: K): C
   return suivreLeChemin(RACINES_VIVANTES[fichier], chemin) as CollectionDuDataset[K];
 }
 
-const rencontresPositives = collectionVivanteDeVoyage('rencontresPositives');
-const rencontresFortuites = collectionVivanteDeVoyage('rencontresFortuites');
-const rencontresDangereuses = collectionVivanteDeVoyage('rencontresDangereuses');
 const MOUNT_PROFILES = collectionVivanteDeVoyage('montures');
 const CARGO_ENTRIES = collectionVivanteDeVoyage('cargoes');
 const RIVER_PERILS = collectionVivanteDeVoyage('riverPerils');
@@ -243,7 +238,7 @@ const ARRAYS = {
   lieuxServices,
   // Actions de combat : le geste joué nomme son action (`EffectSource` `action`), fiche Codex de sa catégorie.
   actions: ACTIONS,
-  pregens, oups, peripeties, talentsAleatoires, carrieresAleatoires, especesAleatoires, cargaisonsAleatoires, mutationNature, especesCrb, races,
+  pregens, oups, talentsAleatoires, carrieresAleatoires, especesAleatoires, cargaisonsAleatoires, mutationNature, especesCrb, races,
   // Axes de forces/faiblesses (#409) — mécanique MAISON, éditable au Codex comme tout catalogue.
   axes: allAxes,
   // Apparences d'objet (#2948) : catalogue d'art, édité au fichier.
@@ -285,8 +280,6 @@ const ARRAYS = {
   riverCriticalsGouvernail: collectionVivanteDeVoyage('riverCriticalsGouvernail'),
   riverCriticalsCoque: collectionVivanteDeVoyage('riverCriticalsCoque'),
   riverCriticalsSuperstructure: collectionVivanteDeVoyage('riverCriticalsSuperstructure'),
-  // Rencontres de voyage (EDOC 8) : 3 catégories NICHÉES dans `rencontres-edoc.json`.
-  rencontresPositives, rencontresFortuites, rencontresDangereuses,
   // Longs voyages en mer (MDG 15) : Humeur de Manann (facteurs) + Événements de bord/de port + paliers
   // du Voyage rapide — 4 tableaux frères NICHÉS dans `sea-events.json`.
   seaManannFactors: MANANN_FACTORS, seaBoardEvents: BOARD_EVENTS, seaPortEvents: PORT_EVENTS, seaFastVoyage: FAST_VOYAGE_PALIERS,
@@ -573,7 +566,7 @@ for (const [fichier, ancetres] of ANCETRES_DU_FICHIER) {
 
 /** Écrit EN PLACE un clone de chaque valeur (la porte ne garde aucune référence de l'appelant) dans des
  *  champs de l'EN-TÊTE de la catégorie de niche `cle` (#1667) et VERSIONNE l'écriture
- *  pour toutes les clés de son fichier — un champ d'une racine partagée (`rencontres-edoc.json`) l'est
+ *  pour toutes les clés de son fichier — un champ d'une racine partagée par plusieurs catégories l'est
  *  par toutes ses tables. LÈVE avant toute écriture sur une écriture hors de l'en-tête (`noeudDEnTete`) ;
  *  la validation de la valeur reste à la transaction de l'atelier (`enregistrerEntree`). */
 export function setEnTete(cle: DatasetKey, ecritures: readonly EcritureDEnTete[]): void {

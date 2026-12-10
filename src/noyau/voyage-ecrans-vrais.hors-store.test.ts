@@ -25,12 +25,14 @@ import { creditBourse } from './bourseFlow';
 import { sceneLieu } from './restFlow';
 import { reposEnVue } from './reposEnVue';
 import { deDeLaTableTiree } from '../engine/tables';
+import { MODELES_DE_PROGRESSION } from '../engine/modeleDeProgression';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import type { Ecrit } from './proprietaireDuJeu';
-import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { texteDe } from '../engine/journal.testkit';
+import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { donneeDe, texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { PERIPETIE_ATTAQUE, avecLesTablesDuJour, rangeeDeFixture, type RangeeDEtape } from '../engine/profilsDeVoyageDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => {
@@ -74,6 +76,11 @@ function setup(worldMap: WorldMap, departWeather?: Scene['weather'], party: Comb
   set({ party, travelPlan: null, pendingRest: null, pendingCascade: null, travelRecap: null, journal: [], battle: null });
   get().chargerLeProjet({ scenes: [scene('scene-depart', 'Cour du relais de départ', departWeather, departVisibilite), scene('scene-arrivee', 'Place de Federholz')], entryId: 'scene-depart', worldMap, projet: null });
   set({ gameTime: campaignStart() });
+  poserLaPeripetie(PERIPETIE_ATTAQUE);
+}
+/** Pose au banc la table des péripéties (table du jour du modèle 4e) en fixture, à la seule rangée `rangee`. */
+function poserLaPeripetie(rangee: RangeeDEtape): void {
+  banc.recomposer(avecLesTablesDuJour(get().catalogue, [{ id: 'peripeties', rangee }], '4e'));
 }
 
 /** POSE le dé de Météo d'Étape (« Dés fixés ») sur la rangée `id` de la table de la saison courante. */
@@ -84,11 +91,11 @@ function poseMeteo(id: string): void {
   get().jetImposerLeResultat('cascadeTirage', rangee.min, meteo.id);
 }
 
-/** La route tend son embuscade (`ambush`) dans la scène de départ, sur « Attaqués ! » (table d10). */
+/** La route tend son embuscade (`ambush`) dans la scène de départ, sur la rangée de péripétie qui la tend. LDB 51 l.221 */
 const embuscadeDeRoute: Partial<MapRouteTrace> = { perilDie: 8, ambush: { scene: { id: 'scene-depart' }, encounter: 'enc-brigands' } };
-const attaques = catalogueDuBanc()['peripeties.json'].entries.find((p) => p.kind === 'attaque')!;
-/** POSE le seuil atteint puis « Attaqués ! » sur la table des péripéties ; tout autre dé tombe de lui-même. */
-const poseEmbuscade: PoseDe = (etape) => (etape.kind === 'perilATerre' ? 8 : etape.kind === 'perilATerreTable' ? attaques.roll : undefined);
+/** POSE le seuil atteint puis la rangée qui tend l'embuscade (`PERIPETIE_ATTAQUE`, seule rangée de la table) ; tout autre
+ *  dé tombe de lui-même. */
+const poseEmbuscade: PoseDe = (etape) => (etape.kind === 'rencontreDeVoyageDuJour' ? 8 : etape.kind === 'rencontreDeVoyage' ? 1 : undefined);
 /** Le dé de seuil de la route ne tombe plus : la reprise ne rejoue pas l'embuscade. */
 function neutraliseLaRoute(): void {
   const wm = get().worldMap!;
@@ -364,34 +371,34 @@ describe('#2533 (5) — péripéties : le dé de seuil passe par la porte des je
     setDesFixes(true);
     setup(map({ perilDie: 8 }));
     get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
-    const seuil = get().pendingCascade!.participants.find((s) => s.kind === 'perilATerre')!;
+    const seuil = get().pendingCascade!.participants.find((s) => s.kind === 'rencontreDeVoyageDuJour')!;
     expect(seuil.worldOwner).toBe(true);
-    expect(tableSpec(seuil.table!), 'le dé de seuil est celui de la donnée (`peripeties.json › tirageQuotidien`)').toEqual(deDeLaTableTiree(get().catalogue['peripeties.json'].tirageQuotidien));
+    expect(tableSpec(seuil.table!), 'le dé de seuil est la cadence du modèle du groupe (`ModeleDeProgression.voyage`)').toEqual(deDeLaTableTiree(MODELES_DE_PROGRESSION['4e'].voyage.cadence));
     expect(seuil.table!.result, 'le socle ne tire pas à la place du siège qui possède le monde').toBeUndefined();
     get().jetImposerLeResultat('cascadeTirage', 3, seuil.id);
     const tire = get().pendingCascade!.participants.find((s) => s.id === seuil.id)!.table!.result!;
     expect(tire.roll).toBe(3);
-    expect(tire.lines).toEqual([t('tf.sansPeril')]);
+    expect(tire.lines).toEqual([t('tf.sansRencontre')]);
     draineCascade(get);
     expect(get().pendingRest?.travelHalt).toBe(true);
-    expect(get().travelPlan!.log![0].lines.some((l) => texteDe(l.entree) === t('tf.sansPeril'))).toBe(true);
+    expect(get().travelPlan!.log![0].lines.some((l) => texteDe(l.entree) === t('tf.sansRencontre'))).toBe(true);
   });
 
   it('dé posé sur le seuil : la table des péripéties s’insère, son dé passe aussi par la porte', () => {
     setDesFixes(true);
     setup(map({ perilDie: 8 }));
+    poserLaPeripetie(rangeeDeFixture('peripetie-narrative'));
     get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
-    const seuil = get().pendingCascade!.participants.find((s) => s.kind === 'perilATerre')!;
+    const seuil = get().pendingCascade!.participants.find((s) => s.kind === 'rencontreDeVoyageDuJour')!;
     get().jetImposerLeResultat('cascadeTirage', 8, seuil.id);
     get().jetValider('cascade');
-    const table = get().pendingCascade!.participants.find((s) => s.kind === 'perilATerreTable')!;
+    const table = get().pendingCascade!.participants.find((s) => s.kind === 'rencontreDeVoyage')!;
     expect(table, 'le seuil atteint insère la table des péripéties').toBeTruthy();
     expect(table.worldOwner, 'aucun acteur ne la porte : le sentinel la route au siège').toBe(true);
     expect(table.table!.result).toBeUndefined();
-    const narratif = catalogueDuBanc()['peripeties.json'].entries.find((p) => p.kind === 'narratif')!;
-    get().jetImposerLeResultat('cascadeTirage', narratif.roll, table.id);
-    expect(get().pendingCascade!.participants.find((s) => s.id === table.id)!.table!.result!.id).toBe(narratif.id);
+    get().jetImposerLeResultat('cascadeTirage', 1, table.id);
+    expect(get().pendingCascade!.participants.find((s) => s.id === table.id)!.table!.result!.id).toBe('peripetie-narrative');
     draineCascade(get);
-    expect(get().journal.map((e) => texteDe(e)).join('\n')).toContain(narratif.label);
+    expect(get().journal.map(donneeDe), 'la rangée tirée, désignée au journal').toContainEqual({ category: 'effectTableRows', id: 'peripetie-narrative' });
   });
 });

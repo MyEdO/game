@@ -2019,6 +2019,9 @@ export interface CascadeStepMeta {
   /** Le héros qui porte le Flow qu'une étape `choixDeFlux` reprend, et sa rangée (`PorteurDuFlow`). */
   flowPorteur?: string;
   flowSource?: string;
+  /** Le vote d'une série `volontaireDeFlux` est unanime : sa dernière étape joue `choiceYes` si tous ont dit oui,
+   *  `choiceNo` sinon ; absent, la feuille `choiceYes` se joue sur chacun de ceux qui ont dit oui. ADE3 09 l.139 */
+  flowUnanime?: true;
   /** Coût d'Avantage d'une étape `choixDeclenche` (dépensé sur OUI si payable) — absent = gratuit. */
   coutEnAvantage?: number;
   /** Prix du OUI d'une étape `choixDeFlux` ou `choixDeclenche`, résolu à l'offre en sous de cuivre, ses objets, son fret

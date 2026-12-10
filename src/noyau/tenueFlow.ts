@@ -4,7 +4,8 @@
  * (`Jeu.tenants`, les présences de `Jeu.worldMap`, `Jeu.attitudes`, la faction d'une compagnie dans `Jeu.compagnies`,
  * celle du groupe par défaut, #5753), jamais dans le document d'auteur, et leur refus pur. Joué par le canal des ops du
  * monde (`noyau/opsDuMonde.ts`). Les biens d'un héros (`poserLesBiensDuHeros`, MyEdO/game#5484) passent par la même
- * écriture de `Jeu.tenants` (`avecLeTenant`).
+ * écriture de `Jeu.tenants` (`avecLeTenant`) ; son Entreprise de départ (`poserLEntrepriseDeDepart`, MyEdO/game#5481) se
+ * pose aux mêmes points, par `batir`.
  */
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
@@ -20,6 +21,9 @@ import { tenantDe, tenantDesigne, type TenantsPoses } from '../engine/factions';
 import type { Combatant } from '../engine/types';
 import { avecLaCompagnie, compagnieDeLOp, refusDeLaCompagnieDeLOp } from './compagnies';
 import { t } from '../i18n';
+import { batir } from './developpement';
+import { entrepriseDuHeros } from './entreprises';
+import { ecrireActeur } from './monde/combatants';
 
 type ChangerDeTenant = Extract<OpDeLaTenue, { op: 'changerDeTenant' }>;
 type EtatDeLaTenue = Pick<Jeu, 'worldMap' | 'tenants' | 'attitudes' | 'etats' | 'compagnies' | 'compagnieDuGroupe'> & Partial<CatalogueDeLaPartie>;
@@ -114,4 +118,20 @@ export function poserLesBiensDuHeros(get: Get, set: Set, heros: Pick<Combatant, 
     for (const ref of reserves.filter((r) => tenuPar(r) === null).slice(0, Math.max(dus, 0))) tenants = avecLeTenant(tenants, ref, lui);
   }
   set({ tenants });
+}
+
+/** Pose l'Entreprise de départ du héros `heros` (`Combatant.entrepriseDeDepart`) sur la carte de l'état : bâtie au lieu du
+ *  groupe (`batir`), son apport investi, le reste dû au créancier, puis retirée de sa fiche ; s'il gère déjà une
+ *  Entreprise, seulement retirée. Sans lieu où bâtir, elle reste sur sa fiche jusqu'à la pose suivante ; son apport,
+ *  débité de sa richesse de départ (`richesseDeDepart`), ne se paie pas ici. ADE3 06 l.20, l.22, l.24 */
+export function poserLEntrepriseDeDepart(get: Get, set: Set, heros: Pick<Combatant, 'id' | 'entrepriseDeDepart'>): void {
+  const depart = heros.entrepriseDeDepart;
+  if (!depart) return;
+  if (!entrepriseDuHeros(get(), heros.id)) {
+    const { sorte, apport, creancier } = depart;
+    const entrees = batir(get, set, sorte, undefined, { apports: { [heros.id]: apport }, ...(creancier === undefined ? {} : { creancier }) });
+    if (!entrees.length) return;
+    get().ecrireAuJournal(entrees);
+  }
+  set(ecrireActeur(get(), heros.id, ({ entrepriseDeDepart: _, ...sans }) => sans));
 }

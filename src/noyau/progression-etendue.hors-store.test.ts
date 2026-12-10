@@ -165,7 +165,7 @@ describe('Cartographie à deux (EDOC 8 l.161) : la barre de chaque rangée suit 
   it('progression 1, échec DR −1 puis réussite DR 1 : la 2ᵉ barre annonce 1, la progression appliquée est 1', () => {
     const carto = (id: string): Combatant => combattantDeTest({ id, label: id, kind: 'heros', weapons: [unarmedWeapon()],
       skills: [{ id: 'metier', spec: 'cartographe', characteristic: 'dexterite', advances: 20 }] });
-    banc.setState({ party: [carto('a'), carto('b')],
+    banc.setState({ party: [carto('a'), carto('b')], worldMap: { routes: [{ id: 'r' }] } as never,
       travelPlan: { routeId: 'r', km: 24, etapes: 1, postes: { a: { activityId: 'etablir-cartes' }, b: { activityId: 'etablir-cartes' } }, extendedProgress: 1 } as never });
     const steps = buildStageSteps(banc.getState, banc.setState, 'beau', 'ete', 0);
     const batch = steps.find((s) => s.kind === 'etapePosteEnBande')!;

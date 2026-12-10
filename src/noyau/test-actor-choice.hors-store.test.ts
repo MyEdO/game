@@ -207,8 +207,8 @@ describe('composerLeJet — au cœur 5e', () => {
     const g = candidatsDuTest({ membres: groupe }, { characteristic: 'force' }, { difficulty: 'intermediaire' }, CAT_5E)!;
     const aide = [{ sens: 'avantage', cause: 'regles/soutien/aide' }];
     expect(g.propose).toMatchObject({ id: 'a', sources: aide, support: { count: 2, ids: ['b', 'c'], avantage: aide } });
-    expect(composerLeJet(g.candidats, ['a', 'c'], porteur, CAT_5E)).toMatchObject({ id: 'a', sources: aide, support: { count: 1, bonus: 0, ids: ['c'], avantage: aide } });
-    const seul = composerLeJet(g.candidats, ['a'], porteur, CAT_5E);
+    expect(composerLeJet(g.candidats, ['a', 'c'], porteur)).toMatchObject({ id: 'a', sources: aide, support: { count: 1, bonus: 0, ids: ['c'], avantage: aide } });
+    const seul = composerLeJet(g.candidats, ['a'], porteur);
     expect(seul).toMatchObject({ id: 'a', value: 55 });
     expect('sources' in seul ? seul.sources : undefined).toBeUndefined();
   });
@@ -216,7 +216,7 @@ describe('composerLeJet — au cœur 5e', () => {
   it('au Test étendu, seuls les aidants retenus jettent avec le meneur', () => {
     const g = candidatsDuTest({ membres: groupe, etendu: true }, { characteristic: 'force' }, { difficulty: 'intermediaire' }, CAT_5E)!;
     expect(g.propose.aidants?.map((a) => a.id)).toEqual(['b', 'c']);
-    const jet = composerLeJet(g.candidats, ['a', 'c'], porteur, CAT_5E);
+    const jet = composerLeJet(g.candidats, ['a', 'c'], porteur);
     expect('aidants' in jet && jet.aidants?.map((a) => a.id)).toEqual(['c']);
     expect('support' in jet && jet.support).toBeFalsy();
   });

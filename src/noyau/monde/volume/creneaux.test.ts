@@ -1,56 +1,84 @@
 import { describe, expect, it } from 'vitest';
-import { emptyScene, type Scene } from '../scene';
-import { couronnesDesParcours, cretesDePerimetre, type AreteCouronnee } from './creneaux';
+import { canonEdge, emptyScene, setTileCollapsed, type Scene } from '../scene';
+import { setEdgeWall } from '../../sceneEdit';
+import { displayHeightAt } from './pente';
+import { couronnesDesParcours, cretesDesFacades, type AreteCouronnee } from './creneaux';
 import type { Face } from './types';
 import { wallMatterM } from './montants';
 import { gpToWorld, polyNormal } from './worldTris';
 import { catalogueDeTest, livreDe } from '../../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../../banc.testkit';
+import { scenePlanDefects } from '../../planDefects';
 
 const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
 /** Une apparence à couronne, un terrain à bloc plein, un sol bâti sans bloc et le terrain de l'absence du catalogue. */
 const APPARENCE = CAT['structureAppearance.json'].find((a) => a.parapet)!;
-const crenelure = APPARENCE.id;
 const MUR = CAT['terrains.json'].find((t) => t.solidHeightM !== undefined)!.id;
 const PLANCHER = CAT['terrains.json'].find((t) => t.built && t.walkable && t.solidHeightM === undefined)!.id;
 const VIDE = CAT['terrains.json'].find((t) => t.absence)!.id;
 
 /** Une scène de 4 × 3 cases : sa couche du sol, puis chaque couche de `hautes`, toutes vides hors des cases dites, à
- *  la case `i` le terrain, la hauteur et la crénelure (`crenelure`, sauf `nue`) que leur donne `cases`. */
-function scene(cases: Record<number, { z: number; terrain: string; hauteur: number; nue?: true }[]>, hautes: number[] = []): Scene {
+ *  la case `i` le terrain et la hauteur que leur donne `cases` ; et un corps d'architecture dont une façade de
+ *  l'apparence à couronne (`APPARENCE`) nomme les arêtes `aretes`. */
+function scene(cases: Record<number, { z: number; terrain: string; hauteur: number }[]>, aretes: { x: number; y: number; side: 'N' | 'E' | 'S' | 'O'; z: number }[], hautes: number[] = []): Scene {
   const vide = emptyScene('crete-d-epreuve', 4, 3, CAT);
   const couche = (z: number, base: Scene['layers'][number]) => ({
     ...base,
     z,
     tiles: base.tiles.map((t, i) => cases[i]?.find((c) => c.z === z)?.terrain ?? (z === 0 ? t : VIDE)),
     height: base.tiles.map((_, i) => cases[i]?.find((c) => c.z === z)?.hauteur ?? 0),
-    crenellated: base.tiles.map((_, i) => (cases[i]?.some((c) => c.z === z && !c.nue) ? crenelure : null)),
   });
-  return { ...vide, layers: [couche(0, vide.layers[0]), ...hautes.map((z) => couche(z, vide.layers[0]))] };
+  const facade = { id: 'couronne', z: 0, appearance: APPARENCE.id, edges: aretes.map((a) => ({ ...canonEdge(a.x, a.y, a.side), z: a.z })) };
+  return {
+    ...vide,
+    layers: [couche(0, vide.layers[0]), ...hautes.map((z) => couche(z, vide.layers[0]))],
+    architecture: [{ id: 'ouvrage', storeys: [], facades: [facade], masses: [] }],
+  };
 }
 
-/** Les côtés de la case (x, y) où se dresse une crête, rangés. */
-const cotes = (s: Scene, x: number, y: number) => cretesDePerimetre(s, CAT).filter((c) => c.case.x === x && c.case.y === y).map((c) => `${c.arete.side}@${c.arete.x},${c.arete.y}`).sort();
+/** Les crêtes de `s` : leur case maçonnée, leur arête et le côté de leur maçonnerie, rangées. */
+const cretes = (s: Scene) => cretesDesFacades(s, CAT).map((c) => `${c.arete.side}@${c.arete.x},${c.arete.y}→${c.case.x},${c.case.y},${c.case.z}`).sort();
 
-describe('la crête de périmètre d’une zone crénelée (#6518)', () => {
-  it('file sans crête d’une case de courtine à la suivante, garde la sienne à la tour au-dessus de la courtine, aucune à la courtine contre la tour', () => {
-    const s = scene({ 5: [{ z: 0, terrain: MUR, hauteur: 0 }], 6: [{ z: 0, terrain: MUR, hauteur: 0 }], 7: [{ z: 0, terrain: MUR, hauteur: 4 }] });
-    expect(cotes(s, 1, 1)).toEqual(['N@1,1', 'N@1,2', 'E@0,1'].sort());
-    expect(cotes(s, 2, 1)).toEqual(['N@2,1', 'N@2,2'].sort());
-    expect(cotes(s, 3, 1)).toEqual(['E@2,1', 'E@3,1', 'N@3,1', 'N@3,2'].sort());
+describe('la crête d’une façade couronnée (#6529)', () => {
+  it('se dresse sur chaque arête de la façade dont une case domine l’autre colonne d’un pas, côté maçonnerie, à sa surface', () => {
+    const s = scene({ 5: [{ z: 0, terrain: MUR, hauteur: 0 }] }, [{ x: 1, y: 1, side: 'N', z: 0 }, { x: 1, y: 1, side: 'S', z: 0 }, { x: 1, y: 1, side: 'O', z: 0 }, { x: 1, y: 1, side: 'E', z: 0 }]);
+    expect(cretes(s)).toEqual(['N@1,1→1,1,0', 'N@1,2→1,1,0', 'E@0,1→1,1,0', 'E@1,1→1,1,0'].sort());
+    const [nord] = cretesDesFacades(s, CAT);
+    expect(Math.min(...nord.faces.flatMap((f) => f.poly.map((p) => p.h)))).toBeCloseTo(displayHeightAt(s, 1, 1, 0, CAT), 9);
+    expect(nord.faces.filter((f) => f.material.part === 'parapet').every((f) => f.poly.every((p) => p.y >= 0.5 - 1e-9)), 'le parapet côté case (1,1)').toBe(true);
   });
 
-  it('garde la crête d’un rempart contre la colonne voisine dont la seule surface crénelée le domine de plus d’un pas', () => {
-    const s = scene({ 5: [{ z: 0, terrain: MUR, hauteur: 0 }], 6: [{ z: 1, terrain: PLANCHER, hauteur: 12 }] }, [1]);
-    expect(cotes(s, 1, 1)).toContain('E@1,1');
+  it('n’en dresse aucune entre deux colonnes à moins d’un pas l’une de l’autre, et lit la plus haute surface de la colonne voisine aux étages qui ne dépassent pas la façade', () => {
+    const contre = (hauteur: number) => cretes(scene({ 5: [{ z: 0, terrain: MUR, hauteur: 4 }], 6: [{ z: 0, terrain: MUR, hauteur }] }, [{ x: 1, y: 1, side: 'E', z: 0 }]));
+    expect(contre(8)).toEqual(['E@1,1→2,1,0']);
+    expect(contre(4.5)).toEqual([]);
+    expect(contre(3.5)).toEqual([]);
+    expect(contre(2)).toEqual(['E@1,1→1,1,0']);
+    const etages = scene({ 5: [{ z: 1, terrain: PLANCHER, hauteur: 6 }], 6: [{ z: 1, terrain: PLANCHER, hauteur: 4 }, { z: 2, terrain: PLANCHER, hauteur: 12 }] }, [{ x: 1, y: 1, side: 'E', z: 1 }], [1, 2]);
+    expect(cretes(etages), 'le plancher à 12 m de l’étage 2 n’entre pas dans la colonne voisine').toEqual(['E@1,1→1,1,1']);
   });
 
-  it('n’en dresse aucune contre une masse nue qui monte plus haut, ni contre celle qui s’arrête à moins d’un pas sous elle ; la garde au-dessus d’une masse plus basse', () => {
-    const contre = (hauteur: number) => cotes(scene({ 5: [{ z: 0, terrain: MUR, hauteur: 4 }], 6: [{ z: 0, terrain: MUR, hauteur, nue: true }] }), 1, 1);
-    expect(contre(8)).not.toContain('E@1,1');
-    expect(contre(4.5)).not.toContain('E@1,1');
-    expect(contre(3.5)).not.toContain('E@1,1');
-    expect(contre(2)).toContain('E@1,1');
+  it('n’en dresse aucune sur l’arête d’un mur, qui porte sa propre couronne, ni sur une case effondrée', () => {
+    const haute = scene({ 5: [{ z: 1, terrain: PLANCHER, hauteur: 4 }] }, [{ x: 1, y: 1, side: 'N', z: 1 }, { x: 1, y: 1, side: 'E', z: 1 }], [1]);
+    expect(cretes(haute)).toEqual(['E@1,1→1,1,1', 'N@1,1→1,1,1']);
+    expect(cretes(setEdgeWall(haute, 1, 1, 'N', 1, 'wall'))).toEqual(['E@1,1→1,1,1']);
+    expect(cretes(setTileCollapsed(haute, 1, 1, 1))).toEqual([]);
+  });
+
+  it('en dresse une sur l’arête d’un mur plus bas d’un pas que la maçonnerie, qui n’en habille que le pied', () => {
+    const contre = (hauteur: number) => {
+      const s = setEdgeWall(scene({ 5: [{ z: 0, terrain: MUR, hauteur }] }, [{ x: 1, y: 1, side: 'N', z: 0 }]), 1, 1, 'N', 0, 'wall');
+      return { surface: displayHeightAt(s, 1, 1, 0, CAT), cretes: cretes(s) };
+    };
+    expect(contre(0).cretes, `maçonnerie à ${contre(0).surface} m, mur à sa hauteur`).toEqual([]);
+    expect(contre(4).cretes, `maçonnerie à ${contre(4).surface} m, au-dessus du mur`).toEqual(['N@1,1→1,1,0']);
+  });
+
+  it('signale au plan l’arête couronnée sans crête ni mur d’arête, à sa place', () => {
+    const plat = scene({ 5: [{ z: 0, terrain: MUR, hauteur: 4 }], 6: [{ z: 0, terrain: MUR, hauteur: 4.5 }] }, [{ x: 1, y: 1, side: 'E', z: 0 }, { x: 1, y: 1, side: 'N', z: 0 }]);
+    const defauts = (s: Scene) => scenePlanDefects(s, CAT).filter((d) => d.family === 'couronne-sans-denivele').map((d) => d.at);
+    expect(defauts(plat)).toEqual([{ kind: 'edge', x: 1, y: 1, side: 'E', z: 0 }]);
+    expect(defauts(setEdgeWall(plat, 1, 1, 'E', 0, 'wall'))).toEqual([]);
   });
 });
 
@@ -180,5 +208,26 @@ describe('la couronne d’un parcours (#6528)', () => {
     const parcours = [0, 1, 2].map((x) => arete(x, 1, 'N', 1));
     const etage = { ...arete(1, 1, 'N', 1), baseH: 8 };
     expect(merlons(couronnesDesParcours([...parcours, etage], 3).slice(0, 3).flat())).toEqual(merlons(couronnesDesParcours(parcours, 3).flat()));
+  });
+});
+
+describe('la rencontre de deux couronnes (#6531)', () => {
+  /** Les bornes en y (en cases) des faces `faces`. */
+  const enY = (faces: readonly Face[]) => { const ys = faces.flatMap((f) => f.poly.map((p) => p.y)); return [Math.min(...ys), Math.max(...ys)].map((v) => +v.toFixed(6)); };
+  const mur = wallMatterM(APPARENCE) / MPT;
+  /** Un mur d'arête qui file en x sur la ligne y = 0,5 (les arêtes nord des cases 0 à 2 de la rangée 1), et un mur qui
+   *  le butte en son milieu (l'arête est de la case (1, 1), de y = 0,5 à 1,5), à `baseH` mètres. */
+  const enT = (baseH: number) => couronnesDesParcours([...[0, 1, 2].map((x) => arete(x, 1, 'N', 0)), { ...arete(1, 1, 'E', 0), baseH }], MPT);
+
+  it('arrête le mur qui en butte un autre à sa face, sans recouvrement ; le traverse jusqu’à sa face opposée s’il le couvre', () => {
+    expect(enY(enT(4)[3])[0], 'à la face du mur traversant').toBeCloseTo(0.5 + mur / 2, 6);
+    expect(enY(enT(6)[3])[0], 'plus haut, jusqu’à sa face opposée').toBeCloseTo(0.5 - mur / 2, 6);
+  });
+
+  it('ferme l’angle saillant de deux crêtes de hauteurs différentes : la plus haute se prolonge de l’épaisseur de l’autre, l’autre s’arrête à l’angle', () => {
+    const [nord, est] = couronnesDesParcours([arete(1, 1, 'N', 1), { ...arete(1, 1, 'E', -1), baseH: 6 }], MPT);
+    expect(enY(est)[0], 'la plus haute couvre le coin').toBeCloseTo(0.5 - PARAPET.epaisseurM / MPT, 6);
+    const xs = nord.flatMap((f) => f.poly.map((p) => p.x));
+    expect(Math.max(...xs), 'la plus basse s’arrête à l’angle').toBeCloseTo(1.5, 6);
   });
 });

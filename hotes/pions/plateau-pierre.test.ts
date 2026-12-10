@@ -1,15 +1,17 @@
 // @vitest-environment jsdom
 /**
- * La pierre bâtie du plateau des pions (MyEdO/game#6518) : la projection sert les crêtes crénelées de la scène
- * (`cretesDePerimetre`) et l'appareil des flancs de chaque case, celui de l'apparence de sa crénelure ou celui que
- * nomme son terrain ; le plateau dresse les merlons sur le seul périmètre d'un bloc crénelé, en volumes fermés (MyEdO/game#6528),
+ * La pierre bâtie du plateau des pions (MyEdO/game#6518) : la projection sert les crêtes des façades couronnées de la
+ * scène (`cretesDesFacades`, MyEdO/game#6529) et l'appareil des flancs de chaque case, celui de l'apparence de la crête
+ * qu'elle maçonne ou celui que nomme son terrain ; le plateau dresse les merlons sur les arêtes couronnées d'un bloc, en
+ * volumes fermés (MyEdO/game#6528),
  * couvre ses flancs des assises de sa pierre et son dessus de son dallage, garde la maçonnerie au-dessus d'un passage
  * et assombrit sans transparence ce qui se dresse hors de la zone jouable.
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../../src/data/catalogueDuProcessus';
 import { cleDeLaCase, terrainDeLaScene, type AppareilEnVue, type TerrainEnVue } from '../../src/hote/projection';
-import { capsSolid, emptyScene, type Scene } from '../../src/noyau';
+import { capsSolid, DECK_THICKNESS_M, emptyScene, METRES_PER_LEVEL, type Scene } from '../../src/noyau';
+import { canonEdge } from '../../src/noyau/monde/scene';
 import { dessinerLePlateau } from './plateau';
 import { terrainDeTest } from './plateau.testkit';
 
@@ -20,21 +22,45 @@ const terrainAppareille = () => catalogueDuProcessus()['terrains.json'].find((t)
 /** Le premier terrain à bloc plein du catalogue (`TerrainDef.solidHeightM`). */
 const plein = () => catalogueDuProcessus()['terrains.json'].find((t) => t.solidHeightM !== undefined)!;
 
-/** Une scène de 6 × 5 cases : un bloc de 2 × 2 cases en (1, 1), levé de 4 m, crénelé de `apparence` s'il y en a une ;
- *  une case levée de 4 m en (4, 3), sans crénelure ; le bloc et la case au terrain `terrain` s'il est dit. */
+type Cote = 'N' | 'E' | 'S' | 'O';
+const PAS: Record<Cote, [number, number]> = { N: [0, -1], E: [1, 0], S: [0, 1], O: [-1, 0] };
+type Arete = { x: number; y: number; side: 'N' | 'E'; z: number };
+
+/** Les côtés des cases `cases` qui ne bordent aucune de `voisines`, à l'étage `z`, en arêtes canoniques (`canonEdge`). */
+const pourtour = (cases: readonly [number, number][], z: number, voisines = cases): Arete[] => cases.flatMap(([x, y]) => (Object.keys(PAS) as Cote[])
+  .filter((side) => !voisines.some(([a, b]) => a === x + PAS[side][0] && b === y + PAS[side][1])).map((side) => ({ ...canonEdge(x, y, side), z })));
+
+/** `s` et un corps d'ouvrage dont une façade de l'apparence `apparence` couronne les arêtes `edges`, et dont l'étage z de
+ *  chaque entrée de `etages` a une partie sur chacune de ses cases. */
+const ouvrage = (s: Scene, apparence: string, edges: Arete[], etages: { z: number; cases: [number, number][] }[] = []): Scene => ({
+  ...s,
+  architecture: [{
+    id: 'ouvrage',
+    storeys: etages.map(({ z, cases }) => ({ id: `z${z}`, z, parts: cases.map(([x, y], i) => ({ id: `partie-${i + 1}`, foot: { x, y, w: 1, h: 1 } })), roomZoneIds: [] })),
+    facades: [{ id: 'couronne', z: 0, appearance: apparence, edges }],
+    masses: [],
+  }],
+});
+
+/** Le bloc de 2 × 2 cases de `scene`. */
+const BLOC: [number, number][] = [[1, 1], [2, 1], [1, 2], [2, 2]];
+
+/** Une scène de 6 × 5 cases : un bloc de 2 × 2 cases en (1, 1), levé de 4 m, que couronne sur son périmètre une façade
+ *  de `apparence` s'il y en a une ; une case levée de 4 m en (4, 3), sans couronne ; le bloc et la case au terrain
+ *  `terrain` s'il est dit. */
 function scene(apparence: string | null, terrain?: string): Scene {
   const vide = emptyScene('pierre-d-epreuve', 6, 5);
-  const bloc = [7, 8, 13, 14];
+  const bloc = BLOC.map(([x, y]) => y * 6 + x);
   const seule = 3 * 6 + 4;
-  return {
+  const levee = {
     ...vide,
     layers: vide.layers.map((l) => ({
       ...l,
       tiles: l.tiles.map((t, i) => ((bloc.includes(i) || i === seule) && terrain ? terrain : t)),
       height: l.tiles.map((_, i) => (bloc.includes(i) || i === seule ? 4 : 0)),
-      ...(apparence ? { crenellated: l.tiles.map((_, i) => (bloc.includes(i) ? apparence : null)) } : {}),
     })),
   };
+  return apparence ? ouvrage(levee, apparence, pourtour(BLOC, 0)) : levee;
 }
 
 const dessine = (s: Scene) => {
@@ -43,7 +69,7 @@ const dessine = (s: Scene) => {
   return el;
 };
 
-describe('la crénelure d’un bloc (#6518)', () => {
+describe('la couronne d’un bloc (#6518, #6529)', () => {
   const apparence = crenelable();
   const el = dessine(scene(apparence.id));
   const cotes = (plateau: Element) => [...plateau.querySelectorAll('.crete')].map((g) => `${g.getAttribute('data-cle')}/${g.getAttribute('data-cote')}`).sort();
@@ -52,11 +78,11 @@ describe('la crénelure d’un bloc (#6518)', () => {
     `${cleDeLaCase(1, 2, 0)}/S`, `${cleDeLaCase(1, 2, 0)}/O`, `${cleDeLaCase(2, 2, 0)}/S`, `${cleDeLaCase(2, 2, 0)}/E`,
   ].sort();
 
-  it('dresse une crête sur chaque côté du périmètre du bloc, aucune entre deux de ses cases', () => {
+  it('dresse une crête sur chaque arête couronnée du périmètre du bloc, aucune entre deux de ses cases', () => {
     expect(cotes(el)).toEqual(perimetre);
   });
 
-  it('ne dresse aucune crête entre deux cases d’un bloc plein crénelé, où l’on ne marche pas', () => {
+  it('dresse les mêmes crêtes sur un bloc plein, où l’on ne marche pas', () => {
     expect(cotes(dessine(scene(apparence.id, plein().id)))).toEqual(perimetre);
   });
 
@@ -83,9 +109,10 @@ describe('la crénelure d’un bloc (#6518)', () => {
     expect(cotesCernes(2), 'un appui entier dans sa case, cerné de ses quatre côtés').toEqual([4]);
   });
 
-  it('garde sa crête à la tour qui dépasse la courtine crénelée voisine, n’en dresse aucune de la courtine contre la tour', () => {
-    const base = scene(apparence.id);
-    const vue = terrainDeLaScene({ ...base, layers: base.layers.map((l) => ({ ...l, height: l.height!.map((h, i) => (i === 7 ? 8 : h)) })) });
+  it('dresse sa crête à la tour sur ses façades au-dessus de la courtine voisine, au-dessus de la tour, aucune à la courtine contre la tour', () => {
+    const base = scene(null);
+    const leve = { ...base, layers: base.layers.map((l) => ({ ...l, height: l.height!.map((h, i) => (i === 7 ? 8 : h)) })) };
+    const vue = terrainDeLaScene(ouvrage(leve, apparence.id, [...pourtour(BLOC, 0), ...pourtour([[1, 1]], 0).filter((a) => (a.x === 1 && a.side === 'E') || a.y === 2)]));
     const cotes = (x: number, y: number) => vue.cretes.filter((c) => c.case[0] === x && c.case[1] === y).map((c) => c.cote).sort();
     expect(cotes(1, 1)).toEqual(['E', 'N', 'O', 'S']);
     expect(cotes(2, 1)).toEqual(['E', 'N']);
@@ -98,17 +125,16 @@ describe('la crénelure d’un bloc (#6518)', () => {
     expect(ordre.indexOf(el.querySelector(`.bloc[data-cle="${cle}"]`)!)).toBeLessThan(ordre.indexOf(el.querySelector(`.crete[data-cle="${cle}"]`)!));
   });
 
-  it('assoit la crête d’un bloc plein crénelé sur son dessus, la hauteur de son bloc comprise', () => {
+  it('assoit la crête d’un bloc plein couronné sur son dessus, la hauteur de son bloc comprise', () => {
     const bloc = plein();
-    const base = scene(null, bloc.id);
-    const vue = terrainDeLaScene({ ...base, layers: base.layers.map((l) => ({ ...l, crenellated: l.tiles.map((_, i) => (i === 3 * 6 + 4 ? apparence.id : null)) })) });
+    const vue = terrainDeLaScene(ouvrage(scene(null, bloc.id), apparence.id, pourtour([[4, 3]], 0)));
     const dessus = vue.cases[3 * 6 + 4]!.hauteurM;
     expect(dessus).toBe(4 + bloc.solidHeightM!);
     expect(vue.cretes).toHaveLength(4);
     for (const crete of vue.cretes) expect(Math.min(...crete.faces.flatMap((f) => f.sommets.map(([, , hM]) => hM)))).toBe(dessus);
   });
 
-  it('ne dresse aucun merlon sur un bloc sans crénelure', () => {
+  it('ne dresse aucun merlon sur un bloc sans façade couronnée', () => {
     const nu = dessine(scene(null));
     expect(nu.querySelectorAll('.bloc').length).toBeGreaterThan(0);
     expect(nu.querySelectorAll('.crete, .merlon')).toHaveLength(0);
@@ -116,7 +142,7 @@ describe('la crénelure d’un bloc (#6518)', () => {
 });
 
 describe('l’appareil d’un flanc de pierre (#6518)', () => {
-  it('sert à une case crénelée l’appareil de l’apparence de sa crénelure, à une case nue celui que nomme son terrain, aucun sinon', () => {
+  it('sert à une case l’appareil de l’apparence de la crête qu’elle maçonne, à une case nue celui que nomme son terrain, aucun sinon', () => {
     const apparence = crenelable();
     const terrain = terrainAppareille();
     const vue = terrainDeLaScene(scene(apparence.id, terrain.id));
@@ -150,9 +176,10 @@ describe('l’appareil d’un flanc de pierre (#6518)', () => {
       const joints = motif.querySelector('.joints')!;
       expect(joints.getAttribute('stroke')).toBe(appareil.joint);
       expect(Number(joints.getAttribute('stroke-width'))).toBeCloseTo(appareil.jointW * 100, 3);
-      const assises = new Set([...motif.querySelectorAll('rect:not(.face)')].map((r) => r.getAttribute('y')));
+      expect(motif.querySelector('.ombre')!.getAttribute('opacity'), 'à l’ombre de son axe (#6531)').toBe(motif.getAttribute('data-axe') === 'x' ? '0.28' : '0.56');
+      const assises = new Set([...motif.querySelectorAll('rect:not(.face):not(.ombre)')].map((r) => r.getAttribute('y')));
       expect(assises.size).toBe(Number(motif.getAttribute('height')) / (appareil.hM * 100));
-      for (const bloc of motif.querySelectorAll('rect:not(.face)')) expect(Number(bloc.getAttribute('height'))).toBeCloseTo(appareil.hM * 100, 3);
+      for (const bloc of motif.querySelectorAll('rect:not(.face):not(.ombre)')) expect(Number(bloc.getAttribute('height'))).toBeCloseTo(appareil.hM * 100, 3);
     }
   });
 
@@ -186,38 +213,54 @@ describe('l’appareil d’un flanc de pierre (#6518)', () => {
 describe('un passage sous un rempart (#6518)', () => {
   const apparence = crenelable();
   const bloc = plein();
-  /** Une scène de 6 × 3 cases : deux blocs pleins crénelés en (0, 1) et (`large` + 1, 1), et entre eux un passage au sol que
-   *  coiffe à la couche 1 un sol à leur dessus, crénelé ; sans les blocs si `tablier`. */
+  const SOCLE = 2;
+  const SOMMET = bloc.solidHeightM! + SOCLE;
+  /** Une scène de 6 × 3 cases : deux blocs pleins en (0, 1) et (`large` + 1, 1), haussés d'un socle de `SOCLE` mètres, leur
+   *  dessus (`SOMMET`) plus haut qu'un étage, et entre eux un passage au sol que coiffe à la couche 1 un sol à leur
+   *  dessus ; les blocs à l'étage 0 et la couche 1 du passage à l'étage 1 d'un corps d'ouvrage dont la façade couronne
+   *  le périmètre ; sans les blocs ni le corps si `tablier`. */
   function porterie(large: number, tablier = false): Scene {
     const vide = emptyScene('porterie-d-epreuve', 6, 3);
     const absent = catalogueDuProcessus()['terrains.json'].find((t) => t.absence)!.id;
     const [gauche, droite] = [6, 6 + large + 1];
     const passage = Array.from({ length: large }, (_, k) => 7 + k);
     const sol = vide.layers[0];
-    return {
+    const s: Scene = {
       ...vide,
       layers: [
-        { ...sol, tiles: sol.tiles.map((t, i) => (!tablier && (i === gauche || i === droite) ? bloc.id : t)), crenellated: sol.tiles.map((_, i) => (!tablier && (i === gauche || i === droite) ? apparence.id : null)) },
-        { z: 1, tiles: sol.tiles.map((t, i) => (passage.includes(i) ? t : absent)), height: sol.tiles.map((_, i) => (passage.includes(i) ? bloc.solidHeightM! : 0)), crenellated: sol.tiles.map((_, i) => (passage.includes(i) ? apparence.id : null)) },
+        { ...sol, tiles: sol.tiles.map((t, i) => (!tablier && (i === gauche || i === droite) ? bloc.id : t)), height: sol.tiles.map((_, i) => (!tablier && (i === gauche || i === droite) ? SOCLE : 0)) },
+        { z: 1, tiles: sol.tiles.map((t, i) => (passage.includes(i) ? t : absent)), height: sol.tiles.map((_, i) => (passage.includes(i) ? SOMMET : 0)) },
       ],
     };
+    if (tablier) return s;
+    const blocs: [number, number][] = [[0, 1], [large + 1, 1]];
+    const dessus: [number, number][] = passage.map((i) => [i % 6, 1]);
+    const bande = [...blocs, ...dessus];
+    return ouvrage(s, apparence.id, [...pourtour(blocs, 0, bande), ...pourtour(dessus, 1, bande)], [{ z: 0, cases: blocs }, { z: 1, cases: dessus }]);
   }
   const dessine = (s: Scene) => { const el = document.createElement('div'); el.innerHTML = dessinerLePlateau(terrainDeLaScene(s)).svg; return el; };
 
-  it('sert la case qui coiffe le passage avec le sol dessous, sa maçonnerie descendue à un pan d’arête du sol', () => {
+  it('sert la case qui coiffe le passage avec le sol dessous, sa maçonnerie descendue à un étage du sol, la hauteur d’un cavalier (#6529)', () => {
     const vue = terrainDeLaScene(porterie(1));
     const coiffe = vue.cases[7]!;
-    expect([coiffe.z, coiffe.hauteurM, coiffe.piedM]).toEqual([1, bloc.solidHeightM, vue.metresParCase]);
+    expect([coiffe.z, coiffe.hauteurM, coiffe.piedM]).toEqual([1, SOMMET, METRES_PER_LEVEL]);
     expect([coiffe.sous!.z, coiffe.sous!.hauteurM, coiffe.sous!.sous]).toEqual([0, 0, null]);
     expect(vue.cases[6]!.sous).toBeNull();
+  });
+
+  it('descend la maçonnerie à la hauteur libre du type de bâtiment du corps qui voûte, quand il en déclare une (#6532)', () => {
+    const type = catalogueDuProcessus()['buildings.json'].find((b) => b.hauteurLibreM !== undefined)!;
+    const s = porterie(1);
+    const typee: Scene = { ...s, architecture: s.architecture!.map((corps) => ({ ...corps, style: { id: type.id } })) };
+    expect(terrainDeLaScene(typee).cases[7]!.piedM).toBe(type.hauteurLibreM);
   });
 
   it('tient pour voûte un passage large que ses deux blocs encadrent, pour tablier celui que rien ne porte', () => {
     const large = porterie(3);
     expect([7, 8, 9].map((i) => capsSolid(large, i % 6, 1, 1))).toEqual([true, true, true]);
-    expect(terrainDeLaScene(large).cases[8]!.piedM).toBe(2);
+    expect(terrainDeLaScene(large).cases[8]!.piedM).toBe(METRES_PER_LEVEL);
     const vue = terrainDeLaScene(porterie(3, true));
-    expect(vue.cases[8]!.piedM).toBeCloseTo(bloc.solidHeightM! - 0.3, 6);
+    expect(vue.cases[8]!.piedM).toBeCloseTo(SOMMET - DECK_THICKNESS_M, 6);
     expect(vue.cases[8]!.sous!.z).toBe(0);
   });
 
@@ -232,7 +275,7 @@ describe('un passage sous un rempart (#6518)', () => {
     const bloc1 = el.querySelector(`.bloc[data-cle="${dessus}"]`)!;
     expect(bloc1.querySelectorAll('.linteau')).toHaveLength(1);
     const ys = [...bloc1.querySelector('.appareille')!.getAttribute('d')!.matchAll(/,(-?[\d.]+)/g)].map((m) => Number(m[1]));
-    expect(Math.max(...ys) - Math.min(...ys) - 16, 'du linteau, à deux mètres, au sommet').toBeCloseTo((bloc.solidHeightM! - 2) * 20, 3);
+    expect(Math.max(...ys) - Math.min(...ys) - 16, 'du linteau, à un étage, au sommet').toBeCloseTo((SOMMET - METRES_PER_LEVEL) * 20, 3);
     expect(el.querySelectorAll(`.bloc[data-cle="${cleDeLaCase(0, 1, 0)}"] .linteau`)).toHaveLength(0);
     expect([...el.querySelectorAll(`.crete[data-cle="${dessus}"]`)].map((c) => c.getAttribute('data-cote')).sort()).toEqual(['N', 'S']);
     expect([...el.querySelectorAll(`.crete[data-cle="${cleDeLaCase(0, 1, 0)}"]`)].map((c) => c.getAttribute('data-cote')).sort(), 'le chemin de ronde file du rempart sur le passage').toEqual(['N', 'O', 'S']);

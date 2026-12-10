@@ -8,7 +8,7 @@
  * niveau 1 au lieu du groupe (lot B2) ; la vacance des structures que le ravitaillement ne soutient plus, le commerce
  * extérieur qu'ouvre un port en fonction, les imports et exports du port de colonie, et le mécène (lot C-a) ; le
  * Marchandage de ces imports et exports (lot C-b).
- * Lustria 86 l.30, l.36-40, l.74, l.94, l.98 ; Lustria 88 l.15-19, l.39-41
+ * Lustria 86 l.30, l.36-40, l.74, l.94, l.98 ; Lustria 88 l.15-19, l.39-41 ; LDB 23 l.209
  *
  * Marchandise, sortes, croissance, règle, maladie, Activités et coque DÉCLARÉES par la suite.
  */
@@ -24,7 +24,7 @@ import { fretDuLieu } from './etatsDesLieux';
 import { refusDOpDuMonde } from './opsDuMonde';
 import { runFlow } from './combatEffects';
 import { avanceEtapeCascade } from './cascade.testkit';
-import { confirmerLeTestDuFlow } from './interlude.testkit';
+import { clore, confirmerLeTestDuFlow } from './interlude.testkit';
 import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { pratiquer, tirerSansEffet } from './interlude.testkit';
@@ -142,7 +142,7 @@ const ABATTAGE: Flow = {
   kind: 'sequence', etapes: [
     fret(10),
     { kind: 'choix', invite: 'Double quart', oui: { kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'accessible' }, reussite: fret(10), echec: { kind: 'sequence', etapes: [
-      { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'condition', id: { id: 'extenue' } }] } },
+      { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'condition', id: { id: 'extenue' }, pourLaProchaineAventure: 'pendant' }] } },
       { kind: 'si', condition: { kind: 'all', of: [{ kind: 'slThreshold', op: '<=', value: -4 }, { kind: 'regle', regle: { id: idDeFixtureSousCatalogue('regleOptionnelle', REGLE, undefined, DES_IDS) }, valeur: true }] },
         alors: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'exposeDisease', disease: { id: idDeFixtureSousCatalogue('maladie', MALADIE, undefined, DES_IDS) } }] } } },
     ] } } },
@@ -254,9 +254,15 @@ describe('le prérequis d’un Capitole (Lustria 86 l.94, l.98)', () => {
 
 describe('une Activité de déforestation (Lustria 88 l.15-19)', () => {
   const repondre = (banc: Banc, cle: 'oui' | 'non') => avanceEtapeCascade(banc.getState, undefined, () => cle);
-  /** Le banc après l'abattage : double quart et équipe répondus, leurs Tests tombés à `quart` et `equipe` (DR). */
-  function abattre(choix: { quart?: number; equipe?: number }, regle = false): Banc {
+  /** Le banc après l'abattage : double quart et équipe répondus, leurs Tests tombés à `quart` et `equipe` (DR), joué
+   *  pendant un interlude ouvert sous `interlude`. */
+  function abattre(choix: { quart?: number; equipe?: number }, regle = false, interlude = false): Banc {
     const banc = monter({ regle });
+    if (interlude) {
+      banc.setState({ screen: 'interlude' });
+      banc.actions.ouvrirLInterlude(1);
+      tirerSansEffet(banc.getState);
+    }
     jouer(banc, ABATTAGE);
     repondre(banc, choix.quart === undefined ? 'non' : 'oui');
     if (choix.quart !== undefined) confirmerLeTestDuFlow(banc, choix.quart >= 0, choix.quart);
@@ -272,10 +278,13 @@ describe('une Activité de déforestation (Lustria 88 l.15-19)', () => {
     expect(boisIci(abattre({}))).toBe(10);
   });
 
-  it('double quart réussi : +10 ; échoué : rien de plus et l’État Exténué', () => {
-    const reussi = abattre({ quart: 1 });
-    const echoue = abattre({ quart: -1 });
-    expect([boisIci(reussi), extenue(reussi), boisIci(echoue), extenue(echoue)]).toEqual([20, false, 10, true]);
+  it('double quart réussi : +10 ; échoué : rien de plus et l’État Exténué à la prochaine aventure', () => {
+    const reussi = abattre({ quart: 1 }, false, true);
+    const echoue = abattre({ quart: -1 }, false, true);
+    const pendant = [boisIci(reussi), extenue(reussi), boisIci(echoue), extenue(echoue)];
+    clore(reussi);
+    clore(echoue);
+    expect([...pendant, extenue(reussi), extenue(echoue)]).toEqual([20, false, 10, false, false, true]);
   });
 
   it('équipe de bûcherons : +20 sur une réussite, +10 sur un échec', () => {

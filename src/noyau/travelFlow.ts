@@ -7,9 +7,9 @@
  *  - 6 h de voyage par jour sans Test ; au-delà (marche forcée), Test de Résistance ou Exténué,
  *    +1 si Encombré (LDB 51 l.195) — à pied seulement (les passagers d'un transport ne marchent pas) ;
  *  - fatigue d'Encombrement par journée de voyage (LDB 61 l.46-48, `travelFatigue`) — à pied ;
- *  - péripéties (LDB 51 l.208, table l.210-221) : dé quotidien (`tirageQuotidien` de `peripeties.json`), événement sur `perilDie` (défaut 8, paramétrable, 0 = off)
- *    → tirage sur la table VERBATIM (`data/peripeties.ts`) ; en PLUS, péripéties d'AUTEUR par route
- *    (probabilité par jour + Effects d'éditeur).
+ *  - rencontres du jour (LDB 51 l.208 ; CRB 076 l.183) : le dé de cadence du Cœur, rencontre sur `perilDie` (défaut 8,
+ *    paramétrable, 0 = off), tirée sur les tables du jour du Cœur à son lieu (`rencontresDeVoyage.ts`) ; en PLUS,
+ *    péripéties d'AUTEUR par route (probabilité par jour + Effects d'éditeur).
  *
  * Chaque nuit en route : HALTE — le repos s'ouvre (campement, ou auberge de relais si la route en a —
  * `MapRoute.inns`) et le voyage se SUSPEND ; la sortie du bilan reprend la route au matin
@@ -67,20 +67,18 @@ import { bonus } from '../engine/characteristics';
 import { rollVehicleProblem, mountIncidentEffects, vehicleProblemDie } from '../engine/travelTables';
 import { applyOps } from '../engine/ops';
 import { ouvrirChute, jouerFlowEntier, applyEffectsLoot } from './combatEffects';
-import { applyHealWounds } from '../engine/healing';
 import { declareDisease } from '../engine/disease';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { rollTest, seuilsDesPaliers, testDetail, type TestResult } from '../engine/tests';
 import { peutTenter, supportSplit, type TestDesigne } from '../engine/skills';
-import { addCondition, removeCondition, stacks } from '../engine/conditions';
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { formatMoney, type Money } from '../engine/money';
 import { condCtx, payFromGroup, refusDuMontant } from './bourseFlow';
 import { refusEnCombat, refuseSi } from './verrousDeFiche';
 import { rollDice } from '../engine/dice';
-import { deDeLaTableTiree, facesDuDe, tableOuverte, type BandeOuverte, type PorteurDeDe } from '../engine/tables';
+import { tableOuverte, type BandeOuverte } from '../engine/tables';
 import { isTravelDaylight, dawnMinute, minutesUntilNext, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { currentSeason, weatherDie, weatherFromRoll, weatherCondition, weatherRef, type Season, type Weather } from '../engine/travelStages';
 import { stageAssignmentFromRoles, type StagePosting } from '../engine/activities';
@@ -89,8 +87,9 @@ import {
   suffixeDEtape, type StageContext,
 } from './travelPostes';
 import { rangerLesEvenements } from './evenementDuJour';
-import { jouerLaJournee, type TableStepDef, type TableStepRow } from './cascade';
+import { jouerLaJournee, pushStep, purposeDeLaCascadeEnCours, type TableStepDef, type TableStepRow } from './cascade';
 import { rollSansPilote, monoStep, displayStep, surfaceOf, tableStep, pousseSi, testeurDOffice } from './rollSeam';
+import { deDeRencontreDuJour } from './rencontresDeVoyage';
 import { t } from '../i18n';
 import { effectifDeLaCompagnie, membresDebout, positionDuGroupe } from './compagnies';
 import { WORLD_STEP_OWNER, type CascadeStep, type PendingCascade } from './pendings';
@@ -961,36 +960,23 @@ function meteoQuiTient(plan: TravelPlan): Pick<TravelRecapDay, 'weather'> {
  * Construit les ÉTAPES influençables du JOUR terrestre (cascade `purpose:'travelDay'`) — la MISE EN
  * SCÈNE des jets du jour, dans l'ORDRE de résolution RAW (l.10) : les Étapes EDOC que le jour ouvre ou clôt
  * (`etapesDuJour`, jusqu'à `kmFin`, les km parcourus au soir ; `undefined` quand la chaîne de Conduite d'attelage les
- * ouvrira, `finalizeForcedPace`) ; enfin les PÉRIPÉTIES (LDB 51 l.208) — un pas `perilATerre` qui, à sa validation, tire les
- * péripéties d'auteur (d100) puis la table d10 et INSÈRE le jet influençable (Survie/Perception) quand
- * la péripétie en demande un. Le build ne consomme pas d'aléa (les jets vivent dans les étapes / appliers). Renvoie `[]`
- * s'il n'y a AUCUN jet (aucune Étape ni péripétie testable) : l'appelant finalise alors directement.
+ * ouvrira, `finalizeForcedPace`) ; puis les péripéties d'auteur et le dé de la rencontre du jour (`deDeRencontreDuJour`).
+ * LDB 51 l.208 ; CRB 076 l.183. Le build ne consomme pas d'aléa (les jets vivent dans les étapes / appliers). Renvoie `[]`
+ * s'il n'y a AUCUN jet : l'appelant finalise alors directement.
  */
 function buildTravelDayCascade(
   get: Get, set: Set, route: MapRoute, marchHeroes: string[],
   dest: { toLabel: string; destLabel: string }, kmFin: number | undefined, contagion: readonly BuiltCascadeStep[] = [],
 ): CascadeStep[] {
-  const { catalogue } = get();
   const steps: BuiltCascadeStep[] = [];
 
   if (kmFin !== undefined) steps.push(...etapesDuJour(get, kmFin));
   steps.push(...contagion);
 
-  // PÉRIPÉTIES du jour (LDB 51 l.208) : les péripéties d'AUTEUR (une étape de MONDE par péril), puis
-  // le dé de SEUIL (`peripetieSeuilDie`) — un dé de MONDE à table, sur le patron de la météo : le siège
-  // qui possède l'environnement le POSE (« Dés fixés ») ou le voit passer. Sa rangée dit « aucune
-  // péripétie » ou insère le dé de la table des péripéties (`perilATerreTable`). Ordre des dés : d100
-  // d'auteur ×N, dé de seuil, dé de table.
+  // Les péripéties d'AUTEUR (une étape de MONDE par péril), puis le dé de la rencontre du jour (`deDeRencontreDuJour`) :
+  // un dé de MONDE à table, que le siège qui possède l'environnement POSE ou voit passer. LDB 51 l.208 ; CRB 076 l.183
   steps.push(...buildAuthorPerilSteps(route, dest.destLabel, LAND_PERIL_INTERRUPT, get().scene?.id));
-  const perilDie = route.perilDie ?? get().worldMap?.params?.perilDie ?? TRAVEL_DEFAULTS.perilDie;
-  if (estFaceDeSeuil(perilDie, catalogue)) {
-    pousseSi(steps, tableStep({
-      id: 'route-peripetie', kind: 'perilATerre', worldOwner: true, icon: 'interface/attention', label: t('step.perilATerre'),
-      table: { tableId: perilThresholdTableId(perilDie) },
-      stake: stakeRef('voyage', 'route-peripetie', { values: { seuil: perilDie } }, catalogue),
-      meta: { destLabel: dest.destLabel, seuil: perilDie },
-    }));
-  }
+  pousseSi(steps, deDeRencontreDuJour(get, route, 'route-peripetie'));
 
   // Contexte du jour relu par la clôture (arrivée/halte, recalculée depuis `plan.kmDone` — posé avant
   // le build sur le chemin synchrone, ou par la chaîne `rythmeForceATerre` sur le chemin différé).
@@ -1100,64 +1086,6 @@ export function continueTravelDayAfterCascade(get: Get, set: Set, done?: Pending
   return true;
 }
 
-// ── PÉRIPÉTIES du jour terrestre (cascade `travelDay`, LDB 51 l.208-221) : deux dés de MONDE à table.
-//    Le dé de SEUIL (`perilATerre`) insère le dé de la TABLE (`perilATerreTable`), dont l'applier résout
-//    les kinds sans jet joueur et INSÈRE le jet influençable (Survie « éreintant » / Perception
-//    « attaque ») quand la péripétie en demande un.
-
-/** LDB 51 l.208-221 */
-const peripetiesDe = (cat: Catalogue) => {
-  const document: PorteurDeDe & { readonly tirageQuotidien: PorteurDeDe; readonly entries: EntreeDuDataset<'peripeties'>[] } = cat['peripeties.json'];
-  return garanti(document, 'peripeties.json', 'document des péripéties de voyage');
-};
-
-const estFaceDeSeuil = (face: number, cat: Catalogue): boolean =>
-  Number.isInteger(face) && face >= 1 && face <= facesDuDe(deDeLaTableTiree(peripetiesDe(cat).tirageQuotidien));
-const perilThresholdTableId = (face: number) => `land-peril-seuil-${face}`;
-
-/** Les rangées du dé de seuil à `faces` faces pour la face `face` : celle qui fait survenir l'événement, et les autres. */
-function perilThresholdRows(face: number, faces: number): TableStepRow[] {
-  return [
-    ...(face > 1 ? [{ id: 'aucune-avant', min: 1, max: face - 1, label: t('tf.sansPeril') }] : []),
-    { id: 'peripetie', min: face, max: face, label: t('tf.evenementDePeril') },
-    ...(face < faces ? [{ id: 'aucune-apres', min: face + 1, max: faces, label: t('tf.sansPeril') }] : []),
-  ];
-}
-
-/** Les tables du dé de seuil, une par face — FAMILLE dérivée de `peripeties` (son `tirageQuotidien`). */
-const tablesDeSeuil = memoParIdentite((cat: Catalogue) => {
-  if (!cat['peripeties.json']) return new Map<string, TableStepDef>();
-  const die = deDeLaTableTiree(peripetiesDe(cat).tirageQuotidien);
-  const faces = facesDuDe(die);
-  return new Map<string, TableStepDef>(Array.from({ length: faces }, (_, i) => i + 1).map((face) => [perilThresholdTableId(face), {
-    label: t('step.perilATerre'),
-    die,
-    rows: perilThresholdRows(face, faces),
-    lines: (roll: number) => [roll === face ? t('tf.evenementDePeril') : t('tf.sansPeril')],
-  }]));
-});
-
-const PERIL_TABLE_ID = 'route-peripetie-table';
-
-/** La table des péripéties — FAMILLE dérivée de `peripeties` (éditable au Codex) : une rangée par
- *  entrée, son `roll` pour fourchette, son id pour clé. */
-const tableDesPeripeties = memoParIdentite((cat: Catalogue) => {
-  const tables = new Map<string, TableStepDef>();
-  if (!cat['peripeties.json']) return tables;
-  const doc = peripetiesDe(cat);
-  tables.set(PERIL_TABLE_ID, {
-    label: t('step.perilATerreTable'),
-    die: deDeLaTableTiree(doc),
-    rows: doc.entries.map((p) => ({ id: p.id, min: p.roll, max: p.roll, label: p.label })),
-    lines: (roll) => {
-      const p = doc.entries.find((x) => x.roll === roll);
-      return p ? [t('tf.tableDePeril', { label: p.label, text: p.desc })] : [];
-    },
-    entryCategory: 'peripeties',
-  });
-  return tables;
-});
-
 /** Pose l'INTERRUPTION du jour sur le contexte terrestre (relue par `continueTravelDayAfterCascade`). */
 function markLandInterrupt(get: Get, set: Set, then: TravelThen, destLabel: string): EntreeDuJournal[] {
   const plan = get().travelPlan;
@@ -1170,12 +1098,12 @@ function markLandInterrupt(get: Get, set: Set, then: TravelThen, destLabel: stri
   return [ligneDeTexte(t('tf.voyageInterrompu', { to: destLabel }))];
 }
 
-/** Le groupe tombe dans l'embuscade de la route `route` : l'interruption du jour (`markLandInterrupt`), dont la garde du
- *  groupe relève la surprise ; une route sans embuscade configurée le dit. LDB 51 l.221 ; EDOC 08 l.227 */
-export function tomberDansLEmbuscade(get: Get, set: Set, route: MapRoute, destLabel: string): EntreeDuJournal[] {
+/** Le groupe tombe dans l'embuscade de la route `route`, `surpris` ou non : l'interruption du jour (`markLandInterrupt`),
+ *  dont la garde du groupe relève la surprise ; une route sans embuscade configurée le dit. LDB 51 l.221 ; EDOC 08 l.227 */
+export function tomberDansLEmbuscade(get: Get, set: Set, route: MapRoute, destLabel: string, surpris: boolean): EntreeDuJournal[] {
   const ambush = route.ambush;
   if (!ambush?.scene.id || !ambush.encounter) return [ligneDeTexte(t('tf.sansEmbuscade'))];
-  return markLandInterrupt(get, set, { kind: 'ambush', scene: ambush.scene.id, entry: ambush.entry, encounter: ambush.encounter, noSurprise: false }, destLabel);
+  return markLandInterrupt(get, set, { kind: 'ambush', scene: ambush.scene.id, entry: ambush.entry, encounter: ambush.encounter, noSurprise: !surpris }, destLabel);
 }
 
 /**
@@ -1491,23 +1419,12 @@ function travelArrivalCare(get: Get, set: Set): EntreeDuJournal[] {
   return lines;
 }
 
-/** LDB 51 l.215 */
-function applyEreintant(get: Get, set: Set, avant: EntreeDuJournal[] = []) {
-  const party = get().party;
-  const lines: EntreeDuJournal[] = [];
-  for (const h of party) {
-    if (h.dead) continue;
-    addCondition(h, 'extenue', 1, undefined, undefined, undefined, undefined, undefined, undefined, undefined, get().catalogue);
-    lines.push(ligneDeTexte(t('tf.detourEpuise', { name: nomDe(h) })));
-  }
-  set({ party: [...party] });
-  const insert = avancerLeTrajetTerrestre(get, set, MINUTES_PER_DAY);
-  // Le jour de retard NE roule PAS l'entretien en eager (sinon Faim avant le repas de la halte) :
-  // ce franchissement supplémentaire est décompté dans la cascade de nuit (`buildNightCascade`), qui
-  // couvre tous les jours écoulés depuis `lastUpkeepDay` — donc ce détour aussi (non nourri : pas de repas ce jour-là).
-  lines.push(ligneDeTexte(t('tf.jourDeDetour')));
-  log(get, set, lines);
-  return { applique: [...avant, ...lines], insert };
+/** Le trajet terrestre en cours prend un jour de retard : un jour de route de plus à l'horloge, dont les Tests
+ *  d'Exposition et de contagion s'ouvrent dans la séquence en cours ; l'entretien du jour se décompte à la nuit
+ *  (`buildNightCascade`, depuis `lastUpkeepDay`). LDB 51 l.215 */
+export function prendreUnJourDeRetard(get: Get, set: Set): EntreeDuJournal[] {
+  for (const st of avancerLeTrajetTerrestre(get, set, MINUTES_PER_DAY)) pushStep(set, st, purposeDeLaCascadeEnCours);
+  return [ligneDeTexte(t('tf.jourDeDetour'))];
 }
 
 /** Pourquoi la carte du monde ne s'ouvre pas : en combat, sans carte, ou le groupe ni à un lieu ni en route ; `null`
@@ -1559,8 +1476,7 @@ export function sortiesDuVoyage(get: Get, set: Set) {
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
-  STAGE_WEATHER_KIND, ETAPE_FIN_KIND, 'perilATerre', 'perilATerreTable', 'perilATerreSurvie', 'perilATerrePerception',
-  'rythmeForceATerre', 'rythmeForceATerreControle',
+  STAGE_WEATHER_KIND, ETAPE_FIN_KIND, 'rythmeForceATerre', 'rythmeForceATerreControle',
 ] as const;
 /** Les interruptions de péril que ce module déclare (table `interruptionsDePeril`). */
 export const INTERRUPTIONS_DE_PERIL = [LAND_PERIL_INTERRUPT] as const;
@@ -1604,91 +1520,6 @@ export const TABLES = {
         ...(dispenseParLePleinAir(stage) ? [] : buildExposureSteps(get(), stage)),
         ...(etapeSuivanteAtteinte(plan, stage.index, kmFin) ? etapeDeMeteo(get, stage.index + 1, kmFin) : []),
       ] };
-    },
-    perilATerre: (get, _set, step) => {
-      const tiree = step.table?.result;
-      if (!tiree) return {};
-      if (tiree.roll !== step.meta?.seuil) return { applique: tiree.lines.map((x) => ligneDeTexte(x)) };
-      const table = tableStep({
-        id: 'route-peripetie-table', kind: 'perilATerreTable', worldOwner: true, icon: 'interface/attention', label: t('step.perilATerreTable'),
-        table: { tableId: PERIL_TABLE_ID },
-        stake: stakeRef('voyage', 'route-peripetie-table', undefined, get().catalogue),
-        meta: { destLabel: String(step.meta?.destLabel ?? '') },
-      });
-      return { applique: tiree.lines.map((x) => ligneDeTexte(x)), insert: table ? [table] : [] };
-    },
-    perilATerreTable: (get, set, step) => {
-      const tiree = step.table?.result;
-      const route = get().worldMap?.routes.find((r) => r.id === get().travelPlan?.routeId);
-      const entry = tiree && entreeDe('peripeties', tiree.id, get().catalogue);
-      if (!route || !tiree || !entry) return {};
-      const destLabel = String(step.meta?.destLabel ?? '');
-      const j: EntreeDuJournal[] = tiree.lines.map((l) => ligneDeTexte(l));
-      const party = get().party;
-      if (entry.kind === 'reposant') {
-        for (const h of party) {
-          if (h.dead) continue;
-          if (h.wounds.current < h.wounds.max) {
-            applyHealWounds(h, h.wounds.max - h.wounds.current, j, { wake: false }, get().catalogue);
-          }
-          const n = stacks(h, 'extenue');
-          if (n > 0) {
-            const sortie: Applique = [ligneDeTexte(t('tf.plusExtenue', { name: nomDe(h) }))];
-            removeCondition(h, 'extenue', n, sortie, get().catalogue);
-            j.push(...sortie);
-          }
-        }
-        set({ party: [...party] });
-      } else if (entry.kind === 'ereintant') {
-        // Survie en extérieur Accessible (+20) INFLUENÇABLE → étape-jet insérée (échec = retard + Exténué).
-        const st = monoStep({
-          id: 'peril-survie', kind: 'perilATerreSurvie', icon: 'voyage/boussole', label: t('step.perilATerreSurvie'), difficulty: 'accessible',
-          stake: stakeRef('voyage', 'route-peripetie-survie', undefined, get().catalogue),
-          groupe: { membres: party }, test: { skill: { id: 'survie-en-exterieur' } },
-        }, get().catalogue);
-        if (st) return { applique: j, insert: [st] };
-        return applyEreintant(get, set, j); // personne pour tester : retard direct
-      } else if (entry.kind === 'attaque') {
-        // Perception Accessible (+20) INFLUENÇABLE → étape-jet insérée ; son applier pose l'embuscade
-        // différée (le `noSurprise` suit le jet). Sans tester (aucun héros vivant) : interruption directe.
-        const configured = !!(route.ambush?.scene.id && route.ambush.encounter);
-        const st = monoStep({
-          id: 'peril-perception', kind: 'perilATerrePerception', icon: 'interface/oeil', label: t('step.perilATerrePerception'), difficulty: 'accessible',
-          stake: stakeRef('voyage', 'route-peripetie-perception', undefined, get().catalogue),
-          groupe: { membres: party }, test: { skill: { id: 'perception' } },
-          meta: { destLabel, configured, ambushScene: route.ambush?.scene.id ?? '', ambushEntry: route.ambush?.entry ?? '', ambushEnc: route.ambush?.encounter ?? '' },
-        }, get().catalogue);
-        if (st) return { applique: j, insert: [st] };
-        j.push(...tomberDansLEmbuscade(get, set, route, destLabel));
-      }
-      // narratif (default) : le texte au journal suffit.
-      return { applique: j };
-    },
-    /** « Voyage éreintant » (LDB 51 l.215) : Survie en extérieur (+20) INFLUENÇABLE ; échec → +1 jour de retard et
-     *  +1 Exténué chacun (`applyEreintant`). */
-    perilATerreSurvie: (get, set, step, hero) => {
-      if (!step.result) return;
-      // Le jet est DÉJÀ affiché par la rangée de l'étape — pas de re-print (#295 Lot 5) ;
-      // succès sans effet (rien à ajouter) → aucune conséquence, l'échec parle par son effet (`applyEreintant`).
-      if (step.result.success) return { applique: [ligneDeTexte(t('tf.survieReussie', { who: nomDe(garanti(hero, step.actorId, 'survivant du péril')) }))] };
-      return applyEreintant(get, set);
-    },
-    /** « Attaqués ! » (LDB 51 l.221) : Perception (+20) INFLUENÇABLE ; réussie → le groupe les voit venir (sans
-     *  surprise) ; l'embuscade configurée est DIFFÉRÉE derrière le récit (le `noSurprise` suit le jet). */
-    perilATerrePerception: (get, set, step, hero) => {
-      if (!step.result) return;
-      const configured = !!step.meta?.configured;
-      const destLabel = String(step.meta?.destLabel ?? '');
-      // Le jet est DÉJÀ affiché par la rangée de l'étape — pas de re-print (#295 Lot 5) ;
-      // échec sans embuscade configurée (rien à ajouter) → aucune conséquence.
-      const j: EntreeDuJournal[] = step.result.success
-        ? [ligneDeTexte(t('tf.perceptionReussie', { who: nomDe(garanti(hero, step.actorId, 'guetteur du péril')) }))]
-        : configured ? [ligneDeTexte(t('tf.perceptionDEmbuscade', { who: nomDe(garanti(hero, step.actorId, 'guetteur du péril')) }))] : [];
-      if (configured) j.push(...markLandInterrupt(get, set, {
-        kind: 'ambush', scene: String(step.meta?.ambushScene ?? ''), entry: String(step.meta?.ambushEntry ?? '') || undefined,
-        encounter: String(step.meta?.ambushEnc ?? ''), noSurprise: step.result.success,
-      }, destLabel));
-      return { applique: j };
     },
     /** ÉTAPE-JET de Conduite d'attelage au km (#270) : succès → chaîne le km SUIVANT (`insert`, tant que le
      *  budget du jour reste) ; échec → les bêtes repassent au pas (résistance des bêtes de l'attelage, sans
@@ -1785,11 +1616,7 @@ export const TABLES = {
       return finalizeForcedPace(get, set, { km: finalKm, hours: finalHours, ...outcome }, j);
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
-  famillesTirables: [
-    tablesDeMeteo,
-    tablesDeSeuil,
-    tableDesPeripeties,
-  ],
+  famillesTirables: [tablesDeMeteo],
   interruptionsDePeril: {
     // PROTOCOLE DE REPRISE TERRESTRE : les effets d'un péril interrompant ne s'appliquent PAS tout de
     // suite — ils sont DIFFÉRÉS dans `travelPlan.land.interrupt` (`TravelThen`), que la fin de journée

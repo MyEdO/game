@@ -45,6 +45,7 @@ export {
   placeServices,
   type RefDeLieu,
   previsualiserLeTest,
+  priestCult,
   probabiliteDeReussite,
   formatMoney,
   fromBrass,

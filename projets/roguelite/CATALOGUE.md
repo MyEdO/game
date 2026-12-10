@@ -30,14 +30,14 @@
 
 | Carrière | Voie | Sorts du plan de carrière, par niveau |
 |---|---|---|
-| Nonne (nonne) | Invocation (Shallya) (invocation:shallya) | niv. 2 : Larmes de Shallya (larmes-de-shallya) |
+| Nonne (nonne) | Invocation (Shallya) (invocation:shallya) | niv. 2 : Amère catharsis (amere-catharsis), Baume pour un esprit blessé (baume-pour-un-esprit-blesse), Endurance de l'anachorète (endurance-de-l-anachorete), Innocence immaculée (innocence-immaculee), Larmes de Shallya (larmes-de-shallya), Martyr (martyr) |
 | Pyromancien (pyromancien) | Magie des Arcanes (Feu) (magie-des-arcanes:feu) | niv. 2 : Embrasement (embrasement), Flamme fascinante (flamme-fascinante) |
 | Hiérophante (hierophante) | Magie des Arcanes (Lumière) (magie-des-arcanes:lumiere) | niv. 2 : Carreau (carreau) |
 | Druide (druide) | Magie des Arcanes (Vie) (magie-des-arcanes:vie) | niv. 2 : Carreau (carreau) |
 | Chamane (chamane) | Magie des Arcanes (Bête) (magie-des-arcanes:bete) | niv. 2 : Carreau (carreau), Ver frétillant (ver-fretillant) |
-| Prêtre guerrier (pretre-guerrier) | Invocation (Sigmar) (invocation:sigmar) | niv. 2 : Comète à Deux Queues (comete-a-deux-queues), Marteau ardent de Sigmar (marteau-ardent-de-sigmar) |
-| Prêtre guerrier (pretre-guerrier) | Invocation (Ulric) (invocation:ulric) | niv. 2 : Jugement du Roi de la neige (jugement-du-roi-de-la-neige), Hurlement du loup (hurlement-du-loup) |
-| Prêtre guerrier (pretre-guerrier) | Invocation (Myrmidia) (invocation:myrmidia) | niv. 2 : Dévotion de la Vierge Guerrière (devotion-de-la-vierge-guerriere) |
+| Prêtre guerrier (pretre-guerrier) | Invocation (Sigmar) (invocation:sigmar) | niv. 2 : Comète à Deux Queues (comete-a-deux-queues), Feu de l'âme (feu-de-l-ame), Flambeau de Vertu (flambeau-de-vertu), Marteau ardent de Sigmar (marteau-ardent-de-sigmar), N'écoutez point la Sorcière (n-ecoutez-point-la-sorciere), Vaincre les impies (vaincre-les-impies) |
+| Prêtre guerrier (pretre-guerrier) | Invocation (Ulric) (invocation:ulric) | niv. 2 : Frisson du givre (frisson-du-givre), Fureur d'Ulric (fureur-d-ulric), Hurlement du loup (hurlement-du-loup), Jugement du Roi de la neige (jugement-du-roi-de-la-neige), Morsure de l'hiver (morsure-de-l-hiver), Peau de loup d'hiver (peau-de-loup-d-hiver) |
+| Prêtre guerrier (pretre-guerrier) | Invocation (Myrmidia) (invocation:myrmidia) | niv. 2 : Appel à la Fureur (appel-a-la-fureur), Bouclier de Myrmidia (bouclier-de-myrmidia), Inspirant (inspirant), Lance de Myrmidia (lance-de-myrmidia), Soleil flamboyant (soleil-flamboyant), Terrifier l'Ennemi (terrifier-l-ennemi), Dévotion de la Vierge Guerrière (devotion-de-la-vierge-guerriere), Prouesses Martiales (prouesses-martiales) |
 | Alchimiste (alchimiste) | Magie des Arcanes (Métal) (magie-des-arcanes:metal) | niv. 2 : Carreau (carreau) |
 | Spirite (spirite) | Magie des Arcanes (Mort) (magie-des-arcanes:mort) | niv. 2 : Carreau (carreau) |
 

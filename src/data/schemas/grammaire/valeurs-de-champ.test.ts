@@ -300,6 +300,24 @@ const NOMMES = [
   'investir|planque|mecenat',
   // `maladies.duration` (#6280) : la maladie qui dure jusqu’au traitement.
   'jusquAuTraitement',
+  // `revenusInterdits.pourLaProchaineAventure`, `statutDeSource.jusqua`, `choix.unanime` (#5481) : la durée d'un effet
+  // posé sur une Entreprise et le vote de ses investisseurs (ADE3 09).
+  'jusquALaFin',
+  'cloture|aventure|durable',
+  'investisseurs',
+  // `sourceInventee.jusqua`, `deLEntreprise.base` (#5481) : la borne d'une Source inventée et la base d'un prix lu sur
+  // l'Entreprise (ADE3 10 l.31 ; ADE3 17 l.37).
+  'cloture|aventure',
+  'cout|interet',
+  // `condition.pourLaProchaineAventure`, `suiteDEvenement.quand`, `tirageCommun.cible` (#5481) : l'État posé au début de
+  // la prochaine aventure, la suite jouée à l'interlude suivant, le tirage du seul héros visé (ADE3 12 l.35 ; ADE3 11 l.27 ;
+  // ADE3 18 l.31).
+  'pendant',
+  'interludeSuivant',
+  'heros',
+  // `revenusInterdits.sourceVisee`, `statutDeSource.sourceVisee` (#5481) : la Source visée par une rangée d'événement.
+  'laPlusPrise',
+  'auChoix',
   'held|mainHand',
   'magic',
   'maxUnits',
@@ -341,8 +359,13 @@ const NOMMES = [
   'proue|tribord|poupe|babord',
   // `typeDeFoyerSchema` (#2820) : l'espace d'ids d'un foyer de règle (`foyerDeRegleSchema`).
   'regle|skill|talent|etat|quality|characteristic|spell|psychology|symptome|steamBreakdown',
+  // `defs/tables.ts` (#6551) : le kind d'une table de rencontre de voyage et sa catégorie. EDOC 08 l.186 ; CRB 076 l.183
+  'rencontre',
+  'positives|fortuites|dangereuses',
   // `defs/garde-robe.ts` (#3114, #3113, #3111) : le `kind` d'une entrée, la catégorie d'une pièce, le type de ce qu'un ensemble habille.
   'tete|coiffure|tenue|emplacement|piece|variante|ensemble|embleme|corps|corps-de-race',
+  // `defs/tables.ts` (#5481) : le `kind` d'une table.
+  'tiree|parValeur',
   'vetement|armure|accessoire',
   'trapping|tenue',
   // `garde-robe.couvreChef` (#5408) : la pièce principale et ses ornements.
@@ -469,7 +492,6 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'pas|trot|galop',
   'rafle-le-pot|reprend-mise|cible-ou-passe|remise-ou-abandon|quitte-la-manche',
   'remplace|ajoute',
-  'reposant|narratif|ereintant|attaque',
   'reserve|choix',
   'resist|contact',
   'roll|wounds|extra|mv|points|compteur',

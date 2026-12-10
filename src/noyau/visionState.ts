@@ -22,6 +22,8 @@ import {
   type Viewer,
 } from './monde/vision';
 import { memoByRef, memoByRefDeps } from './monde/sceneMemo';
+import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
+import { versionDesDatasets } from '../data/versionDataset';
 import { meneurDuMonde } from './monde/combatants';
 import { smokeOf } from './monde/combatGeometry';
 import { isOutOfAction } from '../engine/conditions';
@@ -194,21 +196,23 @@ export function computeStateVisibleAndLight(s: VisionInput): VueEtLumiere {
   });
 }
 
+/** La perception d'un combattant, mémoïsée par son IDENTITÉ (combattant muté en place, jamais gelé : `memoByRef` ne
+ *  convient pas) sur la scène, le catalogue, la version des datasets et les entrées écrites en JSON (celles de
+ *  `computeLightField` et son regard) : un tour d'IA qui ne change ni lumière, ni fumée, ni regard la retrouve. */
+const perceptionDuCombattant = memoParIdentiteEtDeps<Combatant, ReadonlySet<string>>();
+
 /** Cases qu'un combattant donné PERÇOIT (Ligne de Vue + lumière, vision nocturne incluse), avec le MÊME
  *  champ de lumière que le groupe → vision réciproque de l'IA. PUR. */
-export function perceivedTiles(s: VisionInput, viewer: Combatant): Set<string> {
-  if (!s.scene || !viewer.pos) return new Set();
+export function perceivedTiles(s: VisionInput, viewer: Combatant): ReadonlySet<string> {
+  const scene = s.scene;
+  if (!scene || !viewer.pos) return new Set();
   const cat = s.catalogue ?? catalogueDuProcessus();
-  const occ = buildOpaque(s.scene, cat);
-  const { light, smoke } = sceneLightField(s, occ, cat);
-  return computeVisible(
-    s.scene,
-    [{ pos: viewer.pos, z: viewer.pos.z, radiusTiles: baseSightTiles(s.scene, s.gameTime, cat), darkTiles: darkSightTiles(viewer, cat) }],
-    light,
-    smoke,
-    occ,
-    cat,
-  );
+  const { ambient, sources, smoke } = entreesDeLaLumiere(s, cat);
+  const regard = { pos: viewer.pos, z: viewer.pos.z, radiusTiles: baseSightTiles(scene, s.gameTime, cat), darkTiles: darkSightTiles(viewer, cat) };
+  return perceptionDuCombattant(viewer, [scene, cat, versionDesDatasets(), JSON.stringify([ambient, sources, smoke, regard])], () => {
+    const occ = buildOpaque(scene, cat);
+    return computeVisible(scene, [regard], sceneLightField(s, occ, cat).light, smoke, occ, cat);
+  });
 }
 
 /** L'exploré de `s` où les cases `keys` sont fondues dans celui de la scène courante (union persistante, ne perd
