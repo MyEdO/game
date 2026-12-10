@@ -312,25 +312,6 @@ export interface PendingTest {
    *  annulable (la branche onSuccess/onFailure doit se résoudre). */
   cancellable?: boolean;
 }
-/** Sauvegarde d'Initiative d'une PANNE DE VAPEUR « Fuite de vapeur » (MDG 12 l.326-328) : la personne
- *  qui s'occupe du moteur teste l'Initiative sous peine d'être ébouillantée. Modale INFLUENÇABLE
- *  (Chance/Résilience) — l'ÉCHEC applique `scaldOps` (déjà roulés : 1d10−5 Dégâts min 1, ignorent
- *  l'Armure) via `jetValider('fuiteDeVapeur')`, puis la boucle maritime reprend. */
-export interface PendingSteamSave {
-  actorId: string;
-  skillValue: number;
-  target: number;
-  /** Écrêtage de `target`, mesuré avec elle (`engine/tests.cibleMesuree`). */
-  clamped?: number;
-  difficulty: Difficulty;
-  /** Dégâts d'ébouillantage à appliquer sur ÉCHEC — `GameOp[]` au montant DÉJÀ roulé (min 1). */
-  scaldOps: GameOp[];
-  roll: number | null;
-  success: Verdict;
-  sl: DR;
-  forcee?: true;
-  rerolled?: boolean;
-}
 /** « Se libérer » / « se rouler au sol » en attente (LDB 16 l.66 Empêtré / l.84 En flammes) :
  *  une Action pour retirer l'État via un Test ; succès ⇒ 1 + DR pions retirés. Empêtré = Test OPPOSÉ
  *  de Force contre la source ; En flammes = Test d'Athlétisme simple. Modale Lancer → DR → Chance. */
@@ -1900,8 +1881,8 @@ export interface CascadeStepMeta {
   onSuccess?: Flow;
   /** Branche d'échec d'une étape `testDeclenche`. */
   onFail?: Flow;
-  /** Ops d'échec d'un Test de cycle de maladie (`maladie-test-quotidien`, `engine/disease.ts`), appliquées à plat
-   *  par `applyOps` (`noyau/restFlow.ts`). */
+  /** Ops d'échec d'un Test de cycle de maladie (`maladie-test-quotidien`, `engine/disease.ts`) ou d'une Fuite de vapeur
+   *  (`mer-fuite-de-vapeur`), appliquées à plat par `applyOps` dans l'applier de leur genre. */
   opsEchec?: GameOp[];
   /** Branche OUI d'une étape `choixDeclenche` (décision opt-in acceptée — Frappe réactive « tenter »). */
   choiceYes?: Flow;
@@ -2465,8 +2446,9 @@ export type RowSurface = 'pv';
  *  sans `ctx` (un combat ouvert en plein vol arrête la boucle sans rien empiler) ; `rowSurface` = la
  *  surface de rangées qu'il avait déclarée, que chaque commit de bande de la suite honore ; `arret` = l'étape où il
  *  rend la main à la fenêtre : `'vraisChoix'`, chaque vrai choix d'un siège (`cascade.jouerLaJournee`, #3534) ;
- *  `'tenues'`, chaque étape qu'un siège humain tient (`rollSeam.openSequence`, #5042). */
-export type ReprisePilote = { sansContexte?: true; rowSurface?: RowSurface; arret?: 'vraisChoix' | 'tenues' };
+ *  `'tenues'`, chaque étape qu'un siège humain tient (`rollSeam.openSequence`, #5042) ; `'horsOrdres'`, chaque étape
+ *  qu'un siège humain tient et qu'aucun ordre ne commande (`voyageCadence.KINDS_HORS_ORDRES`, traversée commandée). */
+export type ReprisePilote = { sansContexte?: true; rowSurface?: RowSurface; arret?: 'vraisChoix' | 'tenues' | 'horsOrdres' };
 
 /** Une séquence que le pilote immédiat a parquée, et qu'il reprend (`reprendreLePilote`). */
 export type SequenceDuPilote = PendingCascade & { piloteImmediat: ReprisePilote };

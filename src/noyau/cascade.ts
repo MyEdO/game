@@ -115,7 +115,7 @@ import { FENETRE_DU_JET, jouerLaPaireDuJet, jouerLeDrive, prendreLesReglagesDeLa
 import { declarationDuReglageNomme, estFluxRegle } from './reglagesDuJet';
 import { fermetureDuReglage } from './rollFlowSpecs';
 import { SEQUENCE_HARD_MAX_ROUNDS } from './sequenceContract';
-import { noterAuProcesVerbal } from './voyageCadence';
+import { KINDS_HORS_ORDRES, noterAuProcesVerbal } from './voyageCadence';
 import { faitsDe } from '../engine/faits';
 
 /**
@@ -2306,7 +2306,8 @@ export function finalizeCascade(get: Get, set: Set): PendingCascade | null {
  *
  * `ctx.arret` : l'étape où le pilote rend la main, parquée au curseur (`curseurPose`) avant tout jet ou défaut —
  * `'vraisChoix'` (`attendUnVraiChoix`, #3534), `'tenues'` : la surface de CETTE étape n'est pas `'I'`
- * (`rollSeam.surfaceDesEtapes`, #5042), la loi qui a jugé l'ouverture, rejouée à chaque étape de la séquence.
+ * (`rollSeam.surfaceDesEtapes`, #5042), la loi qui a jugé l'ouverture, rejouée à chaque étape de la séquence ;
+ * `'horsOrdres'` : la même loi, sur les seules étapes qu'aucun ordre ne commande (`KINDS_HORS_ORDRES`).
  */
 export function runCascadeImmediate(
   get: Get, set: Set, steps: CascadeStep[], ctx?: ContexteDuPilote, finSurArret?: BuiltCascadeStep,
@@ -2347,14 +2348,21 @@ function attendUnVraiChoix(get: Get, st: CascadeStep): boolean {
   }
 }
 
+/** Le pilote rend-il la main à l'étape `st`, sous son `arret` ? */
+function arreteLePilote(get: Get, st: CascadeStep, arret: NonNullable<ReprisePilote['arret']>): boolean {
+  if (arret === 'vraisChoix') return attendUnVraiChoix(get, st);
+  return (arret === 'tenues' || KINDS_HORS_ORDRES.has(st.kind)) && surfaceDesEtapes(get, [st]) !== 'I';
+}
+
 /**
  * LA JOURNÉE DE ROUTE (#3534) — terre, fleuve et mer : ses étapes se jouent d'un trait par le pilote immédiat,
- * qui ne s'arrête qu'aux vrais choix (`attendUnVraiChoix`) ; `commandee` (traversée sous ordres) : à aucun. Le
+ * qui ne s'arrête qu'aux vrais choix (`attendUnVraiChoix`) ; `commandee` (traversée sous ordres) : aux seules étapes
+ * tenues qu'aucun ordre ne commande (`'horsOrdres'`). Le
  * jour allé au bout, son dénouement est la clôture de la cascade (`clotureDeCascade`), la même que celle d'une
  * journée reprise après un arrêt.
  */
 export function jouerLaJournee(get: Get, set: Set, steps: CascadeStep[], ctx: ContexteDuPilote, commandee: boolean): void {
-  const c: ContexteDuPilote = commandee ? ctx : { ...ctx, arret: 'vraisChoix' };
+  const c: ContexteDuPilote = { ...ctx, arret: commandee ? 'horsOrdres' : 'vraisChoix' };
   const r = piloteImmediat(get, set, steps, c, 0, steps.length, {});
   if (!r?.clos) return;
   clotureDeCascade({ title: ctx.title, purpose: ctx.purpose, ...r.collectees, participants: r.steps, seq: r.seq, cursor: r.steps.length, piloteImmediat: repriseDe(c) });
@@ -2394,7 +2402,7 @@ function piloteImmediat(
 
   for (let i = depuis; i < cur.length; i++) {
     const st = cur[i];
-    if (ctx?.arret && (ctx.arret === 'vraisChoix' ? attendUnVraiChoix(get, st) : surfaceDesEtapes(get, [st]) !== 'I')) {
+    if (ctx?.arret && arreteLePilote(get, st, ctx.arret)) {
       parquer(curseurPose(get, parquee(i, ctx.title), i));
       return undefined;
     }

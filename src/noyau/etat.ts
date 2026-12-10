@@ -45,7 +45,6 @@ import type {
   PendingVictory,
   PendingLoot,
   PendingTest,
-  PendingSteamSave,
   PendingStateRecovery,
   PendingAttack,
   PendingHandGate,
@@ -770,8 +769,6 @@ export interface EtatDeJeu {
    *  vidé en nouvelle partie (`lancerLaScene`). */
   fichesDesPnj: FicheDePnjGardee[];
   pendingTest: PendingTest | null;
-  /** Sauvegarde d'Initiative d'une « Fuite de vapeur » (MDG 12 l.326-328) — Test perso différé par modale. */
-  pendingSteamSave: PendingSteamSave | null;
   /** Exposition à une Influence corruptrice en cours (LDB 19) — Test différé par modale. */
   pendingCorruption: PendingCorruption | null;
   /** Tests de SEUIL de Corruption (LDB 19 l.70) EN ATTENTE du slot `pendingCorruption`, dans l'ordre où

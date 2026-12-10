@@ -294,7 +294,6 @@ import {
 import { freeActFirst } from './turnEconomy';
 import { preemptShooterIds } from './targeting';
 import {
-  resolveSteamSave,
   continueSeaDayAfterCascade,
   continueSeaDayAfterScorbut,
   continueSeaDayAfterExposure,
@@ -3378,12 +3377,6 @@ export function cloturesDuCombat(get: Get, set: Set) {
       const entrave = sr.opponentRoll;
       const trace = sansTemoin ? [entreeDeLaRecuperation(a, sr, jet, sr.success, entrave ? { jet: entrave, vainqueur: resolveOpposed(jet, entrave).winner } : undefined)] : [];
       finishPlayerAction(get, set, { auteur: a.id, action: actionDuVerbe(get().catalogue, 'seRemettreDeLEtat', sr.state) }, [...trace, ...appliquerLaRecuperation(get, a, sr.state, sr)], 'etat'); // consomme l'Action
-    },
-    fuiteDeVapeur: () => {
-      const p = get().pendingSteamSave;
-      if (!p) return;
-      set({ pendingSteamSave: null });
-      resolveSteamSave(get, set, p); // échec → ébouillanté (scaldOps), puis la boucle maritime reprend
     },
     attaque: () => {
       const { battle, pendingAttack: pa } = get();

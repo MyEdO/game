@@ -245,8 +245,6 @@ export const MODAL_DEFS = [
   // en cadence Rapide/Auto le driver le résout (Lancer → Appliquer).
   { key: 'mainEnsanglantee', when: (s) => !!s.pendingHandGate, owner: (s) => s.pendingHandGate?.attackerId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'mainEnsanglantee' }, { verbe: 'jetValider', flux: 'mainEnsanglantee' }] }, covers: ['pendingHandGate'], flux: ['mainEnsanglantee'] },
   { key: 'recuperation', when: (s) => !!s.pendingStateRecovery, owner: (s) => s.pendingStateRecovery?.actorId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'recuperation' }, { verbe: 'jetValider', flux: 'recuperation' }] }, covers: ['pendingStateRecovery'], flux: ['recuperation'] },
-  // Sauvegarde d'Initiative « Fuite de vapeur » (MDG 12 l.326-328) : jet PROPRE de la personne au moteur.
-  { key: 'fuiteDeVapeur', when: (s) => !!s.pendingSteamSave, owner: (s) => s.pendingSteamSave?.actorId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'fuiteDeVapeur' }, { verbe: 'jetValider', flux: 'fuiteDeVapeur' }] }, covers: ['pendingSteamSave'], flux: ['fuiteDeVapeur'] },
   // (L'attaque est une étape `jet:'attaque'` de la cascade `combat`, rendue par `cascade` ci-dessus
   //  (CascadeModal → useAttackJetProps) — `pendingAttack` coexiste comme porteur de données. TOUS les
   //  chemins d'attaque (Charge / normale / gratuite + balayage/dual qui réutilisent) ouvrent une cascade.

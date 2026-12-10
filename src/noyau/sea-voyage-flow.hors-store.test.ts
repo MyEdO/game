@@ -1729,7 +1729,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
     expect(get().battle, 'l’embuscade n’a pas ouvert son combat').toBeTruthy();
     expect(get().pendingCascade, 'le jour s’est ouvert en fenêtre').toBeNull();
     const [parque] = get().suspendedCascades;
-    expect(parque?.piloteImmediat, 'le jour parqué a perdu son contexte de lancement').toEqual({ rowSurface: 'pv' });
+    expect(parque?.piloteImmediat, 'le jour parqué a perdu son contexte de lancement').toEqual({ rowSurface: 'pv', arret: 'horsOrdres' });
     const joues = parque.participants.slice(0, parque.cursor);
     expect(joues.map((x) => x.kind)).toEqual(expect.arrayContaining(['equipage-progression', 'equipage-embuscade']));
     const resumesDR = (lignes: string[]) => lignes.filter((l) => / : DR [+−]\d+ → (succès|échec)\.$/.test(l));
@@ -1924,14 +1924,15 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
       get().jetImposerLeResultat('cascadeEnBande', 99, capitaine.id);
       get().jetValider('cascade');
       banc.reprendreTout();
-      expect(get().pendingSteamSave, 'la fuite de vapeur ouvre le Test d’Initiative').toBeTruthy();
+      const enCours = get().pendingCascade!;
+      const fuite = enCours.participants[enCours.cursor];
+      expect(fuite.kind, 'la fuite de vapeur passe son Test d’Initiative avant le reste du jour').toBe('mer-fuite-de-vapeur');
       expect([get().battle, get().pendingRest]).toEqual([null, null]);
 
-      get().jetLancer('fuiteDeVapeur');
-      get().jetImposerLeResultat('fuiteDeVapeur', 1);
-      get().jetValider('fuiteDeVapeur');
+      get().jetLancer('cascade', fuite.id);
+      get().jetImposerLeResultat('cascade', 1, fuite.id);
+      get().jetValider('cascade');
       banc.reprendreTout();
-      expect(get().pendingSteamSave).toBeNull();
       expect(get().scene?.id).toBe('ls-abordage');
       leJourAttendSousLeCombat('vapeur');
       gagner();

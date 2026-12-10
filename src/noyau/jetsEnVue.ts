@@ -930,10 +930,6 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     const p = s.pendingTest;
     return p && vue('test', [ligne(p.actorId, libelleDuTestDeScene(p), p.roll != null ? { roll: p.roll, target: p.target, sl: p.sl, success: p.success } : null, p.target, { reference: referenceDuSujet(p.sujet), mods: p.mods, modsDR: p.modsDR, sources: cibleMesuree(p).sources }, cat)]);
   },
-  fuiteDeVapeur: (s, cat) => {
-    const p = s.pendingSteamSave;
-    return p && vue('fuiteDeVapeur', [ligneFixe(p.actorId, 'initiative', p.roll != null ? { roll: p.roll, target: p.target, sl: p.sl, success: p.success } : null, p.target, undefined, cat)]);
-  },
   activite: (s, cat) => {
     const pa = s.pendingActivity;
     return pa && vue('activite', [ligne(pa.heroId, pa.skillLabel, pa.roll != null ? { roll: pa.roll, target: pa.target, sl: pa.sl, success: pa.success } : null, pa.target, undefined, cat)]);
