@@ -1,7 +1,6 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { tableTotale } from '../lib/tableTotale';
-import { t } from '../i18n';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import {
@@ -331,8 +330,9 @@ describe('(iv) une chute de hauteur CONNUE ouvre AUSSI son dé (`chuteDe`)', () 
     banc.setState({ party: banc.getState().party.filter((c) => c.id !== 'h1') } as never);
     banc.getState().jetImposerLeResultat('cascadeTirage', 8, st.id);
     banc.getState().jetValider('cascade');
-    const lu = [...banc.getState().journal.map((e) => texteDe(e)), ...draineCascade(banc.getState)].join(' | ');
-    expect(lu, `la conséquence est morte en silence : ${lu}`).toMatch(/n’est plus en jeu/);
+    draineCascade(banc.getState);
+    expect(banc.getState().journal.filter((e) => e.sorte === 'consequencePerdue'), 'la conséquence perdue se dit, une fois')
+      .toMatchObject([{ sorte: 'consequencePerdue', source: { libelle: st.label }, absent: 'cible' }]);
     expect(banc.getState().pendingCascade, 'la séquence se referme').toBeNull();
   });
 
@@ -1270,7 +1270,7 @@ describe('(xvi) #2689 — la suite d’une pile de COMBAT repart avec SA cible e
     banc.setState({ party: banc.getState().party.filter((x) => x.id !== 'T') });
     poseLeDe(4);
     const j = banc.getState().journal;
-    expect(j.some((l) => texteDe(l).includes(t('cascade.cibleDisparue', { label: 'sonde' }))), 'la perte se dit').toBe(true);
+    expect(j.filter((l) => l.sorte === 'consequencePerdue'), 'la perte se dit').toMatchObject([{ sorte: 'consequencePerdue', source: { libelle: 'sonde' }, absent: 'cible' }]);
     expect(j.some((l) => texteDe(l).includes('MAILLON-SUIVANT')), 'le maillon suivant a joué').toBe(true);
   });
 });

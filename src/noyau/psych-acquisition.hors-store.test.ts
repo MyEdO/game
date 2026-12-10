@@ -177,10 +177,11 @@ describe('ADE II 09 l.15 — les Cibles qu’offre le tueur (finalizeHeroDeath �
 
   it('un porteur absent ou mort : la conséquence n’est pas appliquée (`cascade.cibleDisparue`)', () => {
     const step = { ...etapeEnAttente(), chosen: ciblePsy.groupe('nain') };
-    const disparue = [t('cascade.cibleDisparue', { label: step.label ?? '' })];
-    expect(appliquer(step, undefined)).toEqual(disparue);
+    const disparue = { applique: [{ sorte: 'consequencePerdue', source: { libelle: step.label }, absent: 'cible' }] };
+    const applier = (porteur: Combatant | undefined) => applierDe('cibleAcquise')!(banc.getState, banc.setState, step, porteur, { steps: [step], index: 0 });
+    expect(applier(undefined)).toEqual(disparue);
     const h = banc.getState().battle!.combatants.find((c) => c.id === 'h1')!;
-    expect(appliquer(step, { ...h, dead: true })).toEqual(disparue);
+    expect(applier({ ...h, dead: true })).toEqual(disparue);
     expect(traitsDuHeros()).toEqual([]);
   });
 

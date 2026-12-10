@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { applyOps, entreeSansObjet, type RaisonSansObjet } from '../engine/ops';
-import { campDuJet, entreeDeDonnee } from '../engine/journal';
+import { campDuJet, entreeDeConsequencePerdue, entreeDeDonnee } from '../engine/journal';
 import { entreeDeFait, faitDePrivation, type Applique, type FaitApplique, type IssueDePrivation } from '../engine/faits';
 import { modeleDe } from '../engine/modeleDeProgression';
 import { perdreUnPointDeResilience, varierLaReserve } from '../engine/talentEffects';
@@ -700,4 +700,19 @@ describe('le journal rédige l’op restée sans objet, raison par raison, en to
       }
     });
   }
+});
+
+describe('le journal rédige la conséquence perdue par sa source et ce qui manque, en ton neutre', () => {
+  it('la cible ou le navire absent, la source nommée par son libellé ou par son entité', () => {
+    const sort = { kind: 'sort', id: 'sort-du-banc' } as const;
+    const cas: [EntreeDuJournal, string][] = [
+      [entreeDeConsequencePerdue({ libelle: fixtureText('Sonde') }, 'cible'), t('cascade.cibleDisparue', { label: fixtureText('Sonde') })],
+      [entreeDeConsequencePerdue({ libelle: fixtureText('Sonde') }, 'navire'), t('cascade.coqueDisparue', { label: fixtureText('Sonde') })],
+      [entreeDeConsequencePerdue({ entite: sort }, 'cible'), t('cascade.cibleDisparue', { label: libelleDeLEntite(sort) })],
+    ];
+    for (const [e, phrase] of cas) {
+      expect(redigerLEntree(e)).toBe(phrase);
+      expect(tonDeLEntree(e)).toBe('neutre');
+    }
+  });
 });

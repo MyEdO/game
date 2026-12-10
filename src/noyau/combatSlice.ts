@@ -383,7 +383,8 @@ import { actionsAuthorees } from './monde/usable';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { testDuCavalier } from '../engine/movement';
 import { varierLaReserve } from '../engine/talentEffects';
-import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, entreeDeConsequencePerdue, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { recapDe } from './recapLine';
 
 type SpellData = EntreeDuDataset<'spells'>;
@@ -3018,7 +3019,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       // La queue du coup dont cette Maladresse est un temps d'après-coup (#1508 T3b-4) : elle reprend
       // une fois la Maladresse appliquée — ou voyage avec le dé de casse qui la diffère.
       const coup = step.maladresse.coup;
-      if (!c) journaliser(get, set, [ligneDeTexte(t('cascade.cibleDisparue', { label: step.maladresse.weapon.label }))], 'information');
+      if (!c) journaliser(get, set, [entreeDeConsequencePerdue({ libelle: dataLabel(step.maladresse.weapon.label) }, 'cible')], 'information');
       // Une casse d'arme peut partir à la porte (#1508 T3b-4) : la Maladresse n'est alors PAS appliquée,
       // son dé l'appliquera. L'étape de casse s'APPEND DERRIÈRE cette étape (`cascade.pushStep`), donc
       // le curseur y ARRIVE — la suite de ce verbe est le curseur, jamais une application.
