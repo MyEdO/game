@@ -162,7 +162,7 @@ function formeDeLAtelier(a: AtelierDuCompendium, cat: Catalogue): FormeDuFormula
     const dataset = datasetDe(a.categorie);
     const noeud = noeudDeLEntree(dataset, a.entree, cat);
     const provenanceEcartee = champDeProvenanceEcarte(DATASET_FICHIER_DERIVE[dataset], a.entree);
-    const champs = champsOfferts(noeud, a.entree, [CLE_D_IDENTITE])
+    const champs = champsOfferts(noeud, a.entree, [CLE_D_IDENTITE], cat)
       .filter((f) => f.key !== provenanceEcartee && !estCheminDerive(noeud, a.entree, [f.key]))
       .map((f) => [f.key]);
     return { noeud, champs, retraits: [] };
@@ -346,7 +346,7 @@ function identifierLElement(s: SessionDuCompendium, a: AtelierDuCompendium, chem
   if (noeudDeLaListe === undefined) return refusee(s, tr('ecran.compendium.refus.elementSansIdentite'));
   const [cle] = identiteTenue(noeudDeLaListe, element);
   const actuel = String((element as Entree)[cle]);
-  if (identiteFigee(noeudDeLaListe, element)) return refusee(s, tr('ecran.compendium.refus.idFige', { id: actuel }));
+  if (identiteFigee(noeudDeLaListe, element, s.catalogue)) return refusee(s, tr('ecran.compendium.refus.idFige', { id: actuel }));
   const soeurs = elements as readonly Entree[];
   const pris = (id: string) => soeurs.some((e, i) => i !== rang && e[cle] === id) && tr('ecran.compendium.refus.idPrisDansLaListe', { id });
   const par = () => designationsDeLElement(a.categorie, a.index, liste, cle, actuel, s.paquets, s.catalogue).join(' ; ') || undefined;
