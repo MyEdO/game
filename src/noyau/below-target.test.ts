@@ -1,9 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { attackEnv } from './combatFlow';
-import type { ModLine } from '../engine/combat';
 import { emptyScene } from './monde/scene';
 import type { Get } from './flowTypes';
-import type { Combatant, Weapon } from '../engine/types';
+import type { Combatant, LigneDeModificateur, Weapon } from '../engine/types';
 import { ligneDeRegle, refDeRegle } from '../engine/reglesChiffrees';
 import { ligneDe } from '../engine/modLine.testkit';
 
@@ -33,7 +32,7 @@ function envFor(attackerH: number, targetH: number) {
   return attackEnv(get, attacker, target, melee).env;
 }
 
-const below = (env: ModLine[]) => ligneDe(env, refDeRegle('cible-en-contrebas'));
+const below = (env: LigneDeModificateur[]) => ligneDe(env, refDeRegle('cible-en-contrebas'));
 
 describe('attackEnv (mêlée) — −10 « En contrebas de la cible »', () => {
   it('attaquant SOUS la cible de > STEP_MAX (0 m vs 4 m) → −10', () => {

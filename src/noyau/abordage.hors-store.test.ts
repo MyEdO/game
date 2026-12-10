@@ -5,6 +5,7 @@
  * au tir qui se tient sur le pont (AA 10 l.23).
  */
 import { describe, it, expect, beforeEach } from 'vitest';
+import { refDeRegle } from '../engine/reglesChiffrees';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { BARGE, PLAT_BORD, bargeDuLivreDeTest, platBordDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import { pontsDeLaFiche } from './pontsDeLaFiche';
@@ -19,10 +20,9 @@ import { planFranchissement } from './fallMove';
 import { capaciteDuPas } from './aretes';
 import { attackEnv, runEnemyAI } from './combatFlow';
 import type { Get } from './flowTypes';
-import type { Combatant, Weapon } from '../engine/types';
+import { montantDe, type Combatant, type Weapon } from '../engine/types';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { ligneDe } from '../engine/modLine.testkit';
-import { RULE_REF } from '../engine/ruleRefs';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { resetSceneRegistry } from './monde/registreDesScenes';
 import { createHero } from '../engine/character';
@@ -54,7 +54,8 @@ function couvertDeLAttaque(platBord: boolean, de: Pt, vers: Pt, arme: Weapon): n
   const cible = combattantDeTest({ id: 'cib', kind: 'heros', pos: vers });
   const combatants = [attaquant, cible, coque('a', platBord), coque('b', platBord)];
   const get = (() => ({ scene: sceneEnJeu(rade(platBord), CAT), battle: { combatants, movementUsed: 0 }, facing: {}, gameTime: 12 * 60, catalogue: CAT })) as unknown as Get;
-  return ligneDe(attackEnv(get, attaquant, cible, arme).env, RULE_REF['cible-sous-couverture'])?.value;
+  const ligne = ligneDe(attackEnv(get, attaquant, cible, arme).env, refDeRegle('cible-sous-couverture'));
+  return ligne && montantDe(ligne);
 }
 
 describe('barge contre barge, bord à bord (#6523)', () => {
@@ -85,7 +86,7 @@ describe('barge contre barge, bord à bord (#6523)', () => {
     const attaquant = combattantDeTest({ id: 'att', kind: 'ennemi', pos: surLePont(7, 4) });
     const visee = { ...coque('b', true), pos: surLePont(7, 7) };
     const get = (() => ({ scene: sceneEnJeu(rade(true), CAT), battle: { combatants: [attaquant, coque('a', true), visee], movementUsed: 0 }, facing: {}, gameTime: 12 * 60, catalogue: CAT })) as unknown as Get;
-    expect(ligneDe(attackEnv(get, attaquant, visee, arc).env, RULE_REF['cible-sous-couverture'])).toBeUndefined();
+    expect(ligneDe(attackEnv(get, attaquant, visee, arc).env, refDeRegle('cible-sous-couverture'))).toBeUndefined();
   });
 
   it('deux Plats-bords au contact : un seul segment par arête partagée', () => {

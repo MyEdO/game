@@ -1,3 +1,4 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { type EntreeDuJournal } from '../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -611,7 +612,7 @@ describe('Structures de siège — OCCUPATION (arête ≠ case : on peut se teni
   it("la case d'ancrage de la structure n'est PAS une emprise au sol (déplacement libre), mais l'arête bloque le passage", () => {
     const { S, H, b } = start('porte');
     expect(S!.pos).toEqual({ x: 2, y: 2 });                       // pos conservée pour le CIBLAGE
-    expect(occupied(b, H).has('2,2')).toBe(false);               // case LIBRE : on s'y tient / on la traverse
+    expect(occupied(b, H, catalogueDuProcessus()).has('2,2')).toBe(false);               // case LIBRE : on s'y tient / on la traverse
     expect(wallBetween(banc.getState().scene!, 2, 2, 3, 2)).toBe(true); // l'ARÊTE bloque toujours le franchissement
   });
 });

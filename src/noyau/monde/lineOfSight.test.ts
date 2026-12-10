@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { tilesBetween, lineOfSightCover, couvertDArete, couvertDuTir, smokeZone } from './lineOfSight';
 import type { Pt } from './path';
-import { coverModifier, cranDeCouvertEnMoins } from '../../engine/cover';
+import { cranDeCouvertEnMoins } from '../../engine/cover';
 import {
   Scene,
   SceneEntity,
@@ -67,15 +67,6 @@ describe('tilesBetween — cases strictement entre deux points', () => {
   });
   it('adjacent → aucune case intermédiaire', () => {
     expect(tilesBetween({ x: 0, y: 0 }, { x: 1, y: 0 })).toEqual([]);
-  });
-});
-
-describe('coverModifier — valeurs canon (LDB 14 l.72/81/86)', () => {
-  it('imparfaite -10, moyenne -20, totale -30, none 0', () => {
-    expect(coverModifier('none')).toBe(0);
-    expect(coverModifier('imparfaite')).toBe(-10);
-    expect(coverModifier('moyenne')).toBe(-20);
-    expect(coverModifier('totale')).toBe(-30);
   });
 });
 
@@ -258,10 +249,9 @@ describe('couvert des STRUCTURES d’arête au tir (AA 10 l.23)', () => {
     expect(tir(abriteePar({ structure: 'mur-de-chateau' }), from, to).blocked).toBe(false);
   });
 
-  it('mur de château (Très Difficile) → couverture TOTALE, −30', () => {
+  it('mur de château (Très Difficile) → couverture TOTALE', () => {
     const r = tir(abriteePar({ structure: 'mur-de-chateau' }), from, to);
     expect(r).toEqual({ blocked: false, cover: 'totale' });
-    expect(coverModifier(r.cover)).toBe(-30);
   });
 
   it('clôture en clayonnage (Intermédiaire) → AUCUN couvert : le canon lui donne +0', () => {

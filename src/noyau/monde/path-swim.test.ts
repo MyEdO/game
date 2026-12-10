@@ -1,3 +1,4 @@
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { describe, it, expect } from 'vitest';
 import { reachable, pathTo } from './path';
 import { moveEnv } from './combatGeometry';
@@ -56,17 +57,17 @@ describe('moveEnv — dérive swim du mover (requiredTerrains)', () => {
   const battle = (c: Combatant): BattleState => ({ combatants: [c] } as unknown as BattleState);
 
   it('un mover Aquatique reçoit swim={eau}', () => {
-    const env = moveEnv(battle(mk([{ id: 'aquatique' }])), mk([{ id: 'aquatique' }]));
+    const env = moveEnv(battle(mk([{ id: 'aquatique' }])), mk([{ id: 'aquatique' }]), catalogueDuProcessus());
     expect(env.swim && [...env.swim]).toEqual(['eau']);
   });
 
   it('un mover Amphibie reçoit swim={eau} (élection sans malus)', () => {
-    const env = moveEnv(battle(mk([{ id: 'amphibie' }])), mk([{ id: 'amphibie' }]));
+    const env = moveEnv(battle(mk([{ id: 'amphibie' }])), mk([{ id: 'amphibie' }]), catalogueDuProcessus());
     expect(env.swim && [...env.swim]).toEqual(['eau']);
   });
 
   it('un mover terrestre n’a pas de swim', () => {
-    const env = moveEnv(battle(mk([{ id: 'coriace' }])), mk([{ id: 'coriace' }]));
+    const env = moveEnv(battle(mk([{ id: 'coriace' }])), mk([{ id: 'coriace' }]), catalogueDuProcessus());
     expect(env.swim).toBeUndefined();
   });
 });

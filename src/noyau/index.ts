@@ -128,7 +128,6 @@ export {
   cibleDuTest,
   libellesDesDifficultes,
   probabiliteDeReussite,
-  type SourceDeCible,
   type VerdictDuJet,
 } from '../engine/tests';
 export { actesDuSoinPayant, previsualiserLeTest } from './combatEffects';
@@ -346,7 +345,19 @@ export { conversationEnVue, libelleDuTestAnnonce, type ConversationEnVue } from 
 export { documentEnVue, type DocumentEnVue } from './campagne';
 export { swimTestLabel, type DocumentDeNaufrage } from './shipwreck';
 export { fenetreDesParticipants, stepInteraction } from './cascade';
-export type { ArmourPoints, Availability, CharKey, Combatant, ConditionInstance, ItemInstance, Main, ModLine, Trauma } from '../engine/types';
+export type {
+  ArmourPoints,
+  Availability,
+  CharKey,
+  Combatant,
+  ConditionInstance,
+  ItemInstance,
+  LigneDeDR,
+  LigneDeSource,
+  Main,
+  ModLine,
+  Trauma,
+} from '../engine/types';
 export {
   attackTestOf,
   combatBaseValue,
@@ -721,7 +732,7 @@ export { effetDuGeste, reglagesDesElements, type Reglage, type ValeurDuReglage }
 export { declarationDuReglageNomme, REGLAGE_DE_L_AXE, VERBE_DE_REGLAGE } from './reglagesDuJet';
 export { VERBE_DE_CHOIX, declarationDuChoixNomme, type AxeDuChoix, type FenetreAChoix } from './choixDesFenetres';
 export { reglagesDesChoix, type CoutDeLaValeur } from './choixDeFenetre';
-export { CHAR_LABELS } from '../engine/types';
+export { CHAR_LABELS, montantAffiche } from '../engine/types';
 export { formatDice } from '../engine/dice';
 export { charAbr } from '../data';
 export { maniementDeLaForme } from './animation';

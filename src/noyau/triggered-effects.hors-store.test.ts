@@ -279,15 +279,15 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
   });
 
   it('Condition `compare` générique : who (cible/lanceur) × donnée/État · opérateur · valeur (const ou acteur)', () => {
-    const target = { id: 't', woundsCurrent: 5, woundsMax: 15, size: 2, advantage: 0, camp: 'hostile' as const, groups: ['mort-vivant'], talents: [], traits: ['mort-vivant'], immunities: ['poison'], conditions: { brise: 3 }, chars: {} as Record<string, number>, competence: () => 0, indicesDesTraits: {}, sortsConnus: 0 }; // Petite (2), ennemi mort-vivant (conditions keyées par id)
-    const caster = { id: 'c', woundsCurrent: 12, woundsMax: 12, size: 4, advantage: 1, camp: 'groupe' as const, groups: [], talents: [{ id: 'magie-des-arcanes', spec: 'feu' }], traits: [], conditions: {} as Record<string, number>, chars: {} as Record<string, number>, competence: () => 0, indicesDesTraits: {}, sortsConnus: 0 }; // Grande (4), mage de Feu
+    const target = { id: 't', woundsCurrent: 5, woundsMax: 15, size: 2, cranDeTaille: 2, advantage: 0, camp: 'hostile' as const, groups: ['mort-vivant'], talents: [], traits: ['mort-vivant'], immunities: ['poison'], conditions: { brise: 3 }, chars: {} as Record<string, number>, competence: () => 0, indicesDesTraits: {}, sortsConnus: 0 }; // Petite (2), ennemi mort-vivant (conditions keyées par id)
+    const caster = { id: 'c', woundsCurrent: 12, woundsMax: 12, size: 4, cranDeTaille: 4, advantage: 1, camp: 'groupe' as const, groups: [], talents: [{ id: 'magie-des-arcanes', spec: 'feu' }], traits: [], conditions: {} as Record<string, number>, chars: {} as Record<string, number>, competence: () => 0, indicesDesTraits: {}, sortsConnus: 0 }; // Grande (4), mage de Feu
     const ctx = { flags: {}, gameTime: 0, target, caster };
     expect(evalCondition({ kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '>=', value: 1 }, ctx)).toBe(true);
     expect(evalCondition({ kind: 'compare', subject: { who: 'target', condition: 'brise' }, op: '>=', value: 3 }, ctx)).toBe(true); // valeur d'État (stacks)
     expect(evalCondition({ kind: 'compare', subject: { who: 'caster', field: 'woundsCurrent' }, op: '>', value: 10 }, ctx)).toBe(true); // données du LANCEUR
     // ACTEUR-vs-ACTEUR : « cible plus petite que l'attaquant » (Attaque caudale)
-    expect(evalCondition({ kind: 'compare', subject: { who: 'target', field: 'size' }, op: '<', value: { who: 'caster', field: 'size' } }, ctx)).toBe(true);
-    expect(evalCondition({ kind: 'compare', subject: { who: 'caster', field: 'size' }, op: '<', value: { who: 'target', field: 'size' } }, ctx)).toBe(false);
+    expect(evalCondition({ kind: 'compare', subject: { who: 'target', field: 'cranDeTaille' }, op: '<', value: { who: 'caster', field: 'cranDeTaille' } }, ctx)).toBe(true);
+    expect(evalCondition({ kind: 'compare', subject: { who: 'caster', field: 'cranDeTaille' }, op: '<', value: { who: 'target', field: 'cranDeTaille' } }, ctx)).toBe(false);
     expect(evalCondition({ kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '>=', value: 1 }, { flags: {}, gameTime: 0 })).toBe(false); // acteur absent
     // Condition `relation` : camp ABSOLU (kind) + relation RELATIVE au lanceur.
     expect(evalCondition({ kind: 'relation', who: 'target', is: 'hostile' }, ctx)).toBe(true); // la cible EST un ennemi (absolu)

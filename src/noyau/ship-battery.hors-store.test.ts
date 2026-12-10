@@ -206,7 +206,7 @@ describe('Visibilité maritime de la bordée jouée (MDG 13 l.234-243 ; MDG 14 l
     if (mode === 'joueur') {
       banc.getState().ouvrirLaBordee('ship', 'target');
       expect(banc.getState().pendingShipBattery).not.toBeNull();
-      lignes = (banc.getState().pendingShipBattery!.modsDR ?? []).map((m) => [m.label, m.value]);
+      lignes = (banc.getState().pendingShipBattery!.modsDR ?? []).map((m) => [m.label, m.dr]);
       banc.getState().jetLancer('tirDeBatterie', 'gunner');
       banc.getState().jetValider('tirDeBatterie');
     } else {

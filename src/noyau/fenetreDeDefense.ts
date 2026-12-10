@@ -16,7 +16,6 @@ import { defenseSubOf, parryWeaponOf } from './rollFlowSpecs';
 import { ligneDeDefense, faitsAuJet } from './combatFlow';
 import { mountedDodgeMods } from './mount';
 import { difficultyText } from './difficultyText';
-import type { RollLineParts } from './ligneDeJet';
 import { DEFENSE_LABEL, coupAApplique, coupAuJet, type DefenseMode } from '../engine/combat';
 import { combatSubstitute } from '../engine/skillCombatApps';
 import { isUnarmed } from '../engine/items';
@@ -60,7 +59,7 @@ export interface FenetreDeDefense {
   riposte: ChoixNomme<boolean> | null;
   /** Le jet de la réaction avant le dé, monté comme le flux le jette (`ligneDeDefense`), et le texte de sa
    *  Difficulté (`difficultyText`) ; `null` une fois jeté. */
-  jet: (RollLineParts & { difficulte: string }) | null;
+  jet: (ReturnType<typeof ligneDeDefense> & { difficulte: string }) | null;
   /** L'issue du coup une fois jeté : son genre, son entrée au jet (`coupAuJet`) et ses faits prévus (`faitsAuJet`) ;
    *  `null` avant le dé. */
   issue: { genre: 'critique' | 'degats' | 'parade' | 'esquive'; coup: EntreeDuCoup; faits: FaitApplique[] } | null;
@@ -84,7 +83,7 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
   const armesDeParade = defenseur.weapons.filter((w) => !isUnarmed(w) && !!w.uid);
   const parade = parryWeaponOf(defenseur, pd);
   const ouvert = (m: 'parade' | 'esquive') => !pd.feinte && (!pd.modes || pd.modes.includes(m));
-  const dodgeMods = mountedDodgeMods(defenseur);
+  const dodgeMods = mountedDodgeMods(defenseur, cat);
   // Le jet du mode `mode`, sa Compétence sociale posée comme le réglage `defense.reaction` la pose.
   const ligneDu = (mode: DefenseMode) => ligneDeDefense(defenseur, {
     mode, parryWeapon: parade, vsWeapon: pd.weapon, dodgeMods,

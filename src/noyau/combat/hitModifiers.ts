@@ -183,7 +183,7 @@ function modeDeLaTouche(l: LectureDeTouche): EffetDuMode | null {
 function repoussePerturbante({ etat, attacker, target, res }: LectureDeTouche): ReturnType<EffetDuMode> {
   const meters = Math.max(0, res.netSL);
   const wanted = casesDansLaPorteeSansPlancher(meters, sceneMetresPerTile(etat.scene));
-  const recul = reculPerturbant(etat, attacker, target, wanted);
+  const recul = reculPerturbant(etat, attacker, target, wanted, catalogueDu(etat));
   return {
     issue: { id: 'repoussement', attaquant: nomDe(attacker), cible: nomDe(target), metres: meters, bloque: (recul?.moved ?? 0) < wanted },
     ecrire: () => { if (recul && etat.scene) poserLeRecul(etat.scene, target, recul.pos); return []; },
@@ -199,8 +199,8 @@ function repousseAuBouclier({ attacker, target, res }: LectureDeTouche): ReturnT
 
 /** Beat Blade : la touche renonce à ses Dégâts, et son après-coup joue l'événement `onBattement` ; contre un adversaire
  *  de Taille supérieure, la touche garde ses Dégâts. CRB 021 l.63 ; CRB 115 l.204-215 */
-function battement({ attacker, target }: LectureDeTouche): ReturnType<EffetDuMode> {
-  if (sizeGap(target.size, attacker.size) > 0) return null;
+function battement({ etat, attacker, target }: LectureDeTouche): ReturnType<EffetDuMode> {
+  if (sizeGap(target.size, attacker.size, catalogueDu(etat)) > 0) return null;
   return { issue: { id: 'battement', attaquant: nomDe(attacker), cible: nomDe(target) }, ecrire: () => [], suite: 'battement' };
 }
 
@@ -211,7 +211,7 @@ const DR_DU_DESARMEMENT = 4;
  *  cible l'arme tenue (`armeADesarmer`) ; contre une frappe passive, un adversaire de Taille supérieure ou sans arme à
  *  perdre, la touche garde ses Dégâts. CRB 021 l.195 ; CRB 115 l.204-215 */
 function desarmement({ etat, attacker, target, res }: LectureDeTouche): ReturnType<EffetDuMode> {
-  if (res.netSL < DR_DU_DESARMEMENT || res.frappePassive || sizeGap(target.size, attacker.size) > 0) return null;
+  if (res.netSL < DR_DU_DESARMEMENT || res.frappePassive || sizeGap(target.size, attacker.size, catalogueDu(etat)) > 0) return null;
   if (!armeADesarmer(target, res.parryWeapon, catalogueDu(etat))) return null;
   return { issue: { id: 'desarmement', attaquant: nomDe(attacker), cible: nomDe(target) }, ecrire: () => [], suite: 'desarmement' };
 }

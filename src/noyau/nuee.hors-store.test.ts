@@ -1,4 +1,5 @@
 import { poserLElan } from '../engine/elan';
+import { refDeRegle } from '../engine/reglesChiffrees';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { advanceTurn } from './combatFlow';
@@ -15,7 +16,6 @@ import type { CustomStatblock } from '../engine/statblock';
 import type { Weapon } from '../engine/types';
 import { ligneDe } from '../engine/modLine.testkit';
 import { faitDePerte } from '../engine/journal.testkit';
-import { RULE_REF } from '../engine/ruleRefs';
 import { refLabel } from '../data';
 
 let banc: Banc;
@@ -43,9 +43,9 @@ describe('Nuée — Trait Nuée (LDB 85 l.251-253)', () => {
   it('+40 au tir CONTRE une nuée, et la Taille de la cible est ignorée', () => {
     const swarm = statblockToCombatant({ type: 'statblock', label: 'Nuée', char: { B: 5 }, traits: [{ id: 'nuee' }, { id: 'taille', arg: 'Petite' }] }, 's', { x: 0, y: 0 });
     const shooter = statblockToCombatant({ type: 'statblock', label: 'Tireur', char: {} }, 't', { x: 5, y: 0 });
-    const mods = attackModifiers(shooter, swarm, bow, { kind: 'distance' });
+    const mods = attackModifiers(shooter, swarm, bow, { kind: 'distance' }).mods;
     expect(mods).toContainEqual({ label: refLabel('traits', { id: 'nuee' }), value: 40, famille: 'circonstance', ref: { category: 'traits', id: 'nuee' } }); // LDB 85 l.253
-    expect(ligneDe(mods, RULE_REF['taille-cible-au-tir'])).toBeUndefined(); // Taille ignorée (l.253)
+    expect(ligneDe(mods, refDeRegle('taille-cible-au-tir'))).toBeUndefined(); // Taille ignorée (l.253)
   });
 });
 

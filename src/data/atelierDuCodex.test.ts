@@ -30,7 +30,7 @@ import { deDuVoyageRapide, resolveFastVoyage } from '../engine/seaVoyage';
 import { makeRNG, type DiceSpec } from '../engine/dice';
 import { deSelonLaPlage } from '../engine/dice.testkit';
 import { deDeDispersion, scatter } from '../engine/scatter';
-import { sizeRangedMod } from '../engine/size';
+import { sizeShipboardEnc } from '../engine/size';
 import { tirerLaReactionAuStatut, tirerLeCapricieux } from '../engine/social';
 import { auChemin } from '../lib/objet.mjs';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
@@ -112,30 +112,30 @@ describe('enregistrerEntree — transaction d’une entrée éditée', () => {
 
   it('un dataset-objet refusé garde la table de Tailles lue par le moteur (#4047)', () => {
     const tailles = datasetObject('sizes');
-    const vueMoteur = sizeRangedMod(catalogueDuProcessus());
+    const vueMoteur = sizeShipboardEnc(catalogueDuProcessus());
     const etatInitial = structuredClone(tailles);
-    expect(tailles.rangedMod).toBe(vueMoteur);
+    expect(tailles.shipboardEnc).toBe(vueMoteur);
 
-    const { rangedMod: _modificateurs, ...incomplet } = etatInitial;
+    const { shipboardEnc: _modificateurs, ...incomplet } = etatInitial;
     const refus = enregistrer('sizes', incomplet, 0);
     expect(refus.ok).toBe(false);
     expect(datasetObject('sizes')).toBe(tailles);
     expect(tailles).toEqual(etatInitial);
-    expect(tailles.rangedMod).toBe(vueMoteur);
+    expect(tailles.shipboardEnc).toBe(vueMoteur);
 
-    const minuscule = etatInitial.rangedMod.minuscule + 1;
-    const valide = enregistrer('sizes', { ...etatInitial, rangedMod: { ...etatInitial.rangedMod, minuscule } }, 0);
+    const minuscule = etatInitial.shipboardEnc.minuscule + 1;
+    const valide = enregistrer('sizes', { ...etatInitial, shipboardEnc: { ...etatInitial.shipboardEnc, minuscule } }, 0);
     expect(valide.ok).toBe(true);
     if (!valide.ok) return;
-    expect(vueMoteur.minuscule).toBe(etatInitial.rangedMod.minuscule);
+    expect(vueMoteur.minuscule).toBe(etatInitial.shipboardEnc.minuscule);
     valide.poserALaBaseVivante();
     try {
-      expect(tailles.rangedMod).toBe(vueMoteur);
+      expect(tailles.shipboardEnc).toBe(vueMoteur);
       expect(vueMoteur.minuscule).toBe(minuscule);
     } finally {
       resetData();
     }
-    expect(tailles.rangedMod).toBe(vueMoteur);
+    expect(tailles.shipboardEnc).toBe(vueMoteur);
     expect(tailles).toEqual(etatInitial);
   });
 

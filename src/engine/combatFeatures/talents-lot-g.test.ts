@@ -15,9 +15,8 @@ import { talentTestSLBonus, talentSpellDRMod } from '../magic';
 import { attackModifiers, woundsFromHit } from '../combat';
 import { slugId } from '../../data/schemas/slug';
 import type { Combatant, Weapon } from '../types';
-import { modDeRegle, refDeRegle } from '../reglesChiffrees';
+import { ligneDeValeur, refDeRegle } from '../reglesChiffrees';
 import { ligneDe } from '../modLine.testkit';
-import { RULE_REF } from '../ruleRefs';
 import { blessuresSurLeProfil, blessuresDeBase } from '../combattantDeTest.testkit';
 
 /** Lot G — Talents à effet de jeu (LDB 10) : helpers du registre + câblages moteur purs. */
@@ -60,26 +59,26 @@ describe('modificateurs de Test (LDB 10)', () => {
   it('Frappe assommante : pas de −20 à la Tête avec une arme Assommante', () => {
     const c = mk([{ name: 'Frappe assommante', times: 1 }]);
     const tgt = mk([], { id: 't' });
-    const mods = attackModifiers(c, tgt, w({ qualities: [{ id: 'assommante' }] }), { kind: 'melee', location: 'tete' });
+    const mods = attackModifiers(c, tgt, w({ qualities: [{ id: 'assommante' }] }), { kind: 'melee', location: 'tete' }).mods;
     expect(ligneDe(mods, refDeRegle('viser-une-localisation'))).toBeUndefined();
-    const sans = attackModifiers(mk([]), tgt, w({ qualities: [{ id: 'assommante' }] }), { kind: 'melee', location: 'tete' });
+    const sans = attackModifiers(mk([]), tgt, w({ qualities: [{ id: 'assommante' }] }), { kind: 'melee', location: 'tete' }).mods;
     expect(ligneDe(sans, refDeRegle('viser-une-localisation'))?.value).toBe(-20); // LDB 14 l.73
   });
   it('Tir mortel : pas de −20 de Localisation à distance', () => {
     const c = mk([{ name: 'Tir mortel', times: 1 }]);
     const tgt = mk([], { id: 't' });
-    const mods = attackModifiers(c, tgt, w({ type: 'distance', range: 30 }), { kind: 'distance', location: 'tete', distanceTiles: 5, metresPerTile: 2, resolveTrapping: findTrappingById });
+    const mods = attackModifiers(c, tgt, w({ type: 'distance', range: 30 }), { kind: 'distance', location: 'tete', distanceTiles: 5, metresPerTile: 2, resolveTrapping: findTrappingById }).mods;
     expect(ligneDe(mods, refDeRegle('viser-une-localisation'))).toBeUndefined();
   });
   it('Tireur d’élite : ignore la Taille de la cible ; Tireur embusqué : Longue 0 / Extrême ÷2', () => {
     const c = mk([{ name: "Tireur d'élite", times: 1 }]);
     const grand = mk([], { id: 't', size: 'enorme' });
-    const mods = attackModifiers(c, grand, w({ type: 'distance', range: 30 }), { kind: 'distance', distanceTiles: 5, metresPerTile: 2, resolveTrapping: findTrappingById });
-    expect(ligneDe(mods, RULE_REF['taille-cible-au-tir'])).toBeUndefined();
+    const mods = attackModifiers(c, grand, w({ type: 'distance', range: 30 }), { kind: 'distance', distanceTiles: 5, metresPerTile: 2, resolveTrapping: findTrappingById }).mods;
+    expect(ligneDe(mods, refDeRegle('taille-cible-au-tir'))).toBeUndefined();
     const sniper = mk([{ name: 'Tireur embusqué', times: 1 }]);
-    expect(sniperRangeAdjust(sniper, 'longue', modDeRegle('portee-d-une-arme', 'longue'))).toBe(0);
-    expect(sniperRangeAdjust(sniper, 'extreme', modDeRegle('portee-d-une-arme', 'extreme'))).toBe(-15);
-    expect(sniperRangeAdjust(mk([]), 'longue', modDeRegle('portee-d-une-arme', 'longue'))).toBe(-10);
+    expect(sniperRangeAdjust(sniper, 'longue', ligneDeValeur('portee-d-une-arme', 'longue')!.value)).toBe(0);
+    expect(sniperRangeAdjust(sniper, 'extreme', ligneDeValeur('portee-d-une-arme', 'extreme')!.value)).toBe(-15);
+    expect(sniperRangeAdjust(mk([]), 'longue', ligneDeValeur('portee-d-une-arme', 'longue')!.value)).toBe(-10);
   });
 });
 
@@ -140,8 +139,8 @@ describe('tests hors combat (LDB 10)', () => {
     expect(talentReverseFailed(c, { skill: { id: 'charme' } })).toBeNull();
   });
   it('Ambidextre toujours fonctionnel après la refonte (régression)', () => {
-    expect(offHandPenalty(mk([{ name: 'Ambidextre', times: 1 }]), modDeRegle('main-secondaire', 'main-secondaire'))).toBe(-10);
-    expect(offHandPenalty(mk([{ name: 'Ambidextre', times: 2 }]), modDeRegle('main-secondaire', 'main-secondaire'))).toBe(0);
-    expect(offHandPenalty(mk([]), modDeRegle('main-secondaire', 'main-secondaire'))).toBe(-20);
+    expect(offHandPenalty(mk([{ name: 'Ambidextre', times: 1 }]), ligneDeValeur('main-secondaire', 'main-secondaire')!.value)).toBe(-10);
+    expect(offHandPenalty(mk([{ name: 'Ambidextre', times: 2 }]), ligneDeValeur('main-secondaire', 'main-secondaire')!.value)).toBe(0);
+    expect(offHandPenalty(mk([]), ligneDeValeur('main-secondaire', 'main-secondaire')!.value)).toBe(-20);
   });
 });
