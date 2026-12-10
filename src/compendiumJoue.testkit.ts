@@ -632,9 +632,9 @@ export function garderLaTranche(url: string): void {
   describe(`#4020 — chaque champ du Compendium a un chemin d’écriture ATTEIGNABLE PAR L’AUTEUR (tranche ${k})`, () => garderLesCategories(rang));
 }
 
-/** Le délai de la mesure d'une catégorie (`mesurerLaCategorie`) : environ deux fois la plus longue mesurée, marge de la
- *  CI ; une catégorie qui le dépasse se nomme à son `it`. */
-const DELAI_D_UNE_CATEGORIE = 600_000;
+/** Le délai de la mesure d'une catégorie (`mesurerLaCategorie`), plafond d'un test (#2349) ; une catégorie qui le
+ *  dépasse se nomme à son `it`. */
+const DELAI_D_UNE_CATEGORIE = 60_000;
 
 /** La garde des catégories éditables de rang `rang` modulo le nombre de tranches (`TRANCHES`). */
 function garderLesCategories(rang: number): void {
