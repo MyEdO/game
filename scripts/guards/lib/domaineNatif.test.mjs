@@ -293,6 +293,42 @@ test('#2586 domaine natif Linux : un petit-fils zombie rattaché au subreaper es
   assert.equal(vu.arret.etat, 'mort')
 })
 
+test('domaine natif Linux : retrouve les enfants vivants et zombies sans les fichiers children', { timeout: 10000, skip: process.platform !== 'linux' }, () => {
+  const banc = `
+import builtins
+import importlib.util
+import json
+import os
+import subprocess
+import sys
+from unittest.mock import patch
+
+spec = importlib.util.spec_from_file_location('hote', sys.argv[1])
+hote = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(hote)
+ouvrir = builtins.open
+
+def sans_children(chemin, *args, **kwargs):
+    if os.fspath(chemin).startswith('/proc/') and os.fspath(chemin).endswith('/children'):
+        raise FileNotFoundError(chemin)
+    return ouvrir(chemin, *args, **kwargs)
+
+with subprocess.Popen([sys.executable, '-c', 'import sys; sys.stdin.buffer.read()'], stdin=subprocess.PIPE) as enfant:
+    with patch('builtins.open', sans_children):
+        vivants = sorted(hote.enfants_directs())
+        enfant.stdin.close()
+        os.waitid(os.P_PID, enfant.pid, os.WEXITED | os.WNOWAIT)
+        zombies = sorted(hote.enfants_directs())
+    print(json.dumps({'enfant': enfant.pid, 'parent': os.getppid(), 'vivants': vivants, 'zombies': zombies}))
+`
+  const r = spawnSync('python3', ['-B', '-c', banc, join(sources, 'hoteSupervision.py')], { encoding: 'utf8', timeout: 4000 })
+  assert.equal(r.status, 0, r.stderr || String(r.error))
+  const { enfant, parent, vivants, zombies } = JSON.parse(r.stdout)
+  assert.equal(parent, process.pid)
+  assert.deepEqual(vivants, [enfant], 'seul le vrai enfant vivant appartient au superviseur')
+  assert.deepEqual(zombies, [enfant], 'le PID du zombie reste détenu avant récolte')
+})
+
 test('#2586 domaine natif Linux : vue et attribuer refusés ENONSUPPORTE sans faute, descendants détaché et arrêté tués, zéro certifié', { timeout: 10000, skip: process.platform !== 'linux' }, async (t) => {
   const f = await fixture(t)
   const worker = f.lire('worker.json')

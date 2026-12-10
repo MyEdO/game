@@ -73,12 +73,16 @@ class Refus(Exception):
 
 def enfants_directs():
     pids = set()
-    for tache in os.listdir("/proc/self/task"):
+    for nom in os.listdir("/proc"):
+        if not nom.isdecimal():
+            continue
+        pid = int(nom)
         try:
-            with open("/proc/self/task/" + tache + "/children", encoding="ascii") as fichier:
-                pids.update(int(pid) for pid in fichier.read().split())
-        except FileNotFoundError:
-            pass
+            # WNOWAIT garde le PID réservé jusqu'à sa récolte par le superviseur.
+            os.waitid(os.P_PID, pid, os.WEXITED | os.WNOHANG | os.WNOWAIT | WALL)
+        except ChildProcessError:
+            continue
+        pids.add(pid)
     return pids
 
 
@@ -206,6 +210,7 @@ def main():
     parent = int(sys.argv[1])
     node, worker, adresse, jeton, dossier = sys.argv[2:7]
     delai = int(sys.argv[7])
+    signal.signal(signal.SIGCHLD, signal.SIG_DFL)
     for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
         signal.signal(sig, interrompre)
     prctl(36, 1)
