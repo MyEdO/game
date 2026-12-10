@@ -237,9 +237,9 @@ const typeDeLaDonnee = (d) =>
   (ts.isInterfaceDeclaration(d) || ts.isTypeAliasDeclaration(d)) && norm(d.getSourceFile().fileName).includes(`/${dossierDe('data')}/`);
 
 /** Le symbole auquel un identifiant se résout, alias d'import traversés ; `undefined` sans symbole ou d'un alias
- *  irrésoluble. */
+ *  irrésoluble. Le nom d'une propriété raccourcie (`{ foo }`) se résout en sa VALEUR, pas en la propriété. */
 function symboleResolu(checker, id) {
-  const sym = checker.getSymbolAtLocation(id);
+  const sym = ts.isShorthandPropertyAssignment(id.parent) && id.parent.name === id ? checker.getShorthandAssignmentValueSymbol(id.parent) : checker.getSymbolAtLocation(id);
   if (!sym || !(sym.flags & SymbolFlags.Alias)) return sym;
   try {
     return checker.getAliasedSymbol(sym);
