@@ -155,7 +155,7 @@ import { passiveSection, effectsSection, careerGrantSection, spellFlowSection } 
 import { facesDeLaTable, opRows, tableRows } from './opRows';
 import { humanizeCastBonus, humanizeCondition, humanizeFormula, effetDeContrecoup } from './humanize';
 import type { NiveauDEtablissement } from '../../data/schemas/grammaire/etablissement';
-import { qualiteDeReposSchema } from '../../data/schemas/grammaire/valeurs';
+import { qualiteDeReposSchema, temperatureSchema } from '../../data/schemas/grammaire/valeurs';
 import {
   libelleDUnEnginAuCodex,
   reverseGroups,
@@ -518,6 +518,13 @@ const careerStatusRange = (levels: readonly EntreeDuDataset<'careerLevels'>[]): 
  */
 const valeurFR = (fichier: string, champ: string, valeur: string): string =>
   libelleDeValeur(noeudDuChamp(fichier, champ), valeur);
+
+/** Le Test d'Exposition d'une température (`weather.json › temperatures[]`), lu par sa fiche et par la météo marine ;
+ *  `null` sans Test. MDG 13 l.203-225 ; EDOC 08 l.90 */
+const testDeTemperature = (t: EntreeDuDataset<'weatherTemperatures'>, cat: Catalogue): string | null =>
+  t.difficulty && t.exposure
+    ? tr('codex.fiche.testToutesLesH', { testEveryHours: String(t.testEveryHours), v: libelleDeDifficulte(t.difficulty, coeurDeLaPartie(cat)), exposure: libelleDeValeur(temperatureSchema.shape.exposure, t.exposure) })
+    : null;
 
 /** Section « Issues par Degrés de Réussite » d'une Activité (bandes `OutcomeBand[]`) : une sous-tête par
  *  bande (issue + fourchette de DR + gate de bataille) puis note verbatim, résolveur, rendu, effets et
@@ -2061,10 +2068,10 @@ const CODEX_SPECS = {
     })),
   },
   weatherTemperatures: {
-    label: 'codex.fiche.temperatures', group: 'tables', cluster: 'codex.fiche.voyageTerrestre',
+    label: 'codex.fiche.temperatures', group: 'tables',
     build: (_bibliotheque, cat) => collectionDuCatalogue('weatherTemperatures', cat).map((t) => ({
       id: t.id, label: t.label, source: src(t.source, cat),
-      meta: facts(fact(tr('codex.fiche.temperature'), t.difficulty ? tr('codex.fiche.testToutesLesH', { testEveryHours: String(t.testEveryHours), v: libelleDeDifficulte(t.difficulty, coeurDeLaPartie(cat)), exposure: String(t.exposure) }) : null)),
+      meta: facts(fact(tr('codex.fiche.temperature'), testDeTemperature(t, cat))),
     })),
   },
   raceAppearance: {
@@ -2747,7 +2754,7 @@ const CODEX_SPECS = {
           },
           {
             title: tr('codex.fiche.temperature'), layout: 'list',
-            rows: temperatures.map((t) => ({ t: 'kv', k: t.label, v: t.difficulty ? tr('codex.fiche.testToutesLesH', { testEveryHours: String(t.testEveryHours), v: libelleDeDifficulte(t.difficulty, coeurDeLaPartie(cat)), exposure: String(t.exposure) }) : '—' } as CodexRow)),
+            rows: temperatures.map((t) => ({ t: 'kv', k: t.label, v: testDeTemperature(t, cat) ?? '—' } as CodexRow)),
           },
           {
             title: tr('codex.fiche.visibilite'), layout: 'list',

@@ -1105,7 +1105,6 @@ const META_DE_LA_METEO_MARINE = {
   vent: { label: 'Vent' },
 };
 export const meteoMarineSchema = nommerChamps(z.strictObject(AXES_DE_LA_METEO_MARINE), META_DE_LA_METEO_MARINE);
-/** Climat IMPOSÉ : les seuls axes qu'il fixe, un au moins. MDG 15 l.189, l.199, l.248 */
 /** Une température de la météo, commune à la terre et à la mer (`weather.json › temperatures[]`). MDG 13 l.203-225 ;
  *  EDOC 08 l.90 ; LDB 18 l.328 */
 export const temperatureSchema = structureDuDomaine(nommerChamps(z.strictObject({
@@ -1113,7 +1112,7 @@ export const temperatureSchema = structureDuDomaine(nommerChamps(z.strictObject(
   label: z.string(),
   testEveryHours: z.number().optional(),
   difficulty: difficultySchema.optional(),
-  exposure: z.enum(['chaleur', 'froid']).optional(),
+  exposure: enumNomme({ chaleur: 'Chaleur', froid: 'Froid' }).optional(),
   litresParJour: z.number().optional(),
   gatedByRule: ref('regleOptionnelle').optional(),
   source: sourceRefSchema,
@@ -1131,6 +1130,7 @@ export const temperatureSchema = structureDuDomaine(nommerChamps(z.strictObject(
   ticket: 6498,
 });
 
+/** Climat IMPOSÉ : les seuls axes qu'il fixe, un au moins. MDG 15 l.189, l.199, l.248 */
 export const meteoImposeeSchema = nommerChamps(z.strictObject({
   precipitations: AXES_DE_LA_METEO_MARINE.precipitations.optional(),
   temperature: AXES_DE_LA_METEO_MARINE.temperature.optional(),

@@ -103,7 +103,7 @@ export function stageExposureDifficulty(weather: Weather, hasCloak: boolean, has
 type TemperatureDef = EntreeDuDataset<'weatherTemperatures'>;
 
 /** MDG 13 l.203-225 ; EDOC 08 l.90 */
-export function temperatureDef(id: string, cat: Catalogue = catalogueDuProcessus()): TemperatureDef {
+export function temperatureDef(id: string, cat: Catalogue): TemperatureDef {
   return garanti(entreeDe('weatherTemperatures', id, cat), id, 'weather.json › temperatures');
 }
 
