@@ -16,7 +16,7 @@ import type { Combatant } from '../engine/types';
 import type { PlayerText } from '../i18n/playerText';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { oppositionDeLEtape } from './cascade';
+import { compteurDeSequence, oppositionDeLEtape } from './cascade';
 import type { Jeu } from './etat';
 import { meneurDuMonde, porteurParId } from './monde/combatants';
 import type { CascadeStep, CascadeStepMeta, OpposedFreeze } from './pendings';
@@ -38,14 +38,15 @@ export function prixDeCargaisonLocale(s: Jeu, placeId: IdDeLieu | undefined, car
 }
 
 /** L'étape de Marchandage du genre `kind` : le marchandeur que les `marchandeurs` désignent, soutenu par le groupe,
- *  contre l'opposition figée de `meta.opposed` ; `actionLabel` nomme l'achat ou la vente. MSRC 13 l.127, l.158 ;
- *  MDG 15 l.335, l.385 ; LDB 12 l.187-200 */
+ *  contre l'opposition figée de `meta.opposed` ; `actionLabel` nomme l'achat ou la vente. Ses issues après le dé :
+ *  « Conclure », son défaut, ou « Refuser le marché » (`step.chosen`) ; avant le dé, elle s'annule (`annulable`).
+ *  MSRC 13 l.127, l.158 ; MDG 15 l.335, l.385 ; LDB 12 l.187-200 ; CRB 028 l.182 */
 export function etapeDeMarchandage(
   s: Jeu, marchandeurs: readonly Combatant[], kind: GenreDEtape, actionLabel: string, stake: StakeRef, meta: CascadeStepMeta,
-  cat: Catalogue = catalogueDuProcessus(),
+  annulable: NonNullable<CascadeStep['annulable']>, cat: Catalogue = catalogueDuProcessus(),
 ): BuiltCascadeStep {
-  return garanti(monoStep({
-    id: kind,
+  const etape = garanti(monoStep({
+    id: `${kind}-${compteurDeSequence(s, 'test')}`,
     kind,
     label: composeRollLabel(undefined, actionLabel, MARCHANDAGE, cat),
     groupe: { membres: marchandeurs, soutiens: () => s.party },
@@ -53,7 +54,9 @@ export function etapeDeMarchandage(
     difficulty: 'intermediaire',
     stake,
     meta,
+    issues: [{ key: 'conclure', label: t('cargo.conclureLeMarche') }, { key: 'refuser', label: t('cargo.refuserLeMarche') }],
   }, cat), kind, 'étape de Marchandage');
+  return { ...etape, annulable };
 }
 
 /** L'opposition de l'opposant `nom` d'un Marchandage (le marchand, l'acheteur, le vendeur d'un billet), figée à
@@ -65,6 +68,8 @@ export function oppositionDuMarchand(aT: TestResult, nom: PlayerText, drDuGroupe
     attackerName: nom,
     test: MARCHANDAGE,
     difficulty: 'intermediaire',
+    defenderMustWin: true,
+    masque: 'value',
     ...(drDuGroupe ? { bonusSL: drDuGroupe } : {}),
   };
 }
@@ -120,8 +125,8 @@ export type PrixAu = (pct: number) => Money;
 export const entreesDuNegoce = (issue: IssueDuNegoce, sens: SensDuPrix, prixAu: PrixAu): EntreeDuJournal[] =>
   (issue.negociateur && issue.pct ? [entreeDeFait(issue.negociateur, faitDePrix(issue.negociateur, issue.pct, sens, { de: prixAu(0), vers: prixAu(issue.pct) }))] : []);
 
-/** Ce que l'étape de Marchandage de vente jetée annonce et applique : le prix qu'elle fait au lot, que `prixAu` résout,
- *  sa ligne étant celle de la vente conclue (`etapeDeConclusion`). */
+/** Le prix que l'étape de Marchandage de vente jetée fait au lot, que `prixAu` résout, avant la ligne de la vente
+ *  qu'elle conclut. */
 export const appliqueDuMarchandageDeVente = (issue: IssueDuNegoce, prixAu: PrixAu): Applique =>
   entreesDuNegoce(issue, 'vente', prixAu);
 

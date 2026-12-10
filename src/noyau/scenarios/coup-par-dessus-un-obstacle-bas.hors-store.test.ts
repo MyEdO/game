@@ -1,4 +1,5 @@
 import { reglerLaPartie } from '../reglesDeLaPartie.testkit';
+import { refDeRegle } from '../../engine/reglesChiffrees';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { MELEE, heroDuDuel, ouvrirLeDuel } from '../combatDeTest.testkit';
@@ -12,8 +13,7 @@ import { cliquerSurLeCombattant } from '../combatOrParty';
 import { combatGeomOf } from '../mount';
 import { seedBattleRng } from '../battleRng';
 import { ligneDe } from '../../engine/modLine.testkit';
-import { RULE_REF } from '../../engine/ruleRefs';
-import type { Combatant, ModLine, Weapon } from '../../engine/types';
+import { montantDe, type Combatant, type LigneDeModificateur, type ModLine, type Weapon } from '../../engine/types';
 
 /**
  * #4105 lot 2 : le coup par-dessus un obstacle bas prend le couvert de l'arête qui abrite sa cible, celui du tir.
@@ -24,7 +24,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const MURET = 'mur-en-pierres-seches';
-const COUVERT = RULE_REF['cible-sous-couverture'];
+const COUVERT = refDeRegle('cible-sous-couverture');
 const ARC = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 48, reload: 0, qualities: [], uid: 'arc', loaded: true } as unknown as Weapon;
 const HALLEBARDE: Weapon = { ...MELEE, label: 'Hallebarde', reach: 'Très longue' } as Weapon;
 
@@ -33,7 +33,7 @@ const scene = (): Scene => banc.getState().scene!;
 const contact = (A: Combatant, B: Combatant) => distanceDeContact(scene(), A, B);
 /** Ce que la ligne du jet NOMME : ses modificateurs et la composition de sa Difficulté. */
 const nomme = (d: { mods?: readonly ModLine[]; difficultyParts?: readonly ModLine[] }): ModLine[] => [...(d.mods ?? []), ...(d.difficultyParts ?? [])];
-const couvertDe = (lignes: readonly ModLine[] | undefined) => ligneDe(lignes, COUVERT)?.value;
+const couvertDe = (lignes: readonly LigneDeModificateur[] | undefined) => { const l = ligneDe(lignes, COUVERT); return l && montantDe(l); };
 const couvertMelee = (A: Combatant, B: Combatant) => couvertDe(attackEnv(banc.getState, A, B, MELEE).env);
 const surLArete = (a: { x: number; y: number }, b: { x: number; y: number }) => {
   const e = edgeOf(a.x, a.y, b.x, b.y)!;

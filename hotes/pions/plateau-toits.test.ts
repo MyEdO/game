@@ -117,6 +117,22 @@ describe('une arête couverte (#6476)', () => {
     const hauteur = (g: Element) => Number(/translate\([\d.-]+,([\d.-]+)\)/.exec(g.getAttribute('transform')!)![1]);
     expect(hauteur(pans[0]) - hauteur(pans[1])).toBeCloseTo(40, 3);
   });
+
+  it('dresse d’un seul tenant sur toute sa hauteur une pièce sans mur qui la porte, son pied sur l’arête (#6529)', () => {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-40 -120 80 140"><path class="herse-d-epreuve" d="M-23,-11L23,11"/></svg>`;
+    const el = document.createElement('div');
+    el.innerHTML = dessinerLePlateau(terrainDeTest({
+      w: 2, h: 1, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 2, h: 1 }, motifs: {}, horsCarte: { sol: null, fonduCases: 4, penombre: '#000000' }, lueurs: [], decors: [],
+      cases: Array.from({ length: 2 }, () => ({ terrain: 'sol', teintes: ['#a7a39d', '#7c7872'] as [string, string], bati: true, hauteurM: 0, vue: 2 as const })),
+      aretes: [{ cle: 'emplie', cases: [], milieu: { x: 1, y: -0.5 }, sens: { x: 1, y: 0 }, pied: 0, piece: 'porte-ouverte', famille: 'colombage', palette: {}, dessin: { piece: svg, mur: null }, etages: 2 }],
+    })).svg;
+    const pans = [...el.querySelectorAll('.arete[data-cle="emplie"] > g')];
+    expect(pans).toHaveLength(1);
+    const [a, b, c, d] = /matrix\(([^)]+)\)/.exec(pans[0].getAttribute('transform')!)![1].split(',').map(Number);
+    const dresse = (x: number, y: number) => [a * x + c * y, b * x + d * y];
+    expect(dresse(23, 11.5), 'le pied reste sur l’arête').toEqual([23, 11.5]);
+    expect(dresse(0, -57.5), 'le haut du pan monte de deux pans').toEqual([0, -115]);
+  });
 });
 
 describe('ce qu’un toit gardé couvre (MyEdO/game#6522)', () => {

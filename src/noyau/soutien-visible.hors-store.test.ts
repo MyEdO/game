@@ -6,7 +6,7 @@ import { cleDeFixture } from './noyau.testkit';
 import { openPartyTest } from './rollSeam';
 import { routeTriggeredTest } from './combat/triggeredTest';
 import { findTrappingById, refLabel } from '../data';
-import { RULE_REF } from '../engine/ruleRefs';
+import { refDeRegle } from '../engine/reglesChiffrees';
 import { testFlow } from './monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
@@ -104,7 +104,7 @@ describe('#1064 — le pending PORTE le détail du Soutien (couture)', () => {
     const step = banc.getState().pendingCascade!.participants[0];
     expect(step.base).toBe(35); // Niveau de Compétence NU du meneur (Ag 30 + 5), LDB 09 l.17
     expect(step.target).toBe(45); // …le Soutien reste un MODIFICATEUR compris dans la cible (l.189-190)
-    expect(step.mods).toEqual([{ label: refLabel('regles', RULE_REF.soutien), value: 10, famille: 'jet', ref: RULE_REF.soutien, by: [{ id: 'h2' }] }]);
+    expect(step.mods).toEqual([{ label: refLabel('regles', refDeRegle('soutien')), value: 10, famille: 'jet', ref: refDeRegle('soutien'), by: [{ id: 'h2' }] }]);
   });
 });
 

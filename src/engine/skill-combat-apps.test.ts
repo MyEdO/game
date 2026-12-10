@@ -107,7 +107,7 @@ describe('Mode de défense « social » branché dans le moteur (LDB 09 l.287)',
   });
   it('defenseModifiers(social) : ni « Main secondaire », ni « Neige », ni « Maniement deux armes »', () => {
     const neige: ModLine = { label: 'Neige', value: -10, famille: 'circonstance', ref: refDeRegle('neige-eau-terrain-difficile') };
-    const mods = defenseModifiers(defender(), 'social', [neige], defender().weapons[0], cat);
+    const mods = defenseModifiers(defender(), 'social', [neige], defender().weapons[0], cat).mods;
     expect(ligneDe(mods, RULE_REF['combat-deux-armes'])).toBeUndefined();
     expect(ligneDe(mods, refDeRegle('main-secondaire'))).toBeUndefined();
     expect(ligneDe(mods, neige.ref!)).toBeUndefined();

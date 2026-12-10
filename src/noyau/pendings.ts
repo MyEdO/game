@@ -16,6 +16,8 @@ import type {
   ContexteDeTest,
   Main,
   ItemInstance,
+  LigneDeDR,
+  LigneDeModificateur,
 } from '../engine/types';
 import type { DiceSpec } from '../engine/dice';
 import type { EntreeDuJournal } from '../engine/journal';
@@ -31,7 +33,7 @@ import type { Dialogue, Scene } from './monde/scene';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import type { GameOp, OpsCtx, OpsCtxGele, PairedSense } from '../engine/ops';
 import type { TestResult, EchecSansJet, JetPose, CibleMesuree, DR, Verdict, CeQueTeste } from '../engine/tests';
-import type { AttackComposition, AttackResult, DefenseMode, JetDePiece, ModLine } from '../engine/combat';
+import type { AttackComposition, AttackResult, DefenseMode, JetDePiece, ModLine, RollMask } from '../engine/combat';
 import type { AttackKind, ManoeuvreComposee } from '../engine/creatureAttacks';
 import type { CriticalResolved, OrigineCritique } from '../engine/critical';
 import type { OupsResolved } from '../engine/oups';
@@ -253,7 +255,7 @@ export interface PendingTest {
   itemUid?: string;
   /** Lignes de DR de l'outil `itemUid` entrées dans `sl` (`lignesDuTestRateALObjet`), absentes si elles ne valent rien :
    *  la Chance repart du DR d'avant elles. LDB 60 l.22, l.58 */
-  modsDR?: ModLine[];
+  modsDR?: LigneDeDR[];
   /** Jet double du dé écrit (Maladresse si en plus c'est un échec) — pour casser un outil Bâclé hors combat. */
   isDouble?: boolean;
   /** ÉCRÊTAGE réellement subi par `target` (bornes de `TestPolicy`, `engine/tests.clampTarget`) —
@@ -424,7 +426,7 @@ export interface PendingAttack {
    *  (`mountedDodgeMods`, LDB 14 l.184). Un défaut forgé (0, ou une
    *  distance recalculée) ferait dire au résultat une autre Difficulté que le jet d'origine. */
   distanceTiles?: number;
-  dodgeMods?: ModLine[];
+  dodgeMods?: LigneDeModificateur[];
   result: AttackResult | null; // null = pas encore lancé
   /** Relance par Chance déjà effectuée (1 max/Test, LDB 12 l.40). */
   rerolled?: boolean;
@@ -706,7 +708,7 @@ export interface PendingShipBattery extends MultiPending<ShipBatteryParticipant>
   undercrew?: { dr: number; capSuccesMinime: boolean };
   /** DR plats du Test d’équipage, dont les lignes nommées `modsDR`. */
   extraDR?: number;
-  modsDR?: ModLine[];
+  modsDR?: LigneDeDR[];
 }
 /** Manœuvre navale en TEST D'ÉQUIPAGE (MDG 13-14) : chaque rôle tenu lance son Test, les DR sont sommés (rôle
  *  essentiel ×2) + la bande de Moral ; le total tient lieu de DR de Navigation. La direction (`turnSteps`, choisie
@@ -1298,7 +1300,7 @@ export interface PendingDefense {
    *  mêmes Dégâts selon qu'elle traverse ou non la fenêtre.
    *  `env` = modificateurs de scène/situation du breakdown d'attaque ; `withhold` = « Retenir ses coups »
    *  (AA 07 l.59-61) ; `dmgProxy` = Force (Bonus) + Taille de la MONTURE en Charge montée (LDB 14 l.183). */
-  env?: ModLine[];
+  env?: LigneDeModificateur[];
   withhold?: boolean;
   dmgProxy?: { sb: number; size: Combatant['size'] };
   /** Difficulté FIGÉE du jet d'attaque (#1153 L4) : le jet est roulé À L'OUVERTURE, avec un contexte
@@ -1679,9 +1681,12 @@ export interface OpposedFreeze {
   difficulty?: Difficulty;
   /** Le DÉFENSEUR (le jeteur de CE Test) est le camp que le RAW nomme « vous », celui qui doit
    *  REMPORTER pour que la conséquence tombe (Piège-lame, LDB 62 l.280) — `FlowTest.opposed.
-   *  defenderMustWin` figé. Absent : le jeteur RÉSISTE (Assommante, l.235). Lu au SEUL cas d'égalité
-   *  parfaite (`opposedBranchSuccess`, LDB 12 l.160). */
+   *  defenderMustWin` figé. Absent : le jeteur RÉSISTE (Assommante, l.235). Lu aux SEULS cas d'égalité :
+   *  parfaite (`opposedBranchSuccess`, LDB 12 l.160), et d'issues au `5e`, où il est l'initiateur (CRB 024 l.83). */
   defenderMustWin?: boolean;
+  /** Le masque de la ligne de l'attaquant une fois révélée (`'value'` : sa cible reste cachée, son dé et son DR se
+   *  montrent) ; absent : la ligne entière se montre. */
+  masque?: RollMask;
 }
 
 /** Ce qu'une RANGÉE lit du freeze pour trancher son issue (`stepOpposedFreeze` → `opposedCascadeRoll`) :
@@ -1858,7 +1863,7 @@ export interface DesarmementEnSuspens {
  *  deux Flows OPTIONNELS pour l'étape GÉNÉRIQUE `testDeclenche` (la conséquence `onSuccess`/`onFail`
  *  voyage dans le `meta`, exécutée par l'applier — un Flow est pur-donnée, donc sérialisable). */
 export interface CascadeStepMeta {
-  [key: string]: number | string | boolean | string[] | ModLine[] | Flow | GameOp[] | OpsCtxPorte | Cloture[]
+  [key: string]: number | string | boolean | string[] | ModLine[] | LigneDeDR[] | Flow | GameOp[] | OpsCtxPorte | Cloture[]
     | OpposedFreeze | FreeAttackFreeze | BladeTrapFreeze | ManeuverDefenseFreeze | IdentitesDuChoix | EffectSource
     | import('./verdictsDInterlude').CibleDeDressage | import('./restFlow').RepriseDuRepos | import('./recolte').EtatDeRecolte | ColonnesDeMutation
     | readonly import('./bourseFlow').ObjetsDuPrix[] | readonly import('./etatsDesLieux').FretDuPrix[]
@@ -1926,7 +1931,7 @@ export interface CascadeStepMeta {
   /** MDG 13 l.148 */
   foulingDay?: number;
   /** Lignes nommées appliquées en DR au total de la bande avant plafond. */
-  aggregateDRMods?: ModLine[];
+  aggregateDRMods?: LigneDeDR[];
   /** Plafond CHIFFRÉ du total sommé, versé par le flux propriétaire (naval : « jamais mieux qu'un
    *  Succès Minime », Manque de bras MDG 14 l.55 — `capToSuccesMinime`). Absent = aucun plafond. */
   aggregateCapTo?: number;
@@ -2370,6 +2375,9 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   meta?: CascadeStepMeta;
   /** Étape déjà validée (conséquence appliquée). */
   committed?: boolean;
+  /** L'étape s'annule avant son dé (`annulerLEtapeCourante`) : elle se valide sans jet, son applier n'y faisant rien,
+   *  et les étapes de `remplacement` prennent sa place. */
+  annulable?: { remplacement?: readonly CascadeStep[] };
   /** Conséquence appliquée à la validation (journal) — gardée pour rester lisible dans la pile.
    *  Ligne STRUCTURÉE (#349) : `RecapLine[]`. */
   outcome?: RecapLine[];

@@ -26,9 +26,11 @@ import {
   type FieldDesc,
 } from '../codex/editFields';
 import { valeurNeuveDe, variantesAChoisir } from '../valeursNeuves';
-import { jsonCanonique } from '../../lib/jsonCanonique.mjs';
-import { lecteurDesPoints, type PointDuChemin } from '../../data/schemas/grammaire/descente';
+import { jsonCanonique, memeJsonCanonique } from '../../lib/jsonCanonique.mjs';
+import { estConteneur, lecteurDesPoints, type PointDuChemin } from '../../data/schemas/grammaire/descente';
 import { auChemin, estObjet } from '../../lib/objet.mjs';
+import { memoByRefDeps } from '../monde/sceneMemo';
+import { memoParIdentite } from '../../lib/memoParIdentite';
 import { adresseRecalee, adresseRescellee, adressesScellees, estCheminDerive, type SourceDeLEdition } from './adresseDeProse';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -84,9 +86,12 @@ function cleExigeeParSonRecord(lire: (chemin: readonly Segment[]) => PointDuChem
   const cle = chemin[chemin.length - 1];
   const { noeuds, valeur: record } = lire(chemin.slice(0, -1));
   if (typeof cle !== 'string' || !estObjet(record) || !(cle in record)) return false;
-  const sans = Object.fromEntries(Object.entries(record).filter(([k]) => k !== cle));
-  return noeuds.some((n) => recordDuNoeud(n) !== undefined && fauteNeuve(n, record, sans, cat) !== undefined);
+  return noeuds.some((n) => recordDuNoeud(n) !== undefined && clesExigees(n as object)(record, [cat], () => new Set(Object.keys(record).filter((k) =>
+    fauteNeuve(n, record, Object.fromEntries(Object.entries(record).filter(([c]) => c !== k)), cat) !== undefined))).has(cle));
 }
+
+/** Les clés exigées retenues par nœud, puis par record et par catalogue (`cleExigeeParSonRecord`, #6574). */
+const clesExigees = memoParIdentite((_noeud: object) => memoByRefDeps<Objet, ReadonlySet<string>>());
 
 /** Le formulaire de forme `forme`, de donnée `donnee` : le champ de tête de chacun de ses champs offerts, décrit par
  *  `inferFields` sur son nœud, vidable si aucun porteur ne l'exige, dans son contexte : ce qu'il offre sous lui
@@ -126,13 +131,12 @@ function admise(noeud: unknown, actuelle: unknown, valeur: unknown, cat: Catalog
   if (valeur === undefined) return retirable(noeud);
   const choix = choixDuNoeud(noeud, cat);
   if (choix) return choix.some((o) => o.valeur === valeur);
-  if (champsDeclares(noeud)) return jsonCanonique(valeur) === jsonCanonique(valeurNeuveDe(noeud, cat));
+  if (champsDeclares(noeud)) return memeJsonCanonique(valeur, valeurNeuveDe(noeud, cat));
   const parse = () => parserSousCatalogue(noeud as z.ZodType, valeur, cat).success;
-  const jouee = jsonCanonique(valeur);
   const union = unionDuNoeud(noeud, cat);
   if (union) {
     const courante = varianteCourante(union, actuelle)?.noeud;
-    return variantesAChoisir(noeud, actuelle, cat)!.some((v) => jsonCanonique(v.valeur) === jouee)
+    return variantesAChoisir(noeud, actuelle, cat)!.some((v) => memeJsonCanonique(v.valeur, valeur))
       || ((unionDuNoeud(courante, cat) !== undefined || elementDuNoeud(courante) !== undefined) && admise(courante, actuelle, valeur, cat)) || parse();
   }
   return parse();
@@ -262,11 +266,17 @@ export type RefusDeValeur = 'nonOffert' | 'horsSorte' | 'illisible' | 'requis' |
 /** Ce qu'écrit une valeur : la donnée écrite, ou son refus. */
 export type EcritureDeValeur<T> = { ok: true; valeur: T } | { ok: false; refus: RefusDeValeur };
 
+/** Les fautes du parse retenues par nœud, puis par donnée objet ou liste et par catalogue (`fautesDuParse`, #6574). */
+const fautesRetenues = memoParIdentite((_noeud: object) => memoByRefDeps<object, readonly { cle: string; message: string }[]>());
+
 /** Les fautes du parse de l'objet de schéma `objet` sur `donnee`, sous le catalogue `cat`, chacune par son message et
- *  son chemin, ses rangs effacés : un retrait décale les rangs des éléments qui le suivent. */
-const fautesDuParse = (objet: unknown, donnee: unknown, cat: Catalogue): { cle: string; message: string }[] =>
-  (parserSousCatalogue(objet as z.ZodType, donnee, cat).error?.issues ?? [])
+ *  son chemin, ses rangs effacés : un retrait décale les rangs des éléments qui le suivent. Celles d'une donnée objet ou
+ *  liste sont retenues (`fautesRetenues`). */
+function fautesDuParse(objet: unknown, donnee: unknown, cat: Catalogue): readonly { cle: string; message: string }[] {
+  const parse = (): readonly { cle: string; message: string }[] => (parserSousCatalogue(objet as z.ZodType, donnee, cat).error?.issues ?? [])
     .map((i) => ({ cle: jsonCanonique([i.path.map((p) => (typeof p === 'number' ? '#' : String(p))), i.message]), message: i.message }));
+  return estConteneur(donnee) ? fautesRetenues(objet as object)(donnee, [cat], parse) : parse();
+}
 
 /** Le message de la première faute du parse de `objet` sur `apres` qui n'était pas déjà sur `avant`, compte tenu des
  *  fautes égales (`fautesDuParse`, sous le catalogue `cat`) ; `undefined` sans faute neuve. */
@@ -313,8 +323,8 @@ export function avecLaValeur(objet: unknown, donnee: Objet, chemin: readonly Seg
   const rang = typeof chemin[chemin.length - 1] === 'number';
   const retiree = ecrite === undefined && ((rang && point !== undefined) || recordDuNoeud(noeuds.length > 1 ? noeuds[noeuds.length - 2] : objet) !== undefined);
   const cleNeuve = !rang && recordDuNoeud(noeuds.length > 1 ? noeuds[noeuds.length - 2] : objet) !== undefined;
-  const neuve = () => (rang || cleNeuve) && point === undefined && jsonCanonique(ecrite) === jsonCanonique(valeurNeuveDe(dernier, cat));
-  const ecrivable = poses ? poses.some((c) => c.refus === null && jsonCanonique(c.valeur) === jsonCanonique(ecrite)) : retiree || videe || admise(dernier, point, ecrite, cat) || neuve();
+  const neuve = () => (rang || cleNeuve) && point === undefined && memeJsonCanonique(ecrite, valeurNeuveDe(dernier, cat));
+  const ecrivable = poses ? poses.some((c) => c.refus === null && memeJsonCanonique(c.valeur, ecrite)) : retiree || videe || admise(dernier, point, ecrite, cat) || neuve();
   if (!ecrivable) return { ok: false, refus: valeur === null ? 'illisible' : ecrite === undefined ? 'horsSorte' : refusDeSorte(dernier, ecrite, cat) };
   const apres = ecrit(donnee, chemin, ecrite, (rang) => retirable(noeuds[rang])) as Objet;
   const retrait = ecrite === undefined || videe || (Array.isArray(point) && Array.isArray(ecrite) && ecrite.length < point.length);
@@ -333,7 +343,7 @@ function ouSEcrit({ noeud, champs: offerts, retraits }: FormeDuFormulaire, donne
   const retrait = valeur === undefined ? cheminDuRetrait(noeud, donnee as Objet, chemin, choix, cat) : { chemin, vide: valeur };
   if (typeof retrait === 'string') return { ok: false, refus: retrait };
   const ecrit = retrait.chemin;
-  const declare = valeur === undefined && jsonCanonique(ecrit) === jsonCanonique(chemin) && retraits.some((r) => jsonCanonique(r) === jsonCanonique(chemin));
+  const declare = valeur === undefined && memeJsonCanonique(ecrit, chemin) && retraits.some((r) => memeJsonCanonique(r, chemin));
   const porte = valeur === undefined && typeof ecrit[ecrit.length - 1] === 'number' ? ecrit.slice(0, -1) : ecrit;
   const offerte = declare || ecritureOfferte(offerts, porte, auChemin(donnee, porte));
   return offerte && !estCheminDerive(noeud, donnee, ecrit) ? { ok: true, ecrit, valeur: retrait.vide } : { ok: false, refus: 'nonOffert' };

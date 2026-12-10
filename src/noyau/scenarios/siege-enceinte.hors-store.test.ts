@@ -1,11 +1,11 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
+import { refDeRegle } from '../../engine/reglesChiffrees';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { ouvrirLeDuel } from '../combatDeTest.testkit';
 import { armeDeTest, objetDeTest } from '../../engine/objetsDeTest.testkit';
 import { weaponFromItem } from '../../engine/items';
 import { ligneDe } from '../../engine/modLine.testkit';
-import { RULE_REF } from '../../engine/ruleRefs';
 import { lancerLeScenario } from '../lancementDeScenario';
 import { cliquerSurLeCombattant } from '../combatOrParty';
 import { lancementDuScenario } from '../../scenes/test-scenarios/_shared';
@@ -13,6 +13,11 @@ import { scenario } from '../../scenes/test-scenarios/siege-enceinte';
 import { distanceDeContact } from '../../noyau/monde/footprint';
 import { lineOfSightCover } from '../../noyau/monde/lineOfSight';
 import { isWalkable, wallBetween, structureAt, structureIsDown, heightAt } from '../../noyau/monde/scene';
+import { cretesDesFacades } from '../../noyau/monde/volume/creneaux';
+import { capsSolid, DECK_THICKNESS_M } from '../../noyau/monde/volume/floors';
+import { METRES_PER_LEVEL } from '../../noyau/monde/relief';
+import { terrainDeLaScene } from '../../hote/projection';
+import { sceneMetresPerTile } from '../../geometry/grid';
 import { placeCombatant } from '../../noyau/monde/spawn';
 import { reachable, pathTo } from '../../noyau/monde/path';
 import { attackEnv, attackPlan, buildAiInput, collapseStructure, etatDeTourNeuf, runEnemyAI } from '../../noyau/combatFlow';
@@ -95,13 +100,12 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
     expect(herses).toEqual(GATE_COLS.map((x) => ({ x, y: MOUTH_ROW, side: 'N', z: 0 })));
     // MODÈLE GÉNÉRAL (comme un bâtiment) : la MASSE est un BLOC PLEIN `mur` (terrain z0) — le moteur en dérive
     // toutes les faces —, le chemin de ronde une COUCHE DE SOL `pierre` marchable posée par-dessus (z1, 4 m).
-    // AUCUNE « zone rempart » gameplay : la seule donnée sur z1 est la CRÉNELURE (décoration de rendu).
+    // AUCUNE « zone rempart » gameplay.
     const z0 = s.layers.find((l) => l.z === 0)!;
     const z1 = s.layers.find((l) => l.z === 1)!;
     const W = s.dimensions.w;
     const t0 = (x: number, y: number) => z0.tiles[y * W + x];
     const t1 = (x: number, y: number) => z1.tiles[y * W + x];
-    expect(z1.crenellated).toBeDefined(); // crénelure = DÉCORATION de rendu (n'affecte NI passabilité NI LdV — cf. plus bas)
     expect(s.walls!.some((w) => w.structure === 'mur-en-pierre')).toBe(false); // courtine = terrain (bloc plein), pas WallSeg
     // Courtine = bloc plein `mur` au sol (IMPASSABLE + opaque) ; colonnes de PORTE = sol `pierre` passable (tunnel).
     for (const x of [0, 8, 21, 29]) for (const y of [MOUTH_ROW, INNER_ROW]) {
@@ -122,6 +126,24 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
     expect(t0(0, 39)).not.toBe('mur'); // rangée 39 (cour) HORS enceinte
     // La verticalité du rempart est la COUCHE z1 (4 m) + le bloc plein du terrain, pas un champ `WallSeg.height`.
     expect(s.walls!.every((w) => !('height' in w))).toBe(true);
+  });
+
+  it('enceinte : des merlons sur ses SEULES faces extérieures, et la porte voûtée sous le chemin de ronde (#6529)', () => {
+    const s = scenarioConstruit.scene;
+    const W = s.dimensions.w;
+    expect(cretesDesFacades(s, CAT).map((c) => [c.case, c.arete])).toEqual(Array.from({ length: W }, (_, x) => [{ x, y: MOUTH_ROW, z: 1 }, { x, y: MOUTH_ROW, side: 'N', z: 1 }]));
+    for (const x of GATE_COLS) for (const y of [MOUTH_ROW, INNER_ROW]) expect(capsSolid(s, x, y, 1, CAT), `voûte (${x},${y})`).toBe(true);
+  });
+
+  it('porte d’enceinte : sa voûte laisse un étage sous elle, la hauteur d’un cavalier (#6529)', () => {
+    const s = scenarioConstruit.scene;
+    const { cases } = terrainDeLaScene(s);
+    for (const x of GATE_COLS) for (const y of [MOUTH_ROW, INNER_ROW]) {
+      const voute = cases[y * s.dimensions.w + x]!;
+      expect(voute.z, `voûte (${x},${y})`).toBe(1);
+      expect(voute.piedM - voute.sous!.hauteurM, `passage (${x},${y})`).toBeCloseTo(Math.min(voute.hauteurM - DECK_THICKNESS_M - voute.sous!.hauteurM, METRES_PER_LEVEL), 9);
+      expect(voute.piedM - voute.sous!.hauteurM, `passage (${x},${y})`).toBeGreaterThan(sceneMetresPerTile(s));
+    }
   });
 
   it('RAMPE au FLANC GAUCHE (cols 3-4) rejoint le chemin de ronde z1 (4 m) ; la PORTE (cols 14-15) n’a AUCUNE rampe derrière (zone de mort)', () => {
@@ -190,7 +212,7 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
       expect(attackPlan(banc.getState, tireur, cible, { weaponUid: arc.uid }).kind).toBe('attaque');
       const tir = attackEnv(banc.getState, tireur, cible, arc);
       expect(tir.blocked).toBe(false);
-      expect(ligneDe(tir.env, RULE_REF['cible-sous-couverture'])).toBeUndefined();
+      expect(ligneDe(tir.env, refDeRegle('cible-sous-couverture'))).toBeUndefined();
       tireur.weapons = armes;
     }
 

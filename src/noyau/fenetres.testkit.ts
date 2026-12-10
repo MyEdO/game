@@ -16,12 +16,17 @@ import {
   VERBES_D_INTERACTION,
   gestesDeLaFenetre,
   gestesDeLaSurface,
+  fenetreDuJeu,
   gestesDuJet,
 } from './combatAuto';
 import type { CascadeStep } from './pendings';
+import type { Jeu } from './etat';
 import { FLOW_VERBS, type FlowKey } from './flowVerbs';
 import { cleDeFixture } from './noyau.testkit';
+import { cibleDuTest, evaluateTest } from '../engine/tests';
+import { t } from '../i18n';
 import { catalogueDuBanc } from './banc.testkit';
+import { TESTE_DE_TEST } from './cascade.testkit';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return catalogueDuBanc(); }, cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
 /** L'état d'une partie neuve : ses actions. */
@@ -38,19 +43,26 @@ const multi = (def: ModalDef): boolean => (def.flux ?? []).some(fluxAPid);
 export const MODALES = (MODAL_DEFS as readonly ModalDef[]).filter((d) => d.auto.mode !== 'partial');
 const CASCADE = (MODAL_DEFS as readonly ModalDef[]).find((d) => d.auto.mode === 'partial')!.key;
 /** Chaque fenêtre que `fenetreDuJeu` peut rendre, le `pid` d'une interaction lu sur l'étape témoin à rangées `temoin`. */
-export const fenetresDuJeu = (temoin: CascadeStep): readonly Fenetre[] => [
-  ...MODALES.map((d) => ({ nom: `modale ${d.key}`, cle: d.key, gestes: gestesDeLaFenetre(d), declaree: d.verbes, pid: !multi(d) || !!d.rangees })),
-  ...(HORS_MODAL as readonly HorsModalDef[]).filter((d) => d.tientLaMain).map((d) => ({ nom: `hors modale ${d.key}`, cle: d.key, gestes: gestesDeLaFenetre(d), declaree: d.verbes, pid: true })),
-  ...SURFACES_A_ISSUE.map((d) => ({ nom: `surface ${d.key}`, cle: d.key, gestes: gestesDeLaSurface(d), pid: true })),
-  ...(Object.keys(JET_AUTO) as (keyof typeof JET_AUTO)[]).flatMap((jet) => {
-    const { flux, rangees, reactives = [] } = FENETRE_DU_JET[jet];
-    return [
-      { nom: `cascade, étape-jet ${jet}`, cle: CASCADE, gestes: gestesDuJet(jet), pid: !(flux && fluxAPid(flux)) || !!rangees },
-      ...reactives.map((r) => ({ nom: `cascade, étape-jet ${jet}, fenêtre ${r.flux}`, cle: CASCADE, gestes: gestesDuJet(jet, r), pid: !fluxAPid(r.flux) || !!r.rangees })),
-    ];
-  }),
-  ...Object.entries(VERBES_D_INTERACTION).map(([i, { gestes, pid }]) => ({ nom: `cascade, interaction ${i}`, cle: CASCADE, gestes, declaree: gestes, pid: !gestes.length || !!pid(temoin) })),
-];
+export const fenetresDuJeu = (temoin: CascadeStep): readonly Fenetre[] => {
+  // L'étape-jet à issues (`MonoSpec.issues`) : ses issues hors du défaut, rendues par `fenetreDuJeu`.
+  const options = [{ key: 'a', label: t('cargo.conclureLeMarche') }, { key: 'b', label: t('cargo.refuserLeMarche') }];
+  const aIssues: CascadeStep = { id: 'etape', kind: cleDeFixture('note'), teste: TESTE_DE_TEST, difficulty: 'intermediaire', rollLabel: 'Marchandage', target: 50, result: evaluateTest(1, cibleDuTest(50)), options, defaultChoice: 'a' };
+  const issues = fenetreDuJeu({ ...ETAT, pendingCascade: { title: 'Témoin', purpose: 'test', cursor: 0, seq: 1, participants: [aIssues] } } as Jeu)!;
+  return [
+    ...MODALES.map((d) => ({ nom: `modale ${d.key}`, cle: d.key, gestes: gestesDeLaFenetre(d), declaree: d.verbes, pid: !multi(d) || !!d.rangees })),
+    ...(HORS_MODAL as readonly HorsModalDef[]).filter((d) => d.tientLaMain).map((d) => ({ nom: `hors modale ${d.key}`, cle: d.key, gestes: gestesDeLaFenetre(d), declaree: d.verbes, pid: true })),
+    ...SURFACES_A_ISSUE.map((d) => ({ nom: `surface ${d.key}`, cle: d.key, gestes: gestesDeLaSurface(d), pid: true })),
+    ...(Object.keys(JET_AUTO) as (keyof typeof JET_AUTO)[]).flatMap((jet) => {
+      const { flux, rangees, reactives = [] } = FENETRE_DU_JET[jet];
+      return [
+        { nom: `cascade, étape-jet ${jet}`, cle: CASCADE, gestes: gestesDuJet(jet), pid: !(flux && fluxAPid(flux)) || !!rangees },
+        ...reactives.map((r) => ({ nom: `cascade, étape-jet ${jet}, fenêtre ${r.flux}`, cle: CASCADE, gestes: gestesDuJet(jet, r), pid: !fluxAPid(r.flux) || !!r.rangees })),
+      ];
+    }),
+    ...Object.entries(VERBES_D_INTERACTION).map(([i, { gestes, pid }]) => ({ nom: `cascade, interaction ${i}`, cle: CASCADE, gestes, declaree: gestes, pid: !gestes.length || !!pid(temoin) })),
+    { nom: 'cascade, étape-jet à issues', cle: CASCADE, gestes: issues.gestes, pid: !!issues.pid },
+  ];
+};
 
 /** Les fenêtres, sans rangée témoin : leurs clés et leurs gestes ne dépendent pas du `pid`. */
 const SANS_RANGEE = fenetresDuJeu({ id: 'etape', kind: cleDeFixture('note') });

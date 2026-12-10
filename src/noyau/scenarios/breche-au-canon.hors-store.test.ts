@@ -7,6 +7,7 @@ import { findSiegeEngineById, qualityInstance } from '../../data';
 import { crewedTeamIndice } from '../../engine/qualities/dispatch';
 import { servingCrewPresent } from '../monde/shipPostes';
 import { areteDessinee } from '../monde/aretes';
+import { cretesDesFacades } from '../monde/volume/creneaux';
 import { creerPartie, etatInitialDuJeu, activeCombatant, type Jeton, type Partie, type ResultatDeLAppel } from '../index';
 import type { WallSeg } from '../monde/scene';
 import { composerLeJeu } from '../../hote/catalogue';
@@ -49,6 +50,12 @@ describe('Brèche au canon (breche-au-canon)', () => {
   it('UNE seule arête de porte, à la bouche N de la case `D`', () => {
     const portes = herse(scenarioConstruit.scene.walls);
     expect(portes.map((w) => [w.x, w.y, w.side])).toEqual([[7, 9, 'N']]);
+  });
+
+  it('la courtine couronnée sur sa face N, hors la bouche de la porte, que la porte de ville couronne elle-même (#6529)', () => {
+    const s = scenarioConstruit.scene;
+    expect(cretesDesFacades(s, CAT).map((c) => [c.arete.x, c.arete.y, c.arete.side, c.arete.z]))
+      .toEqual(Array.from({ length: s.dimensions.w }, (_, x) => x).filter((x) => x !== 7).map((x) => [x, 9, 'N', 1]));
   });
 
   it('ÉQUIPES COMPLÈTES : chaque pièce a l’effectif de sa Qualité, tous servants qualifiés (AA 10 l.230, AA 10 l.236-241)', () => {

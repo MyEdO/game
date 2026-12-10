@@ -14,7 +14,7 @@ import type { PlayerText } from '../i18n/playerText';
 import type { TrappingResolver } from '../engine/items';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { bouclierDuBinome, bouclierDuBinomeEnJeu } from './combat/surnombre';
+import { bouclierDuBinome, bouclierDuBinomeEnJeu, surnombreSubi } from './combat/surnombre';
 import type { IdDeRangee } from './designations';
 import type {
   IssueOpposee,
@@ -67,7 +67,7 @@ import type {
 } from './pendings';
 import { fleeBackstab, fleeTouche, fleeToucheDu } from './pendings';
 import type { PendingActivity } from './interludeFlow';
-import type { Combatant, ReverseQuery, Weapon } from '../engine/types';
+import type { Combatant, LigneDeModificateur, ReverseQuery, Weapon } from '../engine/types';
 import { catalogueDu } from '../engine/catalogueDu';
 import { getTestPolicy } from '../engine/testPolicy';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -100,7 +100,7 @@ import {
   type VerbeDeReglage,
 } from './reglagesDuJet';
 import { TestOutcome } from '../engine/testOutcome';
-import type { RollBreakdown, ModLine } from '../engine/combat';
+import type { RollBreakdown } from '../engine/combat';
 import { battleRng } from './battleRng';
 import { d100 } from '../engine/dice';
 import { rollOups } from '../engine/oups';
@@ -143,7 +143,6 @@ import {
   rollGrappleForce,
   frozenDifficulty,
   hydrateAttackTR,
-  sommeDesModificateursDR,
   type AttackResult,
   substitutionJetee,
   type SubstitutionJetee,
@@ -153,7 +152,6 @@ import {
   clampTarget,
   rollTest,
   resolveOpposed,
-  opposedBranchSuccess,
   bumpSL,
   type TestResult,
   evaluateTest,
@@ -183,8 +181,8 @@ import {
   reussiteForcee,
   cibleDe,
 } from '../engine/tests';
-import type { Difficulty } from '../engine/types';
-import type { TestNomme } from '../engine/reglesChiffrees';
+import { sommeDesModificateursDR, type Difficulty } from '../engine/types';
+import { ligneDeRegle, type TestNomme } from '../engine/reglesChiffrees';
 import { runFromTest, fallFromTest } from '../engine/movement';
 import { rollCrewRole, forceCrewRole } from './shipManeuver';
 import { drDuCritiqueDeNavire } from '../engine/shipCritical';
@@ -212,6 +210,7 @@ import {
   stepInteraction,
   stepReady,
   sortirDeLHote,
+  annulerLEtapeCourante,
 } from './cascade';
 import { designeDuSujet, designeGaranti, rollLine, type RollLineParts } from './ligneDeJet';
 import { armeDEnfoncement, testDEnfoncement, valeurDEnfoncement } from './enfoncerUnePorte';
@@ -275,7 +274,7 @@ export function rederiveAttack(resolveTrapping: TrappingResolver, scene: Scene |
   }
   if (r.defenderDetail) {
     const dd = r.defenderDetail;
-    const def: TestResult = hydrateTR(dd);
+    const def: TestResult = hydrateAttackTR(dd, cat);
     // BRANCHER PAR LE TYPE DE L'ARME FIGÉE, comme `finishDefenseResult` : un TIR défendu (Bout
     // Portant, `LDB 14 l.40`) reste un Test de Projectiles. `finishMelee` le rendait « Corps à corps »
     // avec une base de Capacité de Combat, quelle que soit l'arme en main.
@@ -304,7 +303,7 @@ export function parryWeaponOf(defender: Combatant, p: PendingDefense): Weapon | 
 /** Délègue à `finishRanged` ou `finishMelee` selon le type de l'arme figée dans `p.weapon`.
  *  `p.distanceTiles` alimente le breakdown Projectiles. `parryWeaponOf` fournit l'arme de parade.
  *  LDB 14 l.40, LDB 14 l.44, LDB 62 l.296 */
-function finishDefenseResult(s: Pick<Jeu, 'scene' | 'battle' | 'campaignNarratif'> & Partial<CatalogueDeLaPartie>, attacker: Combatant, defender: Combatant, p: PendingDefense, def: TestResult, dodgeMods: ModLine[] | undefined): AttackResult {
+function finishDefenseResult(s: Pick<Jeu, 'scene' | 'battle' | 'campaignNarratif'> & Partial<CatalogueDeLaPartie>, attacker: Combatant, defender: Combatant, p: PendingDefense, def: TestResult, dodgeMods: LigneDeModificateur[] | undefined): AttackResult {
   const metresPerTile = sceneMetresPerTile(s.scene);
   const binome = bouclierDuBinomeEnJeu(s, defender, catalogueDu(s));
   const cat = catalogueDu(s);
@@ -1058,7 +1057,7 @@ export const FLOWS = paresseux({
         const target = actorIn(s, p.targetId);
         if (!target) return null;
         const ad = p.result!.attackerDetail!;
-        const atk2 = bumpSL(hydrateAttackTR(ad));
+        const atk2 = bumpSL(hydrateAttackTR(ad, catalogueDu(s)), 1, getTestPolicy(catalogueDu(s)));
         return { result: rederiveAttack(objetDuNarratif(s.campaignNarratif, catalogueDu(s)), s.scene, actor, target, p, atk2, s.battle?.combatants, catalogueDu(s)) };
       },
     },
@@ -1144,7 +1143,7 @@ export const FLOWS = paresseux({
       read: (p) => (p.def ? deDuJet(p.def) : null),
       write: (s, p, actor, _g, tr) => {
         const att = porteurParId(s, p.attackerId);
-        return att && actor ? { def: tr, result: finishDefenseResult(s, att, actor, p, tr, mountedDodgeMods(actor)) } : null;
+        return att && actor ? { def: tr, result: finishDefenseResult(s, att, actor, p, tr, mountedDodgeMods(actor, catalogueDu(s))) } : null;
       },
       // Test opposé : le défenseur forcé l'emporte avec au moins DR +1 (LDB 17 l.68) — sauf annulation
       // mutuelle (#1000 : `opposedForcingCancelled`), le dé CHOISI restant posé.
@@ -1168,10 +1167,10 @@ export const FLOWS = paresseux({
         const dDie = bestForcedRoll(p.def.target);
         const minimum = plancherOpposeForce(p.atk.sl + sommeDesModificateursDR(p.atkCompo?.modsDR), cancelled);
         const def2 = forcedTR({ porteur: actor.id, teste: testeDeLaDefense(actor, p, catalogueDu(s)) }, dDie, cibleBrute(p.def), Math.max(evaluateTest(dDie, cibleBrute(p.def)).sl, minimum), p.def.base);
-        return { def: def2, result: finishDefenseResult(s, attacker, actor, pForced, def2, mountedDodgeMods(actor)) };
+        return { def: def2, result: finishDefenseResult(s, attacker, actor, pForced, def2, mountedDodgeMods(actor, catalogueDu(s))) };
       }
       // LDB 62 l.298-302
-      const dodgeMods = mountedDodgeMods(actor);
+      const dodgeMods = mountedDodgeMods(actor, catalogueDu(s));
       const cat = get().catalogue;
       const def = rollMeleeDefender(actor, p.mode, battleRng(), dodgeMods, parryWeaponOf(actor, p), p.weapon, defenseSubOf(actor, p, cat), cat);
       return { def, result: finishDefenseResult(s, attacker, actor, p, def, dodgeMods) };
@@ -1184,8 +1183,8 @@ export const FLOWS = paresseux({
         const attacker = porteurParId(s, p.attackerId);
         if (!attacker) return null;
         const dd = p.result!.defenderDetail!;
-        const def2 = bumpSL(hydrateTR(dd));
-        return { def: def2, result: finishDefenseResult(s, attacker, actor, p, def2, mountedDodgeMods(actor)) };
+        const def2 = bumpSL(hydrateAttackTR(dd, catalogueDu(s)), 1, getTestPolicy(catalogueDu(s)));
+        return { def: def2, result: finishDefenseResult(s, attacker, actor, p, def2, mountedDodgeMods(actor, catalogueDu(s))) };
       },
     },
     // Inversion de Test (LDB 23 l.209 « Entraînement au Combat » : Corps à corps/Projectiles — CHOIX
@@ -1200,7 +1199,7 @@ export const FLOWS = paresseux({
         const attacker = porteurParId(s, p.attackerId); if (!attacker) return null;
         // `tr.success` = issue RÉELLE du dé renversé (voir attack.reverse.evaluate — jamais forcé).
         const def2 = hydrateTR({ roll: tr.roll, ...cibleMesuree(p.def!), base: p.def!.base, success: tr.success, sl: tr.sl });
-        return { patch: { def: def2, result: finishDefenseResult(s, attacker, actor, p, def2, mountedDodgeMods(actor)) }, issue: tr };
+        return { patch: { def: def2, result: finishDefenseResult(s, attacker, actor, p, def2, mountedDodgeMods(actor, catalogueDu(s))) }, issue: tr };
       },
     },
   }),
@@ -1561,8 +1560,10 @@ export const FLOWS = paresseux({
    */
   cascade: () => makeRollFlow<PendingCascade, CascadeStep>({
     key: 'pendingCascade',
-    clotures: { valider: 'toujours' },
+    clotures: { valider: 'toujours', annuler: 'toujours' },
     cloture: fermetureDeLEtape,
+    annulation: (p) => { const e = p.participants[p.cursor]; return !e?.annulable ? 'nonOffert' : e.result ? 'jetLance' : null; },
+    onCancel: (get, set) => annulerLEtapeCourante(get, set),
     multi: { slots: (p) => p.participants, idOf: (st) => st.id, replace: (p, parts) => ({ ...p, participants: parts }), refusDuSlot: refusDuJetDEtape, sansRangee: toutResoudre },
     rolled: (st) => !!st.result,
     actor: (s, st) => (st.actorId ? porteurParId(s, st.actorId) : undefined),
@@ -1648,16 +1649,7 @@ export const FLOWS = paresseux({
         // `sl` reporté, qui reste le DR propre +1).
         if (opp) {
           const def2 = bumpSL(hydrateTR({ ...st.result, base: st.base }));
-          const o = resolveOpposed(opp.aT, bumpSL(def2, opp.bonusSL ?? 0));
-          // La BRANCHE et le statu quo se lisent au socle (`opposedBranchSuccess`, LDB 12 l.160) : la Chance
-          // peut amener à l'ÉGALITÉ, qui n'est une victoire pour personne.
-          return {
-            result: {
-              roll: def2.roll, target: st.target!, sl: def2.sl,
-              success: opposedBranchSuccess(o, opp.defenderMustWin),
-              ...(o.winner === 'egalite' ? { statuQuo: true as const } : {}),
-            },
-          };
+          return { result: opposedCascadeRoll(def2, opp, st.target!, st.base) };
         }
         return bumpResultSL(st);
       },
@@ -1793,12 +1785,16 @@ export const FLOWS = paresseux({
     key: 'pendingDisengage',
     rolled: (p) => !!p.result,
     actorId: (p) => p.moverId,
-    // Esquive (`mountedDodgeMods`), ou Représentation (Acrobaties). LDB 15 l.49 ; CRB 035 l.49
+    // Esquive (`mountedDodgeMods`), ou Représentation (Acrobaties), et la source du partant en Surnombre. LDB 15 l.49 ;
+    // CRB 035 l.49
     rollActor: (s: Jeu & Partial<CatalogueDeLaPartie>, actor) => {
       const cat = catalogueDu(s);
-      if (!s.pendingDisengage?.parAcrobaties) return rollMeleeDefender(actor, 'esquive', battleRng(), mountedDodgeMods(actor), undefined, undefined, undefined, cat);
+      const enSurnombre = ligneDeRegle('desengagement', 'en-surnombre', undefined, cat);
+      if (enSurnombre && !('sens' in enSurnombre)) throw new Error('Règle « desengagement » : la rangée « en-surnombre » en vigueur n’est pas une source de Désavantage.');
+      const sources = enSurnombre && s.battle && surnombreSubi(s.battle.combatants, actor, cat) ? [enSurnombre] : [];
+      if (!s.pendingDisengage?.parAcrobaties) return rollMeleeDefender(actor, 'esquive', battleRng(), mountedDodgeMods(actor, cat), undefined, undefined, undefined, cat, sources);
       const sujet = { skill: ACROBATIES };
-      return { ...rollTest({ porteur: actor.id, teste: sujet }, testValue(actor, sujet, undefined, cat), 'intermediaire', battleRng(), 0, undefined, cat), base: skillBaseValue(actor, sujet, cat) };
+      return { ...rollTest({ porteur: actor.id, teste: sujet }, testValue(actor, sujet, undefined, cat), 'intermediaire', battleRng(), 0, undefined, cat, sources), base: skillBaseValue(actor, sujet, cat) };
     },
     teste: (actor, s) => designeGaranti(testeDuDesengagement(actor, !!s.pendingDisengage?.parAcrobaties, catalogueDu(s)), actor.id),
     actorTR: (p) => p.def, putActorTR: (tr) => ({ def: tr }),
@@ -1924,7 +1920,7 @@ export const FLOWS = paresseux({
         if (slot.kind === 'touche') return { jet: { ...slot.jet!, sl: slot.jet!.sl + 1 } };
         const target = p ? actorIn(s, p.moverId) : undefined;
         if (!target) return null;
-        const atk2 = bumpSL(hydrateTR(slot.result!.attackerDetail!));
+        const atk2 = bumpSL(hydrateAttackTR(slot.result!.attackerDetail!, catalogueDu(s)), 1, getTestPolicy(catalogueDu(s)));
         return { result: rederivePassiveAttack(actor, target, backstabWeapon(actor, catalogueDu(s)), atk2, 'melee',
           { rng: battleRng(), fige: slot.result!.critLocation, catalogue: catalogueDu(s) }, undefined, false, frozenDifficulty(slot.result!.attackerDetail)) };
       },

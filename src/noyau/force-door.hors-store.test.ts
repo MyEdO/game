@@ -68,13 +68,14 @@ describe('Enfoncer une porte à plusieurs (objet BE/B, jets indépendants)', () 
     expect(modalOwnerOf(banc.getState()), 'fenêtre ouverte à tous les sièges').toBe('*');
   });
 
-  it('la porte attend sa propre validation : « Tout résoudre » est refusé aux deux sièges puis la fenêtre se ferme', () => {
+  it('la porte attend sa propre validation : « Tout résoudre », que la porte seule n’offre pas, est refusé aux deux sièges puis la fenêtre se ferme', () => {
     const [a, b] = heroes();
     const { getState: get } = banc;
     banc.setState({ net: { ...get().net, mode: 'hote', ownership: { [a.id]: 0, [b.id]: 1 }, slots: [0, 1, 0, 0] } });
     get().enfoncerLaPorte({ label: 'Porte de la cave', doorBE: 0, doorB: 1, heroIds: [a.id, b.id], flag: 'cave_ouverte' });
     const cle = cleDuGeste(TOUT_RESOUDRE);
     const motif = t('jet.ferme.etapeHoteEnAttente');
+    const nonOffert = t('jet.ferme.nonOffert');
 
     const verifierLeRefus = () => {
       const avant = get();
@@ -82,10 +83,9 @@ describe('Enfoncer une porte à plusieurs (objet BE/B, jets indépendants)', () 
         const etat = { ...avant, net: { ...avant.net, mySeat: siege } };
         const fenetre = fenetreADessiner(etat);
         const projection = projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 });
-        expect(projection.fenetre?.fermes[cle], 'motif transmis dans la fenêtre').toBe(motif);
-        expect(fenetre?.gestes.find((geste) => geste.cle === cle)?.raison).toBe(motif);
-        expect(zonesDeLEcran(etat, projection, fenetre, null, null, [])['fenetre.gestes'].find((geste) => geste.id === cle))
-          .toMatchObject({ type: 'bouton', refus: motif, jeu: { type: 'jetLancer', args: ['cascade'] } });
+        expect(projection.fenetre?.fermes[cle], 'une seule étape : non offert').toBe(nonOffert);
+        expect(fenetre?.gestes.find((geste) => geste.cle === cle)?.ouvert).toBe(false);
+        expect(zonesDeLEcran(etat, projection, fenetre, null, null, [])['fenetre.gestes'].some((geste) => geste.id === cle), 'aucun bouton').toBe(false);
       }
       get().jetLancer('cascade');
       expect(get().journal.map((e) => texteDe(e)).slice(-1), 'refus local').toEqual([motif]);
@@ -119,8 +119,7 @@ describe('Enfoncer une porte à plusieurs (objet BE/B, jets indépendants)', () 
     const motifDeSiege = t('coop.intentRefused');
     const motifDAttente = t('jet.ferme.etapeHoteEnAttente');
     const invite = { ...avant, net: { ...avant.net, mySeat: 1 } };
-    expect(fenetreADessiner(avant)?.gestes.find((geste) => geste.cle === cle)?.raison).toBe(motifDeSiege);
-    expect(fenetreADessiner(invite)?.gestes.find((geste) => geste.cle === cle)?.raison).toBe(motifDAttente);
+    expect([avant, invite].map((etat) => fenetreADessiner(etat)?.gestes.find((geste) => geste.cle === cle)?.ouvert), 'une seule étape : non offert aux deux sièges').toEqual([false, false]);
     get().jetLancer('cascade');
     expect(get().journal.map((e) => texteDe(e)).slice(-1), 'refus de l’appel local direct').toEqual([motifDeSiege]);
     expect(appliquerLIntentionDUnSiege(get, 0, 'jetLancer', ['cascade'])).toBe('refusee');

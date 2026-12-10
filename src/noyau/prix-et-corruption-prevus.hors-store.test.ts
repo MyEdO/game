@@ -23,7 +23,7 @@ import { setRule } from '../engine/policy';
 import { partyMoneyTotal, payFromGroup } from './bourseFlow';
 import {
   acheterAuMarche, aLaHalleDeTest, auPortDeTest, CONVOI_DE_TEST, etapeCourante, jeterLeMarchandage, marchander, marchanderChezLeMarchand, PORT_DE_TEST,
-  poserLeDeDuMarchandeur, prixEnVue, trancherLaConclusion, trouverLAcheteur, validerLeMarchandage,
+  poserLeDeDuMarchandeur, prixEnVue, trouverLAcheteur, validerLeMarchandage,
 } from './cargaison.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { devisDAchatEnPort } from './portFlow';
@@ -174,21 +174,22 @@ describe('le négoce de cargaison prévoit le prix que sa validation applique (M
   const aLaHalle = (meneur: Combatant): void => aLaHalleDeTest(get, set, [meneur]);
 
   /** Valide l'étape du négoce par le geste du joueur, le jet du marchandeur posé à `d100` : les libellés du choix qui
-   *  propose de marchander, le prix que la fenêtre publie avant la validation, les faits que la validation laisse sur
-   *  l'étape quand la cascade se poursuit (la vente, qui insère sa conclusion), les dés qu'elle tire (aucun : l'opposition est figée à l'ouverture, le jet du marchandeur est posé) et ce que la
-   *  bourse a varié. */
+   *  propose de marchander, le prix que la fenêtre publie avant la validation, les faits de prix que la validation écrit
+   *  au journal, les dés qu'elle tire (aucun : l'opposition est figée à l'ouverture, le jet du marchandeur est posé) et ce
+   *  que la bourse a varié. */
   function validerLeNegoce(genre: string, d100: number) {
     const libelles = (etapeCourante(get).options ?? []).map((o) => o.label);
     expect(marchander(get).kind).toBe(genre);
-    const { id } = poserLeDeDuMarchandeur(get, d100);
+    poserLeDeDuMarchandeur(get, d100);
     const prevus = prixEnVue(get);
     const avant = toBrass(partyMoneyTotal(get));
+    const j0 = get().journal.length;
     const espion = vi.spyOn(battleRng(), 'int');
     get().jetValider('cascade');
     const desALaValidation = espion.mock.calls.length;
     espion.mockRestore();
-    const appliques = get().pendingCascade?.participants.find((p) => p.id === id)?.faits ?? [];
     banc.reprendreLesEnAttente();
+    const appliques = get().journal.slice(j0).flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'prix' ? [e.fait] : []));
     return { libelles, prevus, appliques, desALaValidation, varie: toBrass(partyMoneyTotal(get)) - avant };
   }
 
@@ -220,25 +221,17 @@ describe('le négoce de cargaison prévoit le prix que sa validation applique (M
     expect(toBrass(prix.vers), 'le prix conclu est le prix payé').toBe(-varie);
   });
 
-  /** La vente du Marchandage validé conclue (MSRC 13 l.158 ; MDG 15 l.385) : la recette que « Conclure » encaisse. */
-  function conclue(): number {
-    const avant = toBrass(partyMoneyTotal(get));
-    trancherLaConclusion(get, 'conclure');
-    return toBrass(partyMoneyTotal(get)) - avant;
-  }
-
   it('port, vente : la recette conclue est le prix d’offre que le fait varie', () => {
     const meneur = negociateur();
     auPort(meneur);
     get().fenetreChoisir('port', 'vendre', 'lot-1');
     trouverLAcheteur(get, () => banc.reprendreLesEnAttente(), 1, 10, 100);
     const { valeur, prix, appliques, libelles, varie } = marchandeGagne('port-vente-marchandage', meneur, 'vente');
-    expect(varie, 'le Marchandage validé n’encaisse rien : la conclusion suit').toBe(0);
     expect(appliques, 'la validation applique le fait prévu').toEqual([expect.objectContaining({ genre: 'prix', cible: meneur.id, valeur, sens: 'vente', prix })]);
     expect(libelles, 'le prix de départ est celui de la conclusion sans marchander').toContain(t('cargo.conclure', { prix: formatMoney(prix.de) }));
-    const recette = conclue();
+    const recette = varie;
     expect(recette).toBe(toBrass(toMoney({ gold: Math.round(20 * 10 * (offerPricePct(PORT_DE_TEST, 'bois-mer') / 100) * (1 + valeur / 100)) })));
-    expect(toBrass(prix.vers), 'le prix conclu est la recette encaissée').toBe(recette);
+    expect(toBrass(prix.vers), '« Conclure », le défaut du Marchandage validé, encaisse le prix conclu').toBe(recette);
   });
 
   it('halle, achat d’un lot partiel : le prix payé est le prix affiché, majoré du lot partiel, que le fait varie', () => {
@@ -260,13 +253,12 @@ describe('le négoce de cargaison prévoit le prix que sa validation applique (M
     get().fenetreChoisir('marcheDeTerre', 'vendre', 'lot-2');
     trouverLAcheteur(get, () => banc.reprendreLesEnAttente(), 1, 10, 100);
     const { valeur, prix, appliques, libelles, varie } = marchandeGagne('halle-vente-marchandage', meneur, 'vente');
-    expect(varie, 'le Marchandage validé n’encaisse rien : la conclusion suit').toBe(0);
     expect(appliques, 'la validation applique le fait prévu').toEqual([expect.objectContaining({ genre: 'prix', cible: meneur.id, valeur, sens: 'vente', prix })]);
     expect(libelles, 'le prix de départ est celui de la conclusion sans marchander').toContain(t('cargo.conclure', { prix: formatMoney(prix.de) }));
     const miseAPrix = 20 * 10 * sellOfferPct(get().landMarket!.market) / 100;
-    const recette = conclue();
+    const recette = varie;
     expect(recette).toBe(toBrass(toMoney({ gold: miseAPrix * (1 + valeur / 100) })));
-    expect(toBrass(prix.vers), 'le prix conclu est la recette encaissée').toBe(recette);
+    expect(toBrass(prix.vers), '« Conclure », le défaut du Marchandage validé, encaisse le prix conclu').toBe(recette);
   });
 
   /** La bourse ramenée entre le plancher et le prix affiché du devis `devis`, le marchand l'emporte (dés bas contre un

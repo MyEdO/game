@@ -18,7 +18,7 @@
  */
 import { elanDe } from './elan';
 import type { Combatant } from './types';
-import type { ModLine } from './combat';
+import type { LigneDeModificateur } from './types';
 import { ligneDeRegle } from './reglesChiffrees';
 import { isInanimate } from './structures';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -88,7 +88,7 @@ export const dominePartenaireDEmpoignade = (a: Combatant, b: Combatant): boolean
  */
 export function grappleTierMod(
   attacker: Combatant, target: Combatant, partner: Combatant | undefined, cat: Catalogue = catalogueDuProcessus(),
-): ModLine | null {
+): LigneDeModificateur | null {
   if (!target.grapplingWith?.length || areGrappling(attacker, target) || !partner) return null;
   const rangee = dominePartenaireDEmpoignade(target, partner) ? 'avantage-le-plus-fort' : 'avantage-le-plus-faible';
   return ligneDeRegle('empoignade', rangee, {}, cat);
@@ -96,7 +96,7 @@ export function grappleTierMod(
 
 /** Résout le partenaire d'Empoignade de `target` dans la liste de combat puis applique `grappleTierMod`
  *  (LDB 14 l.169). Source du modificateur injecté en `env` par `attackEnv` (mêlée ET tir). */
-export function grappleEnvMod(attacker: Combatant, target: Combatant, all: Combatant[], cat: Catalogue = catalogueDuProcessus()): ModLine | null {
+export function grappleEnvMod(attacker: Combatant, target: Combatant, all: Combatant[], cat: Catalogue = catalogueDuProcessus()): LigneDeModificateur | null {
   if (!target.grapplingWith?.length || areGrappling(attacker, target)) return null;
   const partner = all.find((c) => target.grapplingWith!.includes(c.id));
   return grappleTierMod(attacker, target, partner, cat);

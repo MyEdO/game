@@ -10,7 +10,7 @@ import {
   aLaBourse,
   auCatalogue,
   CHAR_KEYS,
-  cheminLisible,
+  fauteLisible,
   fautesDuPersonnage,
   libelleDe,
   lisCompetence,
@@ -342,7 +342,7 @@ export function convertirLExportV1(texte: string, pris: ReadonlySet<string> = ne
     const entite = sansLesChampsRefuses(pnj.entite, pertes);
     if (!entite) {
       const fautes = fautesDuPersonnage(pnj.entite);
-      return void conversion.rapport.push(`${nom} : écarté, ${fautes.map((f) => `${cheminLisible(f.lieu)} : ${f.message}`).join(' ; ')}`);
+      return void conversion.rapport.push(`${nom} : écarté, ${fautes.map(fauteLisible).join(' ; ')}`);
     }
     conversion.pnj.push({ ...pnj, entite });
     if (pertes.length) conversion.rapport.push(`${nom} : ${pertes.join(' ; ')}`);

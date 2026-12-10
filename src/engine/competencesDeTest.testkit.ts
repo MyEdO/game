@@ -41,9 +41,17 @@ const COMPETENCES = [
   competence('priere', 'sociabilite', 'avancee', { combatAdvantage: { cap: 'sociabilite' } }),
 ] satisfies NonNullable<LivreDeTest['skills.json']>;
 
-/** Les Compétences du Test et les deux règles optionnelles que lit leur Caractéristique alternative. */
+/** Les Compétences du Test, les deux règles optionnelles que lit leur Caractéristique alternative et la fiche du Soutien
+ *  d'un Test (`soutienDe`), dont la variante 5e porte la rangée `aide`. LDB 12 l.198 ; CRB 024 l.144 */
 export const LIVRE_DES_COMPETENCES = {
   'skills.json': COMPETENCES,
+  'regles.json': [{
+    id: 'soutien', type: 'regles', label: 'Soutien', desc: '', source: { book: 'livre-de-base', page: 155 },
+    variants: [{
+      when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 132 },
+      rangees: [{ id: 'aide', label: 'Aide', sens: 'avantage', famille: 'jet' }],
+    }],
+  }],
   'reglesOptionnelles.json': [
     { id: REGLE_METIER_INT, type: 'reglesOptionnelles', label: 'Métier sur l’Intelligence', ref: 'LDB 09 l.358', group: 'Tests', kind: 'flag', default: false },
     { id: REGLE_INTIMIDATION_CARAC, type: 'reglesOptionnelles', label: 'Caractéristique d’Intimidation', ref: 'LDB 09 l.294', group: 'Tests',

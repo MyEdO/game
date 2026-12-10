@@ -60,6 +60,7 @@ import {
   RANG,
   rangDu,
   union,
+  zonesRetenues,
   type BancDuFormulaire,
 } from './formulaireJoue.testkit';
 import { CATEGORY_DATASET_DERIVE, OBJECT_CATEGORY_DERIVE } from './data/schemas/exposition-derivee';
@@ -72,6 +73,7 @@ import { editableDataset, editableObjectDataset, entreesDeLaCategorie, objetDeLa
 import { bibliothequeDe } from './data/schemas/catalogue/catalogue';
 import { campagneDeTest } from './scenes/fixtures/contenuDuCommun';
 import { auChemin, estObjet } from './lib/objet.mjs';
+import { memoParIdentite } from './lib/memoParIdentite';
 import { cheminsCreditesJoues, type EcritureJouee } from '../scripts/guards/lib/editabiliteDesChamps.mjs';
 // @ts-expect-error - plugin ESM JS (pas de types) — même convention que `vitest.config.ts`
 import { manifesteDe } from '../scripts/source/prose-source-plugin.mjs';
@@ -89,7 +91,7 @@ let pannes: string[] = [];
  *  laisse (`atelierDe`), lève, sa panne consignée (`pannes`). */
 function jouer(s: SessionDuCompendium, geste: GesteDuCompendium): SessionDuCompendium {
   let joue: SessionDuCompendium;
-  try { joue = compendium(s, geste); atelierDe(joue); }
+  try { joue = compendium(s, geste); atelierDe(joue, []); }
   catch (e) {
     pannes.push(`${'chemin' in geste && geste.chemin ? geste.chemin.join('/') : geste.geste} : ${(e as Error).message}`);
     return s;
@@ -103,15 +105,12 @@ const ZONES_SANS_ATELIER: Omit<ZonesDuCompendium, 'compendium.atelier'> = {
   'compendium.familles': [], 'compendium.categories': [], 'compendium.recherche': [], 'compendium.liste': [], 'compendium.fiche': [], 'compendium.etat': [],
 };
 
-/** La zone `compendium.atelier` de chaque session (`zonesDuCompendium`), une session ne changeant pas. */
-const ateliersDesSessions = new WeakMap<SessionDuCompendium, ZonesDuCompendium['compendium.atelier']>();
-const atelierDe = (s: SessionDuCompendium): ZonesDuCompendium['compendium.atelier'] =>
-  ateliersDesSessions.get(s) ?? ateliersDesSessions.set(s, zonesDuCompendium(s)['compendium.atelier']).get(s)!;
+/** La zone `compendium.atelier` de chaque session (`zonesDuCompendium`), retenue par préfixes d'id rendus (`zonesRetenues`). */
+const atelierDe = zonesRetenues((s: SessionDuCompendium, branches) => zonesDuCompendium(s, { branches })['compendium.atelier']);
 
 /** Le nœud de l'entrée de l'atelier de chaque session (`noeudDeLEntree`), une session ne changeant pas. */
-const noeudsDesSessions = new WeakMap<SessionDuCompendium, { n: unknown }>();
-const noeudDeLAtelier = (s: SessionDuCompendium): unknown =>
-  (noeudsDesSessions.get(s) ?? noeudsDesSessions.set(s, { n: noeudDeLEntree(editableDataset(s.atelier!.categorie) ?? OBJECT_CATEGORY_DERIVE[s.atelier!.categorie].ds, s.atelier!.entree, catalogueDuProcessus()) }).get(s)!).n;
+const noeudDeLAtelier = memoParIdentite((s: SessionDuCompendium): unknown =>
+  noeudDeLEntree(editableDataset(s.atelier!.categorie) ?? OBJECT_CATEGORY_DERIVE[s.atelier!.categorie].ds, s.atelier!.entree, catalogueDuProcessus()));
 
 /** Les valeurs scalaires que porte le corpus de chaque catégorie éditable (`CATEGORIES_EDITABLES`), chaque entrée d'un
  *  dataset-liste et la racine d'un dataset-objet, à chaque nœud de son schéma (`noeudDeLEntree`, `coDescendre`), et les
@@ -147,7 +146,7 @@ const exemplaires = (noeud: unknown): unknown[] => ouverts([noeud]).flatMap((n) 
  *  porteur, l'entrée de l'atelier, nommé par sa catégorie, son propre document, et son schéma, le nœud de l'entrée
  *  (`noeudDeLAtelier`) ; ses exemplaires, ceux du corpus (`exemplaires`), qui le posent au régime fort. */
 const BANC: BancDuFormulaire<SessionDuCompendium, ZonesDuCompendium, GesteDuCompendium> = {
-  zones: (s) => ({ ...ZONES_SANS_ATELIER, 'compendium.atelier': atelierDe(s) }),
+  zones: (s, branches) => ({ ...ZONES_SANS_ATELIER, 'compendium.atelier': atelierDe(s, branches) }),
   elements: (z) => z['compendium.atelier'],
   deballe: (jeu) => ('compendium' in jeu ? jeu.compendium : undefined),
   geste: (z, s, recu) => {
@@ -296,27 +295,21 @@ function perimetreDuNoeud(racines: readonly unknown[], requis: Map<string, Champ
 
 /** Les chemins, de champ en champ déclaré, des records du nœud `noeud` dont le nœud ne pose aucune clé
  *  (`clesDuRecord`) : ceux dont le contexte de l'atelier pose les clés (`FieldDesc.contexte`, `champsDuRecord`). */
-const recordsAClesDuContexte = (() => {
-  const lus = new WeakMap<object, Segment[][]>();
-  return (noeud: unknown): Segment[][] => {
-    const deja = lus.get(noeud as object);
-    if (deja) return deja;
-    const out: Segment[][] = [];
-    const vus = new Set<unknown>();
-    const file: { n: unknown; chemin: Segment[] }[] = [{ n: noeud, chemin: [] }];
-    for (let ici = file.shift(); ici; ici = file.shift()) {
-      for (const forme of formesConcretes(ici.n)) {
-        if (vus.has(forme)) continue;
-        vus.add(forme);
-        const champs = champsDeclares(forme);
-        if (champs) for (const [cle, enfant] of champs) file.push({ n: enfant, chemin: [...ici.chemin, cle] });
-        else if (recordDuNoeud(forme) && !clesDuRecord(forme).length) out.push(ici.chemin);
-      }
+const recordsAClesDuContexte = memoParIdentite((noeud: object): Segment[][] => {
+  const out: Segment[][] = [];
+  const vus = new Set<unknown>();
+  const file: { n: unknown; chemin: Segment[] }[] = [{ n: noeud, chemin: [] }];
+  for (let ici = file.shift(); ici; ici = file.shift()) {
+    for (const forme of formesConcretes(ici.n)) {
+      if (vus.has(forme)) continue;
+      vus.add(forme);
+      const champs = champsDeclares(forme);
+      if (champs) for (const [cle, enfant] of champs) file.push({ n: enfant, chemin: [...ici.chemin, cle] });
+      else if (recordDuNoeud(forme) && !clesDuRecord(forme).length) out.push(ici.chemin);
     }
-    lus.set(noeud as object, out);
-    return out;
-  };
-})();
+  }
+  return out;
+});
 
 /** La classe d'une offre du contexte qui pose plus d'un choix sous sa clé (`offresDuContexte`). */
 const PLUSIEURS = ' plusieurs';
@@ -326,7 +319,7 @@ const PLUSIEURS = ' plusieurs';
 function offresDuContexte(s: SessionDuCompendium, noeud: unknown): string[] {
   const choix = formulaireDeLAtelier(s)?.champs.find((f) => f.contexte)?.contexte?.choix;
   if (!choix) return [];
-  return recordsAClesDuContexte(noeud).flatMap((chemin) =>
+  return recordsAClesDuContexte(noeud as object).flatMap((chemin) =>
     (choix(chemin) ?? []).filter((c) => c.refus === null).map((c) => `offre ${chemin.join('.')}${(choix([...chemin, String(c.valeur)])?.length ?? 0) > 1 ? PLUSIEURS : ' une'}`));
 }
 
@@ -335,7 +328,7 @@ function offresDuContexte(s: SessionDuCompendium, noeud: unknown): string[] {
  *  comme au périmètre (`perimetreDuNoeud`), son nœud même, et ce que l'atelier offre sans qu'elle le porte
  *  (`offresDuContexte`) ; puis les champs (`idDuChamp`) qu'elle porte. */
 function casDe(noeud: unknown, donnee: unknown, s: () => SessionDuCompendium): { formes: Set<string>; champs: Set<string> } {
-  const offres = recordsAClesDuContexte(noeud).length ? offresDuContexte(s(), noeud) : [];
+  const offres = recordsAClesDuContexte(noeud as object).length ? offresDuContexte(s(), noeud) : [];
   const formes = new Set([String(rangDu(noeud as object)), ...offres]);
   const champs = new Set<string>();
   const marcher = (n: unknown, v: unknown): void => {
@@ -639,9 +632,9 @@ export function garderLaTranche(url: string): void {
   describe(`#4020 — chaque champ du Compendium a un chemin d’écriture ATTEIGNABLE PAR L’AUTEUR (tranche ${k})`, () => garderLesCategories(rang));
 }
 
-/** Le délai de la mesure d'une catégorie (`mesurerLaCategorie`) : environ deux fois la plus longue mesurée, marge de la
- *  CI ; une catégorie qui le dépasse se nomme à son `it`. */
-const DELAI_D_UNE_CATEGORIE = 600_000;
+/** Le délai de la mesure d'une catégorie (`mesurerLaCategorie`), plafond d'un test (#2349) ; une catégorie qui le
+ *  dépasse se nomme à son `it`. */
+const DELAI_D_UNE_CATEGORIE = 60_000;
 
 /** La garde des catégories éditables de rang `rang` modulo le nombre de tranches (`TRANCHES`). */
 function garderLesCategories(rang: number): void {

@@ -489,7 +489,7 @@ export function monterLesVagues(battle: BattleState, scene: Scene, cat: Catalogu
     };
     const premier = marin(0);
     const aBord = new Set([...ponts].filter(([, id]) => id === hull.id).map(([cle]) => cle));
-    const montes = freeTilesNear(scene, battle, hull.pos, Math.min(r.vague, r.restant), premier, aBord.size ? aBord : undefined).map((pos, i) => {
+    const montes = freeTilesNear(scene, battle, hull.pos, Math.min(r.vague, r.restant), premier, cat, aBord.size ? aBord : undefined).map((pos, i) => {
       const c = i === 0 ? premier : marin(i);
       c.pos = pos;
       return c;

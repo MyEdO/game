@@ -63,6 +63,19 @@
     }
   },
   {
+    "id": "ouvrage",
+    "type": "buildings",
+    "label": "Ouvrage fortifié",
+    "maison": "rempart, tour, porterie ou voûte de passage : une maçonnerie à ciel ouvert, couronnée de son parapet crénelé quand ses façades en portent un, que nulle toiture ne coiffe."
+  },
+  {
+    "id": "caveau",
+    "type": "buildings",
+    "label": "Caveau funéraire",
+    "maison": "chambre des morts sous son tertre : un couloir de pierre couvert de dalles et de terre, à hauteur d’homme, que nulle toiture ne coiffe.",
+    "hauteurLibreM": 2
+  },
+  {
     "id": "taverne",
     "type": "buildings",
     "label": "Taverne",

@@ -79,7 +79,8 @@ import {
 } from '../engine/skills';
 import { candidatsDuGroupe } from '../engine/testDeGroupe';
 import { maxBy } from '../engine/pick';
-import { RULE_REF } from '../engine/ruleRefs';
+import { refDeRegle } from '../engine/reglesChiffrees';
+import { memeSource } from '../engine/suspension';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { tenuParUnHumain, seatOwns, conduitParLeSiegeDuMonde } from './sieges';
@@ -703,7 +704,7 @@ export function composerLeJet(
   // LDB 12 l.198
   if (!ligneDuCran) return { refus: t('jet.refus.participants.plafond', { jeteur: nom(jeteur.id), n: lignes.length - 1 }) };
   const { support: soutienDuCran, ...auCran } = ligneDuCran;
-  const mods = auCran.mods?.map((m) => (m.ref?.category === RULE_REF.soutien.category && m.ref.id === RULE_REF.soutien.id ? { ...m, by: ids.map((id) => ({ id })) } : m));
+  const mods = auCran.mods?.map((m) => (memeSource(m.ref, refDeRegle('soutien')) ? { ...m, by: ids.map((id) => ({ id })) } : m));
   // CRB 076 l.115
   const avec = etendus && ids.length ? { aidants: etendus.filter((a) => retenus.has(a.id)) } : soutienDuCran ? { support: { ...soutienDuCran, count: ids.length, ids } } : {};
   return { ...fiche, ...auCran, ...(mods ? { mods } : {}), ...avec };
@@ -742,7 +743,7 @@ export function testeurDOffice<V extends VoieDuTest = VoieDuTest>(
  *  clé de `CibleMesuree`, ni plus ni moins, sans quoi la liste ne compile pas. */
 const CHAMPS_DE_LA_LIGNE: readonly string[] = Object.keys({
   base: true, mods: true, difficulty: true, support: true, aidants: true,
-  target: true, clamped: true, drComptes: true, drDAvantage: true, combat: true, sources: true, forcee: true,
+  target: true, clamped: true, drComptes: true, drDAvantage: true, deNaturel: true, soldeDAvantage: true, combat: true, sources: true, forcee: true,
 } satisfies Record<keyof CibleMesuree | 'base' | 'mods' | 'difficulty' | 'support' | 'aidants', true>);
 
 /** La ligne montée du jet `c` : base, lignes et cible mesurée, ses champs absents omis. */
@@ -865,7 +866,7 @@ export function openPartyTest(
   const { skill, characteristic, sansSoutien, sense, menace, actionLabel, difficulty, stake } = spec;
   const cat = catalogueDu(get());
   const step = monoStep({
-    id: kind, kind, label: composeRollLabel(undefined, actionLabel, { skill, characteristic }, cat), difficulty, stake,
+    id: idDansLaSequence(get, kind, 'test'), kind, label: composeRollLabel(undefined, actionLabel, { skill, characteristic }, cat), difficulty, stake,
     ...(menace ? { menace } : {}), ...(meta ? { meta } : {}),
     groupe: { membres: get().party, ...(sansSoutien ? { sansSoutien } : {}) }, test: { skill, characteristic }, ligne: { sense },
   }, cat);
@@ -1258,6 +1259,9 @@ interface MonoBase {
   reveal?: RevealEntry;
   /** Lignes de conséquence DÉJÀ écrites qui exposent l'enjeu du jet. */
   outcome?: RecapLine[];
+  /** Les issues du jet tombé, que l'étape porte en `options` : la première, son défaut (`defaultChoice`), retenue
+   *  d'avance (`chosen`), que le réglage `cascade.issue` remplace par l'autre. */
+  issues?: readonly [defaut: NonNullable<CascadeStep['options']>[number], autre: NonNullable<CascadeStep['options']>[number]];
 }
 
 /**
@@ -1350,6 +1354,7 @@ export function monoStep(spec: MonoSpec, cat: Catalogue = catalogueDuProcessus()
     ...(spec.reveal ? { reveal: spec.reveal } : {}),
     ...(spec.outcome ? { outcome: spec.outcome } : {}),
     ...(spec.meta ? { meta: spec.meta } : {}),
+    ...(spec.issues ? { options: spec.issues.map((o) => ({ ...o })), defaultChoice: spec.issues[0].key, chosen: spec.issues[0].key } : {}),
   // eslint-disable-next-line murs/marques -- #1262 : porte `monoStep` du seam — forger `BuiltCascadeStep` depuis sa spec est son corps de métier.
   } as BuiltCascadeStep;
 }

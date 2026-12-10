@@ -111,6 +111,12 @@ describe('Test opposé au 5e', () => {
     expect(o).toMatchObject({ winner: 'attaquant', decidedBy: 'initiateur', netSL: 0 });
     expect(opposedReasons(o)).toEqual([{ by: 'initiateur' }, undefined]);
   });
+
+  it('à issue égale, le défenseur initiateur l’emporte et la raison va à sa ligne (CRB 024 l.83)', () => {
+    const o = resolveOpposed(jet(24, 45), jet(34, 55), p5(), 'defenseur');
+    expect(o).toMatchObject({ winner: 'defenseur', decidedBy: 'initiateur', netSL: 0 });
+    expect(opposedReasons(o)).toEqual([undefined, { by: 'initiateur' }]);
+  });
 });
 
 describe('Test étendu au 5e (CRB 076 l.111-113)', () => {
@@ -219,9 +225,9 @@ describe('règles du 4e sous le cœur 5e', () => {
 describe('Localisation au 5e (CRB 036 l.19)', () => {
   it('sous Avantage, le dé de l’attaque est le dé retenu, dont la Localisation inverse les chiffres', () => {
     ouvrirLeBanc({ catalogue: CAT_5E });
-    const avant = poserLeModulateurDesJets((_jet, roll) => ({ roll: reverseRoll(roll), dr: 0 }));
+    const avant = poserLeModulateurDesJets((_jet, roll) => ({ roll: reverseRoll(roll), dr: 0, solde: 1 }));
     try {
-      const attaque = jeterLAttaque(JET_DE_TEST, 71, cibleDuJetDeCombat(45, 'intermediaire', 0, p5()), 45, heros('D'), 'melee', CAT_5E);
+      const attaque = jeterLAttaque(JET_DE_TEST, 71, cibleDuJetDeCombat(45, 'intermediaire', 0, p5()), 45, heros('D'), 'melee', [], CAT_5E);
       expect(issue(attaque)).toEqual({ success: true, sl: 3 });
       expect([attaque.roll, reverseRoll(attaque.roll)]).toEqual([17, 71]);
     } finally {
@@ -231,9 +237,9 @@ describe('Localisation au 5e (CRB 036 l.19)', () => {
 
   it('le DR que l’Avantage ajoute s’évalue sur le dé retenu et se trace à part', () => {
     ouvrirLeBanc({ catalogue: CAT_5E });
-    const avant = poserLeModulateurDesJets((_jet, roll) => ({ roll: reverseRoll(roll), dr: 1 }));
+    const avant = poserLeModulateurDesJets((_jet, roll) => ({ roll: reverseRoll(roll), dr: 1, solde: 2 }));
     try {
-      const attaque = jeterLAttaque(JET_DE_TEST, 71, cibleDuJetDeCombat(45, 'intermediaire', 0, p5()), 45, heros('D'), 'melee', CAT_5E);
+      const attaque = jeterLAttaque(JET_DE_TEST, 71, cibleDuJetDeCombat(45, 'intermediaire', 0, p5()), 45, heros('D'), 'melee', [], CAT_5E);
       expect({ ...issue(attaque), roll: attaque.roll, drDAvantage: attaque.drDAvantage }).toEqual({ success: true, sl: 4, roll: 17, drDAvantage: 1 });
     } finally {
       poserLeModulateurDesJets(avant);
@@ -298,7 +304,7 @@ describe('le jet rangé d’une étape opposée garde son Avantage (CRB 024 l.50
     ouvrirLeBanc({ catalogue: CAT_5E });
     const policy = getTestPolicy(CAT_5E);
     const aT = evaluateTest(40, cibleDuTest(50, DIFFICULTE_PAR_DEFAUT, 0, policy), 50, policy);
-    const avant = poserLeModulateurDesJets((_jet, roll) => ({ roll, dr: 1 }));
+    const avant = poserLeModulateurDesJets((_jet, roll) => ({ roll, dr: 1, solde: 2 }));
     try {
       const ecarts = Array.from({ length: 100 }, (_, i) => i + 1).filter((roll) => {
         const t = jeterLeDe(JET_DE_TEST, roll, cibleDuTest(35, DIFFICULTE_PAR_DEFAUT, 0, policy), 35, policy);

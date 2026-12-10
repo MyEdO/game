@@ -124,12 +124,12 @@ describe('attackModifiers — le −10 du Défaut redoublé apparaît sur le Tes
 
   it('un canon Imprécise manié seul → ligne « Sous-effectif » à −10 dans les modificateurs de touche', () => {
     const w = crewedFireWeapon(cannon({ qualities: [{ id: 'arme-d-equipe', value: 3 }, { id: 'imprecise' }] }), 1, catalogueAvecEquipage);
-    const line = ligneDe(attackModifiers(shooter(), mark(), w, { kind: 'distance' }), sousEffectif);
+    const line = ligneDe(attackModifiers(shooter(), mark(), w, { kind: 'distance' }).mods, sousEffectif);
     expect(line?.value).toBe(-10);
   });
 
   it('équipage complet → aucune ligne « Sous-effectif »', () => {
     const w = crewedFireWeapon(cannon({ qualities: [{ id: 'arme-d-equipe', value: 3 }, { id: 'imprecise' }] }), 3, catalogueAvecEquipage);
-    expect(ligneDe(attackModifiers(shooter(), mark(), w, { kind: 'distance' }), sousEffectif)).toBeUndefined();
+    expect(ligneDe(attackModifiers(shooter(), mark(), w, { kind: 'distance' }).mods, sousEffectif)).toBeUndefined();
   });
 });

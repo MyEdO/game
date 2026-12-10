@@ -3,7 +3,7 @@
  * décomposée en base NUE et composantes NOMMÉES, la cible écrêtée — avec ses types et ses aides. Module FEUILLE : il ne
  * lit que le moteur, sans aucun flux ; `rollSeam` (les étapes et les cascades) et les flux le composent.
  */
-import type { Combatant, Difficulty, Weapon } from '../engine/types';
+import type { Combatant, Difficulty, LigneDeSource, Weapon } from '../engine/types';
 import type { PairedSense } from '../engine/ops';
 import type { ModLine } from '../engine/combat';
 import { combatBaseValue, combatValueModParts, conditionModLines, combatCharKey, combineMods, composeDifficulty } from '../engine/combat';
@@ -27,7 +27,7 @@ import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { garanti } from '../lib/garanti';
 import type { PlayerText } from '../i18n/playerText';
 import { testStatePenaltyParts } from '../engine/conditions';
-import { avecSource, clampTarget, cibleDuTest, cibleMesuree, DIFFICULTY_LADDER, type CibleMesuree, type SourceDeCible } from '../engine/tests';
+import { avecSource, clampTarget, cibleDuTest, cibleMesuree, DIFFICULTY_LADDER, type CibleMesuree } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 
 /** Ce que désigne le Test d'une ligne (#4848) : sa Compétence, sinon sa Caractéristique ; `undefined` s'il ne
@@ -62,9 +62,10 @@ interface RollLineBase {
    *  jets de COMBAT : valeur MAISON (`LDB 12` silencieux sur le cumul ; `l.137`
    *  est permissif hors combat ; la combinaison vit au chapitre Combat, `LDB 14 l.48` et `l.95`). */
   plafond?: 'difficultes';
-  /** Les sources d'Avantage que porte la cible sans porteur qui les tienne (`SourceDeCible`), hors de l'aide d'un
-   *  `soutien` : le Momentum d'un camp sans fiche. CRB 037 l.13 */
-  sources?: readonly SourceDeCible[];
+  /** Les sources d'Avantage et de Désavantage que porte la cible sans porteur qui les tienne (`LigneDeSource`), hors de
+   *  l'aide d'un `soutien` : celles d'une attaque (`attackModifiers`), le Momentum d'un camp sans fiche. CRB 024 l.50-54 ;
+   *  CRB 037 l.13 */
+  sources?: readonly LigneDeSource[];
   /** Le Test est celui d'un Personnage SUR LE PONT d'un navire, sous ces Précipitations (MDG 13 l.185) :
    *  le monteur en tire la ligne « Météo : … », keyée par la Compétence du Test (`test.skill`/`test.spec`),
    *  SEUL lecteur des Précipitations hors du moteur de combat. Absent ou `undefined` : rien sur le pont. */
@@ -300,7 +301,7 @@ export function rollLine(spec: RollLineSpec, cat: Catalogue = catalogueDuProcess
   return {
     base: split.base - fusedSum,
     mods: [...split.mods, ...dansLaValeur, ...(compo ? compo.mods : surLaCible)],
-    ...cibleMesuree(clampTarget((spec.sources ?? []).reduce((c, src) => avecSource(c, src), cibleSoutenue(cible, spec.soutien)), policy)),
+    ...cibleMesuree(clampTarget((spec.sources ?? []).reduce(avecSource, cibleSoutenue(cible, spec.soutien)), policy)),
     difficulty: compo?.difficulty ?? spec.difficulty,
     ...(compo?.difficultyCombined != null ? { difficultyCombined: compo.difficultyCombined } : {}),
     ...(compo?.difficultyParts ? { difficultyParts: compo.difficultyParts } : {}),

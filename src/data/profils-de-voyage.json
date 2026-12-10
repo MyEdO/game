@@ -86,6 +86,55 @@
         "kind": "sequence",
         "etapes": []
       }
-    }
+    },
+    "tablesDEtape": [
+      "rencontres-positives",
+      "rencontres-fortuites",
+      "rencontres-dangereuses"
+    ]
+  },
+  {
+    "id": "lustrie",
+    "type": "profils-de-voyage",
+    "label": "Expédition dans la jungle",
+    "source": {
+      "book": "lustria",
+      "page": 202,
+      "note": "Lustria 83 l.9-17"
+    },
+    "modificateurs": [
+      {
+        "quand": {
+          "kind": "mouvementDuGroupe",
+          "op": "<=",
+          "value": 3
+        },
+        "effet": {
+          "ajoute": 1
+        }
+      },
+      {
+        "quand": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "groupeEnSelle"
+            },
+            {
+              "kind": "mouvementDuGroupe",
+              "op": ">=",
+              "value": 6
+            }
+          ]
+        },
+        "effet": {
+          "ajoute": -1
+        }
+      }
+    ],
+    "tablesDEtape": [
+      "rencontres-de-jungle",
+      "rencontres-de-riviere-lustrie"
+    ]
   }
 ]

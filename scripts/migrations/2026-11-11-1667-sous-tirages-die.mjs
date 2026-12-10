@@ -1,16 +1,14 @@
 /**
- * Migration #1667 B4 — les deux sous-tirages portés par une racine de document prennent la forme UNIQUE du
+ * Migration #1667 B4 — le sous-tirage porté par une racine de document prend la forme UNIQUE du
  * dé d'une table, `{ die }` (`sousTirage`, `src/data/schemas/grammaire/document.ts`), lue par
  * `deDeLaTableTiree` (`src/engine/tables.ts`). Le dé ne change pas, seule sa forme :
  *
  *   fichier             clé                avant                            après
  *   `stars.json`        `sub`              `{ dice: { n: 1, sides: 10 } }`  `{ die: 'd10' }`  ADE II 03 l.63
- *   `peripeties.json`   `tirageQuotidien`  `{ dice: { n: 1, sides: 10 } }`  `{ die: 'd10' }`  LDB 51 l.208
  *
- * Entrées : src/data/stars.json, src/data/peripeties.json.
+ * Entrée : src/data/stars.json.
  *
- * `AVANT` est la constante que posent `2026-11-06-1667-tableaux-racines-mono-tables.mjs` et
- * `2026-11-06-1667-tirage-du-seuil-des-peripeties.mjs`. Un nœud au dé de `APRES`, sous l'une de ses formes (`lib/deDeTirage.mjs`) : no-op. Toute autre forme,
+ * `AVANT` est la constante que pose `2026-11-06-1667-tableaux-racines-mono-tables.mjs`. Un nœud au dé de `APRES`, sous l'une de ses formes (`lib/deDeTirage.mjs`) : no-op. Toute autre forme,
  * un fichier non canonique ou une racine qui n'est pas le document attendu est un ARRÊT nominatif (exit 1),
  * AUCUNE écriture. Rejouée sur l'arbre migré : no-op byte-identique.
  */
@@ -27,7 +25,6 @@ const AVANT = { dice: { n: 1, sides: 10 } };
 const APRES = { die: 'd10' };
 const CIBLES = [
   { fichier: 'stars.json', type: 'stars', cle: 'sub' },
-  { fichier: 'peripeties.json', type: 'peripeties', cle: 'tirageQuotidien' },
 ];
 
 const arrets = [];

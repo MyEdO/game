@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { testValue, skillBaseValue, testValueParts, testValueSplit } from './skills';
 import { COND, poserEtatAAuteur } from './conditions';
 import { ligneDe } from './modLine.testkit';
-import { RULE_REF } from './ruleRefs';
+import { refDeRegle } from './reglesChiffrees';
 import { refLabel } from '../data';
 import type { Combatant, SkillInstance } from './types';
 
@@ -42,7 +42,7 @@ describe('#1178 — `testValueSplit` : la valeur fondue se lit en composantes NO
     const value = testValue(c, { skill: { id: 'marchandage' } }) + SOUTIEN.bonus;
     const { base, mods } = testValueSplit(c, value, { sujet: { skill: { id: 'marchandage' } }, support: SOUTIEN });
     expect(base).toBe(skillBaseValue(c, { skill: { id: 'marchandage' } }));
-    expect(mods.map((m) => m.ref)).toEqual([RULE_REF.soutien, ...testValueParts(c, { skill: { id: 'marchandage' } }).map((p) => p.ref)]);
+    expect(mods.map((m) => m.ref)).toEqual([refDeRegle('soutien'), ...testValueParts(c, { skill: { id: 'marchandage' } }).map((p) => p.ref)]);
     expect(ligneDe(mods, EMPOISONNE)!.value).toBeLessThan(0);
     expect(base + mods.reduce((s, m) => s + m.value, 0)).toBe(value); // la CIBLE ne bouge pas
   });
@@ -68,7 +68,7 @@ describe('#1178 — `testValueSplit` : la valeur fondue se lit en composantes NO
     // +7 arbitraire : la marque d'une valeur qui ne sort pas de `testValue` (valeur de combat, carac nue…).
     const value = testValue(c, { skill: { id: 'marchandage' } }) + SOUTIEN.bonus + 7;
     const { base, mods } = testValueSplit(c, value, { sujet: { skill: { id: 'marchandage' } }, support: SOUTIEN });
-    expect(mods.map((m) => m.ref)).toEqual([RULE_REF.soutien]);
+    expect(mods.map((m) => m.ref)).toEqual([refDeRegle('soutien')]);
     expect(base).toBe(value - SOUTIEN.bonus);
   });
 
@@ -78,7 +78,7 @@ describe('#1178 — `testValueSplit` : la valeur fondue se lit en composantes NO
     // ce n'est pas un échec de décomposition (#1153).
     expect(testValueSplit(undefined, value, { sujet: { skill: { id: 'guerison' } }, support: SOUTIEN })).toEqual({
       base: value - SOUTIEN.bonus,
-      mods: [{ label: refLabel('regles', RULE_REF.soutien), value: SOUTIEN.bonus, famille: 'jet', ref: RULE_REF.soutien, by: [{ id: 'h2' }, { id: 'h3' }] }],
+      mods: [{ label: refLabel('regles', refDeRegle('soutien')), value: SOUTIEN.bonus, famille: 'jet', ref: refDeRegle('soutien'), by: [{ id: 'h2' }, { id: 'h3' }] }],
       exact: true,
     });
     expect(testValueSplit(empoisonne(), value)).toEqual({ base: value, mods: [], exact: true });

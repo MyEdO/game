@@ -1,3 +1,4 @@
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { describe, it, expect } from 'vitest';
 import { combatantsWithinRadius, occupied, findFreeTile } from './combatGeometry';
 import { emptyScene } from './scene';
@@ -31,7 +32,7 @@ describe('occupied — bloqueurs ET barrières séparés par étage (#799)', () 
   it('un bloqueur z=1 est invisible au sol, visible à son étage', () => {
     const mover = mk('m', 0, 0);
     const upper = mk('u', 5, 5, 1);
-    const blocked = occupied(battle([mover, upper]), mover);
+    const blocked = occupied(battle([mover, upper]), mover, catalogueDuProcessus());
     expect(blocked.has('5,5')).toBe(false);
     expect(blocked.has('5,5,1')).toBe(true);
   });
@@ -39,7 +40,7 @@ describe('occupied — bloqueurs ET barrières séparés par étage (#799)', () 
   it('une barrière posée à z=1 ne bloque plus le sol (z=0), seulement son étage', () => {
     const mover = mk('m', 0, 0);
     const b = battle([mover], [{ label: 'mur-arcane', tiles: [{ x: 5, y: 5, z: 1 }], rounds: 1, permanent: true, barrier: {} }] as BattleState['zones']);
-    const blocked = occupied(b, mover);
+    const blocked = occupied(b, mover, catalogueDuProcessus());
     expect(blocked.has('5,5')).toBe(false);
     expect(blocked.has('5,5,1')).toBe(true);
   });
@@ -47,7 +48,7 @@ describe('occupied — bloqueurs ET barrières séparés par étage (#799)', () 
   it('une barrière au sol (z omis) bloque comme avant', () => {
     const mover = mk('m', 0, 0);
     const b = battle([mover], [{ label: 'mur-arcane', tiles: [{ x: 5, y: 5 }], rounds: 1, permanent: true, barrier: {} }] as BattleState['zones']);
-    expect(occupied(b, mover).has('5,5')).toBe(true);
+    expect(occupied(b, mover, catalogueDuProcessus()).has('5,5')).toBe(true);
   });
 });
 

@@ -234,6 +234,40 @@
     "bloque": "Non joués : Rassasié et Affamé à mort (TT 10 l.195), MyEdO/game#6170."
   },
   {
+    "id": "4e/deplacement#peripeties-ldb",
+    "type": "raw.manifest",
+    "label": "Péripéties LdB",
+    "bloque": "Jouées : LDB 51 l.212, l.215, l.221. Renvoyées au MJ sans arbitrage : LDB 51 l.213, l.214, l.216-220."
+  },
+  {
+    "id": "5e/deplacement#city-life-table-d10",
+    "type": "raw.manifest",
+    "label": "CITY LIFE — table d10",
+    "ticket": "#6597",
+    "bloque": "Aucun consommateur : aucun flux ne traverse une ville (CRB 076 l.183) ; la table `vie-urbaine` (lieu `ville`) n’est tirée par aucun jour."
+  },
+  {
+    "id": "4e/lustrie#expedition-dans-la-jungle-etapes",
+    "type": "raw.manifest",
+    "label": "Expédition dans la jungle : Étapes",
+    "ticket": "#6612",
+    "bloque": "Non joués : le Mouvement du bateau (Lustria 83 l.15), les barques à rames sans voile (l.16) et le Test de Navigation ou de Savoir (Lustrie) avant le départ (l.17)."
+  },
+  {
+    "id": "4e/lustrie#expedition-dans-la-jungle-rencontres",
+    "type": "raw.manifest",
+    "label": "Expédition dans la jungle : Rencontres",
+    "ticket": "#6612",
+    "bloque": "Rangées tirées à chaque Étape de jungle, sans effet joué hormis le renvoi aux Poxes of the Cauldron (l.118) : Lustria 83 l.114-117, l.119-127."
+  },
+  {
+    "id": "4e/lustrie#expedition-dans-la-jungle-voyage-fluvial-et-bateaux",
+    "type": "raw.manifest",
+    "label": "Expédition dans la jungle : voyage fluvial et bateaux",
+    "ticket": "#6612",
+    "bloque": "Rangées tirées au choix du joueur sur une Étape en bateau, sans effet joué : Lustria 83 l.139-146 ; une descente de rivière en bateau propre n’ouvre aucune Étape, ni jungle ni rivière."
+  },
+  {
     "id": "4e/entreprises#evenements-d-entreprise-table-d100",
     "type": "raw.manifest",
     "label": "Événements d'Entreprise (table d100)",
