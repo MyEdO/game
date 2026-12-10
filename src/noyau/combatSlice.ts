@@ -1084,7 +1084,8 @@ export function createCombatSlice(get: Get, set: Set) {
       // sinon (touche du registre) → la plus proche. Même patron que `servirLePoste`.
       const mount = mountId ? montures.find((m) => m.id === mountId) : montures[0];
       if (!mount) return;
-      mountUp(active, mount);
+      const lien: Applique = [];
+      mountUp(active, mount, lien);
       // Monture Nerveux chevauchée : elle perd son tour propre (LDB 14 l.182) → la retirer de l'ordre
       // (et décaler le pointeur si son slot précédait l'actif). Un destrier (sans Nerveux) garde son tour.
       const orderPatch: Partial<BattleState> = {};
@@ -1094,7 +1095,7 @@ export function createCombatSlice(get: Get, set: Set) {
         orderPatch.baseOrder = (battle.baseOrder ?? battle.order).filter((id) => id !== mount.id);
         if (mIdx >= 0 && mIdx < battle.turn) Object.assign(orderPatch, pointeurDeplace(battle, active.id, battle.turn - 1));
       }
-      set({ battle: { ...battle, ...orderPatch, movementUsed: mountMovement(battle, active, sceneMetresPerTile(get().scene)), action: null, reachable: new Map(), log: [...battle.log, evDAction('deplacement', 'mise-en-selle', ligneDeTexte(t('cs.mount', { name: nomDe(active), mount: nomDe(mount) })), active.id)] } });
+      set({ battle: { ...battle, ...orderPatch, movementUsed: mountMovement(battle, active, sceneMetresPerTile(get().scene)), action: null, reachable: new Map(), log: [...battle.log, ...lien.map((e) => evDAction('deplacement', 'mise-en-selle', e, active.id))] } });
       bus.emit(EVT.SCENE_DIRTY);
     },
     mettrePiedATerre: () => {
@@ -1103,9 +1104,9 @@ export function createCombatSlice(get: Get, set: Set) {
       const active = activeCombatant(battle);
       if (!active || !active.mountId) return;
       const mount = mountOf(battle, active);
-      const mountName = nomOuAbsence(mount, 'combattant', active.mountId);
       const wasControlled = !!mount && isControlledMount(mount); // monture Nerveux exclue de l'ordre tant que montée
-      dismount(battle, scene, active);
+      const lien: Applique = [];
+      dismount(battle, scene, active, lien);
       // La monture Nerveux redevient un combattant indépendant → réintègre l'ordre à son rang d'Initiative.
       const orderPatch: Partial<BattleState> = {};
       if (wasControlled && mount) {
@@ -1113,7 +1114,7 @@ export function createCombatSlice(get: Get, set: Set) {
         orderPatch.baseOrder = insertByInitiative(battle.baseOrder ?? battle.order, battle.combatants, mount.id);
         Object.assign(orderPatch, pointeurDeplace(battle, active.id, orderPatch.order.indexOf(active.id))); // garder le pointeur sur le cavalier qui descend
       }
-      set({ battle: { ...battle, ...orderPatch, movementUsed: mountMovement(battle, active, sceneMetresPerTile(get().scene)), action: null, reachable: new Map(), log: [...battle.log, evDAction('deplacement', 'pied-a-terre', ligneDeTexte(t('cs.dismount', { name: nomDe(active), mount: mountName })), active.id)] } });
+      set({ battle: { ...battle, ...orderPatch, movementUsed: mountMovement(battle, active, sceneMetresPerTile(get().scene)), action: null, reachable: new Map(), log: [...battle.log, ...lien.map((e) => evDAction('deplacement', 'pied-a-terre', e, active.id))] } });
       bus.emit(EVT.SCENE_DIRTY);
     },
 
@@ -2001,7 +2002,7 @@ export function createCombatSlice(get: Get, set: Set) {
         const mount = mi == null ? undefined : enemies[mi];
         if (!mount || !accepteUnCavalier(mount, enemies[i], cat)) return;
         mount.mountable = true;
-        mountUp(enemies[i], mount); // partage la position/empreinte de la monture (LDB 14 l.179)
+        mountUp(enemies[i], mount, []); // partage la position/empreinte de la monture (LDB 14 l.179)
         harnacher(enemies[i], mount);
       });
       // Structures destructibles de siège (AA 10 l.94-127) : chaque arête portant une `structure` INTACTE devient
@@ -2030,7 +2031,7 @@ export function createCombatSlice(get: Get, set: Set) {
         if (!mp) continue;
         const mount = entreeEnRencontre(projeterLaBete(mp, hero.pos ? { ...hero.pos } : { x: 0, y: 0 }, cat), sortieALEntree, cat);
         mount.mountable = true;
-        mountUp(hero, mount); // câble mountId/riderId + partage la case (LDB 14 l.179)
+        mountUp(hero, mount, []); // câble mountId/riderId + partage la case (LDB 14 l.179)
         mountCombatants.push(mount);
       }
       // Bêtes-compagnons (#4804) : toute autre bête du héros avec le groupe, voisine de son maître, à son propre tour.

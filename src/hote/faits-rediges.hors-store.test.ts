@@ -72,6 +72,9 @@ const PHRASES: [FaitApplique, string, string?][] = [
   // LDB 19 l.76 ; EDOC 13 l.276
   [{ genre: 'mutation', ...sur, id: 'pattes-d-animaux', valeur: 1 }, 'Cobaye mute : Pattes d’animaux.'],
   [{ genre: 'mutation', ...sur, id: 'pattes-d-animaux', valeur: 1, duree: { rounds: 5 } }, 'Cobaye mute : Pattes d’animaux pendant 5 Rounds.'],
+  // LDB 14 l.179 ; AA 09 l.124
+  [{ genre: 'monture', ...sur, monture: { id: 'cheval', nom: fixtureText('Destrier') }, valeur: 1 }, 'Cobaye enfourche Destrier.'],
+  [{ genre: 'monture', ...sur, monture: { id: 'cheval', nom: fixtureText('Destrier') }, valeur: -1 }, 'Cobaye quitte sa monture (Destrier).'],
   // EDOC 08 l.122 ; LDB 20 l.200
   [{ genre: 'dureeDeMaladie', ...sur, id: 'rhume-commun', valeur: 4 }, 'Cobaye : Rhume commun persiste (+4 jours).'],
   // MSRC 04 l.186

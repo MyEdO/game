@@ -96,7 +96,7 @@ describe('etatsDeSituation — les États que porte le combat, pas le Combatant'
     const monture = heros('M', { bodyShape: 'quadrupede' });
     const e1 = ennemi('E1');
     const e2 = ennemi('E2');
-    mountUp(cavalier, monture);
+    mountUp(cavalier, monture, []);
     engage(monture, e1);
     engage(monture, e2);
     const b = battleDe([cavalier, monture, e1, e2]);

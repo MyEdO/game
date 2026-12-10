@@ -114,7 +114,7 @@ describe('#989 — surfaçage de la défense : le pilote de l’ATTAQUANT ne dé
     if (role === 'tireur') [enemy.pos, hero.pos] = [hero.pos, enemy.pos];
     const monture = mk('cheval', role === 'tireur' ? 'ennemi' : 'heros', cavalier.pos!, []);
     monture.footprint = 2;
-    mountUp(cavalier, monture);
+    mountUp(cavalier, monture, []);
     banc.setState({
       battle: { ...g().battle!, combatants: [...g().battle!.combatants, monture] },
       scene: { ...scene, metresPerTile: 2, layers: [{ z: 0, tiles: new Array(scene.dimensions.w * scene.dimensions.h).fill('herbe') }] },

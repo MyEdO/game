@@ -76,7 +76,7 @@ import { cibleDuMarchandeur, ligneDeFrenesie, ligneDuTestNomme, parryWeaponOf } 
 import { cibleDeLaRangee, porteurDeLaRangee, rangeesDuRoundCourant } from './progresEtendu';
 import { JET_FIGE, jetFigeRevele } from './netOwnership';
 import { tonDuFait } from './recapLine';
-import type { RecapTone } from '../engine/journal';
+import type { Designe, RecapTone } from '../engine/journal';
 import {
   type ChampDeReserve,
   type DureeDuFait,
@@ -358,6 +358,15 @@ export interface DetailDeMutation {
 
 /**
  * @contrat Vue
+ * Le détail d'une conséquence de genre `monture`. LDB 14 l.179 ; AA 09 l.124
+ */
+export interface DetailDeMonture {
+  /** La monture : son id de combattant et son nom à la naissance du fait. */
+  monture: Designe;
+}
+
+/**
+ * @contrat Vue
  * Le détail d'une conséquence de genre `ivresse`. LDB 09 l.475
  */
 export interface DetailDIvresse {
@@ -432,6 +441,8 @@ export type DetailDeConsequence =
   | DetailDeMaladie
   /** Genre `mutation`. */
   | DetailDeMutation
+  /** Genre `monture`. */
+  | DetailDeMonture
   /** Genre `ivresse`. */
   | DetailDIvresse
   /** Genre `mort`. */
@@ -448,14 +459,14 @@ export type DetailDeConsequence =
 export interface ConsequenceEnVue {
   /** Le genre du fait : `blessures`, `avantage`, `etat`, `corruption`, `peche`, `reserve`, `argent`, `standing`,
    *  `trainDeVie`, `gages`, `logement`, `mort`, `retrait`, `localisation`, `prix`, `objet`, `acquisition`, `px`, `effet`,
-   *  `planDInvention`, `psychologie`, `privation`, `sequelle`, `maladie`, `mutation`, `dureeDeMaladie`, `aideMedicale` ou `ivresse`. */
+   *  `planDInvention`, `psychologie`, `privation`, `sequelle`, `maladie`, `mutation`, `monture`, `dureeDeMaladie`, `aideMedicale` ou `ivresse`. */
   genre: FaitApplique['genre'];
   /** Un nombre signé (Blessures, Avantage, pions d'État, Points de Corruption, Points de Péché, Points d'une réserve, sous de cuivre, Point de Standing perçu,
    *  manque d'une semaine de train de vie en sous de cuivre, gages payés en sous de cuivre, note d'un logement payée en
    *  sous de cuivre, négative, −1 d'un combattant qui meurt ou qui sort de la rencontre,
    *  points de pourcentage d'un prix, −1 d'un objet entamé, brisé ou perdu, nombre d'objets reçus, +1 d'une affliction psychologique
    *  où il tombe et −1 de celle dont il sort, +1 d'une privation où il tombe ou s'aggrave et −1 de celle dont il sort,
-   *  +N fiches d'une pose de séquelles et −N fiches guéries, +1 d'une maladie contractée, +1 d'une mutation acquise, jours signés de la Durée d'une
+   *  +N fiches d'une pose de séquelles et −N fiches guéries, +1 d'une maladie contractée, +1 d'une mutation acquise, +1 d'un cavalier qui enfourche sa monture et −1 de celui qui la quitte, jours signés de la Durée d'une
    *  maladie allongée ou raccourcie, +1 d'une Aide Médicale reçue, +1 d'un Test de Résistance à l'alcool raté), ou l'id de ce que la
    *  conséquence désigne (`localisation` : l'id de la Localisation frappée). */
   valeur: number | HitLocation;

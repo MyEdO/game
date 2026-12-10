@@ -831,7 +831,7 @@ describe('Boucle de jeu (store)', () => {
       characteristics: { ...E.characteristics }, talents: [], items: [], weapons: [],
       wounds: blessuresDeBase(10), conditions: [], pos: { ...E.pos! },
     });
-    mountUp(E, horse);
+    mountUp(E, horse, []);
     banc.setState({
       battle: { ...st.battle!, combatants: [...st.battle!.combatants, horse], order: [H.id, E.id], turn: 0, action: null, movementUsed: 0, movedPreAction: false, acted: false },
       facing: { ...banc.getState().facing, [H.id]: 'E' }, // face à l'attaquant → pas de Flanc/dos parasite

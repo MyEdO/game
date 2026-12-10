@@ -8580,7 +8580,7 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
     battle.log = [...battle.log, ...evLines([...entrees], 'detail')];
     balaye = true;
   };
-  // Combat monté (AA 9 l.124) : une monture mise hors de combat désarçonne son cavalier, à pied, sans chute.
+  // AA 09 l.124 ; #6388
   if (scene) verser(sweepDismountDeaths(battle, scene));
   // Navires comme UNITÉS (MDG 13-14) : une coque COULÉE emporte son équipage par-dessus bord, une coque sans équipage en
   // état est PRISE et sort du combat. La réserve d'abordage d'une coque monte AVANT qu'elle soit déclarée prise. MDG 15 l.150, l.171

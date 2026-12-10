@@ -8,7 +8,7 @@ import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import type { SensDuPrix } from './bargain';
 import type { ChampsDesReserves } from './modeleDeProgression';
-import type { EntreeDuJournal, SourceDuFait } from './journal';
+import type { Designe, EntreeDuJournal, SourceDuFait } from './journal';
 import type { Money, Status } from './money';
 import { nomDe } from './nom';
 import type { GameOp } from './ops';
@@ -331,6 +331,14 @@ export interface FaitDeMutation extends FaitSurUneCible {
   duree?: DureeDuFait;
 }
 
+/** Le lien d'un cavalier à sa monture, posé (+1) ou défait (−1). LDB 14 l.179 ; AA 09 l.124 */
+export interface FaitDeMonture extends FaitSurUneCible {
+  genre: 'monture';
+  /** La monture, son id de combattant et son nom à la naissance du fait. */
+  monture: Designe;
+  valeur: 1 | -1;
+}
+
 /** La Durée d'une maladie portée allongée (+) ou raccourcie (−) de `valeur` jours ; 0 : inchangée. EDOC 08 l.122 ;
  *  LDB 41 l.84 ; MSRC 04 l.186, l.241 ; LDB 20 l.200 */
 export interface FaitDeDureeDeMaladie extends FaitSurUneCible {
@@ -363,7 +371,7 @@ export type FaitDePlanDInvention = FaitSurUneCible & { genre: 'planDInvention'; 
 /** Un fait que le journal dit par une phrase (`redigerLEntree`). */
 export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding
   | FaitDeTrainDeVie | FaitDeGages | FaitDeLogement | FaitDeMort | FaitDeMortSuspendue | FaitDeRetrait | FaitDeReserve | FaitDePeche | FaitDAcquisition | FaitDePx | FaitDEffet | FaitDePlanDInvention | FaitDePsychologie
-  | FaitDeSequelle | FaitDePrivation | FaitDeMaladie | FaitDeMutation | FaitDeDureeDeMaladie | FaitDAideMedicale | FaitDIvresse | FaitDObjet;
+  | FaitDeSequelle | FaitDePrivation | FaitDeMaladie | FaitDeMutation | FaitDeMonture | FaitDeDureeDeMaladie | FaitDAideMedicale | FaitDIvresse | FaitDObjet;
 
 export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix;
 

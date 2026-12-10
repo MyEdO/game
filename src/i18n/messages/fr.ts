@@ -643,6 +643,7 @@ export const fr = {
   'ecran.maladie.contractee': 'contractée',
   'ecran.maladie.jours': '{n} j',
   'ecran.mutation.acquise': 'acquise',
+  'ecran.monture': 'Monture',
   'ecran.aideMedicale': 'Aide Médicale',
   'ecran.ivresse': 'Ivresse',
   'ecran.experience': 'PX',
@@ -1998,8 +1999,6 @@ export const fr = {
   'jet.refus.renoncerEngage': 'Renoncement refusé : {name} a déjà engagé son action, elle se joue jusqu’au bout.',
   'psy.determinationSocial': '{name} puise dans sa Détermination : insensible à la Psychologie — malus social ignoré.',
   // ── Phase C : narration des actions de combat (noyau/combatSlice). ──
-  'cs.mount': '{name} enfourche {mount}.',
-  'cs.dismount': '{name} descend de {mount}.',
   'cs.bordeeSansNavire': '{ship} n’est pas un navire : il ne lâche pas de bordée.',
   'cs.bordeeNoArc': 'Aucune pièce de {ship} ne porte sur ce bord ({side}).',
   'cs.bordee': 'Bordée {side} de {ship} sur {target} (DR d’équipage {dr}) : {n} pièce(s) font feu.',
@@ -4698,10 +4697,6 @@ export const fr = {
   'raccourci.touche.pave': 'Pavé {n}',
   'raccourci.touche.retourArriere': 'Retour arrière',
 
-  // ── #1318 V8c₅ — MONTURE hors de combat (`noyau/mount.ts`, LDB 14 l.182).
-  'mount.unhorsed': '{rider} est désarçonné — sa monture ({mount}) est hors de combat.',
-  // Modificateurs d'attaque du Combat monté (LDB 14 l.180/181) — composantes NOMMÉES de la modale d'attaque.
-
   // ── #1318 V8c₅ — INVOCATIONS (`noyau/summonFlow.ts`) : placement, arrivée.
   'summon.noRoom': '{name} ne trouve aucune case libre pour invoquer {ref}.',
   'summon.summons': '{name} invoque {n} × {label}{tag}.',
@@ -4721,6 +4716,8 @@ export const fr = {
   'journal.rattache': '  ↳ {texte}',
   'journal.effet': '{name} {effet}{duree} ({src}).',
   'journal.mutation': '{name} mute : {mutation}{duree}.',
+  'journal.monture.monte': '{name} enfourche {monture}.',
+  'journal.monture.descend': '{name} quitte sa monture ({monture}).',
   'journal.effet.arme': '{name} {effet} ({arme}){duree} ({src}).',
   'journal.objet.armure.usee': '{name} : son armure perd 1 PA ({lieu}).',
   'journal.objet.armure.brisee': '{name} : son armure devient inutilisable ({lieu}).',
