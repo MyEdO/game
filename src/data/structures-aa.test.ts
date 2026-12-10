@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { findStructureById, structures } from './index';
 import { SIZE_ORDER } from '../engine/size';
+import { structureCombatant } from '../engine/structures';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 
 /**
  * Catalogue AA « Tableau des Structures Courantes » (AA 10 l.26-92, VERBATIM) — 19 entrées ajoutées
@@ -77,6 +79,13 @@ describe('Structures AA (AA 10 l.26-92)', () => {
       // La table court sur DEUX folios (`src/data/structures-folio.test.ts` atteste lequel par entrée).
       expect([119, 120]).toContain(s!.source.page);
     }
+  });
+
+  it('aucun `Combatant` bâti par `structureCombatant` ne porte `size` dans le catalogue livré', () => {
+    const cat = catalogueDuProcessus();
+    expect(structures.length).toBeGreaterThan(0);
+    const porteurs = structures.filter((s) => structureCombatant(s, undefined, cat).size !== undefined).map((s) => s.id);
+    expect(porteurs).toEqual([]);
   });
 
   /**
