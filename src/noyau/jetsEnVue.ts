@@ -472,7 +472,8 @@ export interface ConsequenceEnVue {
    *  sous de cuivre, négative, −1 d'un combattant qui meurt ou qui sort de la rencontre,
    *  points de pourcentage d'un prix, −1 d'un objet entamé, brisé ou perdu, nombre d'objets reçus, +1 d'une affliction psychologique
    *  où il tombe et −1 de celle dont il sort, +1 d'une privation où il tombe ou s'aggrave et −1 de celle dont il sort,
-   *  +N fiches d'une pose de séquelles et −N fiches guéries, +1 d'une maladie contractée, +1 d'une mutation acquise, +1 d'un cavalier qui enfourche sa monture et −1 de celui qui la quitte, jours signés de la Durée d'une
+   *  +N fiches d'une pose de séquelles et −N fiches guéries, +1 d'une maladie contractée, +1 d'une mutation acquise,
+   *  +1 d'un cavalier qui enfourche sa monture et −1 de celui qui la quitte, jours signés de la Durée d'une
    *  maladie allongée ou raccourcie, +1 d'une Aide Médicale reçue, +1 d'un Test de Résistance à l'alcool raté), ou l'id de ce que la
    *  conséquence désigne (`localisation` : l'id de la Localisation frappée). */
   valeur: number | HitLocation;
