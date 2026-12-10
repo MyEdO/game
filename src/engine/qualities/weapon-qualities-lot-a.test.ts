@@ -77,9 +77,9 @@ describe('Lente — +1 DR à TOUTE défense adverse + frappe en dernier (LDB 62 
     // Jets figés : attaque DR 3 (cible 40), esquive DR 2 (cible 50).
     const atk = { roll: 10, target: 40, success: verdictFixe(true), sl: drFixe(3), isDouble: false };
     const def = { roll: 30, target: 50, success: verdictFixe(true), sl: drFixe(2), isDouble: false };
-    const sans = finishMelee(a, d, w([]), atk, def, 'esquive', { rng: makeRNG(1595), catalogue: cat }, undefined, [], [], undefined, undefined, false, undefined, undefined, undefined, cat);
+    const sans = finishMelee(a, d, w([]), atk, def, 'esquive', { rng: makeRNG(1595), catalogue: cat }, undefined, [], undefined, undefined, undefined, false, undefined, undefined, undefined, cat);
     expect(sans.hit).toBe(true); // DR 3 vs 2 → l'attaquant gagne
-    const avec = finishMelee(a, d, w(['lente']), atk, def, 'esquive', { rng: makeRNG(1595), catalogue: cat }, undefined, [], [], undefined, undefined, false, undefined, undefined, undefined, cat);
+    const avec = finishMelee(a, d, w(['lente']), atk, def, 'esquive', { rng: makeRNG(1595), catalogue: cat }, undefined, [], undefined, undefined, undefined, false, undefined, undefined, undefined, cat);
     expect(avec.hit).toBe(false); // +1 DR au défenseur → 3 vs 3, départage par valeur cible : 50 > 40 → défenseur
   });
 });
@@ -93,9 +93,9 @@ describe('Rapide — −10 à la parade adverse non-Rapide + pré-emption (LDB 6
   it('rollMeleeDefender : la pénalité s’applique en parade, pas en esquive', () => {
     const d = fighter();
     const rng = makeRNG(7);
-    const parade = rollMeleeDefender(d, 'parade', rng, [], w([]), w(['rapide']), undefined, cat);
+    const parade = rollMeleeDefender(d, 'parade', rng, undefined, w([]), w(['rapide']), undefined, cat);
     expect(parade.target).toBe(30); // CC 40 − 10 (Rapide)
-    const esq = rollMeleeDefender(d, 'esquive', makeRNG(7), [], w([]), w(['rapide']), undefined, cat);
+    const esq = rollMeleeDefender(d, 'esquive', makeRNG(7), undefined, w([]), w(['rapide']), undefined, cat);
     expect(esq.target).toBe(30); // Agilité 30, aucune pénalité Rapide
   });
   it('canStrikeFirst avec une arme Rapide', () => {
@@ -172,9 +172,9 @@ describe('finishMelee — parryWeapon exposé pour les Critiques opposés (LDB 1
     const parry = w(['piege-lame']);
     const atk = rollTest(JET_DE_TEST, 40, 'intermediaire', makeRNG(1), 0, getTestPolicy(cat));
     const def = rollTest(JET_DE_TEST, 40, 'intermediaire', makeRNG(2), 0, getTestPolicy(cat));
-    const res = finishMelee(a, d, w([]), atk, def, 'parade', { rng: makeRNG(1595), catalogue: cat }, undefined, [], [], undefined, parry, false, undefined, undefined, undefined, cat);
+    const res = finishMelee(a, d, w([]), atk, def, 'parade', { rng: makeRNG(1595), catalogue: cat }, undefined, [], undefined, undefined, parry, false, undefined, undefined, undefined, cat);
     expect(res.parryWeapon).toBe(parry);
-    const resEsq = finishMelee(a, d, w([]), atk, def, 'esquive', { rng: makeRNG(1595), catalogue: cat }, undefined, [], [], undefined, parry, false, undefined, undefined, undefined, cat);
+    const resEsq = finishMelee(a, d, w([]), atk, def, 'esquive', { rng: makeRNG(1595), catalogue: cat }, undefined, [], undefined, undefined, parry, false, undefined, undefined, undefined, cat);
     expect(resEsq.parryWeapon).toBeUndefined();
   });
 });

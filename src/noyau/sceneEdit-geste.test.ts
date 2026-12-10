@@ -12,12 +12,18 @@ import {
 } from './sceneEdit';
 import { placeStairFlight } from './stairFlight';
 import { buildScene, type MapSpec } from './mapSpec';
-import { catalogueDuBanc } from './banc.testkit';
-import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { decorBoiteDeTest, LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE, PERSONNAGE_DE_SCENE, terrainDeTest } from './monde/sceneCatalogue.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
-const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
+const DECOR = decorBoiteDeTest(idDeFixtureSousCatalogue('prop', 'tonneau-de-geste', undefined, catalogueDeTest({})));
+const CAT = catalogueDeTest({
+  ...LIVRE_DE_SCENE,
+  ...LIVRE_DU_PERSONNAGE,
+  'terrains.json': [...LIVRE_DE_SCENE['terrains.json'], terrainDeTest('pave', { built: true })],
+  'props.json': [DECOR],
+});
 
-const GESTE: GesteDOutil = { z: 0, brush: 1, encId: '', encRef: 'mutant', autres: HORS_PROJET };
+const GESTE: GesteDOutil = { z: 0, brush: 1, encId: '', encRef: PERSONNAGE_DE_SCENE, autres: HORS_PROJET };
 const vide = (): Scene => emptyScene('scene-geste', 6, 4, CAT);
 
 describe('appliquerOutil — un outil appliqué à une case', () => {
@@ -33,14 +39,15 @@ describe('appliquerOutil — un outil appliqué à une case', () => {
   });
 
   it('l’outil décor pose toujours, même sur une case occupée, et désigne ce qu’il pose ; l’outil personnage désigne ce qui est déjà là', () => {
-    const outil = { mode: 'entite', kind: 'prop', ref: 'tonneau' } as const;
+    const outil = { mode: 'entite', kind: 'prop', ref: DECOR.id } as const;
     const pose = appliquerOutil(vide(), outil, { x: 1, y: 1 }, GESTE, CAT)!;
     expect(pose.scene.entities).toHaveLength(1);
+    expect(pose.scene.entities[0]).toMatchObject({ decor: { id: DECOR.id }, label: DECOR.label });
     expect(pose.sel).toEqual({ type: 'entity', id: pose.scene.entities[0].id });
     const encore = appliquerOutil(pose.scene, outil, { x: 1, y: 1 }, GESTE, CAT)!;
     expect(encore.scene.entities).toHaveLength(2);
     expect(encore.sel).toEqual({ type: 'entity', id: encore.scene.entities[1].id });
-    const pnj = appliquerOutil(encore.scene, { mode: 'entite', kind: 'personnage', ref: 'mutant' }, { x: 1, y: 1 }, GESTE, CAT)!;
+    const pnj = appliquerOutil(encore.scene, { mode: 'entite', kind: 'personnage', ref: PERSONNAGE_DE_SCENE }, { x: 1, y: 1 }, GESTE, CAT)!;
     expect(pnj.scene).toBe(encore.scene);
   });
 
@@ -51,10 +58,10 @@ describe('appliquerOutil — un outil appliqué à une case', () => {
   });
 
   it('l’outil de rencontre sur un décor pose un ennemi à côté de lui, sans enrôler le décor', () => {
-    const tonneau = appliquerOutil(vide(), { mode: 'entite', kind: 'prop', ref: 'tonneau' }, { x: 3, y: 2 }, GESTE, CAT)!.scene;
+    const tonneau = appliquerOutil(vide(), { mode: 'entite', kind: 'prop', ref: DECOR.id }, { x: 3, y: 2 }, GESTE, CAT)!.scene;
     const out = appliquerOutil(tonneau, { mode: 'rencontre' }, { x: 3, y: 2 }, GESTE, CAT)!;
     const membre = out.scene.entities.find((e) => e.id === out.scene.encounters[0].members![0].entityId.id)!;
-    expect(membre.kind).toBe('personnage');
+    expect(membre).toMatchObject({ kind: 'personnage', creature: { id: PERSONNAGE_DE_SCENE } });
     expect(out.scene.entities).toHaveLength(2);
   });
 
@@ -143,7 +150,7 @@ describe('placeStairFlight — poser une volée tracée', () => {
 });
 
 describe('editEntity — l’identité d’une entité ne se patche pas', () => {
-  const avecDecor = (): Scene => ({ ...vide(), entities: [{ id: 'tonneau-0', kind: 'prop', decor: { id: 'tonneau' }, pos: { x: 1, y: 1 } }] });
+  const avecDecor = (): Scene => ({ ...vide(), entities: [{ id: 'tonneau-0', kind: 'prop', decor: { id: DECOR.id }, pos: { x: 1, y: 1 } }] });
 
   it('un patch qui nomme `id` ou `kind` est refusé nommément, la scène reste intacte', () => {
     const s = avecDecor();
@@ -151,7 +158,7 @@ describe('editEntity — l’identité d’une entité ne se patche pas', () => 
       expect(() => editEntity(s, 'tonneau-0', patch, CAT)).toThrow(IdentiteNonPatchable);
     }
     expect(() => editEntity(s, 'tonneau-0', { id: 'autre', kind: 'prop' }, CAT)).toThrow('« id, kind » : clé d\'IDENTITÉ');
-    expect(s.entities[0]).toEqual({ id: 'tonneau-0', kind: 'prop', decor: { id: 'tonneau' }, pos: { x: 1, y: 1 } });
+    expect(s.entities[0]).toEqual({ id: 'tonneau-0', kind: 'prop', decor: { id: DECOR.id }, pos: { x: 1, y: 1 } });
   });
 
   it('un patch sans identité passe, et le refus du type reste distinct', () => {

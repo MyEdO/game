@@ -547,6 +547,8 @@ export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' 
   /** Les voies au choix : le Test se jette sur celle que les joueurs retiennent, la meilleure présélectionnée.
    *  EDOC 08 l.27 ; ZI 13 l.316 ; LDB 12 l.195 */
   ou?: z.output<typeof flowTestDeSceneSchema>['ou'];
+  /** Les cases que le Test examine à la vue, dont l'éclairage pour chaque testeur pose ses sources. CRB 024 l.31 */
+  regarde?: z.output<typeof testDeSceneSchema>['regarde'];
 }
 
 /** Les champs de la DÉCISION d'un `FlowTest`, lus par `resoudreFlowTest` (`engine/decisionDuTest.ts`) seul. */

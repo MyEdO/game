@@ -14,7 +14,6 @@ import { avantageDiffere, spendableAdvantage } from './combat/advantagePool';
 import type { FaitApplique } from '../engine/faits';
 import { defenseSubOf, parryWeaponOf } from './rollFlowSpecs';
 import { ligneDeDefense, faitsAuJet } from './combatFlow';
-import { mountedDodgeMods } from './mount';
 import { difficultyText } from './difficultyText';
 import { DEFENSE_LABEL, coupAApplique, coupAuJet, type DefenseMode } from '../engine/combat';
 import { combatSubstitute } from '../engine/skillCombatApps';
@@ -83,10 +82,9 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
   const armesDeParade = defenseur.weapons.filter((w) => !isUnarmed(w) && !!w.uid);
   const parade = parryWeaponOf(defenseur, pd);
   const ouvert = (m: 'parade' | 'esquive') => !pd.feinte && (!pd.modes || pd.modes.includes(m));
-  const dodgeMods = mountedDodgeMods(defenseur, cat);
   // Le jet du mode `mode`, sa Compétence sociale posée comme le réglage `defense.reaction` la pose.
   const ligneDu = (mode: DefenseMode) => ligneDeDefense(defenseur, {
-    mode, parryWeapon: parade, vsWeapon: pd.weapon, dodgeMods,
+    mode, parryWeapon: parade, vsWeapon: pd.weapon, defenseEnv: pd.defenseEnv,
     socialBase: defenseSubOf(defenseur, mode === pd.mode ? pd : { ...pd, mode, substituteSkillId: social?.skillId }, cat)?.base,
   }, cat);
   const reactions: ChoixDeReaction['options'] = [

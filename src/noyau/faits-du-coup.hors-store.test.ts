@@ -67,7 +67,7 @@ function poserLAttaque(attaquant: Combatant, cible: Combatant, res: AttackResult
   } as unknown as BattleState;
   banc.setState({
     battle, mode: 'battle', pendingDefense: null,
-    pendingAttack: { attackerId: attaquant.id, targetId: cible.id, location: null, result: res },
+    pendingAttack: { attackerId: attaquant.id, targetId: cible.id, location: null, result: res, defenseEnv: { parade: [], esquive: [] } },
     pendingCascade: cascadeDeTest([{ id: 'attack-jet', kind: 'jetDAttaque', jet: 'attaque', actorId: attaquant.id }], { title: 'Attaque', icon: 'action/attaquer', purpose: 'combat' }),
   });
 }

@@ -559,6 +559,48 @@
     "hint": "Un combattant mort pendant la rencontre en cours est un cadavre récent : la créature qui finit son tour à son contact « tombe sur un cadavre récent » (Affamé, LDB 85 l.17), une seule fois par cadavre, et jamais pour sa propre victime. Désactivez cette règle pour qu’aucun cadavre ne soit récent."
   },
   {
+    "id": "eclairage-seuil-de-vue",
+    "type": "reglesOptionnelles",
+    "label": "Seuil d’éclairement de la vue",
+    "ref": "LDB 14 l.75",
+    "maison": "Le livre nomme l’obscurité qui dissimule une cible (LDB 14 l.75) sans chiffrer ni la vue ni l’éclairement. Par défaut, une case se voit dans le rayon de vue quand son éclairement atteint 0,18, le niveau de la nuit.",
+    "group": "Combat",
+    "kind": "param",
+    "default": 0.18,
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "hint": "Éclairement (0 à 1) à partir duquel une case dans le rayon de vue se voit. Une case dans le rayon d’une source de lumière se voit toujours."
+  },
+  {
+    "id": "eclairage-seuil-pleine-lumiere",
+    "type": "reglesOptionnelles",
+    "label": "Seuil de pleine lumière",
+    "ref": "CRB 036 l.160",
+    "maison": "Le livre nomme la faible lumière (« poor lighting », CRB 036 l.160) et l’obscurité (LDB 14 l.75) sans les chiffrer. Par défaut, un niveau de lumière ambiant à 0,5 ou plus est la pleine lumière ; en dessous, sans source, la case est dans la pénombre (crépuscule, nuit), et à 0 dans le noir.",
+    "group": "Combat",
+    "kind": "param",
+    "default": 0.5,
+    "min": 0,
+    "max": 1,
+    "step": 0.05,
+    "hint": "Éclairement ambiant (0 à 1) à partir duquel une case est en pleine lumière sans source. Sous ce seuil, la cible est dans la pénombre (LDB 14 l.75 ; CRB 036 l.160)."
+  },
+  {
+    "id": "espace-clos-seuil",
+    "type": "reglesOptionnelles",
+    "label": "Seuil de l’espace clos",
+    "ref": "LDB 14 l.74",
+    "maison": "Le livre nomme l’espace clos (LDB 14 l.74 ; « tunnel or narrow hallway », CRB 036 l.195) sans le mesurer. Par défaut, la case d’un combattant est close quand au moins 6 de ses 8 voisines sont fermées (mur, sol infranchissable) : un couloir d’une case et le seuil d’une porte le sont, un coin de salle ne l’est pas.",
+    "group": "Combat",
+    "kind": "param",
+    "default": 6,
+    "min": 1,
+    "max": 8,
+    "step": 1,
+    "hint": "Nombre de cases voisines fermées (sur 8) à partir duquel la case d’un combattant est un espace clos."
+  },
+  {
     "id": "porte-secrete-rayon-m",
     "type": "reglesOptionnelles",
     "label": "Rayon de découverte d’une porte secrète",

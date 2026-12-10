@@ -119,6 +119,7 @@ import {
   windsOfMagicAtCombatStart,
   releaseSeatsOfCombatants,
   payerLeTirRapide,
+  defenseEnv,
 } from './combatFlow';
 import {
   auContactEligible,
@@ -376,7 +377,7 @@ import {
 } from './cascade';
 import { abandonSequence, closeSequenceRound, pasVersLAbandon } from './sequenceCore';
 import { checkPartyWiped } from './partyWipe';
-import { entreeDuJetDeFrenesie, jetImmunise, rangeesAReglerIci, type CloturesDuJet } from './rollFlowSpecs';
+import { entreeDuJetDeFrenesie, jetImmunise, parryWeaponOf, rangeesAReglerIci, type CloturesDuJet } from './rollFlowSpecs';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import { actionsAuthorees } from './monde/usable';
@@ -1047,9 +1048,10 @@ function frapperDeLaSeconde(get: Get, set: Set, targetId: string, testPasse: boo
     return;
   }
   // 2ᵉ frappe : jet IMPOSÉ + pénalité main 2nde + nouveau jet de défense (LDB 10 l.767-773).
-  const { res, victim } = resolveDualSecond(get, attacker, target, off, ds.jet);
-  // La frappe suivante pose son slot sur l'offre que la 1ʳᵉ frappe a poussée (#5636).
-  set({ pendingAttack: { attackerId: attacker.id, targetId, location: res.location ?? null, result: res, victimId: victim?.id, dualSecond: true, weaponUid: off.uid } });
+  const { res, victim, defenseEnv } = resolveDualSecond(get, attacker, target, off, ds.jet);
+  // La frappe suivante pose son slot sur l'offre que la 1ʳᵉ frappe a poussée (#5636) ; l'attente fige les lignes de
+  // défense que le jet a lues.
+  set({ pendingAttack: { attackerId: attacker.id, targetId, location: res.location ?? null, result: res, defenseEnv, victimId: victim?.id, dualSecond: true, weaponUid: off.uid } });
 }
 
 /** Actions de combat du store, spreadées EN TÊTE du `create`. */
@@ -2614,9 +2616,15 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const substitut = mode === 'social' && defenseur && attaquant ? combatSubstitute(defenseur, attaquant, 'defense', cat)?.skillId : undefined;
         set({ pendingDefense: { ...pd, mode, substituteSkillId: substitut } });
       },
+      // L'arme déclarée est une entrée des lignes de contexte de la Parade (`defenseEnv`) : elles se recalculent pour elle.
       armeDeParade: (uid) => {
-        const pd = get().pendingDefense;
-        if (pd) set({ pendingDefense: { ...pd, parryWeaponUid: uid ?? undefined } });
+        const s = get();
+        const pd = s.pendingDefense;
+        if (!pd) return;
+        const declaree = { ...pd, parryWeaponUid: uid ?? undefined };
+        const defenseur = s.battle && inBattleId(s.battle, pd.defenderId);
+        const attaquant = s.battle && inBattleId(s.battle, pd.attackerId);
+        set({ pendingDefense: defenseur ? { ...declaree, defenseEnv: defenseEnv(s, defenseur, attaquant ?? undefined, parryWeaponOf(defenseur, declaree)) } : declaree });
       },
       porteBouclier: (kind) => {
         const pd = get().pendingDefense;
@@ -3426,7 +3434,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       sortirDeLHote(get, set, { pendingDefense: null }, () => {
         if (!attacker || !defender) return;
         if (suite.mode === 'pilotee') {
-          resoudreLeCoup(get, set, { ...suite.pa, result: lance, location: lance.location ?? suite.pa.location, ...(reaction ? { reaction } : {}), ...riposte }, lance);
+          resoudreLeCoup(get, set, { ...suite.pa, result: lance, defenseEnv: pd.defenseEnv, location: lance.location ?? suite.pa.location, ...(reaction ? { reaction } : {}), ...riposte }, lance);
           return;
         }
         jouerFlowEntier(applyAttackResult(get, set, attacker, defender, pd.weapon, lance, { suite: { ...suite.coup, ...(reaction ? { reaction } : {}), ...riposte } }));

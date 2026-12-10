@@ -71,7 +71,7 @@ export function mightReduction(sl: number): number {
 /** Un Test spectaculaire de Puissance NON opposé (l.120) : d100 ≤ Puissance courante, modifié par les
  *  bonus/malus de bataille (Planification/Discours/aléas). `modifier` = somme des modificateurs. */
 export function rollMightTest(armee: string, might: number, modifier: number, rng: RNG, cat: Catalogue = catalogueDuProcessus()): TestResult {
-  return rollTest(jetDePuissance(armee), might, 'intermediaire', rng, modifier, getTestPolicy(cat));
+  return rollTest(jetDePuissance(armee), might, 'intermediaire', rng, modifier, getTestPolicy(cat), cat);
 }
 
 /** Le jet de l'armée d'id `armee` : il teste sa Puissance (l.120). */

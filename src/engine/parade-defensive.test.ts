@@ -51,7 +51,7 @@ function parade(c: Combatant, w: Weapon) {
   return {
     spe: defenseTestOf(c, 'parade', w).skill?.spec,
     valeur: defenseBaseValue(c, 'parade', w),
-    ligne: ligneDe(defenseModifiers(c, 'parade', [], w, cat).mods, MAIN_SECONDAIRE)?.value,
+    ligne: ligneDe(defenseModifiers(c, 'parade', undefined, w, cat).mods, MAIN_SECONDAIRE)?.value,
   };
 }
 

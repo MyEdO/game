@@ -34,7 +34,7 @@ import type { Dialogue, Scene } from './monde/scene';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import type { GameOp, OpsCtx, OpsCtxGele, PairedSense } from '../engine/ops';
 import type { TestResult, EchecSansJet, JetPose, CibleMesuree, DR, Verdict, CeQueTeste } from '../engine/tests';
-import type { AttackComposition, AttackResult, DefenseMode, JetDePiece, ModLine, RollMask } from '../engine/combat';
+import type { AttackComposition, AttackResult, DefenseMode, JetDePiece, LignesDeDefense, ModLine, RollMask } from '../engine/combat';
 import type { AttackKind, ManoeuvreComposee } from '../engine/creatureAttacks';
 import type { CriticalResolved, OrigineCritique } from '../engine/critical';
 import type { OupsResolved } from '../engine/oups';
@@ -210,8 +210,8 @@ export type CandidatDuTest = FicheDuCandidat & {
  *  réécrit sur les aidants retenus, ou ceux qui jettent avec lui au Test étendu. #6561 */
 export type JetDuGroupe = FicheDuCandidat & LigneDuCran & { aidants?: AidantDuTestEtendu[] };
 
-/** Test de compétence interactif en attente d'acquittement par le joueur. */
-export interface PendingTest {
+/** Test de compétence interactif en attente d'acquittement par le joueur, sa cible mesurée (`CibleMesuree`). */
+export interface PendingTest extends CibleMesuree {
   actorId: string;
   /** Le héros qui porte le Flow du Test (`runFlow`) et sa rangée : ses branches se jouent portées par lui. */
   porteur?: PorteurDuFlow;
@@ -230,7 +230,6 @@ export interface PendingTest {
   skillValue: number;
   difficulty: Difficulty;
   requireSL: number;
-  target: number;
   /** LIGNE MONTÉE du Test, transportée telle quelle depuis le monteur canonique (`rollSeam.rollStep`,
    *  posée par `openSkillTest`) — MÊME couple que `CascadeStepBase.base`/`.mods` : `base` = Niveau de
    *  Compétence NU (`LDB 09 l.17`), `mods` = TOUT l'écart nommé (États, Encombrement, passifs, Soutien
@@ -262,9 +261,6 @@ export interface PendingTest {
   modsDR?: LigneDeDR[];
   /** Jet double du dé écrit (Maladresse si en plus c'est un échec) — pour casser un outil Bâclé hors combat. */
   isDouble?: boolean;
-  /** ÉCRÊTAGE réellement subi par `target` (bornes de `TestPolicy`, `engine/tests.clampTarget`) —
-   *  informatif : la modale NOMME « plafond 99 : −N » au lieu de le déduire de la valeur de la cible. */
-  clamped?: number;
   /** SOUTIEN (LDB 12 l.187-200) du candidat COURANT, déjà FONDU dans `skillValue`/`target` — porté
    *  pour l'AFFICHAGE (ligne de mod nommée, `engine/skills.supportSplit`), comme `PendingActivity.support`.
    *  Change avec les participants retenus (réglage `test.participants`). */
@@ -276,8 +272,6 @@ export interface PendingTest {
   roll: number | null;
   success: Verdict;
   sl: DR;
-  /** Réussite forcée par Résilience AVANT le jet (LDB 17 l.68) : affichage « garanti », sans dé. */
-  forcee?: true;
   /** Dé FIXÉ par le joueur (option « Dés fixés », `PendingBase.fixed`) — jamais posé sur ce flux :
    *  sans cible dérivable, la saisie y est refusée (garde `fixed-die-inventaire.hors-store.test.ts`). */
   fixed?: boolean;
@@ -367,7 +361,7 @@ export interface OpposantDeMarchandage {
 }
 
 /** Attaque en attente : la modale affiche « Lancer », puis le résultat + Chance. */
-export interface PendingAttack {
+export type PendingAttack = {
   attackerId: string;
   targetId: string;
   location: HitLocation | null;
@@ -382,12 +376,10 @@ export interface PendingAttack {
    *  ligne résolue (Chance, Relance, dé choisi, Résilience) re-dérive AVEC cette arme-là. */
   weapon?: Weapon;
   /** Contexte du jet FIGÉ à la résolution (#1153), pour que toute re-dérivation retrouve la même
-   *  opposition : distance de tir (bande de portée) et pénalité d'ESQUIVE du contexte
-   *  (`mountedDodgeMods`, LDB 14 l.184). Un défaut forgé (0, ou une
+   *  opposition : distance de tir (bande de portée), et les lignes de contexte de la défense, figées avec le
+   *  résultat (ci-dessous). Un défaut forgé (0, ou une
    *  distance recalculée) ferait dire au résultat une autre Difficulté que le jet d'origine. */
   distanceTiles?: number;
-  dodgeMods?: LigneDeModificateur[];
-  result: AttackResult | null; // null = pas encore lancé
   /** Relance par Chance déjà effectuée (1 max/Test, LDB 12 l.40). */
   rerolled?: boolean;
   fromCharge?: boolean; // issue d'une Charge → l'attaque est engagée dès le 1ᵉʳ jet (LDB 15 l.35)
@@ -459,7 +451,14 @@ export interface PendingAttack {
   center?: Pt;
   /** Marqueur de pilonnage indirect (cf. `center`) — `jetValider('attaque')` résout l'aire au lieu d'une touche directe. */
   siege?: boolean;
-}
+} & (
+  /** Déclarée, sans jet. */
+  | { result: null; defenseEnv?: undefined }
+  /** Résolue : le résultat et les lignes de contexte de la défense que son jet a lues (`defenseEnv`), FIGÉES avec lui ;
+   *  toute re-dérivation (`rederiveAttack`) et la fenêtre de défense surfacée (`openSurfacedDefense`) les relisent.
+   *  LDB 14 l.79, l.184 ; CRB 024 l.31 */
+  | { result: AttackResult; defenseEnv: LignesDeDefense }
+);
 /** Test de Dextérité (+20) PAR ACTION de « Main ensanglantée » (Aux Armes bras 46-50, l.2569), posé AVANT
  *  l'ouverture d'une Action d'attaque quand l'arme employée est tenue dans une main gatée (`attackHandGate`).
  *  Modale INFLUENÇABLE (Chance/Pacte/Résilience — `FLOWS.mainEnsanglantee`, calque `reload`). Sur RÉUSSITE, l'Action
@@ -1249,6 +1248,9 @@ export interface PendingDefense {
    *  pending. Sans elle, la ligne d'attaque affichée après la défense annoncerait une autre
    *  Difficulté que celle qui a fait sa cible. */
   atkCompo?: AttackComposition;
+  /** Lignes de contexte de la défense, par mode (`defenseEnv`), FIGÉES à l'ouverture de la fenêtre : toute influence
+   *  (Chance, Résilience, dé choisi, inversion) rejoue la défense avec elles. LDB 14 l.79, l.184 ; CRB 024 l.31 */
+  defenseEnv: LignesDeDefense;
   /** Localisation relancée du jet d'attaque piloté (`openSurfacedDefense`). LDB 18 l.53 ; AA 07 l.32 */
   critLocation?: HitLocation;
   def: TestResult | null; // null = pas encore défendu ; écrasé par Chance

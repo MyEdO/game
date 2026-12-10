@@ -136,12 +136,13 @@ export interface ExecCtx {
 
 
 /** Le `ConditionCtx` d'un Flow d'acteur (`ExecCtx`) : le porteur de l'`ExecCtx` prime sur celui de son `OpsCtx`. */
-const conditionsDuFlow = (ctx: ExecCtx): ConditionCtx =>
-  combatConditionCtx(ctx.target, { ...ctx.opsCtx, caster: ctx.caster, catalogue: catalogueDu(ctx.get()) });
+const conditionsDuFlow = (ctx: ExecCtx, catalogue: Catalogue): ConditionCtx =>
+  combatConditionCtx(ctx.target, { ...ctx.opsCtx, caster: ctx.caster, catalogue });
 
 /** La branche d'un Test déclenché passe par le walker de COMBAT (`runCombatFlow`) : elle porte une op à crochet, un Test
  *  imbriqué ou une op qui demande un dé à la porte (#1508), que le chemin pur ne joue pas. */
-export const brancheDuWalkerDeCombat = (branch: Flow): boolean => flowHasImpureOp(branch) || flowHasTest(branch) || flowHasOpADe(branch);
+export const brancheDuWalkerDeCombat = (branch: Flow, cat: Catalogue): boolean =>
+  flowHasImpureOp(branch) || flowHasTest(branch) || flowHasOpADe(branch, cat);
 
 /** Conséquence PARTAGÉE des deux branches (héros cascade ⇄ ennemi/auto inline) : exécute la branche
  *  `onSuccess`/`onFail` sur `c` (référent = lui-même), `ctx.sl = t.sl` alimentant les échelles `valuePerSL`
@@ -170,7 +171,7 @@ export function applyTriggeredTestBranch(
   // Le contexte d'ops du Flow qui a posé le Test suit sa branche (horloge, libellé, source, durées…) ;
   // `sl` y devient le DR de CE Test.
   const etat = exec.get();
-  const cat = catalogueDu(etat);
+  const { catalogue: cat } = etat;
   const oc: ContexteDOps = {
     ...exec.opsCtx, caster, sl: t.sl, catalogue: cat,
     resolveTrapping: objetDuNarratif(etat.campaignNarratif, cat),
@@ -181,7 +182,7 @@ export function applyTriggeredTestBranch(
   // le walker passe par `applyLeafOps`, qui les ANNONCE et défère. C'est ici, et nulle part ailleurs,
   // que la branche d'un Test déclenché choisit son chemin : les quatre appelants (bande d'équipage,
   // mono déclenché, traversée de zone, fin de Round) y convergent déjà.
-  if (brancheDuWalkerDeCombat(branch)) {
+  if (brancheDuWalkerDeCombat(branch, cat)) {
     // L'ENTITÉ PORTEUSE (`source`) voyage dans la branche : un SECOND Test qui y est enfoui dérive son
     // enjeu de la même entité que le premier (#1262 V2 L6d).
     runCombatFlow({ get: exec.get, set: exec.set, target: c, caster, label: nomDeSource(oc), opsCtx: oc, ...(exec.freeAttack ? { freeAttack: exec.freeAttack } : {}), ...(exec.piegeALame ? { piegeALame: exec.piegeALame } : {}) }, branch);
@@ -275,7 +276,7 @@ export function rollFrozenOpposedAttacker(
   const line = rollLine({ actor: attacker, test: { skill: opp.attackerSkill ? { id: opp.attackerSkill } : undefined, characteristic: opp.attacker }, difficulty }, cat);
   const teste: TestDesigne = opp.attackerSkill ? { skill: { id: opp.attackerSkill } } : { characteristic: opp.attacker };
   const policy = getTestPolicy(cat);
-  const r = jeterLeTest({ porteur: attacker.id, teste }, cibleDe(line), battleRng(), undefined, policy);
+  const r = jeterLeTest({ porteur: attacker.id, teste }, cibleDe(line), battleRng(), undefined, policy, cat);
   return { ...bumpSL(r, opp.attackerBonusSL ?? 0, policy), base: line.base };
 }
 
@@ -404,7 +405,7 @@ export function collectRoundEndTestSteps(get: Get, c: Combatant): BuiltCascadeSt
   const steps: BuiltCascadeStep[] = [];
   const optional: BuiltCascadeStep[] = [];
   const etat = get();
-  const cat = catalogueDu(etat);
+  const { catalogue: cat } = etat;
   // `ConditionCtx` de combat (géométrie du Brisé : caché/Engagé/proximité) — MÊME géométrie que celle injectée par le
   // dispatcher dans la voie inline, pour évaluer GATE et difficulté DYNAMIQUE (algèbre fermée : ni `allieAuContact`).
   const cc = combatConditionCtx(c, { caster: c, catalogue: cat, round: etat.battle?.round, ...geometrieDuBrise(get, c) });
@@ -484,7 +485,8 @@ function suiteDeCombat(ctx: ExecCtx, porteur: Combatant, oc: OpsCtx, flow: Flow)
  */
 export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
   const etat = ctx.get();
-  const oc: OpsCtx = { rng: battleRng(), idNeuf: etat.forgerUnId, caster: ctx.caster, ...ctx.opsCtx, catalogue: catalogueDu(etat), auteurId: auteurDuFlow(ctx.opsCtx, ctx.caster) };
+  const { catalogue } = etat;
+  const oc: OpsCtx = { rng: battleRng(), idNeuf: etat.forgerUnId, caster: ctx.caster, ...ctx.opsCtx, catalogue, auteurId: auteurDuFlow(ctx.opsCtx, ctx.caster) };
   // La reprise n'est formée que si le Flow tire une valeur : son contexte doit alors franchir la porte des dés.
   const lie = tiragesDuFlow(flow).definitions.size
     ? lierLaSuite(ctx.get, ctx.set, suiteDeCombat(ctx, garanti(ctx.target ?? ctx.caster, oc.auteurId ?? undefined, 'porteur du Flow'), oc, structuredClone(flow)))
@@ -493,7 +495,7 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
   // Les Conditions et les Tests lisent le contexte que les feuilles précédentes ont écrit (`woundsDealt`, `blessuresRecues`).
   const vivant: ExecCtx = { ...ctx, opsCtx: oc };
   executerFlow<Effect, void>(lie.flow, {
-    conditions: () => conditionsDuFlow(vivant),
+    conditions: () => conditionsDuFlow(vivant, catalogue),
     feuille: (node, reste) => {
       if (node.effet.type !== 'ops') return undefined;
       const unit = node.effet.on === 'caster' ? ctx.caster : ctx.target;
@@ -546,7 +548,7 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
       return FIN_DU_FLOW;
     },
     fin: () => undefined,
-  });
+  }, catalogue);
 }
 
 /** Arrêt d'un Flow de combat : ce qui reste de la pile a été confié à une étape, une modale ou une reprise. */
@@ -569,13 +571,13 @@ const FIN_DU_FLOW: ArretDeFlow<void> = { arret: undefined };
 export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test' }>, after: Flow): void {
   // ENJEU du Test, résolu ICI pour TOUTES les voies en aval (étape mono, jet inline, modale de scène) :
   // celui DÉCLARÉ par la donnée prime, sinon celui DÉRIVÉ de l'entité porteuse (#1262 V2 L6d).
-  const cat = catalogueDu(ctx.get());
+  const { catalogue: cat } = ctx.get();
   const ft = withDerivedStake(node.test, ctx.opsCtx?.source, cat);
   const c = ctx.target!;
   // Gates de l'op `test` reportées sur le nœud (sémantique IDENTIQUE) — évaluées AVANT de poser l'étape /
   // jeter : la cible est connue (combat). Gate non passée ⇒ no-op (ni étape ni branche, comme l'op
   // `break`) MAIS la continuation `after` est jouée (= ops suivantes du `effet` d'origine).
-  const cc = conditionsDuFlow(ctx); // contexte d'évaluation (géométrie d'arène + ActorView) pour gate/difficultyBy
+  const cc = conditionsDuFlow(ctx, cat); // contexte d'évaluation (géométrie d'arène + ActorView) pour gate/difficultyBy
   // Gates op-level (immunité/groupes) + GATE générique de Condition (`gate`, Brisé : « pas Engagé OU Cœur
   // vaillant, ET pions restants ») — SOURCE UNIQUE partagée avec la voie inline (`resolveInlineFlowTest`).
   const oc: ExecCtx['opsCtx'] = { ...(ctx.caster ? { caster: ctx.caster } : {}), ...ctx.opsCtx, catalogue: cat };
@@ -641,7 +643,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   // Ennemi OU héros rapide/auto : jet INLINE + branche + continuation ; ligne de parité.
   // `skillLabel` = la Compétence/Caractéristique RÉELLE (cadre de jet), distincte du `label` de situation.
   const teste = designeGaranti(ft, label);
-  const t = rollTest({ porteur: c.id, teste }, base, difficulty, battleRng(), penalty, getTestPolicy(cat));
+  const t = rollTest({ porteur: c.id, teste }, base, difficulty, battleRng(), penalty, getTestPolicy(cat), cat);
   if (opp && aT && attacker) {
     // Test OPPOSÉ inline : l'attaquant figé (1ʳᵉ position) vs le jet du défenseur. `t.success`/`t.sl` du
     // jet simple sont REMPLACÉS par l'issue opposée ; la BRANCHE se lit au socle (`opposedBranchSuccess`
@@ -802,7 +804,7 @@ export function routeTriggeredTest(
 ): void {
   const s = get();
   if (!suiteEnCascade && !rencontreEngagee(s) && !ancreDeLaCascade(s) && !s.pendingTest && flow.kind === 'test' && target.kind === 'heros' && surfaceOf(get, target.id)) {
-    const cat = catalogueDu(s);
+    const cat = s.catalogue;
     const cc = combatConditionCtx(target, { ...opsCtx, catalogue: cat });
     // Un Test SUBI (effet déclenché : Venin, Hurlement, Crampes, zone franchie…) n'est pas soutenu —
     // LDB 12 l.197. Défaut de la VOIE, tri-état : la donnée peut le rouvrir (`noSupport:false`).
@@ -885,7 +887,7 @@ export function bandeTriggeredTest(
     runCombatFlow({ get, set, target: c, caster: c, label: nomDeSource(opsCtx), ...(opsCtx ? { opsCtx } : {}) }, node);
   }
   if (!surfaces.length) return undefined;
-  const cat = catalogueDu(get());
+  const { catalogue: cat } = get();
   const ft = withDerivedStake(node.test, opsCtx?.source, cat);
   return simpleBatchTestStep(surfaces, ft, { onSuccess: node.reussite, onFail: node.echec }, EMPTY_FLOW, id, { ...opsCtx, catalogue: cat });
 }

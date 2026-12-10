@@ -37,6 +37,7 @@ export const LIVRE_D_AMBIANCE = {
   'calendarPhases.json': [{ id: 'aube', type: 'calendarPhases', label: 'Aube du banc', seuil: 300, icon: 'temps/aube' }],
   'lightLevels.json': [
     { id: 'jour', type: 'lightLevels', label: 'Jour', scalar: 1, baseSightTiles: 40 },
+    { id: 'crepuscule', type: 'lightLevels', label: 'Crépuscule', scalar: 0.45, baseSightTiles: 12 },
     { id: 'nuit', type: 'lightLevels', label: 'Nuit', scalar: 0.18, baseSightTiles: 5 },
     { id: 'tenebres', type: 'lightLevels', label: 'Ténèbres', scalar: 0, baseSightTiles: 0 },
   ],
@@ -53,10 +54,11 @@ export const LIVRE_D_AMBIANCE = {
     availability: null, qualities: [], price: null, source, passive: [{ op: 'light', radiusM: 20, tone: { id: 'lanterne' } }],
   }],
   'traits.json': [
-    { id: 'infravision', type: 'traits', label: 'Infravision', source, capabilities: { seesInDark: true, darkSightTiles: null } },
-    { id: 'vision-nocturne', type: 'traits', label: 'Vision nocturne', source, capabilities: { seesInDark: true, darkSightTiles: 10 } },
+    { id: 'infravision', type: 'traits', label: 'Infravision', source, capabilities: { seesInDark: true } },
+    { id: 'vision-nocturne', type: 'traits', label: 'Vision nocturne', source, passive: [{ op: 'grantTalent', talent: { id: 'vision-nocturne' } }] },
   ],
-  'talents.json': [{ id: 'vision-nocturne', type: 'talents', label: 'Vision nocturne', source, max: { bonusOf: 'initiative' }, test: null, specs: [] }],
+  'talents.json': [{ id: 'vision-nocturne', type: 'talents', label: 'Vision nocturne', source, max: { bonusOf: 'initiative' }, test: null, specs: [], passive: [{ op: 'visionNocturne', porteeM: 20, extensionM: 20 }],
+    variants: [{ when: { coeur: '5e' }, source, max: 1 }] }],
   'terrains.json': [
     ...LIVRE_DE_SCENE['terrains.json'],
     terrainDeTest('route', { swatch: '#937454' }),

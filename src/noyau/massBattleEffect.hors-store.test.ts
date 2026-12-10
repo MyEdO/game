@@ -1,15 +1,34 @@
-import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
-import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { applyEffects, EFFECT_HANDLERS } from './combatEffects';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { armyMight, armyStartMight, nomDArmee } from './massBattleFlow';
 import type { MassBattleSpec } from '../engine/massBattle';
 
+const scenes = ['pluie-de-fleches', 'ligne-de-mire', 'motivation', 'charge', 'intrus'] as const;
+const source = { book: 'archives-de-l-empire-2', page: 82 };
+const catalogue = catalogueDeTest({
+  'reglesOptionnelles.json': REGLES_DES_FLUX,
+  'activities.json': [
+    ...([
+      ['pluie-de-fleches', 'combat'],
+      ['ligne-de-mire', 'test'],
+      ['motivation', 'test'],
+      ['charge', 'combat'],
+      ['intrus', 'threat'],
+      ['reserve', 'combat'],
+    ] as const).map(([id, sceneKind]) => ({
+      id, sceneKind, type: 'activities' as const, label: id, icon: 'action/attaquer' as const, source,
+      contexts: ['bataille-round' as const],
+    })),
+  ],
+});
+
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue }); });
 
 /** Effet `startMassBattle` authoré typique (armées + situations par Round + rencontres de combat). */
 function battleEffect(spec: Partial<MassBattleSpec> = {}): Extract<Effect, { type: 'startMassBattle' }> {
@@ -18,7 +37,7 @@ function battleEffect(spec: Partial<MassBattleSpec> = {}): Extract<Effect, { typ
     battle: {
       nomDesAllies: 'Ost du Reikland', nomDesEnnemis: 'Horde de Khorne',
       puissanceAlliee: 60, puissanceEnnemie: 40, plannedRounds: 2, terrain: 'Plaine boueuse',
-      scenes: ['pluie-de-fleches', 'ligne-de-mire', 'motivation', 'charge', 'intrus'],
+      scenes: [...scenes],
       situations: [['pluie-de-fleches', 'ligne-de-mire'], ['charge', 'intrus']],
       sceneEncounters: { 'pluie-de-fleches': { id: 'enc-pluie' }, charge: { id: 'enc-charge' }, intrus: { id: 'enc-intrus' } },
       situationSize: 2, modificateurAllie: 10,
@@ -29,7 +48,7 @@ function battleEffect(spec: Partial<MassBattleSpec> = {}): Extract<Effect, { typ
 
 function apply(effects: Effect[]) {
   seedBattleRng(1234);
-  banc.setState({ party: groupeDeScenario(idsDeTest, 'soldat', 'chasseur'), battle: null, massBattle: null });
+  banc.setState({ party: [combattantDeTest({ id: 'h', kind: 'heros' })], battle: null, massBattle: null });
   applyEffects(banc.getState, banc.setState, effects);
 }
 
@@ -92,21 +111,19 @@ describe('Effet startMassBattle — appliqué par applyEffects', () => {
   });
 
   it('l\'édition d\'une situation compose EXACTEMENT la liste de Scènes présentées au Round', () => {
-    // La situation authorée du Round 1 est présentée telle quelle à l'engagement (pas un tirage).
     banc.getState().engagerLaBataille();
     const mb = banc.getState().massBattle!;
-    // Round 1 = ['pluie-de-fleches','ligne-de-mire'] + la menace « intrus » n'est PAS de ce Round → situation stricte.
     expect(mb.situation).toEqual(['pluie-de-fleches', 'ligne-de-mire']);
   });
 });
 
-describe('Effet startMassBattle — sans catalogue ni situations (tirage aléatoire)', () => {
+describe('Effet startMassBattle — sans liste de scènes ni situations', () => {
   it('utilise le catalogue complet et tire une situation de « situationSize »', () => {
     apply([battleEffect({ scenes: undefined, situations: undefined, situationSize: 3 })]);
     const mb = banc.getState().massBattle!;
-    expect(mb.pool.length).toBe(12);           // tout le catalogue
+    expect(mb.pool).toEqual([...scenes, 'reserve']);
     expect(mb.situations).toBeUndefined();
     banc.getState().engagerLaBataille();
-    expect(banc.getState().massBattle!.situation.length).toBe(3); // tirage borné
+    expect(banc.getState().massBattle!.situation.length).toBe(3);
   });
 });

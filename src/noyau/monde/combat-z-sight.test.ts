@@ -38,7 +38,7 @@ function scene(w: number, h: number, tiles?: Record<string, string>, walls?: Wal
 }
 
 /** Champ de lumière constant (tout éclairé) pour isoler la géométrie. */
-const BRIGHT: LightField = { at: () => 1 };
+const BRIGHT: LightField = { at: () => 1, ambient: 1 };
 
 describe('lineOfSightCover — LdV de combat CROSS-Z', () => {
   it('défenseur (z=1) → assaillant (z=0) en terrain ouvert : LdV dégagée', () => {

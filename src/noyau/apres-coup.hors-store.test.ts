@@ -229,7 +229,7 @@ describe('Maladresse de l’ATTAQUANT : une écriture, au temps `oupsAttaquant` 
     const { h, e } = duel();
     openAttackCascade(g, banc.setState, { attackerId: h.id, targetId: e.id, location: null, result: null, weaponUid: 'sw', freeKind: 'morsure' }, 'Attaque', 'action/attaquer');
     g().jetLancer('attaque');
-    banc.setState({ pendingAttack: { ...g().pendingAttack!, result: {
+    banc.setState({ pendingAttack: { ...g().pendingAttack!, defenseEnv: { parade: [], esquive: [] }, result: {
       hit: true, attackerRoll: 33, netSL: 1, location: 'corps', damage: 5, woundsLost: 3, critical: false, advantageTo: null,
       defenderDefeated: false, issue: TOUCHE_DE_TEST, attackerDetail: { roll: 33, success: false, sl: -2 },
     } as unknown as AttackResult } });

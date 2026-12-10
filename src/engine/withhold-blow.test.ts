@@ -194,8 +194,8 @@ describe("Retenir ses coups au tir en 'ldb' : la règle de la mêlée retenue (L
 
   it('tir défendu (`finishRanged`) : Coup Critique ignoré', () => {
     const rate = evaluateTest(95, cibleDuTest(40));
-    const normal = finishRanged(findTrappingById, att(), mk(), bowCrit, dbl, rate, 'esquive', { rng: makeRNG(1595) }, 10, undefined, [], undefined, [], 2, undefined, false);
-    const withheld = finishRanged(findTrappingById, att(), mk(), bowCrit, dbl, rate, 'esquive', { rng: makeRNG(1595) }, 10, undefined, [], undefined, [], 2, undefined, true);
+    const normal = finishRanged(findTrappingById, att(), mk(), bowCrit, dbl, rate, 'esquive', { rng: makeRNG(1595) }, 10, undefined, [], undefined, undefined, 2, undefined, false);
+    const withheld = finishRanged(findTrappingById, att(), mk(), bowCrit, dbl, rate, 'esquive', { rng: makeRNG(1595) }, 10, undefined, [], undefined, undefined, 2, undefined, true);
     expect(normal.critical).toBe(true);
     expect(withheld.critical).toBe(false);
     expect(withheld.woundsLost).toBe(normal.woundsLost);

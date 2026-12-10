@@ -14,7 +14,7 @@ describe('la vue et le tir sur les ponts et l’enceinte des scénarios livrés 
   const fluviale = construite('embuscade-fluviale');
   const sousLePont = { x: 4, y: 11, z: 0 };
   const surLePont = { x: 5, y: 11, z: 1 };
-  const PLEIN_JOUR = { at: () => 1 };
+  const PLEIN_JOUR = { at: () => 1, ambient: 1 };
 
   it('embuscade-fluviale : le pont (4,11,1) bloque le tir entre la cale dessous et le pont, dans les deux sens', () => {
     expect(lineOfSightCover(fluviale, sousLePont, surLePont, [], undefined, CAT)).toEqual({ blocked: true, cover: 'totale' });

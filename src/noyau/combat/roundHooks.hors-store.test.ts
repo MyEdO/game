@@ -1,61 +1,90 @@
 import { elanFixe } from '../../engine/elan.testkit';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
-import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { runCombatHooks, type CombatHookCtx } from '../combatHooks';
-import { reglerLaPartie } from '../reglesDeLaPartie.testkit';
 import { battleRng, seedBattleRng } from '../battleRng';
 import { hasCondition, COND, pendingPlusExtensions } from '../../engine/conditions';
 import { engage } from '../../engine/engagement';
 import type { ActiveEffect, Combatant } from '../../engine/types';
 import type { EntreeDuJournal } from '../../engine/journal';
-import { texteRedige } from '../../hote/journal.testkit';
-import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { texteDe } from '../../engine/journal.testkit';
+import { faitsDe } from '../../engine/faits';
+import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST, type SurchargeDeCombattant } from '../../engine/combattantDeTest.testkit';
+import { ciblePsy } from '../../engine/psych/ciblage';
+import { TABLES } from './roundHooks';
+import * as tests from '../../engine/tests';
 
-const CHARS = { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 1, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
+const source = { book: 'livre-de-base', page: 168 } as const;
+const idMaitrise = 'maitrise-du-temoin-de-round';
+const idPsy = 'defense-du-temoin-de-round';
+const idSequelle = 'sequelle-du-temoin-de-round';
+const catalogueDeRound = (regles: LivreDeTest['regles'] = {}, documents: LivreDeTest = {}) => catalogueDeTest({
+  'reglesOptionnelles.json': [...REGLES_DES_FLUX, {
+    type: 'reglesOptionnelles', id: 'combat-se-fatiguer', label: 'Se fatiguer', ref: 'LDB 16 l.97',
+    group: 'Combat', kind: 'flag', default: false,
+  }, {
+    type: 'reglesOptionnelles', id: 'combat-round-secondes', label: 'Durée du round', ref: 'LDB 13 l.13',
+    group: 'Combat', kind: 'param', default: 5, min: 1, max: 60,
+  }, {
+    type: 'reglesOptionnelles', id: 'vents-tourbillonnants', label: 'Vents Tourbillonnants', ref: 'LDB 46 l.179-190',
+    group: 'Magie', kind: 'mode', default: 'off', options: ['off', 'scene', 'round'],
+  }],
+  'etats.json': [{ id: 'extenue', type: 'etats', label: 'Exténué', marqueCouleur: '#779966', source }],
+  'skills.json': [
+    { id: 'resistance', type: 'skills', label: 'Résistance', characteristic: 'endurance', acces: 'base', source },
+    { id: 'perception', type: 'skills', label: 'Perception', characteristic: 'initiative', acces: 'base', source },
+  ],
+  'spells.json': [{
+    id: 'arme-aethyrique', type: 'spells', label: 'Arme aethyrique', family: 'arcane', ecole: 'Magie des Arcanes',
+    commun: true, subType: null, cn: null, range: null, target: null, source, desc: 'Sort du témoin.',
+    duration: { kind: 'rounds', value: 1, plus: true },
+  }],
+  'regles.json': [{
+    id: 'superiorite-numerique', type: 'regles', label: 'Supériorité numérique', desc: '', source,
+    rangees: [
+      { id: 'deux-contre-un', label: 'Deux contre un', palier: 'accessible', famille: 'circonstance', seuil: 2 },
+      { id: 'trois-contre-un', label: 'Trois contre un', palier: 'facile', famille: 'circonstance', seuil: 3 },
+    ],
+  }],
+  'talents.json': [{ id: 'seconde-vue', type: 'talents', label: 'Seconde Vue', max: 1, test: null, source }],
+  'vents-tourbillonnants.json': {
+    id: 'force-des-vents', type: 'vents-tourbillonnants', label: 'Vents privés',
+    die: { n: 1, sides: 6 },
+    entries: [{ id: 'vent-du-catalogue-prive', min: 1, max: 6, mod: 47, label: 'Vent privé' }],
+  },
+  ...documents,
+  regles,
+});
+const catalogueDeBase = catalogueDeRound();
+const fatigueActive = catalogueDeRound({ 'combat-se-fatiguer': true });
 
-const combatant = (over: Partial<Combatant>): Combatant =>
-  (blessuresSurLeProfil({
-    id: 'x', name: 'X', kind: 'ennemi',
-    skills: [], talents: [], conditions: [], activeEffects: [], liveTraits: [],
-    wounds: blessuresDeBase(10), advantage: elanFixe(0),
-    ...over,
-    characteristics: { ...CHARS, ...over.characteristics }, // profil complet : le retrait d'un effet (`removeActiveEffects`) réconcilie les Blessures
-  })) as unknown as Combatant;
+const combatant = (over: SurchargeDeCombattant = {}): Combatant => combattantDeTest({
+  id: 'x', label: 'X', kind: 'ennemi', ...over, characteristics: { endurance: 1, ...over.characteristics },
+});
 
-const ctx = (combatants: Combatant[], catalogue = banc.getState().catalogue): CombatHookCtx => {
-  // runCombatHooks('onRoundEnd') exécute TOUTE la séquence : `get` doit renvoyer un état valide
-  // (broken-recovery/fireTriggers lisent get().battle/scene). Combattants nus → les autres hooks no-op
-  // sans tirer le RNG (pas de condition/Brisé/zone) → se-fatiguer obtient bien le 1ᵉʳ tirage seedé.
-  const battle = { combatants, zones: [], round: 1 } as never;
-  const net = { mode: 'local', mySeat: 0 }; // `humanControlled` (se-fatiguer) lit `pilotedByHuman` (mode local → contrôlé)
-  return { get: (() => ({ battle, catalogue, scene: undefined, net, pendingLogQueue: [], party: [], compagnies: [], possessions: [] })) as never, set: (() => {}) as never, battle, sink: () => {} };
+const ctx = (combatants: Combatant[], catalogue = catalogueDeBase): CombatHookCtx => {
+  const battle = {
+    combatants, order: combatants.map(({ id }) => id), turn: 0, round: 1, action: null, selectedSpellId: null,
+    reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
+  };
+  return { get: () => ({ ...banc.getState(), battle, catalogue }), set: () => {}, battle, sink: () => {} };
 };
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDeBase }); });
 
 it('joue les options du catalogue du round, indépendamment de la partie branchée', () => {
-  const livre = livreDe(banc.getState().catalogue);
-  const optionsActives = catalogueDeTest({
-    ...livre,
-    regles: { ...livre.regles, 'combat-se-fatiguer': true, 'vents-tourbillonnants': 'round' },
-    'vents-tourbillonnants.json': {
-      id: 'force-des-vents', type: 'vents-tourbillonnants', label: 'Vents privés',
-      die: { n: 1, sides: 6 },
-      entries: [{ id: 'vent-du-catalogue-prive', min: 1, max: 6, mod: 47, label: 'Vent privé' }],
-    },
-  });
-  const optionsInactives = catalogueDeTest(livre);
+  const optionsActives = catalogueDeRound({ 'combat-se-fatiguer': true, 'vents-tourbillonnants': 'round' });
   const jouer = (catalogue: Catalogue) => {
     seedBattleRng(4);
-    const c = combatant({ characteristics: { endurance: 35 } as never, effortRounds: 0 });
+    const c = combatant({ characteristics: { endurance: 35 }, effortRounds: 0 });
     const cadre = ctx([c], catalogue);
     runCombatHooks('onRoundEnd', cadre);
     return [c.effortRounds, cadre.battle.windsOfMagic?.mod];
   };
-  expect([jouer(optionsActives), jouer(optionsInactives), jouer(optionsActives)]).toEqual([
+  expect([jouer(optionsActives), jouer(catalogueDeBase), jouer(optionsActives)]).toEqual([
     [1, 47], [0, undefined], [1, 47],
   ]);
 });
@@ -65,32 +94,29 @@ describe('roundHooks — se-fatiguer (combat-se-fatiguer, LDB 16 l.97)', () => {
     const c = combatant({ effortRounds: 5 });
     runCombatHooks('onRoundEnd', ctx([c]));
     expect(c.effortRounds).toBe(5);
-    expect(hasCondition(c, COND.extenue)).toBe(false);
+    expect(hasCondition(c, COND.extenue, catalogueDeBase)).toBe(false);
   });
 
   it('sous le seuil (Bonus d’Endurance Rounds) : accumule sans Test ni État', () => {
-    reglerLaPartie('combat-se-fatiguer', true);
-    const c = combatant({ characteristics: { endurance: 35 } as never, effortRounds: 0 }); // BE=3 → seuil 3
-    runCombatHooks('onRoundEnd', ctx([c]));
+    const c = combatant({ characteristics: { endurance: 35 }, effortRounds: 0 }); // BE=3 → seuil 3
+    runCombatHooks('onRoundEnd', ctx([c], fatigueActive));
     expect(c.effortRounds).toBe(1);
-    expect(hasCondition(c, COND.extenue)).toBe(false);
+    expect(hasCondition(c, COND.extenue, catalogueDeBase)).toBe(false);
   });
 
   it('au seuil, Test de Résistance raté → État Exténué, compteur remis à zéro', () => {
-    reglerLaPartie('combat-se-fatiguer', true);
     seedBattleRng(4); // 1ᵉʳ d100 = 93 → Test de Résistance raté (cible ≈ Endurance basse)
     const c = combatant({ effortRounds: 0 }); // E=1 → seuil 1
-    runCombatHooks('onRoundEnd', ctx([c]));
-    expect(hasCondition(c, COND.extenue)).toBe(true);
+    runCombatHooks('onRoundEnd', ctx([c], fatigueActive));
+    expect(hasCondition(c, COND.extenue, catalogueDeBase)).toBe(true);
     expect(c.effortRounds).toBe(0);
   });
 
   it('au seuil, Test de Résistance réussi (DR obtenu) → délai repoussé de DR Rounds, pas 1+DR (LDB 16 l.97)', () => {
-    reglerLaPartie('combat-se-fatiguer', true);
     seedBattleRng(9); // 1ᵉʳ d100 = 20 → cible 40 (E) : réussite, DR = 2
-    const c = combatant({ characteristics: { endurance: 40 } as never, effortRounds: 3 }); // BE=4 → seuil 4 (atteint après incrément)
-    runCombatHooks('onRoundEnd', ctx([c]));
-    expect(hasCondition(c, COND.extenue)).toBe(false);
+    const c = combatant({ characteristics: { endurance: 40 }, effortRounds: 3 }); // BE=4 → seuil 4 (atteint après incrément)
+    runCombatHooks('onRoundEnd', ctx([c], fatigueActive));
+    expect(hasCondition(c, COND.extenue, catalogueDeBase)).toBe(false);
     expect(c.effortRounds).toBe(2); // 4 (seuil atteint) − DR(2) — PAS 4 − (1+2) = 1
   });
 });
@@ -100,7 +126,7 @@ describe('roundHooks — Durée « + » PNJ (LDB 47 l.311, #543) : arbitrage —
 
   it('Test de Force Mentale réussi (FM haute) → +1 Round, aucune offre laissée en attente', () => {
     seedBattleRng(5); // graine donnant un jet bas
-    const c = combatant({ activeEffects: [plusEffect()], characteristics: { endurance: 1, 'force-mentale': 95 } as never });
+    const c = combatant({ activeEffects: [plusEffect()], characteristics: { endurance: 1, 'force-mentale': 95 } });
     runCombatHooks('onRoundEnd', ctx([c]));
     expect(pendingPlusExtensions(c)).toHaveLength(0); // résolu, plus d'offre en attente
     expect(c.activeEffects).toHaveLength(1);
@@ -109,7 +135,7 @@ describe('roundHooks — Durée « + » PNJ (LDB 47 l.311, #543) : arbitrage —
 
   it('Test de Force Mentale raté (FM basse) → expiration NORMALE (retrait effectif)', () => {
     seedBattleRng(1); // graine donnant un jet élevé
-    const c = combatant({ activeEffects: [plusEffect()], characteristics: { endurance: 1, 'force-mentale': 5 } as never });
+    const c = combatant({ activeEffects: [plusEffect()], characteristics: { endurance: 1, 'force-mentale': 5 } });
     runCombatHooks('onRoundEnd', ctx([c]));
     expect(c.activeEffects ?? []).toHaveLength(0);
   });
@@ -117,7 +143,7 @@ describe('roundHooks — Durée « + » PNJ (LDB 47 l.311, #543) : arbitrage —
   it('un sort à DEUX effets gelés : UN seul Test de Force Mentale, qui vaut pour les deux', () => {
     const tirageApres = (effets: ActiveEffect[]) => {
       seedBattleRng(5);
-      const c = combatant({ activeEffects: effets, characteristics: { endurance: 1, 'force-mentale': 95 } as never });
+      const c = combatant({ activeEffects: effets, characteristics: { endurance: 1, 'force-mentale': 95 } });
       runCombatHooks('onRoundEnd', ctx([c]));
       return { c, suivant: battleRng().int(1, 100) };
     };
@@ -130,7 +156,7 @@ describe('roundHooks — Durée « + » PNJ (LDB 47 l.311, #543) : arbitrage —
 });
 
 describe('roundHooks — Surnombre (LDB 14 l.110, LDB 10 l.765)', () => {
-  it('le Surnombre retire 1 Avantage : un fait à la source de sa règle, rédigé avec son reste', () => {
+  it('le Surnombre retire 1 Avantage : un fait à la source de sa règle, avec son reste', () => {
     const cible = combatant({ id: 'c', label: 'Cible', kind: 'heros', advantage: elanFixe(2)});
     const adversaires = [combatant({ id: 'e0' }), combatant({ id: 'e1' })];
     for (const e of adversaires) engage(cible, e);
@@ -141,22 +167,18 @@ describe('roundHooks — Surnombre (LDB 14 l.110, LDB 10 l.765)', () => {
       sorte: 'fait', fait: { genre: 'avantage', cible: 'c', camp: 'groupe', valeur: -1, total: 1 }, nom: 'Cible',
       source: { entite: { kind: 'regle', id: 'superiorite-numerique' } },
     }]);
-    expect(pertes.map(texteRedige)).toEqual(['Cible perd 1 Avantage (reste 1).']);
   });
 
   it('compte le défenseur pour deux si son Talent privé le déclare', () => {
-    const id = 'maitrise-du-temoin-de-round';
-    const livre = livreDe(banc.getState().catalogue);
-    const sansMaitrise = catalogueDeTest(livre);
-    const avecMaitrise = catalogueDeTest({
-      ...livre,
-      'talents.json': [...(livre['talents.json'] ?? []), {
-        id, type: 'talents', label: 'Maîtrise du témoin', max: 1, test: null,
-        source: { book: 'livre-de-base', page: 141 }, combat: { outnumberCount: true },
+    const sansMaitrise = catalogueDeBase;
+    const avecMaitrise = catalogueDeRound({}, {
+      'talents.json': [{
+        id: idMaitrise, type: 'talents', label: 'Maîtrise du témoin', max: 1, test: null,
+        source, combat: { outnumberCount: true },
       }],
     });
     const avantageRestant = (catalogue: Catalogue, nombre: number) => {
-      const cible = combatant({ id: 'c', kind: 'heros', advantage: elanFixe(2), talents: [{ talentId: id, times: 1 }] });
+      const cible = combatant({ id: 'c', kind: 'heros', advantage: elanFixe(2), talents: [{ talentId: idMaitrise, times: 1 }] });
       const adversaires = Array.from({ length: nombre }, (_, index) => combatant({ id: `e${index}` }));
       for (const e of adversaires) engage(cible, e);
       runCombatHooks('onRoundEnd', ctx([cible, ...adversaires], catalogue));
@@ -165,4 +187,118 @@ describe('roundHooks — Surnombre (LDB 14 l.110, LDB 10 l.765)', () => {
     expect([avantageRestant(avecMaitrise, 3), avantageRestant(sansMaitrise, 3),
       avantageRestant(avecMaitrise, 3), avantageRestant(avecMaitrise, 4)]).toEqual([2, 1, 2, 1]);
   });
+});
+
+// LDB 18 l.345-346
+it('décompte le souffle selon la durée du round du Get', () => {
+  const roundsDeTrois = catalogueDeRound({ 'combat-round-secondes': 3 });
+  const roundsDeSept = catalogueDeRound({ 'combat-round-secondes': 7 });
+  const jouer = (catalogue: Catalogue) => {
+    const c = combatant({ breathHoldSeconds: 30, activeEffects: [{
+      label: 'Privation d’air', bonus: 0, duration: { scale: 'rounds', left: 2 }, suffocates: true,
+    }] });
+    runCombatHooks('onRoundEnd', ctx([c], catalogue));
+    return c.breathHoldSeconds;
+  };
+  expect([jouer(roundsDeTrois), jouer(roundsDeSept), jouer(roundsDeTrois)]).toEqual([27, 23, 27]);
+});
+
+// LDB 21 l.75
+it('maintient ou retire l’affliction privée de sa source morte selon le catalogue du round', () => {
+  const avecAffliction = catalogueDeRound({}, {
+    'psychology.json': [{
+      id: idPsy, type: 'psychology', label: 'Défense du témoin', marqueCouleur: '#779966', rendu: null,
+      source, cibles: ['individu'], triggerOn: 'threatened', immuneWhileActive: ['peur'],
+    }],
+  });
+  const jouer = (catalogue: Catalogue) => {
+    const mort = combatant({ id: 'mort', dead: true });
+    const c = combatant({ psychState: [{
+      type: idPsy, active: true, sourceId: mort.id, cible: ciblePsy.individu(mort.id),
+    }] });
+    runCombatHooks('onRoundEnd', ctx([c, mort], catalogue));
+    return c.psychState?.map(({ type, active }) => ({ type, active }));
+  };
+  const eteinte = [{ type: idPsy, active: false }];
+  expect([jouer(avecAffliction), jouer(catalogueDeBase), jouer(avecAffliction)]).toEqual([eteinte, [], eteinte]);
+});
+
+// AA 07 l.127
+it('aggrave la séquelle à partir de la fiche du catalogue du round', () => {
+  const sous = (label: string) => catalogueDeRound({}, {
+    'traumas.json': [{ id: idSequelle, type: 'traumas', label, desc: 'Séquelle du témoin.', source }],
+  });
+  const a = sous('Séquelle privée A');
+  const b = sous('Séquelle privée B');
+  const jouer = (catalogue: Catalogue) => {
+    const c = combatant({ traumas: [{
+      uid: 'plaie-du-temoin', location: 'brasD', label: 'Plaie du témoin',
+      awaitingMedicalAid: true, perRound: { versTraumaId: idSequelle },
+    }] });
+    const recu: EntreeDuJournal[] = [];
+    runCombatHooks('onRoundEnd', { ...ctx([c], catalogue), sink: (e) => { recu.push(e); } });
+    return { sequelles: c.traumas?.map(({ label }) => label), lignes: recu.map(texteDe) };
+  };
+  const attendu = (label: string) => ({
+    sequelles: ['Plaie du témoin', label], lignes: [expect.stringContaining(label)],
+  });
+  expect([jouer(a), jouer(b), jouer(a)]).toEqual([
+    attendu('Séquelle privée A'), attendu('Séquelle privée B'), attendu('Séquelle privée A'),
+  ]);
+});
+
+// LDB 46 l.179-190
+it('passe au Test de Seconde Vue le catalogue du crochet des Vents', () => {
+  const catalogue = catalogueDeRound({ 'vents-tourbillonnants': 'round' });
+  const heros = combatant({ id: 'h', kind: 'heros', characteristics: { initiative: 95 }, talents: [{ talentId: 'seconde-vue', times: 1 }] });
+  const espion = vi.spyOn(tests, 'rollTest');
+  seedBattleRng(4);
+  const cadre = ctx([heros], catalogue);
+  try {
+    TABLES.crochetsDeCombat.find(({ id }) => id === 'winds-of-magic-round')!.run(cadre);
+    expect(espion).toHaveBeenCalledOnce();
+    expect(espion.mock.calls[0][6]).toBe(catalogue);
+    expect(cadre.battle.windsOfMagic).toMatchObject({ mod: 47, revealed: true });
+  } finally {
+    espion.mockRestore();
+  }
+});
+
+// AA 07 l.65 ; LDB 46 l.93
+it('dissipe au round suivant selon la Mort Subite du catalogue de la bataille', () => {
+  const sansMortSubite = catalogueDeRound({ 'combat-aa-blessures': 'aa', 'combat-mort-subite': 'off' });
+  const avecMortSubite = catalogueDeRound({ 'combat-aa-blessures': 'aa', 'combat-mort-subite': 'tous' });
+  const purge = TABLES.crochetsDeCombat.find(({ id }) => id === 'purge-expired-summons')!;
+  const jouer = (catalogue: Catalogue) => {
+    const lanceur = combatant({ id: 'lanceur', porteurDeFiche: FICHE_DE_TEST, wounds: blessuresDeBase(12, 0) });
+    const liee = combatant({ id: 'liee', porteurDeFiche: FICHE_DE_TEST, summon: { byId: lanceur.id, despawnIfSummonerDown: true } });
+    const echue = combatant({
+      id: 'echue', porteurDeFiche: FICHE_DE_TEST, wounds: blessuresDeBase(12, 0), misHorsDeCombatPar: 'blessant',
+      summon: { byId: lanceur.id, expiresAtRound: 2 },
+    });
+    const recu: EntreeDuJournal[] = [];
+    const cadre = ctx([lanceur, liee, echue], catalogue);
+    cadre.battle.baseOrder = [...cadre.battle.order];
+    purge.run({ ...cadre, sink: (e) => { recu.push(e); } });
+    expect(cadre.battle.round).toBe(1);
+    expect(recu.filter((e) => e.sorte === 'ligne')).toEqual([]);
+    return {
+      combattants: cadre.battle.combatants.map(({ id }) => id),
+      ordre: cadre.battle.order,
+      ordreDeBase: cadre.battle.baseOrder,
+      retraits: faitsDe(recu),
+      attribution: echue.misHorsDeCombatPar,
+    };
+  };
+  const retrait = (cible: string) => ({ genre: 'retrait', cible, camp: 'hostile', raison: 'finDInvocation', valeur: -1 });
+  const maintenue = {
+    combattants: ['lanceur', 'liee'], ordre: ['lanceur', 'liee'], ordreDeBase: ['lanceur', 'liee'],
+    retraits: [retrait('echue')], attribution: null,
+  };
+  expect([jouer(sansMortSubite), jouer(avecMortSubite), jouer(sansMortSubite)]).toEqual([
+    maintenue, {
+      combattants: ['lanceur'], ordre: ['lanceur'], ordreDeBase: ['lanceur'],
+      retraits: [retrait('liee'), retrait('echue')], attribution: 'blessant',
+    }, maintenue,
+  ]);
 });

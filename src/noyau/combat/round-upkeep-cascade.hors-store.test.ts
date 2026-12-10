@@ -1,14 +1,16 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
+import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { openRoundEndCascade } from '../combatFlow';
 import { startCascade } from '../cascade';
-import { createHero } from '../../engine/character';
+import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
+import { catalogueDeTest, livreDe, REGLES_DES_FLUX, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import type { BattleState } from '../etat';
+import { LIVRE_DE_SCENE } from '../monde/sceneCatalogue.testkit';
 import { makeRNG } from '../../engine/dice';
 import { seedBattleRng } from '../battleRng';
 import { addCondition, stacks, hasCondition, endOfRound, COND, poserEtatAAuteur } from '../../engine/conditions';
 import { fireConditionEffects } from '../triggeredEffects';
-import { reglerLaPartie } from '../reglesDeLaPartie.testkit';
 import { testScene } from '../../scenes/test-fixture';
 import { setCadence } from '../../engine/cadence';
 import { runCombatHooks } from '../combatHooks';
@@ -16,35 +18,81 @@ import { cleDeFixture } from '../noyau.testkit';
 import { deFixe } from '../../engine/dice.testkit';
 import { ligneDeTexte } from '../../engine/journal';
 
-let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
+const source = { book: 'livre-de-base', page: 168 } as const;
+const etat = { type: 'etats', marqueCouleur: '#779966', source } as const;
+type EffetDEtat = NonNullable<NonNullable<LivreDeTest['etats.json']>[number]['effects']>[number];
+const recuperation = (id: string, skill: 'calme' | 'resistance', label: string): EffetDEtat => ({
+  trigger: 'onRoundEnd', on: 'soi', flow: {
+    kind: 'test', test: {
+      skill: { id: skill }, difficulty: 'intermediaire', label,
+      ...(id === COND.brise && { gate: { kind: 'not', of: { kind: 'engaged' } } }),
+      ...(id === COND.sonne && { gate: { kind: 'roundDeCombat' } }),
+    },
+    reussite: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{
+      op: 'removeCondition', id: { id }, value: 1, valuePerSL: { every: 1, amount: 1 },
+    }] } },
+    echec: { kind: 'sequence', etapes: [] },
+  },
+});
+const catalogue = catalogueDeTest({
+  'reglesOptionnelles.json': [...REGLES_DES_FLUX, {
+    type: 'reglesOptionnelles', id: 'combat-se-fatiguer', label: 'Se fatiguer', ref: 'LDB 16 l.97',
+    group: 'Combat', kind: 'flag', default: false,
+  }, {
+    type: 'reglesOptionnelles', id: 'vents-tourbillonnants', label: 'Vents Tourbillonnants', ref: 'LDB 46 l.179-190',
+    group: 'Magie', kind: 'mode', default: 'off', options: ['off', 'scene', 'round'],
+  }],
+  'skills.json': [
+    { id: 'calme', type: 'skills', label: 'Calme', characteristic: 'force-mentale', acces: 'base', source },
+    { id: 'resistance', type: 'skills', label: 'Résistance', characteristic: 'endurance', acces: 'base', source },
+  ],
+  'etats.json': [
+    { ...etat, id: 'extenue', label: 'Exténué', perStack: true, passive: [{ op: 'testMod', amount: -10 }] },
+    // LDB 16 l.52-58
+    { ...etat, id: 'brise', label: 'Brisé', passive: [{ op: 'testMod', amount: -10 }],
+      effects: [recuperation('brise', 'calme', 'Récupération du Brisé')],
+      aLaSortie: [{ op: 'condition', id: { id: 'extenue' } }],
+    },
+    // LDB 16 l.70-78
+    { ...etat, id: 'empoisonne', label: 'Empoisonné', passive: [{ op: 'testMod', amount: -10 }],
+      effects: [{ trigger: 'onRoundEnd', on: 'soi', flow: {
+        kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{
+          op: 'wounds', amount: { stacks: 'self' }, ignoreTB: true, ignoreAP: true,
+        }] },
+      } }, recuperation('empoisonne', 'resistance', 'Résistance à l’Empoisonné')],
+      aLaSortie: [{ op: 'condition', id: { id: 'extenue' } }],
+    },
+    // LDB 16 l.125-129
+    { ...etat, id: 'sonne', label: 'Sonné', passive: [{ op: 'testMod', amount: -10 }],
+      effects: [recuperation('sonne', 'resistance', 'Résistance au Sonné')],
+      aLaSortie: [{ op: 'condition', id: { id: 'extenue' }, unlessCondition: { id: 'extenue' } }],
+    },
+  ],
+  'stakes.json': [{
+    id: 'combat-fatigue', type: 'stakes', label: 'Effort soutenu', cascade: 'combat',
+    template: 'Résister à l’effort.', form: 'descripteur', source,
+  }],
+  'terrains.json': LIVRE_DE_SCENE['terrains.json'],
+});
+const fatigueActive = catalogueDeTest({ ...livreDe(catalogue), regles: { 'combat-se-fatiguer': true } });
 
-/**
- * Jets d'upkeep de fin de Round concernant un HÉROS → étapes de CASCADE influençable (Mâchoires
- * d'acier / récupération du Brisé / se-fatiguer). On vérifie : (a) un héros DÛ ouvre une cascade de
- * fin de Round avec la bonne étape (kind), non encore lancée ; (b) l'ENNEMI équivalent reste résolu
- * EN SILENCE (jamais une étape de cascade) ; (c) la validation applique bien la conséquence.
- */
+let banc: Banc;
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue }); });
+
 describe('Upkeep de fin de Round — héros en cascade, ennemis en silence', () => {
   function setup() {
-    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 }, banc.getState().catalogue);
-    banc.setState({ party: [hero] });
-    banc.getState().lancerLaScene(testScene());
-    banc.getState().lancerLeCombat('enc-mutants');
-    banc.getState().fenetreValider('debutDuRound');
+    const H = combattantDeTest({ id: 'h', label: 'Héros', kind: 'heros', pos: { x: 10, y: 10 } });
+    const E = combattantDeTest({ id: 'e', label: 'Ennemi', kind: 'ennemi', pos: { x: 20, y: 14 } });
+    const order = [H.id, E.id];
+    const battle: BattleState = {
+      combatants: [H, E], order, baseOrder: order, turn: 0, round: 1,
+      action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false,
+      acted: false, log: [], over: null,
+    };
+    banc.setState({ screen: 'campaign', mode: 'battle', scene: testScene(), party: [H], battle });
     banc.abandonner();
-    const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
-    const E = enemies[0];
-    enemies.slice(1).forEach((e) => (e.dead = true)); // une seule source ennemie
-    H.pos = { x: 10, y: 10 };
-    E.pos = { x: 20, y: 20 }; // loin (pas de Peur de Taille, LoS dégagée)
-    banc.setState({ battle: { ...b }, pendingCascade: null });
-    return { H, E };
+    return { H: banc.getState().battle!.combatants[0], E: banc.getState().battle!.combatants[1] };
   }
-
-  // Mâchoires d'acier : effet `onGainCondition`, couvert par `triggered-test.hors-store.test.ts`.
 
   it('Récupération du Brisé : héros Brisé (non Engagé) → étape de Test (Calme) ; succès retire ≥ 1 Brisé', () => {
     seedBattleRng(2); // seed donnant une réussite du Calme (le −10 du Brisé lui-même s'applique, LDB 16 l.52)
@@ -62,7 +110,7 @@ describe('Upkeep de fin de Round — héros en cascade, ennemis en silence', () 
     banc.getState().jetLancer('cascade', step.id);
     banc.getState().jetValider('cascade');
     const h = banc.getState().battle!.combatants.find((x) => x.id === H.id)!;
-    expect(stacks(h, COND.brise)).toBeLessThan(2); // au moins 1 Brisé retiré
+    expect(stacks(h, COND.brise, banc.getState().catalogue)).toBeLessThan(2); // au moins 1 Brisé retiré
   });
 
   it('Se-fatiguer : héros au seuil → étape fatigue (règle ON) ; rien si la règle est OFF', () => {
@@ -74,7 +122,7 @@ describe('Upkeep de fin de Round — héros en cascade, ennemis en silence', () 
     expect(banc.getState().pendingCascade).toBeNull();
 
     // Règle ON : étape de fatigue émise pour le héros.
-    reglerLaPartie('combat-se-fatiguer', true);
+    banc.recomposer(fatigueActive);
     openRoundEndCascade(banc.getState, banc.setState);
     const c = banc.getState().pendingCascade!;
     const step = c.participants.find((s) => s.kind === 'fatigue')!;
@@ -117,8 +165,8 @@ describe('Upkeep de fin de Round — héros en cascade, ennemis en silence', () 
     banc.getState().jetLancer('cascade', step.id);
     banc.getState().jetValider('cascade');
     const h = banc.getState().battle!.combatants.find((x) => x.id === H.id)!;
-    expect(hasCondition(h, COND.empoisonne)).toBe(false); // poison surmonté (branche success de la donnée : retire 1+DR)
-    expect(hasCondition(h, COND.extenue)).toBe(true);      // … vidé → 1 Exténué (LDB 16 l.72, via `if`/`condition`)
+    expect(hasCondition(h, COND.empoisonne, banc.getState().catalogue)).toBe(false);
+    expect(hasCondition(h, COND.extenue, banc.getState().catalogue)).toBe(true); // LDB 16 l.78
   });
 
   it('Sonné data-driven : héros → étape testDeclenche ; succès → Sonné vidé + 1 Exténué (RAW l.125-129)', () => {
@@ -133,19 +181,19 @@ describe('Upkeep de fin de Round — héros en cascade, ennemis en silence', () 
     banc.getState().jetLancer('cascade', step.id);
     banc.getState().jetValider('cascade');
     const h = banc.getState().battle!.combatants.find((x) => x.id === H.id)!;
-    expect(hasCondition(h, COND.sonne)).toBe(false);  // 1+DR retiré → vidé
-    expect(hasCondition(h, COND.extenue)).toBe(true); // vidé → 1 Exténué
+    expect(hasCondition(h, COND.sonne, banc.getState().catalogue)).toBe(false);
+    expect(hasCondition(h, COND.extenue, banc.getState().catalogue)).toBe(true); // LDB 16 l.129
   });
 
-  it('Sonné : caveat RAW « 1 Exténué si pas déjà » — déjà Exténué → la Résistance vide le Sonné SANS empiler d’Exténué (l.127)', () => {
+  it('Sonné : caveat RAW « 1 Exténué si pas déjà » — déjà Exténué → la Résistance vide le Sonné SANS empiler d’Exténué (LDB 16 l.129)', () => {
     const { H } = setup();
     H.characteristics.endurance = 90;
     addCondition(H, COND.sonne, 1, undefined, undefined, undefined, undefined, undefined, undefined, undefined, banc.getState().catalogue);
     addCondition(H, COND.extenue, 1, undefined, undefined, undefined, undefined, undefined, undefined, undefined, banc.getState().catalogue); // DÉJÀ Exténué
     // Résolution INLINE (hors cascade) avec un jet réussi forcé → on isole le caveat sur l’Exténué.
     fireConditionEffects(banc.getState, H, 'onRoundEnd', { rng: deFixe(1) as never });
-    expect(hasCondition(H, COND.sonne)).toBe(false); // Sonné vaincu
-    expect(stacks(H, COND.extenue)).toBe(1);         // PAS de 2ᵉ Exténué (caveat `if all[sonne<=0, extenue<=0]`)
+    expect(hasCondition(H, COND.sonne, banc.getState().catalogue)).toBe(false);
+    expect(stacks(H, COND.extenue, banc.getState().catalogue)).toBe(1);
   });
 
   it('Empoisonné data-driven : fireConditionEffects applique les DÉGÂTS puis résout le Test de Résistance INLINE (hors-combat, RAW l.66-72)', () => {
@@ -158,8 +206,8 @@ describe('Upkeep de fin de Round — héros en cascade, ennemis en silence', () 
     // RNG forcé à l'ÉCHEC (jet 99) → la Résistance rate, le poison persiste : on isole les dégâts.
     fireConditionEffects(banc.getState, H, 'onRoundEnd', { rng: deFixe(99) as never });
     expect(H.wounds.current).toBe(hpBefore - 2);          // 2 Blessures subies (Empoisonné×2), dégâts data-driven
-    expect(stacks(H, COND.empoisonne)).toBe(2);           // Résistance ratée → aucun pion retiré
-    expect(hasCondition(H, COND.extenue)).toBe(false);    // poison non vidé → pas d'Exténué
+    expect(stacks(H, COND.empoisonne, banc.getState().catalogue)).toBe(2);           // Résistance ratée → aucun pion retiré
+    expect(hasCondition(H, COND.extenue, banc.getState().catalogue)).toBe(false);    // poison non vidé → pas d'Exténué
   });
 
   it('cadence AUTO : un héros empoisonné N’ouvre PAS d’étape de cascade (auto-résolu comme un monstre — `surfaceOf` exige la cadence manuelle)', () => {
@@ -182,7 +230,7 @@ describe('Upkeep de fin de Round — héros en cascade, ennemis en silence', () 
     it(`se-fatiguer, cadence ${cad} : UNE seule application de l’Exténué (hook inline XOR étape de cascade)`, () => {
       seedBattleRng(4);
       const { H } = setup();
-      reglerLaPartie('combat-se-fatiguer', true);
+      banc.recomposer(fatigueActive);
       setCadence(cad);
       H.characteristics.endurance = 1; // seuil d'effort bas + Résistance ratée garantie (cible ≤ 1)
       H.effortRounds = 9;
@@ -197,7 +245,7 @@ describe('Upkeep de fin de Round — héros en cascade, ennemis en silence', () 
         banc.getState().jetValider('cascade');
       }
       const h = banc.getState().battle!.combatants.find((x) => x.id === H.id)!;
-      expect(stacks(h, COND.extenue)).toBe(1); // jamais 2 : une seule voie a résolu le Test
+      expect(stacks(h, COND.extenue, banc.getState().catalogue)).toBe(1); // jamais 2 : une seule voie a résolu le Test
     });
   }
 
@@ -207,6 +255,8 @@ describe('Upkeep de fin de Round — héros en cascade, ennemis en silence', () 
   it('bornes FUSIONNÉES : la reprise du tour (maneuverResume) passe AVANT la pause de début de Round', () => {
     seedBattleRng(4);
     const { H, E } = setup();
+    const battle = banc.getState().battle!;
+    banc.setState({ battle: { ...battle, turn: battle.order.indexOf(E.id) } });
     // Fragment 1 : la séquence de fin de Round, telle que l'ouvre `openRoundEndCascade` (combatFlow).
     startCascade(banc.getState, banc.setState, {
       title: 'Fin de Round', icon: 'temps/heure', purpose: 'combat', roundBoundary: true,

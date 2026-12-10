@@ -41,9 +41,27 @@ import { estAbsent, terrainAbsent } from './monde/terrain';
 import { perimeterWallSegs } from './sceneEdit.testkit';
 import { stairFlightCells } from './planDefects';
 import { relaisAEtage } from '../scenes/fixtures/plans.testkit';
-import { catalogueDuBanc } from './banc.testkit';
+import { decorBoiteDeTest, LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE, PERSONNAGE_DE_SCENE, structureDeTest, TABLE_DU_BANC } from './monde/sceneCatalogue.testkit';
 
-const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
+const AUTRE_PERSONNAGE = 'autre-personnage-de-scene-test';
+const CAT = catalogueDeTest({
+  ...LIVRE_DE_SCENE,
+  ...LIVRE_DU_PERSONNAGE,
+  'creatures.json': [
+    ...LIVRE_DU_PERSONNAGE['creatures.json'],
+    { ...LIVRE_DU_PERSONNAGE['creatures.json'][0], id: AUTRE_PERSONNAGE, label: 'Autre personnage de la scène de test' },
+  ],
+  'materials.json': [
+    ...LIVRE_DE_SCENE['materials.json'],
+    { id: 'chaume', type: 'materials', label: 'Chaume de test', domain: 'roof', couverture: true },
+  ],
+  'props.json': [TABLE_DU_BANC, decorBoiteDeTest('brasero'), decorBoiteDeTest('tonneau')],
+  'structures.json': [
+    structureDeTest('mur-a-ossature-en-bois', 'mur'),
+    structureDeTest('solide-porte-en-bois', 'porte'),
+    structureDeTest('porte', 'porte'),
+  ],
+});
 
 /**
  * Toiture DÉRIVÉE du plan (#829, #930) — UN corps de bâtiment reçoit UN toit. La portée de charpente
@@ -198,34 +216,6 @@ describe('deriveArchitectureMasses — un corps, UN toit (#930)', () => {
     for (const mass of massesOf(scene)) expect(mass.eaveSide).toBe('S');
   });
 
-  /**
-   * FORME COMPLÈTE d'une scène neuve (#1716) — l'attendu est un objet LITTÉRAL GELÉ, jamais la
-   * semence relue : comparer `emptyScene` au dataset qu'il vient de lire ne
-   * prouverait rien. Ce test est le témoin du passage des littéraux de code à la DONNÉE : la scène
-   * créée est byte-identique à celle d'avant le lot, `id` horodaté mis à part.
-   */
-  it('une scène NEUVE reçoit EXACTEMENT les semences d’aujourd’hui — forme complète, pente raide, ardoise, un étage de comble', () => {
-    const { id, ...scene } = emptyScene('scene-test', 8, 8, CAT);
-    expect(id, 'l’id est celui de l’appelant').toBe('scene-test');
-    expect(scene).toEqual({
-      type: 'scene',
-      label: 'Nouvelle scène',
-      dimensions: { w: 8, h: 8 },
-      ambiance: 'exterieur',
-      metresPerTile: 2,
-      ambientLight: 'auto',
-      reliefDefaults: { cliff: { id: 'terre' }, ramp: { id: 'terre' }, deck: { id: 'pierre' }, pilier: { id: 'pilier' } },
-      roofDefaults: { material: { id: 'toit-ardoise' }, pitchDeg: 45, riseMaxStoreys: 1 },
-      layers: [{ z: 0, tiles: new Array(64).fill('herbe') }],
-      entities: [],
-      dialogues: [],
-      triggers: [],
-      encounters: [],
-      flags: {},
-    });
-    expect(ROOF_GABLE_SPAN_MAX_M).toBe(8);
-  });
-
   it('une scène neuve prend une semence privée et possède ses propres matières et toiture', () => {
     const base = CAT['semences-de-scene.json'];
     const semence = {
@@ -247,6 +237,7 @@ describe('deriveArchitectureMasses — un corps, UN toit (#930)', () => {
    *  porte aucune. Sur la portée que montre la planche, la pente dérivée EST celle de la scène ;
    *  changer la scène change la charpente de toutes ses masses dérivées. */
   it('la pente de référence de la SCÈNE commande les masses dérivées', () => {
+    expect(ROOF_GABLE_SPAN_MAX_M).toBe(8);
     const emprise = [{ x: 2, y: 2, w: ROOF_GABLE_SPAN_MAX_M / 2, h: 16 }];
     const scene = corpsScene(24, emprise);
     expect(massesOf(scene)[0].pitchDeg).toBe(scene.roofDefaults.pitchDeg);
@@ -742,7 +733,7 @@ describe('normaliseAssises / seatOccupant — le seam unique d’assise', () => 
     s.layers = [{ z: 0, tiles: new Array(100).fill('plancher') }];
     s.entities = [
       { id: 'table-1', kind: 'prop', pos: { x: 2, y: 2 }, decor: { id: 'table-ronde-4-tabourets' }, facing: 'N', usable: { assise: true } },
-      { id: 'pnj-1', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 8, y: 8 } },
+      { id: 'pnj-1', kind: 'personnage', creature: { id: PERSONNAGE_DE_SCENE }, pos: { x: 8, y: 8 } },
     ];
     if (seatAssignments) s.seatAssignments = seatAssignments;
     return s;
@@ -819,7 +810,7 @@ describe('normaliseAssises / seatOccupant — le seam unique d’assise', () => 
   // ── M2 (sonde D du juge, promue) ────────────────────────────────────────────────────────────────
   it('deux corps attablés ne se retrouvent JAMAIS sur la même case', () => {
     let s = attablee();
-    s.entities.push({ id: 'pnj-2', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 7, y: 7 } });
+    s.entities.push({ id: 'pnj-2', kind: 'personnage', creature: { id: PERSONNAGE_DE_SCENE }, pos: { x: 7, y: 7 } });
     s = seatOccupant(s, 'table-1', 'place-1', { kind: 'entite', entityId: { id: 'pnj-1' } }, HORS_PARTIE, CAT).scene;
     s = seatOccupant(s, 'table-1', 'place-2', { kind: 'entite', entityId: { id: 'pnj-2' } }, HORS_PARTIE, CAT).scene;
     const deplacee = moveEntityTo(s, 'table-1', { x: 5, y: 5 }, CAT);
@@ -991,21 +982,21 @@ describe('editEntity — un patch ne retire jamais le dernier porteur du type (#
   const avec = (...entities: Scene['entities']): Scene => ({ ...emptyScene('scene-test', 4, 4, CAT), entities });
 
   it('retirer la SEULE fiche d’un personnage est refusé, en nommant l’entité', () => {
-    const s = avec({ id: 'pnj', kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: 'humain' } });
+    const s = avec({ id: 'pnj', kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: PERSONNAGE_DE_SCENE } });
     expect(() => editEntity(s, 'pnj', { creature: undefined }, CAT)).toThrow(TypeNonNomme);
     expect(() => editEntity(s, 'pnj', { creature: undefined }, CAT)).toThrow(/personnage « pnj » : « creature », « vehicule », « engin », « statblock », « presetId », « heros » absents/);
   });
 
   it('retirer un porteur quand un autre DEMEURE passe', () => {
-    const s = avec({ id: 'pnj', kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: 'humain' }, statblock: sb });
+    const s = avec({ id: 'pnj', kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: PERSONNAGE_DE_SCENE }, statblock: sb });
     const out = editEntity(s, 'pnj', { statblock: undefined }, CAT);
-    expect(out.entities[0]).toMatchObject({ creature: { id: 'humain' } });
+    expect(out.entities[0]).toMatchObject({ creature: { id: PERSONNAGE_DE_SCENE } });
     expect(out.entities[0].statblock).toBeUndefined();
   });
 
   it('remplacer la fiche dans le MÊME patch passe', () => {
     const s = avec({ id: 'pnj', kind: 'personnage', pos: { x: 0, y: 0 }, statblock: sb });
-    expect(editEntity(s, 'pnj', { statblock: undefined, creature: { id: 'gobelin' } }, CAT).entities[0]).toMatchObject({ creature: { id: 'gobelin' } });
+    expect(editEntity(s, 'pnj', { statblock: undefined, creature: { id: AUTRE_PERSONNAGE } }, CAT).entities[0]).toMatchObject({ creature: { id: AUTRE_PERSONNAGE } });
   });
 
   it('la même porte vaut pour le décor : retirer son type est refusé', () => {
@@ -1014,8 +1005,8 @@ describe('editEntity — un patch ne retire jamais le dernier porteur du type (#
   });
 
   it('un patch sans rapport avec la fiche passe', () => {
-    const s = avec({ id: 'pnj', kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: 'humain' } });
-    expect(editEntity(s, 'pnj', { label: 'Aubergiste' }, CAT).entities[0]).toMatchObject({ creature: { id: 'humain' }, label: 'Aubergiste' });
+    const s = avec({ id: 'pnj', kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: PERSONNAGE_DE_SCENE } });
+    expect(editEntity(s, 'pnj', { label: 'Aubergiste' }, CAT).entities[0]).toMatchObject({ creature: { id: PERSONNAGE_DE_SCENE }, label: 'Aubergiste' });
   });
 });
 

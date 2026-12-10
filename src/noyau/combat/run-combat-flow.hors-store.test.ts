@@ -1,20 +1,40 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { REGLES_DU_COMBAT } from '../../engine/armesDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
-import { runCombatFlow } from './triggeredTest';
+import { ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { brancheDuWalkerDeCombat, runCombatFlow } from './triggeredTest';
+import { runPureFlowLines } from './flowEval';
 import { openCastCascade } from '../combatFlow'; // effet de bord : installe l'applier `testDeclenche` + le routeur + le hook onGainCondition
-import { createHero } from '../../engine/character';
 import { seedBattleRng } from '../battleRng';
 
 import { testScene } from '../../scenes/test-fixture';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Combatant } from '../../engine/types';
+import type { BattleState } from '../etat';
+import { LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE } from '../monde/sceneCatalogue.testkit';
+import { deFixe } from '../../engine/dice.testkit';
 import { setCadence } from '../../engine/cadence';
-import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { faitsDe } from '../../engine/faits';
 
+const source = { book: 'livre-de-base', page: 243 } as const;
+const marque = 'marque-du-flux-de-test';
+const catalogue = catalogueDeTest({
+  'reglesOptionnelles.json': [...REGLES_DU_COMBAT,
+    { id: 'magie-vdm-incantation', type: 'reglesOptionnelles', label: 'Incantation', ref: 'VDM 02 l.5-7', group: 'Magie', kind: 'flag', default: false },
+  ],
+  'spells.json': [{
+    id: 'chute', type: 'spells', label: 'Chute', ecole: 'Magie des Arcanes', subType: null, family: 'arcane', cn: 1,
+    range: { kind: 'distance', value: { charOf: 'force-mentale' }, unit: 'm' }, target: { kind: 'count', n: 1 },
+    duration: { kind: 'instant' }, effects: { kind: 'sequence', etapes: [] }, source,
+  }],
+  'etats.json': [{ id: marque, type: 'etats', label: 'Marque du flux de test', marqueCouleur: '#779966', source }],
+  'encumbranceTiers.json': LIVRE_DU_PERSONNAGE['encumbranceTiers.json'],
+  'terrains.json': LIVRE_DE_SCENE['terrains.json'],
+});
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue }); });
 
 // runCombatFlow — exécuteur à PILE d'un Flow EN COMBAT, cadence-aware, qui porte la CONTINUATION `after`.
 // Sur un nœud `test` ENFOUI dans un `sequence` :
@@ -45,24 +65,15 @@ function flow(pre: number, success: number, fail: number, post: number): Flow {
 
 describe('runCombatFlow — test enfoui + continuation after (combat)', () => {
   function setup() {
-    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
-    banc.setState({ party: [hero] });
-    banc.getState().lancerLaScene(testScene());
-    banc.getState().lancerLeCombat('enc-mutants');
-    banc.getState().fenetreValider('debutDuRound');
-    banc.abandonner();
-    const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
-    const E = enemies[0];
-    enemies.slice(1).forEach((e) => (e.dead = true));
-    H.pos = { x: 10, y: 10 };
-    E.pos = { x: 20, y: 20 };
-    // Beaucoup de PB pour que les pertes du Flow ne mettent personne hors de combat (pas d'À Terre à 0).
-    H.wounds = blessuresDeBase(200, 200, H);
-    E.wounds = blessuresDeBase(200, 200, E);
-    banc.setState({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [] });
-    return { H, E };
+    const H = combattantDeTest({ id: 'h', label: 'Héros', kind: 'heros', pos: { x: 10, y: 10 }, wounds: blessuresDeBase(200) });
+    const E = combattantDeTest({ id: 'e', label: 'Ennemi', kind: 'ennemi', pos: { x: 20, y: 20 }, wounds: blessuresDeBase(200) });
+    const order = [H.id, E.id];
+    const battle: BattleState = {
+      combatants: [H, E], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null,
+      reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
+    };
+    banc.setState({ screen: 'campaign', mode: 'battle', scene: testScene(), party: [H], battle });
+    return { H: live(H.id), E: live(E.id) };
   }
 
   const live = (id: string): Combatant => banc.getState().battle!.combatants.find((x) => x.id === id)!;
@@ -213,4 +224,42 @@ describe('runCombatFlow — test enfoui + continuation after (combat)', () => {
 
     expect(live(H.id).wounds.current).toBe(before - 4);
   });
+});
+
+
+it('les deux hôtes jouent la même condition sous le catalogue du Flow', () => {
+  const active = catalogueDeTest({ ...livreDe(catalogue), regles: { 'test-critiques-doubles': true } });
+  const branche: Flow = {
+    kind: 'si', condition: { kind: 'regle', regle: { id: 'test-critiques-doubles' }, valeur: true },
+    alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: marque } }] } },
+  };
+  const jouer = (cat: typeof catalogue) => {
+    const pur = combattantDeTest({ id: 'pur' });
+    const combat = combattantDeTest({ id: 'combat' });
+    runPureFlowLines(pur, undefined, branche, { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: deFixe(1) });
+    runCombatFlow({ get: () => ({ ...banc.getState(), catalogue: cat }), set: banc.setState, target: combat, label: 'Flux' }, branche);
+    return [pur, combat].map((c) => c.conditions.find((pion) => pion.id === marque)?.value ?? 0);
+  };
+  expect([jouer(active), jouer(catalogue), jouer(active)]).toEqual([[1, 1], [0, 0], [1, 1]]);
+});
+
+it('la table privée ouvre la porte au dé et exclut le chemin pur', () => {
+  const id = 'tirage-prive-du-flux';
+  const avecTable = catalogueDeTest({
+    ...livreDe(catalogue),
+    'tables.json': [{
+      id, type: 'tables', kind: 'tiree', label: 'Table privée', source, die: { n: 1, sides: 10 },
+      enjeu: { key: { dataset: 'combat', kind: id } }, entries: [{ id: 'issue-privee', min: 1, max: 10, label: 'Issue', ops: [] }],
+    }],
+  });
+  const table = { id: idDeFixtureSousCatalogue('table', id, 'tiree', avecTable) };
+  const branche: Flow = { kind: 'si', condition: { kind: 'regle', regle: { id: 'test-critiques-doubles' }, valeur: true },
+    alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'rollTable', table }] } },
+  };
+  expect([avecTable, catalogue, avecTable].map((cat) => brancheDuWalkerDeCombat(branche, cat))).toEqual([true, false, true]);
+  const pur = (cat: typeof catalogue) => runPureFlowLines(combattantDeTest(), undefined, branche, {
+    catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: deFixe(1),
+  });
+  expect(() => pur(avecTable)).toThrow(/une op à DÉ ouvre sa magnitude à la porte/);
+  expect(pur(catalogue)).toEqual([]);
 });

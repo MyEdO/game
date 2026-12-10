@@ -59,7 +59,7 @@ function frappePrimaire(): string[] {
     if (hoteOrphelin(s, st)) fautes.push(st!.id);
   });
   openAttackCascade(g, banc.setState, { attackerId: 'h', targetId: 'e1', location: null, result: null }, 'Attaque', 'action/attaquer');
-  banc.setState({ pendingAttack: { ...g().pendingAttack!, result: touche() } });
+  banc.setState({ pendingAttack: { ...g().pendingAttack!, result: touche(), defenseEnv: { parade: [], esquive: [] } } });
   g().jetValider('attaque');
   desabonner();
   return fautes;

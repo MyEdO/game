@@ -48,8 +48,8 @@ export type Invocation = Summon | (Omit<Summon, 'creature'> & { porteur: Porteur
 export function freeTilesNear(scene: Scene, battle: Pick<BattleState, 'combatants' | 'zones'>, center: Pt, n: number, pose: Parameters<typeof footprintN>[0], cat: Catalogue, dans?: ReadonlySet<string>): Pt[] {
   const blocked = occupied(battle, '__summon-placement__', cat); // un id ⇒ toutes les empreintes bloquent
   const z = center.z ?? 0;
-  const cote = footprintN(pose);
-  const debout = tientDebout(scene, center, blocked);
+  const cote = footprintN(pose, cat);
+  const debout = tientDebout(scene, center, blocked, cat);
   const out: Pt[] = [];
   for (let r = 1; r <= 8 && out.length < n; r++)
     for (let dy = -r; dy <= r && out.length < n; dy++)
@@ -115,7 +115,7 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
     const c = spawnEnemy(porteur, id, undefined, undefined, cat);
     c.kind = kind;
     if (summon.size) c.size = summon.size;
-    for (const t of traitsDeLIndividu(summon.addTraits ?? [], { id, indice: indiceSurLeProfil(c, cat) }, { dejaPortes: c.traits })) grantTrait(c, t); // traits surchargés (Frénésie, Magique…)
+    for (const t of traitsDeLIndividu(summon.addTraits ?? [], { id, indice: indiceSurLeProfil(c, cat) }, { dejaPortes: c.traits })) grantTrait(c, t, undefined, cat);
     return c;
   };
   const premier = invoquer(0);
@@ -147,19 +147,19 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
  * (`sortirDeLaRencontre`, raison `finDInvocation`), puis quitte la bataille (combattants ET ordre) ; rend leurs faits.
  * LDB 46 l.93 ; LDB 47 l.29 ; LDB 50 l.43, l.94, l.106 ; LDB 43 l.234
  */
-export function purgeExpiredSummons(battle: BattleState, round: number): EntreeDuJournal[] {
+export function purgeExpiredSummons(battle: BattleState, round: number, cat: Catalogue): EntreeDuJournal[] {
   const gone = battle.combatants.filter((c) => {
     if (!c.summon) return false;
     if (c.summon.expiresAtRound != null && round >= c.summon.expiresAtRound) return true;
     if (c.summon.despawnIfSummonerDown) {
       const s = inBattleId(battle, c.summon!.byId);
-      if (!s || isOutOfAction(s)) return true;
+      if (!s || isOutOfAction(s, cat)) return true;
     }
     return false;
   });
   if (!gone.length) return [];
   const a: Applique = [];
-  for (const c of gone) sortirDeLaRencontre(c, 'finDInvocation', null, a);
+  for (const c of gone) sortirDeLaRencontre(c, 'finDInvocation', null, a, cat);
   const goneIds = new Set(gone.map((c) => c.id));
   battle.combatants = battle.combatants.filter((c) => !goneIds.has(c.id));
   battle.order = battle.order.filter((id) => !goneIds.has(id));

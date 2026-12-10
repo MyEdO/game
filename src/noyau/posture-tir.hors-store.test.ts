@@ -184,7 +184,7 @@ describe('G5 — postures et KIND du tireur (parité stricte avec `attackEnv`)',
     banc.setState({
       battle: { ...banc.getState().battle!, turn: banc.getState().battle!.order.indexOf(E.id), acted: false, movementUsed: 0 },
       pendingAttack: {
-        attackerId: E.id, targetId: H.id, location: null, tirImmobile: true,
+        attackerId: E.id, targetId: H.id, location: null, tirImmobile: true, defenseEnv: { parade: [], esquive: [] },
         result: { hit: true, attackerRoll: 40, netSL: 1, location: 'corps', damage: 3, woundsLost: 3, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST },
       },
     });

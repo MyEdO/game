@@ -73,6 +73,7 @@ export type RuleId =
   | 'tir-sous-la-pluie'
   | 'tir-sous-la-pluie-diluvienne'
   | 'neige-eau-terrain-difficile'
+  | 'espace-clos'
   | 'allure-forcee-attelage'
   | 'combat-monte'
   | 'equipe-incomplete-machine-de-guerre'
@@ -123,13 +124,14 @@ export const RANGEES_DE_REGLE = {
   'cible-en-contrebas': ['en-contrebas', 'en-hauteur'],
   'combat-monte': ['cible-plus-petite', 'cibler-le-cavalier', 'esquive-a-cheval'],
   'possession-pas-a-sa-taille': ['possession-pas-a-sa-taille'],
-  'cible-dissimulee': ['obscurite', 'combat-rapproche-dans-le-noir'],
+  'cible-dissimulee': ['penombre', 'noir', 'combat-rapproche-dans-le-noir', 'obscurite'],
   'climat-extreme': ['climat-extreme'],
   'tir-sous-la-pluie': ['pluie'],
   'tir-sous-la-pluie-diluvienne': ['pluie-diluvienne'],
   'cible-sous-couverture': ['imparfaite', 'moyenne', 'totale', 'couvert-ou-a-terre'],
   'taille-cible-au-tir': ['minuscule', 'tresPetite', 'petite', 'moyenne', 'grande', 'enorme', 'monstrueuse', 'plus-grand', 'monstrueux', 'plus-petit'],
-  'neige-eau-terrain-difficile': ['neige-eau-terrain-difficile'],
+  'neige-eau-terrain-difficile': ['profond', 'boue', 'esquive-en-terrain-profond'],
+  'espace-clos': ['allonge-moyenne', 'allonge-superieure', 'parade-allonge-superieure'],
   empoignade: ['avantage-le-plus-faible', 'avantage-le-plus-fort'],
   'portee-d-une-arme': ['bout-portant', 'courte', 'moyenne', 'longue', 'extreme'],
   'main-secondaire': ['main-secondaire', 'parade-main-secondaire'],
