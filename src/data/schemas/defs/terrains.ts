@@ -23,7 +23,7 @@ import { GLYPHES_RESERVES, glyphesReservesEnClair } from '../grammaire/carte-asc
 import { couleurHexSchema, detailRecipeSchema, enumNomme, tuileDeMotifSchema } from '../grammaire/valeurs';
 import { ref, refs } from '../grammaire/ref';
 import { kitDEscalierSchema } from './structureAppearance';
-import { RANGEES_DE_REGLE } from '../../../engine/ruleRefs';
+import type { RangeeDe } from '../../../engine/ruleRefs';
 
 /** La face d'une case qu'une tuile de motif habille : le losange du dessus, chaque étage des flancs d'une case levée, ou
  *  l'étage du sommet de ces flancs, qui porte ce qui déborde du dessus (gazon, mousse, corniche de neige). */
@@ -46,7 +46,7 @@ const doc = document(
   famille,
   {
     walkable: z.boolean(),
-    difficulte: z.enum(RANGEES_DE_REGLE['neige-eau-terrain-difficile']).exclude(['esquive-en-terrain-profond']).optional(),
+    difficulte: enumNomme({ profond: 'Terrain profond', boue: 'Boue' } satisfies Record<Exclude<RangeeDe<'neige-eau-terrain-difficile'>, 'esquive-en-terrain-profond'>, string>).optional(),
     priority: z.number().int().min(0),
     opaque: z.literal(true).optional(),
     built: z.literal(true).optional(),

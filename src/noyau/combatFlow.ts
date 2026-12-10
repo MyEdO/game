@@ -1523,7 +1523,7 @@ export function defenseEnv(s: JeuAvecCatalogue, defenseur: Combatant, attaquant:
   const cat = catalogueDu(s);
   const caseDuDefenseur = defenseur.pos ?? s.partyPos;
   // Le sol sous le défenseur (`terrains.json › difficulte`) : LDB 14 l.82.
-  const sol = terrainEntree(tileAt(s.scene!, caseDuDefenseur.x, caseDuDefenseur.y, caseDuDefenseur.z ?? 0, cat), cat)?.difficulte;
+  const sol = s.scene ? terrainEntree(tileAt(s.scene, caseDuDefenseur.x, caseDuDefenseur.y, caseDuDefenseur.z ?? 0, cat), cat)?.difficulte : undefined;
   const esquive = [
     ...mountedDodgeMods(defenseur, cat),
     ...(sol === 'profond' ? [ligneDeRegle('neige-eau-terrain-difficile', 'esquive-en-terrain-profond', undefined, cat)].filter((l) => l !== null) : []),
