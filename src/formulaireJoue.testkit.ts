@@ -372,6 +372,9 @@ const estLeChoixDUneVariante = (id: string, chemin: readonly Segment[]): boolean
   return id.startsWith(sous) && pas !== 'ajouter' && !pas.includes('/');
 };
 
+/** Le conteneur de l'id `id` : son préfixe jusqu'à son dernier `/` compris. */
+const conteneurDe = (id: string): string => id.slice(0, id.lastIndexOf('/') + 1);
+
 /** Le choix d'id `id` des éléments `elements`. */
 function choixDes(elements: readonly Element[], id: string): Choix {
   const choix = elements.find((e): e is Choix => (e.type === 'choix' || e.type === 'liste') && e.id === id);
@@ -381,8 +384,10 @@ function choixDes(elements: readonly Element[], id: string): Choix {
 
 /** Le jeu des offres du formulaire du porteur au banc `banc` :
  *  - `jouerLInspecteur`, la session où chaque offre de son formulaire est jouée une fois, celles qui emportent des
- *    champs après les autres, la plus profonde d'abord, jusqu'à ce qu'aucune ne reste ; le choix d'une autre variante
- *    rouvre les offres de ses champs, ou, pour une union à explorer, joue chacune d'elles
+ *    champs après les autres, la plus profonde d'abord, jusqu'à ce qu'aucune ne reste ; après une écriture, le dessin
+ *    se restreint au conteneur de son chemin (`conteneurDe`) tant qu'il y offre un choix de variante ou une offre qui
+ *    n'emporte rien, puis remonte d'un pas, jusqu'aux `branches`, seules à jouer les offres qui emportent des champs ;
+ *    le choix d'une autre variante rouvre les offres de ses champs, ou, pour une union à explorer, joue chacune d'elles
  *    (`jouerLesVariantes`) sous son union, avant toute autre offre, le choix le moins profond d'abord, sur le document
  *    le plus petit ; seules jouent les offres dont l'id commence par l'une des `branches` (toutes, par défaut), hors
  *    de celles qui traversent deux fois le même champ (`repetitionDe`), qui tronquent la branche (`tronquee`) ; chaque écriture s'ajoute à `out` (`ecrire`), le discriminant du choix d'une
@@ -538,9 +543,11 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
     const deja = deLaPartie(empreintesJouees, out);
     const rejoueLesStructures = !fort && branches.some(Boolean);
     const ouvreDesChamps = (valeur: unknown) => estObjet(valeur) || Array.isArray(valeur);
+    let ici: string | undefined;
     for (let n = 0; n < GESTES_AU_PLUS; n++) {
-      const zones = banc.zones(s, branches);
-      const offertes = offres(banc, banc.elements(zones)).filter((o) => branches.some((b) => o.id.startsWith(b)));
+      const vue = ici === undefined ? branches : [ici];
+      const zones = banc.zones(s, vue);
+      const offertes = offres(banc, banc.elements(zones)).filter((o) => vue.some((b) => o.id.startsWith(b)));
       const restantes = offertes.filter((o) => {
         const repetition = repetitionDe(s, o);
         if (repetition === undefined) return true;
@@ -552,8 +559,13 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
         const variantes = explore ? libres.filter((o) => o.saisie === 'saisieChoix' && o.emporte && estLeChoixDUneVariante(o.id, o.chemin)) : [];
         const offre = variantes.reduce<Offre | undefined>((a, o) => (a && a.chemin.length <= o.chemin.length ? a : o), undefined)
           ?? libres.find((o) => !o.emporte)
-          ?? libres.reduce((a, o) => (o.chemin.length > a.chemin.length ? o : a), libres[0]);
-        if (!offre) return s;
+          ?? (ici === undefined ? libres.reduce((a, o) => (o.chemin.length > a.chemin.length ? o : a), libres[0]) : undefined);
+        if (!offre) {
+          if (ici === undefined) return s;
+          ici = undefined;
+          n--;
+          break;
+        }
         jouees.add(offre.id);
         if (offre.ajoutsDeCles) {
           s = jouerLesClesDuRecord(s, zones, offre, offre.ajoutsDeCles, out);
@@ -601,6 +613,8 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
         const exemplaire = refuse && isDeepStrictEqual(banc.document(s, geste), banc.document(relue, geste)) ? exemplaireDe(s, offre, geste) : undefined;
         if ((refuse && !offre.repli && !exemplaire) || (inchangee && offre.rang && offre.emporte)) deja.delete(cle);
         s = exemplaire ? ecrireLExemplaire(s, offre, geste, exemplaire, out) : relue;
+        const conteneur = conteneurDe(`valeur/${geste.chemin.join('/')}`);
+        if (branches.some((b) => conteneur.startsWith(b))) ici = conteneur;
         break;
       }
     }
@@ -621,7 +635,7 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
   const chargesEnCours = new Set<object>();
 
   function jouerLesVariantes(s: S, id: string, out: EcritureJouee[], identite?: string): void {
-    const branche = id.slice(0, id.lastIndexOf('/') + 1);
+    const branche = conteneurDe(id);
     const zones = banc.zones(s, [id]);
     const valeurs = choixDes(banc.elements(zones), id).valeurs;
     if (banc.explorerLesUnions && identite === undefined) {
