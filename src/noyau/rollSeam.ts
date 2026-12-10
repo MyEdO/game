@@ -173,10 +173,8 @@ export function effectiveTarget(actor: Combatant | undefined, test: RollRequest[
  * Dériver d'abord écraserait l'authoré à chaque fois : un `FlowTest.opposed` nomme TOUJOURS sa
  * Caractéristique (`attacker` est requis).
  */
-export function opposedAttackerLabel(opp: { test: { characteristic: CharKey }; attackerLabel?: string }, cat?: Catalogue): PlayerText;
-export function opposedAttackerLabel(opp: { test?: RollRequest['test']; attackerLabel?: string } | undefined, cat?: Catalogue): PlayerText | undefined;
-export function opposedAttackerLabel(opp: { test?: RollRequest['test']; attackerLabel?: string } | undefined, cat: Catalogue = catalogueDuProcessus()): PlayerText | undefined {
-  return opp?.attackerLabel != null ? dataLabel(opp.attackerLabel) : opp?.test ? testSkillLabel(opp.test, cat) : undefined;
+export function opposedAttackerLabel(opp: { test?: RollRequest['test'] | CeQueTeste; attackerLabel?: string } | undefined, cat: Catalogue = catalogueDuProcessus()): PlayerText | undefined {
+  return opp?.attackerLabel != null ? dataLabel(opp.attackerLabel) : opp?.test && !('puissance' in opp.test) ? testSkillLabel(opp.test, cat) : undefined;
 }
 
 type EntreeDOpposition = Extract<EntreeDuJournal, { sorte: 'opposition' }>;

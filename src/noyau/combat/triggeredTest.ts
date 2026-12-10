@@ -27,7 +27,7 @@ import { combatTestPenalty, type FaitsDeLaPose } from '../../engine/conditions';
 import { testValue, rawCombatTestBase, skillBaseValue, type TestDesigne } from '../../engine/skills';
 import { auteurDeLEffet, auteurDuFlow, type ContexteDOps, type OpsCtx } from '../../engine/ops';
 import { nomDeSource } from '../../engine/faits';
-import type { ActiveEffect, CharKey, Combatant, Difficulty, EffectSource } from '../../engine/types';
+import type { ActiveEffect, Combatant, Difficulty, EffectSource } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { derivedStake } from '../../data/schemas/catalogue/enjeuDeCascade';
@@ -286,9 +286,9 @@ export function rollFrozenOpposedAttacker(
  * (`FlowTest.opposed.attackerLabel` : « Force/Athlétisme », une alternative). Aucun libellé n'est
  * composé ici : un flux déclare, le renderer écrit.
  */
-function opposedAttackerFreeze(opp: NonNullable<FlowTest['opposed']>): Pick<OpposedFreeze, 'attackerLabel'> & { test: { characteristic: CharKey; skill?: { id: string } } } {
+function opposedAttackerFreeze(opp: NonNullable<FlowTest['opposed']>): Pick<OpposedFreeze, 'attackerLabel'> & { test: TestDesigne } {
   return {
-    test: { characteristic: opp.attacker, ...(opp.attackerSkill ? { skill: { id: opp.attackerSkill } } : {}) },
+    test: opp.attackerSkill ? { skill: { id: opp.attackerSkill } } : { characteristic: opp.attacker },
     ...(opp.attackerLabel ? { attackerLabel: opp.attackerLabel } : {}),
   };
 }

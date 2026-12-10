@@ -66,10 +66,10 @@ import type {
   BatchParticipant,
 } from './pendings';
 import { fleeBackstab, fleeTouche, fleeToucheDu } from './pendings';
-import type { PendingActivity, PendingActivityFields, ActivityOppositionOn } from './interludeFlow';
+import type { PendingActivity } from './interludeFlow';
 import type { Combatant, LigneDeModificateur, ReverseQuery, Weapon } from '../engine/types';
 import { catalogueDu } from '../engine/catalogueDu';
-import { getTestPolicy, type TestPolicy } from '../engine/testPolicy';
+import { getTestPolicy } from '../engine/testPolicy';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
@@ -102,6 +102,7 @@ import {
 import { TestOutcome } from '../engine/testOutcome';
 import type { RollBreakdown } from '../engine/combat';
 import { battleRng } from './battleRng';
+import { d100 } from '../engine/dice';
 import { rollOups } from '../engine/oups';
 import { touchActors, seaMagicContext, windsMagicModOf } from './combatOrParty';
 import { actorIn, inBattleId, porteurParId } from './monde/combatants';
@@ -151,14 +152,9 @@ import {
   clampTarget,
   rollTest,
   resolveOpposed,
-  opposedBranchSuccess,
   bumpSL,
   type TestResult,
   evaluateTest,
-  evaluateCombinedTest,
-  jeterLeCombine,
-  combinerLesTests,
-  type CombinedTestResult,
   bestForcedRoll,
   forcedTR,
   hydrateTR,
@@ -186,7 +182,6 @@ import {
   cibleDe,
 } from '../engine/tests';
 import { sommeDesModificateursDR, type Difficulty } from '../engine/types';
-import { d100 } from '../engine/dice';
 import { ligneDeRegle, type TestNomme } from '../engine/reglesChiffrees';
 import { runFromTest, fallFromTest } from '../engine/movement';
 import { rollCrewRole, forceCrewRole } from './shipManeuver';
@@ -210,6 +205,8 @@ import {
   roulerDeEtape,
   jetDeLEtape,
   jetDeLaRangee,
+  jeterLEtape,
+  issueEntiere,
   stepInteraction,
   stepReady,
   sortirDeLHote,
@@ -593,65 +590,8 @@ function testeDuRole(r: ShipManeuverParticipant, crew: Combatant | undefined, ca
   return used && { skill: used };
 }
 
-/** Une Activité/Scène de bataille est-elle GAGNÉE ? Test COMBINÉ (l.75/102) : `full` seulement — un
- *  `partial` (skill-1 réussie mais skill-2 ratée) est un ÉCHEC GLOBAL RAW (LDB 12 l.206). Tenue (l.161,
- *  Test opposé) et cas simple → le `success` du résolveur (tenue : `holdVerdict` / réussite numérique).
- *  Gouverne le GARDE de la Résilience (rien à forcer si déjà gagné), en écho au `failed` du flux `activite`. */
-function activityWon(p: PendingActivity): boolean {
-  return p.combinedLevel != null ? p.combinedLevel === 'full' : p.success;
-}
-
-const politiqueDActivite = (s: Jeu & Partial<CatalogueDeLaPartie>, p: PendingActivity): TestPolicy | undefined =>
-  p.battle ? getTestPolicy(catalogueDu(s)) : undefined;
-
-/** Verdict du Test OPPOSÉ de « Tenez votre position » (ADE II 8 l.161 : « l'ennemi effectue un Test
- *  opposé contre les Personnages ») : `resolveOpposed` est le SEUL juge (LDB 12 l.160) entre le jet du
- *  PJ et le jet FIGÉ de l'ennemi. `held` = l'ennemi ne l'emporte pas ; `enemySL` = DR net de l'ennemi
- *  (positif = il progresse), cumulé en Point de rupture. SOURCE UNIQUE des trois sites (1ᵉʳ jet, dé
- *  choisi, Chance « +1 DR »).
- *  Les DEUX `base` sont les valeurs NUES POSÉES par l'opener (`skillBase` = Niveau de Compétence du
- *  PJ au sens `LDB 09 l.17` — ni État, ni Encombrement, ni passif, ni Soutien ; `enemyBase` = Puissance
- *  de l'armée hors bonus de tenue) : ce site les LIT, il n'en dérive aucune. Une nue absente (save
- *  antérieure aux champs) fait retomber les DEUX camps sur leurs cibles (tout-ou-rien d'`openValues`). */
-function holdVerdict(p: PendingActivity & ActivityOppositionOn, jet: IssueDuDe, policy: TestPolicy | undefined): { held: Verdict; enemySL: number } {
-  const et = evaluateTest(p.enemyRoll, cibleDuTest(p.enemyValue, undefined, undefined, policy), p.enemyBase, policy);
-  const pj = { roll: jet.roll, target: p.target, base: p.skillBase, success: jet.success, sl: jet.sl, isDouble: false };
-  return { held: opposedBranchSuccess(resolveOpposed(et, pj)), enemySL: et.sl - jet.sl };
-}
-
-/** Lecture d'un Test COMBINÉ d'Activité `c` (LDB 12 l.206), au plancher de DR de la Résilience quand il est forcé
- *  (`resilience`, LDB 17 l.68). */
-function lireLeCombine(c: CombinedTestResult, resilience = false): Partial<PendingActivityFields> {
-  const plancherActif = resilience && c.level === 'full';
-  const plancher = (t: TestResult): TestResult => (plancherActif && t.sl < 1 ? bumpSL(t, 1 - t.sl) : t);
-  return {
-    roll: c.roll,
-    ...cibleMesuree(plancher(c.a)),
-    sl: plancher(c.a).sl,
-    success: c.a.success,
-    sl2: plancher(c.b).sl,
-    success2: c.b.success,
-    combinedLevel: c.level,
-  };
-}
-
-/** Le second Test d'une Activité COMBINÉE (LDB 12 l.206), jeté sur le dé du premier. */
-const secondTestDuCombine = (p: PendingActivity): JetDeTest => ({ porteur: p.heroId, teste: garanti(p.teste2, p.heroId, 'second Test du combiné') });
-
-/** Lecture du dé `tr` d'une Activité : COMBINÉ (LDB 12 l.206 : UN dé confronté à DEUX valeurs), OPPOSÉ de
- *  « Tenez votre position » (l'ennemi garde son jet FIGÉ, seul le DR net se recalcule), sinon simple —
- *  SOURCE UNIQUE du dé choisi/fixé et de l'inversion. */
-
-function lireDeDActivite(
-  p: PendingActivity,
-  tr: Omit<TestResult, 'isDouble'>,
-  policy: TestPolicy | undefined,
-): Partial<PendingActivityFields> {
-  if (p.ligne2) return lireLeCombine(combinerLesTests(tr.roll, hydrateTR(tr), jeterLeDe(secondTestDuCombine(p), tr.roll, cibleDe(p.ligne2), undefined, policy)));
-  if (p.battle === 'round' && p.enemyValue != null) {
-    const v = holdVerdict(p, { roll: tr.roll, sl: tr.sl, success: tr.success }, policy);
-    return { roll: tr.roll, sl: tr.sl, success: v.held, enemySL: v.enemySL };
-  }
+/** Lecture du dé `tr` d'une Activité, SOURCE UNIQUE du dé choisi/fixé et de l'inversion. */
+function lireDeDActivite(tr: Omit<TestResult, 'isDouble'>): Partial<PendingActivity> {
   return { roll: tr.roll, ...cibleMesuree(tr), sl: tr.sl, success: tr.success };
 }
 
@@ -1634,7 +1574,14 @@ export const FLOWS = paresseux({
     // depuis `st.base`) — l'accesseur n'en est pas une seconde source (LDB 12 l.160).
     die: {
       read: (st) => (st.target != null && estJete(st.result) ? { roll: st.result.roll, cible: cibleDe(st), critable: false } : null),
-      write: (_s, st, _a, _g, tr) => (st.target == null ? null : { result: evaluerEtape(st, st.target, tr) }),
+      // Le dé fixé jette aussi la seconde lecture d'un Test combiné, sur le même dé. LDB 12 l.206
+      write: (_s, st, _a, _g, tr) => {
+        if (st.target == null) return null;
+        if (st.second) jeterLeDe({ porteur: st.actorId ?? null, teste: st.second.teste }, tr.roll, cibleDe(st.second));
+        return { result: evaluerEtape(st, st.target, tr) };
+      },
+      // Le dé choisi par la Résilience réussit les deux lectures d'un Test combiné. LDB 17 l.68 ; LDB 12 l.206
+      resilience: (_s, st, _a, _g, tr) => (st.target == null || (st.second && !evaluateTest(tr.roll, cibleDe(st.second)).success) ? null : { result: evaluerEtape(st, st.target, tr) }),
       // Dé CHOISI au titre de la Résilience sur une étape OPPOSÉE : le DR est planché À EMPORTER
       // (LDB 17 l.68 « S'il s'agit d'un Test opposé, vous l'emportez avec au moins DR +1 ») — sans ce
       // plancher, la ré-opposition ci-dessus rendrait la réussite ACHETÉE au dé, donc au hasard.
@@ -1648,7 +1595,7 @@ export const FLOWS = paresseux({
         // Exposition à la Corruption, Venin…) — DR IMPOSÉ = Bonus d'Endurance (pas de choix du dé). Un dé lu en
         // seuil n'est pas un Test : rien n'y est jeté.
         if (st.evaluation === 'seuil') { const r = reussiteForcee(1, cibleDe(st), forced.sl); return { result: { roll: 1, target: st.target, sl: r.sl, success: r.success } }; }
-        const r = bumpSL(forcedTR(jetDeLEtape(st), 1, cibleDe(st), forced.sl), modificateurDeDRDeCascade(st));
+        const r = bumpSL(jeterLEtape(jetDeLEtape(st), st, 1, forced.sl), modificateurDeDRDeCascade(st));
         return { result: { roll: r.roll, target: st.target, sl: r.sl, success: r.success } };
       }
       if (forced) {
@@ -1662,18 +1609,19 @@ export const FLOWS = paresseux({
         // Mode SEUIL : aucun DR à maximiser — la Résilience achète la seule chose qu'un pourcentage
         // offre, la réussite, sur le dé le plus bas.
         if (st.evaluation === 'seuil') { const r = reussiteForcee(1, cibleDe(st), 0); return { result: { roll: 1, target: st.target, sl: r.sl, success: r.success } }; }
-        const die = bestForcedRoll(st.target);
-        const f = bumpSL(forcedTR(jetDeLEtape(st), die, cibleDe(st), evaluateTest(die, cibleDe(st)).sl), modificateurDeDRDeCascade(st));
+        // Test combiné : le dé réussit les deux lectures, au plus bas des deux cibles. LDB 12 l.206
+        const die = bestForcedRoll(Math.min(st.target, st.second?.target ?? st.target));
+        const f = bumpSL(jeterLEtape(jetDeLEtape(st), st, die, evaluateTest(die, cibleDe(st)).sl), modificateurDeDRDeCascade(st));
         return { result: { roll: f.roll, target: st.target, sl: f.sl, success: f.success } };
       }
       if (st.evaluation === 'seuil') return { result: roulerDeEtape(st, battleRng()) };
-      const t = jeterLeTest(jetDeLEtape(st), cibleDe(st), battleRng());
+      const t = jeterLEtape(jetDeLEtape(st), st, d100(battleRng()));
       // Test OPPOSÉ : l'issue success/sl du défenseur vient de `resolveOpposed(jetDéfenseur, aT figé)`
       // (l'attaquant garde son jet — calque `recover`/`disengage`), PAS de `roll ≤ target`. Le défenseur
       // RÉSISTE si l'attaquant ne l'emporte PAS (défenseur OU égalité). Simple sinon (réussite ≤ cible).
       return { result: evaluerEtape(st, st.target, t) };
     },
-    outcome: (st) => testOutcome(st.result),
+    outcome: (st) => testOutcome(issueEntiere(st)),
     // Inversion (LDB 12 l.42) sur une étape-Test : la Compétence et le contexte de l'étape. Un dé lu en
     // seuil n'est pas un Test.
     reverse: {
@@ -2187,8 +2135,14 @@ export const FLOWS = paresseux({
     // la règle du site) ; sinon l'issue est celle du dé.
     die: {
       read: (r: BatchParticipant) => (estJete(r.result) ? deDuJet(r.result) : null),
-      write: (s: Jeu, r: BatchParticipant, _a: Combatant | undefined, _g: Get, tr: TestResult) =>
-        ({ result: evaluerRangeeBatch(r, tr, currentStepFreeze(s)) }) as Partial<BatchParticipant>,
+      // Comme l'étape MONO : le dé fixé jette la seconde lecture d'un Test combiné ; celui de la Résilience les réussit
+      // toutes deux. LDB 12 l.206 ; LDB 17 l.68
+      write: (s: Jeu, r: BatchParticipant, _a: Combatant | undefined, _g: Get, tr: TestResult) => {
+        if (r.second) jeterLeDe({ ...jetDeLaRangee(r), teste: r.second.teste }, tr.roll, cibleDe(r.second));
+        return { result: evaluerRangeeBatch(r, tr, currentStepFreeze(s)) } as Partial<BatchParticipant>;
+      },
+      resilience: (s: Jeu, r: BatchParticipant, _a: Combatant | undefined, _g: Get, tr: TestResult) =>
+        (r.second && !evaluateTest(tr.roll, cibleDe(r.second)).success ? null : { result: evaluerRangeeBatch(r, tr, currentStepFreeze(s)) } as Partial<BatchParticipant>),
       // Même plancher que l'étape MONO : sur une bande OPPOSÉE, le dé choisi par la Résilience EMPORTE
       // l'opposition (LDB 17 l.68), il ne la retente pas.
       floorSL: (_r: BatchParticipant, _a: Combatant | undefined, p: PendingCascade) => {
@@ -2222,7 +2176,7 @@ export const FLOWS = paresseux({
       // Résistance (Menace), LDB 10 l.1016-1020 : auto-succès de CETTE rangée à DR IMPOSÉ (aucun dé,
       // aucune ré-opposition — calque de l'étape MONO) ; les autres rangées de la bande sont intactes.
       if (forced?.sl != null) {
-        const f = bumpSL(forcedTR(jetDeLaRangee(r), 1, cibleDe(r), forced.sl), modificateurDeDRDeCascade(r));
+        const f = bumpSL(jeterLEtape(jetDeLaRangee(r), r, 1, forced.sl), modificateurDeDRDeCascade(r));
         return { result: { roll: f.roll, target: r.target, sl: f.sl, success: f.success } };
       }
       // Résilience : le défenseur d'une opposition RÉSISTE (binaire, `forceBatchParticipant` rend
@@ -2231,7 +2185,7 @@ export const FLOWS = paresseux({
     },
     // La rangée PORTE son verdict (`CascadeRoll.success` — opposition comprise) : l'issue le LIT au
     // lieu de recomparer dé et cible, qui ne décrit qu'un Test simple.
-    outcome: (r) => testOutcome(r.result),
+    outcome: (r) => testOutcome(issueEntiere(r)),
     // Inversion (LDB 12 l.42) PAR RANGÉE : la Compétence de la rangée, le contexte de la bande. Rangée
     // immunisée (Détermination) ou témoin : rien à inverser.
     reverse: {
@@ -2395,40 +2349,26 @@ export const FLOWS = paresseux({
     outcome: (p) => testOutcome(p.result),
   }),
 
-  /** Activité (LDB 23 interlude / EDOC voyage / MDG mer / ADE II 8 BATAILLE) : Test de Compétence
-   *  dont l'issue est appliquée par `jetValider('activite')`. Cas SIMPLE (la vaste majorité) = un jet vs une
-   *  cible. Cas de BATAILLE : Test COMBINÉ (Infiltration/Repérage, l.75/102 — un jet vs DEUX compétences,
-   *  LDB 12 l.206) ou Test OPPOSÉ de « Tenez votre position » (l.161, l'ennemi a un jet FIGÉ). Le cycle
-   *  Chance/Pacte/Résilience vit ICI ; l'application (Puissance/héros) vit dans `jetValider('activite')`. */
+  /** Activité (LDB 23 interlude / EDOC voyage / MDG mer) : Test de Compétence dont l'issue est appliquée par
+   *  `jetValider('activite')` — un jet vs une cible. Le cycle Chance/Pacte/Résilience vit ICI ; l'application vit dans
+   *  `jetValider('activite')`. */
   activite: () => makeRollFlow<PendingActivity>({
-    // ACCESSEUR DE DÉ — le d100 de l'Activité, quelle que soit sa forme : simple (une cible), COMBINÉ
-    // (LDB 12 l.206 : UN dé confronté à DEUX valeurs → les deux issues se re-dérivent) ou OPPOSÉ de
-    // « Tenez votre position » (l'ennemi garde son jet FIGÉ, seul le DR net se recalcule).
     die: {
-      read: (p) => p.roll == null ? null
-        : deDuJet({ roll: p.roll, ...cibleMesuree(p.forcee && p.ligne2 && p.ligne2.target < p.target ? p.ligne2 : p) }),
-      // Le dé fixé d'un Test COMBINÉ jette ses deux Tests (LDB 12 l.206) : la fabrique jette le premier (`teste`).
-      policy: politiqueDActivite,
-      write: (s, p, _a, _g, tr) => lireDeDActivite(p, tr, politiqueDActivite(s, p)),
-      resilience: (s, p, _a, _g, tr) => p.ligne2 == null
-        ? lireDeDActivite(p, tr, politiqueDActivite(s, p))
-        : lireLeCombine(evaluateCombinedTest(tr.roll, cibleDe(p.ligne), cibleDe(p.ligne2), politiqueDActivite(s, p)), true),
+      read: (p) => (p.roll == null ? null : deDuJet({ roll: p.roll, ...cibleMesuree(p) })),
+      write: (_s, _p, _a, _g, tr) => lireDeDActivite(tr),
+      resilience: (_s, _p, _a, _g, tr) => lireDeDActivite(tr),
       teste: (_s, p) => p.teste,
     },
     key: 'pendingActivity',
     rolled: (p) => p.roll != null,
     actor: (s, p) => porteurParId(s, p.heroId),
     // Vrai Test joueur → Résilience GLOBALE (LDB 17 l.68, `caps.forced` + verbe `forcerLaReussite`) ; Chance
-    // « +1 DR » (success intact). Cas simple + combiné/opposé unifiés dans `resolve`/`bonus` (pas de lentille :
-    // le combiné/opposé porte deux issues, hors du cadre mono-jet de la lentille).
-    // Le dé se CHOISIT (LDB 17 l.68, inconditionnel) via l'accesseur déclaré plus haut — `critable` reste
-    // faux : un Test d'Activité/Scène n'a AUCUN Coup Critique (concept de COMBAT seul). Le dé PAR DÉFAUT
-    // (`bestForcedRoll`, DR MAX) donne la meilleure issue (Succès Stupéfiant DR ≥ 6, l.208/217).
+    // « +1 DR ». Le dé se CHOISIT (LDB 17 l.68) via l'accesseur déclaré plus haut — `critable` reste faux : un Test
+    // d'Activité n'a AUCUN Coup Critique (concept de COMBAT seul).
     caps: { forcer: true },
     resolve: (s, p, actor, _get, forced) => {
-      // Cible EFFECTIVE d'un jet SIMPLE : celle de la ligne montée à l'ouverture (`p.ligne`, `rollLine`), que la
-      // fenêtre rend — une source, bataille (`massBattleFlow.ts` `pendingDeBataille`) comme interlude
-      // (`interludeFlow.ts`, `preJetDActivite`).
+      // Cible EFFECTIVE : celle de la ligne montée à l'ouverture (`p.ligne`, `rollLine`, `preJetDActivite`), que la
+      // fenêtre rend.
       const effTarget = p.ligne.target;
       const cible = cibleDe(p.ligne);
       if (p.ritualSpell) {
@@ -2442,85 +2382,35 @@ export const FLOWS = paresseux({
         return { roll: res.roll, target: res.target ?? effTarget, ...issueAgregee(res.success ? res.dr : res.sl ?? 0, res.success), ...(res.malepierreConsumed ? { malepierreConsumed: res.malepierreConsumed } : {}) };
       }
       const jet: JetDeTest = { porteur: p.heroId, teste: p.teste };
-      const policy = politiqueDActivite(s, p);
       if (forced) {
-        if (activityWon(p)) return null; // rien à forcer si DÉJÀ gagnée (combiné full / tenue tenue / simple réussi)
-        // Résilience « vous choisissez le résultat » (LDB 17 l.68) : LE MEILLEUR dé (`bestForcedRoll`,
-        // policy-aware) → DR MAXIMUM. En Test COMBINÉ, le jet forcé doit réussir les DEUX cibles → dé ≤
-        // min(cibles) (`bestForcedRoll(min)`) → niveau `full` ; en tenue, le PJ l'emporte sur l'opposition.
-        if (p.ligne2) {
-          const die2 = bestForcedRoll(Math.min(effTarget, p.ligne2.target), policy);
-          const c2 = cibleDe(p.ligne2);
-          const a = forcedTR(jet, die2, cible, Math.max(evaluateTest(die2, cible, undefined, policy).sl, 1), undefined, policy);
-          const b = forcedTR(secondTestDuCombine(p), die2, c2, Math.max(evaluateTest(die2, c2, undefined, policy).sl, 1), undefined, policy);
-          return { roll: die2, ...cibleMesuree(a), success: a.success, sl: a.sl, success2: b.success, sl2: b.sl, combinedLevel: 'full' as const };
-        }
-        const die = bestForcedRoll(effTarget, policy);
-        const f = forcedTR(jet, die, cible, Math.max(evaluateTest(die, cible, undefined, policy).sl, 1), undefined, policy);
-        const primary = { roll: f.roll, ...cibleMesuree(f), success: f.success, sl: f.sl };
-        if (p.battle === 'round' && p.enemyValue != null) return { ...primary, enemySL: Math.min(-1, (p.enemySL ?? 0)) };
-        return primary;
+        if (p.success) return null; // rien à forcer si DÉJÀ réussie
+        // Résilience « vous choisissez le résultat » (LDB 17 l.68) : LE MEILLEUR dé (`bestForcedRoll`) → DR MAXIMUM.
+        const die = bestForcedRoll(effTarget);
+        const f = forcedTR(jet, die, cible, Math.max(evaluateTest(die, cible).sl, 1));
+        return { roll: f.roll, ...cibleMesuree(f), success: f.success, sl: f.sl };
       }
-      // Test COMBINÉ (Infiltration/Repérage, l.75/102) : UN jet confronté aux DEUX valeurs (LDB 12 l.206 ;
-      // le mod de SITUATION est déjà fondu dans `p.ligne`/`p.ligne2` par l'opener de bataille).
-      // UN dé, DEUX Tests jetés (chacun observé sur ce même dé), puis lus ensemble.
-      if (p.ligne2) {
-        const c = jeterLeCombine(jet, secondTestDuCombine(p), d100(battleRng()), cible, cibleDe(p.ligne2), policy);
-        return { roll: c.roll, ...cibleMesuree(c.a), sl: c.a.sl, success: c.a.success, sl2: c.b.sl, success2: c.b.success, combinedLevel: c.level };
-      }
-      // Test OPPOSÉ de « Tenez votre position » (l.161) : le PJ jette (`p.target` = mod fondu), l'ennemi a un
-      // jet FIGÉ ; `holdVerdict` (→ `resolveOpposed`) tranche et donne le DR net de l'ennemi (`enemySL`,
-      // positif = l'ennemi progresse) qui alimente le Point de rupture à la résolution.
-      if (p.battle === 'round' && p.enemyValue != null) {
-        const pt = jeterLeTest(jet, cible, battleRng(), undefined, policy);
-        const v = holdVerdict(p, { roll: pt.roll, sl: pt.sl, success: pt.success }, policy);
-        return { roll: pt.roll, ...cibleMesuree(pt), sl: pt.sl, success: v.held, enemySL: v.enemySL };
-      }
-      // Simple : d100 vs la cible EFFECTIVE (mod inclus) — renseigne `p.target` (interlude) sans jamais
-      // l'écraser par une cible SANS mod (fin du « Menace relâchée » des Scènes simples).
-      const t = bumpSL(jeterLeTest(jet, cible, battleRng(), undefined, policy), p.dr ?? 0, policy);
+      // d100 vs la cible EFFECTIVE (mod inclus) — renseigne `p.target` sans jamais l'écraser par une cible SANS mod.
+      const t = bumpSL(jeterLeTest(jet, cible, battleRng()), p.dr ?? 0);
       return { roll: t.roll, ...cibleMesuree(t), sl: t.sl, success: t.success };
     },
-    // Issue CANONIQUE = `activityWon` (la MÊME source que la narration/l'Appliquer) : combiné `full`
-    // seulement (un `partial` = ÉCHEC GLOBAL RAW), tenue tenue (opposition), ou simple réussi. Le gating
-    // Chance/Pacte/Résilience en DÉRIVE, sans prédicat `failed` séparé qui lirait skill-1.
-    outcome: (p) => sealOutcome(activityWon(p), p.sl ?? 0, p.roll ?? 0, p.target ?? 0),
+    outcome: (p) => sealOutcome(p.success, p.sl ?? 0, p.roll ?? 0, p.target ?? 0),
     bonus: {
       // Chance « +1 DR » (LDB 17 l.24) : `success` n'est jamais réécrit ici (il reste dérivé du d100, LDB 12 l.11).
-      derive: (s, p) => {
-        const policy = politiqueDActivite(s, p);
-        const b = bumpSL({ ...cibleMesuree(p), roll: p.roll ?? 0, sl: p.sl, success: p.success }, 1, policy);
-        const { sl } = b;
-        const dr = b.drComptes !== p.drComptes ? { drComptes: b.drComptes } : {};
-        // Combiné : +1 DR sur la 1ʳᵉ cible ; les réussites (donc le NIVEAU) restent INTACTES — on ré-affiche
-        // le niveau depuis les réussites figées (`p.success`/`p.success2`), jamais depuis un re-jet numérique.
-        if (p.ligne2) {
-          const passed = (p.success ? 1 : 0) + (p.success2 ? 1 : 0);
-          return { sl, ...dr, combinedLevel: passed === 2 ? 'full' as const : passed === 1 ? 'partial' as const : 'fail' as const };
-        }
-        // Tenue (Test OPPOSÉ) : +1 DR au PJ réduit d'autant le DR net de l'ennemi ; l'issue se RE-DÉRIVE
-        // par le MÊME juge que le 1ᵉʳ jet (`holdVerdict` → `resolveOpposed`), jamais par une 2ᵉ règle.
-        if (p.battle === 'round' && p.enemyValue != null) {
-          const v = holdVerdict(p, { roll: p.roll ?? 0, sl, success: p.success }, policy);
-          return { sl, ...dr, success: v.held, enemySL: v.enemySL };
-        }
-        // Simple : +1 DR, `success` INTACT (bumpSL ; LDB 17 l.24).
-        return { sl, ...dr };
+      derive: (_s, p) => {
+        const b = bumpSL({ ...cibleMesuree(p), roll: p.roll ?? 0, sl: p.sl, success: p.success }, 1);
+        return { sl: b.sl, ...(b.drComptes !== p.drComptes ? { drComptes: b.drComptes } : {}) };
       },
     },
     // Inversion (LDB 12 l.42) : la Compétence du Test (Studieux LDB 11 l.55 et Lecture rapide LDB 10 l.634
-    // sur Recherche, Sociable LDB 11 l.25 sur Ragot). Les jetons « pour votre prochaine aventure »
-    // (LDB 23 l.209/218) ne valent que sur une Scène de bataille, jouée DANS l'aventure ; une Activité
-    // se joue « Entre deux aventures » (LDB 23 l.5 ; ADE II 8 l.65). Un Test combiné (deux Tests sur un
-    // dé, LDB 12 l.206) et un Round de Focalisation (`resolveFocus`) ne s'inversent pas.
+    // sur Recherche, Sociable LDB 11 l.25 sur Ragot). Une Activité se joue « Entre deux aventures » (LDB 23 l.5) :
+    // aucun jeton « pour votre prochaine aventure » n'y vaut (LDB 23 l.209/218). Un Round de Focalisation
+    // (`resolveFocus`) ne s'inverse pas.
     reverse: {
-      skillOf: (_s, p) => (p.ligne2 || p.ritualSpell
-        ? null
-        : { skill: 'skill' in p.teste ? p.teste.skill : undefined, ...(p.battle === 'round' ? {} : { horsAventure: true as const }) }),
+      skillOf: (_s, p) => (p.ritualSpell ? null : { skill: 'skill' in p.teste ? p.teste.skill : undefined, horsAventure: true as const }),
       current: (p) => (p.roll != null ? { roll: p.roll, cible: cibleDe(p) } : null),
-      evaluate: (s, p, _a, _g, tr) => {
-        const patch = lireDeDActivite(p, { ...tr, target: p.target }, politiqueDActivite(s, p));
-        return { patch, issue: { roll: tr.roll, ...issueAgregee(tr.sl, activityWon({ ...p, ...patch })) } };
+      evaluate: (_s, p, _a, _g, tr) => {
+        const patch = lireDeDActivite({ ...tr, target: p.target });
+        return { patch, issue: { roll: tr.roll, ...issueAgregee(tr.sl, tr.success) } };
       },
     },
     touch: touchActors,

@@ -2636,7 +2636,6 @@ export const fr = {
 
   // BATAILLE DE MASSE (`noyau/massBattleFlow.ts`, ADE II 8) — narration de journal et libellés d'aperçu.
   'mbf.inCombat': "Impossible d'ouvrir une bataille de masse en plein combat tactique.",
-  'mbf.endTestEnCours': 'Le Test « {test} » est en cours : terminez-le avant de clore la bataille.',
   'mbf.allyDefault': 'Armée des Personnages',
   'mbf.enemyDefault': 'Armée ennemie',
   'mbf.threats': "Menace sur le champ de bataille : {names} — les autres Scènes du Round subissent une pénalité tant qu'elle n'est pas vaincue.",
@@ -2665,11 +2664,11 @@ export const fr = {
   'mbf.issue': '{armee} l’emporte',
   'mbf.issueNulle': 'Aucun vainqueur clair',
   'mbf.postedCannot': 'Aucun Personnage désigné ({names}) ne peut tenter « {action} ».',
+  'mbf.aucunPoste': 'Aucun Personnage n’est posté à « {action} ».',
   'mbf.holdAlreadyBroken': 'Scène « {scene} » : la position a déjà cédé (déroute).',
   'mbf.rallyNobody': 'Tous les Personnages ont déjà tenté le Rassemblement ce Round.',
   'mbf.rallyHorsPhase': 'Le Rassemblement se tient entre deux Rounds de bataille.',
   'mbf.rallyLabel': 'Rassemblement',
-  'mbf.testFallback': 'Test',
   'mbf.nounScene': 'Scène',
   'mbf.nounActivity': 'Activité',
   'mbf.resolved': '{noun} « {label} » résolue : {deltas}.',

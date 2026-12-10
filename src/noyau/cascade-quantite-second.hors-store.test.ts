@@ -106,7 +106,7 @@ describe('Étape « quantité » — la 6ᵉ interaction de la coquille', () => 
 
 describe('Seconde lecture d’un jet — Test COMBINÉ (LDB 12 l.202-208)', () => {
   it('le MÊME dé tranche la seconde valeur (aucun second tirage), issue de `evaluateCombinedTest`', () => {
-    const decl = { label: 'Initiative', target: 40, base: 40 };
+    const decl = { label: 'Initiative', teste: { characteristic: 'initiative' as const }, target: 40, base: 40 };
     const res = { roll: 38, target: 55, sl: drFixe(1), success: verdictFixe(true) };
     const lu = secondReadOf(decl, res)!;
     expect(lu.roll, 'le dé de la ligne, jamais un nouveau').toBe(38);
@@ -125,14 +125,14 @@ describe('Seconde lecture d’un jet — Test COMBINÉ (LDB 12 l.202-208)', () =
    * s'accorderaient : ce test tiendrait alors sans rien tenir.
    */
   it('cas DISCRIMINANTS : 96-00 rate même à cible 99, et le DR se compte par dizaines', () => {
-    const cible99 = { label: 'Initiative', target: 99 };
+    const cible99 = { label: 'Initiative', teste: { characteristic: 'initiative' as const }, target: 99 };
     const lu = secondReadOf(cible99, { roll: 97, target: 40, sl: drFixe(-1), success: verdictFixe(false) })!;
     expect(lu.success, '97 ≤ 99 en arithmétique, mais 96-00 est un échec automatique').toBe(false);
     expect(lu, "l'issue vient du juge du moteur, pas d'une comparaison recopiée")
       .toMatchObject({ success: verdictFixe(evaluateCombinedTest(97, cibleDuTest(40), cibleDuTest(99)).b.success), sl: drFixe(evaluateCombinedTest(97, cibleDuTest(40), cibleDuTest(99)).b.sl) });
     // Dé de 5 au-dessus de la cible : échec, mais 0 DR (même dizaine) — une lecture « sl = 0 ⇒ réussi »
     // ou « échec ⇒ sl < 0 » se briserait ici.
-    const proche = secondReadOf({ label: 'Initiative', target: 40 }, { roll: 45, target: 70, sl: drFixe(2), success: verdictFixe(true) })!;
+    const proche = secondReadOf({ label: 'Initiative', teste: { characteristic: 'initiative' }, target: 40 }, { roll: 45, target: 70, sl: drFixe(2), success: verdictFixe(true) })!;
     const ref = evaluateCombinedTest(45, cibleDuTest(70), cibleDuTest(40)).b;
     expect([proche.success, proche.sl]).toEqual([ref.success, ref.sl]);
     expect([proche.success, proche.sl]).toEqual([false, 0]);
@@ -140,7 +140,7 @@ describe('Seconde lecture d’un jet — Test COMBINÉ (LDB 12 l.202-208)', () =
 
   it('sans déclaration ou sans jet : rien (une ligne ordinaire n’a qu’une lecture)', () => {
     expect(secondReadOf(undefined, { roll: 10, target: 50, sl: drFixe(4), success: verdictFixe(true) })).toBeUndefined();
-    expect(secondReadOf({ label: 'Initiative', target: 40 }, null)).toBeUndefined();
+    expect(secondReadOf({ label: 'Initiative', teste: { characteristic: 'initiative' }, target: 40 }, null)).toBeUndefined();
   });
 
   it('la PORTE transmet la déclaration jusqu’à l’étape : la fenêtre annonce ses DEUX cibles', () => {
@@ -148,9 +148,9 @@ describe('Seconde lecture d’un jet — Test COMBINÉ (LDB 12 l.202-208)', () =
     const st = monoStep({
       id: 'm', kind: cleDeFixture('mesure-quantite'), label: fixtureText('Test combiné'), actor: h,
       difficulty: 'intermediaire', ligne: { test: { skill: { id: 'pari' } } },
-      second: { label: 'Initiative', target: 40, base: 40, difficulty: 'intermediaire' },
+      second: { label: 'Initiative', teste: { characteristic: 'initiative' }, target: 40, base: 40, difficulty: 'intermediaire' },
       stake: combatStakeRef('taverne-partie', { values: { jeu: 'x', adversaire: 'y', mise: 'aucune' } }),
     })! as CascadeStep;
-    expect(st.second).toEqual({ label: 'Initiative', target: 40, base: 40, difficulty: 'intermediaire' });
+    expect(st.second).toEqual({ label: 'Initiative', teste: { characteristic: 'initiative' }, target: 40, base: 40, difficulty: 'intermediaire' });
   });
 });

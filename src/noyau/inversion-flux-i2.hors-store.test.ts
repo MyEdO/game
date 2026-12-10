@@ -82,7 +82,7 @@ describe('Test étendu : le Round s’inverse sur la Compétence du Test', () =>
   });
 });
 
-describe('Activité : Talents partout, jetons d’aventure sur les seules Scènes de bataille', () => {
+describe('Activité d’interlude : Talents, jamais un jeton d’aventure', () => {
   const activite = (skillId: string, over: Partial<PendingActivity> = {}): PendingActivity => ({
     heroId: 'H', kind: 'catalog', label: 'A', skillLabel: 'A', skillValue: 55, difficulty: 'intermediaire', ligne: {} as never,
     roll: 64, target: 55, sl: drFixe(-1), success: verdictFixe(false), teste: { skill: { id: skillId } }, ...over,
@@ -104,20 +104,10 @@ describe('Activité : Talents partout, jetons d’aventure sur les seules Scène
     expect(FLOWS.activite.reverseAvailable(banc.getState)).toBe(false);
   });
 
-  it('jeton d’Entraînement (Corps à corps) : non offert entre deux aventures, offert sur une Scène de bataille', () => {
+  it('jeton d’Entraînement (Corps à corps) : non offert entre deux aventures', () => {
     const banc = ouvrirLeBanc();
     const h = jeton(heros('H'), { skill: { id: 'corps-a-corps' } });
     banc.setState({ party: [h], pendingActivity: activite('corps-a-corps') });
-    expect(FLOWS.activite.reverseAvailable(banc.getState)).toBe(false);
-    banc.setState({ pendingActivity: activite('corps-a-corps', { battle: 'round' }) });
-    expect(FLOWS.activite.reversePreview(banc.getState)).toEqual(INVERSE);
-    banc.getState().jetInverser('activite');
-    expect(jetons(lu(banc, 'H'))).toEqual([]);
-  });
-
-  it('Test combiné : rien à inverser', () => {
-    const banc = ouvrirLeBanc();
-    banc.setState({ party: [heros('H', talent('studieux'))], pendingActivity: activite('recherche', { ligne2: { base: 50, mods: [], target: 50, difficulty: 'intermediaire' }, skill2: 'B', skillValue2: 50 }) });
     expect(FLOWS.activite.reverseAvailable(banc.getState)).toBe(false);
   });
 });

@@ -419,11 +419,12 @@ export const SURFACES_HORS_PENDING = [
   { key: 'repli', tientLaMain: (s) => defaiteDuCombat(s) && !!s.massBattle?.combatScene, sortie: 'monde', drive: 'sortie' },
   { key: 'defaite', tientLaMain: (s) => defaiteDuCombat(s) && !s.massBattle?.combatScene, sortie: 'monde', drive: 'sortie' },
   // La bataille de masse tient la main sur son écran ; elle est ouverte aussi pendant sa préparation, que joue l'interlude
-  // (ADE II 08 l.65), et ne s'y termine pas.
+  // (ADE II 08 l.65), et ne s'y termine pas, ni sur une étape en cours, dont l'applier lit la bataille.
   {
     key: 'batailleDeMasse', tientLaMain: (s) => !!s.massBattle && s.screen === 'massBattle',
     ouverte: (s) => !!s.massBattle && (s.screen === 'massBattle' || s.massBattle.phase === 'prep'),
-    validation: 'monde', sortie: 'monde', sortieFermee: (s) => (s.screen === 'massBattle' ? null : 'preparationDeBataille'),
+    validation: 'monde', sortie: 'monde',
+    sortieFermee: (s) => (s.pendingCascade ? 'etapesDues' : s.screen === 'massBattle' ? null : 'preparationDeBataille'),
   },
   // La création en cours (#6048) : elle ne tient pas la main ; le siège de son porteur y joue, l'engage ou l'abandonne. Elle
   // CÈDE à une cascade en cours (`!s.pendingCascade`, patron de l'infirmerie) : ses tirages y sont des étapes.

@@ -108,13 +108,10 @@ const FENETRES_A_JET: Partial<Record<ModalKey, Fixture>> = {
   activite: {
     patch: {
       pendingActivity: {
-        heroId: H.id, kind: 'catalog', label: 'Tenez', skillLabel: 'Commandement', teste: { skill: { id: 'commandement' } }, skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, roll: 30, target: 40, sl: drFixe(1), success: verdictFixe(true),
-        enemyValue: 45, enemyRoll: 60, enemySL: -2,
+        heroId: H.id, kind: 'catalog', label: 'Revenus', skillLabel: 'Commandement', teste: { skill: { id: 'commandement' } }, skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, roll: 30, target: 40, sl: drFixe(1), success: verdictFixe(true),
       },
-      massBattle: { ennemi: { label: 'Orques', combatant: { id: 'army-Orques' } } } as NonNullable<Jeu['massBattle']>,
     },
     flux: ['activite'],
-    oppose: true,
   },
   etalLot: { patch: { pendingEtalLot: { label: 'Étal', cible: 'land', participants: [{ id: 'q', label: 'Quantité', min: 1, max: 6, value: 4, interactive: true, result: null }] } } as Partial<Jeu>, flux: ['etalLot'] },
   corruption: { patch: { pendingCorruption: { heroId: H.id, test: { ...TEST, skill: { id: 'calme' } }, roll: 30, target: 40, sl: drFixe(1), success: verdictFixe(true) } }, flux: ['corruption'] },

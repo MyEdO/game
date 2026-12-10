@@ -95,7 +95,7 @@ export interface ChargeDeDeplacement { id: string; path: Case[]; allure?: Action
  *  `relance` : un nouveau jet du même Test (Chance, Pacte) ; `forcee` : une réussite achetée (Résilience, Résistance). */
 export interface TestJete {
   porteur: string | null;
-  reference: ReferenceDeJet | { genre: 'puissance' };
+  reference: ReferenceDeJet;
   issue: { roll: number; cible: number | null; dr: number | null; reussi: boolean };
   relance?: true;
   forcee?: true;

@@ -86,7 +86,8 @@ import { recapDe, type RecapLine } from './recapLine';
 import { porteurParId } from './monde/combatants';
 import { pnjDeSceneHorsRencontre } from './monde/sceneNpc';
 import {
-  jeterLeTest,
+  jeterLeDe,
+  jeterLeCombine,
   bumpSL,
   cibleBrute,
   cibleDe,
@@ -102,6 +103,8 @@ import {
   hydrateTR,
   refusSansJet,
   cibleMesuree,
+  type CibleMesuree,
+  type EchecSansJet,
   type JetDeTest,
   type TestResult,
 } from '../engine/tests';
@@ -615,6 +618,14 @@ export function secondReadOf(second: CascadeSecondRead | undefined, result: Casc
   };
 }
 
+/** L'issue ENTIÈRE du jet d'une étape ou d'une rangée `p` : un Test combiné (`second`) n'est réussi que si ses deux
+ *  lectures le sont, au DR de la plus faible. LDB 12 l.206 */
+export function issueEntiere<P extends { second?: CascadeSecondRead; result?: CascadeRoll | EchecSansJet | null }>(p: P): P['result'] {
+  const r = p.result;
+  const b = estJete(r) ? secondReadOf(p.second, r) : undefined;
+  return (b && estJete(r) ? { ...r, success: r.success && b.success, sl: Math.min(r.sl, b.sl) } : r) as P['result'];
+}
+
 /**
  * ISSUE d'un jet de cascade OPPOSÉ à un jet d'adversaire FIGÉ — SOURCE UNIQUE (étape MONO du flux
  * `cascade`, rangée d'une étape BATCH) : `resolveOpposed` est le SEUL juge (LDB 12 l.160) et
@@ -671,6 +682,19 @@ export function jetDeLaRangee(p: BatchParticipant): JetDeTest {
   return { porteur: p.id === WORLD_STEP_OWNER ? null : p.id, teste: p.teste };
 }
 
+/** Le dé `roll` jeté pour `jet`, celui d'une étape ou d'une rangée `p` : un Test combiné (`second`) jette sa seconde
+ *  lecture sur le même dé (`jeterLeCombine`), chacune observée. `sl` : la réussite forcée à ce DR (Résilience,
+ *  Résistance ; `forcedTR`), que la seconde lecture suit à son propre DR. Rend la première lecture. LDB 12 l.206 ;
+ *  LDB 17 l.68 */
+export function jeterLEtape(jet: JetDeTest, p: CibleMesuree & { second?: CascadeSecondRead }, roll: number, sl?: number): TestResult {
+  const cible = cibleDe(p);
+  const second = p.second && { jet: { porteur: jet.porteur, teste: p.second.teste }, cible: cibleDe(p.second) };
+  if (sl == null) return second ? jeterLeCombine(jet, second.jet, roll, cible, second.cible).a : jeterLeDe(jet, roll, cible);
+  const a = forcedTR(jet, roll, cible, sl);
+  if (second) forcedTR(second.jet, roll, second.cible, evaluateTest(roll, second.cible).sl);
+  return a;
+}
+
 /**
  * LE ROULAGE d'un dé d'étape — UN d100 dans les deux modes (parité de flux RNG garantie), puis
  * `lireDeEtape`. En mode `'test'` la cible passe par `rollTest` (qui l'écrête aux bornes de
@@ -683,7 +707,7 @@ export function modificateurDeDRDeCascade(porteur: { meta?: CascadeStepMeta }): 
 
 export function roulerDeEtape(st: CascadeRollStep, rng: RNG): CascadeRoll {
   if (st.evaluation === 'seuil') return lireDeEtape(d100(rng), st.target, st.evaluation);
-  const t = bumpSL(jeterLeTest(jetDeLEtape(st), cibleDe(st), rng), modificateurDeDRDeCascade(st));
+  const t = bumpSL(jeterLEtape(jetDeLEtape(st), st, d100(rng)), modificateurDeDRDeCascade(st));
   return { ...cibleMesuree(t), roll: t.roll, target: st.target, sl: t.sl, success: t.success };
 }
 
@@ -695,7 +719,7 @@ export function roulerDeEtape(st: CascadeRollStep, rng: RNG): CascadeRoll {
  *  et son issue vient d'`opposedCascadeRoll`, pas de `roll ≤ cible`. UNE opposition figée vaut pour
  *  TOUTES les rangées de l'étape (LDB 13 l.67) — c'est le producteur qui l'a jetée, une seule fois. */
 export function rollBatchParticipant(p: BatchParticipant, rng: RNG, opposed?: OpposedRowFreeze): CascadeRoll {
-  return evaluerRangeeBatch(p, jeterLeTest(jetDeLaRangee(p), cibleDe(p), rng), opposed);
+  return evaluerRangeeBatch(p, jeterLEtape(jetDeLaRangee(p), p, d100(rng)), opposed);
 }
 
 /** ÉVALUATION d'une rangée batch pour un Test naturel `t` (dé contre sa cible) — SOURCE UNIQUE du jet,
@@ -708,11 +732,10 @@ export function evaluerRangeeBatch(p: BatchParticipant, t: TestResult, opposed?:
 }
 
 /** Résilience « Je ne faillirai pas ! » (LDB 17 l.68) pour UN participant batch : DR MAXIMAL policy-aware
- *  sur sa cible (réussite forcée). PUR, générique. */
+ *  sur sa cible, la plus basse des deux d'un Test combiné (LDB 12 l.206) (réussite forcée). PUR, générique. */
 export function forceBatchParticipant(p: BatchParticipant): CascadeRoll {
-  const die = bestForcedRoll(p.target);
-  const cible = cibleDe(p);
-  const t = bumpSL(forcedTR(jetDeLaRangee(p), die, cible, evaluateTest(die, cible).sl + (p.bonusSlOnSuccess ?? 0)), modificateurDeDRDeCascade(p));
+  const die = bestForcedRoll(Math.min(p.target, p.second?.target ?? p.target));
+  const t = bumpSL(jeterLEtape(jetDeLaRangee(p), p, die, evaluateTest(die, cibleDe(p)).sl + (p.bonusSlOnSuccess ?? 0)), modificateurDeDRDeCascade(p));
   return { roll: die, target: p.target, sl: t.sl, success: t.success };
 }
 

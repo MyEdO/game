@@ -36,10 +36,10 @@ describe('la bataille de masse par le pont', () => {
     expect(sigmund(suite), 'Le Soldat posté à la Motivation').toMatchObject({ libelle: 'Soldat', presse: true });
 
     suite = jouer(parId(corps(suite)['scene/motivation'] as Entite).engager as Bouton);
-    expect(suite.vue.disposition, 'le jet de la Scène tient la main').toBe('activite');
+    expect(suite.vue.projection.fenetre?.cle, 'le jet de la Scène tient la main').toBe('cascade');
     expect(suite.vue.zones['fenetre.corps'].some((e) => e.id.startsWith('scene/')), 'la bataille ne se montre pas sous le jet').toBe(false);
     suite = jouer(focus(suite));
-    suite = jouer(suite.vue.zones['fenetre.gestes'].find((b): b is Bouton => b.type === 'bouton' && b.libelle === 'Appliquer')!);
+    suite = jouer(suite.vue.zones['fenetre.gestes'].find((b): b is Bouton => b.type === 'bouton' && b.libelle === 'Continuer')!);
     c = corps(suite);
     expect((parId(c['scene/motivation'] as Entite).engager as Bouton).refus, 'la Scène résolue se ferme').toBe('Cette Scène est déjà résolue.');
 
