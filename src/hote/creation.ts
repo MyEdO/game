@@ -24,7 +24,7 @@ import {
 } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
 import { listeEt, t, type MsgKey } from '../i18n';
-import { jsonCanonique } from '../lib/jsonCanonique.mjs';
+import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import {
   ligne,
   resume,
@@ -279,10 +279,10 @@ export function zonesDeLaCreation(etat: Parameters<typeof refusDEngagement>[0] &
   };
 }
 
-/** Le bouton des zones `z` qui joue le geste de la création `creation`, égal en profondeur (`jsonCanonique`) ;
+/** Le bouton des zones `z` qui joue le geste de la création `creation`, égal en profondeur (`memeJsonCanonique`) ;
  *  `undefined` quand l'écran n'en offre aucun. */
 export function boutonDeLaCreation(z: ZonesDeLaCreation, creation: unknown): (Bouton & { jeu: { creation: GesteDeLaCreation | null } }) | undefined {
-  const cle = jsonCanonique({ creation });
+  const joue = { creation };
   return [...z['groupe.gestes'], ...z['creation.gestes'], ...z['creation.corps'].flatMap((e) => (e.type === 'bouton' ? [e] : e.type === 'choix' || e.type === 'liste' ? e.valeurs : []))]
-    .find((b): b is Bouton & { jeu: { creation: GesteDeLaCreation | null } } => 'creation' in b.jeu && jsonCanonique(b.jeu) === cle);
+    .find((b): b is Bouton & { jeu: { creation: GesteDeLaCreation | null } } => 'creation' in b.jeu && memeJsonCanonique(b.jeu, joue));
 }

@@ -12,7 +12,7 @@ import {
 } from '../noyau/index';
 import { t } from '../i18n';
 import { coupeAuMot } from '../lib/coupeAuMot.mjs';
-import { jsonCanonique } from '../lib/jsonCanonique.mjs';
+import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { estObjet } from '../lib/objet.mjs';
 import { bouton, choix, elementsDesGestes, ligne, SANS_BORNE, type Bouton, type Choix, type Formulaire, type Jeu, type Ligne } from './elements';
 import { renduDe, type ArgumentDuGeste, type GesteDeLaFenetre } from './gestes';
@@ -81,20 +81,19 @@ const memeChemin = (a: unknown, b: unknown): boolean =>
 export function valeurDuFormulaire(elements: readonly unknown[], jeu: unknown): Extract<GesteDuFormulaire<unknown>, { geste: 'valeur' }> | undefined {
   if (!estObjet(jeu) || Object.keys(jeu).length !== 2 || jeu.type !== 'valeur' || !Array.isArray(jeu.args)) return undefined;
   const [porteur, chemin, ...valeur] = jeu.args as unknown[];
-  const pose = jsonCanonique([porteur, chemin]);
-  const joue = jsonCanonique(jeu);
+  const pose = [porteur, chemin];
   const els = elements as ElementDuFormulaire[];
-  const formulaire = els.find((f): f is Formulaire => f.type === 'formulaire' && f.verbe === 'valeur' && jsonCanonique(f.champs.slice(0, 2).map((c) => (c.type === 'fixe' ? c.valeur : undefined))) === pose);
+  const formulaire = els.find((f): f is Formulaire => f.type === 'formulaire' && f.verbe === 'valeur' && memeJsonCanonique(f.champs.slice(0, 2).map((c) => (c.type === 'fixe' ? c.valeur : undefined)), pose));
   const [, , neuve, cle] = formulaire?.champs ?? [];
   if (cle?.nom === CLE_AJOUTEE && neuve?.type === 'fixe') {
     const [posee, saisie] = valeur;
-    return valeur.length === 2 && jsonCanonique(posee) === jsonCanonique(neuve.valeur) && typeof saisie === 'string' && Array.isArray(chemin)
+    return valeur.length === 2 && memeJsonCanonique(posee, neuve.valeur) && typeof saisie === 'string' && Array.isArray(chemin)
       ? { geste: 'valeur', porteur, chemin: [...(chemin as Segment[]), saisie], valeur: posee } : undefined;
   }
   const offert = formulaire !== undefined
     || els.some((e) => (e.type === 'choix' || e.type === 'liste') && e.valeurs.some((b) => {
       const args = (b.jeu as { args?: unknown }).args;
-      return Array.isArray(args) && memeChemin(args[1], chemin) && jsonCanonique(b.jeu) === joue;
+      return Array.isArray(args) && memeChemin(args[1], chemin) && memeJsonCanonique(b.jeu, jeu);
     }));
   return offert && valeur.length <= 1 ? { geste: 'valeur', porteur, chemin: chemin as Segment[], ...(valeur.length ? { valeur: valeur[0] } : {}) } : undefined;
 }
