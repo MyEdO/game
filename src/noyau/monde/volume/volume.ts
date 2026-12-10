@@ -36,7 +36,7 @@ import type { Dir4, Dir8 } from '../../../geometry/dir8';
 import { ancreDuDecor } from '../footprint';
 import { piedDuDecor } from '../poseDuDecor';
 import { hash32, hash32AuMillieme } from '../../../lib/hash';
-import { jsonCanonique } from '../../../lib/jsonCanonique.mjs';
+import { jsonCanonique, memeJsonCanonique } from '../../../lib/jsonCanonique.mjs';
 import { enBase64 } from '../../../lib/base64';
 import { couleurDeMatiere, nomDeMatiere, recetteDeMatiere, tintVarFactor } from './matieres';
 import { faceDepthM } from './profondeur';
@@ -484,9 +484,6 @@ const decorPose = ({ pose, cell }: PoseAuVolume, mpt: number, cat: Catalogue): D
   return { pose, cell, faces: facesDuDecor(prop, ancrage, mpt, cat)! };
 };
 
-/** `a` et `b` sont-ils le même objet, sinon du même contenu (`jsonCanonique`) ? */
-const memeObjet = (a: unknown, b: unknown): boolean => a === b || jsonCanonique(a) === jsonCanonique(b);
-
 const memeCase = (a: Case, b: Case): boolean => a.x === b.x && a.y === b.y && a.z === b.z;
 
 /** La reprise de `avant` vaut-elle pour `scene` : mêmes dimensions, échelle, matières de relief et suite des couches ? */
@@ -494,7 +491,7 @@ function memeCadre(avant: EtatDuVolume, scene: Readonly<SceneDuVolume>): boolean
   const a = avant.scene;
   return a.dimensions.w === scene.dimensions.w && a.dimensions.h === scene.dimensions.h
     && sceneMetresPerTile(a) === sceneMetresPerTile(scene)
-    && memeObjet(a.reliefDefaults, scene.reliefDefaults)
+    && memeJsonCanonique(a.reliefDefaults, scene.reliefDefaults)
     && a.layers.length === scene.layers.length && a.layers.every((l, i) => l.z === scene.layers[i].z);
 }
 
@@ -525,7 +522,7 @@ function solARefaire(avant: EtatDuVolume, scene: Readonly<SceneDuVolume>, montan
     const [avantA, apresA] = [parArete(a.walls ?? []), parArete(scene.walls ?? [])];
     for (const cle of new Set([...avantA.keys(), ...apresA.keys()])) {
       const [sa, sb] = [avantA.get(cle) ?? [], apresA.get(cle) ?? []];
-      if (sa.length === sb.length && sa.every((s, i) => memeObjet(s, sb[i]))) continue;
+      if (sa.length === sb.length && sa.every((s, i) => memeJsonCanonique(s, sb[i]))) continue;
       for (const seg of [...sa, ...sb]) {
         touchees.push([seg.x, seg.y]);
         const voisine = NEIGHBOURS[seg.side as CellSide];
@@ -541,7 +538,7 @@ function solARefaire(avant: EtatDuVolume, scene: Readonly<SceneDuVolume>, montan
   for (const [z, parCase] of montants) {
     const anciens = avant.montants.get(z)!;
     for (const cle of new Set([...anciens.keys(), ...parCase.keys()]))
-      if (jsonCanonique(anciens.get(cle) ?? []) !== jsonCanonique(parCase.get(cle) ?? [])) montantsChanges.add(`${cle},${z}`);
+      if (!memeJsonCanonique(anciens.get(cle) ?? [], parCase.get(cle) ?? [])) montantsChanges.add(`${cle},${z}`);
   }
   return (x, y, z) => marquees[y * w + x] === 1 || montantsChanges.has(spaceCellKey(x, y, z));
 }

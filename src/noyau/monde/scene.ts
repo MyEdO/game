@@ -437,7 +437,7 @@ export const CHAMPS_DES_TOITS = ['architecture', 'dimensions', 'effectZones', 'l
  *  dont les foyers montent leur souche. Le type de leur vue (`SceneDuBati`) et les dépendances du mémo des nappes du
  *  monde qui les portent (`toitsDuMonde`) en sont tirés. */
 export const CHAMPS_DU_BATI = [...CHAMPS_DES_TOITS, 'entities'] as const satisfies readonly (keyof Scene)[];
-export const CHAMPS_DES_COURONNES = ['architecture', 'dimensions', 'entities', 'flags', 'layers', 'metresPerTile', 'walls'] as const satisfies readonly (keyof Scene)[];
+export const CHAMPS_DES_COURONNES = ['architecture', 'dimensions', 'effectZones', 'entities', 'flags', 'layers', 'metresPerTile', 'reliefDefaults', 'roofDefaults', 'walls', 'zoneJouable'] as const satisfies readonly (keyof Scene)[];
 
 /** La scène vue par son volume (`CHAMPS_DU_VOLUME`). */
 export type SceneDuVolume = Pick<Scene, (typeof CHAMPS_DU_VOLUME)[number]>;
@@ -940,20 +940,24 @@ export function wallIsOpen(scene: Pick<Scene, 'flags'>, seg: WallSeg): boolean {
   return (porteEnJeu(scene, seg) && doorIsOpen(scene, seg)) || (!!seg.structure && structureIsDown(scene, seg));
 }
 
+/** Le segment `seg` porte-t-il une échelle (`climb`, LDB 15 l.55) ? */
+export const estUneEchelle = (seg: WallSeg): boolean => seg.climb?.kind === 'ladder';
+
 /** Une arête coupe-t-elle la LIGNE DE VUE ? Frère de `wallIsOpen`, et SEUL prédicat d'opacité d'arête :
  *  une arête OUVERTE (porte ouverte, structure abattue) laisse voir, et parmi celles qui TIENNENT, seules
- *  les Structures déclarées `occulte: false` (herse à barreaux, clôture d'enclos) et la croisée sans
- *  `shuttered` (arbitrage #1712, 2026-09-08) laissent voir.
+ *  les Structures déclarées `occulte: false` (herse à barreaux, clôture d'enclos), la croisée sans
+ *  `shuttered` (arbitrage #1712, 2026-09-08) et l'arête qui ne porte qu'une échelle (`estUneEchelle`), sans porte, croisée ni Structure, à ciel ouvert sur ses cases (`casesDeFace`, `plafondDe`)
+ *  — sous un plancher, l'échelle de trappe reste un mur (#4106), et la paroi (`climb.kind` `surface`) en est un —, dont la falaise se voit par le relief (`lineOfSight.ts`, `footprint.ts` ; #6523), laissent voir.
  *  L’opacité n’est PAS la franchissabilité : une arête non occultante reste infranchissable
  *  (`wallBetween` ne lit jamais ce prédicat — on voit à travers une herse, on ne la traverse pas). */
-export function areteOcculte(scene: Pick<Scene, 'flags'>, seg: WallSeg, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return !wallIsOpen(scene, seg) && !croiseeOuverte(seg) && entreeDe('structures', seg.structure, cat)?.occulte !== false;
+export function areteOcculte(scene: Pick<Scene, 'flags'> & SceneDuVolume, seg: WallSeg, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return !wallIsOpen(scene, seg) && !croiseeOuverte(seg) && !(estUneEchelle(seg) && !porteAuteur(seg) && !seg.window && !seg.structure && casesDeFace(seg, 'les-deux').every((c) => plafondDe(scene, { ...c, z: seg.z ?? 0 }, cat) === Infinity)) && entreeDe('structures', seg.structure, cat)?.occulte !== false;
 }
 
 /** Une arête sépare-t-elle deux combattants pour le CORPS À CORPS ? Celle qui coupe la vue (`areteOcculte`), ou celle
  *  qui tient et dont la Structure déclare `arreteLeCoup` : on la regarde à travers sans frapper par-dessus.
  *  LDB 13 l.114 ; #4105. */
-export function areteSepareLeCoup(scene: Pick<Scene, 'flags'>, seg: WallSeg, cat: Catalogue = catalogueDuProcessus()): boolean {
+export function areteSepareLeCoup(scene: Pick<Scene, 'flags'> & SceneDuVolume, seg: WallSeg, cat: Catalogue = catalogueDuProcessus()): boolean {
   return areteOcculte(scene, seg, cat) || (!wallIsOpen(scene, seg) && entreeDe('structures', seg.structure, cat)?.arreteLeCoup === true);
 }
 
