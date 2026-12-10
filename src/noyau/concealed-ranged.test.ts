@@ -13,7 +13,7 @@ import { catalogueSousLesTempsDeTest, voyageSous } from './meteoDuLieu.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
 /**
- * L'environnement d'attaque sous la météo du lieu (`meteoDuLieu`) : l'obscurité (LDB 14 l.75), le temps
+ * L'environnement d'attaque sous la météo du lieu (`meteoDuLieu`) : la pénombre (LDB 14 l.75), le temps
  * (EDOC 08 l.76, l.82, l.127 ; LDB 14 l.76) et la visibilité (MDG 13 l.234-243), sommés sous le plafond (LDB 14 l.95).
  */
 const bow = { name: 'Arc', type: 'distance' } as unknown as Weapon;
@@ -26,7 +26,7 @@ const scene = (over: Partial<Scene> = {}): Scene =>
   ({ id: 's', name: 's', dimensions: { w: 40, h: 40 }, ambiance: 'exterieur', metresPerTile: 2,
      layers: [{ z: 0, tiles: new Array(40 * 40).fill('herbe') }], entities: [], dialogues: [], triggers: [], encounters: [], ...over }) as unknown as Scene;
 const CAT = catalogueSousLesTempsDeTest();
-const OBSCURITE = ligneDeValeur('cible-dissimulee', 'obscurite', undefined, CAT)!.value;
+const PENOMBRE = ligneDeValeur('cible-dissimulee', 'penombre', undefined, CAT)!.value;
 const MIDI = 12 * 60;
 const MINUIT = 23 * 60;
 
@@ -40,9 +40,9 @@ const envDe = (o: { scene: Scene; gameTime?: number; travelPlan?: unknown; weapo
 };
 const negatives = (env: LigneDeModificateur[]) => env.filter((m) => montantDe(m) < 0).map((m) => [m.ref, montantDe(m)]);
 
-describe('Obscurité (LDB 14 l.75) : la cible du tir est dissimulée, −20', () => {
-  it('de nuit dehors, tireur sans vision nocturne → la ligne de la règle chiffrée', () => {
-    expect(negatives(envDe({ scene: scene(), gameTime: MINUIT }).env)).toEqual([[refDeRegle('cible-dissimulee'), OBSCURITE]]);
+describe('Pénombre (LDB 14 l.75) : la cible du tir est dissimulée, −20', () => {
+  it('de nuit dehors, sans lumière → la ligne de la pénombre', () => {
+    expect(negatives(envDe({ scene: scene(), gameTime: MINUIT }).env)).toEqual([[refDeRegle('cible-dissimulee'), PENOMBRE]]);
   });
   it('de jour → aucune', () => {
     expect(negatives(envDe({ scene: scene() }).env)).toEqual([]);
@@ -101,7 +101,7 @@ describe('Visibilité du lieu au tir : la seule pénalité graduée de MDG 13 l.
   });
   it('la nuit et la visibilité sont deux conditions qui se somment (LDB 14 l.95)', () => {
     const { env, get } = envDe({ scene: brouillard, gameTime: MINUIT, cibleX: 20 });
-    expect(negatives(env)).toEqual([[refDeRegle('cible-dissimulee'), OBSCURITE]]);
+    expect(negatives(env)).toEqual([[refDeRegle('cible-dissimulee'), PENOMBRE]]);
     expect(modificateursDeVisibiliteDuTir(get, 100).map((m) => m.dr)).toEqual([visibilityDRPenalty('brouillard', 100, CAT)]);
   });
 });

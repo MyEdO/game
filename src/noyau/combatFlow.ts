@@ -729,13 +729,14 @@ import { massBattleTrackHit } from './massBattleFlow';
 // Géométrie de combat (`combatGeometry`) et gestes de placement (`combatPlacement`) — usage interne.
 import {
   occupied, moveEnv, inRect,
-  cibleDansLeNoir, isFlankOrRear, smokeOf,
+  isFlankOrRear, smokeOf,
 } from './monde/combatGeometry';
 import { displaceSmaller, garderLesFichesDesPnj, removeEntities, applyZoneCrossings } from './combatPlacement';
 import { releaseSeat, releaseUnavailableSeats } from './monde/seating';
 import { resolveWeaponArea, areaTargets, blastRadiusTiles, type AreaTargets } from './combatArea';
 import { combatAdvanceBlocked } from './combatGate';
-import { perceivedTiles } from './visionState';
+import { perceivedTiles, sceneLightField, spectateurDe } from './visionState';
+import { eclairageDeLaCase } from './monde/vision';
 import { cadenceAutoCombat } from '../engine/cadence';
 
 
@@ -1365,10 +1366,16 @@ export function attackEnv(
   const canal = weapon.type === 'distance' ? 'distance' : 'melee';
   const env: LigneDeModificateur[] = [];
   const poser = (l: LigneDeModificateur | null) => { if (l) env.push(l); };
-  // Cible dans l'obscurité, chaque rangée sur son canal : LDB 14 l.75, l.79 ; CRB 024 l.31.
-  const noir = cibleDansLeNoir(scene, s.gameTime, attacker)
-    ? [ligneDeRegle('cible-dissimulee', 'obscurite', { canal }, cat), ligneDeRegle('cible-dissimulee', 'combat-rapproche-dans-le-noir', { canal }, cat)]
-    : [];
+  // L'éclairage de la case de la cible pour l'attaquant, chaque rangée de son état sur son canal : LDB 14 l.75, l.79,
+  // l.85 ; CRB 024 l.31 ; CRB 036 l.160. Hors bataille, la cible se tient à la case du groupe et l'assaillant à son contact.
+  const caseCible = target.pos ?? s.partyPos;
+  const regard = spectateurDe(scene, s.gameTime, [attacker], attacker.pos ?? caseCible, cat);
+  const obscurite = ({
+    plein: [],
+    penombre: ['penombre'],
+    noir: ['noir', 'combat-rapproche-dans-le-noir', 'obscurite'],
+  } as const)[eclairageDeLaCase(caseCible, sceneLightField({ ...s, battle: enBataille ?? null }, undefined, cat, regard.extensionTiles).light, regard, cat)]
+    .map((cle) => ligneDeRegle('cible-dissimulee', cle, { canal }, cat));
   // Empoignade (LDB 14 l.169) : un attaquant NON partie à l'Empoignade, mêlée comme tir.
   poser(grappleEnvMod(attacker, target, enBataille?.combatants ?? [], cat));
   // Couvert de la cible (LDB 14 l.72, l.81, l.86 ; CRB 036 l.159) sur le canal de sa rangée.
@@ -1410,7 +1417,7 @@ export function attackEnv(
     const coque = servi?.hull ?? (bord === undefined || bord === target.id ? undefined : inBattleId(battle, bord));
     const cover = couvertDuTir(scene, los.cover, corpsA!, corpsC!, cat);
     couvrir(coque ? couvertLePlusProtecteur(cover, couvertDuPoste(coque, servi?.poste, cat)) : cover);
-    noir.forEach(poser); // sommée sous le plafond de `combineMods` (LDB 14 l.95)
+    obscurite.forEach(poser); // sommée sous le plafond de `combineMods` (LDB 14 l.95)
     // Tir en bougeant (LDB 14 l.70) : si l'on bouge ET tire au même Round. Le Mouvement étant
     // DÉCOMPOSABLE (on peut bouger APRÈS le tir), un HÉROS qui garde sa mobilité encaisse la pénalité par défaut ;
     // il ne l'évite qu'en décidant de tirer IMMOBILE (tirImmobile → consomme son Mouvement, cf. jetValider('attaque'))
@@ -1432,7 +1439,7 @@ export function attackEnv(
     return { env, blocked: false, inMelee, crowd, cm };
   }
   if (temps) poser(weatherAttackLine(temps, canal, cat)); // LDB 14 l.76
-  noir.forEach(poser);
+  obscurite.forEach(poser);
   // Le coup par-dessus une arête : arbitrages #4105 du 2026-11-13 et #4291 du 2026-11-15 ; croisée, règle `combat-croisee-melee-difficulte`.
   if (corpsA && corpsC) {
     const croisee = couvertDepuisDifficulte(regle('combat-croisee-melee-difficulte', cat));

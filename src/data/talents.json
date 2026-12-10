@@ -6222,12 +6222,46 @@
         }
       ]
     },
+    "passive": [
+      {
+        "op": "visionNocturne",
+        "porteeM": 20,
+        "extensionM": 20
+      }
+    ],
     "desc": "Vous pouvez voir parfaitement dans les ténèbres naturelles. En présumant que vous possédez au moins une faible source de lumière (telle que la lumière des étoiles, le clair de lune, la bioluminescence), vous pouvez voir clairement jusqu'à 20 mètres par Niveau de Vision nocturne. De plus, vous pouvez étendre la distance d'illumination effective de toutes les sources de lumière de 20 mètres par niveau de Vision nocturne.",
     "specs": [],
     "source": {
       "book": "livre-de-base",
       "page": 147
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "night-vision",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "ff76f29971c99bb0"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 123,
+          "note": "CRB 021 l.432"
+        },
+        "max": 1
+      }
+    ]
   },
   {
     "id": "visions-sacrees",

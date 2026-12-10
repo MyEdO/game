@@ -64,7 +64,8 @@ const LIVRE: Required<TableDuCoeur> = {
   },
   'possession-pas-a-sa-taille': { 'possession-pas-a-sa-taille': { mod: -20, ref: 'ADE II 2 l.753' } },
   'cible-dissimulee': {
-    obscurite: { mod: -20, ref: 'LDB 14 l.75' },
+    penombre: { mod: -20, ref: 'LDB 14 l.75' },
+    noir: { mod: -30, ref: 'LDB 14 l.85' },
     'combat-rapproche-dans-le-noir': { mod: -20, ref: 'LDB 14 l.79' },
   },
   'climat-extreme': { 'climat-extreme': { mod: -20, ref: 'LDB 14 l.76' } },
@@ -112,7 +113,11 @@ const CRB: TableDuCoeur = {
   },
   'main-secondaire': { 'main-secondaire': { mod: -2, echelle: 'dr', ref: 'CRB 036 l.170' } },
   'cible-sous-couverture': { 'couvert-ou-a-terre': { mod: -1, echelle: 'dr', ref: 'CRB 036 l.159' } },
-  'cible-dissimulee': { obscurite: { mod: 0, echelle: 'source', sens: 'desavantage', ref: 'CRB 024 l.31' } },
+  'cible-dissimulee': {
+    penombre: { mod: -1, echelle: 'dr', ref: 'CRB 036 l.160' },
+    noir: { mod: -3, echelle: 'dr', ref: 'CRB 036 l.160' },
+    obscurite: { mod: 0, echelle: 'source', sens: 'desavantage', ref: 'CRB 024 l.31' },
+  },
   'tir-dans-un-combat-au-corps-a-corps': { 'tir-dans-la-melee': { mod: 0, echelle: 'source', sens: 'desavantage', ref: 'CRB 036 l.203' } },
   'tirer-dans-le-tas': { groupe: { mod: 0, echelle: 'source', sens: 'avantage', seuil: 6, ref: 'CRB 036 l.199' } },
   desengagement: { 'en-surnombre': { mod: 0, echelle: 'source', sens: 'desavantage', ref: 'CRB 035 l.49' } },

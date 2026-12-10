@@ -313,15 +313,26 @@ describe('les circonstances à source, au cœur 5e (CRB 024 l.31 ; CRB 035 l.49 
     expect(lue(CAT_5E)).toMatchObject({ sens: 'desavantage', cause: 'regles/tir-dans-un-combat-au-corps-a-corps/tir-dans-la-melee' });
   });
 
-  it('l’obscurité : une source de Désavantage au tir comme en mêlée au 5e ; au 4e, Difficile au tir et au combat rapproché (CRB 024 l.31 ; LDB 14 l.75, l.79)', () => {
+  it('le noir (ténèbres sans lumière) : au 5e, −3 DR au tir et une source de Désavantage au tir comme en mêlée ; au 4e, Très Difficile au tir, Difficile au combat rapproché (CRB 024 l.31 ; CRB 036 l.160 ; LDB 14 l.79, l.85)', () => {
     const [t, cTir, cMelee] = [mk('t', 5), mk('c', 25), mk('m', 6)];
-    const env = (cat: Catalogue, c: Combatant, w: Weapon) => attackEnv(etat(cat, [t, c], NUIT), t, c, w, { tirImmobile: true }).env;
+    const tenebres = scene({ ambientLight: 'tenebres' } as Partial<Scene>);
+    const env = (cat: Catalogue, c: Combatant, w: Weapon) => attackEnv(etat(cat, [t, c], 12 * 60, tenebres), t, c, w, { tirImmobile: true }).env;
     const obscurite = { label: 'Obscurité', famille: 'circonstance', ref: refDeRegle('cible-dissimulee'), sens: 'desavantage', cause: 'regles/cible-dissimulee/obscurite' };
-    expect(deLaRegle(env(CAT_5E, cTir, ARC), 'cible-dissimulee')).toEqual([obscurite]);
+    const noir5e = { label: 'Noir complet', famille: 'circonstance', ref: refDeRegle('cible-dissimulee'), dr: -3 };
+    expect(deLaRegle(env(CAT_5E, cTir, ARC), 'cible-dissimulee')).toEqual([noir5e, obscurite]);
     expect(deLaRegle(env(CAT_5E, cMelee, EPEE), 'cible-dissimulee')).toEqual([obscurite]);
-    expect(deLaRegle(env(CAT_4E, cTir, ARC), 'cible-dissimulee').map((l) => [l.label, 'value' in l && l.value])).toEqual([['Obscurité', -20]]);
+    expect(deLaRegle(env(CAT_4E, cTir, ARC), 'cible-dissimulee').map((l) => [l.label, 'value' in l && l.value])).toEqual([['Tirer dans l’obscurité', -30]]);
     expect(deLaRegle(env(CAT_4E, cMelee, EPEE), 'cible-dissimulee').map((l) => [l.label, 'value' in l && l.value])).toEqual([['Combat rapproché dans le noir', -20]]);
     expect(deLaRegle(attackEnv(etat(CAT_4E, [t, cMelee]), t, cMelee, EPEE).env, 'cible-dissimulee'), 'de jour').toEqual([]);
+  });
+
+  it('la nuit sans lumière est une pénombre : au 5e, −1 DR au tir sans Désavantage ; au 4e, Difficile au tir et rien en mêlée (CRB 036 l.160 ; LDB 14 l.75)', () => {
+    const [t, cTir, cMelee] = [mk('t', 5), mk('c', 25), mk('m', 6)];
+    const env = (cat: Catalogue, c: Combatant, w: Weapon) => attackEnv(etat(cat, [t, c], NUIT), t, c, w, { tirImmobile: true }).env;
+    expect(deLaRegle(env(CAT_5E, cTir, ARC), 'cible-dissimulee')).toEqual([{ label: 'Faible lumière', famille: 'circonstance', ref: refDeRegle('cible-dissimulee'), dr: -1 }]);
+    expect(deLaRegle(env(CAT_5E, cMelee, EPEE), 'cible-dissimulee')).toEqual([]);
+    expect(deLaRegle(env(CAT_4E, cTir, ARC), 'cible-dissimulee').map((l) => [l.label, 'value' in l && l.value])).toEqual([['Cible dissimulée par l’obscurité', -20]]);
+    expect(deLaRegle(env(CAT_4E, cMelee, EPEE), 'cible-dissimulee')).toEqual([]);
   });
 
   it('la source de l’obscurité fait le jet : 19 devient 91, et l’Advantage du groupe l’annule (CRB 024 l.50-54 ; CRB 036 l.199)', () => {
@@ -329,9 +340,10 @@ describe('les circonstances à source, au cœur 5e (CRB 024 l.31 ; CRB 035 l.49 
     const t = mk('t', 5, { kind: 'heros', weapons: [ARC] });
     const c = mk('c', 15);
     const autour = [[14, 5], [16, 5], [15, 4], [15, 6], [14, 4]].map(([x, y], i) => mk(`g${i}`, x, { pos: { x, y } }));
-    const sombre = tirer(etat(CAT_5E, [t, c], NUIT), t, c, 19).res.attackerDetail!;
+    const tenebres = scene({ ambientLight: 'tenebres' } as Partial<Scene>);
+    const sombre = tirer(etat(CAT_5E, [t, c], NUIT, tenebres), t, c, 19).res.attackerDetail!;
     expect([sombre.deNaturel, sombre.roll, sombre.success, sombre.sources?.map((s) => s.cause)]).toEqual([19, 91, false, ['regles/cible-dissimulee/obscurite']]);
-    const groupe = tirer(etat(CAT_5E, [t, c, ...autour], NUIT), t, c, 19, true);
+    const groupe = tirer(etat(CAT_5E, [t, c, ...autour], NUIT, tenebres), t, c, 19, true);
     expect([groupe.res.hit, groupe.res.attackerRoll, !!groupe.victim], 'une source pour une : 19 touche, au hasard dans le groupe').toEqual([true, 19, true]);
     expect(groupe.res.attackerDetail?.sources?.map((s) => s.cause).sort(), 'le détail de la touche déviée garde ses sources')
       .toEqual(['regles/cible-dissimulee/obscurite', 'regles/tirer-dans-le-tas/groupe']);

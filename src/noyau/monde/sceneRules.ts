@@ -1,5 +1,5 @@
 /**
- * Obscurité de la SCÈNE (LDB 14 l.75) et empreinte des décors. Vit au noyau (lit la Scène).
+ * Nuit de la SCÈNE sans niveau de lumière posé, et empreinte des décors. Vit au noyau (lit la Scène).
  */
 import type { Scene, SceneDuVolume, SceneEntity } from './scene';
 import { isIndoor } from './scene';
@@ -11,8 +11,9 @@ import { entiteFootTiles, estCoqueTerrestrePosee } from './footprint';
 import { memoByRefDeps } from './sceneMemo';
 import { actionsAuthorees } from './usable';
 
-/** Obscurité de la scène (combat + rendu) : extérieur de nuit uniquement (l'intérieur reste éclairé).
- *  Source de l'obscurité = l'HORLOGE (`gameTime`), plus l'ambiance authored (#T1c). Unique dérivation partagée. */
+/** La scène sans niveau de lumière posé est-elle de nuit : extérieur dans la fenêtre de nuit de l'HORLOGE (`gameTime`),
+ *  l'intérieur restant éclairé (#T1c). Lue par le niveau de lumière de la scène (`levelOf`, `vision.ts`), dont l'éclairage
+ *  de la case (`eclairageDeLaCase`) dérive la pénombre et le noir. */
 export function sceneIsDark(scene: Pick<Scene, 'ambiance'>, gameTime: number): boolean {
   return !isIndoor(scene) && isNight(gameTime);
 }

@@ -1149,8 +1149,7 @@
       "page": 340
     },
     "capabilities": {
-      "seesInDark": true,
-      "darkSightTiles": null
+      "seesInDark": true
     }
   },
   {
@@ -2394,10 +2393,14 @@
       "book": "livre-de-base",
       "page": 343
     },
-    "capabilities": {
-      "seesInDark": true,
-      "darkSightTiles": 10
-    }
+    "passive": [
+      {
+        "op": "grantTalent",
+        "talent": {
+          "id": "vision-nocturne"
+        }
+      }
+    ]
   },
   {
     "id": "vol",

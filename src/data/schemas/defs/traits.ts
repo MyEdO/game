@@ -94,9 +94,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   climbFullSpeed: z.boolean().optional(),
   /** MSRC 15 */
   noRun: z.boolean().optional(),
+  /** LDB 85 l.191 ; CRB 115 l.80-82 */
   seesInDark: z.boolean().optional(),
-  /** LDB 11 l.176 ; LDB 85 l.191 */
-  darkSightTiles: z.number().nullable().optional(),
   /** MSRC 15 */
   wakelessBite: z.boolean().optional(),
   /** ADE II 2 l.751 */
@@ -148,8 +147,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   autoClimb: { label: 'Escalade automatique' },
   climbFullSpeed: { label: 'Escalade à pleine vitesse' },
   noRun: { label: 'Course interdite' },
-  seesInDark: { label: 'Vision nocturne' },
-  darkSightTiles: { label: 'Portée de vision nocturne (cases)', hint: 'Vide : portée du plein jour (niveau de lumière « jour »)' },
+  seesInDark: { label: 'Voit dans l’obscurité comme en plein jour' },
   wakelessBite: { label: 'Morsure sans réveil' },
   encumbranceFactor: { label: 'Facteur d’Encombrement' },
   consumptionFactor: { label: 'Facteur de consommation' },
