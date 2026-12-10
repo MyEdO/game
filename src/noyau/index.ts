@@ -151,7 +151,7 @@ export type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 export type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 export { estLigneDeTable, parseTable } from '../data/schemas/source/decoupe';
 export { arena, buildScene } from './mapSpec';
-export { avecRencontres, ennemiAuthoreDe, type AuthoredEnemy, type EnnemiSansPosition } from './monde/encounterAuthoring';
+export { avecRencontres, type AuthoredEnemy, type EnnemiSansPosition } from './monde/encounterAuthoring';
 export {
   advancementLabel,
   bandeDe,
@@ -783,7 +783,7 @@ export {
 } from './creation/brouillon';
 export { brouillonALaDivinite, diviniteDuTalentDeCarriere, ficheDeHerosDuBrouillon } from './creation/ficheDuBrouillon';
 export { careersForSpecies } from '../data/schemas/catalogue/carrieresAleatoires';
-export { cheminLisible, type Faute } from '../data/schemas/validate';
+export { cheminLisible, fauteLisible, type Faute } from '../data/schemas/validate';
 export {
   apresLeGeste,
   brouillonDeLaPartie,
@@ -864,6 +864,7 @@ export {
   nomDeLaRoute,
   nomDuPoi,
   OFFRE_QUI_DEVELOPPE,
+  parseSceneDeProjet,
   placeById,
   placeServices,
   type ProjectDoc,

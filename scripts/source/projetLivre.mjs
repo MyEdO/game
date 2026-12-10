@@ -6,7 +6,7 @@
 // disque », `resoudre.mjs`). `parseProject` refuse la forme disque : l'appel suit donc ce lecteur, jamais un
 // `readFileSync` nu.
 import path from 'node:path'
-import { dossierDesProjetsLivres } from '../guards/lib/projetsLivres.mjs'
+import { dossierDesProjetsLivres, listerProjetsLivres } from '../guards/lib/projetsLivres.mjs'
 import { materialiserLeDocument } from './porteDuSource.mjs'
 
 /**
@@ -21,3 +21,11 @@ import { materialiserLeDocument } from './porteDuSource.mjs'
 export function lireProjetLivre(rel, racine, corpus) {
   return materialiserLeDocument(path.join(dossierDesProjetsLivres(racine), rel), { corpus }).racine
 }
+
+/**
+ * Les paquets de projet directs, `projets/<projet>/<x>-projet.json` (`listerProjetsLivres`, à deux pas du dossier du
+ * corpus), chacun sous son chemin relatif au dossier du corpus et son document (`lireProjetLivre`). #6458
+ * @returns {import('../../src/hote/plateauxDesProjets').PaquetLu[]}
+ */
+export const lireLesPaquets = () => listerProjetsLivres().filter((rel) => rel.split('/').length === 2)
+  .map((fichier) => ({ fichier, paquet: /** @type {import('../../src/hote/plateauxDesProjets').PaquetLu['paquet']} */ (lireProjetLivre(fichier)) }))

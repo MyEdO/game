@@ -46,7 +46,7 @@ const MARGE = 3;
 /** La hauteur d'un pan d'arête, en pixels. */
 const HAUTEUR_D_ARETE = TH * 1.25;
 /** La place au-dessus de la carte que le cadrage garde pour les figurines. */
-const TETE = 150 * ECHELLE_DES_FIGURINES;
+export const TETE = 150 * ECHELLE_DES_FIGURINES;
 /** Le trait qui cerne chaque face du plateau et de ses décors. */
 export const TRAIT = 'stroke="#15131a" stroke-width=".9" stroke-linejoin="round"';
 /** Le flou des ombres portées (`ombrePortee`), défini dans le `<svg>` du plateau. */

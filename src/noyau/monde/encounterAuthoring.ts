@@ -17,7 +17,6 @@ import type { AuthoredShipPoste, NavalTraitRef } from '../../engine/types';
 import type { SkillRefDesignee } from '../../data';
 import type { Dir8 } from '../../geometry/dir8';
 import type { ThreatTier } from '../../engine/advantagePool';
-import { typeNonNomme } from '../../data/schemas/defs-scenes/scene';
 
 /** Un ennemi authoré NOMME sa fiche (`AuMoinsUnPorteurDeFiche`, #1882) : son corps (`creature`, `vehicule`, `engin`),
  *  `statblock`, `presetId` (`narratif.presetsPnj`, #671) ou `heros` (#5704), recopiés tels quels sur la `SceneEntity`, avec
@@ -94,7 +93,7 @@ export interface BuiltEncounter {
   encounter: EncounterDef;
 }
 
-/** Les champs qu'un ennemi authoré partage avec son entité, recopiés tels quels dans les deux sens. MyEdO/game#5786 */
+/** Les champs qu'un ennemi authoré partage avec son entité, recopiés tels quels. MyEdO/game#5786 */
 export const CHAMPS_DE_L_ENTITE = [
   'creature', 'vehicule', 'engin', 'statblock', 'presetId', 'heros', 'crewIds', 'postes', 'upgrades', 'appearance', 'inventaire', 'objetsLibres',
   'facing', 'label', 'anim', 'carrieres', 'talentsDeCarriere', 'competencesDeCarriere', 'dotationsDeCarriere', 'mutations',
@@ -121,19 +120,6 @@ function recopier(source: object, paires: readonly (readonly [string, string])[]
 
 const PAIRES_DE_L_ENTITE = CHAMPS_DE_L_ENTITE.map((c) => [c, c] as const);
 const PAIRES_DU_COMBAT = Object.entries(CHAMPS_DU_COMBAT);
-const PAIRES_DU_COMBAT_INVERSES = PAIRES_DU_COMBAT.map(([de, vers]) => [vers, de] as const);
-
-/** L'ennemi authoré, sans position, de l'entité personnage `ent` : l'inverse de `buildEncounter` sur `CHAMPS_DE_L_ENTITE`
- *  et `CHAMPS_DU_COMBAT`. Son camp et son pilotage (`side`, `ai`, `mount`…) sont ceux du membre, que l'appelant pose.
- *  Une entité qui ne nomme aucune fiche (`typeNonNomme`) lève. PUR. MyEdO/game#5786 */
-export function ennemiAuthoreDe(ent: SceneEntity): EnnemiSansPosition {
-  const faute = typeNonNomme(ent);
-  if (faute) throw new Error(faute);
-  return {
-    ...recopier(ent, PAIRES_DE_L_ENTITE),
-    ...recopier(ent.combat ?? {}, PAIRES_DU_COMBAT_INVERSES),
-  } as EnnemiSansPosition;
-}
 
 /** Expanse une rencontre terse en `{ entities, encounter(members) }`. PUR. */
 export function buildEncounter(a: AuthoredEncounter): BuiltEncounter {
