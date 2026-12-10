@@ -76,7 +76,7 @@ const RESTANT: Record<string, number> = {
   'src/noyau/shipCrew.ts': 12,
   'src/noyau/shipManeuver.ts': 4,
   'src/noyau/shipwreck.ts': 4,
-  'src/noyau/summonFlow.ts': 4,
+  'src/noyau/summonFlow.ts': 3,
   'src/noyau/targetingModes.ts': 1,
   'src/noyau/tavernFlow.ts': 34,
   'src/noyau/testsDeScene.ts': 4,

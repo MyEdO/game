@@ -381,8 +381,8 @@ export interface DetailDeMort {
  * Le détail d'une conséquence de genre `retrait`. LDB 17 l.31 ; #215 ; #237
  */
 export interface DetailDuRetrait {
-  /** La raison de la sortie de rencontre : `reddition`, `prise`, `destin`, `naufrage`, `firstBlood`, `repousse` ou
-   *  `fuite`. */
+  /** La raison de la sortie de rencontre : `reddition`, `prise`, `destin`, `naufrage`, `firstBlood`, `repousse`, `fuite`
+   *  ou `finDInvocation`. */
   raison: RaisonDuRetrait;
 }
 

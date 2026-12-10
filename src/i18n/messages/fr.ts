@@ -639,6 +639,7 @@ export const fr = {
   'ecran.retrait.prise': 'Navire pris',
   'ecran.retrait.naufrage': 'Par-dessus bord',
   'ecran.retrait.destin': 'Survit hors du combat',
+  'ecran.retrait.finDInvocation': 'Dissipé',
   'ecran.maladie.contractee': 'contractée',
   'ecran.maladie.jours': '{n} j',
   'ecran.mutation.acquise': 'acquise',
@@ -674,6 +675,7 @@ export const fr = {
   'ecran.issue.sortie.firstBlood': 'Premier sang',
   'ecran.issue.sortie.repousse': 'Repoussé',
   'ecran.issue.sortie.fuite': 'En fuite',
+  'ecran.issue.sortie.finDInvocation': 'Dissipé',
   'ecran.journal': 'Chronique',
   'ecran.economie.action': 'Action',
   'ecran.economie.mouvement': 'Mouvement',
@@ -4194,6 +4196,7 @@ export const fr = {
   'journal.retrait.firstBlood': 'Premier sang : {name} est vaincu(e).',
   'journal.retrait.prise': "{name} n'a plus d'équipage en état de le défendre : le navire est pris et sort du combat.",
   'journal.retrait.naufrage': '{name} passe par-dessus bord : son navire sombre.',
+  'journal.retrait.finDInvocation': '{name} se dissipe.',
   'journal.retrait.destin': '{name} : « Meurs un autre jour » — survit mais quitte le combat.',
   'trainDeVie.titre': 'Conserver les apparences',
   'trainDeVie.effet': 'Apparences négligées',
@@ -4699,14 +4702,13 @@ export const fr = {
   'mount.unhorsed': '{rider} est désarçonné — sa monture ({mount}) est hors de combat.',
   // Modificateurs d'attaque du Combat monté (LDB 14 l.180/181) — composantes NOMMÉES de la modale d'attaque.
 
-  // ── #1318 V8c₅ — INVOCATIONS (`noyau/summonFlow.ts`) : placement, arrivée, dissipation.
+  // ── #1318 V8c₅ — INVOCATIONS (`noyau/summonFlow.ts`) : placement, arrivée.
   'summon.noRoom': '{name} ne trouve aucune case libre pour invoquer {ref}.',
   'summon.summons': '{name} invoque {n} × {label}{tag}.',
   'summon.fragHostile': ' — hostile, hors de son contrôle !',
   'summon.fragAllies': ' (alliés)',
   'summon.horsCombat': '{name} invoque {n} × {label}{tag} — hors combat, sans combat où les placer.',
   'summon.fragHostileHorsCombat': ' (hostile)',
-  'summon.dispels': '{name} se dissipe ({label}).',
 
   // ── #1318 V8c₅ — SOCLE DU JET (`noyau/rollFlowFactory.ts`) : relance offerte (LDB 12/41) et dé fixé.
   'roll.freeReroll': '{name} relance sans dépenser de Chance ({src}).',
