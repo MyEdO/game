@@ -5,7 +5,7 @@
  * libellé. Les gestes sont des éléments aussi : chacun porte l'intention qu'il joue (`Jeu`), prête à envoyer.
  */
 import type { IdDeMotif } from '../data/schemas/motifs';
-import { CADRE_DES_MOTIFS, DESSINS_DES_MOTIFS, formatMoney, gardeRobe } from '../noyau/index';
+import { CADRE_DES_MOTIFS, DESSINS_DES_MOTIFS, formatMoney, gardeRobe, memoByRef } from '../noyau/index';
 import type {
   CoutDeLaValeur,
   DecorDuPlan,
@@ -396,11 +396,14 @@ function estPressee(a: ArgumentDuGeste, valeur: unknown): boolean {
   return Array.isArray(valeur) && valeur.length < courante.length && valeur.every((x) => courante.includes(x));
 }
 
+/** La valeur objet d'un choix sérialisée (`jsonCanonique`), retenue par identité (#6574). */
+const canoniqueDeLObjet = memoByRef((valeur: object): string => jsonCanonique(valeur));
+
 /** Les valeurs de l'argument à choisir `a` du geste `g`, chacune un bouton qui joue le geste avec elle, refusée avec
  *  le geste ; son id, la clé du geste et la valeur sérialisée, ne dépend pas de son rang ni de son libellé. */
 const valeursDuChoix = (g: GesteDeLaFenetre, a: ArgumentDuGeste): Bouton[] =>
   (a.valeurs ?? []).map((v): Bouton => ({
-    type: 'bouton', id: `${g.cle}/${jsonCanonique(v.valeur)}`, libelle: v.libelle, jeu: { type: g.verbe, args: argumentsAvec(g, a.nom, v.valeur) },
+    type: 'bouton', id: `${g.cle}/${typeof v.valeur === 'object' && v.valeur !== null ? canoniqueDeLObjet(v.valeur) : jsonCanonique(v.valeur)}`, libelle: v.libelle, jeu: { type: g.verbe, args: argumentsAvec(g, a.nom, v.valeur) },
     presse: estPressee(a, v.valeur), focus: false, detail: null, touche: null, refus: v.refus ?? g.raison,
   }));
 

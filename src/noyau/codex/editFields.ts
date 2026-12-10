@@ -189,13 +189,17 @@ export function bornesAuPoint(noeud: unknown, valeur: unknown): BornesDuNombre |
   return nombre === undefined ? undefined : bornesDuNoeud(nombre);
 }
 
-/** Les champs DÉCLARÉS du nœud quand sa seule forme est un objet, dans l'ordre de sa déclaration, chacun avec son
- *  nœud ; `undefined` sinon. */
-export function champsDeclares(noeud: unknown): (readonly [string, unknown])[] | undefined {
+/** Les champs DÉCLARÉS de `champsDeclares`, retenus par identité du nœud de schéma. */
+const champsDeclaresDuNoeud = memoParIdentite((noeud: object): readonly (readonly [string, unknown])[] | undefined => {
   const n = seuleForme(noeud);
   if (defDe(n)?.type !== 'object') return undefined;
   return enfantsDe(n).flatMap((e) => (e.cle === undefined ? [] : [[e.cle, e.noeud] as const]));
-}
+});
+
+/** Les champs DÉCLARÉS du nœud quand sa seule forme est un objet, dans l'ordre de sa déclaration, chacun avec son
+ *  nœud ; `undefined` sinon, et hors d'un nœud. */
+export const champsDeclares = (noeud: unknown): readonly (readonly [string, unknown])[] | undefined =>
+  noeud !== null && typeof noeud === 'object' ? champsDeclaresDuNoeud(noeud) : undefined;
 
 /** Les valeurs d'un champ À CHOIX, chacune nommée, lues sur la fermeture de son nœud : la réunion, sans doublon, des
  *  entrées de chacune de ses références `idDe` fermées, sa sous-liste comprise
