@@ -4,16 +4,18 @@
  * pure : rien ne s'écrit ici. Une case pleine sans offre reste à son rang, refusée (fiche
  * `user-arbitrage-barre-materialisee-et-sans-pages`).
  */
-import { ACTIONS, findSpellById } from '../data/index';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDu } from '../engine/catalogueDu';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
-import { offreArmee, offresDeLActif, type Offre } from './actionRegistry';
+import { offreArmee, offreDeId, offresDeLActif, type Offre } from './actionRegistry';
 import { CLE_DE_SORT, CLE_D_OBJET, RANGS_RAPIDES } from './dispositionConsole';
 import type { IconId } from '../data/schemas/icons';
 import type { SelecteurDAction } from '../data/schemas/defs/actions';
 import type { Combatant, EntreeBarre } from '../engine/types';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import type { Jeu } from './etat';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { TrappingResolver } from '../engine/items';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 
@@ -30,54 +32,44 @@ export interface EmplacementRapide {
   armee: boolean;
 }
 
-const actionDe = (e: EntreeBarre) => garanti(ACTIONS.find((a) => a.id === e.actionId), e.actionId, 'action de la case');
-
 /** Le MODÈLE qu'une case désigne, par le genre de candidat que son action déclare (`ActionDef.candidates`) : le préfixe
  *  de sa clé, le nom du modèle, et le modèle que désigne une offre de cette action. */
 interface Modele {
   prefixe: string;
-  libelle: (id: string, resolveTrapping: TrappingResolver) => string | undefined;
+  libelle: (id: string, resolveTrapping: TrappingResolver, cat: Catalogue) => string | undefined;
   deLOffre: (o: Offre, heros: Combatant) => string | undefined;
 }
 
 const MODELES: Partial<Record<SelecteurDAction, Modele>> = {
-  'sorts-du-heros': { prefixe: CLE_DE_SORT, libelle: (id) => findSpellById(id)?.label, deLOffre: (o) => o.args.spellId },
+  'sorts-du-heros': { prefixe: CLE_DE_SORT, libelle: (id, _resolveTrapping, cat) => entreeDe('spells', id, cat)?.label, deLOffre: (o) => o.args.spellId },
   consommables: { prefixe: CLE_D_OBJET, libelle: (id, resolveTrapping) => resolveTrapping(id)?.label, deLOffre: (o, heros) => heros.items?.find((i) => i.uid === o.args.itemUid)?.trappingId },
 };
 
-const modeleDe = (e: EntreeBarre): Modele | undefined => {
-  const candidats = actionDe(e).candidates;
-  return candidats ? MODELES[candidats] : undefined;
-};
-
-/** Le nom de ce que la case porte : son modèle, sinon son action. */
-function libelleDe(e: EntreeBarre, resolveTrapping: TrappingResolver): string {
-  const m = modeleDe(e);
-  return (m && m.libelle(e.cle.slice(m.prefixe.length), resolveTrapping)) ?? actionDe(e).label;
-}
-
 /** L'offre que la case désigne : celle de son action dont le modèle fait sa clé, sinon l'offre de son action. */
-function offreDe(heros: Combatant, offres: readonly Offre[], e: EntreeBarre): Offre | undefined {
+function offreDe(heros: Combatant, offres: readonly Offre[], e: EntreeBarre, m: Modele | undefined): Offre | undefined {
   const deLAction = offres.filter((o) => o.actionId === e.actionId);
-  const m = modeleDe(e);
   return m ? deLAction.find((o) => `${m.prefixe}${m.deLOffre(o, heros)}` === e.cle) : deLAction[0];
 }
 
 /** Les emplacements rapides du héros actif `heros`, rang par rang : `null` pour une case libre ou vidée. */
-export function emplacementsRapides(etat: Jeu, heros: Combatant): (EmplacementRapide | null)[] {
+export function emplacementsRapides(etat: Jeu & Partial<CatalogueDeLaPartie>, heros: Combatant): (EmplacementRapide | null)[] {
   const battle = garanti(etat.battle, heros.id, 'combat des emplacements rapides');
-  const offres = offresDeLActif({ active: heros, battle, scene: etat.scene, netMode: etat.net.mode, gameTime: etat.gameTime, state: etat });
+  const catalogue = catalogueDu(etat);
+  const offres = offresDeLActif({ active: heros, battle, scene: etat.scene, netMode: etat.net.mode, gameTime: etat.gameTime, state: etat, catalogue });
   const posees = heros.barre?.capacites ?? {};
-  const resolveTrapping = objetDuNarratif(etat.campaignNarratif);
+  const resolveTrapping = objetDuNarratif(etat.campaignNarratif, catalogue);
   return Array.from({ length: RANGS_RAPIDES }, (_, i): EmplacementRapide | null => {
     const e = posees[i];
     if (!e) return null;
-    const o = offreDe(heros, offres, e);
+    const action = offreDeId(e.actionId, catalogue);
+    if (!action) return { entree: e, label: e.actionId, sort: null, icon: 'interface/interdit', geste: null, refus: t('rapides.plusEnMain'), armee: false };
+    const modele = action.candidates ? MODELES[action.candidates] : undefined;
+    const o = offreDe(heros, offres, e, modele);
     return {
       entree: e,
-      label: libelleDe(e, resolveTrapping),
+      label: modele?.libelle(e.cle.slice(modele.prefixe.length), resolveTrapping, catalogue) ?? action.label,
       sort: e.cle.startsWith(CLE_DE_SORT) ? e.cle.slice(CLE_DE_SORT.length) : null,
-      icon: actionDe(e).icon,
+      icon: action.icon,
       geste: o?.geste ?? null,
       refus: o ? (o.gate.ok ? null : garanti(o.gate.reason, o.actionId, 'raison du refus de l’offre')) : t('rapides.plusEnMain'),
       armee: o ? offreArmee(etat, o.def, o.args) : false,
