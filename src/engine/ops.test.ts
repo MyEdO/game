@@ -14,7 +14,7 @@ import { woundsFromHit } from './combat';
 import type { Weapon } from './types';
 import { recomputeLoadout, isUnarmed, itemFromTrappingById, itemFromGive, loadoutSetSlot } from './items';
 import { effectiveChar, blessuresPosees } from './characteristics';
-import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from './combattantDeTest.testkit';
+import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest, FICHE_DE_TEST } from './combattantDeTest.testkit';
 import { spellOps } from './flowCore';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -78,6 +78,21 @@ describe('immunité psychologique sous le catalogue de l’opération', () => {
     expect(b.journal).toMatchObject([{ genre: 'psychologie', id: choc, valeur: 1 }]);
     expect(b.etats).toEqual([immunite, choc]);
     expect(jouer(avec)).toEqual(a);
+  });
+});
+
+describe('corruptionExposure ramenée à rien par l’abri : le fait de Corruption écarté par une protection (LDB 19 l.29 ; VDM 05 l.269)', () => {
+  const ABRI = [{ label: 'Abri', bonus: 0, duration: { scale: 'permanent' }, corruptionEase: 5 }] as Combatant['activeEffects'];
+  const exposer = (c: Combatant) => applyOps(c, [{ op: 'corruptionExposure', level: 'mineure' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+
+  it('qui reçoit la Corruption : exactement le fait écarté, aucune ligne, la Corruption inchangée', () => {
+    const c = hero({ activeEffects: ABRI, corruption: 2 });
+    expect(exposer(c)).toEqual([{ sorte: 'fait', nom: 'Cobaye', fait: { genre: 'corruption', cible: 'h', camp: 'groupe', valeur: 0, contre: 'protection' } }]);
+    expect(c.corruption).toBe(2);
+  });
+
+  it('qui ne reçoit pas la Corruption : rien n’est dit', () => {
+    expect(exposer(combattantDeTest({ kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, activeEffects: ABRI }))).toEqual([]);
   });
 });
 

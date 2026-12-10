@@ -1598,7 +1598,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'corruptionExposure': {
-        // Sens ABRI (VDM 05) : pose la protection en crans, aucune exposition posée.
+        // VDM 05 l.269
         if (o.easeSteps != null) {
           target.activeEffects = target.activeEffects ?? [];
           const duree = durationFromCtx(ctx);
@@ -1606,10 +1606,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           appliquer({ op: 'corruptionExposure', easeSteps: o.easeSteps }, duree);
           break;
         }
-        // LDB 19 l.29 ; VDM 05 (abri). Moteur pur sans hook : journalisé inerte, rien de tiré en silence.
+        // LDB 19 l.29 ; VDM 05 l.269
         const level = easeExposure(o.level ?? 'mineure', corruptionEaseSteps(target));
         if (level == null) {
-          lines.push(ligneDeTexte(t('op.corruptionConjuree', { name: nomDe(target) })));
+          if (recoitLaCorruption(target, cat)) emettre(target, { genre: 'corruption', ...sur(target), valeur: 0, contre: 'protection' });
           break;
         }
         if (ctx.onCorruptionExposure) lines.push(...ctx.onCorruptionExposure(target, level, o.nature, o.difficulty));

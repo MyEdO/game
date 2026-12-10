@@ -103,7 +103,7 @@ export const LIBELLE_DE_RESERVE = {
 /** Le nom de l'objet d'une acquisition : son libellé au catalogue, ou le nom de son profil personnalisé. */
 export const libelleDeLObjetRecu = (objet: FaitDAcquisition['objet']): string => ('trapping' in objet ? objet.nom : objet.custom);
 
-/** La phrase qu'un hôte affiche pour `e` ; `null` pour un fait muet par son genre, ou un objet sans changement. */
+/** La phrase qu'un hôte affiche pour `e` ; `null` pour un fait muet par son genre, ou un objet sauvé par son dé. */
 export function redigerLEntree(e: EntreeDuJournal): string | null {
   const texte = redigerSansRattache(e);
   return texte !== null && e.rattache ? t('journal.rattache', { texte }) : texte;
@@ -648,13 +648,14 @@ function texteDIvresse(f: FaitDIvresse, name: string): string {
   return f.ivre ? `${echecs} ${t('drunk.isDrunk', { name, desc: rangeeDIvresse(f.ivre).desc })}` : echecs;
 }
 
-/** La phrase d'un objet tenu par l'issue d'un fait d'objet ; `null` : rien n'a changé. */
+/** La phrase d'un objet tenu par l'issue d'un fait d'objet ; `null` : un objet sauvé par son dé, que sa rangée dit. */
 const TEXTE_DE_L_OBJET_TENU = {
-  usee: 'journal.objet.usee', brisee: 'journal.objet.brisee', lachee: 'journal.objet.lachee', perdue: 'journal.objet.perdue', intacte: null, sauvee: null, imperdable: null,
+  usee: 'journal.objet.usee', brisee: 'journal.objet.brisee', lachee: 'journal.objet.lachee', perdue: 'journal.objet.perdue',
+  intacte: 'journal.objet.intacte', sauvee: null, imperdable: 'journal.objet.imperdable',
 } as const satisfies Record<IssueDObjet, MsgKey | null>;
 
 /** La phrase d'un fait d'objet : la pièce d'armure par sa Localisation, l'objet tenu par son nom ; `null` pour un objet
- *  sans changement. */
+ *  sauvé par son dé. */
 function texteDObjet(f: FaitDObjet, name: string): string | null {
   if (surUnePieceDArmure(f)) return t(`journal.objet.armure.${f.issue}`, { name, lieu: locationLabel(f.objet.armure, f.forme) });
   const cle = TEXTE_DE_L_OBJET_TENU[f.issue];
@@ -663,7 +664,7 @@ function texteDObjet(f: FaitDObjet, name: string): string | null {
 
 /** La phrase d'un fait : `name`, le nom de sa cible à sa naissance ; `lot`, ce qui applique son lot, dit par son nom
  *  (`nomDeSource`), et pour une Psychologie par le seul libellé que la donnée lui donne. `null` pour un genre muet
- *  (`GENRE_AVEC_LIGNE`) ou un objet sans changement. */
+ *  (`GENRE_AVEC_LIGNE`) ou un objet sauvé par son dé. */
 function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string | null {
   if (!GENRE_AVEC_LIGNE[f.genre]) return null;
   const source = lot && libelleDeLaSource(lot);
@@ -674,7 +675,7 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
       return f.complete ? t('op.avantageComplete', { name, n: f.total }) : t('op.gainDAvantage', { name, n: f.valeur, s: pluriel(f.valeur) });
     case 'etat': return texteDEtat(f, name, source);
     case 'corruption':
-      if ('contre' in f) return t('cor.phaWard', { name });
+      if ('contre' in f) return t('journal.corruption.ecartee', { name });
       return f.valeur <= 0
         ? t('op.corruptionRetiree', { name, delta: f.valeur, total: f.total })
         : t('op.corruptionAjoutee', { name, amount: f.valeur, s: f.valeur > 1 ? 's' : '', total: f.total });

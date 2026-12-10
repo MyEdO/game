@@ -549,7 +549,6 @@ import {
   casseSurMaladresse,
   CLE_SOLIDE,
   ligneDeSolide,
-  SOURCE_SOLIDE,
   armeAPoudre,
   type OupsResolved,
   type DemandeDeCasse,
@@ -4233,13 +4232,6 @@ function ouvrirLeRound(get: Get, set: SetFn): void {
   maybeRunEnemyTurn(get, set);
 }
 
-/** Ce que l'usure DIT au journal d'elle-même : la sauvegarde imperdable, qu'aucun dé n'a écrite
- *  (`LDB 60 l.30`) — par l'écriture unique des lignes de Solide (`engine/oups.ligneDeSolide`). */
-function ditLUsure(weapon: Weapon, f: FaitDObjet, cat: Catalogue): EntreeDuJournal[] {
-  const indice = solideSaveThreshold(weapon, cat);
-  return f.issue === 'imperdable' && indice != null ? [ligneDeTexte(ligneDeSolide(weapon.label, { indice, source: SOURCE_SOLIDE }, undefined, cat))] : [];
-}
-
 /** Use/détruit l'arme sur l'ItemInstance SOURCE (héros → persiste, `recomputeLoadout` re-dérive),
  *  sinon sur le Weapon actif (ennemi/figurant, transient). Respecte Incassable (LDB 62 l.262). Rend ce que l'usure a
  *  fait de l'arme : le site qui JOURNALISE la casse lit son issue, il ne la re-déduit pas de l'état de l'arme.
@@ -4391,7 +4383,6 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, r:
   // UNE Sauvegarde Solide par Maladresse (`engine/oups.desDOups`, #1764) : l'issue se DÉCIDE une fois,
   // et chaque cause de cassure la LIT — Bâclé (LDB 60 l.50), Incident de tir (LDB 14 l.34), Salve.
   const { casse: faitDeCasse, faits } = usureDeLOups(c, weapon, r, des, catalogue);
-  if (faitDeCasse) log.push(...ditLUsure(weapon, faitDeCasse, catalogue));
   log.push(...faits.map((f) => entreeDeFait(c, f)));
   const casse = faitDeCasse?.issue;
   const force = forceDuPorteur(c, catalogue);
@@ -8796,7 +8787,7 @@ export function applyBladeTrap(get: Get, set: SetFn, defender: Combatant, bt: Bl
     }
     // L'issue fait foi, jamais l'état de `drop`, que `recomputeLoadout` a pu rendre périmé.
     const usure = wearActiveWeapon(attacker, drop, true, des.get('piege-a-lame-solide'), catalogue);
-    a.push(entreeDeFait(attacker, usure), ...ditLUsure(drop, usure, catalogue));
+    a.push(entreeDeFait(attacker, usure));
     brisee = usure.issue === 'brisee';
   }
   if (brisee) a.push(entreeDeFait(attacker, lacherLaTenue(attacker, drop, forgerUnId, crochetDuSol(get, set).onLacher, catalogue)));

@@ -137,10 +137,4 @@ describe('ligneDeSolide — l’écriture unique des lignes de Sauvegarde Solide
     expect(ligneDeSolide('Épée', { indice: 9, source: SOURCE_SOLIDE }, 9, catalogueDuProcessus())).toMatch(/^Épée tient le choc — Sauvegarde 1d10 : 9 ≥ /);
     expect(ligneDeSolide('Épée', { indice: 9, source: SOURCE_SOLIDE }, 8, catalogueDuProcessus())).toMatch(/^Épée ne résiste pas — Sauvegarde 1d10 : 8 < /);
   });
-
-  it('seuil imperdable (aucun dé) : la sauvegarde se DIT, sans jet', () => {
-    const l = ligneDeSolide('Épée', { indice: 1, source: SOURCE_SOLIDE }, undefined, catalogueDuProcessus());
-    expect(l).toMatch(/^Épée résiste — .* : la Sauvegarde ne peut pas échouer\.$/);
-    expect(l, 'aucun jet à citer').not.toMatch(/1d10 :/);
-  });
 });

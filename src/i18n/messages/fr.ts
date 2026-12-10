@@ -1837,7 +1837,6 @@ export const fr = {
   'op.pecheAjoute': '{name} a péché contre son dieu : +{n} Point{s} de Péché (total {total}).',
   'op.pecheRetire': '{name} : −{n} Point{s} de Péché (total {total}).',
   'op.expositionALaCorruption': "{name} doit réaliser un Test d'Exposition {level} à la Corruption.",
-  'op.corruptionConjuree': "{name} est abrité : l'Influence corruptrice ne l'atteint pas.",
   'op.ressourceGagnee': '{name} : +{n} Point{s} de {res}{duree}{src} (total {total}).',
   'op.ressourcePerdue': '{name} : −{n} Point{s} de {res}{src} (total {total}).',
   'op.px': '{name} gagne {n} PX ({src}).',
@@ -2305,7 +2304,6 @@ export const fr = {
   'cf.salveDArtillerieIncident': 'Incident de Tir par Salve : {entry}.',
   'cf.solideResiste': '{weapon} tient le choc — Sauvegarde 1d10 : {roll} ≥ {trait}.',
   'cf.solideSeBrise': '{weapon} ne résiste pas — Sauvegarde 1d10 : {roll} < {trait}.',
-  'cf.solideImperdable': '{weapon} résiste — {trait} : la Sauvegarde ne peut pas échouer.',
   'cf.salveDArtillerieCouverte': 'La Sauvegarde Solide réussie contre l’Incident couvre cette destruction : {weapon} survit.',
   'cf.salveDArtillerieTouche': 'Touche {name} ({loc}).',
   'cf.salveDArtilleriePerdue': 'Tir perdu : {note}',
@@ -4277,7 +4275,6 @@ export const fr = {
 
   // ── #1318 V8c₄ — CORRUPTION (`noyau/corruptionFlow.ts`, `cor.*`, LDB 19 l.70-87 / LDB 17 l.67). La
   // NATURE de la mutation était l'id interpolé (`physique`/`mentale`) : elle passe par ses deux clés.
-  'cor.phaWard': '{name} : la lumière sacrée de Phâ écarte la Corruption (aucun gain).',
   'cor.threshold': '{name} : la Corruption déborde son seuil — Test {de}.',
   'cor.contained': '{name} contient sa Corruption — pour cette fois.',
   'cor.thresholdFail': '{name} échoue à contenir sa Corruption — la mutation menace…',
@@ -4718,6 +4715,9 @@ export const fr = {
   'journal.objet.brisee': '{name} : {objet} se brise.',
   'journal.objet.lachee': '{name} lâche {objet}.',
   'journal.objet.perdue': '{name} perd {objet}.',
+  'journal.objet.intacte': '{name} : {objet} ne subit aucun dommage.',
+  'journal.objet.imperdable': '{name} : {objet} résiste, sa Sauvegarde ne peut pas échouer.',
+  'journal.corruption.ecartee': '{name} : une protection écarte la Corruption (aucun gain).',
 
   // ── #1318 V8c₅ — MANŒUVRE DE NAVIRE ratée (`noyau/shipManeuver.ts`, MDG 13).
   'shipManv.failLine': '{helmsman} rate la manœuvre de {ship} (DR {dr}) — le cap tient.',

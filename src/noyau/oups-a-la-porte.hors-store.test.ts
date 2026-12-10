@@ -486,8 +486,8 @@ describe('Incident de tir + Salve — la table est une ÉTAPE, servie après LA 
   });
 });
 
-describe('Solide imperdable — aucun dé, mais la sauvegarde se DIT (LDB 60 l.30)', () => {
-  it('Bâclé + Solide(9) : la Maladresse s’applique sur place, l’arme tient, et le journal le dit', () => {
+describe('Solide imperdable — aucun dé, mais la sauvegarde se DIT par son fait (LDB 60 l.30)', () => {
+  it('Bâclé + Solide(9) : la Maladresse s’applique sur place, l’arme tient, et le journal le dit une fois', () => {
     const arme = { label: 'Épée bâclée', trappingId: 'epee', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [{ id: 'bacle' }, { id: 'solide', value: 9 }] } as unknown as Weapon;
     const hero = mk('heros', 'bretteur', { weapons: [arme] });
     setBattle([hero], [hero]);
@@ -495,8 +495,8 @@ describe('Solide imperdable — aucun dé, mais la sauvegarde se DIT (LDB 60 l.3
       faits: [{ genre: 'objet', cible: 'bretteur', camp: 'groupe', objet: { id: 'epee', nom: 'Épée bâclée' }, valeur: 0, issue: 'imperdable' }],
     });
     expect(brisee(arme), 'l’arme tient').toBeFalsy();
-    const lues = lignesLues();
-    expect(lues.filter((l) => /^Épée bâclée résiste — .* : la Sauvegarde ne peut pas échouer\.$/.test(l)), lues.join(' | ')).toHaveLength(1);
+    const redige = journalRedige();
+    expect(redige.filter((l) => /résiste|Sauvegarde/.test(l)), redige.join(' | ')).toEqual([t('journal.objet.imperdable', { name: 'bretteur', objet: 'Épée bâclée' })]);
   });
 });
 
