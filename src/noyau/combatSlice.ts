@@ -241,6 +241,7 @@ import {
   soinDeDetermination,
   poseDeterminationCanceller,
   isActionLocked,
+  faitsDesPoses,
 } from '../engine/conditions';
 import {
   modesDOuverture,
@@ -308,7 +309,6 @@ import { continueSeaActivitiesAfterCascade } from './seaActivities';
 import { drDuCritiqueDeNavire, synchroniserLesEtatsNavals } from '../engine/shipCritical';
 import { resolveCrewTestByRoles, crewTestSuccess, capToSuccesMinime, crewRoleValue } from '../engine/crewMorale';
 import { knownShanties } from '../engine/combatFeatures/dispatch';
-import { refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { acquerirLeTrait } from './cibleAcquise';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -732,18 +732,23 @@ function retireEtatParDetermination(c: Combatant, conditionName: string, now: nu
   if (soigne > 0) applyHealWounds(c, soigne, soin, { wake: false }, cat);
   const src = c.conditions.find((x) => x.id === conditionName)?.derivedFrom?.src;
   const fenetre = src ? fenetreDetermination(c, conditionName, now, battleRng(), cat) : undefined;
-  if (src && fenetre) {
-    // GRANULAIRE (#1695) : « Retirez un État » (LDB 17 l.61) — une source qui en porte PLUSIEURS
-    // (Transmutation de Chamon : Aveuglé, Assourdi, Sonné) ne perd que celui que la dépense vise.
-    suspendSource(c, src, fenetre, 'Détermination (conscience)', determinationWindowId(conditionName), conditionName);
-    // Le retrait du pion porté est dit par `cs.determinationRemove` : la réconciliation n'en verse que le fait.
-    const r = syncDerivedConditions(c, cat);
-    const dit = faitsDe(r).find((f): f is Extract<FaitApplique, { genre: 'etat' }> => f.genre === 'etat' && f.id === conditionName && f.valeur < 0);
-    retrait.push(...r.filter((e) => e.sorte !== 'fait' || e.fait !== dit));
-  }
-  // LDB 17 l.61 ; Lustria 86 l.90
-  const pions = (c.activeEffects ?? []).some((e) => e.retraitParDetermination === conditionName) ? stacks(c, conditionName, cat) : 1;
-  if (stacks(c, conditionName, cat) >= avant) removeCondition(c, conditionName, pions, retrait, cat);
+  const suites: Applique = [];
+  const pose = faitsDesPoses(c, [conditionName], () => {
+    if (src && fenetre) {
+      // GRANULAIRE (#1695) : « Retirez un État » (LDB 17 l.61) — une source qui en porte PLUSIEURS
+      // (Transmutation de Chamon : Aveuglé, Assourdi, Sonné) ne perd que celui que la dépense vise.
+      suspendSource(c, src, fenetre, 'Détermination (conscience)', determinationWindowId(conditionName), conditionName);
+      // Le retrait du pion visé est dit par `faitsDesPoses` : la réconciliation n'en verse que les suites.
+      const r = syncDerivedConditions(c, cat);
+      const dit = faitsDe(r).find((f): f is Extract<FaitApplique, { genre: 'etat' }> => f.genre === 'etat' && f.id === conditionName && f.valeur < 0);
+      suites.push(...r.filter((e) => e.sorte !== 'fait' || e.fait !== dit));
+    }
+    // LDB 17 l.61 ; Lustria 86 l.90
+    const pions = (c.activeEffects ?? []).some((e) => e.retraitParDetermination === conditionName) ? stacks(c, conditionName, cat) : 1;
+    if (stacks(c, conditionName, cat) >= avant) removeCondition(c, conditionName, pions, suites, cat);
+  });
+  for (const f of pose) retrait.push(entreeDeFait(c, f));
+  retrait.push(...suites);
   const retire = stacks(c, conditionName, cat) < avant;
   // ATOMICITÉ : le point n'est pas débité quand rien n'est levé (appelants) — le soin ne doit pas rester
   // non plus. Reste ici le retrait qu'un PLANCHER de pions dérivés refuse (`retireEtat`).
@@ -761,24 +766,26 @@ export type OptionDeDetermination = 'immuniserALaPsychologie' | 'ignorerLesCriti
 /** Dépense d'un Point de Détermination de `c` pour `option`, l'État `etat` pour le retrait : les lignes du journal, ou
  *  `null` quand rien n'est levé et que le point n'est pas débité. Le verdict (`refusDeDetermination`) précède. */
 function depenseDeDetermination(c: Combatant, option: OptionDeDetermination, etat: string | undefined, now: number, cat: Catalogue): EntreeDuJournal[] | null {
+  const entite = entiteDAction(actionDuVerbe(cat, option));
+  const dite = (depense: FaitApplique) => entreeDeFait(c, depense, entite && { entite });
   switch (option) {
     case 'immuniserALaPsychologie': {
       const sortie: Applique = [];
       const depense = spendResolveForPsychImmunity(c, sortie);
-      return depense && [ligneDeTexte(t('psy.determinationImmune', { name: nomDe(c) })), entreeDeFait(c, depense), ...sortie];
+      return depense && [dite(depense), ...sortie];
     }
     case 'ignorerLesCritiques': {
       const depense = garanti(varierLaReserve(c, 'determination', -1), c.id, 'Point de Détermination dépensé');
       const sortie: Applique = [];
       poseDeterminationCanceller(c, { scale: 'rounds', left: 1 }, 'Détermination (Critique)', sortie, cat);
-      return [ligneDeTexte(t('cs.determinationCrit', { name: nomDe(c) })), entreeDeFait(c, depense), ...sortie];
+      return [dite(depense), ...sortie];
     }
     case 'retirerUnEtat': {
       const sortie: Applique = [];
       const retire = retireEtatParDetermination(c, garanti(etat, c.id, 'État retiré par Détermination'), now, sortie, cat);
       if (!retire) return null;
       const depense = garanti(varierLaReserve(c, 'determination', -1), c.id, 'Point de Détermination dépensé');
-      return [ligneDeTexte(t('cs.determinationRemove', { name: nomDe(c), cond: refLabel('etats', { id: etat! }, etat, cat) })), entreeDeFait(c, depense), ...sortie];
+      return [dite(depense), ...sortie];
     }
     default: return option satisfies never;
   }
@@ -2452,7 +2459,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
       }
       const sacrifice = varierLaReserve(hero, 'fate', -1);
       const anim = acquireAnimositeOnFate(get, set, hero, p.cause.assaillantId); // ADE II 09 l.15
-      journaliser(get, set, [ligneDeTexte(t('cs.fateDodge', { name: nomDe(hero) })), ...(sacrifice ? [entreeDeFait(hero, sacrifice)] : [])], 'information', { actorId: hero.id });
+      journaliser(get, set, sacrifice ? [entreeDeFait(hero, sacrifice, { libelle: t('journal.destin.eviter') })] : [], 'information', { actorId: hero.id });
       if (anim) journaliser(get, set, [ligneDeTexte(anim)], 'peur', { actorId: hero.id });
       if (get().battle) reprendreApresLeDestin(get, set, p.source);
       else reprendreHorsBatailleApresLeDestin(get, set, p.heroId, 'eviter');

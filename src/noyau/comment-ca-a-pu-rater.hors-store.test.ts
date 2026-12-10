@@ -21,6 +21,8 @@ import type { Combatant } from '../engine/types';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, weaponFromItem } from '../engine/items';
 import { findTrappingById } from '../data';
+import { nomDe } from '../engine/nom';
+import { t } from '../i18n';
 
 afterEach(() => { vi.restoreAllMocks(); });
 
@@ -80,10 +82,14 @@ describe('« Comment ça a pu rater ? » rend au porteur son état d’avant le 
 
   it('coup à deux Critiques, létal : Blessures, Critiques, séquelles, historique et États d’avant le coup ; Destin −1', () => {
     const { banc, H, avant } = coupADeuxCritiques();
+    const l0 = banc.getState().battle!.log.length;
     banc.getState().fenetreChoisir('destin', 'issue', 'eviter');
     expect(banc.getState().pendingFateSave).toBeNull();
     expect({ ...etatDuPorteur(H), fate: H.fate }).toEqual({ ...avant, fate: avant.fate - 1 });
     expect(H.dead).toBeFalsy();
+    expect(banc.getState().battle!.log.slice(l0).map((e) => e.entree), 'EXACTEMENT le Point de Destin sacrifié, nommé par son option').toEqual([
+      { sorte: 'fait', fait: { genre: 'reserve', cible: H.id, camp: 'groupe', champ: 'fate', valeur: -1, total: avant.fate - 1 }, nom: nomDe(H), source: { libelle: t('journal.destin.eviter') } },
+    ]);
   });
 
   it('« Meurs un autre jour » (l.31 ; arbitrage #5693) : les effets du coup restent sur le porteur hors Hémorragique, 1 Blessure au moins, Destin −1', () => {
