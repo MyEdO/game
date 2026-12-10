@@ -19,6 +19,7 @@ import {
   avecModificateur, avecSource, bumpSL, cibleBrute, cibleDuJetDeCombat, cibleDuTest, evaluateTest, jeterLeDe, jetPose, rejeuSansLaLigne, type JetDeTest,
 } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { rollRangedAttacker } from '../engine/combat';
 import { soutienDe } from '../engine/skills';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -165,5 +166,57 @@ describe('le rejeu « sans cette ligne » (`rejeuSansLaLigne`)', () => {
     try { tir = resolveAttack(get, tireur, cible, ARC_4E)!; } finally { poserBattleRng(rng); }
     expect(tir!.victim?.id).toBe('allie');
     expect(tir!.res.attackerDetail, 'cible 45 + 20 : 55 touche à +1 DR, −1 DR du Voile').toMatchObject({ roll: 55, target: 65, success: true, sl: 0 });
+  });
+});
+
+describe('le rejeu « sans cette ligne » rend le jet neuf sans elle, sous les deux cœurs', () => {
+  const S = (cause: string, sens: 'avantage' | 'desavantage'): LigneDeSource => ({ label: cause, famille: 'jet', sens, cause });
+  const SOURCES: LigneDeSource[][] = [[], [S('a1', 'avantage')], [S('d1', 'desavantage')], [S('d1', 'desavantage'), S('d2', 'desavantage')], [S('a1', 'avantage'), S('d1', 'desavantage')], [S('a1', 'avantage'), S('a2', 'avantage'), S('d1', 'desavantage')]];
+  const issue = (r: { success: boolean; sl: number }) => `${r.success}/${r.sl}`;
+
+  /** Les écarts entre le rejeu sans une ligne (valeur, DR de la cible, DR ajouté au jet posé, source de Désavantage) et le
+   *  jet neuf sans elle, sur un échantillon de cibles, de Difficultés et de sources (deux jeux par cas, en rotation), chaque
+   *  d100. */
+  function ecarts(cat: Catalogue): string[] {
+    ouvrirLeBanc({ catalogue: cat });
+    const policy = getTestPolicy(cat);
+    const out: string[] = [];
+    let k = 0;
+    const sets = () => (policy.coeur === '5e' ? [SOURCES[k++ % SOURCES.length], SOURCES[(k + 2) % SOURCES.length]] : [[]]);
+    for (const combat of [true, false]) for (const diff of ['facile', 'intermediaire', 'difficile'] as const) for (const drC of combat ? [0, -1, 1] : [0])
+    for (const w of [10, -20]) for (const v of [-20, 25, 75, 125]) for (const mdr of [0, 1, -1, 2]) for (const src of sets()) {
+      const fab = (vv: number, dd: number, s: readonly LigneDeSource[]) => s.reduce(avecSource, combat ? cibleDuJetDeCombat(vv, diff, 0, policy, dd) : cibleDuTest(vv, diff, 0, policy));
+      const jete = (de: number, c: ReturnType<typeof fab>, m: number) => bumpSL(jeterLeDe(JET, de, c, undefined, policy, cat), m, policy);
+      const valeur: ModLine = { label: 'L', famille: 'circonstance', value: w };
+      const cible = fab(v, drC, src);
+      const sansValeur = avecModificateur(cible, -w);
+      const sansDrC = fab(v, 0, src);
+      const sansSource = src.map((s) => fab(v, drC, src.filter((x) => x.cause !== s.cause)));
+      for (let de = 1; de <= 100; de++) {
+        const pose = jetPose(jete(de, cible, mdr));
+        const comparer = (cas: string, rejeu: { success: boolean; sl: number }, neuf: { success: boolean; sl: number }) => {
+          if (issue(rejeu) !== issue(neuf)) out.push(`${cas} v${v} w${w} ${diff} drC${drC} mdr${mdr} [${src.map((s) => s.cause)}] d${de}`);
+        };
+        comparer('valeur', rejeuSansLaLigne(pose, valeur, policy), jete(de, sansValeur, mdr));
+        if (drC) comparer('dr-cible', rejeuSansLaLigne(pose, { label: 'D', famille: 'circonstance', dr: drC }, policy), jete(de, sansDrC, mdr));
+        if (mdr) comparer('dr-jet', rejeuSansLaLigne(pose, { label: 'D', famille: 'circonstance', dr: mdr }, policy), jete(de, cible, 0));
+        src.forEach((s, i) => { if (s.sens === 'desavantage') comparer('desavantage', rejeuSansLaLigne(pose, { ...s, sens: s.sens }, policy), jete(de, sansSource[i], mdr)); });
+      }
+    }
+    return out;
+  }
+
+  it('au 4e', () => { expect(ecarts(CAT_4E)).toEqual([]); });
+  it('au 5e, sources comprises', () => { expect(ecarts(CAT_5E)).toEqual([]); });
+
+  it('son type refuse le retrait d’une source d’Avantage, ou d’une source de sens indéterminé', () => {
+    const policy = getTestPolicy(CAT_5E);
+    const pose = jetPose(jete(19, [desavantage(), MOMENTUM]));
+    const indetermine: LigneDeSource = MOMENTUM;
+    // @ts-expect-error une source d'Avantage
+    rejeuSansLaLigne(pose, { ...MOMENTUM, sens: 'avantage' as const }, policy);
+    // @ts-expect-error une source dont le sens n'est pas resserré
+    rejeuSansLaLigne(pose, indetermine, policy);
+    expect(rejeuSansLaLigne(pose, desavantage(), policy).roll, 'le Désavantage retiré, l’Avantage reste').toBe(19);
   });
 });

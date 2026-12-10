@@ -61,7 +61,7 @@ const scene = (): Scene =>
 // Mode local : l'actif héros est piloté à la main (`controlsCombatant` → surfaçage des cibles éligibles).
 const NET_LOCAL = { mode: 'local', mySeat: 0, ownership: {}, slots: [0, 0, 0, 0] };
 const mkGet = (combatants: Combatant[]): (() => JeuDuNoyau) =>
-  (() => ({ scene: scene(), battle: { combatants, movementUsed: 0 }, facing: {}, gameTime: 0, ecrireAuJournal: () => {}, net: NET_LOCAL, party: [], compagnies: [], possessions: [] })) as unknown as () => JeuDuNoyau;
+  (() => ({ scene: scene(), battle: { combatants, movementUsed: 0 }, facing: {}, gameTime: 12 * 60, ecrireAuJournal: () => {}, net: NET_LOCAL, party: [], compagnies: [], possessions: [] })) as unknown as () => JeuDuNoyau;
 
 describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
   it('la valeur de toucher prévue == la cible du jet réellement résolu', () => {
@@ -230,7 +230,7 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
     const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 6, y: 0 } });
     const s = scene();
     (s.layers[0].tiles as string[])[3] = 'mur'; // mur intercalé sur la ligne (x=3,y=0)
-    const get = (() => ({ scene: s, battle: { combatants: [a, b], movementUsed: 0 }, facing: {}, gameTime: 0, ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
+    const get = (() => ({ scene: s, battle: { combatants: [a, b], movementUsed: 0 }, facing: {}, gameTime: 12 * 60, ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
     expect(previewAttack(get, a, b).blocked).toBe(true);
   });
 
@@ -242,7 +242,7 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
     const seen = combatant({ id: 'E2', kind: 'ennemi', pos: { x: 0, y: 5 } }); // ligne dégagée
     const deadHidden = combatant({ id: 'E3', kind: 'ennemi', pos: { x: 6, y: 1 }, dead: true });
     const mk = (cs: Combatant[], order: string[]) =>
-      (() => ({ scene: s, battle: { combatants: cs, order, turn: 0, movementUsed: 0 }, facing: {}, gameTime: 0, ecrireAuJournal: () => {}, net: NET_LOCAL, party: [], compagnies: [], possessions: [] })) as unknown as () => JeuDuNoyau;
+      (() => ({ scene: s, battle: { combatants: cs, order, turn: 0, movementUsed: 0 }, facing: {}, gameTime: 12 * 60, ecrireAuJournal: () => {}, net: NET_LOCAL, party: [], compagnies: [], possessions: [] })) as unknown as () => JeuDuNoyau;
     const ids = outOfSightTargetIds(mk([archer, hidden, seen, deadHidden], ['A', 'E1', 'E2', 'E3']));
     expect(ids.has('E1')).toBe(true);
     expect(ids.has('E2')).toBe(false);
@@ -442,7 +442,7 @@ describe('attackPlan — gate PRÉ-clic du tir (parité avec le refus de sort)',
     const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 6, y: 0 } });
     const s = scene();
     (s.layers[0].tiles as string[])[3] = 'mur';
-    const get = (() => ({ scene: s, battle: { combatants: [a, b], movementUsed: 0 }, facing: {}, gameTime: 0, ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
+    const get = (() => ({ scene: s, battle: { combatants: [a, b], movementUsed: 0 }, facing: {}, gameTime: 12 * 60, ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
     const plan = attackPlan(get, a, b);
     expect(plan.kind).toBe('bloque');
     expect((plan as { reason: string }).reason).toMatch(/ligne de vue/i);
@@ -475,7 +475,7 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
   });
   /** Le tireur a DÉJÀ bougé ce Round (`LDB 14 l.70` : −10) — lu à l'identique par l'aperçu et par la résolution. */
   const getMobile = (combatants: Combatant[]): (() => JeuDuNoyau) =>
-    (() => ({ scene: scene(), battle: { combatants, movementUsed: 1 }, facing: {}, gameTime: 0, ecrireAuJournal: () => {}, net: NET_LOCAL })) as unknown as () => JeuDuNoyau;
+    (() => ({ scene: scene(), battle: { combatants, movementUsed: 1 }, facing: {}, gameTime: 12 * 60, ecrireAuJournal: () => {}, net: NET_LOCAL })) as unknown as () => JeuDuNoyau;
 
   it('tir mobile à courte portée : le résultat annonce la MÊME Difficulté combinée que l’aperçu', () => {
     const a = archer();
@@ -587,7 +587,7 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
     banc.setState({
       // Blizzard : le temps du lieu pose sa règle d'attaque (LDB 14 l.76) dans l'`env` — c'est
       // EXACTEMENT ce que la re-dérivation ne reçoit plus. Sans elle, la fixture ne discrimine rien.
-      mode: 'battle', scene: { ...scene(), weather: { id: 'blizzard' } }, party: [a], gameTime: 0,
+      mode: 'battle', scene: { ...scene(), weather: { id: 'blizzard' } }, party: [a], gameTime: 12 * 60,
       battle: { combatants: [a, b], order: [a.id, b.id], baseOrder: [a.id, b.id], turn: 0, round: 1, movementUsed: 0, acted: false, log: [], over: null, action: null, selectedSpellId: null, reachable: new Map() },
       net: { mode: 'local', mySeat: 0, gmSeat: 0, ownership: {} },
     } as never);
@@ -620,7 +620,7 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
     const a = combatant({ id: 'A', kind: 'heros', fortune: 2, pos: { x: 0, y: 0 }, weapons: [arc, epee] } as never);
     const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 } }); // AU CONTACT : la mêlée est à portée
     banc.setState({
-      mode: 'battle', scene: scene(), party: [a], gameTime: 0,
+      mode: 'battle', scene: scene(), party: [a], gameTime: 12 * 60,
       battle: { combatants: [a, b], order: [a.id, b.id], baseOrder: [a.id, b.id], turn: 0, round: 1, movementUsed: 0, acted: false, log: [], over: null, action: null, selectedSpellId: null, reachable: new Map() },
       net: { mode: 'local', mySeat: 0, gmSeat: 0, ownership: {} },
       pendingAttack: { attackerId: a.id, targetId: b.id, location: null, result: null, weaponUid: 'bow' },
@@ -658,7 +658,7 @@ describe('BOUTON « +1 DR » sur la ligne résolue — le chemin du store fige l
     const a = combatant({ id: 'A', kind: 'heros', fortune: 4, pos: { x: 0, y: 0 }, weapons: [arbalete] } as never);
     const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 }, weapons: [] as never });
     banc.setState({
-      mode: 'battle', scene: scene(), party: [a], gameTime: 0,
+      mode: 'battle', scene: scene(), party: [a], gameTime: 12 * 60,
       battle: { combatants: [a, b], order: [a.id, b.id], baseOrder: [a.id, b.id], turn: 0, round: 1, movementUsed: 0, acted: false, log: [], over: null, action: null, selectedSpellId: null, reachable: new Map() },
       net: { mode: 'local', mySeat: 0, gmSeat: 0, ownership: {} },
       pendingAttack: { attackerId: a.id, targetId: b.id, location: null, result: null, ...(weaponUid ? { weaponUid } : {}) },
@@ -725,7 +725,7 @@ describe('BOUTON « +1 DR » sur la ligne résolue — le chemin du store fige l
     const a = combatant({ id: 'A', kind: 'heros', fortune: 4, pos: { x: 0, y: 0 }, weapons: [arc] } as never);
     const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 }, weapons: [] as never });
     banc.setState({
-      mode: 'battle', scene: scene(), party: [a], gameTime: 0,
+      mode: 'battle', scene: scene(), party: [a], gameTime: 12 * 60,
       battle: { combatants: [a, b], order: [a.id, b.id], baseOrder: [a.id, b.id], turn: 0, round: 1, movementUsed: 0, acted: false, log: [], over: null, action: null, selectedSpellId: null, reachable: new Map() },
       net: { mode: 'local', mySeat: 0, gmSeat: 0, ownership: {} },
       // `it-99` : uid d'une possession NON tenue (hors loadout actif) — exactement ce que la recette a posé.
@@ -768,7 +768,7 @@ describe('TIR DÉFENDU : les influences ne transforment pas le tir en frappe (#1
       characteristics: { 'capacite-de-combat': 25, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 70, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     });
     banc.setState({
-      mode: 'battle', scene: scene(), party: [a], gameTime: 0,
+      mode: 'battle', scene: scene(), party: [a], gameTime: 12 * 60,
       battle: { combatants: [a, b], order: [a.id, b.id], baseOrder: [a.id, b.id], turn: 0, round: 1, movementUsed: 0, acted: false, log: [], over: null, action: null, selectedSpellId: null, reachable: new Map() },
       // Pas de siege MJ : l'ennemi n'est pas SURFACE, il oppose donc sa defense automatiquement.
       net: NET_LOCAL,

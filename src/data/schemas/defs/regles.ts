@@ -25,8 +25,9 @@ export const famille = 'entite';
  *  Désavantage, sans montant, un seul des quatre. `famille` est celle de la ligne
  *  émise (`LDB 14 l.48`) ; `seuil` fait de la rangée un PALIER (`palierSchema`) de la grandeur qui la sélectionne
  *  (cibles, attaquants), `plafond` en est le plafond en facteur de la Portée d'une bande de tir, `plafondMetres` en
- *  mètres ; `canal` borne la rangée aux attaques de sa portée, absente elle les vise toutes. CRB 024 l.50-54, l.67-75 ;
- *  CRB 086 l.126 ; CRB 036 l.153-171 */
+ *  mètres ; `canal` borne la rangée aux attaques de sa portée, absente elle les vise toutes ; `engageeAvec` nomme les
+ *  engagés de la cible qui font la circonstance. CRB 024 l.50-54, l.67-75 ; CRB 086 l.126 ; CRB 036 l.153-171, l.203 ;
+ *  LDB 14 l.116 */
 const rangeeSchema = nommerChamps(z.strictObject({
   id: z.string(),
   label: z.string().min(1),
@@ -42,6 +43,7 @@ const rangeeSchema = nommerChamps(z.strictObject({
   plafond: z.number().optional(),
   plafondMetres: z.number().optional(),
   canal: porteeDAssautSchema.optional(),
+  engageeAvec: enumNomme({ allie: 'Engagée avec un allié de l’attaquant', quiconque: 'Engagée' }).optional(),
 }).superRefine((r, ctx) => {
   if ([r.palier, r.valeur, r.dr, r.sens].filter((x) => x !== undefined).length !== 1)
     ctx.addIssue({ code: 'custom', path: ['palier'], message: `rangée « ${r.id} » : exactement un de \`palier\`, \`valeur\`, \`dr\` ou \`sens\`.` });
@@ -59,6 +61,7 @@ const rangeeSchema = nommerChamps(z.strictObject({
   plafond: { label: 'Plafond', hint: 'Plafond de la grandeur qui sélectionne la rangée' },
   plafondMetres: { label: 'Plafond (m)', hint: 'Plafond en mètres de la distance qui sélectionne la rangée' },
   canal: { label: 'Canal', hint: 'Les attaques que la rangée vise ; absent : toutes' },
+  engageeAvec: { label: 'Cible engagée avec', hint: 'Les engagés de la cible qui font la circonstance, et parmi lesquels le tir dévie' },
 });
 
 /** Un Test que la règle NOMME, document embarqué : son libellé d'affichage, la ligne du livre qui le

@@ -17,6 +17,7 @@ import { traitSeesInDark } from '../../engine/traits/dispatch';
 import { losBlockingTiles, barrierTilesFor } from './zones';
 import { chebyshev } from '../../engine/grid';
 import { effectiveTalents } from '../../engine/talentEffects';
+import { sceneIsDark } from './sceneRules';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
@@ -226,8 +227,14 @@ export function isFlankOrRear(targetFacing: Dir8, dirToAttacker: Dir8): boolean 
 }
 
 /** Voit dans l'obscurité : Trait Vision nocturne / Infravision (LDB 85) ou Talent Vision nocturne (LDB 10). */
-export function seesInDark(c: Combatant): boolean {
+function seesInDark(c: Combatant): boolean {
   return traitSeesInDark(c.traits) || effectiveTalents(c).some((t) => t.talentId === 'vision-nocturne');
+}
+
+/** La cible d'une attaque de `attaquant` est-elle dans l'obscurité pour lui : la scène est sombre (`sceneIsDark`) et il
+ *  n'y voit pas (`seesInDark`). LDB 14 l.75, l.79 ; CRB 024 l.31 */
+export function cibleDansLeNoir(scene: Pick<Scene, 'ambiance'>, gameTime: number, attaquant: Combatant): boolean {
+  return sceneIsDark(scene, gameTime) && !seesInDark(attaquant);
 }
 
 /** Instantané de `annulerLeDeplacement` (R6/LOT 6, #199) : ce que capture le PREMIER segment de Mouvement (ou de

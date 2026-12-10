@@ -15,7 +15,7 @@ import { MARCHANDAGE } from '../engine/bargain';
 import type { TrappingResolver } from '../engine/items';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { bouclierDuBinome, bouclierDuBinomeEnJeu } from './combat/surnombre';
+import { bouclierDuBinome, bouclierDuBinomeEnJeu, surnombreSubi } from './combat/surnombre';
 import type { IdDeRangee } from './designations';
 import type {
   IssueOpposee,
@@ -190,7 +190,7 @@ import {
 } from '../engine/tests';
 import { sommeDesModificateursDR, type Difficulty } from '../engine/types';
 import { d100 } from '../engine/dice';
-import type { TestNomme } from '../engine/reglesChiffrees';
+import { ligneDeRegle, type TestNomme } from '../engine/reglesChiffrees';
 import { runFromTest, fallFromTest } from '../engine/movement';
 import { rollCrewRole, forceCrewRole } from './shipManeuver';
 import { drDuCritiqueDeNavire } from '../engine/shipCritical';
@@ -1865,12 +1865,16 @@ export const FLOWS = paresseux({
     key: 'pendingDisengage',
     rolled: (p) => !!p.result,
     actorId: (p) => p.moverId,
-    // Esquive (`mountedDodgeMods`), ou Représentation (Acrobaties). LDB 15 l.49 ; CRB 035 l.49
+    // Esquive (`mountedDodgeMods`), ou Représentation (Acrobaties), et la source du partant en Surnombre. LDB 15 l.49 ;
+    // CRB 035 l.49
     rollActor: (s: Jeu & Partial<CatalogueDeLaPartie>, actor) => {
       const cat = catalogueDu(s);
-      if (!s.pendingDisengage?.parAcrobaties) return rollMeleeDefender(actor, 'esquive', battleRng(), mountedDodgeMods(actor, cat), undefined, undefined, undefined, cat);
+      const enSurnombre = ligneDeRegle('desengagement', 'en-surnombre', undefined, cat);
+      if (enSurnombre && !('sens' in enSurnombre)) throw new Error('Règle « desengagement » : la rangée « en-surnombre » en vigueur n’est pas une source de Désavantage.');
+      const sources = enSurnombre && s.battle && surnombreSubi(s.battle.combatants, actor, cat) ? [enSurnombre] : [];
+      if (!s.pendingDisengage?.parAcrobaties) return rollMeleeDefender(actor, 'esquive', battleRng(), mountedDodgeMods(actor, cat), undefined, undefined, undefined, cat, sources);
       const sujet = { skill: ACROBATIES };
-      return { ...rollTest({ porteur: actor.id, teste: sujet }, testValue(actor, sujet, undefined, cat), 'intermediaire', battleRng(), 0, undefined, cat), base: skillBaseValue(actor, sujet, cat) };
+      return { ...rollTest({ porteur: actor.id, teste: sujet }, testValue(actor, sujet, undefined, cat), 'intermediaire', battleRng(), 0, undefined, cat, sources), base: skillBaseValue(actor, sujet, cat) };
     },
     teste: (actor, s) => designeGaranti(testeDuDesengagement(actor, !!s.pendingDisengage?.parAcrobaties, catalogueDu(s)), actor.id),
     actorTR: (p) => p.def, putActorTR: (tr) => ({ def: tr }),

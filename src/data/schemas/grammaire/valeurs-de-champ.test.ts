@@ -255,6 +255,9 @@ const NOMMES = [
   'arme|morsure|caudale|cornes|souffle|vomi|tentacules|etreinte|regard|langue|hurlement|pietinement',
   'allie|ennemi',
   'allie|neutre|hostile',
+  // `rangeeSchema.engageeAvec` (`defs/regles.ts`) : les engagés de la cible qui font le tir dans la mêlée, LDB 14 l.116 ;
+  // CRB 036 l.203.
+  'allie|quiconque',
   'bravoure|ami|staggering|belligerent|blackout',
   'fixed|perDR|perHit|perKill',
   'generalDown|intervention|noIntervention|combatWon|combatLost',

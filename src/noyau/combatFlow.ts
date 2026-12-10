@@ -159,7 +159,7 @@ import {
   type SuiteDuMode,
   rangeBandId,
 } from '../engine/combat';
-import { ligneDeRegle, ligneDeValeur, testDeRegle } from '../engine/reglesChiffrees';
+import { ligneDeRegle, rangeesDeRegle, testDeRegle } from '../engine/reglesChiffrees';
 import {
   cibleDeMeleeOuverte,
   engage,
@@ -426,7 +426,7 @@ import { ficheDuPnjDeScene, nomDIndividu } from './monde/sceneNpc';
 import { garanti } from '../lib/garanti';
 import { progresDeRecharge } from './progresEtendu';
 import { touchActors, windsMagicModOf, seaMagicContext, ventsAnnonces } from './combatOrParty';
-import { campOf, estUnHeros, followsCharacterRules, effectivelyHostile, tireSesMunitions } from '../engine/relations';
+import { campOf, relationBetween, estUnHeros, followsCharacterRules, effectivelyHostile, tireSesMunitions } from '../engine/relations';
 import type { ShipRig } from '../engine/combat';
 import { rigDuNavire } from '../engine/shipBuild';
 import { loadRegister, weaponLoaded, reloadProgressOf, objetSourceDeLArme, isWeaponActive } from '../engine/weaponLoad';
@@ -695,7 +695,6 @@ import { subirLaTerreur } from './cibleAcquise';
 import { appliquerLaBrancheDePsychologie } from './encounterPsychFlow';
 import { opPsy } from '../engine/psych/opsPsy';
 import { estCibleType, identiteDeCiblage, libelleDePsy, type CiblePsy } from '../engine/psych/ciblage';
-import { sceneIsDark } from './monde/sceneRules';
 import { jourDeVoyageActif, meteoDuLieu } from './meteoDuLieu';
 import {
   weatherRangedUseless, weatherPowderUseless,
@@ -728,7 +727,7 @@ import { massBattleTrackHit } from './massBattleFlow';
 // Géométrie de combat (`combatGeometry`) et gestes de placement (`combatPlacement`) — usage interne.
 import {
   occupied, moveEnv, inRect,
-  isFlankOrRear, seesInDark, smokeOf,
+  cibleDansLeNoir, isFlankOrRear, smokeOf,
 } from './monde/combatGeometry';
 import { displaceSmaller, garderLesFichesDesPnj, removeEntities, applyZoneCrossings } from './combatPlacement';
 import { releaseSeat, releaseUnavailableSeats } from './monde/seating';
@@ -1128,13 +1127,24 @@ function refusDeLArmeSansCible(get: Get<JeuAvecCatalogue>, active: Combatant, w:
   return null;
 }
 
-/** LDB 14 l.106, l.116. */
-export function strayShotVictim(res: AttackResult, attacker: Combatant, target: Combatant, battle: BattleState, rng: RNG, cat: Catalogue = catalogueDuProcessus()): Combatant | null {
-  const penalite = ligneDeValeur('tir-dans-un-combat-au-corps-a-corps', 'tir-dans-la-melee', undefined, cat);
-  if (res.hit || !res.attackerDetail || !penalite) return null;
+/** La victime d'un tir manqué par la seule ligne `penalite` du tir dans la mêlée : l'un des engagés `engages` de la cible
+ *  que vise sa rangée (`AttackEnv.inMelee`), au hasard ; `null` quand le tir n'aurait pas touché sans elle. LDB 14 l.116 ;
+ *  CRB 036 l.203 */
+export function strayShotVictim(res: AttackResult, penalite: Parameters<typeof rejeuSansLaLigne>[1], engages: readonly Combatant[], rng: RNG, cat: Catalogue = catalogueDuProcessus()): Combatant | null {
+  if (res.hit || !res.attackerDetail || !engages.length) return null;
   if (!rejeuSansLaLigne(res.attackerDetail, penalite, getTestPolicy(cat)).success) return null; // n'aurait pas touché même sans la pénalité
-  const allies = engagesDe(target, battle.combatants).filter((c) => c.kind === attacker.kind);
-  return allies.length ? allies[rng.int(0, allies.length - 1)] : null;
+  return engages[rng.int(0, engages.length - 1)];
+}
+
+/** Les engagés de `cible`, `attaquant` compris, quand son tir est un tir dans la mêlée : la rangée en vigueur existe et
+ *  la cible est engagée avec l'un de ceux que nomme son `engageeAvec` (un allié de l'attaquant, ou quiconque) ; aucun
+ *  sinon. LDB 14 l.114 ; CRB 036 l.203 */
+export function engagesDuTirDansLaMelee(battle: BattleState, attaquant: Combatant, cible: Combatant, cat: Catalogue = catalogueDuProcessus()): Combatant[] {
+  const rangee = rangeesDeRegle('tir-dans-un-combat-au-corps-a-corps', cat).find((r) => r.id === 'tir-dans-la-melee');
+  if (!rangee) return [];
+  const engages = engagesDe(cible, battle.combatants, cat);
+  const allie = (c: Combatant) => relationBetween({ id: attaquant.id, camp: campOf(attaquant) }, { id: c.id, camp: campOf(c) }) === 'allie';
+  return rangee.engageeAvec !== 'allie' || engages.some(allie) ? engages : [];
 }
 
 /** LDB 14 l.106. */
@@ -1331,9 +1341,9 @@ function visibiliteDeLAttaque(get: Get<JeuAvecCatalogue>, weapon: Weapon, distan
 /** Environnement d'attaque (LdV/couvert/météo/mouvement/tir-mêlée/surnombre/monture) — SOURCE UNIQUE
  *  des modificateurs positionnels/scéniques, partagée par la RÉSOLUTION (`resolveAttack`) ET l'APERÇU
  *  (`previewAttack`), pour que l'aperçu affiche EXACTEMENT ce que le jet appliquera (R4). Pur (lit l'état).
- *  `blocked` = tir sans Ligne de Vue ; `inMelee`/`crowd`/`cm` servent à la résolution (tir dévié,
- *  « Tirer dans le tas ») — l'aperçu n'utilise que `env`/`blocked`. */
-export interface AttackEnv { env: LigneDeModificateur[]; blocked: boolean; inMelee: boolean; crowd: Combatant[]; cm: LigneDeModificateur | null; flankRear?: boolean; }
+ *  `blocked` = tir sans Ligne de Vue ; `inMelee` (les engagés de la cible, tireur compris, quand le tir est dans la
+ *  mêlée, vide sinon), `crowd`/`cm` servent à la résolution (tir dévié, « Tirer dans le tas ») — l'aperçu n'utilise que `env`/`blocked`. */
+export interface AttackEnv { env: LigneDeModificateur[]; blocked: boolean; inMelee: Combatant[]; crowd: Combatant[]; cm: LigneDeModificateur | null; flankRear?: boolean; }
 export function attackEnv(
   get: Get<JeuAvecCatalogue>,
   attacker: Combatant,
@@ -1351,6 +1361,10 @@ export function attackEnv(
   const canal = weapon.type === 'distance' ? 'distance' : 'melee';
   const env: LigneDeModificateur[] = [];
   const poser = (l: LigneDeModificateur | null) => { if (l) env.push(l); };
+  // Cible dans l'obscurité, chaque rangée sur son canal : LDB 14 l.75, l.79 ; CRB 024 l.31.
+  const noir = cibleDansLeNoir(scene, s.gameTime, attacker)
+    ? [ligneDeRegle('cible-dissimulee', 'obscurite', { canal }, cat), ligneDeRegle('cible-dissimulee', 'combat-rapproche-dans-le-noir', { canal }, cat)]
+    : [];
   // Empoignade (LDB 14 l.169) : un attaquant NON partie à l'Empoignade, mêlée comme tir.
   poser(grappleEnvMod(attacker, target, enBataille?.combatants ?? [], cat));
   // Couvert de la cible (LDB 14 l.72, l.81, l.86 ; CRB 036 l.159) sur le canal de sa rangée.
@@ -1374,11 +1388,11 @@ export function attackEnv(
       .map((c) => c.pos!);
     const losTo = viseeDe(attacker.pos!);
     const los = lineOfSightCover(scene, attacker.pos!, losTo, occupants, smokeOf(battle), cat);
-    if (los.blocked) return { env, blocked: true, inMelee: false, crowd: [], cm: null }; // pas de LdV (LDB 13 l.114)
+    if (los.blocked) return { env, blocked: true, inMelee: [], crowd: [], cm: null }; // pas de LdV (LDB 13 l.114)
     // Temps du lieu (`meteoDuLieu`) : EDOC 8 l.76, l.82, l.127.
     if (temps) {
-      if (weatherRangedUseless(temps, cat)) return { env, blocked: true, inMelee: false, crowd: [], cm: null };
-      if (weatherPowderUseless(temps, cat) && groupeAPoudre(weaponGroup(weapon), cat)) return { env, blocked: true, inMelee: false, crowd: [], cm: null };
+      if (weatherRangedUseless(temps, cat)) return { env, blocked: true, inMelee: [], crowd: [], cm: null };
+      if (weatherPowderUseless(temps, cat) && groupeAPoudre(weaponGroup(weapon), cat)) return { env, blocked: true, inMelee: [], crowd: [], cm: null };
       poser(weatherAttackLine(temps, canal, cat));
     }
     // Commandant d'équipe (AA 13 l.29-35) : un chef de pièce dirigé tire au score de Projectiles de son
@@ -1392,9 +1406,7 @@ export function attackEnv(
     const coque = servi?.hull ?? (bord === undefined || bord === target.id ? undefined : inBattleId(battle, bord));
     const cover = couvertDuTir(scene, los.cover, corpsA!, corpsC!, cat);
     couvrir(coque ? couvertLePlusProtecteur(cover, couvertDuPoste(coque, servi?.poste, cat)) : cover);
-    // Vision nocturne / Infravision (LDB 85) ou Talent Vision nocturne : annule la pénalité d'obscurité.
-    // Cible dissimulée par l'obscurité (LDB 14 l.75), sommée sous le plafond de `combineMods` (LDB 14 l.95).
-    if (sceneIsDark(scene, s.gameTime) && !seesInDark(attacker)) poser(ligneDeRegle('cible-dissimulee', 'obscurite', undefined, cat));
+    noir.forEach(poser); // sommée sous le plafond de `combineMods` (LDB 14 l.95)
     // Tir en bougeant (LDB 14 l.70) : si l'on bouge ET tire au même Round. Le Mouvement étant
     // DÉCOMPOSABLE (on peut bouger APRÈS le tir), un HÉROS qui garde sa mobilité encaisse la pénalité par défaut ;
     // il ne l'évite qu'en décidant de tirer IMMOBILE (tirImmobile → consomme son Mouvement, cf. jetValider('attaque'))
@@ -1404,11 +1416,10 @@ export function attackEnv(
       ? (battle.movementUsed > 0 || (mountMovement(battle, attacker, sceneMetresPerTile(scene)) > 0 && !opts?.tirImmobile))
       : battle.movementUsed > 0;
     if (mobileShot) poser(ligneDeRegle('tir-en-mouvement', 'tir-en-mouvement', undefined, cat));
-    // Tir dans la mêlée (LDB 14 l.116) : la cible est Engagée avec un allié du tireur. Règle optionnelle
-    // « Tir dans un corps à corps » (LDB 14 l.112-116) : si désactivée, ni pénalité NI artefact d'aperçu
-    // (`inMelee` reste false → pas de tir égaré non plus).
-    const inMelee = !!regle('combat-tir-dans-la-melee', cat) && engagesDe(target, battle.combatants).some((ally) => ally.kind === attacker.kind);
-    if (inMelee && !opts?.dansLeTas) poser(ligneDeRegle('tir-dans-un-combat-au-corps-a-corps', 'tir-dans-la-melee', undefined, cat)); // « Tirer dans le tas » la REMPLACE par son bonus (l.116)
+    // Tir dans la mêlée : sa ligne, quand la cible a des engagés qui la font ; sans eux, ni pénalité NI tir dévié.
+    // LDB 14 l.112-116 ; CRB 036 l.203
+    const inMelee = engagesDuTirDansLaMelee(battle, attacker, target, cat);
+    if (inMelee.length && !opts?.dansLeTas) poser(ligneDeRegle('tir-dans-un-combat-au-corps-a-corps', 'tir-dans-la-melee', { canal }, cat)); // « Tirer dans le tas » la REMPLACE (LDB 14 l.116 ; CRB 036 l.205)
     env.push(...mountedAttackMods(battle, attacker, target, 'distance', cat)); // LDB 14 l.180
     // « Tirer dans le tas » (LDB 14 l.106) : selon la taille du groupe serré.
     const crowd = opts?.dansLeTas ? crowdEligible(scene, battle, attacker, target, cat) : [];
@@ -1417,6 +1428,7 @@ export function attackEnv(
     return { env, blocked: false, inMelee, crowd, cm };
   }
   if (temps) poser(weatherAttackLine(temps, canal, cat)); // LDB 14 l.76
+  noir.forEach(poser);
   // Le coup par-dessus une arête : arbitrages #4105 du 2026-11-13 et #4291 du 2026-11-15 ; croisée, règle `combat-croisee-melee-difficulte`.
   if (corpsA && corpsC) {
     const croisee = couvertDepuisDifficulte(regle('combat-croisee-melee-difficulte', cat));
@@ -1437,7 +1449,7 @@ export function attackEnv(
     poser(surnombreDeLAttaque(enBataille.combatants, attacker, target, cat)); // LDB 14 l.110 ; CRB 036 l.167
     env.push(...mountedAttackMods(enBataille, attacker, target, 'melee', cat)); // LDB 14 l.180/181
   }
-  return { env, blocked: false, inMelee: false, crowd: [], cm: null, flankRear };
+  return { env, blocked: false, inMelee: [], crowd: [], cm: null, flankRear };
 }
 
 /** Distance en cases entre les corps qui portent l'attaque et sa cible (LDB 14 l.175-187). */
@@ -1494,7 +1506,6 @@ export function resolveAttack(
   if (blocked) return null; // pas de Ligne de Vue (mur/décor/fumée) → pas de tir (LDB 13 l.114)
   if (weapon.type === 'distance') {
     const resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
-    const grille = garanti(battle, attacker.id, 'combat du tir');
     const dist = distanceDeLAttaque(s, attacker, target, weapon, cat);
     const modsDR = visibiliteDeLAttaque(get, weapon, dist * mpt, tirIndirect);
     // LDB 14 l.106
@@ -1504,7 +1515,10 @@ export function resolveAttack(
         const victim = crowd[battleRng().int(0, crowd.length - 1)]; // « appliqué au hasard parmi les cibles éligibles »
         const ad = res.attackerDetail!;
         const rescued = !!cm && !('sens' in cm) && !rejeuSansLaLigne(ad, cm, getTestPolicy(cat)).success; // aurait échoué sans le bonus → 0 DR (l.146)
-        const atk = evaluateTest(res.attackerRoll, cibleDuJetDeCombat(rescued ? res.attackerRoll : ad.target), undefined, getTestPolicy(cat));
+        const atk = {
+          ...evaluateTest(res.attackerRoll, cibleDuJetDeCombat(rescued ? res.attackerRoll : ad.target), undefined, getTestPolicy(cat)),
+          ...(ad.sources ? { sources: ad.sources } : {}), ...(ad.soldeDAvantage ? { soldeDAvantage: ad.soldeDAvantage } : {}), // CRB 024 l.50-54
+        };
         const stray = resolveStrayRangedHit(attacker, victim, weapon, atk, { rng: battleRng(), catalogue: cat }, ad, withhold);
         stray.incidents = [{ id: 'tirDansLeTas', reussiteDueAuBonus: rescued }];
         return { res: stray, weapon, victim };
@@ -1512,7 +1526,7 @@ export function resolveAttack(
       return { res, weapon };
     }
     const res = resolveRanged(resolveTrapping, attacker, target, weapon, battleRng(), dist, location, env, defenseAutoDuTir(get, attacker, target, weapon, dist), mpt, withhold, modsDR, undefined, cat);
-    return { ...tirDevieDansLaMelee(grille, attacker, target, weapon, res, inMelee, withhold, cat), weapon };
+    return { ...tirDevieDansLaMelee(attacker, weapon, res, inMelee, withhold, cat), weapon };
   }
   // LDB 14 l.183-184
   const dmgProxy = chargeDmgProxy(battle?.combatants, attacker, fromCharge);
@@ -1524,15 +1538,18 @@ export function resolveAttack(
   return { res: resolveMelee(attacker, target, weapon, battleRng(), { defense, ...(feinte && !surfaced ? { sub: substitutionJetee(target, feinte.id, cat) } : {}), location, env, dodgeMods: mountedDodgeMods(target, cat), dmgProxy, withhold, flankRear, bouclierDuBinome: bouclierDuBinomeEnJeu(get(), target, cat) }, cat), weapon };
 }
 
-/** Le tir manqué par la seule pénalité du tir dans la mêlée dévie et frappe un allié intercalé, touche acquise
- *  et dégâts recalculés sur lui. LDB 14 l.116 */
+/** Le tir manqué par la seule ligne du tir dans la mêlée dévie et frappe l'un des engagés `inMelee` de la cible autre que
+ *  le tireur, touche acquise et dégâts recalculés sur lui ; une source d'Avantage n'a jamais fait manquer un tir.
+ *  LDB 14 l.116 ; CRB 036 l.203 */
 function tirDevieDansLaMelee(
-  grille: BattleState, attacker: Combatant, target: Combatant, weapon: Weapon, res: AttackResult,
-  inMelee: boolean, withhold: boolean | undefined, cat: Catalogue,
+  attacker: Combatant, weapon: Weapon, res: AttackResult,
+  inMelee: readonly Combatant[], withhold: boolean | undefined, cat: Catalogue,
 ): { res: AttackResult; victim?: Combatant } {
-  const ally = inMelee ? strayShotVictim(res, attacker, target, grille, battleRng(), cat) : null;
-  const penalite = ligneDeValeur('tir-dans-un-combat-au-corps-a-corps', 'tir-dans-la-melee', undefined, cat);
-  if (!ally || !penalite) return { res };
+  const l = ligneDeRegle('tir-dans-un-combat-au-corps-a-corps', 'tir-dans-la-melee', { canal: 'distance' }, cat);
+  const penalite = l && 'sens' in l ? (l.sens === 'desavantage' ? { ...l, sens: l.sens } : null) : l;
+  if (!penalite) return { res };
+  const ally = strayShotVictim(res, penalite, inMelee.filter((c) => c.id !== attacker.id), battleRng(), cat);
+  if (!ally) return { res };
   const ad = res.attackerDetail!;
   const atk = rejeuSansLaLigne(hydrateAttackTR(ad, cat), penalite, getTestPolicy(cat));
   const stray = resolveStrayRangedHit(attacker, ally, weapon, atk, { rng: battleRng(), catalogue: cat }, ad, withhold);
@@ -1574,7 +1591,7 @@ export function resolveDualSecond(
     const mpt = sceneMetresPerTile(s.scene);
     const dist = distanceDeLAttaque(s, attacker, target, arme, cat);
     const res = resolveRanged(resolveTrapping, attacker, target, arme, battleRng(), dist, opts?.location, env, defenseAutoDuTir(get, attacker, target, arme, dist), mpt, false, visibiliteDeLAttaque(get, arme, dist * mpt), jet, cat);
-    return { ...tirDevieDansLaMelee(garanti(s.battle, attacker.id, 'combat du tir'), attacker, target, arme, res, inMelee, undefined, cat), weapon: arme };
+    return { ...tirDevieDansLaMelee(attacker, arme, res, inMelee, undefined, cat), weapon: arme };
   }
   applyIncomingMeleeAdvantage(get, attacker, target, arme); // LDB 16 l.125
   const m = attackModifiers(attacker, target, arme, { kind: 'melee', location: opts?.location, env }, cat);
@@ -4722,17 +4739,15 @@ export function heldGroundStanceBlock(battle: BattleState, c: Combatant, metresP
   return null;
 }
 
-/** « TIRER DANS LE TAS » est-il armable ? Même contrat de retour que `heldGroundStanceBlock`.
- * `LDB 14 l.106` (bonus +20/+40/+60 selon la taille du groupe, succès appliqué au hasard) et
- * `LDB 14 l.116` (« Si vous n'avez cure de savoir sur qui vous tirez, vous gagnez un bonus allant de
- * +20 à +60 ») : c'est un CHOIX du tireur, donc une posture — et il n'a d'objet que face à un groupe
- * SERRÉ (le seuil est celui de `crowdMod`, jamais un compte recopié).
- * `target` absente = question de CONTEXTE (la console arme avant toute cible) : un groupe suffit. */
+/** « TIRER DANS LE TAS » est-il armable ? Même contrat de retour que `heldGroundStanceBlock`. Une posture du tireur,
+ * armable face à une cible dont le groupe atteint un seuil de `crowdMod`, ou dont le tir serait dans la mêlée
+ * (`engagesDuTirDansLaMelee` non vide). `target` absente = question de contexte (la console arme avant toute cible) :
+ * une telle cible suffit. LDB 14 l.106 ; LDB 14 l.116 ; CRB 036 l.199 ; CRB 036 l.205 */
 export function intoCrowdStanceBlock(scene: Scene | null, battle: BattleState, c: Combatant, weapon: Weapon | undefined = undefined, target: Combatant | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): string | null {
   if (c.kind !== 'heros') return tr('agate.stanceHeroOnlyCrowd');
   const tir = weapon ? weapon.type === 'distance' : c.weapons.some((w) => w.type === 'distance');
   if (!tir) return tr(weapon ? 'agate.stanceNotAShot' : 'agate.stanceNoRangedWeapon');
-  const serre = (t: Combatant) => !!crowdMod(crowdEligible(scene, battle, c, t, cat).length, cat);
+  const serre = (t: Combatant) => !!crowdMod(crowdEligible(scene, battle, c, t, cat).length, cat) || engagesDuTirDansLaMelee(battle, c, t, cat).length > 0;
   const groupe = target
     ? serre(target)
     : battle.combatants.some((t) => t.id !== c.id && !isOutOfAction(t, cat) && !!t.pos && serre(t));

@@ -48,6 +48,8 @@ export type RuleId =
   | 'empoignade'
   /** Charge : le Mouvement qui ouvre un corps à corps (`LDB 15 l.35-37`). */
   | 'charger'
+  /** Désengagement : quitter un Engagement (`LDB 15 l.45-49`, `CRB 035 l.43-51`). */
+  | 'desengagement'
   | 'soutien'
   | 'sombre-pacte'
   | 'chance'
@@ -112,7 +114,7 @@ export const RANGEES_DE_REGLE = {
   viser: ['viser'],
   'viser-une-localisation': ['localisation'],
   'superiorite-numerique': ['deux-contre-un', 'trois-contre-un'],
-  'tirer-dans-le-tas': ['petit-groupe', 'groupe-important', 'foule'],
+  'tirer-dans-le-tas': ['petit-groupe', 'groupe-important', 'foule', 'groupe'],
   'sur-la-defensive': ['sur-la-defensive'],
   'attaque-de-flanc-ou-de-dos': ['flanc-ou-dos'],
   fuite: ['dos-tourne'],
@@ -121,7 +123,7 @@ export const RANGEES_DE_REGLE = {
   'cible-en-contrebas': ['en-contrebas', 'en-hauteur'],
   'combat-monte': ['cible-plus-petite', 'cibler-le-cavalier', 'esquive-a-cheval'],
   'possession-pas-a-sa-taille': ['possession-pas-a-sa-taille'],
-  'cible-dissimulee': ['obscurite'],
+  'cible-dissimulee': ['obscurite', 'combat-rapproche-dans-le-noir'],
   'climat-extreme': ['climat-extreme'],
   'tir-sous-la-pluie': ['pluie'],
   'tir-sous-la-pluie-diluvienne': ['pluie-diluvienne'],
@@ -137,6 +139,7 @@ export const RANGEES_DE_REGLE = {
   'equipe-incomplete-machine-de-guerre': ['equipe-incomplete'],
   avantage: ['par-point'],
   soutien: ['aide'],
+  desengagement: ['en-surnombre'],
   'allure-forcee-attelage': ['par-km'],
   'lieu-de-l-entretien-du-navire': ['en-mer', 'chantier-specialise'],
 } as const satisfies Partial<Record<RuleId & IdsParEspace['regles.json'], readonly string[]>>;

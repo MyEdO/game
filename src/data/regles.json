@@ -380,6 +380,41 @@
         "famille": "circonstance",
         "seuil": 13
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "036",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "shooting-into-a-group",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "b2092977aca5a57c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 167,
+          "note": "CRB 036 l.199"
+        },
+        "rangees": [
+          {
+            "id": "groupe",
+            "label": "Tir dans un groupe",
+            "sens": "avantage",
+            "famille": "circonstance",
+            "seuil": 6
+          }
+        ]
+      }
     ]
   },
   {
@@ -1443,7 +1478,51 @@
         "id": "tir-dans-la-melee",
         "label": "Tir dans la mêlée",
         "valeur": -20,
-        "famille": "circonstance"
+        "famille": "circonstance",
+        "engageeAvec": "allie"
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "036",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "shooting-into-melee",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "4c3744b866bf53a3"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 167,
+          "note": "CRB 036 l.203-205"
+        },
+        "rangees": [
+          {
+            "id": "tir-dans-la-melee",
+            "label": "Tir dans la mêlée",
+            "sens": "desavantage",
+            "famille": "circonstance",
+            "canal": "distance",
+            "engageeAvec": "quiconque"
+          }
+        ]
+      },
+      {
+        "when": {
+          "rule": "combat-tir-dans-la-melee",
+          "equals": false
+        },
+        "rangees": []
       }
     ]
   },
@@ -1475,7 +1554,15 @@
         "id": "obscurite",
         "label": "Obscurité",
         "palier": "difficile",
-        "famille": "circonstance"
+        "famille": "circonstance",
+        "canal": "distance"
+      },
+      {
+        "id": "combat-rapproche-dans-le-noir",
+        "label": "Combat rapproché dans le noir",
+        "palier": "difficile",
+        "famille": "circonstance",
+        "canal": "melee"
       }
     ],
     "variants": [
@@ -1502,7 +1589,14 @@
           "page": 130,
           "note": "CRB 024 l.31"
         },
-        "rangees": []
+        "rangees": [
+          {
+            "id": "obscurite",
+            "label": "Obscurité",
+            "sens": "desavantage",
+            "famille": "circonstance"
+          }
+        ]
       }
     ]
   },
@@ -2855,7 +2949,41 @@
       "book": "livre-de-base",
       "page": 165,
       "note": "LDB 15 l.45-49"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "035",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "disengaging",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 3,
+              "sum": "f3640a5d3708ef54"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 163,
+          "note": "CRB 035 l.43-51"
+        },
+        "rangees": [
+          {
+            "id": "en-surnombre",
+            "label": "En surnombre",
+            "sens": "desavantage",
+            "famille": "circonstance"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "fuite",

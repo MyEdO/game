@@ -63,7 +63,10 @@ const LIVRE: Required<TableDuCoeur> = {
     'esquive-a-cheval': { mod: -20, ref: 'LDB 14 l.184' },
   },
   'possession-pas-a-sa-taille': { 'possession-pas-a-sa-taille': { mod: -20, ref: 'ADE II 2 l.753' } },
-  'cible-dissimulee': { obscurite: { mod: -20, ref: 'LDB 14 l.75' } },
+  'cible-dissimulee': {
+    obscurite: { mod: -20, ref: 'LDB 14 l.75' },
+    'combat-rapproche-dans-le-noir': { mod: -20, ref: 'LDB 14 l.79' },
+  },
   'climat-extreme': { 'climat-extreme': { mod: -20, ref: 'LDB 14 l.76' } },
   'neige-eau-terrain-difficile': { 'neige-eau-terrain-difficile': { mod: -30, ref: 'LDB 14 l.82' } },
   empoignade: {
@@ -88,6 +91,7 @@ const LIVRE: Required<TableDuCoeur> = {
   avantage: { 'par-point': { mod: 10, ref: 'LDB 14 l.215' } },
   'allure-forcee-attelage': { 'par-km': { mod: -10, ref: 'EDOC 07 l.229' } },
   soutien: {},
+  desengagement: {},
 };
 
 const CRB: TableDuCoeur = {
@@ -108,7 +112,10 @@ const CRB: TableDuCoeur = {
   },
   'main-secondaire': { 'main-secondaire': { mod: -2, echelle: 'dr', ref: 'CRB 036 l.170' } },
   'cible-sous-couverture': { 'couvert-ou-a-terre': { mod: -1, echelle: 'dr', ref: 'CRB 036 l.159' } },
-  'cible-dissimulee': {},
+  'cible-dissimulee': { obscurite: { mod: 0, echelle: 'source', sens: 'desavantage', ref: 'CRB 024 l.31' } },
+  'tir-dans-un-combat-au-corps-a-corps': { 'tir-dans-la-melee': { mod: 0, echelle: 'source', sens: 'desavantage', ref: 'CRB 036 l.203' } },
+  'tirer-dans-le-tas': { groupe: { mod: 0, echelle: 'source', sens: 'avantage', seuil: 6, ref: 'CRB 036 l.199' } },
+  desengagement: { 'en-surnombre': { mod: 0, echelle: 'source', sens: 'desavantage', ref: 'CRB 035 l.49' } },
   'climat-extreme': { 'climat-extreme': { mod: -3, echelle: 'dr', ref: 'CRB 036 l.160' } },
   'taille-cible-au-tir': {
     'plus-grand': { mod: 1, echelle: 'dr', ref: 'CRB 036 l.157' },
