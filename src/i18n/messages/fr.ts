@@ -5650,7 +5650,7 @@ export const fr = {
   'codex.op.octroiDeSymptome': 'développe le symptôme {nom}',
   'codex.op.octroiDeSymptome.echelon': 'développe le symptôme {nom} ({severite})',
   'codex.op.differe': 'déclenche plus tard : {ops}',
-  'codex.op.retraitDePoste': "perd une pièce d'artillerie",
+  'codex.op.retraitDePoste': "perd une pièce d'artillerie de la première famille qu'il porte ({familles})",
   'codex.op.moralDEquipage': "Moral de l'équipage {delta}",
   'codex.op.manann': 'Humeur de Manann {delta}',
   'codex.op.manann.facteur': 'Humeur de Manann : facteur « {nom} »',

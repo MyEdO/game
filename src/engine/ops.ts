@@ -1852,9 +1852,13 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'removeShipPoste': {
         // MDG 13 l.765 ; la coque (`target`) porte les postes, l'équipage vient de `ctx.crew`.
-        const postes = target.postes;
-        if (postes?.length) {
-          const [lost] = postes.splice(rng.int(0, postes.length - 1), 1);
+        const postes = target.postes ?? [];
+        const familleDe = (p: (typeof postes)[number]) => entreeDe('siegeEngines', p.item.trappingId, cat)?.famille;
+        const famille = o.familles.find((f) => postes.some((p) => familleDe(p) === f));
+        const candidats = postes.filter((p) => famille !== undefined && familleDe(p) === famille);
+        if (candidats.length) {
+          const lost = candidats[rng.int(0, candidats.length - 1)];
+          postes.splice(postes.indexOf(lost), 1);
           const chef = lost.crewIds?.[0] ? ctx.crew?.find((c) => c.id === lost.crewIds![0]) : undefined;
           if (chef?.mannedPoste === lost) { // il ne sert plus rien
             chef.mannedPoste = undefined;
