@@ -3908,7 +3908,6 @@ export const fr = {
   'sv.reparationTemporaireDegats': 'Dégâts de la réparation temporaire',
   'sv.reparationTemporaireCoque': 'Réparation temporaire : la coque subit {n} Dégât(s).',
   'sv.foulingMax': 'Salissures : la coque est déjà au pire (niveau {level}).',
-  'sv.exposure': 'Exposition',
   'sv.exhaustion': 'Épuisement',
   'sv.exhaustionTitle': 'Entretien — Épuisement',
   'sv.arrive': '— Accostage à {to} —',

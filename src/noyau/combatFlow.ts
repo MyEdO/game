@@ -1236,7 +1236,7 @@ export function expositionDeLaNuit(get: Get<JeuAvecCatalogue>): {
   const def = temperatureDef(id, catalogue);
   return {
     severite, tente, tests: exposureTestCount(severite, tente, catalogue),
-    temperature: { volet: garanti(def.exposure, id, 'volet d’Exposition'), difficulte: def.difficulty ?? DIFFICULTE_PAR_DEFAUT },
+    temperature: def.exposure && { volet: def.exposure, difficulte: def.difficulty ?? DIFFICULTE_PAR_DEFAUT },
   };
 }
 

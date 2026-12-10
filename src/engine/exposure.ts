@@ -55,9 +55,13 @@ const SECOND_FAIL: Record<ExposureKind, CharKey[]> = {
   chaleur: ['capacite-de-combat', 'capacite-de-tir', 'force', 'endurance', 'initiative', 'agilite', 'dexterite', 'sociabilite'],
 };
 
-/** Rang de l'échec d'Exposition (argument `failures` d'`applyExposureFailure`) déduit du nombre
- *  d'effets d'Exposition `exposition-${kind}` déjà posés sur le porteur. LDB 18 l.330, l.334 */
-export function exposureFailureRank(posed: number, kind: ExposureKind = 'froid'): number {
+/** L'id des effets qu'un échec d'Exposition de volet `kind` pose (`applyExposureFailure`). LDB 18 l.330, l.334 */
+const EFFET_D_EXPOSITION: Record<ExposureKind, string> = { froid: 'exposition-froid', chaleur: 'exposition-chaleur' };
+
+/** Rang du prochain échec d'Exposition de volet `kind` de `c` (argument `failures` d'`applyExposureFailure`), lu de
+ *  ses effets d'Exposition persistés. LDB 18 l.330, l.334 */
+export function exposureFailureRank(c: Combatant, kind: ExposureKind): number {
+  const posed = (c.activeEffects ?? []).filter((e) => e.effectId === EFFET_D_EXPOSITION[kind]).length;
   const first = FIRST_FAIL[kind].length;
   if (posed >= first + SECOND_FAIL[kind].length) return 3;
   return posed >= first ? 2 : 1;
@@ -119,7 +123,7 @@ export function applyExposureFailure(
 ): { log: EntreeDuJournal[]; wounds: number } {
   const log: EntreeDuJournal[] = [];
   const label = kind === 'froid' ? t('exp.labelFroid') : t('exp.labelChaleur');
-  const effectId = kind === 'froid' ? 'exposition-froid' : 'exposition-chaleur';
+  const effectId = EFFET_D_EXPOSITION[kind];
   const avant = c.wounds.current;
   let wounds = 0;
   if (failures <= 2) {
@@ -145,11 +149,13 @@ export function applyExposureFailure(
   return { log, wounds };
 }
 
-/** Pose une échéance d'horloge (`untilTime`) sur les effets permanents qui DÉCLARENT se dissiper au
- *  répit (`ActiveEffect.expiresOnRespite` — pénalités d'Exposition, posées au chaud/au frais). Le délai
- *  vient de l'appelant, qui lit la MÊME règle éditable `exposition-dissipation-heures` au camp comme en mer. */
-export function expireOnRespite(c: Combatant, untilTime: number): void {
+/** Échéance des pénalités d'Exposition de `c` (`ActiveEffect.expiresOnRespite`) : un répit commencé à la minute
+ *  `debutDuRepit` les arme toutes, à `exposition-dissipation-heures` heures de là (une pénalité déjà armée garde son
+ *  échéance) ; un Test d'Exposition (`debutDuRepit` nul) les remet toutes sans échéance. LDB 18 l.330, l.334 */
+export function expireOnRespite(c: Combatant, debutDuRepit: number | null, cat: Catalogue = catalogueDuProcessus()): void {
   for (const e of c.activeEffects ?? []) {
-    if (e.expiresOnRespite && e.duration.scale === 'permanent') e.duration = { scale: 'clock', until: untilTime };
+    if (!e.expiresOnRespite) continue;
+    if (debutDuRepit === null) e.duration = { scale: 'permanent' };
+    else if (e.duration.scale === 'permanent') e.duration = { scale: 'clock', until: debutDuRepit + regle('exposition-dissipation-heures', cat) * 60 };
   }
 }

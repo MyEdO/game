@@ -116,7 +116,7 @@ import { batir, developper, refusDeBatir, refusDeDevelopper } from './developpem
 import { reporterALaProchaineAventure } from './opsDIntermede';
 import { leverAuLieu } from './etatsDesLieux';
 import { apresLaPrise, choixDeRecolte, herbesARecolter, RECOLTE, TERMINER, zonesDeRecolte, type EtatDeRecolte } from './recolte';
-import { AVAILABILITIES } from '../engine/types';
+import { AVAILABILITIES, DIFFICULTE_PAR_DEFAUT } from '../engine/types';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { exposesALaPsychologie, openScriptedPsych } from './encounterPsychFlow';
 import { refusDOuvrirLaTaverne, tavernNpcOffers } from './tavernFlow';
@@ -135,7 +135,6 @@ import { traumaAvecConvalescence, avecSequelles, dechirureFractureFicheId, perma
 import { MINUTES_PER_DAY, ancreDePhase, dayIndex, minutesUntilNext, scheduleAt, semainesCompletes } from '../engine/clock';
 import { TIME_COST } from '../engine/timeCost';
 import { feedFromMeal, applyFaimTest, applySoifTest, embarquerDesVivres, rationsDeCale, rationsDuVivre, retirerDuVivre } from '../engine/provisions';
-import { type ExposureKind } from '../engine/exposure';
 import { avecLeMontant, toBrass, fromBrass } from '../engine/money';
 import {
   metaDuPrix,
@@ -2704,13 +2703,13 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     refusDOuverture: (e, s) => refusSansCible(effectTargets(s, e.target ?? 'groupe', e.heroId)),
     apply: (e, env) => {
       // LDB 18 l.326-334
-      const kind: ExposureKind = e.kind ?? 'froid';
+      const kind = e.kind;
       const cat = env.get().catalogue;
-      const { bande, journal } = exposureWaveBand(env.targets(e.target ?? 'groupe', e.heroId), {
-        route: 'exposition-nocturne', volet: kind, difficulte: 'intermediaire', vagues: Math.max(1, e.count ?? 2),
+      const { bande, applique } = exposureWaveBand(env.targets(e.target ?? 'groupe', e.heroId), {
+        route: 'exposition-nocturne', volet: kind, difficulte: DIFFICULTE_PAR_DEFAUT, vagues: Math.max(1, e.count ?? 2),
         stake: stakeRef('nuit', 'exposition-nocturne', undefined, cat),
       }, cat);
-      if (journal.length) { env.set(touchActors(env.get())); journal.forEach((l) => env.get().ecrireAuJournal(l)); }
+      if (applique.length) { env.set(touchActors(env.get())); applique.forEach((l) => env.get().ecrireAuJournal(l)); }
       if (bande.length) openSequence(env.get, env.set, { title: t(kind === 'froid' ? 'eff.expoFroidTitre' : 'eff.expoChaleurTitre'), icon: 'repos/froid', purpose: 'test', steps: bande });
     },
   },

@@ -1116,6 +1116,8 @@ export const temperatureSchema = structureDuDomaine(nommerChamps(z.strictObject(
   litresParJour: z.number().optional(),
   gatedByRule: ref('regleOptionnelle').optional(),
   source: sourceRefSchema,
+}).superRefine((temp, ctx) => {
+  if (temp.testEveryHours !== undefined && temp.exposure === undefined) ctx.addIssue({ code: 'custom', path: ['exposure'], message: 'un Test d’Exposition périodique (`testEveryHours`) nomme son volet (`exposure`)' });
 }), {
   id: { label: 'Identifiant' },
   label: { label: 'Libellé' },

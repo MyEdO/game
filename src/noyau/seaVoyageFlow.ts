@@ -1989,13 +1989,15 @@ function jouerLaTemperatureDuJour(get: Get, set: Set): void {
   if (!sea) return;
   const tdef = temperatureDef(sea.weather.temperature, catalogue);
   const expCount = seaExposureTestsPerDay(sea.weather.temperature, catalogue);
+  for (const h of get().party) if (!h.dead) expireOnRespite(h, get().gameTime, catalogue);
+  set({ party: [...get().party] });
   if (tdef.exposure && expCount > 0) {
-    const { bande, journal } = exposureWaveBand(get().party.filter((h) => !h.dead), {
+    const { bande, applique } = exposureWaveBand(get().party.filter((h) => !h.dead), {
       route: 'merExposition', volet: tdef.exposure, difficulte: tdef.difficulty ?? DIFFICULTE_PAR_DEFAUT, vagues: expCount,
       stake: stakeRef('voyage', 'voyage-exposition', { values: { chars: exposureFirstFailChars(tdef.exposure) } }, catalogue),
       pont: activeSeaPrecipitation(get), // MDG 13 l.185
     }, catalogue);
-    if (journal.length) tell(get, set, journal);
+    if (applique.length) tell(get, set, applique);
     if (bande.length) {
       const resolues = jouerLesBandesDeSanteEnMer(get, set, bande, 'seaExposure', 'Entretien — Exposition');
       if (!resolues) return; // fenêtre ouverte : clôture reprise par `dispatchCascadeDone` → `continueSeaDayAfterExposure`
@@ -2006,7 +2008,7 @@ function jouerLaTemperatureDuJour(get: Get, set: Set): void {
 }
 
 /**
- * PHASE 2b/3 (#1104b) : DISSIPATION des pénalités d'Exposition puis ÉPUISEMENT du rythme forcé
+ * PHASE 2b/3 (#1104b) : ÉPUISEMENT du rythme forcé
  * (ch.13 l.109-111). `doneSteps` : la cascade d'Exposition VIENT de se clôturer côté MJ
  * (`dispatchCascadeDone`) — ses lignes de résultat sont reversées dans `sea.lines` (même parité que
  * `continueSeaDayAfterScorbut`).
@@ -2017,18 +2019,7 @@ export function continueSeaDayAfterExposure(get: Get, set: Set, doneSteps?: Casc
   if (doneSteps) noteSeaLine(get, set, lignesResolues(doneSteps));
   const sea = plan.sea;
 
-  // DISSIPATION (purge #T3) : les pénalités d'Exposition s'échoient après `exposition-dissipation-heures`
-  // (règle ÉDITABLE, défaut 24 h) — MÊME règle que le répit au camp (`restFlow`), un seul réglage
-  // gouverne les deux répits. Elle tourne ICI — APRÈS l'application des échecs du jour (l'applier de
-  // cascade a déjà couru, chemin immédiat comme chemin surfacé) et à CHAQUE jour de mer, y compris les
-  // jours cléments : sinon une pénalité prise un jour froid resterait PERMANENTE faute d'horloge posée.
-  const { catalogue, gameTime, party } = get();
-  const echeance = gameTime + regle('exposition-dissipation-heures', catalogue) * 60;
-  for (const h of party) {
-    if (h.dead) continue;
-    expireOnRespite(h, echeance);
-  }
-  set({ party: [...party] });
+  const { catalogue } = get();
 
   // ÉPUISEMENT : MDG 13 l.62, l.111 ; #1595.
   const patients = sea.modeToday ? equipageImplique(get().party, sea.manieursToday ?? [], seaRig(get().travelPlan!.vehicle!, sea.modeToday, catalogue).competence, catalogue) : [];

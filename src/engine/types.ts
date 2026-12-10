@@ -683,9 +683,8 @@ export interface ActiveEffect {
    *  par l'horloge), sans durée = `{scale:'permanent'}`. */
   duration: Duration;
   /** POLITIQUE DE DURÉE déclarée à la pose : cet effet `permanent` reçoit une ÉCHÉANCE d'horloge dès que
-   *  le porteur passe un répit à l'abri de la cause (pénalités d'Exposition, `expireOnRespite`).
-   *  Le délai est le MÊME pour tous les répits — la règle éditable `exposition-dissipation-heures` (défaut 24 h),
-   *  lue par l'appelant (camp `restFlow`, jour de mer `seaVoyageFlow`). Absent = l'effet ne connaît pas
+   *  le porteur passe un répit à l'abri de la cause, et la perd au Test suivant (pénalités d'Exposition,
+   *  `expireOnRespite`, qui lit la règle éditable `exposition-dissipation-heures`). Absent = l'effet ne connaît pas
    *  cette dissipation (le répit ne le touche pas). */
   expiresOnRespite?: true;
   /** SORT SOURCE de cet effet actif (posé à l'incantation via `OpsCtx.sourceSpell`) : identité + NI, pour

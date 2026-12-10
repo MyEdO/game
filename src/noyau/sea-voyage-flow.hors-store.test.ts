@@ -4105,35 +4105,57 @@ describe('Exposition en mer — une étape influençable par Test, une cascade p
     expect(get().pendingRest).toBeTruthy(); // la journée reprend jusqu'à la halte
   });
 
-  /** Un jour glacial dont la vague `n` d'Exposition prend l'issue `vague(n)` pour tous ; rend les bandes traversées. */
-  function jourGlacial(vague: (n: number) => boolean): CascadeStep[] {
-    set({ net: mjAuSiege1(get().net), pendingRest: null });
-    glacialDay();
-    continueSeaDayAfterCascade(get, set);
-    const bandes: CascadeStep[] = [];
-    for (let garde = 0; get().pendingCascade?.purpose === 'seaExposure' && garde < 20; garde++) {
-      const p = get().pendingCascade!;
-      const cur = p.participants[p.cursor];
-      bandes.push(cur);
-      const ok = vague(Number(cur.meta?.wave ?? 0));
-      const rows = cur.participants!.map((r) => ({ ...r, result: { roll: ok ? 1 : 100, target: r.target, sl: drFixe(ok ? 3 : -5), success: verdictFixe(ok) } }));
-      set({ pendingCascade: { ...p, participants: p.participants.map((x, i) => (i === p.cursor ? { ...x, participants: rows } : x)) } });
-      get().jetValider('cascade');
+  /** La traversée de `r1` jour par jour sous un froid glacial imposé (MDG 15 l.189), jouée comme le joueur, haltes et
+   *  nuits à bord comprises, jusqu'au bout du `jours`-ième jour d'Exposition : chaque héros échoue la première vague du
+   *  jour et tient les suivantes. Rend le nombre de jours d'Exposition joués. */
+  function joursGlaciaux(jours: number): number {
+    const t0 = get().gameTime;
+    const glace: MeteoImposee = { precipitations: { id: 'aucune' }, temperature: { id: 'glaciale' }, visibilite: { id: 'degage' }, vent: { id: 'vent-modere' } };
+    set({ vessel: {
+      ...get().vessel!, daysToEvent: 99, meteosImposees: [{ label: 'Glace de fixture', jusqua: t0 + 400 * MINUTES_PER_DAY, meteo: glace }],
+      waterLitres: 100_000, provisions: lotsDeCale({ 'ration-nourriture-preservee': 10_000 }, t0),
+    } });
+    const premiereVague = (etape?: CascadeStep) => etape?.kind === 'merExposition' && Number(etape.meta?.wave) === 0;
+    const poser: PoseDe = (etape, rangee) => (etape.kind === 'merExposition' && rangee ? (premiereVague(etape) ? 100 : 1) : undefined);
+    let jour = 0;
+    get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
+    for (let i = 0; i < 3000 && get().travelPlan; i++) {
+      const p = get().pendingCascade;
+      if (p && premiereVague(p.participants[p.cursor]) && ++jour > jours) return jours;
+      if (p) avanceEtapeCascade(get, poser);
+      else if (get().pendingSeaActivities) get().fenetreValider('activitesEnMer');
+      else if (get().pendingRest) get().fenetreValider('repos');
+      else break;
+      banc.reprendreTout();
     }
-    return bandes;
+    return jour;
   }
 
-  it('deux jours glaciaux, un échec chaque jour : le second est de rang 2 (LDB 18 l.334)', () => {
+  it('deux jours glaciaux par la traversée, nuit à bord comprise, un échec chaque jour : le second est de rang 2 (LDB 18 l.334)', () => {
     const id = get().party[0].id;
-    const froid = () => (get().party.find((h) => h.id === id)!.activeEffects ?? []).filter((e) => e.effectId === 'exposition-froid').length;
-    jourGlacial((n) => n > 0);
-    expect(froid(), 'premier échec : −10 CT/Ag/Dex').toBe(3);
-    jourGlacial((n) => n > 0);
-    expect(froid(), 'second échec : −10 aux autres Caractéristiques').toBe(3 + 7);
+    expect(joursGlaciaux(2)).toBe(2);
+    const froid = () => (get().party.find((h) => h.id === id)!.activeEffects ?? []).filter((e) => e.effectId === 'exposition-froid');
+    expect(froid(), 'second échec : −10 aux autres Caractéristiques').toHaveLength(3 + 7);
+  });
+
+  it('trois jours glaciaux, trois échecs : le troisième fait des Dégâts, jamais −20 (LDB 18 l.334)', () => {
+    const id = get().party[0].id;
+    const heros = () => get().party.find((h) => h.id === id)!;
+    const blessuresDeDepart = heros().wounds.current;
+    expect(joursGlaciaux(3)).toBe(3);
+    const froid = (heros().activeEffects ?? []).filter((e) => e.effectId === 'exposition-froid');
+    expect(froid).toHaveLength(3 + 7);
+    expect(froid.map((e) => e.bonus)).toEqual(froid.map(() => -10));
+    expect(heros().wounds.current).toBeLessThan(blessuresDeDepart);
   });
 
   it('sans manteau, la rangée porte la ligne « Sans manteau » ; avec, aucune (LDB 65 l.44)', () => {
-    const [bande] = jourGlacial(() => true);
+    set({ net: mjAuSiege1(get().net) });
+    glacialDay();
+    continueSeaDayAfterCascade(get, set);
+    const p = get().pendingCascade!;
+    const bande = p.participants[p.cursor];
+    expect(bande.kind).toBe('merExposition');
     expect(bande.participants!.filter((r) => !hasCoat(get().party.find((h) => h.id === r.id)!)).length, 'un porteur sans manteau au moins').toBeGreaterThan(0);
     for (const r of bande.participants!) {
       const lignes = (r.mods ?? []).filter((m) => m.label === t('exp.noCoatMod'));
@@ -4172,12 +4194,10 @@ describe('Exposition en mer — une étape influençable par Test, une cascade p
 });
 
 /**
- * #1104(b) — DISSIPATION des pénalités d'Exposition (purge #T3) : une pénalité subie un jour FROID
- * s'échoit 24 h après (`duration.scale: 'clock'`), y compris si les jours suivants sont CLÉMENTS.
- * Régression réelle du lot : la purge, placée dans la branche « il fait froid aujourd'hui » ET AVANT
- * l'application des échecs, laissait la pénalité PERMANENTE — aucun des Tests existants ne le voyait.
+ * #1104(b) — DISSIPATION des pénalités d'Exposition en mer : un jour de Test les laisse sans échéance, un jour sans
+ * Test (répit) les arme à `exposition-dissipation-heures`. LDB 18 l.330, l.334
  */
-describe('Exposition en mer — les pénalités subies s’échoient à 24 h, jamais permanentes (#1104b)', () => {
+describe('Exposition en mer — un jour de Test laisse les pénalités sans échéance, un jour de répit les arme (#1104b)', () => {
   beforeEach(freshState);
 
   /** Échelles de durée des pénalités d'Exposition portées par le groupe. */
@@ -4194,32 +4214,28 @@ describe('Exposition en mer — les pénalités subies s’échoient à 24 h, ja
     draineCascade(get); // les fenêtres du jour se jouent (#1479) — le drainage EST le geste du joueur
   }
 
-  it('un jour GLACIAL pose des pénalités, et la journée leur donne une horloge (jamais `permanent`)', () => {
-    // Dé maximal : les Tests d'Exposition échouent → les pénalités tombent à coup sûr.
+  it('un jour GLACIAL pose des pénalités qui restent sans échéance : le héros vient de subir un Test', () => {
     seedBattleRng(3);
     seaDay('glaciale');
-    expect(exposureScales().length).toBeGreaterThan(0); // des pénalités ont bien été subies
-    expect(exposureScales()).not.toContain('permanent'); // toutes portent leur horloge de 24 h
+    expect(exposureScales().length).toBeGreaterThan(0);
+    expect(exposureScales()).toEqual(exposureScales().map(() => 'permanent'));
   });
 
-  it('les jours CLÉMENTS suivants n’oublient personne : aucune pénalité ne reste `permanent`', () => {
+  it('un jour CLÉMENT suivant est un répit : toutes les pénalités sont armées', () => {
     seedBattleRng(3);
     seaDay('glaciale');
     const subies = exposureScales().length;
     expect(subies).toBeGreaterThan(0);
-    seaDay('mediane'); // tempérée : AUCUN Test d'Exposition ce jour-là
     seaDay('mediane');
-    expect(exposureScales()).not.toContain('permanent');
-    expect(exposureScales()).toHaveLength(subies); // les pénalités existent toujours, mais horlogées
+    expect(exposureScales()).toEqual(Array.from({ length: subies }, () => 'clock'));
   });
 
   it('la règle ÉDITABLE `exposition-dissipation-heures` gouverne AUSSI le répit de MER (48 h ⇒ échéance à 48 h)', () => {
-    // Le chemin de mer portait 24 h EN DUR : régler la règle sur 48 h laissait la mer court-circuiter le
-    // réglage du joueur. Une seule règle pour les deux répits (camp `restFlow` ET jour de mer).
     banc.recomposer(catalogueDuBanc({ 'exposition-dissipation-heures': 48 }));
     seedBattleRng(3);
-    const t0 = get().gameTime;
     seaDay('glaciale');
+    const t0 = get().gameTime;
+    seaDay('mediane');
     const echeances = get().party
       .flatMap((h) => (h.activeEffects ?? []).filter((e) => String(e.effectId).startsWith('exposition')))
       .map((e) => (e.duration as { scale: string; until?: number }).until);

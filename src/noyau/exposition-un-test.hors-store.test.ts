@@ -5,6 +5,7 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { draineEtapes } from './cascade.testkit';
 import { applyEffects } from './combatEffects';
 import { emptyScene } from './monde/scene';
 import { fixtureText } from '../i18n/fixtureText';
@@ -14,7 +15,6 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { desDuTest } from '../engine/dice.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { texteDe } from '../engine/journal.testkit';
-import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Combatant, Difficulty } from '../engine/types';
@@ -55,36 +55,32 @@ beforeEach(() => {
   sousLesTempsDeTest();
 });
 
-/** L'étape courante de la séquence ouverte. */
-const courante = (): CascadeStep => { const p = get().pendingCascade!; return p.participants[p.cursor]; };
+/** Le d100 d'une rangée d'Exposition : `1` si elle tient, `100` si elle échoue. */
+const issue = (tient: boolean): number => (tient ? 1 : 100);
 
-/** Pose sur chaque rangée sans jet de l'étape courante (ou sur l'étape mono) l'issue `reussi`, puis valide. */
-function trancher(reussi: boolean): void {
-  const p = get().pendingCascade!;
-  const cur = courante();
-  const issue = (target: number) => ({ roll: reussi ? 1 : 100, target, sl: drFixe(reussi ? 3 : -5), success: verdictFixe(reussi) });
-  const etape = cur.participants
-    ? { ...cur, participants: cur.participants.map((r) => (r.result ? r : { ...r, result: issue(r.target) })) }
-    : cur.target != null && !cur.result ? { ...cur, result: issue(cur.target) } : cur;
-  banc.setState({ pendingCascade: { ...p, participants: p.participants.map((s, i) => (i === p.cursor ? etape as CascadeStep : s)) } });
-  get().jetValider('cascade');
-}
-
-/** Une nuit au camp sous le temps `temps` : l'abri de fortune et tout autre jet échouent, la vague d'Exposition `n`
- *  prend l'issue `vague(n)`. Rend les bandes d'Exposition traversées. */
-function nuitDehors(temps: string, vague: (n: number) => boolean): CascadeStep[] {
+/** Une nuit sous le temps `temps`, au camp (`camp`) ou à l'abri d'une maison : l'abri de fortune échoue, la vague
+ *  d'Exposition `n` tient si `vague(n)`. Rend les bandes d'Exposition traversées. */
+function nuit(temps: string, vague: (n: number) => boolean, camp = true): CascadeStep[] {
   const sc = emptyScene('scene-test', 10, 10);
   sc.weather = { id: temps as never };
   banc.setState({ scene: sc, pendingCascade: null });
-  get().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { camp: true } });
+  get().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: camp ? { camp: true } : { maison: true } });
   for (const h of get().party) get().fenetreChoisir('repos', 'pitance', 'rien', h.id);
   get().fenetreValider('repos');
-  const bandes: CascadeStep[] = [];
-  for (let garde = 0; get().pendingCascade && garde < 60; garde++) {
-    const cur = courante();
-    if (cur.kind === 'exposition-nocturne') { bandes.push(cur); trancher(vague(Number(cur.meta?.wave ?? 0))); } else trancher(false);
-  }
-  return bandes;
+  return draineEtapes(get, 60, (etape, rangee) => {
+    if (etape.kind === 'abri-de-fortune') return issue(false);
+    return etape.kind === 'exposition-nocturne' && rangee ? issue(vague(Number(etape.meta?.wave ?? 0))) : undefined;
+  }).filter((e) => e.kind === 'exposition-nocturne');
+}
+
+/** Une nuit dehors sous le temps `temps`. */
+const nuitDehors = (temps: string, vague: (n: number) => boolean): CascadeStep[] => nuit(temps, vague);
+
+/** L'effet de scène `exposureNight` au froid, un Test ; chaque rangée prend le d100 `d100(cible)`. */
+function froidDeScene(d100: (cible: number) => number): void {
+  banc.setState({ pendingCascade: null });
+  applyEffects(get, banc.setState, [{ type: 'exposureNight', kind: 'froid', count: 1, target: 'groupe' }]);
+  draineEtapes(get, 20, (_etape, rangee) => (rangee ? d100(rangee.target) : undefined));
 }
 
 const effetsDe = (id: string, kind: 'froid' | 'chaleur') =>
@@ -117,13 +113,63 @@ describe('la nuit dehors : volet et Difficulté de la température du temps du l
   });
 });
 
-describe('une seule mémoire d’escalade : les effets d’Exposition persistés', () => {
-  it('deux nuits de givre, un échec chaque nuit : le second est de rang 2 (−10 aux autres Caractéristiques)', () => {
+const FROID_1 = ['agilite', 'capacite-de-tir', 'dexterite'];
+const FROID_2 = ['agilite', 'capacite-de-combat', 'capacite-de-tir', 'dexterite', 'endurance', 'force', 'force-mentale', 'initiative', 'intelligence', 'sociabilite'];
+const blessures = (id: string) => get().party.find((h) => h.id === id)!.wounds.current;
+const bonusDExposition = (id: string) => (get().party.find((h) => h.id === id)!.activeEffects ?? []).filter((e) => e.expiresOnRespite).map((e) => e.bonus);
+
+describe('une seule mémoire d’escalade, qui se dissipe d’un bloc au répit. LDB 18 l.330, l.334', () => {
+  it('trois nuits de givre, un échec par nuit : rang 1, rang 2, puis des Dégâts, jamais −20', () => {
     banc.setState({ party: [heros('a')] });
-    nuitDehors(GIVRE, (n) => n > 0);
-    expect(effetsDe('a', 'froid')).toEqual(['agilite', 'capacite-de-tir', 'dexterite']);
-    nuitDehors(GIVRE, (n) => n > 0);
-    expect(effetsDe('a', 'froid')).toEqual(['agilite', 'capacite-de-combat', 'capacite-de-tir', 'dexterite', 'endurance', 'force', 'force-mentale', 'initiative', 'intelligence', 'sociabilite']);
+    nuitDehors(GIVRE, (n) => n !== 1);
+    expect(effetsDe('a', 'froid')).toEqual(FROID_1);
+    nuitDehors(GIVRE, (n) => n !== 1);
+    expect(effetsDe('a', 'froid')).toEqual(FROID_2);
+    const avant = blessures('a');
+    nuitDehors(GIVRE, (n) => n !== 1);
+    expect(effetsDe('a', 'froid')).toEqual(FROID_2);
+    expect(bonusDExposition('a').every((b) => b === -10)).toBe(true);
+    expect(blessures('a')).toBeLessThan(avant);
+  });
+
+  it('un échec la nuit, puis des nuits à l’abri au-delà de l’échéance : les pénalités sont dissipées, le prochain échec est de rang 1', () => {
+    banc.setState({ party: [heros('a')] });
+    nuitDehors(GIVRE, (n) => n !== 1);
+    expect(effetsDe('a', 'froid')).toEqual(FROID_1);
+    nuit(GIVRE, () => true, false);
+    nuit(GIVRE, () => true, false);
+    expect(effetsDe('a', 'froid')).toEqual([]);
+    nuitDehors(GIVRE, (n) => n !== 1);
+    expect(effetsDe('a', 'froid')).toEqual(FROID_1);
+  });
+
+  it('un échec à l’effet de scène, puis des nuits à l’abri : les pénalités se dissipent aussi', () => {
+    banc.setState({ party: [heros('a')] });
+    froidDeScene(() => issue(false));
+    expect(effetsDe('a', 'froid')).toEqual(FROID_1);
+    nuit(GIVRE, () => true, false);
+    nuit(GIVRE, () => true, false);
+    expect(effetsDe('a', 'froid')).toEqual([]);
+  });
+});
+
+describe('la peau de phoque portée retient l’échec de justesse au froid. MDG 14 l.279', () => {
+  const peau = { uid: 'peau-1', trappingId: 'peau-de-phoque', name: 'Peau de phoque', label: 'Peau de phoque', kind: 'misc', qualities: [], equipped: true, enc: 1, capabilities: { sealskin: true } } as never;
+  const dr0 = (cible: number): number => { expect(cible % 10, 'un échec à DR 0 existe').not.toBe(9); return cible + 1; };
+  const drMoins1 = (cible: number): number => (Math.floor(cible / 10) + 1) * 10 + 5;
+
+  it('échec à DR 0 : tenu par la peau, le journal le dit, aucun effet ; le héros sans peau, même jet, est frappé', () => {
+    banc.setState({ party: [combattantDeTest({ id: 'p', label: 'Héros p', kind: 'heros', characteristics: { endurance: 40 }, items: [peau] }), heros('n')], journal: [] });
+    froidDeScene(dr0);
+    expect(effetsDe('p', 'froid')).toEqual([]);
+    expect(get().journal.map((e) => texteDe(e))).toContain(t('exp.sealskinHeld', { name: 'Héros p' }));
+    expect(effetsDe('n', 'froid')).toEqual(FROID_1);
+  });
+
+  it('échec à DR −1 : la peau ne tient pas', () => {
+    banc.setState({ party: [combattantDeTest({ id: 'p', label: 'Héros p', kind: 'heros', characteristics: { endurance: 40 }, items: [peau] })] });
+    froidDeScene(drMoins1);
+    expect(effetsDe('p', 'froid')).toEqual(FROID_1);
   });
 });
 
@@ -132,11 +178,12 @@ describe('le manteau manquant : la même ligne nommée sur chaque route', () => 
 
   it('la nuit et l’effet de scène portent la ligne « Sans manteau » au Test de froid', () => {
     banc.setState({ party: [heros('a')] });
-    const [nuit] = nuitDehors(GIVRE, () => true);
+    const [nocturne] = nuitDehors(GIVRE, () => true);
     banc.setState({ pendingCascade: null });
     applyEffects(get, banc.setState, [{ type: 'exposureNight', kind: 'froid', count: 1, target: 'groupe' }]);
-    const scene = courante();
-    expect(sansManteau(nuit)).toHaveLength(1);
-    expect(sansManteau(scene)).toEqual(sansManteau(nuit));
+    const p = get().pendingCascade!;
+    const scene = p.participants[p.cursor];
+    expect(sansManteau(nocturne)).toHaveLength(1);
+    expect(sansManteau(scene)).toEqual(sansManteau(nocturne));
   });
 });

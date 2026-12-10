@@ -40,7 +40,7 @@ import {
 import { type BuiltCascadeStep } from './stepBrand';
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
 import { exposureCoatMods, isWeatherWarded, sealskinDR, type ExposureKind } from '../engine/exposure';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { ligneDeTexte } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { t } from '../i18n';
 import type { StakeRef } from '../data';
@@ -244,7 +244,7 @@ export function nextExposureWave(band: CascadeStep): BuiltCascadeStep[] {
 /**
  * FABRIQUE UNIQUE du Test d'Exposition, toutes routes : la première vague de la bande `route` des `heros`, au volet
  * et à la Difficulté donnés, `vagues` vagues que `nextExposureWave` déroule. Un héros sous protection magique ne
- * jette pas : sa ligne de journal sort dans `journal`. La bande est re-mintée avec son `meta` de vague (#1262).
+ * jette pas : sa ligne de journal sort dans `applique`. La bande est re-mintée avec son `meta` de vague (#1262).
  * LDB 18 l.326-334 ; LDB 65 l.44 ; MDG 13 l.185
  */
 export function exposureWaveBand(
@@ -253,12 +253,12 @@ export function exposureWaveBand(
     route: (typeof EXPOSURE_BAND_KINDS)[number]; volet: ExposureKind; difficulte: Difficulty; vagues: number; stake: StakeRef; pont?: string;
   },
   cat: Catalogue,
-): { bande: BuiltCascadeStep[]; journal: EntreeDuJournal[] } {
-  const journal: EntreeDuJournal[] = [];
+): { bande: BuiltCascadeStep[]; applique: Applique } {
+  const applique: Applique = [];
   const steps: BuiltCascadeStep[] = [];
   for (const h of heros) {
     if (isWeatherWarded(h)) {
-      journal.push(ligneDeTexte(t('eff.meteoConjuree', { name: nomDe(h), what: t(volet === 'froid' ? 'eff.protectionDuFroid' : 'rf.heat') })));
+      applique.push(ligneDeTexte(t('eff.meteoConjuree', { name: nomDe(h), what: t(volet === 'froid' ? 'eff.protectionDuFroid' : 'rf.heat') })));
       continue;
     }
     const st = monoStep({
@@ -270,7 +270,7 @@ export function exposureWaveBand(
     }, cat);
     if (st) steps.push(st);
   }
-  if (!steps.length || vagues <= 0) return { bande: [], journal };
+  if (!steps.length || vagues <= 0) return { bande: [], applique };
   const bande = nightBands(steps).flatMap((b) => {
     if (!b.participants?.length) {
       refusePorte(`Exposition « ${b.id} » (${b.kind}) : étape non bandable — ni rangée, ni vague à dérouler. Étape écartée.`);
@@ -279,5 +279,5 @@ export function exposureWaveBand(
     const band = bandStep({ ...bandSpecOf(b), meta: { ...b.meta, kind: volet, wave: 0, waves: vagues } }, b.participants);
     return band ? [band] : [];
   });
-  return { bande, journal };
+  return { bande, applique };
 }
