@@ -12,10 +12,9 @@ describe('#4234 — chaque champ du narratif a un chemin d’écriture ATTEIGNAB
   // 360 = mesure du 2026-11-15 (#4234 : un champ requis à un seul littéral qui ne discrimine aucune union sort par son
   // type, `Parmi.pick`, `JokerDeDotation.wildcard`, `ApparenceDObjet.onHitEffects.on.pick`).
   // 1 209 = mesure #1468 avec Condition, Flow et GameOp, leurs déclarations récursives partagées.
-  // Le premier audit a pris 190,044 s en CI de file. Même borne que la garde de scène.
-  const { ecritures } = garderLaRacine('narratif', ecrituresDuNarratif, { plancher: 1_209, delai: 250_000 });
+  const { ecritures } = garderLaRacine('narratif', ecrituresDuNarratif, { plancher: 1_209 });
 
-  it('prouve le changement du repère sur la même valeur par un renommage offert', { timeout: 190_000 }, () => {
+  it('prouve le changement du repère sur la même valeur par un renommage offert', () => {
     const renommes = ecritures().filter((e) => e.renommage && e.chemin[e.chemin.length - 3] === 'reperes');
     const preuves = renommes.flatMap((e) => cheminsCreditesJoues([e]).filter(({ apres, chemin, temoin }) =>
       chemin[chemin.length - 1] === 'repere' && temoin &&

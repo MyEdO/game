@@ -907,20 +907,19 @@ export function ecrituresDuNarratif(): EcritureJouee[] {
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
 /** La GARDE #841 de la racine `racine` de `RACINES`, à appeler dans le `describe` de son fichier : l'audit du dépôt, les
- *  écritures du banc `banc` comprises, sans aucun orphelin, et son périmètre d'au moins `plancher` champs, chaque cas
- *  borné à `delai` ms. Rend le programme du périmètre, les écritures et l'audit, partagés avec les autres cas du
+ *  écritures du banc `banc` comprises, sans aucun orphelin, et son périmètre d'au moins `plancher` champs. Rend le programme du périmètre, les écritures et l'audit, partagés avec les autres cas du
  *  fichier. */
-export function garderLaRacine(racine: keyof typeof RACINES, banc: () => EcritureJouee[], { plancher, delai }: { plancher: number; delai: number }) {
+export function garderLaRacine(racine: keyof typeof RACINES, banc: () => EcritureJouee[], { plancher }: { plancher: number }) {
   const perimetre = detenteur(() => programmeDuPerimetre(ROOT, Object.values(RACINES)), (session) => session.dispose());
   const ecritures = detenteur(banc);
   const audit = detenteur(() => auditerLEditabilite(ROOT, perimetre(), { racine: RACINES[racine], ecrituresJouees: ecritures() }));
-  it(`aucun champ de la racine ${racine} n’est orphelin`, { timeout: delai }, () => {
+  it(`aucun champ de la racine ${racine} n’est orphelin`, { timeout: 60_000 }, () => {
     const orphelins = orphanFields(audit());
     // Rendu en TEXTE : l'échec NOMME les champs et leur `fichier:ligne`.
     const detail = orphelins.map((r) => `${r.id} (${r.at}) — écrivains : ${r.pipeline.join(', ') || 'AUCUN'}`).join('\n');
     expect(orphelins.map((r) => r.id), detail).toEqual([]);
   });
-  it(`le périmètre de la racine ${racine} ne s’effondre pas`, { timeout: delai }, () => {
+  it(`le périmètre de la racine ${racine} ne s’effondre pas`, () => {
     expect(audit().length, 'périmètre effondré').toBeGreaterThanOrEqual(plancher);
   });
   return { perimetre, ecritures, audit };
