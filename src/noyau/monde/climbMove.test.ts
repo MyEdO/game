@@ -2,9 +2,14 @@ import { describe, it, expect } from 'vitest';
 import { emptyScene, type Scene, type WallClimb } from './scene';
 import { chuteSurEchecDEscalade, planClimb } from './climbMove';
 import { catalogueDeTest, livreDe, REGLES_DES_FLUX } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { brancherLeCatalogue, catalogueBranche } from '../../engine/policy';
+import { LIVRE_DE_SCENE, terrainDeTest } from './sceneCatalogue.testkit';
 
 const source = { book: 'livre-de-base', page: 165, note: 'LDB 15 l.53-57' } as const;
+const appui = 'appui-de-l-escalade';
 const cat = catalogueDeTest({
+  ...LIVRE_DE_SCENE,
+  'terrains.json': [...LIVRE_DE_SCENE['terrains.json'], terrainDeTest(appui)],
   'reglesOptionnelles.json': [
     ...REGLES_DES_FLUX,
     { type: 'reglesOptionnelles', id: 'escalade-chute-sur-echec', label: 'Chute sur échec d’escalade', ref: 'LDB 15 l.53-57, l.80-84', group: 'Combat', kind: 'flag', default: true },
@@ -18,7 +23,7 @@ const cat = catalogueDeTest({
 // Scène 4×4 : falaise de 4 m entre le pied (2,1) à 0 m et le sommet (2,0) à 4 m ; l'arête N de (2,1)
 // porte la grimpe. `climb` paramétré par test.
 function cliffScene(climb: WallClimb): Scene {
-  const s = emptyScene('scene-test', 4, 4);
+  const s = emptyScene('scene-test', 4, 4, cat);
   const w = 4;
   const h = new Array(w * 4).fill(0) as number[];
   h[0 * w + 2] = 4; // (2,0) sommet à 4 m
@@ -54,6 +59,36 @@ describe('planClimb', () => {
       flow: { test: { stake: { key: { kind: 'escalade-test' }, values: { metres: 4 } } } },
       escalade: { arrivee: from, chute: { type: 'fall', target: 'groupe', metres: 4, to: { ...from, z: 0 } } },
     });
+  });
+
+  it('l’appui au pied de la paroi suit le catalogue de l’escalade', () => {
+    const scene = cliffScene({ kind: 'surface' });
+    scene.layers[0].tiles[from.y * scene.dimensions.w + from.x] = appui;
+    const livre = livreDe(cat);
+    const sansAppui = catalogueDeTest({
+      ...livre,
+      'terrains.json': livre['terrains.json']?.map((t) => t.id === appui ? { ...t, walkable: false } : t),
+    });
+    const avant = catalogueBranche();
+    brancherLeCatalogue(() => cat);
+    try {
+      const resultats = [cat, sansAppui, cat].map((catalogue) => {
+        const plan = planClimb(scene, to, from, false, {}, catalogue);
+        if (plan?.kind !== 'test') throw new Error('attendu Test');
+        return { kind: plan.kind, enjeu: plan.flow.test.stake, escalade: plan.escalade };
+      });
+      const avecChute = {
+        kind: 'test', enjeu: { key: { dataset: 'combat', kind: 'escalade-test' }, values: { metres: 4 } },
+        escalade: { arrivee: from, chute: { type: 'fall', target: 'groupe', metres: 4, to: { ...from, z: 0 } } },
+      };
+      const sansChute = {
+        kind: 'test', enjeu: { key: { dataset: 'combat', kind: 'escalade-test-sans-chute' } },
+        escalade: { arrivee: from },
+      };
+      expect(resultats).toEqual([avecChute, sansChute, avecChute]);
+    } finally {
+      brancherLeCatalogue(avant ? () => avant : null);
+    }
   });
 
   it('la chute et la Maladresse lisent les règles du catalogue passé', () => {
