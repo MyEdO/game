@@ -102,7 +102,6 @@ const FENETRES_A_JET: Partial<Record<ModalKey, Fixture>> = {
     flux: ['recuperation'],
     oppose: true,
   },
-  fuiteDeVapeur: { patch: { pendingSteamSave: { actorId: H.id, skillValue: 40, target: 40, difficulty: 'intermediaire', scaldOps: [], roll: 41, success: verdictFixe(false), sl: drFixe(0) } }, flux: ['fuiteDeVapeur'] },
   activite: {
     patch: {
       pendingActivity: {

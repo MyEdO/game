@@ -1,7 +1,7 @@
 /**
- * FUITE DE VAPEUR EN CADENCE COMMANDÉE (#1595) — la sauvegarde d'Initiative (`pendingSteamSave`) suspend
- * la journée AVANT son reste (MDG 12 l.326-328) ; le pilote immédiat n'en clôt pas le jour en
- * parallèle : la journée se clôt UNE fois, à la reprise par la sauvegarde (`jetValider('fuiteDeVapeur')`).
+ * FUITE DE VAPEUR EN CADENCE COMMANDÉE (#1595, #6586) — aucun ordre ne commande le Test d'Initiative de la personne au
+ * moteur (`KINDS_HORS_ORDRES`) : le pilote du jour rend la main à son étape au lieu de la jeter d'office, AVANT le reste
+ * du jour (MDG 12 l.326-328) ; la journée se clôt UNE fois, après elle.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect, vi } from 'vitest';
@@ -32,25 +32,26 @@ const seaMap: WorldMap = {
 const GRAINE = 19;
 
 describe('#1595 — Fuite de vapeur sous ordres : un seul dénouement de la journée', () => {
-  it('la journée attend la sauvegarde, puis se clôt une fois', () => {
+  it('la journée s’arrête sur l’étape de la fuite, sans la jeter, puis se clôt une fois', () => {
     expect(STEAM_BREAKDOWNS.some((b) => b.id === 'fuite-de-vapeur')).toBe(true);
     seedBattleRng(GRAINE);
     set({
       party: tousLesHerosDeScenario(idsDeTest).slice(0, 3),
       scene: { ...emptyScene('port-a', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
       battle: null, worldMap: seaMap, travelPlan: null, travelRecap: null, pendingRest: null,
-      pendingCascade: null, suspendedCascades: [], pendingSteamSave: null, gameTime: 8 * 60, lastUpkeepDay: 0, journal: [], partyWiped: false,
+      pendingCascade: null, suspendedCascades: [], gameTime: 8 * 60, lastUpkeepDay: 0, journal: [], partyWiped: false,
       vessel: { uid: 'navire-1', vehicleId: 'cogue', upgrades: [{ id: 'propulsion-a-vapeur' }], morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
     } as never);
     set({ travelPlan: buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0], { cadence: 'commande' })! });
     const halte = vi.fn();
     const unsub = banc.subscribe((s, prev) => { if (s.pendingRest && !prev.pendingRest) halte(); });
     runSeaDay(get, set);
-    const save = get().pendingSteamSave;
-    expect(save, 'la Fuite de vapeur a ouvert sa sauvegarde').toBeTruthy();
-    expect(halte, 'la journée ne se clôt pas sous la sauvegarde en attente').not.toHaveBeenCalled();
-    get().jetLancer('fuiteDeVapeur');
-    get().jetValider('fuiteDeVapeur');
+    const jour = get().pendingCascade!;
+    const fuite = jour.participants[jour.cursor];
+    expect([fuite.kind, fuite.result], 'le pilote rend la main à la fuite, dé non jeté').toEqual(['mer-fuite-de-vapeur', null]);
+    expect(halte, 'la journée ne se clôt pas sous la fuite en attente').not.toHaveBeenCalled();
+    get().jetLancer('cascade', fuite.id);
+    get().jetValider('cascade');
     unsub();
     expect(halte, 'la journée se clôt UNE fois, à la reprise').toHaveBeenCalledTimes(1);
   });

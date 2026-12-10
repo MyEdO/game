@@ -47,7 +47,6 @@ const STATE_FIELDS = {
   // n'entre pas dans le checkpoint d'entrée de scène (`quitterLaScene` → `autoSave`).
   refus: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingStateRecovery: { init: null, resetOn: ['scene', 'combatStart'] },
-  pendingSteamSave: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingDefense: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingRenounce: { init: null, resetOn: [] },
   pendingMountTarget: { init: null, resetOn: ['combatStart'] },

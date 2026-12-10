@@ -35,7 +35,6 @@ import type {
   PendingWard,
   PendingStateRecovery,
   PendingTest,
-  PendingSteamSave,
   PendingHeal,
   PendingSurgery,
   PendingCorruption,
@@ -765,18 +764,8 @@ function simpleRoll<P extends PendingBase>(
   return jetPose(rollTest({ porteur: actor.id, teste: teste(p, actor, cat) }, value(p, actor), difficulte, battleRng(), 0, getTestPolicy(cat)));
 }
 
-/** Chemin NORMAL d'un Test simple, jet APLATI au niveau du pending. Un flux à branche `forced`/`bonus`
- *  garde ces branches et ne délègue QUE son chemin normal. Cast large : les pendings portent ces champs
- *  sous des formes hétérogènes (certains `target`/`sl` optionnels — PendingCorruption) → un `P` étroit les
- *  exclurait ; la contrainte de forme est portée par le flux. */
-const simpleTestResolve = <P extends PendingBase>(
-  value: (p: P, actor: Combatant) => number,
-  difficulty: Difficulty | ((p: P) => Difficulty),
-  teste: (p: P, actor: Combatant, cat: Catalogue) => CeQueTeste,
-) => (s: Jeu & Partial<CatalogueDeLaPartie>, p: P, actor: Combatant | undefined): Partial<P> | null =>
-  simpleRoll(p, actor, value, difficulty, teste, catalogueDu(s)) as unknown as Partial<P> | null;
-
-/** Idem mais le jet vit sous `result` (même distinction FLAT vs `result` que `flatRollLens`/`resultRollLens`). */
+/** Chemin NORMAL d'un Test simple dont le jet vit sous `result` (`resultRollLens`). Un flux à branche `forced`/`bonus`
+ *  garde ces branches et ne délègue QUE son chemin normal. */
 const simpleTestResultResolve = <P extends PendingBase>(
   value: (p: P, actor: Combatant) => number,
   difficulty: Difficulty | ((p: P) => Difficulty),
@@ -946,9 +935,6 @@ function testeDeFocalisation(actor: Combatant, spell: SpellLike): TestDesigne | 
   const skill = focalisationTestee(actor, spell);
   return skill ? { skill } : undefined;
 }
-
-/** Test d'Initiative de la personne au moteur. MDG 12 l.326-328 */
-const TEST_DE_LA_FUITE_DE_VAPEUR: TestDesigne = { characteristic: 'initiative' };
 
 /** Test de Dextérité de la main ensanglantée. AA 07 l.117 */
 const TEST_DE_LA_MAIN: TestDesigne = { characteristic: 'dexterite' };
@@ -2499,20 +2485,6 @@ export const FLOWS = paresseux({
         return { patch: issue, issue };
       },
     },
-  }),
-
-  /** Sauvegarde d'Initiative d'une PANNE DE VAPEUR « Fuite de vapeur » (MDG 12 l.326-328) : la personne
-   *  au moteur teste l'Initiative sous peine d'être ébouillantée. Vrai Test JOUEUR → Résilience GLOBALE
-   *  (LDB 17 l.68) via la lentille plate ; Chance « +1 DR » par `bumpSL`. L'ébouillantage (échec) est
-   *  appliqué par `jetValider('fuiteDeVapeur')`, qui reprend ensuite la boucle maritime. */
-  fuiteDeVapeur: () => makeRollFlow<PendingSteamSave>({
-    key: 'pendingSteamSave',
-    rolled: (p) => p.roll != null,
-    actor: (s, p) => porteurParId(s, p.actorId),
-    caps: { forcer: true },
-    resolve: simpleTestResolve((p) => p.skillValue, (p) => p.difficulty, () => TEST_DE_LA_FUITE_DE_VAPEUR),
-    outcome: (p) => rollOutcome(p),
-    lens: flatRollLens((p) => p.success ? null : cibleDe(p), () => TEST_DE_LA_FUITE_DE_VAPEUR), // rien à forcer si déjà réussi
   }),
 
   /** Exposition à une Influence corruptrice (LDB 19 l.23-75) ou seuil « Corrompu » (LDB 19 l.70) : le

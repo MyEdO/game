@@ -118,7 +118,7 @@ import { COMPETENCE_DU_MODE, estCompetenceDePropulsion, type PropulsionKind } fr
 import { deMonde, formatDice, roll as rollDice, tirer, type RNG, type Tirage } from '../engine/dice';
 import { chebyshev } from '../engine/grid';
 import { findTableEntry } from '../engine/tables';
-import { rollTest, evaluateTest, isDoubleRoll, extendedTestStep, estJete, cibleMesuree, cibleBrute, ISSUE_AVANT_LE_JET } from '../engine/tests';
+import { rollTest, evaluateTest, isDoubleRoll, extendedTestStep, estJete, cibleBrute } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import type { ModLine } from '../engine/combat';
 import { RULE_REF } from '../engine/ruleRefs';
@@ -222,7 +222,7 @@ import {
   type NavalTraitRef,
   type ContexteDeTest,
 } from '../engine/types';
-import type { PendingSteamSave, PendingCascade, CascadeStep, CascadeStepMeta, CascadeTableResult } from './pendings';
+import type { PendingCascade, CascadeStep, CascadeStepMeta, CascadeTableResult } from './pendings';
 import type { Get, Set } from './flowTypes';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import type { CampaignVessel, Jeu } from './etat';
@@ -245,7 +245,7 @@ import {
   type GroupeDuTest,
   type RollRequest,
 } from './rollSeam';
-import { designeGaranti, rollLine } from './ligneDeJet';
+import { designeGaranti } from './ligneDeJet';
 import { ligneDeContraction } from './contraction';
 import { type BuiltCascadeStep } from './stepBrand';
 import { startCascade, jouerLaJournee, pushStep, runCascadeImmediate, type CascadeApplier, type TableStepDef } from './cascade';
@@ -1745,7 +1745,7 @@ export function runSeaDay(get: Get, set: Set): void {
   // Une cascade est déjà active, ou une journée est en vol (parquée en pile derrière un combat ou une
   // séquence qu'un de ses appliers a ouverte) : l'arbitre la montre, sa clôture la reprend, rien à faire —
   // `reprendreLeVoyage` (couture d'événement) ne ré-entre dans AUCUNE FSM (#275 Ronde 2 cran 3, Décision c ; #4006).
-  if (!plan?.sea || plan.interrupted || get().pendingSteamSave || get().pendingCascade || sequenceDeMerParquee(get())) return;
+  if (!plan?.sea || plan.interrupted || get().pendingCascade || sequenceDeMerParquee(get())) return;
   const sea = plan.sea;
   if (sea.tempsEnMer) { continuerLeTempsEnMer(get, set); return; }
   // VOYAGE RAPIDE (MDG 15 l.21-37) : ce plan ne déroule JAMAIS la journée par étape — le palier
@@ -1760,9 +1760,8 @@ export function runSeaDay(get: Get, set: Set): void {
   jouerLesEtapesDuJour(get, set, buildSeaDayCascade(get, set));
 }
 
-/** Joue les étapes du jour qu'un build vient de rendre (`buildSeaDayCascade`, ou le reste du jour
- *  `buildPostProgressionSteps`) — UNE décision immédiat/interactif pour les deux entrées du jour. Un jour
- *  sans étape se clôt sur place ; sinon le pilote du jour les joue. */
+/** Joue les étapes du jour que `buildSeaDayCascade` vient de rendre. Un jour sans étape se clôt sur place ; sinon le
+ *  pilote du jour les joue. */
 function jouerLesEtapesDuJour(get: Get, set: Set, steps: BuiltCascadeStep[]): void {
   // Journée sans jet : finalisée comme la cascade le ferait à sa clôture, défaite hors combat comprise.
   if (!steps.length) { if (!checkPartyWiped(get, set)) continueSeaDayAfterCascade(get, set); return; }
@@ -1916,9 +1915,7 @@ function lignesResolues(steps: readonly CascadeStep[]): EntreeDuJournal[] {
  */
 export function continueSeaDayAfterCascade(get: Get, set: Set): void {
   const plan = get().travelPlan;
-  // Une « Fuite de vapeur » (MDG 12 l.326-328) suspend le jour depuis l'applier `equipage-progression` : sa
-  // reprise est `resolveSteamSave`, quel que soit le pilote qui a clos le fragment.
-  if (!plan?.sea || get().pendingSteamSave) return;
+  if (!plan?.sea) return;
   const sea = plan.sea;
 
   // MDG 15 l.160-161, l.175-176
@@ -2194,7 +2191,7 @@ export function engineerOf(party: Combatant[], cat: Catalogue = catalogueDuProce
  *  étendu de Force (`drCible`) puis Test(s) de Métier (Ingénieur). Retourne le DR du DERNIER Test de
  *  redémarrage (« 5 − DR Rounds » de mise en pression, l.333). Tests d'AMBIANCE de voyage (« jusqu'à ce
  *  que quelqu'un réussisse », l.331 → retry borné) — équipage abstrait, hors modale (≠ la sauvegarde
- *  d'Initiative PERSO, seul jet influençable de la panne, cf. `openSteamSave`). */
+ *  d'Initiative PERSO, seul jet influençable de la panne, cf. `etapeDeLaFuiteDeVapeur`). */
 function runRestart(get: Get, set: Set, eng: Combatant, restart: NonNullable<SteamBreakdownEntry['restart']>, rng: RNG): number {
   let lastDR = 0;
   for (const step of restart) {
@@ -2218,16 +2215,18 @@ function runRestart(get: Get, set: Set, eng: Combatant, restart: NonNullable<Ste
 }
 
 /** Applique une PANNE DE VAPEUR (MDG 12 l.313-352) au voyage — CHAQUE champ first-class consommé :
- *  « Fuite de vapeur » (`failDamage`) ouvre la sauvegarde d'Initiative INFLUENÇABLE ; l'« Explosion »
+ *  « Fuite de vapeur » (`failDamage`) rend l'étape de son Test d'Initiative (`etapeDeLaFuiteDeVapeur`), à insérer ; l'« Explosion »
  *  (`compartmentDamage`) frappe la personne au moteur (Perforante) ; le moteur détruit (`engineDestroyed`)
  *  ôte la propulsion à vapeur du navire ; le Coup Critique à la Coque (`hullCritical`) est roulé. Les
  *  effets de VITESSE (`mSet`/`mMod`, pendant `durationRounds`/`coolMinutes` + le redémarrage `restart`)
  *  IMMOBILISENT le moteur : la journée perd la fraction de milles correspondante (durée convertie en
  *  minutes via la règle maison `combat-round-secondes`, LDB 13 l.13). */
-export function applySteamBreakdown(get: Get, set: Set, b: SteamBreakdownEntry, rng: RNG): void {
-  // « Fuite de vapeur » (l.326-328) : un jet de vapeur ébouillante la personne au moteur → sauvegarde
-  // d'Initiative INFLUENÇABLE (modale) ; échec = dégâts ignorant l'Armure. Suspend la boucle maritime.
-  if (b.failDamage) { openSteamSave(get, set, b.failDamage, rng); return; }
+export function applySteamBreakdown(get: Get, set: Set, b: SteamBreakdownEntry, rng: RNG): BuiltCascadeStep[] {
+  // MDG 12 l.326-328
+  if (b.failDamage) {
+    const fuite = etapeDeLaFuiteDeVapeur(get, b.failDamage, rng);
+    return fuite ? [fuite] : [];
+  }
 
   const eng = engineerOf(get().party, get().catalogue);
 
@@ -2264,47 +2263,22 @@ export function applySteamBreakdown(get: Get, set: Set, b: SteamBreakdownEntry, 
       tell(get, set, [ligneDeTexte(t('sv.engineDown', { min: Math.round(windowMin), miles: miles0 - miles }))]);
     }
   }
+  return [];
 }
 
-/** Ouvre la sauvegarde d'Initiative INFLUENÇABLE d'une « Fuite de vapeur » (MDG 12 l.326-328) sur la
- *  personne au moteur — dégâts d'ébouillantage roulés d'avance (« 1d10–5 Dégâts (1 minimum) », ignorent
- *  l'Armure). Aucun équipage → rien à ébouillanter (la boucle reprend normalement). */
-function openSteamSave(get: Get, set: Set, failDamage: Tirage, rng: RNG): void {
-  const eng = engineerOf(get().party, get().catalogue);
-  if (!eng) return;
-  const dmg = Math.max(1, tirer(failDamage, rng)); // « (1 minimum) » sur les Dégâts
-  const value = testValue(eng, { characteristic: 'initiative' }, undefined, get().catalogue); // Test d'INITIATIVE (Difficulté par défaut : Intermédiaire +0)
-  set({
-    pendingSteamSave: {
-      actorId: eng.id, skillValue: value, difficulty: 'intermediaire',
-      ...cibleMesuree(rollLine({ actor: eng, test: { characteristic: 'initiative' }, difficulty: 'intermediaire', valeur: value }, get().catalogue)),
-      scaldOps: [{ op: 'wounds', amount: dmg, ignoreTB: false, ignoreAP: true }], // « qui ignorent l'Armure » (le BE reste déduit)
-      roll: null, ...ISSUE_AVANT_LE_JET,
-    } satisfies PendingSteamSave,
-  });
-}
-
-/** Résout la sauvegarde d'Initiative d'une « Fuite de vapeur » (appelée par `jetValider('fuiteDeVapeur')`) : ÉCHEC →
- *  ébouillanté (`scaldOps` déjà roulés), puis le RESTE de la journée reprend (la cascade `'equipage-progression'`
- *  s'était fermée SANS insérer la suite du jour, cf. son applier — `pendingSteamSave` suspendait). */
-export function resolveSteamSave(get: Get, set: Set, p: PendingSteamSave): void {
-  const eng = get().party.find((h) => h.id === p.actorId);
-  // Le jet est DÉJÀ affiché par la rangée de sa fenêtre (`p.roll`/`p.target`) — pas de re-print (#295 Lot 5).
-  if (eng && !p.success) {
-    const lines = applyOps(eng, p.scaldOps, { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, now: get().gameTime, catalogue: get().catalogue });
-    set({ party: [...get().party] });
-    tell(get, set, [ligneDeTexte(t('sv.scalded', { name: nomDe(eng) })), ...lines]);
-  } else if (eng) {
-    tell(get, set, [ligneDeTexte(t('sv.dodgedSteam', { name: nomDe(eng) }))]);
-  }
-  if (get().travelPlan?.sea) continueSeaDayFromPostProgression(get, set);
-}
-
-/** Reprend le RESTE du jour (crise/embuscade/phare/orientation/extermination/entretien,
- *  `buildPostProgressionSteps`) — utilisé par `resolveSteamSave` quand la cascade `'equipage-progression'` s'est
- *  fermée SANS insérer la suite (Fuite de vapeur suspendue entre-temps). */
-function continueSeaDayFromPostProgression(get: Get, set: Set): void {
-  jouerLesEtapesDuJour(get, set, buildPostProgressionSteps(get));
+/** L'étape du Test d'Initiative d'une « Fuite de vapeur » : la personne au moteur (`engineerOf`) le jette seule, ses
+ *  Dégâts d'ébouillantage tirés d'avance aux ops d'échec (`meta.opsEchec`) ; aucune sans équipage. MDG 12 l.326-328 ; LDB 12 l.197 */
+function etapeDeLaFuiteDeVapeur(get: Get, failDamage: Tirage, rng: RNG): BuiltCascadeStep | undefined {
+  const { catalogue: cat } = get();
+  const eng = engineerOf(get().party, cat);
+  if (!eng) return undefined;
+  return monoStep({
+    id: 'mer-fuite-de-vapeur', kind: 'mer-fuite-de-vapeur', actor: eng, icon: 'voyage/navire-a-voile',
+    label: t('sv.fuiteDeVapeur'), difficulty: 'intermediaire',
+    ligne: { test: { characteristic: 'initiative' } },
+    stake: stakeRef('voyage', 'mer-fuite-de-vapeur', undefined, cat),
+    meta: { opsEchec: [{ op: 'wounds', amount: Math.max(1, tirer(failDamage, rng)), ignoreTB: false, ignoreAP: true }] },
+  }, cat);
 }
 
 /** Ouvre l'embuscade AUTHORÉE d'une route de mer (couture UNIQUE, #212) — même pipeline que l'embuscade
@@ -3197,7 +3171,7 @@ export function creerActionsDuVoyageEnMer(get: Get, set: Set) {
 export const GENRES_D_ETAPE = [
   SEA_BOARD_EVENT_KIND, 'mer-forcer-le-rythme', 'mer-scorbut', 'mer-mal-de-mer',
   TEST_DE_REPARATION_FLUVIALE, DEGATS_DE_REPARATION_FLUVIALE, DUREE_DE_REPARATION_FLUVIALE,
-  'mer-tonneau-expose', 'mer-tonneau-contamine', 'mer-epuisement', 'equipage-progression', 'mer-survitesse',
+  'mer-tonneau-expose', 'mer-tonneau-contamine', 'mer-epuisement', 'equipage-progression', 'mer-fuite-de-vapeur', 'mer-survitesse',
   'mer-salissures', 'mer-reparation-du-groupe', 'mer-reparation-du-groupe-blessures', 'mer-reparation-du-groupe-duree', 'mer-reparation-temporaire', 'reparation-temporaire-degats', 'equipage-affaler', 'testDEquipage', 'equipage-orientation', 'equipage-phare', 'equipage-embuscade',
   'merProgressionChoix', 'merProgressionNavigation', 'equipage-poursuite', 'equipage-tourbillon', 'equipage-extermination',
   'mer-degagement', 'mer-degagement-debris', 'equipage-voyage-rapide', 'equipage-entretien', 'merPiratesSommation',
@@ -3329,6 +3303,7 @@ export const TABLES = {
       const plan = get().travelPlan;
       const hull = plan?.vehicle;
       const rng = battleRng();
+      const panne: BuiltCascadeStep[] = [];
       if (hull && seaRig(hull, undefined, get().catalogue).mode === 'vapeur') {
         const triggered = (step.participants ?? []).some((x) => estJete(x.result)
           && steamBreakdownTriggered({ success: evaluateTest(x.result.roll, cibleBrute(x.result)).success, sl: x.result.sl, isDouble: isDoubleRoll(x.result.roll) }));
@@ -3337,11 +3312,24 @@ export const TABLES = {
           // conséquence — au dé de sa table, même position RNG qu'inline (MDG 12 l.313).
           const b = rollSteamBreakdown(rng, get().catalogue);
           j.push(ligneDeTexte(t('sv.steamBreakdown', { label: b.label })), ligneDeTexte(b.desc));
-          applySteamBreakdown(get, set, b, rng); // « Fuite de vapeur » → `pendingSteamSave` (sauvegarde d'Initiative) suspend AVANT le reste du jour
+          panne.push(...applySteamBreakdown(get, set, b, rng));
         }
       }
       noteSeaLine(get, set, j);
-      if (get().pendingSteamSave) return { applique: j }; // le reste de la journée reprendra APRÈS la sauvegarde (`resolveSteamSave` → `continueSeaDayFromPostProgression`)
+      // La « Fuite de vapeur » passe avant le reste du jour, que son applier insère.
+      const insert = panne.length ? panne : buildPostProgressionSteps(get);
+      return { applique: j, insert: insert.length ? insert : undefined };
+    },
+    /** Test d'Initiative d'une « Fuite de vapeur » : l'échec ébouillante la personne au moteur (`meta.opsEchec`) ; le
+     *  reste du jour suit (`buildPostProgressionSteps`). MDG 12 l.326-328 */
+    'mer-fuite-de-vapeur': (get, set, step, hero) => {
+      if (!step.result) return;
+      const j: EntreeDuJournal[] = [];
+      if (hero && !step.result.success) {
+        const lines = applyOps(hero, step.meta?.opsEchec ?? [], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, now: get().gameTime, catalogue: get().catalogue });
+        set({ party: [...get().party] });
+        j.push(ligneDeTexte(t('sv.scalded', { name: nomDe(hero) })), ...lines);
+      } else if (hero) j.push(ligneDeTexte(t('sv.dodgedSteam', { name: nomDe(hero) })));
       const insert = buildPostProgressionSteps(get);
       return { applique: j, insert: insert.length ? insert : undefined };
     },

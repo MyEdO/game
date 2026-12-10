@@ -41,7 +41,6 @@ export function checkPartyWiped(get: Get, set: Set): boolean {
     sequence: null,
     travelPlan: null,
     travelRecap: null,
-    pendingSteamSave: null,
     pendingSeaActivities: null,
     pendingShoreLeave: null,
   });

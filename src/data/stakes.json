@@ -1559,10 +1559,10 @@
     }
   },
   {
-    "id": "vapeur-sauvegarde-test",
+    "id": "mer-fuite-de-vapeur",
     "type": "stakes",
     "label": "Fuite de vapeur — sauvegarde d’Initiative",
-    "cascade": "flux",
+    "cascade": "voyage",
     "template": "Raté : ébouillanté — 1d10−5 Dégâts (1 minimum), qui ignorent l’Armure.",
     "form": "descripteur",
     "rule": {

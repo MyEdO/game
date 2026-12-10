@@ -4,13 +4,15 @@ import { emptyScene } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avecLeCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { buildSeaPlan, applySteamBreakdown, resolveSteamSave, engineerOf } from './seaVoyageFlow';
+import { buildSeaPlan, applySteamBreakdown, engineerOf, runSeaDay } from './seaVoyageFlow';
 import { STEAM_BREAKDOWNS } from '../data';
 import { seedBattleRng, battleRng } from './battleRng';
 import type { WorldMap } from './worldMap';
-import type { PendingSteamSave } from './pendings';
+import type { CascadeStep } from './pendings';
+import type { Combatant } from '../engine/types';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { evaluateTest, extendedTestStep, rollTest, type TestResult, cibleDuTest } from '../engine/tests';
-import { JET_DE_TEST, verdictFixe } from '../engine/tests.testkit';
+import { JET_DE_TEST } from '../engine/tests.testkit';
 import { testValue } from '../engine/skills';
 import { makeRNG } from '../engine/dice';
 import { tableTotale } from '../lib/tableTotale';
@@ -19,6 +21,7 @@ import { t } from '../i18n';
 import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
+import { nomDe } from '../engine/nom';
 
 let banc: Banc;
 // La saison du jour de mer se lit au calendrier de fixture : l'époque y tombe au printemps.
@@ -29,7 +32,7 @@ beforeEach(() => {
 
 /**
  * PANNE DE VAPEUR (MDG 12 l.313-352) résolue au voyage (#184) : la table Panne de Vapeur ne se narre
- * plus — chaque champ first-class est EXÉCUTÉ. « Fuite de vapeur » → sauvegarde d'Initiative INFLUENÇABLE ;
+ * plus — chaque champ first-class est EXÉCUTÉ. « Fuite de vapeur » → étape du Test d'Initiative de la personne au moteur ;
  * « Explosion » → dégâts Perforante à la personne au moteur + moteur détruit + Coup Critique Coque ; les
  * pannes à redémarrage roulent leurs Tests et perdent la fraction de journée immobilisée.
  */
@@ -59,7 +62,6 @@ function steamAtSea(milesToday = 80) {
     travelPlan: null,
     gameTime: 8 * 60,
     vessel: { uid: 'navire-1', vehicleId: 'cogue', upgrades: [{ id: 'propulsion-a-vapeur' }], morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
-    pendingSteamSave: null,
     journal: [],
   } as never);
   const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])!;
@@ -70,38 +72,9 @@ function steamAtSea(milesToday = 80) {
 describe('Panne de Vapeur — résolution first-class (MDG 12 l.313-352)', () => {
   beforeEach(() => steamAtSea());
 
-  it('« Fuite de vapeur » (failDamage) : ouvre une sauvegarde d’Initiative INFLUENÇABLE sur la personne au moteur, sans toucher les milles', () => {
-    applySteamBreakdown(get, set, entry('fuite-de-vapeur'), battleRng());
-    const p = get().pendingSteamSave as PendingSteamSave | null;
-    expect(p).toBeTruthy();
-    expect(get().party.some((h) => h.id === p!.actorId)).toBe(true); // un PJ tient le moteur
-    expect(p!.scaldOps[0]).toMatchObject({ op: 'wounds', ignoreAP: true, ignoreTB: false }); // ignorent l'Armure SEULE (le BE reste déduit)
-    expect((p!.scaldOps[0] as { amount: number }).amount).toBeGreaterThanOrEqual(1); // « 1 minimum »
-    expect(get().travelPlan!.sea!.milesToday).toBe(80); // la fuite n'immobilise pas le moteur
-  });
-
-  it('sauvegarde ÉCHOUÉE → ébouillanté (Blessures), RÉUSSIE → indemne ; la boucle reprend dans les deux cas', () => {
-    applySteamBreakdown(get, set, entry('fuite-de-vapeur'), battleRng());
-    const p = get().pendingSteamSave as PendingSteamSave;
-    const eng = get().party.find((h) => h.id === p.actorId)!;
-    const before = eng.wounds.current;
-    resolveSteamSave(get, set, { ...p, roll: 99, success: verdictFixe(false) }); // échec → scald
-    const engAfter = get().party.find((h) => h.id === p.actorId)!;
-    expect(engAfter.wounds.current).toBeLessThanOrEqual(before); // ébouillanté (0 si BE ≥ Dégâts)
-
-    steamAtSea();
-    applySteamBreakdown(get, set, entry('fuite-de-vapeur'), battleRng());
-    const p2 = get().pendingSteamSave as PendingSteamSave;
-    const eng2 = get().party.find((h) => h.id === p2.actorId)!;
-    const before2 = eng2.wounds.current;
-    resolveSteamSave(get, set, { ...p2, roll: 1, success: verdictFixe(true) }); // réussite → indemne
-    expect(get().party.find((h) => h.id === p2.actorId)!.wounds.current).toBe(before2);
-  });
-
   it('« Perte de pression » (mSet + restart) : roule le Test de redémarrage (retry jusqu’à réussite), sans sauvegarde perso', () => {
     const jBefore = get().journal.length;
-    applySteamBreakdown(get, set, entry('perte-de-pression'), battleRng());
-    expect(get().pendingSteamSave).toBeNull(); // pas de sauvegarde d'Initiative ici
+    expect(applySteamBreakdown(get, set, entry('perte-de-pression'), battleRng()), 'aucune étape à insérer').toEqual([]);
     expect(get().journal.slice(jBefore).some((l) => /relancé/i.test(texteDe(l)))).toBe(true); // Métier (Ingénieur) de redémarrage exécuté
     // Mise en pression de 5 − DR Rounds : à l'échelle voyage (24 h), quelques Rounds ≈ 0 mille perdu.
     expect(get().travelPlan!.sea!.milesToday).toBeLessThanOrEqual(80);
@@ -158,7 +131,7 @@ describe('Panne de Vapeur — déclenchée par le Test de Progression (MDG 12 l.
       party: tousLesHerosDeScenario(idsDeTest).slice(0, 3).map((h) => ({ ...h, characteristics: tableTotale(Object.keys(h.characteristics), () => 99) })),
       scene: { ...emptyScene('port-a', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
       battle: null, worldMap: seaMap, ...avecLaPosition(banc.getState(), { lieu: lieuDeTest('A') }), travelPlan: null, travelRecap: null, pendingRest: null,
-      pendingCascade: null, suspendedCascades: [], gameTime: 8 * 60, lastUpkeepDay: 0, pendingSteamSave: null, journal: [],
+      pendingCascade: null, suspendedCascades: [], gameTime: 8 * 60, lastUpkeepDay: 0, journal: [],
       vessel: { uid: 'navire-1', vehicleId: 'cogue', upgrades: [{ id: 'propulsion-a-vapeur' }], morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
     } as never);
     get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
@@ -181,5 +154,95 @@ describe('Panne de Vapeur — déclenchée par le Test de Progression (MDG 12 l.
     get().jetValider('cascade');
     const panne = t('sv.steamBreakdown', { label: '' }).split(' —')[0];
     expect(get().journal.some((l) => texteDe(l).includes(panne)), 'la table de panne de vapeur est tirée').toBe(true);
+  });
+});
+
+/** Un ingénieur : Initiative figée à `initiative`, Endurance sous 10 (aucun Bonus d'Endurance), +25 avances en Métier
+ *  (Ingénieur). */
+const ingenieur = (h: Combatant, initiative: number): Combatant => ({
+  ...h, characteristics: { ...h.characteristics, initiative, endurance: 5 },
+  skills: [...(h.skills ?? []), { id: 'metier', characteristic: 'intelligence', advances: 25, spec: 'ingenieur' }],
+});
+
+/** La journée en mer jour par jour d'un navire à vapeur dont la seule panne est la « Fuite de vapeur », jouée jusqu'à
+ *  son étape : la Progression jetée en Maladresse (99) la déclenche. L'ingénieur est le troisième héros. */
+function jusquALaFuite(): CascadeStep {
+  seedBattleRng(1);
+  const { catalogue } = get();
+  const document = catalogue['steam-breakdown.json'];
+  banc.recomposer(catalogueDeTest({ ...livreDe(catalogue), 'steam-breakdown.json': { ...document, entries: [{ ...entry('fuite-de-vapeur'), min: 1, max: 100 }] } }));
+  const [a, b, c] = tousLesHerosDeScenario(idsDeTest).slice(0, 3);
+  banc.setState({
+    party: [a, b, ingenieur(c, 40)],
+    scene: { ...emptyScene('port-a', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
+    battle: null, worldMap: seaMap, ...avecLaPosition(banc.getState(), { lieu: lieuDeTest('A') }), travelPlan: null, travelRecap: null, pendingRest: null,
+    pendingCascade: null, suspendedCascades: [], gameTime: 8 * 60, lastUpkeepDay: 0, journal: [],
+    vessel: { uid: 'navire-1', vehicleId: 'cogue', upgrades: [{ id: 'propulsion-a-vapeur' }], morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
+  } as never);
+  set({ travelPlan: buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0], { cadence: 'jourParJour' })! });
+  runSeaDay(get, set);
+  for (let i = 0; i < 30 && get().pendingCascade; i++) {
+    const p = get().pendingCascade!;
+    const kind = p.participants[p.cursor]?.kind;
+    if (kind === 'mer-fuite-de-vapeur') break;
+    avanceEtapeCascade(get, (st) => (st.kind === 'equipage-progression' ? 99 : undefined));
+  }
+  const p = get().pendingCascade!;
+  return p.participants[p.cursor];
+}
+
+/** Les genres des étapes qui suivent l'étape courante de la journée. */
+const suiteDuJour = (): string[] => {
+  const p = get().pendingCascade;
+  return p ? p.participants.slice(p.cursor).map((st) => st.kind) : [];
+};
+
+describe('C5 — la Fuite de vapeur est une étape de la journée : la personne au moteur jette, sans Soutien (MDG 12 l.326-328 ; LDB 12 l.197)', () => {
+  it('la personne au moteur jette son Test d’Initiative, par son rôle, et aucun Soutien n’est proposé ni retenable', () => {
+    const fuite = jusquALaFuite();
+    const [, autre, mecano] = get().party;
+    expect(fuite.kind).toBe('mer-fuite-de-vapeur');
+    expect(fuite.actorId, 'le mécano de la chaudière jette, pas le premier du groupe').toBe(mecano.id);
+    expect(fuite.teste?.characteristic).toBe('initiative');
+    expect([fuite.candidats, fuite.support], 'ni candidats ni Soutien : aucun réglage des participants').toEqual([undefined, undefined]);
+    get().jetRegler('cascade', 'participants', [mecano.id, autre.id]);
+    const apres = get().pendingCascade!.participants[get().pendingCascade!.cursor];
+    expect([apres.actorId, apres.candidats, apres.support], 'aucun aidant ne se retient').toEqual([mecano.id, undefined, undefined]);
+  });
+
+  it('raté : la personne au moteur est ébouillantée (Dégâts qui ignorent l’Armure) ; réussi : indemne', () => {
+    for (const [de, ebouillante] of [[99, true], [1, false]] as const) {
+      const fuite = jusquALaFuite();
+      const avant = get().party.find((h) => h.id === fuite.actorId)!.wounds.current;
+      expect(fuite.meta?.opsEchec?.[0], 'ignorent l’Armure seule, 1 minimum').toMatchObject({ op: 'wounds', ignoreAP: true, ignoreTB: false });
+      get().jetLancer('cascade', fuite.id);
+      get().jetImposerLeResultat('cascade', de, fuite.id);
+      get().jetValider('cascade');
+      const mecano = get().party.find((h) => h.id === fuite.actorId)!;
+      const degats = (fuite.meta!.opsEchec![0] as { amount: number }).amount;
+      expect(degats, '1 minimum').toBeGreaterThanOrEqual(1);
+      expect(mecano.wounds.current, ebouillante ? 'ébouillanté' : 'indemne').toBe(ebouillante ? Math.max(0, avant - degats) : avant);
+      const ligne = t(ebouillante ? 'sv.scalded' : 'sv.dodgedSteam', { name: nomDe(mecano) });
+      expect(get().journal.filter((l) => texteDe(l) === ligne), 'l’issue s’écrit une fois').toHaveLength(1);
+    }
+  });
+
+  it('la journée continue après l’étape : le reste du jour est inséré une seule fois, derrière elle', () => {
+    const fuite = jusquALaFuite();
+    expect(suiteDuJour(), 'le reste du jour attend la fuite').toEqual(['mer-fuite-de-vapeur']);
+    get().jetLancer('cascade', fuite.id);
+    get().jetImposerLeResultat('cascade', 1, fuite.id);
+    get().jetValider('cascade');
+    const suite = suiteDuJour();
+    expect(suite.length, 'le reste du jour est atteint').toBeGreaterThan(0);
+    expect(suite.filter((k) => k === 'equipage-orientation'), 'une seule fois').toHaveLength(1);
+  });
+
+  it('les gardes de la journée lisent l’étape en cours : la journée ne se relance pas sous la fuite', () => {
+    jusquALaFuite();
+    const enCours = get().pendingCascade;
+    const jours = get().travelPlan!.sea!.daysAtSea;
+    runSeaDay(get, set);
+    expect([get().pendingCascade, get().travelPlan!.sea!.daysAtSea]).toEqual([enCours, jours]);
   });
 });
