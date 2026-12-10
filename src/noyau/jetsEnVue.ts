@@ -232,8 +232,8 @@ export interface DetailDObjet {
   objet: { armure: HitLocation } | { id: string; nom: string };
   /** La silhouette du porteur de la pièce d'armure, qui nomme sa Localisation. */
   forme?: BodyShape;
-  /** Ce que la conséquence en fait : `usee`, `brisee`, `lachee`, `intacte` (Incassable), `sauvee` (Sauvegarde Solide
-   *  tenue sur son dé) ou `imperdable` (sauvée sans dé). */
+  /** Ce que la conséquence en fait : `usee`, `brisee`, `lachee`, `perdue` (hors du jeu), `intacte` (Incassable), `sauvee`
+   *  (Sauvegarde Solide tenue sur son dé) ou `imperdable` (sauvée sans dé). */
   issue: IssueDObjet;
 }
 
@@ -453,7 +453,7 @@ export interface ConsequenceEnVue {
   /** Un nombre signé (Blessures, Avantage, pions d'État, Points de Corruption, Points de Péché, Points d'une réserve, sous de cuivre, Point de Standing perçu,
    *  manque d'une semaine de train de vie en sous de cuivre, gages payés en sous de cuivre, note d'un logement payée en
    *  sous de cuivre, négative, −1 d'un combattant qui meurt ou qui sort de la rencontre,
-   *  points de pourcentage d'un prix, −1 d'un objet entamé ou brisé, nombre d'objets reçus, +1 d'une affliction psychologique
+   *  points de pourcentage d'un prix, −1 d'un objet entamé, brisé ou perdu, nombre d'objets reçus, +1 d'une affliction psychologique
    *  où il tombe et −1 de celle dont il sort, +1 d'une privation où il tombe ou s'aggrave et −1 de celle dont il sort,
    *  +N fiches d'une pose de séquelles et −N fiches guéries, +1 d'une maladie contractée, +1 d'une mutation acquise, jours signés de la Durée d'une
    *  maladie allongée ou raccourcie, +1 d'une Aide Médicale reçue, +1 d'un Test de Résistance à l'alcool raté), ou l'id de ce que la

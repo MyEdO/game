@@ -239,8 +239,9 @@ export interface FaitDePrix extends FaitSurUneCible {
 }
 
 /** Ce qu'un fait a fait d'un objet : `usee` (un point perdu), `brisee` (inutilisable), `lachee` (tombée des mains),
- *  `intacte` (Incassable), `sauvee` (Sauvegarde Solide tenue sur son dé), `imperdable` (sauvée sans dé). */
-export type IssueDObjet = 'usee' | 'brisee' | 'lachee' | 'intacte' | 'sauvee' | 'imperdable';
+ *  `perdue` (hors du jeu), `intacte` (Incassable), `sauvee` (Sauvegarde Solide tenue sur son dé), `imperdable` (sauvée
+ *  sans dé). */
+export type IssueDObjet = 'usee' | 'brisee' | 'lachee' | 'perdue' | 'intacte' | 'sauvee' | 'imperdable';
 
 /** L'objet tenu (arme, outil) d'un fait d'objet : son id stable et son libellé à la naissance du fait (`objetTenu`). */
 export interface ObjetTenu {
@@ -252,7 +253,7 @@ export interface ObjetTenu {
  *  LDB 60 l.30, l.50 */
 export type FaitDObjet = FaitSurUneCible & {
   genre: 'objet';
-  /** −1 : un point d'arme ou de PA perdu, ou l'objet brisé ; 0 sinon. */
+  /** −1 : un point d'arme ou de PA perdu, ou l'objet brisé ou perdu ; 0 sinon. */
   valeur: -1 | 0;
 } & (
   /** `forme` : la silhouette du porteur, qui nomme sa Localisation. */
@@ -375,7 +376,7 @@ export function faitDObjet(cible: Pick<Combatant, 'id' | 'kind' | 'bodyShape'>, 
 export function faitDObjet(cible: Pick<Combatant, 'id' | 'kind' | 'bodyShape'>, objet: ObjetTenu, issue: IssueDObjet): FaitDObjet;
 export function faitDObjet(cible: Pick<Combatant, 'id' | 'kind' | 'bodyShape'>, objet: { armure: HitLocation } | ObjetTenu, issue: IssueDObjet): FaitDObjet {
   const forme = 'armure' in objet && cible.bodyShape ? { forme: cible.bodyShape } : {};
-  return { genre: 'objet', cible: cible.id, camp: campOf(cible), objet, ...forme, valeur: issue === 'usee' || issue === 'brisee' ? -1 : 0, issue } as FaitDObjet;
+  return { genre: 'objet', cible: cible.id, camp: campOf(cible), objet, ...forme, valeur: issue === 'usee' || issue === 'brisee' || issue === 'perdue' ? -1 : 0, issue } as FaitDObjet;
 }
 
 /** Le fait de prix de `valeur` points de pourcentage (signée) dans le sens `sens`, marchandé par `cible`, du `prix`

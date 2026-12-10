@@ -648,7 +648,7 @@ function texteDIvresse(f: FaitDIvresse, name: string): string {
 
 /** La phrase d'un objet tenu par l'issue d'un fait d'objet ; `null` : rien n'a changé. */
 const TEXTE_DE_L_OBJET_TENU = {
-  usee: 'journal.objet.usee', brisee: 'journal.objet.brisee', lachee: 'journal.objet.lachee', intacte: null, sauvee: null, imperdable: null,
+  usee: 'journal.objet.usee', brisee: 'journal.objet.brisee', lachee: 'journal.objet.lachee', perdue: 'journal.objet.perdue', intacte: null, sauvee: null, imperdable: null,
 } as const satisfies Record<IssueDObjet, MsgKey | null>;
 
 /** La phrase d'un fait d'objet : la pièce d'armure par sa Localisation, l'objet tenu par son nom ; `null` pour un objet

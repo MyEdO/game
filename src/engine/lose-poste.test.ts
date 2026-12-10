@@ -6,6 +6,8 @@ import { applyOps } from './ops';
 import type { Combatant, ShipPoste } from './types';
 import type { ShipCrewHit } from '../data/shipCriticals';
 import { isUnarmed } from './items';
+import { faitsDe } from './faits';
+import { campOf } from './relations';
 import { deFixe, deSelonLaPlage } from './dice.testkit';
 import { combattantDeTest, blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 
@@ -23,7 +25,7 @@ const sailor = (id: string, over: Partial<Combatant> = {}): Combatant => (blessu
  */
 describe('op removeShipPoste — Canon perdu (MDG 13 l.765)', () => {
   const setup = () => {
-    const poste: ShipPoste = { item: { uid: 'p1', name: 'Pierrier' } as never, side: 'tribord', crewIds: ['chef'] };
+    const poste: ShipPoste = { item: { uid: 'p1', trappingId: 'pierrier-de-fixture', label: 'Pierrier' } as never, side: 'tribord', crewIds: ['chef'] };
     const hull = combattantDeTest({ id: 'hull', label: 'Cogue', postes: [poste] });
     const chef = { id: 'chef', name: 'Canonnier', mannedPoste: poste, weapons: [{ uid: 'p1', name: 'Pierrier', type: 'distance' }] } as unknown as Combatant;
     return { hull, chef, poste };
@@ -36,6 +38,13 @@ describe('op removeShipPoste — Canon perdu (MDG 13 l.765)', () => {
     expect(hull.postes).toHaveLength(0); // passé par-dessus bord
     expect(chef.mannedPoste).toBeUndefined(); // il ne sert plus rien
     expect(chef.weapons.find((w) => w.uid === 'p1')).toBeUndefined(); // l'arme du poste disparaît du loadout
+  });
+
+  it('la pièce perdue se dit par EXACTEMENT un fait d’objet `perdue` sur la coque, sans ligne', () => {
+    const { hull, chef } = setup();
+    const a = applyOps(hull, [{ op: 'removeShipPoste' }], { auteurId: null, idNeuf: idsDeTest, crew: [chef], rng: rng0 });
+    expect(faitsDe(a)).toEqual([{ genre: 'objet', cible: 'hull', camp: campOf(hull), objet: { id: 'pierrier-de-fixture', nom: 'Pierrier' }, valeur: -1, issue: 'perdue' }]);
+    expect(a.filter((e) => e.sorte === 'ligne')).toEqual([]);
   });
 
   // `LDB 62 l.28` : le chef qui ne tenait que la pièce frappe aux Mains nues (`items.lacherLArme`).
@@ -53,7 +62,7 @@ describe('op removeShipPoste — Canon perdu (MDG 13 l.765)', () => {
 
   it('ne touche au chef QUE s’il servait bien CE poste (pas de démancipation parasite)', () => {
     const { hull, chef } = setup();
-    const autre: ShipPoste = { item: { uid: 'p2', name: 'Canon' } as never, side: 'babord', crewIds: ['chef'] };
+    const autre: ShipPoste = { item: { uid: 'p2', trappingId: 'canon-de-fixture', label: 'Canon' } as never, side: 'babord', crewIds: ['chef'] };
     chef.mannedPoste = autre; // le chef sert un AUTRE poste
     applyOps(hull, [{ op: 'removeShipPoste' }], { auteurId: null, idNeuf: idsDeTest, crew: [chef], rng: rng0 }); // retire `poste` (p1)
     expect(chef.mannedPoste).toBe(autre); // intact : il ne servait pas le poste perdu

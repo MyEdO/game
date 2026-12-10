@@ -99,6 +99,7 @@ describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
       [{ genre: 'objet', ...sur, objet: epee, valeur: -1, issue: 'usee' }, 'Cobaye : Épée subit 1 Dégât.'],
       [{ genre: 'objet', ...sur, objet: epee, valeur: -1, issue: 'brisee' }, 'Cobaye : Épée se brise.'],
       [{ genre: 'objet', ...sur, objet: epee, valeur: 0, issue: 'lachee' }, 'Cobaye lâche Épée.'],
+      [{ genre: 'objet', ...sur, objet: epee, valeur: -1, issue: 'perdue' }, 'Cobaye perd Épée.'],
       [{ genre: 'objet', ...sur, objet: epee, valeur: 0, issue: 'intacte' }, null],
       [{ genre: 'objet', ...sur, objet: epee, valeur: 0, issue: 'sauvee' }, null],
       [{ genre: 'objet', ...sur, objet: epee, valeur: 0, issue: 'imperdable' }, null],

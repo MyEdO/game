@@ -652,6 +652,7 @@ export const fr = {
   'ecran.objet.usee': '1 Dégât',
   'ecran.objet.brisee': 'inutilisable',
   'ecran.objet.lachee': 'hors des mains',
+  'ecran.objet.perdue': 'perdu',
   'ecran.objet.intacte': 'sans dommage',
   'ecran.objet.sauvee': 'Sauvegarde tenue',
   'ecran.objet.imperdable': 'Sauvegarde sans dé',
@@ -1835,7 +1836,6 @@ export const fr = {
   'op.ressourceGagnee': '{name} : +{n} Point{s} de {res}{duree}{src} (total {total}).',
   'op.ressourcePerdue': '{name} : −{n} Point{s} de {res}{src} (total {total}).',
   'op.px': '{name} gagne {n} PX ({src}).',
-  'op.objetPerdu': '{name} perd {objet}.',
   'op.sensDeTest.activite': 'les Tests de l’Activité {activite}',
   'op.periode.aventure': 'pendant sa prochaine aventure',
   'op.periode.intermede': 'pendant cet intermède',
@@ -1848,7 +1848,6 @@ export const fr = {
   'op.sequelle': '{name} : {label} ({loc}).',
   'op.sequelle.unites': '{n} × ',
   'op.talentAccorde.maximum': '{name} porte déjà le Talent {talent} au Maxi — aucune acquisition de plus ({src}).',
-  'op.posteDeNavireRetire': '{name} passe par-dessus bord — perdu !',
   'op.sansCuirAPourrir': '{name} ne porte pas de cuir à pourrir.',
   'op.sansPsychologieASuspendre': "{name} n'a aucun Trait psychologique à apaiser.",
   'op.objetDonne': '{name} obtient {count}{item} ({src}).',
@@ -4729,6 +4728,7 @@ export const fr = {
   'journal.objet.usee': '{name} : {objet} subit 1 Dégât.',
   'journal.objet.brisee': '{name} : {objet} se brise.',
   'journal.objet.lachee': '{name} lâche {objet}.',
+  'journal.objet.perdue': '{name} perd {objet}.',
 
   // ── #1318 V8c₅ — MANŒUVRE DE NAVIRE ratée (`noyau/shipManeuver.ts`, MDG 13).
   'shipManv.failLine': '{helmsman} rate la manœuvre de {ship} (DR {dr}) — le cap tient.',

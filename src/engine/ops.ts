@@ -70,6 +70,7 @@ import {
   faitDAcquisition,
   objetRecu,
   faitDArgent,
+  faitDObjet,
   nomDeSource,
   type Applique,
   type DureeDuFait,
@@ -1633,7 +1634,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const objet = o.tirage === 'plusPrecieux' ? objetLePlusPrecieux(target, cat) : objetAuHasard(target, ctx.rng, cat);
         if (!objet) break;
         retirerLesUnites(target, { [objet.uid]: unitesDeLObjet(objet) }, cat);
-        lines.push(ligneDeTexte(t('op.objetPerdu', { name: nomDe(target), objet: objet.label })));
+        emettre(target, faitDObjet(target, objetTenu(objet), 'perdue'));
         break;
       }
       case 'statusMod': {
@@ -1850,8 +1851,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'removeShipPoste': {
-        // « Canon perdu » (MDG 13 l.765) : une pièce passe par-dessus bord — retirée de la coque + son
-        // chef démancipé. La coque (`target`) est la source de vérité ; l'équipage vient de `ctx.crew`.
+        // MDG 13 l.765 ; la coque (`target`) porte les postes, l'équipage vient de `ctx.crew`.
         const postes = target.postes;
         if (postes?.length) {
           const [lost] = postes.splice(rng.int(0, postes.length - 1), 1);
@@ -1861,7 +1861,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
             const piece = (chef.weapons ?? []).find((w) => w.uid === lost.item.uid);
             if (piece) lacherLArme(chef, piece, cat);
           }
-          lines.push(ligneDeTexte(t('op.posteDeNavireRetire', { name: lost.item.label })));
+          emettre(target, faitDObjet(target, objetTenu(lost.item), 'perdue'));
         }
         break;
       }
