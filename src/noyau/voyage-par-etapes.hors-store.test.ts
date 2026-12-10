@@ -8,20 +8,25 @@ import { describe, it, expect, beforeEach, vi, onTestFinished } from 'vitest';
 import { candidatsDuTest, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battleRng, seedBattleRng } from './battleRng';
 import { avanceEtapeCascade, type PoseDe } from './cascade.testkit';
+import { MALADIE_DE_TEST, TEMPERATURES_DE_TEST, TEMPS_DE_TEST } from './meteoDuLieu.testkit';
+import { reglerLaPartie } from './reglesDeLaPartie.testkit';
+import {
+  tableStepDef,
+  fenetreDesParticipants,
+} from './cascade';
 import { avecLesTables } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { tableTotale } from '../lib/tableTotale';
 import { garanti } from '../lib/garanti';
 import { creditBourse } from './bourseFlow';
-import { campaignStart } from '../engine/clock';
+import { campaignStart, fromDate, toDate } from '../engine/clock';
 import { emptyScene } from './monde/scene';
 import type { MapRouteTrace, Region, WorldMap } from './worldMap';
 import type { Combatant } from '../engine/types';
 import type { Possession } from '../engine/possession';
-import type { Season, Weather } from '../engine/travelStages';
+import { currentSeason, type Weather } from '../engine/travelStages';
 import type { TravelRecapDay } from './travelFlow';
 import { resetDesFixes, setDesFixes } from '../engine/fixedDie';
-import { weatherIdSchema } from '../data/schemas/defs/weather';
 import { bibliothequeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
@@ -33,11 +38,19 @@ import {
   tablesDEtapeDeFixture,
   type RangeeDEtape,
   CARTE_DE_FIXTURE,
+  DEUX_SAISONS,
+  EMPIRE,
+  JUNGLE,
   LIVRE_DE_LA_CARTE,
+  LIVRE_DES_DEUX_SAISONS,
+  SAISON_INONDEE,
+  SAISON_SECHE,
   ORIENTATION_A_LA_CARTE,
   ORIENTATION_DIFFICILE,
   ORIENTATION_INTERMEDIAIRE,
   TEST_AVANCE_AU_DEPART,
+  CALENDRIER_DE_FIXTURE,
+  saisonsDuCalendrierDeFixture,
 } from '../engine/profilsDeVoyageDeTest.testkit';
 import { applyOps } from '../engine/ops';
 import { itemLabel } from '../engine/items';
@@ -45,6 +58,9 @@ import { evalCondition } from '../engine/flowCore';
 import { conditionCtxDe } from './bourseFlow';
 import { refusDOpDuMonde } from './opsDuMonde';
 import { mecaniqueDe, REGIMES_DE_SCENE } from '../data/schemas/grammaire/mecanique';
+import { testeDeLaCle } from '../engine/skills';
+import { libelleDuTeste } from './rollSeam';
+import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -53,25 +69,24 @@ const get = () => banc.getState();
 const SOURCE = { book: 'livre-des-etapes', page: 1 } as const;
 /** Le coche de fixture : un passage payant au Mouvement 6. */
 const COCHE = 'coche-de-fixture';
-const SAISONS: Season[] = ['printemps', 'ete', 'automne', 'hiver'];
 
 /** Ce qu'un banc change au catalogue des Étapes : les rangées de Météo de chaque saison, la conséquence de chaque
  *  Rencontre, le retrait des Activités de voyage. */
 interface Variante {
-  meteos?: readonly { min: number; max: number | null; weather: Weather }[];
+  meteos?: readonly { min: number; max: number | null; weather: { id: Weather } }[];
   consequence?: RangeeDEtape['consequence'];
   sansActivite?: boolean;
 }
 
 /** Le catalogue du banc des Étapes : la règle `voyage-etapes` et ses réglages posés ; la bête de fixture à Mouvement 8 ;
- *  le coche ; chaque saison tire la Pluie (Exposition « difficile ») ; chaque table de Rencontre au d6 ne porte qu'une
+ *  le coche ; le profil à deux saisons et ses saisons ; chaque saison du calendrier de fixture tire la Pluie (Exposition « difficile ») ; chaque table de Rencontre au d6 ne porte qu'une
  *  rangée sans suite ; la `variante` posée. */
 function livreDesEtapes(voyageParEtapes: boolean, variante: Variante): Catalogue {
   const fond = get().catalogue;
   return catalogueDeTest({
     ...bibliothequeDe(fond),
     ...LIVRE_DES_PROFILS,
-    'profils-de-voyage.json': [...LIVRE_DES_PROFILS['profils-de-voyage.json'], LIVRE_DE_LA_CARTE.profil],
+    'profils-de-voyage.json': [...LIVRE_DES_PROFILS['profils-de-voyage.json'], LIVRE_DE_LA_CARTE.profil, LIVRE_DES_DEUX_SAISONS.profil],
     'trappings.json': [...fond['trappings.json'], LIVRE_DE_LA_CARTE.carte],
     regles: { ...fond.composition.regles, 'voyage-etapes': voyageParEtapes, 'voyage-etapes-km-par-etape': 50, 'voyage-etapes-supplementaires': false, 'voyage-etapes-groupe-lent': 1, 'voyage-attraper-froid': true, 'voyage-allures': true },
     'books.json': [...fond['books.json'], { id: SOURCE.book, type: 'books', label: 'Le livre des Étapes', abbr: 'TEST', language: 'VF', folder: null }],
@@ -80,10 +95,15 @@ function livreDesEtapes(voyageParEtapes: boolean, variante: Variante): Catalogue
     'planDeBestiaire.json': [...fond['planDeBestiaire.json'], ...LIVRE_DE_LA_BETE['planDeBestiaire.json']!],
     ...(variante.sansActivite ? { 'activities.json': fond['activities.json'].filter((a) => !a.contexts.includes('voyage')) } : {}),
     'vehicles.json': [...fond['vehicles.json'], { id: COCHE, type: 'vehicles', label: 'Coche de fixture', source: SOURCE, travel: { movement: 6, classes: [{ id: 'interieur', label: 'Intérieur', brassPerKm: 1 }] } }],
+    'maladies.json': [...fond['maladies.json'], MALADIE_DE_TEST],
     'weather.json': {
       ...fond['weather.json'],
-      seasons: SAISONS.map((id) => ({ id, label: `Saison ${id}`, die: { n: 1, sides: 100 }, entries: [...(variante.meteos ?? [{ min: 1, max: null, weather: 'pluie' }])] })),
-      conditions: weatherIdSchema.options.map((id) => ({ id, label: `Météo ${id}`, ...(id === 'pluie' ? { exposition: 'difficile' as const } : {}) })),
+      seasons: [
+        ...saisonsDuCalendrierDeFixture(variante.meteos ?? [{ min: 1, max: null, weather: { id: 'pluie' } }], { n: 1, sides: 100 }),
+        ...LIVRE_DES_DEUX_SAISONS.saisons,
+      ],
+      conditions: fond['weather.json'].conditions.map(({ id }) => ({ id, label: `Météo ${id}`, ...(id === 'pluie' ? { temperature: TEMPS_DE_TEST[0].temperature } : {}) })),
+      temperatures: [...fond['weather.json'].temperatures, ...TEMPERATURES_DE_TEST],
       physicalTestChars: [],
     },
     'tables.json': [...fond['tables.json'], ...tablesDEtapeDeFixture({ n: 1, sides: 6 }, (categorie) => [{
@@ -107,14 +127,15 @@ const REGION_MERE = regionDeTest('region-mere-des-etapes');
 const REGION_DISJOINTE = regionDeTest('region-disjointe-des-etapes');
 
 /** Pose le trajet `route` de A à B sous le catalogue des Étapes et sa `variante`, Hilda au départ ; sous `profil`, la
- *  route traverse une région qui déclare ce profil de voyage, sinon elle lit le profil par défaut. */
-function poser(route: Partial<MapRouteTrace>, voyageParEtapes = true, variante: Variante = {}, profil?: NonNullable<Region['profilDeVoyage']>['id']): void {
+ *  route traverse une région qui déclare ce profil de voyage, et dont la région mère déclare le Savoir `savoir`, sinon
+ *  elle lit le profil par défaut. */
+function poser(route: Partial<MapRouteTrace>, voyageParEtapes = true, variante: Variante = {}, profil?: NonNullable<Region['profilDeVoyage']>['id'], savoir?: string): void {
   banc.recomposer(livreDesEtapes(voyageParEtapes, variante));
   seedBattleRng(7);
   const scene = (id: string) => { const s = emptyScene('scene-test', 10, 10); s.id = id; s.label = id; return s; };
   const worldMap: WorldMap = { id: 'c', label: 'c',
     ...(profil ? { regions: [
-      { id: REGION_MERE, label: 'Reikland' },
+      { id: REGION_MERE, label: 'Reikland', ...(savoir ? { savoir, provenanceDuSavoir: { maison: 'Banc des Étapes.' } } : {}) },
       { id: REGION, label: 'Région', parent: { id: REGION_MERE }, profilDeVoyage: { id: profil }, provenanceDuProfilDeVoyage: { maison: 'Banc des Étapes.' } },
       { id: REGION_DISJOINTE, label: 'Kislev' },
     ] } : {}),
@@ -251,7 +272,7 @@ describe('chaque Étape se joue une fois sur sa part du trajet ; EDOC 08 l.9, l.
   });
 
   it('120 km en trois Étapes, Hilda en Plein air : chaque jour porte la Météo et le Plein air de son Étape ; EDOC 08 l.50, l.90, l.141', () => {
-    poser(enEtapes(3), true, { meteos: [{ min: 1, max: 50, weather: 'pluie' }, { min: 51, max: null, weather: 'beau' }] });
+    poser(enEtapes(3), true, { meteos: [{ min: 1, max: 50, weather: { id: 'pluie' } }, { min: 51, max: null, weather: { id: 'beau' } }] });
     banc.setState({ party: [{ ...hilda(), travelRole: { activityId: 'plein-air' } }] });
     setDesFixes(true);
     onTestFinished(resetDesFixes);
@@ -366,6 +387,75 @@ describe('le Test d’Orientation au départ change le nombre d’Étapes ; EDOC
   });
 });
 
+describe('la Météo d’Étape se tire dans la saison du profil de voyage de la route ; EDOC 08 l.50, l.62-66, l.92 ; Lustria 83 l.21, l.25', () => {
+  /** 8 h, le jour `day` du mois d'index `mois` de l'année de la campagne. */
+  const le = (mois: number, day: number) => fromDate({ year: toDate(campaignStart()).year, mois, day, hour: 8, minute: 0 });
+  /** L'étape de Météo de la première Étape, ouverte au départ. */
+  const meteoOuverte = () => garanti(get().pendingCascade?.participants.find((st) => st.kind === 'etape-meteo')?.table, 'etape-meteo', 'Météo d’Étape ouverte');
+
+  for (const [jour, saison, meteo] of [[16, SAISON_INONDEE, 'pluie'], [17, SAISON_SECHE, 'sec']] as const) {
+    it(`profil à deux saisons, le ${jour} Sommerzeit : la table et le dé de la saison ${saison}, sa météo tirée`, () => {
+      poser(enEtapes(1), true, {}, DEUX_SAISONS);
+      banc.setState({ gameTime: le(4, jour) });
+      partir();
+      const table = meteoOuverte();
+      expect([table.tableId, tableStepDef(table.tableId, get().catalogue)?.die]).toEqual([`stage-weather-${saison}`, { n: 1, sides: 10 }]);
+      poursuivreJusquALArrivee();
+      expect(log.map((d) => d.weather?.id)).toEqual(log.map(() => meteo));
+    });
+  }
+
+  /** La région mère de la route au nord, au décalage de +20. EDOC 08 l.62-66 */
+  const auNord = () => {
+    const carte = garanti(get().worldMap, 'carte', 'carte du banc');
+    banc.setState({ worldMap: { ...carte, regions: carte.regions?.map((r) => (r.id === REGION_MERE ? { ...r, decalageMeteo: 20, provenanceDuDecalage: { maison: 'Banc des Étapes.' } } : r)) } });
+  };
+  for (const [profil, nom, mod] of [[EMPIRE, 'qui admet le décalage de latitude', 20], [JUNGLE, 'qui ne l’admet pas', 0]] as const) {
+    it(`la région mère décale le jet de +20 ; la fille déclare un profil ${nom} : décalage de ${mod}`, () => {
+      poser(enEtapes(1), true, {}, profil);
+      auNord();
+      partir();
+      expect(meteoOuverte().mod ?? 0).toBe(mod);
+    });
+  }
+
+  /** Le dé du Test d'Exposition de fin d'Étape tombe à 100 ; tout autre dé suit le jet. */
+  const rateLExposition: PoseDe = (etape) => (etape.kind === 'etapeExposition' ? 100 : undefined);
+  it('au galop, la journée passe minuit au jour où s’ouvre l’été : l’Étape garde la saison de sa table tirée, le printemps, froide, et son Exposition ratée contracte la maladie ; EDOC 08 l.50, l.92', () => {
+    const { debut } = CALENDRIER_DE_FIXTURE.ete;
+    poser({ ...enEtapes(1), km: 20, modes: ['pied', 'diligence'] });
+    reglerLaPartie('voyage-heure-de-depart', false);
+    const cocher = { ...hilda(), skills: [{ id: 'conduite-d-attelage', advances: 40 }] } as Combatant;
+    banc.setState({ party: [cocher], gameTime: le(debut.month, debut.day) - 10 * 60 });
+    creditBourse(get, banc.setState, 'h', { gold: 500, silver: 0, brass: 0 });
+    get().partirEnVoyage('r1', 'diligence', { allure: 'galop', cadence: 'jourParJour' });
+    let tiree: string | undefined;
+    let saisonDeLEtape: string | undefined;
+    for (let i = 0; i < 200 && get().pendingCascade && saisonDeLEtape === undefined; i++) {
+      avanceEtapeCascade(get);
+      tiree ??= get().pendingCascade?.participants.find((st) => st.kind === 'etape-meteo')?.table?.tableId;
+      saisonDeLEtape = get().travelPlan?.stage?.season;
+    }
+    expect(currentSeason(get().gameTime, get().catalogue), 'prémisse : l’Étape s’applique en été').toBe('ete');
+    expect([tiree, saisonDeLEtape]).toEqual(['stage-weather-printemps', 'printemps']);
+    const jouees = relever();
+    poursuivreJusquALArrivee(rateLExposition);
+    expect(compte(jouees, 'etapeExposition'), 'prémisse : un Test d’Exposition').toBe(1);
+    expect((garanti(get().party.find((h) => h.id === 'h'), 'h', 'le cocher').diseases ?? []).map((d) => d.id)).toEqual([MALADIE_DE_TEST.id]);
+  });
+
+  for (const [{ debut }, nom, maladie] of [[CALENDRIER_DE_FIXTURE.hiver, 'au jour où s’ouvre l’hiver, saison froide', [MALADIE_DE_TEST.id]], [CALENDRIER_DE_FIXTURE.ete, 'au jour où s’ouvre l’été', []]] as const) {
+    it(`Hilda rate son Exposition sous la Pluie ${nom} : ${maladie.length ? 'la maladie' : 'aucune maladie'}`, () => {
+      poser(enEtapes(1));
+      banc.setState({ gameTime: le(debut.month, debut.day) });
+      const jouees = relever();
+      voyagerJusquALArrivee(rateLExposition);
+      expect(compte(jouees, 'etapeExposition'), 'prémisse : un Test d’Exposition').toBe(1);
+      expect((garanti(get().party.find((h) => h.id === 'h'), 'h', 'Hilda').diseases ?? []).map((d) => d.id)).toEqual(maladie);
+    });
+  }
+});
+
 describe('une carte du trajet rend le Test d’Orientation au départ Accessible ; EDOC 08 l.163', () => {
   /** Donne à Hilda la carte de fixture par l'op `giveTrapping` : née sur la route `trajet`, ou du sujet `spec`. */
   function donnerLaCarte(naissance: { trajet?: string; spec?: string }): void {
@@ -407,6 +497,113 @@ describe('une carte du trajet rend le Test d’Orientation au départ Accessible
     const avant = evalCondition(cond, conditionCtxDe(get()), get().catalogue);
     partir();
     expect([avant, evalCondition(cond, conditionCtxDe(get()), get().catalogue)]).toEqual([false, true]);
+  });
+});
+
+describe('le Test au départ est d’Orientation ou du Savoir du lieu, jeté sur la seule voie que le groupe retient ; EDOC 08 l.27, l.163 ; LDB 12 l.195', () => {
+  /** Hilda reconvertie : `orientation` avancée de `orientation`, Savoir (Reikland) avancé de `reikland`. */
+  const voyageur = (id: string, avances: { orientation?: number; reikland?: number }): Combatant => ({
+    ...hilda(), id, label: id, travelRole: undefined,
+    skills: [
+      ...(avances.orientation ? [{ id: 'orientation', advances: avances.orientation }] : []),
+      ...(avances.reikland ? [{ id: 'savoir', spec: 'reikland', advances: avances.reikland }] : []),
+    ] as never,
+  });
+  const ORIENTATION = 'orientation';
+  const SAVOIR = 'savoir|reikland';
+  /** Le savant (Savoir (Reikland) 70, Orientation 35) et le guide (Orientation 60, aucun Savoir), ou le savant seul. */
+  const partirAvec = (savoir: string | undefined, seul = false): void => {
+    poser(enEtapes(3), true, {}, ORIENTATION_A_LA_CARTE, savoir);
+    banc.setState({ party: [voyageur('savant', { reikland: 40, orientation: 5 }), ...(seul ? [] : [voyageur('guide', { orientation: 30 })])] });
+    partir();
+  };
+  const etape = () => garanti(get().pendingCascade?.participants[get().pendingCascade!.cursor], 'test', 'étape du Test au départ');
+  const laVoie = () => [etape().voie, Object.keys(etape().voies ?? {})];
+  const candidats = () => candidatsDuTest(get()).map((c) => [c.id, c.teste, c.difficulty]);
+  const jetDuTest = () => { const p = garanti(get().pendingTest, 'test', 'Test au départ'); return [p.actorId, p.sujet, p.skill, p.support?.ids ?? []]; };
+  /** Le libellé de la voie `cle`, que porte le Test qui s'y jette. */
+  const libelle = (cle: string) => libelleDuTeste(testeDeLaCle(cle), get().catalogue);
+  /** Le titre de la fenêtre : celui de la séquence, et l'intitulé du Test. */
+  const titre = () => [get().pendingCascade?.title, get().pendingTest?.label];
+  /** Le titre nomme le Test entier, toutes ses voies. */
+  const leTestEntier = () => { const l = testSkillLabel(LIVRE_DE_LA_CARTE.profil.orientation.test, get().catalogue); return [l, l]; };
+
+  it('la région mère déclare Savoir (Reikland) : le savant, de plus forte chance, est présélectionné sur Savoir (Reikland), que lui seul peut tenter', () => {
+    partirAvec('reikland');
+    jusquAuTestDOrientation();
+    expect(laVoie()).toEqual([SAVOIR, [ORIENTATION, SAVOIR]]);
+    expect(candidats()).toEqual([['savant', { skill: { id: 'savoir', spec: 'reikland' } }, 'intermediaire']]);
+    expect(jetDuTest()).toEqual(['savant', { skill: { id: 'savoir', spec: 'reikland' } }, libelle(SAVOIR), []]);
+    expect(titre(), 'le titre nomme le Test entier').toEqual(leTestEntier());
+  });
+
+  it('le groupe retient l’Orientation : le guide la jette, soutenu par le savant ; le titre ne change pas', () => {
+    partirAvec('reikland');
+    jusquAuTestDOrientation();
+    const avant = titre();
+    expect(avant).toEqual(leTestEntier());
+    get().jetRegler('test', 'voie', ORIENTATION);
+    expect(laVoie()).toEqual([ORIENTATION, [ORIENTATION, SAVOIR]]);
+    expect(candidats()).toEqual([['savant', { skill: { id: 'orientation' } }, 'intermediaire'], ['guide', { skill: { id: 'orientation' } }, 'intermediaire']]);
+    expect(jetDuTest()).toEqual(['guide', { skill: { id: 'orientation' } }, libelle(ORIENTATION), ['savant']]);
+    expect(titre()).toEqual(avant);
+    get().jetRegler('test', 'voie', SAVOIR);
+    expect(jetDuTest()).toEqual(['savant', { skill: { id: 'savoir', spec: 'reikland' } }, libelle(SAVOIR), []]);
+    expect(titre()).toEqual(avant);
+  });
+
+  it('sur Savoir (Reikland), le guide, sans Augmentation, n’est ni jeteur ni aidant : le réglage des participants ne s’offre pas', () => {
+    partirAvec('reikland');
+    jusquAuTestDOrientation();
+    get().jetRegler('test', 'participants', ['guide']);
+    expect(jetDuTest()).toEqual(['savant', { skill: { id: 'savoir', spec: 'reikland' } }, libelle(SAVOIR), []]);
+    expect(fenetreDesParticipants(get())?.participants).toBeUndefined();
+  });
+
+  it('participants réglés puis voie changée : la voie remet l’équipe à son proposé, Soutien recalculé', () => {
+    partirAvec('reikland');
+    jusquAuTestDOrientation();
+    get().jetRegler('test', 'voie', ORIENTATION);
+    get().jetRegler('test', 'participants', ['savant']);
+    expect(jetDuTest()).toEqual(['savant', { skill: { id: 'orientation' } }, libelle(ORIENTATION), []]);
+    get().jetRegler('test', 'voie', SAVOIR);
+    get().jetRegler('test', 'voie', ORIENTATION);
+    expect(jetDuTest()).toEqual(['guide', { skill: { id: 'orientation' } }, libelle(ORIENTATION), ['savant']]);
+  });
+
+  it('le savant seul peut tenter les deux voies : le réglage de la voie s’offre et se lit, celui des participants non', () => {
+    partirAvec('reikland', true);
+    jusquAuTestDOrientation();
+    const fenetre = fenetreDesParticipants(get());
+    expect([fenetre?.participants, fenetre?.voie?.choisie, fenetre?.voie?.options]).toEqual([
+      undefined, SAVOIR, [{ valeur: ORIENTATION, libelle: libelle(ORIENTATION) }, { valeur: SAVOIR, libelle: libelle(SAVOIR) }],
+    ]);
+    get().jetRegler('test', 'voie', ORIENTATION);
+    expect([jetDuTest(), fenetreDesParticipants(get())?.voie?.choisie]).toEqual([['savant', { skill: { id: 'orientation' } }, libelle(ORIENTATION), []], ORIENTATION]);
+  });
+
+  it('la carte du trajet rend Accessible le Test de chaque voie', () => {
+    poser(enEtapes(3), true, {}, ORIENTATION_A_LA_CARTE, 'reikland');
+    const savant = voyageur('savant', { reikland: 40, orientation: 5 });
+    applyOps(savant, [{ op: 'giveTrapping', objet: { id: CARTE_DE_FIXTURE } }], { rng: battleRng(), idNeuf: get().forgerUnId, auteurId: null, trajet: 'r1' });
+    banc.setState({ party: [savant, voyageur('guide', { orientation: 30 })] });
+    partir();
+    jusquAuTestDOrientation();
+    expect(Object.entries(etape().voies ?? {}).map(([voie, { candidats: cs }]) => [voie, cs.map((c) => [c.id, c.difficulty])])).toEqual([
+      [ORIENTATION, [['savant', 'accessible'], ['guide', 'accessible']]],
+      [SAVOIR, [['savant', 'accessible']]],
+    ]);
+  });
+
+  it('aucune région du trajet ne déclare de Savoir : seule l’Orientation se jette, et la voie ne se règle pas', () => {
+    partirAvec(undefined);
+    jusquAuTestDOrientation();
+    expect(laVoie()).toEqual([undefined, []]);
+    expect(candidats()).toEqual([
+      ['savant', { skill: { id: 'orientation' } }, 'intermediaire'],
+      ['guide', { skill: { id: 'orientation' } }, 'intermediaire'],
+    ]);
+    expect(fenetreDesParticipants(get())?.voie).toBeUndefined();
   });
 });
 

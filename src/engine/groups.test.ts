@@ -88,7 +88,7 @@ const sous = (livre: LivreDeTest = {}): Catalogue => catalogueDeTest({
     { id: 'phobie', type: 'psychology', label: 'Phobie', cibles: ['groupe', 'individu'], source, marqueCouleur: '#9070b0', rendu: null, targetCauses: { kind: 'peur', indice: 1 } },
     { id: 'haine', type: 'psychology', label: 'Haine', cibles: ['groupe', 'individu'], source, marqueCouleur: '#a02020', rendu: null },
   ],
-  'sizes.json': { id: 'sizes', type: 'sizes', label: 'Tailles', cranCRB: TAILLES, shipboardEnc: TAILLES, footprintSide: TAILLES },
+  'sizes.json': { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles', cranCRB: TAILLES, shipboardEnc: TAILLES, footprintSide: TAILLES },
   ...livre,
 });
 const TAILLES = { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 };

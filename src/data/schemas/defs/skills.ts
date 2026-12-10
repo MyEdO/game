@@ -6,7 +6,8 @@ import { nommerChamps, nommerNoeud } from '../grammaire/meta';
  */
 import { z } from 'zod';
 import { capaciteDObjetSchema, charKeySchema, enumNomme, specsSchema, specsSourceSchema } from '../grammaire/valeurs';
-import { document } from '../grammaire/document';
+import { document, exigerLesProvenances } from '../grammaire/document';
+import { provenanceDeValeurSchema } from '../grammaire/route';
 import { senseSchema } from '../grammaire/mecanique';
 import { ref } from '../grammaire/ref';
 
@@ -48,6 +49,9 @@ const doc = document(
     }), { role: { label: 'Rôle' }, gate: { label: 'Condition d’accès' } }).optional(),
     /** `capability` = une clé des capacités d'objet (`capabilities`, `schemas/defs/trappings.ts`). */
     tool: nommerChamps(z.strictObject({ capability: capaciteDObjetSchema, withoutMod: z.number() }), { capability: { label: 'Capacité' }, withoutMod: { label: 'Modificateur sans outil' } }).optional(),
+    /** Compétence que compte la valeur d'un combattant (`valeurDuCombattant`). MyEdO/game#6609 */
+    compteALaValeur: z.literal(true).optional(),
+    provenanceDeLaValeur: provenanceDeValeurSchema.optional(),
   },
   {
     characteristic: { label: 'Caractéristique', inverseCodex: { cle: 'characteristic' } },
@@ -80,13 +84,19 @@ const doc = document(
       hint: 'Compétence sociale substituable à une Compétence de combat contre une cible qui craint le porteur',
     },
     tool: { label: 'Outil requis', hint: 'Capacité d’objet requise, avec pénalité si absente' },
+    compteALaValeur: { label: 'Comptée dans la valeur', hint: 'Les Augmentations de la Compétence pèsent sur la valeur d’un combattant' },
+    provenanceDeLaValeur: { label: 'Provenance du compte dans la valeur' },
   },
   {
     codex: { keys: ['skills'] },
     edit: { dataset: 'skills' },
   },
   /** LDB 09 l.40 */
-  { exiges: ['desc', 'source'], espace: { marqueurs: ['specsOpen'] } },
+  {
+    exiges: ['desc', 'source'],
+    espace: { marqueurs: ['specsOpen'] },
+    affinerEntree: (entree) => entree.superRefine(exigerLesProvenances([['compteALaValeur', 'provenanceDeLaValeur', 'du compte dans la valeur']])),
+  },
 );
 
 export const schema = doc.schema;

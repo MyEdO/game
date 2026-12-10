@@ -38,6 +38,8 @@ import { buildScene } from '../../mapSpec';
 import { poserLesNavires, poserUnNavire, provenanceDesNavires } from '../../planDeNavire';
 import { buildOpaque } from '../vision';
 import { capsSolid } from './floors';
+import { dessusDe, hauteurDuDessus } from './pente';
+import { parseAsciiRows } from '../asciiMap';
 import { cretesDesFacades } from './creneaux';
 import type { MaterialRef } from '../../../data/schemas/materials.types';
 import { catalogueDuBanc } from '../../banc.testkit';
@@ -223,6 +225,41 @@ describe('volumeDuMonde (#3476)', () => {
     const tris = trianglesDuVolume(volumeDuMonde(s, undefined, CAT)).filter((t) => t.matiere.startsWith('prop--'));
     expect(tris.map((t) => t.matiere)).toContain('prop--feuillage');
     expect(new Set(tris.map((t) => t.case.join(',')))).toEqual(new Set(['1,0,0']));
+  });
+
+  it('chaque paroi d’un bloc plein, celles tournées vers le centre de la carte comprises, a sa normale vers sa voisine (#6687)', () => {
+    const plan = parseAsciiRows(['.....', '.#...', '.....', '.....', '.....'], 'herbe', {}, CAT);
+    const s = emptyScene('scene-test', plan.w, plan.h, CAT);
+    s.layers[0].tiles = plan.tiles;
+    const v = volumeDuMonde(s, undefined, CAT);
+    const mpt = v.metresParCase;
+    const parois = trianglesDuVolume(v).filter((t) => t.case.join(',') === '1,1,0' && Math.abs(t.normale[1]) < 1e-3);
+    const versLaVoisine = (t: (typeof parois)[number]): number[] => {
+      const dx = t.xs.reduce((a, b) => a + b) / 3 - mpt, dz = t.zs.reduce((a, b) => a + b) / 3 - mpt;
+      return Math.abs(dx) > Math.abs(dz) ? [Math.sign(dx), 0, 0] : [0, 0, Math.sign(dz)];
+    };
+    expect(new Set(parois.map((t) => versLaVoisine(t).join(','))), 'les quatre parois').toEqual(new Set(['0,0,-1', '1,0,0', '0,0,1', '-1,0,0']));
+    for (const t of parois) expect(t.normale.map((c) => Math.round(c) + 0), `paroi vers ${versLaVoisine(t).join(',')}`).toEqual(versLaVoisine(t));
+  });
+
+  it('chaque contremarche d’une volée a sa normale vers sa marche basse (#6687)', () => {
+    const s = emptyScene('scene-test', 5, 1, CAT);
+    s.layers[0].tiles = Array(5).fill('pave');
+    s.layers[0].height = [2, 1.5, 1, 0.5, 0];
+    const v = volumeDuMonde(s, undefined, CAT);
+    const mpt = v.metresParCase;
+    const hauteurAuPoint = (x: number, y: number): number => {
+      const [cx, cy] = [Math.round(x), Math.round(y)];
+      return cx < 0 || cx >= 5 || cy !== 0 ? -Infinity : hauteurDuDessus(dessusDe(s, cx, cy, 0, CAT), x - cx, y - cy);
+    };
+    const contremarches = trianglesDuVolume(v).filter((t) => t.matiere === 'terrain--pave' && Math.abs(t.normale[1]) < 1e-3);
+    expect(contremarches.length).toBeGreaterThan(0);
+    for (const t of contremarches) {
+      const [gx, gz] = [t.xs.reduce((a, b) => a + b) / 3 / mpt, t.zs.reduce((a, b) => a + b) / 3 / mpt];
+      const haut = Math.max(...t.ys);
+      expect(hauteurAuPoint(gx + t.normale[0] * 0.01, gz + t.normale[2] * 0.01), `dehors de la contremarche en (${gx}, ${gz})`).toBeLessThan(haut - 1e-6);
+      expect(hauteurAuPoint(gx - t.normale[0] * 0.01, gz - t.normale[2] * 0.01), `dedans de la contremarche en (${gx}, ${gz})`).toBeCloseTo(haut);
+    }
   });
 });
 

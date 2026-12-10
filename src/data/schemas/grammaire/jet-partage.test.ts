@@ -8,14 +8,17 @@ import { describe, expect, it } from 'vitest';
 import {
   decisionDuTestSchema,
   extendedTestSchema,
+  flowTestDeSceneSchema,
   flowTestSchema,
   jetSchema,
   mecaniqueDe,
   REGIMES_DE_SCENE,
+  testDeSceneSansVoiesSchema,
   testDeSceneSchema,
   testFixeDEquipageSchema,
   testFixeSchema,
 } from './mecanique';
+import { sceneEffectZoneSchema } from '../defs-scenes/scene';
 import { coDescendre, enfantsDe } from './descente';
 import { CHAMPS_DE_DECISION, type ChampDeDecision } from '../../../engine/flowCore';
 import { DEFS_DE_DOCUMENT, noeudDeLEntree, noeudObjet, validateDataset } from '../validate';
@@ -155,5 +158,47 @@ describe('argDifficulty — au seul Test de flux', () => {
     expect(champ(flowTestSchema, 'argDifficulty')).toBeDefined();
     expect(champ(testDeSceneSchema, 'argDifficulty')).toBeUndefined();
     expect(champ(testFixeSchema, 'argDifficulty')).toBeUndefined();
+  });
+});
+
+describe('`ou` — le Test « de X ou de Y » du Test de scène ; EDOC 08 l.27', () => {
+  const cat = catalogueDuProcessus();
+  const OU = { skill: { id: 'orientation' }, difficulty: 'intermediaire', ou: [{ skill: { id: 'savoir' }, duTrajet: true }] };
+  const messages = (schema: Parameters<typeof parserSousCatalogue>[0], test: object): string[] => {
+    const r = parserSousCatalogue(schema, test, cat);
+    return r.success ? [] : r.error.issues.map((i) => i.message);
+  };
+  const SCHEMAS = [['le Test de flux de scène', flowTestDeSceneSchema], ['le Test de scène', testDeSceneSchema]] as const;
+
+  it.each(SCHEMAS)('%s admet le Savoir du lieu en voie', (_, schema) => {
+    expect(messages(schema, OU)).toEqual([]);
+  });
+
+  it('seuls le Test de flux de scène et le Test de scène portent `ou`', () => {
+    expect([flowTestDeSceneSchema, testDeSceneSchema, flowTestSchema, testFixeSchema, testDeSceneSansVoiesSchema].map((s) => champ(s, 'ou') !== undefined)).toEqual([true, true, false, false, false]);
+  });
+
+  it('le Test de traversée d’une zone d’effet (`crossTest`), que le combat joue sans lire `ou`, refuse `ou` au parse', () => {
+    const zone = { id: 'z', label: 'Ronces', area: { kind: 'rect', x: 0, y: 0, w: 1, h: 1 } };
+    expect(messages(sceneEffectZoneSchema, { ...zone, crossTest: { skill: { id: 'orientation' }, difficulty: 'intermediaire' } })).toEqual([]);
+    expect(messages(sceneEffectZoneSchema, { ...zone, crossTest: OU })).toEqual(['Clé non reconnue : "ou"']);
+  });
+
+  it.each([
+    ['chacun', flowTestDeSceneSchema, { chacun: true }],
+    ['crewTestType', flowTestDeSceneSchema, { crewTestType: 'affaler', stake: { key: { dataset: 'voyage', kind: 'equipage-affaler-ouragan', entryId: 'ouragan', entryCategory: 'seaBoardEvents' } } }],
+    ['vsStatus', testDeSceneSchema, { vsStatus: { tier: 'argent', standing: 2 } }],
+    ['vsGroups', testDeSceneSchema, { vsGroups: ['elfe'] }],
+    ['opposed', testDeSceneSchema, { opposed: { attacker: 'force' } }],
+  ] as const)('`ou` exclut `%s`', (cle, schema, ajout) => {
+    expect(messages(schema, { ...OU, ...ajout })).toContain(`Test « de X ou de Y » : \`ou\` exclut \`${cle}\`.`);
+  });
+
+  it.each([
+    ['une Compétence spécialisée', { skill: { id: 'savoir', spec: 'reikland' }, duTrajet: true }],
+    ['une voie sans Compétence', { duTrajet: true }],
+    ['une Caractéristique', { skill: { id: 'savoir' }, characteristic: 'intelligence', duTrajet: true }],
+  ])('`duTrajet` sur %s est refusé : le gabarit est une Compétence nue', (_, voie) => {
+    expect(messages(testDeSceneSchema, { ...OU, ou: [voie] }).some((m) => m.startsWith('`duTrajet`'))).toBe(true);
   });
 });

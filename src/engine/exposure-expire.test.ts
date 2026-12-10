@@ -1,8 +1,10 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { applyExposureFailure, expireOnRespite } from './exposure';
+import { applyExposureFailure, fixerLEcheanceDExposition } from './exposure';
 import { catalogueDExposition } from './expositionDeTest.testkit';
 import { makeRNG } from './dice';
+import { echuAHorloge } from './conditions';
+import { regle } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from './types';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
 
@@ -18,30 +20,52 @@ function hero(): Combatant {
   }) as Combatant;
 }
 
-describe('dissipation au répit — politique de durée DÉCLARÉE sur l’effet (LDB 18 l.330/334)', () => {
+describe('dissipation comptée depuis le dernier Test — politique de durée DÉCLARÉE sur l’effet (LDB 18 l.330/334)', () => {
   it('PARITÉ : les pénalités d’Exposition (froid ET chaleur) sont les SEULES à déclarer `expiresOnRespite`', () => {
     for (const kind of ['froid', 'chaleur'] as const) {
       const c = hero();
-      applyExposureFailure(c, 1, makeRNG(1), kind, cat);
-      applyExposureFailure(c, 2, makeRNG(1), kind, cat);
+      applyExposureFailure(c, 1, makeRNG(1), kind, 0, cat);
+      applyExposureFailure(c, 2, makeRNG(1), kind, 0, cat);
       const posed = c.activeEffects ?? [];
       expect(posed.length, kind).toBeGreaterThan(0);
       expect(posed.every((e) => e.expiresOnRespite === true), kind).toBe(true);
     }
   });
 
-  it('un répit pose l’échéance d’horloge sur les effets qui la DÉCLARENT', () => {
+  const heures = () => Number(regle('exposition-dissipation-heures', cat)) * 60;
+
+  it('VERROU : toute pénalité que pose `applyExposureFailure` porte l’échéance de la minute de son Test', () => {
+    for (const kind of ['froid', 'chaleur'] as const) {
+      for (const rang of [1, 2]) {
+        const c = hero();
+        applyExposureFailure(c, rang, makeRNG(1), kind, 5000, cat);
+        const posed = (c.activeEffects ?? []).filter((e) => e.expiresOnRespite);
+        expect(posed.length, `${kind} ${rang}`).toBeGreaterThan(0);
+        expect(posed.map((e) => e.duration), `${kind} ${rang}`).toEqual(posed.map(() => ({ scale: 'clock', until: 5000 + heures() + 1 })));
+      }
+    }
+  });
+
+  it('le Test fixe une échéance unique : les pénalités tiennent N heures pile, tombent passé N heures', () => {
     const c = hero();
-    applyExposureFailure(c, 1, makeRNG(1), 'froid', cat);
-    expect(c.activeEffects!.every((e) => e.duration.scale === 'permanent')).toBe(true);
-    expireOnRespite(c, 5000);
-    expect(c.activeEffects!.map((e) => e.duration)).toEqual(c.activeEffects!.map(() => ({ scale: 'clock', until: 5000 })));
+    applyExposureFailure(c, 1, makeRNG(1), 'froid', 5000, cat);
+    expect(c.activeEffects!.some(echuAHorloge(5000 + heures()))).toBe(false);
+    expect(c.activeEffects!.every(echuAHorloge(5000 + heures() + 1))).toBe(true);
+  });
+
+  it('un Test suivant refixe d’un bloc l’échéance de toutes, celles qu’il pose comprises', () => {
+    const c = hero();
+    applyExposureFailure(c, 1, makeRNG(1), 'froid', 5000, cat);
+    applyExposureFailure(c, 2, makeRNG(1), 'froid', 7000, cat);
+    expect(new Set(c.activeEffects!.map((e) => JSON.stringify(e.duration))).size).toBe(1);
+    expect(c.activeEffects!.some(echuAHorloge(7000 + heures()))).toBe(false);
+    expect(c.activeEffects!.every(echuAHorloge(7000 + heures() + 1))).toBe(true);
   });
 
   it('un effet permanent qui ne la déclare PAS reste permanent', () => {
     const c = hero();
     c.activeEffects = [{ label: 'Bénédiction', bonus: 10, characteristic: 'force', duration: { scale: 'permanent' } }];
-    expireOnRespite(c, 5000);
+    fixerLEcheanceDExposition(c, 5000, cat);
     expect(c.activeEffects[0].duration).toEqual({ scale: 'permanent' });
   });
 });

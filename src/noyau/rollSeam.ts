@@ -66,8 +66,11 @@ import { tablesPosees, type FragmentDeTables, type GenreDEtape, type GenreDeCasc
 import { campDuJet, type EntreeDuJournal } from '../engine/journal';
 import type { VainqueurOppose } from '../engine/tests';
 import { garanti } from '../lib/garanti';
+import type { IdDeVoie } from './designations';
 import {
+  cleDuTeste,
   cranDuSoutien,
+  peutTenter,
   testValue,
   soutienDe,
   soutienDuMeneurEtendu,
@@ -626,11 +629,33 @@ export interface LigneDuGroupe {
 
 /** LA PORTE du Test de groupe (#6561) : les membres qui peuvent jeter `test`, chacun avec sa ligne montée et son
  *  Soutien, et le proposé (`acteur`, sa fiche) ; `null` si personne ne peut tenter. Toute désignation du jeteur d'un
- *  Test du groupe en part. LDB 12 l.187-200 */
+ *  Test du groupe en part. Un Test à plusieurs voies se jette sur une seule : les candidats de chaque voie qu'au moins
+ *  un membre peut tenter (`voies`, par `cleDuTeste`), celles que l'imposé peut tenter s'il en est, et la voie retenue
+ *  (`voie`), celle du proposé de plus forte chance, dont sont le proposé et les candidats ; l'imposé qui n'en peut tenter
+ *  aucune subit le Test sur la seule voie retenue.
+ *  LDB 12 l.187-200 ; LDB 12 l.195 ; EDOC 08 l.27 */
 export function candidatsDuTest(
   groupe: GroupeDuTest, voies: SujetDuJet | readonly VoieDuTest[] | ((actor: Combatant) => SujetDuJet | readonly VoieDuTest[]), ligne: LigneDuGroupe,
   cat: Catalogue = catalogueDuProcessus(),
-): { propose: JetDuGroupe; acteur: Combatant; candidats: CandidatDuTest[] } | null {
+): { propose: JetDuGroupe; acteur: Combatant; candidats: CandidatDuTest[]; voie?: IdDeVoie; voies?: CascadeStep['voies'] } | null {
+  if (Array.isArray(voies) && voies.length > 1) {
+    const { impose } = groupe;
+    const tentables = impose ? (voies as readonly VoieDuTest[]).filter((v) => peutTenter(impose, v.test, cat)) : voies;
+    const parVoie = new Map<IdDeVoie, NonNullable<ReturnType<typeof candidatsDuTest>>>();
+    // LDB 12 l.195
+    for (const v of tentables.length ? tentables : voies) {
+      const jeu = candidatsDuTest(groupe, [v], ligne, cat);
+      const cle = jeu && cleDuTeste(garanti(jeu.propose.teste, 'voie', 'sujet de la voie du Test'));
+      if (jeu && cle !== null && !parVoie.has(cle)) parVoie.set(cle, jeu);
+    }
+    const chanceDuPropose = (jeu: NonNullable<ReturnType<typeof candidatsDuTest>>): number =>
+      garanti(jeu.candidats.find((c) => c.id === jeu.acteur.id), jeu.acteur.id, 'proposé du Test').chance;
+    const retenue = maxBy([...parVoie], ([, jeu]) => chanceDuPropose(jeu))?.item;
+    if (!retenue) return null;
+    const [voie, jeu] = retenue;
+    const voiesDuJeu = Object.fromEntries([...parVoie].map(([cle, j]) => [cle, { candidats: j.candidats, equipe: [j.propose.id, ...(j.propose.support?.ids ?? [])] }]));
+    return parVoie.size > 1 && tentables.length ? { ...jeu, voie, voies: voiesDuJeu } : jeu;
+  }
   const { membres, dansLaValeur, etendu, sansAidantPropose, ...options } = groupe;
   const lignes = (c: Combatant): ModLine[] => dansLaValeur?.(c) ?? [];
   const resultat = candidatsDuGroupe(membres, voies, {
@@ -728,11 +753,23 @@ export const participantsDuJet = (porteur: { actorId?: string; support?: Support
  *  soutenir ? Les participants ne se règlent que là. LDB 12 l.189 ; #6561 */
 export const plusieursParticipants = (candidats: readonly CandidatDuTest[]): boolean => candidats.length > 1 || candidats.some((c) => c.lignes.length > 1);
 
+/** Les candidats du Test de groupe de l'étape `etape` : ceux de sa voie retenue quand elle porte des `voies`, sinon ceux
+ *  qu'elle porte. LDB 12 l.195 ; #6561 */
+export const candidatsDeLEtape = (etape: Pick<CascadeStep, 'candidats' | 'voie' | 'voies'> | undefined): CandidatDuTest[] | undefined =>
+  (etape?.voies && etape.voie !== undefined ? etape.voies[etape.voie].candidats : etape?.candidats);
+
+/** Ce que l'étape d'un Test de groupe porte de son jeu (`candidatsDuTest`) : sa voie retenue et les candidats de chaque
+ *  voie, sinon ses candidats là où plus d'un membre peut y participer (`plusieursParticipants`). LDB 12 l.195 ; #6561 */
+const champsDuJeuDeGroupe = (jeu: Pick<CascadeStep, 'candidats' | 'voie' | 'voies'>): Pick<CascadeStep, 'candidats' | 'voie' | 'voies'> => {
+  if (jeu.voies && jeu.voie !== undefined) return { voie: jeu.voie, voies: jeu.voies };
+  return jeu.candidats && plusieursParticipants(jeu.candidats) ? { candidats: jeu.candidats } : {};
+};
+
 /** Pourquoi le jeteur d'un Test du groupe ne se désigne pas, liste fermée que la revue voit croître : aucun siège ne
  *  tient la fenêtre (`sansSiege`), le jet vit hors de l'hôte unique (`horsHote`), il porte la décision qui ouvre le Test
- *  (`decideur`), tient un rôle (`role`), mène la bande (`chef`), choisit la Compétence d'un
- *  Test que d'autres jettent (`competence`) ou jette le sien à son rang, du plus fort au moins fort (`ordre`). #6561 */
-export type RaisonDOffice = 'sansSiege' | 'horsHote' | 'decideur' | 'role' | 'chef' | 'competence' | 'ordre';
+ *  (`decideur`), tient un rôle (`role`), mène la bande (`chef`) ou jette le sien à son rang, du plus fort au moins fort
+ *  (`ordre`). #6561 */
+export type RaisonDOffice = 'sansSiege' | 'horsHote' | 'decideur' | 'role' | 'chef' | 'ordre';
 
 /** Le Soutien de qui n'en reçoit aucun. */
 const SANS_SOUTIEN: SupportDetail = { count: 0, bonus: 0, ids: [] };
@@ -1286,10 +1323,7 @@ interface MonoBase {
  *    Blessures), donc sur une AUTRE cible. Ce que `bandStep` admet déjà pour ses rangées.
  *
  * CE QUE `montee` NE GARANTIT PAS — dit sans fard : `LigneMontee` est un type STRUCTUREL NU (aucune
- * marque, aucun lint). Rien n'oblige la ligne à sortir du monteur canonique, et le lot qui a ouvert ce
- * régime en donne lui-même le contre-exemple (`combatEffects.ts` monte sa cible d'Exposition en
- * arithmétique locale, `exposureTarget` ; seul `seaVoyageFlow` y passe `rollStep(…)` tel quel). C'est
- * donc une PORTE DE FORGE, tenue non par le type mais par le CLIQUET : un `montee: { … }` littéral est
+ * marque, aucun lint). Rien n'oblige la ligne à sortir du monteur canonique. C'est donc une PORTE DE FORGE, tenue non par le type mais par le CLIQUET : un `montee: { … }` littéral est
  * COMPTÉ comme montage à la main (`roll-seam-exclusivity-guard`, cliquet 2), un `montee: rollStep(…)`
  * ne l'est pas. Brander `LigneMontee` reste une option OUVERTE (elle forcerait d'abord les cibles
  * fabriquées hors monteur à s'exprimer en `rollStep`) — instruite hors de ce lot, #1262.
@@ -1384,7 +1418,7 @@ function etapeDuGroupe(spec: Extract<MonoSpec, { groupe: GroupeDuTest }>, cat: C
   const teste = g.propose.teste;
   if (!teste) return refusSansSujet(`mono « ${spec.id} » (${spec.kind})`);
   const etape = monoStep({ ...base, rollLabel: libelleDuTeste(teste, cat), difficulty: g.propose.difficulty, actor: g.acteur, montee: ligneDuCandidat(g.propose), teste }, cat);
-  return etape && { ...etape, ...(g.propose.support ? { support: g.propose.support } : {}), ...(plusieursParticipants(g.candidats) ? { candidats: g.candidats } : {}) };
+  return etape && { ...etape, ...(g.propose.support ? { support: g.propose.support } : {}), ...champsDuJeuDeGroupe(g) };
 }
 
 /** DÉCLARATION d'une étape à TABLE : quel tirage, pour qui. La DÉCLARATION du tirage (`table`) est
@@ -1825,6 +1859,10 @@ interface HostBase {
   meta?: CascadeStepMeta;
   /** Les candidats du Test de groupe que l'étape héberge (`candidatsDuTest`). #6561 */
   candidats?: CandidatDuTest[];
+  /** La voie retenue et chaque voie du Test de groupe à voies que l'étape héberge, ses candidats et l'équipe proposée
+   *  (`candidatsDuTest`). LDB 12 l.195 */
+  voie?: IdDeVoie;
+  voies?: CascadeStep['voies'];
 }
 
 /**
@@ -1878,7 +1916,7 @@ export function hostStep(get: Get, spec: HostSpec): BuiltCascadeStep | undefined
     ...(spec.jet === 'maladresse' ? { maladresse: spec.maladresse } : {}),
     ...(spec.stake ? { stake: spec.stake } : {}),
     ...(spec.meta ? { meta: spec.meta } : {}),
-    ...(spec.candidats && plusieursParticipants(spec.candidats) ? { candidats: spec.candidats } : {}),
+    ...champsDuJeuDeGroupe(spec),
   // eslint-disable-next-line murs/marques -- #1262 : porte `hostStep` du seam — forger `BuiltCascadeStep` depuis sa spec est son corps de métier.
   } as BuiltCascadeStep;
 }

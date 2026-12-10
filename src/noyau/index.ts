@@ -130,7 +130,7 @@ export {
   probabiliteDeReussite,
   type VerdictDuJet,
 } from '../engine/tests';
-export { actesDuSoinPayant, previsualiserLeTest } from './combatEffects';
+export { actesDuSoinPayant, previsualiserLeTest, voiesDuTestDeScene } from './combatEffects';
 export { TIME_COST } from '../engine/timeCost';
 export { encumbrancePenalties } from '../engine/encumbrance';
 export { qualityWearMods, wornArmourPenalty } from '../engine/wearPenalty';

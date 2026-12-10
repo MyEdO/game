@@ -1043,6 +1043,8 @@ export function seasonLabel(id: string): PlayerText {
 
 /** Effets par météo (visibilité, mods de tir, poudre, Tests physiques, plafond de mouvement…). */
 export const weatherConditions = weatherData.conditions;
+/** Températures de la météo, terre et mer (cadence et difficulté du Test d'Exposition, eau du jour en mer). */
+export const weatherTemperatures = weatherData.temperatures;
 /** Caractéristiques réputées « physiques » (liste MAISON, EDOC 8 l.82 non chiffrée), lues à l'appel. */
 export const weatherPhysicalTestChars = (): CharKey[] => weatherData.physicalTestChars;
 /** Textes d'aide de la création (conventions de noms, espérance de vie, tailles moyennes, Ambitions), LDB 05 l.596-787 ;

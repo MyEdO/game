@@ -19,6 +19,7 @@ import {
   partiesDuTest,
   refusDuMontant,
   saitSoigner,
+  voiesTentables,
   type Epreuve,
   type IconId,
 } from '../noyau';
@@ -202,9 +203,10 @@ const PICTO_D_ACTION: Record<J.ActionDeSalle, IconId> = {
   passer: 'scenario/voyage', reposer: 'navigation/repos',
 };
 
-/** Ce qui attend son héros au socle : l'action à jet de la salle ouverte, ou le blessé du soin de Guérison d'un
- *  soigneur entre deux salles. */
-export type ChoixDeSalle = { action: J.ActionDeSalle } | { action: 'soigner'; soigneur: string };
+/** Ce qui attend son héros au socle : l'action à jet de la salle ouverte, puis, son `heros` choisi, la voie qu'il
+ *  tente parmi celles qu'il peut tenter (`J.voiesTentables`) ; ou le blessé du soin de Guérison d'un soigneur entre
+ *  deux salles. */
+export type ChoixDeSalle = { action: J.IdActionAJet; heros?: string } | { action: 'soigner'; soigneur: string };
 
 /** Une action de la salle ouverte, en pièce : son Test (rubrique, Difficulté), ce que rapporte sa réussite et ce que
  *  coûte son échec ; `savent` : combien du groupe peuvent la tenter, absent pour une action sans héros. */
@@ -220,10 +222,10 @@ function offresDeLaSalle(e: J.PartieDuRoguelite): { titre: string; annonce: stri
   const d = J.destinationCourante(e)!;
   const offre = (id: J.IdActionAJet): Offre => {
     const a = J.ACTIONS_A_JET[id];
-    const parties = a.epreuves.map((ep) => partiesDuTest(ep.flux));
+    const { competence, difficulte } = partiesDuTest(a.epreuve.flux);
     const c = a.consequence;
-    const risque = c?.type === 'combat' ? 'Raté : un combat' : c?.type === 'bourse' ? `Raté −${formatMoney(J.enCouronnes(Math.round(c.part * d.or)))} au plus` : risqueDeLEchec(a.epreuves[0]);
-    return { id, libelle: a.libelle, rub: `Test ${deElide(parties.map((p) => p.competence).join(' ou '))}`, difficulte: parties[0].difficulte, gain: s.gain.libelle, icone: 'ressource/bourse', risque, savent: groupe.filter((h) => !J.refusDAction(h, id)).length };
+    const risque = c?.type === 'combat' ? 'Raté : un combat' : c?.type === 'bourse' ? `Raté −${formatMoney(J.enCouronnes(Math.round(c.part * d.or)))} au plus` : risqueDeLEchec(a.epreuve);
+    return { id, libelle: a.libelle, rub: `Test ${deElide(competence)}`, difficulte, gain: s.gain.libelle, icone: 'ressource/bourse', risque, savent: groupe.filter((h) => !J.refusDAction(h, id)).length };
   };
   return { titre: s.titre, annonce: s.annonce, offres: [
     ...(Object.keys(s.actions) as J.IdActionAJet[]).map(offre),
@@ -252,13 +254,19 @@ function salleAChoixEnCarton(e: J.PartieDuRoguelite, choix: ChoixDeSalle | null)
 }
 
 /** Ce que le socle demande pour le `choix` en attente : qui tente l'action, chaque carte disant ce que son héros y
- *  viserait (`viseeDAction`) ; ou qui reçoit le soin du soigneur, chaque carte fermée disant son refus. */
+ *  viserait (`viseeDAction`), puis par quelle voie le héros choisi la tente, une carte par voie (`Socle.voies`) ; ou
+ *  qui reçoit le soin du soigneur, chaque carte fermée disant son refus. */
 function socleDuChoix(e: J.PartieDuRoguelite, groupe: J.Heros[], choix: ChoixDeSalle): Socle {
   if (choix.action === 'soigner') {
     const soigneur = groupe.find((h) => h.c.id === choix.soigneur)!;
     return { heros: groupe, geste: 'tenter', choisi: (h) => h.c.id === soigneur.c.id, refus: (h) => J.refusDuPatient(soigneur, h, e), consigne: J.SOIN_EN_ROUTE.patient };
   }
-  const id = choix.action as J.IdActionAJet;
+  const id = choix.action;
+  const h = groupe.find((g) => g.c.id === choix.heros);
+  if (h) {
+    const voies = voiesTentables(h.c, J.ACTIONS_A_JET[id].epreuve.flux).map((v) => J.viseeDAction(e, h, id, v));
+    return { heros: [h], geste: 'voie', choisi: () => false, voies, consigne: `${h.c.label} : quelle Compétence tenter ?` };
+  }
   return { heros: groupe, geste: 'tenter', choisi: () => false, refus: (h) => J.refusDAction(h, id), visee: (h) => J.viseeDAction(e, h, id), consigne: J.ACTIONS_A_JET[id].question };
 }
 

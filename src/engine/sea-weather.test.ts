@@ -3,9 +3,10 @@ import { catalogueDeTest, type LivreDeTest, livreDe } from '../data/schemas/cata
 import { describe, it, expect } from 'vitest';
 import {
   rollSeaWeather, rollWindDirection, windAspect, tickWindForce, tickWindForceDay, windEffect, windAdjustedM,
-  visibilityDRPenalty, visibilityTestDRMods, precipitationTestMods, dailyWaterLitres, windForces, temperatureDef,
+  visibilityDRPenalty, visibilityTestDRMods, precipitationTestMods, dailyWaterLitres, windForces,
   seaExposureTestsPerDay, precipitationDef, VENT_DOMINANT,
 } from './seaWeather';
+import { temperatureDef } from './travelStages';
 import { lignesDe } from './modLine.testkit';
 import { RULE_REF } from './ruleRefs';
 import { t } from '../i18n';
@@ -38,6 +39,16 @@ const catMeteo = catalogueDeTest({
     id: 'mer-eau-litres-mediane', type: 'reglesOptionnelles', label: 'Régime médian', ref: 'MDG 14 l.242',
     group: 'Voyage', kind: 'param', default: 3, min: 2, max: 3, source,
   }],
+  'weather.json': {
+    type: 'weather', id: 'weather', label: 'Météo de test', seasons: [], physicalTestChars: [], conditions: [],
+    temperatures: [
+      { ...axe('caniculaire'), testEveryHours: 2, difficulty: 'intermediaire', exposure: 'chaleur', litresParJour: 4 },
+      { ...axe('chaude'), testEveryHours: 4, difficulty: 'accessible', exposure: 'chaleur', litresParJour: 3 },
+      axe('mediane'),
+      { ...axe('froide'), testEveryHours: 4, difficulty: 'accessible', exposure: 'froid' },
+      { ...axe('glaciale'), testEveryHours: 2, difficulty: 'intermediaire', exposure: 'froid' },
+    ],
+  },
   'sea-weather.json': {
     type: 'sea-weather', id: 'meteo-de-test', label: 'Météo de test', source,
     table: { die, entries: [
@@ -53,13 +64,6 @@ const catMeteo = catalogueDeTest({
       { ...axe('legeres'), skillMods: [modPhysique(-10)] },
       { ...axe('abondantes'), skillMods: [modPhysique(-20), modManoeuvre(-10)] },
       { ...axe('tres-abondantes'), skillMods: [modPhysique(-30), modManoeuvre(-20)], otherMod: -10 },
-    ],
-    temperatures: [
-      { ...axe('caniculaire'), testEveryHours: 2, difficulty: 'intermediaire', exposure: 'chaleur', litresParJour: 4 },
-      { ...axe('chaude'), testEveryHours: 4, difficulty: 'accessible', exposure: 'chaleur', litresParJour: 3 },
-      axe('mediane'),
-      { ...axe('froide'), testEveryHours: 4, difficulty: 'accessible', exposure: 'froid' },
-      { ...axe('glaciale'), testEveryHours: 2, difficulty: 'intermediaire', exposure: 'froid' },
     ],
     visibilites: [
       axe('degage'),
@@ -301,7 +305,7 @@ describe('effets d’ambiance — Précipitations / Température / Visibilité (
     expect(seaExposureTestsPerDay('glaciale', catMeteo)).toBe(4); // 8 ÷ 2
     expect(seaExposureTestsPerDay('chaude', catMeteo)).toBe(2); // 8 ÷ 4
     expect(seaExposureTestsPerDay('froide', catMeteo)).toBe(2); // 8 ÷ 4
-    const sansNavigation = catalogueDeTest({ 'books.json': catMeteo['books.json'], 'sea-weather.json': catMeteo['sea-weather.json'] });
+    const sansNavigation = catalogueDeTest({ 'books.json': catMeteo['books.json'], 'weather.json': catMeteo['weather.json'], 'sea-weather.json': catMeteo['sea-weather.json'] });
     expect(seaExposureTestsPerDay('mediane', sansNavigation)).toBe(0);
     expect(() => seaExposureTestsPerDay('caniculaire', sansNavigation)).toThrow('document sea-navigation.json');
   });

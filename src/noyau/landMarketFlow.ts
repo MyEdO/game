@@ -146,7 +146,7 @@ function genererHalle(get: Get, set: Set, rng: RNG, phase: (label: string) => vo
   const cur = currentMarket(get);
   if (!cur) return;
   const { catalogue: cat, gameTime } = get();
-  const season = currentSeason(gameTime);
+  const season = currentSeason(gameTime, cat);
   const { market } = cur;
   phase('Marchand présent');
   const find = rollFindMerchant(market, rng, cat);

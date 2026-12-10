@@ -127,10 +127,10 @@ import { buildWeapon, consommerLaCapacite, encDeLaCapacite } from '../engine/ite
 import { applyOps, resolveFormula, type Formula, type GameOp, type PairedSense } from '../engine/ops';
 import { damageHull, healHull } from './monde/shipDamage';
 import { MINUTES_PER_DAY, minutesUntilNext, duskMinute, dayIndex, semainesCompletes, termineUneSemaine } from '../engine/clock';
-import { currentSeason } from '../engine/travelStages';
+import { currentSeason, temperatureDef } from '../engine/travelStages';
 import {
   rollSeaWeather, rollWindDirection, directionOpposee, VENT_DOMINANT, windAspect, tickWindForceDay, windEffect, windAdjustedM,
-  seaWeatherLabel, dailyWaterLitres, temperatureDef, seaExposureTestsPerDay, affalerDe, windForces,
+  seaWeatherLabel, dailyWaterLitres, seaExposureTestsPerDay, affalerDe, windForces,
   axesImposes, visibilityTestDRMods, type SeaWeather, type WindDirection, type WindAspect,
 } from '../engine/seaWeather';
 import {
@@ -138,7 +138,7 @@ import {
   lighthouseSpotDifficulty, lighthouseOrientationDR, pursuitDistanceGain,
   pursuitLowMPenalty, voileSansProfil, forcePaceDifficulty, exhaustionDifficulty, reparationMaritime, overspeedRow, overspeedDamage,
 } from '../engine/seaNavigation';
-import { expireOnRespite, exposureTarget, exposureCoatMods, exposureFirstFailChars, isWeatherWarded } from '../engine/exposure';
+import { exposureFirstFailChars } from '../engine/exposure';
 import { pursuitOutcome } from '../engine/pursuit';
 import { addCondition, poserEtatAAuteur, removeCondition } from '../engine/conditions';
 import { effectiveChar, blessuresPosees } from '../engine/characteristics';
@@ -258,7 +258,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { t, t as tr } from '../i18n';
  // `tr` : alias pour les portées où `t` est un identifiant local (résultat de jet)
 
-import { stepPrecision, idDansLaSequence, dieStep, participantsDuJet } from './rollSeam';
+import { idDansLaSequence, dieStep, participantsDuJet } from './rollSeam';
 import { coqueParId, equipageApte, inBattleId, porteurParId } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import { garanti } from '../lib/garanti';
@@ -431,9 +431,6 @@ export function vesselManann(vessel: CampaignVessel | null, cat: Catalogue): Man
 
 /** Facteur de Moral de disette (MDG 14 l.171). */
 const FOOD_SHORTAGE_FACTOR = 'nourriture-insuffisante';
-
-/** Le Test d'Exposition de la route de mer (Résistance). MDG 13 l.203-225 */
-const SUJET_RESISTANCE = { skill: { id: 'resistance' }, characteristic: 'endurance' } as const;
 
 /**
  * VIVRES de l'équipage PNJ sur `days` jour(s) depuis l'heure de jeu : l'effectif nominal (`shipboardSouls().crew`)
@@ -1990,48 +1987,13 @@ function jouerLaTemperatureDuJour(get: Get, set: Set): void {
   const tdef = temperatureDef(sea.weather.temperature, catalogue);
   const expCount = seaExposureTestsPerDay(sea.weather.temperature, catalogue);
   if (tdef.exposure && expCount > 0) {
-    const expDiff = tdef.difficulty ?? DIFFICULTE_PAR_DEFAUT;
-    const pont = activeSeaPrecipitation(get); // MDG 13 l.185
-    const steps: BuiltCascadeStep[] = [];
-    for (const h of get().party) {
-      if (h.dead) continue;
-      if (isWeatherWarded(h)) { // protection magique : aucun Test à jouer
-        tell(get, set, [ligneDeTexte(t('sv.wardedExposure', { name: nomDe(h), what: tdef.exposure === 'froid' ? t('sv.wardCold') : t('sv.wardHeat') }))]);
-        continue;
-      }
-      const resVal = testValue(h, SUJET_RESISTANCE, undefined, catalogue);
-      // FROID : l'absence de manteau est DÉJÀ fondue dans la valeur jetée (`exposureTarget`) — elle se
-      // déclare donc en `dansLaValeur` pour redevenir la chip NOMMÉE que `exposureCoatMods` produit.
-      // PLANCHER : `exposureTarget` borne la valeur à 0 ; quand ce plancher MORD, la valeur ne vient
-      // plus de `testValue` : elle se DÉCLARE alors comme valeur d'une autre formule.
-      const froid = tdef.exposure === 'froid';
-      const coat = froid ? (exposureCoatMods(h).mods ?? []) : [];
-      const brut = resVal + coat.reduce((s, m) => s + m.value, 0);
-      const valeur = froid ? exposureTarget(h, resVal) : Math.max(0, resVal);
-      // Une VAGUE = une BANDE influençable (MDG 13 l.203-225 : la cadence de la bande donne le nombre
-      // de Tests de la Période de travail) — kind PROPRE à la route de mer (`merExposition`, patron
-      // `testDEquipage`), même applier d'escalade que la nuit (`EXPOSURE_BAND_KINDS`).
-      // La ligne est montée ICI : sa branche PLANCHER ne nomme aucun acteur (valeur d'une autre
-      // formule, rien à décomposer) — la faire remonter par le mint la décomposerait.
-      const st = monoStep({
-        id: `merExposition-${h.id}`, kind: 'merExposition', actor: h, icon: 'repos/froid',
-        label: stepPrecision(t('step.exposition'), dataLabel(tdef.label)), rollLabel: refLabelDuCatalogue('skills', SUJET_RESISTANCE.skill, undefined, catalogue),
-        difficulty: expDiff,
-        teste: { skill: structuredClone(SUJET_RESISTANCE.skill) }, // #2097
-        montee: rollStep(valeur === brut
-          ? {
-            actor: h, test: SUJET_RESISTANCE, valeur,
-            ...(coat.length ? { dansLaValeur: coat } : {}),
-            difficulty: expDiff, pont,
-          }
-          : { valeur, valeurEtrangere: true, difficulty: expDiff, pont }, catalogue),
-        stake: stakeRef('voyage', 'voyage-exposition', { values: { chars: exposureFirstFailChars(tdef.exposure) } }, catalogue),
-        meta: { kind: tdef.exposure },
-      }, catalogue);
-      pousseSi(steps, st);
-    }
-    // 3ᵉ producteur d'Exposition à passer par la fabrique de vagues (#1117 L3).
-    const bande = exposureWaveBand(steps, tdef.exposure, expCount);
+    const { bande, applique } = exposureWaveBand(get().party.filter((h) => !h.dead), {
+      route: 'merExposition', volet: tdef.exposure, difficulte: tdef.difficulty ?? DIFFICULTE_PAR_DEFAUT, vagues: expCount,
+      stake: stakeRef('voyage', 'voyage-exposition', { values: { chars: exposureFirstFailChars(tdef.exposure) } }, catalogue),
+      pont: activeSeaPrecipitation(get), // MDG 13 l.185
+      temperature: sea.weather.temperature, etape: null,
+    }, catalogue);
+    if (applique.length) tell(get, set, applique);
     if (bande.length) {
       const resolues = jouerLesBandesDeSanteEnMer(get, set, bande, 'seaExposure', 'Entretien — Exposition');
       if (!resolues) return; // fenêtre ouverte : clôture reprise par `dispatchCascadeDone` → `continueSeaDayAfterExposure`
@@ -2042,7 +2004,7 @@ function jouerLaTemperatureDuJour(get: Get, set: Set): void {
 }
 
 /**
- * PHASE 2b/3 (#1104b) : DISSIPATION des pénalités d'Exposition puis ÉPUISEMENT du rythme forcé
+ * PHASE 2b/3 (#1104b) : ÉPUISEMENT du rythme forcé
  * (ch.13 l.109-111). `doneSteps` : la cascade d'Exposition VIENT de se clôturer côté MJ
  * (`dispatchCascadeDone`) — ses lignes de résultat sont reversées dans `sea.lines` (même parité que
  * `continueSeaDayAfterScorbut`).
@@ -2053,18 +2015,7 @@ export function continueSeaDayAfterExposure(get: Get, set: Set, doneSteps?: Casc
   if (doneSteps) noteSeaLine(get, set, lignesResolues(doneSteps));
   const sea = plan.sea;
 
-  // DISSIPATION (purge #T3) : les pénalités d'Exposition s'échoient après `exposition-dissipation-heures`
-  // (règle ÉDITABLE, défaut 24 h) — MÊME règle que le répit au camp (`restFlow`), un seul réglage
-  // gouverne les deux répits. Elle tourne ICI — APRÈS l'application des échecs du jour (l'applier de
-  // cascade a déjà couru, chemin immédiat comme chemin surfacé) et à CHAQUE jour de mer, y compris les
-  // jours cléments : sinon une pénalité prise un jour froid resterait PERMANENTE faute d'horloge posée.
-  const { catalogue, gameTime, party } = get();
-  const echeance = gameTime + regle('exposition-dissipation-heures', catalogue) * 60;
-  for (const h of party) {
-    if (h.dead) continue;
-    expireOnRespite(h, echeance);
-  }
-  set({ party: [...party] });
+  const { catalogue } = get();
 
   // ÉPUISEMENT : MDG 13 l.62, l.111 ; #1595.
   const patients = sea.modeToday ? equipageImplique(get().party, sea.manieursToday ?? [], seaRig(get().travelPlan!.vehicle!, sea.modeToday, catalogue).competence, catalogue) : [];

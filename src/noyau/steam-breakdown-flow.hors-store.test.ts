@@ -2,6 +2,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { emptyScene } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { avecLeCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { buildSeaPlan, applySteamBreakdown, engineerOf, runSeaDay } from './seaVoyageFlow';
 import { STEAM_BREAKDOWNS } from '../data';
@@ -23,7 +24,11 @@ import { avecLaPosition } from './compagnies';
 import { nomDe } from '../engine/nom';
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+// La saison du jour de mer se lit au calendrier de fixture : l'époque y tombe au printemps.
+beforeEach(() => {
+  banc = ouvrirLeBanc();
+  banc.recomposer(avecLeCalendrierDeFixture(banc.getState().catalogue));
+});
 
 /**
  * PANNE DE VAPEUR (MDG 12 l.313-352) résolue au voyage (#184) : la table Panne de Vapeur ne se narre

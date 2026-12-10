@@ -177,7 +177,7 @@ function blessuresDesBonus(b: (k: CharKey) => number, size: SizeCategory, traits
 }
 
 /** Parts du maximum des Blessures (LDB 05 l.1001, LDB 10 l.384, LDB 48 l.23, LDB 71 l.20, LDB 85 l.253) :
- *  `derive` (`maxWounds` sur `charDesBlessures`, à `tailleCourante`), `facteur` (`isSwarm`), `plats`
+ *  `derive` (`maxWounds` sur `charDesBlessures`, à `tailleCourante`), `facteur` (`facteurDesBlessures`), `plats`
  *  (`attrMod{wounds}` de `passiveMods` et des effets actifs). `passiveMods` collecté une fois par évaluation (#5982). */
 function partsDesBlessures(c: Combatant, cat: Catalogue): { derive: number; facteur: number; plats: number } {
   const mods = passiveMods(c, cat);
@@ -186,10 +186,13 @@ function partsDesBlessures(c: Combatant, cat: Catalogue): { derive: number; fact
   const effets = (c.activeEffects ?? []).reduce((s, e) => s + (e.attrMods?.wounds ?? 0), 0);
   return {
     derive: blessuresDesBonus(bonusDuPorteur, tailleCourante(c), c.traits, cat),
-    facteur: isSwarm(c.traits, cat) ? 5 : 1,
+    facteur: facteurDesBlessures(c.traits, cat),
     plats: sommeAttrMods(mods, 'wounds', { carac: lire, bonusDe: bonusDuPorteur }, cat) + effets,
   };
 }
+
+/** Facteur des Blessures que les Traits `traits` donnent : celui d'une Nuée, 1 sinon. LDB 85 l.253 */
+export const facteurDesBlessures = (traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): number => (isSwarm(traits, cat) ? 5 : 1);
 
 /** Maximum des Blessures (#1463) : `(derive + wounds.ecart) × facteur + plats` (`partsDesBlessures`). */
 export function effectiveMaxWounds(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
