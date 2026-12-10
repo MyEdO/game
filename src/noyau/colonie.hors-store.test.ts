@@ -631,15 +631,15 @@ describe('le Marchandage des imports et des exports (Lustria 86 l.40 ; LDB 59 l.
   });
 
   it('« Refuser le marché » après le dé renonce à l’import comme à l’export : ni bourse ni fret ne bougent (MDG 15 l.385)', () => {
-    const issues = ['importer-du-bois', 'exporter-du-bois'].map((offreId) => {
+    const refuser = (offreId: string) => {
       const banc = colonie();
       const avant = bourseDuColon(banc);
       jeter(banc, offreId, GAGNE);
       banc.getState().jetRegler('cascade', 'issue', 'refuser', etapeCourante(banc.getState).id);
       banc.reprendreLesEnAttente();
       return [bourseDuColon(banc) - avant, boisIci(banc), banc.getState().pendingCascade];
-    });
-    expect(issues).toEqual([[0, 30, null], [0, 30, null]]);
+    };
+    expect([refuser('importer-du-bois'), refuser('exporter-du-bois')]).toEqual([[0, 30, null], [0, 30, null]]);
   });
 
   it('« Annuler » avant le dé : l’import ne prend rien, l’export revient à sa conclusion au prix écrit', () => {
