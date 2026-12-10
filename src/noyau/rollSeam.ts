@@ -160,7 +160,8 @@ type StakeRef = NonNullable<CascadeStep['stake']>;
  *  TOUJOURS `testValue` ICI. */
 export function effectiveTarget(actor: Combatant | undefined, test: RollRequest['test'], difficulty: Difficulty, baseOverride: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): Omit<CibleMesuree, 'forcee' | 'drDAvantage'> {
   const value = baseOverride ?? (actor ? testValue(actor, test, test.sense, cat) : 0);
-  return clampTarget(cibleDuTest(value, difficulty), getTestPolicy(cat));
+  const policy = getTestPolicy(cat);
+  return clampTarget(cibleDuTest(value, difficulty, 0, policy), policy, cat);
 }
 
 /**
@@ -259,8 +260,8 @@ export function stepPsych(kind: string, indice: number | string): PlayerText {
 }
 
 /** « {compétence} · Sans Peur » : la RANGÉE dont le Test est allégé par Sans Peur (Ennemi). LDB 10 l.1051 */
-export function stepSansPeur(skill: PlayerText): PlayerText {
-  return t('step.sansPeur', { skill, talent: sansPeurLabel() });
+export function stepSansPeur(skill: PlayerText, cat: Catalogue = catalogueDuProcessus()): PlayerText {
+  return t('step.sansPeur', { skill, talent: sansPeurLabel(cat) });
 }
 
 /**

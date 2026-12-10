@@ -32,9 +32,9 @@ export interface EncounterPsychTrigger {
  *  posent un régime (`targetCauses` : Phobie → Peur, LDB 21 l.87), puis les Tests ciblés binaires. */
 export function encounterPsych(hero: Combatant, sources: readonly SourceEnVue[], cat: Catalogue = catalogueDuProcessus()): EncounterPsychTrigger | null {
   if (isPsychImmune(hero, undefined, cat)) return null; // immunité (Détermination en combat) / Frénésie → aucun Test
-  const tc = targetCausedTrigger(hero, sources); // Phobie : l'objet du Trait CAUSE la Peur (LDB 21 l.87)
+  const tc = targetCausedTrigger(hero, sources, cat); // Phobie : l'objet du Trait CAUSE la Peur (LDB 21 l.87)
   if (tc) return { kind: tc.kind, sourceId: tc.sourceId, indice: tc.indice, cible: tc.cible };
-  const tt = targetedTrigger(hero, sources); // Animosité/Haine/Préjugé/Amour/Camaraderie (LDB 21)
+  const tt = targetedTrigger(hero, sources, cat); // Animosité/Haine/Préjugé/Amour/Camaraderie (LDB 21)
   if (tt) return { kind: tt.type, sourceId: tt.sourceId, indice: tt.indice ?? 0, cible: tt.cible };
   return null;
 }
