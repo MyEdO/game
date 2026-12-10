@@ -347,8 +347,8 @@ export function raisonVerrouEtat(inst: ConditionInstance, c: Combatant, cat: Cat
   const type = entreeDe('etats', inst.id, cat);
   if (!inst.lockedUntil && !type?.lockedUntil) return undefined; // aucun prédicat : rien à projeter
   const vue = conditionLockCtx(c, cat);
-  if (inst.lockedUntil && !evalCondition(inst.lockedUntil, vue)) return t('cond.locked');
-  if (type?.lockedUntil && !evalCondition(type.lockedUntil, vue)) return type.lockedReason ?? t('cond.locked');
+  if (inst.lockedUntil && !evalCondition(inst.lockedUntil, vue, cat)) return t('cond.locked');
+  if (type?.lockedUntil && !evalCondition(type.lockedUntil, vue, cat)) return type.lockedReason ?? t('cond.locked');
   return undefined;
 }
 
@@ -362,7 +362,7 @@ export function raisonVerrouDe(c: Combatant, name: string, cat: Catalogue = cata
  *  LDB 17 l.61) — EFFECTIVES : même plafond que le soin lui-même (`cappedHealAmount`, LDB 62 l.250). */
 export function soinDeDetermination(c: Combatant, conditionId: string, cat: Catalogue = catalogueDuProcessus('bibliotheque')): number {
   etatExige(conditionId, cat);
-  return cappedHealAmount(c, entreeDe('etats', conditionId, cat)?.resolveHeals ?? 0);
+  return cappedHealAmount(c, entreeDe('etats', conditionId, cat)?.resolveHeals ?? 0, cat);
 }
 
 /** L'acte de soin qui lève `inst` : son verrou d'acte, ou l'Aide médicale qui finit un État de rencontre. LDB 18 l.53 */
@@ -966,7 +966,7 @@ export function canTakeAction(c: Combatant, cat: Catalogue = catalogueDuProcessu
  *  et pas déjà en Frénésie. Prédicat du geste `entrerEnFrenesie`, joué par le joueur et par l'IA. LDB 21 l.31 ;
  *  LDB 13 l.106 ; LDB 16 l.125 */
 export function peutEntrerEnFrenesie(c: Combatant, cat: Catalogue = catalogueDuProcessus('bibliotheque')): boolean {
-  return canTakeAction(c, cat) && isFrenzyCapable(c) && !isFrenzied(c);
+  return canTakeAction(c, cat) && isFrenzyCapable(c, cat) && !isFrenzied(c);
 }
 
 /** États portés par `c` dont la DONNÉE déclare `restrictsAction` (Brisé : Mouvement + Action verrouillés
@@ -1051,7 +1051,7 @@ export function removeActiveEffects(c: Combatant, pred: (e: ActiveEffect) => boo
   const removed = c.activeEffects.filter(pred);
   if (!removed.length) return [];
   c.activeEffects = c.activeEffects.filter((e) => !pred(e));
-  dropExpiredGrantedTraits(c, removed); // traits accordés (op grantTrait) retirés avec leur effet
+  dropExpiredGrantedTraits(c, removed, cat); // traits accordés (op grantTrait) retirés avec leur effet
   const rendus = dropExpiredGrantedResources(c, removed); // Chance/Destin accordés (gainResource) non dépensés
   dropExpiredGrantedWeapons(c, removed, cat); // armes invoquées/naturelles accordées : loadout recomposé
   if (removed.some((e) => e.grantedMutation)) rapprocherDesMutations(c, () => dropExpiredGrantedMutations(c, removed), recueil ?? [], cat); // mutation TEMPORISÉE (op rollMutation) détachée
@@ -1087,7 +1087,7 @@ export const echuAHorloge = (a: number) => (e: ActiveEffect): boolean => e.durat
 export function reposerLesEffetsActifs(c: Combatant, effets: readonly ActiveEffect[], cat: Catalogue = catalogueDuProcessus()): void {
   c.activeEffects = structuredClone([...effets]);
   for (const e of c.activeEffects) {
-    if (e.grantedTrait) grantTrait(c, e.grantedTrait);
+    if (e.grantedTrait) grantTrait(c, e.grantedTrait, undefined, cat);
     if (e.grantedPsychTrait) grantPsychTrait(c, e.grantedPsychTrait.type, e.grantedPsychTrait.cible, e.grantedPsychTrait.src);
     for (const pt of e.suppressedPsych ?? []) c.psychTraits = sansLeTraitPsy(c.psychTraits ?? [], pt) ?? c.psychTraits;
   }
@@ -1250,7 +1250,7 @@ export function nightmareCheck(
   out: { base: number; result: TestResult }[] | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): string[] {
-  const res = rollTest({ porteur: c.id, teste: TEST_DES_CAUCHEMARS }, calme, 'facile', rng);
+  const res = rollTest({ porteur: c.id, teste: TEST_DES_CAUCHEMARS }, calme, 'facile', rng, undefined, undefined, cat);
   out?.push({ base: calme, result: res });
   if (res.success) return [t('cond.nightmareNone', { name: nomDe(c) })];
   poserEtat(c, COND.extenue, 1, null, {}, undefined, cat);

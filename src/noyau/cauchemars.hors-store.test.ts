@@ -10,10 +10,28 @@ import { deFixe } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { restRecovery, type RestRoll } from '../engine/rest';
 import type { EntreeDuJournal } from '../engine/journal';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
+const catalogueDeCauchemars = (nonCumulable: boolean) => catalogueDeTest({
+  'reglesOptionnelles.json': REGLES_DES_FLUX,
+  'skills.json': [{
+    type: 'skills', id: 'calme', label: 'Calme', characteristic: 'force-mentale', acces: 'base',
+    source: { book: 'livre-de-base', page: 119 },
+  }],
+  'etats.json': [
+    {
+      type: 'etats', id: 'extenue', label: 'Exténué', nonCumulable, marqueCouleur: '#6a6a90',
+      source: { book: 'livre-de-base', page: 168 }, passive: [{ op: 'testMod', amount: -10 }],
+    },
+    ...['hemorragique', 'empoisonne', 'a-terre', 'munition-logee'].map((id) => ({
+      type: 'etats' as const, id, label: id, marqueCouleur: '#6a6a90', source: { book: 'livre-de-base', page: 168 },
+    })),
+  ],
+});
+
+const catalogueDeLaSuite = catalogueDeCauchemars(false);
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDeLaSuite }); });
 
 const hero = (p: Partial<Combatant>): Combatant =>
   (blessuresSurLeProfil({
@@ -26,16 +44,18 @@ const hero = (p: Partial<Combatant>): Combatant =>
 
 describe('nightmareCheck (LDB 21 l.95)', () => {
   it('Calme Facile +40 raté → Exténué', () => {
+    const { catalogue } = banc.getState();
     const c = hero({ characteristics: { 'force-mentale': 35 } as never });
     const fail: RNG = deFixe(90); // 90 > (35+40=75) → échec
-    nightmareCheck(c, testValue(c, { skill: { id: 'calme' } }), fail); // LDB 21 l.95 — Test de Calme, valeur de la porte
-    expect(hasCondition(c, 'extenue')).toBe(true);
+    nightmareCheck(c, testValue(c, { skill: { id: 'calme' } }, undefined, catalogue), fail, undefined, catalogue); // LDB 21 l.95 — Test de Calme, valeur de la porte
+    expect(hasCondition(c, 'extenue', catalogue)).toBe(true);
   });
   it('Calme réussi → pas d’Exténué', () => {
+    const { catalogue } = banc.getState();
     const c = hero({ characteristics: { 'force-mentale': 35 } as never });
     const ok: RNG = deFixe(20); // 20 ≤ 75 → réussite
-    nightmareCheck(c, testValue(c, { skill: { id: 'calme' } }), ok);
-    expect(hasCondition(c, 'extenue')).toBe(false);
+    nightmareCheck(c, testValue(c, { skill: { id: 'calme' } }, undefined, catalogue), ok, undefined, catalogue);
+    expect(hasCondition(c, 'extenue', catalogue)).toBe(false);
   });
 });
 
@@ -44,21 +64,7 @@ describe('Cauchemar dans le repos en résolution directe', () => {
     { nonCumulable: false, pions: 2 },
     { nonCumulable: true, pions: 1 },
   ])('l’État déclaré nonCumulable=$nonCumulable laisse $pions pion(s)', ({ nonCumulable, pions }) => {
-    const catalogue = catalogueDeTest({
-      'skills.json': [{
-        type: 'skills', id: 'calme', label: 'Calme', characteristic: 'force-mentale', acces: 'base',
-        source: { book: 'livre-de-base', page: 119 },
-      }],
-      'etats.json': [
-        {
-          type: 'etats', id: 'extenue', label: 'Exténué', nonCumulable, marqueCouleur: '#6a6a90',
-          source: { book: 'livre-de-base', page: 168 }, passive: [{ op: 'testMod', amount: -10 }],
-        },
-        ...['hemorragique', 'empoisonne', 'a-terre', 'munition-logee'].map((id) => ({
-          type: 'etats' as const, id, label: id, marqueCouleur: '#6a6a90', source: { book: 'livre-de-base', page: 168 },
-        })),
-      ],
-    });
+    const catalogue = catalogueDeCauchemars(nonCumulable);
     const dormeur = combattantDeTest({
       kind: 'heros', nightmares: true, characteristics: { 'force-mentale': 35 },
       conditions: [{ id: 'extenue', value: 1 }], hunger: { days: 1, tests: 0, failures: 0 },
