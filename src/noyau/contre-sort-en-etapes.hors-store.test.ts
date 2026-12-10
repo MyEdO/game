@@ -222,6 +222,26 @@ describe('#6586 — Contre-sort en étapes : la valeur de la rangée', () => {
     expect(rangee.target).toBe(valeur('w3') + 20);
   });
 
+  it('le meneur des unis est classé sur la Caractéristique d’incantation de son Trait : Endurance plutôt qu’Intelligence (ADE II 2 l.771 ; LDB 12 l.189)', () => {
+    const ogre = combattantDeTest({
+      id: 'ogre', label: 'ogre', kind: 'heros', characteristics: { intelligence: 20, endurance: 70, 'force-mentale': 40 },
+      skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 }], traits: [{ id: INCANTATION_PAR_L_ENDURANCE }],
+      talents: [{ talentId: ARCANES, spec: 'feu', times: 1 }],
+    });
+    const rangee = rangeeDe([lanceur('w1', 'heros', 50, 20, 'feu'), ogre], ['soutenu', 'soutenu'], 'ogre');
+    expect(bandeDuContreSort().participants!.map((p) => p.id), 'Endurance 70 + 10 l’emporte sur Intelligence 50 + 20').toEqual(['ogre']);
+    expect(rangee.target).toBe(valeur('ogre') + 10);
+  });
+
+  it('un porteur du seul Trait Lanceur de Sorts mène les unis de son Domaine, sur sa seule Intelligence (LDB 85 l.205-207 ; LDB 12 l.189 ; LDB 46 l.162)', () => {
+    // https://github.com/MyEdO/game/issues/6586#issuecomment-7600244717
+    const sorciere = combattantDeTest({ id: 'sorciere', label: 'sorciere', kind: 'heros', characteristics: { intelligence: 70, 'force-mentale': 40 },
+      traits: [{ id: 'lanceur-de-sorts' }], talents: [{ talentId: ARCANES, spec: 'feu', times: 1 }] });
+    const rangee = rangeeDe([sorciere, lanceur('w2', 'heros', 40, 10, 'feu')], ['soutenu', 'soutenu'], 'sorciere');
+    expect(bandeDuContreSort().participants!.map((p) => p.id)).toEqual(['sorciere']);
+    expect([rangee.base, rangee.target], 'Intelligence 70, soutenue par w2').toEqual([70, 80]);
+  });
+
   it('un contre-lanceur Exténué jette à la valeur saine plus la pénalité d’État (LDB 16 l.13)', () => {
     const cible = (conditions: Combatant['conditions']): number => {
       banc = ouvrirLeBanc({ catalogue: catalogueDeLaSuite() });
@@ -536,15 +556,31 @@ describe('#6586 — l’incantation cède la main au Contre-sort (« Valider » 
     expect(g().pendingCast, 'appliqué au premier « Valider »').toBeNull();
   });
 
-  it('un Lanceur de Sorts sans Langue (Magick) n’est pas candidat : la porte du Test ne compose pas son jet', () => {
-    banc = ouvrirLeBanc({ catalogue: catalogueAvec({ 'traits.json': [{
-      id: 'lanceur-de-sorts-de-test', type: 'traits', label: 'Lanceur de Sorts de test', source: { book: 'livre-de-base', page: 340 }, capabilities: { spellcaster: true },
-    }] }) });
-    const sorcier = combattantDeTest({ id: 'e1', label: 'e1', kind: 'ennemi', characteristics: { intelligence: 50, 'force-mentale': 40 }, traits: [{ id: 'lanceur-de-sorts-de-test' }] });
+  it('un Lanceur de Sorts sans Langue (Magick) est candidat, déclaré d’office, sa rangée sur sa seule Intelligence (LDB 85 l.205-207 ; LDB 46 l.156)', () => {
+    // https://github.com/MyEdO/game/issues/6586#issuecomment-7600244717
+    const sorcier = combattantDeTest({ id: 'e1', label: 'e1', kind: 'ennemi', characteristics: { intelligence: 50, 'force-mentale': 40 }, traits: [{ id: 'lanceur-de-sorts' }] });
+    incantationFigee([lanceur('h', 'heros', 40, 10), sorcier], 'h', 'e1', { roll: 1, target: 99, sl: 9 });
+    expect(contreSortAttendu(g(), g().pendingCast!).map((c) => c.id)).toEqual(['e1']);
+    seedBattleRng(5);
+    g().jetValider('incantation');
+    expect(etapes(), 'l’hôte cède à la bande du sorcier, sans déclaration').toEqual(['incantation[C]', 'contre-sort', 'incantation']);
+    expect(courante().participants!.map((p) => [p.id, p.base])).toEqual([['e1', 50]]);
+  });
+
+  it('une héroïne au seul Trait Lanceur de Sorts déclare par son siège, puis jette sur sa seule Intelligence (LDB 85 l.205-207 ; LDB 46 l.156)', () => {
+    // https://github.com/MyEdO/game/issues/6586#issuecomment-7600244717
+    chamaneSurBerta(combattantDeTest({ id: 'ilyanwe', label: 'ilyanwe', kind: 'heros', characteristics: { intelligence: 60, 'force-mentale': 40 }, traits: [{ id: 'lanceur-de-sorts' }] }), { roll: 50, target: 50, sl: 0 });
+    g().jetValider('incantation');
+    expect(courante()).toMatchObject({ kind: 'declaration-de-contre-sort', actorId: 'ilyanwe' });
+    declarer('solo');
+    expect(bandeDuContreSort().participants!.map((p) => [p.id, p.base])).toEqual([['ilyanwe', 60]]);
+  });
+
+  it('un Lanceur de Sorts Inconscient n’est pas candidat (LDB 16 l.113)', () => {
+    const sorcier = combattantDeTest({ id: 'e1', label: 'e1', kind: 'ennemi', characteristics: { intelligence: 50, 'force-mentale': 40 }, traits: [{ id: 'lanceur-de-sorts' }],
+      conditions: [{ id: COND.inconscient, value: 1 }] });
     incantationFigee([lanceur('h', 'heros', 40, 10), sorcier], 'h', 'e1', { roll: 1, target: 99, sl: 9 });
     expect(contreSortAttendu(g(), g().pendingCast!)).toEqual([]);
-    g().jetValider('incantation');
-    expect(g().pendingCast, 'aucune cession : appliqué au premier « Valider »').toBeNull();
   });
 
   it('le jet figé ferme ce qui le change sur l’hôte qui reprend ; « Valider » reste ouvert', () => {

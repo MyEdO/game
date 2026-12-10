@@ -39,7 +39,7 @@ import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { traitCapability } from './traits/dispatch';
 import { itemCapability } from './capabilities';
 import { bonus, effectiveChar, effectiveArmourAt } from './characteristics';
-import { deBaseParEffet, effectiveSkillCharKey, skillBaseValue, type TestDesigne } from './skills';
+import { effectiveSkillCharKey, possesses, skillBaseValue, type TestDesigne } from './skills';
 import { sortsConnus, sortsOuverts } from './sortsDuPnj';
 import { effectivelyHostile } from './relations';
 import { advantageModLine, hitLocationByShape, type IncidentDuCoup, type ModLine, type ToucheDuCoup } from './combat';
@@ -458,22 +458,12 @@ export function focusSkillFor(c: Combatant, spell: SpellLike) {
   return c.skills.find((s) => s.advances >= 1 && refCouvre(s, { id: 'focalisation', spec: spec ?? s.spec }));
 }
 
-/**
- * Prière, Langue (Magick) et Focalisation sont des Compétences AVANCÉES : on ne
- * peut tenter le Test que si l'on y possède au moins une Augmentation (Livre de
- * base, 09 - Compétences : « Si ce n'est pas le cas, vous ne pouvez pas tenter le
- * Test »). Sinon, aucune incantation possible — pas de repli sur la Caractéristique.
- *
- * Exception : le Trait de créature « Lanceur de Sorts (Divers) » (LDB 85 l.182-183 :
- * « La créature peut lancer des Sorts ») autorise l'incantation SANS la Compétence —
- * les statblocs du bestiaire ne portent pas de Compétences ; le Test se fait alors
- * sur la Caractéristique seule (castingValue, avances 0).
- */
+/** Le lanceur peut-il tenter le Test de Compétence d'incantation `skill` : il la possède (`possesses`), ou il porte le
+ *  Trait « Lanceur de Sorts », dont le Test se fait sur la Caractéristique seule (`castingValue`). Le Trait vaut aussi
+ *  Langue (Magick) pour dissiper : https://github.com/MyEdO/game/issues/6586#issuecomment-7600244717.
+ *  LDB 09 l.30 ; LDB 85 l.205-207 ; LDB 76 l.9 ; LDB 46 l.156 */
 export function knowsCastingSkill(c: Combatant, skill: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean {
-  if (traitCapability(c.traits, 'spellcaster', cat) || deBaseParEffet(c, skill.id)) return true;
-  return c.skills.some(
-    (s) => refCouvre(skill, s) && s.advances >= 1,
-  );
+  return possesses(c, skill, cat) || traitCapability(c.traits, 'spellcaster', cat);
 }
 
 /**

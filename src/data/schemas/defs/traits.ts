@@ -50,7 +50,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   swarm: z.boolean().optional(),
   /** LDB 85 */
   naturalWeapon: nommerChamps(z.strictObject({ ranged: z.boolean().optional() }), { ranged: { label: 'À distance' } }).optional(),
-  /** LDB 85 l.182-183 */
+  /** LDB 85 l.205-207 */
   spellcaster: z.boolean().optional(),
   /** LDB 85 l.233 */
   castingKind: castingKindSchema.optional(),

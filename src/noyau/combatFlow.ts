@@ -281,6 +281,7 @@ import {
   castPenaltyLine,
   castingCharKey,
   incantationArcane,
+  knowsCastingSkill,
   DIFFICULTE_DU_CONTRE_SORT,
   isDispellableSpell,
   soutenuPartners,
@@ -6217,6 +6218,10 @@ const voieDuContreSort = (cat: Catalogue) => (c: Combatant): SujetDuJet => {
   return { skill: test.skill, characteristic: castingCharKey(c, test, cat) };
 };
 
+/** Qui peut jeter le Test de Contre-sort ou de dissipation : la définition de l'incantation. LDB 46 l.156, l.160 ;
+ *  https://github.com/MyEdO/game/issues/6586#issuecomment-7600244717 */
+const tenteLeContreSort = (cat: Catalogue) => (c: Combatant): boolean => knowsCastingSkill(c, incantationArcane().skill, cat);
+
 /** Ce que la valeur du Contre-sort de `c` fond hors du Test (`castingValue`) : ses contrecoups et son Avantage. LDB 46 l.125 */
 const lignesDuContreSort = (cat: Catalogue) => (c: Combatant): ModLine[] =>
   [castPenaltyLine(c, 'langue', undefined, cat), advantageModLine(c, cat)].filter((l): l is ModLine => l !== null);
@@ -6225,7 +6230,11 @@ const lignesDuContreSort = (cat: Catalogue) => (c: Combatant): ModLine[] =>
  *  LDB 12 l.189 */
 function contreLanceurDOffice(membres: readonly Combatant[], cat: Catalogue): Combatant | undefined {
   const lignes = lignesDuContreSort(cat);
-  return testeurDOffice({ membres, extraMod: (c) => lignes(c).reduce((n, l) => n + l.value, 0) }, voieDuContreSort(cat), 'sansSiege', cat)?.actor;
+  return testeurDOffice({
+    membres,
+    extraMod: (c) => lignes(c).reduce((n, l) => n + l.value, 0),
+    tenter: tenteLeContreSort(cat),
+  }, voieDuContreSort(cat), 'sansSiege', cat)?.actor;
 }
 
 /** Le jet du Contre-sort uni que composent les `participants` parmi `membres` (`composerLeJet`), ou son refus : aidants du
@@ -6235,6 +6244,7 @@ function contreSortUni(membres: readonly Combatant[], participants: readonly str
   const porte = candidatsDuTest({
     membres,
     eligible: (aidant, jeteur) => soutenuPartners(jeteur, [aidant], cat).length > 0,
+    tenter: tenteLeContreSort(cat),
     dansLaValeur: lignesDuContreSort(cat),
   }, voieDuContreSort(cat), { difficulty: DIFFICULTE_DU_CONTRE_SORT }, cat);
   if (!porte) return { refus: tr('jet.refus.participants.sansJeteur') };
@@ -9706,6 +9716,7 @@ export function etapeDeDissipation(get: Get, lanceur: Combatant, cible: Dispella
       membres: [lanceur, ...partenaires],
       sansAidantPropose: true,
       eligible: (aidant, jeteur) => soutenuPartners(jeteur, [aidant], cat).length > 0 && (adjacentAuMeneur(s, jeteur, cat)?.(aidant) ?? true),
+      tenter: tenteLeContreSort(cat),
     },
     test: voieDuContreSort(cat),
     meta: { lanceur: lanceur.id, sort: cible.spellId, lanceurDuSort: cible.casterId, ni: cible.ni, libelle: cible.label },

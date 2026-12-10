@@ -3,6 +3,7 @@ import { describe, it, expect } from 'vitest';
 import type { Combatant } from './types';
 import { bestSkilledOption, peutTenter } from './skills';
 import { candidatsDuGroupe } from './testDeGroupe';
+import { incantationArcane, knowsCastingSkill } from './magic';
 import { crewRoleValue } from './crewMorale';
 import { findCrewRoleById } from '../data';
 import { propulsionDuNavire } from './shipBuild';
@@ -44,6 +45,19 @@ describe('peutTenter — l\'élection du meneur et le Soutien', () => {
     const forme = hero('forme', 30, { evaluation: 5 });
     expect(candidatsDuGroupe([fort], { skill: { id: 'evaluation' } })).toBeNull();
     expect(candidatsDuGroupe([fort, forme], { skill: { id: 'evaluation' } })?.candidats.map((c) => c.actor.id)).toEqual(['forme']);
+  });
+});
+
+describe('option `tenter` du Test de groupe : qui mène ou jette seul, sans toucher au Soutien', () => {
+  it('le porteur du Trait Lanceur de Sorts et l’héritier d’une Compétence de Base tentent Langue (Magick) sans la soutenir ; l’Inconscient reste exclu (LDB 85 l.205-207 ; LDB 12 l.195 ; LDB 16 l.113)', () => {
+    // https://github.com/MyEdO/game/issues/6586#issuecomment-7600244717
+    const langueMagick = incantationArcane().skill;
+    const meneur = { ...hero('meneur', 50), skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 }] } as Combatant;
+    const trait = { ...hero('trait', 40), traits: [{ id: 'lanceur-de-sorts' }] } as Combatant;
+    const effet = { ...hero('effet', 40), activeEffects: [{ label: 'effet', bonus: 0, duration: { scale: 'permanent' }, competenceDeBase: 'langue' }] } as Combatant;
+    const ko = { ...hero('ko', 70, { inconscient: true }), traits: [{ id: 'lanceur-de-sorts' }] } as Combatant;
+    const g = candidatsDuGroupe([meneur, trait, effet, ko], { skill: langueMagick, characteristic: 'intelligence' }, { tenter: (c) => knowsCastingSkill(c, langueMagick) });
+    expect(g?.candidats.map((c) => [c.actor.id, c.eligibles.map((a) => a.id)])).toEqual([['meneur', []], ['trait', ['meneur']], ['effet', ['meneur']]]);
   });
 });
 
