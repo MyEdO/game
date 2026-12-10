@@ -3183,7 +3183,6 @@ export const fr = {
   'eff.recompenseDePetitePriere': 'Petite Prière exaucée',
   'eff.meteoConjuree': '{name} ignore {what} (protection magique).',
   'eff.protectionDuFroid': 'le froid et les intempéries',
-  'eff.protectionDeLaChaleur': 'la chaleur',
   'eff.expoFroidTitre': 'Exposition au froid',
   'eff.expoChaleurTitre': 'Exposition à la chaleur',
   'eff.sceneDePsychologie': 'Scène',
@@ -3736,7 +3735,6 @@ export const fr = {
   'rf.nightmareFail': '{name} est en proie à de terribles cauchemars (Calme +40 raté) → Exténué.',
   'rf.shelterOk': '{name} dresse un abri — le camp tient la nuit.',
   'rf.shelterKo': 'Aucun abri ne protège du temps.',
-  'rf.sealskinHeld': '{name} — la peau de phoque retient le froid (échec de justesse tenu, +1 DR).',
   'rf.exposureEndured': '{name} endure {what} sans dommage.',
   'rf.pleinAirDispense': 'Plein air réussi : aucun Test d’Exposition dû au mauvais temps cette nuit.',
   'rf.cold': 'le froid',
@@ -3910,9 +3908,6 @@ export const fr = {
   'sv.reparationTemporaireDegats': 'Dégâts de la réparation temporaire',
   'sv.reparationTemporaireCoque': 'Réparation temporaire : la coque subit {n} Dégât(s).',
   'sv.foulingMax': 'Salissures : la coque est déjà au pire (niveau {level}).',
-  'sv.wardedExposure': '{name} ignore {what} (protection magique).',
-  'sv.wardCold': 'le froid et les intempéries',
-  'sv.wardHeat': 'la chaleur',
   'sv.exposure': 'Exposition',
   'sv.exhaustion': 'Épuisement',
   'sv.exhaustionTitle': 'Entretien — Épuisement',
@@ -4043,8 +4038,7 @@ export const fr = {
   'suff.countdown': '{name} étouffe — mort dans {n} Round(s).',
 
   // ── #1318 V8c₄ — EXPOSITION (`engine/exposure.ts`, `exp.*`, LDB 18 l.330/334, MDG 14 l.277). La
-  // protection magique reprend `eff.meteoConjuree`/`eff.protectionDuFroid`/`eff.protectionDeLaChaleur` (V8c₂) : une
-  // seule phrase pour les deux sites, jamais une jumelle.
+  // protection magique reprend `eff.meteoConjuree`/`eff.protectionDuFroid` (V8c₂) et `rf.heat`.
   'exp.noCoatMod': 'Sans manteau',
   'exp.labelFroid': 'Exposition (froid)',
   'exp.labelChaleur': 'Exposition (chaleur)',
@@ -4057,7 +4051,6 @@ export const fr = {
   'exp.wounds': '{name} souffre {what}.',
   'exp.sinksFrozen': '{name} sombre, gelé — Inconscient.',
   'exp.sealskinHeld': '{name} — la peau de phoque retient le froid (échec de justesse tenu, +1 DR).',
-  'exp.noCoat': "{name} n'a ni manteau ni cape — le froid mord (−{pen} aux Tests d'Exposition).",
 
   // ── #1318 V8c₄ — LOCALISATIONS DE BATEAU (`engine/shipCritical.ts`, `shipLoc.*`, MDG 13 l.575-582
   // pour les six navales, MSRC 7 pour gouvernail/superstructure). FOYER UNIQUE des huit : la

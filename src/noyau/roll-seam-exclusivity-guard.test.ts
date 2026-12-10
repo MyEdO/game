@@ -850,7 +850,7 @@ describe('CLIQUET — l’arithmétique de ligne vit dans le monteur, pas dans l
 /**
  * SECOND CLIQUET — l'ANGLE MORT du premier (#1153, déclaré au commit 57860131). Une étape-jet peut
  * être montée à la main SANS jamais écrire d'arithmétique : `base: best.value` + `target = base`, la
- * Difficulté et le Soutien fondus dans un helper de cible (`exposureTarget`) ou dans la valeur soutenue du testeur.
+ * Difficulté et le Soutien fondus dans un helper de cible ou dans la valeur soutenue du testeur.
  * `LIGNE_RX` ne voit rien, et `inexplique` non plus (0 − 0 = 0) : la ligne ment en silence.
  *
  * Ce qu'on mesure ici est STRUCTUREL, pas lexical : un littéral d'objet qui pose `kind:` ET `target:`

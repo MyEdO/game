@@ -15,22 +15,36 @@
  *
  * EAGER partout comme avant, SAUF deux endroits où l'état lu doit être POSTÉRIEUR :
  *  - abri → Exposition (l'abri décide du nombre de jets, `restFlow`) ;
- *  - vague N → vague N+1 d'Exposition (`nextExposureWave`) : l'escalade cumulative (LDB 18 l.330/334)
- *    compte les échecs déjà subis, et un délestage de Possession lourde (l.332) en ANNULE un — une
- *    vague construite avant la résolution des délestages compterait des échecs annulés.
+ *  - vague N → vague N+1 d'Exposition (`nextExposureWave`) : elle suit les délestages de la vague N. LDB 18 l.332
  */
 import type { CascadeStep, BatchParticipant, CascadeRoll } from './pendings';
 import type { EchecSansJet } from '../engine/tests';
-import type { Combatant } from '../engine/types';
+import type { Combatant, Difficulty } from '../engine/types';
 import type { Get, Set } from './flowTypes';
 import { isNightTestKind } from '../engine/types';
 import { denouerLaRangee, type CascadeApplier } from './cascade';
 import { estReservisteHorsGroupe, porteurParId } from './monde/combatants';
 import { touchActors } from './combatOrParty';
-import { bandStep, bandRowOfStep, bandCommonMeta, makeBandFactory, refusePorte, surfaceOf, surfaceRow, type BandSpec } from './rollSeam';
+import {
+  bandStep,
+  bandRowOfStep,
+  bandCommonMeta,
+  makeBandFactory,
+  monoStep,
+  refusePorte,
+  stepPrecision,
+  surfaceOf,
+  surfaceRow,
+  type BandSpec,
+} from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
-import { sealskinDR, type ExposureKind } from '../engine/exposure';
+import { exposureCoatMods, isWeatherWarded, sealskinDR, type ExposureKind } from '../engine/exposure';
+import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { nomDe } from '../engine/nom';
+import { t } from '../i18n';
+import type { StakeRef } from '../data';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { type Applique } from '../engine/faits';
 
 /** Discriminant d'ENTRÉE DE RÈGLE d'une étape de nuit, lu dans son `meta` : la maladie et son symptôme
@@ -84,8 +98,7 @@ const grouperLesJetsDeNuit = makeBandFactory<BuiltCascadeStep>({
     //    même héros) sortiraient sinon avec le même id.
     // Le préfixe est ce qui les sépare : sans lui, un rang `2` et un jour `2` se confondent (une étape
     // de nuit peut n'avoir aucun jour — la file de fin de combat en porte). Le seul lookup-par-id de
-    // prod (`meta.nextWaveOf`) et les coordonnées de rangée (`nightRowId`) viseraient la mauvaise
-    // fenêtre. Ids RUNTIME-ONLY : aucune sauvegarde ne les rejoue (elle restaure la séquence telle
+    // prod (`meta.nextWaveOf`) viserait la mauvaise fenêtre. Ids RUNTIME-ONLY : aucune sauvegarde ne les rejoue (elle restaure la séquence telle
     // quelle).
     id: step.meta?.day !== undefined ? `bande-${step.id}-j${step.meta.day}${rang > 1 ? `#${rang}` : ''}` : `bande-${step.id}-${rang}`,
     kind: step.kind,
@@ -201,14 +214,6 @@ export function splitBandRows(band: CascadeStep, keep: (rowId: string) => boolea
   return { ...(kept ? { kept } : {}), ...(others ? { others } : {}) };
 }
 
-/** Clé d'une RANGÉE dans la cascade (bande + porteur) — coordonnée que porte le délestage qui ANNULE
- *  son échec (`meta.cancelsRowId`) : l'adjacence `steps[idx+1]` d'avant les bandes ne peut plus dire
- *  QUELLE rangée un choix tranche. */
-export function nightRowId(band: CascadeStep, row: BatchParticipant): string {
-  return `${band.id}:${row.id}`;
-}
-
-
 /** Échec GENUINE d'Exposition : la peau de phoque (MDG 14 l.277) retient AU FROID un échec de justesse
  *  (+1 DR) — il ne compte alors ni comme conséquence ni dans l'escalade. */
 export function genuineExposureFail(hero: Combatant, kind: ExposureKind, r: CascadeRoll | EchecSansJet | null | undefined): boolean {
@@ -217,48 +222,17 @@ export function genuineExposureFail(hero: Combatant, kind: ExposureKind, r: Casc
   return !(skin > 0 && r.sl + skin >= 1);
 }
 
-/** Échecs d'Exposition DÉJÀ subis par un héros pour CE volet (LDB 18 l.330/334, escalade cumulative),
- *  hors ceux ANNULÉS par un délestage de Possession lourde (l.332) : parcourt les bandes d'Exposition
- *  DÉJÀ jouées et les choix `exposition-delestage` qui les tranchent (`meta.cancelsRowId`). */
-export function exposurePriorFails(steps: CascadeStep[], hero: Combatant, kind: ExposureKind): number {
-  const cancelled = new Set<string>();
-  for (const s of steps) {
-    if (s.kind !== 'exposition-delestage' || s.chosen !== 'jeter') continue;
-    const id = s.meta?.cancelsRowId;
-    if (typeof id === 'string') cancelled.add(id);
-  }
-  let n = 0;
-  for (const s of steps) {
-    if (!(EXPOSURE_BAND_KINDS as readonly string[]).includes(s.kind) || !s.participants) continue;
-    if (((s.meta?.kind as ExposureKind) ?? 'froid') !== kind) continue;
-    for (const row of s.participants) {
-      if (row.id !== hero.id || cancelled.has(nightRowId(s, row))) continue;
-      if (genuineExposureFail(hero, kind, row.result)) n++;
-    }
-  }
-  return n;
-}
-
 /**
- * VAGUE SUIVANTE d'Exposition (LDB 18 l.326-334) — matérialisée seulement quand la précédente est
- * TRANCHÉE (délestages compris) : les rangées sont celles de la vague courante (même ligne de jet, les
- * campeurs ne changent pas), remises à zéro et RE-DOTÉES de leur escalade (`meta.priorFails`) lue sur
- * les étapes déjà jouées. `[]` quand la dernière vague vient d'être jouée. SOURCE UNIQUE des TROIS
- * producteurs d'Exposition (nuit de repos, effet de scène `exposureNight`, entretien de mer).
- *
- * La vague est une bande NEUVE, donc RE-MINTÉE (`bandStep`, #1262 murage) : ni le jeu de la vague
- * précédente (`committed`/`result`/`outcome`) ni sa possession ne se recopient — les deux se
- * re-dérivent de ses rangées.
+ * VAGUE SUIVANTE d'Exposition, matérialisée quand la précédente est tranchée (délestages compris) : les rangées
+ * de la vague courante, remises à zéro. `[]` quand la dernière vague vient d'être jouée. La bande est re-mintée
+ * (`bandStep`, #1262). LDB 18 l.328
  */
-export function nextExposureWave(get: Get, band: CascadeStep, steps: CascadeStep[]): BuiltCascadeStep[] {
+export function nextExposureWave(band: CascadeStep): BuiltCascadeStep[] {
   const wave = Number(band.meta?.wave ?? 0) + 1;
   if (wave >= Number(band.meta?.waves ?? 1)) return [];
-  const kind = (band.meta?.kind as ExposureKind) ?? 'froid';
-  const rows = (band.participants ?? []).map((row) => {
-    const hero = porteurParId(get(), row.id);
-    const meta = { ...row.meta, priorFails: hero ? exposurePriorFails(steps, hero, kind) : 0 };
-    return { ...row, result: null, outcome: undefined, rerolled: undefined, forcee: undefined, immune: undefined, fixed: undefined, meta };
-  });
+  const rows = (band.participants ?? []).map((row) => (
+    { ...row, result: null, outcome: undefined, rerolled: undefined, forcee: undefined, immune: undefined, fixed: undefined }
+  ));
   const suivante = bandStep({
     ...bandSpecOf(band),
     id: `${String(band.id).split('#w')[0]}#w${wave}`,
@@ -267,23 +241,43 @@ export function nextExposureWave(get: Get, band: CascadeStep, steps: CascadeStep
   return suivante ? [suivante] : [];
 }
 
-/** Bande d'Exposition d'une PREMIÈRE vague, à partir des étapes MONO d'un producteur : chaque rangée
- *  entre à escalade NULLE (aucun Test d'Exposition n'a encore été subi dans cette séquence) et la bande
- *  porte le nombre TOTAL de vagues, que `nextExposureWave` déroule. `[]` sans campeur ni vague.
- *
- *  La bande sort RE-MINTÉE avec son `meta` de vague (#1262 murage). Une étape que la fabrique n'a PAS
- *  bandée n'est pas un jet d'Exposition jouable (ni cible, ni porteur, ni `kind` de nuit) : elle est
- *  REFUSÉE, comme toute déclaration qu'un mint ne peut pas monter — jamais glissée telle quelle dans
- *  une vague dont l'applier de bande ne saurait rien faire. */
-export function exposureWaveBand(monoSteps: readonly BuiltCascadeStep[], kind: ExposureKind, waves: number): BuiltCascadeStep[] {
-  if (!monoSteps.length || waves <= 0) return [];
-  const seeded = monoSteps.map((s) => ({ ...s, meta: { ...s.meta, kind, priorFails: 0 } }));
-  return nightBands(seeded).flatMap((b) => {
+/**
+ * FABRIQUE UNIQUE du Test d'Exposition, toutes routes : la première vague de la bande `route` des `heros`, au volet
+ * et à la Difficulté donnés, `vagues` vagues que `nextExposureWave` déroule. Un héros sous protection magique ne
+ * jette pas : sa ligne de journal sort dans `journal`. La bande est re-mintée avec son `meta` de vague (#1262).
+ * LDB 18 l.326-334 ; LDB 65 l.44 ; MDG 13 l.185
+ */
+export function exposureWaveBand(
+  heros: readonly Combatant[],
+  { route, volet, difficulte, vagues, stake, pont }: {
+    route: (typeof EXPOSURE_BAND_KINDS)[number]; volet: ExposureKind; difficulte: Difficulty; vagues: number; stake: StakeRef; pont?: string;
+  },
+  cat: Catalogue,
+): { bande: BuiltCascadeStep[]; journal: EntreeDuJournal[] } {
+  const journal: EntreeDuJournal[] = [];
+  const steps: BuiltCascadeStep[] = [];
+  for (const h of heros) {
+    if (isWeatherWarded(h)) {
+      journal.push(ligneDeTexte(t('eff.meteoConjuree', { name: nomDe(h), what: t(volet === 'froid' ? 'eff.protectionDuFroid' : 'rf.heat') })));
+      continue;
+    }
+    const st = monoStep({
+      id: `${route}-${h.id}`, kind: route, actor: h, icon: 'repos/froid',
+      label: stepPrecision(t('step.exposition'), t(volet === 'froid' ? 'step.froid' : 'step.chaleur')),
+      difficulty: difficulte, stake,
+      ligne: { test: { skill: { id: 'resistance' } }, surLaCible: exposureCoatMods(h, volet, cat), pont },
+      meta: { kind: volet },
+    }, cat);
+    if (st) steps.push(st);
+  }
+  if (!steps.length || vagues <= 0) return { bande: [], journal };
+  const bande = nightBands(steps).flatMap((b) => {
     if (!b.participants?.length) {
       refusePorte(`Exposition « ${b.id} » (${b.kind}) : étape non bandable — ni rangée, ni vague à dérouler. Étape écartée.`);
       return [];
     }
-    const band = bandStep({ ...bandSpecOf(b), meta: { ...b.meta, kind, wave: 0, waves } }, b.participants);
+    const band = bandStep({ ...bandSpecOf(b), meta: { ...b.meta, kind: volet, wave: 0, waves: vagues } }, b.participants);
     return band ? [band] : [];
   });
+  return { bande, journal };
 }

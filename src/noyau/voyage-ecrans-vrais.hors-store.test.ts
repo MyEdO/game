@@ -16,7 +16,7 @@ import { setDesFixes, resetDesFixes } from '../engine/fixedDie';
 import { resetCadence } from '../engine/cadence';
 import { currentSeason } from '../engine/travelStages';
 import { t } from '../i18n';
-import { activeExposureSeverity, modificateursDeVisibiliteDuTir } from './combatFlow';
+import { expositionDeLaNuit, modificateursDeVisibiliteDuTir } from './combatFlow';
 import { activeDayWeather, meteoDuLieu } from './meteoDuLieu';
 import { visibilityDRPenalty } from '../engine/seaWeather';
 import { tableSpec, tableStepDef } from './cascade';
@@ -140,7 +140,7 @@ describe('#2533 (1) — halte de voyage : le lieu de la ROUTE, la météo du JOU
     poseMeteo('pluie-diluvienne');
     draineCascade(get);
     expect(get().pendingRest?.travelHalt).toBe(true);
-    expect(activeExposureSeverity(get)).toBe('extreme');
+    expect(expositionDeLaNuit(get).severite).toBe('extreme');
     expect(etapesDeLaNuit(), 'abri de fortune sous l’averse du jour').toContain('abri-de-fortune');
   });
 
@@ -151,7 +151,7 @@ describe('#2533 (1) — halte de voyage : le lieu de la ROUTE, la météo du JOU
     get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
     poseMeteo('beau');
     draineCascade(get);
-    expect(activeExposureSeverity(get)).toBe('clement');
+    expect(expositionDeLaNuit(get).severite).toBe('clement');
     expect(etapesDeLaNuit()).not.toContain('abri-de-fortune');
   });
 
@@ -161,7 +161,7 @@ describe('#2533 (1) — halte de voyage : le lieu de la ROUTE, la météo du JOU
     expect(regle('voyage-etapes', get().catalogue)).toBe(false);
     expect(get().pendingRest?.travelHalt).toBe(true);
     expect(get().travelPlan?.log?.[0]?.weather).toBeUndefined();
-    expect(activeExposureSeverity(get)).toBe('extreme');
+    expect(expositionDeLaNuit(get).severite).toBe('extreme');
   });
 });
 
@@ -188,7 +188,7 @@ describe('#2533 — interruption puis reprise à budget nul : le jour interrompu
     expect(log, 'la reprise a clos le jour interrompu au log').toHaveLength(1);
     expect(log[0].weather?.id).toBe('pluie-diluvienne');
     expect(log[0].hours).toBeCloseTo(6, 1);
-    expect(activeExposureSeverity(get), 'la nuit passe sous l’averse du jour, pas sous le ciel clair du départ').toBe('extreme');
+    expect(expositionDeLaNuit(get).severite, 'la nuit passe sous l’averse du jour, pas sous le ciel clair du départ').toBe('extreme');
   });
 });
 
@@ -329,7 +329,7 @@ describe('#2533 — Plein air réussi dispense la nuit de son Exposition (EDOC 0
     const jour = journeeSousLAverse(1);
     expect(jour).not.toContain('etapeExposition');
     expect(get().travelPlan!.log![0].pleinAir).toBe(true);
-    expect(activeExposureSeverity(get)).toBe('clement');
+    expect(expositionDeLaNuit(get).severite).toBe('clement');
     expect(reposEnVue(get())!.temps, 'le repos en vue dit le Plein air qui dispense la nuit').toEqual({ severite: 'clement', pleinAir: true, abrite: false });
     const nuit = etapesDeLaNuit();
     expect(nuit).not.toContain('abri-de-fortune');
@@ -340,7 +340,7 @@ describe('#2533 — Plein air réussi dispense la nuit de son Exposition (EDOC 0
     const jour = journeeSousLAverse(100);
     expect(jour).toContain('etapeExposition');
     expect(get().travelPlan!.log![0].pleinAir).toBeUndefined();
-    expect(activeExposureSeverity(get)).toBe('extreme');
+    expect(expositionDeLaNuit(get).severite).toBe('extreme');
     expect(reposEnVue(get())!.temps, 'le repos en vue dit le temps de chien').toEqual({ severite: 'extreme', pleinAir: false, abrite: false });
     expect(etapesDeLaNuit()).toContain('abri-de-fortune');
   });

@@ -1,11 +1,10 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { applyExposureFailure, exposureCoatMods, exposureNight, exposureTarget, exposureTestCount, sealskinDR } from './exposure';
+import { applyExposureFailure, exposureCoatMods, exposureTestCount, sealskinDR } from './exposure';
 import { catalogueDExposition, LIVRE_D_EXPOSITION } from './expositionDeTest.testkit';
 import { makeRNG } from './dice';
 import type { Combatant } from './types';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
-import { texteDe } from './journal.testkit';
 import { faitsDe } from './faits';
 
 const cat = catalogueDExposition();
@@ -62,19 +61,6 @@ describe('sealskin — +1 DR aux Tests de Résistance contre le froid (MDG 14 l.
   it('sealskinDR = 0 sans capacité, la peau de phoque n’intervient qu’au froid', () => {
     expect(sealskinDR(dummy({}))).toBe(0);
   });
-
-  it('un échec de froid DE JUSTESSE (DR remonté à ≥ +1) est TENU par la peau de phoque', () => {
-    // Item peau de phoque PORTÉE (capacité `sealskin` gatée sur le port) — un héros à E très basse
-    // rate, mais le +1 DR sauve l'échec limite : moins d'échecs qu'à mains nues.
-    const skin: Combatant = dummy({
-      items: [{ uid: 'p1', trappingId: 'peau-de-phoque', name: 'Peau de phoque', kind: 'misc', qualities: [], equipped: true } as never],
-    });
-    const r = exposureNight(skin, 4, 20, makeRNG(7), { kind: 'froid' }, cat);
-    // Au moins un « échec de justesse tenu » OU strictement moins d'échecs — le +1 DR agit.
-    const held = r.log.some((l) => /peau de phoque retient/.test(texteDe(l)));
-    const bare = exposureNight(dummy({}), 4, 20, makeRNG(7), { kind: 'froid' }, cat);
-    expect(held || r.failures <= bare.failures).toBe(true);
-  });
 });
 
 describe('valeurs maison de l’Exposition, lues au catalogue reçu (LDB 18 l.328 ; LDB 65 l.44)', () => {
@@ -85,9 +71,9 @@ describe('valeurs maison de l’Exposition, lues au catalogue reçu (LDB 18 l.32
     parametre('exposition-sans-manteau', 25), parametre('exposition-tests-nuit-difficile', 3), parametre('exposition-tests-nuit-extreme', 7),
   ] });
 
-  it('sans Manteau, la pénalité du catalogue abaisse la cible et se lit sur la ligne de jet', () => {
-    expect(exposureTarget(dummy({}), 40, sous)).toBe(15);
-    expect(exposureCoatMods(dummy({}), sous).mods?.map((m) => m.value)).toEqual([-25]);
+  it('sans Manteau, la pénalité du catalogue est la ligne du Test de froid, aucune au Test de chaleur', () => {
+    expect(exposureCoatMods(dummy({}), 'froid', sous).map((m) => m.value)).toEqual([-25]);
+    expect(exposureCoatMods(dummy({}), 'chaleur', sous)).toEqual([]);
   });
 
   it('le nombre de Tests d’une nuit suit les paramètres du catalogue ; un abri ramène l’extrême au difficile', () => {

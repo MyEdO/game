@@ -76,10 +76,12 @@ import {
 import { crewRoleValue } from '../engine/crewMorale';
 import { savoirOceansBonus } from '../engine/seaNavigation';
 import type { SignalDuPort } from '../data/schemas/defs/naval-ports';
-import { buildBand, displayStep, testeurDOffice } from './rollSeam';
+import { buildBand, displayStep, stepPrecision, testeurDOffice } from './rollSeam';
 import { rollLine } from './ligneDeJet';
 import { ligneDeTexte } from '../engine/journal';
 import { t } from '../i18n';
+import { hasCoat } from '../engine/exposure';
+import { applyOps } from '../engine/ops';
 import { checkBattleOver } from './combatFlow';
 import { seaBoardEventById } from '../engine/seaVoyage';
 import { tonDuFait, type RecapEvent } from './recapLine';
@@ -101,7 +103,7 @@ import { applierQuiOuvre, avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
 import type { GenreDeCascade } from './tablesPosees';
-import { aucunDe, desEnSuite } from '../engine/dice.testkit';
+import { aucunDe, desDuTest, desEnSuite } from '../engine/dice.testkit';
 import { ligneDe } from '../engine/modLine.testkit';
 import { RULE_REF } from '../engine/ruleRefs';
 import { refDeRegle } from '../engine/reglesChiffrees';
@@ -288,6 +290,12 @@ it('le départ, son annonce et les crans du lendemain lisent le catalogue du voy
     }
   }
 });
+
+/** Le héros `h` sous protection magique de la météo (op `weatherWard`) : aucun Test d'Exposition. */
+function abriteDesIntemperies(h: Combatant): Combatant {
+  applyOps(h, [{ op: 'weatherWard' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Peau de loup d’hiver' });
+  return h;
+}
 
 /** Fait avancer LA cascade active d'UNE étape — pilote PARTAGÉ `cascade.testkit › avanceEtapeCascade`. */
 function stepCascade(): void {
@@ -4008,8 +4016,7 @@ describe('Survitesse — « Ça va lâcher, capitaine ! » (#443, MDG 13 l.121-1
 /**
  * #1104(b) — EXPOSITION du jour de mer (MDG 13 l.203-225) : chaque Test de la Période de travail est
  * une ÉTAPE influençable (héros × Tests de la bande), toutes dans UNE cascade du jour — plus de
- * résolution synchrone dont le journal était la seule surface. Même applier d'escalade que la nuit
- * (`kind: 'exposition-nocturne'`, restFlow) : le cumul des échecs d'un héros reste RAW.
+ * résolution synchrone dont le journal était la seule surface. Même applier que la nuit (`EXPOSURE_BAND_KINDS`). LDB 18 l.330
  */
 describe('Exposition en mer — une étape influençable par Test, une cascade par jour (#1104b)', () => {
   beforeEach(freshState);
@@ -4066,7 +4073,7 @@ describe('Exposition en mer — une étape influençable par Test, une cascade p
         kind: 'merExposition', meta: { kind: 'chaleur', waves: second ? 2 : 4 },
         stake: { key: { dataset: 'voyage', kind: 'voyage-exposition' } },
       });
-      expect(bande.label).toContain(second ? 'Chaleur témoin' : 'Chaude');
+      expect(bande.label, 'l’étape nomme son volet').toBe(stepPrecision(t('step.exposition'), t('step.chaleur')));
       expect(bande.participants).toHaveLength(1);
       const rangee = bande.participants![0];
       expect(rangee).toMatchObject({
@@ -4096,6 +4103,42 @@ describe('Exposition en mer — une étape influençable par Test, une cascade p
     let guard = 0;
     while (get().pendingCascade?.purpose === 'seaExposure' && guard++ < 40) stepCascade();
     expect(get().pendingRest).toBeTruthy(); // la journée reprend jusqu'à la halte
+  });
+
+  /** Un jour glacial dont la vague `n` d'Exposition prend l'issue `vague(n)` pour tous ; rend les bandes traversées. */
+  function jourGlacial(vague: (n: number) => boolean): CascadeStep[] {
+    set({ net: mjAuSiege1(get().net), pendingRest: null });
+    glacialDay();
+    continueSeaDayAfterCascade(get, set);
+    const bandes: CascadeStep[] = [];
+    for (let garde = 0; get().pendingCascade?.purpose === 'seaExposure' && garde < 20; garde++) {
+      const p = get().pendingCascade!;
+      const cur = p.participants[p.cursor];
+      bandes.push(cur);
+      const ok = vague(Number(cur.meta?.wave ?? 0));
+      const rows = cur.participants!.map((r) => ({ ...r, result: { roll: ok ? 1 : 100, target: r.target, sl: drFixe(ok ? 3 : -5), success: verdictFixe(ok) } }));
+      set({ pendingCascade: { ...p, participants: p.participants.map((x, i) => (i === p.cursor ? { ...x, participants: rows } : x)) } });
+      get().jetValider('cascade');
+    }
+    return bandes;
+  }
+
+  it('deux jours glaciaux, un échec chaque jour : le second est de rang 2 (LDB 18 l.334)', () => {
+    const id = get().party[0].id;
+    const froid = () => (get().party.find((h) => h.id === id)!.activeEffects ?? []).filter((e) => e.effectId === 'exposition-froid').length;
+    jourGlacial((n) => n > 0);
+    expect(froid(), 'premier échec : −10 CT/Ag/Dex').toBe(3);
+    jourGlacial((n) => n > 0);
+    expect(froid(), 'second échec : −10 aux autres Caractéristiques').toBe(3 + 7);
+  });
+
+  it('sans manteau, la rangée porte la ligne « Sans manteau » ; avec, aucune (LDB 65 l.44)', () => {
+    const [bande] = jourGlacial(() => true);
+    expect(bande.participants!.filter((r) => !hasCoat(get().party.find((h) => h.id === r.id)!)).length, 'un porteur sans manteau au moins').toBeGreaterThan(0);
+    for (const r of bande.participants!) {
+      const lignes = (r.mods ?? []).filter((m) => m.label === t('exp.noCoatMod'));
+      expect(lignes, r.id).toHaveLength(hasCoat(get().party.find((h) => h.id === r.id)!) ? 0 : 1);
+    }
   });
 
   it('SANS siège MJ : la vague s’ouvre quand même (M — les porteurs sont tenus), et la journée va jusqu’à la halte', () => {
@@ -5643,9 +5686,9 @@ describe('l’événement de bord tombe le jour où son compteur arrive à zéro
   });
 
   it.each(Array.from({ length: 10 }, (_, k) => k + 1))('traversée commandée, compteur posé à %i au départ : l’événement tombe ce jour-là, aucun avant', (compteur) => {
-    set({ gameTime: 160 * 1440 + 8 * 60, lastUpkeepDay: 160 } as never); // été : le froid ne coupe pas la traversée avant N = 10
-    // Le groupe tient dix jours sans vivres : LDB 18 l.15, l.342.
-    set({ party: get().party.map((h) => blessuresSurLeProfil({ ...h, wounds: blessuresDeBase(40) })) });
+    set({ gameTime: 160 * 1440 + 8 * 60, lastUpkeepDay: 160 } as never);
+    // Le groupe tient dix jours sans vivres ni intempéries : LDB 18 l.15, l.342.
+    set({ party: get().party.map((h) => abriteDesIntemperies(blessuresSurLeProfil({ ...h, wounds: blessuresDeBase(40) }))) });
     appareiller(1, compteur, 'commande');
     traverser(compteur);
     expect(joursDEvenement()).toEqual([compteur]);
@@ -5902,11 +5945,17 @@ describe('#5168 — la chronique du trajet en mer porte chaque journée, celle d
   beforeEach(freshState);
 
   it('jour par jour : une journée par jour de mer, la dernière au récit de l’arrivée, jusqu’au port', () => {
-    // Départ la veille de l'hiver du calendrier de fixture, l'entretien et le Moral à jour à cette date : la traversée
-    // tire sa mer d'hiver dès le lendemain et accoste.
+    // Départ la veille de l'hiver du calendrier de fixture, l'entretien et le Moral à jour à cette date. Le climat
+    // imposé au navire (MDG 15 l.189) tient la mer et la cale pleine nourrit le bord : ni Exposition, ni tempête, ni
+    // faim qui retienne la traversée.
     const { debut } = CALENDRIER_DE_FIXTURE.hiver;
     const t = fromDate({ year: EPOCH_YEAR, mois: debut.month, day: debut.day, hour: 8, minute: 0 }, get().catalogue) - MINUTES_PER_DAY;
-    set({ gameTime: t, lastUpkeepDay: dayIndex(t), vessel: { ...get().vessel!, manann: { score: 1000, applied: [] }, daysToEvent: 99, morale: { ...get().vessel!.morale, lastMoraleWeek: semainesCompletes(dayIndex(t), get().catalogue) } } });
+    const merTenue: MeteoImposee = { precipitations: { id: 'aucune' }, temperature: { id: 'mediane' }, visibilite: { id: 'degage' }, vent: { id: 'vent-modere' } };
+    set({ gameTime: t, lastUpkeepDay: dayIndex(t), vessel: {
+      ...get().vessel!, manann: { score: 1000, applied: [] }, daysToEvent: 99, morale: { ...get().vessel!.morale, lastMoraleWeek: semainesCompletes(dayIndex(t), get().catalogue) },
+      meteosImposees: [{ label: 'Mer tenue de fixture', jusqua: t + 400 * MINUTES_PER_DAY, meteo: merTenue }],
+      waterLitres: 100_000, provisions: lotsDeCale({ 'ration-nourriture-preservee': 10_000 }, t),
+    } });
     const journees: TravelRecapDay[] = [];
     banc.subscribe((s, p) => {
       const avant = p.travelPlan?.log ?? [];

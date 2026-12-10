@@ -135,7 +135,7 @@ import { traumaAvecConvalescence, avecSequelles, dechirureFractureFicheId, perma
 import { MINUTES_PER_DAY, ancreDePhase, dayIndex, minutesUntilNext, scheduleAt, semainesCompletes } from '../engine/clock';
 import { TIME_COST } from '../engine/timeCost';
 import { feedFromMeal, applyFaimTest, applySoifTest, embarquerDesVivres, rationsDeCale, rationsDuVivre, retirerDuVivre } from '../engine/provisions';
-import { isWeatherWarded, exposureTarget, exposureCoatMods, type ExposureKind } from '../engine/exposure';
+import { type ExposureKind } from '../engine/exposure';
 import { avecLeMontant, toBrass, fromBrass } from '../engine/money';
 import {
   metaDuPrix,
@@ -205,7 +205,6 @@ import {
   openBand,
   openChoice,
   openSequence,
-  pousseSi,
   pushDie,
   tableStep,
 } from './rollSeam';
@@ -919,9 +918,6 @@ function appliquerLesOpsReprises(get: Get, set: SetFn, cible: Combatant, ops: Ga
   set(touchActors(get()));
   return { applique: journal };
 }
-
-/** Le Test d'Exposition (Résistance). LDB 18 l.327-334 */
-const SUJET_RESISTANCE = { skill: { id: 'resistance' }, characteristic: 'endurance' } as const;
 
 /** IDENTITÉ de la grappe de dés d'une étape : celle qu'elle DÉCLARE, sinon la SIENNE (elle l'ouvre). */
 const groupeDe = (s: CascadeStep): string => (typeof s.meta?.opsDeGroupe === 'string' ? s.meta.opsDeGroupe : s.id);
@@ -2707,37 +2703,15 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: () => ({ type: 'exposureNight', kind: 'froid', count: 2, target: 'groupe' }),
     refusDOuverture: (e, s) => refusSansCible(effectTargets(s, e.target ?? 'groupe', e.heroId)),
     apply: (e, env) => {
-      // Exposition (LDB 18 l.326-334) posée par l'auteur (nuit glaciale, désert, tempête) : `count` Tests
-      // de Résistance PAR HÉROS, chacun une ÉTAPE de cascade INFLUENÇABLE (Chance/Résilience) — jamais de
-      // jet silencieux (calque `waterExposure` / la nuit de repos). L'escalade froid/chaleur (`meta.kind`)
-      // + la peau de phoque vivent dans l'applier partagé `exposition-nocturne`. La protection magique (`weatherWard`)
-      // court-circuite comme dans le moteur eager `exposureNight`.
-      const heroes = env.targets(e.target ?? 'groupe', e.heroId);
-      const count = Math.max(1, e.count ?? 2);
+      // LDB 18 l.326-334
       const kind: ExposureKind = e.kind ?? 'froid';
       const cat = env.get().catalogue;
-      const steps: BuiltCascadeStep[] = [];
-      const lines: EntreeDuJournal[] = [];
-      for (const c of heroes) {
-        if (isWeatherWarded(c)) { lines.push(ligneDeTexte(t('eff.meteoConjuree', { name: nomDe(c), what: t(kind === 'froid' ? 'eff.protectionDuFroid' : 'eff.protectionDeLaChaleur') }))); continue; }
-        const resVal = testValue(c, SUJET_RESISTANCE, undefined, cat);
-        const target = kind === 'froid' ? exposureTarget(c, resVal) : Math.max(0, resVal);
-        // Ligne montée ICI : au FROID la cible vient d'`exposureTarget` (le manteau manquant y est fondu,
-        // et ressort en chip nommée) — une autre arithmétique que celle du monteur, à ne pas refaire.
-        const st = monoStep({
-          id: `expo-${c.id}`, kind: 'exposition-nocturne', actor: c, icon: 'repos/froid',
-          rollLabel: 'Résistance', label: stepPrecision(t('step.exposition'), t(kind === 'froid' ? 'step.froid' : 'step.chaleur')),
-          difficulty: 'intermediaire',
-          montee: { base: resVal, ...(kind === 'froid' ? exposureCoatMods(c) : {}), target }, teste: { skill: structuredClone(SUJET_RESISTANCE.skill) }, // #2097
-          meta: { kind }, stake: stakeRef('nuit', 'exposition-nocturne', undefined, cat),
-        }, cat);
-        pousseSi(steps, st);
-      }
-      if (lines.length) { env.set(touchActors(env.get())); lines.forEach((l) => env.get().ecrireAuJournal(l)); }
-      // BANDE d'Exposition (#1117 L3) : une fenêtre par VAGUE, les héros exposés en rangées — les
-      // vagues suivantes se déroulent APRÈS les délestages de la précédente (`nextExposureWave`).
-      const band = exposureWaveBand(steps, kind, count);
-      if (band.length) openSequence(env.get, env.set, { title: t(kind === 'froid' ? 'eff.expoFroidTitre' : 'eff.expoChaleurTitre'), icon: 'repos/froid', purpose: 'test', steps: band });
+      const { bande, journal } = exposureWaveBand(env.targets(e.target ?? 'groupe', e.heroId), {
+        route: 'exposition-nocturne', volet: kind, difficulte: 'intermediaire', vagues: Math.max(1, e.count ?? 2),
+        stake: stakeRef('nuit', 'exposition-nocturne', undefined, cat),
+      }, cat);
+      if (journal.length) { env.set(touchActors(env.get())); journal.forEach((l) => env.get().ecrireAuJournal(l)); }
+      if (bande.length) openSequence(env.get, env.set, { title: t(kind === 'froid' ? 'eff.expoFroidTitre' : 'eff.expoChaleurTitre'), icon: 'repos/froid', purpose: 'test', steps: bande });
     },
   },
   inflictTrauma: {

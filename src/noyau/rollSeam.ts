@@ -1310,10 +1310,7 @@ interface MonoBase {
  *    Blessures), donc sur une AUTRE cible. Ce que `bandStep` admet déjà pour ses rangées.
  *
  * CE QUE `montee` NE GARANTIT PAS — dit sans fard : `LigneMontee` est un type STRUCTUREL NU (aucune
- * marque, aucun lint). Rien n'oblige la ligne à sortir du monteur canonique, et le lot qui a ouvert ce
- * régime en donne lui-même le contre-exemple (`combatEffects.ts` monte sa cible d'Exposition en
- * arithmétique locale, `exposureTarget` ; seul `seaVoyageFlow` y passe `rollStep(…)` tel quel). C'est
- * donc une PORTE DE FORGE, tenue non par le type mais par le CLIQUET : un `montee: { … }` littéral est
+ * marque, aucun lint). Rien n'oblige la ligne à sortir du monteur canonique. C'est donc une PORTE DE FORGE, tenue non par le type mais par le CLIQUET : un `montee: { … }` littéral est
  * COMPTÉ comme montage à la main (`roll-seam-exclusivity-guard`, cliquet 2), un `montee: rollStep(…)`
  * ne l'est pas. Brander `LigneMontee` reste une option OUVERTE (elle forcerait d'abord les cibles
  * fabriquées hors monteur à s'exprimer en `rollStep`) — instruite hors de ce lot, #1262.

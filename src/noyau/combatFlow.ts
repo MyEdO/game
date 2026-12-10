@@ -54,6 +54,7 @@ import {
   type Main,
   type DiseaseExposure,
   type ItemInstance,
+  DIFFICULTE_PAR_DEFAUT,
 } from '../engine/types';
 import { brasDeLaMain } from '../engine/localisations';
 import { battleRng } from './battleRng';
@@ -697,9 +698,9 @@ import { sceneIsDark } from './monde/sceneRules';
 import { jourDeVoyageActif, meteoDuLieu } from './meteoDuLieu';
 import {
   weatherCondition, weatherRangedMod, weatherRangedUseless, weatherPowderUseless,
-  weatherLightningNervous, weatherRef, severiteDExposition, weatherAttackLine,
+  weatherLightningNervous, weatherRef, severiteDExposition, weatherAttackLine, temperatureDef,
 } from '../engine/travelStages';
-import type { ExposureSeverity } from '../engine/exposure';
+import { exposureShelterFromTent, exposureTestCount, type ExposureKind, type ExposureSeverity } from '../engine/exposure';
 import { groupeAPoudre, isThrownWeapon, maniementRetenu, weaponGroup } from '../engine/weaponGroup';
 import { moveReachFor, flyReachable, fleeReachable, pushAway, pullToward, pathTo, sensDepuis, tileKey, tileFromKey, Pt } from './monde/path';
 import { casesDansLaPortee, chebyshev, porteeEnCases } from '../engine/grid';
@@ -1221,12 +1222,22 @@ export function nuitDispenseeParPleinAir(get: Get<JeuAvecCatalogue>): boolean {
   return jourDeVoyageActif(get().travelPlan)?.pleinAir === true;
 }
 
-/** Sévérité d'Exposition du lieu où le groupe passe la nuit : celle du temps du lieu (`meteoDuLieu`). SOURCE unique
- *  de l'Exposition de nuit (`buildNightCascade`). #2533 c.6071899887 */
-export function activeExposureSeverity(get: Get<JeuAvecCatalogue>): ExposureSeverity {
-  if (nuitDispenseeParPleinAir(get)) return 'clement';
+/** L'Exposition de la nuit du groupe : sévérité, volet et Difficulté de la température du temps du lieu
+ *  (`meteoDuLieu`), la Tente qui l'abrite et le nombre de Tests qu'elle laisse. #2533 c.6071899887 ; LDB 18 l.328 */
+export function expositionDeLaNuit(get: Get<JeuAvecCatalogue>): {
+  severite: ExposureSeverity; tente: boolean; tests: number; temperature?: { volet: ExposureKind; difficulte: Difficulty };
+} {
+  const catalogue = catalogueDu(get());
+  const tente = exposureShelterFromTent(get().party, catalogue);
   const { temps } = meteoDuLieu(get());
-  return temps ? severiteDExposition(temps, get().catalogue) : 'clement';
+  const severite = temps && !nuitDispenseeParPleinAir(get) ? severiteDExposition(temps, catalogue) : 'clement';
+  if (!temps || severite === 'clement') return { severite, tente, tests: 0 };
+  const id = garanti(weatherCondition(temps, catalogue).temperature, temps, 'température du temps').id;
+  const def = temperatureDef(id, catalogue);
+  return {
+    severite, tente, tests: exposureTestCount(severite, tente, catalogue),
+    temperature: { volet: garanti(def.exposure, id, 'volet d’Exposition'), difficulte: def.difficulty ?? DIFFICULTE_PAR_DEFAUT },
+  };
 }
 
 /** Estampille le temps du lieu (`meteoDuLieu`) sur CHAQUE combattant à l'ouverture du combat — SOURCE de

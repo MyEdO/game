@@ -138,7 +138,7 @@ import {
   lighthouseSpotDifficulty, lighthouseOrientationDR, pursuitDistanceGain,
   pursuitLowMPenalty, voileSansProfil, forcePaceDifficulty, exhaustionDifficulty, reparationMaritime, overspeedRow, overspeedDamage,
 } from '../engine/seaNavigation';
-import { expireOnRespite, exposureTarget, exposureCoatMods, exposureFirstFailChars, isWeatherWarded } from '../engine/exposure';
+import { expireOnRespite, exposureFirstFailChars } from '../engine/exposure';
 import { pursuitOutcome } from '../engine/pursuit';
 import { addCondition, poserEtatAAuteur, removeCondition } from '../engine/conditions';
 import { effectiveChar, blessuresPosees } from '../engine/characteristics';
@@ -258,7 +258,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { t, t as tr } from '../i18n';
  // `tr` : alias pour les portées où `t` est un identifiant local (résultat de jet)
 
-import { stepPrecision, idDansLaSequence, dieStep, participantsDuJet } from './rollSeam';
+import { idDansLaSequence, dieStep, participantsDuJet } from './rollSeam';
 import { coqueParId, equipageApte, inBattleId, porteurParId } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import { garanti } from '../lib/garanti';
@@ -431,9 +431,6 @@ export function vesselManann(vessel: CampaignVessel | null, cat: Catalogue): Man
 
 /** Facteur de Moral de disette (MDG 14 l.171). */
 const FOOD_SHORTAGE_FACTOR = 'nourriture-insuffisante';
-
-/** Le Test d'Exposition de la route de mer (Résistance). MDG 13 l.203-225 */
-const SUJET_RESISTANCE = { skill: { id: 'resistance' }, characteristic: 'endurance' } as const;
 
 /**
  * VIVRES de l'équipage PNJ sur `days` jour(s) depuis l'heure de jeu : l'effectif nominal (`shipboardSouls().crew`)
@@ -1993,48 +1990,12 @@ function jouerLaTemperatureDuJour(get: Get, set: Set): void {
   const tdef = temperatureDef(sea.weather.temperature, catalogue);
   const expCount = seaExposureTestsPerDay(sea.weather.temperature, catalogue);
   if (tdef.exposure && expCount > 0) {
-    const expDiff = tdef.difficulty ?? DIFFICULTE_PAR_DEFAUT;
-    const pont = activeSeaPrecipitation(get); // MDG 13 l.185
-    const steps: BuiltCascadeStep[] = [];
-    for (const h of get().party) {
-      if (h.dead) continue;
-      if (isWeatherWarded(h)) { // protection magique : aucun Test à jouer
-        tell(get, set, [ligneDeTexte(t('sv.wardedExposure', { name: nomDe(h), what: tdef.exposure === 'froid' ? t('sv.wardCold') : t('sv.wardHeat') }))]);
-        continue;
-      }
-      const resVal = testValue(h, SUJET_RESISTANCE, undefined, catalogue);
-      // FROID : l'absence de manteau est DÉJÀ fondue dans la valeur jetée (`exposureTarget`) — elle se
-      // déclare donc en `dansLaValeur` pour redevenir la chip NOMMÉE que `exposureCoatMods` produit.
-      // PLANCHER : `exposureTarget` borne la valeur à 0 ; quand ce plancher MORD, la valeur ne vient
-      // plus de `testValue` : elle se DÉCLARE alors comme valeur d'une autre formule.
-      const froid = tdef.exposure === 'froid';
-      const coat = froid ? (exposureCoatMods(h).mods ?? []) : [];
-      const brut = resVal + coat.reduce((s, m) => s + m.value, 0);
-      const valeur = froid ? exposureTarget(h, resVal) : Math.max(0, resVal);
-      // Une VAGUE = une BANDE influençable (MDG 13 l.203-225 : la cadence de la bande donne le nombre
-      // de Tests de la Période de travail) — kind PROPRE à la route de mer (`merExposition`, patron
-      // `testDEquipage`), même applier d'escalade que la nuit (`EXPOSURE_BAND_KINDS`).
-      // La ligne est montée ICI : sa branche PLANCHER ne nomme aucun acteur (valeur d'une autre
-      // formule, rien à décomposer) — la faire remonter par le mint la décomposerait.
-      const st = monoStep({
-        id: `merExposition-${h.id}`, kind: 'merExposition', actor: h, icon: 'repos/froid',
-        label: stepPrecision(t('step.exposition'), dataLabel(tdef.label)), rollLabel: refLabelDuCatalogue('skills', SUJET_RESISTANCE.skill, undefined, catalogue),
-        difficulty: expDiff,
-        teste: { skill: structuredClone(SUJET_RESISTANCE.skill) }, // #2097
-        montee: rollStep(valeur === brut
-          ? {
-            actor: h, test: SUJET_RESISTANCE, valeur,
-            ...(coat.length ? { dansLaValeur: coat } : {}),
-            difficulty: expDiff, pont,
-          }
-          : { valeur, valeurEtrangere: true, difficulty: expDiff, pont }, catalogue),
-        stake: stakeRef('voyage', 'voyage-exposition', { values: { chars: exposureFirstFailChars(tdef.exposure) } }, catalogue),
-        meta: { kind: tdef.exposure },
-      }, catalogue);
-      pousseSi(steps, st);
-    }
-    // 3ᵉ producteur d'Exposition à passer par la fabrique de vagues (#1117 L3).
-    const bande = exposureWaveBand(steps, tdef.exposure, expCount);
+    const { bande, journal } = exposureWaveBand(get().party.filter((h) => !h.dead), {
+      route: 'merExposition', volet: tdef.exposure, difficulte: tdef.difficulty ?? DIFFICULTE_PAR_DEFAUT, vagues: expCount,
+      stake: stakeRef('voyage', 'voyage-exposition', { values: { chars: exposureFirstFailChars(tdef.exposure) } }, catalogue),
+      pont: activeSeaPrecipitation(get), // MDG 13 l.185
+    }, catalogue);
+    if (journal.length) tell(get, set, journal);
     if (bande.length) {
       const resolues = jouerLesBandesDeSanteEnMer(get, set, bande, 'seaExposure', 'Entretien — Exposition');
       if (!resolues) return; // fenêtre ouverte : clôture reprise par `dispatchCascadeDone` → `continueSeaDayAfterExposure`

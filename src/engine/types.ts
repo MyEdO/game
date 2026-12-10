@@ -903,7 +903,7 @@ export interface ActiveEffect {
    *  lu par `prayerBannedOn`). LDB 40 l.64 */
   deityBan?: string;
   /** Immunité à l'EXPOSITION météo (froid/pluie/neige/tempête — Peau de loup d'hiver d'Ulric,
-   *  Protection contre la pluie) : `exposureNight` est sauté tant que l'effet dure. */
+   *  Protection contre la pluie) : aucun Test d'Exposition tant que l'effet dure (`isWeatherWarded`). */
   weatherImmune?: boolean;
   /** Mort suspendue (op `deathWard`, drapeau `mortSuspendue` de `activeFlags`). ISS 14 l.31 */
   mortSuspendue?: true;
