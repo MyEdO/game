@@ -55,6 +55,7 @@ import {
   startCascade,
   runCascadeImmediate,
   rollBatchParticipant,
+  stepOpposedFreeze,
   pushStep,
   tableStepPosee,
   clampStepAmount,
@@ -379,11 +380,12 @@ export function surfaceOf(get: Get<Jeu>, porteurId: string | undefined): boolean
  * résultat suspendrait sa bande (`stepReady` n'attend jamais un témoin, mais l'agrégat le compte).
  *
  * Une rangée qui porte DÉJÀ un résultat (bande restaurée d'une sauvegarde) le garde : pas de second
- * dé, pas de seconde voie de témoin.
+ * dé, pas de seconde voie de témoin. `meta` : celle de la bande qui l'accueille (`BandSpec.meta`), dont le témoin
+ * d'une bande opposée se roule contre le jet figé (`stepOpposedFreeze`).
  */
-export function surfaceRow(get: Get, porteurId: string | undefined, row: BatchParticipant): BatchParticipant {
+export function surfaceRow(get: Get, porteurId: string | undefined, row: BatchParticipant, meta?: CascadeStepMeta): BatchParticipant {
   if (surfaceOf(get, porteurId)) return { ...row, interactive: true, result: row.result ?? null };
-  return { ...row, interactive: false, result: row.result ?? rollBatchParticipant(row, battleRng()) };
+  return { ...row, interactive: false, result: row.result ?? rollBatchParticipant(row, battleRng(), stepOpposedFreeze({ meta })) };
 }
 
 
@@ -1149,6 +1151,8 @@ export interface ChoiceSpec {
   /** CHARGE de l'applier de garde (`gardeDeDeuxJets`) : l'étape doublée et ses deux jets. */
   deuxJets?: PendingDeuxJets;
   meta?: CascadeStepMeta;
+  /** L'étape s'annule sans choix (`annulerLEtapeCourante`), ses étapes de `remplacement` posées derrière elle. */
+  annulable?: CascadeStep['annulable'];
 }
 
 /**
@@ -1189,6 +1193,7 @@ export function choiceStep(spec: ChoiceSpec): BuiltCascadeStep | undefined {
     ...(spec.piegeLame ? { piegeLame: spec.piegeLame } : {}),
     ...(spec.deuxJets ? { deuxJets: spec.deuxJets } : {}),
     ...(spec.meta ? { meta: spec.meta } : {}),
+    ...(spec.annulable ? { annulable: spec.annulable } : {}),
   // eslint-disable-next-line murs/marques -- #1262 : porte `choiceStep` du seam — forger `BuiltCascadeStep` depuis sa spec est son corps de métier.
   } as BuiltCascadeStep;
 }

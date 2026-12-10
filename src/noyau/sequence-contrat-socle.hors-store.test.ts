@@ -840,23 +840,28 @@ describe('#3981 — la clôture d’un jet hôte hors combat rend le slot à son
     expect(get().pendingCascade?.participants[get().pendingCascade!.cursor]?.id, 'prémisse : la sortie a mené à la note').toBe('note');
   });
 
-  /** L'hôte clos hors du curseur : sa branche se joue, l'étape au curseur reste à jouer, l'hôte sort de la séquence. */
+  /** L'hôte appendu hors du curseur n'a pas la main (#6586) : ses verbes sont refusés et l'étape au curseur n'est pas
+   *  appliquée à sa place ; elle jouée, l'hôte prend le curseur et sa branche se joue. */
   const hoteHorsDuCurseur = (auCurseur: BuiltCascadeStep) => {
     startCascade(get, set, { title: 'Avant', purpose: 'test', steps: [auCurseur] });
     runFlow(get, set, { ...testDeForce, reussite: posee('x'), echec: posee('x') });
     expect(get().pendingCascade?.participants.map((s) => s.jet ?? s.id), 'prémisse : l’hôte est appendu derrière le curseur').toEqual([auCurseur.id, 'test']);
     get().jetLancer('test');
     get().jetValider('test');
-    expect(get().flags.x, 'la branche du Test est jouée').toBe(true);
+    expect(get().pendingTest?.roll ?? null, 'le Test hors du curseur ne se lance pas').toBeNull();
+    expect(get().flags.x, 'sa branche attend').toBeUndefined();
     expect(apples, 'l’étape au curseur n’est pas appliquée à la place de l’hôte').toBe(0);
     const slot = get().pendingCascade;
     expect(slot?.title, 'le slot « Avant » est conservé').toBe('Avant');
-    expect(slot?.participants.map((s) => s.id), 'l’hôte clos sort de la séquence').toEqual([auCurseur.id]);
-    expect(slot?.cursor, 'le curseur reste sur son étape').toBe(0);
+    expect([slot?.participants.map((s) => s.id), slot?.cursor], 'la séquence est intacte, le curseur sur son étape').toEqual([[auCurseur.id, slot?.participants[1]?.id], 0]);
+    avanceEtapeCascade(get);
+    expect(get().pendingCascade?.participants[get().pendingCascade!.cursor]?.jet, 'l’hôte prend le curseur').toBe('test');
+    avanceEtapeCascade(get);
+    expect(get().flags.x, 'la branche du Test est jouée').toBe(true);
     expect(get().pendingTest).toBeNull();
   };
-  it('un hôte clos derrière une note au curseur : la note reste à jouer', () => hoteHorsDuCurseur(note()));
-  it('un hôte clos derrière un jet du meneur non lancé : la branche n’est pas perdue', () => hoteHorsDuCurseur(
+  it('un hôte derrière une note au curseur attend la note', () => hoteHorsDuCurseur(note()));
+  it('un hôte derrière un jet du meneur non lancé attend ce jet, et sa branche n’est pas perdue', () => hoteHorsDuCurseur(
     monoStep({ id: 'jet-meneur', kind: KIND_INERTE, actor: get().party[0], label: fixtureText('Jet meneur'), difficulty: 'intermediaire', stake: voyageStakeRef('equipage-progression'), ligne: { valeur: 50 }, teste: TESTE_DE_TEST })!,
   ));
 

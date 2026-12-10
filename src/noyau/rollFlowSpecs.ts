@@ -1107,12 +1107,6 @@ export const FLOWS = paresseux({
   defense: () => makeRollFlow<PendingDefense>({
     key: 'pendingDefense',
     rolled: (p) => !!p.result,
-    // La fenêtre ne se ferme que depuis SON étape, au curseur de la séquence de combat : les étapes qui la précèdent
-    // (Critique, Déviation du coup d'avant) se jouent d'abord (#1765).
-    cloture: (_p, s) => {
-      const seq = s.pendingCascade;
-      return seq?.purpose === 'combat' && seq.participants[seq.cursor]?.jet === 'defense' ? null : 'etapesDues';
-    },
     actor: (s, p) => porteurParId(s, p.defenderId),
     // Résolveur UNIQUE (`caps.forced`) : seul le jet du défenseur se (re)joue (`p.atk` figé).
     caps: {

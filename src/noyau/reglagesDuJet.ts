@@ -341,9 +341,10 @@ export const declarationDuReglage = (flux: unknown, reglage: unknown): Declarati
 export const reglagesDuFlux = (flux: string): readonly ReglageDuJet[] => (estFluxRegle(flux) ? Object.keys(REGLAGES_DU_JET[flux]) as ReglageDuJet[] : []);
 
 /** Ce qui ferme maintenant un réglage de phase `phase`, d'après ce qui ferme le lancer de son jet (`lancer`, `null` :
- *  le dé reste à lancer) ; `null` : il se joue. */
+ *  le dé reste à lancer) : un flux sans jet, ou dont l'étape-hôte est hors du curseur (`etapesDues`), ferme toutes
+ *  les phases ; `null` : il se joue. */
 export function fermetureDeLaPhase(phase: PhaseDuReglage, roll: FermetureDuJet | null): FermetureDuJet | null {
-  if (roll === 'sansJet') return roll;
+  if (roll === 'sansJet' || roll === 'etapesDues') return roll;
   if (phase === 'avantLeJet') return roll;
   if (phase === 'apresLeJet') return roll === 'jetLance' ? null : 'jetNonLance';
   return null;

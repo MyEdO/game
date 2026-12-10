@@ -80,7 +80,7 @@ import { rangeesDuRound, roundsOuverts } from './progresEtendu';
 import { garanti } from '../lib/garanti';
 import { aiDriven, canFixDie, decidingSeat, influencesLocally, intentAllowedFor, withActingSeat } from './netOwnership';
 import { WORLD_STEP_OWNER } from './pendings';
-import { hoteOrphelin, hoteEnAttente, PENDING_BY_JET } from './slotsDeJet';
+import { hoteOrphelin, hoteEnAttente, PENDING_BY_JET, slotHote } from './slotsDeJet';
 import { modaleActive } from './modalArbiter';
 import { recapDe, type RecapLine } from './recapLine';
 import { porteurParId } from './monde/combatants';
@@ -723,10 +723,10 @@ export function rollBatchParticipant(p: BatchParticipant, rng: RNG, opposed?: Op
 }
 
 /** ÉVALUATION d'une rangée batch pour un Test naturel `t` (dé contre sa cible) — SOURCE UNIQUE du jet,
- *  du dé choisi/fixé et de l'inversion : ré-opposition au jet figé, sinon `bonusSlOnSuccess` sur une
- *  réussite. PUR. */
+ *  du dé choisi/fixé et de l'inversion : `bonusSlOnSuccess` sur une réussite, puis ré-opposition au jet figé ;
+ *  sans opposition, le modificateur de DR de la rangée s'y ajoute. PUR. */
 export function evaluerRangeeBatch(p: BatchParticipant, t: TestResult, opposed?: OpposedRowFreeze): CascadeRoll {
-  if (opposed) return opposedCascadeRoll(t, opposed, p.target, p.base);
+  if (opposed) return opposedCascadeRoll(t.success && p.bonusSlOnSuccess ? bumpSL(t, p.bonusSlOnSuccess) : t, opposed, p.target, p.base);
   const b = bumpSL(t, modificateurDeDRDeCascade(p) + (t.success ? (p.bonusSlOnSuccess ?? 0) : 0));
   return { roll: b.roll, target: b.target, sl: b.sl, success: b.success };
 }
@@ -802,7 +802,7 @@ function aggregateBatchStep(step: CascadeStep, cat: Catalogue): CascadeRoll {
  * comparerait deux grandeurs distinctes. `CascadeStepBase` ne peut plus porter de Soutien FONDU : le
  * Soutien est une ligne NOMMÉE de `mods` (`soutienMod`) pour TOUT producteur d'étape.
  */
-export function stepOpposedFreeze(step: CascadeStep | undefined): OpposedRowFreeze | undefined {
+export function stepOpposedFreeze(step: Pick<CascadeStep, 'meta'> | undefined): OpposedRowFreeze | undefined {
   const opp = step?.meta?.opposed;
   if (!opp) return undefined;
   return {
@@ -1781,7 +1781,7 @@ export function sortirDeLHote(get: Get, set: Set, libere: PatchDeFlux, suite: ()
   const externe = !enSortieDHote.has(get);
   enSortieDHote.add(get);
   const estLHote = (s: CascadeStep | undefined): boolean => {
-    const slot = s?.jet && !s.committed ? PENDING_BY_JET[s.jet] : null;
+    const slot = slotHote(s);
     return slot != null && slot in libere;
   };
   /** Hors `commitStep`, la suite CONFIÉE à l'étape-hôte (#2689) se joue ici, après la sienne, du bon côté de ce

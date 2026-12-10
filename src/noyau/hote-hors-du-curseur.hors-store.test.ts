@@ -1,0 +1,154 @@
+/**
+ * L'HÔTE HORS DU CURSEUR N'A PAS LA MAIN (#6586, #1765) : la séquence se joue au curseur ; un flux dont l'étape-hôte
+ * attend ailleurs qu'au curseur ferme tous ses verbes et ses réglages (`etapesDues`), quel que soit son porteur. Une
+ * étape-hôte au curseur reste jouable, même quand une autre étape du même slot attend derrière elle (offre de frappe
+ * suivante, #5636). Socle de la même séquence : la rangée opposée d'une bande et l'étape de choix annulable.
+ */
+import { describe, it, expect, beforeEach } from 'vitest';
+import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import type { JeuDuNoyau } from './machinerieDuNoyau';
+import type { BattleState } from './etat';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { drFixe } from '../engine/tests.testkit';
+import { cibleDuTest, evaluateTest } from '../engine/tests';
+import { fixtureText } from '../i18n/fixtureText';
+import { testScene } from '../scenes/test-fixture';
+import { openAttackCascade, openCastCascade } from './combatFlow';
+import { sortirDeLHote, pushStep, startCascade, evaluerRangeeBatch, rollBatchParticipant, stepOpposedFreeze } from './cascade';
+import { choiceStep, displayStep, hostStep, pushHost, surfaceRow } from './rollSeam';
+import { FLOWS, fermetureDuReglage } from './rollFlowSpecs';
+import { VERBES_DE_JET } from './flowVerbs';
+import { tableTotale } from '../lib/tableTotale';
+import { cleDeFixture } from './noyau.testkit';
+import { TESTE_DE_TEST } from './cascade.testkit';
+import { battleRng, seedBattleRng } from './battleRng';
+import { sortDeTest, poserLesSorts } from './sortDeTest.testkit';
+import type { AttackResult } from '../engine/combat';
+import type { BatchParticipant, CascadeStepMeta } from './pendings';
+import type { Weapon } from '../engine/types';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+
+const SORT = sortDeTest('sort-hors-du-curseur', { label: 'Sort hors du curseur' });
+poserLesSorts(SORT);
+
+let banc: Banc;
+beforeEach(() => { banc = ouvrirLeBanc(); });
+const g = (): JeuDuNoyau => banc.getState();
+const KIND_CHOIX = cleDeFixture('sonde-6586-choix');
+const toutFerme = tableTotale(VERBES_DE_JET, () => 'etapesDues' as const);
+
+/** Une incantation ratée dont l'hôte a cédé la main : l'hôte validé sans vider `pendingCast`, une étape de choix au
+ *  curseur, puis une seconde étape-hôte du même slot, hors du curseur. */
+function incantationHorsDuCurseur(): void {
+  const w = combattantDeTest({ id: 'w', label: 'Sorcier', kind: 'heros', fortune: 2, spells: [SORT.id] });
+  banc.setState({ party: [w], battle: null, pendingCascade: null, pendingCast: null });
+  banc.setState({ pendingCast: { casterId: w.id, targetId: w.id, spellId: SORT.id, missile: false, result: null } });
+  openCastCascade(g, banc.setState, g().party[0]);
+  const pc = g().pendingCast!;
+  banc.setState({ pendingCast: { ...pc, result: { cast: false, roll: 95, target: 40, sl: drFixe(-5), isCritical: false, isFumble: false } } });
+  sortirDeLHote(g, banc.setState, { pendingCast: { ...g().pendingCast! } }, () => {
+    pushStep(banc.setState, choiceStep({ id: 'choix', kind: KIND_CHOIX, label: fixtureText('Choix'), actorId: w.id, options: [{ key: 'a', label: fixtureText('A') }] })!, 'combat');
+    pushStep(banc.setState, hostStep(g, { id: 'incantation-suite', kind: 'incantation', jet: 'incantation', actorId: w.id })!, 'combat');
+  });
+}
+
+describe('#6586 — un hôte hors du curseur ferme tous les verbes de son flux', () => {
+  it('incantation ratée, hôte hors du curseur : relancer, +1 DR et valider sont refusés, le jet reste', () => {
+    incantationHorsDuCurseur();
+    const seq = g().pendingCascade!;
+    expect(seq.participants[seq.cursor].id, 'prémisse : le choix tient le curseur').toBe('choix');
+    const avant = g().pendingCast!.result;
+    expect(FLOWS.incantation.fermetures(g)).toEqual(toutFerme);
+    expect(fermetureDuReglage(g, 'incantation', 'carte'), 'réglage hors du jet').toBe('etapesDues');
+    expect(fermetureDuReglage(g, 'incantation', 'surincantationPortee'), 'réglage après le jet').toBe('etapesDues');
+    g().jetRelancer('incantation');
+    g().jetAjouterUnDR('incantation');
+    g().jetValider('incantation');
+    expect(g().pendingCast?.result, 'le jet de l’incantation est inchangé').toEqual(avant);
+    expect(g().party[0].fortune, 'aucun point de Chance dépensé').toBe(2);
+    expect(g().pendingCascade, 'la séquence est intacte').toEqual(seq);
+  });
+
+  it('l’hôte rejoint le curseur : ses verbes se rouvrent', () => {
+    incantationHorsDuCurseur();
+    g().jetRegler('cascade', 'choix', 'a', 'choix');
+    g().jetValider('cascade');
+    const seq = g().pendingCascade!;
+    expect(seq.participants[seq.cursor].id, 'prémisse : l’hôte est au curseur').toBe('incantation-suite');
+    expect(FLOWS.incantation.fermetures(g).relancer).toBeNull();
+  });
+});
+
+const chars = { 'capacite-de-combat': 95, agilite: 5 };
+const epee = { name: 'Épée', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, uid: 'ep', qualities: [] } as unknown as Weapon;
+const touche = (): AttackResult => ({ hit: true, cleave: true, attackerRoll: 10, netSL: 5, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST, damage: 1, woundsLost: 1 } as unknown as AttackResult);
+
+describe('#6586 — une étape-hôte au curseur reste jouable', () => {
+  it('balayage : la frappe posée sur l’offre au curseur se lance, une offre suivante poussée derrière elle', () => {
+    seedBattleRng(7);
+    const h = combattantDeTest({ id: 'h', label: 'h', kind: 'heros', size: 'enorme', characteristics: chars, weapons: [epee], pos: { x: 1, y: 1 }, engagedWith: [] });
+    const ennemis = (['e1', 'e2', 'e3'] as const).map((id, i) => combattantDeTest({ id, label: id, kind: 'ennemi', characteristics: { 'capacite-de-combat': 5, agilite: 5 }, weapons: [epee], pos: [{ x: 2, y: 1 }, { x: 1, y: 2 }, { x: 0, y: 1 }][i], engagedWith: [] }));
+    const combatants = [h, ...ennemis];
+    const battle = { combatants, order: combatants.map((c) => c.id), baseOrder: combatants.map((c) => c.id), turn: 0, round: 1, action: null, selectedSpellId: null,
+      reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState;
+    banc.setState({ battle, mode: 'battle', scene: testScene(), pendingAttack: null, pendingCascade: null, pendingCleave: null, pendingDualStrike: null });
+    openAttackCascade(g, banc.setState, { attackerId: 'h', targetId: 'e1', location: null, result: null }, 'Attaque', 'action/attaquer');
+    banc.setState({ pendingAttack: { ...g().pendingAttack!, result: touche() } });
+    g().jetValider('attaque');
+    expect(g().pendingCleave?.attackerId, 'prémisse : le balayage est ouvert').toBe('h');
+    const cible = g().battle!.combatants.find((c) => c.kind === 'ennemi' && !g().pendingCleave!.hitIds.includes(c.id))!;
+    g().frapperEnBalayage(cible.id);
+    // L'offre de frappe suivante, poussée derrière la frappe au curseur comme la pousse `reconcilierLOffre`.
+    pushHost(g, banc.setState, (index) => ({ id: `attack-jet-${index}`, kind: 'jetDAttaque', jet: 'attaque', actorId: 'h' }));
+    const seq = g().pendingCascade!;
+    expect(seq.participants[seq.cursor].jet, 'prémisse : la frappe suivante tient le curseur').toBe('attaque');
+    expect(seq.participants.filter((st, i) => i !== seq.cursor && st.jet === 'attaque' && !st.committed), 'prémisse : une offre attend derrière').toHaveLength(1);
+    expect(FLOWS.attaque.fermetures(g).lancer).toBeNull();
+    g().jetLancer('attaque');
+    expect(g().pendingAttack?.result, 'la frappe suivante est lancée').toBeTruthy();
+  });
+});
+
+describe('#6586 — rangée de bande opposée : `bonusSlOnSuccess` sur une réussite', () => {
+  const rangee = (bonus?: number): BatchParticipant => ({ id: 'r', teste: TESTE_DE_TEST, difficulty: 'intermediaire', base: 50, target: 50, result: null, ...(bonus ? { bonusSlOnSuccess: bonus } : {}) });
+  const aT = evaluateTest(30, cibleDuTest(50), 50);
+
+  it('une réussite prend le bonus avant l’opposition, qui change de camp', () => {
+    const t = evaluateTest(40, cibleDuTest(50));
+    expect(evaluerRangeeBatch(rangee(), t, { aT }).success, 'sans bonus, le DR propre perd').toBe(false);
+    const avec = evaluerRangeeBatch(rangee(2), t, { aT });
+    expect(avec.sl).toBe(t.sl + 2);
+    expect(avec.success, 'avec le bonus, la rangée l’emporte').toBe(true);
+  });
+
+  it('un échec ne prend rien', () => {
+    const t = evaluateTest(70, cibleDuTest(50));
+    expect(evaluerRangeeBatch(rangee(2), t, { aT })).toEqual(evaluerRangeeBatch(rangee(), t, { aT }));
+  });
+
+  it('le témoin d’une bande opposée se roule contre le jet figé de la bande', () => {
+    banc.setState({ party: [] });
+    const meta: CascadeStepMeta = { opposed: { aT: evaluateTest(100, cibleDuTest(1), 1), attackerName: fixtureText('Adversaire') } };
+    seedBattleRng(11);
+    const temoin = surfaceRow(g, 'r', rangee(), meta);
+    seedBattleRng(11);
+    expect(temoin.result).toEqual(rollBatchParticipant(rangee(), battleRng(), stepOpposedFreeze({ meta })));
+    seedBattleRng(11);
+    expect(temoin.result, 'le jet figé décide de l’issue').not.toEqual(rollBatchParticipant(rangee(), battleRng()));
+  });
+});
+
+describe('#6586 — étape de choix annulable', () => {
+  it('« Annuler » valide le choix sans voie et pose son remplacement derrière lui', () => {
+    const h = combattantDeTest({ id: 'h', label: 'h', kind: 'heros' });
+    banc.setState({ party: [h], battle: null, pendingCascade: null });
+    const suite = displayStep({ id: 'suite', kind: KIND_CHOIX, actorId: h.id, label: fixtureText('Suite') })!;
+    const choix = choiceStep({ id: 'choix', kind: KIND_CHOIX, label: fixtureText('Choix'), actorId: h.id, options: [{ key: 'a', label: fixtureText('A') }], annulable: { remplacement: [suite] } })!;
+    const dernier = displayStep({ id: 'dernier', kind: KIND_CHOIX, actorId: h.id, label: fixtureText('Dernier') })!;
+    startCascade(g, banc.setState, { title: 'T', purpose: 'test', steps: [choix, dernier] });
+    g().jetAnnuler('cascade');
+    const seq = g().pendingCascade!;
+    expect(seq.participants.map((st) => [st.id, !!st.committed, st.chosen ?? null])).toEqual([['choix', true, null], ['suite', false, null], ['dernier', false, null]]);
+    expect(seq.participants[seq.cursor].id).toBe('suite');
+  });
+});

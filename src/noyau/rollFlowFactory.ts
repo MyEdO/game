@@ -41,7 +41,7 @@ import { recoitLaCorruption } from '../engine/corruption';
 import { estUnHeros } from '../engine/relations';
 
 import type { Get, PatchDeFlux, Set } from './flowTypes';
-import { PORTEURS_D_ETAPE } from './slotsDeJet';
+import { PORTEURS_D_ETAPE, hoteHorsDuCurseur } from './slotsDeJet';
 import { sortirDeLHote } from './cascade';
 import {
   bumpSL,
@@ -647,6 +647,9 @@ function opDarkPact<P extends PendingBase>(
 export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P>(spec: RollFlowSpec<P, Slot>): RollFlowHandlers {
   const pendingOf = (s: Jeu) => s[spec.key] as P | null | undefined;
   const touch = spec.touch ?? touchActors;
+  /** Le pending, quand son flux a la main : l'étape-hôte de son slot hors du curseur (`hoteHorsDuCurseur`) ferme tous
+   *  ses verbes, la même fermeture que `fermetures` dit (`etapesDues`). */
+  const pendingJouable = (s: Jeu): P | null | undefined => (hoteHorsDuCurseur(s, spec.key) ? null : pendingOf(s));
   /** Le SLOT ciblé, en LECTURE : un slot que le flux séquentiel refuse n'est pas lu, et rien ne s'écrit. */
   const slotLu = (get: Get<Jeu>, p: P, pid?: string): Slot | null => {
     if (!spec.multi) return p as unknown as Slot;
@@ -846,6 +849,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const cat = catalogueDu(s);
       const partout = (f: FermetureDuJet): FermeturesDuJet => tableTotale(VERBES_DE_JET, () => f);
       if (!p) return partout('sansJet');
+      if (hoteHorsDuCurseur(s, spec.key)) return partout('etapesDues');
       const fenetre = !!spec.multi && pid == null;
       const valider = spec.clotures?.valider === 'toujours' || jetPose(p, s) ? spec.cloture?.(p, s) ?? null : 'jetNonLance';
       const slot = fenetre ? slotDe(p, s) : slotLu(get, p, pid);
@@ -884,7 +888,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     },
     refusDuSlot: (get, pid) => (pid != null ? spec.multi?.refusDuSlot?.(get(), pid) ?? null : null),
     lancerSansRangee(get, set, duSiege) {
-      const s = get(); const p = pendingOf(s);
+      const s = get(); const p = pendingJouable(s);
       if (!p || !spec.multi) return;
       const multi = spec.multi;
       if (multi.sansRangee) { multi.sansRangee(get, set); return; }
@@ -908,14 +912,14 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       dieRead?.(slot, actor, st ? pendingOf(st) ?? undefined : undefined, st) ?? null) as RollFlowHandlers['picker'],
     fixable,
     lancer(get, set, pid) {
-      const s = get(); const p = pendingOf(s); if (!p) return;
+      const s = get(); const p = pendingJouable(s); if (!p) return;
       if (spec.onRoll) { if (!fermetureDuLancer(jetPose(p, s))) spec.onRoll(get, set, p); return; }
       // PAS de garde `passive` : le jet INITIAL d'un témoin doit être résolu (auto-roll IA à l'ouverture).
       const loc = locate(set, get, p, pid); if (!loc) return;
       opRoll(spec.rolled(loc.slot, s), () => spec.resolve(s, loc.slot, spec.actor(s, loc.slot, p), get, undefined, p), loc.commit);
     },
     relancer(get, set, pid) {
-      const s = get(); const p = pendingOf(s); if (!p) return;
+      const s = get(); const p = pendingJouable(s); if (!p) return;
       const loc = locate(set, get, p, pid); if (!loc) return;
       if (spec.jetImpose?.(loc.slot)) return;
       const actor = spec.actor(s, loc.slot, p);
@@ -923,7 +927,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     },
     ajouterUnDR(get, set, pid) {
       if (!spec.bonus && !L) return;
-      const s = get(); const p = pendingOf(s); if (!p) return;
+      const s = get(); const p = pendingJouable(s); if (!p) return;
       const loc = locate(set, get, p, pid); if (!loc) return;
       const actor = spec.actor(s, loc.slot, p);
       const allowed = L ? true : (!spec.bonus!.guard || spec.bonus!.guard(loc.slot));
@@ -935,7 +939,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       opBonusSL(actor, spec.rolled(loc.slot, s), allowed, derive, get, set, loc.commit, jetDuDe(s, loc.slot, actor, p)?.teste, s.catalogue);
     },
     forcerLaReussite(get, set, pid, auJet) {
-      const s = get(); const p = pendingOf(s); if (!p) return;
+      const s = get(); const p = pendingJouable(s); if (!p) return;
       const loc = locate(set, get, p, pid); if (!loc) return;
       const fermee = fermetureDuForcage(s, get, p, loc.slot, spec.actor(s, loc.slot, p));
       if (fermee) { refuserGesteDuSiege(get, set, libelleDeLaFermeture(fermee)); return; }
@@ -945,7 +949,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     },
     imposerLeResultat(get, set, roll, pid) {
       if (!spec.caps?.forcer) return;
-      const s = get(); const p = pendingOf(s); if (!p) return;
+      const s = get(); const p = pendingJouable(s); if (!p) return;
       const loc = locate(set, get, p, pid); if (!loc) return;
       const actor = spec.actor(s, loc.slot, p);
       const fermee = fermetureDuDeChoisi(loc.slot, actor, p, s);
@@ -992,7 +996,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     },
     resister(get, set, pid) {
       if (!spec.caps?.resister) return;
-      const s = get(); const p = pendingOf(s); if (!p) return;
+      const s = get(); const p = pendingJouable(s); if (!p) return;
       const loc = locate(set, get, p, pid); if (!loc || passive(loc.slot, s, get, p)) return;
       // Le tag `menace` vit sur le SLOT (étape de cascade, RANGÉE d'une bande) ou sur le PENDING entier
       // (opposition de sort : ses participants ne sont pas tagués, la FENÊTRE l'est). PRÉCÉDENCE : le tag
@@ -1009,7 +1013,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       opResist(slot, actor, spec.rolled(loc.slot, s), spec.outcome(loc.slot, s), resolveResist, loc.commit, get().catalogue);
     },
     annuler(get, set) {
-      const p = pendingOf(get());
+      const p = pendingJouable(get());
       if (!p) return; // rien d'ouvert : no-op (pas d'undo à jouer, pas de cascade à toucher)
       const refus = spec.refusDAnnuler?.(get(), p);
       if (refus) { refuserGeste(get, set, refus); return; }
@@ -1025,14 +1029,14 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       else set(libere);
     },
     pactiser(get, set, pid) {
-      const s = get(); const p = pendingOf(s); if (!p) return;
+      const s = get(); const p = pendingJouable(s); if (!p) return;
       const loc = locate(set, get, p, pid); if (!loc) return;
       if (spec.jetImpose?.(loc.slot)) return;
       const actor = spec.actor(s, loc.slot, p);
       opDarkPact(actor, spec.rolled(loc.slot, s), () => reresolveOf(s, loc.slot, actor!, get, p), get, set, loc.commit);
     },
     inverser(get, set, pid) {
-      const s = get(); const p = pendingOf(s); if (!p) return;
+      const s = get(); const p = pendingJouable(s); if (!p) return;
       const loc = locate(set, get, p, pid); if (!loc) return;
       const voie = voieDInversion(s, get, p, loc.slot); if (typeof voie === 'string') return;
       const tr = applyReverse(voie.actor, voie.q, voie.cur.roll, voie.cur.cible, voie.evaluer, voie.policy); if (!tr) return;
