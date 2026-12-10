@@ -9,6 +9,7 @@ import { sceneZoneTiles } from './monde/zones';
 import { scenario as zonesPieces } from '../scenes/test-scenarios/zones-pieces';
 import { buildVitrineScene, vitrineSpec } from '../scenes/vitrine-batiments';
 import { perimeterEdges } from './sceneEdit.testkit';
+import { cretesDesFacades } from './monde/volume/creneaux';
 import { PENTE_TOIT_DEG, type Terrain } from '../data/schemas/defs-scenes/scene';
 import { builtTerrains, groundTerrains } from './planDefects';
 import { tousLesTerrains } from './monde/terrain';
@@ -236,17 +237,6 @@ describe('buildScene — `walled` : `wallLegend`, ce qu’un char d’arête ÉC
       buildScene({ ...spec(LEGENDE), walls: [{ x: 3, y: 0, side: 'N', appearance: 'mur-en-chocolat' }] }, CAT),
     ).toThrow(/arête \(3,0,N\) z0.*mur-en-chocolat/s);
   });
-
-  it('`elevate[].parapet` à l’apparence INCONNUE → throw nommant le char', () => {
-    expect(() =>
-      buildScene({
-        id: 'par', label: 'Par', size: [2, 1], terrain: 'plancher',
-        levels: { z0: 'WW' },
-        legend: { W: 'pierre' },
-        elevate: { W: { height: 4, parapet: 'mur-en-chocolat' } },
-      }, CAT),
-    ).toThrow(/elevate\.W\.parapet.*mur-en-chocolat/s);
-  });
 });
 
 describe('buildScene — `walled` : arête FENÊTRE `o` (#779)', () => {
@@ -434,14 +424,27 @@ describe('buildScene — `cells` (recette par LETTRE de case : enceinte pleine +
       expect(z1.height![idx(x, y)]).toBe(4);
       expect(isWalkable(s, x, y, 1, undefined, CAT)).toBe(true);
     }
-    // Le SOLIDE vient du TERRAIN (bloc plein `mur`), comme un bâtiment ; la seule donnée z1 est la CRÉNELURE
-    // (décoration de rendu, n'affecte NI passabilité NI LdV).
-    expect(z1.crenellated).toBeDefined();
+    // Le SOLIDE vient du TERRAIN (bloc plein `mur`), comme un bâtiment.
     // Champ/cour restent au SOL : pas de bloc `mur`, pas de chemin de ronde (z1 vide).
     for (const y of [0, 1, 4, 5]) for (const x of [0, 2, 4]) {
       expect(z0.tiles[idx(x, y)]).not.toBe('mur');
       expect(z1.tiles[idx(x, y)]).toBe('vide');
     }
+  });
+
+  it('la bande est UN corps d’ouvrage à ciel ouvert : ses murs pleins à z0, toute la bande à z1, sa façade couronnée sur les seules arêtes du côté `facing` qui bordent le dehors (#6529)', () => {
+    const cles = (rects: readonly { x: number; y: number; w: number; h: number }[]) =>
+      rects.flatMap((r) => Array.from({ length: r.w * r.h }, (_, k) => `${r.x + (k % r.w)},${r.y + Math.floor(k / r.w)}`)).sort();
+    expect(s.architecture).toHaveLength(1);
+    const [corps] = s.architecture!;
+    expect(corps.style).toEqual({ id: 'ouvrage' });
+    expect(corps.masses).toEqual([]);
+    expect(corps.storeys.map((e) => [e.z, cles(e.parts.map((p) => p.foot))])).toEqual([
+      [0, ['0,2', '0,3', '1,2', '1,3', '3,2', '3,3', '4,2', '4,3']],
+      [1, ['0,2', '0,3', '1,2', '1,3', '2,2', '2,3', '3,2', '3,3', '4,2', '4,3']],
+    ]);
+    expect(corps.facades).toEqual([{ id: 'couronne-z1', z: 1, appearance: 'mur-en-pierre', edges: [0, 1, 2, 3, 4].map((x) => ({ x, y: 2, side: 'N', z: 1 })) }]);
+    expect(cretesDesFacades(s, CAT).map((c) => [c.case, c.arete])).toEqual([0, 1, 2, 3, 4].map((x) => [{ x, y: 2, z: 1 }, { x, y: 2, side: 'N', z: 1 }]));
   });
 
   it('MASSE DE MUR : une case de courtine (z0) est ENSEVELIE → IMPASSABLE ; le TUNNEL de porte reste PASSABLE', () => {

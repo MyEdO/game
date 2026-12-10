@@ -586,6 +586,27 @@ export type Scene = (typeof sceneSchema)['sortie'];\n`,
     } finally { program.dispose(); }
   });
 
+  it('une propriété RACCOURCIE (`forme({ moneySchema })`) mène à sa VALEUR : le schéma composé entre dans l’ensemble d’identités (#6666)', () => {
+    const program = virtualProgram({
+      'src/data/schemas/defs-scenes/communs.ts': `declare function forme<T>(shape: T): { readonly sortie: T };
+export const moneySchema = forme({ gold: 0 });\n`,
+      'src/data/schemas/defs-scenes/scene.ts': `import { moneySchema } from './communs';
+declare function forme<T>(shape: T): { readonly sortie: T };
+export const sceneSchema = forme({ id: '', moneySchema });\n`,
+    });
+    try {
+      const communs = program.program.getSourceFile(path.resolve(VIRTUAL_ROOT, 'src/data/schemas/defs-scenes/communs.ts'));
+      const gold: ts.Node[] = [];
+      const relever = (n: ts.Node): void => {
+        if (ts.isPropertyAssignment(n) && n.name.getText() === 'gold') gold.push(n);
+        n.forEachChild(relever);
+      };
+      if (communs) relever(communs);
+      expect(gold).toHaveLength(1);
+      expect(documentDeclarations(program, VIRTUAL_ROOT, RACINES.scene).has(gold[0]), 'le shape de la valeur raccourcie').toBe(true);
+    } finally { program.dispose(); }
+  });
+
   it('la frontière porte sur la DÉCLARATION DE PROPRIÉTÉ — un corps inféré d’un schéma est dans le périmètre et se NOMME de son schéma, le vocabulaire partagé n’y est pas', () => {
     // Reproduit STRUCTURELLEMENT ce que `z.infer` fait au TypeChecker : le type porteur est anonyme
     // (son symbole ne vient pas du module du document), mais chaque propriété est déclarée par le

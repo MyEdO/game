@@ -258,6 +258,9 @@ export const champsDAura = <P extends z.ZodType>(passive: P) => ({
 });
 export const metaDAura = { rangeChar: { label: 'Caractéristique de portée' }, affects: { label: 'Cibles affectées' }, passive: { label: 'Passifs' } };
 
+/** Polarité d'une source d'un Test (`SensDuJeton`) : un jeton `grantReverseToken` ou une rangée de règle. CRB 024 l.50-54 */
+export const sensDuJetonSchema = enumNomme({ avantage: 'Avantage', desavantage: 'Désavantage' });
+
 /** SENS engagé par un Test (`FlowTest.sense` — Perception : vue ou ouïe), ou que touche une séquelle (op `senseLoss`). */
 export const senseSchema = enumNomme({ vue: 'la vue', ouie: "l'ouïe" });
 
@@ -796,6 +799,8 @@ const DECLARATIONS_D_OPS = {
     ]),
   }), { op: { label: "opération" }, hauteur: { label: "hauteur" } }),
   heal: nommerChamps(z.strictObject({ op: z.literal('heal'), amount: formulaSchema, perSL: perSLSchema.optional() }), { op: { label: "opération"  }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, perSL: { label: "par DR" } }),
+  /** Le héros visé guérit toutes ses Blessures par soin naturel (`applyHealWounds`). LDB 51 l.212 ; EDOC 08 l.198 */
+  guerisonComplete: nommerChamps(z.strictObject({ op: z.literal('guerisonComplete') }), { op: { label: "opération" } }),
   wounds: nommerChamps(z.strictObject({
     op: z.literal('wounds'),
     amount: formulaSchema,
@@ -1049,7 +1054,10 @@ const DECLARATIONS_D_OPS = {
   /** Chaque héros choisit une Activité de voyage supplémentaire à l'Étape terrestre en cours (`TravelPlan.stage`). EDOC 08 l.195 */
   activiteDeVoyageSupplementaire: nommerChamps(z.strictObject({ op: z.literal('activiteDeVoyageSupplementaire') }), { op: { label: "opération" } }),
   /** Le groupe tombe dans l'embuscade de la route du trajet terrestre en cours (`MapRouteTrace.ambush`). EDOC 08 l.227 */
-  embuscadeDeRoute: nommerChamps(z.strictObject({ op: z.literal('embuscadeDeRoute') }), { op: { label: "opération" } }),
+  embuscadeDeRoute: nommerChamps(z.strictObject({ op: z.literal('embuscadeDeRoute'), surpris: z.boolean() }), { op: { label: "opération" }, surpris: { label: "groupe surpris" } }),
+  /** Le trajet terrestre en cours prend un jour de retard : l'horloge, l'Exposition et la contagion d'un jour de route.
+   *  LDB 51 l.215 */
+  jourDeRetard: nommerChamps(z.strictObject({ op: z.literal('jourDeRetard') }), { op: { label: "opération" } }),
   /** Une bête en selle d'un héros vivant, tirée au dé du monde, s'enfuit (`TravelPlan.montureEnFuite`). EDOC 08 l.233 */
   montureEnFuite: nommerChamps(z.strictObject({ op: z.literal('montureEnFuite') }), { op: { label: "opération" } }),
   /** La bête en fuite est retrouvée. EDOC 08 l.233 */
@@ -1496,7 +1504,7 @@ const DECLARATIONS_D_OPS = {
    *  Désavantage appliquée d'office par la porte des jets (CRB 024 l.50-54). */
   grantReverseToken: nommerChamps(z.strictObject({
     op: z.literal('grantReverseToken'), ...sujetDuJetSchema.shape, contexte: contexteDeTestSchema.optional(), illimite: z.literal(true).optional(),
-    sens: enumNomme({ avantage: 'Avantage', desavantage: 'Désavantage' }).optional(),
+    sens: sensDuJetonSchema.optional(),
     activite: ref('activity').optional(),
     entreDeuxAventures: z.literal(true).optional(),
     sort: ref('spell').optional(),
@@ -1577,6 +1585,39 @@ const DECLARATIONS_D_OPS = {
   }), { op: { label: "opération" }, mode: { label: "portée de l’assaut" }, amount: { label: "quantité" } }),
 };
 
+/** Une op lue pour ses renvois de table : `rollTable` à table référencée, ou à rangées en ligne. */
+type OpARenvois = { op: string; table?: { id: string }; entries?: readonly { ops: readonly OpARenvois[] }[] };
+/** Les tables que renvoient les `rollTable` des ops `ops`, rangées en ligne comprises. */
+const renvoisDesOps = (ops: readonly OpARenvois[]): string[] =>
+  ops.flatMap((o) => (o.op !== 'rollTable' ? [] : o.table ? [o.table.id] : renvoisDesOps((o.entries ?? []).flatMap((r) => r.ops))));
+/** Le tirage de la table `depart` ne finit-il jamais ? Une table finit quand l'une de ses rangées ne renvoie (`rollTable`)
+ *  qu'à des tables qui finissent, une rangée sans renvoi comprise ; une relance sur la table même finit donc dès qu'une
+ *  autre rangée s'arrête. Le tirage ne finit pas quand une table qu'il atteint ne finit pas ; une table absente, que la
+ *  référence refuse, n'en décide pas. #6551 */
+function neFinitPas(depart: string, cat: Catalogue): boolean {
+  const atteintes = new Map<string, string[][]>();
+  const pile = [depart];
+  while (pile.length) {
+    const id = pile.pop()!;
+    if (atteintes.has(id)) continue;
+    const table = entreeDe('effectTables', id, cat);
+    const rangees = table ? table.entries.map((r) => renvoisDesOps(r.ops as readonly OpARenvois[])) : [[]];
+    atteintes.set(id, rangees);
+    pile.push(...rangees.flat());
+  }
+  const finissent = new Set<string>();
+  for (let change = true; change;) {
+    change = false;
+    for (const [id, rangees] of atteintes) {
+      if (!finissent.has(id) && rangees.some((renvois) => renvois.every((cible) => finissent.has(cible)))) {
+        finissent.add(id);
+        change = true;
+      }
+    }
+  }
+  return [...atteintes.keys()].some((id) => !finissent.has(id));
+}
+
 const tableDeTirageReferencee = nommerChamps(affinerAvecCatalogues(z.strictObject({
   ...nomDOpRollTable,
   mod: z.number().optional(),
@@ -1592,6 +1633,9 @@ const tableDeTirageReferencee = nommerChamps(affinerAvecCatalogues(z.strictObjec
     // `tirerLaTable` (`engine/ops.ts`) ne rend que les `ops` des rangées, appliquées par `applyOps`. #5650
     if (table.entries.some((r) => r.consequence !== undefined || r.ops.some(estOpDuMonde))) ctx.addIssue({
       code: 'custom', path: ['table', 'id'], message: '« rollTable » ne joue que les opérations de ses rangées : cette table porte une op du monde ou une conséquence.',
+    });
+    if (neFinitPas(o.table.id, catalogue())) ctx.addIssue({
+      code: 'custom', path: ['table', 'id'], message: '« rollTable » renvoie à une table dont aucune rangée n’arrête les renvois : le tirage ne finirait pas.',
     });
     if (o.memoriser && !issueDeTable(table)) ctx.addIssue({
       code: 'custom', path: ['table', 'id'], message: 'La mémorisation exige une table avec un enjeu et des rangées identifiées.',
@@ -2052,7 +2096,7 @@ export const relationOrCampSchema = enumNomme({
 
 /** Donnée FIXE d'un acteur, comparable par la Condition `compare` (`ActorField`, `engine/flowCore`).
  *  UNE instance pour les deux côtés de la comparaison (sujet et valeur). */
-export const actorFieldSchema = enumNomme({ woundsCurrent: 'PB courants', woundsMax: 'PB max', size: 'Taille', advantage: 'Avantage', blessuresRecues: 'Blessures reçues de la touche', sortsConnus: 'Sorts connus' });
+export const actorFieldSchema = enumNomme({ woundsCurrent: 'PB courants', woundsMax: 'PB max', size: 'Taille', cranDeTaille: 'Cran de Taille', advantage: 'Avantage', blessuresRecues: 'Blessures reçues de la touche', sortsConnus: 'Sorts connus' });
 
 /** QUANTIFICATEUR sur le groupe des héros (`partyDead`/`skill`/`career`/`species`/`status`) — déclaré
  *  au module : sous le `lazy` de `conditionSchema`, ses cinq sites rendaient 1 475 nœuds jumeaux. */
@@ -2220,7 +2264,13 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Expert connu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('expertConnu') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.expertConnu')),
     variante('Sous un effet durable', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('effetDurable'), id: effetDurableSchema }), { kind: { label: "type"  }, id: { label: "effet durable" } }), 'conditionDe', 'condition.effetDurable')),
     variante('Statut du groupe ≥', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('status'), atLeast: statutSchema, who: partySelectorSchema.optional(), carriere: enumNomme({ entree: 'au Statut d’entrée de sa carrière' }).optional() }), { kind: { label: "type"  }, atLeast: { label: "minimum" }, who: { label: "acteur"  }, carriere: { label: "Statut lu" } }), 'conditionDe', 'condition.status')),
-    variante('Valeur du porteur (comparaison)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('compare'), subject: compareSubjectSchema, op: compareOpSchema, value: compareValueSchema }), { kind: { label: "type"  }, subject: { label: "sujet" }, op: { label: "opération"  }, value: { label: "valeur" } }), 'conditionDe', 'condition.compare')),
+    variante('Valeur du porteur (comparaison)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('compare'), subject: compareSubjectSchema, op: compareOpSchema, value: compareValueSchema }).superRefine((o, ctx) => {
+      // La Taille de deux acteurs se compare en cran, jamais en catégorie absolue. LDB 85 l.342-354 ; CRB 115 l.206-216
+      const champDe = (c: object): unknown => ('field' in c ? c.field : undefined);
+      const valeur = typeof o.value === 'object' ? champDe(o.value) : undefined;
+      if (valeur === 'size') ctx.addIssue({ code: 'custom', path: ['value', 'field'], message: 'compare : la Taille d’un autre acteur se lit en « cranDeTaille », des deux côtés.' });
+      if ((champDe(o.subject) === 'cranDeTaille') !== (valeur === 'cranDeTaille')) ctx.addIssue({ code: 'custom', path: ['value'], message: 'compare : « cranDeTaille » se compare au « cranDeTaille » d’un autre acteur, jamais à un littéral ni à un autre champ.' });
+    }), { kind: { label: "type"  }, subject: { label: "sujet" }, op: { label: "opération"  }, value: { label: "valeur" } }), 'conditionDe', 'condition.compare')),
     variante('Marge (DR)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('slThreshold'), op: compareOpSchema, value: z.number() }), { kind: { label: "type"  }, op: { label: "opération"  }, value: { label: "valeur" } }), 'conditionDe', 'condition.slThreshold')),
     variante('Maladresse du Test', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('maladresse') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.maladresse')),
     variante('Localisation touchée', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('location'), is: hitLocationSchema }), { kind: { label: "type"  }, is: { label: "valeur attendue"  } }), 'conditionDe', 'condition.location')),
@@ -2864,6 +2914,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   wounds: 'Blessures (ignore BE/PA)',
   fall: 'Chute (hauteur lue dans une table)',
   heal: 'Soin (Blessures rendues)',
+  guerisonComplete: 'Guérison de toutes les Blessures',
   healCaster: 'Soin au lanceur',
   condition: 'Poser un État',
   removeCondition: 'Retirer un État',
@@ -2952,6 +3003,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   etapes: 'Nombre d’Étapes du trajet (voyage)',
   activiteDeVoyageSupplementaire: 'Activité de voyage supplémentaire (voyage)',
   embuscadeDeRoute: 'Embuscade de la route (voyage)',
+  jourDeRetard: 'Jour de retard du trajet (voyage)',
   montureEnFuite: 'Monture en fuite (voyage)',
   montureRetrouvee: 'Monture retrouvée (voyage)',
   monturePerdue: 'Monture perdue (voyage)',

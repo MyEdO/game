@@ -15,7 +15,7 @@ import { ELAN_NUL } from '../../engine/elan';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { fabriqueLocale } from '../../engine/fabriqueDId';
 import { tableTotale } from '../../lib/tableTotale';
-import { Combatant, Weapon, ArmourPoints, CHAR_KEYS, type EffectSource } from '../../engine/types';
+import { Combatant, Weapon, ArmourPoints, CHAR_KEYS, sommeDesModificateursDR, type EffectSource } from '../../engine/types';
 import { bonus, effectiveChar, blessuresPosees, forceDuPorteur } from '../../engine/characteristics';
 import { armourPhysiqueAt } from '../../engine/armourBypass';
 import { combatValue, attackModifiers, combineMods, psychDRAdjust, woundsFromHit, type AttackModOpts } from '../../engine/combat';
@@ -24,7 +24,8 @@ import { missileDamage } from '../../engine/magic';
 import { formulaExpectation, applyOps, opSansObjet, type Formula, type GameOp } from '../../engine/ops';
 import { slBonus, type DrsDuCtx } from '../../engine/formule';
 import { makeRNG } from '../../engine/dice';
-import { probabiliteDeReussite, cibleDuTest } from '../../engine/tests';
+import { probabiliteDeReussite, cibleDuJetDeCombat } from '../../engine/tests';
+import { getTestPolicy } from '../../engine/testPolicy';
 import type { SizeCategory } from '../../engine/size';
 import { groupMatch, groupesDe } from '../../engine/groups';
 import { evalCondition, spellOps, spellOpsVisees } from '../../engine/flowCore';
@@ -54,10 +55,10 @@ export const finite = (n: number, fallback = 0): number => (Number.isFinite(n) ?
  */
 export function hitProbability(attacker: Combatant, target: Combatant, weapon: Weapon, opts: AttackModOpts): number {
   const val = combatValue(attacker, opts.kind, weapon);
-  const mods = combineMods(attackModifiers(attacker, target, weapon, opts));
-  const targetVal = finite(val + mods, NaN);
+  const m = attackModifiers(attacker, target, weapon, opts);
+  const targetVal = finite(val + combineMods(m.mods), NaN);
   if (!Number.isFinite(targetVal)) return NaN;
-  return probabiliteDeReussite(cibleDuTest(targetVal));
+  return probabiliteDeReussite(cibleDuJetDeCombat(targetVal, 'intermediaire', 0, getTestPolicy(), sommeDesModificateursDR(m.modsDR)));
 }
 
 /**

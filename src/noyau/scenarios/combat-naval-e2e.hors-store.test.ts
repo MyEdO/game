@@ -1,3 +1,4 @@
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
@@ -47,7 +48,7 @@ const goodHit: TestResult = { roll: 6, target: 70, ...issue(5, true), isDouble: 
 /** Fait TRAVERSER `mover` jusqu'au contact de `target` : trouve une case adjacente ATTEIGNABLE (chemin réel,
  *  empreintes respectées), l'y place, et noue l'Engagement mutuel. Renvoie le chemin (preuve de traversée). */
 function boardOnto(battle: BattleState, scene: Scene, mover: Combatant, target: Combatant): { x: number; y: number }[] | null {
-  const env = moveEnv(battle, mover);
+  const env = moveEnv(battle, mover, catalogueDuProcessus());
   const t = target.pos!;
   const neigh = [
     { x: t.x - 1, y: t.y }, { x: t.x + 1, y: t.y }, { x: t.x, y: t.y - 1 }, { x: t.x, y: t.y + 1 },

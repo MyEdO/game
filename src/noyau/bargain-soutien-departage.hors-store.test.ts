@@ -23,8 +23,8 @@ import { createHero } from '../engine/character';
 import { testValue } from '../engine/skills';
 import type { Possession } from '../engine/possession';
 import type { Combatant, SkillInstance } from '../engine/types';
-import { RULE_REF } from '../engine/ruleRefs';
 import { cleDeBillet } from './worldMap';
+import { refDeRegle } from '../engine/reglesChiffrees';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -93,7 +93,7 @@ describe('Marchandage PORTUAIRE soutenu : le Soutien ne départage pas (LDB 12 l
     const step = marchander(get);
     expect(step.kind).toBe('port-achat-marchandage');
     expect(step.base).toBe(45); // Niveau de Compétence NU (LDB 09 l.17) — la grandeur du départage (l.160)
-    expect(step.mods?.[0]).toMatchObject({ ref: RULE_REF.soutien, value: 10 }); // 1 soutien éligible (l.189-190)
+    expect(step.mods?.[0]).toMatchObject({ ref: refDeRegle('soutien'), value: 10 }); // 1 soutien éligible (l.189-190)
     expect(step.target).toBe(55); // …compris dans la CIBLE, là où le RAW le met
   });
 
@@ -201,7 +201,7 @@ describe('Marchandage AMBULANT soutenu : le Soutien ne départage pas (LDB 12 l.
     expect(etape.kind).toBe('marchand-marchandage');
     expect(etape.actorId).toBe(leader.id);
     expect(etape.base).toBe(40);
-    expect(etape.mods?.[0]).toMatchObject({ ref: RULE_REF.soutien, value: 10 });
+    expect(etape.mods?.[0]).toMatchObject({ ref: refDeRegle('soutien'), value: 10 });
     expect(etape.target).toBe(50);
     expect(etape.meta?.opposed?.aT.base).toBe(45); // armurier.bargainSkill
   });

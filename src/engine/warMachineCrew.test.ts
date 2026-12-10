@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { warMachineCrewPenalty, warMachineCrewRequired, warMachineFireWeapon } from './warMachineCrew';
 import type { Weapon } from './types';
-import { modDeRegle } from './reglesChiffrees';
+import { ligneDeValeur } from './reglesChiffrees';
 
 /**
  * Équipe des machines de guerre ADE II 8 l.233 : « Les armes sans Équipe complète peuvent être
@@ -72,7 +72,7 @@ describe('warMachineFireWeapon — bake le malus PLAT, ORTHOGONAL à la Recharge
   });
 
   it('la pénalité d\'Équipe incomplète est la rangée de sa règle : −20 (ADE II 8 l.233)', () => {
-    expect(modDeRegle('equipe-incomplete-machine-de-guerre', 'equipe-incomplete')).toBe(-20);
+    expect(ligneDeValeur('equipe-incomplete-machine-de-guerre', 'equipe-incomplete')!.value).toBe(-20);
   });
 
   it('arme sans Qualité equipe → inchangée telle quelle (identité)', () => {

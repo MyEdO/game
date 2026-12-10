@@ -43,9 +43,12 @@ export const LIVRE_DE_SCENE = {
     cheminDeRonde: { id: 'pierre' },
     masse: { id: 'mur' },
     pont: { id: 'planches' },
+    ouvrage: { id: 'ouvrage' },
   },
   'buildings.json': [{
     id: 'maison', type: 'buildings', label: 'Maison du banc', maison: 'Type du bâtiment de test.', roofMaterial: { id: 'tuile' },
+  }, {
+    id: 'ouvrage', type: 'buildings', label: 'Ouvrage du banc', maison: 'Type à ciel ouvert de test.',
   }],
   'materials.json': [
     ...['terre', 'pierre', 'pilier'].map((id) => ({ id, type: 'materials' as const, label: id, domain: 'relief' as const, face: '#665544' })),

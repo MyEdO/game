@@ -2,6 +2,7 @@
  * Les tables du jeu se rassemblent une fois, mais une table tirable dérivée d'une donnée éditable se
  * relit à chaque tirage (#1692, #2889 D10) : le conteneur est figé, jamais la donnée qu'il interroge.
  */
+import { garanti } from '../lib/garanti';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -49,23 +50,27 @@ describe('tablesDuJeu — une donnée tirable éditée se relit au tirage suivan
     expect(figees, 'une famille qui ne relit aucun dataset sert la donnée d’avant l’édition').toEqual([]);
   });
 
-  it('fourchettes des péripéties éditées après le rassemblement : le même dé tire la ligne éditée, puis la livrée une fois restaurée', () => {
+  it('fourchettes d’une table de rencontre éditées après le rassemblement : le même dé tire la ligne éditée, puis la livrée une fois restaurée', () => {
     expect(tablesPosees(), 'les tables posées sont celles du jeu, déjà rassemblées').toBe(tablesDuJeu());
     const { catalogue } = banc.getState();
-    const document = catalogue['peripeties.json'];
+    const tables = catalogue['tables.json']!;
+    const document = garanti(tables.filter((t) => t.kind === 'tiree').find((t) => t.nature === 'rencontre' && t.die.n === 1), 'tables.json', 'table de rencontre');
+    const faces = document.die.sides;
     const livrees = document.entries;
-    const tirer = () => rollTableStep({ tableId: 'route-peripetie-table' }, makeRNG(7));
+    const rangeeA = (jet: number, rangees: typeof livrees) => rangees.find((r) => jet >= (r.min ?? 0) && jet <= (r.max ?? 0))?.id;
+    const tirer = () => rollTableStep({ tableId: document.id }, makeRNG(7));
     const avant = tirer();
-    expect(avant.id, 'le tirage de référence lit la donnée livrée').toBe(livrees.find((p) => p.roll === avant.roll)!.id);
+    expect(avant.id, 'le tirage de référence lit la donnée livrée').toBe(rangeeA(avant.roll, livrees));
 
-    // L'édition du Codex RENVERSE les fourchettes du d10 : la face tirée désigne une autre péripétie.
+    // L'édition du Codex RENVERSE les fourchettes du dé : la face tirée désigne une autre rangée.
+    const renversees = livrees.map((r) => ({ ...r, min: faces + 1 - (r.max ?? 0), max: faces + 1 - (r.min ?? 0) })).reverse();
     banc.recomposer(catalogueDeTest({
       ...livreDe(catalogue),
-      'peripeties.json': { ...document, entries: livrees.map((p) => ({ ...p, roll: 11 - p.roll })).reverse() },
+      'tables.json': tables.map((t) => (t === document ? { ...document, entries: renversees } : t)),
     }));
     const edite = tirer();
     expect(edite.roll, 'même graine, même dé').toBe(avant.roll);
-    expect(edite.id, 'la ligne tirée est celle que la donnée éditée met sur cette face').toBe(livrees.find((p) => p.roll === 11 - avant.roll)!.id);
+    expect(edite.id, 'la ligne tirée est celle que la donnée éditée met sur cette face').toBe(rangeeA(faces + 1 - avant.roll, livrees));
 
     banc.recomposer(catalogue);
     expect(tirer(), 'restaurée, la donnée livrée revient au même tirage').toEqual(avant);

@@ -92,6 +92,7 @@ import { libelleDeLElement } from '../data/schemas/grammaire/cle-d-espace';
 import { LIBELLE_AU_LABEL } from '../data/schemas/grammaire/sourcesDeSpecs';
 import { lecteurDesPoints, noeudsAuChemin, ouverts, pasDeDonnee } from '../data/schemas/grammaire/descente';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
+import { memoByRefDeps } from './monde/sceneMemo';
 import { declarationDeFeuilleDId, estRefEmboitee, porteeDuJugementLocal } from '../data/schemas/grammaire/ref';
 import { idsDe } from '../data/schemas/catalogue/ids';
 import { choixDeLaFeuilleDId } from '../data/schemas/catalogue/choix';
@@ -205,10 +206,6 @@ export type Tool =
   // Emplacement de siège : pose une SceneEntity portant un poste d'artillerie (`engin.id` = engin du
   // catalogue `siege-engines.json`). Le créneau (arc) et l'équipage s'éditent ensuite dans l'inspecteur.
   | { mode: 'emplacement'; trappingId: string }
-  // Crénelage (#841 FU-H) : marque le pourtour peint comme portant un PARAPET crénelé (décoration de
-  // rendu — `paintCrenellated`, orthogonal à `height`). `structure` = id de `structures.json` (le rendu en
-  // dérive merlons/bandes/arase) ; `null` = gomme la marque.
-  | { mode: 'crenelage'; structure: string | null }
   | { mode: 'gomme' };
 
 /** Variantes de l'outil ZONE (rail « zone » de la Palette), la pièce d'abord. `room` et `effect` produisent toutes
@@ -231,7 +228,7 @@ export type WallPaint = 'wall' | 'door' | 'diagBack' | 'diagFwd';
 /** Les faces d'où se découvre une porte secrète, `[valeur, libellé]` (`faceDAreteSchema`, EDO 07 l.263). */
 export const FACES_D_ARETE = optionsDuNoeud(faceDAreteSchema) as [FaceDArete, string][];
 
-/** Les apparences à parapet que le pinceau de crénelage peut poser sous `cat`. */
+/** Les apparences à parapet qu'une façade couronnée peut porter sous `cat` (`cretesDesFacades`). */
 export function apparencesCrenelables(cat: Catalogue = catalogueDuProcessus()) {
   const admises = idsDe('apparenceCrenelee', cat);
   return (cat['structureAppearance.json'] ?? []).filter((apparence) => admises.has(apparence.id));
@@ -338,7 +335,7 @@ export function edgeWallState(scene: Scene, x: number, y: number, side: CellSide
 }
 
 /** EMPRISE du pinceau : le carré de côté `taille` centré sur `p`, rogné à la carte ; vide si `p` est hors
- *  carte. Source UNIQUE des peintres de case (`paintTiles`, `paintHeight`, `paintCrenellated`) et de
+ *  carte. Source UNIQUE des peintres de case (`paintTiles`, `paintHeight`) et de
  *  l'aperçu du trait du canevas. */
 export function empriseDuPinceau(dimensions: { w: number; h: number }, p: Pt, taille: number): Pt[] {
   const { w, h } = dimensions;
@@ -503,9 +500,15 @@ export function entiteDeLaSelection(scene: Scene, sel: Sel): SceneEntity | undef
   return sel?.type === 'entity' ? scene.entities.find((e) => e.id === sel.id) : undefined;
 }
 
+/** Les fautes retenues par entité et par catalogue (`fautesDeLEntite`, #6574). */
+const fautesRetenues = memoByRefDeps<object, readonly Faute[]>();
+
 /** Les fautes de l'entité `ent` sous son schéma (`sceneEntitySchema`, ids jugés sous `cat`), chacune à son chemin
  *  (`validateDocument`) ; aucune pour une entité admise. */
-export const fautesDeLEntite = (ent: unknown, cat: Catalogue): readonly Faute[] => validateDocument(sceneEntitySchema, ent, cat) ?? [];
+export function fautesDeLEntite(ent: unknown, cat: Catalogue): readonly Faute[] {
+  const fautes = (): readonly Faute[] => validateDocument(sceneEntitySchema, ent, cat) ?? [];
+  return typeof ent === 'object' && ent !== null ? fautesRetenues(ent, [cat], fautes) : fautes();
+}
 
 /** La fiche du personnage `ent` (`ficheDuPersonnage`) avec le narratif du projet, s'il est sans faute
  *  (`fautesDeLEntite`) : un brouillon du formulaire peut ne pas l'être, il ne se vérifie qu'à l'enregistrement et à

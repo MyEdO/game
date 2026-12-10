@@ -5,7 +5,7 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { footprintN } from '../noyau/monde/footprint';
 import { peurTerreurFromSize } from './psychology';
-import { sizeRangedMod, effectiveSize, sizeDamageMultiplier, forceOpposedOutcome } from './size';
+import { effectiveSize, sizeDamageMultiplier, forceOpposedOutcome } from './size';
 import { woundsFromHit } from './woundsCalc';
 import {
   isStructure,
@@ -211,11 +211,11 @@ describe('La Taille d’une Structure ne compte QUE son Bonus d’Endurance (AA 
     const mur = struct('mur-de-chateau'); // Énorme en donnée — le pire cas mesuré
     const porte = struct('porte');
     expect(mur.size).toBeUndefined();
-    expect(sizeRangedMod(CAT)[effectiveSize(mur.size)]).toBe(sizeRangedMod(CAT).moyenne); // mod à-toucher au Tir
+    expect(effectiveSize(mur.size)).toBe('moyenne'); // rangée de Taille lue au Tir (`taille-cible-au-tir`)
     expect(footprintN(mur, CAT)).toBe(1); // empreinte de grille (`noyau/monde/footprint.ts` : l'empreinte est DÉCOUPLÉE)
     expect(footprintN(porte, CAT)).toBe(1);
-    expect(sizeDamageMultiplier('monstrueuse', mur.size)).toBe(3); // écart contre Moyenne, pas contre Énorme (×1)
-    expect(forceOpposedOutcome('moyenne', mur.size)).toBe('normal'); // jamais `needCrit`
+    expect(sizeDamageMultiplier('monstrueuse', mur.size, CAT)).toBe(3); // écart contre Moyenne, pas contre Énorme (×1)
+    expect(forceOpposedOutcome('moyenne', mur.size, CAT)).toBe('normal'); // jamais `needCrit`
     expect(peurTerreurFromSize(mur.size, 'moyenne')).toBeNull(); // ni Peur ni Terreur émanant d'un mur
   });
 });

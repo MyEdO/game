@@ -44,7 +44,6 @@ import {
   setPosteEngine,
   addArchitectureBody,
   addArchitectureStorey,
-  paintCrenellated,
   patchWall,
   addArchitecturePart,
   addFacadeSection,
@@ -251,14 +250,14 @@ describe('édition de scène — #841 FU-C : corps/étage sélectionnables et su
     expect(roundTripped.walls).toEqual([{ x: 2, y: 2, side: 'N', window: true }]);
   });
 
-  it.each(['mur-en-pierre', 'porte-de-ville'])('le pinceau offre l’apparence %s et son choix survit au parse', (id) => {
+  it.each(['mur-en-pierre', 'porte-de-ville'])('le crénelage offre l’apparence %s et la façade couronnée qui la porte survit au parse', (id) => {
     const choix = apparencesCrenelables(CAT).find((apparence) => apparence.id === id);
     expect(choix?.label).not.toBe(id);
     expect(choix).toBeDefined();
-    const scene = emptyScene('scene-test', 6, 6, CAT);
-    const peinte = paintCrenellated(scene, { x: 2, y: 3 }, choix!.id, 1, 0);
-    const relue = jugerSousCatalogue(CAT, () => sceneSchema.parse(JSON.parse(JSON.stringify(peinte))));
-    expect(relue.layers?.[0].crenellated?.[3 * 6 + 2]).toBe(id);
+    const corps = addArchitectureBody(emptyScene('scene-test', 6, 6, CAT), undefined, { x: 2, y: 3, w: 1, h: 1 });
+    const couronnee = addFacadeSection(corps.scene, corps.id, { x: 2, y: 3, side: 'N' }, choix!.id, CAT)!;
+    const relue = jugerSousCatalogue(CAT, () => sceneSchema.parse(JSON.parse(JSON.stringify(couronnee.scene))));
+    expect(relue.architecture?.[0].facades[0].appearance).toBe(id);
   });
 });
 

@@ -76,6 +76,7 @@ import { type Combatant, type ContexteDeTest, type Difficulty, type NavalTraitRe
 import { jouerLaJournee, type CascadeApplier } from './cascade';
 import { checkPartyWiped } from './partyWipe';
 import { composeRollLabel, monoStep, choiceStep, displayStep, surfaceOf, pousseSi, testeurDOffice, worldStep, type GroupeDuTest } from './rollSeam';
+import { deDeRencontreDuJour } from './rencontresDeVoyage';
 import type { BuiltCascadeStep } from './stepBrand';
 import { equipageApte, porteurParId } from './monde/combatants';
 import { garanti } from '../lib/garanti';
@@ -428,6 +429,9 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
     // La chance du péril est un dé de monde : c'est le fleuve qui vérifie (étape MONDE, routée au siège MJ).
     steps.push(displayStep({ ...commun, worldOwner: true }));
   }
+
+  // LDB 51 l.208 ; CRB 076 l.183
+  pousseSi(steps, deDeRencontreDuJour(get, route, 'fleuve-rencontre'));
 
   return { steps, log: logs };
 }

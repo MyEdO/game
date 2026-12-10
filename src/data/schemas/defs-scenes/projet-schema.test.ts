@@ -846,7 +846,7 @@ describe('projetSchema — un id de personnage ne se répète pas entre les scè
 });
 
 /**
- * CARDINAL de la grille (#1789) — `tiles`, `height` et `crenellated` sont des tableaux PARALLÈLES
+ * CARDINAL de la grille (#1789) — `tiles` et `height` sont des tableaux PARALLÈLES
  * aplatis indexés `y·w+x` : l'un d'eux plus court que `w×h` rendrait des trous au MÊME index.
  * `tileAt` (`noyau/monde/scene.ts`) ne porte AUCUN repli de tuile ; c'est cette porte qui le permet.
  */
@@ -872,30 +872,12 @@ describe('sceneSchema — chaque tableau parallèle d’une couche porte EXACTEM
     ]);
   });
 
-  it('`crenellated` amputé est refusé en NOMMANT `crenellated`, et les deux tableaux présents au cardinal passent', () => {
-    expect(fautes(avecCouches([{ z: 0, tiles: pleine(16), crenellated: Array.from({ length: 4 }, () => null) }]))).toEqual([
-      'scène « scene-1 » › couches « 0 » › créneaux :: `crenellated` porte 4 entrée(s) pour une grille 4×4 — il en faut EXACTEMENT 16',
-    ]);
-    expect(parserSousCatalogue(projetSchema, avecCouches([{ z: 0, tiles: pleine(16), height: Array.from({ length: 16 }, () => 0), crenellated: Array.from({ length: 16 }, () => null) }]), catalogueDuProcessus()).success).toBe(true);
-  });
-
   it('un étage pose ses planchers à leur cote : un plancher d’une couche haute sans hauteur au-dessus du sol est refusé, ses cases nommées (MyEdO/game#6515)', () => {
     const etage = (cote: number) => ({ z: 1, tiles: ['sol', ...pleine(15, 'vide')], height: [cote, ...Array<number>(15).fill(0)] });
     expect(fautes(avecCouches([{ z: 0, tiles: pleine(16) }, etage(0)]))).toEqual([
       'scène « scene-1 » › couches « 1 » › hauteurs :: la couche 1 pose 1 plancher(s) sans cote au-dessus du sol, dont (0, 0) : un étage porte la hauteur de son plancher',
     ]);
     expect(parserSousCatalogue(projetSchema, avecCouches([{ z: 0, tiles: pleine(16) }, etage(3)]), catalogueDuProcessus()).success).toBe(true);
-  });
-
-  it('une cellule crénelée désigne une apparence à parapet et conserve les autres cellules nulles', () => {
-    const avecCrete = (id: string) => avecCouches([{ z: 0, tiles: pleine(16), crenellated: [id, ...Array<null>(15).fill(null)] }]);
-    expect(parserSousCatalogue(projetSchema, avecCrete('mur-en-pierre'), catalogueDuProcessus()).success).toBe(true);
-    for (const id of ['inconnue-1615', 'cloison-bois']) {
-      const r = parserSousCatalogue(projetSchema, avecCrete(id), catalogueDuProcessus());
-      expect(r.error?.issues).toEqual([
-        expect.objectContaining({ path: ['scenes', 0, 'layers', 0, 'crenellated', 0], message: expect.stringContaining('structureAppearance.json?parapet') }),
-      ]);
-    }
   });
 
   it('les couches EXACTES passent, et une scène sans couche du tout n’invente rien', () => {

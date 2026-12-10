@@ -12,11 +12,12 @@
  *                   posé via `putLayer`. Marqueurs nettoyés → base propre. Les grilles `walled` (box-drawing)
  *                   parsent tuiles + murs d'arête (`parseWalledAscii`) — les murs sont posés à l'étape 4.
  *   3. relief     : hauteurs métriques (`paintHeight`) par cellule — rect / cell / ramp (interpolation), puis
- *                   `cells` (enceinte/tunnel/départ) et `cells.stair` (volées : rampe interpolée entre deux
+ *                   `cells` (enceinte/tunnel/départ, la bande en corps d'ouvrage) et `cells.stair` (volées : rampe interpolée entre deux
  *                   surfaces + trémie, #780 — connexité verticale DÉRIVÉE, pas d'escalier au
  *                   pathfinding).
  *   4. walls      : murs d'arête (`setEdgeWall` + `patchWall` structure) / diagonales (`toggleDiagonalWall`).
- *   5. architecture : `spec.architecture` copié tel quel (masses/façades) — non encore validé.
+ *   5. architecture : `spec.architecture` copié tel quel (masses/façades), devant le corps d'ouvrage de `cells` —
+ *                   non encore validé.
  *   6. entities   : `spec.entities` bruts + heroStart + interprétation du `bind` aux positions scannées.
  *   7. zones      : entryPoints / restZones / effectZones / triggers / dialogues.
  *   8. encounters : `buildEncounters` (terse → entités cachées + members).
@@ -70,13 +71,13 @@ import { buildEncounter, type AuthoredEnemy } from './monde/encounterAuthoring';
 import { chebyshev } from '../engine/grid';
 import { seatAssignmentDefects, type SeatAssignments } from './monde/seating';
 import { massFootprintCells } from './monde/buildings';
+import { structureAppearance } from './monde/volume/structures';
 import {
   type Pt,
   setEdgeWall,
   patchWall,
   toggleDiagonalWall,
   paintHeight,
-  paintCrenellated,
   paintTiles,
   fillTerrainRect,
   addLayer,
@@ -95,6 +96,7 @@ import {
   bodyFootCells,
   adoptableOpeningsAt,
   appentisDeCourSansCour,
+  rectCoverOf,
 } from './sceneEdit';
 import { edgeWallState } from './sceneEditLecture';
 import { HORS_PROJET } from './monde/idsDEntites';
@@ -195,8 +197,9 @@ export interface EncounterSpec {
  *  d'une enceinte : une lettre = la case entière, self-documentée — sol, structure et rôle décrits
  *  d'un seul tenant, à un seul endroit.
  *  - `wall` : ENCEINTE PLEINE. Auto-pose une ZONE REMPART sur la couche z+1 (bloc solide `height` m + chemin
- *    de ronde marchable + crénelure) → le z0 devient impassable (MASSE DE MUR) et le rendu (falaise + merlons)
- *    suit. `structure` = apparence crénelée (id `structureAppearance`). Le sol z0 = `terrain` (fondation).
+ *    de ronde marchable) → le z0 devient impassable (MASSE DE MUR) ; la bande entière est un corps d'ouvrage à
+ *    ciel ouvert, dont la façade du côté `facing` est couronnée (#6529). `structure` = apparence à parapet de cette
+ *    façade (id `structureAppearance`). Le sol z0 = `terrain` (fondation).
  *  - `gate` : TUNNEL brèchable. Comme `wall` (chemin de ronde CONTINU au-dessus, gatehouse) MAIS le z0 reste
  *    PASSABLE et une structure-porte (`structure`, herse) est posée sur l'arête EXTÉRIEURE (`facing`) = la
  *    BOUCHE du périmètre. Intacte elle bloque le passage (`wallBetween`) ; abattue → brèche ouverte.
@@ -247,11 +250,10 @@ export interface MapSpec {
    *  `appearance` de rendu sans PV (id de `structureAppearance.json`, ex. cloison `mur-en-bois`), ou
    *  les deux. Ids validés contre les catalogues à la compilation (`assertAuthoredIds`). */
   wallLegend?: Record<string, WallOverlay>;
-  /** HAUTEUR (relief) pilotée par l'ASCII (coordonnée-free) : char de LÉGENDE → hauteur métrique, `number` seul
-   *  (`{ '4': 4, '3': 3 }` pour une rampe), OU `{ height, parapet }` pour une ZONE REMPART solide crénelée
-   *  (`{ W: { height: 4, parapet: 'mur-en-pierre' } }` → face de maçonnerie + crénelure de périmètre au rendu).
-   *  Toute case portant le char (n'importe quel étage) prend cette hauteur — remplace les `relief` en coordonnées. */
-  elevate?: Record<string, number | { height: number; parapet: string }>;
+  /** HAUTEUR (relief) pilotée par l'ASCII (coordonnée-free) : char de LÉGENDE → hauteur métrique
+   *  (`{ '4': 4, '3': 3 }` pour une rampe). Toute case portant le char (n'importe quel étage) prend cette hauteur —
+   *  remplace les `relief` en coordonnées. */
+  elevate?: Record<string, number>;
   /** RECETTE par LETTRE de CASE COMPLÈTE (`CellRecipe`) : `wall` (enceinte pleine), `gate` (tunnel brèchable),
    *  `hero` (départ), `stair` (volée d'escalier, #780). Une lettre `cells` résout son `terrain` dans la
    *  légende ASCII, puis auto-pose sa structure/rôle (zone rempart z+1, herse, heroStart, rampe interpolée
@@ -433,7 +435,7 @@ export function validateArchitectureResiduals(scene: Scene, cat: Catalogue = cat
       if (mass.derived) continue;
       for (const key of massFootprintCells(mass.footprint)) spokenFor.add(key);
     }
-    for (const cells of roofExclusionsByZ(body).values()) for (const key of cells) spokenFor.add(key);
+    for (const cells of roofExclusionsByZ(body, cat).values()) for (const key of cells) spokenFor.add(key);
   }
   const claimable = new Set<string>();
   for (const z of new Set([0, ...scene.layers.map((layer) => layer.z)]))
@@ -493,7 +495,7 @@ function validateBuildingMasses(scene: Scene, cat: Catalogue): void {
     // étages, comme la dérivation qui n'y pose aucune masse (`deriveArchitectureMasses`) —
     // l'exiger à l'étage du dessous réclamerait un toit sous le ciel que l'auteur vient d'ouvrir.
     const sky = new Set<string>();
-    for (const cells of roofExclusionsByZ(body).values()) for (const key of cells) sky.add(key);
+    for (const cells of roofExclusionsByZ(body, cat).values()) for (const key of cells) sky.add(key);
     // EMPRISE du corps PAR ÉTAGE (`bodyFootCellsByZ`) : `floorAt` rend le plancher de la scène
     // ENTIÈRE (tous corps confondus) et un bâtiment peut se décrire en plusieurs corps SUPERPOSÉS
     // (rez de l'un, étage de l'autre) — la couverture ne s'exige d'un corps qu'aux étages où il
@@ -604,7 +606,7 @@ function validateBuildingMasses(scene: Scene, cat: Catalogue): void {
 /** Une case d'étage (z>0) doit REPOSER sur quelque chose — plancher/pavé au sol, ou une masse de
  *  l'étage inférieur — jamais un sol NU, c.-à-d. tout terrain sans `built` (#825ter, mesuré : 5 cases de La Diligence
  *  posées sur l'herbe, rien ne le détectait). Portée aux SEULS étages qui portent une masse de
- *  bâtiment (`ArchitectureBody.masses`) : un chemin de ronde (`elevate`+parapet, hors masses) est un
+ *  bâtiment (`ArchitectureBody.masses`) : un chemin de ronde (corps d'ouvrage de `cells.wall`, sans masse) est un
  *  système DÉJÀ validé à part (#818) — sa surface porte sur la maçonnerie du rempart, jamais un
  *  plancher/pavé, et ce n'est pas ce que cette règle vérifie. `tolerated` = cases DÉJÀ mesurées
  *  fautives sur un plan EXISTANT (`MapSpec.knownUnsupportedFloor`), tolérées ICI le temps du lot de
@@ -711,25 +713,18 @@ export function buildScene(spec: MapSpec, cat: Catalogue = catalogueDuProcessus(
     s = fillTerrainRect(s, { x, y, w: rw, h: rh }, terrain, z);
   }
 
-  // 3. relief (coordonnées, repli) PUIS 3bis les hauteurs pilotées par l'ASCII (`elevate`) : nombre = pente/
-  //    palier ; objet `{height, parapet}` = hauteur + marquage CRÉNELÉ (décoration de crête sur le pourtour).
+  // 3. relief (coordonnées, repli) PUIS 3bis les hauteurs pilotées par l'ASCII (`elevate`) : pente/palier.
   for (const r of spec.relief ?? []) s = applyRelief(s, r);
-  for (const c of elevateCells) {
-    const cfg = spec.elevate![c.char];
-    s = paintHeight(s, { x: c.x, y: c.y }, typeof cfg === 'number' ? cfg : cfg.height, 1, c.z);
-    if (typeof cfg === 'object') s = paintCrenellated(s, { x: c.x, y: c.y }, cfg.parapet, 1, c.z);
-  }
+  for (const c of elevateCells) s = paintHeight(s, { x: c.x, y: c.y }, spec.elevate![c.char], 1, c.z);
 
   // 3ter. cells : recette par LETTRE de case complète. Une lettre-mur/porte AUTO-POSE une ZONE REMPART sur
-  //   la couche z+1 (bloc solide de `height` m + chemin de ronde marchable + crénelure `structure`) → le z0
-  //   devient impassable (MASSE DE MUR, `isWalkable`) et le rendu (falaise + merlons) suit tout seul. Une
+  //   la couche z+1 (bloc solide de `height` m + chemin de ronde marchable) → le z0 devient impassable (MASSE DE
+  //   MUR, `isWalkable`) et le rendu (falaise) suit tout seul ; la bande est un corps d'ouvrage (ci-dessous). Une
   //   porte laisse EN PLUS le z0 en TUNNEL (via `gateTunnelAt`) et pose sa herse (`WallSpec structure`) sur la
   //   BOUCHE = l'arête `facing` UNIQUEMENT là où elle borde l'EXTÉRIEUR de la bande (voisin hors bande) ; les
   //   arêtes internes d'une bande épaisse n'en portent pas (une seule herse à abattre). GÉNÉRAL, toute forme.
-  const bandSet = new Set(cellCells.filter((c) => spec.cells![c.char].wall || spec.cells![c.char].gate).map((c) => `${c.x},${c.y},${c.z}`));
-  // Apparence de CRÉNELURE de la bande = la structure du mur plein (`#`) — merlons de PÉRIMÈTRE dérivés par
-  // `cretesDePerimetre` (décoration de rendu, ne coupe pas la LdV plongeante). Toute la bande la porte (crête continue).
-  const crestApp = Object.values(spec.cells ?? {}).find((r) => r.wall)?.wall?.structure;
+  const bande = cellCells.filter((c) => spec.cells![c.char].wall || spec.cells![c.char].gate);
+  const bandSet = new Set(bande.map((c) => `${c.x},${c.y},${c.z}`));
   const cellWalls: WallSpec[] = [];
   for (const c of cellCells) {
     const rec = spec.cells![c.char];
@@ -747,8 +742,6 @@ export function buildScene(spec: MapSpec, cat: Catalogue = catalogueDuProcessus(
       s = addLayer(s, zz, cat);
       s = paintTiles(s, { x: c.x, y: c.y }, defautsDeCompilation.cheminDeRonde.id, 1, zz);
       s = paintHeight(s, { x: c.x, y: c.y }, height, 1, zz);
-      // CRÉNELURE (décoration) : marque le chemin de ronde → merlons sur le PÉRIMÈTRE de la bande.
-      if (crestApp) s = paintCrenellated(s, { x: c.x, y: c.y }, crestApp, 1, zz);
     }
     if (rec.gate) {
       const facing = rec.gate.facing ?? 'N';
@@ -760,6 +753,44 @@ export function buildScene(spec: MapSpec, cat: Catalogue = catalogueDuProcessus(
       const pos = { x: c.x, y: c.y };
       s = pasteEntity(s, HORS_PROJET, { id: '', kind: 'heroStart', pos, ...(c.z ? { z: c.z } : {}) }, pos, c.z, cat).scene;
     }
+  }
+
+  // OUVRAGE (#6529) : la bande est UN corps d'architecture du type d'ouvrage des défauts de compilation
+  //   (`defauts-de-compilation.json › ouvrage`, un type à ciel ouvert). Étage z : ses murs pleins ; étage z+1 : toute la bande, la porte
+  //   comprise, qui sans partie dessous devient la VOÛTE de son passage (`capsSolid`). Sa façade à z+1, de
+  //   l'apparence du mur plein, est couronnée (`cretesDesFacades`) sur chaque arête de la bande du côté `facing`
+  //   de sa case qui borde le dehors (voisin hors bande), sauf la bouche d'une porte dont la structure porte déjà
+  //   sa couronne (`StructureAppearanceDef.parapet`, `couronnesDuMonde`).
+  const couronne = Object.values(spec.cells ?? {}).find((r) => r.wall)?.wall?.structure;
+  if (bande.length) {
+    const type = cat['defauts-de-compilation.json'].ouvrage;
+    const parties = (cases: typeof bande) => rectCoverOf(new Set(cases.map((c) => `${c.x},${c.y}`))).map((foot, i) => ({ id: `partie-${i + 1}`, foot }));
+    const etages = [...new Set(bande.map((c) => c.z))];
+    const corps: ArchitectureBody = {
+      id: type.id,
+      style: { id: type.id },
+      storeys: etages.flatMap((z) => {
+        const ici = bande.filter((c) => c.z === z);
+        return [
+          { id: `z${z}`, z, parts: parties(ici.filter((c) => spec.cells![c.char].wall)), roomZoneIds: [] },
+          { id: `z${z + 1}`, z: z + 1, parts: parties(ici), roomZoneIds: [] },
+        ];
+      }),
+      facades: couronne ? etages.map((z) => ({
+        id: `couronne-z${z + 1}`,
+        z: z + 1,
+        appearance: couronne,
+        edges: bande.filter((c) => c.z === z).flatMap((c) => {
+          const rec = spec.cells![c.char];
+          const facing = (rec.wall ?? rec.gate)!.facing ?? 'N';
+          const [nx, ny] = facing === 'N' ? [c.x, c.y - 1] : facing === 'E' ? [c.x + 1, c.y] : facing === 'S' ? [c.x, c.y + 1] : [c.x - 1, c.y];
+          if (bandSet.has(`${nx},${ny},${c.z}`) || (rec.gate && structureAppearance(rec.gate.structure, cat).parapet)) return [];
+          return [{ ...canonEdge(c.x, c.y, facing), z: z + 1 }];
+        }),
+      })) : [],
+      masses: [],
+    };
+    s = { ...s, architecture: [...(s.architecture ?? []), corps] };
   }
 
   // 3quater. stair : volées d'escalier — rampe interpolée entre deux surfaces + trémie (#780).
@@ -826,7 +857,7 @@ export function buildScene(spec: MapSpec, cat: Catalogue = catalogueDuProcessus(
 
   // 5. architecture (copie non validée — la validation tourne en fin de fonction, §9, une fois les
   //    zones connues : les masses se valident contre le plancher RÉEL, pas contre elles-mêmes).
-  if (spec.architecture?.length) s = { ...s, architecture: copyArchitecture(spec.architecture) };
+  if (spec.architecture?.length) s = { ...s, architecture: [...copyArchitecture(spec.architecture), ...(s.architecture ?? [])] };
 
   // 6. entities brutes + heroStart + bind
   if (spec.entities?.length) s = { ...s, entities: [...s.entities, ...spec.entities] };
@@ -1025,7 +1056,7 @@ export function buildScene(spec: MapSpec, cat: Catalogue = catalogueDuProcessus(
  * carte se construirait avec une arête sans matière. La garde porte sur TOUTES les sources d'id du
  * spec, jamais sur la seule table la plus récente : `wallLegend` (y compris un char déclaré mais absent
  * de la grille), les arêtes COMPILÉES (`walled`, `walls[]`, diagonales, herses de `cells`),
- * `cells.wall/gate` et `elevate[].parapet`. Même politique fail-fast que la collision de graines de
+ * `cells.wall/gate`. Même politique fail-fast que la collision de graines de
  * `zonesFromSeeds` : un plan faux ne se joue pas à moitié.
  */
 function assertAuthoredIds(spec: MapSpec, scene: Scene, cat: Catalogue): void {
@@ -1058,11 +1089,9 @@ function assertAuthoredIds(spec: MapSpec, scene: Scene, cat: Catalogue): void {
     appearance(seg.appearance, source);
   }
   for (const [ch, rec] of Object.entries(spec.cells ?? {})) {
-    appearance(rec.wall?.structure, `cells.${ch}.wall.structure`); // crénelure = APPARENCE (cf. `CellRecipe`)
+    appearance(rec.wall?.structure, `cells.${ch}.wall.structure`); // apparence de façade (cf. `CellRecipe`)
     structure(rec.gate?.structure, `cells.${ch}.gate.structure`);
   }
-  for (const [ch, cfg] of Object.entries(spec.elevate ?? {}))
-    if (typeof cfg === 'object') appearance(cfg.parapet, `elevate.${ch}.parapet`);
   if (inconnus.length)
     throw new Error(
       `buildScene « ${spec.id} » : id(s) de catalogue inconnu(s) —\n  ` +

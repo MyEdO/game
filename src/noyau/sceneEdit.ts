@@ -24,7 +24,6 @@ import {
   CellSide,
   canonEdge,
   EncounterMember,
-  crenellatedAt,
   heightAt,
   layerTiles,
   porteAuteur,
@@ -371,12 +370,13 @@ export function patchBuildingMass(scene: Scene, bodyId: string, massId: string, 
  *  tableau, et deux tels corps se disputent silencieusement le même plancher : au plus UN par scène,
  *  vérifié par `validateArchitectureResiduals` (`noyau/mapSpec.ts`). L'auteur redimensionne ensuite ce
  *  volume (`resizeSel`) au lieu de partir d'un corps qui revendique toute la scène.
- *  `style` est le TYPE de bâtiment (`buildings.json`), OPTIONNEL au schéma : un corps qui n'en porte
- *  aucun est un bâti sans type (bourg, hameau, corps composite). */
+ *  `style` est le TYPE de bâtiment (`buildings.json`), OPTIONNEL au schéma, que le corps nomme par une référence
+ *  à lui (jamais l'objet reçu, qu'un catalogue peut porter) : un corps qui n'en porte aucun est un bâti sans type
+ *  (bourg, hameau, corps composite). */
 export function addArchitectureBody(scene: Scene, style: ArchitectureBody['style'], foot: RectDeCases): { scene: Scene; id: string; storeyId: string } {
   const id = nextEntityId('architecture', (scene.architecture ?? []).map((body) => body.id));
   const part: ArchitecturePart = { id: nextEntityId('part', []), foot: boundedRect(scene, foot) };
-  const body: ArchitectureBody = { id, ...(style === undefined ? {} : { style }), storeys: [{ id: 'z0', z: 0, parts: [part], roomZoneIds: [] }], facades: [], masses: [] };
+  const body: ArchitectureBody = { id, ...(style === undefined ? {} : { style: { id: style.id } }), storeys: [{ id: 'z0', z: 0, parts: [part], roomZoneIds: [] }], facades: [], masses: [] };
   return { scene: { ...scene, architecture: [...(scene.architecture ?? []), body] }, id, storeyId: body.storeys[0].id };
 }
 
@@ -474,11 +474,9 @@ export function fillTerrainRect(scene: Scene, rect: RectDeCases, terrain: Terrai
 }
 
 /**
- * REDIMENSIONNE la grille : chaque couche est re-tissée à la nouvelle taille, tuiles, hauteurs
- * métriques ET crénelure recopiées dans la zone COMMUNE — les TROIS tableaux par case suivent
- * l'index aplati `y·w+x`, et un merlon hors de la nouvelle grille disparaît avec sa case. `height`
- * comme `crenellated` ne sont conservés que s'ils portent une valeur (≠ 0 pour l'un, non nulle pour
- * l'autre).
+ * REDIMENSIONNE la grille : chaque couche est re-tissée à la nouvelle taille, tuiles et hauteurs
+ * métriques recopiées dans la zone COMMUNE — les deux tableaux par case suivent l'index aplati `y·w+x`.
+ * `height` n'est conservé que s'il porte une valeur non nulle.
  *
  * La SEMENCE des cases neuves est celle de la naissance d'une couche (`addLayer`, `buildScene`) : la
  * base (`z === 0`) reçoit le sol de la semence, un étage naît ABSENT
@@ -498,19 +496,15 @@ export function resizeGrid(scene: Scene, w: number, h: number, decalage: { x: nu
     const semence: Terrain = layer.z === 0 ? cat['semences-de-scene.json'].terrain.id : terrainAbsent(cat);
     const tiles = new Array(w * h).fill(semence) as Terrain[];
     const height = new Array(w * h).fill(0) as number[];
-    const crenellated = new Array(w * h).fill(null) as (string | null)[];
     let hasHeight = false;
-    let hasCrenellated = false;
     for (let y = Math.max(0, -dy); y < Math.min(scene.dimensions.h, h - dy); y++)
       for (let x = Math.max(0, -dx); x < Math.min(scene.dimensions.w, w - dx); x++) {
         const i = (y + dy) * w + x + dx;
         tiles[i] = tileAt(scene, x, y, layer.z, cat);
         const hv = heightAt(scene, x, y, layer.z);
         if (hv) { height[i] = hv; hasHeight = true; }
-        const cv = crenellatedAt(scene, x, y, layer.z);
-        if (cv) { crenellated[i] = cv; hasCrenellated = true; }
       }
-    return putLayer(s, layer.z, tiles, hasHeight ? height : undefined, hasCrenellated ? crenellated : undefined);
+    return putLayer(s, layer.z, tiles, hasHeight ? height : undefined);
   }, { ...scene, dimensions: { w, h }, layers: [] });
   const translatee = translaterLaScene(retissee, dx, dy);
   const zone = translatee.zoneJouable;
@@ -612,18 +606,6 @@ export function paintHeight(scene: Scene, p: Pt, metres: number, brush: number, 
   const height = [...(layer.height ?? new Array(w * h).fill(0))];
   for (const c of cases) height[c.y * w + c.x] = metres;
   return { ...scene, layers: scene.layers.map((l) => (l.z === layer.z ? { ...l, height } : l)) };
-}
-
-/** Écrit l'apparence à parapet sur le carré de côté `brush` centré sur `p` à l'étage `z`.
- *  `null` efface la cellule. Le rendu en dérive les merlons de périmètre. */
-export function paintCrenellated(scene: Scene, p: Pt, apparence: string | null, brush: number, z = 0): Scene {
-  const cases = empriseDuPinceau(scene.dimensions, p, brush);
-  if (!cases.length) return scene;
-  const { w, h } = scene.dimensions;
-  const layer = scene.layers.find((l) => l.z === z) ?? scene.layers[0];
-  const crenellated = [...(layer.crenellated ?? new Array(w * h).fill(null))] as (string | null)[];
-  for (const c of cases) crenellated[c.y * w + c.x] = apparence;
-  return { ...scene, layers: scene.layers.map((l) => (l.z === layer.z ? { ...l, crenellated } : l)) };
 }
 
 /** Pose à p un emplacement via `siegeEmplacementEntity` : sa référence et son poste désignent le
@@ -1027,27 +1009,33 @@ function placerDesCopies(scene: Scene, modele: SceneEntity, nombre: number, cont
   return { scene: posee, ids };
 }
 
-/** Duplique l'entité sur sa couche, en préférant la case sud-est du premier anneau si son empreinte y tient.
- *  Sans place, garde la scène et l'identifiant de l'entité sélectionnée. */
+/** `scene` où chaque copie `ids` de l'entité `id` entre dans chaque rencontre de `id` au même titre (camp et pilotage
+ *  compris), sans la monture qu'il chevauche ni la désignation du navire de campagne. */
+function avecLesAppartenancesDe(scene: Scene, id: string, ids: readonly string[]): Scene {
+  const encounters = scene.encounters.map((enc) => {
+    const m = enc.members?.find((mm) => mm.entityId.id === id);
+    return m ? { ...enc, members: [...enc.members!, ...ids.map((copie) => champs(m, {
+      entityId: { id: copie }, ridesEntityId: undefined, navireDeCampagne: undefined,
+    }))] } : enc;
+  });
+  return { ...scene, encounters };
+}
+
+/** Duplique l'entité sur sa couche, en préférant la case sud-est du premier anneau si son empreinte y tient ; la copie
+ *  entre dans les rencontres de l'entité (`avecLesAppartenancesDe`). Sans place, garde la scène et l'identifiant de
+ *  l'entité sélectionnée. */
 export function dupliquerLEntite(scene: Scene, ent: SceneEntity, contexte: ContexteDesCopies): { scene: Scene; id: string } {
   const posee = placerDesCopies(scene, ent, 1, contexte, { x: ent.pos.x + 1, y: ent.pos.y + 1 });
-  return { scene: posee.scene, id: posee.ids[0] ?? ent.id };
+  return posee.ids.length ? { scene: avecLesAppartenancesDe(posee.scene, ent.id, posee.ids), id: posee.ids[0] } : { scene, id: ent.id };
 }
 
 /** Pose une troupe de `n` copies du personnage `ent` (`placerDesCopies`). Chaque copie tire ses Caractéristiques
- *  au hasard (LDB 77 l.108), sauf sur la fiche d'un individu nommé (`ficheNommee`, LDB 77 l.85), et entre dans chaque rencontre de `ent` au même titre, sans la monture qu'il chevauche ni
- *  la désignation du navire de campagne. Moins de `n` copies quand la couche manque de cases. */
+ *  au hasard (LDB 77 l.108), sauf sur la fiche d'un individu nommé (`ficheNommee`, LDB 77 l.85), et entre dans les
+ *  rencontres de `ent` (`avecLesAppartenancesDe`). Moins de `n` copies quand la couche manque de cases. */
 export function poserUneTroupe(scene: Scene, ent: SceneEntity, n: number, contexte: ContexteDesCopies): { scene: Scene; ids: string[] } {
   const modele: SceneEntity = ficheNommee(ent, contexte.presetDe, contexte.catalogue) ? ent : { ...ent, combat: { ...ent.combat, randomChars: true } };
   const { scene: posee, ids } = placerDesCopies(scene, modele, n, contexte);
-  if (!ids.length) return { scene, ids };
-  const encounters = posee.encounters.map((enc) => {
-    const m = enc.members?.find((mm) => mm.entityId.id === ent.id);
-    return m ? { ...enc, members: [...enc.members!, ...ids.map((id) => champs(m, {
-      entityId: { id }, ridesEntityId: undefined, navireDeCampagne: undefined,
-    }))] } : enc;
-  });
-  return { scene: { ...posee, encounters }, ids };
+  return ids.length ? { scene: avecLesAppartenancesDe(posee, ent.id, ids), ids } : { scene, ids };
 }
 
 /** Pose un point d'entrée nommé `entree-N` (premier libre) à p, plafonné sur une case de la zone jouable comme
@@ -2269,17 +2257,15 @@ function patchEntityCombat(scene: Scene, id: string, patch: Partial<NonNullable<
   return { ...scene, entities: scene.entities.map((e) => (e.id === id ? { ...e, combat: { ...e.combat, ...patch } } : e)) };
 }
 
-/** Pose (ou REMPLACE) la couche `z` avec des tuiles complètes + hauteurs et crénelure optionnelles, triée
- *  par z. Brique d'import d'une grille ASCII entière (`buildScene`) — là où `paintTiles`/`paintHeight`/
- *  `paintCrenellated` posent case par case. `crenellated` ABSENT garde celle de la couche remplacée (la
- *  pose ne parle que de ce qu'elle porte) ; PRÉSENT, il la remplace — c'est la voie du redimensionnement,
- *  qui remappe les merlons sur la nouvelle grille. */
-export function putLayer(scene: Scene, z: number, tiles: Terrain[], height?: number[], crenellated?: (string | null)[]): Scene {
+/** Pose (ou REMPLACE) la couche `z` avec des tuiles complètes + hauteurs optionnelles, triée par z. Brique d'import
+ *  d'une grille ASCII entière (`buildScene`) et du redimensionnement — là où `paintTiles`/`paintHeight` posent case par
+ *  case. */
+export function putLayer(scene: Scene, z: number, tiles: Terrain[], height?: number[]): Scene {
   // CARDINAL de la grille (#1789) : le refine du schéma garde les DOCUMENTS, ce mutateur garde le
   // RUNTIME — une couche posée courte rendrait des trous que `tileAt` devrait replier, et le repli
   // masquerait la pose malformée (`terrainWalkable(undefined) === false` là où le sol est praticable).
   const attendu = scene.dimensions.w * scene.dimensions.h;
-  const court = ([['tiles', tiles.length], ['height', height?.length], ['crenellated', crenellated?.length]] as const).find(
+  const court = ([['tiles', tiles.length], ['height', height?.length]] as const).find(
     ([, n]) => n !== undefined && n !== attendu,
   );
   if (court)
@@ -2287,9 +2273,7 @@ export function putLayer(scene: Scene, z: number, tiles: Terrain[], height?: num
       `putLayer : couche z=${z}, \`${court[0]}\` porte ${court[1]} entrée(s) pour une grille `
       + `${scene.dimensions.w}×${scene.dimensions.h} — il en faut EXACTEMENT ${attendu}`,
     );
-  const prev = scene.layers.find((l) => l.z === z);
-  const merlons = crenellated ?? prev?.crenellated;
-  const layer = { z, tiles, ...(height ? { height } : {}), ...(merlons ? { crenellated: merlons } : {}) };
+  const layer = { z, tiles, ...(height ? { height } : {}) };
   const others = scene.layers.filter((l) => l.z !== z);
   return { ...scene, layers: [...others, layer].sort((a, b) => a.z - b.z) };
 }
@@ -2318,11 +2302,12 @@ export function realFloorAt(scene: Pick<Scene, 'dimensions' | 'effectZones' | 'l
   };
 }
 
-/** Cases explicitement retirées de la dérivation/couverture (#829, `ArchitectureBody.roofExclusions`,
- *  cour à ciel ouvert à ÉTAGE) — indexées par étage, partagées par `validateBuildingMasses` (la
- *  couverture n'y est plus exigée) et `deriveArchitectureMasses` (le plancher réel y est ignoré). */
-export function roofExclusionsByZ(body: ArchitectureBody): Map<number, Set<string>> {
-  const out = new Map<number, Set<string>>();
+/** Cases retirées de la dérivation/couverture (#829) — indexées par étage, partagées par `validateBuildingMasses` (la
+ *  couverture n'y est plus exigée) et `deriveArchitectureMasses` (le plancher réel y est ignoré) : celles que le corps
+ *  déclare à ciel ouvert (`ArchitectureBody.roofExclusions`, cour à ÉTAGE), et toute l'emprise d'un corps dont le type
+ *  de bâtiment est à ciel ouvert (`buildings.json › roofMaterial` absent, `bodyFootCellsByZ`). */
+export function roofExclusionsByZ(body: ArchitectureBody, cat: Catalogue = catalogueDuProcessus()): Map<number, Set<string>> {
+  const out = body.style && !buildingRoofMaterial(body.style, cat) ? bodyFootCellsByZ(body) : new Map<number, Set<string>>();
   for (const ex of body.roofExclusions ?? []) {
     const set = out.get(ex.z) ?? (out.set(ex.z, new Set()).get(ex.z)!);
     for (let y = ex.rect.y; y < ex.rect.y + ex.rect.h; y++)
@@ -2722,7 +2707,7 @@ export function deriveArchitectureMasses(scene: SceneDesToits, cat: Catalogue = 
       for (let z = mass.z - mass.levels + 1; z <= mass.z; z++)
         for (const key of cells) claimed.add(`${key},${z}`);
     }
-    for (const [z, cells] of roofExclusionsByZ(body))
+    for (const [z, cells] of roofExclusionsByZ(body, cat))
       for (const key of cells) claimed.add(`${key},${z}`);
   }
 
@@ -2732,7 +2717,7 @@ export function deriveArchitectureMasses(scene: SceneDesToits, cat: Catalogue = 
   // étage ne coiffe une case déclarée à ciel ouvert.
   const sky = new Set<string>();
   for (const body of bodies)
-    for (const cells of roofExclusionsByZ(body).values()) for (const key of cells) sky.add(key);
+    for (const cells of roofExclusionsByZ(body, cat).values()) for (const key of cells) sky.add(key);
 
   return bodies.map((body) => {
     const overrides = body.masses.filter((mass) => !mass.derived);
@@ -2899,7 +2884,6 @@ export function appliquerOutil(scene: Scene, tool: Tool, p: Pt, geste: GesteDOut
   switch (tool.mode) {
     case 'terrain': return { scene: paintTiles(scene, p, tool.terrain, brush, z) };
     case 'hauteur': return { scene: paintHeight(scene, p, tool.metres, brush, z) };
-    case 'crenelage': return { scene: paintCrenellated(scene, p, tool.structure, brush, z) };
     case 'casesDeZone': return { scene: paintEffectZone(scene, tool.zoneId, p, tool.paint) };
     case 'gomme': return { scene: eraseAt(scene, p, z, geste.point, cat) };
     case 'entite':

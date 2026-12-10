@@ -735,7 +735,7 @@ const suiteDite = (suite: string): string => `« ${suite || '(racine)'} »`;
 
 /**
  * La co-descente des collections de `racine`, élaguée hors du chemin de `suite` (`''` : la racine ;
- * `[art].specs`, `rangedMod`) : la collection à clé atteinte au PREMIER point de la donnée qui a cette
+ * `[art].specs`, `cranCRB`) : la collection à clé atteinte au PREMIER point de la donnée qui a cette
  * suite, et le nombre de ces points. Une collection absente de la donnée (`null` ou `undefined`) rend
  * `valeur: undefined`, le reste de sa suite se lisant alors sur le schéma seul ; `atteinte: undefined` si
  * la suite ne mène à aucune collection marquée. LÈVE si la suite porte un pas `[]` (un point par élément

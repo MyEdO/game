@@ -48,6 +48,8 @@ export type RuleId =
   | 'empoignade'
   /** Charge : le Mouvement qui ouvre un corps à corps (`LDB 15 l.35-37`). */
   | 'charger'
+  /** Désengagement : quitter un Engagement (`LDB 15 l.45-49`, `CRB 035 l.43-51`). */
+  | 'desengagement'
   | 'soutien'
   | 'sombre-pacte'
   | 'chance'
@@ -68,6 +70,8 @@ export type RuleId =
   | 'cible-dissimulee'
   | 'cible-sous-couverture'
   | 'climat-extreme'
+  | 'tir-sous-la-pluie'
+  | 'tir-sous-la-pluie-diluvienne'
   | 'neige-eau-terrain-difficile'
   | 'allure-forcee-attelage'
   | 'combat-monte'
@@ -76,6 +80,8 @@ export type RuleId =
   | 'tests-opposes'
   | 'rapide'
   | 'commandant-d-equipe'
+  /** CRB 021 l.63 */
+  | 'battement'
   | 'exposition'
   | 'faim-et-soif'
   | 'encombrement'
@@ -108,26 +114,32 @@ export const RANGEES_DE_REGLE = {
   viser: ['viser'],
   'viser-une-localisation': ['localisation'],
   'superiorite-numerique': ['deux-contre-un', 'trois-contre-un'],
-  'tirer-dans-le-tas': ['petit-groupe', 'groupe-important', 'foule'],
+  'tirer-dans-le-tas': ['petit-groupe', 'groupe-important', 'foule', 'groupe'],
   'sur-la-defensive': ['sur-la-defensive'],
   'attaque-de-flanc-ou-de-dos': ['flanc-ou-dos'],
   fuite: ['dos-tourne'],
   'tir-en-mouvement': ['tir-en-mouvement'],
   'tir-dans-un-combat-au-corps-a-corps': ['tir-dans-la-melee'],
-  'cible-en-contrebas': ['en-contrebas'],
+  'cible-en-contrebas': ['en-contrebas', 'en-hauteur'],
   'combat-monte': ['cible-plus-petite', 'cibler-le-cavalier', 'esquive-a-cheval'],
   'possession-pas-a-sa-taille': ['possession-pas-a-sa-taille'],
-  'cible-dissimulee': ['obscurite'],
+  'cible-dissimulee': ['obscurite', 'combat-rapproche-dans-le-noir'],
   'climat-extreme': ['climat-extreme'],
+  'tir-sous-la-pluie': ['pluie'],
+  'tir-sous-la-pluie-diluvienne': ['pluie-diluvienne'],
+  'cible-sous-couverture': ['imparfaite', 'moyenne', 'totale', 'couvert-ou-a-terre'],
+  'taille-cible-au-tir': ['minuscule', 'tresPetite', 'petite', 'moyenne', 'grande', 'enorme', 'monstrueuse', 'plus-grand', 'monstrueux', 'plus-petit'],
   'neige-eau-terrain-difficile': ['neige-eau-terrain-difficile'],
   empoignade: ['avantage-le-plus-faible', 'avantage-le-plus-fort'],
   'portee-d-une-arme': ['bout-portant', 'courte', 'moyenne', 'longue', 'extreme'],
-  'main-secondaire': ['main-secondaire'],
+  'main-secondaire': ['main-secondaire', 'parade-main-secondaire'],
   'retenue-du-gantelet-verrouille': ['retenue'],
   'taille-modificateurs-en-combat': ['plus-petit'],
   'allonge-longueur-d-arme': ['arme-plus-longue'],
   'equipe-incomplete-machine-de-guerre': ['equipe-incomplete'],
   avantage: ['par-point'],
+  soutien: ['aide'],
+  desengagement: ['en-surnombre'],
   'allure-forcee-attelage': ['par-km'],
   'lieu-de-l-entretien-du-navire': ['en-mer', 'chantier-specialise'],
 } as const satisfies Partial<Record<RuleId & IdsParEspace['regles.json'], readonly string[]>>;
@@ -167,18 +179,16 @@ export type TestDe<R extends RegleATest> = (typeof TESTS_DE_REGLE)[R][number];
 export const RULE_REF: Record<Exclude<RuleId, RegleChiffree>, CodexTarget> = gelerLaConstante({
   'combat-deux-armes': { category: 'regles', id: 'combat-deux-armes' },
   charger: { category: 'regles', id: 'charger' },
-  soutien: { category: 'regles', id: 'soutien' },
   'sombre-pacte': { category: 'regles', id: 'sombre-pacte' },
   chance: { category: 'characteristics', id: 'chance' },
   'benediction-de-chance': { category: 'spells', id: 'benediction-de-chance' },
   determination: { category: 'characteristics', id: 'determination' },
   amputation: { category: 'regles', id: 'amputation' },
   'maladresse-tableau-des-oups': { category: 'regles', id: 'maladresse-tableau-des-oups' },
-  'taille-cible-au-tir': { category: 'regles', id: 'taille-cible-au-tir' },
-  'cible-sous-couverture': { category: 'regles', id: 'cible-sous-couverture' },
   'tests-opposes': { category: 'regles', id: 'tests-opposes' },
   rapide: { category: 'qualities', id: 'rapide' },
   'commandant-d-equipe': { category: 'talents', id: 'commandant-d-equipe' },
+  battement: { category: 'talents', id: 'battement' },
   exposition: { category: 'regles', id: 'exposition' },
   'faim-et-soif': { category: 'regles', id: 'faim-et-soif' },
   encombrement: { category: 'regles', id: 'encombrement' },
