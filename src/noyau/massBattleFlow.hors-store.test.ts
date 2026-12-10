@@ -159,10 +159,12 @@ describe('amorcerLaBataille / état', () => {
     expect(banc.getState().massBattle).toBeNull();
   });
 
-  it('le Test d’une préparation est une étape de la cascade, de son genre, qui porte son Activité', () => {
+  it('le Test d’une préparation est une étape de la cascade, de son genre, qui porte son Activité et son enjeu', () => {
     start();
     prep('inspire');
-    expect(etape()).toMatchObject({ kind: 'bataille-preparation', meta: { activite: 'inspire' } });
+    expect(etape()).toMatchObject({
+      kind: 'bataille-preparation', meta: { activite: 'inspire' }, stake: { key: { kind: 'bataille-preparation', entryId: 'inspire' } },
+    });
     expect(banc.getState().pendingActivity).toBeNull();
   });
 });
