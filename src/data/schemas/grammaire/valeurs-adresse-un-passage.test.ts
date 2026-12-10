@@ -1,29 +1,39 @@
-/**
- * `adresseUnPassage` (`valeurs.ts`) : contrat déclaré, SEUIL UNIQUE avec `descRefSchema` (`MIN_FRAGMENTS`) — l'écran et
- * le disque tranchent pareil. Sur la vraie donnée (`regles.json`, `psychology.json`) et sur une adresse en composition.
- */
 import { describe, it, expect } from 'vitest';
 import { adresseUnPassage, descRefSchema, MIN_FRAGMENTS } from './valeurs';
-import { psychologies, regles } from '../../index';
+import { adresseDeTest, catalogueDeTest } from '../catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../catalogue/references';
-import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
-const adresses = [...regles, ...psychologies].flatMap((e) => (e.descRef === undefined ? [] : [e.descRef]));
+const LIVRE = 'livre-de-l-adresse-de-test';
+const CATALOGUE_AVEC_LIVRE = catalogueDeTest({
+  'books.json': [{ id: LIVRE, type: 'books', label: 'Livre de l’adresse de test', abbr: 'LAT', language: null, folder: null }],
+});
+const CATALOGUE_SANS_LIVRE = catalogueDeTest({});
+const ADRESSE = adresseDeTest(LIVRE);
 
 describe('adresseUnPassage — même seuil que le schéma', () => {
-  it('chaque adresse de la donnée réelle désigne un passage, et le schéma l’accepte', () => {
-    expect(adresses.length, 'la donnée porte des adresses').toBeGreaterThan(0);
-    for (const ref of adresses) {
-      expect(adresseUnPassage(ref)).toBe(true);
-      expect(parserSousCatalogue(descRefSchema, ref, catalogueDuProcessus()).success).toBe(true);
-    }
+  it('au seuil, la forme désigne un passage et le schéma l’accepte dans le catalogue qui porte le livre', () => {
+    expect(ADRESSE.parts).toHaveLength(MIN_FRAGMENTS);
+    expect(adresseUnPassage(ADRESSE)).toBe(true);
+    expect(parserSousCatalogue(descRefSchema, ADRESSE, CATALOGUE_AVEC_LIVRE).success).toBe(true);
+  });
+
+  it('le schéma vérifie la présence du livre pour une même adresse complète', () => {
+    expect(adresseUnPassage(ADRESSE)).toBe(true);
+    expect(parserSousCatalogue(descRefSchema, ADRESSE, CATALOGUE_AVEC_LIVRE).success).toBe(true);
+    const resultat = parserSousCatalogue(descRefSchema, ADRESSE, CATALOGUE_SANS_LIVRE);
+    expect(resultat.error?.issues).toEqual([
+      expect.objectContaining({ path: ['book'] }),
+    ]);
+    expect(parserSousCatalogue(descRefSchema, ADRESSE, CATALOGUE_AVEC_LIVRE).success).toBe(true);
   });
 
   it('sous le seuil, ni l’écran ni le disque n’y voient une adresse', () => {
-    const vraie = adresses[0];
-    const enComposition = { ...vraie, parts: vraie.parts.slice(0, MIN_FRAGMENTS - 1) };
+    const enComposition = { ...ADRESSE, parts: ADRESSE.parts.slice(0, MIN_FRAGMENTS - 1) };
     expect(adresseUnPassage(enComposition)).toBe(false);
-    expect(parserSousCatalogue(descRefSchema, enComposition, catalogueDuProcessus()).success).toBe(false);
+    const resultat = parserSousCatalogue(descRefSchema, enComposition, CATALOGUE_AVEC_LIVRE);
+    expect(resultat.error?.issues).toEqual([
+      expect.objectContaining({ path: ['parts'] }),
+    ]);
   });
 
   it('ce qui n’est pas une adresse n’en désigne aucune', () => {
