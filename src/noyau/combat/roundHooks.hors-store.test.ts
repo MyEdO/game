@@ -10,7 +10,8 @@ import { engage } from '../../engine/engagement';
 import type { ActiveEffect, Combatant } from '../../engine/types';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { texteDe } from '../../engine/journal.testkit';
-import { combattantDeTest, type SurchargeDeCombattant } from '../../engine/combattantDeTest.testkit';
+import { faitsDe } from '../../engine/faits';
+import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST, type SurchargeDeCombattant } from '../../engine/combattantDeTest.testkit';
 import { ciblePsy } from '../../engine/psych/ciblage';
 import { TABLES } from './roundHooks';
 import * as tests from '../../engine/tests';
@@ -261,4 +262,43 @@ it('passe au Test de Seconde Vue le catalogue du crochet des Vents', () => {
   } finally {
     espion.mockRestore();
   }
+});
+
+// AA 07 l.65 ; LDB 46 l.93
+it('dissipe au round suivant selon la Mort Subite du catalogue de la bataille', () => {
+  const sansMortSubite = catalogueDeRound({ 'combat-aa-blessures': 'aa', 'combat-mort-subite': 'off' });
+  const avecMortSubite = catalogueDeRound({ 'combat-aa-blessures': 'aa', 'combat-mort-subite': 'tous' });
+  const purge = TABLES.crochetsDeCombat.find(({ id }) => id === 'purge-expired-summons')!;
+  const jouer = (catalogue: Catalogue) => {
+    const lanceur = combatant({ id: 'lanceur', porteurDeFiche: FICHE_DE_TEST, wounds: blessuresDeBase(12, 0) });
+    const liee = combatant({ id: 'liee', porteurDeFiche: FICHE_DE_TEST, summon: { byId: lanceur.id, despawnIfSummonerDown: true } });
+    const echue = combatant({
+      id: 'echue', porteurDeFiche: FICHE_DE_TEST, wounds: blessuresDeBase(12, 0), misHorsDeCombatPar: 'blessant',
+      summon: { byId: lanceur.id, expiresAtRound: 2 },
+    });
+    const recu: EntreeDuJournal[] = [];
+    const cadre = ctx([lanceur, liee, echue], catalogue);
+    cadre.battle.baseOrder = [...cadre.battle.order];
+    purge.run({ ...cadre, sink: (e) => { recu.push(e); } });
+    expect(cadre.battle.round).toBe(1);
+    expect(recu.filter((e) => e.sorte === 'ligne')).toEqual([]);
+    return {
+      combattants: cadre.battle.combatants.map(({ id }) => id),
+      ordre: cadre.battle.order,
+      ordreDeBase: cadre.battle.baseOrder,
+      retraits: faitsDe(recu),
+      attribution: echue.misHorsDeCombatPar,
+    };
+  };
+  const retrait = (cible: string) => ({ genre: 'retrait', cible, camp: 'hostile', raison: 'finDInvocation', valeur: -1 });
+  const maintenue = {
+    combattants: ['lanceur', 'liee'], ordre: ['lanceur', 'liee'], ordreDeBase: ['lanceur', 'liee'],
+    retraits: [retrait('echue')], attribution: null,
+  };
+  expect([jouer(sansMortSubite), jouer(avecMortSubite), jouer(sansMortSubite)]).toEqual([
+    maintenue, {
+      combattants: ['lanceur'], ordre: ['lanceur'], ordreDeBase: ['lanceur'],
+      retraits: [retrait('liee'), retrait('echue')], attribution: 'blessant',
+    }, maintenue,
+  ]);
 });
