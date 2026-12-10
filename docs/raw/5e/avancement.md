@@ -21,6 +21,7 @@ Cette fiche couvre le **gain** et la **dépense de PX** en 5e : barème de réco
 - [Change Career — changer de carrière](#change-career--changer-de-carrière)
 - [Training et Unusual Learning — l'hors-carrière payé à un tuteur](#training-et-unusual-learning--lhors-carrière-payé-à-un-tuteur)
 - [Awarding XP — barème de récompense](#awarding-xp--barème-de-récompense)
+- [Ambitions — personnelle et de groupe](#ambitions--personnelle-et-de-groupe)
 - [Hommes de main (Henchmen)](#hommes-de-main-henchmen)
 - [Hirelings — paie](#hirelings--paie)
 
@@ -151,6 +152,30 @@ Le livre recommande environ 100 PX par séance à chaque joueur, selon ce que le
 **Sources RAW** : `CRB 076 l.127-138`.
 
 **Implémente :** [État calculé](../implemente.generated.md#5eavancementawarding-xp-bareme-de-recompense)
+
+---
+
+## Ambitions — personnelle et de groupe
+
+Un personnage 5e a une seule Ambition, à long terme, qu'il peut changer entre deux séances (`CRB 017 l.11-13`). Un progrès réel vers elle dans la séance rapporte 50 PX de plus ; l'accomplir en rapporte 250 de plus, et le personnage choisit une nouvelle Ambition ou prend sa retraite (`CRB 017 l.23-25`). L'Ambition de groupe, partagée, ne rapporte aucun PX à sa progression ; accomplie, elle donne un Point de Destin à chaque personnage (`CRB 017 l.66-70`). Sans Resolve en 5e, aucune Motivation ne regagne de Détermination (`CRB 116 l.35`).
+
+> « An Ambition is your Character's goal in life — what they want to achieve. It helps define what is important to your Character, and making progress towards or achieving your Ambition earns additional XP. » — `CRB 017 l.11`
+
+> « Choose a long-term goal your Character may work towards for months or even years, and may even never achieve. Discuss your Ambition with your GM to make sure it is significant enough and fits your game. If inspiration strikes, you can change your Ambition between sessions. » — `CRB 017 l.13`
+
+> « At the end of any session in which you make genuine progress towards your ambition, the GM should reward you with an additional 50 XP. This should be real, measurable, and substantial progress. Killing one of the five mercenaries who slew your parents is real progress towards a vengeful Ambition. Buying a sword with the intent of going after them is not. » — `CRB 017 l.23`
+
+> « Achieving your Ambition rewards you with an additional 250 XP. This is a moment to decide if your Character's story has reached its end, and if you'd prefer to retire them and continue your campaign with a new Character. If not, choose a new Ambition that gets your Character back out into the world and facing down its dangers. » — `CRB 017 l.25`
+
+> « A Party Ambition is a long-term goal shared by the whole group, which binds you together. It might be based on shared beliefs or a common enemy, or be as practical as earning a living. » — `CRB 017 l.68`
+
+> « Discuss your Party Ambition with the GM as a group, to make sure it fits the campaign. Unlike a personal Ambition, making progress towards a Party Ambition grants no XP. Completing it, however, gives the incredibly rare reward of an additional Fate Point for each Character. » — `CRB 017 l.70`
+
+**Lecture retenue** : les cases de la fin de séance et leur récompense sont la donnée du modèle de progression du héros ; un Homme de main n'est pas un *Character* et n'a ni case d'Ambition personnelle ni Point de Destin de l'Ambition de groupe (`CRB 101 l.17`). En 4e : [`../4e/avancement.md`](../4e/avancement.md).
+
+**Sources RAW** : `CRB 017 l.9-25`, `CRB 017 l.66-70`.
+
+**Implémente :** [État calculé](../implemente.generated.md#5eavancementambitions-personnelle-et-de-groupe)
 
 ---
 

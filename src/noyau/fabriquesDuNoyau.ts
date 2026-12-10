@@ -244,7 +244,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'pivot' | 'place' | 'plaie' | 'plancher' | 'planque' | 'plateau' | 'plein' | 'plus' | 'pnj' | 'polymorphie' | 'port'
   | 'porte' | 'portee' | 'porteur' | 'porteurs' | 'pose' | 'possession' | 'possible' | 'poste' | 'posture' | 'pot' | 'pour' | 'pourcentage' | 'poursuite' | 'pouvoir'
   | 'poursuivre' | 'poussee' | 'pratiquer' | 'precedente' | 'precieux' | 'preparation' | 'presence' | 'present' | 'prevention' | 'priere' | 'prise' | 'prix'
-  | 'prochain' | 'prochaine' | 'production' | 'profil' | 'progression' | 'prolonge' | 'promouvoir' | 'protecteur' | 'protection' | 'provisions' | 'provisoire'
+  | 'prochain' | 'prochaine' | 'production' | 'profil' | 'progres' | 'progression' | 'prolonge' | 'promouvoir' | 'protecteur' | 'protection' | 'provisions' | 'provisoire'
   | 'psychologie' | 'psychologique' | 'puissance' | 'px' | 'qualite' | 'quantite' | 'quotidien' | 'r' | 'rabais' | 'rabaissee' | 'raccourci' | 'ragot'
   | 'qui' | 'rallier' | 'ramassage' | 'rang' | 'rangees' | 'rapide' | 'rassemblement' | 'rate' | 'rates' | 'ration' | 'rations' | 'ravitaillement' | 'reaction' | 'reapparition'
   | 'reassigne' | 'recentrer' | 'recevoir' | 'rachetee' | 'rechargement' | 'recit' | 'recolte' | 'reconnexion' | 'recu' | 'recuperation'

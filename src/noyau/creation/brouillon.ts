@@ -93,7 +93,15 @@ import {
   portionDeLaColonne,
 } from '../../data/schemas/catalogue/carrieresAleatoires';
 import type { TrappingRef } from '../../data/schemas/grammaire/reference';
-import { MODELES_DE_PROGRESSION, especeDuModele, modeleDe, type CleDeProgression, type EspeceDuModele } from '../../engine/modeleDeProgression';
+import {
+  MODELES_DE_PROGRESSION,
+  especeDuModele,
+  modeleDe,
+  type ChampDHistorique,
+  type CleDeProgression,
+  type EspeceDuModele,
+} from '../../engine/modeleDeProgression';
+import { champDHistoriqueOuvert } from '../../engine/session';
 import { procedureDe, type CharMode, type Gain, type MethodeTenue } from './procedure';
 import { type RefDesignee, type RefASpecialisation, memeSpecialisation } from '../../data/schemas/grammaire/ref';
 import { advancementLabel, refLabel, trappingRefLabel, type AdvancementRef } from '../../data/schemas/catalogue/libelles';
@@ -243,6 +251,12 @@ export function newDraft(seed: number, cat: Catalogue = catalogueDuProcessus()):
   };
 }
 
+/** Les champs d'historique du brouillon tirés de `hero`, vides quand son modèle ne les ouvre pas (`champDHistoriqueOuvert`). */
+export function historiqueDuHeros(hero: Combatant): Pick<CreatorDraft, ChampDHistorique> {
+  const ouvert = (champ: ChampDHistorique, texte: string | undefined) => (champDHistoriqueOuvert(hero, champ) ? texte ?? '' : '');
+  return { motivation: ouvert('motivation', hero.motivation), ambitionShort: ouvert('ambitionShort', hero.details?.ambitionShort), ambitionLong: ouvert('ambitionLong', hero.details?.ambitionLong) };
+}
+
 /**
  * Reconstruit un brouillon ÉDITABLE à partir d'un héros déjà construit, pour le rouvrir dans le
  * créateur. RECONSTRUCTION PARTIELLE (best-effort) : un `Combatant` ne retient PAS les tirages
@@ -265,9 +279,7 @@ export function draftFromHero(hero: Combatant, seed: number, cat: Catalogue = ca
     speciesId,
     careerId: hero.career ?? withCa.careerId,
     label: hero.label ?? '',
-    motivation: hero.motivation ?? '',
-    ambitionShort: hero.details?.ambitionShort ?? '',
-    ambitionLong: hero.details?.ambitionLong ?? '',
+    ...historiqueDuHeros(hero),
     age: hero.details?.age,
     height: hero.details?.height,
     eyes: hero.details?.eyes,
@@ -1183,6 +1195,7 @@ export function buildHero(d: CreatorDraft, idNeuf: FabriqueDId, id: string | und
   const { base, augmentations } = ventilation(d);
   const chars = draftChars(d, cat);
   for (const [k, n] of Object.entries(base) as [CharKey, number][]) chars[k] += n;
+  const ouvert = (champ: ChampDHistorique, texte: string) => (champDHistoriqueOuvert({ progression: proc.progression }, champ) ? texte.trim() || undefined : undefined);
   const hero = createHero({
     speciesId: d.speciesId,
     careerId: d.careerId,
@@ -1216,12 +1229,12 @@ export function buildHero(d: CreatorDraft, idNeuf: FabriqueDId, id: string | und
       height: d.height,
       eyes: d.eyes,
       hair: d.hair,
-      ambitionShort: d.ambitionShort.trim() || undefined,
-      ambitionLong: d.ambitionLong.trim() || undefined,
+      ambitionShort: ouvert('ambitionShort', d.ambitionShort),
+      ambitionLong: ouvert('ambitionLong', d.ambitionLong),
       ascendant: d.ascendant,
       dwellings: d.dwellings?.length ? d.dwellings : undefined,
     },
-    motivation: d.motivation.trim() || undefined,
+    motivation: ouvert('motivation', d.motivation),
     apparence: d.apparence,
     id,
     idNeuf,

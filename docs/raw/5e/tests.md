@@ -1469,7 +1469,7 @@ Le chapitre du GM resserre encore la fréquence attendue et donne le barème d'a
 **Autres entrées de Fate prévues par le RAW.** Hors octroi discrétionnaire du GM et hors stock d'espèce, le CRB nomme quatre sources chiffrées de Fate Points supplémentaires ; chacune est portée par une autre aire et n'est listée ici que parce qu'elle alimente le stock de Fate :
 
 - *Oh Fickle Fate* : +1 Fate si les **trois** premiers tirages (Species, Career, Characteristics) ont été acceptés — `CRB 016 l.67-69`, aire `creation` (fiche à extraire).
-- *Party Ambition* accomplie : +1 Fate Point pour **chaque** personnage, la progression ne donnant aucun XP — `CRB 017 l.66-70`, aire `avancement` (fiche à extraire).
+- *Party Ambition* accomplie : +1 Fate Point pour **chaque** personnage, la progression ne donnant aucun XP — `CRB 017 l.66-70`, [Ambitions — personnelle et de groupe](avancement.md#ambitions--personnelle-et-de-groupe).
 - Talent *Doomed* : mort conforme au Dooming → Fortune rafraîchie chez les alliés, +1 Fate Point pour le personnage **suivant** — `CRB 021 l.201-203`, aire `talents` (fiche à extraire).
 - Spell *The Third Portent of Amul* : +1 Fate Point **temporaire**, pour la durée du Spell — `CRB 071 l.285`, aire `magie` (fiche à extraire).
 
@@ -1501,7 +1501,7 @@ Le chapitre du GM resserre encore la fréquence attendue et donne le barème d'a
 - [Achieving the Impossible — I Will Not Fail!](#achieving-the-impossible--i-will-not-fail) — la dépense de Fate pour réussir
 - [Fortune — Spend a Fortune Point to: et Replenishing Fortune](#fortune--spend-a-fortune-point-to-et-replenishing-fortune) — la ressource jumelle
 - aire `creation` (fiche à extraire) — stock de Fate par espèce, *Oh Fickle Fate*
-- aire `avancement` (fiche à extraire) — *Party Ambition*
+- [Ambitions — personnelle et de groupe](avancement.md#ambitions--personnelle-et-de-groupe) — *Party Ambition*
 - aire `talents` (fiche à extraire) — *Doomed*
 - aire `magie` (fiche à extraire) — *The Third Portent of Amul*
 - aire `religion` (fiche à extraire) — *Called to Account*

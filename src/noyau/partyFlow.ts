@@ -80,7 +80,8 @@ import {
   varierLaReserve,
   reporterLaHausseDesMaxima,
 } from '../engine/talentEffects';
-import { heroSessionXp, regainDetermination } from '../engine/session';
+import { champDHistoriqueOuvert, recompenseDeLaSeance, regainDetermination } from '../engine/session';
+import { CASE_DU_CHAMP_D_HISTORIQUE, pxDuBareme, type AxeDuGroupe, type AxeDuHerosDeLaSeance, type ChampDHistorique } from '../engine/modeleDeProgression';
 import { skillCharacteristicById } from '../engine/character';
 import { nextProsthesisTier, grantProsthesisTier } from '../engine/trauma';
 import { blessuresReconciliees, bonus, effectiveChar } from '../engine/characteristics';
@@ -457,6 +458,9 @@ export function poserLApparence(get: Get, set: Set, uid: string, apparence: stri
   });
 }
 
+/** `c` reçoit-il en propre les récompenses de la séance : vivant, et pas Homme de main. LDB 75 l.11 ; CRB 101 l.17 */
+const recoitEnPropre = (c: Combatant): boolean => !c.dead && c.patron === undefined;
+
 /** SEUL crédit de PX : chaque héros `ids` vivant et sans patron reçoit `montant` lu sur lui (arrondi), et chacun de ses
  *  Hommes de main vivants la moitié arrondie à l'inférieur de chaque gain ; un fait `px` par héros crédité, sous
  *  `source`. LDB 75 l.11 ; CRB 101 l.17 */
@@ -465,7 +469,7 @@ export function crediterLesPx(get: Get, set: Set, ids: readonly string[], montan
   const gains = new Map<string, { heros: Combatant; n: number }>();
   for (const id of ids) {
     const patron = membreParId(s, id);
-    if (!patron || patron.dead || patron.patron !== undefined) continue;
+    if (!patron || !recoitEnPropre(patron)) continue;
     const n = Math.round(montant(patron));
     if (n === 0) continue;
     gains.set(patron.id, { heros: patron, n });
@@ -843,6 +847,10 @@ export function ecrireLHistorique(get: Get, set: Set, heroId: string, patch: Par
       return;
     }
   }
+  const membre = membreParId(get(), heroId);
+  const ferme = membre && (Object.keys(CASE_DU_CHAMP_D_HISTORIQUE) as ChampDHistorique[])
+    .find((champ) => patch[champ] !== undefined && !champDHistoriqueOuvert(membre, champ));
+  if (ferme) return void refuserGeste(get, set, t('pf.historique.champFerme'));
   set((s) => ecrireActeur(s, heroId, (h) => ({
     ...h,
     motivation: patch.motivation ?? h.motivation,
@@ -871,12 +879,7 @@ function fixerLaDestinee(get: Get, set: Set, heroId: string, texteAttendu: strin
   if (hero) persisterLeHeros(hero, catalogueDu(get()));
 }
 
-/** Les cases du groupe de la fin de séance (`ChoixDesFenetres.finDeSeance`, sans rangée). */
-export type AxeDuGroupe = 'ambitionCourte' | 'ambitionLongue';
-/** Les cases de chaque héros de la fin de séance (`ChoixDesFenetres.finDeSeance`, rangée du héros). */
-export type AxeDuHerosDeLaSeance = 'ambitionPersonnelleCourte' | 'ambitionPersonnelleLongue' | 'motivation';
-
-/** La fin de séance ouverte (LDB 05 Ambitions, LDB 17 Détermination) : les cases cochées de chaque héros et du groupe,
+/** La fin de séance ouverte (LDB 05 l.793-841 ; LDB 17 l.81 ; CRB 017 l.23-25, l.70) : les cases cochées de chaque héros et du groupe,
  *  que choisit `fenetreChoisir('finDeSeance', …)` et qu'applique `fenetreValider('finDeSeance')`. */
 export interface FinDeSeance {
   heros: Record<IdDeHeros, Partial<Record<AxeDuHerosDeLaSeance, boolean>>>;
@@ -892,27 +895,41 @@ export function ouvrirLaFinDeSeance(set: Set): void {
 }
 
 /**
- * Fin de séance de jeu (LDB 05 Ambitions l.793-841 + LDB 17 Détermination l.81) : octroie les PX
- * d'Ambition accomplie (personnelle +50/+500, de groupe +50/+500 à chaque héros), regagne 1 Point de
- * Détermination aux héros ayant agi selon leur Motivation (plafonné au max), ferme la fin de séance, puis restaure la
- * Chance du groupe (couture de séance, `restoreFortune`). SOURCE UNIQUE de la validation de la fin de séance et du récap
- * de chapitre.
+ * Fin de séance de jeu : chaque case cochée, du héros ou du groupe, rapporte à chaque héros qui la porte ce que son
+ * modèle lui donne (`recompenseDeLaSeance`) : des PX par `crediterLesPx`, des Points de Destin aux mêmes héros, ou des
+ * Points de Détermination regagnés, une ligne au journal par case sous son libellé ; ferme la fin de séance, puis restaure
+ * la Chance du groupe (`restaurerLaFortune`). SOURCE UNIQUE de la validation de la fin de séance et du récap de chapitre.
+ * LDB 05 l.793-841 ; LDB 17 l.41, l.81 ; CRB 017 l.23-25, l.70 ; LDB 75 l.11 ; CRB 101 l.17
  */
 export function terminerLaSeance(get: Get, set: Set): void {
   const { heros, groupe } = garanti(get().finDeSeance, 'finDeSeance', 'fin de séance ouverte');
-  const group = { short: groupe.ambitionCourte, long: groupe.ambitionLongue };
   const ids = herosDeLaSeance(get()).map((h) => h.id);
-  const lignes = crediterLesPx(get, set, ids, (h) => heroSessionXp({ short: heros[h.id]?.ambitionPersonnelleCourte, long: heros[h.id]?.ambitionPersonnelleLongue }, group), { libelle: t('pf.ambitionAccomplie') });
-  const motivations = new Map<string, EntreeDuJournal>();
-  set((s) => ecrireActeur(s, ids.filter((id) => heros[id]?.motivation), (h) => {
-    const clone: Combatant = structuredClone(h);
-    const regain = varierLaReserve(clone, 'determination', regainDetermination(clone, 1) - determinationDe(clone));
-    if (regain) motivations.set(h.id, entreeDeFait(clone, regain, { libelle: t('codex.fiche.motivation') }));
-    return clone;
-  }));
-  for (const l of [...lignes, ...motivations.values()]) get().ecrireAuJournal(l);
+  const porteurs = new Map<AxeDuGroupe | AxeDuHerosDeLaSeance, string[]>();
+  for (const [axe, oui] of Object.entries(groupe) as [AxeDuGroupe, boolean][]) if (oui) porteurs.set(axe, ids);
+  for (const id of ids) {
+    for (const [axe, oui] of Object.entries(heros[id] ?? {}) as [AxeDuHerosDeLaSeance, boolean][]) if (oui) porteurs.set(axe, [...(porteurs.get(axe) ?? []), id]);
+  }
+  const lignes: EntreeDuJournal[] = [];
+  for (const [axe, qui] of porteurs) {
+    const source = { libelle: t(`verbe.finDeSeance.${axe}`) };
+    lignes.push(...crediterLesPx(get, set, qui, (h) => {
+      const r = recompenseDeLaSeance(h, axe);
+      return r && 'bareme' in r ? pxDuBareme(h, r) : 0;
+    }, source));
+    set((s) => ecrireActeur(s, qui, (h) => {
+      const r = recompenseDeLaSeance(h, axe);
+      if (!r || 'bareme' in r || ('destin' in r && !recoitEnPropre(h))) return h;
+      const clone: Combatant = structuredClone(h);
+      const fait = 'destin' in r
+        ? varierLaReserve(clone, 'fate', r.destin)
+        : varierLaReserve(clone, 'determination', regainDetermination(clone, r.determination) - determinationDe(clone));
+      if (fait) lignes.push(entreeDeFait(clone, fait, source));
+      return clone;
+    }));
+  }
+  for (const l of lignes) get().ecrireAuJournal(l);
   set({ finDeSeance: null });
-  get().restaurerLaFortune(); // Chance restaurée pour la prochaine séance (LDB 17 l.41)
+  get().restaurerLaFortune();
 }
 
 /** Rachat PX d'une prothèse (LDB 73) : les PALIERS sont DÉCLARÉS sur l'entrée de catalogue
@@ -1555,6 +1572,7 @@ export function choixDeLaFinDeSeance(get: Get, set: Set) {
       ambitionCourte: duGroupe('ambitionCourte'),
       ambitionLongue: duGroupe('ambitionLongue'),
       ambitionPersonnelleCourte: duHeros('ambitionPersonnelleCourte'),
+      ambitionPersonnelleProgres: duHeros('ambitionPersonnelleProgres'),
       ambitionPersonnelleLongue: duHeros('ambitionPersonnelleLongue'),
       motivation: duHeros('motivation'),
     },
