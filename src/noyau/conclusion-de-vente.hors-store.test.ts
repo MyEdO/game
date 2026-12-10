@@ -156,7 +156,7 @@ for (const lieu of LIEUX) {
 
   it(`${lieu.nom}, coop : le choix sur l’étape jetée appartient au siège du marchandeur, pas au meneur`, () => {
     lieu.poser(tousLesHerosDeScenario(idsDeTest));
-    const best = garanti(testeurDOffice({ membres: get().party }, { skill: { id: 'marchandage' } }, 'horsHote'), lieu.nom, 'marchandeur du groupe').actor;
+    const best = garanti(testeurDOffice({ membres: get().party }, { skill: { id: 'marchandage' } }, 'decideur'), lieu.nom, 'marchandeur du groupe').actor;
     const meneur = garanti(get().party.find((x) => x.id !== best.id), lieu.nom, 'meneur autre que le marchandeur');
     set({ meneurChoisi: meneur.id });
     const { marchandeur: acteur } = jusquAuChoix(lieu, true);

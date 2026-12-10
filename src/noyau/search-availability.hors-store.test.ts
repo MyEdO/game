@@ -65,7 +65,7 @@ describe('#57 — recherche active de Disponibilité (LDB 59 l.50)', () => {
     const d100 = des.mock.calls.flatMap((args, i) => (args[0] === 1 && args[1] === 100 ? [des.mock.results[i].value as number] : []));
     des.mockRestore();
     expect(d100, 'un seul d100 : le Ragot').toHaveLength(1);
-    const jet = evaluateTest(d100[0], cibleDuTest(testeurDOffice({ membres: [h] }, { skill: { id: 'ragot' }, characteristic: 'sociabilite' }, 'horsHote')!.value));
+    const jet = evaluateTest(d100[0], cibleDuTest(testeurDOffice({ membres: [h] }, { skill: { id: 'ragot' }, characteristic: 'sociabilite' }, 'decideur')!.value));
     const journal = banc.getState().journal;
     const dit = JSON.stringify(journal);
     const de = journal.findIndex((e) => e.sorte === 'jet' && e.camp.nom === h.label && 'teste' in e.camp.sujet && e.camp.sujet.teste.skill?.id === 'ragot'

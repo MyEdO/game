@@ -329,7 +329,7 @@ it('applique au même équipage les effets, les malus et le redressement du cata
     const cumul = second ? -15 : -5;
 
     const nav = jour('leger', 'arriere')('fleuveNavigation');
-    const pilote = garanti(testeurDOffice({ membres: get().party }, { skill: { id: 'voile', spec: 'chaland' } }, 'horsHote'), nav.actorId, 'pilote');
+    const pilote = garanti(testeurDOffice({ membres: get().party }, { skill: { id: 'voile', spec: 'chaland' } }, 'role'), nav.actorId, 'pilote');
     expect(nav.actorId).toBe(pilote.actor.id);
     expect(nav.difficulty).toBe(difficulte);
     expect(malus(nav).map((m) => [m.ref, m.value])).toEqual(second ? [[RULE_REF['navigation-derive'], -30]] : []);
@@ -1078,7 +1078,7 @@ describe('chavirage — le redressement s’ouvre Round par Round (#1104a)', () 
     // Le redressement est un Test de NAVIGATION : le barreur et son Soutien sont RE-RÉSOLUS au moment
     // de l'insertion (#1153 décision (c)) — la cible suit la composition RÉELLE du bord, pas une valeur
     // figée à la construction du jour.
-    const pilote = testeurDOffice({ membres: get().party }, { skill: { id: 'voile', spec: 'chaland' } }, 'horsHote')!;
+    const pilote = testeurDOffice({ membres: get().party }, { skill: { id: 'voile', spec: 'chaland' } }, 'role')!;
     expect(r1!.base).toBe(skillBaseValue(pilote.actor, { skill: { id: 'voile', spec: 'chaland' } })); // Niveau de Compétence NU
     expect(r1!.target).toBe(pilote.value + modificateurDeDifficulte('accessible', '4e'));
     expect(malus(r1!)).toEqual([]); // aucun MALUS de navigation au 1ᵉʳ Round
@@ -1102,7 +1102,7 @@ describe('chavirage — le redressement s’ouvre Round par Round (#1104a)', () 
     // MSRC 7 l.40
     expect(lignesDe(round1!.mods, RULE_REF['navigation-chavirage']))
       .toEqual([{ label: t('fleuve.cumulDeRedressement', { n: 2 }), value: -5, famille: 'circonstance', ref: RULE_REF['navigation-chavirage'] }]);
-    const pilote2 = testeurDOffice({ membres: get().party }, { skill: { id: 'voile', spec: 'chaland' } }, 'horsHote')!;
+    const pilote2 = testeurDOffice({ membres: get().party }, { skill: { id: 'voile', spec: 'chaland' } }, 'role')!;
     expect(round1!.target).toBe(pilote2.value + modificateurDeDifficulte('accessible', '4e') - 5);
     expect(inexplique(round1!)).toBe(0);
     expect(get().travelPlan!.river!.sunk).toBeFalsy();
@@ -1344,7 +1344,7 @@ describe('Navigation du jour — base NUE + Soutien NOMMÉ, cible invariante (#1
     });
     set({ party, travelPlan: { ...plan, river: { ...plan.river!, windForce: 'leger', windDir: 'arriere' } } });
 
-    const picked = testeurDOffice({ membres: get().party }, { skill: competence }, 'horsHote')!;
+    const picked = testeurDOffice({ membres: get().party }, { skill: competence }, 'role')!;
     const lead = picked.actor;
     const nue = skillBaseValue(lead, { skill: competence });
     const jetee = testValue(lead, { skill: competence });
@@ -1444,7 +1444,7 @@ describe('#1341 — la spec d’un Test se demande par ID (la donnée en stocke 
 
   it('la porte du Test de groupe jauge le charpentier AVEC ses avances', () => {
     const h = charpentier();
-    const parId = testeurDOffice({ membres: [h] }, { skill: { id: 'metier', spec: 'charpentier' } }, 'horsHote');
+    const parId = testeurDOffice({ membres: [h] }, { skill: { id: 'metier', spec: 'charpentier' } }, 'sansSiege');
     expect(parId?.value, 'la porte du seam voit la compétence du charpentier').toBe(60);
   });
 
@@ -1468,7 +1468,7 @@ describe('#1341 — la spec d’un Test se demande par ID (la donnée en stocke 
     expect(repair, 'gréement brisé → une étape de réparation est montée').toBeTruthy();
     // Gunnar a Métier (Construction de bateaux) 40 avances : c'est LUI le meilleur réparateur, et sa
     // valeur ne se lit que si la spec est demandée par ID.
-    const attendu = testeurDOffice({ membres: get().party }, { skill: { id: 'metier', spec: 'construction-de-bateaux' } }, 'horsHote')!;
+    const attendu = testeurDOffice({ membres: get().party }, { skill: { id: 'metier', spec: 'construction-de-bateaux' } }, 'sansSiege')!;
     expect(attendu.value, 'la fixture a bien un réparateur compétent').toBeGreaterThan(45);
     expect(repair!.base, 'Niveau de Compétence NU du réparateur (jamais la carac nue)')
       .toBe(skillBaseValue(attendu.actor, { skill: { id: 'metier', spec: 'construction-de-bateaux' } }));

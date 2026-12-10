@@ -281,7 +281,7 @@ describe('Nuit — les 5 étapes de `restFlow` montées par `rollStep` (#1153 vo
     const { steps } = buildNightCascade(get, set, restPending([meneur, aide], 'dehors'), { fedDaily: true });
     const st = jetDe(steps.find((s) => s.kind === 'abri-de-fortune')!);
 
-    const assiste = testeurDOffice({ membres: get().party }, { skill: { id: 'survie-en-exterieur' } }, 'horsHote')!;
+    const assiste = testeurDOffice({ membres: get().party }, { skill: { id: 'survie-en-exterieur' } }, 'sansSiege')!;
     expect(assiste.support.bonus, 'l’aide doit réellement soutenir — sinon le test ne prouve rien').toBeGreaterThan(0);
     // CIBLE : la valeur de l'aidé, Soutien compris, plus la Difficulté.
     expect(st.target).toBe(clampTarget(cibleDuTest(assiste.value + modificateurDeDifficulte('intermediaire', '4e'))).target);

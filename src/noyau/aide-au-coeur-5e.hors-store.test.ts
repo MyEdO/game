@@ -44,7 +44,7 @@ const heros = (id: string, force: number, skills: Combatant['skills'] = []): Com
 function jetDuMeneur(groupe: Combatant[], de: number, cat: Catalogue = CAT_5E) {
   const banc = ouvrirLeBanc({ catalogue: cat });
   banc.setState({ battle: null, party: groupe });
-  const best = testeurDOffice({ membres: groupe }, FORCE, 'horsHote', cat)!;
+  const best = testeurDOffice({ membres: groupe }, FORCE, 'sansSiege', cat)!;
   const ligne = rollLine({ actor: best.actor, test: FORCE, difficulty: 'intermediaire', valeur: best.value, soutien: best.support }, cat);
   return { best, ligne, tr: jeterLeDe({ porteur: best.actor.id, teste: FORCE }, de, cibleDe(ligne), undefined, getTestPolicy(cat)) };
 }

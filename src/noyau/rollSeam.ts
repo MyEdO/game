@@ -766,10 +766,9 @@ const champsDuJeuDeGroupe = (jeu: Pick<CascadeStep, 'candidats' | 'voie' | 'voie
 };
 
 /** Pourquoi le jeteur d'un Test du groupe ne se désigne pas, liste fermée que la revue voit croître : aucun siège ne
- *  tient la fenêtre (`sansSiege`), le jet vit hors de l'hôte unique (`horsHote`), il porte la décision qui ouvre le Test
- *  (`decideur`), tient un rôle (`role`), mène la bande (`chef`) ou jette le sien à son rang, du plus fort au moins fort
- *  (`ordre`). #6561 */
-export type RaisonDOffice = 'sansSiege' | 'horsHote' | 'decideur' | 'role' | 'chef' | 'ordre';
+ *  tient la fenêtre (`sansSiege`), il porte la décision qui ouvre le Test (`decideur`), tient un rôle (`role`), mène la
+ *  bande (`chef`) ou jette le sien à son rang, du plus fort au moins fort (`ordre`). #6561 */
+export type RaisonDOffice = 'sansSiege' | 'decideur' | 'role' | 'chef' | 'ordre';
 
 /** Le Soutien de qui n'en reçoit aucun. */
 const SANS_SOUTIEN: SupportDetail = { count: 0, bonus: 0, ids: [] };
