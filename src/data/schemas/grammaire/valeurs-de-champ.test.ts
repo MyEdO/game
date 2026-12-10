@@ -356,6 +356,9 @@ const NOMMES = [
   'proue|tribord|poupe|babord',
   // `typeDeFoyerSchema` (#2820) : l'espace d'ids d'un foyer de règle (`foyerDeRegleSchema`).
   'regle|skill|talent|etat|quality|characteristic|spell|psychology|symptome|steamBreakdown',
+  // `defs/tables.ts` (#6551) : le kind d'une table de rencontre de voyage et sa catégorie. EDOC 08 l.186 ; CRB 076 l.183
+  'rencontre',
+  'positives|fortuites|dangereuses',
   // `defs/garde-robe.ts` (#3114, #3113, #3111) : le `kind` d'une entrée, la catégorie d'une pièce, le type de ce qu'un ensemble habille.
   'tete|coiffure|tenue|emplacement|piece|variante|ensemble|embleme|corps|corps-de-race',
   // `defs/tables.ts` (#5481) : le `kind` d'une table.
@@ -486,7 +489,6 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'pas|trot|galop',
   'rafle-le-pot|reprend-mise|cible-ou-passe|remise-ou-abandon|quitte-la-manche',
   'remplace|ajoute',
-  'reposant|narratif|ereintant|attaque',
   'reserve|choix',
   'resist|contact',
   'roll|wounds|extra|mv|points|compteur',

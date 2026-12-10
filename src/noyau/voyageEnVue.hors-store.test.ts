@@ -3,7 +3,8 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { voyageEnVue } from './voyageEnVue';
 import type { RecapEvent, RecapLine } from './recapLine';
-import { encounterTable } from '../engine/travelTables';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { TABLES_D_ETAPE, rangeeDeFixture, tablesDEtapeDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
 import { weatherCondition } from '../engine/travelStages';
 import { scenario } from '../scenes/test-scenarios/15-commerce-fluvial';
 import { ligneDeTexte } from '../engine/journal';
@@ -40,9 +41,10 @@ describe('les journées closes d’un trajet en vue (#4574)', () => {
     const banc = ouvrirLeBanc();
     const carte = scenario.construire(idsDeTest, CAT).worldMap!;
     const route = carte.routes.find((r) => r.modes.includes('pied'))!;
-    const rencontre = encounterTable('dangereuses', banc.getState().catalogue)[0];
+    const livre = livreDe(banc.getState().catalogue);
+    banc.recomposer(catalogueDeTest({ ...livre, 'tables.json': [...(livre['tables.json'] ?? []), ...tablesDEtapeDeFixture({ n: 1, sides: 100 }, (c) => [rangeeDeFixture(`rencontre-${c}`)])] }));
     const evenement: RecapEvent = {
-      source: { table: 'rencontres-dangereuses', id: rencontre.id }, title: rencontre.label, text: rencontre.desc, jet: { naturel: 40, effectif: 40 }, tone: 'echec',
+      source: { table: TABLES_D_ETAPE[2], id: 'rencontre-dangereuses' }, title: 'rencontre-dangereuses', jet: { naturel: 40, effectif: 40 }, tone: 'echec',
     };
     const ligne: RecapLine = { entree: ligneDeTexte('Le groupe force l’allure.', { ton: 'echec' }), phase: 'route' };
     banc.setState({ worldMap: carte, travelPlan: {

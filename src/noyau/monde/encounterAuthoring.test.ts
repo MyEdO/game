@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { buildEncounter, buildEncounters, CHAMPS_DE_L_ENTITE, CHAMPS_DU_COMBAT, type AuthoredEnemy } from './encounterAuthoring';
 import { flowFromEffects } from './flow';
 import { FICHE_DE_HEROS_DE_TEST } from '../../data/schemas/grammaire/ficheDeHeros.testkit';
+import { tableTotale } from '../../lib/tableTotale';
 
 describe('buildEncounter — authoring terse → entités + members canoniques', () => {
   it("un ennemi devient une entité 'personnage' + un membre qui la référence (profil porté par l'entité)", () => {
@@ -152,7 +153,7 @@ describe('MyEdO/game#5786 — `buildEncounter` recopie chaque champ partagé de 
 
   it('chaque champ de l’entité est recopié tel quel, chaque champ du combat sous sa clé de `SceneEntity.combat`', () => {
     const { entities: [rendue] } = buildEncounter({ id: 'recopie', enemies: [ENNEMI] });
-    expect(Object.fromEntries(CHAMPS_DE_L_ENTITE.map((c) => [c, rendue[c]]))).toEqual(Object.fromEntries(CHAMPS_DE_L_ENTITE.map((c) => [c, ENNEMI[c]])));
+    expect(tableTotale(CHAMPS_DE_L_ENTITE, (c) => rendue[c])).toEqual(tableTotale(CHAMPS_DE_L_ENTITE, (c) => ENNEMI[c]));
     expect(rendue.combat).toEqual(Object.fromEntries(Object.entries(CHAMPS_DU_COMBAT).map(([de, vers]) => [vers, ENNEMI[de as keyof AuthoredEnemy]])));
   });
 });

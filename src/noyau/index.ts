@@ -408,8 +408,9 @@ export {
 } from './monde/volume/volume';
 export { couleurDeMatiere, nomDeMatiere, roofMaterial, solDuTerrain } from './monde/volume/matieres';
 export { buildRoofs } from './monde/volume/toits';
-export { cretesDePerimetre } from './monde/volume/creneaux';
-export { capsSolid, capsSolidDirect, DECK_THICKNESS_M } from './monde/volume/floors';
+export { cretesDesFacades } from './monde/volume/creneaux';
+export { capsSolid, capsSolidDirect, DECK_THICKNESS_M, hauteurLibreSousLaVoute } from './monde/volume/floors';
+export { METRES_PER_LEVEL } from './monde/relief';
 export { facesDuDecor } from './monde/volume/propVolumes';
 export { displayHeightAt, dessusDe, facesDuDessus, profilDArete } from './monde/volume/pente';
 export { memoByRef } from './monde/sceneMemo';
@@ -554,7 +555,6 @@ export {
 } from './edition/calque';
 export { terrainIds } from './monde/terrain';
 export {
-  crenellatedAt,
   emptyScene,
   tileAt,
   heightAt,

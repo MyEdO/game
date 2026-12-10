@@ -21,7 +21,6 @@ import type { Possession } from '../engine/possession';
 import type { Season, Weather } from '../engine/travelStages';
 import type { TravelRecapDay } from './travelFlow';
 import { resetDesFixes, setDesFixes } from '../engine/fixedDie';
-import type { RencontreDEtape } from '../engine/travelTables';
 import { weatherIdSchema } from '../data/schemas/defs/weather';
 import { bibliothequeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -30,9 +29,11 @@ import { elanFixe } from '../engine/elan.testkit';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
 import {
+  LIVRE_DES_PROFILS,
+  tablesDEtapeDeFixture,
+  type RangeeDEtape,
   CARTE_DE_FIXTURE,
   LIVRE_DE_LA_CARTE,
-  LIVRE_DES_PROFILS,
   ORIENTATION_A_LA_CARTE,
   ORIENTATION_DIFFICILE,
   ORIENTATION_INTERMEDIAIRE,
@@ -58,7 +59,7 @@ const SAISONS: Season[] = ['printemps', 'ete', 'automne', 'hiver'];
  *  Rencontre, le retrait des Activités de voyage. */
 interface Variante {
   meteos?: readonly { min: number; max: number | null; weather: Weather }[];
-  consequence?: RencontreDEtape['consequence'];
+  consequence?: RangeeDEtape['consequence'];
   sansActivite?: boolean;
 }
 
@@ -67,7 +68,6 @@ interface Variante {
  *  rangée sans suite ; la `variante` posée. */
 function livreDesEtapes(voyageParEtapes: boolean, variante: Variante): Catalogue {
   const fond = get().catalogue;
-  const rangee = (id: string): RencontreDEtape => ({ min: 1, max: 6, id, label: 'Une rencontre', desc: 'La route passe.', ...(variante.consequence ? { consequence: variante.consequence } : {}) });
   return catalogueDeTest({
     ...bibliothequeDe(fond),
     ...LIVRE_DES_PROFILS,
@@ -86,8 +86,9 @@ function livreDesEtapes(voyageParEtapes: boolean, variante: Variante): Catalogue
       conditions: weatherIdSchema.options.map((id) => ({ id, label: `Météo ${id}`, ...(id === 'pluie' ? { exposition: 'difficile' as const } : {}) })),
       physicalTestChars: [],
     },
-    'rencontres-edoc.json': { id: 'rencontres-des-etapes', type: 'rencontres-edoc', label: 'Rencontres', source: SOURCE, die: { n: 1, sides: 6 },
-      tables: { positives: [rangee('rencontre-positive')], fortuites: [rangee('rencontre-fortuite')], dangereuses: [rangee('rencontre-dangereuse')] } },
+    'tables.json': [...fond['tables.json'], ...tablesDEtapeDeFixture({ n: 1, sides: 6 }, (categorie) => [{
+      min: 1, max: 6, id: `rencontre-${categorie}`, label: 'Une rencontre', ...(variante.consequence ? { consequence: variante.consequence } : {}),
+    }])],
   });
 }
 
@@ -150,7 +151,7 @@ describe('le nombre d’Étapes se fixe au départ du trajet, sur sa route et le
 });
 
 /** Les étapes appliquées des genres relevés, chacune avec les km de son jour de route, son Étape et le `mod` de sa table. */
-const RELEVES = ['etapeOrientation', 'etape-meteo', 'etapePosteEnBande', 'etapeRencontre', 'etapeFinDEtape', 'etapeExposition', 'perilATerre'];
+const RELEVES = ['etapeOrientation', 'etape-meteo', 'etapePosteEnBande', 'rencontreDeVoyage', 'etapeFinDEtape', 'etapeExposition', 'rencontreDeVoyageDuJour'];
 type Applier = NonNullable<ReturnType<typeof tablesDuJeu>['appliers'][string]>;
 type Jouee = { kind: string; jour: number; kmFrom: number; kmTo: number; etape: unknown; mod: number };
 function relever(): Jouee[] {
@@ -215,8 +216,8 @@ describe('chaque Étape se joue une fois sur sa part du trajet ; EDOC 08 l.9, l.
     const jouees = relever();
     const jours = voyagerJusquALArrivee();
     expect(jours, 'prémisse : plus de jours que d’Étapes').toBeGreaterThan(3);
-    expect(['etape-meteo', 'etapePosteEnBande', 'etapeRencontre', 'etapeFinDEtape'].map((k) => [k, compte(jouees, k)])).toEqual([
-      ['etape-meteo', 3], ['etapePosteEnBande', 3], ['etapeRencontre', 3], ['etapeFinDEtape', 3],
+    expect(['etape-meteo', 'etapePosteEnBande', 'rencontreDeVoyage', 'etapeFinDEtape'].map((k) => [k, compte(jouees, k)])).toEqual([
+      ['etape-meteo', 3], ['etapePosteEnBande', 3], ['rencontreDeVoyage', 3], ['etapeFinDEtape', 3],
     ]);
     // L'Étape k s'ouvre le jour dont la marche passe ses k × 40 km.
     const ouvertures = jouees.filter((j) => j.kind === 'etape-meteo');
@@ -225,7 +226,7 @@ describe('chaque Étape se joue une fois sur sa part du trajet ; EDOC 08 l.9, l.
     const genres = jouees.filter((j) => j.kind === 'etapeFinDEtape' || j.kind === 'etapeExposition').map((j) => j.kind);
     expect(genres, 'chaque fin d’Étape joue son Exposition').toEqual(['etapeFinDEtape', 'etapeExposition', 'etapeFinDEtape', 'etapeExposition', 'etapeFinDEtape', 'etapeExposition']);
     expect(jouees.filter((j) => j.kind === 'etapeFinDEtape').map((j) => j.kmTo).slice(-1), 'l’arrivée clôt la dernière').toEqual([120]);
-    expect(compte(jouees, 'perilATerre'), 'une péripétie tirée par jour de route').toBe(jours);
+    expect(compte(jouees, 'rencontreDeVoyageDuJour'), 'une péripétie tirée par jour de route').toBe(jours);
   });
 
   it('40 km en quatre Étapes : un jour qui passe plusieurs seuils les ouvre toutes, dans l’ordre, la fin de chacune avant la suivante', () => {
@@ -283,7 +284,7 @@ describe('chaque Étape se joue une fois sur sa part du trajet ; EDOC 08 l.9, l.
     expect(get().catalogue.composition.regles['voyage-etapes'], 'prémisse : règle éteinte').toBe(false);
     expect(jours, 'prémisse : plusieurs jours de route').toBeGreaterThan(1);
     expect(RELEVES.map((k) => [k, compte(jouees, k)])).toEqual([
-      ['etapeOrientation', 0], ['etape-meteo', 0], ['etapePosteEnBande', 0], ['etapeRencontre', 0], ['etapeFinDEtape', 0], ['etapeExposition', 0], ['perilATerre', jours],
+      ['etapeOrientation', 0], ['etape-meteo', 0], ['etapePosteEnBande', 0], ['rencontreDeVoyage', 0], ['etapeFinDEtape', 0], ['etapeExposition', 0], ['rencontreDeVoyageDuJour', jours],
     ]);
   });
 });

@@ -83,8 +83,7 @@ import { rangeeDuSigne } from '../../engine/creation';
 import * as miscastDef from '../../data/schemas/defs/miscast';
 import * as incidentsDeMonte from '../../data/schemas/defs/incidents-monture';
 import * as problemesDeVehicule from '../../data/schemas/defs/problemes-vehicule';
-import * as rencontres from '../../data/schemas/defs/rencontres-edoc';
-import type { ProblemeDeVehicule, RangeeDeVoyage, RencontreDEtape } from '../../engine/travelTables';
+import type { ProblemeDeVehicule, RangeeDeVoyage } from '../../engine/travelTables';
 import { obsessionsDie } from '../../data/schemas/catalogue/obsessions';
 import { isNamed, levelsForCareer, tailleDuProfil } from '../../data/schemas/catalogue/porteurs';
 import { careersForSpecies, porteurDuDeDeCarrieres } from '../../data/schemas/catalogue/carrieresAleatoires';
@@ -108,7 +107,6 @@ import { isEchangeable } from '../../engine/cargo';
 import type { RiverWindEffect } from '../../engine/riverNavigation';
 import type { Formula } from '../../engine/ops';
 import { oupsDie } from '../../data/schemas/catalogue/oups';
-import * as peripetiesDeVoyage from '../../data/schemas/defs/peripeties';
 import { file as fichierBataille } from '../../data/schemas/defs/mass-battle';
 import { file as fichierDetails } from '../../data/schemas/defs/details';
 import { deDuTableauDeCouleur, documentDeRace, documentDuTableau, type TableauDeCouleur } from '../../data/schemas/catalogue/creation';
@@ -824,7 +822,7 @@ function fichesDeCritiques(
 }
 
 /** Item Codex d'une rangée de table de voyage : sa bande au dé `de` de sa table, et son texte. EDOC 07 l.150-174,
- *  l.259-264 ; EDOC 08 l.182-233 */
+ *  l.259-264 */
 function travelEntryItem(e: RangeeDeVoyage, de: DeDeTable, cat: Catalogue): CodexItem {
   return depuisEnveloppe(e, { sub: bandeAuDe(de, e.min, e.max) }, cat);
 }
@@ -836,21 +834,6 @@ function problemeDeVehiculeItem(e: ProblemeDeVehicule, de: DeDeTable, cat: Catal
     meta: facts(fact(tr('codex.fiche.degatsVehicule'), e.vehicleWounds ? formatDice(e.vehicleWounds.dice) : null)),
     sections: sections(passiveSection(e.occupantOps, tr('codex.fiche.effetSurLesOccupants'), cat)),
   };
-}
-
-/** Item Codex d'une Rencontre d'étape : la rangée de voyage et sa conséquence jouée. EDOC 08 l.182-233 */
-function rencontreItem(e: RencontreDEtape, de: DeDeTable, cat: Catalogue): CodexItem {
-  return {
-    ...travelEntryItem(e, de, cat),
-    sections: sections(spellFlowSection(e.consequence, ETATS_DU_CODEX, tr('codex.fiche.consequences'), cat)),
-  };
-}
-
-function fichesDeRencontres(cle: 'rencontresPositives' | 'rencontresFortuites' | 'rencontresDangereuses', cat: Catalogue): CodexItem[] {
-  const tableau = cat[rencontres.file];
-  if (!tableau) return [];
-  const de = deDeLaTableTiree(tableau);
-  return collectionDuCatalogue(cle, cat).map((e) => rencontreItem(e, de, cat));
 }
 
 type CritiqueDeNavire = EntreeDuDataset<'shipCriticalsCoque'>;
@@ -2105,15 +2088,6 @@ const CODEX_SPECS = {
       });
     },
   },
-  peripeties: {
-    label: 'codex.fiche.peripetiesDeVoyage', group: 'tables', cluster: 'codex.fiche.voyageTerrestre',
-    build: (_bibliotheque, cat) => {
-      const tableau = cat[peripetiesDeVoyage.file];
-      if (!tableau) return [];
-      const de = deDeTirageDe<typeof peripetiesDeVoyage>(tableau);
-      return collectionDuCatalogue('peripeties', cat).map((p) => depuisEnveloppe(p, { sub: `${bandeAuDe(de, p.roll, p.roll)} · ${p.kind}` }, cat));
-    },
-  },
   activities: {
     label: 'codex.fiche.activites', group: 'tables',
     // LDB 23, EDOC 08, MDG 15, ADE II 08
@@ -2340,7 +2314,7 @@ const CODEX_SPECS = {
       const nom = (cle: string) => libelleDuChamp(cle, { meta }, cat);
       return collectionDuCatalogue('buildings', cat).map((b) => depuisEnveloppe(b, {
         meta: facts(
-          fact(nom('roofMaterial'), matiereLabel(b.roofMaterial.id, cat)),
+          fact(nom('roofMaterial'), b.roofMaterial && matiereLabel(b.roofMaterial.id, cat)),
           fact(
             nom('features'),
             b.features?.length
@@ -2471,18 +2445,6 @@ const CODEX_SPECS = {
       const de = deDeTirageDe<typeof problemesDeVehicule>(tableau);
       return collectionDuCatalogue('problemesVehicule', cat).map((e) => problemeDeVehiculeItem(e, de, cat));
     },
-  },
-  rencontresPositives: {
-    label: 'codex.fiche.rencontresPositives', group: 'tables', cluster: 'codex.fiche.rencontres',
-    build: (_bibliotheque, cat) => fichesDeRencontres('rencontresPositives', cat),
-  },
-  rencontresFortuites: {
-    label: 'codex.fiche.rencontresFortuites', group: 'tables', cluster: 'codex.fiche.rencontres',
-    build: (_bibliotheque, cat) => fichesDeRencontres('rencontresFortuites', cat),
-  },
-  rencontresDangereuses: {
-    label: 'codex.fiche.rencontresDangereuses', group: 'tables', cluster: 'codex.fiche.rencontres',
-    build: (_bibliotheque, cat) => fichesDeRencontres('rencontresDangereuses', cat),
   },
   shipCriticalsCargaison: {
     label: 'codex.fiche.critiquesDeNavireCargaison', group: 'effets', cluster: 'codex.fiche.critiquesDeNavire', sourceRef: 'MDG 13',

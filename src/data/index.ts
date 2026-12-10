@@ -207,7 +207,6 @@ import type * as tableauDeLaNatureDeMutation from './schemas/defs/mutation-natur
 import type * as especesCrbDef from './schemas/defs/especesCrb';
 import type * as tableauDesCargaisons from './schemas/defs/cargaisons-aleatoires';
 import type * as sitesDef from './schemas/defs/sites';
-import type * as tableDesPeripeties from './schemas/defs/peripeties';
 import { catalogueDesEngins, findSiegeEngineById } from './apparencesObjets';
 export { catalogueDesEngins, trappings, apparences, findSiegeEngineById } from './apparencesObjets';
 import vehiclesJson from './vehicles.json';
@@ -291,7 +290,6 @@ import especesCrbJson from './especesCrb.json';
 import cargaisonsAleatoiresJson from './cargaisons-aleatoires.json';
 import sitesJson from './sites.json';
 import tavernGamesJson from './tavernGames.json';
-import peripetiesJson from './peripeties.json';
 import massBattleJson from './mass-battle.json';
 import type * as massBattleDef from './schemas/defs/mass-battle';
 import grappleJson from './grapple.json';
@@ -1186,9 +1184,6 @@ export const tableDesSites = datasetDe<typeof sitesDef>(sitesJson);
 export const rangeesDesSites = rangeesDe<typeof sitesDef>(tableDesSites);
 /** Le dé de tirage VIVANT de la table des sites. Lustria 84 l.11 */
 export const deDesSites = (): DeDeTable => deDeTirageDe<typeof sitesDef>(tableDesSites);
-/** Péripéties de voyage (1d10) — app-owned éditable ; consommé par `peripeties.ts` (même référence). */
-type Peripetie = RangeeDe<typeof tableDesPeripeties>;
-export const peripeties: Peripetie[] = rangeesDe<typeof tableDesPeripeties>(peripetiesJson);
 
 const etatParId = indexParId('etats', etats);
 /** Résout un État par son `id` STABLE (`ConditionId`). */

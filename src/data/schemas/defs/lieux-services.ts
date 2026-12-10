@@ -12,7 +12,7 @@ import { ref } from '../grammaire/ref';
 import { couchagesDAubergeSchema } from '../grammaire/hebergement';
 import { offresDEtablissementSchema } from '../grammaire/offre';
 import { niveauxDEtablissementSchema, siegeSchema } from '../grammaire/etablissement';
-import { rangee } from './tables';
+import { rangeeDuMonde } from './tables';
 
 export const file = 'lieux-services.json';
 
@@ -52,7 +52,7 @@ const doc = document(
     creanciers: z.array(z.string().min(1)).min(1).optional(),
     /** Les Événements de la sorte qui se substituent aux rangées 55-57 et 58-60 des Événements d'Entreprise, au rang de
      *  l'op `evenementDeLaSorte`. ADE3 06 l.48 ; ADE3 09 l.83, l.87 */
-    evenements: z.array(rangee).min(1).max(2).optional(),
+    evenements: z.array(rangeeDuMonde).min(1).max(2).optional(),
   },
   {
     hostLine: { label: 'Réplique d’accueil', hint: 'Phrase dite par l’interlocuteur statique du service' },

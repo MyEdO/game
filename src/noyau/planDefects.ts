@@ -15,7 +15,9 @@ import { memoByRef, memoByRefDeps } from './monde/sceneMemo';
 import type { CellSide } from './monde/scene';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { facadeFeatureViz } from './monde/facades';
+import { edgeKey, facadeFeatureViz } from './monde/facades';
+import { cretesDesFacades } from './monde/volume/creneaux';
+import { facadeStructureAppearance } from './monde/volume/structures';
 import { sommetDuPignon } from './monde/volume/toits';
 
 /** Terrains BÂTIS : ceux dont l'entrée porte `built` (`TerrainDef.built`) — surface construite qui PORTE
@@ -69,7 +71,7 @@ export type PlanDefectFamily =
   | 'case-sans-zone' | 'etage-sans-appui'
   | 'zone-hors-bati' | 'zone-debordante'
   | 'enceinte-au-bord' | 'mur-arrete-au-bord' | 'mur-en-impasse' | 'porte-orpheline' | 'porte-sur-relief' | 'suspension-hors-saut'
-  | 'faitage-hors-pignon';
+  | 'faitage-hors-pignon' | 'couronne-sans-denivele';
 
 /** OÙ se corrige le défaut — l'éditeur en fait une sélection, le CLI une coordonnée. */
 export type PlanDefectAt =
@@ -141,6 +143,7 @@ export const PLAN_DEFECT_FAMILIES: readonly PlanDefectFamilyDef[] = [
   { id: 'porte-orpheline', title: 'Porte posée sur une arête isolée', scope: 'floor', level: 'warn' },
   { id: 'suspension-hors-saut', title: 'Hauteur de suspension qu’aucun saut n’offre', scope: 'floor', level: 'warn' },
   { id: 'faitage-hors-pignon', title: 'Ornement de faîte hors d’un pignon', scope: 'bati', level: 'warn' },
+  { id: 'couronne-sans-denivele', title: 'Façade couronnée sans dénivelé', scope: 'bati', level: 'warn' },
   { id: 'porte-sur-relief', title: 'Porte posée sur un relief plein', scope: 'floor', level: 'error' },
 ];
 
@@ -844,6 +847,30 @@ export function auditFaitages(scene: Scene, cat: Catalogue = catalogueDuProcessu
   return out;
 }
 
+/** Famille 14 (#6529) — arête d'une façade couronnée (apparence à `parapet`) sans mur d'arête à son étage, dont aucune
+ *  des deux cases ne domine l'autre d'un pas : elle ne porte pas de crête (`cretesDesFacades`). */
+function auditCouronnes(scene: Scene, cat: Catalogue = catalogueDuProcessus()): PlanDefect[] {
+  const couronnees = new Set(cretesDesFacades(scene, cat).map((c) => edgeKey(c.arete)));
+  const out: PlanDefect[] = [];
+  for (const body of scene.architecture ?? [])
+    for (const section of body.facades) {
+      if (!facadeStructureAppearance(section.appearance, cat).parapet) continue;
+      for (const edge of section.edges) {
+        if (edge.side === '/' || edge.side === '\\') continue;
+        const z = edge.z ?? section.z;
+        const { x, y, side } = canonEdge(edge.x, edge.y, edge.side);
+        if (couronnees.has(edgeKey({ x, y, side, z })) || aretesA(scene, x, y, side, z).length) continue;
+        out.push({
+          family: 'couronne-sans-denivele',
+          at: { kind: 'edge', x, y, side, z },
+          grid: 'walled',
+          message: `Façade couronnée sans dénivelé — l'arête ${side} de (${x},${y}) à l'étage ${z}, de la façade « ${section.id} » du corps « ${body.id} », ne sépare pas une maçonnerie d'un contrebas d'au moins un pas : son parapet ne se dresse pas. Élève la case maçonnée, ou retire l'arête de la façade.`,
+        });
+      }
+    }
+  return out;
+}
+
 /** Position d'un défaut d'étage, dans le vocabulaire partagé `PlanDefectAt`. */
 function defectAt(d: Defect | ZoneDefect): PlanDefectAt {
   return 'side' in d && d.side
@@ -852,8 +879,8 @@ function defectAt(d: Defect | ZoneDefect): PlanDefectAt {
 }
 
 /** Mémo du POINT D'ENTRÉE (`memoByRefDeps`) : clé = les couches de la scène, que garde toute écriture qui ne peint pas ;
- *  dépendances = les champs que lisent les audits (`champsDuPlan`, puis l'architecture et la toiture que lit
- *  `auditFaitages`) et le catalogue qui fournit les terrains et les décors. Une écriture non spatiale
+ *  dépendances = les champs que lisent les audits (`champsDuPlan`, puis l'architecture et la toiture que lisent
+ *  `auditFaitages` et `auditCouronnes`) et le catalogue qui fournit les terrains et les décors. Une écriture non spatiale
  *  (libellé, description, météo) ne
  *  refait donc aucun audit, et chaque scène d'un projet garde le sien. Le tableau rendu est PARTAGÉ entre appels : ses
  *  consommateurs le lisent, ils ne le mutent pas. */
@@ -879,6 +906,6 @@ function buildPlanDefects(scene: Scene, cat: Catalogue): PlanDefect[] {
   }
   out.push(...auditZoneFootprint(scene, cat));
   for (const z of scenesZ(scene)) out.push(...auditEnclosureAtBorder(scene, z), ...auditWallDeadEndsAtBorder(scene, z), ...auditWallDeadEndsInside(scene, z, cat), ...auditOrphanDoors(scene, z), ...auditDoorsOnRelief(scene, z, cat), ...auditSuspensions(scene, z, cat));
-  out.push(...auditFaitages(scene, cat));
+  out.push(...auditFaitages(scene, cat), ...auditCouronnes(scene, cat));
   return out;
 }

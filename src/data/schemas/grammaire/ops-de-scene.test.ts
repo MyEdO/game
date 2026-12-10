@@ -9,7 +9,8 @@ import { describe, expect, it } from 'vitest';
 import type { z } from 'zod';
 import { executeesDe, flowSchema, mecaniqueDe, OP_DEFS, passifsDe, REGIMES_DE_SCENE, triggeredEffectSchema } from './mecanique';
 import { effectSchema, sceneFlowSchema, zoneBlastSchema } from '../defs-scenes/effets';
-import { rangee } from '../defs/tables';
+import { rangee, schema as tablesSchema } from '../defs/tables';
+import { schema as lieuxServicesSchema } from '../defs/lieux-services';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueAvec } from '../../catalogueAvec.testkit';
 import { idDeFixture } from '../../idDeFixture.testkit';
@@ -51,7 +52,8 @@ describe('#5663 — une op de navire n’est exprimable que là où `appliquerAu
     { conteneur: 'liste exécutée (`executeesDe`)', parse: (o) => parse(executeesDe(), [o]) },
     { conteneur: 'souffle de zone d’une scène', parse: (o) => parse(zoneBlastSchema, { type: 'zoneBlast', center: { x: 0, y: 0 }, radius: 1, ops: [o] }) },
     { conteneur: 'rangée `ops` de `tables.json`', parse: (o) => parse(rangee, { min: 1, max: 10, ops: [o] }) },
-    { conteneur: '`consequence` d’une rangée de `tables.json` (jouée une fois par héros)', parse: (o) => parse(rangee, { min: 1, max: 10, ops: [JOUEE], consequence: effet([o], 'navire') }) },
+    { conteneur: '`consequence` d’une rangée de `tables.json` (jouée une fois par héros)', parse: (o) => parse(tablesSchema, [{ id: idDeFixture('table', 'table-a-consequence-de-la-fixture-5663'), type: 'tables', kind: 'tiree', label: 'Table', source: { book: 'livre-de-base', page: 1 }, die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: [JOUEE], consequence: effet([o], 'navire') }] }]) },
+    { conteneur: '`consequence` d’un Événement de sorte de `lieux-services.json` (jouée par héros)', parse: (o) => parse(lieuxServicesSchema, [{ id: idDeFixture('serviceDeLieu', 'sorte-a-evenement-de-la-fixture-5663'), type: 'lieux-services', label: 'Sorte', source: { book: 'livre-de-base', page: 1 }, evenements: [{ min: 1, max: 10, ops: [JOUEE], consequence: effet([o], 'navire') }] }]) },
     { conteneur: '`tirageDeDivinite.ops`', parse: (o) => parse(champ('tirageDeDivinite', 'ops'), [o]) },
     { conteneur: '`rollTable` en ligne d’un Flow de catalogue', parse: (o) => parse(flowSchema, effet([enLigne(o)])) },
     { conteneur: '`delayed` d’un consommable', parse: (o) => parse(mecaniqueDe({ opsDifferees: 'admis' }).flow, effet([differee(o)])) },

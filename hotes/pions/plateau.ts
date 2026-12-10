@@ -127,12 +127,14 @@ const variables = (palette: Record<string, string>) => {
 /** Le dessin `svg` d'une pièce d'arête (repère `arete`, `src/data/schemas/grammaire/svg.ts`) posé sur l'arête de `a` à
  *  `b` : à l'échelle des figurines, au milieu de l'arête, tel quel le long de l'axe x de la grille (vers le bas à droite,
  *  le flanc éclairé), retourné et mis à l'ombre (`OMBRE`) le long de l'axe y, teint de la `palette` de son apparence : un
- *  renvoi au dessin (`renvoiAuDessin`). */
-function dessinPoseSurLArete(svg: string, palette: Record<string, string>, a: [number, number], b: [number, number], dessins: Map<string, string>): string {
+ *  renvoi au dessin (`renvoiAuDessin`) ; dressé sur `pans` pans, son pied le long de l'arête, quand il emplit seul une
+ *  arête plus haute qu'un pan. */
+function dessinPoseSurLArete(svg: string, palette: Record<string, string>, a: [number, number], b: [number, number], dessins: Map<string, string>, pans = 1): string {
   const k = ECHELLE_DES_FIGURINES;
   const axeX = (b[0] - a[0]) * (b[1] - a[1]) > 0;
   const [mx, my] = entre(a, b, 0.5);
-  return `<g transform="translate(${+mx.toFixed(2)},${+my.toFixed(2)}) scale(${axeX ? k : -k},${k})"${variables(palette)}${axeX ? '' : ` filter="url(#${OMBRE})"`}>${renvoiAuDessin(svg, dessins)}</g>`;
+  const dresse = pans === 1 ? '' : ` matrix(1,${-(pans - 1) / 2},0,${pans},0,0)`;
+  return `<g transform="translate(${+mx.toFixed(2)},${+my.toFixed(2)}) scale(${axeX ? k : -k},${k})${dresse}"${variables(palette)}${axeX ? '' : ` filter="url(#${OMBRE})"`}>${renvoiAuDessin(svg, dessins)}</g>`;
 }
 
 /** Le pavage du dessus d'un terrain : l'id du motif (`<pattern>`) qui couvre de sa tuile, sur sa `teinte` et aux deux
@@ -849,10 +851,13 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
     }),
     ...terrain.aretes.map((a): [number, string] => {
       const [d, f] = [point(a.milieu.x - a.sens.x / 2, a.milieu.y - a.sens.y / 2), point(a.milieu.x + a.sens.x / 2, a.milieu.y + a.sens.y / 2)];
-      const pans = Array.from({ length: a.etages }, (_, i) => {
-        const [di, fi]: [number, number][] = [[d[0], d[1] - i * HAUTEUR_D_ARETE], [f[0], f[1] - i * HAUTEUR_D_ARETE]];
-        return a.dessin ? dessinPoseSurLArete(i === 0 ? a.dessin.piece : a.dessin.mur, a.palette, di, fi, dessins) : dessinDeLArete(a.piece, a.palette, di, fi);
-      }).join('');
+      const parPan = (pan: (di: [number, number], fi: [number, number], i: number) => string) => Array.from({ length: a.etages }, (_, i) =>
+        pan([d[0], d[1] - i * HAUTEUR_D_ARETE], [f[0], f[1] - i * HAUTEUR_D_ARETE], i)).join('');
+      const { dessin } = a;
+      const mur = dessin?.mur ?? null;
+      const pans = !dessin ? parPan((di, fi) => dessinDeLArete(a.piece, a.palette, di, fi))
+        : mur === null ? dessinPoseSurLArete(dessin.piece, a.palette, d, f, dessins, a.etages)
+        : parPan((di, fi, i) => dessinPoseSurLArete(i === 0 ? dessin.piece : mur, a.palette, di, fi, dessins));
       return [depth(a.milieu.x, a.milieu.y, dims), aBord(a.navire, `<g class="arete" data-cle="${a.cle}" data-piece="${a.piece}"${poseeA(Math.max(0, a.pied) * pixelsParMetre, a.milieu.x, a.milieu.y)}>${pans}</g>`)];
     }),
     ...terrain.decors.map((e): [number, string] => {

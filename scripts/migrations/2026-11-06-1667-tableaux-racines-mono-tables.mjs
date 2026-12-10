@@ -8,14 +8,11 @@
  *
  *   fichier                 id                          dé      réf
  *   `oups.json`             `tableau-des-oups`          `d100`  LDB 14 l.23-30 (« bandes 01-00 »)
- *   `interludeEvents.json`  `tableau-des-evenements`    `d100`  LDB 22 l.5 (« lancez d'abord 1d100 »)
  *   `steam-breakdown.json`  `panne-de-vapeur`           `d100`  MDG 12 l.323 (colonne « d100 »)
  *   `stars.json`            `signes-astrologiques`      `d100`  ADE II 03 l.42 (colonne « 1d100 »)
  *                           `sub.dice` (sous-tirage)   `1d10`  ADE II 03 l.63 (« Lancez un 1d10 »)
- *   `peripeties.json`       `peripeties`                `d10`   LDB 51 l.210 (colonne « 1d10 »)
  *
- * Entrées : src/data/oups.json, src/data/interludeEvents.json, src/data/steam-breakdown.json,
- * src/data/stars.json, src/data/peripeties.json.
+ * Entrées : src/data/oups.json, src/data/steam-breakdown.json, src/data/stars.json.
  *
  * Un document déjà migré (objet portant `entries`) est laissé tel quel : son `die` est une donnée.
  * FORME ASSERTÉE SUR LE RÉSULTAT : un objet du `type` du fichier, qui porte les clés de son enveloppe
@@ -24,7 +21,7 @@
  * fichier non canonique est un ARRÊT nominatif (exit 1), AUCUNE écriture. Rejouée sur l'arbre migré :
  * no-op byte-identique.
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
@@ -38,10 +35,6 @@ const DOCUMENTS = {
     id: 'tableau-des-oups', type: 'oups', label: 'Tableau des Oups !', die: 'd100',
     source: { book: 'livre-de-base', page: 160, note: 'Tableau des Oups !, LDB 14 l.21-30' },
   },
-  'interludeEvents.json': {
-    id: 'tableau-des-evenements', type: 'interludeEvents', label: 'Tableau des Événements', die: 'd100',
-    source: { book: 'livre-de-base', page: 193, note: 'Tableau des Événements, LDB 22 (table pp.193-194)' },
-  },
   'steam-breakdown.json': {
     id: 'panne-de-vapeur', type: 'steam-breakdown', label: 'Panne de vapeur', die: 'd100',
     source: { book: 'mer-des-griffes', page: 99, note: 'Panne de Vapeur, MDG 12 l.324-349' },
@@ -49,10 +42,6 @@ const DOCUMENTS = {
   'stars.json': {
     id: 'signes-astrologiques', type: 'stars', label: 'Tableau des Signes astrologiques', die: 'd100', sub: { dice: { n: 1, sides: 10 } },
     source: { book: 'archives-de-l-empire-2', page: 39, note: 'Tableau des Signes astrologiques, ADE II 03 l.42-63' },
-  },
-  'peripeties.json': {
-    id: 'peripeties', type: 'peripeties', label: 'Péripéties', die: 'd10',
-    source: { book: 'livre-de-base', page: 263, note: 'Péripéties (conseils de voyage MJ), LDB 51 l.210-221' },
   },
 };
 
@@ -64,7 +53,6 @@ const arrets = [];
 const ecritures = [];
 for (const [fichier, enveloppe] of Object.entries(DOCUMENTS)) {
   const chemin = join(ROOT, 'src/data', fichier);
-  if (fichier === 'interludeEvents.json' && !existsSync(chemin)) continue;
   const brut = readFileSync(chemin, 'utf8');
   let doc = JSON.parse(brut);
   if (brut !== serializeDataset(doc)) { arrets.push(`${fichier} : forme non canonique`); continue; }

@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { RectDeCases } from '../data/schemas/grammaire/valeurs';
 import {
-  crenellatedAt,
   emptyScene,
   tileAt,
   type ArchitectureBody,
@@ -28,7 +27,6 @@ import {
   TypeNonNomme,
   moveEntityTo,
   normaliseAssises,
-  paintCrenellated,
   putLayer,
   resizeGrid,
   rectCoverOf,
@@ -984,18 +982,6 @@ describe('putLayer — une couche posée porte EXACTEMENT `w×h` entrées', () =
       const apres = resizeGrid(putLayer(grille(), 0, pleines(16, 'pierre')), 2, 2, undefined, CAT);
       expect(apres.layers[0].tiles).toHaveLength(4);
       expect(tileAt(apres, 1, 1, 0, CAT)).toBe('pierre');
-    });
-
-    /** La CRÉNELURE est le troisième tableau par case : elle suit le même remappage `y·w+x` que les
-     *  hauteurs — un merlon de la zone commune survit, un merlon exclu part avec sa case. */
-    it('un MERLON de la zone commune survit à l’agrandissement et part avec la case que le rétrécissement exclut', () => {
-      const avant = paintCrenellated(putLayer(grille(), 0, pleines(16, 'pierre')), { x: 1, y: 1 }, 'creneau-x', 1);
-      expect(crenellatedAt(avant, 1, 1, 0)).toBe('creneau-x');
-      const agrandie = resizeGrid(avant, 6, 5, undefined, CAT);
-      expect(agrandie.layers[0].crenellated, 'crénelure au cardinal de la grille agrandie').toHaveLength(30);
-      expect(crenellatedAt(agrandie, 1, 1, 0), 'le merlon (1,1) a sauté l’agrandissement').toBe('creneau-x');
-      const retrecie = resizeGrid(avant, 1, 1, undefined, CAT);
-      expect(retrecie.layers[0].crenellated, 'un merlon hors grille survit au rétrécissement').toBeUndefined();
     });
   });
 });
