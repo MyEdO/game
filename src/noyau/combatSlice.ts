@@ -2538,7 +2538,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
     if (!pcs || !counterspellDeclarePhase(pcs)) return;
     const part = pcs.participants.find((p) => p.id === pid);
     if (!part || !part.interactive || !influencesLocally(s, pid)) return;
-    const refus = choice === 'soutenu' ? refusDeSUnir(s, pcs, pid) : null;
+    const refus = choice === 'soutenu' ? refusDeSUnir(s, pcs.participants.map((p) => ({ id: p.id, choix: p.declared })), pid) : null;
     if (refus) { refuserGeste(get, set, refus); return; }
     set({ pendingCounterspell: { ...pcs, participants: pcs.participants.map((p) => (p.id === pid ? { ...p, declared: choice } : p)) } });
     // PORTE UNIQUE : la phase close SANS aucun lanceur (tout le monde passe) n'a plus rien à jouer —

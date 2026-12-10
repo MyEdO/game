@@ -5,6 +5,7 @@
 import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
 import { estDistrait } from '../engine/effetsActifs';
 import { nomDe } from '../engine/nom';
+import { maxBy } from '../engine/pick';
 import type { IconId } from '../data/schemas/icons';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import type { PlayerText, SansMarqueNonAffichable } from '../i18n/playerText';
@@ -36,6 +37,7 @@ import type {
   PendingCounterspell,
   CounterParticipant,
   CounterDeclaration,
+  DeclarationDeContreSort,
   IssueDEmpoignade,
   ReactionDeBouclier,
   RevealEntry,
@@ -287,6 +289,8 @@ import {
   resolveCounterspell,
   soutenuPartners,
   castTestOf,
+  castTestDRMods,
+  counterspellOutcomeFrom,
   rederiveCastSL,
   zdeDiameterMeters,
   formeDeLaZdE,
@@ -383,6 +387,7 @@ import {
   cibleMesuree,
   probabiliteDeReussite,
   estJete,
+  verdictNaturel,
   reverseRoll,
   seuilsDesPaliers,
   type VainqueurOppose,
@@ -892,6 +897,7 @@ import {
   pushTableDone,
   pushTable,
   pushChoice,
+  pushBand,
   pushDisplay,
   pushDie,
   tableStep,
@@ -6237,21 +6243,21 @@ function contreSortUni(membres: readonly Combatant[], participants: readonly str
   return composerLeJet(porte.candidats, participants, (id) => membres.find((c) => c.id === id));
 }
 
-/** Combattants d'une fenêtre de Contre-sort (rangées → acteurs vivants de l'état). PUR. */
-export function counterspellActors(s: Jeu, pcs: PendingCounterspell | null | undefined): Combatant[] {
-  return (pcs?.participants ?? []).map((p) => porteurParId(s, p.id)).filter((c): c is Combatant => !!c);
+/** Combattants des candidats au Contre-sort `candidats` (ids → acteurs vivants de l'état). PUR. */
+export function counterspellActors(s: Jeu, candidats: readonly { id: string }[]): Combatant[] {
+  return candidats.map((p) => porteurParId(s, p.id)).filter((c): c is Combatant => !!c);
 }
 
-/** Pourquoi la rangée `id` ne peut pas S'UNIR au Test Soutenu, `null` si elle le peut : aucun autre candidat de la
- *  fenêtre ne partage son Domaine sans lui être hostile (`soutenuPartners`, LDB 46 l.162), ou les rangées déjà unies et
- *  elle ne composent pas le jet (`composerLeJet`, LDB 12 l.189, l.195-198). Lu par la garde du geste
- *  (`jetRegler('contreSort', 'declaration')`). */
-export function refusDeSUnir(s: Jeu & Partial<CatalogueDeLaPartie>, pcs: PendingCounterspell | null | undefined, id: string): string | null {
+/** Pourquoi le candidat `id` ne peut pas S'UNIR au Test Soutenu, `null` s'il le peut : aucun autre des `candidats` ne
+ *  partage son Domaine sans lui être hostile (`soutenuPartners`, LDB 46 l.162), ou les candidats déjà unis et lui ne
+ *  composent pas le jet (`composerLeJet`, LDB 12 l.189, l.195-198). Lu par la déclaration du Contre-sort
+ *  (`pousserLeContreSort`) et la garde du geste (`jetRegler('contreSort', 'declaration')`). */
+export function refusDeSUnir(s: Jeu & Partial<CatalogueDeLaPartie>, candidats: readonly DeclarationDeContreSort[], id: string): string | null {
   const cat = catalogueDu(s);
-  const actors = counterspellActors(s, pcs);
+  const actors = counterspellActors(s, candidats);
   const me = actors.find((c) => c.id === id);
   if (me && !soutenuPartners(me, actors, cat).length) return tr('cs.refus.sansPartenaire');
-  const unis = new Set([...(pcs?.participants ?? []).filter((p) => p.declared === 'soutenu').map((p) => p.id), id]);
+  const unis = new Set([...candidats.filter((p) => p.choix === 'soutenu').map((p) => p.id), id]);
   const jet = contreSortUni(actors.filter((c) => unis.has(c.id)), [...unis], cat);
   return 'refus' in jet ? jet.refus : null;
 }
@@ -6275,7 +6281,7 @@ export function counterspellSoutenu(
   pcs: PendingCounterspell | null | undefined,
 ): { leader: Combatant; support: SupportDetail | undefined; unis: Combatant[] } | null {
   const ids = new Set((pcs?.participants ?? []).filter((p) => p.declared === 'soutenu').map((p) => p.id));
-  const unis = counterspellActors(s, pcs).filter((c) => ids.has(c.id));
+  const unis = counterspellActors(s, pcs?.participants ?? []).filter((c) => ids.has(c.id));
   if (!unis.length) return null;
   const jet = contreSortUni(unis, [...ids], catalogueDu(s));
   if ('refus' in jet) return null;
@@ -7067,6 +7073,108 @@ export function applyCounterspellFallback(get: Get, set: SetFn, pcs: PendingCoun
     .map((p) => porteurParId(etat, p.id))
     .filter((c): c is Combatant => !!c), etat.catalogue);
   if (ia) applyCounterspell(get, set, ia);
+}
+
+/** Le genre d'étape de la déclaration d'un candidat au Contre-sort. LDB 46 l.156, l.162 */
+const DECLARATION_DE_CONTRE_SORT_KIND = 'declaration-de-contre-sort';
+/** Le genre d'étape de la bande des jeteurs du Contre-sort, opposée au Test d'Incantation figé. LDB 46 l.156 */
+const CONTRE_SORT_KIND = 'contre-sort';
+
+/** Le Contre-sort des `candidats` contre l'incantation figée de `pendingCast`, poussé dans la fenêtre d'insertion : le
+ *  candidat qu'aucun humain ne tient et que la porte du Test de groupe propose contre seul (`contreLanceurDOffice`), les
+ *  autres passent ; chaque candidat tenu déclare ensuite à son tour, puis la bande des jeteurs se lance. Toutes les
+ *  déclarations précèdent les jets. LDB 46 l.156, l.162 ; LDB 12 l.189 */
+export function pousserLeContreSort(get: Get, set: SetFn, candidats: readonly Combatant[]): void {
+  const s = get();
+  const office = contreLanceurDOffice(candidats.filter((c) => !tenuParUnHumain(s, c.id)), s.catalogue);
+  pousserLaSuiteDuContreSort(get, set, candidats.map((c): DeclarationDeContreSort =>
+    (tenuParUnHumain(s, c.id) ? { id: c.id } : { id: c.id, choix: c.id === office?.id ? 'solo' : 'passer' })));
+}
+
+/** La suite de la chaîne du Contre-sort des `candidats` : la déclaration du premier qui n'a pas déclaré, son refus de
+ *  S'unir posé à sa naissance, et son « Annuler » qui passe comme « Passer » (`appliquerLaDeclarationDeContreSort`) ;
+ *  sinon la bande des jeteurs. LDB 46 l.156, l.162 */
+function pousserLaSuiteDuContreSort(get: Get, set: SetFn, candidats: readonly DeclarationDeContreSort[]): void {
+  const s = get();
+  const declarant = candidats.find((d) => d.choix === undefined);
+  if (!declarant) {
+    pousserLaBandeDuContreSort(get, set, candidats);
+    return;
+  }
+  const nom = nomDe(garanti(porteurParId(s, declarant.id), declarant.id, 'déclarant du Contre-sort'));
+  const refus = refusDeSUnir(s, candidats, declarant.id);
+  pushChoice(set, (index) => ({
+    id: `${DECLARATION_DE_CONTRE_SORT_KIND}-${declarant.id}-${index}`, kind: DECLARATION_DE_CONTRE_SORT_KIND, actorId: declarant.id,
+    label: tr('contreSort.trace', { name: nom }),
+    options: (['solo', 'soutenu', 'passer'] as const).map((choix) => ({
+      key: choix, label: tr(`valeur.declaration.${choix}`), ...(choix === 'soutenu' && refus ? { refus } : {}),
+    })),
+    defaultChoice: 'solo',
+    meta: { contreSort: candidats },
+    annulable: {},
+  }));
+}
+
+/** La déclaration de l'étape `step` jointe aux candidats de son `meta`, puis la suite de la chaîne. Une étape annulée
+ *  n'a pas de choix : son déclarant passe. LDB 46 l.156 */
+function appliquerLaDeclarationDeContreSort(get: Get, set: SetFn, step: CascadeStep): void {
+  const choix: CounterDeclaration = step.chosen === 'solo' || step.chosen === 'soutenu' ? step.chosen : 'passer';
+  const candidats = garanti(step.meta?.contreSort, step.id, 'candidats du Contre-sort');
+  pousserLaSuiteDuContreSort(get, set, candidats.map((d) => (d.id === step.actorId ? { id: d.id, choix } : d)));
+}
+
+/** La bande des jeteurs du Contre-sort que déclarent les `candidats` : une rangée par candidat qui contre seul, une pour
+ *  le meneur des unis avec son Soutien (`contreSortUni`), chacune opposée au Test d'Incantation figé et portant les DR
+ *  de Dissipation d'un jet réussi (`castTestDRMods`) ; l'essai du Round consommé par chaque engagé. Aucun jeteur, aucune
+ *  bande. LDB 46 l.156, l.162 ; LDB 12 l.189 ; LDB 10 l.19 */
+function pousserLaBandeDuContreSort(get: Get, set: SetFn, candidats: readonly DeclarationDeContreSort[]): void {
+  const s = get();
+  const cat = s.catalogue;
+  const pc = garanti(s.pendingCast, 'pendingCast', 'incantation contrée');
+  const res = garanti(pc.result, pc.casterId, 'Test d’Incantation figé');
+  const caster = garanti(porteurParId(s, pc.casterId), pc.casterId, 'lanceur du Sort contré');
+  const spell = garanti(effectiveSpellOf(pc, cat), pc.spellId, 'Sort contré');
+  const porteur = (id: string): Combatant => garanti(porteurParId(s, id), id, 'jeteur du Contre-sort');
+  const seuls = candidats.filter((d) => d.choix === 'solo').map((d) => [porteur(d.id)]);
+  const unis = candidats.filter((d) => d.choix === 'soutenu').map((d) => porteur(d.id));
+  const jets = [...seuls, ...(unis.length ? [unis] : [])].flatMap((membres) => {
+    const jet = contreSortUni(membres, membres.map((c) => c.id), cat);
+    return 'refus' in jet ? [] : [{ jet, membres }];
+  });
+  if (!jets.length) return;
+  for (const { membres } of jets) for (const c of membres) c.dispelledThisRound = true;
+  set(touchActors(get()));
+  pushBand(get, set, (index) => ({
+    id: `${CONTRE_SORT_KIND}-${caster.id}-${index}`, kind: CONTRE_SORT_KIND,
+    meta: { opposed: { aT: castTestOf(res, cat), attackerId: caster.id, attackerName: nomDe(caster), test: { skill: castInfo(spell).skill } } },
+    rows: jets.map(({ jet }) => {
+      const bonus = castTestDRMods(porteur(jet.id), 'dissipation', { success: true }, cat);
+      return {
+        id: jet.id, result: null, base: jet.base, ...(jet.mods ? { mods: jet.mods } : {}), ...cibleMesuree(jet), difficulty: jet.difficulty,
+        teste: garanti(jet.teste, jet.id, 'ce que teste le Contre-sort'), ...(bonus ? { bonusSlOnSuccess: bonus } : {}),
+      };
+    }),
+  }));
+}
+
+/** Applique le Contre-sort de la bande `step` : chaque rangée jetée traduite en issue (`counterspellOutcomeFrom`) contre
+ *  le Test d'Incantation figé de son `meta.opposed` ; celle qui dissipe l'emporte, sinon celle de meilleur DR.
+ *  LDB 46 l.156 ; VDM 02 l.184 */
+function appliquerLeContreSort(get: Get, set: SetFn, step: CascadeStep): void {
+  const s = get();
+  const cat = s.catalogue;
+  const policy = getTestPolicy(cat);
+  const { aT } = garanti(step.meta?.opposed, step.id, 'Test d’Incantation figé');
+  const issues = (step.participants ?? []).flatMap((p) => {
+    const r = p.result;
+    if (!estJete(r)) return [];
+    const jeteur = garanti(porteurParId(s, p.id), p.id, 'jeteur du Contre-sort');
+    const propre = p.forcee ? { ...r, forcee: true as const } : r;
+    const counterT = hydrateTR({ ...propre, success: verdictNaturel(propre, policy), base: p.base }, cat);
+    return [{ jeteur, out: counterspellOutcomeFrom(jeteur, counterT, aT, cat) }];
+  });
+  const retenue = issues.find((i) => i.out.dispelled) ?? maxBy(issues, (i) => i.out.counter.sl)?.item;
+  if (retenue) applyCounterspellOutcome(get, set, retenue.jeteur, retenue.out);
 }
 
 type SortJoue = SpellData;
@@ -10620,7 +10728,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
 export const GENRES_D_ETAPE = [
   'mouvementDeFuite', 'sauvegarde', 'casseDArme', 'deviation', 'tableDIncantationImparfaite', 'maladieDeFinDeCombat',
   'corruptionDeFinDeCombat', 'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
-  'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND,
+  'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND, DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
 ] as const;
 /** Les genres d'étape à pli que ce module déclare (table `plis`). */
 export const PLIS = ['deviation'] as const satisfies readonly (typeof GENRES_D_ETAPE)[number][];
@@ -10632,6 +10740,14 @@ export const TABLES = {
   appliers: {
     [RECHARGE_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaRecharge(get, set, { ...step, result: step.result }) } : {}),
     [DISSIPATION_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaDissipation(get, set, { ...step, result: step.result }) } : {}),
+    [DECLARATION_DE_CONTRE_SORT_KIND]: (get, set, step) => {
+      appliquerLaDeclarationDeContreSort(get, set, step);
+      return {};
+    },
+    [CONTRE_SORT_KIND]: (get, set, step) => {
+      appliquerLeContreSort(get, set, step);
+      return {};
+    },
     /** Étape de reprise « fuite » : la Déviation Critique du coup dans le dos a SUSPENDU l'application ; une
      *  fois le Critique tranché (Dévier/Subir), la fuite se complète ICI — jamais avant (LDB 15 l.68). */
     mouvementDeFuite: (get, set, step) => {

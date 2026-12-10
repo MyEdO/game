@@ -68,6 +68,9 @@ function setup() {
   return { heroes: heroes as Combatant[], E };
 }
 
+/** Les candidats de la fenêtre ouverte et leur déclaration. */
+const candidats = (s: Jeu) => s.pendingCounterspell!.participants.map((p) => ({ id: p.id, choix: p.declared }));
+
 /** Incantation FIGÉE de `caster` (DR 3, réussie) : seule la Dissipation reste à jouer. */
 function freezeCast(caster: Combatant, target: Combatant) {
   banc.setState({
@@ -169,19 +172,19 @@ describe('#1042/#1059 — Contre-sort : phase de déclaration puis Test Soutenu 
     freezeCast(E, h1);
     openWindow([h1.id, h2.id]);
     let s = banc.getState();
-    expect(refusDeSUnir(s, s.pendingCounterspell, h1.id)).toBeNull();
-    expect(refusDeSUnir(s, s.pendingCounterspell, h2.id)).toBeNull();
+    expect(refusDeSUnir(s, candidats(s), h1.id)).toBeNull();
+    expect(refusDeSUnir(s, candidats(s), h2.id)).toBeNull();
     const sansPartenaire = t('cs.refus.sansPartenaire');
     // Domaines différents (Feu vs Mort) : aucune union possible.
     openWindow([h1.id, h3.id]);
     s = banc.getState();
-    expect(refusDeSUnir(s, s.pendingCounterspell, h1.id)).toBe(sansPartenaire);
-    expect(refusDeSUnir(s, s.pendingCounterspell, h3.id)).toBe(sansPartenaire);
+    expect(refusDeSUnir(s, candidats(s), h1.id)).toBe(sansPartenaire);
+    expect(refusDeSUnir(s, candidats(s), h3.id)).toBe(sansPartenaire);
     // Même Domaine « feu » mais camps opposés : on n'unit pas sa voix à celle d'un adversaire.
     openWindow([h1.id, E.id]);
     s = banc.getState();
-    expect(refusDeSUnir(s, s.pendingCounterspell, h1.id)).toBe(sansPartenaire);
-    expect(refusDeSUnir(s, s.pendingCounterspell, E.id)).toBe(sansPartenaire);
+    expect(refusDeSUnir(s, candidats(s), h1.id)).toBe(sansPartenaire);
+    expect(refusDeSUnir(s, candidats(s), E.id)).toBe(sansPartenaire);
     // Et la garde du GESTE refuse « s'unir » sans partenaire, en le disant.
     declare(h1.id, 'soutenu');
     expect(row(h1.id).declared).toBeUndefined();

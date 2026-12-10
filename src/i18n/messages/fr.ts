@@ -338,6 +338,7 @@ export const fr = {
   'verbe.depenserLaDetermination': 'Détermination',
   'verbe.cascadeTirage.lancer': 'Lancer le dé',
   'verbe.cascade.valider': 'Continuer',
+  'verbe.cascade.valider.declaration-de-contre-sort': 'Déclarer',
   'verbe.cascade.fermer': 'Terminer',
   'verbe.cascade.lancerAll': 'Tout résoudre',
   'verbe.testEtendu.valider': 'Round suivant',

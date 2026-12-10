@@ -1068,19 +1068,19 @@ export type BandOpenSpec = BandRowsSpec & { title: string; purpose: PendingCasca
  * Rangée ORPHELINE (un `id` qu'aucun combattant ne porte) : refusée. Surfacée, elle nommerait un
  * propriétaire fantôme ; en témoin, elle roulerait un dé pour personne.
  */
-function rowSurfacee(get: Get, r: Omit<BatchParticipant, 'interactive'>, cle: string): BatchParticipant | undefined {
+function rowSurfacee(get: Get, r: Omit<BatchParticipant, 'interactive'>, cle: string, meta: CascadeStepMeta | undefined): BatchParticipant | undefined {
   const actor = porteurParId(get(), r.id);
   if (!actor) {
     refusePorte(`bande « ${cle} » : rangée « ${r.id} » sans combattant — ni jet, ni propriétaire à lui donner. Rangée écartée.`);
     return undefined;
   }
   if (r.result) return { ...r, interactive: false };
-  return surfaceRow(get, actor.id, { ...r, interactive: true });
+  return surfaceRow(get, actor.id, { ...r, interactive: true }, meta);
 }
 
 /**
  * CONSTRUCTEUR DE BANDE COMPLET (#1262) — la porte monte chaque rangée, la SURFACE (rangée à jouer
- * chez le siège qui tient son porteur, TÉMOIN né roulé sinon) puis pose la POSSESSION de l'étape
+ * chez le siège qui tient son porteur, TÉMOIN né roulé sinon, contre le jet figé de `spec.meta`) puis pose la POSSESSION de l'étape
  * (`bandStep`). Partagé par l'ouverture (`openBand`) et l'append (`pushBand`) : la surface et la
  * possession d'une bande ne dépendent pas de la fenêtre qui l'accueille.
  *
@@ -1089,8 +1089,8 @@ function rowSurfacee(get: Get, r: Omit<BatchParticipant, 'interactive'>, cle: st
 export function buildBand(get: Get, spec: BandRowsSpec): BuiltCascadeStep | undefined {
   const { catalogue: cat } = get();
   const rows = spec.porteurs
-    ? spec.porteurs.flatMap((p) => { const row = bandRow(p, spec.difficulty, cat); return row ? [surfaceRow(get, row.id, row)] : []; })
-    : (spec.rows ?? []).flatMap((r) => rowSurfacee(get, r, spec.id) ?? []);
+    ? spec.porteurs.flatMap((p) => { const row = bandRow(p, spec.difficulty, cat); return row ? [surfaceRow(get, row.id, row, spec.meta)] : []; })
+    : (spec.rows ?? []).flatMap((r) => rowSurfacee(get, r, spec.id, spec.meta) ?? []);
   return bandStep(spec, rows);
 }
 
