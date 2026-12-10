@@ -97,7 +97,7 @@ const auBilan = (): boolean => { const p = get().pendingCascade; return !p || p.
 /** Le groupe entier, son meneur choisi distinct du marchandeur du groupe ; rend les deux. */
 function meneurDistinct(lieu: Lieu): { best: Combatant; meneur: Combatant } {
   lieu.poser(tousLesHerosDeScenario(idsDeTest));
-  const best = garanti(testeurDOffice({ membres: get().party }, { skill: { id: 'marchandage' } }, 'horsHote'), lieu.nom, 'marchandeur du groupe').actor;
+  const best = garanti(testeurDOffice({ membres: get().party }, { skill: { id: 'marchandage' } }, 'decideur'), lieu.nom, 'marchandeur du groupe').actor;
   const meneur = garanti(get().party.find((x) => x.id !== best.id), lieu.nom, 'meneur autre que le marchandeur');
   set({ meneurChoisi: meneur.id });
   return { best, meneur };
