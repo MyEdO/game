@@ -4,6 +4,7 @@ import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/ca
 import { matieresDuCatalogue } from '../../data/schemas/catalogue/matieres';
 import { parLibelle } from '../../lib/ordre.mjs';
 import { PARTS_RELIEF } from '../../data/schemas/materials.types';
+import type { PropData } from '../../data/schemas/props.types';
 import { buildFloors } from './volume/floors';
 import { cretesDesFacades } from './volume/creneaux';
 import { echantillonDessine, famillesDEchantillons, sceneDEchantillon, type FamilleDEchantillon } from './echantillons';
@@ -11,10 +12,69 @@ import { terrainKitDEscalier } from './terrain';
 import { METRES_PER_LEVEL } from './relief';
 import { roofMaterial } from './volume/matieres';
 import { sceneMetresPerTile } from '../../geometry/grid';
-import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
-import { catalogueDuBanc } from '../banc.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { decorBoiteDeTest, LIVRE_DE_SCENE, terrainDeTest } from './sceneCatalogue.testkit';
 
-const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
+const catalogueVide = catalogueDeTest({});
+const TERRE = idDeFixtureSousCatalogue('terrain', 'terre-du-banc', undefined, catalogueVide);
+const SABLE = idDeFixtureSousCatalogue('terrain', 'sable-du-banc', undefined, catalogueVide);
+const BRONZE = idDeFixtureSousCatalogue('material', 'bronze-du-banc', 'prop', catalogueVide);
+const TERRE_CUITE = idDeFixtureSousCatalogue('material', 'terre-cuite-du-banc', 'prop', catalogueVide);
+const FACADE = idDeFixtureSousCatalogue('structure', 'plain', undefined, catalogueVide);
+const BOITE = decorBoiteDeTest(idDeFixtureSousCatalogue('prop', 'boite-du-banc', undefined, catalogueVide));
+const DECOR = {
+  ...BOITE,
+  id: idDeFixtureSousCatalogue('prop', 'decor-du-livre-prive', undefined, catalogueVide),
+  label: 'Assemblage',
+  volume: {
+    ...BOITE.volume,
+    primitives: [
+      ...BOITE.volume.primitives,
+      { kind: 'cylinder', axis: 'h', center: { xM: 0.4, yM: 0, hM: 0.6 }, radiusM: 0.15, longueurM: 1.2, sides: 8, material: BRONZE },
+      { kind: 'prism', center: { xM: 0, yM: 0.4, hM: 0.75 }, size: { xM: 0.8, yM: 0.4, hM: 0.5 }, slope: 'x+', material: TERRE_CUITE },
+    ],
+  },
+} satisfies PropData;
+
+const COURONNE = {
+  heightLevelFrac: 0.25, epaisseurM: 0.4, merlonM: 0.6, creneauM: 0.5,
+  merlonHeightPx: 8, cordonM: 0.2, cordonSaillieM: 0.04, arasePx: 2,
+};
+
+const CAT = catalogueDeTest({
+  'semences-de-scene.json': {
+    ...LIVRE_DE_SCENE['semences-de-scene.json'],
+    terrain: { id: TERRE },
+    reliefDefaults: { cliff: { id: 'talus-du-banc' }, ramp: { id: 'talus-du-banc' }, deck: { id: 'tablier-du-banc' }, pilier: { id: 'tablier-du-banc' } },
+    roofDefaults: { ...LIVRE_DE_SCENE['semences-de-scene.json'].roofDefaults, material: { id: 'couverture-du-banc' } },
+    facade: { id: FACADE },
+  },
+  'defauts-de-compilation.json': LIVRE_DE_SCENE['defauts-de-compilation.json'],
+  'buildings.json': [{ id: 'ouvrage', type: 'buildings', label: 'Ouvrage du banc', maison: 'Corps à ciel ouvert des échantillons.' }],
+  'props.json': [BOITE, DECOR],
+  'terrains.json': [
+    terrainDeTest(TERRE, { label: 'Terre' }),
+    terrainDeTest(SABLE, { label: 'Sable' }),
+    terrainDeTest('pierre-du-banc', { label: 'Dallage', built: true, kitDEscalier: 'pierre' }),
+    terrainDeTest('plancher-du-banc', { label: 'Plancher', built: true, kitDEscalier: 'bois' }),
+    terrainDeTest('absence-du-banc', { label: 'Absence', walkable: false, absence: true }),
+    ...LIVRE_DE_SCENE['terrains.json'].filter((t) => t.bordDuMonde),
+  ],
+  'materials.json': [
+    ...LIVRE_DE_SCENE['materials.json'].filter((m) => m.domain === 'prop'),
+    { id: BRONZE, type: 'materials', domain: 'prop', label: 'Bronze', color: '#886622', roughness: 0.6, metalness: 0.8 },
+    { id: TERRE_CUITE, type: 'materials', domain: 'prop', label: 'Terre cuite', color: '#992211', roughness: 0.8, metalness: 0 },
+    { id: 'talus-du-banc', type: 'materials', domain: 'relief', label: 'Talus', face: '#553311' },
+    { id: 'tablier-du-banc', type: 'materials', domain: 'relief', label: 'Tablier', face: '#555566', built: true },
+    { id: 'plan-du-banc', type: 'materials', domain: 'roof', label: 'Plan', vueDeDessus: true, N: '#554422' },
+    { id: 'couverture-du-banc', type: 'materials', domain: 'roof', label: 'Couverture', couverture: true, kit: 'ardoise', N: '#443344', ridgeCap: '#662244', eaveOverhangM: 0.46 },
+  ],
+  'structureAppearance.json': [
+    { id: FACADE, type: 'structureAppearance', label: 'Mur simple', kit: 'colombage', face: '#886644', post: '#442211', window: { glass: '#aabbcc' } },
+    { id: 'mur-du-banc', type: 'structureAppearance', label: 'Courtine', kit: 'moellons', face: '#887766', post: '#665544', parapet: COURONNE },
+    { id: 'porterie-du-banc', type: 'structureAppearance', label: 'Corps de garde', kit: 'porterie', face: '#998877', post: '#776655', parapet: COURONNE, door: { openingFrac: 0.7 } },
+  ],
+});
 const props = collectionDuCatalogue('props', CAT);
 const terrains = collectionDuCatalogue('terrains', CAT);
 const { 'semences-de-scene.json': semencesDeScene, 'structureAppearance.json': structureAppearances } = CAT;
@@ -25,21 +85,19 @@ const entrees = (famille: FamilleDEchantillon): string[] => famillesDEchantillon
 
 describe('les échantillons du monde (#3802)', () => {
   it('l’atelier liste et dessine le décor de son catalogue sur le sol choisi par sa semence', () => {
-    const base = catalogueDuBanc();
-    const decor = { ...props[0], id: 'decor-du-livre-prive', label: 'Décor privé' };
-    const catalogue = (terrain: 'terre' | 'sable') => catalogueDeTest({
-      ...livreDe(base),
-      'props.json': [decor],
-      'semences-de-scene.json': { ...base['semences-de-scene.json'], terrain: { id: terrain } },
+    const catalogue = (terrain: typeof TERRE) => catalogueDeTest({
+      ...livreDe(CAT),
+      'props.json': [DECOR],
+      'semences-de-scene.json': { ...semencesDeScene, terrain: { id: terrain } },
     });
-    const a = catalogue('terre');
-    const b = catalogue('sable');
-    expect(famillesDEchantillons(a).find((f) => f.id === 'decor')?.entrees).toEqual([{ id: decor.id, libelle: decor.label }]);
-    expect(sceneDEchantillon('decor', decor.id, a).layers[0].tiles.every((t) => t === 'terre')).toBe(true);
-    expect(sceneDEchantillon('decor', decor.id, b).layers[0].tiles.every((t) => t === 'sable')).toBe(true);
-    expect(sceneDEchantillon('decor', decor.id, a).entities[0]).toMatchObject({ decor: { id: decor.id }, label: decor.label });
-    expect(matieresDuVolume(echantillonDessine('decor', decor.id, a).monde)).toContain('terrain--terre');
-    expect(matieresDuVolume(echantillonDessine('decor', decor.id, b).monde)).toContain('terrain--sable');
+    const a = catalogue(TERRE);
+    const b = catalogue(SABLE);
+    expect(famillesDEchantillons(a).find((f) => f.id === 'decor')?.entrees).toEqual([{ id: DECOR.id, libelle: DECOR.label }]);
+    expect(sceneDEchantillon('decor', DECOR.id, a).layers[0].tiles.every((t) => t === TERRE)).toBe(true);
+    expect(sceneDEchantillon('decor', DECOR.id, b).layers[0].tiles.every((t) => t === SABLE)).toBe(true);
+    expect(sceneDEchantillon('decor', DECOR.id, a).entities[0]).toMatchObject({ decor: { id: DECOR.id }, label: DECOR.label });
+    expect(matieresDuVolume(echantillonDessine('decor', DECOR.id, a).monde)).toContain(`terrain--${TERRE}`);
+    expect(matieresDuVolume(echantillonDessine('decor', DECOR.id, b).monde)).toContain(`terrain--${SABLE}`);
   });
 
   it('chaque famille liste chaque entrée de sa donnée', () => {
