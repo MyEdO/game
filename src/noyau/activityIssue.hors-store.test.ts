@@ -8,7 +8,7 @@ import { brancherLeCatalogue } from '../engine/policy';
 import { ouvrirLeBanc } from './banc.testkit';
 import { appliquerIssueActivite } from './activityIssue';
 
-// LDB 12 l.77, l.92, l.127 ; CRB 024 l.43–63.
+// LDB 12 l.77, l.92, l.127 ; CRB 024 l.43-63.
 it('le pré-jet, la bande et les pions de l’Activité lisent le catalogue de sa partie', () => {
   const source = { book: 'livre-de-base', page: 149 };
   const id = idDeFixtureSousCatalogue('etat', 'veille-privee-d-activite', undefined, catalogueDeTest({}));
