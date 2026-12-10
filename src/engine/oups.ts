@@ -91,9 +91,8 @@ const deSolide = (cle: string, indice: number, arme: string): DemandeDeCasse =>
   ({ cle, spec: D10_SOLIDE, libelle: t('step.sauvegardeSolide', { weapon: arme }), lecture: { kind: 'seuil', indice, source: SOURCE_SOLIDE } });
 
 /** LDB 60 l.30 */
-export function ligneDeSolide(arme: string, seuil: { indice: number; source: SourceDeSauvegarde }, de: number | undefined, cat: Catalogue = catalogueDuProcessus()): string {
+export function ligneDeSolide(arme: string, seuil: { indice: number; source: SourceDeSauvegarde }, de: number, cat: Catalogue = catalogueDuProcessus()): string {
   const trait = formatWardSave(seuil.source, seuil.indice, cat);
-  if (de == null) return t('cf.solideImperdable', { weapon: arme, trait });
   return t(de >= seuil.indice ? 'cf.solideResiste' : 'cf.solideSeBrise', { weapon: arme, roll: de, trait });
 }
 

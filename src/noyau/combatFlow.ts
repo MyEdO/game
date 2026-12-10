@@ -352,6 +352,7 @@ import { combatConditionCtx } from './combat/flowEval';
 import {
   applyOps,
   estOpDAttaquesSubies,
+  entreeSansObjet,
   reussiteSansObjet,
   resolveFormula,
   SELF_REF,
@@ -554,7 +555,6 @@ import {
   casseSurMaladresse,
   CLE_SOLIDE,
   ligneDeSolide,
-  SOURCE_SOLIDE,
   armeAPoudre,
   type OupsResolved,
   type DemandeDeCasse,
@@ -923,7 +923,7 @@ import { revealToStep } from './revealStep';
 import type { BuiltCascadeStep } from './stepBrand';
 import { zoneEnPose, type ZoneEnPose } from './targetingHolder';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, entreeDeConsequencePerdue, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { recapDe } from './recapLine';
 import { herosPlaces } from './compagnies';
 
@@ -3969,7 +3969,7 @@ export function jouerLApresCoup(get: Get, set: SetFn, queue: QueueDuCoup): boole
   const attacker = porteurParId(s, q.attackerId);
   const target = porteurParId(s, q.targetId);
   if (!attacker || !target) {
-    journaliser(get, set, [consequencePerdue(q.weapon.label)], 'information');
+    journaliser(get, set, [entreeDeConsequencePerdue({ libelle: dataLabel(q.weapon.label) }, 'cible')], 'information');
     return false;
   }
   if (q.depuis === APRES_COUP[0] && q.weapon.type === 'melee' && q.res.hit && q.res.parryWeapon && q.res.defenderDetail?.success) {
@@ -4300,13 +4300,6 @@ function ouvrirLeRound(get: Get, set: SetFn): void {
   maybeRunEnemyTurn(get, set);
 }
 
-/** Ce que l'usure DIT au journal d'elle-même : la sauvegarde imperdable, qu'aucun dé n'a écrite
- *  (`LDB 60 l.30`) — par l'écriture unique des lignes de Solide (`engine/oups.ligneDeSolide`). */
-function ditLUsure(weapon: Weapon, f: FaitDObjet, cat: Catalogue): EntreeDuJournal[] {
-  const indice = solideSaveThreshold(weapon, cat);
-  return f.issue === 'imperdable' && indice != null ? [ligneDeTexte(ligneDeSolide(weapon.label, { indice, source: SOURCE_SOLIDE }, undefined, cat))] : [];
-}
-
 /** Use/détruit l'arme sur l'ItemInstance SOURCE (héros → persiste, `recomputeLoadout` re-dérive),
  *  sinon sur le Weapon actif (ennemi/figurant, transient). Respecte Incassable (LDB 62 l.262). Rend ce que l'usure a
  *  fait de l'arme : le site qui JOURNALISE la casse lit son issue, il ne la re-déduit pas de l'état de l'arme.
@@ -4458,7 +4451,6 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, r:
   // UNE Sauvegarde Solide par Maladresse (`engine/oups.desDOups`, #1764) : l'issue se DÉCIDE une fois,
   // et chaque cause de cassure la LIT — Bâclé (LDB 60 l.50), Incident de tir (LDB 14 l.34), Salve.
   const { casse: faitDeCasse, faits } = usureDeLOups(c, weapon, r, des, catalogue);
-  if (faitDeCasse) log.push(...ditLUsure(weapon, faitDeCasse, catalogue));
   log.push(...faits.map((f) => entreeDeFait(c, f)));
   const casse = faitDeCasse?.issue;
   const force = forceDuPorteur(c, catalogue);
@@ -5653,7 +5645,7 @@ function resumeMeleeAfterSuspension(
   const attacker = porteurParId(get(), attackerId);
   const target = porteurParId(get(), targetId);
   if (!attacker || !target) {
-    journaliser(get, set, [consequencePerdue(weapon.label)], 'information');
+    journaliser(get, set, [entreeDeConsequencePerdue({ libelle: dataLabel(weapon.label) }, 'cible')], 'information');
     return;
   }
   // RE-SUSPENDU par la fenêtre SUIVANTE (sauvegarde ratée → Critique à dévier) : la suite lui est
@@ -5674,7 +5666,7 @@ export function resolveDeviation(get: Get, set: SetFn, etapeId: string, dev: Pen
   const avantLeCoup = reprendreLeCritiqueSuspendu(get, set, etapeId);
   const target = porteurParId(get(), dev.targetId);
   if (!target) {
-    journaliser(get, set, [consequencePerdue(tr('step.critDevier'))], 'information');
+    journaliser(get, set, [entreeDeConsequencePerdue({ libelle: tr('step.critDevier') }, 'cible')], 'information');
     return;
   }
   const log: EntreeDuJournal[] = [];
@@ -5722,7 +5714,7 @@ function reprendreLeCoup(get: Get, set: SetFn, dev: PendingDeviation & CoupSuspe
   const appliquee = appliquerToucheDeProjectile(get, set, { ...dev.touche, critiques });
   const target = porteurParId(get(), dev.targetId);
   if (!target) {
-    journaliser(get, set, [consequencePerdue(dev.touche.spell.label)], 'information');
+    journaliser(get, set, [entreeDeConsequencePerdue({ entite: { kind: 'sort', id: dev.touche.spell.id } }, 'cible')], 'information');
     return;
   }
   const log = appliquee.issue === 'appliquee' ? [...appliquee.lignes, ...jouerLeRebond(get, set, dev.touche)] : appliquee.lignes;
@@ -7244,7 +7236,7 @@ function runCastFlow(get: Get, set: SetFn, target: Combatant, caster: Combatant,
   const certaines = certainFlowOps(flow);
   const sansObjet = certaines ? reussiteSansObjet(target, certaines, withSpell) : null;
   runCombatFlow({ get, set, target, caster, label: withSpell.label ?? nomDe(caster), opsCtx: withSpell }, flow);
-  return [...(sansObjet ? [ligneDeTexte(sansObjet)] : []), ...drainPendingLog(get, set).map((e) => e.entree)];
+  return [...(sansObjet ? [entreeSansObjet(target, sansObjet)] : []), ...drainPendingLog(get, set).map((e) => e.entree)];
 }
 
 /** L'ÉTAT DE FENÊTRE d'une touche de Projectile (#1508) — ce que l'appelant doit savoir pour décider
@@ -7294,7 +7286,7 @@ function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDeProjectil
   const caster = actorIn(get(), ch.casterId);
   const cible = actorIn(get(), ch.targetId);
   // Protagoniste disparu entre l'ouverture du dé et sa reprise : la conséquence se DIT (patron `operationsDe`).
-  if (!caster || !cible) return { issue: 'cible-absente', lignes: [consequencePerdue(ch.spell.label)] };
+  if (!caster || !cible) return { issue: 'cible-absente', lignes: [entreeDeConsequencePerdue({ entite: { kind: 'sort', id: ch.spell.id } }, 'cible')] };
   const spell = ch.spell;
   let mres = ch.mres;
   // Un Projectile qui ne touche pas n'a pas de coup : rien ne se dit ni ne s'applique sur cette cible.
@@ -7405,7 +7397,7 @@ function localisationRelanceeDuProjectile(touche: ToucheDeProjectile, cible: Com
  */
 function appliquerTouchePourCible(get: Get, set: SetFn, cible: Combatant, touche: ToucheDeProjectile): ToucheAppliquee {
   const caster = actorIn(get(), touche.casterId);
-  if (!caster) return { issue: 'cible-absente', lignes: [consequencePerdue(touche.spell.label)] };
+  if (!caster) return { issue: 'cible-absente', lignes: [entreeDeConsequencePerdue({ entite: { kind: 'sort', id: touche.spell.id } }, 'cible')] };
   const spell = touche.spell;
   // Immunité de Domaine (`domainesImmunises` : Manifestation de Ghur, #18 ; VDM 13 l.24, l.61 ; ZI 08 l.28) :
   // ses Dégâts ET ses effets sont sautés sur cette cible.
@@ -7880,9 +7872,6 @@ function poserLesZonesALArrivee(get: Get, set: SetFn, attacker: Combatant, targe
     runCombatFlow({ get, set, target, caster: attacker, label: weapon.label, opsCtx: { caster: attacker, source: eff.source ?? source, centreDeZone: land } }, zones);
   }
 }
-
-/** La conséquence de `label` non appliquée : ce qu'elle visait n'est plus en jeu. */
-const consequencePerdue = (label: string): EntreeDuJournal => ligneDeTexte(tr('cascade.cibleDisparue', { label }));
 
 /** Les dés de distance d'une arme de jet dispersée, en mètres. LDB 14 l.151 */
 const DISTANCE_DE_DISPERSION: DiceSpec = { n: 2, sides: 10 };
@@ -8866,7 +8855,7 @@ export function applyBladeTrap(get: Get, set: SetFn, defender: Combatant, bt: Bl
     }
     // L'issue fait foi, jamais l'état de `drop`, que `recomputeLoadout` a pu rendre périmé.
     const usure = wearActiveWeapon(attacker, drop, true, des.get('piege-a-lame-solide'), catalogue);
-    a.push(entreeDeFait(attacker, usure), ...ditLUsure(drop, usure, catalogue));
+    a.push(entreeDeFait(attacker, usure));
     brisee = usure.issue === 'brisee';
   }
   if (brisee) a.push(entreeDeFait(attacker, lacherLaTenue(attacker, drop, forgerUnId, crochetDuSol(get, set).onLacher, catalogue)));
@@ -10721,7 +10710,7 @@ export const TABLES = {
       const ws = step.wardSave;
       if (!ws || !step.de?.result) return;
       // Porteur introuvable = conséquence PERDUE : elle se DIT (patron `operationsDe`/`chuteDe`).
-      if (!porteur) return { applique: [consequencePerdue(step.label ?? '')] };
+      if (!porteur) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       const { sauve, ligne } = lireEnSeuil(ws.seuils[0], step.de.result, nomDe(porteur));
       const reste = ws.seuils.slice(1);
       if (!sauve && reste.length) {
@@ -10746,9 +10735,9 @@ export const TABLES = {
       const tirage = de?.total ?? step.table?.result?.die;
       if (tirage == null) return; // aucun résultat sur l'étape : elle est ouverte, le goulot repassera
       // Porteur introuvable = conséquence PERDUE : elle se DIT (patron `sauvegarde`/`operationsDe`).
-      if (!porteur) return { applique: [consequencePerdue(step.label ?? '')] };
+      if (!porteur) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       const arme = armeDeLaCasse(get, casse);
-      if (!arme) return { applique: [consequencePerdue(step.label ?? '')] };
+      if (!arme) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       const des = new Map(casse.des);
       const lignes: EntreeDuJournal[] = [];
       const seuil = step.de?.seuil;
@@ -10769,14 +10758,14 @@ export const TABLES = {
       des.set(demande.cle, tirage);
       if (casse.reprise.mode === 'piegeALame') {
         const defenseur = porteurParId(get(), casse.reprise.defenderId);
-        if (!defenseur) return dit([consequencePerdue(step.label ?? '')]);
+        if (!defenseur) return dit([entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')]);
         // Le seul dé du Piège-lame vient de tomber : l'application n'a plus rien à ouvrir — et si elle le
         // faisait, le fail-fast le dirait plutôt que de laisser la conséquence jouer devant un dé.
         nePeutPasDifferer(applyBladeTrap(get, set, defenseur, casse.reprise.bt, casse.reprise.defenderSL, des), 'reprise du dé de Sauvegarde Solide (Piège-lame)');
         return dit();
       }
       const c = porteurParId(get(), casse.reprise.actorId);
-      if (!c) return dit([consequencePerdue(step.label ?? '')]);
+      if (!c) return dit([entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')]);
       const issue = applyOups(get, set, c, casse.reprise.weapon, casse.reprise.r, des, casse.reprise.coup);
       // La Maladresse appliquée, l'APRÈS-COUP du coup reprend au temps que le dé avait suspendu.
       // Rien ne suit que la conclusion du dé de casse : un après-coup qui tient la main emporte sa queue.
@@ -10801,7 +10790,7 @@ export const TABLES = {
       if (!dz || (step.chosen !== 'saisir' && step.chosen !== 'laisser')) return;
       const attaquant = porteurParId(get(), dz.attaquantId);
       const porteur = porteurParId(get(), dz.porteurId);
-      if (!attaquant || !porteur) return { applique: [consequencePerdue(step.label ?? '')] };
+      if (!attaquant || !porteur) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       return { applique: desarmer(get, set, attaquant, porteur, dz.arme, step.chosen === 'saisir' && spendableAdvantage(get().battle, attaquant) > 0 ? 'saisie' : 'chute') };
     },
     /** Le dé `nombre` de l'op `attaquesSubies` est tombé (lancé ou POSÉ) : la série s'ouvre sur le héros de l'étape ou
@@ -10812,7 +10801,7 @@ export const TABLES = {
       if (!op || !step.de?.result) return;
       const poste = posteDeLEtape(step.meta);
       const cible: CibleDeLaSerie | undefined = poste ? { poste } : heros && { heros };
-      if (!cible) return { applique: [consequencePerdue(step.label ?? '')] };
+      if (!cible) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       jouerFlowEntier(ouvrirLaSerieSubie(get, set, cible, op, step.de.result.total, step.meta?.apresSuite));
       return { applique: [], suiteGardee: true };
     },
@@ -10827,7 +10816,7 @@ export const TABLES = {
     deviation: (get, set, step) => {
       const dev = step.deviation;
       // Le pli n'a pas posé le Critique : sa cible est introuvable, la conséquence se DIT (patron `sauvegarde`).
-      if (!dev) return step.critSeverity ? { applique: [consequencePerdue(step.label ?? '')] } : undefined;
+      if (!dev) return step.critSeverity ? { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] } : undefined;
       // Les faits de la Blessure critique de rang k vont à l'étape de la fenêtre k, que sa prévision annonçait
       // (`faitsPrevusDuCritique`) : celle-ci, ou une fenêtre d'avant, validée sans rien appliquer.
       const parRang = recueillirLaReprise(() => {
@@ -10915,7 +10904,7 @@ export const TABLES = {
       const avantLeCoup = reprendreLeCritiqueSuspendu(get, set, step.id);
       const defender = porteurParId(get(), pbt.defenderId);
       const attacker = porteurParId(get(), pbt.attackerId);
-      if (!defender || !attacker) return { applique: [consequencePerdue(step.label ?? '')] };
+      if (!defender || !attacker) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       if (step.chosen !== 'piege') {
         // Coup Critique normal sur la défense (le défenseur place le Critique sur l'attaquant).
         const parryWeaponObj = defender.weapons.find((w) => w.uid === pbt.parryWeaponUid);
@@ -11055,9 +11044,9 @@ export const TABLES = {
       const { label } = c;
       // Cible ou coque disparue : CE maillon est perdu et se DIT (applier `operationsDe`) ; les suivants jouent.
       const cible = actorIn(get(), c.cibleId);
-      if (!cible) { journaliser(get, set, [consequencePerdue(label)], 'information'); return; }
+      if (!cible) { journaliser(get, set, [entreeDeConsequencePerdue({ libelle: dataLabel(label) }, 'cible')], 'information'); return; }
       const opsCtx = ctxRepris(get, set, c.ctx);
-      if (!opsCtx) { journaliser(get, set, [ligneDeTexte(tr('cascade.coqueDisparue', { label }))], 'information'); return; }
+      if (!opsCtx) { journaliser(get, set, [entreeDeConsequencePerdue({ libelle: dataLabel(label) }, 'navire')], 'information'); return; }
       runCombatFlow({ get, set, target: cible, caster: opsCtx.caster ?? cible, label, opsCtx }, c.flow);
     },
     ouvrirEcranDeVictoire: (get, set, c) => {

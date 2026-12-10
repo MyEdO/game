@@ -70,7 +70,7 @@ export {
   type FaitDObjet,
   type IssueDObjet,
 } from '../engine/faits';
-export { humanizeLevee, humanizeOp } from './codex/humanize';
+export { humanizeLevee, humanizeOp, humanizeSansObjet } from './codex/humanize';
 export { opRow } from './codex/opRows';
 export { libelleDeSequelle, traumaFicheById } from '../engine/trauma';
 export { idDeLaStructure } from '../engine/structures';

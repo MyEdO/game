@@ -45,6 +45,7 @@ const PHRASES: [FaitApplique, string, string?][] = [
   [{ genre: 'corruption', ...sur, valeur: -2, total: 3 }, 'Cobaye : -2 Point(s) de Corruption (total 3).'],
   [{ genre: 'corruption', ...sur, valeur: 1, total: 3 }, 'Cobaye : +1 Point de Corruption (total 3).'],
   [{ genre: 'corruption', ...sur, valeur: 2, total: 4 }, 'Cobaye : +2 Points de Corruption (total 4).'],
+  [{ genre: 'corruption', ...sur, valeur: 0, contre: 'protection' }, 'Cobaye : une protection écarte la Corruption (aucun gain).'],
   [{ genre: 'argent', ...sur, valeur: 250 }, 'Cobaye gagne 1 CO 10 sc (Effet).'],
   [{ genre: 'argent', ...sur, valeur: -30 }, 'Cobaye perd 2/6 (Péage).', 'Péage'],
   [{ genre: 'argent', ...sur, valeur: -30, pct: 10 }, 'La bourse de Cobaye perd 10 % (2/6).'],
@@ -93,7 +94,7 @@ describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
   });
 
   // LDB 63 l.19, l.21 ; LDB 62 l.280 ; LDB 60 l.30
-  it('un fait d’objet se rédige par son changement, la pièce par sa Localisation, l’objet tenu par son nom de naissance ; sans changement, aucune ligne', () => {
+  it('un fait d’objet se rédige par son changement, la pièce par sa Localisation, l’objet tenu par son nom de naissance ; intact ou imperdable, il le dit ; sauvé par son dé, aucune ligne', () => {
     const epee = { id: 'epee', nom: fixtureText('Épée') };
     const matrice: [FaitApplique, string | null][] = [
       [{ genre: 'objet', ...sur, objet: { armure: 'corps' }, valeur: -1, issue: 'usee' }, 'Cobaye : son armure perd 1 PA (Corps).'],
@@ -103,9 +104,9 @@ describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
       [{ genre: 'objet', ...sur, objet: epee, valeur: -1, issue: 'brisee' }, 'Cobaye : Épée se brise.'],
       [{ genre: 'objet', ...sur, objet: epee, valeur: 0, issue: 'lachee' }, 'Cobaye lâche Épée.'],
       [{ genre: 'objet', ...sur, objet: epee, valeur: -1, issue: 'perdue' }, 'Cobaye perd Épée.'],
-      [{ genre: 'objet', ...sur, objet: epee, valeur: 0, issue: 'intacte' }, null],
+      [{ genre: 'objet', ...sur, objet: epee, valeur: 0, issue: 'intacte' }, 'Cobaye : Épée ne subit aucun dommage.'],
       [{ genre: 'objet', ...sur, objet: epee, valeur: 0, issue: 'sauvee' }, null],
-      [{ genre: 'objet', ...sur, objet: epee, valeur: 0, issue: 'imperdable' }, null],
+      [{ genre: 'objet', ...sur, objet: epee, valeur: 0, issue: 'imperdable' }, 'Cobaye : Épée résiste, sa Sauvegarde ne peut pas échouer.'],
     ];
     expect(matrice.map(([f]) => redigerLEntree(fait(f)))).toEqual(matrice.map(([, phrase]) => phrase));
   });

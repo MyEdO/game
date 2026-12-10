@@ -35,12 +35,10 @@ import { emptyScene, type Scene } from './monde/scene';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import type { Combatant, EffectSource } from '../engine/types';
 import type { GameOp } from '../engine/ops';
-import { t } from '../i18n';
 import { CRITIQUE_DOCS } from '../data/criticals';
 import { findTalentById, spells } from '../data';
 import { SHIP_CRITICAL_TABLES } from '../data/shipCriticals';
 import { desDuTest } from '../engine/dice.testkit';
-import { texteDe } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
@@ -290,8 +288,8 @@ describe('#1874 C0 — un Test SUBI hors combat : la conséquence tombe sur SON 
     const avant = JSON.stringify(get().party);
     acquitter({ success: false, sl: -3 });
     expect(JSON.stringify(get().party), 'la branche d’un sujet mort a touché quelqu’un').toBe(avant);
-    expect(get().journal.map((e) => texteDe(e)), 'la conséquence perdue doit se NOMMER, avec sa source')
-      .toContain(t('cascade.cibleDisparue', { label: rangee.label }));
+    expect(get().journal.filter((e) => e.sorte === 'consequencePerdue'), 'la conséquence perdue doit se NOMMER, avec sa source')
+      .toEqual([{ sorte: 'consequencePerdue', source: { libelle: rangee.label }, absent: 'cible' }]);
   });
 
   it('T12 — la reprise NOMME la source comme la porte en combat (`nomDeSource` de l’`OpsCtx` d’entrée)', () => {

@@ -11,6 +11,7 @@ import type { CritiqueDuCombattant } from './critical';
 import type { CritiqueDuNavire } from './shipCritical';
 import type { CritiqueDeStructure } from './structureCritical';
 import type { FavorLevel } from './favor';
+import type { RaisonSansObjet } from './ops';
 
 /** Le TON d'une ligne (#349) : le trio de `NightEntry.tone` (noyau/restFlow.ts) et des tons d'un hôte (`Ton`,
  *  src/hote/elements.ts), jamais un second vocabulaire. */
@@ -213,7 +214,9 @@ export type FaitDuGrappin =
  *  et `source` tels que le groupe les connaît à sa naissance. LDB 21 l.25 ; `qualiteJugee` : la qualité qu'un évaluateur
  *  juge à un lot, `evaluateur`, `lot` et `qualite` tels que le groupe les connaît à sa naissance. MSRC 13 l.95 ;
  *  `etenduEchoue` : le Test étendu dont l'échec ramène le cumul à zéro, `objet` ce qu'il vise et `porteur` qui le mène, tels
- *  que le groupe les connaît. CRB 076 l.113 */
+ *  que le groupe les connaît. CRB 076 l.113 ; `sansObjet` : une op restée sans objet sur le porteur `nom`, et sa `raison`.
+ *  `consequencePerdue` : la conséquence de `source` non appliquée parce que ce qu'elle visait, la cible ou le navire
+ *  (`absent`), n'est plus en jeu. */
 export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'ligne'; texte: string; ton?: RecapTone; icone?: IconId }
   | { sorte: 'fait'; fait: FaitApplique; nom: PlayerText; source?: SourceDuFait }
@@ -246,6 +249,8 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'qualiteJugee'; evaluateur: PlayerText; lot: PlayerText; qualite: PlayerText }
   | { sorte: 'etenduEchoue'; etendu: 'dissipation' | 'degagement'; objet: PlayerText }
   | { sorte: 'etenduEchoue'; etendu: 'ouvrage' | 'rituel'; porteur: PlayerText; objet: PlayerText }
+  | { sorte: 'sansObjet'; nom: PlayerText; raison: RaisonSansObjet }
+  | { sorte: 'consequencePerdue'; source: SourceDuFait; absent: 'cible' | 'navire' }
 );
 
 /** Une entrée `coup` : un coup d'arme ou de Projectile que l'hôte rédige. */
@@ -265,6 +270,9 @@ export const ligneDeTexte = (texte: string, habit: HabitDeLEntree = {}): EntreeL
   ...(habit.icone ? { icone: habit.icone } : {}),
   ...(habit.rattache ? { rattache: true } : {}),
 });
+
+/** L'entrée de la conséquence de `source` non appliquée, ce qu'elle visait (`absent`) n'étant plus en jeu. */
+export const entreeDeConsequencePerdue = (source: SourceDuFait, absent: 'cible' | 'navire'): EntreeDuJournal => ({ sorte: 'consequencePerdue', source, absent });
 
 /** L'entrée qui désigne la donnée `cible`. */
 export const entreeDeDonnee = (cible: CodexTarget, detail?: DetailDeDonnee): EntreeDuJournal =>

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { applyOps } from '../engine/ops';
-import { campDuJet, entreeDeDonnee } from '../engine/journal';
+import { applyOps, entreeSansObjet, type RaisonSansObjet } from '../engine/ops';
+import { campDuJet, entreeDeConsequencePerdue, entreeDeDonnee } from '../engine/journal';
 import { entreeDeFait, faitDePrivation, type Applique, type FaitApplique, type IssueDePrivation } from '../engine/faits';
 import { modeleDe } from '../engine/modeleDeProgression';
 import { perdreUnPointDeResilience, varierLaReserve } from '../engine/talentEffects';
@@ -654,5 +654,65 @@ describe('le journal rédige la mort, cause par cause (LDB 18 l.34 ; CRB 038 l.9
     expect(Object.values(CAUSES).map((cause) => entiteDeLaCause(cause))).toEqual([
       undefined, undefined, undefined, { kind: 'maladie', id: 'mal-du-banc' }, { kind: 'sort', id: 'sort-du-banc' }, undefined, undefined, undefined, undefined,
     ]);
+  });
+});
+
+describe('le journal rédige l’op restée sans objet, raison par raison, en ton neutre', () => {
+  const psych = (id: string) => refLabel('psychologies', { id });
+  const RAISONS = {
+    removeCondition: [[{ op: 'removeCondition' }, t('op.sansEtatARetirer', { name: 'Cobaye' })], [{ op: 'removeCondition', etat: 'sonne' }, t('op.sansPionDEtatARetirer', { name: 'Cobaye', cond: refLabel('etats', { id: 'sonne' }) })]],
+    removeTrait: [[{ op: 'removeTrait', trait: { id: 'amphibie' } }, t('op.sansTraitARetirer', { name: 'Cobaye', trait: refLabel('traits', { id: 'amphibie' }) })]],
+    endPsych: [[{ op: 'endPsych', psych: 'peur' }, t('op.sansPsychologieAFinir', { name: 'Cobaye', psych: psych('peur') })], [{ op: 'endPsych' }, t('op.sansInstanceDePsychologie', { name: 'Cobaye' })]],
+    beginPsych: [
+      [{ op: 'beginPsych', psych: 'peur', immunisePar: 'frenesie' }, t('op.psychologieImmunisee', { name: 'Cobaye', psych: psych('peur'), etat: psych('frenesie') })],
+      [{ op: 'beginPsych', psych: 'haine' }, t('op.sansPsychologieAPoser', { name: 'Cobaye', psych: psych('haine') })],
+    ],
+    transform: [[{ op: 'transform' }, t('op.dejaDansLaForme', { name: 'Cobaye' })]],
+    endTransform: [[{ op: 'endTransform' }, t('op.horsDeLaForme', { name: 'Cobaye' })]],
+    removePsychTrait: [[{ op: 'removePsychTrait' }, t('op.sansPsychologieARetirer', { name: 'Cobaye' })]],
+    sinMod: [[{ op: 'sinMod' }, t('op.sansPecheARetirer', { name: 'Cobaye' })]],
+    cureDisease: [[{ op: 'cureDisease' }, t('op.sansMaladieAGuerir', { name: 'Cobaye' })]],
+    cureCriticalWound: [[{ op: 'cureCriticalWound' }, t('op.sansCritiqueAGuerir', { name: 'Cobaye' })]],
+    reduceDiseaseDays: [
+      [{ op: 'reduceDiseaseDays' }, t('rest.noDiseaseToBless', { name: 'Cobaye', ciblee: '', benie: '' })],
+      [{ op: 'reduceDiseaseDays', ciblee: true, benie: true }, t('rest.noDiseaseToBless', { name: 'Cobaye', ciblee: t('rest.fragTargeted'), benie: t('rest.fragAlreadyBlessed') })],
+    ],
+    aideMedicale: [[{ op: 'aideMedicale' }, t('op.sansAideMedicaleAttendue', { name: 'Cobaye' })]],
+    heal: [[{ op: 'heal' }, t('op.sansSoinAApporter', { name: 'Cobaye' })]],
+    preventInfection: [[{ op: 'preventInfection' }, t('op.sansCritiqueAPanser', { name: 'Cobaye' })]],
+    augmentWeapon: [[{ op: 'augmentWeapon' }, t('op.sansArmeAEnchanter', { name: 'Cobaye' })]],
+    grantTalent: [[{ op: 'grantTalent', talent: { id: 'affable' } }, t('op.talentAccorde.maximum', { name: 'Cobaye', talent: refLabel('talents', { id: 'affable' }) })]],
+    damageArmour: [[{ op: 'damageArmour' }, t('op.sansCuirAPourrir', { name: 'Cobaye' })]],
+    suppressPsych: [[{ op: 'suppressPsych' }, t('op.sansPsychologieASuspendre', { name: 'Cobaye' })]],
+    deitySkillMod: [[{ op: 'deitySkillMod' }, t('op.modificateurDeCompetenceDivine.sansListe', { name: 'Cobaye' })]],
+    disarm: [
+      [{ op: 'disarm' }, t('op.desarmementVain', { name: 'Cobaye' })],
+      [{ op: 'disarm', fixee: { id: 'gantelet', nom: fixtureText('Gantelet fixé') } }, t('op.desarmementImmunise', { name: 'Cobaye', item: fixtureText('Gantelet fixé') })],
+    ],
+  } as const satisfies { [O in RaisonSansObjet['op']]: readonly (readonly [RaisonSansObjet & { op: O }, string])[] };
+  for (const [op, cas] of Object.entries(RAISONS)) {
+    it(op, () => {
+      for (const [raison, phrase] of cas) {
+        const e = entreeSansObjet(heros(), raison);
+        expect(e).toEqual({ sorte: 'sansObjet', nom: 'Cobaye', raison });
+        expect(redigerLEntree(e)).toBe(phrase);
+        expect(tonDeLEntree(e)).toBe('neutre');
+      }
+    });
+  }
+});
+
+describe('le journal rédige la conséquence perdue par sa source et ce qui manque, en ton neutre', () => {
+  it('la cible ou le navire absent, la source nommée par son libellé ou par son entité', () => {
+    const sort = { kind: 'sort', id: 'sort-du-banc' } as const;
+    const cas: [EntreeDuJournal, string][] = [
+      [entreeDeConsequencePerdue({ libelle: fixtureText('Sonde') }, 'cible'), t('cascade.cibleDisparue', { label: fixtureText('Sonde') })],
+      [entreeDeConsequencePerdue({ libelle: fixtureText('Sonde') }, 'navire'), t('cascade.coqueDisparue', { label: fixtureText('Sonde') })],
+      [entreeDeConsequencePerdue({ entite: sort }, 'cible'), t('cascade.cibleDisparue', { label: libelleDeLEntite(sort) })],
+    ];
+    for (const [e, phrase] of cas) {
+      expect(redigerLEntree(e)).toBe(phrase);
+      expect(tonDeLEntree(e)).toBe('neutre');
+    }
   });
 });

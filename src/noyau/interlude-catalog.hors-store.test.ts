@@ -82,6 +82,17 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
     expect(faitsDe(banc.getState().journal).filter((f) => f.genre === 'peche')).toEqual([{ genre: 'peche', cible: hero().id, camp: 'groupe', valeur: -2, total: 1 }]);
   });
 
+  it('Pénitence — Péché expié entre l’ouverture et le jet : la réussite sans objet se dit une fois, par sa raison typée', () => {
+    hero().sinPoints = 1;
+    pratiquer(banc.getState, hero().id, 'penitence');
+    hero().sinPoints = 0;
+    const avant = banc.getState().journal.length;
+    forceRoll(5, true, 1);
+    expect(banc.getState().journal.slice(avant).filter((e) => e.sorte === 'sansObjet'))
+      .toEqual([{ sorte: 'sansObjet', nom: hero().label, raison: { op: 'sinMod' } }]);
+    expect(hero().sinPoints).toBe(0);
+  });
+
   it('Pénitence — échec : Exténué DIFFÉRÉ à la clôture (posé APRÈS le repos, « premier jour de la prochaine aventure »)', () => {
     hero().sinPoints = 1;
     pratiquer(banc.getState, hero().id, 'penitence');

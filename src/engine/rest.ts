@@ -180,10 +180,6 @@ export function maladieABenir(c: Combatant, opts: OptionsDeBenediction = {}, cat
     && (!opts.once || !d.convalescenceBlessed));
 }
 
-/** La raison dite quand aucune maladie n'est à raccourcir. */
-export const aucuneMaladieABenir = (c: Combatant, opts: OptionsDeBenediction): string =>
-  t('rest.noDiseaseToBless', { name: nomDe(c), ciblee: opts.disease ? t('rest.fragTargeted') : '', benie: opts.once ? t('rest.fragAlreadyBlessed') : '' });
-
 /** Raccourcit la maladie active `dz` de `c` (`maladieABenir`) de `days` jour(s), jamais sous 1 jour restant ni au-delà de
  *  sa durée ; `once` pose son verrou. Mute `c`, rend la Durée raccourcie (0 : inchangée). LDB 41 l.84 ; MSRC 04 l.186, l.241 */
 export function blessDiseaseDuration(c: Combatant, dz: Disease, days: number, once: boolean | undefined = undefined): Applique {

@@ -46,6 +46,7 @@ import {
   rangeeDIvresse,
   humanizeLevee,
   humanizeOp,
+  humanizeSansObjet,
   MINUTES_PER_DAY,
   type CritiqueDuCombattant,
   type CritiqueDuNavire,
@@ -102,7 +103,7 @@ export const LIBELLE_DE_RESERVE = {
 /** Le nom de l'objet d'une acquisition : son libellé au catalogue, ou le nom de son profil personnalisé. */
 export const libelleDeLObjetRecu = (objet: FaitDAcquisition['objet']): string => ('trapping' in objet ? objet.nom : objet.custom);
 
-/** La phrase qu'un hôte affiche pour `e` ; `null` pour un fait muet par son genre, ou un objet sans changement. */
+/** La phrase qu'un hôte affiche pour `e` ; `null` pour un fait muet par son genre, ou un objet sauvé par son dé. */
 export function redigerLEntree(e: EntreeDuJournal): string | null {
   const texte = redigerSansRattache(e);
   return texte !== null && e.rattache ? t('journal.rattache', { texte }) : texte;
@@ -150,6 +151,8 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     case 'faveurRabaissee': return t('favor.rabaissee', { name: e.nom, level: e.level, owedTo: e.owedTo });
     case 'qualiteJugee': return t('lm.evaluationDuVin', { name: e.evaluateur, offre: e.lot, qualite: e.qualite });
     case 'etenduEchoue': return texteDeLEtenduEchoue(e);
+    case 'sansObjet': return humanizeSansObjet(e.raison, e.nom);
+    case 'consequencePerdue': return t(e.absent === 'cible' ? 'cascade.cibleDisparue' : 'cascade.coqueDisparue', { label: libelleDeLaSource(e.source) });
     case 'peur': return t('peur.persiste', { porteur: e.porteur, source: deElide(e.source), cumul: e.cumul, indice: e.indice });
     case 'recharge': return e.cumul >= e.indice ? t('recharge.complete', { porteur: e.porteur, arme: e.arme }) : t('recharge.partielle', { porteur: e.porteur, arme: e.arme, cumul: e.cumul, indice: e.indice });
     case 'de': return t(e.nom ? 'casc.dieTrace' : 'casc.dieTraceAnon', {
@@ -539,13 +542,15 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
 
 /** LE ton d'une entrée : celui authoré d'une ligne, celui du camp que vise un fait (`tonDuFait`), neutre pour une donnée,
  *  pour un dé, pour un tirage, pour une Blessure critique, pour un Critique de coque, pour un Critique de Structure, pour
- *  un Effondrement, pour une chute de passerelle, pour un rechargement, pour une Peur qui tient, pour une qualité jugée et pour un échange de ravitaillement ; l'échec du groupe pour la méfiance d'un marchand et pour un Test étendu échoué. */
+ *  un Effondrement, pour une chute de passerelle, pour un rechargement, pour une Peur qui tient, pour une qualité jugée,
+ *  pour un échange de ravitaillement, pour une op sans objet et pour une conséquence perdue ; l'échec du groupe pour la
+ *  méfiance d'un marchand et pour un Test étendu échoué. */
 export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
   switch (e.sorte) {
     case 'fait': return tonDuFait(e.fait);
     case 'ligne': return e.ton ?? 'neutre';
     case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure':
-    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'recharge': case 'peur': case 'qualiteJugee': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveurAcquittee': case 'faveurRabaissee': return 'neutre';
+    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'recharge': case 'peur': case 'qualiteJugee': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveurAcquittee': case 'faveurRabaissee': case 'sansObjet': case 'consequencePerdue': return 'neutre';
     case 'mefiance': case 'etenduEchoue': case 'recolteVide': return 'echec';
   }
 }
@@ -646,13 +651,14 @@ function texteDIvresse(f: FaitDIvresse, name: string): string {
   return f.ivre ? `${echecs} ${t('drunk.isDrunk', { name, desc: rangeeDIvresse(f.ivre).desc })}` : echecs;
 }
 
-/** La phrase d'un objet tenu par l'issue d'un fait d'objet ; `null` : rien n'a changé. */
+/** La phrase d'un objet tenu par l'issue d'un fait d'objet ; `null` : un objet sauvé par son dé, que sa rangée dit. */
 const TEXTE_DE_L_OBJET_TENU = {
-  usee: 'journal.objet.usee', brisee: 'journal.objet.brisee', lachee: 'journal.objet.lachee', perdue: 'journal.objet.perdue', intacte: null, sauvee: null, imperdable: null,
+  usee: 'journal.objet.usee', brisee: 'journal.objet.brisee', lachee: 'journal.objet.lachee', perdue: 'journal.objet.perdue',
+  intacte: 'journal.objet.intacte', sauvee: null, imperdable: 'journal.objet.imperdable',
 } as const satisfies Record<IssueDObjet, MsgKey | null>;
 
 /** La phrase d'un fait d'objet : la pièce d'armure par sa Localisation, l'objet tenu par son nom ; `null` pour un objet
- *  sans changement. */
+ *  sauvé par son dé. */
 function texteDObjet(f: FaitDObjet, name: string): string | null {
   if (surUnePieceDArmure(f)) return t(`journal.objet.armure.${f.issue}`, { name, lieu: locationLabel(f.objet.armure, f.forme) });
   const cle = TEXTE_DE_L_OBJET_TENU[f.issue];
@@ -661,7 +667,7 @@ function texteDObjet(f: FaitDObjet, name: string): string | null {
 
 /** La phrase d'un fait : `name`, le nom de sa cible à sa naissance ; `lot`, ce qui applique son lot, dit par son nom
  *  (`nomDeSource`), et pour une Psychologie par le seul libellé que la donnée lui donne. `null` pour un genre muet
- *  (`GENRE_AVEC_LIGNE`) ou un objet sans changement. */
+ *  (`GENRE_AVEC_LIGNE`) ou un objet sauvé par son dé. */
 function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string | null {
   if (!GENRE_AVEC_LIGNE[f.genre]) return null;
   const source = lot && libelleDeLaSource(lot);
@@ -672,7 +678,7 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
       return f.complete ? t('op.avantageComplete', { name, n: f.total }) : t('op.gainDAvantage', { name, n: f.valeur, s: pluriel(f.valeur) });
     case 'etat': return texteDEtat(f, name, source);
     case 'corruption':
-      if ('contre' in f) return t('cor.phaWard', { name });
+      if ('contre' in f) return t('journal.corruption.ecartee', { name });
       return f.valeur <= 0
         ? t('op.corruptionRetiree', { name, delta: f.valeur, total: f.total })
         : t('op.corruptionAjoutee', { name, amount: f.valeur, s: f.valeur > 1 ? 's' : '', total: f.total });
