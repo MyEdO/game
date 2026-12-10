@@ -1,91 +1,109 @@
-/**
- * #2968 P-local — la table d'un phénomène arcanique se désigne par `ref(portee)` (`{ id }` jugé au parse contre
- * la collection `tables` du MÊME document, que la racine ouvre par `ouvrirPortees`). Fixtures : référence connue,
- * inconnue, écrite en id nu, d'un AUTRE document, et portée locale (la collection du document fait foi, pas un
- * catalogue global).
- */
+/** #2968 P-local — les références de table d’un phénomène se jugent dans la collection du document. */
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { schema } from './arcane-phenomena';
-import arcaneJson from '../../arcane-phenomena.json';
-import tablesJson from '../../tables.json';
-import { IDS_PAR_ESPACE } from '../../_ids.generated';
-import { listeCle, ouvrirPortees } from '../grammaire/collection-cle';
-import { mesureDuParse, ref, type PorteeLocale } from '../grammaire/ref';
-import { parserSousCatalogue, jugerSousCatalogue } from '../catalogue/references';
-import { catalogueDuProcessus } from '../../catalogueDuProcessus';
+import { ESPACES_DU_FICHIER } from '../_cles-de-dataset.generated';
+import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../catalogue/catalogueDeTest.testkit';
+import { jugerSousCatalogue, lecteurDe, parserSousCatalogue } from '../catalogue/references';
+import { collectionsDuDocument, listeCle, ouvrirPortees } from '../grammaire/collection-cle';
+import { espaceDe, mesureDuParse, ref, type PorteeLocale } from '../grammaire/ref';
+import { file, schema } from './arcane-phenomena';
 
-type Entree = Record<string, unknown>;
+const source = { book: idDeFixtureSousCatalogue('book', 'livre-des-portees-de-test', undefined, catalogueDeTest({})), page: 1 };
+const tableEtrangere = {
+  id: 'table-etrangere-de-test', type: 'tables', kind: 'tiree', label: 'Table étrangère de test', source,
+  die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: [{ op: 'heal', amount: 1 }] }],
+} satisfies NonNullable<LivreDeTest['tables.json']>[number];
+const catalogue = catalogueDeTest({
+  'books.json': [{ id: source.book, type: 'books', label: 'Livre des portées de test', abbr: 'LPT', language: null, folder: null }],
+  'tables.json': [tableEtrangere],
+});
+
+const tableLocale = (id: string) => ({
+  id, label: id, source, desc: 'Table locale de test.',
+  die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, label: 'Résultat de test' }],
+});
+const document = {
+  id: 'phenomenes-de-test', type: 'arcane-phenomena', label: 'Phénomènes de test',
+  saturationLevels: [], windSaturationEffects: [],
+  phenomena: [
+    { id: 'tempete-de-test', kind: 'tempete', label: 'Tempête de test', source, desc: 'Tempête de test.', fluxTableId: { id: 'flux-de-test' } },
+    { id: 'corruption-de-jour', kind: 'corruption', label: 'Corruption de jour', source, desc: 'Corruption de jour.', tableId: { id: 'corruption-de-test' } },
+    { id: 'corruption-de-nuit', kind: 'corruption', label: 'Corruption de nuit', source, desc: 'Corruption de nuit.', tableId: { id: 'corruption-de-test' } },
+  ],
+  tables: [tableLocale('flux-de-test'), tableLocale('corruption-de-test')],
+};
 
 const messages = (doc: unknown): string => {
-  const r = parserSousCatalogue(schema, doc, catalogueDuProcessus());
-  expect(r.success, 'le document a parsé alors qu’il devait être REFUSÉ').toBe(false);
+  const r = parserSousCatalogue(schema, doc, catalogue);
+  expect(r.success, 'le document a parsé alors qu’il devait être refusé').toBe(false);
   return r.success ? '' : r.error.issues.map((i) => i.message).join(' ');
 };
 
-/** Le document, le phénomène `id` portant `cle` à `valeur`. */
-const avec = (id: string, cle: string, valeur: unknown): Entree => ({
-  ...structuredClone(arcaneJson),
-  phenomena: arcaneJson.phenomena.map((p: Entree) => (p.id === id ? { ...structuredClone(p), [cle]: valeur } : p)),
+const avec = (rang: number, cle: string, valeur: unknown) => ({
+  ...document,
+  phenomena: document.phenomena.map((p, index) => (index === rang ? { ...p, [cle]: valeur } : p)),
 });
 
 const PORTEURS = [
-  { porteur: 'arcane-phenomena.json › phenomena[].fluxTableId', phenomene: 'tempete-de-magie', cle: 'fluxTableId', connue: 'vdm-corruption-chaotique' },
-  { porteur: 'arcane-phenomena.json › phenomena[].tableId', phenomene: 'corruption-chaotique', cle: 'tableId', connue: 'vdm-flux-magique' },
+  { porteur: 'arcane-phenomena.json › phenomena[].fluxTableId', rang: 0, cle: 'fluxTableId', connue: 'corruption-de-test' },
+  { porteur: 'arcane-phenomena.json › phenomena[].tableId', rang: 1, cle: 'tableId', connue: 'flux-de-test' },
 ];
 
-describe('#2968 P-local — les tables arcaniques désignées par `ref(portee)`', () => {
-  it('le document réel parse, et ses trois références sont des slots `local:tables` au parse de mesure', () => {
-    expect(parserSousCatalogue(schema, arcaneJson, catalogueDuProcessus()).success).toBe(true);
-    const locales = jugerSousCatalogue(catalogueDuProcessus(), () => mesureDuParse(schema, arcaneJson)).reperes.filter((r) => r.type === 'local:tables');
-    const rang = (id: string) => arcaneJson.phenomena.findIndex((p) => p.id === id);
+describe('#2968 P-local — les tables arcaniques désignées par ref(portee)', () => {
+  it('le document de test parse et ses trois références sont des repères local:tables', () => {
+    expect(parserSousCatalogue(schema, document, catalogue).success).toBe(true);
+    const locales = jugerSousCatalogue(catalogue, () => mesureDuParse(schema, document)).reperes.filter((r) => r.type === 'local:tables');
     expect(locales).toEqual([
-      { path: ['phenomena', rang('tempete-de-magie'), 'fluxTableId', 'id'], type: 'local:tables', parCle: false },
-      { path: ['phenomena', rang('corruption-chaotique'), 'tableId', 'id'], type: 'local:tables', parCle: false },
-      { path: ['phenomena', rang('corruption-necromantique'), 'tableId', 'id'], type: 'local:tables', parCle: false },
+      { path: ['phenomena', 0, 'fluxTableId', 'id'], type: 'local:tables', parCle: false },
+      { path: ['phenomena', 1, 'tableId', 'id'], type: 'local:tables', parCle: false },
+      { path: ['phenomena', 2, 'tableId', 'id'], type: 'local:tables', parCle: false },
     ]);
   });
 
-  it.each(PORTEURS)('$porteur : une référence connue parse', ({ phenomene, cle, connue }) => {
-    expect(parserSousCatalogue(schema, avec(phenomene, cle, { id: connue }), catalogueDuProcessus()).success).toBe(true);
+  it.each(PORTEURS)('$porteur accepte une référence connue', ({ rang, cle, connue }) => {
+    expect(parserSousCatalogue(schema, avec(rang, cle, { id: connue }), catalogue).success).toBe(true);
   });
 
-  it.each(PORTEURS)('$porteur : une référence inconnue est refusée à son path, sa collection et son id nommés', ({ phenomene, cle }) => {
-    const r = parserSousCatalogue(schema, avec(phenomene, cle, { id: 'table-inconnue' }), catalogueDuProcessus());
-    expect(r.success).toBe(false);
-    expect(r.error?.issues.map((i) => [i.path.join('.'), i.message])).toEqual([
-      [`phenomena.${arcaneJson.phenomena.findIndex((p) => p.id === phenomene)}.${cle}.id`, '« table-inconnue » est absent du catalogue des tables arcaniques (collection « tables » du document).'],
+  it.each(PORTEURS)('$porteur refuse une référence inconnue et nomme son chemin, sa collection et son id', ({ rang, cle }) => {
+    const resultat = parserSousCatalogue(schema, avec(rang, cle, { id: 'table-inconnue' }), catalogue);
+    expect(resultat.error?.issues).toEqual([
+      expect.objectContaining({
+        path: ['phenomena', rang, cle, 'id'],
+        message: '« table-inconnue » est absent du catalogue des tables arcaniques (collection « tables » du document).',
+      }),
     ]);
   });
 
-  it.each(PORTEURS)('$porteur : une référence écrite en id nu est refusée', ({ phenomene, cle, connue }) => {
-    expect(parserSousCatalogue(schema, avec(phenomene, cle, connue), catalogueDuProcessus()).success).toBe(false);
+  it.each(PORTEURS)('$porteur refuse une référence écrite en id nu', ({ rang, cle, connue }) => {
+    expect(parserSousCatalogue(schema, avec(rang, cle, connue), catalogue).success).toBe(false);
   });
 
-  it.each(PORTEURS)('$porteur : l’id d’une table d’un AUTRE document (`tables.json`) est refusé', ({ phenomene, cle }) => {
-    const etrangere = tablesJson[0].id;
-    expect(arcaneJson.tables.some((t) => t.id === etrangere), 'la table étrangère doit être absente du document').toBe(false);
-    expect(messages(avec(phenomene, cle, { id: etrangere }))).toContain(`« ${etrangere} » est absent du catalogue des tables arcaniques`);
+  it.each(PORTEURS)('$porteur refuse l’id d’une table connue du catalogue dans tables.json', ({ rang, cle }) => {
+    const id = tableEtrangere.id;
+    expect(lecteurDe(catalogue)(espaceDe('table'))?.has(id)).toBe(true);
+    expect(document.tables.some((t) => t.id === id)).toBe(false);
+    expect(messages(avec(rang, cle, { id }))).toContain(`« ${id} » est absent du catalogue des tables arcaniques`);
   });
 
-  it('la portée est LOCALE : la collection du document fait foi, une table ajoutée est désignable, une table retirée ne l’est plus', () => {
-    const ajoutee = { ...structuredClone(arcaneJson.tables[0]), id: 'table-du-document' };
-    const doc = avec('tempete-de-magie', 'fluxTableId', { id: 'table-du-document' });
-    expect(parserSousCatalogue(schema, { ...doc, tables: [...arcaneJson.tables, ajoutee] }, catalogueDuProcessus()).success).toBe(true);
-    const sansFlux = { ...structuredClone(arcaneJson), tables: arcaneJson.tables.filter((t) => t.id !== 'vdm-flux-magique') };
-    expect(messages(sansFlux)).toContain('« vdm-flux-magique » est absent du catalogue des tables arcaniques');
+  it('une table ajoutée au document est désignable et une table retirée ne l’est plus', () => {
+    const ajoutee = tableLocale('table-ajoutee-de-test');
+    const doc = avec(0, 'fluxTableId', { id: ajoutee.id });
+    expect(parserSousCatalogue(schema, { ...doc, tables: [...doc.tables, ajoutee] }, catalogue).success).toBe(true);
+    const sansFlux = { ...document, tables: document.tables.filter((t) => t.id !== 'flux-de-test') };
+    expect(messages(sansFlux)).toContain('« flux-de-test » est absent du catalogue des tables arcaniques');
   });
 
-  it('un id local n’entre dans aucun espace de l’INDEX DES IDS', () => {
-    expect(Object.keys(IDS_PAR_ESPACE).filter((c) => c.startsWith('arcane-phenomena.json'))).toEqual([]);
+  it('un id local n’entre dans aucun espace de l’index des ids', () => {
+    expect(collectionsDuDocument(schema, document).filter(({ marque }) => marque.espace)).toEqual([]);
+    expect(ESPACES_DU_FICHIER[file] ?? []).toEqual([]);
   });
 
-  it('la collection d’une portée est une liste à clé : une table en double est refusée', () => {
-    expect(messages({ ...structuredClone(arcaneJson), tables: [...arcaneJson.tables, structuredClone(arcaneJson.tables[0])] })).toContain('dupliqué');
+  it('la collection d’une portée est une liste à clé et refuse une table en double', () => {
+    expect(messages({ ...document, tables: [...document.tables, document.tables[0]] })).toContain('dupliqué');
   });
 });
 
-describe('`ouvrirPortees` — FAIL-FAST à la construction', () => {
+describe('ouvrirPortees refuse une portée invalide à la construction', () => {
   const element = z.strictObject({ id: z.string() });
 
   it('une collection qui n’est ni une liste à clé ni un record marqué', () => {
@@ -93,7 +111,7 @@ describe('`ouvrirPortees` — FAIL-FAST à la construction', () => {
     expect(() => ouvrirPortees(z.strictObject({ liste: z.array(element), cible: ref(portee) }), [portee])).toThrow(/n’est aucune liste à clé/);
   });
 
-  it('une collection marquée `espace`', () => {
+  it('une collection marquée espace', () => {
     const portee: PorteeLocale = { collection: 'liste', catalogue: 'éléments' };
     expect(() => ouvrirPortees(z.strictObject({ liste: listeCle(element, 'id', { espace: {} }), cible: ref(portee) }), [portee])).toThrow(/un id local n’entre dans aucun catalogue global/);
   });
