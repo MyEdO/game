@@ -10,6 +10,7 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
 import { entreesDuContreSort, reluDans } from './combatDeTest.testkit';
+import { avanceEtapeCascade } from './cascade.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -152,8 +153,7 @@ describe('#1028 — Contre-sort : la POSSESSION décide du surfaçage, jamais le
     const declarants: (string | undefined)[] = [];
     for (let k = 0; k < 2 && auCurseur().kind === 'declaration-de-contre-sort'; k++) {
       declarants.push(auCurseur().actorId);
-      banc.getState().jetRegler('cascade', 'choix', 'solo', auCurseur().id);
-      banc.getState().jetValider('cascade');
+      avanceEtapeCascade(banc.getState, undefined, () => 'solo');
     }
     expect(declarants, 'chaque héros déclare').toEqual(expect.arrayContaining([H.id, h2.id]));
     const rangees = auCurseur().participants!;

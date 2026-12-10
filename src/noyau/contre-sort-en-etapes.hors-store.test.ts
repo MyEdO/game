@@ -39,6 +39,7 @@ import { nomDe } from '../engine/nom';
 import { castingValue, incantationArcane } from '../engine/magic';
 import { resetDesFixes, setDesFixes } from '../engine/fixedDie';
 import { lesDesA } from './battleRng.testkit';
+import { tableTotale } from '../lib/tableTotale';
 
 const SORT = sortDeTest('sort-contre-sort-en-etapes', { label: 'Fléchette de test', cn: 2 });
 poserLesSorts(SORT);
@@ -428,7 +429,7 @@ describe('#6586 — l’incantation cède la main au Contre-sort (« Valider » 
     const fermes = fermeturesDuFlux(g(), 'incantation');
     const figes = (['relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'inverser'] as const).filter((v) => fluxAccepte('incantation', v));
     expect(figes, 'prémisse : l’incantation offre six de ces gestes').toHaveLength(6);
-    expect(Object.fromEntries(figes.map((v) => [v, fermes[v]]))).toEqual(Object.fromEntries(figes.map((v) => [v, 'jetFige'])));
+    expect(tableTotale(figes, (v) => fermes[v])).toEqual(tableTotale(figes, () => 'jetFige'));
     expect(fermes.valider, 'la clôture reste ouverte').toBeNull();
     const avant = { cast: g().pendingCast, fortune: combattant('h').fortune, resilience: combattant('h').resilience };
     const gestes: [RollVerb, () => void][] = [

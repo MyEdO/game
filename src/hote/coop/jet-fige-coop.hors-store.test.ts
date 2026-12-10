@@ -177,7 +177,7 @@ describe('Test opposé à jet figé en coop : masqué chez l’invité avant sa 
       expect(lanceur(p)).toMatchObject({ etat: 'masque', cible: null, jet: null });
       expect(lanceur(p)).not.toHaveProperty('composition');
       expect(lanceur(p)).not.toHaveProperty('mods');
-      expect(p.projection.fenetre!.gestes.every((g) => g.flux !== 'incantation')).toBe(true);
+      expect(p.projection.fenetre!.gestes.filter((g) => g.flux === 'incantation'), 'du jet masqué, seule la validation, qui cède la main').toEqual([{ verbe: 'jetValider', flux: 'incantation' }]);
       expect(Object.keys(p.projection.fenetre!.fermes).every((id) => !id.includes('@incantation'))).toBe(true);
       const ligneTexte = rendreLaVue(p.projection).find((l) => l.startsWith('jet incantation :'));
       expect(ligneTexte).toContain(t('ecran.jet.cache'));

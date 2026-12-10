@@ -23,6 +23,7 @@ import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { openCastCascade } from './combatFlow';
 import { texteDe } from '../engine/journal.testkit';
 import { PROJECTILE_DE_ZONE, poserLesSorts } from './sortDeTest.testkit';
+import { avanceEtapeCascade } from './cascade.testkit';
 
 poserLesSorts(PROJECTILE_DE_ZONE);
 
@@ -81,12 +82,7 @@ describe('ZdE ennemie — fenêtre de Contre-sort (parité missile, chemin PARTA
     const { e } = setupZoneAwaitingCounter();
     openCastCascade(banc.getState, banc.setState, e);
     banc.getState().jetValider('incantation'); // cède la main : h1 et h2 déclarent
-    for (let k = 0; k < 2; k++) {
-      const p = banc.getState().pendingCascade!;
-      expect(p.participants[p.cursor].kind).toBe('declaration-de-contre-sort');
-      banc.getState().jetRegler('cascade', 'choix', 'passer', p.participants[p.cursor].id);
-      banc.getState().jetValider('cascade');
-    }
+    for (let k = 0; k < 2; k++) expect(avanceEtapeCascade(banc.getState, undefined, () => 'passer')).toBe('declaration-de-contre-sort');
     banc.getState().jetValider('incantation'); // l'hôte qui reprend pose la zone sur (8,8)
     expect(banc.getState().pendingCast).toBeNull(); // pending fermé (zone posée → pas de soft-lock)
     const hp = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!.wounds;
@@ -113,11 +109,7 @@ describe('ZdE ennemie — fenêtre de Contre-sort (parité missile, chemin PARTA
     h1.resilience = 1;
     openCastCascade(banc.getState, banc.setState, e);
     banc.getState().jetValider('incantation'); // cède la main : h1 contre seul, h2 passe
-    for (const choix of ['solo', 'passer']) {
-      const p = banc.getState().pendingCascade!;
-      banc.getState().jetRegler('cascade', 'choix', choix, p.participants[p.cursor].id);
-      banc.getState().jetValider('cascade');
-    }
+    for (const choix of ['solo', 'passer']) avanceEtapeCascade(banc.getState, undefined, () => choix);
     banc.getState().jetForcerLaReussite('cascadeEnBande', h1.id);
     const hpBefore = banc.getState().battle!.combatants.find((c) => c.id === h2.id)!.wounds.current;
     banc.getState().jetValider('cascade');

@@ -11,6 +11,7 @@ import { t } from '../i18n';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { reluDans } from './combatDeTest.testkit';
+import { avanceEtapeCascade } from './cascade.testkit';
 import { nomDe } from '../engine/nom';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
@@ -79,8 +80,7 @@ const auCurseur = () => { const p = banc.getState().pendingCascade!; return p.pa
 
 /** Déclare `choix` pour le candidat au curseur. */
 function declarer(choix: string): void {
-  banc.getState().jetRegler('cascade', 'choix', choix, auCurseur().id);
-  banc.getState().jetValider('cascade');
+  avanceEtapeCascade(banc.getState, undefined, () => choix);
 }
 
 describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N contre-lanceurs', () => {

@@ -307,7 +307,7 @@ describe('le pont rejoint un salon', () => {
       .toMatchObject({ resultat: t('ecran.jet.cache'), cible: null, dr: null, verdict: null, detail: null });
     expect(avant.vue.zones['fenetre.corps'].map((e) => e.id)).not.toContain('surincantation');
     const fenetre = avant.vue.projection.fenetre!;
-    expect(fenetre.gestes.map((g) => g.flux)).not.toContain('incantation');
+    expect(fenetre.gestes.filter((g) => g.flux === 'incantation'), 'du jet masqué, seule la validation, qui cède la main').toEqual([{ verbe: 'jetValider', flux: 'incantation' }]);
     expect(Object.keys(fenetre.fermes).every((id) => !id.includes('@incantation'))).toBe(true);
     expect(avant.vue.zones['fenetre.reglages'].some((e) => e.id.includes('@incantation'))).toBe(false);
     expect(JSON.stringify(avant)).not.toMatch(/"≤ 75"|"d100":30|"resultat":"30"|"DR \+4"|"1 pas sur 1"/);

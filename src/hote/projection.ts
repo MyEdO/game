@@ -38,6 +38,7 @@ import {
   etatDeLaBarre,
   offresDeLActif,
   validTargets,
+  verbeDeJetDe,
   endTurnArmed,
   formeDuCombattant,
   porteeDuCombattant,
@@ -1098,7 +1099,8 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
   const moment = dayPhase(etat.gameTime);
   const fenetreProjetee = fenetre && {
     ...fenetre,
-    gestes: fenetre.gestes.filter((g) => !incantationMasquee || g.flux !== 'incantation'),
+    // La validation ne lit pas le jet masqué : elle cède la main au Contre-sort. LDB 46 l.156
+    gestes: fenetre.gestes.filter((g) => !incantationMasquee || g.flux !== 'incantation' || verbeDeJetDe(g.verbe) === 'valider'),
   };
   const cat = catalogueDu(etat);
   return {
