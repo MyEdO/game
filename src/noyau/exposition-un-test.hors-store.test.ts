@@ -14,12 +14,15 @@ import { applyOps } from '../engine/ops';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { desDuTest } from '../engine/dice.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
+import { donneeDe, texteDe } from '../engine/journal.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Combatant, Difficulty } from '../engine/types';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import { regle } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle } from '../data/schemas/catalogue/catalogue';
+import { currentSeason } from '../engine/travelStages';
+import { contractDisease } from '../engine/disease';
+import { catalogueSousLesTempsDeTest, MALADIE_DE_TEST } from './meteoDuLieu.testkit';
 import { stacks } from '../engine/conditions';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import type { CascadeStep } from './pendings';
@@ -30,9 +33,11 @@ const get = () => banc.getState();
 const GIVRE = idDeFixture('weatherCondition', 'givre-de-test');
 const FOURNAISE = idDeFixture('weatherCondition', 'fournaise-de-test');
 const VERGLAS = idDeFixture('weatherCondition', 'verglas-de-test');
+const ETUVE = idDeFixture('weatherCondition', 'etuve-de-test');
 
-/** Le catalogue du banc, plus trois temps de fixture : un givre (froid, Difficile), une fournaise (chaleur), chacun à
- *  un Test toutes les 4 h, et un verglas, le givre dont l'échec rend Exténué sous l'option « Attraper froid ». */
+/** Le catalogue du banc, plus quatre temps de fixture : un givre (froid, Difficile), une fournaise (chaleur), chacun à
+ *  un Test toutes les 4 h, un verglas, le givre dont l'échec rend Exténué sous l'option « Attraper froid », et une
+ *  étuve, la fournaise dont l'échec rend Aveuglé. */
 function sousLesTempsDeTest(): void {
   const origine = get().catalogue;
   const source = { book: 'livre-de-base', page: 1 };
@@ -40,11 +45,12 @@ function sousLesTempsDeTest(): void {
   const GLACE = { id: idDeFixture('temperature', 'glace-de-test') };
   const BRULANT = { id: idDeFixture('temperature', 'brulant-de-test') };
   const VERGLACANT = { id: idDeFixture('temperature', 'verglacant-de-test') };
+  const TORRIDE = { id: idDeFixture('temperature', 'torride-de-test') };
   banc.recomposer(catalogueDeTest({
     ...livreDe(origine),
     'weather.json': {
       ...meteo,
-      conditions: [...meteo.conditions, { id: GIVRE, label: 'Givre de test', temperature: GLACE }, { id: FOURNAISE, label: 'Fournaise de test', temperature: BRULANT }, { id: VERGLAS, label: 'Verglas de test', temperature: VERGLACANT }],
+      conditions: [...meteo.conditions, { id: GIVRE, label: 'Givre de test', temperature: GLACE }, { id: FOURNAISE, label: 'Fournaise de test', temperature: BRULANT }, { id: VERGLAS, label: 'Verglas de test', temperature: VERGLACANT }, { id: ETUVE, label: 'Étuve de test', temperature: TORRIDE }],
       temperatures: [
         ...meteo.temperatures,
         { id: GLACE.id, label: 'Glace de test', testEveryHours: 4, difficulty: 'difficile', exposure: 'froid', source },
@@ -52,6 +58,10 @@ function sousLesTempsDeTest(): void {
         {
           id: VERGLACANT.id, label: 'Verglaçant de test', testEveryHours: 4, difficulty: 'difficile', exposure: 'froid', gatedByRule: { id: 'voyage-attraper-froid' },
           consequence: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] } }, source,
+        },
+        {
+          id: TORRIDE.id, label: 'Torride de test', testEveryHours: 4, difficulty: 'complexe', exposure: 'chaleur',
+          consequence: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'condition', id: { id: 'aveugle' }, value: 1 }] } }, source,
         },
       ],
     },
@@ -128,7 +138,7 @@ const FROID_2 = ['agilite', 'capacite-de-combat', 'capacite-de-tir', 'dexterite'
 const blessures = (id: string) => get().party.find((h) => h.id === id)!.wounds.current;
 const bonusDExposition = (id: string) => (get().party.find((h) => h.id === id)!.activeEffects ?? []).filter((e) => e.expiresOnRespite).map((e) => e.bonus);
 
-describe('la nuit dehors joue la suite d’un échec que porte la température, sous sa règle optionnelle. EDOC 08 l.92', () => {
+describe('la nuit dehors joue la suite d’un échec que porte la température, sous sa règle optionnelle. LDB 18 l.330 ; MyEdO/game#6655', () => {
   afterEach(() => retablirLaPartie('voyage-attraper-froid'));
   const extenue = (id: string) => stacks(get().party.find((h) => h.id === id)!, 'extenue', get().catalogue);
 
@@ -142,6 +152,63 @@ describe('la nuit dehors joue la suite d’un échec que porte la température, 
       expect(extenue('a')).toBe(attendu);
     });
   }
+});
+
+describe('l’échec de chaleur joue sa suite, la possession lourde gardée ou non, et le journal dit l’échec avant elle. LDB 18 l.330-332 ; MyEdO/game#6655', () => {
+  const aveugle = (id: string) => stacks(get().party.find((h) => h.id === id)!, 'aveugle', get().catalogue);
+  const sac = { uid: 'sac-de-test', trappingId: idDeFixture('trapping', 'sac-de-test'), label: 'Sac de test', kind: 'misc', qualities: [], equipped: true, enc: 3 };
+
+  for (const [nom, items] of [['sans possession lourde', []], ['la possession lourde gardée (choix par défaut)', [sac]]] as const) {
+    it(`${nom} : l’escalade, puis la suite`, () => {
+      banc.setState({ party: [{ ...heros('a'), items: [...items] as Combatant['items'] }] });
+      nuitDehors(ETUVE, (n) => n > 0);
+      expect(effetsDe('a', 'chaleur'), 'l’escalade de LDB 18').toEqual(['force-mentale', 'intelligence']);
+      expect(aveugle('a'), 'la suite de la température').toBe(1);
+    });
+  }
+
+  it('la ligne de l’échec précède celle de la suite', () => {
+    banc.setState({ party: [heros('a')], journal: [] });
+    nuitDehors(ETUVE, (n) => n > 0);
+    const journal = get().journal;
+    const echec = journal.findIndex((e) => texteDe(e) === t('exp.heatstruck', { name: 'Héros a' }));
+    const suite = journal.findIndex((e) => JSON.stringify(donneeDe(e)).includes('"aveugle"'));
+    expect([echec, suite].every((i) => i >= 0), `prémisse : les deux lignes au journal\n${journal.map((e) => JSON.stringify(donneeDe(e))).join('\n')}`).toBe(true);
+    expect(echec).toBeLessThan(suite);
+  });
+});
+
+describe('hors d’une Étape de voyage, la nuit ratée ne contracte pas la maladie de la suite, elle prolonge celle qui court. EDOC 08 l.92, l.122', () => {
+  afterEach(() => retablirLaPartie('voyage-attraper-froid'));
+  /** Sous les temps de la suite météo, l'option « Attraper froid » allumée, au premier jour de jeu dont la saison du
+   *  calendrier est `froide` ou non ; aucun trajet en cours. */
+  function aUnJour(froide: boolean): void {
+    banc.recomposer(catalogueSousLesTempsDeTest(get().catalogue));
+    reglerLaPartie('voyage-attraper-froid', true);
+    let jour = 0;
+    while (!!entreeDe('weather', currentSeason(jour * MINUTES_PER_DAY, get().catalogue), get().catalogue)?.froide !== froide) jour++;
+    banc.setState({ gameTime: jour * MINUTES_PER_DAY + 8 * 60, travelPlan: null });
+  }
+  const maladies = () => (get().party[0].diseases ?? []).map((d) => [d.id, d.durationMinutes / MINUTES_PER_DAY]);
+
+  it('en saison froide du calendrier, sans voyage : aucune contraction', () => {
+    aUnJour(true);
+    banc.setState({ party: [heros('a')] });
+    nuitDehors('pluie', (n) => n > 0);
+    expect(effetsDe('a', 'froid'), 'prémisse : l’échec s’applique').toEqual(FROID_1);
+    expect(maladies()).toEqual([]);
+  });
+
+  it('en saison chaude, le porteur de la maladie : sa durée se prolonge de la ré-exposition', () => {
+    aUnJour(false);
+    const porteur = heros('a');
+    porteur.diseases = [contractDisease(MALADIE_DE_TEST.id, desDuTest, { incubation: 0, duration: 1000 }, get().catalogue)!];
+    banc.setState({ party: [porteur] });
+    nuitDehors('pluie', (n) => n > 0);
+    const [[id, jours]] = maladies();
+    expect(id).toBe(MALADIE_DE_TEST.id);
+    expect(jours).toBeGreaterThan(1000);
+  });
 });
 
 describe('une seule mémoire d’escalade, qui se dissipe d’un bloc passé N heures sans Test. LDB 18 l.330, l.334', () => {

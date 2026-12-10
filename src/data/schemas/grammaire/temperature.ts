@@ -1,6 +1,7 @@
 /**
  * Une TEMPÉRATURE de la météo (`weather.json › temperatures[]`), commune à la terre et à la mer : l'exigence de son
- * Test d'Exposition, sa porte optionnelle et la suite d'un échec (`consequence`), un Flow de la famille du monde.
+ * Test d'Exposition, sa porte optionnelle et la suite d'un échec (`consequence`), un Flow joué une fois sur le héros qui l'a raté
+ * (`REGIMES_DES_HEROS_VISES`).
  *
  * Structure du domaine (`structureDuDomaine`) : la température, que seul `weather.json` compose.
  */
@@ -8,7 +9,7 @@ import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { difficultySchema, enumNomme, sourceRefSchema } from './valeurs';
 import { ref } from './ref';
-import { mecaniqueDe, REGIMES_DU_MONDE } from './mecanique';
+import { mecaniqueDe, REGIMES_DES_HEROS_VISES } from './mecanique';
 import { structureDuDomaine } from './interne/domaine';
 
 /** MDG 13 l.203-225 ; EDOC 08 l.90, l.92, l.122 ; LDB 18 l.328 */
@@ -20,7 +21,7 @@ export const temperatureSchema = structureDuDomaine(nommerChamps(z.strictObject(
   exposure: enumNomme({ chaleur: 'Chaleur', froid: 'Froid' }).optional(),
   litresParJour: z.number().optional(),
   gatedByRule: ref('regleOptionnelle').optional(),
-  consequence: mecaniqueDe(REGIMES_DU_MONDE).flow.optional(),
+  consequence: mecaniqueDe(REGIMES_DES_HEROS_VISES).flow.optional(),
   source: sourceRefSchema,
 }).superRefine((temp, ctx) => {
   if (temp.testEveryHours !== undefined && temp.exposure === undefined) ctx.addIssue({ code: 'custom', path: ['exposure'], message: 'un Test d’Exposition périodique (`testEveryHours`) nomme son volet (`exposure`)' });

@@ -10,7 +10,7 @@ import { basculesDeForce } from './forceDuVent';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { d10, rollDice, type RNG } from './dice';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
+import { refCouvre, type Id, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { temperatureDef, type Season } from './travelStages';
 import { RULE_REF } from './ruleRefs';
 import type { ModLine } from './combat';
@@ -25,7 +25,7 @@ export type WindAspect = z.output<typeof windAspectSchema>;
 /** La météo d'un jour : l'id de l'entrée de chaque axe (`precipitations`, `weather.json › temperatures`, `visibilites`, `vents`). */
 export interface SeaWeather {
   precipitations: string;
-  temperature: string;
+  temperature: Id<'temperature'>;
   visibilite: string;
   vent: string;
 }

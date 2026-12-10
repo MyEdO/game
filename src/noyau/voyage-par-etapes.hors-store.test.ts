@@ -8,7 +8,7 @@ import { describe, it, expect, beforeEach, vi, onTestFinished } from 'vitest';
 import { candidatsDuTest, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battleRng, seedBattleRng } from './battleRng';
 import { avanceEtapeCascade, type PoseDe } from './cascade.testkit';
-import { TEMPERATURES_DE_TEST, TEMPS_DE_TEST } from './meteoDuLieu.testkit';
+import { MALADIE_DE_TEST, TEMPERATURES_DE_TEST, TEMPS_DE_TEST } from './meteoDuLieu.testkit';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import {
   tableStepDef,
@@ -95,6 +95,7 @@ function livreDesEtapes(voyageParEtapes: boolean, variante: Variante): Catalogue
     'planDeBestiaire.json': [...fond['planDeBestiaire.json'], ...LIVRE_DE_LA_BETE['planDeBestiaire.json']!],
     ...(variante.sansActivite ? { 'activities.json': fond['activities.json'].filter((a) => !a.contexts.includes('voyage')) } : {}),
     'vehicles.json': [...fond['vehicles.json'], { id: COCHE, type: 'vehicles', label: 'Coche de fixture', source: SOURCE, travel: { movement: 6, classes: [{ id: 'interieur', label: 'Intérieur', brassPerKm: 1 }] } }],
+    'maladies.json': [...fond['maladies.json'], MALADIE_DE_TEST],
     'weather.json': {
       ...fond['weather.json'],
       seasons: [
@@ -418,7 +419,9 @@ describe('la Météo d’Étape se tire dans la saison du profil de voyage de la
     });
   }
 
-  it('au galop, la journée passe minuit au jour où s’ouvre l’été : l’Étape garde la saison de sa table tirée, le printemps', () => {
+  /** Le dé du Test d'Exposition de fin d'Étape tombe à 100 ; tout autre dé suit le jet. */
+  const rateLExposition: PoseDe = (etape) => (etape.kind === 'etapeExposition' ? 100 : undefined);
+  it('au galop, la journée passe minuit au jour où s’ouvre l’été : l’Étape garde la saison de sa table tirée, le printemps, froide, et son Exposition ratée contracte la maladie ; EDOC 08 l.50, l.92', () => {
     const { debut } = CALENDRIER_DE_FIXTURE.ete;
     poser({ ...enEtapes(1), km: 20, modes: ['pied', 'diligence'] });
     reglerLaPartie('voyage-heure-de-depart', false);
@@ -435,18 +438,20 @@ describe('la Météo d’Étape se tire dans la saison du profil de voyage de la
     }
     expect(currentSeason(get().gameTime, get().catalogue), 'prémisse : l’Étape s’applique en été').toBe('ete');
     expect([tiree, saisonDeLEtape]).toEqual(['stage-weather-printemps', 'printemps']);
+    const jouees = relever();
+    poursuivreJusquALArrivee(rateLExposition);
+    expect(compte(jouees, 'etapeExposition'), 'prémisse : un Test d’Exposition').toBe(1);
+    expect((garanti(get().party.find((h) => h.id === 'h'), 'h', 'le cocher').diseases ?? []).map((d) => d.id)).toEqual([MALADIE_DE_TEST.id]);
   });
 
-  /** Le dé du Test d'Exposition de fin d'Étape tombe à 100 ; tout autre dé suit le jet. */
-  const rateLExposition: PoseDe = (etape) => (etape.kind === 'etapeExposition' ? 100 : undefined);
-  for (const [{ debut }, nom, rhume] of [[CALENDRIER_DE_FIXTURE.hiver, 'au jour où s’ouvre l’hiver, saison froide', ['rhume-commun']], [CALENDRIER_DE_FIXTURE.ete, 'au jour où s’ouvre l’été', []]] as const) {
-    it(`Hilda rate son Exposition sous la Pluie ${nom} : ${rhume.length ? 'le rhume' : 'aucun rhume'}`, () => {
+  for (const [{ debut }, nom, maladie] of [[CALENDRIER_DE_FIXTURE.hiver, 'au jour où s’ouvre l’hiver, saison froide', [MALADIE_DE_TEST.id]], [CALENDRIER_DE_FIXTURE.ete, 'au jour où s’ouvre l’été', []]] as const) {
+    it(`Hilda rate son Exposition sous la Pluie ${nom} : ${maladie.length ? 'la maladie' : 'aucune maladie'}`, () => {
       poser(enEtapes(1));
       banc.setState({ gameTime: le(debut.month, debut.day) });
       const jouees = relever();
       voyagerJusquALArrivee(rateLExposition);
       expect(compte(jouees, 'etapeExposition'), 'prémisse : un Test d’Exposition').toBe(1);
-      expect((garanti(get().party.find((h) => h.id === 'h'), 'h', 'Hilda').diseases ?? []).map((d) => d.id)).toEqual(rhume);
+      expect((garanti(get().party.find((h) => h.id === 'h'), 'h', 'Hilda').diseases ?? []).map((d) => d.id)).toEqual(maladie);
     });
   }
 });

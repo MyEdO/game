@@ -50,7 +50,7 @@ import type { RollParticipant, MultiPending, PendingBase } from './rollFlowFacto
 import type { PlayerText, SansMarqueNonAffichable } from '../i18n/playerText';
 import type { Money } from '../engine/money';
 import type { AidantPossible, SupportDetail, TestDesigne } from '../engine/skills';
-import type { RefDesignee } from '../data/schemas/grammaire/ref';
+import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Prix, SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { TestNomme } from '../engine/reglesChiffrees';
 import type { GenreDeCascade, IssueDeTestEtendu, RegleDeSucces } from './tablesPosees';
@@ -1935,6 +1935,9 @@ export interface CascadeStepMeta {
   differeLaSuite?: boolean;
   /** La saison d'Étape (`weather.json › seasons[]`) dont l'étape `etape-meteo` tire la table, relue par son applier. EDOC 08 l.50, l.92 */
   saison?: SaisonDeMeteo['id'];
+  /** La température (`weather.json › temperatures[]`) qui impose le Test d'Exposition de l'étape, dont un échec joue la
+   *  suite (`appliquerLEchecDExposition`). EDOC 08 l.90, l.92 ; LDB 18 l.328 */
+  temperature?: Id<'temperature'>;
   /** CRB 021 l.203 */
   defuntId?: string;
   /** LDB 14 l.142-151 ; CRB 021 l.195 */

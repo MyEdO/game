@@ -2073,6 +2073,7 @@ const CODEX_SPECS = {
     build: (_bibliotheque, cat) => collectionDuCatalogue('weatherTemperatures', cat).map((t) => ({
       id: t.id, label: t.label, source: src(t.source, cat),
       meta: facts(fact(tr('codex.fiche.temperature'), testDeTemperature(t, cat))),
+      sections: sections(spellFlowSection(t.consequence, ETATS_DU_CODEX, tr('codex.fiche.consequences'), cat)),
     })),
   },
   raceAppearance: {

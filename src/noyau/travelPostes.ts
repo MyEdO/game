@@ -36,7 +36,7 @@ import { appliquerIssueActivite, appliquerLesOpsDeLActivite } from './activityIs
 import { rollStep, monoStep, displayStep, bandStep, choiceStep, idDansLaSequence, pousseSi } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { recapDe } from './recapLine';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { ligneDeTexte } from '../engine/journal';
 import { jouerFlowEntier, refusDOuvrirLeFlow, runFlow } from './combatEffects';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
@@ -49,8 +49,6 @@ import { weatherTestMods } from '../engine/weatherTestMod';
 import {
   hasCoat,
   partyHasTent,
-  applyExposureFailure,
-  exposureFailureRank,
   fixerLEcheanceDExposition,
   isWeatherWarded,
   exposureFirstFailChars,
@@ -68,7 +66,7 @@ import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import { denouerLaRangee, pushStep, purposeDeLaCascadeEnCours } from './cascade';
 import { ouvertParSaRegle, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { jouerLaSuiteDExposition } from './restFlow';
+import { appliquerLEchecDExposition } from './echecDExposition';
 import { garanti } from '../lib/garanti';
 import { dataLabel } from '../data/schemas/dataLabel';
 import {
@@ -403,7 +401,7 @@ function etapeDExposition(h: Combatant, stage: StageContext, difficulty: Difficu
   }, cat);
 }
 
-/** Jets d'EXPOSITION de fin d'Étape (l.73) à insérer : un par héros vivant devant un Test de Résistance
+/** Jets d'EXPOSITION de fin d'Étape (EDOC 08 l.90) à insérer : un par héros vivant devant un Test de Résistance
  *  (météo × équipement via `stageExposureDifficulty`). */
 export function buildExposureSteps(state: { party: Combatant[]; catalogue: Catalogue }, stage: StageContext): BuiltCascadeStep[] {
   const { party, catalogue: cat } = state;
@@ -656,8 +654,8 @@ export const TABLES = {
       if (!refus) jouerFlowEntier(runFlow(get, set, flow, t('step.stageOrientation')));
       return { applique: refus ? [ligneDeTexte(refus)] : [] };
     },
-    /** Un Test d'EXPOSITION de fin d'Étape (l.73) : échec → escalade cumulative de froid (l.415), puis la suite de la
-     *  température de l'Étape (`jouerLaSuiteDExposition`). Protection magique = ignorée d'office.
+    /** Un Test d'EXPOSITION de fin d'Étape (EDOC 08 l.90 ; LDB 18 l.330) : échec → escalade cumulative de froid, puis la
+     *  suite de la température de l'Étape (`appliquerLEchecDExposition`). Protection magique = ignorée d'office.
      *  Le RANG d'échec se déduit des effets de froid DÉJÀ PERSISTÉS (activeEffects `exposition-froid`,
      *  seule mémoire du cumul inter-Étapes) par `exposureFailureRank`. */
     etapeExposition: (get, set, step, hero) => {
@@ -668,10 +666,7 @@ export const TABLES = {
       // Le jet est DÉJÀ affiché par la rangée de l'étape (CascadeModal) — pas de re-print (#295 Lot 5) ;
       // succès sans effet (rien à ajouter) → aucune conséquence.
       if (step.result.success) return { applique: [] };
-      const j: EntreeDuJournal[] = [ligneDeTexte(t('tp.exposureLine', { name: nomDe(hero), weather: weatherLabel }))];
-      j.push(...applyExposureFailure(hero, exposureFailureRank(hero, 'froid'), battleRng(), 'froid', get().gameTime, get().catalogue).log);
-      jouerLaSuiteDExposition(get, set, hero, step.meta?.temperature);
-      return { applique: j };
+      return appliquerLEchecDExposition(get, set, hero, 'froid', step.meta?.temperature, [ligneDeTexte(t('tp.exposureLine', { name: nomDe(hero), weather: weatherLabel }))]);
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;

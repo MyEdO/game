@@ -21,6 +21,7 @@ import type { CascadeStep, BatchParticipant, CascadeRoll } from './pendings';
 import type { EchecSansJet } from '../engine/tests';
 import type { Combatant, Difficulty } from '../engine/types';
 import type { Get, Set } from './flowTypes';
+import type { Id } from '../data/schemas/grammaire/ref';
 import { isNightTestKind } from '../engine/types';
 import { denouerLaRangee, type CascadeApplier } from './cascade';
 import { estReservisteHorsGroupe, porteurParId } from './monde/combatants';
@@ -126,7 +127,8 @@ export function nightBands(steps: readonly BuiltCascadeStep[], get?: Get): Built
 }
 
 /** Conséquence d'UNE RANGÉE de bande de nuit — calque de `CascadeApplier`, joué par porteur : `row`
- *  porte le jet ET la charge utile propre au héros (`row.meta`), la bande porte l'entrée de règle. */
+ *  porte le jet ET la charge utile propre au héros (`row.meta`), la bande porte l'entrée de règle. `dejaDites` : la
+ *  rangée a déjà écrit son `applique` au journal, même canal que `CascadeApplier` (`cascade.ts`). */
 export type NightRowApplier = (
   get: Get,
   set: Set,
@@ -134,7 +136,7 @@ export type NightRowApplier = (
   row: BatchParticipant,
   hero: Combatant,
   ctx: { steps: CascadeStep[]; index: number },
-) => { applique?: Applique; insert?: readonly BuiltCascadeStep[] } | void;
+) => { applique?: Applique; dejaDites?: true; insert?: readonly BuiltCascadeStep[] } | void;
 
 /** DÉNOUEMENT de BANDE : décide de la liste FINALE d'étapes insérées, à partir de ce que les rangées
  *  ont demandé. Un `kind` qui n'en fournit pas fait passer les insertions par la fabrique (défaut).
@@ -164,7 +166,7 @@ export function bandeDeNuit(rowFn: NightRowApplier, bandFn?: NightBandApplier): 
       if (!hero || !row.result) { row.outcome = []; continue; }
       const out = rowFn(get, set, step, row, hero, ctx);
       const lines = denouerLaRangee(row, out?.applique ?? []);
-      for (const l of lines) get().ecrireAuJournal(l.entree);
+      if (!out?.dejaDites) for (const l of lines) get().ecrireAuJournal(l.entree);
       if (out?.insert?.length) insert.push(...out.insert);
     }
     set(touchActors(get()));
@@ -244,7 +246,7 @@ export function nextExposureWave(band: CascadeStep): BuiltCascadeStep[] {
 /**
  * FABRIQUE UNIQUE du Test d'Exposition, toutes routes : la première vague de la bande `route` des `heros`, au volet
  * et à la Difficulté donnés, `vagues` vagues que `nextExposureWave` déroule ; la `temperature` qui l'impose, quand une
- * température l'impose, passe au `meta` de la bande pour la suite d'un échec (`jouerLaSuiteDExposition`). Un héros sous protection magique ne
+ * température l'impose, passe au `meta` de la bande pour la suite d'un échec (`appliquerLEchecDExposition`). Un héros sous protection magique ne
  * jette pas : sa ligne de journal sort dans `applique`. La bande est re-mintée avec son `meta` de vague (#1262).
  * LDB 18 l.326-334 ; LDB 65 l.44 ; MDG 13 l.185
  */
@@ -252,7 +254,7 @@ export function exposureWaveBand(
   heros: readonly Combatant[],
   { route, volet, difficulte, vagues, stake, pont, temperature }: {
     route: (typeof EXPOSURE_BAND_KINDS)[number]; volet: ExposureKind; difficulte: Difficulty; vagues: number; stake: StakeRef; pont?: string;
-    temperature?: string;
+    temperature?: Id<'temperature'>;
   },
   cat: Catalogue,
 ): { bande: BuiltCascadeStep[]; applique: Applique } {

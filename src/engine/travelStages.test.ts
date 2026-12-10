@@ -220,7 +220,7 @@ describe('stageCount : les modificateurs du profil de voyage (EDOC 8 l.25 ; Lust
 describe('les Conditions du groupe en route (EDOC 8 l.25 ; contrat de `ConditionCtx.enRoute`)', () => {
   const lent: Condition = { kind: 'mouvementDuGroupe', op: '<=', value: 3 };
   const selle: Condition = { kind: 'groupeEnSelle' };
-  const sous = (c: Condition, enRoute?: GroupeEnRoute) => evalCondition(c, { flags: {}, gameTime: 0, ...(enRoute ? { enRoute } : {}) }, catA);
+  const sous = (c: Condition, groupe?: GroupeEnRoute) => evalCondition(c, { flags: {}, gameTime: 0, ...(groupe ? { enRoute: { groupe } } : {}) }, catA);
   it('vraies sur le groupe qui les remplit, fausses sur un autre', () => {
     expect([sous(lent, aPied(3)), sous(lent, aPied(4)), sous(selle, enSelle(4)), sous(selle, aPied(4))]).toEqual([true, false, true, false]);
   });

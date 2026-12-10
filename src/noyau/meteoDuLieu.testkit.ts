@@ -4,12 +4,23 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Weather } from '../engine/travelStages';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 
-/** La suite d'un échec d'Exposition des températures de fixture : le rhume contracté en saison froide, sinon prolongé
- *  chez qui l'a déjà. EDOC 08 l.92, l.122 */
+/** La maladie de fixture que contracte un échec d'Exposition des températures de fixture : incubation et prolongation
+ *  à la ré-exposition de 1d10, que nulle donnée livrée ne porte. EDOC 08 l.92, l.122 */
+export const MALADIE_DE_TEST = {
+  id: idDeFixture('maladie', 'rhume-de-test'), type: 'maladies', label: 'Rhume de test', source: { book: 'livre-meteo-de-test', page: 1 },
+  contractDifficulty: 'intermediaire',
+  incubation: { dice: { n: 1, sides: 10 }, unit: 'hours' },
+  duration: { dice: { n: 1, sides: 10 }, unit: 'days' },
+  symptoms: [],
+  reExposition: { prolonge: { dice: { n: 1, sides: 10 }, unit: 'days' } },
+} as const satisfies NonNullable<LivreDeTest['maladies.json']>[number];
+
+/** La suite d'un échec d'Exposition des températures de fixture : la maladie de fixture contractée au cours d'une Étape
+ *  en saison froide, sinon prolongée chez qui la porte déjà. EDOC 08 l.92, l.122 */
 type SuiteDeTest = NonNullable<NonNullable<LivreDeTest['weather.json']>['temperatures'][number]['consequence']>;
-const rhumeDeTest = (champs: { incubation: 'raw' } | { contraction: false }): SuiteDeTest =>
-  ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'contractDisease', disease: { id: 'rhume-commun' }, ...champs }] } });
-const SUITE_DE_TEST: SuiteDeTest = { kind: 'si', condition: { kind: 'saisonFroide' }, alors: rhumeDeTest({ incubation: 'raw' }), sinon: rhumeDeTest({ contraction: false }) };
+const maladieDeTest = (champs: { incubation: 'raw' } | { contraction: false }): SuiteDeTest =>
+  ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'contractDisease', disease: { id: MALADIE_DE_TEST.id }, ...champs }] } });
+const SUITE_DE_TEST: SuiteDeTest = { kind: 'si', condition: { kind: 'etapeEnSaisonFroide' }, alors: maladieDeTest({ incubation: 'raw' }), sinon: maladieDeTest({ contraction: false }) };
 
 /** Les températures froides des temps d'une suite (`weather.json › temperatures`), sévérité « difficile » (4 h) et
  *  « extrême » (2 h), à des libellés de fixture, sous l'option « Attraper froid ». LDB 18 l.328 ; EDOC 08 l.90 */
@@ -29,11 +40,16 @@ export const TEMPS_DE_TEST = [
   { id: 'blizzard', label: 'Blizzard de test', rangedUseless: true, attaque: { id: 'climat-extreme' }, temperature: GRAND_FROID },
 ] as const satisfies NonNullable<LivreDeTest['weather.json']>['conditions'];
 
-/** `cat` (le catalogue du processus par défaut) sous les temps de fixture `TEMPS_DE_TEST` et leurs températures. */
+/** `cat` (le catalogue du processus par défaut) sous les temps de fixture `TEMPS_DE_TEST`, leurs températures et la maladie
+ *  de leur suite. */
 export function catalogueSousLesTempsDeTest(cat: Catalogue = catalogueDuProcessus()): Catalogue {
   const livre = livreDe(cat);
   const meteo = livre['weather.json']!;
-  return catalogueDeTest({ ...livre, 'weather.json': { ...meteo, conditions: TEMPS_DE_TEST, temperatures: [...meteo.temperatures, ...TEMPERATURES_DE_TEST] } });
+  return catalogueDeTest({
+    ...livre,
+    'maladies.json': [...(livre['maladies.json'] ?? []), MALADIE_DE_TEST],
+    'weather.json': { ...meteo, conditions: TEMPS_DE_TEST, temperatures: [...meteo.temperatures, ...TEMPERATURES_DE_TEST] },
+  });
 }
 
 /** Le plan d'un voyage terrestre dont le jour EN COURS se passe sous le temps `w` (`TravelPlan.recap`). */

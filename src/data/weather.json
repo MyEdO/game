@@ -420,7 +420,7 @@
       "consequence": {
         "kind": "si",
         "condition": {
-          "kind": "saisonFroide"
+          "kind": "etapeEnSaisonFroide"
         },
         "alors": {
           "kind": "effet",
@@ -473,7 +473,7 @@
       "consequence": {
         "kind": "si",
         "condition": {
-          "kind": "saisonFroide"
+          "kind": "etapeEnSaisonFroide"
         },
         "alors": {
           "kind": "effet",

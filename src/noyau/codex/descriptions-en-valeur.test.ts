@@ -97,7 +97,7 @@ describe('descriptions du Codex sous le catalogue reçu', () => {
     const a = lecture('Averse fine', 'Chute du balcon', 7);
     const b = lecture('Pluie battante', 'Chute du mât', 19);
     expect(seaWeatherLabel({ precipitations: '' }, vide)).toBe('');
-    expect(() => seaWeatherLabel({ precipitations: '', temperature: 'froid', vent: 'brise' }, vide))
+    expect(() => seaWeatherLabel({ precipitations: '', temperature: idDeFixtureSousCatalogue('temperature', 'froid', undefined, vide), vent: 'brise' }, vide))
       .toThrow('[document sea-weather.json] « froid »');
     expect(() => seaWeatherLabel({ vent: 'brise' }, a.cat)).toThrow('sea-weather.json : « brise » absent de vents');
     expect(humanizeOp(chute, vide)).toContain(table);

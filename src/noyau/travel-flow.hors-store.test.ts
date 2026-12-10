@@ -9,7 +9,7 @@
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { TEMPERATURES_DE_TEST, TEMPS_DE_TEST } from './meteoDuLieu.testkit';
+import { MALADIE_DE_TEST, TEMPERATURES_DE_TEST, TEMPS_DE_TEST } from './meteoDuLieu.testkit';
 import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { texteDeLEnjeu } from '../data/schemas/catalogue/enjeux';
 import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
@@ -1647,6 +1647,7 @@ describe('Rencontre « Temps libre » : une Activité de voyage supplémentaire 
     return catalogueDeTest({
       ...bibliothequeDe(fond), regles: fond.composition.regles,
       'books.json': [...fond['books.json'], { id: source.book, type: 'books', label: 'Le livre du temps libre', abbr: 'TEST', language: 'VF', folder: null }],
+      'maladies.json': [...fond['maladies.json'], MALADIE_DE_TEST],
       'weather.json': {
         ...fond['weather.json'],
         seasons: saisonsDuCalendrierDeFixture([
@@ -2312,6 +2313,7 @@ describe('Rencontre « Monture en fuite » : chaque volontaire part chercher la 
       'creatures.json': [...fond['creatures.json'], ...LIVRE_DE_LA_BETE['creatures.json']!],
       'montures.json': [...fond['montures.json'], ...LIVRE_DE_LA_BETE['montures.json']!],
       'planDeBestiaire.json': [...fond['planDeBestiaire.json'], ...LIVRE_DE_LA_BETE['planDeBestiaire.json']!],
+      'maladies.json': [...fond['maladies.json'], MALADIE_DE_TEST],
       'weather.json': {
         ...fond['weather.json'],
         seasons: saisonsDuCalendrierDeFixture([{ min: 1, max: null, weather: { id: meteo } }], { n: 1, sides: 100 }),
@@ -2442,14 +2444,14 @@ describe('Rencontre « Monture en fuite » : chaque volontaire part chercher la 
     afterEach(() => resetDesFixes());
     /** Le dé du Test d'Exposition tombe à 100 ; tout autre dé suit le jet. */
     const rateLExposition: PoseDe = (etape) => (etape.kind === 'etapeExposition' ? 100 : undefined);
-    for (const [option, rhume] of [[true, ['rhume-commun']], [false, []]] as const) it(`option ${option ? 'allumée' : 'éteinte'} : ${rhume.length ? 'le rhume' : 'aucun rhume'}, l’issue d’Exposition s’applique`, () => {
+    for (const [option, maladie] of [[true, [MALADIE_DE_TEST.id]], [false, []]] as const) it(`option ${option ? 'allumée' : 'éteinte'} : ${maladie.length ? 'la maladie' : 'aucune maladie'}, l’issue d’Exposition s’applique`, () => {
       reglerLaPartie('voyage-attraper-froid', option);
       jouerLeJour('pluie', [anna({ items: [ration('ra'), cape('ca'), tente('ta')] }), bert({ items: [ration('rb'), cape('cb')] })], [bete('m1', 'a')], ['a'], { cadence: 'jourParJour' }, rateLExposition);
       const a = garanti(get().party.find((h) => h.id === 'a'), 'a', 'chercheuse');
       expect(expositions(), 'prémisse : le seul Test est celui de la chercheuse').toEqual([['a', 'complexe']]);
-      expect(entreeDe('weather', currentSeason(get().gameTime, get().catalogue), get().catalogue)?.froide, 'prémisse : saison froide').toBe(true);
+      expect(entreeDe('weather', garanti(get().travelPlan?.stage, 'a', 'Étape en cours').season, get().catalogue)?.froide, 'prémisse : Étape en saison froide').toBe(true);
       expect((a.activeEffects ?? []).some((e) => e.effectId === 'exposition-froid'), 'l’issue d’Exposition').toBe(true);
-      expect((a.diseases ?? []).map((d) => d.id)).toEqual(rhume);
+      expect((a.diseases ?? []).map((d) => d.id)).toEqual(maladie);
     });
   });
 

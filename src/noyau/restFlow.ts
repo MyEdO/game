@@ -56,8 +56,6 @@ import type { DeferredUpkeepTest } from './upkeep';
 import {
   exposureTestCount,
   fixerLEcheanceDExposition,
-  applyExposureFailure,
-  exposureFailureRank,
   heaviestPossession,
   dropHeaviestPossession,
   type ExposureKind,
@@ -78,11 +76,11 @@ import { WORLD_STEP_OWNER } from './pendings';
 import { type BuiltCascadeStep } from './stepBrand';
 import type { CascadeStep, CascadeStepMeta, Cloture } from './pendings';
 import { isRation, feedFromMeal, applyFaimTest, applySoifTest, donnerLesRations, jourSansSoins } from '../engine/provisions';
-import { forageYield, temperatureDef } from '../engine/travelStages';
+import { forageYield } from '../engine/travelStages';
 import { toBrass, fromBrass, priceToMoney, toMoney, type Money } from '../engine/money';
 import { payFromGroup, totalDesBourses } from './bourseFlow';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, ouvertParSaRegle, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { libelleOuAbsence, refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
@@ -90,8 +88,9 @@ import { aubeApresNuits, MINUTES_PER_DAY, dayIndex } from '../engine/clock';
 import { runDailyUpkeep, testDeLaBeteNegligee } from './upkeep';
 import { etapesDuTrainDeVie, offrirLeTrainDeVie } from './trainDeVie';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
-import { comptePorteursDeSuite, confierLaSuite, jouerFlowEntier, jouerLesClotures, MAIN_RENDUE, runFlow } from './combatEffects';
+import { comptePorteursDeSuite, confierLaSuite, jouerLesClotures, MAIN_RENDUE } from './combatEffects';
 import { checkPartyWiped } from './partyWipe';
+import { appliquerLEchecDExposition } from './echecDExposition';
 import { continueTravelAfterNight } from './travelFlow';
 import { expositionDeLaNuit } from './combatFlow';
 import { bus, EVT } from './bus';
@@ -358,8 +357,8 @@ function groupesDeLaNuit(get: Get, set: Set, p: PendingRest): PorteurABord[][] {
 
 // ── CASCADE de NUIT (régime SÉQUENTIEL influençable, cf. cascade.ts) : chaque jet subi devient une
 //    ÉTAPE (Lancer → Chance/Résilience → Valider, qui VERROUILLE le jet avant le suivant). La
-//    CONSÉQUENCE par `kind` réutilise les primitives PURES (applyRecoveryDay, applyExposureFailure…)
-//    — zéro duplication de formule vs la nuit eager (sleepParty/restRecovery). Une défaillance
+//    CONSÉQUENCE par `kind` réutilise les primitives PURES (applyRecoveryDay…) et l'échec d'Exposition unique
+//    (`appliquerLEchecDExposition`) — zéro duplication de formule vs la nuit eager (sleepParty/restRecovery). Une défaillance
 //    impacte la suite (escalade Exposition, abri → nombre de jets) → c'est pourquoi c'est séquentiel.
 
 /** Symptôme JOUÉ par un Test d'entretien différé, quand le producteur en nomme un — l'ENTRÉE que la
@@ -382,15 +381,6 @@ function buildExposureBand(
   }, catalogue);
 }
 
-/** La suite d'un échec d'Exposition de `hero` à la température `temperature` (`consequence`), jouée sous lui quand sa
- *  porte (`gatedByRule`) est ouverte. EDOC 08 l.92, l.122 */
-export function jouerLaSuiteDExposition(get: Get, set: Set, hero: Combatant, temperature: CascadeStepMeta[string]): void {
-  if (typeof temperature !== 'string') return;
-  const { catalogue } = get();
-  const def = temperatureDef(temperature, catalogue);
-  if (def.consequence && ouvertParSaRegle(def, catalogue)) jouerFlowEntier(runFlow(get, set, def.consequence, dataLabel(def.label), undefined, { heroId: hero.id }));
-}
-
 /** L'applier commun des routes d'Exposition (`EXPOSURE_BAND_KINDS`). LDB 18 l.330-334 ; MDG 14 l.277 */
 const appliquerLExposition = bandeDeNuit((get, set, band, row, hero) => {
   const kind = band.meta?.kind as ExposureKind;
@@ -408,6 +398,7 @@ const appliquerLExposition = bandeDeNuit((get, set, band, row, hero) => {
     label: t('step.possessionLourde'),
     options: [{ key: 'jeter', label: t('opt.jeter', { quoi: heavy.label }) }, { key: 'garder', label: t('opt.garderPaquetage') }],
     defaultChoice: 'garder', // consommé par `runCascadeImmediate` (repos multi-jours)
+    ...(band.meta?.temperature ? { meta: { temperature: band.meta.temperature } } : {}),
   }) : undefined;
   if (heavy && drop) {
     return {
@@ -415,9 +406,7 @@ const appliquerLExposition = bandeDeNuit((get, set, band, row, hero) => {
       insert: [drop],
     };
   }
-  const { log } = applyExposureFailure(hero, exposureFailureRank(hero, kind), battleRng(), kind, get().gameTime, get().catalogue);
-  jouerLaSuiteDExposition(get, set, hero, band.meta?.temperature);
-  return { applique: log };
+  return appliquerLEchecDExposition(get, set, hero, kind, band.meta?.temperature);
 }, (_get, _set, band, _ctx, drops) => {
   // La vague suivante se construit après les délestages : le dernier la déclenche (`meta.nextWaveOf`).
   if (!drops.length) return nextExposureWave(band);
@@ -1143,7 +1132,7 @@ export const TABLES = {
         insert: bande.length ? nightBands(bande, bandeEnCours ? get : undefined) : [],
       };
     },
-    'exposition-delestage': (get, _set, step, hero, ctx) => {
+    'exposition-delestage': (get, set, step, hero, ctx) => {
       if (!hero || step.chosen == null) return;
       const band = ctx.steps.find((s) => s.id === step.meta?.nextWaveOf);
       const insert = band ? nextExposureWave(band) : [];
@@ -1152,8 +1141,7 @@ export const TABLES = {
         // LDB 18 l.332
         return { applique: [ligneDeTexte(t('rf.dropped', { name: nomDe(hero), what: name ?? t('rf.fragHeaviest') }))], insert };
       }
-      const { log } = applyExposureFailure(hero, exposureFailureRank(hero, 'chaleur'), battleRng(), 'chaleur', get().gameTime, get().catalogue);
-      return { applique: log, insert };
+      return { ...appliquerLEchecDExposition(get, set, hero, 'chaleur', step.meta?.temperature), insert };
     },
     // LDB 09 l.554 ; MyEdO/game#6112
     campement: bandeDeNuit((get, _set, band, row, hero) => {
