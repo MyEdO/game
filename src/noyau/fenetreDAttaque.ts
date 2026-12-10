@@ -10,7 +10,7 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
-import { FLOWS, refusDAnnulerLAttaque } from './rollFlowSpecs';
+import { FLOWS, parryWeaponOf, refusDAnnulerLAttaque } from './rollFlowSpecs';
 import { composeRollLabel, type RollLabelRef } from './rollSeam';
 import { oppositionDuCoup, type OppositionEnVue } from './jetsEnVue';
 import { sceneMetresPerTile } from '../geometry/grid';
@@ -217,7 +217,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
       true, sceneMetresPerTile(s.scene), bouclierDuBinomeEnJeu(s, cible, cat), cat)
     : undefined;
   // Les lignes de contexte de la défense, avant le jet seulement : après lui, la ligne résolue les porte.
-  const lignesDeDefense = res ? undefined : defenseEnv(s, cible, attaquant);
+  const lignesDeDefense = res ? undefined : defenseEnv(s, cible, attaquant, parryWeaponOf(cible, { parryWeaponUid: tir ? defenseAuTir?.parryWeapon?.uid : undefined }));
   // CRB 021 l.262
   const feinte = !res && heros ? feinteDuCoupEnAttente(s) : undefined;
   const annonce = res

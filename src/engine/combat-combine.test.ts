@@ -9,6 +9,8 @@ import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testki
 import type { Composition } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
+import { defenseEnv } from '../noyau/combatFlow';
+import type { Scene } from '../noyau/monde/scene';
 
 const livre = livreDe(catalogueDuBanc());
 const sousRegles = (regles: Composition['regles']) => catalogueDeTest({ ...livre, regles: { ...livre.regles, ...regles } });
@@ -198,12 +200,14 @@ describe('defenseModifiers — Avantage hors plafond, circonstances plafonnées 
   });
 
   it('la CIRCONSTANCE se plafonne (LDB 14 l.95), les modificateurs du jeteur s’ajoutent à côté', () => {
-    // Esquive en neige (−30, entrée de table l.82) + 2 pions Aveuglé (−20, État → jet) + Maniement de
-    // deux armes (−10, Talent → jet) + Avantage +30 (jet). La combinaison ne borne QUE la neige :
-    // −30 (circonstances) + (30 − 20 − 10) = −30.
-    const d = { advantage: elanFixe(3), conditions: [{ id: 'aveugle', value: 2 }], weapons: [], defensiveStance: false, dualStrikeDefensePenalty: -10 } as unknown as Combatant;
-    const neige = ligneDeValeur('neige-eau-terrain-difficile', 'neige-eau-terrain-difficile', undefined, cat)!;
-    const mods = defenseModifiers(d, 'esquive', { parade: [], esquive: [neige] }, undefined, cat).mods;
+    // Esquive sur la neige (−30, entrée de table l.82, produite par `defenseEnv` sous les pieds du défenseur) + 2 pions
+    // Aveuglé (−20, État → jet) + Maniement de deux armes (−10, Talent → jet) + Avantage +30 (jet). La combinaison ne borne
+    // QUE la neige : −30 (circonstances) + (30 − 20 − 10) = −30.
+    const d = { pos: { x: 1, y: 1 }, advantage: elanFixe(3), conditions: [{ id: 'aveugle', value: 2 }], weapons: [], defensiveStance: false, dualStrikeDefensePenalty: -10 } as unknown as Combatant;
+    const champDeNeige = { id: 's', name: 's', dimensions: { w: 3, h: 3 }, layers: [{ z: 0, tiles: new Array(9).fill('neige') }], entities: [] } as unknown as Scene;
+    const env = defenseEnv({ scene: champDeNeige, catalogue: cat } as unknown as Parameters<typeof defenseEnv>[0], d, undefined, undefined);
+    const [neige] = env.esquive;
+    const mods = defenseModifiers(d, 'esquive', env, undefined, cat).mods;
     expect(mods.filter((m) => m.value < 0).map((m) => [m.ref, m.value, m.famille]))
       .toEqual([[{ category: 'etats', id: 'aveugle' }, -20, 'jet'], [neige.ref, -30, 'circonstance'], [RULE_REF['combat-deux-armes'], -10, 'jet']]);
     expect(combineMods(mods, cat)).toBe(-30);
@@ -235,7 +239,7 @@ describe('attackModifiers — Parasité et Allonge pèsent sur la CIBLE (#1218)'
     const attaquant = fighter({ id: 'a', weapons: [arme] });
     const cible = fighter({ id: 't', traits: [{ id: 'parasite' }], weapons: [melee('Longue')] });
     // Neige épaisse −30 (`LDB 14 l.82`) : les circonstances sont DÉJÀ au plafond avant les deux −10.
-    const env: ModLine[] = [ligneDeValeur('neige-eau-terrain-difficile', 'neige-eau-terrain-difficile', undefined, cat)!];
+    const env: ModLine[] = [ligneDeValeur('neige-eau-terrain-difficile', 'profond', undefined, cat)!];
     const mods = attackModifiers(attaquant, cible, arme, { kind: 'melee', env }, cat).mods;
 
     expect(mods.filter((m) => m.value < 0).map((m) => [m.ref, m.value, m.famille]))

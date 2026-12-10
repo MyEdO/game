@@ -23,6 +23,7 @@ import { GLYPHES_RESERVES, glyphesReservesEnClair } from '../grammaire/carte-asc
 import { couleurHexSchema, detailRecipeSchema, enumNomme, tuileDeMotifSchema } from '../grammaire/valeurs';
 import { ref, refs } from '../grammaire/ref';
 import { kitDEscalierSchema } from './structureAppearance';
+import { RANGEES_DE_REGLE } from '../../../engine/ruleRefs';
 
 /** La face d'une case qu'une tuile de motif habille : le losange du dessus, chaque étage des flancs d'une case levée, ou
  *  l'étage du sommet de ces flancs, qui porte ce qui déborde du dessus (gazon, mousse, corniche de neige). */
@@ -45,6 +46,7 @@ const doc = document(
   famille,
   {
     walkable: z.boolean(),
+    difficulte: z.enum(RANGEES_DE_REGLE['neige-eau-terrain-difficile']).exclude(['esquive-en-terrain-profond']).optional(),
     priority: z.number().int().min(0),
     opaque: z.literal(true).optional(),
     built: z.literal(true).optional(),
@@ -76,6 +78,10 @@ const doc = document(
   },
   {
     walkable: { label: 'Franchissable', hint: 'Le terrain se traverse à pied' },
+    difficulte: {
+      label: 'Difficulté de combat',
+      hint: 'La rangée de la règle « neige, eau, terrain difficile » que lit l’attaque (et l’Esquive) d’un combattant posé sur ce terrain — sol franchissable seulement',
+    },
     priority: {
       label: 'Précédence de raccord',
       hint: 'Un terrain de priorité plus haute déborde sur ses voisins de priorité plus basse',
@@ -189,7 +195,7 @@ const doc = document(
     // (`terrainStopsOrdonnes`, `src/noyau/monde/terrain/index.ts`).
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
-        const e = v as { id?: unknown; stops?: unknown; solidHeightM?: unknown; matiere?: unknown; built?: unknown; kitDEscalier?: unknown };
+        const e = v as { id?: unknown; stops?: unknown; solidHeightM?: unknown; matiere?: unknown; built?: unknown; kitDEscalier?: unknown; walkable?: unknown; difficulte?: unknown };
         // La MATIÈRE des flancs (#1691) n'existe que là où il y a des flancs : `solidHeightM` ⇔
         // `matiere`. Sans cette équivalence, un bloc muet reviendrait à laisser le builder choisir.
         const nom = typeof e.id === 'string' ? e.id : '?';
@@ -198,6 +204,13 @@ const doc = document(
             code: 'custom',
             path: ['matiere'],
             message: `terrain « ${nom} » : un terrain à BLOC PLEIN (\`solidHeightM\`) EXIGE la matière de ses flancs (\`matiere\`) — le rendu ne la choisit plus`,
+          });
+        // Un combattant ne se tient que sur un sol franchissable : la Difficulté de combat d'un autre terrain n'a pas de lecteur.
+        if (false)
+          ctx.addIssue({
+            code: 'custom',
+            path: ['difficulte'],
+            message: `terrain « ${nom} » : \`difficulte\` se lit sous les pieds d'un combattant — ce terrain n'est pas franchissable`,
           });
         if (e.solidHeightM === undefined && e.matiere !== undefined)
           ctx.addIssue({

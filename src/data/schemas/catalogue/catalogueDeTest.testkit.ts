@@ -21,6 +21,13 @@ export function catalogueDeTest(livre: LivreDeTest): Catalogue {
   return composer(documents, { regles });
 }
 
+/** `cat` augmenté des entrées de fixture `ajouts`, par document, sous sa composition (cœur compris) : une suite qui joue le
+ *  catalogue entier y déclare ses propres porteurs (terrains, Talents, Traits) au lieu de nommer des entrées éditables. */
+export function catalogueAugmente(cat: Catalogue, ajouts: { readonly [F in Exclude<keyof Catalogue, 'composition'>]?: DocumentDeTest<Catalogue[F]> }): Catalogue {
+  const bibliotheque = bibliothequeDe(cat) as Readonly<Record<string, readonly unknown[]>>;
+  return composer({ ...bibliotheque, ...Object.fromEntries(Object.entries(ajouts).map(([f, entrees]) => [f, [...bibliotheque[f], ...(entrees as readonly unknown[])]])) }, cat.composition);
+}
+
 /** Le livre d'où `cat` a été composé : ses documents bruts (`bibliothequeDe`) et ses règles, à étendre en un autre livre. */
 export const livreDe = (cat: Catalogue): LivreDeTest => ({ ...bibliothequeDe(cat), regles: cat.composition.regles });
 
@@ -49,6 +56,8 @@ export const REGLES_DES_FLUX: NonNullable<LivreDeTest['reglesOptionnelles.json']
     group: 'Combat', kind: 'param', default: 0.18, min: 0, max: 1 },
   { type: 'reglesOptionnelles', id: 'eclairage-seuil-pleine-lumiere', label: 'Seuil de pleine lumière', ref: 'CRB 036 l.160',
     group: 'Combat', kind: 'param', default: 0.5, min: 0, max: 1 },
+  { type: 'reglesOptionnelles', id: 'espace-clos-seuil', label: 'Seuil de l’espace clos', ref: 'LDB 14 l.74',
+    group: 'Combat', kind: 'param', default: 6, min: 1, max: 8 },
 ];
 
 /** Portée qu'aucun objet n'ouvre (`ouvrirPortees`) : sa feuille admet un id absent du registre sans le juger. */

@@ -526,7 +526,7 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
     const destrier = combatant({ id: 'D', kind: 'ennemi', bodyShape: 'quadrupede', pos: { x: 1, y: 0 } });
     mountUp(b, destrier);
     const monte = mkGet([a, b, destrier]);
-    const lignes = defenseEnv(monte(), b, a);
+    const lignes = defenseEnv(monte(), b, a, b.weapons[0]);
     expect(lignes.esquive.map((m) => m.ref), 'la fixture doit VRAIMENT porter la pénalité de monte').toEqual([refDeRegle('combat-monte')]);
 
     const pending = previewDefense(b, { vsWeapon: a.weapons[0], defenseEnv: lignes });
@@ -559,7 +559,7 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
     const destrier = combatant({ id: 'D', kind: 'ennemi', bodyShape: 'quadrupede', pos: { x: 1, y: 0 } });
     mountUp(b, destrier);
     const monte = mkGet([archer, b, destrier]);
-    const lignes = defenseEnv(monte(), b, archer);
+    const lignes = defenseEnv(monte(), b, archer, b.weapons[0]);
     expect(lignes.esquive.map((m) => m.ref), 'la fixture doit VRAIMENT porter la pénalité de monte').toEqual([refDeRegle('combat-monte')]);
 
     const rd = bestRangedDefense(findTrappingById, archer, b, archer.weapons[0], 1, true, 2);

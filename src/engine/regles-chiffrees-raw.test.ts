@@ -69,7 +69,14 @@ const LIVRE: Required<TableDuCoeur> = {
     'combat-rapproche-dans-le-noir': { mod: -20, ref: 'LDB 14 l.79' },
   },
   'climat-extreme': { 'climat-extreme': { mod: -20, ref: 'LDB 14 l.76' } },
-  'neige-eau-terrain-difficile': { 'neige-eau-terrain-difficile': { mod: -30, ref: 'LDB 14 l.82' } },
+  'neige-eau-terrain-difficile': {
+    profond: { mod: -30, ref: 'LDB 14 l.82' },
+    'esquive-en-terrain-profond': { mod: -30, ref: 'LDB 14 l.82' },
+  },
+  'espace-clos': {
+    'allonge-superieure': { mod: -20, ref: 'LDB 14 l.74' },
+    'parade-allonge-superieure': { mod: -20, ref: 'LDB 14 l.74' },
+  },
   empoignade: {
     'avantage-le-plus-faible': { mod: 20, ref: 'LDB 14 l.169' },
     'avantage-le-plus-fort': { mod: 10, ref: 'LDB 14 l.169' },
@@ -122,6 +129,14 @@ const CRB: TableDuCoeur = {
   'tirer-dans-le-tas': { groupe: { mod: 0, echelle: 'source', sens: 'avantage', seuil: 6, ref: 'CRB 036 l.199' } },
   desengagement: { 'en-surnombre': { mod: 0, echelle: 'source', sens: 'desavantage', ref: 'CRB 035 l.49' } },
   'climat-extreme': { 'climat-extreme': { mod: -3, echelle: 'dr', ref: 'CRB 036 l.160' } },
+  'neige-eau-terrain-difficile': {
+    profond: { mod: -1, echelle: 'dr', ref: 'CRB 036 l.167' },
+    boue: { mod: -1, echelle: 'dr', ref: 'CRB 036 l.167' },
+  },
+  'espace-clos': {
+    'allonge-moyenne': { mod: -1, echelle: 'dr', ref: 'CRB 036 l.168' },
+    'allonge-superieure': { mod: -2, echelle: 'dr', ref: 'CRB 036 l.168' },
+  },
   'taille-cible-au-tir': {
     'plus-grand': { mod: 1, echelle: 'dr', ref: 'CRB 036 l.157' },
     monstrueux: { mod: 2, echelle: 'dr', ref: 'CRB 036 l.157' },
