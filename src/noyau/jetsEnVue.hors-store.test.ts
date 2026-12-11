@@ -5,7 +5,6 @@
  * pour une table) ; un Test opposé rend sa ligne gagnante et son DR net. Le duel est celui de
  * `combatDeTest.testkit.ts` ; les deux témoins du dôme passent par la surface de la partie.
  */
-import { nomDe } from '../engine/nom';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { creerPartie, etatInitialDuJeu, jetsEnVue, type EntreesDeLaPartie, type EtatDeJeu, type Jeu, type JetEnVue, type LigneDeJet } from './index';
 import { auContact, heroDuDuel } from './combatDeTest.testkit';
@@ -69,11 +68,9 @@ interface Fixture { patch: Partial<Jeu> | (() => Partial<Jeu>); flux: readonly J
 /** Les modales du registre qui déclarent un flux de jet (`ModalDef.flux`) : leur état, le dé tombé. */
 const FENETRES_A_JET: Partial<Record<ModalKey, Fixture>> = {
   battement: { patch: { pendingBattement: { attackerId: H.id, foeId: E.id, result: tr(34, 45) } }, flux: ['battement'] },
-  distraire: { patch: { pendingDistraire: { moverId: H.id, foeId: E.id, test: { id: 'athletisme' }, contre: { id: 'calme' }, atk: tr(20, 50), defRoll: tr(70, 40), result: 'reussite' } }, flux: ['distraire'], oppose: true },
   manoeuvre: { patch: { pendingManeuver: { attackerId: H.id, kind: 'vomi', attaque: 'vomi', avantageSpent: 0, result: tr(30, 40) } }, flux: ['manoeuvre'] },
   auContact: { patch: { pendingAuContact: { moverId: H.id, foeId: E.id, phase: 'choix', atk: tr(20, 50), def: tr(70, 40), result: 'echec' } }, flux: ['auContact'], oppose: true },
   empoignade: { patch: { pendingGrapple: { actorId: H.id, foeId: E.id, phase: 'options', canBreak: false, atk: tr(25, 40), def: tr(35, 50), result: 'reussite' } }, flux: ['empoignade'], oppose: true },
-  frenesie: { patch: { pendingFrenzy: { combatantId: H.id, result: jet(12, 30) } }, flux: ['frenesie'] },
   approche: { patch: { pendingApproach: { combatantId: H.id, test: TEST, sourceId: E.id, intent: { kind: 'entity', id: E.id }, result: jet(55, 30) } }, flux: ['approche'] },
   protection: { patch: { pendingWard: { attackerId: H.id, targetId: E.id, result: jet(10, 50) } }, flux: ['protection'] },
   course: { patch: { pendingRun: { combatantId: H.id, test: TEST, result: { success: true, roll: 22, dr: 2, target: 44 } } }, flux: ['course'] },
@@ -91,16 +88,6 @@ const FENETRES_A_JET: Partial<Record<ModalKey, Fixture>> = {
   },
   soins: { patch: { pendingHeal: { healerId: H.id, healerName: fixtureText(H.label), targetId: H.id, mode: 'blessures', intBonus: 3, test: 'guerison', bandagesDe: null, skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, target: 40, roll: 33, success: verdictFixe(true), sl: drFixe(0) } }, flux: ['soins'] },
   mainEnsanglantee: { patch: { pendingHandGate: { attackerId: H.id, hand: 'main', ligne: { base: 40, mods: [], target: 60, difficulty: 'accessible' }, roll: 70, target: 60, sl: drFixe(-1), success: verdictFixe(false), pa: ATTAQUE, title: 'Main', icon: 'melee/au-contact' } }, flux: ['mainEnsanglantee'] },
-  recuperation: {
-    patch: {
-      pendingStateRecovery: {
-        actorId: H.id, state: 'empetre', skillLabel: 'Force', teste: { characteristic: 'force' }, skillValue: 40, skillBase: 40, difficulty: 'intermediaire',
-        opposition: { jet: { porteur: E.id, teste: { characteristic: 'force' } }, value: 35, base: 35, label: nomDe(E), difficulty: 'intermediaire' }, roll: tr(20, 40), opponentRoll: tr(50, 35), netSL: 3, success: true,
-      },
-    },
-    flux: ['recuperation'],
-    oppose: true,
-  },
   activite: {
     patch: {
       pendingActivity: {

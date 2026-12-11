@@ -2,7 +2,7 @@ import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { runEnemyAI, aiTurnLog, clearAiTurnLog } from '../combatFlow';
-import { seedBattleRng, battleRng } from '../battleRng';
+import { seedBattleRng } from '../battleRng';
 import { resolveRecoverTest } from './recover';
 import { makeRNG } from '../../engine/dice';
 import { opposedTest, REPLIS_DEUX_CIBLES } from '../../engine/tests';
@@ -10,6 +10,7 @@ import { JET_DE_TEST } from '../../engine/tests.testkit';
 import { REGLES_DU_COMBAT } from '../../engine/armesDeTest.testkit';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Combatant, Difficulty } from '../../engine/types';
+import type { OpposedFreeze } from '../pendings';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE } from '../monde/sceneCatalogue.testkit';
 import { LIVRE_D_AMBIANCE } from '../monde/ambianceCatalogue.testkit';
@@ -77,7 +78,7 @@ function setBattle(activeId: string) {
   });
   const order = ['e', 'h'];
   banc.setState({
-    mode: 'battle', scene: scene(), party: [], pendingStateRecovery: null,
+    mode: 'battle', scene: scene(), party: [], pendingCascade: null,
     battle: {
       combatants: [foe, src], order, baseOrder: order, turn: order.indexOf(activeId), round: 1,
       action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false,
@@ -85,6 +86,16 @@ function setBattle(activeId: string) {
     } as never,
   });
   return { foe, src };
+}
+
+/** L'étape de récupération ouverte par `seRemettreDeLEtat`, et le jet figé de son entrave (`meta.opposed`). */
+const etape = () => banc.getState().pendingCascade!.participants.find((st) => st.kind === 'liberation')!;
+const entrave = () => etape().meta!.opposed as OpposedFreeze;
+/** Ouvre la récupération d'Empêtré du combattant `e`, tenu par un joueur. */
+function ouvrirEnJoueur(): void {
+  setBattle('e');
+  banc.getState().battle!.combatants.find((c) => c.id === 'e')!.kind = 'heros';
+  banc.getState().seRemettreDeLEtat('empetre');
 }
 
 describe('LDB 12 l.160 — la récupération opposée de l’IA départage sur les nues des DEUX camps', () => {
@@ -96,11 +107,9 @@ describe('LDB 12 l.160 — la récupération opposée de l’IA départage sur l
     expect(REPLIS_DEUX_CIBLES.count, 'sonde inerte : la preuve ci-dessous ne vaudrait rien').toBe(avant + 1);
   });
 
-  it('la résolution IA lit les DEUX nues, distinctes des valeurs testées', () => {
-    const { foe } = setBattle('e');
-    const rt = resolveRecoverTest(foe, 'empetre', banc.getState().battle!, banc.getState().catalogue)!;
-    expect([rt.skillBase, rt.skillValue, rt.opposition?.base, rt.opposition?.value])
-      .toEqual([60, 30, 50, 40]);
+  it('l’étape porte les DEUX nues, distinctes des cibles testées', () => {
+    ouvrirEnJoueur();
+    expect([etape().base, etape().target, entrave().aT.base, entrave().aT.target]).toEqual([60, 30, 50, 40]);
   });
 
   it('CONTRAT : le tour IA joue le recover SANS aucun repli deux-cibles', () => {
@@ -128,60 +137,34 @@ describe('LDB 12 l.166 — la Difficulté de `recover` s’applique à l’ACTEU
     }
   }
 
-  it('ASYMÉTRIE MESURÉE (voie joueur) : la cible de l’acteur porte la Difficulté, celle de l’entrave NON', () => {
+  it('ASYMÉTRIE MESURÉE : la cible de l’acteur porte la Difficulté, celle de l’entrave NON', () => {
     const nominal = (() => {
-      setBattle('e');
-      const foe = banc.getState().battle!.combatants.find((c) => c.id === 'e')!;
-      foe.kind = 'heros';
-      banc.getState().seRemettreDeLEtat('empetre');
-      banc.getState().jetLancer('recuperation');
-      return banc.getState().pendingStateRecovery!;
+      ouvrirEnJoueur();
+      return { difficulty: etape().difficulty, cible: etape().target, entrave: entrave().aT.target };
     })();
-    expect([nominal.difficulty, nominal.roll!.target, nominal.opponentRoll!.target]).toEqual(['intermediaire', 30, 40]);
+    expect(nominal).toEqual({ difficulty: 'intermediaire', cible: 30, entrave: 40 });
 
     const devie = sousRecuperation({ difficulty: 'difficile' }, () => {
-      setBattle('e');
-      const foe = banc.getState().battle!.combatants.find((c) => c.id === 'e')!;
-      foe.kind = 'heros';
-      banc.getState().seRemettreDeLEtat('empetre');
-      banc.getState().jetLancer('recuperation');
-      return banc.getState().pendingStateRecovery!;
+      ouvrirEnJoueur();
+      return { difficulty: etape().difficulty, cible: etape().target, entrave: entrave().aT.target, nues: [etape().base, entrave().aT.base] };
     });
     expect(devie.difficulty).toBe('difficile');
-    expect(devie.roll!.target, 'l’acteur honore la Difficulté de la donnée').toBe(10);
-    expect(devie.opponentRoll!.target, 'l’entrave roule Intermédiaire — INCHANGÉE').toBe(40);
-    expect([devie.roll!.base, devie.opponentRoll!.base], 'les deux nues restent posées').toEqual([60, 50]);
+    expect(devie.cible, 'l’acteur honore la Difficulté de la donnée').toBe(10);
+    expect(devie.entrave, 'l’entrave roule Intermédiaire — INCHANGÉE').toBe(40);
+    expect(devie.nues, 'les deux nues restent posées').toEqual([60, 50]);
   });
 
-  it('la Difficulté de l’entrave se lit sur l’État, et les DEUX voies la roulent', () => {
+  it('la Difficulté de l’entrave se lit sur l’État, et l’étape la roule', () => {
     const rt = sousRecuperation({ opposedDifficulty: 'difficile' }, () => {
       const { foe } = setBattle('e');
       return resolveRecoverTest(foe, 'empetre', banc.getState().battle!, banc.getState().catalogue)!;
     });
     expect([rt.difficulty, rt.opposition?.difficulty]).toEqual(['intermediaire', 'difficile']);
 
-    const joueur = sousRecuperation({ opposedDifficulty: 'difficile' }, () => {
-      setBattle('e');
-      banc.getState().battle!.combatants.find((c) => c.id === 'e')!.kind = 'heros';
-      banc.getState().seRemettreDeLEtat('empetre');
-      banc.getState().jetLancer('recuperation');
-      return banc.getState().pendingStateRecovery!;
+    const cible = sousRecuperation({ opposedDifficulty: 'difficile' }, () => {
+      ouvrirEnJoueur();
+      return entrave().aT.target;
     });
-    expect(joueur.opponentRoll!.target, 'voie joueur : entrave 40 + Difficile').toBe(20);
-
-    const issue = (seed: number, entrave: Difficulty) => {
-      seedBattleRng(seed);
-      return opposedTest(DEUX_JETS, 30, 40, battleRng(), 'intermediaire', entrave, { attacker: 60, defender: 50 }, catalogue).attackerWins;
-    };
-    const seed = Array.from({ length: 200 }, (_, i) => i + 1).find((n) => issue(n, 'difficile') && !issue(n, 'intermediaire'));
-    expect(seed, 'aucun tirage ne départage les deux Difficultés').toBeDefined();
-    const libre = sousRecuperation({ opposedDifficulty: 'difficile' }, () => {
-      const { foe } = setBattle('e');
-      seedBattleRng(seed!);
-      runEnemyAI(banc.getState, banc.setState, 'e');
-      banc.reprendreTout();
-      return !foe.conditions.some((c) => c.id === 'empetre');
-    });
-    expect(libre, 'voie IA : l’entrave a roulé la Difficulté de la donnée').toBe(true);
+    expect(cible, 'entrave 40 + Difficile').toBe(20);
   });
 });

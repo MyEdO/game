@@ -81,9 +81,8 @@ export interface VerbesDeLaBarre {
   /** Battement (LDB 10 l.103 / AA 13 l.17) : Action, Test de Corps à corps NON opposé retirant de
    *  l'Avantage adverse. `foeId` absent = 1er éligible (picker via réglage `battement.adversaire`). */
   faireUnBattement: (foeId?: IdDeCombattant) => void;
-  /** Distraire (LDB 10 l.364 / AA 13 l.51) : MOUVEMENT, Test opposé Athlétisme vs Calme. Sur victoire,
-   *  le foe est distrait (ne gagne plus d'Avantage). `foeId` absent = 1er éligible en Ligne de vue
-   *  (picker via réglage `distraire.adversaire`). */
+  /** Distraire `foeId` (`startDistraire`) ; absent, l'adversaire se choisit parmi les éligibles (`distraireFoes`).
+   *  LDB 10 l.364 ; AA 13 l.51 ; CRB 021 l.199 */
   tenterDeDistraire: (foeId?: IdDeCombattant) => void;
   /** Entrée en Frénésie d'un héros (LDB 21 l.31) : ouvrir la modale, lancer le Test de FM, Chance/Résilience, appliquer. */
   entrerEnFrenesie: () => void;

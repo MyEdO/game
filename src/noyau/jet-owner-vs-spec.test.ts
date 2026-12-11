@@ -61,7 +61,10 @@ describe('#1015 — le porteur déclaré (`FLOW_VERBS.jetOwner`) EST l’acteur 
     // 27 → 25 (#6586, 2026-12-09) : `marchandage` et `evaluation` deviennent des étapes de groupe de la cascade (LDB 12 l.187-200).
     // 25 → 23 (#6586, 2026-12-10) : `rechargement` et `dissipation` deviennent des étapes de groupe de la cascade (LDB 12 l.187-200).
     // 23 → 22 (#6586, 2026-12-10) : `fuiteDeVapeur` devient une étape de la cascade tenue par le mécanicien (MDG 12 l.326-328).
-    expect(MONO.length).toBeGreaterThanOrEqual(22);
+    // 22 → 21 (#6639, 2026-12-11) : `frenesie` devient une étape de la cascade (LDB 21 l.31).
+    // 21 → 20 (#6639, 2026-12-11) : `recuperation` devient l’étape `liberation` de la cascade (LDB 16 l.66, l.84).
+    // 20 → 19 (#6639, 2026-12-11) : `distraire` devient une étape de la cascade (LDB 10 l.364 ; CRB 021 l.199).
+    expect(MONO.length).toBeGreaterThanOrEqual(19);
     expect(MONO.filter(([, w]) => !w.jetOwner).map(([k]) => k)).toEqual([]);
   });
 

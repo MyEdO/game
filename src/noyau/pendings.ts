@@ -43,7 +43,6 @@ import type { CastResult, CritChoice, MissileResult, FocusResult, IncantationDuP
 import type { HealMode, TestDeSoin } from '../engine/healing';
 import type { TypeAcquis } from '../engine/psychology';
 import type { CiblePsy } from '../engine/psych/ciblage';
-import type { RecoverOpposition } from './combat/recover';
 import type { RecapLine } from './recapLine';
 import type { FaitApplique } from '../engine/faits';
 import type { RollLineParts } from './ligneDeJet';
@@ -310,37 +309,6 @@ export interface PendingTest extends CibleMesuree {
    *  annulable (la branche onSuccess/onFailure doit se résoudre). */
   cancellable?: boolean;
 }
-/** « Se libérer » / « se rouler au sol » en attente (LDB 16 l.66 Empêtré / l.84 En flammes) :
- *  une Action pour retirer l'État via un Test ; succès ⇒ 1 + DR pions retirés. Empêtré = Test OPPOSÉ
- *  de Force contre la source ; En flammes = Test d'Athlétisme simple. Modale Lancer → DR → Chance. */
-export interface PendingStateRecovery {
-  actorId: string;
-  /** ÉTAT en cours de récupération — un id de `etats.json` : c'est la DONNÉE de l'État (`recover`)
-   *  qui dit s'il se récupère par une Action, jamais une union gravée ici. */
-  state: string;
-  skillLabel: string; // 'Force' | 'Athlétisme'
-  /** Ce que teste le jet de l'acteur (`RecoverResolution.teste`). */
-  teste: TestDesigne;
-  skillValue: number;
-  /** Valeur NUE de l'acteur (`LDB 09 l.17`) — grandeur du départage à DR égal (`LDB 12 l.160`). */
-  skillBase: number;
-  difficulty: Difficulty;
-  /** Empêtré opposé à son entrave ; absente : Test simple. */
-  opposition?: RecoverOpposition;
-  /** Seuil de DR d'un Test NON opposé. ZI 02 l.176 */
-  requireSl?: number;
-  /** Aggravation sur ÉCHEC. ZI 02 l.176 */
-  entangleOnFail?: boolean;
-  /** Dégâts de débattement. ZI 02 l.178 */
-  struggleDamage?: number;
-  /** Jet de l'acteur ; null tant que pas lancé (Chance possible ensuite). */
-  roll: TestResult | null;
-  /** Jet de la source, figé au 1ᵉʳ lancer (les relances Chance ne re-roulent que l'acteur). */
-  opponentRoll: TestResult | null;
-  netSL: number; // DR net (après opposition le cas échéant)
-  success: boolean;
-  rerolled?: boolean;
-}
 /** La réaction de Porte-bouclier, `AA 13 l.84`. */
 export type ReactionDeBouclier = 'degats' | 'repousser';
 /** L'issue d'un Test opposé d'Empoignade gagné, clé de `grapple.json` `win`. */
@@ -541,25 +509,6 @@ export type IssueOpposee = 'reussite' | 'echec' | 'egalite';
 export const issueDOppose = (r: IssueOpposee, auteur: 'initiateur' | 'adverse'): IssueDOppose =>
   (r === 'egalite' ? 'egalite' : (r === 'reussite') === (auteur === 'initiateur') ? 'gagne' : 'perdu');
 
-/** Distraire en attente : Mouvement, Test OPPOSÉ du Test `test` du mover contre celui que son Talent oppose au foe
- *  (`DistraireDuTalent`). Modale OPPOSÉE calquée sur `PendingDisengage`/`PendingAuContact` : le jet du foe (`defRoll`)
- *  est FIGÉ à l'ouverture ; seul celui du mover (`atk`) se (re)joue. Sur victoire, `resolveDistraire` pose l'effet
- *  distrait. Consomme le MOUVEMENT (pas l'Action). LDB 10 l.364 ; AA 13 l.51 ; CRB 021 l.199 */
-export interface PendingDistraire {
-  moverId: string; // héros qui distrait (actif)
-  foeId: string; // adversaire distrait
-  /** Le Test que le mover mène (`testsDuDistraire`), réglé `jetRegler('distraire', 'test', …)`. CRB 021 l.199 */
-  test: RefDesignee;
-  /** Le Test que le foe a jeté (`DistraireDuTalent.contre`). */
-  contre: RefDesignee;
-  atk: TestResult | null; // jet du mover (mover = « attaquant » du Test opposé) — null = pas lancé
-  defRoll: TestResult; // jet du foe, figé à l'ouverture (jamais relancé)
-  result: IssueOpposee | null; // 'reussite' = le mover l'emporte ; 'egalite' = statu quo
-  /** Relance par Chance de l'Athlétisme déjà effectuée (1 max/Test, LDB 12 l.40). */
-  rerolled?: boolean;
-  /** Réussite forcée par Résilience (LDB 17 l.68) → l'emporte simplement (issue binaire). */
-  forcee?: true;
-}
 /** Manœuvre de créature en attente (Souffle/Vomi/Langue/Regard/Étreinte — LDB 85) qu'un héros active.
  *  La modale n'influence QUE le jet de l'attaquant (`result` : son TestResult CC/CT figé) ; l'apply
  *  (`applyMan<X>`) roule les défenseurs et résout l'opposition dans le feed. `avantageSpent` = Avantage
@@ -735,13 +684,6 @@ export interface PendingFocus extends PendingBase {
 }
 // Psychologie de COMBAT (Peur/Terreur/Traits ciblés, LDB 21) : passes de DÉBUT et de FIN de Round —
 //  étapes `kind:'psychologieDeCombat'` (cf. CascadeStep.psychologieDeCombat). LDB 21 l.9, l.25
-/** Entrée en Frénésie en attente (LDB 21 l.31) : Test de FM. Lancer → Chance → Appliquer (entre si succès). */
-export interface PendingFrenzy {
-  combatantId: string;
-  /** `target`/`sl` absents sur un résultat synthétique (Résilience pré-jet) — la RollLine retombe sur la base. */
-  result: { success: Verdict; roll: number; target?: number; clamped?: number; sl?: DR } | null;
-  rerolled?: boolean;
-}
 /** CHARGE d'une étape d'AFFICHAGE de cascade (`CascadeStep.reveal`) : un jet SUBI / sur table /
  *  d'entretien dont le résultat (graine fixe) est montré au joueur après coup — il MONTRE le dé puis
  *  acquitte (pas de Chance). Le `kind` route le RENDU. */
@@ -2260,6 +2202,9 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   /** CONTEXTE du Test de l'étape (LDB 12 l.42), déclaré par son producteur (Psychologie, péril des eaux)
    *  — lu par l'inversion, qui n'offre une source qu'au Test que son passage vise. */
   contexte?: ContexteDeTest;
+  /** Le DR exigé du Test de l'étape (`FlowTest.requireSL`), lu par la suite (`auDRRequis`) ; le verdict du d100 reste
+   *  l'issue du jet. LDB 12 l.92-94 ; ZI 02 l.176 */
+  requireSL?: number;
   /** ENJEU de l'étape (#331/#1117) : ce que le jet met en jeu — une RÉFÉRENCE de donnée (`StakeRef` :
    *  clé de dataset + valeurs calculées), JAMAIS un texte. Le résolveur UNIQUE (`resolveStake`) rend
    *  le texte ET la fiche de règle au moment de l'affichage : un producteur ne peut ni écrire l'enjeu

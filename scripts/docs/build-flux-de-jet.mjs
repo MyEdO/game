@@ -44,8 +44,7 @@ function rendu() {
   const ligne = (sf, pos) => sf.getLineAndCharacterOfPosition(pos).line + 1
 
   const { text: V_SRC, sf: V_SF } = loadSource(VERBS)
-  const { text: S_SRC, sf: S_SF } = loadSource(SPECS)
-  const { text: F_SRC, sf: F_SF } = loadSource(FACTORY)
+  const { sf: S_SF } = loadSource(SPECS)
 
   // ── Le CYCLE : `VERBES_DE_JET` (d'où `RollVerb` se dérive) + son JSDoc ─────────────────────────────
 
@@ -144,32 +143,34 @@ function rendu() {
 
   // ── Fabriques et LENTILLES partagées : leur site réel ─────────────────────────────────────────────
 
-  /** Déclaration nommée d'un fichier (exportée ou non) : site + 1re phrase de JSDoc. */
-  function site(chemin, text, sf, nom) {
-    let noeud
+  /** Déclaration nommée d'un fichier (exportée ou non ; fonction, variable, interface, type, à défaut propriété d'un
+   *  objet littéral) : site + 1re phrase de JSDoc. Un nom introuvable arrête la génération : le doc ne nomme aucun fantôme. */
+  function site(chemin, nom) {
+    const { text, sf } = loadSource(ancre(chemin, `site de \`${nom}\``))
+    let decl, prop
     const visite = (n) => {
-      if ((ts.isFunctionDeclaration(n) || ts.isVariableDeclaration(n)) && n.name && ts.isIdentifier(n.name) && n.name.text === nom) noeud = n
+      if (n.name && ts.isIdentifier(n.name) && n.name.text === nom) {
+        if (ts.isFunctionDeclaration(n) || ts.isVariableDeclaration(n) || ts.isInterfaceDeclaration(n) || ts.isTypeAliasDeclaration(n)) decl ??= n
+        else if (ts.isPropertyAssignment(n)) prop ??= n
+      }
       n.forEachChild(visite)
     }
     sf.forEachChild(visite)
-    if (!noeud) return null
+    const noeud = decl ?? prop ?? abandon(`\`${nom}\` introuvable dans ${chemin} — renommé ou déplacé ?`)
     const porteur = ts.isVariableDeclaration(noeud) ? noeud.parent.parent : noeud
     const doc = jsdocBody(text.slice(porteur.getFullStart(), porteur.getStart(sf)))
     return { nom, site: `${chemin}:${ligne(sf, noeud.name.getStart(sf))}`, role: doc ? plat(firstSentence(doc)) : null }
   }
 
   const PARTAGES = [
-    ['makeRollFlow', FACTORY, F_SRC, F_SF],
-    ['testOutcome', SPECS, S_SRC, S_SF],
-    ['cleanRollOutcome', SPECS, S_SRC, S_SF],
-    ['flatRollLens', SPECS, S_SRC, S_SF],
-    ['resultRollLens', SPECS, S_SRC, S_SF],
-    ['opposedBinaryFlow', SPECS, S_SRC, S_SF],
-    ['creerVerbesDeJet', SPECS, S_SRC, S_SF],
-  ]
-    .map(([nom, chemin, text, sf]) => site(chemin, text, sf, nom))
-    .filter(Boolean)
-  if (PARTAGES.length < 5) abandon(`moins de 5 fabriques/lentilles partagées retrouvées — le socle du système de jet a changé de forme`)
+    ['makeRollFlow', FACTORY],
+    ['testOutcome', SPECS],
+    ['cleanRollOutcome', SPECS],
+    ['flatRollLens', SPECS],
+    ['resultRollLens', SPECS],
+    ['opposedBinaryFlow', SPECS],
+    ['creerVerbesDeJet', SPECS],
+  ].map(([nom, chemin]) => site(chemin, nom))
 
   // ── ATOMES obligatoires : lus DANS la garde anti-dérive, pas recopiés ─────────────────────────────
 
@@ -180,9 +181,7 @@ function rendu() {
     const noms = [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1])
     if (!noms.length) abandon(`liste d'atomes VIDE dans ${DRIFT}`)
     // Chaque atome doit exister dans le module de Tests du moteur — sinon le doc nommerait un fantôme.
-    const MOTEUR = ancre('src/engine/tests.ts', 'module des Tests')
-    const { text, sf } = loadSource(MOTEUR)
-    return noms.map((nom) => site(MOTEUR, text, sf, nom) ?? abandon(`atome \`${nom}\` introuvable dans ${MOTEUR}`))
+    return noms.map((nom) => site('src/engine/tests.ts', nom))
   })()
 
   // ── Gardes ───────────────────────────────────────────────────────────────────────────────────────
@@ -219,7 +218,7 @@ leur type, leurs verbes et leur porteur de jet, la confrontation au
 registre des modales (\`${ARBITER}\`, ${MODAL_KEYS.size} clés déclarées), les ${PARTAGES.length}
 fabriques/lentilles partagées et les ${ATOMES.length} atomes obligatoires (lus dans la garde
 anti-dérive, jamais recopiés), et les ${GARDES_MESUREES.length} gardes avec l'intitulé de leur
-\`describe(...)\`. **Angles morts** : ce doc dit COMMENT poser un flux, pas d'où partent les jets
+\`describe(...)\`. **Angles morts** : ce doc dit COMMENT poser un jet, pas d'où partent les jets
 existants (\`docs/registre-jets.md\`). Le contenu d’un résolveur métier (ce que \`jetValider(flux)\` applique) n'est
 dérivable d'aucun registre — c'est la règle du jeu ; les interdits et l'ordre des étapes sont de
 l'ÉDITORIAL fixé dans le script.
@@ -276,44 +275,41 @@ Commencer par la fenêtre et la cascade qui portent la situation. Un Test s'ouvr
   \`runFlow\` depuis son applier (patron : l'applier \`etapeOrientation\` de \`src/noyau/travelPostes.ts\`).
 - **L'acteur est déjà fixé** (le héros à son poste, le combattant qui agit) : une étape de la cascade, ci-dessous.
 
-Pour ajouter une étape de Test ou sa conséquence :
+Pour ajouter une étape de Test, un choix ou une conséquence :
 
-1. Monter la ligne avec \`rollLine\` (\`src/noyau/ligneDeJet.ts\`) ou \`rollStep\`, qui en projette les champs
-   sur l'étape. Dans \`src/noyau/rollSeam.ts\`, utiliser \`monoStep\` pour une étape mono, et les rangées avec
-   \`surfaceRow\` et \`bandStep\` pour une étape en bande. \`surfaceOf\` décide si le porteur a une surface
-   selon le siège qui le tient et la cadence.
-2. Poser l'étape dans la séquence avec \`pushStep\` ou \`startCascade\` selon le site. Déclarer son effet
-   dans la table des appliers du module, appelée par genre (\`applierDe\` dans \`src/noyau/cascade.ts\`).
-3. \`cascade\` porte le jet mono et la validation de l'étape. Les flux \`cascadeEnBande\` et
+1. **L'étape mono à porteur fixé** se construit par \`monoStep\` (\`${site('src/noyau/rollSeam.ts', 'monoStep').site}\`), qui monte
+   la ligne par \`rollStep\` ou reçoit celle de \`rollLine\` (\`src/noyau/ligneDeJet.ts\`). \`stake\` déclare l'enjeu,
+   \`annulable\` rend l'étape annulable, \`meta.source\` porte l'entité du geste que lit le journal (#5876) et
+   \`requireSL\` le seuil de DR exigé. Modèles : \`etapeDeFrenesie\` (\`${site('src/noyau/combatFlow.ts', 'etapeDeFrenesie').site}\`) et l'étape
+   \`liberation\` du verbe \`seRemettreDeLEtat\` (\`${site('src/noyau/combatSlice.ts', 'seRemettreDeLEtat').site}\`).
+2. **L'opposition** se fige à l'ouverture dans \`meta.opposed\` (\`OpposedFreeze\`, \`${site('src/noyau/pendings.ts', 'OpposedFreeze').site}\`),
+   \`defenderMustWin\` compris quand le jeteur doit l'emporter. \`oppositionDeLEtape\` (\`${site('src/noyau/cascade.ts', 'oppositionDeLEtape').site}\`) la
+   résout contre le jet de l'étape par \`resoudreOppositionDeCascade\` (\`${site('src/noyau/cascade.ts', 'resoudreOppositionDeCascade').site}\`). Modèle :
+   l'étape \`liberation\` de \`seRemettreDeLEtat\`.
+3. **Un Test « de X ou de Y »** est une étape de groupe : \`monoStep\` avec \`groupe\` et \`test\` à plusieurs voies
+   (\`VoieDuTest\`, \`${site('src/engine/skills.ts', 'VoieDuTest').site}\`). Les joueurs en règlent la voie par le réglage \`cascade.voie\`
+   (\`REGLAGES_DU_JET\`, \`${site('src/noyau/reglagesDuJet.ts', 'REGLAGES_DU_JET').site}\`). Précédent : \`reparateurDuGroupe\` (\`${site('src/noyau/seaVoyageFlow.ts', 'reparateurDuGroupe').site}\`).
+4. **Un choix avant le Test** est une étape \`choiceStep\` (\`${site('src/noyau/rollSeam.ts', 'choiceStep').site}\`). Précédent :
+   \`etapeDeConclusion\` (\`${site('src/noyau/negoceDeCargaison.ts', 'etapeDeConclusion').site}\`).
+5. **Le geste ouvre l'étape** par \`ouvrirLEtape\` (\`${site('src/noyau/rollSeam.ts', 'ouvrirLEtape').site}\`), qui tranche seule la surface d'après
+   les porteurs de l'étape, pilote immédiat ou fenêtre : le site d'ouverture ne teste aucune surface. Une étape en
+   bande ouverte par un geste passe par \`openBand\` (\`${site('src/noyau/rollSeam.ts', 'openBand').site}\`), qui en monte les rangées.
+   \`pushMono\`, \`pushChoice\` et \`pushBand\` (\`${site('src/noyau/rollSeam.ts', 'pushBand').site}\`) posent le but \`combat\` en dur : ils
+   servent seulement à ajouter une étape à une cascade de combat en cours.
+6. **La conséquence** est un applier keyé par le genre de l'étape : le genre se déclare à \`GENRES_D_ETAPE\`
+   (\`${site('src/noyau/combatFlow.ts', 'GENRES_D_ETAPE').site}\`) et son corps à \`TABLES.appliers\` (\`${site('src/noyau/combatFlow.ts', 'TABLES').site}\`) du module ; la cascade
+   l'appelle par genre (\`applierDe\`, \`${site('src/noyau/cascade.ts', 'applierDe').site}\`). Modèle : \`appliquerLaFrenesie\`
+   (\`${site('src/noyau/combatFlow.ts', 'appliquerLaFrenesie').site}\`).
+7. **Un réglage de l'étape** (la voie, les participants, l'issue…) se déclare à plat sous \`REGLAGES_DU_JET.cascade\`,
+   une clé par concept, avec sa phase, sa portée et son offre, et se joue par le seul verbe
+   \`jetRegler('cascade', reglage, valeur)\`.
+8. \`cascade\` porte le jet mono et la validation de l'étape. Les flux \`cascadeEnBande\` et
    \`cascadeTirage\` portent les gestes des rangées et des tirages, respectivement. Ils se valident eux aussi
    par \`jetValider('cascade')\`. Si l'étape héberge déjà un flux dédié, sa clôture passe par
    \`sortirDeLHote\` pour libérer le pending et jouer la suite.
 
-### Déclarer un flux dédié
-
-Réserver cette recette à un jet qui demande son propre état d'attente et son cycle de résolution.
-
-1. **Type du pending** : \`Pending<X> extends PendingBase\` (\`${PARTAGES.find((p) => p.nom === 'makeRollFlow').site.split(':')[0]}\` porte
-   \`PendingBase\` et ses champs hérités). Déclarer le slot dans \`EtatDeJeu\` (\`src/noyau/etat.ts\`).
-2. **Entrée dans \`FLOWS\`** (\`${SPECS}\`) : \`makeRollFlow({ key, rolled, actor, resolve, outcome, … })\`.
-   **Réutiliser les fabriques partagées** (§3) plutôt que réécrire les branches à la main.
-3. **Entrée dans \`FLOW_VERBS\`** (\`${VERBS}\`) : type, sous-ensemble des verbes existants (dont \`valider\` si le flux valide lui-même), et le porteur
-   (\`jetOwner\`) ou \`pidIsActor\`. Une entrée de \`FLOWS\` sans flux, ou l'inverse,
-   ne compile pas.
-4. **Le corps de la clôture, si le flux expose \`valider\`**, dans la table \`cloturesDe…(get, set)\` de son module
-   (\`satisfies Partial<CloturesDuJet>\`), composée dans \`src/noyau/fabriquesDuNoyau.ts\` (\`satisfies CloturesDuJet\` :
-   chaque flux de \`FluxDuVerbe<'valider'>\` a un corps) — \`jetValider(flux)\` en est le seul appelant : lire le résultat, appliquer
-   les effets métier (par \`GameOp\` si l'effet est un octroi / un soin / des dégâts), nuller le pending, et
-   faire avancer la cascade hôte si le jet en est une étape — jamais une 2ᵉ fenêtre séparée. L'annulation est
-   le verbe de jet \`jetAnnuler(flux)\` : son effet métier se déclare au spec (\`onCancel\`). QUAND la fenêtre se clôt et s'annule se DÉCLARE au spec (\`clotures\`,
-   \`cloture\`, \`annulation\`, \`jetPose\`, \`jetImpose\`, \`perdu\`) : \`RollFlowHandlers.fermetures\` en tire ce que
-   les hôtes et les verbes de jet ouvrent. Un réglage du jet (l'arme, la localisation, la réaction…) se
-   déclare à \`ReglagesDuJet\` / \`REGLAGES_DU_JET\` (\`src/noyau/reglagesDuJet.ts\` : forme de la valeur, phase, portée),
-   son corps à la table \`CorpsDesReglages\` de son flux ; il se joue par le seul verbe \`jetRegler(flux, reglage, valeur)\`,
-   que sa phase ferme (\`fermetureDeLaPhase\`).
-5. **Ouvrir le pending** depuis le site d'origine, dans une étape hôte si le jet appartient à une cascade.
-6. **Registre des modales** (\`${ARBITER}\`) — SEULEMENT si le flux n'est pas une étape d'une cascade
-   déjà déclarée. La politique de Cadence (\`auto\`) est REQUISE.
+Un flux dédié neuf est refusé (\`.claude/rules/contrat-hote.md\`, fiche \`user-doctrine-un-hote-jamais-duplique\`) ; modifier un flux \`pending…\` existant le
+migre sur la cascade (#6639).
 
 ## 3. Fabriques et lentilles PARTAGÉES — à réutiliser avant d'écrire une branche
 

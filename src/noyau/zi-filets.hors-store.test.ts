@@ -61,7 +61,7 @@ describe('Filet (Zoo Impérial p.29) — Empêtrement à la touche + libération
     const c = foe('cible', { conditions: [{ id: 'empetre', value: 1, escapeThreshold: 3, sourceId: 'gobelin' }] });
     const r = resolveRecoverTest(c, 'empetre')!;
     expect(r.opposition).toBeUndefined();
-    expect(r.requireSl).toBe(3);
+    expect(r.requireSL).toBe(3);
   });
 
   it('unlessCondition : un 2ᵉ coup de filet sur une cible DÉJÀ Empêtrée ne pose pas de 2ᵉ escapeThreshold (RAW : DR non cumulatifs, la libération par Action gère l’aggravation)', () => {
@@ -152,7 +152,7 @@ describe('Non-régression — Immobilisante GÉNÉRIQUE (LDB 62 l.258, fouet/las
     const r = resolveRecoverTest(c, 'empetre')!;
     expect(r.opposition).toBeDefined();
     expect(r.opposition?.value).toBe(47);
-    expect(r.requireSl).toBeUndefined();
+    expect(r.requireSL).toBeUndefined();
     expect(r.entangleOnFail).toBeUndefined();
     expect(r.struggleDamage).toBeUndefined();
   });

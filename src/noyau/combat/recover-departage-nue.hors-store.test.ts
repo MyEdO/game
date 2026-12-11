@@ -2,7 +2,9 @@ import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { seedBattleRng } from '../battleRng';
-import { REPLIS_DEUX_CIBLES, evaluateTest, resolveOpposed, cibleDuTest } from '../../engine/tests';
+import { imposerLesD100 } from '../battleRng.testkit';
+import { REPLIS_DEUX_CIBLES, evaluateTest, resolveOpposed, cibleDuTest, estJete } from '../../engine/tests';
+import type { OpposedFreeze } from '../pendings';
 import type { Combatant } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { getTestPolicy } from '../../engine/testPolicy';
@@ -54,7 +56,7 @@ function setBattle(combatants: Combatant[], activeId: string) {
       action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, acted: false,
       log: [], over: null,
     } as never,
-    pendingStateRecovery: null,
+    pendingCascade: null,
   });
 }
 
@@ -69,45 +71,32 @@ function empetreCharge() {
   });
   setBattle([actor, src], 'h');
   banc.getState().seRemettreDeLEtat('empetre');
-  return banc.getState().pendingStateRecovery!;
+  return etape();
 }
 
+/** L'étape de récupération de la cascade ouverte, et le jet figé de son entrave (`meta.opposed`). */
+const etape = () => banc.getState().pendingCascade!.participants.find((st) => st.kind === 'liberation')!;
+const entrave = () => etape().meta!.opposed as OpposedFreeze;
+
 describe('LDB 12 l.160 — la récupération opposée départage sur les valeurs NUES des DEUX camps', () => {
-  it('le pending porte les nues des deux camps, DISTINCTES de leurs valeurs testées', () => {
-    const sr = empetreCharge();
-    expect(sr.opposition).toBeDefined();
-    expect(sr.skillBase, 'Force nue de l’acteur (LDB 09 l.17)').toBe(60);
-    expect(sr.skillValue, '3 États Exténué fondent la valeur testée').toBe(30);
-    expect(sr.opposition?.base, 'Force nue de l’entrave').toBe(50);
-    expect(sr.opposition?.value, '1 État Exténué fond celle de l’entrave').toBe(40);
+  it('l’étape porte les nues des deux camps, DISTINCTES de leurs cibles testées', () => {
+    const st = empetreCharge();
+    expect(st.base, 'Force nue de l’acteur (LDB 09 l.17)').toBe(60);
+    expect(st.target, '3 États Exténué fondent la cible de l’acteur').toBe(30);
+    expect(entrave().aT.base, 'Force nue de l’entrave').toBe(50);
+    expect(entrave().aT.target, '1 État Exténué fond celle de l’entrave').toBe(40);
   });
 
   it('à DR ÉGAL, la nue la plus haute l’emporte — l’acteur (60) bat l’entrave (50) que ses cibles perdraient', () => {
-    let tie: { actorSL: number; oppSL: number } | null = null;
-    let sr = null as ReturnType<typeof empetreCharge> | null;
-    // Les deux jets sont RNG : on cherche le premier germe qui donne un DR égal (départage joué).
-    for (let seed = 1; seed <= 200 && !tie; seed += 1) {
-      seedBattleRng(seed);
-      empetreCharge();
-      banc.getState().jetLancer('recuperation');
-      const cur = banc.getState().pendingStateRecovery!;
-      if (cur.roll && cur.opponentRoll && cur.roll.sl === cur.opponentRoll.sl) {
-        tie = { actorSL: cur.roll.sl, oppSL: cur.opponentRoll.sl };
-        sr = cur;
-      }
-    }
-    expect(tie, 'aucun DR égal en 200 germes : le cas de départage n’a pas été atteint').not.toBeNull();
-    expect(sr!.roll!.base).toBe(60);
-    expect(sr!.opponentRoll!.base).toBe(50);
-    expect(sr!.roll!.target).toBe(30);
-    expect(sr!.opponentRoll!.target).toBe(40);
-    const verdict = resolveOpposed(sr!.roll!, sr!.opponentRoll!, getTestPolicy(catalogue));
-    expect(verdict.decidedBy).toBe('valeur');
-    expect(verdict.attackerWins, 'nue 60 > 50 : l’acteur se libère').toBe(true);
-    expect(sr!.success, 'le flux applique le MÊME verdict').toBe(true);
+    imposerLesD100(10, 7);
+    const st = empetreCharge();
+    banc.getState().jetLancer('cascade', st.id);
+    const r = etape().result;
+    expect(estJete(r) && r.sl, 'les dés ne donnent plus un DR égal : le cas de départage n’est pas atteint').toBe(entrave().aT.sl);
+    expect(estJete(r) && r.success, 'nue 60 > 50 : l’acteur se libère').toBe(true);
   });
 
-  it('CONTRAT : le flux de récupération ne déclenche AUCUN repli deux-cibles (sonde REPLIS_DEUX_CIBLES)', () => {
+  it('CONTRAT : l’étape de récupération ne déclenche AUCUN repli deux-cibles (sonde REPLIS_DEUX_CIBLES)', () => {
     const temoin = REPLIS_DEUX_CIBLES.count;
     const policy = getTestPolicy(catalogue);
     const cible = cibleDuTest(50, undefined, 0, policy);
@@ -120,9 +109,9 @@ describe('LDB 12 l.160 — la récupération opposée départage sur les valeurs
 
     const avant = REPLIS_DEUX_CIBLES.count;
     seedBattleRng(7);
-    empetreCharge();
-    banc.getState().jetLancer('recuperation');
-    banc.getState().jetRelancer('recuperation');
+    const st = empetreCharge();
+    banc.getState().jetLancer('cascade', st.id);
+    banc.getState().jetRelancer('cascade', st.id);
     expect(REPLIS_DEUX_CIBLES.count, 'un départage du flux est retombé sur les cibles').toBe(avant);
   });
 });

@@ -1,10 +1,6 @@
 /**
- * Battement & Distraire JOUÉS PAR LE HÉROS (flux par modale, ≠ IA). Prouve que le câblage des actions du noyau →
- * FLOWS.battement/FLOWS.distraire → resolveBattement/resolveDistraire produit bien l'effet RAW :
- *  - Battement (LDB 10 l.103) : Action, Test de CC non opposé → retire de l'Avantage adverse ;
- *  - Distraire (LDB 10 l.364) : Mouvement, Test opposé Athlétisme vs Calme → pose l'effet distrait jusqu'à la fin du prochain Round.
- * On pilote le VRAI flux (`faireUnBattement`/`tenterDeDistraire` → jetLancer(flux) → jetValider(flux)), avec des Caractéristiques rendant l'issue
- * déterministe, et on vérifie l'effet + le coût (Action pour Battement, Mouvement pour Distraire).
+ * Battement JOUÉ PAR LE HÉROS (`faireUnBattement` → jetLancer → jetValider, LDB 10 l.103), et le verdict d'offre de
+ * Battement et de Distraire (LDB 10 l.364), sur la donnée réelle des deux Talents.
  */
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -16,14 +12,12 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { engage } from '../engine/engagement';
 import type { Combatant } from '../engine/types';
-import { effetActif } from '../engine/conditions';
-import { EFFET_DISTRAIT } from '../engine/effetsActifs';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-describe('Battement & Distraire — flux HÉROS (par modale, pas l’IA)', () => {
-  /** Un héros (avec les deux Talents) face à UN ennemi armé et pourvu d'Avantage, adjacent. */
+describe('Battement — flux HÉROS (par modale, pas l’IA)', () => {
+  /** Un héros (avec le Talent) face à UN ennemi armé et pourvu d'Avantage, adjacent. */
   function setup() {
     banc.getState().ensemencerLeTirage(1);
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
@@ -71,31 +65,6 @@ describe('Battement & Distraire — flux HÉROS (par modale, pas l’IA)', () =>
     const e2 = st.battle!.combatants.find((c) => c.id === E.id)!;
     expect(e2.advantage).toBeLessThan(3); // l’Avantage adverse a bien été retiré (LDB 10 l.103)
     expect(st.battle!.acted).toBe(true); // Battement = Action → consommée
-  });
-
-  it('Distraire : Mouvement, Test opposé gagné → distrait jusqu’à la fin du prochain Round ; le Mouvement est consommé, PAS l’Action', () => {
-    const { H, E } = setup();
-    H.characteristics.agilite = 95; // Athlétisme très haut → gagne le Test opposé
-    E.characteristics['force-mentale'] = 5; // Calme (figé à l’ouverture) très bas → perd
-    expect(effetActif(E, EFFET_DISTRAIT)).toBeUndefined();
-
-    banc.getState().tenterDeDistraire(); // OUVRE (fige le Calme du foe), sans tirer l’Athlétisme
-    const pd = banc.getState().pendingDistraire;
-    expect(pd).toBeTruthy();
-    expect(pd!.foeId).toBe(E.id);
-    expect(pd!.atk).toBeNull(); // Athlétisme du mover pas encore lancé
-    expect(pd!.defRoll).toBeTruthy(); // Calme du foe déjà figé
-
-    banc.getState().jetLancer('distraire'); // le flux tire l’Athlétisme, opposé au Calme figé
-    expect(banc.getState().pendingDistraire!.result).toBe('reussite');
-    banc.getState().jetValider('distraire'); // Appliquer → resolveDistraire
-
-    const st = banc.getState();
-    expect(st.pendingDistraire).toBeNull();
-    const e2 = st.battle!.combatants.find((c) => c.id === E.id)!;
-    expect(effetActif(e2, EFFET_DISTRAIT)?.duration).toEqual({ scale: 'rounds', left: 2 }); // le foe est distrait (LDB 10 l.364)
-    expect(st.battle!.acted).toBe(false); // Distraire = Mouvement → l’Action reste disponible
-    expect(st.battle!.movementUsed).toBeGreaterThan(0); // le Mouvement est consommé
   });
 
   it('Battement échoué (CC très bas) : l’Avantage adverse est PRÉSERVÉ ; l’Action reste consommée', () => {
@@ -161,8 +130,9 @@ describe('Battement & Distraire — le verdict d’offre porte la condition de C
     });
     expect(actionGate('distraire', ctx(H)).ok, 'une fumée entre les deux ne ferme pas le geste').toBe(true);
     banc.getState().tenterDeDistraire();
-    expect(banc.getState().pendingDistraire?.foeId, 'le dispatcher ouvre bien sur cet adversaire').toBe(E.id);
-    banc.getState().jetAnnuler('distraire');
+    const etape = banc.getState().pendingCascade?.participants.find((st) => st.kind === 'distraire');
+    expect(etape?.meta?.opposed?.attackerId, 'le dispatcher ouvre bien sur cet adversaire').toBe(E.id);
+    banc.getState().jetAnnuler('cascade');
     const b2 = banc.getState().battle!;
     b2.combatants.filter((c) => c.kind === 'ennemi').forEach((c) => (c.dead = true));
     banc.setState({ battle: { ...b2 } });

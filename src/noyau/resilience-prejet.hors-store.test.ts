@@ -87,8 +87,8 @@ describe('Résilience pré-jet — autres modales (synthèse de succès)', () =>
     H.traits = [{ id: 'frenesie' }];
     H.resilience = 1;
     banc.getState().entrerEnFrenesie();
-    banc.getState().jetForcerLaReussite('frenesie');
-    expect(banc.getState().pendingFrenzy!.result!.success).toBe(true);
+    banc.getState().jetForcerLaReussite('cascade', banc.getState().pendingCascade!.participants[0].id);
+    expect(banc.getState().pendingCascade!.participants[0].result).toMatchObject({ success: true });
     expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.resilience).toBe(0);
   });
 });
