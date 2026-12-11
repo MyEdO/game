@@ -6,11 +6,8 @@ import type { Weapon } from './types';
 
 const w = (over: Partial<Weapon>): Weapon => ({ label: 'X', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [], ...over } as Weapon);
 
-/**
- * Allonge = portée d'ENGAGEMENT/d'attaque de mêlée (LDB 62 l.163 « Très longue » → 4 m ; l.164
- * « Considérable » → 6 m), convertie en cases à l'échelle de la scène, plancher 1 (LDB 15 l.12). L'axe des sept
- * longueurs (l.156-164) est keyé par `ReachId` : AUCUNE comparaison de libellé ici.
- */
+/** Allonge, portée d'engagement et d'attaque de mêlée en cases, keyée par `ReachId`. LDB 62 l.156-164 ; CRB 086 l.42-43 ;
+ *  LDB 15 l.12 */
 describe('reachTiles — Allonge d’engagement', () => {
   it('Très longue = 2 cases (4 m)', () => expect(reachTiles(w({ reach: 'Très longue' }), 2)).toBe(2));
   it('Considérable = 3 cases (6 m)', () => expect(reachTiles(w({ reach: 'Considérable' }), 2)).toBe(3));

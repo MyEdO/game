@@ -201,7 +201,7 @@ describe('Rage : l’IA (#5042)', () => {
 
   it('l’espérance de frappe lit le +1 DR de la Haine (`degatsDeLaFrappe`)', () => {
     const { H, E } = duel('E', 0);
-    const ctx = { combattants: g().battle!.combatants, mpt: 2, resolveTrapping: () => undefined } as never;
+    const ctx = { combattants: g().battle!.combatants, scene: null, resolveTrapping: () => undefined } as never;
     const arme = E.weapons[0];
     const nu = degatsDeLaFrappe(ctx, E, H, arme);
     const enHaine: Combatant = { ...E, psychState: [{ type: 'haine', cible: ciblePsy.groupe(GROUPE), active: true }] };

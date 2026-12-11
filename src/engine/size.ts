@@ -79,6 +79,16 @@ export const cranDeTaille = (s: SizeCategory | undefined, cat: Catalogue): numbe
 export const sizeGap = (a: SizeCategory | undefined, b: SizeCategory | undefined, cat: Catalogue): number =>
   cranDeTaille(a, cat) - cranDeTaille(b, cat);
 
+/** Le compte au Surnombre de chaque Taille sous chaque cœur. LDB 14 l.110 ; CRB 115 l.246-252 */
+const COMPTE_AU_SURNOMBRE: Record<Coeur, (s: SizeCategory, cat: Catalogue) => number> = {
+  '4e': () => 1,
+  '5e': (s, cat) => taillesDe(cat).compteAuSurnombre[s],
+};
+
+/** Le nombre de créatures que compte un être de Taille `s` au Surnombre, au cœur de `cat`. LDB 14 l.110 ; CRB 115 l.246-252 */
+export const compteAuSurnombre = (s: SizeCategory | undefined, cat: Catalogue): number =>
+  COMPTE_AU_SURNOMBRE[coeurDeLaPartie(cat)](effectiveSize(s), cat);
+
 const SIZE_BY_NORM: Record<string, SizeCategory> = {
   minuscule: 'minuscule',
   trespetite: 'tresPetite',
@@ -108,15 +118,13 @@ export function parseSizeLabel(raw: string): SizeCategory | null {
   return best;
 }
 
-/** Multiplicateur de Dégâts si l'attaquant est plus grand (LDB 85 l.361) : ×2 à +2 cat, ×3 à +3…
- *  (+1 cat = ×1, no-op — le bonus à +1 est l'Atout Dévastatrice). Jamais < 1. */
+/** LDB 85 l.361 */
 export function sizeDamageMultiplier(attacker: SizeCategory | undefined, target: SizeCategory | undefined, cat: Catalogue): number {
   const gap = sizeGap(attacker, target, cat);
   return gap >= 2 ? gap : 1;
 }
 
-/** Atouts conférés par l'écart de Taille (LDB 85 l.360) : Dévastatrice à +1 cat, Percutante à +2 — CUMUL.
- *  Renvoie des **ids stables** (consommés tels quels par `qualityDamageStep`, plus de parse de libellé). */
+/** Les Atouts que l'écart de Taille confère, en ids (`qualityDamageStep`). LDB 85 l.360 */
 export function sizeGrantedQualities(attacker: SizeCategory | undefined, target: SizeCategory | undefined, cat: Catalogue): QualityId[] {
   const gap = sizeGap(attacker, target, cat);
   if (gap >= 2) return ['devastatrice', 'percutante'];
@@ -124,8 +132,7 @@ export function sizeGrantedQualities(attacker: SizeCategory | undefined, target:
   return [];
 }
 
-/** Issue d'un Test de Force opposé selon la Taille (LDB 85 l.378), du point de vue de `a` :
- *  a ≥ +2 cat → `autoWin` ; a plus petit (gap ≤ −1) → `needCrit` (doit un Critique pour s'opposer) ; sinon `normal`. */
+/** Issue d'un Test de Force opposé selon la Taille, du point de vue de `a`. LDB 85 l.378 ; CRB 115 l.242 */
 export function forceOpposedOutcome(a: SizeCategory | undefined, b: SizeCategory | undefined, cat: Catalogue): 'autoWin' | 'needCrit' | 'normal' {
   const gap = sizeGap(a, b, cat);
   if (gap >= 2) return 'autoWin';

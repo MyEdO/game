@@ -164,7 +164,7 @@ import {
   type SuiteDuMode,
   rangeBandId,
 } from '../engine/combat';
-import { ligneDeRegle, rangeeDeRegle, testDeRegle } from '../engine/reglesChiffrees';
+import { ligneDeRegle, ligneParSeuil, rangeeDeRegle, testDeRegle } from '../engine/reglesChiffrees';
 import {
   cibleDeMeleeOuverte,
   engage,
@@ -719,7 +719,7 @@ import {
 } from '../engine/travelStages';
 import { exposureShelterFromTent, exposureTestCount, type ExposureKind, type ExposureSeverity } from '../engine/exposure';
 import { groupeAPoudre, isThrownWeapon, maniementRetenu, weaponGroup } from '../engine/weaponGroup';
-import { moveReachFor, flyReachable, fleeReachable, pushAway, pullToward, pathTo, sensDepuis, tileKey, tileFromKey, walkNeighbors, Pt } from './monde/path';
+import { moveReachFor, flyReachable, fleeReachable, pushAway, pullToward, pathTo, sensDepuis, tileKey, tileFromKey, estUnEspaceClos, Pt } from './monde/path';
 import { terrainEntree } from './monde/terrain';
 import { casesDansLaPortee, chebyshev, porteeEnCases } from '../engine/grid';
 import {
@@ -1473,7 +1473,7 @@ export function attackEnv(
     // LDB 14 l.112-116 ; CRB 036 l.203
     const inMelee = engagesDuTirDansLaMelee(battle, attacker, target, cat);
     if (inMelee.length && !opts?.dansLeTas) poser(ligneDeRegle('tir-dans-un-combat-au-corps-a-corps', 'tir-dans-la-melee', { canal }, cat)); // « Tirer dans le tas » la REMPLACE (LDB 14 l.116 ; CRB 036 l.205)
-    env.push(...mountedAttackMods(battle, attacker, target, 'distance', cat)); // LDB 14 l.180
+    env.push(...mountedAttackMods(battle, attacker, target, weapon, cat)); // LDB 14 l.180 ; CRB 036 l.240
     // « Tirer dans le tas » (LDB 14 l.106) : selon la taille du groupe serré.
     const crowd = opts?.dansLeTas ? crowdEligible(scene, battle, attacker, target, cat) : [];
     const cm = opts?.dansLeTas ? crowdMod(crowd.length, cat) : null;
@@ -1504,16 +1504,10 @@ export function attackEnv(
   if (denivele > STEP_MAX_M) poser(ligneDeRegle('cible-en-contrebas', 'en-contrebas', undefined, cat));
   if (-denivele > STEP_MAX_M) poser(ligneDeRegle('cible-en-contrebas', 'en-hauteur', undefined, cat));
   if (enBataille) {
-    poser(surnombreDeLAttaque(enBataille.combatants, attacker, target, cat)); // LDB 14 l.110 ; CRB 036 l.167
-    env.push(...mountedAttackMods(enBataille, attacker, target, 'melee', cat)); // LDB 14 l.180/181
+    poser(surnombreDeLAttaque(scene, enBataille.combatants, attacker, target, cat)); // LDB 14 l.110 ; CRB 036 l.167, l.195
+    env.push(...mountedAttackMods(enBataille, attacker, target, weapon, cat)); // LDB 14 l.180-181 ; CRB 036 l.240-241
   }
   return { env, blocked: false, inMelee: [], crowd: [], cm: null, flankRear };
-}
-
-/** La case `p` est un espace clos : ses voisines fermées (`walkNeighbors`) atteignent le seuil maison `espace-clos-seuil`.
- *  Lu pour l'attaquant (`attackEnv`) et pour le pareur (`defenseEnv`). LDB 14 l.74 ; CRB 036 l.168 */
-function estUnEspaceClos(scene: Scene, p: Pt, cat: Catalogue): boolean {
-  return DIR8_ORDER.length - walkNeighbors(scene, p, cat).length >= regle('espace-clos-seuil', cat);
 }
 
 /** Environnement de défense — SOURCE UNIQUE des lignes de contexte du jet de défense de `defenseur`, par mode,
@@ -1521,9 +1515,10 @@ function estUnEspaceClos(scene: Scene, p: Pt, cat: Catalogue): boolean {
  *  sa création ; le réglage de l'arme de parade (`armeDeParade`, celle que le jet lira) les recalcule. Esquive : la monture
  *  (`mountedDodgeMods`) et le sol profond sous le défenseur. Parade : `attaquant` dans le noir pour le défenseur
  *  (`eclairagePourLePorteur` sous le champ de lumière de l'attaque), les rangées de `cible-dissimulee` au canal
- *  du Corps à corps, contre la mêlée comme contre le tir ; l'espace clos du pareur à l'Allonge de `armeDeParade`. Sans
- *  attaquant (Désengagement), l'Esquive seule. PUR.
- *  LDB 14 l.74, l.79, l.82, l.184 ; CRB 024 l.31 ; CRB 036 l.72-74, l.151 */
+ *  du Corps à corps, contre la mêlée comme contre le tir ; l'espace clos du pareur à l'Allonge de `armeDeParade` ; la
+ *  rangée de `defense-contre-les-grosses-creatures` à l'écart de Taille, hors Nuée. Sans attaquant (Désengagement),
+ *  l'Esquive seule. PUR.
+ *  LDB 14 l.74, l.79, l.82, l.184 ; LDB 85 l.253, l.370 ; CRB 024 l.31 ; CRB 036 l.72-74, l.151 ; CRB 115 l.230, l.308 */
 export function defenseEnv(s: JeuAvecCatalogue, defenseur: Combatant, attaquant: Combatant | undefined, armeDeParade: Weapon | undefined): LignesDeDefense {
   const cat = catalogueDu(s);
   const caseDuDefenseur = defenseur.pos ?? s.partyPos;
@@ -1543,7 +1538,8 @@ export function defenseEnv(s: JeuAvecCatalogue, defenseur: Combatant, attaquant:
   const clos = rang !== null && rang > REACH_IDS.indexOf('moyenne') && !reglesIgnorees(defenseur, cat).has('espace-clos') && estUnEspaceClos(s.scene!, caseDuDefenseur, cat)
     ? [ligneDeRegle('espace-clos', 'parade-allonge-superieure', { canal: 'melee' }, cat)]
     : [];
-  return { parade: [...noir, ...clos].filter((l) => l !== null), esquive };
+  const plusGrand = attaquant.swarm || defenseur.swarm ? null : ligneParSeuil('defense-contre-les-grosses-creatures', sizeGap(attaquant.size, defenseur.size, cat), cat);
+  return { parade: [...noir, ...clos, plusGrand].filter((l) => l !== null), esquive };
 }
 
 /** Distance en cases entre les corps qui portent l'attaque et sa cible (LDB 14 l.175-187). */
@@ -1627,7 +1623,7 @@ export function resolveAttack(
     return { ...tirDevieDansLaMelee(attacker, weapon, res, inMelee, withhold, cat), weapon, defenseEnv: lignesDeDefense };
   }
   // LDB 14 l.183-184
-  const dmgProxy = chargeDmgProxy(battle?.combatants, attacker, fromCharge);
+  const dmgProxy = chargeDmgProxy(battle?.combatants, attacker, fromCharge, cat);
   // Défenseur SURFACÉ (`defenseSurfaced`) : sa défense se joue dans SA fenêtre, jamais ici — on résout le
   // seul jet d'ATTAQUANT (`defense:'aucune'`) et l'interposition (`openSurfacedDefense`, chemin piloté) ou la
   // fenêtre réactive (`maybeOpenDefense`, chemin IA) opposera le jet de défense au jet figé.
@@ -2099,7 +2095,7 @@ export function startDisengage(get: Get, set: SetFn, mover: Combatant): void {
   // Les options du MENU (`noyau/combat/desengagement.ts`) : l'Avantage (LDB 15 l.47 ; AA 11 l.37), l'Esquive
   // (LDB 15 l.49) et la Fuite (LDB 15 l.61). Aucune ouverte → rien à offrir (pas de menu vide).
   const canSacrifice = peutSacrifierLAvantage(ctx, get().catalogue);
-  const refusEsquive = refusDEsquiveDeDesengagement(ctx);
+  const refusEsquive = refusDEsquiveDeDesengagement(ctx, get().catalogue);
   const canFuir = peutFuir(ctx);
   if (!canSacrifice && refusEsquive && !canFuir) return void refuserGesteDuSiege(get, set, refusEsquive);
   // Ouvre le MENU de choix. L'adversaire de référence (Esquive opposée + cible de la Fuite) =
@@ -4733,9 +4729,9 @@ export function maybeOpenDefense(
     // celle qui a fait la cible, pas une recomposition d'un contexte appauvri.
     atkCompo: composeAttack(attackModifiers(attacker, target, weapon, { kind: 'melee', env, flankRear }, get().catalogue), get().catalogue),
   };
-  // Charge montée (LDB 14 l.183) : Force (Bonus) + Taille de la MONTURE aux DÉGÂTS — la fenêtre porte le
-  // proxy, sinon l'opposition différée le perdrait (le chemin inline le passe, resolveAttack).
-  const dmgProxy = chargeDmgProxy(get().battle?.combatants, attacker, fromCharge);
+  // Charge montée (`chargeDmgProxy`, LDB 14 l.183 ; CRB 036 l.243) : la fenêtre porte le proxy, sinon
+  // l'opposition différée le perdrait (le chemin inline le passe, resolveAttack).
+  const dmgProxy = chargeDmgProxy(get().battle?.combatants, attacker, fromCharge, get().catalogue);
   const defense = defenseDeMelee(target, feinte, get().catalogue);
   const lignesDeDefense = defenseEnv(get(), target, attacker, defaultParryWeapon(target));
   set({
@@ -4801,7 +4797,7 @@ export function openSurfacedDefense(get: Get, set: SetFn, attacker: Combatant, t
   // d'attaque), « Retenir ses coups » (AA 07 l.59-61) et le proxy de Charge montée (LDB 14 l.183) — sans
   // eux, la même attaque donnerait des Dégâts différents selon qu'elle traverse ou non la fenêtre.
   const { env } = attackEnv(get, attacker, target, weapon);
-  const dmgProxy = chargeDmgProxy(get().battle!.combatants, attacker, pa.fromCharge);
+  const dmgProxy = chargeDmgProxy(get().battle!.combatants, attacker, pa.fromCharge, get().catalogue);
   const base = {
     attackerId: attacker.id, defenderId: target.id, weapon, location: pa.location, ...jetFige(pa.result.attackerDetail!, get().catalogue), def: null, result: null,
     env, withhold: pa.withhold, defenseEnv: pa.defenseEnv,
@@ -5284,8 +5280,7 @@ export function seuleLaSecondeMainGatee(attacker: Combatant, offWeaponUid: strin
 function frapperDeLaSecondeParLaMachine(get: Get, set: SetFn, attacker: Combatant, off: Weapon, cibles: Combatant[], jet: number, premiere: QueueDuCoup): boolean {
   const s = get();
   const resolveTrapping = objetDuNarratif(s.campaignNarratif, get().catalogue);
-  const mpt = sceneMetresPerTile(s.scene);
-  const ctx = { combattants: s.battle?.combatants ?? [], mpt, resolveTrapping };
+  const ctx = { combattants: s.battle?.combatants ?? [], scene: s.scene, resolveTrapping };
   const esperance = (t: Combatant): number => degatsDeLaFrappe(ctx, attacker, t, off, off.type === 'distance' ? { dist: distanceDeLAttaque(s, attacker, t, off, get().catalogue) } : undefined);
   const cible = cibles.reduce((m, t) => (esperance(t) > esperance(m) ? t : m));
   const { res, weapon, victim } = resolveDualSecond(get, attacker, cible, off, jet);
@@ -6710,7 +6705,7 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
   // par l'étape de Désengagement (`reglagesDuDesengagement`).
   const ctxDuContact = { active: enemy, battle, scene };
   const cloue = auContact && !departLibre(ctxDuContact, get().catalogue) && !peutSacrifierLAvantage(ctxDuContact, get().catalogue)
-    && !(isActionLocked(enemy, get().catalogue) && (!refusDEsquiveDeDesengagement(ctxDuContact) || peutFuir(ctxDuContact)));
+    && !(isActionLocked(enemy, get().catalogue) && (!refusDEsquiveDeDesengagement(ctxDuContact, get().catalogue) || peutFuir(ctxDuContact)));
   // Le budget et la géométrie du geste du joueur (`mountMovement`, `moveEnv`) : Marche ou Vol sous les États, monture.
   const movement = cloue || !canMove(battle, enemy, sceneMetresPerTile(scene)) ? 0 : movementRemaining(battle, enemy, sceneMetresPerTile(scene));
   const tour = tourEnCoursDe(battle, enemy.id);
@@ -8942,7 +8937,7 @@ export function franchirLeTour(get: Get, set: SetFn): void {
       if (suite) battle.order = suite;
       else {
         for (const c of battle.combatants) c.initiative = rollInitiative(c, battleRng());
-        battle.baseOrder = combatOrder(battle.combatants, isMerScene(get().scene), battleRng());
+        battle.baseOrder = combatOrder(battle.combatants, isMerScene(get().scene), battleRng(), get().catalogue);
         battle.order = ordreDuRound(battle.baseOrder, battle.combatants, catalogue);
       }
       for (const c of battle.combatants) if (c.actLastNextRound) { c.actLastNextRound = false; battle.log.push(ev('detail', ligneDeTexte(tr('cf.agitEnDernier', { name: nomDe(c) })), c.id)); }
@@ -9478,7 +9473,7 @@ function reglagesDuDesengagement(get: Get, acteur: Combatant): ArgumentsDuReglag
   const ctx = { active: acteur, battle: get().battle!, scene: get().scene };
   if (!adversairesEngages(ctx).length || departLibre(ctx, get().catalogue)) return [];
   if (peutSacrifierLAvantage(ctx, get().catalogue)) return [['desengagement', 'sacrifier', true]];
-  if (!refusDEsquiveDeDesengagement(ctx)) return acrobatiesMeilleures(acteur, get().catalogue) ? [['desengagement', 'acrobaties', true]] : []; // CRB 035 l.49
+  if (!refusDEsquiveDeDesengagement(ctx, get().catalogue)) return acrobatiesMeilleures(acteur, get().catalogue) ? [['desengagement', 'acrobaties', true]] : []; // CRB 035 l.49
   return peutFuir(ctx) ? [['desengagement', 'fuir', true]] : [];
 }
 
@@ -10488,14 +10483,12 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
   // Attaque (mêlée ou tir, selon l'arme active) par le geste du joueur, après le télégraphe — cadence préservée.
   const attackThenAdvance = (target: Combatant, weaponUid?: string, deuxArmes?: true) => { armerLaSuite(get, set, enemy, { kind: 'frappe', cibleId: target.id, ...(weaponUid ? { weaponUid } : {}), ...(deuxArmes ? { deuxArmes } : {}) }, TEMPO.aimTelegraph); };
 
-  // Combat monté (LDB 14 l.182) : une monture MONTÉE est dirigée par son cavalier — elle ne se déplace
-  // pas seule (le couple bouge au tour du cavalier). Sans le Trait Nerveux, elle peut consacrer SA propre
-  // Action à attaquer un adversaire au contact ; sinon elle passe son tour.
+  // Monture chevauchée : LDB 14 l.179, l.182 ; CRB 036 l.237, l.239 ; CRB 115 l.274.
   if (enemy.riderId) {
-    const skittish = isSkittishMount(enemy.traits, get().catalogue); // Nerveux (LDB 14 l.182) → la monture passe son tour
+    const skittish = isSkittishMount(enemy.traits, get().catalogue);
     const refusees = tourEnCoursDe(battle, enemy.id)?.ciblesRefusees ?? [];
     const foe = skittish || !frappeDArmeJouable(battle, enemy, get().catalogue) ? undefined
-      : battle.combatants.find((c) => c.kind !== enemy.kind && !isOutOfAction(c, get().catalogue) && !!c.pos && !refusees.includes(c.id) && cibleDeMeleeOuverte(enemy, c, battle.combatants) && distanceDeContact(get().scene, enemy, c, get().catalogue) <= meleeReachTiles(enemy.weapons, sceneMetresPerTile(get().scene)));
+      : battle.combatants.find((c) => c.kind !== enemy.kind && !isOutOfAction(c, get().catalogue) && !!c.pos && !refusees.includes(c.id) && cibleDeMeleeOuverte(enemy, c, battle.combatants, get().catalogue) && distanceDeContact(get().scene, enemy, c, get().catalogue) <= meleeReachTiles(enemy.weapons, sceneMetresPerTile(get().scene)));
     if (foe) { attackThenAdvance(foe); return; }
     return advanceTurn(get, set);
   }

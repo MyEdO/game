@@ -1,8 +1,8 @@
 /**
  * Les OPTIONS du Désengagement (LDB 15 l.43-49 ; CRB 035 l.45-51), une par prédicat PUR. Chacune est la source unique que
  * lisent le gate `desengagement` (`noyau/actionRegistry.ts`), l'économie du tour (`noyau/turnEconomy.ts`)
- * et le flux (`startDisengage`, `noyau/combatFlow.ts`). Purs, ils ne lisent que l'acteur, son combat, le catalogue et, pour la Fuite, sa scène,
- * jamais le store ; ils importent du noyau `combat/advantagePool`, `monde/combatants`, `mount` et `refusDuTour`.
+ * et le flux (`startDisengage`, `noyau/combatFlow.ts`). Purs, ils ne lisent que l'acteur, son combat, le catalogue et sa scène,
+ * jamais le store ; ils importent du noyau `combat/advantagePool`, `combat/surnombre`, `mount` et `refusDuTour`.
  */
 import { elanDe, regleDElanJoue } from '../../engine/elan';
 import type { Combatant } from '../../engine/types';
@@ -21,6 +21,8 @@ import { spendableAdvantage } from './advantagePool';
 import { canMove } from '../mount';
 import { defenseTestOf, defenseValue } from '../../engine/combat';
 import { refusActionDepensee, refusDuBinome, refusHorsDEtatDAgir, refusPriereImposee } from '../refusDuTour';
+import { estEncerclee } from './surnombre';
+import { t } from '../../i18n';
 
 /** Le porteur et son combat. */
 export interface CtxDeDesengagement {
@@ -28,7 +30,7 @@ export interface CtxDeDesengagement {
   battle: BattleState;
 }
 
-/** `CtxDeDesengagement` et la scène, que mesure le binôme de la Fuite (`refusDuBinome`). */
+/** `CtxDeDesengagement` et la scène, que mesurent le binôme de la Fuite (`refusDuBinome`) et l'Encerclé (`estEncerclee`). */
 export interface CtxDeFuite extends CtxDeDesengagement {
   scene: Scene | null;
 }
@@ -44,32 +46,35 @@ function retraiteCouverte({ active, battle }: CtxDeDesengagement, foe: Combatant
 }
 
 /** La voie du départ libre de l'acteur : il quitte chacun de ses Engagés sans se Désengager (`departSansDesengagement`), ou
- *  un allié couvre sa retraite de ceux qui restent (`retraiteCouverte`) ; `null` sans départ libre. LDB 85 l.373-374 ;
- *  Nuée : LDB 85 l.253 ; CRB 021 l.228 */
-export function voieDeDepartLibre(ctx: CtxDeDesengagement, cat: Catalogue): 'sans-desengagement' | 'retraite-couverte' | null {
+ *  un allié couvre sa retraite de ceux qui restent (`retraiteCouverte`), fermée à l'acteur Encerclé (`estEncerclee`) ;
+ *  `null` sans départ libre. LDB 85 l.373-374 ; Nuée : LDB 85 l.253 ; CRB 021 l.228 ; CRB 035 l.49 ; CRB 115 l.238, l.308 */
+export function voieDeDepartLibre(ctx: CtxDeFuite, cat: Catalogue): 'sans-desengagement' | 'retraite-couverte' | null {
   const foes = adversairesEngages(ctx);
   if (!foes.length) return null;
   if (departSansDesengagement(ctx.active, foes, cat)) return 'sans-desengagement';
+  if (estEncerclee(ctx.scene, ctx.battle.combatants, ctx.active, cat)) return null;
   return foes.every((f) => departSansDesengagement(ctx.active, [f], cat) || retraiteCouverte(ctx, f, cat)) ? 'retraite-couverte' : null;
 }
 
 /** Les adversaires Engagés de l'acteur dont un allié couvre la retraite (`retraiteCouverte`) : il les quitte librement,
- *  et ne se Désengage que des autres. CRB 021 l.228 ; CRB 035 l.47 */
-export function adversairesCouverts(ctx: CtxDeDesengagement, cat: Catalogue): Combatant[] {
+ *  et ne se Désengage que des autres ; aucun pour l'acteur Encerclé (`estEncerclee`). CRB 021 l.228 ; CRB 035 l.47, l.49 */
+export function adversairesCouverts(ctx: CtxDeFuite, cat: Catalogue): Combatant[] {
+  if (estEncerclee(ctx.scene, ctx.battle.combatants, ctx.active, cat)) return [];
   return adversairesEngages(ctx).filter((f) => retraiteCouverte(ctx, f, cat));
 }
 
 /** L'acteur a-t-il un départ libre (`voieDeDepartLibre`). */
-export function departLibre(ctx: CtxDeDesengagement, cat: Catalogue): boolean {
+export function departLibre(ctx: CtxDeFuite, cat: Catalogue): boolean {
   return voieDeDepartLibre(ctx, cat) !== null;
 }
 
 /** Voie de l'option « Utiliser l'Avantage » : LDB 15 l.47 ; Impitoyable LDB 10 l.591 ; Retraite stratégique
- *  AA 11 l.37, AA 13 l.74 (`retreatAdvantageCost`) ; le Momentum CRB 035 l.47. `null` = option fermée. */
+ *  AA 11 l.37, AA 13 l.74 (`retreatAdvantageCost`) ; le Momentum CRB 035 l.47 ; fermée à l'acteur Encerclé
+ *  (`estEncerclee`), CRB 035 l.49. `null` = option fermée. */
 export type VoieDAvantage = 'retraite-strategique' | 'impitoyable' | 'avantage-superieur' | 'momentum';
-export function voieDAvantage(ctx: CtxDeDesengagement, cat: Catalogue): VoieDAvantage | null {
+export function voieDAvantage(ctx: CtxDeFuite, cat: Catalogue): VoieDAvantage | null {
   const foes = adversairesEngages(ctx);
-  if (!foes.length) return null;
+  if (!foes.length || estEncerclee(ctx.scene, ctx.battle.combatants, ctx.active, cat)) return null;
   const { active, battle } = ctx;
   if (groupAdvantage()) return spendableAdvantage(battle, active) >= retreatAdvantageCost(active) ? 'retraite-strategique' : null;
   if (canDisengageWithLessAdvantage(active)) return elanDe(active) > 0 ? 'impitoyable' : null;
@@ -78,7 +83,7 @@ export function voieDAvantage(ctx: CtxDeDesengagement, cat: Catalogue): VoieDAva
 }
 
 /** L'option « Utiliser l'Avantage » est-elle ouverte (`voieDAvantage`) ? N'exige pas l'Action. */
-export function peutSacrifierLAvantage(ctx: CtxDeDesengagement, cat: Catalogue): boolean {
+export function peutSacrifierLAvantage(ctx: CtxDeFuite, cat: Catalogue): boolean {
   return voieDAvantage(ctx, cat) !== null;
 }
 
@@ -98,9 +103,11 @@ export const testeDuDesengagement = (mover: Combatant, parAcrobaties: boolean, c
 export const acrobatiesMeilleures = (mover: Combatant, cat: Catalogue): boolean =>
   acrobatiesOffertes(mover, cat) && testValue(mover, { skill: ACROBATIES }, undefined, cat) > defenseValue(mover, 'esquive', undefined, undefined, cat);
 
-/** Option « Utiliser l'Esquive » : LDB 15 l.49 ; LDB 16 l.125 ; LDB 40 l.74. `null` = ouverte, sinon la raison. */
-export function refusDEsquiveDeDesengagement({ active, battle }: CtxDeDesengagement): string | null {
-  return refusActionDepensee(battle) ?? refusHorsDEtatDAgir(active) ?? refusPriereImposee(active);
+/** Option « Utiliser l'Esquive » (ou Représentation (Acrobaties)) : LDB 15 l.49 ; LDB 16 l.125 ; LDB 40 l.74 ; l'Encerclé
+ *  (`estEncerclee`), CRB 035 l.49. `null` = ouverte, sinon la raison. */
+export function refusDEsquiveDeDesengagement({ active, battle, scene }: CtxDeFuite, cat: Catalogue): string | null {
+  return (estEncerclee(scene, battle.combatants, active, cat) ? t('agate.encercle') : null)
+    ?? refusActionDepensee(battle) ?? refusHorsDEtatDAgir(active, cat) ?? refusPriereImposee(active);
 }
 
 /** LDB 15 l.61 ; LDB 16 l.125 ; ZI 13 l.193 ; VDM 09 l.354 */

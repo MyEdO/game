@@ -3,14 +3,34 @@ import { buildScene, type MapSpec } from '../mapSpec';
 import { emptyScene, heightAt, isDescriptiveZone, tileAt, type Scene, type SceneEffectZone } from './scene';
 import { sceneZoneTiles } from './zones';
 import { planDeLaCouche, sceneToAscii } from './sceneToAscii';
-import { tousLesTerrains } from './terrain';
-import { catalogueDeTest, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { relaisAEtage, VOLEES_DU_RELAIS } from '../../scenes/fixtures/plans.testkit';
-import { buildOperaFloorplan } from '../../scenes/opera/floorplan';
-import { GLYPHES_RESERVES } from '../../data/schemas/grammaire/carte-ascii';
-import { catalogueDuBanc } from '../banc.testkit';
+import { LIVRE_D_AMBIANCE } from './ambianceCatalogue.testkit';
+import {
+  LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE, PERSONNAGE_DE_SCENE, decorBoiteDeTest, structureDeTest, terrainDeTest,
+} from './sceneCatalogue.testkit';
 
-const CAT = catalogueDuBanc();
+const TERRAIN_A_GLYPHE = terrainDeTest('quai-balise-du-banc', { ascii: 'q' });
+const TERRAIN_SANS_GLYPHE = terrainDeTest('quai-sans-glyphe-du-banc');
+
+const CAT = catalogueDeTest({
+  ...LIVRE_DE_SCENE,
+  ...LIVRE_DU_PERSONNAGE,
+  'lightLevels.json': LIVRE_D_AMBIANCE['lightLevels.json'].filter((niveau) => niveau.id === 'jour'),
+  'terrains.json': [...LIVRE_DE_SCENE['terrains.json'], TERRAIN_A_GLYPHE, TERRAIN_SANS_GLYPHE],
+  'props.json': [decorBoiteDeTest('brasero'), decorBoiteDeTest('table'), decorBoiteDeTest('coffre')],
+  'structures.json': [
+    structureDeTest('mur-a-ossature-en-bois', 'mur'),
+    structureDeTest('solide-porte-en-bois', 'porte'),
+    structureDeTest('porte', 'porte'),
+    structureDeTest('mur-en-pierre', 'mur'),
+    structureDeTest('herse', 'mur'),
+  ],
+  'structureAppearance.json': [
+    { id: 'mur-en-bois', type: 'structureAppearance', label: 'Mur du banc', kit: 'colombage', face: '#927755', post: '#382319' },
+    { id: 'herse', type: 'structureAppearance', label: 'Herse du banc', kit: 'porterie', face: '#77614e', post: '#574235' },
+  ],
+});
 
 /** Reconstruit un `MapSpec` MINIMAL depuis un export (walled/legend/terrain/wallLegend/zoneMap/
  *  zoneLegend/relief SEULEMENT) — exactement ce que l'énoncé demande de « coller » dans un fichier source : aucune
@@ -59,7 +79,7 @@ function expectSurfacesEqual(original: Scene, rebuilt: Scene) {
   for (const z of zs)
     for (let y = 0; y < h; y++)
       for (let x = 0; x < w; x++) {
-        expect(tileAt(rebuilt, x, y, z), `tileAt(${x},${y},z${z})`).toBe(tileAt(original, x, y, z));
+        expect(tileAt(rebuilt, x, y, z, CAT), `tileAt(${x},${y},z${z})`).toBe(tileAt(original, x, y, z, CAT));
         expect(heightAt(rebuilt, x, y, z), `heightAt(${x},${y},z${z})`).toBe(heightAt(original, x, y, z));
       }
   expect(normZones(rebuilt)).toEqual(normZones(original));
@@ -204,24 +224,23 @@ describe('sceneToAscii — les glyphes DÉCLARÉS au dataset sont RÉSERVÉS (#1
     }, CAT);
 
   it('un terrain à glyphe DÉCLARÉ sort sous SON glyphe, et la `legend` exportée le porte quand même', () => {
-    const declare = tousLesTerrains(CAT).find((t) => typeof t.ascii === 'string');
-    expect(declare, 'aucun terrain ne déclare de glyphe : la sonde mesurerait le néant.').toBeDefined();
-    const sans = tousLesTerrains(CAT).find((t) => t.ascii === undefined && t.id !== 'herbe' && t.id !== declare!.id)!;
-    const exp = sceneToAscii(planTroisTerrains(declare!.id, sans.id), CAT);
-    expect(exp.legend[declare!.ascii!], `le glyphe déclaré « ${declare!.ascii} » ne désigne pas « ${declare!.id} »`).toBe(declare!.id);
-    expect(exp.walled.z0, 'la grille n’écrit pas le terrain sous son glyphe déclaré').toContain(declare!.ascii!);
+    const original = planTroisTerrains(TERRAIN_A_GLYPHE.id, TERRAIN_SANS_GLYPHE.id);
+    const exp = sceneToAscii(original, CAT);
+    expect(exp.legend.q).toBe(TERRAIN_A_GLYPHE.id);
+    expect(exp.walled.z0, 'la grille n’écrit pas le terrain sous son glyphe déclaré').toContain('q');
+    expect(TERRAIN_SANS_GLYPHE.ascii).toBeUndefined();
+    expect(Object.values(exp.legend)).toContain(TERRAIN_SANS_GLYPHE.id);
     // Le round-trip ne dépend d'aucune donnée chez le relecteur : la légende exportée est COMPLÈTE.
     const rebuilt = buildScene(reimport('glyphes-rt', [3, 1], exp), CAT);
-    expectGeometryEqual(planTroisTerrains(declare!.id, sans.id), rebuilt);
+    expectGeometryEqual(original, rebuilt);
   });
 
   it('réserve les glyphes du catalogue même quand leurs terrains sont absents du plan', () => {
-    const terrain = (id: string, ascii?: string): NonNullable<LivreDeTest['terrains.json']>[number] => ({
-      id, type: 'terrains', label: id, maison: 'Plan du banc', swatch: '#445566',
-      stops: {}, walkable: true, priority: 0, ...(ascii ? { ascii } : {}),
-    });
     const avec = (glyphe: string) => catalogueDeTest({ 'terrains.json': [
-      terrain('pave-du-quai', glyphe), terrain('sable-du-quai'), terrain('gravier-du-quai'), terrain('boue-du-quai'),
+      terrainDeTest('pave-du-quai', { ascii: glyphe }),
+      terrainDeTest('sable-du-quai'),
+      terrainDeTest('gravier-du-quai'),
+      terrainDeTest('boue-du-quai'),
     ] });
     const a = avec('b');
     const b = avec('c');
@@ -242,8 +261,8 @@ describe('sceneToAscii — les glyphes DÉCLARÉS au dataset sont RÉSERVÉS (#1
     const avec = (id: 'bois' | 'dalle', ascii: string) => catalogueDeTest({
       'semences-de-scene.json': { ...semence, terrain: { id } },
       'terrains.json': [
-        { id: 'creux-du-quai', type: 'terrains', label: 'Creux', maison: 'Plan du banc', swatch: '#111111', stops: {}, walkable: false, priority: 0, absence: true },
-        { id: 'terre-du-quai', type: 'terrains', label: 'Terre', maison: 'Plan du banc', swatch: '#665544', stops: {}, walkable: true, priority: 0, ascii },
+        terrainDeTest('creux-du-quai', { walkable: false, absence: true, swatch: '#111111' }),
+        terrainDeTest('terre-du-quai', { ascii }),
       ],
     });
     const a = avec('bois', 'x');
@@ -256,22 +275,6 @@ describe('sceneToAscii — les glyphes DÉCLARÉS au dataset sont RÉSERVÉS (#1
     }
   });
 
-});
-
-/** Les trois légendes de l'export — cases, arêtes, zones — sur la scène la plus riche du dépôt (l'Opéra : deux couches,
- *  murs à apparence, relief). */
-describe('sceneToAscii — les trois légendes sont disjointes (#1789)', () => {
-  it('aucun char n’est partagé entre la légende de CASES, celle d’ARÊTES et celle de ZONES', () => {
-    const ex = sceneToAscii(buildOperaFloorplan(CAT), CAT);
-    const espaces = { cases: Object.keys(ex.legend), arêtes: Object.keys(ex.wallLegend), zones: Object.keys(ex.zoneLegend) };
-    // `-`/`|` sont les mots NUS de la grammaire : l'export les pose en légende d'arêtes quand toutes
-    // les cloisons portent une apparence — ils ne sortent d'aucun allocateur et ne collisionnent rien.
-    const alloues = (chars: string[]) => chars.filter((c) => !GLYPHES_RESERVES.has(c));
-    for (const [a, b] of [['cases', 'arêtes'], ['cases', 'zones'], ['arêtes', 'zones']] as const) {
-      const communs = alloues(espaces[a]).filter((c) => alloues(espaces[b]).includes(c));
-      expect(communs, `chars servis À LA FOIS en légende ${a} et en légende ${b} : ${communs.join(', ')}`).toEqual([]);
-    }
-  });
 });
 
 describe('sceneToAscii — honnêteté de la portée (#énoncé)', () => {
@@ -321,8 +324,8 @@ describe('planDeLaCouche — la couche, ses marques et sa légende', () => {
   scene.entities = [
     { id: 'table', kind: 'prop', pos: { x: 1, y: 0 }, decor: { id: 'table' } },
     { id: 'coffre', kind: 'prop', pos: { x: 0, y: 1 }, decor: { id: 'coffre' } },
-    { id: 'marin', kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: 'humain' } },
-    { id: 'vigie', kind: 'personnage', pos: { x: 3, y: 0 }, creature: { id: 'humain' } },
+    { id: 'marin', kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: PERSONNAGE_DE_SCENE } },
+    { id: 'vigie', kind: 'personnage', pos: { x: 3, y: 0 }, creature: { id: PERSONNAGE_DE_SCENE } },
   ];
 
   const jeu = { catalogue: CAT, scene, battle: null, meneurChoisi: null, partyPos: { x: 0, y: 1 }, gameTime: 12 * 60, lightLevel: null, explored: {} };

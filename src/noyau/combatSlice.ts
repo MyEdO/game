@@ -180,7 +180,7 @@ import { combatConditionCtx } from './combat/flowEval';
 import type { MovementBlockReason } from './combatFlow';
 import { t } from '../i18n';
 import { backstabWeapon, coupAuJet, coupAApplique, type AttackResult } from '../engine/combat';
-import { disengageFrom, isEngaged, setContact, setEngaged, clearContact, meleeReachRank } from '../engine/engagement';
+import { disengageFrom, isEngaged, setContact, setEngaged, clearContact, armePlusLongue } from '../engine/engagement';
 import { clearGrapple, setGrapple } from '../engine/grapple';
 import { groupAdvantage, mirrorPools } from '../engine/advantagePool';
 import { avantageDiffere, campGain, cederLeMomentum, spendableAdvantage, startAdvantagePools } from './combat/advantagePool';
@@ -1079,10 +1079,10 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!mount) return;
       const lien: Applique = [];
       mountUp(active, mount, lien);
-      // Monture Nerveux chevauchée : elle perd son tour propre (LDB 14 l.182) → la retirer de l'ordre
-      // (et décaler le pointeur si son slot précédait l'actif). Un destrier (sans Nerveux) garde son tour.
+      // Monture sans tour propre (`isControlledMount`) : la retirer de l'ordre, et décaler le pointeur si son slot
+      // précédait l'actif. LDB 14 l.182 ; CRB 115 l.274
       const orderPatch: Partial<BattleState> = {};
-      if (isControlledMount(mount)) {
+      if (isControlledMount(mount, get().catalogue)) {
         const mIdx = battle.order.indexOf(mount.id);
         orderPatch.order = battle.order.filter((id) => id !== mount.id);
         orderPatch.baseOrder = (battle.baseOrder ?? battle.order).filter((id) => id !== mount.id);
@@ -1097,10 +1097,10 @@ export function createCombatSlice(get: Get, set: Set) {
       const active = activeCombatant(battle);
       if (!active || !active.mountId) return;
       const mount = mountOf(battle, active);
-      const wasControlled = !!mount && isControlledMount(mount); // monture Nerveux exclue de l'ordre tant que montée
+      const wasControlled = !!mount && isControlledMount(mount, get().catalogue);
       const lien: Applique = [];
       dismount(battle, scene, active, lien);
-      // La monture Nerveux redevient un combattant indépendant → réintègre l'ordre à son rang d'Initiative.
+      // Monture sans tour propre (`isControlledMount`) : réintègre l'ordre à son rang d'Initiative.
       const orderPatch: Partial<BattleState> = {};
       if (wasControlled && mount) {
         orderPatch.order = insertByInitiative(battle.order, battle.combatants, mount.id);
@@ -2090,7 +2090,7 @@ export function createCombatSlice(get: Get, set: Set) {
       // `combatants` (ciblable / servable) ; seul son slot d'`order` est retiré — même traitement que les passagers de
       // coque (MDG 14). Les coques-VÉHICULES, elles, GARDENT leur tour (unité navire).
       const turnlessIds = new Set(all.filter((c) => isInanimate(c) && !isVehicle(c)).map((c) => c.id));
-      const order = combatOrder(all, isMerScene(scene), battleRng()).filter((id) => !turnlessIds.has(id)); // départage RAW des égalités exactes par Test d'Ag (LDB 13 l.31)
+      const order = combatOrder(all, isMerScene(scene), battleRng(), get().catalogue).filter((id) => !turnlessIds.has(id)); // départage RAW des égalités exactes par Test d'Ag (LDB 13 l.31)
       const battle: BattleState = {
         combatants: all,
         order,
@@ -3095,12 +3095,8 @@ export function cloturesDuCombat(get: Get, set: Set) {
       journaliser(get, set, [], 'information', { extra: pertes });
       if (pd.result === 'reussite') return set({ pendingAuContact: { ...pd, phase: 'choix' }, battle: { ...get().battle! } }); // le héros tranche
       if (pd.result === 'egalite') return applyAuContact(get, set, mover, foe, null); // statu quo, Action consommée
-      // Le foe (IA) l'emporte → au contact si SON arme est plus COURTE (il neutralise l'allonge adverse).
-      // Sans arme de mêlée, il frappe à Mains nues (« Personnelle », LDB 62 l.28/l.158) ; deux longueurs
-      // comparables sont requises pour conclure (l.172), sinon statu quo.
-      const fr = meleeReachRank(foe.weapons.find((w) => w.type === 'melee'));
-      const mr = meleeReachRank(mover.weapons.find((w) => w.type === 'melee'));
-      applyAuContact(get, set, mover, foe, fr != null && mr != null && fr < mr ? 'contact' : 'normal');
+      // Le foe (IA) l'emporte : au contact quand l'arme de `mover` est plus longue que la sienne (`armePlusLongue`). LDB 62 l.176
+      applyAuContact(get, set, mover, foe, armePlusLongue(mover.weapons.find((w) => w.type === 'melee'), foe.weapons.find((w) => w.type === 'melee')) ? 'contact' : 'normal');
     },
     // Cycle Chance/+1 DR/Pacte/Résilience (spec `grapple`) : foe (atk) figé, seul le jet de l'acteur se (re)joue.
     // « Appliquer » : le Test opposé est payé (`payerLEmpoignade`). Succès → l'acteur choisit (phase 'options') ; échec →
