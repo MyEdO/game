@@ -266,23 +266,31 @@ describe('le pont rejoint un salon', () => {
     }
   });
 
-  it('Contre-sort : nouvelles filtre le lancer du MJ avant la réponse dans la Suite JSON', async () => {
-    const declarer = ['contreSort', 'declaration', 'solo', repondantDuContreSort];
-    const lancer = ['contreSort', repondantDuContreSort];
+  it('Contre-sort : nouvelles filtre le lancer du MJ jusqu’à la réponse du candidat dans la Suite JSON', async () => {
+    const lancer = ['cascadeEnBande', repondantDuContreSort];
     const trames = surUnBancHorsTest((banc) => {
       const get = banc.getState;
       const instantane = () => serializeMessage({ kind: 'snapshot', data: instantaneDeLaCoop(get()) });
+      const courante = () => { const seq = get().pendingCascade!; return seq.participants[seq.cursor]; };
       armerLeCarreau(banc, testScene(), () => herosDeScenario(idsDeTest, 'sorcier'));
-      lancerLeCarreau(banc);
+      lancerLeCarreau(banc, 95);
       try {
         expect(get().pendingCast!.result).toMatchObject({ roll: 30, target: 75, sl: 4 });
-        expect(get().pendingCounterspell!.participants[0]).toMatchObject({ id: repondantDuContreSort, result: null });
         const avant = instantane();
-        appliquerLIntentionDUnSiege(get, 1, 'jetRegler', declarer);
-        const declare = instantane();
+        get().jetValider('incantation');
+        const declaration = courante();
+        expect(declaration).toMatchObject({ kind: 'declaration-de-contre-sort', actorId: repondantDuContreSort });
+        const declarer: [string, unknown[]][] = [['jetRegler', ['cascade', 'choix', 'solo', declaration.id]], ['jetValider', ['cascade']]];
+        const declarations = declarer.map(([verbe, args]) => {
+          const trame = instantane();
+          appliquerLIntentionDUnSiege(get, 1, verbe, args);
+          return trame;
+        });
+        expect(courante().kind, 'chemin : la bande du Contre-sort tient le curseur').toBe('contre-sort');
+        const bande = instantane();
         appliquerLIntentionDUnSiege(get, 1, 'jetLancer', lancer);
-        expect(get().pendingCounterspell!.participants[0].result).toBeTruthy();
-        return { avant, declare, apres: instantane() };
+        expect(courante().participants![0].result).toBeTruthy();
+        return { avant, declarer, declarations, bande, apres: instantane() };
       } finally {
         vi.restoreAllMocks();
       }
@@ -299,24 +307,27 @@ describe('le pont rejoint un salon', () => {
       .toMatchObject({ resultat: t('ecran.jet.cache'), cible: null, dr: null, verdict: null, detail: null });
     expect(avant.vue.zones['fenetre.corps'].map((e) => e.id)).not.toContain('surincantation');
     const fenetre = avant.vue.projection.fenetre!;
-    expect(fenetre.gestes.map((g) => g.flux)).not.toContain('incantation');
-    expect(fenetre.gestes).toContainEqual(expect.objectContaining({ flux: 'contreSort', verbe: 'jetLancer' }));
+    expect(fenetre.gestes.filter((g) => g.flux === 'incantation'), 'du jet masqué, seule la validation, qui cède la main').toEqual([{ verbe: 'jetValider', flux: 'incantation' }]);
     expect(Object.keys(fenetre.fermes).every((id) => !id.includes('@incantation'))).toBe(true);
-    const reglages = avant.vue.zones['fenetre.reglages'];
-    expect(reglages.some((e) => e.id.includes('@incantation'))).toBe(false);
-    expect(reglages.some((e) => e.id.includes('@contreSort'))).toBe(true);
+    expect(avant.vue.zones['fenetre.reglages'].some((e) => e.id.includes('@incantation'))).toBe(false);
     expect(JSON.stringify(avant)).not.toMatch(/"≤ 75"|"d100":30|"resultat":"30"|"DR \+4"|"1 pas sur 1"/);
 
-    expect(appel('jouer', { type: 'jetRegler', args: declarer })).toMatchObject({ ok: true });
-    await recevoir(ws, trames.declare);
-    suiteDe(appel('nouvelles'));
+    for (const [i, [type, args]] of trames.declarer.entries()) {
+      await recevoir(ws, trames.declarations[i]);
+      suiteDe(appel('nouvelles'));
+      expect(appel('jouer', { type, args })).toMatchObject({ ok: true });
+    }
+    await recevoir(ws, trames.bande);
+    const bande = suiteDe(appel('nouvelles'));
+    expect(bande.vue.projection.jets.find((j) => j.flux === 'cascadeEnBande')?.lignes.map((l) => l.etat), 'la bande : le jet figé masqué, la rangée à jouer')
+      .toEqual(['masque', 'aJouer']);
+    expect(JSON.stringify(bande)).not.toMatch(/"d100":30|"DR \+4"/);
     expect(appel('jouer', { type: 'jetLancer', args: lancer })).toMatchObject({ ok: true });
-    expect(await intentionsParties(ws)).toEqual([['jetRegler', declarer], ['jetLancer', lancer]]);
+    expect(await intentionsParties(ws)).toEqual([...trames.declarer, ['jetLancer', lancer]]);
     await recevoir(ws, trames.apres);
     const apres = suiteDe(appel('nouvelles'));
-    expect(apres.vue.projection.jets.find((j) => j.flux === 'incantation')?.lignes[0])
-      .toMatchObject({ etat: 'revele', cible: 75, jet: { d100: 30, dr: 4, verdict: 'reussite' } });
-    expect(apres.vue.zones['fenetre.corps'].find((e) => e.id === 'jet')).toMatchObject({ resultat: '30', cible: '≤ 75', dr: 'DR +4' });
+    expect(apres.vue.projection.jets.find((j) => j.flux === 'cascadeEnBande')?.lignes[0])
+      .toMatchObject({ etat: 'revele', jet: { d100: 30, dr: 4, verdict: 'reussite' } });
   });
 
   it('M1, M2 — assis, après chaque instantané sa vue est celle de l’hôte, ses gestes émettent des intentions ; le journal de l’hôte arrive une fois', async () => {

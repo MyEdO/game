@@ -1186,7 +1186,7 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
     case 'aideMedicale':
       return aideOperante(c, 'medicalAid') ? null : { op: 'aideMedicale' };
     case 'heal':
-      return (soinMagiqueOperant(c) && cappedHealAmount(c, 1) > 0) || aideOperante(c, ctx.sourceSpellId != null ? 'magic' : 'medicalAid') ? null : { op: 'heal' };
+      return (soinMagiqueOperant(c, cat) && cappedHealAmount(c, 1, cat) > 0) || aideOperante(c, ctx.sourceSpellId != null ? 'magic' : 'medicalAid') ? null : { op: 'heal' };
     case 'preventInfection':
       return plaieAPanser(c) ? null : { op: 'preventInfection' };
     default: return null;
@@ -1340,7 +1340,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'heal': {
-        const n = soinMagiqueOperant(target) ? Math.max(0, formuleDuCtx(o.amount, sujets, ctx) + slBonus(ctx, o.perSL)) : 0; // AA 10 l.134
+        const n = soinMagiqueOperant(target, cat) ? Math.max(0, formuleDuCtx(o.amount, sujets, ctx) + slBonus(ctx, o.perSL)) : 0; // AA 10 l.134
         // LDB 62 l.250 ; LDB 09 l.260
         soigner(target, n, ctx.sourceSpellId != null);
         absorber(receiveMedicalAid(target)); // LDB 18 l.311
@@ -1687,7 +1687,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         if (o.choix && ctx.onChoixDeTrait?.(target, o, choixDuTrait(o.trait.id, target, cat), ctx)) break;
         const duree = durationFromOp(o, ctx, sujets);
         for (const inst of traitsOctroyes(o, { lanceur: ref, porteur: target, cibles: tablesDuTirage(o).map((table) => tirerUneCible(table, rng, cat)), sl: ctx.sl, drDIncantation: ctx.drDIncantation, src: source }, cat)) {
-          const accorde = grantTrait(target, inst, ctx.idNeuf);
+          const accorde = grantTrait(target, inst, ctx.idNeuf, cat);
           target.activeEffects = target.activeEffects ?? [];
           target.activeEffects.push({
             label: nomDeSource(ctx), bonus: 0,
@@ -1710,7 +1710,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           return i >= 0;
         });
         removeActiveEffects(target, (e) => porteurs.includes(e), sortie, cat);
-        for (const g of permanents) removeGrantedTrait(target, g);
+        for (const g of permanents) removeGrantedTrait(target, g, cat);
         for (const g of accordes) emettre(target, { genre: 'effet', ...sur(target), op: { op: 'grantTrait', trait: { ...chargeDuTrait(g), id: o.trait.id } }, valeur: -1 });
         break;
       }
@@ -1872,7 +1872,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'banish': {
         if (!groupGate(o.onlyGroups)) break;
         // LDB 85 l.98, l.199
-        constaterDeces(target, { genre: o.narration === 'unravel' ? 'dissolution' : 'bannissement' }, auteur, sortie);
+        constaterDeces(target, { genre: o.narration === 'unravel' ? 'dissolution' : 'bannissement' }, auteur, sortie, cat);
         break;
       }
       case 'removeShipPoste': {
@@ -1942,7 +1942,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'suppressPsych': {
         const duree = durationFromCtx(ctx);
-        if (!target.psychTraits?.length && !effectivePsychTraits(target, cat).length && !isFrenzyCapable(target)) {
+        if (!target.psychTraits?.length && !effectivePsychTraits(target, cat).length && !isFrenzyCapable(target, cat)) {
           lines.push(entreeSansObjet(target, { op: 'suppressPsych' }));
           break;
         }
@@ -2287,7 +2287,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const d10Chute = de('degats');
         // La ligne de chute, puis les faits que `applyFall` émet (LDB 15 l.80, l.84).
         const chute: Applique = [];
-        applyFall(target, metres, d10Chute, chute);
+        applyFall(target, metres, d10Chute, chute, cat);
         lines.push(ligneDeTexte(table === undefined ? t('op.chute.sansTable', { name: nomDe(target), m: metres }) : t('op.chute', { name: nomDe(target), table, m: metres })));
         absorber(chute);
         break;

@@ -109,7 +109,10 @@ describe('Test de résistance sous garde `relation` des `effects`', () => {
   });
 
   it('sur un adversaire : le Test de Calme s’ouvre pour la cible', () => {
-    const { H, E } = setup();
+    const { H, A, E } = setup();
+    // Sans Contre-sort : les sorciers ont déjà tenté leur Dissipation ce Round. LDB 46 l.156
+    H.dispelledThisRound = true;
+    A.dispelledThisRound = true;
     lancer(E, H, SORT_TEST_GARDE);
     expect(etapesDeTest().map((s) => ({ acteur: s.actorId, teste: s.teste }))).toEqual([{ acteur: H.id, teste: { skill: { id: 'calme' } } }]);
   });

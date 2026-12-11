@@ -29,7 +29,7 @@ import type { BuiltCascadeStep } from './stepBrand';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import type { GenreDeCascade } from './tablesPosees';
-import { openCastCascade, activeCombatant, commitPlacedZone, startDisengage, openAttackCascade, advanceTurn } from './combatFlow';
+import { applyCounterspellOutcome, openCastCascade, activeCombatant, commitPlacedZone, startDisengage, openAttackCascade, advanceTurn } from './combatFlow';
 import { emptyScene } from './monde/scene';
 import { bus, EVT } from './bus';
 import { avanceEtapeCascade, TESTE_DE_TEST } from './cascade.testkit';
@@ -840,23 +840,29 @@ describe('#3981 — la clôture d’un jet hôte hors combat rend le slot à son
     expect(get().pendingCascade?.participants[get().pendingCascade!.cursor]?.id, 'prémisse : la sortie a mené à la note').toBe('note');
   });
 
-  /** L'hôte clos hors du curseur : sa branche se joue, l'étape au curseur reste à jouer, l'hôte sort de la séquence. */
+  /** L'hôte appendu hors du curseur n'a pas la main (#6586) : ses verbes sont refusés et l'étape au curseur n'est pas
+   *  appliquée à sa place ; elle jouée, l'hôte prend le curseur et sa branche se joue. */
   const hoteHorsDuCurseur = (auCurseur: BuiltCascadeStep) => {
     startCascade(get, set, { title: 'Avant', purpose: 'test', steps: [auCurseur] });
     runFlow(get, set, { ...testDeForce, reussite: posee('x'), echec: posee('x') });
     expect(get().pendingCascade?.participants.map((s) => s.jet ?? s.id), 'prémisse : l’hôte est appendu derrière le curseur').toEqual([auCurseur.id, 'test']);
+    const sequence = get().pendingCascade!.participants.map((s) => s.id);
     get().jetLancer('test');
     get().jetValider('test');
-    expect(get().flags.x, 'la branche du Test est jouée').toBe(true);
+    expect(get().pendingTest?.roll ?? null, 'le Test hors du curseur ne se lance pas').toBeNull();
+    expect(get().flags.x, 'sa branche attend').toBeUndefined();
     expect(apples, 'l’étape au curseur n’est pas appliquée à la place de l’hôte').toBe(0);
     const slot = get().pendingCascade;
     expect(slot?.title, 'le slot « Avant » est conservé').toBe('Avant');
-    expect(slot?.participants.map((s) => s.id), 'l’hôte clos sort de la séquence').toEqual([auCurseur.id]);
-    expect(slot?.cursor, 'le curseur reste sur son étape').toBe(0);
+    expect([slot?.participants.map((s) => s.id), slot?.cursor], 'la séquence est intacte, le curseur sur son étape').toEqual([sequence, 0]);
+    avanceEtapeCascade(get);
+    expect(get().pendingCascade?.participants[get().pendingCascade!.cursor]?.jet, 'l’hôte prend le curseur').toBe('test');
+    avanceEtapeCascade(get);
+    expect(get().flags.x, 'la branche du Test est jouée').toBe(true);
     expect(get().pendingTest).toBeNull();
   };
-  it('un hôte clos derrière une note au curseur : la note reste à jouer', () => hoteHorsDuCurseur(note()));
-  it('un hôte clos derrière un jet du meneur non lancé : la branche n’est pas perdue', () => hoteHorsDuCurseur(
+  it('un hôte derrière une note au curseur attend la note', () => hoteHorsDuCurseur(note()));
+  it('un hôte derrière un jet du meneur non lancé attend ce jet, et sa branche n’est pas perdue', () => hoteHorsDuCurseur(
     monoStep({ id: 'jet-meneur', kind: KIND_INERTE, actor: get().party[0], label: fixtureText('Jet meneur'), difficulty: 'intermediaire', stake: voyageStakeRef('equipage-progression'), ligne: { valeur: 50 }, teste: TESTE_DE_TEST })!,
   ));
 
@@ -899,6 +905,8 @@ describe('#4248 — l’hôte d’incantation se clôt par la sortie d’hôte',
     H.pos = { x: 10, y: 10 }; E.pos = { x: 14, y: 10 };
     H.wounds = blessuresDeBase(99, 99, H); E.wounds = blessuresDeBase(99, 99, E);
     if (ia) b.turn = b.order.indexOf(E.id);
+    // Le Sort de l'IA sans Contre-sort : le sorcier a déjà tenté sa Dissipation ce Round. LDB 46 l.156
+    if (ia) H.dispelledThisRound = true;
     banc.setState({ battle: { ...b }, pendingCast: null, pendingCascade: null });
     return ia ? { lanceur: E, cible: H } : { lanceur: H, cible: E };
   }
@@ -1028,13 +1036,10 @@ describe('#4248 — l’hôte d’incantation se clôt par la sortie d’hôte',
         result: { cast: true, roll: 22, target: 60, sl: drFixe(4), isCritical: true, isFumble: false },
         ...(zone ? { zone: { center: null } } : {}),
       },
-      pendingCounterspell: { participants: [{
-        id: cible.id, interactive: true, declared: 'solo',
-        result: { dispelled: true, counter: { roll: 5, target: 60, sl: drFixe(6), success: verdictFixe(true), isDouble: false }, casterNetSL: -2, log: ligneDeTexte('Dissipé') },
-      }] },
     });
     openCastCascade(banc.getState, banc.setState, lanceur);
-    banc.getState().jetValider('contreSort');
+    applyCounterspellOutcome(banc.getState, banc.setState, cible,
+      { dispelled: true, counter: { roll: 5, target: 60, sl: drFixe(6), success: verdictFixe(true), isDouble: false }, casterNetSL: -2, log: ligneDeTexte('Dissipé') });
     expect(banc.getState().pendingCast?.result).toMatchObject({ dispelled: true, cast: false, isCritical: true });
     banc.getState().jetValider('incantation');
 

@@ -5,7 +5,6 @@
  */
 import { ELAN_NUL } from '../engine/elan';
 import { FLOW_VERBS } from './flowVerbs';
-import { ligneDeTexte } from '../engine/journal';
 import type { FlowKey } from './flowVerbs';
 import type { Combatant } from '../engine/types';
 import type { RollBreakdown } from '../engine/combat';
@@ -83,19 +82,8 @@ export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
     state: { pendingCast: { casterId: 'H', targetId: 'H', spellId: 'drain', missile: false, result: { cast: false, roll: 88, target: T, sl: -4, isCritical: false, isFumble: false } } },
     read: (s) => ({ roll: P<{ result: { roll: number } }>(s, 'pendingCast').result.roll, success: P<{ result: { cast: boolean } }>(s, 'pendingCast').result.cast }),
   },
-  // Contre-sort / Opposition : le jet d'incantation ENNEMI est FIGÉ dans `pendingCast` — les deux
-  // accesseurs de dé l'y relisent pour re-opposer, la fixture doit donc le poser.
-  contreSort: {
-    state: {
-      pendingCast: { casterId: 'E', targetId: 'H', spellId: 'drain', missile: false, result: ENEMY_CAST },
-      pendingCounterspell: { participants: [{ id: 'H', interactive: true, declared: 'solo', result: { dispelled: false, counter: rateTR, casterNetSL: 7, log: ligneDeTexte('') } }] },
-    },
-    pid: 'H',
-    read: (s) => ({
-      roll: P<{ participants: { result: { counter: { roll: number } } }[] }>(s, 'pendingCounterspell').participants[0].result.counter.roll,
-      success: P<{ participants: { result: { counter: { success: boolean } } }[] }>(s, 'pendingCounterspell').participants[0].result.counter.success,
-    }),
-  },
+  // Opposition : le jet d'incantation ENNEMI est FIGÉ dans `pendingCast` — l'accesseur de dé l'y relit pour
+  // re-opposer, la fixture doit donc le poser.
   opposition: {
     state: {
       pendingCast: { casterId: 'E', targetId: 'H', spellId: 'drain', missile: false, result: ENEMY_CAST },

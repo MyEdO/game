@@ -11,6 +11,9 @@ import { seedBattleRng } from './battleRng';
 import { parseQualityInstance } from '../data/refFormatLivre';
 import { combatAdvanceBlocked } from './combatGate';
 import type { Weapon } from '../engine/types';
+import { FLOWS } from './rollFlowSpecs';
+import { VERBES_DE_JET } from './flowVerbs';
+import { tableTotale } from '../lib/tableTotale';
 
 const CAT = catalogueDuBanc();
 
@@ -131,7 +134,7 @@ describe('#1765 — une étape hôte de défense n’est prête que sa défense 
     throw new Error('aucune graine ne mesure la chaîne déstabilisée');
   });
 
-  it('« Appliquer » hors de l’étape de défense est refusé : la fenêtre ne se ferme que depuis son étape', () => {
+  it('hors de l’étape de défense, ses gestes sont refusés (`etapesDues`) : la fenêtre ne se joue que depuis son étape', () => {
     // Graine 2, arme sans Déstabilisante : le coup touche, la Déviation se valide, et la défense du maillon
     // suivant est posée quand le curseur est sur l'étape `critique`.
     const { tireur, ours } = setup(2, { destabilisante: false });
@@ -144,11 +147,14 @@ describe('#1765 — une étape hôte de défense n’est prête que sa défense 
     const avant = etapeCourante();
     expect(avant?.kind).toBe('critique');
     expect(defenseDuMaillon()).toBe(true);
-    g().jetLancer('defense');
     const pd = g().pendingDefense;
-    expect(pd?.result).toBeTruthy();
+    expect(FLOWS.defense.fermetures(g)).toEqual(tableTotale(VERBES_DE_JET, () => 'etapesDues'));
+    g().jetLancer('defense');
     g().jetValider('defense');
-    expect(g().pendingDefense, 'la défense du maillon vit encore').toBe(pd);
+    expect(g().pendingDefense, 'la défense du maillon vit, sans jet').toBe(pd);
     expect(etapeCourante(), 'le curseur n’a pas bougé').toBe(avant);
+    jusquALaDefense();
+    g().jetLancer('defense');
+    expect(g().pendingDefense?.result, 'à son étape, la défense se lance').toBeTruthy();
   });
 });

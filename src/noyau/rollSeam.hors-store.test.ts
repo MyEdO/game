@@ -1,9 +1,11 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { bibliothequeDe, composer } from '../data/schemas/catalogue/catalogue';
+import { catalogueBranche } from '../engine/policy';
 import { type CascadeApplier } from './cascade';
 import { spyApplier, TESTE_DE_TEST } from './cascade.testkit';
-import { openRoll, openSequence, monoStep, rollTitle, composeRollLabel, type RollRequest } from './rollSeam';
+import { openRoll, openSequence, monoStep, rollTitle, composeRollLabel, effectiveTarget, type RollRequest } from './rollSeam';
 import type { Applique } from '../engine/faits';
 import { ligneDeTexte } from '../engine/journal';
 import { recapDe } from './recapLine';
@@ -21,6 +23,18 @@ import type { EntreeDuJournal } from '../engine/journal';
 const CATALOGUE = catalogueDeTest(livreDe(catalogueDuBanc()));
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CATALOGUE }); });
+
+it('borne la cible et traduit la difficulté selon le cœur du catalogue reçu', () => {
+  const a = catalogueDeTest({ 'reglesOptionnelles.json': REGLES_DES_FLUX });
+  const b = composer(bibliothequeDe(a), { ...a.composition, coeur: '5e' });
+  banc.recomposer(a);
+
+  expect([a, b, a].map((cat) => {
+    const { target, clamped, drComptes } = effectiveTarget(undefined, {}, 'accessible', 110, cat);
+    return [target, clamped ?? 0, drComptes ?? 0];
+  })).toEqual([[99, -31, 0], [110, 0, 2], [99, -31, 0]]);
+  expect(catalogueBranche()).toBe(a);
+});
 
 /**
  * SEAM DE JET UNIQUE — Ronde 0 (#275 substrat). Couvre les 3 surfaces (M/V/I) que `openRoll` DÉRIVE

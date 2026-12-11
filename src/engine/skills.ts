@@ -513,6 +513,9 @@ export interface OptionsDuGroupe {
   impose?: Combatant;
   /** Le nombre d'aidants au plus, que la règle du Test borne en deçà du plafond du jeteur, à toute édition. MDG 12 l.462 */
   aidantsMax?: number;
+  /** Qui peut mener ou jeter seul le Test au lieu de qui possède sa Compétence (`possesses`), la mise hors d'action
+   *  restant exclue ; les aidants n'en dépendent pas (`aidantsEligibles`). LDB 46 l.156 ; LDB 85 l.205-207 */
+  tenter?: (c: Combatant) => boolean;
 }
 
 /** Une voie d'un Test au choix : le Test, et les modificateurs qu'il pose sur la cible. */

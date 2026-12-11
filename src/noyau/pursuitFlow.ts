@@ -33,7 +33,8 @@ import { rollTest } from '../engine/tests';
 import { effectiveMovement } from '../engine/encumbrance';
 import { pursuitTargetMovementBonus } from '../engine/combatFeatures/dispatch';
 import type { Combatant, Difficulty } from '../engine/types';
-import { byId, combatStakeRef } from '../data/index';
+import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { battleRng } from './battleRng';
 import { rollBatchParticipant } from './cascade';
 import { spawnEnemy } from './monde/spawn';
@@ -53,7 +54,7 @@ import type { RNG } from '../engine/dice';
 import type { BatchParticipant, CascadeStep } from './pendings';
 import type { Jeu } from './etat';
 import { t } from '../i18n';
-import { dataLabel } from '../data';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { stepDetail, stepManche, stepPrecision, idDansLaSequence } from './rollSeam';
 import type { PlayerText } from '../i18n/playerText';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
@@ -161,8 +162,8 @@ function runners(s: Pick<Jeu, 'party'>, retires: readonly string[] = []): Combat
  *  d'une Poursuite quand une capacité le confère (Fuite ! variante AA 13 l.68 — `pursuitTargetBonus`,
  *  active en mode « Avantage de groupe »). Le groupe est la Cible quand il FUIT. SOURCE UNIQUE du M de
  *  poursuite : le plus lent de la course et le DR de vitesse en découlent tous deux. */
-export function pursuedMovement(h: Combatant, partyRole: 'fleeing' | 'pursuing'): number {
-  return effectiveMovement(h) + (partyRole === 'fleeing' ? pursuitTargetMovementBonus(h) : 0);
+export function pursuedMovement(h: Combatant, partyRole: 'fleeing' | 'pursuing', cat: Catalogue): number {
+  return effectiveMovement(h, cat) + (partyRole === 'fleeing' ? pursuitTargetMovementBonus(h, cat) : 0);
 }
 
 /** RANGÉE d'un coureur dans la manche : son Test de Mouvement, monté par le MONTEUR CANONIQUE
@@ -176,13 +177,13 @@ export function pursuedMovement(h: Combatant, partyRole: 'fleeing' | 'pursuing')
  *  tient — héros conduit par l'IA — et toute rangée en cadence Auto/Rapide, où les jets se lancent
  *  sans influence. Une rangée témoin NAÎT avec son `result` (roulé ici) : son DR compte dans la
  *  comparaison de la manche et `stepReady` ne l'attend jamais. */
-function pursuitRow(get: Get, h: Combatant, skill: string, label: string): BatchParticipant {
+function pursuitRow(s: Jeu, h: Combatant, skill: string, label: PlayerText, cat: Catalogue): BatchParticipant {
   const teste = { skill: { id: skill } };
   const row: BatchParticipant = {
     id: h.id, label, teste, difficulty: PURSUIT_DIFFICULTY, result: null, interactive: true,
-    ...rollStep({ actor: h, test: teste, difficulty: PURSUIT_DIFFICULTY }),
+    ...rollStep({ actor: h, test: teste, difficulty: PURSUIT_DIFFICULTY }, cat),
   };
-  if (!cadenceAuto() && jetSurfaced(get(), h)) return row;
+  if (!cadenceAuto() && jetSurfaced(s, h)) return row;
   return { ...row, interactive: false, result: rollBatchParticipant(row, battleRng()) };
 }
 
@@ -190,15 +191,17 @@ function pursuitRow(get: Get, h: Combatant, skill: string, label: string): Batch
  *  coureur. La POSSESSION est posée par le mint (`bandStep`) : plusieurs coureurs → fenêtre de GROUPE
  *  (l.92, « tout participant » — sans elle l'arbitre rend `undefined` et l'invité ne verrait jamais la
  *  manche où se tient son Test), un seul coureur → SON `actorId`. */
-function pursuitRoundBand(get: Get, p: PursuitPayload, label: string): BuiltCascadeStep | undefined {
-  const participants = runners(get(), p.retires).map((h) => pursuitRow(get, h, p.skill, label));
+function pursuitRoundBand(get: Get, p: PursuitPayload): BuiltCascadeStep | undefined {
+  const s = get();
+  const label = testSkillLabel({ skill: { id: p.skill } }, s.catalogue);
+  const participants = runners(s, p.retires).map((h) => pursuitRow(s, h, p.skill, label, s.catalogue));
   return bandStep({
     // L'id est une ADRESSE (rang dans la séquence) ; la MANCHE, elle, voyage sur `meta.round` (#1852).
     id: idDansLaSequence(get, 'pursuit'),
     kind: PURSUIT_MOVE_KIND,
     icon: 'voyage/a-pied',
-    label: stepManche(p.manche, dataLabel(label)),
-    stake: combatStakeRef('poursuite-manche', { values: { distance: p.distance, evasion: p.escapeAt } }),
+    label: stepManche(p.manche, label),
+    stake: combatStakeRef('poursuite-manche', { values: { distance: p.distance, evasion: p.escapeAt } }, s.catalogue),
     meta: { round: p.manche },
   }, participants);
 }
@@ -209,7 +212,7 @@ function pursuitRoundBand(get: Get, p: PursuitPayload, label: string): BuiltCasc
 function resolvePursuitFoe(ref: LivingRef, index: number, skillId: string, cat: Catalogue): PursuitFoe {
   const id = `foe-${index + 1}`;
   const fiche = spawnEnemy('id' in ref ? { ref: ref.id } : { statblock: ref.custom }, id, { x: 0, y: 0 }, undefined, cat);
-  return { id, label: nomDe(fiche), movement: effectiveMovement(fiche), skill: testValue(fiche, { skill: { id: skillId } }, undefined, cat) };
+  return { id, label: nomDe(fiche), movement: effectiveMovement(fiche, cat), skill: testValue(fiche, { skill: { id: skillId } }, undefined, cat) };
 }
 
 /** Pourquoi la poursuite ne démarre pas : aucun adversaire ou aucun coureur ; `null` sinon. PUR. */
@@ -248,12 +251,11 @@ export function startGroundPursuit(get: Get, set: Set, spec: PursuitSpec): void 
  *  DÉCISION (l.94) est une étape de choix portée par un héros du camp qui décide. */
 function pursuitRoundFactory(get: Get, seq: PursuitSequence): SequenceRound<PursuitPayload> | undefined {
   const p = seq.chargeUtile;
-  const label = byId('skill', p.skill)?.label ?? p.skill;
   if (p.phase === 'course') {
     // Le rang de MANCHE DE COURSE avance ici et repart avec la charge utile (le socle l'applique) : les
     // fenêtres de décision de l.94 n'en consomment aucun.
     const manche = p.manche + 1;
-    const band = pursuitRoundBand(get, { ...p, manche }, label);
+    const band = pursuitRoundBand(get, { ...p, manche });
     if (!band) return undefined;
     return {
       title: stepPrecision(t('pursuit.titreManche', { n: manche }), distanceDite(p)),
@@ -346,7 +348,8 @@ function campsOf(get: Get, p: PursuitPayload, done: MancheClose, rng: RNG, log: 
   const partyRolls = done.participants
     .filter((s) => s.kind === PURSUIT_MOVE_KIND)
     .flatMap((s) => (s.participants ?? []).map((r) => ({ actorId: r.id, sl: r.result?.sl ?? 0 })));
-  const heros = runners(get(), p.retires).map((h) => ({ id: h.id, label: nomDe(h), m: pursuedMovement(h, p.partyRole) }));
+  const s = get();
+  const heros = runners(s, p.retires).map((h) => ({ id: h.id, label: nomDe(h), m: pursuedMovement(h, p.partyRole, s.catalogue) }));
   // Plus lent de la course = min des Mouvements de TOUS les participants (héros + adversaires).
   const slowest = Math.min(...heros.map((h) => h.m), ...p.foes.map((f) => f.movement));
   const party: PursuitRunner[] = heros.map((h) => ({
@@ -357,7 +360,7 @@ function campsOf(get: Get, p: PursuitPayload, done: MancheClose, rng: RNG, log: 
     // Adversaires (pas des PJ) : aucune rangée nulle part pour leur jet — le journal est la SEULE
     // surface. Le jet teste la Compétence de la manche — la MÊME que celle des rangées des coureurs.
     const teste = { skill: { id: p.skill } };
-    const t = rollTest({ porteur: f.id ?? null, teste }, f.skill, PURSUIT_DIFFICULTY, rng);
+    const t = rollTest({ porteur: f.id ?? null, teste }, f.skill, PURSUIT_DIFFICULTY, rng, 0, undefined, s.catalogue);
     log.push({ sorte: 'jet', camp: campDuJet(f.label, { teste, difficulte: PURSUIT_DIFFICULTY }, t), reussi: t.success });
     return { id: f.id ?? f.label, label: f.label, movement: f.movement, total: t.sl + pursuitMoveBonus(f.movement, slowest) };
   });

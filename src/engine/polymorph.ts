@@ -28,7 +28,7 @@ export function polymorphOps(target: Combatant, ref: string, cat: Catalogue): Ga
   for (const k of ['force', 'endurance', 'agilite', 'dexterite'] as const) {
     const v = cr.char[k];
     if (typeof v === 'number') {
-      const diff = v - baseWithTraits(target, k);
+      const diff = v - baseWithTraits(target, k, cat);
       if (diff !== 0) ops.push({ op: 'charMod', characteristic: k, mod: diff });
     }
   }

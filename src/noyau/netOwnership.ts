@@ -299,10 +299,15 @@ const repondant = (id: string, result: unknown): ParticipantDeJetFige[] => [{ id
  */
 export const JET_FIGE = {
   defense: (pd: PendingDefense): JetFige => ({ ownerId: pd.attackerId, participants: repondant(pd.defenderId, pd.result) }),
-  /** Les répondants de l'incantation : l'opposition de cible et le Contre-sort. */
-  incantation: (s: Pick<Jeu, 'pendingCastOpposition' | 'pendingCounterspell'>, pc: PendingCast): JetFige => ({
+  /** Les répondants de l'incantation : l'opposition de cible, et les candidats au Contre-sort dont la déclaration
+   *  reste due (`attendus`, `combatFlow.contreSortAttendu`), à qui le jet du lanceur reste caché. Fiche
+   *  `user-doctrine-declaration-avant-jets` */
+  incantation: (s: Pick<Jeu, 'pendingCastOpposition'>, pc: PendingCast, attendus: readonly { id: string }[]): JetFige => ({
     ownerId: pc.casterId,
-    participants: [...(s.pendingCastOpposition?.participants ?? []), ...(s.pendingCounterspell?.participants ?? [])],
+    participants: [
+      ...(s.pendingCastOpposition?.participants ?? []),
+      ...attendus.map(({ id }) => ({ id, interactive: true })),
+    ],
   }),
   desengagement: (pd: PendingDisengage): JetFige => ({ ownerId: pd.foeId, participants: repondant(pd.moverId, pd.def) }),
   auContact: (pd: PendingAuContact): JetFige => ({ ownerId: pd.foeId, participants: repondant(pd.moverId, pd.def) }),
@@ -611,8 +616,7 @@ const routeDuVerbeDeJet = (verbe: RollVerb): Route => ({
  *  - le réglage du monde (`qui`, l'abandon de la séquence) : le siège du monde (`ROUTE_DU_MONDE`) ;
  *  - le réglage que le siège d'un autre combattant joue (`porteurDeLaValeur` : les Bandages, LDB 74 l.41) : ce
  *    combattant ;
- *  - un réglage de rangée (l'arme d'enfoncement, EDO 11 l.93) : le combattant de la rangée (`pid`) ; sans rangée, un
- *    réglage `toutes` (la déclaration du Contre-sort) : le siège qui tient une de ses rangées encore à régler ; la
+ *  - un réglage de rangée (l'arme d'enfoncement, EDO 11 l.93) : le combattant de la rangée (`pid`) ; la
  *    rangée d'un flux dont elle n'est pas un combattant (l'étape de cascade) : le repli universel ;
  *  - sur un flux MONO : le porteur du jet (`routeJet`), comme son lancer — sur le Sort d'un ennemi, dont la
  *    fenêtre est à tous (`'*'`), le siège qui joue l'ennemi, jamais un autre ;
@@ -629,7 +633,7 @@ const ROUTE_DU_REGLAGE: Route = {
     const w: FlowVerbs = FLOW_VERBS[flux];
     if (declaration.portee === 'rangee') {
       if (w.kind === 'multi' && !w.pidIsActor) return null;
-      return pid === undefined && declaration.toutes ? declaration.toutes(s).some((id) => seatInfluences(s, seat, id)) : seatInfluences(s, seat, idArg(pid));
+      return seatInfluences(s, seat, idArg(pid));
     }
     return w.kind === 'mono' ? routeJet(w.jetOwner, false).rule(s, seat, args) : null;
   },

@@ -1,0 +1,50 @@
+import { expect, it } from 'vitest';
+import { bibliothequeDe, composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { travelActivitySpec, type ActivityDef } from '../engine/activities';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { stacks } from '../engine/conditions';
+import { brancherLeCatalogue } from '../engine/policy';
+import { ouvrirLeBanc } from './banc.testkit';
+import { appliquerIssueActivite } from './activityIssue';
+
+// LDB 12 l.77, l.92, l.127 ; CRB 024 l.43-63.
+it('le pré-jet, la bande et les pions de l’Activité lisent le catalogue de sa partie', () => {
+  const source = { book: 'livre-de-base', page: 149 };
+  const id = idDeFixtureSousCatalogue('etat', 'veille-privee-d-activite', undefined, catalogueDeTest({}));
+  const etat = { id, type: 'etats', label: 'Veille privée', marqueCouleur: '#779966', source } as const;
+  const quatrieme = catalogueDeTest({
+    'reglesOptionnelles.json': REGLES_DES_FLUX,
+    'etats.json': [{ ...etat, nonCumulable: true }],
+  });
+  const cinquieme = composer({ ...bibliothequeDe(quatrieme), 'etats.json': [{ ...etat, nonCumulable: false }] }, {
+    ...quatrieme.composition, coeur: '5e',
+  });
+  const activite: ActivityDef = {
+    id: 'guet-du-catalogue', type: 'activities', label: 'Guet du catalogue', icon: 'navigation/activite', contexts: ['voyage'], source,
+    tests: [{ characteristic: 'initiative', difficulty: 'accessible' }],
+    outcomes: [
+      { palier: 'impressionnant', ops: [{ op: 'condition', id: { id }, value: 1 }] },
+      { palier: 'stupefiant', ops: [{ op: 'condition', id: { id }, value: 3 }] },
+    ],
+  };
+  const banc = ouvrirLeBanc({ catalogue: quatrieme });
+  const jouer = (catalogue: Catalogue) => {
+    banc.recomposer(catalogue);
+    const hero = combattantDeTest({ kind: 'heros', characteristics: { initiative: 110 } });
+    const spec = travelActivitySpec(hero, activite, {}, banc.getState().catalogue);
+    if (!spec || spec.target === null) throw new Error('Le pré-jet du Guet doit poser sa cible.');
+    const { result } = appliquerIssueActivite(banc.getState, hero, activite, spec, {
+      roll: 22, target: spec.target, sl: 5, success: true,
+    });
+    expect(result.ops).toHaveLength(1);
+    const [op] = result.ops;
+    return [spec.target, spec.clamped ?? 0, spec.drComptes ?? 0, op.op === 'condition' ? op.value : undefined, stacks(hero, id, catalogue)];
+  };
+  brancherLeCatalogue(() => quatrieme);
+  try {
+    expect([quatrieme, cinquieme, quatrieme].map(jouer)).toEqual([[99, -31, 0, 1, 1], [110, 0, 2, 3, 3], [99, -31, 0, 1, 1]]);
+  } finally {
+    brancherLeCatalogue(() => banc.getState().catalogue);
+  }
+});

@@ -9,7 +9,7 @@
  * relu à sa source par les deux points de passage du chemin magie (`evaluateCasting` côté lanceur,
  * `counterspellOutcomeFrom` côté chanteur) — jamais la valeur TESTÉE, qui fond l'Avantage
  * (LDB 46 l.123-125), le contrecoup, le ward de circonstance et le Soutien (LDB 12 l.189).
- * Les jets passent donc par la COMPOSITION RÉELLE (`resolveCasting`/`resolveCounterspell`), pas par
+ * Les jets passent donc par la COMPOSITION RÉELLE (`resolveCasting`/`counterspellOutcomeFrom`), pas par
  * des `base` posés à la main.
  */
 import { elanFixe } from './elan.testkit';

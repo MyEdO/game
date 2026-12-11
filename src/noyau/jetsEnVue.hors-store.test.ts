@@ -6,7 +6,6 @@
  * `combatDeTest.testkit.ts` ; les deux témoins du dôme passent par la surface de la partie.
  */
 import { nomDe } from '../engine/nom';
-import { ligneDeTexte } from '../engine/journal';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { creerPartie, etatInitialDuJeu, jetsEnVue, type EntreesDeLaPartie, type EtatDeJeu, type Jeu, type JetEnVue, type LigneDeJet } from './index';
 import { auContact, heroDuDuel } from './combatDeTest.testkit';
@@ -130,11 +129,9 @@ const ETAPES_HOTES: Record<HostJet, Fixture> = {
     patch: {
       pendingCascade: cascade(etapeHote('incantation')),
       pendingCast: { casterId: E.id, targetId: H.id, spellId: 'alerte', missile: false, result: { cast: true, roll: 21, target: 45, sl: drFixe(2), isCritical: false, isFumble: false } },
-      pendingCounterspell: { participants: [{ id: H.id, result: { dispelled: true, counter: tr(10, 50), casterNetSL: 0, log: ligneDeTexte('') } }] },
       pendingCastOpposition: { test: { characteristic: 'force-mentale' }, participants: [{ id: H.id, ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, result: { oppose: tr(30, 40), resisted: true, margin: 1 } }] },
     },
-    flux: ['incantation', 'contreSort', 'opposition'],
-    oppose: true,
+    flux: ['incantation', 'opposition'],
   },
   test: { patch: { pendingCascade: cascade(etapeHote('test')), pendingTest: { sujet: TESTE_DE_TEST, actorId: H.id, label: 'Escalade', skillValue: 40, difficulty: 'intermediaire', requireSL: 0, target: 40, roll: 25, success: verdictFixe(true), sl: drFixe(1) } }, flux: ['test'] },
   testEtendu: {

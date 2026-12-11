@@ -3,6 +3,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from './types';
 import { maxBy } from './pick';
+import { isOutOfAction } from './conditions';
 import { aidantsEligibles, peutTenter, soutienDe, testValue, type CandidatDuGroupe, type OptionsDuGroupe, type VoieDuTest } from './skills';
 
 const sontDesVoies = <V extends VoieDuTest>(v: SujetDuJet | readonly V[]): v is readonly V[] => Array.isArray(v);
@@ -25,7 +26,7 @@ export function candidatsDuGroupe<V extends VoieDuTest = VoieDuTest>(
   const chance = (c: Combatant, v: V): number => valeurSeule(c, v.test) + (v.surLaCible ?? []).reduce((n, l) => n + l.value, 0);
   const candidats = (opts.impose ? [opts.impose] : membres).flatMap((actor): CandidatDuGroupe<V>[] => {
     const liste = listeDe(actor);
-    const voie = maxBy(liste.filter((v) => actor === opts.impose || peutTenter(actor, v.test, cat)), (v) => chance(actor, v))?.item;
+    const voie = maxBy(liste.filter((v) => actor === opts.impose || (opts.tenter ? !isOutOfAction(actor, cat) && opts.tenter(actor) : peutTenter(actor, v.test, cat))), (v) => chance(actor, v))?.item;
     if (!voie) return [];
     const rang = liste.indexOf(voie);
     const valeur = valeurSeule(actor, voie.test);

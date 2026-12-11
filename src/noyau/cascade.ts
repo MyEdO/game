@@ -80,7 +80,7 @@ import { rangeesDuRound, roundsOuverts } from './progresEtendu';
 import { garanti } from '../lib/garanti';
 import { aiDriven, canFixDie, decidingSeat, influencesLocally, intentAllowedFor, withActingSeat } from './netOwnership';
 import { WORLD_STEP_OWNER } from './pendings';
-import { hoteOrphelin, hoteEnAttente, PENDING_BY_JET } from './slotsDeJet';
+import { hoteOrphelin, hoteEnAttente, PENDING_BY_JET, slotHote } from './slotsDeJet';
 import { modaleActive } from './modalArbiter';
 import { recapDe, type RecapLine } from './recapLine';
 import { porteurParId } from './monde/combatants';
@@ -723,10 +723,10 @@ export function rollBatchParticipant(p: BatchParticipant, rng: RNG, opposed?: Op
 }
 
 /** ÉVALUATION d'une rangée batch pour un Test naturel `t` (dé contre sa cible) — SOURCE UNIQUE du jet,
- *  du dé choisi/fixé et de l'inversion : ré-opposition au jet figé, sinon `bonusSlOnSuccess` sur une
- *  réussite. PUR. */
+ *  du dé choisi/fixé et de l'inversion : `bonusSlOnSuccess` sur une réussite, puis ré-opposition au jet figé ;
+ *  sans opposition, le modificateur de DR de la rangée s'y ajoute. PUR. */
 export function evaluerRangeeBatch(p: BatchParticipant, t: TestResult, opposed?: OpposedRowFreeze): CascadeRoll {
-  if (opposed) return opposedCascadeRoll(t, opposed, p.target, p.base);
+  if (opposed) return opposedCascadeRoll(t.success && p.bonusSlOnSuccess ? bumpSL(t, p.bonusSlOnSuccess) : t, opposed, p.target, p.base);
   const b = bumpSL(t, modificateurDeDRDeCascade(p) + (t.success ? (p.bonusSlOnSuccess ?? 0) : 0));
   return { roll: b.roll, target: b.target, sl: b.sl, success: b.success };
 }
@@ -802,7 +802,7 @@ function aggregateBatchStep(step: CascadeStep, cat: Catalogue): CascadeRoll {
  * comparerait deux grandeurs distinctes. `CascadeStepBase` ne peut plus porter de Soutien FONDU : le
  * Soutien est une ligne NOMMÉE de `mods` (`soutienMod`) pour TOUT producteur d'étape.
  */
-export function stepOpposedFreeze(step: CascadeStep | undefined): OpposedRowFreeze | undefined {
+export function stepOpposedFreeze(step: Pick<CascadeStep, 'meta'> | undefined): OpposedRowFreeze | undefined {
   const opp = step?.meta?.opposed;
   if (!opp) return undefined;
   return {
@@ -966,8 +966,14 @@ function poserLaCourante(get: Get, set: Set, etape: CascadeStep): void {
 export function setCascadeChoice(get: Get, set: Set, stepId: string, key: string): void {
   const cur = etapeServie(get, set, stepId, 'choix', (c) => !!c.options && !!c.result);
   if (!cur) return;
-  if (!cur.options?.some((o) => o.key === key)) {
+  const option = cur.options?.find((o) => o.key === key);
+  if (!option) {
     refuserGeste(get, set, t('cascade.refus.choixInconnu', { cle: key, etape: cur.label ?? cur.id, voies: (cur.options ?? []).map((o) => o.key).join(', ') }));
+    return;
+  }
+  // Une option que l'étape refuse (`refus`) ne se choisit pas, et le refus se dit.
+  if (option.refus) {
+    refuserGeste(get, set, option.refus);
     return;
   }
   poserLaCourante(get, set, { ...cur, chosen: key });
@@ -1749,9 +1755,10 @@ export function sequenceDuPiloteAContexteHorsCombat(s: Pick<Jeu, 'pendingCascade
 const enSortieDHote = new WeakSet<Get>();
 
 /**
- * L'HÔTE AU CURSEUR REND SA DONNÉE (#1852) : son slot (`libere`) se vide et l'étape au curseur se marque validée
- * (`committed`) dans le MÊME état — sans quoi l'état intermédiaire (slot vide, curseur encore posé dessus) est un hôte
- * orphelin (`slotsDeJet.hoteOrphelin`) pour tout lecteur.
+ * L'HÔTE AU CURSEUR REND SA DONNÉE (#1852) : son slot s'écrit tel que `libere` le porte — vidé, ou réécrit quand l'hôte
+ * cède la main à des étapes qui le lisent encore (incantation figée devant le Contre-sort) — et l'étape au curseur se
+ * marque validée (`committed`) dans le MÊME état — sans quoi l'état intermédiaire (slot vide, curseur encore posé
+ * dessus) est un hôte orphelin (`slotsDeJet.hoteOrphelin`) pour tout lecteur.
  */
 function rendreLHoteAuCurseur(set: Set, libere: PatchDeFlux): void {
   set((s) => {
@@ -1761,15 +1768,17 @@ function rendreLHoteAuCurseur(set: Set, libere: PatchDeFlux): void {
 }
 
 /**
- * SORTIE D'HÔTE (#4006, #3981, #4429) : l'hôte d'un Flow qui se clôt hors de `dispatchCascadeDone` libère son pending
- * (`libere`) et joue la `suite` qu'on lui passe. L'hôte est UNE étape de sa séquence. Hors séquence (slot vide), le slot
+ * SORTIE D'HÔTE (#4006, #3981, #4429) : l'hôte d'un Flow qui se clôt hors de `dispatchCascadeDone` écrit son pending tel
+ * que `libere` le porte — le plus souvent vidé ; réécrit quand il CÈDE la main, sa suite poussant les étapes qui le
+ * lisent puis l'hôte suivant du même slot (`jetValider('incantation')` devant le Contre-sort) — et joue la `suite`
+ * qu'on lui passe. L'hôte est UNE étape de sa séquence. Hors séquence (slot vide), le slot
  * se libère SANS dénouement et la suite se joue. Au curseur, dernier ou non, il est validé dans le même état que son
  * slot vidé (`rendreLHoteAuCurseur`), puis par le pilote interactif (`advanceCascade`), et sa suite se joue COMME SA
  * CONSÉQUENCE, dans la fenêtre d'insertion de son commit (`commitStep`) : ce qu'elle pousse est la suite immédiate de
  * l'hôte ; seulement ensuite le curseur passe à l'étape suivante, et la séquence allée au bout se dénoue
  * (`clotureDeCascade`). La clôture se joue comme celle d'une étape validée (`combatSlice.validerLEtape`), sans
  * dénouement quand la séquence continue (#5636). L'hôte est l'étape
- * non validée dont le slot (`PENDING_BY_JET`) est l'un de ceux que `libere` vide ; hors du curseur, aucune étape
+ * non validée dont le slot (`PENDING_BY_JET`) est l'un de ceux que porte `libere` (`slotHote`) ; hors du curseur, aucune étape
  * n'est validée à sa place : il sort de la séquence (curseur gardé sur la même étape, et retiré du tableau d'une
  * application en cours : `retires`) et sa suite se joue, une fois. Seule la sortie la plus externe reprend la pile
  * (`reprendreLaPile`, muette tant qu'une sortie joue sa suite), après sa suite entière. La suite CONFIÉE à
@@ -1781,7 +1790,7 @@ export function sortirDeLHote(get: Get, set: Set, libere: PatchDeFlux, suite: ()
   const externe = !enSortieDHote.has(get);
   enSortieDHote.add(get);
   const estLHote = (s: CascadeStep | undefined): boolean => {
-    const slot = s?.jet && !s.committed ? PENDING_BY_JET[s.jet] : null;
+    const slot = slotHote(s);
     return slot != null && slot in libere;
   };
   /** Hors `commitStep`, la suite CONFIÉE à l'étape-hôte (#2689) se joue ici, après la sienne, du bon côté de ce

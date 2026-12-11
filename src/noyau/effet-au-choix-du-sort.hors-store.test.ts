@@ -5,7 +5,6 @@ import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.test
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { fenetreADessiner } from '../hote/gestes';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { withPreRollFixedDie } from './combatFlow';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
 
@@ -62,10 +61,11 @@ const reglage = (banc: Banc) => fenetreADessiner(banc.getState())?.gestes.find((
 
 /** Lance le Sort à 7 DR (13 sous 85), l'effet `oui` retenu ou non. */
 function lancer(banc: Banc, lanceurId: string, oui?: boolean): void {
-  const { getState: jeu, setState } = banc;
+  const { getState: jeu } = banc;
   jeu().incanterLeSort(lanceurId, SORT);
   if (oui !== undefined) jeu().jetRegler('incantation', 'effetAuChoix', oui);
-  withPreRollFixedDie(jeu, setState, () => jeu().jetLancer('incantation'), () => jeu().jetImposerLeResultat('incantation', 13));
+  jeu().jetLancer('incantation');
+  jeu().jetImposerLeResultat('incantation', 13);
   expect(jeu().pendingCast?.result).toMatchObject({ cast: true, sl: 7 });
   expect(reglage(banc)?.ouvert).toBe(false);
   jeu().jetValider('incantation');
