@@ -784,13 +784,18 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             `jeuDuClic`, `jeuDuCurseur`, `appelDuFormulaire` : le `Jeu` que joue un clic ou un réglage ;
                             `carteDeLEntite` : une `Entite` en carte du kit, son premier bouton pour geste, ses autres
                             boutons à sa suite ; `rangDeLEntite` : une `Entite` au rang du kit, tous ses boutons au bout
-                            du rang), `gabarits.ts` (`GABARITS`, les tables sérialisables des écrans, chaque cadre
-                            à son rôle de `CADRES`, son ruban et les zones de `ZonesDeLEcran` et `ZonesDuSalon` qu'il porte,
-                            chaque entité d'un cadre à son rang, son contenu en liste qui défile, puis les zones de son
-                            socle, chaque entité en carte ;
-                            `monterLeGabarit`, leur seul interprète, qui rend l'écran plein par `ecran` et son titre par
-                            `cartoucheAuTitre` d'`ecran.ts`, que le roguelite pose aussi, et la plaque (`plaque`) du geste
-                            qui fait avancer l'écran, que le projet dessine, lui passe et écoute, en `actionDeCoin`, et la croix `fermer` si l'appelant a de quoi fermer l'écran) ; les effets peints à l'encre : `peinture.ts` (les outils du pinceau et du lavis),
+                            du rang), `gabarits.ts` (`GABARITS`, les tables sérialisables des écrans : `gestion`,
+                            `recit` et `edition`, l'outil d'édition sur `ZonesDeLEditeur`, sans titre ; chaque cadre
+                            à son rôle de `CADRES`, son ruban (vide, aucun), son `fond` (celui de `cadreA`) et les zones de
+                            `ZonesDeLEcran`, `ZonesDuSalon`, `ZonesDuRecit` et `ZonesDeLEditeur` qu'il porte,
+                            chaque entité d'un cadre à son rang, son contenu en liste qui défile ou, cadre `rangee`, dans
+                            la rangée du kit (`.gestes`, `page.css`), puis les zones de son socle, chaque entité en carte ;
+                            `monterLeGabarit`, leur seul interprète, qui rend l'écran plein par `ecran` et son titre, s'il
+                            en a un, par `cartoucheAuTitre` d'`ecran.ts`, que le roguelite pose aussi, et la plaque (`plaque`) du geste
+                            qui fait avancer l'écran, que le projet dessine, lui passe et écoute, en `actionDeCoin`, et la croix `fermer` si l'appelant a de quoi fermer l'écran, lieu compris).
+                            `ecran.css` porte aussi l'écran à surface (`.ecran-a-surface`, `.surface-de-l-ecran`) : une
+                            surface vivante plein écran, sœur de l'écran plein `lieu` qui la couvre et jamais dans sa scène
+                            fixe, que la carte des pions monte (`hotes/pions/ecranDeLaCarte.ts`) ; les effets peints à l'encre : `peinture.ts` (les outils du pinceau et du lavis),
                             `effets.ts` (les visuels et projectiles des rendus, leur calque), `etats.ts` (la marque
                             de chaque État, posée en boucle sur son porteur, `poserLesMarques`) ; `sons.ts` (#5792, le
                             lecteur de sons de toute page web, qui lit chaque son sous le dossier `sons/` du site) ; leur pictogramme est le

@@ -1,12 +1,13 @@
 /**
  * LES GABARITS D'ÉCRAN DU KIT (#5236) : chaque gabarit est une table sérialisable, sans fonction, que Godot peut lire
- * aussi : le titre (son icône, la zone qui le nomme, au cartouche ou en bannière d'issue), ses cadres à leur rôle de
- * `CADRES`, chacun son ruban et les zones qu'il porte dans leur ordre ou, place par place (`PLACES`), sa zone, sa
- * rubrique et ce qu'elle dit vide, les zones de son socle et celle du geste qui le ferme. `monterLeGabarit` en est le
+ * aussi : le titre s'il en a un (son icône, la zone qui le nomme, au cartouche ou en bannière d'issue), ses cadres à
+ * leur rôle de `CADRES`, chacun son ruban, son fond, sa rangée et les zones qu'il porte dans leur ordre ou, place par
+ * place (`PLACES`), sa zone, sa rubrique et ce qu'elle dit vide, les zones de son socle et celle du geste qui le ferme. `monterLeGabarit` en est le
  * seul interprète ; le geste qui avance, propre à l'écran que le projet monte, lui est passé à part.
  * MyEdO/game#5236, MyEdO/game#5742
  */
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
+import type { ZonesDeLEditeur } from '../../src/hote/editeur';
 import type { Bouton, Choix, Element, Entite } from '../../src/hote/elements';
 import type { ZonesDuRecit } from '../../src/hote/recit';
 import type { ZonesDuSalon } from '../../src/hote/salon';
@@ -19,7 +20,7 @@ import { listeAChoisir } from './saisies';
 import { glose, releve, rubrique } from './textes';
 
 /** Les zones que les gabarits nomment, de chaque projection de l'hôte. */
-type Zones = ZonesDeLEcran & ZonesDuSalon & ZonesDuRecit;
+type Zones = ZonesDeLEcran & ZonesDuSalon & ZonesDuRecit & ZonesDeLEditeur;
 /** Une zone que nomme un gabarit. */
 type Zone = keyof Zones;
 
@@ -27,17 +28,18 @@ type Zone = keyof Zones;
  *  sans élément ; `classe` la nomme à sa feuille (`recit.css`). */
 interface PlaceDuGabarit { zone: Zone; rubrique: string; vide?: string; classe: string }
 
-/** Un cadre d'un gabarit : son rôle dans la scène fixe, son ruban, et les zones qu'il porte dans leur ordre ; ou la
- *  fenêtre du bas (`fenetreDuBas`), ses places (`fenetre/<place>`), chacune sa zone. */
+/** Un cadre d'un gabarit : son rôle dans la scène fixe, son ruban (vide, aucun), son `fond` (`cadreA`), et les zones
+ *  qu'il porte dans leur ordre, dans la rangée du kit (`.gestes`, `page.css`) s'il est `rangee` ; ou la fenêtre du bas
+ *  (`fenetreDuBas`), ses places (`fenetre/<place>`), chacune sa zone. */
 export type CadreDuGabarit =
-  | { role: keyof typeof CADRES; ruban: string; zones: readonly Zone[] }
+  | { role: keyof typeof CADRES; ruban: string; fond?: string; rangee?: true; zones: readonly Zone[] }
   | { role: 'fenetre'; ruban: string; places: Readonly<Record<string, PlaceDuGabarit>> };
 
-/** Un gabarit : le titre (l'id de son icône, la zone de l'entité qui le nomme, posé au cartouche ou, `au: 'issue'`, en
- *  bannière d'issue), ses cadres, les zones de son socle dans leur ordre, la zone du geste qui le ferme (`geste`) ;
- *  `classe` : `lieu`, l'écran est la scène même, sans croix ni dialogue (`ecran`). */
+/** Un gabarit : le titre s'il en a un (l'id de son icône, la zone de l'entité qui le nomme, posé au cartouche ou,
+ *  `au: 'issue'`, en bannière d'issue), ses cadres, les zones de son socle dans leur ordre, la zone du geste qui le
+ *  ferme (`geste`) ; `classe` : `lieu`, l'écran est la scène même, sans dialogue (`ecran`). */
 export interface Gabarit {
-  titre: { icone: string; zone: Zone; au?: 'cartouche' | 'issue' };
+  titre?: { icone: string; zone: Zone; au?: 'cartouche' | 'issue' };
   cadres: readonly CadreDuGabarit[];
   socle: readonly Zone[];
   geste?: Zone;
@@ -45,7 +47,8 @@ export interface Gabarit {
 }
 
 /** Les gabarits d'écran. `gestion` : la compagnie à composer (`nouvelle-partie`), créer le sien avant de recruter.
- *  `recit` : la fin d'un combat (`fin-du-combat`), l'issue en bannière, ce que la victoire rend dans la fenêtre du bas. */
+ *  `recit` : la fin d'un combat (`fin-du-combat`), l'issue en bannière, ce que la victoire rend dans la fenêtre du bas.
+ *  `edition` : l'outil d'édition (`ZonesDeLEditeur`), posé sur la surface qu'il édite (MyEdO/game#6789). */
 export const GABARITS = {
   gestion: {
     titre: { icone: 'repos/chope', zone: 'groupe.titre' },
@@ -68,13 +71,23 @@ export const GABARITS = {
     geste: 'recit.geste',
     classe: 'lieu',
   },
+  edition: {
+    cadres: [
+      { role: 'barre-d-outils', fond: 'bois', rangee: true, ruban: '', zones: ['editeur.titre', 'editeur.fichier', 'editeur.historique', 'editeur.presse'] },
+      { role: 'volets', fond: 'bois', ruban: 'Scène', zones: ['editeur.outils', 'editeur.couches', 'editeur.scenes', 'editeur.calque', 'editeur.logique'] },
+      { role: 'pied', fond: 'bois', rangee: true, ruban: '', zones: ['editeur.pointee'] },
+      { role: 'inspecteur', ruban: 'Inspecteur', zones: ['editeur.options', 'editeur.inspecteur', 'editeur.validation'] },
+    ],
+    socle: [],
+    classe: 'lieu',
+  },
 } as const satisfies Record<string, Gabarit>;
 
 type Gabarits = typeof GABARITS;
 /** Les zones d'un cadre `C`, en liste ou place par place. */
 type ZonesDuCadre<C> = C extends { zones: readonly (infer Z)[] } ? Z : C extends { places: infer P } ? P[keyof P] extends infer Q ? Q extends { zone: infer Z } ? Z : never : never : never;
 /** Les zones que nomme le gabarit `N`. */
-type ZonesDuGabarit<N extends keyof Gabarits> = Extract<Gabarits[N]['titre']['zone'] | Gabarits[N]['socle'][number] | ZonesDuCadre<Gabarits[N]['cadres'][number]>
+type ZonesDuGabarit<N extends keyof Gabarits> = Extract<(Gabarits[N] extends { titre: { zone: infer T } } ? T : never) | Gabarits[N]['socle'][number] | ZonesDuCadre<Gabarits[N]['cadres'][number]>
   | (Gabarits[N] extends { geste: infer G } ? G : never), Zone>;
 
 /** Les éléments `els` d'une zone dans un cadre : chaque entité à son rang (`rangDeLEntite`), les autres éléments du kit. */
@@ -156,8 +169,8 @@ const gesteDeFin = (b: Bouton, sousLaBanniere: boolean, d: DessinsDeLHote): stri
   : rondDeFin(d.icone('interface/jouer'), esc(b.libelle), { ferme: b.refus !== null, attrs: gesteDuBouton(b) }));
 
 /** L'écran plein du gabarit `nom` (`ecran` du kit) sur les zones `zones` qu'il nomme, aux dessins `d` de l'hôte : son
- *  titre au cartouche, ou en bannière d'issue (`issueAuxPlaces`) avec sa suite ; chaque cadre qui montre quelque chose,
- *  son contenu en liste qui défile (`defile`) ou, place par place, dans la fenêtre du bas (`fenetreDuBas`) ; les cases de
+ *  titre s'il en a un, au cartouche, ou en bannière d'issue (`issueAuxPlaces`) avec sa suite ; chaque cadre qui montre
+ *  quelque chose, à son fond, son contenu dans la rangée du kit s'il est `rangee`, en liste qui défile (`defile`) sinon, ou, place par place, dans la fenêtre du bas (`fenetreDuBas`) ; les cases de
  *  son socle (`casesDuSocle`) ; le geste de sa zone (`gesteDeFin`), sous la bannière quand aucune place n'a de contenu ;
  *  `o.geste`, la plaque du kit (`plaque`) que le projet dessine pour le geste qui fait avancer l'écran et dont il écoute
  *  le clic, en action de coin (`actionDeCoin`) ; la croix si l'appelant a de quoi fermer l'écran (`o.fermer`). */
@@ -167,20 +180,21 @@ export function monterLeGabarit<N extends keyof Gabarits>(
   const g: Gabarit = GABARITS[nom];
   const lues: Partial<Zones> = zones;
   const zone = (z: Zone): readonly Element[] => lues[z] ?? [];
-  const titre = zone(g.titre.zone).filter((e): e is Entite => e.type === 'entite');
+  const t = g.titre;
+  const titre = t ? zone(t.zone).filter((e): e is Entite => e.type === 'entite') : [];
   const aPlaces = g.cadres.some((c) => 'places' in c && Object.values(c.places).some((p) => zone(p.zone).length));
   const gestes = g.geste ? zone(g.geste).filter((e): e is Bouton => e.type === 'bouton') : [];
-  const sousLaBanniere = g.titre.au === 'issue' && !aPlaces;
+  const sousLaBanniere = t?.au === 'issue' && !aPlaces;
   const fin = gestes.map((b) => gesteDeFin(b, sousLaBanniere, d)).join('');
-  const titres = titre.map((e) => (g.titre.au === 'issue'
+  const titres = t ? titre.map((e) => (t.au === 'issue'
     ? issueAuxPlaces(esc(e.nom), { suite: lignesDe(e).join(separateur()), geste: sousLaBanniere ? fin : '' })
-    : cartoucheDuTitre(e, g.titre.icone, d)));
+    : cartoucheDuTitre(e, t.icone, d))) : [];
   const cadres = g.cadres.flatMap((c) => {
     if ('places' in c) {
       return aPlaces ? [fenetreDuBas(esc(c.ruban), Object.fromEntries(Object.entries(c.places).map(([p, x]) => [p, placeDuGabarit(x, zone(x.zone), d)])), [])] : [];
     }
     const corps = c.zones.map((z) => dessinerLaZone(zone(z), d)).join('');
-    return corps ? [cadreA(CADRES[c.role], defile(corps, { liste: true }), { ruban: esc(c.ruban) })] : [];
+    return corps ? [cadreA(CADRES[c.role], false ? `<div class="gestes">${corps}</div>` : defile(corps, { liste: true }), { ruban: esc(c.ruban), ...(c.fond ? { fond: c.fond } : {}) })] : [];
   });
   return ecran({
     nom: titre.map((e) => e.nom).join(' '),

@@ -174,9 +174,10 @@ function panneauDuLieu(m: EcranDeLaCarte, id: string, teinte: TeinteDesFactions)
  *  glissent de leur ancienne position à la nouvelle. */
 export interface EcranDeLaCarteOuvert { redessiner(o?: { anime?: boolean }): void }
 
-/** Ouvre l'écran de la carte sous `racine`, montrant ce que rend `modele`, relu à chaque redessin. */
+/** Ouvre l'écran de la carte sous `racine`, écran à surface du kit (`.ecran-a-surface`, `ecran.css`), montrant ce que
+ *  rend `modele`, relu à chaque redessin. */
 export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDeLaCarte): EcranDeLaCarteOuvert {
-  racine.innerHTML = '<div class="ecran-de-la-carte"><div class="fond-de-carte" tabindex="0" aria-label="Carte du monde : glisser pour la déplacer, molette, + et − pour la rapprocher ou l’éloigner, Échap pour lâcher le choix"></div><div class="hud"></div></div>';
+  racine.innerHTML = '<div class="ecran-a-surface ecran-de-la-carte"><div class="surface-de-l-ecran fond-de-carte" tabindex="0" aria-label="Carte du monde : glisser pour la déplacer, molette, + et − pour la rapprocher ou l’éloigner, Échap pour lâcher le choix"></div><div class="hud"></div></div>';
   const fond = racine.querySelector<HTMLElement>('.fond-de-carte')!;
   const hud = racine.querySelector<HTMLElement>('.hud')!;
   let m = modele();

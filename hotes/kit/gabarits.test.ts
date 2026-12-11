@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
-// MyEdO/game#5236
+// MyEdO/game#5236, MyEdO/game#6789
 import { afterEach, describe, expect, it } from 'vitest';
+import { zonesDeLEditeur } from '../../src/hote/editeur';
 import type { Bouton, Choix, Element, Entite, Jeu } from '../../src/hote/elements';
+import { emptyNarratif, emptyScene, ouvrirLEdition } from '../../src/noyau/index';
+import type { ProjetDEdition } from '../../src/noyau/sceneEditLecture';
 import { CADRES, PLACES } from './ecran';
 import { jeuDuClic, type DessinsDeLHote } from './elements';
 import { GABARITS, monterLeGabarit } from './gabarits';
@@ -266,5 +269,57 @@ describe('le gabarit du récit', () => {
     expect(page.querySelector<HTMLElement>('.places-empilees')!.style.top).toBe(`${ys}px`);
     expect([suite.style.minHeight, geste.parentElement!.style.paddingTop, geste.parentElement!.style.paddingLeft, geste.style.width, geste.style.minHeight].map(parseFloat)).toEqual([hs, yg - ys - hs, xg, lg, hg]);
     expect([suite.style.position, suite.style.height, geste.style.position, geste.style.height], 'dans le flux, de hauteur libre').toEqual(['', '', '', '']);
+  });
+});
+
+/** Les zones de l'éditeur à l'ouverture d'un projet d'une scène, telles que la session les rend (`zonesDeLEditeur`). */
+const EDITION = zonesDeLEditeur(ouvrirLEdition({ scenes: [emptyScene('atelier', 4, 4)], narratif: emptyNarratif() } as ProjetDEdition, { duDepot: false }));
+const edition = (o?: Parameters<typeof monterLeGabarit<'edition'>>[3]) => {
+  document.body.innerHTML = monterLeGabarit('edition', EDITION, DESSINS, o);
+  return document.body;
+};
+/** Les ids des éléments du kit posés dans `el`, chacun hors de tout autre élément, dans leur ordre. */
+const idsDesElements = (el: globalThis.Element) =>
+  [...el.querySelectorAll<HTMLElement>('[data-element]')].filter((e) => !e.parentElement!.closest('[data-element]')).map((e) => e.dataset.id);
+
+describe('le gabarit de l’édition', () => {
+  it('chaque zone se pose dans le cadre de son rôle, dans l’ordre de la table', () => {
+    const page = edition();
+    for (const c of GABARITS.edition.cadres) {
+      const ids = c.zones.flatMap((z) => EDITION[z].map((e) => e.id));
+      if (!ids.length) continue;
+      expect(idsDesElements(cadreAuRole(page, c.role)!), c.role).toEqual(ids);
+    }
+  });
+
+  it('la barre, les volets et le pied sont de bois, l’inspecteur de parchemin', () => {
+    const page = edition();
+    const fond = (role: keyof typeof CADRES) => cadreAuRole(page, role)!.querySelector(':scope > .cadre > .fond')!.classList;
+    expect((['barre-d-outils', 'volets', 'inspecteur'] as const).map((r) => [fond(r).contains('bois'), fond(r).contains('parchemin')])).toEqual([[true, false], [true, false], [false, true]]);
+  });
+
+  it('la barre pose ses zones dans la rangée du kit, sans ruban ; les volets défilent sous leur ruban', () => {
+    const page = edition();
+    const barre = cadreAuRole(page, 'barre-d-outils')!;
+    expect([!!barre.querySelector(':scope > .cadre > .fond > .gestes'), barre.querySelector('[data-defile]'), barre.querySelector('.ruban')]).toEqual([true, null, null]);
+    const volets = cadreAuRole(page, 'volets')!;
+    expect([!!volets.querySelector(':scope > .cadre > .fond > [data-defile="liste"]'), volets.querySelector('.ruban')!.textContent]).toEqual([true, 'Scène']);
+  });
+
+  it('l’écran est un lieu, sans dialogue', () => {
+    const page = edition();
+    expect(page.querySelector('.ecran-plein')!.classList.contains('lieu')).toBe(true);
+    expect(page.querySelector('[role="dialog"]')).toBeNull();
+  });
+
+  it('la croix se pose sous le lieu si l’appelant a de quoi fermer l’écran', () => {
+    expect(edition().querySelector('[data-a="fermer-panneau"]')).toBeNull();
+    expect(edition({ fermer: true }).querySelector('.lieu [data-a="fermer-panneau"]')).not.toBeNull();
+  });
+
+  it('un cadre dont les zones sont vides ne se pose pas : le pied, rien n’étant pointé à l’ouverture', () => {
+    expect(EDITION['editeur.pointee']).toEqual([]);
+    const page = edition();
+    expect([cadreAuRole(page, 'pied'), !!cadreAuRole(page, 'barre-d-outils')]).toEqual([null, true]);
   });
 });

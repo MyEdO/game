@@ -29,10 +29,12 @@ describe('le gabarit d’écran du kit', () => {
     expect(page.querySelector<HTMLElement>('.croix button')!.dataset.a).toBe('fermer-panneau');
   });
 
-  it('un lieu n’est ni dialogue ni fermable ; un socle sans carte dit son vide', () => {
-    const page = poser(ecran({ nom: 'Hameau', classe: 'lieu', fermer: { trace: '<path/>' }, cadres: '', socle: { cartes: [], vide: 'Personne.' } }));
+  it('un lieu n’est pas un dialogue ; sa croix ne tient qu’à `fermer` ; un socle sans carte dit son vide', () => {
+    const lieu = (fermer?: { trace: string }) => poser(ecran({ nom: 'Hameau', classe: 'lieu', ...(fermer ? { fermer } : {}), cadres: '', socle: { cartes: [], vide: 'Personne.' } }));
+    expect(lieu().querySelector('.croix')).toBeNull();
+    const page = lieu({ trace: '<path/>' });
     expect(page.querySelector('[role="dialog"]')).toBeNull();
-    expect(page.querySelector('.croix')).toBeNull();
+    expect(page.querySelector<HTMLElement>('.lieu .croix button')!.dataset.a).toBe('fermer-panneau');
     expect(page.querySelector('.socle-compagnie .vide')!.textContent).toBe('Personne.');
   });
 

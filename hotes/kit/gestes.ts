@@ -1,27 +1,34 @@
 /**
- * Les gestes du pointeur sur une surface qu'on glisse et qu'on rapproche (MyEdO/game#5858, #6549) : un appui qui va
- * au-delà de `SEUIL_DU_GLISSER` pixels glisse la surface, et le clic qui le clôt ne passe pas ; la molette, cumulée en
- * crans de `CRAN_DE_LA_MOLETTE`, la rapproche ou l'éloigne autour du pointeur. L'écran de la carte du monde
- * (`hotes/pions/ecranDeLaCarte.ts`) et celui du combat (`hotes/pions/ecranDeCombat.ts`) les écoutent.
+ * Les gestes du pointeur sur une surface qu'on glisse et qu'on rapproche (MyEdO/game#5858, #6549, #6789) : un appui d'un
+ * bouton qui glisse, au-delà de `SEUIL_DU_GLISSER` pixels, glisse la surface, et le clic qui le clôt ne passe pas ; la
+ * molette, cumulée en crans de `CRAN_DE_LA_MOLETTE`, la rapproche ou l'éloigne autour du pointeur. Le zoom à crans d'un
+ * champ qui défile (`zoomDuChamp`) garde sous le pointeur le point qu'il désigne. L'écran de la carte du monde
+ * (`hotes/pions/ecranDeLaCarte.ts`) écoute les gestes ; celui du combat (`hotes/pions/ecranDeCombat.ts`) les écoute et
+ * zoome son champ.
  */
+import { reposerLesRondsDuZoom, rondsDuZoom } from './kit';
 
 /** Le déplacement du pointeur, en pixels, au-delà duquel un appui glisse au lieu de cliquer. */
 const SEUIL_DU_GLISSER = 5;
 /** Ce que la molette doit cumuler pour changer de cran. */
 const CRAN_DE_LA_MOLETTE = 60;
+/** Le rapport d'un cran du zoom. */
+const RAPPORT_D_UN_CRAN = 1.25;
 
 /** Écoute sur `el` les gestes du pointeur : `glisser(dx, dy)` à chaque déplacement d'un appui devenu glisser, les pixels
  *  parcourus depuis le précédent ; `zoomer(pas, point)` à chaque cran de molette, 1 pour rapprocher, -1 pour éloigner,
- *  autour du point `point` de l'écran. Tant qu'il glisse, `el` tient le pointeur et porte la classe `glisse` ; le clic
- *  qui clôt un glisser s'arrête à `el`. */
-export function reconnaitreLesGestes(el: HTMLElement, { glisser, zoomer }: {
+ *  autour du point `point` de l'écran. Seul un appui d'un des `boutons` (`PointerEvent.button`) glisse, tout bouton
+ *  sans eux. Tant qu'il glisse, `el` tient le pointeur et porte la classe `glisse` ; le clic qui clôt un glisser
+ *  s'arrête à `el`. */
+export function reconnaitreLesGestes(el: HTMLElement, { glisser, zoomer, boutons }: {
   glisser: (dx: number, dy: number) => void;
   zoomer: (pas: 1 | -1, point: { x: number; y: number }) => void;
+  boutons?: readonly number[];
 }): void {
   let appui: { x: number; y: number; glisse: boolean } | null = null;
   let molette = 0;
   el.addEventListener('pointerdown', (e) => {
-    appui = { x: e.clientX, y: e.clientY, glisse: false };
+    appui = true ? { x: e.clientX, y: e.clientY, glisse: false } : null;
   });
   el.addEventListener('pointermove', (e) => {
     if (!appui) return;
@@ -52,4 +59,41 @@ export function reconnaitreLesGestes(el: HTMLElement, { glisser, zoomer }: {
     molette = 0;
     zoomer(pas, { x: e.clientX, y: e.clientY });
   }, { passive: false });
+}
+
+/** Le zoom à crans du champ `champ`, qui défile autour de son seul enfant, le cadre que `poser(k)` pose à l'échelle `k`.
+ *  `cadrer(ouverture)` pose l'échelle d'ouverture fois le cran du joueur, entre les `bornes` (`loin` et `pres`), et le
+ *  cran se rabat sur la borne atteinte. `zoomer(pas, point)` rapproche (`pas` 1) ou éloigne (-1) le cadre de
+ *  `RAPPORT_D_UN_CRAN`, le point du cadre sous le point `point` de l'écran gardé sous lui ; sans point, celui du milieu
+ *  du champ. Chaque pose remplace la pile des ronds du zoom sœur du champ (`.ronds-du-zoom`, retrouvée à chaque pose)
+ *  par les ronds aux dessins `ronds`, chacun fermé à sa borne, à l'arrondi du cran près. */
+export function zoomDuChamp(champ: HTMLElement, { bornes: { loin, pres }, poser, ronds }: {
+  bornes: { loin: number; pres: number };
+  poser: (k: number) => void;
+  ronds: Parameters<typeof rondsDuZoom>[0];
+}) {
+  let cran = 1;
+  let ouverture = 1;
+  let k = 1;
+  const borner = (v: number) => Math.min(pres, Math.max(loin, v));
+  const cadrer = (o: number) => {
+    ouverture = o;
+    k = borner(o * cran);
+    cran = k / o;
+    poser(k);
+    reposerLesRondsDuZoom(champ.parentElement!.querySelector(':scope > .ronds-du-zoom')!, rondsDuZoom(ronds, { rapprocher: k < pres * (1 - 1e-9), eloigner: k > loin * (1 + 1e-9) }));
+  };
+  const zoomer = (pas: number, point?: { x: number; y: number }) => {
+    const cadre = champ.firstElementChild!;
+    const r = champ.getBoundingClientRect();
+    const p = point ?? { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    const avant = cadre.getBoundingClientRect();
+    const k0 = k;
+    cran *= borner(k * RAPPORT_D_UN_CRAN ** pas) / k;
+    cadrer(ouverture);
+    const apres = cadre.getBoundingClientRect();
+    champ.scrollLeft += 0;
+    champ.scrollTop += apres.top + ((p.y - avant.top) * k) / k0 - p.y;
+  };
+  return { cadrer, zoomer };
 }
