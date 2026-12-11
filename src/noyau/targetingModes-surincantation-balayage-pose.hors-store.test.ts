@@ -3,44 +3,61 @@
  * Surincantation +Cible (`LDB 47 l.28`), les candidats de la Frappe Mortelle (`LDB 14 l.9`) et la case valide d'une pose
  * de zone (portée en cases, Ligne de vue : `LDB 46 l.121`).
  */
-import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { ETATS_DU_COMBAT, REGLES_DU_COMBAT } from '../engine/armesDeTest.testkit';
+import { combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { currentTargetingMode } from './targetingModes';
-import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { spawnEnemy } from './monde/spawn';
-import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { emptyScene } from './monde/scene';
+import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
+import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+
+const CAT = catalogueDeTest({
+  ...LIVRE_DE_SCENE,
+  'lightLevels.json': LIVRE_D_AMBIANCE['lightLevels.json'].filter((niveau) => niveau.id === 'jour'),
+  'reglesOptionnelles.json': [...REGLES_DU_COMBAT,
+    { id: 'magie-vdm-incantation', type: 'reglesOptionnelles', label: 'Incantation du témoin', ref: 'VDM 02 l.5-7',
+      group: 'Magie', kind: 'flag', default: false },
+  ],
+  'etats.json': ETATS_DU_COMBAT,
+  'spells.json': [{ id: 'projectile-du-balayage', type: 'spells', label: 'Projectile du témoin', family: 'arcane',
+    ecole: 'Fixture', subType: null, cn: 0, range: { kind: 'distance', value: 10, unit: 'm' },
+    target: null, duration: null, desc: '', missile: true, damage: 3, source: { book: 'livre-de-base', page: 1 } }],
+});
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDeTest(livreDe(catalogueDuBanc())) }); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT }); });
 
-const arene = () => {
-  const w = 16, h = 12;
-  return { id: 's', dimensions: { w, h }, layers: [{ z: 0, tiles: new Array(w * h).fill('herbe') }], entities: [], dialogues: [], triggers: [], encounters: [] } as never;
-};
+const arene = () => emptyScene('arene-du-balayage', 16, 12, CAT);
 
 /** Le héros h1 en (6,6), un allié en (5,6) ; e1 et e2 à son contact, e3 loin. */
 function combat() {
-  const hero = tousLesHerosDeScenario(idsDeTest)[0]; hero.id = 'h1'; hero.pos = { x: 6, y: 6 };
-  const ally = tousLesHerosDeScenario(idsDeTest)[1]; ally.id = 'h2'; ally.pos = { x: 5, y: 6 };
-  const cat = banc.getState().catalogue;
-  const e1 = spawnEnemy({ ref: 'humain' }, 'e1', { x: 7, y: 6 }, undefined, cat);
-  const e2 = spawnEnemy({ ref: 'humain' }, 'e2', { x: 6, y: 7 }, undefined, cat);
-  const e3 = spawnEnemy({ ref: 'humain' }, 'e3', { x: 12, y: 6 }, undefined, cat);
+  const hero = combattantDeTest({
+    id: 'h1', kind: 'heros', pos: { x: 6, y: 6 },
+    weapons: [{ uid: 'arme-du-balayage', type: 'melee', label: 'Lame du balayage', reach: 'Moyenne',
+      damage: { plusBF: true, flat: 2 }, qualities: [] }],
+  });
+  const ally = combattantDeTest({ id: 'h2', kind: 'heros', pos: { x: 5, y: 6 } });
+  const ennemi = (id: string, x: number, y: number) =>
+    combattantDeTest({ id, kind: 'ennemi', pos: { x, y }, porteurDeFiche: FICHE_DE_TEST });
+  const e1 = ennemi('e1', 7, 6);
+  const e2 = ennemi('e2', 6, 7);
+  const e3 = ennemi('e3', 12, 6);
   const ids = ['h1', 'h2', 'e1', 'e2', 'e3'];
   const battle = {
     combatants: [hero, ally, e1, e2, e3], order: ids, baseOrder: ids,
     turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   } as never;
-  banc.setState({ battle, mode: 'battle', scene: arene(), party: [hero, ally], pendingCleave: null, pendingDualStrike: null, pendingCast: null, pendingAttack: null, pendingSiegeAim: null, refus: null });
+  banc.setState({ battle, mode: 'battle', scene: arene(), gameTime: 12 * 60, lightLevel: 1, party: [hero, ally], pendingCleave: null, pendingDualStrike: null, pendingCast: null, pendingAttack: null, pendingSiegeAim: null, refus: null });
   return { hero, ally, e1, e2, e3 };
 }
 
 describe('Surincantation +Cible — LDB 47 l.28', () => {
   it('le réticule n’accroche que les cibles supplémentaires éligibles, jamais la cible principale ni un allié', () => {
     const { hero, ally, e1, e2 } = combat();
-    banc.setState({ pendingCast: { casterId: 'h1', targetId: 'e1', spellId: 'carreau', missile: true, pickingTargets: true, result: { cast: true } } as never });
+    banc.setState({ pendingCast: { casterId: 'h1', targetId: 'e1', spellId: 'projectile-du-balayage', missile: true, pickingTargets: true, result: { cast: true } } as never });
     const mode = currentTargetingMode(banc.getState);
     expect(mode.id).toBe('surincantation');
     const eligibles = mode.candidates!(banc.getState, hero).map((c) => c.id);
