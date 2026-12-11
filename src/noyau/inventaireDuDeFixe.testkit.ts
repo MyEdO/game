@@ -194,7 +194,6 @@ export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
   desengagement: opposedFixture('pendingDisengage', { moverId: 'H', foeId: 'E' }),
   auContact: opposedFixture('pendingAuContact', { moverId: 'H', foeId: 'E' }),
   empoignade: opposedFixture('pendingGrapple', { actorId: 'H', targetId: 'E' }),
-  manoeuvre: { state: { pendingManeuver: { attackerId: 'H', targetId: 'E', attaque: 'm', kind: 'souffle', result: rateTR } }, read: resultRead('pendingManeuver') },
 };
 
 /** Les flux qui portent `imposerLeResultat`. */

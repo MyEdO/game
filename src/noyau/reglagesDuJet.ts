@@ -16,6 +16,7 @@ import type { OvercastAxis } from '../engine/overcast';
 import type { FermetureDuJet } from './rollFlowFactory';
 import type { FlowKey } from './flowVerbs';
 import type { Jeu } from './etat';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IssueDEmpoignade, ReactionDeBouclier } from './pendings';
 import type {
   IdDAtoutOptionnel,
@@ -34,6 +35,9 @@ import { offreDeLIncantation, type ReglageOffertDeLIncantation } from './reglage
 import { sequenceAbandonOf } from './sequenceCore';
 import { feinteDuCoupEnAttente } from './combatFlow';
 import { candidatsDeLEtape, plusieursParticipants } from './rollSeam';
+import { inBattleId } from './monde/combatants';
+import { attaqueDeCle } from '../engine/creatureAttacks';
+import { catalogueDu } from '../engine/catalogueDu';
 
 /** Le verbe qui règle un jet (`ActionsDuNoyau.jetRegler`). */
 export const VERBE_DE_REGLAGE = 'jetRegler' as const satisfies keyof VerbeDeReglage;
@@ -110,6 +114,8 @@ export interface ReglagesDuJet {
     participants: readonly IdDeCombattant[];
     /** La voie du Test de groupe à voies de l'étape (`CascadeStep.voies`). LDB 12 l.195 ; EDOC 08 l.27 */
     voie: IdDeVoie;
+    /** L'Avantage dépensé par la manœuvre de l'étape (`meta.avantage`), au moins 1. LDB 85 l.290 */
+    avantage: number;
   };
   desengagement: {
     /** LDB 15 l.47 */
@@ -151,10 +157,6 @@ export interface ReglagesDuJet {
   chansonDeMarin: {
     /** MDG 09 l.32-40 */
     chanson: IdDeChanson;
-  };
-  manoeuvre: {
-    /** LDB 85 l.290 */
-    avantage: number;
   };
   test: {
     /** Les participants du Test de scène (`CascadeStep.candidats`). LDB 12 l.187-200 ; #6561 */
@@ -230,6 +232,14 @@ const offreDeLaVoie = (s: Jeu): FermetureDuJet | null => {
   return pc?.participants[pc.cursor]?.voies ? null : 'nonOffert';
 };
 
+/** L'Avantage dépensé ne se règle qu'avant le dé de l'étape courante d'une manœuvre à Avantage variable. LDB 85 l.290 */
+const offreDeLAvantage = (s: Jeu & Partial<CatalogueDeLaPartie>): FermetureDuJet | null => {
+  const pc = s.pendingCascade;
+  const e = pc?.participants[pc.cursor];
+  const attaquant = e?.kind === 'manoeuvre' && !e.result ? inBattleId(s.battle, e.actorId) : undefined;
+  return attaquant && attaqueDeCle(attaquant.traits ?? [], String(e?.meta?.attaque), catalogueDu(s))?.modeDAvantage === 'variable' ? null : 'nonOffert';
+};
+
 /** Une issue ne se retient que sur l'étape courante jetée qui en porte une hors de son défaut (`MonoSpec.issues`). */
 const offreDesIssues = (s: Jeu): FermetureDuJet | null => {
   const pc = s.pendingCascade;
@@ -257,6 +267,7 @@ export const REGLAGES_DU_JET = {
     issue: { phase: 'apresLeJet', portee: 'rangee', effet: 'clot', offre: offreDesIssues },
     participants: { ...avant, portee: 'rangee', offre: offreDesParticipants },
     voie: { ...avant, portee: 'rangee', offre: offreDeLaVoie },
+    avantage: { ...avant, portee: 'rangee', offre: offreDeLAvantage },
   },
   desengagement: {
     sacrifier: { ...horsDuJet, effet: 'clot', offre: (s) => (s.pendingDisengage?.phase === 'choix' && s.pendingDisengage.canSacrifice ? null : 'nonOffert') },
@@ -280,7 +291,6 @@ export const REGLAGES_DU_JET = {
   },
   corruption: { nature: avant },
   chansonDeMarin: { chanson: avant },
-  manoeuvre: { avantage: avant },
   test: { participants: { ...avant, offre: offreDesParticipants }, voie: { ...avant, offre: offreDeLaVoie } },
   testEtendu: { participants: { ...avant, offre: offreDesParticipants } },
   manoeuvreDuNavire: { virage: horsDuJet },

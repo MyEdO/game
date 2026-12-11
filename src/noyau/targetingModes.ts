@@ -23,7 +23,7 @@ import { memeSource } from '../engine/suspension';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import type { DifficultyShown } from '../engine/combat';
 import { ciblesBasculees } from './reglagesDuJet';
-import { attackTestLabel, isHelplessTarget, rangeBandId } from '../engine/combat';
+import { attackTestLabel, attackTestOf, isHelplessTarget, rangeBandId } from '../engine/combat';
 import { castInfo, incantationArcane, isMagicMissile, missileDamage } from '../engine/magic';
 import { bonus, bonusDeForce, effectiveChar } from '../engine/characteristics';
 import { effectiveRange } from '../engine/weaponDamage';
@@ -58,7 +58,10 @@ import { acteursEnJeu, actorIn, inBattleId } from './monde/combatants';
 import { detenteurDuCiblage } from './targetingHolder';
 import { entiteDAction, ev } from './combatLog';
 import { idDansLaSequence, monoStep, ouvrirLEtape } from './rollSeam';
-import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { derivedStake, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { attaqueDeCle } from '../engine/creatureAttacks';
+import type { BuiltCascadeStep } from './stepBrand';
 import { DIFFICULTE_DE_LA_GARDE_PAR_FM } from '../engine/ops';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import { chargeArmee, intentionLocale } from './localIntent';
@@ -101,7 +104,14 @@ import {
   type AttackPreview,
   type AttackPlan,
 } from './combatFlow';
-import { selectedAttackOption, freeAttackTargetOk, auContactEligible, refusDEmpoignade, type AttackOption } from './combatManeuvers';
+import {
+  selectedAttackOption,
+  freeAttackTargetOk,
+  auContactEligible,
+  refusDEmpoignade,
+  maneuverAttackerDifficulty,
+  type AttackOption,
+} from './combatManeuvers';
 import { captureMoveSnapshot, campAuContact } from './monde/combatGeometry';
 import { displaceSmaller, applyZoneCrossings } from './combatPlacement';
 import { placeCombatant } from './monde/spawn';
@@ -586,6 +596,22 @@ function dualAffordance(get: Get, _active: Combatant, target: Combatant): HoverT
 // Commit COMBATTANT (clic-token)
 // ───────────────────────────────────────────────────────────────────────────
 
+/** L'étape du Test de CC ou de CT, non opposé, de l'attaquant `attacker` qui active la manœuvre de créature `option` sur
+ *  `cible`, `avantage` dépensé. LDB 85 l.290, l.318, l.445 */
+function etapeDeManoeuvre(get: Get, attacker: Combatant, option: AttackOption, cible: Combatant, avantage: number): BuiltCascadeStep | undefined {
+  const cat = get().catalogue;
+  const a = garanti(attaqueDeCle(attacker.traits ?? [], option.id, cat), attacker.id, 'manœuvre armée');
+  const kind = (a.stat ?? 'capacite-de-tir') === 'capacite-de-combat' ? 'melee' : 'distance';
+  const source = { kind: 'manoeuvre', id: a.def.id } as const;
+  return monoStep({
+    id: idDansLaSequence(get, 'manoeuvre'), kind: 'manoeuvre', label: dataLabel(a.def.label), actor: attacker,
+    ligne: { combat: { kind } }, teste: attackTestOf(attacker, undefined, kind, { cat }), difficulty: maneuverAttackerDifficulty(a.kind),
+    stake: derivedStake(source, cat),
+    meta: { source, attaque: option.id, cible: cible.id, avantage },
+    annulable: {},
+  }, cat);
+}
+
 /** ATTAQUE : approche-puis-frappe — le SEUL exécuteur charge/moveAttack du jeu ; `active`/`id`/`opts`
  *  fournis par l'aiguilleur (`cliquerLeCombattant`). Lit `refusDAttaque` en tête. */
 function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, opts?: BattleClickOpts): void {
@@ -617,7 +643,9 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   // Empoignade (LDB 14 l.161) : action de Test opposé de Force entre deux Empoignés → flux dédié.
   if (option.targeting === 'grapple') return get().ouvrirLEmpoignade(target.id, option.kind);
   if (option.targeting === 'zone') {
-    set({ pendingManeuver: { attackerId: active.id, kind: option.kind!, attaque: option.id, targetId: target.id, avantageSpent: option.modeDAvantage === 'variable' ? 1 : option.cost.advantage, result: null }, battle: { ...battle, action: null, selectedAttack: undefined } });
+    set({ battle: { ...battle, action: null, selectedAttack: undefined } });
+    const etape = etapeDeManoeuvre(get, active, option, target, option.modeDAvantage === 'variable' ? spendableAdvantage(battle, active) : option.cost.advantage);
+    if (etape) ouvrirLEtape(get, set, etape, t('fenetre.manoeuvre'));
     return;
   }
   // === MÊLÉE : approche-puis-frappe (le SEUL exécuteur charge/moveAttack du jeu) ===

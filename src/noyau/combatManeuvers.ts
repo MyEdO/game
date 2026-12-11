@@ -6,15 +6,13 @@
  *
  * Module FEUILLE : n'importe RIEN de `combatFlow`.
  *
- * Le jet d'attaquant d'une manœuvre de créature (`rollManeuverAttacker`) est partagé par le joueur et l'IA ; le jet
+ * Le jet d'attaquant d'une manœuvre de créature est l'étape `manoeuvre`, la même pour le joueur et l'IA ; le jet
  * d'un défenseur tenu par un humain est l'étape `defenseDeManoeuvre`, celui d'un autre est jeté dans le résolveur.
  * `resolveManeuver` n'appelle pas `checkBattleOver` : son appelant le fait.
  */
 import { elanDe } from '../engine/elan';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { BattleState, Jeu } from './etat';
-import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { catalogueDu } from '../engine/catalogueDu';
 import { Combatant, DIFFICULTE_PAR_DEFAUT, type Difficulty, CHAR_LABELS } from '../engine/types';
 import { nomDe } from '../engine/nom';
 import { battleRng } from './battleRng';
@@ -42,7 +40,6 @@ import { isBestial, traitCapability, maneuverPaidByMovement } from '../engine/tr
 import { sourceCombattant, vise } from '../engine/psychology';
 import {
   armeDesTentacules,
-  attaqueDeCle,
   attaquesNaturelles,
   attaqueNaturelle,
   type AttackKind,
@@ -272,8 +269,8 @@ export const MANEUVER_ICON: Record<AttackKind, IconId> = {
 };
 
 /** Manœuvres de mêlée résolues comme un COUP D'ARME (via `pendingAttack` + `freeKind` →
- *  `applyAttackResult` : localisation/critique/FX/défense). Les autres (zone) passent par `pendingManeuver`
- *  (résolution propre). Classifieur partagé : `availableAttacks` (targeting melee/zone) + le survol. */
+ *  `applyAttackResult` : localisation/critique/FX/défense). Les autres (zone) passent par l'étape `manoeuvre`
+ *  (`resolveManeuver`). Classifieur partagé : `availableAttacks` (targeting melee/zone) + le survol. */
 export const MELEE_MANEUVER_KINDS: AttackKind[] = ['morsure', 'caudale', 'tentacules', 'pietinement', 'cornes'];
 
 /** L'offre d'Empoignade que paie la gratuite du Tentacule qui tient l'adversaire (`gratuiteDeLaPrise`). LDB 85 l.405 */
@@ -282,7 +279,7 @@ export const OFFRE_D_EMPOIGNADE_PAR_TENTACULE = 'grapple-tentacules';
 /** ATTAQUE activable par le héros actif — descripteur UNIFIÉ (arme tenue + attaques gratuites/zone),
  *  SOURCE UNIQUE de la liste d'attaques (hotbar) ET de la résolution (`cliquerLeCombattant`). `targeting`
  *  pilote la résolution : 'melee' → approche-puis-frappe (attackPlan + pendingAttack) ; 'zone' →
- *  resolveManeuver (pendingManeuver). `cost.action` = coûte l'Action (Arme), sinon gratuite ;
+ *  l'étape `manoeuvre` puis `resolveManeuver`. `cost.action` = coûte l'Action (Arme), sinon gratuite ;
  *  `cost.movement` = paie l'Action de Mouvement (`freeAttackCost`). `reach`/`forceMelee` = Allonge de
  *  l'attaque (gratuites de mêlée = 1 ; Arme absente → attackPlan lit l'arme tenue). `freeKind`/`weaponUid`
  *  = charge utile de frappe (mêlée). */
@@ -425,7 +422,7 @@ export function selectedAttackOption(scene: Scene | null, active: Combatant, bat
 }
 
 // ---------------------------------------------------------------------------
-// JET de l'attaquant (le SEUL influençable) — partagé flux joueur + IA
+// JET de l'attaquant d'une manœuvre résolue sans étape (Souffle d'un Sort, `applyAreaAttack`)
 // ---------------------------------------------------------------------------
 
 /** Jet d'attaquant d'une manœuvre : CC (mêlée) ou CT (distance/zone), à la Difficulté `difficulty`
@@ -436,13 +433,7 @@ export function rollManeuverAttacker(attacker: Combatant, stat: 'capacite-de-com
   return { ...rollTest(jet, combatValue(attacker, kind, undefined, cat), difficulty, rng, 0, getTestPolicy(cat)), base: combatBaseValue(attacker, kind, undefined, { cat }) }; // LDB 12 l.160
 }
 
-/** Ligne du jet d'attaquant d'une manœuvre (`rollLine`, canal de combat, même valeur que
- *  `rollManeuverAttacker`) — lue par les fenêtres de Manœuvre et de Battement. LDB 85 l.445. */
-export function ligneDAttaquantDeManoeuvre(attacker: Combatant, stat: 'capacite-de-combat' | 'capacite-de-tir', difficulty: Difficulty = DIFFICULTE_PAR_DEFAUT, cat: Catalogue = catalogueDuProcessus()): RollLineParts {
-  return rollLine({ actor: attacker, combat: { kind: stat === 'capacite-de-combat' ? 'melee' : 'distance' }, difficulty }, cat);
-}
-
-/** Difficulté du jet d'ATTAQUANT propre à une manœuvre, passée à `rollManeuverAttacker`. LDB 85 l.445 */
+/** Difficulté du jet d'ATTAQUANT propre à une manœuvre. LDB 85 l.445 */
 export function maneuverAttackerDifficulty(kind: AttackKind): Difficulty {
   return kind === 'vomi' ? 'facile' : 'intermediaire';
 }
@@ -482,8 +473,7 @@ function emitAoe(get: Get, de: string, center: Pt, radius: number, rendu: string
 }
 
 /** Ce que la GÉOMÉTRIE d'une manœuvre résout (cibles affectées, centre de zone ou cible unique, rayon
- *  d'impact ou de population) — pure, partagée par la résolution (`resolveManeuver`) et l'affichage
- *  (`maneuverDefensePending`). `chosenTarget` = clic joueur ; absent ou écarté → le plus proche. */
+ *  d'impact ou de population) — pure, lue par la résolution (`resolveManeuver`). `chosenTarget` = clic joueur ; absent ou écarté → le plus proche. */
 interface CiblesDeManoeuvre { affected: Combatant[]; center: Combatant | null; blast?: number; radius?: number }
 function ciblesDeManoeuvre(scene: Scene | null, battle: BattleState, attacker: Combatant, def: ManeuverDef, chosenTarget: Combatant | undefined, cat: Catalogue): CiblesDeManoeuvre {
   const mpt = sceneMetresPerTile(scene);
@@ -536,20 +526,6 @@ function indiceContre(attacker: Combatant, indice: number, projectile: Incantati
 function defenseursSurfacesDeManoeuvre(s: Jeu, def: ManeuverDef, atk: TestResult | null, affected: Combatant[], cat: Catalogue): Combatant[] {
   const canDefend = !!atk && !!def.defense && def.defense !== 'resist' && (def.effects?.length ?? 0) > 0;
   return canDefend ? affected.filter((t) => defenseSurfaced(s, t) && !isOutOfAction(t, cat) && !cannotDefend(t, cat)) : [];
-}
-
-/** La manœuvre DÉCLARÉE (`pendingManeuver`) passe-t-elle la main à la défense d'un défenseur surfacé ?
- *  Patron `surfacedDefensePending` : source unique, partagée par l'affichage et la résolution. */
-export function maneuverDefensePending(s: Jeu & Partial<CatalogueDeLaPartie>): boolean {
-  const { pendingManeuver: pm, battle } = s;
-  if (!pm?.result || !battle) return false;
-  const attacker = inBattleId(battle, pm.attackerId);
-  if (!attacker?.pos) return false;
-  const cat = catalogueDu(s);
-  const def = attaqueDeCle(attacker.traits ?? [], pm.attaque, cat)?.def;
-  if (!def) return false;
-  const chosen = pm.targetId ? inBattleId(battle, pm.targetId) : undefined;
-  return defenseursSurfacesDeManoeuvre(s, def, pm.result, ciblesDeManoeuvre(s.scene, battle, attacker, def, chosen, cat).affected, cat).length > 0;
 }
 
 /**

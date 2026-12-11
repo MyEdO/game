@@ -3,7 +3,7 @@
  *
  * Chaque entrée de `FLOWS` déclare la partie MÉTIER d'un flux (comment résoudre le jet, quand il
  * est relançable, comment la Chance « +1 DR » et la Résilience re-dérivent le résultat) ; le store
- * câble les handlers générés sous les noms canoniques (`jetLancer('manoeuvre')`, `jetRelancer('manoeuvre')`…) ; le corps
+ * câble les handlers générés sous les noms canoniques (`jetLancer('course')`, `jetRelancer('course')`…) ; le corps
  * de « Appliquer » (`CloturesDuJet`) et l'undo d'« Annuler » (`onCancel`) restent métier.
  *
  * Fidélité : chaque `resolve`/`derive` reprend À L'IDENTIQUE le code historique du store
@@ -18,7 +18,6 @@ import { bouclierDuBinome, bouclierDuBinomeEnJeu, surnombreSubi } from './combat
 import type { IdDeRangee } from './designations';
 import type {
   IssueOpposee,
-  PendingManeuver,
   PendingRun,
   PendingFall,
   TombantParticipant,
@@ -115,14 +114,10 @@ import {
 } from './combatFlow';
 import {
   bestDefenseMode,
-  rollManeuverAttacker,
-  maneuverAttackerDifficulty,
-  ligneDAttaquantDeManoeuvre,
   refusDuPrixDeLEmpoignade,
 } from './combatManeuvers';
 import { bus, EVT } from './bus';
 import { campSpend, rendreLAttaqueAchetee } from './combat/advantagePool';
-import { attaqueDeCle } from '../engine/creatureAttacks';
 import { chargeDmgProxy } from './mount';
 import { ACROBATIES, testeDuDesengagement } from './combat/desengagement';
 import { type Scene } from './monde/scene';
@@ -919,9 +914,6 @@ function testeDeFocalisation(actor: Combatant, spell: SpellLike): TestDesigne | 
 
 /** Test de Dextérité de la main ensanglantée. AA 07 l.117 */
 const TEST_DE_LA_MAIN: TestDesigne = { characteristic: 'dexterite' };
-
-/** La Caractéristique de l'attaque de créature que la manœuvre `p` active (CT par défaut). LDB 85 */
-const statDeManoeuvre = (actor: Combatant, p: PendingManeuver, cat: Catalogue) => attaqueDeCle(actor.traits ?? [], p.attaque, cat)?.stat ?? 'capacite-de-tir';
 
 /** Le d100 du battle RNG jeté pour `jet` contre la cible d'une ligne (`rollLine`) : la cible que la fenêtre annonce est
  *  celle du jet. */
@@ -1770,44 +1762,6 @@ export const FLOWS = paresseux({
         return { result: rederivePassiveAttack(actor, target, backstabWeapon(actor, catalogueDu(s)), atk2, 'melee',
           { rng: battleRng(), fige: slot.result!.critLocation, catalogue: catalogueDu(s) }, undefined, false, frozenDifficulty(slot.result!.attackerDetail)) };
       },
-    },
-  }),
-
-
-  /** Manœuvre de créature (Souffle/Vomi/Langue/Regard/Étreinte — LDB 85) qu'un héros active. Le jet
-   *  INFLUENÇABLE est celui de l'ATTAQUANT (CC/CT) ; l'APPLICATION (jets des défenseurs + opposition)
-   *  vit dans `jetValider('manoeuvre')`/`applyMan<X>`, pas ici. Un seul effort de souffle → un jet d'attaquant
-   *  (LDB 85 l.318/445, relu influençable). Vomi : +40 d'attaquant (l.445) baked dans le jet. PAS de
-   *  `picker` : le jet d'attaquant ne nourrit que le DR de l'OPPOSITION (`resolveManeuver` → `resolveOpposed`
-   *  → marge), aucun Coup Critique ni localisation ne dépend du dé PRÉCIS (≠ attaque) → un dé
-   *  choisi n'apporte rien de plus que le DR max de la Résilience par défaut. */
-  manoeuvre: () => makeRollFlow<PendingManeuver>({
-    key: 'pendingManeuver',
-    clotures: { annuler: 'toujours' },
-    rolled: (p) => !!p.result,
-    actor: (s, p) => porteurParId(s, p.attackerId),
-    caps: { forcer: true },
-    resolve: (s, p, actor) => {
-      if (!actor) return null;
-      const cat = catalogueDu(s);
-      return { result: rollManeuverAttacker(actor, statDeManoeuvre(actor, p, cat), battleRng(), maneuverAttackerDifficulty(p.kind), cat) };
-    },
-    outcome: (p) => testOutcome(p.result),
-    // Test de CC/CT NON opposé (le dé ne nourrit que le DR d'OPPOSITION, aucun Critique). Résilience (dé
-    // PAR DÉFAUT = DR max, LDB 17 l.68) + Chance « +1 DR » par `bumpSL` (success intact — LDB 17 l.24) via
-    // la lentille — CALQUE `battement`. Cette lentille FOURNIT l'ACCESSEUR DE DÉ : le joueur CHOISIT son dé
-    // (LDB 17 l.68, inconditionnel) et peut le FIXER (option de confort) ; la cible = combatValue(stat) +
-    // Difficulté de la manœuvre, correcte avant le jet comme après.
-    lens: {
-      actorTR: (p) => p.result ?? null,
-      applyRoll: (_s, _slot, _actor, _get, tr) => ({ result: tr }),
-      dieTarget: (p, actor, s) => {
-        if (p.result?.target != null) return cibleBrute(p.result);
-        const cat = catalogueDu(s ?? {});
-        return cibleDe(ligneDAttaquantDeManoeuvre(actor, statDeManoeuvre(actor, p, cat), maneuverAttackerDifficulty(p.kind), cat));
-      },
-      // Le Test de CC ou de CT de l'attaquant, le sujet de `rollManeuverAttacker`. LDB 85
-      teste: (s, p, actor) => attackTestOf(actor, undefined, statDeManoeuvre(actor, p, catalogueDu(s)) === 'capacite-de-combat' ? 'melee' : 'distance', { cat: catalogueDu(s) }),
     },
   }),
 

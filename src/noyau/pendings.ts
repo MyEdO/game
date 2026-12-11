@@ -498,28 +498,6 @@ export type IssueOpposee = 'reussite' | 'echec' | 'egalite';
 export const issueDOppose = (r: IssueOpposee, auteur: 'initiateur' | 'adverse'): IssueDOppose =>
   (r === 'egalite' ? 'egalite' : (r === 'reussite') === (auteur === 'initiateur') ? 'gagne' : 'perdu');
 
-/** Manœuvre de créature en attente (Souffle/Vomi/Langue/Regard/Étreinte — LDB 85) qu'un héros active.
- *  La modale n'influence QUE le jet de l'attaquant (`result` : son TestResult CC/CT figé) ; l'apply
- *  (`applyMan<X>`) roule les défenseurs et résout l'opposition dans le feed. `avantageSpent` = Avantage
- *  dépensé (Regard variable : choisi 1..advantage → +N DR). Hurlement n'ouvre PAS de pending (pas de
- *  jet d'attaquant). */
-export interface PendingManeuver {
-  attackerId: string;
-  kind: AttackKind;
-  /** Clé de l'attaque naturelle déclarée (`CreatureAttack.cle`, lue par `attaqueDeCle`) — distingue les
-   *  manœuvres partageant un `kind` et deux octrois d'une même manœuvre ; `kind` reste pour l'icône et le
-   *  compteur partagé. */
-  attaque: string;
-  /** Cible DÉSIGNÉE au clic (victime pour Langue/Regard/Étreinte ; point d'impact de la zone pour
-   *  Souffle/Vomi — LDB 85 « choisit une cible visible »). Absent côté IA (cible auto la plus proche). */
-  targetId?: string;
-  /** Avantage dépensé (coût RAW ; Regard : choisi par le joueur, +1 DR/Av — LDB 85 l.290). */
-  avantageSpent: number;
-  result: TestResult | null; // null = pas encore lancé
-  rerolled?: boolean;
-  /** Réussite forcée par Résilience (LDB 17 l.68). */
-  forcee?: true;
-}
 /** Course en attente (LDB 15 l.41) : Test de `course` ; succès → déplacement étendu (Marche + Course +
  *  DR). Lancer → Chance/Résilience → Appliquer (ouvre le déplacement étendu). */
 export interface PendingRun {

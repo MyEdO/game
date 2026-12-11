@@ -61,7 +61,6 @@ import {
 } from '../engine/tests';
 import type { TestJete } from './bus';
 import { castInfo, castInfoIsPrayer, castTestOf } from '../engine/magic';
-import { attaqueDeCle } from '../engine/creatureAttacks';
 import { formatDice } from '../engine/dice';
 import { formatWardSave } from '../engine/traits/dispatch';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -569,12 +568,6 @@ export function libelleDIncantation(spellId: string, cat: Catalogue = catalogueD
   return castInfoIsPrayer(spell) ? 'Prière' : `Incantation / NI ${spell.cn ?? 0}`;
 }
 
-/** Le libellé de ligne du jet d'une manœuvre de créature : la Caractéristique de son attaque. */
-export function libelleDeManoeuvre(attacker: Combatant, attaque: string, cat: Catalogue = catalogueDuProcessus()): string {
-  const stat = attaqueDeCle(attacker.traits ?? [], attaque, cat)?.stat ?? 'capacite-de-tir';
-  return CHAR_LABELS[stat === 'capacite-de-combat' ? 'capacite-de-combat' : 'capacite-de-tir'];
-}
-
 /** Le libellé de ligne d'une opposition de cible à une incantation. */
 export const libelleDOppositionDeSort = (pcs: Pick<PendingCastOpposition, 'test'>, cat: Catalogue = catalogueDuProcessus()): string => testSkillLabel(pcs.test, cat);
 
@@ -880,11 +873,6 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     const pd = s.pendingGrapple;
     if (!pd) return null;
     return opposeBinaire('empoignade', { qui: pd.foeId, test: 'force', r: pd.atk }, { qui: pd.actorId, test: 'force', r: pd.def }, pd.result, jetFigeRevele(s, JET_FIGE.empoignade(pd)), cat);
-  },
-  manoeuvre: (s, cat) => {
-    const pm = s.pendingManeuver;
-    const a = pm && actorIn(s, pm.attackerId);
-    return pm && a ? vue('manoeuvre', [ligne(pm.attackerId, libelleDeManoeuvre(a, pm.attaque, cat), pm.result, undefined, undefined, cat)]) : null;
   },
   course: (s, cat) => {
     const pr = s.pendingRun;

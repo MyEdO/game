@@ -502,6 +502,7 @@ import {
 } from '../engine/conditions';
 import {
   armeDesTentacules,
+  attaqueDeCle,
   creatureAttacks,
   attaquesNaturelles,
   attaqueNaturelle,
@@ -5416,7 +5417,7 @@ export function aiAvailableFreeAttack(get: Get, actor: Combatant): boolean {
     (t) => t.kind !== actor.kind && !isOutOfAction(t, get().catalogue) && !!t.pos && distanceDeContact(get().scene, actor, t, get().catalogue) <= 1,
   );
   if (!target) return false;
-  jouerSousLePiloteIA(get, actor, () => jouerLOffre(get, actor, offreDuGeste(get, actor, undefined), target), target.id);
+  jouerSousLePiloteIA(get, actor, () => jouerLOffre(get, offreDuGeste(get, actor, undefined), target), target.id);
   return !get().battle!.over && (combatAdvanceBlocked(get()) || frappePiloteeEnAttente(get().battle!, actor.id));
 }
 
@@ -5589,9 +5590,8 @@ function cibleDeLaGratuite(scene: Scene | null, battle: BattleState, c: Combatan
   return foes.reduce<Combatant | undefined>((p, t) => (!p || distanceDeContact(scene, c, t, cat) < distanceDeContact(scene, c, p, cat) ? t : p), undefined);
 }
 
-// ── Manœuvres résolues sans fenêtre d'attaquant (jet d'attaquant + RÉSOLVEUR GÉNÉRIQUE + clôture) : le sort
-//    Souffle et le Hurlement (`lancerLAttaqueDeZone`). Le flux de manœuvre (`FLOWS.manoeuvre`) appelle les MÊMES
-//    `rollManeuverAttacker` / `resolveManeuver`. ──
+// ── Manœuvres résolues sans étape d'attaquant (jet d'attaquant + RÉSOLVEUR GÉNÉRIQUE + clôture) : le sort
+//    Souffle et le Hurlement (`lancerLAttaqueDeZone`). L'étape `manoeuvre` appelle le MÊME `resolveManeuver`. ──
 
 /** Attaque de Souffle d'un Sort : roule le jet d'attaquant puis résout la zone via le RÉSOLVEUR GÉNÉRIQUE, centrée sur
  *  `centerOverride`, chaque victime subissant les Dégâts du Projectile magique `projectile`. Clôt par `checkBattleOver`.
@@ -5782,7 +5782,7 @@ export function aiCreatureFreeAttacks(get: Get, enemy: Combatant): boolean {
     const offre = availableAttacks(get().scene, moi, b2, get().catalogue).find((o) => o.kind === kind);
     const cible = offre && cibleDeLaGratuite(get().scene, b2, moi, offre, get().catalogue);
     if (!offre || !cible?.pos) continue;
-    jouerSousLePiloteIA(get, moi, () => jouerLOffre(get, moi, offre, cible), cible.id);
+    jouerSousLePiloteIA(get, moi, () => jouerLOffre(get, offre, cible), cible.id);
     // Une fenêtre ouverte (défense, cascade de manœuvre) : la reprise rappelle la file à sa fermeture.
     if (!get().battle!.over && (combatAdvanceBlocked(get()) || frappePiloteeEnAttente(get().battle!, moi.id))) return true;
   }
@@ -9293,7 +9293,7 @@ function frapperParLeGeste(get: Get, set: SetFn, acteur: Combatant, cible: Comba
     ...(geste.deuxArmes ? [['attaque', 'deuxArmes', true] satisfies ArgumentsDuReglage] : []),
     ...(feinteDeLIA(get().battle, acteur, cible, get().catalogue) ? [['attaque', 'feinte', true] satisfies ArgumentsDuReglage] : []), // CRB 021 l.262
   ]);
-  jouerSousLePiloteIA(get, acteur, () => jouerLOffre(get, acteur, offre, cible, geste.charge ? 'charge' : undefined), cible.id);
+  jouerSousLePiloteIA(get, acteur, () => jouerLOffre(get, offre, cible, geste.charge ? 'charge' : undefined), cible.id);
   // L'IA ne défait jamais son approche : elle est irrévocable dès le geste joué (`sealApproachMoves`, LDB 21 l.27).
   sealApproachMoves(get, set, inBattleId(get().battle!, acteur.id));
   if (rienNaBouge(get, acteur, avant)) return redeciderLeTour(get, set, acteur, { cibleId: cible.id });
@@ -9307,14 +9307,12 @@ function offreDuGeste(get: Get, acteur: Combatant, weaponUid: string | undefined
   return offres.find((o) => !!weaponUid && o.weaponUid === weaponUid) ?? offres.find((o) => o.kind === 'arme');
 }
 
-/** Le geste du joueur qui joue l'offre `offre` de `acteur` sur `cible` (#5042) : l'attaque immédiate de zone se lance
- *  (`lancerLAttaqueDeZone`) ; sinon l'offre s'arme (`armerLAttaque`) et la cible se clique, `intentionId` armée, et la
- *  manœuvre à Avantage variable y met tout son Avantage (LDB 85 l.290). */
-function jouerLOffre(get: Get, acteur: Combatant, offre: AttackOption | undefined, cible: Combatant, intentionId?: 'charge'): void {
+/** Le geste du joueur qui joue l'offre `offre` de l'actif sur `cible` (#5042) : l'attaque immédiate de zone se lance
+ *  (`lancerLAttaqueDeZone`) ; sinon l'offre s'arme (`armerLAttaque`) et la cible se clique, `intentionId` armée. */
+function jouerLOffre(get: Get, offre: AttackOption | undefined, cible: Combatant, intentionId?: 'charge'): void {
   if (offre && attaqueImmediate(offre)) return get().lancerLAttaqueDeZone(offre.kind!);
   if (offre && (get().battle!.selectedAttack ?? 'arme') !== offre.id) get().armerLAttaque(offre.id);
   get().cliquerLaCase({ ...cible.pos! }, cible.id, { confirm: true, ...(intentionId ? { intentionId } : {}) });
-  if (offre?.modeDAvantage === 'variable' && get().pendingManeuver) get().jetRegler('manoeuvre', 'avantage', spendableAdvantage(get().battle, acteur));
 }
 
 /** L'Empoignade de l'IA au geste du joueur (#5245) : l'offre `offreId` s'arme et l'adversaire se clique (`jouerLOffre`),
@@ -9324,7 +9322,7 @@ function empoignerParLeGeste(get: Get, acteur: Combatant, foe: Combatant, offreI
   const offre = availableAttacks(get().scene, acteur, get().battle!, get().catalogue).find((o) => o.id === offreId);
   if (!offre) return;
   jouerSousLePiloteIA(get, acteur, (a) => {
-    jouerLOffre(get, acteur, offre, foe);
+    jouerLOffre(get, offre, foe);
     if (get().pendingGrapple?.actorId !== acteur.id) return;
     if (briser) a.jetRegler('empoignade', 'briser', true);
     else {
@@ -9364,7 +9362,7 @@ function gesteSpecialDuTour(get: Get, enemy: Combatant, cible: Combatant): { jou
   const battle = get().battle!;
   const offres = availableAttacks(get().scene, enemy, battle, get().catalogue);
   const manoeuvre = offres.find((o) => o.targeting === 'zone' && (o.kind === 'regard' || (o.kind === 'etreinte' && distanceDeContact(get().scene, enemy, cible, get().catalogue) <= 1)));
-  if (manoeuvre && cible.pos) return { action: true, jouer: () => jouerLOffre(get, enemy, manoeuvre, cible) };
+  if (manoeuvre && cible.pos) return { action: true, jouer: () => jouerLOffre(get, manoeuvre, cible) };
   const battu = hasBattement(enemy, get().catalogue) ? battementFoes(enemy, battle, get().catalogue).find((c) => spendableAdvantage(battle, c) > 0) : undefined;
   if (battu) return { action: true, jouer: () => get().faireUnBattement(battu.id) };
   const cat = get().catalogue;
@@ -10628,7 +10626,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
 export const GENRES_D_ETAPE = [
   'mouvementDeFuite', 'sauvegarde', 'casseDArme', 'deviation', 'tableDIncantationImparfaite', 'maladieDeFinDeCombat',
   'corruptionDeFinDeCombat', 'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
-  'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, 'liberation', 'distraire', 'battement', 'protection', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
+  'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, 'liberation', 'distraire', 'battement', 'protection', 'manoeuvre', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
 ] as const;
 /** Les genres d'étape à pli que ce module déclare (table `plis`). */
 export const PLIS = ['deviation'] as const satisfies readonly (typeof GENRES_D_ETAPE)[number][];
@@ -10688,6 +10686,22 @@ export const TABLES = {
       const intentionId = step.meta?.intentionId;
       if (ok) get().cliquerLeCombattant(cible.id, { confirm: true, wardCleared: true, ...(typeof intentionId === 'string' ? { intentionId } : {}) });
       return { applique: [ligne] };
+    },
+    // `resolveManeuver` au Test jeté de l'attaquant, l'Avantage `meta.avantage` dépensé, puis l'Attaque gratuite comptée
+    // ou l'Action prise. LDB 85 l.290, l.318
+    manoeuvre: (get, set, step) => {
+      if (!estJete(step.result)) return {};
+      const cat = get().catalogue;
+      const battle = garanti(get().battle, step.id, 'combat de la manœuvre');
+      const attaquant = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'attaquant de la manœuvre');
+      const a = garanti(attaqueDeCle(attaquant.traits ?? [], String(step.meta?.attaque), cat), step.id, 'manœuvre de l’attaquant');
+      const prevActed = battle.acted;
+      resolveManeuver(get, set, attaquant, a.def, a.indice, hydrateTR(step.result, cat), Number(step.meta?.avantage), inBattleId(battle, String(step.meta?.cible)));
+      const apres = inBattleId(get().battle, attaquant.id);
+      if (apres && a.trigger === 'free') apres.freeAttacksThisTurn = { ...apres.freeAttacksThisTurn, [a.kind]: (apres.freeAttacksThisTurn?.[a.kind] ?? 0) + 1 };
+      set({ battle: { ...get().battle!, acted: a.trigger === 'action' ? true : prevActed } });
+      checkBattleOver(get, set);
+      return {};
     },
     [DECLARATION_DE_CONTRE_SORT_KIND]: (get, set, step) => {
       appliquerLaDeclarationDeContreSort(get, set, step);

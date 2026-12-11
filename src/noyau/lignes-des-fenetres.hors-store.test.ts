@@ -6,7 +6,7 @@ import type { Combatant, SkillInstance, Weapon } from '../engine/types';
 import { bilanDuRound } from './enfoncerUnePorte';
 import { degatsDEnfoncement } from '../engine/woundsCalc';
 import { dureeDeChanson } from './shipCrew';
-import { ligneDAttaquantDeManoeuvre, ligneDeCorpsACorpsBrut } from './combatManeuvers';
+import { ligneDeCorpsACorpsBrut } from './combatManeuvers';
 import { drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
@@ -61,12 +61,7 @@ describe('Chanson de marin (MDG 09 l.38)', () => {
   });
 });
 
-describe('Lignes des jets de manœuvre', () => {
-  it('Vomissement : Facile (+40) — CT 40 → cible 80 (LDB 85 l.445)', () => {
-    const l = ligneDAttaquantDeManoeuvre(heros(), 'capacite-de-tir', 'facile');
-    expect([l.difficulty, l.target]).toEqual(['facile', 80]);
-  });
-
+describe('Ligne du Corps à corps brut', () => {
   it('Corps à corps brut : la valeur suit l’arme en main — hallebarde sans Armes d’hast, Base +10 → cible 40', () => {
     const hallebarde = { ...unarmedWeapon(), unarmed: undefined, builtinId: undefined, qualities: [], uid: 'hal', label: 'Hallebarde', subType: 'armes-d-hast' } as Weapon;
     const h = heros({ skills: [cc('base', 10)], weapons: [hallebarde, unarmedWeapon()] });

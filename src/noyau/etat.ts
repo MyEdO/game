@@ -50,7 +50,6 @@ import type {
   PendingSiegeAim,
   PendingCleave,
   PendingDualStrike,
-  PendingManeuver,
   PendingRun,
   PendingFall,
   PendingShipManeuver,
@@ -858,8 +857,6 @@ export interface EtatDeJeu {
   /** File d'effets PROGRAMMÉS (minuteries `delayedEffect`) — déclenchés au franchissement de
    *  leur échéance dans `avancerLeTemps`. */
   scheduledEffects: ScheduledEffect[];
-  /** Manœuvre de créature en cours (Souffle/Vomi/Langue/Regard/Étreinte — modale de jet d'attaquant). */
-  pendingManeuver: PendingManeuver | null;
   /** Course en cours (modale du Test `course` → déplacement étendu). */
   pendingRun: PendingRun | null;
   /** Chute VOLONTAIRE en cours (LDB 15 l.82 — choix Sauter/Tenter, puis modale du Test `chute` → chute). */

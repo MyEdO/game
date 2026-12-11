@@ -34,7 +34,7 @@ import { continueRiverDayAfterCascade, continueRiverDayAfterExposure } from './r
 import { Combatant, CHAR_LABELS, DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR, type FireArc } from '../engine/types';
 import { hostStep, idDansLaSequence, monoStep, ouvrirLEtape, pushDisplay, pushHost, rollSansPilote, temoinSiSansJet } from './rollSeam';
 import { rollLine } from './ligneDeJet';
-import { attaqueDeCle, type AttackKind, selfManeuversOf } from '../engine/creatureAttacks';
+import { type AttackKind, selfManeuversOf } from '../engine/creatureAttacks';
 import { battleRng } from './battleRng';
 import {
   activeCombatant,
@@ -2499,7 +2499,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
 }
 
 /** Les réglages des jets du combat (`CorpsDesReglages`) : `jetRegler` les joue, dans leur phase (`REGLAGES_DU_JET`). */
-export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'attaque' | 'defense' | 'incantation' | 'cascade' | 'desengagement' | 'auContact' | 'empoignade' | 'soins' | 'manoeuvre' | 'manoeuvreDuNavire' | 'chansonDeMarin'> {
+export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'attaque' | 'defense' | 'incantation' | 'cascade' | 'desengagement' | 'auContact' | 'empoignade' | 'soins' | 'manoeuvreDuNavire' | 'chansonDeMarin'> {
   /** Un champ de `pendingAttack` posé tel quel. */
   const attaque = <K extends 'location' | 'harpoonRopeCut' | 'withhold' | 'feinte' | 'grapple'>(champ: K) => (v: PendingAttack[K]) => {
     const pa = get().pendingAttack;
@@ -2743,6 +2743,15 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
       },
       participants: (ids, pid) => poserLesParticipants(get, set, ids, garanti(pid, 'cascade', 'étape du Test de groupe')),
       voie: (voie, pid) => poserLaVoie(get, set, voie, garanti(pid, 'cascade', 'étape du Test de groupe')),
+      // `meta.avantage` de l'étape courante de la manœuvre, de 1 à l'Avantage dépensable. LDB 85 l.290
+      avantage: (n, pid) => {
+        const pc = get().pendingCascade;
+        const e = pc?.participants[pc.cursor];
+        const attaquant = e?.id === garanti(pid, 'cascade', 'étape de la manœuvre') ? inBattleId(get().battle, e.actorId) : undefined;
+        if (!pc || !e || !attaquant) return;
+        const avantage = Math.max(1, Math.min(n, spendableAdvantage(get().battle, attaquant)));
+        set({ pendingCascade: { ...pc, participants: pc.participants.map((x, k) => (k === pc.cursor ? { ...e, meta: { ...e.meta, avantage } } : x)) } });
+      },
     },
     desengagement: {
       // CRB 035 l.49
@@ -2888,16 +2897,6 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         if (!actor || !foe || !pd.def || !pd.atk) return set({ pendingGrapple: null });
         const dr = Math.max(0, resolveOpposed(pd.def, pd.atk).netSL); // DR net du Test gagné
         applyGrapple(get, set, actor, foe, mode, dr, pd.def.roll);
-      },
-    },
-    manoeuvre: {
-      avantage: (n) => {
-        const { battle, pendingManeuver: pm } = get();
-        if (!battle || !pm) return;
-        const attacker = inBattleId(battle, pm.attackerId);
-        if (!attacker) return;
-        const clamped = Math.max(1, Math.min(n, spendableAdvantage(battle, attacker))); // 1..Avantage (LDB 85 l.290)
-        set({ pendingManeuver: { ...pm, avantageSpent: clamped } });
       },
     },
     manoeuvreDuNavire: {
@@ -3097,32 +3096,6 @@ export function cloturesDuCombat(get: Get, set: Set) {
       const log = [...b.log, ev('attaque', ligneDeTexte(t(key, { name: nomDe(actor), foe: nomDe(foe) })), actor.id, foe.id)];
       set({ pendingGrapple: null, battle: { ...b, action: null, log } });
       bus.emit(EVT.SCENE_DIRTY);
-    },
-    // ── Manœuvre de créature par modale (Souffle/Vomi/Langue/Regard/Étreinte — LDB 85) : le jet de
-    //    l'ATTAQUANT passe par FLOWS.manoeuvre (Lancer/Chance/Pacte/Résilience) ; « Appliquer » roule les
-    //    défenseurs et résout l'opposition au feed via le RÉSOLVEUR GÉNÉRIQUE `resolveManeuver`. ──
-    manoeuvre: () => {
-      const { battle, pendingManeuver: pm } = get();
-      if (!battle || !pm) return;
-      const attacker = inBattleId(battle, pm.attackerId);
-      set({ pendingManeuver: null });
-      if (!attacker) return;
-      const a = attaqueDeCle(attacker.traits ?? [], pm.attaque, get().catalogue);
-      if (!a) return;
-      const prevActed = battle.acted;
-      // RÉSOLVEUR GÉNÉRIQUE unique : dépense `avantageSpent`, choisit la/les cible(s) (clic = `targetId`),
-      // roule les défenseurs, applique les effets AUTHORÉS de la `ManeuverDef`. Étreinte/Regard = Action.
-      const chosen = pm.targetId ? inBattleId(battle, pm.targetId) : undefined;
-      resolveManeuver(get, set, attacker, a.def, a.indice, pm.result, pm.avantageSpent, chosen);
-      // Manœuvre GRATUITE de zone (Souffle/Vomi/Langue/Regard) : 1/tour aussi (RAW « une Attaque gratuite ») —
-      // même compteur partagé. (Étreinte/Regard à l'Action ne comptent pas — gérées par `acted` ci-dessous.)
-      if (a.trigger === 'free') {
-        const atk = inBattleId(get().battle, pm.attackerId);
-        if (atk) atk.freeAttacksThisTurn = { ...atk.freeAttacksThisTurn, [a.kind]: (atk.freeAttacksThisTurn?.[a.kind] ?? 0) + 1 };
-      }
-      const acted = a.trigger === 'action' ? true : prevActed; // Action consommée seulement par Étreinte/Regard
-      set({ battle: { ...get().battle!, acted } });
-      checkBattleOver(get, set);
     },
     course: () => {
       const { battle, scene, pendingRun: pr } = get();

@@ -59,15 +59,15 @@ function setup() {
 
 const vivant = (id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 
-/** Le héros souffle sur `E` comme à la hotbar : arme l'attaque, clique, lance, applique. */
+/** Le héros souffle sur `E` comme à la hotbar : arme l'attaque, clique, lance l'étape `manoeuvre`, la valide. */
 function souffler(H: Combatant, E: Combatant, type: string) {
   H.traits = [{ id: 'souffle', value: 10, arg: type }];
   H.characteristics['capacite-de-tir'] = 90;
   poserLElan(H, 3);
   banc.getState().armerLAttaque('souffle');
   cliquerSurLeCombattant(banc.getState, E.id);
-  banc.getState().jetLancer('manoeuvre');
-  banc.getState().jetValider('manoeuvre');
+  banc.getState().jetLancer('cascade', banc.getState().pendingCascade!.participants[0].id);
+  banc.getState().jetValider('cascade');
 }
 
 function finDeRound() {

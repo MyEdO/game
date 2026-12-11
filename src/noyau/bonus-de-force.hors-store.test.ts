@@ -1,7 +1,9 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { previewAttack, resolveGrappleWin } from './combatFlow';
-import { maneuverDefensePending } from './combatManeuvers';
+import { resolveManeuver } from './combatManeuvers';
+import type { TestResult } from '../engine/tests';
+import { issue } from '../engine/tests.testkit';
 import { tavernParams } from './tavernFlow';
 import { sequenceDrBonus } from './sequenceCore';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -23,6 +25,8 @@ import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { garanti } from '../lib/garanti';
 
 // LDB 21 l.33
+/** Le jet de l'attaquant, réussi de 2 DR. */
+const JET_REUSSI: TestResult = { roll: 10, target: 70, base: 70, ...issue(2, true), isDouble: false };
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
@@ -116,19 +120,21 @@ describe('Tout lecteur du Bonus de Force passe par bonusDe (LDB 21 l.33)', () =>
   });
 
   it('Souffle : rayon (Bonus de Force de la cible au centre) — 5 m (3 cases) en Frénésie, 4 m (2 cases) sinon', () => {
-    const surface = (fr: boolean): boolean => {
+    /** Le héros `l`, à 3 cases du centre, est-il dans le souffle ? Il l'est quand sa défense s'ouvre (`defenseDeManoeuvre`). */
+    const atteint = (fr: boolean): boolean => {
       const souffle = [{ id: 'souffle', value: 14, arg: 'feu' }];
       const E = combattantDeTest({ id: 'e', kind: 'ennemi', pos: { x: 0, y: 0 }, traits: souffle, characteristics: { endurance: 40 } });
       const centre = combattantDeTest({ id: 'c', kind: 'heros', pos: { x: 6, y: 0 }, characteristics: { force: 40 }, conditions: [{ id: 'surpris', value: 1 }], ...frenesie(fr) });
       const loin = combattantDeTest({ id: 'l', kind: 'heros', pos: { x: 9, y: 0 } });
       const attaque = garanti(creatureAttacks(souffle).find((a) => a.kind === 'souffle'), 'souffle', 'attaque');
-      banc.setState({ battle: { ...garanti(banc.getState().battle ?? { combatants: [] }, 'battle', 'banc'), combatants: [E, centre, loin] } as never,
-        pendingManeuver: { attackerId: E.id, attaque: attaque.cle, targetId: centre.id, result: { success: true, sl: 2, roll: 10 } } as never });
-      return maneuverDefensePending(banc.getState());
+      banc.setState({ pendingCascade: null, battle: { ...garanti(banc.getState().battle ?? { combatants: [] }, 'battle', 'banc'), combatants: [E, centre, loin], over: null, log: [] } as never });
+      resolveManeuver(banc.getState, banc.setState, E, attaque.def, attaque.indice, JET_REUSSI, 0, centre);
+      return !!banc.getState().pendingCascade?.participants.some((p) => p.kind === 'defenseDeManoeuvre' && p.actorId === loin.id);
     };
-    expect(surface(true)).toBe(true);
-    expect(surface(false)).toBe(false);
+    expect(atteint(true)).toBe(true);
+    expect(atteint(false)).toBe(false);
   });
+
 });
 
 describe('Arme naturelle dont l’Indice inclut le BF : la part passive s’y ajoute (LDB 85 l.35, l.237 ; LDB 21 l.33)', () => {

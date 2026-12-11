@@ -168,7 +168,6 @@ const FIXTURES: Partial<Record<FlowKey, Fix>> = {
     ] } },
   }) },
   // ── Manœuvres d'attaquant NON opposées (issue = `result.success`) ──
-  manoeuvre: { make: (win) => ({ battle: arena(), pendingManeuver: { attackerId: 'A', kind: 'souffle', result: win ? WIN : LOSE } }) },
   // ── Course / Frénésie / Approche / Bénédiction (Test binaire) ──
   course: { make: (win) => ({ battle: arena(), pendingRun: { combatantId: 'A', test: testDeRegle('course', 'courir'), result: { success: verdictFixe(win), roll: win ? 8 : 95, target: 40, dr: win ? 3 : 0 } } }) },
   chute: { pid: 'A', make: (win) => ({ battle: arena(), pendingFall: { test: testDeRegle('chute', 'tenter'), to: { x: 0, y: 0 }, metres: 4, initiateurId: 'A', participants: [{ id: 'A', interactive: true, attempt: true, result: { success: verdictFixe(win), roll: win ? 8 : 95, target: 40, dr: win ? 3 : 0, effectiveMetres: win ? 1 : 4 } }] } }) },
