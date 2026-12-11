@@ -267,7 +267,7 @@ import type { PlayerText } from '../i18n/playerText';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
 import { nomDe } from '../engine/nom';
-import { entreeDeConsequencePerdue, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeConsequencePerdue, entreeDeDonnee, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { type Applique } from '../engine/faits';
 import { recapDe } from './recapLine';
 
@@ -1501,7 +1501,7 @@ function finalizeFastVoyage(get: Get, set: Set): void {
     const manannTens = fast.manannTens ?? 0;
     tell(get, set, [
       ligneDeTexte(t('sv.fastResult', { die: formatDice(deDuVoyageRapide(catalogue)), roll: String(fast.roll), weeks: fast.weeks, crewDR: avecSigne(crewDR), manann: avecSigne(manannTens), result: String(fast.result), palier: palier.label })),
-      ligneDeTexte(palier.desc),
+      entreeDeDonnee({ category: 'seaFastVoyage', id: palier.id }, { nature: 'prose' }),
     ]);
     if (palier.consequence) jouerFlowEntier(runFlow(get, set, palier.consequence, palier.label));
   }
@@ -3060,7 +3060,7 @@ export function resolvePortArrival(get: Get, set: Set, port: PortProfile | undef
   const { vessel, catalogue } = get();
   const mood = vesselManann(vessel, catalogue);
   const { roll, hours, event } = rollPortEvent(mood.score, rng, catalogue);
-  log(get, set, [ligneDeTexte(t('sv.portEvent', { die: formatDice(deDesEvenementsDePort(catalogue)), roll, label: event.label, hours })), ligneDeTexte(event.desc)]);
+  log(get, set, [ligneDeTexte(t('sv.portEvent', { die: formatDice(deDesEvenementsDePort(catalogue)), roll, label: event.label, hours })), entreeDeDonnee({ category: 'seaPortEvents', id: event.id }, { nature: 'prose' })]);
   if (event.relache && !shoreLeave) { log(get, set, [ligneDeTexte(t('sv.relacheRefusee', { label: event.label }))]); return; }
   // MDG 15 l.249
   if (event.taillePortMax !== undefined && port.taille > event.taillePortMax) { log(get, set, [ligneDeTexte(t('sv.portTropGrand', { label: event.label, taille: event.taillePortMax }))]); return; }
@@ -3311,7 +3311,7 @@ export const TABLES = {
           // Tirage POST-POSE de la table de panne : l'étape `equipage-progression` est déjà posée, ce dé en est la
           // conséquence — au dé de sa table, même position RNG qu'inline (MDG 12 l.313).
           const b = rollSteamBreakdown(rng, get().catalogue);
-          j.push(ligneDeTexte(t('sv.steamBreakdown', { label: b.label })), ligneDeTexte(b.desc));
+          j.push(ligneDeTexte(t('sv.steamBreakdown', { label: b.label })), entreeDeDonnee({ category: 'steamBreakdowns', id: b.id }, { nature: 'prose' }));
           panne.push(...applySteamBreakdown(get, set, b, rng));
         }
       }

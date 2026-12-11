@@ -22,6 +22,7 @@ export type RecapTone = 'reussite' | 'echec' | 'neutre';
 type HabitCommun = { deFixe?: true; rattache?: true };
 
 type DetailDeDonnee =
+  | { nature: 'prose' }
   | { nature: 'evenementRegional' | 'rangeeCommune'; jet: number; libelle: PlayerText }
   | { nature: 'especeTiree' | 'carriereTiree'; jet: number }
   | { nature: 'recolteSansRegion' | 'prixDesAlimentsSansRegion' }

@@ -70,7 +70,7 @@ const RESTANT: Record<string, number> = {
   'src/noyau/rollFlowFactory.ts': 2,
   'src/noyau/rollFlowSpecs.ts': 1,
   'src/noyau/seaActivities.ts': 7,
-  'src/noyau/seaVoyageFlow.ts': 88,
+  'src/noyau/seaVoyageFlow.ts': 85,
   'src/noyau/sequenceCore.ts': 1,
   'src/noyau/shipCrew.ts': 12,
   'src/noyau/shipManeuver.ts': 4,

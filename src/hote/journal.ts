@@ -16,6 +16,7 @@ import {
   nomDeSource,
   surUnePieceDArmure,
   refLabel,
+  codexLookupById,
   shipLocationLabel,
   SIZE_LABEL,
   libelleDeSequelle,
@@ -500,6 +501,7 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
   if (detail?.nature === 'recolteSansRegion') return t('if.marcheRegionInconnue');
   if (detail?.nature === 'prixDesAlimentsSansRegion') return t('if.prixDesAlimentsRegionInconnue');
   const libelle = refLabel(cible.category, { id: cible.id });
+  if (detail?.nature === 'prose') return codexLookupById(cible.category, cible.id)?.desc ?? libelle;
   if (detail?.nature === 'especeTiree') return t('crea.journal.especeTiree', { jet: detail.jet, espece: libelle });
   if (detail?.nature === 'carriereTiree') return t('crea.journal.carriereTiree', { jet: detail.jet, carriere: libelle });
   if (detail?.nature === 'destinee') return t('if.destineePredite', { name: detail.nom, label: libelle });

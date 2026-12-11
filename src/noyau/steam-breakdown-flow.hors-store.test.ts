@@ -11,6 +11,7 @@ import type { WorldMap } from './worldMap';
 import type { CascadeStep } from './pendings';
 import type { Combatant } from '../engine/types';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { evaluateTest, extendedTestStep, rollTest, type TestResult, cibleDuTest } from '../engine/tests';
 import { JET_DE_TEST } from '../engine/tests.testkit';
 import { testValue } from '../engine/skills';
@@ -153,7 +154,14 @@ describe('Panne de Vapeur — déclenchée par le Test de Progression (MDG 12 l.
     set({ pendingCascade: { ...p, participants: poses } });
     get().jetValider('cascade');
     const panne = t('sv.steamBreakdown', { label: '' }).split(' —')[0];
-    expect(get().journal.some((l) => texteDe(l).includes(panne)), 'la table de panne de vapeur est tirée').toBe(true);
+    const i = get().journal.findIndex((l) => texteDe(l).includes(panne));
+    expect(i, 'la table de panne de vapeur est tirée').toBeGreaterThanOrEqual(0);
+    // MUTATIONS : désigner la panne sous une autre catégorie que `steamBreakdowns`, ou sous une autre panne que celle tirée
+    // (seaVoyageFlow.ts, `equipage-progression`).
+    const prose = get().journal[i + 1];
+    expect(prose, 'la panne tirée se dit par sa fiche, sa prose lue au Codex (#4574)').toEqual({ sorte: 'donnee', cible: { category: 'steamBreakdowns', id: expect.any(String) }, detail: { nature: 'prose' } });
+    const designee = prose.sorte === 'donnee' ? entreeDe('steamBreakdowns', prose.cible.id, get().catalogue) : undefined;
+    expect(texteDe(get().journal[i]), 'la fiche désignée est celle de la panne que le tirage annonce').toContain(`— ${designee?.label}.`);
   });
 });
 

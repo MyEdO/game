@@ -1598,6 +1598,19 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
       expect(table.find((e) => e.id === id)!.consequence).toBeUndefined();
     });
 
+  /** MUTATIONS : désigner l'évènement sous une autre catégorie que `seaPortEvents`, ou sous un autre évènement que celui tiré
+   *  (seaVoyageFlow.ts, `resolvePortArrival`). */
+  it('l’évènement de port tiré se dit par sa fiche, sa prose lue au Codex (#4574)', () => {
+    const n = get().journal.length;
+    escale(null);
+    const dites = get().journal.slice(n);
+    const i = dites.findIndex((e) => e.sorte === 'donnee' && e.detail?.nature === 'prose');
+    const evenement = dites[i];
+    expect(evenement).toEqual({ sorte: 'donnee', cible: { category: 'seaPortEvents', id: expect.any(String) }, detail: { nature: 'prose' } });
+    const designe = evenement.sorte === 'donnee' ? entreeDe('seaPortEvents', evenement.cible.id, get().catalogue) : undefined;
+    expect(texteDe(dites[i - 1]), 'la fiche désignée est celle de l’évènement que le tirage annonce').toContain(`— ${designe?.label} (`);
+  });
+
   it('Offre de mission : accepter le colis le destine à un autre port, et 200 CO tombent à la bourse du groupe à l’accostage là-bas, pas ailleurs (l.261)', () => {
     escale('offre-de-mission');
     avanceEtapeCascade(get, undefined, () => 'oui');
