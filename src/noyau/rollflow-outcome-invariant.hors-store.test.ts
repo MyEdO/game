@@ -189,8 +189,6 @@ const FIXTURES: Partial<Record<FlowKey, Fix>> = {
   },
   activite: { make: (win) => ({ battle: arena(), pendingActivity: { teste: TESTE_DE_TEST, heroId: 'A', kind: 'catalog', label: 'x', skillLabel: 'x', skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, mod: 0, roll: win ? 8 : 95, target: 40, sl: drFixe(win ? 3 : -5), success: verdictFixe(win) } }) },
   chansonDeMarin: { make: (win) => ({ battle: arena(), pendingShanty: { singerId: 'A', shantyId: 'x', result: win ? WIN : LOSE } }) },
-  // ── Opposé « joueur vs figé » avec re-résolution dédiée (récupération) ──
-  recuperation: { jetPropre: (etat) => etat.pendingStateRecovery?.roll, make: (win) => ({ battle: arena(), pendingStateRecovery: { teste: TESTE_DE_TEST, actorId: 'A', skillValue: 40, difficulty: 'intermediaire', opposed: false, roll: win ? WIN : LOSE, netSL: win ? 3 : 0, success: verdictFixe(win) } }) },
   // ── MULTI (participant/round/étape « A ») ──
   opposition: { pid: 'A', plancherOppose: 2, make: (win) => ({
     battle: arena(),
@@ -243,8 +241,8 @@ beforeEach(() => {
 });
 
 describe('Issue canonique (outcome) — la Chance est gatée par l’issue RÉELLE (failed dérivé == won)', () => {
-  // Les 10 flux « à risque » (issues multi-valeurs : combiné/opposé/DR/jet-propre-vs-issue) DOIVENT être couverts.
-  const REQUIRED: readonly FlowKey[] = ['activite', 'attaque', 'defense', 'incantation', 'opposition', 'recuperation', 'desengagement', 'fuite', 'focalisation', 'cascadeEnBande'];
+  // Les 9 flux « à risque » (issues multi-valeurs : combiné/opposé/DR/jet-propre-vs-issue) DOIVENT être couverts.
+  const REQUIRED: readonly FlowKey[] = ['activite', 'attaque', 'defense', 'incantation', 'opposition', 'desengagement', 'fuite', 'focalisation', 'cascadeEnBande'];
   it('couvre tous les flux à risque (multi-valeurs)', () => {
     const missing = REQUIRED.filter((p) => !(p in FIXTURES));
     expect(missing, 'flux à risque sans fixture').toEqual([]);

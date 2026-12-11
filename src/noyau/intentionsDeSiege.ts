@@ -102,7 +102,6 @@ const OUVERTURE_DES_FLUX = {
   // Main ensanglantée (AA 07 l.117) : posé par l'ouverture d'attaque (interne) ET par la 2ᵉ frappe à
   // deux armes, que joue le clic du combattant.
   mainEnsanglantee: { parInvite: ['cliquerLaCase'], interne: 'combatFlow.openAttackCascade (Test par Action)' },
-  recuperation: { parInvite: ['seRemettreDeLEtat'] },
   focalisation: { parInvite: ['focaliserLeSort'] },
   approche: { parInvite: ['cliquerLaCase'] }, // gate de Peur (combatSlice.fearGateBlocks)
   protection: { parInvite: ['cliquerLaCase'] }, // ciblage (targetingModes.attackClickCommit)

@@ -46,7 +46,6 @@ const STATE_FIELDS = {
   // télégraphe `actorAim` ci-dessus — un refus prononcé dans un combat n'ouvre pas le suivant, et
   // n'entre pas dans le checkpoint d'entrée de scène (`quitterLaScene` → `autoSave`).
   refus: { init: null, resetOn: ['scene', 'combatStart'] },
-  pendingStateRecovery: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingDefense: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingRenounce: { init: null, resetOn: [] },
   pendingMountTarget: { init: null, resetOn: ['combatStart'] },

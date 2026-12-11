@@ -45,7 +45,6 @@ import type {
   PendingVictory,
   PendingLoot,
   PendingTest,
-  PendingStateRecovery,
   PendingAttack,
   PendingHandGate,
   PendingSiegeAim,
@@ -781,8 +780,6 @@ export interface EtatDeJeu {
   /** Pilonnage INDIRECT en cours (« viser une case », AA 10 l.169-171) : pièce indirecte servie en attente du
    *  point d'impact (placeur de zone source 'siege'). Clic-case → `poserLePointDImpact`. */
   pendingSiegeAim: PendingSiegeAim | null;
-  /** « Se libérer » (Empêtré) / « se rouler » (En flammes) en cours — modale interactive (LDB 16). */
-  pendingStateRecovery: PendingStateRecovery | null;
   pendingDefense: PendingDefense | null;
   /** « Je te renie ! » (LDB 17 l.67) : choix subir la mutation / la refuser (1 Résilience). */
   pendingRenounce: PendingRenounce | null;

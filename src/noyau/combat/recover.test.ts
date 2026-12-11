@@ -31,7 +31,7 @@ describe('resolveRecoverTest (LDB 16 l.66/84) — données EtatData.recover', ()
     const c = mk({ conditions: [{ id: 'en-flammes', value: 1 }] });
     const r = resolveRecoverTest(c, 'en-flammes', undefined, catalogue)!;
     expect(r.opposition).toBeUndefined();
-    expect(r.skillLabel).toBe('Athlétisme');
+    expect(r.teste).toEqual({ skill: { id: 'athletisme' } });
     expect(r.difficulty).toBe('intermediaire');
   });
 
@@ -40,7 +40,7 @@ describe('resolveRecoverTest (LDB 16 l.66/84) — données EtatData.recover', ()
     const r = resolveRecoverTest(c, 'empetre', undefined, catalogue)!;
     expect(r.opposition).toBeDefined();
     expect(r.opposition?.value).toBe(55);
-    expect(r.skillLabel).toBe('Force');
+    expect(r.teste).toEqual({ characteristic: 'force' });
   });
 
   it('Empêtré + source VIVANTE (sans escapeStrength) : opposé contre la Force de la source', () => {
@@ -56,7 +56,7 @@ describe('resolveRecoverTest (LDB 16 l.66/84) — données EtatData.recover', ()
     const c = mk({ conditions: [{ id: 'empetre', value: 1 }] });
     const r = resolveRecoverTest(c, 'empetre', undefined, catalogue)!;
     expect(r.opposition).toBeUndefined();
-    expect(r.skillLabel).toBe('Force');
+    expect(r.teste).toEqual({ characteristic: 'force' });
   });
 
   it('État sans `recover` (Sonné) : non récupérable par Action → null', () => {
@@ -69,15 +69,15 @@ describe('resolveRecoverTest (LDB 16 l.66/84) — données EtatData.recover', ()
     const r = resolveRecoverTest(c, 'empetre', undefined, catalogue)!;
     expect(r.opposition).toBeUndefined();
     expect(r.opposition?.value).toBeUndefined();
-    expect(r.requireSl).toBe(3);
-    expect(r.skillLabel).toBe('Force');
+    expect(r.requireSL).toBe(3);
+    expect(r.teste).toEqual({ characteristic: 'force' });
     expect(r.difficulty).toBe('intermediaire');
   });
 
   it('escapeThreshold prioritaire sur escapeStrength si les deux sont posées (mutuellement exclusifs en donnée)', () => {
     const c = mk({ conditions: [{ id: 'empetre', value: 1, escapeThreshold: 3, escapeStrength: 55 }] });
     const r = resolveRecoverTest(c, 'empetre', undefined, catalogue)!;
-    expect(r.requireSl).toBe(3);
+    expect(r.requireSL).toBe(3);
     expect(r.opposition).toBeUndefined();
   });
 });
@@ -105,7 +105,7 @@ it('lit la récupération et son opposition dans le catalogue privé du même ac
   const bataille = { combatants: [acteur, sourceVivante] };
   const premier = resolveRecoverTest(acteur, id, bataille, avec);
   expect(premier).toMatchObject({
-    skillLabel: 'Athlétisme du témoin', skillValue: 40, skillBase: 40, difficulty: 'facile',
+    teste: { skill: { id: 'athletisme' } }, difficulty: 'facile',
     opposition: { label: 'Toile', value: 62, base: 62, difficulty: 'difficile', jet: { porteur: 's' } },
   });
   expect(resolveRecoverTest(acteur, id, bataille, sans)).toBeNull();
@@ -127,7 +127,7 @@ it('retire les pions de l’État privé et applique la sortie déclarée dans l
   const get: Get = () => ({ catalogue: courant, forgerUnId: idsDeTest }) as ReturnType<Get>;
   const jouer = () => {
     const porteur = combattantDeTest({ id: 'c', kind: 'heros', conditions: [{ id, value: 2 }] });
-    const faits = faitsDe(appliquerLaRecuperation(get, porteur, id, { success: true, netSL: 1 }));
+    const faits = faitsDe(appliquerLaRecuperation(get, porteur, id, { success: true, netSL: 1 }, { kind: 'action', id: 'liberation' }));
     return { pions: porteur.conditions.map(({ id, value }) => ({ id, value })), faits };
   };
   const retrait = { genre: 'etat', cible: 'c', camp: 'groupe', id, valeur: -2 };

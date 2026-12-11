@@ -52,8 +52,6 @@ const part3 = (id = 'H'): ShipManeuverParticipant => ({ id, roleId: 'mousse', es
 const flatRead = (k: string) => (s: object) => ({ roll: P<{ roll: number }>(s, k).roll, success: P<{ success: boolean }>(s, k).success });
 /** Jet rangé sous `result`. */
 const resultRead = (k: string) => (s: object) => ({ roll: P<{ result: { roll: number } }>(s, k).result.roll, success: P<{ result: { success: boolean } }>(s, k).result.success });
-/** `TestResult` entier rangé sous `roll`. */
-const trRead = (k: string) => (s: object) => ({ roll: P<{ roll: { roll: number } }>(s, k).roll.roll, success: P<{ roll: { success: boolean } }>(s, k).roll.success });
 /** Participant à 3 champs : la réussite est le d100 propre (≤ cible). */
 const partRead = (get: (s: object) => { roll: number }) => (s: object) => { const r = get(s); return { roll: r.roll, success: r.roll <= T }; };
 /** Tests OPPOSÉS binaires : `def` = jet de l'acteur, `atk` figé, issue `'reussite'`. */
@@ -148,7 +146,6 @@ export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
     state: { pendingCorruption: { heroId: 'H', kind: 'exposition', level: 'mineure', nature: 'physique', test: testDeRegle('influences-corruptrices', 'physique'), natureFixee: true, menace: 'corruption', ...rate } },
     read: flatRead('pendingCorruption'),
   },
-  recuperation: { state: { pendingStateRecovery: { teste: TESTE_DE_TEST, actorId: 'H', state: 'sonne', skillValue: T, difficulty: 'intermediaire', roll: rateTR } }, read: trRead('pendingStateRecovery') },
   approche: { state: { pendingApproach: { combatantId: 'H', test: testDeRegle('calme-d-approche', 'se-rapprocher'), sourceId: 'E', result: rate } }, read: resultRead('pendingApproach') },
   protection: { state: { pendingWard: { attackerId: 'H', targetId: 'E', result: rate } }, read: resultRead('pendingWard') },
   chansonDeMarin: { state: { pendingShanty: { singerId: 'H', shantyId: 'x', result: rate } }, read: resultRead('pendingShanty') },

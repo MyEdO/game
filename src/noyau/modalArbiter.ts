@@ -80,7 +80,7 @@ function decideurDuSoin(s: Partial<Jeu>): string {
 /**
  * Politique d'auto-résolution d'une modale (Cadence Rapide/Auto). Les gestes de `drive` sont des
  * résolveurs RÉELS du noyau (`GesteDuJeu`, vérifiés par `modalAuto.hors-store.test.ts`), joués sans autre argument que
- * leur flux — jamais une dérivation (le mapping clé→action n'est PAS 1:1 : `recuperation`→`recover`,
+ * leur flux — jamais une dérivation (le mapping clé→action n'est PAS 1:1 :
  * `corruption`→`jetValider('corruption')`…). Les jets de COMBAT (attaque/défense/cast/…) sont des étapes de la
  * `cascade` (`partial`), pilotées via `JET_AUTO` dans `combatAuto`.
  */
@@ -243,7 +243,6 @@ export const MODAL_DEFS = [
   // Main ensanglantée (AA 07 l.117) : Test de Dextérité PAR ACTION — jet PROPRE de l'attaquant (`self`) ;
   // en cadence Rapide/Auto le driver le résout (Lancer → Appliquer).
   { key: 'mainEnsanglantee', when: (s) => !!s.pendingHandGate, owner: (s) => s.pendingHandGate?.attackerId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'mainEnsanglantee' }, { verbe: 'jetValider', flux: 'mainEnsanglantee' }] }, covers: ['pendingHandGate'], flux: ['mainEnsanglantee'] },
-  { key: 'recuperation', when: (s) => !!s.pendingStateRecovery, owner: (s) => s.pendingStateRecovery?.actorId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'recuperation' }, { verbe: 'jetValider', flux: 'recuperation' }] }, covers: ['pendingStateRecovery'], flux: ['recuperation'] },
   // (L'attaque est une étape `jet:'attaque'` de la cascade `combat`, rendue par `cascade` ci-dessus
   //  (CascadeModal → useAttackJetProps) — `pendingAttack` coexiste comme porteur de données. TOUS les
   //  chemins d'attaque (Charge / normale / gratuite + balayage/dual qui réutilisent) ouvrent une cascade.

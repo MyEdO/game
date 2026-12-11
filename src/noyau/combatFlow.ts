@@ -379,7 +379,7 @@ import {
   type MiscastSeverity, type MiscastResult,
 } from '../engine/miscast';
 import {
-  opposedTest,
+  auDRRequis,
   rollTest,
   evaluateTest,
   isDoubleRoll,
@@ -799,7 +799,7 @@ import { teamCommandMod } from './monde/commandTeam';
 import { collectHeroRoundEndUpkeep } from './combat/roundHooks';
 import { aiDriven, controlsCombatant, defenseSurfaced, detientLAutoriteDuJeu, refuserAuSiegeAgissant } from './netOwnership';
 import { jetSurfaced, tenuParUnHumain } from './sieges';
-import { appliquerLaRecuperation, entreeDeLaRecuperation, resolveRecoverTest } from './combat/recover';
+import { appliquerLaRecuperation, resolveRecoverTest } from './combat/recover';
 // effets de bord de tour (onTurnStart/onTurnEnd, dont la sortie de Frénésie en données) + gate d'action (Mandragore)
 import {
   fireTurnStartTriggers,
@@ -867,6 +867,7 @@ import {
   denouerLaRangee,
   traceDeLaRangee,
   bornerLaSequenceOuverte,
+  oppositionDeLEtape,
 } from './cascade';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import { inversionDeTalent } from '../engine/reverseToken';
@@ -10569,27 +10570,13 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
       attackThenAdvance(targetOf(action.targetId), action.weaponUid, action.deuxArmes);
       return;
     case 'liberation': {
-      // L'IA résout sur place, sans fenêtre ni Chance, par la même lecture et la même application que le joueur
-      // (`resolveRecoverTest`, `appliquerLaRecuperation`) ; son jet n'a que le journal pour surface. Coûte l'Action.
+      // Se remettre de l'État (LDB 16 l.66, l.84), par le geste du joueur : son Test prend l'Action ; une fenêtre ouverte
+      // reprend le tour à sa clôture.
       if (!canAct) return advanceTurn(get, set);
-      const rt = resolveRecoverTest(enemy, action.state, battle, get().catalogue);
-      if (!rt) return advanceTurn(get, set); // État non récupérable par Action (pas de `recover` en donnée)
-      let success: boolean, netSL: number, jet: EntreeDuJournal;
-      if (rt.opposition) {
-        // LDB 12 l.160
-        const opp = opposedTest({ attacker: { porteur: enemy.id, teste: rt.teste }, defender: rt.opposition.jet }, rt.skillValue, rt.opposition.value, battleRng(), rt.difficulty, rt.opposition.difficulty, {
-          attacker: rt.skillBase, defender: rt.opposition.base,
-        });
-        success = opp.attackerWins; netSL = opp.netSL;
-        jet = entreeDeLaRecuperation(enemy, rt, opp.attacker, success, { jet: opp.defender, vainqueur: opp.winner });
-      } else {
-        const t = rollSansPilote(get, enemy, rt.teste, rt.skillValue, rt.difficulty, battleRng());
-        netSL = Math.max(0, t.sl);
-        success = rt.requireSl != null ? t.success && netSL >= rt.requireSl : t.success; // ZI 02 l.176
-        jet = entreeDeLaRecuperation(enemy, rt, t, success);
-      }
-      // La sortie du geste du joueur, qui prend l'Action.
-      finishPlayerAction(get, set, { auteur: enemy.id, action: actionDuVerbe(get().catalogue, 'seRemettreDeLEtat', action.state) }, [jet, ...appliquerLaRecuperation(get, enemy, action.state, { ...rt, success, netSL })], 'etat');
+      const avant = etatDuGeste(get, enemy);
+      jouerSousLePiloteIA(get, enemy, (a) => a.seRemettreDeLEtat(action.state));
+      if (combatAdvanceBlocked(get())) return;
+      if (rienNaBouge(get, enemy, avant)) return advanceTurn(get, set);
       armerLaSuite(get, set, enemy, { kind: 'poursuivre' }, beatHold(get, 'afterMove'));
       return;
     }
@@ -10637,7 +10624,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
 export const GENRES_D_ETAPE = [
   'mouvementDeFuite', 'sauvegarde', 'casseDArme', 'deviation', 'tableDIncantationImparfaite', 'maladieDeFinDeCombat',
   'corruptionDeFinDeCombat', 'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
-  'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
+  'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, 'liberation', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
 ] as const;
 /** Les genres d'étape à pli que ce module déclare (table `plis`). */
 export const PLIS = ['deviation'] as const satisfies readonly (typeof GENRES_D_ETAPE)[number][];
@@ -10650,6 +10637,20 @@ export const TABLES = {
     [RECHARGE_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaRecharge(get, set, { ...step, result: step.result }) } : {}),
     [DISSIPATION_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaDissipation(get, set, { ...step, result: step.result }) } : {}),
     [FRENESIE_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaFrenesie(get, set, { ...step, result: step.result }) } : {}),
+    // L'État `meta.etat` retiré (`appliquerLaRecuperation`) au verdict du DR requis (`auDRRequis`) et aux DR nets de
+    // l'opposition (`oppositionDeLEtape`), puis l'Action du porteur (`payerLesActions`). LDB 16 l.66, l.84 ; ZI 02 l.176
+    liberation: (get, set, step) => {
+      if (!estJete(step.result)) return {};
+      const cat = get().catalogue;
+      const battle = garanti(get().battle, step.id, 'combat de la récupération');
+      const porteur = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'porteur de la récupération');
+      const etat = String(step.meta?.etat);
+      const fige = resolveRecoverTest(porteur, etat, battle, cat);
+      const netSL = oppositionDeLEtape(step, step.result)?.netSL ?? Math.max(0, step.result.sl);
+      const tentative = { entangleOnFail: fige?.entangleOnFail, struggleDamage: fige?.struggleDamage, success: auDRRequis(step.result, step.requireSL ?? 0), netSL };
+      const geste = entiteDAction(actionDuVerbe(cat, 'seRemettreDeLEtat', etat));
+      return { applique: [...appliquerLaRecuperation(get, porteur, etat, tentative, geste), ...payerLesActions(get, set, step, porteur.id, [], geste)] };
+    },
     [DECLARATION_DE_CONTRE_SORT_KIND]: (get, set, step) => {
       appliquerLaDeclarationDeContreSort(get, set, step);
       return {};

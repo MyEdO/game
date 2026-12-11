@@ -62,7 +62,7 @@ function setBattle(combatants: Combatant[], activeId: string) {
       action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, acted: false,
       log: [], over: null,
     },
-    pendingCascade: null, pendingStateRecovery: null, pendingLogQueue: [],
+    pendingCascade: null, pendingLogQueue: [],
   } as never);
 }
 
@@ -223,12 +223,11 @@ describe('ATTAQUE DU JUGE — le bonus de DR joue AVANT le départage, jamais à
 });
 
 describe('G9 — « se libérer » d’Empêtré (`escapeStrength` FIGÉE) : nu des DEUX camps', () => {
-  it('la résolution pose la nue de l’acteur ET celle de l’entrave figée', () => {
+  it('la résolution pose la nue de l’entrave figée', () => {
     const pris = combatant({ id: 'pris', conditions: [{ id: 'empetre', value: 1, escapeStrength: 55 }] as never });
     setBattle([pris], 'pris');
     const rt = resolveRecoverTest(pris, 'empetre', banc.getState().battle!)!;
     expect(rt.opposition).toBeDefined();
-    expect(rt.skillBase, 'Force NUE de l’acteur (LDB 09 l.17)').toBe(skillBaseValue(pris, { characteristic: 'force' }));
     expect(rt.opposition?.base, 'l’entrave FIGÉE est sa propre nue — aucun porteur à décomposer').toBe(55);
     expect(rt.opposition?.value).toBe(55);
   });
@@ -240,7 +239,7 @@ describe('G9 — « se libérer » d’Empêtré (`escapeStrength` FIGÉE) : nu 
       const pris = combatant({ id: 'pris', conditions: [{ id: 'empetre', value: 1, escapeStrength: 55 }] as never });
       setBattle([pris], 'pris');
       banc.getState().seRemettreDeLEtat('empetre');
-      banc.getState().jetLancer('recuperation');
+      banc.getState().jetLancer('cascade');
     }
     expect(REPLIS_DEUX_CIBLES.count).toBe(avant);
   });

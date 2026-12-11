@@ -43,7 +43,6 @@ import type { CastResult, CritChoice, MissileResult, FocusResult, IncantationDuP
 import type { HealMode, TestDeSoin } from '../engine/healing';
 import type { TypeAcquis } from '../engine/psychology';
 import type { CiblePsy } from '../engine/psych/ciblage';
-import type { RecoverOpposition } from './combat/recover';
 import type { RecapLine } from './recapLine';
 import type { FaitApplique } from '../engine/faits';
 import type { RollLineParts } from './ligneDeJet';
@@ -309,37 +308,6 @@ export interface PendingTest extends CibleMesuree {
    *  l'Action n'est pas encore dépensée, rien à rembourser). Absent = test de dialogue/scène → NON
    *  annulable (la branche onSuccess/onFailure doit se résoudre). */
   cancellable?: boolean;
-}
-/** « Se libérer » / « se rouler au sol » en attente (LDB 16 l.66 Empêtré / l.84 En flammes) :
- *  une Action pour retirer l'État via un Test ; succès ⇒ 1 + DR pions retirés. Empêtré = Test OPPOSÉ
- *  de Force contre la source ; En flammes = Test d'Athlétisme simple. Modale Lancer → DR → Chance. */
-export interface PendingStateRecovery {
-  actorId: string;
-  /** ÉTAT en cours de récupération — un id de `etats.json` : c'est la DONNÉE de l'État (`recover`)
-   *  qui dit s'il se récupère par une Action, jamais une union gravée ici. */
-  state: string;
-  skillLabel: string; // 'Force' | 'Athlétisme'
-  /** Ce que teste le jet de l'acteur (`RecoverResolution.teste`). */
-  teste: TestDesigne;
-  skillValue: number;
-  /** Valeur NUE de l'acteur (`LDB 09 l.17`) — grandeur du départage à DR égal (`LDB 12 l.160`). */
-  skillBase: number;
-  difficulty: Difficulty;
-  /** Empêtré opposé à son entrave ; absente : Test simple. */
-  opposition?: RecoverOpposition;
-  /** Seuil de DR d'un Test NON opposé. ZI 02 l.176 */
-  requireSl?: number;
-  /** Aggravation sur ÉCHEC. ZI 02 l.176 */
-  entangleOnFail?: boolean;
-  /** Dégâts de débattement. ZI 02 l.178 */
-  struggleDamage?: number;
-  /** Jet de l'acteur ; null tant que pas lancé (Chance possible ensuite). */
-  roll: TestResult | null;
-  /** Jet de la source, figé au 1ᵉʳ lancer (les relances Chance ne re-roulent que l'acteur). */
-  opponentRoll: TestResult | null;
-  netSL: number; // DR net (après opposition le cas échéant)
-  success: boolean;
-  rerolled?: boolean;
 }
 /** La réaction de Porte-bouclier, `AA 13 l.84`. */
 export type ReactionDeBouclier = 'degats' | 'repousser';
@@ -2253,6 +2221,9 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   /** CONTEXTE du Test de l'étape (LDB 12 l.42), déclaré par son producteur (Psychologie, péril des eaux)
    *  — lu par l'inversion, qui n'offre une source qu'au Test que son passage vise. */
   contexte?: ContexteDeTest;
+  /** Le DR exigé du Test de l'étape (`FlowTest.requireSL`), lu par la suite (`auDRRequis`) ; le verdict du d100 reste
+   *  l'issue du jet. LDB 12 l.92-94 ; ZI 02 l.176 */
+  requireSL?: number;
   /** ENJEU de l'étape (#331/#1117) : ce que le jet met en jeu — une RÉFÉRENCE de donnée (`StakeRef` :
    *  clé de dataset + valeurs calculées), JAMAIS un texte. Le résolveur UNIQUE (`resolveStake`) rend
    *  le texte ET la fiche de règle au moment de l'affichage : un producteur ne peut ni écrire l'enjeu

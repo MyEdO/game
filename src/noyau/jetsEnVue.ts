@@ -575,9 +575,6 @@ export function libelleDeManoeuvre(attacker: Combatant, attaque: string, cat: Ca
   return CHAR_LABELS[stat === 'capacite-de-combat' ? 'capacite-de-combat' : 'capacite-de-tir'];
 }
 
-/** Le libellé de ligne du jet de Force d'un adversaire nommé (sortie d'un État, LDB 13). */
-export const libelleDeForceAdverse = (nom: string, cat: Catalogue = catalogueDuProcessus()): string => `${nom} — ${libelleDeTest('force', cat)}`;
-
 /** Le libellé de ligne d'une opposition de cible à une incantation. */
 export const libelleDOppositionDeSort = (pcs: Pick<PendingCastOpposition, 'test'>, cat: Catalogue = catalogueDuProcessus()): string => testSkillLabel(pcs.test, cat);
 
@@ -908,14 +905,6 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
   mainEnsanglantee: (s, cat) => {
     const p = s.pendingHandGate;
     return p && vue('mainEnsanglantee', [ligneFixe(p.attackerId, 'dexterite', p.roll != null ? { roll: p.roll, target: p.target, sl: p.sl, success: p.success } : null, p.target, undefined, cat)]);
-  },
-  recuperation: (s, cat) => {
-    const sr = s.pendingStateRecovery;
-    if (!sr) return null;
-    const acteur = ligne(sr.actorId, sr.skillLabel, sr.roll, undefined, undefined, cat);
-    if (!sr.opposition || !sr.roll) return vue('recuperation', [acteur], null, undefined, sr.opposition ? 'oppose' : 'simple');
-    return vue('recuperation', [acteur, ligne(null, libelleDeForceAdverse(sr.opposition.label, cat), sr.opponentRoll, undefined, undefined, cat)],
-      sr.opponentRoll ? { gagnante: sr.success ? 0 : 1, drNet: Math.abs(sr.netSL) } : null, undefined, 'oppose');
   },
   focalisation: (s, cat) => {
     const p = s.pendingFocus;

@@ -32,7 +32,6 @@ import type {
   PendingFocus,
   PendingApproach,
   PendingWard,
-  PendingStateRecovery,
   PendingTest,
   PendingHeal,
   PendingSurgery,
@@ -794,15 +793,6 @@ const resultDie = <P extends PendingBase & { result?: Die4 | null }>(teste: (p: 
   teste: (_s: Jeu, p: P) => teste(p),
 });
 
-/** Le `TestResult` ENTIER vit sous `roll` (Récupération d'État, Marchandage), et teste `teste`. La valeur NUE du jet
- *  voyage avec le dé (`ForcedPick.base`) : un dé CHOISI ou FIXÉ la reconduit au lieu de la perdre
- *  (départage d'un Test opposé, LDB 12 l.160). */
-const trDie = <P extends PendingBase & { roll?: TestResult | null }>(teste: (p: P) => CeQueTeste) => ({
-  read: (p: P) => (p.roll ? deDuJet(p.roll) : null),
-  write: (_s: Jeu, _p: P, _a: Combatant | undefined, _g: Get, tr: TestResult) => ({ roll: tr } as Partial<P>),
-  teste: (_s: Jeu, p: P) => teste(p),
-});
-
 /** Jet d'un PARTICIPANT rangé sous `result` à 3 champs ({roll,target,sl}), qui teste `teste` — le socle re-dérive le DR. */
 const roll3Die = <Slot extends PendingBase & { result?: ({ roll: number; sl: number } & CibleMesuree) | EchecSansJet | null }, P extends PendingBase>(
   teste: NonNullable<RollFlowSpec<P, Slot>['die']>['teste'],
@@ -1447,7 +1437,7 @@ export const FLOWS = paresseux({
       // Dé CHOISI au titre de la Résilience sur une étape OPPOSÉE : le DR est planché À EMPORTER
       // (LDB 17 l.68 « S'il s'agit d'un Test opposé, vous l'emportez avec au moins DR +1 ») — sans ce
       // plancher, la ré-opposition ci-dessus rendrait la réussite ACHETÉE au dé, donc au hasard.
-      floorSL: (st) => { const opp = stepOpposedFreeze(st); return opp ? plancherOpposeForce(opp.aT.sl, false) : 1; },
+      floorSL: (st) => { const opp = stepOpposedFreeze(st); return opp ? plancherOpposeForce(opp.aT.sl, false) : Math.max(st.requireSL ?? 0, 1); },
       teste: (_s, st) => st.teste,
     },
     resolve: (_s, st, _actor, _get, forced) => {
@@ -1473,7 +1463,8 @@ export const FLOWS = paresseux({
         if (st.evaluation === 'seuil') { const r = reussiteForcee(1, cibleDe(st), 0); return { result: { roll: 1, target: st.target, sl: r.sl, success: r.success } }; }
         // Test combiné : le dé réussit les deux lectures, au plus bas des deux cibles. LDB 12 l.206
         const die = bestForcedRoll(Math.min(st.target, st.second?.target ?? st.target));
-        const f = bumpSL(jeterLEtape(jetDeLEtape(st), st, die, evaluateTest(die, cibleDe(st)).sl), modificateurDeDRDeCascade(st));
+        // Une étape à DR exigé rend au moins `requireSL` DR. LDB 17 l.68 ; LDB 12 l.92-94
+        const f = bumpSL(jeterLEtape(jetDeLEtape(st), st, die, Math.max(evaluateTest(die, cibleDe(st)).sl, st.requireSL ?? 0)), modificateurDeDRDeCascade(st));
         return { result: { roll: f.roll, target: st.target, sl: f.sl, success: f.success } };
       }
       if (st.evaluation === 'seuil') return { result: roulerDeEtape(st, battleRng()) };
@@ -2262,54 +2253,6 @@ export const FLOWS = paresseux({
     resolve: (_s, p) => jetPose(jetDeLaLigne({ porteur: p.attackerId, teste: TEST_DE_LA_MAIN }, p.ligne)) as Partial<PendingHandGate>, // ligne FIGÉE à l'ouverture
     outcome: (p) => rollOutcome(p),
     lens: flatRollLens((p) => p.success ? null : cibleDe(p), () => TEST_DE_LA_MAIN),
-  }),
-
-  /** « Se libérer » (Empêtré, Test opposé de Force, LDB 16 l.66) / « se rouler au sol » (En flammes,
-   *  Athlétisme, LDB 16 l.84). */
-  recuperation: () => makeRollFlow<PendingStateRecovery>({
-    key: 'pendingStateRecovery',
-    die: trDie<PendingStateRecovery>((p) => p.teste),
-    rolled: (p) => p.roll != null,
-    actor: (s, p) => porteurParId(s, p.actorId),
-    // Test opposé de héros (Force/Athlétisme) → Résilience GLOBALE (LDB 17 l.68) : le résolveur forcé
-    // fait L'EMPORTER l'acteur sur la source FIGÉE (`p.opponentRoll`), calque `disengage`/`bargain`.
-    caps: { forcer: true },
-    resolve: (s, p, _actor, _get, forced) => {
-      if (forced) {
-        if (p.success) return null; // déjà réussi → rien à forcer
-        // Cible du repli AVANT bornage (cf. `rollTest`) : valeur BAKÉE au pending, montée par `rollLine`.
-        const cible = p.roll ? cibleBrute(p.roll) : cibleDe(rollLine({ valeur: p.skillValue, valeurEtrangere: true, difficulty: p.difficulty }, catalogueDu(s)));
-        const die = bestForcedRoll(cible.valeur); // dé DR-MAX policy-aware (JAMAIS 01 en dur)
-        const actorT = forcedTR({ porteur: p.actorId, teste: p.teste }, die, cible, Math.max(evaluateTest(die, cible).sl, p.requireSl ?? 1, 1), p.skillBase);
-        if (p.opposition && p.opponentRoll) {
-          const opp = resolveOpposed(actorT, p.opponentRoll); // re-oppose vs la source FIGÉE
-          return { roll: actorT, netSL: Math.max(1, opp.netSL), success: true }; // l'emporte (DR +1 mini)
-        }
-        return { roll: actorT, netSL: Math.max(p.requireSl ?? 1, 1), success: true };
-      }
-      const actorT = { ...rollTest({ porteur: p.actorId, teste: p.teste }, p.skillValue, p.difficulty, battleRng()), base: p.skillBase };
-      if (p.opposition) {
-        // LDB 12 l.160 : les DEUX camps portent leur nue ET leur Difficulté (`resolveRecoverTest`), comme
-        // la voie IA (`runEnemyAI`, `case 'liberation'`).
-        const oppT = { ...rollTest(p.opposition.jet, p.opposition.value, p.opposition.difficulty, battleRng()), base: p.opposition.base };
-        const opp = resolveOpposed(actorT, oppT);
-        return { roll: actorT, opponentRoll: oppT, netSL: opp.netSL, success: opp.attackerWins };
-      }
-      const netSL = Math.max(0, actorT.sl);
-      // ZI 02 l.176
-      return { roll: actorT, netSL, success: p.requireSl != null ? actorT.success && netSL >= p.requireSl : actorT.success };
-    },
-    reresolve: (_s, p) => {
-      const actorT = { ...rollTest({ porteur: p.actorId, teste: p.teste }, p.skillValue, p.difficulty, battleRng()), base: p.skillBase };
-      if (p.opposition && p.opponentRoll) {
-        const opp = resolveOpposed(actorT, p.opponentRoll); // la source garde son jet figé
-        return { roll: actorT, netSL: opp.netSL, success: opp.attackerWins };
-      }
-      const netSL = Math.max(0, actorT.sl);
-      return { roll: actorT, netSL, success: p.requireSl != null ? actorT.success && netSL >= p.requireSl : actorT.success };
-    },
-    outcome: (p) => sealOutcome(!!p.success, p.netSL ?? 0, p.roll?.roll ?? 0, p.roll?.target ?? 0),
-    bonus: { derive: (_s, p) => ({ netSL: p.netSL + 1, success: p.requireSl != null ? (p.netSL + 1 >= p.requireSl) : p.success }) },
   }),
 
   /** Test de compétence interactif (Effet de scène `test`). `requireSL` = seuil de DR exigé. */

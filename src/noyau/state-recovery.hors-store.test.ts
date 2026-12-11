@@ -48,45 +48,42 @@ function setBattle(combatants: Combatant[], activeId: string) {
       action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, acted: false,
       log: [], over: null,
     } as any,
-    pendingStateRecovery: null,
+    pendingCascade: null,
   });
 }
 
-describe('Récupération d’État — flux combat (LDB 16 l.66/84)', () => {
+/** L'étape du Test de récupération de la cascade ouverte (`seRemettreDeLEtat`). */
+const etape = () => banc.getState().pendingCascade?.participants.find((s) => s.kind === 'liberation');
+/** Lance cette étape, y pose le d100 `roll` (`jetImposerLeResultat`), puis la valide. */
+const jeterEtValider = (roll: number) => {
+  banc.getState().jetLancer('cascade', etape()!.id);
+  banc.getState().jetImposerLeResultat('cascade', roll, etape()!.id);
+  banc.getState().jetValider('cascade');
+};
+const porteur = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
+
+describe('Récupération d’État — étape de la cascade (LDB 16 l.66/84)', () => {
   it('En flammes : se rouler (Athlétisme) → retire 1 + DR pions, consomme l’Action', () => {
     const h = hero({ id: 'h', conditions: [{ id: 'en-flammes', value: 2 }] });
     setBattle([h], 'h');
     banc.getState().seRemettreDeLEtat('en-flammes');
-    const sr = banc.getState().pendingStateRecovery!;
-    expect(sr).not.toBeNull();
-    expect(sr.opposition).toBeUndefined();
-    expect(sr.skillLabel).toBe('Athlétisme');
-    banc.getState().jetLancer('recuperation');
-    expect(banc.getState().pendingStateRecovery!.roll).not.toBeNull();
-    // fige une réussite reproductible (DR 1) avant Appliquer
-    banc.setState({ pendingStateRecovery: { ...banc.getState().pendingStateRecovery!, success: true, netSL: 1 } });
-    banc.getState().jetValider('recuperation');
-    const after = banc.getState().battle!.combatants.find((c) => c.id === 'h')!;
-    expect(after.conditions.find((c) => c.id === 'en-flammes')).toBeUndefined(); // 2 − (1+1) = 0 → retiré
+    expect(etape()).toMatchObject({ actorId: 'h', result: null, teste: { skill: { id: 'athletisme' } }, meta: { etat: 'en-flammes' } });
+    expect(etape()!.meta?.opposed).toBeUndefined();
+    jeterEtValider(50); // Athlétisme 60 : DR +1
+    expect(porteur('h').conditions.find((c) => c.id === 'en-flammes')).toBeUndefined(); // 2 − (1+1) = 0 → retiré
     expect(banc.getState().battle!.acted).toBe(true);
-    expect(banc.getState().pendingStateRecovery).toBeNull();
+    expect(banc.getState().pendingCascade).toBeNull();
   });
 
-  it('Empêtré : Test OPPOSÉ de Force contre la source ; succès → se libère', () => {
-    const h = hero({ id: 'h', characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 80, endurance: 40, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 } as any,
-      conditions: [{ id: 'empetre', value: 1, sourceId: 'pieuvre' }] });
+  it('Empêtré : Test OPPOSÉ de Force contre la source, que l’acteur doit remporter ; succès → se libère', () => {
+    const h = hero({ id: 'h', conditions: [{ id: 'empetre', value: 1, sourceId: 'pieuvre' }] });
     const src = enemy({ id: 'pieuvre', label: 'Pieuvre', characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 20, endurance: 30, initiative: 20, agilite: 20, dexterite: 20, intelligence: 20, 'force-mentale': 20, sociabilite: 20 } as any });
     setBattle([h, src], 'h');
+    deDeCombat(95); // le jet de l’entrave, figé à l’ouverture
     banc.getState().seRemettreDeLEtat('empetre');
-    const sr = banc.getState().pendingStateRecovery!;
-    expect(sr.opposition).toBeDefined();
-    expect(sr.opposition?.label).toBe('Pieuvre');
-    banc.getState().jetLancer('recuperation');
-    // fige la victoire de l’acteur (F 80 ≫ F 20)
-    banc.setState({ pendingStateRecovery: { ...banc.getState().pendingStateRecovery!, success: true, netSL: 0 } });
-    banc.getState().jetValider('recuperation');
-    const after = banc.getState().battle!.combatants.find((c) => c.id === 'h')!;
-    expect(after.conditions.find((c) => c.id === 'empetre')).toBeUndefined();
+    expect(etape()!.meta?.opposed).toMatchObject({ attackerId: 'pieuvre', attackerName: 'Pieuvre', test: { characteristic: 'force' }, defenderMustWin: true, aT: { roll: 95 } });
+    jeterEtValider(10);
+    expect(porteur('h').conditions.find((c) => c.id === 'empetre')).toBeUndefined();
     expect(banc.getState().battle!.acted).toBe(true);
   });
 
@@ -94,19 +91,16 @@ describe('Récupération d’État — flux combat (LDB 16 l.66/84)', () => {
     const h = hero({ id: 'h', conditions: [{ id: 'empetre', value: 1, sourceId: 'parti' }] });
     setBattle([h], 'h'); // la source 'parti' n’est pas dans le combat
     banc.getState().seRemettreDeLEtat('empetre');
-    expect(banc.getState().pendingStateRecovery!.opposition).toBeUndefined();
-    expect(banc.getState().pendingStateRecovery!.skillLabel).toBe('Force');
+    expect(etape()!.meta?.opposed).toBeUndefined();
+    expect(etape()!.teste).toEqual({ characteristic: 'force' });
   });
 
   it('échec : aucun pion retiré, l’Action est tout de même consommée', () => {
     const h = hero({ id: 'h', conditions: [{ id: 'en-flammes', value: 1 }] });
     setBattle([h], 'h');
     banc.getState().seRemettreDeLEtat('en-flammes');
-    banc.getState().jetLancer('recuperation');
-    banc.setState({ pendingStateRecovery: { ...banc.getState().pendingStateRecovery!, success: false, netSL: 0 } });
-    banc.getState().jetValider('recuperation');
-    const after = banc.getState().battle!.combatants.find((c) => c.id === 'h')!;
-    expect(after.conditions.find((c) => c.id === 'en-flammes')?.value).toBe(1); // intact
+    jeterEtValider(99);
+    expect(porteur('h').conditions.find((c) => c.id === 'en-flammes')?.value).toBe(1); // intact
     expect(banc.getState().battle!.acted).toBe(true);
   });
 
@@ -120,10 +114,9 @@ describe('Récupération d’État — flux combat (LDB 16 l.66/84)', () => {
     expect(h.conditions.find((c) => c.id === 'empetre')?.escapeStrength).toBe(55);
     setBattle([h], 'h'); // pas de source vivante dans le combat → sans escapeStrength, ce serait un Test simple
     banc.getState().seRemettreDeLEtat('empetre');
-    const sr = banc.getState().pendingStateRecovery!;
-    expect(sr.opposition).toBeDefined(); // grâce à la Force d'entrave figée
-    expect(sr.opposition?.value).toBe(55); // FM du lanceur, pas sa Force (25)
-    expect(sr.opposition?.label, 'sans source au combat, l’entrave est l’État lui-même (#1882)').toBe(findConditionById('empetre')!.label);
+    const opp = etape()!.meta?.opposed;
+    expect(opp, 'grâce à la Force d’entrave figée').toMatchObject({ aT: { target: 55, base: 55 } }); // FM du lanceur, pas sa Force (25)
+    expect(opp && 'attackerName' in opp && opp.attackerName, 'sans source au combat, l’entrave est l’État lui-même (#1882)').toBe(findConditionById('empetre')!.label);
   });
 
   it('entrave figée d’une source HORS DE COMBAT : l’entrave porte le NOM de sa source (#1882)', () => {
@@ -133,7 +126,9 @@ describe('Récupération d’État — flux combat (LDB 16 l.66/84)', () => {
     h.conditions.find((c) => c.id === 'empetre')!.sourceId = 'src';
     setBattle([h, caster], 'h');
     banc.getState().seRemettreDeLEtat('empetre');
-    expect(banc.getState().pendingStateRecovery!.opposition).toEqual({ value: 40, base: 40, label: 'Liane', difficulty: 'intermediaire', jet: { porteur: null, teste: { characteristic: 'force' } } });
+    const opp = etape()!.meta?.opposed;
+    expect(opp).toMatchObject({ attackerName: 'Liane', test: { characteristic: 'force' }, difficulty: 'intermediaire', aT: { target: 40, base: 40 } });
+    expect(opp && 'attackerId' in opp, 'une entrave figée n’a aucun porteur').toBe(false);
   });
 
   it('escapeStrength PRIORITAIRE sur la Force de la source vivante', () => {
@@ -146,34 +141,32 @@ describe('Récupération d’État — flux combat (LDB 16 l.66/84)', () => {
     h.conditions.find((c) => c.id === 'empetre')!.sourceId = 'src';
     setBattle([h, caster], 'h');
     banc.getState().seRemettreDeLEtat('empetre');
-    const sr = banc.getState().pendingStateRecovery!;
-    expect(sr.opposition?.value).toBe(30); // FM figée, PAS la Force 80 de la source vivante
-    expect(sr.opposition?.label).toBe('Liane'); // nom de la source si présente
+    // FM figée, PAS la Force 80 de la source vivante ; nom de la source si présente
+    expect(etape()!.meta?.opposed).toMatchObject({ attackerName: 'Liane', aT: { target: 30 } });
   });
 
-  it('Filet (Zoo Impérial p.29) : échec du Test à seuil → entangleOnFail AGGRAVE (+1 État Empêtré)', () => {
+  it('Filet (ZI 02 l.176) : réussite du d100 SOUS le DR exigé → échec, entangleOnFail AGGRAVE (+1 État Empêtré)', () => {
     const h = hero({ id: 'h', conditions: [{ id: 'empetre', value: 1, escapeThreshold: 3, entangleOnFail: true }], armour: { tete: 5, brasG: 5, brasD: 5, corps: 5, jambeG: 5, jambeD: 5 } });
     setBattle([h], 'h');
     banc.getState().seRemettreDeLEtat('empetre');
-    banc.getState().jetLancer('recuperation');
-    banc.setState({ pendingStateRecovery: { ...banc.getState().pendingStateRecovery!, success: false, netSL: 1 } }); // DR < seuil → échoue
-    banc.getState().jetValider('recuperation');
-    const after = banc.getState().battle!.combatants.find((c) => c.id === 'h')!;
-    expect(after.conditions.find((c) => c.id === 'empetre')?.value).toBe(2); // 1 → 2 (aggravation)
+    expect(etape()!.requireSL).toBe(3);
+    banc.getState().jetLancer('cascade', etape()!.id);
+    banc.getState().jetImposerLeResultat('cascade', 75, etape()!.id); // Force 80 : réussite à DR +1
+    expect(etape()!.result).toMatchObject({ success: true, sl: 1 });
+    banc.getState().jetValider('cascade');
+    expect(porteur('h').conditions.find((c) => c.id === 'empetre')?.value).toBe(2); // 1 → 2 (aggravation)
   });
 
   it('Immobilisante GÉNÉRIQUE (fouet/lasso, LDB 62 l.256-258) : échec = rien (pas d’entangleOnFail en donnée)', () => {
     const h = hero({ id: 'h', conditions: [{ id: 'empetre', value: 1, escapeStrength: 47 }] });
     setBattle([h], 'h');
+    deDeCombat(5); // l’entrave : DR +4
     banc.getState().seRemettreDeLEtat('empetre');
-    banc.getState().jetLancer('recuperation');
-    banc.setState({ pendingStateRecovery: { ...banc.getState().pendingStateRecovery!, success: false, netSL: 0 } });
-    banc.getState().jetValider('recuperation');
-    const after = banc.getState().battle!.combatants.find((c) => c.id === 'h')!;
-    expect(after.conditions.find((c) => c.id === 'empetre')?.value).toBe(1); // inchangé
+    jeterEtValider(79); // DR +1 : l’entrave l’emporte
+    expect(porteur('h').conditions.find((c) => c.id === 'empetre')?.value).toBe(1); // inchangé
   });
 
-  it('Filet BARBELÉ (Zoo Impérial p.29) : Dégâts ignorant l’armure à CHAQUE tentative — RÉUSSIE', () => {
+  it('Filet BARBELÉ (ZI 02 l.178) : Dégâts ignorant l’armure à CHAQUE tentative — RÉUSSIE', () => {
     // Endurance quasi nulle (BE 0) : isole le seul comportement testé (ignore l'ARMURE, PAS l'Endurance).
     const h = hero(blessuresSurLeProfil({ id: 'h', wounds: blessuresDeBase(12),
       characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 80, endurance: 1, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 } as any,
@@ -181,35 +174,40 @@ describe('Récupération d’État — flux combat (LDB 16 l.66/84)', () => {
       conditions: [{ id: 'empetre', value: 1, escapeThreshold: 3, entangleOnFail: true, struggleDamage: 1 }] }));
     setBattle([h], 'h');
     banc.getState().seRemettreDeLEtat('empetre');
-    banc.getState().jetLancer('recuperation');
-    banc.setState({ pendingStateRecovery: { ...banc.getState().pendingStateRecovery!, success: true, netSL: 3 } });
-    banc.getState().jetValider('recuperation');
-    const after = banc.getState().battle!.combatants.find((c) => c.id === 'h')!;
-    expect(after.wounds!.current).toBe(11); // 1 Blessure malgré 5 PA (ignore l’armure)
-    expect(after.conditions.find((c) => c.id === 'empetre')).toBeUndefined(); // libéré
+    jeterEtValider(10); // DR +7 ≥ 3
+    expect(porteur('h').wounds!.current).toBe(11); // 1 Blessure malgré 5 PA (ignore l’armure)
+    expect(porteur('h').conditions.find((c) => c.id === 'empetre')).toBeUndefined(); // libéré
   });
 
-  it('Filet BARBELÉ (Zoo Impérial p.29) : Dégâts ignorant l’armure à CHAQUE tentative — RATÉE', () => {
+  it('Filet BARBELÉ (ZI 02 l.178) : Dégâts ignorant l’armure à CHAQUE tentative — RATÉE', () => {
     const h = hero(blessuresSurLeProfil({ id: 'h', wounds: blessuresDeBase(12),
       characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 80, endurance: 1, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 } as any,
       armour: { tete: 5, brasG: 5, brasD: 5, corps: 5, jambeG: 5, jambeD: 5 },
       conditions: [{ id: 'empetre', value: 1, escapeThreshold: 3, entangleOnFail: true, struggleDamage: 1 }] }));
     setBattle([h], 'h');
     banc.getState().seRemettreDeLEtat('empetre');
-    banc.getState().jetLancer('recuperation');
-    banc.setState({ pendingStateRecovery: { ...banc.getState().pendingStateRecovery!, success: false, netSL: 1 } });
-    banc.getState().jetValider('recuperation');
-    const after = banc.getState().battle!.combatants.find((c) => c.id === 'h')!;
-    expect(after.wounds!.current).toBe(11); // Dégâts infligés MÊME sur échec
-    expect(after.conditions.find((c) => c.id === 'empetre')?.value).toBe(2); // + aggravation
+    jeterEtValider(75); // DR +1 < 3
+    expect(porteur('h').wounds!.current).toBe(11); // Dégâts infligés MÊME sur échec
+    expect(porteur('h').conditions.find((c) => c.id === 'empetre')?.value).toBe(2); // + aggravation
   });
 
-  it('cancel avant Appliquer : pas de coût d’Action', () => {
+  it('Résilience sur une étape à DR exigé : au moins ce DR (LDB 17 l.68)', () => {
+    const h = hero({ id: 'h', resilience: 1, conditions: [{ id: 'empetre', value: 1, escapeThreshold: 3 }] });
+    setBattle([h], 'h');
+    banc.getState().seRemettreDeLEtat('empetre');
+    banc.getState().jetLancer('cascade', etape()!.id);
+    banc.getState().jetImposerLeResultat('cascade', 99, etape()!.id);
+    banc.getState().jetForcerLaReussite('cascade', etape()!.id);
+    expect(etape()!.result).toMatchObject({ success: true });
+    expect((etape()!.result as { sl: number }).sl).toBeGreaterThanOrEqual(3);
+  });
+
+  it('cancel avant le jet : pas de coût d’Action', () => {
     const h = hero({ id: 'h', conditions: [{ id: 'en-flammes', value: 1 }] });
     setBattle([h], 'h');
     banc.getState().seRemettreDeLEtat('en-flammes');
-    banc.getState().jetAnnuler('recuperation');
-    expect(banc.getState().pendingStateRecovery).toBeNull();
+    banc.getState().jetAnnuler('cascade');
+    expect(banc.getState().pendingCascade).toBeNull();
     expect(banc.getState().battle!.acted).toBe(false);
   });
 });
@@ -230,11 +228,12 @@ describe('Récupération d’État — joueur et IA, une application : le fait d
     setBattle([h], 'h');
     expect(stacks(h, 'en-flammes')).toBe(3);
     banc.getState().seRemettreDeLEtat('en-flammes');
-    banc.getState().jetLancer('recuperation');
-    banc.getState().jetForcerLaReussite('recuperation');
-    expect(banc.getState().pendingStateRecovery!.success).toBe(true);
+    banc.getState().jetLancer('cascade', etape()!.id);
+    banc.getState().jetImposerLeResultat('cascade', 99, etape()!.id);
+    banc.getState().jetForcerLaReussite('cascade', etape()!.id);
+    expect(etape()!.result).toMatchObject({ success: true });
     const l0 = banc.getState().battle!.log.length;
-    banc.getState().jetValider('recuperation');
+    banc.getState().jetValider('cascade');
     const apres = banc.getState().battle!.combatants.find((c) => c.id === 'h')!;
     expect(stacks(apres, 'en-flammes')).toBe(2);
     expect(faitsDesFlammes(banc.getState().battle!.log.slice(l0))).toEqual([-1]);
@@ -272,8 +271,7 @@ describe('Récupération d’État sans surface (cadence Rapide) : le jet a le j
 });
 
 describe('Coop Rapide : la fenêtre de l’invité reste montrée, son jet n’a pas de trace au journal', () => {
-  it('récupération de l’invité : aucune entrée `jet` ni `opposition` du flux', () => {
-    const flux = 'recuperation';
+  it('récupération de l’invité : la cascade la roule sans fenêtre, son jet a une seule trace', () => {
     banc = ouvrirLeBanc({ cadence: 'rapide' });
     const { H } = heroFaceAUnEnnemi(banc, testScene());
     H.conditions = [{ id: 'en-flammes', value: 2 }];
@@ -281,11 +279,10 @@ describe('Coop Rapide : la fenêtre de l’invité reste montrée, son jet n’a
     seedBattleRng(1);
     const l0 = banc.getState().battle!.log.length;
     withActingSeat(1, () => banc.getState().seRemettreDeLEtat('en-flammes'));
-    expect(banc.getState().pendingStateRecovery, 'la fenêtre de l’invité est ouverte').toBeTruthy();
-    withActingSeat(1, () => { banc.getState().jetLancer(flux); banc.getState().jetValider(flux); });
+    expect(etapeDuGenre(banc.getState, 'liberation'), 'aucune fenêtre ne reste ouverte').toBeUndefined();
     expect(banc.getState().battle!.acted, 'la clôture a joué').toBe(true);
-    const duFlux = banc.getState().battle!.log.slice(l0).filter((x) => x.kind === 'etat');
-    expect(duFlux.filter((x) => x.entree.sorte === 'jet' || x.entree.sorte === 'opposition')).toEqual([]);
+    const duJet = banc.getState().battle!.log.slice(l0).filter((x) => x.actorId === H.id).map((x) => x.entree.sorte);
+    expect(duJet.filter((sorte) => sorte === 'jet' || sorte === 'opposition')).toEqual(['jet']);
   });
 
   it('recharge de l’invité : la cascade la roule sans fenêtre (`surfaceOf`, cadence globale #1264), son jet a une seule trace', () => {

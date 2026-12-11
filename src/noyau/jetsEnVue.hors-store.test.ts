@@ -5,7 +5,6 @@
  * pour une table) ; un Test opposé rend sa ligne gagnante et son DR net. Le duel est celui de
  * `combatDeTest.testkit.ts` ; les deux témoins du dôme passent par la surface de la partie.
  */
-import { nomDe } from '../engine/nom';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { creerPartie, etatInitialDuJeu, jetsEnVue, type EntreesDeLaPartie, type EtatDeJeu, type Jeu, type JetEnVue, type LigneDeJet } from './index';
 import { auContact, heroDuDuel } from './combatDeTest.testkit';
@@ -90,16 +89,6 @@ const FENETRES_A_JET: Partial<Record<ModalKey, Fixture>> = {
   },
   soins: { patch: { pendingHeal: { healerId: H.id, healerName: fixtureText(H.label), targetId: H.id, mode: 'blessures', intBonus: 3, test: 'guerison', bandagesDe: null, skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, target: 40, roll: 33, success: verdictFixe(true), sl: drFixe(0) } }, flux: ['soins'] },
   mainEnsanglantee: { patch: { pendingHandGate: { attackerId: H.id, hand: 'main', ligne: { base: 40, mods: [], target: 60, difficulty: 'accessible' }, roll: 70, target: 60, sl: drFixe(-1), success: verdictFixe(false), pa: ATTAQUE, title: 'Main', icon: 'melee/au-contact' } }, flux: ['mainEnsanglantee'] },
-  recuperation: {
-    patch: {
-      pendingStateRecovery: {
-        actorId: H.id, state: 'empetre', skillLabel: 'Force', teste: { characteristic: 'force' }, skillValue: 40, skillBase: 40, difficulty: 'intermediaire',
-        opposition: { jet: { porteur: E.id, teste: { characteristic: 'force' } }, value: 35, base: 35, label: nomDe(E), difficulty: 'intermediaire' }, roll: tr(20, 40), opponentRoll: tr(50, 35), netSL: 3, success: true,
-      },
-    },
-    flux: ['recuperation'],
-    oppose: true,
-  },
   activite: {
     patch: {
       pendingActivity: {

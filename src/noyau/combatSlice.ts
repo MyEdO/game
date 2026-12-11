@@ -11,7 +11,7 @@ import type { Get, Set } from './flowTypes';
 import type { FragmentDeTables } from './tablesPosees';
 import type { CatalogueDeLaPartie, MachinerieDuNoyau } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
-import { fenetreSansTemoin, tickCombatAuto } from './combatAuto';
+import { tickCombatAuto } from './combatAuto';
 import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs';
 import { pointeurDeplace, type Jeu, type BattleState, type ShootingStanceKey } from './etat';
 import {
@@ -32,7 +32,7 @@ import { groupeAuxAguets } from './travelPostes';
 import { continueRestNights } from './restFlow';
 import { continueRiverDayAfterCascade, continueRiverDayAfterExposure } from './riverVoyageFlow';
 import { Combatant, CHAR_LABELS, DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR, type FireArc } from '../engine/types';
-import { hostStep, ouvrirLEtape, pushDisplay, pushHost, temoinSiSansJet } from './rollSeam';
+import { hostStep, idDansLaSequence, monoStep, ouvrirLEtape, pushDisplay, pushHost, rollSansPilote, temoinSiSansJet } from './rollSeam';
 import { rollLine } from './ligneDeJet';
 import { attaqueDeCle, type AttackKind, selfManeuversOf } from '../engine/creatureAttacks';
 import { battleRng } from './battleRng';
@@ -305,7 +305,7 @@ import { drDuCritiqueDeNavire, synchroniserLesEtatsNavals } from '../engine/ship
 import { resolveCrewTestByRoles, crewTestSuccess, capToSuccesMinime, crewRoleValue } from '../engine/crewMorale';
 import { knownShanties } from '../engine/combatFeatures/dispatch';
 import { acquerirLeTrait } from './cibleAcquise';
-import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { combatStakeRef, derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { actionDuVerbe, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { idDeLaStructure, isInanimate, structureCombatant } from '../engine/structures';
 import { targetArc, headingToBear } from './monde/fireArc';
@@ -332,7 +332,8 @@ import { progresDeFocalisation } from './progresEtendu';
 import { aPorteeDe } from './monde/exploreNav';
 import { aiDriven, controlsCombatant, decidingSeat, refuserAuSiegeAgissant } from './netOwnership';
 import { batteryBlock, currentTargetingMode, type BattleClickOpts, type OptionsDuClic } from './targetingModes';
-import { appliquerLaRecuperation, entreeDeLaRecuperation, resolveRecoverTest } from './combat/recover';
+import { resolveRecoverTest } from './combat/recover';
+import { rollFrozenOpposedAttacker } from './combat/triggeredTest';
 import { fireRoundStartTriggers } from './combat/roundHooks';
 import { conjureFormOptions } from '../engine/conjuredWeapons';
 import type { CorpsDesReglages } from './reglagesDuJet';
@@ -1783,15 +1784,23 @@ export function createCombatSlice(get: Get, set: Set) {
       // Le Test de récupération lu de la DONNÉE (`EtatData.recover`) par `resolveRecoverTest`. LDB 16 l.66, l.84
       const rt = resolveRecoverTest(active, etat, battle, get().catalogue);
       if (!rt) return; // État non récupérable par Action (pas de `recover` en donnée)
-      set({
-        pendingStateRecovery: {
-          actorId: active.id, state: etat,
-          skillLabel: rt.skillLabel, teste: rt.teste, skillValue: rt.skillValue, skillBase: rt.skillBase, difficulty: rt.difficulty,
-          opposition: rt.opposition, requireSl: rt.requireSl,
-          entangleOnFail: rt.entangleOnFail, struggleDamage: rt.struggleDamage,
-          roll: null, opponentRoll: null, netSL: 0, success: false,
-        },
-      });
+      const cat = get().catalogue;
+      const entrave = rt.opposition;
+      // Le jet de l'entrave, figé à l'ouverture : celui de sa source vivante, sinon sa valeur figée sans porteur. LDB 16 l.66 ;
+      // LDB 12 l.160, l.166
+      const source = entrave?.jet.porteur ? inBattleId(battle, entrave.jet.porteur) : undefined;
+      const aT = entrave && (source
+        ? rollFrozenOpposedAttacker(source, { attacker: 'force' }, entrave.difficulty, cat)
+        : { ...rollSansPilote(get, undefined, entrave.jet.teste, entrave.value, entrave.difficulty, battleRng()), base: entrave.base });
+      const step = monoStep({
+        id: idDansLaSequence(get, 'liberation'), kind: 'liberation', label: t('fenetre.recuperation'), actor: active,
+        ligne: { test: rt.teste }, difficulty: rt.difficulty,
+        stake: derivedStake({ kind: 'etat', id: etat }, cat),
+        ...(rt.requireSL ? { requireSL: rt.requireSL } : {}),
+        meta: { etat, ...(entrave && aT ? { opposed: { aT, ...(entrave.jet.porteur ? { attackerId: entrave.jet.porteur } : {}), attackerName: entrave.label, test: entrave.jet.teste, difficulty: entrave.difficulty, defenderMustWin: true } } : {}) },
+        annulable: {},
+      }, cat);
+      if (step) ouvrirLEtape(get, set, step, t('fenetre.recuperation'));
     },
     // La munition de `weaponUid` (absent → la 1re arme à distance), deux armes à distance portant chacune la sienne :
     // `choisirLaMunition` en dit la règle.
@@ -3355,18 +3364,6 @@ export function cloturesDuCombat(get: Get, set: Set) {
       // frappe « des deux armes » reprend sa résolution pré-figée (`frapperDeLaSeconde`) ; sinon la cascade d'attaque.
       if (pg.pa.dualSecond) frapperDeLaSeconde(get, set, pg.pa.targetId, true);
       else openAttackCascade(get, set, pg.pa, pg.title, pg.icon, true);
-    },
-    recuperation: () => {
-      const { battle, pendingStateRecovery: sr } = get();
-      if (!battle || !sr) return;
-      const a = inBattleId(battle, sr.actorId);
-      const sansTemoin = fenetreSansTemoin(get(), sr.actorId);
-      set({ pendingStateRecovery: null });
-      if (!a) return;
-      const jet = garanti(sr.roll, sr.actorId, 'jet de récupération');
-      const entrave = sr.opponentRoll;
-      const trace = sansTemoin ? [entreeDeLaRecuperation(a, sr, jet, sr.success, entrave ? { jet: entrave, vainqueur: resolveOpposed(jet, entrave).winner } : undefined)] : [];
-      finishPlayerAction(get, set, { auteur: a.id, action: actionDuVerbe(get().catalogue, 'seRemettreDeLEtat', sr.state) }, [...trace, ...appliquerLaRecuperation(get, a, sr.state, sr)], 'etat'); // consomme l'Action
     },
     attaque: () => {
       const { battle, pendingAttack: pa } = get();
