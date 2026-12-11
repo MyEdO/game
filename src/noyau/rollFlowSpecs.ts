@@ -49,7 +49,6 @@ import type {
   OppositionParticipant,
   PendingCascade,
   CascadeStep,
-  CascadeRoll,
   BatchParticipant,
 } from './pendings';
 import { fleeBackstab, fleeTouche, fleeToucheDu } from './pendings';
@@ -188,11 +187,9 @@ import {
   toutResoudre,
   rollBatchParticipant,
   forceBatchParticipant,
-  evaluerRangeeBatch,
-  modificateurDeDRDeCascade,
+  drDuJetDeCascade,
   opposedCascadeRoll,
   stepOpposedFreeze,
-  lireDeEtape,
   roulerDeEtape,
   jetDeLEtape,
   jetDeLaRangee,
@@ -439,15 +436,6 @@ function fermetureDeLEtape(p: PendingCascade, s: Jeu): FermetureDuJet | null {
 /** La cascade `p` où chaque étape de `etapes` remplace celle de même id. */
 const remplacerLEtape = (p: PendingCascade, etapes: CascadeStep[]): PendingCascade =>
   ({ ...p, participants: p.participants.map((x) => etapes.find((e) => e.id === x.id) ?? x) });
-
-/** Lecture du dé `tr` d'une étape-Test MONO contre sa cible : seuil, ré-opposition au jet figé, sinon
- *  le Test naturel — SOURCE UNIQUE du dé choisi/fixé et de l'inversion. */
-function evaluerEtape(st: CascadeStep, target: number, tr: TestResult): CascadeRoll {
-  if (st.evaluation === 'seuil') return lireDeEtape(tr.roll, target, st.evaluation);
-  const opp = stepOpposedFreeze(st);
-  const b = bumpSL(tr, modificateurDeDRDeCascade(st));
-  return opp ? opposedCascadeRoll(b, opp, target, st.base) : { ...cibleMesuree(b), roll: b.roll, target, sl: b.sl, success: b.success };
-}
 
 /** Le Test qu'une inversion vise sur une étape de cascade : la Compétence que la rangée teste (`teste`) et le contexte
  *  que l'étape déclare (`CascadeStepCore.contexte`). */
@@ -1404,10 +1392,10 @@ export const FLOWS = paresseux({
       write: (_s, st, _a, _g, tr) => {
         if (st.target == null) return null;
         if (st.second) jeterLeDe({ porteur: st.actorId ?? null, teste: st.second.teste }, tr.roll, cibleDe(st.second));
-        return { result: evaluerEtape(st, st.target, tr) };
+        return { result: drDuJetDeCascade(st, tr, stepOpposedFreeze(st)) };
       },
       // Le dé choisi par la Résilience réussit les deux lectures d'un Test combiné. LDB 17 l.68 ; LDB 12 l.206
-      resilience: (_s, st, _a, _g, tr) => (st.target == null || (st.second && !evaluateTest(tr.roll, cibleDe(st.second)).success) ? null : { result: evaluerEtape(st, st.target, tr) }),
+      resilience: (_s, st, _a, _g, tr) => (st.target == null || (st.second && !evaluateTest(tr.roll, cibleDe(st.second)).success) ? null : { result: drDuJetDeCascade(st, tr, stepOpposedFreeze(st)) }),
       // Dé CHOISI au titre de la Résilience sur une étape OPPOSÉE : le DR est planché À EMPORTER
       // (LDB 17 l.68 « S'il s'agit d'un Test opposé, vous l'emportez avec au moins DR +1 ») — sans ce
       // plancher, la ré-opposition ci-dessus rendrait la réussite ACHETÉE au dé, donc au hasard.
@@ -1421,8 +1409,7 @@ export const FLOWS = paresseux({
         // Exposition à la Corruption, Venin…) — DR IMPOSÉ = Bonus d'Endurance (pas de choix du dé). Un dé lu en
         // seuil n'est pas un Test : rien n'y est jeté.
         if (st.evaluation === 'seuil') { const r = reussiteForcee(1, cibleDe(st), forced.sl); return { result: { roll: 1, target: st.target, sl: r.sl, success: r.success } }; }
-        const r = bumpSL(jeterLEtape(jetDeLEtape(st), st, 1, forced.sl), modificateurDeDRDeCascade(st));
-        return { result: { roll: r.roll, target: st.target, sl: r.sl, success: r.success } };
+        return { result: drDuJetDeCascade(st, jeterLEtape(jetDeLEtape(st), st, 1, forced.sl)) };
       }
       if (forced) {
         // Résilience « Je ne faillirai pas ! » (LDB 17 l.68) : « au lieu de lancer les dés, vous
@@ -1438,15 +1425,14 @@ export const FLOWS = paresseux({
         // Test combiné : le dé réussit les deux lectures, au plus bas des deux cibles. LDB 12 l.206
         const die = bestForcedRoll(Math.min(st.target, st.second?.target ?? st.target));
         // Une étape à DR exigé rend au moins `requireSL` DR. LDB 17 l.68 ; LDB 12 l.92-94
-        const f = bumpSL(jeterLEtape(jetDeLEtape(st), st, die, Math.max(evaluateTest(die, cibleDe(st)).sl, st.requireSL ?? 0)), modificateurDeDRDeCascade(st));
-        return { result: { roll: f.roll, target: st.target, sl: f.sl, success: f.success } };
+        return { result: drDuJetDeCascade(st, jeterLEtape(jetDeLEtape(st), st, die, Math.max(evaluateTest(die, cibleDe(st)).sl, st.requireSL ?? 0))) };
       }
       if (st.evaluation === 'seuil') return { result: roulerDeEtape(st, battleRng()) };
       const t = jeterLEtape(jetDeLEtape(st), st, d100(battleRng()));
       // Test OPPOSÉ : l'issue success/sl du défenseur vient de `resolveOpposed(jetDéfenseur, aT figé)`
       // (l'attaquant garde son jet — calque `recover`/`disengage`), PAS de `roll ≤ target`. Le défenseur
       // RÉSISTE si l'attaquant ne l'emporte PAS (défenseur OU égalité). Simple sinon (réussite ≤ cible).
-      return { result: evaluerEtape(st, st.target, t) };
+      return { result: drDuJetDeCascade(st, t, stepOpposedFreeze(st)) };
     },
     // Étape OPPOSÉE : l'issue est le jet propre, la perte de l'opposition est `perdu` (`RollInfluenceView`). LDB 12 l.13, l.160 ; LDB 17 l.68
     outcome: (st) => (stepOpposedFreeze(st) ? cleanRollOutcome(st.result) : testOutcome(issueEntiere(st))),
@@ -1458,7 +1444,7 @@ export const FLOWS = paresseux({
       current: (st) => (st.target != null && !st.jet && estJete(st.result) ? { roll: st.result.roll, cible: cibleDe(st) } : null),
       evaluate: (_s, st, _a, _g, tr) => {
         if (st.target == null) return null;
-        const result = evaluerEtape(st, st.target, hydrateTR({ ...tr, base: st.base }));
+        const result = drDuJetDeCascade(st, hydrateTR({ ...tr, base: st.base }), stepOpposedFreeze(st));
         return { patch: { result }, issue: { roll: result.roll, sl: result.sl, success: result.success } };
       },
     },
@@ -1831,15 +1817,15 @@ export const FLOWS = paresseux({
     // au jet figé (le dé choisi doit peser sur l'opposition, pas sur un `roll ≤ cible` qui n'est pas
     // la règle du site) ; sinon l'issue est celle du dé.
     die: {
-      read: (r: BatchParticipant) => (estJete(r.result) ? deDuJet(r.result) : null),
+      read: (r: BatchParticipant) => (estJete(r.result) ? { roll: r.result.roll, cible: cibleDe(r), critable: false } : null),
       // Comme l'étape MONO : le dé fixé jette la seconde lecture d'un Test combiné ; celui de la Résilience les réussit
       // toutes deux. LDB 12 l.206 ; LDB 17 l.68
       write: (s: Jeu, r: BatchParticipant, _a: Combatant | undefined, _g: Get, tr: TestResult) => {
         if (r.second) jeterLeDe({ ...jetDeLaRangee(r), teste: r.second.teste }, tr.roll, cibleDe(r.second));
-        return { result: evaluerRangeeBatch(r, tr, currentStepFreeze(s)) } as Partial<BatchParticipant>;
+        return { result: drDuJetDeCascade(r, tr, currentStepFreeze(s)) } as Partial<BatchParticipant>;
       },
       resilience: (s: Jeu, r: BatchParticipant, _a: Combatant | undefined, _g: Get, tr: TestResult) =>
-        (r.second && !evaluateTest(tr.roll, cibleDe(r.second)).success ? null : { result: evaluerRangeeBatch(r, tr, currentStepFreeze(s)) } as Partial<BatchParticipant>),
+        (r.second && !evaluateTest(tr.roll, cibleDe(r.second)).success ? null : { result: drDuJetDeCascade(r, tr, currentStepFreeze(s)) } as Partial<BatchParticipant>),
       // Même plancher que l'étape MONO : sur une bande OPPOSÉE, le dé choisi par la Résilience EMPORTE
       // l'opposition (LDB 17 l.68), il ne la retente pas.
       floorSL: (_r: BatchParticipant, _a: Combatant | undefined, p: PendingCascade) => {
@@ -1873,8 +1859,7 @@ export const FLOWS = paresseux({
       // Résistance (Menace), LDB 10 l.1016-1020 : auto-succès de CETTE rangée à DR IMPOSÉ (aucun dé,
       // aucune ré-opposition — calque de l'étape MONO) ; les autres rangées de la bande sont intactes.
       if (forced?.sl != null) {
-        const f = bumpSL(jeterLEtape(jetDeLaRangee(r), r, 1, forced.sl), modificateurDeDRDeCascade(r));
-        return { result: { roll: f.roll, target: r.target, sl: f.sl, success: f.success } };
+        return { result: drDuJetDeCascade(r, jeterLEtape(jetDeLaRangee(r), r, 1, forced.sl)) };
       }
       // Résilience : le défenseur d'une opposition RÉSISTE (binaire, `forceBatchParticipant` rend
       // `success:true`) — l'attaquant figé ne l'emporte plus, comme sur l'étape MONO.
@@ -1890,9 +1875,9 @@ export const FLOWS = paresseux({
         const st = s.pendingCascade?.participants[s.pendingCascade.cursor];
         return !st || st.evaluation === 'seuil' ? null : requeteDEtape(st, r);
       },
-      current: (r) => (!r.immune && estJete(r.result) ? { roll: r.result.roll, cible: cibleBrute(r.result) } : null),
+      current: (r) => (!r.immune && estJete(r.result) ? { roll: r.result.roll, cible: cibleDe(r) } : null),
       evaluate: (s, r, _a, _g, tr) => {
-        const result = evaluerRangeeBatch(r, hydrateTR({ ...tr, base: r.base }), currentStepFreeze(s));
+        const result = drDuJetDeCascade(r, hydrateTR({ ...tr, base: r.base }), currentStepFreeze(s));
         return { patch: { result } as Partial<BatchParticipant>, issue: { roll: result.roll, sl: result.sl, success: result.success } };
       },
     },

@@ -1866,8 +1866,7 @@ export interface CascadeSecondRead extends Omit<CibleMesuree, 'forcee' | 'drDAva
  *  PRÉSENTATION (`label`/`base`/`mods`) et sa cible EFFECTIVE (`target`) sont RÉSOLUES à la CONSTRUCTION
  *  de l'étape par le flux propriétaire (le naval `buildVoyageCrewStep` dérive tout depuis `crewRoleValue`
  *  — le séquenceur et la modale n'y lisent QUE ces champs neutres, aucun concept de domaine). Le jet est
- *  un Test « déjà +0 » sur `target` (`evaluateTest`) ; sur une réussite s'ajoute `bonusSlOnSuccess` (le
- *  +DR de Talent baké à la construction). `essential` = contribue DOUBLE à l'agrégat sommé (générique). */
+ *  un Test « déjà +0 » sur `target` (`evaluateTest`), lu par `drDuJetDeCascade`. `essential` = contribue DOUBLE à l'agrégat sommé (générique). */
 export interface BatchParticipant extends RollParticipant {
   /** Niveau de Compétence NU du contributeur (`skillBaseValue`, `LDB 09 l.17`) — MÊME contrat que
    *  `CascadeStepBase.base` : la ligne d'une rangée batch se lit comme celle d'un jet mono. */
@@ -1889,8 +1888,6 @@ export interface BatchParticipant extends RollParticipant {
   roleId?: string;
   /** Contribue DOUBLE à l'agrégat sommé (rôle essentiel MDG 14 l.19 — « compte double », générique). */
   essential?: boolean;
-  /** +DR ajouté au DR d'un jet RÉUSSI (Talent baké à la construction — Commandant émérite MDG 09 l.54). */
-  bonusSlOnSuccess?: number;
   /** Test ÉTENDU inter-Étapes porté PAR CETTE rangée (cartographie de voyage, EDOC 8 l.161) : progression
    *  cumulée AVANT ce jet (`extendedDrDone`) vers la cible (`extendedDrTarget`) — la barre de DR
    *  (`DrBar`) s'attache à la rangée et PERSISTE après validation (arbitrage user 2026-07-11). L'accumulation

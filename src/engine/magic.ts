@@ -809,8 +809,7 @@ export type CastTestKind = 'incantation' | 'focalisation' | 'dissipation';
 /** Contexte des modificateurs d'un Test de la famille Incantation. Comme pour `resolveCasting`, tout
  *  vient de l'APPELANT : le moteur pur ne connaît ni la scène, ni la météo, ni le lieu. */
 export interface CastTestModsContext {
-  /** Jet RÉUSSI ? LDB 10 l.19 : « vous gagnez +1 DR pour toute utilisation réussie de la Compétence
-   *  liée au Talent ». Défaut `true`. */
+  /** Verdict du jet, qui retient ou non `castTestDRModsSurReussite`. Défaut `true`. LDB 10 l.19 */
   success?: boolean;
   /** Le Sort incanté ou focalisé. Absent en `dissipation`. */
   spell?: SpellLike | null;
@@ -822,60 +821,44 @@ export interface CastTestModsContext {
   env?: MagicEnvironment;
 }
 
-/**
- * SOURCE UNIQUE des modificateurs de DR d'un Test de la famille Incantation — consommée par
- * `resolveCasting`/`castLandProbability` (Sort, Prière, Projectile magique), par `resolveFocus`, ET
- * par la résolution du Contre-sort, sur ses TROIS voies (dé naturel, dé saisi, Résilience).
- *
- * Composantes et portée par `kind` :
- *  - armure « Repousser les Vents » (LDB 46 l.150 : « tout Lanceur de Sorts portant une armure subit
- *    une pénalité de -1 DR à tous ses Tests d'Incantation et de Focalisation, pour chaque PA sur la
- *    Localisation la mieux protégée du corps ») — `incantation` et `focalisation` (LDB 46 l.22-24 ·
- *    l.130 · l.156) ;
- *  - Talent lié au Test (LDB 10 l.19) — les trois `kind`, indexé sur la COMPÉTENCE du Test (Langue
- *    (Magick), Focalisation, Prière), jamais sur un Sort ;
- *  - mer (MDG 02 l.184 : « Les Sorts du Domaine des Cieux lancés pendant une Violente tempête
- *    bénéficient de +1 DR sur les Tests d'Incantation » ; l.182/l.186 pour la variante de
- *    Focalisation) et vent du Domaine (VDM 04 l.50 : « Les Tests d'Incantation et de Focalisation
- *    qui se servent du Domaine de la Lumière subissent un malus de −1 DR ») — hors `dissipation` :
- *    les deux sont indexés sur le Domaine du Sort, qu'un Contre-sort n'a pas ;
- *  - lieu (VDM 14) — les trois `kind`, chacun avec SA clé : VDM 14 l.167 sépare les familles
- *    (« Les Tests d'Incantation réalisés à proximité de la pierre reçoivent un malus de −2 DR, mais
- *    les Tests de Dissipation reçoivent un bonus de +2 DR »).
- *
- * Le doublement de Malepierre (LDB 46 l.173) n'est PAS ici : il n'est pas additif, et vise
- * « un Sorcier utilisant une malepierre pour Incanter ou Focaliser » (`malepierreDR`, au site) — tout
- * comme le doublement de Focalisation de Ghyran en mer (`domainSeaFocalisationDoubled`, MDG 02 l.186).
- */
-export function castTestDRMods(caster: Combatant, kind: CastTestKind, ctx: CastTestModsContext = {}, cat: Catalogue = catalogueDuProcessus()): number {
-  const success = ctx.success ?? true;
+/** DR d'un Test de la famille Incantation qui ne vaut que sur une réussite : le Talent lié à sa Compétence. LDB 10 l.19 ;
+ *  LDB 46 l.22-24, l.130, l.156 ; LDB 40 l.13 */
+export function castTestDRModsSurReussite(caster: Combatant, kind: CastTestKind, ctx: CastTestModsContext = {}, cat: Catalogue = catalogueDuProcessus()): number {
   const spell = kind === 'dissipation' ? null : ctx.spell ?? null;
   const info = kind === 'incantation' && spell ? castInfo(spell) : null;
-  // Compétence du Test : LDB 46 l.22-24 · l.130 · l.156 (LDB 40 l.13 pour la Prière, via `castInfo`).
   const skill: RefDesignee = info ? info.skill : kind === 'focalisation' ? { id: 'focalisation' } : kind === 'dissipation' ? { id: 'langue', spec: 'magick' } : { id: 'langue' };
-  // LDB 46 l.150 · LDB 46 l.22-24 · LDB 46 l.156
+  return castTestTalentDR(caster, skill, cat, spell?.domainId?.id);
+}
+
+/** DR d'un Test de la famille Incantation qui vaut sur une réussite comme sur un échec : armure, mer, vent du Domaine,
+ *  lieu. LDB 46 l.150 ; MDG 02 l.182-186 ; VDM 04 l.48-56 ; VDM 14 l.26, l.160, l.167, l.249 */
+export function castTestDRModsInconditionnels(caster: Combatant, kind: CastTestKind, ctx: CastTestModsContext = {}, cat: Catalogue = catalogueDuProcessus()): number {
+  const spell = kind === 'dissipation' ? null : ctx.spell ?? null;
   const pen = kind === 'dissipation' ? 0 : armourCastDRPenalty(caster, undefined, cat);
-  // LDB 10 l.19 — appliqué au JET (pas à l'évaluation : `rederiveCastSL`, Chance « +1 DR », repart
-  // du DR déjà boosté).
-  const tal = success ? castTestTalentDR(caster, skill, cat, spell?.domainId?.id) : 0;
-  // MDG 02 l.178-186 · VDM 04 l.48-56 : indexés sur le Domaine du SORT.
-  const seaDR = success && spell
+  const seaDR = spell
     ? (kind === 'focalisation'
       ? domainSeaFocalisationDR(spell, !!ctx.sea?.atSea, cat)
       : domainSeaIncantationDR(spell, !!ctx.sea?.atSea, ctx.sea?.wind, cat))
     : 0;
-  const windDR = success && spell ? domainWindDR(spell, kind === 'focalisation' ? 'focalisation' : 'incantation', ctx.wind ?? {}, cat) : 0;
-  // VDM 14
-  const envDR = success ? environmentTestDR(spell ?? {}, kind, ctx.env ?? {}, caster, cat) : 0;
-  return -pen + tal + seaDR + windDR + envDR;
+  const windDR = spell ? domainWindDR(spell, kind === 'focalisation' ? 'focalisation' : 'incantation', ctx.wind ?? {}, cat) : 0;
+  return -pen + seaDR + windDR + environmentTestDR(spell ?? {}, kind, ctx.env ?? {}, caster, cat);
 }
 
-/** Applique à un jet DÉJÀ obtenu ses modificateurs propres (`castTestDRMods`) — même source pour le
- *  jet RNG, pour un dé SAISI (fixé/choisi) de la même valeur, et pour la Résilience. Rend `t` À
- *  L'IDENTIQUE quand le delta est nul. */
+/** Les modificateurs de DR d'un Test de la famille Incantation selon son verdict `ctx.success` (défaut : réussi) :
+ *  `castTestDRModsInconditionnels`, et `castTestDRModsSurReussite` sur une réussite. Le doublement de Malepierre
+ *  (`malepierreDR`) et celui de Ghyran en mer (`domainSeaFocalisationDoubled`) n'y sont pas. LDB 46 l.173 ; MDG 02 l.186 */
+export function castTestDRMods(caster: Combatant, kind: CastTestKind, ctx: CastTestModsContext = {}, cat: Catalogue = catalogueDuProcessus()): number {
+  return castTestDRModsInconditionnels(caster, kind, ctx, cat) + ((ctx.success ?? true) ? castTestDRModsSurReussite(caster, kind, ctx, cat) : 0);
+}
+
+/** Applique à un jet DÉJÀ obtenu ses modificateurs propres — même source pour le jet RNG, pour un dé SAISI (fixé/choisi)
+ *  de la même valeur, et pour la Résilience : `castTestDRModsInconditionnels`, puis `castTestDRModsSurReussite` si le
+ *  jet ainsi modifié est réussi (CRB 024 l.58-63). Rend `t` À L'IDENTIQUE quand le delta est nul. */
 export function withCastTestDRMods(caster: Combatant, kind: CastTestKind, t: TestResult, ctx: CastTestModsContext = {}, cat: Catalogue = catalogueDuProcessus()): TestResult {
-  const adj = castTestDRMods(caster, kind, { ...ctx, success: t.success }, cat);
-  return adj ? bumpSL(t, adj) : t;
+  const toujours = castTestDRModsInconditionnels(caster, kind, ctx, cat);
+  const m = toujours ? bumpSL(t, toujours) : t;
+  const talent = m.success ? castTestDRModsSurReussite(caster, kind, ctx, cat) : 0;
+  return talent ? bumpSL(m, talent) : m;
 }
 
 /** Test d'Incantation / de Prière. */
@@ -1347,15 +1330,22 @@ export interface FocusResult extends Partial<CibleMesuree> {
   malepierreConsumed?: number;
 }
 
-/** DR qu'un jet de Focalisation DÉJÀ obtenu ajoute à la Focalisation de `caster` : source unique de
- *  `resolveFocus` et de `focusDRExpectation`. Malepierre : lecture seule de la réserve, l'écriture vit au
- *  site de résolution (`consumeMalepierre`). LDB 46 l.130, LDB 46 l.173, MDG 02 l.186 */
-function focusDROf(caster: Combatant, spell: SpellLike, jet: TestResult, atSea: boolean, windCtx: WindContext, env: MagicEnvironment, cat: Catalogue): { dr: number; malepierreConsumed: number } {
-  // Modificateurs propres du Test — SOURCE UNIQUE, partagée avec l'Incantation (`castTestDRMods`).
-  let dr = jet.success ? Math.max(0, jet.sl + castTestDRMods(caster, 'focalisation', { success: jet.success, spell, sea: { atSea }, wind: windCtx, env }, cat)) : 0;
+/** DR qu'un jet de Focalisation ajoute à la Focalisation de `caster`, depuis son verdict et son DR modificateurs propres
+ *  compris (`castTestDRMods`) : source unique de `focusDROf` et de l'applier d'une étape de Focalisation. Malepierre :
+ *  lecture seule de la réserve, l'écriture vit au site de résolution (`consumeMalepierre`). LDB 46 l.130, LDB 46 l.173,
+ *  MDG 02 l.186 */
+export function drDuJetDeFocalisation(caster: Combatant, spell: SpellLike, jet: { success: boolean; sl: number }, atSea: boolean, cat: Catalogue = catalogueDuProcessus()): { dr: number; malepierreConsumed: number } {
+  let dr = jet.success ? Math.max(0, jet.sl) : 0;
   if (dr > 0 && domainSeaFocalisationDoubled(spell, atSea, cat)) dr *= 2;
   const malepierreConsumed = dr > 0 ? malepierreDR(dr, malepierreReserveOf(caster, cat)) : 0;
   return { dr: dr + malepierreConsumed, malepierreConsumed };
+}
+
+/** DR que le jet naturel de Focalisation `jet` ajoute : ses modificateurs propres (`castTestDRMods`) selon son verdict,
+ *  puis `drDuJetDeFocalisation`. Source de `resolveFocus` et de `focusDRExpectation`. LDB 46 l.130 */
+function focusDROf(caster: Combatant, spell: SpellLike, jet: TestResult, atSea: boolean, windCtx: WindContext, env: MagicEnvironment, cat: Catalogue): { dr: number; malepierreConsumed: number } {
+  const mods = castTestDRMods(caster, 'focalisation', { success: jet.success, spell, sea: { atSea }, wind: windCtx, env }, cat);
+  return drDuJetDeFocalisation(caster, spell, { success: jet.success, sl: jet.sl + mods }, atSea, cat);
 }
 
 /** Espérance DÉTERMINISTE du DR qu'un Round de Focalisation de `caster` ajoute à `spell` (Test

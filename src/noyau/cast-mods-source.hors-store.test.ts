@@ -154,29 +154,32 @@ describe('castTestDRMods — gates par composante (#948)', () => {
     expect(castTestDRMods(DICTION(), 'dissipation', { success: false }), 'Talent appliqué à un Contre-sort RATÉ').toBe(0);
   });
 
-  it('mer (MDG 02 l.178-186) : le kind choisit la VARIANTE, la Dissipation n’en a aucune', () => {
+  it('mer (MDG 02 l.182-186) : le kind choisit la VARIANTE, réussite comme échec, la Dissipation n’en a aucune', () => {
     expect(castTestDRMods(NU(), 'incantation', { spell: SORT('cieux'), sea: TEMPETE }), 'Cieux en Violente tempête : +1 DR d’Incantation muet').toBe(1);
     expect(castTestDRMods(NU(), 'focalisation', { spell: SORT('cieux'), sea: TEMPETE }), 'la variante d’Incantation fuit vers la Focalisation').toBe(0);
     expect(castTestDRMods(NU(), 'focalisation', { spell: SORT('feu'), sea: TEMPETE }), 'Feu en mer : −1 DR de Focalisation muet').toBe(-1);
     expect(castTestDRMods(NU(), 'incantation', { spell: SORT('feu'), sea: TEMPETE }), 'la variante de Focalisation fuit vers l’Incantation').toBe(0);
     expect(castTestDRMods(NU(), 'incantation', { spell: SORT('cieux'), sea: { atSea: false, wind: 'violente-tempete' } }), 'modificateur de mer appliqué à TERRE').toBe(0);
-    expect(castTestDRMods(NU(), 'incantation', { spell: SORT('cieux'), sea: TEMPETE, success: false }), 'modificateur de mer appliqué à un Test RATÉ').toBe(0);
+    expect(castTestDRMods(NU(), 'incantation', { spell: SORT('cieux'), sea: TEMPETE, success: false }), 'modificateur de mer d’Incantation retiré d’un Test RATÉ').toBe(1);
+    expect(castTestDRMods(NU(), 'focalisation', { spell: SORT('feu'), sea: TEMPETE, success: false }), 'modificateur de mer de Focalisation retiré d’un Test RATÉ').toBe(-1);
     expect(castTestDRMods(NU(), 'dissipation', { spell: SORT('cieux'), sea: TEMPETE }), 'le Contre-sort a hérité du Domaine d’un Sort').toBe(0);
   });
 
-  it('vent du Domaine (VDM 04 l.50) : Incantation ET Focalisation, jamais la Dissipation', () => {
+  it('vent du Domaine (VDM 04 l.50) : Incantation ET Focalisation, réussies comme ratées, jamais la Dissipation', () => {
     expect(castTestDRMods(NU(), 'incantation', { spell: SORT('lumiere') }), 'Hysh : −1 DR d’Incantation muet').toBe(-1);
     expect(castTestDRMods(NU(), 'focalisation', { spell: SORT('lumiere') }), 'Hysh : −1 DR de Focalisation muet').toBe(-1);
     expect(castTestDRMods(NU(), 'dissipation', { spell: SORT('lumiere') }), 'le Contre-sort a hérité du Vent d’un Sort').toBe(0);
-    expect(castTestDRMods(NU(), 'incantation', { spell: SORT('lumiere'), success: false }), 'vent du Domaine appliqué à un Test RATÉ').toBe(0);
+    expect(castTestDRMods(NU(), 'incantation', { spell: SORT('lumiere'), success: false }), 'vent du Domaine retiré d’une Incantation RATÉE').toBe(-1);
+    expect(castTestDRMods(NU(), 'focalisation', { spell: SORT('lumiere'), success: false }), 'vent du Domaine retiré d’une Focalisation RATÉE').toBe(-1);
   });
 
-  it('lieu (VDM 14 l.167) : chaque kind lit SA clé, sous l’option et sur la réussite', () => {
+  it('lieu (VDM 14 l.167) : chaque kind lit SA clé, sous l’option, réussite comme échec', () => {
     reglerLaPartie('magie-vdm-environnementale', true);
     expect(castTestDRMods(NU(), 'incantation', { spell: SORT('feu'), env: ATTENUATION }), 'Atténuation : −2 DR d’Incantation muet').toBe(-2);
     expect(castTestDRMods(NU(), 'dissipation', { env: ATTENUATION }), 'Atténuation : +2 DR de Dissipation muet').toBe(2);
     expect(castTestDRMods(NU(), 'focalisation', { spell: SORT('feu'), env: ATTENUATION }), 'la clé d’Incantation fuit vers la Focalisation').toBe(0);
-    expect(castTestDRMods(NU(), 'dissipation', { env: ATTENUATION, success: false }), 'modificateur de lieu appliqué à un Test RATÉ').toBe(0);
+    expect(castTestDRMods(NU(), 'dissipation', { env: ATTENUATION, success: false }), 'modificateur de lieu retiré d’un Contre-sort RATÉ').toBe(2);
+    expect(castTestDRMods(NU(), 'incantation', { spell: SORT('feu'), env: ATTENUATION, success: false }), 'modificateur de lieu retiré d’une Incantation RATÉE').toBe(-2);
     retablirLaPartie('magie-vdm-environnementale');
     expect(castTestDRMods(NU(), 'dissipation', { env: ATTENUATION }), 'option désactivée : le lieu modifie quand même le Test').toBe(0);
   });

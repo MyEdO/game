@@ -1082,6 +1082,8 @@ export interface RollParticipant extends PendingBase {
   difficulty?: Difficulty;
   /** Difficulté ALLÉGÉE (`FlowTest.easierIf`) : libellé de la Compétence/du Talent qui l'a permis. */
   easedBy?: string;
+  /** +DR ajouté au DR d'un jet RÉUSSI, Talent baké à la construction (`drDuJetDeCascade`). LDB 10 l.19 ; MDG 09 l.54 */
+  bonusSlOnSuccess?: number;
 }
 
 /** Le pending d'un flux multi (parallèle ou séquentiel) porte SES slots. Le câblage vit dans

@@ -18,7 +18,7 @@ import { sortirDeLHote, rollBatchParticipant, stepOpposedFreeze } from './cascad
 import { pushBand } from './rollSeam';
 import { battleRng, seedBattleRng } from './battleRng';
 import { sortDeTest, poserLesSorts } from './sortDeTest.testkit';
-import { castTestDRMods, castTestOf, castingValue, incantationArcane } from '../engine/magic';
+import { castTestDRMods, castTestDRModsSurReussite, castTestOf, castingValue, incantationArcane } from '../engine/magic';
 import { cibleDuTest, evaluateTest } from '../engine/tests';
 import { TESTE_DE_TEST } from './cascade.testkit';
 import { drFixe } from '../engine/tests.testkit';
@@ -363,7 +363,7 @@ describe('#6586 — Contre-sort en étapes : DR de Dissipation', () => {
     incantationFigee([lanceur('chamane', 'ennemi', 30, 10), lanceur('ilyanwe', 'heros', 60, 20, undefined, talents), lanceur('berta', 'heros', 20, 0)], 'chamane', 'berta', { roll: 50, target: 50, sl: 0 });
     contrer(['ilyanwe']);
     declarer('solo');
-    const bonus = castTestDRMods(combattant('ilyanwe'), 'dissipation', { success: true }, g().catalogue);
+    const bonus = castTestDRModsSurReussite(combattant('ilyanwe'), 'dissipation', {}, g().catalogue);
     expect(bonus, 'prémisse : le Talent lié donne un DR sur réussite').toBeGreaterThan(0);
     expect(castTestDRMods(combattant('ilyanwe'), 'dissipation', { success: false }, g().catalogue), 'prémisse : rien sur un échec').toBe(0);
     expect(courante().participants![0].bonusSlOnSuccess).toBe(bonus);
