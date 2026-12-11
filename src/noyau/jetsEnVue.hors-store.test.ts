@@ -67,7 +67,6 @@ interface Fixture { patch: Partial<Jeu> | (() => Partial<Jeu>); flux: readonly J
 
 /** Les modales du registre qui déclarent un flux de jet (`ModalDef.flux`) : leur état, le dé tombé. */
 const FENETRES_A_JET: Partial<Record<ModalKey, Fixture>> = {
-  empoignade: { patch: { pendingGrapple: { actorId: H.id, foeId: E.id, phase: 'options', canBreak: false, atk: tr(25, 40), def: tr(35, 50), result: 'reussite' } }, flux: ['empoignade'], oppose: true },
   approche: { patch: { pendingApproach: { combatantId: H.id, test: TEST, sourceId: E.id, intent: { kind: 'entity', id: E.id }, result: jet(55, 30) } }, flux: ['approche'] },
   course: { patch: { pendingRun: { combatantId: H.id, test: TEST, result: { success: true, roll: 22, dr: 2, target: 44 } } }, flux: ['course'] },
   chute: { patch: { pendingFall: { test: TEST, to: { x: 9, y: 10 }, metres: 3, initiateurId: H.id, participants: [{ id: H.id, attempt: true, result: { success: false, roll: 80, dr: -3, effectiveMetres: 3, target: 44 } }] } }, flux: ['chute'] },
@@ -235,7 +234,7 @@ describe('jetsEnVue — la classe des fenêtres à jet', () => {
   });
 
   it('un Test opposé dit la ligne gagnante et le DR net — égalité : aucune gagnante', () => {
-    const egalite = { ...BASE, pendingGrapple: { actorId: H.id, foeId: E.id, phase: 'options', canBreak: false, atk: tr(25, 40), def: tr(25, 40), result: 'egalite' } } as Jeu;
+    const egalite = { ...BASE, pendingCascade: cascade(etapeHote('desengagement')), pendingDisengage: { moverId: H.id, foeId: E.id, canSacrifice: false, phase: 'esquive', atk: tr(25, 40), def: tr(25, 40), result: 'egalite' } } as Jeu;
     expect(jetsEnVue(egalite)[0].oppose).toEqual({ gagnante: null, drNet: 0 });
     const attaque = jetsEnVue({ ...BASE, ...ETAPES_HOTES.attaque.patch } as Jeu)[0];
     expect(attaque.oppose).toEqual({ gagnante: 0, drNet: 2 });
@@ -263,10 +262,10 @@ describe('jetsEnVue — la classe des fenêtres à jet', () => {
   });
 
   it('le jet figé d’un Test opposé reste à lancer, sans gagnante ni DR net, tant que la réponse n’est pas jetée', () => {
-    const s = { ...BASE, pendingGrapple: { actorId: H.id, foeId: E.id, phase: 'jet', canBreak: false, atk: tr(20, 50), def: null, result: null } } as Jeu;
-    expect(jetsEnVue(s)).toMatchObject([{ flux: 'empoignade', sorte: 'oppose', oppose: null, lignes: [
-      { genre: 'test', qui: E.id, test: 'Force', cible: null, jet: null, etat: 'masque' },
-      { genre: 'test', qui: H.id, test: 'Force', cible: null, jet: null, etat: 'aJouer' },
+    const s = { ...BASE, pendingCascade: cascade(etapeHote('desengagement')), pendingDisengage: { moverId: H.id, foeId: E.id, canSacrifice: false, phase: 'esquive', atk: tr(20, 50), def: null, result: null } } as Jeu;
+    expect(jetsEnVue(s)).toMatchObject([{ flux: 'desengagement', sorte: 'oppose', oppose: null, lignes: [
+      { genre: 'test', qui: E.id, test: 'Corps à corps', cible: null, jet: null, etat: 'masque' },
+      { genre: 'test', qui: H.id, test: 'Esquive', cible: null, jet: null, etat: 'aJouer' },
     ] }]);
   });
 });

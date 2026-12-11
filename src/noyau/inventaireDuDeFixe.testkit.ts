@@ -192,7 +192,6 @@ export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
     read: partRead((s) => P<{ participants: { result: { roll: number } }[] }>(s, 'pendingShipBattery').participants[0].result),
   },
   desengagement: opposedFixture('pendingDisengage', { moverId: 'H', foeId: 'E' }),
-  empoignade: opposedFixture('pendingGrapple', { actorId: 'H', targetId: 'E' }),
 };
 
 /** Les flux qui portent `imposerLeResultat`. */

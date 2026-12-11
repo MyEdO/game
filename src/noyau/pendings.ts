@@ -1227,25 +1227,6 @@ export function fleeToucheDu(pd: PendingDisengage): boolean {
   return !!r?.hit && (r.woundsLost ?? 0) > 0;
 }
 
-/** Action d'Empoignade en attente (LDB 14 l.161) : Test opposé de FORCE `actor` vs `foe` pour son
- *  Action, OU « Briser » (gratuit) si Avantage supérieur. Le jet de Force du
- *  foe (`atk`) est figé, seul le jet de l'acteur (`def`) se (re)joue. `phase 'jet'` = Test opposé
- *  influençable (+ bouton « Briser » si `canBreak`) ; `phase 'options'` = le vainqueur choisit Dégâts /
- *  Empêtrer l'adversaire / Se libérer (LDB 14 l.161). */
-export interface PendingGrapple {
-  actorId: string; // celui qui agit (Empoigné, à son tour)
-  foeId: string; // l'autre Empoigné
-  phase: 'jet' | 'options';
-  canBreak: boolean; // Avantage STRICTEMENT supérieur → peut Briser l'Empoignade gratuitement
-  atk: TestResult | null; // jet de Force du foe, figé (jamais relancé)
-  def: TestResult | null; // jet de Force de l'acteur (influençable)
-  result: IssueOpposee | null; // 'reussite' = l'acteur l'emporte ; 'egalite' = statu quo
-  /** Relance par Chance du jet de l'acteur déjà effectuée (1 max/Test, LDB 12 l.40). */
-  rerolled?: boolean;
-  /** La gratuite (`attackKind`) qui paie le Test au lieu de l'Action (`gratuiteDeLaPrise`). LDB 85 l.405 */
-  membre?: string;
-}
-
 /** Incantation en attente : flux par modale (sélection → « Lancer » jet figé → Chance → appliquer),
  *  comme l'attaque. Tous les jets méritent leur modale. */
 export interface PendingCast {

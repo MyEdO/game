@@ -17,7 +17,7 @@ import type { FermetureDuJet } from './rollFlowFactory';
 import type { FlowKey } from './flowVerbs';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import type { IssueDEmpoignade, ReactionDeBouclier } from './pendings';
+import type { ReactionDeBouclier } from './pendings';
 import type {
   IdDAtoutOptionnel,
   IdDeCapDePoussee,
@@ -124,12 +124,6 @@ export interface ReglagesDuJet {
     fuir: true;
     /** Représentation (Acrobaties) au lieu de l'Esquive. CRB 035 l.49 */
     acrobaties: boolean;
-  };
-  empoignade: {
-    /** LDB 14 l.161 */
-    briser: true;
-    /** LDB 14 l.161-165 */
-    issue: IssueDEmpoignade;
   };
   chute: {
     /** LDB 15 l.82 ; `false` : la chute pleine, sans Test. */
@@ -269,10 +263,6 @@ export const REGLAGES_DU_JET = {
     sacrifier: { ...horsDuJet, effet: 'clot', offre: (s) => (s.pendingDisengage?.phase === 'choix' && s.pendingDisengage.canSacrifice ? null : 'nonOffert') },
     fuir: { ...horsDuJet, effet: 'clot', offre: (s) => (s.pendingDisengage?.phase === 'choix' && s.pendingDisengage.canFuir !== false ? null : 'nonOffert') },
     acrobaties: { ...avant, offre: (s) => (s.pendingDisengage?.phase === 'choix' && s.pendingDisengage.acrobaties ? null : 'nonOffert') },
-  },
-  empoignade: {
-    briser: { ...horsDuJet, effet: 'clot', offre: (s) => (s.pendingGrapple?.phase === 'jet' && !s.pendingGrapple.def && s.pendingGrapple.canBreak ? null : 'nonOffert') },
-    issue: { ...horsDuJet, effet: 'clot', offre: (s) => (s.pendingGrapple?.phase === 'options' && s.pendingGrapple.result === 'reussite' ? null : 'nonOffert') },
   },
   chute: {
     tenter: { ...horsDuJet, portee: 'rangee', effet: 'fige' },

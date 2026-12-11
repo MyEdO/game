@@ -261,7 +261,7 @@ describe('#2903 — Annuler un jet par intention : seul le siège du porteur ref
  */
 describe('#2961 — annulations et jets d’un flux mono : la possession suit le porteur du jet', () => {
   const ANNULATIONS_NUES = ['course', 'chansonDeMarin', 'approche', 'mainEnsanglantee', 'focalisation'].map((f) => `jetAnnuler@${f}`);
-  const AUTRES = ['jetAnnuler@empoignade', 'jetAnnuler@incantation', 'jetAnnuler@soins', 'jetAnnuler@chirurgie', 'jetLancer@attaque', 'jetLancer@incantation', 'jetLancer@desengagement', 'jetLancer@empoignade'];
+  const AUTRES = ['jetAnnuler@incantation', 'jetAnnuler@soins', 'jetAnnuler@chirurgie', 'jetLancer@attaque', 'jetLancer@incantation', 'jetLancer@desengagement'];
   /** Le verbe, le flux et le porteur du geste `verbe@flux`. */
   const geste = (cle: string) => {
     const [verbe, flux] = cle.split('@') as [string, keyof typeof FLOW_VERBS];

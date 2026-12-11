@@ -60,7 +60,6 @@ import type {
   PendingRenounce,
   PendingDefense,
   PendingDisengage,
-  PendingGrapple,
   PendingCast,
   PendingExtendedTest,
   PendingForceDoor,
@@ -779,8 +778,6 @@ export interface EtatDeJeu {
   /** « Je te renie ! » (LDB 17 l.67) : choix subir la mutation / la refuser (1 Résilience). */
   pendingRenounce: PendingRenounce | null;
   pendingDisengage: PendingDisengage | null;
-  /** Empoignade (LDB 14 l.161) : action à son tour — Test opposé de Force OU « Briser » (Avantage supérieur). */
-  pendingGrapple: PendingGrapple | null;
   /** Déplacement-puis-interaction : le décor visé ET la case où la marche PLANIFIÉE se termine
    *  (`ExploreMovePlan.dest` — abord d'une place, ou case adjacente d'un décor fouillable). L'interaction
    *  se consomme À CETTE CASE : une adjacence CROISÉE en chemin ne l'ouvre pas (le chemin vers l'abord

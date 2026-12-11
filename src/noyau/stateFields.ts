@@ -50,7 +50,6 @@ const STATE_FIELDS = {
   pendingRenounce: { init: null, resetOn: [] },
   pendingMountTarget: { init: null, resetOn: ['combatStart'] },
   pendingDisengage: { init: null, resetOn: ['scene', 'combatStart'] },
-  pendingGrapple: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingInteract: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingCast: { init: null, resetOn: ['combatStart'] },
   pendingExtendedTest: { init: null, resetOn: [] },

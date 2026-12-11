@@ -39,7 +39,6 @@ import type {
   PendingDisengage,
   FleeSlot,
   FleeBackstabSlot,
-  PendingGrapple,
   PendingExtendedTest,
   ExtendedTestRound,
   PendingForceDoor,
@@ -113,7 +112,6 @@ import {
 } from './combatFlow';
 import {
   bestDefenseMode,
-  refusDuPrixDeLEmpoignade,
 } from './combatManeuvers';
 import { bus, EVT } from './bus';
 import { campSpend, rendreLAttaqueAchetee } from './combat/advantagePool';
@@ -134,7 +132,6 @@ import {
   rollMeleeDefender,
   defaultParryWeapon,
   defenseTestOf,
-  rollGrappleForce,
   frozenDifficulty,
   hydrateAttackTR,
   type AttackResult,
@@ -678,7 +675,7 @@ const refusDeRenoncer = (s: Jeu, porteurId: string): string =>
 
 /** Fabrique PARTAGÉE des Tests opposés BINAIRES (issue success/tie/fail) où SEUL le jet de l'ACTEUR se
  *  (re)joue tandis que le foe reste FIGÉ — le jet de l'acteur est l'« attaquant » du Test opposé
- *  (`resolveOpposed`/`disengageOutcome`) : Désengagement (Esquive) et Empoignade (Force). Chance « +1 DR »
+ *  (`resolveOpposed`/`disengageOutcome`) : Désengagement (Esquive). Chance « +1 DR »
  *  re-oppose (lentille `bumpSL`) ; Résilience « Je ne faillirai pas ! » = l'emporter (issue 'reussite'). LDB 12 l.160 ; LDB 17 l.68 */
 function opposedBinaryFlow<P extends import('./rollFlowFactory').PendingBase & { result: IssueOpposee | null }>(cfg: {
   key: RollFlowSpec<P>['key'];
@@ -1637,29 +1634,6 @@ export const FLOWS = paresseux({
     ouvrirLeJet: (s, p) => (s.battle && p.phase === 'choix' && !p.refusEsquive ? { phase: 'esquive' } : null),
     // LDB 15 l.49, l.63
     refusDAnnuler: (s, p) => (p.phase !== 'choix' ? refusDeRenoncer(s, p.moverId) : null),
-  }),
-
-  /**
-   * Empoignade — Test opposé de FORCE (LDB 14 l.161) : le jet de Force du foe
-   * (`p.atk`) reste FIGÉ ; seul le jet de Force de l'acteur (`p.def`) se (re)joue (Chance/+1 DR/Pacte/
-   * Résilience). Issue BINAIRE (success/tie/fail) → la Résilience fait simplement l'emporter (Dégâts/Empêtré).
-   */
-  empoignade: () => opposedBinaryFlow<PendingGrapple>({
-    key: 'pendingGrapple',
-    rolled: (p) => !!p.result,
-    actorId: (p) => p.actorId,
-    rollActor: (s, actor) => rollGrappleForce(actor, battleRng(), catalogueDu(s)), // Force de l'acteur (LDB 14 l.161)
-    teste: () => ({ characteristic: 'force' }), // LDB 14 l.161
-    actorTR: (p) => p.def, putActorTR: (tr) => ({ def: tr }),
-    foeTR: (p) => p.atk,
-    // LDB 14 l.161
-    refusDAnnuler: (s, p) => (p.result ? refusDeRenoncer(s, p.actorId) : null),
-    // Ouverte pour « Briser » seul, la fenêtre ne lance le Test que son prix payable. LDB 14 l.161 ; LDB 85 l.405
-    ouvrirLeJet: (s, p) => {
-      const actor = s.battle && inBattleId(s.battle, p.actorId);
-      const foe = s.battle && inBattleId(s.battle, p.foeId);
-      return s.battle && actor && foe && !refusDuPrixDeLEmpoignade(s.battle, actor, foe, p.membre, catalogueDu(s)) ? {} : null;
-    },
   }),
 
   /**

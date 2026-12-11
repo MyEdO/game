@@ -24,7 +24,7 @@ import {
   type EtatDeLaBarre,
 } from './actionRegistry';
 import type { BattleActionMode } from '../data/schemas/defs/actions';
-import type { IssueDEmpoignade, PendingGrapple, SuiteDeCoup, PendingAttack, EnchainementDuCoup } from './pendings';
+import type { SuiteDeCoup, PendingAttack, EnchainementDuCoup } from './pendings';
 import { fleeBackstab, fleeTouche, fleeToucheDu, issueDOppose } from './pendings';
 import { SceneEntity, porteMasquee, structureIsDown } from './monde/scene';
 import * as travelFlow from './travelFlow';
@@ -53,7 +53,6 @@ import {
   startAuContact,
   perdreToutLElan,
   startGrapple,
-  resolveGrappleWin,
   applyAttackResult,
   jouerLesTirsDeBordee,
   modificateursDeVisibiliteDuTir,
@@ -120,8 +119,6 @@ import {
 } from './combatFlow';
 import {
   auContactEligible,
-  gratuiteDeLaPrise,
-  payerLaGratuiteDeLaPrise,
   refusDEmpoignade,
   resolveManeuver,
   avantageDebite,
@@ -180,7 +177,7 @@ import type { MovementBlockReason } from './combatFlow';
 import { t } from '../i18n';
 import { backstabWeapon, coupAuJet, coupAApplique, type AttackResult } from '../engine/combat';
 import { disengageFrom, isEngaged, setContact, setEngaged } from '../engine/engagement';
-import { clearGrapple, setGrapple } from '../engine/grapple';
+import { setGrapple } from '../engine/grapple';
 import { groupAdvantage, mirrorPools } from '../engine/advantagePool';
 import { avantageDiffere, campGain, cederLeMomentum, spendableAdvantage, startAdvantagePools } from './combat/advantagePool';
 import { alliesSansBouclier, payerLaReaction, prixDeLaReaction, reactionsDuBouclier } from './combat/porteBouclier';
@@ -206,7 +203,7 @@ import {
 } from '../engine/magic';
 import { domainSeaFocusCritMiscastMajeure } from '../engine/domainAttributes';
 import { type OvercastAxis, overcastSourceOf, extraTargetCapacity, overcastDurationParts } from '../engine/overcast';
-import { resolveOpposed, ligneSansJet, cibleMesuree, ISSUE_AVANT_LE_JET } from '../engine/tests';
+import { ligneSansJet, cibleMesuree, ISSUE_AVANT_LE_JET } from '../engine/tests';
 import { dispellableSpellsOn } from '../engine/dispel';
 import { type Applique, type FaitApplique, entreeDeFait, faitsDe } from '../engine/faits';
 import { effectiveChar, bonus } from '../engine/characteristics';
@@ -644,25 +641,6 @@ function tracerLaFuite(get: Get, set: Set, mover: Combatant, foe: Combatant, jet
       reussi: jet.success,
     }] : []),
   ], 'information', { actorId: mover.id });
-}
-
-/** Applique le CHOIX du vainqueur d'un Test opposé d'Empoignade gagné (LDB 14 l.161) : l'issue en DONNÉE
- *  (`resolveGrappleWin`), puis ferme le pending ; le prix du Test est payé à sa validation (`payerLEmpoignade`).
- *  `dr` = DR net du Test (→ `ctx.sl`). */
-function applyGrapple(get: Get, set: Set, actor: Combatant, foe: Combatant, mode: IssueDEmpoignade, dr: number, forceRoll: number): void {
-  const line = resolveGrappleWin(actor, foe, mode, dr, forceRoll, get().forgerUnId, get().catalogue);
-  set({ pendingGrapple: null, battle: { ...get().battle!, action: null, log: [...get().battle!.log, ev('attaque', line, actor.id, foe.id)] } });
-  bus.emit(EVT.SCENE_DIRTY);
-  checkBattleOver(get, set); // les Dégâts ont pu mettre l'adversaire hors de combat
-}
-
-/** Paie le Test opposé d'Empoignade de `actor` : la gratuite de Tentacule qui le résout (`pd.membre`), sinon l'Action.
- *  LDB 14 l.161 ; LDB 85 l.405 */
-function payerLEmpoignade(get: Get, set: Set, actor: Combatant, foe: Combatant, pd: PendingGrapple): BattleState {
-  if (!pd.membre) return markActed(get, set);
-  const a = gratuiteDeLaPrise(get().battle!, actor, foe, get().catalogue);
-  if (a) payerLaGratuiteDeLaPrise(get, actor, a);
-  return get().battle!;
 }
 
 /** Ce qu'un clic-sol REFUSÉ dit au joueur, par raison du résolveur (`resolveMovement`). Les raisons
@@ -1111,15 +1089,13 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!foe || !auContactEligible(active, foe)) return void refuserGesteDuSiege(get, set, t('offre.sansCandidatDuContexte'));
       startAuContact(get, set, active, foe);
     },
-    // ── Empoignade (LDB 14 l.161) : action à son tour entre deux Empoignés. Test opposé de FORCE OU
-    //    « Briser » (Avantage supérieur, gratuit) ; le VAINQUEUR choisit Dégâts / Empêtrer / Se libérer. ──
+    // LDB 14 l.161 ; LDB 85 l.405
     ouvrirLEmpoignade: (targetId: string, membre?: string) => {
       const barre = barreDuGeste(get());
       if (barre.forme !== 'ouverte') return void refuserGesteDuSiege(get, set, barre.raison);
       const { active, battle } = barre;
       const foe = inBattleId(battle, targetId);
       if (!foe) return void refuserGesteDuSiege(get, set, t('offre.sansCandidatDuContexte'));
-      // « Briser » ne coûte rien ; le Test opposé, son prix, que le jet redemande (`refusDuPrixDeLEmpoignade`). LDB 14 l.161
       const refus = refusDEmpoignade(battle, active, foe, membre, get().catalogue);
       if (refus) return void refuserGesteDuSiege(get, set, refus);
       startGrapple(get, set, active, foe, membre);
@@ -2478,7 +2454,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
 }
 
 /** Les réglages des jets du combat (`CorpsDesReglages`) : `jetRegler` les joue, dans leur phase (`REGLAGES_DU_JET`). */
-export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'attaque' | 'defense' | 'incantation' | 'cascade' | 'desengagement' | 'empoignade' | 'soins' | 'manoeuvreDuNavire' | 'chansonDeMarin'> {
+export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'attaque' | 'defense' | 'incantation' | 'cascade' | 'desengagement' | 'soins' | 'manoeuvreDuNavire' | 'chansonDeMarin'> {
   /** Un champ de `pendingAttack` posé tel quel. */
   const attaque = <K extends 'location' | 'harpoonRopeCut' | 'withhold' | 'feinte' | 'grapple'>(champ: K) => (v: PendingAttack[K]) => {
     const pa = get().pendingAttack;
@@ -2840,33 +2816,6 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         get().jetValider('fuite');
       },
     },
-    empoignade: {
-      // « Briser l'Empoignade » (l.161) : gratuit (via le Mouvement), réservé à un Avantage SUPÉRIEUR, AVANT
-      // tout jet. Libère les deux + retire l'*Empêtré* lié de l'acteur. NE consomme PAS l'Action.
-      briser: () => {
-        const { battle, pendingGrapple: pd } = get();
-        if (!battle || !pd) return;
-        const actor = inBattleId(battle, pd.actorId);
-        const foe = inBattleId(battle, pd.foeId);
-        if (!actor || !foe) return set({ pendingGrapple: null });
-        clearGrapple(actor, foe);
-        const sortie: Applique = [];
-        removeCondition(actor, COND.empetre, stacks(actor, COND.empetre, get().catalogue), sortie, get().catalogue); // l'acteur se libère de l'*Empêtré* de l'Empoignade
-        const log = [...battle.log, ev('esquive', ligneDeTexte(t('cs.grappleBreak', { name: nomDe(actor), foe: nomDe(foe) })), actor.id, foe.id), ...evLines(sortie, 'etat', actor.id)];
-        set({ pendingGrapple: null, battle: { ...battle, log } }); // gratuit : pas d'`acted`
-        bus.emit(EVT.SCENE_DIRTY);
-      },
-      // Le vainqueur tranche : Dégâts (BF+DR, PA ignorés) / Empêtrer l'adversaire / Se libérer (LDB 14 l.161).
-      issue: (mode) => {
-        const { battle, pendingGrapple: pd } = get();
-        if (!battle || !pd) return;
-        const actor = inBattleId(battle, pd.actorId);
-        const foe = inBattleId(battle, pd.foeId);
-        if (!actor || !foe || !pd.def || !pd.atk) return set({ pendingGrapple: null });
-        const dr = Math.max(0, resolveOpposed(pd.def, pd.atk).netSL); // DR net du Test gagné
-        applyGrapple(get, set, actor, foe, mode, dr, pd.def.roll);
-      },
-    },
     manoeuvreDuNavire: {
       virage: (steps) => {
         const p = get().pendingShipManeuver;
@@ -3021,23 +2970,6 @@ export function cloturesDuCombat(get: Get, set: Set) {
         }
         completeFlee(get, set, mover.id, foe.id, broken);
       });
-    },
-    // Cycle Chance/+1 DR/Pacte/Résilience (spec `grapple`) : foe (atk) figé, seul le jet de l'acteur se (re)joue.
-    // « Appliquer » : le Test opposé est payé (`payerLEmpoignade`). Succès → l'acteur choisit (phase 'options') ; échec →
-    // l'Avantage du foe (LDB 14 l.208) ; égalité → statu quo.
-    empoignade: () => {
-      const { battle, pendingGrapple: pd } = get();
-      if (!battle || !pd) return;
-      const actor = inBattleId(battle, pd.actorId);
-      const foe = inBattleId(battle, pd.foeId);
-      if (!actor || !foe) return set({ pendingGrapple: null });
-      if (pd.result === 'reussite') return set({ pendingGrapple: { ...pd, phase: 'options' }, battle: { ...payerLEmpoignade(get, set, actor, foe, pd), action: null } }); // l'acteur tranche ; prix payé
-      if (pd.result === 'echec') campGain(get, foe, 1, 'empoignadeGagnee'); // LDB 14 l.208
-      const key = pd.result === 'echec' ? 'cs.grappleLose' : 'cs.grappleTie';
-      const b = payerLEmpoignade(get, set, actor, foe, pd); // scellé AVANT la copie du journal (le déclencheur y pousse ses lignes)
-      const log = [...b.log, ev('attaque', ligneDeTexte(t(key, { name: nomDe(actor), foe: nomDe(foe) })), actor.id, foe.id)];
-      set({ pendingGrapple: null, battle: { ...b, action: null, log } });
-      bus.emit(EVT.SCENE_DIRTY);
     },
     course: () => {
       const { battle, scene, pendingRun: pr } = get();

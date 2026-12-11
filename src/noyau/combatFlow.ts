@@ -112,6 +112,7 @@ import {
   rollMeleeAttacker,
   rollDisengageAttack,
   rollGrappleForce,
+  GRAPPLE_TEST_CTX,
   assertAttackWeapon,
   hitLocationByShape,
   locationLabel,
@@ -186,7 +187,7 @@ import {
   clearContact,
   armePlusLongue,
 } from '../engine/engagement';
-import { areGrappling, dominePartenaireDEmpoignade, grappleEnvMod } from '../engine/grapple';
+import { areGrappling, clearGrapple, grappleEnvMod, voieDEmpoignade } from '../engine/grapple';
 import { elanDe, perdreLElan, poserLElan, type RegleDElan } from '../engine/elan';
 import { groupAdvantage } from '../engine/advantagePool';
 import {
@@ -593,7 +594,7 @@ import {
   type Catalogue,
   type EntreeDuDataset,
 } from '../data/schemas/catalogue/catalogue';
-import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { combatStakeRef, derivedStake, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import {
   documentDesCritiquesDeStructure,
   porteLesIncidentsDeSalve,
@@ -840,6 +841,8 @@ import {
   freeAttackTargetOk,
   gratuitesRestantes,
   gratuiteDeLaPrise,
+  payerLaGratuiteDeLaPrise,
+  refusDuPrixDeLEmpoignade,
   OFFRE_D_EMPOIGNADE_PAR_TENTACULE,
   MELEE_MANEUVER_KINDS,
   rollManeuverAttacker,
@@ -2234,14 +2237,46 @@ export function startAuContact(get: Get, set: SetFn, mover: Combatant, foe: Comb
 /** Ancrage de regle des effets d'Empoignade (LDB 14 l.159-161) — entree `empoignade` de `regles.json`. */
 const GRAPPLE_SOURCE = { kind: 'regle', id: 'empoignade' } as const;
 
-/** Ouvre l'action d'Empoignade d'un combattant à son tour (LDB 14 l.161). Test opposé de FORCE `actor`
- *  vs `foe` ; le jet du foe est tiré et FIGÉ d'avance (pattern Désengagement/Au Contact). `canBreak` =
- *  l'acteur a un Avantage STRICTEMENT supérieur → il peut BRISER l'Empoignade gratuitement, ou tenter le
- *  Test opposé pour son Action (Dégâts / Empêtré). Le VAINQUEUR du Test choisit. */
+/** L'étape du Test opposé de Force d'Empoignade de `actor` contre `foe` : le jet de `foe` figé à la construction
+ *  (`rollGrappleForce`), que `actor` doit remporter ; `membre`, la gratuite de Tentacule qui le paie. LDB 14 l.161 ;
+ *  LDB 12 l.160 ; LDB 16 l.64 ; LDB 85 l.405 */
+function etapeDEmpoignade(get: Get, actor: Combatant, foe: Combatant, membre: string | undefined): BuiltCascadeStep | undefined {
+  const cat = get().catalogue;
+  const aT = rollGrappleForce(foe, battleRng(), cat);
+  return monoStep({
+    id: idDansLaSequence(get, 'empoignade'), kind: 'empoignade', label: tr('fenetre.empoignade'), actor,
+    ligne: { test: { characteristic: 'force' }, valeur: effectiveChar(actor, 'force', cat), valeurEtrangere: true, surLaCible: baseTestModLines(actor, 'force', GRAPPLE_TEST_CTX, cat) },
+    difficulty: 'intermediaire', stake: derivedStake(GRAPPLE_SOURCE, cat),
+    meta: { source: GRAPPLE_SOURCE, opposed: { aT, attackerId: foe.id, attackerName: nomDe(foe), test: { characteristic: 'force' }, difficulty: 'intermediaire', defenderMustWin: true }, ...(membre ? { membre } : {}) },
+    annulable: {},
+  }, cat);
+}
+
+/** Le choix d'ouverture de `actor` qui peut briser l'Empoignade avec `foe` (`voie`) : le Test, refusé faute de son prix
+ *  (`refusDuPrixDeLEmpoignade`), ou briser ; par défaut la voie, briser quand le Test est refusé. LDB 14 l.161 ; LDB 85 l.405 */
+function ouvertureDEmpoignade(get: Get, actor: Combatant, foe: Combatant, membre: string | undefined, voie: 'briser' | 'tester'): BuiltCascadeStep | undefined {
+  const refus = refusDuPrixDeLEmpoignade(get().battle!, actor, foe, membre, get().catalogue);
+  return choiceStep({
+    id: idDansLaSequence(get, 'ouvertureDEmpoignade'), kind: 'ouvertureDEmpoignade', label: tr('fenetre.empoignade'), actorId: actor.id,
+    options: (['tester', 'briser'] as const).map((key) => ({ key, label: tr(`valeur.${key}`), ...(key === 'tester' && refus ? { refus } : {}) })),
+    defaultChoice: refus ? 'briser' : voie,
+    stakeRule: { category: 'regles', id: GRAPPLE_SOURCE.id }, meta: { source: GRAPPLE_SOURCE, adversaire: foe.id, ...(membre ? { membre } : {}) },
+    annulable: {},
+  });
+}
+
+/** Ouvre le tour d'Empoigné de `actor` face à `foe` : le choix d'ouverture quand briser lui est ouvert (`voieDEmpoignade`,
+ *  qui garde sa distance s'il porte une arme à distance ou connaît un sort offensif, hors de la prise d'un Tentacule),
+ *  sinon l'étape du Test. LDB 14 l.161 ; LDB 85 l.405 ; CRB 036 l.225 */
 export function startGrapple(get: Get, set: SetFn, actor: Combatant, foe: Combatant, membre?: string): void {
-  const atk = rollGrappleForce(foe, battleRng(), get().catalogue); // Force du foe, figée (jamais relancée)
-  const canBreak = dominePartenaireDEmpoignade(actor, foe);
-  set({ pendingGrapple: { actorId: actor.id, foeId: foe.id, phase: 'jet', canBreak, atk, def: null, result: null, ...(membre ? { membre } : {}) } });
+  const cat = get().catalogue;
+  const tireur = actor.weapons.some((w) => w.type === 'distance') || sortsDisponibles(actor, cat).some((id) => {
+    const sort = resolveSpell(id, cat);
+    return !!sort && spellIsOffensive(sort, cat);
+  });
+  const voie = voieDEmpoignade(actor, foe, !membre && tireur, cat);
+  const step = voie ? ouvertureDEmpoignade(get, actor, foe, membre, voie) : etapeDEmpoignade(get, actor, foe, membre);
+  if (step) ouvrirLEtape(get, set, step, tr('fenetre.empoignade'));
 }
 
 /** Une victoire d'Empoignade (LDB 14 l.161) : applique `win[mode]` (DONNÉE) — `liberer` se libère SOI-MÊME,
@@ -9333,23 +9368,12 @@ function jouerLOffre(get: Get, offre: AttackOption | undefined, cible: Combatant
   get().cliquerLaCase({ ...cible.pos! }, cible.id, { confirm: true, ...(intentionId ? { intentionId } : {}) });
 }
 
-/** L'Empoignade de l'IA au geste du joueur (#5245) : l'offre `offreId` s'arme et l'adversaire se clique (`jouerLOffre`),
- *  puis la fenêtre `empoignade` se joue jusqu'au bout : « Briser », ou le Test opposé de Force et l'issue Dégâts, la
- *  politique de l'IA. Une fenêtre dont le Test reste refusé se referme. LDB 14 l.161 ; LDB 85 l.405 */
-function empoignerParLeGeste(get: Get, acteur: Combatant, foe: Combatant, offreId: string, briser = false): void {
+/** L'Empoignade de l'IA au geste du joueur (#5245) : l'offre `offreId` s'arme et l'adversaire se clique (`jouerLOffre`) ;
+ *  la cascade tranche le choix d'ouverture et l'issue. LDB 14 l.161 ; LDB 85 l.405 */
+function empoignerParLeGeste(get: Get, acteur: Combatant, foe: Combatant, offreId: string): void {
   const offre = availableAttacks(get().scene, acteur, get().battle!, get().catalogue).find((o) => o.id === offreId);
   if (!offre) return;
-  jouerSousLePiloteIA(get, acteur, (a) => {
-    jouerLOffre(get, offre, foe);
-    if (get().pendingGrapple?.actorId !== acteur.id) return;
-    if (briser) a.jetRegler('empoignade', 'briser', true);
-    else {
-      a.jetLancer('empoignade');
-      a.jetValider('empoignade');
-      if (get().pendingGrapple?.phase === 'options') a.jetRegler('empoignade', 'issue', 'degats');
-    }
-    if (get().pendingGrapple?.actorId === acteur.id && !get().pendingGrapple!.result) a.jetAnnuler('empoignade');
-  });
+  jouerSousLePiloteIA(get, acteur, () => jouerLOffre(get, offre, foe));
 }
 
 /** La suite du tour après une frappe de l'IA : rien tant qu'une fenêtre la tient ou que sa frappe pilotée attend son
@@ -10460,7 +10484,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
       // « Briser » au geste du joueur, sans l'Action ; libéré, il re-décide. LDB 14 l.161
       const foe = inBattleId(get().battle!, action.targetId);
       if (!foe) break;
-      empoignerParLeGeste(get, enemy, foe, 'grapple', true);
+      empoignerParLeGeste(get, enemy, foe, 'grapple');
       const [moi, lui] = [inBattleId(get().battle!, enemy.id), inBattleId(get().battle!, foe.id)]; // le geste a pu réécrire les porteurs
       if (!moi || !lui || areGrappling(moi, lui)) break;
     } else if (action.kind === 'poussee') {
@@ -10661,7 +10685,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
 export const GENRES_D_ETAPE = [
   'mouvementDeFuite', 'sauvegarde', 'casseDArme', 'deviation', 'tableDIncantationImparfaite', 'maladieDeFinDeCombat',
   'corruptionDeFinDeCombat', 'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
-  'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, 'liberation', 'distraire', 'battement', 'protection', 'manoeuvre', 'auContact', 'issueDAuContact', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
+  'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, 'liberation', 'distraire', 'battement', 'protection', 'manoeuvre', 'auContact', 'issueDAuContact', 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
 ] as const;
 /** Les genres d'étape à pli que ce module déclare (table `plis`). */
 export const PLIS = ['deviation'] as const satisfies readonly (typeof GENRES_D_ETAPE)[number][];
@@ -10773,6 +10797,63 @@ export const TABLES = {
       const mover = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'vainqueur d’Au contact');
       const foe = garanti(inBattleId(battle, String(step.meta?.adversaire)), step.id, 'adversaire d’Au contact');
       return { applique: [applyAuContact(get, set, mover, foe, step.chosen === 'contact' ? 'contact' : 'normal')] };
+    },
+    // Le choix d'ouverture : le Test inséré, ou briser, sans l'Action. LDB 14 l.161
+    ouvertureDEmpoignade: (get, set, step) => {
+      const battle = garanti(get().battle, step.id, 'combat d’Empoignade');
+      const actor = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'Empoigné qui agit');
+      const foe = garanti(inBattleId(battle, String(step.meta?.adversaire)), step.id, 'partenaire d’Empoignade');
+      if (step.chosen === 'tester') {
+        const test = etapeDEmpoignade(get, actor, foe, step.meta?.membre as string | undefined);
+        return test ? { insert: [test] } : {};
+      }
+      clearGrapple(actor, foe);
+      const sortie: Applique = [];
+      removeCondition(actor, COND.empetre, stacks(actor, COND.empetre, get().catalogue), sortie, get().catalogue);
+      set(touchActors(get()));
+      bus.emit(EVT.SCENE_DIRTY);
+      return { applique: [ligneDeTexte(tr('cs.grappleBreak', { name: nomDe(actor), foe: nomDe(foe) })), ...sortie] };
+    },
+    // Le prix du Test (la gratuite `membre`, sinon `payerLesActions`), puis l'issue : la réussite insère le choix du
+    // vainqueur, l'échec donne +1 Avantage à l'adversaire et fait perdre les siens à l'acteur, l'égalité ne change rien.
+    // LDB 14 l.161, l.208, l.219 ; LDB 12 l.160 ; LDB 85 l.405 ; AA 11 l.42-44
+    empoignade: (get, set, step) => {
+      if (!estJete(step.result)) return {};
+      const cat = get().catalogue;
+      const battle = garanti(get().battle, step.id, 'combat d’Empoignade');
+      const actor = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'Empoigné qui agit');
+      const foe = garanti(inBattleId(battle, step.meta?.opposed?.attackerId ?? ''), step.id, 'partenaire d’Empoignade');
+      const membre = step.meta?.membre as string | undefined;
+      const gratuite = membre ? gratuiteDeLaPrise(battle, actor, foe, cat) : undefined;
+      if (gratuite) payerLaGratuiteDeLaPrise(get, actor, gratuite);
+      const applique: Applique = membre ? [] : payerLesActions(get, set, step, actor.id, [], step.meta?.source);
+      if (membre) set({ battle: { ...get().battle!, action: null } });
+      if (step.result.statuQuo || !step.result.success) {
+        const perdu = !step.result.statuQuo;
+        if (perdu) campGain(get, foe, 1, 'empoignadeGagnee');
+        const pertes = perdu && !groupAdvantage(cat) ? perdreToutLElan(actor, 'opposeDeMeleePerdu', cat) : [];
+        return { applique: [...applique, ...pertes.map((e) => e.entree), ligneDeTexte(tr(perdu ? 'cs.grappleLose' : 'cs.grappleTie', { name: nomDe(actor), foe: nomDe(foe) }))] };
+      }
+      const choix = choiceStep({
+        id: idDansLaSequence(get, 'issueDEmpoignade'), kind: 'issueDEmpoignade', label: tr('fenetre.empoignade'), actorId: actor.id,
+        options: (['degats', 'empetrer', 'liberer'] as const).map((key) => ({ key, label: tr(`valeur.${key}`) })),
+        defaultChoice: 'degats',
+        stakeRule: { category: 'regles', id: GRAPPLE_SOURCE.id },
+        meta: { source: GRAPPLE_SOURCE, adversaire: foe.id, dr: garanti(oppositionDeLEtape(step, step.result), step.id, 'opposition d’Empoignade').netSL, jetDeForce: step.result.roll },
+      });
+      return { applique, ...(choix ? { insert: [choix] } : {}) };
+    },
+    // L'issue choisie par le vainqueur (`resolveGrappleWin`). LDB 14 l.161
+    issueDEmpoignade: (get, set, step) => {
+      const battle = garanti(get().battle, step.id, 'combat d’Empoignade');
+      const actor = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'vainqueur d’Empoignade');
+      const foe = garanti(inBattleId(battle, String(step.meta?.adversaire)), step.id, 'partenaire d’Empoignade');
+      const mode = garanti((['degats', 'empetrer', 'liberer'] as const).find((m) => m === step.chosen), step.id, 'issue d’Empoignade');
+      const ligne = resolveGrappleWin(actor, foe, mode, Number(step.meta?.dr), Number(step.meta?.jetDeForce), get().forgerUnId, get().catalogue);
+      set(touchActors(get()));
+      bus.emit(EVT.SCENE_DIRTY);
+      checkBattleOver(get, set);
+      return { applique: [ligne] };
     },
     [DECLARATION_DE_CONTRE_SORT_KIND]: (get, set, step) => {
       appliquerLaDeclarationDeContreSort(get, set, step);

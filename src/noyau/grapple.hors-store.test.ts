@@ -1,20 +1,22 @@
-import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { ouvrirLeBanc, catalogueDuJeu5e, type Banc } from './banc.testkit';
 import { applyAttackResult } from './combatFlow';
 import { availableAttacks } from './combatManeuvers';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { areGrappling, setGrapple } from '../engine/grapple';
-import { addCondition, hasCondition, stacks, COND } from '../engine/conditions';
+import { elanDe } from '../engine/elan';
+import { elanFixe } from '../engine/elan.testkit';
+import { emptyScene } from './monde/scene';
+import { imposerLesD100 } from './battleRng.testkit';
+import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
+import { hasCondition, COND } from '../engine/conditions';
 import { unarmedWeapon } from '../engine/items';
 import type { AttackResult } from '../engine/combat';
-import type { Combatant } from '../engine/types';
-import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { t } from '../i18n';
+import type { Combatant, Weapon } from '../engine/types';
+import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
-import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -104,140 +106,126 @@ describe('Empoignade — store + funnel (LDB 14 l.159/161/169)', () => {
     const opts = availableAttacks(banc.getState().scene, live(H.id), banc.getState().battle!);
     expect(opts.some((o) => o.id === 'grapple' && o.targeting === 'grapple')).toBe(true);
   });
+});
 
-  it('Avantage supérieur → « Briser » dispo, libère l’Empoignade et retire l’Empêtré de l’acteur', () => {
-    const { H, enemies } = setup();
-    const E = enemies[0];
-    enemies.slice(1).forEach((e) => (e.dead = true));
-    activate(H, E);
-    const h = live(H.id), e = live(E.id);
-    setGrapple(h, e);
-    addCondition(h, COND.empetre, 1); // (met l'Avantage à 0)
-    poserLElan(h, 2); poserLElan(e, 0); // Avantage strictement supérieur
-    banc.getState().ouvrirLEmpoignade(E.id);
-    const pd = banc.getState().pendingGrapple!;
-    expect(pd.canBreak).toBe(true);
-    banc.getState().jetRegler('empoignade', 'briser', true);
-    expect(banc.getState().pendingGrapple).toBeNull();
-    expect(areGrappling(live(H.id), live(E.id))).toBe(false);
-    expect(hasCondition(live(H.id), COND.empetre)).toBe(false);
-    expect(banc.getState().battle!.acted).toBe(false); // Briser est GRATUIT
+/**
+ * Le tour d'un Empoigné, étapes de la cascade. LDB 14 l.161, l.208, l.219 ; LDB 12 l.160 ; LDB 16 l.64 ; CRB 036 l.225
+ */
+describe('le tour d’un Empoigné, en étapes de la cascade', () => {
+  const CARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 30, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 30 };
+  const ARC: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 7 }, range: 30, qualities: [] };
+  const NU = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
+
+  function combattant(p: Partial<Combatant> & { id: string }): Combatant {
+    return blessuresSurLeProfil({
+      label: p.id, kind: 'heros', characteristics: CARS, wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], movement: 4,
+      weapons: [], armour: NU, skills: [], talents: [], fortune: 0, resilience: 0, ...p,
+    }) as Combatant;
+  }
+
+  /** Le héros `h` Empoigné avec l'ennemi `e`, à son tour, son Action libre. */
+  function lutte(h: Partial<Combatant> = {}, e: Partial<Combatant> = {}, acted = false): void {
+    const H = combattant({ id: 'h', pos: { x: 2, y: 2 }, ...h });
+    const E = combattant({ id: 'e', kind: 'ennemi', pos: { x: 3, y: 2 }, ...e });
+    setGrapple(H, E);
+    const order = ['h', 'e'];
+    banc.setState({
+      mode: 'battle', party: [H], scene: emptyScene('lutte'), pendingCascade: null,
+      battle: { combatants: [H, E], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, acted, log: [], over: null } as never,
+    });
+  }
+
+  const g = () => banc.getState();
+  const etape = (kind: string) => g().pendingCascade?.participants.find((x) => x.kind === kind);
+  const vif = (id: string) => g().battle!.combatants.find((c) => c.id === id)!;
+  /** Ouvre le tour de `h` contre `e`, le jet figé de `e` à `adverse`, puis joue le Test de `h` à `meneur`. */
+  function jeter(adverse: number, meneur: number): void {
+    imposerLesD100(adverse);
+    g().ouvrirLEmpoignade('e');
+    avanceEtapeCascade(g, (x) => (x.kind === 'empoignade' ? meneur : undefined));
+  }
+
+  it('l’étape : Test de Force du héros, Avantage compris, opposé au jet figé de Force de l’adversaire, annulable avant le dé', () => {
+    lutte({ advantage: elanFixe(1) }, { advantage: elanFixe(2) });
+    imposerLesD100(37);
+    g().ouvrirLEmpoignade('e');
+    expect(etape('empoignade')).toMatchObject({
+      actorId: 'h', result: null, target: 50, annulable: {},
+      meta: { opposed: { attackerId: 'e', aT: { roll: 37, target: 60 }, defenderMustWin: true } },
+    });
+    expect(etape('ouvertureDEmpoignade')).toBeUndefined();
   });
 
-  it('Avantage NON supérieur → « Briser » est fermé : refusé en le disant, l’Empoignade tient', () => {
-    const { H, enemies } = setup();
-    const E = enemies[0];
-    enemies.slice(1).forEach((e) => (e.dead = true));
-    activate(H, E);
-    const h = live(H.id), e = live(E.id);
-    setGrapple(h, e);
-    poserLElan(h, 0); poserLElan(e, 2);
-    banc.getState().ouvrirLEmpoignade(E.id);
-    const pd = banc.getState().pendingGrapple!;
-    expect(pd.canBreak).toBeFalsy();
-    banc.getState().jetRegler('empoignade', 'briser', true);
-    expect(banc.getState().pendingGrapple).toBe(pd);
-    expect(areGrappling(live(H.id), live(E.id))).toBe(true);
-    expect(banc.getState().refus?.texte).toBe(t('jet.ferme.nonOffert'));
+  it('l’Avantage supérieur ouvre le choix, le Test par défaut ; briser libère les deux et l’Empêtré du héros, sans l’Action', () => {
+    lutte({ advantage: elanFixe(2), conditions: [{ id: COND.empetre, value: 1, sourceId: 'e' }] });
+    g().ouvrirLEmpoignade('e');
+    const choix = etape('ouvertureDEmpoignade')!;
+    expect([choix.options?.map((o) => o.key), choix.defaultChoice, choix.options?.[0].refus]).toEqual([['tester', 'briser'], 'tester', undefined]);
+    draineCascade(g, 5, undefined, () => 'briser');
+    expect([areGrappling(vif('h'), vif('e')), hasCondition(vif('h'), COND.empetre), g().battle!.acted, g().pendingCascade]).toEqual([false, false, false, null]);
   });
 
-  it('Test de Force gagné, option Dégâts → BF + DR en IGNORANT les PA (cible blindée subit autant que nue)', () => {
-    const { H, enemies } = setup();
-    const E = enemies[0];
-    enemies.slice(1).forEach((e) => (e.dead = true));
-    activate(H, E);
-    const h = live(H.id), e = live(E.id);
-    h.characteristics = { ...h.characteristics, force: 40 } as never; // BF 4
-    e.characteristics = { ...e.characteristics, endurance: 30 } as never;  // BE 3
-    e.armour = { tete: 5, corps: 5, brasG: 5, brasD: 5, jambeG: 5, jambeD: 5 } as never; // PA ignorés
-    e.wounds = blessuresDeBase(20, 20, e);
-    setGrapple(h, e);
-    banc.getState().ouvrirLEmpoignade(E.id);
-    const pd = banc.getState().pendingGrapple!;
-    // Force l'issue : l'acteur l'emporte avec DR net 2 (def.sl 2 vs atk.sl 0).
-    banc.setState({ pendingGrapple: { ...pd,
-      def: { roll: 30, target: 40, success: verdictFixe(true), sl: drFixe(2), isDouble: false },
-      atk: { roll: 50, target: 40, success: verdictFixe(true), sl: drFixe(0), isDouble: false },
-      result: 'reussite' } });
-    banc.getState().jetValider('empoignade');
-    expect(banc.getState().pendingGrapple?.phase).toBe('options');
-    const before = live(E.id).wounds.current;
-    banc.getState().jetRegler('empoignade', 'issue', 'degats');
-    // BF(4) + DR(2) = 6, − BE(3) = 3, PA ignorés (armure 5 sans effet).
-    expect(before - live(E.id).wounds.current).toBe(3);
-    expect(banc.getState().battle!.acted).toBe(true);
+  it('l’Avantage supérieur et une arme à distance : briser par défaut', () => {
+    lutte({ advantage: elanFixe(2), weapons: [ARC] });
+    g().ouvrirLEmpoignade('e');
+    expect(etape('ouvertureDEmpoignade')?.defaultChoice).toBe('briser');
   });
 
-  it('option Empêtrer → l’adversaire gagne l’État Empêtré', () => {
-    const { H, enemies } = setup();
-    const E = enemies[0];
-    enemies.slice(1).forEach((e) => (e.dead = true));
-    activate(H, E);
-    const h = live(H.id), e = live(E.id);
-    setGrapple(h, e);
-    banc.getState().ouvrirLEmpoignade(E.id);
-    const pd = banc.getState().pendingGrapple!;
-    banc.setState({ pendingGrapple: { ...pd, def: pd.atk, result: 'reussite', phase: 'jet' } });
-    banc.getState().jetValider('empoignade');
-    banc.getState().jetRegler('empoignade', 'issue', 'empetrer');
-    expect(hasCondition(live(E.id), COND.empetre)).toBe(true);
+  it('l’Avantage supérieur, l’Action prise : le Test est refusé en le disant, briser par défaut', () => {
+    lutte({ advantage: elanFixe(2) }, {}, true);
+    g().ouvrirLEmpoignade('e');
+    const choix = etape('ouvertureDEmpoignade')!;
+    expect([!!choix.options?.find((o) => o.key === 'tester')?.refus, choix.defaultChoice]).toEqual([true, 'briser']);
   });
 
-  it('option Se libérer → retire son propre Empêtré (1 + DR pions)', () => {
-    const { H, enemies } = setup();
-    const E = enemies[0];
-    enemies.slice(1).forEach((e) => (e.dead = true));
-    activate(H, E);
-    const h = live(H.id), e = live(E.id);
-    setGrapple(h, e);
-    addCondition(h, COND.empetre, 3); // 3 pions sur l'acteur
-    banc.getState().ouvrirLEmpoignade(E.id);
-    const pd = banc.getState().pendingGrapple!;
-    // DR net 1 (def.sl 1 vs atk.sl 0) → retire 1 + 1 = 2 pions.
-    banc.setState({ pendingGrapple: { ...pd,
-      def: { roll: 30, target: 40, success: verdictFixe(true), sl: drFixe(1), isDouble: false },
-      atk: { roll: 50, target: 40, success: verdictFixe(true), sl: drFixe(0), isDouble: false },
-      result: 'reussite', phase: 'jet' } });
-    banc.getState().jetValider('empoignade');
-    banc.getState().jetRegler('empoignade', 'issue', 'liberer');
-    expect(stacks(live(H.id), COND.empetre)).toBe(1); // 3 − (1 + DR 1) = 1
+  it('sous le cœur 5e, l’Avantage supérieur n’ouvre aucun choix : le Test s’ouvre seul', () => {
+    banc.recomposer(catalogueDuJeu5e());
+    lutte({ advantage: elanFixe(1) });
+    g().ouvrirLEmpoignade('e');
+    expect([etape('ouvertureDEmpoignade'), etape('empoignade')?.actorId]).toEqual([undefined, 'h']);
   });
 
-  /** LDB 14 l.161 : le Test opposé de Force EST l'Action — avant le jet on y renonce, après il se joue. */
-  it('renoncer avant le jet ferme la fenêtre sans rien consommer ; après le jet, le refus est dit et rien ne bouge', () => {
-    const { H, enemies } = setup();
-    const E = enemies[0];
-    enemies.slice(1).forEach((e) => (e.dead = true));
-    activate(H, E);
-    setGrapple(live(H.id), live(E.id));
-    banc.getState().ouvrirLEmpoignade(E.id);
-    banc.getState().jetAnnuler('empoignade');
-    expect(banc.getState().pendingGrapple).toBeNull();
-    expect(banc.getState().battle!.acted).toBe(false);
-
-    banc.getState().ouvrirLEmpoignade(E.id);
-    banc.getState().jetLancer('empoignade');
-    const lance = banc.getState().pendingGrapple;
-    expect(lance?.result).toBeTruthy();
-    banc.getState().jetAnnuler('empoignade');
-    expect(banc.getState().pendingGrapple).toBe(lance);
-    expect(banc.getState().refus?.texte).toBe(`Renoncement refusé : ${H.label} a déjà engagé son action, elle se joue jusqu’au bout.`);
+  it('le héros l’emporte : l’étape de son choix suit, Dégâts par défaut ; l’Action est prise', () => {
+    lutte();
+    jeter(90, 10);
+    const choix = etape('issueDEmpoignade')!;
+    expect([choix.actorId, choix.options?.map((o) => o.key), choix.defaultChoice, g().battle!.acted]).toEqual(['h', ['degats', 'empetrer', 'liberer'], 'degats', true]);
   });
 
-  it('Test de Force PERDU → l’adversaire gagne +1 Avantage', () => {
-    const { H, enemies } = setup();
-    const E = enemies[0];
-    enemies.slice(1).forEach((e) => (e.dead = true));
-    activate(H, E);
-    const h = live(H.id), e = live(E.id);
-    setGrapple(h, e);
-    poserLElan(e, 1);
-    banc.getState().ouvrirLEmpoignade(E.id);
-    const pd = banc.getState().pendingGrapple!;
-    banc.setState({ pendingGrapple: { ...pd, def: pd.atk, result: 'echec' } });
-    banc.getState().jetValider('empoignade');
-    expect(live(E.id).advantage).toBe(2); // +1 Avantage (l.161)
-    expect(banc.getState().pendingGrapple).toBeNull();
-    expect(banc.getState().battle!.acted).toBe(true);
+  it('Dégâts : BF + DR, les PA ignorés', () => {
+    lutte({}, { armour: { tete: 5, brasG: 5, brasD: 5, corps: 5, jambeG: 5, jambeD: 5 } });
+    const avant = vif('e').wounds.current;
+    jeter(50, 30);
+    draineCascade(g, 5, undefined, () => 'degats');
+    expect(avant - vif('e').wounds.current).toBe(3);
+  });
+
+  it('Empêtrer : l’adversaire gagne l’État Empêtré', () => {
+    lutte();
+    jeter(90, 10);
+    draineCascade(g, 5, undefined, () => 'empetrer');
+    expect(hasCondition(vif('e'), COND.empetre)).toBe(true);
+  });
+
+  it('Se libérer : un Empêtré de plus par DR', () => {
+    lutte();
+    imposerLesD100(40);
+    g().ouvrirLEmpoignade('e');
+    vif('h').conditions = [{ id: COND.empetre, value: 3, sourceId: 'e' }];
+    avanceEtapeCascade(g, (x) => (x.kind === 'empoignade' ? 30 : undefined));
+    draineCascade(g, 5, undefined, () => 'liberer');
+    expect(vif('h').conditions.find((c) => c.id === COND.empetre)?.value).toBe(1);
+  });
+
+  it('le héros perd : l’adversaire gagne +1 Avantage, le héros perd les siens, l’Action est prise, sans choix', () => {
+    lutte({ advantage: elanFixe(2) }, { advantage: elanFixe(3) });
+    jeter(10, 90);
+    expect([elanDe(vif('e')), elanDe(vif('h')), g().battle!.acted, g().pendingCascade]).toEqual([4, 0, true, null]);
+  });
+
+  it('égalité parfaite (même DR, même Force) : statu quo, l’Action est prise', () => {
+    lutte();
+    jeter(30, 30);
+    expect([areGrappling(vif('h'), vif('e')), elanDe(vif('e')), g().battle!.acted, g().pendingCascade]).toEqual([true, 0, true, null]);
   });
 });

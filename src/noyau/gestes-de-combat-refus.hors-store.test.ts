@@ -56,7 +56,7 @@ const vif = (id: string) => g().battle!.combatants.find((c) => c.id === id)!;
 
 /** Ce que chaque geste change quand il joue : refusé, rien de tout cela ne bouge. */
 const empreinte = () => ({
-  pendings: [g().pendingGrapple, g().pendingRun, g().pendingFocus, g().pendingCascade].map((p) => p ?? null),
+  pendings: [g().pendingRun, g().pendingFocus, g().pendingCascade].map((p) => p ?? null),
   action: g().battle!.action, armee: g().battle!.endTurnArmed ?? null, set: vif('a').activeLoadoutId, swap: g().battle!.loadoutSwapped,
 });
 
@@ -186,7 +186,7 @@ describe('admis, chaque geste joue encore', () => {
   it('ouvrirLEmpoignade ouvre le Test opposé', () => {
     enBataille();
     g().ouvrirLEmpoignade('e');
-    expect([refus() ?? null, !!g().pendingGrapple]).toEqual([null, true]);
+    expect([refus() ?? null, etapeDuGenre(g, 'empoignade')?.meta?.opposed?.attackerId]).toEqual([null, 'e']);
   });
 
   it('ouvrirLaCourse ouvre le Test de Course', () => {

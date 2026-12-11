@@ -70,7 +70,7 @@ import { isFlankOrRear } from './combatGeometry';
 import { facingToward, type Dir8 } from '../../geometry/dir8';
 import { groupMatch, groupesDe } from '../../engine/groups';
 import { isBestial, isTerritorial, isMindless, isStupid, degatsDeLEtatIgnores } from '../../engine/traits/dispatch';
-import { areGrappling, dominePartenaireDEmpoignade, membreDeLaPrise } from '../../engine/grapple';
+import { areGrappling, membreDeLaPrise, voieDEmpoignade } from '../../engine/grapple';
 import { ciblesAPulsion, isFrenzied, sourceCombattant, vise } from '../../engine/psychology';
 import { castInfoIsPrayer, prayerForActionBy, priereFeraitPecher, type FormeDeZdE } from '../../engine/magic';
 import { casesCouvrent, casesDeLaZdE } from './zones';
@@ -957,7 +957,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   {
     const foe = heroes.find((h) => areGrappling(enemy, h) && membreDeLaPrise(enemy, h) !== 'tentacules');
     if (foe) {
-      const resolution: 'briser' | 'test' = dominePartenaireDEmpoignade(enemy, foe) && isShooterOrCaster ? 'briser' : 'test';
+      const resolution: 'briser' | 'test' = voieDEmpoignade(enemy, foe, isShooterOrCaster, input.catalogue) === 'briser' ? 'briser' : 'test';
       return forced({ kind: 'empoignade', targetId: foe.id, resolution });
     }
   }

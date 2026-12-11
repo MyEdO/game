@@ -864,11 +864,7 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     ];
     return vue('fuite', lignes);
   },
-  empoignade: (s, cat) => {
-    const pd = s.pendingGrapple;
-    if (!pd) return null;
-    return opposeBinaire('empoignade', { qui: pd.foeId, test: 'force', r: pd.atk }, { qui: pd.actorId, test: 'force', r: pd.def }, pd.result, jetFigeRevele(s, JET_FIGE.empoignade(pd)), cat);
-  },
+
   course: (s, cat) => {
     const pr = s.pendingRun;
     return pr && vue('course', [ligne(pr.combatantId, libelleDuTestNomme(pr.test, cat), pr.result && { ...pr.result, sl: pr.result.dr }, cibleDuLecteur(s, pr.combatantId, (c) => ligneDuTestNomme(c, pr.test, cat)), { reference: referenceDuSujet(pr.test) }, cat)]);
