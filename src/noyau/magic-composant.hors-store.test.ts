@@ -25,6 +25,7 @@ import { toBrass, toMoney } from '../engine/money';
 import { prendUnComposant } from '../engine/magic';
 import type { CastResult } from '../engine/magic';
 import type { Combatant } from '../engine/types';
+import type { EntreeDuJournal } from '../engine/journal';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import { texteDe } from '../engine/journal.testkit';
@@ -61,9 +62,12 @@ describe('composant d’incantation au point d’incantation (LDB 46 l.111)', ()
     const hero = mageInBattle();
     hero.items = [...(hero.items ?? []), lie(SPELL)];
     banc.setState({ pendingCascade: null });
-    const used = useSpellComponent(hero, SPELL, []);
+    const consumes: EntreeDuJournal[] = [];
+    const used = useSpellComponent(hero, SPELL, consumes, banc.getState().catalogue);
     expect(used).toBe(true);
     expect(composants(hero)).toEqual([]);
+    expect(consumes.map((e) => (e.sorte === 'fait' && e.fait.genre === 'possession' ? [e.fait.cible, e.fait.valeur, e.source] : e.sorte)), 'le composant consumé se dit sous le Sort')
+      .toEqual([[hero.id, -1, { entite: { kind: 'sort', id: SPELL } }]]);
     const out = applyMiscast(banc.getState, banc.setState, hero, 'majeure', { componentDowngrade: used });
     expect(out.some((e) => /Majeure → Mineure/.test(texteDe(e)))).toBe(true);
     expect(banc.getState().pendingCascade!.participants[0].table!.tableId).toBe('miscast-mineure');
@@ -75,7 +79,7 @@ describe('composant d’incantation au point d’incantation (LDB 46 l.111)', ()
     const hero = mageInBattle();
     hero.items = [...(hero.items ?? []), lie(SPELL)];
     banc.setState({ pendingCascade: null });
-    const used = useSpellComponent(hero, SPELL, []);
+    const used = useSpellComponent(hero, SPELL, [], banc.getState().catalogue);
     const out = applyMiscast(banc.getState, banc.setState, hero, 'mineure', { componentDowngrade: used });
     expect(out.some((e) => /aucun effet/.test(texteDe(e)))).toBe(true);
     expect(banc.getState().pendingCascade).toBeNull();
@@ -93,7 +97,7 @@ describe('composant d’incantation au point d’incantation (LDB 46 l.111)', ()
     const hero = mageInBattle();
     hero.items = [...(hero.items ?? []), lie('un-autre-sort')];
     banc.setState({ pendingCascade: null });
-    const used = useSpellComponent(hero, SPELL, []);
+    const used = useSpellComponent(hero, SPELL, [], banc.getState().catalogue);
     expect(used).toBe(false);
     expect(composants(hero).map((it) => it.sortLie)).toEqual(['un-autre-sort']);
     const out = applyMiscast(banc.getState, banc.setState, hero, 'mineure', { componentDowngrade: used });
@@ -103,14 +107,14 @@ describe('composant d’incantation au point d’incantation (LDB 46 l.111)', ()
   it('un composant à lier n’est jamais consumé', () => {
     const hero = mage();
     hero.items = [...(hero.items ?? []), objetDeTest('composant-d-incantation', { uid: 'libre' })];
-    expect(useSpellComponent(hero, SPELL, [])).toBe(false);
+    expect(useSpellComponent(hero, SPELL, [], banc.getState().catalogue)).toBe(false);
     expect(composants(hero).map((it) => it.uid)).toEqual(['libre']);
   });
 
   it('tout lanceur : une créature du bestiaire consume son composant lié', () => {
     const orc = creatureToCombatant(findCreatureById('orc')!, 'e1', { x: 0, y: 0 });
     orc.items = [...(orc.items ?? []), lie(SPELL)];
-    expect(useSpellComponent(orc, SPELL, [])).toBe(true);
+    expect(useSpellComponent(orc, SPELL, [], banc.getState().catalogue)).toBe(true);
     expect(composants(orc)).toEqual([]);
   });
 

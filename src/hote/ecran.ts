@@ -131,7 +131,7 @@ import {
   type Projection,
 } from './projection';
 import { type FenetreADessiner } from './gestes';
-import { LIBELLE_DE_RESERVE, libelleDeLObjetRecu, libelleDuStupefiant, redigerLEntree, redigerSansRattache, texteDeDuree, tonDeLEntree } from './journal';
+import { LIBELLE_DE_RESERVE, libelleDeLObjetPossede, libelleDuStupefiant, redigerLEntree, redigerSansRattache, texteDeDuree, tonDeLEntree } from './journal';
 import { redigerLeDocument } from './document';
 import { recitDeLaFenetre } from './recit';
 import { zonesDeLaCreation, type ZonesDeLaCreation } from './creation';
@@ -1189,7 +1189,7 @@ function puceDuFait(etat: Jeu, cle: string, f: FaitApplique, i: number): Puce {
       return rangee.t === 'ref' ? puce(`${cle}/effet/${f.op.op}/${i}`, rangee.show, rangee.badge ?? null, arme, ton) : puce(`${cle}/effet/${f.op.op}/${i}`, rangee.text, null, arme, ton);
     }
     case 'prix': return puce(`${cle}/prix/${i}`, t(`ecran.prix.${f.sens}`), t('ecran.prix.pourcent', { variation: avecSigne(f.valeur) }), null, ton);
-    case 'acquisition': return puce(`${cle}/acquisition/${i}`, libelleDeLObjetRecu(f.objet), avecSigne(f.valeur), null, ton);
+    case 'possession': return puce(`${cle}/possession/${i}`, libelleDeLObjetPossede(f.objet), avecSigne(f.valeur), null, ton);
     case 'objet': return puce(`${cle}/objet/${i}`, surUnePieceDArmure(f) ? t('ecran.objet.armure', { lieu: locationLabel(f.objet.armure, f.forme) }) : f.objet.nom, t(`ecran.objet.${f.issue}`), null, ton);
   }
 }

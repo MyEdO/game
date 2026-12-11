@@ -239,7 +239,7 @@ export interface FaitDePrix extends FaitSurUneCible {
 }
 
 /** Ce qu'un fait a fait d'un objet : `usee` (un point perdu), `brisee` (inutilisable), `lachee` (tombée des mains),
- *  `perdue` (hors du jeu), `intacte` (Incassable), `sauvee` (Sauvegarde Solide tenue sur son dé), `imperdable` (sauvée
+ *  `perdue` (pièce montée passée par-dessus bord), `intacte` (Incassable), `sauvee` (Sauvegarde Solide tenue sur son dé), `imperdable` (sauvée
  *  sans dé). */
 export type IssueDObjet = 'usee' | 'brisee' | 'lachee' | 'perdue' | 'intacte' | 'sauvee' | 'imperdable';
 
@@ -263,13 +263,15 @@ export type FaitDObjet = FaitSurUneCible & {
 /** Le fait d'objet `f` porte-t-il sur une pièce d'armure ? */
 export const surUnePieceDArmure = (f: FaitDObjet): f is Extract<FaitDObjet, { objet: { armure: HitLocation } }> => 'armure' in f.objet;
 
-/** Un objet reçu. */
-export interface FaitDAcquisition extends FaitSurUneCible {
-  genre: 'acquisition';
-  /** L'objet reçu par son id (catalogue ou campagne) et son nom tel que le résolveur du don le connaît à sa naissance,
-   *  comme le `nom` de l'entrée ; ou le profil personnalisé. */
-  objet: { trapping: string; nom: string } | { custom: string };
-  /** Le nombre d'objets reçus. */
+/** Un bien d'un propriétaire, tel que le fait le nomme à sa naissance : un objet du catalogue ou de la campagne, un objet
+ *  personnalisé, ou une Possession du registre (bête, serviteur, véhicule, navire). LDB 58 l.11, l.23, l.27 */
+export type ObjetPossede = { trapping: string; nom: PlayerText } | { custom: PlayerText } | { possession: Designe };
+
+/** Un bien entré dans les biens de la cible (+) ou sorti (−). LDB 58 l.9 ; LDB 59 l.54 */
+export interface FaitDePossession extends FaitSurUneCible {
+  genre: 'possession';
+  objet: ObjetPossede;
+  /** Le nombre d'unités entrées (+) ou sorties (−) ; jamais 0. */
   valeur: number;
 }
 
@@ -370,13 +372,13 @@ export type FaitDePlanDInvention = FaitSurUneCible & { genre: 'planDInvention'; 
 
 /** Un fait que le journal dit par une phrase (`redigerLEntree`). */
 export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding
-  | FaitDeTrainDeVie | FaitDeGages | FaitDeLogement | FaitDeMort | FaitDeMortSuspendue | FaitDeRetrait | FaitDeReserve | FaitDePeche | FaitDAcquisition | FaitDePx | FaitDEffet | FaitDePlanDInvention | FaitDePsychologie
+  | FaitDeTrainDeVie | FaitDeGages | FaitDeLogement | FaitDeMort | FaitDeMortSuspendue | FaitDeRetrait | FaitDeReserve | FaitDePeche | FaitDePossession | FaitDePx | FaitDEffet | FaitDePlanDInvention | FaitDePsychologie
   | FaitDeSequelle | FaitDePrivation | FaitDeMaladie | FaitDeMutation | FaitDeMonture | FaitDeDureeDeMaladie | FaitDAideMedicale | FaitDIvresse | FaitDObjet;
 
 export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix;
 
 /** Un bien entré : un objet reçu ou de l'argent gagné. */
-export const estUnGain = (f: FaitApplique): boolean => f.genre === 'acquisition' || (f.genre === 'argent' && f.valeur > 0);
+export const estUnGain = (f: FaitApplique): boolean => (f.genre === 'possession' || f.genre === 'argent') && f.valeur > 0;
 
 /** Le fait d'objet `issue` sur la pièce d'armure à la Localisation `objet.armure` de `cible`, ou sur son objet tenu
  *  `objet` ; une pièce d'armure ne se lâche pas. */
@@ -392,13 +394,13 @@ export function faitDObjet(cible: Pick<Combatant, 'id' | 'kind' | 'bodyShape'>, 
 export const faitDePrix = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number, sens: SensDuPrix, prix?: FaitDePrix['prix']): FaitDePrix =>
   ({ genre: 'prix', cible: cible.id, camp: campOf(cible), valeur, sens, ...(prix ? { prix } : {}) });
 
-/** Le fait d'acquisition de `valeur` objets `objet` par `cible`. */
-export const faitDAcquisition = (cible: Pick<Combatant, 'id' | 'kind'>, objet: FaitDAcquisition['objet'], valeur: number): FaitDAcquisition =>
-  ({ genre: 'acquisition', cible: cible.id, camp: campOf(cible), objet, valeur });
+/** Le fait de possession de `valeur` unités (signée) du bien `objet` sur `cible`. */
+export const faitDePossession = (cible: Pick<Combatant, 'id' | 'kind'>, objet: ObjetPossede, valeur: number): FaitDePossession =>
+  ({ genre: 'possession', cible: cible.id, camp: campOf(cible), objet, valeur });
 
-/** L'objet reçu qu'est l'instance `it` : son trapping, ou son profil personnalisé. */
-export const objetRecu = (it: Pick<ItemInstance, 'trappingId' | 'label'>): FaitDAcquisition['objet'] =>
-  (it.trappingId ? { trapping: it.trappingId, nom: it.label } : { custom: it.label });
+/** Le bien qu'est l'instance `it` : son trapping, ou son profil personnalisé, par son libellé à la naissance du fait. */
+export const objetPossede = (it: Pick<ItemInstance, 'trappingId' | 'label'>): ObjetPossede =>
+  (it.trappingId ? { trapping: it.trappingId, nom: dataLabel(it.label) } : { custom: dataLabel(it.label) });
 
 /** Le fait d'argent de `valeur` sous de cuivre (signée) sur `cible`. */
 export const faitDArgent = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number): FaitDArgent =>

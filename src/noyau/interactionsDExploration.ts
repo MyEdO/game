@@ -3,6 +3,7 @@
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { ligneDeTexte } from '../engine/journal';
+import { dataLabel } from '../data/schemas/dataLabel';
 import {
   actionsAuthorees,
   actionsDe,
@@ -224,7 +225,7 @@ export function conclureLaPrise(get: Get, set: Set, prise: PriseDOffre, pct: num
   const { offre, flow } = offreAuNegoce(prise.offre, prise.flow, pct);
   const refus = prise.debits
     ? (payWithAllocation(get, set, { debits: Object.fromEntries(Object.entries(prise.debits).map(([id, n]) => [id, fromBrass(n)])), motif: 'service' }) ? null : t('entreprise.apportsRefuses'))
-    : offre.prix ? payerLePrix(get, set, prixHorsChoix(get(), offre.prix, preneur?.heroId)) : null;
+    : offre.prix ? payerLePrix(get, set, prixHorsChoix(get(), offre.prix, preneur?.heroId), { libelle: dataLabel(nom ?? libelle) }) : null;
   if (refus) return void refuserGeste(get, set, refus);
   get().ecrireAuJournal(ligneDeTexte(t('store.actionJouee', { what: nom ?? t('store.searchPlaceFallback'), action: libelle })));
   const minutes = minutesDeLOffre(get(), offre, compagnie);

@@ -6,7 +6,7 @@
  */
 import { avecSigne } from '../lib/avecSigne';
 import { t } from '../i18n';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
 import { garanti } from '../lib/garanti';
 import { meneurDuMonde } from './monde/combatants';
 import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
@@ -22,7 +22,10 @@ import {
   type OpDuNavire,
   type OpsCtx,
 } from '../engine/ops';
-import { nomDeSource } from '../engine/faits';
+import { nomDeSource, sourceDuLot } from '../engine/faits';
+import { retirerLesUnites, unitesDeLObjet } from '../engine/items';
+import { ecrireLesPorteurs } from './monde/carrier';
+import { membreParId } from './compagnies';
 import { reecrireLesOps, tiragesDuFlow, type EffectOp } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 import { caracDuCombattant, type Referent } from '../engine/formule';
@@ -207,7 +210,7 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpDuNavire
       return [ligneDeTexte(t('eff.cargaison', { enc, cargo: cargo.label }))];
     }
     case 'provisions':
-      if (o.gateesPct !== undefined) return gaterLesProvisions(get, set, o.gateesPct);
+      if (o.gateesPct !== undefined) return gaterLesProvisions(get, set, o.gateesPct, sourceDuLot(ctx), cat);
       if (o.rations !== undefined) return ajouterDesRations(get, set, joursTires(o.rations), o.vivre.id);
       if (o.eauTonneaux !== undefined) return ajouterDeLEau(get, set, joursTires(o.eauTonneaux));
       return ajouterDesVivres(get, set, joursTires(o.jours), o.vivre.id);
@@ -340,17 +343,19 @@ export function opsDeRetourDEquipage(avant: RegistresDuRetour | null, apres: Reg
 }
 
 /** Gâte `pct` % des provisions à bord : chaque vivre de la cale (`vessel.provisions`, du lot le plus vieux au plus
- *  jeune) et les rations de chaque héros, arrondi à l'entier inférieur par vivre et par héros. MDG 15 l.169-170 */
-function gaterLesProvisions(get: Get, set: Set, pct: number): EntreeDuJournal[] {
-  let jetees = 0;
-  const party = get().party.map((h) => {
-    let n = Math.floor((h.items ?? []).filter(isRation).length * pct / 100);
-    if (!n) return h;
-    jetees += n;
-    return { ...h, items: h.items!.filter((it) => !(isRation(it) && n-- > 0)) };
-  });
-  set({ party });
-  const lignes = [ligneDeTexte(t('sv.rationsSpoiled', { n: jetees }))];
+ *  jeune) et les rations de chaque héros (`retirerLesUnites`, leur fait dit sous `source`), arrondi à l'entier inférieur
+ *  par vivre et par héros. MDG 15 l.169-170 */
+function gaterLesProvisions(get: Get, set: Set, pct: number, source: SourceDuFait | undefined, cat: Catalogue): EntreeDuJournal[] {
+  const lignes: EntreeDuJournal[] = [];
+  const restes = Object.fromEntries(get().party.flatMap((h) => {
+    const rations = (h.items ?? []).filter(isRation);
+    const gatees = rations.slice(0, Math.floor(rations.length * pct / 100));
+    if (!gatees.length) return [];
+    const porteur = structuredClone(membreParId(get(), h.id) ?? h);
+    retirerLesUnites(porteur, Object.fromEntries(gatees.map((i) => [i.uid, unitesDeLObjet(i)])), lignes, source, cat);
+    return [[h.id, () => structuredClone(porteur.items ?? [])]];
+  }));
+  set(ecrireLesPorteurs(get(), restes, cat));
   const vessel = garanti(get().vessel, 'provisions', 'navire de campagne de la coque visée');
   if (vessel.provisions == null) return lignes;
   let provisions = vessel.provisions;
