@@ -308,7 +308,7 @@ Pour ajouter une étape de Test, un choix ou une conséquence :
    par \`jetValider('cascade')\`. Si l'étape héberge déjà un flux dédié, sa clôture passe par
    \`sortirDeLHote\` pour libérer le pending et jouer la suite.
 
-Un flux dédié neuf est refusé (\`.claude/rules/contrat-hote.md:11\`) ; modifier un flux \`pending…\` existant le
+Un flux dédié neuf est refusé (\`.claude/rules/contrat-hote.md\`, fiche \`user-doctrine-un-hote-jamais-duplique\`) ; modifier un flux \`pending…\` existant le
 migre sur la cascade (#6639).
 
 ## 3. Fabriques et lentilles PARTAGÉES — à réutiliser avant d'écrire une branche
