@@ -441,7 +441,7 @@ describe('DISPEL_MODE — le clic-token élit le PORTEUR, il n’attaque jamais'
     porteur(e1, 1);
     cliquerSurLeCombattant(banc.getState, 'e1');
     expect(banc.getState().dispelCarrierId, 'aucun paramètre à demander').toBeNull();
-    expect(etapeDuGenre(banc.getState, 'dissipation')?.meta).toMatchObject({ sort: 'sort-1', lanceurDuSort: 'e2', ni: 3 });
+    expect(etapeDuGenre(banc.getState, 'dissipation')).toMatchObject({ extendedDrTarget: 3, meta: { sort: 'sort-1', lanceurDuSort: 'e2' } });
   });
 
   it('cible SANS Sort dissipable : rien au survol, et le clic d’une SURFACE dit son refus', () => {

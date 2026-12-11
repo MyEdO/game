@@ -38,6 +38,6 @@ describe('Test de rechargement : Recharge de l’arme fusionnée avec la munitio
     const uids = mortier();
     banc.getState().approvisionnerLArme(uids[munition], uids.arme);
     banc.getState().rechargerLArme(uids.arme);
-    expect(etapeDuGenre(banc.getState, 'recharge')?.meta).toMatchObject({ arme: uids.arme, indice: attendu });
+    expect(etapeDuGenre(banc.getState, 'recharge')).toMatchObject({ extendedDrTarget: attendu, meta: { arme: uids.arme } });
   });
 });
