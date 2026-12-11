@@ -555,6 +555,22 @@
     }
   },
   {
+    "id": "parade",
+    "type": "qualities",
+    "label": "Parade",
+    "polarite": "atout",
+    "subType": "arme",
+    "desc": "*Parry* weapons are light, defensive implements designed for dual wielding. *Parry* weapons used to defend against attacks ignore the normal –2 SL off hand penalty (see page 166). When dual wielding, if your first attack hits, the second attack is Unopposed if made with a *Parry* weapon, as your agile weapon slips past your opponent's compromised defences.",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 304,
+      "note": "CRB 086 l.246"
+    },
+    "capabilities": {
+      "parade": true
+    }
+  },
+  {
     "id": "pistolet",
     "type": "qualities",
     "label": "Pistolet",

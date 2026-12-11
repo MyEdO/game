@@ -22,6 +22,8 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   pushback: z.boolean().optional(),
   /** Piège-lame : piéger ou briser une lame sur un Critique défensif. */
   piegeALame: z.boolean().optional(),
+  /** CRB 086 l.246 */
+  parade: z.boolean().optional(),
   /** Taille : endommage l'armure ou le bouclier frappé. */
   damagesArmour: z.boolean().optional(),
   /** Poudre noire / Explosion : Incident de Tir et terreur (Nerveux). */
@@ -71,6 +73,7 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   fumbleDigits: { label: 'Chiffres de maladresse' },
   pushback: { label: 'Repousse' },
   piegeALame: { label: 'Piège-lame' },
+  parade: { label: 'Parade', hint: 'Arme de parade du combat à deux armes' },
   damagesArmour: { label: 'Dommages à l’armure' },
   firearm: { label: 'Arme à feu' },
   canFireWhileEngaged: { label: 'Tir au contact' },
