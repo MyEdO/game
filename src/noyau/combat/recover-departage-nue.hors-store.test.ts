@@ -2,6 +2,7 @@ import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { seedBattleRng } from '../battleRng';
+import { imposerLesD100 } from '../battleRng.testkit';
 import { REPLIS_DEUX_CIBLES, evaluateTest, resolveOpposed, cibleDuTest, estJete } from '../../engine/tests';
 import type { OpposedFreeze } from '../pendings';
 import type { Combatant } from '../../engine/types';
@@ -87,12 +88,11 @@ describe('LDB 12 l.160 — la récupération opposée départage sur les valeurs
   });
 
   it('à DR ÉGAL, la nue la plus haute l’emporte — l’acteur (60) bat l’entrave (50) que ses cibles perdraient', () => {
-    // Germe 23 : l'acteur tire 07 (DR 3 contre 30), l'entrave 10 (DR 3 contre 40) — un DR égal, départage joué.
-    seedBattleRng(23);
+    imposerLesD100(10, 7);
     const st = empetreCharge();
     banc.getState().jetLancer('cascade', st.id);
     const r = etape().result;
-    expect(estJete(r) && r.sl, 'le germe ne donne plus un DR égal : le cas de départage n’est pas atteint').toBe(entrave().aT.sl);
+    expect(estJete(r) && r.sl, 'les dés ne donnent plus un DR égal : le cas de départage n’est pas atteint').toBe(entrave().aT.sl);
     expect(estJete(r) && r.success, 'nue 60 > 50 : l’acteur se libère').toBe(true);
   });
 

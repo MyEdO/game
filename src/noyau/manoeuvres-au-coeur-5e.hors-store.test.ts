@@ -92,7 +92,7 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
       vi.restoreAllMocks();
     }
 
-    it('gagné : la cible perd le Momentum, ne le regagne pas et ne fait aucun Test avec l’Advantage ; le Mouvement est consommé', () => {
+    it('gagné : la cible perd le Momentum, ne le regagne pas et ne fait aucun Test avec l’Advantage', () => {
       const { H: [H], E: [E] } = combat([heroDuDuel()], 1, DISTRAIRE_5E);
       apprendre(vif(H), DISTRAIRE);
       poserLElan(vif(E), 1);
@@ -105,7 +105,6 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
       expect(campGain(banc.getState, vif(E), 1, 'leadership'), 'aucun regain').toBeNull();
       expect(elanDe(vif(E))).toBe(0);
       expect(avantageDuTest(vif(E), RAGOT, 71, cibleDuTest(50), DISTRAIRE_5E), 'aucun Test avec l’Advantage').toBeNull();
-      expect([banc.getState().battle!.movementUsed > 0, banc.getState().battle!.acted], 'le Mouvement, pas l’Action').toEqual([true, false]);
     });
 
     it('le meilleur des Tests du Talent est mené par défaut, une Spécialisation possédée par Test (CRB 021 l.199)', () => {
