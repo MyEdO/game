@@ -33,7 +33,7 @@ const CAT = catalogueDeTest({
   'lightLevels.json': LIVRE_D_AMBIANCE['lightLevels.json'].filter((niveau) => niveau.id === 'jour'),
   'encumbranceTiers.json': LIVRE_DU_PERSONNAGE['encumbranceTiers.json'],
   'sizes.json': { id: 'sizes', type: 'sizes', label: 'Tailles de la fixture', valeur: {},
-    provenanceDeLaValeur: { maison: 'Fixture de ciblage.' }, cranCRB: TAILLES, shipboardEnc: TAILLES, footprintSide: TAILLES },
+    provenanceDeLaValeur: { maison: 'Fixture de ciblage.' }, cranCRB: TAILLES, compteAuSurnombre: TAILLES, shipboardEnc: TAILLES, footprintSide: TAILLES },
   'reglesOptionnelles.json': [...REGLES_DU_COMBAT,
     { id: 'combat-croisee-melee-difficulte', type: 'reglesOptionnelles', label: 'Couvert de test', ref: 'LDB 14 l.86',
       group: 'Combat', kind: 'mode', default: 'tresDifficile', options: ['intermediaire', 'tresDifficile'] },
