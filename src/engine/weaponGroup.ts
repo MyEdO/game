@@ -13,12 +13,6 @@ import { tableTotale } from '../lib/tableTotale';
 import { maxBy } from './pick';
 import { hasQuality, type QualityCarrier } from './qualities/dispatch';
 
-/** Groupe canonique : l'id `Weapon.subType` (#602), posé par le catalogue ou par l'éditeur ; absent =
- *  pas de Groupe (LDB 85 l.31-33). */
-export function weaponGroup(w?: Pick<Weapon, 'subType'>): string | null {
-  return w?.subType ?? null;
-}
-
 /** Groupe d'arme ou de munition À POUDRE sous `cat` : marqueur `poudre` de `weaponGroups.json`. LDB 62 l.99 ; LDB 62 l.129 */
 export const groupeAPoudre = (id: string | null | undefined, cat: Catalogue = catalogueDuProcessus()): boolean => !!id && porteLeMarqueur('weaponGroup', 'poudre', id, cat);
 
@@ -27,7 +21,7 @@ export const groupeLance = (id: string | null | undefined, cat: Catalogue = cata
 /** Arme LANCÉE : son Groupe (`groupeDeLArme`) porte le marqueur `lancee`. LDB 14 l.142 ; #4330 */
 export const isThrownWeapon = (
   w: Pick<Weapon, 'weaponGroup' | 'subType'>, cat: Catalogue = catalogueDuProcessus(),
-): boolean => groupeLance(groupeDeLArme(w), cat);
+): boolean => groupeLance(groupeDeLArme(w, cat), cat);
 
 /** Spé de Corps à corps `spec` (id de Groupe d'arme) de `c`, ou `undefined` : instance d'une Compétence dont
  *  l'entrée puise ses Spés dans les Groupes d'armes de mêlée (`specsSource`). */
@@ -72,7 +66,7 @@ export function maniementRetenu(
   cat: Catalogue = catalogueDuProcessus(),
   bonusDOpposition = 0,
 ): ManiementRetenu | undefined {
-  const sonGroupe = groupeDeLArme(weapon);
+  const sonGroupe = groupeDeLArme(weapon, cat);
   const famille = entreeDe('weaponGroups', sonGroupe, cat);
   const derives = armeDefensiveAUneMain(weapon, cat)
     ? tableTotale(groupesDesDefensives(cat).filter((g) => g !== sonGroupe), (): ManiementAlternatif => ({}))

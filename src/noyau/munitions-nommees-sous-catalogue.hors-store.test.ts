@@ -9,7 +9,7 @@ const piece = 'piece-aux-munitions-nommees';
 const source = { book: 'livre-de-test-des-munitions-nommees', page: 1 };
 const ficheDuGroupe = {
   id: 'groupe-de-la-piece-nommee', type: 'weaponGroups', label: 'Groupe de siège',
-  kind: 'weapon', maniement: 'poings', siege: true, source,
+  kind: 'weapon', siege: true, source,
 } as const;
 const catalogueDuGroupe = catalogueDeTest({ 'weaponGroups.json': [ficheDuGroupe] });
 const groupe = jugerSousCatalogue(catalogueDuGroupe, () => idDe('weaponGroup').parse(ficheDuGroupe.id));

@@ -26,7 +26,7 @@ type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
 const SOURCE = { book: 'livre-de-base', page: 294 } as const;
 const AA = { rule: 'combat-aa-armement' } as const;
 const groupe = (id: string, champs: Partial<Groupe> = {}): Groupe =>
-  ({ id, type: 'weaponGroups', label: id, kind: 'weapon', combat: 'melee', maniement: 'lame1m', source: SOURCE, ...champs });
+  ({ id, type: 'weaponGroups', label: id, kind: 'weapon', combat: 'melee', source: SOURCE, ...champs });
 const melee = { type: 'trappings', categorie: 'melee', availability: null, price: null, source: SOURCE } as const;
 
 /** Le catalogue de la suite, sous les règles `regles`. */
@@ -41,7 +41,7 @@ const sous = (regles: LivreDeTest['regles'] = {}): Catalogue => catalogueDeTest(
     groupe('escrime', { qualities: [{ id: 'rapide' }, { id: 'empaleuse' }], variants: [{ when: AA, source: SOURCE, manieAussi: { base: {} } }] }),
     groupe('fleau', { qualities: [{ id: 'perturbante' }, { id: 'a-enroulement' }] }),
     groupe('parade', { qualities: [{ id: 'defensive' }], manieLesDefensives: true, opposeSansMainSecondaire: true }),
-    groupe('arbalete', { combat: 'distance', maniement: 'arbalete' }),
+    groupe('arbalete', { combat: 'distance' }),
   ],
   'trappings.json': [
     ARME_IMPROVISEE,

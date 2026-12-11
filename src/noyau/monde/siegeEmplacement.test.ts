@@ -8,7 +8,7 @@ const PIECE = 'piece-du-test-de-projection';
 const SOURCE = { book: 'livre-du-catalogue-de-test', page: 1 };
 const ficheDuGroupe = {
   id: 'groupe-du-test-de-projection', type: 'weaponGroups', label: 'Groupe de siège',
-  kind: 'weapon', maniement: 'poings', siege: true, source: SOURCE,
+  kind: 'weapon', siege: true, source: SOURCE,
 } as const;
 const catalogueDuGroupe = catalogueDeTest({ 'weaponGroups.json': [ficheDuGroupe] });
 const GROUPE = jugerSousCatalogue(catalogueDuGroupe, () => idDe('weaponGroup').parse(ficheDuGroupe.id));

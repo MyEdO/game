@@ -23,13 +23,13 @@ import {
   type EntreeDuDataset,
 } from '../../data/schemas/catalogue/catalogue';
 import { rangeesNommees } from '../../data/schemas/catalogue/effectTables';
-import { specCatalogOf } from '../../data/schemas/catalogue/ids';
+import { competencesLuesSous, refLueSous, specCatalogOf } from '../../data/schemas/catalogue/ids';
 import {
   advancementLabel, bookAbr, careerLabelFor, charAbr, entryKey, libelleOuAbsence, qualityRefLabel,
   refLabel as refLabelAuCatalogue, skillInstanceLabel, skillRefLabel, specLabel, talentRefLabel,
   testSkillLabel as testSkillLabelAuCatalogue, trappingRefLabel, weaponGroupLabel, type AdvancementRef,
 } from '../../data/schemas/catalogue/libelles';
-import { estMention, groupeDeSiege, mentionsParNature } from '../../data/schemas/catalogue/objets';
+import { estMention, groupeDeLArme, groupeDeSiege, groupeLuSous, mentionsParNature } from '../../data/schemas/catalogue/objets';
 import { cibleCodex, traitProjectingManeuver } from '../../data/schemas/catalogue/references';
 import type { FoyerDeRegle, SourceRef, SpecsSource } from '../../data/schemas/grammaire/valeurs';
 import {
@@ -423,8 +423,14 @@ const regleChips = (foyer: FoyerDeRegle | undefined, cat: Catalogue) => chips(tr
 /** Rangées d'une `TraitList` par id, libellé joueur (`traitLisible`, l'individu nommé par `nomDIndividu`). */
 const traitRefRows = (traits: readonly TraitPose[] | null | undefined, nomDIndividu: NomDIndividu | undefined, cat: Catalogue): CodexRow[] =>
   (traits ?? []).map((t) => idRefRow('traits', t.id, undefined, traitLisible(t, nomDIndividu, cat), cat));
-/** Rangée d'un `AdvancementRef` : choix en liste, référence par id, tirage en pastille. */
-const advancementRow = (category: 'skills' | 'talents', a: AdvancementRef, cat: Catalogue): CodexRow => {
+/** Un `AdvancementRef` désigné sous `cat`, chaque référence lue par `refLueSous`. Q8 (#6163, 2026-12-07) */
+const avancementLu = (category: 'skills' | 'talents', a: AdvancementRef, cat: Catalogue): AdvancementRef => {
+  if ('of' in a) return { ...a, of: a.of.map((x) => avancementLu(category, x, cat)) } as AdvancementRef;
+  return 'id' in a ? refLueSous(category, a, cat) : a;
+};
+/** Rangée d'un `AdvancementRef` lu par `avancementLu` : choix en liste, référence par id, tirage en pastille. */
+const advancementRow = (category: 'skills' | 'talents', brut: AdvancementRef, cat: Catalogue): CodexRow => {
+  const a = avancementLu(category, brut, cat);
   if ('of' in a) return { t: 'choice', category, advancement: a };
   if ('id' in a) return idRefRow(category, a.id, a.spec, advancementLabel(category, a, cat), cat);
   return { t: 'chip', label: advancementLabel(category, a, cat) };
@@ -506,7 +512,7 @@ const withReduced = (value: unknown, reduced: number | undefined): unknown =>
  *  conférant »…) dérivées de la brique relationnelle id-based (`relations.ts`). Chaque groupe = une
  *  section de chips cross-réf cliquables ; le détail (rang/facultatif/Bénédiction) = badge non cliquable.
  *  Vide si l'entité n'est référencée nulle part. À SPREAD dans `sections(...)`. */
-const reverseSections = (category: string, id: string | undefined, bibliotheque: BibliothequeDuCodex, cat: Catalogue): CodexSection[] =>
+const reverseSections = (category: string, id: string | readonly string[] | undefined, bibliotheque: BibliothequeDuCodex, cat: Catalogue): CodexSection[] =>
   id == null ? [] : reverseGroups(category, id, bibliotheque, cat).map((g) => ({
     title: g.title,
     layout: 'chips' as const,
@@ -1654,7 +1660,7 @@ const CODEX_SPECS = {
       const auChoix = t.qualitesAuChoix ?? [];
       const fixes = resolveQualities({ qualities: t.qualities.filter((q) => !auChoix.includes(q.id)), subType: t.subType?.id }, cat);
       return depuisEnveloppe(t, {
-        sub: join(libelleDeValeur(trappingCategorieSchema, t.categorie), weaponGroupLabel(t.subType?.id, cat) || undefined),
+        sub: join(libelleDeValeur(trappingCategorieSchema, t.categorie), weaponGroupLabel(groupeDeLArme(t, cat), cat) || undefined),
         meta: facts(fact(tr('codex.fiche.prix'), priceLabel(t.price)), fact(tr('codex.fiche.enc2'), t.enc), fact(tr('codex.fiche.disponibilite'), t.availability && libelleDeValeur(availabilitySchema, t.availability)), fact(tr('codex.fiche.emplacement'), t.loc), fact(tr('codex.fiche.degats'), damageFact(t, cat)), fact('PA', t.pa), reachFact),
         sections: sections(
           chips(tr('codex.fiche.qualites'), fixes.map((r) => idRefRow('qualities', r.id, undefined, qualityRefLabel(r.instance, cat), cat))),
@@ -1688,10 +1694,14 @@ const CODEX_SPECS = {
   },
   weaponGroups: {
     label: 'codex.fiche.groupesDObjet', group: 'equipement',
-    build: (bibliotheque, cat) => collectionDuCatalogue('weaponGroups', cat).map((g) => depuisEnveloppe(g, {
-      sub: valeurFR(fichierGroupesDArmes, 'kind', garanti(entreeBruteDe('weaponGroups', g.id, cat), g.id, 'groupe d’armes').kind),
-      sections: sections(...reverseSections('weaponGroups', g.id, bibliotheque, cat)),
-    }, cat)),
+    // CRB 086 l.73-78 ; #6163
+    build: (bibliotheque, cat) => {
+      const groupes = collectionDuCatalogue('weaponGroups', cat);
+      return groupes.filter((g) => groupeLuSous(g.id, cat) === g.id).map((g) => depuisEnveloppe(g, {
+        sub: valeurFR(fichierGroupesDArmes, 'kind', garanti(entreeBruteDe('weaponGroups', g.id, cat), g.id, 'groupe d’armes').kind),
+        sections: sections(...reverseSections('weaponGroups', groupes.filter((h) => groupeLuSous(h.id, cat) === g.id).map((h) => h.id), bibliotheque, cat)),
+      }, cat));
+    },
   },
   qualities: {
     label: 'codex.fiche.qualites', group: 'equipement',
@@ -1908,7 +1918,7 @@ const CODEX_SPECS = {
         { title: tr('codex.fiche.caracteristiques'), layout: 'grid', rows: kvRows(Object.entries(c.char)) },
         chips(tr('codex.fiche.traits'), traitRefRows(c.traits, undefined, cat)),
         chips(tr('codex.fiche.traitsOptionnels'), (c.optionals ?? []).map((e) => (isOptionalNote(e) ? { t: 'chip', label: e.label } as CodexRow : idRefRow('traits', e.id, undefined, traitLisible(e, undefined, cat), cat)))),
-        chips(tr('codex.fiche.competences'), c.skills.map((r) => idRefRow('skills', r.id, r.spec, skillRefLabel(r, cat), cat))),
+        chips(tr('codex.fiche.competences'), competencesLuesSous(c.skills, cat).map((r) => idRefRow('skills', r.id, r.spec, skillRefLabel(r, cat), cat))),
         chips(tr('codex.fiche.talents'), c.talents.map((r) => idRefRow('talents', r.id, r.spec, talentRefLabel(r, cat), cat))),
         chips(tr('codex.fiche.sorts'), c.spells.map((id) => idRefRow('spells', id, undefined, undefined, cat))),
         trappingChips(tr('codex.fiche.possessions'), c.trappings, cat),

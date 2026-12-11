@@ -4,9 +4,12 @@
  * (`lecteurDe`, `references.ts`), au `cat` reçu en dernier paramètre ; dans un raffinement, ce `cat` est celui de
  * `lire.catalogueLu(…)`. #5256
  */
-import type { Catalogue } from './catalogue';
+import { entreeDe, fichierDuDataset, type Catalogue } from './catalogue';
+import { groupeLuSous } from './objets';
 import { lecteurDe } from './references';
-import { lecturesDesIds, type RefusDeSpec, type SousListe, type TypeEntite } from '../grammaire/ref';
+import { lecturesDesIds, memeSpecialisation, type RefASpecialisation, type RefusDeSpec, type SousListe, type TypeEntite } from '../grammaire/ref';
+import type { SkillRef } from './refFormatLivre';
+import { lireCleDEspace } from '../grammaire/cle-d-espace';
 import { sourceAuCatalogue, SOURCES_DE_SPECS } from '../grammaire/sourcesDeSpecs';
 import type { SpecsSource } from '../grammaire/valeurs';
 
@@ -38,13 +41,49 @@ export const estSpecialisable = (type: TypeEntite, id: string, cat: Catalogue): 
 /** Le refus de la spécialisation `spec` de l'entrée `id` de `type` sous `cat`, `null` si elle est admise. */
 export const refusDeSpec = (type: TypeEntite, id: string, spec: string, cat: Catalogue): RefusDeSpec | null => sous(cat).refusDeSpec(type, id, spec);
 
+/** La source `src` puise-t-elle ses spécialisations parmi les Groupes d'armes ? */
+const sourceDeGroupes = (src: SpecsSource | undefined): boolean =>
+  !!src && sourceAuCatalogue(src) && lireCleDEspace(SOURCES_DE_SPECS[src].univers).fichier === fichierDuDataset('weaponGroups');
+
 /** Le POOL de spécialisations d'une Compétence ou d'un Talent sous `cat` : celui de sa `specsSource` (`LDB 09 l.40`),
- *  aucun pour une source de lieux, dont le sujet se pose en jeu, sinon ses entrées `specs[]` sans `pool: false`. */
+ *  sans le Groupe qui se lit sous un autre (`groupeLuSous`), aucun pour une source de lieux, dont le sujet se pose en
+ *  jeu, sinon ses entrées `specs[]` sans `pool: false`. CRB 020 l.169 ; #6163 */
 export function poolDeSpecs(def: { readonly specsSource?: SpecsSource; readonly specs?: readonly { readonly id: string; readonly pool?: boolean }[] }, cat: Catalogue): string[] {
   if (!def.specsSource) return (def.specs ?? []).filter((e) => e.pool !== false).map((e) => e.id);
   if (!sourceAuCatalogue(def.specsSource)) return [];
   const source: { readonly univers: string; readonly pool?: string } = SOURCES_DE_SPECS[def.specsSource];
-  return [...(idsDeLEspaceSous(source.pool ?? source.univers, cat) ?? [])];
+  const pool = [...(idsDeLEspaceSous(source.pool ?? source.univers, cat) ?? [])];
+  return sourceDeGroupes(def.specsSource) ? pool.filter((id) => groupeLuSous(id, cat) === id) : pool;
+}
+
+/** Les spécialisations `specs` de l'entrée `def` désignées sous `cat`, sans doublon : pour une source de Groupes
+ *  d'armes, chacune sous le Groupe où elle se lit (`groupeLuSous`), les autres telles quelles. Q8 (#6163, 2026-12-07) ;
+ *  CRB 020 l.169 */
+export function specsLuesSous<S extends string | undefined>(def: { readonly specsSource?: SpecsSource } | undefined, specs: readonly S[], cat: Catalogue): S[] {
+  if (!sourceDeGroupes(def?.specsSource)) return [...specs];
+  return [...new Set(specs.map((s) => (s === undefined ? s : groupeLuSous(s, cat)) as S))];
+}
+
+/** La référence `ref` d'une Compétence ou d'un Talent désignée sous `cat` : sa spécialisation fixe ou ses
+ *  spécialisations au choix lues par `specsLuesSous`. Q8 (#6163, 2026-12-07) */
+export function refLueSous<R extends RefASpecialisation>(dataset: 'skills' | 'talents', ref: R, cat: Catalogue): R {
+  const def = entreeDe(dataset, ref.id, cat);
+  if (Array.isArray(ref.choix)) return { ...ref, choix: specsLuesSous(def, ref.choix, cat) };
+  const [spec] = specsLuesSous(def, [ref.spec], cat);
+  return spec === ref.spec ? ref : { ...ref, spec };
+}
+
+/** Les Compétences imprimées `list` d'un profil sous `cat`, chacune lue par `refLueSous` : une spécialisation relue
+ *  sous une autre fusionne avec l'instance qu'elle rejoint, à la valeur imprimée la plus haute. Q8 (#6163, 2026-12-07) */
+export function competencesLuesSous(list: readonly SkillRef[], cat: Catalogue): SkillRef[] {
+  const lues = list.map((ref) => {
+    const lue = refLueSous('skills', ref, cat);
+    return { ref: lue, relue: lue.spec !== ref.spec };
+  });
+  const absorbee = ({ ref: d, relue }: (typeof lues)[number], i: number) => lues.some((x, j) => j !== i && (x.relue || relue)
+    && x.ref.choix == null && d.choix == null && x.ref.id === d.id && memeSpecialisation(x.ref.spec, d.spec)
+    && (x.ref.value > d.value || (x.ref.value === d.value && j < i)));
+  return lues.filter((l, i) => !absorbee(l, i)).map((l) => l.ref);
 }
 
 /** LDB 09 l.40 */

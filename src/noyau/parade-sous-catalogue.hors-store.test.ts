@@ -104,7 +104,7 @@ describe('Parade sous le catalogue de sa partie', () => {
     const cat = catalogueDuBanc();
     const arme = profil(id, cat);
     expect(arme.hands).toBe(mains);
-    expect(groupeDeLArme(arme)).not.toBe('parade');
+    expect(groupeDeLArme(arme, cat)).not.toBe('parade');
     expect(hasQuality(arme, 'defensive', cat)).toBe(true);
     expect(armeDefensiveAUneMain(arme, cat)).toBe(attendu);
   });
@@ -113,7 +113,7 @@ describe('Parade sous le catalogue de sa partie', () => {
     const { A, B, arme, repli } = cataloguesDeParade();
     const banc = ouvrirLeBanc({ catalogue: A });
     expect(arme.hands).toBe(1);
-    expect(groupeDeLArme(arme)).toBe('base');
+    expect(groupeDeLArme(arme, A)).toBe('base');
     expect(arme.qualities?.some((q) => q.id === 'defensive') ?? false).toBe(false);
     expect(hasQuality(arme, 'defensive', repli)).toBe(false);
 

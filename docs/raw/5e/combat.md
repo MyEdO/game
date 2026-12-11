@@ -684,6 +684,8 @@ Règles propres à certains groupes de mêlée (`CRB 036 l.133-138`) :
 - une **Fencing Weapon** peut s'employer avec Melee (Basic), **sans** ses Qualities ;
 - un **Flail** sans Advance en Melee (Flail) gagne la Flaw ***Dangerous***.
 
+Melee n'a pas de Specialisation **Parry** au cœur 5e (`CRB 020 l.169`) : le groupe **Fencing** range le Buckler, le Main Gauche et le Swordbreaker (`CRB 086 l.73-78`). Le Groupe *Parade* se lit *Escrime* au cœur 5e (`luComme`, `src/data/weaponGroups.json` ; Q8, #6163).
+
 ### Melee Weapon Reach
 
 La Reach (catégories : aire `equipement`, `CRB 086 l.33-47`) a deux effets en combat (`CRB 036 l.142-145`) :
@@ -695,6 +697,7 @@ La Reach (catégories : aire `equipement`, `CRB 086 l.33-47`) a deux effets en c
 - `CRB 036 l.106`, `CRB 036 l.115-117` — **Ranged Combat** : pas d'opposition en Melee Skill sauf Dodge à Point Blank ; pas de tir Engaged sauf *Pistol* ; tir sur une cible Engaged opposable par toute Melee Skill
 - `CRB 036 l.121-129` — **Weapon Groups** : Specialisation par groupe ; mêlée hors groupe sur Weapon Skill sans Qualities et avec Flaws ; distance hors groupe interdite sauf trois exceptions
 - `CRB 036 l.133-138` — **Melee Weapon Group Special Rules** : Cavalry, Fencing, Flail
+- `CRB 020 l.169`, `CRB 086 l.73-78` — Specialisations de Melee, sans Parry ; armes du groupe **Fencing**
 - `CRB 036 l.142-145` — **Melee Weapon Reach** : +1 SL en défense contre une arme plus courte ; engagement à 4 / 6 yards
 - `CRB 086 l.33-47`, `CRB 086 l.252-254` — catégories de Reach, Reach and Defence, Quality *Pistol* (aire `equipement`)
 
@@ -716,6 +719,15 @@ La Reach (catégories : aire `equipement`, `CRB 086 l.33-47`) a deux effets en c
 > - Single-handed Cavalry Weapons count as Improvised Weapons when on foot.
 > - You may use a Fencing Weapon with Melee (Basic), but cannot use its Qualities when doing so.
 > - Using a Flail without any Advances in Melee (Flail) causes such weapons to gain the *Dangerous* Flaw. » — `CRB 036 l.135-138`
+
+> « **Specialisations:** Basic, Brawling, Cavalry, Fencing, Flail, Polearm, Two-handed. » — `CRB 020 l.169`
+
+> « | FENCING              |          |        |              |            |         |                                               |
+> | Buckler              | 1 GC     | 1      | Common       | Personal   | +SB + 1 | Parry, Undamaging                             |
+> | Foil                 | 5 GC     | 1      | Scarce       | Average    | +SB + 3 | Fast, Impale, Precise, Undamaging             |
+> | Main Gauche          | 1 GC     | 0      | Scarce       | Short      | +SB + 2 | Defensive, Impale, Parry                      |
+> | Rapier               | 5 GC     | 1      | Scarce       | Long       | +SB + 4 | Fast, Impale                                  |
+> | Swordbreaker         | 1 GC 2/6 | 0      | Rare         | Short      | +SB + 1 | Defensive, Parry, Trap Blade                  | » — `CRB 086 l.73-78`
 
 > « If your weapon is longer than your opponent's, you benefit from +1 SL to defensive Melee Tests as you find it easier to keep them at bay. » — `CRB 086 l.47`
 

@@ -256,17 +256,18 @@ const REF_CAT_ORDER = ['especes', 'classes', 'careers', 'characteristics', 'skil
 const orderOf = (cat: string): number => (REF_CAT_ORDER.indexOf(cat) + 1) || 99;
 
 /**
- * Références INVERSES d'une entité (category, id) — GROUPÉES par catégorie de référant, dédupliquées
+ * Références INVERSES d'une entité (category, id), ou des entités `id` réunies — GROUPÉES par catégorie de référant, dédupliquées
  * (un même référant à plusieurs rangs fusionne ses détails), triées (ordre stable puis alpha).
  * Vide si l'entité n'est référencée nulle part. Source unique des sections « inverses » du Codex.
  */
 export function reverseGroups(
   category: string,
-  id: string,
+  id: string | readonly string[],
   ...contexte: ContexteDuCodex
 ): ReverseGroup[] {
-  const raw = graph(...paireDuCodex(contexte)).get(rkey(category, id));
-  if (!raw?.length) return [];
+  const g = graph(...paireDuCodex(contexte));
+  const raw = (typeof id === 'string' ? [id] : id).flatMap((x) => g.get(rkey(category, x)) ?? []);
+  if (!raw.length) return [];
   const byCat = new Map<string, Map<string, Referrer>>(); // refCat → (id → référant fusionné)
   for (const r of raw) {
     const m = byCat.get(r.category) ?? new Map<string, Referrer>();

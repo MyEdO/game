@@ -9,7 +9,8 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { canStrikeFirst } from '../qualities/dispatch';
 import { weaponLoaded } from '../weaponLoad';
-import { groupeAPoudre, weaponGroup } from '../weaponGroup';
+import { groupeAPoudre } from '../weaponGroup';
+import { groupeDeLArme } from '../../data/schemas/catalogue/objets';
 import type { CombatFeature, CombatFeatureCtx, CastingKind, GenreDeDeuxJets } from './types';
 import { refCouvre } from '../../data/schemas/grammaire/ref';
 import type { ModeDeTouche } from '../../data/schemas/grammaire/valeurs';
@@ -154,7 +155,7 @@ export function hasSurpriseSave(c: Combatant, cat: Catalogue = catalogueDuProces
 
 /** Rechargement rapide (toutes armes) / Artilleur (Poudre noire) : +DR au Test de rechargement. LDB 10. */
 export function reloadDRBonus(c: Combatant, weapon: Weapon | undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  const blackpowder = groupeAPoudre(weaponGroup(weapon), cat);
+  const blackpowder = !!weapon && groupeAPoudre(groupeDeLArme(weapon, cat), cat);
   return levelSum(c, (d) => d.reloadDR === 'all' || (d.reloadDR === 'blackpowder' && blackpowder), cat);
 }
 

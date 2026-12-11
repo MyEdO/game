@@ -79,7 +79,7 @@ const catalogueDArmement = (flat: number, siege: boolean) => catalogueDeTest({
     { ...qualite, id: idQualiteStructures, label: 'Structures', capabilities: siege ? { siege: true } : {} },
   ],
   'weaponGroups.json': [{
-    id: 'test-engins', type: 'weaponGroups', label: 'Engins', kind: 'weapon', combat: 'melee', maniement: 'hampe',
+    id: 'test-engins', type: 'weaponGroups', label: 'Engins', kind: 'weapon', combat: 'melee',
     source: qualite.source, qualities: siege ? [{ id: 'solide', value: 2 }, { id: idQualiteStructures }] : [],
   }],
   'trappings.json': [{
