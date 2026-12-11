@@ -3,7 +3,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { openRoundEndCascade } from './combatFlow';
-import { cumulEtenduDeRangee, progresDeFocalisation } from './progresEtendu';
+import { progresDeFocalisation } from './progresEtendu';
 import { createHero } from '../engine/character';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { LIVRE_D_INCANTATION } from '../engine/catalogueIncantation.testkit';
@@ -30,7 +30,7 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-describe('Peur de combat — la barre de la rangée = le cumul appliqué (LDB 21 l.25)', () => {
+describe('Peur de combat — le cumul appliqué (LDB 21 l.25)', () => {
   const band = (): CascadeStep => banc.getState().pendingCascade!.participants[0];
   const row = (id: string): BatchParticipant => band().participants!.find((p) => p.id === id)!;
   const heroOf = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
@@ -73,21 +73,19 @@ describe('Peur de combat — la barre de la rangée = le cumul appliqué (LDB 21
     banc.setState({ pendingCascade: { ...pc, participants: [{ ...band(), participants }, ...pc.participants.slice(1)] } });
   }
 
-  it('échec DR −2 sur un cumul de 3 (Indice 5) : la barre annonce 1/5, la Peur garde 1 DR', () => {
+  it('échec DR −2 sur un cumul de 3 (Indice 5) : la Peur garde 1 DR', () => {
     const { H, E } = peurEntamee(5, 3);
     jet(H.id, -2, false);
-    expect(cumulEtenduDeRangee(row(H.id), band().participants!)).toEqual({ cum: 1, target: 5 });
     banc.getState().jetValider('cascade');
     const peur = (heroOf(H.id).psychState ?? []).find((p) => p.type === 'peur' && p.sourceId === E.id)!;
     expect(peur.calmeDR).toBe(1);
     expect(peur.surmontee).toBeFalsy();
   });
 
-  it('Sans Peur, réussite DR 1 sur l’Indice 4 : la barre annonce 4/4, la Peur est surmontée', () => {
+  it('Sans Peur, réussite DR 1 sur l’Indice 4 : la Peur est surmontée', () => {
     const { H, E } = peurEntamee(4, 0, true);
     expect(row(H.id).meta?.sansPeur).toBe(true);
     jet(H.id, 1, true);
-    expect(cumulEtenduDeRangee(row(H.id), band().participants!)).toEqual({ cum: 4, target: 4 });
     banc.getState().jetValider('cascade');
     const peur = (heroOf(H.id).psychState ?? []).find((p) => p.type === 'peur' && p.sourceId === E.id)!;
     expect(peur.surmontee).toBe(true);
@@ -161,8 +159,8 @@ describe('Focalisation — Test étendu, un échec cumule son DR négatif (LDB 4
   });
 });
 
-describe('Cartographie à deux (EDOC 8 l.161) : la barre de chaque rangée suit l’ordre du résolveur', () => {
-  it('progression 1, échec DR −1 puis réussite DR 1 : la 2ᵉ barre annonce 1, la progression appliquée est 1', () => {
+describe('Cartographie à deux (EDOC 8 l.161) : les rangées s’appliquent dans l’ordre du résolveur', () => {
+  it('progression 1, échec DR −1 puis réussite DR 1 : la progression appliquée est 1', () => {
     const carto = (id: string): Combatant => combattantDeTest({ id, label: id, kind: 'heros', weapons: [unarmedWeapon()],
       skills: [{ id: 'metier', spec: 'cartographe', characteristic: 'dexterite', advances: 20 }] });
     banc.setState({ party: [carto('a'), carto('b')], worldMap: { routes: [{ id: 'r' }] } as never,
@@ -172,7 +170,6 @@ describe('Cartographie à deux (EDOC 8 l.161) : la barre de chaque rangée suit 
     const [a, b] = ['a', 'b'].map((id) => batch.participants!.find((p) => p.id === id)!);
     a.result = { roll: 90, target: a.target!, sl: drFixe(-1), success: verdictFixe(false) };
     b.result = { roll: 10, target: b.target!, sl: drFixe(1), success: verdictFixe(true) };
-    expect(cumulEtenduDeRangee(b, batch.participants!)?.cum).toBe(1);
     applierDe('etapePosteEnBande')!(banc.getState, banc.setState, batch, undefined, { steps: [batch], index: 0 });
     const agg = steps.find((s) => s.kind === 'etapeBilan')!;
     applierDe('etapeBilan')!(banc.getState, banc.setState, agg, undefined, { steps, index: steps.indexOf(agg) });

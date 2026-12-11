@@ -54,8 +54,8 @@ export interface VerbesDeLaBarre {
   lancerLAttaqueDeZone: (kind: AttackKind) => void;
   /** Action « Viser » (sans jet) : +20 (Accessible) au prochain tir tant que c'est la dernière action. */
   prendreLaVisee: () => void;
-  /** Recharger l'arme `weaponUid` du Tour, portée par l'actif ou pièce que sert son équipage (`rechargeDuTour`) : OUVRE
-   *  la modale du Test étendu de Projectiles de son porteur. LDB 62 l.335 ; MDG 12 l.462 */
+  /** Recharger l'arme `weaponUid` du Tour, portée par l'actif ou pièce que sert son équipage (`rechargeDuTour`), par
+   *  `ouvrirLaRecharge`. LDB 62 l.335 ; CRB 086 l.296 ; MDG 12 l.462 */
   rechargerLArme: (weaponUid?: IdDObjet) => void;
   /** Sélectionne la munition à tirer (uid d'un item `kind 'ammo'`). */
   approvisionnerLArme: (uid: IdDObjet, weaponUid?: IdDObjet) => void;

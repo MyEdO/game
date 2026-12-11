@@ -209,8 +209,8 @@ export type FaitDuGrappin =
  *  `critiqueDeStructure` : un Critique de Structure. `effondrementDeStructure` : l'Effondrement d'une Structure, `structure`
  *  son nom tel que le groupe le connaît (`nomDe`). `chuteDeLaPasserelle` : la chute d'un occupant de la passerelle effondrée,
  *  `nom` le sien (`nomDe`), `sansSurface` quand rien de praticable n'est dessous. `tour` : un fait du tour de campagne.
- *  `recharge` : le cumul de DR d'un rechargement vers l'Indice de l'arme, `porteur` et `arme` tels que le groupe les connaît
- *  à sa naissance. LDB 62 l.335 `mefiance` : le marchand qui se méfie de la monnaie du groupe, `marchand` son nom tel que
+ *  `recharge` : le cumul d'un rechargement vers l'Indice de l'arme, en DR, ou en Actions sous `unite`, `porteur` et
+ *  `arme` tels que le groupe les connaît à sa naissance. LDB 62 l.335 ; CRB 086 l.296 `mefiance` : le marchand qui se méfie de la monnaie du groupe, `marchand` son nom tel que
  *  le groupe le connaît. LDB 59 l.43 `peur` : le cumul de DR du Test étendu d'une Peur qui tient vers son Indice, `porteur`
  *  et `source` tels que le groupe les connaît à sa naissance. LDB 21 l.25 ; `qualiteJugee` : la qualité qu'un évaluateur
  *  juge à un lot, `evaluateur`, `lot` et `qualite` tels que le groupe les connaît à sa naissance. MSRC 13 l.95 ;
@@ -237,7 +237,7 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'grappin'; fait: FaitDuGrappin }
   | { sorte: 'effondrementDeStructure'; structure: PlayerText }
   | { sorte: 'chuteDeLaPasserelle'; nom: PlayerText; sansSurface: boolean }
-  | { sorte: 'recharge'; porteur: PlayerText; arme: PlayerText; cumul: number; indice: number }
+  | { sorte: 'recharge'; porteur: PlayerText; arme: PlayerText; cumul: number; indice: number; unite?: 'actions' }
   | { sorte: 'mefiance'; marchand: PlayerText }
   | { sorte: 'recolteVide'; preneur: PlayerText }
   | { sorte: 'ravitaillementEchange'; lieu: PlayerText; n: number }
