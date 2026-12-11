@@ -2,19 +2,25 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { checkTriggers } from './combatEffects';
 import { flowFromEffects } from './monde/flow';
-import { type Scene, type Trigger } from './monde/scene';
-import { reliefEtToitureDeTest } from '../scenes/test-fixture';
+import { emptyScene, type Scene, type Trigger } from './monde/scene';
+import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { texteDe } from '../engine/journal.testkit';
+import { MOIS_DE_FIXTURE } from '../engine/profilsDeVoyageDeTest.testkit';
 
+const cat = catalogueDeTest({
+  ...LIVRE_DE_SCENE,
+  'calendarMonths.json': MOIS_DE_FIXTURE,
+  'calendarWeekdays.json': [{ id: 'jour-du-test', type: 'calendarWeekdays', label: 'Jour du test', source: { book: 'livre-de-base', page: 1 } }],
+});
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: cat }); });
 
 /** Intégration : `temporalCondition` doit gater le trigger dans `checkTriggers` — il ne se déclenche
  *  qu'en étant DANS la zone ET DANS la fenêtre horaire. On observe un effet `journal` (évite la
  *  question du flag) et on pilote `gameTime` au cran près. */
 const sceneWith = (trigger: Trigger): Scene => ({
-  type: 'scene', id: 't', label: 't', dimensions: { w: 5, h: 5 }, ambiance: 'interieur', ...reliefEtToitureDeTest(),
-  layers: [{ z: 0, tiles: new Array(25).fill('sol') }], entities: [], dialogues: [], triggers: [trigger], encounters: [], flags: {},
+  ...emptyScene('t', 5, 5, cat), ambiance: 'interieur', triggers: [trigger],
 });
 
 const spotTrigger: Trigger = {
