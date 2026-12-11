@@ -13,7 +13,7 @@ import { applyCast } from './combatFlow';
 import { applyZoneCrossings } from './combatPlacement';
 import { crossZones, zonesRoundTick, type BattleZone } from './monde/zones';
 import type { Pt } from './monde/path';
-import { draineEtLit } from './cascade.testkit';
+import { avanceEtapeCascade, draineEtLit } from './cascade.testkit';
 import { ev } from './combatLog';
 import { createHero } from '../engine/character';
 import { hasCondition, COND, poserEtatAAuteur } from '../engine/conditions';
@@ -54,7 +54,7 @@ const CAT = catalogueDeTest({
 });
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT }); });
+const ouvrir = () => { banc = ouvrirLeBanc({ catalogue: CAT }); };
 
 /** Les Immunités de test aux Types `types`. */
 const immunites = (...types: string[]) => types.map((arg) => ({ id: IMMUNITE.id, arg }));
@@ -84,15 +84,14 @@ function setup() {
 
 const vivant = (id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 
-/** Le héros souffle sur `E` comme à la hotbar : arme l'attaque, clique, lance l'étape `manoeuvre`, la valide. */
+/** Le héros souffle sur `E` comme à la hotbar : arme l'attaque, clique, l'étape `manoeuvre` jouée par le kit. */
 function souffler(H: Combatant, E: Combatant) {
   H.traits = [{ id: TRAIT_DU_SOUFFLE, value: 10, arg: TYPES_DE_SOUFFLE.poison }];
   H.characteristics['capacite-de-tir'] = 90;
   poserLElan(H, 3);
   banc.getState().armerLAttaque(SOUFFLE_DE_FIXTURE);
   cliquerSurLeCombattant(banc.getState, E.id);
-  banc.getState().jetLancer('cascade', banc.getState().pendingCascade!.participants[0].id);
-  banc.getState().jetValider('cascade');
+  avanceEtapeCascade(banc.getState);
 }
 
 function finDeRound() {
@@ -111,6 +110,8 @@ function projeter(H: Combatant, E: Combatant, spell: Sort): string[] {
 }
 
 describe('Immunité (Type) — Dégâts typés ignorés (LDB 85 l.174)', () => {
+  beforeEach(ouvrir);
+
   it('Souffle (Poison) sur une Immunité (Poison) : ni Dégâts ni Empoisonné', () => {
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
@@ -153,6 +154,8 @@ describe('Immunité (Type) — Dégâts typés ignorés (LDB 85 l.174)', () => {
 });
 
 describe('Immunité (Magie flamboyante) — Domaine du Feu (ZI 08 l.28)', () => {
+  beforeEach(ouvrir);
+
   const projectileDuFeu = PROJECTILE_DU_FEU;
 
   it('le Projectile du Domaine du Feu n’inflige rien à l’Immunité au Type du Domaine', () => {
@@ -186,6 +189,7 @@ const creature = (id: string, pos: Pt, traits: Combatant['traits']): Combatant =
 const immuniseAuDomaine = (pos: Pt) => creature('immunise', pos, immunites('feu', FLAMBOYANCE.id));
 const exposeAuDomaine = (pos: Pt) => creature('expose', pos, immunites('poison'));
 
+/** Les zones lisent le catalogue qu'on leur passe, hors de toute partie branchée. */
 describe('Immunité (Magie flamboyante) — zones persistantes du Domaine du Feu (ZI 08 l.28)', () => {
   const lanceur = () => { const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'L', seed: 1 }); h.characteristics['force-mentale'] = 90; return h; };
 
@@ -194,8 +198,8 @@ describe('Immunité (Magie flamboyante) — zones persistantes du Domaine du Feu
     const immunise = immuniseAuDomaine({ x: 0, y: 0 });
     const expose = exposeAuDomaine({ x: 0, y: 0 });
     const avant = { immunise: immunise.wounds.current, expose: expose.wounds.current };
-    crossZones(mur, immunise, [{ x: 1, y: 0 }], lanceur, makeRNG(1), idsDeTest);
-    crossZones(mur, expose, [{ x: 1, y: 0 }], lanceur, makeRNG(1), idsDeTest);
+    crossZones(mur, immunise, [{ x: 1, y: 0 }], lanceur, makeRNG(1), idsDeTest, undefined, CAT);
+    crossZones(mur, expose, [{ x: 1, y: 0 }], lanceur, makeRNG(1), idsDeTest, undefined, CAT);
     expect(immunise.wounds.current).toBe(avant.immunise);
     expect(hasCondition(immunise, COND.enFlammes)).toBe(false);
     expect(expose.wounds.current).toBeLessThan(avant.expose);
@@ -207,7 +211,7 @@ describe('Immunité (Magie flamboyante) — zones persistantes du Domaine du Feu
     const immunise = immuniseAuDomaine({ x: 1, y: 0 });
     const expose = exposeAuDomaine({ x: 2, y: 0 });
     const avant = { immunise: immunise.wounds.current, expose: expose.wounds.current };
-    const lignes = zonesRoundTick(feux, [immunise, expose], makeRNG(1), idsDeTest);
+    const lignes = zonesRoundTick(feux, [immunise, expose], makeRNG(1), idsDeTest, undefined, CAT);
     expect(lignes.filter((l) => l.combatant === immunise)).toEqual([]);
     expect(immunise.wounds.current).toBe(avant.immunise);
     expect(hasCondition(immunise, COND.enFlammes)).toBe(false);
@@ -216,6 +220,7 @@ describe('Immunité (Magie flamboyante) — zones persistantes du Domaine du Feu
   });
 
   it('zone à Test de traversée posée par un Sort du Feu : l’Immunité au Type du Domaine ne la teste pas et ne subit rien', () => {
+    ouvrir();
     const { E } = setup();
     E.traits = immunites('feu', FLAMBOYANCE.id);
     const case_ = { x: 12, y: 10 };
@@ -228,6 +233,7 @@ describe('Immunité (Magie flamboyante) — zones persistantes du Domaine du Feu
   });
 
   it('témoin du Test de traversée : sans l’Immunité, l’échec au Test applique la traversée', () => {
+    ouvrir();
     const { E } = setup();
     E.traits = immunites('poison');
     const case_ = { x: 12, y: 10 };

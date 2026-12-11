@@ -10,6 +10,7 @@ import { aiHandGate, attackWardGate, openAttackCascade } from './combatFlow';
 import { actionALaClotureDeLaFrenesie, deDeCombat, franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
+import { avanceEtapeCascade } from './cascade.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { isFrenzied } from '../engine/psychology';
 import { tavernGameValue } from './tavernFlow';
@@ -80,9 +81,8 @@ describe('même Test, héros et IA Sonnés ×3 : même cible (LDB 16 l.125)', ()
     H.conditions = [];
     H.traits = [{ id: FRENETIQUE }];
     g().entrerEnFrenesie();
-    g().jetLancer('cascade', g().pendingCascade!.participants[0].id);
     const cible = g().pendingCascade!.participants[0].target!;
-    g().jetValider('cascade');
+    avanceEtapeCascade(g);
     expect(g().battle!.acted, 'le Test du héros a pris son Action').toBe(true);
     memeCible(cible, 60, (de) => {
       const tour = tourDeLIA(de, false);

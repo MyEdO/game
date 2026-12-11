@@ -1,9 +1,4 @@
-/**
- * Manœuvre de créature jouée par un héros, étape `manoeuvre` de la cascade : le Test de CT de l'attaquant, non opposé,
- * puis `resolveManeuver` (défenseurs, effets) ; le Souffle coûte 2 Avantages en Attaque gratuite (LDB 85 l.318), le
- * Regard prend l'Action et autant d'Avantages que l'attaquant le désire, au moins 1, +1 DR chacun (LDB 85 l.290).
- * Les manœuvres et leurs Traits sont des fixtures du catalogue.
- */
+/** Manœuvre de créature jouée par un héros, étape `manoeuvre` de la cascade. LDB 85 l.290, l.318, l.445 */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { elanDe } from '../engine/elan';
 import { elanFixe } from '../engine/elan.testkit';
@@ -13,30 +8,41 @@ import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTes
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import { emptyScene } from './monde/scene';
 import type { Combatant } from '../engine/types';
+import type { Pt } from './monde/path';
 import { runEnemyAI } from './combatFlow';
 import { cliquerSurLeCombattant } from './combatOrParty';
+import { offresDeLActif } from './actionRegistry';
+import { avanceEtapeCascade } from './cascade.testkit';
+import { LIVRE_DU_SOUFFLE, TRAIT_DU_SOUFFLE, TYPES_DE_SOUFFLE } from './betesDeFixture.testkit';
 
 type Manoeuvre = NonNullable<LivreDeTest['maneuvers.json']>[number];
+type Trait = NonNullable<Combatant['traits']>[number];
 const SOURCE = { book: 'livre-de-test', page: 1 };
 const BLESSE = [{ trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 3 }] } } }] as Manoeuvre['effects'];
-/** Un souffle de test : Attaque gratuite à 2 Avantages, zone, opposé à l'Esquive. */
-const SOUFFLE: Manoeuvre = {
-  id: 'souffle-de-test', type: 'maneuvers', label: 'Souffle de test', kind: 'souffle', activation: 'free', coutEnAvantage: 2, stat: 'capacite-de-tir',
-  defense: 'esquive', ciblage: 'zone', range: { plus: 20 }, blast: { plus: 2 }, rendu: null, source: SOURCE, stake: 'Enjeu du souffle.', stakeForm: 'descripteur', effects: BLESSE,
-};
+/** Le Souffle de fixture du testkit des bêtes. */
+const SOUFFLE = LIVRE_DU_SOUFFLE['maneuvers.json']![0];
+/** Son Trait, Poison d'Indice 7 : 3 Blessures contre BE 4 sans armure. */
+const AU_SOUFFLE: Trait = { id: TRAIT_DU_SOUFFLE, value: 7, arg: TYPES_DE_SOUFFLE.poison };
 /** Un regard de test : Action, Avantage variable, opposé à l'Initiative. */
 const REGARD: Manoeuvre = {
   id: 'regard-de-test', type: 'maneuvers', label: 'Regard de test', kind: 'regard', activation: 'action', coutEnAvantage: 1, modeDAvantage: 'variable',
   stat: 'capacite-de-tir', defense: 'init', ciblage: 'distance', rendu: null, source: SOURCE, stake: 'Enjeu du regard.', stakeForm: 'descripteur', effects: BLESSE,
 };
-/** Un vomi de test : Attaque gratuite, zone, opposé à l'Esquive. */
+/** Un vomi de test : le Souffle de fixture sous le `kind` du Vomi. */
 const VOMI: Manoeuvre = { ...SOUFFLE, id: 'vomi-de-test', label: 'Vomi de test', kind: 'vomi', stake: 'Enjeu du vomi.' };
+/** Une étreinte de test : Action au Corps à corps, mêlée. */
+const ETREINTE: Manoeuvre = {
+  id: 'etreinte-de-test', type: 'maneuvers', label: 'Étreinte de test', kind: 'etreinte', activation: 'action', coutEnAvantage: 2,
+  stat: 'capacite-de-combat', defense: 'auto', ciblage: 'melee', rendu: null, source: SOURCE, stake: 'Enjeu de l’étreinte.', stakeForm: 'descripteur', effects: BLESSE,
+};
 const trait = (m: Manoeuvre) => ({ id: `trait-${m.id}`, type: 'traits', label: m.label, desc: 'Texte.', source: SOURCE, grantsManeuvers: [{ id: m.id }] });
+const porte = (m: Manoeuvre): Trait => ({ id: `trait-${m.id}` });
 const LIVRE = livreDe(catalogueDuBanc());
 const CAT = catalogueDeTest({
   ...LIVRE,
-  'maneuvers.json': [...(LIVRE['maneuvers.json'] ?? []), SOUFFLE, REGARD, VOMI],
-  'traits.json': [...(LIVRE['traits.json'] ?? []), trait(SOUFFLE), trait(REGARD), trait(VOMI)] as never,
+  'maneuvers.json': [...(LIVRE['maneuvers.json'] ?? []), ...LIVRE_DU_SOUFFLE['maneuvers.json']!, REGARD, VOMI, ETREINTE],
+  'traits.json': [...(LIVRE['traits.json'] ?? []), ...LIVRE_DU_SOUFFLE['traits.json']!, trait(REGARD), trait(VOMI), trait(ETREINTE)] as never,
+  'breath-types.json': [...(LIVRE['breath-types.json'] ?? []), ...LIVRE_DU_SOUFFLE['breath-types.json']!],
 });
 
 let banc: Banc;
@@ -49,29 +55,29 @@ function combattant(p: Partial<Combatant> & { id: string }): Combatant {
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, skills: [], talents: [], fortune: 0, resilience: 0, ...p,
   }) as Combatant;
 }
-/** Le héros `h`, porteur de la manœuvre `m`, à son tour, avec `avantage` ; l'ennemi `e` à deux cases. */
-function bataille(m: Manoeuvre, avantage: number): void {
-  const h = combattant({ id: 'h', pos: { x: 2, y: 2 }, advantage: elanFixe(avantage), traits: [{ id: `trait-${m.id}` }] });
+/** Le héros `h`, porteur du Trait `t`, à son tour, avec `avantage` ; l'ennemi `e` à deux cases. */
+function bataille(t: Trait, avantage: number): void {
+  const h = combattant({ id: 'h', pos: { x: 2, y: 2 }, advantage: elanFixe(avantage), traits: [t] });
   const e = combattant({ id: 'e', kind: 'ennemi', pos: { x: 4, y: 2 } });
   banc.setState({
     mode: 'battle', party: [h], scene: emptyScene('manoeuvre'), pendingCascade: null,
     battle: { combatants: [h, e], order: ['h', 'e'], baseOrder: ['h', 'e'], turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, acted: false, log: [], over: null } as never,
   });
 }
-const activer = (m: Manoeuvre) => { banc.getState().armerLAttaque(m.id); cliquerSurLeCombattant(banc.getState, 'e'); };
+/** Un second ennemi `id` sur `pos`. */
+function ennemi(id: string, pos: Pt): void {
+  const b = banc.getState().battle!;
+  banc.setState({ battle: { ...b, combatants: [...b.combatants, combattant({ id, kind: 'ennemi', pos })], order: [...b.order, id], baseOrder: [...b.order, id] } });
+}
+const activer = (m: Manoeuvre, cible = 'e') => { banc.getState().armerLAttaque(m.id); cliquerSurLeCombattant(banc.getState, cible); };
 const etape = (kind: string) => banc.getState().pendingCascade?.participants.find((s) => s.kind === kind);
 const vif = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
-/** Le d100 `de` posé sur l'étape `kind`, validée. */
-function jeter(kind: string, de: number): void {
-  const id = etape(kind)!.id;
-  banc.getState().jetLancer('cascade', id);
-  banc.getState().jetImposerLeResultat('cascade', de, id);
-  banc.getState().jetValider('cascade');
-}
+/** L'étape courante de la cascade jouée par le kit, son d100 posé à `de`. */
+const jeter = (de: number) => avanceEtapeCascade(banc.getState, () => de);
 
 describe('manœuvre de créature d’un héros, étape de la cascade (LDB 85)', () => {
   it('l’activation ouvre le Test de CT de l’attaquant, non opposé, annulable avant le dé ; rien n’est payé', () => {
-    bataille(SOUFFLE, 3);
+    bataille(AU_SOUFFLE, 3);
     activer(SOUFFLE);
     expect(etape('manoeuvre')).toMatchObject({
       actorId: 'h', result: null, target: 40, difficulty: 'intermediaire',
@@ -81,34 +87,76 @@ describe('manœuvre de créature d’un héros, étape de la cascade (LDB 85)', 
     expect([elanDe(vif('h')), banc.getState().battle!.acted]).toEqual([3, false]);
   });
 
+  it('une manœuvre au Corps à corps : le Test est de CC, CC 60 → cible 60', () => {
+    bataille(porte(ETREINTE), 3);
+    vif('h').characteristics = { ...CARS, 'capacite-de-combat': 60, 'capacite-de-tir': 20 };
+    vif('e').pos = { x: 3, y: 2 };
+    activer(ETREINTE);
+    expect(etape('manoeuvre')).toMatchObject({ target: 60, meta: { attaque: ETREINTE.id } });
+  });
+
   it('Vomi : le Test de l’attaquant est Facile (+40), CT 40 → cible 80 (LDB 85 l.445)', () => {
-    bataille(VOMI, 3);
+    bataille(porte(VOMI), 3);
     activer(VOMI);
     expect(etape('manoeuvre')).toMatchObject({ difficulty: 'facile', target: 80 });
   });
 
+  it('depuis la barre : la case du Souffle puis le clic ouvrent l’étape (#3642)', () => {
+    bataille(AU_SOUFFLE, 3);
+    const s = banc.getState();
+    const offre = offresDeLActif({ scene: s.scene, active: vif('h'), battle: s.battle!, netMode: s.net.mode, gameTime: s.gameTime, state: s })
+      .find((o) => o.args.attackId === SOUFFLE.id)!;
+    expect(offre.gate.ok, 'la case du Souffle est fermée').toBe(true);
+    banc.jouerLaCase(offre.actionId, offre.args);
+    cliquerSurLeCombattant(banc.getState, 'e');
+    expect(banc.getState().pendingCascade?.participants.map((p) => p.kind)).toEqual(['manoeuvre']);
+  });
+
   it('Souffle réussi contre une cible qui rate son Esquive : Dégâts posés, 2 Avantages payés, l’Action reste (LDB 85 l.318)', () => {
-    bataille(SOUFFLE, 3);
+    bataille(AU_SOUFFLE, 3);
     activer(SOUFFLE);
     deDeCombat(95);
-    jeter('manoeuvre', 5);
+    jeter(5);
     expect([vif('e').wounds.current, elanDe(vif('h')), banc.getState().battle!.acted, banc.getState().pendingCascade]).toEqual([9, 1, false, null]);
     expect(vif('h').freeAttacksThisTurn?.souffle).toBe(1);
   });
 
   it('défenseur tenu par un humain : sa défense s’ouvre après le Test, perdue, les Dégâts sont posés et le tour reste', () => {
-    bataille(SOUFFLE, 3);
+    bataille(AU_SOUFFLE, 3);
     banc.setState((s) => ({ net: { ...s.net, gmSeat: 0 } }));
     activer(SOUFFLE);
-    jeter('manoeuvre', 5);
+    jeter(5);
     expect(etape('defenseDeManoeuvre')).toMatchObject({ actorId: 'e', meta: { opposed: { attackerId: 'h' } } });
     expect(vif('e').wounds.current).toBe(12);
-    jeter('defenseDeManoeuvre', 95);
+    jeter(95);
     expect([vif('e').wounds.current, banc.getState().battle!.order[banc.getState().battle!.turn]]).toEqual([9, 'h']);
   });
 
+  it('orientation : l’attaquant fait face à la cible cliquée, pas à l’ennemi le plus proche', () => {
+    bataille(AU_SOUFFLE, 3);
+    vif('e').pos = { x: 2, y: 0 };
+    ennemi('e2', { x: 3, y: 2 });
+    banc.setState({ facing: { h: 'S' } });
+    activer(SOUFFLE);
+    deDeCombat(95);
+    jeter(5);
+    expect(banc.getState().facing['h']).toBe('N');
+  });
+
+  it('orientation : la cible cliquée tombée avant la résolution, l’attaquant fait face au centre recentré', () => {
+    bataille(AU_SOUFFLE, 3);
+    vif('e').pos = { x: 2, y: 0 };
+    ennemi('d', { x: 2, y: 4 });
+    banc.setState({ facing: { h: 'O' } });
+    activer(SOUFFLE, 'd');
+    vif('d').dead = true;
+    deDeCombat(95);
+    jeter(5);
+    expect(banc.getState().facing['h']).toBe('N');
+  });
+
   it('Regard : l’Avantage se règle avant le dé, de 1 à tout l’Avantage, tout par défaut ; l’Action est prise (LDB 85 l.290)', () => {
-    bataille(REGARD, 5);
+    bataille(porte(REGARD), 5);
     activer(REGARD);
     const id = etape('manoeuvre')!.id;
     expect(etape('manoeuvre')!.meta?.avantage).toBe(5);
@@ -118,19 +166,37 @@ describe('manœuvre de créature d’un héros, étape de la cascade (LDB 85)', 
     expect(etape('manoeuvre')!.meta?.avantage).toBe(1);
     banc.getState().jetRegler('cascade', 'avantage', 2, id);
     deDeCombat(95);
-    jeter('manoeuvre', 5);
+    jeter(5);
     expect([elanDe(vif('h')), banc.getState().battle!.acted, vif('e').wounds.current]).toEqual([3, true, 9]);
   });
 
+  it('Regard : l’Avantage ne se règle plus après le dé', () => {
+    bataille(porte(REGARD), 4);
+    activer(REGARD);
+    const id = etape('manoeuvre')!.id;
+    banc.getState().jetLancer('cascade', id);
+    banc.getState().jetRegler('cascade', 'avantage', 1, id);
+    expect(etape('manoeuvre')!.meta?.avantage).toBe(4);
+  });
+
+  it('Regard : la cible cliquée prend les Dégâts, pas l’ennemi le plus proche', () => {
+    bataille(porte(REGARD), 2);
+    ennemi('e2', { x: 3, y: 2 });
+    activer(REGARD);
+    deDeCombat(95);
+    jeter(5);
+    expect([vif('e').wounds.current, vif('e2').wounds.current]).toEqual([9, 12]);
+  });
+
   it('l’Avantage d’une manœuvre à prix fixe ne se règle pas', () => {
-    bataille(SOUFFLE, 3);
+    bataille(AU_SOUFFLE, 3);
     activer(SOUFFLE);
     banc.getState().jetRegler('cascade', 'avantage', 3, etape('manoeuvre')!.id);
     expect(etape('manoeuvre')!.meta?.avantage).toBe(2);
   });
 
   it('annulée avant le dé : rien n’est payé, l’Action reste', () => {
-    bataille(SOUFFLE, 3);
+    bataille(AU_SOUFFLE, 3);
     activer(SOUFFLE);
     banc.getState().jetAnnuler('cascade');
     expect([elanDe(vif('h')), banc.getState().battle!.acted, banc.getState().pendingCascade, vif('e').wounds.current]).toEqual([3, false, null, 12]);
@@ -138,7 +204,7 @@ describe('manœuvre de créature d’un héros, étape de la cascade (LDB 85)', 
 
   it('Auto-combat : le héros conduit par l’IA lance son Regard sans fenêtre, par la même étape, tout son Avantage dépensé', () => {
     banc = ouvrirLeBanc({ catalogue: CAT, cadence: 'auto' });
-    bataille(REGARD, 4);
+    bataille(porte(REGARD), 4);
     vif('h').weapons = [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [], uid: 'epee' }] as never;
     vif('e').pos = { x: 3, y: 2 };
     deDeCombat(5);
@@ -147,5 +213,4 @@ describe('manœuvre de créature d’un héros, étape de la cascade (LDB 85)', 
     banc.abandonner();
     expect([banc.getState().pendingCascade, elanDe(vif('h')), vif('e').wounds.current]).toEqual([null, 0, 9]);
   });
-
 });

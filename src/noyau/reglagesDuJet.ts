@@ -236,7 +236,7 @@ const offreDeLaVoie = (s: Jeu): FermetureDuJet | null => {
 const offreDeLAvantage = (s: Jeu & Partial<CatalogueDeLaPartie>): FermetureDuJet | null => {
   const pc = s.pendingCascade;
   const e = pc?.participants[pc.cursor];
-  const attaquant = e?.kind === 'manoeuvre' && !e.result ? inBattleId(s.battle, e.actorId) : undefined;
+  const attaquant = e?.kind === 'manoeuvre' ? inBattleId(s.battle, e.actorId) : undefined;
   return attaquant && attaqueDeCle(attaquant.traits ?? [], String(e?.meta?.attaque), catalogueDu(s))?.modeDAvantage === 'variable' ? null : 'nonOffert';
 };
 

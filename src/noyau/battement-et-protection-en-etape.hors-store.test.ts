@@ -16,6 +16,7 @@ import { applyOps } from '../engine/ops';
 import { makeRNG } from '../engine/dice';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { FLOWS } from './rollFlowSpecs';
+import { avanceEtapeCascade } from './cascade.testkit';
 
 const TALENT = 'battement-de-la-fixture';
 const SOURCE = { book: 'livre-de-base', page: 1 };
@@ -66,13 +67,8 @@ const heros = (p: Partial<Combatant> = {}) => combattant({ id: 'h', pos: { x: 2,
 const etape = (kind: string) => banc.getState().pendingCascade?.participants.find((s) => s.kind === kind);
 const vif = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 const journal = () => banc.getState().battle!.log.map((e) => texteDe(e.entree)).join('\n');
-/** Le d100 `de` posé sur l'étape `kind`, validée. */
-function jeter(kind: string, de: number): void {
-  const id = etape(kind)!.id;
-  banc.getState().jetLancer('cascade', id);
-  banc.getState().jetImposerLeResultat('cascade', de, id);
-  banc.getState().jetValider('cascade');
-}
+/** L'étape courante de la cascade jouée par le kit, son d100 posé à `de`. */
+const jeter = (de: number) => avanceEtapeCascade(banc.getState, () => de);
 
 describe('Battement, étape de la cascade (LDB 10 l.103)', () => {
   it('l’étape : Test de Corps à corps du héros, non opposé, l’adversaire désigné, annulable avant le dé', () => {
@@ -88,7 +84,7 @@ describe('Battement, étape de la cascade (LDB 10 l.103)', () => {
   it('réussite au DR 2 : l’adversaire perd 1 Avantage et 1 par DR ; l’Action est prise', () => {
     bataille(heros(), ennemi('e', 3, { advantage: elanFixe(5) }));
     banc.getState().faireUnBattement('e');
-    jeter('battement', 20);
+    jeter(20);
     expect([elanDe(vif('e')), banc.getState().battle!.acted, banc.getState().pendingCascade]).toEqual([2, true, null]);
     expect(journal()).toMatch(/Battement/);
   });
@@ -96,7 +92,7 @@ describe('Battement, étape de la cascade (LDB 10 l.103)', () => {
   it('échec : l’Avantage adverse reste ; l’Action est prise', () => {
     bataille(heros(), ennemi('e', 3));
     banc.getState().faireUnBattement('e');
-    jeter('battement', 90);
+    jeter(90);
     expect([elanDe(vif('e')), banc.getState().battle!.acted]).toEqual([3, true]);
   });
 
@@ -185,7 +181,7 @@ describe('Bénédiction de Protection, étape de la cascade (LDB 41 l.142)', () 
 
   it('échec : l’attaque n’a pas lieu, rien n’est consommé', () => {
     declarer();
-    jeter('protection', 90);
+    jeter(90);
     banc.jusquA((st) => !!st.pendingAttack);
     expect([banc.getState().pendingAttack, banc.getState().pendingCascade, banc.getState().battle!.acted]).toEqual([null, null, false]);
     expect(journal()).toMatch(/ne peut se résoudre/);
@@ -193,7 +189,7 @@ describe('Bénédiction de Protection, étape de la cascade (LDB 41 l.142)', () 
 
   it('réussite : l’attaque déclarée a lieu, sur la cible bénie', () => {
     declarer();
-    jeter('protection', 10);
+    jeter(10);
     banc.jusquA((st) => !!st.pendingAttack);
     expect(banc.getState().pendingAttack).toMatchObject({ attackerId: 'h', targetId: 'e' });
     expect(journal()).toMatch(/surmonte sa honte/);

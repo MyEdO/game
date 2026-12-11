@@ -195,14 +195,14 @@ export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, path:
   const battle = get().battle;
   if (!battle?.zones?.length || !path.length) return;
   const resolveCaster = (id?: string) => (id ? actorIn(get(), id) : undefined);
-  const { forgerUnId, campaignNarratif } = get();
-  const lines = crossZones(battle.zones, mover, path, resolveCaster, battleRng(), forgerUnId, objetDuNarratif(campaignNarratif));
+  const { forgerUnId, campaignNarratif, catalogue } = get();
+  const lines = crossZones(battle.zones, mover, path, resolveCaster, battleRng(), forgerUnId, objetDuNarratif(campaignNarratif), catalogue);
   for (const l of lines) battle.log.push(ev('etat', l, mover.id));
   if (lines.length) bus.emit(EVT.SCENE_DIRTY);
-  if (mover.dead || isOutOfAction(mover)) return;
+  if (mover.dead || isOutOfAction(mover, catalogue)) return;
   for (const z of battle.zones) {
     if (!z.crossTest || !path.some((p) => zoneCovers(z, p))) continue;
-    if (zoneSansEffetSur(z, mover)) { battle.log.push(ev('information', ligneDeTexte(t('cf.immuniteAuDomaine', { name: nomDe(mover), spell: z.label })), mover.id)); continue; }
+    if (zoneSansEffetSur(z, mover, catalogue)) { battle.log.push(ev('information', ligneDeTexte(t('cf.immuniteAuDomaine', { name: nomDe(mover), spell: z.label })), mover.id)); continue; }
     battle.log.push(ev('deplacement', ligneDeTexte(t('cf.traverseeDeZone', { name: nomDe(mover), zone: z.label })), mover.id));
     bus.emit(EVT.SCENE_DIRTY);
     const caster = resolveCaster(z.casterId) ?? mover;
