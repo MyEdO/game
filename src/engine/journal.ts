@@ -273,6 +273,9 @@ export const ligneDeTexte = (texte: string, habit: HabitDeLEntree = {}): EntreeL
   ...(habit.rattache ? { rattache: true } : {}),
 });
 
+/** L'entrée `narration` de la prose d'auteur `texte`, dite telle quelle. */
+export const entreeDeNarration = (texte: PlayerText): EntreeDuJournal => ({ sorte: 'narration', texte });
+
 /** L'entrée de la conséquence de `source` non appliquée, ce qu'elle visait (`absent`) n'étant plus en jeu. */
 export const entreeDeConsequencePerdue = (source: SourceDuFait, absent: 'cible' | 'navire'): EntreeDuJournal => ({ sorte: 'consequencePerdue', source, absent });
 

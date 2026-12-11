@@ -917,7 +917,7 @@ function videEnTenantLeTour(o: PartieAuGroupe): string[] {
 }
 /** Les issues du Test de Force de `tourDUnGroupeIvre` au journal de `o`. */
 const issuesDuTest = (o: PartieAuGroupe): string[] =>
-  o.partie.etat().journal.flatMap((e) => (e.sorte === 'ligne' && (e.texte === 'réussi' || e.texte === 'raté') ? [e.texte] : []));
+  o.partie.etat().journal.flatMap((e) => (e.sorte === 'narration' && (e.texte === 'réussi' || e.texte === 'raté') ? [e.texte] : []));
 /** Un tour de 24 h dont le pas rencontre un Test (MyEdO/game#5803) : le groupe vivant hors de la carte, lancé sur la scène
  *  de route ; les conquérants `ma`, Encombré, frais et nourri, en X ; un Test de Force programmé à +2 h (`delayedEffect`) ;
  *  le tour résolu, suspendu au Test, la suite de son pas confiée. */

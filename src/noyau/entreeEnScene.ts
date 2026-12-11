@@ -8,7 +8,8 @@ import { poserCapDuGroupe } from './monde/combatants';
 import { etatInitialDuJeu, type Jeu } from './etat';
 import * as possessionsFlow from './possessionsFlow';
 import { bus, EVT } from './bus';
-import { ligneDeTexte } from '../engine/journal';
+import { entreeDeNarration } from '../engine/journal';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { openEncounterPsych } from './encounterPsychFlow';
 import { pushReveal } from './combatEffects';
 import { emptyNarratif } from './monde/campaignNarratif';
@@ -64,7 +65,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       } = s;
       const groupe = premierJeuDuGroupePourLaDestinee(s, s.party);
       const { compagnies } = avecLaPosition(s, null);
-      const journal = scene.startMessage ? [ligneDeTexte(scene.startMessage.texte)] : [];
+      const journal = scene.startMessage ? [entreeDeNarration(dataLabel(scene.startMessage.texte))] : [];
       const capEntrant = start?.facing ?? spawnFacing(pos, rectJouable(scene));
       const neuf = etatInitialDuJeu(campaignStart(s.catalogue));
       set({
@@ -100,7 +101,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       // skippable ; le Journal garde l'archive consultable. Poussée APRÈS `openEncounterPsych` et en
       // séquence PROPRE (`own`) : la carte passe DEVANT les Tests de Sang-froid de la rencontre, qui
       // sont parqués par la doctrine du slot et repris à la clôture de la carte — jamais perdus.
-      if (scene.startMessage) pushReveal(set, { kind: 'entreeEnScene', title: scene.label, lines: [ligneDeTexte(scene.startMessage.texte)], sceneId: scene.id }, { own: true });
+      if (scene.startMessage) pushReveal(set, { kind: 'entreeEnScene', title: scene.label, lines: [entreeDeNarration(dataLabel(scene.startMessage.texte))], sceneId: scene.id }, { own: true });
     },
     chargerLeProjet: ({ scenes, entryId, worldMap, narratif, projet }) => {
       // Enregistre toutes les scènes du projet (pour que les portes reveal:'door'
@@ -208,7 +209,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
         campaignSceneId: target.id,
         enSceneDepuis: s.travelPlan ? null : s.gameTime,
       }));
-      if (target.startMessage) get().ecrireAuJournal(ligneDeTexte(target.startMessage.texte));
+      if (target.startMessage) get().ecrireAuJournal(entreeDeNarration(dataLabel(target.startMessage.texte)));
       get().avancerLeTemps(TIME_COST.sceneTransition); // seam « tout est horodaté » : 0 en intérieur (paramétrable, #T2 extérieur/voyage)
       bus.emit(EVT.SCENE_DIRTY);
       // Point de reprise de l'hôte AVANT qu'une rencontre ne démarre le combat.
@@ -217,7 +218,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       // N1 : entrée de zone (transition) en MODALE — étape d'AFFICHAGE skippable (Journal = archive),
       // poussée APRÈS `openEncounterPsych` et en séquence PROPRE (`own`), pour la même raison qu'à
       // `lancerLaScene` : la carte passe devant, les Tests de rencontre sont parqués puis repris.
-      if (target.startMessage) pushReveal(set, { kind: 'entreeEnScene', title: target.label, lines: [ligneDeTexte(target.startMessage.texte)], sceneId: target.id }, { own: true });
+      if (target.startMessage) pushReveal(set, { kind: 'entreeEnScene', title: target.label, lines: [entreeDeNarration(dataLabel(target.startMessage.texte))], sceneId: target.id }, { own: true });
       // Teardown de la bataille close sans issue (couture UNIVERSELLE, noyau/cascade.ts), comme les sorties d'issue de
       // combat (`sortiesDIssueDeCombat`) : la pile parquée reprend, slot libre ; sinon à la clôture de ce qui le tient.
       if (close) resumeSuspendedCascade(get, set);

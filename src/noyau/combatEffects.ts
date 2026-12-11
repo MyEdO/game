@@ -254,7 +254,7 @@ import { emporterLesObjets, normaliserLesAppuis } from './monde/poseDuDecor';
 import { nomDe } from '../engine/nom';
 import { hasActiveFlag } from '../engine/activeFlags';
 import { compagnieParId, effectifDeLaCompagnie, positionDuGroupe, refusAutreLieu, refusEnRoute, type CampsDeLaRencontre } from './compagnies';
-import { campDuJet, entreeDeConsequencePerdue, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, entreeDeConsequencePerdue, entreeDeNarration, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 
 // Effets de scène/campagne (`Effect[]`) appliqués par le store : le grand `applyEffects`
 // (setFlag/journal/dons/transitions/tests/soins…) + la brique de butin ATTRIBUABLE
@@ -2200,7 +2200,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     group: 'Narration', label: libelleEffet('journal'), icon: 'journal/detail',
     make: () => ({ type: 'journal', desc: undefined, descRef: undefined, adapteDe: undefined }),
     refusDOuverture: sansRefus,
-    apply: (e, env) => { if (e.desc) env.get().ecrireAuJournal(ligneDeTexte(e.desc)); },
+    apply: (e, env) => { if (e.desc) env.get().ecrireAuJournal(entreeDeNarration(dataLabel(e.desc))); },
   },
   document: {
     group: 'Narration', label: libelleEffet('document'), icon: 'fichier/document',
