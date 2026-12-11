@@ -9792,7 +9792,8 @@ function etapeDeRecharge(get: Get, porteur: Combatant, arme: Weapon): BuiltCasca
       const projectiles = attackTestOf(c, w, 'distance', { cat });
       return projectiles.skill ? [{ test: projectiles }, { test: { characteristic: 'capacite-de-tir' } }] : [{ test: projectiles }];
     },
-    meta: { porteur: porteur.id, arme: arme.uid ?? '', indice, source: entiteDAction(piece ? 'rechargement-piece' : 'rechargement') },
+    extendedDrTarget: indice,
+    meta: { porteur: porteur.id, arme: arme.uid ?? '', source: entiteDAction(piece ? 'rechargement-piece' : 'rechargement') },
     annulable: {},
   }, cat);
 }
@@ -9812,7 +9813,7 @@ function appliquerLaRecharge(get: Get, set: SetFn, step: CascadeStep & { result:
   const porteur = garanti(inBattleId(battle, String(step.meta?.porteur)), String(step.meta?.porteur), 'porteur de la recharge');
   const jeteur = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'jeteur de la recharge');
   const arme = garanti(porteur.weapons.find((w) => (w.uid ?? '') === step.meta?.arme), String(step.meta?.arme), 'arme rechargée');
-  const indice = Number(step.meta?.indice);
+  const indice = garanti(step.extendedDrTarget, step.id, 'indice de la recharge');
   porteur.aiming = false;
   const { total: cumul, done, echoue } = progresDeRecharge(step.result, reloadProgressOf(porteur, arme), indice, jeteur, arme);
   const total = echoue ? 0 : cumul; // CRB 076 l.113
@@ -9849,7 +9850,8 @@ export function etapeDeDissipation(get: Get, lanceur: Combatant, cible: Dispella
       tenter: tenteLeContreSort(cat),
     },
     test: voieDuContreSort(cat),
-    meta: { lanceur: lanceur.id, sort: cible.spellId, lanceurDuSort: cible.casterId, ni: cible.ni, libelle: cible.label, source: entiteDAction('dissipation-sort') },
+    extendedDrTarget: cible.ni,
+    meta: { lanceur: lanceur.id, sort: cible.spellId, lanceurDuSort: cible.casterId, libelle: cible.label, source: entiteDAction('dissipation-sort') },
     annulable: {},
   }, cat);
 }
@@ -9859,7 +9861,7 @@ export function etapeDeDissipation(get: Get, lanceur: Combatant, cible: Dispella
  *  VDM 02 l.182-186 ; CRB 076 l.113 */
 function appliquerLaDissipation(get: Get, set: SetFn, step: CascadeStep & { result: CascadeRoll }): Applique {
   const cat = get().catalogue;
-  const sort = { spellId: String(step.meta?.sort), spellCasterId: String(step.meta?.lanceurDuSort), ni: Number(step.meta?.ni) };
+  const sort = { spellId: String(step.meta?.sort), spellCasterId: String(step.meta?.lanceurDuSort), ni: garanti(step.extendedDrTarget, step.id, 'NI du Sort dissipé') };
   const libelle = dataLabel(String(step.meta?.libelle));
   const participants = participantsDuJet(step).flatMap((id) => actorIn(get(), id) ?? []);
   const { total, done, echoue } = progresDeDissipation(sort, participants, step.result, cat);
@@ -10029,7 +10031,7 @@ function psychDueFor(get: Get, c: Combatant, t: PsychDue, round: number): Combat
   const { skill, difficulty } = psychTest(t.kind, sansPeur);
   const skillLabel = refLabel('skills', skill, undefined, get().catalogue);
   // Peur de combat = Test ÉTENDU (LDB 21 l.25) : le cumul `prevDR`→`indice` voyage SUR LA RANGÉE
-  // (`extendedDrTarget`/`extendedDrDone` de `BatchParticipant`) — SOURCE UNIQUE de la présentation
+  // (`extendedDrTarget`/`extendedDrDone` de la rangée) — SOURCE UNIQUE de la présentation
   // « barre de DR cumulé » avec la cartographie de voyage (`travelPostes.ts`) : la fenêtre ne
   // recalcule rien depuis `psychologieDeCombat` (aucune arithmétique dupliquée, #329 marque 9).
   const extended = psychResolution(t.kind).mode === 'etendu';

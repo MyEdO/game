@@ -681,6 +681,9 @@ const ligneDuDetail = (id: 'attaquant' | 'defenseur', qui: string, d: RollBreakd
 
 const jete = <T extends object>(r: T | EchecSansJet | null | undefined): T | null => (estJete(r) ? r : null);
 
+/** Une étape est un Test étendu quand elle, ou l'une de ses rangées, porte sa valeur cible. LDB 12 l.174 */
+const estEtendue = (step: CascadeStep): boolean => step.extendedDrTarget != null || !!step.participants?.some((p) => p.extendedDrTarget != null);
+
 function sorteDe(flux: FlowKey, lignes: LigneLue[], oppose: OppositionEnVue | null): SorteDeJet {
   if (oppose) return 'oppose';
   if (flux === 'testEtendu' || flux === 'focalisation' || flux === 'chirurgie') return 'etendu';
@@ -971,7 +974,7 @@ function opposeDEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, 
   const flux = step.participants ? 'cascadeEnBande' : 'cascade';
   const opp = step.meta?.opposed;
   const fige = stepOpposedFreeze(step);
-  if (!opp || !fige) return vue(flux, [reponse, ...seconde]);
+  if (!opp || !fige) return vue(flux, [reponse, ...seconde], null, undefined, estEtendue(step) ? 'etendu' : undefined);
   const revele = jetFigeRevele(s, JET_FIGE.cascade(step));
   const auteur = opp.attackerId && !porteurEnVue(s, opp.attackerId)
     ? { ...opp, attackerName: nomEnVue(s, opp.attackerId) ?? '' }
@@ -985,7 +988,7 @@ function opposeDEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, 
   const issue = taverne?.issue;
   const gagnante = issue?.gagnant === 'joueur' ? 1 : issue?.gagnant === 'adversaire' ? 0 : null;
   return vue(flux, [adversaire, reponse, ...seconde], revele && issue ? { gagnante, drNet: issue.drNet } : opposition, undefined,
-    taverne?.etendue ? 'etendu' : 'oppose');
+    estEtendue(step) ? 'etendu' : 'oppose');
 }
 
 function jetPropre(r: CascadeRoll | null, oppose: boolean, forcee: boolean | undefined, cat: Catalogue): CascadeRoll | null {
@@ -1003,7 +1006,7 @@ function lireEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, cou
     const gagnant = issue?.gagnant === 'joueur' ? taverne?.joueurId : issue?.gagnant === 'adversaire' ? taverne?.adversaireId : null;
     const indexGagnant = lignes.findIndex((l) => l.qui === gagnant);
     const opposition = issue ? { gagnante: indexGagnant >= 0 ? indexGagnant : null, drNet: issue.drNet } : null;
-    const sorte = taverne ? taverne.etendue ? 'etendu' : 'oppose' : 'multiple';
+    const sorte = estEtendue(step) ? 'etendu' : taverne ? 'oppose' : 'multiple';
     return [vue('cascadeEnBande', lignes, opposition, step.meta?.aggregateDRMods, sorte)];
   }
   if (step.refus != null) return [];
@@ -1011,7 +1014,7 @@ function lireEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, cou
     const r = jete(step.result);
     const reponse = [{ ...ligne(step.actorId, step.rollLabel, jetPropre(r, !!step.meta?.opposed, step.forcee, cat), step.target, { reference: referenceDuSujet(step.teste), mods: step.mods, sources: cibleMesuree(step).sources, forcee: step.forcee }, cat), ...faitsPublies(s, step, faitsDeLEtape(s, step)) },
       ...(step.second ? [ligne(step.actorId, step.second.label, secondReadOf(step.second, r) ?? null, step.second.target, { reference: referenceDuSujet(step.second.teste), forcee: step.forcee }, cat)] : [])];
-    return [courante || step.meta?.opposed ? opposeDEtape(s, step, reponse, r, step.base, cat) : vue('cascade', reponse)];
+    return [courante || step.meta?.opposed ? opposeDEtape(s, step, reponse, r, step.base, cat) : vue('cascade', reponse, null, undefined, estEtendue(step) ? 'etendu' : undefined)];
   }
   if (step.table) {
     const r = step.table.result;

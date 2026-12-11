@@ -17,7 +17,8 @@ import { ciblePsy } from '../engine/psych/ciblage';
 import { serveChef } from './monde/shipPostes';
 import { buildStageSteps } from './travelPostes';
 import { applierDe } from './cascade';
-import { avanceEtapeCascade } from './cascade.testkit';
+import { avanceEtapeCascade, cascadeDeTest } from './cascade.testkit';
+import { jetsEnVue } from './jetsEnVue';
 import { etapeDuGenre } from './cargaison.testkit';
 import { garanti } from '../lib/garanti';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -83,6 +84,13 @@ describe('Peur de combat — la barre de la rangée = le cumul appliqué (LDB 21
     expect(peur.surmontee).toBeFalsy();
   });
 
+  it('la bande de Peur se projette en Test étendu, avant et après le dé (LDB 12 l.174)', () => {
+    const { H } = peurEntamee(5, 3);
+    expect(jetsEnVue(banc.getState())).toMatchObject([{ flux: 'cascadeEnBande', sorte: 'etendu' }]);
+    jet(H.id, 1, true);
+    expect(jetsEnVue(banc.getState())).toMatchObject([{ flux: 'cascadeEnBande', sorte: 'etendu' }]);
+  });
+
   it('Sans Peur, réussite DR 1 sur l’Indice 4 : la barre annonce 4/4, la Peur est surmontée', () => {
     const { H, E } = peurEntamee(4, 0, true);
     expect(row(H.id).meta?.sansPeur).toBe(true);
@@ -114,10 +122,23 @@ describe('Poste servi à effectif COMPLET — la cible appliquée est celle anno
     banc.setState({ battle: { combatants: [ship, ...servants], order: ['ship'], turn: 0, round: 1, acted: false, log: [], crewActed: {} } as never,
       party: crew.map(servant), facing: { ship: 'N' }, scene: null as never });
     banc.getState().rechargerLArme('canon');
-    expect(etapeDuGenre(banc.getState, 'recharge')?.meta?.indice).toBe(6);
+    expect(etapeDuGenre(banc.getState, 'recharge')?.extendedDrTarget).toBe(6);
     avanceEtapeCascade(banc.getState, (e) => garanti(e.target, e.id, 'cible') - 20);
     const apres = banc.getState().battle!.combatants.find((c) => c.id === 'ship')!.postes![0];
     expect(apres.loaded).toBe(true);
+  });
+});
+
+describe('La Recharge, Test étendu, se projette en `sorte: \'etendu\'` (LDB 62 l.335 ; LDB 12 l.174)', () => {
+  it('arbalète Recharge 2 : l’étape mono se projette en Test étendu avant le dé, puis le cumul s’applique', () => {
+    const arbalete = { uid: 'arb', label: 'Arbalète', type: 'distance', group: 'arbalete', damage: { flat: 9, plusBF: false }, range: 60,
+      reload: 2, loaded: false, reloadProgress: 0, qualities: [{ id: 'recharge', value: 2 }] } as unknown as Weapon;
+    const tireur = combattantDeTest({ id: 't', label: 'Tireur', kind: 'heros', weapons: [unarmedWeapon(), arbalete], pos: { x: 5, y: 5 } });
+    banc.setState({ battle: { combatants: [tireur], order: ['t'], turn: 0, round: 1, acted: false, log: [] } as never, party: [tireur], scene: null as never });
+    banc.getState().rechargerLArme('arb');
+    expect(jetsEnVue(banc.getState())).toMatchObject([{ flux: 'cascade', sorte: 'etendu' }]);
+    avanceEtapeCascade(banc.getState, (e) => garanti(e.target, e.id, 'cible') - 10);
+    expect(banc.getState().battle!.combatants[0].weapons.find((x) => x.uid === 'arb')!.reloadProgress).toBe(1);
   });
 });
 
@@ -177,5 +198,15 @@ describe('Cartographie à deux (EDOC 8 l.161) : la barre de chaque rangée suit 
     const agg = steps.find((s) => s.kind === 'etapeBilan')!;
     applierDe('etapeBilan')!(banc.getState, banc.setState, agg, undefined, { steps, index: steps.indexOf(agg) });
     expect(banc.getState().travelPlan!.extendedProgress).toBe(1);
+  });
+
+  it('la bande des postes qui porte la cartographie se projette en Test étendu (LDB 12 l.174)', () => {
+    const carto = combattantDeTest({ id: 'c', label: 'c', kind: 'heros', weapons: [unarmedWeapon()],
+      skills: [{ id: 'metier', spec: 'cartographe', characteristic: 'dexterite', advances: 20 }] });
+    banc.setState({ party: [carto], worldMap: { routes: [{ id: 'r' }] } as never,
+      travelPlan: { routeId: 'r', km: 24, etapes: 1, postes: { c: { activityId: 'etablir-cartes' } }, extendedProgress: 0 } as never });
+    const bande = buildStageSteps(banc.getState, banc.setState, 'beau', 'ete', 0).find((s) => s.kind === 'etapePosteEnBande')!;
+    banc.setState({ pendingCascade: cascadeDeTest([bande]) });
+    expect(jetsEnVue(banc.getState())).toMatchObject([{ flux: 'cascadeEnBande', sorte: 'etendu' }]);
   });
 });

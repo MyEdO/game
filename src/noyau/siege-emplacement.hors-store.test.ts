@@ -204,7 +204,7 @@ describe('(D) Recharge — Test étendu du chef rechargeant l’emplacement au s
     banc.getState().rechargerLArme(item.uid);
     const e = etapeDuGenre(banc.getState, 'recharge')!;
     expect(e.actorId).toBe('chef');
-    expect(e.meta?.indice).toBe(3); // Recharge 3, équipage complet (chef + s1 ≥ Indice 2) → pas doublée
+    expect(e.extendedDrTarget).toBe(3); // Recharge 3, équipage complet (chef + s1 ≥ Indice 2) → pas doublée
     banc.getState().jetRegler('cascade', 'participants', ['chef', 's1'], e.id);
     expect(etapeDuGenre(banc.getState, 'recharge')!.support?.ids).toEqual(['s1']); // MDG 12 l.462
   });

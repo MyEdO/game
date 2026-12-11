@@ -1084,6 +1084,8 @@ export interface RollParticipant extends PendingBase {
   easedBy?: string;
   /** +DR ajouté au DR d'un jet RÉUSSI, Talent baké à la construction (`drDuJetDeCascade`). LDB 10 l.19 ; MDG 09 l.54 */
   bonusSlOnSuccess?: number;
+  /** Valeur cible d'un Test ÉTENDU : sa présence fait de ce jet un Test étendu. LDB 12 l.174 */
+  extendedDrTarget?: number;
 }
 
 /** Le pending d'un flux multi (parallèle ou séquentiel) porte SES slots. Le câblage vit dans

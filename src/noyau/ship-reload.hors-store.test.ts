@@ -53,7 +53,7 @@ describe('rechargerLArme sur la pièce d’un navire — Test étendu du chef (L
     const e = recharge()!;
     expect(e.actorId).toBe('gunner');
     expect(e.meta?.arme).toBe('canon');
-    expect(e.meta?.indice).toBe(6);
+    expect(e.extendedDrTarget).toBe(6);
   });
 
   it('réussite suffisante → la PIÈCE est rechargée ; l’Action du chef est dépensée, pas celle du navire (LDB 13 l.106, arbitrage #3595)', () => {

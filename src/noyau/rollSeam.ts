@@ -1302,6 +1302,8 @@ interface MonoBase {
   requireSL?: number;
   /** +DR d'un jet réussi (`RollParticipant.bonusSlOnSuccess`). */
   bonusSlOnSuccess?: number;
+  /** Valeur cible d'un Test étendu (`RollParticipant.extendedDrTarget`). */
+  extendedDrTarget?: number;
   /** ENJEU du jet (#1117) — DÉCLARATION REQUISE (#1262 V2 L6d) : le champ est requis, une
    *  étape mono ne se déclare pas sans parler de son enjeu. La valeur peut être `undefined`
    *  (résiduel : un porteur non résoluble, cf. `monoStep`, qui le REFUSE bruyamment) — ce que le type
@@ -1413,6 +1415,7 @@ export function monoStep(spec: MonoSpec, cat: Catalogue = catalogueDuProcessus()
     ...(spec.contexte ? { contexte: spec.contexte } : {}),
     ...(spec.requireSL ? { requireSL: spec.requireSL } : {}),
     ...(spec.bonusSlOnSuccess ? { bonusSlOnSuccess: spec.bonusSlOnSuccess } : {}),
+    ...(spec.extendedDrTarget != null ? { extendedDrTarget: spec.extendedDrTarget } : {}),
     ...(spec.stake ? { stake: spec.stake } : {}),
     ...(spec.second ? { second: spec.second } : {}),
     ...(spec.reveal ? { reveal: spec.reveal } : {}),

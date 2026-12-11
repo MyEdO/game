@@ -230,6 +230,6 @@ describe('admis, chaque geste joue encore', () => {
   it('dissiperLeSort ouvre la Dissipation', () => {
     enBataille();
     g().dissiperLeSort('a', 'malefice', 'sorcier');
-    expect([refus() ?? null, etapeDuGenre(g, 'dissipation')?.meta?.ni]).toEqual([null, 2]);
+    expect([refus() ?? null, etapeDuGenre(g, 'dissipation')?.extendedDrTarget]).toEqual([null, 2]);
   });
 });

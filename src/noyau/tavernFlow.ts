@@ -1049,10 +1049,12 @@ function tavernRound(get: Get, seq: SequenceState<TavernPayload>, rng: RNG): Seq
     },
   }, cat);
 
+  // LDB 12 l.174
+  const etendu = seq.parametres.target != null ? { extendedDrTarget: seq.parametres.target } : {};
   if (opponentHero) {
     const rows = [
-      tavernRow(get, p, challenger, game, p.choices?.[challenger.id]),
-      tavernRow(get, p, opponentHero, game, p.choices?.[opponentHero.id]),
+      { ...tavernRow(get, p, challenger, game, p.choices?.[challenger.id]), ...etendu },
+      { ...tavernRow(get, p, opponentHero, game, p.choices?.[opponentHero.id]), ...etendu },
     ];
     const band = bandStep({
       id: idDansLaSequence(get, TAVERN_ROUND_KIND), // id = ADRESSE ; la MANCHE voyage sur `meta.round` (#1852)
@@ -1101,6 +1103,7 @@ function tavernRound(get: Get, seq: SequenceState<TavernPayload>, rng: RNG): Seq
     difficulty,
     ligne: { test, ...(surLaCible.length ? { surLaCible } : {}) },
     ...(second ? { second } : {}),
+    ...etendu,
     stake,
     meta: {
       gameId: game.id, opponentValue: p.opponentValue, opponentName: p.opponentName,
@@ -1170,7 +1173,7 @@ export function mancheOpposeeDeTaverneEnVue(s: Jeu, etape: CascadeStep, cat: Cat
   if (!jeu || jeu.roundShape || jeu.combined || jeu.sides?.length) return null;
   const jets = jetsDesCamps(get, p, etape);
   const issue = jets ? issueDeLaManche(jeu, seq, jets) : null;
-  return { joueurId: p.challengerId, adversaireId: p.opponentId, etendue: seq.parametres.target != null, issue };
+  return { joueurId: p.challengerId, adversaireId: p.opponentId, issue };
 }
 
 /**
