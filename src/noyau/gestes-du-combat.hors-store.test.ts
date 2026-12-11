@@ -31,16 +31,23 @@ const TALENT = 'talent-de-la-fixture-5876';
 const MONTURE = 'monture-de-la-fixture-5876';
 const DISTRAIRE = 'distraire-de-la-fixture-5876';
 const SOURCE = { book: 'livre-de-base', page: 1 };
+/** Les actions dont le test du coût joue l'étape, à leur `coutAction` déclaré : les étapes les nomment par leur id. */
+const ACTIONS_JOUEES = [
+  { id: 'frenesie', type: 'actions', label: 'Frénésie', surface: 'grille', gate: ['frenesie-possible', 'action-libre'], run: 'entrerEnFrenesie', coutAction: 'action', rule: { id: 'frenesie', type: 'talent' }, rendu: null },
+  { id: 'dissipation-sort', type: 'actions', label: 'Dissiper ce sort', surface: 'grille', gate: 'action-libre-hors-frenesie', run: 'dissiperLeSort', candidates: 'sorts-a-dissiper', coutAction: 'action', rule: { id: 'dissipation', type: 'regle' }, rendu: null },
+  { id: 'rechargement', type: 'actions', label: 'Recharger', surface: 'deduite-du-set', gate: ['action-libre-hors-frenesie', 'arme-a-recharger'], run: 'rechargerLArme', candidates: 'armes-a-recharge', coutAction: 'action', rule: { id: 'recharge', type: 'quality' }, rendu: null },
+  { id: LIBERATION, type: 'actions', label: 'Libération de la fixture', surface: 'grille', gate: ['action-libre', 'etat-porte', 'etat-recuperable-par-test', 'remede-atteignable'], run: 'seRemettreDeLEtat', coutAction: 'action', rule: { id: 'empetre', type: 'etat' }, rendu: null },
+  { id: 'distraire', type: 'actions', label: 'Distraire', surface: 'grille', gate: ['distraire-connu', 'mouvement-intact', 'hors-verrou-d-etat', 'distraire-cible-eligible'], run: 'tenterDeDistraire', coutAction: 'mouvement', rule: { id: DISTRAIRE, type: 'talent' }, rendu: null },
+] as const;
 
 function catalogueDesGestes() {
   const base = livreDe(catalogueDuBanc(SANS_DEROUTE));
-  const actions = (base['actions.json'] ?? []).map((action) =>
-    action.run === 'seRemettreDeLEtat' && action.rule?.id === 'empetre'
-      ? { ...action, id: LIBERATION, label: 'Libération de la fixture' }
-      : action);
+  const jouees: readonly string[] = ACTIONS_JOUEES.map((a) => a.id);
+  const actions = (base['actions.json'] ?? []).filter((action) =>
+    !jouees.includes(action.id) && !(action.run === 'seRemettreDeLEtat' && action.rule?.id === 'empetre'));
   return catalogueDeTest({
     ...base,
-    'actions.json': actions,
+    'actions.json': [...actions, ...ACTIONS_JOUEES] as never,
     'traits.json': [...(base['traits.json'] ?? []), {
       id: TRAIT, type: 'traits', label: 'Trait de la fixture', desc: 'Texte.', source: SOURCE, rendu: null,
       effects: [{ trigger: 'onRoundStart', on: 'soi', flow: {

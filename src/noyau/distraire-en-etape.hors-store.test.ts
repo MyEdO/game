@@ -1,7 +1,7 @@
 /**
  * Distraire, étape de la cascade (LDB 10 l.362, l.364 ; CRB 021 l.199) : le Test du meneur, opposé au Test `contre` de
  * l'adversaire figé à la construction de l'étape, que le meneur doit remporter (LDB 12 l.160) ; la conséquence
- * (`onDistraction`) et le coût en Mouvement (`actions.json`, `coutAction`). Le Talent est une fixture du catalogue.
+ * (`onDistraction`) et le coût que dit le `coutAction` de l'action. Le Talent et l'action sont des fixtures du catalogue.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { elanFixe } from '../engine/elan.testkit';
@@ -14,6 +14,7 @@ import { effetActif } from '../engine/conditions';
 import { EFFET_DISTRAIT } from '../engine/effetsActifs';
 import type { Combatant } from '../engine/types';
 import { runEnemyAI } from './combatFlow';
+import { fermetureDuReglage } from './rollFlowSpecs';
 
 const TALENT = 'distraire-de-la-fixture';
 const SOURCE = { book: 'livre-de-base', page: 1 };
@@ -26,6 +27,10 @@ function catalogueDuDistraire() {
       id: TALENT, type: 'talents', label: 'Distraire de la fixture', desc: 'Texte.', source: SOURCE, max: 1, test: null,
       combat: { distraire: { tests: [{ id: 'athletisme' }, { id: 'esquive' }], contre: { id: 'calme' } } },
       effects: [{ trigger: 'onDistraction', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'effetDurable', effet: 'distrait', durationRounds: 2 }] } } }],
+    }] as never,
+    'actions.json': [...(base['actions.json'] ?? []).filter((a) => a.id !== 'distraire'), {
+      id: 'distraire', type: 'actions', label: 'Distraire', surface: 'grille', gate: ['distraire-connu', 'mouvement-intact', 'hors-verrou-d-etat', 'distraire-cible-eligible'],
+      run: 'tenterDeDistraire', coutAction: 'mouvement', rule: { id: TALENT, type: 'talent' }, rendu: null,
     }] as never,
   });
 }
@@ -80,6 +85,16 @@ describe('Distraire, étape de la cascade (LDB 10 l.364 ; CRB 021 l.199)', () =>
       meta: { source: { kind: 'action', id: 'distraire' }, opposed: { attackerId: 'e', test: { skill: { id: 'calme' } }, defenderMustWin: true, aT: { roll: 30 } } },
     });
     expect(Object.keys(etape('distraire')!.voies ?? {}), 'chaque Test du Talent est une voie').toHaveLength(2);
+  });
+
+  it('l’étape d’un seul membre : aucun réglage `participants` offert, aucun soutien enrôlé, chaque voie jetée par le seul meneur', () => {
+    duel(ennemi('e', 3), combattant({ id: 'a', pos: { x: 2, y: 3 } }));
+    banc.setState({ party: [vif('h'), vif('a')] });
+    deDeCombat(30);
+    banc.getState().tenterDeDistraire('e');
+    const e = etape('distraire')!;
+    expect(fermetureDuReglage(banc.getState, 'cascade', 'participants', e.id)).toBe('nonOffert');
+    expect([e.support, Object.values(e.voies ?? {}).map((v) => v.equipe)]).toEqual([undefined, [['h'], ['h']]]);
   });
 
   it('victoire : l’adversaire est distrait ; le Mouvement est payé, l’Action reste', () => {

@@ -1,7 +1,6 @@
 /**
  * Battement JOUÉ PAR LE HÉROS (`faireUnBattement` → jetLancer → jetValider, LDB 10 l.103), et le verdict d'offre de
- * Battement et de Distraire (LDB 10 l.364), sur la donnée réelle des deux Talents. Le flux de Distraire :
- * `distraire-en-etape.hors-store.test.ts`.
+ * Battement et de Distraire (LDB 10 l.364), sur la donnée réelle des deux Talents.
  */
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';

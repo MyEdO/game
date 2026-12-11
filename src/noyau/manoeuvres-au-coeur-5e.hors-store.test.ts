@@ -1,10 +1,9 @@
 /**
  * Distract (CRB 021 l.199), Feint (CRB 021 l.262) et Drilled (CRB 021 l.228) sous le cœur `5e` (#6163), joués sous le jeu
- * des tests 5e (`JEU_DE_TEST_5E`) ; la forme du LDB de Distraire (LDB 10 l.364) reste au cœur 4e. Ces tests jouent la
- * donnée réelle des Talents `distraire`, `feinte` et `coude-a-coude`, et ses variantes par cœur.
+ * des tests 5e (`JEU_DE_TEST_5E`) ; la forme du LDB de Distraire (LDB 10 l.364) reste au cœur 4e.
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { ouvrirLeBanc, catalogueDuJeu5e, type Banc } from './banc.testkit';
+import { ouvrirLeBanc, catalogueDuJeu5e, JEU_DE_TEST_5E, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { combatReduit, heroDuDuel, MELEE, reluDans } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
@@ -31,6 +30,24 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
 
 const CAT_5E = catalogueDuJeu5e();
+
+/** Le Talent de Distraire de la fixture : sa forme du LDB, et sa variante du cœur 5e. LDB 10 l.364 ; CRB 021 l.199 */
+const DISTRAIRE = 'distraire-de-la-fixture';
+const TALENT_DISTRAIRE = {
+  id: DISTRAIRE, type: 'talents', label: 'Distraire de la fixture', desc: 'Texte.', source: { book: 'livre-de-base', page: 1 }, max: 1, test: null,
+  combat: { distraire: { tests: [{ id: 'athletisme' }], contre: { id: 'calme' } } },
+  effects: [{ trigger: 'onDistraction', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'effetDurable', effet: 'distrait', durationRounds: 2, finDeRencontre: true }] } } }],
+  variants: [{
+    when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 1 },
+    combat: { distraire: { tests: [{ id: 'athletisme' }, { id: 'representation' }, { id: 'escamotage' }], contre: { id: 'perception' }, portee: 2 } },
+    effects: [{ trigger: 'onDistraction', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'effetDurable', effet: 'distrait', jusquALaFinDuProchainTour: true }, { op: 'spendAdvantage' }] } } }],
+  }],
+};
+/** Le catalogue du jeu des tests sous `composition`, le Talent de Distraire de la fixture et les Talents `ajouts` posés. */
+const catalogueDuDistraire = (composition = catalogueDuProcessus().composition, ...ajouts: object[]): Catalogue =>
+  catalogueAvec({ 'talents.json': [TALENT_DISTRAIRE, ...ajouts] } as never, composition);
+const DISTRAIRE_5E = catalogueDuDistraire(JEU_DE_TEST_5E.composition);
+const DISTRAIRE_4E = catalogueDuDistraire();
 
 afterEach(() => { vi.restoreAllMocks(); });
 
@@ -76,24 +93,24 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
     }
 
     it('gagné : la cible perd le Momentum, ne le regagne pas et ne fait aucun Test avec l’Advantage ; le Mouvement est consommé', () => {
-      const { H: [H], E: [E] } = combat([heroDuDuel()], 1, CAT_5E);
-      apprendre(vif(H), 'distraire');
+      const { H: [H], E: [E] } = combat([heroDuDuel()], 1, DISTRAIRE_5E);
+      apprendre(vif(H), DISTRAIRE);
       poserLElan(vif(E), 1);
       const RAGOT = { skill: { id: 'ragot' } } as const;
-      applyOps(vif(E), [{ op: 'grantReverseToken', skill: { id: 'ragot' }, sens: 'avantage', illimite: true }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: CAT_5E, label: 'Source' });
-      expect(avantageDuTest(vif(E), RAGOT, 71, cibleDuTest(50), CAT_5E), 'témoin : le Test de E a l’Advantage').not.toBeNull();
+      applyOps(vif(E), [{ op: 'grantReverseToken', skill: { id: 'ragot' }, sens: 'avantage', illimite: true }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: DISTRAIRE_5E, label: 'Source' });
+      expect(avantageDuTest(vif(E), RAGOT, 71, cibleDuTest(50), DISTRAIRE_5E), 'témoin : le Test de E a l’Advantage').not.toBeNull();
       distraire(E, true);
       expect(distrait(E)?.duration, 'jusqu’à la fin du prochain Turn de H').toEqual({ scale: 'tours', par: H.id, left: 2 });
       expect(elanDe(vif(E)), 'le Momentum perdu').toBe(0);
       expect(campGain(banc.getState, vif(E), 1, 'leadership'), 'aucun regain').toBeNull();
       expect(elanDe(vif(E))).toBe(0);
-      expect(avantageDuTest(vif(E), RAGOT, 71, cibleDuTest(50), CAT_5E), 'aucun Test avec l’Advantage').toBeNull();
+      expect(avantageDuTest(vif(E), RAGOT, 71, cibleDuTest(50), DISTRAIRE_5E), 'aucun Test avec l’Advantage').toBeNull();
       expect([banc.getState().battle!.movementUsed > 0, banc.getState().battle!.acted], 'le Mouvement, pas l’Action').toEqual([true, false]);
     });
 
     it('le meilleur des Tests du Talent est mené par défaut, une Spécialisation possédée par Test (CRB 021 l.199)', () => {
-      const { H: [H], E: [E] } = combat([heroDuDuel()], 1, CAT_5E);
-      apprendre(vif(H), 'distraire');
+      const { H: [H], E: [E] } = combat([heroDuDuel()], 1, DISTRAIRE_5E);
+      apprendre(vif(H), DISTRAIRE);
       vif(H).skills = [...vif(H).skills.filter((s) => !['athletisme', 'representation', 'escamotage'].includes(s.id)),
         { id: 'athletisme', advances: 0 }, { id: 'representation', spec: 'jonglage', advances: 40 }, { id: 'escamotage', advances: 1 }] as Combatant['skills'];
       banc.getState().tenterDeDistraire(E.id);
@@ -101,16 +118,16 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
     });
 
     it('perdu : rien', () => {
-      const { H: [H], E: [E] } = combat([heroDuDuel()], 1, CAT_5E);
-      apprendre(vif(H), 'distraire');
+      const { H: [H], E: [E] } = combat([heroDuDuel()], 1, DISTRAIRE_5E);
+      apprendre(vif(H), DISTRAIRE);
       poserLElan(vif(E), 1);
       distraire(E, false);
       expect([distrait(E), elanDe(vif(E))]).toEqual([undefined, 1]);
     });
 
     it('l’effet dure jusqu’à la fin du prochain Turn du porteur : la fin du Turn de la cible ne compte pas', () => {
-      const { H: [H], E: [E] } = combat([heroDuDuel()], 1, CAT_5E);
-      apprendre(vif(H), 'distraire');
+      const { H: [H], E: [E] } = combat([heroDuDuel()], 1, DISTRAIRE_5E);
+      apprendre(vif(H), DISTRAIRE);
       distraire(E, true);
       finDuTour();
       expect(distrait(E)?.duration, 'la fin du Turn de H').toEqual({ scale: 'tours', par: H.id, left: 1 });
@@ -123,8 +140,8 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
     });
 
     it('le Turn sauté du porteur mis hors de combat compte comme sa fin', () => {
-      const { H: [H], E: [E] } = combat([heroDuDuel(), allie('A', 2)], 1, CAT_5E);
-      apprendre(vif(H), 'distraire');
+      const { H: [H], E: [E] } = combat([heroDuDuel(), allie('A', 2)], 1, DISTRAIRE_5E);
+      apprendre(vif(H), DISTRAIRE);
       distraire(E, true);
       finDuTour();
       expect(distrait(E)?.duration, 'prémisse').toEqual({ scale: 'tours', par: H.id, left: 1 });
@@ -139,16 +156,16 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
     });
 
     it('à plus de 2 yards, aucun adversaire à distraire', () => {
-      const { H: [H], E: [E] } = combat([heroDuDuel()], 1, CAT_5E);
-      apprendre(vif(H), 'distraire');
+      const { H: [H], E: [E] } = combat([heroDuDuel()], 1, DISTRAIRE_5E);
+      apprendre(vif(H), DISTRAIRE);
       expect(offre(H, 'distraire')?.gate.ok, 'au contact').toBe(true);
       vif(E).pos = { x: vif(H).pos!.x + 3, y: vif(H).pos!.y };
       expect(offre(H, 'distraire')?.gate.ok, 'à 3 cases').toBe(false);
     });
 
     it('au cœur 4e, la forme du LDB : Athlétisme contre Calme, l’effet jusqu’à la fin du prochain Round, l’Avantage gardé (LDB 10 l.364)', () => {
-      const { H: [H], E: [E] } = combat([heroDuDuel()], 1);
-      apprendre(vif(H), 'distraire');
+      const { H: [H], E: [E] } = combat([heroDuDuel()], 1, DISTRAIRE_4E);
+      apprendre(vif(H), DISTRAIRE);
       poserLElan(vif(E), 1);
       vif(E).pos = { x: vif(H).pos!.x + 3, y: vif(H).pos!.y };
       imposerLesD100(96, 2);
@@ -156,16 +173,16 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
       expect([etape()?.teste, etape()?.meta?.opposed?.test], 'Athlétisme contre Calme').toEqual([{ skill: { id: 'athletisme' } }, { skill: { id: 'calme' } }]);
       banc.getState().jetLancer('cascade', etape()!.id);
       banc.getState().jetValider('cascade');
-      expect([distrait(E)?.duration, distrait(E)?.source, elanDe(vif(E))]).toEqual([{ scale: 'rounds', left: 2 }, { kind: 'talent', id: 'distraire' }, 1]);
+      expect([distrait(E)?.duration, distrait(E)?.source, elanDe(vif(E))]).toEqual([{ scale: 'rounds', left: 2 }, { kind: 'talent', id: DISTRAIRE }, 1]);
     });
 
     it('au cœur 4e sous l’Avantage de groupe, l’op `spendAdvantage` d’un Talent déclenché par le Distraire vide la réserve du camp de la cible (AA 11 l.30)', () => {
       const depense = { id: 'depense-de-test', type: 'talents', label: 'Dépense de test', source: { book: 'livre-de-base', page: 1 }, max: 1, test: null,
         effects: [{ trigger: 'onDistraction', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'spendAdvantage' }] } } }] };
       const { composition } = catalogueDuProcessus();
-      const cat = catalogueAvec({ 'talents.json': [depense] } as never, { ...composition, regles: { ...composition.regles, 'combat-aa-avantage-groupe': true } });
+      const cat = catalogueDuDistraire({ ...composition, regles: { ...composition.regles, 'combat-aa-avantage-groupe': true } }, depense);
       const { H: [H], E: [E] } = combat([heroDuDuel()], 1, cat);
-      apprendre(vif(H), 'distraire');
+      apprendre(vif(H), DISTRAIRE);
       apprendre(vif(H), depense.id);
       banc.setState({ battle: { ...banc.getState().battle!, advantagePools: { allies: 1, adversaires: 2 } } });
       distraire(E, true);
@@ -173,8 +190,8 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
     });
 
     it('au cœur 4e, le héros distrait sort du combat sans l’effet (LDB 10 l.364)', () => {
-      const { H: [H], E: [E] } = combat([heroDuDuel()], 1);
-      apprendre(vif(E), 'distraire');
+      const { H: [H], E: [E] } = combat([heroDuDuel()], 1, DISTRAIRE_4E);
+      apprendre(vif(E), DISTRAIRE);
       resolveDistraire(banc.getState, banc.setState, vif(E), vif(H), true);
       expect(distrait(H)?.duration, 'prémisse : H distrait').toEqual({ scale: 'rounds', left: 2 });
       finalizeBattle(banc.getState, banc.setState);
