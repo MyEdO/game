@@ -1797,7 +1797,7 @@ export function createCombatSlice(get: Get, set: Set) {
         ligne: { test: rt.teste }, difficulty: rt.difficulty,
         stake: derivedStake({ kind: 'etat', id: etat }, cat),
         ...(rt.requireSL ? { requireSL: rt.requireSL } : {}),
-        meta: { etat, ...(entrave && aT ? { opposed: { aT, ...(entrave.jet.porteur ? { attackerId: entrave.jet.porteur } : {}), attackerName: entrave.label, test: entrave.jet.teste, difficulty: entrave.difficulty, defenderMustWin: true } } : {}) },
+        meta: { etat, source: entiteDAction(actionDuVerbe(cat, 'seRemettreDeLEtat', etat)), ...(entrave && aT ? { opposed: { aT, ...(entrave.jet.porteur ? { attackerId: entrave.jet.porteur } : {}), attackerName: entrave.label, test: entrave.jet.teste, difficulty: entrave.difficulty, defenderMustWin: true } } : {}) },
         annulable: {},
       }, cat);
       if (step) ouvrirLEtape(get, set, step, t('fenetre.recuperation'));

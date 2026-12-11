@@ -586,7 +586,6 @@ import {
   regle,
   type Catalogue,
   type EntreeDuDataset,
-  actionDuVerbe,
 } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import {
@@ -9726,7 +9725,7 @@ function etapeDeRecharge(get: Get, porteur: Combatant, arme: Weapon): BuiltCasca
       const projectiles = attackTestOf(c, w, 'distance', { cat });
       return projectiles.skill ? [{ test: projectiles }, { test: { characteristic: 'capacite-de-tir' } }] : [{ test: projectiles }];
     },
-    meta: { porteur: porteur.id, arme: arme.uid ?? '', indice },
+    meta: { porteur: porteur.id, arme: arme.uid ?? '', indice, source: entiteDAction(piece ? 'rechargement-piece' : 'rechargement') },
     annulable: {},
   }, cat);
 }
@@ -9755,7 +9754,7 @@ function appliquerLaRecharge(get: Get, set: SetFn, step: CascadeStep & { result:
   if (step.result.success && reloadGrantsAssessAdvantage(jeteur, cat)) campGain(get, jeteur, 1, 'contenu');
   const piece = porteur.mannedPoste?.item.uid === arme.uid ? porteur.mannedPoste : undefined;
   const aidants = regle('recharge-aidant-depense-son-action', cat) === true ? [] : participantsDuJet(step).slice(1);
-  const faits = payerLesActions(get, set, step, porteur.id, aidants, entiteDAction(piece ? 'rechargement-piece' : 'rechargement'));
+  const faits = payerLesActions(get, set, step, porteur.id, aidants, step.meta?.source);
   const coque = piece && posteDeLaBataille(piece.item.uid, battle.combatants)?.porteur;
   // MDG 12 l.442-458 ; MDG 14 l.39, l.53
   const sansTour = (piece?.crewIds ?? []).filter((id) => !battle.order.includes(id));
@@ -9783,7 +9782,7 @@ export function etapeDeDissipation(get: Get, lanceur: Combatant, cible: Dispella
       tenter: tenteLeContreSort(cat),
     },
     test: voieDuContreSort(cat),
-    meta: { lanceur: lanceur.id, sort: cible.spellId, lanceurDuSort: cible.casterId, ni: cible.ni, libelle: cible.label },
+    meta: { lanceur: lanceur.id, sort: cible.spellId, lanceurDuSort: cible.casterId, ni: cible.ni, libelle: cible.label, source: entiteDAction('dissipation-sort') },
     annulable: {},
   }, cat);
 }
@@ -9810,7 +9809,7 @@ function appliquerLaDissipation(get: Get, set: SetFn, step: CascadeStep & { resu
   } else if (echoue) lignes.push({ sorte: 'etenduEchoue', etendu: 'dissipation', objet: libelle });
   else lignes.push(ligneDeTexte(tr('cs.dispelProgress', { spell: libelle, total, ni: sort.ni })));
   set(touchActors(get()));
-  return [...lignes, ...payerLesActions(get, set, step, String(step.meta?.lanceur), [], entiteDAction('dissipation-sort'))];
+  return [...lignes, ...payerLesActions(get, set, step, String(step.meta?.lanceur), [], step.meta?.source)];
 }
 
 /** L'étape du Test de Force Mentale d'entrée en Frénésie de `porteur`, à la Difficulté de `frenesie-difficulte`. Lue par
@@ -9821,6 +9820,7 @@ export function etapeDeFrenesie(get: Get, porteur: Combatant): BuiltCascadeStep 
     id: idDansLaSequence(get, FRENESIE_KIND), kind: FRENESIE_KIND, label: tr('fenetre.frenesie'), actor: porteur,
     ligne: { test: { characteristic: 'force-mentale' } }, difficulty: difficulteDEntreeEnFrenesie(cat),
     stake: stakeRef('flux', 'frenesie-test', undefined, cat),
+    meta: { source: entiteDAction('frenesie') },
     annulable: {},
   }, cat);
 }
@@ -9830,7 +9830,7 @@ export function etapeDeFrenesie(get: Get, porteur: Combatant): BuiltCascadeStep 
 function appliquerLaFrenesie(get: Get, set: SetFn, step: CascadeStep & { result: CascadeRoll }): Applique {
   const battle = garanti(get().battle, step.id, 'combat de la Frénésie');
   const porteur = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'porteur de la Frénésie');
-  const geste = entiteDAction('frenesie');
+  const geste = step.meta?.source;
   const pose = step.result.success ? applyOps(porteur, [opPsy.pose(PSY.frenesie)], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue, source: geste }) : [];
   set(touchActors(get()));
   return [...pose, ...payerLesActions(get, set, step, porteur.id, [], geste)];
@@ -10648,7 +10648,7 @@ export const TABLES = {
       const fige = resolveRecoverTest(porteur, etat, battle, cat);
       const netSL = oppositionDeLEtape(step, step.result)?.netSL ?? Math.max(0, step.result.sl);
       const tentative = { entangleOnFail: fige?.entangleOnFail, struggleDamage: fige?.struggleDamage, success: auDRRequis(step.result, step.requireSL ?? 0), netSL };
-      const geste = entiteDAction(actionDuVerbe(cat, 'seRemettreDeLEtat', etat));
+      const geste = step.meta?.source;
       return { applique: [...appliquerLaRecuperation(get, porteur, etat, tentative, geste), ...payerLesActions(get, set, step, porteur.id, [], geste)] };
     },
     [DECLARATION_DE_CONTRE_SORT_KIND]: (get, set, step) => {

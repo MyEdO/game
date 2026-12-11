@@ -15,9 +15,19 @@ import { tavernGameValue } from './tavernFlow';
 import { findTavernGameById } from '../engine/tavernGame';
 import type { Combatant } from '../engine/types';
 import { deFixe } from '../engine/dice.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+
+/** Le trait de fixture qui permet d'entrer en Frénésie. */
+const FRENETIQUE = 'frenetique-de-la-fixture';
+const avecLeFrenetique = (cat: Catalogue): Catalogue => {
+  const base = livreDe(cat);
+  return catalogueDeTest({ ...base, 'traits.json': [...(base['traits.json'] ?? []), { id: FRENETIQUE, type: 'traits', label: 'Frénétique de la fixture', desc: 'Texte.', source: { book: 'livre-de-base', page: 1 }, capabilities: { frenzyCapable: true } }] as never });
+};
+const CAT = avecLeFrenetique(catalogueDuBanc(SANS_DEROUTE));
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT }); });
 
 const g = () => banc.getState();
 
@@ -38,7 +48,7 @@ function jumeauxSonnes(): { H: Combatant; E: Combatant } {
 function tourDeLIA(de: number, sonne: boolean): { actionALaCloture: boolean | undefined; frenetique: boolean } {
   const { H, E } = jumeauxSonnes();
   if (!sonne) E.conditions = [];
-  E.traits = [{ id: 'frenesie' }];
+  E.traits = [{ id: FRENETIQUE }];
   E.pos = { x: H.pos!.x + 11, y: H.pos!.y };
   banc.setState({ battle: { ...g().battle! } });
   deDeCombat(de);
@@ -58,7 +68,7 @@ beforeEach(() => { banc.setState({ battle: null, pendingWard: null, pendingHandG
 describe('même Test, héros et IA Sonnés ×3 : même cible (LDB 16 l.125)', () => {
   it('entrée en Frénésie : un Test de Force Mentale, donc l’Action, que le Sonné n’a pas — ni le héros ni l’IA n’entrent (LDB 21 l.31 ; LDB 13 l.106 ; LDB 16 l.125)', () => {
     const { H } = jumeauxSonnes();
-    H.traits = [{ id: 'frenesie' }];
+    H.traits = [{ id: FRENETIQUE }];
     g().entrerEnFrenesie();
     expect(g().pendingCascade, 'le héros Sonné a ouvert le Test d’entrée en Frénésie').toBeNull();
     expect(tourDeLIA(1, true).actionALaCloture, 'l’IA Sonnée a ouvert le Test d’entrée en Frénésie').toBeUndefined();
@@ -67,7 +77,7 @@ describe('même Test, héros et IA Sonnés ×3 : même cible (LDB 16 l.125)', ()
   it('entrée en Frénésie hors Sonné : héros et IA jettent la même cible, et le Test prend l’Action de l’un et de l’autre (LDB 21 l.31 ; LDB 13 l.106)', () => {
     const { H } = jumeauxSonnes();
     H.conditions = [];
-    H.traits = [{ id: 'frenesie' }];
+    H.traits = [{ id: FRENETIQUE }];
     g().entrerEnFrenesie();
     g().jetLancer('cascade', g().pendingCascade!.participants[0].id);
     const cible = g().pendingCascade!.participants[0].target!;

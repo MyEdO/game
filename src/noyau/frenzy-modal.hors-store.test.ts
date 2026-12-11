@@ -1,7 +1,8 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { ouvrirLeBanc, type Banc, partieDuBanc } from './banc.testkit';
+import { describe, it, expect, beforeEach } from 'vitest';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc, partieDuBanc } from './banc.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { isFrenzied, PSY } from '../engine/psychology';
-import { resetRule } from '../engine/policy';
 import { jouerUnReglage } from '../hote/reglages';
 import { jetsEnVue } from './jetsEnVue';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
@@ -14,8 +15,16 @@ import { desDuTest } from '../engine/dice.testkit';
 import { entiteDAction } from './combatLog';
 import { estJete } from '../engine/tests';
 
+/** Le trait de fixture qui permet d'entrer en Frénésie. */
+const FRENETIQUE = 'frenetique-de-la-fixture';
+const avecLeFrenetique = (cat: Catalogue): Catalogue => {
+  const base = livreDe(cat);
+  return catalogueDeTest({ ...base, 'traits.json': [...(base['traits.json'] ?? []), { id: FRENETIQUE, type: 'traits', label: 'Frénétique de la fixture', desc: 'Texte.', source: { book: 'livre-de-base', page: 1 }, capabilities: { frenzyCapable: true } }] as never });
+};
+const CAT = avecLeFrenetique(catalogueDuBanc());
+
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT }); });
 
 /** L'étape du Test d'entrée en Frénésie de la cascade ouverte (`etapeDeFrenesie`). */
 const etape = () => banc.getState().pendingCascade?.participants.find((s) => s.kind === 'frenesie');
@@ -26,11 +35,10 @@ describe('Entrée en Frénésie du héros — étape de la cascade (Test de FM, 
   beforeEach(() => {
     banc.setState({ pendingCascade: null, battle: null });
   });
-  afterEach(() => resetRule('frenesie-difficulte'));
 
   it('entrerEnFrenesie ouvre l’étape du héros (capable, pas déjà frenzied, pas acted), à jeter', () => {
     const { H } = heroFaceAUnEnnemi(banc, testScene());
-    H.traits = [{ id: 'frenesie' }];
+    H.traits = [{ id: FRENETIQUE }];
     banc.getState().entrerEnFrenesie();
     expect(etape()).toMatchObject({ actorId: H.id, result: null, teste: { characteristic: 'force-mentale' } });
   });
@@ -40,12 +48,13 @@ describe('Entrée en Frénésie du héros — étape de la cascade (Test de FM, 
     { difficulte: 'difficile', geste: 'jetLancer', cible: 35 },
     { difficulte: 'difficile', geste: 'jetForcerLaReussite', cible: 35 },
   ] as const)('Frénésie $difficulte : $geste utilise la cible annoncée', ({ difficulte, geste, cible }) => {
-    const regler = (valeur: string) => jouerUnReglage(null, {}, { type: 'regle', args: ['frenesie-difficulte', valeur] }, partieDuBanc(banc));
-    if (difficulte !== 'intermediaire') regler(difficulte);
-    expect(() => regler('Difficile')).toThrow();
+    // La règle posée à la composition du catalogue de la partie : recomposer par le réglage repartirait de la base vivante,
+    // sans le trait de fixture (`changerUneRegle`, `hote/reglesMaison.ts`).
+    banc = ouvrirLeBanc({ catalogue: avecLeFrenetique(catalogueDuBanc({ 'frenesie-difficulte': difficulte })) });
+    expect(() => jouerUnReglage(null, {}, { type: 'regle', args: ['frenesie-difficulte', 'Difficile'] }, partieDuBanc(banc))).toThrow();
 
     const { H } = heroFaceAUnEnnemi(banc, testScene());
-    H.traits = [{ id: 'frenesie' }];
+    H.traits = [{ id: FRENETIQUE }];
     H.characteristics['force-mentale'] = 55;
     H.resilience = 1;
     banc.getState().entrerEnFrenesie();
@@ -63,7 +72,7 @@ describe('Entrée en Frénésie du héros — étape de la cascade (Test de FM, 
 
   it('héros déjà frenzied → entrerEnFrenesie n’ouvre rien', () => {
     const { H } = heroFaceAUnEnnemi(banc, testScene());
-    H.traits = [{ id: 'frenesie' }];
+    H.traits = [{ id: FRENETIQUE }];
     (H.psychState ??= []).push({ type: 'frenesie' });
     banc.getState().entrerEnFrenesie();
     expect(banc.getState().pendingCascade).toBeNull();
@@ -71,7 +80,7 @@ describe('Entrée en Frénésie du héros — étape de la cascade (Test de FM, 
 
   it('jetLancer lance le Test de FM ; jetForcerLaReussite + jetValider → frenzied + Action consommée', () => {
     const { H } = heroFaceAUnEnnemi(banc, testScene());
-    H.traits = [{ id: 'frenesie' }];
+    H.traits = [{ id: FRENETIQUE }];
     H.resilience = 1; // Résilience pour forcer le succès
     banc.getState().entrerEnFrenesie();
     banc.getState().jetLancer('cascade', etape()!.id);
@@ -85,7 +94,7 @@ describe('Entrée en Frénésie du héros — étape de la cascade (Test de FM, 
 
   it('jetValider avant le jet : rien ne bouge, l’étape reste à jeter', () => {
     const { H } = heroFaceAUnEnnemi(banc, testScene());
-    H.traits = [{ id: 'frenesie' }];
+    H.traits = [{ id: FRENETIQUE }];
     banc.getState().entrerEnFrenesie();
     banc.getState().jetValider('cascade');
     expect(etape()?.result, 'l’étape reste ouverte').toBeNull();
@@ -94,7 +103,7 @@ describe('Entrée en Frénésie du héros — étape de la cascade (Test de FM, 
 
   it('jetValider sur échec → pas frenzied mais Action consommée', () => {
     const { H } = heroFaceAUnEnnemi(banc, testScene());
-    H.traits = [{ id: 'frenesie' }];
+    H.traits = [{ id: FRENETIQUE }];
     H.characteristics['force-mentale'] = 1; // Test de FM raté quasi sûr
     banc.getState().ensemencerLeTirage(3);
     banc.getState().entrerEnFrenesie();
@@ -110,7 +119,7 @@ describe('Entrée en Frénésie du héros — étape de la cascade (Test de FM, 
 describe('Entrée en Frénésie — la pose est celle de l’op, un échec ne journalise rien (LDB 21 l.31)', () => {
   function entrer(fm: number) {
     const { H } = heroFaceAUnEnnemi(banc, testScene());
-    H.traits = [{ id: 'frenesie' }];
+    H.traits = [{ id: FRENETIQUE }];
     H.characteristics['force-mentale'] = fm;
     banc.setState({ battle: { ...banc.getState().battle! } });
     banc.getState().ensemencerLeTirage(1);

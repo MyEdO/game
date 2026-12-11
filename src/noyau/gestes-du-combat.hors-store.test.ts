@@ -2,14 +2,14 @@
  * #5876 — chaque geste du combat se lit sur sa ligne : elle nomme son entité (`entiteDeLaLigne`) et porte son auteur
  * (`actorId`), d'où la partie tire sa vignette (`capter`). Une famille de sites par cas : la sortie d'une action du joueur
  * (`finishPlayerAction`), une action du joueur écrite au journal (`evDAction`), le tour de l'IA (libération d'un État,
- * mise en selle), la ligne d'une Psychologie, l'effet déclenché d'un trait, la Fuite, la Charge, l’attaque gratuite d’un
+ * mise en selle, Frénésie, recharge, dissipation : le jet et la conséquence de l'étape), la ligne d'une Psychologie, l'effet déclenché d'un trait, la Fuite, la Charge, l’attaque gratuite d’un
  * talent et le choix d'une munition. Les entités que le
  * test nomme sont des fixtures posées au catalogue de la partie, ou les ids d'actions que le code joue.
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { approachFearTrigger, declarerLaCharge, etapeDeFrenesie, finishPlayerAction, resolveFreeAttacks, runEnemyAI } from './combatFlow';
+import { approachFearTrigger, declarerLaCharge, etapeDeDissipation, etapeDeFrenesie, finishPlayerAction, resolveFreeAttacks, runEnemyAI } from './combatFlow';
 import { ouvrirLEtape } from './rollSeam';
 import { entiteDeLaLigne } from './combatLog';
 import { heroDuDuel, ouvrirLeCombat } from './combatDeTest.testkit';
@@ -118,7 +118,7 @@ describe('#5876 — la ligne d’un geste nomme son entité et porte son auteur'
     poser([foe, src], 'e');
     runEnemyAI(g, banc.setState, 'e');
     banc.abandonner();
-    expect(gestes()).toEqual([['e', action(LIBERATION)]]);
+    expect(gestes(), 'le jet et la libération').toEqual([['e', action(LIBERATION)], ['e', action(LIBERATION)]]);
   });
 
   it('au tour de l’IA, la mise en selle nomme son action', () => {
@@ -157,11 +157,30 @@ describe('#5876 — la ligne d’un geste nomme son entité et porte son auteur'
     expect([...new Set(gestes().map((x) => JSON.stringify(x)))]).toEqual([JSON.stringify(['h', { kind: 'psychologie', id: 'peur' }])]);
   });
 
-  it('l’entrée en Frénésie de l’IA rend un seul geste, la Frénésie', () => {
+  it('l’entrée en Frénésie de l’IA nomme la Frénésie sur son jet et sur sa pose', () => {
     poser([combattant({ id: 'e', kind: 'ennemi', pos: { x: 5, y: 5 } }), combattant({ id: 'h', pos: { x: 6, y: 5 } })], 'e');
     deDeCombat(5);
     ouvrirLEtape(g, banc.setState, etapeDeFrenesie(g, g().battle!.combatants.find((c) => c.id === 'e')!)!, 'Frénésie');
-    expect(gestes().map((x) => JSON.stringify(x)), 'la pose de la Frénésie').toEqual([JSON.stringify(['e', action('frenesie')])]);
+    expect(gestes(), 'le jet et la pose de la Frénésie').toEqual([['e', action('frenesie')], ['e', action('frenesie')]]);
+  });
+
+  it('au tour de l’IA, la recharge nomme le rechargement sur son jet et sur son cumul', () => {
+    const arbalete = [{ uid: 'arb', label: 'Arbalète', type: 'distance', subType: 'Arbalète', damage: { plusBF: false, flat: 9 }, range: 100, qualities: [{ id: 'recharge', value: 3 }], reload: 3, loaded: false, reloadProgress: 0 }] as never;
+    poser([combattant({ id: 'e', kind: 'ennemi', pos: { x: 5, y: 5 }, weapons: arbalete }), combattant({ id: 'h', pos: { x: 9, y: 9 } })], 'e');
+    deDeCombat(5);
+    runEnemyAI(g, banc.setState, 'e');
+    banc.abandonner();
+    expect(gestes(), 'le jet et la recharge').toEqual([['e', action('rechargement')], ['e', action('rechargement')]]);
+  });
+
+  it('la dissipation de l’IA nomme la dissipation sur son jet et sur son cumul', () => {
+    const langue = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 20 }] as never;
+    const maudit = combattant({ id: 'h', pos: { x: 9, y: 9 }, activeEffects: [{ label: 'Malédiction', characteristic: 'agilite', bonus: -10, duration: { scale: 'rounds', left: 9 }, spell: { spellId: 'malefice', ni: 9, casterId: 'x', label: 'Maléfice' } }] as never });
+    poser([combattant({ id: 'e', kind: 'ennemi', pos: { x: 5, y: 5 }, skills: langue, talents: [{ talentId: 'magie-des-arcanes', spec: 'bete', times: 1 }] as never }), maudit], 'e');
+    deDeCombat(5);
+    const e = g().battle!.combatants.find((c) => c.id === 'e')!;
+    ouvrirLEtape(g, banc.setState, etapeDeDissipation(g, e, { spellId: 'malefice', casterId: 'x', ni: 9, label: 'Maléfice' } as never)!, 'Dissipation');
+    expect(gestes(), 'le jet et la dissipation').toEqual([['e', action('dissipation-sort')], ['e', action('dissipation-sort')]]);
   });
 
   it('l’effet déclenché d’un trait joué sans fenêtre nomme son trait, à son porteur', () => {

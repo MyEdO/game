@@ -8,6 +8,7 @@ import { advanceTurn } from './combatFlow';
 import { combatAdvanceBlocked } from './combatGate';
 import { battleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
+import { entiteDeLaLigne } from './combatLog';
 
 /** Tous les dés de combat (`battleRng`) posés sur `n`, ramené à l'étendue de chaque dé (1 : réussite d'un d100, 100 :
  *  échec). */
@@ -42,7 +43,7 @@ export function actionALaClotureDeLaFrenesie(banc: Banc, jouer: () => void): boo
     if (action !== undefined || !etat.battle) return;
     if (tourDuJet === undefined) {
       const neuves = etat.battle.log.slice(prev.battle?.log.length ?? 0);
-      if (neuves.some((l) => l.entree.sorte === 'jet' && 'teste' in l.entree.camp.sujet && l.entree.camp.sujet.teste.characteristic === 'force-mentale')) tourDuJet = etat.battle.turn;
+      if (neuves.some((l) => l.entree.sorte === 'jet' && entiteDeLaLigne(l)?.kind === 'action' && entiteDeLaLigne(l)?.id === 'frenesie')) tourDuJet = etat.battle.turn;
     }
     if (tourDuJet === undefined) return;
     if (etat.battle.turn !== tourDuJet) action = false;
