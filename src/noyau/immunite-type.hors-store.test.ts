@@ -15,12 +15,14 @@ import { crossZones, zonesRoundTick, type BattleZone } from './monde/zones';
 import type { Pt } from './monde/path';
 import { draineEtLit } from './cascade.testkit';
 import { ev } from './combatLog';
-import { creatureToCombatant } from './monde/spawn';
 import { createHero } from '../engine/character';
 import { hasCondition, COND, poserEtatAAuteur } from '../engine/conditions';
-import { findCreatureById, findSpellById } from '../data';
+import { catalogueDuBanc } from './banc.testkit';
+import { LIVRE_DU_SOUFFLE, SOUFFLE_DE_FIXTURE, TRAIT_DU_SOUFFLE, TYPES_DE_SOUFFLE } from './betesDeFixture.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import type { EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { testScene } from '../scenes/test-fixture';
-import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { evaluateMissile, type CastResult } from '../engine/magic';
 import { spellOps } from '../engine/flowCore';
 import { makeRNG } from '../engine/dice';
@@ -28,11 +30,34 @@ import type { Combatant } from '../engine/types';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { drFixe } from '../engine/tests.testkit';
 
-let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+type Sort = EntreeDuDataset<'spells'>;
+const SOURCE = { book: 'livre-de-test', page: 1 };
+/** Immunité de test : la capacité de l'Immunité (Type), le Type en argument. */
+const IMMUNITE = { id: 'immunite-de-test', type: 'traits', label: 'Immunité de test', desc: 'Texte.', source: SOURCE, specsSource: 'damageTypes', capabilities: { damageImmunity: true } };
+/** Un Type de test rattaché au Domaine du Feu, comme la Magie flamboyante. ZI 08 l.28 */
+const FLAMBOYANCE = { id: 'flamboyance-de-test', type: 'damage-types', label: 'Flamboyance de test', source: SOURCE, domaine: { id: 'feu' } };
+const SORT = { type: 'spells', ecole: 'Magie des Arcanes', subType: 'Feu', cn: 6, range: { kind: 'distance', value: { charOf: 'force-mentale' }, unit: 'm' }, target: { kind: 'special', text: 'Spécial' }, desc: 'Texte.', source: SOURCE, domainId: { id: 'feu' }, family: 'arcane' } as const;
+/** Projectile magique du Domaine du Feu : Dégâts +4, En flammes. */
+const PROJECTILE_DU_FEU = { ...SORT, id: 'projectile-du-feu-de-test', label: 'Projectile du Feu de test', duration: { kind: 'instant' }, missile: true, damage: 4, effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'en-flammes' } }] } }] } } as unknown as Sort;
+/** Mur du Domaine du Feu : sa traversée blesse et enflamme. */
+const MUR_DU_FEU = { ...SORT, id: 'mur-du-feu-de-test', label: 'Mur du Feu de test', duration: { kind: 'rounds', value: 3 }, effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'wall', lengthMeters: 2, onCross: [{ op: 'wounds', amount: { bonusOf: 'force-mentale' }, ignoreTB: false, ignoreAP: false }, { op: 'condition', id: { id: 'en-flammes' } }] }] } }] } } as unknown as Sort;
+/** Brasier du Domaine du Feu : ses occupants brûlent au Round. */
+const BRASIER_DU_FEU = { ...SORT, id: 'brasier-du-feu-de-test', label: 'Brasier du Feu de test', duration: { kind: 'rounds', value: 3 }, effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', perRound: [{ op: 'wounds', amount: { dice: { n: 1, sides: 10, plus: 6 } }, ignoreTB: false, ignoreAP: true }, { op: 'condition', id: { id: 'en-flammes' } }] }] } }] } } as unknown as Sort;
+const LIVRE = livreDe(catalogueDuBanc());
+const CAT = catalogueDeTest({
+  ...LIVRE,
+  'traits.json': [...(LIVRE['traits.json'] ?? []), ...LIVRE_DU_SOUFFLE['traits.json']!, IMMUNITE] as never,
+  'maneuvers.json': [...(LIVRE['maneuvers.json'] ?? []), ...LIVRE_DU_SOUFFLE['maneuvers.json']!],
+  'damage-types.json': [...(LIVRE['damage-types.json'] ?? []), FLAMBOYANCE] as never,
+  'breath-types.json': [...(LIVRE['breath-types.json'] ?? []), ...LIVRE_DU_SOUFFLE['breath-types.json']!],
+  'spells.json': [...(LIVRE['spells.json'] ?? []), PROJECTILE_DU_FEU, MUR_DU_FEU, BRASIER_DU_FEU] as never,
+});
 
-/** Les Immunités que la créature `id` porte une fois apparue (`creatureToCombatant`). */
-const immunitesDe = (id: string) => creatureToCombatant(findCreatureById(id)!, id, { x: 0, y: 0 }).traits!.filter((t) => t.id === 'immunite');
+let banc: Banc;
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT }); });
+
+/** Les Immunités de test aux Types `types`. */
+const immunites = (...types: string[]) => types.map((arg) => ({ id: IMMUNITE.id, arg }));
 
 function setup() {
   const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
@@ -60,11 +85,11 @@ function setup() {
 const vivant = (id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 
 /** Le héros souffle sur `E` comme à la hotbar : arme l'attaque, clique, lance l'étape `manoeuvre`, la valide. */
-function souffler(H: Combatant, E: Combatant, type: string) {
-  H.traits = [{ id: 'souffle', value: 10, arg: type }];
+function souffler(H: Combatant, E: Combatant) {
+  H.traits = [{ id: TRAIT_DU_SOUFFLE, value: 10, arg: TYPES_DE_SOUFFLE.poison }];
   H.characteristics['capacite-de-tir'] = 90;
   poserLElan(H, 3);
-  banc.getState().armerLAttaque('souffle');
+  banc.getState().armerLAttaque(SOUFFLE_DE_FIXTURE);
   cliquerSurLeCombattant(banc.getState, E.id);
   banc.getState().jetLancer('cascade', banc.getState().pendingCascade!.participants[0].id);
   banc.getState().jetValider('cascade');
@@ -80,36 +105,36 @@ function finDeRound() {
 const lance: CastResult = { cast: true, roll: 21, target: 70, sl: drFixe(2), isCritical: false, isFumble: false };
 
 /** Le Projectile `spell` par le chemin du jeu (`applyCast` en Projectile), ses étapes de dé jouées. */
-function projeter(H: Combatant, E: Combatant, spell: NonNullable<ReturnType<typeof findSpellById>>): string[] {
+function projeter(H: Combatant, E: Combatant, spell: Sort): string[] {
   applyCast(banc.getState, banc.setState, H, [E], spell, evaluateMissile(H, E, spell, lance), true);
   return draineEtLit(banc.getState);
 }
 
 describe('Immunité (Type) — Dégâts typés ignorés (LDB 85 l.174)', () => {
-  it('Souffle (Poison) sur le basilic, Immunité (Poison) : ni Dégâts ni Empoisonné', () => {
+  it('Souffle (Poison) sur une Immunité (Poison) : ni Dégâts ni Empoisonné', () => {
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
-    E.traits = immunitesDe('basilic');
+    E.traits = immunites('poison');
     const avant = E.wounds.current;
-    souffler(H, E, 'poison');
+    souffler(H, E);
     expect(vivant(E.id).wounds.current).toBe(avant);
     expect(hasCondition(vivant(E.id), COND.empoisonne)).toBe(false);
   });
 
-  it('Souffle (Poison) sur Caledair, Immunité (Feu) : Dégâts et Empoisonné', () => {
+  it('Souffle (Poison) sur une Immunité (Feu) : Dégâts et Empoisonné', () => {
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
-    E.traits = immunitesDe('caledair-la-faux-de-feu');
+    E.traits = immunites('feu');
     const avant = E.wounds.current;
-    souffler(H, E, 'poison');
+    souffler(H, E);
     expect(vivant(E.id).wounds.current).toBeLessThan(avant);
     expect(hasCondition(vivant(E.id), COND.empoisonne)).toBe(true);
   });
 
-  it('En flammes sur Caledair, Immunité (Feu) : aucune Blessure en fin de Round (VDM 10 l.153)', () => {
+  it('En flammes sur une Immunité (Feu) : aucune Blessure en fin de Round (VDM 10 l.153)', () => {
     banc.getState().ensemencerLeTirage(2);
     const { E } = setup();
-    E.traits = immunitesDe('caledair-la-faux-de-feu');
+    E.traits = immunites('feu');
     poserEtatAAuteur(E, 'en-flammes', 2, null);
     const avant = E.wounds.current;
     finDeRound();
@@ -119,7 +144,7 @@ describe('Immunité (Type) — Dégâts typés ignorés (LDB 85 l.174)', () => {
   it('En flammes sans Immunité (Feu) : les Blessures de fin de Round tombent', () => {
     banc.getState().ensemencerLeTirage(2);
     const { E } = setup();
-    E.traits = immunitesDe('basilic');
+    E.traits = immunites('poison');
     poserEtatAAuteur(E, 'en-flammes', 2, null);
     const avant = E.wounds.current;
     finDeRound();
@@ -128,72 +153,73 @@ describe('Immunité (Type) — Dégâts typés ignorés (LDB 85 l.174)', () => {
 });
 
 describe('Immunité (Magie flamboyante) — Domaine du Feu (ZI 08 l.28)', () => {
-  const projectileDuFeu = findSpellById('tete-enflammee')!;
+  const projectileDuFeu = PROJECTILE_DU_FEU;
 
-  it('le Projectile du Domaine du Feu n’inflige rien au grand taurus', () => {
+  it('le Projectile du Domaine du Feu n’inflige rien à l’Immunité au Type du Domaine', () => {
     const { H, E } = setup();
-    E.traits = immunitesDe('grand-taurus');
+    E.traits = immunites('feu', FLAMBOYANCE.id);
     const avant = E.wounds.current;
     projeter(H, E, projectileDuFeu);
     expect(vivant(E.id).wounds.current).toBe(avant);
     expect(hasCondition(vivant(E.id), COND.enFlammes)).toBe(false);
   });
 
-  it('Immunité (Feu) seule ne couvre pas le Domaine du Feu : Caledair subit le Projectile', () => {
+  it('Immunité (Feu) seule ne couvre pas le Domaine du Feu : le Projectile blesse', () => {
     const { H, E } = setup();
-    E.traits = immunitesDe('caledair-la-faux-de-feu');
+    E.traits = immunites('feu');
     const avant = E.wounds.current;
     projeter(H, E, projectileDuFeu);
     expect(vivant(E.id).wounds.current).toBeLessThan(avant);
   });
 });
 
-/** La zone que pose le Sort `spellId` (son op `zone`, lanceur, copiée comme `placeZoneFromOp`), sur `tiles`,
+/** La zone que pose le Sort `s` (son op `zone`, lanceur, copiée comme `placeZoneFromOp`), sur `tiles`,
  *  sourcée comme `placeSpellZone` la source. */
-function zoneDuSort(spellId: string, tiles: Pt[]): BattleZone {
-  const s = findSpellById(spellId)!;
+function zoneDuSort(s: Sort, tiles: Pt[]): BattleZone {
   const op = structuredClone(spellOps(s.effects, 'caster').find((o) => o.op === 'zone')); // #2097
-  if (op?.op !== 'zone') throw new Error(`${spellId} : pas d'op zone`);
+  if (op?.op !== 'zone') throw new Error(`${s.id} : pas d'op zone`);
   return { label: s.label, tiles, rounds: 3, onCross: op.onCross, perRound: op.perRound, source: { kind: 'sort', id: s.id } };
 }
 
-/** La créature `id` apparue sur `pos`. */
-const creature = (id: string, pos: Pt): Combatant => creatureToCombatant(findCreatureById(id)!, id, pos);
+/** Le combattant `id` sur `pos`, porteur de `traits`. */
+const creature = (id: string, pos: Pt, traits: Combatant['traits']): Combatant => combattantDeTest({ id, kind: 'ennemi', pos, traits, wounds: blessuresDeBase(20) });
+const immuniseAuDomaine = (pos: Pt) => creature('immunise', pos, immunites('feu', FLAMBOYANCE.id));
+const exposeAuDomaine = (pos: Pt) => creature('expose', pos, immunites('poison'));
 
 describe('Immunité (Magie flamboyante) — zones persistantes du Domaine du Feu (ZI 08 l.28)', () => {
   const lanceur = () => { const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'L', seed: 1 }); h.characteristics['force-mentale'] = 90; return h; };
 
-  it('Mur de feu traversé : le grand taurus ne subit rien, le basilic brûle', () => {
-    const mur = [zoneDuSort('mur-de-feu', [{ x: 1, y: 0 }])];
-    const taurus = creature('grand-taurus', { x: 0, y: 0 });
-    const basilic = creature('basilic', { x: 0, y: 0 });
-    const avant = { taurus: taurus.wounds.current, basilic: basilic.wounds.current };
-    crossZones(mur, taurus, [{ x: 1, y: 0 }], lanceur, makeRNG(1), idsDeTest);
-    crossZones(mur, basilic, [{ x: 1, y: 0 }], lanceur, makeRNG(1), idsDeTest);
-    expect(taurus.wounds.current).toBe(avant.taurus);
-    expect(hasCondition(taurus, COND.enFlammes)).toBe(false);
-    expect(basilic.wounds.current).toBeLessThan(avant.basilic);
-    expect(hasCondition(basilic, COND.enFlammes)).toBe(true);
+  it('Mur du Feu traversé : l’Immunité au Type du Domaine ne subit rien, l’autre brûle', () => {
+    const mur = [zoneDuSort(MUR_DU_FEU, [{ x: 1, y: 0 }])];
+    const immunise = immuniseAuDomaine({ x: 0, y: 0 });
+    const expose = exposeAuDomaine({ x: 0, y: 0 });
+    const avant = { immunise: immunise.wounds.current, expose: expose.wounds.current };
+    crossZones(mur, immunise, [{ x: 1, y: 0 }], lanceur, makeRNG(1), idsDeTest);
+    crossZones(mur, expose, [{ x: 1, y: 0 }], lanceur, makeRNG(1), idsDeTest);
+    expect(immunise.wounds.current).toBe(avant.immunise);
+    expect(hasCondition(immunise, COND.enFlammes)).toBe(false);
+    expect(expose.wounds.current).toBeLessThan(avant.expose);
+    expect(hasCondition(expose, COND.enFlammes)).toBe(true);
   });
 
-  it('Grands feux d’U’Zhul, occupants au Round : le grand taurus ne subit rien, le basilic brûle', () => {
-    const feux = [zoneDuSort('grands-feux-d-u-zhul', [{ x: 1, y: 0 }, { x: 2, y: 0 }])];
-    const taurus = creature('grand-taurus', { x: 1, y: 0 });
-    const basilic = creature('basilic', { x: 2, y: 0 });
-    const avant = { taurus: taurus.wounds.current, basilic: basilic.wounds.current };
-    const lignes = zonesRoundTick(feux, [taurus, basilic], makeRNG(1), idsDeTest);
-    expect(lignes.filter((l) => l.combatant === taurus)).toEqual([]);
-    expect(taurus.wounds.current).toBe(avant.taurus);
-    expect(hasCondition(taurus, COND.enFlammes)).toBe(false);
-    expect(basilic.wounds.current).toBeLessThan(avant.basilic);
-    expect(hasCondition(basilic, COND.enFlammes)).toBe(true);
+  it('Brasier du Feu, occupants au Round : l’Immunité au Type du Domaine ne subit rien, l’autre brûle', () => {
+    const feux = [zoneDuSort(BRASIER_DU_FEU, [{ x: 1, y: 0 }, { x: 2, y: 0 }])];
+    const immunise = immuniseAuDomaine({ x: 1, y: 0 });
+    const expose = exposeAuDomaine({ x: 2, y: 0 });
+    const avant = { immunise: immunise.wounds.current, expose: expose.wounds.current };
+    const lignes = zonesRoundTick(feux, [immunise, expose], makeRNG(1), idsDeTest);
+    expect(lignes.filter((l) => l.combatant === immunise)).toEqual([]);
+    expect(immunise.wounds.current).toBe(avant.immunise);
+    expect(hasCondition(immunise, COND.enFlammes)).toBe(false);
+    expect(expose.wounds.current).toBeLessThan(avant.expose);
+    expect(hasCondition(expose, COND.enFlammes)).toBe(true);
   });
 
-  it('zone à Test de traversée posée par un Sort du Feu : le grand taurus ne la teste pas et ne subit rien', () => {
+  it('zone à Test de traversée posée par un Sort du Feu : l’Immunité au Type du Domaine ne la teste pas et ne subit rien', () => {
     const { E } = setup();
-    E.traits = immunitesDe('grand-taurus');
+    E.traits = immunites('feu', FLAMBOYANCE.id);
     const case_ = { x: 12, y: 10 };
-    banc.getState().battle!.zones = [{ ...zoneDuSort('mur-de-feu', [case_]), crossTest: { characteristic: 'agilite', difficulty: 'difficile', label: 'Mur de feu' } }];
+    banc.getState().battle!.zones = [{ ...zoneDuSort(MUR_DU_FEU, [case_]), crossTest: { characteristic: 'agilite', difficulty: 'difficile', label: MUR_DU_FEU.label } }];
     const avant = E.wounds.current;
     applyZoneCrossings(banc.getState, banc.setState, vivant(E.id), [case_]);
     draineEtLit(banc.getState);
@@ -203,9 +229,9 @@ describe('Immunité (Magie flamboyante) — zones persistantes du Domaine du Feu
 
   it('témoin du Test de traversée : sans l’Immunité, l’échec au Test applique la traversée', () => {
     const { E } = setup();
-    E.traits = immunitesDe('basilic');
+    E.traits = immunites('poison');
     const case_ = { x: 12, y: 10 };
-    banc.getState().battle!.zones = [{ ...zoneDuSort('mur-de-feu', [case_]), crossTest: { characteristic: 'agilite', difficulty: 'difficile', label: 'Mur de feu' } }];
+    banc.getState().battle!.zones = [{ ...zoneDuSort(MUR_DU_FEU, [case_]), crossTest: { characteristic: 'agilite', difficulty: 'difficile', label: MUR_DU_FEU.label } }];
     applyZoneCrossings(banc.getState, banc.setState, vivant(E.id), [case_]);
     draineEtLit(banc.getState);
     expect(hasCondition(vivant(E.id), COND.enFlammes)).toBe(true);

@@ -806,8 +806,8 @@ export function ligneDeCorpsACorpsBrut(c: Combatant, cat: Catalogue = catalogueD
   }, cat);
 }
 
-/** Adversaires ÉLIGIBLES au Battement de `attacker` (LDB 10 l.103) — SOURCE UNIQUE : gate de la hotbar,
- *  défaut de l'ouverture, picker de la modale. Pur. */
+/** Adversaires ÉLIGIBLES au Battement de `attacker` (LDB 10 l.103) — SOURCE UNIQUE : gate de la case de la barre
+ *  (`battement-cible-eligible`), candidats de `faireUnBattement`, choix de l'IA (`combatFlow`). Pur. */
 export function battementFoes(attacker: Combatant, battle: BattleState, cat: Catalogue = catalogueDuProcessus()): Combatant[] {
   return battle.combatants.filter((c) => battementEligible(attacker, c, cat));
 }

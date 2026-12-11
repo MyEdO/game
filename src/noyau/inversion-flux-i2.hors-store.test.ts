@@ -1,7 +1,7 @@
 /**
  * Inversion de Test (LDB 12 l.42) sur les flux du lot I2 : chaque source ne s'offre que sur les Tests que
  * son passage vise. Studieux LDB 11 l.55, Lecture rapide LDB 10 l.634, Sociable LDB 11 l.25, Entraînement
- * au Combat LDB 23 l.209, Battement LDB 10 l.103, À sang-froid LDB 85 l.13, Mécénat ACE 12 l.60-62.
+ * au Combat LDB 23 l.209, À sang-froid LDB 85 l.13, Mécénat ACE 12 l.60-62.
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -108,31 +108,6 @@ describe('Activité d’interlude : Talents, jamais un jeton d’aventure', () =
     const h = jeton(heros('H'), { skill: { id: 'corps-a-corps' } });
     banc.setState({ party: [h], pendingActivity: activite('corps-a-corps') });
     expect(FLOWS.activite.reverseAvailable(banc.getState)).toBe(false);
-  });
-});
-
-describe('Battement : le Test de Corps à corps de son étape s’inverse (LDB 10 l.103 ; LDB 12 l.42)', () => {
-  const battement = (h: Combatant, banc: Banc) => banc.setState({
-    battle: { combatants: [h, heros('E', { kind: 'ennemi' } as Partial<Combatant>)], order: ['H', 'E'], turn: 0, round: 1, log: [], over: null } as never,
-    pendingCascade: cascadeDeTest([{
-      id: 'b1', kind: 'battement', label: 'Battement', actorId: 'H', teste: { skill: { id: 'corps-a-corps' } }, difficulty: 'intermediaire', rollLabel: 'Corps à corps',
-      base: 45, mods: [], target: 55, result: { roll: 64, target: 55, sl: drFixe(-1), success: verdictFixe(false) },
-    }] as never),
-  });
-
-  it('jeton d’Entraînement (Corps à corps) : offert 46, le clic écrit le jet et consomme le jeton', () => {
-    const banc = ouvrirLeBanc();
-    battement(jeton(heros('H'), { skill: { id: 'corps-a-corps' } }), banc);
-    expect(FLOWS.cascade.reversePreview(banc.getState, 'b1')).toEqual(INVERSE);
-    banc.getState().jetInverser('cascade', 'b1');
-    expect(banc.getState().pendingCascade!.participants[0].result).toMatchObject({ roll: 46, target: 55, sl: 1, success: true });
-    expect(jetons(lu(banc, 'H'))).toEqual([]);
-  });
-
-  it('jeton d’Athlétisme : non offert', () => {
-    const banc = ouvrirLeBanc();
-    battement(jeton(heros('H'), { skill: { id: 'athletisme' } }), banc);
-    expect(FLOWS.cascade.reverseAvailable(banc.getState, 'b1')).toBe(false);
   });
 });
 

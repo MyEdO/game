@@ -1,9 +1,4 @@
-/**
- * Battement et Bénédiction de Protection, étapes de la cascade. Battement : un Test de Corps à corps non opposé, réussi,
- * retire à l'adversaire 1 Avantage et 1 de plus par DR, et prend l'Action (LDB 10 l.103 ; AA 13 l.17). Protection :
- * l'attaquant d'une cible bénie réussit un Test de Force Mentale Accessible (+20) pour l'attaquer, sinon choisit une
- * autre cible ou une autre Action (LDB 41 l.142). Le Talent et l'action sont des fixtures du catalogue.
- */
+/** Battement et Bénédiction de Protection, étapes de la cascade. LDB 10 l.103 ; LDB 12 l.42 ; LDB 41 l.142 */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { elanDe } from '../engine/elan';
 import { elanFixe } from '../engine/elan.testkit';
@@ -17,6 +12,10 @@ import type { Combatant } from '../engine/types';
 import { runEnemyAI } from './combatFlow';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { texteDe } from '../engine/journal.testkit';
+import { applyOps } from '../engine/ops';
+import { makeRNG } from '../engine/dice';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { FLOWS } from './rollFlowSpecs';
 
 const TALENT = 'battement-de-la-fixture';
 const SOURCE = { book: 'livre-de-base', page: 1 };
@@ -75,7 +74,7 @@ function jeter(kind: string, de: number): void {
   banc.getState().jetValider('cascade');
 }
 
-describe('Battement, étape de la cascade (LDB 10 l.103 ; AA 13 l.17)', () => {
+describe('Battement, étape de la cascade (LDB 10 l.103)', () => {
   it('l’étape : Test de Corps à corps du héros, non opposé, l’adversaire désigné, annulable avant le dé', () => {
     bataille(heros(), ennemi('e', 3));
     banc.getState().faireUnBattement('e');
@@ -138,6 +137,33 @@ describe('Battement, étape de la cascade (LDB 10 l.103 ; AA 13 l.17)', () => {
     banc.jusquA((st) => elanDe(st.battle!.combatants.find((c) => c.id === 'h')!) < 3 || st.battle!.turn !== 0);
     banc.abandonner();
     expect(elanDe(vif('h'))).toBe(0);
+  });
+});
+
+describe('Battement : le Test de son étape s’inverse sur un jeton de Corps à corps (LDB 10 l.103 ; LDB 12 l.42)', () => {
+  const herosAuJeton = (skillId: string): Combatant => {
+    const h = heros();
+    applyOps(h, [{ op: 'grantReverseToken', skill: { id: skillId } }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), label: 'Source' });
+    return h;
+  };
+  /** Le Battement ouvert par le geste contre `e`, son dé 64 posé ; l'inversion offerte ? */
+  function inversionOfferte(h: Combatant): boolean {
+    bataille(h, ennemi('e', 3));
+    banc.getState().faireUnBattement('e');
+    const id = etape('battement')!.id;
+    banc.getState().jetLancer('cascade', id);
+    banc.getState().jetImposerLeResultat('cascade', 64, id);
+    return FLOWS.cascade.reverseAvailable(banc.getState, id);
+  }
+
+  it('jeton de Corps à corps : offert ; le clic écrit le dé inversé et consomme le jeton', () => {
+    expect(inversionOfferte(herosAuJeton('corps-a-corps'))).toBe(true);
+    banc.getState().jetInverser('cascade', etape('battement')!.id);
+    expect([etape('battement')!.result?.roll, (vif('h').activeEffects ?? []).filter((e) => e.reverseToken)]).toEqual([46, []]);
+  });
+
+  it('jeton d’Athlétisme : non offert', () => {
+    expect(inversionOfferte(herosAuJeton('athletisme'))).toBe(false);
   });
 });
 

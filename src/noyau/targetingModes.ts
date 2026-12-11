@@ -215,8 +215,9 @@ export type TileTargetingMode = TargetingMode & Required<Pick<TargetingMode, 'ti
  * l'offre (`localIntent.intentionDuClic`). Elle voyage avec le geste :
  *  - COOP : l'intention est locale au CLIENT (`localIntent`, hors snapshot) ; l'émetteur la joint
  *    (`localIntent.INTENTION_JOINTE_AUX_ARGS`) ;
- *  - RÉ-ENTRÉE : un geste différé par un gate (Test `calme-d-approche`, Bénédiction de Protection, choix cavalier/monture)
- *    est rejoué quand le premier clic a dissous l'intention ; elle voyage donc DANS le pending.
+ *  - RÉ-ENTRÉE : un geste différé par un gate est rejoué quand le premier clic a dissous l'intention ; elle voyage dans
+ *    ce qui le diffère : le pending du Test `calme-d-approche` (`PendingApproach`) et du choix cavalier/monture
+ *    (`pendingMountTarget`), la `meta` de l'étape de la Bénédiction de Protection.
  * Absente : l'intention locale du propriétaire du store.
  */
 export type OptionsDuClic = { confirm?: boolean; intentionId?: IdDIntention };

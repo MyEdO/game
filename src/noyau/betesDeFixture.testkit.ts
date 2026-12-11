@@ -27,3 +27,30 @@ export const LIVRE_DE_LA_BETE: Pick<LivreDeTest, 'creatures.json' | 'montures.js
     m: 4, e: 20, trot: false, encPortee: 8, source: SOURCE,
   }],
 };
+
+/** L'id de la manœuvre du Souffle de fixture, clé de son attaque. */
+export const SOUFFLE_DE_FIXTURE = idDeFixture('maneuver', 'souffle-de-fixture');
+/** L'id du Trait qui accorde le Souffle de fixture, son Type de souffle en argument (`breathTypes`). */
+export const TRAIT_DU_SOUFFLE = 'trait-souffle-de-fixture';
+/** Les Types de souffle de fixture, par leur règle : Feu, Froid, Poison. LDB 85 l.318 */
+export const TYPES_DE_SOUFFLE = { feu: 'souffle-de-feu-de-fixture', froid: 'souffle-de-froid-de-fixture', poison: 'souffle-empoisonne-de-fixture' } as const;
+
+/** Le Souffle de fixture : Attaque gratuite à 2 Avantages, zone de rayon le Bonus de Force de la cible, opposée à l'Esquive,
+ *  Dégâts d'Arme de l'Indice ; son Trait et ses Types. LDB 85 l.318 */
+export const LIVRE_DU_SOUFFLE: Pick<LivreDeTest, 'maneuvers.json' | 'traits.json' | 'breath-types.json'> = {
+  'maneuvers.json': [{
+    id: SOUFFLE_DE_FIXTURE, type: 'maneuvers', label: 'Souffle de fixture', kind: 'souffle', activation: 'free', coutEnAvantage: 2, stat: 'capacite-de-tir',
+    defense: 'esquive', ciblage: 'zone', range: { bonusOf: 'endurance', plus: 20 }, blast: { bonusOf: 'force' }, magic: true, source: SOURCE, rendu: null,
+    stake: 'Enjeu du souffle.', stakeForm: 'descripteur',
+    effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: { indiceOf: true }, ignoreTB: false, ignoreAP: false }] } } }],
+  }],
+  'traits.json': [{
+    id: TRAIT_DU_SOUFFLE, type: 'traits', label: 'Souffle de fixture', desc: 'Texte.', source: SOURCE, indice: { label: 'Indice' }, specsSource: 'breathTypes',
+    grantsManeuvers: [{ id: SOUFFLE_DE_FIXTURE }], attaque: true,
+  }],
+  'breath-types.json': [
+    { id: TYPES_DE_SOUFFLE.feu, type: 'breath-types', label: 'Feu', source: SOURCE, ignoreAP: true, etat: 'en-flammes', typeDeDegats: { id: 'feu' }, rendu: { id: 'souffle-de-feu' } },
+    { id: TYPES_DE_SOUFFLE.froid, type: 'breath-types', label: 'Froid', source: SOURCE, etat: 'sonne', trancheDeBlessures: 5, rendu: { id: 'souffle-de-froid' } },
+    { id: TYPES_DE_SOUFFLE.poison, type: 'breath-types', label: 'Poison', source: SOURCE, ignoreAP: true, etat: 'empoisonne', typeDeDegats: { id: 'poison' }, rendu: { id: 'souffle-empoisonne' } },
+  ],
+};
