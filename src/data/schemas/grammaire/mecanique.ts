@@ -2557,6 +2557,8 @@ function testDeDonnee<E extends z.ZodType, A extends z.core.$ZodShape>(enjeu: E,
       nommerCeQueTesteLeJet(v, ctx);
       borneLesVoies(v, ctx);
       regardeALaVue(v, ctx);
+      // LDB 12 l.160 ; ZI 02 l.176
+      if (v.opposed && v.requireSL !== undefined) ctx.addIssue({ code: 'custom', path: ['requireSL'], message: '`requireSL` : un Test opposé se tranche par la comparaison des DR (`opposed`), jamais par un DR requis.' });
     }),
     { stake: { label: "enjeu" }, ...metaDuTestAvantLaDecision, ...metaDeLAjout, ...metaDuTestApresLaDecision },
   ), 'testDeDonnee', 'test');

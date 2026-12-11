@@ -202,3 +202,13 @@ describe('`ou` — le Test « de X ou de Y » du Test de scène ; EDOC 08 l.27',
     expect(messages(testDeSceneSchema, { ...OU, ou: [voie] }).some((m) => m.startsWith('`duTrajet`'))).toBe(true);
   });
 });
+
+describe('`requireSL` — jamais sur un Test opposé ; LDB 12 l.160, ZI 02 l.176', () => {
+  const OPPOSE = { ...TEST_MINIMAL, opposed: { attacker: 'force' } };
+  it.each([['le Test de flux', flowTestSchema], ['le Test fixe', testFixeSchema], ['le Test de scène', testDeSceneSchema]] as const)('%s refuse `requireSL` avec `opposed`', (_, schema) => {
+    expect(parserSousCatalogue(schema, OPPOSE, catalogueDuProcessus()).success, 'témoin opposé').toBe(true);
+    expect(parserSousCatalogue(schema, { ...TEST_MINIMAL, requireSL: 2 }, catalogueDuProcessus()).success, 'témoin à DR requis').toBe(true);
+    const r = parserSousCatalogue(schema, { ...OPPOSE, requireSL: 2 }, catalogueDuProcessus());
+    expect(r.success ? [] : r.error.issues.map((i) => i.path.join('.'))).toEqual(['requireSL']);
+  });
+});
