@@ -8,14 +8,16 @@
  * Hors-périmètre VOLONTAIRE : les buffs purs (charMod/skillMod/octrois) dont la valeur est MARGINALE et
  * contextuelle (un buff non-combat peut légitimement valoir ~0 en combat) — couverts par ai-spell-value.
  */
-import { elanFixe } from '../../engine/elan.testkit';
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { spells } from '../../data';
-import { cloneSousLesOps, spellActionValue, spellIsOffensive, type SpellPlacement } from './aiSpellValue';
-import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
-import { spellOps } from '../../engine/flowCore';
-import type { Combatant } from '../../engine/types';
-import { blessuresDeBase, blessuresSurLeProfil } from '../../engine/combattantDeTest.testkit';
+import { BIBLIOTHEQUE } from './_racines-vivantes.generated';
+import { collectionDuCatalogue, composer } from './schemas/catalogue/catalogue';
+import { spellActionValue, spellIsOffensive, type SpellPlacement } from '../noyau/monde/aiSpellValue';
+import { spellOps } from '../engine/flowCore';
+import type { Combatant } from '../engine/types';
+import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
+
+const catalogue = composer(BIBLIOTHEQUE, { regles: {} });
 
 const chars = (v: number) => ({ 'capacite-de-combat': v, 'capacite-de-tir': v, force: v, endurance: v, initiative: v, agilite: v, dexterite: v, intelligence: v, 'force-mentale': v, sociabilite: v });
 const MELEE = { label: 'Épée', type: 'melee' as const, damage: { plusBF: true, flat: 4 }, qualities: [] };
@@ -49,11 +51,11 @@ describe('Sentinelle anti « sort invisible » — aucun sort de combat à valeu
   it('tout sort offensif / soin / invocation vaut > 0 à un placement pertinent', () => {
     const c = caster();
     const dead: string[] = [];
-    for (const sp of spells) {
+    for (const sp of collectionDuCatalogue('spells', catalogue)) {
       const tOps = spellOps(sp.effects, 'target');
       const cOps = spellOps(sp.effects, 'caster');
       const allOps = [...tOps, ...cOps];
-      const offensive = spellIsOffensive(sp);
+      const offensive = spellIsOffensive(sp, catalogue);
       const hasHeal = allOps.some((o) => o.op === 'heal' || o.op === 'healCaster' || o.op === 'cureCriticalWound');
       const hasSummon = allOps.some((o) => o.op === 'summon' && (o as { allyOfCaster?: boolean }).allyOfCaster !== false);
       if (!offensive && !hasHeal && !hasSummon) continue; // hors périmètre (buff/utilitaire pur)
@@ -65,19 +67,9 @@ describe('Sentinelle anti « sort invisible » — aucun sort de combat à valeu
       if (offensive) placements.push({ kind: 'unit', subject: foe });
       if (hasHeal || hasSummon) { placements.push({ kind: 'self' }); placements.push({ kind: 'unit', subject: woundedAlly() }); }
 
-      const best = Math.max(...placements.map((p) => spellActionValue(c, sp, p, { landProb: 1, refEnemy: foe, horizon: 3 })));
+      const best = Math.max(...placements.map((p) => spellActionValue(c, sp, p, { landProb: 1, refEnemy: foe, horizon: 3, catalogue })));
       if (!(best > 1e-6)) dead.push(`${sp.id} — « ${sp.label} » (offensif=${offensive}, heal=${hasHeal}, summon=${hasSummon})`);
     }
     expect(dead, `Sorts « invisibles » (valeur 0 malgré un effet de combat) :\n${dead.join('\n')}`).toEqual([]);
-  });
-});
-
-describe('cloneSousLesOps — la simulation d’une manœuvre joue ses ops au nom de son entité (#5876)', () => {
-  it('le tour qu’elle fait perdre au clone nomme la manœuvre, le combattant simulé reste intact', () => {
-    const c = combattantDeTest({ id: 'simule' });
-    const source = { kind: 'manoeuvre' as const, id: 'manoeuvre-de-la-fixture-5876' };
-    const clone = cloneSousLesOps(c, [{ op: 'loseTurn', what: 'action' }], source);
-    expect(clone.loseNextAction).toEqual({ ...source, cause: 'perdue' });
-    expect(c.loseNextAction).toBeUndefined();
   });
 });

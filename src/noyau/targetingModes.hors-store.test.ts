@@ -5,43 +5,97 @@
  */
 import { etapeDuGenre } from './cargaison.testkit';
 import { poserLElan } from '../engine/elan';
-import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { CORPS_A_CORPS, ETATS_DU_COMBAT, REGLES_DU_COMBAT } from '../engine/armesDeTest.testkit';
+import { combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { currentTargetingMode, TILE_MODES, TARGETING_MODES } from './targetingModes';
 import { combatantClickActs, intentionDuClicDeCase, jouerLeClicDeCase, cliquerSurLeCombattant } from './combatOrParty';
 import { t } from '../i18n';
 import { tilePreviewAt } from './targeting';
 import { flyReachable } from './monde/path';
-import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { spawnEnemy } from './monde/spawn';
+import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { emptyScene } from './monde/scene';
+import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
+import { LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE } from './monde/sceneCatalogue.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { catalogueDu } from '../engine/catalogueDu';
+import { brancherLeCatalogue, catalogueBranche } from '../engine/policy';
 import { selectedAttackOption } from './combatManeuvers';
-import type { ActiveEffect, Combatant } from '../engine/types';
+import type { ActiveEffect, Combatant, Weapon } from '../engine/types';
 
+const SOURCE = { book: 'livre-de-base', page: 1 } as const;
+const TAILLES = { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 2, enorme: 2, monstrueuse: 3 };
+const ARME = { type: 'melee', uid: 'arme-des-modes', label: 'Lame des modes', damage: { plusBF: true, flat: 2 },
+  qualities: [], reach: 'Moyenne' } satisfies Weapon;
+
+const CAT = catalogueDeTest({
+  ...LIVRE_DE_SCENE,
+  'lightLevels.json': LIVRE_D_AMBIANCE['lightLevels.json'].filter((niveau) => niveau.id === 'jour'),
+  'encumbranceTiers.json': LIVRE_DU_PERSONNAGE['encumbranceTiers.json'],
+  'sizes.json': { id: 'sizes', type: 'sizes', label: 'Tailles de la fixture', valeur: {},
+    provenanceDeLaValeur: { maison: 'Fixture de ciblage.' }, cranCRB: TAILLES, shipboardEnc: TAILLES, footprintSide: TAILLES },
+  'reglesOptionnelles.json': [...REGLES_DU_COMBAT,
+    { id: 'combat-croisee-melee-difficulte', type: 'reglesOptionnelles', label: 'Couvert de test', ref: 'LDB 14 l.86',
+      group: 'Combat', kind: 'mode', default: 'tresDifficile', options: ['intermediaire', 'tresDifficile'] },
+    { id: 'magie-vdm-incantation', type: 'reglesOptionnelles', label: 'Incantation du test', ref: 'VDM 02 l.5-7',
+      group: 'Magie', kind: 'flag', default: false },
+  ],
+  'regles.json': [
+    { id: 'avantage', type: 'regles', label: 'Avantage de test', desc: '', source: SOURCE,
+      rangees: [{ id: 'par-point', label: 'Avantage', valeur: 10, famille: 'jet' }] },
+    { id: 'soutien', type: 'regles', label: 'Soutien de test', desc: '', source: SOURCE,
+      variants: [{ when: { coeur: '5e' }, rangees: [{ id: 'aide', label: 'Aide', famille: 'jet', sens: 'avantage' }] }] },
+  ],
+  'etats.json': [...ETATS_DU_COMBAT,
+    { id: 'hemorragique', type: 'etats', label: 'Hémorragie de test', marqueCouleur: '#885555', source: SOURCE },
+    { id: 'munition-logee', type: 'etats', label: 'Munition de test', marqueCouleur: '#885555', source: SOURCE },
+  ],
+  'skills.json': [
+    CORPS_A_CORPS,
+    { id: 'guerison', type: 'skills', label: 'Guérison', characteristic: 'intelligence', acces: 'avancee', source: SOURCE },
+    { id: 'langue', type: 'skills', label: 'Langue', characteristic: 'intelligence', acces: 'avancee', source: SOURCE,
+      specs: [{ id: 'magick', label: 'Magick' }] },
+  ],
+  'weaponGroups.json': [{ id: 'bagarre', type: 'weaponGroups', label: 'Bagarre', kind: 'weapon', combat: 'melee', maniement: 'poings' }],
+  'maneuvers.json': [{ id: 'pietinement', type: 'maneuvers', label: 'Piétinement du témoin', kind: 'pietinement',
+    activation: 'free', coutEnAvantage: 1, stat: 'capacite-de-combat', defense: 'auto', ciblage: 'melee',
+    ecartDeTailleMin: 1, subType: { id: 'bagarre' }, damage: { plusBF: true, flat: 0 }, effects: [], source: SOURCE, rendu: null }],
+  'spells.json': [{ id: 'projectile-des-modes', type: 'spells', label: 'Projectile des modes', family: 'arcane',
+    ecole: 'Fixture', subType: null, cn: 0, range: { kind: 'distance', value: 10, unit: 'm' },
+    target: null, duration: null, desc: '', missile: true, damage: 3, source: SOURCE }],
+  'actions.json': [
+    { id: 'attaque-trait-du-temoin', type: 'actions', label: 'Choisir une attaque de test', icon: 'action/attaquer',
+      surface: 'grille', gate: ['hors-verrou-d-etat', 'peut-agir-hors-empoignade'],
+      run: 'armerLAttaque', candidates: 'attaques-de-trait', coutAction: 'aucun', rendu: null },
+    { id: 'retour-zone', type: 'actions', label: 'Retour du témoin', icon: 'interface/revenir', surface: 'interlude', gate: 'toujours',
+      run: 'renoncerALaZone', mode: 'poseDeLaZone', exitSafe: true, role: 'renonce', coutAction: 'aucun', maison: 'Fixture de sortie de zone.', rendu: null },
+    { id: 'sur-place', type: 'actions', label: 'Sur place', icon: 'interface/fait', surface: 'interlude', gate: 'toujours',
+      run: 'resterSurPlace', mode: 'teleportation', exitSafe: false, role: 'valide', coutAction: 'aucun', maison: 'Fixture de téléportation.', rendu: null },
+    { id: 'dissipation', type: 'actions', label: 'Dissiper', icon: 'action/dissiper', surface: 'grille', gate: 'action-libre-hors-frenesie',
+      run: 'armerLeMode', armed: true, mode: 'dissipation', candidates: 'sorts-dissipables', coutAction: 'action', source: SOURCE, rendu: null },
+  ],
+  'stakes.json': [{ id: 'dissipation-test', type: 'stakes', label: 'Dissipation du témoin', cascade: 'flux',
+    template: 'Dissiper le sort en {ni} DR.', form: 'descripteur', source: SOURCE }],
+});
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDeTest(livreDe(catalogueDuBanc())) }); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT }); });
 
-const arena = () => {
-  const w = 16, h = 12;
-  return { id: 's', dimensions: { w, h }, layers: [{ z: 0, tiles: new Array(w * h).fill('herbe') }], entities: [], dialogues: [], triggers: [], encounters: [] } as never;
-};
+const arena = () => emptyScene('arene-des-modes', 16, 12, CAT);
 
 /** Combat 2 héros + 2 ennemis, héros actif au centre. `over` patche le `battle`. */
 function combat(over: Record<string, unknown> = {}) {
-  const hero = tousLesHerosDeScenario(idsDeTest)[0]; hero.id = 'h1'; hero.pos = { x: 6, y: 6 };
-  const ally = tousLesHerosDeScenario(idsDeTest)[1]; ally.id = 'h2'; ally.pos = { x: 5, y: 6 };
-  const cat = banc.getState().catalogue;
-  const e1 = spawnEnemy({ ref: 'humain' }, 'e1', { x: 7, y: 6 }, undefined, cat); // adjacent
-  const e2 = spawnEnemy({ ref: 'humain' }, 'e2', { x: 8, y: 6 }, undefined, cat);
+  const hero = combattantDeTest({ id: 'h1', kind: 'heros', pos: { x: 6, y: 6 }, weapons: [ARME], items: [] });
+  const ally = combattantDeTest({ id: 'h2', kind: 'heros', pos: { x: 5, y: 6 } });
+  const ennemi = (id: string, x: number) =>
+    combattantDeTest({ id, kind: 'ennemi', pos: { x, y: 6 }, size: 'moyenne', porteurDeFiche: FICHE_DE_TEST });
+  const e1 = ennemi('e1', 7);
+  const e2 = ennemi('e2', 8);
   const battle = {
     combatants: [hero, ally, e1, e2], order: ['h1', 'h2', 'e1', 'e2'], baseOrder: ['h1', 'h2', 'e1', 'e2'],
     turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null, ...over,
   } as never;
-  banc.setState({ battle, screen: 'campaign', scene: arena(), party: [hero, ally], pendingCleave: null, pendingDualStrike: null, pendingCast: null, pendingAttack: null, pendingSiegeAim: null, refus: null });
+  banc.setState({ battle, screen: 'campaign', scene: arena(), gameTime: 12 * 60, lightLevel: 1, party: [hero, ally], pendingCleave: null, pendingDualStrike: null, pendingCast: null, pendingAttack: null, pendingSiegeAim: null, refus: null });
   return { hero, ally, e1, e2 };
 }
 
@@ -59,7 +113,7 @@ describe('currentTargetingMode — aiguilleur unique', () => {
     expect(currentTargetingMode(banc.getState).id).toBe('attaque');
   });
   it('action=cast → mode cast', () => {
-    combat({ action: 'incantation', selectedSpellId: 'carreau' });
+    combat({ action: 'incantation', selectedSpellId: 'projectile-des-modes' });
     expect(currentTargetingMode(banc.getState).id).toBe('incantation');
   });
   it('action=heal → mode soin', () => {
@@ -90,7 +144,7 @@ describe('currentTargetingMode — aiguilleur unique', () => {
   });
   it('pendingCast.pickingTargets → mode Surincantation', () => {
     combat();
-    banc.setState({ pendingCast: { casterId: 'h1', targetId: 'e1', spellId: 'carreau', missile: true, pickingTargets: true, result: { cast: true } } as never });
+    banc.setState({ pendingCast: { casterId: 'h1', targetId: 'e1', spellId: 'projectile-des-modes', missile: true, pickingTargets: true, result: { cast: true } } as never });
     expect(currentTargetingMode(banc.getState).id).toBe('surincantation');
   });
   it('pose de zone (pilonnage indirect) → mode placing-zone', () => {
@@ -124,7 +178,7 @@ describe('candidates des modes à liste', () => {
 
   it('surincantation : candidates = overcastTargetCandidates (autres ennemis en portée, hors la cible)', () => {
     const { hero } = combat();
-    banc.setState({ pendingCast: { casterId: 'h1', targetId: 'e1', spellId: 'carreau', missile: true, pickingTargets: true, result: { cast: true } } as never });
+    banc.setState({ pendingCast: { casterId: 'h1', targetId: 'e1', spellId: 'projectile-des-modes', missile: true, pickingTargets: true, result: { cast: true } } as never });
     const mode = currentTargetingMode(banc.getState);
     const ids = mode.candidates!(banc.getState, hero).map((c) => c.id);
     expect(ids).toContain('e2'); // l'autre ennemi en portée
@@ -142,13 +196,12 @@ describe('candidates des modes à liste', () => {
   it('le réticule expose la frappe gratuite d’une psychologie privée après consommation de l’Action', () => {
     const { hero, e1 } = combat({ acted: true });
     const etat = banc.getState();
-    const repli = catalogueDu({});
-    const livre = livreDe(etat.catalogue);
+    const repli = CAT;
     const id = 'fougue-privee-de-ciblage';
-    const sansFougue = catalogueDeTest(livre);
+    const sansFougue = catalogueDeTest(livreDe(CAT));
     const avecFougue = catalogueDeTest({
-      ...livre,
-      'psychology.json': [...(livre['psychology.json'] ?? []), {
+      ...livreDe(CAT),
+      'psychology.json': [{
         id, type: 'psychology', label: 'Fougue de ciblage', marqueCouleur: '#c0301e', desc: 'Psychologie de test.', source: { book: 'livre-de-test', page: 1 }, rendu: null,
         passive: [{ op: 'grantFreeAttack', weapon: 'held', when: 'available' }],
       }],
@@ -156,14 +209,20 @@ describe('candidates des modes à liste', () => {
     hero.psychState = [{ type: id }];
     expect(entreeDe('psychologies', id, repli)).toBeUndefined();
 
-    const resultats = [avecFougue, sansFougue, avecFougue].map((catalogue) => {
-      const lire = () => ({ ...etat, catalogue });
-      const option = selectedAttackOption(etat.scene, hero, etat.battle!, catalogue);
-      const reticule = currentTargetingMode(lire).affordance!(lire, hero, e1);
-      return [option?.cost.action, reticule.kind];
-    });
-    expect(resultats).toEqual([[false, 'ok'], [undefined, 'none'], [false, 'ok']]);
-    expect(catalogueDu({})).toBe(repli);
+    const avant = catalogueBranche();
+    brancherLeCatalogue(() => repli);
+    try {
+      const resultats = [avecFougue, sansFougue, avecFougue].map((catalogue) => {
+        const lire = () => ({ ...etat, catalogue });
+        const option = selectedAttackOption(etat.scene, hero, etat.battle!, catalogue);
+        const reticule = currentTargetingMode(lire).affordance!(lire, hero, e1);
+        return [option?.cost.action, reticule.kind];
+      });
+      expect(resultats).toEqual([[false, 'ok'], [undefined, 'none'], [false, 'ok']]);
+      expect(catalogueBranche()).toBe(repli);
+    } finally {
+      brancherLeCatalogue(avant ? () => avant : null);
+    }
   });
 
   it('Frappe Mortelle : le libellé du réticule SUIT attackTestLabel (arme à Résolution alternative), jamais codé en dur (#203)', () => {
@@ -193,9 +252,12 @@ describe('réticule du Piétinement', () => {
   it('le réticule nomme Corps à corps (Bagarre), la Spé que le jet tire', () => {
     const { hero, e1 } = combat();
     hero.size = 'grande';
+    e1.pos = { x: 6, y: 5 };
     poserLElan(hero, 2);
     banc.setState({ battle: { ...banc.getState().battle! } });
     banc.getState().armerLAttaque('pietinement');
+    const etat = banc.getState();
+    expect(selectedAttackOption(etat.scene, hero, etat.battle!, CAT)?.id).toBe('pietinement');
     const r = currentTargetingMode(banc.getState).affordance!(banc.getState, hero, e1);
     expect(r.kind).toBe('ok');
     expect((r as { skill: string }).skill).toBe('Corps à corps (Bagarre)');
@@ -271,7 +333,7 @@ describe('interlude `poseDeLaZone` — la sortie du registre MORD, par source', 
 
   it('SORT de zone : la MÊME sortie revient à la modale — le jet posé n’est pas perdu', () => {
     combat();
-    banc.setState({ pendingCast: { casterId: 'h1', spellId: 'carreau', result: { cast: true }, zone: { placing: true } } as never });
+    banc.setState({ pendingCast: { casterId: 'h1', spellId: 'projectile-des-modes', result: { cast: true }, zone: { placing: true } } as never });
     expect(currentTargetingMode(banc.getState).id).toBe('poseDeLaZone');
     banc.jouerLaCase('retour-zone');
     expect(banc.getState().pendingCast, 'le sort JETÉ survit : on revient à sa modale').not.toBeNull();
@@ -288,10 +350,8 @@ describe('interlude `poseDeLaZone` — la sortie du registre MORD, par source', 
  */
 describe('téléportation — les cases se lisent à la clé de `flyReachable`, étage compris', () => {
   const etage = () => {
-    const w = 16, h = 12;
-    return { id: 's', dimensions: { w, h },
-      layers: [{ z: 0, tiles: new Array(w * h).fill('herbe') }, { z: 1, tiles: new Array(w * h).fill('herbe') }],
-      entities: [], dialogues: [], triggers: [], encounters: [] } as never;
+    const scene = arena();
+    return { ...scene, layers: [...scene.layers, { z: 1, tiles: new Array(16 * 12).fill('herbe') }] };
   };
   /** Combat armé en téléportation, lanceur posé à l'étage `z`, portée réelle depuis `flyReachable`. */
   function armer(z: number) {
