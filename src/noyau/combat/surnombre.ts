@@ -8,6 +8,7 @@ import { isEngagedWith } from '../../engine/engagement';
 import { outnumberMod } from '../../engine/combat';
 import type { LigneDeModificateur } from '../../engine/types';
 import { outnumberCountBonus } from '../../engine/combatFeatures/dispatch';
+import { compteAuSurnombre, cranDeTaille } from '../../engine/size';
 import { isInanimate } from '../../engine/structures';
 import { distanceDeContact } from '../monde/footprint';
 
@@ -48,22 +49,35 @@ interface Surnombre {
   mod: LigneDeModificateur;
 }
 
-/** LDB 13 l.171 ; LDB 14 l.110 ; LDB 10 l.765 ; CRB 036 l.191 ; arbitrage #4202. */
+/** Le compte de l'unité au Surnombre, par son plus grand membre. CRB 115 l.246-252 ; CRB 115 l.308 ; CRB 036 l.246 ;
+ *  arbitrage #4202 */
+const compteDeLUnite = ({ membres }: UniteDeCombat, cat: Catalogue): number =>
+  Math.max(...membres.map((c) => (c.swarm ? 1 : compteAuSurnombre(c.size, cat))));
+
+/** Le cran de Taille de l'unité, par son plus grand membre. CRB 036 l.246 ; arbitrage #4202 */
+const cranDeLUnite = ({ membres }: UniteDeCombat, cat: Catalogue): number =>
+  Math.max(...membres.map((c) => cranDeTaille(c.size, cat)));
+
+/** LDB 13 l.171 ; LDB 14 l.110 ; LDB 10 l.765 ; CRB 036 l.191 ; CRB 021 l.137 ; CRB 115 l.246-256 ; CRB 115 l.308 ;
+ *  arbitrage #4202. */
 function surnombreDuDuel(unites: readonly UniteDeCombat[], attaquant: UniteDeCombat, cible: UniteDeCombat, cat: Catalogue): Surnombre | null {
   if (attaquant.representant.kind === cible.representant.kind) return null;
 
   // L'attaque crée le lien de la paire évaluée ; les renforts se lisent par leurs liens déjà posés.
-  let attaquants = 1;
+  const assaillants = [attaquant];
   const defenseurs = [cible];
   for (const unite of unites) {
     if (unite === attaquant || unite === cible) continue;
-    if (unite.representant.kind === attaquant.representant.kind && unitesEngagees(cible, unite)) attaquants++;
+    if (unite.representant.kind === attaquant.representant.kind && unitesEngagees(cible, unite)) assaillants.push(unite);
     if (unite.representant.kind === cible.representant.kind && unitesEngagees(attaquant, unite)) defenseurs.push(unite);
   }
-  if (attaquants < 2 * defenseurs.length) return null;
+  const cranDeLaCible = cranDeLUnite(cible, cat);
+  const attaquants = assaillants.reduce((effectif, unite) => effectif
+    + (cranDeLUnite(unite, cat) > cranDeLaCible ? 1 : compteDeLUnite(unite, cat)) + (compteDansLeCombat(unite.representant, cat) ? outnumberCountBonus(unite.representant, 'attaque', cat) : 0), 0);
+  const effectifDefense = defenseurs.reduce((effectif, unite) =>
+    effectif + compteDeLUnite(unite, cat) + (compteDansLeCombat(unite.representant, cat) ? outnumberCountBonus(unite.representant, 'defense', cat) : 0), 0);
+  if (attaquants < 2 * effectifDefense) return null;
 
-  const effectifDefense = defenseurs.reduce((effectif, { representant }) =>
-    effectif + 1 + (compteDansLeCombat(representant, cat) ? outnumberCountBonus(representant, cat) : 0), 0);
   const mod = outnumberMod(Math.floor(attaquants / effectifDefense), cat);
   return mod ? { attaquants, defenseurs: effectifDefense, mod } : null;
 }

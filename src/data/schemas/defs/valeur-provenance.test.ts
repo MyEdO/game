@@ -23,9 +23,10 @@ describe('valeur d’un Trait, d’une Taille, d’une Caractéristique et d’u
   const source = { book: 'livre-de-base', page: 1 };
   const trait = { id: idDeFixture('trait', 'trait-de-fixture'), type: 'traits', label: 'Trait de fixture', desc: 'Trait de fixture.', source, valeur: { base: 50, parPoint: -10 } };
   const TABLE = { minuscule: 0, tresPetite: 0, petite: 0, moyenne: 0, grande: 0, enorme: 0, monstrueuse: 0 };
+  const COMPTE = { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 };
   const caracteristique = { id: 'force', type: 'characteristics', label: 'Force', abr: 'F', nature: 'roll', desc: 'Caractéristique de fixture.', source, compteALaValeur: true };
   const competence = { id: idDeFixture('skill', 'competence-de-fixture'), type: 'skills', label: 'Compétence de fixture', characteristic: 'force', acces: 'base', desc: 'Compétence de fixture.', source, compteALaValeur: true };
-  const tailles = { id: 'sizes', type: 'sizes', label: 'Tailles de fixture', source, cranCRB: TABLE, shipboardEnc: TABLE, footprintSide: TABLE, valeur: { grande: 100 } };
+  const tailles = { id: 'sizes', type: 'sizes', label: 'Tailles de fixture', source, cranCRB: TABLE, compteAuSurnombre: COMPTE, shipboardEnc: TABLE, footprintSide: TABLE, valeur: { grande: 100 } };
 
   it.each([
     ['un Trait', traits, [trait], '0.provenanceDeLaValeur'],

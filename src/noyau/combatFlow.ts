@@ -164,7 +164,7 @@ import {
   type SuiteDuMode,
   rangeBandId,
 } from '../engine/combat';
-import { ligneDeRegle, rangeeDeRegle, testDeRegle } from '../engine/reglesChiffrees';
+import { ligneDeRegle, ligneParSeuil, rangeeDeRegle, testDeRegle } from '../engine/reglesChiffrees';
 import {
   cibleDeMeleeOuverte,
   engage,
@@ -1514,9 +1514,10 @@ function estUnEspaceClos(scene: Scene, p: Pt, cat: Catalogue): boolean {
  *  sa création ; le réglage de l'arme de parade (`armeDeParade`, celle que le jet lira) les recalcule. Esquive : la monture
  *  (`mountedDodgeMods`) et le sol profond sous le défenseur. Parade : `attaquant` dans le noir pour le défenseur
  *  (`eclairagePourLePorteur` sous le champ de lumière de l'attaque), les rangées de `cible-dissimulee` au canal
- *  du Corps à corps, contre la mêlée comme contre le tir ; l'espace clos du pareur à l'Allonge de `armeDeParade`. Sans
- *  attaquant (Désengagement), l'Esquive seule. PUR.
- *  LDB 14 l.74, l.79, l.82, l.184 ; CRB 024 l.31 ; CRB 036 l.72-74, l.151 */
+ *  du Corps à corps, contre la mêlée comme contre le tir ; l'espace clos du pareur à l'Allonge de `armeDeParade` ; la
+ *  rangée de `defense-contre-les-grosses-creatures` à l'écart de Taille, hors Nuée. Sans attaquant (Désengagement),
+ *  l'Esquive seule. PUR.
+ *  LDB 14 l.74, l.79, l.82, l.184 ; LDB 85 l.253, l.370 ; CRB 024 l.31 ; CRB 036 l.72-74, l.151 ; CRB 115 l.230, l.308 */
 export function defenseEnv(s: JeuAvecCatalogue, defenseur: Combatant, attaquant: Combatant | undefined, armeDeParade: Weapon | undefined): LignesDeDefense {
   const cat = catalogueDu(s);
   const caseDuDefenseur = defenseur.pos ?? s.partyPos;
@@ -1536,7 +1537,8 @@ export function defenseEnv(s: JeuAvecCatalogue, defenseur: Combatant, attaquant:
   const clos = rang !== null && rang > REACH_IDS.indexOf('moyenne') && !reglesIgnorees(defenseur, cat).has('espace-clos') && estUnEspaceClos(s.scene!, caseDuDefenseur, cat)
     ? [ligneDeRegle('espace-clos', 'parade-allonge-superieure', { canal: 'melee' }, cat)]
     : [];
-  return { parade: [...noir, ...clos].filter((l) => l !== null), esquive };
+  const plusGrand = attaquant.swarm || defenseur.swarm ? null : ligneParSeuil('defense-contre-les-grosses-creatures', sizeGap(attaquant.size, defenseur.size, cat), cat);
+  return { parade: [...noir, ...clos, plusGrand].filter((l) => l !== null), esquive };
 }
 
 /** Distance en cases entre les corps qui portent l'attaque et sa cible (LDB 14 l.175-187). */

@@ -3734,8 +3734,43 @@
       "page": 141
     },
     "combat": {
-      "outnumberCount": true
-    }
+      "outnumberCount": [
+        "defense"
+      ]
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "combat-master",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "44a1c96afd466903"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 116,
+          "note": "CRB 021 l.137"
+        },
+        "max": 1,
+        "combat": {
+          "outnumberCount": [
+            "attaque",
+            "defense"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "maniement-de-deux-armes",

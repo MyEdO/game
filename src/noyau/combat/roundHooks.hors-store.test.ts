@@ -174,7 +174,7 @@ describe('roundHooks — Surnombre (LDB 14 l.110, LDB 10 l.765)', () => {
     const avecMaitrise = catalogueDeRound({}, {
       'talents.json': [{
         id: idMaitrise, type: 'talents', label: 'Maîtrise du témoin', max: 1, test: null,
-        source, combat: { outnumberCount: true },
+        source, combat: { outnumberCount: ['defense'] },
       }],
     });
     const avantageRestant = (catalogue: Catalogue, nombre: number) => {

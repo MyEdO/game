@@ -466,6 +466,7 @@
     "group": "Combat",
     "kind": "flag",
     "default": false,
+    "coeur": "4e",
     "hint": "En mêlée, une arme plus longue impose −10 à l’adversaire pour vous toucher (selon l’Allonge des armes). Désactivé par défaut."
   },
   {

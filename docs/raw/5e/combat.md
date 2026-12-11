@@ -688,7 +688,7 @@ Règles propres à certains groupes de mêlée (`CRB 036 l.133-138`) :
 
 La Reach (catégories : aire `equipement`, `CRB 086 l.33-47`) a deux effets en combat (`CRB 036 l.142-145`) :
 
-- **en opposition à une Melee Attack**, on gagne **+1 SL** si l'arme de l'attaquant est **plus courte** que la sienne ;
+- **en opposition à une Melee Attack**, on gagne **+1 SL** si l'arme de l'attaquant est **plus courte** que la sienne ; `CRB 036 l.142` renvoie à la page 300, où la règle vise les *defensive Melee Tests* (`CRB 086 l.47`) : la Parade, pas l'Esquive ;
 - une arme **Very Long** engage jusqu'à **4 yards**, une arme **Massive** jusqu'à **6 yards**.
 
 **Sources RAW** :
@@ -716,6 +716,8 @@ La Reach (catégories : aire `equipement`, `CRB 086 l.33-47`) a deux effets en c
 > - Single-handed Cavalry Weapons count as Improvised Weapons when on foot.
 > - You may use a Fencing Weapon with Melee (Basic), but cannot use its Qualities when doing so.
 > - Using a Flail without any Advances in Melee (Flail) causes such weapons to gain the *Dangerous* Flaw. » — `CRB 036 l.135-138`
+
+> « If your weapon is longer than your opponent's, you benefit from +1 SL to defensive Melee Tests as you find it easier to keep them at bay. » — `CRB 086 l.47`
 
 > « - When opposing a Melee Attack Test, you gain +1 SL if the attacker's weapon is shorter than yours.
 > - If your weapon is Very Long, you can Engage enemies up to 4 yards away, or 6 yards if its Reach is Massive. » — `CRB 036 l.144-145`
@@ -845,9 +847,11 @@ Le résultat étant **choisi**, rien n'empêche dans le texte de choisir un doub
 
 ## Outnumbering — Outnumbering et Surrounded
 
-**Outnumbering.** On surpasse en nombre un adversaire **seulement si son camp compte au moins deux fois plus de combattants Engaged** que le sien ; **seuls les combattants Engaged les uns avec les autres** comptent ; au doute, **le GM décide** (`CRB 036 l.191`). Le Talent *Combat Master* fait compter son porteur pour deux (aire `talents`, `CRB 021 l.137`) ; les créatures plus grandes comptent pour plusieurs **quand on cherche si elles sont surpassées en nombre**, mais **pas** quand on cherche si leur camp surpasse : la règle est asymétrique (aire `bestiaire`, `CRB 115 l.244-256`).
+**Outnumbering.** On surpasse en nombre un adversaire **seulement si son camp compte au moins deux fois plus de combattants Engaged** que le sien ; **seuls les combattants Engaged les uns avec les autres** comptent ; au doute, **le GM décide** (`CRB 036 l.191`). Le Talent *Combat Master* fait compter son porteur pour deux (aire `talents`, `CRB 021 l.137`) ; une créature compte selon sa Taille **quand on cherche si elle est surpassée en nombre** (`CRB 115 l.246`), et l'exemple compte aussi selon leur Taille les créatures du camp qui surpasse (`CRB 115 l.254`) ; seule exception, une créature qui en surpasse de **plus petites** qu'elle compte pour une (`CRB 115 l.256`) (aire `bestiaire`, `CRB 115 l.244-256`).
 
 > « Larger creatures count as several creatures for the sake of working out if they are outnumbered in combat. » — `CRB 115 l.246`
+
+> « So, you would need 4 *Size (Average)* creatures to outnumber a *Size (Large)* creature by 2 to 1, or 4 *Size (Large)* creatures to outnumber a *Size (Monstrous)* creature by 2 to 1. » — `CRB 115 l.254`
 
 > « Conversely, since larger opponents are daunting enough, they do not count as multiple opponents when working out if they receive a bonus for outnumbering smaller creatures. Thus, 2 *Size (Large)* Ogres outnumber 1 *Size (Average)* Human 2 to 1, not 4 to 1. » — `CRB 115 l.256`
 
@@ -859,7 +863,7 @@ Le résultat étant **choisi**, rien n'empêche dans le texte de choisir un doub
 - `CRB 036 l.191` — **Outnumbering** : au moins deux fois plus de combattants Engaged, seuls les Engaged comptent, le GM tranche au doute
 - `CRB 036 l.195` — **Surrounded** : aucune voie de fuite, en général trois attaquants, deux en espace confiné
 - `CRB 021 l.137` — *Combat Master* (aire `talents`)
-- `CRB 115 l.244-256` — **Outnumbering Larger Creatures**, asymétrique (`l.246`, `l.256`) (aire `bestiaire`)
+- `CRB 115 l.244-256` — **Outnumbering Larger Creatures** : compte par Taille (`l.246`), exemple qui compte aussi le camp qui surpasse (`l.254`), exception du plus grand qui surpasse plus petit (`l.256`) (aire `bestiaire`)
 
 > « You outnumber an opponent only if your side has at least twice as many Engaged combatants as theirs. Only combatants Engaged with one another count when determining this. If there is any doubt, the GM decides who outnumbers whom. » — `CRB 036 l.191`
 

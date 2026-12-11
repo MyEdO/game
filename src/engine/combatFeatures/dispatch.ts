@@ -238,9 +238,9 @@ export function lanceDeuxFois(c: Combatant, genre: GenreDeDeuxJets, cat: Catalog
   return featuresOf(c, cat).some(({ def }) => def.deuxJets?.includes(genre));
 }
 
-/** Maîtrise du combat (LDB 10) : compte pour 1+niveau personnes au calcul du surnombre. */
-export function outnumberCountBonus(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return levelSum(c, (d) => !!d.outnumberCount, cat);
+/** Les personnes que la Maîtrise du combat de `c` ajoute à son camp `camp` du Surnombre. LDB 10 l.765 ; CRB 021 l.137 */
+export function outnumberCountBonus(c: Combatant, camp: NonNullable<CombatFeature['outnumberCount']>[number], cat: Catalogue = catalogueDuProcessus()): number {
+  return levelSum(c, (d) => !!d.outnumberCount?.includes(camp), cat);
 }
 
 /** Renversement — variante « Avantage de groupe » (AA 13 l.92-98) : prend 1 Avantage dans la réserve adverse

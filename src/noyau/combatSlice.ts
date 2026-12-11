@@ -188,7 +188,7 @@ import { combatConditionCtx } from './combat/flowEval';
 import type { MovementBlockReason } from './combatFlow';
 import { t } from '../i18n';
 import { backstabWeapon, coupAuJet, coupAApplique, type AttackResult } from '../engine/combat';
-import { disengageFrom, isEngaged, setContact, setEngaged, clearContact, meleeReachRank } from '../engine/engagement';
+import { disengageFrom, isEngaged, setContact, setEngaged, clearContact, armePlusLongue } from '../engine/engagement';
 import { clearGrapple, setGrapple } from '../engine/grapple';
 import { applyOps } from '../engine/ops';
 import { opPsy } from '../engine/psych/opsPsy';
@@ -3150,12 +3150,8 @@ export function cloturesDuCombat(get: Get, set: Set) {
       journaliser(get, set, [], 'information', { extra: pertes });
       if (pd.result === 'reussite') return set({ pendingAuContact: { ...pd, phase: 'choix' }, battle: { ...get().battle! } }); // le héros tranche
       if (pd.result === 'egalite') return applyAuContact(get, set, mover, foe, null); // statu quo, Action consommée
-      // Le foe (IA) l'emporte → au contact si SON arme est plus COURTE (il neutralise l'allonge adverse).
-      // Sans arme de mêlée, il frappe à Mains nues (« Personnelle », LDB 62 l.28/l.158) ; deux longueurs
-      // comparables sont requises pour conclure (l.172), sinon statu quo.
-      const fr = meleeReachRank(foe.weapons.find((w) => w.type === 'melee'));
-      const mr = meleeReachRank(mover.weapons.find((w) => w.type === 'melee'));
-      applyAuContact(get, set, mover, foe, fr != null && mr != null && fr < mr ? 'contact' : 'normal');
+      // Le foe (IA) l'emporte : au contact quand l'arme de `mover` est plus longue que la sienne (`armePlusLongue`). LDB 62 l.176
+      applyAuContact(get, set, mover, foe, armePlusLongue(mover.weapons.find((w) => w.type === 'melee'), foe.weapons.find((w) => w.type === 'melee')) ? 'contact' : 'normal');
     },
     // Cycle Chance/+1 DR/Pacte/Résilience (spec `grapple`) : foe (atk) figé, seul le jet de l'acteur se (re)joue.
     // « Appliquer » : le Test opposé est payé (`payerLEmpoignade`). Succès → l'acteur choisit (phase 'options') ; échec →

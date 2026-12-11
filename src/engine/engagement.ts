@@ -24,18 +24,23 @@ export function reachTiles(weapon: Weapon | null | undefined, metresPerTile: num
   return casesDansLaPortee(id === 'tres-longue' ? 4 : id === 'considerable' ? 6 : 2, metresPerTile);
 }
 
-/** Rang d'Allonge du combat de MÊLÉE d'un combattant, lu sur l'arme de mêlée qu'il emploie — ou sur son
- *  ABSENCE : sans arme de mêlée on frappe à Mains nues, Allonge « Personnelle » (LDB 62 l.28, l.158).
- *  `null` = longueur NON ordonnable (arme à distance, Allonge absente, ou « Variable » de l'Arme
- *  improvisée l.31) : le RAW compare des longueurs (l.172), une longueur inconnue n'affirme rien. */
+/** Rang d'Allonge du combat de MÊLÉE d'un combattant, lu sur l'arme de mêlée qu'il emploie, « Personnelle » sans arme
+ *  de mêlée ; `null` pour une arme à distance, une Allonge absente ou « Variable ». LDB 62 l.28, l.31, l.158 */
 export function meleeReachRank(weapon: Weapon | null | undefined): number | null {
   if (!weapon) return REACH_IDS.indexOf('personnelle');
   return weapon.type === 'melee' ? reachRankOf(weapon.reach) : null;
 }
 
-/** L'arme est-elle « plus longue que Courte » (LDB 62 l.176) ? Invariant UNIQUE du combat au contact,
- *  partagé par l'éligibilité de l'action (`auContactEligible`) et la transformation du profil d'arme
- *  (`effectiveWeapon`). Longueur non ordonnable → faux (rien à reclasser). */
+/** `longue` a-t-elle une Allonge supérieure à `courte` ? Faux dès qu'un rang est `null` (`meleeReachRank`).
+ *  LDB 62 l.172, l.176 ; CRB 086 l.47 */
+export function armePlusLongue(longue: Weapon | null | undefined, courte: Weapon | null | undefined): boolean {
+  const a = meleeReachRank(longue);
+  const b = meleeReachRank(courte);
+  return a !== null && b !== null && a > b;
+}
+
+/** L'arme est-elle plus longue que Courte ? Lu par l'éligibilité de l'action (`auContactEligible`) et la transformation
+ *  du profil d'arme (`effectiveWeapon`) ; faux pour un rang `null`. LDB 62 l.176 */
 export function longerThanShort(weapon: Weapon | null | undefined): boolean {
   const r = meleeReachRank(weapon ?? undefined);
   return r != null && r > REACH_IDS.indexOf('courte');

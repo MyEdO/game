@@ -7,7 +7,7 @@
 > Rédigé pour #5216 ; chaque citation est recopiée de `Source/` et vérifiée par script contre le texte. Le champ
 > **Implémente** est un lien manuscrit vers le [rapport calculé](../implemente.generated.md) (`npm run raw:implemente`).
 
-Cette fiche couvre, dans le **Bestiary** du CRB, la lecture des Traits optionnels d'un profil et six profils d'espèce : **Goblin** et **Orc**, **Crypt Ghoul**, **Gor** et **Ungor**, **Clanrat**. Le reste du Bestiary n'est pas couvert ici : autres profils, localisations des créatures, définitions des *Creature Traits*, à l'épique 5e #1816 ; les Traits que ces six profils portent sans équivalent au catalogue (*Striding Gait*, *Belligerent*) relèvent de #5977. La règle qui crée un Personnage joueur depuis une espèce du Bestiary vit dans [`creation.md`](creation.md#caractéristiques-dune-espèce-du-bestiaire) ; la règle du cœur 4e, dans [`../4e/bestiaire.md`](../4e/bestiaire.md#caractéristiques-aléatoires).
+Cette fiche couvre, dans le **Bestiary** du CRB, la lecture des Traits optionnels d'un profil et six profils d'espèce : **Goblin** et **Orc**, **Crypt Ghoul**, **Gor** et **Ungor**, **Clanrat**. Elle couvre aussi trois règles du Trait *Size* en combat (défense contre plus grand, Outnumbering, Swarm). Le reste du Bestiary n'est pas couvert ici : autres profils, localisations des créatures, les autres définitions des *Creature Traits*, à l'épique 5e #1816 ; les Traits que ces six profils portent sans équivalent au catalogue (*Striding Gait*, *Belligerent*) relèvent de #5977. La règle qui crée un Personnage joueur depuis une espèce du Bestiary vit dans [`creation.md`](creation.md#caractéristiques-dune-espèce-du-bestiaire) ; la règle du cœur 4e, dans [`../4e/bestiaire.md`](../4e/bestiaire.md#caractéristiques-aléatoires).
 
 ## Sommaire
 
@@ -24,6 +24,7 @@ Cette fiche couvre, dans le **Bestiary** du CRB, la lecture des Traits optionnel
 - [Monture d'un gabarit](#monture-dun-gabarit)
 - [Ogres et gabarits](#ogres-et-gabarits)
 - [Gabarits de Troll](#gabarits-de-troll)
+- [Trait Size en combat](#trait-size-en-combat)
 
 ---
 
@@ -332,3 +333,39 @@ Le Vomissement du *Bile Troll* « follows the rules for the Lore of Nurgle spell
 Exemples d'application : *Cragtooth*, *Old Stone Troll*, et *Grua Gribbleback*, *River Troll Hag* (`TT 10 l.299-309`, `TT 10 l.319-335`). Grua se recalcule entière ; Cragtooth imprime Int 15 et *Armour 2*, contre Int 10 (aucune table n'ajoute d'Int) et *Armour 3* du *Stone Troll*.
 
 **Implémente :** [État calculé](../implemente.generated.md#5ebestiairegabarits-de-troll)
+
+## Trait Size en combat
+
+**Défense contre plus grand.** Le combattant qui se défend en *Melee* lors d'un Test opposé contre une créature plus grande subit **−2 SL**, un malus fixe quel que soit l'écart de Taille (`CRB 115 l.230`) ; le cœur 4e retire 2 DR par catégorie d'écart ([`../4e/bestiaire.md`](../4e/bestiaire.md)). L'Esquive (*Dodge*) n'est pas une *Melee Skill* : elle n'y est pas soumise.
+
+> « When fighting a creature of larger size, you suffer a penalty of -2 SL when using *Melee* to defend in an Opposed Test. It is better to dodge a giant swinging a tree trunk than try to parry it! » — `CRB 115 l.230`
+
+**Outnumbering.** Pour savoir si elle est surpassée en nombre, une créature compte selon sa Taille : *Small* et *Average* 1, *Large* 2, *Enormous* 3, *Monstrous* 4 (`CRB 115 l.246-252`) ; l'exemple compte aussi les créatures *Large* du camp qui surpasse (`CRB 115 l.254`) ; une créature plus grande que celle qu'elle surpasse compte 1 (`CRB 115 l.256`). La règle d'Outnumbering elle-même : [`combat.md`](combat.md#outnumbering--outnumbering-et-surrounded) (`CRB 036 l.191`).
+
+> « Larger creatures count as several creatures for the sake of working out if they are outnumbered in combat.
+>
+> - **Small:** Counts as 1 creature
+> - **Average:** Counts as 1 creature
+> - **Large:** Counts as 2 creatures
+> - **Enormous:** Counts as 3 creatures
+> - **Monstrous:** Counts as 4 creatures » — `CRB 115 l.246-252`
+
+> « So, you would need 4 *Size (Average)* creatures to outnumber a *Size (Large)* creature by 2 to 1, or 4 *Size (Large)* creatures to outnumber a *Size (Monstrous)* creature by 2 to 1. » — `CRB 115 l.254`
+
+> « Conversely, since larger opponents are daunting enough, they do not count as multiple opponents when working out if they receive a bonus for outnumbering smaller creatures. Thus, 2 *Size (Large)* Ogres outnumber 1 *Size (Average)* Human 2 to 1, not 4 to 1. » — `CRB 115 l.256`
+
+**Swarm.** Une *Swarm* compte pour une seule créature et ignore toutes les règles du Trait *Size* (`CRB 115 l.308`).
+
+> « Swarms are large numbers of the same creature acting as one. The swarm counts as a single creature that ignores the Psychology rules (see page 183), and can ignore the Engaged rules when using its Move. All opponents Engaged with a Swarm automatically lose 1 Wound at the end of every Round as the Swarm overwhelms anything close. The Swarm has five times the Wounds of a normal example of the creature and gains +10 Weapon Skill. Any attempts to shoot the Swarm gain a +4 SL bonus to hit. Swarms ignore all the *Size*  Creature Trait rules. » — `CRB 115 l.308`
+
+**Sources RAW** :
+- `CRB 115 l.228-230` — **Defending Against Big Creatures** : −2 SL fixe à la défense en *Melee*
+- `CRB 115 l.244-256` — **Outnumbering Larger Creatures** : compte par Taille, exemple, exception du plus grand qui surpasse
+- `CRB 115 l.308` — **Swarm** : une seule créature, hors des règles de *Size*
+
+**Voir aussi** :
+
+- [`combat.md`](combat.md#outnumbering--outnumbering-et-surrounded) — Outnumbering et Surrounded
+- [`combat.md`](combat.md#melee-weapon-reach) — Reach en défense (`CRB 086 l.47`)
+
+**Implémente :** [État calculé](../implemente.generated.md#5ebestiairetrait-size-en-combat)

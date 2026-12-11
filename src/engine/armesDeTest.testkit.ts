@@ -60,7 +60,7 @@ export const REGLES_DU_COMBAT: readonly Regle[] = [
   ...REGLES_DES_FLUX,
   { type: 'reglesOptionnelles', id: 'combat-plafond-malus-difficulte', label: 'Plafond des malus de Difficulté', ref: 'LDB 14 l.95', group: 'Combat', kind: 'param', default: 30, min: 0, max: 100 },
   { type: 'reglesOptionnelles', id: 'combat-plafond-bonus-difficulte', label: 'Plafond des bonus de Difficulté', ref: 'LDB 14 l.95', group: 'Combat', kind: 'param', default: 60, min: 0, max: 100 },
-  { type: 'reglesOptionnelles', id: 'combat-longueur-arme', label: 'Longueur d’arme', ref: 'LDB 62 l.172', group: 'Combat', kind: 'flag', default: false },
+  { type: 'reglesOptionnelles', id: 'combat-longueur-arme', label: 'Longueur d’arme', ref: 'LDB 62 l.172', group: 'Combat', kind: 'flag', default: false, coeur: '4e' },
 ];
 
 /** Les États qu'une passe d'armes consulte sur ses combattants. */
