@@ -68,6 +68,16 @@ export function dualStrikeDefensePenalty(c: Combatant, cat: Catalogue = catalogu
   return featuresOf(c, cat).find(({ def }) => def.dualStrikeDefense !== undefined)?.def.dualStrikeDefense ?? 0;
 }
 
+/** Le porteur attaque de sa seconde arme sans dépenser le Momentum. CRB 021 l.232 */
+export function secondeArmeSansMomentum(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return featuresOf(c, cat).some(({ def }) => def.secondeArmeSansMomentum);
+}
+
+/** Les racines d'apparence des armes qui gagnent la Parade quand le porteur combat à deux armes. CRB 021 l.232 */
+export function formesParantesADeuxArmes(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string[] {
+  return featuresOf(c, cat).flatMap(({ def }) => def.paradeADeuxArmes ?? []);
+}
+
 /** Modes d'attaque conférés par les capacités du combattant (ex. 'dual-wield' via Maniement de deux armes). */
 export function attackModesFor(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string[] {
   const out: string[] = [];

@@ -2021,6 +2021,7 @@ export const fr = {
   'cs.tonguePull': '{name} enroule sa langue autour de {foe} et l’entraîne à lui.',
   'cs.fleeBackstab': '{name} fuit — {foe} frappe dans le dos.',
   'cs.fuiteCreneau': 'Frapper le fuyard',
+  'cs.secondeArme': 'Frapper de l’autre main',
   'cs.panic': '{name} panique : {broken} État(s) Brisé.',
   'cs.fuiteReprise': '{name} rompt l’Engagement avec {foe}.',
   'cs.teleport': '{name} se téléporte.',
