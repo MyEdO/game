@@ -62,7 +62,14 @@ describe('l’incantation par le pont', () => {
     suite = jouer(appel('jouer', enFocus(suite.vue)!.jeu));
     expect(corps().jet, 'le jet tombe, DR +8 : Succès Stupéfiant (LDB 12 l.104-114)').toMatchObject({ resultat: '15', dr: 'DR +8', verdict: 'Succès Stupéfiant' });
     expect(corps().ni).toMatchObject({ texte: 'Sort · Niveau d’incantation 0' });
-    expect(corps().surincantation, 'le DR ouvre la Surincantation').toMatchObject({ valeur: '1 pas sur 1' });
+    expect(corps().surincantation, 'le DR +8 ouvre quatre pas de Surincantation (LDB 47 l.15)').toMatchObject({ valeur: '4 pas sur 4' });
+    const contre = enFocus(suite.vue)!;
+    expect(contre.libelle, 'l’Entrée valide le jet').toBe('Appliquer');
+    suite = jouer(appel('jouer', contre.jeu));
+    expect(suite.vue.projection.fenetre?.etape?.genre, 'le « Valider » cède la main au Contre-sort de la sorcière ennemie (LDB 46 l.156)').toBe('contre-sort');
+    suite = jouer(appel('jouer', enFocus(suite.vue)!.jeu));
+    expect(suite.vue.projection.fenetre?.etape?.genre, 'le Contre-sort joué, l’incantation reprend').toBe('incantation');
+    expect(corps().surincantation, 'le DR du Test opposé refait le budget (LDB 46 l.156)').toMatchObject({ valeur: '1 pas sur 1' });
     const reglages = suite.vue.zones['fenetre.reglages'];
     expect(reglages.map((r) => r.libelle), 'chaque axe que le sort ouvre est un choix de pas ; les cibles supplémentaires se désignent sur la carte').toEqual(['Surincantation : Portée', 'Surincantation : Cibles']);
     const portee = reglages[0] as Choix;

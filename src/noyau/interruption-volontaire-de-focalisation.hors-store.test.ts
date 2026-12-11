@@ -4,7 +4,7 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { advanceTurn, buildAiInput, castSpell, withPreRollFixedDie } from './combatFlow';
+import { advanceTurn, buildAiInput, castSpell } from './combatFlow';
 import { actionGate, offresDeLActif } from './actionRegistry';
 import { combatAdvanceBlocked } from './combatGate';
 import { cliquerSurLeCombattant } from './combatOrParty';
@@ -134,7 +134,8 @@ describe('autre chose de son Action avec une réserve : Interruption (VDM 02 l.1
       const { H, E } = auCombat();
       vivant(H.id).focus = { spell: SORT_A.id, dr: 2 };
       castSpell(g, banc.setState, vivant(H.id), vivant(E.id), sort);
-      withPreRollFixedDie(g, banc.setState, () => g().jetLancer('incantation'), () => g().jetImposerLeResultat('incantation', 7));
+      g().jetLancer('incantation');
+      g().jetImposerLeResultat('incantation', 7);
       g().jetValider('incantation');
       draineCascade(g, 200, () => 50);
       expect(g().battle!.acted).toBe(true);

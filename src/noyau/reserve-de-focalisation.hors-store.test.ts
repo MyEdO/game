@@ -9,7 +9,7 @@ import { adresseDeCreation } from '../engine/adresseDeCreation';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant } from '../engine/types';
 import type { EntreeDuJournal } from '../engine/journal';
-import { buildAiInput, castSpell, checkFocusInterruption, franchirLeTour, withPreRollFixedDie } from './combatFlow';
+import { buildAiInput, castSpell, checkFocusInterruption, franchirLeTour } from './combatFlow';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { TIME_COST } from '../engine/timeCost';
 import type { BattleState } from './etat';
@@ -113,7 +113,8 @@ function auCombat(focus: { spellId: string; dr: number }, dissipateur = false) {
 
 function incanterAvec(de: number): void {
   const jeu = banc.getState;
-  withPreRollFixedDie(jeu, banc.setState, () => jeu().jetLancer('incantation'), () => jeu().jetImposerLeResultat('incantation', de));
+  jeu().jetLancer('incantation');
+  jeu().jetImposerLeResultat('incantation', de);
 }
 
 const kindsDeLaCascade = () => (banc.getState().pendingCascade?.participants ?? []).map((p) => p.kind);
@@ -124,10 +125,14 @@ describe('Dissipation d’un lancement focalisé (VDM 02 l.133, l.135, l.178)', 
     castSpell(banc.getState, banc.setState, lanceur, e, 'carreau');
     incanterAvec(7);
     expect(banc.getState().pendingCast?.result).toMatchObject({ cast: true, niRequired: 2 });
-    banc.getState().jetRegler('contreSort', 'declaration', 'solo', e.id);
-    banc.getState().jetLancer('contreSort', e.id);
-    banc.getState().jetImposerLeResultat('contreSort', 7, e.id);
-    banc.getState().jetValider('contreSort');
+    banc.getState().jetValider('incantation');
+    const courante = () => { const p = banc.getState().pendingCascade!; return p.participants[p.cursor]; };
+    expect(courante(), 'l’incantation cède la main : l’ennemi du MJ déclare').toMatchObject({ kind: 'declaration-de-contre-sort', actorId: e.id });
+    banc.getState().jetRegler('cascade', 'choix', 'solo', courante().id);
+    banc.getState().jetValider('cascade');
+    banc.getState().jetLancer('cascadeEnBande', e.id);
+    banc.getState().jetImposerLeResultat('cascadeEnBande', 7, e.id);
+    banc.getState().jetValider('cascade');
     expect(banc.getState().pendingCast?.result).toMatchObject({ cast: false, dispelled: true });
     banc.getState().jetValider('incantation');
     expect(banc.getState().pendingCast).toBeNull();

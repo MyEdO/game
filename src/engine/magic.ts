@@ -39,7 +39,7 @@ import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { traitCapability } from './traits/dispatch';
 import { itemCapability } from './capabilities';
 import { bonus, effectiveChar, effectiveArmourAt } from './characteristics';
-import { deBaseParEffet, effectiveSkillCharKey, skillBaseValue, type SupportDetail, type TestDesigne } from './skills';
+import { effectiveSkillCharKey, possesses, skillBaseValue, type TestDesigne } from './skills';
 import { sortsConnus, sortsOuverts } from './sortsDuPnj';
 import { effectivelyHostile } from './relations';
 import { advantageModLine, hitLocationByShape, type IncidentDuCoup, type ModLine, type ToucheDuCoup } from './combat';
@@ -458,22 +458,12 @@ export function focusSkillFor(c: Combatant, spell: SpellLike) {
   return c.skills.find((s) => s.advances >= 1 && refCouvre(s, { id: 'focalisation', spec: spec ?? s.spec }));
 }
 
-/**
- * Prière, Langue (Magick) et Focalisation sont des Compétences AVANCÉES : on ne
- * peut tenter le Test que si l'on y possède au moins une Augmentation (Livre de
- * base, 09 - Compétences : « Si ce n'est pas le cas, vous ne pouvez pas tenter le
- * Test »). Sinon, aucune incantation possible — pas de repli sur la Caractéristique.
- *
- * Exception : le Trait de créature « Lanceur de Sorts (Divers) » (LDB 85 l.182-183 :
- * « La créature peut lancer des Sorts ») autorise l'incantation SANS la Compétence —
- * les statblocs du bestiaire ne portent pas de Compétences ; le Test se fait alors
- * sur la Caractéristique seule (castingValue, avances 0).
- */
+/** Le lanceur peut-il tenter le Test de Compétence d'incantation `skill` : il la possède (`possesses`), ou il porte le
+ *  Trait « Lanceur de Sorts », dont le Test se fait sur la Caractéristique seule (`castingValue`). Le Trait vaut aussi
+ *  Langue (Magick) pour dissiper : https://github.com/MyEdO/game/issues/6586#issuecomment-7600244717.
+ *  LDB 09 l.30 ; LDB 85 l.205-207 ; LDB 76 l.9 ; LDB 46 l.156 */
 export function knowsCastingSkill(c: Combatant, skill: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean {
-  if (traitCapability(c.traits, 'spellcaster', cat) || deBaseParEffet(c, skill.id)) return true;
-  return c.skills.some(
-    (s) => refCouvre(skill, s) && s.advances >= 1,
-  );
+  return possesses(c, skill, cat) || traitCapability(c.traits, 'spellcaster', cat);
 }
 
 /**
@@ -1114,23 +1104,10 @@ export function castTestOf(res: Pick<CastResult, 'roll' | 'sl' | 'base'> & Cible
   return { roll: res.roll, ...cibleMesuree(res), success, sl: res.sl, isDouble: isDoubleRoll(res.roll), ...(res.base != null ? { base: res.base } : {}) };
 }
 
-/**
- * Dissipation (LDB 46 l.156) : « vous pouvez opposer le Test d'Incantation avec Langue
- * (Magick), car vous chantez un Contre-sort. Effectuez un Test opposé de Langue (Magick). Sur un
- * succès, vous dissipez le Sort ; sur un échec, le Sort utilise le DR du Test opposé pour
- * déterminer si l'incantation a réussi normalement. Vous ne pouvez tenter de dissiper qu'un seul
- * Sort chaque Round. »
- * `castT` = le Test d'Incantation du lanceur, DÉJÀ jeté (DR ajustés : talents, armure). Le jet du
- * contre-lanceur subit les mêmes règles de Test de Langue (Magick) : « Repousser les Vents »
- * (l.150, −1 DR/PA) et +1 DR par Talent lié réussi (LDB 10 l.19 — Diction instinctive).
- * Égalité du Test opposé : personne ne gagne → pas de dissipation, DR net 0 appliqué au NI.
- *
- * Issue d'un Contre-sort à partir d'un jet de contre-lanceur DÉJÀ obtenu (`counterT`, DR déjà
- *  ajusté) opposé au Test d'Incantation figé. Source UNIQUE de l'opposition + du journal — partagée
- *  par le jet RNG (`resolveCounterspell`), la Chance « +1 DR », la Résilience et le dé posé.
- *  POINT UNIQUE aussi de la valeur NUE du contre-lanceur : elle est RELUE ici (`castingBaseValue`),
- *  jamais héritée du `counterT` reçu — dont la valeur testée porte le Soutien du groupe uni
- *  (`LDB 12 l.189`) et les modificateurs propres du chant. LDB 12 l.160. */
+/** Issue d'un Contre-sort : le jet du contre-lanceur DÉJÀ obtenu (`counterT`, DR déjà ajustés) opposé au Test
+ *  d'Incantation figé `castT`. Source UNIQUE de l'opposition et du journal, lue par l'applier de la bande du
+ *  Contre-sort. La valeur NUE du contre-lanceur est RELUE ici (`castingBaseValue`), jamais héritée du `counterT`, dont
+ *  la valeur testée porte le Soutien du groupe uni. LDB 46 l.156 ; LDB 12 l.160, l.189 */
 export function counterspellOutcomeFrom(counter: Combatant, counterT: TestResult, castT: TestResult, cat: Catalogue = catalogueDuProcessus()): CounterspellOutcome {
   const nue = { ...counterT, base: castingBaseValue(counter, incantationArcane(), cat) };
   const opp = resolveOpposed(castT, nue); // le lanceur tient le rôle « attaquant »
@@ -1140,7 +1117,6 @@ export function counterspellOutcomeFrom(counter: Combatant, counterT: TestResult
     dispelled,
     counter: nue,
     casterNetSL: net,
-    // Le jet du contre-lanceur n'a AUCUNE rangée : le journal est sa seule surface.
     log: {
       sorte: 'jet',
       camp: campDuJet(nomDe(counter), { teste: TEST_DU_CONTRE_SORT, difficulte: DIFFICULTE_DU_CONTRE_SORT }, counterT),
@@ -1148,21 +1124,6 @@ export function counterspellOutcomeFrom(counter: Combatant, counterT: TestResult
       contexte: { id: 'contreSort', net },
     },
   };
-}
-
-/** Jet de Contre-sort (LDB 46 l.156) : Test de Langue (Magick) au d100, DR passé par la source
- *  UNIQUE des modificateurs (`castTestDRMods`, `kind = 'dissipation'`). `env` = état magique du
- *  LIEU, fourni par l'appelant comme pour `resolveCasting`. `soutien` : le Soutien du groupe uni que compose la porte du
- *  Test de groupe, son bonus à la VALEUR au `4e`, son aide au `5e`. LDB 12 l.189 ; CRB 024 l.144 */
-export function resolveCounterspell(counter: Combatant, castT: TestResult, rng: RNG, env: MagicEnvironment = {}, soutien: SupportDetail | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): CounterspellOutcome {
-  const value = counterspellValue(counter, cat) + (soutien?.bonus ?? 0);
-  const t = rollTest({ porteur: counter.id, teste: TEST_DU_CONTRE_SORT }, value, DIFFICULTE_DU_CONTRE_SORT, rng, 0, undefined, cat, soutien?.avantage);
-  return counterspellOutcomeFrom(counter, withCastTestDRMods(counter, 'dissipation', t, { env }, cat), castT, cat);
-}
-
-/** Valeur du Test de Contre-sort de `counter`, Soutien exclu : lue par le jet et la Résilience. LDB 46 l.156 */
-export function counterspellValue(counter: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return castingValue(counter, incantationArcane(), cat);
 }
 
 /** Domaine d'incantation d'un contre-lanceur pour l'appariement du Test Soutenu (`LDB 46 l.162` :

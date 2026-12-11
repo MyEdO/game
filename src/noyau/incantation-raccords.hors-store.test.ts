@@ -19,7 +19,7 @@ import type { EntreeVivante } from '../data/schemas/datasets';
 import { setDataset } from '../data/overrides';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { createHero } from '../engine/character';
-import { castAfterCrit, castInfoIsPrayer, castingNumberOf, counterspellValue, defaultCritChoice, sortInfligeDesDegats, type CritChoice } from '../engine/magic';
+import { castAfterCrit, castInfoIsPrayer, castingNumberOf, defaultCritChoice, sortInfligeDesDegats, type CritChoice } from '../engine/magic';
 import { conjureFormOptions } from '../engine/conjuredWeapons';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
@@ -214,7 +214,7 @@ function enCombat(banc: Banc) {
   E.skills = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 40 }];
   E.spells = [FIXTURES.degats.id, FIXTURES.sansDegats.id];
   H.pos = { x: 2, y: 2 }; E.pos = { x: 4, y: 2 };
-  banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), acted: false }, pendingCast: null, pendingCounterspell: null, pendingCascade: null });
+  banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), acted: false }, pendingCast: null, pendingCascade: null });
   return { H: banc.getState().battle!.combatants.find((c) => c.id === H.id)!, E: banc.getState().battle!.combatants.find((c) => c.id === E.id)! };
 }
 
@@ -232,6 +232,10 @@ describe('pose de la Zone d’Effet : refusée sur un Sort qui ne part pas, la p
     expect(refusDeLaPose(banc.getState(), true)).toBeTruthy();
     banc.getState().jetRegler('incantation', 'carte', 'zone');
     expect(banc.getState().pendingCast!.zone!.placing, 'la fenêtre ne s’efface pas').toBeFalsy();
+    banc.getState().jetValider('incantation');
+    const courante = () => { const p = banc.getState().pendingCascade!; return p.participants[p.cursor]; };
+    expect(courante().kind, 'le jet raté reste dissipable : l’ennemi témoin contre (LDB 46 l.156)').toBe('contre-sort');
+    banc.getState().jetValider('cascade');
     banc.getState().jetValider('incantation');
     expect(banc.getState().pendingCast, 'l’incantation ratée se clôt : rien ne bloque').toBeNull();
   });
@@ -284,7 +288,7 @@ describe('le lanceur que conduit le moteur écrit sa politique au jet ; le lance
     // Recherche BORNÉE et déterministe d'un jet d'IA critique : le sujet est l'écriture du choix.
     for (let seed = 1; seed <= 200 && !res; seed++) {
       banc.getState().ensemencerLeTirage(seed);
-      banc.setState({ pendingCast: null, pendingCascade: null, pendingCounterspell: null });
+      banc.setState({ pendingCast: null, pendingCascade: null });
       castSpell(banc.getState, banc.setState, E, H, FIXTURES.degats.id);
       const pc = banc.getState().pendingCast;
       if (pc?.result?.isCritical) res = pc;
@@ -310,25 +314,6 @@ describe('le NI d’un Sort se lit à un seul site, `castingNumberOf` (B3)', () 
     const porteur = banc.getState().party.find((c) => c.id === L.id)!;
     const effet = (porteur.activeEffects ?? []).find((e) => e.spell?.spellId === FIXTURES.rituel.id);
     expect(effet?.spell?.ni).toBe(castingNumberOf(FIXTURES.rituel, {}, [], porteur, banc.getState().catalogue));
-  });
-});
-
-describe('la valeur du Contre-sort se lit à un seul site, `counterspellValue` (LDB 46 l.156 ; LDB 17 l.68)', () => {
-  it('voie Résilience : la cible du jet forcé est la valeur que lisent le jet et la fenêtre', () => {
-    const banc = ouvrirLeBanc();
-    const { H, E } = enCombat(banc);
-    H.resilience = 1;
-    banc.setState({
-      pendingCast: { casterId: E.id, targetId: H.id, spellId: FIXTURES.sansDegats.id, missile: false,
-        result: { cast: true, roll: 30, target: 60, sl: 3, isCritical: false, isFumble: false, niRequired: 0 } },
-      pendingCounterspell: { participants: [{ id: H.id, interactive: true, declared: 'solo', result: null }] },
-    } as unknown as Partial<Jeu>);
-    banc.getState().jetForcerLaReussite('contreSort', H.id);
-    const part = banc.getState().pendingCounterspell!.participants[0];
-    expect(part.result?.counter.target).toBe(counterspellValue(
-      banc.getState().battle!.combatants.find((c) => c.id === H.id)!,
-      banc.getState().catalogue,
-    ));
   });
 });
 

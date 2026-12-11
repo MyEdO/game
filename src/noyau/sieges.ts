@@ -348,7 +348,8 @@ export function seatOwns(s: TenueDesCombattants, seat: number, combatantId: stri
  * surface aussi — c'est SON joueur qui roulera. Les gardes RAW restent au site appelant (Défense :
  * portée de mêlée, `rangedDefenseModes` — un tir sans mode de défense RAW reste NON OPPOSÉ,
  * LDB 13 l.125 ; Contre-sort : éligibilité `counterspellCandidates`, LDB 46 l.156).
- * SOURCE UNIQUE du surfaçage RÉACTIF : Défense (#989) et Contre-sort (#1028).
+ * SOURCE UNIQUE du surfaçage RÉACTIF : Défense (#989) ; atteint par id (`tenuParUnHumain`), les étapes de la cascade,
+ * déclarations de Contre-sort comprises (#1028).
  */
 export function jetSurfaced(s: Jeu, c: Combatant): boolean {
   if (c.kind === 'heros') return !c.aiControlled && !estReservisteHorsGroupe(s, c.id) && !compagnieTenante(s, c.id);

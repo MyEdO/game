@@ -17,7 +17,7 @@ import { acteursEnJeu, actorIn } from './monde/combatants';
 import { aiDriven, influencesLocally } from './netOwnership';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { fermetureDuReglage } from './rollFlowSpecs';
-import { ancreDeLaZdE, castOvercastAxes, effectiveSpellOf, formeDuLancer, overcastTargetCandidates, previewCast } from './combatFlow';
+import { ancreDeLaZdE, castOvercastAxes, contreSortAttendu, effectiveSpellOf, formeDuLancer, overcastTargetCandidates, previewCast } from './combatFlow';
 import { libelleDeLaFermeture, libelleDuReglage } from './libelles';
 import { gesteDuReglage, type ChoixNomme } from './reglages';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -326,15 +326,14 @@ export type IssueDuLancer =
   | { id: 'touche'; coup: EntreeDuCoup };
 
 /** Issue de l'incantation ; `null` avant le jet, et pour un Sort lancé que l'opposition peut encore annuler ou a
- *  annulé : un Contre-sort à jouer ou qui dissipe, la cible principale qui résiste (#1004). LDB 46 l.22-32, l.156 */
-function issueDeLIncantation(s: Pick<Jeu, 'pendingCast' | 'pendingCastOpposition' | 'pendingCounterspell'>, sort: SpellLike): IssueDuLancer | null {
+ *  annulé : un Contre-sort attendu (`contreSortAttendu`), la cible principale qui résiste (#1004). LDB 46 l.22-32, l.156 */
+function issueDeLIncantation(s: EtatDIncantation, sort: SpellLike): IssueDuLancer | null {
   const pc = s.pendingCast;
   const res = pc?.result;
   if (!pc || !res) return null;
-  const contre = s.pendingCounterspell;
   const primaire = s.pendingCastOpposition?.participants.find((p) => p.id === pc.targetId);
   const annule = res.cast && (
-    (!!contre && contre.participants.some((p) => !p.result || p.result.dispelled))
+    contreSortAttendu(s, pc).length > 0
     || (!!primaire && (!primaire.result || primaire.result.resisted)));
   if (annule) return null;
   const jet = issueDuJetDIncantation(sort, res);

@@ -5,17 +5,15 @@
  * Caractéristique la plus élevée qui l'emporte » — la Compétence étant, `LDB 09 l.17`, la
  * Caractéristique associée + les Augmentations.
  *
- * Trois câblages que le moteur pur ne voit pas :
- *  1. Contre-sort : un dé SAISI reconstruit le Test du chanteur — sa nue est RELUE par
- *     `counterspellOutcomeFrom`, jamais héritée de la valeur testée (Soutien compris) ;
- *  2. Opposition d'incantation (Résistance à la Magie) : la nue de la CIBLE doit survivre au dé posé ;
- *  3. Cascade opposée : l'étape jette sur une cible DÉJÀ modifiée par sa Difficulté — le `base` que
+ * Deux câblages que le moteur pur ne voit pas (celui du Contre-sort, nue du chanteur relue par
+ * `counterspellOutcomeFrom` : `contre-sort-en-etapes.hors-store.test.ts`) :
+ *  1. Opposition d'incantation (Résistance à la Magie) : la nue de la CIBLE doit survivre au dé posé ;
+ *  2. Cascade opposée : l'étape jette sur une cible DÉJÀ modifiée par sa Difficulté — le `base` que
  *     le seam de jet y poserait est une CIBLE ; c'est la `base` authorée de l'étape qui doit servir,
  *     sans quoi l'opposition compare une cible à la nue de l'attaquant figé.
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { fixtureText } from '../i18n/fixtureText';
-import { ligneDeTexte } from '../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Combatant } from '../engine/types';
@@ -28,7 +26,7 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-const mk = (id: string, kind: Combatant['kind'] = 'heros', over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
+const mk = (id: string, kind: Combatant['kind'] = 'heros'): Combatant => (blessuresSurLeProfil({
   id, name: id, label: id, kind,
   characteristics: { force: 40, dexterite: 40, agilite: 40, endurance: 40, 'force-mentale': 30, 'capacite-de-combat': 45, 'capacite-de-tir': 45, initiative: 40, intelligence: 30, sociabilite: 40 },
   wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], traumas: [],
@@ -36,7 +34,6 @@ const mk = (id: string, kind: Combatant['kind'] = 'heros', over: Partial<Combata
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
   skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 15 }],
   talents: [], movement: 4, bodyShape: 'humanoide', pos: { x: 0, y: 0 },
-  ...over,
 }) as unknown as Combatant);
 
 /** Incantation ENNEMIE figée : Niveau de Compétence 60, cible testée 25 (Difficile + ward), dé 13 → DR 1. */
@@ -61,34 +58,6 @@ beforeEach(() => {
 });
 
 describe('LDB 12 l.160 — dé POSÉ sur un Test opposé d’incantation (#1150)', () => {
-  it('Contre-sort : la nue du chanteur est RELUE (45), pas héritée de la cible ni du Soutien — le lanceur 60 l’emporte', () => {
-    banc.setState({ pendingCounterspell: { participants: [
-      // `base: 30` sur le jet de départ = une valeur TESTÉE quelconque : elle ne doit pas servir au départage.
-      { id: 'A', interactive: true, declared: 'solo', result: { dispelled: false, counter: { ...RATE }, casterNetSL: 7, log: ligneDeTexte('') } },
-    ] } } as never);
-    st().jetImposerLeResultat('contreSort', POSE, 'A');
-
-    const part = P<{ participants: { result: { dispelled: boolean; counter: { roll: number; sl: number; base?: number } } }[] }>('pendingCounterspell').participants[0];
-    expect(part.result.counter.roll).toBe(POSE);
-    expect(part.result.counter.sl, 'le dé posé donne bien le MÊME DR que l’incantation figée').toBe(ENEMY_CAST.sl);
-    expect(part.result.counter.base, 'la nue du chanteur doit être relue à sa source (Int 30 + 15 Augmentations)').toBe(45);
-    expect(part.result.dispelled, 'à DR égal, la nue 60 du lanceur bat les 45 du chanteur').toBe(false);
-  });
-
-  it('Contre-sort : le chanteur le plus compétent dissipe, à DR égal', () => {
-    banc.setState({ party: [mk('A', 'heros', { skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 45 }] })] } as never);
-    const b = banc.getState().battle!;
-    banc.setState({ battle: { ...b, combatants: [banc.getState().party[0], b.combatants[1]] } } as never);
-    banc.setState({ pendingCounterspell: { participants: [
-      { id: 'A', interactive: true, declared: 'solo', result: { dispelled: false, counter: { ...RATE }, casterNetSL: 7, log: ligneDeTexte('') } },
-    ] } } as never);
-    st().jetImposerLeResultat('contreSort', POSE, 'A');
-
-    const part = P<{ participants: { result: { dispelled: boolean; counter: { base?: number } } }[] }>('pendingCounterspell').participants[0];
-    expect(part.result.counter.base, 'Int 30 + 45 Augmentations').toBe(75);
-    expect(part.result.dispelled, 'nue 75 > 60 : le Sort est dissipé').toBe(true);
-  });
-
   it('Opposition d’incantation (Résistance à la Magie) : la nue de la cible survit au dé posé', () => {
     banc.setState({ pendingCastOpposition: { test: { characteristic: 'force-mentale' }, menace: 'magie', participants: [
       { id: 'A', interactive: true, result: { oppose: { ...RATE }, resisted: false, margin: 7 } },

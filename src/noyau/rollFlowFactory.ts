@@ -41,7 +41,7 @@ import { recoitLaCorruption } from '../engine/corruption';
 import { estUnHeros } from '../engine/relations';
 
 import type { Get, PatchDeFlux, Set } from './flowTypes';
-import { PORTEURS_D_ETAPE } from './slotsDeJet';
+import { PORTEURS_D_ETAPE, hoteHorsDuCurseur } from './slotsDeJet';
 import { sortirDeLHote } from './cascade';
 import {
   bumpSL,
@@ -92,12 +92,12 @@ import { entreeDeFait, type FaitDeReserve } from '../engine/faits';
 /** Ce qui ferme un verbe du cycle de jet, ou la sortie d'une fenêtre (`sortieFermee`, `modalArbiter.ts`), maintenant ;
  *  `libelleDeLaFermeture` donne son libellé. */
 export type FermetureDuJet =
-  | 'sansJet' | 'nonOffert' | 'sansActeur' | 'rangeeTemoin' | 'jetImpose'
+  | 'sansJet' | 'nonOffert' | 'sansActeur' | 'rangeeTemoin' | 'jetImpose' | 'jetFige'
   | 'jetNonLance' | 'jetLance' | 'jetReussi' | 'dejaRelance'
   | 'sansChance' | 'chanceInterdite' | 'sansResilience' | 'reserveAuxHeros'
   | 'deNonFixable' | 'desFixesInactifs' | 'sansVoieDInversion' | 'sansMenace' | 'sansResistance'
   | 'declarationsDues' | 'oppositionsDues' | 'choixCritiqueDu' | 'actionEngagee'
-  | 'choixDu' | 'etapeHoteEnAttente' | 'horsSiege' | 'etapesDues' | 'etapesJouees' | 'rienADeclarer' | 'contreSortDu' | 'soinEnCours' | 'acteAChanger' | 'paieDue' | 'halteDeVoyage' | 'herosADesigner'
+  | 'choixDu' | 'etapeHoteEnAttente' | 'horsSiege' | 'etapesDues' | 'etapesJouees' | 'soinEnCours' | 'acteAChanger' | 'paieDue' | 'halteDeVoyage' | 'herosADesigner'
   | 'quorumAttendu' | 'noteNonCouverte' | 'evenementsATirer' | 'revenusObliges' | 'rienARepartir' | 'seanceDuChapitre' | 'choixAReprendre'
   | 'preparationDeBataille' | 'batailleTerminee' | 'testSpectaculaireDu';
 
@@ -414,6 +414,10 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
   /** Le jet du slot est IMPOSÉ (2ᵉ frappe du Maniement de deux armes, LDB 10 l.767-773) : ni relance, ni Pacte, ni
    *  inversion, ni annulation. Absent : aucun jet imposé. */
   jetImpose?: (slot: Slot) => boolean;
+  /** Le jet du pending est FIGÉ par une réaction déjà jouée contre lui : ce qui le change (relance, +1 DR, Pacte,
+   *  Résilience, dé choisi, inversion) et son annulation se ferment ; sa clôture et ses réglages restent. Absent :
+   *  jamais figé. */
+  jetFige?: (p: P) => boolean;
   /** MULTI : le jet de la FENÊTRE est posé, quand ce ne sont pas tous ses slots (une rangée déclarée sans Test, un
    *  Test du fuyard qui n'est pas dû). Absent : chaque slot est lancé. */
   jetPose?: (p: P) => boolean;
@@ -459,9 +463,6 @@ export interface RollFlowHandlers {
   slotOf: (get: Get, pid?: string) => PendingBase | null;
   /** Les ids des rangées du flux ouvert (`multi.idOf` de chaque slot) ; vide : un flux à un jet, ou fermé. */
   rangees: (get: Get<Jeu>) => string[];
-  /** Refus du slot `pid` d'un flux multi (`spec.multi.refusDuSlot`), `null` s'il se joue : le texte que TOUT verbe
-   *  du slot dit en se refusant (`locate`), lu tel quel par la rangée qui ferme ses gestes. */
-  refusDuSlot: (get: Get, pid?: string) => string | null;
   /** Le jet sans rangée d'un flux multi : son corps propre (`multi.sansRangee`), sinon chaque rangée à lancer, sans jet
    *  et que le flux ne refuse pas ; `duSiege` (la rangée est son acteur, `pidIsActor`), les seules rangées `interactive`
    *  que le siège qui décide influence (`influencesLocally`). */
@@ -647,6 +648,15 @@ function opDarkPact<P extends PendingBase>(
 export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P>(spec: RollFlowSpec<P, Slot>): RollFlowHandlers {
   const pendingOf = (s: Jeu) => s[spec.key] as P | null | undefined;
   const touch = spec.touch ?? touchActors;
+  /** Le pending, quand son flux a la main : l'étape-hôte de son slot hors du curseur (`hoteHorsDuCurseur`) ferme tous
+   *  ses verbes, la même fermeture que `fermetures` dit (`etapesDues`). */
+  const pendingJouable = (s: Jeu): P | null | undefined => (hoteHorsDuCurseur(s, spec.key) ? null : pendingOf(s));
+  /** Le pending jouable dont le jet peut encore changer : un jet figé (`jetFige`) refuse le geste, et le dit. */
+  const pendingInfluencable = (get: Get, set: Set): P | null | undefined => {
+    const p = pendingJouable(get());
+    if (p && spec.jetFige?.(p)) { refuserGesteDuSiege(get, set, libelleDeLaFermeture('jetFige')); return null; }
+    return p;
+  };
   /** Le SLOT ciblé, en LECTURE : un slot que le flux séquentiel refuse n'est pas lu, et rien ne s'écrit. */
   const slotLu = (get: Get<Jeu>, p: P, pid?: string): Slot | null => {
     if (!spec.multi) return p as unknown as Slot;
@@ -846,6 +856,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const cat = catalogueDu(s);
       const partout = (f: FermetureDuJet): FermeturesDuJet => tableTotale(VERBES_DE_JET, () => f);
       if (!p) return partout('sansJet');
+      if (hoteHorsDuCurseur(s, spec.key)) return partout('etapesDues');
       const fenetre = !!spec.multi && pid == null;
       const valider = spec.clotures?.valider === 'toujours' || jetPose(p, s) ? spec.cloture?.(p, s) ?? null : 'jetNonLance';
       const slot = fenetre ? slotDe(p, s) : slotLu(get, p, pid);
@@ -859,17 +870,19 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const parActeur = (f: (a: Combatant) => FermetureDuJet | null): FermetureDuJet | null => (actor ? f(actor) : 'sansActeur');
       const voie = voieDInversion(s, get, p, slot);
       const menace = slot.menace ?? (p as PendingBase).menace;
+      // Le jet figé ferme ce qui le change, et son annulation, quand le flux les offre (`jetFige`).
+      const fige = (f: FermetureDuJet | null): FermetureDuJet | null => (f !== 'nonOffert' && spec.jetFige?.(p) ? 'jetFige' : f);
       return {
         lancer: fenetre ? (jetPose(p, s) ? 'jetLance' : null) : fermetureDuLancer(rolled),
-        relancer: impose ? 'jetImpose' : parActeur(() => fermetureDeLaRelance(vue, faits)),
-        ajouterUnDR: parActeur(() => fermetureDuBonus(vue, faits) ?? (bonusOffert(slot) ? null : 'nonOffert')),
-        pactiser: impose ? 'jetImpose' : parActeur(() => fermetureDuPacte(vue, faits)),
-        forcerLaReussite: fermetureDuForcage(s, get, p, slot, actor),
+        relancer: fige(impose ? 'jetImpose' : parActeur(() => fermetureDeLaRelance(vue, faits))),
+        ajouterUnDR: fige(parActeur(() => fermetureDuBonus(vue, faits) ?? (bonusOffert(slot) ? null : 'nonOffert'))),
+        pactiser: fige(impose ? 'jetImpose' : parActeur(() => fermetureDuPacte(vue, faits))),
+        forcerLaReussite: fige(fermetureDuForcage(s, get, p, slot, actor)),
         // Le dé FIXÉ se juge au siège qui le pose (`canFixDie`) ; l'op ne le rejuge pas (`VerbesDeJet.jetImposerLeResultat`).
-        imposerLeResultat: fermetureDuDeChoisi(slot, actor, p, s) ?? (!slot.forcee && !canFixDie(s, actor?.id) ? 'desFixesInactifs' : null),
+        imposerLeResultat: fige(fermetureDuDeChoisi(slot, actor, p, s) ?? (!slot.forcee && !canFixDie(s, actor?.id) ? 'desFixesInactifs' : null)),
         resister: !spec.caps?.resister ? 'nonOffert' : temoin ? 'rangeeTemoin' : parActeur((a) => fermetureDeLaResistance(a, menace, rolled, spec.outcome(slot, s), cat)),
-        annuler: fermetureDeLAnnulation(s, p),
-        inverser: typeof voie === 'string' ? voie : null,
+        annuler: fige(fermetureDeLAnnulation(s, p)),
+        inverser: fige(typeof voie === 'string' ? voie : null),
         valider: fenetre || !spec.multi ? valider : spec.clotures?.valider === 'toujours' || rolled ? null : 'jetNonLance',
       };
     },
@@ -882,9 +895,8 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const s = get(); const p = pendingOf(s);
       return p && spec.multi ? spec.multi.slots(p, s).map(spec.multi.idOf) : [];
     },
-    refusDuSlot: (get, pid) => (pid != null ? spec.multi?.refusDuSlot?.(get(), pid) ?? null : null),
     lancerSansRangee(get, set, duSiege) {
-      const s = get(); const p = pendingOf(s);
+      const s = get(); const p = pendingJouable(s);
       if (!p || !spec.multi) return;
       const multi = spec.multi;
       if (multi.sansRangee) { multi.sansRangee(get, set); return; }
@@ -908,14 +920,14 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       dieRead?.(slot, actor, st ? pendingOf(st) ?? undefined : undefined, st) ?? null) as RollFlowHandlers['picker'],
     fixable,
     lancer(get, set, pid) {
-      const s = get(); const p = pendingOf(s); if (!p) return;
+      const s = get(); const p = pendingJouable(s); if (!p) return;
       if (spec.onRoll) { if (!fermetureDuLancer(jetPose(p, s))) spec.onRoll(get, set, p); return; }
       // PAS de garde `passive` : le jet INITIAL d'un témoin doit être résolu (auto-roll IA à l'ouverture).
       const loc = locate(set, get, p, pid); if (!loc) return;
       opRoll(spec.rolled(loc.slot, s), () => spec.resolve(s, loc.slot, spec.actor(s, loc.slot, p), get, undefined, p), loc.commit);
     },
     relancer(get, set, pid) {
-      const s = get(); const p = pendingOf(s); if (!p) return;
+      const p = pendingInfluencable(get, set); const s = get(); if (!p) return;
       const loc = locate(set, get, p, pid); if (!loc) return;
       if (spec.jetImpose?.(loc.slot)) return;
       const actor = spec.actor(s, loc.slot, p);
@@ -923,7 +935,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     },
     ajouterUnDR(get, set, pid) {
       if (!spec.bonus && !L) return;
-      const s = get(); const p = pendingOf(s); if (!p) return;
+      const p = pendingInfluencable(get, set); const s = get(); if (!p) return;
       const loc = locate(set, get, p, pid); if (!loc) return;
       const actor = spec.actor(s, loc.slot, p);
       const allowed = L ? true : (!spec.bonus!.guard || spec.bonus!.guard(loc.slot));
@@ -935,7 +947,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       opBonusSL(actor, spec.rolled(loc.slot, s), allowed, derive, get, set, loc.commit, jetDuDe(s, loc.slot, actor, p)?.teste, s.catalogue);
     },
     forcerLaReussite(get, set, pid, auJet) {
-      const s = get(); const p = pendingOf(s); if (!p) return;
+      const p = pendingInfluencable(get, set); const s = get(); if (!p) return;
       const loc = locate(set, get, p, pid); if (!loc) return;
       const fermee = fermetureDuForcage(s, get, p, loc.slot, spec.actor(s, loc.slot, p));
       if (fermee) { refuserGesteDuSiege(get, set, libelleDeLaFermeture(fermee)); return; }
@@ -945,7 +957,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     },
     imposerLeResultat(get, set, roll, pid) {
       if (!spec.caps?.forcer) return;
-      const s = get(); const p = pendingOf(s); if (!p) return;
+      const p = pendingInfluencable(get, set); const s = get(); if (!p) return;
       const loc = locate(set, get, p, pid); if (!loc) return;
       const actor = spec.actor(s, loc.slot, p);
       const fermee = fermetureDuDeChoisi(loc.slot, actor, p, s);
@@ -992,7 +1004,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     },
     resister(get, set, pid) {
       if (!spec.caps?.resister) return;
-      const s = get(); const p = pendingOf(s); if (!p) return;
+      const s = get(); const p = pendingJouable(s); if (!p) return;
       const loc = locate(set, get, p, pid); if (!loc || passive(loc.slot, s, get, p)) return;
       // Le tag `menace` vit sur le SLOT (étape de cascade, RANGÉE d'une bande) ou sur le PENDING entier
       // (opposition de sort : ses participants ne sont pas tagués, la FENÊTRE l'est). PRÉCÉDENCE : le tag
@@ -1009,7 +1021,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       opResist(slot, actor, spec.rolled(loc.slot, s), spec.outcome(loc.slot, s), resolveResist, loc.commit, get().catalogue);
     },
     annuler(get, set) {
-      const p = pendingOf(get());
+      const p = pendingInfluencable(get, set);
       if (!p) return; // rien d'ouvert : no-op (pas d'undo à jouer, pas de cascade à toucher)
       const refus = spec.refusDAnnuler?.(get(), p);
       if (refus) { refuserGeste(get, set, refus); return; }
@@ -1025,14 +1037,14 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       else set(libere);
     },
     pactiser(get, set, pid) {
-      const s = get(); const p = pendingOf(s); if (!p) return;
+      const p = pendingInfluencable(get, set); const s = get(); if (!p) return;
       const loc = locate(set, get, p, pid); if (!loc) return;
       if (spec.jetImpose?.(loc.slot)) return;
       const actor = spec.actor(s, loc.slot, p);
       opDarkPact(actor, spec.rolled(loc.slot, s), () => reresolveOf(s, loc.slot, actor!, get, p), get, set, loc.commit);
     },
     inverser(get, set, pid) {
-      const s = get(); const p = pendingOf(s); if (!p) return;
+      const p = pendingInfluencable(get, set); const s = get(); if (!p) return;
       const loc = locate(set, get, p, pid); if (!loc) return;
       const voie = voieDInversion(s, get, p, loc.slot); if (typeof voie === 'string') return;
       const tr = applyReverse(voie.actor, voie.q, voie.cur.roll, voie.cur.cible, voie.evaluer, voie.policy); if (!tr) return;
@@ -1056,7 +1068,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
 //    `spec.multi`). Cf. docs/superpowers/specs/2026-06-14-multi-roll-modal-design.md. ──
 
 /** État d'UN jet dans un groupe (mêmes drapeaux d'influence que le mono). Les flux concrets
- *  l'ÉTENDENT pour porter leur résultat (ex. `CounterParticipant` ajoute `counter`). */
+ *  l'ÉTENDENT pour porter leur résultat. */
 export interface RollParticipant extends PendingBase {
   /** Combattant qui lance ce jet. */
   id: string;
