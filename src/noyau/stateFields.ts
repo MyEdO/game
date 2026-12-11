@@ -81,7 +81,6 @@ const STATE_FIELDS = {
   pendingLogQueue: { init: [], resetOn: ['scene', 'combatStart'] },
   scheduledEffects: { init: [], resetOn: [] },
   pendingBattement: { init: null, resetOn: ['scene', 'combatStart'] },
-  pendingDistraire: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingManeuver: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingRun: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingFall: { init: null, resetOn: ['scene', 'combatStart'] },

@@ -2,11 +2,12 @@
  * #5876 — chaque geste du combat se lit sur sa ligne : elle nomme son entité (`entiteDeLaLigne`) et porte son auteur
  * (`actorId`), d'où la partie tire sa vignette (`capter`). Une famille de sites par cas : la sortie d'une action du joueur
  * (`finishPlayerAction`), une action du joueur écrite au journal (`evDAction`), le tour de l'IA (libération d'un État,
- * mise en selle, Frénésie, recharge, dissipation : le jet et la conséquence de l'étape), la ligne d'une Psychologie, l'effet déclenché d'un trait, la Fuite, la Charge, l’attaque gratuite d’un
+ * mise en selle, Frénésie, recharge, dissipation, Distraire : le jet et la conséquence de l'étape), la ligne d'une Psychologie, l'effet déclenché d'un trait, la Fuite, la Charge, l’attaque gratuite d’un
  * talent et le choix d'une munition. Les entités que le
  * test nomme sont des fixtures posées au catalogue de la partie, ou les ids d'actions que le code joue.
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { elanFixe } from '../engine/elan.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { approachFearTrigger, declarerLaCharge, etapeDeDissipation, etapeDeFrenesie, finishPlayerAction, resolveFreeAttacks, runEnemyAI } from './combatFlow';
@@ -28,6 +29,7 @@ const LIBERATION = 'liberation-de-la-fixture-5876';
 const TRAIT = 'trait-de-la-fixture-5876';
 const TALENT = 'talent-de-la-fixture-5876';
 const MONTURE = 'monture-de-la-fixture-5876';
+const DISTRAIRE = 'distraire-de-la-fixture-5876';
 const SOURCE = { book: 'livre-de-base', page: 1 };
 
 function catalogueDesGestes() {
@@ -49,6 +51,10 @@ function catalogueDesGestes() {
     'talents.json': [...(base['talents.json'] ?? []), {
       id: TALENT, type: 'talents', label: 'Talent de la fixture', desc: 'Texte.', source: SOURCE, max: null, test: null, specs: [], rendu: null,
       effects: [{ trigger: 'onHit', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'grantFreeAttack', weapon: 'held', when: 'immediate' }] } } }],
+    }, {
+      id: DISTRAIRE, type: 'talents', label: 'Distraire de la fixture', desc: 'Texte.', source: SOURCE, max: 1, test: null, specs: [], rendu: null,
+      combat: { distraire: { tests: [{ id: 'athletisme' }], contre: { id: 'calme' } } },
+      effects: [{ trigger: 'onDistraction', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'effetDurable', effet: 'distrait', durationRounds: 2 }] } } }],
     }] as never,
   });
 }
@@ -173,6 +179,18 @@ describe('#5876 — la ligne d’un geste nomme son entité et porte son auteur'
     expect(gestes(), 'le jet et la recharge').toEqual([['e', action('rechargement')], ['e', action('rechargement')]]);
   });
 
+  it('au tour de l’IA, Distraire nomme l’action `distraire` sur son jet et sur sa conséquence (LDB 10 l.364)', () => {
+    const arme = [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }] as never;
+    const e = combattant({ id: 'e', kind: 'ennemi', pos: { x: 5, y: 5 }, weapons: arme, talents: [{ talentId: DISTRAIRE, times: 1 }] as never, skills: [{ id: 'athletisme', advances: 0 }] as never });
+    const h = combattant({ id: 'h', pos: { x: 6, y: 5 }, weapons: arme, advantage: elanFixe(2) });
+    poser([e, h], 'e');
+    deDeCombat(5);
+    runEnemyAI(g, banc.setState, 'e');
+    banc.jusquA((st) => st.battle!.log.length > 0);
+    banc.abandonner();
+    expect(gestes().slice(0, 2), 'le jet et la conséquence du Distraire').toEqual([['e', action('distraire')], ['e', action('distraire')]]);
+  });
+
   it('la dissipation de l’IA nomme la dissipation sur son jet et sur son cumul', () => {
     const langue = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 20 }] as never;
     const maudit = combattant({ id: 'h', pos: { x: 9, y: 9 }, activeEffects: [{ label: 'Malédiction', characteristic: 'agilite', bonus: -10, duration: { scale: 'rounds', left: 9 }, spell: { spellId: 'malefice', ni: 9, casterId: 'x', label: 'Maléfice' } }] as never });
@@ -235,5 +253,63 @@ describe('#5876 — la ligne d’un geste nomme son entité et porte son auteur'
     const avant = g().battle!.log.length;
     declarerLaCharge(g, banc.setState, H, E, 0);
     expect(gestes(avant).slice(0, 1)).toEqual([[H.id, action('charge')]]);
+  });
+});
+
+/** Le coût d'une étape de geste (`payerLesActions`) : l'Action, sauf l'action source qui coûte le Mouvement
+ *  (`coutAction`). LDB 13 l.23 ; LDB 10 l.364 */
+describe('le coût de l’étape d’un geste suit le `coutAction` de son action', () => {
+  const arme = [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }] as never;
+  /** L'Action prise et le Mouvement dépensé de l'actif. */
+  const cout = () => [g().battle!.acted, g().battle!.movementUsed];
+  /** La cascade ouverte, s'il en reste une, jetée et validée jusqu'au bout. */
+  const solder = () => {
+    for (let i = 0; i < 5 && g().pendingCascade; i++) {
+      g().jetLancer('cascade');
+      g().jetValider('cascade');
+    }
+  };
+
+  it('la Frénésie paie l’Action', () => {
+    poser([combattant({ id: 'e', kind: 'ennemi', pos: { x: 5, y: 5 } }), combattant({ id: 'h', pos: { x: 6, y: 5 } })], 'e');
+    deDeCombat(5);
+    ouvrirLEtape(g, banc.setState, etapeDeFrenesie(g, g().battle!.combatants.find((c) => c.id === 'e')!)!, 'Frénésie');
+    solder();
+    expect(cout()).toEqual([true, 0]);
+  });
+
+  it('la dissipation paie l’Action', () => {
+    const langue = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 20 }] as never;
+    poser([combattant({ id: 'e', kind: 'ennemi', pos: { x: 5, y: 5 }, skills: langue, talents: [{ talentId: 'magie-des-arcanes', spec: 'bete', times: 1 }] as never }), combattant({ id: 'h', pos: { x: 9, y: 9 } })], 'e');
+    deDeCombat(5);
+    const e = g().battle!.combatants.find((c) => c.id === 'e')!;
+    ouvrirLEtape(g, banc.setState, etapeDeDissipation(g, e, { spellId: 'malefice', casterId: 'x', ni: 9, label: 'Maléfice' } as never)!, 'Dissipation');
+    solder();
+    expect(cout()).toEqual([true, 0]);
+  });
+
+  it('la recharge paie l’Action', () => {
+    const arbalete = [{ uid: 'arb', label: 'Arbalète', type: 'distance', subType: 'Arbalète', damage: { plusBF: false, flat: 9 }, range: 100, qualities: [{ id: 'recharge', value: 3 }], reload: 3, loaded: false, reloadProgress: 0 }] as never;
+    poser([combattant({ id: 'h', pos: { x: 5, y: 5 }, weapons: arbalete }), combattant({ id: 'e', kind: 'ennemi', pos: { x: 9, y: 9 } })], 'h');
+    deDeCombat(5);
+    g().rechargerLArme('arb');
+    solder();
+    expect(cout()).toEqual([true, 0]);
+  });
+
+  it('la libération d’un État paie l’Action', () => {
+    poser([combattant({ id: 'h', pos: { x: 5, y: 5 }, conditions: [{ id: 'empetre', value: 1 }] as never }), combattant({ id: 'e', kind: 'ennemi', pos: { x: 9, y: 9 } })], 'h');
+    deDeCombat(5);
+    g().seRemettreDeLEtat('empetre');
+    solder();
+    expect(cout()).toEqual([true, 0]);
+  });
+
+  it('Distraire paie le Mouvement, l’Action reste', () => {
+    poser([combattant({ id: 'h', pos: { x: 5, y: 5 }, talents: [{ talentId: DISTRAIRE, times: 1 }] as never, skills: [{ id: 'athletisme', advances: 0 }] as never }), combattant({ id: 'e', kind: 'ennemi', pos: { x: 6, y: 5 }, weapons: arme })], 'h');
+    deDeCombat(5);
+    g().tenterDeDistraire('e');
+    solder();
+    expect([g().battle!.acted, g().battle!.movementUsed > 0]).toEqual([false, true]);
   });
 });

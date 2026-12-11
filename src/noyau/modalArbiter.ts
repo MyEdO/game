@@ -147,7 +147,6 @@ export const MODAL_DEFS = [
   // Battement (LDB 10 l.103) : jet PROPRE de CC (non opposé) → 'self' (Lancer puis Appliquer).
   { key: 'battement', when: (s) => !!s.pendingBattement, owner: (s) => s.pendingBattement?.attackerId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'battement' }, { verbe: 'jetValider', flux: 'battement' }] }, covers: ['pendingBattement'], flux: ['battement'] },
   // Distraire (LDB 10 l.364) : jet PROPRE d'Athlétisme opposé au Calme figé du foe → 'self' (le mover pilote son jet).
-  { key: 'distraire', when: (s) => !!s.pendingDistraire, owner: (s) => s.pendingDistraire?.moverId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'distraire' }, { verbe: 'jetValider', flux: 'distraire' }] }, covers: ['pendingDistraire'], flux: ['distraire'] },
   { key: 'manoeuvre', when: (s) => !!s.pendingManeuver, owner: (s) => s.pendingManeuver?.attackerId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'manoeuvre' }, { verbe: 'jetValider', flux: 'manoeuvre' }] }, covers: ['pendingManeuver'], flux: ['manoeuvre'] },
   // (Une RÉVÉLATION — jet subi / sur table / d'entretien — est une ÉTAPE d'AFFICHAGE de la cascade
   //  (`CascadeStep.reveal`), rendue par l'entrée `cascade` ci-dessous : son owner est celui de l'étape

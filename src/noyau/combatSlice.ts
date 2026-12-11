@@ -129,13 +129,10 @@ import {
   startBattement,
   startDistraire,
   resolveBattement,
-  resolveDistraire,
   meilleurTestDuDistraire,
-  testsDuDistraire,
   battementFoes,
   distraireFoes,
   adversairesDuBattement,
-  adversairesADistraire,
   alliesDuRang,
 } from './combatManeuvers';
 import { resolveWeaponArea } from './combatArea';
@@ -155,7 +152,6 @@ import { mountMovement, budgetDuTourDeCourse, mountUp, harnacher, dismount, moun
 import { compagnonsDuHeros, heroCombatMount } from '../engine/mountTravel';
 import { freeTilesNear } from './summonFlow';
 import { accepteUnCavalier } from '../engine/traits/dispatch';
-import { refKey } from '../engine/careerSlots';
 import { type CombatEvent, entiteDAction, ev, evDAction, evDuGeste, evDuGesteDeLEntite, evLines, journaliser } from './combatLog';
 import { auteurDeLaCause, constaterDeces, survivreParLeDestin, type FateSaveSource } from '../engine/fortune';
 import { reprendreLOperationApresLeDestin } from './medicFlow';
@@ -1364,12 +1360,9 @@ export function createCombatSlice(get: Get, set: Set) {
       const { battle } = get();
       if (!battle || battle.over || battle.movementUsed > 0) return;
       const active = activeCombatant(battle);
-      const test = active?.pos && meilleurTestDuDistraire(active, get().catalogue);
-      if (!active || !test) return;
+      if (!active?.pos || !meilleurTestDuDistraire(active, get().catalogue)) return;
       const foes = distraireFoes(get().scene, active, battle, get().catalogue);
-      const foe = foeId ? foes.find((c) => c.id === foeId) : foes[0];
-      if (!foe) return;
-      startDistraire(get, set, active, foe, test);
+      startDistraire(get, set, active, foeId ? foes.filter((c) => c.id === foeId) : foes);
     },
 
 
@@ -2512,7 +2505,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
 }
 
 /** Les réglages des jets du combat (`CorpsDesReglages`) : `jetRegler` les joue, dans leur phase (`REGLAGES_DU_JET`). */
-export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'attaque' | 'defense' | 'incantation' | 'cascade' | 'desengagement' | 'auContact' | 'empoignade' | 'soins' | 'battement' | 'distraire' | 'manoeuvre' | 'manoeuvreDuNavire' | 'chansonDeMarin'> {
+export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'attaque' | 'defense' | 'incantation' | 'cascade' | 'desengagement' | 'auContact' | 'empoignade' | 'soins' | 'battement' | 'manoeuvre' | 'manoeuvreDuNavire' | 'chansonDeMarin'> {
   /** Un champ de `pendingAttack` posé tel quel. */
   const attaque = <K extends 'location' | 'harpoonRopeCut' | 'withhold' | 'feinte' | 'grapple'>(champ: K) => (v: PendingAttack[K]) => {
     const pa = get().pendingAttack;
@@ -2914,24 +2907,6 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         startBattement(get, set, active, foe);
       },
     },
-    distraire: {
-      /** Re-fige le jet de l'adversaire choisi. */
-      adversaire: (foeId) => {
-        const { battle, pendingDistraire: pd } = get();
-        if (!battle || !pd) return;
-        const mover = inBattleId(battle, pd.moverId);
-        const foe = adversairesADistraire(get()).find((c) => c.id === foeId);
-        if (!mover || !foe) return;
-        startDistraire(get, set, mover, foe, pd.test);
-      },
-      // CRB 021 l.199
-      test: (cle) => {
-        const { battle, pendingDistraire: pd } = get();
-        const mover = pd && battle ? inBattleId(battle, pd.moverId) : undefined;
-        const test = mover && testsDuDistraire(mover, get().catalogue).find((r) => refKey(r.id, r.spec) === cle);
-        if (pd && test && !pd.atk) set({ pendingDistraire: { ...pd, test: structuredClone(test) } }); // #2097
-      },
-    },
     manoeuvre: {
       avantage: (n) => {
         const { battle, pendingManeuver: pm } = get();
@@ -3156,20 +3131,6 @@ export function cloturesDuCombat(get: Get, set: Set) {
       if (!attacker || !foe) return;
       const line = resolveBattement(get, attacker, foe, lance); // MUTE le foe (et la réserve du camp)
       set({ battle: { ...markActed(get, set), action: null, log: [...get().battle!.log, evDAction('attaque', 'battement', line, attacker.id, foe.id)] } });
-      bus.emit(EVT.SCENE_DIRTY);
-      checkBattleOver(get, set);
-    },
-    // LDB 10 l.364 ; CRB 021 l.199
-    distraire: () => {
-      const { battle, pendingDistraire: pd } = get();
-      if (!battle || !pd) return;
-      const lance = garanti(pd.atk, pd.moverId, 'jet de Distraire');
-      const mover = inBattleId(battle, pd.moverId);
-      const foe = inBattleId(battle, pd.foeId);
-      set({ pendingDistraire: null });
-      if (!mover || !foe) return;
-      const { ligne, sortie } = resolveDistraire(get, set, mover, foe, lance, pd.defRoll);
-      set({ battle: { ...get().battle!, action: null, movementUsed: mountMovement(get().battle!, mover, sceneMetresPerTile(get().scene)), reachable: new Map(), log: [...get().battle!.log, evDAction('attaque', 'distraire', ligne, mover.id, foe.id), ...evLines(sortie, 'information', foe.id)] } });
       bus.emit(EVT.SCENE_DIRTY);
       checkBattleOver(get, set);
     },

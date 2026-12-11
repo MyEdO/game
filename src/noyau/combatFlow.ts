@@ -844,6 +844,7 @@ import {
   battementFoes,
   distraireFoes,
   meilleurTestDuDistraire,
+  resolveDistraire,
   ligneDuSortSousLeNI,
   type AttackOption,
 } from './combatManeuvers';
@@ -9360,8 +9361,8 @@ function poursuivreLeTour(get: Get, set: SetFn, acteur: Combatant): void {
 /** L'action spéciale qu'une créature joue à la place de sa frappe (#5042), par l'offre ou le verbe du joueur : Regard
  *  pétrifiant ou Étreinte glaciale sur `cible` (son Avantage : tout, LDB 85 l.290), Battement (LDB 10 l.103 ;
  *  AA 13 l.17) d'un adversaire armé qui a de l'Avantage, sinon Distraire (LDB 10 l.364 ; AA 13 l.51 ; CRB 021 l.199) d'un
- *  adversaire non distrait qui a de l'Avantage, au contact sans portée du Talent, qui coûte le Mouvement et laisse
- *  l'Action. `action` : elle a pris l'Action du tour. `null` : aucune. */
+ *  adversaire non distrait qui a de l'Avantage, au contact sans portée du Talent. `action` : elle a pris l'Action du
+ *  tour. `null` : aucune. */
 function gesteSpecialDuTour(get: Get, enemy: Combatant, cible: Combatant): { jouer: () => void; action: boolean } | null {
   const battle = get().battle!;
   const offres = availableAttacks(get().scene, enemy, battle, get().catalogue);
@@ -9674,9 +9675,10 @@ function aUneActionADonner(battle: BattleState, c: Combatant): boolean {
 }
 
 /** L'Action que le jet de `step` coûte : celle de l'actif `actifId`, qu'il y participe ou non, et celle de chaque
- *  participant hors `exemptes`. L'actif paie par son tour (`markActed`) ; un combattant sans tour propre, par son
- *  engagement du Round sur sa coque (`crewActed`) ; un autre, par l'Action de son tour à venir, prise par ce jet (op
- *  `loseTurn`). Rend les faits du journal. LDB 13 l.23, l.106 ; LDB 12 l.189 ; MDG 14 l.37, l.53 ; VDM 02 l.139 */
+ *  participant hors `exemptes`. L'actif paie par son tour (`markActed`), ou par son Mouvement quand l'action `source`
+ *  coûte le Mouvement (`coutAction`) ; un combattant sans tour propre, par son engagement du Round sur sa coque
+ *  (`crewActed`) ; un autre, par l'Action de son tour à venir, prise par ce jet (op `loseTurn`). Rend les faits du
+ *  journal. LDB 13 l.23, l.106 ; LDB 12 l.189 ; MDG 14 l.37, l.53 ; VDM 02 l.139 ; LDB 10 l.364 */
 function payerLesActions(get: Get, set: SetFn, step: CascadeStep, actifId: string, exemptes: readonly string[], source: EffectSource | undefined): Applique {
   const battle = get().battle;
   if (!battle) {
@@ -9693,7 +9695,14 @@ function payerLesActions(get: Get, set: SetFn, step: CascadeStep, actifId: strin
     if (coque) crewActed = withCrewActed(crewActed, coque.id, [id]);
     else faits.push(...applyOps(c, [{ op: 'loseTurn', what: 'action', cause: 'prise' }], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue, source }));
   }
-  const b = payeurs.includes(activeCombatant(battle)?.id ?? '') ? markActed(get, set) : get().battle!;
+  const actif = activeCombatant(battle);
+  const paye = actif && payeurs.includes(actif.id);
+  if (paye && source?.kind === 'action' && entreeDe('actions', source.id, get().catalogue)?.coutAction === 'mouvement') {
+    const b = get().battle!;
+    set({ battle: { ...b, action: null, crewActed, movementUsed: mountMovement(b, actif, sceneMetresPerTile(get().scene)), reachable: new Map() } });
+    return faits;
+  }
+  const b = paye ? markActed(get, set) : get().battle!;
   set({ battle: { ...b, action: null, crewActed } });
   return faits;
 }
@@ -10624,7 +10633,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
 export const GENRES_D_ETAPE = [
   'mouvementDeFuite', 'sauvegarde', 'casseDArme', 'deviation', 'tableDIncantationImparfaite', 'maladieDeFinDeCombat',
   'corruptionDeFinDeCombat', 'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
-  'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, 'liberation', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
+  'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, 'liberation', 'distraire', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
 ] as const;
 /** Les genres d'étape à pli que ce module déclare (table `plis`). */
 export const PLIS = ['deviation'] as const satisfies readonly (typeof GENRES_D_ETAPE)[number][];
@@ -10650,6 +10659,17 @@ export const TABLES = {
       const tentative = { entangleOnFail: fige?.entangleOnFail, struggleDamage: fige?.struggleDamage, success: auDRRequis(step.result, step.requireSL ?? 0), netSL };
       const geste = step.meta?.source;
       return { applique: [...appliquerLaRecuperation(get, porteur, etat, tentative, geste), ...payerLesActions(get, set, step, porteur.id, [], geste)] };
+    },
+    // `resolveDistraire` sur le verdict de l'opposition figée (`meta.opposed`), puis le coût de l'action (`payerLesActions`).
+    // LDB 10 l.364 ; CRB 021 l.199
+    distraire: (get, set, step) => {
+      if (!estJete(step.result)) return {};
+      const battle = garanti(get().battle, step.id, 'combat du Distraire');
+      const mover = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'meneur du Distraire');
+      const foe = garanti(inBattleId(battle, step.meta?.opposed?.attackerId ?? ''), step.id, 'adversaire du Distraire');
+      const { ligne, sortie } = resolveDistraire(get, set, mover, foe, step.result.success);
+      set(touchActors(get()));
+      return { applique: [ligne, ...sortie, ...payerLesActions(get, set, step, mover.id, [], step.meta?.source)] };
     },
     [DECLARATION_DE_CONTRE_SORT_KIND]: (get, set, step) => {
       appliquerLaDeclarationDeContreSort(get, set, step);

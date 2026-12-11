@@ -1,6 +1,7 @@
 /**
  * Distract (CRB 021 l.199), Feint (CRB 021 l.262) et Drilled (CRB 021 l.228) sous le cœur `5e` (#6163), joués sous le jeu
- * des tests 5e (`JEU_DE_TEST_5E`) ; la forme du LDB de Distraire (LDB 10 l.364) reste au cœur 4e.
+ * des tests 5e (`JEU_DE_TEST_5E`) ; la forme du LDB de Distraire (LDB 10 l.364) reste au cœur 4e. Ces tests jouent la
+ * donnée réelle des Talents `distraire`, `feinte` et `coude-a-coude`, et ses variantes par cœur.
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, catalogueDuJeu5e, type Banc } from './banc.testkit';
@@ -10,7 +11,6 @@ import { testScene } from '../scenes/test-fixture';
 import { advanceTurn, finalizeBattle, runEnemyAI } from './combatFlow';
 import { resolveDistraire } from './combatManeuvers';
 import { departLibre } from './combat/desengagement';
-import { issue } from '../engine/tests.testkit';
 import { offresDeLActif } from './actionRegistry';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { imposerLesD100 } from './battleRng.testkit';
@@ -19,7 +19,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { campGain } from './combat/advantagePool';
 import { avantageDuTest } from '../engine/reverseToken';
 import { applyOps } from '../engine/ops';
-import { cibleDuTest, type TestResult } from '../engine/tests';
+import { cibleDuTest } from '../engine/tests';
 import { desDuTest } from '../engine/dice.testkit';
 import { elanDe, poserLElan } from '../engine/elan';
 import { createHero } from '../engine/character';
@@ -61,6 +61,8 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
   /** Le Turn de `c` devient le Turn courant. */
   const auTourDe = (c: Combatant): void => { banc.setState({ battle: { ...banc.getState().battle!, turn: banc.getState().battle!.order.indexOf(c.id) } }); };
   const distrait = (c: Combatant) => effetActif(vif(c), EFFET_DISTRAIT);
+  /** L'étape du Test de Distraire de la cascade ouverte (`tenterDeDistraire`). */
+  const etape = () => banc.getState().pendingCascade?.participants.find((s) => s.kind === 'distraire');
 
   describe('Distract (CRB 021 l.199)', () => {
     /** L'actif, porteur du Talent, distrait E par un Test opposé que `gagne` décide : la Perception de E se jette à l'ouverture,
@@ -68,8 +70,8 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
     function distraire(E: Combatant, gagne: boolean): void {
       imposerLesD100(gagne ? 96 : 2, gagne ? 2 : 96);
       banc.getState().tenterDeDistraire(E.id);
-      banc.getState().jetLancer('distraire');
-      banc.getState().jetValider('distraire');
+      banc.getState().jetLancer('cascade', etape()!.id);
+      banc.getState().jetValider('cascade');
       vi.restoreAllMocks();
     }
 
@@ -95,7 +97,7 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
       vif(H).skills = [...vif(H).skills.filter((s) => !['athletisme', 'representation', 'escamotage'].includes(s.id)),
         { id: 'athletisme', advances: 0 }, { id: 'representation', spec: 'jonglage', advances: 40 }, { id: 'escamotage', advances: 1 }] as Combatant['skills'];
       banc.getState().tenterDeDistraire(E.id);
-      expect(banc.getState().pendingDistraire?.test).toEqual({ id: 'representation', spec: 'jonglage' });
+      expect(etape()?.teste).toEqual({ skill: { id: 'representation', spec: 'jonglage' } });
     });
 
     it('perdu : rien', () => {
@@ -151,10 +153,9 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
       vif(E).pos = { x: vif(H).pos!.x + 3, y: vif(H).pos!.y };
       imposerLesD100(96, 2);
       banc.getState().tenterDeDistraire(E.id);
-      const pd = banc.getState().pendingDistraire!;
-      expect([pd.test, pd.contre], 'Athlétisme contre Calme').toEqual([{ id: 'athletisme' }, { id: 'calme' }]);
-      banc.getState().jetLancer('distraire');
-      banc.getState().jetValider('distraire');
+      expect([etape()?.teste, etape()?.meta?.opposed?.test], 'Athlétisme contre Calme').toEqual([{ skill: { id: 'athletisme' } }, { skill: { id: 'calme' } }]);
+      banc.getState().jetLancer('cascade', etape()!.id);
+      banc.getState().jetValider('cascade');
       expect([distrait(E)?.duration, distrait(E)?.source, elanDe(vif(E))]).toEqual([{ scale: 'rounds', left: 2 }, { kind: 'talent', id: 'distraire' }, 1]);
     });
 
@@ -174,8 +175,7 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
     it('au cœur 4e, le héros distrait sort du combat sans l’effet (LDB 10 l.364)', () => {
       const { H: [H], E: [E] } = combat([heroDuDuel()], 1);
       apprendre(vif(E), 'distraire');
-      const jet = (success: boolean, sl: number): TestResult => ({ roll: success ? 5 : 95, target: 45, ...issue(sl, success), isDouble: false });
-      resolveDistraire(banc.getState, banc.setState, vif(E), vif(H), jet(true, 3), jet(false, -1));
+      resolveDistraire(banc.getState, banc.setState, vif(E), vif(H), true);
       expect(distrait(H)?.duration, 'prémisse : H distrait').toEqual({ scale: 'rounds', left: 2 });
       finalizeBattle(banc.getState, banc.setState);
       expect(banc.getState().party.find((h) => h.id === H.id)?.activeEffects ?? [], 'rendu au groupe sans l’effet').toEqual([]);

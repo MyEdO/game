@@ -509,25 +509,6 @@ export type IssueOpposee = 'reussite' | 'echec' | 'egalite';
 export const issueDOppose = (r: IssueOpposee, auteur: 'initiateur' | 'adverse'): IssueDOppose =>
   (r === 'egalite' ? 'egalite' : (r === 'reussite') === (auteur === 'initiateur') ? 'gagne' : 'perdu');
 
-/** Distraire en attente : Mouvement, Test OPPOSÉ du Test `test` du mover contre celui que son Talent oppose au foe
- *  (`DistraireDuTalent`). Modale OPPOSÉE calquée sur `PendingDisengage`/`PendingAuContact` : le jet du foe (`defRoll`)
- *  est FIGÉ à l'ouverture ; seul celui du mover (`atk`) se (re)joue. Sur victoire, `resolveDistraire` pose l'effet
- *  distrait. Consomme le MOUVEMENT (pas l'Action). LDB 10 l.364 ; AA 13 l.51 ; CRB 021 l.199 */
-export interface PendingDistraire {
-  moverId: string; // héros qui distrait (actif)
-  foeId: string; // adversaire distrait
-  /** Le Test que le mover mène (`testsDuDistraire`), réglé `jetRegler('distraire', 'test', …)`. CRB 021 l.199 */
-  test: RefDesignee;
-  /** Le Test que le foe a jeté (`DistraireDuTalent.contre`). */
-  contre: RefDesignee;
-  atk: TestResult | null; // jet du mover (mover = « attaquant » du Test opposé) — null = pas lancé
-  defRoll: TestResult; // jet du foe, figé à l'ouverture (jamais relancé)
-  result: IssueOpposee | null; // 'reussite' = le mover l'emporte ; 'egalite' = statu quo
-  /** Relance par Chance de l'Athlétisme déjà effectuée (1 max/Test, LDB 12 l.40). */
-  rerolled?: boolean;
-  /** Réussite forcée par Résilience (LDB 17 l.68) → l'emporte simplement (issue binaire). */
-  forcee?: true;
-}
 /** Manœuvre de créature en attente (Souffle/Vomi/Langue/Regard/Étreinte — LDB 85) qu'un héros active.
  *  La modale n'influence QUE le jet de l'attaquant (`result` : son TestResult CC/CT figé) ; l'apply
  *  (`applyMan<X>`) roule les défenseurs et résout l'opposition dans le feed. `avantageSpent` = Avantage

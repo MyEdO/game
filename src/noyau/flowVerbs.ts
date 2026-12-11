@@ -60,7 +60,6 @@ export const FLOW_VERBS = {
   auContact:    { kind: 'mono', verbs: ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'], jetOwner: { pending: 'pendingAuContact', field: 'moverId' } },
   empoignade:   { kind: 'mono', verbs: ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'], jetOwner: { pending: 'pendingGrapple', field: 'actorId' } },
   battement:    { kind: 'mono', verbs: ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'inverser', 'annuler', 'valider'], jetOwner: { pending: 'pendingBattement', field: 'attackerId' } },
-  distraire:    { kind: 'mono', verbs: ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'], jetOwner: { pending: 'pendingDistraire', field: 'moverId' } },
   // Manœuvre de créature : la modale n'influence QUE le jet de l'ATTAQUANT (les jets des défenseurs
   // vivent dans `jetValider('manoeuvre')`) — le porteur est donc `attackerId`, jamais la cible.
   manoeuvre:    { kind: 'mono', verbs: ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'], jetOwner: { pending: 'pendingManeuver', field: 'attackerId' } },

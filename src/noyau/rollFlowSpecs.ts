@@ -19,7 +19,6 @@ import type { IdDeRangee } from './designations';
 import type {
   IssueOpposee,
   PendingBattement,
-  PendingDistraire,
   PendingManeuver,
   PendingRun,
   PendingFall,
@@ -1821,25 +1820,6 @@ export const FLOWS = paresseux({
         issue: tr,
       }),
     },
-  }),
-
-  /**
-   * Distraire : Mouvement, Test OPPOSÉ du Test choisi du mover (`p.test`) contre celui du foe (`p.defRoll`, FIGÉ) ; seul
-   * le jet du mover (`p.atk`) se (re)joue. Issue BINAIRE (success/tie/fail) → la Résilience fait simplement l'emporter.
-   * L'issue métier (`resolveDistraire`) vit dans `jetValider('distraire')`. LDB 10 l.364 ; CRB 021 l.199 ; départage
-   * LDB 12 l.160.
-   */
-  distraire: () => opposedBinaryFlow<PendingDistraire>({
-    key: 'pendingDistraire',
-    actorId: (p) => p.moverId,
-    rollActor: (s, actor) => {
-      const cat = catalogueDu(s);
-      const sujet = { skill: garanti(s.pendingDistraire, actor.id, 'Distraire en attente').test };
-      return { ...rollTest({ porteur: actor.id, teste: sujet }, testValue(actor, sujet, undefined, cat), 'intermediaire', battleRng()), base: skillBaseValue(actor, sujet, cat) };
-    },
-    teste: (actor, s) => ({ skill: garanti(s.pendingDistraire, actor.id, 'Distraire en attente').test }),
-    actorTR: (p) => p.atk, putActorTR: (tr) => ({ atk: tr }), // mover = « attaquant » : son jet = `p.atk`
-    foeTR: (p) => p.defRoll, // jet du foe FIGÉ
   }),
 
   /** Manœuvre de créature (Souffle/Vomi/Langue/Regard/Étreinte — LDB 85) qu'un héros active. Le jet

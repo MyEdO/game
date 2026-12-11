@@ -51,7 +51,6 @@ import type {
   PendingCleave,
   PendingDualStrike,
   PendingBattement,
-  PendingDistraire,
   PendingManeuver,
   PendingRun,
   PendingFall,
@@ -864,7 +863,6 @@ export interface EtatDeJeu {
   /** Battement en cours (LDB 10 l.103 — modale de jet de CC non opposé retirant l'Avantage adverse). */
   pendingBattement: PendingBattement | null;
   /** Distraire en cours (LDB 10 l.364 — modale de Test opposé Athlétisme vs Calme). */
-  pendingDistraire: PendingDistraire | null;
   /** Manœuvre de créature en cours (Souffle/Vomi/Langue/Regard/Étreinte — modale de jet d'attaquant). */
   pendingManeuver: PendingManeuver | null;
   /** Course en cours (modale du Test `course` → déplacement étendu). */

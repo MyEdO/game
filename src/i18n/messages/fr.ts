@@ -301,7 +301,6 @@ export const fr = {
   'reglage.desengagement.sacrifier': 'Sacrifier l’Avantage',
   'reglage.desengagement.fuir': 'Fuir',
   'reglage.desengagement.acrobaties': 'Représentation (Acrobaties)',
-  'reglage.distraire.test': 'Test du Distraire',
   'reglage.auContact.issue': 'Issue',
   'reglage.empoignade.briser': 'Rompre l’Empoignade',
   'reglage.empoignade.issue': 'Issue',

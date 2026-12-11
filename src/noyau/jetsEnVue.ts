@@ -881,11 +881,6 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     if (!pd) return null;
     return opposeBinaire('empoignade', { qui: pd.foeId, test: 'force', r: pd.atk }, { qui: pd.actorId, test: 'force', r: pd.def }, pd.result, jetFigeRevele(s, JET_FIGE.empoignade(pd)), cat);
   },
-  distraire: (s, cat) => {
-    const pd = s.pendingDistraire;
-    if (!pd) return null;
-    return opposeBinaire('distraire', { qui: pd.foeId, test: { skill: pd.contre }, r: pd.defRoll }, { qui: pd.moverId, test: { skill: pd.test }, r: pd.atk }, pd.result, jetFigeRevele(s, JET_FIGE.distraire(pd)), cat);
-  },
   battement: (s, cat) => s.pendingBattement && vue('battement', [ligneFixe(s.pendingBattement.attackerId, 'corps-a-corps', s.pendingBattement.result, undefined, undefined, cat)]),
   manoeuvre: (s, cat) => {
     const pm = s.pendingManeuver;
