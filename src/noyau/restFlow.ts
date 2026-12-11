@@ -1137,9 +1137,9 @@ export const TABLES = {
       const band = ctx.steps.find((s) => s.id === step.meta?.nextWaveOf);
       const insert = band ? nextExposureWave(band) : [];
       if (step.chosen === 'jeter') {
-        const name = dropHeaviestPossession(hero);
-        // LDB 18 l.332
-        return { applique: [ligneDeTexte(t('rf.dropped', { name: nomDe(hero), what: name ?? t('rf.fragHeaviest') }))], insert };
+        const applique: Applique = [];
+        dropHeaviestPossession(hero, applique, { libelle: t('step.possessionLourde') }, get().catalogue); // LDB 18 l.332
+        return { applique, insert };
       }
       return { ...appliquerLEchecDExposition(get, set, hero, 'chaleur', step.meta?.temperature), insert };
     },

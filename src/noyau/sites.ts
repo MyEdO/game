@@ -126,7 +126,7 @@ function resoudreLaFouille(
     set({ site: { ...enCours.etat, closes: [...enCours.etat.closes, def.id] } });
   }
   const flags = get().flags;
-  const declenchees = [...new Set(faits.flatMap((f) => (f.genre === 'acquisition' && 'trapping' in f.objet
+  const declenchees = [...new Set(faits.flatMap((f) => (f.genre === 'possession' && f.valeur > 0 && 'trapping' in f.objet
     ? (findTrappingById(f.objet.trapping)?.consequences ?? [])
     : [])))].filter((id) => !flags[id]);
   if (declenchees.length) set({ flags: { ...flags, ...tableTotale(declenchees, () => true) } });

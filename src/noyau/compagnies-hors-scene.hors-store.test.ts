@@ -114,7 +114,7 @@ describe('à l’échoppe, un membre en réserve (MyEdO/game#5251)', () => {
     expect(achat).toEqual([
       expect.objectContaining({ genre: 'argent', cible: 'g', valeur: -5 }),
       expect.objectContaining({ genre: 'argent', cible: 'r', valeur: 5 - total }),
-      expect.objectContaining({ genre: 'acquisition', cible: 'r', objet: { trapping: 'dague', nom: itemFromTrappingById('dague', idsDeTest)!.label }, valeur: 1 }),
+      expect.objectContaining({ genre: 'possession', cible: 'r', objet: { trapping: 'dague', nom: itemFromTrappingById('dague', idsDeTest)!.label }, valeur: 1 }),
     ]);
   });
 

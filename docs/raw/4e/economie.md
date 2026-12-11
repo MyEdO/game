@@ -10,6 +10,7 @@
 
 ## Sommaire
 
+- [Possessions — ce que le Guide de l'équipement range sous ce nom](#possessions--ce-que-le-guide-de-léquipement-range-sous-ce-nom)
 - [Monnaie — conversions et nomenclature](#monnaie--conversions-et-nomenclature)
 - [Le coût de la vie](#le-coût-de-la-vie)
 - [Disponibilité — tiers et table de stock](#disponibilité--tiers-et-table-de-stock)
@@ -25,6 +26,18 @@
 - [Mercenaires — Test de Commandement pour fuir](#mercenaires--test-de-commandement-pour-fuir)
 - [Voir aussi](#voir-aussi)
 - [Implémente (refs code)](#implémente-refs-code)
+
+---
+
+## Possessions — ce que le Guide de l'équipement range sous ce nom
+
+**Source : LDB 58 l.9-27**
+
+Un Personnage reçoit des Possessions par sa Classe et sa Carrière, et en acquiert d'autres en jeu (LDB 58 l.9). Les listes du chapitre rangent sous ce nom les objets, mais aussi les animaux, les véhicules et les mercenaires (LDB 58 l.11-27).
+
+> Verbatim LDB 58 l.9 : « Les Possessions que vous recevez grâce à votre Classe et votre Carrière (voir Chapitre 2 : Personnages) sont suffisantes pour vous lancer, mais vous pouvez désirer plus d'équipement. »
+
+> Verbatim LDB 58 l.11, l.23, l.27 : « LISTES DES POSSESSIONS » · « Animaux et véhicules : page 306 Drogues et poisons : page 306 Herbes et potions : page 307 » · « Possessions diverses : page 308 Mercenaires : page 309 »
 
 ---
 

@@ -320,7 +320,7 @@ import { seaMagicContext, touchActors } from './combatOrParty';
 import { acteursEnJeu, actorIn, inBattleId, porteurParId } from './monde/combatants';
 import { effectifDeLaCompagnie, membreParId, type CampsDeLaRencontre } from './compagnies';
 import { refusDImmunite } from './determinationDuJet';
-import { porteurDeLObjet } from './monde/carrier';
+import { ecrireLesPorteurs, porteurDeLObjet } from './monde/carrier';
 import { garanti } from '../lib/garanti';
 import { nomEnVue } from './visionDuGroupe';
 import { sourcePsyAuCombat } from './monde/porteurs';
@@ -1852,8 +1852,8 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!ent || !pickable) return void refuserGesteDuSiege(get, set, t('pf.ramasserInconnu'));
       if (!active.pos || !aPorteeDe(active.pos, ent)) return void refuserGesteDuSiege(get, set, t('pf.ramasserHorsDePortee', { item: pickable.label }));
       if (s.objetsAuSol[entityId]) {
-        const label = ramasserDuSol(get, set, entityId, active.id);
-        set({ battle: { ...markActed(get, set), action: null, log: [...get().battle!.log, evDAction('objet', 'ramassage', ligneDeTexte(t('cs.pickup', { name: nomDe(active), label })), active.id)] } });
+        const faits = ramasserDuSol(get, set, entityId, active.id);
+        set({ battle: { ...markActed(get, set), action: null, log: [...get().battle!.log, ...faits.map((e) => evDAction('objet', 'ramassage', e, active.id))] } });
         bus.emit(EVT.SCENE_DIRTY);
         return;
       }
@@ -3367,8 +3367,8 @@ export function cloturesDuCombat(get: Get, set: Set) {
       const log: EntreeDuJournal[] = [];
       // Bandages engagés : une unité s'use réussite ou échec (décision de l'orchestrateur, 2026-11-03, #3059, maison).
       const porteur = ph.bandagesDe ? actorIn(st, ph.bandagesDe) : undefined;
-      const panse = !!porteur && retirerUnBandage(porteur);
-      if (panse && porteur) log.push(ligneDeTexte(t('heal.bandageUtilise', { name: nomDe(porteur) })));
+      const pansement = porteur && structuredClone(porteur);
+      const panse = !!pansement && retirerUnBandage(pansement, log, { entite: entiteDAction('soins')! }, st.catalogue);
       const params = { test: ph.test, bandages: panse };
       if (ph.mode === 'blessures') {
         const r = resolveWoundsHeal(target, ph.intBonus, ph.sl, ph.success, battleRng(), params);
@@ -3383,6 +3383,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       }
       // LDB 18 l.308-311
       if (ph.success || panse) log.push(...receiveMedicalAid(target), ...releaseConditionLocks(target, 'medicalAid', get().catalogue));
+      if (panse && pansement) set(ecrireLesPorteurs(get(), { [pansement.id]: () => structuredClone(pansement.items ?? []) }, st.catalogue));
       finishPlayerAction(get, set, { auteur: ph.healerId, action: 'soins' }, log, 'soin'); // sortie commune combat / hors combat
     },
     incantation: () => {
@@ -3479,7 +3480,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       const logLines: EntreeDuJournal[] = [entreeDeFocalisation(caster, spell, res)];
       // Composant d'incantation (LDB 46 l.107-113) : la Focalisation est une incantation en cours —
       // un composant adapté au Sort est consumé (si un contrecoup survient) et dégrade l'Imparfaite.
-      const compUsed = (res.isCritical || res.isFumble) && useSpellComponent(caster, pf.spellId, logLines);
+      const compUsed = (res.isCritical || res.isFumble) && useSpellComponent(caster, pf.spellId, logLines, get().catalogue);
       // Focalisation CRITIQUE (LDB 46 l.136) : le sort est lançable au prochain Round
       // QUEL QUE SOIT le DR accumulé — mais tant de magie si vite concentrée provoque un
       // contrecoup : Imparfaite Mineure, sauf Talent Harmonisation aethyrique. Sous `VDM 02 l.145`

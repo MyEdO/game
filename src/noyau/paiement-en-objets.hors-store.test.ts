@@ -14,6 +14,7 @@ import { applyOps } from '../engine/ops';
 import { makeRNG } from '../engine/dice';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { Combatant } from '../engine/types';
+import type { EntreeDuJournal } from '../engine/journal';
 import { t } from '../i18n';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { emptyNarratif } from './monde/campaignNarratif';
@@ -36,6 +37,9 @@ function porteur(h: Combatant, n: number, paquet?: number): Combatant {
 
 const payer = (count: number, objet = TROPHEE): Effect => ({ type: 'ops', on: 'groupe', ops: [{ op: 'payerEnObjets', objet: { id: objet }, count }] });
 const stocks = () => get().party.map((h) => unitesDuTrapping([h], TROPHEE));
+/** Les faits de possession d'un journal : cible, valeur, nom du bien. */
+const possessions = (journal: readonly EntreeDuJournal[]) => journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'possession' && 'trapping' in e.fait.objet
+  ? [[e.fait.cible, e.fait.valeur, e.fait.objet.nom]] : []));
 
 beforeEach(() => {
   banc = ouvrirLeBanc({ etat: { tientUneReserve: true } });
@@ -55,7 +59,7 @@ describe('payer en objets : un coût en trapping prélevé sur les inventaires d
     applyEffects(get, set, [payer(5)]);
     expect(stocks()).toEqual([0, 0, 1]);
     expect(get().party[2].items!.filter((i) => i.trappingId === TROPHEE).map((i) => i.qty)).toEqual([1]);
-    expect(journal).toContain(t('eff.paiementEnObjets', { n: 5, item: 'Trophée' }));
+    expect(possessions(get().journal), 'un fait par payeur, au nombre d’unités prises').toEqual(get().party.map((h, i) => [h.id, [-2, -1, -2][i], 'Trophée']));
 
     applyEffects(get, set, [payer(2)]);
     expect(stocks()).toEqual([0, 0, 1]);
@@ -63,7 +67,7 @@ describe('payer en objets : un coût en trapping prélevé sur les inventaires d
   });
 
   // LDB 62 l.28
-  it('nomme le paiement et recompose les Mains nues sous le catalogue de la partie', () => {
+  it('dit le paiement par le bien de son instance et recompose les Mains nues sous le catalogue de la partie', () => {
     const catalogueDuPaiement = (trophee: string, mainsNues: string) => ({
       ...CAT,
       'trappings.json': collectionDuCatalogue('trappings', CAT).map((objet) => {
@@ -76,18 +80,17 @@ describe('payer en objets : un coût en trapping prélevé sur les inventaires d
     const b = catalogueDuPaiement('Fanion', 'Paumes');
     const heros = combattantDeTest({ kind: 'heros', items: [itemFromTrappingById(TROPHEE, idsDeTest, undefined, undefined, CAT)!] });
     const cible = banc;
-    const journal = capterLeJournal(cible);
     const ambiant = ouvrirLeBanc({ catalogue: CAT });
     expect(catalogueDuProcessus()).toBe(ambiant.getState().catalogue);
 
-    for (const [catalogue, item, arme] of [[a, 'Insigne', 'Poings'], [b, 'Fanion', 'Paumes'], [a, 'Insigne', 'Poings']] as const) {
+    for (const [catalogue, arme] of [[a, 'Poings'], [b, 'Paumes'], [a, 'Poings']] as const) {
       cible.recomposer(catalogue);
       cible.setState({ party: [heros] });
       expect(cible.getState().catalogue).toBe(catalogue);
       expect(catalogueDuProcessus()).toBe(CAT);
-      const debut = journal.length;
+      const debut = cible.getState().journal.length;
       applyEffects(cible.getState, cible.setState, [payer(1)]);
-      expect(journal.slice(debut)).toContain(t('eff.paiementEnObjets', { n: 1, item }));
+      expect(possessions(cible.getState().journal.slice(debut)), 'le bien se nomme par son instance').toEqual([[heros.id, -1, heros.items![0].label]]);
       expect(unitesDuTrapping(cible.getState().party, TROPHEE)).toBe(0);
       expect(cible.getState().party[0].weapons).toContainEqual(expect.objectContaining({ builtinId: 'mains-nues', label: arme }));
     }

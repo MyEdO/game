@@ -26,6 +26,7 @@ import {
   canStow,
   isOffHandEligible,
   setADeuxMains,
+  unitesDeLObjet,
 } from '../engine/items';
 import type { Possession } from '../engine/possession';
 import { possessionLabel } from '../engine/possession';
@@ -36,9 +37,7 @@ import {
   refusSansPorteur,
   refusDuHerosPorteur,
   lotDeLObjet,
-  sansLeLot,
-  avecLeLot,
-  ecrireLesPorteurs,
+  patchDuTransfert,
 } from './monde/carrier';
 import { carriersColocated } from '../engine/cargo';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
@@ -115,7 +114,7 @@ import {
   totalDesBourses,
 } from './bourseFlow';
 import { gagesHebdo, semaineCourante } from '../engine/gages';
-import { entreeDeFait, faitDArgent, faitDeGages, faitDePx } from '../engine/faits';
+import { entreeDeFait, faitDArgent, faitDeGages, faitDePossession, faitDePx, objetPossede } from '../engine/faits';
 import { ensureBourse, bourseOf, withBourseMoney } from '../engine/bourse';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
@@ -423,14 +422,10 @@ export function transmettreLObjet(get: Get, set: Set, uid: string, toCarrierId: 
   if (!carriersColocated(porteurLocalise(state, from), porteurLocalise(state, to))) {
     return void refuserGeste(get, set, t('pf.giveNotColocated', { from: nomDuPorteur(from, cat), to: nomDuPorteur(to, cat), item: item.label }));
   }
-  const lot = lotDeLObjet(fromItems, uid);
-  const fromLabel = nomDuPorteur(from, cat);
-  const toLabel = nomDuPorteur(to, cat);
-  set((s) => ecrireLesPorteurs(s, {
-    [fromCarrierId]: (items) => sansLeLot(items, lot),
-    [toCarrierId]: (items) => avecLeLot(items, lot, to.kind === 'heros'),
-  }));
-  get().ecrireAuJournal(ligneDeTexte(t('pf.give', { from: fromLabel, item: item.label, to: toLabel })));
+  const { patch, faits } = patchDuTransfert(state, [{ de: fromCarrierId, vers: toCarrierId, lot: lotDeLObjet(fromItems, uid) }], cat, { libelle: t('pf.don') });
+  set(patch);
+  const rangement = !faits.some((e) => e.sorte === 'fait' && e.fait.genre === 'possession');
+  get().ecrireAuJournal(rangement ? [ligneDeTexte(t('pf.give', { from: nomDuPorteur(from, cat), item: item.label, to: nomDuPorteur(to, cat) })), ...faits] : faits);
 }
 
 /** #2967 */
@@ -731,7 +726,8 @@ export function acheterLaComposante(get: Get, set: Set, heroId: string, spellId:
   );
   payWithAllocation(get, set, { debits: soloPayer(heroId, cost), motif: 'composant' });
   set((s) => ecrireActeur(s, heroId, (h) => avecObjet(h, { ...objet, sortLie: spellId }, cat)));
-  get().ecrireAuJournal(ligneDeTexte(t('pf.componentBought', { name: nomDe(hero!), spell: sp.label, money: formatMoney(cost) })));
+  const source = { entite: { kind: 'sort', id: spellId } } as const;
+  get().ecrireAuJournal([entreeDeFait(hero!, faitDArgent(hero!, -toBrass(cost)), source), entreeDeFait(hero!, faitDePossession(hero!, objetPossede(objet), unitesDeLObjet(objet)), source)]);
 }
 
 /** L'entrée de catalogue que crée l'achat d'un composant. LDB 46 l.113 */

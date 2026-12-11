@@ -84,7 +84,18 @@ import { armesDuProfil, profilDArmeDuTrait, uidDeLArmeDuTrait } from './creature
 import { armourPhysiqueAt, sourceDuTraitA, userLePADuTrait } from './armourBypass';
 import { removeGrantedTrait, sameInstance } from './grantedTraits';
 import { reconcilierLesBlessures, removeActiveEffects } from './conditions';
-import { entreeDeFait, faitDObjet, type Applique, type DureeDuFait, type FaitDObjet, type ObjetTenu, type OpAppliquee } from './faits';
+import type { SourceDuFait } from './journal';
+import {
+  entreeDeFait,
+  faitDObjet,
+  faitDePossession,
+  objetPossede,
+  type Applique,
+  type DureeDuFait,
+  type FaitDObjet,
+  type ObjetTenu,
+  type OpAppliquee,
+} from './faits';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { campOf } from './relations';
 import { classesDeCarriere } from './groups';
@@ -703,15 +714,22 @@ export function objetAuHasard(c: Combatant, rng: RNG, cat: Catalogue = catalogue
 }
 
 /** Retire de `c` les unités `prises` (uid → unités) : un paquet décroît, un objet épuisé sort, puis l'équipement se
- *  re-dérive. Mute `c`. */
-export function retirerLesUnites(c: Combatant, prises: Readonly<Record<string, number>>, cat: Catalogue = catalogueDuProcessus()): void {
+ *  re-dérive ; dit dans `a`, sous `source`, un fait `possession` par bien retiré (son trapping, sinon son instance), ses
+ *  unités sommées. Mute `c`. */
+export function retirerLesUnites(
+  c: Combatant, prises: Readonly<Record<string, number>>, a: Applique, source: SourceDuFait | undefined, cat: Catalogue,
+): void {
+  const sorties = new Map<string, { it: ItemInstance; n: number }>();
   c.items = (c.items ?? []).flatMap((i) => {
     const m = prises[i.uid];
     if (!m) return [i];
+    const cle = i.trappingId ?? i.uid;
+    sorties.set(cle, { it: sorties.get(cle)?.it ?? i, n: (sorties.get(cle)?.n ?? 0) + m });
     const reste = unitesDeLObjet(i) - m;
     return reste > 0 ? [{ ...i, qty: reste }] : [];
   });
   recomputeLoadout(c, cat);
+  for (const { it, n } of sorties.values()) a.push(entreeDeFait(c, faitDePossession(c, objetPossede(it), -n), source));
 }
 
 /** Objet « custom » minimal (trinket / objet de quête) quand le nom n'est PAS un vrai trapping de la

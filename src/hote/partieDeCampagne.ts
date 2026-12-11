@@ -53,7 +53,7 @@ export function partieDeCampagne<L extends Livre>(campagne: BuiltinCampaign, con
 
 /** Les genres des faits de la vie matérielle d'un membre : son logement payé ou quitté, ce qu'il reçoit, l'argent qu'il
  *  gagne ou perd, la faim et la soif où il tombe ou dont il sort. MyEdO/game#5906 */
-const GENRES_DE_LA_VIE_MATERIELLE: ReadonlySet<FaitApplique['genre']> = new Set(['logement', 'acquisition', 'argent', 'privation']);
+const GENRES_DE_LA_VIE_MATERIELLE: ReadonlySet<FaitApplique['genre']> = new Set(['logement', 'possession', 'argent', 'privation']);
 
 /** L'entrée `e` du journal d'un tour va-t-elle à la chronique : un fait du tour, ou un fait de la vie matérielle. */
 export const dansLaChronique = (e: EntreeDuJournal): boolean => e.sorte === 'tour' || (e.sorte === 'fait' && GENRES_DE_LA_VIE_MATERIELLE.has(e.fait.genre));

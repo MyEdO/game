@@ -13,6 +13,8 @@ import { conditionCtx, type ConditionCtx } from '../engine/flowCore';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import { ecrireActeur, meneurDuMonde } from './monde/combatants';
+import { ecrireLesPorteurs } from './monde/carrier';
+import type { EntreeDuJournal, SourceDuFait } from '../engine/journal';
 import { compagnieParId, effectifDeLaCompagnie, membreParId, membresDeLaCompagnieDuGroupe, placeDuHeros, type EtatDesCompagnies } from './compagnies';
 import type { IdDeCompagnie } from './designations';
 import type { PorteeDeCotisation, Prix, PrixDuChoix } from '../data/schemas/grammaire/mecanique';
@@ -151,12 +153,13 @@ export function refusDuPrix(s: EtatDesCompagnies & EtatDesObjets & EtatDuFret, p
   return prix.objets.map((o) => refusDesObjets(s, porteurs, o.objet, o.nombre)).find((r) => r !== null) ?? refusDuFret(s, prix.fret);
 }
 
-/** Paie le prix résolu, son montant, ses objets puis son fret, ou rend son refus sans rien débiter. */
-export function payerLePrix(get: Get, set: Set, prix: PrixResolu): string | null {
+/** Paie le prix résolu, son montant, ses objets (le journal dit le fait de possession de chaque payeur, sous `source`,
+ *  ce qui le fait payer) puis son fret, ou rend son refus sans rien débiter. */
+export function payerLePrix(get: Get, set: Set, prix: PrixResolu, source: SourceDuFait | undefined): string | null {
   const refus = refusDuPrix(get(), prix);
   if (refus) return refus;
   payFromGroup(get, set, prix.montant, { motif: MOTIF_DU_PRIX }, prix.cotisation);
-  for (const o of prix.objets) prendreLesObjets(get, set, porteursDeLaCotisation(get(), prix.cotisation), o.objet, o.nombre);
+  for (const o of prix.objets) get().ecrireAuJournal(prendreLesObjets(get, set, porteursDeLaCotisation(get(), prix.cotisation), o.objet, o.nombre, source));
   return prendreLeFret(get, set, prix.fret);
 }
 
@@ -321,14 +324,12 @@ export function debitsDesPorteurs(porteurs: readonly Combatant[], aDebiter: numb
 
 /** PAIEMENT EN OBJETS du groupe, miroir objet de `payFromGroup` : `nombre` unités du trapping `objet` prises dans les
  *  inventaires des héros, dans l'ORDRE du groupe, chacun jusqu'à son stock, TOUT ou RIEN : un stock court refuse, sans
- *  AUCUNE mutation. Rend la ligne que le journal en dit, le refus ou le paiement, l'objet nommé par la campagne
- *  (`objetDuNarratif`). */
-export function payerEnObjets(get: Get, set: Set, objet: string, nombre: number, portee?: PorteeDeCotisation): string {
+ *  AUCUNE mutation. Rend ce que le journal en dit : le refus, l'objet nommé par la campagne (`objetDuNarratif`), ou le
+ *  fait de possession de chaque payeur, sous `source`. */
+export function payerEnObjets(get: Get, set: Set, objet: string, nombre: number, source: SourceDuFait | undefined, portee?: PorteeDeCotisation): (string | EntreeDuJournal)[] {
   const porteurs = porteursDeLaCotisation(get(), portee);
   const refus = refusDesObjets(get(), porteurs, objet, nombre);
-  if (refus) return refus;
-  prendreLesObjets(get, set, porteurs, objet, nombre);
-  return t('eff.paiementEnObjets', { item: nomDeLObjet(get(), objet), n: nombre });
+  return refus ? [refus] : prendreLesObjets(get, set, porteurs, objet, nombre, source);
 }
 
 /** L'objet `objet` nommé par la campagne (`objetDuNarratif`). */
@@ -345,15 +346,18 @@ function refusDesObjets(s: EtatDesObjets, porteurs: readonly Combatant[], objet:
 }
 
 /** Prend `nombre` unités du trapping `objet` dans les inventaires de `porteurs`, dans leur ordre, chacun jusqu'à son stock,
- *  que `refusDesObjets` a laissé passer. */
-function prendreLesObjets(get: Get, set: Set, porteurs: readonly Combatant[], objet: string, nombre: number): void {
+ *  que `refusDesObjets` a laissé passer ; rend le fait de possession de chaque payeur, sous `source`. */
+function prendreLesObjets(get: Get, set: Set, porteurs: readonly Combatant[], objet: string, nombre: number, source: SourceDuFait | undefined): EntreeDuJournal[] {
   const prises = prisesDuTrapping(porteurs, objet, nombre);
   const cat = catalogueDu(get());
-  set((etat) => ecrireActeur(etat, Object.keys(prises), (h) => {
-    const porteur = structuredClone(h);
-    retirerLesUnites(porteur, prises[h.id]!, cat);
-    return porteur;
+  const faits: EntreeDuJournal[] = [];
+  const restes = Object.fromEntries(porteurs.filter((h) => prises[h.id]).map((h) => {
+    const porteur = structuredClone(membreParId(get(), h.id) ?? h);
+    retirerLesUnites(porteur, prises[h.id]!, faits, source, cat);
+    return [h.id, () => structuredClone(porteur.items ?? [])];
   }));
+  set((etat) => ecrireLesPorteurs(etat, restes, cat));
+  return faits;
 }
 
 /** DRAINE le groupe pour une PERTE SCRIPTÉE (op `money` à `groupe`, négative) — GLOUTON PLAFONNÉ, miroir de

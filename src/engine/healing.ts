@@ -26,7 +26,7 @@ import { t, type MsgKey } from '../i18n';
 import type { RNG } from './dice';
 import { isStructure } from './structures';
 import { possesses } from './skills';
-import { objetDuTrapping } from './items';
+import { objetDuTrapping, retirerLesUnites } from './items';
 import { nomDe } from './nom';
 import { groupMatch, groupesDe } from './groups';
 import { entreeDeFait, type Applique } from './faits';
@@ -72,11 +72,12 @@ export function porteDesBandages(c: Combatant): boolean {
   return objetDuTrapping(c, BANDAGES) !== undefined;
 }
 
-/** Retire UNE unité de Bandages à `c` (une instance, comme `utiliserLObjet`). Rend `false` s'il n'en porte aucune. */
-export function retirerUnBandage(c: Combatant): boolean {
+/** Retire UNE unité de Bandages à `c` (`retirerLesUnites`), dite dans `a` sous `source`. Rend `false` s'il n'en porte
+ *  aucune. Mute `c`. */
+export function retirerUnBandage(c: Combatant, a: Applique, source: SourceDuFait, cat: Catalogue): boolean {
   const unite = objetDuTrapping(c, BANDAGES);
   if (!unite) return false;
-  c.items = (c.items ?? []).filter((i) => i.uid !== unite.uid);
+  retirerLesUnites(c, { [unite.uid]: 1 }, a, source, cat);
   return true;
 }
 
