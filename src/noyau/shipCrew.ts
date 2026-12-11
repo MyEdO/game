@@ -63,7 +63,7 @@ import { choisirLaMunition } from '../engine/items';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau, JeuDuNoyau } from './machinerieDuNoyau';
 import type { Scene } from './monde/scene';
 import { spawnEnemy } from './monde/spawn';
-import { posteDeLaBataille } from './monde/shipPostes';
+import { dechargerApresUsage, posteDeLaBataille } from './monde/shipPostes';
 import { freeTilesNear, inscrireEnBataille } from './summonFlow';
 import { provenanceDesNavires } from './planDeNavire';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
@@ -895,10 +895,13 @@ export function creerActionsDeLEquipage(get: Get, set: SetFn) {
       if (!b || !poste) return;
       // Le poste est PARTAGÉ par référence avec `mannedPoste` du chef (serveChef) → muter la même instance
       // suffit ; le `set` re-render (pattern combat : mutation + refresh). Le CHEF qui la sert lit la pièce par son
-      // arme : la décharge lui ôte aussi son coup (`choisirLaMunition`).
+      // arme : la décharge lui ôte aussi son coup (`dechargerApresUsage`).
       const chef = poste.crewIds?.[0] ? inBattleId(b, poste.crewIds[0]) : undefined;
       const gun = chef?.mannedPoste === poste ? chef.weapons.find((w) => w.uid === poste.item.uid) : undefined;
-      choisirLaMunition((id) => entreeDe('trappings', id, catalogue), gun ? chef : undefined, gun, ammoUid ?? undefined, poste, catalogue);
+      const resolveTrapping = (id: string) => entreeDe('trappings', id, catalogue);
+      if (choisirLaMunition(resolveTrapping, gun ? chef : undefined, gun, ammoUid ?? undefined, poste, catalogue)) {
+        dechargerApresUsage(resolveTrapping, gun ? chef : undefined, gun, poste, b.combatants, catalogue);
+      }
       set({ battle: { ...b } });
     },
   } satisfies FabriqueDuNoyau;

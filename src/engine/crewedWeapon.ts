@@ -2,7 +2,7 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Weapon, QualityInstance } from './types';
-import { crewedTeamIndice, crewedTeamRedoublePenalty } from './qualities/dispatch';
+import { crewedTeamIndice, crewedTeamRedoublePenalty, reloadDRTarget } from './qualities/dispatch';
 
 /** Dégradation d'une Arme d'équipe en sous-effectif (cumulatif). */
 export interface CrewedPenalty {
@@ -36,4 +36,10 @@ export function crewedFireWeapon(weapon: Weapon, present: number, cat: Catalogue
     reload: (weapon.reload ?? 0) * pen.reloadFactor,
     ...(redoubled ? { crewedTohitPenalty: (weapon.crewedTohitPenalty ?? 0) + crewedTeamRedoublePenalty(weapon, cat)! * redoubled } : null),
   };
+}
+
+/** L'indice de recharge de `arme` servie par `present` membres d'équipage (`crewedFireWeapon`), `reloadDRTarget`.
+ *  LDB 62 l.335 ; CRB 086 l.296 ; MDG 12 l.448-460 ; AA 10 l.236-241 */
+export function indiceDeRecharge(arme: Weapon, present: number | undefined, cat: Catalogue = catalogueDuProcessus()): number {
+  return reloadDRTarget(present != null ? crewedFireWeapon(arme, present, cat) : arme, cat);
 }

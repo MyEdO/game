@@ -133,9 +133,10 @@ export const fr = {
   'focalisation.echec': '{name} échoue à focaliser {sort}.',
   'focalisation.perdue': '{name} perd les {dr} DR focalisés sur {sort}.',
   'focalisation.evacuee': '{name} évacue les {dr} DR focalisés sur {sort}.',
-  // La ligne d'un rechargement (entrée `recharge`, `redigerLEntree`, `hote/journal.ts`). LDB 62 l.335.
+  // La ligne d'un rechargement (entrée `recharge`, `redigerLEntree`, `hote/journal.ts`). LDB 62 l.335 ; CRB 086 l.296
   'recharge.complete': '{porteur} a rechargé {arme}.',
   'recharge.partielle': '{porteur} recharge {arme} ({cumul}/{indice} DR).',
+  'recharge.partielleEnActions': '{porteur} recharge {arme} ({cumul}/{indice} Actions).',
   // La ligne d'une Peur qui tient (entrée `peur`, `redigerLEntree`, `hote/journal.ts`). LDB 21 l.25.
   'peur.persiste': "{porteur} reste sous l'emprise de la Peur {source} ({cumul}/{indice} DR).",
   // La ligne d'un prix marchandé (fait `prix`, `redigerLEntree`, `hote/journal.ts`). LDB 59 l.43 ; MSRC 13 l.127 ; MDG 15 l.335.

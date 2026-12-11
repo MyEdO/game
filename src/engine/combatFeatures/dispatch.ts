@@ -7,8 +7,9 @@ import type { Combatant, RangeBandId, ReverseQuery, Weapon } from '../types';
 import { isShieldItem } from '../items';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { canStrikeFirst } from '../qualities/dispatch';
+import { canStrikeFirst, coupsRestants } from '../qualities/dispatch';
 import { weaponLoaded } from '../weaponLoad';
+import { indiceDeRecharge } from '../crewedWeapon';
 import { groupeAPoudre } from '../weaponGroup';
 import { groupeDeLArme } from '../../data/schemas/catalogue/objets';
 import type { CombatFeature, CombatFeatureCtx, CastingKind, GenreDeDeuxJets } from './types';
@@ -153,10 +154,18 @@ export function hasSurpriseSave(c: Combatant, cat: Catalogue = catalogueDuProces
   return featuresOf(c, cat).some(({ def }) => def.surpriseSave);
 }
 
-/** Rechargement rapide (toutes armes) / Artilleur (Poudre noire) : +DR au Test de rechargement. LDB 10. */
+/** LDB 10 l.998 ; LDB 10 l.62 */
 export function reloadDRBonus(c: Combatant, weapon: Weapon | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   const blackpowder = !!weapon && groupeAPoudre(groupeDeLArme(weapon, cat), cat);
   return levelSum(c, (d) => d.reloadDR === 'all' || (d.reloadDR === 'blackpowder' && blackpowder), cat);
+}
+
+/** Les Actions que `porteur` dépense pour recharger `arme` (munition fusionnée) servie par `present` membres d'équipage.
+ *  CRB 086 l.264-266, l.294-296 ; CRB 021 l.498 ; AA 10 l.236-241 (maison) */
+export function actionsDeRecharge(porteur: Combatant, arme: Weapon, present: number | undefined, cat: Catalogue = catalogueDuProcessus()): number {
+  const reduit = featuresOf(porteur, cat).some(({ def }) => def.reduitLaRecharge) ? 1 : 0;
+  const repetee = coupsRestants(porteur, arme, cat) > 0 ? 1 : 0;
+  return Math.max(0, indiceDeRecharge({ ...arme, reload: Math.max(0, (arme.reload ?? 0) - reduit) }, present, cat) - repetee);
 }
 
 /** Sprinter / Fuite ! (LDB 10) : +1 Mouvement en Course / en Fuite. */

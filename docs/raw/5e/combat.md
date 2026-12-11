@@ -21,6 +21,7 @@ Cette fiche couvre, en entier, les cinq chapitres de combat du livre de base 5e 
 - [DAMAGING WEAPONS AND ARMOUR — armes et armures endommagées](#damaging-weapons-and-armour--armes-et-armures-endommagées)
 - [Critical Hits and Fumbles — OOPS! TABLE et Misfires](#critical-hits-and-fumbles--oops-table-et-misfires)
 - [Ranged Combat — opposition au tir, Weapon Groups et Reach](#ranged-combat--opposition-au-tir-weapon-groups-et-reach)
+- [Reload — le rechargement, Repeater et Rapid Reload](#reload--le-rechargement-repeater-et-rapid-reload)
 - [Combat Modifiers — tables de modificateurs, Aimed Shots et Called Shots](#combat-modifiers--tables-de-modificateurs-aimed-shots-et-called-shots)
 - [Helpless Targets — les cibles sans défense](#helpless-targets--les-cibles-sans-défense)
 - [Outnumbering — Outnumbering et Surrounded](#outnumbering--outnumbering-et-surrounded)
@@ -744,6 +745,44 @@ La Reach (catégories : aire `equipement`, `CRB 086 l.33-47`) a deux effets en c
 - aire `competences` (fiche à extraire) — Specialisations de Melee et de Ranged
 
 **Implémente :** [État calculé](../implemente.generated.md#5ecombatmelee-weapon-reach)
+
+---
+
+## Reload — le rechargement, Repeater et Rapid Reload
+
+Une arme à Flaw *Reload* qui a servi exige, avant de resservir, **autant d'Actions que son Reload Rating** ; une arme *Repeater* qui a encore des coups non tirés en exige **une de moins** (`CRB 086 l.296`). Aucun Test n'est nommé : chaque Action de rechargement est une Action du Turn (`CRB 034 l.9`), et la règle générale de `CRB 034 l.39` (tout Test est une Action) ne fait pas du rechargement un Test.
+
+Une arme *Repeater* contient **Rating coups** et se recharge seule après chaque tir ; une fois tous ses coups tirés, elle se recharge entièrement par la règle normale (`CRB 086 l.266`).
+
+Le Talent **Rapid Reload** réduit de 1 le Rating du Flaw *Reload* de l'arme employée (`CRB 021 l.498`) ; le Talent n'est ni à niveaux ni cumulable (`CRB 021 l.5`).
+
+### Lectures maison — équipe, plancher, équipage et interruption
+
+- **Arme d'équipe** (`AA 10 l.236-241`) : le CRB ne connaît pas ce Flaw d'Aux Armes. « Temps de recharge doublé » double le nombre d'Actions ; le –1 de Rapid Reload s'applique au Rating avant le doublement. Le Soutien de `AA 10 l.247` porte sur un Test qui n'existe plus au 5e et ne s'applique pas. Valeur maison révisable (#6163).
+- **Plancher** : un Rating ramené à 0 ne demande aucune Action ; l'arme reste prête : le tir ou le changement de munition la recharge sur place (`dechargerApresUsage`). Valeur maison révisable (#6163).
+- **Équipage** : seules les Actions du porteur comptent ; la présence de l'équipage fait le temps (`AA 10 l.236-241`). Les servants sans tour propre d'une pièce de navire restent engagés sur leur coque comme au 4e (`MDG 12 l.442-458`, `MDG 14 l.39`, `MDG 14 l.53`). Valeur maison révisable (#6163).
+- **Interruption** : `CRB 086 l.296` ne remet pas le compte à zéro sur une blessure ; la remise à zéro du cœur 4e n'est pas convertie.
+
+**Sources RAW** :
+- `CRB 086 l.264-266` — **Repeater (Rating)** : Rating coups, rechargement automatique, rechargement complet par la règle normale
+- `CRB 086 l.294-296` — **Reload (Rating)** : autant d'Actions que le Rating, une de moins à coups restants
+- `CRB 021 l.496-498` — **Rapid Reload** : –1 au Rating du Flaw *Reload*
+- `CRB 034 l.9`, `CRB 034 l.39` — un Move et une Action par Turn ; tout Test est une Action
+- `AA 10 l.236-241`, `AA 10 l.247` — Arme d'équipe : temps de recharge doublé, Soutien du Test de rechargement
+
+> « Your weapon holds Rating shots, automatically reloading after each time you fire. When you use all your shots, you must fully reload the weapon using the normal rules. » — `CRB 086 l.266`
+
+> « The weapon is slow to reload. Once you have used such a weapon, you must then spend a number of Actions equal to the weapon's *Reload* Rating before you can use it again. If a *Repeater* weapon has unfired shots, it needs 1 less Action to reload. » — `CRB 086 l.296`
+
+> « You reload ranged weapons with practised ease. When using a weapon with the *Reload* Flaw, reduce the number of the *Reload*  Flaw by 1. » — `CRB 021 l.498`
+
+**Voir aussi** :
+
+- [TAKING YOUR TURN — Move, Action et Free Actions](#taking-your-turn--move-action-et-free-actions)
+- [Ranged Combat — opposition au tir, Weapon Groups et Reach](#ranged-combat--opposition-au-tir-weapon-groups-et-reach)
+- aire `equipement` (fiche à extraire) — Qualities et Flaws (`CRB 086`)
+
+**Implémente :** [État calculé](../implemente.generated.md#5ecombatlectures-maison-equipe-plancher-equipage-et-interruption)
 
 ---
 

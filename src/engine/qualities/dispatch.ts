@@ -8,7 +8,7 @@
  * `passive: OpPassive[]` (weaponRollMod/weaponDamageMod/armourPierce/critOnRoll/testMod) pour les
  * modificateurs, `capabilities` pour les drapeaux irréductibles.
  */
-import type { Weapon, QualityInstance, ArmourBypass, LigneDeDR } from '../types';
+import type { Combatant, Weapon, QualityInstance, ArmourBypass, LigneDeDR } from '../types';
 import type { QualityId } from './ids';
 import type { QualityDef } from './types';
 import type { QualityCapabilities } from '../../data/schemas/defs/qualities';
@@ -16,6 +16,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { groupeDeLArme, qualityInstance } from '../../data/schemas/catalogue/objets';
 import type { GameOp, OpPassive } from '../ops';
+import { loadRegister, weaponLoaded } from '../weaponLoad';
 
 type QualityData = EntreeDuDataset<'qualities'>;
 
@@ -220,8 +221,7 @@ export function crewedTeamRedoublePenalty(w: QualityCarrier | undefined, cat: Ca
   return resolveQualities(w, cat).find((r) => r.caps?.crewedTeam !== undefined)?.caps?.crewedTeam;
 }
 
-/** DR cible du rechargement (Recharge Indice), DOUBLÉ pour une Arme d'équipe maniée seul
- *  (sous-effectif, Aux Armes p.124). 0 si l'arme n'a pas le Défaut Recharge. */
+/** LDB 62 l.335 ; AA 10 l.236-241 */
 export function reloadDRTarget(w: (QualityCarrier & { reload?: number }) | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   return (w?.reload ?? 0) * (crewedTeamIndice(w, cat) >= 2 ? 2 : 1);
 }
@@ -267,6 +267,18 @@ export function dangerousNine(w: QualityCarrier | undefined, roll: number, succe
 export function magazineSize(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number | undefined {
   const r = resolveQualities(w, cat).find((x) => x.caps?.magazine || x.caps?.salvo !== undefined);
   return r ? r.indice ?? 1 : undefined;
+}
+
+/** Indice d'À répétition de `w`, undefined sans la qualité. CRB 086 l.296 ; LDB 62 l.229 */
+export function indiceDeRepetition(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number | undefined {
+  const r = resolveQualities(w, cat).find((x) => x.caps?.magazine);
+  return r ? r.indice ?? 1 : undefined;
+}
+
+/** Les coups restants au chargeur (`indiceDeRepetition`) de `arme` chargée de `porteur`, 0 sans la qualité ou vide.
+ *  CRB 086 l.296 ; LDB 62 l.229 */
+export function coupsRestants(porteur: Combatant, arme: Weapon, cat: Catalogue = catalogueDuProcessus()): number {
+  return indiceDeRepetition(arme, cat) != null && weaponLoaded(porteur, arme) ? loadRegister(porteur, arme).chambered ?? 0 : 0;
 }
 
 /** Indice de Protectrice de `w` (LDB 62 l.296), 0 si la qualité est absente. */

@@ -31,7 +31,7 @@ import type { Scene } from './monde/scene';
 /** Pour chaque verbe à argument omissible, l'appel qui l'omet et celui qui désigne le candidat que son CORPS prend alors
  *  (`combatSlice.ts`), lu aux fonctions mêmes que lit le corps. */
 const CAS_DU_CORPS: { readonly [V in keyof VerbesDeLaBarre]?: (a: Combatant, b: BattleState, scene: Scene | null, s: JeuDuNoyau) => { omis: unknown[]; designe: unknown }[] } = {
-  rechargerLArme: (a, b) => [{ omis: [], designe: rechargeDuTour(a, b, undefined)?.arme.uid }],
+  rechargerLArme: (a, b, _scene, s) => [{ omis: [], designe: rechargeDuTour(a, b, undefined, s.catalogue)?.arme.uid }],
   aspergerDEau: (a, b) => [{ omis: [], designe: waterSprayCandidates(a, b.combatants.filter((c) => c.kind === a.kind))[0]?.id }],
   faireUnBattement: (a, b, _scene, s) => [{ omis: [], designe: battementFoes(a, b, s.catalogue)[0]?.id }],
   tenterDeDistraire: (a, b, scene, s) => [{ omis: [], designe: distraireFoes(scene, a, b, s.catalogue)[0]?.id }],

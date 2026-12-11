@@ -1,15 +1,18 @@
 /**
  * POSTES D'ARTILLERIE d'un navire, leur placement et leur répartition (MDG 12 l.356-364, l.428-435), et la
- * translation de la formation à bord (`translaterFormation`, #6523). Le côté de montage est un `FireArc` (`fireArc.ts`).
+ * translation de la formation à bord (`translaterFormation`, #6523), et la recharge d'une arme, pièce servie comprise
+ * (`rechargeDuTour`, `armeDeLaRecharge`, `dechargerApresUsage`). Le côté de montage est un `FireArc` (`fireArc.ts`).
  */
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { inFireArc } from './fireArc';
-import { mannedPosteWeapon, loadWeapon, lacherLArme } from '../../engine/items';
+import { mannedPosteWeapon, loadWeapon, lacherLArme, selectedAmmo, unloadWeapon, weaponWithAmmo, type TrappingResolver } from '../../engine/items';
 import { hasWeaponGroupSkill } from '../../engine/combat';
 import { exposedCrew } from '../../engine/shipCritical';
 import { canTakeAction, isOutOfAction } from '../../engine/conditions';
 import { aRecharger } from '../../engine/weaponLoad';
+import { actionsDeRecharge } from '../../engine/combatFeatures/dispatch';
+import { coupsRestants, indiceDeRepetition } from '../../engine/qualities/dispatch';
 import { distanceDeContact, footprintN, footprintTiles, porteParLaScene } from './footprint';
 import { rotateDir8, DIR8_DELTA, DIR8_ORDER, DELTA_DIR8, type Dir8 } from '../../geometry/dir8';
 import { dansLaZoneJouable, isWalkable, tileAt, type Scene } from './scene';
@@ -396,21 +399,53 @@ export function crewPosteOf(id: string, combatants: Combatant[]): { hull: Combat
   return undefined;
 }
 
-/** L'arme que recharge le Tour de `active` (`weaponUid`, à défaut la première à recharger) et son PORTEUR, qui fait le
- *  Test et y dépense son Action : `active` lui-même, son Action du Tour (`acted`) ; le chef d'une pièce de `active`
- *  sans Tour propre (`order`), son engagement du Round (`crewActed`). Lu par le gate `arme-a-recharger` et
- *  `rechargerLArme`. LDB 62 l.335 ; LDB 13 l.106 (arbitrage #3595, 2026-11-07) ; MDG 14 l.37 */
+/** L'arme que recharge `porteur` : `arme` fusionnée avec la munition que la recharge charge (`selectedAmmo`), la pièce
+ *  qu'elle est (`mannedPoste`) et l'effectif de `combatants` qui la sert (`servingCrewPresent`). Lue par l'étape du Test,
+ *  le geste sans Test et `dechargerApresUsage`. LDB 62 l.335 ; AA 08 l.497 ; MDG 12 l.448-460 */
+export function armeDeLaRecharge(
+  resolveTrapping: TrappingResolver, porteur: Combatant, arme: Weapon, combatants: Combatant[] | undefined, cat: Catalogue,
+): { chargee: Weapon; piece: ShipPoste | undefined; present: number | undefined } {
+  const piece = porteur.mannedPoste?.item.uid === arme.uid ? porteur.mannedPoste : undefined;
+  const munition = selectedAmmo(resolveTrapping, porteur, arme, cat);
+  return { chargee: munition ? weaponWithAmmo(arme, munition, cat) : arme, piece, present: piece && combatants ? servingCrewPresent(porteur, combatants, cat) : undefined };
+}
+
+/** DÉCHARGE `arme` de `porteur` (ou la seule pièce `poste`) après usage, coup parti ou munition changée
+ *  (`unloadWeapon`), et la recharge sur place (`loadWeapon`) quand elle ne coûte aucune Action (`actionsDeRecharge`).
+ *  Lue par le tir, `approvisionnerLArme` et `approvisionnerLaPiece`. LDB 62 l.229, l.231, l.335 ; CRB 086 l.264-266,
+ *  l.294-296 ; CRB 021 l.498 */
+export function dechargerApresUsage(
+  resolveTrapping: TrappingResolver, porteur: Combatant | undefined, arme: Weapon | undefined, poste: ShipPoste | undefined,
+  combatants: Combatant[] | undefined, cat: Catalogue,
+): void {
+  unloadWeapon(porteur, arme, poste);
+  if (!porteur || !arme) return;
+  const { chargee, present } = armeDeLaRecharge(resolveTrapping, porteur, arme, combatants, cat);
+  if (actionsDeRecharge(porteur, chargee, present, cat) === 0) loadWeapon(resolveTrapping, porteur, arme, poste, cat);
+}
+
+/** L'arme que recharge le Tour de `active` (`weaponUid`, à défaut la première à recharger) et son PORTEUR, qui y dépense
+ *  son Action : `active` lui-même, son Action du Tour (`acted`) ; le chef d'une pièce de `active` sans Tour propre
+ *  (`order`), son engagement du Round (`crewActed`). Lu par le gate `arme-a-recharger`, `rechargerLArme` et l'IA.
+ *  LDB 62 l.335 ; CRB 086 l.296 ; LDB 13 l.106 (arbitrage #3595, 2026-11-07) ; MDG 14 l.37 */
 export function rechargeDuTour(
   active: Combatant,
   battle: { combatants: Combatant[]; order: string[]; acted?: boolean; crewActed?: Record<string, string[]> },
-  weaponUid?: string,
+  weaponUid: string | undefined,
+  cat: Catalogue,
 ): { porteur: Combatant; arme: Weapon } | undefined {
   const engages = battle.crewActed?.[active.id] ?? [];
   const chefs = (active.postes ?? []).flatMap((p) => battle.combatants.filter((c) =>
     c.id === p.crewIds?.[0] && c.mannedPoste?.item.uid === p.item.uid && !battle.order.includes(c.id) && !engages.includes(c.id)));
-  const porteurs = [...(battle.acted ? [] : [active]), ...chefs].filter((c) => !isOutOfAction(c) && canTakeAction(c));
+  const porteurs = [...(battle.acted ? [] : [active]), ...chefs].filter((c) => !isOutOfAction(c, cat) && canTakeAction(c, cat));
+  const parTest = entreeDe('regles', 'rechargement', cat)?.rechargeParTestEtendu;
   for (const porteur of porteurs) {
-    const arme = porteur.weapons.find((w) => (weaponUid == null || w.uid === weaponUid) && aRecharger(porteur, w));
+    const arme = porteur.weapons.find((w) => {
+      if (weaponUid != null && w.uid !== weaponUid) return false;
+      if (aRecharger(porteur, w)) return true;
+      const coups = coupsRestants(porteur, w, cat);
+      return !parTest && coups > 0 && coups < (indiceDeRepetition(w, cat) ?? 0);
+    });
     if (arme) return { porteur, arme };
   }
   return undefined;
