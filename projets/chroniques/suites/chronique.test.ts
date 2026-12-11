@@ -14,9 +14,9 @@ afterAll(() => o.partie.fermer());
 
 const logementPaye = (e: EntreeDuJournal) => e.sorte === 'fait' && e.fait.genre === 'logement' && !e.fait.depart;
 const logementQuitte = (e: EntreeDuJournal) => e.sorte === 'fait' && e.fait.genre === 'logement' && !!e.fait.depart;
-const vivresRecus = (e: EntreeDuJournal) => e.sorte === 'fait' && e.fait.genre === 'acquisition' && 'trapping' in e.fait.objet && e.fait.objet.trapping === 'ration';
+const vivresRecus = (e: EntreeDuJournal) => e.sorte === 'fait' && e.fait.genre === 'possession' && e.fait.valeur > 0 && 'trapping' in e.fait.objet && e.fait.objet.trapping === 'ration';
 const achatPaye = (e: EntreeDuJournal) => e.sorte === 'fait' && e.source?.libelle === t('mf.achat') && e.fait.genre === 'argent' && e.fait.valeur < 0;
-const achatRecu = (e: EntreeDuJournal) => e.sorte === 'fait' && e.source?.libelle === t('mf.achat') && e.fait.genre === 'acquisition';
+const achatRecu = (e: EntreeDuJournal) => e.sorte === 'fait' && e.source?.libelle === t('mf.achat') && e.fait.genre === 'possession' && e.fait.valeur > 0;
 const privation = (e: EntreeDuJournal) => e.sorte === 'fait' && e.fait.genre === 'privation';
 const departEmbarque = (e: EntreeDuJournal) => e.sorte === 'tour' && e.fait.genre === 'depart' && e.fait.mode.id !== 'pied' && e.fait.mode.id !== 'monture';
 

@@ -205,11 +205,6 @@ const V8C1: Site[] = [
     apres: t('if.eventLine', { name: HEROS3, label: 'Un vieil ami' }),
   },
   {
-    site: 'interludeFlow.ts — ouvrage achevé (fragments Atouts/Défauts optionnels)',
-    avant: `${HEROS3} achève son ouvrage : ${OBJET}${' (Fiable)'}${''} !`,
-    apres: t('if.craftDone', { name: HEROS3, label: OBJET, atouts: ' (Fiable)', defauts: '' }),
-  },
-  {
     site: 'interludeFlow.ts — dépôt investi (la même variable rendue trois fois)',
     avant: `${HEROS3} investit ${ARGENT} (Indice d'intérêts ${4} — ${4} % de gains, faillite sur ≤ ${4}).`,
     apres: t('if.bankInvest', { name: HEROS3, money: ARGENT, rate: 4 }),
@@ -233,11 +228,6 @@ const V8C1: Site[] = [
     site: 'massBattleFlow.ts — Test spectaculaire de Puissance du Round',
     avant: `Round ${2}/${4} — Test spectaculaire de Puissance : les Personnages réduisent l'ennemi de ${7}, l'ennemi réduit les Personnages de ${5}.`,
     apres: t('mbf.clash', { n: 2, total: 4, enemyLoss: 7, allyLoss: 5 }),
-  },
-  {
-    site: 'merchantFlow.ts — troc conclu (ratio recomposé au call-site)',
-    avant: `Troc : ${2} × ${'Corde'} contre ${1} × ${'Torche'} (${'commun'} ${2}:${1} ${'rare'}).`,
-    apres: t('mf.trocConclu', { giveCount: 2, giveLabel: 'Corde', getCount: 1, getLabel: 'Torche', giveAv: 'commun', ratio: `${2}:${1}`, getAv: 'rare' }),
   },
   {
     site: 'merchantFlow.ts — fourchette d’estimation (le séparateur est de la typographie, pas du code)',
@@ -698,12 +688,12 @@ describe('#1318 V8b/V8b₂/V8c₀/V8c₁/V8c₂ — la migration au catalogue es
     expect(SEQUENCE.length, 'les 8 positions de séquence migrées (V8b)').toBe(8);
     expect(MARQUAGE.length, 'les sites rougis par le MARQUAGE du contrat (V8b₂), panneau compris').toBe(9);
     expect(COMBAT.length, 'les littéraux de combatFlow rendus au catalogue (V8c₀)').toBe(5);
-    expect(V8C1.length, 'échantillons des trois flux passés MIGRÉS par V8c₁ (interlude / bataille de masse / marchand)').toBe(14);
+    expect(V8C1.length, 'échantillons des trois flux passés MIGRÉS par V8c₁ (interlude / bataille de masse / marchand)').toBe(12);
     expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(21);
     expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(16);
     expect(V8C4.length, 'échantillons des DOUZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(15);
     expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(18);
-    expect(TOUS.length).toBe(106);
+    expect(TOUS.length).toBe(104);
   });
 
   it('MUTATION : l’oracle est SENSIBLE — un tiret cadratin changé en tiret court diverge', () => {

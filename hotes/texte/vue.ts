@@ -202,10 +202,10 @@ function lignesDeFenetre(f: FenetreTexte): string[] {
 }
 
 
-/** L'objet qu'une conséquence nomme : l'arme ou l'armure, avec son issue ; l'objet reçu. */
+/** L'objet qu'une conséquence nomme : l'arme ou l'armure, avec son issue ; le bien entré ou sorti. */
 function texteDeLObjet(d: Extract<NonNullable<ConsequenceEnVue['detail']>, { objet: unknown }>): string {
   if ('issue' in d) return `${'armure' in d.objet ? `armure ${d.objet.armure}` : d.objet.nom} ${d.issue}`;
-  return 'trapping' in d.objet ? d.objet.trapping : d.objet.custom;
+  return 'trapping' in d.objet ? d.objet.trapping : 'custom' in d.objet ? d.objet.custom : d.objet.possession.id;
 }
 
 /** Une conséquence : qui la subit, son genre (et l'État, l'objet, le champ de réserve, la raison ou la cause qu'elle nomme), sa valeur signée ou l'id qu'elle

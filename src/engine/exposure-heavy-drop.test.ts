@@ -2,6 +2,9 @@ import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { heaviestPossession, dropHeaviestPossession } from './exposure';
 import type { Combatant, ItemInstance } from './types';
+import { faitsDe, type Applique } from './faits';
+import { fixtureText } from '../i18n/fixtureText';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 
 /**
@@ -39,19 +42,24 @@ describe('heaviestPossession — Possession lourde (LDB 18 l.332)', () => {
 });
 
 describe('dropHeaviestPossession — se débarrasser (LDB 18 l.332)', () => {
-  it('rien à jeter → undefined, inventaire inchangé', () => {
+  const source = { libelle: fixtureText('Possession lourde') };
+
+  it('rien à jeter : aucun fait, inventaire inchangé', () => {
     const c = dummy();
-    expect(dropHeaviestPossession(c)).toBeUndefined();
-    expect(c.items).toHaveLength(0);
+    const a: Applique = [];
+    dropHeaviestPossession(c, a, source, catalogueDuProcessus());
+    expect([a, c.items]).toEqual([[], []]);
   });
 
-  it('retire l’objet le plus lourd de l’inventaire et renvoie son nom', () => {
+  it('retire l’objet le plus lourd de l’inventaire et le dit par EXACTEMENT un fait de possession négatif, sous sa source', () => {
     const c = dummy([
       { uid: 'a', label: 'Gourde', kind: 'misc', qualities: [], equipped: false, enc: 1 },
       { uid: 'b', label: 'Armure lourde', kind: 'armor', qualities: [], equipped: true, enc: 4 },
     ]);
-    const name = dropHeaviestPossession(c);
-    expect(name).toBe('Armure lourde');
+    const a: Applique = [];
+    dropHeaviestPossession(c, a, source, catalogueDuProcessus());
+    expect(faitsDe(a)).toEqual([expect.objectContaining({ genre: 'possession', cible: c.id, objet: { custom: 'Armure lourde' }, valeur: -1 })]);
+    expect(a[0]).toMatchObject({ source });
     expect(c.items?.map((it) => it.uid)).toEqual(['a']); // seule la légère reste
   });
 });

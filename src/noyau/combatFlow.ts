@@ -468,6 +468,7 @@ import {
   isOffHandEligible,
   bouclierTenu,
   REACH_IDS,
+  retirerLesUnites,
 } from '../engine/items';
 import { crochetDuSol, lacherAuSol, lacherLeBouclierDuBinome } from './objetsAuSol';
 import { bouclierDeLaDefense, casesDeLaPoussee, payerLaReaction, reactionsDuBouclier, reactionSurDefenseGagnee } from './combat/porteBouclier';
@@ -4135,7 +4136,7 @@ export function applyFocusInterruption(get: Get, set: SetFn, focuser: Combatant)
   const sort = resolveSpell(focusedSpellId, get().catalogue);
   const lines: EntreeDuJournal[] = [{ sorte: 'focalisation', lanceur: nomDe(focuser), sort: { id: focusedSpellId }, issue: { id: 'perdue', dr: focuser.focus.dr } }];
   focuser.focus = undefined;
-  const compUsed = useSpellComponent(focuser, focusedSpellId, lines); // un composant couvre aussi la Focalisation (incantation en cours)
+  const compUsed = useSpellComponent(focuser, focusedSpellId, lines, get().catalogue); // un composant couvre aussi la Focalisation (incantation en cours)
   lines.push(...applyMiscast(get, set, focuser, 'mineure', { componentDowngrade: compUsed, domainId: sort?.domainId?.id }));
   enfilerAuJournal(get, set, lines, focuser.id);
 }
@@ -5803,15 +5804,14 @@ export function resumeManeuverDefense(get: Get, set: SetFn, resume: { attackerId
 
 /**
  * Composant d'incantation, appelé UNE fois au point d'incantation d'un Sort : le composant que porte le lanceur
- * pour CE Sort (`composantLie`) est consumé, une ligne est journalisée, et `true` est renvoyé → toute Imparfaite
- * de ce lancement sera dégradée (`componentDowngrade` à `applyMiscast`). Sans composant lié, `false`, rien ne
- * bouge. LDB 46 l.107-113
+ * pour CE Sort (`composantLie`) est consumé (`retirerLesUnites`, son fait dit dans `lines` sous le Sort), et `true`
+ * est renvoyé → toute Imparfaite de ce lancement sera dégradée (`componentDowngrade` à `applyMiscast`). Sans composant
+ * lié, `false`, rien ne bouge. LDB 46 l.107-113
  */
-export function useSpellComponent(caster: Combatant, spellId: string, lines: EntreeDuJournal[]): boolean {
+export function useSpellComponent(caster: Combatant, spellId: string, lines: EntreeDuJournal[], cat: Catalogue): boolean {
   const composant = composantLie(caster, spellId);
   if (!composant) return false;
-  caster.items = caster.items!.filter((it) => it !== composant);
-  lines.push(ligneDeTexte(tr('cf.composanteConsommee', { name: nomDe(caster) })));
+  retirerLesUnites(caster, { [composant.uid]: 1 }, lines, { entite: { kind: 'sort', id: spellId } }, cat);
   return true;
 }
 
@@ -7469,7 +7469,7 @@ export function applyCast(
   const logLines: EntreeDuJournal[] = res.issue || res.dispelled ? [] : [entreeDIncantation(caster, spell, res, puissanceTotale)];
   if (res.cast && !ancre) logLines.push(ligneDeTexte(tr('cf.zoneSansCible', { spell: spell.label }))); // LDB 47 l.28
   // LDB 46 l.111 ; LDB 46 l.113
-  const componentUsed = isSort && useSpellComponent(caster, spell.id, logLines);
+  const componentUsed = isSort && useSpellComponent(caster, spell.id, logLines, get().catalogue);
   if (isSort) faimALIncantation(get, caster, spell, componentUsed, logLines);
   // Malepierre PORTÉE (`VDM 02 l.163-165`) : le doublement du DR (déjà figé sur `res.malepierreConsumed`,
   // `engine/magic.ts`) décrémente ICI la réserve — seul point d'ÉCRITURE (`consumeMalepierre`).

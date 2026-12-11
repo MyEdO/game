@@ -9,7 +9,7 @@ import { idsDeTest } from './idsDeTest.testkit';
 import type { Combatant, Weapon } from './types';
 import { applyOps, type OpsCtx, type GameOp } from './ops';
 import { addCondition, syncDerivedConditions, COND, poserEtatAAuteur } from './conditions';
-import { type Applique, type FaitApplique, faitsDe } from './faits';
+import { type Applique, type FaitApplique, estUnGain, faitsDe } from './faits';
 import { poserLeNommeur } from './nom';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
@@ -120,9 +120,9 @@ const CORPUS: Cas[] = [
     return appliquer([{ op: 'money', montant: { brass: -30 } }], c, { label: 'Péage' });
   }, faits: [{ genre: 'argent', ...sur, valeur: -30 }], source: { libelle: 'Péage' } },
   { nom: 'objets reçus en nombre tiré', jouer: () => appliquer([{ op: 'giveTrapping', objet: { id: 'ration' }, count: { dice: { n: 1, sides: 10 } } }], heros(), { rng: deFixe(7) }),
-    faits: [{ genre: 'acquisition', ...sur, objet: { trapping: 'ration', nom: 'Vivres, 1 jour' }, valeur: 7 }] },
+    faits: [{ genre: 'possession', ...sur, objet: { trapping: 'ration', nom: fixtureText('Vivres, 1 jour') }, valeur: 7 }] },
   { nom: 'profil personnalisé reçu', jouer: () => appliquer([{ op: 'giveTrapping', custom: 'Babiole' }]),
-    faits: [{ genre: 'acquisition', ...sur, objet: { custom: 'Babiole' }, valeur: 1 }] },
+    faits: [{ genre: 'possession', ...sur, objet: { custom: fixtureText('Babiole') }, valeur: 1 }] },
 ];
 
 describe('applyOps rend ses faits en entrées', () => {
@@ -130,19 +130,38 @@ describe('applyOps rend ses faits en entrées', () => {
     expect(faitsDe(cas.jouer())).toEqual(cas.faits);
   });
 
-  it('l’objet perdu se dit par EXACTEMENT un fait d’objet `perdue`, sans ligne', () => {
+  const catalogueDeLaBabiole = () => {
     const source = { book: 'livre-de-base', page: 1 } as const;
-    const catalogue = catalogueDeTest({ 'trappings.json': [{
+    return catalogueDeTest({ 'trappings.json': [{
       id: 'babiole-de-fixture', type: 'trappings', label: 'Babiole de la fixture', categorie: 'trapping', subType: null,
       availability: 'commune', qualities: [], price: { gold: 0, silver: 1, brass: 0 }, source,
     }, {
       id: 'mains-nues', type: 'trappings', label: 'Mains nues', categorie: 'melee', subType: null,
       availability: null, qualities: [], price: null, source, unarmed: true, damage: { plusBF: true, flat: 0 },
     }] });
+  };
+
+  it('la pile perdue se dit par EXACTEMENT un fait de possession, au nombre de ses unités, sous sa source (CRB 047 l.69)', () => {
+    const catalogue = catalogueDeLaBabiole();
+    const c = heros();
+    appliquer([{ op: 'giveTrapping', objet: { id: 'babiole-de-fixture' } }], c, { catalogue });
+    c.items = c.items!.map((i) => ({ ...i, qty: 12 }));
+    const a = appliquer([{ op: 'objetPerdu', tirage: 'plusPrecieux' }], c, { catalogue, label: 'Impayés' });
+    expect(a).toEqual([expect.objectContaining({ sorte: 'fait', source: { libelle: 'Impayés' } })]);
+    expect(faitsDe(a)).toEqual([{ genre: 'possession', ...sur, objet: { trapping: 'babiole-de-fixture', nom: 'Babiole de la fixture' }, valeur: -12 }]);
+  });
+
+  it('un bien sorti n’est pas un gain, un bien entré en est un', () => {
+    const bien = { genre: 'possession', ...sur, objet: { custom: fixtureText('Babiole') } } as const;
+    expect([estUnGain({ ...bien, valeur: -1 }), estUnGain({ ...bien, valeur: 2 })]).toEqual([false, true]);
+  });
+
+  it('l’objet perdu se dit par EXACTEMENT un fait de possession négatif, sans ligne', () => {
+    const catalogue = catalogueDeLaBabiole();
     const c = heros();
     appliquer([{ op: 'giveTrapping', objet: { id: 'babiole-de-fixture' } }], c, { catalogue });
     const a = appliquer([{ op: 'objetPerdu', tirage: 'auHasard' }], c, { catalogue });
-    expect(faitsDe(a)).toEqual([{ genre: 'objet', ...sur, objet: { id: 'babiole-de-fixture', nom: 'Babiole de la fixture' }, valeur: -1, issue: 'perdue' }]);
+    expect(faitsDe(a)).toEqual([{ genre: 'possession', ...sur, objet: { trapping: 'babiole-de-fixture', nom: 'Babiole de la fixture' }, valeur: -1 }]);
     expect(a.filter((e) => e.sorte === 'ligne')).toEqual([]);
     expect(c.items).toEqual([]);
   });

@@ -111,7 +111,10 @@ describe('Activités d’interlude (LDB 23)', () => {
     banc.getState().jetLancer('activite');
     const pa = banc.getState().pendingActivity!;
     banc.setState({ pendingActivity: { ...pa, roll: 1, success: verdictFixe(true), sl: drFixe(Math.max(1, pa.drTarget ?? 1)) , drBefore: pa.drTarget } });
+    const debut = banc.getState().journal.length;
     banc.getState().jetValider('activite');
+    expect(banc.getState().journal.slice(debut).flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'possession' ? [[e.fait.cible, e.fait.valeur, e.fait.objet, e.source]] : [])),
+      'l’ouvrage achevé dit +1 de l’objet créé, sous l’Artisanat').toEqual([[h.id, 1, { trapping: 'dague', nom: findTrappingById('dague')!.label }, { entite: { kind: 'activite', id: 'craft' } }]]);
     const after = st();
     expect(hero().craft).toBeUndefined();
     expect(after.left).toBe(2);

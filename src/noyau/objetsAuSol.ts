@@ -5,7 +5,7 @@
  * et retire le décor par le funnel des retraits (`removeEntity`), qui retire l'entrée. Le décor survit au départ de la
  * scène comme toute entité changée en jeu (`SceneMutation.entitesChangees`) ; il s'offre à ramasser par `actionsDe`.
  */
-import { ligneDeTexte } from '../engine/journal';
+import type { EntreeDuJournal } from '../engine/journal';
 import type { Combatant, ItemInstance } from '../engine/types';
 import type { OpsCtx } from '../engine/ops';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -21,7 +21,7 @@ import type { SceneEntity } from './monde/scene';
 import type { Pt } from './monde/path';
 import { refusDInventaire } from './verrousDeFiche';
 import { refuserGeste } from './refusVisible';
-import { avecLeLot, ecrireLesPorteurs, lotDeLObjet, porteurDeLObjet, porteurLocalise, resolveCarrier, sansLeLot, type Carrier } from './monde/carrier';
+import { lotDeLObjet, patchDuTransfert, porteurDeLObjet, porteurLocalise, resolveCarrier, type Carrier } from './monde/carrier';
 import { possessionLabel } from '../engine/possession';
 import { aPorteeDe } from './monde/exploreNav';
 import { meneurDuMonde } from './monde/combatants';
@@ -83,7 +83,7 @@ export function deposerAuSol(get: Get, set: Set, lot: ItemInstance[], pos: Pt): 
 /** L'objet déséquipé et sorti de son contenant. */
 const libre = (objet: ItemInstance): ItemInstance => ({ ...objet, equipped: false, inside: undefined });
 
-/** Pose au sol l'objet `uid` et le contenu de son contenant (`lotDeLObjet`) : ils quittent leur porteur (`sansLeLot`,
+/** Pose au sol l'objet `uid` et le contenu de son contenant (`lotDeLObjet`) : ils quittent leur porteur (`patchDuTransfert`,
  *  armes re-dérivées), l'objet déséquipé et libre, et se déposent (`deposerAuSol`). Hors combat, à la case du groupe ; en
  *  combat, à celle de l'actif qui le porte, Action gratuite (`depot` de `actions.json`). */
 export function poserLObjet(get: Get, set: Set, uid: string): void {
@@ -96,9 +96,10 @@ export function poserLObjet(get: Get, set: Set, uid: string): void {
   const porteurId = porteur.kind === 'heros' ? porteur.hero.id : porteur.possession.uid;
   const [objet, ...contenu] = lotDeLObjet(objetsDe(porteur), uid);
   const lot: ItemInstance[] = [libre(objet), ...contenu.map((i) => ({ ...i, equipped: false }))];
-  set((e) => ecrireLesPorteurs(e, { [porteurId]: (items) => sansLeLot(items, lot) }));
+  const { patch, faits } = patchDuTransfert(s, [{ de: porteurId, lot }], s.catalogue, { entite: entiteDAction('depot')! });
+  set(patch);
   deposerAuSol(get, set, lot, actif?.pos ?? s.partyPos);
-  journaliser(get, set, [ligneDeTexte(t('pf.poser', { from: nomDuPorteur(porteur, s.catalogue), item: itemLabel(objet, s.catalogue) }))], 'objet', { actorId: porteurId, entite: actif ? entiteDAction('depot') : undefined });
+  journaliser(get, set, faits, 'objet', { actorId: porteurId, entite: actif ? entiteDAction('depot') : undefined });
 }
 
 /** Dépose seul à la case `pos`, libre, l'objet `objet` qui a déjà quitté son porteur (`laisserTomber`). */
@@ -123,14 +124,14 @@ export function lacherLeBouclierDuBinome(get: Get, set: Set, c: Combatant): void
   get().battle!.log.push(ev('fuite', entreeDeFait(c, fait), c.id));
 }
 
-/** Remet le lot du décor `entityId` au combattant `receveurId` (`avecLeLot` : une Bourse rejoint la sienne) et retire le
- *  décor (`removeEntity`, qui retire son entrée d'`objetsAuSol`). Rend le nom de l'objet. */
-export function ramasserDuSol(get: Get, set: Set, entityId: string, receveurId: string): string {
+/** Remet le lot du décor `entityId` au combattant `receveurId` (`patchDuTransfert` : une Bourse rejoint la sienne) et
+ *  retire le décor (`removeEntity`, qui retire son entrée d'`objetsAuSol`). Rend les faits du ramassage. */
+export function ramasserDuSol(get: Get, set: Set, entityId: string, receveurId: string): EntreeDuJournal[] {
   const { catalogue, objetsAuSol } = get();
-  const lot = objetsAuSol[entityId];
-  set((e) => ecrireLesPorteurs(e, { [receveurId]: (items) => avecLeLot(items, lot, true) }));
+  const { patch, faits } = patchDuTransfert(get(), [{ vers: receveurId, lot: objetsAuSol[entityId] }], catalogue, { entite: entiteDAction('ramassage')! });
+  set(patch);
   removeEntity(get, set, entityId);
-  return itemLabel(lot[0], catalogue);
+  return faits;
 }
 
 /** Pourquoi `receveurId` (le meneur sans lui) ne ramasse pas hors combat l'objet `key` du décor `entityId`, `null` s'il le
@@ -149,6 +150,5 @@ export function ramasserHorsCombat(get: Get, set: Set, entityId: string, key: st
   const receveurId = heroId ?? meneurDuMonde(get())?.id;
   const refus = refusDeRamasserHorsCombat(get(), entityId, key, receveurId);
   if (refus) return void refuserGeste(get, set, refus);
-  const label = ramasserDuSol(get, set, entityId, receveurId!);
-  get().ecrireAuJournal(ligneDeTexte(t('cs.pickup', { name: nomDe(get().party.find((h) => h.id === receveurId)!), label })));
+  get().ecrireAuJournal(ramasserDuSol(get, set, entityId, receveurId!));
 }

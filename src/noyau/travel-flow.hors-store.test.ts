@@ -312,7 +312,7 @@ describe('GOLDEN — issues figées à graine égale', () => {
     // Le jet est DÉJÀ affiché par la rangée de l'étape (CascadeModal) — succès sans effet PROPRE (le
     // gain de ration vient de l'agrégation de fin d'Étape) → aucune ligne de verdict (#295 Lot 5).
     expect(j).not.toContain('réussi (DR');
-    expect(faitsDe(st.journal).flatMap((f) => (f.genre === 'acquisition' ? [[f.cible, f.objet, f.valeur]] : [])), 'un fait par receveur, ses 8 rations')
+    expect(faitsDe(st.journal).flatMap((f) => (f.genre === 'possession' ? [[f.cible, f.objet, f.valeur]] : [])), 'un fait par receveur, ses 8 rations')
       .toEqual([[h.id, { trapping: 'ration', nom: expect.any(String) }, 8]]);
   });
 

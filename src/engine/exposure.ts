@@ -1,7 +1,7 @@
 /**
  * Exposition. LDB 18 l.326-334 ; LDB 65 l.44 ; MDG 14 l.277-279 ; MDG 13 l.203-225
  */
-import { ligneDeTexte, type EntreeDuJournal } from './journal';
+import { ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from './journal';
 import { CHAR_LABELS, type Combatant, type CharKey, type ItemInstance } from './types';
 import type { RNG } from './dice';
 import { addCondition, hasCondition, loseWounds, poserInconscient } from './conditions';
@@ -9,6 +9,7 @@ import { bonusDe } from './characteristics';
 import type { Applique } from './faits';
 import { applyActiveEffect } from './ops';
 import { hasCapability, itemCapability } from './capabilities';
+import { retirerLesUnites, unitesDeLObjet } from './items';
 import { t } from '../i18n';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -106,12 +107,11 @@ export function heaviestPossession(c: Combatant): ItemInstance | undefined {
   );
 }
 
-/** Retire de l'inventaire de `c` sa Possession la plus lourde ; son nom, `undefined` si rien à jeter. Mute `c`. LDB 18 l.332 */
-export function dropHeaviestPossession(c: Combatant): string | undefined {
+/** Retire de l'inventaire de `c` sa Possession la plus lourde (`retirerLesUnites`), dite dans `a` sous `source` ; rien sans
+ *  objet à jeter. Mute `c`. LDB 18 l.332 */
+export function dropHeaviestPossession(c: Combatant, a: Applique, source: SourceDuFait, cat: Catalogue): void {
   const it = heaviestPossession(c);
-  if (!it) return undefined;
-  c.items = (c.items ?? []).filter((x) => x.uid !== it.uid);
-  return it.label;
+  if (it) retirerLesUnites(c, { [it.uid]: unitesDeLObjet(it) }, a, source, cat);
 }
 
 /**

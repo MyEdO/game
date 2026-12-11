@@ -9,8 +9,8 @@ import type { ActivityDef } from '../engine/activities';
 import type { InterludeHeroState, LotDeCloture } from './interludeFlow';
 import { activitesNettes, coutDeLActivite, offreDe } from './verdictsDInterlude';
 import { nomDe, nomOuAbsence } from '../engine/nom';
-import { nomDeSource } from '../engine/faits';
-import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
+import { nomDeSource, sourceDuLot } from '../engine/faits';
+import { entreeDeDonnee, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
 import { rangeesNommees } from '../data/effectTables';
 import { objetLePlusPrecieux, retirerLesUnites, unitesDeLObjet } from '../engine/items';
 import { actorStatus } from '../engine/social';
@@ -20,7 +20,8 @@ import { conditionCtxDe, creditBourse } from './bourseFlow';
 import { acquitterLaFaveur, courtiserUnMecene, refusDeCourtiserUnMecene } from './favorFlow';
 import { faveursDuesDe } from '../engine/favor';
 import { pushReveal } from './combatEffects';
-import { ecrireActeur } from './monde/combatants';
+import { ecrireLesPorteurs } from './monde/carrier';
+import { membreParId } from './compagnies';
 import { dansLaRegion, lieuDuGroupe, ouSeTient, regionDe, type Region } from './worldMap';
 import {
   avecLEntreprise, ecrireLesEntreprises, entrepriseAvecEffet, entrepriseDe, entrepriseDuHeros, entrepriseRemboursee, sorteDeLEntreprise, sourceLaPlusPrise,
@@ -91,14 +92,14 @@ export const refusDeLOpDIntermede = (s: Jeu, o: OpDIntermede): string | null =>
  *  est acquittée ; la dette de l'Entreprise du héros est remboursée. Rend les lignes du journal. Hors intermède, l'op n'a
  *  pas d'objet : elle crie. LDB 22 l.5, l.12, l.107, l.111 ; CRB 047 l.85 ; Lustria 86 l.38 ; Lustria 87 l.31, l.83 ;
  *  Lustria 88 l.76-78 ; ADE3 07 l.15 */
-export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds: readonly string[], source?: string): (string | EntreeDuJournal)[] {
+export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds: readonly string[], source?: string, label?: string): (string | EntreeDuJournal)[] {
   const itl = get().interlude;
   if (!itl) throw new Error(t('if.opHorsIntermede'));
   if (o.op === 'modificateurDuMarche') {
     const rangee = garanti(source, o.op, 'rangée du marché');
     return poserLeModificateurDuMarche(get, set, o, rangee);
   }
-  if (o.op === 'planquePillee') return pillerLesPlanques(get, set, heroIds, o.objetSousLeButin);
+  if (o.op === 'planquePillee') return pillerLesPlanques(get, set, heroIds, o.objetSousLeButin, sourceDuLot({ label }));
   if (o.op === 'argentParEchelon') return heroIds.flatMap((id) => verserSelonLEchelon(get, set, id, o));
   if (o.op === 'activitesDuGroupe') return depenserParLeGroupe(get, set, o.n, heroIds);
   if (o.op === 'faveurAcquise' && o.mecene) {
@@ -208,25 +209,24 @@ export function facteurDuPrixDesAliments(s: Jeu, position?: PositionDuMarche): n
 }
 
 /** Vide les planques des héros `heroIds` ; sous `objetSousLeButin` sous de cuivre de butin (planque absente comprise),
- *  leur objet le plus précieux est pris aussi. LDB 22 l.107 */
-function pillerLesPlanques(get: Get, set: Set, heroIds: readonly string[], objetSousLeButin: number | undefined): string[] {
+ *  leur objet le plus précieux est pris aussi, sous `source`. LDB 22 l.107 */
+function pillerLesPlanques(get: Get, set: Set, heroIds: readonly string[], objetSousLeButin: number | undefined, source: SourceDuFait | undefined): (string | EntreeDuJournal)[] {
   const bank = get().bank ?? [];
   const catalogue = get().catalogue;
   const nom = (id: string) => nomOuAbsence(get().party.find((h) => h.id === id), 'heros', id);
-  const lignes: string[] = [];
+  const lignes: (string | EntreeDuJournal)[] = [];
   for (const id of heroIds) {
     const planques = bank.filter((b) => b.heroId === id && b.kind === 'planque');
     if (planques.length) lignes.push(t('if.stashRaided', { name: nom(id) }));
     const butin = planques.reduce((n, b) => n + b.brass, 0);
-    const h = get().party.find((x) => x.id === id);
+    const h = membreParId(get(), id);
     const objet = objetSousLeButin !== undefined && butin < objetSousLeButin && h ? objetLePlusPrecieux(h, catalogue) : undefined;
     if (h && objet) {
-      set(ecrireActeur(get(), id, (c) => {
-        const vole = structuredClone(c);
-        retirerLesUnites(vole, { [objet.uid]: unitesDeLObjet(objet) }, catalogue);
-        return vole;
-      }));
-      lignes.push(t('if.objetVole', { name: nom(id), objet: objet.label }));
+      const vole = structuredClone(h);
+      const faits: EntreeDuJournal[] = [];
+      retirerLesUnites(vole, { [objet.uid]: unitesDeLObjet(objet) }, faits, source, catalogue);
+      set(ecrireLesPorteurs(get(), { [id]: () => structuredClone(vole.items ?? []) }, catalogue));
+      lignes.push(...faits);
     }
   }
   set({ bank: (get().bank ?? []).filter((b) => !(b.kind === 'planque' && heroIds.includes(b.heroId))) });
