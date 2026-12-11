@@ -1,7 +1,6 @@
-import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import type { CritEscalation } from '../data/schemas/catalogue/criticals';
+import type { CritDoc, CritEntry, CritEscalation } from '../data/schemas/catalogue/criticals';
 import { receiveMedicalAid, tickTraumaEscalation, tickTraumaRecovery, stampCriticalEscalation,
   recoverableTraumas, hasRecoverableTrauma, hasLimbAwaitingAid, recoverDisabledLimb, cannotWieldTwoHanded,
   traumaMovementHalved, reinjuryBleed, removeSurgicalTrauma, plaieDAmputation } from './trauma';
@@ -11,34 +10,87 @@ import { faitsDe } from './faits';
 import { applyOps } from './ops';
 import type { Combatant, Trauma, HitLocation } from './types';
 import type { RNG } from './dice';
-import { critiqueDoc } from '../data/schemas/catalogue/criticals';
 import { desDuTest, desEnSuite } from './dice.testkit';
-import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { texteDe } from './journal.testkit';
-import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { catalogueDuBanc } from '../noyau/banc.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
-const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
+const source = { book: 'livre-des-temoins' };
+const espaceDuTemoin = catalogueDeTest({
+  'stakes.json': [{
+    id: 'critique-ligne-test', type: 'stakes', cascade: 'combat', label: 'Conséquence immédiate du témoin',
+    template: 'Résoudre le Critique déclaré par la rangée.', form: 'descripteur', entryFromSource: true, source,
+  }],
+  'traumas.json': [
+    { id: 'membre-du-test', type: 'traumas', label: 'Membre limité', desc: 'Membre du témoin.', source,
+      amputation: true, ops: [{ op: 'maxWeaponHands', hands: 1 }] },
+    { id: 'effet-retarde-du-test', type: 'traumas', label: 'Séquelle retardée', desc: 'Atteinte du témoin après le délai.', source,
+      amputation: true, ops: [{ op: 'moveScale', num: 1, den: 2 }] },
+  ],
+  'etats.json': [
+    { id: 'sonne', type: 'etats', label: 'État verrouillable du témoin', marqueCouleur: '#304050', source },
+    { id: 'munition-logee', type: 'etats', label: 'Obstacle au soin du témoin', marqueCouleur: '#504030', perStack: true, source },
+    { id: 'hemorragique', type: 'etats', label: 'Saignement du témoin', marqueCouleur: '#603040', perStack: true, source },
+  ],
+});
+const membre = idDeFixtureSousCatalogue('trauma', 'membre-du-test', undefined, espaceDuTemoin);
+const retardee = idDeFixtureSousCatalogue('trauma', 'effet-retarde-du-test', undefined, espaceDuTemoin);
+const perte = idDeFixtureSousCatalogue('trauma', 'perte-du-test', undefined, espaceDuTemoin);
+const FINGER_PER_ROUND = { versTraumaId: perte } satisfies NonNullable<CritEscalation['perRound']>;
+const FOOT_AFTER_DELAY = { jours: { dice: { n: 1, sides: 8 } }, versTraumaId: retardee } satisfies NonNullable<CritEscalation['apresDelai']>;
+const BRAS = { label: 'Bras limité du témoin', drCible: 4, disable: [{ op: 'maxWeaponHands', hands: 1 }], recoveryPenalty: [] } satisfies NonNullable<CritEscalation['medicalAidGate']>;
+const JAMBE = { label: 'Jambe limitée du témoin', drCible: 7, disable: [{ op: 'moveScale', num: 1, den: 2 }], recoveryPenalty: [] } satisfies NonNullable<CritEscalation['medicalAidGate']>;
+const reouverture = (amount: number) => ({ bleedOnReinjury: { amount, label: 'Plaie ouverte du témoin' } });
+const testDePlaie = {
+  flow: {
+    kind: 'test', test: { difficulty: 'difficile' },
+    reussite: { kind: 'sequence', etapes: [] },
+    echec: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'amputer', sequels: [retardee] }] } },
+  },
+} satisfies NonNullable<CritEntry['amputation']>;
 
+function rangee(id: string, min: number, max: number | null, escalation?: CritEscalation): CritEntry {
+  return { id, label: id, min, max, desc: 'Rangée du test.', source, ...(escalation ? { escalation } : {}) };
+}
 
-const C = (over: Partial<Combatant>): Combatant =>
-  (blessuresSurLeProfil({
-    id: 'c', label: 'C', kind: 'heros', conditions: [], skills: [],
-    characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-    wounds: blessuresDeBase(10), advantage: elanFixe(0),
-    armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
-    ...over,
-  }) as Combatant);
+function table(jeu: CritDoc['jeu'], localisation: CritDoc['localisation'], entries: CritEntry[]): CritDoc {
+  return { id: `criticals-${jeu}-${localisation}`, type: 'criticals', jeu, localisation, label: 'Table du témoin', source,
+    die: { n: 1, sides: 8 }, entries };
+}
 
-/** Plaie chirurgicale telle que la pose resolveCritique (`plaieDAmputation`). */
-const plaie = (loc: HitLocation, extra: Partial<Trauma> = {}): Trauma => ({ ...plaieDAmputation(loc), uid: `plaie-${loc}`, ...extra });
+const livre = livreDe(espaceDuTemoin);
+const cat = catalogueDeTest({
+  ...livre,
+  'traumas.json': [
+    ...(livre['traumas.json'] ?? []),
+    { id: 'amputation-plaie', type: 'traumas', label: 'Plaie opérable du témoin', desc: 'Plaie ouverte du témoin.', source, amputation: true, needsSurgery: true },
+    { id: perte, type: 'traumas', label: 'Perte locale du témoin', desc: 'Perte cumulable sur un seul membre.', source,
+      cumul: { portee: 'localisation', escalade: { atLeast: 4, versTraumaId: membre, mode: 'remplace' } } },
+  ],
+  'criticals.json': [
+    table('ldb', 'bras', [
+      rangee('perte-ldb', 1, 2, { perRound: FINGER_PER_ROUND }), rangee('aide-bras-ldb', 3, 4, { medicalAidGate: BRAS }),
+      rangee('reouverture-bras-ldb', 5, 6, reouverture(3)), rangee('reouverture-forte-bras-ldb', 7, 8, reouverture(5)),
+    ]),
+    table('ldb', 'jambe', [
+      { ...rangee('delai-ldb', 1, 2, { apresDelai: FOOT_AFTER_DELAY }), amputation: testDePlaie }, rangee('aide-jambe-ldb', 3, 5, { medicalAidGate: JAMBE }),
+      rangee('reouverture-jambe-ldb', 6, 8, reouverture(4)),
+    ]),
+    table('ldb', 'corps', [rangee('reouverture-corps-ldb', 1, 4, reouverture(3)), rangee('reouverture-forte-corps-ldb', 5, 8, reouverture(5))]),
+    table('aa', 'bras', [
+      rangee('perte-aa', 1, 2, { perRound: FINGER_PER_ROUND }), rangee('aide-bras-aa', 3, 5, { medicalAidGate: BRAS }),
+      rangee('reouverture-bras-aa', 6, 7, reouverture(6)), rangee('sans-reouverture-aa', 8, null),
+    ]),
+    table('aa', 'jambe', [
+      rangee('aide-jambe-aa', 1, 4, { medicalAidGate: JAMBE }), rangee('reouverture-jambe-aa', 5, 8, reouverture(6)),
+      { ...rangee('delai-aa', 9, null, { apresDelai: FOOT_AFTER_DELAY }), amputation: testDePlaie },
+    ]),
+    table('aa', 'corps', [rangee('reouverture-corps-aa', 1, 4, reouverture(6)), rangee('reouverture-forte-corps-aa', 5, null, reouverture(7))]),
+  ],
+});
 
-/** Escalade « Main ouverte » telle qu'elle est DÉCLARÉE en donnée (`criticals.json`, les deux jeux). */
-const FINGER_PER_ROUND: NonNullable<CritEscalation['perRound']> = { versTraumaId: 'doigt-ampute' };
-/** Escalade « Pied écrasé » DÉCLARÉE : délai 1d10 jours puis perte du membre. */
-const FOOT_AFTER_DELAY: NonNullable<CritEscalation['apresDelai']> = { jours: { dice: { n: 1, sides: 10 } }, versTraumaId: 'membre-inferieur-ampute' };
-
-/** RNG qui débite une séquence fixe (int() ignore min/max — tests ciblés). */
+const C = (over: Partial<Combatant> = {}) => combattantDeTest({ kind: 'heros', wounds: blessuresDeBase(10), ...over });
+const plaie = (loc: HitLocation, extra: Partial<Trauma> = {}): Trauma => ({ ...plaieDAmputation(loc, cat), uid: `plaie-${loc}`, ...extra });
 const seq = (vals: number[]): RNG => desEnSuite(vals, { boucle: true });
 
 describe('#166/#167 — Aide Médicale reçue (LDB 18 l.305-311) : flag partagé, un fait par acte', () => {
@@ -71,7 +123,7 @@ describe('#166/#167 — Aide Médicale reçue (LDB 18 l.305-311) : flag partagé
     c.activeEffects = [{ label: 'Gantelet verrouillé', bonus: 0, duration: { scale: 'rounds', left: 0 }, tantQue: { sequelles: ['trauma-1'] } }];
     expect(applyOps(c, [{ op: 'aideMedicale' }], ctx), 'délier ne change rien de visible').toEqual([]);
     expect(c.activeEffects.map((e) => e.tantQue)).toEqual([undefined]);
-    expect(tickDurations(c).journal.map((e) => e.sorte), 'une seule fin d’effet, au terme').toEqual(['ligne']);
+    expect(tickDurations(c, cat).journal.map((e) => e.sorte), 'une seule fin d’effet, au terme').toEqual(['ligne']);
     expect(c.activeEffects).toEqual([]);
   });
 });
@@ -80,13 +132,13 @@ describe('#167 — « Main ouverte » : 1 doigt de plus par Round sans Aide Méd
   it('chaque tick perd un doigt ; 4 doigts → main tranchée ; l’escalade se coupe alors', () => {
     const c = C({ traumas: [plaie('brasD', { awaitingMedicalAid: true, perRound: FINGER_PER_ROUND })] });
     for (let r = 0; r < 3; r++) tickTraumaEscalation(c, cat);
-    const fingers = c.traumas!.find((t) => t.traumaId === 'doigt-ampute');
+    const fingers = c.traumas!.find((t) => t.traumaId === perte);
     expect(fingers?.count).toBe(3);
-    expect(c.traumas!.some((t) => t.traumaId === 'main-bras-ampute')).toBe(false);
+    expect(c.traumas!.some((t) => t.traumaId === membre)).toBe(false);
     tickTraumaEscalation(c, cat); // 4e doigt → main tranchée
-    expect(c.traumas!.some((t) => t.traumaId === 'main-bras-ampute')).toBe(true);
-    expect(c.traumas!.some((t) => t.traumaId === 'doigt-ampute')).toBe(false);
-    const stump = c.traumas!.find((t) => t.label === 'Amputation');
+    expect(c.traumas!.some((t) => t.traumaId === membre)).toBe(true);
+    expect(c.traumas!.some((t) => t.traumaId === perte)).toBe(false);
+    const stump = c.traumas!.find((t) => t.traumaId === 'amputation-plaie');
     expect(stump?.perRound).toBeFalsy();
     expect(stump?.awaitingMedicalAid).toBeFalsy();
   });
@@ -96,78 +148,79 @@ describe('#167 — « Main ouverte » : 1 doigt de plus par Round sans Aide Méd
     receiveMedicalAid(c); // soin
     tickTraumaEscalation(c, cat); // plus rien
     tickTraumaEscalation(c, cat);
-    expect(c.traumas!.find((t) => t.traumaId === 'doigt-ampute')?.count).toBe(1);
-    expect(c.traumas!.some((t) => t.traumaId === 'main-bras-ampute')).toBe(false);
+    expect(c.traumas!.find((t) => t.traumaId === perte)?.count).toBe(1);
+    expect(c.traumas!.some((t) => t.traumaId === membre)).toBe(false);
   });
   it('une main déjà amputée sur l’AUTRE bras ne coupe PAS une escalade « Main ouverte » fraîche', () => {
     // brasD : ancienne amputation de main (crit antérieur). brasG : escalade « Main ouverte » fraîche.
     const c = C({ traumas: [
-      { uid: 't1', label: 'Main tranchée (brasD)', traumaId: 'main-bras-ampute', location: 'brasD', desc: 'x', ops: [{ op: 'maxWeaponHands', hands: 1 }] },
+      { uid: 't1', label: 'Main tranchée (brasD)', traumaId: membre, location: 'brasD', desc: 'x', ops: [{ op: 'maxWeaponHands', hands: 1 }] },
       plaie('brasG', { awaitingMedicalAid: true, perRound: FINGER_PER_ROUND }),
     ] });
     for (let r = 0; r < 3; r++) tickTraumaEscalation(c, cat);
     // L'escalade de brasG doit avoir progressé malgré la main amputée de brasD.
-    expect(c.traumas!.find((t) => t.traumaId === 'doigt-ampute' && t.location === 'brasG')?.count).toBe(3);
-    const stumpG = c.traumas!.find((t) => t.label === 'Amputation' && t.location === 'brasG');
+    expect(c.traumas!.find((t) => t.traumaId === perte && t.location === 'brasG')?.count).toBe(3);
+    const stumpG = c.traumas!.find((t) => t.traumaId === 'amputation-plaie' && t.location === 'brasG');
     expect(stumpG?.perRound).toEqual(FINGER_PER_ROUND); // toujours en escalade (pas coupée par brasD)
     expect(stumpG?.awaitingMedicalAid).toBe(true);
     tickTraumaEscalation(c, cat); // 4e doigt sur brasG → main tranchée sur brasG
-    expect(c.traumas!.some((t) => t.traumaId === 'main-bras-ampute' && t.location === 'brasG')).toBe(true);
-    expect(c.traumas!.find((t) => t.label === 'Amputation' && t.location === 'brasG')?.perRound).toBeFalsy();
+    expect(c.traumas!.some((t) => t.traumaId === membre && t.location === 'brasG')).toBe(true);
+    expect(c.traumas!.find((t) => t.traumaId === 'amputation-plaie' && t.location === 'brasG')?.perRound).toBeFalsy();
   });
 });
 
 describe('#167 — « Pied écrasé » : perte du pied si pas de Chirurgie sous 1d10 jours (AA 07 l.180 / LDB)', () => {
   it('le décompte expire sans Chirurgie → séquelle permanente du membre inférieur posée', () => {
-    const c = C({ traumas: [plaie('jambeD', { amputateAfterDays: 3, amputateSequel: 'membre-inferieur-ampute' })] });
+    const c = C({ traumas: [plaie('jambeD', { amputateAfterDays: 3, amputateSequel: retardee })] });
     tickTraumaRecovery(c, 1, () => {}, cat);
-    expect(c.traumas!.find((t) => t.label === 'Amputation')?.amputateAfterDays).toBe(2);
+    expect(c.traumas!.find((t) => t.traumaId === 'amputation-plaie')?.amputateAfterDays).toBe(2);
     const log = tickTraumaRecovery(c, 2, () => {}, cat); // échéance atteinte
     expect(log.map((x) => texteDe(x)).join(' ')).toMatch(/membre est perdu/);
-    const seqT = c.traumas!.find((t) => t.traumaId === 'membre-inferieur-ampute');
+    const seqT = c.traumas!.find((t) => t.traumaId === retardee);
     expect(seqT).toBeTruthy();
     expect(seqT!.ops?.some((o) => o.op === 'moveScale')).toBe(true);
     // La plaie subsiste (moignon à opérer) mais sans décompte d’escalade.
-    expect(c.traumas!.find((t) => t.label === 'Amputation')?.amputateAfterDays).toBeUndefined();
+    expect(c.traumas!.find((t) => t.traumaId === 'amputation-plaie')?.amputateAfterDays).toBeUndefined();
   });
   it('Chirurgie AVANT l’échéance (plaie retirée) → pas d’amputation du pied', () => {
-    const c = C({ traumas: [plaie('jambeD', { amputateAfterDays: 3, amputateSequel: 'membre-inferieur-ampute' })] });
-    c.traumas = []; // simule removeSurgicalTrauma (l’opération a retiré la plaie chirurgicale)
+    const c = C({ traumas: [plaie('jambeD', { amputateAfterDays: 3, amputateSequel: retardee })] });
+    removeSurgicalTrauma(c);
     const log = tickTraumaRecovery(c, 5, () => {}, cat);
     expect(log.map((x) => texteDe(x)).join(' ')).not.toMatch(/membre est perdu/);
-    expect(c.traumas!.some((t) => t.traumaId === 'membre-inferieur-ampute')).toBe(false);
+    expect(c.traumas!.some((t) => t.traumaId === retardee)).toBe(false);
   });
 });
 
 describe('#166/#167 — câblage DONNÉE→plaie (stampCriticalEscalation) + entrées de tables', () => {
-  it('stamp « Main ouverte » pose l’escalade périodique DÉCLARÉE + awaitingMedicalAid sur la plaie', () => {
+  it('stamp pose l’escalade périodique et le verrou d’aide sur la plaie', () => {
     const traumas = [plaie('brasD')];
     stampCriticalEscalation(traumas, { perRound: FINGER_PER_ROUND }, 'brasD', C({}), desDuTest, undefined, undefined, cat);
     expect(traumas[0].perRound).toEqual(FINGER_PER_ROUND);
     expect(traumas[0].awaitingMedicalAid).toBe(true);
   });
-  it('stamp « Pied écrasé » pose amputateAfterDays (délai 1d10 résolu) + amputateSequel', () => {
+  it('stamp résout le dé de délai et pose la référence de séquelle', () => {
     const traumas = [plaie('jambeD')];
     stampCriticalEscalation(traumas, { apresDelai: FOOT_AFTER_DELAY }, 'jambeD', C({}), seq([7]), undefined, undefined, cat);
     expect(traumas[0].amputateAfterDays).toBe(7);
-    expect(traumas[0].amputateSequel).toBe('membre-inferieur-ampute');
+    expect(traumas[0].amputateSequel).toBe(retardee);
   });
-  it('les 4 entrées d’escalade doigt/pied portent l’escalade attendue', () => {
-    const find = (arr: { id: string; escalation?: unknown }[], id: string) => arr.find((e) => e.id === id)!.escalation as Record<string, unknown>;
-    expect(find(critiqueDoc('aa', 'bras', cat).entries, 'aa-bras-116')).toEqual({ perRound: FINGER_PER_ROUND });
-    expect(find(critiqueDoc('aa', 'jambe', cat).entries, 'aa-jambe-106')).toEqual({ apresDelai: FOOT_AFTER_DELAY });
-    expect(find(critiqueDoc('ldb', 'bras', cat).entries, 'main-ouverte')).toEqual({ perRound: FINGER_PER_ROUND });
-    expect(find(critiqueDoc('ldb', 'jambe', cat).entries, 'pied-ecrase')).toEqual({ apresDelai: FOOT_AFTER_DELAY });
+  it.each(['ldb', 'aa'] as const)('le jeu %s arme la perte périodique déclarée par la rangée', (jeu) => {
+    const res = resolveCritique(jeu, C(), 'brasD', seq([2]), undefined, cat);
+    expect(res.critique.rangee.id).toBe(`perte-${jeu}`);
+    expect(res.traumas).toContainEqual(expect.objectContaining({
+      traumaId: 'amputation-plaie', location: 'brasD', perRound: { versTraumaId: perte }, awaitingMedicalAid: true,
+    }));
   });
-  it('resolveCritique(aa, « Pied écrasé ») stampe l’escalade sur la plaie (overkill place le jet en 106-115)', () => {
-    // roll = d100 + 10×overkill ; d100=100, overkill=1 → 110 (aa-jambe-106). Puis d10=5 pour
-    // `amputateAfterDays` : le Test d'amputation n'est pas roulé ici (il part par la porte,
-    // #1657 B3-1b), donc AUCUN dé ne s'intercale entre la sévérité et le délai de l'escalade.
-    const c = C({ skills: [{ id: 'resistance', characteristic: 'endurance', advances: 0 }] });
-    const res = resolveCritique('aa', c, 'jambeD', seq([100, 5]), { overkill: 1 }, cat);
-    const p = res.traumas.find((t) => t.label === 'Amputation');
-    expect(p?.amputateAfterDays).toBe(5);
-    expect(p?.amputateSequel).toBe('membre-inferieur-ampute');
+  it.each([['ldb', 2, 0, 2], ['aa', 4, 1, 14]] as const)('le jeu %s transmet le dé de délai sans intercaler de Test', (jeu, de, overkill, jet) => {
+    const res = resolveCritique(jeu, C(), 'jambeD', desEnSuite([de, 5]), { overkill }, cat);
+    expect(res).toMatchObject({ naturel: de, roll: jet, critique: { rangee: { id: `delai-${jeu}` } } });
+    expect(res.testFlow).toMatchObject({
+      kind: 'test', test: { difficulty: 'difficile' },
+      echec: { effet: { ops: [{ op: 'amputer', loc: 'jambeD', sequels: [retardee] }] } },
+    });
+    expect(res.traumas).toContainEqual(expect.objectContaining({
+      traumaId: 'amputation-plaie', location: 'jambeD', amputateAfterDays: 5, amputateSequel: retardee,
+    }));
   });
 });
 
@@ -230,23 +283,16 @@ describe('#166 — « Épaule luxée »/« Genou démis » : membre désactivé 
     expect(hasCondition(c, 'sonne', cat)).toBe(false);
   });
 
-  it('resolveCritique(aa, « Épaule luxée » 96-109) stampe le membre désactivé (usage à récupérer)', () => {
-    const c = C({});
-    const res = resolveCritique('aa', c, 'brasD', seq([100]), undefined, cat); // d100=100 → aa-bras-96 (96-109)
-    const t = res.traumas.find((x) => x.drCible != null);
-    expect(t?.drCible).toBe(6);
-    expect(t?.awaitingMedicalAid).toBe(true);
-    expect(t?.location).toBe('brasD');
-    expect(t?.ops).toEqual([{ op: 'maxWeaponHands', hands: 1 }]);
-  });
-
-  it('les 4 entrées « Épaule luxée »/« Genou démis » portent `medicalAidGate` (DR 6)', () => {
-    const gate = (arr: { id: string; escalation?: { medicalAidGate?: { drCible: number } } }[], id: string) =>
-      arr.find((e) => e.id === id)!.escalation!.medicalAidGate!;
-    expect(gate(critiqueDoc('aa', 'bras', cat).entries, 'aa-bras-96').drCible).toBe(6);
-    expect(gate(critiqueDoc('aa', 'jambe', cat).entries, 'aa-jambe-96').drCible).toBe(6);
-    expect(gate(critiqueDoc('ldb', 'bras', cat).entries, 'epaule-luxee').drCible).toBe(6);
-    expect(gate(critiqueDoc('ldb', 'jambe', cat).entries, 'genou-demis').drCible).toBe(6);
+  it.each([
+    ['aa', 'brasD', 4, 'bras', 4], ['aa', 'jambeD', 3, 'jambe', 7],
+    ['ldb', 'brasD', 4, 'bras', 4], ['ldb', 'jambeD', 4, 'jambe', 7],
+  ] as const)('le jeu %s au membre %s porte la désactivation et sa cible de récupération', (jeu, location, de, zone, drCible) => {
+    const res = resolveCritique(jeu, C(), location, seq([de]), undefined, cat);
+    expect(res.critique.rangee.id).toBe(`aide-${zone}-${jeu}`);
+    expect(res.traumas).toEqual([expect.objectContaining({
+      location, drCible, awaitingMedicalAid: true,
+      ops: zone === 'bras' ? [{ op: 'maxWeaponHands', hands: 1 }] : [{ op: 'moveScale', num: 1, den: 2 }],
+    })]);
   });
 });
 
@@ -281,29 +327,18 @@ describe('#190 — réouverture (bleedOnReinjury) : chaque Dégât à la Localis
     expect(c.criticalWounds).toBe(0);
   });
 
-  it('resolveCritique(ldb, « Blessure béante » bras 46-50) stampe la plaie `bleedOnReinjury` à la localisation du coup', () => {
-    const c = C({ skills: [{ id: 'resistance', characteristic: 'endurance', advances: 0 }] });
-    const res = resolveCritique('ldb', c, 'brasG', seq([48]), undefined, cat); // 48 ∈ 46-50 (Blessure béante)
-    const p = res.traumas.find((t) => t.bleedOnReinjury != null);
-    expect(p).toMatchObject({ location: 'brasG', bleedOnReinjury: 1, needsSurgery: true });
+  it.each([
+    ['ldb', 'brasG', 5, 3], ['ldb', 'brasD', 8, 5],
+    ['ldb', 'corps', 1, 3], ['ldb', 'corps', 7, 5], ['ldb', 'jambeG', 8, 4],
+    ['aa', 'brasG', 6, 6], ['aa', 'corps', 2, 6], ['aa', 'corps', 8, 7], ['aa', 'jambeG', 5, 6],
+  ] as const)('la rangée %s %s au dé %i pose le montant déclaré %i sur le membre atteint', (jeu, location, de, amount) => {
+    const res = resolveCritique(jeu, C(), location, seq([de]), undefined, cat);
+    expect(res.traumas).toEqual([expect.objectContaining({ location, bleedOnReinjury: amount, needsSurgery: true })]);
   });
 
-  it('les entrées de réouverture LDB portent le bon montant ; AA idem (l’Artère AA n’en porte PAS)', () => {
-    const bleed = (arr: { id: string; escalation?: { bleedOnReinjury?: { amount: number } } }[], id: string) =>
-      arr.find((e) => e.id === id)?.escalation?.bleedOnReinjury?.amount;
-    // LDB (6 entrées)
-    expect(bleed(critiqueDoc('ldb', 'bras', cat).entries, 'blessure-beante')).toBe(1);
-    expect(bleed(critiqueDoc('ldb', 'bras', cat).entries, 'artere-endommagee')).toBe(2);
-    expect(bleed(critiqueDoc('ldb', 'corps', cat).entries, 'blessure-beante-2')).toBe(1);
-    expect(bleed(critiqueDoc('ldb', 'corps', cat).entries, 'degats-arteriels')).toBe(2);
-    expect(bleed(critiqueDoc('ldb', 'corps', cat).entries, 'blessure-majeure-au-torse')).toBe(2);
-    expect(bleed(critiqueDoc('ldb', 'jambe', cat).entries, 'cuisse-laceree')).toBe(1);
-    // AA (5 entrées) — l’« Artère endommagée » AA (aa-bras-91) n’a PAS la clause de réouverture (RAW AA 07)
-    expect(bleed(critiqueDoc('aa', 'bras', cat).entries, 'aa-bras-56')).toBe(1);
-    expect(bleed(critiqueDoc('aa', 'corps', cat).entries, 'aa-corps-56')).toBe(1);
-    expect(bleed(critiqueDoc('aa', 'corps', cat).entries, 'aa-corps-66')).toBe(2);
-    expect(bleed(critiqueDoc('aa', 'corps', cat).entries, 'aa-corps-81')).toBe(2);
-    expect(bleed(critiqueDoc('aa', 'jambe', cat).entries, 'aa-jambe-76')).toBe(1);
-    expect(bleed(critiqueDoc('aa', 'bras', cat).entries, 'aa-bras-91')).toBeUndefined();
+  it('une rangée sans clause n’arme aucune réouverture, sur la même table', () => {
+    const res = resolveCritique('aa', C(), 'brasG', seq([8]), undefined, cat);
+    expect(res.critique.rangee.id).toBe('sans-reouverture-aa');
+    expect(res.traumas.some((t) => t.bleedOnReinjury != null)).toBe(false);
   });
 });

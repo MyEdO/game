@@ -1,151 +1,178 @@
-/**
- * #194 — Escalades conditionnées à l'HISTORIQUE du personnage (LDB 18) :
- *  (1) occurrence-count PAR ID D'ENTRÉE (`critEntriesSuffered`) → effet ALTERNATIF `escalation.onRepeat`
- *      (« Si vous tombez une seconde fois sur cette blessure… », Blessure majeure à l'oreille, l.71) ;
- *  (2) déclencheur « critique subséquent à Localisation L pendant État C » (`escalation.onNextCritWhileCondition`
- *      → `Trauma.critTrigger`, fait feu par `fireCritTriggers`) — Commotion cérébrale (l.74).
- * Jumelles Aux Armes (AA 07) : l'oreille PORTE les mêmes clauses ; la Commotion AA (aa-tete-76) NE porte PAS
- * la clause de critique subséquent (écart RAW documenté → aucun `critTrigger` armé).
- */
-import { elanFixe } from './elan.testkit';
-import { describe, it, expect } from 'vitest';
+/** LDB 18 l.71, l.74 ; AA 07 l.96. */
+import { describe, it, expect, vi } from 'vitest';
 import { resolveCritique } from './critical';
-import { fireCritTriggers, stampCriticalEscalation } from './trauma';
-import { spellOps } from './flowCore';
-import type { Combatant, Trauma, HitLocation } from './types';
-import type { RNG } from './dice';
-import { critiqueDoc } from '../data/schemas/catalogue/criticals';
-import { desEnSuite } from './dice.testkit';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
-import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { catalogueDuBanc } from '../noyau/banc.testkit';
+import { fireCritTriggers, poserLesSequelles, stampCriticalEscalation } from './trauma';
+import { spellOps, type FlowTestNode } from './flowCore';
+import { faitsDe } from './faits';
+import { applyOps } from './ops';
+import type { Combatant, Trauma } from './types';
+import { critiqueDoc, type CritDoc, type CritEntry, type CritEscalation } from '../data/schemas/catalogue/criticals';
+import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { combattantDeTest, blessuresDeBase } from './combattantDeTest.testkit';
+import { deFixe, desDuTest } from './dice.testkit';
+import { idsDeTest } from './idsDeTest.testkit';
+import * as politique from './policy';
 
-const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
+const source = { book: 'livre-des-temoins' };
+const base = catalogueDeTest({
+  'stakes.json': [{
+    id: 'critique-ligne-test', type: 'stakes', cascade: 'combat', label: 'Conséquence clinique du témoin',
+    template: 'Résoudre le Critique déclaré par la rangée.', form: 'descripteur', entryFromSource: true, source,
+  }],
+  'traumas.json': [
+    { id: 'trouble-du-temoin', type: 'traumas', label: 'Trouble simple', desc: 'Première séquelle de test.', source },
+    { id: 'recidive-du-temoin', type: 'traumas', label: 'Trouble durable', desc: 'Séquelle de récidive du test.', source },
+    { id: 'recidive-ambiante-du-temoin', type: 'traumas', label: 'Trouble ambiant', desc: 'Séquelle du catalogue ambiant du test.', source },
+  ],
+  'etats.json': [
+    { id: 'extenue', type: 'etats', label: 'Fatigue du témoin', marqueCouleur: '#405060', source },
+    { id: 'inconscient', type: 'etats', label: 'Malaise du témoin', marqueCouleur: '#605040', source },
+  ],
+});
+const trouble = idDeFixtureSousCatalogue('trauma', 'trouble-du-temoin', undefined, base);
+const recidive = idDeFixtureSousCatalogue('trauma', 'recidive-du-temoin', undefined, base);
+const recidiveAmbiante = idDeFixtureSousCatalogue('trauma', 'recidive-ambiante-du-temoin', undefined, base);
+const testSuivant = {
+  kind: 'test', test: { difficulty: 'intermediaire' },
+  reussite: { kind: 'sequence', etapes: [] },
+  echec: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'condition', id: { id: 'inconscient' }, value: 1 }], on: 'target' } },
+} satisfies FlowTestNode;
+const declencheur = 'critique-avec-declencheur';
+const apres = 'critique-sans-clause';
+const recurrent = 'critique-recurrent-du-temoin';
+const armement = { label: 'Test différé du témoin', location: 'tete', whileCondition: 'extenue', test: testSuivant } satisfies NonNullable<CritEscalation['onNextCritWhileCondition']>;
 
-const C = (over: Partial<Combatant>): Combatant =>
-  (blessuresSurLeProfil({
-    id: 'c', label: 'C', kind: 'heros', conditions: [], skills: [], traumas: [],
-    characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-    wounds: blessuresDeBase(10), advantage: elanFixe(0),
-    armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
-    ...over,
-  }) as Combatant);
+function clinique(edition: CritDoc['jeu'], repetition?: typeof recidive): CritDoc {
+  const sansClause = { label: 'Rangée simple', desc: 'Rangée du test.', source };
+  const entries: CritEntry[] = [
+    { ...sansClause, id: edition === 'ldb' ? apres : `${apres}-aa`, min: 1, max: 2 },
+    { ...sansClause, id: edition === 'ldb' ? recurrent : `${recurrent}-aa`, min: 3, max: 4, ops: [{ op: 'wounds', amount: 2, ignoreTB: true, ignoreAP: true }],
+      traumas: [trouble], ...(repetition ? { escalation: { onRepeat: { traumas: [repetition] } } } : {}) },
+    { ...sansClause, id: edition === 'ldb' ? declencheur : `${declencheur}-aa`, min: 5, max: edition === 'ldb' ? 6 : null,
+      ...(edition === 'ldb' ? { escalation: { onNextCritWhileCondition: armement } } : {}) },
+  ];
+  return { id: `criticals-${edition}-tete`, type: 'criticals', jeu: edition, localisation: 'tete', label: 'Table clinique du témoin', source, die: { n: 1, sides: 6 }, entries };
+}
 
-/** RNG qui débite une séquence fixe (int() ignore min/max — tests ciblés). */
-const seq = (vals: number[]): RNG => desEnSuite(vals, { boucle: true });
+const cat = catalogueDeTest({ ...livreDe(base), 'criticals.json': [clinique('ldb', recidive), clinique('aa', recidive)] });
+const C = (over: Partial<Combatant> = {}) => combattantDeTest({ kind: 'heros', wounds: blessuresDeBase(10), ...over });
+const hasCondOp = (ops: ReturnType<typeof spellOps>, id: string) =>
+  ops.some((o) => o.op === 'condition' && o.id.id === id);
 
-const hasCondOp = (ops: { op: string; id?: { id: string } }[], id: string) =>
-  ops.some((o) => o.op === 'condition' && o.id?.id === id);
-
-describe('#194 (1) — 2e occurrence d\'une entrée : escalation.onRepeat (Blessure majeure à l\'oreille, LDB 18 l.71)', () => {
-  it('1re occurrence → séquelle de base « perte auditive partielle » ; entryId posé', () => {
-    const c = C({}); // aucun historique
-    const crit = resolveCritique('ldb', c, 'tete', seq([63]), undefined, cat); // 61-65 → Blessure majeure à l'oreille
-    expect(crit.critique.rangee.id).toBe('blessure-majeure-a-l-oreille');
-    expect(crit.traumas.map((t) => t.traumaId)).toContain('perte-auditive-partielle');
-    expect(crit.traumas.some((t) => t.traumaId === 'surdite')).toBe(false);
+/** LDB 18 l.71 ; AA 07 l.96. */
+describe('occurrence d’une rangée de Critique', () => {
+  it('première occurrence → la séquelle de base et l’id de la rangée', () => {
+    const crit = resolveCritique('ldb', C(), 'tete', deFixe(4), undefined, cat);
+    expect(crit.critique.rangee.id).toBe(recurrent);
+    expect(crit.traumas.map((t) => t.traumaId)).toEqual([trouble]);
   });
 
-  it('2e occurrence (même entrée déjà subie) → Surdité TOTALE remplace la séquelle partielle ; l\'effet immédiat de base tient', () => {
-    const c = C({ critEntriesSuffered: ['blessure-majeure-a-l-oreille'] });
-    const crit = resolveCritique('ldb', c, 'tete', seq([63]), undefined, cat);
-    expect(crit.traumas.map((t) => t.traumaId)).toContain('surdite');
-    expect(crit.traumas.some((t) => t.traumaId === 'perte-auditive-partielle')).toBe(false);
-    expect(hasCondOp(crit.ops as never, 'assourdi')).toBe(false); // pas d'op d'État sur cette entrée
-    expect((crit.ops as { op: string; amount?: number }[]).some((o) => o.op === 'wounds' && o.amount === 3)).toBe(true); // le coup blesse toujours
+  it('une récidive remplace la séquelle de base et conserve l’opération immédiate', () => {
+    const c = C({ critEntriesSuffered: [recurrent] });
+    const crit = resolveCritique('ldb', c, 'tete', deFixe(4), undefined, cat);
+    expect(crit.traumas.map((t) => t.traumaId)).toEqual([recidive]);
+    expect(hasCondOp(crit.ops, 'assourdi')).toBe(false);
+    expect(crit.ops).toContainEqual({ op: 'wounds', amount: 2, ignoreTB: true, ignoreAP: true });
   });
 
-  it('AA (aa-tete-46) porte les MÊMES clauses : 1re → partielle, 2e → surdité', () => {
-    const first = resolveCritique('aa', C({}), 'tete', seq([48]), undefined, cat); // 46-50 → Blessure majeure à l'oreille AA
-    expect(first.critique.rangee.id).toBe('aa-tete-46');
-    expect(first.traumas.map((t) => t.traumaId)).toContain('perte-auditive-partielle');
-    const repeat = resolveCritique('aa', C({ critEntriesSuffered: ['aa-tete-46'] }), 'tete', seq([48]), undefined, cat);
-    expect(repeat.traumas.map((t) => t.traumaId)).toContain('surdite');
+  it('le second jeu de Critiques lit aussi sa clause de récidive', () => {
+    const premiere = resolveCritique('aa', C(), 'tete', deFixe(3), undefined, cat);
+    const seconde = resolveCritique('aa', C({ critEntriesSuffered: [`${recurrent}-aa`] }), 'tete', deFixe(3), undefined, cat);
+    expect(premiere.critique.rangee.id).toBe(`${recurrent}-aa`);
+    expect(premiere.traumas.map((t) => t.traumaId)).toEqual([trouble]);
+    expect(seconde.traumas.map((t) => t.traumaId)).toEqual([recidive]);
+  });
+
+  it('le même Critique récidivant lit la clause et pose la séquelle du catalogue reçu', () => {
+    const b = catalogueDeTest({ ...livreDe(base), 'criticals.json': [clinique('ldb')] });
+    const c = catalogueDeTest({ ...livreDe(base), 'criticals.json': [clinique('ldb', recidiveAmbiante)] });
+    const essais = [cat, b, cat].map((catalogue) => ({ catalogue, porteur: C({ critEntriesSuffered: [recurrent] }) }));
+    const lecteurInitial = politique.catalogueBranche;
+    const lireC = vi.spyOn(politique, 'catalogueBranche').mockReturnValue(c);
+    try {
+      const cas = essais.map(({ catalogue, porteur }) => {
+        const critique = resolveCritique('ldb', porteur, 'tete', deFixe(4), undefined, catalogue);
+        applyOps(porteur, critique.ops, { catalogue, auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+        const faits = faitsDe(poserLesSequelles(porteur, critique.traumas));
+        return { rangee: critique.critique.rangee.id, pb: porteur.wounds.current,
+          sequelles: porteur.traumas?.map((t) => t.traumaId), faits };
+      });
+      expect(cas).toMatchObject([recidive, trouble, recidive].map((fiche) => ({
+        rangee: recurrent, pb: 8, sequelles: [fiche], faits: [{ genre: 'sequelle', fiches: [{ fiche, unites: 1 }], localisation: 'tete' }],
+      })));
+      expect(lireC).not.toHaveBeenCalled();
+    } finally {
+      lireC.mockRestore();
+    }
+    expect(politique.catalogueBranche).toBe(lecteurInitial);
   });
 });
 
-describe('#194 (2) — Commotion cérébrale : déclencheur « autre critique tête pendant Exténué » (LDB 18 l.74)', () => {
-  it('résoudre la Commotion arme un critTrigger (tête / Exténué / Test Accessible → Inconscient)', () => {
-    const crit = resolveCritique('ldb', C({}), 'tete', seq([78]), undefined, cat); // 76-80 → Commotion cérébrale
-    expect(crit.critique.rangee.id).toBe('commotion-cerebrale');
+/** LDB 18 l.74. */
+describe('Test différé armé par une rangée de Critique', () => {
+  it('résoudre la rangée avec la clause arme le Test différé à la tête', () => {
+    const crit = resolveCritique('ldb', C(), 'tete', deFixe(5), undefined, cat);
+    expect(crit.critique.rangee.id).toBe(declencheur);
     const trig = crit.traumas.find((t) => t.critTrigger)?.critTrigger;
-    expect(trig).toBeTruthy();
-    expect(trig!.whileCondition).toBe('extenue');
-    expect(trig!.location).toBe('tete');
-    expect(trig!.test.test.difficulty).toBe('accessible');
-    expect(hasCondOp(spellOps(trig!.test.echec, 'target') as never, 'inconscient')).toBe(true);
+    expect(trig).toMatchObject({ location: 'tete', whileCondition: 'extenue', test: { test: { difficulty: 'intermediaire' } } });
+    expect(hasCondOp(spellOps(trig?.test.echec, 'target'), 'inconscient')).toBe(true);
   });
 
-  it('AA (aa-tete-76) NE porte PAS la clause (écart RAW AA 07) → aucun critTrigger armé', () => {
-    const crit = resolveCritique('aa', C({}), 'tete', seq([78]), undefined, cat);
-    expect(crit.critique.rangee.id).toBe('aa-tete-76');
+  it('la rangée sans cette clause dans le second jeu n’arme aucun Test', () => {
+    const crit = resolveCritique('aa', C(), 'tete', deFixe(5), undefined, cat);
+    expect(crit.critique.rangee.id).toBe(`${declencheur}-aa`);
     expect(crit.traumas.some((t) => t.critTrigger)).toBe(false);
   });
 
   const armed = (): Trauma => ({
-    uid: 't1', label: 'Commotion cérébrale', location: 'tete',
-    critTrigger: {
-      location: 'tete', whileCondition: 'extenue',
-      test: {
-        kind: 'test', test: { difficulty: 'accessible' },
-        reussite: { kind: 'sequence', etapes: [] },
-        echec: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'condition', id: { id: 'inconscient' }, value: 1 }], on: 'target' } },
-      },
-    },
+    uid: 't1', label: 'Trauma du témoin', location: 'tete',
+    critTrigger: { location: 'tete', whileCondition: 'extenue', test: testSuivant },
   });
+  const extenue = { id: 'extenue', value: 1 } as const;
 
-  it('fireCritTriggers : Exténué + critique tête → le nœud de sauvegarde est RENDU (Accessible, échec → Inconscient)', () => {
-    const c = C({ traumas: [armed()], conditions: [{ id: 'extenue', value: 1 }] });
+  it('le Critique à la tête pendant l’État retourne le Test et sa branche d’échec', () => {
+    const c = C({ traumas: [armed()], conditions: [extenue] });
     const noeuds = fireCritTriggers(c, 'tete');
     expect(noeuds).toHaveLength(1);
-    expect(noeuds[0].test.difficulty).toBe('accessible');
-    expect(hasCondOp(spellOps(noeuds[0].echec, 'target') as never, 'inconscient')).toBe(true);
-    expect(spellOps(noeuds[0].reussite, 'target')).toEqual([]); // le Test réussi n'octroie rien (LDB 18 l.74)
+    expect(noeuds[0].test.difficulty).toBe('intermediaire');
+    expect(hasCondOp(spellOps(noeuds[0].echec, 'target'), 'inconscient')).toBe(true);
+    expect(spellOps(noeuds[0].reussite, 'target')).toEqual([]);
   });
 
-  it('fireCritTriggers : pas d\'Exténué → aucun nœud', () => {
-    const c = C({ traumas: [armed()], conditions: [] });
-    expect(fireCritTriggers(c, 'tete')).toEqual([]);
+  it('sans l’État requis → aucun Test différé', () => {
+    expect(fireCritTriggers(C({ traumas: [armed()] }), 'tete')).toEqual([]);
   });
 
-  it('fireCritTriggers : critique à une AUTRE Localisation (corps) → aucun nœud', () => {
-    const c = C({ traumas: [armed()], conditions: [{ id: 'extenue', value: 1 }] });
-    expect(fireCritTriggers(c, 'corps')).toEqual([]);
+  it('Critique à une autre Localisation → aucun Test différé', () => {
+    expect(fireCritTriggers(C({ traumas: [armed()], conditions: [extenue] }), 'corps')).toEqual([]);
   });
 
-  it('fireCritTriggers : plusieurs déclencheurs identiques → UN seul nœud (dédup par signature)', () => {
-    const c = C({ traumas: [armed(), armed()], conditions: [{ id: 'extenue', value: 1 }] });
-    expect(fireCritTriggers(c, 'tete')).toHaveLength(1);
+  it('deux déclencheurs identiques produisent un seul Test', () => {
+    expect(fireCritTriggers(C({ traumas: [armed(), { ...armed(), uid: 't2' }], conditions: [extenue] }), 'tete')).toHaveLength(1);
   });
 
-  it('bout-en-bout : critique tête SUBSÉQUENT pendant Exténué → le nœud armé part en `testFlow` (jamais roulé au moteur)', () => {
-    const c = C({ traumas: [armed()], conditions: [{ id: 'extenue', value: 1 }] });
-    const crit = resolveCritique('ldb', c, 'tete', seq([28]), undefined, cat); // 26-30 Frappe à l'oreille (rangée sans nœud propre)
-    expect(crit.testFlow?.kind).toBe('test');
-    const noeud = crit.testFlow as Extract<typeof crit.testFlow, { kind: 'test' }>;
-    expect(noeud.test.difficulty).toBe('accessible');
-    expect(hasCondOp(spellOps(noeud.echec, 'target') as never, 'inconscient')).toBe(true);
-    expect(hasCondOp(crit.ops as never, 'inconscient')).toBe(false); // l'issue n'est pas tranchée dans le moteur
+  it('le Critique suivant rend le Test différé et ne joue aucune de ses branches', () => {
+    const c = C({ traumas: [armed()], conditions: [extenue] });
+    const crit = resolveCritique('ldb', c, 'tete', deFixe(2), undefined, cat);
+    expect(crit.critique.rangee.id).toBe(apres);
+    const noeud = crit.testFlow;
+    if (noeud?.kind !== 'test') throw new Error('Test différé attendu');
+    expect(noeud.test.difficulty).toBe('intermediaire');
+    expect(hasCondOp(spellOps(noeud.echec, 'target'), 'inconscient')).toBe(true);
+    expect(hasCondOp(crit.ops, 'inconscient')).toBe(false);
   });
-});
 
-describe('#194 — stampCriticalEscalation : dédup du critTrigger (une commotion déjà armée ne ré-arme pas)', () => {
-  const commotionEsc = (critiqueDoc('ldb', 'tete', cat).entries.find((e) => e.id === 'commotion-cerebrale') as { escalation: import('../data/schemas/catalogue/criticals').CritEscalation }).escalation;
-  it('onNextCritWhileCondition présent mais un critTrigger équivalent existe déjà → aucun nouveau stamp', () => {
-    const existing: Trauma[] = [{
-      uid: 't2', label: 'x', location: 'tete' as HitLocation,
-      critTrigger: {
-        location: 'tete', whileCondition: 'extenue',
-        test: { kind: 'test', test: { difficulty: 'accessible' }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } },
-      },
-    }];
-    const traumas: Trauma[] = [];
-    stampCriticalEscalation(traumas, commotionEsc, 'tete', C({}), seq([1]), existing, undefined, cat);
-    expect(traumas.some((t) => t.critTrigger)).toBe(false);
-  });
-  it('aucun critTrigger préexistant → stamp effectué', () => {
-    const traumas: Trauma[] = [];
-    stampCriticalEscalation(traumas, commotionEsc, 'tete', C({}), seq([1]), [], undefined, cat);
-    expect(traumas.some((t) => t.critTrigger?.whileCondition === 'extenue')).toBe(true);
+  describe('armement sans doublon', () => {
+    const esc = critiqueDoc('ldb', 'tete', cat).entries.find((e) => e.id === declencheur)?.escalation;
+    it('un déclencheur équivalent empêche le nouvel armement', () => {
+      const traumas: Trauma[] = [];
+      stampCriticalEscalation(traumas, esc, 'tete', C(), deFixe(1), [armed()], undefined, cat);
+      expect(traumas.some((t) => t.critTrigger)).toBe(false);
+    });
+    it('sans déclencheur équivalent, le Test est armé', () => {
+      const traumas: Trauma[] = [];
+      stampCriticalEscalation(traumas, esc, 'tete', C(), deFixe(1), [], undefined, cat);
+      expect(traumas.some((t) => t.critTrigger?.whileCondition === 'extenue')).toBe(true);
+    });
   });
 });
