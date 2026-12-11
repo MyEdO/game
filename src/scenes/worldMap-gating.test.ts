@@ -5,25 +5,49 @@
  * `ConditionCtx` fabriqué par l'appelant ; sans `ctx`, la carte est intégralement ouverte.
  */
 import { describe, it, expect } from 'vitest';
-import { parseProject, routesCliquables, routesFrom, routesEtat, visiblePlaces, type WorldMap } from '../noyau/worldMap';
+import { parseProject, refusDAcces, routesCliquables, routesFrom, routesEtat, visiblePlaces, type WorldMap } from '../noyau/worldMap';
 import { emptyNarratif } from '../noyau/monde/campaignNarratif';
 import { emptyScene } from '../noyau/monde/scene';
-import type { ConditionCtx } from '../engine/flowCore';
-import paquetDeTest from './fixtures/paquet-de-test.json';
+import { LIVRE_DE_SCENE } from '../noyau/monde/sceneCatalogue.testkit';
+import { conditionCtxDe } from '../noyau/bourseFlow';
+import { etatInitialDuJeu } from '../noyau/etat';
+import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import type { Condition, ConditionCtx } from '../engine/flowCore';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 const ctx = (flags: Record<string, boolean> = {}): ConditionCtx => ({ flags, gameTime: 0 });
 
-function carteDe(nom: string, doc: unknown): WorldMap {
-  const map = parseProject(doc).worldMap;
-  if (!map) throw new Error(`${nom} : paquet sans worldMap — la mesure perd son sujet.`);
-  return map;
-}
+const carriere = idDeFixtureSousCatalogue('career', 'carriere-du-batelier-du-banc', undefined, catalogueDeTest({}));
+const source = { book: 'livre-de-base', page: 1 } as const;
+const catalogueAuStatut = (tier: 'argent' | 'bronze') => catalogueDeTest({
+  ...LIVRE_DE_SCENE,
+  'classes.json': [{ id: 'citadins', type: 'classes', label: 'Classe du banc', source, trappings: [] }],
+  'careers.json': [{ id: carriere, type: 'careers', label: 'Batelier du banc', class: { id: 'citadins' }, source }],
+  'careerLevels.json': [{
+    id: `${carriere}-1`, type: 'careerLevels', label: 'Premier niveau du batelier', career: { id: carriere },
+    level: 1, status: { tier, standing: 2 }, skills: [], talents: [], characteristics: [], trappings: [], source,
+  }],
+  'skills.json': [{
+    id: 'charme', type: 'skills', label: 'Charme du banc', characteristic: 'sociabilite', acces: 'base', specs: [], source,
+  }],
+});
+const CAT = catalogueAuStatut('argent');
+const CAT_BRONZE = catalogueAuStatut('bronze');
 
-/** Carte du paquet de test SANS gating : elles mesurent la non-régression (même offre avec et sans ctx). */
-const cartesNonGatees: [string, WorldMap][] = [
-  ['paquet-de-test.json', carteDe('paquet-de-test.json', paquetDeTest)],
-];
+const carteNonGatee: WorldMap = {
+  id: 'carte-du-triangle',
+  label: 'Les trois relais',
+  places: [
+    { id: lieuDeTest('relais-a'), label: 'Relais A', pos: { x: 20, y: 50 }, scene: { id: 's-a' } },
+    { id: lieuDeTest('relais-b'), label: 'Relais B', pos: { x: 80, y: 50 }, scene: { id: 's-b' } },
+    { id: lieuDeTest('relais-c'), label: 'Relais C', pos: { x: 50, y: 20 }, scene: { id: 's-b' } },
+  ],
+  routes: [
+    { id: 'a-b', a: { id: lieuDeTest('relais-a') }, b: { id: lieuDeTest('relais-b') }, km: 10, modes: ['pied', 'diligence'] },
+    { id: 'a-c', a: { id: lieuDeTest('relais-a') }, b: { id: lieuDeTest('relais-c') }, km: 12, modes: ['pied'] },
+    { id: 'b-c', a: { id: lieuDeTest('relais-b') }, b: { id: lieuDeTest('relais-c') }, km: 8, modes: ['pied'] },
+  ],
+};
 
 /** Carte-FIXTURE portant les DEUX axes sur le MÊME flag : le cap donné au quai révèle l'îlot ET ouvre
  *  la traversée. C'est la forme qu'une campagne à chapitres pose — construite ici (#1709), jamais
@@ -47,8 +71,9 @@ const carteBarge: WorldMap = {
   }],
 };
 
-describe('cartes RÉELLES sans `when` — l’offre est identique avec et sans ctx', () => {
-  it.each(cartesNonGatees)('%s : lieux et routes inchangés', (_nom, map) => {
+describe('carte sans `when` — l’offre est identique avec et sans ctx', () => {
+  it('conserve tous les lieux et routes', () => {
+    const map = carteNonGatee;
     expect(map.places.length).toBeGreaterThan(0);
     expect(map.routes.length).toBeGreaterThan(0);
     expect(map.places.some((p) => p.when)).toBe(false);
@@ -190,28 +215,75 @@ describe('`routesEtat` — lecteur de la VUE : TOUTES les routes du lieu, chacun
     ]);
   });
 
-  it('cartes RÉELLES sans `when` : `routesEtat` rend exactement l’offre de `routesFrom`', () => {
-    for (const [, map] of cartesNonGatees) {
-      for (const p of map.places) {
-        expect(routesEtat(map, p.id, ctx()).map((e) => e.route)).toEqual(routesFrom(map, p.id, ctx()));
-        expect(routesEtat(map, p.id, ctx()).every((e) => e.ouverte)).toBe(true);
-      }
+  it('carte sans `when` : `routesEtat` rend exactement l’offre de `routesFrom`', () => {
+    for (const p of carteNonGatee.places) {
+      expect(routesEtat(carteNonGatee, p.id, ctx()).map((e) => e.route)).toEqual(routesFrom(carteNonGatee, p.id, ctx()));
+      expect(routesEtat(carteNonGatee, p.id, ctx()).every((e) => e.ouverte)).toBe(true);
     }
   });
 });
 
-describe('AUTHORING verrouillé par CONSTRUCTION — le schéma refuse la carte qui mentirait au joueur', () => {
-  const projet = (map: unknown) => ({
-    type: 'projet',
-    id: 'fixture-gating',
-    label: 'Fixture de gating',
-    versionContenu: 1,
-    maison: 'fixture de test',
-    scenes: ['s-auberge', 's-altdorf', 's-bogenhafen'].map((id) => ({ ...emptyScene(id, 3, 3), label: id })),
-    worldMap: map,
-    narratif: emptyNarratif(),
-  }) as unknown;
+const projet = (map: unknown) => ({
+  type: 'projet',
+  id: 'fixture-gating',
+  label: 'Fixture de gating',
+  versionContenu: 1,
+  maison: 'fixture de test',
+  scenes: ['s-auberge', 's-altdorf', 's-bogenhafen'].map((id) => ({ ...emptyScene(id, 3, 3, CAT), label: id })),
+  worldMap: map,
+  narratif: emptyNarratif(),
+});
 
+describe('le statut du groupe est lu dans le catalogue de la partie', () => {
+  const seuil: Condition = { kind: 'status', atLeast: { tier: 'argent', standing: 1 } };
+  const raison = 'La route est réservée aux bateliers de rang Argent.';
+  const carteAuStatut = parseProject(projet({
+    ...carteGatee,
+    places: carteGatee.places.map((p) => p.id === 'bogenhafen' ? { ...p, when: seuil } : p),
+    routes: carteGatee.routes.map((r) => r.id === 'altdorf-auberge-retour' ? { ...r, when: seuil, refus: { texte: raison } } : r),
+  }), CAT).worldMap!;
+  const heros = { id: 'batelier-du-banc', career: carriere, careerLevel: 1 } satisfies NonNullable<ConditionCtx['party']>[number];
+  const partie = { ...etatInitialDuJeu(0), worldMap: carteAuStatut };
+  const contextes = [CAT, CAT_BRONZE, CAT].map((catalogue) => ({
+    ...conditionCtxDe({ ...partie, catalogue }),
+    party: [heros],
+  }));
+  const verrou = carteAuStatut.routes[1];
+  const depart = lieuDeTest('altdorf');
+
+  it('révèle le lieu en Argent, le masque en Bronze et le retrouve sous le premier catalogue', () => {
+    expect(contextes.map((c) => visiblePlaces(carteAuStatut, c).map((p) => p.id))).toEqual([
+      ['auberge', 'altdorf', 'bogenhafen'],
+      ['auberge', 'altdorf'],
+      ['auberge', 'altdorf', 'bogenhafen'],
+    ]);
+  });
+
+  it('offre le retour en Argent et expose son refus en Bronze même quand les deux extrémités restent visibles', () => {
+    expect(contextes.map((c) => refusDAcces(verrou, c))).toEqual([null, raison, null]);
+    expect(contextes.map((c) => routesEtat(carteAuStatut, depart, c))).toEqual([
+      [{ route: carteAuStatut.routes[0], ouverte: true }, { route: verrou, ouverte: true }],
+      [{ route: carteAuStatut.routes[0], ouverte: true }, { route: verrou, ouverte: false }],
+      [{ route: carteAuStatut.routes[0], ouverte: true }, { route: verrou, ouverte: true }],
+    ]);
+    expect(contextes.map((c) => routesFrom(carteAuStatut, depart, c).map((r) => r.id))).toEqual([
+      ['auberge-altdorf', 'altdorf-auberge-retour'],
+      ['auberge-altdorf'],
+      ['auberge-altdorf', 'altdorf-auberge-retour'],
+    ]);
+    expect(routesCliquables(carteAuStatut, depart, contextes[1])).toContainEqual({ route: verrou, ouverte: false });
+  });
+
+  it('conserve le contexte littéral et l’ouverture de la carte sans contexte', () => {
+    const litteral: ConditionCtx = { ...ctx(), party: [heros] };
+    expect(visiblePlaces(carteAuStatut, litteral).map((p) => p.id)).toEqual(['auberge', 'altdorf']);
+    expect(refusDAcces(verrou, litteral)).toBe(raison);
+    expect(visiblePlaces(carteAuStatut)).toEqual(carteAuStatut.places);
+    expect(routesFrom(carteAuStatut, depart)).toEqual(carteAuStatut.routes);
+  });
+});
+
+describe('AUTHORING verrouillé par CONSTRUCTION — le schéma refuse la carte qui mentirait au joueur', () => {
   it('`when` posé sans `refus` : REFUSÉ — un trajet fermable doit dire au joueur POURQUOI', () => {
     const muette = {
       ...carteGatee,
@@ -221,9 +293,9 @@ describe('AUTHORING verrouillé par CONSTRUCTION — le schéma refuse la carte 
         return reste;
       }),
     };
-    expect(() => parseProject(projet(muette))).toThrow(/refus/);
+    expect(() => parseProject(projet(muette), CAT)).toThrow(/refus/);
     // La MÊME carte, `refus` en place, passe : c'est bien l'invariant qui mord, pas la forme.
-    expect(() => parseProject(projet(carteGatee))).not.toThrow();
+    expect(() => parseProject(projet(carteGatee), CAT)).not.toThrow();
   });
 
   it('`when` dont le kind n’est pas évaluable au contexte de la carte : REFUSÉ (il serait FAUX en silence)', () => {
@@ -235,7 +307,7 @@ describe('AUTHORING verrouillé par CONSTRUCTION — le schéma refuse la carte 
           : p,
       ),
     };
-    expect(() => parseProject(projet(horsPortee as WorldMap))).toThrow(/compare/);
+    expect(() => parseProject(projet(horsPortee), CAT)).toThrow(/compare/);
   });
 
   it('kind hors portée IMBRIQUÉ sous `all`/`not` : refusé aussi (la récursion ne l’oublie pas)', () => {
@@ -247,7 +319,7 @@ describe('AUTHORING verrouillé par CONSTRUCTION — le schéma refuse la carte 
           : r,
       ),
     };
-    expect(() => parseProject(projet(imbrique as WorldMap))).toThrow(/foeInLoS/);
+    expect(() => parseProject(projet(imbrique), CAT)).toThrow(/foeInLoS/);
   });
 
   it('l’algèbre ÉVALUABLE passe entière, imbrication comprise (drapeaux, horloge, groupe, bourse)', () => {
@@ -269,23 +341,13 @@ describe('AUTHORING verrouillé par CONSTRUCTION — le schéma refuse la carte 
           : p,
       ),
     };
-    expect(() => parseProject(projet(riche as WorldMap))).not.toThrow();
+    expect(() => parseProject(projet(riche), CAT)).not.toThrow();
   });
 });
 
 describe('`refus` — raison JOUEUR transportée jusqu’au consommateur (rendue par `GatedAction`)', () => {
   it('survit au parse du paquet et est portée par la route offerte', () => {
-    const doc = {
-      type: 'projet',
-      id: 'fixture-gating',
-      label: 'Fixture de gating',
-      versionContenu: 1,
-      maison: 'fixture de test',
-      scenes: ['s-auberge', 's-altdorf', 's-bogenhafen'].map((id) => ({ ...emptyScene(id, 3, 3), label: id })),
-      worldMap: carteGatee,
-      narratif: emptyNarratif(),
-    };
-    const map = parseProject(doc as unknown).worldMap!;
+    const map = parseProject(projet(carteGatee), CAT).worldMap!;
     const route = routesFrom(map, lieuDeTest('altdorf'), ctx()).find((r) => r.id === 'altdorf-auberge-retour')!;
     expect(route.refus?.texte).toBe('La route du relais est derrière vous.');
     expect(route.when).toEqual({ kind: 'not', of: { kind: 'flag', expr: 'edo-ch1-clos' } });
