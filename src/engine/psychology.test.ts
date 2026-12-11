@@ -1,6 +1,6 @@
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
-import { describe, it, expect } from 'vitest';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import {
   parsePsychTraits,
   peurTerreurFromSize,
@@ -15,17 +15,27 @@ import {
   effectivePsychTraits,
   calmeValue,
   sourceCombattant,
+  vise,
 } from './psychology';
 import { makeRNG } from './dice';
 import type { Combatant } from './types';
 import { applyOps } from './ops';
 import { deFixe } from './dice.testkit';
 import { ciblePsy } from './psych/ciblage';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { bibliothequeDe, composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { brancherLeCatalogue, catalogueBranche } from './policy';
 import { LIVRE_DE_LA_PSYCHOLOGIE as livre } from './psychologieDeTest.testkit';
-import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
+import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from './combattantDeTest.testkit';
 
-const cat = catalogueDeTest(livre);
+const cat = catalogueDeTest({
+  ...livre,
+  'reglesOptionnelles.json': [
+    ...livre['reglesOptionnelles.json'],
+    { type: 'reglesOptionnelles', id: 'test-etendu-dr-minimum', label: 'Minimum de DR du test',
+      ref: 'LDB 12 l.185', group: 'Tests', kind: 'flag', default: false, coeur: '4e' },
+  ],
+});
 
 describe('Psychologie (pur)', () => {
   it('parsePsychTraits : « Peur N » / « Terreur N » / Immunité', () => {
@@ -49,15 +59,15 @@ describe('Psychologie (pur)', () => {
     expect(parsePsychTraits([{ id: 'animosite', arg: 'un au choix' }], cat).psychTraits).toEqual([{ type: 'animosite', cible: undefined }]);
   });
   it('peurTerreurFromSize : écart ≥1 → Peur ; ≥2 → Terreur (Indice = écart)', () => {
-    expect(peurTerreurFromSize('grande', 'moyenne')).toEqual({ kind: 'peur', indice: 1 });
-    expect(peurTerreurFromSize('enorme', 'moyenne')).toEqual({ kind: 'terreur', indice: 2 });
-    expect(peurTerreurFromSize('moyenne', 'moyenne')).toBeNull();
-    expect(peurTerreurFromSize('petite', 'grande')).toBeNull(); // plus petit ne fait pas peur
+    expect(peurTerreurFromSize('grande', 'moyenne', cat)).toEqual({ kind: 'peur', indice: 1 });
+    expect(peurTerreurFromSize('enorme', 'moyenne', cat)).toEqual({ kind: 'terreur', indice: 2 });
+    expect(peurTerreurFromSize('moyenne', 'moyenne', cat)).toBeNull();
+    expect(peurTerreurFromSize('petite', 'grande', cat)).toBeNull(); // plus petit ne fait pas peur
   });
   it('pasDePeur : cumule le DR jusqu’à l’Indice (surmontée), LDB 21 l.25', () => {
-    expect(pasDePeur(0, { success: true, sl: 1 }, 2)).toEqual({ calmeDR: 1, surmontee: false });
-    expect(pasDePeur(1, { success: true, sl: 1 }, 2)).toEqual({ calmeDR: 2, surmontee: true });
-    expect(pasDePeur(1, { success: false, sl: -3 }, 2)).toEqual({ calmeDR: 0, surmontee: false });
+    expect(pasDePeur(0, { success: true, sl: 1 }, 2, false, cat)).toEqual({ calmeDR: 1, surmontee: false });
+    expect(pasDePeur(1, { success: true, sl: 1 }, 2, false, cat)).toEqual({ calmeDR: 2, surmontee: true });
+    expect(pasDePeur(1, { success: false, sl: -3 }, 2, false, cat)).toEqual({ calmeDR: 0, surmontee: false });
   });
   it('Terreur ratée : Brisé = Indice + |DR négatifs| ; la Peur héritée n’est pas surmontée, LDB 21 l.54-56', () => {
     const c = blessuresSurLeProfil({
@@ -151,14 +161,6 @@ describe('Acquisition de Traits psychologiques (ADE II Annexe I, règle FACULTAT
     expect(calmeDAcquisition(c, 'accessible', fixed(1), cat)!.success).toBe(true);
   });
 
-  it('le Calme d’acquisition utilise les bandes automatiques de la partie', () => {
-    const cat = catalogueDeTest({
-      ...livre,
-      regles: { 'psycho-acquisition-optionnelle': true, 'test-bandes-auto': 'inverted' },
-    });
-    expect(calmeDAcquisition(mk(), 'intermediaire', fixed(96), cat)).toMatchObject({ roll: 96, success: true });
-  });
-
   it('Trauma : Hostilité (Animosité) ou Haine envers un Groupe, ou une Phobie, sans défaut (LDB 21 l.93 ; arbitrage du 2026-11-18)', () => {
     expect([...TRAITS_DE_TRAUMA].sort()).toEqual(['animosite', 'haine', 'phobie']);
     const cat = catalogueDeTest({
@@ -205,5 +207,82 @@ describe('Talent qui confère un Trait psy : même chemin que le Trait (LDB 10 l
     const c = porteur([{ talentId: 'haine', times: 1 }]);
     expect(effectivePsychTraits(c, cat).filter((p) => p.cible)).toEqual([]);
     expect(targetedTrigger(c, [sourceCombattant(orque)], cat)).toBeNull();
+  });
+});
+
+describe('Les lectures de Psychologie suivent le catalogue de leur partie', () => {
+  const groupe = {
+    type: 'groups', id: 'engagement-du-test', label: 'Groupe relatif du test', relatif: 'engagesAvecPorteur',
+  } as const;
+  const livrePrive = { ...livreDe(cat), 'groups.json': [...livre['groups.json'], groupe] };
+  const a = catalogueDeTest({
+    ...livrePrive,
+    regles: {
+      'combat-aa-blessures': 'aa', 'combat-mort-subite': 'tous', 'test-etendu-dr-minimum': true,
+      'psycho-acquisition-optionnelle': true, 'test-bandes-auto': 'inverted',
+    },
+  });
+  const b = catalogueDeTest({
+    ...livrePrive,
+    regles: {
+      'combat-aa-blessures': 'ldb', 'combat-mort-subite': 'tous', 'test-etendu-dr-minimum': false,
+      'psycho-acquisition-optionnelle': true, 'test-bandes-auto': 'normal',
+    },
+  });
+  const c = catalogueDeTest({ ...livrePrive, regles: { 'combat-mort-subite': 'off', 'test-bandes-auto': 'off' } });
+  const lireC = vi.fn(() => c);
+  let precedent: Catalogue | null;
+  const catalogues = [a, b, a];
+
+  beforeEach(() => {
+    precedent = catalogueBranche();
+    lireC.mockClear();
+    brancherLeCatalogue(lireC);
+  });
+
+  afterEach(() => {
+    const catalogueAvant = precedent;
+    brancherLeCatalogue(catalogueAvant === null ? null : () => catalogueAvant);
+  });
+
+  const figurant = combattantDeTest({
+    id: 'figurant', kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, wounds: blessuresDeBase(10, 0),
+  });
+  const porteur = combattantDeTest({ kind: 'heros', engagedWith: [figurant.id], characteristics: { 'force-mentale': 35 } });
+
+  it('la visée relative lit la Mort Subite du figurant engagé dans cette partie (AA 07 l.65)', () => {
+    const lectures = catalogues.map((cat) => vise(ciblePsy.groupe(groupe.id), sourceCombattant(figurant), 'percu', porteur, cat));
+    expect(lectures).toEqual([false, true, false]);
+    expect(lireC).not.toHaveBeenCalled();
+  });
+
+  it('un succès à zéro DR atteint l’Indice selon la règle de Test étendu de cette partie (LDB 12 l.185)', () => {
+    const pas = { success: true, sl: 0 };
+    expect(catalogues.map((cat) => pasDePeur(0, pas, 1, false, cat))).toEqual([
+      { calmeDR: 1, surmontee: true },
+      { calmeDR: 0, surmontee: false },
+      { calmeDR: 1, surmontee: true },
+    ]);
+    expect(lireC).not.toHaveBeenCalled();
+  });
+
+  it('le pas de Peur retient le cœur de la partie du Test étendu', () => {
+    const coeur5e = composer(bibliothequeDe(b), { coeur: '5e', regles: {} });
+    expect([b, coeur5e, b].map((cat) => pasDePeur(0, { success: false, sl: -2 }, 1, false, cat))).toEqual([
+      { calmeDR: 0, surmontee: false },
+      { calmeDR: -2, surmontee: false },
+      { calmeDR: 0, surmontee: false },
+    ]);
+    expect(lireC).not.toHaveBeenCalled();
+  });
+
+  it('le Calme d’acquisition jette 96 avec les bandes automatiques de cette partie', () => {
+    const jets = catalogues.map((cat) => calmeDAcquisition(porteur, 'intermediaire', deFixe(96), cat));
+    expect(jets).toMatchObject([
+      { roll: 96, success: true },
+      { roll: 96, success: false },
+      { roll: 96, success: true },
+    ]);
+    expect(lireC).not.toHaveBeenCalled();
   });
 });
