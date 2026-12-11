@@ -103,7 +103,7 @@ describe('les lectures de l’édition', () => {
   it('propose au personnage les copies des seuls prétirés de son catalogue', () => {
     const scene = emptyScene('atelier-de-lecture', 4, 4, CAT);
     const projet = { scenes: [scene], narratif: emptyNarratif() };
-    const personnage: SceneEntity = { id: 'passeur', kind: 'personnage', pos: { x: 1, y: 1 } };
+    const personnage: SceneEntity = { id: 'passeur', kind: 'personnage', pos: { x: 1, y: 1 }, heros: FICHE };
     const cadre = { scene, projet, source: sourceServie(null), catalogue: CAT };
 
     expect(choixDuChamp('entite', personnage, ['heros'], cadre)).toEqual([
