@@ -812,6 +812,7 @@ import {
   routeTriggeredTest,
   bandeTriggeredTest,
   rollFrozenOpposedAttacker,
+  sujetDeLOpposition,
   frozenOpposedBatchStep,
   simpleBatchTestStep,
   jouerLesFinsDEffet,
@@ -1237,13 +1238,13 @@ export function applySurprise(get: Get, set: SetFn, surprisedSide: 'groupe' | 'e
   };
   // Embusqueur (Discrétion, FIGÉE comme attaquant opposé) vs guetteurs (Perception, les défenseurs qui jettent).
   const difficulty: Difficulty = 'intermediaire';
+  const opposition: NonNullable<FlowTest['opposed']> = { attacker: 'agilite', attackerSkill: 'discretion', attackerBonusSL: sneakDR };
   const test: FlowTest = {
-    skill: { id: 'perception' }, difficulty, label: 'Surprise', stake: combatStakeRef('embuscade-reperer', undefined, cat),
-    opposed: { attacker: 'agilite', attackerSkill: 'discretion', attackerBonusSL: sneakDR },
+    skill: { id: 'perception' }, difficulty, label: 'Surprise', stake: combatStakeRef('embuscade-reperer', undefined, cat), opposed: opposition,
   };
   const branches = { onSuccess: EMPTY_FLOW, onFail: onLose }; // le guetteur résiste → pas de Surprise
   // UN SEUL jet d'embusqueur pour toute l'embuscade (l.77) : tiré ici, partagé par la bande et les inlines.
-  const aT = rollFrozenOpposedAttacker(sneak, test.opposed!, difficulty, cat);
+  const aT = rollFrozenOpposedAttacker(sneak, sujetDeLOpposition(opposition), difficulty, sneakDR, cat);
   // SURFACE (#1262), pas affordance locale : le guetteur d'un AUTRE siège entre dans la bande — c'est SON
   // joueur qui roulera sa rangée. Les deux boucles lisent le MÊME prédicat : décaler l'une perdrait le
   // Test (ni rangée ni inline) ou le doublerait.

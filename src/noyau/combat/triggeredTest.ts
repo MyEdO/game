@@ -36,6 +36,7 @@ import { testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { getTestPolicy } from '../../engine/testPolicy';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
+import type { SujetDuJet } from '../../data/schemas/grammaire/mecanique';
 import {
   type EffectOp,
   type FlowTest,
@@ -260,9 +261,11 @@ export function simpleTriggeredTestStep(
   }, cat);
 }
 
-/** PRÉ-JET FIGÉ de l'ATTAQUANT d'un Test opposé (`FlowTest.opposed`) — SOURCE UNIQUE des deux voies.
+/** PRÉ-JET FIGÉ de l'ATTAQUANT d'un Test opposé — SOURCE UNIQUE de tout gel d'adversaire (Test de donnée
+ *  `FlowTest.opposed`, embuscade, Test `contre` de Distraire, entrave d'une récupération). `sujet` : ce que la
+ *  ligne teste, spécialisation de sa Compétence et Caractéristique explicite comprises.
  *  L'attaquant jette à la Difficulté DÉCLARÉE du Test (LDB 12 l.166), et son bonus de DR propre
- *  (`attackerBonusSL` — Furtif sur la Discrétion, LDB 85) est baké dans le `sl` figé, si bien que la
+ *  (`bonusSL` — Furtif sur la Discrétion, LDB 85) est baké dans le `sl` figé, si bien que la
  *  voie cascade (`meta.opposed.aT`) et la voie inline ré-opposent à l'identique. Le producteur d'une
  *  opposition à N défenseurs l'appelle LUI-MÊME, une fois, et passe le résultat en `ctx.opposedFreeze`.
  *  Ligne montée par le MONTEUR CANONIQUE (HORS canal combat, comme le défenseur qu'il affronte) : le
@@ -272,18 +275,23 @@ export function simpleTriggeredTestStep(
  *  produites (États de l'attaquant, passifs) ne franchissent pas ce retour — une rangée d'affichage
  *  reconstruite depuis ce seul jet en réconcilierait l'écart en chip « autres » (#1153, ticket ouvert). */
 export function rollFrozenOpposedAttacker(
-  attacker: Combatant, opp: NonNullable<FlowTest['opposed']>, difficulty: Difficulty, cat: Catalogue = catalogueDuProcessus(),
+  attacker: Combatant, sujet: SujetDuJet, difficulty: Difficulty, bonusSL = 0, cat: Catalogue = catalogueDuProcessus(),
 ): TestResult {
-  const line = rollLine({ actor: attacker, test: { skill: opp.attackerSkill ? { id: opp.attackerSkill } : undefined, characteristic: opp.attacker }, difficulty }, cat);
-  const teste: TestDesigne = opp.attackerSkill ? { skill: { id: opp.attackerSkill } } : { characteristic: opp.attacker };
+  const line = rollLine({ actor: attacker, test: sujet, difficulty }, cat);
   const policy = getTestPolicy(cat);
-  const r = jeterLeTest({ porteur: attacker.id, teste }, cibleDe(line), battleRng(), undefined, policy, cat);
-  return { ...bumpSL(r, opp.attackerBonusSL ?? 0, policy), base: line.base };
+  const r = jeterLeTest({ porteur: attacker.id, teste: designeGaranti(sujet, 'attaquant du Test opposé') }, cibleDe(line), battleRng(), undefined, policy, cat);
+  return { ...bumpSL(r, bonusSL, policy), base: line.base };
+}
+
+/** Ce que teste l'attaquant d'un Test opposé de donnée (`FlowTest.opposed`) : sa Compétence et sa Caractéristique
+ *  explicite, ensemble. AA 08 l.83 */
+export function sujetDeLOpposition(opp: NonNullable<FlowTest['opposed']>): SujetDuJet {
+  return { skill: opp.attackerSkill ? { id: opp.attackerSkill } : undefined, characteristic: opp.attacker };
 }
 
 /**
- * LE CÔTÉ ATTAQUANT tel qu'il voyage dans le GEL d'un Test opposé : la STRUCTURE de son Test — CELLE
- * QU'IL A JETÉE (`rollFrozenOpposedAttacker` ci-dessus) — dont le rendu DÉRIVE le libellé de la
+ * LE CÔTÉ ATTAQUANT tel qu'il voyage dans le GEL d'un Test opposé : la STRUCTURE de son Test — sa
+ * Compétence, sinon sa Caractéristique (`CeQueTeste`, qui n'en nomme qu'une) — dont le rendu DÉRIVE le libellé de la
  * ligne ; et, seulement quand la donnée en AUTHORE un, le libellé qu'aucune structure ne peut porter
  * (`FlowTest.opposed.attackerLabel` : « Force/Athlétisme », une alternative). Aucun libellé n'est
  * composé ici : un flux déclare, le renderer écrit.
@@ -603,7 +611,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   // Un freeze FOURNI par le producteur (`ctx.opposedFreeze`) n'est jamais re-jeté : c'est l'opposition
   // UNIQUE de la situation (N défenseurs, un seul jet d'attaquant — LDB 13 l.67).
   const aT: TestResult | undefined = opp && attacker
-    ? (ctx.opposedFreeze ?? rollFrozenOpposedAttacker(attacker, opp, decision.declaree, cat))
+    ? (ctx.opposedFreeze ?? rollFrozenOpposedAttacker(attacker, sujetDeLOpposition(opp), decision.declaree, opp.attackerBonusSL, cat))
     : undefined;
   // Piège-lame : on COMPLÈTE le freeze avec le DR de l'attaquant que CE Test jette (`aT`), pour que la
   // conséquence `breakBlade` recompose la marge nette sans re-jeter l'attaquant.

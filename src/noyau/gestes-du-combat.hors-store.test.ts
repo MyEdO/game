@@ -15,6 +15,7 @@ import { ouvrirLEtape } from './rollSeam';
 import { entiteDeLaLigne } from './combatLog';
 import { heroDuDuel, ouvrirLeCombat } from './combatDeTest.testkit';
 import { deDeCombat, franchirLeRound } from './ouvertureDuTour.testkit';
+import { draineCascade } from './cascade.testkit';
 import { seedBattleRng } from './battleRng';
 import { setCadence } from '../engine/cadence';
 import { ligneDeTexte } from '../engine/journal';
@@ -269,19 +270,12 @@ describe('le coût de l’étape d’un geste suit le `coutAction` de son action
   const arme = [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }] as never;
   /** L'Action prise et le Mouvement dépensé de l'actif. */
   const cout = () => [g().battle!.acted, g().battle!.movementUsed];
-  /** La cascade ouverte, s'il en reste une, jetée et validée jusqu'au bout. */
-  const solder = () => {
-    for (let i = 0; i < 5 && g().pendingCascade; i++) {
-      g().jetLancer('cascade');
-      g().jetValider('cascade');
-    }
-  };
 
   it('la Frénésie paie l’Action', () => {
     poser([combattant({ id: 'e', kind: 'ennemi', pos: { x: 5, y: 5 } }), combattant({ id: 'h', pos: { x: 6, y: 5 } })], 'e');
     deDeCombat(5);
     ouvrirLEtape(g, banc.setState, etapeDeFrenesie(g, g().battle!.combatants.find((c) => c.id === 'e')!)!, 'Frénésie');
-    solder();
+    draineCascade(g, 5);
     expect(cout()).toEqual([true, 0]);
   });
 
@@ -291,7 +285,7 @@ describe('le coût de l’étape d’un geste suit le `coutAction` de son action
     deDeCombat(5);
     const e = g().battle!.combatants.find((c) => c.id === 'e')!;
     ouvrirLEtape(g, banc.setState, etapeDeDissipation(g, e, { spellId: 'malefice', casterId: 'x', ni: 9, label: 'Maléfice' } as never)!, 'Dissipation');
-    solder();
+    draineCascade(g, 5);
     expect(cout()).toEqual([true, 0]);
   });
 
@@ -300,7 +294,7 @@ describe('le coût de l’étape d’un geste suit le `coutAction` de son action
     poser([combattant({ id: 'h', pos: { x: 5, y: 5 }, weapons: arbalete }), combattant({ id: 'e', kind: 'ennemi', pos: { x: 9, y: 9 } })], 'h');
     deDeCombat(5);
     g().rechargerLArme('arb');
-    solder();
+    draineCascade(g, 5);
     expect(cout()).toEqual([true, 0]);
   });
 
@@ -308,7 +302,7 @@ describe('le coût de l’étape d’un geste suit le `coutAction` de son action
     poser([combattant({ id: 'h', pos: { x: 5, y: 5 }, conditions: [{ id: 'empetre', value: 1 }] as never }), combattant({ id: 'e', kind: 'ennemi', pos: { x: 9, y: 9 } })], 'h');
     deDeCombat(5);
     g().seRemettreDeLEtat('empetre');
-    solder();
+    draineCascade(g, 5);
     expect(cout()).toEqual([true, 0]);
   });
 
@@ -316,7 +310,7 @@ describe('le coût de l’étape d’un geste suit le `coutAction` de son action
     poser([combattant({ id: 'h', pos: { x: 5, y: 5 }, talents: [{ talentId: DISTRAIRE, times: 1 }] as never, skills: [{ id: 'athletisme', advances: 0 }] as never }), combattant({ id: 'e', kind: 'ennemi', pos: { x: 6, y: 5 }, weapons: arme })], 'h');
     deDeCombat(5);
     g().tenterDeDistraire('e');
-    solder();
+    draineCascade(g, 5);
     expect([g().battle!.acted, g().battle!.movementUsed > 0]).toEqual([false, true]);
   });
 });

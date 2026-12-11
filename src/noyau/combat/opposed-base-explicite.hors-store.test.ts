@@ -11,7 +11,15 @@ import { hasCondition } from '../../engine/conditions';
 import { REPLIS_DEUX_CIBLES, evaluateTest, resolveOpposed, bumpSL, type TestResult, cibleDuTest } from '../../engine/tests';
 import { jete, drFixe } from '../../engine/tests.testkit';
 import { testValue, skillBaseValue } from '../../engine/skills';
-import { frozenOpposedBatchStep, rollFrozenOpposedAttacker, simpleTriggeredTestStep, simpleBatchTestStep, withDerivedStake } from './triggeredTest';
+import {
+  frozenOpposedBatchStep,
+  resolveFlowTest,
+  rollFrozenOpposedAttacker,
+  simpleTriggeredTestStep,
+  simpleBatchTestStep,
+  withDerivedStake,
+} from './triggeredTest';
+import { heroFaceAUnEnnemi } from '../combatDeTest.testkit';
 import { combatConditionCtx } from './flowEval';
 import { resolveRecoverTest } from './recover';
 import { rollBatchParticipant } from '../cascade';
@@ -96,7 +104,7 @@ describe('G4 — BANDE OPPOSÉE : le départage suit la NUE sur le résolveur de
     let joue = false;
     for (let seed = 1; seed <= 300 && !joue; seed += 1) {
       seedBattleRng(seed);
-      const aT = rollFrozenOpposedAttacker(att, FT_OPP.opposed!, 'intermediaire');
+      const aT = rollFrozenOpposedAttacker(att, { characteristic: 'force' }, 'intermediaire');
       const row = frozenOpposedBatchStep([def], FT_OPP, BRANCHES, EMPTY_FLOW, att, aT)!.participants![0];
       const roll = rollBatchParticipant(row, makeRNG(seed), { aT });
       const verdict = resolveOpposed(aT, { roll: roll.roll, target: roll.target, success: roll.success, sl: roll.sl, isDouble: false, base: row.base });
@@ -242,5 +250,18 @@ describe('G9 — « se libérer » d’Empêtré (`escapeStrength` FIGÉE) : nu 
       banc.getState().jetLancer('cascade');
     }
     expect(REPLIS_DEUX_CIBLES.count).toBe(avant);
+  });
+});
+
+describe('le pré-jet de l’attaquant jette la Caractéristique EXPLICITE de sa Compétence (`FlowTest.opposed.attacker`)', () => {
+  it('Force + Athlétisme, jamais l’Agilité que l’Athlétisme lirait seul', () => {
+    const { H, E } = heroFaceAUnEnnemi(banc, testScene());
+    E.characteristics.force = 60;
+    E.characteristics.agilite = 25;
+    E.skills = [{ id: 'athletisme', advances: 10 }] as never;
+    const test: FlowTest = { skill: { id: 'resistance' }, label: 'Résister', stake: { from: { kind: 'etat', id: 'extenue' } }, opposed: { attacker: 'force', attackerSkill: 'athletisme' } };
+    resolveFlowTest({ get: banc.getState, set: banc.setState, target: H, caster: E, label: 'Résister' }, { kind: 'test', test, reussite: EMPTY_FLOW, echec: EMPTY_FLOW }, EMPTY_FLOW);
+    const etape = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'testDeclenche')!;
+    expect(etape.meta!.opposed!.aT.base, 'Force 60 + 10 avances d’Athlétisme').toBe(70);
   });
 });

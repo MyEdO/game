@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { draineCascade } from '../cascade.testkit';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { avecLeCalendrierDeFixture } from '../../engine/profilsDeVoyageDeTest.testkit';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
@@ -65,7 +66,7 @@ function jouer(requireSL: number | undefined, dr: number) {
   const etape = p.participants[p.cursor];
   const jouees = p.participants.map((s, i) => (i !== p.cursor ? s : { ...s, participants: s.participants!.map((part) => ({ ...part, result: { roll: 40, target: 60, sl: drFixe(dr), success: verdictFixe(true) } })) }));
   set({ pendingCascade: { ...p, participants: jouees } });
-  for (let i = 0; i < 6 && get().pendingCascade; i++) get().jetValider('cascade');
+  draineCascade(get, 6);
   return { requireSL: etape.requireSL, flags: get().flags };
 }
 

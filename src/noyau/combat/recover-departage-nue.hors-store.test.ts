@@ -87,17 +87,13 @@ describe('LDB 12 l.160 — la récupération opposée départage sur les valeurs
   });
 
   it('à DR ÉGAL, la nue la plus haute l’emporte — l’acteur (60) bat l’entrave (50) que ses cibles perdraient', () => {
-    let tie: { actorSL: number; oppSL: number; success: boolean } | null = null;
-    // Les deux jets sont RNG : on cherche le premier germe qui donne un DR égal (départage joué).
-    for (let seed = 1; seed <= 200 && !tie; seed += 1) {
-      seedBattleRng(seed);
-      const st = empetreCharge();
-      banc.getState().jetLancer('cascade', st.id);
-      const r = etape().result;
-      if (estJete(r) && r.sl === entrave().aT.sl) tie = { actorSL: r.sl, oppSL: entrave().aT.sl, success: r.success };
-    }
-    expect(tie, 'aucun DR égal en 200 germes : le cas de départage n’a pas été atteint').not.toBeNull();
-    expect(tie!.success, 'nue 60 > 50 : l’acteur se libère').toBe(true);
+    // Germe 23 : l'acteur tire 07 (DR 3 contre 30), l'entrave 10 (DR 3 contre 40) — un DR égal, départage joué.
+    seedBattleRng(23);
+    const st = empetreCharge();
+    banc.getState().jetLancer('cascade', st.id);
+    const r = etape().result;
+    expect(estJete(r) && r.sl, 'le germe ne donne plus un DR égal : le cas de départage n’est pas atteint').toBe(entrave().aT.sl);
+    expect(estJete(r) && r.success, 'nue 60 > 50 : l’acteur se libère').toBe(true);
   });
 
   it('CONTRAT : l’étape de récupération ne déclenche AUCUN repli deux-cibles (sonde REPLIS_DEUX_CIBLES)', () => {

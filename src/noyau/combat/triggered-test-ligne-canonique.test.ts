@@ -131,7 +131,7 @@ describe('G1 — non-dérive de cible : chaque producteur rend la cible des jume
       for (const d of DIFFS) {
         const def = actor({ id: `opp-${p.nom}-${d}`, conditions: p.conditions as never });
         const att = actor({ id: `att-${p.nom}-${d}` });
-        const aT = rollFrozenOpposedAttacker(att, FT_OPP.opposed!, d, cat);
+        const aT = rollFrozenOpposedAttacker(att, { characteristic: 'force' }, d, 0, cat);
         const st = frozenOpposedBatchStep([def], { ...FT_OPP, difficulty: d }, BRANCHES, EMPTY_FLOW, att, aT, cat)!;
         const row = st.participants![0];
         expect(row.target, `${p.nom}/${d}`).toBe(clampTarget(cibleDuTest(testValue(def, FT_OPP, undefined, cat) + modificateurDeDifficulte(d, '4e'), 'intermediaire', 0, politique), politique, cat).target);
@@ -146,7 +146,7 @@ describe('G1 — non-dérive de cible : chaque producteur rend la cible des jume
       for (const d of DIFFS) {
         const att = actor({ id: `frozen-${p.nom}-${d}`, conditions: p.conditions as never });
         seedBattleRng(4);
-        const aT = rollFrozenOpposedAttacker(att, FT_OPP.opposed!, d, cat);
+        const aT = rollFrozenOpposedAttacker(att, { characteristic: 'force' }, d, 0, cat);
         expect(aT.target, `${p.nom}/${d}`).toBe(clampTarget(cibleDuTest(testValue(att, { characteristic: 'force' }, undefined, cat) + modificateurDeDifficulte(d, '4e'), 'intermediaire', 0, politique), politique, cat).target);
         expect(aT.base, `${p.nom}/${d} : le jet figé porte sa NUE`).toBe(skillBaseValue(att, { characteristic: 'force' }, cat));
       }
@@ -164,7 +164,7 @@ describe('G2 — anti-piège de canal : la voie OPPOSÉE n’emprunte pas `comba
     expect(horsCombat, 'sonde inerte : sans écart mesurable, la garde ne prouverait rien').toBeGreaterThan(combat);
 
     const att = actor({ id: 'att-aveugle' });
-    const aT = rollFrozenOpposedAttacker(att, FT_OPP.opposed!, 'intermediaire', cat);
+    const aT = rollFrozenOpposedAttacker(att, { characteristic: 'force' }, 'intermediaire', 0, cat);
     const row = frozenOpposedBatchStep([c], FT_OPP, BRANCHES, EMPTY_FLOW, att, aT, cat)!.participants![0];
     expect(row.target, 'la rangée opposée jette sur `testValue` (l’aura n’y pèse pas)').toBe(horsCombat);
     expect(row.target).not.toBe(combat);
@@ -248,7 +248,7 @@ describe('SONDE PROMUE — la matrice complète des postures × crans de Difficu
         const def = actor({ id: 'd', conditions: p.conditions as never });
         const att = actor({ id: 'a' });
         seedBattleRng(7);
-        const aT = rollFrozenOpposedAttacker(att, FT_OPP.opposed!, d, cat);
+        const aT = rollFrozenOpposedAttacker(att, { characteristic: 'force' }, d, 0, cat);
         const row = frozenOpposedBatchStep([def], { ...FT_OPP, difficulty: d }, BRANCHES, EMPTY_FLOW, att, aT, cat)!.participants![0];
         expect(row.target, `${cle} : opposé`).toBe(clampTarget(cibleDuTest(testValue(def, FT_OPP, undefined, cat) + modificateurDeDifficulte(d, '4e'), 'intermediaire', 0, politique), politique, cat).target);
         expect(inexplique(row), `${cle} : opposé inexpliqué`).toBe(0);
@@ -263,7 +263,7 @@ describe('SONDE PROMUE — la matrice complète des postures × crans de Difficu
       for (const d of TOUS_CRANS) {
         const att = actor({ id: 'a', conditions: p.conditions as never });
         seedBattleRng(31);
-        const neuf = rollFrozenOpposedAttacker(att, FT_OPP.opposed!, d, cat);
+        const neuf = rollFrozenOpposedAttacker(att, { characteristic: 'force' }, d, 0, cat);
         seedBattleRng(31);
         // Ancienne formule EXACTE du site (`rollTest(testValue, difficulty, rng)`) — c'est elle qui
         // écrêtait déjà, et c'est pourquoi le JET ne bouge dans aucun des deux régimes.
@@ -282,9 +282,9 @@ describe('SONDE PROMUE — la matrice complète des postures × crans de Difficu
   it('le bonus de DR de l’attaquant n’entre ni dans sa base ni dans sa cible', () => {
     const att = actor({ id: 'a' });
     seedBattleRng(11);
-    const sans = rollFrozenOpposedAttacker(att, { attacker: 'force' }, 'intermediaire', cat);
+    const sans = rollFrozenOpposedAttacker(att, { characteristic: 'force' }, 'intermediaire', 0, cat);
     seedBattleRng(11);
-    const avec = rollFrozenOpposedAttacker(att, { attacker: 'force', attackerBonusSL: 3 }, 'intermediaire', cat);
+    const avec = rollFrozenOpposedAttacker(att, { characteristic: 'force' }, 'intermediaire', 3, cat);
     expect(avec.sl).toBe(sans.sl + 3);
     expect(avec.base).toBe(sans.base);
     expect(avec.target).toBe(sans.target);

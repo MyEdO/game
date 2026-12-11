@@ -27,6 +27,9 @@ function catalogueDuDistraire() {
       id: TALENT, type: 'talents', label: 'Distraire de la fixture', desc: 'Texte.', source: SOURCE, max: 1, test: null,
       combat: { distraire: { tests: [{ id: 'athletisme' }, { id: 'esquive' }], contre: { id: 'calme' } } },
       effects: [{ trigger: 'onDistraction', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'effetDurable', effet: 'distrait', durationRounds: 2 }] } } }],
+    }, {
+      id: 'distraire-specialise-de-la-fixture', type: 'talents', label: 'Distraire spécialisé de la fixture', desc: 'Texte.', source: SOURCE, max: 1, test: null,
+      combat: { distraire: { tests: [{ id: 'athletisme' }], contre: { id: 'langue', spec: 'magick' } } },
     }] as never,
     'actions.json': [...(base['actions.json'] ?? []).filter((a) => a.id !== 'distraire'), {
       id: 'distraire', type: 'actions', label: 'Distraire', surface: 'grille', gate: ['distraire-connu', 'mouvement-intact', 'hors-verrou-d-etat', 'distraire-cible-eligible'],
@@ -116,6 +119,22 @@ describe('Distraire, étape de la cascade (LDB 10 l.364 ; CRB 021 l.199)', () =>
     duel(ennemi('e', 3));
     distraire(10, 50);
     expect(effetActif(vif('e'), EFFET_DISTRAIT)).toBeUndefined();
+  });
+
+  it('le Test `contre` figé garde sa spécialisation : l’adversaire jette SA Langue (Magick), pas une autre Langue', () => {
+    const H = combattant({ id: 'h', pos: { x: 2, y: 2 }, talents: [{ talentId: 'distraire-specialise-de-la-fixture', times: 1 }] as Combatant['talents'] });
+    const E = combattant({ id: 'e', kind: 'ennemi', pos: { x: 3, y: 2 }, skills: [
+      { id: 'langue', spec: 'bataille', characteristic: 'intelligence', advances: 0 },
+      { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 25 },
+    ] as Combatant['skills'] });
+    const order = ['h', 'e'];
+    banc.setState({
+      mode: 'battle', party: [H], scene: emptyScene('distraire'), pendingCascade: null,
+      battle: { combatants: [H, E], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, acted: false, log: [], over: null } as never,
+    });
+    deDeCombat(30);
+    banc.getState().tenterDeDistraire('e');
+    expect(etape('distraire')?.meta?.opposed, 'Intelligence 30 + 25 avances de Langue (Magick)').toMatchObject({ test: { skill: { id: 'langue', spec: 'magick' } }, aT: { base: 55 } });
   });
 
   it('plusieurs adversaires sans argument : l’étape de choix, le premier par défaut ; le Test se construit contre l’élu', () => {

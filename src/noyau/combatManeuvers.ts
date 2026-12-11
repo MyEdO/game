@@ -21,6 +21,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { Combatant, DIFFICULTE_PAR_DEFAUT, type Difficulty, CHAR_LABELS } from '../engine/types';
 import { nomDe } from '../engine/nom';
 import { battleRng } from './battleRng';
+import { rollFrozenOpposedAttacker } from './combat/triggeredTest';
 import { entiteDAction, evLines, type CombatEvent } from './combatLog';
 import type { RNG } from '../engine/dice';
 import {
@@ -37,7 +38,7 @@ import {
 import { isInanimate } from '../engine/structures';
 import { rollTest, resolveOpposed, estJete, type TestResult } from '../engine/tests';
 import { effectiveChar, bonus, bonusDe } from '../engine/characteristics';
-import { meilleurTestDe, testValue, skillBaseValue, possesses, type TestDesigne } from '../engine/skills';
+import { meilleurTestDe, testValue, possesses, type TestDesigne } from '../engine/skills';
 import { isOutOfAction, applyZeroWounds, stacks, COND, cannotDefend, effetActif } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
 import { isBestial, traitCapability, maneuverPaidByMovement } from '../engine/traits/dispatch';
@@ -878,7 +879,7 @@ export function startBattement(_get: Get, set: SetFn, attacker: Combatant, foe: 
 function etapeDeDistraire(get: Get, mover: Combatant, foe: Combatant): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
   const sujet: TestDesigne = { skill: structuredClone(garanti(distraireDe(mover, cat), mover.id, 'Talent du Distraire').contre) }; // #2097
-  const aT = { ...rollTest({ porteur: foe.id, teste: sujet }, testValue(foe, sujet, undefined, cat), 'intermediaire', battleRng(), 0, getTestPolicy(cat)), base: skillBaseValue(foe, sujet, cat) };
+  const aT = rollFrozenOpposedAttacker(foe, sujet, 'intermediaire', 0, cat);
   return monoStep({
     id: idDansLaSequence(get, 'distraire'), kind: 'distraire', label: t('fenetre.distraire'),
     groupe: { membres: [mover] }, test: testsDuDistraire(mover, cat).map((skill) => ({ test: { skill: structuredClone(skill) } })), difficulty: 'intermediaire',
