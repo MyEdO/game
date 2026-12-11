@@ -158,6 +158,8 @@ describe('en combat', () => {
     const actif = bataille();
     const objet = actif.items!.find((i) => !i.inside && !i.container)!;
     banc.jouerLaCase('depot', { itemUid: objet.uid });
+    expect(banc.getState().battle!.log.flatMap(({ entree: e }) => (e.sorte === 'fait' && e.fait.genre === 'possession' ? [[e.fait.cible, e.fait.valeur]] : [])),
+      'la pose dit −1 chez le porteur').toEqual([[actif.id, -1]]);
     const [decor] = decorsAuSol();
     expect(combattant().items!.some((i) => i.uid === objet.uid), 'il quitte le combattant').toBe(false);
     expect([decor?.pos, banc.getState().battle!.acted], 'à sa case, sans prendre l’Action').toEqual([{ x: 2, y: 2 }, false]);

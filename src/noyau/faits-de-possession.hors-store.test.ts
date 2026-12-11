@@ -208,3 +208,95 @@ describe('les entrées dites par un fait (P2)', () => {
     expect(entrees.map((e) => e.sorte === 'fait' && e.source)).toEqual([{ entite: { kind: 'sort', id: SORT } }, { entite: { kind: 'sort', id: SORT } }]);
   });
 });
+
+describe('les sorties et les transferts dits par un fait (P3)', () => {
+  const mule = (uid: string, ownerId: string) => ({
+    uid, ownerId, nature: 'bete', location: { kind: 'avec-son-proprietaire' }, items: [],
+    ref: { custom: { type: 'statblock', label: 'Mule de la fixture', char: { force: 30, endurance: 30 }, traits: [] } },
+  });
+  /** Anna (30 sous et un objet), Bruno (12 sous et un objet), Cora (sans Bourse), la mule de Bruno et celle d'Anna. */
+  function groupe() {
+    enScene([heros('a', 'Anna', [objet(OBJET, 'objet-a')], 30), heros('b', 'Bruno', [objet(OBJET, 'objet-b')], 12), heros('c', 'Cora')]);
+    set({ possessions: [mule('mule-b', 'b'), mule('mule-a', 'a')] } as never);
+  }
+  const bourseDe = (id: string) => get().party.find((h) => h.id === id)!.items!.find((i) => i.trappingId === BOURSE_TRAPPING_ID)!;
+  const argents = (entrees: readonly EntreeDuJournal[]) => entrees.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'argent' ? [[e.fait.cible, e.fait.valeur]] : []));
+  const lui = (cible: string, valeur: number) => ({ cible, valeur, objet: { trapping: OBJET, nom: nomDe(OBJET) } });
+
+  it('un don entre deux héros dit EXACTEMENT −1 chez le donneur et +1 chez le receveur, sous « Don »', () => {
+    groupe();
+    const entrees = ajoutees(() => get().transmettreLObjet('objet-a', 'b'));
+    expect(possessions(entrees)).toEqual([lui('a', -1), lui('b', 1)]);
+    expect(entrees.map((e) => e.sorte === 'fait' && e.source)).toEqual([{ libelle: 'Don' }, { libelle: 'Don' }]);
+  });
+
+  it('un don à la mule d’un autre héros se dit chez son propriétaire ; un rangement sur sa propre mule ne dit aucune possession', () => {
+    groupe();
+    expect(possessions(ajoutees(() => get().transmettreLObjet('objet-a', 'mule-b')))).toEqual([lui('a', -1), lui('b', 1)]);
+    expect(ajoutees(() => get().transmettreLObjet('objet-b', 'mule-b')).map((e) => e.sorte)).toEqual(['ligne']);
+  });
+
+  it('la Bourse donnée dit le même argent chez le donneur, que le receveur la fonde dans la sienne ou la garde', () => {
+    groupe();
+    const versBruno = ajoutees(() => get().transmettreLObjet(bourseDe('a').uid, 'b'));
+    expect([possessions(versBruno).map((f) => [f.cible, f.valeur]), argents(versBruno)], 'fondue : aucune Bourse ne reste au receveur').toEqual([[['a', -1]], [['a', -30], ['b', 30]]]);
+    groupe();
+    const versCora = ajoutees(() => get().transmettreLObjet(bourseDe('a').uid, 'c'));
+    expect([possessions(versCora).map((f) => [f.cible, f.valeur]), argents(versCora)], 'gardée : la Bourse passe au receveur').toEqual([[['a', -1], ['c', 1]], [['a', -30], ['c', 30]]]);
+  });
+
+  it('la Bourse rangée sur sa propre mule dit l’argent qui quitte le héros, sans possession', () => {
+    groupe();
+    const entrees = ajoutees(() => get().transmettreLObjet(bourseDe('a').uid, 'mule-a'));
+    expect([possessions(entrees), argents(entrees)]).toEqual([[], [['a', -30]]]);
+  });
+
+  it('la pose au sol dit −1 chez le porteur, sous l’action de dépôt ; le ramassage +1, sous l’action de ramasser', () => {
+    groupe();
+    const posee = ajoutees(() => get().poserLObjet('objet-a'));
+    expect(possessions(posee)).toEqual([lui('a', -1)]);
+    expect(posee[0]).toMatchObject({ source: { entite: { kind: 'action', id: 'depot' } } });
+    const decor = get().scene!.entities.find((e) => e.id in get().objetsAuSol)!;
+    const ramasse = ajoutees(() => get().ramasserLObjet(decor.id, 'objet-a', 'c'));
+    expect(possessions(ramasse)).toEqual([lui('c', 1)]);
+    expect(ramasse[0]).toMatchObject({ source: { entite: { kind: 'action', id: 'ramassage' } } });
+  });
+
+  it('la vente de deux objets de deux héros dit, chez chacun, −1 de son objet et l’argent qu’il gagne, sous « Vente » (LDB 59 l.54)', () => {
+    groupe();
+    set({ merchant: marchand() });
+    get().fenetreChoisir('marchand', 'ajouterALaVente', 'objet-a');
+    get().fenetreChoisir('marchand', 'ajouterALaVente', 'objet-b');
+    const entrees = ajoutees(() => get().fenetreChoisir('marchand', 'vendre', true));
+    expect(entrees.map((e) => (e.sorte === 'fait' ? [e.fait.genre, e.fait.cible, Number(e.fait.valeur) > 0] : e.sorte))).toEqual([
+      ['possession', 'a', false], ['possession', 'b', false], ['argent', 'a', true], ['argent', 'b', true],
+    ]);
+    expect(new Set(entrees.map((e) => e.sorte === 'fait' && e.source?.libelle))).toEqual(new Set(['Vente']));
+  });
+});
+
+describe('la Bourse fondue et son contenu (P3)', () => {
+  /** Anna (30 sous, une Bague dans sa Bourse) et Bruno (12 sous dans la sienne), dans une scène. */
+  function bourseGarnie() {
+    const a = heros('a', 'Anna', [], 30);
+    const sienne = a.items!.find((i) => i.trappingId === BOURSE_TRAPPING_ID)!;
+    enScene([{ ...a, items: [...a.items!, { ...objet(BAGUE, 'bague-a'), inside: sienne.uid }] }, heros('b', 'Bruno', [], 12)]);
+    return sienne;
+  }
+
+  it('donnée à un héros qui a la sienne, elle dit −1 Bourse chez le donneur, la Bague et l’argent chez le receveur', () => {
+    const bourse = bourseGarnie();
+    const entrees = ajoutees(() => get().transmettreLObjet(bourse.uid, 'b'));
+    expect(faits(entrees)).toEqual([['possession', 'a', -1], ['possession', 'b', 1], ['argent', 'a', -30], ['argent', 'b', 30]]);
+    expect(possessions(entrees).map((f) => f.objet)).toEqual([expect.objectContaining({ trapping: BOURSE_TRAPPING_ID }), { trapping: BAGUE, nom: nomDe(BAGUE) }]);
+  });
+
+  it('ramassée par un héros qui a la sienne, elle dit la Bague et l’argent, aucune Bourse', () => {
+    const bourse = bourseGarnie();
+    get().poserLObjet(bourse.uid);
+    const decor = get().scene!.entities.find((e) => e.id in get().objetsAuSol)!;
+    const entrees = ajoutees(() => get().ramasserLObjet(decor.id, bourse.uid, 'b'));
+    expect(faits(entrees)).toEqual([['possession', 'b', 1], ['argent', 'b', 30]]);
+    expect(possessions(entrees)[0].objet).toEqual({ trapping: BAGUE, nom: nomDe(BAGUE) });
+  });
+});

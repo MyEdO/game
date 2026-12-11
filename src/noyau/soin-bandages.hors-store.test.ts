@@ -141,6 +141,8 @@ describe('Blessures et Aide Médicale sous Bandages (LDB 09 l.260 ; LDB 18 l.311
       const aides = banc.getState().battle!.log.slice(avant).map((l) => l.entree).filter((e) => e.sorte === 'fait' && e.fait.genre === 'aideMedicale');
       expect(aides.map((e) => (e.sorte === 'fait' ? e.fait.cible : null)), 'une Aide Médicale par acte (LDB 18 l.308-311)').toEqual(avec ? ['al'] : []);
       expect(enCombat('doc').items!.length).toBe(avec ? 0 : 1);
+      const usees = banc.getState().battle!.log.slice(avant).flatMap(({ entree: e }) => (e.sorte === 'fait' && e.fait.genre === 'possession' ? [[e.fait.cible, e.fait.valeur, e.source]] : []));
+      expect(usees, 'l’unité usée se dit chez son porteur, sous l’acte de Soin').toEqual(avec ? [['doc', -1, { entite: { kind: 'action', id: 'soins' } }]] : []);
     }
   });
 });

@@ -37,9 +37,7 @@ import {
   refusSansPorteur,
   refusDuHerosPorteur,
   lotDeLObjet,
-  sansLeLot,
-  avecLeLot,
-  ecrireLesPorteurs,
+  patchDuTransfert,
 } from './monde/carrier';
 import { carriersColocated } from '../engine/cargo';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
@@ -424,14 +422,10 @@ export function transmettreLObjet(get: Get, set: Set, uid: string, toCarrierId: 
   if (!carriersColocated(porteurLocalise(state, from), porteurLocalise(state, to))) {
     return void refuserGeste(get, set, t('pf.giveNotColocated', { from: nomDuPorteur(from, cat), to: nomDuPorteur(to, cat), item: item.label }));
   }
-  const lot = lotDeLObjet(fromItems, uid);
-  const fromLabel = nomDuPorteur(from, cat);
-  const toLabel = nomDuPorteur(to, cat);
-  set((s) => ecrireLesPorteurs(s, {
-    [fromCarrierId]: (items) => sansLeLot(items, lot),
-    [toCarrierId]: (items) => avecLeLot(items, lot, to.kind === 'heros'),
-  }, cat));
-  get().ecrireAuJournal(ligneDeTexte(t('pf.give', { from: fromLabel, item: item.label, to: toLabel })));
+  const { patch, faits } = patchDuTransfert(state, [{ de: fromCarrierId, vers: toCarrierId, lot: lotDeLObjet(fromItems, uid) }], cat, { libelle: t('pf.don') });
+  set(patch);
+  const rangement = !faits.some((e) => e.sorte === 'fait' && e.fait.genre === 'possession');
+  get().ecrireAuJournal(rangement ? [ligneDeTexte(t('pf.give', { from: nomDuPorteur(from, cat), item: item.label, to: nomDuPorteur(to, cat) })), ...faits] : faits);
 }
 
 /** #2967 */

@@ -69,7 +69,7 @@ export function lotDeLObjet(items: readonly ItemInstance[], uid: string): ItemIn
 }
 
 /** `items` sans le lot `lot`. */
-export function sansLeLot(items: readonly ItemInstance[], lot: readonly ItemInstance[]): ItemInstance[] {
+function sansLeLot(items: readonly ItemInstance[], lot: readonly ItemInstance[]): ItemInstance[] {
   const uids = new Set(lot.map((i) => i.uid));
   return items.filter((i) => !uids.has(i.uid));
 }
@@ -77,7 +77,7 @@ export function sansLeLot(items: readonly ItemInstance[], lot: readonly ItemInst
 /** `items` avec le lot `lot` (son objet en tête) : l'objet arrive non équipé et libre, son contenu garde son contenant.
  *  Chez un combattant (`combattant`), une Bourse rejoint la sienne s'il en a une : son argent s'y ajoute, son contenu y
  *  passe, car seule la première Bourse d'un porteur se lit (`bourseOf`, LDB 61 l.29). */
-export function avecLeLot(items: readonly ItemInstance[], lot: readonly ItemInstance[], combattant: boolean): ItemInstance[] {
+function avecLeLot(items: readonly ItemInstance[], lot: readonly ItemInstance[], combattant: boolean): ItemInstance[] {
   const [objet, ...contenu] = lot;
   const bourse = combattant && objet.trappingId === BOURSE_TRAPPING_ID ? items.find((i) => i.trappingId === BOURSE_TRAPPING_ID) : undefined;
   if (!bourse) return [...items, { ...objet, equipped: false, inside: undefined }, ...contenu.map((i) => ({ ...i, equipped: false }))];
