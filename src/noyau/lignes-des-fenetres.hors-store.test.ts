@@ -6,7 +6,6 @@ import type { Combatant, SkillInstance, Weapon } from '../engine/types';
 import { bilanDuRound } from './enfoncerUnePorte';
 import { degatsDEnfoncement } from '../engine/woundsCalc';
 import { dureeDeChanson } from './shipCrew';
-import { ligneDeCorpsACorpsBrut } from './combatManeuvers';
 import { drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
@@ -58,13 +57,5 @@ describe('Chanson de marin (MDG 09 l.38)', () => {
   it('trois minutes plus le DR', () => {
     expect(dureeDeChanson(0)).toBe(3);
     expect(dureeDeChanson(4)).toBe(7);
-  });
-});
-
-describe('Ligne du Corps à corps brut', () => {
-  it('Corps à corps brut : la valeur suit l’arme en main — hallebarde sans Armes d’hast, Base +10 → cible 40', () => {
-    const hallebarde = { ...unarmedWeapon(), unarmed: undefined, builtinId: undefined, qualities: [], uid: 'hal', label: 'Hallebarde', subType: 'armes-d-hast' } as Weapon;
-    const h = heros({ skills: [cc('base', 10)], weapons: [hallebarde, unarmedWeapon()] });
-    expect(ligneDeCorpsACorpsBrut(h).target).toBe(40);
   });
 });

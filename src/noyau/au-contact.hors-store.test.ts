@@ -143,6 +143,13 @@ describe('Au contact, étape de la cascade (LDB 62 l.176 ; LDB 12 l.160)', () =>
     duel({}, { advantage: elanFixe(2) });
     jeter(99, 1);
     expect([elanDe(vif('h')), elanDe(vif('e'))]).toEqual([1, 0]);
+    expect([vif('h').gainedAdvThisRound, !!vif('e').gainedAdvThisRound]).toEqual([true, false]);
+  });
+
+  it('égalité parfaite : l’Avantage des deux reste le sien (LDB 12 l.160)', () => {
+    duel({ advantage: elanFixe(1) }, { advantage: elanFixe(1) });
+    jeter(30, 30);
+    expect([elanDe(vif('h')), elanDe(vif('e'))]).toEqual([1, 1]);
   });
 
   it('renoncer avant le dé : rien n’est consommé', () => {

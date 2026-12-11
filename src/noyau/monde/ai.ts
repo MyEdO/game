@@ -119,6 +119,13 @@ export interface PlanDeFocalisation {
 /** Le lanceur peut focaliser le sort : candidat `focalisation`, à côté de son incantation d'un jet. */
 export const focalisable = (sp: CastableSpell): sp is CastableSpell & { focusState: PlanDeFocalisation } => typeof sp.focusState === 'object';
 
+/** `c` garde sa distance : un sort offensif sans effet en cours (`CastableSpell.active`), ou une arme à distance hors de
+ *  la restriction de la rencontre (`banRanged`, NADJ 06 l.181). Lu par la décision de l'IA et par l'ouverture de
+ *  l'Empoignade (`startGrapple`, `voieDEmpoignade`). LDB 14 l.161 */
+export function gardeSaDistance(c: Pick<Combatant, 'weapons'>, spells: readonly Pick<CastableSpell, 'active' | 'data'>[], banRanged = false): boolean {
+  return spells.some((sp) => !sp.active && spellIsOffensive(sp.data)) || (!banRanged && c.weapons.some((w) => w.type === 'distance'));
+}
+
 export type EnemyAction =
   | { kind: 'incantation'; targetId: string; spell: string } // incantation offensive sur la cible
   | { kind: 'incantationDeZone'; spell: string; center: Pt } // sort de ZONE (ZdE) auto-posé sur un point couvrant ≥2 héros
@@ -727,7 +734,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   // PORTÉE de tir, pas le contact — même s'il garde une arme de mêlée de secours. La mêlée au contact (cible
   // adjacente) et le tir en portée restent gérés par `canShoot`/le candidat mêlée direct ; seule l'APPROCHE/REPOSITION
   // d'un hybride hors de portée vise sa distance de tir.
-  const isShooterOrCaster = canCast || canShoot || hasAnyOffensiveSpell || hasRanged;
+  const isShooterOrCaster = gardeSaDistance(enemy, spells, input.banRanged);
 
   // Distance qui reste à FERMER depuis une case (clé) vers `target`, celle de l'attaque que l'approche prépare : la route
   // de marche jusqu'au contact pour qui frappera en mêlée (l'instance sur plusieurs tours de `bestAdjacentReachable`, la

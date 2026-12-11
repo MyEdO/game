@@ -57,7 +57,7 @@ import { oppositionDeLEtape, startCascade } from './cascade';
 import { choiceStep, idDansLaSequence, monoStep, ouvrirLEtape } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import { garanti } from '../lib/garanti';
-import { designeGaranti, rollLine, type RollLineParts } from './ligneDeJet';
+import { designeGaranti } from './ligneDeJet';
 import { defenseSurfaced } from './netOwnership';
 import { inBattleId } from './monde/combatants';
 import { touchActors } from './combatOrParty';
@@ -797,15 +797,6 @@ export function resolveDistraire(get: Get, set: SetFn, mover: Combatant, foe: Co
   return { ligne: ligneDeTexte(t(jusquAuTour ? 'manv.distraireJusquAuTour' : 'manv.distraire', { name: nomDe(mover), foe: nomDe(foe) })), sortie };
 }
 
-/** Ligne du Corps à corps « brut » (`rollLine`, mêmes valeur et modificateurs que `rollDisengageAttack`)
- *  — LDB 15 l.49, LDB 62 l.176. */
-export function ligneDeCorpsACorpsBrut(c: Combatant, cat: Catalogue = catalogueDuProcessus()): RollLineParts {
-  return rollLine({
-    actor: c, combat: { kind: 'melee', weapon: c.weapons[0] }, difficulty: 'intermediaire',
-    surLaCible: baseTestModLines(c, 'capacite-de-combat', { skill: weaponSkillId('melee') }, cat),
-  }, cat);
-}
-
 /** Adversaires ÉLIGIBLES au Battement de `attacker` (LDB 10 l.103) — SOURCE UNIQUE : gate de la case de la barre
  *  (`battement-cible-eligible`), candidats de `faireUnBattement`, choix de l'IA (`combatFlow`). Pur. */
 export function battementFoes(attacker: Combatant, battle: BattleState, cat: Catalogue = catalogueDuProcessus()): Combatant[] {
@@ -829,12 +820,13 @@ export function alliesDuRang(scene: Scene | null, battle: BattleState, c: Combat
   return alliesAuContactParmi(scene, battle.combatants, c, cat).filter((a) => transmetLElanAuRang(a, cat));
 }
 
-/** L'étape du Test de Corps à corps, non opposé, du Battement de `attacker` contre `foe`. LDB 10 l.103 ; AA 13 l.17 */
+/** L'étape du Test de Corps à corps, non opposé, du Battement de `attacker` contre `foe`. LDB 10 l.103 ; AA 13 l.17 ;
+ *  LDB 14 l.215 ; LDB 16 l.90 */
 function etapeDeBattement(get: Get, attacker: Combatant, foe: Combatant): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
   return monoStep({
     id: idDansLaSequence(get, 'battement'), kind: 'battement', label: t('fenetre.battement'), actor: attacker,
-    ligne: { combat: { kind: 'melee' } }, teste: attackTestOf(attacker, undefined, 'melee', { cat }), difficulty: DIFFICULTE_PAR_DEFAUT,
+    ligne: { combat: { kind: 'melee' }, surLaCible: baseTestModLines(attacker, 'capacite-de-combat', { skill: weaponSkillId('melee') }, cat) }, teste: attackTestOf(attacker, undefined, 'melee', { cat }), difficulty: DIFFICULTE_PAR_DEFAUT,
     stake: stakeRef('flux', 'battement-test', undefined, cat),
     meta: { source: entiteDAction('battement'), adversaire: foe.id },
     annulable: {},

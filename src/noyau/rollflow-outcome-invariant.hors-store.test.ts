@@ -209,16 +209,22 @@ const FIXTURES: Partial<Record<FlowKey, Fix>> = {
     battle: areneDEquipage(),
     pendingShipBattery: { shipId: 'navire', targetId: 'autre', side: 'babord', moraleScore: 0, participants: [posteDEquipage(win)] },
   }) },
-  // Rangée de BANDE (étape batch de cascade) : issue MULTI-VALEURS — le d100 propre et le verdict
-  // divergent dès que l'étape est OPPOSÉE (`meta.opposed`), où `success` vient de `resolveOpposed`.
-  // La fixture est donc opposante : le dé 8 est SOUS la cible et pourtant PERDANT (l'attaquant figé
-  // l'emporte au DR), exactement le cas où une issue dérivée du d100 mentirait à la Chance.
+  // Rangée de BANDE d'une étape OPPOSÉE (`meta.opposed`) : `success` est la branche de `resolveOpposed`, l'issue le
+  // jet propre. La composée : le dé 8 SOUS la cible, l'opposition perdue au DR. LDB 12 l.13, l.160 ; LDB 17 l.23
   cascadeEnBande: { pid: 'A', plancherOppose: 5, make: (win) => ({
     battle: arena(),
     pendingCascade: cascadeDeTest([{
       id: 'b1', kind: 'testDeclencheEnBande', aggregate: 'none',
       meta: { opposed: { aT: { roll: 20, target: 60, success: verdictFixe(true), sl: drFixe(4), isDouble: false, base: 60 }, attackerName: fixtureText('B') } },
-      participants: [{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'A', interactive: true, base: 40, target: 40, result: { roll: 8, target: 40, sl: drFixe(win ? 9 : 1), success: verdictFixe(win) } }],
+      participants: [{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'A', interactive: true, base: 40, target: 40, result: { roll: win ? 8 : 95, target: 40, sl: drFixe(win ? 9 : -5), success: verdictFixe(win) } }],
+    }], { purpose: 'combat' }),
+  }),
+    composite: () => ({
+    battle: arena(),
+    pendingCascade: cascadeDeTest([{
+      id: 'b1', kind: 'testDeclencheEnBande', aggregate: 'none',
+      meta: { opposed: { aT: { roll: 20, target: 60, success: verdictFixe(true), sl: drFixe(4), isDouble: false, base: 60 }, attackerName: fixtureText('B') } },
+      participants: [{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'A', interactive: true, base: 40, target: 40, result: { roll: 8, target: 40, sl: drFixe(1), success: verdictFixe(false) } }],
     }], { purpose: 'combat' }),
   }) },
 };
@@ -289,22 +295,9 @@ describe('Issue canonique (outcome) — la Chance est gatée par l’issue RÉEL
  * `roll` et `target`) et alignée sur le seam si `won` contredit `evaluateTest(roll, target)` (LDB 12 l.25-28). On mesure donc
  * l'issue de CHAQUE flux sur ses deux fixtures, sans aucune valeur attendue écrite à la main.
  *
- * Les flux dont l'issue est légitimement COMPOSÉE (Test OPPOSÉ : le verdict n'est pas le d100 propre)
- * sont DÉCLARÉS ci-dessous. Pour ceux-là le contrat s'inverse : la ligne DOIT poster le verdict
- * composé, faute de quoi la coquille rouvrirait la Chance là où le seam la refuse.
+ * Un Test OPPOSÉ n'y fait pas exception : la perte de l'opposition est `perdu` (`RollInfluenceView.lost`), jamais `won`.
  */
-const ISSUE_COMPOSEE: Partial<Record<FlowKey, string>> = {
-  cascadeEnBande: 'Étape de BANDE opposée (`meta.opposed`) : le verdict vient de `resolveOpposed` — un d100 '
-    + 'SOUS la cible peut perdre au DR (LDB 12 l.160). `CascadeModal` poste bien `result.success` (le '
-    + 'verdict composé) sur la ligne, donc coquille et seam restent alignés.',
-};
-
 describe('#1318 V4 — l’issue canonique est COHÉRENTE avec les chiffres qu’elle porte', () => {
-  it('aucun flux ne déclare une issue COMPOSÉE sans justification', () => {
-    const inconnus = Object.keys(ISSUE_COMPOSEE).filter((p) => !(p in FIXTURES));
-    expect(inconnus, 'exception d’issue composée sans fixture — périmée ?').toEqual([]);
-  });
-
   for (const prefix of Object.keys(FLOW_VERBS) as FlowKey[]) {
     const fx = FIXTURES[prefix];
     if (!fx) continue;
@@ -327,15 +320,10 @@ describe('#1318 V4 — l’issue canonique est COHÉRENTE avec les chiffres qu�
         const propre = evaluateTest(o!.roll, cibleDuTest(o!.target)).success;
         if (o!.won !== propre) divergences.push(`${nom} : won=${o!.won} roll=${o!.roll} cible=${o!.target}`);
       }
-      if (ISSUE_COMPOSEE[prefix]) {
-        expect(divergences.length, `${prefix} est déclaré à issue COMPOSÉE mais son verdict suit le d100 `
-          + 'propre sur les DEUX fixtures — l’exception est périmée, la retirer').toBeGreaterThan(0);
-        return;
-      }
       expect(divergences,
         `${prefix} : le verdict du seam contredit ses propres chiffres. La ligne de la modale ne peut `
         + 'alors être à la fois vraie et alignée sur la fenêtre d’influence (bouton rendu, verbe inerte). '
-        + 'Corriger l’issue, OU déclarer le flux dans ISSUE_COMPOSEE avec sa justification.',
+        + 'Corriger l’issue.',
       ).toEqual([]);
     });
   }

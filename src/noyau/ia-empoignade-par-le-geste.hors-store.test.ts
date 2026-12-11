@@ -126,4 +126,13 @@ describe('l’IA par ce geste', () => {
     expect(armees).toContain('grapple');
     expect(areGrappling(vif(H), vif(E))).toBe(false);
   });
+
+  it('tireuse sous l’interdit des armes à distance, à l’Avantage supérieur, elle joue le Test opposé (NADJ 06 l.181)', () => {
+    const { H, E } = lutte('H');
+    vif(E).weapons = [ARC]; poserLElan(vif(E), 3);
+    banc.setState({ battle: { ...g().battle!, banRanged: true } });
+    imposerLesD100(10, 99); // la Force de H figée à l'ouverture, puis celle de E
+    const { armees, acted } = tourDeE(H, E);
+    expect([armees.includes('grapple'), acted, areGrappling(vif(H), vif(E))]).toEqual([true, true, true]);
+  });
 });

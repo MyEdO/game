@@ -1448,7 +1448,9 @@ export const FLOWS = paresseux({
       // RÉSISTE si l'attaquant ne l'emporte PAS (défenseur OU égalité). Simple sinon (réussite ≤ cible).
       return { result: evaluerEtape(st, st.target, t) };
     },
-    outcome: (st) => testOutcome(issueEntiere(st)),
+    // Étape OPPOSÉE : l'issue est le jet propre, la perte de l'opposition est `perdu` (`RollInfluenceView`). LDB 12 l.13, l.160 ; LDB 17 l.68
+    outcome: (st) => (stepOpposedFreeze(st) ? cleanRollOutcome(st.result) : testOutcome(issueEntiere(st))),
+    perdu: (st) => estJete(st.result) && (!st.result.success || !!st.result.statuQuo),
     // Inversion (LDB 12 l.42) sur une étape-Test : la Compétence et le contexte de l'étape. Un dé lu en
     // seuil n'est pas un Test.
     reverse: {
@@ -1878,9 +1880,9 @@ export const FLOWS = paresseux({
       // `success:true`) — l'attaquant figé ne l'emporte plus, comme sur l'étape MONO.
       return { result: forced ? forceBatchParticipant(r) : rollBatchParticipant(r, battleRng(), currentStepFreeze(s)) };
     },
-    // La rangée PORTE son verdict (`CascadeRoll.success` — opposition comprise) : l'issue le LIT au
-    // lieu de recomparer dé et cible, qui ne décrit qu'un Test simple.
-    outcome: (r) => testOutcome(issueEntiere(r)),
+    // Rangée d'une étape OPPOSÉE : comme l'étape mono. LDB 12 l.13, l.160 ; LDB 17 l.68
+    outcome: (r, s) => (currentStepFreeze(s) ? cleanRollOutcome(r.result) : testOutcome(issueEntiere(r))),
+    perdu: (r) => estJete(r.result) && (!r.result.success || !!r.result.statuQuo),
     // Inversion (LDB 12 l.42) PAR RANGÉE : la Compétence de la rangée, le contexte de la bande. Rangée
     // immunisée (Détermination) ou témoin : rien à inverser.
     reverse: {

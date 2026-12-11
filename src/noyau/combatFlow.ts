@@ -735,6 +735,7 @@ import {
   consumeAiRanking,
   degatsDeLaFrappe,
   frappeEsperee,
+  gardeSaDistance,
   nouveauMemoDeLaDecision,
   type EnemyAction,
   type EnemyTurnInput,
@@ -2266,15 +2267,15 @@ function ouvertureDEmpoignade(get: Get, actor: Combatant, foe: Combatant, membre
 }
 
 /** Ouvre le tour d'Empoigné de `actor` face à `foe` : le choix d'ouverture quand briser lui est ouvert (`voieDEmpoignade`,
- *  qui garde sa distance s'il porte une arme à distance ou connaît un sort offensif, hors de la prise d'un Tentacule),
- *  sinon l'étape du Test. LDB 14 l.161 ; LDB 85 l.405 ; CRB 036 l.225 */
+ *  qui garde sa distance selon `gardeSaDistance`, hors de la prise d'un Tentacule), sinon l'étape du Test. LDB 14 l.161 ;
+ *  LDB 85 l.405 ; CRB 036 l.225 */
 export function startGrapple(get: Get, set: SetFn, actor: Combatant, foe: Combatant, membre?: string): void {
-  const cat = get().catalogue;
-  const tireur = actor.weapons.some((w) => w.type === 'distance') || sortsDisponibles(actor, cat).some((id) => {
-    const sort = resolveSpell(id, cat);
-    return !!sort && spellIsOffensive(sort, cat);
+  const { battle, catalogue: cat } = get();
+  const sorts = sortsDisponibles(actor, cat).flatMap((id) => {
+    const data = resolveSpell(id, cat);
+    return data ? [{ data, active: isSpellActive(data, actor, battle, cat) }] : [];
   });
-  const voie = voieDEmpoignade(actor, foe, !membre && tireur, cat);
+  const voie = voieDEmpoignade(actor, foe, !membre && gardeSaDistance(actor, sorts, banRangedActive(battle)), cat);
   const step = voie ? ouvertureDEmpoignade(get, actor, foe, membre, voie) : etapeDEmpoignade(get, actor, foe, membre);
   if (step) ouvrirLEtape(get, set, step, tr('fenetre.empoignade'));
 }
