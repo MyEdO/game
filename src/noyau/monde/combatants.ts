@@ -99,6 +99,13 @@ export function inBattleId(battle: Pick<BattleState, 'combatants'> | null, id: s
   return id == null ? undefined : battle?.combatants.find((c) => c.id === id);
 }
 
+/** Les corps du couple de `c` en combat, `c` en tête : lui seul, ou avec sa monture s'il est cavalier, son cavalier s'il
+ *  est monture chevauchée. LDB 14 l.179 ; CRB 032 l.53 */
+export function corpsDuCouple(battle: Pick<BattleState, 'combatants'> | null, c: Combatant): Combatant[] {
+  const partenaire = inBattleId(battle, c.mountId ?? c.riderId);
+  return partenaire ? [c, partenaire] : [c];
+}
+
 /** Chaque combattant une fois par id : sa copie de bataille d'abord, puis les porteurs de `hors` hors de la bataille. */
 export function avecLaBataille(s: Pick<Jeu, 'battle'>, hors: readonly Combatant[]): Combatant[] {
   const enBataille = s.battle?.combatants ?? [];

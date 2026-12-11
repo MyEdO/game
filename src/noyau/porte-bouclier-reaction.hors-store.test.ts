@@ -16,7 +16,7 @@ import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { isOutOfAction } from '../engine/conditions';
 import type { AttackResult } from '../engine/combat';
 import type { ReactionDeBouclier } from './pendings';
-import type { Combatant, Weapon } from '../engine/types';
+import type { Combatant, ShipPoste, Weapon } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { avanceEtapeCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
@@ -29,8 +29,10 @@ const chars = { 'capacite-de-combat': 50, 'capacite-de-tir': 30, force: 45, endu
 const SHIELD: Weapon = { ...weaponFromItem(itemFromTrappingById('bouclier', idsDeTest)!), name: 'Bouclier', label: 'Bouclier', uid: 'sh1', trappingId: 'bouclier', type: 'melee', damage: { plusBF: true, flat: 2, bare: false }, qualities: [] } as never;
 const SWORD: Weapon = { name: 'Épée', label: 'Épée', uid: 'sw1', type: 'melee', damage: { plusBF: true, flat: 4, bare: false }, qualities: [] } as never;
 const ARM0 = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
+const BELIER: Weapon = { uid: 'ram-w', trappingId: 'belier-de-la-fixture', name: 'Bélier', label: 'Bélier', type: 'melee', damage: { plusBF: true, flat: 10, bare: false }, reach: 'Moyenne', qualities: [{ id: 'equipe', value: 6 }], weaponGroup: 'machine-de-guerre' } as never;
+const POSTE = { item: { uid: 'ram-w', trappingId: 'belier-de-la-fixture', name: 'Bélier', kind: 'melee', damage: { plusBF: true, flat: 10 }, qualities: [{ id: 'equipe', value: 6 }], weaponGroup: 'machine-de-guerre' }, crewIds: ['a1'] } as unknown as ShipPoste;
 
-function setup(o: { talents?: { talentId: string; times: number }[]; reserve: number; pbAttaquant?: number; important?: boolean; traitsAttaquant?: { id: string; value?: number }[]; pnj?: boolean }): void {
+function setup(o: { talents?: { talentId: string; times: number }[]; reserve: number; pbAttaquant?: number; important?: boolean; traitsAttaquant?: { id: string; value?: number }[]; pnj?: boolean; monte?: boolean; chef?: boolean }): void {
   seedBattleRng(7);
   const defender = blessuresSurLeProfil({
     id: 'd1', name: 'Défenseur', label: 'Défenseur', kind: o.pnj ? 'ennemi' : 'heros', ...(o.pnj ? { porteurDeFiche: FICHE_DE_TEST } : {}), important: true, characteristics: chars, wounds: blessuresDeBase(30),
@@ -40,10 +42,21 @@ function setup(o: { talents?: { talentId: string; times: number }[]; reserve: nu
   const attacker = blessuresSurLeProfil({
     id: 'a1', name: 'Attaquant', label: 'Attaquant', kind: o.pnj ? 'heros' : 'ennemi', ...(o.pnj ? {} : { porteurDeFiche: FICHE_DE_TEST }), important: o.important ?? true, characteristics: chars, wounds: blessuresDeBase(20, o.pbAttaquant ?? 20),
     advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [], traits: o.traitsAttaquant ?? [], engagedWith: ['d1'], pos: { x: 4, y: 5 },
-    size: 'moyenne', weapons: [SWORD], items: [], criticalWounds: 0, traumas: [], armour: ARM0,
+    size: 'moyenne', weapons: [SWORD], items: [], criticalWounds: 0, traumas: [], armour: ARM0, ...(o.monte ? { mountId: 'm1' } : {}),
+    ...(o.chef ? { mannedPoste: POSTE, weapons: [SWORD, BELIER] } : {}),
+  }) as unknown as Combatant;
+  const coque = blessuresSurLeProfil({
+    id: 'coque', name: 'Coque', label: 'Coque', kind: attacker.kind, important: false, characteristics: chars, wounds: blessuresDeBase(40),
+    advantage: elanFixe(0), conditions: [], movement: 0, skills: [], talents: [], traits: [], engagedWith: [], pos: { x: 12, y: 2 },
+    size: 'grande', weapons: [], items: [], criticalWounds: 0, traumas: [], armour: ARM0, postes: [POSTE], bodyShape: 'engin', inert: true,
+  }) as unknown as Combatant;
+  const monture = blessuresSurLeProfil({
+    id: 'm1', name: 'Monture', label: 'Monture', kind: attacker.kind, important: false, characteristics: chars, wounds: blessuresDeBase(20),
+    advantage: elanFixe(0), conditions: [], movement: 8, skills: [], talents: [], traits: [], engagedWith: [], pos: { x: 4, y: 5 },
+    size: 'moyenne', weapons: [], items: [], criticalWounds: 0, traumas: [], armour: ARM0, riderId: 'a1',
   }) as unknown as Combatant;
   const battle = {
-    combatants: [defender, attacker], order: [attacker.id, defender.id], baseOrder: [attacker.id, defender.id],
+    combatants: [defender, attacker, ...(o.monte ? [monture] : []), ...(o.chef ? [coque] : [])], order: [attacker.id, defender.id], baseOrder: [attacker.id, defender.id],
     turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
     advantagePools: o.pnj ? { allies: 0, adversaires: o.reserve } : { allies: o.reserve, adversaires: 0 },
@@ -146,6 +159,18 @@ describe('Porte-bouclier — réaction à coût d’Avantages (AA 13 l.84)', () 
     expect(cur('d1').engagedWith).not.toContain('a1');
     expect(cur('a1').engagedWith).not.toContain('d1');
     expect(cur('a1').wounds.current).toBe(20);
+  });
+
+  it('B6 — « Repousser » un cavalier : sa monture recule avec lui (LDB 14 l.179 ; #6793)', () => {
+    setup({ reserve: 3, monte: true });
+    coup(defenseGagnee(), 'repousser'); draine();
+    expect([cur('a1').pos, cur('m1').pos]).toEqual([{ x: 3, y: 5 }, { x: 3, y: 5 }]);
+  });
+
+  it('B6 — « Repousser » un chef de bélier : il recule de sa propre case, pas de la coque qu’il sert (#210 ; #6793)', () => {
+    setup({ reserve: 3, chef: true });
+    coup(defenseGagnee(), 'repousser'); draine();
+    expect([cur('a1').pos, cur('coque').pos]).toEqual([{ x: 3, y: 5 }, { x: 12, y: 2 }]);
   });
 
   it('B6 — réserve insuffisante : réaction inerte', () => {

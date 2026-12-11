@@ -153,7 +153,7 @@ import { triggersEnJeu, type TriggerEnJeu } from './monde/decouvertePorteSecrete
 import { caseDuRegard, computeStateVisible, eclairagePourLePorteur } from './visionState';
 import { ligneDeRegle } from '../engine/reglesChiffrees';
 import type { Pt } from './monde/path';
-import { placeCombatant } from './monde/spawn';
+import { placerLeCouple } from './monde/spawn';
 import { refuserGeste } from './refusVisible';
 import { flowFromEffects } from './monde/flow';
 import {
@@ -2618,7 +2618,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       if (refus) return void refuserGeste(env.get, env.set, refus);
       const sc = env.get().scene;
       const surLaFile = !!env.get().battle && !apresLeReport(env.get());
-      if (e.to && surLaFile && sc) for (const c of targets) placeCombatant(c, sc, e.to, env.get().catalogue);
+      if (e.to && surLaFile && sc) for (const c of targets) placerLeCouple(env.get().battle, sc, c, e.to, env.get().catalogue);
       if (e.to && !surLaFile) poserLeGroupe(env.get, env.set, e.to);
       if (targets.length) {
         env.set(touchActors(env.get()));

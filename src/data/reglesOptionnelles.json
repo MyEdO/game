@@ -617,6 +617,18 @@
     "hint": "Nombre d’unités adverses Engagées à partir duquel une cible est Encerclée."
   },
   {
+    "id": "monture-non-dressee-fuit",
+    "type": "reglesOptionnelles",
+    "label": "La monture non dressée fuit",
+    "ref": "CRB 032 l.55",
+    "maison": "Le livre dit des montures sans le Trait *Trained (War)* « most likely they will simply flee regardless of the rider's wishes » (CRB 032 l.55) sans dire quand. Par défaut, une monture chevauchée sans Dressé (Guerre) dont le couple est Engagé Fuit (CRB 035 l.55-57) à l'ouverture de son tour, en emportant son cavalier.",
+    "group": "Combat",
+    "kind": "flag",
+    "default": true,
+    "coeur": "5e",
+    "hint": "Une monture non dressée pour la guerre, Engagée, fuit à son tour avec son cavalier."
+  },
+  {
     "id": "encercle-seuil-espace-clos",
     "type": "reglesOptionnelles",
     "label": "Seuil de l’Encerclé en espace clos",

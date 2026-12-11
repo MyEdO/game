@@ -18,13 +18,13 @@ function compteDansLeCombat(c: Combatant, cat: Catalogue): boolean {
   return !isOutOfAction(c, cat) && !isInanimate(c);
 }
 
-interface UniteDeCombat {
+export interface UniteDeCombat {
   representant: Combatant;
   membres: Combatant[];
 }
 
 /** Arbitrage #4202 ; LDB 14 l.181-182. */
-function unitesDuSurnombre(combattants: readonly Combatant[], cat: Catalogue, ...acteursDuDuel: Combatant[]) {
+export function unitesDuSurnombre(combattants: readonly Combatant[], cat: Catalogue, ...acteursDuDuel: Combatant[]) {
   const parId = new Map(combattants.map((c) => [c.id, c]));
   for (const c of acteursDuDuel) parId.set(c.id, c);
   const parRepresentant = new Map<string, UniteDeCombat>();
@@ -39,6 +39,13 @@ function unitesDuSurnombre(combattants: readonly Combatant[], cat: Catalogue, ..
     parMembre.set(c.id, unite);
   }
   return { unites: [...parRepresentant.values()], parMembre };
+}
+
+/** Les adversaires encore en jeu Engagés avec l'unité de l'acteur, son couple cavalier-monture compris (`unitesDuSurnombre`),
+ *  chacun une fois ; leur présence est le seuil du Désengagement. LDB 15 l.43-45 ; CRB 035 l.45-51, l.57 ; arbitrage #4202 */
+export function adversairesEngages({ active, battle }: { active: Combatant; battle: { readonly combatants: readonly Combatant[] } }, cat: Catalogue = catalogueDuProcessus()): Combatant[] {
+  const membres = unitesDuSurnombre(battle.combatants, cat, active).parMembre.get(active.id)?.membres ?? [active];
+  return battle.combatants.filter((c) => membres.some((m) => isEngagedWith(m, c, cat)));
 }
 
 function unitesEngagees(a: UniteDeCombat, b: UniteDeCombat): boolean {

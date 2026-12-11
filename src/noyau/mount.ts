@@ -19,7 +19,7 @@ import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { bonusDeForce } from '../engine/characteristics';
 import { assertAttackWeapon } from '../engine/combat';
 import { ligneDeRegle, rangeeDeRegle } from '../engine/reglesChiffrees';
-import { reachTiles, meleeReachTiles, meleeReachRank } from '../engine/engagement';
+import { disengageFrom, reachTiles, meleeReachTiles, meleeReachRank } from '../engine/engagement';
 import { Scene, isWalkable } from './monde/scene';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { occupiesTile, footprintN, distanceDeContact } from './monde/footprint';
@@ -29,7 +29,7 @@ import { meleeWarMachineHullOf } from './siegePush';
 import { structureImmune } from '../engine/structures';
 import type { Pt } from './monde/path';
 import type { BattleState, Jeu } from './etat';
-import { inBattleId, possessionEnJeu } from './monde/combatants';
+import { corpsDuCouple, inBattleId, possessionEnJeu } from './monde/combatants';
 import { casesDansLaPortee, chebyshev } from '../engine/grid';
 import { distanceDeCourse } from '../engine/movement';
 import { hasCapability, itemCapability } from '../engine/capabilities';
@@ -185,6 +185,12 @@ export function riderFearSize(battle: BattleState, self: Combatant): SizeCategor
 /** Le cavalier porté par `mount` (ou undefined). */
 export const riderOf = (battle: BattleState, mount: Combatant): Combatant | undefined =>
   mount.riderId ? inBattleId(battle, mount.riderId) : undefined;
+
+/** `c` et l'autre corps de son couple (`corpsDuCouple`) quittent l'Engagement de `foe`. CRB 035 l.57 ; arbitrage
+ *  #4202 */
+export function desengagerLeCouple(battle: Pick<BattleState, 'combatants'>, c: Combatant, foe: Combatant): void {
+  for (const corps of corpsDuCouple(battle, c)) disengageFrom(corps, foe);
+}
 
 /** Distance de Chebyshev entre une case et l'empreinte d'un combattant (0 = sur l'empreinte). */
 function tileToFootprint(c: Combatant, x: number, y: number): number {
@@ -363,6 +369,9 @@ export function mountedDodgeMods(defender: Combatant, cat: Catalogue): LigneDeMo
   return l ? [l] : [];
 }
 
+/** `monture` n'a pas la capacité `montureDeGuerre`. CRB 032 l.55 ; CRB 115 l.354 */
+export const montureNonDressee = (monture: Combatant, cat: Catalogue): boolean => !hasCapability(monture, 'montureDeGuerre', cat);
+
 /** Les sources du Test que fait `c` en bataille sous `s`, monture chevauchée ou cavalier, quand cette monture n'a pas la
  *  capacité `montureDeGuerre` : la rangée `monture-non-dressee` de `combat-monte` en vigueur sous `cat` ; aucune hors
  *  bataille, à pied ou sous une monture de guerre ; un Test qui les vise n'en reçoit aucune, lecture maison de #6163.
@@ -371,7 +380,7 @@ export function sourcesDeMonture(s: Pick<Jeu, 'battle'>, c: Combatant, cat: Cata
   const battle = s.battle;
   if (!battle || !inBattleId(battle, c.id)) return [];
   const monture = c.riderId ? c : mountOf(battle, c);
-  if (!monture || !monture.riderId || hasCapability(monture, 'montureDeGuerre', cat)) return [];
+  if (!monture || !monture.riderId || !montureNonDressee(monture, cat)) return [];
   const l = ligneDeRegle('combat-monte', 'monture-non-dressee', undefined, cat);
   if (l && !('sens' in l)) throw new Error('Règle « combat-monte » : la rangée « monture-non-dressee » en vigueur n’est pas une source de Désavantage.');
   return l ? [l] : [];

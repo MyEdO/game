@@ -16,10 +16,11 @@ import { dansLaZoneJouable, isWalkable, tileAt, type Scene } from './scene';
 import { pointDeCase, tileKey } from './path';
 import { estAbsent } from './terrain';
 import { casesTenues, findFreeTile } from './combatGeometry';
-import { placeCombatant } from './spawn';
+import { placeCombatant, placerLeCouple } from './spawn';
 import type { CarteDeCases } from '../translationDeLaScene';
 import { bus, EVT } from '../bus';
 import type { Combatant, ShipPoste, FireArc, Weapon } from '../../engine/types';
+import { corpsDuCouple } from './combatants';
 
 
 type Pt = { x: number; y: number };
@@ -58,7 +59,12 @@ type TranslationDeFormation = { mobile: Combatant; depart: NonNullable<Combatant
  *  arrive au coin nord-ouest de ses cases portées, un cavalier sur sa monture (`mountId`) ; un corps que la scène
  *  porte (`porteParLaScene`) ne se porte pas. ADE II 08 l.258 ; MDG 13. */
 export function planifierTranslationFormation(combatants: Combatant[], scene: Scene | null | undefined, ids: Iterable<string>): (carte: CarteDeCases) => TranslationDeFormation[] | null {
-  const mobiles = [...new Set(ids)].map((id) => combatants.find((c) => c.id === id))
+  // Le couple d'un mobile part avec lui (`corpsDuCouple`). LDB 14 l.179
+  const corps = [...new Set(ids)].flatMap((id) => {
+    const c = combatants.find((x) => x.id === id);
+    return c ? corpsDuCouple({ combatants }, c) : [];
+  });
+  const mobiles = [...new Set(corps)]
     .filter((c): c is Combatant & { pos: NonNullable<Combatant['pos']> } => !!c?.pos);
   const parId = new Set(mobiles.map((m) => m.id));
   const prises = casesTenues(combatants, (c) => !parId.has(c.id));
@@ -302,7 +308,7 @@ export function autoFormCrews(combatants: Combatant[], scene: Scene, facingOf?: 
       const slots = assignCrewFormation(hull, { side: poste.side, crewIds: unplaced.map((c) => c.id) }, scene, occupied, { heading: facingOf?.(hull) });
       unplaced.forEach((c, i) => {
         const p = slots[i];
-        if (p) c.pos = { x: p.x, y: p.y, ...(c.pos!.z !== undefined ? { z: c.pos!.z } : {}) };
+        if (p) placerLeCouple({ combatants }, scene, c, { x: p.x, y: p.y, ...(c.pos!.z !== undefined ? { z: c.pos!.z } : {}) });
       });
     }
   }

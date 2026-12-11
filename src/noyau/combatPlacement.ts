@@ -10,7 +10,7 @@ import type { Combatant } from '../engine/types';
 import { Scene, isWalkable, sansLesEntites } from './monde/scene';
 import { Pt, tileKey } from './monde/path';
 import { footprintTiles, footprintN, occupiesTile } from './monde/footprint';
-import { actorIn } from './monde/combatants';
+import { actorIn, corpsDuCouple } from './monde/combatants';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { sizeGap } from '../engine/size';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -26,7 +26,8 @@ import type { Flow as CoreFlow, EffectOp } from '../engine/flowCore';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { testerLaTraverseeDeZone } from './combat/triggeredTest';
 import { normaliserLesAppuis } from './monde/poseDuDecor';
-import { placeCombatant } from './monde/spawn';
+import { placerLeCouple } from './monde/spawn';
+import { mountOf } from './mount';
 import { nomDe } from '../engine/nom';
 import { registreAvecLesFiches } from './monde/sceneNpc';
 import { garanti } from '../lib/garanti';
@@ -35,11 +36,13 @@ import { sceneAuxNavires } from './monde/sceneInstance';
 import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
-/** Perturbante (LDB 62 l.272-274) : le recul de `target` d'au plus `tiles` cases dans la direction opposée à
+/** Perturbante (LDB 62 l.272-274) : le recul de `cible` et de son couple d'au plus `tiles` cases dans la direction opposée à
  *  l'attaquant (cases praticables et libres seulement), sans le poser : sa case d'arrivée et les cases reculées. PUR. */
-export function reculPerturbant(etat: { scene: Scene | null; battle: BattleState | null }, attacker: Combatant, target: Combatant, tiles: number, cat: Catalogue): { pos: Pt; moved: number } | null {
+export function reculPerturbant(etat: { scene: Scene | null; battle: BattleState | null }, attacker: Combatant, cible: Combatant, tiles: number, cat: Catalogue): { pos: Pt; moved: number } | null {
   const { scene, battle } = etat;
-  if (!scene || !battle || !attacker.pos || !target.pos || tiles <= 0) return null;
+  // Le couple de la cible recule sur la géométrie de sa monture (`mountOf`). LDB 14 l.179
+  const target = battle && (mountOf(battle, cible) ?? cible);
+  if (!scene || !battle || !attacker.pos || !target?.pos || tiles <= 0) return null;
   let pos: Pt = target.pos;
   const dx = Math.sign(pos.x - attacker.pos.x);
   const dy = Math.sign(pos.y - attacker.pos.y);
@@ -57,11 +60,12 @@ export function reculPerturbant(etat: { scene: Scene | null; battle: BattleState
   return moved ? { pos, moved } : null;
 }
 
-/** Pose `target` à la case de son recul (`reculPerturbant`), repoussé de sa case à celle-ci. */
-export function poserLeRecul(scene: Scene, target: Combatant, pos: Pt): void {
+/** Pose `target` et l'autre corps de son couple (`placerLeCouple`) à la case de son recul (`reculPerturbant`), repoussés
+ *  de leur case à celle-ci. */
+export function poserLeRecul(battle: BattleState, scene: Scene, target: Combatant, pos: Pt): void {
   const depart = { ...target.pos! };
-  placeCombatant(target, scene, pos);
-  bus.emit(EVT.ANIM_MOVE, { id: target.id, path: [depart, { ...target.pos! }], allure: 'repousse' });
+  placerLeCouple(battle, scene, target, pos);
+  for (const c of corpsDuCouple(battle, target)) bus.emit(EVT.ANIM_MOVE, { id: c.id, path: [depart, { ...target.pos! }], allure: 'repousse' });
 }
 
 /**
@@ -76,12 +80,12 @@ export function displaceSmaller(get: Get, mover: Combatant): boolean {
   if (!battle || !scene || !mover.pos || footprintN(mover) <= 1) return false;
   let moved = false;
   for (const c of battle.combatants) {
-    if (c.id === mover.id || c.id === mover.riderId || isOutOfAction(c) || !c.pos) continue; // jamais éjecter SON propre cavalier (il chevauche)
+    if (c.id === mover.id || c.mountId || isOutOfAction(c) || !c.pos) continue; // un cavalier suit sa monture, LDB 14 l.179
     if (sizeGap(c.size, mover.size, catalogueDu(get())) >= 0) continue; // pas strictement plus petit → non dégagé
     if ((mover.pos.z ?? 0) !== (c.pos.z ?? 0)) continue; // pas le même étage → hors d'atteinte du mover
     if (!occupiesTile(mover.pos, footprintN(mover), c.pos.x, c.pos.y)) continue; // pas sous l'empreinte du mover
     const free = nearestFreeOutside(scene, battle, c, mover, get().catalogue);
-    if (free) { placeCombatant(c, scene, free); moved = true; }
+    if (free) { placerLeCouple(battle, scene, c, free); moved = true; }
   }
   return moved;
 }
