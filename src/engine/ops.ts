@@ -2763,7 +2763,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'narrative':
-        lines.push(ligneDeTexte(o.nombre === undefined ? o.text : t('op.nombreNarratif', { text: o.text, n: Math.round(formuleDuCtx(o.nombre, sujets, ctx)) })));
+        lines.push({ sorte: 'narration', texte: dataLabel(o.text), ...(o.nombre === undefined ? {} : { nombre: Math.round(formuleDuCtx(o.nombre, sujets, ctx)) }) });
         break;
     }
   }

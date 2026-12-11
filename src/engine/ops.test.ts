@@ -1036,3 +1036,19 @@ describe('loseTurn — le tour perdu garde sa cause, l’entité qui joue les op
     expect([prise.loseNextAction, prise.loseNextMovement]).toEqual([{ kind: 'action', id: 'action-de-la-fixture-6586', cause: 'prise' }, undefined]);
   });
 });
+
+describe('op `narrative` : une entrée `narration`, la prose de la donnée telle quelle (#4574)', () => {
+  /** MUTATION : réémettre `ligneDeTexte(o.text)` au `case 'narrative'` (ops.ts) — l'entrée n'est plus une `narration`. */
+  it('la prose seule, puis la prose et le nombre tiré, entier de son dé, sans aucune ligne', () => {
+    const c = combattantDeTest({ id: 'h', label: 'Cobaye', kind: 'heros' });
+    const ctx = { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(7) };
+    expect(applyOps(c, [{ op: 'narrative', text: 'Une prose d’auteur.' }], ctx)).toEqual([{ sorte: 'narration', texte: 'Une prose d’auteur.' }]);
+    for (let graine = 1; graine <= 10; graine++) {
+      const [e, ...reste] = applyOps(c, [{ op: 'narrative', text: 'combien', nombre: { dice: { n: 1, sides: 10 } } }], { ...ctx, rng: makeRNG(graine) });
+      expect(reste).toEqual([]);
+      expect(e).toEqual({ sorte: 'narration', texte: 'combien', nombre: expect.any(Number) });
+      const { nombre } = e as { nombre: number };
+      expect(Number.isInteger(nombre) && nombre >= 1 && nombre <= 10, String(nombre)).toBe(true);
+    }
+  });
+});

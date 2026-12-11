@@ -1580,14 +1580,16 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     }
   });
 
-  it('Culte de la personnalité : le nombre d’initiés rassemblés se tire au second d10 et s’annonce (l.154-155)', () => {
+  it('Culte de la personnalité : le nombre d’initiés rassemblés se tire au second d10 et s’annonce (l.155-156)', () => {
     for (const graine of [1, 2, 3]) {
       seedBattleRng(graine);
       set({ journal: [] });
       jour('culte-de-la-personnalite');
       draineCascade(get);
-      const annonces = get().journal.map((e) => texteDe(e)).filter((l) => Array.from({ length: 10 }, (_, i) => t('op.nombreNarratif', { text: "combien d'initiés sensibles à ses paroles il a rassemblés", n: i + 1 })).some((a) => a === l));
-      expect(annonces, get().journal.map((e) => texteDe(e)).join('\n')).toHaveLength(1);
+      const annonces = get().journal.flatMap((e) => (e.sorte === 'narration' && e.nombre !== undefined ? [e] : []));
+      expect(annonces.map((e) => e.texte), get().journal.map((e) => texteDe(e)).join('\n')).toEqual(["combien d'initiés sensibles à ses paroles il a rassemblés"]);
+      expect(annonces[0].nombre).toBeGreaterThanOrEqual(1);
+      expect(annonces[0].nombre).toBeLessThanOrEqual(10);
     }
   });
 

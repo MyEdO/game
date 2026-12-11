@@ -716,3 +716,13 @@ describe('le journal rédige la conséquence perdue par sa source et ce qui manq
     }
   });
 });
+
+describe('le journal dit une narration telle quelle, en ton neutre (#4574)', () => {
+  /** MUTATION : rendre `e.texte` sans son `nombre` au `case 'narration'` (`texteDeLEntree`) — l'annonce perd son nombre. */
+  it('la prose seule, ou la prose et le nombre qu’elle annonce', () => {
+    const seule: EntreeDuJournal = { sorte: 'narration', texte: fixtureText('Une prose d’auteur.') };
+    const annonce: EntreeDuJournal = { sorte: 'narration', texte: fixtureText('combien'), nombre: 7 };
+    expect([redigerLEntree(seule), redigerLEntree(annonce)]).toEqual(['Une prose d’auteur.', t('op.nombreNarratif', { text: fixtureText('combien'), n: 7 })]);
+    expect([tonDeLEntree(seule), tonDeLEntree(annonce)]).toEqual(['neutre', 'neutre']);
+  });
+});
