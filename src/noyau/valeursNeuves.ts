@@ -17,7 +17,7 @@ import { OP_DEFS, testFixeDEquipageSchema, triggeredEffectSchema } from '../data
 import { classeDeProduit } from '../data/schemas/grammaire/produits';
 import { declarationDEnfants, ouverts } from '../data/schemas/grammaire/descente';
 import { declarationDeFeuilleDId } from '../data/schemas/grammaire/ref';
-import { CONDITION_TOUJOURS, recastSousCatalogue } from '../data/valeursNeuves';
+import { CONDITION_TOUJOURS, recastSousCatalogue } from '../data/schemas/catalogue/valeursNeuves';
 import { estObjet } from '../lib/objet.mjs';
 import type { Condition } from '../engine/flowCore';
 import { terrainsElectifs } from './monde/terrain';

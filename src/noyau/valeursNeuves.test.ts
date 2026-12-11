@@ -4,11 +4,10 @@ import { TOUTES_LES_OPS } from '../data/schemas/grammaire/toutesLesOps.testkit';
 import { formulaSinSchema } from '../data/schemas/grammaire/valeurs';
 import { effectSchema, sceneFlowSchema } from '../data/schemas/defs-scenes/effets';
 import { mapPlaceSchema, routePerilSchema, worldMapSchema } from '../data/schemas/defs-scenes/worldmap';
-import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
-import { CONDITION_TOUJOURS, emptyStatblock, recastSousCatalogue } from '../data/valeursNeuves';
-import { refusHorsSentinelle } from '../data/schemas/catalogue/valeursNeuves.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { navigationDeTest } from '../data/schemas/catalogue/navigationDeTest.testkit';
+import { CONDITION_TOUJOURS, emptyStatblock, recastSousCatalogue } from '../data/schemas/catalogue/valeursNeuves';
+import { CLASSE_DE_L_ATELIER, CROISSANCE_DE_L_ATELIER, OBJET_DE_L_ATELIER, refusHorsSentinelle } from '../data/schemas/catalogue/valeursNeuves.testkit';
 import { EFFECT_HANDLERS } from './combatEffects';
 import { formulaForShape, newEffect, newOp, paramsDeRegle, shapeOf, valeurNeuveDe, variantesAChoisir, type FormulaShape } from './valeursNeuves';
 import { marcheNeuf, peripetieNeuve, portNeuf } from './worldMapEdit';
@@ -17,9 +16,122 @@ import { DEFS_DE_DOCUMENT } from '../data/schemas/validate';
 import { enfantsDe } from '../data/schemas/grammaire/descente';
 import { unionDuNoeud, varianteCourante } from './codex/editFields';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { catalogueDuBanc } from './banc.testkit';
+import { LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE, PERSONNAGE_DE_SCENE, terrainDeTest } from './monde/sceneCatalogue.testkit';
+import { LIVRE_DES_SERVICES_DE_CARTE } from './worldMapCatalogue.testkit';
 
-const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
+const source = { book: 'livre-de-l-atelier-de-test', page: 1 };
+const NAVIGATION = navigationDeTest(source, 2);
+const DE = { n: 1, sides: 1 };
+const VIDE = catalogueDeTest({});
+const VIVRE = idDeFixtureSousCatalogue('trapping', OBJET_DE_L_ATELIER.id, undefined, VIDE);
+const PROFIL = idDeFixtureSousCatalogue('creature', PERSONNAGE_DE_SCENE, undefined, VIDE);
+const ROLE = idDeFixtureSousCatalogue('crewRole', 'matelot-de-l-atelier', undefined, VIDE);
+const TALENT = idDeFixtureSousCatalogue('talent', 'talent-de-l-atelier', undefined, VIDE);
+const TALENT_SPEC = 'navigation-du-banc';
+const ENTREE_EN_MER = { id: 'journee-de-l-atelier', label: 'Journée de l’atelier', min: 1, max: 1, desc: 'Journée de test.', source };
+const EFFET_DU_VENT = { arriere: {}, lateral: {}, face: {} };
+const TERRAIN = terrainDeTest('terrain-electif-de-l-atelier', { walkable: false });
+const CAT = catalogueDeTest({
+  ...LIVRE_DE_SCENE,
+  ...LIVRE_DU_PERSONNAGE,
+  ...LIVRE_DES_SERVICES_DE_CARTE,
+  'classes.json': [CLASSE_DE_L_ATELIER],
+  'croissances.json': [CROISSANCE_DE_L_ATELIER],
+  'terrains.json': [...LIVRE_DE_SCENE['terrains.json'], TERRAIN],
+  'trappings.json': [OBJET_DE_L_ATELIER, {
+    id: 'armure-de-l-atelier', type: 'trappings', label: 'Armure de l’atelier', categorie: 'armor',
+    subType: { id: 'mailles' }, loc: 'Corps', pa: 1, availability: null, price: null, qualities: [], source,
+  }],
+  'weaponGroups.json': [
+    { id: 'mailles', type: 'weaponGroups', label: 'Mailles de l’atelier', kind: 'armour', couche: 1, matiere: 'metal', source },
+    { id: 'tir-de-l-atelier', type: 'weaponGroups', label: 'Arc de l’atelier', kind: 'weapon', combat: 'distance', maniement: 'arc', source },
+  ],
+  'qualities.json': [{
+    id: 'atout-de-l-atelier', type: 'qualities', label: 'Atout de l’atelier', polarite: 'atout', subType: 'arme',
+    indice: { label: 'Indice' }, source,
+  }],
+  'etats.json': [{ id: 'etat-de-l-atelier', type: 'etats', label: 'État de l’atelier', marqueCouleur: '#775533', source }],
+  'factions.json': [{ id: 'faction-de-l-atelier', type: 'factions', label: 'Faction de l’atelier', source }],
+  'talents.json': [{
+    id: TALENT, type: 'talents', label: 'Talent de l’atelier', max: 1, test: null,
+    specs: [{ id: TALENT_SPEC, label: 'Navigation du banc' }], source,
+  }],
+  'talents-aleatoires.json': [{
+    id: 'talents-du-banc', type: 'talents-aleatoires', label: 'Talents du banc', die: DE, entries: [{ id: TALENT, min: 1, max: 1 }], source,
+  }],
+  'skills.json': [
+    { id: 'athletisme', type: 'skills', label: 'Athlétisme du banc', acces: 'base', characteristic: 'agilite', source },
+    { id: 'crochetage', type: 'skills', label: 'Crochetage du banc', acces: 'avancee', characteristic: 'dexterite', source },
+  ],
+  'vehicles.json': [{
+    id: 'canot-de-l-atelier', type: 'vehicles', label: 'Canot de l’atelier', source,
+    hull: { char: { endurance: 2, B: 4 }, bodyShape: 'vehicule', propulsion: 'maritime', footprint: 1 },
+    ship: { crew: 2, manoeuvre: 0, lengthM: 4, capacity: 10, oars: { m: 2, crew: 2 }, traits: [] },
+  }],
+  'crew-roles.json': [{ id: ROLE, type: 'crew-roles', label: 'Matelot de l’atelier', profil: { id: PROFIL }, skills: [], source }],
+  'crew-test-types.json': {
+    id: 'tests-du-banc', type: 'crew-test-types', label: 'Tests d’équipage du banc',
+    types: [{ id: 'test-du-banc', label: 'Test du banc', roles: [ROLE], essential: { id: ROLE }, source }],
+  },
+  'crew-morale.json': {
+    id: 'moral-de-l-atelier', type: 'crew-morale', label: 'Moral de l’atelier', base: 42, factors: [], source,
+    bands: [{ id: 'equipage-de-l-atelier', label: 'Équipage de l’atelier', desc: 'Bande du banc.', min: null, max: null, captainCmdDR: 0, crewTestDR: 0, source }],
+  },
+  'stakes.json': [{
+    id: 'test-etendu', type: 'stakes', label: 'Test étendu du banc', cascade: 'flux', form: 'descripteur', template: 'Achever le travail.', source,
+  }],
+  'sea-navigation.json': {
+    ...NAVIGATION, longsVoyages: { ...NAVIGATION.longsVoyages, vivresDeCale: [{ id: VIVRE }] },
+  },
+  'sea-weather.json': {
+    id: 'meteo-de-l-atelier', type: 'sea-weather', label: 'Météo de l’atelier', source,
+    table: { die: DE, entries: [] },
+    seasonMod: { saisons: { printemps: 0, ete: 0, automne: 0, hiver: 0 }, source },
+    warmSeaMod: 0, precipitations: [], visibilites: [],
+    vents: [{ id: 'calme-plat', label: 'Calme du banc', effet: EFFET_DU_VENT, effetClinfoc: EFFET_DU_VENT, source }],
+    windTickThreshold: 1, windTicksPerDay: 1,
+    roseDesVents: { die: DE, entries: [{ min: 1, max: 1, direction: 'dominant', source }] },
+    effetDuVentGreementDelta: { arriere: 0, lateral: 0, face: 0 },
+    affaler: { difficulty: 'intermediaire', failCritLocation: 'coque', driftPctOfSpeed: 0 },
+    encalmine: { currentM: 0, towM: 0, towManDR: 0 },
+  },
+  'sea-perils.json': {
+    id: 'perils-de-l-atelier', type: 'sea-perils', label: 'Périls de l’atelier',
+    echouer: { desc: 'Échouage du banc.', source },
+    hazards: [{ id: 'ecueil-de-l-atelier', label: 'Écueil du banc', ic: 1, desc: 'Écueil de test.', source }],
+    detroits: [], gestionDesPerils: [],
+    tourbillons: [{
+      id: 'tourbillon-de-l-atelier', label: 'Tourbillon du banc', m: 1, zoneRadiusM: 2, zoneSpiralM: 1, manDR: 0, ic: 1,
+      evasion: { difficulty: 'intermediaire', drCible: 2 }, source,
+    }],
+    tourbillonSwim: { test: { skill: { id: 'athletisme' }, difficulty: 'intermediaire' }, source },
+  },
+  'sea-events.json': {
+    id: 'evenements-de-l-atelier', type: 'sea-events', label: 'Événements de l’atelier',
+    manann: { base: 0, portEventMod: 0, factors: [{ id: 'facteur-de-l-atelier', label: 'Facteur du banc', effect: { sign: 1, dice: DE }, source }], source },
+    boardEvents: { die: DE, entries: [ENTREE_EN_MER] },
+    portEvents: { die: DE, entries: [ENTREE_EN_MER] },
+    fastVoyage: { die: DE, entries: [ENTREE_EN_MER], source },
+  },
+  'ship-criticals.json': {
+    id: 'critiques-de-l-atelier', type: 'ship-criticals', label: 'Critiques de l’atelier',
+    die: DE, shrapnelHit: [], replisSansExpose: { cible: 'coque' },
+    tablesDeChute: [{ id: 'chutes-du-banc', label: 'Chutes du banc', bandes: [{ tailles: ['petite'], hauteurs: {} }] }],
+    tables: { avirons: [], cargaison: [], coque: [], equipements: [], greement: [] },
+  },
+  'tables.json': [{
+    id: 'table-de-l-atelier', type: 'tables', label: 'Table de l’atelier', kind: 'tiree', die: DE,
+    entries: [{ id: 'rangee-de-l-atelier', min: 1, max: 1, ops: [] }], source,
+  }],
+  'cargoes.json': [{
+    id: 'fret-de-l-atelier', type: 'cargoes', label: 'Fret de l’atelier', voie: 'mer', price: { dice: DE }, source,
+  }],
+  'maladies.json': [{
+    id: 'maladie-de-l-atelier', type: 'maladies', label: 'Maladie de l’atelier', source,
+    contractDifficulty: 'intermediaire', incubation: { dice: DE, unit: 'days' },
+    duration: { dice: DE, unit: 'days' }, symptoms: [],
+  }],
+});
 
 describe('valeurs neuves de l’atelier au noyau (#3059) : toute valeur neuve parse son schéma, hors sentinelle vide', () => {
   it('newOp : chaque op du vocabulaire (`OP_DEFS`) naît conforme à la famille qui admet tout le vocabulaire', () => {
@@ -29,20 +141,20 @@ describe('valeurs neuves de l’atelier au noyau (#3059) : toute valeur neuve pa
   });
 
   it('newOp : le terrain d’`offTerrainMod` est le premier terrain électif non franchissable du registre', () => {
-    expect(parserSousCatalogue(gameOpSchema, newOp('offTerrainMod', CAT), CAT).success).toBe(true);
+    const op = newOp('offTerrainMod', CAT);
+    expect(op).toMatchObject({ terrain: { id: TERRAIN.id } });
+    expect(parserSousCatalogue(gameOpSchema, op, CAT).success).toBe(true);
   });
 
   it('les semences d’objet, de fiche et de règle viennent du catalogue passé', () => {
-    const base = CAT;
-    const objet = trappingsInstanciables(base)[0];
-    const regles = collectionDuCatalogue('reglesOptionnelles', base);
+    const regles = LIVRE_DE_SCENE['reglesOptionnelles.json'];
     const [a, b] = regles.filter((regle) => regle.kind === 'param');
-    const livre = livreDe(base);
+    const livre = livreDe(CAT);
     const catalogue = (id: string, parametre: typeof a) => catalogueDeTest({
       ...livre,
-      'trappings.json': [{ ...objet, id }],
+      'trappings.json': [{ ...OBJET_DE_L_ATELIER, id }],
       'reglesOptionnelles.json': [parametre, ...regles.filter((regle) => regle !== parametre)],
-      'semences-de-scene.json': { ...base['semences-de-scene.json'], profil: id },
+      'semences-de-scene.json': { ...LIVRE_DE_SCENE['semences-de-scene.json'], profil: id },
     });
     const premier = catalogue('objet-prive-a', a);
     const second = catalogue('objet-prive-b', b);
@@ -57,12 +169,11 @@ describe('valeurs neuves de l’atelier au noyau (#3059) : toute valeur neuve pa
   });
 
   it('la liste des variantes reste disponible quand le catalogue ne sème aucun objet, terrain, vivre ou faction', () => {
-    const vide = catalogueDeTest({});
-    const op = (cle: string) => variantesAChoisir(TOUTES_LES_OPS.gameOp, undefined, vide)?.find((v) => v.cle === cle)?.valeur;
+    const op = (cle: string) => variantesAChoisir(TOUTES_LES_OPS.gameOp, undefined, VIDE)?.find((v) => v.cle === cle)?.valeur;
     expect(op('payerEnObjets')).toMatchObject({ objet: { id: '' } });
     expect(op('offTerrainMod')).toMatchObject({ terrain: { id: '' } });
     expect(op('provisions')).toMatchObject({ vivre: { id: '' } });
-    const conditions = variantesAChoisir(conditionSchema, CONDITION_TOUJOURS, vide)?.map((v) => v.cle) ?? [];
+    const conditions = variantesAChoisir(conditionSchema, CONDITION_TOUJOURS, VIDE)?.map((v) => v.cle) ?? [];
     expect(conditions).toContain('hasItem');
     expect(conditions).not.toContain('tenant');
     expect(conditions).not.toContain('presente');
@@ -81,7 +192,7 @@ describe('valeurs neuves de l’atelier au noyau (#3059) : toute valeur neuve pa
 
   it('newEffect : chaque type du registre (`EFFECT_HANDLERS`) naît conforme à `effectSchema`', () => {
     for (const t of Object.keys(EFFECT_HANDLERS) as (keyof typeof EFFECT_HANDLERS)[]) {
-      expect(refusHorsSentinelle(effectSchema, newEffect(t), CAT), t).toEqual([]);
+      expect(refusHorsSentinelle(effectSchema, newEffect(t, CAT), CAT), t).toEqual([]);
     }
   });
 
