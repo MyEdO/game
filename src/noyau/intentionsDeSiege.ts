@@ -104,7 +104,6 @@ const OUVERTURE_DES_FLUX = {
   mainEnsanglantee: { parInvite: ['cliquerLaCase'], interne: 'combatFlow.openAttackCascade (Test par Action)' },
   recuperation: { parInvite: ['seRemettreDeLEtat'] },
   focalisation: { parInvite: ['focaliserLeSort'] },
-  frenesie: { parInvite: ['entrerEnFrenesie'] },
   approche: { parInvite: ['cliquerLaCase'] }, // gate de Peur (combatSlice.fearGateBlocks)
   protection: { parInvite: ['cliquerLaCase'] }, // ciblage (targetingModes.attackClickCommit)
   // Combat : ciblage (targetingModes). Infirmerie : le brouillon de l'ouverture et du patient choisi (`brouillonTenu`).

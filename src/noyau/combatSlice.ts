@@ -40,6 +40,7 @@ import {
   activeCombatant,
   ouvrirLaRecharge,
   etapeDeDissipation,
+  etapeDeFrenesie,
   firedWeapon,
   openAttackCascade,
   glisseDeLaMain,
@@ -185,8 +186,6 @@ import { t } from '../i18n';
 import { backstabWeapon, coupAuJet, coupAApplique, type AttackResult } from '../engine/combat';
 import { disengageFrom, isEngaged, setContact, setEngaged, clearContact, meleeReachRank } from '../engine/engagement';
 import { clearGrapple, setGrapple } from '../engine/grapple';
-import { applyOps } from '../engine/ops';
-import { opPsy } from '../engine/psych/opsPsy';
 import { groupAdvantage, mirrorPools } from '../engine/advantagePool';
 import { avantageDiffere, campGain, cederLeMomentum, spendableAdvantage, startAdvantagePools } from './combat/advantagePool';
 import { alliesSansBouclier, payerLaReaction, prixDeLaReaction, reactionsDuBouclier } from './combat/porteBouclier';
@@ -374,7 +373,6 @@ import {
 import { abandonSequence, closeSequenceRound, pasVersLAbandon } from './sequenceCore';
 import { checkPartyWiped } from './partyWipe';
 import {
-  entreeDuJetDeFrenesie,
   jetImmunise,
   type CloturesDuJet,
   parryWeaponOf,
@@ -2388,8 +2386,8 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!battle || battle.over || battle.acted) return;
       const active = activeCombatant(battle);
       if (!active || !peutEntrerEnFrenesie(active, get().catalogue)) return;
-      // OUVRE la modale — le Test de FM se fait au clic « Lancer ».
-      set({ pendingFrenzy: { combatantId: active.id, result: null }, battle: { ...battle, action: null } });
+      const step = etapeDeFrenesie(get, active);
+      if (step) ouvrirLEtape(get, set, step, t('fenetre.frenesie'));
     },
 
     // ── Cumuler l'Avantage par une Compétence (LDB 09 l.305-308 : Intuition/Savoir/Survie → Int, Prière → Soc) ──
@@ -3559,22 +3557,6 @@ export function cloturesDuCombat(get: Get, set: Set) {
       // jetValider('incantation')). No-op si une interaction bloquante s'est ouverte (Imparfaite/révélation) — elle
       // reprendra elle-même (resumeSuspendedAI à la clôture).
       if (aiDriven(get(), caster) && get().battle) resumeEnemyTurn(get, set);
-    },
-    frenesie: () => {
-      const { battle, pendingFrenzy: pf } = get();
-      if (!battle || !pf) return;
-      const lance = garanti(pf.result, pf.combatantId, 'jet de Frénésie');
-      const c = inBattleId(battle, pf.combatantId);
-      const sansTemoin = fenetreSansTemoin(get(), pf.combatantId);
-      set({ pendingFrenzy: null });
-      if (!c) return;
-      const geste = entiteDAction('frenesie');
-      const log = [
-        ...(sansTemoin ? [entreeDuJetDeFrenesie(c, lance, get().catalogue)] : []),
-        ...(lance.success ? applyOps(c, [opPsy.pose(PSY.frenesie)], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue, source: geste }) : []),
-      ];
-      set({ battle: { ...markActed(get, set), action: null, log: [...get().battle!.log, ...evLines(log, 'frenesie', c.id, undefined, geste)] } });
-      checkBattleOver(get, set);
     },
   } satisfies Partial<CloturesDuJet>;
 }

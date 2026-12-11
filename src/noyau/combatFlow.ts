@@ -40,7 +40,7 @@ import type {
   ReactionDeBouclier,
   RevealEntry,
 } from './pendings';
-import { ligneDeFrenesie, parryWeaponOf } from './rollFlowSpecs';
+import { parryWeaponOf } from './rollFlowSpecs';
 import { actionGate, offresDeLActif } from './actionRegistry';
 import {
   Combatant,
@@ -702,6 +702,7 @@ import {
   vise,
   ciblesDePulsion,
   pasDePeur,
+  difficulteDEntreeEnFrenesie,
 } from '../engine/psychology';
 import { subirLaTerreur } from './cibleAcquise';
 import { appliquerLaBrancheDePsychologie } from './encounterPsychFlow';
@@ -9663,6 +9664,8 @@ export function markActed(get: Get, set: SetFn): BattleState {
 const RECHARGE_KIND = 'recharge';
 /** Le genre d'étape de la dissipation d'un Sort durable. LDB 46 l.158-162 */
 const DISSIPATION_KIND = 'dissipation';
+/** Le genre d'étape du Test d'entrée en Frénésie. LDB 21 l.31 */
+const FRENESIE_KIND = 'frenesie';
 
 /** `c` a-t-il encore une Action à donner ce Round : son tour n'est pas passé, son Action n'est pas déjà due, et il n'est
  *  pas déjà engagé sur une coque. LDB 13 l.23 ; MDG 14 l.53 */
@@ -9807,6 +9810,29 @@ function appliquerLaDissipation(get: Get, set: SetFn, step: CascadeStep & { resu
   else lignes.push(ligneDeTexte(tr('cs.dispelProgress', { spell: libelle, total, ni: sort.ni })));
   set(touchActors(get()));
   return [...lignes, ...payerLesActions(get, set, step, String(step.meta?.lanceur), [], entiteDAction('dissipation-sort'))];
+}
+
+/** L'étape du Test de Force Mentale d'entrée en Frénésie de `porteur`, à la Difficulté de `frenesie-difficulte`. Lue par
+ *  `entrerEnFrenesie` et le critère de l'IA. LDB 21 l.31 */
+export function etapeDeFrenesie(get: Get, porteur: Combatant): BuiltCascadeStep | undefined {
+  const cat = get().catalogue;
+  return monoStep({
+    id: idDansLaSequence(get, FRENESIE_KIND), kind: FRENESIE_KIND, label: tr('fenetre.frenesie'), actor: porteur,
+    ligne: { test: { characteristic: 'force-mentale' } }, difficulty: difficulteDEntreeEnFrenesie(cat),
+    stake: stakeRef('flux', 'frenesie-test', undefined, cat),
+    annulable: {},
+  }, cat);
+}
+
+/** Applique le Test d'entrée en Frénésie jeté `step` : la Frénésie posée sur une réussite, et l'Action du porteur
+ *  (`payerLesActions`). LDB 21 l.31 */
+function appliquerLaFrenesie(get: Get, set: SetFn, step: CascadeStep & { result: CascadeRoll }): Applique {
+  const battle = garanti(get().battle, step.id, 'combat de la Frénésie');
+  const porteur = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'porteur de la Frénésie');
+  const geste = entiteDAction('frenesie');
+  const pose = step.result.success ? applyOps(porteur, [opPsy.pose(PSY.frenesie)], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue, source: geste }) : [];
+  set(touchActors(get()));
+  return [...pose, ...payerLesActions(get, set, step, porteur.id, [], geste)];
 }
 
 /** Un Test de Psychologie de combat DÛ (cumul `prevDR` = 0 sauf Peur étendue), allégé par Sans Peur
@@ -10275,14 +10301,15 @@ const DECISIONS_REMPLACABLES_PAR_LA_FRENESIE: ReadonlySet<EnemyAction['kind']> =
 
 /** L'IA entre-t-elle en Frénésie à la place de l'Action décidée `b` (#5042, design jugé du 2026-11-27, amendé) ? La
  *  porte du joueur l'ouvre (offre `frenesie`), et P·S_A ≥ S_B (`frappeDeLaFrenesie`) : P, la réussite du Test de Force
- *  Mentale (`ligneDeFrenesie`), son Action prise. LDB 21 l.31-35 */
+ *  Mentale (`etapeDeFrenesie`), son Action prise. LDB 21 l.31-35 */
 function entreraitEnFrenesie(get: Get, enemy: Combatant, input: EnemyTurnInput, b: EnemyAction): boolean {
   const s = get();
   const battle = s.battle!;
   if (!actionGate('frenesie', { active: enemy, battle, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime }).ok) return false;
   const frenetique: Combatant = { ...enemy, psychState: [...(enemy.psychState ?? []), { type: PSY.frenesie }] };
   const sA = frappeDeLaFrenesie(get, input, b, frenetique, true);
-  return sA != null && probabiliteDeReussite(cibleDe(ligneDeFrenesie(enemy, get().catalogue))) * sA >= frappeDeLAction(s.scene, battle, input, b, get().catalogue);
+  const etape = etapeDeFrenesie(get, enemy);
+  return sA != null && etape?.target != null && probabiliteDeReussite(cibleDe({ ...etape, target: etape.target })) * sA >= frappeDeLAction(s.scene, battle, input, b, get().catalogue);
 }
 
 /** S_A, les Blessures espérées de `frenetique`, entré en Frénésie à la place de l'Action décidée `b` (`frappeDuFrenetique`,
@@ -10610,7 +10637,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
 export const GENRES_D_ETAPE = [
   'mouvementDeFuite', 'sauvegarde', 'casseDArme', 'deviation', 'tableDIncantationImparfaite', 'maladieDeFinDeCombat',
   'corruptionDeFinDeCombat', 'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
-  'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND, DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
+  'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
 ] as const;
 /** Les genres d'étape à pli que ce module déclare (table `plis`). */
 export const PLIS = ['deviation'] as const satisfies readonly (typeof GENRES_D_ETAPE)[number][];
@@ -10622,6 +10649,7 @@ export const TABLES = {
   appliers: {
     [RECHARGE_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaRecharge(get, set, { ...step, result: step.result }) } : {}),
     [DISSIPATION_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaDissipation(get, set, { ...step, result: step.result }) } : {}),
+    [FRENESIE_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaFrenesie(get, set, { ...step, result: step.result }) } : {}),
     [DECLARATION_DE_CONTRE_SORT_KIND]: (get, set, step) => {
       appliquerLaDeclarationDeContreSort(get, set, step);
       return {};

@@ -62,7 +62,6 @@ import type {
   PendingApproach,
   PendingWard,
   PendingFocus,
-  PendingFrenzy,
   PendingRenounce,
   PendingDefense,
   PendingDisengage,
@@ -888,8 +887,6 @@ export interface EtatDeJeu {
   /** Focalisation en cours (modale interactive). */
   pendingFocus: PendingFocus | null;
   // (Psychologie de combat : cascade de Round, cf. openRoundStartPsych/openRoundEndCascade.)
-  /** Entrée en Frénésie d'un héros en cours (Test de FM, LDB 21 l.31). */
-  pendingFrenzy: PendingFrenzy | null;
   /** Modale d'ordre de Round en attente (Chance, 3e usage : pré-emption d'initiative). */
   pendingRoundStart: { round: number; readyBySeat?: Record<number, boolean> } | null;
   /** Tir rapide (LDB 10) : id du héros dont la visée d'interruption est ARMÉE pendant la pause (badge de la

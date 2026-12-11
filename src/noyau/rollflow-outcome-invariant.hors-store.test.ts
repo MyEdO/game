@@ -174,7 +174,6 @@ const FIXTURES: Partial<Record<FlowKey, Fix>> = {
   // ── Course / Frénésie / Approche / Bénédiction (Test binaire) ──
   course: { make: (win) => ({ battle: arena(), pendingRun: { combatantId: 'A', test: testDeRegle('course', 'courir'), result: { success: verdictFixe(win), roll: win ? 8 : 95, target: 40, dr: win ? 3 : 0 } } }) },
   chute: { pid: 'A', make: (win) => ({ battle: arena(), pendingFall: { test: testDeRegle('chute', 'tenter'), to: { x: 0, y: 0 }, metres: 4, initiateurId: 'A', participants: [{ id: 'A', interactive: true, attempt: true, result: { success: verdictFixe(win), roll: win ? 8 : 95, target: 40, dr: win ? 3 : 0, effectiveMetres: win ? 1 : 4 } }] } }) },
-  frenesie: { make: (win) => ({ battle: arena(), pendingFrenzy: { combatantId: 'A', result: win ? WIN : LOSE } }) },
   approche: { make: (win) => ({ battle: arena(), pendingApproach: { combatantId: 'A', test: testDeRegle('calme-d-approche', 'se-rapprocher'), result: win ? WIN : LOSE } }) },
   protection: { make: (win) => ({ battle: arena(), pendingWard: { attackerId: 'A', result: win ? WIN : LOSE } }) },
   // ── Tests numériques « jet propre » (soin/corruption/activité/test) ──

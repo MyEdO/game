@@ -91,11 +91,11 @@ describe('la Résilience dépensée est un fait unique du journal (#4574)', () =
     H.characteristics['force-mentale'] = 1;
     H.resilience = 1;
     banc.getState().entrerEnFrenesie();
-    banc.getState().jetLancer('frenesie');
+    banc.getState().jetLancer('cascade', banc.getState().pendingCascade!.participants[0].id);
     const entrees = capterLesEntrees(banc);
     const l0 = banc.getState().battle!.log.length;
-    banc.getState().jetForcerLaReussite('frenesie');
-    banc.getState().jetValider('frenesie');
+    banc.getState().jetForcerLaReussite('cascade', banc.getState().pendingCascade!.participants[0].id);
+    banc.getState().jetValider('cascade');
     const auCombat = banc.getState().battle!.log.slice(l0).map((e) => e.entree);
     expect(reservesDe(auCombat)).toEqual([sacrifie(H, 0)]);
     expect(reservesDe(entrees)).toEqual([]);

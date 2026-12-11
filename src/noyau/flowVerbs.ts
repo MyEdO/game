@@ -72,7 +72,6 @@ export const FLOW_VERBS = {
   focalisation: { kind: 'mono', verbs: ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'], jetOwner: { pending: 'pendingFocus', field: 'casterId' } },
   // Contre-magie : `casterId` = le DISSIPEUR qui roule (le sort visé porte son propre `spellCasterId`,
   // qui ne dépense rien ici).
-  frenesie:     { kind: 'mono', verbs: ['lancer', 'relancer', 'forcerLaReussite', 'imposerLeResultat', 'pactiser', 'annuler', 'valider'], jetOwner: { pending: 'pendingFrenzy', field: 'combatantId' } },
   approche:     { kind: 'mono', verbs: ['lancer', 'relancer', 'forcerLaReussite', 'imposerLeResultat', 'pactiser', 'inverser', 'annuler', 'valider'], jetOwner: { pending: 'pendingApproach', field: 'combatantId' } },
   protection:   { kind: 'mono', verbs: ['lancer', 'relancer', 'forcerLaReussite', 'imposerLeResultat', 'pactiser', 'annuler', 'valider'], jetOwner: { pending: 'pendingWard', field: 'attackerId' } },
   // Soin / Chirurgie : le SOIGNEUR roule et dépense (le patient ne lance rien) — `targetId` ne porte

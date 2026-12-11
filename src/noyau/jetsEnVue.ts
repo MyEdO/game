@@ -76,7 +76,7 @@ import { FENETRE_DU_JET, fenetreDuJeu } from './combatAuto';
 import { faitsAnnonces, maladresseCourante, resoudreOppositionDeCascade, secondReadOf, stepOpposedFreeze, tableStepDef } from './cascade';
 import { opposedAttackerLabel, stepPrecision } from './rollSeam';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
-import { ligneDeFrenesie, ligneDuTestNomme, parryWeaponOf } from './rollFlowSpecs';
+import { ligneDuTestNomme, parryWeaponOf } from './rollFlowSpecs';
 import { cibleDeLaRangee, porteurDeLaRangee, rangeesDuRoundCourant } from './progresEtendu';
 import { JET_FIGE, jetFigeRevele } from './netOwnership';
 import { tonDuFait } from './recapLine';
@@ -724,7 +724,7 @@ function opposeBinaire(
   return vue(flux, lignes, oppose, undefined, 'oppose');
 }
 
-/** La cible qu'annonce, avant le jet, le lecteur de ligne que le résolveur jette (`ligneDuTestNomme`, `ligneDeFrenesie`)
+/** La cible qu'annonce, avant le jet, le lecteur de ligne que le résolveur jette (`ligneDuTestNomme`)
  *  sur l'acteur `id` ; `null` sans lui. */
 function cibleDuLecteur(s: Jeu, id: string, lire: (c: Combatant) => { target: number }): number | null {
   const c = actorIn(s, id);
@@ -922,7 +922,6 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     const r = p?.result;
     return p && vue('focalisation', [ligneFixe(p.casterId, 'focalisation', r && { roll: r.roll, target: r.target, sl: r.sl ?? r.dr, success: r.success }, undefined, undefined, cat)]);
   },
-  frenesie: (s, cat) => s.pendingFrenzy && vue('frenesie', [ligneFixe(s.pendingFrenzy.combatantId, 'force-mentale', s.pendingFrenzy.result, cibleDuLecteur(s, s.pendingFrenzy.combatantId, (c) => ligneDeFrenesie(c, cat)), undefined, cat)]),
   approche: (s, cat) => {
     const p = s.pendingApproach;
     return p && vue('approche', [ligne(p.combatantId, libelleDuTestNomme(p.test, cat), p.result, cibleDuLecteur(s, p.combatantId, (c) => ligneDuTestNomme(c, p.test, cat)), { reference: referenceDuSujet(p.test) }, cat)]);

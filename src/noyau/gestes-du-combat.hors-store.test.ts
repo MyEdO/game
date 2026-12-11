@@ -9,7 +9,8 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { approachFearTrigger, declarerLaCharge, finishPlayerAction, resolveFreeAttacks, runEnemyAI } from './combatFlow';
+import { approachFearTrigger, declarerLaCharge, etapeDeFrenesie, finishPlayerAction, resolveFreeAttacks, runEnemyAI } from './combatFlow';
+import { ouvrirLEtape } from './rollSeam';
 import { entiteDeLaLigne } from './combatLog';
 import { heroDuDuel, ouvrirLeCombat } from './combatDeTest.testkit';
 import { deDeCombat, franchirLeRound } from './ouvertureDuTour.testkit';
@@ -158,10 +159,9 @@ describe('#5876 — la ligne d’un geste nomme son entité et porte son auteur'
 
   it('l’entrée en Frénésie de l’IA rend un seul geste, la Frénésie', () => {
     poser([combattant({ id: 'e', kind: 'ennemi', pos: { x: 5, y: 5 } }), combattant({ id: 'h', pos: { x: 6, y: 5 } })], 'e');
-    banc.setState({ pendingFrenzy: { combatantId: 'e', result: { success: true, roll: 5, target: 50, sl: 4 } } as never });
-    g().jetValider('frenesie');
-    expect(gestes().length, 'le jet et la pose').toBe(2);
-    expect([...new Set(gestes().map((x) => JSON.stringify(x)))]).toEqual([JSON.stringify(['e', action('frenesie')])]);
+    deDeCombat(5);
+    ouvrirLEtape(g, banc.setState, etapeDeFrenesie(g, g().battle!.combatants.find((c) => c.id === 'e')!)!, 'Frénésie');
+    expect(gestes().map((x) => JSON.stringify(x)), 'la pose de la Frénésie').toEqual([JSON.stringify(['e', action('frenesie')])]);
   });
 
   it('l’effet déclenché d’un trait joué sans fenêtre nomme son trait, à son porteur', () => {

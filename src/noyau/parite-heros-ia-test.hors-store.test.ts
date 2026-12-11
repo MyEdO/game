@@ -53,14 +53,14 @@ function memeCible(cibleHeros: number, attendue: number, ia: (de: number) => boo
   expect(ia(cibleHeros + 1), `dé ${cibleHeros + 1} : échec au-dessus de la cible du héros`).toBe(false);
 }
 
-beforeEach(() => { banc.setState({ battle: null, pendingFrenzy: null, pendingWard: null, pendingHandGate: null, pendingAttack: null, pendingCascade: null }); });
+beforeEach(() => { banc.setState({ battle: null, pendingWard: null, pendingHandGate: null, pendingAttack: null, pendingCascade: null }); });
 
 describe('même Test, héros et IA Sonnés ×3 : même cible (LDB 16 l.125)', () => {
   it('entrée en Frénésie : un Test de Force Mentale, donc l’Action, que le Sonné n’a pas — ni le héros ni l’IA n’entrent (LDB 21 l.31 ; LDB 13 l.106 ; LDB 16 l.125)', () => {
     const { H } = jumeauxSonnes();
     H.traits = [{ id: 'frenesie' }];
     g().entrerEnFrenesie();
-    expect(g().pendingFrenzy, 'le héros Sonné a ouvert le Test d’entrée en Frénésie').toBeNull();
+    expect(g().pendingCascade, 'le héros Sonné a ouvert le Test d’entrée en Frénésie').toBeNull();
     expect(tourDeLIA(1, true).actionALaCloture, 'l’IA Sonnée a ouvert le Test d’entrée en Frénésie').toBeUndefined();
   });
 
@@ -69,9 +69,9 @@ describe('même Test, héros et IA Sonnés ×3 : même cible (LDB 16 l.125)', ()
     H.conditions = [];
     H.traits = [{ id: 'frenesie' }];
     g().entrerEnFrenesie();
-    g().jetLancer('frenesie');
-    const cible = g().pendingFrenzy!.result!.target!;
-    g().jetValider('frenesie');
+    g().jetLancer('cascade', g().pendingCascade!.participants[0].id);
+    const cible = g().pendingCascade!.participants[0].target!;
+    g().jetValider('cascade');
     expect(g().battle!.acted, 'le Test du héros a pris son Action').toBe(true);
     memeCible(cible, 60, (de) => {
       const tour = tourDeLIA(de, false);

@@ -30,7 +30,6 @@ import type {
   ShipBatteryParticipant,
   PendingShanty,
   PendingFocus,
-  PendingFrenzy,
   PendingApproach,
   PendingWard,
   PendingStateRecovery,
@@ -246,7 +245,6 @@ import {
   type SpellLike,
 } from '../engine/magic';
 import { discreetPrayerDifficulty } from '../engine/prayer';
-import { difficulteDEntreeEnFrenesie } from '../engine/psychology';
 import { t } from '../i18n';
 import { libelleDeLaFermeture } from './libelles';
 import { refusDeDecisionDeGroupe } from './netOwnership';
@@ -255,7 +253,7 @@ import { lancerLActeDeSoin } from './medicFlow';
 import { crewRoleValue } from '../engine/crewMorale';
 import { cibleDeLaRangee, porteurDeLaRangee } from './progresEtendu';
 import { nomDe, nomOuAbsence } from '../engine/nom';
-import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import type { IssueDuDe } from '../engine/reverseToken';
 
 /** Re-dérive une attaque FIGÉE avec un jet d'attaquant modifié (Chance +1 DR / Résilience / dé
@@ -945,24 +943,6 @@ const TEST_DE_LA_MAIN: TestDesigne = { characteristic: 'dexterite' };
 
 /** La Caractéristique de l'attaque de créature que la manœuvre `p` active (CT par défaut). LDB 85 */
 const statDeManoeuvre = (actor: Combatant, p: PendingManeuver, cat: Catalogue) => attaqueDeCle(actor.traits ?? [], p.attaque, cat)?.stat ?? 'capacite-de-tir';
-
-/** Test de Force Mentale d'entrée en Frénésie — LDB 21 l.31. */
-const TEST_DE_FRENESIE = { characteristic: 'force-mentale' } as const;
-
-/** LDB 21 l.31 */
-export function ligneDeFrenesie(actor: Combatant, cat: Catalogue = catalogueDuProcessus()): RollLineParts {
-  return rollLine({ actor, test: TEST_DE_FRENESIE, difficulty: difficulteDEntreeEnFrenesie(cat) }, cat);
-}
-
-/** L'entrée du Test d'entrée en Frénésie `r` de `actor`, pour un jet qu'aucune surface n'a montré. LDB 21 l.31 */
-export function entreeDuJetDeFrenesie(actor: Combatant, r: NonNullable<PendingFrenzy['result']>, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal {
-  const ligne = ligneDeFrenesie(actor, cat);
-  return {
-    sorte: 'jet',
-    camp: campDuJet(nomDe(actor), { teste: TEST_DE_FRENESIE, difficulte: ligne.difficulty }, { ...r, target: r.target ?? cibleDe(ligne).valeur }),
-    reussi: r.success,
-  };
-}
 
 /** Le d100 du battle RNG jeté pour `jet` contre la cible d'une ligne (`rollLine`) : la cible que la fenêtre annonce est
  *  celle du jet. */
@@ -2159,22 +2139,6 @@ export const FLOWS = paresseux({
     bonus: {
       derive: (_s, p) => ({ result: { ...p.result!, dr: p.result!.dr + 1 } }),
     },
-  }),
-
-  /** Entrée en Frénésie (LDB 21 l.31-35) : Test de FM. */
-  frenesie: () => makeRollFlow<PendingFrenzy>({
-    key: 'pendingFrenzy',
-    die: resultDie<PendingFrenzy>(() => TEST_DE_FRENESIE),
-    rolled: (p) => !!p.result,
-    actor: (s, p) => porteurParId(s, p.combatantId),
-    caps: { forcer: true },
-    resolve: (s, p, actor, _get, forced) => {
-      if (!s.battle || !actor) return null;
-      const jet: JetDeTest = { porteur: actor.id, teste: TEST_DE_FRENESIE };
-      if (forced) return forcedBinaryResult(jet, p.result, cibleDe(ligneDeFrenesie(actor, catalogueDu(s)))); // Résilience (LDB 17 l.68)
-      return { result: jetPose(jetDeLaLigne(jet, ligneDeFrenesie(actor, catalogueDu(s)))) };
-    },
-    outcome: (p) => testOutcome(p.result),
   }),
 
   /** Approche d'une source de Peur (LDB 21 l.27) : Test SEC de `p.test` pour oser se rapprocher —

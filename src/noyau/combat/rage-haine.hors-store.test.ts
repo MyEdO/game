@@ -135,7 +135,7 @@ describe('Rage : la Frénésie (LDB 85 l.282, au moins 3 Avantages, sans Test)',
     expect(h.psychState).toEqual([{ type: 'frenesie' }]);
     expect(h.advantage).toBe(0);
     expect(g().battle!.acted).toBe(false);
-    expect(g().pendingFrenzy, 'aucun Test de Force Mentale').toBeFalsy();
+    expect(g().pendingCascade, 'aucun Test de Force Mentale').toBeFalsy();
   });
 
   it('en Frénésie, la Haine n’est pas offerte : la Frénésie immunise contre les autres Traits Psychologiques (LDB 21 l.33)', () => {

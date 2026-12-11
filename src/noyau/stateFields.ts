@@ -92,7 +92,6 @@ const STATE_FIELDS = {
   pendingApproach: { init: null, resetOn: ['scene'] },
   pendingWard: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingFocus: { init: null, resetOn: ['scene', 'combatStart'] },
-  pendingFrenzy: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingRoundStart: { init: null, resetOn: [] },
   preemptAiming: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingFateSave: { init: null, resetOn: [] },

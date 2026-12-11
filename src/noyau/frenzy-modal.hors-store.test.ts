@@ -12,24 +12,27 @@ import { opPsy } from '../engine/psych/opsPsy';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { desDuTest } from '../engine/dice.testkit';
 import { entiteDAction } from './combatLog';
+import { estJete } from '../engine/tests';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-describe('Entrée en Frénésie du héros — modale (Test de FM)', () => {
+/** L'étape du Test d'entrée en Frénésie de la cascade ouverte (`etapeDeFrenesie`). */
+const etape = () => banc.getState().pendingCascade?.participants.find((s) => s.kind === 'frenesie');
+/** Le jet de cette étape, lancé. */
+const jet = () => { const r = etape()?.result; return estJete(r) ? r : undefined; };
+
+describe('Entrée en Frénésie du héros — étape de la cascade (Test de FM, LDB 21 l.31)', () => {
   beforeEach(() => {
-    banc.setState({ pendingFrenzy: null, battle: null });
+    banc.setState({ pendingCascade: null, battle: null });
   });
   afterEach(() => resetRule('frenesie-difficulte'));
 
-  it('entrerEnFrenesie ouvre pendingFrenzy (héros capable, pas déjà frenzied, pas acted)', () => {
+  it('entrerEnFrenesie ouvre l’étape du héros (capable, pas déjà frenzied, pas acted), à jeter', () => {
     const { H } = heroFaceAUnEnnemi(banc, testScene());
     H.traits = [{ id: 'frenesie' }];
     banc.getState().entrerEnFrenesie();
-    const pf = banc.getState().pendingFrenzy;
-    expect(pf).toBeTruthy();
-    expect(pf!.combatantId).toBe(H.id);
-    expect(pf!.result).toBeNull();
+    expect(etape()).toMatchObject({ actorId: H.id, result: null, teste: { characteristic: 'force-mentale' } });
   });
 
   it.each([
@@ -46,16 +49,16 @@ describe('Entrée en Frénésie du héros — modale (Test de FM)', () => {
     H.characteristics['force-mentale'] = 55;
     H.resilience = 1;
     banc.getState().entrerEnFrenesie();
-    const ligne = jetsEnVue(banc.getState()).find((jet) => jet.flux === 'frenesie')?.lignes[0];
+    const ligne = jetsEnVue(banc.getState()).find((j) => j.flux === 'cascade')?.lignes[0];
     expect(ligne).toMatchObject({ genre: 'test', cible });
-    banc.getState()[geste]('frenesie');
-    expect(banc.getState().pendingFrenzy?.result?.target).toBe(cible);
+    banc.getState()[geste]('cascade', etape()!.id);
+    expect(jet()?.target).toBe(cible);
   });
 
   it('héros NON capable → entrerEnFrenesie n’ouvre rien', () => {
     heroFaceAUnEnnemi(banc, testScene()); // pas de trait/talent « Frénésie »
     banc.getState().entrerEnFrenesie();
-    expect(banc.getState().pendingFrenzy).toBeNull();
+    expect(banc.getState().pendingCascade).toBeNull();
   });
 
   it('héros déjà frenzied → entrerEnFrenesie n’ouvre rien', () => {
@@ -63,46 +66,43 @@ describe('Entrée en Frénésie du héros — modale (Test de FM)', () => {
     H.traits = [{ id: 'frenesie' }];
     (H.psychState ??= []).push({ type: 'frenesie' });
     banc.getState().entrerEnFrenesie();
-    expect(banc.getState().pendingFrenzy).toBeNull();
+    expect(banc.getState().pendingCascade).toBeNull();
   });
 
-  it('jetLancer@frenesie lance le Test de FM ; jetForcerLaReussite@frenesie + jetValider@frenesie → frenzied + Action consommée', () => {
+  it('jetLancer lance le Test de FM ; jetForcerLaReussite + jetValider → frenzied + Action consommée', () => {
     const { H } = heroFaceAUnEnnemi(banc, testScene());
     H.traits = [{ id: 'frenesie' }];
     H.resilience = 1; // Résilience pour forcer le succès
     banc.getState().entrerEnFrenesie();
-    banc.getState().jetLancer('frenesie');
-    const r = banc.getState().pendingFrenzy!.result!;
-    expect(typeof r.success).toBe('boolean');
-    expect(typeof r.roll).toBe('number');
-    banc.getState().jetForcerLaReussite('frenesie'); // garantit le succès (Résilience)
-    banc.getState().jetValider('frenesie');
+    banc.getState().jetLancer('cascade', etape()!.id);
+    expect(typeof jet()?.roll).toBe('number');
+    banc.getState().jetForcerLaReussite('cascade', etape()!.id); // LDB 17 l.68
+    banc.getState().jetValider('cascade');
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     expect(isFrenzied(h)).toBe(true);
     expect(banc.getState().battle!.acted).toBe(true);
-    expect(banc.getState().pendingFrenzy).toBeNull();
   });
 
-  it('jetValider@frenesie avant le jet : la clôture est fermée (`jetNonLance`), rien ne bouge', () => {
+  it('jetValider avant le jet : rien ne bouge, l’étape reste à jeter', () => {
     const { H } = heroFaceAUnEnnemi(banc, testScene());
     H.traits = [{ id: 'frenesie' }];
     banc.getState().entrerEnFrenesie();
-    banc.getState().jetValider('frenesie');
-    expect(banc.getState().pendingFrenzy, 'la fenêtre reste ouverte').toBeTruthy();
+    banc.getState().jetValider('cascade');
+    expect(etape()?.result, 'l’étape reste ouverte').toBeNull();
     expect(banc.getState().battle!.acted).toBe(false);
   });
 
-  it('jetValider@frenesie sur échec → pas frenzied mais Action consommée', () => {
+  it('jetValider sur échec → pas frenzied mais Action consommée', () => {
     const { H } = heroFaceAUnEnnemi(banc, testScene());
     H.traits = [{ id: 'frenesie' }];
     H.characteristics['force-mentale'] = 1; // Test de FM raté quasi sûr
     banc.getState().ensemencerLeTirage(3);
     banc.getState().entrerEnFrenesie();
-    banc.getState().jetLancer('frenesie');
-    const r = banc.getState().pendingFrenzy!.result!;
-    banc.getState().jetValider('frenesie');
+    banc.getState().jetLancer('cascade', etape()!.id);
+    const reussi = jet()!.success;
+    banc.getState().jetValider('cascade');
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
-    expect(isFrenzied(h)).toBe(r.success); // suit le résultat (FM 1 → échec attendu)
+    expect(isFrenzied(h)).toBe(reussi);
     expect(banc.getState().battle!.acted).toBe(true);
   });
 });
@@ -116,12 +116,12 @@ describe('Entrée en Frénésie — la pose est celle de l’op, un échec ne jo
     banc.getState().ensemencerLeTirage(1);
     seedBattleRng(1);
     banc.getState().entrerEnFrenesie();
-    banc.getState().jetLancer('frenesie');
-    const reussi = banc.getState().pendingFrenzy!.result!.success;
+    banc.getState().jetLancer('cascade', etape()!.id);
+    const reussi = jet()!.success;
     const clone = structuredClone(banc.getState().battle!.combatants.find((c) => c.id === H.id)!);
     const pose = { lignes: applyOps(clone, [opPsy.pose(PSY.frenesie)], { idNeuf: idsDeTest, rng: desDuTest, auteurId: null, catalogue: banc.getState().catalogue, source: entiteDAction('frenesie') }), psych: clone.psychState };
     const l0 = banc.getState().battle!.log.length;
-    banc.getState().jetValider('frenesie');
+    banc.getState().jetValider('cascade');
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     return { reussi, h, pose, lignes: banc.getState().battle!.log.slice(l0).filter((e) => e.actorId === H.id) };
   }
@@ -131,7 +131,6 @@ describe('Entrée en Frénésie — la pose est celle de l’op, un échec ne jo
     expect(reussi, 'jet réussi attendu').toBe(true);
     expect(pose.lignes).toHaveLength(1);
     expect(lignes.map((e) => e.entree)).toEqual(pose.lignes);
-    expect(lignes[0].kind).toBe('frenesie');
     expect(h.psychState).toEqual(pose.psych);
   });
 

@@ -12,6 +12,8 @@ import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../noyau
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { heroDuDuel, ouvrirLeCombat } from '../noyau/combatDeTest.testkit';
 import { deDeCombat, franchirLeRound, lancerLeRoundDu, ouvrirLeTourSuivant } from '../noyau/ouvertureDuTour.testkit';
+import { etapeDeFrenesie } from '../noyau/combatFlow';
+import { ouvrirLEtape } from '../noyau/rollSeam';
 import { seedBattleRng } from '../noyau/battleRng';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
@@ -134,8 +136,9 @@ describe('#5876 — les marques durables d’un combattant, sur ses cas canoniqu
 
   it('l’Orc qui entre en Frénésie en porte la marque, à sa teinte, tant qu’elle dure', () => {
     const { H, E } = duel();
-    banc.setState({ battle: { ...g().battle!, turn: g().battle!.order.indexOf(E.id) }, pendingFrenzy: { combatantId: E.id, result: { success: true, roll: 5, target: 50, sl: 4 } } as never });
-    g().jetValider('frenesie');
+    banc.setState({ battle: { ...g().battle!, turn: g().battle!.order.indexOf(E.id) } });
+    deDeCombat(5);
+    ouvrirLEtape(g, banc.setState, etapeDeFrenesie(g, E)!, 'Frénésie');
     banc.abandonner();
     const marques = () => (marquesEnVue(g(), [{ id: E.id }])[E.id] ?? []).map((m) => [m.id, m.couleur]);
     expect(marques()).toEqual([[{ kind: 'psychologie', id: 'frenesie' }, TEINTE_DE_LA_FRENESIE]]);

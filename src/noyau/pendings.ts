@@ -735,13 +735,6 @@ export interface PendingFocus extends PendingBase {
 }
 // Psychologie de COMBAT (Peur/Terreur/Traits ciblés, LDB 21) : passes de DÉBUT et de FIN de Round —
 //  étapes `kind:'psychologieDeCombat'` (cf. CascadeStep.psychologieDeCombat). LDB 21 l.9, l.25
-/** Entrée en Frénésie en attente (LDB 21 l.31) : Test de FM. Lancer → Chance → Appliquer (entre si succès). */
-export interface PendingFrenzy {
-  combatantId: string;
-  /** `target`/`sl` absents sur un résultat synthétique (Résilience pré-jet) — la RollLine retombe sur la base. */
-  result: { success: Verdict; roll: number; target?: number; clamped?: number; sl?: DR } | null;
-  rerolled?: boolean;
-}
 /** CHARGE d'une étape d'AFFICHAGE de cascade (`CascadeStep.reveal`) : un jet SUBI / sur table /
  *  d'entretien dont le résultat (graine fixe) est montré au joueur après coup — il MONTRE le dé puis
  *  acquitte (pas de Chance). Le `kind` route le RENDU. */
