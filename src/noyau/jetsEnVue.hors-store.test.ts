@@ -67,12 +67,10 @@ interface Fixture { patch: Partial<Jeu> | (() => Partial<Jeu>); flux: readonly J
 
 /** Les modales du registre qui déclarent un flux de jet (`ModalDef.flux`) : leur état, le dé tombé. */
 const FENETRES_A_JET: Partial<Record<ModalKey, Fixture>> = {
-  battement: { patch: { pendingBattement: { attackerId: H.id, foeId: E.id, result: tr(34, 45) } }, flux: ['battement'] },
   manoeuvre: { patch: { pendingManeuver: { attackerId: H.id, kind: 'vomi', attaque: 'vomi', avantageSpent: 0, result: tr(30, 40) } }, flux: ['manoeuvre'] },
   auContact: { patch: { pendingAuContact: { moverId: H.id, foeId: E.id, phase: 'choix', atk: tr(20, 50), def: tr(70, 40), result: 'echec' } }, flux: ['auContact'], oppose: true },
   empoignade: { patch: { pendingGrapple: { actorId: H.id, foeId: E.id, phase: 'options', canBreak: false, atk: tr(25, 40), def: tr(35, 50), result: 'reussite' } }, flux: ['empoignade'], oppose: true },
   approche: { patch: { pendingApproach: { combatantId: H.id, test: TEST, sourceId: E.id, intent: { kind: 'entity', id: E.id }, result: jet(55, 30) } }, flux: ['approche'] },
-  protection: { patch: { pendingWard: { attackerId: H.id, targetId: E.id, result: jet(10, 50) } }, flux: ['protection'] },
   course: { patch: { pendingRun: { combatantId: H.id, test: TEST, result: { success: true, roll: 22, dr: 2, target: 44 } } }, flux: ['course'] },
   chute: { patch: { pendingFall: { test: TEST, to: { x: 9, y: 10 }, metres: 3, initiateurId: H.id, participants: [{ id: H.id, attempt: true, result: { success: false, roll: 80, dr: -3, effectiveMetres: 3, target: 44 } }] } }, flux: ['chute'] },
   manoeuvreDuNavire: { patch: { pendingShipManeuver: { shipId: 'nef', turnSteps: 0, moraleScore: 0, participants: [{ id: H.id, roleId: 'timonier', essential: true, navigation: { id: 'navigation' }, result: jet(40, 45) }] } }, flux: ['manoeuvreDuNavire'] },

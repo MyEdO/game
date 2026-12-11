@@ -881,7 +881,6 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     if (!pd) return null;
     return opposeBinaire('empoignade', { qui: pd.foeId, test: 'force', r: pd.atk }, { qui: pd.actorId, test: 'force', r: pd.def }, pd.result, jetFigeRevele(s, JET_FIGE.empoignade(pd)), cat);
   },
-  battement: (s, cat) => s.pendingBattement && vue('battement', [ligneFixe(s.pendingBattement.attackerId, 'corps-a-corps', s.pendingBattement.result, undefined, undefined, cat)]),
   manoeuvre: (s, cat) => {
     const pm = s.pendingManeuver;
     const a = pm && actorIn(s, pm.attackerId);
@@ -910,7 +909,6 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     const p = s.pendingApproach;
     return p && vue('approche', [ligne(p.combatantId, libelleDuTestNomme(p.test, cat), p.result, cibleDuLecteur(s, p.combatantId, (c) => ligneDuTestNomme(c, p.test, cat)), { reference: referenceDuSujet(p.test) }, cat)]);
   },
-  protection: (s, cat) => s.pendingWard && vue('protection', [ligneFixe(s.pendingWard.attackerId, 'force-mentale', s.pendingWard.result, undefined, undefined, cat)]),
   soins: (s, cat) => {
     const p = s.pendingHeal;
     return p && vue('soins', [ligneFixe(p.healerId, p.test, p.roll != null ? { roll: p.roll, target: p.target, sl: p.sl, success: p.success } : null, p.target, undefined, cat)]);

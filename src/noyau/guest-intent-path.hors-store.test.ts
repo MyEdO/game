@@ -1,11 +1,11 @@
 /**
  * #1017 — le chemin COMPLET d'un intent invité, joué chez l'HÔTE : allowlist (`GUEST_INTENTS`) →
- * possession (`intentAllowedFor`) → appel de l'action → EFFET (le pending est posé).
+ * possession (`intentAllowedFor`) → appel de l'action → EFFET (l'étape du jet est ouverte).
  *
  * La garde INTERNE de l'action lit le siège AGISSANT : `faireUnBattement` (comme les ~30 autres gestes de
  * tour de `combatSlice`) exige `controlsCombatant`, bâti sur `ownsLocal`, qui juge le siège qui DÉCIDE
  * (`decidingSeat`) — le siège de l'intent pendant son application, jamais le seul `net.mySeat` de l'HÔTE.
- * L'intent acceptée d'un invité sur son PROPRE héros agit : le pending est posé.
+ * L'intent acceptée d'un invité sur son PROPRE héros agit : l'étape du jet est ouverte.
  *
  * Ce test exerce la chaîne de `appliquerLIntentionDUnSiege` (celle que l'hôte passe à `heberger`, `hote/coop/salon.ts`), sur DEUX
  * verbes ouvreurs de la barre : `faireUnBattement` (offre `battement`, exposé par #1017) et `rompreLEngagement` (offre
@@ -58,7 +58,7 @@ function setup(net: Record<string, unknown> = {}) {
   } as unknown as BattleState;
   banc.setState({
     battle, mode: 'battle', screen: 'campaign', scene: testScene(), party: [hero],
-    pendingBattement: null, pendingDisengage: null, pendingCascade: null, pendingAttack: null,
+    pendingDisengage: null, pendingCascade: null, pendingAttack: null,
     net: { ...NET0, mode: 'hote', mySeat: 0, gmSeat: undefined, ownership: { h2: 1 }, slots: [1, 0, 0, 0], seatNames: { 0: 'Hôte', 1: 'Invité' }, ...net },
   });
   return { hero, enemy };
@@ -66,15 +66,14 @@ function setup(net: Record<string, unknown> = {}) {
 
 /** L'intention d'un siège, appliquée chez l'hôte par la fonction du noyau qu'appelle le salon (`hote/coop/salon.ts`). */
 const applyIntent = (seat: number, action: string, args: unknown[] = []) => appliquerLIntentionDUnSiege(banc.getState, seat, action, args);
+/** L'étape du Battement ouverte, s'il y en a une. */
+const battement = () => banc.getState().pendingCascade?.participants.find((st) => st.kind === 'battement');
 
 describe('#1017 — chemin intent invité : l’action AGIT, pas seulement l’allowlist', () => {
   it('`battement` (ouvreur exposé par #1017) : le siège du héros OUVRE réellement le jet', () => {
     setup();
     expect(applyIntent(1, 'faireUnBattement', [])).toBe('appliquee');
-    const pb = banc.getState().pendingBattement;
-    expect(pb, 'le pending est POSÉ (avant le socle : null, en silence)').toBeTruthy();
-    expect(pb!.attackerId).toBe('h2');
-    expect(pb!.foeId).toBe('e1');
+    expect(battement(), 'l’étape est OUVERTE (avant le socle : rien, en silence)').toMatchObject({ actorId: 'h2', meta: { adversaire: 'e1' } });
   });
 
   it('`disengage` (intent HISTORIQUE) : la classe entière est fermée, pas le seul Battement', () => {
@@ -86,25 +85,25 @@ describe('#1017 — chemin intent invité : l’action AGIT, pas seulement l’a
   it('siège NON possesseur : l’intent est REFUSÉ en amont, et rien ne bouge', () => {
     setup();
     expect(applyIntent(2, 'faireUnBattement', [])).toBe('refusee');
-    expect(banc.getState().pendingBattement).toBeNull();
+    expect(battement()).toBeUndefined();
   });
 
   it('le contexte ne DÉBORDE pas : hors application d’intent, l’hôte ne joue pas le héros d’un invité', () => {
     setup();
     banc.getState().faireUnBattement(); // appel DIRECT (clic de l'hôte sur son propre écran)
-    expect(banc.getState().pendingBattement, 'l’hôte n’ouvre pas le jet d’un héros distant').toBeNull();
+    expect(battement(), 'l’hôte n’ouvre pas le jet d’un héros distant').toBeUndefined();
     // …et le contexte est bien retombé après l'intent précédent (aucune fuite entre gestes).
     expect(applyIntent(1, 'faireUnBattement', [])).toBe('appliquee');
-    expect(banc.getState().pendingBattement).toBeTruthy();
-    banc.setState({ pendingBattement: null });
+    expect(battement()).toBeTruthy();
+    banc.setState({ pendingCascade: null });
     banc.getState().faireUnBattement();
-    expect(banc.getState().pendingBattement, 'après le finally, l’hôte est redevenu l’hôte').toBeNull();
+    expect(battement(), 'après le finally, l’hôte est redevenu l’hôte').toBeUndefined();
   });
 
   it('NON-RÉGRESSION SOLO : sans coop, le joueur ouvre son Battement comme avant', () => {
     setup({ mode: 'local', mySeat: 0, ownership: {}, slots: [0, 0, 0, 0] });
     banc.getState().faireUnBattement();
-    expect(banc.getState().pendingBattement).toBeTruthy();
+    expect(battement()).toBeTruthy();
   });
 });
 
@@ -261,7 +260,7 @@ describe('#2903 — Annuler un jet par intention : seul le siège du porteur ref
  * possession suit le PORTEUR du jet (`jetOwner`), joué par `appliquerLIntentionDUnSiege`.
  */
 describe('#2961 — annulations et jets d’un flux mono : la possession suit le porteur du jet', () => {
-  const ANNULATIONS_NUES = ['battement', 'manoeuvre', 'course', 'chansonDeMarin', 'approche', 'protection', 'mainEnsanglantee', 'focalisation'].map((f) => `jetAnnuler@${f}`);
+  const ANNULATIONS_NUES = ['manoeuvre', 'course', 'chansonDeMarin', 'approche', 'mainEnsanglantee', 'focalisation'].map((f) => `jetAnnuler@${f}`);
   const AUTRES = ['jetAnnuler@auContact', 'jetAnnuler@empoignade', 'jetAnnuler@incantation', 'jetAnnuler@soins', 'jetAnnuler@chirurgie', 'jetLancer@attaque', 'jetLancer@incantation', 'jetLancer@desengagement', 'jetLancer@auContact', 'jetLancer@empoignade'];
   /** Le verbe, le flux et le porteur du geste `verbe@flux`. */
   const geste = (cle: string) => {

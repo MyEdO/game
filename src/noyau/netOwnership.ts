@@ -132,7 +132,7 @@ export function quorumAtteint(s: Pick<Jeu, 'party' | 'net'>, readyBySeat: Record
  * toute garde d'action bâtie sur « le siège local possède-t-il ce combattant ? » (les ~30
  * `controlsCombatant` de `combatSlice`, dont `faireUnBattement`/`rompreLEngagement`) répondait NON
  * chez l'hôte pour le héros d'un invité : l'intent était accepté par `intentAllowedFor` puis
- * l'action refusait EN SILENCE, sans journal ni erreur (mesuré : `pendingBattement` jamais posé).
+ * l'action refusait EN SILENCE, sans journal ni erreur (mesuré : le jet du Battement jamais ouvert).
  * Le contexte est posé UNIQUEMENT autour de l'appel synchrone de l'action, jamais pendant un rendu.
  */
 interface RetourDuSiege {

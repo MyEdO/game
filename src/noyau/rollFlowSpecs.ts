@@ -3,7 +3,7 @@
  *
  * Chaque entrée de `FLOWS` déclare la partie MÉTIER d'un flux (comment résoudre le jet, quand il
  * est relançable, comment la Chance « +1 DR » et la Résilience re-dérivent le résultat) ; le store
- * câble les handlers générés sous les noms canoniques (`jetLancer('battement')`, `jetRelancer('battement')`…) ; le corps
+ * câble les handlers générés sous les noms canoniques (`jetLancer('manoeuvre')`, `jetRelancer('manoeuvre')`…) ; le corps
  * de « Appliquer » (`CloturesDuJet`) et l'undo d'« Annuler » (`onCancel`) restent métier.
  *
  * Fidélité : chaque `resolve`/`derive` reprend À L'IDENTIQUE le code historique du store
@@ -18,7 +18,6 @@ import { bouclierDuBinome, bouclierDuBinomeEnJeu, surnombreSubi } from './combat
 import type { IdDeRangee } from './designations';
 import type {
   IssueOpposee,
-  PendingBattement,
   PendingManeuver,
   PendingRun,
   PendingFall,
@@ -30,7 +29,6 @@ import type {
   PendingShanty,
   PendingFocus,
   PendingApproach,
-  PendingWard,
   PendingTest,
   PendingHeal,
   PendingSurgery,
@@ -906,14 +904,6 @@ export function refusDAnnulerLAttaque(pa: PendingAttack): string | null {
 /** Ce que teste le Test Étendu `p` : sa Compétence, sinon sa Caractéristique. LDB 12 l.42 */
 const testeDuTestEtendu = (p: PendingExtendedTest): TestDesigne => designeGaranti({ skill: p.skill, characteristic: p.characteristic }, p.actorId);
 
-/** Test de Force Mentale contre une Bénédiction de Protection — LDB 41 l.142. */
-const JET_DE_PROTECTION = { test: { characteristic: 'force-mentale' }, difficulty: 'accessible' } as const;
-
-/** Ligne du Test de Protection (`rollLine`), lue par le résolveur `ward` et par `WardModal`. LDB 41 l.142. */
-export function ligneDeProtection(actor: Combatant, cat: Catalogue = catalogueDuProcessus()): RollLineParts {
-  return rollLine({ actor, ...JET_DE_PROTECTION }, cat);
-}
-
 /** Ligne du Test `test` que nomme une fiche (`testDeRegle`), sur l'acteur vivant : lue par le résolveur et par la
  *  fenêtre de la Course, de l'Approche, de la Chute, de la Fuite et de la Corruption. */
 export function ligneDuTestNomme(actor: Combatant, test: TestNomme, cat: Catalogue = catalogueDuProcessus()): RollLineParts {
@@ -1783,44 +1773,6 @@ export const FLOWS = paresseux({
     },
   }),
 
-  /**
-   * Battement (LDB 10 l.103 / AA 13 l.17) : Action, Test de Corps à corps NON opposé, jet MONO
-   * d'attaquant influençable — l'issue métier
-   * (`resolveBattement` dans `jetValider('battement')`, pas une attaque à Dégâts). Le jet de CC est figé ici ;
-   * `caps.forced` autorise la Résilience (dé PAR DÉFAUT = DR max → retire le plus d'Avantage). PAS de
-   * `picker` : l'Avantage retiré ne dépend que du DR (`battementRemoval`), aucun Coup Critique ni
-   * localisation ne rend un dé PRÉCIS meilleur que le DR max — le choix du dé n'apporterait rien (≠ attaque).
-   */
-  battement: () => makeRollFlow<PendingBattement>({
-    key: 'pendingBattement',
-    clotures: { annuler: 'toujours' },
-    rolled: (p) => !!p.result,
-    actor: (s, p) => porteurParId(s, p.attackerId),
-    caps: { forcer: true },
-    resolve: (s, _p, actor) => {
-      if (!actor) return null;
-      return { result: rollManeuverAttacker(actor, 'capacite-de-combat', battleRng(), undefined, catalogueDu(s)) };
-    },
-    outcome: (p) => testOutcome(p.result),
-    // Test de CC NON opposé. Résilience (dé PAR DÉFAUT = DR max, LDB 17 l.68) + Chance « +1 DR » par `bumpSL`
-    // (success intact — le vieux `bonus` forçait `success:true` : bug, LDB 17 l.24 ; LDB 12 l.11) via la lentille.
-    lens: {
-      actorTR: (p) => p.result ?? null,
-      applyRoll: (_s, _slot, _actor, _get, tr) => ({ result: tr }),
-      dieTarget: (p, actor, s) => (p.result?.target != null ? cibleBrute(p.result) : cibleDe(ligneDAttaquantDeManoeuvre(actor, 'capacite-de-combat', undefined, catalogueDu(s ?? {})))),
-      teste: (s, _p, actor) => attackTestOf(actor, undefined, 'melee', { cat: catalogueDu(s) }),
-    },
-    // Inversion (LDB 12 l.42) : le Test de Corps à corps du Battement (LDB 10 l.103) — jeton
-    // d'Entraînement au Combat (LDB 23 l.209).
-    reverse: {
-      skillOf: (s, _p, actor) => attackTestOf(actor, undefined, 'melee', { cat: catalogueDu(s) }),
-      current: (p) => (p.result ? { roll: p.result.roll, cible: cibleBrute(p.result) } : null),
-      evaluate: (_s, p, _a, _g, tr) => ({
-        patch: { result: hydrateTR({ roll: tr.roll, ...cibleMesuree(p.result!), base: p.result!.base, success: tr.success, sl: tr.sl }) },
-        issue: tr,
-      }),
-    },
-  }),
 
   /** Manœuvre de créature (Souffle/Vomi/Langue/Regard/Étreinte — LDB 85) qu'un héros active. Le jet
    *  INFLUENÇABLE est celui de l'ATTAQUANT (CC/CT) ; l'APPLICATION (jets des défenseurs + opposition)
@@ -2136,23 +2088,6 @@ export const FLOWS = paresseux({
     },
   }),
 
-  /** Bénédiction de Protection (LDB 41 l.142) : Test de Force Mentale Accessible (+20) qui DIFFÈRE la
-   *  déclaration d'attaque d'un héros sur une cible bénie — succès → l'attaque est relancée ; échec →
-   *  l'attaque n'a pas lieu (« choisir une cible ou une Action différente »). Frère du flux `approche`. */
-  protection: () => makeRollFlow<PendingWard>({
-    key: 'pendingWard',
-    die: resultDie<PendingWard>(() => JET_DE_PROTECTION.test),
-    rolled: (p) => !!p.result,
-    actor: (s, p) => porteurParId(s, p.attackerId),
-    caps: { forcer: true },
-    resolve: (s, p, actor, _get, forced) => {
-      if (!actor) return null;
-      // Résilience « Je ne faillirai pas ! » (LDB 17 l.68) : avant le jet (choisit 01) OU après un échec.
-      if (forced) return forcedBinaryResult({ porteur: actor.id, teste: JET_DE_PROTECTION.test }, p.result, cibleDe(ligneDeProtection(actor, catalogueDu(s))));
-      return simpleTestResultResolve((_p, a) => testValue(a, JET_DE_PROTECTION.test, undefined, catalogueDu(s)), JET_DE_PROTECTION.difficulty, JET_DE_PROTECTION.test)(s, p, actor);
-    },
-    outcome: (p) => testOutcome(p.result),
-  }),
 
   /** Activité (LDB 23 interlude / EDOC voyage / MDG mer) : Test de Compétence dont l'issue est appliquée par
    *  `jetValider('activite')` — un jet vs une cible. Le cycle Chance/Pacte/Résilience vit ICI ; l'application vit dans

@@ -1,0 +1,175 @@
+/**
+ * Battement et Bénédiction de Protection, étapes de la cascade. Battement : un Test de Corps à corps non opposé, réussi,
+ * retire à l'adversaire 1 Avantage et 1 de plus par DR, et prend l'Action (LDB 10 l.103 ; AA 13 l.17). Protection :
+ * l'attaquant d'une cible bénie réussit un Test de Force Mentale Accessible (+20) pour l'attaquer, sinon choisit une
+ * autre cible ou une autre Action (LDB 41 l.142). Le Talent et l'action sont des fixtures du catalogue.
+ */
+import { describe, it, expect, beforeEach } from 'vitest';
+import { elanDe } from '../engine/elan';
+import { elanFixe } from '../engine/elan.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
+import { deDeCombat } from './ouvertureDuTour.testkit';
+import { emptyScene } from './monde/scene';
+import { engage } from '../engine/engagement';
+import type { Combatant } from '../engine/types';
+import { runEnemyAI } from './combatFlow';
+import { cliquerSurLeCombattant } from './combatOrParty';
+import { texteDe } from '../engine/journal.testkit';
+
+const TALENT = 'battement-de-la-fixture';
+const SOURCE = { book: 'livre-de-base', page: 1 };
+
+function catalogueDuBattement() {
+  const base = livreDe(catalogueDuBanc());
+  return catalogueDeTest({
+    ...base,
+    'talents.json': [...(base['talents.json'] ?? []), {
+      id: TALENT, type: 'talents', label: 'Battement de la fixture', desc: 'Texte.', source: SOURCE, max: 1, test: null, combat: { battement: true },
+    }] as never,
+    'actions.json': [...(base['actions.json'] ?? []).filter((a) => a.id !== 'battement'), {
+      id: 'battement', type: 'actions', label: 'Battement', surface: 'grille', gate: ['battement-connu', 'action-libre-hors-frenesie', 'battement-cible-eligible'],
+      run: 'faireUnBattement', coutAction: 'action', rule: { id: TALENT, type: 'talent' }, rendu: null,
+    }] as never,
+  });
+}
+const CAT = catalogueDuBattement();
+
+let banc: Banc;
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT }); });
+
+const CARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 30 };
+const ARME = [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [], uid: 'epee' }] as never;
+const BENI = [{ label: 'Bénédiction de Protection', bonus: 0, duration: { scale: 'rounds', left: 6 }, attackWardFM: true }] as Combatant['activeEffects'];
+
+function combattant(p: Partial<Combatant> & { id: string }): Combatant {
+  return blessuresSurLeProfil({
+    label: p.id, kind: 'heros', characteristics: CARS, wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4,
+    weapons: ARME, armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
+    skills: [], talents: [], fortune: 0, resilience: 0, ...p,
+  }) as Combatant;
+}
+const ennemi = (id: string, x: number, p: Partial<Combatant> = {}): Combatant => combattant({ id, kind: 'ennemi', pos: { x, y: 2 }, advantage: elanFixe(3), ...p });
+
+/** `combatants` en bataille, le premier à son tour ; chaque ennemi engagé avec le héros `h`. */
+function bataille(...combatants: Combatant[]): void {
+  const order = combatants.map((c) => c.id);
+  const h = combatants.find((c) => c.id === 'h');
+  if (h) for (const c of combatants) if (c.kind === 'ennemi') engage(h, c);
+  banc.setState({
+    mode: 'battle', party: combatants.filter((c) => c.kind === 'heros'), scene: emptyScene('battement'), pendingCascade: null,
+    battle: { combatants, order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, acted: false, log: [], over: null } as never,
+  });
+}
+const heros = (p: Partial<Combatant> = {}) => combattant({ id: 'h', pos: { x: 2, y: 2 }, talents: [{ talentId: TALENT, times: 1 }] as Combatant['talents'], ...p });
+
+const etape = (kind: string) => banc.getState().pendingCascade?.participants.find((s) => s.kind === kind);
+const vif = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
+const journal = () => banc.getState().battle!.log.map((e) => texteDe(e.entree)).join('\n');
+/** Le d100 `de` posé sur l'étape `kind`, validée. */
+function jeter(kind: string, de: number): void {
+  const id = etape(kind)!.id;
+  banc.getState().jetLancer('cascade', id);
+  banc.getState().jetImposerLeResultat('cascade', de, id);
+  banc.getState().jetValider('cascade');
+}
+
+describe('Battement, étape de la cascade (LDB 10 l.103 ; AA 13 l.17)', () => {
+  it('l’étape : Test de Corps à corps du héros, non opposé, l’adversaire désigné, annulable avant le dé', () => {
+    bataille(heros(), ennemi('e', 3));
+    banc.getState().faireUnBattement('e');
+    expect(etape('battement')).toMatchObject({
+      actorId: 'h', result: null, target: 40, stake: { key: { dataset: 'flux', kind: 'battement-test' } },
+      meta: { source: { kind: 'action', id: 'battement' }, adversaire: 'e' }, annulable: {},
+    });
+    expect(etape('battement')!.meta?.opposed, 'le Test n’est pas opposé').toBeUndefined();
+  });
+
+  it('réussite au DR 2 : l’adversaire perd 1 Avantage et 1 par DR ; l’Action est prise', () => {
+    bataille(heros(), ennemi('e', 3, { advantage: elanFixe(5) }));
+    banc.getState().faireUnBattement('e');
+    jeter('battement', 20);
+    expect([elanDe(vif('e')), banc.getState().battle!.acted, banc.getState().pendingCascade]).toEqual([2, true, null]);
+    expect(journal()).toMatch(/Battement/);
+  });
+
+  it('échec : l’Avantage adverse reste ; l’Action est prise', () => {
+    bataille(heros(), ennemi('e', 3));
+    banc.getState().faireUnBattement('e');
+    jeter('battement', 90);
+    expect([elanDe(vif('e')), banc.getState().battle!.acted]).toEqual([3, true]);
+  });
+
+  it('annulé avant le dé : rien n’est retiré, l’Action reste', () => {
+    bataille(heros(), ennemi('e', 3));
+    banc.getState().faireUnBattement('e');
+    banc.getState().jetAnnuler('cascade');
+    expect([elanDe(vif('e')), banc.getState().battle!.acted, banc.getState().pendingCascade]).toEqual([3, false, null]);
+  });
+
+  it('plusieurs adversaires sans argument : l’étape de choix, le premier par défaut ; le Test vise l’élu', () => {
+    bataille(heros(), ennemi('e1', 3), ennemi('e2', 1));
+    banc.getState().faireUnBattement();
+    const choix = etape('adversaireDuBattement')!;
+    expect([choix.options?.map((o) => o.key), choix.defaultChoice, etape('battement')]).toEqual([['e1', 'e2'], 'e1', undefined]);
+    banc.getState().jetRegler('cascade', 'choix', 'e2', choix.id);
+    banc.getState().jetValider('cascade');
+    expect(etape('battement')?.meta?.adversaire).toBe('e2');
+  });
+
+  it('Auto-combat : le héros conduit par l’IA bat le fer sans fenêtre, par la même étape', () => {
+    banc = ouvrirLeBanc({ catalogue: CAT, cadence: 'auto' });
+    bataille(heros(), ennemi('e', 3));
+    deDeCombat(20);
+    runEnemyAI(banc.getState, banc.setState, 'h');
+    banc.jusquA((st) => elanDe(st.battle!.combatants.find((c) => c.id === 'e')!) < 3 || st.battle!.turn !== 0);
+    banc.abandonner();
+    expect([banc.getState().pendingCascade, elanDe(vif('e'))]).toEqual([null, 0]);
+  });
+
+  it('l’IA bat le fer par le verbe du joueur : l’Avantage du héros armé chute (LDB 10 l.103)', () => {
+    const E = combattant({ id: 'e', kind: 'ennemi', pos: { x: 2, y: 2 }, talents: [{ talentId: TALENT, times: 1 }] as Combatant['talents'] });
+    const H = combattant({ id: 'h', pos: { x: 3, y: 2 }, advantage: elanFixe(3) });
+    bataille(E, H);
+    engage(E, H);
+    deDeCombat(20);
+    runEnemyAI(banc.getState, banc.setState, 'e');
+    banc.jusquA((st) => elanDe(st.battle!.combatants.find((c) => c.id === 'h')!) < 3 || st.battle!.turn !== 0);
+    banc.abandonner();
+    expect(elanDe(vif('h'))).toBe(0);
+  });
+});
+
+describe('Bénédiction de Protection, étape de la cascade (LDB 41 l.142)', () => {
+  /** Le héros au contact de l'ennemi béni `e`, la frappe déclarée sur lui. */
+  function declarer(): void {
+    bataille(heros(), ennemi('e', 3, { activeEffects: BENI }));
+    cliquerSurLeCombattant(banc.getState, 'e', { confirm: true });
+  }
+
+  it('la frappe sur la cible bénie ouvre le Test de Force Mentale Accessible (+20) de l’attaquant, rien d’autre', () => {
+    declarer();
+    expect(etape('protection')).toMatchObject({
+      actorId: 'h', result: null, target: 60, difficulty: 'accessible', stake: { key: { dataset: 'flux', kind: 'protection-test' } },
+      meta: { adversaire: 'e' }, annulable: {},
+    });
+    expect(banc.getState().pendingAttack).toBeNull();
+  });
+
+  it('échec : l’attaque n’a pas lieu, rien n’est consommé', () => {
+    declarer();
+    jeter('protection', 90);
+    banc.jusquA((st) => !!st.pendingAttack);
+    expect([banc.getState().pendingAttack, banc.getState().pendingCascade, banc.getState().battle!.acted]).toEqual([null, null, false]);
+    expect(journal()).toMatch(/ne peut se résoudre/);
+  });
+
+  it('réussite : l’attaque déclarée a lieu, sur la cible bénie', () => {
+    declarer();
+    jeter('protection', 10);
+    banc.jusquA((st) => !!st.pendingAttack);
+    expect(banc.getState().pendingAttack).toMatchObject({ attackerId: 'h', targetId: 'e' });
+    expect(journal()).toMatch(/surmonte sa honte/);
+  });
+});

@@ -78,8 +78,8 @@ export interface VerbesDeLaBarre {
   seRemettreDeLEtat: (etat: IdDeCondition) => void;
   /** Se relever d'À Terre (LDB 16 l.37) : consomme le Mouvement (pas l'Action) ; impossible à 0 PB (LDB 18 l.15). */
   seRelever: () => void;
-  /** Battement (LDB 10 l.103 / AA 13 l.17) : Action, Test de Corps à corps NON opposé retirant de
-   *  l'Avantage adverse. `foeId` absent = 1er éligible (picker via réglage `battement.adversaire`). */
+  /** Battement `foeId` (`startBattement`) ; absent, l'adversaire se choisit parmi les éligibles (`battementFoes`).
+   *  LDB 10 l.103 ; AA 13 l.17 */
   faireUnBattement: (foeId?: IdDeCombattant) => void;
   /** Distraire `foeId` (`startDistraire`) ; absent, l'adversaire se choisit parmi les éligibles (`distraireFoes`).
    *  LDB 10 l.364 ; AA 13 l.51 ; CRB 021 l.199 */

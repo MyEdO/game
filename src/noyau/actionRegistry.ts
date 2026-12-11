@@ -805,7 +805,7 @@ const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuV
   // L'État traité est celui que l'ENTRÉE déclare : aucun paramètre de case ne le porte.
   seRemettreDeLEtat: { args: [{ entree: etatDeclare }] },
   seRelever: {},
-  faireUnBattement: { args: [{ cle: 'targetId', defaut: (ctx) => battementFoes(ctx.active, ctx.battle, catalogueDuSelecteur(ctx))[0]?.id, omissible: true }] },
+  faireUnBattement: { args: [{ cle: 'targetId', omissible: true }] },
   tenterDeDistraire: { args: [{ cle: 'targetId', omissible: true }] },
   entrerEnFrenesie: {},
   manoeuvrerSurSoi: { args: [{ cle: 'maneuverId' }], requis: ['maneuverId'] },

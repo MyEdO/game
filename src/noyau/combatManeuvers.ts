@@ -1,17 +1,14 @@
 /**
- * MANŒUVRES de créature (attaques naturelles activées — LDB 85) : ENTITÉS de 1ʳᵉ classe ÉDITABLES
- * (`maneuvers.json`, effets en GameOp). Ce module FEUILLE porte le RÉSOLVEUR GÉNÉRIQUE unique
- * (`resolveManeuver`) — il REMPLACE les 5 appliers par type. La GÉOMÉTRIE/portée/opposition est moteur
- * (règle 3, dérivée de `ManeuverDef.ciblage` + `range`/`blast`) ; les Dégâts (`wounds`) et États sont
- * la DONNÉE (`ManeuverDef.effects`, GameOp) appliquée par `applyTriggeredEffects` aux cibles GAGNÉES.
+ * MANŒUVRES de combat : celles des créatures (attaques naturelles activées, LDB 85 ; `maneuvers.json`, effets en
+ * GameOp), jouées par le résolveur générique `resolveManeuver`, et les Tests de Battement (LDB 10 l.103) et de
+ * Distraire (LDB 10 l.364), étapes de la cascade. La géométrie, la portée et l'opposition sont moteur (dérivées de
+ * `ManeuverDef.ciblage`, `range`, `blast`) ; les Dégâts et États sont la donnée (`ManeuverDef.effects`).
  *
- * Module FEUILLE : n'importe RIEN de `combatFlow`. Tout passe par les feuilles moteur/état (engine/*, ./path, ./footprint,
- * ./battleRng, ./combatLog, ./lineOfSight, ./triggeredEffects).
+ * Module FEUILLE : n'importe RIEN de `combatFlow`.
  *
- * Le jet d'ATTAQUANT (`rollManeuverAttacker`, CC/CT) est le SEUL influençable (Chance/Résilience de la
- * modale joueur) ; partagé par le flux joueur ET l'IA. Le DÉFENSEUR roule SON jet DANS le résolveur (jet
- * SUBI, montré au feed `evLines`) — pas de modale différée. `resolveManeuver` NE PPELLE PAS
- * `checkBattleOver` (l'appelant — store ou wrapper IA — le fait).
+ * Le jet d'attaquant d'une manœuvre de créature (`rollManeuverAttacker`) est partagé par le joueur et l'IA ; le jet
+ * d'un défenseur tenu par un humain est l'étape `defenseDeManoeuvre`, celui d'un autre est jeté dans le résolveur.
+ * `resolveManeuver` n'appelle pas `checkBattleOver` : son appelant le fait.
  */
 import { elanDe } from '../engine/elan';
 import type { Get, Set as SetFn } from './flowTypes';
@@ -556,12 +553,11 @@ export function maneuverDefensePending(s: Jeu & Partial<CatalogueDeLaPartie>): b
 }
 
 /**
- * RÉSOLVEUR UNIQUE de manœuvre — joue ENTIÈREMENT une `ManeuverDef` (remplace applyMan{Area,Tongue,
- * Wail,Gaze,ChillGrasp}). `atk` = jet d'attaquant FIGÉ (influencé par la modale joueur ; null = pas de
+ * RÉSOLVEUR UNIQUE de manœuvre — joue ENTIÈREMENT une `ManeuverDef`. `atk` = jet d'attaquant FIGÉ (null = pas de
  * jet, Hurlement), `spent` = Avantage dépensé, `chosenTarget` = clic joueur (victime mêlée/distance, ou
  * centre de zone). La GÉOMÉTRIE dérive de `def.ciblage`+`range`/`blast` ; les effets AUTHORÉS
  * (`def.effects`, GameOp : Dégâts `wounds` + États) sont appliqués aux cibles GAGNÉES avec l'Indice
- * (`{indiceOf}`) et la marge (`ctx.sl` : slThreshold/valuePerSL). NE PPELLE PAS `checkBattleOver`.
+ * (`{indiceOf}`) et la marge (`ctx.sl` : slThreshold/valuePerSL). N'appelle pas `checkBattleOver`.
  */
 export function resolveManeuver(
   get: Get, set: SetFn, attacker: Combatant, def: ManoeuvreComposee, indice: number, atk: TestResult | null, spent: number, chosenTarget?: Combatant,
@@ -780,16 +776,13 @@ export function battementRemoval(dr: number, cat: Catalogue = catalogueDuProcess
   return groupAdvantage(cat) ? 1 + (dr >= 6 ? 1 : 0) : 1 + Math.max(0, dr);
 }
 
-/**
- * Résout un Battement (Action) de `attacker` contre `foe` — `atk` = jet de Corps à corps FIGÉ (NON opposé,
- * influençable côté héros). Sur SUCCÈS, retire l'Avantage adverse via `campSpend` (débite l'individu en
- * LDB, la réserve du camp adverse en mode groupe) selon `battementRemoval(DR)`. Renvoie la ligne de journal.
- * MUTE `foe` (et la réserve). Ne consomme PAS l'Action (l'appelant pose `acted`). Ne touche pas `checkBattleOver`.
- */
-export function resolveBattement(get: Get, attacker: Combatant, foe: Combatant, atk: TestResult): EntreeDuJournal {
-  if (!atk.success) return ligneDeTexte(t('manv.battementFail', { name: nomDe(attacker), foe: nomDe(foe) }));
+/** La conséquence du Battement de `attacker` sur `foe`, au Test `jet` : sur une réussite, l'Avantage adverse retiré
+ *  (`battementRemoval`) par `campSpend`. Rend la ligne de journal. MUTE `foe` (et la réserve du camp). LDB 10 l.103 ;
+ *  AA 13 l.17 */
+export function resolveBattement(get: Get, attacker: Combatant, foe: Combatant, jet: { success: boolean; sl: number }): EntreeDuJournal {
+  if (!jet.success) return ligneDeTexte(t('manv.battementFail', { name: nomDe(attacker), foe: nomDe(foe) }));
   const cat = get().catalogue;
-  const removed = battementRemoval(atk.sl, cat);
+  const removed = battementRemoval(jet.sl, cat);
   const before = groupAdvantage(cat) ? undefined : elanDe(foe);
   campSpend(get, foe, removed); // retire de la réserve du camp adverse (mode groupe) / de l'Avantage du foe (LDB)
   const n = before != null ? before - elanDe(foe) : removed;
@@ -860,18 +853,29 @@ export function alliesDuRang(scene: Scene | null, battle: BattleState, c: Combat
   return alliesAuContactParmi(scene, battle.combatants, c, cat).filter((a) => transmetLElanAuRang(a, cat));
 }
 
-/** Les adversaires que le Battement en attente (`pendingBattement`) peut viser (`battementFoes`) : ceux que
- *  le réglage `battement.adversaire` accepte. */
-export function adversairesDuBattement(s: Jeu & Partial<CatalogueDeLaPartie>): Combatant[] {
-  const pb = s.pendingBattement;
-  const attaquant = pb && s.battle ? inBattleId(s.battle, pb.attackerId) : undefined;
-  return s.battle && attaquant ? battementFoes(attaquant, s.battle, catalogueDu(s)) : [];
+/** L'étape du Test de Corps à corps, non opposé, du Battement de `attacker` contre `foe`. LDB 10 l.103 ; AA 13 l.17 */
+function etapeDeBattement(get: Get, attacker: Combatant, foe: Combatant): BuiltCascadeStep | undefined {
+  const cat = get().catalogue;
+  return monoStep({
+    id: idDansLaSequence(get, 'battement'), kind: 'battement', label: t('fenetre.battement'), actor: attacker,
+    ligne: { combat: { kind: 'melee' } }, teste: attackTestOf(attacker, undefined, 'melee', { cat }), difficulty: DIFFICULTE_PAR_DEFAUT,
+    stake: stakeRef('flux', 'battement-test', undefined, cat),
+    meta: { source: entiteDAction('battement'), adversaire: foe.id },
+    annulable: {},
+  }, cat);
 }
 
-/** Ouvre la modale de Battement d'un héros (LDB 10 l.103 / AA 13 l.17) : Action, Test de Corps à corps
- *  NON opposé. AUCUN jet ici — il se fait au « Lancer » (`jetLancer('battement')`). */
-export function startBattement(_get: Get, set: SetFn, attacker: Combatant, foe: Combatant): void {
-  set({ pendingBattement: { attackerId: attacker.id, foeId: foe.id, result: null } });
+/** Ouvre le Battement de `attacker` parmi les adversaires `candidats` (`battementFoes`) : l'étape de son Test contre le
+ *  seul, sinon celle du choix de l'adversaire, le premier par défaut. LDB 10 l.103 ; AA 13 l.17 */
+export function startBattement(get: Get, set: SetFn, attacker: Combatant, candidats: readonly Combatant[]): void {
+  const [premier] = candidats;
+  if (!premier) return;
+  const step = candidats.length === 1 ? etapeDeBattement(get, attacker, premier) : choiceStep({
+    id: idDansLaSequence(get, 'adversaireDuBattement'), kind: 'adversaireDuBattement', label: t('fenetre.battement'), actorId: attacker.id,
+    options: candidats.map((c) => ({ key: c.id, label: nomDe(c) })), defaultChoice: premier.id,
+    meta: { source: entiteDAction('battement') }, annulable: {},
+  });
+  if (step) ouvrirLEtape(get, set, step, t('fenetre.battement'));
 }
 
 /** L'étape du Test opposé de Distraire de `mover` contre `foe` : ses Tests du Talent en voies (`testsDuDistraire`), contre
@@ -903,7 +907,7 @@ export function startDistraire(get: Get, set: SetFn, mover: Combatant, candidats
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['defenseDeManoeuvre', 'adversaireADistraire'] as const;
+export const GENRES_D_ETAPE = ['defenseDeManoeuvre', 'adversaireADistraire', 'adversaireDuBattement'] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
@@ -912,6 +916,12 @@ export const TABLES = {
     adversaireADistraire: (get, _set, step, mover) => {
       const foe = mover && step.chosen !== undefined ? inBattleId(get().battle, step.chosen) : undefined;
       const test = mover && foe && etapeDeDistraire(get, mover, foe);
+      if (test) return { insert: [test] };
+    },
+    // LDB 10 l.103 ; AA 13 l.17
+    adversaireDuBattement: (get, _set, step, attacker) => {
+      const foe = attacker && step.chosen !== undefined ? inBattleId(get().battle, step.chosen) : undefined;
+      const test = attacker && foe && etapeDeBattement(get, attacker, foe);
       if (test) return { insert: [test] };
     },
     /** Applier de l'étape `defenseDeManoeuvre` (héros influençable) — SOURCE UNIQUE de la conséquence : le jet du

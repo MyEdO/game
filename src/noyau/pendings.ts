@@ -491,17 +491,6 @@ export interface PendingDualStrike {
   offWeaponUid: string;
   jet: number;
 }
-/** Battement en attente (LDB 10 l.103 / AA 13 l.17) : Action, Test de Corps à corps NON opposé.
- *  Modale MONO — Lancer (jet de CC figé) → Chance/Pacte/Résilience →
- *  Appliquer (`resolveBattement` retire de l'Avantage adverse). Consomme l'Action. */
-export interface PendingBattement {
-  attackerId: string;
-  foeId: string;
-  result: TestResult | null; // jet de Corps à corps de l'attaquant ; null = pas encore lancé
-  rerolled?: boolean;
-  /** Réussite forcée par Résilience (LDB 17 l.68) → le joueur peut CHOISIR la valeur du dé. */
-  forcee?: true;
-}
 /** L'issue d'un Test opposé pour celui qui le mène : il l'emporte, le perd, ou statu quo. */
 export type IssueOpposee = 'reussite' | 'echec' | 'egalite';
 
@@ -659,20 +648,6 @@ export interface PendingApproach {
   /** Geste différé, relancé après un succès avec l'intention de son clic d'origine (`OptionsDuClic.intentionId`), que ce
    *  clic a dissoute. */
   intent: { kind: 'tile'; pt: Pt; intentionId?: IdDIntention } | { kind: 'entity'; id: string; intentionId?: IdDIntention };
-  result: { success: Verdict; roll: number; target?: number; clamped?: number; sl: DR } | null;
-  rerolled?: boolean;
-}
-/** Bénédiction de Protection (LDB 41 l.142 : « Les ennemis doivent effectuer un Test de Force Mentale
- *  Accessible (+20) pour attaquer votre cible […]. Sur un échec, ils doivent choisir une cible ou une
- *  Action différente. ») : la DÉCLARATION d'attaque d'un héros sur une cible bénie est DIFFÉRÉE derrière
- *  ce Test de FM. Succès → l'attaque est relancée (`cliquerLeCombattant(targetId, {confirm, wardCleared})`) ;
- *  échec → l'attaque n'a pas lieu (rien n'est consommé). Modelé sur `PendingApproach` (gate pré-attaque). */
-export interface PendingWard {
-  attackerId: string;
-  /** Cible bénie (porte le drapeau `attackWardFM`). */
-  targetId: string;
-  /** L'intention du clic qui a ouvert ce gate (même raison que `PendingApproach`). */
-  intentionId?: IdDIntention;
   result: { success: Verdict; roll: number; target?: number; clamped?: number; sl: DR } | null;
   rerolled?: boolean;
 }

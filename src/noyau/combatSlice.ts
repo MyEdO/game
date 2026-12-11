@@ -128,11 +128,9 @@ import {
   attaqueImmediate,
   startBattement,
   startDistraire,
-  resolveBattement,
   meilleurTestDuDistraire,
   battementFoes,
   distraireFoes,
-  adversairesDuBattement,
   alliesDuRang,
 } from './combatManeuvers';
 import { resolveWeaponArea } from './combatArea';
@@ -1341,18 +1339,14 @@ export function createCombatSlice(get: Get, set: Set) {
       checkBattleOver(get, set);
     },
 
-    // ── Battement (LDB 10 l.103 / AA 13 l.17) : Action, Test de Corps à corps NON opposé retirant de
-    //    l'Avantage adverse. Le jet passe par FLOWS.battement (Lancer/Chance/Pacte/Résilience) ;
-    //    « Appliquer » (`jetValider('battement')`) appelle `resolveBattement` et consomme l'Action. ──
+    // LDB 10 l.103 ; AA 13 l.17
     faireUnBattement: (foeId?: string) => {
       const battle = get().battle;
       if (!battle || battle.over || battle.acted) return; // l'Action de Battement est indisponible si déjà agi
       const active = activeCombatant(battle);
       if (!active || !canTakeAction(active, get().catalogue) || !hasBattement(active, get().catalogue)) return;
       const foes = battementFoes(active, battle, get().catalogue);
-      const foe = foeId ? foes.find((c) => c.id === foeId) : foes[0]; // défaut = 1er éligible ; picker via réglage `battement.adversaire`
-      if (!foe) return;
-      startBattement(get, set, active, foe);
+      startBattement(get, set, active, foeId ? foes.filter((c) => c.id === foeId) : foes);
     },
 
     // LDB 10 l.364 ; AA 13 l.51 ; CRB 021 l.199
@@ -2505,7 +2499,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
 }
 
 /** Les réglages des jets du combat (`CorpsDesReglages`) : `jetRegler` les joue, dans leur phase (`REGLAGES_DU_JET`). */
-export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'attaque' | 'defense' | 'incantation' | 'cascade' | 'desengagement' | 'auContact' | 'empoignade' | 'soins' | 'battement' | 'manoeuvre' | 'manoeuvreDuNavire' | 'chansonDeMarin'> {
+export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'attaque' | 'defense' | 'incantation' | 'cascade' | 'desengagement' | 'auContact' | 'empoignade' | 'soins' | 'manoeuvre' | 'manoeuvreDuNavire' | 'chansonDeMarin'> {
   /** Un champ de `pendingAttack` posé tel quel. */
   const attaque = <K extends 'location' | 'harpoonRopeCut' | 'withhold' | 'feinte' | 'grapple'>(champ: K) => (v: PendingAttack[K]) => {
     const pa = get().pendingAttack;
@@ -2896,17 +2890,6 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         applyGrapple(get, set, actor, foe, mode, dr, pd.def.roll);
       },
     },
-    battement: {
-      /** Re-ouvre sur l'adversaire choisi. */
-      adversaire: (foeId) => {
-        const { battle, pendingBattement: pb } = get();
-        if (!battle || !pb) return;
-        const active = inBattleId(battle, pb.attackerId);
-        const foe = adversairesDuBattement(get()).find((c) => c.id === foeId);
-        if (!active || !foe) return;
-        startBattement(get, set, active, foe);
-      },
-    },
     manoeuvre: {
       avantage: (n) => {
         const { battle, pendingManeuver: pm } = get();
@@ -3115,21 +3098,6 @@ export function cloturesDuCombat(get: Get, set: Set) {
       set({ pendingGrapple: null, battle: { ...b, action: null, log } });
       bus.emit(EVT.SCENE_DIRTY);
     },
-    // Cycle Lancer/Chance/+1 DR/Pacte/Résilience (spec `battement`) : jet de CC de l'attaquant, non opposé.
-    // « Appliquer » : `resolveBattement` retire l'Avantage adverse (LDB 10 l.103) ; consomme l'Action.
-    battement: () => {
-      const { battle, pendingBattement: pb } = get();
-      if (!battle || !pb) return;
-      const lance = garanti(pb.result, pb.attackerId, 'jet du Battement');
-      const attacker = inBattleId(battle, pb.attackerId);
-      const foe = inBattleId(battle, pb.foeId);
-      set({ pendingBattement: null });
-      if (!attacker || !foe) return;
-      const line = resolveBattement(get, attacker, foe, lance); // MUTE le foe (et la réserve du camp)
-      set({ battle: { ...markActed(get, set), action: null, log: [...get().battle!.log, evDAction('attaque', 'battement', line, attacker.id, foe.id)] } });
-      bus.emit(EVT.SCENE_DIRTY);
-      checkBattleOver(get, set);
-    },
     // ── Manœuvre de créature par modale (Souffle/Vomi/Langue/Regard/Étreinte — LDB 85) : le jet de
     //    l'ATTAQUANT passe par FLOWS.manoeuvre (Lancer/Chance/Pacte/Résilience) ; « Appliquer » roule les
     //    défenseurs et résout l'opposition au feed via le RÉSOLVEUR GÉNÉRIQUE `resolveManeuver`. ──
@@ -3273,24 +3241,6 @@ export function cloturesDuCombat(get: Get, set: Set) {
         if (pa.intent.kind === 'tile') get().cliquerLaCaseDuCombat(pa.intent.pt, { confirm: true, intentionId: pa.intent.intentionId });
         else get().cliquerLeCombattant(pa.intent.id, { confirm: true, intentionId: pa.intent.intentionId });
       }
-      bus.emit(EVT.SCENE_DIRTY);
-    },
-    // ── Bénédiction de Protection (LDB 41 l.142) : Test de FM Accessible (+20) qui DIFFÈRE la déclaration
-    //    d'attaque sur une cible bénie. Succès → l'attaque est relancée (`wardCleared` saute ce gate) ;
-    //    échec → l'attaque n'a pas lieu (rien n'est consommé). « Un jet = une modale ». ──
-    protection: () => {
-      const { battle, pendingWard: pw } = get();
-      if (!battle || !pw) return;
-      const lance = garanti(pw.result, pw.attackerId, 'jet de la Protection');
-      const attacker = inBattleId(battle, pw.attackerId);
-      const target = inBattleId(battle, pw.targetId);
-      set({ pendingWard: null });
-      if (!attacker || !target) return;
-      const ok = lance.success;
-      const log = [...battle.log, ev('information', ligneDeTexte(t(ok ? 'cs.shameOvercome' : 'cs.shameBlocked', { name: nomDe(attacker), foe: nomDe(target) })), attacker.id, target.id)];
-      set({ battle: { ...get().battle!, log } });
-      // Succès : relance la déclaration d'attaque (le gate est franchi pour CE clic via `wardCleared`).
-      if (ok) get().cliquerLeCombattant(pw.targetId, { confirm: true, wardCleared: true, intentionId: pw.intentionId });
       bus.emit(EVT.SCENE_DIRTY);
     },
     // Main ensanglantée (AA 07 l.117) : « Appliquer » le Test de Dextérité PAR ACTION.

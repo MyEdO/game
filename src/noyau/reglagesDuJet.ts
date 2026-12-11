@@ -18,7 +18,6 @@ import type { FlowKey } from './flowVerbs';
 import type { Jeu } from './etat';
 import type { IssueDEmpoignade, ReactionDeBouclier } from './pendings';
 import type {
-  IdDAdversaireDuBattement,
   IdDAtoutOptionnel,
   IdDeCapDePoussee,
   IdDeChanson,
@@ -157,10 +156,6 @@ export interface ReglagesDuJet {
     /** LDB 85 l.290 */
     avantage: number;
   };
-  battement: {
-    /** LDB 10 l.103 */
-    adversaire: IdDAdversaireDuBattement;
-  };
   test: {
     /** Les participants du Test de scène (`CascadeStep.candidats`). LDB 12 l.187-200 ; #6561 */
     participants: readonly IdDeCombattant[];
@@ -286,7 +281,6 @@ export const REGLAGES_DU_JET = {
   corruption: { nature: avant },
   chansonDeMarin: { chanson: avant },
   manoeuvre: { avantage: avant },
-  battement: { adversaire: avant },
   test: { participants: { ...avant, offre: offreDesParticipants }, voie: { ...avant, offre: offreDeLaVoie } },
   testEtendu: { participants: { ...avant, offre: offreDesParticipants } },
   manoeuvreDuNavire: { virage: horsDuJet },

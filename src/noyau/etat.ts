@@ -50,7 +50,6 @@ import type {
   PendingSiegeAim,
   PendingCleave,
   PendingDualStrike,
-  PendingBattement,
   PendingManeuver,
   PendingRun,
   PendingFall,
@@ -58,7 +57,6 @@ import type {
   PendingShipBattery,
   PendingShanty,
   PendingApproach,
-  PendingWard,
   PendingFocus,
   PendingRenounce,
   PendingDefense,
@@ -860,8 +858,6 @@ export interface EtatDeJeu {
   /** File d'effets PROGRAMMÉS (minuteries `delayedEffect`) — déclenchés au franchissement de
    *  leur échéance dans `avancerLeTemps`. */
   scheduledEffects: ScheduledEffect[];
-  /** Battement en cours (LDB 10 l.103 — modale de jet de CC non opposé retirant l'Avantage adverse). */
-  pendingBattement: PendingBattement | null;
   /** Manœuvre de créature en cours (Souffle/Vomi/Langue/Regard/Étreinte — modale de jet d'attaquant). */
   pendingManeuver: PendingManeuver | null;
   /** Course en cours (modale du Test `course` → déplacement étendu). */
@@ -876,8 +872,6 @@ export interface EtatDeJeu {
   pendingShanty: PendingShanty | null;
   /** Approche d'une source de Peur en cours (Test différant le clic — LDB 21 l.27). */
   pendingApproach: PendingApproach | null;
-  /** Bénédiction de Protection en cours (Test de FM +20 différant la déclaration d'attaque — LDB 41 l.142). */
-  pendingWard: PendingWard | null;
   /** Focalisation en cours (modale interactive). */
   pendingFocus: PendingFocus | null;
   // (Psychologie de combat : cascade de Round, cf. openRoundStartPsych/openRoundEndCascade.)

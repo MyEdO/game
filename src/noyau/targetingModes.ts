@@ -56,7 +56,10 @@ import { mountOf, mountMovement, attackGeomOf, combatGeomOf, pickAttackWeapon } 
 import { pilotedByHuman } from './netOwnership';
 import { acteursEnJeu, actorIn, inBattleId } from './monde/combatants';
 import { detenteurDuCiblage } from './targetingHolder';
-import { ev } from './combatLog';
+import { entiteDAction, ev } from './combatLog';
+import { idDansLaSequence, monoStep, ouvrirLEtape } from './rollSeam';
+import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { DIFFICULTE_DE_LA_GARDE_PAR_FM } from '../engine/ops';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import { chargeArmee, intentionLocale } from './localIntent';
 import { t, type MsgKey } from '../i18n';
@@ -641,13 +644,17 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   // Peur (LDB 21 l.27) : charger / rejoindre une source de Peur = s'en RAPPROCHER (`retenuParLaPeur`).
   if ((plan.kind === 'charge' || plan.kind === 'deplacementEtAttaque') && retenuParLaPeur(get, set, active, plan.dest, { kind: 'entity', id, intentionId: opts?.intentionId })) return;
   if (battle.preview) set({ battle: { ...get().battle!, preview: null } });
-  // Bénédiction de Protection (LDB 41 l.142) : la cible bénie impose un Test de FM Accessible (+20)
-  // AVANT d'engager quoi que ce soit (charge comprise). Le jet du HÉROS est INFLUENÇABLE (Chance/
-  // Résilience) → il DIFFÈRE la déclaration derrière `pendingWard`. `wardCleared` = ce gate a déjà été
-  // franchi pour CE clic (relance) → on le saute.
+  // LDB 41 l.142 : le Test de la cible bénie précède tout engagement, charge comprise ; son applier `protection` rejoue
+  // ce clic, la garde franchie (`wardCleared`).
   if (!opts?.wardCleared && hasActiveFlag(target, 'attackWardFM')) {
-    set({ pendingWard: { attackerId: active.id, targetId: target.id, intentionId: opts?.intentionId, result: null }, battle: { ...get().battle!, preview: null } });
-    bus.emit(EVT.SCENE_DIRTY);
+    const etape = monoStep({
+      id: idDansLaSequence(get, 'protection'), kind: 'protection', label: t('fenetre.protection'), actor: active,
+      ligne: { test: { characteristic: 'force-mentale' } }, difficulty: DIFFICULTE_DE_LA_GARDE_PAR_FM,
+      stake: stakeRef('flux', 'protection-test', undefined, cat),
+      meta: { source: entiteDAction('attaque'), adversaire: target.id, ...(opts?.intentionId ? { intentionId: opts.intentionId } : {}) },
+      annulable: {},
+    }, cat);
+    if (etape) ouvrirLEtape(get, set, etape, t('fenetre.protection'));
     return;
   }
   // Avantage de la manœuvre dépensé UNE fois, à la frappe (après TOUS les portails — aperçu/monture/Peur/

@@ -19,7 +19,6 @@ import { applyOps, type GameOp } from '../engine/ops';
 import { activityById } from '../engine/activities';
 import { unarmedWeapon } from '../engine/items';
 import { makeRNG } from '../engine/dice';
-import { hydrateTR } from '../engine/tests';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';
@@ -112,25 +111,28 @@ describe('Activité d’interlude : Talents, jamais un jeton d’aventure', () =
   });
 });
 
-describe('Battement : le Test de Corps à corps s’inverse', () => {
+describe('Battement : le Test de Corps à corps de son étape s’inverse (LDB 10 l.103 ; LDB 12 l.42)', () => {
   const battement = (h: Combatant, banc: Banc) => banc.setState({
     battle: { combatants: [h, heros('E', { kind: 'ennemi' } as Partial<Combatant>)], order: ['H', 'E'], turn: 0, round: 1, log: [], over: null } as never,
-    pendingBattement: { attackerId: 'H', foeId: 'E', result: hydrateTR({ roll: 64, target: 55, base: 45, sl: drFixe(-1), success: verdictFixe(false) }) },
+    pendingCascade: cascadeDeTest([{
+      id: 'b1', kind: 'battement', label: 'Battement', actorId: 'H', teste: { skill: { id: 'corps-a-corps' } }, difficulty: 'intermediaire', rollLabel: 'Corps à corps',
+      base: 45, mods: [], target: 55, result: { roll: 64, target: 55, sl: drFixe(-1), success: verdictFixe(false) },
+    }] as never),
   });
 
   it('jeton d’Entraînement (Corps à corps) : offert 46, le clic écrit le jet et consomme le jeton', () => {
     const banc = ouvrirLeBanc();
     battement(jeton(heros('H'), { skill: { id: 'corps-a-corps' } }), banc);
-    expect(FLOWS.battement.reversePreview(banc.getState)).toEqual(INVERSE);
-    banc.getState().jetInverser('battement');
-    expect(banc.getState().pendingBattement!.result).toMatchObject({ roll: 46, target: 55, sl: 1, success: true });
+    expect(FLOWS.cascade.reversePreview(banc.getState, 'b1')).toEqual(INVERSE);
+    banc.getState().jetInverser('cascade', 'b1');
+    expect(banc.getState().pendingCascade!.participants[0].result).toMatchObject({ roll: 46, target: 55, sl: 1, success: true });
     expect(jetons(lu(banc, 'H'))).toEqual([]);
   });
 
   it('jeton d’Athlétisme : non offert', () => {
     const banc = ouvrirLeBanc();
     battement(jeton(heros('H'), { skill: { id: 'athletisme' } }), banc);
-    expect(FLOWS.battement.reverseAvailable(banc.getState)).toBe(false);
+    expect(FLOWS.cascade.reverseAvailable(banc.getState, 'b1')).toBe(false);
   });
 });
 

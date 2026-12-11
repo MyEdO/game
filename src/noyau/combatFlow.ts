@@ -846,6 +846,7 @@ import {
   distraireFoes,
   meilleurTestDuDistraire,
   resolveDistraire,
+  resolveBattement,
   ligneDuSortSousLeNI,
   type AttackOption,
 } from './combatManeuvers';
@@ -10627,7 +10628,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
 export const GENRES_D_ETAPE = [
   'mouvementDeFuite', 'sauvegarde', 'casseDArme', 'deviation', 'tableDIncantationImparfaite', 'maladieDeFinDeCombat',
   'corruptionDeFinDeCombat', 'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
-  'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, 'liberation', 'distraire', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
+  'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, 'liberation', 'distraire', 'battement', 'protection', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
 ] as const;
 /** Les genres d'étape à pli que ce module déclare (table `plis`). */
 export const PLIS = ['deviation'] as const satisfies readonly (typeof GENRES_D_ETAPE)[number][];
@@ -10664,6 +10665,29 @@ export const TABLES = {
       const { ligne, sortie } = resolveDistraire(get, set, mover, foe, step.result.success);
       set(touchActors(get()));
       return { applique: [ligne, ...sortie, ...payerLesActions(get, set, step, mover.id, [], step.meta?.source)] };
+    },
+    // `resolveBattement` au Test jeté, puis l'Action (`payerLesActions`). LDB 10 l.103 ; AA 13 l.17
+    battement: (get, set, step) => {
+      if (!estJete(step.result)) return {};
+      const battle = garanti(get().battle, step.id, 'combat du Battement');
+      const attaquant = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'attaquant du Battement');
+      const foe = garanti(inBattleId(battle, String(step.meta?.adversaire)), step.id, 'adversaire du Battement');
+      const ligne = resolveBattement(get, attaquant, foe, step.result);
+      set(touchActors(get()));
+      return { applique: [ligne, ...payerLesActions(get, set, step, attaquant.id, [], step.meta?.source)] };
+    },
+    // Réussi, l'attaque déclarée sur la cible bénie reprend par son clic, la garde franchie (`wardCleared`) ; raté,
+    // rien n'est consommé. LDB 41 l.142
+    protection: (get, _set, step) => {
+      if (!estJete(step.result)) return {};
+      const battle = garanti(get().battle, step.id, 'combat de la Protection');
+      const attaquant = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'attaquant de la Protection');
+      const cible = garanti(inBattleId(battle, String(step.meta?.adversaire)), step.id, 'cible de la Protection');
+      const ok = step.result.success;
+      const ligne = ligneDeTexte(tr(ok ? 'cs.shameOvercome' : 'cs.shameBlocked', { name: nomDe(attaquant), foe: nomDe(cible) }));
+      const intentionId = step.meta?.intentionId;
+      if (ok) get().cliquerLeCombattant(cible.id, { confirm: true, wardCleared: true, ...(typeof intentionId === 'string' ? { intentionId } : {}) });
+      return { applique: [ligne] };
     },
     [DECLARATION_DE_CONTRE_SORT_KIND]: (get, set, step) => {
       appliquerLaDeclarationDeContreSort(get, set, step);
