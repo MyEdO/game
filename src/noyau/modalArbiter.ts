@@ -155,18 +155,14 @@ export const MODAL_DEFS = [
   //  l.25). Rencontre : `openEncounterPsych` à l'entrée de scène.)
   // (Le Désengagement est une étape `jet:'desengagement'` de la cascade, rendue par `cascade` ci-dessous
   //  (`DisengageModal` bespoke) — `pendingDisengage` coexiste comme porteur de données/phases.)
-  // « Au Contact » (LDB 62 l.176) : Test opposé de Corps à corps PUIS choix du vainqueur → vrai CHOIX
-  // (mode 'choice', comme `renier`/`cibleDeMonture`). Initiée par le joueur (jamais par l'IA) → aucun
-  // auto-drive : en Rapide la modale reste au joueur, l'IA ne la déclenche pas (pas de hang).
-  { key: 'auContact', when: (s) => !!s.pendingAuContact, owner: (s) => s.pendingAuContact?.moverId, auto: { mode: 'choice' }, covers: ['pendingAuContact'], flux: ['auContact'] },
   // Empoignade (LDB 14 l.161) : Test opposé de Force OU « Briser » PUIS choix du vainqueur → vrai CHOIX
-  // (mode 'choice', comme `auContact`), sans auto-drive : l'IA la joue au bout dans son geste (`empoignerParLeGeste`).
+  // (mode 'choice'), sans auto-drive : l'IA la joue au bout dans son geste (`empoignerParLeGeste`).
   { key: 'empoignade', when: (s) => !!s.pendingGrapple, owner: (s) => s.pendingGrapple?.actorId, auto: { mode: 'choice' }, covers: ['pendingGrapple'], flux: ['empoignade'] },
   { key: 'cibleDeMonture', when: (s) => !!s.pendingMountTarget, owner: (s) => (s.battle ? s.battle.order[s.battle.turn] : undefined), auto: { mode: 'choice' }, covers: ['pendingMountTarget'], sortie: 'proprietaire' }, // l'attaquant actif qui a cliqué le couple
   { key: 'approche', when: (s) => !!s.pendingApproach, owner: (s) => s.pendingApproach?.combatantId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'approche' }, { verbe: 'jetValider', flux: 'approche' }] }, covers: ['pendingApproach'], flux: ['approche'] },
   { key: 'course', when: (s) => !!s.pendingRun, owner: (s) => s.pendingRun?.combatantId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'course' }, { verbe: 'jetValider', flux: 'course' }] }, covers: ['pendingRun'], flux: ['course'] },
   // Chute VOLONTAIRE (LDB 15 l.82) : initiée par le JOUEUR (clic sur une arête de capacité `chute`, jamais l'IA, cf. `franchirLArete`)
-  // → vrai CHOIX (mode 'choice', comme `auContact`/`empoignade`) : Rapide/Auto-combat ne la déclenchent jamais.
+  // → vrai CHOIX (mode 'choice', comme `empoignade`) : Rapide/Auto-combat ne la déclenchent jamais.
   { key: 'chute', when: (s) => !!s.pendingFall, owner: (s) => s.pendingFall?.initiateurId, auto: { mode: 'choice' }, covers: ['pendingFall'], flux: ['chute'], rangees: (s) => (s.pendingFall ? rangeesDuesDeChute(s.pendingFall) : undefined) },
   { key: 'manoeuvreDuNavire', when: (s) => !!s.pendingShipManeuver, owner: (s) => s.pendingShipManeuver?.shipId, auto: { mode: 'choice' }, covers: ['pendingShipManeuver'], flux: ['manoeuvreDuNavire'], rangees: (s) => s.pendingShipManeuver?.participants }, // Test d'équipage MULTI : chaque PJ pilote SON jet (cf. RollRow), pas d'auto-drive mono
   { key: 'tirDeBatterie', when: (s) => !!s.pendingShipBattery, owner: (s) => s.pendingShipBattery?.shipId, auto: { mode: 'choice' }, covers: ['pendingShipBattery'], flux: ['tirDeBatterie'], rangees: (s) => s.pendingShipBattery?.participants }, // Tir de batterie MULTI (Artilleurs) — idem manœuvre

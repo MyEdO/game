@@ -56,7 +56,7 @@ const vif = (id: string) => g().battle!.combatants.find((c) => c.id === id)!;
 
 /** Ce que chaque geste change quand il joue : refusé, rien de tout cela ne bouge. */
 const empreinte = () => ({
-  pendings: [g().pendingAuContact, g().pendingGrapple, g().pendingRun, g().pendingFocus, g().pendingCascade].map((p) => p ?? null),
+  pendings: [g().pendingGrapple, g().pendingRun, g().pendingFocus, g().pendingCascade].map((p) => p ?? null),
   action: g().battle!.action, armee: g().battle!.endTurnArmed ?? null, set: vif('a').activeLoadoutId, swap: g().battle!.loadoutSwapped,
 });
 
@@ -154,7 +154,7 @@ describe('les refus propres à chaque geste sont dits', () => {
   it('ouvrirLAuContact : l’actif hors d’état d’agir', () => {
     enBataille({}, { conditions: [{ id: COND.inconscient, value: 1 }] });
     g().ouvrirLAuContact('e');
-    expect([refus(), g().pendingAuContact ?? null]).toEqual([t('agate.unableToAct'), null]);
+    expect([refus(), etapeDuGenre(g, 'auContact') ?? null]).toEqual([t('agate.unableToAct'), null]);
   });
 
   it('prendreLaPanoplie : le set déjà changé ce tour', () => {
@@ -180,7 +180,7 @@ describe('admis, chaque geste joue encore', () => {
   it('ouvrirLAuContact ouvre le Test opposé', () => {
     enBataille();
     g().ouvrirLAuContact('e');
-    expect([refus() ?? null, g().pendingAuContact?.phase]).toEqual([null, 'jet']);
+    expect([refus() ?? null, etapeDuGenre(g, 'auContact')?.meta?.opposed?.attackerId]).toEqual([null, 'e']);
   });
 
   it('ouvrirLEmpoignade ouvre le Test opposé', () => {

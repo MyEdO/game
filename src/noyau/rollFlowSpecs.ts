@@ -39,7 +39,6 @@ import type {
   PendingDisengage,
   FleeSlot,
   FleeBackstabSlot,
-  PendingAuContact,
   PendingGrapple,
   PendingExtendedTest,
   ExtendedTestRound,
@@ -135,7 +134,6 @@ import {
   rollMeleeDefender,
   defaultParryWeapon,
   defenseTestOf,
-  rollDisengageAttack,
   rollGrappleForce,
   frozenDifficulty,
   hydrateAttackTR,
@@ -680,20 +678,18 @@ const refusDeRenoncer = (s: Jeu, porteurId: string): string =>
 
 /** Fabrique PARTAGÉE des Tests opposés BINAIRES (issue success/tie/fail) où SEUL le jet de l'ACTEUR se
  *  (re)joue tandis que le foe reste FIGÉ — le jet de l'acteur est l'« attaquant » du Test opposé
- *  (`resolveOpposed`/`disengageOutcome`). Désengagement (Esquive), Au Contact (Corps à corps), Empoignade
- *  (Force), Distraire (Athlétisme) : ces flux ne différaient QUE par le champ du jet acteur, la fonction
- *  de jet et le champ du foe figé (les commentaires les appelaient « CALQUE EXACT »). Chance « +1 DR »
- *  re-oppose (lentille `bumpSL`) ; Résilience « Je ne faillirai pas ! » = l'emporter (issue 'reussite'). */
+ *  (`resolveOpposed`/`disengageOutcome`) : Désengagement (Esquive) et Empoignade (Force). Chance « +1 DR »
+ *  re-oppose (lentille `bumpSL`) ; Résilience « Je ne faillirai pas ! » = l'emporter (issue 'reussite'). LDB 12 l.160 ; LDB 17 l.68 */
 function opposedBinaryFlow<P extends import('./rollFlowFactory').PendingBase & { result: IssueOpposee | null }>(cfg: {
   key: RollFlowSpec<P>['key'];
   actorId: (p: P) => string;
   rollActor: (s: Jeu & Partial<CatalogueDeLaPartie>, actor: Combatant) => TestResult;
   /** Ce que teste le jet de l'ACTEUR, le même sujet que `rollActor`. */
   teste: (actor: Combatant, s: Jeu & Partial<CatalogueDeLaPartie>) => CeQueTeste;
-  /** Jet de l'ACTEUR : lecture (`p.def` — Désengagement/Au Contact/Empoignade ; `p.atk` — Distraire) et pose. */
+  /** Jet de l'ACTEUR : lecture (`p.def`) et pose. */
   actorTR: (p: P) => TestResult | null | undefined;
   putActorTR: (tr: TestResult) => Partial<P>;
-  /** Jet FIGÉ du foe (`p.atk` ; `p.defRoll` pour Distraire). */
+  /** Jet FIGÉ du foe (`p.atk`). */
   foeTR: (p: P) => TestResult | null | undefined;
   /** Le jet a-t-il été lancé ? Défaut : le jet de l'acteur est posé. */
   rolled?: (p: P) => boolean;
@@ -1644,24 +1640,7 @@ export const FLOWS = paresseux({
   }),
 
   /**
-   * « Au Contact » — Test opposé de Corps à corps (LDB 62 l.176, Option « Longueur d'arme »). CALQUE
-   * du Désengagement, sans phase de menu : le jet du foe (`p.atk`) reste FIGÉ ; seul le jet de Corps à corps du mover se (re)joue (Chance/+1 DR/Pacte/
-   * Résilience). Issue BINAIRE (success/tie/fail) → la Résilience fait simplement l'emporter.
-   */
-  auContact: () => opposedBinaryFlow<PendingAuContact>({
-    key: 'pendingAuContact',
-    rolled: (p) => !!p.result,
-    actorId: (p) => p.moverId,
-    rollActor: (s, actor) => rollDisengageAttack(actor, battleRng(), catalogueDu(s)), // Corps à corps du mover (LDB 62 l.176)
-    teste: (actor, s) => attackTestOf(actor, actor.weapons[0], 'melee', { cat: catalogueDu(s) }),
-    actorTR: (p) => p.def, putActorTR: (tr) => ({ def: tr }),
-    foeTR: (p) => p.atk,
-    // LDB 62 l.176
-    refusDAnnuler: (s, p) => (p.result ? refusDeRenoncer(s, p.moverId) : null),
-  }),
-
-  /**
-   * Empoignade — Test opposé de FORCE (LDB 14 l.161). CALQUE EXACT d'Au Contact : le jet de Force du foe
+   * Empoignade — Test opposé de FORCE (LDB 14 l.161) : le jet de Force du foe
    * (`p.atk`) reste FIGÉ ; seul le jet de Force de l'acteur (`p.def`) se (re)joue (Chance/+1 DR/Pacte/
    * Résilience). Issue BINAIRE (success/tie/fail) → la Résilience fait simplement l'emporter (Dégâts/Empêtré).
    */

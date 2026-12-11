@@ -158,6 +158,8 @@ import {
   toucheAvecPrise,
   toucheNonIgnoree,
   attackTestOf,
+  baseTestModLines,
+  weaponSkillId,
   jeterLAttaque,
   tueDOffice,
   armeADesarmer,
@@ -180,9 +182,12 @@ import {
   reachTiles,
   meleeReachTiles,
   meleeReachRank,
+  setContact,
+  clearContact,
+  armePlusLongue,
 } from '../engine/engagement';
 import { areGrappling, dominePartenaireDEmpoignade, grappleEnvMod } from '../engine/grapple';
-import { elanDe, perdreLElan, poserLElan } from '../engine/elan';
+import { elanDe, perdreLElan, poserLElan, type RegleDElan } from '../engine/elan';
 import { groupAdvantage } from '../engine/advantagePool';
 import {
   avantageDuCoup,
@@ -907,6 +912,7 @@ import {
   pushTableDone,
   pushTable,
   pushChoice,
+  choiceStep,
   pushBand,
   pushDisplay,
   pushDie,
@@ -2204,13 +2210,25 @@ function poserLeBrise(fuyard: Combatant, broken: number, cat: Catalogue): FaitDE
   return faitsDesPoses(fuyard, [COND.brise], () => addCondition(fuyard, COND.brise, broken, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat))[0] ?? null;
 }
 
-/** Lance l'action « Au Contact » d'un héros Engagé en mêlée (LDB 62 l.176, Option « Longueur d'arme »,
- *  règle `combat-longueur-arme`) : Test opposé de Corps à corps `mover` vs `foe`. Le jet du foe est tiré et
- *  FIGÉ d'avance (pattern Désengagement/Défense — montré dans la ligne adverse de la modale) ; le mover
- *  jouera SON jet influençable, et le VAINQUEUR choisira « combat normal » ou « au contact ». */
+/** L'étape du Test opposé de Corps à corps d'Au contact de `mover` contre `foe` : le jet de `foe` figé à la construction
+ *  (`rollDisengageAttack`), que `mover` doit remporter. LDB 62 l.176 ; LDB 12 l.160 ; LDB 14 l.215 */
+function etapeDAuContact(get: Get, mover: Combatant, foe: Combatant): BuiltCascadeStep | undefined {
+  const cat = get().catalogue;
+  const aT = rollDisengageAttack(foe, battleRng(), cat);
+  return monoStep({
+    id: idDansLaSequence(get, 'auContact'), kind: 'auContact', label: tr('fenetre.auContact'), actor: mover,
+    ligne: { combat: { kind: 'melee', weapon: mover.weapons[0] }, surLaCible: baseTestModLines(mover, 'capacite-de-combat', { skill: weaponSkillId('melee') }, cat) },
+    teste: attackTestOf(mover, mover.weapons[0], 'melee', { cat }), difficulty: 'intermediaire',
+    stake: stakeRef('flux', 'au-contact-test', undefined, cat),
+    meta: { source: { kind: 'regle', id: 'au-contact' }, opposed: { aT, attackerId: foe.id, attackerName: nomDe(foe), test: attackTestOf(foe, foe.weapons[0], 'melee', { cat }), difficulty: 'intermediaire', defenderMustWin: true } },
+    annulable: {},
+  }, cat);
+}
+
+/** Ouvre l'étape d'Au contact de `mover` contre `foe` (`etapeDAuContact`). LDB 62 l.176 */
 export function startAuContact(get: Get, set: SetFn, mover: Combatant, foe: Combatant): void {
-  const atk = rollDisengageAttack(foe, battleRng(), get().catalogue); // Corps à corps du foe, figé (jamais relancé)
-  set({ pendingAuContact: { moverId: mover.id, foeId: foe.id, phase: 'jet', atk, def: null, result: null } });
+  const step = etapeDAuContact(get, mover, foe);
+  if (step) ouvrirLEtape(get, set, step, tr('fenetre.auContact'));
 }
 
 /** Ancrage de regle des effets d'Empoignade (LDB 14 l.159-161) — entree `empoignade` de `regles.json`. */
@@ -9643,6 +9661,23 @@ export function sealApproachMoves(get: Get, set: SetFn, c: Combatant | null | un
   for (const m of moves) approachFearTrigger(get, set, c, m.from, m.to);
 }
 
+/** `c` perd tout son élan par `regle` ; rend l'évènement du fait d'Avantage de la perte réelle. LDB 14 l.219 ; CRB 037 l.17 */
+export function perdreToutLElan(c: Combatant, regle: RegleDElan, cat: Catalogue): CombatEvent[] {
+  const avant = elanDe(c);
+  perdreLElan(c, 'tout', regle, cat);
+  return elanDe(c) < avant ? [ev('detail', entreeDeFait(c, { genre: 'avantage', cible: c.id, camp: campOf(c), valeur: elanDe(c) - avant, total: elanDe(c) }), c.id)] : [];
+}
+
+/** Pose ou retire l'état au contact du vainqueur `mover` et de `foe` selon son `choix`, `null` à l'égalité ; rend la
+ *  ligne du journal. LDB 62 l.176 ; LDB 12 l.160 */
+function applyAuContact(get: Get, set: SetFn, mover: Combatant, foe: Combatant, choix: 'normal' | 'contact' | null): EntreeDuJournal {
+  if (choix === 'contact') setContact(mover, foe);
+  else if (choix === 'normal') clearContact(mover, foe);
+  set(touchActors(get()));
+  bus.emit(EVT.SCENE_DIRTY);
+  return ligneDeTexte(tr(choix === 'contact' ? 'cs.auContactClose' : choix === 'normal' ? 'cs.auContactNormal' : 'cs.auContactTie', { name: nomDe(mover), foe: nomDe(foe) }));
+}
+
 /** Pose `acted` (Action du Tour consommée, ou tour d'une coque IA joué : MDG 14 l.37 ; #1852 ; #1595)
  *  et scelle du même geste les
  *  déplacements en attente de l'acteur — une Action prise interdit `annulerLeDeplacement`, donc le
@@ -10626,7 +10661,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
 export const GENRES_D_ETAPE = [
   'mouvementDeFuite', 'sauvegarde', 'casseDArme', 'deviation', 'tableDIncantationImparfaite', 'maladieDeFinDeCombat',
   'corruptionDeFinDeCombat', 'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
-  'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, 'liberation', 'distraire', 'battement', 'protection', 'manoeuvre', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
+  'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, 'liberation', 'distraire', 'battement', 'protection', 'manoeuvre', 'auContact', 'issueDAuContact', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
 ] as const;
 /** Les genres d'étape à pli que ce module déclare (table `plis`). */
 export const PLIS = ['deviation'] as const satisfies readonly (typeof GENRES_D_ETAPE)[number][];
@@ -10702,6 +10737,42 @@ export const TABLES = {
       set({ battle: { ...get().battle!, acted: a.trigger === 'action' ? true : prevActed } });
       checkBattleOver(get, set);
       return {};
+    },
+    // L'Avantage du vainqueur et les pertes du vaincu, l'Action (`payerLesActions`), puis l'issue : la réussite insère le
+    // choix du vainqueur, l'échec le laisse à l'adversaire (`armePlusLongue`), l'égalité ne change rien. LDB 62 l.176 ;
+    // LDB 12 l.160 ; LDB 14 l.208, l.219 ; CRB 037 l.11, l.17 ; AA 11 l.42-44
+    auContact: (get, set, step) => {
+      if (!estJete(step.result)) return {};
+      const cat = get().catalogue;
+      const battle = garanti(get().battle, step.id, 'combat d’Au contact');
+      const mover = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'meneur d’Au contact');
+      const foe = garanti(inBattleId(battle, step.meta?.opposed?.attackerId ?? ''), step.id, 'adversaire d’Au contact');
+      const ok = step.result.success;
+      const [armeDuMeneur, armeAdverse] = [mover, foe].map((c) => c.weapons.find((w) => w.type === 'melee'));
+      const pertes: CombatEvent[] = [];
+      if (!step.result.statuQuo) {
+        const [gagnant, perdant] = ok ? [mover, foe] : [foe, mover];
+        if (campGain(get, gagnant, 1, 'opposeDeMeleeGagne')) gagnant.gainedAdvThisRound = true;
+        if (!groupAdvantage(cat)) pertes.push(...perdreToutLElan(perdant, 'opposeDeMeleePerdu', cat));
+        pertes.push(...perdreToutLElan(perdant, 'meleeRate', cat));
+      }
+      const applique = [...pertes.map((e) => e.entree), ...payerLesActions(get, set, step, mover.id, [], step.meta?.source)];
+      if (step.result.statuQuo) return { applique: [...applique, applyAuContact(get, set, mover, foe, null)] };
+      if (!ok) return { applique: [...applique, applyAuContact(get, set, foe, mover, armePlusLongue(armeDuMeneur, armeAdverse) ? 'contact' : 'normal')] };
+      const choix = choiceStep({
+        id: idDansLaSequence(get, 'issueDAuContact'), kind: 'issueDAuContact', label: tr('fenetre.auContact'), actorId: mover.id,
+        options: (['normal', 'contact'] as const).map((key) => ({ key, label: tr(`valeur.${key}`) })),
+        defaultChoice: armePlusLongue(armeAdverse, armeDuMeneur) ? 'contact' : 'normal',
+        stakeRule: { category: 'regles', id: 'au-contact' }, meta: { source: step.meta?.source, adversaire: foe.id },
+      });
+      return { applique, ...(choix ? { insert: [choix] } : {}) };
+    },
+    // Le choix du vainqueur d'Au contact. LDB 62 l.176
+    issueDAuContact: (get, set, step) => {
+      const battle = garanti(get().battle, step.id, 'combat d’Au contact');
+      const mover = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'vainqueur d’Au contact');
+      const foe = garanti(inBattleId(battle, String(step.meta?.adversaire)), step.id, 'adversaire d’Au contact');
+      return { applique: [applyAuContact(get, set, mover, foe, step.chosen === 'contact' ? 'contact' : 'normal')] };
     },
     [DECLARATION_DE_CONTRE_SORT_KIND]: (get, set, step) => {
       appliquerLaDeclarationDeContreSort(get, set, step);

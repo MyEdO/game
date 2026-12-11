@@ -125,10 +125,6 @@ export interface ReglagesDuJet {
     /** Représentation (Acrobaties) au lieu de l'Esquive. CRB 035 l.49 */
     acrobaties: boolean;
   };
-  auContact: {
-    /** LDB 62 l.176 */
-    issue: 'normal' | 'contact';
-  };
   empoignade: {
     /** LDB 14 l.161 */
     briser: true;
@@ -274,7 +270,6 @@ export const REGLAGES_DU_JET = {
     fuir: { ...horsDuJet, effet: 'clot', offre: (s) => (s.pendingDisengage?.phase === 'choix' && s.pendingDisengage.canFuir !== false ? null : 'nonOffert') },
     acrobaties: { ...avant, offre: (s) => (s.pendingDisengage?.phase === 'choix' && s.pendingDisengage.acrobaties ? null : 'nonOffert') },
   },
-  auContact: { issue: { ...horsDuJet, effet: 'clot', offre: (s) => (s.pendingAuContact?.phase === 'choix' && s.pendingAuContact.result === 'reussite' ? null : 'nonOffert') } },
   empoignade: {
     briser: { ...horsDuJet, effet: 'clot', offre: (s) => (s.pendingGrapple?.phase === 'jet' && !s.pendingGrapple.def && s.pendingGrapple.canBreak ? null : 'nonOffert') },
     issue: { ...horsDuJet, effet: 'clot', offre: (s) => (s.pendingGrapple?.phase === 'options' && s.pendingGrapple.result === 'reussite' ? null : 'nonOffert') },

@@ -67,7 +67,6 @@ interface Fixture { patch: Partial<Jeu> | (() => Partial<Jeu>); flux: readonly J
 
 /** Les modales du registre qui déclarent un flux de jet (`ModalDef.flux`) : leur état, le dé tombé. */
 const FENETRES_A_JET: Partial<Record<ModalKey, Fixture>> = {
-  auContact: { patch: { pendingAuContact: { moverId: H.id, foeId: E.id, phase: 'choix', atk: tr(20, 50), def: tr(70, 40), result: 'echec' } }, flux: ['auContact'], oppose: true },
   empoignade: { patch: { pendingGrapple: { actorId: H.id, foeId: E.id, phase: 'options', canBreak: false, atk: tr(25, 40), def: tr(35, 50), result: 'reussite' } }, flux: ['empoignade'], oppose: true },
   approche: { patch: { pendingApproach: { combatantId: H.id, test: TEST, sourceId: E.id, intent: { kind: 'entity', id: E.id }, result: jet(55, 30) } }, flux: ['approche'] },
   course: { patch: { pendingRun: { combatantId: H.id, test: TEST, result: { success: true, roll: 22, dr: 2, target: 44 } } }, flux: ['course'] },
@@ -264,10 +263,10 @@ describe('jetsEnVue — la classe des fenêtres à jet', () => {
   });
 
   it('le jet figé d’un Test opposé reste à lancer, sans gagnante ni DR net, tant que la réponse n’est pas jetée', () => {
-    const s = { ...BASE, pendingAuContact: { moverId: H.id, foeId: E.id, phase: 'jet', atk: tr(20, 50), def: null, result: null } } as Jeu;
-    expect(jetsEnVue(s)).toMatchObject([{ flux: 'auContact', sorte: 'oppose', oppose: null, lignes: [
-      { genre: 'test', qui: E.id, test: 'Corps à corps', cible: null, jet: null, etat: 'masque' },
-      { genre: 'test', qui: H.id, test: 'Corps à corps', cible: null, jet: null, etat: 'aJouer' },
+    const s = { ...BASE, pendingGrapple: { actorId: H.id, foeId: E.id, phase: 'jet', canBreak: false, atk: tr(20, 50), def: null, result: null } } as Jeu;
+    expect(jetsEnVue(s)).toMatchObject([{ flux: 'empoignade', sorte: 'oppose', oppose: null, lignes: [
+      { genre: 'test', qui: E.id, test: 'Force', cible: null, jet: null, etat: 'masque' },
+      { genre: 'test', qui: H.id, test: 'Force', cible: null, jet: null, etat: 'aJouer' },
     ] }]);
   });
 });

@@ -864,11 +864,6 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     ];
     return vue('fuite', lignes);
   },
-  auContact: (s, cat) => {
-    const pd = s.pendingAuContact;
-    if (!pd) return null;
-    return opposeBinaire('auContact', { qui: pd.foeId, test: 'corps-a-corps', r: pd.atk }, { qui: pd.moverId, test: 'corps-a-corps', r: pd.def }, pd.result, jetFigeRevele(s, JET_FIGE.auContact(pd)), cat);
-  },
   empoignade: (s, cat) => {
     const pd = s.pendingGrapple;
     if (!pd) return null;

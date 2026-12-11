@@ -60,7 +60,6 @@ import type {
   PendingRenounce,
   PendingDefense,
   PendingDisengage,
-  PendingAuContact,
   PendingGrapple,
   PendingCast,
   PendingExtendedTest,
@@ -780,8 +779,6 @@ export interface EtatDeJeu {
   /** « Je te renie ! » (LDB 17 l.67) : choix subir la mutation / la refuser (1 Résilience). */
   pendingRenounce: PendingRenounce | null;
   pendingDisengage: PendingDisengage | null;
-  /** « Au Contact » (LDB 62 l.176, Option « Longueur d'arme ») : Test opposé de Corps à corps + choix du vainqueur. */
-  pendingAuContact: PendingAuContact | null;
   /** Empoignade (LDB 14 l.161) : action à son tour — Test opposé de Force OU « Briser » (Avantage supérieur). */
   pendingGrapple: PendingGrapple | null;
   /** Déplacement-puis-interaction : le décor visé ET la case où la marche PLANIFIÉE se termine

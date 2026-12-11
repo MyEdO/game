@@ -1227,25 +1227,8 @@ export function fleeToucheDu(pd: PendingDisengage): boolean {
   return !!r?.hit && (r.woundsLost ?? 0) > 0;
 }
 
-/** « Au Contact » en attente (LDB 62 l.176, Option « Longueur d'arme », règle `combat-longueur-arme`) :
- *  Test opposé de Corps à corps `mover` vs `foe` pour entrer dans la longueur d'arme. Le VAINQUEUR
- *  choisit « combat normal » (retire l'état au contact) ou « au contact » (le pose). Calque
- *  `PendingDisengage` : le jet du foe (`atk`) est figé, seul le jet du mover (`def`, Corps à corps)
- *  se (re)joue. `phase 'jet'` = Test opposé influençable ; `phase 'choix'` = le vainqueur HÉROS
- *  tranche (un foe IA tranche par heuristique, sans phase de choix montrée). */
-export interface PendingAuContact {
-  moverId: string; // héros initiateur (actif)
-  foeId: string; // adversaire ciblé (Engagé en mêlée)
-  phase: 'jet' | 'choix';
-  atk: TestResult | null; // jet de Corps à corps du foe, figé (jamais relancé)
-  def: TestResult | null; // jet de Corps à corps du mover (influençable)
-  result: IssueOpposee | null; // 'reussite' = le mover (héros) l'emporte ; 'egalite' = statu quo
-  /** Relance par Chance du jet du mover déjà effectuée (1 max/Test, LDB 12 l.40). */
-  rerolled?: boolean;
-}
-
 /** Action d'Empoignade en attente (LDB 14 l.161) : Test opposé de FORCE `actor` vs `foe` pour son
- *  Action, OU « Briser » (gratuit) si Avantage supérieur. Calque `PendingAuContact` : le jet de Force du
+ *  Action, OU « Briser » (gratuit) si Avantage supérieur. Le jet de Force du
  *  foe (`atk`) est figé, seul le jet de l'acteur (`def`) se (re)joue. `phase 'jet'` = Test opposé
  *  influençable (+ bouton « Briser » si `canBreak`) ; `phase 'options'` = le vainqueur choisit Dégâts /
  *  Empêtrer l'adversaire / Se libérer (LDB 14 l.161). */

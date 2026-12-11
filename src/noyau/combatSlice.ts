@@ -4,7 +4,7 @@
  * Round, Destin, magie de combat. Le propriétaire de l'état l'étale parmi ses actions.
  */
 import { avecSigne } from '../lib/avecSigne';
-import { elanDe, perdreLElan, regleDElanJoue, testDeCorpsACorpsRate, type RegleDElan } from '../engine/elan';
+import { elanDe, regleDElanJoue, testDeCorpsACorpsRate } from '../engine/elan';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import { atoutsOptionnelsDe } from '../engine/atoutsOptionnels';
 import type { Get, Set } from './flowTypes';
@@ -51,6 +51,7 @@ import {
   completeFlee,
   poursuivreLaFuite,
   startAuContact,
+  perdreToutLElan,
   startGrapple,
   resolveGrappleWin,
   applyAttackResult,
@@ -178,7 +179,7 @@ import { combatConditionCtx } from './combat/flowEval';
 import type { MovementBlockReason } from './combatFlow';
 import { t } from '../i18n';
 import { backstabWeapon, coupAuJet, coupAApplique, type AttackResult } from '../engine/combat';
-import { disengageFrom, isEngaged, setContact, setEngaged, clearContact, armePlusLongue } from '../engine/engagement';
+import { disengageFrom, isEngaged, setContact, setEngaged } from '../engine/engagement';
 import { clearGrapple, setGrapple } from '../engine/grapple';
 import { groupAdvantage, mirrorPools } from '../engine/advantagePool';
 import { avantageDiffere, campGain, cederLeMomentum, spendableAdvantage, startAdvantagePools } from './combat/advantagePool';
@@ -645,26 +646,6 @@ function tracerLaFuite(get: Get, set: Set, mover: Combatant, foe: Combatant, jet
   ], 'information', { actorId: mover.id });
 }
 
-/** `c` perd tout son élan par `regle` ; rend l'évènement du fait d'Avantage de la perte réelle. LDB 14 l.219 ; CRB 037 l.17 */
-function perdreToutLElan(c: Combatant, regle: RegleDElan, cat: Catalogue): CombatEvent[] {
-  const avant = elanDe(c);
-  perdreLElan(c, 'tout', regle, cat);
-  return elanDe(c) < avant ? [ev('detail', entreeDeFait(c, { genre: 'avantage', cible: c.id, camp: campOf(c), valeur: elanDe(c) - avant, total: elanDe(c) }), c.id)] : [];
-}
-
-/** Applique l'issue d'« Au Contact » (LDB 62 l.176) : pose/retire l'état au contact selon le choix du
- *  vainqueur (`'contact'`/`'normal'`, ou `null` = égalité → statu quo), CONSOMME l'Action (le Test
- *  opposé EST l'Action) et ferme la modale. Pas de jet ici — pose une relation symétrique. */
-function applyAuContact(get: Get, set: Set, mover: Combatant, foe: Combatant, choice: 'normal' | 'contact' | null): void {
-  if (choice === 'contact') setContact(mover, foe);
-  else if (choice === 'normal') clearContact(mover, foe);
-  const key = choice === 'contact' ? 'cs.auContactClose' : choice === 'normal' ? 'cs.auContactNormal' : 'cs.auContactTie';
-  const b = markActed(get, set); // scellé AVANT la copie du journal (le déclencheur y pousse ses lignes)
-  const log = [...b.log, ev('attaque', ligneDeTexte(t(key, { name: nomDe(mover), foe: nomDe(foe) })), mover.id, foe.id)];
-  set({ pendingAuContact: null, battle: { ...b, action: null, log } });
-  bus.emit(EVT.SCENE_DIRTY);
-}
-
 /** Applique le CHOIX du vainqueur d'un Test opposé d'Empoignade gagné (LDB 14 l.161) : l'issue en DONNÉE
  *  (`resolveGrappleWin`), puis ferme le pending ; le prix du Test est payé à sa validation (`payerLEmpoignade`).
  *  `dr` = DR net du Test (→ `ctx.sl`). */
@@ -1118,9 +1099,7 @@ export function createCombatSlice(get: Get, set: Set) {
       startDisengage(get, set, active);
     },
 
-    // ── « Au Contact » (LDB 62 l.176, Option « Longueur d'arme », règle `combat-longueur-arme`) :
-    //    Test opposé de Corps à corps mover vs foe pour entrer dans la longueur d'arme ; le VAINQUEUR
-    //    choisit « combat normal » ou « au contact » (toute arme > Courte y devient improvisée). ──
+    // Règle `combat-longueur-arme`. LDB 62 l.176
     ouvrirLAuContact: (targetId: string) => {
       const barre = barreDuGeste(get());
       if (barre.forme !== 'ouverte') return void refuserGesteDuSiege(get, set, barre.raison);
@@ -2499,7 +2478,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
 }
 
 /** Les réglages des jets du combat (`CorpsDesReglages`) : `jetRegler` les joue, dans leur phase (`REGLAGES_DU_JET`). */
-export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'attaque' | 'defense' | 'incantation' | 'cascade' | 'desengagement' | 'auContact' | 'empoignade' | 'soins' | 'manoeuvreDuNavire' | 'chansonDeMarin'> {
+export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'attaque' | 'defense' | 'incantation' | 'cascade' | 'desengagement' | 'empoignade' | 'soins' | 'manoeuvreDuNavire' | 'chansonDeMarin'> {
   /** Un champ de `pendingAttack` posé tel quel. */
   const attaque = <K extends 'location' | 'harpoonRopeCut' | 'withhold' | 'feinte' | 'grapple'>(champ: K) => (v: PendingAttack[K]) => {
     const pa = get().pendingAttack;
@@ -2861,17 +2840,6 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         get().jetValider('fuite');
       },
     },
-    auContact: {
-      // Le vainqueur HÉROS tranche : « au contact » pose l'état, « combat normal » le retire.
-      issue: (mode) => {
-        const { battle, pendingAuContact: pd } = get();
-        if (!battle || !pd) return;
-        const mover = inBattleId(battle, pd.moverId);
-        const foe = inBattleId(battle, pd.foeId);
-        if (!mover || !foe) return set({ pendingAuContact: null });
-        applyAuContact(get, set, mover, foe, mode);
-      },
-    },
     empoignade: {
       // « Briser l'Empoignade » (l.161) : gratuit (via le Mouvement), réservé à un Avantage SUPÉRIEUR, AVANT
       // tout jet. Libère les deux + retire l'*Empêtré* lié de l'acteur. NE consomme PAS l'Action.
@@ -3053,32 +3021,6 @@ export function cloturesDuCombat(get: Get, set: Set) {
         }
         completeFlee(get, set, mover.id, foe.id, broken);
       });
-    },
-    // Cycle Chance/+1 DR/Pacte/Résilience (spec `auContact`) : foe (atk) figé, seul le jet du mover se (re)joue.
-    // « Appliquer » : le Test opposé EST l'Action. Le mover (héros) gagne → IL choisit (phase 'choix') ;
-    // le foe gagne → l'IA tranche par heuristique (arme la plus courte = au contact) ; égalité → statu quo.
-    auContact: () => {
-      const { battle, pendingAuContact: pd } = get();
-      if (!battle || !pd) return;
-      const mover = inBattleId(battle, pd.moverId);
-      const foe = inBattleId(battle, pd.foeId);
-      if (!mover || !foe) return set({ pendingAuContact: null });
-      const pertes: CombatEvent[] = [];
-      if (pd.result === 'reussite' || pd.result === 'echec') {
-        const [gagnant, perdant] = pd.result === 'reussite' ? [mover, foe] : [foe, mover];
-        if (campGain(get, gagnant, 1, 'opposeDeMeleeGagne')) gagnant.gainedAdvThisRound = true; // LDB 14 l.208 ; CRB 037 l.11
-        if (!groupAdvantage()) pertes.push(...perdreToutLElan(perdant, 'opposeDeMeleePerdu', get().catalogue)); // LDB 14 l.219 ; AA 11 l.42-44
-      }
-      if (pd.result) {
-        for (const [c, jet, camp] of [[mover, pd.def, 'initiateur'], [foe, pd.atk, 'adverse']] as const) {
-          if (jet && testDeCorpsACorpsRate(jet.success, issueDOppose(pd.result, camp))) pertes.push(...perdreToutLElan(c, 'meleeRate', get().catalogue)); // CRB 037 l.17
-        }
-      }
-      journaliser(get, set, [], 'information', { extra: pertes });
-      if (pd.result === 'reussite') return set({ pendingAuContact: { ...pd, phase: 'choix' }, battle: { ...get().battle! } }); // le héros tranche
-      if (pd.result === 'egalite') return applyAuContact(get, set, mover, foe, null); // statu quo, Action consommée
-      // Le foe (IA) l'emporte : au contact quand l'arme de `mover` est plus longue que la sienne (`armePlusLongue`). LDB 62 l.176
-      applyAuContact(get, set, mover, foe, armePlusLongue(mover.weapons.find((w) => w.type === 'melee'), foe.weapons.find((w) => w.type === 'melee')) ? 'contact' : 'normal');
     },
     // Cycle Chance/+1 DR/Pacte/Résilience (spec `grapple`) : foe (atk) figé, seul le jet de l'acteur se (re)joue.
     // « Appliquer » : le Test opposé est payé (`payerLEmpoignade`). Succès → l'acteur choisit (phase 'options') ; échec →
