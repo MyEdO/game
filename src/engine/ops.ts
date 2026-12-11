@@ -2422,8 +2422,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'polymorph':
         // Métamorphose : développée en charMod différentiel + grantTrait (auto-restitués) — pure. + id de
         // la forme le temps de l'effet (morphRef, `liveMorphRef`), restitué à l'expiration.
-        absorber(applyOps(target, polymorphOps(target, o.creature.id), imbrique()));
+        absorber(applyOps(target, polymorphOps(target, o.creature.id, cat), imbrique()));
         applyActiveEffect(target, { label: nomDeSource(ctx, 'metamorphose'), morphRef: o.creature.id, bonus: 0, duration: durationFromCtx(ctx) }, sortie, cat);
+        appliquer(o, durationFromCtx(ctx));
         break;
       case 'transform': {
         // Applique les deltas AUTHORÉS sous le LABEL `tag` (déterministe → retrait atomique) et une durée

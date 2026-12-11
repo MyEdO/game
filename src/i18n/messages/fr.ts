@@ -1858,7 +1858,6 @@ export const fr = {
   'op.argent': '{name} {sens} {montant} ({src}).',
   'op.argent.gagne': 'gagne',
   'op.argent.perd': 'perd',
-  'op.polymorphie': "{name} prend la forme d'un(e) {creature} (F/E/Ag/Dex et Traits de la créature, PB recalculés) ; elle ne peut ni parler ni incanter, et conserve les PB perdus en reprenant sa vraie forme.",
   'cf.sauvegardeReussie': '{name} ignore le coup — sauvegarde 1d10 : {roll} ≥ {trait}{src}.',
   'cf.sauvegardeRatee': '{name} n’ignore pas le coup — sauvegarde 1d10 : {roll} < {trait}{src}.',
   'cf.sauvegardeDuDome': ' du Dôme',

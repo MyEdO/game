@@ -16,6 +16,12 @@ import { projeter } from './projection';
 import { fenetreADessiner } from './gestes';
 import { catalogueDeLaPartie } from './contenu';
 import type { Puce } from './elements';
+import { ouvrirLeBanc } from '../noyau/banc.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { applyOps, type OpsCtx } from '../engine/ops';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { desDuTest } from '../engine/dice.testkit';
 
 const sur = { cible: 'h', camp: 'groupe' } as const;
 const fait = (f: FaitApplique, source?: string): EntreeDuJournal =>
@@ -87,6 +93,24 @@ const PHRASES: [FaitApplique, string, string?][] = [
 describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
   it.each(PHRASES.map(([f, phrase, source]) => [phrase, f, source] as const))('« %s »', (phrase, f, source) => {
     expect(redigerLEntree(fait(f, source))).toBe(phrase);
+  });
+
+  /** MUTATION : retirer `appliquer(o, …)` du `case 'polymorph'` (ops.ts) — aucune entrée ne dit la métamorphose. */
+  it('la métamorphose se dit par son fait `effet` : « <nom> se métamorphose en <créature> pendant <durée> (<source>) », rien d’autre que des faits (LDB 48 l.23)', () => {
+    const banc = ouvrirLeBanc();
+    banc.recomposer(catalogueDeTest({
+      ...livreDe(banc.getState().catalogue),
+      'creatures.json': [{
+        id: 'bete-du-banc', type: 'creatures', label: 'Bête du banc', title: null, folder: 'Bêtes de test',
+        char: { M: 4, 'capacite-de-combat': 35, 'capacite-de-tir': null, force: 55, endurance: 45, initiative: 20, agilite: 25, dexterite: 15, intelligence: 10, 'force-mentale': 15, sociabilite: null, B: 10 },
+        traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], appearance: { species: 'humain' }, source: { book: 'livre-de-base', page: 315 },
+      }],
+    }));
+    const catalogue = banc.getState().catalogue;
+    const ctx: OpsCtx = { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, defaultDurationRounds: 3, label: fixtureText('Métamorphose du banc'), catalogue };
+    const a = applyOps(combattantDeTest({ id: 'h', label: 'Cobaye', kind: 'heros' }), [{ op: 'polymorph', creature: { id: idDeFixtureSousCatalogue('creature', 'bete-du-banc', undefined, catalogue) } }], ctx);
+    expect(a.every((e) => e.sorte === 'fait')).toBe(true);
+    expect(redigerLEntree(a[a.length - 1])).toBe('Cobaye se métamorphose en Bête du banc pendant 3 Rounds (Métamorphose du banc).');
   });
 
   it('un genre muet ne se rédige pas, son entrée ne produit aucune ligne', () => {
