@@ -634,7 +634,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
 
   // Possède-t-il un sort OFFENSIF jouable (data-driven : Projectile ou op de dégât/contrôle hostile) ? Si
   // oui, il LANCE plutôt que de tirer (parité avec l'ancien `offensiveSpell == null` du gate de tir).
-  const hasAnyOffensiveSpell = spells.some((sp) => !sp.active && spellIsOffensive(sp.data));
+  const hasAnyOffensiveSpell = spells.some((sp) => !sp.active && spellIsOffensive(sp.data, input.catalogue));
   // #537 : `banRanged` (duel judiciaire, NADJ 06 l.181) ne vise QUE les armes, jamais les sorts offensifs.
   const hasRanged = !hasAnyOffensiveSpell && !input.banRanged && enemy.weapons.some((w) => w.type === 'distance');
   const hasMeleeWeapon = enemy.weapons.some((w) => w.type === 'melee');
@@ -679,14 +679,14 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   // Peut-il LANCER un sort offensif ce tour ? (mono-cible en portée+LdV, OU ZdE couvrant ≥2 héros.) Gate
   // le bonus de portée préférée et le sous-bloc de REPOSITION (un lanceur kite). Les ZdE offensives comptent
   // ici (le lanceur a de quoi agir → il ne fonce pas bêtement au contact).
-  const canCast = !frenzied && spells.some((sp) => !sp.active && sp.landProb > 0 && spellIsOffensive(sp.data) && (
+  const canCast = !frenzied && spells.some((sp) => !sp.active && sp.landProb > 0 && spellIsOffensive(sp.data, input.catalogue) && (
     sp.shape === 'single' ? shootableHeroes.some((h) => sp.range == null || fpDist(h) <= sp.range)
       : sp.shape === 'self' ? false
         : !!bestAreaCenter(pos, shootableHeroes, sp.shape.area, sp.range, losAt)));
   // Portée OFFENSIVE de référence (max des portées des sorts offensifs non-soi) → portée préférée du kiting.
   let castRange: number | null = 0;
   for (const sp of spells) {
-    if (sp.active || sp.landProb <= 0 || sp.shape === 'self' || !spellIsOffensive(sp.data)) continue;
+    if (sp.active || sp.landProb <= 0 || sp.shape === 'self' || !spellIsOffensive(sp.data, input.catalogue)) continue;
     if (sp.range == null) { castRange = null; break; }
     castRange = Math.max(castRange ?? 0, sp.range);
   }
@@ -964,7 +964,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   {
     const foe = heroes.find((h) => areGrappling(enemy, h) && membreDeLaPrise(enemy, h) !== 'tentacules');
     if (foe) {
-      const resolution: 'briser' | 'test' = voieDEmpoignade(enemy, foe, !!input.sansAction && canTakeAction(enemy, input.catalogue), undefined, isShooterOrCaster, input.catalogue) === 'briser' ? 'briser' : 'test';
+      const resolution: 'briser' | 'test' = voieDEmpoignade(enemy, foe, !!input.sansAction && canTakeAction(enemy, input.catalogue), isShooterOrCaster, input.catalogue) === 'briser' ? 'briser' : 'test';
       return forced({ kind: 'empoignade', targetId: foe.id, resolution });
     }
   }
@@ -1083,7 +1083,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
     for (const sp of spells) {
       if (sp.active) continue; // Unicité : un effet/une invocation de CE sort est déjà actif → on ne le relance pas
       const ctx = { landProb: sp.landProb, refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue };
-      if (focalisable(sp) && sp.shape !== 'self' && spellIsOffensive(sp.data)) {
+      if (focalisable(sp) && sp.shape !== 'self' && spellIsOffensive(sp.data, input.catalogue)) {
         // Focalisation (LDB 46 l.128-132) : le sort se lance au NI 0 après `rounds` Rounds. Son utilité (valeur et
         // menace de la cible, comme un coup) se répartit sur ces Rounds et celui de l'incantation, escomptée par la
         // SURVIE (danger entrant vs PB), et l'argmax la compare à l'utilité immédiate des autres candidats, son
@@ -1110,7 +1110,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
         // `Σ valeur aux ALLIÉS couverts`. Pas de cast si net ≤ 0 (anti tir-ami suicidaire / buff qui ne couvre
         // personne d'utile).
         const forme = sp.shape.area;
-        const offensiveZde = spellIsOffensive(sp.data);
+        const offensiveZde = spellIsOffensive(sp.data, input.catalogue);
         const allies = [enemy, ...squad].filter((a) => a.pos);
         let best: { center: Pt; net: number } | null = null;
         for (const cand of offensiveZde ? shootableHeroes : allies) {
@@ -1133,7 +1133,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
           if (!best || net > best.net) best = { center, net };
         }
         if (best && best.net > 0) candidates.push({ action: { kind: 'incantationDeZone', spell: sp.id, center: best.center }, kind: 'incantationDeZone', utility: best.net, targetId: '', coord: best.center });
-      } else if (spellIsOffensive(sp.data)) {
+      } else if (spellIsOffensive(sp.data, input.catalogue)) {
         // OFFENSIF mono-cible : UN candidat par cible visible + à portée. Le sort passe par
         // `attackUtility` (sa valeur + menace de la cible + killSecure − overkill, comme un tir/une mêlée).
         for (const t of restrict(shootableHeroes).filter((h) => (sp.range == null || fpDist(h) <= sp.range) && !priereFeraitPecher(enemy, sp.id, h.id))) {
@@ -1175,7 +1175,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   // prime à utilité comparable.
   const meleeWeapon = enemy.weapons.find((w) => w.type === 'melee') ?? enemy.weapons[0];
   // Sorts OFFENSIFS mono-cible lançables d'un jet — pour savoir si une cible est « frappable sur place ».
-  const offensiveSingles = spells.filter((sp) => !sp.active && sp.shape === 'single' && sp.landProb > 0 && spellIsOffensive(sp.data));
+  const offensiveSingles = spells.filter((sp) => !sp.active && sp.shape === 'single' && sp.landProb > 0 && spellIsOffensive(sp.data, input.catalogue));
   // Une cible est ATTAQUABLE ce tour (mêlée au contact, tir, ou sort offensif en portée) → on ne s'en
   // APPROCHE pas (on la frappe sur place) — c'est ce qui fait kiter un tireur/lanceur (il n'avance que vers
   // l'inatteignable).

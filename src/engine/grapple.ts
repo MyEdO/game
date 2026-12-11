@@ -66,12 +66,11 @@ export function membreDeLaPrise(holder: Combatant, foe: Combatant): string | und
 export const dominePartenaireDEmpoignade = (a: Combatant, b: Combatant): boolean => elanDe(a) > elanDe(b);
 
 /** Ce que l'Empoigné `a` fait de son tour face à `b` quand briser lui est ouvert (`brisDEmpoignadeParAvantageSuperieur`,
- *  `dominePartenaireDEmpoignade`, ni l'Action, `actionDepensee`, ni la gratuite `membre` n'ayant payé le Test ce tour) :
- *  briser s'il garde sa distance (`gardeSaDistance`), sinon le Test opposé de Force ; `null` quand briser ne lui est pas
- *  ouvert. LDB 14 l.161 ; LDB 85 l.405 ; CRB 036 l.225 */
-export function voieDEmpoignade(a: Combatant, b: Combatant, actionDepensee: boolean, membre: string | undefined, gardeSaDistance: boolean, cat: Catalogue = catalogueDuProcessus()): 'briser' | 'tester' | null {
-  const testPaye = membre ? (a.freeAttacksThisTurn?.[membre] ?? 0) > 0 : actionDepensee;
-  if (testPaye || !regleDElanJoue('brisDEmpoignadeParAvantageSuperieur', cat) || !dominePartenaireDEmpoignade(a, b)) return null;
+ *  `dominePartenaireDEmpoignade`, ni la prise résolue ce tour, `freeAttacksThisTurn[b.id]`, ni l'Action dépensée,
+ *  `actionDepensee`) : briser s'il garde sa distance (`gardeSaDistance`), sinon le Test opposé de Force ; `null` quand
+ *  briser ne lui est pas ouvert. LDB 14 l.161 ; LDB 85 l.405 ; CRB 036 l.225 */
+export function voieDEmpoignade(a: Combatant, b: Combatant, actionDepensee: boolean, gardeSaDistance: boolean, cat: Catalogue = catalogueDuProcessus()): 'briser' | 'tester' | null {
+  if (a.freeAttacksThisTurn?.[b.id] || actionDepensee || !regleDElanJoue('brisDEmpoignadeParAvantageSuperieur', cat) || !dominePartenaireDEmpoignade(a, b)) return null;
   return gardeSaDistance ? 'briser' : 'tester';
 }
 

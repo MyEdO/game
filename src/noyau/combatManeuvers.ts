@@ -229,10 +229,11 @@ export function gratuiteDeLaPrise(battle: BattleState, c: Combatant, foe: Combat
   return attaquePayable(battle, c, prix, cat) ? a : undefined;
 }
 
-/** Pourquoi `c` ne peut pas payer le Test opposé de l'Empoignade avec `foe` : l'Action (`refusActionIndisponible`,
- *  `refusPriereImposee`), ou la gratuite `membre` du Tentacule qui le tient (`gratuiteDeLaPrise`). LDB 14 l.161 ; LDB 40 l.74 ;
- *  LDB 85 l.405 */
+/** Pourquoi `c` ne peut pas payer le Test opposé de l'Empoignade avec `foe` : la prise déjà résolue ce tour
+ *  (`freeAttacksThisTurn[foe.id]`), l'Action (`refusActionIndisponible`, `refusPriereImposee`), ou la gratuite `membre` du
+ *  Tentacule qui le tient (`gratuiteDeLaPrise`). LDB 14 l.161 ; LDB 40 l.74 ; LDB 85 l.405 */
 export function refusDuPrixDeLEmpoignade(battle: BattleState, c: Combatant, foe: Combatant, membre: string | undefined, cat: Catalogue = catalogueDuProcessus()): string | null {
+  if (c.freeAttacksThisTurn?.[foe.id]) return t('offre.sansCandidatDuContexte');
   if (!membre) return refusActionIndisponible(battle, c, cat) ?? refusPriereImposee(c);
   return gratuiteDeLaPrise(battle, c, foe, cat)?.kind === membre ? refusHorsDEtatDAgir(c, cat) : t('offre.sansCandidatDuContexte');
 }
@@ -242,7 +243,7 @@ export function refusDuPrixDeLEmpoignade(battle: BattleState, c: Combatant, foe:
  *  sont ouverts. Verdict de l'offre, du survol et du clic. LDB 14 l.161 ; CRB 036 l.225 */
 export function refusDEmpoignade(battle: BattleState, c: Combatant, foe: Combatant, membre: string | undefined, cat: Catalogue = catalogueDuProcessus()): string | null {
   if (!grappleActionEligible(c, foe, cat)) return t('offre.sansCandidatDuContexte');
-  return voieDEmpoignade(c, foe, !!refusActionDepensee(battle), membre, false, cat) ? null : refusDuPrixDeLEmpoignade(battle, c, foe, membre, cat);
+  return voieDEmpoignade(c, foe, !!refusActionDepensee(battle), false, cat) ? null : refusDuPrixDeLEmpoignade(battle, c, foe, membre, cat);
 }
 
 /** Paie la gratuite `a` qui résout l'Empoignade (`gratuiteDeLaPrise`) : son prix en Avantage (`acheterUneAttaque`), son

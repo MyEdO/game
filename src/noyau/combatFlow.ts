@@ -2276,7 +2276,7 @@ export function startGrapple(get: Get, set: SetFn, actor: Combatant, foe: Combat
     const data = resolveSpell(id, cat);
     return data ? [{ data, active: isSpellActive(data, actor, battle, cat) }] : [];
   });
-  const voie = voieDEmpoignade(actor, foe, !!refusActionDepensee(battle!), membre, !membre && gardeSaDistance(actor, sorts, banRangedActive(battle), cat), cat);
+  const voie = voieDEmpoignade(actor, foe, !!refusActionDepensee(battle!), !membre && gardeSaDistance(actor, sorts, banRangedActive(battle), cat), cat);
   const step = voie ? ouvertureDEmpoignade(get, actor, foe, membre, voie) : etapeDEmpoignade(get, actor, foe, membre);
   if (step) ouvrirLEtape(get, set, step, tr('fenetre.empoignade'));
 }
@@ -6927,7 +6927,7 @@ export function overcastTargetCandidates(
   cat: Catalogue = catalogueDuProcessus(),
 ): Combatant[] {
   const range = effectiveSpellRangeTiles(spell.range, caster, source, rangeSteps, sceneMetresPerTile(scene), cat);
-  const offensif = spellIsOffensive(spell);
+  const offensif = spellIsOffensive(spell, cat);
   const camp = offensif ? caster.kind : (pool.find((m) => m.id === targetId)?.kind ?? caster.kind);
   return pool.filter((m) => {
     if (m.id === targetId) return false;
@@ -8954,7 +8954,7 @@ export function advanceTurn(get: Get, set: SetFn) {
   sealApproachMoves(get, set, prevActive);
   if (prevActive?.chargedThisTurn) prevActive.chargedThisTurn = false;
   if (prevActive?.chargeAvecAvantage) prevActive.chargeAvecAvantage = false;
-  if (prevActive?.freeAttacksThisTurn) prevActive.freeAttacksThisTurn = undefined; // Attaques gratuites de manœuvre : 1/tour (compteur remis à zéro)
+  if (prevActive?.freeAttacksThisTurn) prevActive.freeAttacksThisTurn = undefined; // `Combatant.freeAttacksThisTurn`
   remettreLesAttaquesAchetees(battle.combatants, get().catalogue);
   if (prevActive) ecoulerLeTour(get, set, battle, prevActive.id);
   if (prevActive?.pendingFreeAttacks) prevActive.pendingFreeAttacks = undefined; // la file des gratuites de créature se pose une fois par tour
@@ -10818,8 +10818,8 @@ export const TABLES = {
       bus.emit(EVT.SCENE_DIRTY);
       return { applique: [ligneDeTexte(tr('cs.grappleBreak', { name: nomDe(actor), foe: nomDe(foe) })), ...sortie] };
     },
-    // Le prix du Test (la gratuite `membre`, sinon `payerLesActions`), l'Avantage du vainqueur et les pertes du vaincu,
-    // puis l'issue : la réussite insère le choix du vainqueur, l'égalité ne change rien. LDB 14 l.161, l.167, l.208,
+    // Le prix du Test (la gratuite `membre`, sinon `payerLesActions`), la prise résolue ce tour (`freeAttacksThisTurn[foe.id]`),
+    // l'Avantage du vainqueur et les pertes du vaincu, puis l'issue : la réussite insère le choix du vainqueur, l'égalité ne change rien. LDB 14 l.161, l.167, l.208,
     // l.219 ; LDB 12 l.160 ; LDB 85 l.405 ; AA 11 l.42-44 ; CRB 037 l.11
     empoignade: (get, set, step) => {
       if (!estJete(step.result)) return {};
@@ -10832,6 +10832,7 @@ export const TABLES = {
       if (gratuite) payerLaGratuiteDeLaPrise(get, actor, gratuite);
       const applique: Applique = membre ? [] : payerLesActions(get, set, step, actor.id, [], step.meta?.source);
       if (membre) set({ battle: { ...get().battle!, action: null } });
+      actor.freeAttacksThisTurn = { ...actor.freeAttacksThisTurn, [foe.id]: 1 };
       const { statuQuo, success } = step.result;
       const [gagnant, perdant] = success ? [actor, foe] : [foe, actor];
       const gain = statuQuo ? null : campGain(get, gagnant, 1, 'empoignadeGagnee');

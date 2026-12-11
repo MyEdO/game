@@ -10,7 +10,7 @@ import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { texteDe } from '../engine/journal.testkit';
 import { faitsDe } from '../engine/faits';
-import { heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
+import { combatReduit, heroDuDuel, heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
 import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
@@ -41,6 +41,16 @@ function lutte(tenant: 'H' | 'E', membre?: string): { H: Combatant; E: Combatant
   poserLElan(H, 0); poserLElan(E, 0);
   banc.setState({ battle: { ...g().battle! } });
   return { H, E };
+}
+
+/** H tient la prise `E` par son Tentacule, à l'Avantage supérieur, plus fort qu'elle. */
+function priseDuTentacule(H: Combatant, E: Combatant, count = 1): void {
+  empoigner(vif(H), vif(E), 'tentacules');
+  vif(H).traits = [{ id: 'tentacules', count, value: 4 }];
+  poserLElan(vif(H), 3); poserLElan(vif(E), 0);
+  vif(H).wounds.current = 30; vif(E).wounds.current = 30;
+  vif(H).characteristics.force = 90; vif(E).characteristics.force = 5;
+  banc.setState({ battle: { ...g().battle! } });
 }
 
 /** Clique `cible` avec l'offre `offre` armée, comme le joueur. */
@@ -127,6 +137,46 @@ describe('le geste du joueur', () => {
     const { H } = lutte('H');
     vif(H).traits = [{ id: 'tentacules', count: 1, value: 4 }];
     expect(offres(H)).not.toContain(OFFRE_D_EMPOIGNADE_PAR_TENTACULE);
+  });
+});
+
+describe('une prise se résout une fois par tour, par l’une ou l’autre porte (LDB 14 l.161 ; LDB 85 l.405)', () => {
+  it('résolue par la gratuite du Tentacule, l’Action ne la rouvre ni au Test ni au bris', () => {
+    const { H, E } = heroFaceAUnEnnemi(banc, testScene());
+    priseDuTentacule(H, E);
+    imposerLesD100(99, 10); // la Force de E figée à l'ouverture du Test, puis celle de H
+    jouerLEmpoignade(OFFRE_D_EMPOIGNADE_PAR_TENTACULE, E);
+    draineCascade(g, 5);
+    expect([g().battle!.acted, areGrappling(vif(H), vif(E))], 'l’Action reste, toujours Empoignés').toEqual([false, true]);
+    expect(offres(H)).not.toContain('grapple');
+    g().ouvrirLEmpoignade(E.id);
+    expect(g().pendingCascade).toBeNull();
+  });
+
+  it('résolue par l’Action, la gratuite du Tentacule ne la rouvre ni au Test ni au bris', () => {
+    const { H, E } = heroFaceAUnEnnemi(banc, testScene());
+    priseDuTentacule(H, E);
+    imposerLesD100(99, 10); // la Force de E figée à l'ouverture du Test, puis celle de H
+    jouerLEmpoignade('grapple', E);
+    avanceEtapeCascade(g, undefined, () => 'tester');
+    draineCascade(g, 5);
+    expect([g().battle!.acted, areGrappling(vif(H), vif(E))], 'Action prise, toujours Empoignés').toEqual([true, true]);
+    expect(offres(H)).not.toContain(OFFRE_D_EMPOIGNADE_PAR_TENTACULE);
+    g().ouvrirLEmpoignade(E.id, 'tentacules');
+    expect(g().pendingCascade).toBeNull();
+  });
+
+  it('deux Tentacules sur deux prises : la résolution de l’une laisse à l’autre son Test et son bris', () => {
+    const { H: [H], E: [E1, E2] } = combatReduit(banc, testScene(), [heroDuDuel()], 2);
+    priseDuTentacule(H, E1, 2);
+    priseDuTentacule(H, E2, 2);
+    imposerLesD100(99, 10); // la Force de E1 figée à l'ouverture du Test, puis celle de H
+    jouerLEmpoignade(OFFRE_D_EMPOIGNADE_PAR_TENTACULE, E1);
+    draineCascade(g, 5);
+    expect(vif(H).freeAttacksThisTurn?.tentacules, 'une gratuite prise sur deux').toBe(1);
+    expect(offres(H)).toContain(OFFRE_D_EMPOIGNADE_PAR_TENTACULE);
+    g().cliquerLaCase({ ...vif(E2).pos! }, E2.id, { confirm: true }); // l'offre reste armée
+    expect(etape('ouvertureDEmpoignade')?.options?.map((o) => o.key + (o.refus ? ' refusé' : ''))).toEqual(['tester', 'briser']);
   });
 });
 
