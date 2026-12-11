@@ -23,6 +23,12 @@ export default {
       autre: { role: 'vise', qui: 'orc', comme: 'Cible du sort' },
       gestes: apresLeDe(RESERVES.ilyanwe, { survol: 'relancer' }), reserves: reserves(RESERVES.ilyanwe),
     }),
+    incantation('incantation-apres-contre-sort', [DIT.orc, 'Ilyanwe la Voilée incante Fléchette.', 'Contre-sort de Chamane gobelin : raté.'], {
+      titre: 'Incantation', heros: LANGUE,
+      centre: { role: 'issue', sorte: 'simple', sur: 'Fléchette · Niveau d’incantation 0', cible: 'orc', verdict: 'reussite', dr: 5, consequences: [{ genre: 'sort', cible: 'orc', ton: 'gain' }], phrase: 'Ilyanwe la Voilée lance Fléchette sur Orc.' },
+      autre: { role: 'vise', qui: 'orc', comme: 'Cible du sort' },
+      gestes: apresLeDe(RESERVES.ilyanwe, { fige: true, survol: 'relancer' }), reserves: reserves(RESERVES.ilyanwe),
+    }),
     incantation('surincantation', [DIT.gobelin, DIT.orc, 'Ilyanwe la Voilée incante Fléchette.'], {
       titre: 'Incantation', heros: LANGUE,
       centre: {

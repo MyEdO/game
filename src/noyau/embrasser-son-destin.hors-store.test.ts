@@ -5,7 +5,6 @@ import type { Combatant } from '../engine/types';
 import { fenetreADessiner } from '../hote/gestes';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { campGain } from './combat/advantagePool';
-import { withPreRollFixedDie } from './combatFlow';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
 import { composerLeJeu } from '../hote/catalogue';
@@ -52,8 +51,9 @@ function ouvrirLeCombat() {
 const gesteOffert = (banc: Banc, cle: string) => fenetreADessiner(banc.getState())?.gestes.find((geste) => geste.cle === cle);
 
 function jeterLIncantation(banc: Banc): void {
-  const { getState: jeu, setState } = banc;
-  withPreRollFixedDie(jeu, setState, () => jeu().jetLancer('incantation'), () => jeu().jetImposerLeResultat('incantation', 13));
+  const { getState: jeu } = banc;
+  jeu().jetLancer('incantation');
+  jeu().jetImposerLeResultat('incantation', 13);
   expect(jeu().pendingCast?.result?.cast).toBe(true);
 }
 

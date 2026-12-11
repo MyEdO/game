@@ -37,6 +37,26 @@ export const PENDING_BY_JET = {
 export type PorteurDEtape = Exclude<(typeof PENDING_BY_JET)[HostJet], null>;
 export const PORTEURS_D_ETAPE: readonly PorteurDEtape[] = Object.values(PENDING_BY_JET).filter((k): k is PorteurDEtape => k != null);
 
+/** Le slot que l'étape `step` HÔTE : celui de son jet (`PENDING_BY_JET`), tant qu'elle n'est pas validée ; `null`
+ *  sinon. Identifie l'étape-hôte pour la sortie d'hôte (`cascade.sortirDeLHote`) et pour `hoteHorsDuCurseur`. */
+export function slotHote(step: CascadeStep | undefined): PorteurDEtape | null {
+  return step?.jet && !step.committed ? PENDING_BY_JET[step.jet] : null;
+}
+
+/**
+ * HÔTE HORS DU CURSEUR (#6586, #1765) — la séquence joue au curseur (`modalArbiter`) : l'étape-hôte du slot `slot`,
+ * celle que la sortie d'hôte rend (au curseur, sinon la première de sa séquence), est ailleurs qu'au curseur de la
+ * séquence active : plus loin dans celle-ci, ou dans une séquence suspendue (`suspendedCascades`), dont aucune étape
+ * n'est au curseur actif. Le flux de ce slot n'a alors pas la main : tous ses verbes et ses réglages se ferment
+ * (`etapesDues`). Sans séquence active, ou pour un slot sans étape-hôte dans ces séquences (étape collectée par sa
+ * fenêtre d'insertion, hors séquence), rien ne se ferme.
+ */
+export function hoteHorsDuCurseur(s: Pick<Jeu, 'pendingCascade' | 'suspendedCascades'>, slot: string): boolean {
+  const seq = s.pendingCascade;
+  return !!seq && slotHote(seq.participants[seq.cursor]) !== slot
+    && [seq, ...s.suspendedCascades].some((q) => q.participants.some((st) => slotHote(st) === slot));
+}
+
 /**
  * HÔTE ORPHELIN (#1852) — « cette étape-jet n'a PAS de quoi rendre un corps ». DÉFINITION UNIQUE,
  * partagée par la porte du curseur (`cascade.poserLeCurseur`) et par les hooks de props des jets

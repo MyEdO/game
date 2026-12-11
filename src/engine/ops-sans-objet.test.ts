@@ -11,21 +11,51 @@ import { describe, it, expect } from 'vitest';
 import { applyOps, entreeSansObjet, opSansObjet, type GameOp, type OpsCtx, type RaisonSansObjet } from './ops';
 import type { FaitDeDureeDeMaladie } from './faits';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { recomputeLoadout } from './items';
 import type { ItemInstance } from './types';
 import { fixtureText } from '../i18n/fixtureText';
 import { createHero } from './character';
-import { addCondition } from './conditions';
+import { poserEtatAAuteur } from './conditions';
+import { LIVRE_DE_CREATION } from './creationDeTest.testkit';
 import { makeRNG } from './dice';
 import { MINUTES_PER_DAY } from './clock';
 import { ciblePsy } from './psych/ciblage';
 import { opPsy } from './psych/opsPsy';
+import { LIVRE_DE_LA_PSYCHOLOGIE } from './psychologieDeTest.testkit';
 import type { Combatant, EffectSource } from './types';
 import { texteDe } from './journal.testkit';
 
 const SOURCE: EffectSource = { kind: 'activite', id: 'convalescence' };
-const ctx = (): OpsCtx => ({ auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), source: SOURCE });
+const source = { book: 'livre-de-base', page: 167 };
+const armeDeTest = idDeFixtureSousCatalogue('trapping', 'lame-de-la-matrice', undefined, catalogueDeTest({}));
+const verrouATerre = {
+  kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '>=', value: 1,
+} satisfies NonNullable<LivreDeTest['etats.json']>[number]['lockedUntil'];
+const catalogueDeLaMatrice = catalogueDeTest({
+  ...LIVRE_DE_CREATION,
+  ...LIVRE_DE_LA_PSYCHOLOGIE,
+  'reglesOptionnelles.json': [...LIVRE_DE_CREATION['reglesOptionnelles.json'], ...LIVRE_DE_LA_PSYCHOLOGIE['reglesOptionnelles.json']],
+  'careerLevels.json': [{
+    id: 'soldat-1', type: 'careerLevels', label: 'Niveau de la matrice', career: { id: 'soldat' }, level: 1,
+    characteristics: [], skills: [], talents: [], status: { tier: 'bronze', standing: 1 }, trappings: [{ id: armeDeTest }], source,
+  }],
+  'trappings.json': [{
+    id: armeDeTest, type: 'trappings', label: 'Lame de la matrice', categorie: 'melee', subType: null,
+    damage: { flat: 1, plusBF: true }, availability: null, price: null, qualities: [], source,
+  }],
+  'etats.json': [
+    ...LIVRE_DE_LA_PSYCHOLOGIE['etats.json'],
+    { id: 'extenue', type: 'etats', label: 'Exténué de la matrice', marqueCouleur: '#808080', source },
+    { id: 'a-terre', type: 'etats', label: 'À Terre de la matrice', marqueCouleur: '#808080', source, nonCumulable: true, lockedUntil: verrouATerre },
+    { id: 'munition-logee', type: 'etats', label: 'Munition de la matrice', marqueCouleur: '#808080', source },
+  ],
+  'traits.json': [
+    ...LIVRE_DE_LA_PSYCHOLOGIE['traits.json'],
+    { id: 'amphibie', type: 'traits', label: 'Amphibie de la matrice', source },
+  ],
+});
+const ctx = (): OpsCtx => ({ auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), source: SOURCE, catalogue: catalogueDeLaMatrice });
 
 /** Une forme de test : son `transform` et son `endTransform`. */
 const PRENDRE_LA_FORME: GameOp = { op: 'transform', tag: 'forme-de-test', ops: [{ op: 'charMod', characteristic: 'force', mod: 10 }] };
@@ -38,7 +68,7 @@ const maladie = (minutesLeft: number) => ({ id: 'infection-mineure', symptoms: [
 /** Les fiches de la matrice, chacune posée par la couture de son fait (États par `addCondition`, Trait
  *  accordé par l'op `grantTrait`), le reste par les champs de fiche que la partie porte. */
 const FICHES: Record<string, () => Combatant> = {
-  vierge: () => createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'V', seed: 1 }),
+  vierge: () => createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'V', seed: 1 }, catalogueDeLaMatrice),
   pecheur: () => ({ ...FICHES.vierge(), sinPoints: 2 }),
   peureux: () => ({ ...FICHES.vierge(), psychTraits: [{ type: 'peur' }] }),
   deuxHaines: () => ({ ...FICHES.vierge(), psychTraits: [{ type: 'haine', cible: ciblePsy.groupe('nain') }, { type: 'haine', cible: ciblePsy.groupe('elfe') }] }),
@@ -48,9 +78,9 @@ const FICHES: Record<string, () => Combatant> = {
   haineFinie: () => ({ ...FICHES.vierge(), psychState: [{ type: 'haine', cible: ciblePsy.groupe('elfe'), active: false }] }),
   enFrenesie: () => { const c = FICHES.vierge(); applyOps(c, [opPsy.pose('frenesie')], ctx()); return c; },
   enForme: () => { const c = FICHES.vierge(); applyOps(c, [PRENDRE_LA_FORME], ctx()); return c; },
-  extenue: () => { const c = FICHES.vierge(); addCondition(c, 'extenue', 2); return c; },
-  aTerreVerrouille: () => { const c = FICHES.vierge(); c.wounds = { ...c.wounds, current: 0 }; addCondition(c, 'a-terre', 1); return c; },
-  aTerre: () => { const c = FICHES.vierge(); addCondition(c, 'a-terre', 1); return c; },
+  extenue: () => { const c = FICHES.vierge(); poserEtatAAuteur(c, 'extenue', 2, null, {}, undefined, catalogueDeLaMatrice); return c; },
+  aTerreVerrouille: () => { const c = FICHES.vierge(); c.wounds = { ...c.wounds, current: 0 }; poserEtatAAuteur(c, 'a-terre', 1, null, {}, undefined, catalogueDeLaMatrice); return c; },
+  aTerre: () => { const c = FICHES.vierge(); poserEtatAAuteur(c, 'a-terre', 1, null, {}, undefined, catalogueDeLaMatrice); return c; },
   traitAccorde: () => { const c = FICHES.vierge(); applyOps(c, [{ op: 'grantTrait', trait: { id: 'amphibie' } } as GameOp], ctx()); return c; },
   malade: () => ({ ...FICHES.vierge(), diseases: [maladie(5 * MINUTES_PER_DAY)] }),
   maladeAuDernierJour: () => ({ ...FICHES.vierge(), diseases: [maladie(MINUTES_PER_DAY)] }),
@@ -166,11 +196,11 @@ describe('opSansObjet ≡ applyOps ne change rien', () => {
     const c = { ...FICHES.vierge(), diseases: [{ ...maladie(5 * MINUTES_PER_DAY), id: 'blessure-purulente' }] };
     const o: GameOp = { op: 'reduceDiseaseDays', days: 0, daysPerSL: { every: 1, amount: 1 }, disease: { id: 'blessure-purulente' } };
     const avant = JSON.stringify(c);
-    expect(opSansObjet(c, o, { sl }) != null).toBe(sansObjet);
-    applyOps(c, [o], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), sl });
+    expect(opSansObjet(c, o, { catalogue: catalogueDeLaMatrice, sl }) != null).toBe(sansObjet);
+    applyOps(c, [o], { catalogue: catalogueDeLaMatrice, auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), sl });
     expect(JSON.stringify(c) !== avant).toBe(!sansObjet);
-    expect(opSansObjet(FICHES.vierge(), o, { avantLeJet: true }), 'sans la maladie, rien à juger : sans objet').not.toBeNull();
-    expect(opSansObjet({ ...FICHES.vierge(), diseases: [{ ...maladie(5 * MINUTES_PER_DAY), id: 'blessure-purulente' }] }, o, { avantLeJet: true }), 'avant le Test, le DR peut raccourcir').toBeNull();
+    expect(opSansObjet(FICHES.vierge(), o, { catalogue: catalogueDeLaMatrice, avantLeJet: true }), 'sans la maladie, rien à juger : sans objet').not.toBeNull();
+    expect(opSansObjet({ ...FICHES.vierge(), diseases: [{ ...maladie(5 * MINUTES_PER_DAY), id: 'blessure-purulente' }] }, o, { catalogue: catalogueDeLaMatrice, avantLeJet: true }), 'avant le Test, le DR peut raccourcir').toBeNull();
   });
 
   it('`endPsych` d’une affliction CIBLÉE la désactive et garde son marqueur de rencontre (LDB 21 l.9)', () => {

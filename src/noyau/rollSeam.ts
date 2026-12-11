@@ -55,6 +55,7 @@ import {
   startCascade,
   runCascadeImmediate,
   rollBatchParticipant,
+  stepOpposedFreeze,
   pushStep,
   tableStepPosee,
   clampStepAmount,
@@ -380,11 +381,12 @@ export function surfaceOf(get: Get<Jeu>, porteurId: string | undefined): boolean
  * résultat suspendrait sa bande (`stepReady` n'attend jamais un témoin, mais l'agrégat le compte).
  *
  * Une rangée qui porte DÉJÀ un résultat (bande restaurée d'une sauvegarde) le garde : pas de second
- * dé, pas de seconde voie de témoin.
+ * dé, pas de seconde voie de témoin. `meta` : celle de la bande qui l'accueille (`BandSpec.meta`), dont le témoin
+ * d'une bande opposée se roule contre le jet figé (`stepOpposedFreeze`).
  */
-export function surfaceRow(get: Get, porteurId: string | undefined, row: BatchParticipant): BatchParticipant {
+export function surfaceRow(get: Get, porteurId: string | undefined, row: BatchParticipant, meta?: CascadeStepMeta): BatchParticipant {
   if (surfaceOf(get, porteurId)) return { ...row, interactive: true, result: row.result ?? null };
-  return { ...row, interactive: false, result: row.result ?? rollBatchParticipant(row, battleRng()) };
+  return { ...row, interactive: false, result: row.result ?? rollBatchParticipant(row, battleRng(), stepOpposedFreeze({ meta })) };
 }
 
 
@@ -1071,19 +1073,19 @@ export type BandOpenSpec = BandRowsSpec & { title: string; purpose: PendingCasca
  * Rangée ORPHELINE (un `id` qu'aucun combattant ne porte) : refusée. Surfacée, elle nommerait un
  * propriétaire fantôme ; en témoin, elle roulerait un dé pour personne.
  */
-function rowSurfacee(get: Get, r: Omit<BatchParticipant, 'interactive'>, cle: string): BatchParticipant | undefined {
+function rowSurfacee(get: Get, r: Omit<BatchParticipant, 'interactive'>, cle: string, meta: CascadeStepMeta | undefined): BatchParticipant | undefined {
   const actor = porteurParId(get(), r.id);
   if (!actor) {
     refusePorte(`bande « ${cle} » : rangée « ${r.id} » sans combattant — ni jet, ni propriétaire à lui donner. Rangée écartée.`);
     return undefined;
   }
   if (r.result) return { ...r, interactive: false };
-  return surfaceRow(get, actor.id, { ...r, interactive: true });
+  return surfaceRow(get, actor.id, { ...r, interactive: true }, meta);
 }
 
 /**
  * CONSTRUCTEUR DE BANDE COMPLET (#1262) — la porte monte chaque rangée, la SURFACE (rangée à jouer
- * chez le siège qui tient son porteur, TÉMOIN né roulé sinon) puis pose la POSSESSION de l'étape
+ * chez le siège qui tient son porteur, TÉMOIN né roulé sinon, contre le jet figé de `spec.meta`) puis pose la POSSESSION de l'étape
  * (`bandStep`). Partagé par l'ouverture (`openBand`) et l'append (`pushBand`) : la surface et la
  * possession d'une bande ne dépendent pas de la fenêtre qui l'accueille.
  *
@@ -1092,8 +1094,8 @@ function rowSurfacee(get: Get, r: Omit<BatchParticipant, 'interactive'>, cle: st
 export function buildBand(get: Get, spec: BandRowsSpec): BuiltCascadeStep | undefined {
   const { catalogue: cat } = get();
   const rows = spec.porteurs
-    ? spec.porteurs.flatMap((p) => { const row = bandRow(p, spec.difficulty, cat); return row ? [surfaceRow(get, row.id, row)] : []; })
-    : (spec.rows ?? []).flatMap((r) => rowSurfacee(get, r, spec.id) ?? []);
+    ? spec.porteurs.flatMap((p) => { const row = bandRow(p, spec.difficulty, cat); return row ? [surfaceRow(get, row.id, row, spec.meta)] : []; })
+    : (spec.rows ?? []).flatMap((r) => rowSurfacee(get, r, spec.id, spec.meta) ?? []);
   return bandStep(spec, rows);
 }
 
@@ -1154,6 +1156,8 @@ export interface ChoiceSpec {
   /** CHARGE de l'applier de garde (`gardeDeDeuxJets`) : l'étape doublée et ses deux jets. */
   deuxJets?: PendingDeuxJets;
   meta?: CascadeStepMeta;
+  /** L'étape s'annule sans choix (`annulerLEtapeCourante`), ses étapes de `remplacement` posées derrière elle. */
+  annulable?: CascadeStep['annulable'];
 }
 
 /**
@@ -1194,6 +1198,7 @@ export function choiceStep(spec: ChoiceSpec): BuiltCascadeStep | undefined {
     ...(spec.piegeLame ? { piegeLame: spec.piegeLame } : {}),
     ...(spec.deuxJets ? { deuxJets: spec.deuxJets } : {}),
     ...(spec.meta ? { meta: spec.meta } : {}),
+    ...(spec.annulable ? { annulable: spec.annulable } : {}),
   // eslint-disable-next-line murs/marques -- #1262 : porte `choiceStep` du seam — forger `BuiltCascadeStep` depuis sa spec est son corps de métier.
   } as BuiltCascadeStep;
 }

@@ -11,10 +11,15 @@ import { desDuTest } from './dice.testkit';
 import { faitsDe } from './faits';
 import { evalCondition } from './flowCore';
 import { conditionSchema } from '../data/schemas/grammaire/mecanique';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Combatant } from './types';
 
-const cat = catalogueDuProcessus();
+const cat = catalogueDeTest({
+  'reglesOptionnelles.json': REGLES_DES_FLUX,
+  'etats.json': ['aveugle', 'sonne'].map((id) => ({
+    id, type: 'etats', label: id, source: { book: 'livre-de-base', page: 1 }, marqueCouleur: '#ffffff',
+  })),
+});
 const jouer = (c: Combatant, op: GameOp, sl: number) => faitsDe(applyOps(c, [op], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Fixture', sl }));
 const pions = (c: Combatant, id: string) => c.conditions.find((x) => x.id === id)?.value ?? 0;
 
@@ -68,6 +73,6 @@ describe('Condition `compare` contre une valeur liée', () => {
     expect(conditionSchema.safeParse(compare).success).toBe(true);
   });
   it('évaluée non liée, elle lève', () => {
-    expect(() => evalCondition(compare, { target: { chars: profilDeTest(), conditions: {} } } as never)).toThrow(/valeur liée « n »/);
+    expect(() => evalCondition(compare, { target: { chars: profilDeTest(), conditions: {} } } as never, cat)).toThrow(/valeur liée « n »/);
   });
 });

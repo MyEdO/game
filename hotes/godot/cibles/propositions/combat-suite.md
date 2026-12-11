@@ -66,8 +66,9 @@ exemple.
 - La déclaration se choisit en trois cartes, comme le Désengagement et le Destin : « Contrer seul » porte les deux
   seuils et la condition de portée (LDB 46 l.156 : la cible à une distance en mètres égale à la Force Mentale),
   « S’unir » est fermée quand aucun autre lanceur n'est là, « Passer » rappelle qu'un seul Sort se dissipe par Round
-  (LDB 46 l.156). « Déclarer » fige le choix (`src/noyau/reglagesDuJet.ts:219`), le Test opposé suit (seconde image) ;
-  « Annuler » est un verbe du flux (`src/noyau/flowVerbs.ts:90`).
+  (LDB 46 l.156). Chaque candidat tenu déclare à son tour, en étape de la séquence (`pousserLeContreSort`,
+  `src/noyau/combatFlow.ts`) ; « Déclarer » valide son choix, « Annuler » vaut « Passer ». Toutes les déclarations faites,
+  la bande des jeteurs suit (seconde image), puis l'hôte d'incantation reprend au jet figé.
 - Le Test tombé : `apresLeDe` du socle, « Relancer » et « Résilience » fermées sur la réussite (LDB 17 l.23, l.68),
   « Chance : +1 DR » ouverte (LDB 17 l.24), les trois réserves à gauche des gestes.
 - À valider : sous-titres des cartes (libellés absents du jeu) ; phrase d'issue en bas de casse, quand le jeu écrit

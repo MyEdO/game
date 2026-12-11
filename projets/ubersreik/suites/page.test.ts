@@ -1,0 +1,76 @@
+// @vitest-environment jsdom
+/** La page du projet ubersreik, sa partie jouée dans un fil de fond (MyEdO/game#6757) : la page lance le fil depuis son
+ *  module et lui demande d'ouvrir la partie, puis le tour suivant ; l'appel « Tour suivant » reste fermé tant que le
+ *  tour se joue, et un clic de plus n'en demande pas un second ; chaque rendu passe d'un fil à l'autre cloné
+ *  (`structuredClone`, comme `postMessage`), et la rencontre jouée se revoit depuis son combat cloné. Le fil de test sert
+ *  les demandes par `servirLaPartie`, quand le test le dit. */
+import { afterAll, describe, expect, it, vi } from 'vitest';
+import { poserLEcranDeJsdom } from '../../../hotes/kit/ecranDeJsdom.testkit';
+import { servirLaPartie } from '../../../hotes/pions/pageDeCampagne';
+import { demarrer } from '../page';
+import { partie } from '../partie';
+
+type Demande = Parameters<ReturnType<typeof servirLaPartie>>[0];
+
+/** Le fil de fond de la page, joué dans le fil du test : il garde chaque demande reçue, clonée, et en sert la plus
+ *  ancienne à `servirUne`. */
+class FilDeTest {
+  static lance: FilDeTest | null = null;
+  readonly demandes: Demande[] = [];
+  private ecouteur: ((message: { data: unknown }) => void) | null = null;
+  private readonly servir = servirLaPartie(partie);
+  constructor(readonly adresse: string, readonly options: WorkerOptions) {
+    FilDeTest.lance = this;
+  }
+  addEventListener(_type: 'message', ecouteur: (message: { data: unknown }) => void): void {
+    this.ecouteur = ecouteur;
+  }
+  postMessage(demande: Demande): void {
+    this.demandes.push(structuredClone(demande));
+  }
+  /** Sert la plus ancienne demande : son rendu, cloné, part à la page. */
+  servirUne(): void {
+    this.ecouteur!({ data: structuredClone(this.servir(this.demandes.shift()!)) });
+  }
+}
+vi.stubGlobal('Worker', FilDeTest);
+afterAll(() => vi.unstubAllGlobals());
+
+const page = document.createElement('main');
+const $ = (sel: string) => page.querySelector<HTMLElement>(sel);
+const tour = () => $('.cartouche .etiquette')!.textContent!;
+const appel = () => page.querySelector<HTMLButtonElement>('[data-tour]')!;
+
+describe('la page du projet ubersreik, sa partie jouée dans un fil de fond (MyEdO/game#6757)', () => {
+  poserLEcranDeJsdom();
+  it('la page lance le fil depuis son module et lui demande d’ouvrir la partie, qu’elle montre au rendu', () => {
+    document.body.replaceChildren(page);
+    demarrer(page);
+    const fil = FilDeTest.lance!;
+    expect([new URL(fil.adresse).pathname.endsWith('/projets/ubersreik/page.ts'), fil.options.type], 'le fil, module de la page').toEqual([true, 'module']);
+    expect(fil.demandes, 'ouvrir la partie sous le titre de la page').toEqual([{ ouvrir: 'Ubersreik' }]);
+    expect($('.cartouche'), 'rien à montrer avant le rendu').toBeNull();
+    fil.servirUne();
+    expect([tour(), appel().disabled]).toEqual(['Tour 1', false]);
+  }, 60_000);
+
+  it('l’appel reste fermé tant que le tour se joue, un clic de plus n’en demande pas un second ; au rendu, le tour suivant', () => {
+    const fil = FilDeTest.lance!;
+    appel().click();
+    expect([fil.demandes, appel().disabled, tour()], 'le tour demandé, l’appel fermé').toEqual([['tour'], true, 'Tour 1']);
+    appel().click();
+    expect(fil.demandes, 'un seul tour demandé').toEqual(['tour']);
+    fil.servirUne();
+    expect([tour(), appel().disabled, $('.avertissement-de-la-carte')]).toEqual(['Tour 2', false, null]);
+  }, 60_000);
+
+  it('la rencontre jouée se revoit depuis son combat cloné, les deux camps au plateau de son premier pas', () => {
+    const revoir = page.querySelectorAll<SVGElement>('svg.carte-du-monde [data-revoir]');
+    expect(revoir.length, 'une rencontre au premier tour, à la graine 1').toBeGreaterThan(0);
+    revoir[0].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    const combat = $('.combat')!;
+    expect(combat.hidden, 'le rejeu ouvert').toBe(false);
+    const camps = (camp: string) => combat.querySelectorAll(`.plateau .pion.camp-${camp}`).length;
+    expect([camps('heros') > 0, camps('ennemi') > 0], 'les deux camps au premier pas').toEqual([true, true]);
+  }, 60_000);
+});

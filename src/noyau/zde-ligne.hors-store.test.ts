@@ -11,7 +11,6 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { composerLeJeu } from '../hote/catalogue';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { withPreRollFixedDie } from './combatFlow';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
 import { spawnEnemy } from './monde/spawn';
@@ -51,9 +50,8 @@ function ouvrir(sort: EntreeVivante<SpellData>) {
   const banc = ouvrirLeBanc({ desFixes: true, catalogue: composerLeJeu({ regles: { 'magie-vdm-incantation': false } }) });
   banc.setState({ mode: 'battle', scene: emptyScene('banc-ligne', 20, 20), battle, party: [lanceur] });
   banc.getState().incanterLeSort(lanceur.id, sort.id);
-  withPreRollFixedDie(banc.getState, banc.setState,
-    () => banc.getState().jetLancer('incantation'),
-    () => banc.getState().jetImposerLeResultat('incantation', 7));
+  banc.getState().jetLancer('incantation');
+  banc.getState().jetImposerLeResultat('incantation', 7);
   banc.getState().jetRegler('incantation', 'carte', 'zone');
   return banc;
 }

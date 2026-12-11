@@ -193,11 +193,6 @@ const FIXTURES: Partial<Record<FlowKey, Fix>> = {
   // ── Opposé « joueur vs figé » avec re-résolution dédiée (récupération) ──
   recuperation: { jetPropre: (etat) => etat.pendingStateRecovery?.roll, make: (win) => ({ battle: arena(), pendingStateRecovery: { teste: TESTE_DE_TEST, actorId: 'A', skillValue: 40, difficulty: 'intermediaire', opposed: false, roll: win ? WIN : LOSE, netSL: win ? 3 : 0, success: verdictFixe(win) } }) },
   // ── MULTI (participant/round/étape « A ») ──
-  contreSort: { pid: 'A', plancherOppose: 2, make: (win) => ({
-    battle: arena(),
-    pendingCast: { casterId: 'B', targetId: 'A', spellId: sort.id, missile: false, result: { cast: true, roll: 20, target: 45, base: 45, sl: drFixe(1), isCritical: false, isFumble: false } },
-    pendingCounterspell: { participants: [{ id: 'A', interactive: true, declared: 'solo', result: { counter: win ? WIN : LOSE, dispelled: win, margin: win ? 1 : -1 } }] },
-  }) },
   opposition: { pid: 'A', plancherOppose: 2, make: (win) => ({
     battle: arena(),
     pendingCast: { casterId: 'B', targetId: 'A', spellId: sort.id, missile: false, result: { cast: true, roll: 20, target: 45, base: 45, sl: drFixe(1), isCritical: false, isFumble: false } },
@@ -249,8 +244,8 @@ beforeEach(() => {
 });
 
 describe('Issue canonique (outcome) — la Chance est gatée par l’issue RÉELLE (failed dérivé == won)', () => {
-  // Les 11 flux « à risque » (issues multi-valeurs : combiné/opposé/DR/jet-propre-vs-issue) DOIVENT être couverts.
-  const REQUIRED: readonly FlowKey[] = ['activite', 'attaque', 'defense', 'incantation', 'contreSort', 'opposition', 'recuperation', 'desengagement', 'fuite', 'focalisation', 'cascadeEnBande'];
+  // Les 10 flux « à risque » (issues multi-valeurs : combiné/opposé/DR/jet-propre-vs-issue) DOIVENT être couverts.
+  const REQUIRED: readonly FlowKey[] = ['activite', 'attaque', 'defense', 'incantation', 'opposition', 'recuperation', 'desengagement', 'fuite', 'focalisation', 'cascadeEnBande'];
   it('couvre tous les flux à risque (multi-valeurs)', () => {
     const missing = REQUIRED.filter((p) => !(p in FIXTURES));
     expect(missing, 'flux à risque sans fixture').toEqual([]);

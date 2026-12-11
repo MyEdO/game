@@ -7,7 +7,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { t } from '../i18n';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { resolveRoundBoundary, withPreRollFixedDie, zoneSousLeCurseur } from './combatFlow';
+import { resolveRoundBoundary, zoneSousLeCurseur } from './combatFlow';
 import type { BattleState } from './etat';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { emptyScene } from './monde/scene';
@@ -80,9 +80,8 @@ function ouvrir(sort: Pick<EntreeVivante<SpellData>, 'id'>, { dissipation = fals
 
 function incanterAvec(banc: Banc, de: number): void {
   const jeu = banc.getState;
-  withPreRollFixedDie(jeu, banc.setState,
-    () => jeu().jetLancer('incantation'),
-    () => jeu().jetImposerLeResultat('incantation', de));
+  jeu().jetLancer('incantation');
+  jeu().jetImposerLeResultat('incantation', de);
 }
 
 function poserLePoint(jeu: Banc['getState'], pt: Pt): void {
@@ -204,12 +203,14 @@ describe('ancrage des zones persistantes (LDB 47 l.28 ; LDB 48 l.252, l.389, l.7
     const { banc, jeu, ennemi, zones } = ouvrir(point, { dissipation: true });
     incanterAvec(banc, 67);
     expect(jeu().pendingCast?.result).toMatchObject({ cast: true });
-    expect(jeu().pendingCounterspell?.participants.map((p) => p.id)).toContain(ennemi.id);
-    jeu().jetRegler('contreSort', 'declaration', 'solo', ennemi.id);
-    jeu().jetLancer('contreSort', ennemi.id);
-    jeu().jetImposerLeResultat('contreSort', 7, ennemi.id);
-    expect(jeu().pendingCounterspell?.participants.find((p) => p.id === ennemi.id)?.result?.dispelled).toBe(true);
-    jeu().jetValider('contreSort');
+    jeu().jetValider('incantation');
+    const courante = () => { const p = jeu().pendingCascade!; return p.participants[p.cursor]; };
+    expect(courante(), 'l’incantation cède la main : l’ennemi du MJ déclare').toMatchObject({ kind: 'declaration-de-contre-sort', actorId: ennemi.id });
+    jeu().jetRegler('cascade', 'choix', 'solo', courante().id);
+    jeu().jetValider('cascade');
+    jeu().jetLancer('cascadeEnBande', ennemi.id);
+    jeu().jetImposerLeResultat('cascadeEnBande', 7, ennemi.id);
+    jeu().jetValider('cascade');
     expect(jeu().pendingCast?.result).toMatchObject({ cast: false, dispelled: true });
     jeu().jetValider('incantation');
 

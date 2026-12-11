@@ -35,7 +35,7 @@ export function parametresDuGeste(g: GesteDuJeu): readonly ParametreDeVerbe[] {
     return (parametresDeLAxe(VERBE_DE_CHOIX, g.fenetre, g.axe) ?? []).filter((p) => !(deLaFenetre && p.nom === PARAMETRE_DESIGNE));
   }
   if (g.reglage) {
-    const deLaFenetre = !!g.toutes || !g.flux || declarationDuReglageNomme(g.flux, g.reglage)?.portee !== 'rangee';
+    const deLaFenetre = !g.flux || declarationDuReglageNomme(g.flux, g.reglage)?.portee !== 'rangee';
     return (parametresDeLAxe(VERBE_DE_REGLAGE, g.flux, g.reglage) ?? []).filter((p) => !(deLaFenetre && p.nom === PARAMETRE_DESIGNE));
   }
   const deJet = verbeDeJetDe(g.verbe);
