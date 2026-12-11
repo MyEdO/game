@@ -10030,10 +10030,7 @@ function psychDueFor(get: Get, c: Combatant, t: PsychDue, round: number): Combat
   const { sansPeur } = t;
   const { skill, difficulty } = psychTest(t.kind, sansPeur);
   const skillLabel = refLabel('skills', skill, undefined, get().catalogue);
-  // Peur de combat = Test ÉTENDU (LDB 21 l.25) : le cumul `prevDR`→`indice` voyage SUR LA RANGÉE
-  // (`extendedDrTarget`/`extendedDrDone` de la rangée) — SOURCE UNIQUE de la présentation
-  // « barre de DR cumulé » avec la cartographie de voyage (`travelPostes.ts`) : la fenêtre ne
-  // recalcule rien depuis `psychologieDeCombat` (aucune arithmétique dupliquée, #329 marque 9).
+  // LDB 21 l.25 ; LDB 12 l.174
   const extended = psychResolution(t.kind).mode === 'etendu';
   return {
     decl: { kind: t.kind, sourceId: t.sourceId, sourceName: t.sourceName, indice: t.indice, cible: t.cible, round },
