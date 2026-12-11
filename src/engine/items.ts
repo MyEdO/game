@@ -1542,7 +1542,7 @@ export function armementDuPorteurVariable(c: Combatant, cat: Catalogue = catalog
     if (set && set.main !== it.uid && set.secondaire !== it.uid) return false;
     const variante = entreeBruteDe('trappings', it.trappingId, cat)?.variants?.some((v) =>
       v.when.rule === 'combat-aa-armement' && (v.qualities !== undefined || v.damage !== undefined || v.manieAussi !== undefined));
-    return variante || entreeBruteDe('weaponGroups', groupeDeLArme(it), cat)?.variants?.some((v) =>
+    return variante || entreeBruteDe('weaponGroups', groupeDeLArme(it, cat), cat)?.variants?.some((v) =>
       v.when.rule === 'combat-aa-armement' && v.manieAussi !== undefined);
   });
 }

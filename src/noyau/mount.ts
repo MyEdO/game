@@ -15,11 +15,11 @@ import { fearSizeAsMount, reglesIgnorees, runMovementBonus } from '../engine/com
 import type { AttackOptions } from '../engine/combat';
 import type { LigneDeModificateur, LigneDeSource } from '../engine/types';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { bonusDeForce } from '../engine/characteristics';
 import { assertAttackWeapon } from '../engine/combat';
 import { ligneDeRegle, rangeeDeRegle } from '../engine/reglesChiffrees';
 import { reachTiles, meleeReachTiles, meleeReachRank } from '../engine/engagement';
-import { weaponGroup } from '../engine/weaponGroup';
 import { Scene, isWalkable } from './monde/scene';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { occupiesTile, footprintN, distanceDeContact } from './monde/footprint';
@@ -341,7 +341,7 @@ export function mountedAttackMods(battle: BattleState, attacker: Combatant, targ
   const tgtMount = mountOf(battle, target);
   const duGroupe = (): boolean => {
     const groupe = rangeeDeRegle('combat-monte', 'cible-plus-petite', cat)?.armeDuGroupe;
-    return !groupe || weaponGroup(weapon) === groupe.id;
+    return !groupe || groupeDeLArme(weapon, cat) === groupe.id;
   };
   const exempteParLAllonge = (): boolean => {
     const exempte = rangeeDeRegle('combat-monte', 'cibler-le-cavalier', cat)?.exempteDesLAllonge;

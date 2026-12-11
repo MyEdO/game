@@ -56,7 +56,7 @@ const CAT = catalogueDeTest({
     { id: 'langue', type: 'skills', label: 'Langue', characteristic: 'intelligence', acces: 'avancee', source: SOURCE,
       specs: [{ id: 'magick', label: 'Magick' }] },
   ],
-  'weaponGroups.json': [{ id: 'bagarre', type: 'weaponGroups', label: 'Bagarre', kind: 'weapon', combat: 'melee', maniement: 'poings' }],
+  'weaponGroups.json': [{ id: 'bagarre', type: 'weaponGroups', label: 'Bagarre', kind: 'weapon', combat: 'melee' }],
   'maneuvers.json': [{ id: 'pietinement', type: 'maneuvers', label: 'Piétinement du témoin', kind: 'pietinement',
     activation: 'free', coutEnAvantage: 1, stat: 'capacite-de-combat', defense: 'auto', ciblage: 'melee',
     ecartDeTailleMin: 1, subType: { id: 'bagarre' }, damage: { plusBF: true, flat: 0 }, effects: [], source: SOURCE, rendu: null }],

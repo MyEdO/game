@@ -36,7 +36,7 @@ const GROUPES: LivreDeTest['groups.json'] = [
 ];
 
 const GROUPES_D_ARMES: LivreDeTest['weaponGroups.json'] = [
-  { id: ARME, type: 'weaponGroups', label: 'Arme du livre de test', kind: 'weapon', combat: 'melee', maniement: 'hampe', rendu: { id: idDeFixtureSousCatalogue('rendu', 'arme-blanche', undefined, CAT_VIDE) }, source: { book: LIVRE, page: 1 } },
+  { id: ARME, type: 'weaponGroups', label: 'Arme du livre de test', kind: 'weapon', combat: 'melee', rendu: { id: idDeFixtureSousCatalogue('rendu', 'arme-blanche', undefined, CAT_VIDE) }, source: { book: LIVRE, page: 1 } },
   { id: INVENTAIRE, type: 'weaponGroups', label: 'Inventaire du livre de test', kind: 'inventory', source: { book: LIVRE, page: 1 } },
 ];
 

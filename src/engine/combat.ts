@@ -267,7 +267,7 @@ function penaliteEviteeEnOpposition(c: Combatant, weapon: Weapon, ctx: ContexteD
 function acceptableSpecs(c: Combatant, weapon: Weapon, kind: 'melee' | 'distance', ctx: ContexteDuTest): SpecAcceptance[] {
   const maniement = kind === 'melee' ? maniementRetenu(c, weapon, weapon.hands, ctx.cat, penaliteEviteeEnOpposition(c, weapon, ctx)) : undefined;
   if (maniement) return [{ spec: maniement.groupe, mode: 'complet' }];
-  const gid = groupeDeLArme(weapon) ?? ''; // id de Groupe d'arme (`WeaponGroupData.id`). AA 10 l.178-193 ; AA 10 l.230
+  const gid = groupeDeLArme(weapon, ctx.cat) ?? ''; // id de Groupe d'arme (`WeaponGroupData.id`). AA 10 l.178-193 ; AA 10 l.230
   if (!gid) return [];
   if (gid === 'poudre-noire' || gid === 'poudre-noire-et-ingenierie')
     return [{ spec: 'poudre-noire', mode: 'complet' }, { spec: 'ingenierie', mode: 'complet' }]; // LDB 62 l.192

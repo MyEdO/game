@@ -171,9 +171,8 @@ export type QualiteDeRepos = z.output<typeof qualiteDeReposSchema>;
 export const roleAmbiantSchema = enumNomme({ repas: 'Se nourrit', priere: 'Prie', tapi: 'Se recroqueville', debout: 'Se tient debout', hurlement: 'Hurle' });
 export type RoleAmbiant = z.infer<typeof roleAmbiantSchema>;
 
-/** Maniement d'une arme : l'axe d'ANIMATION (prise physique), distinct du Groupe de règles — UNE déclaration
- *  pour les racines de `apparences.json` (`defs/apparences.ts`) et les Groupes d'arme de `weaponGroups.json`
- *  (`defs/weaponGroups.ts`), lus par `maniementDe` (`src/noyau/animation.ts`). #3076 */
+/** Maniement d'une arme : l'axe d'ANIMATION (prise physique), distinct du Groupe de règles, déclaré par les racines de
+ *  `apparences.json` (`defs/apparences.ts`) et lu par `maniementDeLaForme` (`src/noyau/animation.ts`). #3076 */
 export const maniementSchema = enumNomme({
   lame1m: 'Lame à une main', escrime: 'Escrime', lourde2m: 'Arme lourde à deux mains', hampe: 'Hampe',
   lance_cav: 'Lance de cavalerie', fleau: 'Fléau', parade: 'Parade', poings: 'Poings',

@@ -14,6 +14,7 @@ import { hasQuality } from './qualities/dispatch';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
+import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 
 type ConjuredSet = NonNullable<NonNullable<Combatant['activeEffects']>[number]['conjuredSet']>;
 
@@ -118,7 +119,7 @@ export function conjureFormOptions(caster: Pick<Combatant, 'skills'>, cat: Catal
   const groupAdv = new Map<string, number>(); // id de Groupe → meilleures avances connues
   // « Compétence de Corps à corps » = compétence dont les SPÉ sont les Groupes d'armes de mêlée : c'est
   // la déclaration `specsSource` de son entrée de `skills.json` — et c'est exactement la garantie dont la
-  // suite a besoin (`s.spec` EST alors un id de Groupe, comparable à `it.subType`).
+  // suite a besoin (`s.spec` EST alors un id de Groupe, comparable au Groupe de l'arme, `groupeDeLArme`).
   for (const s of caster.skills ?? []) {
     if (entreeDe('skills', s.id, cat)?.specsSource === 'weaponGroupsMelee' && s.spec) {
       groupAdv.set(s.spec, Math.max(groupAdv.get(s.spec) ?? 0, s.advances ?? 0));
@@ -128,11 +129,11 @@ export function conjureFormOptions(caster: Pick<Combatant, 'skills'>, cat: Catal
   const out: { weapon: string; group: string; adv: number }[] = [];
   for (const t of trappingsInstanciables(cat)) {
     const it = gabaritDObjet(t.id, undefined, undefined, cat);
-    if (it?.kind !== 'melee' || !it.subType || !isConjurableWeapon(it, cat)) continue;
-    // groupAdv est keyé par id de Groupe ; it.subType EST l'id de Groupe de l'arme → match direct.
-    const adv = groupAdv.get(it.subType);
+    const groupe = it?.kind === 'melee' ? groupeDeLArme(it, cat) : undefined;
+    if (!it || !groupe || !isConjurableWeapon(it, cat)) continue;
+    const adv = groupAdv.get(groupe);
     if (adv == null) continue;
-    out.push({ weapon: t.id, group: it.subType, adv });
+    out.push({ weapon: t.id, group: groupe, adv });
   }
   out.sort((a, b) => b.adv - a.adv); // meilleure Spé d'abord (l'ordre des armes dans la base sinon)
   const forms = out.map(({ weapon, group }) => ({ weapon, group }));

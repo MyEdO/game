@@ -33,7 +33,7 @@ import { mutationById } from '../data/schemas/catalogue/mutations';
 import type { TraitPose } from '../data/schemas/grammaire/reference';
 import { mutationsAtSpawn } from './traits/dispatch';
 import { tableDeTalents } from '../data/schemas/catalogue/creation';
-import { poolDeSpecs } from '../data/schemas/catalogue/ids';
+import { poolDeSpecs, refLueSous } from '../data/schemas/catalogue/ids';
 import type { AdvancementRef } from '../data/schemas/catalogue/libelles';
 import { levelsForCareer, tailleDuTalent } from '../data/schemas/catalogue/porteurs';
 import { especeDApparence } from './authoringAppearance';
@@ -217,11 +217,14 @@ type Prendre = (n: number) => number;
 const proposition: Prendre = () => 0;
 export const auDe = (rng: RNG): Prendre => (n) => rng.int(0, n - 1);
 
-/** Désignation d'un emplacement : sa spécialisation fixe, la spécialisation `choisie`, sinon (joker) celle que
- *  `prendre` retient parmi les spécialisations du pool qui satisfont `libre` ; un pool dont aucune spécialisation
- *  n'est libre est refusé. */
+/** Désignation d'un emplacement : sa spécialisation fixe lue par `refLueSous`, la spécialisation `choisie`, sinon
+ *  (joker) celle que `prendre` retient parmi les spécialisations du pool qui satisfont `libre` ; un pool dont aucune
+ *  spécialisation n'est libre est refusé. */
 export function designer(kind: 'skill' | 'talent', ref: RefASpecialisation, choisie: string | undefined = undefined, libre: (spec: string) => boolean = () => true, prendre: Prendre = proposition, cat: Catalogue = catalogueDuProcessus()): RefDesignee {
-  if (ref.choix == null) return ref.spec ? { id: ref.id, spec: ref.spec } : { id: ref.id };
+  if (ref.choix == null) {
+    const { spec } = refLueSous(kind === 'skill' ? 'skills' : 'talents', ref, cat);
+    return spec ? { id: ref.id, spec } : { id: ref.id };
+  }
   if (choisie) return { id: ref.id, spec: choisie };
   const pool = poolDuJoker(kind, ref, cat);
   if (!pool.length) return { id: ref.id };

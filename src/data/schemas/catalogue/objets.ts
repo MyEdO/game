@@ -54,8 +54,20 @@ export function matiereDuGroupe(id: string | null | undefined, cat: Catalogue): 
   return groupe?.kind === 'armour' ? groupe.matiere : undefined;
 }
 
-export function groupeDeLArme<G>(arme: { weaponGroup?: G | null; subType?: G | null }): G | undefined {
-  return arme.weaponGroup ?? arme.subType ?? undefined;
+/** Le Groupe sous lequel se lit le Groupe `id` sous `cat` : celui que désigne son `luComme`, sinon lui-même.
+ *  CRB 020 l.169 ; CRB 086 l.73-78 ; #6163 */
+export function groupeLuSous(id: string, cat: Catalogue): string {
+  const groupe = entreeDe('weaponGroups', id, cat);
+  return (groupe?.kind === 'weapon' ? groupe.luComme?.id : undefined) ?? id;
+}
+
+/** Une référence de Groupe : l'id d'un objet du moteur, ou la référence `{ id }` d'une entrée de catalogue. */
+type RefDeGroupe = string | { readonly id: string };
+
+/** Le Groupe d'une arme sous `cat` (`groupeLuSous`) : celui qui la régit (`weaponGroup`), sinon son `subType`. AA 10 l.178-193 */
+export function groupeDeLArme(arme: { readonly weaponGroup?: RefDeGroupe | null; readonly subType?: RefDeGroupe | null }, cat: Catalogue): string | undefined {
+  const ref = arme.weaponGroup ?? arme.subType;
+  return ref == null ? undefined : groupeLuSous(typeof ref === 'string' ? ref : ref.id, cat);
 }
 
 const bandesActives = memoParIdentite((cat: Catalogue) =>
@@ -105,7 +117,7 @@ export function trappingDesObjetsPuisDuCatalogue(
 export const armesChoisissables = memoParIdentite((cat: Catalogue) => trappingsInstanciables(cat)
   .filter((t) => (t.categorie === 'melee' || t.categorie === 'distance') && t.damage != null && !t.unarmed)
   .filter((t) => !t.qualities.some((r) => estQualiteMagique(entreeDe('qualities', r.id, cat))))
-  .map((t: TrappingData) => ({ id: t.id, label: t.label, groupe: groupeDeLArme(t)?.id, sizeFor: t.sizeFor, reserveeA: t.reserveeA?.id }))
+  .map((t: TrappingData) => ({ id: t.id, label: t.label, groupe: groupeDeLArme(t, cat), sizeFor: t.sizeFor, reserveeA: t.reserveeA?.id }))
   .sort((a, b) => parLibelle(a.label, b.label)));
 
 export type BrancheDeDotation = Extract<TrappingRef, { pick: 1 }>['of'][number];

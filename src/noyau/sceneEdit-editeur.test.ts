@@ -108,7 +108,7 @@ const CAT = catalogueDeTest({
   ],
   'weaponGroups.json': [{
     id: 'armes-de-siege', type: 'weaponGroups', label: 'Groupe de siège du banc',
-    kind: 'weapon', maniement: 'poings', siege: true, source: personnage.source,
+    kind: 'weapon', siege: true, source: personnage.source,
   }],
   'siege-engines.json': [
     {

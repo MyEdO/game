@@ -191,7 +191,7 @@ describe('armes au choix du PNJ : joker d’un Groupe d’armes, joker à Atout 
   const sous = catalogueAvecDotations(cat, CARRIERE_FIXTURE, DOTATIONS_FIXTURE);
   it('sans choix, le joker de Groupe tire une arme de son Groupe, le joker à Atout son arme et un Atout de Fabrication', () => {
     const items = porte({ carrieres: { artiste: 1 }, dotationsDeCarriere: { [dot([0])]: 'fouet', [dot([2])]: 0, [dot([2, 0])]: 0, [dot([4])]: 0, [dot([6])]: 'rapiere' } }, undefined, sous).items!;
-    expect(items.filter((i) => groupeDeLArme(findTrappingById(i.trappingId!)!)?.id === 'deux-mains')).toHaveLength(1);
+    expect(items.filter((i) => groupeDeLArme(findTrappingById(i.trappingId!)!, sous) === 'deux-mains')).toHaveLength(1);
     expect(items.find((i) => i.trappingId === 'rapiere')!.qualities.filter((q) => fabricationAtouts(sous).some((a) => a === q.id))).toHaveLength(1);
   });
   it('refuse une arme hors du Groupe du joker, admet une arme du Groupe et un Atout de Fabrication', () => {

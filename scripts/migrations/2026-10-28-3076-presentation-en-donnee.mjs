@@ -3,18 +3,17 @@
  *
  * GESTES :
  *  1. `weaponGroups.json` : un Groupe d'armure reçoit `couche` (rang de la couche affichée) et `palierPA` (PA
- *     d'une armure de statbloc dessinée dans sa matière, `null` : aucune) ; un Groupe d'arme reçoit `forme` (racine d'apparence dessinée sans forme propre, `null` : rien
- *     en main) et `maniement` ; un Groupe d'arme ou de munition à poudre reçoit le marqueur `poudre`
- *     (LDB 62 l.99 ; LDB 62 l.129).
+ *     d'une armure de statbloc dessinée dans sa matière, `null` : aucune) ; un Groupe d'arme ou de munition à poudre
+ *     reçoit le marqueur `poudre` (LDB 62 l.99 ; LDB 62 l.129). La `forme` et le `maniement` d'un Groupe d'arme sont
+ *     retirés depuis (#3204, #6163) : la migration ne les pose plus.
  *  2. `apparences.json` : une racine de forme d'arme reçoit son `maniement`.
  *  3. `qualities.json` : Raffiné et Laid reçoivent le marqueur `aspect` (LDB 60 l.24 ; LDB 60 l.52).
  *
  * ENTRÉES : écrites — `src/data/weaponGroups.json`, `src/data/apparences.json`, `src/data/qualities.json`.
  * FORME D'AVANT SEULE : une entrée reçoit ses champs quand elle n'en porte AUCUN ; une entrée qui en porte déjà
  * un (révisée après la migration), ou absente, est laissée telle quelle.
- * FAIL-FAST — avant toute écriture, sortie 1, sur une entrée à poser : un fichier hors de son formatage ; une
- * `forme` qui n'est pas une racine de `apparences.json` ; un `maniement` posé sur une variante ; une entrée
- * d'un `kind` autre que celui du geste.
+ * FAIL-FAST — avant toute écriture, sortie 1, sur une entrée à poser : un fichier hors de son formatage ; un
+ * `maniement` posé sur une variante ; une entrée d'un `kind` autre que celui du geste.
  * IDEMPOTENT : rejouée sur l'état final, aucun geste n'est à faire et rien ne s'écrit.
  * FORMATAGE PRÉSERVÉ : un dataset est EXACTEMENT `JSON.stringify(doc, null, 2)` (sans saut de ligne final) ; les
  * champs posés s'insèrent avant `source`.
@@ -39,30 +38,6 @@ const ARMURES = {
   'armure-du-chaos': { couche: 4, palierPA: null },
 };
 const GROUPES_A_POUDRE = { 'poudre-noire': 'weapon', ingenierie: 'weapon', 'poudre-noire-et-ingenierie': 'ammo' };
-const forme = (id) => ({ id });
-const ARMES = {
-  base: { forme: forme('epee'), maniement: 'lame1m' },
-  escrime: { forme: forme('rapiere'), maniement: 'escrime' },
-  cavalerie: { forme: forme('lance_cavalerie'), maniement: 'lance_cav' },
-  'deux-mains': { forme: forme('epee_batarde'), maniement: 'lourde2m' },
-  'armes-d-hast': { forme: forme('lance'), maniement: 'hampe' },
-  fleau: { forme: forme('fleau'), maniement: 'fleau' },
-  parade: { forme: forme('main_gauche'), maniement: 'parade' },
-  bagarre: { forme: null, maniement: 'poings' },
-  arc: { forme: forme('arc'), maniement: 'arc' },
-  arbalete: { forme: forme('arbalete'), maniement: 'arbalete' },
-  'poudre-noire': { forme: forme('pistolet'), maniement: 'arme_feu' },
-  fronde: { forme: forme('fronde'), maniement: 'fronde' },
-  lancer: { forme: forme('javelot'), maniement: 'jet' },
-  entraves: { forme: forme('fouet'), maniement: 'entraves' },
-  explosifs: { forme: forme('bombe'), maniement: 'explosif' },
-  ingenierie: { forme: forme('pistolet_rep'), maniement: 'arme_feu' },
-  catapulte: { forme: null, maniement: 'poings' }, // MDG 12 l.373-375
-  'armes-de-siege': { forme: null, maniement: 'poings' }, // MDG 12 l.373-375
-  'machine-de-guerre': { forme: null, maniement: 'poings' }, // MDG 12 l.373-375
-  munitions: { forme: null, maniement: 'poings' },
-  'munition-de-siege': { forme: null, maniement: 'poings' },
-};
 const MANIEMENT_DES_RACINES = {
   couteau: 'lame1m', dague: 'lame1m', improvisee: 'lame1m', bec_de_corbin: 'lame1m', fleuret: 'escrime',
   rapiere: 'escrime', epee_batarde: 'lourde2m', grande_hache: 'lourde2m', marteau_guerre: 'lourde2m',
@@ -115,10 +90,6 @@ function poser(rel, id, champs, kind, faute = () => undefined) {
 
 // 1. weaponGroups.json
 for (const [id, champs] of Object.entries(ARMURES)) poser(F.groupes, id, champs, 'armour');
-for (const [id, champs] of Object.entries(ARMES)) {
-  poser(F.groupes, id, champs, 'weapon', () =>
-    champs.forme && !racines.has(champs.forme.id) ? `${F.apparences} : « ${champs.forme.id} » n'est pas une racine` : undefined);
-}
 for (const [id, kind] of Object.entries(GROUPES_A_POUDRE)) poser(F.groupes, id, { poudre: true }, kind);
 // 2. apparences.json
 for (const [id, maniement] of Object.entries(MANIEMENT_DES_RACINES)) {

@@ -44,7 +44,7 @@ const doc = document(
     especes: { label: 'Espèces', hint: 'Espèces dont un objet de cette forme naît avec cette apparence' },
     classes: { label: 'Classes de carrière', hint: 'Classes de carrière dont un objet de cette forme naît avec cette apparence' },
     qualites: { label: 'Qualités', hint: 'Qualité d’aspect qui fait naître l’objet avec cette apparence' },
-    maniement: { label: 'Maniement', hint: 'Animation d’une arme de cette forme — absent, celle de son Groupe' },
+    maniement: { label: 'Maniement', hint: 'Animation d’une arme de cette forme' },
     rendu: { label: 'Rendu du coup', hint: 'Rendu visuel et sonore d’une arme de cette forme (`rendus.json`) — absent, celui de son Groupe' },
     formeFixeeALaNaissance: {
       label: 'Forme fixée à la naissance',
