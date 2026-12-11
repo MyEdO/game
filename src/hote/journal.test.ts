@@ -27,6 +27,7 @@ import { careers, regles, refLabel, species } from '../data';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
 import { jourImperial, swimTestLabel, testSkillLabel, toDate } from '../noyau/index';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import type {
   CampDuJet,
   ChiffresDuCoup,
@@ -714,5 +715,33 @@ describe('le journal rédige la conséquence perdue par sa source et ce qui manq
       expect(redigerLEntree(e)).toBe(phrase);
       expect(tonDeLEntree(e)).toBe('neutre');
     }
+  });
+});
+
+describe('le journal dit une narration telle quelle, en ton neutre (#4574)', () => {
+  /** MUTATION : rendre `e.texte` sans son `nombre` au `case 'narration'` (`texteDeLEntree`) — l'annonce perd son nombre. */
+  it('la prose seule, ou la prose et le nombre qu’elle annonce', () => {
+    const seule: EntreeDuJournal = { sorte: 'narration', texte: fixtureText('Une prose d’auteur.') };
+    const annonce: EntreeDuJournal = { sorte: 'narration', texte: fixtureText('combien'), nombre: 7 };
+    expect([redigerLEntree(seule), redigerLEntree(annonce)]).toEqual(['Une prose d’auteur.', t('op.nombreNarratif', { text: fixtureText('combien'), n: 7 })]);
+    expect([tonDeLEntree(seule), tonDeLEntree(annonce)]).toEqual(['neutre', 'neutre']);
+  });
+});
+
+describe('le journal dit la prose d’une donnée désignée, lue au Codex (#4574 ; AGENTS.md règle 5)', () => {
+  /** MUTATION : rendre `libelle` au lieu de la `desc` de la fiche pour la nature `prose` (`texteDeDonnee`). */
+  it('chaque entrée des collections désignées se dit par sa `desc`, celle que le noyau écrivait, en ton neutre', () => {
+    const cat = catalogueDuProcessus();
+    for (const category of ['seaFastVoyage', 'seaPortEvents', 'steamBreakdowns'] as const) {
+      for (const { id, desc } of collectionDuCatalogue(category, cat)) {
+        const e = entreeDeDonnee({ category, id }, { nature: 'prose' });
+        expect(redigerLEntree(e), `${category}/${id}`).toBe(desc);
+        expect(tonDeLEntree(e)).toBe('neutre');
+      }
+    }
+  });
+
+  it('une donnée que le Codex ne connaît pas se dit par son libellé, sans lever', () => {
+    expect(redigerLEntree(entreeDeDonnee({ category: 'seaPortEvents', id: 'evenement-supprime' }, { nature: 'prose' }))).toBe(refLabel('seaPortEvents', { id: 'evenement-supprime' }));
   });
 });

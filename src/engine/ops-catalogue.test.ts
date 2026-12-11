@@ -8,7 +8,6 @@ import { deFixe } from './dice.testkit';
 import { faitsDe } from './faits';
 import { grantTrait } from './grantedTraits';
 import { idsDeTest } from './idsDeTest.testkit';
-import { texteDe } from './journal.testkit';
 import { applyOps, opSansObjet, type GameOp, type OpsCtx } from './ops';
 import { brancherLeCatalogue, catalogueBranche } from './policy';
 import { liveMorphRef } from './polymorph';
@@ -179,15 +178,12 @@ describe('opérations sous le catalogue de leur partie', () => {
     expect(resultats).toEqual([[51, 34], [61, 42], [51, 34]]);
   });
 
-  it('signale la forme absente de la partie même quand le catalogue ambiant la connaît', () => {
+  it('refuse la forme absente de la partie même quand le catalogue ambiant la connaît', () => {
     for (const cat of catalogues) {
       const cible = combattantDeTest();
-      const journal = applyOps(cible, [{ op: 'polymorph', creature: { id: formeEtrangere } }], contexte(cat));
-      expect(journal.map((ligne) => texteDe(ligne))).toContain('Forme bestiale : « forme-etrangere » introuvable au bestiaire.');
+      expect(() => applyOps(cible, [{ op: 'polymorph', creature: { id: formeEtrangere } }], contexte(cat)))
+        .toThrow(`[créature de la métamorphose] « ${formeEtrangere} » introuvable`);
       expect(cible.traits).toEqual([]);
-      expect(effectiveChar(cible, 'force', cat)).toBe(30);
-
-      tickDurations(cible, cat);
       expect(liveMorphRef(cible)).toBeUndefined();
     }
   });

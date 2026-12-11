@@ -277,6 +277,15 @@ describe('Maladresse : la branche d’échec d’un Test la lit comme son DR (LD
     expect(tables).toEqual([]);
     expect(dit).toContain('Le procédé n’a pas fonctionné.');
   });
+
+  /** MUTATION : réécrire l'Effet `journal` en `ligneDeTexte(e.desc)` (combatEffects.ts, `EFFECT_HANDLERS.journal`). */
+  it('l’Effet `journal` dit sa prose par une entrée `narration`, telle quelle (#4574)', () => {
+    const a = heros('A', 11);
+    const banc = ouvrirLeBanc({ graine: 7, desFixes: false, etat: { party: [a], scene: SCENE, flags: {} } });
+    const n = banc.getState().journal.length;
+    runFlow(banc.getState, banc.setState, { kind: 'effet', effet: { type: 'journal', desc: 'Le procédé n’a pas fonctionné.' } }, 'Brassage', undefined, { heroId: a.id });
+    expect(banc.getState().journal.slice(n)).toEqual([{ sorte: 'narration', texte: 'Le procédé n’a pas fonctionné.' }]);
+  });
 });
 
 describe('Augure : le Tableau d’Augure par le DR du Test du preneur, les symboles tirés à la porte (VDM 03 l.480-497)', () => {

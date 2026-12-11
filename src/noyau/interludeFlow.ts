@@ -188,7 +188,7 @@ import { nomDe, nomOuAbsence } from '../engine/nom';
 import { echoppesAchetables, offresDInterlude, refusDeLOffreDuService } from './lieuFlow';
 import { libelleDAction } from './monde/usable';
 import { conclureLaPrise, offresDeCommerceDeScene } from './interactionsDExploration';
-import { entreeDeDonnee, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeDonnee, entreeDeNarration, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 
 export interface InterludeHeroState {
   /** L'Événement tiré : la table de l'étape (`tableDuHeros` à l'ouverture) et le jet d100 (LDB 22 ; Lustria 87 l.7).
@@ -1450,7 +1450,7 @@ function appliquerLActivite(get: Get, set: Set): void {
     const bands = matchOutcomes({ ...def, outcomes }, { success: pa.success, sl: pa.sl, roll, fumble });
     if (fumble && outcomes?.some((b) => b.on === 'maladresse')) lines.push(ligneDeTexte(msg('if.fumble', { name: nomDe(h), roll: String(roll) })));
     for (const band of bands) {
-      if (band.note) lines.push(ligneDeTexte(band.note)); // résultat VERBATIM de la table source
+      if (band.note) lines.push(entreeDeNarration(dataLabel(band.note)));
       lines.push(...jouerLesOpsDIssue(get, set, h, band.ops ?? [], def, pa.sl));
       if (band.payoutPct != null && pa.depotId) lines.push(...mecenatPayout(get, set, h, pa.depotId, band.payoutPct));
       if (band.resolver) {
