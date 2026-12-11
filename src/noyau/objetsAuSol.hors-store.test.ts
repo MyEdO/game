@@ -8,8 +8,9 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createHero } from '../engine/character';
-import { nomDe } from '../engine/nom';
-import { BOURSE_TRAPPING_ID } from '../engine/bourse';
+import { BOURSE_TRAPPING_ID, withBourseMoney } from '../engine/bourse';
+import { fromBrass } from '../engine/money';
+import { faitsDe } from '../engine/faits';
 import type { Combatant, ItemInstance } from '../engine/types';
 import type { BattleState } from './etat';
 import { resolveCritique } from '../engine/critical';
@@ -17,7 +18,7 @@ import { desDuTest } from '../engine/dice.testkit';
 import { applyCriticalToTarget } from './combatFlow';
 import { objetSourceDeLArme } from '../engine/weaponLoad';
 import { estUneVraieArme } from '../engine/items';
-import { capterLeJournal, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emptyScene, type Scene } from './monde/scene';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { gestesDExploration } from './gestesDExploration';
@@ -89,21 +90,25 @@ describe('poser un objet au sol et le ramasser', () => {
     banc.setState({ catalogue: sous(labelDuRamassage) });
     expect(designation.lire(banc.getState())).toContain(sac.uid);
     expect(designation.nom(banc.getState())(sac.uid)).toBe(labelDuRamassage);
-    const journal = capterLeJournal(banc);
+    const debut = banc.getState().journal.length;
     banc.getState().jouerAction(decor.id, ACTION_RAMASSER);
-    expect(journal).toContain(t('cs.pickup', { name: nomDe(a), label: labelDuRamassage }));
+    expect(banc.getState().journal.slice(debut).flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'possession' ? [[e.fait.cible, e.fait.valeur, e.fait.objet]] : [])))
+      .toEqual([[a.id, 1, { trapping: sac.trappingId, nom: sac.label }]]);
     expect(objetsDe(a.id).find((i) => i.uid === sac.uid)?.trappingId).toBe(sac.trappingId);
     expect(decorsAuSol()).toEqual([]);
   });
 
   it('une Bourse ramassée par un héros qui a la sienne s’y verse : il n’en porte qu’une', () => {
     partie();
+    banc.setState({ party: banc.getState().party.map((h, i) => (i === 0 ? withBourseMoney(h, fromBrass(30), idsDeTest) : h)) });
     const [a, b] = banc.getState().party;
     const bourse = a.items!.find((i) => i.trappingId === BOURSE_TRAPPING_ID)!;
     const sienne = b.items!.find((i) => i.trappingId === BOURSE_TRAPPING_ID)!;
     banc.getState().poserLObjet(bourse.uid);
+    const debut = banc.getState().journal.length;
     banc.getState().ramasserLObjet(decorsAuSol()[0].id, bourse.uid, b.id);
     expect(objetsDe(b.id).filter((i) => i.trappingId === BOURSE_TRAPPING_ID).map((i) => i.uid)).toEqual([sienne.uid]);
+    expect(faitsDe(banc.getState().journal.slice(debut)), 'il gagne l’argent, aucune Bourse').toEqual([{ genre: 'argent', cible: b.id, camp: 'groupe', valeur: 30 }]);
   });
 
   it('se refuse sans sol, en combat, et pour une arme conjurée', () => {
@@ -149,11 +154,16 @@ describe('en combat', () => {
     const actif = bataille();
     const objet = actif.items!.find((i) => !i.inside && !i.container)!;
     banc.jouerLaCase('depot', { itemUid: objet.uid });
+    expect(banc.getState().battle!.log.flatMap(({ entree: e }) => (e.sorte === 'fait' && e.fait.genre === 'possession' ? [[e.fait.cible, e.fait.valeur]] : [])),
+      'la pose dit −1 chez le porteur').toEqual([[actif.id, -1]]);
     const [decor] = decorsAuSol();
     expect(combattant().items!.some((i) => i.uid === objet.uid), 'il quitte le combattant').toBe(false);
     expect([decor?.pos, banc.getState().battle!.acted], 'à sa case, sans prendre l’Action').toEqual([{ x: 2, y: 2 }, false]);
+    const log = banc.getState().battle!.log.length;
     banc.getState().ramasserLObjet(decor.id, objet.uid);
     expect([combattant().items!.some((i) => i.uid === objet.uid), banc.getState().battle!.acted], 'ramassé d’une Action').toEqual([true, true]);
+    expect(banc.getState().battle!.log.slice(log).map((e) => (e.entree.sorte === 'fait' ? [e.kind, e.entree.fait.genre, e.entree.fait.valeur] : e.kind)),
+      'le ramassage dit +1 de l’objet, porté par l’évènement de l’action').toEqual([['objet', 'possession', 1]]);
   });
 
   it('l’arme qu’un Coup Critique fait lâcher tombe au sol, à la case de son porteur', () => {

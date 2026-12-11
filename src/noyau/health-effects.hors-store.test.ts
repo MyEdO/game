@@ -149,7 +149,8 @@ describe('Exposition CHALEUR — annulation par délestage d’une Possession lo
     const out = applierDe('exposition-delestage')!(banc.getState, banc.setState, choice, h, { steps: [choice], index: 0 });
     expect(h.items).toHaveLength(0); // délestée
     expect((h.conditions ?? []).some((c) => c.id === 'extenue')).toBe(false); // Test ANNULÉ, pas subi
-    expect(/annulé/i.test(lignesDeLApplier(out).join(' '))).toBe(true);
+    expect(faitsDe((out && out.applique) ?? []), 'l’objet jeté se dit par EXACTEMENT un fait de possession négatif')
+      .toEqual([expect.objectContaining({ genre: 'possession', cible: h.id, valeur: -1 })]);
   });
 
   it('« garder » : conserve l’objet, la conséquence de l’échec s’applique normalement', () => {

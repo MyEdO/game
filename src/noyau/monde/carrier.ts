@@ -9,8 +9,11 @@ import type { Possession } from '../../engine/possession';
 import type { PorteurLocalise } from '../../engine/cargo';
 import type { Jeu } from '../etat';
 import { t } from '../../i18n';
-import { armuresRapides, cocherLesDotationsRecues, porteurALEquipementEffectif, recomputeLoadout } from '../../engine/items';
-import { BOURSE_TRAPPING_ID } from '../../engine/bourse';
+import { armuresRapides, cocherLesDotationsRecues, porteurALEquipementEffectif, recomputeLoadout, unitesDeLObjet } from '../../engine/items';
+import { BOURSE_TRAPPING_ID, bourseOf } from '../../engine/bourse';
+import { entreeDeFait, faitDArgent, faitDePossession, objetPossede } from '../../engine/faits';
+import type { EntreeDuJournal, SourceDuFait } from '../../engine/journal';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { fromBrass, toBrass } from '../../engine/money';
 import { ecrireActeur } from './combatants';
 import { compagnieDeLaPlace, compagnieDeLaPossession, herosPlaces, placeDuHeros } from '../compagnies';
@@ -66,7 +69,7 @@ export function lotDeLObjet(items: readonly ItemInstance[], uid: string): ItemIn
 }
 
 /** `items` sans le lot `lot`. */
-export function sansLeLot(items: readonly ItemInstance[], lot: readonly ItemInstance[]): ItemInstance[] {
+function sansLeLot(items: readonly ItemInstance[], lot: readonly ItemInstance[]): ItemInstance[] {
   const uids = new Set(lot.map((i) => i.uid));
   return items.filter((i) => !uids.has(i.uid));
 }
@@ -74,7 +77,7 @@ export function sansLeLot(items: readonly ItemInstance[], lot: readonly ItemInst
 /** `items` avec le lot `lot` (son objet en tête) : l'objet arrive non équipé et libre, son contenu garde son contenant.
  *  Chez un combattant (`combattant`), une Bourse rejoint la sienne s'il en a une : son argent s'y ajoute, son contenu y
  *  passe, car seule la première Bourse d'un porteur se lit (`bourseOf`, LDB 61 l.29). */
-export function avecLeLot(items: readonly ItemInstance[], lot: readonly ItemInstance[], combattant: boolean): ItemInstance[] {
+function avecLeLot(items: readonly ItemInstance[], lot: readonly ItemInstance[], combattant: boolean): ItemInstance[] {
   const [objet, ...contenu] = lot;
   const bourse = combattant && objet.trappingId === BOURSE_TRAPPING_ID ? items.find((i) => i.trappingId === BOURSE_TRAPPING_ID) : undefined;
   if (!bourse) return [...items, { ...objet, equipped: false, inside: undefined }, ...contenu.map((i) => ({ ...i, equipped: false }))];
@@ -89,6 +92,7 @@ export function avecLeLot(items: readonly ItemInstance[], lot: readonly ItemInst
 export function ecrireLesPorteurs(
   s: Pick<Jeu, 'party' | 'battle' | 'possessions' | 'compagnies'>,
   ecritures: Readonly<Record<string, (items: ItemInstance[]) => ItemInstance[]>>,
+  cat: Catalogue,
 ): Partial<Pick<Jeu, 'party' | 'battle' | 'possessions' | 'compagnies'>> {
   const estPossession = (id: string) => s.possessions.some((p) => p.uid === id);
   const acteurs = Object.keys(ecritures).filter((id) => !estPossession(id));
@@ -97,14 +101,68 @@ export function ecrireLesPorteurs(
       const c: Combatant = structuredClone(h);
       const avant = new Set((c.items ?? []).map((i) => i.uid));
       const ecrits = ecritures[h.id](c.items ?? []);
-      c.items = armuresRapides(ecrits);
-      recomputeLoadout(c);
-      cocherLesDotationsRecues(c, ecrits.filter((it) => !avant.has(it.uid)));
+      c.items = armuresRapides(ecrits, cat);
+      recomputeLoadout(c, cat);
+      cocherLesDotationsRecues(c, ecrits.filter((it) => !avant.has(it.uid)), cat);
       return c;
     })
     : {};
   if (!Object.keys(ecritures).some(estPossession)) return patch;
-  return { ...patch, possessions: s.possessions.map((p) => (p.uid in ecritures ? { ...structuredClone(p), items: armuresRapides(ecritures[p.uid](structuredClone(p.items))) } : p)) };
+  return { ...patch, possessions: s.possessions.map((p) => (p.uid in ecritures ? { ...structuredClone(p), items: armuresRapides(ecritures[p.uid](structuredClone(p.items)), cat) } : p)) };
+}
+
+/** Le patch qui fait passer chaque lot (`lotDeLObjet`) de `mouvements` de son porteur `de` (`sansLeLot` ; sans lui, le
+ *  sol ou un porteur hors des héros) à son porteur `vers` (`avecLeLot` ; sans lui, le sol), et les faits de ce
+ *  transfert, sous `source`, sur le propriétaire de chaque porteur (le héros, ou celui d'une possession) : `possession`
+ *  ± les unités de l'objet de tête de chaque lot, sauf entre deux porteurs d'un même propriétaire, et sans gain d'une
+ *  Bourse versée dans celle du receveur ; `argent`, l'écart de la bourse de chaque héros touché sur tout le transfert.
+ *  LDB 58 l.9 ; LDB 61 l.29 */
+export function patchDuTransfert(
+  s: Pick<Jeu, 'party' | 'battle' | 'possessions' | 'compagnies'>,
+  mouvements: readonly { de?: string; vers?: string; lot: readonly ItemInstance[] }[],
+  cat: Catalogue,
+  source?: SourceDuFait,
+): { patch: Partial<Pick<Jeu, 'party' | 'battle' | 'possessions' | 'compagnies'>>; faits: EntreeDuJournal[] } {
+  const ecritures: Record<string, (items: ItemInstance[]) => ItemInstance[]> = {};
+  for (const id of new Set(mouvements.flatMap((m) => [m.de, m.vers].filter((x) => x !== undefined)))) {
+    const sortants = mouvements.filter((m) => m.de === id).flatMap((m) => m.lot);
+    const entrants = mouvements.filter((m) => m.vers === id);
+    const combattant = resolveCarrier(s, id)?.kind === 'heros';
+    ecritures[id] = (items) => entrants.reduce((acc, m) => avecLeLot(acc, m.lot, combattant), sansLeLot(items, sortants));
+  }
+  const patch = ecrireLesPorteurs(s, ecritures, cat);
+  const apres = { ...s, ...patch };
+  const proprietaire = (etat: typeof s, id: string | undefined): Combatant | undefined => {
+    const c = id === undefined ? undefined : resolveCarrier(etat, id);
+    return c?.kind === 'heros' ? c.hero : c && placeDuHeros(etat, c.possession.ownerId)?.heros;
+  };
+  const bourses = (etat: typeof s, id: string) => {
+    const c = resolveCarrier(etat, id);
+    return (c?.kind === 'heros' ? c.hero.items ?? [] : c?.possession.items ?? []).filter((i) => i.trappingId === BOURSE_TRAPPING_ID).length;
+  };
+  const bourseMontee = new Map<string, number>();
+  const faits: EntreeDuJournal[] = [];
+  const touches = new Map<string, Combatant>();
+  for (const { de, vers, lot: [tete] } of mouvements) {
+    const donneur = proprietaire(apres, de);
+    const receveur = proprietaire(apres, vers);
+    for (const h of [proprietaire(s, de), proprietaire(s, vers)]) if (h && !touches.has(h.id)) touches.set(h.id, h);
+    if (donneur && receveur && donneur.id === receveur.id) continue;
+    if (donneur) faits.push(entreeDeFait(donneur, faitDePossession(donneur, objetPossede(tete), -unitesDeLObjet(tete)), source));
+    if (!receveur || vers === undefined) continue;
+    if (tete.trappingId === BOURSE_TRAPPING_ID) {
+      const montee = bourseMontee.get(vers) ?? bourses(apres, vers) - bourses(s, vers);
+      bourseMontee.set(vers, montee - 1);
+      if (montee <= 0) continue;
+    }
+    faits.push(entreeDeFait(receveur, faitDePossession(receveur, objetPossede(tete), unitesDeLObjet(tete)), source));
+  }
+  for (const [id, avant] of touches) {
+    const h = proprietaire(apres, id) ?? avant;
+    const ecart = toBrass(bourseOf(h)) - toBrass(bourseOf(avant));
+    if (ecart) faits.push(entreeDeFait(h, faitDArgent(h, ecart), source));
+  }
+  return { patch, faits };
 }
 
 /** Reprojette l'équipement des porteurs (`porteurALEquipementEffectif`, `armuresRapides`) lorsqu'une règle d'équipement
