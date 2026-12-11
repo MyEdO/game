@@ -79,7 +79,7 @@ const CAT = catalogueDeTest({
     { id: 'hache', type: 'apparences', label: 'Hache' },
     { id: 'hache_naine', type: 'apparences', label: 'Hache naine', forme: { id: 'hache' } },
   ],
-  'weaponGroups.json': [{ id: 'base', type: 'weaponGroups', label: 'Groupe de test', kind: 'weapon', maniement: 'lame1m', source }],
+  'weaponGroups.json': [{ id: 'base', type: 'weaponGroups', label: 'Groupe de test', kind: 'weapon', source }],
   'activities.json': [{
     id: 'charge', type: 'activities', label: 'Charge du banc', icon: 'journal/charge', sceneKind: 'combat', contexts: ['bataille-round'],
     rounds: 2, source,

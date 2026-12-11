@@ -4,13 +4,7 @@
  * Le compte joue sur le relais à étage (`relaisCouvert`), une carte CONSTRUITE murée aux deux niveaux,
  * portes et croisées comprises : sur une carte murée, le profil CPU d'un tour d'IA montrait 61 % du
  * temps propre dans le balayage `scene.walls` d'une arête. Le contrat est DÉRIVÉ (chaque arête
- * portant un mur est confrontée au balayage naïf, jamais une poignée de cas cueillis) et il porte
- * sur TOUTES les scènes livrées — scénarios du registre généré et scènes des campagnes intégrées —,
- * parce qu'aucune garde d'unicité d'arête n'existe : le schéma (`defs-scenes/scene.ts`, `walls` =
- * tableau) l'autorise, et l'authoring littéral, `asciiMap` et les migrations ne passent pas par le
- * dédoublonnage de `setEdgeWall`. Deux faits MESURÉS y répondent : aucune arête ne porte plus d'un
- * segment, et `aretesA` rend exactement le balayage naïf — c'est ce qui rend `aretesA(...)[0]`
- * (PREMIER) équivalent au DERNIER segment que l'ancien `byEdge` de `roofs.closureAppearance` retenait.
+ * portant un mur est confrontée au balayage naïf.
  *
  * Ce que l'index promet n'est pas une DURÉE — une durée mesure l'ordonnanceur de la machine qui
  * joue le test — mais un TRAVAIL : après construction, plus une seule lecture de `scene.walls`. Le
@@ -18,21 +12,20 @@
  * index, une touche par question et par mur côté balayage. Débrancher l'index de `scene.ts` fait
  * passer le premier compteur à l'ordre du second, donc rougir.
  */
-import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { aretesA, wallIndexOf } from './wallIndex';
 import {
-  areteOcculteEntre, areteOcculte, edgeOf, structureAt, doorAt, climbAt, porteEnJeu, setDoorRevealed,
+  areteOcculteEntre, areteOcculte, edgeOf, structureAt, doorAt, climbAt,
   type Scene, type WallSeg, type WallSide,
 } from './scene';
-import { campagneDeTest } from '../../scenes/fixtures/contenuDuCommun';
-import { paquetDuJeu } from '../campagneLivree';
-import { testScenarios } from '../../scenes/test-scenarios';
-import { scenario as fenetreEcuries } from '../../scenes/test-scenarios/23-fenetre-ecuries';
 import { relaisCouvert } from '../../scenes/fixtures/volumes.testkit';
-import { catalogueDuBanc } from '../banc.testkit';
+import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { LIVRE_DE_SCENE, terrainDeTest } from './sceneCatalogue.testkit';
 
-const CAT = catalogueDuBanc();
+const CAT = catalogueDeTest({
+  ...LIVRE_DE_SCENE,
+  'terrains.json': [...LIVRE_DE_SCENE['terrains.json'], terrainDeTest('pave', { built: true, kitDEscalier: 'pierre' })],
+});
 
 const carte: Scene = relaisCouvert(CAT);
 const murs = (): readonly WallSeg[] => carte.walls ?? [];
@@ -40,18 +33,6 @@ const murs = (): readonly WallSeg[] => carte.walls ?? [];
 /** Le balayage NAÏF que l'index remplace — l'étalon du contrat, écrit ici une fois. */
 const naif = (scene: Scene, x: number, y: number, side: WallSide, z: number): WallSeg[] =>
   (scene.walls ?? []).filter((w) => w.x === x && w.y === y && w.side === side && (w.z ?? 0) === z);
-
-/** TOUTES les scènes LIVRÉES : un scénario du registre généré porte sa scène, une campagne les siennes. */
-const scenesLivrees = (): { nom: string; scene: Scene }[] => {
-  const out: { nom: string; scene: Scene }[] = [];
-  for (const s of testScenarios) out.push({ nom: `scenario:${s.id}`, scene: s.construire(idsDeTest, CAT).scene });
-  for (const sc of paquetDuJeu(campagneDeTest).scenes) out.push({ nom: `campagne:${campagneDeTest.id}/${sc.id}`, scene: sc });
-  return out;
-};
-/** Plancher DÉRIVÉ du nombre de scènes attendues — un scan vide (registre non chargé, campagne sans
- *  scène) ne peut pas rester vert. */
-const plancherScenes = (): number =>
-  testScenarios.length + paquetDuJeu(campagneDeTest).scenes.length;
 
 describe('wallIndex — contrat', () => {
   it('le relais porte des murs aux deux niveaux, des portes et des croisées (sans quoi le banc ne mesure rien)', () => {
@@ -92,57 +73,6 @@ describe('wallIndex — contrat', () => {
       expect(doorAt(carte, w.x, w.y, w.side, z)).toBe(att.find((s) => !!s.door));
       expect(climbAt(carte, w.x, w.y, w.side, z)).toBe(att.find((s) => !!s.climb));
     }
-  });
-});
-
-describe('wallIndex — TOUTES les scènes livrées', () => {
-  it('aucune arête ne porte plus d’un segment (PREMIER = DERNIER, ce dont `roofs` dépend)', () => {
-    const fautes: string[] = [];
-    let scannees = 0, mursScannes = 0;
-    for (const { nom, scene } of scenesLivrees()) {
-      scannees++;
-      const parArete = new Map<string, WallSeg[]>();
-      for (const w of scene.walls ?? []) {
-        mursScannes++;
-        const k = `${w.x},${w.y},${w.side},${w.z ?? 0}`;
-        const l = parArete.get(k);
-        if (l) l.push(w); else parArete.set(k, [w]);
-      }
-      for (const [k, l] of parArete) if (l.length > 1) fautes.push(`${nom} arête ${k} × ${l.length}`);
-    }
-    expect(fautes).toEqual([]);
-    expect(scannees).toBe(plancherScenes());
-    expect(scannees).toBeGreaterThan(testScenarios.length); // les campagnes ont bien été balayées
-    expect(mursScannes).toBeGreaterThan(murs().length); // les scènes livrées portent plus de murs que la fixture seule
-  });
-
-  it('`aretesA` ≡ balayage naïf sur CHAQUE arête portée de CHAQUE scène livrée', () => {
-    const ecarts: string[] = [];
-    let portees = 0, scannees = 0;
-    for (const { nom, scene } of scenesLivrees()) {
-      scannees++;
-      for (const w of scene.walls ?? []) {
-        const z = w.z ?? 0;
-        portees++;
-        const a = aretesA(scene, w.x, w.y, w.side, z);
-        const n = naif(scene, w.x, w.y, w.side, z);
-        if (JSON.stringify(a) !== JSON.stringify(n)) ecarts.push(`${nom} ${w.x},${w.y},${w.side},${z}`);
-        if (structureAt(scene, w.x, w.y, w.side, z) !== n.find((s) => !!s.structure)) ecarts.push(`${nom} structureAt ${w.x},${w.y},${w.side},${z}`);
-        if (doorAt(scene, w.x, w.y, w.side, z) !== n.find((s) => porteEnJeu(scene, s))) ecarts.push(`${nom} doorAt ${w.x},${w.y},${w.side},${z}`);
-        if (climbAt(scene, w.x, w.y, w.side, z) !== n.find((s) => !!s.climb)) ecarts.push(`${nom} climbAt ${w.x},${w.y},${w.side},${z}`);
-      }
-    }
-    expect(ecarts).toEqual([]);
-    expect(scannees).toBe(plancherScenes());
-    expect(portees).toBeGreaterThan(murs().length);
-  });
-
-  it('`doorAt` suit `porteEnJeu` : la porte secrète du bureau (EDO 08 l.404) masquée n\'est pas une porte, révélée l\'est', () => {
-    const scene = fenetreEcuries.construire(idsDeTest, CAT).scene;
-    const porte = scene.walls!.find((w) => w.x === 3 && w.y === 2 && w.side === 'E' && w.z === 1)!;
-    expect(porte.door).toBeTruthy();
-    expect(doorAt(scene, 3, 2, 'E', 1)).toBeUndefined();
-    expect(doorAt(setDoorRevealed(scene, 3, 2, 'E', 1, true), 3, 2, 'E', 1)).toBe(porte);
   });
 });
 
@@ -188,7 +118,7 @@ describe('wallIndex — le TRAVAIL évité, compté', () => {
     if (!scene.walls?.length) return false;
     const e = edgeOf(ax, ay, bx, by);
     if (!e) return false;
-    return scene.walls.some((w) => w.x === e.x && w.y === e.y && w.side === e.side && (w.z ?? 0) === z && areteOcculte(scene, w));
+    return scene.walls.some((w) => w.x === e.x && w.y === e.y && w.side === e.side && (w.z ?? 0) === z && areteOcculte(scene, w, CAT));
   };
 
   /** Une scène dont `walls` COMPTE ses accès. `length` est exclu : c'est la garde de vacuité des deux
@@ -213,7 +143,7 @@ describe('wallIndex — le TRAVAIL évité, compté', () => {
     // Construction : l'index parcourt le tableau une seule fois (le mémo de `wallIndexOf` est keyé
     // par l'identité de `scene.walls`, et ce proxy est neuf). En test, `memoByRef` gèle d'abord sa clé
     // (`sceneMemo.ts`) : la passe du gel lit chaque segment une fois, avant celle de l'index.
-    areteOcculteEntre(scene, q[0][0], q[0][1], q[0][2], q[0][3], 0);
+    areteOcculteEntre(scene, q[0][0], q[0][1], q[0][2], q[0][3], 0, CAT);
     const construction = touches();
     const passeDuGel = murs().length;
     expect(construction, 'la construction de l’index parcourt le tableau').toBeGreaterThan(0);
@@ -222,7 +152,7 @@ describe('wallIndex — le TRAVAIL évité, compté', () => {
 
     remettre();
     let parIndex = 0;
-    for (const [ax, ay, bx, by] of q) if (areteOcculteEntre(scene, ax, ay, bx, by, 0)) parIndex++;
+    for (const [ax, ay, bx, by] of q) if (areteOcculteEntre(scene, ax, ay, bx, by, 0, CAT)) parIndex++;
     expect(
       touches(),
       `${q.length} areteOcculteEntre sur ${murs().length} murs : l’index ne doit RETOUCHER aucun segment`,

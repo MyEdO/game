@@ -18,8 +18,6 @@ import type { FlowKey } from './flowVerbs';
 import type { Jeu } from './etat';
 import type { IssueDEmpoignade, ReactionDeBouclier } from './pendings';
 import type {
-  IdDAdversaireADistraire,
-  IdDeTestDuDistraire,
   IdDAdversaireDuBattement,
   IdDAtoutOptionnel,
   IdDeCapDePoussee,
@@ -35,7 +33,6 @@ import type {
 } from './designations';
 import { offreDeLIncantation, type ReglageOffertDeLIncantation } from './reglagesDIncantation';
 import { sequenceAbandonOf } from './sequenceCore';
-import { testsDuDistraireEnAttente } from './combatManeuvers';
 import { feinteDuCoupEnAttente } from './combatFlow';
 import { candidatsDeLEtape, plusieursParticipants } from './rollSeam';
 
@@ -164,12 +161,6 @@ export interface ReglagesDuJet {
     /** LDB 10 l.103 */
     adversaire: IdDAdversaireDuBattement;
   };
-  distraire: {
-    /** LDB 10 l.364 */
-    adversaire: IdDAdversaireADistraire;
-    /** CRB 021 l.199 */
-    test: IdDeTestDuDistraire;
-  };
   test: {
     /** Les participants du Test de scène (`CascadeStep.candidats`). LDB 12 l.187-200 ; #6561 */
     participants: readonly IdDeCombattant[];
@@ -296,7 +287,6 @@ export const REGLAGES_DU_JET = {
   chansonDeMarin: { chanson: avant },
   manoeuvre: { avantage: avant },
   battement: { adversaire: avant },
-  distraire: { adversaire: avant, test: { ...avant, offre: (s) => (testsDuDistraireEnAttente(s).length > 1 ? null : 'nonOffert') } },
   test: { participants: { ...avant, offre: offreDesParticipants }, voie: { ...avant, offre: offreDeLaVoie } },
   testEtendu: { participants: { ...avant, offre: offreDesParticipants } },
   manoeuvreDuNavire: { virage: horsDuJet },

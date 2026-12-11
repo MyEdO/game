@@ -47,7 +47,7 @@ describe('size — modèle de Taille (LDB 85 l.342-344 ; 14 l.151-170)', () => {
       Object.fromEntries(Object.entries(SIZE_ORDER).map(([taille, rang]) => [taille, base + rang])) as Record<SizeCategory, number>;
     const catalogueDesTailles = (aBord: number) => catalogueDeTest({
       'sizes.json': { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Barèmes du témoin', source: { book: 'livre-de-base' },
-        cranCRB: barre(0), shipboardEnc: barre(aBord), footprintSide: barre(1) },
+        cranCRB: barre(0), compteAuSurnombre: barre(0), shipboardEnc: barre(aBord), footprintSide: barre(1) },
     });
     for (const aBord of [2, 40]) expect(sizeShipboardEnc(catalogueDesTailles(aBord)).petite).toBe(aBord + SIZE_ORDER.petite);
     expect(() => sizeShipboardEnc(catalogueDeTest({}))).toThrow('sizes.json');

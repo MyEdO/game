@@ -684,17 +684,20 @@ Règles propres à certains groupes de mêlée (`CRB 036 l.133-138`) :
 - une **Fencing Weapon** peut s'employer avec Melee (Basic), **sans** ses Qualities ;
 - un **Flail** sans Advance en Melee (Flail) gagne la Flaw ***Dangerous***.
 
+Melee n'a pas de Specialisation **Parry** au cœur 5e (`CRB 020 l.169`) : le groupe **Fencing** range le Buckler, le Main Gauche et le Swordbreaker (`CRB 086 l.73-78`). Le Groupe *Parade* se lit *Escrime* au cœur 5e (`luComme`, `src/data/weaponGroups.json` ; Q8, #6163).
+
 ### Melee Weapon Reach
 
 La Reach (catégories : aire `equipement`, `CRB 086 l.33-47`) a deux effets en combat (`CRB 036 l.142-145`) :
 
-- **en opposition à une Melee Attack**, on gagne **+1 SL** si l'arme de l'attaquant est **plus courte** que la sienne ;
+- **en opposition à une Melee Attack**, on gagne **+1 SL** si l'arme de l'attaquant est **plus courte** que la sienne ; `CRB 036 l.142` renvoie à la page 300, où la règle vise les *defensive Melee Tests* (`CRB 086 l.47`) : la Parade, pas l'Esquive ;
 - une arme **Very Long** engage jusqu'à **4 yards**, une arme **Massive** jusqu'à **6 yards**.
 
 **Sources RAW** :
 - `CRB 036 l.106`, `CRB 036 l.115-117` — **Ranged Combat** : pas d'opposition en Melee Skill sauf Dodge à Point Blank ; pas de tir Engaged sauf *Pistol* ; tir sur une cible Engaged opposable par toute Melee Skill
 - `CRB 036 l.121-129` — **Weapon Groups** : Specialisation par groupe ; mêlée hors groupe sur Weapon Skill sans Qualities et avec Flaws ; distance hors groupe interdite sauf trois exceptions
 - `CRB 036 l.133-138` — **Melee Weapon Group Special Rules** : Cavalry, Fencing, Flail
+- `CRB 020 l.169`, `CRB 086 l.73-78` — Specialisations de Melee, sans Parry ; armes du groupe **Fencing**
 - `CRB 036 l.142-145` — **Melee Weapon Reach** : +1 SL en défense contre une arme plus courte ; engagement à 4 / 6 yards
 - `CRB 086 l.33-47`, `CRB 086 l.252-254` — catégories de Reach, Reach and Defence, Quality *Pistol* (aire `equipement`)
 
@@ -716,6 +719,17 @@ La Reach (catégories : aire `equipement`, `CRB 086 l.33-47`) a deux effets en c
 > - Single-handed Cavalry Weapons count as Improvised Weapons when on foot.
 > - You may use a Fencing Weapon with Melee (Basic), but cannot use its Qualities when doing so.
 > - Using a Flail without any Advances in Melee (Flail) causes such weapons to gain the *Dangerous* Flaw. » — `CRB 036 l.135-138`
+
+> « **Specialisations:** Basic, Brawling, Cavalry, Fencing, Flail, Polearm, Two-handed. » — `CRB 020 l.169`
+
+> « | FENCING              |          |        |              |            |         |                                               |
+> | Buckler              | 1 GC     | 1      | Common       | Personal   | +SB + 1 | Parry, Undamaging                             |
+> | Foil                 | 5 GC     | 1      | Scarce       | Average    | +SB + 3 | Fast, Impale, Precise, Undamaging             |
+> | Main Gauche          | 1 GC     | 0      | Scarce       | Short      | +SB + 2 | Defensive, Impale, Parry                      |
+> | Rapier               | 5 GC     | 1      | Scarce       | Long       | +SB + 4 | Fast, Impale                                  |
+> | Swordbreaker         | 1 GC 2/6 | 0      | Rare         | Short      | +SB + 1 | Defensive, Parry, Trap Blade                  | » — `CRB 086 l.73-78`
+
+> « If your weapon is longer than your opponent's, you benefit from +1 SL to defensive Melee Tests as you find it easier to keep them at bay. » — `CRB 086 l.47`
 
 > « - When opposing a Melee Attack Test, you gain +1 SL if the attacker's weapon is shorter than yours.
 > - If your weapon is Very Long, you can Engage enemies up to 4 yards away, or 6 yards if its Reach is Massive. » — `CRB 036 l.144-145`
@@ -845,9 +859,11 @@ Le résultat étant **choisi**, rien n'empêche dans le texte de choisir un doub
 
 ## Outnumbering — Outnumbering et Surrounded
 
-**Outnumbering.** On surpasse en nombre un adversaire **seulement si son camp compte au moins deux fois plus de combattants Engaged** que le sien ; **seuls les combattants Engaged les uns avec les autres** comptent ; au doute, **le GM décide** (`CRB 036 l.191`). Le Talent *Combat Master* fait compter son porteur pour deux (aire `talents`, `CRB 021 l.137`) ; les créatures plus grandes comptent pour plusieurs **quand on cherche si elles sont surpassées en nombre**, mais **pas** quand on cherche si leur camp surpasse : la règle est asymétrique (aire `bestiaire`, `CRB 115 l.244-256`).
+**Outnumbering.** On surpasse en nombre un adversaire **seulement si son camp compte au moins deux fois plus de combattants Engaged** que le sien ; **seuls les combattants Engaged les uns avec les autres** comptent ; au doute, **le GM décide** (`CRB 036 l.191`). Le Talent *Combat Master* fait compter son porteur pour deux (aire `talents`, `CRB 021 l.137`) ; une créature compte selon sa Taille **quand on cherche si elle est surpassée en nombre** (`CRB 115 l.246`), et l'exemple compte aussi selon leur Taille les créatures du camp qui surpasse (`CRB 115 l.254`) ; seule exception, une créature qui en surpasse de **plus petites** qu'elle compte pour une (`CRB 115 l.256`) (aire `bestiaire`, `CRB 115 l.244-256`).
 
 > « Larger creatures count as several creatures for the sake of working out if they are outnumbered in combat. » — `CRB 115 l.246`
+
+> « So, you would need 4 *Size (Average)* creatures to outnumber a *Size (Large)* creature by 2 to 1, or 4 *Size (Large)* creatures to outnumber a *Size (Monstrous)* creature by 2 to 1. » — `CRB 115 l.254`
 
 > « Conversely, since larger opponents are daunting enough, they do not count as multiple opponents when working out if they receive a bonus for outnumbering smaller creatures. Thus, 2 *Size (Large)* Ogres outnumber 1 *Size (Average)* Human 2 to 1, not 4 to 1. » — `CRB 115 l.256`
 
@@ -859,7 +875,7 @@ Le résultat étant **choisi**, rien n'empêche dans le texte de choisir un doub
 - `CRB 036 l.191` — **Outnumbering** : au moins deux fois plus de combattants Engaged, seuls les Engaged comptent, le GM tranche au doute
 - `CRB 036 l.195` — **Surrounded** : aucune voie de fuite, en général trois attaquants, deux en espace confiné
 - `CRB 021 l.137` — *Combat Master* (aire `talents`)
-- `CRB 115 l.244-256` — **Outnumbering Larger Creatures**, asymétrique (`l.246`, `l.256`) (aire `bestiaire`)
+- `CRB 115 l.244-256` — **Outnumbering Larger Creatures** : compte par Taille (`l.246`), exemple qui compte aussi le camp qui surpasse (`l.254`), exception du plus grand qui surpasse plus petit (`l.256`) (aire `bestiaire`)
 
 > « You outnumber an opponent only if your side has at least twice as many Engaged combatants as theirs. Only combatants Engaged with one another count when determining this. If there is any doubt, the GM decides who outnumbers whom. » — `CRB 036 l.191`
 
@@ -1011,6 +1027,15 @@ Le combat monté suit les règles ordinaires, **avec ces ajouts** (`CRB 036 l.23
 La plupart des montures étant plus grandes que les personnages, elles peuvent causer *Fear* et gagner d'autres avantages de combat (aire `bestiaire`, `CRB 036 l.246`).
 
 **Silence RAW** : le chapitre ne dit pas si une monture *Trained (War)* agit à son propre Turn, avec sa propre Action, ni si elle attaque d'elle-même ; ni `CRB 036 l.242`, ni `CRB 032 l.55`, ni `CRB 115 l.354` ne le règlent. Silence RAW, non tranché ici.
+
+**Lectures maison révisables** (#6163) :
+
+- « every Test involving them » (`CRB 032 l.55`) : tout Test **fait** par la monture chevauchée ou par son cavalier, en bataille ; jamais un Test qui les vise ;
+- « most likely they will simply flee » (`CRB 032 l.55`) laisse la fuite au MJ : règle optionnelle maison à modéliser, suivie par #6793 ;
+- la Charge montée peut compter le Strength Bonus de la monture : le meilleur des deux Strength Bonus, avec la **Taille du cavalier** (`CRB 036 l.243`) ; les Dégâts de Taille au 5e sont suivis par #6741 ;
+- *Skittish* ne retire pas son Turn à la monture (`CRB 115 l.274`) : la monture chevauchée qui le porte garde son tour.
+
+**Dépendances** : toucher le cavalier (`CRB 036 l.241`) suppose le Test opposé de toucher (`CRB 070 l.35`), qui n'existe pas au code ; l'Esquive des manœuvres hors de l'environnement de défense est suivie par #6715 ; le Ride Test en Free Action (`CRB 036 l.239`) est suivi par #6790.
 
 **Sources RAW** :
 - `CRB 036 l.237` — le combat monté suit les règles ordinaires, plus les ajouts

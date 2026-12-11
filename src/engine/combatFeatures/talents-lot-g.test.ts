@@ -99,7 +99,8 @@ describe('initiative / économie d’action (LDB 10)', () => {
     expect(runMovementBonus(mk([{ name: 'Sprinter', times: 1 }]))).toBe(1);
     expect(fleeMovementBonus(mk([{ name: 'Fuite !', times: 1 }]))).toBe(1);
     expect(hasSurpriseSave(mk([{ name: 'Vigilance', times: 1 }]))).toBe(true);
-    expect(outnumberCountBonus(mk([{ name: 'Maîtrise du combat', times: 2 }]))).toBe(2);
+    expect(outnumberCountBonus(mk([{ name: 'Maîtrise du combat', times: 2 }]), 'defense')).toBe(2);
+    expect(outnumberCountBonus(mk([{ name: 'Maîtrise du combat', times: 2 }]), 'attaque'), 'au 4e, seulement dépassé (LDB 10 l.765)').toBe(0);
   });
 });
 

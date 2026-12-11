@@ -23,7 +23,7 @@ const bande = (id: 'minuscule' | 'moyenne' | 'enorme', min: number, max: number 
 const neutre = { minuscule: 0, tresPetite: 0, petite: 0, moyenne: 0, grande: 0, enorme: 0, monstrueuse: 0 };
 /** Trois navires de longueurs déclarées, et la colonne « Taille » qui les classe (MDG 12 l.123-129). */
 const cat = catalogueDeTest({
-  'sizes.json': { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles du tir', cranCRB: neutre, shipboardEnc: neutre, footprintSide: { ...neutre, moyenne: 1 } },
+  'sizes.json': { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles du tir', cranCRB: neutre, compteAuSurnombre: { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 1, enorme: 1, monstrueuse: 1 }, shipboardEnc: neutre, footprintSide: { ...neutre, moyenne: 1 } },
   'regles.json': [{
     id: 'taille-cible-au-tir', type: 'regles', label: 'Taille de la cible au tir', desc: '', source: { book: 'livre-de-base', page: 162 },
     rangees: RANGEES_DE_REGLE['taille-cible-au-tir'].map((id) => ({ id, label: id, valeur: 0, famille: 'circonstance' as const })),
@@ -37,13 +37,13 @@ const cat = catalogueDeTest({
   },
   'reglesOptionnelles.json': [
     ...REGLES_DES_FLUX,
-    { id: 'combat-longueur-arme', type: 'reglesOptionnelles', label: 'Longueur d’arme', ref: 'LDB 62 l.172', group: 'Combat', kind: 'flag', default: false },
+    { id: 'combat-longueur-arme', type: 'reglesOptionnelles', label: 'Longueur d’arme', ref: 'LDB 62 l.172', group: 'Combat', kind: 'flag', default: false, coeur: '4e' },
     { id: 'combat-plafond-bonus-difficulte', type: 'reglesOptionnelles', label: 'Plafond des bonus de Difficulté',
       ref: 'LDB 14 l.95', group: 'Combat', kind: 'param', default: 60, min: 0, max: 100 },
     { id: 'combat-plafond-malus-difficulte', type: 'reglesOptionnelles', label: 'Plafond des malus de Difficulté',
       ref: 'LDB 14 l.95', group: 'Combat', kind: 'param', default: 30, min: 0, max: 100 },
   ],
-  'weaponGroups.json': [{ id: 'armes-de-siege', type: 'weaponGroups', label: 'Armes de siège', kind: 'weapon', maniement: 'poings', siege: true, source }],
+  'weaponGroups.json': [{ id: 'armes-de-siege', type: 'weaponGroups', label: 'Armes de siège', kind: 'weapon', siege: true, source }],
 });
 
 /**

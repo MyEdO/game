@@ -242,21 +242,6 @@ describe('Taille — Frappe Mortelle (cleave) + Piétinement (LDB 85 l.362/387)'
   });
 });
 
-describe('Taille — défense −2 DR/catégorie en parade (LDB 85 l.370)', () => {
-  const moy = mk({ size: 'moyenne', weapons: [sword] });
-  const atk = evaluateTest(30, cibleDuTest(50)); // DR 2
-  const def = evaluateTest(30, cibleDuTest(60)); // DR 3 (le défenseur l'emporterait : 3 > 2)
-  it('un Moyen parant un Énorme subit −4 DR → l’attaquant touche', () => {
-    expect(finishMelee(mk({ size: 'enorme' }), moy, sword, atk, def, 'parade', { catalogue: cat, rng: makeRNG(1595) }, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat).hit).toBe(true);
-  });
-  it('en esquive, aucune pénalité de Taille → le défenseur évite', () => {
-    expect(finishMelee(mk({ size: 'enorme' }), moy, sword, atk, def, 'esquive', { catalogue: cat, rng: makeRNG(1595) }, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat).hit).toBe(false);
-  });
-  it('attaquant de même Taille : parade normale (pas de pénalité)', () => {
-    expect(finishMelee(mk({ size: 'moyenne' }), moy, sword, atk, def, 'parade', { catalogue: cat, rng: makeRNG(1595) }, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat).hit).toBe(false);
-  });
-});
-
 describe('Taille — Dégâts ×N + Atouts conférés (LDB 85 l.360-361)', () => {
   const ranged = { label: 'Arc', type: 'distance' as const, damage: { plusBF: false, flat: 8 }, qualities: [] };
   it('attaquant Énorme (+2 cat) vs Moyen : ×2 + Dévastatrice + Percutante, AVANT soak', () => {
@@ -305,7 +290,7 @@ describe('AttackResult — détail des jets (breakdown) pour la modale', () => {
  * Z5c (`docs/ajouter-un-flux-de-jet.md`) — le RÉSOLVEUR du Test opposé dit POURQUOI il a tranché, sur la LIGNE
  * du camp concerné : le départage à la valeur nue (LDB 12 l.160) n'est jamais une déduction de l'UI.
  * L'annotation est CONDITIONNÉE aux DR que les lignes AFFICHENT (les DR naturels) : un verdict rendu
- * sur des DR AJUSTÉS (Taille en Parade, Défensive…) reste MUET — sa phrase citerait une égalité de DR
+ * sur des DR AJUSTÉS hors lignes (Lente, Défensive…) reste MUET — sa phrase citerait une égalité de DR
  * introuvable à l'écran.
  */
 describe('AttackResult — la RAISON du départage voyage sur le détail de ligne (Z5c)', () => {
@@ -342,17 +327,17 @@ describe('AttackResult — la RAISON du départage voyage sur le détail de lign
   });
 
   it('DR naturels DIFFÉRENTS, égalité créée par un AJUSTEMENT de DR → les deux lignes se TAISENT', () => {
-    // Pénalité de Taille en Parade (LDB 85 l.370) : l'attaquant Grand retire 2 DR à la Parade du
-    // défenseur Moyen. Les lignes affichent DR 3 (attaque) et DR 5 (parade) ; le verdict, lui, se joue
-    // sur 3 contre 3 et se départage à la valeur nue (55 > 45, le défenseur l'emporte).
-    const grand = mk({ label: 'Att', size: 'grande', characteristics: { ...mk().characteristics, 'capacite-de-combat': 45 } });
-    const pareur = mk({ label: 'Def', size: 'moyenne', weapons: [sword], characteristics: { ...mk().characteristics, 'capacite-de-combat': 55 } });
+    // Lente (LDB 62 l.331) : l'arme de l'attaquant donne +1 DR à la défense, hors lignes. Les lignes affichent DR 3
+    // (attaque) et DR 2 (parade) ; le verdict se joue sur 3 contre 3 et se départage à la valeur nue (55 > 45).
+    const lente: Weapon = { ...sword, qualities: [{ id: 'lente' }] };
+    const attaquant = mk({ label: 'Att', characteristics: { ...mk().characteristics, 'capacite-de-combat': 45 } });
+    const pareur = mk({ label: 'Def', weapons: [sword], characteristics: { ...mk().characteristics, 'capacite-de-combat': 55 } });
     const atk = evaluateTest(13, cibleDuTest(45), 45); // DR 3 naturel
-    const def = evaluateTest(1, cibleDuTest(55), 55); // DR 5 naturel → 3 une fois la Taille appliquée
+    const def = evaluateTest(31, cibleDuTest(55), 55); // DR 2 naturel → 3 une fois Lente appliquée
     expect(atk.sl, 'précondition : les DR AFFICHÉS diffèrent').not.toBe(def.sl);
-    const res = finishMelee(grand, pareur, sword, atk, def, 'parade', { catalogue: cat, rng: makeRNG(1595) }, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat);
+    const res = finishMelee(attaquant, pareur, lente, atk, def, 'parade', { catalogue: cat, rng: makeRNG(1595) }, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat);
     expect(res.hit, 'précondition : le défenseur l’emporte au départage à la valeur nue').toBe(false);
-    expect(res.attackerDetail!.decided, 'aucune phrase : elle dirait « DR égaux » là où l’écran montre 3 contre 5').toBeUndefined();
+    expect(res.attackerDetail!.decided, 'aucune phrase : elle dirait « DR égaux » là où l’écran montre 3 contre 2').toBeUndefined();
     expect(res.defenderDetail!.decided).toBeUndefined();
   });
 });

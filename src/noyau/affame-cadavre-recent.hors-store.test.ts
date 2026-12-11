@@ -62,7 +62,7 @@ function poser(autres: Combatant[], affame: Partial<Combatant> = {}): void {
   ];
   const order = combatants.map((c) => c.id);
   banc.setState({
-    mode: 'battle', party: [], pendingCascade: null, pendingLogQueue: [], pendingStateRecovery: null,
+    mode: 'battle', party: [], pendingCascade: null, pendingLogQueue: [],
     scene: { id: 's', label: '', dimensions: { w: 12, h: 12 }, layers: [{ z: 0, tiles: Array(144).fill('herbe') }], entities: [], dialogues: [], triggers: [], encounters: [], flags: {} } as never,
     battle: {
       combatants, order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null,

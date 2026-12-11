@@ -638,6 +638,11 @@ describe('REGISTRE des chemins de jet (#1066) — (F) fabrication d’un pending
     expect(scanPendingJetFabrication('src/state/x.ts', src).length).toBe(1);
   });
 
+  it('fail-closed : la propriété ABRÉGÉE `skillValue` est mordue comme l’assignée', () => {
+    const src = "const { skillValue } = jet; set({ pendingX: { actorId: a.id, skillValue, difficulty: 'intermediaire', roll: null } });";
+    expect(scanPendingJetFabrication('src/state/x.ts', src).length).toBe(1);
+  });
+
   it('fail-closed : elle mord aussi `skillValue` + `roll: null` (pending pas encore roulé)', () => {
     const src = "set({ pendingX: { skillValue: v, difficulty: 'intermediaire', roll: null, sl: 0, success: false } });";
     expect(scanPendingJetFabrication('src/state/x.ts', src).length).toBe(1);

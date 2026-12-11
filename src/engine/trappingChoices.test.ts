@@ -261,7 +261,7 @@ describe('emplacementTranche — le joueur a-t-il tranché ?', () => {
 
 describe('valeursDeLEmplacement — le domaine d’une arme au choix', () => {
   const emplacement = (adresse: string) => emplacementsDeDotation(dotations(cat)).find((e) => e.adresse === adresse)!;
-  const groupeDe = (id: string) => groupeDeLArme(entreeDe('trappings', id, cat)!)?.id;
+  const groupeDe = (id: string) => groupeDeLArme(entreeDe('trappings', id, cat)!, cat);
 
   it('aucune pièce de siège ni munition parmi les armes d’un joker, nu ou de groupe (#156)', () => {
     for (const adresse of [dot([1]), dot([6]), dot([7])]) {

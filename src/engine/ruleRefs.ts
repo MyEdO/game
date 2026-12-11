@@ -61,6 +61,7 @@ export type RuleId =
   | 'portee-d-une-arme'
   | 'allonge-longueur-d-arme'
   | 'taille-modificateurs-en-combat'
+  | 'defense-contre-les-grosses-creatures'
   | 'taille-cible-au-tir'
   | 'superiorite-numerique'
   | 'attaque-de-flanc-ou-de-dos'
@@ -76,6 +77,7 @@ export type RuleId =
   | 'espace-clos'
   | 'allure-forcee-attelage'
   | 'combat-monte'
+  | 'esquive-montee'
   | 'equipe-incomplete-machine-de-guerre'
   | 'possession-pas-a-sa-taille'
   | 'tests-opposes'
@@ -114,7 +116,7 @@ export type RuleId =
 export const RANGEES_DE_REGLE = {
   viser: ['viser'],
   'viser-une-localisation': ['localisation'],
-  'superiorite-numerique': ['deux-contre-un', 'trois-contre-un'],
+  'superiorite-numerique': ['deux-contre-un', 'trois-contre-un', 'encercle'],
   'tirer-dans-le-tas': ['petit-groupe', 'groupe-important', 'foule', 'groupe'],
   'sur-la-defensive': ['sur-la-defensive'],
   'attaque-de-flanc-ou-de-dos': ['flanc-ou-dos'],
@@ -122,7 +124,8 @@ export const RANGEES_DE_REGLE = {
   'tir-en-mouvement': ['tir-en-mouvement'],
   'tir-dans-un-combat-au-corps-a-corps': ['tir-dans-la-melee'],
   'cible-en-contrebas': ['en-contrebas', 'en-hauteur'],
-  'combat-monte': ['cible-plus-petite', 'cibler-le-cavalier', 'esquive-a-cheval'],
+  'combat-monte': ['cible-plus-petite', 'cibler-le-cavalier', 'monture-non-dressee'],
+  'esquive-montee': ['esquive-montee'],
   'possession-pas-a-sa-taille': ['possession-pas-a-sa-taille'],
   'cible-dissimulee': ['penombre', 'noir', 'combat-rapproche-dans-le-noir', 'obscurite'],
   'climat-extreme': ['climat-extreme'],
@@ -137,7 +140,8 @@ export const RANGEES_DE_REGLE = {
   'main-secondaire': ['main-secondaire', 'parade-main-secondaire'],
   'retenue-du-gantelet-verrouille': ['retenue'],
   'taille-modificateurs-en-combat': ['plus-petit'],
-  'allonge-longueur-d-arme': ['arme-plus-longue'],
+  'defense-contre-les-grosses-creatures': ['ecart-1', 'ecart-2', 'ecart-3', 'ecart-4', 'ecart-5', 'ecart-6'],
+  'allonge-longueur-d-arme': ['arme-plus-longue', 'parade-arme-plus-longue'],
   'equipe-incomplete-machine-de-guerre': ['equipe-incomplete'],
   avantage: ['par-point'],
   soutien: ['aide'],

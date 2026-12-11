@@ -5,6 +5,7 @@
  */
 import type { Combatant } from '../engine/types';
 import type { RNG } from '../engine/dice';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { baseWithTraits, bonus, effectiveChar } from '../engine/characteristics';
 import { talentInitiativeBonus } from '../engine/combatFeatures/dispatch';
 import { rule } from '../engine/policy';
@@ -37,15 +38,15 @@ export function rollInitiative(c: Combatant, rng: RNG): number {
 /**
  * Ordre d'initiative (`battle.order`) à partir des combattants (Initiative DÉJÀ fixée) : trie par Initiative
  * (`initiativeOrder`), puis place les porteurs d'arme « Lente » en dernier (LDB 62 l.331). À l'échelle MER, EXCLUT
- * les PASSAGERS (`isPassengerInBattle` : équipage d'une coque — le NAVIRE agit en unité, MDG 14). Les passagers
- * RESTENT dans `battle.combatants` ; seul leur slot d'`order` est retiré. Au person-scale (ou sans navire), `order`
- * est inchangé — y compris les MONTURES, qui gardent leur tour (RAW Combat monté LDB 14 l.182). PUR.
+ * les PASSAGERS (`isPassengerInBattle` : équipage d'une coque — le NAVIRE agit en unité, MDG 14), et les montures sans
+ * tour propre sous `cat` (`isControlledMount`). Les exclus RESTENT dans `battle.combatants` ; seul leur slot d'`order`
+ * est retiré. LDB 14 l.182 ; CRB 115 l.274. PUR.
  * `rng` : départage RAW des égalités EXACTES d'Initiative+Agilité par Test d'Agilité (LDB 13 l.31),
  * propagé à `initiativeOrder`.
  */
-export function combatOrder(all: Combatant[], merScale: boolean, rng: RNG): string[] {
-  // Exclus de l'ordre : PASSAGERS de coque (échelle MER) ET montures Nerveux CHEVAUCHÉES (LDB 14 l.182 —
-  // pas de tour propre tant qu'elles sont montées). Elles RESTENT dans `combatants` (ciblables, prennent des coups).
-  const ordered = initiativeOrder(all, rng).filter((c) => !isPassengerInBattle(c, all, merScale) && !isControlledMount(c));
+export function combatOrder(all: Combatant[], merScale: boolean, rng: RNG, cat: Catalogue): string[] {
+  // Exclus de l'ordre, restés dans `combatants` : PASSAGERS de coque (MDG 14) et montures sans tour propre
+  // (`isControlledMount`, LDB 14 l.182 ; CRB 115 l.274).
+  const ordered = initiativeOrder(all, rng).filter((c) => !isPassengerInBattle(c, all, merScale) && !isControlledMount(c, cat));
   return [...ordered.filter((c) => !strikesLast(c.weapons)), ...ordered.filter((c) => strikesLast(c.weapons))].map((c) => c.id);
 }

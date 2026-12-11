@@ -10,10 +10,10 @@ const source = { book: 'livre-de-base', page: 296 } as const;
 const cat = catalogueDeTest({
   'weaponGroups.json': [
     {
-      id: 'escrime', type: 'weaponGroups', label: 'Escrime', kind: 'weapon', maniement: 'escrime', source,
+      id: 'escrime', type: 'weaponGroups', label: 'Escrime', kind: 'weapon', source,
       qualities: [{ id: 'rapide' }, { id: 'empaleuse' }],
     },
-    { id: 'base', type: 'weaponGroups', label: 'Base', kind: 'weapon', maniement: 'lame1m', source },
+    { id: 'base', type: 'weaponGroups', label: 'Base', kind: 'weapon', source },
   ],
 });
 
@@ -54,7 +54,7 @@ describe('resolveQualities — qualités de famille', () => {
     if (!idLu.success) throw idLu.error;
     const groupe = {
       id: idGroupe, type: 'weaponGroups', label: 'Groupe de lancer', kind: 'weapon', combat: 'distance',
-      maniement: 'jet', source,
+      source,
     } as const;
     const a = catalogueDeTest({
       ...livreDe(avecQualite),

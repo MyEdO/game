@@ -46,7 +46,7 @@ import { skillBaseValue, testValue, type TestDesigne } from './skills';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { getTestPolicy } from './testPolicy';
 import { catalogueDu } from './catalogueDu';
-import { coeurDeLaPartie, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, entreeDe, regle, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
@@ -148,7 +148,7 @@ import {
   reglesIgnorees,
   sniperRangeAdjust,
 } from './combatFeatures/dispatch';
-import { isEngagedWith, meleeReachRank } from './engagement';
+import { armePlusLongue, isEngagedWith } from './engagement';
 import { hullHitAdjust } from './shipMelee';
 import {
   lancerDuTableau,
@@ -267,7 +267,7 @@ function penaliteEviteeEnOpposition(c: Combatant, weapon: Weapon, ctx: ContexteD
 function acceptableSpecs(c: Combatant, weapon: Weapon, kind: 'melee' | 'distance', ctx: ContexteDuTest): SpecAcceptance[] {
   const maniement = kind === 'melee' ? maniementRetenu(c, weapon, weapon.hands, ctx.cat, penaliteEviteeEnOpposition(c, weapon, ctx)) : undefined;
   if (maniement) return [{ spec: maniement.groupe, mode: 'complet' }];
-  const gid = groupeDeLArme(weapon) ?? ''; // id de Groupe d'arme (`WeaponGroupData.id`). AA 10 l.178-193 ; AA 10 l.230
+  const gid = groupeDeLArme(weapon, ctx.cat) ?? ''; // id de Groupe d'arme (`WeaponGroupData.id`). AA 10 l.178-193 ; AA 10 l.230
   if (!gid) return [];
   if (gid === 'poudre-noire' || gid === 'poudre-noire-et-ingenierie')
     return [{ spec: 'poudre-noire', mode: 'complet' }, { spec: 'ingenierie', mode: 'complet' }]; // LDB 62 l.192
@@ -857,7 +857,7 @@ export function frozenDifficulty(d: RollBreakdown | undefined): AttackCompositio
 
 /** Liste commune des modificateurs de cible en défense pour le pré-jet (`previewDefense`),
  *  le jet (`rollMeleeDefender`) et le détail résolu (`combineOpposed`).
- *  LDB 62 l.298-302 */
+ *  LDB 62 l.298-302 ; CRB 086 l.47 ; CRB 036 l.142, l.144 */
 export function defenseTargetMods(
   defender: Combatant,
   mode: DefenseMode,
@@ -869,15 +869,13 @@ export function defenseTargetMods(
   const mods = defenseModifiers(defender, mode, defenseEnv, parryWeapon, cat);
   const rapide = mode === 'parade' ? rapideParryMod(vsWeapon, parryWeapon, cat) : 0;
   if (rapide) mods.mods.push({ label: 'Rapide', value: rapide, famille: 'jet', ref: RULE_REF.rapide });
+  if (mode === 'parade' && vsWeapon && armePlusLongue(parryWeapon, vsWeapon)) verser(mods, ligneDeRegle('allonge-longueur-d-arme', 'parade-arme-plus-longue', undefined, cat));
   return mods;
 }
 
 /** LDB 62 l.172 ; LDB 62 l.28, l.158 */
 export function weaponReachPenalty(attackerWeapon: Weapon, targetMelee: Weapon | undefined, cat: Catalogue = catalogueDuProcessus()): LigneDeModificateur | null {
-  if (!regle('combat-longueur-arme', cat)) return null;
-  const target = meleeReachRank(targetMelee);
-  const attacker = meleeReachRank(attackerWeapon);
-  return target != null && attacker != null && target > attacker ? ligneDeRegle('allonge-longueur-d-arme', 'arme-plus-longue', undefined, cat) : null;
+  return regleActive('combat-longueur-arme', cat) && armePlusLongue(targetMelee, attackerWeapon) ? ligneDeRegle('allonge-longueur-d-arme', 'arme-plus-longue', undefined, cat) : null;
 }
 
 /**
@@ -1352,10 +1350,9 @@ export function finishMelee(
 /**
  * Cœur PARTAGÉ du Test OPPOSÉ — à partir des jets d'attaque/défense DÉJÀ obtenus + du breakdown
  * d'attaque `atkBd` (libellé « Corps à corps » vs « Projectiles », construit par l'appelant avec SES
- * mods : la mêlée via `finishMelee`, le tir DÉFENDU via `resolveRanged` — défense RAW Protectrice 2+/
- * Bout Portant/tireur Engagé). drAdjust : Défensive (déf.) +1 DR (l.273), À Enroulement (att.) -1 DR
- * (l.259), pénalité de Taille en Parade (LDB 85 l.370) ; Protectrice (LDB 62 l.296) → Indice PA
- * partout en Parade. Imprécise/Pratique/Peu Fiable/Lente modulent le DR du Test (LDB 62/60).
+ * mods : la mêlée via `finishMelee`, le tir DÉFENDU via `resolveRanged`). Ajustements de DR hors lignes :
+ * `vsDefenseDRAdjust`, `parryDRAdjust`, `craftTestDRAdjust`, `offTerrainTestDR`, `attackTestDR` ; `protectriceAP` aux dégâts.
+ * LDB 62 l.223, l.240, l.296, l.331 ; LDB 12 l.160
  */
 function combineOpposed(
   attacker: Combatant,
@@ -1371,15 +1368,13 @@ function combineOpposed(
 ): AttackResult {
   const { location, dmgProxy } = opts;
   const parryWeapon = opts.parryWeapon ?? defaultParryWeapon(defender);
-  const noSize = !!attacker.swarm || !!defender.swarm; // Nuée : ignore toutes les règles de Taille (LDB 85 l.253)
-  const parrySizePenalty = defenseMode === 'parade' && !noSize ? 2 * Math.max(0, sizeGap(attacker.size, defender.size, cat)) : 0;
   const defLabel = defenseMode === 'social' ? (opts.sub?.label ?? DEFENSE_LABEL.parade) : DEFENSE_LABEL[defenseMode];
   // Difficulté de la DÉFENSE : mêmes modificateurs que le jet réellement roulé (`defenseTargetMods`,
   // Rapide compris) — sans lui, la ligne résolue annoncerait une Difficulté que la cible contredit. Son DR compté
   // (`modsDR`) est celui qu'oppose la défense. CRB 024 l.58-75
   const defBd = bd(defLabel, defenseValue(defender, defenseMode, parryWeapon, opts.sub?.base, cat), def, composeAttack(defenseTargetMods(defender, defenseMode, opts.defenseEnv, parryWeapon, weapon, cat), cat), cat, defenseMode);
   const atkSL = attackTestDR(attacker, defender, weapon, atkBd, weapon.type === 'distance' ? 'distance' : 'melee', cat);
-  const defSL = defBd.sl - parrySizePenalty + vsDefenseDRAdjust(weapon, cat)
+  const defSL = defBd.sl + vsDefenseDRAdjust(weapon, cat)
     + (defenseMode === 'parade' ? parryDRAdjust(parryWeapon, weapon, cat) + craftTestDRAdjust(parryWeapon, defBd.success, cat) : 0)
     + offTerrainTestDR(defender, cat);
   const policy = getTestPolicy(cat);
@@ -1387,10 +1382,8 @@ function combineOpposed(
   const usedParry = defenseMode === 'parade' ? parryWeapon : undefined; // arme de parade (Critiques opposés / Piège-lame)
   // Z5c — la RAISON du départage (LDB 12 l.160) va sur la LIGNE du camp qu'elle explique : le
   // résolveur la dit une fois, l'affichage n'a rien à déduire ni à recomparer.
-  // CONDITION d'annotation : les DR que les lignes AFFICHENT (`atkBd.sl`/`defBd.sl`)
-  // doivent être égaux EUX AUSSI. Les ajustements de DR (Taille en Parade, Défensive, Peur/Haine…)
-  // entrent dans le verdict sans paraître sur les lignes : quand ils créent ou effacent l'égalité,
-  // la phrase citerait des DR que l'écran ne montre pas. Ces cas restent MUETS (périmètre #1152).
+  // L'annotation exige aussi l'égalité des DR AFFICHÉS (`atkBd.sl`/`defBd.sl`) : les ajustements hors lignes
+  // (`atkSL`, `defSL`) n'y paraissent pas. #1152
   const [atkWhy, defWhy] = atkBd.sl === defBd.sl ? opposedReasons(opp) : [undefined, undefined];
   const atkLine = atkWhy ? { ...atkBd, decided: atkWhy } : atkBd;
   const defLine = defWhy ? { ...defBd, decided: defWhy } : defBd;

@@ -511,8 +511,7 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
 
   /**
    * RANGÉE DÉFENSE — la ligne adverse du pré-jet annonce la Difficulté que le défenseur subira
-   * VRAIMENT. Pour un défenseur monté (`LDB 14 l.184`), la résolution passe la pénalité d'esquive au
-   * jet ; l'aperçu doit dire la même. Les deux lisent la même liste (`defenseTargetMods`) et les mêmes
+   * VRAIMENT. Défenseur monté (fiche `esquive-montee`) : l'aperçu dit ce que la résolution passe au jet. Les deux lisent la même liste (`defenseTargetMods`) et les mêmes
    * lignes de contexte (`defenseEnv`).
    */
   it('la rangée DÉFENSE dit la même Difficulté avant et après le jet (défenseur monté)', () => {
@@ -527,7 +526,7 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
     mountUp(b, destrier, []);
     const monte = mkGet([a, b, destrier]);
     const lignes = defenseEnv(monte(), b, a, b.weapons[0]);
-    expect(lignes.esquive.map((m) => m.ref), 'la fixture doit VRAIMENT porter la pénalité de monte').toEqual([refDeRegle('combat-monte')]);
+    expect(lignes.esquive.map((m) => m.ref), 'la fixture doit VRAIMENT porter la pénalité de monte').toEqual([refDeRegle('esquive-montee')]);
 
     const pending = previewDefense(b, { vsWeapon: a.weapons[0], defenseEnv: lignes });
     expect(pending.label).toBe('Esquive');
@@ -543,8 +542,7 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
 
   /**
    * MÊME contrat pour le TIR DÉFENDU (`LDB 13 l.135` : Protectrice 2+ / Bout Portant / tireur Engagé).
-   * La pénalité d'esquive du contexte ne dépend pas de l'arme qui attaque (`LDB 14 l.184`) : la
-   * résolution du tir la passe comme l'aperçu.
+   * Fiche `esquive-montee` : la résolution du tir la passe comme l'aperçu.
    */
   it('TIR DÉFENDU : la rangée défense et le jet résolu disent la même Difficulté (défenseur monté)', () => {
     const archer = combatant({
@@ -560,7 +558,7 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
     mountUp(b, destrier, []);
     const monte = mkGet([archer, b, destrier]);
     const lignes = defenseEnv(monte(), b, archer, b.weapons[0]);
-    expect(lignes.esquive.map((m) => m.ref), 'la fixture doit VRAIMENT porter la pénalité de monte').toEqual([refDeRegle('combat-monte')]);
+    expect(lignes.esquive.map((m) => m.ref), 'la fixture doit VRAIMENT porter la pénalité de monte').toEqual([refDeRegle('esquive-montee')]);
 
     const rd = bestRangedDefense(findTrappingById, archer, b, archer.weapons[0], 1, true, 2);
     expect(rd?.mode, 'la fixture doit VRAIMENT ouvrir une défense au tir').toBe('esquive');

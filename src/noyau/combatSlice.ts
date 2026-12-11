@@ -11,7 +11,7 @@ import type { Get, Set } from './flowTypes';
 import type { FragmentDeTables } from './tablesPosees';
 import type { CatalogueDeLaPartie, MachinerieDuNoyau } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
-import { fenetreSansTemoin, tickCombatAuto } from './combatAuto';
+import { tickCombatAuto } from './combatAuto';
 import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs';
 import { pointeurDeplace, type Jeu, type BattleState, type ShootingStanceKey } from './etat';
 import {
@@ -32,7 +32,7 @@ import { groupeAuxAguets } from './travelPostes';
 import { continueRestNights } from './restFlow';
 import { continueRiverDayAfterCascade, continueRiverDayAfterExposure } from './riverVoyageFlow';
 import { Combatant, CHAR_LABELS, DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR, type FireArc } from '../engine/types';
-import { hostStep, ouvrirLEtape, pushDisplay, pushHost, temoinSiSansJet } from './rollSeam';
+import { hostStep, idDansLaSequence, monoStep, ouvrirLEtape, pushDisplay, pushHost, rollSansPilote, temoinSiSansJet } from './rollSeam';
 import { rollLine } from './ligneDeJet';
 import { attaqueDeCle, type AttackKind, selfManeuversOf } from '../engine/creatureAttacks';
 import { battleRng } from './battleRng';
@@ -40,6 +40,7 @@ import {
   activeCombatant,
   ouvrirLaRecharge,
   etapeDeDissipation,
+  etapeDeFrenesie,
   firedWeapon,
   openAttackCascade,
   glisseDeLaMain,
@@ -128,13 +129,10 @@ import {
   startBattement,
   startDistraire,
   resolveBattement,
-  resolveDistraire,
   meilleurTestDuDistraire,
-  testsDuDistraire,
   battementFoes,
   distraireFoes,
   adversairesDuBattement,
-  adversairesADistraire,
   alliesDuRang,
 } from './combatManeuvers';
 import { resolveWeaponArea } from './combatArea';
@@ -154,7 +152,6 @@ import { mountMovement, budgetDuTourDeCourse, mountUp, harnacher, dismount, moun
 import { compagnonsDuHeros, heroCombatMount } from '../engine/mountTravel';
 import { freeTilesNear } from './summonFlow';
 import { accepteUnCavalier } from '../engine/traits/dispatch';
-import { refKey } from '../engine/careerSlots';
 import { type CombatEvent, entiteDAction, ev, evDAction, evDuGeste, evDuGesteDeLEntite, evLines, journaliser } from './combatLog';
 import { auteurDeLaCause, constaterDeces, survivreParLeDestin, type FateSaveSource } from '../engine/fortune';
 import { reprendreLOperationApresLeDestin } from './medicFlow';
@@ -183,10 +180,8 @@ import { combatConditionCtx } from './combat/flowEval';
 import type { MovementBlockReason } from './combatFlow';
 import { t } from '../i18n';
 import { backstabWeapon, coupAuJet, coupAApplique, type AttackResult } from '../engine/combat';
-import { disengageFrom, isEngaged, setContact, setEngaged, clearContact, meleeReachRank } from '../engine/engagement';
+import { disengageFrom, isEngaged, setContact, setEngaged, clearContact, armePlusLongue } from '../engine/engagement';
 import { clearGrapple, setGrapple } from '../engine/grapple';
-import { applyOps } from '../engine/ops';
-import { opPsy } from '../engine/psych/opsPsy';
 import { groupAdvantage, mirrorPools } from '../engine/advantagePool';
 import { avantageDiffere, campGain, cederLeMomentum, spendableAdvantage, startAdvantagePools } from './combat/advantagePool';
 import { alliesSansBouclier, payerLaReaction, prixDeLaReaction, reactionsDuBouclier } from './combat/porteBouclier';
@@ -306,7 +301,7 @@ import { drDuCritiqueDeNavire, synchroniserLesEtatsNavals } from '../engine/ship
 import { resolveCrewTestByRoles, crewTestSuccess, capToSuccesMinime, crewRoleValue } from '../engine/crewMorale';
 import { knownShanties } from '../engine/combatFeatures/dispatch';
 import { acquerirLeTrait } from './cibleAcquise';
-import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { combatStakeRef, derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { actionDuVerbe, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { idDeLaStructure, isInanimate, structureCombatant } from '../engine/structures';
 import { targetArc, headingToBear } from './monde/fireArc';
@@ -333,7 +328,8 @@ import { progresDeFocalisation } from './progresEtendu';
 import { aPorteeDe } from './monde/exploreNav';
 import { aiDriven, controlsCombatant, decidingSeat, refuserAuSiegeAgissant } from './netOwnership';
 import { batteryBlock, currentTargetingMode, type BattleClickOpts, type OptionsDuClic } from './targetingModes';
-import { appliquerLaRecuperation, entreeDeLaRecuperation, resolveRecoverTest } from './combat/recover';
+import { resolveRecoverTest } from './combat/recover';
+import { rollFrozenOpposedAttacker } from './combat/triggeredTest';
 import { fireRoundStartTriggers } from './combat/roundHooks';
 import { conjureFormOptions } from '../engine/conjuredWeapons';
 import type { CorpsDesReglages } from './reglagesDuJet';
@@ -374,7 +370,6 @@ import {
 import { abandonSequence, closeSequenceRound, pasVersLAbandon } from './sequenceCore';
 import { checkPartyWiped } from './partyWipe';
 import {
-  entreeDuJetDeFrenesie,
   jetImmunise,
   type CloturesDuJet,
   parryWeaponOf,
@@ -1084,10 +1079,10 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!mount) return;
       const lien: Applique = [];
       mountUp(active, mount, lien);
-      // Monture Nerveux chevauchée : elle perd son tour propre (LDB 14 l.182) → la retirer de l'ordre
-      // (et décaler le pointeur si son slot précédait l'actif). Un destrier (sans Nerveux) garde son tour.
+      // Monture sans tour propre (`isControlledMount`) : la retirer de l'ordre, et décaler le pointeur si son slot
+      // précédait l'actif. LDB 14 l.182 ; CRB 115 l.274
       const orderPatch: Partial<BattleState> = {};
-      if (isControlledMount(mount)) {
+      if (isControlledMount(mount, get().catalogue)) {
         const mIdx = battle.order.indexOf(mount.id);
         orderPatch.order = battle.order.filter((id) => id !== mount.id);
         orderPatch.baseOrder = (battle.baseOrder ?? battle.order).filter((id) => id !== mount.id);
@@ -1102,10 +1097,10 @@ export function createCombatSlice(get: Get, set: Set) {
       const active = activeCombatant(battle);
       if (!active || !active.mountId) return;
       const mount = mountOf(battle, active);
-      const wasControlled = !!mount && isControlledMount(mount); // monture Nerveux exclue de l'ordre tant que montée
+      const wasControlled = !!mount && isControlledMount(mount, get().catalogue);
       const lien: Applique = [];
       dismount(battle, scene, active, lien);
-      // La monture Nerveux redevient un combattant indépendant → réintègre l'ordre à son rang d'Initiative.
+      // Monture sans tour propre (`isControlledMount`) : réintègre l'ordre à son rang d'Initiative.
       const orderPatch: Partial<BattleState> = {};
       if (wasControlled && mount) {
         orderPatch.order = insertByInitiative(battle.order, battle.combatants, mount.id);
@@ -1365,12 +1360,9 @@ export function createCombatSlice(get: Get, set: Set) {
       const { battle } = get();
       if (!battle || battle.over || battle.movementUsed > 0) return;
       const active = activeCombatant(battle);
-      const test = active?.pos && meilleurTestDuDistraire(active, get().catalogue);
-      if (!active || !test) return;
+      if (!active?.pos || !meilleurTestDuDistraire(active, get().catalogue)) return;
       const foes = distraireFoes(get().scene, active, battle, get().catalogue);
-      const foe = foeId ? foes.find((c) => c.id === foeId) : foes[0];
-      if (!foe) return;
-      startDistraire(get, set, active, foe, test);
+      startDistraire(get, set, active, foeId ? foes.filter((c) => c.id === foeId) : foes);
     },
 
 
@@ -1785,15 +1777,22 @@ export function createCombatSlice(get: Get, set: Set) {
       // Le Test de récupération lu de la DONNÉE (`EtatData.recover`) par `resolveRecoverTest`. LDB 16 l.66, l.84
       const rt = resolveRecoverTest(active, etat, battle, get().catalogue);
       if (!rt) return; // État non récupérable par Action (pas de `recover` en donnée)
-      set({
-        pendingStateRecovery: {
-          actorId: active.id, state: etat,
-          skillLabel: rt.skillLabel, teste: rt.teste, skillValue: rt.skillValue, skillBase: rt.skillBase, difficulty: rt.difficulty,
-          opposition: rt.opposition, requireSl: rt.requireSl,
-          entangleOnFail: rt.entangleOnFail, struggleDamage: rt.struggleDamage,
-          roll: null, opponentRoll: null, netSL: 0, success: false,
-        },
-      });
+      const cat = get().catalogue;
+      const entrave = rt.opposition;
+      // Le jet de l'entrave, figé à l'ouverture : sa valeur figée sans porteur, sinon celui de sa source vivante. LDB 16 l.66 ;
+      // LDB 12 l.160, l.166
+      const aT = entrave && (entrave.value !== undefined
+        ? { ...rollSansPilote(get, undefined, entrave.jet.teste, entrave.value, entrave.difficulty, battleRng()), base: entrave.base }
+        : rollFrozenOpposedAttacker(garanti(inBattleId(battle, entrave.jet.porteur), entrave.jet.porteur, 'source de l’entrave'), entrave.jet.teste, entrave.difficulty, 0, cat));
+      const step = monoStep({
+        id: idDansLaSequence(get, 'liberation'), kind: 'liberation', label: t('fenetre.recuperation'), actor: active,
+        ligne: { test: rt.teste }, difficulty: rt.difficulty,
+        stake: derivedStake({ kind: 'etat', id: etat }, cat),
+        ...(rt.requireSL ? { requireSL: rt.requireSL } : {}),
+        meta: { etat, source: entiteDAction(actionDuVerbe(cat, 'seRemettreDeLEtat', etat)), ...(entrave && aT ? { opposed: { aT, ...(entrave.jet.porteur ? { attackerId: entrave.jet.porteur } : {}), attackerName: entrave.label, test: entrave.jet.teste, difficulty: entrave.difficulty, defenderMustWin: true } } : {}) },
+        annulable: {},
+      }, cat);
+      if (step) ouvrirLEtape(get, set, step, t('fenetre.recuperation'));
     },
     // La munition de `weaponUid` (absent → la 1re arme à distance), deux armes à distance portant chacune la sienne :
     // `choisirLaMunition` en dit la règle.
@@ -2091,7 +2090,7 @@ export function createCombatSlice(get: Get, set: Set) {
       // `combatants` (ciblable / servable) ; seul son slot d'`order` est retiré — même traitement que les passagers de
       // coque (MDG 14). Les coques-VÉHICULES, elles, GARDENT leur tour (unité navire).
       const turnlessIds = new Set(all.filter((c) => isInanimate(c) && !isVehicle(c)).map((c) => c.id));
-      const order = combatOrder(all, isMerScene(scene), battleRng()).filter((id) => !turnlessIds.has(id)); // départage RAW des égalités exactes par Test d'Ag (LDB 13 l.31)
+      const order = combatOrder(all, isMerScene(scene), battleRng(), get().catalogue).filter((id) => !turnlessIds.has(id)); // départage RAW des égalités exactes par Test d'Ag (LDB 13 l.31)
       const battle: BattleState = {
         combatants: all,
         order,
@@ -2388,8 +2387,8 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!battle || battle.over || battle.acted) return;
       const active = activeCombatant(battle);
       if (!active || !peutEntrerEnFrenesie(active, get().catalogue)) return;
-      // OUVRE la modale — le Test de FM se fait au clic « Lancer ».
-      set({ pendingFrenzy: { combatantId: active.id, result: null }, battle: { ...battle, action: null } });
+      const step = etapeDeFrenesie(get, active);
+      if (step) ouvrirLEtape(get, set, step, t('fenetre.frenesie'));
     },
 
     // ── Cumuler l'Avantage par une Compétence (LDB 09 l.305-308 : Intuition/Savoir/Survie → Int, Prière → Soc) ──
@@ -2506,7 +2505,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
 }
 
 /** Les réglages des jets du combat (`CorpsDesReglages`) : `jetRegler` les joue, dans leur phase (`REGLAGES_DU_JET`). */
-export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'attaque' | 'defense' | 'incantation' | 'cascade' | 'desengagement' | 'auContact' | 'empoignade' | 'soins' | 'battement' | 'distraire' | 'manoeuvre' | 'manoeuvreDuNavire' | 'chansonDeMarin'> {
+export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'attaque' | 'defense' | 'incantation' | 'cascade' | 'desengagement' | 'auContact' | 'empoignade' | 'soins' | 'battement' | 'manoeuvre' | 'manoeuvreDuNavire' | 'chansonDeMarin'> {
   /** Un champ de `pendingAttack` posé tel quel. */
   const attaque = <K extends 'location' | 'harpoonRopeCut' | 'withhold' | 'feinte' | 'grapple'>(champ: K) => (v: PendingAttack[K]) => {
     const pa = get().pendingAttack;
@@ -2908,24 +2907,6 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         startBattement(get, set, active, foe);
       },
     },
-    distraire: {
-      /** Re-fige le jet de l'adversaire choisi. */
-      adversaire: (foeId) => {
-        const { battle, pendingDistraire: pd } = get();
-        if (!battle || !pd) return;
-        const mover = inBattleId(battle, pd.moverId);
-        const foe = adversairesADistraire(get()).find((c) => c.id === foeId);
-        if (!mover || !foe) return;
-        startDistraire(get, set, mover, foe, pd.test);
-      },
-      // CRB 021 l.199
-      test: (cle) => {
-        const { battle, pendingDistraire: pd } = get();
-        const mover = pd && battle ? inBattleId(battle, pd.moverId) : undefined;
-        const test = mover && testsDuDistraire(mover, get().catalogue).find((r) => refKey(r.id, r.spec) === cle);
-        if (pd && test && !pd.atk) set({ pendingDistraire: { ...pd, test: structuredClone(test) } }); // #2097
-      },
-    },
     manoeuvre: {
       avantage: (n) => {
         const { battle, pendingManeuver: pm } = get();
@@ -3114,12 +3095,8 @@ export function cloturesDuCombat(get: Get, set: Set) {
       journaliser(get, set, [], 'information', { extra: pertes });
       if (pd.result === 'reussite') return set({ pendingAuContact: { ...pd, phase: 'choix' }, battle: { ...get().battle! } }); // le héros tranche
       if (pd.result === 'egalite') return applyAuContact(get, set, mover, foe, null); // statu quo, Action consommée
-      // Le foe (IA) l'emporte → au contact si SON arme est plus COURTE (il neutralise l'allonge adverse).
-      // Sans arme de mêlée, il frappe à Mains nues (« Personnelle », LDB 62 l.28/l.158) ; deux longueurs
-      // comparables sont requises pour conclure (l.172), sinon statu quo.
-      const fr = meleeReachRank(foe.weapons.find((w) => w.type === 'melee'));
-      const mr = meleeReachRank(mover.weapons.find((w) => w.type === 'melee'));
-      applyAuContact(get, set, mover, foe, fr != null && mr != null && fr < mr ? 'contact' : 'normal');
+      // Le foe (IA) l'emporte : au contact quand l'arme de `mover` est plus longue que la sienne (`armePlusLongue`). LDB 62 l.176
+      applyAuContact(get, set, mover, foe, armePlusLongue(mover.weapons.find((w) => w.type === 'melee'), foe.weapons.find((w) => w.type === 'melee')) ? 'contact' : 'normal');
     },
     // Cycle Chance/+1 DR/Pacte/Résilience (spec `grapple`) : foe (atk) figé, seul le jet de l'acteur se (re)joue.
     // « Appliquer » : le Test opposé est payé (`payerLEmpoignade`). Succès → l'acteur choisit (phase 'options') ; échec →
@@ -3150,20 +3127,6 @@ export function cloturesDuCombat(get: Get, set: Set) {
       if (!attacker || !foe) return;
       const line = resolveBattement(get, attacker, foe, lance); // MUTE le foe (et la réserve du camp)
       set({ battle: { ...markActed(get, set), action: null, log: [...get().battle!.log, evDAction('attaque', 'battement', line, attacker.id, foe.id)] } });
-      bus.emit(EVT.SCENE_DIRTY);
-      checkBattleOver(get, set);
-    },
-    // LDB 10 l.364 ; CRB 021 l.199
-    distraire: () => {
-      const { battle, pendingDistraire: pd } = get();
-      if (!battle || !pd) return;
-      const lance = garanti(pd.atk, pd.moverId, 'jet de Distraire');
-      const mover = inBattleId(battle, pd.moverId);
-      const foe = inBattleId(battle, pd.foeId);
-      set({ pendingDistraire: null });
-      if (!mover || !foe) return;
-      const { ligne, sortie } = resolveDistraire(get, set, mover, foe, lance, pd.defRoll);
-      set({ battle: { ...get().battle!, action: null, movementUsed: mountMovement(get().battle!, mover, sceneMetresPerTile(get().scene)), reachable: new Map(), log: [...get().battle!.log, evDAction('attaque', 'distraire', ligne, mover.id, foe.id), ...evLines(sortie, 'information', foe.id)] } });
       bus.emit(EVT.SCENE_DIRTY);
       checkBattleOver(get, set);
     },
@@ -3358,18 +3321,6 @@ export function cloturesDuCombat(get: Get, set: Set) {
       if (pg.pa.dualSecond) frapperDeLaSeconde(get, set, pg.pa.targetId, true);
       else openAttackCascade(get, set, pg.pa, pg.title, pg.icon, true);
     },
-    recuperation: () => {
-      const { battle, pendingStateRecovery: sr } = get();
-      if (!battle || !sr) return;
-      const a = inBattleId(battle, sr.actorId);
-      const sansTemoin = fenetreSansTemoin(get(), sr.actorId);
-      set({ pendingStateRecovery: null });
-      if (!a) return;
-      const jet = garanti(sr.roll, sr.actorId, 'jet de récupération');
-      const entrave = sr.opponentRoll;
-      const trace = sansTemoin ? [entreeDeLaRecuperation(a, sr, jet, sr.success, entrave ? { jet: entrave, vainqueur: resolveOpposed(jet, entrave).winner } : undefined)] : [];
-      finishPlayerAction(get, set, { auteur: a.id, action: actionDuVerbe(get().catalogue, 'seRemettreDeLEtat', sr.state) }, [...trace, ...appliquerLaRecuperation(get, a, sr.state, sr)], 'etat'); // consomme l'Action
-    },
     attaque: () => {
       const { battle, pendingAttack: pa } = get();
       if (!battle || !pa) return;
@@ -3560,22 +3511,6 @@ export function cloturesDuCombat(get: Get, set: Set) {
       // jetValider('incantation')). No-op si une interaction bloquante s'est ouverte (Imparfaite/révélation) — elle
       // reprendra elle-même (resumeSuspendedAI à la clôture).
       if (aiDriven(get(), caster) && get().battle) resumeEnemyTurn(get, set);
-    },
-    frenesie: () => {
-      const { battle, pendingFrenzy: pf } = get();
-      if (!battle || !pf) return;
-      const lance = garanti(pf.result, pf.combatantId, 'jet de Frénésie');
-      const c = inBattleId(battle, pf.combatantId);
-      const sansTemoin = fenetreSansTemoin(get(), pf.combatantId);
-      set({ pendingFrenzy: null });
-      if (!c) return;
-      const geste = entiteDAction('frenesie');
-      const log = [
-        ...(sansTemoin ? [entreeDuJetDeFrenesie(c, lance, get().catalogue)] : []),
-        ...(lance.success ? applyOps(c, [opPsy.pose(PSY.frenesie)], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue, source: geste }) : []),
-      ];
-      set({ battle: { ...markActed(get, set), action: null, log: [...get().battle!.log, ...evLines(log, 'frenesie', c.id, undefined, geste)] } });
-      checkBattleOver(get, set);
     },
   } satisfies Partial<CloturesDuJet>;
 }

@@ -171,9 +171,8 @@ export type QualiteDeRepos = z.output<typeof qualiteDeReposSchema>;
 export const roleAmbiantSchema = enumNomme({ repas: 'Se nourrit', priere: 'Prie', tapi: 'Se recroqueville', debout: 'Se tient debout', hurlement: 'Hurle' });
 export type RoleAmbiant = z.infer<typeof roleAmbiantSchema>;
 
-/** Maniement d'une arme : l'axe d'ANIMATION (prise physique), distinct du Groupe de règles — UNE déclaration
- *  pour les racines de `apparences.json` (`defs/apparences.ts`) et les Groupes d'arme de `weaponGroups.json`
- *  (`defs/weaponGroups.ts`), lus par `maniementDe` (`src/noyau/animation.ts`). #3076 */
+/** Maniement d'une arme : l'axe d'ANIMATION (prise physique), distinct du Groupe de règles, déclaré par les racines de
+ *  `apparences.json` (`defs/apparences.ts`) et lu par `maniementDeLaForme` (`src/noyau/animation.ts`). #3076 */
 export const maniementSchema = enumNomme({
   lame1m: 'Lame à une main', escrime: 'Escrime', lourde2m: 'Arme lourde à deux mains', hampe: 'Hampe',
   lance_cav: 'Lance de cavalerie', fleau: 'Fléau', parade: 'Parade', poings: 'Poings',
@@ -737,8 +736,8 @@ export const combatFeatureSchema = z.lazy(() =>
     transmetLElanAuRang: z.literal(true).optional(),
     /** Le mode de touche que le porteur arme (`Combatant.modeDeTouche`). CRB 021 l.63 */
     armeLeModeDeTouche: modeDeToucheSchema.optional(),
-    /** Maîtrise du combat : compte pour 1+niveau personnes au calcul du surnombre. */
-    outnumberCount: z.boolean().optional(),
+    /** Les camps du Surnombre où le porteur compte niveau personnes de plus. LDB 10 l.765 ; CRB 021 l.137 */
+    outnumberCount: z.array(enumNomme({ attaque: 'Attaque', defense: 'Défense' })).optional(),
     /** Cœur vaillant : tente de retirer le Brisé même Engagé (Calme en fin de Round). */
     braveheart: z.boolean().optional(),
     /** Sans peur (LDB 10 l.1051) : PAS une immunité — détecte que le porteur a le Talent contre

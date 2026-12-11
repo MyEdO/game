@@ -25,7 +25,7 @@ import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { rangDeLEmplacement } from '../data/schemas/grammaire/avancement';
 import { entreeOuverte } from '../data/schemas/catalogue/marqueurs';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { poolDeSpecs, refusDeSpec } from '../data/schemas/catalogue/ids';
+import { poolDeSpecs, refLueSous, refusDeSpec, specsLuesSous } from '../data/schemas/catalogue/ids';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { domainSpellsKnown } from './grimoire';
 import { t } from '../i18n';
@@ -74,12 +74,12 @@ export interface CareerSlot {
 
 /**
  * Pool de spécialisations PROPOSÉES par une option joker sous `cat` — SOURCE UNIQUE : la liste restreinte
- * `specOptions` (« (A ou B) »), sinon `poolDeSpecs` de la def, résolue par `optionId` + `kind`. Valeurs
- * = ids de spec. `[]` si la def ne porte aucune spec ou n'est pas au catalogue.
+ * `specOptions` (« (A ou B) ») lue par `specsLuesSous`, sinon `poolDeSpecs` de la def, résolue par `optionId` + `kind`.
+ * Valeurs = ids de spec. `[]` si la def ne porte aucune spec ou n'est pas au catalogue.
  */
 export function wildcardSpecs(o: Pick<SlotOption, 'optionId' | 'specOptions'>, kind: 'skill' | 'talent', cat: Catalogue = catalogueDuProcessus()): string[] {
-  if (o.specOptions) return o.specOptions;
   const def = entreeDe(kind === 'skill' ? 'skills' : 'talents', o.optionId, cat);
+  if (o.specOptions) return specsLuesSous(def, o.specOptions, cat);
   return def ? poolDeSpecs(def, cat) : [];
 }
 
@@ -100,12 +100,13 @@ export function parseRefKey(key: string): { id: string; spec?: string } {
 }
 
 /** `AdvancementRef` STRUCTURÉ → `SlotOption[]` — lecture DIRECTE de la donnée (id→libellé via `refLabel`,
- *  jamais de re-parse de prose). `label` reste un LIBELLÉ d'affichage. */
-export function slotOptionsFromRef(category: string, a: AdvancementRef, cat: Catalogue = catalogueDuProcessus()): SlotOption[] {
+ *  jamais de re-parse de prose), lue par `refLueSous`. `label` reste un LIBELLÉ d'affichage. */
+export function slotOptionsFromRef(category: 'skills' | 'talents', a: AdvancementRef, cat: Catalogue = catalogueDuProcessus()): SlotOption[] {
   if ('id' in a) {
     const label = refLabel(category, { id: a.id }, undefined, cat);
-    if (a.choix == null) return [{ label, optionId: a.id, ...(a.spec ? { spec: a.spec } : {}), wildcard: false }];
-    return [{ label, optionId: a.id, wildcard: true, ...(Array.isArray(a.choix) ? { specOptions: a.choix } : {}), ...(a.choix === 'toutes' ? { toutes: true as const } : {}) }];
+    const lue = refLueSous(category, a, cat);
+    if (lue.choix == null) return [{ label, optionId: a.id, ...(lue.spec ? { spec: lue.spec } : {}), wildcard: false }];
+    return [{ label, optionId: a.id, wildcard: true, ...(Array.isArray(lue.choix) ? { specOptions: lue.choix } : {}), ...(lue.choix === 'toutes' ? { toutes: true as const } : {}) }];
   }
   if ('of' in a) return a.of.flatMap((x) => slotOptionsFromRef(category, x, cat));
   return [{ label: advancementLabel(category, a, cat), wildcard: false }]; // tirage aléatoire (« N Talent aléatoire »)
@@ -137,9 +138,12 @@ function resumeDesOptions(options: SlotOption[]): string {
   return options.map((o) => `${refKey(o.optionId ?? '', o.spec)}${o.wildcard ? '*' : ''}`).join('+');
 }
 
-/** Slots de COMPÉTENCES disponibles au niveau `level` : cumul des niveaux ≤ courant (LDB 07 l.76). */
+/** Slots de COMPÉTENCES disponibles au niveau `level` : cumul des niveaux ≤ courant (LDB 07 l.76), un emplacement
+ *  sans désignation que couvre déjà un emplacement antérieur aux mêmes options omis. LDB 07 l.124 ; #6163 */
 export function skillSlots(levels: readonly EmplacementsDuNiveau[], level: number, cat: Catalogue = catalogueDuProcessus()): CareerSlot[] {
-  return levels.filter((l) => l.level <= level).flatMap((l) => slotsOfLevel(l, 'skill', cat));
+  const slots = levels.filter((l) => l.level <= level).flatMap((l) => slotsOfLevel(l, 'skill', cat));
+  const resumes = slots.map((s) => resumeDesOptions(s.options));
+  return slots.filter((s, i) => s.needsChoice || slots.findIndex((x, j) => !x.needsChoice && resumes[j] === resumes[i]) === i);
 }
 
 /** L'emplacement de la Compétence de gain du héros : celui que désigne le `gain` du Niveau 1 de sa carrière. LDB 07 l.82 ; CRB 018 l.65 */

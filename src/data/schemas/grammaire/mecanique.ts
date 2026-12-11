@@ -2557,6 +2557,7 @@ function testDeDonnee<E extends z.ZodType, A extends z.core.$ZodShape>(enjeu: E,
       nommerCeQueTesteLeJet(v, ctx);
       borneLesVoies(v, ctx);
       regardeALaVue(v, ctx);
+      tranchePlutotQueSeuil(v, ctx);
     }),
     { stake: { label: "enjeu" }, ...metaDuTestAvantLaDecision, ...metaDeLAjout, ...metaDuTestApresLaDecision },
   ), 'testDeDonnee', 'test');
@@ -2607,6 +2608,12 @@ function borneLesVoies(v: Readonly<Record<string, unknown>>, ctx: z.RefinementCt
   for (const champ of CHAMPS_SANS_VOIES)
     if (v[champ] !== undefined) ctx.addIssue({ code: 'custom', path: [champ], message: `Test « de X ou de Y » : \`ou\` exclut \`${champ}\`.` });
   designeUneVoie(v, ctx);
+}
+
+/** Le DR requis (`requireSL`) : celui d'un Test simple, jamais d'un Test opposé (`opposed`), que la comparaison des DR
+ *  tranche. LDB 12 l.160 ; ZI 02 l.176 */
+function tranchePlutotQueSeuil(v: Readonly<Record<string, unknown>>, ctx: z.RefinementCtx): void {
+  if (v.opposed !== undefined && v.requireSL !== undefined) ctx.addIssue({ code: 'custom', path: ['requireSL'], message: '`requireSL` : un Test opposé se tranche par la comparaison des DR (`opposed`), jamais par un DR requis.' });
 }
 
 /** Les cases regardées (`regarde`) : celles d'un Test à la vue (`sense: 'vue'`). CRB 024 l.31 */

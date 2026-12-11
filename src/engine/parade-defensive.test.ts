@@ -19,7 +19,7 @@ const GROUPE = 'groupe-de-fixture';
 const PARANT = 'parant-de-fixture';
 const DEUX = 'deux-mains-de-fixture';
 const groupe = (id: string, marques = {}) =>
-  ({ id, type: 'weaponGroups', label: id, kind: 'weapon', combat: 'melee', maniement: 'lame1m', ...marques, source: SOURCE }) as const;
+  ({ id, type: 'weaponGroups', label: id, kind: 'weapon', combat: 'melee', ...marques, source: SOURCE }) as const;
 const AMBIDEXTRE = 'ambidextre-de-fixture';
 
 const cat: Catalogue = catalogueAvec({

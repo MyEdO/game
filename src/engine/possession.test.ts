@@ -66,6 +66,7 @@ const cat = catalogueDeTest({
   'sizes.json': {
     id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Barèmes de test', source,
     cranCRB: { minuscule: 0, tresPetite: 0, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 },
+    compteAuSurnombre: { minuscule: 0, tresPetite: 0, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 },
     shipboardEnc: { minuscule: 0, tresPetite: 1, petite: 3, moyenne: 6, grande: 18, enorme: 54, monstrueuse: 162 },
     footprintSide: { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 },
   },

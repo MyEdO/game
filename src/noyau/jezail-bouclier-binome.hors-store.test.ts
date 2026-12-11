@@ -13,6 +13,7 @@ import { evaluateTest, cibleDuTest } from '../engine/tests';
 import { makeRNG } from '../engine/dice';
 import type { Combatant, Weapon } from '../engine/types';
 import { findCreatureById, findTrappingById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { t } from '../i18n';
 import { spawnEnemy } from './monde/spawn';
 import { applyShipPostes } from './monde/shipPostes';
@@ -131,7 +132,7 @@ describe.each([
       X.engagedWith = [ennemi.id];
       ennemi.engagedWith = [...(ennemi.engagedWith ?? []), X.id];
       expect(peutFuir({ active: X, battle, scene: null })).toBe(false);
-      expect(refusDEsquiveDeDesengagement({ active: X, battle })).toBeNull();
+      expect(refusDEsquiveDeDesengagement({ active: X, battle, scene: null }, catalogueDuProcessus())).toBeNull();
       addCondition(X, COND.brise);
       expect(refusDuBinome(null, battle, X)).toBeNull();
       expect(peutFuir({ active: X, battle, scene: null })).toBe(true);

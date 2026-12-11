@@ -12,7 +12,7 @@ const source = { book: 'livre-de-base', page: 1 } as const;
 const CAT = catalogueDeTest({
   'weaponGroups.json': [{
     id: 'poudre-noire', type: 'weaponGroups', label: 'Poudre noire', source,
-    kind: 'weapon', combat: 'distance', maniement: 'arme_feu', poudre: true,
+    kind: 'weapon', combat: 'distance', poudre: true,
   }],
   'oups.json': {
     id: 'oups-de-test', type: 'oups', label: 'Oups de test', die: { n: 1, sides: 8 }, source,

@@ -11,14 +11,15 @@ import type { Combatant, Weapon } from '../engine/types';
 import { isOutOfAction } from '../engine/conditions';
 import { effectiveMovement, mouvementDeVol } from '../engine/encumbrance';
 import { sizeGap, type SizeCategory } from '../engine/size';
-import { fearSizeAsMount, runMovementBonus } from '../engine/combatFeatures/dispatch';
+import { fearSizeAsMount, reglesIgnorees, runMovementBonus } from '../engine/combatFeatures/dispatch';
 import type { AttackOptions } from '../engine/combat';
-import type { LigneDeModificateur } from '../engine/types';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { LigneDeModificateur, LigneDeSource } from '../engine/types';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { bonusDeForce } from '../engine/characteristics';
 import { assertAttackWeapon } from '../engine/combat';
-import { ligneDeRegle } from '../engine/reglesChiffrees';
-import { reachTiles, meleeReachTiles } from '../engine/engagement';
+import { ligneDeRegle, rangeeDeRegle } from '../engine/reglesChiffrees';
+import { reachTiles, meleeReachTiles, meleeReachRank } from '../engine/engagement';
 import { Scene, isWalkable } from './monde/scene';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { occupiesTile, footprintN, distanceDeContact } from './monde/footprint';
@@ -31,9 +32,8 @@ import type { BattleState, Jeu } from './etat';
 import { inBattleId, possessionEnJeu } from './monde/combatants';
 import { casesDansLaPortee, chebyshev } from '../engine/grid';
 import { distanceDeCourse } from '../engine/movement';
-import { effectiveTalents } from '../engine/talentEffects';
-import { itemCapability } from '../engine/capabilities';
-import { equipConflicts, recomputeLoadout } from '../engine/items';
+import { hasCapability, itemCapability } from '../engine/capabilities';
+import { equipConflicts, reachRankOf, recomputeLoadout } from '../engine/items';
 import { nomDe } from '../engine/nom';
 
 /** Ce combattant chevauche-t-il une monture (= cavalier) ? */
@@ -41,16 +41,14 @@ export const isRider = (c: Combatant): boolean => !!c.mountId;
 /** Ce combattant porte-t-il un cavalier (= monture) ? */
 export const isMount = (c: Combatant): boolean => !!c.riderId;
 
-/** Monture CHEVAUCHÉE qui ne peut pas mener sa propre Action (Trait Nerveux, LDB 14 l.182 : « une monture
- *  possédant le Trait Nerveux ne peut pas mener sa propre Action d'attaque ») → PAS de tour d'initiative
- *  propre tant qu'elle est montée (exclue de `battle.order`). Un destrier (SANS Nerveux) est « un autre
- *  combattant à part entière » et GARDE son tour ; une monture LIBRE (sans cavalier) aussi. */
-export function isControlledMount(c: Combatant): boolean {
-  return !!c.riderId && isSkittishMount(c.traits);
+/** Monture CHEVAUCHÉE sans tour d'initiative propre tant qu'elle est montée (exclue de `battle.order`) : celle dont un
+ *  Trait porte `skittishMount` sous `cat`. LDB 14 l.182 ; CRB 115 l.274 */
+export function isControlledMount(c: Combatant, cat: Catalogue): boolean {
+  return !!c.riderId && isSkittishMount(c.traits, cat);
 }
 
-/** Réinsère `id` dans une liste d'ordre triée par Initiative DÉCROISSANTE (descente d'une monture Nerveux
- *  qui retrouve son tour) — avant le premier combattant d'Initiative strictement inférieure. PUR. */
+/** Réinsère `id` dans une liste d'ordre triée par Initiative DÉCROISSANTE (descente d'une monture sans tour
+ *  propre, `isControlledMount`, qui le retrouve) — avant le premier combattant d'Initiative strictement inférieure. PUR. */
 export function insertByInitiative(orderIds: string[], combatants: Combatant[], id: string): string[] {
   if (orderIds.includes(id)) return orderIds;
   const init = (cid: string) => combatants.find((c) => c.id === cid)?.initiative ?? -Infinity;
@@ -64,11 +62,15 @@ export function insertByInitiative(orderIds: string[], combatants: Combatant[], 
 export const mountOf = (battle: BattleState, rider: Combatant): Combatant | undefined =>
   rider.mountId ? inBattleId(battle, rider.mountId) : undefined;
 
-/** Charge montée (LDB 14 l.183) : Bonus de Force et Taille de la MONTURE pour les Dégâts — `undefined`
- *  hors Charge ou sans monture. SOURCE UNIQUE du jet d'origine et de ses re-dérivations. */
-export const chargeDmgProxy = (combatants: Combatant[] | undefined, rider: Combatant, fromCharge: boolean | undefined): AttackOptions['dmgProxy'] => {
+/** Le Bonus de Force et la Taille des Dégâts d'une Charge montée, selon `chargeAvecLaTailleDeLaMonture` de la fiche
+ *  `combat-monte` sous `cat` ; `undefined` hors Charge ou sans monture. SOURCE UNIQUE du jet d'origine et de ses
+ *  re-dérivations. LDB 14 l.183 ; CRB 036 l.243 */
+export const chargeDmgProxy = (combatants: Combatant[] | undefined, rider: Combatant, fromCharge: boolean | undefined, cat: Catalogue): AttackOptions['dmgProxy'] => {
   const m = fromCharge && rider.mountId ? combatants?.find((c) => c.id === rider.mountId) : undefined;
-  return m && { sb: bonusDeForce(m), size: m.size };
+  if (!m) return undefined;
+  return entreeDe('regles', 'combat-monte', cat)?.chargeAvecLaTailleDeLaMonture
+    ? { sb: bonusDeForce(m, cat), size: m.size }
+    : { sb: Math.max(bonusDeForce(rider, cat), bonusDeForce(m, cat)), size: rider.size };
 };
 
 /** Géométrie de COMBAT d'un combattant, à partir d'une liste brute de combattants (utilisable hors
@@ -277,10 +279,6 @@ export function sweepDismountDeaths(battle: BattleState, scene: Scene): EntreeDu
 }
 
 // ── Combat monté : Mouvement & modificateurs de combat (LDB 14 l.179-184) ──────────────────────────
-/** Acrobaties équestres (LDB 10 l.30) : annule la pénalité d'Esquive du cavalier (LDB 14 l.184). */
-const hasAcrobatiesEquestres = (c: Combatant): boolean =>
-  effectiveTalents(c).some((t) => (t.times ?? 0) > 0 && t.talentId === 'acrobaties-equestres');
-
 /** Le Mouvement (caractéristique) effectif d'un combattant : celui de sa MONTURE s'il est cavalier (LDB 14 l.179),
  *  sinon le sien. Celui que lisent la Course et la Charge (LDB 15 l.18-31). */
 export function mouvementDeMarche(battle: BattleState, c: Combatant): number {
@@ -333,23 +331,49 @@ export function canMove(battle: BattleState, c: Combatant, metresPerTile: number
   return movementRemaining(battle, c, metresPerTile) > 0;
 }
 
-/** Modificateurs d'attaque liés au Combat monté, injectés dans `env` (combat.ts reste pur, ignorant des
- *  montures) : un CAVALIER frappant une cible plus petite que SA monture (LDB 14 l.180, « toute attaque ») ;
- *  en MÊLÉE, cibler un CAVALIER alors qu'on est plus petit que sa monture (l.181). */
-export function mountedAttackMods(battle: BattleState, attacker: Combatant, target: Combatant | null, kind: 'melee' | 'distance', cat: Catalogue): LigneDeModificateur[] {
+/** Les lignes de Combat monté de l'attaque de `attacker` sur `target` avec `weapon`, sur le canal de l'arme : la cible plus
+ *  petite que la monture du cavalier, bornée au Groupe `armeDuGroupe` de sa rangée ; le cavalier ciblé par plus petit que
+ *  sa monture, sauf l'arme d'Allonge `exempteDesLAllonge` ou plus longue. LDB 14 l.180-181 ; CRB 036 l.240-241 */
+export function mountedAttackMods(battle: BattleState, attacker: Combatant, target: Combatant | null, weapon: Weapon, cat: Catalogue): LigneDeModificateur[] {
   if (!target) return [];
+  const canal = weapon.type === 'distance' ? 'distance' : 'melee';
   const attMount = mountOf(battle, attacker);
-  const tgtMount = mountOf(battle, target); // la cible est-elle un cavalier ? (on frappe alors le cavalier, pas la monture)
+  const tgtMount = mountOf(battle, target);
+  const duGroupe = (): boolean => {
+    const groupe = rangeeDeRegle('combat-monte', 'cible-plus-petite', cat)?.armeDuGroupe;
+    return !groupe || groupeDeLArme(weapon, cat) === groupe.id;
+  };
+  const exempteParLAllonge = (): boolean => {
+    const exempte = rangeeDeRegle('combat-monte', 'cibler-le-cavalier', cat)?.exempteDesLAllonge;
+    const rang = meleeReachRank(weapon);
+    const seuil = reachRankOf(exempte);
+    return seuil !== null && rang !== null && rang >= seuil;
+  };
   return [
-    attMount && sizeGap(attMount.size, target.size, cat) >= 1 ? ligneDeRegle('combat-monte', 'cible-plus-petite', undefined, cat) : null,
-    kind === 'melee' && tgtMount && sizeGap(attacker.size, tgtMount.size, cat) <= -1 ? ligneDeRegle('combat-monte', 'cibler-le-cavalier', undefined, cat) : null,
+    attMount && sizeGap(attMount.size, target.size, cat) >= 1 && duGroupe() ? ligneDeRegle('combat-monte', 'cible-plus-petite', { canal }, cat) : null,
+    tgtMount && sizeGap(attacker.size, tgtMount.size, cat) <= -1 && !exempteParLAllonge() ? ligneDeRegle('combat-monte', 'cibler-le-cavalier', { canal }, cat) : null,
   ].filter((l): l is LigneDeModificateur => l !== null);
 }
 
-/** Ligne d'Esquive d'un cavalier (LDB 14 l.184), sauf Talent Acrobaties équestres ; aucune à pied. Producteur de
- *  l'Esquive de `defenseEnv`, que lisent le jet résolu, la défense réactive et le pré-jet (#1153 L4). */
+/** La ligne d'Esquive d'un cavalier, sauf qui ignore la règle `esquive-montee` ; aucune à pied. Producteur de l'Esquive
+ *  de `defenseEnv`, que lisent le jet résolu, la défense réactive et le pré-jet (#1153 L4). LDB 14 l.184 ; LDB 10 l.30 ;
+ *  CRB 036 l.244 ; CRB 021 l.698-700 */
 export function mountedDodgeMods(defender: Combatant, cat: Catalogue): LigneDeModificateur[] {
-  const l = defender.mountId && !hasAcrobatiesEquestres(defender) ? ligneDeRegle('combat-monte', 'esquive-a-cheval', undefined, cat) : null;
+  const l = defender.mountId && !reglesIgnorees(defender, cat).has('esquive-montee') ? ligneDeRegle('esquive-montee', 'esquive-montee', undefined, cat) : null;
+  return l ? [l] : [];
+}
+
+/** Les sources du Test que fait `c` en bataille sous `s`, monture chevauchée ou cavalier, quand cette monture n'a pas la
+ *  capacité `montureDeGuerre` : la rangée `monture-non-dressee` de `combat-monte` en vigueur sous `cat` ; aucune hors
+ *  bataille, à pied ou sous une monture de guerre ; un Test qui les vise n'en reçoit aucune, lecture maison de #6163.
+ *  CRB 032 l.55 ; CRB 115 l.354 ; CRB 036 l.242 */
+export function sourcesDeMonture(s: Pick<Jeu, 'battle'>, c: Combatant, cat: Catalogue): LigneDeSource[] {
+  const battle = s.battle;
+  if (!battle || !inBattleId(battle, c.id)) return [];
+  const monture = c.riderId ? c : mountOf(battle, c);
+  if (!monture || !monture.riderId || hasCapability(monture, 'montureDeGuerre', cat)) return [];
+  const l = ligneDeRegle('combat-monte', 'monture-non-dressee', undefined, cat);
+  if (l && !('sens' in l)) throw new Error('Règle « combat-monte » : la rangée « monture-non-dressee » en vigueur n’est pas une source de Désavantage.');
   return l ? [l] : [];
 }
 

@@ -12,8 +12,8 @@
 import { z } from 'zod';
 import { nommerChamps } from '../grammaire/meta';
 import { document } from '../grammaire/document';
-import { difficultySchema, enumNomme, maisonSchema, palierSchema, sourceRefSchema } from '../grammaire/valeurs';
-import { refs } from '../grammaire/ref';
+import { difficultySchema, enumNomme, maisonSchema, palierSchema, reachSchema, sourceRefSchema } from '../grammaire/valeurs';
+import { ref, refs } from '../grammaire/ref';
 import { listeCle } from '../grammaire/collection-cle';
 import { porteeDAssautSchema, sensDuJetonSchema, testFixeSchema, porteurDeTestFixe } from '../grammaire/mecanique';
 
@@ -26,8 +26,9 @@ export const famille = 'entite';
  *  émise (`LDB 14 l.48`) ; `seuil` fait de la rangée un PALIER (`palierSchema`) de la grandeur qui la sélectionne
  *  (cibles, attaquants), `plafond` en est le plafond en facteur de la Portée d'une bande de tir, `plafondMetres` en
  *  mètres ; `canal` borne la rangée aux attaques de sa portée, absente elle les vise toutes ; `engageeAvec` nomme les
- *  engagés de la cible qui font la circonstance. CRB 024 l.50-54, l.67-75 ; CRB 086 l.126 ; CRB 036 l.153-171, l.203 ;
- *  LDB 14 l.116 */
+ *  engagés de la cible qui font la circonstance ; `armeDuGroupe` borne la rangée aux attaques d'une arme de ce Groupe ;
+ *  `exempteDesLAllonge` en exempte l'attaque d'une arme de cette Allonge ou plus longue. CRB 024 l.50-54, l.67-75 ;
+ *  CRB 086 l.126 ; CRB 036 l.153-171, l.203, l.240-241 ; LDB 14 l.116 */
 const rangeeSchema = nommerChamps(z.strictObject({
   id: z.string(),
   label: z.string().min(1),
@@ -44,6 +45,8 @@ const rangeeSchema = nommerChamps(z.strictObject({
   plafondMetres: z.number().optional(),
   canal: porteeDAssautSchema.optional(),
   engageeAvec: enumNomme({ allie: 'Engagée avec un allié de l’attaquant', quiconque: 'Engagée' }).optional(),
+  armeDuGroupe: ref('weaponGroup').optional(),
+  exempteDesLAllonge: reachSchema.optional(),
 }).superRefine((r, ctx) => {
   if ([r.palier, r.valeur, r.dr, r.sens].filter((x) => x !== undefined).length !== 1)
     ctx.addIssue({ code: 'custom', path: ['palier'], message: `rangée « ${r.id} » : exactement un de \`palier\`, \`valeur\`, \`dr\` ou \`sens\`.` });
@@ -62,6 +65,8 @@ const rangeeSchema = nommerChamps(z.strictObject({
   plafondMetres: { label: 'Plafond (m)', hint: 'Plafond en mètres de la distance qui sélectionne la rangée' },
   canal: { label: 'Canal', hint: 'Les attaques que la rangée vise ; absent : toutes' },
   engageeAvec: { label: 'Cible engagée avec', hint: 'Les engagés de la cible qui font la circonstance, et parmi lesquels le tir dévie' },
+  armeDuGroupe: { label: 'Arme du Groupe', hint: 'Le Groupe d’arme de l’attaque que la rangée vise ; absent : toute arme' },
+  exempteDesLAllonge: { label: 'Exempte dès l’Allonge', hint: 'L’Allonge à partir de laquelle l’arme de l’attaque échappe à la rangée' },
 });
 
 /** Un Test que la règle NOMME, document embarqué : son libellé d'affichage, la ligne du livre qui le
@@ -86,7 +91,7 @@ const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
 /** Champs qu'une variante de `regles.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`, `collectionDuCatalogue`) ; le vocabulaire des rangées se contrôle sur la fiche de base
  *  (`src/engine/reglesChiffrees.ts`). #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['descRef', 'source', 'rangees'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['descRef', 'source', 'rangees', 'chargeAvecLaTailleDeLaMonture', 'cibleEngageeExigee'] as const;
 
 const doc = document(
   'regles',
@@ -96,12 +101,18 @@ const doc = document(
     tests: listeCle(testDeRegleSchema, 'id').optional(),
     exclusDeCorruption: refs('creature', { min: 1 }).optional(),
     motifExclusionDeCorruption: maisonSchema.optional(),
+    /** LDB 14 l.183 ; CRB 036 l.243 */
+    chargeAvecLaTailleDeLaMonture: z.boolean().optional(),
+    /** LDB 13 l.114 ; CRB 036 l.5 */
+    cibleEngageeExigee: z.boolean().optional(),
   },
   {
     rangees: { label: 'Valeurs chiffrées', hint: 'Les rangées que le livre chiffre, lues par le moteur' },
     tests: { label: 'Tests nommés', hint: 'Les Tests que la règle nomme, lus par le moteur' },
     exclusDeCorruption: { label: 'Profils exclus de la Corruption personnelle' },
     motifExclusionDeCorruption: { label: 'Motif de l’exclusion maison', texte: { regime: 'technique' } },
+    chargeAvecLaTailleDeLaMonture: { label: 'Charge avec la Taille de la monture', hint: 'Vrai : la Charge montée prend la Force et la Taille de la monture ; faux : le meilleur Bonus de Force du couple, la Taille du cavalier' },
+    cibleEngageeExigee: { label: 'Cible engagée exigée', hint: 'Vrai : un attaquant Engagé ne frappe au Corps à corps qu’un de ses Engagés ; faux : toute cible à son Allonge' },
   },
   {
     codex: { keys: ['regles'] },

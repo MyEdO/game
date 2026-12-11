@@ -398,8 +398,8 @@ describe('`slotCovers` et `wildcardSpecs` lisent le catalogue passé (#5256)', (
     ],
     'talents.json': [{ id: 'cs-talent', type: 'talents', label: 'Talent', source, max: 1, test: null, specs: [{ id: 'cs-talent-neuve', label: 'Neuve' }] }],
     'weaponGroups.json': [
-      { id: 'cs-groupe-neuf', type: 'weaponGroups', label: 'Mêlée neuve', kind: 'weapon', combat: 'melee', maniement: 'hampe', rendu: { id: idDeFixture('rendu', 'arme-blanche') }, source },
-      { id: 'cs-groupe-tir', type: 'weaponGroups', label: 'Tir', kind: 'weapon', combat: 'distance', maniement: 'hampe', rendu: { id: idDeFixture('rendu', 'arme-blanche') }, source },
+      { id: 'cs-groupe-neuf', type: 'weaponGroups', label: 'Mêlée neuve', kind: 'weapon', combat: 'melee', rendu: { id: idDeFixture('rendu', 'arme-blanche') }, source },
+      { id: 'cs-groupe-tir', type: 'weaponGroups', label: 'Tir', kind: 'weapon', combat: 'distance', rendu: { id: idDeFixture('rendu', 'arme-blanche') }, source },
     ],
   });
   const joker = (kind: 'skill' | 'talent', optionId: string, specOptions?: string[]) =>

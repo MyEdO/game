@@ -80,7 +80,7 @@ function decideurDuSoin(s: Partial<Jeu>): string {
 /**
  * Politique d'auto-résolution d'une modale (Cadence Rapide/Auto). Les gestes de `drive` sont des
  * résolveurs RÉELS du noyau (`GesteDuJeu`, vérifiés par `modalAuto.hors-store.test.ts`), joués sans autre argument que
- * leur flux — jamais une dérivation (le mapping clé→action n'est PAS 1:1 : `recuperation`→`recover`,
+ * leur flux — jamais une dérivation (le mapping clé→action n'est PAS 1:1 :
  * `corruption`→`jetValider('corruption')`…). Les jets de COMBAT (attaque/défense/cast/…) sont des étapes de la
  * `cascade` (`partial`), pilotées via `JET_AUTO` dans `combatAuto`.
  */
@@ -147,7 +147,6 @@ export const MODAL_DEFS = [
   // Battement (LDB 10 l.103) : jet PROPRE de CC (non opposé) → 'self' (Lancer puis Appliquer).
   { key: 'battement', when: (s) => !!s.pendingBattement, owner: (s) => s.pendingBattement?.attackerId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'battement' }, { verbe: 'jetValider', flux: 'battement' }] }, covers: ['pendingBattement'], flux: ['battement'] },
   // Distraire (LDB 10 l.364) : jet PROPRE d'Athlétisme opposé au Calme figé du foe → 'self' (le mover pilote son jet).
-  { key: 'distraire', when: (s) => !!s.pendingDistraire, owner: (s) => s.pendingDistraire?.moverId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'distraire' }, { verbe: 'jetValider', flux: 'distraire' }] }, covers: ['pendingDistraire'], flux: ['distraire'] },
   { key: 'manoeuvre', when: (s) => !!s.pendingManeuver, owner: (s) => s.pendingManeuver?.attackerId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'manoeuvre' }, { verbe: 'jetValider', flux: 'manoeuvre' }] }, covers: ['pendingManeuver'], flux: ['manoeuvre'] },
   // (Une RÉVÉLATION — jet subi / sur table / d'entretien — est une ÉTAPE d'AFFICHAGE de la cascade
   //  (`CascadeStep.reveal`), rendue par l'entrée `cascade` ci-dessous : son owner est celui de l'étape
@@ -168,7 +167,6 @@ export const MODAL_DEFS = [
   // (mode 'choice', comme `auContact`), sans auto-drive : l'IA la joue au bout dans son geste (`empoignerParLeGeste`).
   { key: 'empoignade', when: (s) => !!s.pendingGrapple, owner: (s) => s.pendingGrapple?.actorId, auto: { mode: 'choice' }, covers: ['pendingGrapple'], flux: ['empoignade'] },
   { key: 'cibleDeMonture', when: (s) => !!s.pendingMountTarget, owner: (s) => (s.battle ? s.battle.order[s.battle.turn] : undefined), auto: { mode: 'choice' }, covers: ['pendingMountTarget'], sortie: 'proprietaire' }, // l'attaquant actif qui a cliqué le couple
-  { key: 'frenesie', when: (s) => !!s.pendingFrenzy, owner: (s) => s.pendingFrenzy?.combatantId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'frenesie' }, { verbe: 'jetValider', flux: 'frenesie' }] }, covers: ['pendingFrenzy'], flux: ['frenesie'] },
   { key: 'approche', when: (s) => !!s.pendingApproach, owner: (s) => s.pendingApproach?.combatantId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'approche' }, { verbe: 'jetValider', flux: 'approche' }] }, covers: ['pendingApproach'], flux: ['approche'] },
   { key: 'protection', when: (s) => !!s.pendingWard, owner: (s) => s.pendingWard?.attackerId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'protection' }, { verbe: 'jetValider', flux: 'protection' }] }, covers: ['pendingWard'], flux: ['protection'] },
   { key: 'course', when: (s) => !!s.pendingRun, owner: (s) => s.pendingRun?.combatantId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'course' }, { verbe: 'jetValider', flux: 'course' }] }, covers: ['pendingRun'], flux: ['course'] },
@@ -244,7 +242,6 @@ export const MODAL_DEFS = [
   // Main ensanglantée (AA 07 l.117) : Test de Dextérité PAR ACTION — jet PROPRE de l'attaquant (`self`) ;
   // en cadence Rapide/Auto le driver le résout (Lancer → Appliquer).
   { key: 'mainEnsanglantee', when: (s) => !!s.pendingHandGate, owner: (s) => s.pendingHandGate?.attackerId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'mainEnsanglantee' }, { verbe: 'jetValider', flux: 'mainEnsanglantee' }] }, covers: ['pendingHandGate'], flux: ['mainEnsanglantee'] },
-  { key: 'recuperation', when: (s) => !!s.pendingStateRecovery, owner: (s) => s.pendingStateRecovery?.actorId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'recuperation' }, { verbe: 'jetValider', flux: 'recuperation' }] }, covers: ['pendingStateRecovery'], flux: ['recuperation'] },
   // (L'attaque est une étape `jet:'attaque'` de la cascade `combat`, rendue par `cascade` ci-dessus
   //  (CascadeModal → useAttackJetProps) — `pendingAttack` coexiste comme porteur de données. TOUS les
   //  chemins d'attaque (Charge / normale / gratuite + balayage/dual qui réutilisent) ouvrent une cascade.

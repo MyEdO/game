@@ -33,7 +33,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { estDotationDObjet, estMention } from '../../data/schemas/catalogue/objets';
 import { isNamed, tailleDuProfil } from '../../data/schemas/catalogue/porteurs';
-import { poolDeSpecs } from '../../data/schemas/catalogue/ids';
+import { competencesLuesSous, poolDeSpecs } from '../../data/schemas/catalogue/ids';
 import type { CreatureData } from '../../data/schemas/creatures.types';
 import type { SkillRef, TalentRef } from '../../data/schemas/catalogue/refFormatLivre';
 import type { SkillRefDesignee } from '../../data/schemas/defs-scenes/communs';
@@ -240,7 +240,7 @@ function designateSpec(sk: EntreeDuDataset<'skills'>, choix: true | string[], se
  *  graine STABLE du porteur : elle rend la désignation déterministe par uid (deux projections du même pion désignent la
  *  même spécialisation). */
 export function competencesDesignees(list: readonly SkillRef[] | undefined, seed: string, cat: Catalogue = catalogueDuProcessus()): SkillRefDesignee[] {
-  return (list ?? []).flatMap((ref, i) => {
+  return competencesLuesSous(list ?? [], cat).flatMap((ref, i) => {
     const sk = entreeDe('skills', ref.id, cat);
     if (!sk) return [];
     if (ref.choix === 'toutes') return poolDeSpecs(sk, cat).map((spec) => ({ id: sk.id, spec, value: ref.value }));

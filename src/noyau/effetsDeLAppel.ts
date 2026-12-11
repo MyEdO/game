@@ -12,6 +12,7 @@ import { allMusicDefs } from '../data/schemas/sons/musique';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
+import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { file as fichierAmbiance } from '../data/schemas/defs/ambiance';
 import type { Projectile, VisuelDEffet, VisuelDeTrainee } from '../data/schemas/defs/rendus';
@@ -274,7 +275,7 @@ const renduDeLaSorte = (kind: string | undefined, cat: Catalogue) => (kind ? col
 /** Le rendu de l'arme `w` : celui de sa fiche, celui de sa forme (`shape`, racine de `apparences.json`), celui de la
  *  manœuvre de sa sorte d'attaque naturelle (`attackKind`), celui de son Groupe, à défaut le repli de sa sorte. */
 function renduDeLArme(w: Weapon, cat: Catalogue): RenduDef {
-  const groupe = entreeDe('weaponGroups', w.subType, cat);
+  const groupe = entreeDe('weaponGroups', groupeDeLArme(w, cat), cat);
   const fiche: TrappingData | EntreeDuDataset<'siegeEngines'> | undefined = w.subType && porteLeMarqueur('weaponGroup', 'siege', w.subType, cat)
     ? entreeDe('siegeEngines', w.trappingId, cat)
     : entreeDe('trappings', w.trappingId, cat);

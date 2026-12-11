@@ -5,7 +5,6 @@
     "label": "Armes d'hast",
     "kind": "weapon",
     "combat": "melee",
-    "maniement": "hampe",
     "rendu": {
       "id": "arme-blanche"
     },
@@ -21,7 +20,6 @@
     "label": "Bagarre",
     "kind": "weapon",
     "combat": "melee",
-    "maniement": "poings",
     "rendu": {
       "id": "coup-de-poing"
     },
@@ -37,7 +35,6 @@
     "label": "Base",
     "kind": "weapon",
     "combat": "melee",
-    "maniement": "lame1m",
     "rendu": {
       "id": "arme-blanche"
     },
@@ -53,7 +50,6 @@
     "label": "Cavalerie",
     "kind": "weapon",
     "combat": "melee",
-    "maniement": "lance_cav",
     "rendu": {
       "id": "arme-blanche"
     },
@@ -69,7 +65,6 @@
     "label": "Deux-mains",
     "kind": "weapon",
     "combat": "melee",
-    "maniement": "lourde2m",
     "rendu": {
       "id": "arme-blanche"
     },
@@ -93,7 +88,6 @@
         "id": "empaleuse"
       }
     ],
-    "maniement": "escrime",
     "rendu": {
       "id": "arme-blanche"
     },
@@ -132,7 +126,6 @@
         "id": "a-enroulement"
       }
     ],
-    "maniement": "fleau",
     "rendu": {
       "id": "arme-contondante"
     },
@@ -153,7 +146,6 @@
         "id": "defensive"
       }
     ],
-    "maniement": "parade",
     "rendu": {
       "id": "arme-blanche"
     },
@@ -163,7 +155,22 @@
       "book": "livre-de-base",
       "page": 296,
       "note": "Les groupes d'armes de Corps à corps, LDB 62 l.137. Armes Défensives à une main et main secondaire, LDB 62 l.151."
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 301,
+          "note": "CRB 086 l.73-78 ; CRB 020 l.169. Lecture maison (#6163, Q8 2026-12-07) : cape-2 suit la Parade vers l'Escrime (CRB 086 l.76, l.78). filet-leste : CRB 086 l.64 ; #6796."
+        },
+        "luComme": {
+          "id": "escrime"
+        }
+      }
+    ]
   },
   {
     "id": "arbalete",
@@ -171,7 +178,6 @@
     "label": "Arbalète",
     "kind": "weapon",
     "combat": "distance",
-    "maniement": "arbalete",
     "rendu": {
       "id": "arbalete"
     },
@@ -187,7 +193,6 @@
     "label": "Arc",
     "kind": "weapon",
     "combat": "distance",
-    "maniement": "arc",
     "rendu": {
       "id": "arc"
     },
@@ -203,7 +208,6 @@
     "label": "Entraves",
     "kind": "weapon",
     "combat": "distance",
-    "maniement": "entraves",
     "rendu": {
       "id": "entraves"
     },
@@ -219,7 +223,6 @@
     "label": "Explosifs",
     "kind": "weapon",
     "combat": "distance",
-    "maniement": "explosif",
     "rendu": {
       "id": "explosifs"
     },
@@ -236,7 +239,6 @@
     "label": "Fronde",
     "kind": "weapon",
     "combat": "distance",
-    "maniement": "fronde",
     "rendu": {
       "id": "fronde"
     },
@@ -252,7 +254,6 @@
     "label": "Lancer",
     "kind": "weapon",
     "combat": "distance",
-    "maniement": "jet",
     "rendu": {
       "id": "jet"
     },
@@ -269,7 +270,6 @@
     "label": "Ingénierie",
     "kind": "weapon",
     "combat": "distance",
-    "maniement": "arme_feu",
     "rendu": {
       "id": "poudre-noire"
     },
@@ -286,7 +286,6 @@
     "label": "Poudre noire",
     "kind": "weapon",
     "combat": "distance",
-    "maniement": "arme_feu",
     "rendu": {
       "id": "poudre-noire"
     },
@@ -303,7 +302,6 @@
     "label": "Catapulte",
     "kind": "weapon",
     "combat": "distance",
-    "maniement": "poings",
     "source": {
       "book": "livre-de-base",
       "page": 297,
@@ -561,7 +559,6 @@
     "type": "weaponGroups",
     "label": "Armes de siège",
     "kind": "weapon",
-    "maniement": "poings",
     "siege": true,
     "source": {
       "book": "aux-armes",
@@ -574,7 +571,6 @@
     "type": "weaponGroups",
     "label": "Munitions de siège",
     "kind": "weapon",
-    "maniement": "poings",
     "source": {
       "book": "aux-armes",
       "page": 124,
@@ -587,7 +583,6 @@
     "label": "Machine de guerre",
     "kind": "weapon",
     "combat": "distance",
-    "maniement": "poings",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 88,

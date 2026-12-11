@@ -52,8 +52,8 @@ const CATALOGUE = catalogueDeTest({
   'psychology.json': [{ id: 'frenesie', type: 'psychology', marqueCouleur: '#c0301e', label: 'Frénésie', source: SOURCE, rendu: { id: 'fureur' } }],
   'traits.json': [{ id: 'stupide', type: 'traits', label: 'Stupide', desc: 'Stupide.', source: SOURCE, effects: [], rendu: null }],
   'weaponGroups.json': [
-    { id: 'armes-de-siege', type: 'weaponGroups', label: 'Siège', kind: 'weapon', maniement: 'arme_feu', siege: true, rendu: { id: 'jet' } },
-    { id: 'arc', type: 'weaponGroups', label: 'Arcs', kind: 'weapon', combat: 'distance', maniement: 'arc', rendu: { id: 'arc' } },
+    { id: 'armes-de-siege', type: 'weaponGroups', label: 'Siège', kind: 'weapon', siege: true, rendu: { id: 'jet' } },
+    { id: 'arc', type: 'weaponGroups', label: 'Arcs', kind: 'weapon', combat: 'distance', rendu: { id: 'arc' } },
   ],
   'siege-engines.json': [
     {
@@ -110,7 +110,7 @@ const NATURELLES = catalogueDeTest({
     { id: 'caudale', type: 'rendus', label: 'Attaque caudale', couleur: '#7f9a4a', impactVisuel: 'balayage' },
     { id: 'pietinement', type: 'rendus', label: 'Piétinement', couleur: '#9c8462', impactVisuel: 'secousse' },
   ],
-  'weaponGroups.json': [{ id: 'bagarre', type: 'weaponGroups', label: 'Bagarre', kind: 'weapon', maniement: 'poings', rendu: { id: 'coup-de-poing' } }],
+  'weaponGroups.json': [{ id: 'bagarre', type: 'weaponGroups', label: 'Bagarre', kind: 'weapon', rendu: { id: 'coup-de-poing' } }],
   'maneuvers.json': [
     manoeuvre({ id: 'arme', label: 'Arme / griffes', kind: 'arme', activation: 'action', coutEnAvantage: 0, rendu: { id: 'griffes' } }),
     manoeuvre({ id: 'morsure', label: 'Morsure', kind: 'morsure', rendu: { id: 'morsure' } }),
@@ -163,8 +163,8 @@ const FORMES = catalogueDeTest({
     { id: 'epee', type: 'apparences', label: 'Épée' },
   ],
   'weaponGroups.json': [
-    { id: 'base', type: 'weaponGroups', label: 'Base', kind: 'weapon', combat: 'melee', maniement: 'lame1m', rendu: { id: 'arme-blanche' } },
-    { id: 'bagarre', type: 'weaponGroups', label: 'Bagarre', kind: 'weapon', combat: 'melee', maniement: 'poings', rendu: { id: 'coup-de-poing' } },
+    { id: 'base', type: 'weaponGroups', label: 'Base', kind: 'weapon', combat: 'melee', rendu: { id: 'arme-blanche' } },
+    { id: 'bagarre', type: 'weaponGroups', label: 'Bagarre', kind: 'weapon', combat: 'melee', rendu: { id: 'coup-de-poing' } },
   ],
   'maneuvers.json': [manoeuvre({ id: 'morsure', label: 'Morsure', kind: 'morsure', rendu: { id: 'morsure' } })],
 });
@@ -298,7 +298,7 @@ describe('effetsDeLAppel — le rendu de chaque coup, incantation et son de l’
   it('le même tir et le même État gagné suivent le catalogue de la partie à chaque appel', () => {
     const autreCatalogue = catalogueDeTest({
       'rendus.json': [{ id: 'arc', type: 'rendus', label: 'Arc', couleur: '#8246ac' }],
-      'weaponGroups.json': [{ id: 'arc', type: 'weaponGroups', label: 'Arcs', kind: 'weapon', combat: 'distance', maniement: 'arc', rendu: { id: 'arc' } }],
+      'weaponGroups.json': [{ id: 'arc', type: 'weaponGroups', label: 'Arcs', kind: 'weapon', combat: 'distance', rendu: { id: 'arc' } }],
       'etats.json': [{ id: 'en-flammes', type: 'etats', label: 'Braises', marqueCouleur: '#8246ac', source: SOURCE }],
     });
     const evenements: Evenement[] = [
