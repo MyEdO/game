@@ -1,26 +1,34 @@
 import { describe, expect, it } from 'vitest';
-import { emptyScene, isWalkable, setDoorOpen, setStructureDown, type Scene, type WallSeg } from './scene';
+import { emptyScene, isWalkable, setDoorOpen, setDoorRevealed, setStructureDown, type Scene, type WallSeg } from './scene';
 import { portalsForParty, portalsFromRooms, roomPortals, type RoomPortal } from './roomPortals';
 import { pathTo, walkNeighbors, tileKey, type Pt } from './path';
 import { effectiveArchitecture } from '../sceneEdit';
 import { massFootprintCells } from './buildings';
 import { isRoomZone, occupiedRoomIds, roomsByTile } from './rooms';
 import { PIECES_DU_RELAIS, relaisAEtage } from '../../scenes/fixtures/plans.testkit';
-import { scenario as fenetreEcuries } from '../../scenes/test-scenarios/23-fenetre-ecuries';
-import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { catalogueDuBanc } from '../banc.testkit';
-import { entreeDe } from '../../data/schemas/catalogue/catalogue';
-import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { cheminsDuGroupe, exploreMovePlan } from './exploreNav';
 import { aretesUtilisables } from '../aretes';
+import { planFranchissement } from '../fallMove';
+import { decorBoiteDeTest, LIVRE_DE_SCENE, structureDeTest } from './sceneCatalogue.testkit';
 
-const CAT = catalogueDuBanc();
+const CAT = catalogueDeTest({
+  ...LIVRE_DE_SCENE,
+  'structures.json': [
+    structureDeTest('mur-en-pierre', 'mur'),
+    structureDeTest('mur-a-ossature-en-bois', 'mur'),
+    structureDeTest('porte-de-ville', 'porte'),
+    structureDeTest('solide-porte-en-bois', 'porte'),
+    structureDeTest('porte', 'porte'),
+  ],
+  'props.json': [decorBoiteDeTest('brasero')],
+});
 
 function sceneWithRooms(
   walls: WallSeg[] = [],
   labels: readonly [string, string] = ['Salle orientale', 'Salle occidentale'],
 ): Scene {
-  const scene = emptyScene('scene-test', 5, 4);
+  const scene = emptyScene('scene-test', 5, 4, CAT);
   scene.effectZones = [
     {
       id: 'room-a',
@@ -40,7 +48,7 @@ function sceneWithRooms(
 }
 
 function sceneWithExteriorDoors(closed = false): Scene {
-  const scene = emptyScene('scene-test', 8, 3);
+  const scene = emptyScene('scene-test', 8, 3, CAT);
   scene.layers[0].tiles.fill('vide');
   for (const [x, y] of [[0, 1], [1, 1], [5, 1], [6, 1]] as const) {
     scene.layers[0].tiles[x + y * 8] = 'herbe';
@@ -70,7 +78,7 @@ it('le portail et le trajet mis en cache changent avec la solidité privée du m
   const sc = sceneWithExteriorDoors();
   const dehors = { x: 0, y: 1 };
   const dedans = { x: 1, y: 1 };
-  const caisse = { ...entreeDe('props', 'tonneau', CAT)!, id: 'caisse-devant-la-porte' };
+  const caisse = decorBoiteDeTest(idDeFixtureSousCatalogue('prop', 'caisse-devant-la-porte', undefined, CAT));
   sc.entities.push({ id: 'obstacle', kind: 'prop', decor: { id: caisse.id }, pos: dehors });
   const livre = livreDe(CAT);
   const passage = catalogueDeTest({ ...livre, 'props.json': [{ ...caisse, solid: false }] });
@@ -94,7 +102,7 @@ it('le portail et le trajet mis en cache changent avec la solidité privée du m
 
 describe('roomPortals — graphe dérivé des pièces', () => {
   it('produit les deux orientations d’un passage entre deux pièces', () => {
-    const portals = roomPortals(sceneWithRooms()).filter((portal) => !portal.exterior);
+    const portals = roomPortals(sceneWithRooms(), CAT).filter((portal) => !portal.exterior);
 
     expect(portals).toEqual([
       {
@@ -123,8 +131,8 @@ describe('roomPortals — graphe dérivé des pièces', () => {
   });
 
   it('dérive les ids des coordonnées et ids de zones, jamais des labels', () => {
-    const first = roomPortals(sceneWithRooms([], ['Cuisine', 'Couloir'])).map((portal) => portal.id);
-    const renamed = roomPortals(sceneWithRooms([], ['Autre A', 'Autre B'])).map((portal) => portal.id);
+    const first = roomPortals(sceneWithRooms([], ['Cuisine', 'Couloir']), CAT).map((portal) => portal.id);
+    const renamed = roomPortals(sceneWithRooms([], ['Autre A', 'Autre B']), CAT).map((portal) => portal.id);
 
     expect(renamed).toEqual(first);
   });
@@ -133,19 +141,19 @@ describe('roomPortals — graphe dérivé des pièces', () => {
     [{ x: 1, y: 1, side: 'E', door: true, closed: false } satisfies WallSeg, 'door-open'],
     [{ x: 1, y: 1, side: 'E', door: true, closed: true } satisfies WallSeg, 'door-closed'],
   ] as const)('reflète l’état mécanique d’une porte %s', (wall, kind) => {
-    const portals = roomPortals(sceneWithRooms([wall])).filter((portal) => !portal.exterior);
+    const portals = roomPortals(sceneWithRooms([wall]), CAT).filter((portal) => !portal.exterior);
 
     expect(portals.map((portal) => portal.kind)).toEqual([kind, kind]);
   });
 
   it('omet un mur plein fermé entre deux pièces', () => {
-    const portals = roomPortals(sceneWithRooms([{ x: 1, y: 1, side: 'E' }]));
+    const portals = roomPortals(sceneWithRooms([{ x: 1, y: 1, side: 'E' }]), CAT);
 
     expect(portals.some((portal) => !portal.exterior)).toBe(false);
   });
 
   it('l’accès d’une arête à plusieurs segments est celui du PREMIER segment du document', () => {
-    const kinds = (walls: WallSeg[]) => roomPortals(sceneWithRooms(walls)).filter((portal) => !portal.exterior).map((portal) => portal.kind);
+    const kinds = (walls: WallSeg[]) => roomPortals(sceneWithRooms(walls), CAT).filter((portal) => !portal.exterior).map((portal) => portal.kind);
     const porte: WallSeg = { x: 1, y: 1, side: 'E', door: true, closed: true };
     const mur: WallSeg = { x: 1, y: 1, side: 'E' };
     expect(kinds([porte, mur])).toEqual(['door-closed', 'door-closed']);
@@ -157,15 +165,15 @@ describe('roomPortals — graphe dérivé des pièces', () => {
     scene.layers[0].height = new Array(20).fill(0);
     scene.layers[0].height![2 + 1 * 5] = 10;
 
-    expect(roomPortals(scene).some((portal) => !portal.exterior)).toBe(false);
+    expect(roomPortals(scene, CAT).some((portal) => !portal.exterior)).toBe(false);
   });
 
   it('omet une structure intacte et expose son passage une fois abattue', () => {
     const intact = sceneWithRooms([{ x: 1, y: 1, side: 'E', structure: 'mur-en-pierre' }]);
     const breached = setStructureDown(intact, 1, 1, 'E', 0, true);
 
-    expect(roomPortals(intact).some((portal) => !portal.exterior)).toBe(false);
-    expect(roomPortals(breached).filter((portal) => !portal.exterior).map((portal) => portal.kind)).toEqual([
+    expect(roomPortals(intact, CAT).some((portal) => !portal.exterior)).toBe(false);
+    expect(roomPortals(breached, CAT).filter((portal) => !portal.exterior).map((portal) => portal.kind)).toEqual([
       'passage',
       'passage',
     ]);
@@ -179,7 +187,7 @@ describe('roomPortals — graphe dérivé des pièces', () => {
       structure: 'porte-de-ville',
     }]);
     const breachedGate = setStructureDown(gate, 1, 1, 'E', 0, true);
-    expect(roomPortals(breachedGate).filter((portal) => !portal.exterior).map((portal) => portal.kind)).toEqual([
+    expect(roomPortals(breachedGate, CAT).filter((portal) => !portal.exterior).map((portal) => portal.kind)).toEqual([
       'passage',
       'passage',
     ]);
@@ -197,13 +205,13 @@ describe('roomPortals — graphe dérivé des pièces', () => {
     [true, 'door-closed'],
   ] as const)('signale une porte QUI PORTE UN MATÉRIAU (fermée=%s)', (closed, kind) => {
     const wall: WallSeg = { x: 1, y: 1, side: 'E', door: true, closed, structure: 'mur-a-ossature-en-bois' };
-    const portals = roomPortals(sceneWithRooms([wall])).filter((portal) => !portal.exterior);
+    const portals = roomPortals(sceneWithRooms([wall]), CAT).filter((portal) => !portal.exterior);
 
     expect(portals.map((portal) => portal.kind)).toEqual([kind, kind]);
   });
 
   it('produit une sortie extérieure seulement vers une cellule mécaniquement franchissable', () => {
-    const scene = emptyScene('scene-test', 4, 4);
+    const scene = emptyScene('scene-test', 4, 4, CAT);
     scene.effectZones = [{
       id: 'room-a',
       label: 'Salle',
@@ -212,7 +220,7 @@ describe('roomPortals — graphe dérivé des pièces', () => {
     }];
     scene.walls = [{ x: 1, y: 1, side: 'N' }];
 
-    const exits = roomPortals(scene).filter((portal) => portal.exterior);
+    const exits = roomPortals(scene, CAT).filter((portal) => portal.exterior);
 
     expect(exits.map((portal) => portal.to)).not.toContainEqual({ x: 1, y: 0 });
     expect(exits).toContainEqual(expect.objectContaining({
@@ -244,7 +252,7 @@ describe('roomPortals — graphe dérivé des pièces', () => {
       },
     );
 
-    const interior = roomPortals(scene).filter((portal) => !portal.exterior);
+    const interior = roomPortals(scene, CAT).filter((portal) => !portal.exterior);
 
     expect(interior.filter((portal) => portal.z === 0).map((portal) => portal.kind)).toEqual([
       'door-closed',
@@ -257,14 +265,14 @@ describe('roomPortals — graphe dérivé des pièces', () => {
   });
 
   it('filtre les seuils selon les ids de pièces occupées', () => {
-    const portals = portalsFromRooms(sceneWithRooms(), new Set(['room-b']));
+    const portals = portalsFromRooms(sceneWithRooms(), new Set(['room-b']), CAT);
 
     expect(portals.every((portal) => portal.fromZoneId === 'room-b')).toBe(true);
     expect(portals.some((portal) => portal.toZoneId === 'room-a')).toBe(true);
   });
 
   it('réoriente vers l’intérieur le portail extérieur atteignable quand aucune pièce n’est occupée', () => {
-    const portals = portalsForParty(sceneWithExteriorDoors(), { x: 0, y: 1 });
+    const portals = portalsForParty(sceneWithExteriorDoors(), { x: 0, y: 1 }, CAT);
 
     expect(portals).toEqual([expect.objectContaining({
       id: '0:0,1:E:exterior:room-a',
@@ -277,7 +285,7 @@ describe('roomPortals — graphe dérivé des pièces', () => {
   });
 
   it('expose une porte extérieure fermée depuis sa composante sans dupliquer le seuil', () => {
-    const portals = portalsForParty(sceneWithExteriorDoors(true), { x: 0, y: 1 });
+    const portals = portalsForParty(sceneWithExteriorDoors(true), { x: 0, y: 1 }, CAT);
 
     expect(portals).toEqual([expect.objectContaining({
       id: '0:0,1:E:exterior:room-a',
@@ -322,16 +330,16 @@ describe('portalsForParty — mêmes sorties que la recherche de chemin, sur le 
 
   /** L'ancienne formulation, gardée ICI comme oracle : un chemin cherché POUR CHAQUE porte. */
   const parCheminJusquACheque = (from: Pt, occupiedZoneIds: ReadonlySet<string>): RoomPortal[] => {
-    if (occupiedZoneIds.size) return portalsFromRooms(scene, occupiedZoneIds);
-    return roomPortals(scene)
+    if (occupiedZoneIds.size) return portalsFromRooms(scene, occupiedZoneIds, CAT);
+    return roomPortals(scene, CAT)
       .filter((portal) => portal.exterior
         && portal.toZoneId === null
-        && pathTo(scene, from, portal.to, { blocked: new Set() }) !== null)
+        && pathTo(scene, from, portal.to, { blocked: new Set() }, CAT) !== null)
       .map((portal) => ({ ...portal, fromZoneId: null, toZoneId: portal.fromZoneId, from: portal.to, to: portal.from }));
   };
 
   const couvertes = new Set<string>();
-  for (const body of effectiveArchitecture(scene))
+  for (const body of effectiveArchitecture(scene, CAT))
     for (const mass of body.masses)
       for (const cell of massFootprintCells(mass.footprint)) {
         const [x, y] = cell.split(',').map(Number);
@@ -342,7 +350,7 @@ describe('portalsForParty — mêmes sorties que la recherche de chemin, sur le 
     const out: Pt[] = [];
     for (let y = 0; y < scene.dimensions.h && out.length < combien; y++)
       for (let x = 0; x < scene.dimensions.w && out.length < combien; x++)
-        if (isWalkable(scene, x, y, z) && garde(x, y, z)) out.push(z ? { x, y, z } : { x, y });
+        if (isWalkable(scene, x, y, z, undefined, CAT) && garde(x, y, z)) out.push(z ? { x, y, z } : { x, y });
     return out;
   };
   const zonee = (x: number, y: number, z: number) => roomsByTile(scene).has(tileKey(x, y, z));
@@ -359,7 +367,7 @@ describe('portalsForParty — mêmes sorties que la recherche de chemin, sur le 
   /** AUCUNE pièce muette : une zone intérieure que l'auteur a percée de portes doit porter au moins un accès.
    *  C'est la mesure qui distingue « l'auteur n'a pas percé » d'« on ne sait plus lire ses portes ». */
   it('aucune pièce du relais n’est privée d’accès', () => {
-    const desservies = new Set(roomPortals(scene)
+    const desservies = new Set(roomPortals(scene, CAT)
       .map((portal) => portal.fromZoneId)
       .filter((id): id is string => id !== null));
     const pieces = (scene.effectZones ?? [])
@@ -380,7 +388,7 @@ describe('portalsForParty — mêmes sorties que la recherche de chemin, sur le 
       for (const pos of cases) {
         const occupees = occupiedRoomIds(scene, [pos]);
         const attendu = parCheminJusquACheque(pos, occupees).map(sig).sort();
-        const obtenu = portalsForParty(scene, pos).map(sig).sort();
+        const obtenu = portalsForParty(scene, pos, CAT).map(sig).sort();
         expect(obtenu, `${situation} — case ${pos.x},${pos.y},${pos.z ?? 0}`).toEqual(attendu);
       }
     }
@@ -397,7 +405,7 @@ describe('roomPortals — mémoïsé par scène, et rafraîchi dès qu’elle ch
   it('la MÊME scène rend le MÊME tableau (le mémo sert : aucune réénumération)', () => {
     const scene = sceneWithRooms();
 
-    expect(roomPortals(scene)).toBe(roomPortals(scene));
+    expect(roomPortals(scene, CAT)).toBe(roomPortals(scene, CAT));
   });
 
   it('une scène MODIFIÉE (porte ouverte, réf neuve) rend un résultat rafraîchi', () => {
@@ -405,13 +413,13 @@ describe('roomPortals — mémoïsé par scène, et rafraîchi dès qu’elle ch
       portals.find((portal) => portal.edge.x === 0 && portal.edge.y === 1 && portal.edge.side === 'E');
 
     const ferme = sceneWithExteriorDoors(true);
-    const avant = roomPortals(ferme);
+    const avant = roomPortals(ferme, CAT);
     expect(surLEdge(avant)?.kind).toBe('door-closed');
 
     const ouvert = setDoorOpen(ferme, 0, 1, 'E', 0, true);
     expect(ouvert, 'ouvrir une porte doit rendre une NOUVELLE scène').not.toBe(ferme);
 
-    const apres = roomPortals(ouvert);
+    const apres = roomPortals(ouvert, CAT);
     expect(apres, 'la scène a changé : le mémo doit avoir été refait').not.toBe(avant);
     expect(surLEdge(apres)?.kind).toBe('door-open');
   });
@@ -427,19 +435,19 @@ const relais = relaisAEtage(CAT);
 
 /** La formulation de RÉFÉRENCE, gardée comme oracle : une exploration en largeur par appel. */
 function parExplorationEnLargeur(scene: Scene, from: Pt, occupiedZoneIds: ReadonlySet<string>): RoomPortal[] {
-  if (occupiedZoneIds.size) return portalsFromRooms(scene, occupiedZoneIds);
+  if (occupiedZoneIds.size) return portalsFromRooms(scene, occupiedZoneIds, CAT);
   const start = { x: from.x, y: from.y, z: from.z ?? 0 };
   const reached = new Set<string>([tileKey(start.x, start.y, start.z)]);
   const queue: Pt[] = [start];
   for (let i = 0; i < queue.length; i++) {
-    for (const next of walkNeighbors(scene, queue[i])) {
+    for (const next of walkNeighbors(scene, queue[i], CAT)) {
       const k = tileKey(next.x, next.y, next.z ?? 0);
       if (reached.has(k)) continue;
       reached.add(k);
       queue.push(next);
     }
   }
-  return roomPortals(scene)
+  return roomPortals(scene, CAT)
     .filter((portal) => portal.exterior
       && portal.toZoneId === null
       && reached.has(tileKey(portal.to.x, portal.to.y, portal.to.z ?? 0)))
@@ -456,10 +464,42 @@ function parExplorationEnLargeur(scene: Scene, from: Pt, occupiedZoneIds: Readon
  *  présents ici (arête, étage, zone de rattachement) : deux accès de même signature portent le même `id`. */
 const signature = ({ id: _id, ...reste }: RoomPortal) => JSON.stringify(reste);
 
+/** Un étage à 3 m : deux salles, une porte secrète entre elles et une croisée au-dessus de la cour. */
+const croiseeDeLaCour = emptyScene('cour-au-pied-de-la-croisee', 8, 5, CAT);
+croiseeDeLaCour.layers.push({
+  z: 1,
+  tiles: croiseeDeLaCour.layers[0].tiles.map((_, i) =>
+    i % 8 >= 1 && i % 8 <= 4 && Math.floor(i / 8) >= 1 && Math.floor(i / 8) <= 3 ? 'plancher' : 'vide'),
+  height: new Array(40).fill(3),
+});
+croiseeDeLaCour.effectZones = [
+  { id: 'bureau', label: 'Bureau', presentation: 'interior', z: 1, area: { kind: 'rect', x: 1, y: 1, w: 2, h: 3 } },
+  { id: 'cache', label: 'Cache', presentation: 'interior', z: 1, area: { kind: 'rect', x: 3, y: 1, w: 2, h: 3 } },
+  { id: 'salle-basse', label: 'Salle basse', presentation: 'interior', area: { kind: 'rect', x: 1, y: 1, w: 2, h: 3 } },
+];
+croiseeDeLaCour.walls = [
+  { x: 2, y: 1, side: 'E', z: 1 },
+  { x: 2, y: 2, side: 'E', z: 1, door: true, closed: true, secret: { difficulty: 'complexe', face: 'porteuse' } },
+  { x: 2, y: 3, side: 'E', z: 1 },
+  { x: 4, y: 1, side: 'E', z: 1, window: true, crossable: true, allege: 1, suspendu: 2 },
+];
+
+it('la croisée mène à la cour sans devenir un portail, la porte secrète apparaît une fois révélée', () => {
+  const depuis = { x: 4, y: 1, z: 1 };
+  const vers = { x: 5, y: 1, z: 0 };
+  expect(planFranchissement(croiseeDeLaCour, depuis, vers, CAT))
+    .toEqual({ kind: 'fall', metres: 3, to: vers, suspendu: 2, allege: 1 });
+  const portails = (s: Scene) => roomPortals(s, CAT).filter((p) => p.z === 1);
+  expect(portails(croiseeDeLaCour)).toEqual([]);
+  const revelee = setDoorRevealed(croiseeDeLaCour, 2, 2, 'E', 1, true);
+  expect(portails(revelee).map(({ fromZoneId, toZoneId, kind }) => [fromZoneId, toZoneId, kind]))
+    .toEqual([['bureau', 'cache', 'door-closed'], ['cache', 'bureau', 'door-closed']]);
+});
+
 describe('portalsForParty — mêmes sorties que l’exploration en largeur, sur des plans bâtis', () => {
   const cartes: [string, Scene][] = [
     ['relais à étage', relais],
-    ['fenêtre sur les écuries', fenetreEcuries.construire(idsDeTest, CAT).scene],
+    ['croisée vers la cour et porte secrète', croiseeDeLaCour],
   ];
 
   /** Échantillon de positions : cases MARCHABLES réparties sur toute la carte (toutes couches) ET
@@ -473,7 +513,7 @@ describe('portalsForParty — mêmes sorties que l’exploration en largeur, sur
       for (let y = 0; y < h; y++)
         for (let x = 0; x < w; x++) {
           const p: Pt = l.z ? { x, y, z: l.z } : { x, y };
-          (isWalkable(scene, x, y, l.z) ? marchables : bloquees).push(p);
+          (isWalkable(scene, x, y, l.z, undefined, CAT) ? marchables : bloquees).push(p);
         }
     const prends = (source: Pt[], n: number) => {
       const pas = Math.max(1, Math.floor(source.length / n));
@@ -490,7 +530,7 @@ describe('portalsForParty — mêmes sorties que l’exploration en largeur, sur
       const occupees = occupiedRoomIds(scene, [pos]);
       if (!occupees.size) horsPiece++;
       const attendu = parExplorationEnLargeur(scene, pos, occupees).map(signature);
-      const obtenu = portalsForParty(scene, pos).map(signature);
+      const obtenu = portalsForParty(scene, pos, CAT).map(signature);
       expect(obtenu, `${nom} — case ${pos.x},${pos.y},${pos.z ?? 0}`).toEqual(attendu);
     }
     // Sans cases HORS pièce, l'échantillon ne prouverait rien : la branche mesurée serait le
@@ -504,9 +544,9 @@ describe('portalsForParty — mêmes sorties que l’exploration en largeur, sur
     for (const pos of positions(scene, 24)) {
       const occupees = occupiedRoomIds(scene, [pos]);
       if (occupees.size) continue;
-      rendus.add(portalsForParty(scene, pos).length);
+      rendus.add(portalsForParty(scene, pos, CAT).length);
     }
-    const total = roomPortals(scene).filter((p) => p.exterior && p.toZoneId === null).length;
+    const total = roomPortals(scene, CAT).filter((p) => p.exterior && p.toZoneId === null).length;
 
     expect(total, 'la carte doit porter des sorties extérieures').toBeGreaterThan(0);
     expect([...rendus].some((n) => n > 0), 'aucune sortie retenue nulle part').toBe(true);
@@ -531,12 +571,12 @@ describe('portalsForParty — le coût vit dans la scène, plus dans le pas (#14
     // Cases HORS pièce : la branche mesurée est l'accessibilité à pied, pas le raccourci des pièces.
     for (let y = 0; y < h; y++)
       for (let x = 0; x < w; x++)
-        if (isWalkable(brute, x, y, 0) && !roomsByTile(brute).has(tileKey(x, y, 0))) cases.push({ x, y });
+        if (isWalkable(brute, x, y, 0, undefined, CAT) && !roomsByTile(brute).has(tileKey(x, y, 0))) cases.push({ x, y });
 
-    portalsForParty(scene, cases[0]);
+    portalsForParty(scene, cases[0], CAT);
     const premier = lectures;
     lectures = 0;
-    for (let i = 0; i < 40; i++) portalsForParty(scene, cases[(i * 17) % cases.length]);
+    for (let i = 0; i < 40; i++) portalsForParty(scene, cases[(i * 17) % cases.length], CAT);
     const quaranteS = lectures;
 
     expect(premier, 'le premier calcul fouille bien la carte : au moins une lecture par case de chaque couche').toBeGreaterThan(w * h * brute.layers.length);

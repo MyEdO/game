@@ -39,7 +39,7 @@ import type { AttackKind, ManoeuvreComposee } from '../engine/creatureAttacks';
 import type { CriticalResolved, OrigineCritique } from '../engine/critical';
 import type { OupsResolved } from '../engine/oups';
 import type { StakeRef, SpellData } from '../data';
-import type { CastResult, CritChoice, MissileResult, FocusResult, CounterspellOutcome, IncantationDuProjectile } from '../engine/magic';
+import type { CastResult, CritChoice, MissileResult, FocusResult, IncantationDuProjectile } from '../engine/magic';
 import type { HealMode, TestDeSoin } from '../engine/healing';
 import type { TypeAcquis } from '../engine/psychology';
 import type { CiblePsy } from '../engine/psych/ciblage';
@@ -598,8 +598,7 @@ export interface PendingRun {
 }
 /** Chute VOLONTAIRE en attente (LDB 15 l.82 ; EDO 01 l.231) : posée par `franchirLArete` (case de départ en
  *  bordure d'une falaise, `noyau/fallMove.planFranchissement`) vers `to` (case d'atterrissage, couche
- *  comprise), hauteur RÉELLE `metres` (relief). Étape À PARTICIPANTS, patron Contre-sort
- *  (`CounterParticipant.declared`) : UNE rangée par TOMBANT, chacune déclare son choix pré-jet. La PHASE
+ *  comprise), hauteur RÉELLE `metres` (relief). Étape À PARTICIPANTS : UNE rangée par TOMBANT, chacune déclare son choix pré-jet. La PHASE
  *  (`'choix' | 'jet'`) se DÉRIVE de l'état par `phaseDeChute` (`noyau/fallMove.ts`), jamais stockée
  *  ni déduite au site UI (#1117). `initiateurId` = qui a ouvert le geste (le meneur en exploration,
  *  l'actif en combat) : propriétaire de la fenêtre (Confirmer / Annuler). */
@@ -1439,35 +1438,19 @@ export interface PendingCast {
    *  le Sort a été RÉSISTÉ et la MARGE de DR (écart) pour les échelles `perSL`. Lu par `applyCast`
    *  qui saute les ops d'une cible résistante et passe la marge en `ctx.sl`. */
   opposedOutcome?: Record<string, { resisted: boolean; margin: number }>;
-  /** Le MOMENT du Contre-sort est passé pour cette incantation (`routeCounterspell`) — la fenêtre
-   *  s'ouvre UNE fois, au jet, quel que soit le lanceur. Posé même quand rien ne s'ouvre (Sort
-   *  indissipable, aucun candidat) : c'est le moment qui est consommé, pas l'issue. */
+  /** Le moment du Contre-sort de cette incantation est passé : l'hôte lui a cédé la main à son « Valider »
+   *  (`jetValider('incantation')`, `contreSortAttendu`), que les candidats contrent ou passent, et le jet du lanceur est
+   *  figé (`RollFlowSpec.jetFige`). LDB 46 l.156 */
   counterspellRouted?: boolean;
 }
 
-/** DÉCLARATION d'une rangée de Contre-sort : contrer SEUL, s'UNIR au Test Soutenu (LDB 46 l.162), ou
- *  PASSER. Source UNIQUE de la composition de la fenêtre — il n'y a pas d'autre drapeau d'union. */
+/** DÉCLARATION d'un candidat au Contre-sort : contrer SEUL, s'UNIR au Test Soutenu, ou PASSER. LDB 46 l.162 */
 export type CounterDeclaration = 'solo' | 'soutenu' | 'passer';
 
-/** Un lanceur qui tente le Contre-sort : participant du flux MULTI (son propre jet + influence). */
-export interface CounterParticipant extends RollParticipant {
-  /** Résultat du Test opposé de Langue (Magick) de CE contre-lanceur, ou null = pas encore lancé.
-   *  Rangée UNIE non meneuse : reste `null` — le groupe n'a qu'un jet, celui du meneur (LDB 12 l.189). */
-  result: CounterspellOutcome | null;
-  /** Déclaration de la rangée, `undefined` = pas encore déclarée (PHASE 1 : les jets sont verrouillés
-   *  tant qu'une rangée ne l'a pas fait ; à la dernière déclaration la composition est FIGÉE — ni
-   *  entrée, ni ralliement, ni retrait). Mix libre : chaque rangée choisit pour elle
-   *  (arbitrages utilisateur 2026-08-04 [entériné 2026-08-04], verbatims aux tickets #1042/#1059). */
-  declared?: CounterDeclaration;
-}
-/** Contre-sort (Dissipation, LDB 46 l.156) — flux multi-participants « réaction type défense ». Le
- *  jet d'incantation FIGÉ vit dans `pendingCast` ; ce pending porte les contre-lanceurs recensés par
- *  `routeCounterspell` — rangée INTERACTIVE pour ceux qu'un siège possède (héros, ennemi sous siège
- *  MJ), rangée TÉMOIN pour les autres. PLUSIEURS peuvent chanter contre la même incantation (#1040,
- *  cf. `jetValider('contreSort')` dans `src/noyau/combatSlice.ts`), qui agrège les issues à l'application.
- *  « Laisser passer » = personne n'a chanté → repli sur le meilleur candidat IA s'il en reste un,
- *  sinon le Sort se résout tel quel. */
-export type PendingCounterspell = MultiPending<CounterParticipant>;
+/** Un candidat au Contre-sort d'une incantation et sa déclaration, absente tant qu'il n'a pas déclaré. LDB 46 l.156,
+ *  l.162 */
+export interface DeclarationDeContreSort { id: string; choix?: CounterDeclaration }
+
 
 /** Issue du Test d'OPPOSITION d'UNE cible contre l'incantation figée (résist FM/Int ou contact Bagarre). */
 export interface OppositionOutcome {
@@ -1807,7 +1790,7 @@ export interface CascadeStepMeta {
     | OpposedFreeze | FreeAttackFreeze | BladeTrapFreeze | ManeuverDefenseFreeze | IdentitesDuChoix | EffectSource
     | import('./verdictsDInterlude').CibleDeDressage | import('./restFlow').RepriseDuRepos | import('./recolte').EtatDeRecolte | ColonnesDeMutation
     | readonly import('./bourseFlow').ObjetsDuPrix[] | readonly import('./etatsDesLieux').FretDuPrix[]
-    | DispersionDifferee | DesarmementEnSuspens | undefined;
+    | DispersionDifferee | DesarmementEnSuspens | readonly DeclarationDeContreSort[] | undefined;
   /** DÉCLARE que cette étape fait ATTENDRE sa conséquence à un jet ou à un choix (#1508, #4011) : le lot, la pile,
    *  le coup ou l'étape dont l'application l'a poussée lui confie SA SUITE (`apresSuite`) au lieu de continuer
    *  par-dessus. Posé par les mints (`operationsDe`, les dés de monde de `pousserUnDeDuMonde`, `chuteDe`, `nombreDAttaquesSubies`, `testDeclenche`,
@@ -1845,6 +1828,9 @@ export interface CascadeStepMeta {
   repriseDuRepos?: import('./restFlow').RepriseDuRepos;
   /** La dépense en cours d'une récolte. MSRC 04 l.63 */
   recolte?: import('./recolte').EtatDeRecolte;
+  /** Les candidats au Contre-sort de l'incantation figée, déclarés ou non, que la chaîne des déclarations transmet
+   *  jusqu'à la bande des jeteurs. LDB 46 l.156, l.162 */
+  contreSort?: readonly DeclarationDeContreSort[];
   /** Donnée de la rangée de l'incident de bête (LDB 22 l.24, l.103). */
   incidentDeBete?: [Extract<GameOp, { op: 'incidentDeBete' }>];
   /** UID de la possession de la bête liée à l'étape : celle que vise le Test d'incident, celle dont la table des suites

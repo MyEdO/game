@@ -18,6 +18,7 @@ import { maxBy } from './pick';
 import type { PlayerText } from '../i18n/playerText';
 import { refCouvre, type RefDesignee, memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { easeDifficulty, estJete, clampTarget, cibleDuTest, palierDuJet, ECHEC_SANS_JET, type CibleMesuree, type EchecSansJet } from './tests';
+import { getTestPolicy } from './testPolicy';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, offertASonEdition, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -148,14 +149,16 @@ export type BattleCond =
  *  déclare, sinon celles de l'échec. ACE 12 l.15. Une bande sans `on`
  *  matche par DR seul. Une bande `palier` matche le palier du jet (`palierDuJet`), une bande `jet` son d100 exact ;
  *  `roll` `null` : une résolution sans dé (Scène de combat), qu'aucune bande `jet` ne matche. PUR. */
-export function matchOutcomes(def: ActivityDef, res: { success: boolean; sl: number; roll: number | null; fumble?: boolean }): OutcomeBand[] {
+export function matchOutcomes(
+  def: ActivityDef, res: { success: boolean; sl: number; roll: number | null; fumble?: boolean }, cat: Catalogue = catalogueDuProcessus(),
+): OutcomeBand[] {
   const bands = def.outcomes ?? [];
   if (res.fumble) {
     const fb = bands.filter((b) => b.on === 'maladresse');
     if (fb.length) return fb;
   }
   const on = res.success ? 'reussite' : 'echec';
-  const palier = palierDuJet(res.sl, res.roll);
+  const palier = palierDuJet(res.sl, res.roll, cat);
   return bands.filter((b) => b.on !== 'maladresse' && (b.on == null || b.on === on)
     && (b.minSL == null || res.sl >= b.minSL) && (b.maxSL == null || res.sl <= b.maxSL)
     && (b.palier == null || b.palier === palier) && (b.jet == null || b.jet === res.roll));
@@ -203,8 +206,8 @@ export function battleOutcomeAmount(o: BattleOutcome, r: BattleResolution): numb
 
 /** Bandes d'issue de bataille applicables : `matchOutcomes` (gates `on`/DR) PUIS le gate `when` (compteurs
  *  de combat). PURE — le résolveur applique ensuite `battle`/`chains` des bandes retenues. */
-export function matchBattleOutcomes(def: ActivityDef, r: BattleResolution): OutcomeBand[] {
-  return matchOutcomes(def, r).filter((b) => battleCondMet(b.when, r));
+export function matchBattleOutcomes(def: ActivityDef, r: BattleResolution, cat: Catalogue = catalogueDuProcessus()): OutcomeBand[] {
+  return matchOutcomes(def, r, cat).filter((b) => battleCondMet(b.when, r));
 }
 
 /** Gate GÉOGRAPHIQUE : l'Activité est-elle proposable au lieu courant (`MapPlace.id`, null = hors carte) ?
@@ -375,10 +378,11 @@ export function travelActivitySpec(
   if (!voies.length) return { activityId: def.id, actorId: actor.id, value: 0, target: null, skillMod, drTarget };
   const mods = [...(opts.mods ?? [])];
   const surLaCible = skillMod + mods.reduce((s, m) => s + m.value, 0);
+  const policy = getTestPolicy(cat);
   const lues = voies.map((voie) => {
     const value = voie.valeur ?? testValue(actor, voie.test, undefined, cat);
     const difficulty = classGatedDifficulty({ difficulty: voie.difficulty ?? difficulteDeclaree(def, voie.test), classGate: def.classGate }, actor, cat);
-    return { voie, value, difficulty, brute: cibleDuTest(value, difficulty, surLaCible) };
+    return { voie, value, difficulty, brute: cibleDuTest(value, difficulty, surLaCible, policy) };
   });
   // Meilleure voie TENTABLE par cible (first-max, `maxBy`) ; aucune → la première et son refus nommé,
   // patron `crewRoleValue` (LDB 09 l.30 ; LDB 16 l.113).
@@ -388,7 +392,7 @@ export function travelActivitySpec(
   const { test } = retenue.voie;
   return {
     activityId: def.id, actorId: actor.id, test, value: retenue.value, difficulty: retenue.difficulty, mods,
-    ...clampTarget(retenue.brute), skillMod, drTarget,
+    ...clampTarget(retenue.brute, policy, cat), skillMod, drTarget,
     ...(best ? {} : { refus: refusNePeutTenter(actor, test, cat) }),
   };
 }
@@ -433,6 +437,7 @@ export function applyTravelActivityResult(
   spec: TravelActivitySpec,
   def: ActivityDef,
   roll: { roll: number; target: number; sl: number; success: boolean } | EchecSansJet | null,
+  cat: Catalogue = catalogueDuProcessus(),
 ): TravelActivityResult {
   const out: TravelActivityResult = {
     activityId: def.id, actorId: spec.actorId, sl: 0, success: true, ops: [], extenue: false,
@@ -447,7 +452,7 @@ export function applyTravelActivityResult(
   }
   out.sl = issue.sl;
   out.success = issue.success;
-  const bandes = matchOutcomes(def, { success: issue.success, sl: issue.sl, roll: estJete(issue) ? issue.roll : null }).flatMap((o) => o.ops ?? []);
+  const bandes = matchOutcomes(def, { success: issue.success, sl: issue.sl, roll: estJete(issue) ? issue.roll : null }, cat).flatMap((o) => o.ops ?? []);
   out.ops = [...(issue.success ? (def.onSuccess ?? []) : []), ...bandes];
   out.extenue = !issue.success && !!def.failExtenue;
   return out;

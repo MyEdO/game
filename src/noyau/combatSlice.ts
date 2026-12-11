@@ -24,7 +24,7 @@ import {
   type EtatDeLaBarre,
 } from './actionRegistry';
 import type { BattleActionMode } from '../data/schemas/defs/actions';
-import type { CounterParticipant, CounterDeclaration, IssueDEmpoignade, PendingGrapple, SuiteDeCoup, PendingAttack, EnchainementDuCoup } from './pendings';
+import type { IssueDEmpoignade, PendingGrapple, SuiteDeCoup, PendingAttack, EnchainementDuCoup } from './pendings';
 import { fleeBackstab, fleeTouche, fleeToucheDu, issueDOppose } from './pendings';
 import { SceneEntity, porteMasquee, structureIsDown } from './monde/scene';
 import * as travelFlow from './travelFlow';
@@ -32,7 +32,7 @@ import { groupeAuxAguets } from './travelPostes';
 import { continueRestNights } from './restFlow';
 import { continueRiverDayAfterCascade, continueRiverDayAfterExposure } from './riverVoyageFlow';
 import { Combatant, CHAR_LABELS, DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR, type FireArc } from '../engine/types';
-import { hostStep, ouvrirLEtape, pushDisplay, temoinSiSansJet } from './rollSeam';
+import { hostStep, ouvrirLEtape, pushDisplay, pushHost, temoinSiSansJet } from './rollSeam';
 import { rollLine } from './ligneDeJet';
 import { attaqueDeCle, type AttackKind, selfManeuversOf } from '../engine/creatureAttacks';
 import { battleRng } from './battleRng';
@@ -93,16 +93,11 @@ import {
   castCommitZone,
   ancreDeLaZdE,
   resoudreLeSortDeZone,
-  routeCounterspell,
-  applyCounterspellOutcome,
-  applyCounterspellFallback,
-  refusDeSUnir,
-  counterspellDeclarePhase,
-  counterspellRolls,
-  resumeAfterCounterspell,
+  contreSortAttendu,
+  hoteDIncantation,
+  pousserLeContreSort,
   openCastOppositionStep,
   castExtraTargets,
-  resolveCastChain,
   applySurprise,
   resolveMovement,
   retenuParLaPeur,
@@ -212,6 +207,8 @@ import {
   malepierreItemOf,
   niSansFocalisation,
   entreeDeFocalisation,
+  incantationArcane,
+  knowsCastingSkill,
 } from '../engine/magic';
 import { domainSeaFocusCritMiscastMajeure } from '../engine/domainAttributes';
 import { type OvercastAxis, overcastSourceOf, extraTargetCapacity, overcastDurationParts } from '../engine/overcast';
@@ -264,7 +261,6 @@ import { patientDuSoin, soinDeLActe } from './acteDeSoin';
 import { hasWaterContainer, waterSprayCandidates } from '../engine/suffocation';
 import { treatTrauma, receiveMedicalAid } from '../engine/trauma';
 import { suspendSource } from '../engine/suspension';
-import { actorHasSkill } from '../engine/skills';
 import { compteursDeRencontreRemis, entreeEnRencontre } from '../engine/persistence';
 import { placeCombatant, projeterLaBete } from './monde/spawn';
 import { ficheExigeeDuPnjDeScene } from './monde/sceneNpc';
@@ -335,12 +331,12 @@ import { nomEnVue } from './visionDuGroupe';
 import { sourcePsyAuCombat } from './monde/porteurs';
 import { progresDeFocalisation } from './progresEtendu';
 import { aPorteeDe } from './monde/exploreNav';
-import { aiDriven, controlsCombatant, influencesLocally, decidingSeat, refuserAuSiegeAgissant } from './netOwnership';
+import { aiDriven, controlsCombatant, decidingSeat, refuserAuSiegeAgissant } from './netOwnership';
 import { batteryBlock, currentTargetingMode, type BattleClickOpts, type OptionsDuClic } from './targetingModes';
 import { appliquerLaRecuperation, entreeDeLaRecuperation, resolveRecoverTest } from './combat/recover';
 import { fireRoundStartTriggers } from './combat/roundHooks';
 import { conjureFormOptions } from '../engine/conjuredWeapons';
-import { declarationDuReglageNomme, type CorpsDesReglages } from './reglagesDuJet';
+import type { CorpsDesReglages } from './reglagesDuJet';
 import type { ChoixDesFenetres, CorpsDesChoix } from './choixDesFenetres';
 import {
   refusDeLaForme,
@@ -377,7 +373,12 @@ import {
 } from './cascade';
 import { abandonSequence, closeSequenceRound, pasVersLAbandon } from './sequenceCore';
 import { checkPartyWiped } from './partyWipe';
-import { entreeDuJetDeFrenesie, jetImmunise, parryWeaponOf, rangeesAReglerIci, type CloturesDuJet } from './rollFlowSpecs';
+import {
+  entreeDuJetDeFrenesie,
+  jetImmunise,
+  type CloturesDuJet,
+  parryWeaponOf,
+} from './rollFlowSpecs';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import { actionsAuthorees } from './monde/usable';
@@ -2370,7 +2371,7 @@ export function createCombatSlice(get: Get, set: Set) {
         if (refuseParSonEntree(get, set, 'dissipation', lanceur, battle)) return;
       }
       // LDB 46 l.160 ; LDB 09 l.30
-      if (!actorHasSkill(lanceur, { id: 'langue', spec: 'magick' })) return void refuserGesteDuSiege(get, set, t('cs.cannotDispel'));
+      if (!knowsCastingSkill(lanceur, incantationArcane().skill, s.catalogue)) return void refuserGesteDuSiege(get, set, t('cs.cannotDispel'));
       const population = battle ? battle.combatants : s.party;
       const target = dispellableSpellsOn(population).find((d) => d.spellId === spellId && d.casterId === porteurId);
       if (!target) return void refuserGesteDuSiege(get, set, t('offre.sansCandidatDuContexte'));
@@ -2505,7 +2506,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
 }
 
 /** Les réglages des jets du combat (`CorpsDesReglages`) : `jetRegler` les joue, dans leur phase (`REGLAGES_DU_JET`). */
-export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'attaque' | 'defense' | 'incantation' | 'cascade' | 'contreSort' | 'desengagement' | 'auContact' | 'empoignade' | 'soins' | 'battement' | 'distraire' | 'manoeuvre' | 'manoeuvreDuNavire' | 'chansonDeMarin'> {
+export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'attaque' | 'defense' | 'incantation' | 'cascade' | 'desengagement' | 'auContact' | 'empoignade' | 'soins' | 'battement' | 'distraire' | 'manoeuvre' | 'manoeuvreDuNavire' | 'chansonDeMarin'> {
   /** Un champ de `pendingAttack` posé tel quel. */
   const attaque = <K extends 'location' | 'harpoonRopeCut' | 'withhold' | 'feinte' | 'grapple'>(champ: K) => (v: PendingAttack[K]) => {
     const pa = get().pendingAttack;
@@ -2531,34 +2532,6 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
       ? Math.min(pc.chosenTableRolls, next.duration)
       : pc.chosenTableRolls;
     set({ pendingCast: { ...pc, overcast: next, ...(extraTargetIds !== pc.extraTargetIds ? { extraTargetIds } : {}), ...(chosenTableRolls !== pc.chosenTableRolls ? { chosenTableRolls } : {}) } });
-  };
-  /**
-   * DÉCLARATION d'une rangée de la fenêtre — PHASE 1 : contrer SEUL, s'UNIR au Test Soutenu
-   * (`LDB 46 l.162`, transposé à la fenêtre réactive — cf. `jetValider('contreSort')` ci-dessous) ou
-   * PASSER. Le MENEUR n'est pas un choix : il se DÉRIVE des rangées unies (`counterspellSoutenu`)
-   * et se re-dérive à chaque déclaration. Chaque rangée choisit pour elle (mix libre : unis et
-   * lanceurs seuls coexistent dans la MÊME fenêtre) — arbitrages utilisateur 2026-08-04
-   * [entériné 2026-08-04], verbatims aux tickets #1042/#1059.
-   * GARDES : rangée jouable au siège qui agit (`influencesLocally`, la table de possession de
-   * l'affordance), refus motivé de `soutenu` (`refusDeSUnir`, rendu par `refuserGeste`), et PHASE encore
-   * ouverte (`counterspellDeclarePhase`) — la dernière déclaration FIGE la composition.
-   */
-  const declarerLaRangee = (pid: string, choice: CounterDeclaration): void => {
-    const s = get();
-    const pcs = s.pendingCounterspell;
-    if (!pcs || !counterspellDeclarePhase(pcs)) return;
-    const part = pcs.participants.find((p) => p.id === pid);
-    if (!part || !part.interactive || !influencesLocally(s, pid)) return;
-    const refus = choice === 'soutenu' ? refusDeSUnir(s, pcs, pid) : null;
-    if (refus) { refuserGeste(get, set, refus); return; }
-    set({ pendingCounterspell: { ...pcs, participants: pcs.participants.map((p) => (p.id === pid ? { ...p, declared: choice } : p)) } });
-    // PORTE UNIQUE : la phase close SANS aucun lanceur (tout le monde passe) n'a plus rien à jouer —
-    // la fenêtre se referme par le résolveur CANONIQUE (`jetValider('contreSort')`, qui agrège et retombe
-    // sur le repli IA), jamais par un troisième chemin de fermeture.
-    const fresh = get().pendingCounterspell;
-    if (fresh && !counterspellDeclarePhase(fresh) && !fresh.participants.some((p) => counterspellRolls(get(), fresh, p))) {
-      get().jetValider('contreSort');
-    }
   };
   return {
     attaque: {
@@ -2777,15 +2750,6 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
       },
       participants: (ids, pid) => poserLesParticipants(get, set, ids, garanti(pid, 'cascade', 'étape du Test de groupe')),
       voie: (voie, pid) => poserLaVoie(get, set, voie, garanti(pid, 'cascade', 'étape du Test de groupe')),
-    },
-    /** Sans rangée, « contrer seul » ou la valeur dite pour chaque rangée encore vierge de CE siège (le drive
-     *  d'auto-cadence, `FENETRE_DU_JET`) ; les rangées TÉMOIN sont déjà déclarées à l'ouverture
-     *  (`autoDeclareWitnessRows`). */
-    contreSort: {
-      declaration: (choice, pid) => {
-        if (pid !== undefined) { declarerLaRangee(pid, choice); return; }
-        for (const id of rangeesAReglerIci(get(), declarationDuReglageNomme('contreSort', 'declaration'))) declarerLaRangee(id, choice);
-      },
     },
     desengagement: {
       // CRB 035 l.49
@@ -3470,8 +3434,17 @@ export function cloturesDuCombat(get: Get, set: Set) {
       const { pendingCast: pc } = get();
       if (!pc) return;
       const lance = garanti(pc.result, pc.casterId, 'jet d’incantation');
-      // Choix tranché : l'aiguilleur du Contre-sort, différé au jet, s'exécute maintenant.
-      if (lance.isCritical && !pc.counterspellRouted && routeCounterspell(get, set)) return;
+      // Contre-sort dû : l'hôte cède la main, le jet figé (`counterspellRouted`). Sa suite pousse les étapes du
+      // Contre-sort puis l'hôte qui reprend l'incantation et l'applique. LDB 46 l.156 ; contrat-hote.md
+      const candidats = contreSortAttendu(get(), pc);
+      if (candidats.length) {
+        const caster = garanti(actorIn(get(), pc.casterId), pc.casterId, 'lanceur');
+        sortirDeLHote(get, set, { pendingCast: { ...pc, counterspellRouted: true } }, () => {
+          pousserLeContreSort(get, set, candidats);
+          pushHost(get, set, (index) => hoteDIncantation(get, caster, `incantation-${caster.id}-${index}`));
+        });
+        return;
+      }
       // ZONE non posée → la confirmation NE résout JAMAIS en mono-cible sur l'ancre lanceur : ce bloc est
       // l'UNIQUE sortie d'une ZdE non posée (héros comme IA), exactement la même pour tous. Seul l'éventuel
       // « clic » de pose change de SOURCE (souris du héros / décision de l'IA), comme l'auto-combat fournit
@@ -3499,7 +3472,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       const extras = castExtraTargets(get, pc);
       // OPPOSITION (`spec.opposed`) : un Sort réussi dont la/les cible(s) opposent leur Test (FM/Int) voit
       // son application DIFFÉRÉE — on ouvre d'abord le multijet d'opposition DANS la modale (GARDE pendingCast).
-      // `jetValider('opposition')` repose `opposedOutcome` puis reprend la chaîne (`resolveCastChain`, ce bloc est alors sauté).
+      // `jetValider('opposition')` repose `opposedOutcome` puis revalide l'incantation (ce bloc est alors sauté).
       if (openCastOppositionStep(get, set)) return;
       // L'hôte `incantation` se clôt par la sortie d'hôte (#4248, #4429) : `applyCast` est sa suite, ce qu'il pousse
       // (Critique, Imparfaite, Colère) suit l'hôte dans sa séquence.
@@ -3517,29 +3490,6 @@ export function cloturesDuCombat(get: Get, set: Set) {
         });
       });
     },
-    contreSort: () => {
-      const pcs = get().pendingCounterspell;
-      if (!pcs) return;
-      // SITE CANONIQUE (#1040) : PLUSIEURS lanceurs peuvent tenter de dissiper le MÊME Sort, chacun
-      // par son lancer SÉPARÉ (`VDM 02 l.184`, clarifie `LDB 46 l.162` — passage du § Sorts
-      // permanents, TRANSPOSÉ à la fenêtre réactive : transposition maison, arbitrage utilisateur
-      // 2026-08-03 [entériné 2026-08-03], verbatim au ticket). Chacun consomme SA tentative du Round
-      // (`l.156`, `VDM 02 l.176`). AGRÉGATION maison : un succès quelconque dissipe (`l.156`) ;
-      // échec collectif → le Sort se résout au meilleur DR opposé.
-      const rolled = pcs.participants.filter((p): p is CounterParticipant & { result: NonNullable<CounterParticipant['result']> } => !!p.result);
-      const disp = rolled.find((p) => p.result.dispelled);
-      const best = disp ?? (rolled.length ? rolled.reduce((b, p) => (p.result.counter.sl > b.result.counter.sl ? p : b)) : undefined);
-      set({ pendingCounterspell: null });
-      if (best) {
-        const counter = actorIn(get(), best.id);
-        if (counter) applyCounterspellOutcome(get, set, counter, best.result); // mute `pendingCast.result`
-      } else {
-        // Fenêtre VIERGE : « Appliquer » referme le même état que « Laisser passer » — même repli IA,
-        // sinon deux boutons rendaient deux issues opposées sur un état identique.
-        applyCounterspellFallback(get, set, pcs);
-      }
-      resumeAfterCounterspell(get, set); // reprend la chaîne (opposition due, sinon application — mono-cible OU ZdE, + reprise IA) SAUF si le lanceur surfacé tient encore sa modale
-    },
     opposition: () => {
       const pco = get().pendingCastOpposition;
       const pc = get().pendingCast;
@@ -3548,7 +3498,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       const outcome: Record<string, { resisted: boolean; margin: number }> = {};
       for (const part of pco.participants) if (part.result) outcome[part.id] = { resisted: part.result.resisted, margin: part.result.margin };
       set({ pendingCastOpposition: null, pendingCast: { ...pc, opposedOutcome: outcome } });
-      resolveCastChain(get, set); // opposition résolue → application (cibles résistantes ignorées, autres à la marge)
+      get().jetValider('incantation'); // opposition résolue → application (cibles résistantes ignorées, autres à la marge)
     },
     // Focalisation COMMUNE combat/hors-combat (couture D) : acteur via `actorIn`, sortie journal hors combat.
     focalisation: () => {

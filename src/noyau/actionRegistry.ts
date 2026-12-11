@@ -43,7 +43,6 @@ import { isVehicle, estNavire } from '../engine/coque';
 import { compatibleAmmo, activeLoadout, itemLabel, loadoutLabel } from '../engine/items';
 import { canPushback } from '../engine/qualities/dispatch';
 import { armeLeModeDeTouche, hasBattement } from '../engine/combatFeatures/dispatch';
-import { actorHasSkill } from '../engine/skills';
 import { isConsumable } from '../engine/consumables';
 import {
   battementFoes, distraireFoes, meilleurTestDuDistraire, alliesDuRang, availableAttacks, attaqueImmediate, manoeuvreSurSoiJouable, type AttackOption,
@@ -84,7 +83,17 @@ import { memoParIdentite } from '../lib/memoParIdentite';
 import type { BattleActionMode, GateDAction, RunDAction, SelecteurDAction } from '../data/schemas/defs/actions';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
-import { isArcaneSpell, castBlockedBy, castInfoIsPrayer, focusSkillFor, focusWindLabel, reserveDUnAutreVent, reserveAEvacuer } from '../engine/magic';
+import {
+  isArcaneSpell,
+  castBlockedBy,
+  castInfoIsPrayer,
+  focusSkillFor,
+  focusWindLabel,
+  incantationArcane,
+  knowsCastingSkill,
+  reserveDUnAutreVent,
+  reserveAEvacuer,
+} from '../engine/magic';
 import { t } from '../i18n';
 import { aPorteeDe } from './monde/exploreNav';
 import { postesPretsAFaireFeu } from './monde/shipBattery';
@@ -454,9 +463,10 @@ function catalogueDuSelecteur(ctx: Pick<ActionSelectorCtx, 'state' | 'catalogue'
   return ctx.catalogue ?? catalogueDu(ctx.state ?? ctx);
 }
 
-/** Les Sorts que le porteur peut dissiper (`dispellableSpellsOn`), Langue (Magick) exigée (`LDB 46 l.158-162`). */
-function sortsDissipables({ active, battle }: ActionSelectorCtx): DispellableSpell[] {
-  return actorHasSkill(active, { id: 'langue', spec: 'magick' }) ? dispellableSpellsOn(battle.combatants) : [];
+/** Les Sorts que le porteur peut dissiper (`dispellableSpellsOn`), s'il peut tenter Langue (Magick) (`knowsCastingSkill`).
+ *  LDB 46 l.158-162 */
+function sortsDissipables(ctx: ActionSelectorCtx): DispellableSpell[] {
+  return knowsCastingSkill(ctx.active, incantationArcane().skill, catalogueDuSelecteur(ctx)) ? dispellableSpellsOn(ctx.battle.combatants) : [];
 }
 
 /** Les manœuvres sur soi d'`activation` que `active` peut jouer dans `battle` (`manoeuvreSurSoiJouable`). */
@@ -484,8 +494,8 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
     hasWaterContainer(active) ? waterSprayCandidates(active, campAuContact(scene, battle, active)) : [],
   'allies-a-portee-de-voix': ({ active, battle, scene }) => alliesAPorteeDeVoix(scene, active, battle.combatants),
   'allies-sans-bouclier-adjacents': (ctx) => alliesSansBouclier(ctx.scene, ctx.battle, ctx.active, catalogueDu(ctx)),
-  /** Dissiper est un Test de Langue (Magick) (`LDB 46 l.158-162`) : sans elle, rien n'est dissipable par ce porteur. Le
-   *  mode Dissiper (`dissipation`) s'offre une fois s'il en existe un. */
+  /** Dissiper est un Test de Langue (Magick) (`LDB 46 l.158-162`) : qui ne peut la tenter (`knowsCastingSkill`) n'a rien
+   *  à dissiper. Le mode Dissiper (`dissipation`) s'offre une fois s'il en existe un. */
   'sorts-dissipables': sortsDissipables,
   /** Les MÊMES Sorts, chacun le candidat de son geste (`dissipation-sort` → `dissiperLeSort`, `ACTION_PORTEURS`). */
   'sorts-a-dissiper': sortsDissipables,

@@ -10,7 +10,8 @@
  * retardataire décale la variation de Distance d'EXACTEMENT (DR du deuxième plus lent − DR du plus
  * lent). Les deux lignes de journal (manche, puis recalcul) le donnent à l'unité près.
  */
-import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -18,24 +19,32 @@ import { pursuitOf, PURSUIT_POLICY_DEFAUT, type PursuitPayload } from './pursuit
 import type { PursuitFoe } from '../engine/pursuit';
 import { closeSequenceRound } from './sequenceCore';
 import { type EtatDeFamille, type MancheClose } from './sequenceContract';
-import { createHero } from '../engine/character';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import { texteDe } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { LIVRE_DU_PERSONNAGE } from './monde/sceneCatalogue.testkit';
+
+const source = { book: 'livre-de-base', page: 166 } as const;
+const catalogue = catalogueDeTest({
+  'encumbranceTiers.json': LIVRE_DU_PERSONNAGE['encumbranceTiers.json'],
+  'reglesOptionnelles.json': REGLES_DES_FLUX,
+  'skills.json': [{ type: 'skills', id: 'athletisme', label: 'Athlétisme', acces: 'base', characteristic: 'agilite', source }],
+  'stakes.json': [{ type: 'stakes', id: 'poursuite-manche', label: 'Manche de poursuite', cascade: 'combat', source }],
+});
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue }); });
 
 function heroes(): Combatant[] {
-  const a = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Alix', seed: 1 });
-  const b = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Brun', seed: 2 });
-  const c = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Cott', seed: 3 });
-  // Mouvements ÉGAUX : aucun DR de vitesse (l.105-108) ne vient troubler l'arithmétique mesurée ici ;
-  // le plus lent se départage alors au DR de la manche (`pursuitLaggard`).
-  for (const h of [a, b, c]) h.movement = 4;
-  banc.setState({ party: [a, b, c] });
-  return [a, b, c];
+  // À Mouvement égal, le plus lent se départage au DR de la manche (LDB 15 l.105-108).
+  const party = [
+    combattantDeTest({ id: 'alix', label: 'Alix', kind: 'heros', movement: 4 }),
+    combattantDeTest({ id: 'brun', label: 'Brun', kind: 'heros', movement: 4 }),
+    combattantDeTest({ id: 'cott', label: 'Cott', kind: 'heros', movement: 4 }),
+  ];
+  banc.setState({ party });
+  return party;
 }
 
 /** SÉQUENCE de poursuite en cours (l'état vit dans le socle). */

@@ -4,6 +4,8 @@ import { sourceCombattant } from './psychology';
 import type { Combatant } from './types';
 import { ciblePsy } from './psych/ciblage';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { brancherLeCatalogue, catalogueBranche } from './policy';
+import { LIVRE_DE_LA_PSYCHOLOGIE } from './psychologieDeTest.testkit';
 
 /** Un état psy de fixture qui accorde l'Immunité à la Psychologie (`psychImmune`), comme la Frénésie (LDB 21 l.33). */
 const cat = catalogueDeTest({
@@ -40,4 +42,42 @@ describe('psychologieDeRencontre — Psychologie à la rencontre, HORS COMBAT (P
     const frenzied = hero({ psychState: [{ type: 'fureur-de-test' }], psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('elfe') }] });
     expect(encounterPsych(frenzied, [sourceCombattant(npc('elfe', { groups: ['elfe'] }))], cat)).toBeNull();
   });
+});
+
+it('résout la Phobie et l’Animosité sous le catalogue de chaque appel', () => {
+  const groupe = 'cible-de-rencontre';
+  const cible = ciblePsy.groupe(groupe);
+  const livre = (membre: 'elfe' | 'nain', indice: number) => catalogueDeTest({
+    ...LIVRE_DE_LA_PSYCHOLOGIE,
+    'groups.json': [
+      ...LIVRE_DE_LA_PSYCHOLOGIE['groups.json'],
+      { id: groupe, type: 'groups', label: 'Cible de rencontre', inclut: [membre] },
+    ],
+    'psychology.json': LIVRE_DE_LA_PSYCHOLOGIE['psychology.json'].map((p) =>
+      p.id === 'phobie' ? { ...p, targetCauses: { kind: 'peur', indice } } : p),
+  });
+  const a = livre('elfe', 1);
+  const b = livre('nain', 3);
+  const sources = [
+    sourceCombattant(npc('source-a', { groups: ['elfe'] })),
+    sourceCombattant(npc('source-b', { groups: ['nain'] })),
+  ];
+  const phobique = hero({ psychTraits: [{ type: 'phobie', cible }] });
+  const hostile = hero({ psychTraits: [{ type: 'animosite', cible }] });
+  const ambiant = catalogueBranche();
+
+  brancherLeCatalogue(() => a);
+  try {
+    expect([a, b, a].map((cat) => [
+      encounterPsych(phobique, sources, cat),
+      encounterPsych(hostile, sources, cat),
+    ])).toEqual([
+      [{ kind: 'peur', cible, sourceId: 'source-a', indice: 1 }, { kind: 'animosite', cible, sourceId: 'source-a', indice: 0 }],
+      [{ kind: 'peur', cible, sourceId: 'source-b', indice: 3 }, { kind: 'animosite', cible, sourceId: 'source-b', indice: 0 }],
+      [{ kind: 'peur', cible, sourceId: 'source-a', indice: 1 }, { kind: 'animosite', cible, sourceId: 'source-a', indice: 0 }],
+    ]);
+    expect(catalogueBranche()).toBe(a);
+  } finally {
+    brancherLeCatalogue(ambiant === null ? null : () => ambiant);
+  }
 });

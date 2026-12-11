@@ -36,7 +36,8 @@ export type RencontreDeLaCarte = RencontreAMarquer & { geste: string };
 
 /** Ce que le projet montre sur l'écran de la carte : le cartouche (son nom, sa ligne, son étiquette, le dessin de son
  *  médaillon), le
- *  plan et ses dessins, les rencontres à marquer, ses panneaux, son appel du coin et ce qui l'avertit (`null` : rien),
+ *  plan et ses dessins, les rencontres à marquer, ses panneaux, son appel du coin (`fermee` : il ne se presse pas) et ce
+ *  qui l'avertit (`null` : rien),
  *  et les dessins des gestes de l'écran (`DessinDIcone` : `interface/fermer`, `interface/zoom-avant`,
  *  `interface/zoom-arriere`, et celui qui centre la vue). */
 export interface EcranDeLaCarte {
@@ -45,7 +46,7 @@ export interface EcranDeLaCarte {
   motifs: DessinsDeLaCarte;
   rencontres: readonly RencontreDeLaCarte[];
   panneaux: readonly PanneauDeLaCarte[];
-  appel: { libelle: string; attrs: string; icone: DessinDIcone };
+  appel: { libelle: string; attrs: string; icone: DessinDIcone; fermee: boolean };
   avertissement: string | null;
   icones: { fermer: DessinDIcone; zoomAvant: DessinDIcone; zoomArriere: DessinDIcone; centrer: DessinDIcone };
 }
@@ -252,7 +253,7 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
         + panneau()
         + cadreA(PLACES.miniCarte, miniCarte(m, vue, t), { fond: 'bois', classe: 'mini-carte' })
         + zoom()
-        + `<div class="appel-de-la-carte" ${place(PLACES.appel)}>${plaque(esc(m.appel.libelle), m.appel.attrs, { icone: m.appel.icone, armee: true, taille: 'appel' })}</div>`,
+        + `<div class="appel-de-la-carte" ${place(PLACES.appel)}>${plaque(esc(m.appel.libelle), m.appel.attrs, { icone: m.appel.icone, armee: !m.appel.fermee, fermee: m.appel.fermee, taille: 'appel' })}</div>`,
       socle: { cartes, vide: 'Aucune compagnie sur la carte.' },
     });
     ajusterLaScene(720);

@@ -55,7 +55,6 @@ const STATE_FIELDS = {
   pendingGrapple: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingInteract: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingCast: { init: null, resetOn: ['combatStart'] },
-  pendingCounterspell: { init: null, resetOn: ['combatStart'] },
   pendingExtendedTest: { init: null, resetOn: [] },
   /** LOT DE DÉS d'un étal (#1426) : ouvert AVANT l'écran de marché/port, refermé à sa validation. */
   pendingEtalLot: { init: null, resetOn: ['scene'] },
@@ -72,7 +71,7 @@ const STATE_FIELDS = {
   sequence: { init: null, resetOn: ['scene', 'combatStart'] },
   // La fin de séance survit au changement de scène, comme le récap de chapitre qui l'ouvre avec lui.
   finDeSeance: { init: null, resetOn: [] },
-  pendingCastOpposition: { init: null, resetOn: ['combatStart'] }, // MÊME portée que l'incantation qu'elle oppose (pendingCast/pendingCounterspell) : la fenêtre ne survit pas à son Sort
+  pendingCastOpposition: { init: null, resetOn: ['combatStart'] }, // MÊME portée que l'incantation qu'elle oppose (pendingCast) : la fenêtre ne survit pas à son Sort
   pendingHeal: { init: null, resetOn: ['combatStart'] },
   pendingSurgery: { init: null, resetOn: [] }, // hors-combat, vit DANS l'infirmerie (medic, resetOn []) — purgé avec elle
   medic: { init: null, resetOn: [] },

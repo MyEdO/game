@@ -5,6 +5,7 @@
 import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
 import { estDistrait } from '../engine/effetsActifs';
 import { nomDe } from '../engine/nom';
+import { maxBy } from '../engine/pick';
 import type { IconId } from '../data/schemas/icons';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import type { PlayerText, SansMarqueNonAffichable } from '../i18n/playerText';
@@ -33,9 +34,8 @@ import type {
   CascadeStep,
   CascadeRoll,
   BatchParticipant,
-  PendingCounterspell,
-  CounterParticipant,
   CounterDeclaration,
+  DeclarationDeContreSort,
   IssueDEmpoignade,
   ReactionDeBouclier,
   RevealEntry,
@@ -286,12 +286,13 @@ import {
   castPenaltyLine,
   castingCharKey,
   incantationArcane,
-  DIFFICULTE_DU_CONTRE_SORT,
   knowsCastingSkill,
+  DIFFICULTE_DU_CONTRE_SORT,
   isDispellableSpell,
-  resolveCounterspell,
   soutenuPartners,
   castTestOf,
+  castTestDRMods,
+  counterspellOutcomeFrom,
   rederiveCastSL,
   zdeDiameterMeters,
   formeDeLaZdE,
@@ -389,6 +390,7 @@ import {
   cibleMesuree,
   probabiliteDeReussite,
   estJete,
+  verdictNaturel,
   reverseRoll,
   seuilsDesPaliers,
   type VainqueurOppose,
@@ -400,7 +402,7 @@ import {
 } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { effectiveChar, bonus, bonusDe, forceDuPorteur } from '../engine/characteristics';
-import { testValue, type SupportDetail, type TestDesigne } from '../engine/skills';
+import { testValue, type TestDesigne } from '../engine/skills';
 import { libelleDeSpecSource, refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
@@ -900,6 +902,7 @@ import {
   pushTableDone,
   pushTable,
   pushChoice,
+  pushBand,
   pushDisplay,
   pushDie,
   tableStep,
@@ -914,6 +917,7 @@ import {
   participantsDuJet,
   ouvrirLEtape,
   type ChoiceSpec,
+  type HostSpec,
   type TableSpec,
 } from './rollSeam';
 import { rollLine, type RollLineParts } from './ligneDeJet';
@@ -6154,32 +6158,15 @@ export function lancerLIncantation(get: Get, set: SetFn): void {
     : {};
   const auto = surincantationDuMoteur(get(), pc, caster, spell, res, critIA.critChoice);
   set({ pendingCast: { ...pc, result: res, ...auto, ...critIA } });
-  // Dissipation (LDB 46 l.156) : le Contre-sort s'aiguille ICI, AU JET, pour TOUT lanceur (héros,
-  // ennemi IA, ennemi du siège MJ) — l'objet du Test opposé est le Test d'Incantation, et le DR
-  // opposé module les DR (donc le budget de Surincantation) AVANT la pose. Gate + ancre de zone
-  // vivent dans l'aiguilleur UNIQUE (`routeCounterspell`).
-  routeCounterspell(get, set);
 }
 
 /** Renoncer à l'incantation (verbe `annuler` du flux `incantation`, `FLOWS.incantation.onCancel`). */
 export function renoncerALIncantation(get: Get, set: SetFn): void {
   const pc = get().pendingCast;
   if (!pc) return;
-  // Le jet lancé refuse le geste avant ce point (`FLOWS.incantation.refusDAnnuler`). Aucune fenêtre de Contre-sort
-  // n'est encore ouverte (elle naît AU jet) : on la purge tout de même, l'incantation qu'elle oppose disparaît ici.
+  // Le jet lancé refuse le geste avant ce point (`FLOWS.incantation.refusDAnnuler`).
   // TERMINAL : ferme data + cascade-hôte par la sortie d'hôte (#4006).
-  sortirDeLHote(get, set, { pendingCast: null, pendingCounterspell: null }, () => {});
-}
-
-/** « Laisser passer » le Contre-sort (verbe `annuler` du flux `contreSort`, `FLOWS.contreSort.onCancel`). */
-export function laisserPasserLeContreSort(get: Get, set: SetFn): void {
-  const pcs = get().pendingCounterspell;
-  if (!pcs) return;
-  // « Laisser passer » DÉCLINE la fenêtre ENTIÈRE, fermée dès qu'une rangée a chanté ou doit encore
-  // déclarer (#1042/#1059) : `FLOWS.contreSort.annulation` et la garde de `annuler` de la fabrique.
-  set({ pendingCounterspell: null });
-  applyCounterspellFallback(get, set, pcs); // aucun surfacé n'a tenté → l'IA chante à leur place
-  resumeAfterCounterspell(get, set); // la chaîne reprend (agnostique IA/zone)
+  sortirDeLHote(get, set, { pendingCast: null }, () => {});
 }
 
 /** Refus d'incanter `spell`, AVANT toute modale, sinon null — porte UNIQUE de `castSpell` et de
@@ -6236,7 +6223,7 @@ export function castSpell(
   });
   openCastCascade(get, set, caster); // « Une situation = une modale » : hôte la situation d'incantation dans la cascade
   // Lanceur PILOTÉ PAR L'IA : le MOTEUR roule l'incantation (plus de « Lancer » joueur — on ne lance pas
-  // le dé d'un combattant automate) ; `jetLancer('incantation')` aiguille ensuite le Contre-sort comme pour tout lanceur.
+  // le dé d'un combattant automate) ; son « Valider » cède ensuite la main au Contre-sort comme pour tout lanceur.
   // Lanceur dont l'étape est tenue (ennemi `groupOwner`, héros en Auto-combat) : sans fenêtre, la modale
   // pré-roulée sert de RÉVÉLATION (résultat + « Appliquer », sans « Lancer ») ; non tenue, `jouerLHoteDOffice` (#3892).
   if (aiDriven(get(), caster) && get().battle) get().jetLancer('incantation');
@@ -6264,12 +6251,34 @@ export function isDispellableCast(pc: PendingCast, spell: SpellLike, cat: Catalo
   return !ineluctable;
 }
 
+/** Les candidats au Contre-sort de l'incantation figée de `pc`, vide quand aucun n'est dû : en combat, le jet posé, le
+ *  moment du Contre-sort à venir (`counterspellRouted` absent), le Sort dissipable (`isDispellableCast`) et au moins un
+ *  candidat (`counterspellCandidates`, ancré au lanceur tant que la ZdE n'est pas posée), que l'effet d'une Incantation
+ *  Critique soit choisi ou non. Lu par la cession de l'hôte (`jetValider('incantation')`, que la clôture
+ *  `choixCritiqueDu` tient fermée jusqu'au choix, LDB 46 l.28-32), le masquage du jet figé (`JET_FIGE.incantation`) et
+ *  l'issue de la fenêtre (`fenetreDIncantation`). LDB 46 l.156 ; fiche `user-doctrine-declaration-avant-jets` */
+export function contreSortAttendu(s: JeuAvecCatalogue, pc: PendingCast): Combatant[] {
+  const { battle, scene } = s;
+  const cat = catalogueDu(s);
+  if (!pc.result || pc.counterspellRouted || !battle) return [];
+  const caster = inBattleId(battle, pc.casterId);
+  const target = inBattleId(battle, pc.targetId);
+  const spell = effectiveSpellOf(pc, cat);
+  if (!caster || !target || !spell) return [];
+  if (!isDispellableCast(pc, spell, cat)) return [];
+  return counterspellCandidates(battle, scene, caster, pc.zone && !pc.zone.center ? caster : target, cat);
+}
+
 /** Le Test de Contre-sort de chaque contre-lanceur : Langue (Magick) sur sa Caractéristique d'incantation. LDB 46 l.156 ;
  *  ADE II 2 l.771 */
 const voieDuContreSort = (cat: Catalogue) => (c: Combatant): SujetDuJet => {
   const test = incantationArcane();
   return { skill: test.skill, characteristic: castingCharKey(c, test, cat) };
 };
+
+/** Qui peut jeter le Test de Contre-sort ou de dissipation : la définition de l'incantation. LDB 46 l.156, l.160 ;
+ *  https://github.com/MyEdO/game/issues/6586#issuecomment-7600244717 */
+const tenteLeContreSort = (cat: Catalogue) => (c: Combatant): boolean => knowsCastingSkill(c, incantationArcane().skill, cat);
 
 /** Ce que la valeur du Contre-sort de `c` fond hors du Test (`castingValue`) : ses contrecoups et son Avantage. LDB 46 l.125 */
 const lignesDuContreSort = (cat: Catalogue) => (c: Combatant): ModLine[] =>
@@ -6279,7 +6288,11 @@ const lignesDuContreSort = (cat: Catalogue) => (c: Combatant): ModLine[] =>
  *  LDB 12 l.189 */
 function contreLanceurDOffice(membres: readonly Combatant[], cat: Catalogue): Combatant | undefined {
   const lignes = lignesDuContreSort(cat);
-  return testeurDOffice({ membres, extraMod: (c) => lignes(c).reduce((n, l) => n + l.value, 0) }, voieDuContreSort(cat), 'sansSiege', cat)?.actor;
+  return testeurDOffice({
+    membres,
+    extraMod: (c) => lignes(c).reduce((n, l) => n + l.value, 0),
+    tenter: tenteLeContreSort(cat),
+  }, voieDuContreSort(cat), 'sansSiege', cat)?.actor;
 }
 
 /** Le jet du Contre-sort uni que composent les `participants` parmi `membres` (`composerLeJet`), ou son refus : aidants du
@@ -6289,158 +6302,30 @@ function contreSortUni(membres: readonly Combatant[], participants: readonly str
   const porte = candidatsDuTest({
     membres,
     eligible: (aidant, jeteur) => soutenuPartners(jeteur, [aidant], cat).length > 0,
+    tenter: tenteLeContreSort(cat),
     dansLaValeur: lignesDuContreSort(cat),
   }, voieDuContreSort(cat), { difficulty: DIFFICULTE_DU_CONTRE_SORT }, cat);
   if (!porte) return { refus: tr('jet.refus.participants.sansJeteur') };
   return composerLeJet(porte.candidats, participants, (id) => membres.find((c) => c.id === id));
 }
 
-/** Combattants d'une fenêtre de Contre-sort (rangées → acteurs vivants de l'état). PUR. */
-export function counterspellActors(s: Jeu, pcs: PendingCounterspell | null | undefined): Combatant[] {
-  return (pcs?.participants ?? []).map((p) => porteurParId(s, p.id)).filter((c): c is Combatant => !!c);
+/** Combattants des candidats au Contre-sort `candidats` (ids → acteurs vivants de l'état). PUR. */
+export function counterspellActors(s: Jeu, candidats: readonly { id: string }[]): Combatant[] {
+  return candidats.map((p) => porteurParId(s, p.id)).filter((c): c is Combatant => !!c);
 }
 
-/** Pourquoi la rangée `id` ne peut pas S'UNIR au Test Soutenu, `null` si elle le peut : aucun autre candidat de la
- *  fenêtre ne partage son Domaine sans lui être hostile (`soutenuPartners`, LDB 46 l.162), ou les rangées déjà unies et
- *  elle ne composent pas le jet (`composerLeJet`, LDB 12 l.189, l.195-198). Lu par la garde du geste
- *  (`jetRegler('contreSort', 'declaration')`). */
-export function refusDeSUnir(s: Jeu & Partial<CatalogueDeLaPartie>, pcs: PendingCounterspell | null | undefined, id: string): string | null {
+/** Pourquoi le candidat `id` ne peut pas S'UNIR au Test Soutenu, `null` s'il le peut : aucun autre des `candidats` ne
+ *  partage son Domaine sans lui être hostile (`soutenuPartners`, LDB 46 l.162), ou les candidats déjà unis et lui ne
+ *  composent pas le jet (`composerLeJet`, LDB 12 l.189, l.195-198). Lu par l'étape de déclaration du Contre-sort
+ *  (`pousserLaSuiteDuContreSort`), dont l'option `soutenu` porte ce refus. */
+export function refusDeSUnir(s: Jeu & Partial<CatalogueDeLaPartie>, candidats: readonly DeclarationDeContreSort[], id: string): string | null {
   const cat = catalogueDu(s);
-  const actors = counterspellActors(s, pcs);
+  const actors = counterspellActors(s, candidats);
   const me = actors.find((c) => c.id === id);
   if (me && !soutenuPartners(me, actors, cat).length) return tr('cs.refus.sansPartenaire');
-  const unis = new Set([...(pcs?.participants ?? []).filter((p) => p.declared === 'soutenu').map((p) => p.id), id]);
+  const unis = new Set([...candidats.filter((p) => p.choix === 'soutenu').map((p) => p.id), id]);
   const jet = contreSortUni(actors.filter((c) => unis.has(c.id)), [...unis], cat);
   return 'refus' in jet ? jet.refus : null;
-}
-
-/**
- * PHASE 1 (déclaration) en cours ? — une rangée au moins n'a pas encore déclaré. Les JETS y sont
- * VERROUILLÉS (`counterspellEngage`) : chacun choisit d'abord contrer seul / s'unir / passer, et la
- * dernière déclaration FIGE la composition (ni entrée, ni ralliement, ni retrait ensuite).
- * Arbitrage utilisateur 2026-08-04 [entériné 2026-08-04], verbatim aux tickets #1042/#1059. PUR.
- */
-export function counterspellDeclarePhase(pcs: PendingCounterspell | null | undefined): boolean {
-  return !!pcs?.participants.some((p) => !p.declared);
-}
-
-/** Groupe UNI d'une fenêtre : ses rangées déclarées `soutenu` sont les participants du Test de groupe, son meneur le
- *  jeteur qu'elles composent et son Soutien celui des autres (`contreSortUni`, LDB 12 l.189). `null` tant qu'aucune
- *  rangée n'est unie, ou si elles ne composent plus le jet. Re-dérivé à chaque lecture — une déclaration change le meneur
- *  tant que la phase de déclaration est ouverte. */
-export function counterspellSoutenu(
-  s: Jeu & Partial<CatalogueDeLaPartie>,
-  pcs: PendingCounterspell | null | undefined,
-): { leader: Combatant; support: SupportDetail | undefined; unis: Combatant[] } | null {
-  const ids = new Set((pcs?.participants ?? []).filter((p) => p.declared === 'soutenu').map((p) => p.id));
-  const unis = counterspellActors(s, pcs).filter((c) => ids.has(c.id));
-  if (!unis.length) return null;
-  const jet = contreSortUni(unis, [...ids], catalogueDu(s));
-  if ('refus' in jet) return null;
-  const leader = garanti(unis.find((c) => c.id === jet.id), jet.id, 'meneur du Contre-sort uni');
-  return { leader, support: jet.support, unis };
-}
-
-/** Soutien du Test de CETTE rangée : celui du groupe pour son meneur, aucun pour toute autre rangée. SOURCE UNIQUE —
- *  lue par le jet (`FLOWS.contreSort`), jamais recalculée. */
-export function counterspellSoutienFor(s: Jeu & Partial<CatalogueDeLaPartie>, pcs: PendingCounterspell | null | undefined, id: string): SupportDetail | undefined {
-  const grp = counterspellSoutenu(s, pcs);
-  return grp && grp.leader.id === id ? grp.support : undefined;
-}
-
-/** Cette rangée LANCE-t-elle le dé de la fenêtre ? — déclarée `solo`, ou MENEUR du groupe uni (le
- *  Soutenu n'a qu'un jet, `LDB 12 l.189`). `passer` ne lance jamais. Prédicat UNIQUE, lu par la garde
- *  du jet (`counterspellEngage`) ET par l'affordance de la rangée. */
-export function counterspellRolls(s: Jeu & Partial<CatalogueDeLaPartie>, pcs: PendingCounterspell | null | undefined, part: CounterParticipant): boolean {
-  if (part.declared === 'solo') return true;
-  if (part.declared !== 'soutenu') return false;
-  return counterspellSoutenu(s, pcs)?.leader.id === part.id;
-}
-
-/**
- * DÉCLARATION AUTOMATIQUE des rangées non surfacées à l'ouverture de la fenêtre : la fenêtre ne peut
- * pas attendre une décision d'un contrôleur qui n'en rendra jamais. Les rangées TÉMOIN suivent leur
- * repli existant — le contre-lanceur d'office des rangées non surfacées (`contreLanceurDOffice`, la MÊME sélection que
- * `applyCounterspellFallback`) contrerait, les autres non : `solo` pour lui, `passer` pour elles.
- * Les rangées SURFACÉES restent vierges : c'est leur siège qui déclare.
- */
-export function autoDeclareWitnessRows(participants: CounterParticipant[], actors: readonly Combatant[], cat: Catalogue): CounterParticipant[] {
-  const witnesses = participants.filter((p) => !p.interactive);
-  const ia = contreLanceurDOffice(witnesses.map((p) => actors.find((c) => c.id === p.id)).filter((c): c is Combatant => !!c), cat);
-  return participants.map((p) => (p.interactive ? p : { ...p, declared: (p.id === ia?.id ? 'solo' : 'passer') as CounterDeclaration }));
-}
-
-/** Un geste de dé PRÉ-ARMÉ est-il en cours ? (drapeau de module, cf. `withPreRollFixedDie`). */
-let preRollFixedDiePending = false;
-
-/**
- * GESTE ATOMIQUE du dé pré-armé (socle des dés fixés #939 : « Fixer le dé » AVANT le jet, et Résilience
- * pré-jet) — SIÈGE UNIQUE. Le socle procède en deux temps : `roll()` produit un jet NATUREL, puis
- * `apply()` SUBSTITUE la valeur saisie/forcée. Entre les deux, le résultat posé est PROVISOIRE : tout
- * consommateur aval qui s'y branche décide sur un jet qui n'aura jamais existé pour le joueur —
- * trouvaille de recette navigateur (#1029) : dé saisi 99 sur cible 99, la fenêtre de Contre-sort
- * s'ouvrait et se résolvait sur le jet naturel, puis le résultat devenait Critique, laissant à l'écran
- * une Dissipation actée ET un choix d'effet encore dû. Ici : le geste est encadré, les routages
- * s'abstiennent (`routeCounterspell`), et l'aiguillage rejoue UNE fois sur le résultat FINAL.
- */
-export function withPreRollFixedDie(get: Get, set: SetFn, roll: () => void, apply: () => void): void {
-  preRollFixedDiePending = true;
-  try {
-    roll();
-    apply();
-  } finally {
-    preRollFixedDiePending = false;
-  }
-  routeCounterspell(get, set); // no-op hors incantation (aucun `pendingCast`) ou si déjà routé
-}
-
-/**
- * Aiguillage UNIQUE du Contre-sort (Dissipation, `LDB 46 l.156`) contre l'incantation FIGÉE de
- * `pendingCast` — un seul MOMENT (le jet) et une seule garde (`isDispellableCast`), pour TOUT lanceur
- * (héros, ennemi IA, ennemi conduit par le siège MJ) : la répartition suit la POSSESSION, jamais le
- * `kind` (doctrine #989/#1005) —
- *  - au moins un contre-lanceur SURFACÉ (`jetSurfaced` : héros non-IA, ennemi sous siège MJ) → la
- *    FENÊTRE s'ouvre : chaque candidat y a sa rangée (surfacé = interactive, IA = témoin), chacun
- *    peut chanter la sienne (#1040, cf. `jetValider('contreSort')`) ; personne ne roule d'office ;
- *  - aucun surfacé → aucune fenêtre : le meilleur lanceur chante seul, jet inline.
- * DIFFÈRE tant que l'effet d'une Incantation Critique n'est pas ÉCRIT dans `pc.critChoice`
- * (`LDB 46 l.28-32` : le choix décide de la dissipabilité) — un lanceur conduit par le moteur l'écrit à son jet
- * (`jetLancer('incantation')`), un lanceur surfacé le tranche dans sa modale, et `jetValider('incantation')` rappelle l'aiguilleur.
- * Renvoie `true` quand une FENÊTRE est ouverte (le flux appelant se suspend jusqu'à
- * `jetValider('contreSort')`/`Cancel`).
- * NE ROUTE PAS pendant un geste de dé PRÉ-ARMÉ (`preRollFixedDiePending`) : ce geste lance d'abord un
- * jet naturel puis SUBSTITUE la valeur saisie, et router entre les deux ouvrirait la Dissipation sur un
- * résultat périmé (trouvaille de recette navigateur #1029 : dé saisi 99 sur cible 99 → fenêtre déjà
- * résolue ET choix de Critique encore à faire). `withPreRollFixedDie` rappelle l'aiguilleur une fois le
- * résultat FINAL posé.
- */
-export function routeCounterspell(get: Get, set: SetFn): boolean {
-  const { pendingCast: pc, battle, scene, catalogue } = get();
-  if (preRollFixedDiePending) return false; // résultat encore provisoire : ni fenêtre, ni marquage
-  if (!pc?.result || pc.counterspellRouted || !battle) return false;
-  const caster = inBattleId(battle, pc.casterId);
-  const target = inBattleId(battle, pc.targetId);
-  const spell = effectiveSpellOf(pc, catalogue);
-  if (!caster || !target || !spell) return false;
-  // Choix d'effet de Critique encore DÛ (LDB 46 l.28-32) : la dissipabilité en dépend, la fenêtre attend.
-  if (pc.result.isCritical && !pc.critChoice && !castInfoIsPrayer(spell)) return false;
-  set({ pendingCast: { ...pc, counterspellRouted: true } });
-  if (!isDispellableCast(pc, spell, catalogue)) return false;
-  // ZdE non posée : aucun point de zone à ce stade — l'ancre de la clause de distance est le LANCEUR.
-  const anchor = pc.zone && !pc.zone.center ? caster : target;
-  const candidates = counterspellCandidates(battle, scene, caster, anchor, catalogue);
-  const participants: CounterParticipant[] = candidates.map((c) => ({ id: c.id, interactive: jetSurfaced(get(), c), result: null }));
-  if (participants.some((p) => p.interactive)) {
-    // PHASE 1 : les rangées TÉMOIN déclarent d'office (leur contrôleur ne rendra jamais de décision) ;
-    // les surfacées déclarent depuis leur siège, et les jets restent verrouillés jusque-là.
-    set({ pendingCounterspell: { participants: autoDeclareWitnessRows(participants, candidates, catalogue) } });
-    // Contre-lanceurs joués ≠ lanceur → fenêtre partagée (MÊME couture que l'opposition de cible).
-    shareCastStep(get, set, participants.filter((p) => p.interactive).map((p) => p.id), caster.id);
-    return true;
-  }
-  const best = contreLanceurDOffice(candidates, catalogue);
-  if (best) applyCounterspell(get, set, best);
-  return false;
 }
 
 /**
@@ -6540,36 +6425,6 @@ export function openCastOppositionStep(get: Get, set: SetFn): boolean {
   return openCastOpposition(get, set, pc, [target, ...castExtraTargets(get, pc)]);
 }
 
-/**
- * Chaîne d'incantation : route vers la première étape NON résolue — (1) Contre-sort, (2) Test opposé de
- * la/des cible(s), (3) application. Seul site qui porte (1)→(2) ; (2)→(3) est gardé ici ET dans
- * `jetValider('incantation')` (appelé aussi par la modale, l'auto-combat et les intentions réseau) par la MÊME
- * implémentation `openCastOppositionStep`. Les reprises de flux
- * (`jetValider('contreSort')`/`jetAnnuler('contreSort')`/`jetValider('opposition')`) passent toutes par ici.
- * (1) avant (2)/(3) — LDB 46 l.156 : « Sur un succès, vous dissipez le Sort ; sur un échec, le Sort
- * utilise le DR du Test opposé pour déterminer si l'incantation a réussi normalement. »
- */
-export function resolveCastChain(get: Get, set: SetFn): void {
-  if (get().pendingCounterspell) return;
-  if (!get().pendingCast) return;
-  if (openCastOppositionStep(get, set)) return;
-  get().jetValider('incantation');
-}
-
-/**
- * Reprise APRÈS la fenêtre de Contre-sort (`jetValider('contreSort')`/`jetAnnuler('contreSort')`) : la chaîne ne
- * repart SEULE que si le lanceur n'est pas surfacé (Sort ennemi à l'IA — la fenêtre était la seule
- * étape jouée de sa situation). Un lanceur SURFACÉ tient encore SA modale d'incantation, ouverte AVANT
- * le Contre-sort (Surincantation, choix du Critique, « Appliquer ») : l'issue de la Dissipation revient
- * dans son `pendingCast` — exactement là où l'ancien jet inline la déposait — et c'est LUI qui applique.
- */
-export function resumeAfterCounterspell(get: Get, set: SetFn): void {
-  const pc = get().pendingCast;
-  const caster = pc ? actorIn(get(), pc.casterId) : undefined;
-  if (caster && jetSurfaced(get(), caster)) return;
-  resolveCastChain(get, set);
-}
-
 export function ancreDeLaZdE({ range, target }: Pick<SpellData, 'range' | 'target'>): 'point' | 'caster' | 'target' | undefined {
   if (target?.kind !== 'area') return undefined;
   // Une ligne part du lanceur, Portée « Vous » comprise : sa visée en donne la direction. LRCC 23 l.191, l.381
@@ -6617,13 +6472,19 @@ export function castZoneSpell(get: Get, set: SetFn, caster: Combatant, label: st
   return true;
 }
 
+/** L'étape-hôte d'incantation de `caster`, d'id `id` : celle qu'ouvre `openCastCascade` et celle qui reprend le jet
+ *  figé derrière le Contre-sort (`jetValider('incantation')`). Lanceur ENNEMI en combat → `groupOwner:true` (l'arbitre
+ *  `cascade` met l'owner à '*' : moment partagé en coop) ; sinon owner dérivé de `actorId` (le lanceur). */
+export function hoteDIncantation(get: Get, caster: Combatant, id: string): HostSpec {
+  return { id, kind: 'incantation', jet: 'incantation', actorId: caster.id, ...(caster.kind === 'ennemi' && get().battle ? { groupOwner: true } : {}) };
+}
+
 /** « Une situation = une modale » (pattern wrapper-fold) : OUVRE une cascade `combat` à UNE étape
- *  `jet:'incantation'` qui HÔTE toute la situation d'incantation (jet → opposition de cible → Contre-sort →
+ *  `jet:'incantation'` (`hoteDIncantation`) qui HÔTE la situation d'incantation (jet → Contre-sort → opposition de cible →
  *  Surincantation/pose de zone → Critique → effets). `pendingCast` reste le porteur de données ; ses
- *  résolveurs (`jetValider('incantation')`/`jetAnnuler('incantation')`/`castCommitZone`/`jetValider('opposition')`/`jetValider('contreSort')`)
- *  ferment LES DEUX au point terminal. La cascade reste OUVERTE pour TOUTE la situation. Lanceur
- *  ENNEMI en combat → `groupOwner:true` (l'arbitre `cascade` met l'owner à '*' : moment partagé + Contre-sort
- *  multi en coop, `routeCounterspell`) ; sinon owner dérivé de `actorId` (le lanceur). Hôte aussi l'incantation HORS
+ *  résolveurs (`jetValider('incantation')`/`jetAnnuler('incantation')`/`castCommitZone`/`jetValider('opposition')`)
+ *  ferment LES DEUX au point terminal. Le Contre-sort dû fait céder la main à l'hôte (`jetValider('incantation')`) :
+ *  ses étapes, puis un second hôte au jet figé. Hôte aussi l'incantation HORS
  *  COMBAT (couture D) : la fenêtre lit les acteurs en jeu (`actorIn`), l'owner = le lanceur — héros, ou PNJ de scène
  *  hébergé (`pnjsHeberges`) qu'aucun humain ne tient, dont l'étape se joue d'office (`jouerLHoteDOffice`) —, et les
  *  résolveurs de cast ferment le pending directement (jamais la sortie du bilan → pas de reprise IA).
@@ -6631,10 +6492,7 @@ export function castZoneSpell(get: Get, set: SetFn, caster: Combatant, label: st
  *  RENVOIE si la fenêtre s'est ouverte : le mint refuse l'étape sans `pendingCast`, et l'appelant reste
  *  maître de la dégradation (il vient de poser le pending, il sait quoi en faire). */
 export function openCastCascade(get: Get, set: SetFn, caster: Combatant): boolean {
-  const step = hostStep(get, {
-    id: idDansLaSequence(get, `incantation-${caster.id}`, 'combat'), kind: 'incantation', jet: 'incantation', actorId: caster.id,
-    ...(caster.kind === 'ennemi' && get().battle ? { groupOwner: true } : {}),
-  });
+  const step = hostStep(get, hoteDIncantation(get, caster, idDansLaSequence(get, `incantation-${caster.id}`, 'combat')));
   if (!step) return false;
   openSequence(get, set, { title: tr('step.incantation'), icon: 'action/incanter', purpose: 'combat', steps: [step] });
   return true;
@@ -7048,7 +6906,8 @@ export function effectiveSpellOf(
 /** Contre-lanceurs ÉLIGIBLES à la Dissipation contre un Sort de `caster` visant `target` : LDB 46 l.156. Portée :
  *  FM mètres convertis en cases au plancher par `sceneMetresPerTile` (`distanceDeCombat`) ; Ligne de Vue scène + fumée.
  *  Restriction de camp par HOSTILITÉ effective, jamais par `kind` (#1029, cf. `effectivelyHostile`,
- *  `src/engine/relations.ts` — maison UNIQUE du camp) ; `l.156` ne porte aucune clause de camp. */
+ *  `src/engine/relations.ts` — maison UNIQUE du camp) ; `l.156` ne porte aucune clause de camp. Seul est candidat celui
+ *  dont la porte du Test compose le jet de Contre-sort (`contreSortUni`), la source de la bande. LDB 09 l.30 */
 export function counterspellCandidates(
   battle: BattleState | null,
   scene: Scene | null,
@@ -7058,21 +6917,20 @@ export function counterspellCandidates(
 ): Combatant[] {
   if (!battle || battle.over) return [];
   return battle.combatants.filter((c) => {
-    if (!effectivelyHostile(c, caster) || c.id === caster.id || isOutOfAction(c, cat) || c.dispelledThisRound) return false;
-    if (!knowsCastingSkill(c, { id: 'langue', spec: 'magick' })) return false;
-    if (c.id === target.id) return true;
-    if (!c.pos || !target.pos) return false;
-    if (distanceDeCombat(scene, c, target, cat) > casesDansLaPortee(effectiveChar(c, 'force-mentale', cat), sceneMetresPerTile(scene))) return false;
-    return !scene || cibleDegagee(scene, c.pos, target, makeLosMemo(scene, smokeOf(battle), cat).clear, cat);
+    if (!effectivelyHostile(c, caster) || c.id === caster.id || c.dispelledThisRound) return false;
+    if (c.id !== target.id) {
+      if (!c.pos || !target.pos) return false;
+      if (distanceDeCombat(scene, c, target, cat) > casesDansLaPortee(effectiveChar(c, 'force-mentale', cat), sceneMetresPerTile(scene))) return false;
+      if (scene && !cibleDegagee(scene, c.pos, target, makeLosMemo(scene, smokeOf(battle), cat).clear, cat)) return false;
+    }
+    return !('refus' in contreSortUni([c], [c.id], cat));
   });
 }
 
 /** Applique une issue de Contre-sort DÉJÀ obtenue (`out`) au `pendingCast` FIGÉ : dissipé → le Sort
  *  échoue ; sinon l'incantation se re-détermine au DR NET (Projectile compris) et la Surincantation
- *  de l'IA est re-planifiée. SOURCE UNIQUE de l'application — partagée par le Contre-sort INLINE
- *  (aucun contre-lanceur possédé, `applyCounterspell`) et la FENÊTRE (chaque rangée a son jet déjà influencé,
- *  `jetValider('contreSort')`). Écrit l'UNIQUE entrée du Contre-sort au `battle.log`. N'effectue PAS le jet
- *  (déjà fait) ni la consommation d'essai (à l'appelant). */
+ *  de l'IA est re-planifiée. Lue par l'applier de la bande du Contre-sort (`appliquerLeContreSort`). Écrit l'UNIQUE
+ *  entrée du Contre-sort au `battle.log`. N'effectue PAS le jet (déjà fait) ni la consommation d'essai (à l'appelant). */
 export function applyCounterspellOutcome(get: Get, set: SetFn, counter: Combatant, out: CounterspellOutcome): boolean {
   const { pendingCast: pc, battle, catalogue } = get();
   if (!pc?.result || pc.result.dispelled) return false;
@@ -7099,32 +6957,106 @@ export function applyCounterspellOutcome(get: Get, set: SetFn, counter: Combatan
   return true;
 }
 
-/** Contre-sort INLINE (contre-lanceur non possédé : l'IA dissipe seule) : roule le Test opposé de Langue (Magick)
- *  (LDB 46 l.156) puis applique l'issue. Marque l'essai du Round (consommé même raté, l.156).
- *  MÊME garde que l'aiguilleur (`isDispellableCast`) — jamais une seconde table de vérité. */
-export function applyCounterspell(get: Get, set: SetFn, counter: Combatant): boolean {
-  const { pendingCast: pc, battle, catalogue } = get();
-  if (!pc?.result || pc.result.dispelled) return false;
-  const caster = inBattleId(battle, pc.casterId);
-  const spell = effectiveSpellOf(pc, catalogue);
-  if (!caster || !spell || !isDispellableCast(pc, spell, catalogue)) return false;
-  if (!effectivelyHostile(counter, caster) || counter.dispelledThisRound) return false;
-  counter.dispelledThisRound = true; // l'essai est consommé même s'il échoue (LDB 46 l.156)
-  const out = resolveCounterspell(counter, castTestOf(pc.result, catalogue), battleRng(), {}, undefined, catalogue);
-  return applyCounterspellOutcome(get, set, counter, out);
+/** Le genre d'étape de la déclaration d'un candidat au Contre-sort. LDB 46 l.156, l.162 */
+const DECLARATION_DE_CONTRE_SORT_KIND = 'declaration-de-contre-sort';
+/** Le genre d'étape de la bande des jeteurs du Contre-sort, opposée au Test d'Incantation figé. LDB 46 l.156 */
+const CONTRE_SORT_KIND = 'contre-sort';
+
+/** Le Contre-sort des `candidats` contre l'incantation figée de `pendingCast`, poussé dans la fenêtre d'insertion : le
+ *  candidat qu'aucun humain ne tient et que la porte du Test de groupe propose contre seul (`contreLanceurDOffice`), les
+ *  autres passent ; chaque candidat tenu déclare ensuite à son tour, puis la bande des jeteurs se lance. Toutes les
+ *  déclarations précèdent les jets. LDB 46 l.156, l.162 ; LDB 12 l.189 */
+export function pousserLeContreSort(get: Get, set: SetFn, candidats: readonly Combatant[]): void {
+  const s = get();
+  const office = contreLanceurDOffice(candidats.filter((c) => !tenuParUnHumain(s, c.id)), s.catalogue);
+  pousserLaSuiteDuContreSort(get, set, candidats.map((c): DeclarationDeContreSort =>
+    (tenuParUnHumain(s, c.id) ? { id: c.id } : { id: c.id, choix: c.id === office?.id ? 'solo' : 'passer' })));
 }
 
-/** Fenêtre de Contre-sort refermée SANS QU'AUCUNE rangée ait chanté : le meilleur contre-lanceur IA
- *  qu'elle recensait chante à leur place — le jet inline qu'il aurait eu sans siège possédant.
- *  SOURCE UNIQUE du repli, partagée par « Laisser passer » (`jetAnnuler('contreSort')`) et par
- *  « Appliquer » sur fenêtre vierge (`jetValider('contreSort')`) : deux boutons, même état → même issue. */
-export function applyCounterspellFallback(get: Get, set: SetFn, pcs: PendingCounterspell): void {
-  const etat = get();
-  const ia = contreLanceurDOffice(pcs.participants
-    .filter((p) => !p.interactive)
-    .map((p) => porteurParId(etat, p.id))
-    .filter((c): c is Combatant => !!c), etat.catalogue);
-  if (ia) applyCounterspell(get, set, ia);
+/** La suite de la chaîne du Contre-sort des `candidats` : la déclaration du premier qui n'a pas déclaré, son refus de
+ *  S'unir posé à sa naissance, et son « Annuler » qui passe comme « Passer » (`appliquerLaDeclarationDeContreSort`) ;
+ *  sinon la bande des jeteurs. LDB 46 l.156, l.162 */
+function pousserLaSuiteDuContreSort(get: Get, set: SetFn, candidats: readonly DeclarationDeContreSort[]): void {
+  const s = get();
+  const declarant = candidats.find((d) => d.choix === undefined);
+  if (!declarant) {
+    pousserLaBandeDuContreSort(get, set, candidats);
+    return;
+  }
+  const nom = nomDe(garanti(porteurParId(s, declarant.id), declarant.id, 'déclarant du Contre-sort'));
+  const refus = refusDeSUnir(s, candidats, declarant.id);
+  pushChoice(set, (index) => ({
+    id: `${DECLARATION_DE_CONTRE_SORT_KIND}-${declarant.id}-${index}`, kind: DECLARATION_DE_CONTRE_SORT_KIND, actorId: declarant.id,
+    label: tr('contreSort.trace', { name: nom }),
+    options: (['solo', 'soutenu', 'passer'] as const).map((choix) => ({
+      key: choix, label: tr(`valeur.declaration.${choix}`), ...(choix === 'soutenu' && refus ? { refus } : {}),
+    })),
+    defaultChoice: 'solo',
+    meta: { contreSort: candidats },
+    annulable: {},
+  }));
+}
+
+/** La déclaration de l'étape `step` jointe aux candidats de son `meta`, puis la suite de la chaîne. Une étape annulée
+ *  n'a pas de choix : son déclarant passe. LDB 46 l.156 */
+function appliquerLaDeclarationDeContreSort(get: Get, set: SetFn, step: CascadeStep): void {
+  const choix: CounterDeclaration = step.chosen === 'solo' || step.chosen === 'soutenu' ? step.chosen : 'passer';
+  const candidats = garanti(step.meta?.contreSort, step.id, 'candidats du Contre-sort');
+  pousserLaSuiteDuContreSort(get, set, candidats.map((d) => (d.id === step.actorId ? { id: d.id, choix } : d)));
+}
+
+/** La bande des jeteurs du Contre-sort que déclarent les `candidats` : une rangée par candidat qui contre seul, une pour
+ *  le meneur des unis avec son Soutien (`contreSortUni`), chacune opposée au Test d'Incantation figé et portant les DR
+ *  de Dissipation d'un jet réussi (`castTestDRMods`) ; l'essai du Round consommé par chaque engagé. Aucun jeteur, aucune
+ *  bande. LDB 46 l.156, l.162 ; LDB 12 l.189 ; LDB 10 l.19 */
+function pousserLaBandeDuContreSort(get: Get, set: SetFn, candidats: readonly DeclarationDeContreSort[]): void {
+  const s = get();
+  const cat = s.catalogue;
+  const pc = garanti(s.pendingCast, 'pendingCast', 'incantation contrée');
+  const res = garanti(pc.result, pc.casterId, 'Test d’Incantation figé');
+  const caster = garanti(porteurParId(s, pc.casterId), pc.casterId, 'lanceur du Sort contré');
+  const spell = garanti(effectiveSpellOf(pc, cat), pc.spellId, 'Sort contré');
+  const porteur = (id: string): Combatant => garanti(porteurParId(s, id), id, 'jeteur du Contre-sort');
+  const seuls = candidats.filter((d) => d.choix === 'solo').map((d) => [porteur(d.id)]);
+  const unis = candidats.filter((d) => d.choix === 'soutenu').map((d) => porteur(d.id));
+  const jets = [...seuls, ...(unis.length ? [unis] : [])].flatMap((membres) => {
+    const jet = contreSortUni(membres, membres.map((c) => c.id), cat);
+    return 'refus' in jet ? [] : [{ jet, membres }];
+  });
+  if (!jets.length) return;
+  for (const { membres } of jets) for (const c of membres) c.dispelledThisRound = true;
+  set(touchActors(get()));
+  pushBand(get, set, (index) => ({
+    id: `${CONTRE_SORT_KIND}-${caster.id}-${index}`, kind: CONTRE_SORT_KIND,
+    meta: { opposed: { aT: castTestOf(res, cat), attackerId: caster.id, attackerName: nomDe(caster), test: { skill: castInfo(spell).skill } } },
+    rows: jets.map(({ jet }) => {
+      const bonus = castTestDRMods(porteur(jet.id), 'dissipation', { success: true }, cat);
+      return {
+        id: jet.id, result: null, base: jet.base, ...(jet.mods ? { mods: jet.mods } : {}), ...cibleMesuree(jet), difficulty: jet.difficulty,
+        teste: garanti(jet.teste, jet.id, 'ce que teste le Contre-sort'), ...(bonus ? { bonusSlOnSuccess: bonus } : {}),
+      };
+    }),
+  }));
+}
+
+/** Applique le Contre-sort de la bande `step` : chaque rangée jetée traduite en issue (`counterspellOutcomeFrom`) contre
+ *  le Test d'Incantation figé de son `meta.opposed` ; celle qui dissipe l'emporte, sinon celle de meilleur DR.
+ *  LDB 46 l.156 ; VDM 02 l.184 */
+function appliquerLeContreSort(get: Get, set: SetFn, step: CascadeStep): void {
+  const s = get();
+  const cat = s.catalogue;
+  const policy = getTestPolicy(cat);
+  const { aT } = garanti(step.meta?.opposed, step.id, 'Test d’Incantation figé');
+  const issues = (step.participants ?? []).flatMap((p) => {
+    const r = p.result;
+    if (!estJete(r)) return [];
+    const jeteur = garanti(porteurParId(s, p.id), p.id, 'jeteur du Contre-sort');
+    const propre = p.forcee ? { ...r, forcee: true as const } : r;
+    const counterT = hydrateTR({ ...propre, success: verdictNaturel(propre, policy), base: p.base }, cat);
+    return [{ jeteur, out: counterspellOutcomeFrom(jeteur, counterT, aT, cat) }];
+  });
+  const retenue = issues.find((i) => i.out.dispelled) ?? maxBy(issues, (i) => i.out.counter.sl)?.item;
+  if (retenue) applyCounterspellOutcome(get, set, retenue.jeteur, retenue.out);
 }
 
 type SortJoue = SpellData;
@@ -9312,8 +9244,8 @@ function jouerLaSuite(get: Get, set: SetFn, acteurId: string, cle: string, n: nu
         const avant = etatDuGeste(get, acteur);
         castSpell(get, set, acteur, cible, geste.spellId);
         // Étape tenue (ennemi `groupOwner`, héros en Auto-combat) : la modale d'incantation témoin (Lancer →
-        // Contre-sort → Appliquer) SUSPEND le tour de l'IA ; non tenue, elle se joue d'office (#3892). La reprise
-        // est portée par jetValider('incantation')/jetAnnuler('incantation') → resumeEnemyTurn. castSpell peut refuser (contrecoup bloquant,
+        // Appliquer, Contre-sort en étapes entre deux) SUSPEND le tour de l'IA ; non tenue, elle se joue d'office (#3892). La reprise
+        // est portée par le dénouement de la séquence → resumeEnemyTurn. castSpell peut refuser (contrecoup bloquant,
         // hors de portée…) → pas de modale → l'acteur passe.
         if (get().pendingCast) return;
         if (rienNaBouge(get, acteur, avant)) advanceTurn(get, set);
@@ -9444,15 +9376,12 @@ function lancerLaZone(get: Get, set: SetFn, acteur: Combatant, spellId: string, 
   const pc = get().pendingCast;
   if (!pc) { resumeEnemyTurn(get, set); return; } // refus (contrecoup bloquant) — castZoneSpell a journalisé
   // Porte le centre auto-choisi sur le pending (zone non encore posée, `center` reste null pour que le
-  // Contre-sort s'intercale) — `jetValider('incantation')` PARTAGÉ posera la zone dessus une fois la fenêtre close.
+  // Contre-sort s'intercale) — `jetValider('incantation')` PARTAGÉ posera la zone dessus, sur l'hôte qui l'applique.
   if (pc.zone) set({ pendingCast: { ...pc, zone: { ...pc.zone, autoCenter: centre } } });
-  // Jet figé de l'IA (Surincantation no-op pour une ZdE — toutes cibles arrosées) ; `jetLancer('incantation')`
-  // aiguille le Contre-sort : fenêtre ouverte → le tour de l'IA est SUSPENDU, repris par
-  // jetValider('contreSort')/jetAnnuler('contreSort') (→ resolveCastChain : pose & reprise).
+  // Jet figé de l'IA (Surincantation no-op pour une ZdE — toutes cibles arrosées), puis le MÊME « Valider » PARTAGÉ que
+  // le missile : il cède la main au Contre-sort dû, sinon pose la zone sur autoCenter (caster aiDriven) et reprend le
+  // tour de l'IA.
   get().jetLancer('incantation');
-  if (get().pendingCounterspell) return;
-  // Aucun Contre-sort : MÊME résolveur PARTAGÉ que le missile — jetValider('incantation') pose la zone sur autoCenter
-  // (caster aiDriven) puis reprend le tour de l'IA. Zéro chemin spécial.
   get().jetValider('incantation');
 }
 
@@ -9842,6 +9771,7 @@ export function etapeDeDissipation(get: Get, lanceur: Combatant, cible: Dispella
       membres: [lanceur, ...partenaires],
       sansAidantPropose: true,
       eligible: (aidant, jeteur) => soutenuPartners(jeteur, [aidant], cat).length > 0 && (adjacentAuMeneur(s, jeteur, cat)?.(aidant) ?? true),
+      tenter: tenteLeContreSort(cat),
     },
     test: voieDuContreSort(cat),
     meta: { lanceur: lanceur.id, sort: cible.spellId, lanceurDuSort: cible.casterId, ni: cible.ni, libelle: cible.label },
@@ -10565,8 +10495,8 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
       // héros) dans `pendingCast.zone.autoCenter`. Ce centre est l'ÉQUIVALENT du curseur souris d'un héros :
       // le `jetValider('incantation')` PARTAGÉ le lira pour poser la zone tout seul (gardé par `aiDriven`), exactement
       // comme l'auto-combat fournit ses jets. PLUS de `castCommitZone` bespoke ici : la pose vit dans le
-      // `jetValider('incantation')` UNIQUE. PARITÉ RAW (LDB 46 l.156) : la fenêtre de Contre-sort s'intercale AVANT la
-      // pose (`routeCounterspell`, appelé par `jetLancer('incantation')`) ; dissipée → `jetValider('incantation')` ne pose RIEN.
+      // `jetValider('incantation')` UNIQUE. PARITÉ RAW (LDB 46 l.156) : le Contre-sort s'intercale AVANT la
+      // pose (le « Valider » de l'incantation lui cède la main) ; dissipée → `jetValider('incantation')` ne pose RIEN.
       // Télégraphe de ZONE (parité missile) : peint les cases de la ZdE ~0,7 s avant la résolution, au lieu de
       // l'ancien `actorAim` dégénéré (ligne enemy→enemy, n'indiquait PAS l'aire). Forme = celle du sort CHOISI
       // (`area` portée par `input.spells`).
@@ -10675,7 +10605,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
 export const GENRES_D_ETAPE = [
   'mouvementDeFuite', 'sauvegarde', 'casseDArme', 'deviation', 'tableDIncantationImparfaite', 'maladieDeFinDeCombat',
   'corruptionDeFinDeCombat', 'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
-  'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND,
+  'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND, DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
 ] as const;
 /** Les genres d'étape à pli que ce module déclare (table `plis`). */
 export const PLIS = ['deviation'] as const satisfies readonly (typeof GENRES_D_ETAPE)[number][];
@@ -10687,6 +10617,14 @@ export const TABLES = {
   appliers: {
     [RECHARGE_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaRecharge(get, set, { ...step, result: step.result }) } : {}),
     [DISSIPATION_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaDissipation(get, set, { ...step, result: step.result }) } : {}),
+    [DECLARATION_DE_CONTRE_SORT_KIND]: (get, set, step) => {
+      appliquerLaDeclarationDeContreSort(get, set, step);
+      return {};
+    },
+    [CONTRE_SORT_KIND]: (get, set, step) => {
+      appliquerLeContreSort(get, set, step);
+      return {};
+    },
     /** Étape de reprise « fuite » : la Déviation Critique du coup dans le dos a SUSPENDU l'application ; une
      *  fois le Critique tranché (Dévier/Subir), la fuite se complète ICI — jamais avant (LDB 15 l.68). */
     mouvementDeFuite: (get, set, step) => {

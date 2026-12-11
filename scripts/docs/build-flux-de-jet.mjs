@@ -323,7 +323,7 @@ Le résolveur d'un flux est **UN SEUL** \`resolve\` pour tous les cas : jet norm
 forcée par défaut, dé CHOISI par le joueur, et DR imposé par la Résistance. Un flux qui n'expose pas
 la capacité correspondante n'offre simplement pas l'influence — les branches sont alors inertes.
 La Résilience avant le jet (« au lieu de lancer les dés », LDB 17 l.68) est UN geste du verbe de jet \`jetForcerLaReussite\`
-(\`auJetDu\`, encadré par \`withPreRollFixedDie\`) : le résolveur forcé se passe du dé quand il le sait, sinon le
+(\`auJetDu\`) : le résolveur forcé se passe du dé quand il le sait, sinon le
 jet du flux tombe d'abord puis il est forcé ; aucune modale ne compose ce geste. Un Test opposé déclare
 \`perdu\` : sa Résilience reste ouverte sur un jet propre réussi dont l'opposition est perdue.
 

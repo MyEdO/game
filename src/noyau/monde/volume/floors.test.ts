@@ -10,9 +10,20 @@ import { CONTREMARCHE_M, dessusDe, hauteurDuDessus } from './pente';
 import { perimeterWallSegs, type PlanRect } from '../../sceneEdit.testkit';
 import { collectionDuCatalogue } from '../../../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../../../data/schemas/catalogue/catalogueDeTest.testkit';
-import { catalogueDuBanc } from '../../banc.testkit';
+import { decorBoiteDeTest, LIVRE_DE_SCENE, terrainDeTest } from '../sceneCatalogue.testkit';
 
-const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
+const CAT = catalogueDeTest({
+  ...LIVRE_DE_SCENE,
+  'terrains.json': [
+    ...LIVRE_DE_SCENE['terrains.json'].filter((t) => t.id !== 'herbe' && t.id !== 'mur'),
+    terrainDeTest('herbe', { priority: 1 }),
+    terrainDeTest('mur', { walkable: false, opaque: true, built: true, bordDuMonde: true, solidHeightM: 4, matiere: { id: 'pilier' } }),
+    terrainDeTest('pave', { built: true, priority: 5, kitDEscalier: 'pierre' }),
+    terrainDeTest('planches', { built: true, kitDEscalier: 'bois' }),
+    terrainDeTest('eau', { walkable: false }),
+  ],
+  'props.json': [{ ...decorBoiteDeTest('tonneau'), solid: true }],
+});
 
 // Builder de sols du PIVOT : le franchissement vertical S'AUTO-DÉRIVE du delta de hauteur MÉTRIQUE
 // entre cases voisines (`heightAt`/`gradeBetween`). On teste ici la sortie MONDE (camera-free) :
@@ -206,7 +217,7 @@ describe('buildFloors — parois de relief auto-dérivées du dénivelé métriq
 describe('buildFloors — bloc PLEIN d’un terrain (solidHeightM, ex. mur) : RENDU seul, combat intouché', () => {
   it('une tuile mur cernée d’herbe s’affiche comme un bloc : 4 FALAISES + dessus à solidHeightM, heightAt=0', () => {
     const s = emptyScene('scene-test', 3, 3, CAT); // tout herbe, hauteur COMBAT 0 partout
-    s.layers[0].tiles[1 * 3 + 1] = 'mur'; // centre = mur (solidHeightM ≈ 2.25 m)
+    s.layers[0].tiles[1 * 3 + 1] = 'mur'; // centre = mur (solidHeightM = 4 m)
     const el = elAt(buildFloors(s, undefined, undefined, CAT), 1, 1)!;
     const cliffs = reliefParts(el);
     expect(cliffs).toHaveLength(4); // le bloc domine ses 4 voisins herbe
