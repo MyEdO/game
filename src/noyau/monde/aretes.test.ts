@@ -21,7 +21,7 @@ import { meteoDuLieu } from '../meteoDuLieu';
 import { voyageSous } from '../meteoDuLieu.testkit';
 import type { Jeu } from '../etat';
 import { LIVRE_D_AMBIANCE } from './ambianceCatalogue.testkit';
-import { structureDeTest, terrainDeTest } from './sceneCatalogue.testkit';
+import { LIVRE_DE_SCENE, structureDeTest, terrainDeTest } from './sceneCatalogue.testkit';
 
 const BOIS = { inset: '#806546', frame: '#503a35', cap: '#67412e', skirt: '#73543a', rubble: '#735a48', rubbleHi: '#9a7b64' };
 const COURSES = { hM: 0.31, jointW: 0.03, joint: '#392e29' };
@@ -387,6 +387,37 @@ describe('areteDessinee — le bloc (#3948)', () => {
     const cles = new Set(volumeDuMonde(s, undefined, CAT).morceaux.map((m) => m.cle));
     for (const a of aretes) expect(cles, a.cle).toContain(`sol/${a.bloc}`);
   });
+});
+
+it('la clé du monde suit le sol de son catalogue et se retrouve sous un livre équivalent recomposé', () => {
+  const { 'terrains.json': terrainsDuBanc, ...livreSansTerrain } = LIVRE_DE_SCENE;
+  const sol = terrainDeTest('herbe', { swatch: '#2a6142' });
+  const avecSol = (terrain: typeof sol) => terrainsDuBanc.map((t) => (t.id === terrain.id ? terrain : t));
+  const a = catalogueDeTest({ ...livreSansTerrain, 'terrains.json': avecSol(sol) });
+  const b = catalogueDeTest({ ...livreSansTerrain, 'terrains.json': avecSol({ ...sol, swatch: '#95613a' }) });
+  const { swatch, ...champsDuSol } = sol;
+  const recompose = catalogueDeTest(structuredClone({ 'terrains.json': avecSol({ swatch, ...champsDuSol }), ...livreSansTerrain }));
+  const s = emptyScene('sol-sous-catalogue', 4, 4, a);
+  const lire = (cat: Catalogue) => {
+    const morceau = garanti(
+      volumeDuMonde(s, undefined, cat).morceaux.find((m) => m.cle === 'sol/0/0/0'),
+      'sol/0/0/0', 'morceau du sol de la scène',
+    );
+    return {
+      teinte: morceau.couleurs.slice(0, 4), empreinte: morceau.empreinte,
+      cleDuMonde: plateauDeLaScene(s, {}, [], 'immersion', cat).cleDuMonde,
+    };
+  };
+
+  expect(a.composition).toStrictEqual(b.composition);
+  expect(recompose).not.toBe(a);
+  const avant = lire(a);
+  const edite = lire(b);
+  expect(edite.teinte).not.toEqual(avant.teinte);
+  expect(edite.empreinte).not.toBe(avant.empreinte);
+  expect(edite.cleDuMonde).not.toBe(avant.cleDuMonde);
+  expect(lire(a)).toEqual(avant);
+  expect(lire(recompose)).toEqual(avant);
 });
 
 describe('plateauDeLaScene — la chute d’une structure (#3476, #6528)', () => {
