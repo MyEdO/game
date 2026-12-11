@@ -163,6 +163,8 @@ import {
   armeADesarmer,
   type SuiteDuMode,
   rangeBandId,
+  paireTenue,
+  porteLaParade,
 } from '../engine/combat';
 import { ligneDeRegle, ligneParSeuil, rangeeDeRegle, testDeRegle } from '../engine/reglesChiffrees';
 import {
@@ -182,7 +184,7 @@ import {
   meleeReachRank,
 } from '../engine/engagement';
 import { areGrappling, dominePartenaireDEmpoignade, grappleEnvMod } from '../engine/grapple';
-import { elanDe, perdreLElan, poserLElan } from '../engine/elan';
+import { elanDe, perdreLElan, poserLElan, regleDElanJoue } from '../engine/elan';
 import { groupAdvantage } from '../engine/advantagePool';
 import {
   avantageDuCoup,
@@ -249,6 +251,7 @@ import {
   hasCritRollTwiceTalent,
   fleeMovementBonus,
   attackModesFor,
+  secondeArmeSansMomentum,
   dualStrikeDefensePenalty,
   retreatAdvantageCost,
   keptAdvantageOnDisengage,
@@ -466,7 +469,6 @@ import {
   lacherLaTenue,
   objetTenu,
   lierLaRetenue,
-  isOffHandEligible,
   bouclierTenu,
   REACH_IDS,
   retirerLesUnites,
@@ -1125,19 +1127,11 @@ const FORCE_MENTALE: TestDesigne = { characteristic: 'force-mentale' };
 const PERCEPTION: TestDesigne = { skill: { id: 'perception' } };
 const DEXTERITE: TestDesigne = { characteristic: 'dexterite' };
 
-/** La paire du Maniement de deux armes de `c` : arme de la main principale et arme de la main secondaire,
- *  chacune éligible et prête (`refusDeLArmeSansCible`) ; `undefined` sans le Talent ou sans paire.
- *  LDB 10 l.767-773 ; LDB 14 l.138 */
+/** Les deux armes de `c` (`paireTenue`), chacune prête (`refusDeLArmeSansCible`) ; `undefined` sans paire.
+ *  LDB 10 l.767-773 ; LDB 14 l.138 ; CRB 036 l.209 */
 export function paireDesDeuxArmes(get: Get<JeuAvecCatalogue>, c: Combatant): { principale: Weapon; secondaire: Weapon } | undefined {
-  if (!attackModesFor(c, catalogueDu(get())).includes('dual-wield')) return undefined;
-  const principale = c.weapons.find((w) => w.hand === 'main');
-  const secondaire = c.weapons.find((w) => w.hand === 'secondaire');
-  const deLaPaire = (w: Weapon): boolean => {
-    const objet = objetSourceDeLArme(c, w);
-    const eligible = objet ? isOffHandEligible(objet, catalogueDu(get())) : w.type === 'melee' ? (w.hands ?? 1) === 1 : canFireWhileEngaged(w, catalogueDu(get()));
-    return eligible && !refusDeLArmeSansCible(get, c, w);
-  };
-  return principale && secondaire && deLaPaire(principale) && deLaPaire(secondaire) ? { principale, secondaire } : undefined;
+  const paire = paireTenue(c, catalogueDu(get()));
+  return paire && !refusDeLArmeSansCible(get, c, paire.principale) && !refusDeLArmeSansCible(get, c, paire.secondaire) ? paire : undefined;
 }
 
 /** Refus d'une attaque de `active` à l'arme `w` qui ne dépendent pas de la cible : effectif de la pièce
@@ -1579,6 +1573,7 @@ export function resolveAttack(
   withhold?: boolean, // LDB 18 l.30 ; AA 07 l.59
   tirIndirect?: boolean,
   feinte?: RefDesignee, // CRB 021 l.262
+  sansOpposition?: boolean, // CRB 086 l.246
 ): { res: AttackResult; weapon: Weapon; victim?: Combatant; defenseEnv: LignesDeDefense } | null {
   // Hors bataille (série d'attaques subies, `serieSubie`), aucune file de combat.
   const s = get();
@@ -1630,7 +1625,7 @@ export function resolveAttack(
   // seul jet d'ATTAQUANT (`defense:'aucune'`) et l'interposition (`openSurfacedDefense`, chemin piloté) ou la
   // fenêtre réactive (`maybeOpenDefense`, chemin IA) opposera le jet de défense au jet figé.
   const surfaced = defenseSurfaced(get(), target);
-  const defense = surfaced ? 'aucune' : feinte ? 'social' : bestDefenseMode(target, cat);
+  const defense = surfaced || sansOpposition ? 'aucune' : feinte ? 'social' : bestDefenseMode(target, cat);
   const lignesDeDefense = defenseEnv(s, target, attacker, defaultParryWeapon(target));
   return { res: resolveMelee(attacker, target, weapon, battleRng(), { defense, ...(feinte && !surfaced ? { sub: substitutionJetee(target, feinte.id, cat) } : {}), location, env, defenseEnv: lignesDeDefense, dmgProxy, withhold, flankRear, bouclierDuBinome: bouclierDuBinomeEnJeu(get(), target, cat) }, cat), weapon, defenseEnv: lignesDeDefense };
 }
@@ -2160,6 +2155,35 @@ const creneauDeFuite = (): Flow => ({
   kind: 'choix', invite: tr('cs.fuiteCreneau'), icon: 'action/attaque-gratuite',
   oui: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'grantFreeAttack', weapon: 'held', when: 'immediate', coutEnAvantage: 1 }] } },
 });
+
+/** L'attaque de l'autre main qui suit le coup de `attacker` à l'arme `arme` contre `cible`, au cœur qui la joue : un
+ *  choix dont le oui accorde `grantFreeAttack { weapon: 'autreMain' }` au prix du Momentum (rien pour un porteur
+ *  `secondeArmeSansMomentum`), par le chemin de l'attaque gratuite (`creneauDeFuite`). Offerte quand l'arme du coup est
+ *  de la paire (`armeDeLAutreMain`) et que l'achat est payable ; le joueur choisit, l'IA frappe. Rend `true` quand une
+ *  fenêtre de défense tient la main. CRB 036 l.214 ; CRB 037 l.21 ; CRB 021 l.232 */
+function offrirLaSecondeArme(get: Get, set: SetFn, attacker: Combatant, cible: Combatant, arme: Weapon, touche: boolean): boolean {
+  const cat = get().catalogue;
+  if (!arme.uid || !armeDeLAutreMain(get, attacker, cible, arme)) return false;
+  const fa: FreeAttackFreeze = { targetId: cible.id, cap: (attacker.freeAttacksThisRound?.['secondeArme'] ?? 0) + 1, key: 'secondeArme', apresLeCoup: { armeUid: arme.uid, touche } };
+  const creneau: Flow = {
+    kind: 'choix', invite: tr('cs.secondeArme'), icon: 'action/attaque-gratuite',
+    oui: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'grantFreeAttack', weapon: 'autreMain', when: 'immediate', coutEnAvantage: secondeArmeSansMomentum(attacker, cat) ? 0 : 1 }] } },
+  };
+  if (!flowOffreUneAttaqueGratuite(get, attacker, creneau, fa)) return false;
+  runCombatFlow({ get, set, target: attacker, caster: attacker, label: tr('cs.secondeArme'), freeAttack: fa }, creneau);
+  return defenseEnCours(get());
+}
+
+/** L'arme de l'autre main que l'attaque de la seconde arme frapperait après le coup de `attacker` à l'arme `arme` contre
+ *  `cible`, au cœur qui la joue : l'autre arme de la paire (`paireDesDeuxArmes`), quand elle atteint encore la cible.
+ *  CRB 036 l.209, l.214 */
+function armeDeLAutreMain(get: Get, attacker: Combatant, cible: Combatant, arme: Weapon): Weapon | undefined {
+  const cat = get().catalogue;
+  if (!regleDElanJoue('secondeArmeParMomentum', cat) || !arme.uid || isOutOfAction(attacker, cat)) return undefined;
+  const paire = paireDesDeuxArmes(get, attacker);
+  const autre = paire?.principale.uid === arme.uid ? paire.secondaire : paire?.secondaire.uid === arme.uid ? paire.principale : undefined;
+  return autre && dualStrikeTargets(get, attacker, autre).some((t) => t.id === cible.id) ? autre : undefined;
+}
 
 /**
  * LA FUITE DU CRB (CRB 035 l.57) : chaque adversaire Engagé qui a le Momentum joue son créneau (`creneauDeFuite`), une
@@ -4000,11 +4024,20 @@ export function jouerLApresCoup(get: Get, set: SetFn, queue: QueueDuCoup): boole
         if (q.res.suiteDuMode && SUITES_DU_MODE[q.res.suiteDuMode](get, set, attacker, target, q, suivant)) return true;
         break;
       case 'suite': {
+        const avant = comptePorteursDeSuite(get());
         const suspendu = jouerLaSuiteDuCoup(get, set, attacker, target, q.weapon, q.res, q.suite);
         reconcilierLOffre(get, set, attacker);
+        if ((defenseEnCours(get()) || comptePorteursDeSuite(get()) > avant) && q.suite?.gratuitesALaTouche && armeDeLAutreMain(get, attacker, target, q.weapon)) {
+          confierLaSuite(set, [{ verbe: 'apresCoup', queue: suivant }]);
+          return true;
+        }
         if (suspendu) return true;
         break;
       }
+      case 'secondeArme':
+        if (!q.suite?.gratuitesALaTouche || get().pendingCleave?.attackerId === attacker.id) break;
+        if (offrirLaSecondeArme(get, set, attacker, target, q.weapon, (q.res.sauvegarde?.sauve ? toucheSauvee(q.res) : q.res).hit)) return true;
+        break;
     }
   }
   return false;
@@ -5478,9 +5511,16 @@ const flowOffreUneAttaqueGratuite = (get: Get, actor: Combatant, flow: Flow, fa:
 function applyTalentFreeAttack(get: Get, set: SetFn, actor: Combatant, op: Extract<GameOp, { op: 'grantFreeAttack' }>, fa: FreeAttackFreeze, source?: EffectSource): SignalDeSuite {
   const target = inBattleId(get().battle, fa.targetId);
   if (!target || isOutOfAction(actor, get().catalogue) || isOutOfAction(target, get().catalogue) || !actor.pos || !target.pos) return undefined;
-  const main = op.weapon === 'mainHand' ? armeDeMainPrincipale(actor, get().catalogue) : null; // LDB 10 l.500
-  const arme = main ? effectiveWeapon(main, weaponContextOf(actor, main, target, undefined, get().catalogue), get().catalogue) : firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, actor, target, undefined, get().battle?.combatants, undefined, undefined, get().catalogue);
-  if (arme.type !== 'melee') return undefined;
+  const cat = get().catalogue;
+  // CRB 036 l.214 : l'arme tenue de l'autre main que celle du coup (`apresLeCoup`).
+  const autreMain = op.weapon === 'autreMain' ? actor.weapons.find((w) => (w.hand === 'main' || w.hand === 'secondaire') && w.uid !== fa.apresLeCoup?.armeUid) : undefined;
+  if (op.weapon === 'autreMain' && (!fa.apresLeCoup || !autreMain?.uid)) return undefined;
+  const main = op.weapon === 'mainHand' ? armeDeMainPrincipale(actor, cat) : null; // LDB 10 l.500
+  const arme = main ? effectiveWeapon(main, weaponContextOf(actor, main, target, undefined, cat), cat) : firedWeapon(objetDuNarratif(get().campaignNarratif, cat), get().scene, actor, target, autreMain?.uid, get().battle?.combatants, undefined, undefined, cat);
+  // CRB 036 l.209 : le Pistolet de l'autre main.
+  if (arme.type !== 'melee' && !(autreMain && canFireWhileEngaged(arme, cat))) return undefined;
+  // CRB 086 l.246
+  const sansOpposition = !!autreMain && !!fa.apresLeCoup?.touche && porteLaParade(actor, arme, cat);
   if (!attaqueGratuiteOffrable(get, actor, op, fa) || !acheterUneAttaque(get, actor, coutDeLAttaqueGratuite(op))) return undefined;
   const uses = actor.freeAttacksThisRound ?? {};
   actor.freeAttacksThisRound = { ...uses, [fa.key]: (uses[fa.key] ?? 0) + 1, ...(op.perChargerOncePerRound ? { [`${fa.key}:${target.id}`]: 1 } : {}) };
@@ -5494,8 +5534,8 @@ function applyTalentFreeAttack(get: Get, set: SetFn, actor: Combatant, op: Extra
   const suite: SuiteDeCoup = { restitution: { prevActed }, manoeuvre: { kind: fa.key }, enchainement };
   // Défenseur SURFACÉ : la frappe passe par la MÊME couture d'ouverture que l'attaque (`maybeOpenDefense`) — suspendue ici, appliquée à `jetValider('defense')` (Action restaurée).
   // REND sa suspension (#1852) : l'appelant s'arrête, la frappe suivante attend la fermeture.
-  if (maybeOpenDefense(get, set, actor, target, arme, suite)) return MAIN_RENDUE;
-  const r = resolveAttack(get, actor, target, arme);
+  if (!sansOpposition && maybeOpenDefense(get, set, actor, target, arme, suite)) return MAIN_RENDUE;
+  const r = resolveAttack(get, actor, target, arme, undefined, undefined, undefined, undefined, undefined, undefined, undefined, sansOpposition);
   if (!r) return undefined;
   return applyAttackResult(get, set, actor, r.victim ?? target, r.weapon, r.res, { sousAttaque: true, suite });
 }
@@ -6750,7 +6790,7 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
   const armesDeMelee = cibles.length ? enemy.weapons.filter((arme) => arme.type === 'melee'
     && effectifDeLArmeSuffisant(enemy, arme, battle.combatants, get().catalogue)) : [];
   const smoke = smokeOf(battle);
-  const paire = paireDesDeuxArmes(get, enemy);
+  const paire = attackModesFor(enemy, get().catalogue).includes('dual-wield') ? paireDesDeuxArmes(get, enemy) : undefined; // LDB 10 l.767-773
   return {
     enemy, heroes, resolveTrapping, catalogue: get().catalogue, ...(paire ? { paireDesDeuxArmes: paire } : {}), ...(pulsion.length ? { ciblesDePulsion: pulsion } : {}), scene, env: moveEnv(battle, geom, get().catalogue), movement, spells,
     // La case que le geste a refusée à une décision de ce tour, ou qui rapproche d'une source de Peur après l'échec

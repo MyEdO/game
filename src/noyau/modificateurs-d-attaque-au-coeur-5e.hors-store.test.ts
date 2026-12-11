@@ -33,6 +33,7 @@ import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { t } from '../i18n';
 import type { SizeCategory } from '../engine/size';
 import type { Combatant, HitLocation, LigneDeModificateur, ModificateursDuTest, Weapon } from '../engine/types';
+import { estLigneDeDR } from '../engine/types';
 import type { RegleChiffree } from '../engine/ruleRefs';
 import { buildActorView } from '../engine/actorView';
 import { evalCondition, type ActorView, type Condition, type TriggeredEffect } from '../engine/flowCore';
@@ -174,11 +175,15 @@ describe('la table des modificateurs d’attaque en mêlée, au cœur 5e (CRB 03
     expect(drDe(attaque(a, cible, EPEE, { autres: [b] }), 'superiorite-numerique')).toBe(1);
   });
 
-  it('la défense ne reçoit aucune ligne de la table (CRB 036 l.151)', () => {
-    const defenseur = mk('c', 6, { weapons: [{ ...EPEE, hand: 'secondaire' }] });
-    const parade = defenseModifiers(defenseur, 'parade', undefined, { ...EPEE, hand: 'secondaire' }, CAT_5E);
-    expect([...parade.mods, ...parade.modsDR].filter(deLaTable)).toEqual([]);
-    expect(defenseModifiers(defenseur, 'parade', undefined, { ...EPEE, hand: 'secondaire' }, CAT_4E).mods.filter(deLaTable).map((l) => l.ref?.id), 'témoin 4e').toEqual(['main-secondaire']);
+  it('la défense ne reçoit aucune ligne de la table hors la main secondaire (CRB 036 l.151 ; CRB 086 l.246 ; Q3)', () => {
+    const secondaire = { ...EPEE, hand: 'secondaire' } as Weapon;
+    const defenseur = mk('c', 6, { weapons: [EPEE, secondaire] });
+    const lignes = (w: Weapon) => { const m = defenseModifiers(defenseur, 'parade', undefined, w, CAT_5E); return [...m.mods, ...m.modsDR].filter(deLaTable); };
+    expect(lignes(EPEE), 'parade de la main principale').toEqual([]);
+    const main = lignes(secondaire);
+    expect(main.map((l) => [l.label, estLigneDeDR(l) ? l.dr : undefined]), 'parade de la main secondaire').toEqual([['Main secondaire', -2]]);
+    expect(main.map((l) => l.ref?.id)).toEqual(['main-secondaire']);
+    expect(defenseModifiers(defenseur, 'parade', undefined, secondaire, CAT_4E).mods.filter(deLaTable).map((l) => l.ref?.id), 'témoin 4e').toEqual(['main-secondaire']);
   });
 
   it('l’aperçu de la Défense montre les lignes de DR que sa résolution compte (CRB 024 l.58-75)', () => {

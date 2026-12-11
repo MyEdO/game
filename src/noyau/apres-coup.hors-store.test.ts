@@ -1,6 +1,6 @@
 /**
  * L'APRÈS-COUP D'UN COUP, EN UNE ÉCRITURE (#1508 T3b-4) — `applyAttackResult` = application + après-coup
- * (`APRES_COUP` : Maladresse de l'attaquant, Maladresse du défenseur, réaction, suite) ; une fenêtre
+ * (`APRES_COUP` : Maladresse de l'attaquant, Maladresse du défenseur, réaction, suite, seconde arme) ; une fenêtre
  * ouverte par l'application ou par un temps emporte le TEMPS où reprendre, et sa reprise rejoue le reste.
  *
  * Contrat : pour chaque CHARGE (ce que l'après-coup doit jouer) et chaque SUSPENSION (ce qui interrompt

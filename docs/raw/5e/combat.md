@@ -937,16 +937,36 @@ Avec une arme dans chaque main (`CRB 036 l.211-215`) :
 
 Les Talents *Ambidextrous* et *Dual Wielder* atténuent ces pénalités (`CRB 036 l.217` ; aire `talents`, `CRB 021 l.23-25`, `CRB 021 l.230-232`). Cette attaque supplémentaire tombe sous la limite **MOMENTUM AND EXTRA ATTACKS** (une par Turn, `CRB 037 l.21`).
 
+*Ambidextrous* lève le –2 SL des Tests qui reposent sur la seule main secondaire, attaques comprises (`CRB 021 l.25`). Une arme dotée de la Quality ***Parry*** (Buckler, Main Gauche, Swordbreaker, `CRB 086 l.74-78`) ignore le –2 SL de la main secondaire quand elle défend, et la seconde attaque faite avec elle est Unopposed si la première a touché (`CRB 086 l.246`, aire `equipement`). Le –2 SL s'applique aussi à la Parade de la main secondaire, sauf arme *Parry* (arbitrage Q3, #6163, 2026-12-07). Le Buckler est aussi un *Shield* : 1 AP, et +1 SL en opposition qui ne se cumule pas avec *Defensive* (`CRB 087 l.34`, `CRB 087 l.63`).
+
+*Dual Wielder* dispense de perdre le Momentum pour l'attaque de la seconde arme, et donne la Quality *Parry* aux Daggers, Knives et armes semblables en combat à deux armes (`CRB 021 l.232`). Le livre n'exige pas que la première attaque touche (`CRB 036 l.214`) : une Melee ratée fait perdre le Momentum (`CRB 037 l.17`), qui ne paie alors plus la seconde.
+
+Cible de la seconde attaque : le livre ne la nomme pas (`CRB 036 l.214`). Lecture maison (#6163) : elle vise la cible de la première, dont *Parry* suppose les défenses compromises (`CRB 086 l.246`) ; si l'arme de l'autre main ne l'atteint plus, l'attaque n'est pas offerte.
+
 **Sources RAW** :
 - `CRB 036 l.211-215` — deux armes à une main ; Momentum dépensé pour attaquer de l'autre main ; –2 SL en main secondaire
 - `CRB 036 l.217` — *Ambidextrous*, *Dual Wielder*
 - `CRB 037 l.21` — une attaque supplémentaire payée en Momentum par Turn
+- `CRB 021 l.25` — *Ambidextrous* (aire `talents`)
+- `CRB 021 l.232` — *Dual Wielder* (aire `talents`)
+- `CRB 086 l.246` — Quality *Parry* (aire `equipement`)
+- `CRB 087 l.34`, `CRB 087 l.63` — Quality *Shield*, Buckler (aire `equipement`)
 
 > « - You may wield any two one-handed weapons.
 > - After attacking with one weapon, you may spend Momentum (page 168) to immediately attack with the weapon in your other hand.
 > - Attacks made with your off hand suffer -2 SL. » — `CRB 036 l.213-215`
 
 > « **Note:** The *Ambidextrous* and *Dual Wielder* Talents can mitigate penalties associated with two-weapon fighting. » — `CRB 036 l.217`
+
+> « You have a knack for fighting with a weapon in each hand. When fighting with two weapons (see page 167), you do not have to lose Momentum in order to make a free attack with a second weapon. Additionally, when fighting with two weapons, Daggers, Knives, and similar weapons you wield gain the *Parry* Quality. » — `CRB 021 l.232`
+
+> « You can use your off-hand far better than most folk, either by training or innate talent. You do not suffer the –2 SL penalty to Tests relying solely on your secondary hand, including attacks made with weapons held in that hand. » — `CRB 021 l.25`
+
+> « *Parry* weapons are light, defensive implements designed for dual wielding. *Parry* weapons used to defend against attacks ignore the normal –2 SL off hand penalty (see page 166). When dual wielding, if your first attack hits, the second attack is Unopposed if made with a *Parry* weapon, as your agile weapon slips past your opponent's compromised defences. » — `CRB 086 l.246`
+
+> « When Opposing an attack with *Dodge* or *Melee*, a shield provides +1 SL (this does not stack with the *Defensive* Quality) and applies its AP should the attack hit you. » — `CRB 087 l.34`
+
+> « | Buckler                         | 1 GC      | 1   | Common       | –                | –          | 1  | Shield                   | » — `CRB 087 l.63`
 
 **Voir aussi** :
 

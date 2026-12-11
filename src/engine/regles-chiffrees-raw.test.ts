@@ -129,7 +129,10 @@ const CRB: TableDuCoeur = {
     'en-hauteur': { mod: 1, echelle: 'dr', ref: 'CRB 036 l.169' },
     'en-contrebas': { mod: -1, echelle: 'dr', ref: 'CRB 036 l.171' },
   },
-  'main-secondaire': { 'main-secondaire': { mod: -2, echelle: 'dr', ref: 'CRB 036 l.170' } },
+  'main-secondaire': {
+    'main-secondaire': { mod: -2, echelle: 'dr', ref: 'CRB 036 l.170' },
+    'parade-main-secondaire': { mod: -2, echelle: 'dr', ref: 'CRB 086 l.246' },
+  },
   'cible-sous-couverture': { 'couvert-ou-a-terre': { mod: -1, echelle: 'dr', ref: 'CRB 036 l.159' } },
   'cible-dissimulee': {
     penombre: { mod: -1, echelle: 'dr', ref: 'CRB 036 l.160' },

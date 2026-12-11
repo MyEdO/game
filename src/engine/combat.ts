@@ -114,6 +114,7 @@ import {
   casserLaPieceBaclee,
   estUneVraieArme,
   fixeeALaMain,
+  isOffHandEligible,
   type TrappingResolver,
 } from './items';
 import { incomingAttackLines, incomingDamageNullified, skillDRBonus, offTerrainTestDR } from './ops';
@@ -147,6 +148,7 @@ import {
   ignoresCalledShotPenalty,
   reglesIgnorees,
   sniperRangeAdjust,
+  formesParantesADeuxArmes,
 } from './combatFeatures/dispatch';
 import { armePlusLongue, isEngagedWith } from './engagement';
 import { hullHitAdjust } from './shipMelee';
@@ -1051,10 +1053,33 @@ function penaliteDeParadeSecondaire(defender: Combatant, cat: Catalogue): LigneD
   return l && montantDe(l) ? l : null;
 }
 
-/** Pénalité de main secondaire d'une Parade, que lève la Spé possédée retenue (`combatSkillPick`) quand son Groupe
- *  est `opposeSansMainSecondaire`. LDB 62 l.151 ; LDB 14 l.78 */
+/** Les deux armes à une main que tient `c`, celle de la main principale et celle de la main secondaire, chacune maniable
+ *  de la main secondaire ; `undefined` sans paire. LDB 14 l.138 ; CRB 036 l.209 */
+export function paireTenue(c: Combatant, cat: Catalogue = catalogueDuProcessus()): { principale: Weapon; secondaire: Weapon } | undefined {
+  const principale = c.weapons.find((w) => w.hand === 'main');
+  const secondaire = c.weapons.find((w) => w.hand === 'secondaire');
+  const maniable = (w: Weapon): boolean => {
+    const objet = objetSourceDeLArme(c, w);
+    return objet ? isOffHandEligible(objet, cat) : w.type === 'melee' ? (w.hands ?? 1) === 1 : qCanFireWhileEngaged(w, cat);
+  };
+  return principale && secondaire && maniable(principale) && maniable(secondaire) ? { principale, secondaire } : undefined;
+}
+
+/** L'arme `arme` de `c` porte-t-elle la Parade : capacité `parade` de ses qualités, ou forme que nomme une capacité
+ *  `paradeADeuxArmes` de `c` quand l'arme est de sa paire tenue (`paireTenue`). CRB 086 l.246 ; CRB 021 l.232 */
+export function porteLaParade(c: Combatant, arme: Weapon, cat: Catalogue = catalogueDuProcessus()): boolean {
+  if (resolveQualities(arme, cat).some((r) => r.caps?.parade)) return true;
+  const forme = objetSourceDeLArme(c, arme)?.shape?.id;
+  if (!forme || !formesParantesADeuxArmes(c, cat).includes(forme)) return false;
+  const paire = paireTenue(c, cat);
+  return !!paire && (paire.principale.uid === arme.uid || paire.secondaire.uid === arme.uid);
+}
+
+/** Pénalité de main secondaire d'une Parade, que lèvent une arme qui porte la Parade (`porteLaParade`) et la Spé possédée
+ *  retenue (`combatSkillPick`) quand son Groupe est `opposeSansMainSecondaire`. LDB 62 l.151 ; LDB 14 l.78 ; CRB 086 l.246 */
 function parryPenalty(defender: Combatant, weapon: Weapon | undefined, cat: Catalogue): LigneDeModificateur | null {
   if (!weapon || weapon.hand !== 'secondaire') return null;
+  if (porteLaParade(defender, weapon, cat)) return null;
   if (opposeSansMainSecondaire(combatSkillPick(defender, 'melee', weapon, { ...EN_OPPOSITION, cat }).skill?.spec, cat)) return null;
   return penaliteDeParadeSecondaire(defender, cat);
 }
