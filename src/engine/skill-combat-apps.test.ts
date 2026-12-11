@@ -1,3 +1,4 @@
+import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Combatant, Weapon } from './types';
 import { skillAdvantageCap, combatAdvantageSkills, combatSubstitute, fearsBy } from './skillCombatApps';
@@ -9,6 +10,7 @@ import { refDeRegle } from './reglesChiffrees';
 import { RULE_REF } from './ruleRefs';
 import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { drFixe, verdictFixe } from './tests.testkit';
 import { LIVRE_DES_COMPETENCES } from './competencesDeTest.testkit';
 
 const cat = catalogueDeTest({
@@ -22,7 +24,7 @@ const cat = catalogueDeTest({
   'reglesOptionnelles.json': [
     ...LIVRE_DES_COMPETENCES['reglesOptionnelles.json'], ...REGLES_DES_FLUX,
     { id: 'combat-longueur-arme', type: 'reglesOptionnelles', label: 'Longueur d’arme',
-      ref: 'LDB 62 l.172', group: 'Combat', kind: 'flag', default: false },
+      ref: 'LDB 62 l.172', group: 'Combat', kind: 'flag', default: false, coeur: '4e' },
     { id: 'combat-plafond-bonus-difficulte', type: 'reglesOptionnelles', label: 'Plafond des bonus de Difficulté',
       ref: 'LDB 14 l.95', group: 'Combat', kind: 'param', default: 60, min: 0, max: 100 },
     { id: 'combat-plafond-malus-difficulte', type: 'reglesOptionnelles', label: 'Plafond des malus de Difficulté',
@@ -35,7 +37,7 @@ function mk(over: Partial<Combatant> = {}): Combatant {
     id: 'a', name: 'A', kind: 'heros',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 40, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 45, 'force-mentale': 30, sociabilite: 38 },
     conditions: [], activeEffects: [], skills: [], talents: [], traits: [], psychState: [],
-    weapons: [], armour: [], wounds: blessuresDeBase(10), advantage: 0,
+    weapons: [], armour: [], wounds: blessuresDeBase(10), advantage: elanFixe(0),
     ...over,
   }) as unknown as Combatant;
 }
@@ -103,19 +105,19 @@ describe('Mode de défense « social » branché dans le moteur (LDB 09 l.287)',
     expect(defenseValue(defender(), 'social', undefined, 44, cat)).toBe(44);
     expect(defenseValue(defender(), 'social', undefined, undefined, cat)).toBe(0);
   });
-  it('defenseModifiers(social) : ni « Main secondaire », ni « Neige », ni « Maniement deux armes »', () => {
-    const neige: ModLine = { label: 'Neige', value: -10, famille: 'circonstance', ref: refDeRegle('neige-eau-terrain-difficile') };
-    const mods = defenseModifiers(defender(), 'social', [neige], defender().weapons[0], cat);
+  it('defenseModifiers(social) : ni « Main secondaire », ni ligne de contexte de Parade ou d’Esquive, ni « Maniement deux armes »', () => {
+    const contexte: ModLine = { label: 'Esquive en neige épaisse, dans l’eau ou en terrain difficile', value: -30, famille: 'circonstance', ref: refDeRegle('neige-eau-terrain-difficile') };
+    const mods = defenseModifiers(defender(), 'social', { parade: [contexte], esquive: [contexte] }, defender().weapons[0], cat).mods;
     expect(ligneDe(mods, RULE_REF['combat-deux-armes'])).toBeUndefined();
     expect(ligneDe(mods, refDeRegle('main-secondaire'))).toBeUndefined();
-    expect(ligneDe(mods, neige.ref!)).toBeUndefined();
+    expect(ligneDe(mods, contexte.ref!)).toBeUndefined();
   });
   it('finishMelee(social) : le breakdown défenseur porte le libellé + la base de la Compétence', () => {
     const def = defender(); const atk = attacker();
     const sub = combatSubstitute(def, atk, 'defense', cat)!;
-    const dRoll = rollMeleeDefender(def, 'social', makeRNG(1), [], undefined, atk.weapons[0], { base: sub.value, label: 'Intimidation', skillId: 'intimidation' }, cat);
-    const aRoll = { roll: 55, target: 40, success: false, sl: -1, isDouble: false };
-    const res = finishMelee(atk, def, atk.weapons[0], aRoll, dRoll, 'social', { rng: makeRNG(1595) }, undefined, [], [], undefined, undefined, false, { base: sub.value, label: 'Intimidation' }, undefined, undefined, cat);
+    const dRoll = rollMeleeDefender(def, 'social', makeRNG(1), undefined, undefined, atk.weapons[0], { base: sub.value, label: 'Intimidation', skillId: 'intimidation' }, cat);
+    const aRoll = { roll: 55, target: 40, success: verdictFixe(false), sl: drFixe(-1), isDouble: false };
+    const res = finishMelee(atk, def, atk.weapons[0], aRoll, dRoll, 'social', { rng: makeRNG(1595) }, undefined, [], undefined, undefined, undefined, false, { base: sub.value, label: 'Intimidation' }, undefined, undefined, cat);
     expect(res.defenderDetail?.mode).toBe('social');
     expect(res.defenderDetail?.label).toBe('Intimidation');
     expect(res.defenderDetail?.base).toBe(sub.value); // = F + Augmentations d'Intimidation

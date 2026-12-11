@@ -1,11 +1,10 @@
 /**
  * Le Test que chaque héros fait (`chacun`) n'est exprimable que dans un Flow que `runFlow` joue (famille
- * `REGIMES_DE_SCENE`) ; toute autre famille le refuse au parse. Sous lui, aucune feuille ne vise « le testeur » : il en a
+ * `REGIMES_DE_SCENE`) ; toute autre famille le refuse au parse. Sous lui, aucune feuille ne vise « les participants » : il en a
  * N. EDOC 08 l.227
  */
 import { describe, expect, it } from 'vitest';
 import { flowDeConsommableSchema, flowSchema, mecaniqueDe, REGIMES_DE_SCENE, REGIMES_DU_MONDE, triggeredEffectSchema } from './mecanique';
-import { rangeeDeRencontreSchema } from './tablesDeVoyage';
 import { parserSousCatalogue } from '../catalogue/references';
 import { CATALOGUE_DES_SPECS as CAT, SANS as COMPETENCE } from '../../specs.testkit';
 
@@ -15,12 +14,12 @@ const test = (chacun: boolean, echec: object = feuille('groupe')) => ({
   kind: 'test', test: { skill: { id: COMPETENCE }, difficulty: 'intermediaire', ...(chacun ? { chacun: true } : {}) },
   reussite: { kind: 'sequence', etapes: [] }, echec,
 });
-const rangee = (consequence: object) => ({ min: 1, max: 10, id: 'fixture-rangee', label: 'Rangée', desc: 'Rangée.', consequence });
+/** La conséquence d'une rangée de Rencontre (`tables.json`, `nature: rencontre`) : un Flow de `REGIMES_DE_SCENE`. */
+const consequenceDeRencontre = mecaniqueDe(REGIMES_DE_SCENE).flow;
 
 describe('Test `chacun` : la famille que `runFlow` joue seule l’admet', () => {
   it('admis à la conséquence d’une rangée de Rencontre (`REGIMES_DE_SCENE`)', () => {
-    expect(parse(rangeeDeRencontreSchema, rangee(test(true))).success).toBe(true);
-    expect(parse(mecaniqueDe(REGIMES_DE_SCENE).flow, test(true)).success).toBe(true);
+    expect(parse(consequenceDeRencontre, test(true)).success).toBe(true);
   });
 
   it.each([
@@ -38,14 +37,14 @@ describe('Test `chacun` : la famille que `runFlow` joue seule l’admet', () => 
   });
 });
 
-describe('Test `chacun` : aucune feuille ne vise « le testeur » dans ses branches', () => {
-  it('une feuille `on:testeur` sous `chacun` est refusée à son chemin', () => {
-    const r = parse(rangeeDeRencontreSchema, rangee(test(true, feuille('testeur'))));
+describe('Test `chacun` : aucune feuille ne vise « les participants » dans ses branches', () => {
+  it('une feuille `on:participants` sous `chacun` est refusée à son chemin', () => {
+    const r = parse(consequenceDeRencontre, test(true, feuille('participants')));
     expect(r.success).toBe(false);
-    expect(r.success ? [] : r.error.issues.map((i) => i.path.join('.'))).toContain('consequence.echec.effet.on');
+    expect(r.success ? [] : r.error.issues.map((i) => i.path.join('.'))).toContain('echec.effet.on');
   });
 
-  it('sous un Test à testeur unique imbriqué dans la branche, elle vise ce testeur-là', () => {
-    expect(parse(rangeeDeRencontreSchema, rangee(test(true, test(false, feuille('testeur'))))).success).toBe(true);
+  it('sous un Test à testeur unique imbriqué dans la branche, elle vise ses participants', () => {
+    expect(parse(consequenceDeRencontre, test(true, test(false, feuille('participants')))).success).toBe(true);
   });
 });

@@ -12,6 +12,7 @@ import { composer } from '../data/schemas/catalogue/catalogue';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { poserLeLecteurDeFaction } from '../engine/groups';
 import { GUILDE, LIGUE } from '../engine/factionsDeTest.testkit';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 describe('emblème des porteurs (#3155)', () => {
   const taureau = { id: 'taureau-rouge' } as const;
@@ -33,8 +34,8 @@ describe('emblème des porteurs (#3155)', () => {
     const originales = creatures.slice();
     try {
       setDataset('creatures', originales.map(c => c.id === 'humain' ? { ...c, appearance: { ...c.appearance, embleme: taureau } } : c));
-      expect(emblemeDe({ id: 'porteur', creatureId: 'humain' })).toEqual(taureau);
-      expect(emblemeDe({ id: 'porteur', creatureId: 'humain', appearanceOverride: { embleme: crane } })).toEqual(crane);
+      expect(emblemeDe(combattantDeTest({ id: 'porteur', creatureId: 'humain' }))).toEqual(taureau);
+      expect(emblemeDe(combattantDeTest({ id: 'porteur', creatureId: 'humain', appearanceOverride: { embleme: crane } }))).toEqual(crane);
     } finally {
       setDataset('creatures', originales);
     }
@@ -45,20 +46,32 @@ describe('emblème des porteurs (#3155)', () => {
       { type: 'factions', id: GUILDE, label: 'La guilde', source: { book: 'livre-de-base', page: 1 }, embleme: taureau },
       { type: 'factions', id: LIGUE, label: 'La ligue', source: { book: 'livre-de-base', page: 1 } },
     ] }, { regles: {} });
-    expect(emblemeDe({ id: 'pnj', faction: GUILDE }, cat)).toEqual(taureau);
-    expect(emblemeDe({ id: 'pnj', faction: GUILDE, appearanceOverride: { embleme: crane } }, cat)).toEqual(crane);
-    expect(emblemeDe({ id: 'pnj', faction: LIGUE }, cat)).toBeUndefined();
+    expect(emblemeDe(combattantDeTest({ id: 'pnj', faction: GUILDE }), cat)).toEqual(taureau);
+    expect(emblemeDe(combattantDeTest({ id: 'pnj', faction: GUILDE, appearanceOverride: { embleme: crane } }), cat)).toEqual(crane);
+    expect(emblemeDe(combattantDeTest({ id: 'pnj', faction: LIGUE }), cat)).toBeUndefined();
     const precedent = poserLeLecteurDeFaction((c) => (c.id === 'heros' ? GUILDE : c.faction));
     try {
-      expect(emblemeDe({ id: 'heros' }, cat)).toEqual(taureau);
+      expect(emblemeDe(combattantDeTest({ id: 'heros' }), cat)).toEqual(taureau);
     } finally {
       poserLeLecteurDeFaction(precedent);
     }
   });
 
+  it('un prêtre porte le symbole de son culte, après l’emblème de sa faction (#6427)', () => {
+    const cat = composer({ ...BIBLIOTHEQUE, 'factions.json': [
+      { type: 'factions', id: GUILDE, label: 'La guilde', source: { book: 'livre-de-base', page: 1 }, embleme: taureau },
+    ], 'gods.json': [...BIBLIOTHEQUE['gods.json'] as object[],
+      { type: 'gods', id: 'culte-de-test', label: 'Culte de test', source: { book: 'livre-de-base', page: 1 }, blessings: [], miracles: [], embleme: crane },
+    ] }, { regles: {} });
+    const pretre = combattantDeTest({ id: 'pretre', talents: [{ talentId: 'beni', spec: 'culte-de-test', times: 1 }] });
+    expect(emblemeDe(pretre, cat)).toEqual(crane);
+    expect(emblemeDe({ ...pretre, faction: GUILDE }, cat)).toEqual(taureau);
+    expect(emblemeDe(combattantDeTest({ id: 'laic' }), cat)).toBeUndefined();
+  });
+
   it('un id périmé ne projette aucun emblème', () => {
     expect(emblemeDuPorteur({ id: 'embleme-perime' })).toBeUndefined();
-    expect(emblemeDe({ id: 'porteur', appearanceOverride: { embleme: { id: 'embleme-perime' } } })).toBeUndefined();
+    expect(emblemeDe(combattantDeTest({ id: 'porteur', appearanceOverride: { embleme: { id: 'embleme-perime' } } }))).toBeUndefined();
   });
 });
 

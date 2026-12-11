@@ -2,18 +2,31 @@
  * Modèles de progression par PX : le héros porte sa clé (`Combatant.progression`, absent = `'4e'`), choisie par clé
  * comme `bodyShape` choisit sa table de localisation (`hitLocationByShape`) ; chaque modèle porte en DONNÉE ce qui
  * diverge, chaque lecteur garde un seul corps. LDB 07 ; LDB 23 l.66-72, l.132-136 ; CRB 018 l.19-27, l.67-73 ;
- * CRB 045 ; CRB 048 l.45, l.72, l.214-226 ; CRB 116 l.35 ; LDB 51 l.232-249 ; CRB 076 l.127-138
+ * CRB 045 ; CRB 048 l.45, l.72, l.214-226 ; CRB 116 l.35 ; LDB 51 l.232-249 ; CRB 076 l.127-138 ; LDB 05 l.793-841 ;
+ * CRB 017 l.13-25, l.70
  */
+import type { z } from 'zod';
 import { garanti } from '../lib/garanti';
+import type { coeurSchema } from '../data/schemas/grammaire/valeurs';
 import { t } from '../i18n';
 import type { Combatant } from './types';
+import type { IdsParEspace } from '../data/schemas/_ids.generated';
+import type { RegleOptionnelleId } from './policy';
+import type { PorteurDeDe } from './tables';
 import type { OptionalEntry } from './statEntry';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 
 /** Un cœur de règles : celui d'une partie (`coeurDeLaPartie`), ou l'édition d'un héros (`cleDeProgression`). #6161 */
-export type Coeur = '4e' | '5e';
+export type Coeur = z.output<typeof coeurSchema>;
 
 export type CleDeProgression = Coeur;
+
+/** Le lieu d'un jour de trajet : la route, ou la rivière sur une route fluviale. CRB 076 l.183 */
+export type LieuDuJour = 'route' | 'riviere';
+
+/** Le lieu d'un jour sur la route `route` : la rivière sur une route fluviale, la route sinon. CRB 076 l.183 ;
+ *  Lustria 83 l.131 */
+export const lieuDeLaRoute = (route: { readonly river?: boolean }): LieuDuJour => (route.river ? 'riviere' : 'route');
 
 /** Critère du passage au niveau suivant de la carrière : complétion du niveau (LDB 07 l.124), ou cases cochées depuis
  *  l'entrée au niveau, `seuils[niveau - 1]` (CRB 048 l.45). `cout` : PX du passage. */
@@ -51,12 +64,16 @@ const RECOMPENSES_4E = {
   'finDAventure/insuffisante': 100, 'finDAventure/bonne': 150, 'finDAventure/exceptionnelle': 200,
   'finDeCampagne/insuffisante': 150, 'finDeCampagne/bonne': 200, 'finDeCampagne/exceptionnelle': 250,
   bonus: [25, 50],
+  'ambition/courte': 50, // LDB 05 l.795, l.837
+  'ambition/longue': 500, // LDB 05 l.799, l.841
 } as const satisfies Readonly<Record<string, Recompense>>;
 
 /** Barème de récompense en PX de la 5e. CRB 076 l.129-138 */
 const RECOMPENSES_5E = {
   survie: 50, pnjSauve: [10, 25], information: [10, 25], antagoniste: [10, 25], objectifMineur: [10, 25],
   objectifPrincipal: [25, 100], serieDAventures: [100, 200],
+  'ambition/progres': 50, // CRB 017 l.23
+  'ambition/accomplie': 250, // CRB 017 l.25
 } as const satisfies Readonly<Record<string, Recompense>>;
 
 /** Un poste du barème de récompense, d'une édition ou de l'autre. */
@@ -64,6 +81,24 @@ export type PosteDeRecompense = keyof typeof RECOMPENSES_4E | keyof typeof RECOM
 
 /** Le terme de `Formula` qui lit un poste du barème sur le modèle du référent ; `valeur` choisit dans la fourchette. */
 export interface TermeDeBareme { bareme: PosteDeRecompense; valeur?: number }
+
+/** Les cases du groupe de la fin de séance (`ChoixDesFenetres.finDeSeance`, sans rangée). */
+export type AxeDuGroupe = 'ambitionCourte' | 'ambitionLongue';
+/** Les cases de chaque héros de la fin de séance (`ChoixDesFenetres.finDeSeance`, rangée du héros). */
+export type AxeDuHerosDeLaSeance = 'ambitionPersonnelleCourte' | 'ambitionPersonnelleProgres' | 'ambitionPersonnelleLongue' | 'motivation';
+
+/** Ce que rapporte une case cochée de la fin de séance : un poste fixe du barème, des Points de Destin, ou des Points
+ *  de Détermination regagnés. LDB 05 l.795-841 ; LDB 17 l.81 ; CRB 017 l.23-25, l.70 */
+export type RecompenseDeSeance = TermeDeBareme | { destin: number } | { determination: number };
+
+/** La case de la fin de séance que récompense chaque champ d'historique du héros : un champ n'est ouvert que si le
+ *  modèle du héros porte sa case. LDB 05 l.795-799 ; LDB 17 l.81 ; CRB 017 l.13 ; CRB 116 l.35 */
+export const CASE_DU_CHAMP_D_HISTORIQUE = {
+  ambitionShort: 'ambitionPersonnelleCourte', ambitionLong: 'ambitionPersonnelleLongue', motivation: 'motivation',
+} as const satisfies Readonly<Record<string, AxeDuHerosDeLaSeance>>;
+
+/** Un champ d'historique du héros (`CASE_DU_CHAMP_D_HISTORIQUE`). */
+export type ChampDHistorique = keyof typeof CASE_DU_CHAMP_D_HISTORIQUE;
 
 /** D'où viennent les espèces : `species.json`, ou les entrées de `especesCrb.json`, chacune surchargeant l'espèce de
  *  même id (`especeDuModele`), ses langues à `pointsDesLangues`. */
@@ -100,8 +135,14 @@ export interface ModeleDeProgression {
  *  de carrière (sous `faveur-rumeur-se-repand`) ou un Échelon de Statut ; `devoirElfique`, l'Activité qu'un elfe doit à
  *  l'ouverture : sous la règle optionnelle `interlude-devoir-elfique` pour trois semaines au moins, ou toujours. */
   intermede: { soinComplet: boolean; pieceSansRevenus: boolean; devoirsDuPouvoir: DevoirsDuPouvoir; tableDuPersonnage: string; tableRegionale?: string; faveurRompue: 'niveau' | 'echelon'; devoirElfique: 'regleOptionnelle' | 'toujours' };
+  /** Le voyage : `tablesDuJour`, par lieu du jour (la route ou la rivière), les ids des tables de rencontre (`tables.json`)
+   *  qu'un jour de trajet y tire, aucune à un lieu absent ; `cadence`, le dé tiré chaque jour, dont la face de la route
+   *  fait survenir la rencontre, sous la règle optionnelle `regle` quand elle est nommée. */
+  voyage: { tablesDuJour: Readonly<Partial<Record<LieuDuJour, readonly IdsParEspace['tables.json'][]>>>; cadence: PorteurDeDe & { regle?: RegleOptionnelleId } };
   /** Le barème de récompense en PX de l'édition. */
   recompenses: Readonly<Partial<Record<PosteDeRecompense, Recompense>>>;
+  /** Les cases que la fin de séance ouvre au héros, et ce que chacune lui rapporte ; une case absente est fermée. */
+  finDeSeance: Readonly<Partial<Record<AxeDuGroupe | AxeDuHerosDeLaSeance, RecompenseDeSeance>>>;
 }
 
 export const MODELES_DE_PROGRESSION: Readonly<Record<CleDeProgression, ModeleDeProgression>> = {
@@ -119,7 +160,12 @@ export const MODELES_DE_PROGRESSION: Readonly<Record<CleDeProgression, ModeleDeP
     apprentissage: { test: true, premierNiveauSeul: false, tuteur: { des: 2, faces: 10, parTranche: 100 } }, // LDB 23 l.66-72
     reserves: { resilience: 'resilience', determination: 'resolve', baseDeLaFortune: 'fate', perteDeResilience: 'resilience' }, // LDB 17 l.9-81
     intermede: { soinComplet: false, pieceSansRevenus: false, devoirsDuPouvoir: { type: 'retrogradation', niveau: 3 }, tableDuPersonnage: 'tableau-des-evenements', faveurRompue: 'niveau', devoirElfique: 'regleOptionnelle' }, // LDB 22 l.5 ; LDB 23 l.5, l.33, l.54-56, l.141
+    voyage: { tablesDuJour: { route: ['peripeties'] }, cadence: { die: { n: 1, sides: 10 } } }, // LDB 51 l.208
     recompenses: RECOMPENSES_4E,
+    finDeSeance: {
+      ambitionPersonnelleCourte: { bareme: 'ambition/courte' }, ambitionPersonnelleLongue: { bareme: 'ambition/longue' },
+      ambitionCourte: { bareme: 'ambition/courte' }, ambitionLongue: { bareme: 'ambition/longue' }, motivation: { determination: 1 },
+    }, // LDB 05 l.795, l.799, l.837, l.841 ; LDB 17 l.81
   },
   '5e': {
     especes: { type: 'crb', pointsDesLangues: 30 }, // CRB 006 l.5 ; CRB 008 l.55
@@ -135,7 +181,11 @@ export const MODELES_DE_PROGRESSION: Readonly<Record<CleDeProgression, ModeleDeP
     apprentissage: { test: false, premierNiveauSeul: true, tuteur: { des: 4, faces: 10, parTranche: null } }, // CRB 048 l.224-226
     reserves: { resilience: 'fate', determination: 'fortune', baseDeLaFortune: 'fortuneDeBase', perteDeResilience: 'fortuneDeBase' }, // CRB 116 l.35 ; CRB 025 l.15
     intermede: { soinComplet: true, pieceSansRevenus: true, devoirsDuPouvoir: { type: 'testDeGain' }, tableDuPersonnage: 'evenements-de-personnage', tableRegionale: 'evenements-regionaux', faveurRompue: 'echelon', devoirElfique: 'toujours' }, // CRB 044 l.19, l.21-22 ; CRB 046 l.5 ; CRB 047 l.5 ; CRB 048 l.19, l.35, l.176, l.206
+    voyage: { tablesDuJour: { route: ['rencontres-de-route'], riviere: ['rencontres-de-riviere'] }, cadence: { die: { n: 1, sides: 10 }, regle: 'voyage-rencontres-du-jour' } }, // CRB 076 l.183
     recompenses: RECOMPENSES_5E,
+    finDeSeance: {
+      ambitionPersonnelleProgres: { bareme: 'ambition/progres' }, ambitionPersonnelleLongue: { bareme: 'ambition/accomplie' }, ambitionLongue: { destin: 1 },
+    }, // CRB 017 l.23, l.25, l.70 ; CRB 116 l.35
   },
 };
 

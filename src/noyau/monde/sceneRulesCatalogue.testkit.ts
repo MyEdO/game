@@ -25,5 +25,5 @@ export const LIVRE_DES_REGLES_DE_SCENE = {
 const cotes = { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 };
 export const LIVRE_DES_EMPREINTES = {
   ...LIVRE_DE_SCENE,
-  'sizes.json': { id: 'sizes', type: 'sizes', label: 'Tailles du banc', rangedMod: cotes, shipboardEnc: cotes, footprintSide: cotes },
+  'sizes.json': { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles du banc', cranCRB: cotes, compteAuSurnombre: cotes, shipboardEnc: cotes, footprintSide: cotes },
 } satisfies LivreDeTest;

@@ -13,6 +13,7 @@ import { TESTE_DE_TEST } from './cascade.testkit';
 import { applyOps } from '../engine/ops';
 import type { TestDesigne } from '../engine/skills';
 import { makeRNG } from '../engine/dice';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -36,13 +37,13 @@ function openFailedTest(heroId: string, sujet: TestDesigne = TESTE_DE_TEST) {
   banc.setState({
     pendingTest: {
       sujet, actorId: heroId, label: 'Test de Force', skillValue: 50,
-      difficulty: 'intermediaire', requireSL: 0, target: 50, roll: null, success: false, sl: 0,
+      difficulty: 'intermediaire', requireSL: 0, target: 50, roll: null, success: verdictFixe(false), sl: drFixe(0),
       onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW,
     },
   });
   banc.getState().jetLancer('test');
   // Jet propre RATÉ forcé (gate de relance, LDB 12 l.13).
-  banc.setState({ pendingTest: { ...banc.getState().pendingTest!, roll: 99, success: false } });
+  banc.setState({ pendingTest: { ...banc.getState().pendingTest!, roll: 99, success: verdictFixe(false) } });
 }
 
 describe('Bénédiction de Chance — relance gratuite au point de relance (rollFlow)', () => {
@@ -87,7 +88,7 @@ describe('Combat Training : la relance d’un Test de Corps à corps ou de Proje
   function entraine() {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Entraîné', seed: 7 });
     hero.fortune = 0;
-    applyOps(hero, [{ op: 'freeReroll', competences: ['corps-a-corps', 'projectiles'], enAventure: true, pourLaProchaineAventure: true }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), label: 'Combat Training' });
+    applyOps(hero, [{ op: 'freeReroll', competences: ['corps-a-corps', 'projectiles'], pourLaProchaineAventure: 'pendant' }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), label: 'Combat Training' });
     return hero;
   }
 
@@ -105,13 +106,5 @@ describe('Combat Training : la relance d’un Test de Corps à corps ou de Proje
     openFailedTest(hero.id, { skill: { id: 'charme' } });
     banc.getState().jetRelancer('test');
     expect([banc.getState().pendingTest!.rerolled ?? false, hasActiveFlag(banc.getState().party[0], 'freeReroll')]).toEqual([false, true]);
-  });
-
-  it('entre deux aventures, le Test de Corps à corps ne se relance pas', () => {
-    const hero = entraine();
-    banc.setState({ party: [hero], interlude: { weeks: 1, phase: 'activities', perHero: {} } as never });
-    openFailedTest(hero.id, { skill: { id: 'corps-a-corps', spec: 'base' } });
-    banc.getState().jetRelancer('test');
-    expect(banc.getState().pendingTest!.rerolled ?? false).toBe(false);
   });
 });

@@ -1,3 +1,4 @@
+import { elanFixe } from '../elan.testkit';
 import { describe, it, expect } from 'vitest';
 import {
   traitCharMods, wardSaves,
@@ -19,6 +20,7 @@ import type { Combatant } from '../../engine/types';
 import { statblockToCombatant, creatureToCombatant } from '../../noyau/monde/spawn';
 import { findCreatureById } from '../../data';
 import { blessuresSurLeProfil, blessuresDeBase } from '../combattantDeTest.testkit';
+import { cibleDuTest } from '../tests';
 
 /** Lot C — Traits de créature (LDB 85). Tests PURS des helpers + dérivation de profil au spawn. */
 
@@ -26,7 +28,7 @@ function mk(over: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
     id: 'c', label: 'C', kind: 'ennemi',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-    wounds: blessuresDeBase(12), advantage: 0, conditions: [],
+    wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [], talents: [], movement: 4,
     ...over,
@@ -73,7 +75,6 @@ describe('dispatch — parsing et prédicats (LDB 85)', () => {
     expect(runMultiplier([{ id: 'foulee' }])).toBe(1.5);
     expect(runMultiplier([{ id: 'bond' }, { id: 'foulee' }])).toBe(2); // Bond prime
     expect(runMultiplier([{ id: 'rampant' }])).toBe(0); // Rampant (MSRC) : aucune Action de Course
-    expect(traitSeesInDark([{ id: 'vision-nocturne' }])).toBe(true);
     expect(traitSeesInDark([{ id: 'infravision' }])).toBe(true);
     expect(mutationsAtSpawn([{ id: 'mutation' }, { id: 'corruption-mentale' }])).toEqual([{ kind: 'physique', mutationId: undefined }, { kind: 'mentale', mutationId: undefined }]);
     // Mutation EXPLICITE (tell figé en donnée) : l'arg est l'id de la mutation.
@@ -123,19 +124,19 @@ describe('câblages moteur', () => {
   it('Parasité : −10 pour toucher en mêlée (attackModifiers)', () => {
     const atk = mk({ id: 'a' });
     const tgt = mk({ id: 't', traits: [{ id: 'parasite' }] });
-    const mods = attackModifiers(atk, tgt, { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] }, { kind: 'melee' });
+    const mods = attackModifiers(atk, tgt, { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] }, { kind: 'melee' }).mods;
     expect(ligneDe(mods, { category: 'traits', id: 'parasite' })?.value).toBe(-10);
   });
   it('À sang-froid (LDB 85 l.13) : un Test de Force Mentale raté est inversé s’il devient réussi', () => {
     const froid = mk({ traits: [{ id: 'a-sang-froid' }] });
-    expect(inversionDeTalent(froid, { skill: { id: 'calme' } }, 91, 40)).toEqual({ roll: 19, sl: 3, success: true }); // 91 → 19
-    expect(inversionDeTalent(froid, { characteristic: 'force-mentale' }, 91, 40)).toEqual({ roll: 19, sl: 3, success: true });
-    expect(inversionDeTalent(froid, { skill: { id: 'calme' } }, 99, 40)).toBeNull(); // 99 → 99
-    expect(reverseAvailable(froid, { skill: { id: 'athletisme' } }, 91, 40)).toBe(false); // pas un Test de Force Mentale
-    expect(inversionDeTalent(mk({}), { skill: { id: 'calme' } }, 91, 40)).toBeNull();
+    expect(inversionDeTalent(froid, { skill: { id: 'calme' } }, 91, cibleDuTest(40))).toEqual({ roll: 19, sl: 3, success: true }); // 91 → 19
+    expect(inversionDeTalent(froid, { characteristic: 'force-mentale' }, 91, cibleDuTest(40))).toEqual({ roll: 19, sl: 3, success: true });
+    expect(inversionDeTalent(froid, { skill: { id: 'calme' } }, 99, cibleDuTest(40))).toBeNull(); // 99 → 99
+    expect(reverseAvailable(froid, { skill: { id: 'athletisme' } }, 91, cibleDuTest(40))).toBe(false); // pas un Test de Force Mentale
+    expect(inversionDeTalent(mk({}), { skill: { id: 'calme' } }, 91, cibleDuTest(40))).toBeNull();
   });
   it('Belliqueux : immunité psy si plus d’Avantages que l’adversaire', () => {
-    const c = mk({ traits: [{ id: 'belliqueux' }], advantage: 2 });
+    const c = mk({ traits: [{ id: 'belliqueux' }], advantage: elanFixe(2)});
     expect(bellicosePsychImmune(c, 1)).toBe(true);
     expect(bellicosePsychImmune(c, 2)).toBe(false);
     expect(isPsychImmune(c, 1)).toBe(true);

@@ -10,6 +10,8 @@ import type { TirageDeFiasco } from './miscast';
 import type { CritiqueDuCombattant } from './critical';
 import type { CritiqueDuNavire } from './shipCritical';
 import type { CritiqueDeStructure } from './structureCritical';
+import type { FavorLevel } from './favor';
+import type { RaisonSansObjet } from './ops';
 
 /** Le TON d'une ligne (#349) : le trio de `NightEntry.tone` (noyau/restFlow.ts) et des tons d'un hôte (`Ton`,
  *  src/hote/elements.ts), jamais un second vocabulaire. */
@@ -20,7 +22,8 @@ export type RecapTone = 'reussite' | 'echec' | 'neutre';
 type HabitCommun = { deFixe?: true; rattache?: true };
 
 type DetailDeDonnee =
-  | { nature: 'evenementRegional'; jet: number; libelle: PlayerText }
+  | { nature: 'prose' }
+  | { nature: 'evenementRegional' | 'rangeeCommune'; jet: number; libelle: PlayerText }
   | { nature: 'especeTiree' | 'carriereTiree'; jet: number }
   | { nature: 'recolteSansRegion' | 'prixDesAlimentsSansRegion' }
   | { nature: 'destinee'; nom: PlayerText }
@@ -31,7 +34,42 @@ type DetailDeDonnee =
   | { nature: 'betePerdue'; animal: PlayerText; issue: 'perdue' | 'morte' }
   | { nature: 'beteEnFuite'; animal: PlayerText; proprietaire: PlayerText }
   | { nature: 'sequelleDeMonte'; animal: PlayerText }
-  | { nature: 'diviniteTiree'; devots: readonly PlayerText[] };
+  | { nature: 'diviniteTiree'; devots: readonly PlayerText[] }
+  | { nature: 'fretApporte'; enc: number }
+  | { nature: 'etablissementBati'; lieu: PlayerText }
+  | { nature: 'etablissementDetruit'; lieu: PlayerText }
+  | { nature: 'ravitaillementEnPlus'; lieu: PlayerText }
+  | { nature: 'coqueSinistree'; nom: PlayerText }
+  /** La dette d'une Entreprise remboursée de `montant` sous de cuivre par le héros `nom`, `reste` dû. ADE3 07 l.15 */
+  | { nature: 'detteRemboursee'; nom: PlayerText; montant: number; reste: number }
+  /** L'intérêt de `montant` sous de cuivre d'une Entreprise payé à son créancier, ou manqué (`impayes` : les intérêts
+   *  manqués depuis que sa dette court). ADE3 07 l.19, l.23 */
+  | { nature: 'interetPaye'; montant: number; creancier: string }
+  | { nature: 'interetManque'; montant: number; creancier: string; impayes: number }
+  /** L'intérêt suivant d'une Entreprise multiplié par `facteur`, exigé par son créancier. ADE3 07 l.27 */
+  | { nature: 'interetMajore'; facteur: number; creancier: string }
+  /** Une Entreprise saisie par son créancier. ADE3 07 l.29 */
+  | { nature: 'entrepriseSaisie'; creancier: string }
+  /** L'intérêt d'une Entreprise multiplié par `facteur` tant que sa dette court. ADE3 09 l.23 */
+  | { nature: 'interetMultiplie'; facteur: number; creancier: string }
+  /** Une Entreprise qui perd son dernier niveau, ou ses seuls avantages tant que sa dette court (`suspendu`). ADE3 09 l.11,
+   *  l.79 */
+  | { nature: 'niveauPerdu'; suspendu: boolean }
+  /** La dette d'une Entreprise réduite de `montant` sous de cuivre, `reste` dû. ADE3 09 l.79, l.95 */
+  | { nature: 'detteReduite'; montant: number; reste: number }
+  /** Une Entreprise rachetée, `montant` sous de cuivre partagés entre ses investisseurs. ADE3 09 l.139 */
+  | { nature: 'entrepriseRachetee'; montant: number }
+  /** La dette d'une Entreprise vendue par `ancien` à `creancier`. ADE3 09 l.63 */
+  | { nature: 'creancierChange'; ancien: string; creancier: string }
+  /** Le Standing d'une Source de l'Entreprise (`source`), ou de toutes, changé de `standing`. ADE3 09 l.43, l.107, l.127 */
+  | { nature: 'statutDeSource'; source?: PlayerText; standing: number }
+  /** Une Source de revenu inventée par l'Entreprise. ADE3 09 l.123 */
+  | { nature: 'sourceInventee'; source: PlayerText }
+  /** Le modificateur `mod` posé aux Tests de gain par les Sources d'une Entreprise. ADE3 09 l.67 */
+  | { nature: 'modDeGain'; mod: number };
+
+/** Les changements d'un état tenu par un lieu que dit le journal (`sorte: 'etatDuLieu'`). Lustria 87 l.15, l.75, l.91 */
+export type EtatDuLieuJournalise = 'ruineAnnoncee' | 'ruineTombee' | 'ruineLevee' | 'blocus' | 'blocusLeve' | 'jungle' | 'defriche';
 
 /** Ce qui fait une entrée : l'entité qui la cause (`EffectSource`), dont l'hôte compose le nom depuis la donnée sauf
  *  quand la donnée nomme la situation (`libelle`, le `label` d'un Test de donnée) ; ou le seul libellé d'une source qui
@@ -116,7 +154,8 @@ type Coup =
   | ({ sorte: 'coup'; issue: Exclude<IssueDuCoup, ToucheDuCoup> } & Incidents)
   | ({ sorte: 'coup'; issue: ToucheDuCoup; chiffres: ChiffresDuCoup; sansPrise?: SansPrise } & Incidents);
 
-/** Une compagnie ou un lieu d'un fait du tour : son id, et son nom tel que le groupe le connaît à la naissance de l'entrée. */
+/** Une compagnie, un lieu d'un fait du tour ou un combattant : son id, et son nom tel que le groupe le connaît à la naissance
+ *  de l'entrée. */
 export interface Designe { id: string; nom: string }
 
 /** Où se tient une rencontre du tour au journal : son lieu, ou les deux lieux de sa route (MyEdO/game#5585). */
@@ -147,6 +186,19 @@ export type FaitDuTour = { numero: number } & (
   | { genre: 'cloture' }
 );
 
+/** La raison nommée d'un refus de pose d'un navire (`RefusDePose`, `noyau/planDeNavire.ts`). */
+export type RaisonDuRefusDePose = 'horsDeLaZone' | 'echouage' | 'occupee' | 'collision';
+
+/** Un fait des lignes de grappin d'un abordage (`noyau/grappins.ts`), noms tels que le groupe les connaît à sa naissance
+ *  (`nomDe`) : l'ennemi qui `tient` sa ligne, la `coque` halée de `rangees` ou `retenue` par `refus`, les coques `reunies`,
+ *  la corde `rompue`, l'`echappee` du groupe. MSRC 14 l.159-161 ; EDO 11 l.95 */
+export type FaitDuGrappin =
+  | { genre: 'tient' | 'rompue'; nom: PlayerText }
+  | { genre: 'halage'; coque: PlayerText; rangees: number }
+  | { genre: 'retenue'; coque: PlayerText; refus: RaisonDuRefusDePose }
+  | { genre: 'reunies'; coque: PlayerText }
+  | { genre: 'echappee' };
+
 /** Une entrée du journal du noyau : une donnée que chaque hôte rédige (#4574). `ligne` : texte déjà rédigé par le
  *  noyau, stock à résorber (#4574), avec le ton et l'icône AUTHORÉS de sa ligne. `fait` : ce qu'une op a fait, sans
  *  phrase ; `nom`, le nom de sa cible tel que le groupe le connaît à sa naissance (`nomDe`) ; `source`, ce qui applique son
@@ -161,7 +213,12 @@ export type FaitDuTour = { numero: number } & (
  *  à sa naissance. LDB 62 l.335 `mefiance` : le marchand qui se méfie de la monnaie du groupe, `marchand` son nom tel que
  *  le groupe le connaît. LDB 59 l.43 `peur` : le cumul de DR du Test étendu d'une Peur qui tient vers son Indice, `porteur`
  *  et `source` tels que le groupe les connaît à sa naissance. LDB 21 l.25 ; `qualiteJugee` : la qualité qu'un évaluateur
- *  juge à un lot, `evaluateur`, `lot` et `qualite` tels que le groupe les connaît à sa naissance. MSRC 13 l.95 */
+ *  juge à un lot, `evaluateur`, `lot` et `qualite` tels que le groupe les connaît à sa naissance. MSRC 13 l.95 ;
+ *  `etenduEchoue` : le Test étendu dont l'échec ramène le cumul à zéro, `objet` ce qu'il vise et `porteur` qui le mène, tels
+ *  que le groupe les connaît. CRB 076 l.113 ; `sansObjet` : une op restée sans objet sur le porteur `nom`, et sa `raison`.
+ *  `consequencePerdue` : la conséquence de `source` non appliquée parce que ce qu'elle visait, la cible ou le navire
+ *  (`absent`), n'est plus en jeu. `narration` : une prose d'auteur de la donnée, dite telle quelle, `nombre` le nombre
+ *  tiré qu'elle annonce. */
 export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'ligne'; texte: string; ton?: RecapTone; icone?: IconId }
   | { sorte: 'fait'; fait: FaitApplique; nom: PlayerText; source?: SourceDuFait }
@@ -177,12 +234,26 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'critiqueDeNavire'; critique: CritiqueDuNavire }
   | { sorte: 'critiqueDeStructure'; critique: CritiqueDeStructure }
   | { sorte: 'tour'; fait: FaitDuTour }
+  | { sorte: 'grappin'; fait: FaitDuGrappin }
   | { sorte: 'effondrementDeStructure'; structure: PlayerText }
   | { sorte: 'chuteDeLaPasserelle'; nom: PlayerText; sansSurface: boolean }
   | { sorte: 'recharge'; porteur: PlayerText; arme: PlayerText; cumul: number; indice: number }
   | { sorte: 'mefiance'; marchand: PlayerText }
+  | { sorte: 'recolteVide'; preneur: PlayerText }
+  | { sorte: 'ravitaillementEchange'; lieu: PlayerText; n: number }
+  /** Un état tenu par un lieu qui change (`EtatDeJeu.ruinesAnnoncees`, `blocus`, `jungle`) ; `n`, les Déforestations encore
+   *  dues. Lustria 87 l.15, l.75, l.91 */
+  | { sorte: 'etatDuLieu'; etat: EtatDuLieuJournalise; lieu: PlayerText; n?: number }
+  /** Une Faveur due par le héros `nom` envers `owedTo` acquittée (`acquitterLaFaveur`), ou rabaissée au niveau `level`
+   *  (`rabaisserLaFaveur`). LDB 23 l.147-149 ; Lustria 87 l.83 ; ADE3 16 l.31 */
+  | { sorte: 'faveurAcquittee' | 'faveurRabaissee'; nom: PlayerText; level: FavorLevel; owedTo: PlayerText }
   | { sorte: 'peur'; porteur: PlayerText; source: PlayerText; cumul: number; indice: number }
   | { sorte: 'qualiteJugee'; evaluateur: PlayerText; lot: PlayerText; qualite: PlayerText }
+  | { sorte: 'etenduEchoue'; etendu: 'dissipation' | 'degagement'; objet: PlayerText }
+  | { sorte: 'etenduEchoue'; etendu: 'ouvrage' | 'rituel'; porteur: PlayerText; objet: PlayerText }
+  | { sorte: 'sansObjet'; nom: PlayerText; raison: RaisonSansObjet }
+  | { sorte: 'consequencePerdue'; source: SourceDuFait; absent: 'cible' | 'navire' }
+  | { sorte: 'narration'; texte: PlayerText; nombre?: number }
 );
 
 /** Une entrée `coup` : un coup d'arme ou de Projectile que l'hôte rédige. */
@@ -202,6 +273,12 @@ export const ligneDeTexte = (texte: string, habit: HabitDeLEntree = {}): EntreeL
   ...(habit.icone ? { icone: habit.icone } : {}),
   ...(habit.rattache ? { rattache: true } : {}),
 });
+
+/** L'entrée `narration` de la prose d'auteur `texte`, dite telle quelle. */
+export const entreeDeNarration = (texte: PlayerText): EntreeDuJournal => ({ sorte: 'narration', texte });
+
+/** L'entrée de la conséquence de `source` non appliquée, ce qu'elle visait (`absent`) n'étant plus en jeu. */
+export const entreeDeConsequencePerdue = (source: SourceDuFait, absent: 'cible' | 'navire'): EntreeDuJournal => ({ sorte: 'consequencePerdue', source, absent });
 
 /** L'entrée qui désigne la donnée `cible`. */
 export const entreeDeDonnee = (cible: CodexTarget, detail?: DetailDeDonnee): EntreeDuJournal =>

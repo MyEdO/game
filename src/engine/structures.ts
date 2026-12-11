@@ -40,6 +40,11 @@ export function isEngin(c: Pick<Combatant, 'bodyShape'>): boolean {
   return c.bodyShape === 'engin';
 }
 
+/** Objet noté BE et B (`bodyShape:'objet'`), qui se brise : une ligne de grappin. EDO 11 l.91-95 ; MSRC 14 l.161 */
+export function isObjet(c: Pick<Combatant, 'bodyShape'>): boolean {
+  return c.bodyShape === 'objet';
+}
+
 /** Nature d'AUTHORING d'une structure (posable sur une arête, comme cloison ou fermeture) : `edgeKind`
  *  s'il diverge du `kind` mécanique (Herse — Bélier n'y applique pas, cf. `structures-aa.test.ts`, mais
  *  se pose comme une fermeture), sinon `kind` ; `undefined` si `vehicle` (jamais posable, #830). */
@@ -58,12 +63,13 @@ export function isDoorEdgeStructure(s: StructureData): boolean {
 }
 
 /** Cette cible est-elle un OBJET INANIMÉ (pas une créature) — STRUCTURE de siège (ADE II 8), VÉHICULE-coque
- *  (navire/chariot/barge, MDG) ou pièce SERVIE explicitement inerte (`inert`, ex. un affût d'artillerie) ? Source
+ *  (navire/chariot/barge, MDG), objet noté BE et B (`isObjet`, EDO 11 l.91) ou pièce SERVIE explicitement inerte
+ *  (`inert`, ex. un affût d'artillerie) ? Source
  *  UNIQUE et NOMMÉE du « c'est un objet » : aucune réaction de combat (ni Parade/Esquive, ni Localisation, ni
  *  Engagement). La DESTRUCTION reste, elle, par-type (Siège ×2 propre aux structures, Critiques navals propres
  *  aux véhicules) → garder `isStructure`/`isVehicle` à ces sites-là. */
 export function isInanimate(c: Pick<Combatant, 'bodyShape' | 'inert'>): boolean {
-  return isStructure(c) || isVehicle(c) || !!c.inert;
+  return isStructure(c) || isVehicle(c) || isObjet(c) || !!c.inert;
 }
 
 function weaponHasCap(weapon: QualityCarrier | undefined, cap: 'siege' | 'ram', cat: Catalogue): boolean {
@@ -96,8 +102,8 @@ export function ramVsNonDoor(weapon: Pick<Weapon, 'qualities'> | undefined, targ
 /** ADE II 08 l.296/300 */
 export function structureImmune(weapon: Weapon | undefined, target: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   const siege = weaponHasCap(weapon, 'siege', cat);
-  if (!siege && hasCapability(target, 'structImpenetrable')) return true;
-  if (!siege && weapon?.type === 'distance' && hasCapability(target, 'structResistant')) return true;
+  if (!siege && hasCapability(target, 'structImpenetrable', cat)) return true;
+  if (!siege && weapon?.type === 'distance' && hasCapability(target, 'structResistant', cat)) return true;
   return false;
 }
 
@@ -114,7 +120,7 @@ export function structureEnduranceMult(
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
   if (!isStructure(target) || weaponHasCap(weapon, 'siege', cat)) return 1;
-  return 1 + Math.max(0, sizeGap(structureTaille(target, cat), attackerSize));
+  return 1 + Math.max(0, sizeGap(structureTaille(target, cat), attackerSize, cat));
 }
 
 /** Les DEUX cases bordant l'arête d'une structure (ses deux FACES) — calque `parapetTilesAbove` au sol
@@ -138,6 +144,9 @@ export function structureAimCell(from: { x: number; y: number }, target: Pick<Co
   const cheb = (p: { x: number; y: number }) => chebyshev(p, from);
   return faces.reduce((best, f) => (cheb(f) < cheb(best) ? f : best));
 }
+
+/** L'id du combattant de la structure posée sur l'arête `w` d'une scène. */
+export const idDeLaStructure = (w: { x: number; y: number; side: string; z?: number }): string => `structure-${w.x}-${w.y}-${w.side}-${w.z ?? 0}`;
 
 /** Adaptateur de `inanimateCombatant` (builder UNIQUE des objets inanimés) pour une structure de siège
  *  (`structures.json`). `E = BE × 10` (la table ADE II donne le Bonus d'Endurance ⇒ `bonus(E)` retrouve

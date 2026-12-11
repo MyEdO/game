@@ -7,6 +7,7 @@ import { seedBattleRng } from './battleRng';
 import { testScene } from '../scenes/test-fixture';
 import { findSpellById } from '../data';
 import type { Combatant } from '../engine/types';
+import { drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -48,7 +49,7 @@ describe('Lot 4b — Sort à Test interne (Chute) cadence-aware en contexte d’
     banc.setState({
       pendingCast: {
         casterId: W.id, targetId: target.id, spellId: 'chute', missile: false,
-        result: { cast: true, roll: 22, target: 60, sl: 2, isCritical: false, isFumble: false },
+        result: { cast: true, roll: 22, target: 60, sl: drFixe(2), isCritical: false, isFumble: false },
       },
     });
     openCastCascade(banc.getState, banc.setState, W);

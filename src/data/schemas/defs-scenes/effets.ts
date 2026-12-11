@@ -1,4 +1,4 @@
-import { nommerChamps, nommerNoeud, nomDeNoeud } from '../grammaire/meta';
+import { libelleDeValeur, nommerChamps, nommerNoeud, nomDeNoeud } from '../grammaire/meta';
 /**
  * EFFETS DE SCÈNE — les variantes de l'union `Effect` en zod, plus le `Flow` de scène (`Flow<Effect>`).
  * Avec la feuille `ops` (`EffectOp`, possédée par le moteur), l'union porte le compte de membres
@@ -15,7 +15,9 @@ import { nommerChamps, nommerNoeud, nomDeNoeud } from '../grammaire/meta';
  * celle de la famille `REGIMES_DE_SCENE`, que le handler `ops` du noyau joue. #5650 #5663
  */
 import { z } from 'zod';
-import { avecApparenceDObjetDonne, favorLevelSchema, objetDonneSchema } from '../grammaire/valeurs';
+import { tableTotale } from '../../../lib/tableTotale';
+import { AVAILABILITIES } from '../../../engine/types';
+import { avecApparenceDObjetDonne, favorLevelSchema, jourDuCalendrierSchema, objetDonneSchema } from '../grammaire/valeurs';
 import { ouverts } from '../grammaire/descente';
 import { controlerSousPortee } from '../grammaire/collection-cle';
 import { estObjet } from '../../../lib/objet.mjs';
@@ -23,6 +25,7 @@ import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { conditionCondCtxSchema } from '../grammaire/campagne';
 import { proseNommee } from '../grammaire/prose';
 import {
+  availabilitySchema,
   cell2Schema,
   chaosAlignSchema,
   enumNomme,
@@ -44,7 +47,7 @@ import {
   porteeDeCotisationSchema,
   refuserLeVivreDuNavire,
   testDeSceneSchema,
-  TESTEUR_HORS_DU_TEST,
+  PARTICIPANTS_HORS_DU_TEST,
 } from '../grammaire/mecanique';
 import { designerHerosSchema, documentSchema, poserEtatSchema, revealClueSchema } from '../grammaire/campagne';
 import { idDActeur, idDe, recordDIds, ref, refs, refOuSpec, refTypee } from '../grammaire/ref';
@@ -59,11 +62,11 @@ import {
   ptSchema,
   RENCONTRES_DE_LA_SCENE,
   SCENES_DU_PROJET,
-  wallSideSchema,
 } from './communs';
+import { wallSideSchema } from '../grammaire/arete';
 import { idDEtablissementSchema, refDeLieuSchema } from '../grammaire/lieu';
 import { waterAppliesToSchema } from '../defs/water-exposure';
-import { testeursHorsDeLeurTest, type EffectOp, type Flow as CoreFlow } from '../../../engine/flowCore';
+import { participantsHorsDeLeurTest, type EffectOp, type Flow as CoreFlow } from '../../../engine/flowCore';
 import type { ScheduleSpec } from '../../../engine/clock';
 import type { HealMode } from '../../../engine/healing';
 import { dataLabel } from '../dataLabel';
@@ -129,11 +132,10 @@ export const scheduleShape = {
   atDate: nommerChamps(z
     .strictObject({
       year: z.number().optional(),
-      month: z.number(),
-      day: z.number(),
+      jour: jourDuCalendrierSchema,
       hour: z.number().optional(),
       minute: z.number().optional(),
-    }), { year: { label: "année" }, month: { label: "mois" }, day: { label: "jour" }, hour: { label: "heure" }, minute: { label: "minute" } })
+    }), { year: { label: "année" }, jour: { label: "jour" }, hour: { label: "heure" }, minute: { label: "minute" } })
     .optional(),
   atHour: z.number().optional(),
   atMinute: z.number().optional(),
@@ -181,16 +183,25 @@ export const giveTrappingSchema = nommerChamps(avecApparenceDObjetDonne(z.strict
   price: moneyPartialSchema.optional(),
 })), { type: { label: "type"  }, objet: { label: "objet" }, custom: { label: "profil personnalisé" , texte: { regime: "designation"} }, heroId: { label: "héros" , texte: { regime: "technique"} }, qualities: { label: "qualités" , texte: { regime: "technique"} }, identified: { label: "identifié" }, apparence: { label: "apparence" }, teinte: { label: "teinte", texte: { regime: 'technique', usage: 'couleurs de la palette de rendu' } }, magicKnown: { label: "magie connue" }, detectTriedBy: { label: "détection tentée par", texte: { regime: "technique"} }, appraiseTriedDay: { label: "jour de la dernière évaluation" }, price: { label: "prix" } });
 
-/** Donne une POSSESSION (bête/serviteur/véhicule — le SOCLE POSSESSIONS #615, registre
- *  `GameState.possessions`) à un héros propriétaire (défaut : le premier — même patron que
- *  `giveTrapping.heroId`, §4.3). `ref` : une référence typée du bestiaire ou du catalogue
- *  `vehicles.json`, OU le statbloc custom de `LivingRef`. */
+/** Donne une POSSESSION (bête/serviteur/véhicule/navire — le SOCLE POSSESSIONS #615, registre
+ *  `GameState.possessions`) à un héros propriétaire (défaut : le héros qui porte le Flow, sinon le premier — même patron
+ *  que `giveTrapping.heroId`, §4.3). `ref` : une référence typée du bestiaire ou du catalogue `vehicles.json`, OU le
+ *  statbloc custom de `LivingRef` ; `navires` : les navires parmi lesquels la composition de l'Activité choisit `ref`
+ *  (`flowDeLActivite`). `auLieu` : la possession reste au lieu du groupe. `fretEnRabais` : chaque Encombrement du fret
+ *  du lieu dépensé réduit le prix du navire choisi de `parUnite` (`prixDeLaComposition`). Lustria 88 l.33 */
 export const givePossessionSchema = nommerChamps(z.strictObject({
   type: z.literal('givePossession'),
-  nature: z.enum(['bete', 'serviteur', 'vehicule']),
-  ref: z.union([nommerNoeud(refTypee(typeDePossessionSchema), { label: 'Créature ou véhicule' }), statblocDeVivantSchema]),
+  nature: enumNomme({ bete: 'Bête', serviteur: 'Serviteur', vehicule: 'Véhicule', navire: 'Navire' }),
+  ref: z.union([nommerNoeud(refTypee(typeDePossessionSchema), { label: 'Créature ou véhicule' }), statblocDeVivantSchema]).optional(),
+  navires: refs('navire', { min: 1 }).optional(),
   heroId: z.string().optional(),
-}), { type: { label: "type"  }, nature: { label: "nature"  }, ref: { label: "référence" }, heroId: { label: "héros" , texte: { regime: "technique"} } });
+  auLieu: z.literal(true).optional(),
+  fretEnRabais: nommerChamps(z.strictObject({ fret: ref('cargo'), parUnite: moneyPartialSchema }), { fret: { label: "fret" }, parUnite: { label: "rabais par Encombrement" } }).optional(),
+}).superRefine((v, ctx) => {
+  if ((v.ref === undefined) === (v.navires === undefined)) ctx.addIssue({ code: 'custom', message: 'givePossession : exactement l’un de `ref` ou `navires`', path: v.ref ? ['navires'] : ['ref'] });
+  if (v.navires !== undefined && v.nature !== 'navire') ctx.addIssue({ code: 'custom', message: 'givePossession : `navires` ne se choisit que pour la nature `navire`', path: ['nature'] });
+  if (v.fretEnRabais !== undefined && v.navires === undefined) ctx.addIssue({ code: 'custom', message: 'givePossession : `fretEnRabais` réduit le prix du navire que choisit la composition (`navires`)', path: ['fretEnRabais'] });
+}), { type: { label: "type"  }, nature: { label: "nature"  }, ref: { label: "référence" }, navires: { label: "navires au choix", texte: { regime: "technique" } }, heroId: { label: "héros" , texte: { regime: "technique"} }, auLieu: { label: "au lieu du groupe" }, fretEnRabais: { label: "fret en rabais" } });
 
 /** La rencontre d'un `startCombat` : jamais une rencontre à `adversaire`, que seule l'entrée en scène lance, en nommant sa
  *  compagnie. #5252 */
@@ -279,9 +290,54 @@ export const ouvrirLEtablissementSchema = nommerChamps(z.strictObject({
   compagnie: compagnieDeLaPartieSchema.optional(),
 }), { type: { label: "type"  }, ecran: { label: "écran" }, etablissement: { label: "établissement" , texte: { regime: "technique"} }, compagnie: { label: "compagnie" } });
 
+/** Ce que des héros investissent dans l'Entreprise que bâtit ou développe un Effet : leurs apports, en sous de cuivre, par
+ *  héros, et le créancier qui prête le reste du coût du niveau (`entrepriseInvestie`, `noyau/entreprises.ts`). Seule la
+ *  composition de l'interlude le pose (`flowDeLActivite`), sur l'Effet qu'elle réécrit. ADE3 06 l.24 ; ADE3 08 l.7 */
+const entrepriseDeLEffetSchema = nommerChamps(z.strictObject({
+  apports: z.record(z.string().min(1), z.number().int().min(0)),
+  creancier: z.string().min(1).optional(),
+}), { apports: { label: "apports", texte: { regime: "technique" } }, creancier: { label: "créancier", texte: { regime: "designation" } } });
+
 /** Monte d'un niveau l'établissement `cible`, sur le prérequis du niveau suivant de sa sorte, sans rien payer : l'offre qui
- *  le développe en a payé le coût (`placeServices`). `docs/plans/2026-12-01-lieu-unique.md` § 3.3, § 3.6 */
-export const developperSchema = nommerChamps(z.strictObject({ type: z.literal('developper'), cible: refDeLieuSchema }), { type: { label: "type"  }, cible: { label: "établissement" } });
+ *  le développe en a payé le coût (`placeServices`). L'Activité qui développe une Entreprise l'écrit sans `cible`, que sa
+ *  prise remplit avec les apports de sa composition (`entreprise`, `flowDeLActivite`) et la Source que relève au choix le
+ *  niveau atteint (`releve`) ; ailleurs, `cible` est exigée (`EFFECT_HANDLERS.developper.refs`).
+ *  `docs/plans/2026-12-01-lieu-unique.md` § 3.3, § 3.6 ; ADE3 06 l.46 ; ADE3 08 l.5 */
+export const developperSchema = nommerChamps(z.strictObject({
+  type: z.literal('developper'),
+  cible: refDeLieuSchema.optional(),
+  entreprise: entrepriseDeLEffetSchema.optional(),
+  releve: nommerChamps(z.strictObject({ source: z.string().min(1) }), { source: { label: "Source de revenu", texte: { regime: "technique" } } }).optional(),
+}).superRefine((v, ctx) => {
+  if (v.entreprise && !v.cible) ctx.addIssue({ code: 'custom', message: 'developper : `entreprise` ne se pose qu’avec la `cible` que la prise remplit', path: ['entreprise'] });
+  if (v.releve && !v.cible) ctx.addIssue({ code: 'custom', message: 'developper : `releve` ne se pose qu’avec la `cible` que la prise remplit', path: ['releve'] });
+}), { type: { label: "type"  }, cible: { label: "établissement" }, entreprise: { label: "Entreprise" }, releve: { label: "Source relevée" } });
+
+/** Bâtit au lieu où se tient le groupe un établissement neuf de la sorte `sorte`, au niveau 1, avec sa Bénédiction
+ *  `benediction`, sur le prérequis de ce niveau, sans rien payer : la composition de l'interlude en a payé le coût
+ *  (`prixDeLaComposition`). Une Activité l'écrit sur les `sortes` que sa composition offre (`sortesABatir`), qui le réécrit
+ *  sur la sorte et la Bénédiction choisies, et les apports de l'Entreprise qu'il fonde (`entreprise`, `flowDeLActivite`) :
+ *  exactement l'un des deux. Lustria 86 l.82 ; Lustria 88 l.39-41 ; ADE3 06 l.20, l.24 */
+export const batirSchema = nommerChamps(z.strictObject({
+  type: z.literal('batir'),
+  sortes: refs('serviceDeLieu', { min: 1 }).optional(),
+  sorte: ref('serviceDeLieu').optional(),
+  benediction: ref('spell').optional(),
+  entreprise: entrepriseDeLEffetSchema.optional(),
+}).superRefine((v, ctx) => {
+  if ((v.sortes === undefined) === (v.sorte === undefined)) ctx.addIssue({ code: 'custom', message: 'batir : exactement l’un de `sortes` ou `sorte`', path: v.sorte ? ['sortes'] : ['sorte'] });
+  if (v.entreprise && !v.sorte) ctx.addIssue({ code: 'custom', message: 'batir : `entreprise` ne se pose qu’avec la `sorte` que la composition choisit', path: ['entreprise'] });
+}), { type: { label: "type"  }, sortes: { label: "sortes", texte: { regime: "technique" } }, sorte: { label: "sorte" }, benediction: { label: "Bénédiction" }, entreprise: { label: "Entreprise" } });
+
+/** MSRC 04 l.57-70 */
+export const recolterSchema = nommerChamps(z.strictObject({
+  type: z.literal('recolter'),
+  /** MSRC 04 l.65-70 */
+  coutEnDR: nommerChamps(
+    z.strictObject(tableTotale(AVAILABILITIES, () => z.int().min(1))),
+    tableTotale(AVAILABILITIES, (d) => ({ label: libelleDeValeur(availabilitySchema, d) })),
+  ),
+}), { type: { label: "type"  }, coutEnDR: { label: "coût en DR par Disponibilité" } });
 
 /** Ouvre le PORT d'un lieu de la carte du monde — SCRIPTÉ (arrivée mise en scène, cinématique
  *  de quête) sur le MÊME chemin que l'accostage en mer (`openPortAt`, noyau/seaVoyageFlow) : avec profil
@@ -503,6 +559,12 @@ export const openCharacterCreatorSchema = nommerChamps(z.strictObject({ type: z.
 /** LDB 22 l.5 ; LDB 23 l.5-19 */
 export const interludeSchema = nommerChamps(z.strictObject({ type: z.literal('interlude'), weeks: z.number().optional() }), { type: { label: "type"  }, weeks: { label: "semaines" } });
 
+/** Lève la ruine annoncée du lieu `lieu` (`EtatDeJeu.ruinesAnnoncees`) : l'aventure qui l'a conjurée. Lustria 87 l.15 */
+export const leverLaRuineSchema = nommerChamps(z.strictObject({ type: z.literal('leverLaRuine'), lieu: ref(LIEUX_DU_PROJET) }), { type: { label: "type" }, lieu: { label: "lieu", texte: { regime: "technique" } } });
+
+/** Lève le blocus du lieu `lieu` (`EtatDeJeu.blocus`) : l'aventure qui l'a repoussé. Lustria 87 l.75 */
+export const leverLeBlocusSchema = nommerChamps(z.strictObject({ type: z.literal('leverLeBlocus'), lieu: ref(LIEUX_DU_PROJET) }), { type: { label: "type" }, lieu: { label: "lieu", texte: { regime: "technique" } } });
+
 /** LDB 23 l.139-153 */
 export const grantFavorSchema = proseNommee(nommerChamps(z.strictObject({
   type: z.literal('grantFavor'),
@@ -646,6 +708,8 @@ export type Effect =
   | z.infer<typeof openMerchantSchema>
   | z.infer<typeof ouvrirLEtablissementSchema>
   | z.infer<typeof developperSchema>
+  | z.infer<typeof batirSchema>
+  | z.infer<typeof recolterSchema>
   | z.infer<typeof openPortSchema>
   | z.infer<typeof medicalAidSchema>
   | z.infer<typeof restoreFortuneSchema>
@@ -676,6 +740,8 @@ export type Effect =
   | z.infer<typeof openCharacterCreatorSchema>
   | z.infer<typeof interludeSchema>
   | z.infer<typeof grantFavorSchema>
+  | z.infer<typeof leverLaRuineSchema>
+  | z.infer<typeof leverLeBlocusSchema>
   | z.infer<typeof startPursuitSchema>
   | z.infer<typeof openTavernGamesSchema>
   | z.infer<typeof openWorldMapSchema>
@@ -715,6 +781,8 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
     openMerchantSchema,
     ouvrirLEtablissementSchema,
     developperSchema,
+    batirSchema,
+    recolterSchema,
     openPortSchema,
     medicalAidSchema,
     restoreFortuneSchema,
@@ -747,6 +815,8 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
     openCharacterCreatorSchema,
     interludeSchema,
     grantFavorSchema,
+    leverLaRuineSchema,
+    leverLeBlocusSchema,
     startPursuitSchema,
     openTavernGamesSchema,
     openWorldMapSchema,
@@ -760,13 +830,13 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
  *  et de coût de `choix` littéral (le template `$indice` n'a pas de porteur en scène) : sa sortie est
  *  `FlowDeScene`. */
 export const sceneFlowSchema = arbreDeFlow(effectSchema, conditionSchema, z.number(), testDeSceneSchema).superRefine((flow, ctx) => {
-  for (const chemin of testeursHorsDeLeurTest(flow)) ctx.addIssue({ code: 'custom', path: [...chemin, 'effet', 'on'], message: TESTEUR_HORS_DU_TEST });
+  for (const chemin of participantsHorsDeLeurTest(flow)) ctx.addIssue({ code: 'custom', path: [...chemin, 'effet', 'on'], message: PARTICIPANTS_HORS_DU_TEST });
 });
 
-/** Refuse, au champ `champ`, toute feuille d'une liste d'effets jouée hors de tout Test qui vise le testeur. */
-export function refuserLeTesteurHorsDuTest(effets: readonly Effect[], ctx: z.RefinementCtx, champ: string): void {
+/** Refuse, au champ `champ`, toute feuille d'une liste d'effets jouée hors de tout Test qui vise ses participants. */
+export function refuserLesParticipantsHorsDuTest(effets: readonly Effect[], ctx: z.RefinementCtx, champ: string): void {
   effets.forEach((e, i) => {
-    if (e.type === 'ops' && e.on === 'testeur') ctx.addIssue({ code: 'custom', path: [champ, i, 'on'], message: TESTEUR_HORS_DU_TEST });
+    if (e.type === 'ops' && e.on === 'participants') ctx.addIssue({ code: 'custom', path: [champ, i, 'on'], message: PARTICIPANTS_HORS_DU_TEST });
   });
 }
 
@@ -797,6 +867,8 @@ nommerEffet(sessionEndSchema, "Fin de séance");
 nommerEffet(openCharacterCreatorSchema, "Créer un personnage");
 nommerEffet(restoreFortuneSchema, "Regagner la Chance");
 nommerEffet(grantFavorSchema, "Accorder une Faveur");
+nommerEffet(leverLaRuineSchema, "Lever la ruine d’une colonie");
+nommerEffet(leverLeBlocusSchema, "Lever le blocus d’un port");
 nommerEffet(effectOpDeSceneSchema, "Effets mécaniques");
 nommerEffet(zoneBlastSchema, "Souffle de zone");
 nommerEffet(fallSchema, "Chute");
@@ -827,6 +899,8 @@ nommerEffet(startMassBattleSchema, "Combat de masse");
 nommerEffet(openMerchantSchema, "Ouvrir une boutique");
 nommerEffet(ouvrirLEtablissementSchema, "Ouvrir un établissement du lieu");
 nommerEffet(developperSchema, "Développer un établissement");
+nommerEffet(batirSchema, "Bâtir un établissement au lieu du groupe");
+nommerEffet(recolterSchema, "Récolter des herbes");
 nommerEffet(openPortSchema, "Ouvrir un port");
 nommerEffet(openTavernGamesSchema, "Jeux de taverne");
 nommerEffet(medicalAidSchema, "Acte de soin payant");

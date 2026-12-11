@@ -1,3 +1,4 @@
+import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -333,7 +334,7 @@ describe('#1262 lot 5b — HÔTES du store : le pending d’abord, le mint ensui
     hero.pos = { x: 10, y: 10 };
     cible.pos = { x: 11, y: 10 };
     hero.size = 'grande';
-    hero.advantage = 2;
+    poserLElan(hero, 2);
     const b = banc.getState().battle!;
     banc.setState({ battle: { ...b, turn: b.order.indexOf(hero.id), action: null, movementUsed: 0, acted: false } } as never);
 
@@ -357,8 +358,8 @@ describe('#1262 lot 5b — HÔTES du store : le pending d’abord, le mint ensui
     frappeur.pos = { x: 6, y: 10 };
     fuyard.engagedWith = [frappeur.id];
     frappeur.engagedWith = [fuyard.id];
-    fuyard.advantage = 2;
-    frappeur.advantage = 0;
+    poserLElan(fuyard, 2);
+    poserLElan(frappeur, 0);
     const b = banc.getState().battle!;
     banc.setState({ battle: { ...b, turn: b.order.indexOf(fuyard.id), acted: false, action: null } } as never);
 

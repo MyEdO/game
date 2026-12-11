@@ -163,8 +163,8 @@ describe('Parade sous le catalogue de sa partie', () => {
     const porteur = combattantDeTest({ skills: competences });
     avecLeRepli(cat, () => {
       expect(entreeDe('regles', 'main-secondaire', cat)).toBeUndefined();
-      expect(ligneDeMainSecondaire(defenseModifiers(porteur, 'parade', [], { ...arme, hand: 'main' }, cat))).toBeUndefined();
-      expect(ligneDeMainSecondaire(defenseModifiers(porteur, 'parade', [], undefined, cat))).toBeUndefined();
+      expect(ligneDeMainSecondaire(defenseModifiers(porteur, 'parade', undefined, { ...arme, hand: 'main' }, cat).mods)).toBeUndefined();
+      expect(ligneDeMainSecondaire(defenseModifiers(porteur, 'parade', undefined, undefined, cat).mods)).toBeUndefined();
     });
   });
 
@@ -175,8 +175,8 @@ describe('Parade sous le catalogue de sa partie', () => {
     const sansParade = combattantDeTest({ skills: competences.filter((skill) => skill.spec !== 'parade') });
     const avecParade = combattantDeTest({ skills: competences });
     avecLeRepli(B, () => {
-      expect(ligneDeMainSecondaire(defenseModifiers(sansParade, 'parade', [], secondaire, A))).toBe(-20);
-      expect(ligneDeMainSecondaire(defenseModifiers(avecParade, 'parade', [], hallebarde, A))).toBe(-20);
+      expect(ligneDeMainSecondaire(defenseModifiers(sansParade, 'parade', undefined, secondaire, A).mods)).toBe(-20);
+      expect(ligneDeMainSecondaire(defenseModifiers(avecParade, 'parade', undefined, hallebarde, A).mods)).toBe(-20);
     });
   });
 
@@ -190,20 +190,19 @@ describe('Parade sous le catalogue de sa partie', () => {
     const porteur = combattantDeTest({ skills: competences });
     const secondaire = { ...arme, hand: 'secondaire' } as const;
     avecLeRepli(A, () => {
-      expect(ligneDeMainSecondaire(defenseModifiers(porteur, 'parade', [], secondaire, A))).toBeUndefined();
-      expect(ligneDeMainSecondaire(defenseModifiers(porteur, 'parade', [], secondaire, cat))).toBe(-20);
+      expect(ligneDeMainSecondaire(defenseModifiers(porteur, 'parade', undefined, secondaire, A).mods)).toBeUndefined();
+      expect(ligneDeMainSecondaire(defenseModifiers(porteur, 'parade', undefined, secondaire, cat).mods)).toBe(-20);
     });
   });
 
   it('lit la rangée chiffrée et la capacité du talent Ambidextre dans le catalogue passé', () => {
     const { B, documents, arme } = cataloguesDeParade();
     const fiche = entreeDe('regles', 'main-secondaire', B)!;
-    const rangee = fiche.rangees!.find((r) => r.id === 'main-secondaire')!;
     const catChiffre = catalogueDeTest({
       ...documents,
       'regles.json': collectionDuCatalogue('regles', B).map((def) =>
         def.id === fiche.id
-          ? { ...fiche, rangees: [{ id: rangee.id, label: rangee.label, famille: rangee.famille, valeur: -15 }] }
+          ? { ...fiche, rangees: fiche.rangees!.map((r) => r.id === 'parade-main-secondaire' ? { id: r.id, label: r.label, famille: r.famille, valeur: -15 } : r) }
           : def),
     });
     const repli = catalogueDeTest({
@@ -215,11 +214,11 @@ describe('Parade sous le catalogue de sa partie', () => {
     const porteur = combattantDeTest();
     const ambidextre = (times: number) => combattantDeTest({ talents: [{ talentId: 'ambidextre', times }] });
     avecLeRepli(repli, () => {
-      expect(ligneDeMainSecondaire(defenseModifiers(porteur, 'parade', [], secondaire, B))).toBe(-20);
-      expect(ligneDeMainSecondaire(defenseModifiers(porteur, 'parade', [], secondaire, catChiffre))).toBe(-15);
-      expect(ligneDeMainSecondaire(defenseModifiers(ambidextre(1), 'parade', [], secondaire, B))).toBe(-10);
-      expect(ligneDeMainSecondaire(defenseModifiers(ambidextre(2), 'parade', [], secondaire, B))).toBeUndefined();
-      expect(ligneDeMainSecondaire(defenseModifiers(ambidextre(1), 'parade', [], secondaire, repli))).toBe(-20);
+      expect(ligneDeMainSecondaire(defenseModifiers(porteur, 'parade', undefined, secondaire, B).mods)).toBe(-20);
+      expect(ligneDeMainSecondaire(defenseModifiers(porteur, 'parade', undefined, secondaire, catChiffre).mods)).toBe(-15);
+      expect(ligneDeMainSecondaire(defenseModifiers(ambidextre(1), 'parade', undefined, secondaire, B).mods)).toBe(-10);
+      expect(ligneDeMainSecondaire(defenseModifiers(ambidextre(2), 'parade', undefined, secondaire, B).mods)).toBeUndefined();
+      expect(ligneDeMainSecondaire(defenseModifiers(ambidextre(1), 'parade', undefined, secondaire, repli).mods)).toBe(-20);
     });
   });
 

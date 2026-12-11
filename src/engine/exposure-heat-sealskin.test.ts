@@ -1,10 +1,10 @@
+import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { applyExposureFailure, exposureCoatMods, exposureNight, exposureTarget, exposureTestCount, sealskinDR } from './exposure';
+import { applyExposureFailure, exposureCoatMods, exposureTestCount, sealskinDR } from './exposure';
 import { catalogueDExposition, LIVRE_D_EXPOSITION } from './expositionDeTest.testkit';
 import { makeRNG } from './dice';
 import type { Combatant } from './types';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
-import { texteDe } from './journal.testkit';
 import { faitsDe } from './faits';
 
 const cat = catalogueDExposition();
@@ -17,7 +17,7 @@ const dummy = (p: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
     id: 'x', label: 'Cobaye', kind: 'heros',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 25, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 45 },
-    wounds: blessuresDeBase(12), advantage: 0, conditions: [], skills: [], talents: [],
+    wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     ...p,
   }) as Combatant);
@@ -25,7 +25,7 @@ const dummy = (p: Partial<Combatant> = {}): Combatant =>
 describe('applyExposureFailure — volet CHALEUR (LDB 18 l.330)', () => {
   it('1er échec : −10 Int/FM + 1 Exténué', () => {
     const c = dummy({});
-    applyExposureFailure(c, 1, makeRNG(1), 'chaleur', cat);
+    applyExposureFailure(c, 1, makeRNG(1), 'chaleur', 0, cat);
     const chars = (c.activeEffects ?? []).map((e) => e.characteristic).sort();
     expect(chars).toEqual(['force-mentale', 'intelligence']);
     expect((c.conditions ?? []).some((x) => x.id === 'extenue')).toBe(true);
@@ -33,7 +33,7 @@ describe('applyExposureFailure — volet CHALEUR (LDB 18 l.330)', () => {
 
   it('3e échec : 1d10 Blessures (ignore PA), pas d’Inconscient (spécifique au froid)', () => {
     const c = dummy({ wounds: blessuresDeBase(12, 3) });
-    const r = applyExposureFailure(c, 3, makeRNG(1), 'chaleur', cat);
+    const r = applyExposureFailure(c, 3, makeRNG(1), 'chaleur', 0, cat);
     expect(r.wounds).toBeGreaterThanOrEqual(1);
     expect((c.conditions ?? []).some((x) => x.id === 'inconscient')).toBe(false);
   });
@@ -41,7 +41,7 @@ describe('applyExposureFailure — volet CHALEUR (LDB 18 l.330)', () => {
   it.each(['chaleur', 'froid'] as const)('%s, 3e échec : le BE se déduit du 1d10, au moins 1 Blessure (LDB 18 l.330, l.334)', (kind) => {
     for (let graine = 1; graine <= 20; graine++) {
       const coriace = dummy({ characteristics: { ...dummy().characteristics, endurance: 100 }, wounds: blessuresDeBase(12, 12) });
-      const r = applyExposureFailure(coriace, 3, makeRNG(graine), kind);
+      const r = applyExposureFailure(coriace, 3, makeRNG(graine), kind, 0, cat);
       expect(r.wounds, `graine ${graine}`).toBe(1);
       expect(coriace.wounds.current).toBe(11);
       expect(faitsDe(r.log)).toContainEqual(expect.objectContaining({ genre: 'blessures', valeur: -1, mitigation: { pa: 'ignores', be: 'deduit' } }));
@@ -50,7 +50,7 @@ describe('applyExposureFailure — volet CHALEUR (LDB 18 l.330)', () => {
 
   it('froid, 2e échec : le maximum baissé emporte les derniers PB, et 0 PB rend Inconscient (LDB 18 l.334)', () => {
     const c = dummy({ wounds: blessuresDeBase(12, 1) });
-    const r = applyExposureFailure(c, 2, makeRNG(1), 'froid');
+    const r = applyExposureFailure(c, 2, makeRNG(1), 'froid', 0, cat);
     expect(c.wounds.current).toBe(0);
     expect(faitsDe(r.log)).toContainEqual(expect.objectContaining({ genre: 'blessures', valeur: -1 }));
     expect((c.conditions ?? []).some((x) => x.id === 'inconscient')).toBe(true);
@@ -60,19 +60,6 @@ describe('applyExposureFailure — volet CHALEUR (LDB 18 l.330)', () => {
 describe('sealskin — +1 DR aux Tests de Résistance contre le froid (MDG 14 l.277-279)', () => {
   it('sealskinDR = 0 sans capacité, la peau de phoque n’intervient qu’au froid', () => {
     expect(sealskinDR(dummy({}))).toBe(0);
-  });
-
-  it('un échec de froid DE JUSTESSE (DR remonté à ≥ +1) est TENU par la peau de phoque', () => {
-    // Item peau de phoque PORTÉE (capacité `sealskin` gatée sur le port) — un héros à E très basse
-    // rate, mais le +1 DR sauve l'échec limite : moins d'échecs qu'à mains nues.
-    const skin: Combatant = dummy({
-      items: [{ uid: 'p1', trappingId: 'peau-de-phoque', name: 'Peau de phoque', kind: 'misc', qualities: [], equipped: true } as never],
-    });
-    const r = exposureNight(skin, 4, 20, makeRNG(7), { kind: 'froid' }, cat);
-    // Au moins un « échec de justesse tenu » OU strictement moins d'échecs — le +1 DR agit.
-    const held = r.log.some((l) => /peau de phoque retient/.test(texteDe(l)));
-    const bare = exposureNight(dummy({}), 4, 20, makeRNG(7), { kind: 'froid' }, cat);
-    expect(held || r.failures <= bare.failures).toBe(true);
   });
 });
 
@@ -84,9 +71,9 @@ describe('valeurs maison de l’Exposition, lues au catalogue reçu (LDB 18 l.32
     parametre('exposition-sans-manteau', 25), parametre('exposition-tests-nuit-difficile', 3), parametre('exposition-tests-nuit-extreme', 7),
   ] });
 
-  it('sans Manteau, la pénalité du catalogue abaisse la cible et se lit sur la ligne de jet', () => {
-    expect(exposureTarget(dummy({}), 40, sous)).toBe(15);
-    expect(exposureCoatMods(dummy({}), sous).mods?.map((m) => m.value)).toEqual([-25]);
+  it('sans Manteau, la pénalité du catalogue est la ligne du Test de froid, aucune au Test de chaleur', () => {
+    expect(exposureCoatMods(dummy({}), 'froid', sous).map((m) => m.value)).toEqual([-25]);
+    expect(exposureCoatMods(dummy({}), 'chaleur', sous)).toEqual([]);
   });
 
   it('le nombre de Tests d’une nuit suit les paramètres du catalogue ; un abri ramène l’extrême au difficile', () => {

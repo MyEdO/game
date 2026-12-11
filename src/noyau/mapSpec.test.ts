@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { buildScene, type MapSpec } from './mapSpec';
@@ -8,6 +9,7 @@ import { sceneZoneTiles } from './monde/zones';
 import { scenario as zonesPieces } from '../scenes/test-scenarios/zones-pieces';
 import { buildVitrineScene, vitrineSpec } from '../scenes/vitrine-batiments';
 import { perimeterEdges } from './sceneEdit.testkit';
+import { cretesDesFacades } from './monde/volume/creneaux';
 import { PENTE_TOIT_DEG, type Terrain } from '../data/schemas/defs-scenes/scene';
 import { builtTerrains, groundTerrains } from './planDefects';
 import { tousLesTerrains } from './monde/terrain';
@@ -52,7 +54,7 @@ const CAT = catalogueDeTest({
     {
       id: 'mur-en-pierre', type: 'structureAppearance', label: 'Mur crénelé du plan de test', kit: 'moellons',
       face: '#665544', post: '#554433',
-      parapet: { heightLevelFrac: 0.32, merlonCount: 5, merlonStep: 2, merlonHeightPx: 6, bandThickPx: 2.4, parapetBandFrac: 0.72, arasePx: 3 },
+      parapet: { heightLevelFrac: 0.32, epaisseurM: 0.4, merlonM: 1.2, creneauM: 0.8, merlonHeightPx: 6, cordonM: 0.1, cordonSaillieM: 0.06, arasePx: 3 },
     },
   ],
   'structures.json': [
@@ -98,6 +100,7 @@ describe('buildScene — multi-niveaux + relief métrique', () => {
     levels: { z0: '...\n...\n...', z1: 'WWW\nWWW\nWWW' },
     legend: { W: 'pierre' },
     relief: [
+      { rect: [0, 0, 2, 1], height: 3, z: 1 }, // plancher de z1 à 3 m
       { rect: [0, 2, 2, 2], height: 4, z: 1 }, // rangée du bas de z1 à 4 m
       { ramp: [0, 0, 0, 2], from: 0, to: 2, z: 0 }, // colonne x=0 de z0 : 0→1→2 m
     ],
@@ -125,6 +128,7 @@ describe('buildScene — peintures rectangulaires de terrain', () => {
         { rect: [1, 0, 2, 2], terrain: 'plancher' },
         { rect: [0, 1, 1, 1], terrain: 'dalle', z: 1 },
       ],
+      relief: [{ cell: [0, 1], height: 3, z: 1 }],
     }, CAT);
     expect(layerTiles(s, 0)).toEqual([
       'herbe', 'plancher', 'plancher', 'herbe',
@@ -232,17 +236,6 @@ describe('buildScene — `walled` : `wallLegend`, ce qu’un char d’arête ÉC
     expect(() =>
       buildScene({ ...spec(LEGENDE), walls: [{ x: 3, y: 0, side: 'N', appearance: 'mur-en-chocolat' }] }, CAT),
     ).toThrow(/arête \(3,0,N\) z0.*mur-en-chocolat/s);
-  });
-
-  it('`elevate[].parapet` à l’apparence INCONNUE → throw nommant le char', () => {
-    expect(() =>
-      buildScene({
-        id: 'par', label: 'Par', size: [2, 1], terrain: 'plancher',
-        levels: { z0: 'WW' },
-        legend: { W: 'pierre' },
-        elevate: { W: { height: 4, parapet: 'mur-en-chocolat' } },
-      }, CAT),
-    ).toThrow(/elevate\.W\.parapet.*mur-en-chocolat/s);
   });
 });
 
@@ -431,14 +424,27 @@ describe('buildScene — `cells` (recette par LETTRE de case : enceinte pleine +
       expect(z1.height![idx(x, y)]).toBe(4);
       expect(isWalkable(s, x, y, 1, undefined, CAT)).toBe(true);
     }
-    // Le SOLIDE vient du TERRAIN (bloc plein `mur`), comme un bâtiment ; la seule donnée z1 est la CRÉNELURE
-    // (décoration de rendu, n'affecte NI passabilité NI LdV).
-    expect(z1.crenellated).toBeDefined();
+    // Le SOLIDE vient du TERRAIN (bloc plein `mur`), comme un bâtiment.
     // Champ/cour restent au SOL : pas de bloc `mur`, pas de chemin de ronde (z1 vide).
     for (const y of [0, 1, 4, 5]) for (const x of [0, 2, 4]) {
       expect(z0.tiles[idx(x, y)]).not.toBe('mur');
       expect(z1.tiles[idx(x, y)]).toBe('vide');
     }
+  });
+
+  it('la bande est UN corps d’ouvrage à ciel ouvert : ses murs pleins à z0, toute la bande à z1, sa façade couronnée sur les seules arêtes du côté `facing` qui bordent le dehors (#6529)', () => {
+    const cles = (rects: readonly { x: number; y: number; w: number; h: number }[]) =>
+      rects.flatMap((r) => Array.from({ length: r.w * r.h }, (_, k) => `${r.x + (k % r.w)},${r.y + Math.floor(k / r.w)}`)).sort();
+    expect(s.architecture).toHaveLength(1);
+    const [corps] = s.architecture!;
+    expect(corps.style).toEqual({ id: 'ouvrage' });
+    expect(corps.masses).toEqual([]);
+    expect(corps.storeys.map((e) => [e.z, cles(e.parts.map((p) => p.foot))])).toEqual([
+      [0, ['0,2', '0,3', '1,2', '1,3', '3,2', '3,3', '4,2', '4,3']],
+      [1, ['0,2', '0,3', '1,2', '1,3', '2,2', '2,3', '3,2', '3,3', '4,2', '4,3']],
+    ]);
+    expect(corps.facades).toEqual([{ id: 'couronne-z1', z: 1, appearance: 'mur-en-pierre', edges: [0, 1, 2, 3, 4].map((x) => ({ x, y: 2, side: 'N', z: 1 })) }]);
+    expect(cretesDesFacades(s, CAT).map((c) => [c.case, c.arete])).toEqual([0, 1, 2, 3, 4].map((x) => [{ x, y: 2, z: 1 }, { x, y: 2, side: 'N', z: 1 }]));
   });
 
   it('MASSE DE MUR : une case de courtine (z0) est ENSEVELIE → IMPASSABLE ; le TUNNEL de porte reste PASSABLE', () => {
@@ -687,7 +693,7 @@ describe('buildScene — encounters : marqueurs d’Avantage initial (Manœuvrab
   it('startAdvantagePools dérive l’Avantage initial depuis la rencontre buildée (bout en bout authoring → moteur)', async () => {
     const { startAdvantagePools } = await import('./combat/advantagePool');
     const mk = (id: string, kind: 'heros' | 'ennemi') =>
-      ({ id, kind, advantage: 0, conditions: [], talents: [], activeEffects: [], wounds: { current: 10, max: 10 } }) as unknown as Parameters<typeof startAdvantagePools>[0][number];
+      ({ id, kind, advantage: elanFixe(0), conditions: [], talents: [], activeEffects: [], wounds: { current: 10, max: 10 } }) as unknown as Parameters<typeof startAdvantagePools>[0][number];
     const hero = mk('h1', 'heros');
     const foe = mk('e1', 'ennemi');
     // Manœuvrabilité 'groupe' (+2) + Terrain 'groupe' heavy (+2) côté alliés ; Menace 'ennemis' dangereuse (+1) côté adverses.
@@ -998,6 +1004,12 @@ describe('buildScene — validation FAIL-FAST des masses de bâtiment (#823)', (
   it('profil `shed` sans `eaveSide` déclaré → lève', () => {
     expect(() => buildScene(specWith([{ ...goodMass, profile: 'shed' as const, ridge: undefined }]), CAT))
       .toThrow(/sans .eaveSide. déclaré/);
+  });
+
+  it('égout `cour` sur une emprise qui n’enclôt aucun vide → lève (#6530)', () => {
+    expect(() => buildScene(specWith([{ ...goodMass, profile: 'shed' as const, ridge: undefined, eaveSide: 'cour' as const }]), CAT))
+      .toThrow(/égout .cour. sans cour/);
+    expect(() => buildScene(specWith([{ ...goodMass, profile: 'shed' as const, ridge: undefined, eaveSide: 'S' as const }]), CAT)).not.toThrow();
   });
 
   it('support de plancher — une case d’étage (z>0) posée sur du vide/de la terre nue → lève ; tolérée nommément = passe', () => {
@@ -1395,6 +1407,7 @@ describe('buildScene — couverture PAR ÉTAGE et COMPLÉTUDE de scène (#1158)'
       z1: grid((x, y) => (dedans(etage, x, y) ? 'P' : '.')), // base d'étage = 'vide' hors 'P'
     },
     legend: { P: 'plancher' as const },
+    elevate: { P: 3 },
     architecture: [
       {
         id: 'corps-rez', style: { id: 'maison' },

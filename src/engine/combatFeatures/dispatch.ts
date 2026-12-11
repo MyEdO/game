@@ -12,6 +12,7 @@ import { weaponLoaded } from '../weaponLoad';
 import { groupeAPoudre, weaponGroup } from '../weaponGroup';
 import type { CombatFeature, CombatFeatureCtx, CastingKind, GenreDeDeuxJets } from './types';
 import { refCouvre } from '../../data/schemas/grammaire/ref';
+import type { ModeDeTouche } from '../../data/schemas/grammaire/valeurs';
 import { effectiveTalents } from '../talentEffects';
 import { featuresOf, levelSum } from './talents';
 
@@ -117,9 +118,10 @@ export function ignoresCalledShotPenalty(
   return location === 'tete' && weaponHasAssommante && featuresOf(c, cat).some(({ def }) => def.ignoreCalledShotHead);
 }
 
-/** Tireur d'élite (LDB 10) : ignore les modificateurs de Taille de la cible au tir. */
-export function ignoresSizeRangedMods(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return featuresOf(c, cat).some(({ def }) => def.ignoreSizeRangedMods);
+/** Les règles chiffrées dont `c` ignore les lignes (`reglesIgnorees` de ses Talents et Traits). LDB 10 « Tireur d'élite »,
+ *  « Combattant en espace clos » */
+export function reglesIgnorees(c: Combatant, cat: Catalogue = catalogueDuProcessus()): ReadonlySet<NonNullable<CombatFeature['reglesIgnorees']>[number]> {
+  return new Set(featuresOf(c, cat).flatMap(({ def }) => def.reglesIgnorees ?? []));
 }
 
 /** Tireur embusqué (LDB 10) : ajuste le modificateur `mod` de la bande de portée `band`. */
@@ -164,9 +166,8 @@ export function fleeMovementBonus(c: Combatant, cat: Catalogue = catalogueDuProc
   return featuresOf(c, cat).some(({ def }) => def.fleeBonus) ? 1 : 0;
 }
 
-/** Fuite ! variante AA 13 l.68 : +1 Mouvement pour la Cible d'une Poursuite (0 sans la capacité).
- *  Présent uniquement en mode « Avantage de groupe » (porté par la variante réglée de `talents.json`,
- *  résolue par `effectiveEntry`) — GÉNÉRIQUE : tout talent déclarant `pursuitTargetBonus`. */
+/** Fuite ! variante AA 13 l.68 : +1 Mouvement pour la Cible d'une Poursuite (0 sans la capacité). GÉNÉRIQUE : tout
+ *  talent effectif déclarant `pursuitTargetBonus`. */
 export function pursuitTargetMovementBonus(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   return featuresOf(c, cat).some(({ def }) => def.pursuitTargetBonus) ? 1 : 0;
 }
@@ -179,9 +180,7 @@ export function shieldAdvantageLevel(c: Combatant, parryWeapon: Weapon | undefin
 
 /** Réaction défensive à coût d'Avantages de réserve (Porte-Bouclier variante AA 13 l.84) : coût en
  *  Avantages (0 = capacité absente) de la réaction offerte quand on se défend au Bouclier. Bouclier requis
- *  (`isShieldItem`). GÉNÉRIQUE — tout talent déclarant `advantageDefenseReaction`.
- *  Présent uniquement en mode « Avantage de groupe » (porté par la variante réglée, résolue par
- *  `effectiveEntry`, `src/engine/variants.ts`). */
+ *  (`isShieldItem`). GÉNÉRIQUE — tout talent effectif déclarant `advantageDefenseReaction`. */
 export function shieldReactionCost(c: Combatant, parryWeapon: Weapon | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   if (!parryWeapon || !isShieldItem(parryWeapon)) return 0;
   for (const { def } of featuresOf(c, cat)) if (def.advantageDefenseReaction) return def.advantageDefenseReaction.avantage;
@@ -239,9 +238,9 @@ export function lanceDeuxFois(c: Combatant, genre: GenreDeDeuxJets, cat: Catalog
   return featuresOf(c, cat).some(({ def }) => def.deuxJets?.includes(genre));
 }
 
-/** Maîtrise du combat (LDB 10) : compte pour 1+niveau personnes au calcul du surnombre. */
-export function outnumberCountBonus(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return levelSum(c, (d) => !!d.outnumberCount, cat);
+/** Les personnes que la Maîtrise du combat de `c` ajoute à son camp `camp` du Surnombre. LDB 10 l.765 ; CRB 021 l.137 */
+export function outnumberCountBonus(c: Combatant, camp: NonNullable<CombatFeature['outnumberCount']>[number], cat: Catalogue = catalogueDuProcessus()): number {
+  return levelSum(c, (d) => !!d.outnumberCount?.includes(camp), cat);
 }
 
 /** Renversement — variante « Avantage de groupe » (AA 13 l.92-98) : prend 1 Avantage dans la réserve adverse
@@ -249,6 +248,7 @@ export function outnumberCountBonus(c: Combatant, cat: Catalogue = catalogueDuPr
 export function stealsOneAdvantage(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return featuresOf(c, cat).some(({ def }) => def.stealOne);
 }
+
 
 /** Poids d'un combattant au décompte de domination de fin de Round (AA 11 l.44) : 1, ou 2 pour un porteur
  *  de Coude-à-coude en mode « Avantage de groupe » (l.4387, « compte comme deux combattants »). */
@@ -293,10 +293,33 @@ export function hasBattement(c: Combatant, cat: Catalogue = catalogueDuProcessus
   return featuresOf(c, cat).some(({ def }) => def.battement);
 }
 
-/** Distraire (LDB 10 / AA 13 l.51) : le combattant porte le Talent qui l'autorise à déclarer une manœuvre de
- *  Distraction (Mouvement, Test opposé Athlétisme/Calme empêchant la cible de gagner de l'Avantage). */
-export function hasDistraire(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return featuresOf(c, cat).some(({ def }) => def.distraire);
+/** Le combattant porte-t-il un Talent qui lui fait armer le mode de touche `mode`. CRB 021 l.63 */
+export function armeLeModeDeTouche(c: Combatant, mode: ModeDeTouche, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return featuresOf(c, cat).some(({ def }) => def.armeLeModeDeTouche === mode);
+}
+
+/** Le Distraire d'un Talent (`CombatFeature.distraire`). */
+export type DistraireDuTalent = NonNullable<CombatFeature['distraire']>;
+
+/** Le Distraire que le combattant déclare, celui de son Talent ; `undefined` sans lui. LDB 10 l.364 ; CRB 021 l.199 */
+export function distraireDe(c: Combatant, cat: Catalogue = catalogueDuProcessus()): DistraireDuTalent | undefined {
+  return featuresOf(c, cat).find(({ def }) => def.distraire)?.def.distraire;
+}
+
+/** La Compétence en laquelle la cible d'une Melee Attack de `c` défend quand il la feinte ; `undefined` sans Talent.
+ *  CRB 021 l.262 */
+export function feinteDe(c: Combatant, cat: Catalogue = catalogueDuProcessus()): NonNullable<CombatFeature['feinte']> | undefined {
+  return featuresOf(c, cat).find(({ def }) => def.feinte)?.def.feinte;
+}
+
+/** `c` couvre-t-il le désengagement de ses alliés. CRB 021 l.228 */
+export function couvreLeDesengagement(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return featuresOf(c, cat).some(({ def }) => def.couvreLeDesengagement);
+}
+
+/** `c` transmet-il le Momentum au rang, et le reçoit-il. CRB 021 l.228 */
+export function transmetLElanAuRang(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return featuresOf(c, cat).some(({ def }) => def.transmetLElanAuRang);
 }
 
 /** Cœur vaillant (LDB 10) : récupération du Brisé même Engagé. */

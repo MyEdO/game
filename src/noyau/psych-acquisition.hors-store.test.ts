@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
@@ -44,7 +45,7 @@ const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 40, endu
 const hero = (p: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
     id: 'h1', name: 'Hardi', kind: 'heros', characteristics: CHARS,
-    wounds: blessuresDeBase(15), advantage: 0, conditions: [], movement: 4, skills: [], talents: [],
+    wounds: blessuresDeBase(15), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
     engagedWith: [], pos: { x: 0, y: 0 }, size: 'moyenne', weapons: [], items: [], fate: 2,
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     ...p,
@@ -176,10 +177,11 @@ describe('ADE II 09 l.15 — les Cibles qu’offre le tueur (finalizeHeroDeath �
 
   it('un porteur absent ou mort : la conséquence n’est pas appliquée (`cascade.cibleDisparue`)', () => {
     const step = { ...etapeEnAttente(), chosen: ciblePsy.groupe('nain') };
-    const disparue = [t('cascade.cibleDisparue', { label: step.label ?? '' })];
-    expect(appliquer(step, undefined)).toEqual(disparue);
+    const disparue = { applique: [{ sorte: 'consequencePerdue', source: { libelle: step.label }, absent: 'cible' }] };
+    const applier = (porteur: Combatant | undefined) => applierDe('cibleAcquise')!(banc.getState, banc.setState, step, porteur, { steps: [step], index: 0 });
+    expect(applier(undefined)).toEqual(disparue);
     const h = banc.getState().battle!.combatants.find((c) => c.id === 'h1')!;
-    expect(appliquer(step, { ...h, dead: true })).toEqual(disparue);
+    expect(applier({ ...h, dead: true })).toEqual(disparue);
     expect(traitsDuHeros()).toEqual([]);
   });
 

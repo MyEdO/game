@@ -20,6 +20,7 @@
  *    au socle faute de siège ;
  *  - ce que l'appelant fera APRÈS le coup ne se joue qu'APRÈS le dé.
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { findTrappingById } from '../data';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
@@ -59,7 +60,7 @@ const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 40, endu
 const mk = (kind: Combatant['kind'], id: string, over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
     id, label: id, kind, characteristics: { ...CHARS },
-    wounds: blessuresDeBase(30), advantage: 0, conditions: [], traumas: [], criticalWounds: 0,
+    wounds: blessuresDeBase(30), advantage: elanFixe(0), conditions: [], traumas: [], criticalWounds: 0,
     weapons: [], items: [], skills: [], talents: [], traits: [], movement: 4, bodyShape: 'humanoide',
     pos: { x: 0, y: 0 }, fate: 0, engagedWith: [], size: 'moyenne',
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -409,7 +410,7 @@ describe('Maladresse ignorée pendant la prochaine aventure (CRB 047 l.21)', () 
   it('la première Maladresse est ignorée et l’effet consommé ; la suivante va au Tableau des Oups !', () => {
     const arme = ({ uid: 'pistolet', label: 'Pistolet', type: 'distance', subType: 'poudre-noire', damage: { plusBF: false, flat: 8 }, range: 20, qualities: [] }) as unknown as Weapon;
     const hero = mk('heros', 'calme', { pos: { x: 0, y: 0 }, weapons: [arme] });
-    applyOps(hero, [{ op: 'maladresseIgnoree', pourLaProchaineAventure: true }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), label: 'Semaine calme' });
+    applyOps(hero, [{ op: 'maladresseIgnoree', pourLaProchaineAventure: 'pendant' }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), label: 'Semaine calme' });
     const cible = mk('ennemi', 'cible', { pos: { x: 3, y: 0 } });
     setBattle([hero, cible], [hero]);
     const rate = (): void => {
@@ -485,8 +486,8 @@ describe('Incident de tir + Salve — la table est une ÉTAPE, servie après LA 
   });
 });
 
-describe('Solide imperdable — aucun dé, mais la sauvegarde se DIT (LDB 60 l.30)', () => {
-  it('Bâclé + Solide(9) : la Maladresse s’applique sur place, l’arme tient, et le journal le dit', () => {
+describe('Solide imperdable — aucun dé, mais la sauvegarde se DIT par son fait (LDB 60 l.30)', () => {
+  it('Bâclé + Solide(9) : la Maladresse s’applique sur place, l’arme tient, et le journal le dit une fois', () => {
     const arme = { label: 'Épée bâclée', trappingId: 'epee', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [{ id: 'bacle' }, { id: 'solide', value: 9 }] } as unknown as Weapon;
     const hero = mk('heros', 'bretteur', { weapons: [arme] });
     setBattle([hero], [hero]);
@@ -494,8 +495,8 @@ describe('Solide imperdable — aucun dé, mais la sauvegarde se DIT (LDB 60 l.3
       faits: [{ genre: 'objet', cible: 'bretteur', camp: 'groupe', objet: { id: 'epee', nom: 'Épée bâclée' }, valeur: 0, issue: 'imperdable' }],
     });
     expect(brisee(arme), 'l’arme tient').toBeFalsy();
-    const lues = lignesLues();
-    expect(lues.filter((l) => /^Épée bâclée résiste — .* : la Sauvegarde ne peut pas échouer\.$/.test(l)), lues.join(' | ')).toHaveLength(1);
+    const redige = journalRedige();
+    expect(redige.filter((l) => /résiste|Sauvegarde/.test(l)), redige.join(' | ')).toEqual([t('journal.objet.imperdable', { name: 'bretteur', objet: 'Épée bâclée' })]);
   });
 });
 

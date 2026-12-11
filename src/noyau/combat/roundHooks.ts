@@ -41,7 +41,7 @@ import { surnombreSubi } from './surnombre';
 import { regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { rollWindsOfMagic, hasSecondeVue } from '../../engine/windsOfMagic';
 import { groupAdvantage } from '../../engine/advantagePool';
-import { avantageApresPerte } from '../../engine/advantage';
+import { elanDe, perdreLElan } from '../../engine/elan';
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { t, deElide } from '../../i18n';
 import type { Combatant } from '../../engine/types';
@@ -300,10 +300,7 @@ export const TABLES = {
       },
     },
     {
-      // Vents Tourbillonnants (LDB 46 l.179-190, #491) : « à chaque Round dans des zones de turbulences
-      // magiques » — re-tirage 1d10 + re-détection Seconde vue, grain `round` UNIQUEMENT (grain `scene`,
-      // défaut, ne retire qu'à l'ouverture du combat, `windsOfMagicAtCombatStart`). Inerte sinon (aucun
-      // RNG consommé → golden préservé).
+      // LDB 46 l.179-190
       id: 'winds-of-magic-round',
       phase: 'onRoundEnd',
       order: 21,
@@ -315,7 +312,7 @@ export const TABLES = {
         for (const c of battle.combatants) {
           if (c.kind !== 'heros' || isOutOfAction(c, catalogue) || !hasSecondeVue(c, catalogue)) continue;
           const cible = testValue(c, PERCEPTION, undefined, catalogue);
-          const res = rollTest({ porteur: c.id, teste: PERCEPTION }, cible, 'facile', battleRng(), 0, getTestPolicy(catalogue));
+          const res = rollTest({ porteur: c.id, teste: PERCEPTION }, cible, 'facile', battleRng(), 0, getTestPolicy(catalogue), catalogue);
           if (res.success) { revealed = true; sink(ligneDeTexte(t('cs.windsOfMagicSeen', { name: nomDe(c) })), c); }
         }
         battle.windsOfMagic = { roll, mod, revealed };
@@ -335,12 +332,12 @@ export const TABLES = {
         const { catalogue } = get();
         if (groupAdvantage(catalogue)) return; // AA 11 l.44
         for (const c of battle.combatants) {
-          if (isOutOfAction(c, catalogue) || (c.advantage ?? 0) <= 0) continue;
+          if (isOutOfAction(c, catalogue) || elanDe(c) <= 0) continue;
           const surnombre = surnombreSubi(battle.combatants, c, catalogue);
           if (!surnombre) continue;
-          const avant = c.advantage ?? 0;
-          c.advantage = avantageApresPerte(c.advantage, 1);
-          sink(entreeDeFait(c, { genre: 'avantage', cible: c.id, camp: campOf(c), valeur: c.advantage - avant, total: c.advantage }, { entite: { kind: 'regle', id: 'superiorite-numerique' } }), c);
+          const avant = elanDe(c);
+          perdreLElan(c, 1, 'surnombre', catalogue);
+          sink(entreeDeFait(c, { genre: 'avantage', cible: c.id, camp: campOf(c), valeur: elanDe(c) - avant, total: elanDe(c) }, { entite: { kind: 'regle', id: 'superiorite-numerique' } }), c);
         }
       },
     },
@@ -376,24 +373,24 @@ export const TABLES = {
       },
     },
     {
-      // « Main ouverte » (AA 07 l.127 / LDB « Main ouverte ») : MACHINERIE UNIVERSELLE — toute séquelle portant
-      // une escalade périodique DÉCLARÉE (`perRound`) encore `awaitingMedicalAid` s'aggrave d'une unité à chaque
-      // fin de Round. Ne nomme aucune entité éditable ; comme `tick-death`, c'est une règle de l'arène. Inerte
-      // (aucune ligne ni RNG) tant qu'aucun combattant ne porte le marqueur → franchissement de Round iso-comportement.
+      // AA 07 l.127
       id: 'finger-loss-escalation',
       phase: 'onRoundEnd',
       order: 76.7,
-      run: ({ battle, sink }) => { for (const c of battle.combatants) tickTraumaEscalation(c).forEach((e) => sink(e, c)); },
+      run: ({ get, battle, sink }) => {
+        const { catalogue } = get();
+        for (const c of battle.combatants) tickTraumaEscalation(c, catalogue).forEach((e) => sink(e, c));
+      },
     },
     {
-      // Noyade et Suffocation (LDB 18 l.345-346) : MACHINERIE environnementale UNIVERSELLE — la règle de mort
-      // par manque d'air s'applique à TOUT combattant portant le drapeau d'effet `suffocates` (posé par les
-      // sorts d'étouffement / l'environnement — la DONNÉE éditable), `noBreath` immunise. Ne NOMME aucune
-      // entité éditable (trait/talent/État) ; comme `tick-death`/`tick-durations`, c'est une règle de l'arène.
+      // LDB 18 l.345-346
       id: 'suffocation-tick',
       phase: 'onRoundEnd',
       order: 78,
-      run: ({ battle, sink }) => { for (const c of battle.combatants) suffocationTick(c).forEach((e) => sink(e, c)); },
+      run: ({ get, battle, sink }) => {
+        const { catalogue } = get();
+        for (const c of battle.combatants) suffocationTick(c, catalogue).forEach((e) => sink(e, c));
+      },
     },
     {
       id: 'zones-round-tick', // zones perRound (Grands feux d'U'Zhul, LDB 47 : « au début d'un Round »)
@@ -407,20 +404,20 @@ export const TABLES = {
       },
     },
     {
-      id: 'clear-psych-of-dead', // afflictions causées par une créature hors d'action → fin (toutes causes) ; #3045
+      id: 'clear-psych-of-dead', // LDB 21 l.25, l.75 ; #3045
       phase: 'onRoundEnd',
       order: 79.3,
       run: ({ get, battle }) => {
         const { catalogue } = get();
-        for (const c of battle.combatants) if (isOutOfAction(c, catalogue)) clearPsychOf(battle.combatants, c.id);
-        refreshAllDefendedPsych(battle.combatants); // l’Amour suit le GROUPE aimé, pas un individu (LDB 21 l.75)
+        for (const c of battle.combatants) if (isOutOfAction(c, catalogue)) clearPsychOf(battle.combatants, c.id, catalogue);
+        refreshAllDefendedPsych(battle.combatants, catalogue);
       },
     },
     {
       id: 'purge-expired-summons', // invocations à durée écoulée OU lanceur tombé ; round = battle.round+1 (set après le dispatch)
       phase: 'onRoundEnd',
       order: 79.5,
-      run: ({ battle, sink }) => { purgeExpiredSummons(battle, battle.round + 1).forEach((e) => sink(e)); },
+      run: ({ get, battle, sink }) => { purgeExpiredSummons(battle, battle.round + 1, get().catalogue).forEach((e) => sink(e)); },
     },
     {
       id: 'se-fatiguer',

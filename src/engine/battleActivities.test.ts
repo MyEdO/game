@@ -197,8 +197,7 @@ describe('Scènes cinématiques de bataille (ADE II 08 l.137-225) — données R
     const r = activityById('rassemblement')!;
     expect(r.sceneKind).toBe('rally');
     expect(r.tests).toEqual([{ skill: { id: 'resistance' }, difficulty: 'intermediaire' }]);
-    // Le genre 'rally' est la SEULE clé de résolution (branche `sceneKind === 'rally'` de
-    // `massBattleFlow.confirmBattleActivity`) : aucune bande d'issue, aucun résolveur.
+    // Son étape `bataille-rassemblement` (`massBattleFlow.TABLES`) le résout : aucune bande d'issue, aucun résolveur.
     expect(r.outcomes ?? []).toEqual([]);
     expect(r.resolver).toBeUndefined();
   });

@@ -45,11 +45,7 @@ import type {
   PendingVictory,
   PendingLoot,
   PendingTest,
-  PendingSteamSave,
-  PendingReload,
   PendingStateRecovery,
-  PendingBargain,
-  PendingAppraise,
   PendingAttack,
   PendingHandGate,
   PendingSiegeAim,
@@ -66,7 +62,6 @@ import type {
   PendingApproach,
   PendingWard,
   PendingFocus,
-  PendingDispel,
   PendingFrenzy,
   PendingRenounce,
   PendingDefense,
@@ -74,7 +69,6 @@ import type {
   PendingAuContact,
   PendingGrapple,
   PendingCast,
-  PendingCounterspell,
   PendingExtendedTest,
   PendingForceDoor,
   PendingDesignationHeros,
@@ -190,6 +184,19 @@ export interface CritiqueSuspendu { etapeId: string; porteurId: string; avantLeC
 export interface BandeDeRencontre {
   effectif: string[];
   pertes: string[];
+  /** Ses membres montés un jour sur le pont d'une coque d'un autre camp. MSRC 14 l.165 */
+  abordeurs?: string[];
+  /** La coque de son bord a touché une coque adverse (`pontsAuContact`). MSRC 14 l.165 */
+  aLAbordage?: true;
+}
+
+/** Deux coques que des lignes de grappin lient (`noyau/grappins.ts`) : la coque des lanceurs, la coque visée, chaque corde
+ *  et son lanceur, et leur contact. MSRC 14 l.159-161 */
+export interface Amarrage {
+  coque: string;
+  cible: string;
+  cordes: { corde: string; lanceur: string }[];
+  reunies: boolean;
 }
 
 export interface BattleState {
@@ -270,6 +277,10 @@ export interface BattleState {
   /** Les bandes de la rencontre, par camp (`campOf`) : l'effectif figé à l'ouverture du combat et les membres déjà
    *  comptés comme pertes (`noyau/deroute.ts`). MSRC 14 l.163-165 ; AU1 10 l.387 */
   bandes?: Partial<Record<import('../engine/relations').Camp, BandeDeRencontre>>;
+  /** La morale de la rencontre (`EncounterDef.deroute`), copiée au démarrage du combat. MSRC 14 l.163-165 */
+  deroute?: import('./monde/scene').EncounterDef['deroute'];
+  /** Les coques liées par des lignes de grappin, posées au démarrage du combat (`noyau/grappins.ts`). MSRC 14 l.159-161 */
+  amarrages?: Amarrage[];
   /** Zones persistantes (L11 — généralise l'ancienne fumée) : fumée du Souffle (blocksLoS),
    *  Mur de feu (onCross), Grands feux d'U'Zhul (perRound)… TTL décrémenté à chaque frontière
    *  de Round (noyau/monde/zones.ts). */
@@ -757,8 +768,6 @@ export interface EtatDeJeu {
    *  vidé en nouvelle partie (`lancerLaScene`). */
   fichesDesPnj: FicheDePnjGardee[];
   pendingTest: PendingTest | null;
-  /** Sauvegarde d'Initiative d'une « Fuite de vapeur » (MDG 12 l.326-328) — Test perso différé par modale. */
-  pendingSteamSave: PendingSteamSave | null;
   /** Exposition à une Influence corruptrice en cours (LDB 19) — Test différé par modale. */
   pendingCorruption: PendingCorruption | null;
   /** Tests de SEUIL de Corruption (LDB 19 l.70) EN ATTENTE du slot `pendingCorruption`, dans l'ordre où
@@ -766,16 +775,13 @@ export interface EtatDeJeu {
    *  la MÊME bande de fin de combat) y ferait sinon tomber tous les suivants sur le repli auto-résolu :
    *  un Test RAW roulé en silence. Vidée un à un par `releaseCorruptionSlot` (`corruptionFlow`). */
   corruptionQueue: PendingCorruption[];
-  pendingBargain: PendingBargain | null;
-  pendingAppraise: PendingAppraise | null;
   pendingAttack: PendingAttack | null;
   /** Test de Dextérité PAR ACTION de « Main ensanglantée » (AA 07 l.117) — interposé AVANT l'attaque quand
-   *  l'arme employée est tenue dans une main gatée (`attackHandGate`). Modale influençable, calque `reload`. */
+   *  l'arme employée est tenue dans une main gatée (`attackHandGate`). Modale influençable. */
   pendingHandGate: PendingHandGate | null;
   /** Pilonnage INDIRECT en cours (« viser une case », AA 10 l.169-171) : pièce indirecte servie en attente du
    *  point d'impact (placeur de zone source 'siege'). Clic-case → `poserLePointDImpact`. */
   pendingSiegeAim: PendingSiegeAim | null;
-  pendingReload: PendingReload | null;
   /** « Se libérer » (Empêtré) / « se rouler » (En flammes) en cours — modale interactive (LDB 16). */
   pendingStateRecovery: PendingStateRecovery | null;
   pendingDefense: PendingDefense | null;
@@ -792,9 +798,6 @@ export interface EtatDeJeu {
    *  d'une place longe la table, et la fouille/assise s'y déclenchait à mi-parcours, hors de l'abord). */
   pendingInteract: PendingInteract | null;
   pendingCast: PendingCast | null;
-  /** Contre-sort à PLUSIEURS (réaction au Sort figé dans `pendingCast`) : les contre-lanceurs
-   *  enrôlés par `routeCounterspell`, chacun son jet (flux multi `FLOWS.contreSort`). Null = pas de réaction. */
-  pendingCounterspell: PendingCounterspell | null;
   /** Test Étendu en cours (LDB 12 : DR cumulé vers une cible, ex. crochetage) : flux multi
    *  SÉQUENTIEL — un Round à la fois (`FLOWS.testEtendu`), cumul dans `jetValider('testEtendu')`. */
   pendingExtendedTest: PendingExtendedTest | null;
@@ -884,7 +887,6 @@ export interface EtatDeJeu {
   pendingWard: PendingWard | null;
   /** Focalisation en cours (modale interactive). */
   pendingFocus: PendingFocus | null;
-  pendingDispel: PendingDispel | null;
   // (Psychologie de combat : cascade de Round, cf. openRoundStartPsych/openRoundEndCascade.)
   /** Entrée en Frénésie d'un héros en cours (Test de FM, LDB 21 l.31). */
   pendingFrenzy: PendingFrenzy | null;
@@ -923,7 +925,9 @@ export interface EtatDeJeu {
   /** Interlude « Entre deux aventures » (LDB 22-23, Jalon 5) — état + dépôts bancaires + commandes. */
   interlude: InterludeState | null;
   bank: BankDeposit[];
-  pendingOrders: { heroId: string; trappingId: string }[];
+  /** Ce qui attend l'interlude suivant : l'objet commandé (LDB 23 l.182), l'expédition financée et sa mise en CO
+   *  (Lustria 88 l.76-78). */
+  pendingOrders: ({ genre: 'commande'; heroId: string; trappingId: string } | { genre: 'expedition'; heroId: string; table: string; mise: number })[];
   /** Système de Faveurs (LDB 23 l.139-151, #509) — contrepartie future acceptée en échange d'une
    *  aide immédiate ; persistée SOURCE UNIQUE, même patron que `bank`/`pendingOrders`. */
   favors: Favor[];
@@ -953,9 +957,34 @@ export interface EtatDeJeu {
    *  posés (`noyau/tenueFlow.ts`), par `cleDuNoeud` ;
    *  le reste se lit à la carte (`tenantDe`). #5473 */
   tenants: import('../engine/factions').TenantsPoses;
+  /** Les Entreprises des établissements de la carte, par `cleDuNoeud` : ce que chaque héros y a investi et la dette qui
+   *  court (`noyau/entreprises.ts`). ADE3 06 l.22-24 ; ADE3 07 l.13 */
+  entreprises: Record<string, import('./entreprises').Entreprise>;
   /** Les attitudes entre factions que les ops `poserAttitude` ont posées (`noyau/tenueFlow.ts`) ; le reste se lit au
    *  catalogue de la partie (`attitudeEnvers`). #5473 */
   attitudes: import('../engine/factions').AttitudesPosees;
+  /** Le fret des lieux de la carte, par id de lieu : les lots que l'op `apporterDuFret` y a posés et que les prix en fret y
+   *  prennent (`noyau/etatsDesLieux.ts`). Lustria 86 l.40 ; MyEdO/game#5480 */
+  fretDesLieux: Record<import('../lib/idDeLieu').IdDeLieu, import('../engine/cargo').CargoLot[]>;
+  /** L'échange de ravitaillement des lieux de la carte, par id de lieu, signé : les imports (+) et les ventes (−) de
+   *  l'op `echangerDuRavitaillement`, que `ravitaillementDuLieu` additionne ; purgé à l'ouverture de l'interlude
+   *  suivant (`purgeAdventureEffects`). Lustria 86 l.37, l.40 ; MyEdO/game#5480 */
+  ravitaillementEchange: Record<import('../lib/idDeLieu').IdDeLieu, number>;
+  /** Les mécènes des colonies, par id de lieu : la Faveur due au mécène (op `faveurAcquise` à `mecene`), effacée quand elle
+   *  est rompue (`breakFavor`). Lustria 86 l.38 ; MyEdO/game#5480 */
+  mecenes: Record<import('../lib/idDeLieu').IdDeLieu, import('../engine/factions').MeceneDuLieu>;
+  /** Les ruines annoncées des colonies, par id de lieu : posées par l'op `annoncerLaRuine`, elles tombent à l'ouverture
+   *  du prochain interlude (`tomberLesRuines`), où qu'il se tienne, à moins qu'un Effet `leverLaRuine` ne les lève.
+   *  Lustria 87 l.15 ; MyEdO/game#5480 */
+  ruinesAnnoncees: Record<import('../lib/idDeLieu').IdDeLieu, true>;
+  /** Les blocus des ports, par id de lieu : posés par l'op `bloquerLePort`, ils refusent l'appareillage depuis ce lieu et
+   *  la Condition `blocus` ; purgés à l'ouverture de l'interlude suivant (`purgeAdventureEffects`) ou levés par l'Effet
+   *  `leverLeBlocus`. Lustria 87 l.75 ; MyEdO/game#5480 */
+  blocus: Record<import('../lib/idDeLieu').IdDeLieu, true>;
+  /** La jungle qui avance sur les colonies, par id de lieu : les Déforestations encore dues avant toute Construction,
+   *  posées par l'op `jungleQuiAvance`, décomptées par l'op `defricher`, lues par la Condition `jungle`. Lustria 87 l.91 ;
+   *  MyEdO/game#5480 */
+  jungle: Record<import('../lib/idDeLieu').IdDeLieu, number>;
   /** Overlay carte du monde ouvert (exploration). */
   worldMapOpen: boolean;
   /** L'écran du lieu tient la main (`lieuEnVue`) ; « Explorer » le ferme sur la scène du lieu. */
@@ -1042,7 +1071,14 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     landMarket: null,
     worldMap: null,
     tenants: {},
+    entreprises: {},
     attitudes: {},
+    fretDesLieux: {},
+    ravitaillementEchange: {},
+    mecenes: {},
+    ruinesAnnoncees: {},
+    blocus: {},
+    jungle: {},
     worldMapOpen: false,
     lieuOuvert: false,
     enSceneDepuis: null,

@@ -7,6 +7,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { imposerLesD100 } from './battleRng.testkit';
 import { reparationMaritime } from '../engine/seaNavigation';
+import { testValue } from '../engine/skills';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { creerPartie, etatInitialDuJeu, type EntreesDeLaPartie, type EtatDeJeu, type Partie } from './index';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -19,7 +20,6 @@ import type { CampaignVessel } from './etat';
 import {
   ameliorationsAuChantier,
   devisDeChantier,
-  reparateurDuGroupe,
   devisDAmelioration,
 } from './seaVoyageFlow';
 import { resolvePortRef } from './worldMap';
@@ -27,7 +27,8 @@ import { refusAQuai, rolesRecrutables } from './portFlow';
 import { plafondDePlanque } from './seaActivities';
 import { installCost, piecesDeLaReparation } from '../engine/shipBuild';
 import { encDeLaCapacite, itemFromTrappingById } from '../engine/items';
-import type { CargoLot } from '../engine/cargo';
+import { findCargoById, type CargoLot } from '../engine/cargo';
+import { garanti } from '../lib/garanti';
 import { catalogueDuBanc, ouvrirLeBanc, refusAuSiegeDuMonde, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade, inexplique, soutienDe } from './cascade.testkit';
 import type { Combatant } from '../engine/types';
@@ -248,7 +249,7 @@ describe('#3059 — bradage au port : refusé sans « commerce » ni Demande pou
       partie.envoyer({ type: 'fenetreChoisir', args: ['port', 'jeter', 'lot-3'] });
       expect(partie.etat().vessel!.cargo).toEqual([lot]);
       expect(bourseDuGroupe(partie)).toBe(avant);
-      expect(partie.etat().journal.some((l) => texteDe(l).includes('Bois : ce port ne rachète pas les cargaisons à brader (ni « commerce » ni Demande).'))).toBe(true);
+      expect(partie.etat().journal.some((l) => texteDe(l).includes(t('port.dumpRefused', { label: garanti(findCargoById('bois-mer', catalogueDuChantier), 'bois-mer', 'cargaison').label })))).toBe(true);
     } finally {
       partie.fermer();
     }
@@ -261,7 +262,7 @@ describe('#3059 — escale : embauche et débarquement jugés au noyau', () => {
     try {
       partie.envoyer({ type: 'renvoyerLEquipage', args: ['timonier', 1] });
       expect(partie.etat().vessel!.crew ?? []).toEqual([]);
-      expect(partie.etat().journal.some((l) => texteDe(l).includes('Aucun Timonier à bord.'))).toBe(true);
+      expect(partie.etat().journal.some((l) => texteDe(l).includes(t('port.aucunABord', { role: garanti(entreeDe('crewRoles', 'timonier', catalogueDuChantier), 'timonier', 'rôle').label })))).toBe(true);
     } finally {
       partie.fermer();
     }
@@ -482,7 +483,7 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.6
   it('le malus du Charpentier entre UNE fois dans la cible, et l’étape l’explique', () => {
     const party = [reparateur({ [CHARPENTIER]: 15 }, 10)];
     const { getState: get } = bancDe(party);
-    const valeur = reparateurDuGroupe(party, false, get().catalogue)!.ligne.valeur!;
+    const valeur = testValue(party[0], { skill: { id: 'metier', spec: CHARPENTIER } }, undefined, get().catalogue);
     get().reparerParLeGroupe();
     expect(etape(get).target, 'MDG 13 l.641').toBe(valeur + reparationMaritime(get().catalogue).charpentierMalus);
     expect(inexplique(etape(get))).toBe(0);
@@ -491,11 +492,23 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.6
   it('un second héros au même Métier soutient le réparateur (LDB 12)', () => {
     const party = [reparateur({ [CONSTRUCTEUR]: 10 }, 10, 0), reparateur({ [CONSTRUCTEUR]: 5 }, 0, 1)];
     const { getState: get } = bancDe(party);
-    const r = reparateurDuGroupe(party, false, get().catalogue)!;
-    expect(r.ligne.soutien?.count).toBe(1);
     get().reparerParLeGroupe();
-    expect(soutienDe(etape(get))).toBe(r.ligne.soutien!.bonus);
+    expect(etape(get).support?.count).toBe(1);
+    expect(soutienDe(etape(get))).toBe(etape(get).support!.bonus);
     expect(soutienDe(etape(get))).toBeGreaterThan(0);
+  });
+
+  it('retenir la voie du Charpentier là où le Constructeur est proposé : le Charpentier, seul à la tenter, jette son Test, son malus et sa cible (LDB 12 l.195 ; MDG 13 l.641)', () => {
+    const constructeur = reparateur({ [CONSTRUCTEUR]: 30 }, 10, 0), charpentier = reparateur({ [CHARPENTIER]: 20 }, 0, 1);
+    const { getState: get } = bancDe([constructeur, charpentier]);
+    get().reparerParLeGroupe();
+    expect([etape(get).actorId, etape(get).teste?.skill?.spec, etape(get).voie, Object.keys(etape(get).voies ?? {})])
+      .toEqual([constructeur.id, CONSTRUCTEUR, `metier|${CONSTRUCTEUR}`, [`metier|${CONSTRUCTEUR}`, `metier|${CHARPENTIER}`]]);
+    get().jetRegler('cascade', 'voie', `metier|${CHARPENTIER}`, etape(get).id);
+    expect([etape(get).actorId, etape(get).teste?.skill?.spec, etape(get).voie]).toEqual([charpentier.id, CHARPENTIER, `metier|${CHARPENTIER}`]);
+    expect(puces(get).map((m) => m.value)).toEqual([reparationMaritime(get().catalogue).charpentierMalus]);
+    expect(etape(get).target).toBe(testValue(charpentier, { skill: { id: 'metier', spec: CHARPENTIER } }, undefined, get().catalogue) + reparationMaritime(get().catalogue).charpentierMalus);
+    expect(inexplique(etape(get))).toBe(0);
   });
 
   it('personne ne sait réparer : refus nommé, aucun jet', () => {

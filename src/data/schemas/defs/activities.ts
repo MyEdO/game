@@ -6,8 +6,8 @@ import { nommerChamps } from '../grammaire/meta';
  * (`.../activities.ts`) : aucun champ de l'interface n'est ABSENT du JSON.
  *
  * Une entrée est l'UNION d'une entrée À RÉSOLVEUR (Tests, bandes d'issues, résolveur) et d'une entrée D'OFFRE (`flow`,
- * `temps.activites`, `prix`, `when`/`refus` : la forme de l'offre, `grammaire/offre.ts`), qui ne partagent que l'identité,
- * l'affichage, `contexts`, `blocked`, `consultationLibre`, l'enjeu et sa règle. `docs/plans/2026-12-01-lieu-unique.md`
+ * `temps.activites`, `prix` : la forme de l'offre, `grammaire/offre.ts`), qui ne partagent que l'identité,
+ * l'affichage, `contexts`, `blocked`, `consultationLibre`, l'enjeu et sa règle, et l'accès (`when`/`refus`). `docs/plans/2026-12-01-lieu-unique.md`
  * § 7.4-7.5
  */
 import { z } from 'zod';
@@ -20,12 +20,12 @@ import {
   foyerDeRegleSchema,
   moneyPartialSchema,
   stakeFormSchema,
+  statutSchema,
 } from '../grammaire/valeurs';
 import { executeesDe, stageOutcomeSchema, testFixeSchema } from '../grammaire/mecanique';
 import { refuserLAccesMuet } from '../grammaire/acces';
 import { champsDuPrixEtDeLAcces, tempsDActiviteSchema } from '../grammaire/offre';
 import { sceneFlowSchema } from '../defs-scenes/effets';
-import { weatherIdSchema } from './weather';
 import { recordDIds, refOuSpec, refs } from '../grammaire/ref';
 import type { SLTier } from '../../../engine/tests';
 
@@ -38,9 +38,9 @@ export type TestDOption = TestFixe & (
 const designeSaVoie = (t: TestFixe): t is TestDOption => (t.skill === undefined) !== (t.characteristic === undefined);
 
 /** Les champs propres à l'entrée d'offre. */
-const CHAMPS_D_OFFRE = ['flow', 'temps', 'prix', 'when', 'refus'] as const;
+const CHAMPS_D_OFFRE = ['flow', 'temps', 'prix'] as const;
 /** Les champs que l'entrée d'offre partage avec l'entrée à résolveur, hors enveloppe. */
-const CHAMPS_PARTAGES = ['contexts', 'blocked', 'consultationLibre', 'rule', 'stake', 'stakeForm'] as const;
+const CHAMPS_PARTAGES = ['contexts', 'blocked', 'consultationLibre', 'rule', 'stake', 'stakeForm', 'when', 'refus'] as const;
 const ADMIS_A_L_OFFRE: ReadonlySet<string> = new Set([...CLES_ENVELOPPE, 'variants', ...CHAMPS_PARTAGES, ...CHAMPS_D_OFFRE]);
 
 /** L'entrée à résolveur : ni Flow ni temps d'offre ; le refine refuse ses autres champs d'offre. */
@@ -150,9 +150,11 @@ const doc = document(
     combined: z.boolean().optional(),
     // ── ActivityDef propre ──
     freeSkill: z.array(refOuSpec('skill')).min(1).optional(),
-    extended: nommerChamps(z.strictObject({ drPerStage: z.number() }), { drPerStage: { label: "DR par étape" } }).optional(),
+    /** Test ÉTENDU (LDB 12 l.170-185) : les DR requis par Étape, et ce que l'achèvement applique à l'auteur du jet qui
+     *  atteint la cible. EDOC 08 l.161 */
+    extended: nommerChamps(z.strictObject({ drPerStage: z.number(), acheve: executeesDe().optional() }), { drPerStage: { label: "DR par étape" }, acheve: { label: "à l’achèvement" } }).optional(),
     failExtenue: z.boolean().optional(),
-    weatherMod: z.partialRecord(weatherIdSchema, z.number()).optional(),
+    weatherMod: recordDIds('weatherCondition', z.number()).optional(),
     resolver: activityResolverSchema.optional(),
     onSuccess: executeesDe().optional(),
     outcomes: z.array(outcomeBandSchema).optional(),
@@ -162,6 +164,8 @@ const doc = document(
     endeavours: z.number().int().min(0).optional(),
     /** Carrières pour qui cette Activité compte comme les Revenus (gain et devoirs du rang). CRB 048 l.131 */
     compteCommeRevenus: refs('career', { min: 1 }).optional(),
+    /** Le Statut que le héros peut compter pour cette Activité à `income`, quand il passe le sien. Lustria 88 l.52 */
+    statut: statutSchema.optional(),
     /** L'expert que l'Activité d'interlude exige de connaître (`Combatant.expertConnu`) : `requis`, toujours ;
      *  `pourAvancee`, pour une Compétence avancée. CRB 048 l.80, l.216 ; CRB 046 l.21 */
     expert: enumNomme({ requis: 'l’exige', pourAvancee: 'l’exige pour une Compétence avancée' }).optional(),
@@ -254,6 +258,7 @@ const doc = document(
     minInvest: { label: 'Mise minimale', hint: 'Montant minimal engagé (dépôt bancaire…)' },
     endeavours: { label: 'Coût en Activités', hint: 'Activités d’interlude que coûte cette Activité ; absent, une' },
     compteCommeRevenus: { label: 'Compte comme les Revenus', hint: 'Carrières pour qui cette Activité vaut les Revenus' },
+    statut: { label: 'Statut compté', hint: 'Le Statut que le héros compte pour ses gains, quand il passe le sien' },
     expert: { label: 'Expert', hint: 'L’expert que le héros doit connaître pour pratiquer l’Activité' },
     consultationLibre: { label: 'Consultation libre', hint: 'L’expert connu se consulte sans dépenser d’Activité' },
     recettes: { label: 'Recettes d’invention', hint: 'Par Trapping produite, ses composants' },
@@ -353,6 +358,7 @@ const doc = document(
         const offre = v as { flow?: unknown; temps?: unknown; when?: unknown; refus?: { texte: string } };
         if (offre.flow === undefined) {
           for (const cle of CHAMPS_D_OFFRE) if (cle in offre) ctx.addIssue({ code: 'custom', path: [cle], message: `${a.id} : « ${cle} » est un champ d’offre, réservé à l’entrée qui porte son enchaînement (« flow »).` });
+          refuserLAccesMuet(offre, ctx, 'une Activité');
           return;
         }
         if (offre.temps === undefined) ctx.addIssue({ code: 'custom', path: ['temps'], message: `${a.id} : une entrée d’offre dit les Activités qu’elle coûte (« temps.activites »).` });

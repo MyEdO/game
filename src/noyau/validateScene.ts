@@ -17,8 +17,9 @@ import { unreachableDescriptiveZones } from './mapQC';
 import { isRoomZone } from './monde/rooms';
 import { coteDeLEmpreinte, entiteFootTiles, footprintTiles } from './monde/footprint';
 import { METRES_PER_LEVEL } from './monde/relief';
-import { borneALaCarte, realFloorAt } from './sceneEdit';
-import { CHAR_LABELS, DIFFICULTY_LABELS } from '../engine/types';
+import { appentisDeCourSansCour, borneALaCarte, effectiveArchitecture, realFloorAt } from './sceneEdit';
+import { CHAR_LABELS } from '../engine/types';
+import { libellesDesDifficultes } from '../engine/tests';
 import { formatMoney, spellMoney } from '../engine/money';
 import { termeRecopie, type VocabulaireDuTag } from './dialogueLibelle';
 import { type Condition, walkFlow, walkConditionLeaves, flowHasTest, carriedFlows, racinesDeFlow } from '../engine/flowCore';
@@ -34,7 +35,7 @@ import { z } from 'zod';
 import { metaNarratif, narratifSchema } from '../data/schemas/defs-scenes/narratif';
 import { worldMapSchema } from '../data/schemas/defs-scenes/worldmap';
 import { validerFormeVivante, cheminLisible, rapportDeFautes, type ElementDeLieu, type Faute, type SegmentDeLieu } from '../data/schemas/validate';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { enjeuParleSousCatalogue } from '../data/schemas/catalogue/enjeuDeCascade';
 import { matieresDuCatalogue } from '../data/schemas/catalogue/matieres';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -44,6 +45,7 @@ import { nomDEntite, sceneNpc } from './monde/sceneNpc';
 import { possesses } from '../engine/skills';
 import { HEAL_SKILL } from '../engine/healing';
 import { refusDesSortsChoisis } from '../engine/sortsDuPnj';
+import { tailleEcrite } from '../engine/croissances';
 import { objetInstanciableDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
 import {
   colonneDeDisponibiliteDuMarchand,
@@ -56,11 +58,11 @@ import {
   sceneAubergeOffer,
   type WorldMap,
 } from './worldMap';
-import { scenePlanDefects, type PlanDefectAt, type PlanDefectFamily } from './planDefects';
+import { PLAN_DEFECT_FAMILIES, scenePlanDefects, type PlanDefectAt, type PlanDefectFamily } from './planDefects';
 import { seatAssignmentDefects } from './monde/seating';
 import { fauteDAppui, type FauteDAppui } from './monde/poseDuDecor';
 import { memoByRefDeps } from './monde/sceneMemo';
-import { poserLesNavires } from './planDeNavire';
+import { sceneEnJeu } from './lisiere';
 import { allMusicDefs } from '../data/schemas/sons/musique';
 
 /** Ce que l'auteur lit d'un appui qui ne tient pas (`fauteDAppui`). */
@@ -75,7 +77,7 @@ const DIT_DE_L_APPUI: Readonly<Record<FauteDAppui['faute'], (support: string) =>
 const vocabulaireDuTag = (cat: Catalogue): VocabulaireDuTag => ({
   competence: (id) => entreeDe('skills', id, cat)?.label,
   carac: CHAR_LABELS,
-  difficultes: DIFFICULTY_LABELS,
+  difficultes: libellesDesDifficultes(coeurDeLaPartie(cat)),
   monnaie: { formater: formatMoney, epeler: spellMoney },
 });
 /** Matières de toiture sans couverture dans ce catalogue. Le schéma vérifie déjà l'appartenance à `roof`. */
@@ -271,7 +273,7 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
         if (sceneAubergeOffer(sceneDuRepos)) addScene(`Scène « ${sceneDuRepos.label} » → le lieu « ${p.label} » déclare l’hébergement « ${nom} » : l’auberge est celle de l’établissement, retire-la de la scène`);
       }
       const resolus = placeServices(p, sceneDuLieu, cat);
-      if (colonneDeDisponibiliteDuMarchand(undefined, p, cat) === undefined)
+      if (colonneDeDisponibiliteDuMarchand(undefined, tailleEcrite(p), cat) === undefined)
         for (const svc of resolus)
           if (svc.merchantArchetype !== undefined) addWm(p.id, `Lieu « ${p.label} » → l’échoppe « ${svc.label} » ouvre un marchand, mais le lieu n’a pas de Taille : pose-lui une Taille`);
       const resolvedServiceIds = new Set<string>();
@@ -332,8 +334,8 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
       message: string,
       architectureRef?: ArchitectureWarningRef,
     ) => out.push({ level, sceneId: s.id, scope, refId, message, architectureRef });
-    // Le monde où l'on marche et où l'on pose : la scène et les ponts de ses navires, comme au jeu (`poserLesNavires`).
-    const vue = poserLesNavires(s, cat);
+    // Le monde où l'on marche et où l'on pose : la scène comme au jeu (`sceneEnJeu`).
+    const vue = sceneEnJeu(s, cat);
     // Contexte de réfs PARTAGÉ pour cette scène : les `refs?` des handlers (noyau/combatEffects) le lisent
     // pour valider leurs réfs cassées (scène, personnage) et valeurs invalides (souffle de zone).
     const refCtx: EffectRefCtx = {
@@ -356,7 +358,7 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
     // La colonne de Disponibilité d'un marchand se résout (`colonneDeDisponibiliteDuMarchand`) au lieu où se tient la scène.
     const lieuDeLaSceneValidee = lieuDeLaScene(worldMap, s.id);
     for (const e of s.entities)
-      if (e.merchant && colonneDeDisponibiliteDuMarchand(e.merchant.settlement, lieuDeLaSceneValidee, cat) === undefined)
+      if (e.merchant && colonneDeDisponibiliteDuMarchand(e.merchant.settlement, lieuDeLaSceneValidee && tailleEcrite(lieuDeLaSceneValidee), cat) === undefined)
         add('error', 'entity', e.id, `${nomDEntite(e, presetDe, cat) ?? e.id} → marchand hors de tout lieu de Taille connue : pose une Taille au lieu de la scène, ou choisis sa colonne de Disponibilité hors lieu.`);
     const checkEffect = (eff: Effect, refId: string, scope: Warning['scope']) => {
       const handler = EFFECT_HANDLERS[eff.type] as EffectHandler;
@@ -428,7 +430,7 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
         // Zones évaluées SEULEMENT depuis un départ praticable : depuis une case murée, la marche ne
         // rejoint rien et TOUTES les pièces se signaleraient — un seul défaut, pas N faux.
         // La marche se lit sur la vue ; seules les pièces écrites se jugent : celles des ponts d'un navire viennent de son
-        // plan, qui les relie par ses échelles (`planDeLaCaraque.test.ts`).
+        // plan, qui les relie par ses échelles (`vehicles.json › amenagement`).
         const ecrites = new Set((s.effectZones ?? []).map((zone) => zone.id));
         for (const zone of unreachableDescriptiveZones(vue, start, cat).filter((zone) => ecrites.has(zone.id)))
           add('warn', 'scene', zone.id, `Pièce « ${zone.label ?? zone.id} » inatteignable à pied depuis le départ du groupe (${start.x},${start.y}, étage ${start.z ?? 0}) — perce une porte, ou relie-la par un escalier ou une rampe.`);
@@ -480,7 +482,10 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
       // dérivation ne pose alors AUCUN `eaveSide` et chaque masse produite est invalide. Nommé sur le
       // CORPS, là où le réglage se fait.
       if (body.roofDefaults?.profile === 'shed' && !body.roofDefaults.eaveSide)
-        add('error', 'architecture', body.id, `Corps « ${body.label ?? body.id} » : toiture en appentis sans côté d’égout — déclare le versant bas (N/E/S/O)`, { type: 'architectureBody', id: body.id });
+        add('error', 'architecture', body.id, `Corps « ${body.label ?? body.id} » : toiture en appentis sans côté d’égout — déclare le versant bas (N/E/S/O) ou la cour`, { type: 'architectureBody', id: body.id });
+      if (body.roofDefaults?.profile === 'shed' && body.roofDefaults.eaveSide === 'cour'
+        && effectiveArchitecture(s, cat).find((b) => b.id === body.id)!.masses.some((mass) => mass.derived && appentisDeCourSansCour(mass)))
+        add('error', 'architecture', body.id, `Corps « ${body.label ?? body.id} » : toiture en appentis de cour sans cour — son emprise n’enclôt aucun vide`, { type: 'architectureBody', id: body.id });
       for (const storey of body.storeys) {
         const storeyRef: ArchitectureWarningRef = { type: 'architectureStorey', bodyId: body.id, id: storey.id };
         if (storey.z !== 0 && !layerZs.has(storey.z)) add('error', 'architecture', storey.id, `Étage ${storey.z} inexistant`, storeyRef);
@@ -511,6 +516,8 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
         for (const part of mass.footprint)
           if (!validRect(part)) add('error', 'architecture', mass.id, `Masse « ${mass.id} » hors carte ou d’emprise invalide`, massRef);
         if (mass.profile === 'shed' && !mass.eaveSide) add('error', 'architecture', mass.id, `Masse « ${mass.id} » : profil appentis sans côté d’égout`, massRef);
+        if (appentisDeCourSansCour(mass))
+          add('error', 'architecture', mass.id, `Masse « ${mass.id} » : appentis de cour sans cour — son emprise n’enclôt aucun vide`, massRef);
         if (nonCouvrantes.has(mass.material.id))
           add('error', 'architecture', mass.id, `Masse « ${mass.id} » : « ${mass.material.id} » n’est pas une couverture de toit`, massRef);
         if (!Number.isInteger(mass.levels) || mass.levels < 1) add('error', 'architecture', mass.id, `Masse « ${mass.id} » : niveaux invalides`, massRef);
@@ -634,7 +641,7 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
     // corrige dans l'éditeur, pas en ligne de commande — chaque défaut porte sa famille et l'endroit.
     for (const d of scenePlanDefects(s, cat))
       out.push({
-        level: 'warn',
+        level: PLAN_DEFECT_FAMILIES.find((f) => f.id === d.family)!.level,
         sceneId: s.id,
         scope: 'plan',
         refId: d.at.kind === 'zone' ? d.at.zoneId : undefined,

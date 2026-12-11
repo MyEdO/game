@@ -13,6 +13,7 @@
  *  5. la file de fin de combat est SCINDÉE par pilote : rangées manuelles influençables, témoins
  *     résolus d'office DANS LEUR PROPRE bande (jamais `interactive:false` dans la bande jouée).
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -21,7 +22,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { emptyScene } from './monde/scene';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import { exposureWaveBand, nextExposureWave, nightBands, splitBandRows } from './nightBands';
+import { nightBands, splitBandRows } from './nightBands';
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
 import { pushStep } from './cascade';
 import { modalOwnerOf } from './modalArbiter';
@@ -40,6 +41,7 @@ import type { GenreDEtape } from './tablesPosees';
 import { deFixe } from '../engine/dice.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import type { MenaceId } from '../engine/menace';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -122,8 +124,8 @@ describe('CLÉ de bande = (entrée de règle, JOUR)', () => {
   /**
    * #1277 — le DISCRIMINANT d'id. Deux jets de MÊME entrée, MÊME jour, MÊME héros ET MÊME `step.id`
    * (deux Convalescences échéant ensemble sur la même fiche) font DEUX fenêtres — dont les ids
-   * doivent différer : le lookup-par-id de prod (`meta.nextWaveOf`) et les coordonnées de rangée
-   * (`nightRowId`) viseraient sinon la mauvaise. Le jour ne suffit pas : il faut aussi le rang.
+   * doivent différer : le lookup-par-id de prod (`meta.nextWaveOf`) viserait sinon la mauvaise. Le jour ne suffit
+   * pas : il faut aussi le rang.
    */
   const conv = (id: string, day?: number) => nuit({
     id, kind: 'convalescence-fracture', label: 'Convalescence', base: 40, difficulty: 'accessible', target: 60,
@@ -264,7 +266,7 @@ describe('gueule de bois (LDB 09 l.485) — due par TOUTE rangée du dessoûlage
 
     const p = get().pendingCascade!;
     const rows = desso.participants!.map((r, i) => ({
-      ...r, result: i === 0 ? { roll: 1, target: r.target, sl: 3, success: true } : { roll: 99, target: r.target, sl: -3, success: false },
+      ...r, result: i === 0 ? { roll: 1, target: r.target, sl: drFixe(3), success: verdictFixe(true) } : { roll: 99, target: r.target, sl: drFixe(-3), success: verdictFixe(false) },
     }));
     set({ pendingCascade: { ...p, participants: p.participants.map((s) => (s.id === desso.id ? { ...s, participants: rows } : s)) } });
     get().jetValider('cascade');
@@ -309,25 +311,17 @@ describe('une bande par MALADIE', () => {
 });
 
 /**
- * Le `kind` 'exposition-nocturne' a TROIS producteurs (nuit de repos, effet de scène `exposureNight`, entretien
- * de mer) et UN SEUL applier — d'escalade cumulative (LDB 18 l.330/334). Si l'un d'eux restait MONO,
- * l'applier de bande RENONCERAIT sur ses étapes : jets lancés, aucune conséquence, en silence (le
- * sinistre du migrateur psy). Garde STRUCTURELLE : tout FICHIER qui construit une étape d'Exposition
- * mentionne la fabrique de vagues.
- * PORTÉE MESURÉE — le détecteur est à granularité FICHIER, pas SITE : il ne voit que les littéraux
- * `kind:` de l'INDEX des kinds d'Exposition (`EXPOSURE_BAND_KINDS`, jamais un nom recopié) et la simple
- * PRÉSENCE de `exposureWaveBand` dans le même fichier. Un SECOND site
- * d'Exposition ajouté dans un fichier déjà conforme (ex. un 2ᵉ montage dans `restFlow.ts`) passerait
- * donc MUET ici ; ce qui le rattraperait est le comportement, mesuré par les tests de bout en bout.
+ * Le Test d'Exposition naît d'une seule fabrique, `exposureWaveBand`, quelle que soit sa route : aucun fichier hors d'elle
+ * ne monte d'étape d'un genre de bande d'Exposition, et ses routes la nomment par `route:`. LDB 18 l.326-334 ; EDOC 08 l.90
  */
-describe('les TROIS producteurs d’Exposition passent par la MÊME fabrique de vagues', () => {
-  it('aucun site ne construit d’étape d’Exposition sans `exposureWaveBand`', () => {
-    const rxExposition = new RegExp(`kind: '(?:${EXPOSURE_BAND_KINDS.join('|')})'`);
-    const producteurs = readCorpus(['src']).filter((f) => rxExposition.test(f.text));
-    expect(producteurs.map((f) => f.rel), 'le stock de producteurs a bougé — vérifier que le nouveau passe par la fabrique')
-      .toEqual(['src/noyau/combatEffects.ts', 'src/noyau/restFlow.ts', 'src/noyau/seaVoyageFlow.ts']);
-    const sansFabrique = producteurs.filter((f) => !f.text.includes('exposureWaveBand')).map((f) => f.rel);
-    expect(sansFabrique, `producteur d’Exposition hors fabrique :\n${sansFabrique.join('\n')}`).toEqual([]);
+describe('le Test d’Exposition sort d’une seule fabrique, toutes routes', () => {
+  it('les routes de mer, de nuit, d’effet de scène et d’Étape appellent la fabrique, et elle seule monte l’étape', () => {
+    const genres = EXPOSURE_BAND_KINDS.join('|');
+    const corpus = readCorpus(['src']);
+    expect(corpus.filter((f) => new RegExp(`route: '(?:${genres})'`).test(f.text)).map((f) => f.rel))
+      .toEqual(['src/noyau/combatEffects.ts', 'src/noyau/restFlow.ts', 'src/noyau/seaVoyageFlow.ts', 'src/noyau/travelPostes.ts']);
+    expect(corpus.filter((f) => new RegExp(`kind: '(?:${genres})'`).test(f.text)).map((f) => f.rel), 'étape d’Exposition montée hors de la fabrique')
+      .toEqual([]);
   });
 });
 
@@ -353,7 +347,7 @@ describe('file de fin de combat — SCISSION par pilote (invariant 7)', () => {
     const temoin = h('temoin', { hunger: { days: 2, tests: 0, failures: 0 } });
     poserEtatAAuteur(temoin, 'inconscient', 1, null); // hors d'action → jamais un jet à influencer
     const ennemi = combattantDeTest({ id: 'e', kind: 'ennemi', label: 'Bandit', characteristics: { endurance: 30 } as never,
-      wounds: blessuresDeBase(10, 0), dead: true, conditions: [], skills: [], items: [], weapons: [], movement: 4, advantage: 0 });
+      wounds: blessuresDeBase(10, 0), dead: true, conditions: [], skills: [], items: [], weapons: [], movement: 4, advantage: elanFixe(0)});
     const queue = nightBands([
       nuit({ id: 'faim-manuel-0', kind: 'faim', hero: 'manuel', label: 'Faim', base: 40, target: 40, meta: { day: 1 } }),
       nuit({ id: 'faim-temoin-1', kind: 'faim', hero: 'temoin', label: 'Faim', base: 35, target: 35, meta: { day: 1 } }),
@@ -381,7 +375,7 @@ describe('file de fin de combat — SCISSION par pilote (invariant 7)', () => {
   it('SONDE A : une étape NON bandable de la file survit (chemin d’origine), jamais dissoute par la scission', () => {
     const manuel = h('manuel');
     const ennemi = combattantDeTest({ id: 'e', kind: 'ennemi', label: 'Bandit', characteristics: { endurance: 30 } as never,
-      wounds: blessuresDeBase(10, 0), dead: true, conditions: [], skills: [], items: [], weapons: [], movement: 4, advantage: 0 });
+      wounds: blessuresDeBase(10, 0), dead: true, conditions: [], skills: [], items: [], weapons: [], movement: 4, advantage: elanFixe(0)});
     // `maladieDeFinDeCombat` n'est PAS un `NightTestKind` → `nightBands` la laisse passer INTACTE.
     const etrangere = nuit({
       id: 'maladieDeFinDeCombat-manuel-x', kind: 'maladieDeFinDeCombat', hero: 'manuel', label: 'Résistance',
@@ -421,7 +415,7 @@ describe('SONDE B — ids de bande UNIQUES dans la séquence', () => {
       const p = get().pendingCascade!;
       const cur = p.participants[p.cursor];
       vus.push({ kind: cur.kind, id: String(cur.id) });
-      const rows = cur.participants!.map((r) => ({ ...r, result: { roll: 50, target: r.target, sl: 0, success: true } }));
+      const rows = cur.participants!.map((r) => ({ ...r, result: { roll: 50, target: r.target, sl: drFixe(0), success: verdictFixe(true) } }));
       set({ pendingCascade: { ...p, participants: p.participants.map((s, k) => (k === p.cursor ? { ...s, participants: rows } : s)) } });
       get().jetValider('cascade');
     }
@@ -435,61 +429,38 @@ describe('SONDE B — ids de bande UNIQUES dans la séquence', () => {
 });
 
 /**
- * SONDE D — Exposition BOUT EN BOUT sur le banc du noyau (le cycle que ni l'unité ni le chemin de repos ne
- * jouent en entier) : bande de vague 0 à DEUX rangées → une seule offre un délestage (LDB 18 l.332,
- * seul h1 porte une Possession lourde) → « jeter » ANNULE l'échec de h1 et déclenche la construction
- * de la vague 1 → l'escalade y vaut 0 pour h1 (annulé) et 1 pour h2.
+ * SONDE D — Exposition de bout en bout sur le banc : deux rangées ratent, une seule offre un délestage ; « jeter » annule
+ * l'échec de h1, qui ne laisse aucun effet d'Exposition, et déclenche la vague 1 ; le second échec de h2 y est de rang 2.
+ * LDB 18 l.330, l.332
  */
-describe('SONDE D — Exposition (chaleur) de bout en bout : drop → cancelsRowId → vague N+1', () => {
-  it('la vague 1 porte priorFails { h1: 0, h2: 1 } — l’échec annulé ne compte que pour son porteur', () => {
+describe('SONDE D — Exposition (chaleur) de bout en bout : délestage → vague N+1', () => {
+  it('h1, délesté, rate la vague 1 au rang 1 ; h2 la rate au rang 2', () => {
     const heavy = { uid: 'sac', trappingId: 'grand-sac', label: 'Grand sac à dos', kind: 'misc', qualities: [], equipped: true, enc: 3 } as never;
     const h1 = h('h1'); h1.items = [heavy];
     const h2 = h('h2'); h2.items = [];
     set({ party: [h1, h2], pendingCascade: null, journal: [] } as never);
     applyEffects(get, set, [{ type: 'exposureNight', kind: 'chaleur', count: 2, target: 'groupe' }]);
-
-    const wave0 = get().pendingCascade!.participants[0];
-    expect(wave0.participants!.map((r) => r.id)).toEqual(['h1', 'h2']);
-    expect(wave0.meta?.waves).toBe(2);
-    // Les DEUX ratent leur Test.
-    const p = get().pendingCascade!;
-    const rows = wave0.participants!.map((r) => ({ ...r, result: { roll: 99, target: r.target, sl: -5, success: false } }));
-    set({ pendingCascade: { ...p, participants: p.participants.map((s, k) => (k === p.cursor ? { ...s, participants: rows } : s)) } });
-    get().jetValider('cascade');
-
-    // UN SEUL délestage inséré (h2 n'a rien de lourd à jeter — sa conséquence est immédiate).
     const cur = () => { const c = get().pendingCascade!; return c.participants[c.cursor]; };
+    const rater = () => {
+      const p = get().pendingCascade!;
+      const rows = cur().participants!.map((r) => ({ ...r, result: { roll: 99, target: r.target, sl: drFixe(-5), success: verdictFixe(false) } }));
+      set({ pendingCascade: { ...p, participants: p.participants.map((s, k) => (k === p.cursor ? { ...s, participants: rows } : s)) } });
+      get().jetValider('cascade');
+    };
+    const effets = (id: string) => (get().party.find((c) => c.id === id)!.activeEffects ?? []).filter((e) => e.effectId === 'exposition-chaleur').map((e) => e.characteristic).sort();
+
+    expect(cur().participants!.map((r) => r.id)).toEqual(['h1', 'h2']);
+    rater();
     expect(cur().kind).toBe('exposition-delestage');
     expect(cur().actorId).toBe('h1');
-    expect(cur().meta?.cancelsRowId).toBe(`${wave0.id}:h1`);
     get().jetRegler('cascade', 'choix', 'jeter', cur().id);
     get().jetValider('cascade');
+    expect(effets('h1'), 'l’échec annulé ne laisse aucune pénalité').toEqual([]);
+    expect(get().party.find((c) => c.id === 'h1')!.items).toHaveLength(0);
 
-    const wave1 = cur();
-    expect(wave1.kind).toBe('exposition-nocturne');
-    expect(wave1.meta?.wave).toBe(1);
-    expect(Object.fromEntries(wave1.participants!.map((r) => [r.id, r.meta?.priorFails])))
-      .toEqual({ h1: 0, h2: 1 }); // h1 : échec ANNULÉ par le délestage ; h2 : échec bien compté
-    expect(get().party.find((c) => c.id === 'h1')!.items).toHaveLength(0); // la Possession a bien été jetée
-  });
-});
-
-/** Le porteur d'une rangée d'Exposition se lit par `porteurParId` (#1426) : un réserviste d'une compagnie pilotée hors
- *  du groupe, absent des acteurs en jeu, garde son escalade d'une vague à la suivante. LDB 18 l.330 */
-describe('vague suivante d’Exposition : le porteur réserviste de la rangée', () => {
-  it('l’échec subi par le réserviste à la vague 0 dote sa rangée de vague 1 de priorFails 1', () => {
-    const r = h('r');
-    set({
-      party: [h('g')],
-      compagnies: [...get().compagnies, {
-        id: 'compagnie-pilotee', label: 'Compagnie pilotée', position: { lieu: 'lieu-de-fixture' }, reserve: [{ heros: r, lieu: null }],
-        pilotage: { profil: 'profil-de-fixture', dernierTour: 0 },
-      }],
-    } as never); // ids de fixture hors de l'index des ids
-    const [vague0] = exposureWaveBand([nuit({ id: 'expo-r', kind: 'exposition-nocturne', hero: 'r' })], 'chaleur', 2);
-    const ratee = { ...vague0, participants: vague0.participants!.map((row) => ({ ...row, result: { roll: 99, target: row.target, sl: -5, success: false } })) };
-
-    const [vague1] = nextExposureWave(get, ratee, [ratee]);
-    expect(vague1.participants!.map((row) => [row.id, row.meta?.priorFails])).toEqual([['r', 1]]);
+    expect(cur()).toMatchObject({ kind: 'exposition-nocturne', meta: { wave: 1 } });
+    rater();
+    expect(effets('h1'), 'h1 : premier échec réel, −10 Int/FM').toEqual(['force-mentale', 'intelligence']);
+    expect(effets('h2'), 'h2 : second échec, −10 aux autres Caractéristiques').toHaveLength(2 + 8);
   });
 });

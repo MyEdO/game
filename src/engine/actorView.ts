@@ -9,12 +9,13 @@
  * `noyau/combat/flowEval.ts` compose ce constructeur et l'enrichit du contexte de RÉSOLUTION (DR,
  * localisation, géométrie d'arène) que seul le combat connaît.
  */
+import { elanDe } from './elan';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { tableTotale } from '../lib/tableTotale';
 import { type Combatant, CHAR_KEYS } from './types';
 import { effectiveChar } from './characteristics';
-import { SIZE_ORDER, effectiveSize } from './size';
+import { SIZE_ORDER, cranDeTaille, effectiveSize } from './size';
 import { campOf } from './relations';
 import { aggregateCapabilities, chaosDomainOf } from './combatFeatures/dispatch';
 import { aPassifVisible } from './trauma';
@@ -33,7 +34,8 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
   const chaosDomain = chaosDomainOf(c, cat);
   const vue: ActorView = {
     id: c.id, woundsCurrent: c.wounds.current, woundsMax: c.wounds.max, size: SIZE_ORDER[effectiveSize(c.size)],
-    advantage: c.advantage ?? 0, camp: campOf(c),
+    cranDeTaille: cranDeTaille(c.size, cat),
+    advantage: elanDe(c), camp: campOf(c),
     groups: groupesDe(c, cat), talents: effectiveTalents(c, cat).map((t) => ({ id: t.talentId, spec: t.spec })), traits: (c.traits ?? []).map((t) => t.id), immunities: immunityTypes(c.traits, cat),
     conditions: Object.fromEntries((c.conditions ?? []).map((x) => [x.id, x.value ?? 1])), capabilities: aggregateCapabilities(c, cat),
     ...(chaosDomain ? { chaosDomain } : {}),

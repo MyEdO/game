@@ -1,3 +1,4 @@
+import { poserLElan } from '../engine/elan';
 import { findTrappingById } from '../data';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
@@ -243,7 +244,7 @@ function behavioralFloor(): void {
     seedBattleRng(2);
     const { H, E } = freshCombat();
     E.traits = [{ id: 'souffle', value: 14, arg: 'feu' }];
-    E.advantage = 2; E.characteristics['capacite-de-tir'] = 85; E.characteristics.endurance = 40; E.pos = { x: 5, y: 5 };
+    poserLElan(E, 2); E.characteristics['capacite-de-tir'] = 85; E.characteristics.endurance = 40; E.pos = { x: 5, y: 5 };
     H.pos = { x: 5, y: 8 };
     H.characteristics.agilite = 1; H.skills = H.skills.filter((s) => s.id !== 'esquive'); H.conditions = [];
     set({ battle: { ...get().battle!, turn: get().battle!.order.indexOf(E.id), acted: true } });
@@ -321,7 +322,7 @@ describe('Surfaçage « remonte-à-un-humain » — flip local (c)', () => {
     expect(seed, 'une graine de Maladresse existe').toBeGreaterThan(0);
     seedBattleRng(seed);
     const r = resolveAttack(get, E, H, firedWeapon(findTrappingById, get().scene, E, H, undefined, get().battle?.combatants))!; // résultat de Maladresse RÉEL (pas fabriqué)
-    set({ pendingAttack: { attackerId: E.id, targetId: H.id, location: r.res.location ?? null, result: r.res, victimId: r.victim?.id, weaponUid: E.weapons[0].uid } });
+    set({ pendingAttack: { attackerId: E.id, targetId: H.id, location: r.res.location ?? null, result: r.res, defenseEnv: r.defenseEnv, victimId: r.victim?.id, weaponUid: E.weapons[0].uid } });
     get().jetValider('attaque');
     // La défense du héros est SURFACÉE (#989) : `jetValider('attaque')` interpose SA fenêtre — le héros défend,
     // PUIS l'application reprend et la Maladresse de l'ennemi conduit remonte au nom de l'ennemi.

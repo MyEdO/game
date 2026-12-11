@@ -4,7 +4,8 @@
  * son rendu « format livre » (`formatTrait`). Aucune mutation. Même patron que
  * `engine/qualities/dispatch.ts`.
  */
-import { CHAR_KEYS, DIFFICULTY_LABELS, type CharKey, type Combatant } from '../types';
+import { elanDe } from '../elan';
+import { CHAR_KEYS, libelleDeDifficulte, type CharKey, type Combatant } from '../types';
 import { TRAITS } from './registry';
 import { sizeGap, type SizeCategory } from '../size';
 import { isOptionalNote, type TraitList, type TraitsDesignes, type OptionalEntry } from '../statEntry';
@@ -12,7 +13,7 @@ import { ARG_JOKER, type TraitPose } from '../../data/schemas/grammaire/referenc
 import { actorHasSkill } from '../skills';
 import { formaterIndiceRelatif, formaterParLocalisation } from '../classementDeTrait';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { libelleDeSpecSource } from '../../data/schemas/catalogue/libelles';
 import type { TraitCapabilities } from '../../data/schemas/defs/traits';
 import type { PassiveMod } from '../ops';
@@ -69,7 +70,7 @@ function formaterTrait(t: TraitPose, lireArg: (id: string, def: TraitData | unde
     return (carac?.nature === 'roll' ? carac.abr : undefined) ?? cle;
   });
   const rel = relatif ? ` (${relatif})` : '';
-  const aspect = [t.arg ? lireArg(t.id, td, t.arg) : '', t.difficulte ? `Difficulté ${DIFFICULTY_LABELS[t.difficulte]}` : ''].filter(Boolean).join(', ');
+  const aspect = [t.arg ? lireArg(t.id, td, t.arg) : '', t.difficulte ? `Difficulté ${libelleDeDifficulte(t.difficulte, coeurDeLaPartie(cat))}` : ''].filter(Boolean).join(', ');
   const arg = t.parLocalisation ? ` (${formaterParLocalisation(t.parLocalisation)})` : aspect ? ` (${aspect})` : '';
   const range = t.range != null ? ` (${t.range})` : '';
   const conferes = (t.confere ?? []).map((c) => ` (${formaterTrait(c, lireArg, cat)})`).join('');
@@ -105,7 +106,12 @@ const SPEC_SOURCE_KEY: Record<SpecsSource, MsgKey> = {
   weaponsRanged: 'specSrc.weapon',
   exposureLevels: 'specSrc.exposure',
   difficulties: 'specSrc.difficulty',
+  potions: 'specSrc.potion',
+  lieuxDeLaCarte: 'specSrc.lieu',
 };
+
+/** Le nom de ce que désigne la source de spécialisations `src` (« Potion »). */
+export const nomDeLaSourceDeSpecs = (src: SpecsSource): string => t(SPEC_SOURCE_KEY[src]);
 
 /** Squelette d'ARGUMENT d'un Trait DÉRIVÉ de son schéma (sous-titre du Codex, remplace le champ figé
  *  `prefix`) : `(Indice)` (libellé de `indice`), puis le nom du pool `specsSource` (« (Type de dégâts) »),
@@ -114,7 +120,7 @@ const SPEC_SOURCE_KEY: Record<SpecsSource, MsgKey> = {
 export function traitArgSkeleton(def: Pick<TraitData, 'indice' | 'specsSource' | 'range'>): string | undefined {
   const parts: string[] = [];
   if (def.indice) parts.push(t('traitArg.paren', { what: def.indice.label }));
-  if (def.specsSource) parts.push(t('traitArg.paren', { what: t(SPEC_SOURCE_KEY[def.specsSource]) }));
+  if (def.specsSource) parts.push(t('traitArg.paren', { what: nomDeLaSourceDeSpecs(def.specsSource) }));
   if (def.range) parts.push(t('traitArg.paren', { what: t('traitArg.range') }));
   return parts.length ? parts.join(' ') : undefined;
 }
@@ -281,7 +287,7 @@ export function isPainless(traits: TraitList | undefined, cat: Catalogue = catal
 // ── Psychologie / IA ──────────────────────────────────────────────────────────────────────────────
 /** Belliqueux (LDB 85 l.51) : immunité psy si plus d'Avantages que `foesMaxAdvantage`. */
 export function bellicosePsychImmune(c: Pick<Combatant, 'traits' | 'advantage'>, foesMaxAdvantage: number, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return traitCapability(c.traits, 'psychImmuneIfAhead', cat) && (c.advantage ?? 0) > foesMaxAdvantage;
+  return traitCapability(c.traits, 'psychImmuneIfAhead', cat) && elanDe(c) > foesMaxAdvantage;
 }
 
 /** Fabriqué (LDB 85 l.142). */
@@ -323,7 +329,7 @@ export function accepteUnCavalier(
 ): boolean {
   const exigee = entreeDe('creatures', monture.creatureId, cat)?.competenceDuCavalier;
   return traitCapability(monture.traits, 'monture', cat)
-    && sizeGap(cavalier.size, monture.size) <= 0
+    && sizeGap(cavalier.size, monture.size, cat) <= 0
     && (!exigee || actorHasSkill(cavalier, exigee));
 }
 
@@ -376,7 +382,8 @@ export function runMultiplier(traits: TraitList | undefined, cat: Catalogue = ca
   return 1;
 }
 
-/** Vision nocturne / Infravision : voit dans l'obscurité (annule la pénalité d'obscurité). */
+/** Voit dans l'obscurité comme en plein jour (Infravision) : toute case est en pleine lumière pour lui. LDB 85 l.191 ;
+ *  CRB 115 l.80-82 */
 export function traitSeesInDark(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   return (traits ?? []).some((t) => !!entreeDe('traits', t.id, cat)?.capabilities?.seesInDark);
 }

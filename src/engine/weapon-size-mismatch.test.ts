@@ -4,6 +4,7 @@
  * Portée couverte ICI : le maniement d'armes (`attackModifiers`, Corps à corps/Projectiles). Le lot données
  * pose `sizeFor` sur le catalogue ogre ; les Tests hors combat (compétences/UI) restent hors périmètre.
  */
+import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -58,10 +59,10 @@ const cat = catalogueDeTest({
 });
 
 const PAS_A_SA_TAILLE = refDeRegle('possession-pas-a-sa-taille');
-const attacker = (size?: Combatant['size']): Combatant => ({ advantage: 0, conditions: [], skills: [], size } as unknown as Combatant);
+const attacker = (size?: Combatant['size']): Combatant => ({ advantage: elanFixe(0), conditions: [], skills: [], size } as unknown as Combatant);
 const weapon = (sizeFor?: Weapon['sizeFor']): Weapon => ({ name: 'Massue', type: 'melee', hands: 1, qualities: [], sizeFor }) as unknown as Weapon;
 const objet = (id: string) => itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)! as unknown as Weapon;
-const lignesDAttaque = (porteur: Combatant, w: Weapon) => attackModifiers(porteur, null, w, { kind: 'melee' }, cat);
+const lignesDAttaque = (porteur: Combatant, w: Weapon) => attackModifiers(porteur, null, w, { kind: 'melee' }, cat).mods;
 
 describe('sizeFor — pénalité de Taille (ADE II 2 l.753)', () => {
   it('0 excédent : `sizeFor` EGAL à la Taille du porteur → aucune ligne', () => {

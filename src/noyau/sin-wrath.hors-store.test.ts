@@ -13,6 +13,7 @@ import type { CastResult } from '../engine/magic';
 import { entreeEnRencontre } from '../engine/persistence';
 import { liveTableDecl } from './cascade';
 import { texteRedige } from '../hote/journal.testkit';
+import { drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -29,7 +30,7 @@ function priestParty(sin: number) {
 /** Pose un pendingCast au résultat FIGÉ (jet contrôlé) puis « Appliquer ». */
 function confirmPrayerWithRoll(casterId: string, targetId: string, roll: number, ok = true) {
   const result: CastResult = {
-    cast: ok, roll, target: 60, sl: ok ? 1 : -1, isCritical: false, isFumble: false,
+    cast: ok, roll, target: 60, sl: drFixe(ok ? 1 : -1), isCritical: false, isFumble: false,
   };
   banc.setState({
     pendingCast: { casterId, targetId, spellId: 'benediction-de-guerison', missile: false, result },
@@ -77,7 +78,7 @@ describe('Péché et Colère Divine (LDB 40)', () => {
   it('Maladresse de Prière : UNE seule Colère (pas de double déclenchement unités+Maladresse), Péché −1', () => {
     const { priest, ally, party } = priestParty(2);
     banc.setState({ party });
-    const result: CastResult = { cast: false, roll: 22, target: 20, sl: -1, isCritical: false, isFumble: true };
+    const result: CastResult = { cast: false, roll: 22, target: 20, sl: drFixe(-1), isCritical: false, isFumble: true };
     banc.setState({
       pendingCast: { casterId: priest.id, targetId: ally.id, spellId: 'benediction-de-guerison', missile: false, result },
     });

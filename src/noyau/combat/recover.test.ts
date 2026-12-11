@@ -1,14 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { resolveRecoverTest } from './recover';
+import { appliquerLaRecuperation, resolveRecoverTest } from './recover';
 import type { Combatant } from '../../engine/types';
-import { catalogueDeTest, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
-import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
+import { faitsDe } from '../../engine/faits';
+import { idsDeTest } from '../../engine/idsDeTest.testkit';
+import type { Get } from '../flowTypes';
 
-/**
- * `resolveRecoverTest` — SOURCE UNIQUE des paramètres du Test de récupération par Action (LDB 16 l.66/84),
- * lue de la donnée `EtatData.recover`. Partagée par l'IA (combatFlow) et le flux joueur (combatSlice) ;
- * fin du `if state === empetre … else athletisme` dupliqué. Pin de la résolution (skill/opposé/source).
- */
 const mk = (over: Partial<Combatant>): Combatant =>
   (blessuresSurLeProfil({ id: 'c', name: 'C', kind: 'ennemi', conditions: [], skills: [], characteristics: { force: 40, agilite: 35 } as never,
      wounds: blessuresDeBase(10), ...over }) as unknown as Combatant);
@@ -39,7 +37,7 @@ describe('resolveRecoverTest (LDB 16 l.66/84) — données EtatData.recover', ()
 
   it('Empêtré + escapeStrength FIGÉE : Test OPPOSÉ de Force contre cette valeur (priorité, même source absente)', () => {
     const c = mk({ conditions: [{ id: 'empetre', value: 1, escapeStrength: 55, sourceId: 'ghost' }] });
-    const r = resolveRecoverTest(c, 'empetre', undefined, catalogue)!; // pas de battle → source vivante introuvable, mais escapeStrength prime
+    const r = resolveRecoverTest(c, 'empetre', undefined, catalogue)!;
     expect(r.opposition).toBeDefined();
     expect(r.opposition?.value).toBe(55);
     expect(r.skillLabel).toBe('Force');
@@ -50,7 +48,7 @@ describe('resolveRecoverTest (LDB 16 l.66/84) — données EtatData.recover', ()
     const src = mk({ id: 's', label: 'Toile', characteristics: { force: 62 } as never });
     const r = resolveRecoverTest(c, 'empetre', { combatants: [c, src] }, catalogue)!;
     expect(r.opposition).toBeDefined();
-    expect(r.opposition?.value).toBe(62); // Force de la source vivante
+    expect(r.opposition?.value).toBe(62);
     expect(r.opposition?.label).toBe('Toile');
   });
 
@@ -66,14 +64,14 @@ describe('resolveRecoverTest (LDB 16 l.66/84) — données EtatData.recover', ()
     expect(resolveRecoverTest(c, 'sonne', undefined, catalogue)).toBeNull();
   });
 
-  it('Empêtré (Filet, Zoo Impérial p.29) + escapeThreshold FIGÉ : Test NON opposé, DR ≥ Indice exigé', () => {
+  it('Empêtré (ZI 02 l.176) + escapeThreshold FIGÉ : Test NON opposé, DR ≥ Indice exigé', () => {
     const c = mk({ conditions: [{ id: 'empetre', value: 1, escapeThreshold: 3, sourceId: 'gobelin' }] });
-    const r = resolveRecoverTest(c, 'empetre', undefined, catalogue)!; // priorité sur escapeStrength/source vivante
+    const r = resolveRecoverTest(c, 'empetre', undefined, catalogue)!;
     expect(r.opposition).toBeUndefined();
     expect(r.opposition?.value).toBeUndefined();
     expect(r.requireSl).toBe(3);
     expect(r.skillLabel).toBe('Force');
-    expect(r.difficulty).toBe('intermediaire'); // Test de Force Intermédiaire (+0)
+    expect(r.difficulty).toBe('intermediaire');
   });
 
   it('escapeThreshold prioritaire sur escapeStrength si les deux sont posées (mutuellement exclusifs en donnée)', () => {
@@ -112,4 +110,36 @@ it('lit la récupération et son opposition dans le catalogue privé du même ac
   });
   expect(resolveRecoverTest(acteur, id, bataille, sans)).toBeNull();
   expect(resolveRecoverTest(acteur, id, bataille, avec)).toEqual(premier);
+});
+
+// LDB 16 l.66, l.84
+it('retire les pions de l’État privé et applique la sortie déclarée dans le catalogue du Get', () => {
+  const id = 'entrave-de-recuperation-du-temoin';
+  const suite = 'trace-de-recuperation-du-temoin';
+  const entrave = { ...etat, id, label: 'Entrave du témoin' };
+  const trace = { ...etat, id: suite, label: 'Trace du témoin' };
+  const sansSortie = catalogueDeTest({ 'reglesOptionnelles.json': REGLES_DES_FLUX, 'etats.json': [entrave] });
+  const avecSortie = catalogueDeTest({
+    'reglesOptionnelles.json': REGLES_DES_FLUX,
+    'etats.json': [{ ...entrave, aLaSortie: [{ op: 'condition', id: { id: suite } }] }, trace],
+  });
+  let courant = sansSortie;
+  const get: Get = () => ({ catalogue: courant, forgerUnId: idsDeTest }) as ReturnType<Get>;
+  const jouer = () => {
+    const porteur = combattantDeTest({ id: 'c', kind: 'heros', conditions: [{ id, value: 2 }] });
+    const faits = faitsDe(appliquerLaRecuperation(get, porteur, id, { success: true, netSL: 1 }));
+    return { pions: porteur.conditions.map(({ id, value }) => ({ id, value })), faits };
+  };
+  const retrait = { genre: 'etat', cible: 'c', camp: 'groupe', id, valeur: -2 };
+  const premier = jouer();
+  expect(premier).toEqual({ pions: [], faits: [retrait] });
+
+  courant = avecSortie;
+  expect(jouer()).toEqual({
+    pions: [{ id: suite, value: 1 }],
+    faits: [retrait, { genre: 'etat', cible: 'c', camp: 'groupe', id: suite, valeur: 1 }],
+  });
+
+  courant = sansSortie;
+  expect(jouer()).toEqual(premier);
 });

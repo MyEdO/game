@@ -12,6 +12,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { garanti } from '../lib/garanti';
 import { estUnAnimal, refusDuTestDeSoin, soinDOuverture, stopBleedOutcome } from '../engine/healing';
 import type { Combatant } from '../engine/types';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 const soigneur = (skills: string[]): Combatant => {
@@ -85,7 +86,7 @@ describe('Soin aux animaux au noyau : le chien compagnon soigné en combat', () 
     banc.getState().ouvrirLaGuerison(patientId);
     banc.getState().jetLancer('soins');
     const ph = garanti(banc.getState().pendingHeal, patientId, 'soin');
-    banc.setState({ pendingHeal: { ...ph, roll: success ? 10 : 99, success, sl } });
+    banc.setState({ pendingHeal: { ...ph, roll: success ? 10 : 99, success: verdictFixe(success), sl: drFixe(sl) } });
     const intBonus = garanti(banc.getState().pendingHeal, patientId, 'soin').intBonus;
     banc.getState().jetValider('soins');
     return { test: ph.test, intBonus };

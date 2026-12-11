@@ -6,12 +6,12 @@ import type { EntreeDuJournal, RecapTone } from '../engine/journal';
 // cycle : `pendings.ts` et `rollSeam.ts` l'importent tous deux. Le ton est `RecapTone` (`engine/journal.ts`).
 
 /** Les genres dont la hausse est une perte pour la cible : pions d'État, Corruption, Péché, privation, séquelles,
- *  maladie, jours de maladie, échecs à l'alcool. */
-const HAUSSE_EN_PERTE: ReadonlySet<FaitApplique['genre']> = new Set(['etat', 'corruption', 'peche', 'privation', 'sequelle', 'maladie', 'dureeDeMaladie', 'ivresse']);
+ *  maladie, mutation, jours de maladie, échecs à l'alcool. */
+const HAUSSE_EN_PERTE: ReadonlySet<FaitApplique['genre']> = new Set(['etat', 'corruption', 'peche', 'privation', 'sequelle', 'maladie', 'mutation', 'dureeDeMaladie', 'ivresse']);
 
 /** Le sens du fait pour sa cible : gain ou perte selon le signe de sa variation, inversé pour un genre dont la hausse
  *  est une perte (`HAUSSE_EN_PERTE`) et pour un prix d'achat ; perte pour la Localisation qu'une Blessure critique
- *  frappe et pour l'objet entamé, brisé ou lâché ; gain pour la Corruption écartée ; `null` pour un fait sans
+ *  frappe et pour l'objet entamé, brisé, perdu ou lâché ; gain pour la Corruption écartée ; `null` pour un fait sans
  *  variation, une op posée ou une affliction psychologique. */
 function sensPourLaCible(f: FaitApplique): 'gain' | 'perte' | null {
   if (f.genre === 'localisation') return 'perte';
@@ -59,12 +59,13 @@ export function recapDe(entrees: readonly EntreeDuJournal[]): RecapLine[] {
 }
 
 /** Un ÉVÉNEMENT RACONTÉ du jour (#371, #4574) : un récit (titre et texte verbatim de l'entrée tirée, règle 5
- *  d'AGENTS.md), distinct d'une `RecapLine` de routine ; `source` : la table et l'id de son entrée ; `jet` : le dé
- *  naturel et le dé effectif du tirage (`CascadeTableResult.roll`, `.die`), absent d'un événement forcé. */
+ *  d'AGENTS.md), distinct d'une `RecapLine` de routine ; `source` : la table et l'id de son entrée, dont la fiche porte la
+ *  prose adressée au livre quand l'entrée n'a pas de texte (`text`) ; `jet` : le dé naturel et le dé effectif du tirage
+ *  (`CascadeTableResult.roll`, `.die`), absent d'un événement forcé. */
 export interface RecapEvent {
   source: { table: string; id: string };
   title: string;
-  text: string;
+  text?: string;
   jet?: { naturel: number; effectif: number };
   tone?: RecapTone;
 }
@@ -79,7 +80,7 @@ interface DayPhaseDef {
 
 const DAY_PHASE_CATALOG: DayPhaseDef[] = [
   { key: 'activites', match: (k) => k.startsWith('etapePoste') || k.startsWith('etapeBilan') || k === 'choixDActiviteSupplementaire' || k === 'etapeFinDEtape' || k === 'etapeExposition' },
-  { key: 'rencontre', match: (k) => k.startsWith('perilATerre') },
+  { key: 'rencontre', match: (k) => k.startsWith('rencontreDeVoyage') },
   { key: 'route', match: (k) => k.startsWith('rythmeForceATerre') },
 ];
 

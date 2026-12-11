@@ -11,7 +11,7 @@ const entrees = [
   {
     id: 'livre-de-la-suite', type: 'books', label: 'Livre de la suite', abbr: 'LS',
     language: 'VF', folder: 'Bibliothèque de test', desc: 'Présentation du livre.',
-    dir: 'Livre de test', pdf: null, coeur: 'test', teneur: 'mixte', niveauDeSection: 3,
+    dir: 'Livre de test', pdf: null, coeur: '5e', teneur: 'mixte', niveauDeSection: 3,
   },
   { id: 'annexe-de-la-suite', type: 'books', label: 'Annexe de la suite', abbr: 'AS', language: null, folder: null },
 ] satisfies NonNullable<LivreDeTest['books.json']>;
@@ -75,13 +75,9 @@ describe('atelier — tout champ optionnel d’un livre se vide par le geste (#1
     expect(validateDataset(FILE, datasetAvec('desc', null), CAT)).not.toBeNull();
   });
 
-  it('une graphie de cœur NON normalisée reste REFUSÉE, et le message nomme la règle', () => {
-    const erreur = validateDataset(FILE, datasetAvec('coeur', '5E '), CAT);
-    expect(erreur).not.toBeNull();
-    expect(erreur).toMatch(/graphie normalisée/);
-  });
-
-  it('la chaîne VIDE reste REFUSÉE sur un cœur — vider se dit `null`, pas `""`', () => {
+  it('le CŒUR est un enum NOMMÉ : l’atelier en rend une LISTE, et une valeur hors domaine est REFUSÉE', () => {
+    expect(CHAMPS.find((c) => c.key === 'coeur')?.kind).toBe('select');
+    expect(validateDataset(FILE, datasetAvec('coeur', '5E '), CAT)).not.toBeNull();
     expect(validateDataset(FILE, datasetAvec('coeur', ''), CAT)).not.toBeNull();
   });
 });

@@ -26,6 +26,7 @@ import { emptyScene } from '../../../src/noyau/monde/scene';
 import { tousLesHerosDeScenario } from '../../../src/scenes/test-scenarios/_heros';
 import { etablissementDeTest, lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../../../src/engine/journal.testkit';
+import { drFixe, verdictFixe } from '../../../src/engine/tests.testkit';
 
 let ouvert: Pont | null = null;
 afterEach(() => { ouvert?.appeler('quitter'); ouvert = null; vi.restoreAllMocks(); });
@@ -67,9 +68,9 @@ describe('projection.jets[].consequences : la prévision d’attaque', () => {
       const ennemi = g().battle!.combatants.find((c) => c.kind !== 'heros')!;
       heros.weapons = [{ label: 'Hache', type: 'melee', hand: 'main', damage: { plusBF: true, flat: 0, bare: true }, qualities: [{ id: 'taille' }] } as Weapon];
       banc.setState({
-        pendingAttack: { attackerId: heros.id, targetId: ennemi.id, location: null, result: {
+        pendingAttack: { attackerId: heros.id, targetId: ennemi.id, location: null, defenseEnv: { parade: [], esquive: [] }, result: {
           hit: true, attackerRoll: 23, netSL: 2, location: 'corps', damage: 5, woundsLost: 1, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-          attackerDetail: { label: 'Corps à corps', target: 45, roll: 23, sl: 2, success: true } as never,
+          attackerDetail: { label: 'Corps à corps', target: 45, roll: 23, sl: drFixe(2), success: verdictFixe(true) } as never,
         } },
         pendingCascade: cascadeDeTest([{ id: 'attack-jet', kind: 'jetDAttaque', jet: 'attaque', actorId: heros.id }], { title: 'Attaque', icon: 'action/attaquer', purpose: 'combat' }),
       });
@@ -132,7 +133,7 @@ describe('projection.jets[].consequences : la Corruption et le prix prévus', ()
       const g = banc.getState;
       g().fixerLeGroupe([createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Sigmund', id: 'h-sigmund', seed: 101, talentsRolled: false })]);
       applyEffects(g, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId: 'h-sigmund' }]);
-      banc.setState({ pendingCorruption: { ...g().pendingCorruption!, roll: 99, target: 30, sl: -7, success: false } });
+      banc.setState({ pendingCorruption: { ...g().pendingCorruption!, roll: 99, target: 30, sl: drFixe(-7), success: verdictFixe(false) } });
     })).toEqual([{ genre: 'corruption', valeur: 1, qui: 'h-sigmund', ton: 'echec', detail: { total: 1 } }]);
   });
 
@@ -143,11 +144,12 @@ describe('projection.jets[].consequences : la Corruption et le prix prévus', ()
       const sc = emptyScene('scene-test', 4, 4); sc.id = 'm';
       sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville' } } as never);
       g().fixerLeGroupe([heros]);
-      banc.setState({ scene: sc, merchant: null, merchantStocks: {}, pendingBargain: null } as never);
+      banc.setState({ scene: sc, merchant: null, merchantStocks: {} } as never);
       g().ouvrirLeMarchand('pnj');
+      imposerLesD100(99);
       g().fenetreChoisir('marchand', 'marchander', 'achat');
-      imposerLesD100(1, 99);
-      g().jetLancer('marchandage');
+      imposerLesD100(1);
+      g().jetLancer('cascade', g().pendingCascade!.participants[0].id);
     })).toEqual([{ genre: 'prix', valeur: -20, qui: heros.id, ton: 'reussite', detail: { sens: 'achat' } }]);
   });
 });

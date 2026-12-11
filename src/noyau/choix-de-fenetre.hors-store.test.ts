@@ -19,6 +19,8 @@ import { refusDeLaValidationNommee } from './validationDeFenetre';
 import { withBourseMoney } from '../engine/bourse';
 import type { Combatant } from '../engine/types';
 import { texteDe } from '../engine/journal.testkit';
+import { lesDesA } from './battleRng.testkit';
+import { etapeCourante } from './cargaison.testkit';
 
 /** Coop : l'hôte (siège 0) et un invité (siège 1), un héros chacun. */
 function hoteEtUnInvite(banc: Banc): { a: string; b: string } {
@@ -286,11 +288,11 @@ describe('fenetreChoisir', () => {
       const ligne = (uid: string, trappingId: string) => ({ uid, label: trappingId, magic: true, effect: { type: 'giveTrapping', objet: { id: trappingId }, identified: false } });
       banc.setState({ pendingVictory: null, merchant: null, pendingRest: null, pendingLoot: { title: 'Coffre', gear: [ligne('L0', 'epee'), ligne('L1', 'dague')] } } as never);
       banc.getState().evaluerLObjet('L1');
-      const pa = banc.getState().pendingAppraise!;
-      expect(pa.gear).toEqual({ scope: 'butin', uid: 'L1' });
+      const etape = etapeCourante(banc.getState);
+      expect(etape.meta?.aEvaluer).toBe('L1');
       banc.getState().fenetreChoisir('butin', 'ligne', 'L0', a);
-      banc.setState({ pendingAppraise: { ...pa, roll: 10, success: true, sl: 2 } });
-      banc.getState().jetValider('evaluation');
+      lesDesA(1, 10, () => banc.getState().jetLancer('cascade', etape.id));
+      banc.getState().jetValider('cascade');
       expect(banc.getState().pendingLoot?.gear.map((g) => [g.uid, g.effect!.identified]), 'la dague, révélée').toEqual([['L1', undefined]]);
     });
 

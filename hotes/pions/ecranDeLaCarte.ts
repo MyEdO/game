@@ -7,7 +7,7 @@
  * panneau du projet), la mini-carte et son cadre de vue, le zoom, le geste du coin (l'appel du projet) et le socle,
  * chaque compagnie en carte.
  *
- * On la glisse au pointeur, on la rapproche à la molette, au double clic, au clavier (flèches, + et −, Échap) et aux
+ * On la glisse au pointeur, on la rapproche à la molette (`reconnaitreLesGestes`), au double clic, au clavier (flèches, + et −, Échap) et aux
  * ronds du zoom, chaque changement de cran glissé d'une fenêtre à l'autre ; un clic sur un pion, une carte du socle ou
  * un lieu le choisit, un clic dans le vide le lâche ; la mini-carte recentre la vue. Un geste du projet (`data-…` de son
  * appel, de ses panneaux, de ses rencontres) n'est pas lu ici : le projet l'écoute sur la même racine, puis redessine
@@ -22,7 +22,8 @@ import {
 } from './compagnies';
 import { ajusterLaScene, cadreA, CADRES, ecran, place, type Rect } from '../kit/ecran';
 import { carte, cartouche } from '../kit/figures';
-import { croix, esc, jauge, plaque, rond, type Apercu, type DessinDIcone } from '../kit/kit';
+import { reconnaitreLesGestes } from '../kit/gestes';
+import { croix, esc, jauge, plaque, reposerLesRondsDuZoom, rond, rondsDuZoom, type Apercu, type DessinDIcone } from '../kit/kit';
 import { ligneDeListe, puce } from '../kit/listes';
 import { glose, ligne, rubrique } from '../kit/textes';
 import { piedsDesPions, pointDeLaCompagnie, quandDuMonde, teintesDesFactions } from '../../src/hote/projection';
@@ -35,7 +36,8 @@ export type RencontreDeLaCarte = RencontreAMarquer & { geste: string };
 
 /** Ce que le projet montre sur l'écran de la carte : le cartouche (son nom, sa ligne, son étiquette, le dessin de son
  *  médaillon), le
- *  plan et ses dessins, les rencontres à marquer, ses panneaux, son appel du coin et ce qui l'avertit (`null` : rien),
+ *  plan et ses dessins, les rencontres à marquer, ses panneaux, son appel du coin (`fermee` : il ne se presse pas) et ce
+ *  qui l'avertit (`null` : rien),
  *  et les dessins des gestes de l'écran (`DessinDIcone` : `interface/fermer`, `interface/zoom-avant`,
  *  `interface/zoom-arriere`, et celui qui centre la vue). */
 export interface EcranDeLaCarte {
@@ -44,7 +46,7 @@ export interface EcranDeLaCarte {
   motifs: DessinsDeLaCarte;
   rencontres: readonly RencontreDeLaCarte[];
   panneaux: readonly PanneauDeLaCarte[];
-  appel: { libelle: string; attrs: string; icone: DessinDIcone };
+  appel: { libelle: string; attrs: string; icone: DessinDIcone; fermee: boolean };
   avertissement: string | null;
   icones: { fermer: DessinDIcone; zoomAvant: DessinDIcone; zoomArriere: DessinDIcone; centrer: DessinDIcone };
 }
@@ -66,10 +68,6 @@ const PAS_DES_PIONS = 900;
 const PAS_DU_CLAVIER = 0.12;
 /** Chaque flèche du clavier et le sens où elle déplace la fenêtre. */
 const FLECHES: Readonly<Record<string, readonly [number, number]>> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-/** Le déplacement du pointeur, en pixels, au-delà duquel un appui glisse la carte au lieu de cliquer. */
-const SEUIL_DU_GLISSER = 5;
-/** Ce que la molette doit cumuler pour changer de cran. */
-const CRAN_DE_LA_MOLETTE = 60;
 
 /** Les nombres d'une `viewBox`. */
 const boite = (v: string): number[] => v.split(' ').map(Number);
@@ -236,6 +234,8 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
     const c = m.monde.compagnies.find((x) => x.id === (choix as { compagnie: string }).compagnie)!;
     return cadreA(PLACES.panneau, panneauDeLaCompagnie(m, c, teinte()(c.faction)), { ...o, ruban: 'Compagnie' });
   };
+  /** Les ronds du zoom, à leur place, chacun fermé au cran de sa borne. */
+  const zoom = () => rondsDuZoom(m.icones, { rapprocher: vue.niveau < m.monde.niveaux.length - 1, eloigner: vue.niveau > 0 }, place(PLACES.zoom));
   const poserLeHud = () => {
     const t = teinte();
     const ouvert = choix && 'panneau' in choix ? choix.panneau : null;
@@ -252,8 +252,8 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
         + `<div class="ronds-de-la-carte" ${place(PLACES.ronds)}>${m.panneaux.map((p) => rond(p.icone, esc(p.nom), `data-panneau="${esc(p.id)}" aria-pressed="${p.id === ouvert}"`, 'grand', { arme: p.id === ouvert })).join('')}</div>`
         + panneau()
         + cadreA(PLACES.miniCarte, miniCarte(m, vue, t), { fond: 'bois', classe: 'mini-carte' })
-        + `<div class="zoom-de-la-carte" ${place(PLACES.zoom)}>${rond(m.icones.zoomAvant, 'Rapprocher', 'data-zoom="1"', 'moyen', { ferme: vue.niveau === m.monde.niveaux.length - 1 })}${rond(m.icones.zoomArriere, 'Éloigner', 'data-zoom="-1"', 'moyen', { ferme: vue.niveau === 0 })}</div>`
-        + `<div class="appel-de-la-carte" ${place(PLACES.appel)}>${plaque(esc(m.appel.libelle), m.appel.attrs, { icone: m.appel.icone, armee: true, taille: 'appel' })}</div>`,
+        + zoom()
+        + `<div class="appel-de-la-carte" ${place(PLACES.appel)}>${plaque(esc(m.appel.libelle), m.appel.attrs, { icone: m.appel.icone, armee: !m.appel.fermee, fermee: m.appel.fermee, taille: 'appel' })}</div>`,
       socle: { cartes, vide: 'Aucune compagnie sur la carte.' },
     });
     ajusterLaScene(720);
@@ -312,11 +312,9 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
     vue = bornerLaVue(m.monde, { niveau, centre: { x: p.x + (vue.centre.x - p.x) * r, y: p.y + (vue.centre.y - p.y) * r } });
     poserLaCarte();
     glisser(de);
-    const focus = (document.activeElement as HTMLElement | null)?.dataset.zoom;
-    hud.querySelector('.zoom-de-la-carte')!.outerHTML = `<div class="zoom-de-la-carte" ${place(PLACES.zoom)}>${rond(m.icones.zoomAvant, 'Rapprocher', 'data-zoom="1"', 'moyen', { ferme: vue.niveau === m.monde.niveaux.length - 1 })}${rond(m.icones.zoomArriere, 'Éloigner', 'data-zoom="-1"', 'moyen', { ferme: vue.niveau === 0 })}</div>`;
+    reposerLesRondsDuZoom(hud.querySelector('.ronds-du-zoom')!, zoom());
     ajusterLaScene(720);
     poserLeCadreDeVue();
-    if (focus) hud.querySelector<HTMLButtonElement>(`[data-zoom="${focus}"]:not([disabled])`)?.focus();
   };
   /** Centre la vue sur le point `p` du plan, glissée. */
   const centrer = (p: { x: number; y: number }) => {
@@ -353,17 +351,17 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
     return { x: (b[0] + (x - r.left - dx) / e) / m.monde.cadre.w, y: (b[1] + (y - r.top - dy) / e) / m.monde.cadre.h };
   };
 
-  /** L'appui du pointeur : où il a commencé, le centre de la vue alors, s'il glisse la carte, s'il est sur la mini-carte. */
-  let appui: { x: number; y: number; centre: VueDeLaCarte['centre']; glisse: boolean; mini: boolean } | null = null;
-  let molette = 0;
+  /** L'appui du pointeur sur la mini-carte : la vue suit le pointeur tant qu'il dure ; et la carte glisse-t-elle. */
+  let surLaMiniCarte = false;
+  let glisse = false;
   racine.addEventListener('pointerdown', (e) => {
     const mini = (e.target as Element).closest<SVGSVGElement>('svg.mini-carte-du-monde');
     if (!mini && !fond.contains(e.target as Node)) return;
     e.preventDefault();
-    if (!mini) fond.focus({ preventScroll: true });
-    if (mini) mini.setPointerCapture?.(e.pointerId);
-    appui = { x: e.clientX, y: e.clientY, centre: vue.centre, glisse: false, mini: !!mini };
-    if (mini) montrer({ ...vue, centre: sousLaMiniCarte(e.clientX, e.clientY) });
+    if (!mini) return fond.focus({ preventScroll: true });
+    mini.setPointerCapture?.(e.pointerId);
+    surLaMiniCarte = true;
+    montrer({ ...vue, centre: sousLaMiniCarte(e.clientX, e.clientY) });
   });
   /** La vue que le dernier déplacement du pointeur demande, montrée à l'image suivante : une seule par image. */
   let aMontrer: VueDeLaCarte | null = null;
@@ -372,27 +370,29 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
     aMontrer = v;
   };
   racine.addEventListener('pointermove', (e) => {
-    if (!appui) return;
-    if (appui.mini) return montrerALImage({ ...vue, centre: sousLaMiniCarte(e.clientX, e.clientY) });
-    if (!appui.glisse && Math.hypot(e.clientX - appui.x, e.clientY - appui.y) < SEUIL_DU_GLISSER) return;
-    if (!appui.glisse) fond.setPointerCapture?.(e.pointerId);
-    appui.glisse = true;
-    fond.classList.add('glisse');
-    const { e: pixels } = ecranDe(boiteDeLaCarte());
-    montrerALImage({ ...vue, centre: { x: appui.centre.x - (e.clientX - appui.x) / pixels / m.monde.cadre.w, y: appui.centre.y - (e.clientY - appui.y) / pixels / m.monde.cadre.h } });
+    if (surLaMiniCarte) montrerALImage({ ...vue, centre: sousLaMiniCarte(e.clientX, e.clientY) });
+  });
+  reconnaitreLesGestes(fond, {
+    glisser: (dx, dy) => {
+      glisse = true;
+      const v = aMontrer ?? vue;
+      const { e: pixels } = ecranDe(boiteDeLaCarte());
+      montrerALImage({ ...v, centre: { x: v.centre.x - dx / pixels / m.monde.cadre.w, y: v.centre.y - dy / pixels / m.monde.cadre.h } });
+    },
+    zoomer: (pas, p) => zoomer(pas, sousLePointeur(p.x, p.y)),
   });
   const lacherLAppui = () => {
     if (aMontrer) montrer(aMontrer);
     aMontrer = null;
-    if (appui && (appui.glisse || appui.mini)) fixer();
-    fond.classList.remove('glisse');
-    setTimeout(() => { appui = null; });
+    if (glisse || surLaMiniCarte) fixer();
+    glisse = false;
+    setTimeout(() => { surLaMiniCarte = false; });
   };
   racine.addEventListener('pointerup', lacherLAppui);
   racine.addEventListener('pointercancel', lacherLAppui);
   racine.addEventListener('click', (e) => {
     const cible = e.target as Element;
-    if (appui?.glisse || appui?.mini) return;
+    if (surLaMiniCarte) return;
     const zoom = cible.closest<HTMLElement>('[data-zoom]');
     if (zoom) return zoomer(Number(zoom.dataset.zoom));
     const p = cible.closest<HTMLElement>('[data-panneau]');
@@ -411,14 +411,6 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
     if (choix && !('panneau' in choix)) choisir(null);
   });
   fond.addEventListener('dblclick', (e) => zoomer(1, sousLePointeur(e.clientX, e.clientY)));
-  fond.addEventListener('wheel', (e) => {
-    e.preventDefault();
-    molette += e.deltaY;
-    if (Math.abs(molette) < CRAN_DE_LA_MOLETTE) return;
-    const pas = molette < 0 ? 1 : -1;
-    molette = 0;
-    zoomer(pas, sousLePointeur(e.clientX, e.clientY));
-  }, { passive: false });
   fond.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') return choisir(null);
     const fleche = FLECHES[e.key];

@@ -60,3 +60,24 @@ describe('grammaire — les `compare` RÉELLEMENT authorés parsent contre la gr
     expect(rouges).toEqual([]);
   });
 });
+
+describe('grammaire — la Taille de deux acteurs se compare en cran (CRB 115 l.206-216)', () => {
+  const parse = (subject: object, value: unknown): boolean =>
+    parserSousCatalogue(conditionSchema, { kind: 'compare', subject, op: '<', value }, catalogueDuProcessus()).success;
+  const cible = (field: string) => ({ who: 'target', field });
+  const lanceur = (field: string) => ({ who: 'caster', field });
+
+  it('cran contre cran : admis ; catégorie contre littéral : admise', () => {
+    expect(parse(cible('cranDeTaille'), lanceur('cranDeTaille'))).toBe(true);
+    expect(parse(cible('size'), 3)).toBe(true);
+  });
+
+  it('la catégorie absolue contre le champ d’un acteur : refusée', () => {
+    expect(parse(cible('size'), lanceur('size'))).toBe(false);
+  });
+
+  it('le cran contre un littéral ou un autre champ : refusé', () => {
+    expect(parse(cible('cranDeTaille'), 3)).toBe(false);
+    expect(parse(cible('cranDeTaille'), lanceur('woundsCurrent'))).toBe(false);
+  });
+});

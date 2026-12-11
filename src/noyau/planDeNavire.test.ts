@@ -13,7 +13,6 @@ import {
   seMontreParLeMonde,
   stationsDuNavire,
 } from './planDeNavire';
-import { planDeLaCaraque } from './planDeLaCaraque';
 import { bassinDeLaCaraque } from './planDeNavire.testkit';
 import { heightAt, isWalkable, plafondDe, tileAt, wallBetween, type Scene } from './monde/scene';
 import { sceneMetresPerTile } from '../geometry/grid';
@@ -29,7 +28,7 @@ import { sceneDeScenarioPosee } from '../scenes/fixtures/scenesPosees.testkit';
 import { edgeKey } from './monde/facades';
 import { aretesDeLaCouche, aretesDeLaScene, masqueDuRegard, plateauDeLaScene } from './monde/aretes';
 import { parseSceneDeProjet } from './worldMap';
-import { empreinteDesDecors, volumeDuMonde } from './monde/volume/volume';
+import { volumeDuMonde } from './monde/volume/volume';
 import { removeEntities } from './combatPlacement';
 import { casesMontrees, trianglesDuVolume } from './monde/volume/volume.testkit';
 import { ficheDEntite } from './monde/sceneNpc';
@@ -43,12 +42,13 @@ import { lireSave, chargerLaSave } from './persistance/save';
 import { sauverLeBanc } from './persistance/save.testkit';
 import { reachable, walkNeighbors } from './monde/path';
 import { garanti } from '../lib/garanti';
+import { dimensionsDesPonts } from '../data/schemas/grammaire/carte-ascii';
 import { validateScene } from './validateScene';
 import type { Dir4 } from '../geometry/dir8';
 import { capsOfferts } from './sceneEditLecture';
 
 const CAT = catalogueDuBanc();
-const pontsDeCaraque = planDeLaCaraque(CAT).ponts;
+const pontsDeCaraque = pontsDuNavire('caraque', [], CAT);
 const plan = buildScene(pontsDeCaraque, CAT);
 
 /** Un bassin sans ses ponts : la caraque `c1` depuis (10, 2), au cap `facing`, à l'échelle `metresPerTile`. */
@@ -74,7 +74,6 @@ describe('les ponts se dérivent de l’entité du navire (#3686)', () => {
     const poses = [CAT, catB, CAT].map((cat) => poserLesNavires(source, cat));
     expect(poses.map((pose) => heightAt(pose, 11, 4, 2))).toEqual([23.9, 24.025, 23.9]);
     expect(poses[1].entities.filter((e) => e.kind === 'prop')).toEqual(poses[0].entities.filter((e) => e.kind === 'prop'));
-    expect(typesDeNavire(catB).map(({ id }) => id)).toEqual(['caraque', 'barge-fluviale']);
   });
 
   it('à l’échelle de son plan, la caraque garde son entité et ses ponts s’en dérivent ; les dériver de nouveau rend la même scène', () => {
@@ -315,14 +314,18 @@ describe('ce qu’un hôte dessine d’une scène qui porte un navire', () => {
     expect(plateauDeLaScene(deplace(11), {}, [], 'immersion').cleDuMonde).not.toBe(plateauDeLaScene(deplace(10), {}, [], 'immersion').cleDuMonde);
   });
 
-  it('la clé du monde change quand le navire vaincu quitte la scène, ses décors restés sur ses ponts', () => {
-    let scene: Scene = s;
-    const get = (() => ({ scene, party: [], objetsAuSol: {}, fichesDesPnj: [] })) as never;
+  it('le navire vaincu qui quitte la scène emporte ses ponts et ce que sa fiche y pose : la clé du monde change (#6523)', () => {
+    resetSceneRegistry();
+    const auteur = authored('O');
+    const enJeu = registerScene(auteur, CAT);
+    let scene: Scene = structuredClone(enJeu);
+    const get = (() => ({ scene, party: [], objetsAuSol: {}, fichesDesPnj: [], catalogue: CAT })) as never;
     const set = ((patch: { scene: Scene }) => { scene = patch.scene; }) as never;
     removeEntities(get, set, ['c1']);
     expect(provenanceDesNavires(scene).cases.size).toBe(0);
-    expect(empreinteDesDecors(scene)).toBe(empreinteDesDecors(s));
-    expect(plateauDeLaScene(scene, {}, [], 'immersion').cleDuMonde).not.toBe(plateauDeLaScene(s, {}, [], 'immersion').cleDuMonde);
+    expect(scene.layers).toEqual(auteur.layers);
+    expect(scene.entities).toEqual([]);
+    expect(plateauDeLaScene(scene, {}, [], 'immersion').cleDuMonde).not.toBe(plateauDeLaScene(enJeu, {}, [], 'immersion').cleDuMonde);
   });
 
   it('le plateau ne dessine aucune arête des ponts, que la marche garde', () => {
@@ -433,11 +436,18 @@ describe('le navire combattant ne tient pas ses propres ponts', () => {
 
 describe('chaque navire à ponts se parcourt d’un bout à l’autre (#3772)', () => {
   const navires = CAT['vehicles.json'].filter((v) => v.ponts).map((v) => v.id);
-  /** Le navire `ref` posé au cap `cap` dans un bassin de 30 × 30 cases. */
-  const bassin = (ref: string, cap: 'N' | 'E' | 'S' | 'O') => poserLesNavires(buildScene({
-    id: 'bassin', label: 'Bassin', size: [30, 30], terrain: 'eau',
-    entities: [{ id: 'n1', kind: 'personnage', vehicule: { id: ref }, pos: { x: 13, y: 13 }, facing: cap }],
-  }));
+  /** Le navire `ref` posé au cap `cap` au centre d'un bassin carré qui borde de deux cases le plus long côté de ses
+   *  ponts (`dimensionsDesPonts`) : il y tient à chaque cap. */
+  const bassin = (ref: string, cap: 'N' | 'E' | 'S' | 'O') => {
+    const fiche = garanti(CAT['vehicles.json'].find((v) => v.id === ref), ref, 'navire à ponts');
+    const { w, h } = dimensionsDesPonts(garanti(fiche.ponts, ref, 'ponts du navire')[0]);
+    const cote = Math.max(w, h) + 4;
+    const centre = Math.floor((cote - (fiche.hull?.footprint ?? 1)) / 2);
+    return poserLesNavires(buildScene({
+      id: 'bassin', label: 'Bassin', size: [cote, cote], terrain: 'eau',
+      entities: [{ id: 'n1', kind: 'personnage', vehicule: { id: ref }, pos: { x: centre, y: centre }, facing: cap }],
+    }));
+  };
   const k = (p: { x: number; y: number; z?: number }) => `${p.x},${p.y},${p.z ?? 0}`;
   /** Les cases que joignent, de proche en proche depuis `depart`, la marche (`walkReachableFrom`) et les arêtes
    *  escaladables (`climb`) des échelles. */
@@ -458,11 +468,6 @@ describe('chaque navire à ponts se parcourt d’un bout à l’autre (#3772)', 
     }
     return vus;
   };
-
-  it('chaque véhicule dont la fiche porte des ponts a son plan', () => {
-    expect(navires.length).toBeGreaterThan(1);
-    expect(navires.filter((id) => !typesDeNavire(CAT).some((p) => p.id === id))).toEqual([]);
-  });
 
   it.each(typesDeNavire(CAT).map(({ id }) => pontsDuNavire(id, [], CAT)))('$id : aucun décor ne monte au-dessus du sol du pont qui le couvre (#4040)', (ponts) => {
     const scene = buildScene(ponts);

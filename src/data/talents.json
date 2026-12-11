@@ -155,6 +155,31 @@
           "reloadDR": "blackpowder",
           "reloadAssessAdvantage": true
         }
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "gunner",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "18b4c58a1a691019"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 120,
+          "note": "CRB 021 l.302"
+        },
+        "combat": {}
       }
     ]
   },
@@ -280,7 +305,72 @@
     ],
     "rendu": {
       "id": "fureur"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "furious-assault",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "ad79b493fefed38a"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 120,
+          "note": "CRB 021 l.294"
+        },
+        "effects": [
+          {
+            "trigger": "onHit",
+            "on": "soi",
+            "attackType": "melee",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "compare",
+                "subject": {
+                  "who": "caster",
+                  "field": "advantage"
+                },
+                "op": ">=",
+                "value": 1
+              },
+              "alors": {
+                "kind": "choix",
+                "invite": "Assaut féroce",
+                "icon": "action/attaque-gratuite",
+                "oui": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "grantFreeAttack",
+                        "weapon": "held",
+                        "when": "immediate",
+                        "coutEnAvantage": 1
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "assistant-magique",
@@ -393,6 +483,53 @@
           "book": "aux-armes",
           "page": 140
         }
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "beat-blade",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "4330f41bdf0a0c6e"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 115,
+          "note": "CRB 021 l.63"
+        },
+        "combat": {
+          "armeLeModeDeTouche": "battement"
+        },
+        "effects": [
+          {
+            "trigger": "onBattement",
+            "on": "victime",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "effetDurable",
+                    "effet": "battue",
+                    "jusquALaFinDuProchainTour": true
+                  }
+                ]
+              }
+            }
+          }
+        ]
       }
     ]
   },
@@ -886,7 +1023,33 @@
     "source": {
       "book": "livre-de-base",
       "page": 134
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "in-fighter",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "683161e36ecf2814"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 121,
+          "note": "CRB 021 l.336"
+        }
+      }
+    ]
   },
   {
     "id": "combattant-en-espace-clos",
@@ -911,6 +1074,11 @@
     "source": {
       "book": "livre-de-base",
       "page": 135
+    },
+    "combat": {
+      "reglesIgnorees": [
+        "espace-clos"
+      ]
     }
   },
   {
@@ -1181,6 +1349,34 @@
         "combat": {
           "transferWeight": 2
         }
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "drilled",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "54daf43b6c2fc53a"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 119,
+          "note": "CRB 021 l.228"
+        },
+        "combat": {
+          "couvreLeDesengagement": true,
+          "transmetLElanAuRang": true
+        }
       }
     ]
   },
@@ -1238,7 +1434,89 @@
     "source": {
       "book": "livre-de-base",
       "page": 135
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "disarm",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "79884059893dcf32"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 118,
+          "note": "CRB 021 l.195"
+        },
+        "combat": {
+          "armeLeModeDeTouche": "desarmement"
+        },
+        "effects": [
+          {
+            "trigger": "onDesarmement",
+            "on": "victime",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "disarm"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "trigger": "onSaisieEnLAir",
+            "on": "victime",
+            "flow": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "spendAdvantage",
+                        "amount": 1
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "disarm",
+                        "saisie": true
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "destinee",
@@ -1323,7 +1601,87 @@
     },
     "combat": {
       "chargeDamageBonus": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "resolute",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "b1ab9608d8b1e0ab"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 124,
+          "note": "CRB 021 l.518"
+        },
+        "combat": {},
+        "effects": [
+          {
+            "trigger": "onGainCondition",
+            "on": "soi",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "elanEnJeu"
+              },
+              "alors": {
+                "kind": "choix",
+                "invite": "Déterminé",
+                "oui": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "calme"
+                    },
+                    "difficulty": "intermediaire"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "caster",
+                      "ops": [
+                        {
+                          "op": "spendAdvantage"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "non": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "spendAdvantage"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "diction-instinctive",
@@ -1379,7 +1737,16 @@
       "bonusOf": "agilite"
     },
     "combat": {
-      "distraire": true
+      "distraire": {
+        "tests": [
+          {
+            "id": "athletisme"
+          }
+        ],
+        "contre": {
+          "id": "calme"
+        }
+      }
     },
     "test": {
       "raw": "Athlétisme pour Distraire",
@@ -1408,8 +1775,98 @@
           "book": "aux-armes",
           "page": 140
         }
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "distract",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "6424108be1f78fb4"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 118,
+          "note": "CRB 021 l.199"
+        },
+        "combat": {
+          "distraire": {
+            "tests": [
+              {
+                "id": "athletisme"
+              },
+              {
+                "id": "representation"
+              },
+              {
+                "id": "escamotage"
+              }
+            ],
+            "contre": {
+              "id": "perception"
+            },
+            "portee": 2
+          }
+        },
+        "effects": [
+          {
+            "trigger": "onDistraction",
+            "on": "victime",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "effetDurable",
+                    "effet": "distrait",
+                    "jusquALaFinDuProchainTour": true
+                  },
+                  {
+                    "op": "spendAdvantage"
+                  }
+                ]
+              }
+            }
+          }
+        ]
       }
-    ]
+    ],
+    "effects": [
+      {
+        "trigger": "onDistraction",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "effetDurable",
+                "effet": "distrait",
+                "durationRounds": 2,
+                "finDeRencontre": true
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "rendu": null,
+    "marqueCouleur": "#e8b830",
+    "marqueVisuel": "sursaut"
   },
   {
     "id": "disciple-du-changement",
@@ -1919,7 +2376,38 @@
     "source": {
       "book": "livre-de-base",
       "page": 137
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "feint",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "181ea45dacfeb770"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 119,
+          "note": "CRB 021 l.262"
+        },
+        "combat": {
+          "feinte": {
+            "id": "intuition"
+          }
+        }
+      }
+    ]
   },
   {
     "id": "ferveur-ardente",
@@ -2473,6 +2961,31 @@
           "disengageWithLessAdvantage": false,
           "retreatCost": 1
         }
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "relentless",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "fdd34e4ef8cfdc51"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 124,
+          "note": "CRB 021 l.510"
+        },
+        "combat": {}
       }
     ]
   },
@@ -2791,7 +3304,33 @@
     "source": {
       "book": "livre-de-base",
       "page": 140
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "war-wizard",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "b0ee31950f5f1294"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 128,
+          "note": "CRB 021 l.728"
+        }
+      }
+    ]
   },
   {
     "id": "magie-des-arcanes",
@@ -3195,8 +3734,43 @@
       "page": 141
     },
     "combat": {
-      "outnumberCount": true
-    }
+      "outnumberCount": [
+        "defense"
+      ]
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "combat-master",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "44a1c96afd466903"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 116,
+          "note": "CRB 021 l.137"
+        },
+        "max": 1,
+        "combat": {
+          "outnumberCount": [
+            "attaque",
+            "defense"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "maniement-de-deux-armes",
@@ -3233,7 +3807,34 @@
         "dual-wield"
       ],
       "dualStrikeDefense": -10
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "dual-wielder",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "77bedb10e4d5ec3d"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 119,
+          "note": "CRB 021 l.232"
+        },
+        "combat": {}
+      }
+    ]
   },
   {
     "id": "marinier",
@@ -3853,6 +4454,57 @@
             "avantage": 2
           }
         }
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "shieldsman",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "e81c7d9a06d5c3c7"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 125,
+          "note": "CRB 021 l.592"
+        },
+        "combat": {
+          "advantageDefenseReaction": {
+            "avantage": 1
+          }
+        },
+        "effects": [
+          {
+            "trigger": "onProtectionPretee",
+            "on": "victime",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "ap",
+                    "amount": {
+                      "paDuBouclier": true
+                    },
+                    "durationRounds": 1
+                  }
+                ]
+              }
+            }
+          }
+        ]
       }
     ]
   },
@@ -3951,6 +4603,31 @@
           "reloadDR": "all",
           "reloadAssessAdvantage": true
         }
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "rapid-reload",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "b1443e650f0c5498"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 124,
+          "note": "CRB 021 l.498"
+        },
+        "combat": {}
       }
     ]
   },
@@ -4015,6 +4692,56 @@
           "stealAdvantage": false,
           "stealOne": true
         }
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "reversal",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "172eb41458a333e7"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 124,
+          "note": "CRB 021 l.522"
+        },
+        "combat": {},
+        "effects": [
+          {
+            "trigger": "onToucheMalgreLaDefense",
+            "on": "soi",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "elanEnJeu"
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "gainAdvantage",
+                      "amount": 1
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
       }
     ]
   },
@@ -4952,7 +5679,9 @@
       "page": 146
     },
     "combat": {
-      "ignoreSizeRangedMods": true
+      "reglesIgnorees": [
+        "taille-cible-au-tir"
+      ]
     }
   },
   {
@@ -5405,7 +6134,68 @@
     },
     "combat": {
       "slayer": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "slayer",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "895016bb6ffd2d80"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 126,
+          "note": "CRB 021 l.600"
+        },
+        "combat": {},
+        "effects": [
+          {
+            "trigger": "onCharged",
+            "on": "victime",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "cranDeTaille"
+                },
+                "op": ">",
+                "value": {
+                  "who": "caster",
+                  "field": "cranDeTaille"
+                }
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "gainAdvantage",
+                      "amount": 1
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "veloce",
@@ -5474,12 +6264,46 @@
         }
       ]
     },
+    "passive": [
+      {
+        "op": "visionNocturne",
+        "porteeM": 20,
+        "extensionM": 20
+      }
+    ],
     "desc": "Vous pouvez voir parfaitement dans les ténèbres naturelles. En présumant que vous possédez au moins une faible source de lumière (telle que la lumière des étoiles, le clair de lune, la bioluminescence), vous pouvez voir clairement jusqu'à 20 mètres par Niveau de Vision nocturne. De plus, vous pouvez étendre la distance d'illumination effective de toutes les sources de lumière de 20 mètres par niveau de Vision nocturne.",
     "specs": [],
     "source": {
       "book": "livre-de-base",
       "page": 147
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "night-vision",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "ff76f29971c99bb0"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 123,
+          "note": "CRB 021 l.432"
+        },
+        "max": 1
+      }
+    ]
   },
   {
     "id": "visions-sacrees",

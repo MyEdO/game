@@ -17,6 +17,9 @@ import { EMPTY_FLOW } from '../engine/flowCore';
 import { poserEtatAAuteur } from '../engine/conditions';
 import { SANS_DEROUTE, surUnBancHorsTest } from './banc.testkit';
 import { composerLeJeu } from '../hote/catalogue';
+import { createHero } from '../engine/character';
+import { poserLElan } from '../engine/elan';
+import { aiCreatureFreeAttacks } from './combatFlow';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: SANS_DEROUTE }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
@@ -228,19 +231,36 @@ describe('événements du noyau — lus par la seule surface', () => {
     }
   });
 
-  it('une Activité combinée au dé choisi : ses deux Tests sortent sur ce dé, dans l’ordre', () => {
-    const h = herosDeScenario(idsDeTest, 'soldat');
-    const partie = creerPartie({ ...etatInitialDuJeu(), party: [h], pendingActivity: {
-      heroId: h.id, kind: 'catalog', label: 'A', skillLabel: 'A', skillValue: 55, difficulty: 'intermediaire', ligne: {},
-      roll: 64, target: 55, sl: -1, success: false, teste: { skill: { id: 'discretion' } },
-      target2: 50, skill2: 'B', skillValue2: 50, teste2: { skill: { id: 'perception' } }, sl2: -2, success2: false,
-    } as never }, ENTREES);
+  it.each([
+    { geste: 'jetLancer', origine: {} },
+    { geste: 'jetImposerLeResultat', origine: {} },
+    { geste: 'jetRelancer', origine: { relance: true } },
+    { geste: 'jetForcerLaReussite', origine: { forcee: true } },
+  ] as const)('un Test combiné, au geste $geste : ses deux Tests sortent sur un seul dé, dans l’ordre, et sa fenêtre lit les deux (ADE II 08 l.102 ; LDB 12 l.206)', ({ geste, origine }) => {
+    const party = groupeDeScenario(idsDeTest, 'soldat', 'chasseur');
+    const perHero = Object.fromEntries(party.map((h) => [h.id, { left: 3, revenueBrass: 0 }]));
+    const prepa = surUnBancHorsTest((banc) => {
+      banc.setState({ party, interlude: { weeks: 3, phase: 'activities', perHero } as never });
+      banc.getState().amorcerLaBataille({ puissanceAlliee: 50, puissanceEnnemie: 55, plannedRounds: 3 });
+      banc.getState().menerLActionDeBataille(party[0].id, 'reperage');
+      return banc.getState();
+    });
+    const partie = creerPartie(prepa, ENTREES);
     try {
-      const jetes = testsJetes(partie.envoyer({ type: 'jetImposerLeResultat', args: ['activite', 30] }));
+      const id = prepa.pendingCascade!.participants[0].id;
+      if (geste !== 'jetLancer') partie.envoyer({ type: 'jetLancer', args: ['cascade', id] });
+      if (geste === 'jetRelancer' || geste === 'jetForcerLaReussite') partie.envoyer({ type: 'jetImposerLeResultat', args: ['cascade', 99, id] });
+      const jetes = testsJetes(partie.envoyer(geste === 'jetImposerLeResultat' ? { type: geste, args: ['cascade', 30, id] } : { type: geste, args: ['cascade', id] }));
+      const roll = jetes[0]?.issue.roll;
+      if (geste === 'jetImposerLeResultat') expect(roll).toBe(30);
+      const chevaucher = { genre: 'competence', id: 'chevaucher' };
+      const perception = { genre: 'competence', id: 'perception' };
       expect(jetes).toEqual([
-        expect.objectContaining({ porteur: h.id, reference: { genre: 'competence', id: 'discretion' }, issue: expect.objectContaining({ roll: 30 }) }),
-        expect.objectContaining({ porteur: h.id, reference: { genre: 'competence', id: 'perception' }, issue: expect.objectContaining({ roll: 30 }) }),
+        { porteur: party[0].id, reference: chevaucher, issue: expect.objectContaining({ roll }), ...origine },
+        { porteur: party[0].id, reference: perception, issue: expect.objectContaining({ roll }), ...origine },
       ]);
+      expect(jetsEnVue(partie.etat())[0].lignes, 'la ligne de chaque lecture, sur le même dé')
+        .toMatchObject([{ reference: chevaucher, jet: { d100: roll } }, { reference: perception, jet: { d100: roll } }]);
     } finally {
       partie.fermer();
     }
@@ -257,7 +277,7 @@ describe('événements du noyau — lus par la seule surface', () => {
     }
   });
 
-  it('une manche de Cerevis contre un habitué : son jet figé sort au jet du joueur, avant lui', () => {
+  it('une manche de Cerevis contre un habitué : son jet figé sort au jet du joueur, avant lui, chaque Test combiné sur ses deux lectures (NADJ 16 l.90 ; LDB 12 l.206)', () => {
     const heros = tousLesHerosDeScenario(idsDeTest).slice(0, 1);
     const partie = creerPartie({ ...etatInitialDuJeu(), party: heros }, { ...ENTREES, catalogue: composerLeJeu({ regles: { 'jeux-de-taverne': true } }) });
     try {
@@ -269,9 +289,28 @@ describe('événements du noyau — lus par la seule surface', () => {
       const jetes = testsJetes(partie.envoyer({ type: 'jetLancer', args: ['cascade', manche.id] }));
       expect(jetes).toMatchObject([
         { porteur: fige.attackerId, reference: { genre: 'competence', id: 'pari' }, issue: { roll: fige.aT.roll } },
+        { porteur: fige.attackerId, reference: { genre: 'caracteristique', id: 'initiative' }, issue: { roll: fige.aT.roll } },
         { porteur: heros[0].id, reference: { genre: 'competence', id: 'pari' } },
+        { porteur: heros[0].id, reference: { genre: 'caracteristique', id: 'initiative' } },
       ]);
+      expect(jetes.slice(2).map((j) => j.issue.roll), 'les deux lectures du joueur sur un seul dé').toEqual([jetes[2].issue.roll, jetes[2].issue.roll]);
       expect(fige.attackerId, 'l’habitué a une fiche').toEqual(expect.any(String));
+    } finally {
+      partie.fermer();
+    }
+  });
+
+  it('une manche de Cerevis entre deux héros en cadence Auto : chaque rangée jette ses deux lectures sur son dé (NADJ 16 l.90 ; LDB 12 l.206)', () => {
+    const heros = tousLesHerosDeScenario(idsDeTest).slice(0, 2);
+    const partie = creerPartie({ ...etatInitialDuJeu(), party: heros }, { ...ENTREES, cadence: 'auto', catalogue: composerLeJeu({ regles: { 'jeux-de-taverne': true } }) });
+    try {
+      const jetes = testsJetes(partie.envoyer({ type: 'jouerALaTaverne', args: [heros[0].id, { gameId: 'cerevis', opponent: { kind: 'heros', id: heros[1].id } }] }));
+      const pari = { genre: 'competence', id: 'pari' };
+      const initiative = { genre: 'caracteristique', id: 'initiative' };
+      expect(jetes.slice(0, 4)).toMatchObject([
+        { porteur: heros[0].id, reference: pari }, { porteur: heros[0].id, reference: initiative, issue: { roll: jetes[0].issue.roll } },
+        { porteur: heros[1].id, reference: pari }, { porteur: heros[1].id, reference: initiative, issue: { roll: jetes[2].issue.roll } },
+      ]);
     } finally {
       partie.fermer();
     }
@@ -279,7 +318,7 @@ describe('événements du noyau — lus par la seule surface', () => {
 
   it('« Tenez votre position » : le jet figé de l’armée ennemie sort au jet du PJ, avant lui', () => {
     const party = groupeDeScenario(idsDeTest, 'soldat', 'chasseur');
-    const perHero = Object.fromEntries(party.map((h) => [h.id, { eventRoll: 1, left: 3, revenueBrass: 0 }]));
+    const perHero = Object.fromEntries(party.map((h) => [h.id, { left: 3, revenueBrass: 0 }]));
     const garde = surUnBancHorsTest((banc) => {
       banc.setState({ party, interlude: { weeks: 3, phase: 'activities', perHero } as never });
       banc.getState().amorcerLaBataille({ puissanceAlliee: 50, puissanceEnnemie: 55, plannedRounds: 3, situations: [['tenez-votre-position']] });
@@ -289,22 +328,54 @@ describe('événements du noyau — lus par la seule surface', () => {
     const partie = creerPartie({ ...garde, screen: 'massBattle' }, ENTREES);
     let rouverte = partie;
     try {
+      partie.envoyer({ type: 'fenetreChoisir', args: ['batailleDeMasse', 'ajouterAuPoste', 'tenez-votre-position', party[0].id] });
       expect(testsJetes(partie.envoyer({ type: 'fenetreChoisir', args: ['batailleDeMasse', 'scene', 'tenez-votre-position'] })), 'le jet ennemi ne sort pas avant celui du PJ').toEqual([]);
       const figee = partie.etat();
-      const pa = figee.pendingActivity!;
+      const etape = figee.pendingCascade!.participants[0];
       const armee = figee.massBattle!.ennemi.combatant.id;
       const attendus = [
-        { porteur: armee, reference: { genre: 'puissance' }, issue: { roll: pa.enemyRoll } },
-        { porteur: pa.heroId },
+        { porteur: armee, reference: { genre: 'puissance' }, issue: { roll: etape.meta!.opposed!.aT.roll } },
+        { porteur: party[0].id },
       ];
-      const jetes = testsJetes(partie.envoyer({ type: 'jetLancer', args: ['activite'] }));
+      const jetes = testsJetes(partie.envoyer({ type: 'jetLancer', args: ['cascade', etape.id] }));
       expect(jetes).toMatchObject(attendus);
       expect(jetes).toHaveLength(2);
       partie.fermer();
       rouverte = creerPartie(figee, ENTREES);
-      const jetesRouverte = testsJetes(rouverte.envoyer({ type: 'jetLancer', args: ['activite'] }));
+      const jetesRouverte = testsJetes(rouverte.envoyer({ type: 'jetLancer', args: ['cascade', etape.id] }));
       expect(jetesRouverte, 'une partie rouverte perd le jet figé de l’armée').toMatchObject(attendus);
       expect(jetesRouverte).toHaveLength(2);
+    } finally {
+      rouverte.fermer();
+    }
+  });
+
+  it('la défense d’un héros contre le Souffle d’une créature : une partie rouverte sur sa fenêtre sort le jet figé de la créature au jet du héros (LDB 85 l.322 ; LDB 12 l.160)', () => {
+    const figee = surUnBancHorsTest((banc) => {
+      const heros = [1, 2].map((seed) => createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: `H${seed}`, seed }));
+      banc.setState({ party: heros });
+      banc.getState().lancerLaScene(testScene());
+      banc.getState().lancerLeCombat('enc-mutants');
+      banc.getState().fenetreValider('debutDuRound');
+      const b = banc.getState().battle!;
+      const [E, ...autres] = b.combatants.filter((c) => c.kind === 'ennemi');
+      for (const e of autres) e.dead = true;
+      E.traits = [{ id: 'souffle', value: 14, arg: 'feu' }]; poserLElan(E, 2); E.characteristics['capacite-de-tir'] = 85;
+      E.pos = { x: 5, y: 5 };
+      b.combatants.filter((c) => c.kind === 'heros').forEach((h, i) => { h.conditions = []; h.pos = { x: 5, y: 8 + i }; });
+      banc.setState({ battle: { ...b, turn: b.order.indexOf(E.id), acted: true } });
+      aiCreatureFreeAttacks(banc.getState, E);
+      return banc.getState();
+    });
+    const etape = figee.pendingCascade!.participants[0];
+    const fige = etape.meta!.opposed!;
+    const attendus = [
+      { porteur: fige.attackerId, reference: { genre: 'competence', id: 'projectiles' }, issue: { roll: fige.aT.roll } },
+      { porteur: etape.actorId },
+    ];
+    const rouverte = creerPartie(figee, ENTREES);
+    try {
+      expect(testsJetes(rouverte.envoyer({ type: 'jetLancer', args: ['cascade', etape.id] }))).toMatchObject(attendus);
     } finally {
       rouverte.fermer();
     }

@@ -196,7 +196,7 @@ func _combattant(id: String, case: Vector3i) -> Dictionary:
 func _vue(voisins: Array, cibles: Dictionary) -> Dictionary:
 	return {
 		projection = {combat = {actif = null, voisins = {liste = voisins}, cibles = {liste = cibles.keys()}, apercu = null}, exploration = null},
-		plateau = {regard = "tactique", toitsLeves = [], couronnesAbattues = [], aretesDegagees = [], coupesDesNavires = {}, metresParCase = METRES_PAR_CASE},
+		plateau = {regard = "tactique", toitsLeves = [], aretesDegagees = [], coupesDesNavires = {}, metresParCase = METRES_PAR_CASE},
 		corps = {coques = {}, decors = {}, refus = "aucun corps", combattants = {}, vehicules = {}},
 		marques = {}, zonesQuiDurent = [], cases = [], champ = null, casesDesCibles = cibles,
 	}

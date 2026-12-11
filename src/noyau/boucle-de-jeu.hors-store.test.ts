@@ -2,6 +2,8 @@
  * La boucle de jeu au banc du noyau : scène, combat, avancement par PX, fouille et butin, consommables, Chance,
  * Détermination, munitions, Destin et Résilience, horloge, marchand.
  */
+import { elanDe, poserLElan } from '../engine/elan';
+import { elanFixe } from '../engine/elan.testkit';
 import { degatsSubis } from '../engine/repair';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
@@ -16,7 +18,7 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { emptyScene, type ActionAuthoree } from './monde/scene';
 import { actionsDe, cleActionJouee } from './monde/usable';
-import { DIFFICULTY_MODIFIERS, type Combatant, type ItemInstance, type Weapon } from '../engine/types';
+import { modificateurDeDifficulte, type Combatant, type ItemInstance, type Weapon } from '../engine/types';
 import { isOutOfAction } from '../engine/conditions';
 import { CAP_GROUPE, capDuGroupe } from './monde/combatants';
 import { fleeBackstab, fleeTouche } from './pendings';
@@ -64,10 +66,19 @@ import { offresDeLActif } from './actionRegistry';
 import { creneauxDuHeros, designationDeCompetence } from './partyFlow';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { texteRedige } from '../hote/journal.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { etapeDuGenre, marchanderChezLeMarchand, validerLeMarchandage } from './cargaison.testkit';
 
 /** Une entrée du journal telle que l'hôte la rédige. */
 
 let banc: Banc;
+/** L'étape d'Évaluation ou de Détection ouverte, jetée au d100 `d100` puis validée. */
+function jeterLEvaluation(d100: number): void {
+  const id = etapeDuGenre(banc.getState, 'marchand-evaluation')!.id;
+  banc.getState().jetLancer('cascade', id);
+  banc.getState().jetImposerLeResultat('cascade', d100, id);
+  banc.getState().jetValider('cascade');
+}
 beforeEach(() => {
   banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) });
 });
@@ -97,10 +108,8 @@ function reset() {
     pendingHeal: null,
     pendingRoundStart: null,
     pendingFateSave: null,
-    pendingReload: null,
     pendingCascade: null,
     pendingLoot: null,
-    pendingAppraise: null,
     document: null,
     merchant: null,
     merchantStocks: {},
@@ -174,13 +183,13 @@ describe('Boucle de jeu (store)', () => {
     const chars = { 'capacite-de-combat': 40, 'capacite-de-tir': 30, force: 40, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
     const enemy = combattantDeTest({
       id: 'e1', label: 'Brute', kind: 'ennemi', characteristics: chars, wounds: blessuresDeBase(20),
-      advantage: 0, conditions: [], movement: 4, skills: [], talents: [], engagedWith: [], pos: { x: 1, y: 0 },
+      advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [], engagedWith: [], pos: { x: 1, y: 0 },
       size: 'moyenne', weapons: [{ label: 'Gourdin', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] }],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [],
     });
     const hero = combattantDeTest({
       id: 'h1', label: 'Hardi', kind: 'heros', characteristics: chars, wounds: blessuresDeBase(15),
-      advantage: 0, conditions: [], movement: 4, skills: [], talents: [], engagedWith: [], pos: { x: 0, y: 0 },
+      advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [], engagedWith: [], pos: { x: 0, y: 0 },
       size: 'moyenne', weapons: [], items: [], criticalWounds: 0, fate: 0,
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 3, jambeG: 0, jambeD: 0 },
     });
@@ -257,12 +266,12 @@ describe('Boucle de jeu (store)', () => {
     const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 30, force: 40, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
     const hero = combattantDeTest({
       id: 'h1', label: 'Hardi', kind: 'heros', characteristics: chars, wounds: blessuresDeBase(15),
-      advantage: 0, conditions: [], movement: 4, skills: [], talents: [], engagedWith: [], pos: { x: 0, y: 0 },
+      advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [], engagedWith: [], pos: { x: 0, y: 0 },
       size: 'moyenne', weapons: [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] }], items: [], fate: 0,
     });
     const enemy = combattantDeTest({
       id: 'e1', label: 'Brute', kind: 'ennemi', important: true, characteristics: chars, wounds: blessuresDeBase(40),
-      advantage: 0, conditions: [], movement: 4, skills: [], talents: [], engagedWith: [], pos: { x: 1, y: 0 },
+      advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [], engagedWith: [], pos: { x: 1, y: 0 },
       size: 'moyenne', weapons: [{ label: 'Gourdin', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] }],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [], criticalWounds: 0,
     });
@@ -273,7 +282,7 @@ describe('Boucle de jeu (store)', () => {
     };
     banc.setState({
       battle, mode: 'battle',
-      pendingAttack: { attackerId: 'h1', targetId: 'e1', location: null, result: res },
+      pendingAttack: { attackerId: 'h1', targetId: 'e1', location: null, result: res, defenseEnv: { parade: [], esquive: [] } },
       pendingCascade: cascadeDeTest([{ id: 'attack-jet', kind: 'jetDAttaque', jet: 'attaque', actorId: 'h1' }], { title: 'Attaque', icon: 'action/attaquer', purpose: 'combat' }),
     });
   }
@@ -300,7 +309,7 @@ describe('Boucle de jeu (store)', () => {
     const chars = { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 55, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
     const hero = combattantDeTest(blessuresSurLeProfil({
       id: 'h1', label: 'Lest', kind: 'heros', characteristics: chars, wounds: blessuresDeBase(10),
-      advantage: 0, conditions: [], movement: 4, skills: [], talents: [],
+      advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
       // tool = 'marteau' (id catalogue) ; l'item porte trappingId: 'marteau' → match par id
       items: [{ uid: 't1', label: 'Marteau', trappingId: 'marteau', kind: 'trapping', qualities: [{ id: 'pratique' }], enc: 0, equipped: false }],
@@ -316,7 +325,7 @@ describe('Boucle de jeu (store)', () => {
     const chars = { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 55, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
     const hero = combattantDeTest(blessuresSurLeProfil({
       id: 'h1', label: 'Lest', kind: 'heros', characteristics: chars, wounds: blessuresDeBase(10),
-      advantage: 0, conditions: [], movement: 4, skills: [], talents: [],
+      advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
       // tool = 'outils-de-crochetage' (id catalogue) ; l'item porte trappingId → match par id, ≠ label 'Rossignols'
       items: [{ uid: 't2', label: 'Rossignols', trappingId: 'outils-de-crochetage', kind: 'trapping', qualities: [], enc: 0, equipped: false }],
@@ -330,14 +339,14 @@ describe('Boucle de jeu (store)', () => {
     const hero = combattantDeTest({
       id: 'h1', label: 'Lest', kind: 'heros',
       characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 50, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-      wounds: blessuresDeBase(10), advantage: 0, conditions: [], movement: 4, skills: [], talents: [],
+      wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [],
     });
     banc.setState({
       party: [hero],
       pendingTest: {
         sujet: TESTE_DE_TEST, actorId: 'h1', label: 'Test', skillValue: 50, difficulty: 'intermediaire',
-        requireSL: 0, target: 50, roll: null, success: false, sl: 0, isDouble: undefined,
+        requireSL: 0, target: 50, roll: null, success: verdictFixe(false), sl: drFixe(0), isDouble: undefined,
         onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW,
       },
     });
@@ -353,7 +362,7 @@ describe('Boucle de jeu (store)', () => {
       party: [hero], flags: {}, journal: [],
       pendingTest: {
         sujet: TESTE_DE_TEST, actorId: 'h1', label: 'Test', skillValue: 50, difficulty: 'intermediaire', itemUid: 't2',
-        requireSL: 0, target: 50, roll: 66, success: false, sl: -1, isDouble: true, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW,
+        requireSL: 0, target: 50, roll: 66, success: verdictFixe(false), sl: drFixe(-1), isDouble: true, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW,
       },
     });
     banc.getState().jetValider('test');
@@ -366,14 +375,14 @@ describe('Boucle de jeu (store)', () => {
     const hero = combattantDeTest({
       id: 'h1', label: 'Lest', kind: 'heros',
       characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 50, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-      wounds: blessuresDeBase(10), advantage: 0, conditions: [], movement: 4, skills: [], talents: [],
+      wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [],
     });
     banc.setState({
       party: [hero], flags: {}, journal: [],
       pendingTest: {
         sujet: TESTE_DE_TEST, actorId: 'h1', label: 'Test', skillValue: 50, difficulty: 'intermediaire',
-        requireSL: 1, target: 50, roll: 48, success: false, sl: 0, isDouble: false,
+        requireSL: 1, target: 50, roll: 48, success: verdictFixe(false), sl: drFixe(0), isDouble: false,
         onSuccess: flowFromEffects([{ type: 'setFlag', flag: 'reussi', value: true }]),
         onFailure: flowFromEffects([{ type: 'setFlag', flag: 'rate', value: true }]),
       },
@@ -450,7 +459,7 @@ describe('Boucle de jeu (store)', () => {
     banc.abandonner();
     const b = banc.getState().battle!;
     const h = b.combatants.find((c) => c.kind === 'heros')!;
-    h.loseNextAction = { kind: 'regle', id: 'maladresse-tableau-des-oups' };
+    h.loseNextAction = { kind: 'regle', id: 'maladresse-tableau-des-oups', cause: 'perdue' };
     const enemyIds = b.combatants.filter((c) => c.kind === 'ennemi').map((c) => c.id);
     const order = [...enemyIds, h.id]; // héros en dernier
     banc.setState({ battle: { ...b, order, turn: order.length - 2 } }); // tour juste avant le héros
@@ -474,18 +483,18 @@ describe('Boucle de jeu (store)', () => {
     // Résultat d'un Test opposé où la DÉFENSE du héros est ratée sur un double (33).
     const result = {
       hit: false, attackerRoll: 50, netSL: 0, critical: false, advantageTo: null, defenderDefeated: false,
-      attackerDetail: { label: 'CC', difficulty: 'intermediaire', base: 40, modifier: 0, target: 40, roll: 50, success: false, sl: -1 },
-      defenderDetail: { label: 'Parade', difficulty: 'intermediaire', base: 40, modifier: 0, target: 40, roll: 33, success: false, sl: 0 },
+      attackerDetail: { label: 'CC', difficulty: 'intermediaire', base: 40, modifier: 0, target: 40, roll: 50, success: verdictFixe(false), sl: drFixe(-1) },
+      defenderDetail: { label: 'Parade', difficulty: 'intermediaire', base: 40, modifier: 0, target: 40, roll: 33, success: verdictFixe(false), sl: drFixe(0) },
       issue: TOUCHE_DE_TEST,
      
     } as any;
     banc.setState({
       battle: { ...b },
       pendingDefense: {
-        attackerId: e.id, defenderId: h.id, weapon: e.weapons[0], location: null,
-        atk: { roll: 50, target: 40, success: false, sl: -1, isDouble: false },
+        attackerId: e.id, defenderId: h.id, weapon: e.weapons[0], location: null, defenseEnv: { parade: [], esquive: [] },
+        atk: { roll: 50, target: 40, success: verdictFixe(false), sl: drFixe(-1), isDouble: false },
         mode: 'parade',
-        def: { roll: 33, target: 40, success: false, sl: 0, isDouble: true },
+        def: { roll: 33, target: 40, success: verdictFixe(false), sl: drFixe(0), isDouble: true },
         result,
         suite: { mode: 'machine', coup: {} },
       },
@@ -526,9 +535,9 @@ describe('Boucle de jeu (store)', () => {
     banc.setState({
       battle: { ...b },
       pendingDefense: {
-        attackerId: e.id, defenderId: h.id, weapon: e.weapons[0], location: 'corps',
-        atk: { roll: 12, target: 40, success: true, sl: 4, isDouble: false }, mode: 'parade',
-        def: { roll: 60, target: 40, success: false, sl: 0, isDouble: false }, result,
+        attackerId: e.id, defenderId: h.id, weapon: e.weapons[0], location: 'corps', defenseEnv: { parade: [], esquive: [] },
+        atk: { roll: 12, target: 40, success: verdictFixe(true), sl: drFixe(4), isDouble: false }, mode: 'parade',
+        def: { roll: 60, target: 40, success: verdictFixe(false), sl: drFixe(0), isDouble: false }, result,
         suite: { mode: 'machine', coup: {} },
       },
       pendingCascade: cascadeDeTest([{ id: 'defense-jet', kind: 'jetDeDefense', jet: 'defense', actorId: h.id }], { title: 'Défense', icon: 'action/se-defendre', purpose: 'combat' }),
@@ -697,8 +706,8 @@ describe('Boucle de jeu (store)', () => {
         requireSL: 0,
         target: 95,
         roll: null, // pas encore lancé
-        success: false,
-        sl: 0,
+        success: verdictFixe(false),
+        sl: drFixe(0),
         onSuccess: flowFromEffects([{ type: 'setFlag', flag: 'reussi', value: true }]),
         onFailure: EMPTY_FLOW,
       },
@@ -710,7 +719,7 @@ describe('Boucle de jeu (store)', () => {
     banc.getState().jetLancer('test');
     expect(banc.getState().pendingTest!.roll).not.toBeNull();
     // Forcer un jet propre RATÉ (cible 95) pour exercer la relance (gate « jet raté », LDB 12 l.13).
-    banc.setState({ pendingTest: { ...banc.getState().pendingTest!, roll: 99, success: false } });
+    banc.setState({ pendingTest: { ...banc.getState().pendingTest!, roll: 99, success: verdictFixe(false) } });
     // Chance : relance et consomme un point.
     banc.getState().jetRelancer('test');
     expect(banc.getState().party[0].fortune).toBe(1);
@@ -731,7 +740,7 @@ describe('Boucle de jeu (store)', () => {
     const heroC = st.battle!.combatants.find((c) => c.kind === 'heros')!;
     const enemy = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
     enemy.conditions.push({ id: 'sonne', value: 1 });
-    heroC.advantage = 0;
+    poserLElan(heroC, 0);
     heroC.pos = { x: enemy.pos!.x - 1, y: enemy.pos!.y }; // adjacent
     const turn = st.battle!.order.indexOf(heroC.id);
     banc.setState({ battle: { ...st.battle!, turn, action: null, movementUsed: 99, movedPreAction: false, acted: false } });
@@ -758,8 +767,8 @@ describe('Boucle de jeu (store)', () => {
         attackerId: E.id,
         defenderId: H.id,
         weapon: E.weapons[0],
-        location: null,
-        atk: { roll: 35, target: 50, success: true, sl: 1, isDouble: false },
+        location: null, defenseEnv: { parade: [], esquive: [] },
+        atk: { roll: 35, target: 50, success: verdictFixe(true), sl: drFixe(1), isDouble: false },
         mode: 'parade',
         def: null,
         result: null,
@@ -772,7 +781,7 @@ describe('Boucle de jeu (store)', () => {
     expect(pd.result).not.toBeNull();
     expect(pd.def).not.toBeNull();
     // Forcer une défense propre RATÉE pour exercer la relance (gate « jet raté », LDB 12 l.13).
-    banc.setState({ pendingDefense: { ...pd, def: { ...pd.def!, success: false } } });
+    banc.setState({ pendingDefense: { ...pd, def: { ...pd.def!, success: verdictFixe(false) } } });
     const atkRoll = pd.atk.roll;
     banc.getState().jetRelancer('defense'); // Chance : relance la DÉFENSE
     pd = banc.getState().pendingDefense!;
@@ -828,7 +837,7 @@ describe('Boucle de jeu (store)', () => {
       characteristics: { ...E.characteristics }, talents: [], items: [], weapons: [],
       wounds: blessuresDeBase(10), conditions: [], pos: { ...E.pos! },
     });
-    mountUp(E, horse);
+    mountUp(E, horse, []);
     banc.setState({
       battle: { ...st.battle!, combatants: [...st.battle!.combatants, horse], order: [H.id, E.id], turn: 0, action: null, movementUsed: 0, movedPreAction: false, acted: false },
       facing: { ...banc.getState().facing, [H.id]: 'E' }, // face à l'attaquant → pas de Flanc/dos parasite
@@ -925,7 +934,7 @@ describe('Boucle de jeu (store)', () => {
     const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
     const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
     H.pos = { x: 6, y: 10 };
-    H.advantage = 0;
+    poserLElan(H, 0);
     E.pos = { x: 8, y: 10 }; // 2 cases à l'est, couloir libre
     for (const c of st.battle!.combatants) if (c.kind === 'ennemi' && c.id !== E.id) c.dead = true;
     const turn = st.battle!.order.indexOf(H.id);
@@ -951,7 +960,7 @@ describe('Boucle de jeu (store)', () => {
     const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
     const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
     H.pos = { x: 6, y: 10 };
-    H.advantage = 0;
+    poserLElan(H, 0);
     H.engagedWith = [E.id];
     E.pos = { x: 8, y: 10 };
     const turn = st.battle!.order.indexOf(H.id);
@@ -1024,8 +1033,8 @@ describe('Boucle de jeu (store)', () => {
     const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
     H.engagedWith = [E.id];
     E.engagedWith = [H.id];
-    H.advantage = 2;
-    E.advantage = 0;
+    poserLElan(H, 2);
+    poserLElan(E, 0);
     const turn = st.battle!.order.indexOf(H.id);
     banc.setState({ battle: { ...st.battle!, turn, action: null, movementUsed: 0, movedPreAction: false, acted: false } });
     banc.getState().rompreLEngagement(); // ouvre le menu de choix
@@ -1060,8 +1069,8 @@ describe('Boucle de jeu (store)', () => {
         foeId: E.id,
         phase: 'esquive',
         canSacrifice: false,
-        atk: { roll: 30, target: 40, success: true, sl: 1, isDouble: false },
-        def: { roll: 80, target: 40, success: false, sl: -4, isDouble: false },
+        atk: { roll: 30, target: 40, success: verdictFixe(true), sl: drFixe(1), isDouble: false },
+        def: { roll: 80, target: 40, success: verdictFixe(false), sl: drFixe(-4), isDouble: false },
         result: 'echec',
       },
     });
@@ -1085,7 +1094,7 @@ describe('Boucle de jeu (store)', () => {
     const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
     H.engagedWith = [E.id];
     E.engagedWith = [H.id];
-    H.advantage = 0;
+    poserLElan(H, 0);
     const turn = st.battle!.order.indexOf(H.id);
     banc.setState({
       battle: { ...st.battle!, turn, action: null, movementUsed: 0, movedPreAction: false, acted: false },
@@ -1094,8 +1103,8 @@ describe('Boucle de jeu (store)', () => {
         foeId: E.id,
         phase: 'esquive',
         canSacrifice: false,
-        atk: { roll: 70, target: 40, success: false, sl: -3, isDouble: false },
-        def: { roll: 10, target: 40, success: true, sl: 3, isDouble: false },
+        atk: { roll: 70, target: 40, success: verdictFixe(false), sl: drFixe(-3), isDouble: false },
+        def: { roll: 10, target: 40, success: verdictFixe(true), sl: drFixe(3), isDouble: false },
         result: 'reussite',
       },
     });
@@ -1125,8 +1134,8 @@ describe('Boucle de jeu (store)', () => {
         foeId: E.id,
         phase: 'esquive',
         canSacrifice: false,
-        atk: { roll: 35, target: 45, success: true, sl: 1, isDouble: false },
-        def: { roll: 90, target: 40, success: false, sl: -5, isDouble: false },
+        atk: { roll: 35, target: 45, success: verdictFixe(true), sl: drFixe(1), isDouble: false },
+        def: { roll: 90, target: 40, success: verdictFixe(false), sl: drFixe(-5), isDouble: false },
         result: 'echec',
       },
     });
@@ -1148,8 +1157,8 @@ describe('Boucle de jeu (store)', () => {
     const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
     H.engagedWith = [E.id];
     E.engagedWith = [H.id];
-    H.advantage = 0;
-    E.advantage = 1; // force l'option B (Avantage non supérieur)
+    poserLElan(H, 0);
+    poserLElan(E, 1); // force l'option B (Avantage non supérieur)
     const turn = st.battle!.order.indexOf(H.id);
     banc.setState({ battle: { ...st.battle!, turn, action: null, movementUsed: 0, movedPreAction: false, acted: false } });
     banc.getState().cliquerLaCase({ x: H.pos!.x - 1, y: H.pos!.y }, undefined, { confirm: true });
@@ -1177,8 +1186,8 @@ describe('Boucle de jeu (store)', () => {
         foeId: E.id,
         phase: 'esquive',
         canSacrifice: false,
-        atk: { roll: 40, target: 40, success: true, sl: 0, isDouble: false },
-        def: { roll: 40, target: 40, success: true, sl: 0, isDouble: false },
+        atk: { roll: 40, target: 40, success: verdictFixe(true), sl: drFixe(0), isDouble: false },
+        def: { roll: 40, target: 40, success: verdictFixe(true), sl: drFixe(0), isDouble: false },
         result: 'egalite',
       },
     });
@@ -1211,8 +1220,8 @@ describe('Boucle de jeu (store)', () => {
         foeId: E1.id, // testé contre E1
         phase: 'esquive',
         canSacrifice: false,
-        atk: { roll: 70, target: 40, success: false, sl: -3, isDouble: false },
-        def: { roll: 10, target: 40, success: true, sl: 3, isDouble: false },
+        atk: { roll: 70, target: 40, success: verdictFixe(false), sl: drFixe(-3), isDouble: false },
+        def: { roll: 10, target: 40, success: verdictFixe(true), sl: drFixe(3), isDouble: false },
         result: 'reussite',
       },
     });
@@ -1258,7 +1267,7 @@ describe('Boucle de jeu (store)', () => {
     E.engagedWith = [H.id];
     E.characteristics['capacite-de-combat'] = 90; // le coup dans le dos (+20) touche à coup sûr → Test `fuite`
     H.wounds = blessuresDeBase(40, 40, H);
-    const eAdvBefore = E.advantage;
+    const eAdvBefore = elanDe(E);
     const turn = st.battle!.order.indexOf(H.id);
     banc.setState({
       battle: { ...st.battle!, turn, action: null, movementUsed: 0, movedPreAction: false, acted: false },
@@ -1322,7 +1331,7 @@ describe('Avancement par PX (store) — câblage moteur', () => {
       careerLevel: 1,
       characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
       wounds: blessuresDeBase(12),
-      advantage: 0,
+      advantage: elanFixe(0),
       conditions: [],
       weapons: [],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -1639,7 +1648,7 @@ describe('Fouille / butin par objet cherchable (store)', () => {
         kind: 'heros',
         characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
         wounds: blessuresDeBase(12),
-        advantage: 0,
+        advantage: elanFixe(0),
         conditions: [],
         weapons: [],
         armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -1932,11 +1941,8 @@ describe('Fenêtre de loot (pendingLoot) — capture, attribution, révélation'
     lootScene();
     banc.getState().interagirAvecLEntite('coffre');
     banc.getState().evaluerLObjet(banc.getState().pendingLoot!.gear[0].uid);
-    const pa = banc.getState().pendingAppraise!;
-    expect(pa.gear).toEqual({ scope: 'butin', uid: banc.getState().pendingLoot!.gear[0].uid });
-    expect(pa.skillLabel ?? 'Évaluation').toBe('Évaluation');
-    banc.setState({ pendingAppraise: { ...pa, roll: 10, success: true, sl: 2 } });
-    banc.getState().jetValider('evaluation');
+    expect(etapeDuGenre(banc.getState, 'marchand-evaluation')?.meta).toEqual({ aEvaluer: banc.getState().pendingLoot!.gear[0].uid, mode: 'evaluation' });
+    jeterLEvaluation(10);
     const line = banc.getState().pendingLoot!.gear[0];
     expect(line.effect!.identified).toBeUndefined(); // révélé = champ absent
     banc.getState().fenetreChoisir('butin', 'ligne', banc.getState().pendingLoot!.gear[0].uid, 'a');
@@ -1951,14 +1957,12 @@ describe('Fenêtre de loot (pendingLoot) — capture, attribution, révélation'
     banc.getState().interagirAvecLEntite('coffre');
     const uid = banc.getState().pendingLoot!.gear[0].uid;
     banc.getState().evaluerLObjet(uid, 'detection');
-    const pa = banc.getState().pendingAppraise!;
-    expect([pa.mode, pa.skillLabel]).toEqual(['detection', 'Intuition']);
-    banc.setState({ pendingAppraise: { ...pa, roll: 95, success: false, sl: -5 } });
-    banc.getState().jetValider('evaluation');
+    expect(etapeDuGenre(banc.getState, 'marchand-evaluation')?.meta).toEqual({ aEvaluer: uid, mode: 'detection' });
+    jeterLEvaluation(95);
     const line = banc.getState().pendingLoot!.gear[0];
     expect([line.effect!.detectTriedBy, line.effect!.identified]).toEqual([['a'], false]);
     banc.getState().evaluerLObjet(uid, 'detection');
-    expect(banc.getState().pendingAppraise).toBeNull();
+    expect(etapeDuGenre(banc.getState, 'marchand-evaluation')).toBeUndefined();
     expect(banc.getState().journal.map((e) => texteRedige(e)).slice(-1)[0]).toBe(t('mf.detectionDejaTentee', { label: line.label }));
   });
 
@@ -1969,14 +1973,11 @@ describe('Fenêtre de loot (pendingLoot) — capture, attribution, révélation'
     banc.getState().interagirAvecLEntite('coffre');
     const uid = banc.getState().pendingLoot!.gear[0].uid;
     banc.getState().evaluerLObjet(uid, 'detection');
-    const premier = banc.getState().pendingAppraise!;
-    banc.setState({ pendingAppraise: { ...premier, roll: 95, success: false, sl: -5 } });
-    banc.getState().jetValider('evaluation');
+    const premier = etapeDuGenre(banc.getState, 'marchand-evaluation')!.actorId;
+    jeterLEvaluation(95);
     banc.getState().evaluerLObjet(uid, 'detection');
-    const second = banc.getState().pendingAppraise!;
-    expect(second.actorId, 'le détecteur qui n’a pas tenté').not.toBe(premier.actorId);
-    banc.setState({ pendingAppraise: { ...second, roll: 5, success: true, sl: 2 } });
-    banc.getState().jetValider('evaluation');
+    expect(etapeDuGenre(banc.getState, 'marchand-evaluation')!.actorId, 'le détecteur qui n’a pas tenté').not.toBe(premier);
+    jeterLEvaluation(5);
     const line = banc.getState().pendingLoot!.gear[0];
     expect(line.effect!.magicKnown).toBe(true);
     expect(line.effect!.identified).toBeUndefined(); // tout révélé
@@ -1988,9 +1989,7 @@ describe('Fenêtre de loot (pendingLoot) — capture, attribution, révélation'
     banc.setState({ party: [looter({ talents: [{ talentId: 'detection-d-artefact', times: 1 }] } as Partial<Combatant>)] });
     applyEffectsLoot(banc.getState, banc.setState, [{ type: 'giveTrapping', objet: { id: 'dague' } }], 'Sac');
     banc.getState().evaluerLObjet(banc.getState().pendingLoot!.gear[0].uid, 'detection');
-    const pa = banc.getState().pendingAppraise!;
-    banc.setState({ pendingAppraise: { ...pa, roll: 5, success: true, sl: 2 } });
-    banc.getState().jetValider('evaluation');
+    jeterLEvaluation(5);
     const line = banc.getState().pendingLoot!.gear[0];
     expect(line.effect!.detectTriedBy).toEqual(['a']);
     expect(line.effect!.magicKnown).toBeUndefined();
@@ -2000,18 +1999,15 @@ describe('Fenêtre de loot (pendingLoot) — capture, attribution, révélation'
     lootScene();
     banc.getState().interagirAvecLEntite('coffre');
     banc.getState().evaluerLObjet(banc.getState().pendingLoot!.gear[0].uid);
-    const pa = banc.getState().pendingAppraise!;
-    banc.setState({ pendingAppraise: { ...pa, roll: 99, success: false, sl: -6 } });
-    banc.getState().jetValider('evaluation');
+    jeterLEvaluation(99);
     expect(banc.getState().pendingLoot!.gear[0].effect!.appraiseTriedDay).toBeDefined();
     // Même jour : la re-tentative est refusée (pas de modale).
     banc.getState().evaluerLObjet(banc.getState().pendingLoot!.gear[0].uid);
-    expect(banc.getState().pendingAppraise).toBeNull();
+    expect(etapeDuGenre(banc.getState, 'marchand-evaluation')).toBeUndefined();
     // Le lendemain : on peut retenter.
     banc.getState().avancerLeTemps(24 * 60);
     banc.getState().evaluerLObjet(banc.getState().pendingLoot!.gear[0].uid);
-    expect(banc.getState().pendingAppraise).not.toBeNull();
-    banc.setState({ pendingAppraise: null });
+    expect(etapeDuGenre(banc.getState, 'marchand-evaluation')).toBeDefined();
   });
 
   it('fenêtres successives : le butin s’AJOUTE à la fenêtre ouverte (pas d’écrasement)', () => {
@@ -2038,7 +2034,7 @@ describe('Utiliser un consommable en combat (store) — Action gratuite, LDB 13 
       kind: 'heros',
       characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 }, // BE = 3
       wounds: blessuresDeBase(12, 5),
-      advantage: 0,
+      advantage: elanFixe(0),
       conditions: [],
       weapons: [],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -2132,7 +2128,7 @@ describe('Chance : relance 1×/Test et seulement sur jet propre raté (LDB 12 l.
     banc.setState({
       party: [hero],
       pendingTest: { sujet: TESTE_DE_TEST, actorId: hero.id, label: 'Test', skillValue: 50, difficulty: 'intermediaire',
-        requireSL: 0, target: 50, roll: 20, success: true, sl: 3, rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
+        requireSL: 0, target: 50, roll: 20, success: verdictFixe(true), sl: drFixe(3), rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
     });
     banc.getState().jetRelancer('test');
     expect(banc.getState().party[0].fortune).toBe(2); // rien dépensé (jet réussi)
@@ -2145,7 +2141,7 @@ describe('Chance : relance 1×/Test et seulement sur jet propre raté (LDB 12 l.
     banc.setState({
       party: [hero],
       pendingTest: { sujet: TESTE_DE_TEST, actorId: hero.id, label: 'Test', skillValue: 5, difficulty: 'intermediaire',
-        requireSL: 0, target: 5, roll: 95, success: false, sl: -9, rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
+        requireSL: 0, target: 5, roll: 95, success: verdictFixe(false), sl: drFixe(-9), rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
     });
     banc.getState().jetRelancer('test'); // 1re relance OK (jet raté)
     expect(banc.getState().party[0].fortune).toBe(1);
@@ -2160,7 +2156,7 @@ describe('Chance : relance 1×/Test et seulement sur jet propre raté (LDB 12 l.
     banc.setState({
       party: [hero],
       pendingTest: { sujet: TESTE_DE_TEST, actorId: hero.id, label: 'Test', skillValue: 50, difficulty: 'intermediaire',
-        requireSL: 2, target: 50, roll: 45, success: false, sl: 0, rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
+        requireSL: 2, target: 50, roll: 45, success: verdictFixe(false), sl: drFixe(0), rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
     });
     banc.getState().jetAjouterUnDR('test'); // DR 0 → 1 (< 2)
     expect(banc.getState().party[0].fortune).toBe(2);
@@ -2178,7 +2174,7 @@ describe('Chance : relance 1×/Test et seulement sur jet propre raté (LDB 12 l.
       party: [hero],
       // d100 95 > cible 50 : l'issue tient au dé (LDB 12 l.90-94), `requireSL` 0 = aucun seuil de DR exigé.
       pendingTest: { sujet: TESTE_DE_TEST, actorId: hero.id, label: 'Test', skillValue: 50, difficulty: 'intermediaire',
-        requireSL: 0, target: 50, roll: 95, success: false, sl: -5, rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
+        requireSL: 0, target: 50, roll: 95, success: verdictFixe(false), sl: drFixe(-5), rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
     });
     banc.getState().jetAjouterUnDR('test');
     expect(banc.getState().pendingTest!.sl).toBe(-4); // le DR monte
@@ -2194,11 +2190,11 @@ describe('Chance interdite aux Tests sociaux pendant la prochaine aventure (CRB 
   function rate(sujet: TestDesigne): Combatant {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
     hero.fortune = 2;
-    applyOps(hero, [{ op: 'chanceInterdite', characteristic: 'sociabilite', pourLaProchaineAventure: true }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), label: 'Rumeurs' });
+    applyOps(hero, [{ op: 'chanceInterdite', characteristic: 'sociabilite', pourLaProchaineAventure: 'pendant' }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), label: 'Rumeurs' });
     banc.setState({
       party: [hero],
       pendingTest: { sujet, actorId: hero.id, label: 'Test', skillValue: 50, difficulty: 'intermediaire',
-        requireSL: 0, target: 50, roll: 95, success: false, sl: -5, rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
+        requireSL: 0, target: 50, roll: 95, success: verdictFixe(false), sl: drFixe(-5), rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
     });
     return hero;
   }
@@ -2496,7 +2492,7 @@ describe('Chance — 3e usage : pré-emption d’initiative en début de Round (
     expect(st.pendingRoundStart).not.toBeNull();          // TOUJOURS à la pause de début de Round (aucun tour avancé)
     expect(st.battle!.order).toEqual(orderBefore);        // AUCUN réordonnancement (≠ Chance / arme Rapide)
     const h1 = st.battle!.combatants.find((c) => c.id === H.id)!;
-    expect(h1.loseNextAction).toEqual({ kind: 'talent', id: 'tir-rapide' });                 // tour normal : Action dépensée (= le tir)
+    expect(h1.loseNextAction).toEqual({ kind: 'talent', id: 'tir-rapide', cause: 'prise' });                 // tour normal : Action dépensée (= le tir)
     expect(h1.loseNextMovement).toEqual({ kind: 'talent', id: 'tir-rapide' });               // ... et Mouvement épuisé
     // Son tour NORMAL : on le place en tête et on démarre le Round → le tour a lieu (effets début/fin) mais épuisé.
     banc.setState({ battle: { ...st.battle!, order: [H.id, ...st.battle!.order.filter((id) => id !== H.id)] } });
@@ -2524,7 +2520,7 @@ describe('Chance — 3e usage : pré-emption d’initiative en début de Round (
     expect(st.pendingAttack).toBeNull();       // l'IA résout son tir INLINE (aucune modale ouverte)
     expect(st.pendingRoundStart).toBeNull();   // le Round a démarré derrière l'interruption
     const e1 = st.battle!.combatants.find((c) => c.id === E.id)!;
-    expect(e1.loseNextAction).toEqual({ kind: 'talent', id: 'tir-rapide' });      // a tiré → tour normal épuisé (Action + Mouvement)
+    expect(e1.loseNextAction).toEqual({ kind: 'talent', id: 'tir-rapide', cause: 'prise' });      // a tiré → tour normal épuisé (Action + Mouvement)
     expect(e1.loseNextMovement).toEqual({ kind: 'talent', id: 'tir-rapide' });
     expect(st.battle!.log.some((l) => /Tir rapide/.test(texteRedige(l.entree)))).toBe(true); // interruption journalisée
   });
@@ -2605,7 +2601,7 @@ describe('Blessures critiques & mort en combat (LDB 18-Traumatisme)', () => {
     banc.getState().ensemencerLeTirage(2);
     // L'IA (E) frappe H en mêlée SANS défense opposable (cible sans réaction, cas imposé RAW) :
     // résolution non opposée, DR d'attaque plein → overkill car 2 PB < dégâts.
-    const atk = { roll: 5, target: 80, success: true, sl: 7, isDouble: false };
+    const atk = { roll: 5, target: 80, success: verdictFixe(true), sl: drFixe(7), isDouble: false };
     const res = resolveMeleePassive(E, H, E.weapons[0], atk, { rng: makeRNG(1595) });
     applyAttackResult(banc.getState, banc.setState, E, H, E.weapons[0], res);
     draineCascade(banc.getState); // la sévérité du Critique se tire DANS la fenêtre (#1426)
@@ -2691,7 +2687,7 @@ describe('Résilience — « Je ne faillirai pas ! » (LDB 17 l.68)', () => {
     banc.setState({
       party: [hero],
       pendingTest: { sujet: TESTE_DE_TEST, actorId: hero.id, label: 'Test', skillValue: 30, difficulty: 'intermediaire',
-        requireSL: 0, target: 30, roll: 95, success: false, sl: -6, rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
+        requireSL: 0, target: 30, roll: 95, success: verdictFixe(false), sl: drFixe(-6), rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
     });
     banc.getState().jetForcerLaReussite('test');
     expect(banc.getState().pendingTest!.success).toBe(true);
@@ -2707,6 +2703,12 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
   afterEach(() => {
     banc.abandonner();
   });
+
+  /** Ouvre la recharge du Tour, la jette au d100 `de` (dés fixés) et la valide. LDB 62 l.335 */
+  function rechargerAuDe(de: number): void {
+    banc.getState().rechargerLArme();
+    avanceEtapeCascade(banc.getState, () => de);
+  }
 
   function archer() {
     const H = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
@@ -2725,7 +2727,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
       combatants: [H, E], order: [H.id, E.id], turn: 0, round: 1, action: null, selectedSpellId: null,
       reachable: new Map(), movementUsed: 99, movedPreAction: false, acted: false, log: [], over: null,
     };
-    banc.setState({ party: [H], mode: 'battle', battle, scene: emptyScene('scene-test', 8, 8), pendingReload: null, pendingAttack: null });
+    banc.setState({ party: [H], mode: 'battle', battle, scene: emptyScene('scene-test', 8, 8), pendingAttack: null });
     return { H, E };
   }
 
@@ -2748,29 +2750,27 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     expect(banc.getState().pendingAttack).toBeNull();
   });
 
-  it('rechargerLArme OUVRE la modale (Test de Projectiles, Action pas encore consommée)', () => {
+  it('rechargerLArme OUVRE l’étape de la recharge (Test de Projectiles, Action pas encore consommée)', () => {
     const { H } = archer();
     rangedOf(H).loaded = false;
     rangedOf(H).reloadProgress = 0;
     banc.getState().rechargerLArme();
-    const pr = banc.getState().pendingReload;
-    expect(pr).not.toBeNull();
-    expect(pr!.reload).toBe(1); // Indice DR
-    expect(pr!.roll).toBeNull(); // pas encore lancé
+    const e = etapeDuGenre(banc.getState, 'recharge')!;
+    expect(e.meta?.indice).toBe(1); // Indice DR
+    expect(e.result ?? null).toBeNull(); // pas encore lancé
     expect(banc.getState().battle!.acted).toBe(false); // l'Action n'est consommée qu'à Appliquer
   });
 
-  it('jetLancer@rechargement + jetValider@rechargement : cumule le DR (Test étendu), recharge à ≥ Indice, consomme l’Action', () => {
+  it('la recharge jetée puis validée : cumule le DR (Test étendu), recharge à ≥ Indice, consomme l’Action', () => {
     const { H } = archer();
     rangedOf(H).loaded = false;
     rangedOf(H).reloadProgress = 0;
     banc.getState().ensemencerLeTirage(2);
     banc.getState().rechargerLArme();
-    banc.getState().jetLancer('rechargement');
-    const pr = banc.getState().pendingReload!;
-    expect(pr.roll).not.toBeNull();
-    const expected = Math.max(0, 0 + pr.sl); // formule du Test étendu (clamp à 0)
-    banc.getState().jetValider('rechargement');
+    banc.getState().jetLancer('cascade', etapeDuGenre(banc.getState, 'recharge')!.id);
+    const r = etapeDuGenre(banc.getState, 'recharge')!.result as { sl: number };
+    const expected = Math.max(0, 0 + r.sl); // formule du Test étendu (clamp à 0)
+    banc.getState().jetValider('cascade');
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     if (expected >= 1) {
       expect(rangedOf(h).loaded).toBe(true);
@@ -2780,20 +2780,20 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
       expect(rangedOf(h).reloadProgress).toBe(expected);
     }
     expect(banc.getState().battle!.acted).toBe(true);
-    expect(banc.getState().pendingReload).toBeNull();
+    expect(banc.getState().pendingCascade).toBeNull();
   });
 
-  it('jetValider@rechargement : un DR insuffisant (Recharge 2) laisse l’arme déchargée et garde le progrès', () => {
+  it('la recharge validée : un DR insuffisant (Recharge 2) laisse l’arme déchargée et garde le progrès', () => {
     const { H } = archer();
     H.weapons = [{ label: 'Arbalète lourde', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 100, qualities: [{ id: 'recharge', value: 2 }], subType: 'Arbalète', reload: 2 }];
     rangedOf(H).loaded = false;
     rangedOf(H).reloadProgress = 0;
     banc.getState().ensemencerLeTirage(2);
     banc.getState().rechargerLArme();
-    banc.getState().jetLancer('rechargement');
-    const pr = banc.getState().pendingReload!;
-    const expected = Math.max(0, 0 + pr.sl);
-    banc.getState().jetValider('rechargement');
+    banc.getState().jetLancer('cascade', etapeDuGenre(banc.getState, 'recharge')!.id);
+    const r = etapeDuGenre(banc.getState, 'recharge')!.result as { sl: number };
+    const expected = Math.max(0, 0 + r.sl);
+    banc.getState().jetValider('cascade');
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     expect(rangedOf(h).loaded).toBe(expected >= 2);
     expect(rangedOf(h).reloadProgress).toBe(expected >= 2 ? 0 : expected);
@@ -2804,7 +2804,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     rangedOf(H).loaded = false;
     banc.setState({ battle: { ...banc.getState().battle!, acted: true } });
     banc.getState().rechargerLArme();
-    expect(banc.getState().pendingReload).toBeNull();
+    expect(banc.getState().pendingCascade).toBeNull();
   });
 
   it('plus de munitions : tir refusé', () => {
@@ -2888,11 +2888,11 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
 
     // (2) Le rechargement vise l'arme DÉSIGNÉE : la modale s'ouvre sur le gauche, pas sur le droit.
     banc.getState().rechargerLArme('p2');
-    expect(banc.getState().pendingReload?.weaponUid).toBe('p2');
-    banc.getState().jetAnnuler('rechargement');
+    expect(etapeDuGenre(banc.getState, 'recharge')!.meta?.arme).toBe('p2');
+    banc.setState({ pendingCascade: null });
     // (3) Sans uid : la 1re arme DÉCHARGÉE (ici le gauche) — jamais une arme déjà prête.
     banc.getState().rechargerLArme();
-    expect(banc.getState().pendingReload?.weaponUid).toBe('p2');
+    expect(etapeDuGenre(banc.getState, 'recharge')!.meta?.arme).toBe('p2');
   });
 
   it('approvisionnerLArme sur arme NON chargée : libre, et le Test étendu en cours garde son progrès', () => {
@@ -2933,19 +2933,13 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     expect(rangedOf(h).loadedAmmoUid).toBe('am1');
   });
 
-  it('jetValider@rechargement CAPTURE la munition choisie sur le coup chargé', () => {
+  it('la recharge validée CAPTURE la munition choisie sur le coup chargé', () => {
     const { H } = archer();
     H.items!.push(am2());
     rangedOf(H).loaded = false;
     rangedOf(H).reloadProgress = 0;
     rangedOf(H).ammoUid = 'am2';
-    banc.setState({
-      pendingReload: {
-        teste: TESTE_DE_TEST, actorId: H.id, weaponUid: 'w-arb', reload: 1, progressBefore: 0,
-        skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, roll: 10, target: 40, sl: 3, success: true,
-      },
-    });
-    banc.getState().jetValider('rechargement');
+    rechargerAuDe(1);
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     expect(rangedOf(h).loaded).toBe(true);
     expect(rangedOf(h).loadedAmmoUid).toBe('am2');
@@ -2959,13 +2953,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     rangedOf(H).loaded = false;
     rangedOf(H).reloadProgress = 0;
     rangedOf(H).ammoUid = 'am2';
-    banc.setState({
-      pendingReload: {
-        teste: TESTE_DE_TEST, actorId: H.id, weaponUid: 'w-arb', reload: 1, progressBefore: 0,
-        skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, roll: 10, target: 40, sl: 3, success: true,
-      },
-    });
-    banc.getState().jetValider('rechargement');
+    rechargerAuDe(1);
     banc.setState({ battle: { ...banc.getState().battle!, acted: false } });
     // La sélection change APRÈS le chargement : le coup déjà chargé, lui, ne change pas.
     rangedOf(banc.getState().battle!.combatants.find((c) => c.id === H.id)!).ammoUid = 'am1';
@@ -3026,19 +3014,14 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     expect(banc.getState().pendingAttack).not.toBeNull();
   });
 
-  it('jetValider@rechargement : cumul sous 0 → reloadProgress revient à 0 (Test étendu « recommence », LDB 12 l.174)', () => {
+  it('la recharge validée : cumul sous 0 → reloadProgress revient à 0 (Test étendu « recommence », LDB 12 l.174)', () => {
     const { H } = archer();
     rangedOf(H).loaded = false;
     rangedOf(H).reloadProgress = 1;
-    banc.setState({
-      pendingReload: {
-        teste: TESTE_DE_TEST, actorId: H.id, weaponUid: 'w-arb', reload: 2, progressBefore: 1,
-        skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, roll: 95, target: 40, sl: -2, success: false,
-      },
-    });
-    banc.getState().jetValider('rechargement');
+    H.weapons = [{ ...H.weapons[0], qualities: [{ id: 'recharge', value: 2 }], reload: 2 }];
+    rechargerAuDe(95);
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
-    expect(rangedOf(h).reloadProgress).toBe(0); // 1 + (-2) = -1 → plancher 0
+    expect(rangedOf(h).reloadProgress).toBe(0); // 1 + un DR négatif → plancher 0
     expect(rangedOf(h).loaded).toBe(false);
   });
 
@@ -3048,7 +3031,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     const h1 = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     expect(h1.aiming).toBe(true);
     expect(banc.getState().battle!.acted).toBe(true);
-    expect(banc.getState().pendingReload).toBeNull(); // « pas de Test exigé pour viser »
+    expect(banc.getState().pendingCascade).toBeNull(); // « pas de Test exigé pour viser »
     // Tirer : la ligne NOMME « Viser +20 », puis aiming est consommée. « Tirer alors que vous avez
     // passé votre dernière action à viser » est une entrée de la table (`LDB 14`) : elle COMPOSE la
     // Difficulté du jet (#1153) au lieu de flotter en chip — on lit donc TOUT ce que la ligne nomme.
@@ -3062,7 +3045,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     expect(ligneDe(nomme, refDeRegle('viser'))?.value).toBe(20);
     // …et il PÈSE sur la cible : tout l'écart base→cible est nommé (un +20 annoncé mais non appliqué
     // — ou l'inverse — casse cette égalité).
-    const dv = d.difficultyCombined ?? (d.difficulty ? DIFFICULTY_MODIFIERS[d.difficulty] : 0);
+    const dv = d.difficultyCombined ?? (d.difficulty ? modificateurDeDifficulte(d.difficulty, '4e') : 0);
     expect(d.target - d.base).toBe(dv + (d.mods ?? []).reduce((s, m) => s + m.value, 0));
     banc.getState().jetValider('attaque');
     expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.aiming).toBe(false);
@@ -3089,9 +3072,9 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
   it('Repousser : sans arme de mêlée qui repousse, ni offert ni basculé, refusé de sa raison', () => {
     const { H } = archer();
     expect(offerte('repousse'), 'arbalète seule : Repousser n’est pas offert').toBe(false);
-    banc.getState().basculerLaRepousse();
+    banc.getState().basculerLeModeDeTouche('repousse');
     expect(banc.getState().refus?.texte).toBe(t('agate.noPushbackWeapon'));
-    expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.pushbackMode).toBeFalsy();
+    expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.modeDeTouche).toBeFalsy();
   });
 
   // L'arme DÉRIVE d'un objet possédé : son registre de charge est l'ITEM, pas l'instance re-fabriquée à
@@ -3116,7 +3099,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     H.wounds = blessuresDeBase(25, 25, H);
     E.pos = { x: 0, y: 0 }; // adjacents
     E.characteristics.force = 60; // gros frappeur → la touche inflige des Blessures
-    const atk = { roll: 5, target: 80, success: true, sl: 7, isDouble: false };
+    const atk = { roll: 5, target: 80, success: verdictFixe(true), sl: drFixe(7), isDouble: false };
     const weapon: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as Weapon;
     // Touche subie SANS défense opposable (cas imposé RAW) → doit interrompre le rechargement.
     const res = resolveMeleePassive(E, H, weapon, atk, { rng: makeRNG(1595) }, 'corps');
@@ -3269,7 +3252,7 @@ describe('Effet setTime — forcer l’heure du jour (jour/nuit via trigger, #T1
 
 describe('Marchand — ouvrirLeMarchand / achat et vente au panier (#2)', () => {
   beforeEach(() => reset());
-  const hero = (): Combatant => combattantDeTest({ id: 'h', label: 'H', items: [], characteristics: {}, wounds: blessuresDeBase(10), conditions: [], weapons: [] });
+  const hero = (): Combatant => combattantDeTest({ id: 'h', label: 'H', kind: 'heros', items: [], characteristics: {}, wounds: blessuresDeBase(10), conditions: [], weapons: [] });
   const merchantScene = () => {
     const sc = emptyScene('scene-test', 4, 4); sc.id = 'm';
     sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville' } });
@@ -3349,7 +3332,7 @@ describe('Marchand — ouvrirLeMarchand / achat et vente au panier (#2)', () => 
     banc.getState().ouvrirLeMarchand('pnj'); // réouverture (même réassort)
     expect(banc.getState().merchant!.bargainLocked).toBe(true); // l'info est gardée
     banc.getState().fenetreChoisir('marchand', 'marchander', 'achat');
-    expect(banc.getState().pendingBargain).toBeNull(); // le marchand refuse de marchander
+    expect(etapeDuGenre(banc.getState, 'marchand-marchandage')).toBeUndefined(); // le marchand refuse de marchander
   });
 
   it('marchand.refuser buy : vide le panier, annule la remise, VERROU PARTAGÉ (bloque achat ET vente), persiste', () => {
@@ -3365,7 +3348,7 @@ describe('Marchand — ouvrirLeMarchand / achat et vente au panier (#2)', () => 
     expect(st.merchant!.bargainLocked).toBe(true);
     // verrou PARTAGÉ : la VENTE est aussi bloquée
     banc.getState().fenetreChoisir('marchand', 'marchander', 'vente');
-    expect(banc.getState().pendingBargain).toBeNull();
+    expect(etapeDuGenre(banc.getState, 'marchand-marchandage')).toBeUndefined();
     banc.getState().fenetreFermer('marchand');
     banc.getState().ouvrirLeMarchand('pnj');
     expect(banc.getState().merchant!.bargainLocked).toBe(true); // persiste
@@ -3380,7 +3363,7 @@ describe('Marchand — ouvrirLeMarchand / achat et vente au panier (#2)', () => 
     expect(st.merchant!.bargainSell ?? null).toBeNull();
     expect(st.merchant!.bargainLocked).toBe(true);
     banc.getState().fenetreChoisir('marchand', 'marchander', 'achat'); // achat aussi bloqué
-    expect(banc.getState().pendingBargain).toBeNull();
+    expect(etapeDuGenre(banc.getState, 'marchand-marchandage')).toBeUndefined();
   });
 
   it('vente négociée puis quittée SANS rien vendre → bloqué (vente non honorée)', () => {
@@ -3484,49 +3467,37 @@ describe('Marchand — ouvrirLeMarchand / achat et vente au panier (#2)', () => 
     expect(toBrass(partyMoneyTotal(banc.getState))).toBeLessThan(before); // débité
   });
 
-  const negotiator = (): Combatant => combattantDeTest({ id: 'h', label: 'H', items: [], characteristics: { sociabilite: 40 }, skills: [], talents: [], wounds: blessuresDeBase(10), conditions: [], weapons: [] });
+  const negotiator = (): Combatant => combattantDeTest({ id: 'h', label: 'H', kind: 'heros', items: [], characteristics: { sociabilite: 40 }, skills: [], talents: [], wounds: blessuresDeBase(10), conditions: [], weapons: [] });
 
-  it('marchand.marchander : crée un pendingBargain (marchand = bargainSkill de l’archétype) (#2c)', () => {
+  it('marchand.marchander : ouvre l’étape de Marchandage du négociateur, opposée au bargainSkill de l’archétype (#2c ; LDB 59 l.43)', () => {
     banc.setState({ party: [negotiator()], scene: merchantScene() });
     banc.getState().ouvrirLeMarchand('pnj');
-    banc.getState().fenetreChoisir('marchand', 'marchander', 'achat');
-    const pb = banc.getState().pendingBargain!;
-    expect(pb).toBeTruthy();
-    expect(pb.playerId).toBe('h');
-    expect(pb.opposant.valeur).toBe(45); // armurier.bargainSkill
+    const etape = marchanderChezLeMarchand(banc.getState, 'achat', 50);
+    expect(etape).toMatchObject({ kind: 'marchand-marchandage', actorId: 'h', meta: { mode: 'achat', opposed: { aT: { base: 45, target: 45, roll: 50 } } } }); // armurier.bargainSkill
   });
 
-  it('jetValider@marchandage : verrouille le MODE achat ; 2ᵉ achat no-op mais la vente reste possible (B, #2c)', () => {
+  it('le Marchandage validé verrouille le MODE achat ; 2ᵉ achat no-op mais la vente reste possible (B, #2c)', () => {
     banc.setState({ party: [negotiator()], scene: merchantScene() });
     banc.getState().ouvrirLeMarchand('pnj');
-    banc.getState().fenetreChoisir('marchand', 'marchander', 'achat');
-    // force un résultat gagné, sans RNG
-    const pb = banc.getState().pendingBargain!;
-    const win = { roll: 10, target: 40, success: true, sl: 3, isDouble: false };
-    const lose = { roll: 80, target: 45, success: false, sl: -3, isDouble: false };
-    banc.setState({ pendingBargain: { ...pb, roll: win, merchantRoll: lose, result: { attacker: win, defender: lose, winner: 'attaquant', attackerWins: true, netSL: 6, decidedBy: 'dr' } } });
-    banc.getState().jetValider('marchandage');
-    expect(banc.getState().pendingBargain).toBeNull();
-    expect(banc.getState().merchant!.bargainBuy).toEqual({ won: true, drNet: 6, negotiator: false });
+    marchanderChezLeMarchand(banc.getState, 'achat', 80); // le marchand : 80 contre 45, DR −4
+    validerLeMarchandage(banc.getState, () => {}, 10); // le négociateur : 10 contre 40, DR +3
+    expect(etapeDuGenre(banc.getState, 'marchand-marchandage')).toBeUndefined();
+    expect(banc.getState().merchant!.bargainBuy).toEqual({ won: true, drNet: 7, negotiator: false });
     expect(banc.getState().merchant!.soured).toBeFalsy(); // gagné → pas de méfiance
     banc.getState().fenetreChoisir('marchand', 'marchander', 'achat'); // achat déjà négocié → no-op
-    expect(banc.getState().pendingBargain).toBeNull();
+    expect(etapeDuGenre(banc.getState, 'marchand-marchandage')).toBeUndefined();
     banc.getState().fenetreChoisir('marchand', 'marchander', 'vente'); // la vente est une négociation DISTINCTE → s'ouvre
-    expect(banc.getState().pendingBargain?.contrepartie).toEqual({ kind: 'marchand', mode: 'vente', titre: t('out.bargainTitreVente') });
+    expect(etapeDuGenre(banc.getState, 'marchand-marchandage')?.meta?.mode).toBe('vente');
   });
 
-  it('jetValider@marchandage : un échec « de beaucoup » (net DR ≥ 6) rend le marchand méfiant → plus de marchandage (C, #2c)', () => {
+  it('le Marchandage validé : un échec « de beaucoup » (net DR ≥ 6) rend le marchand méfiant → plus de marchandage (C, #2c)', () => {
     banc.setState({ party: [negotiator()], scene: merchantScene() });
     banc.getState().ouvrirLeMarchand('pnj');
-    banc.getState().fenetreChoisir('marchand', 'marchander', 'achat');
-    const pb = banc.getState().pendingBargain!;
-    const lose = { roll: 90, target: 40, success: false, sl: -5, isDouble: false };
-    const win = { roll: 10, target: 45, success: true, sl: 3, isDouble: false };
-    banc.setState({ pendingBargain: { ...pb, roll: lose, merchantRoll: win, result: { attacker: lose, defender: win, winner: 'defenseur', attackerWins: false, netSL: 8, decidedBy: 'dr' } } });
-    banc.getState().jetValider('marchandage');
+    marchanderChezLeMarchand(banc.getState, 'achat', 10); // le marchand : 10 contre 45, DR +3
+    validerLeMarchandage(banc.getState, () => {}, 90); // le négociateur : 90 contre 40, DR −5
     expect(banc.getState().merchant!.soured).toBe(true);
     banc.getState().fenetreChoisir('marchand', 'marchander', 'vente'); // marchand méfiant → toute négociation bloquée
-    expect(banc.getState().pendingBargain).toBeNull();
+    expect(etapeDuGenre(banc.getState, 'marchand-marchandage')).toBeUndefined();
   });
 
   it('achat au panier : applique le facteur de Marchandage verrouillé (−20 % < plein) (#2c)', () => {
@@ -3587,14 +3558,13 @@ describe('Marchand — ouvrirLeMarchand / achat et vente au panier (#2)', () => 
 
   const appraiser = (): Combatant => combattantDeTest({ id: 'h', label: 'H', kind: 'heros', characteristics: { intelligence: 30 }, skills: [{ id: 'evaluation', characteristic: 'intelligence', advances: 10 }], talents: [], items: [{ uid: 'm', label: 'Épée', kind: 'melee', qualities: [{ id: 'de-plaies-atroces' }], enc: 1, equipped: false, identified: false }], wounds: blessuresDeBase(10), conditions: [], weapons: [] });
 
-  it('evaluerLObjet : crée un pendingAppraise sur l’objet non identifié (#2e)', () => {
+  it('evaluerLObjet : ouvre l’étape d’Évaluation de l’objet non identifié (#2e)', () => {
     banc.setState({ party: [appraiser()], scene: merchantScene() });
     banc.getState().ouvrirLeMarchand('pnj');
     banc.getState().evaluerLObjet('m');
-    const pa = banc.getState().pendingAppraise!;
-    expect(pa).toBeTruthy();
-    expect(pa.itemUid).toBe('m');
-    expect(pa.target).toBe(40); // Int 30 + Évaluation 10, Intermédiaire +0
+    const etape = etapeDuGenre(banc.getState, 'marchand-evaluation')!;
+    expect(etape.meta?.aEvaluer).toBe('m');
+    expect(etape.target).toBe(40); // Int 30 + Évaluation 10, Intermédiaire +0
   });
 
   it('evaluerLObjet : personne qui puisse tenter l’Évaluation (LDB 09 l.30) → refus NOMMÉ, aucune fenêtre', () => {
@@ -3602,28 +3572,24 @@ describe('Marchand — ouvrirLeMarchand / achat et vente au panier (#2)', () => 
     banc.setState({ party: [profane], scene: merchantScene() });
     banc.getState().ouvrirLeMarchand('pnj');
     banc.getState().evaluerLObjet('m');
-    expect(banc.getState().pendingAppraise).toBeNull();
+    expect(etapeDuGenre(banc.getState, 'marchand-evaluation')).toBeUndefined();
     expect(banc.getState().journal.map((e) => texteRedige(e)).slice(-1)[0]).toBe('Personne dans le groupe ne peut tenter le Test d’Évaluation.');
   });
 
-  it('jetValider@evaluation : succès → identified=true (révèle l’objet) (#2e)', () => {
+  it('l’Évaluation réussie : identified=true (révèle l’objet) (#2e)', () => {
     banc.setState({ party: [appraiser()], scene: merchantScene() });
     banc.getState().ouvrirLeMarchand('pnj');
     banc.getState().evaluerLObjet('m');
-    const pa = banc.getState().pendingAppraise!;
-    banc.setState({ pendingAppraise: { ...pa, roll: 10, success: true, sl: 2 } });
-    banc.getState().jetValider('evaluation');
+    jeterLEvaluation(10);
     expect(banc.getState().party[0].items!.find((i) => i.uid === 'm')!.identified).toBe(true);
-    expect(banc.getState().pendingAppraise).toBeNull();
+    expect(etapeDuGenre(banc.getState, 'marchand-evaluation')).toBeUndefined();
   });
 
-  it('jetValider@evaluation : échec → l’objet reste non identifié (#2e)', () => {
+  it('l’Évaluation manquée : l’objet reste non identifié (#2e)', () => {
     banc.setState({ party: [appraiser()], scene: merchantScene() });
     banc.getState().ouvrirLeMarchand('pnj');
     banc.getState().evaluerLObjet('m');
-    const pa = banc.getState().pendingAppraise!;
-    banc.setState({ pendingAppraise: { ...pa, roll: 90, success: false, sl: -3 } });
-    banc.getState().jetValider('evaluation');
+    jeterLEvaluation(90);
     expect(banc.getState().party[0].items!.find((i) => i.uid === 'm')!.identified).toBe(false);
   });
 
@@ -3686,7 +3652,7 @@ describe('transmettreLObjet — donner un objet à un autre héros', () => {
 
 describe('Marché — règles optionnelles (marche-mode / marche-guildes)', () => {
   beforeEach(() => reset());
-  const hero = (): Combatant => combattantDeTest({ id: 'h', label: 'H', items: [], characteristics: { sociabilite: 35 }, skills: [], wounds: blessuresDeBase(10), conditions: [], weapons: [] });
+  const hero = (): Combatant => combattantDeTest({ id: 'h', label: 'H', kind: 'heros', items: [], characteristics: { sociabilite: 35 }, skills: [], wounds: blessuresDeBase(10), conditions: [], weapons: [] });
   const merchantScene = () => {
     const sc = emptyScene('scene-test', 4, 4); sc.id = 'm';
     sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville' } });
@@ -3709,11 +3675,11 @@ describe('Marché — règles optionnelles (marche-mode / marche-guildes)', () =
     banc.setState({ party: [hero()], scene: merchantScene() });
     banc.getState().ouvrirLeMarchand('pnj');
     banc.getState().fenetreChoisir('marchand', 'marchander', 'achat');
-    expect(banc.getState().pendingBargain).not.toBeNull(); // complet : Marchandage proposé
-    banc.setState({ pendingBargain: null });
+    expect(etapeDuGenre(banc.getState, 'marchand-marchandage')).toBeDefined(); // complet : Marchandage proposé
+    banc.setState({ pendingCascade: null });
     banc.recomposer(catalogueDuBanc({ 'marche-mode': 'sans-marchandage' }));
     banc.getState().fenetreChoisir('marchand', 'marchander', 'achat');
-    expect(banc.getState().pendingBargain).toBeNull(); // désactivé
+    expect(etapeDuGenre(banc.getState, 'marchand-marchandage')).toBeUndefined(); // désactivé
   });
 
   it('marche-guildes : ouvrirLeMarchand produit un stock valide (Guildes câblées sans casse)', () => {

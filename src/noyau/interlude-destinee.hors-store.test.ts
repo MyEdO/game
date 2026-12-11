@@ -164,7 +164,7 @@ describe('La porte d’une table d’effets à rangées identifiées', () => {
     const idSansEnjeu = 'fx-table-sans-enjeu' as Id<'table'>;
     const rang = { min: 1, max: 6, label: 'Issue unique', ops: [] };
     const table = {
-      type: 'tables' as const, id, label: 'Table nommée',
+      type: 'tables' as const, kind: 'tiree' as const, id, label: 'Table nommée',
       enjeu: { key: { dataset: 'combat', kind: 'interlude-evenement' } } as const,
       die: { n: 1, sides: 6 }, entries: [{ ...rang, id: 'fx-table-identifiee-unique' }],
     };
@@ -182,10 +182,10 @@ describe('La porte d’une table d’effets à rangées identifiées', () => {
   });
 
   it('reprend le dé, l’enjeu et le résultat nommés par un autre document', () => {
-    const id = 'fx-table-d-issues' as Id<'table'>;
+    const id = 'fx-table-d-issues' as Id<'table', 'tiree'>;
     const enjeu = { key: { dataset: 'combat', kind: 'interlude-evenement' } } as const;
     const catalogue = catalogueAvec({ 'tables.json': [{
-      type: 'tables', id, label: 'Table de test', enjeu, die: { n: 1, sides: 6 },
+      type: 'tables', kind: 'tiree', id, label: 'Table de test', enjeu, die: { n: 1, sides: 6 },
       entries: [{ id: 'fx-table-d-issues-unique', min: 1, max: 6, label: 'Issue unique', ops: [] }],
     }] });
     const op: GameOp = { op: 'rollTable', table: { id }, mod: 1, addNegativeSL: true, extraRollsPerStep: 1 };

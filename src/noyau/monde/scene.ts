@@ -10,10 +10,9 @@ import type { AuthoredShipPoste, NavalTraitRef } from '../../engine/types';
 import type { QualiteDeRepos, RectDeCases, RoleAmbiant } from '../../data/schemas/grammaire/valeurs';
 import type { couchagesDAubergeSchema } from '../../data/schemas/grammaire/hebergement';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
-import type { TestDeScene } from '../../data/schemas/defs-scenes/effets';
 import type { Offre } from '../../data/schemas/grammaire/offre';
 import type { Id } from '../../data/schemas/grammaire/ref';
-// Les FORMES de la scène : le schéma zod (`data/schemas/defs-scenes/scene.ts`) les DÉCLARE — champs,
+// Les FORMES de la scène : le schéma zod (`data/schemas/grammaire/arete.ts`) les DÉCLARE — champs,
 // optionalités, mécanique, réfs RAW —, les types ci-dessous les nomment par `z.infer`. Import de TYPE
 // seul — aucun cycle runtime.
 import type { z } from 'zod';
@@ -31,11 +30,12 @@ import type { FicheDeHerosEcrite } from '../../data/schemas/grammaire/ficheDeHer
 import type {
   ambianceSchema, architectureBodySchema, architectureEdgeRefSchema, architecturePartSchema,
   architectureStoreySchema, buildingMassSchema, dialogueChoiceSchema, dialogueNodeSchema,
-  dialogueSchema, encounterDefSchema, encounterMemberSchema, entityKindSchema, facadeFeatureSchema,
+  dialogueSchema, encounterDefSchema, encounterMemberSchema, facadeFeatureSchema,
   facadeSectionSchema, layerSchema, marchandDeSceneSchema, offreDeTaverneSchema, roofDefaultsSchema, sceneEffectZoneSchema, sceneSchema, sceneStationAnchorSchema, triggerSchema,
-  victoryConditionSchema, wallClimbSchema, faceDAreteSchema, wallSecretSchema, wallSegSchema, zoneAreaSchema, messageIntroductionSchema, PORTEURS_DU_TYPE,
+  victoryConditionSchema, zoneAreaSchema, messageIntroductionSchema, PORTEURS_DU_TYPE,
 } from '../../data/schemas/defs-scenes/scene';
-import type { wallSideSchema } from '../../data/schemas/defs-scenes/communs';
+import type { faceDAreteSchema, wallClimbSchema, wallSecretSchema, wallSegSchema, wallSideSchema } from '../../data/schemas/grammaire/arete';
+import type { entityKindSchema } from '../../data/schemas/grammaire/entiteDeScene';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Dir8 } from '../../geometry/dir8';
@@ -260,8 +260,7 @@ export type ZoneArea = z.infer<typeof zoneAreaSchema>;
  *  Tous les champs mécaniques (`onCross`/`perRound`/`crossTest`/`barrier`/`blocksLoS`) sont OPTIONNELS —
  *  une zone `{id,label,area}` sans aucun d'eux est DESCRIPTIVE (nom de pièce, #782) : inerte au combat,
  *  affichée seulement (`isDescriptiveZone`).
- *  RESTE MANUSCRIT : `crossTest` est la sortie du Test de scène (`TestDeScene`, `testDeSceneSchema`) ;
- *  `tiles` NOMME `Pt` (`noyau/monde/path`), là où le schéma compose `ptSchema` — divergence NOMINALE seule,
+ *  RESTE MANUSCRIT : `tiles` NOMME `Pt` (`noyau/monde/path`), là où le schéma compose `ptSchema` — divergence NOMINALE seule,
  *  assignabilité mutuelle intacte dans les deux sens. */
 export interface SceneEffectZone {
   id: string;
@@ -279,7 +278,7 @@ export interface SceneEffectZone {
   perRound?: z.output<typeof sceneEffectZoneSchema.shape.perRound>;
   /** GATE de Test à la traversée (cf. `BattleZone.crossTest`, zones.ts) — même sémantique pour une
    *  zone authorée (piège/hasard de scène). */
-  crossTest?: TestDeScene;
+  crossTest?: z.output<typeof sceneEffectZoneSchema.shape.crossTest>;
   /** BARRIÈRE infranchissable : aucune créature ne peut PÉNÉTRER dans l'aire (mur magique, cercle de
    *  ward). `blockGroups` vide/absent = bloque TOUT le monde ; sinon ne bloque que les créatures dont
    *  un Groupe correspond (ids, ex. `['demon', 'mort-vivant']` = barrière sacrée, profanes tenus à l'écart —
@@ -329,6 +328,8 @@ export interface Scene {
   /** Rectangle de cases où se joue la scène, contenu dans `dimensions` ; absent = toute la grille. La grille reste le
    *  monde bâti et rendu ; le jeu se borne à ce rectangle (`rectJouable`, `dansLaZoneJouable`). #4392 */
   zoneJouable?: RectDeCases;
+  /** Le décor du dehors qu'elle sème hors de sa zone jouable (`sceneEnJeu`), id de `lisieres.json`. MyEdO/game#6459 */
+  lisiere?: { id: Id<'lisiere'> };
   /** Classification écologique de la Scène (éditable) — lue par les attributs de Domaine liés à
    *  l'environnement (LDB 48 l.690 : la Vie/Ghyran gagne +10 à Incanter/Focaliser en zone rurale ou
    *  sauvage). Absent = non spécifié (aucun bonus d'environnement). */
@@ -434,7 +435,7 @@ export const CHAMPS_DES_TOITS = ['architecture', 'dimensions', 'effectZones', 'l
  *  dont les foyers montent leur souche. Le type de leur vue (`SceneDuBati`) et les dépendances du mémo des nappes du
  *  monde qui les portent (`toitsDuMonde`) en sont tirés. */
 export const CHAMPS_DU_BATI = [...CHAMPS_DES_TOITS, 'entities'] as const satisfies readonly (keyof Scene)[];
-export const CHAMPS_DES_COURONNES = ['architecture', 'dimensions', 'entities', 'layers', 'metresPerTile', 'walls'] as const satisfies readonly (keyof Scene)[];
+export const CHAMPS_DES_COURONNES = ['architecture', 'dimensions', 'effectZones', 'entities', 'flags', 'layers', 'metresPerTile', 'reliefDefaults', 'roofDefaults', 'walls', 'zoneJouable'] as const satisfies readonly (keyof Scene)[];
 
 /** La scène vue par son volume (`CHAMPS_DU_VOLUME`). */
 export type SceneDuVolume = Pick<Scene, (typeof CHAMPS_DU_VOLUME)[number]>;
@@ -573,19 +574,6 @@ export function solSepare(scene: SceneDuVolume, bas: Pt, hHaut: number, cat: Cat
  */
 export function hauteurDe(scene: Scene, p: Pt): number {
   return heightAt(scene, Math.round(p.x), Math.round(p.y), p.z ?? 0);
-}
-
-/** Id de structure crénelée d'une case de chemin de ronde (couche `z`), ou `null`. Marqueur de RENDU PUR
- *  (la crénelure `cretesDePerimetre` en dérive les merlons de PÉRIMÈTRE) — n'affecte NI passabilité NI LdV. PUR. */
-export function crenellatedAt(scene: SceneDuVolume, x: number, y: number, z = 0): string | null {
-  if (x < 0 || y < 0 || x >= scene.dimensions.w || y >= scene.dimensions.h) return null;
-  const layer = scene.layers.find((l) => l.z === z) ?? scene.layers[0];
-  return layer.crenellated?.[y * scene.dimensions.w + x] ?? null;
-}
-
-/** La case (x,y,z) porte-t-elle une crénelure (marqueur de rendu) ? */
-export function isCrenellated(scene: SceneDuVolume, x: number, y: number, z = 0): boolean {
-  return crenellatedAt(scene, x, y, z) !== null;
 }
 
 /** Le GROUPE peut-il être posé en `pt`, case de SON étage ? Seule lecture de cette question : le pas du
@@ -882,12 +870,17 @@ export function toggleDoorIn<S extends Pick<Scene, 'walls' | 'flags'>>(scene: S,
   return setDoorOpen(scene, x, y, side, z, !doorIsOpen(scene, seg));
 }
 
+export const PREFIXE_STRUCTURE_ABATTUE = '__struct_down_';
+
 /** Clé de flag d'état d'une structure d'arête (`scene.flags`) — présent & `true` = ABATTUE (brèche).
  *  Absent = défaut intact (une structure neuve tient ; pas de couche authored à inverser, à la différence
  *  d'une porte qui peut être `closed` au départ). */
 export function structureDownKey(x: number, y: number, side: WallSide, z = 0): string {
-  return `__struct_down_${x}_${y}_${side}_${z}`;
+  return `${PREFIXE_STRUCTURE_ABATTUE}${x}_${y}_${side}_${z}`;
 }
+
+/** Les fabriques des clés de flag d'une arête (`scene.flags`) : porte, porte secrète révélée et tentée, structure abattue. */
+export const FABRIQUES_DE_CLE_D_ARETE: readonly ((x: number, y: number, side: WallSide, z?: number) => string)[] = [doorKey, secretKey, secretTenteKey, structureDownKey];
 
 /** La structure de cette arête est-elle ABATTUE ? Flag runtime override ; absent = intacte (false). Une
  *  structure abattue ne bloque plus ni la vue ni le passage (la brèche est ouverte). */
@@ -917,10 +910,12 @@ export function collapsedTileKey(x: number, y: number, z: number): string {
   return `${PREFIXE_TUILE_EFFONDREE}${x}_${y}_${z}`;
 }
 
-/** Les tuiles EFFONDRÉES de la scène, en une chaîne (clés de flag triées) — ce que la marchabilité
- *  d'étage (`isWalkable`, `tileCollapsed`) lit de `scene.flags`, et rien d'autre. */
-export function tuilesEffondreesSignature(scene: Pick<Scene, 'flags'>): string {
-  return Object.keys(scene.flags ?? {}).filter((k) => k.startsWith(PREFIXE_TUILE_EFFONDREE) && scene.flags![k] === true).sort().join(';');
+/** Les flags levés de la scène dont la clé commence par `prefixe`, en une chaîne (clés triées) : ses tuiles
+ *  EFFONDRÉES (`PREFIXE_TUILE_EFFONDREE`), ce que la marchabilité d'étage (`isWalkable`, `tileCollapsed`) lit de
+ *  `scene.flags` ; ses structures ABATTUES (`PREFIXE_STRUCTURE_ABATTUE`), ce qu'en lisent ses couronnes
+ *  (`couronnesDuMonde`). */
+export function signatureDesFlags(scene: Pick<Scene, 'flags'>, prefixe: string): string {
+  return Object.keys(scene.flags ?? {}).filter((k) => k.startsWith(prefixe) && scene.flags![k] === true).sort().join(';');
 }
 
 /** La tuile (x,y,z) est-elle EFFONDRÉE ? (passerelle d'étage abattue après destruction de la structure
@@ -943,20 +938,24 @@ export function wallIsOpen(scene: Pick<Scene, 'flags'>, seg: WallSeg): boolean {
   return (porteEnJeu(scene, seg) && doorIsOpen(scene, seg)) || (!!seg.structure && structureIsDown(scene, seg));
 }
 
+/** Le segment `seg` porte-t-il une échelle (`climb`, LDB 15 l.55) ? */
+export const estUneEchelle = (seg: WallSeg): boolean => seg.climb?.kind === 'ladder';
+
 /** Une arête coupe-t-elle la LIGNE DE VUE ? Frère de `wallIsOpen`, et SEUL prédicat d'opacité d'arête :
  *  une arête OUVERTE (porte ouverte, structure abattue) laisse voir, et parmi celles qui TIENNENT, seules
- *  les Structures déclarées `occulte: false` (herse à barreaux, clôture d'enclos) et la croisée sans
- *  `shuttered` (arbitrage #1712, 2026-09-08) laissent voir.
+ *  les Structures déclarées `occulte: false` (herse à barreaux, clôture d'enclos), la croisée sans
+ *  `shuttered` (arbitrage #1712, 2026-09-08) et l'arête qui ne porte qu'une échelle (`estUneEchelle`), sans porte, croisée ni Structure, à ciel ouvert sur ses cases (`casesDeFace`, `plafondDe`)
+ *  — sous un plancher, l'échelle de trappe reste un mur (#4106), et la paroi (`climb.kind` `surface`) en est un —, dont la falaise se voit par le relief (`lineOfSight.ts`, `footprint.ts` ; #6523), laissent voir.
  *  L’opacité n’est PAS la franchissabilité : une arête non occultante reste infranchissable
  *  (`wallBetween` ne lit jamais ce prédicat — on voit à travers une herse, on ne la traverse pas). */
-export function areteOcculte(scene: Pick<Scene, 'flags'>, seg: WallSeg, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return !wallIsOpen(scene, seg) && !croiseeOuverte(seg) && entreeDe('structures', seg.structure, cat)?.occulte !== false;
+export function areteOcculte(scene: Pick<Scene, 'flags'> & SceneDuVolume, seg: WallSeg, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return !wallIsOpen(scene, seg) && !croiseeOuverte(seg) && !(estUneEchelle(seg) && !porteAuteur(seg) && !seg.window && !seg.structure && casesDeFace(seg, 'les-deux').every((c) => plafondDe(scene, { ...c, z: seg.z ?? 0 }, cat) === Infinity)) && entreeDe('structures', seg.structure, cat)?.occulte !== false;
 }
 
 /** Une arête sépare-t-elle deux combattants pour le CORPS À CORPS ? Celle qui coupe la vue (`areteOcculte`), ou celle
  *  qui tient et dont la Structure déclare `arreteLeCoup` : on la regarde à travers sans frapper par-dessus.
  *  LDB 13 l.114 ; #4105. */
-export function areteSepareLeCoup(scene: Pick<Scene, 'flags'>, seg: WallSeg, cat: Catalogue = catalogueDuProcessus()): boolean {
+export function areteSepareLeCoup(scene: Pick<Scene, 'flags'> & SceneDuVolume, seg: WallSeg, cat: Catalogue = catalogueDuProcessus()): boolean {
   return areteOcculte(scene, seg, cat) || (!wallIsOpen(scene, seg) && entreeDe('structures', seg.structure, cat)?.arreteLeCoup === true);
 }
 
@@ -970,6 +969,18 @@ export function canonEdge(x: number, y: number, side: CellSide): { x: number; y:
   if (side === 'O') return { x: x - 1, y, side: 'E' };
   return { x, y, side };
 }
+
+/** Le pas vers la case voisine à travers chaque côté d'une case. */
+const PAS_DU_COTE: Readonly<Record<CellSide, Pt>> = { N: { x: 0, y: -1 }, E: { x: 1, y: 0 }, S: { x: 0, y: 1 }, O: { x: -1, y: 0 } };
+
+/** Les deux cases que sépare l'arête (case, side N/E/S/O) : sa case, puis la voisine à travers `side`. */
+export function casesDeLArete(x: number, y: number, side: CellSide): [Pt, Pt] {
+  return [{ x, y }, { x: x + PAS_DU_COTE[side].x, y: y + PAS_DU_COTE[side].y }];
+}
+
+/** Le côté de la case `a` à travers lequel est sa voisine cardinale `b`, `undefined` si elles ne se touchent pas. */
+export const coteVers = (a: Pt, b: Pt): CellSide | undefined =>
+  (Object.keys(PAS_DU_COTE) as CellSide[]).find((c) => a.x + PAS_DU_COTE[c].x === b.x && a.y + PAS_DU_COTE[c].y === b.y);
 
 /** Arête CANONIQUE (cellule + side N/E) séparant deux cases ADJACENTES en cardinal — null si non
  *  adjacentes. L'arête entre (x,y) et (x,y+1) est le `N` de (x,y+1) ; entre (x,y) et (x+1,y) le `E` de (x,y). */
@@ -1019,7 +1030,7 @@ export function areteSepareLeCoupEntre(scene: Scene, ax: number, ay: number, bx:
  *  (`edgeBlocks`) : le défaut interroge l'OPACITÉ de l'arête (`areteOcculte` sur l'index d'arêtes
  *  `noyau/monde/wallIndex`, O(1) par pas) — jamais sa franchissabilité : une Ligne de Vue n'a pas à savoir si
  *  l'on PASSE, et une herse à barreaux se regarde à travers sans s'ouvrir. La vision injecte un prédicat dont
- *  le verdict est déjà CUIT (Set d'arêtes de l'`Occ`, même verdict). Les diagonales ne croisent pas d'arête
+ *  le verdict est déjà CUIT (arêtes de l'`Occ`, cuites en tableau dans la grille, même verdict). Les diagonales ne croisent pas d'arête
  *  cardinale. */
 export function wallOnSight(scene: Scene, from: Pt, to: Pt, z = 0, edgeBlocks: ((ax: number, ay: number, bx: number, by: number) => boolean) | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (!scene.walls?.length) return false;

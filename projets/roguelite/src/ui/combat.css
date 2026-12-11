@@ -1,5 +1,0 @@
-/* Le combat de salle du roguelite (`combat.ts`), dont l'écran suit `hotes/pions/pions.css` : sa scène `#combat` et ses gouttières, et les flammes de l'habillage (`habillage.ts`). */
-#combat { position: fixed; inset: 0; z-index: 30; overflow: auto; background: #0b0a0e; }
-#combat > .combat-ecran { padding: max(12px, env(safe-area-inset-top, 0px)) var(--gouttiere-d) max(12px, env(safe-area-inset-bottom, 0px)) var(--gouttiere-g); }
-.plateau-sol .flamme { animation: flamme .9s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
-@keyframes flamme { to { transform: scaleY(1.12) scaleX(.94); } }

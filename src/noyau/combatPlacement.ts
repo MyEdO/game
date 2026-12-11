@@ -13,6 +13,7 @@ import { footprintTiles, footprintN, occupiesTile } from './monde/footprint';
 import { actorIn } from './monde/combatants';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { sizeGap } from '../engine/size';
+import { catalogueDu } from '../engine/catalogueDu';
 import { isOutOfAction } from '../engine/conditions';
 import { crossZones, zoneCovers, zoneSansEffetSur } from './monde/zones';
 import { battleRng } from './battleRng';
@@ -29,17 +30,21 @@ import { placeCombatant } from './monde/spawn';
 import { nomDe } from '../engine/nom';
 import { registreAvecLesFiches } from './monde/sceneNpc';
 import { garanti } from '../lib/garanti';
+import { estEntiteDeNavire } from './planDeNavire';
+import { sceneAuxNavires } from './monde/sceneInstance';
+import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** Perturbante (LDB 62 l.272-274) : le recul de `target` d'au plus `tiles` cases dans la direction opposée à
  *  l'attaquant (cases praticables et libres seulement), sans le poser : sa case d'arrivée et les cases reculées. PUR. */
-export function reculPerturbant(etat: { scene: Scene | null; battle: BattleState | null }, attacker: Combatant, target: Combatant, tiles: number): { pos: Pt; moved: number } | null {
+export function reculPerturbant(etat: { scene: Scene | null; battle: BattleState | null }, attacker: Combatant, target: Combatant, tiles: number, cat: Catalogue): { pos: Pt; moved: number } | null {
   const { scene, battle } = etat;
   if (!scene || !battle || !attacker.pos || !target.pos || tiles <= 0) return null;
   let pos: Pt = target.pos;
   const dx = Math.sign(pos.x - attacker.pos.x);
   const dy = Math.sign(pos.y - attacker.pos.y);
   if (!dx && !dy) return null;
-  const blocked = occupied(battle, target);
+  const blocked = occupied(battle, target, cat);
   let moved = 0;
   const tz = target.pos.z ?? 0; // la poussée glisse au même étage que la cible (clé z-aware ; z=0 → « x,y »)
   for (let i = 0; i < tiles; i++) {
@@ -72,10 +77,10 @@ export function displaceSmaller(get: Get, mover: Combatant): boolean {
   let moved = false;
   for (const c of battle.combatants) {
     if (c.id === mover.id || c.id === mover.riderId || isOutOfAction(c) || !c.pos) continue; // jamais éjecter SON propre cavalier (il chevauche)
-    if (sizeGap(c.size, mover.size) >= 0) continue; // pas strictement plus petit → non dégagé
+    if (sizeGap(c.size, mover.size, catalogueDu(get())) >= 0) continue; // pas strictement plus petit → non dégagé
     if ((mover.pos.z ?? 0) !== (c.pos.z ?? 0)) continue; // pas le même étage → hors d'atteinte du mover
     if (!occupiesTile(mover.pos, footprintN(mover), c.pos.x, c.pos.y)) continue; // pas sous l'empreinte du mover
-    const free = nearestFreeOutside(scene, battle, c, mover);
+    const free = nearestFreeOutside(scene, battle, c, mover, get().catalogue);
     if (free) { placeCombatant(c, scene, free); moved = true; }
   }
   return moved;
@@ -83,8 +88,8 @@ export function displaceSmaller(get: Get, mover: Combatant): boolean {
 
 /** Case walkable la plus proche de `c`, non occupée (toutes empreintes) et HORS de l'empreinte de
  *  `mover` — anneaux croissants (rayon ≤ 6). `undefined` si rien (c reste, co-occupation tolérée). */
-function nearestFreeOutside(scene: Scene, battle: BattleState, c: Combatant, mover: Combatant): Pt | undefined {
-  const blocked = occupied(battle, c.id); // Taille de `c` non prise en compte ici ⇒ TOUTES les empreintes bloquent (placement)
+function nearestFreeOutside(scene: Scene, battle: BattleState, c: Combatant, mover: Combatant, cat: Catalogue): Pt | undefined {
+  const blocked = occupied(battle, c.id, cat); // Taille de `c` non prise en compte ici ⇒ TOUTES les empreintes bloquent (placement)
   const cz = c.pos!.z ?? 0; // le dégagement reste sur l'étage de `c` (z-aware)
   const p = premiereCaseEnAnneaux(c.pos!, 1, 6, (x, y) =>
     !occupiesTile(mover.pos!, footprintN(mover), x, y) // garder hors empreinte du mover
@@ -93,7 +98,8 @@ function nearestFreeOutside(scene: Scene, battle: BattleState, c: Combatant, mov
 }
 
 /** Retrait par lot d'entités de scène (un seul `set` + un seul SCENE_DIRTY). No-op si rien à retirer.
- *  FUNNEL PARTAGÉ de toute suppression d'entité, qui la retire de ses rencontres (`sansLesEntites`) : l'assise (`Scene.seatAssignments`) et les appuis
+ *  FUNNEL PARTAGÉ de toute suppression d'entité, qui la retire de ses rencontres (`sansLesEntites`) ; un navire posé qui
+ *  part emporte ses ponts (`sceneAuxNavires`, #6523). L'assise (`Scene.seatAssignments`) et les appuis
  *  (`normaliserLesAppuis`) y sont renormalisés DANS LA MÊME écriture de scène — un meuble ou un PNJ qui disparaît ne
  *  laisse pas sa place derrière lui, ce qui était posé dessus retombe au sol, et aucun appelant n'a à s'en souvenir.
  *  L'entrée des objets au sol (`objetsAuSol`) d'un décor retiré et la fiche gardée d'un PNJ retiré (`fichesDesPnj`) partent
@@ -102,7 +108,10 @@ export function removeEntities(get: Get, set: SetFn, ids: string[]) {
   const { scene, catalogue } = get();
   if (!scene || !ids.length) return;
   const drop = new Set(ids);
-  const sans = sansLesEntites(scene, drop);
+  const navires = scene.entities.filter((e) => estEntiteDeNavire(e, catalogue));
+  const sans = sansLesEntites(navires.some((e) => drop.has(e.id))
+    ? sceneAuxNavires(scene, garanti(sceneAuteurDuRegistre(scene.id), scene.id, 'scène auteur'), navires.filter((e) => !drop.has(e.id)), catalogue)
+    : scene, drop);
   if (sans.entities.length === scene.entities.length) return; // aucun id présent → rien à faire
   const elague: Scene = normaliserLesAppuis(sans, catalogue);
   const seatAssignments = pruneSeatAssignments(elague, get().party.length, catalogue);

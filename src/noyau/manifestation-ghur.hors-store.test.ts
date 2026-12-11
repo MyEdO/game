@@ -12,6 +12,7 @@
  * — Lumière/Vie — ciblent l'appartenance LITTÉRALE à un Groupe/Trait), donc non modélisée — rien
  * d'inventé (cf. parity.test.ts + commentaire de la capability).
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyCast } from './combatFlow';
@@ -21,6 +22,7 @@ import { effectiveChar } from '../engine/characteristics';
 import type { CastResult } from '../engine/magic';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -29,7 +31,7 @@ const mob = (id: string, p: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
     id, label: id, kind: 'creature',
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 30, force: 30, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 25, 'force-mentale': 30, sociabilite: 20 },
-    wounds: blessuresDeBase(25), advantage: 0, conditions: [], skills: [], talents: [], traits: [],
+    wounds: blessuresDeBase(25), advantage: elanFixe(0), conditions: [], skills: [], talents: [], traits: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     ...p,
   }) as Combatant);
@@ -52,7 +54,7 @@ const spell = (domainId: string) =>
     family: 'arcane',
   }) as unknown as Parameters<typeof applyCast>[4];
 
-const ok: CastResult = { cast: true, roll: 21, target: 70, sl: 2, isCritical: false, isFumble: false };
+const ok: CastResult = { cast: true, roll: 21, target: 70, sl: drFixe(2), isCritical: false, isFumble: false };
 
 describe('Manifestation de Ghur — immunité aux Sorts du Domaine de la Bête (#18)', () => {
   it('capability lue PAR ID : domainesImmunises → ["bete"] ; immuneToSpellDomain gate par Domaine', () => {

@@ -1,7 +1,6 @@
 /**
  * `vise` : le seul prédicat de ciblage d'un Trait psy, et la lecture que chaque lecteur en fait (#3045).
  * Ce qui DÉCLENCHE lit ce que l'observateur PERÇOIT ; ce qui S'APPLIQUE à un membre lit son APPARTENANCE.
- * Fiches fabriquées ; les entrées de donnée sont choisies par leur forme, jamais par leur nom.
  */
 import { describe, it, expect } from 'vitest';
 import {
@@ -12,140 +11,144 @@ import { psychDRAdjust } from './combat';
 import { ciblePsy } from './psych/ciblage';
 import { buildActorView } from './actorView';
 import { socialPsychMod } from './skills';
-import { groups, psychologies, talents, traits } from '../data';
-import type { Combatant } from './types';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { combattantDeTest, type SurchargeDeCombattant } from './combattantDeTest.testkit';
 
-const mk = (id: string, o: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
-  id, label: id, kind: 'ennemi', advantage: 0, conditions: [], characteristics: {} as never, psychState: [], psychTraits: [],
-  groups: [], weapons: [], armour: {} as never, skills: [], talents: [], movement: 4, wounds: blessuresDeBase(10), ...o,
-}) as Combatant);
+const mk = (id: string, o: SurchargeDeCombattant = {}) => combattantDeTest({
+  id, label: id, kind: 'ennemi', psychState: [], psychTraits: [], groups: [], ...o,
+});
 
-/** Un Trait qui confère un Groupe, porté DISSIMULÉ ou non. */
-const traitAGroupe = traits.find((t) => t.capabilities?.grantGroups?.length);
-const groupeDuTrait = traitAGroupe?.capabilities?.grantGroups?.[0] ?? '';
-const porteur = (id: string, cache: boolean): Combatant => mk(id, { traits: [{ id: traitAGroupe!.id, ...(cache ? { hidden: true } : {}) }] });
-
-/** Le porteur du Trait qui vise : ni lié, ni Engagé, sans Race. */
+const source = { book: 'livre-de-base', page: 190 };
+const ordinaire = 'observateurs-du-test';
+const groupeOrdinaire = { id: ordinaire, type: 'groups', label: 'Observateurs du test' } as const;
+const membres = catalogueDeTest({ 'groups.json': [groupeOrdinaire] });
+const groupeDuTrait = idDeFixtureSousCatalogue('groupe', ordinaire, undefined, membres);
+const joker = 'joker-du-test';
+const composite = 'assemblee-du-test';
+const relatif = 'etrangers-du-test';
+const traitAGroupe = 'trait-cache-du-test';
+const talentBrave = 'bravoure-du-test';
+const animosite = 'inimitie-du-test';
+const phobie = 'aversion-du-test';
+const haine = 'rancune-du-test';
+const amour = 'attachement-du-test';
+type Psychologie = NonNullable<LivreDeTest['psychology.json']>[number];
+const psy = (id: string, effets: Partial<Psychologie>): Psychologie => ({
+  id, type: 'psychology', label: id, cibles: ['groupe'], rendu: null, marqueCouleur: '#808080', source, ...effets,
+});
+const cat = catalogueDeTest({
+  'reglesOptionnelles.json': REGLES_DES_FLUX,
+  'groups.json': [
+    groupeOrdinaire,
+    { id: joker, type: 'groups', label: 'Joker du test', matchesAll: true },
+    { id: composite, type: 'groups', label: 'Assemblée du test', inclut: [groupeDuTrait] },
+    { id: relatif, type: 'groups', label: 'Étrangers du test', relatif: 'etrangersAuPorteur' },
+  ],
+  'traits.json': [{
+    id: traitAGroupe, type: 'traits', label: 'Insigne du test', source, capabilities: { grantGroups: [groupeDuTrait] },
+  }],
+  'psychology.json': [
+    psy(animosite, { containedSocialMod: -20 }),
+    psy(phobie, { targetCauses: { kind: 'peur', indice: 1 } }),
+    psy(haine, { attackDR: { vs: 'group', amount: 1 }, immuneToFromTarget: ['peur'] }),
+    psy(amour, { immuneWhileActive: ['peur'], triggerOn: 'threatened' }),
+    psy('peur', { cibles: undefined, resolution: 'etendu' }),
+  ],
+  'talents.json': [{
+    id: talentBrave, type: 'talents', label: 'Bravoure du test', max: 1, test: null,
+    source, specsSource: 'groupesDAppartenance', combat: { fearImmune: true },
+  }],
+});
+const porteur = (id: string, cache: boolean) => mk(id, { traits: [{ id: traitAGroupe, ...(cache ? { hidden: true } : {}) }] });
 const OBS = mk('obs');
 
-const entree = (pred: (p: (typeof psychologies)[number]) => boolean) => psychologies.find(pred);
-
 describe('vise — un prédicat, deux lectures (#3045)', () => {
-  it('précondition : un Trait de la donnée confère un Groupe', () => {
-    expect(traitAGroupe).toBeDefined();
-    expect(groupeDuTrait).not.toBe('');
-  });
-
   it('un Groupe CACHÉ appartient au porteur sans être perçu', () => {
     const cache = sourceCombattant(porteur('p', true));
-    expect(vise(ciblePsy.groupe(groupeDuTrait), cache, 'appartenance', OBS)).toBe(true);
-    expect(vise(ciblePsy.groupe(groupeDuTrait), cache, 'percu', OBS)).toBe(false);
+    expect(vise(ciblePsy.groupe(groupeDuTrait), cache, 'appartenance', OBS, cat)).toBe(true);
+    expect(vise(ciblePsy.groupe(groupeDuTrait), cache, 'percu', OBS, cat)).toBe(false);
     const visible = sourceCombattant(porteur('p', false));
-    expect(vise(ciblePsy.groupe(groupeDuTrait), visible, 'percu', OBS)).toBe(true);
+    expect(vise(ciblePsy.groupe(groupeDuTrait), visible, 'percu', OBS, cat)).toBe(true);
   });
 
   it('un interlocuteur n’a que les Groupes que le Test lui décrit : les deux lectures s’y confondent', () => {
     const s = { genre: 'interlocuteur', groups: [groupeDuTrait] } as const;
-    expect(vise(ciblePsy.groupe(groupeDuTrait), s, 'percu', OBS)).toBe(true);
-    expect(vise(ciblePsy.groupe(groupeDuTrait), s, 'appartenance', OBS)).toBe(true);
-    expect(vise(ciblePsy.groupe(groupeDuTrait), { genre: 'interlocuteur', groups: [] }, 'percu', OBS)).toBe(false);
+    expect(vise(ciblePsy.groupe(groupeDuTrait), s, 'percu', OBS, cat)).toBe(true);
+    expect(vise(ciblePsy.groupe(groupeDuTrait), s, 'appartenance', OBS, cat)).toBe(true);
+    expect(vise(ciblePsy.groupe(groupeDuTrait), { genre: 'interlocuteur', groups: [] }, 'percu', OBS, cat)).toBe(false);
   });
 
   it('un Groupe joker se résout par `groupMatch`, pour toute source', () => {
-    const joker = groups.find((g) => g.matchesAll && !g.exceptGroups?.length);
-    expect(joker).toBeDefined();
-    expect(vise(ciblePsy.groupe(joker!.id), { genre: 'interlocuteur', groups: [] }, 'percu', OBS)).toBe(true);
-    expect(vise(ciblePsy.groupe(joker!.id), sourceCombattant(mk('x')), 'appartenance', OBS)).toBe(true);
+    expect(vise(ciblePsy.groupe(joker), { genre: 'interlocuteur', groups: [] }, 'percu', OBS, cat)).toBe(true);
+    expect(vise(ciblePsy.groupe(joker), sourceCombattant(mk('x')), 'appartenance', OBS, cat)).toBe(true);
   });
 });
 
 describe('vise — l’étiquette d’un lieu (`Scene.groups`), source sans personne (#3045)', () => {
-  const ordinaire = groups.find((g) => !g.matchesAll && !g.relatif && !g.inclut);
-  const composite = groups.find((g) => g.inclut?.length);
   const etiquette = (porte: readonly string[]) => ({ genre: 'etiquette', id: 'lieu', label: 'Lieu', groups: porte }) as const;
-
-  it('précondition : la donnée porte un Groupe ordinaire, un composite, un joker et un relatif', () => {
-    expect([ordinaire, composite, groups.find((g) => g.matchesAll), groups.find((g) => g.relatif)].every(Boolean)).toBe(true);
-  });
 
   it('visée par le Groupe qu’elle porte, et par un composite qui l’inclut, quelle que soit la lecture', () => {
     for (const lecture of ['appartenance', 'percu'] as const) {
-      expect(vise(ciblePsy.groupe(ordinaire!.id), etiquette([ordinaire!.id]), lecture, OBS)).toBe(true);
-      expect(vise(ciblePsy.groupe(composite!.id), etiquette([composite!.inclut![0]]), lecture, OBS)).toBe(true);
-      expect(vise(ciblePsy.groupe(ordinaire!.id), etiquette([]), lecture, OBS)).toBe(false);
+      expect(vise(ciblePsy.groupe(ordinaire), etiquette([ordinaire]), lecture, OBS, cat)).toBe(true);
+      expect(vise(ciblePsy.groupe(composite), etiquette([groupeDuTrait]), lecture, OBS, cat)).toBe(true);
+      expect(vise(ciblePsy.groupe(ordinaire), etiquette([]), lecture, OBS, cat)).toBe(false);
     }
   });
 
   it('refusée par chaque joker et chaque Groupe relatif', () => {
-    for (const g of groups.filter((x) => x.matchesAll || x.relatif))
+    for (const groupe of [joker, relatif])
       for (const lecture of ['appartenance', 'percu'] as const)
-        expect(vise(ciblePsy.groupe(g.id), etiquette([ordinaire!.id]), lecture, OBS), `${g.id} (${lecture})`).toBe(false);
+        expect(vise(ciblePsy.groupe(groupe), etiquette([ordinaire]), lecture, OBS, cat), `${groupe} (${lecture})`).toBe(false);
   });
 
   it('jamais visée par un individu, fût-ce par son id', () => {
-    expect(vise(ciblePsy.individu('lieu'), etiquette([ordinaire!.id]), 'percu', OBS)).toBe(false);
+    expect(vise(ciblePsy.individu('lieu'), etiquette([ordinaire]), 'percu', OBS, cat)).toBe(false);
   });
 });
 
 describe('les lecteurs : déclencher lit le perçu, s’appliquer lit l’appartenance', () => {
   it('déclenchement d’un Trait ciblé (LDB 21 l.9) : un membre caché ne déclenche pas', () => {
-    const d = entree((p) => !!p.cibles && !p.targetCauses && p.triggerOn !== 'threatened');
-    expect(d).toBeDefined();
-    const obs = mk('o', { psychTraits: [{ type: d!.id, cible: ciblePsy.groupe(groupeDuTrait) }] });
-    expect(targetedTrigger(obs, [sourceCombattant(porteur('p', true))])).toBeNull();
-    expect(targetedTrigger(obs, [sourceCombattant(porteur('p', false))])?.sourceId).toBe('p');
+    const obs = mk('o', { psychTraits: [{ type: animosite, cible: ciblePsy.groupe(groupeDuTrait) }] });
+    expect(targetedTrigger(obs, [sourceCombattant(porteur('p', true))], cat)).toBeNull();
+    expect(targetedTrigger(obs, [sourceCombattant(porteur('p', false))], cat)?.sourceId).toBe('p');
   });
 
   it('objet d’une Phobie en combat (LDB 21 l.87) : seul ce que l’on voit est une source de Peur', () => {
-    const d = entree((p) => !!p.targetCauses);
-    expect(d).toBeDefined();
-    const obs = mk('o', { psychTraits: [{ type: d!.id, cible: ciblePsy.groupe(groupeDuTrait), indice: 1 }] });
-    expect(targetCausedSourcesFor(obs, sourceCombattant(porteur('p', true)))).toEqual([]);
-    expect(targetCausedSourcesFor(obs, sourceCombattant(porteur('p', false)))).not.toEqual([]);
+    const obs = mk('o', { psychTraits: [{ type: phobie, cible: ciblePsy.groupe(groupeDuTrait), indice: 1 }] });
+    expect(targetCausedSourcesFor(obs, sourceCombattant(porteur('p', true)), cat)).toEqual([]);
+    expect(targetCausedSourcesFor(obs, sourceCombattant(porteur('p', false)), cat)).not.toEqual([]);
   });
 
   it('+DR contre le groupe (LDB 21 l.41) : par appartenance, même caché', () => {
-    const d = entree((p) => p.attackDR?.vs === 'group');
-    expect(d).toBeDefined();
-    const att = mk('a', { psychState: [{ type: d!.id, cible: ciblePsy.groupe(groupeDuTrait), active: true }] });
-    expect(psychDRAdjust(att, porteur('p', true))).toBe(d!.attackDR!.amount);
-    expect(psychDRAdjust(att, mk('q'))).toBe(0);
+    const att = mk('a', { psychState: [{ type: haine, cible: ciblePsy.groupe(groupeDuTrait), active: true }] });
+    expect(psychDRAdjust(att, porteur('p', true), cat)).toBe(1);
+    expect(psychDRAdjust(att, mk('q'), cat)).toBe(0);
   });
 
   it('immunité « causée par ceux de ce groupe » (LDB 21 l.41) : par appartenance, même caché', () => {
-    const d = entree((p) => !!p.immuneToFromTarget?.length);
-    expect(d).toBeDefined();
-    const canal = d!.immuneToFromTarget![0];
-    const self = mk('s', { psychState: [{ type: d!.id, cible: ciblePsy.groupe(groupeDuTrait), active: true }] });
-    expect(psychImmuneToFrom(self, sourceCombattant(porteur('p', true)), canal)).toBe(true);
-    expect(psychImmuneToFrom(self, sourceCombattant(mk('q')), canal)).toBe(false);
+    const self = mk('s', { psychState: [{ type: haine, cible: ciblePsy.groupe(groupeDuTrait), active: true }] });
+    expect(psychImmuneToFrom(self, sourceCombattant(porteur('p', true)), 'peur', cat)).toBe(true);
+    expect(psychImmuneToFrom(self, sourceCombattant(mk('q')), 'peur', cat)).toBe(false);
   });
 
   it('défendre les êtres aimés (LDB 21 l.75) : un aimé caché reste à défendre', () => {
-    const d = entree((p) => !!p.immuneWhileActive?.length);
-    expect(d).toBeDefined();
-    const self = mk('s', { psychState: [{ type: d!.id, cible: ciblePsy.groupe(groupeDuTrait), active: true }] });
-    expect(refreshDefendedPsych(self, [self, porteur('p', true)])).toBe(false);
+    const self = mk('s', { psychState: [{ type: amour, cible: ciblePsy.groupe(groupeDuTrait), active: true }] });
+    expect(refreshDefendedPsych(self, [self, porteur('p', true)], cat)).toBe(false);
     expect(self.psychState![0].active).toBe(true);
-    expect(refreshDefendedPsych(self, [self])).toBe(true);
+    expect(refreshDefendedPsych(self, [self], cat)).toBe(true);
   });
 
   it('Sans Peur (Ennemi) face à l’ennemi RENCONTRÉ (LDB 10 l.1051) : un membre caché n’ouvre pas le Test allégé', () => {
-    const talent = talents.find((t) => t.combat?.fearImmune);
-    expect(talent).toBeDefined();
-    const brave = mk('b', { talents: [{ talentId: talent!.id, spec: groupeDuTrait, times: 1 }] });
-    expect(sansPeurVs(brave, sourceCombattant(porteur('p', false)))).toBe(true);
-    expect(sansPeurVs(brave, sourceCombattant(porteur('p', true)))).toBe(false);
-    expect(sansPeurVs(brave, sourceCombattant(mk('q')))).toBe(false);
+    const brave = mk('b', { talents: [{ talentId: talentBrave, spec: groupeDuTrait, times: 1 }] });
+    expect(sansPeurVs(brave, sourceCombattant(porteur('p', false)), cat)).toBe(true);
+    expect(sansPeurVs(brave, sourceCombattant(porteur('p', true)), cat)).toBe(false);
+    expect(sansPeurVs(brave, sourceCombattant(mk('q')), cat)).toBe(false);
   });
 
   it('malus social « contenu » (LDB 21 l.19, l.48) : contre les Groupes que le Test décrit', () => {
-    const d = entree((p) => p.containedSocialMod != null);
-    expect(d).toBeDefined();
-    const tester = mk('t', { psychTraits: [{ type: d!.id, cible: ciblePsy.groupe(groupeDuTrait) }] });
-    expect(socialPsychMod(tester, [groupeDuTrait])).toBe(d!.containedSocialMod);
-    expect(socialPsychMod(tester, [])).toBe(0);
+    const tester = mk('t', { psychTraits: [{ type: animosite, cible: ciblePsy.groupe(groupeDuTrait) }] });
+    expect(socialPsychMod(tester, [groupeDuTrait], cat)).toBe(-20);
+    expect(socialPsychMod(tester, [], cat)).toBe(0);
   });
 });
 
@@ -160,12 +163,12 @@ describe('sousPeur : une seule définition, aucun défaut d’Indice (LDB 21 l.2
   });
 
   it('l’activité d’une Peur est `sousPeur` ; une autre affliction n’est pas « sous Peur »', () => {
-    for (const p of [peur({ indice: 0 }), peur({ indice: 3, surmontee: true })]) expect(isAfflictionActive(p)).toBe(sousPeur(p));
+    for (const p of [peur({ indice: 0 }), peur({ indice: 3, surmontee: true })]) expect(isAfflictionActive(p, cat)).toBe(sousPeur(p));
     expect(sousPeur({ type: 'haine', cible: ciblePsy.groupe(groupeDuTrait), active: true })).toBe(false);
   });
 
   it('la vue d’acteur des Conditions ne compte une Peur que sous `sousPeur`', () => {
-    const vue = (psychState: PsychAffliction[]) => buildActorView(mk('v', { psychState }))!.psych;
+    const vue = (psychState: PsychAffliction[]) => buildActorView(mk('v', { psychState }), cat)!.psych;
     expect(vue([peur({ indice: 1 })])).toEqual(['peur']);
     expect(vue([peur({ indice: 1, surmontee: true })])).toEqual([]);
   });

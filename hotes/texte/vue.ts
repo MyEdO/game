@@ -7,8 +7,9 @@
 import {
   effectiveArmourAt, effectiveTalents, reservesPropres, actionGate, etatDeLaBarre, endTurnArmed, entiteConnue, porteurParId, CLIC_DU_CHAMP,
   LOCALISATIONS_DE_COUP, ACTIONS, cleDuGeste, lieuDuGroupe, trajetsDepuis, libelleDeDistance,
-  CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet, fenetreDuJeu, tenueDuLieu,
+  CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet, fenetreDesParticipants, fenetreDuJeu, tenueDuLieu,
   type ConsequenceEnVue, type TenantEnVue, type GesteDExploration, type GesteDuJeu, type Jeu, type JetEnVue, type LigneDeJet, type Offre, type SiteEnVue, type TrajetEnVue, type WorldMap,
+  elanDe, montantAffiche,
 } from '../../src/noyau/index';
 import type { LigneNumerotee } from './partieTexte';
 import { t } from '../../src/i18n';
@@ -99,13 +100,19 @@ const BORNES_DE_LA_PROJECTION: BornesDeLaProjection = {
   entites: BORNES.page,
 };
 
-type FenetreTexte = NonNullable<Projection['fenetre']> & { choixNommes?: { key: string; label: string }[] };
+/** Une sélection de la fenêtre (`SelectionNommee`) : son libellé, les valeurs retenues, et chaque option avec la liste
+ *  que son clic pose et son refus. */
+interface SelectionTexte { libelle: string; choisies: string[]; options: { libelle: string; valeur: string[]; refus: string | null }[] }
+
+type FenetreTexte = NonNullable<Projection['fenetre']> & { choixNommes?: { key: string; label: string }[]; selection?: SelectionTexte };
 type ProjectionTexte = Projection & { fenetre: FenetreTexte | null };
 
 /** La projection de l'état après `pas` gestes, sur un journal de `journal` lignes, aux bornes de l'hôte texte. */
 export function projeter(etat: Jeu, pas: number, journal: number): ProjectionTexte {
   const projection = projeterAuxBornes(etat, pas, journal, BORNES_DE_LA_PROJECTION);
   const { fenetre } = projection;
+  const participants = fenetre && fenetreDesParticipants(etat)?.participants;
+  if (fenetre && participants) return { ...projection, fenetre: { ...fenetre, selection: participants } };
   if (fenetre?.etape?.genre !== 'personneChoisie') return projection;
   const cles = new Set(fenetre.etape.choix);
   const choixNommes = fenetreDuJeu(etat)?.etape?.options
@@ -181,8 +188,12 @@ const ligneDeVerbes = (f: NonNullable<Projection['fenetre']>): string[] => {
   ];
 };
 
+/** Une sélection : les valeurs retenues, puis chaque option et la liste que son clic pose, ou son refus. */
+const lignesDeSelection = (sel: SelectionTexte): string[] => replier(`${sel.libelle} : [${sel.choisies.join(', ')}] · ${
+  sel.options.map((o) => `${o.libelle.replace(/\s+/g, ' ').trim()} → ${o.refus === null ? `[${o.valeur.join(', ')}]` : `fermé : ${o.refus}`}`).join(' · ')}`);
+
 function lignesDeFenetre(f: FenetreTexte): string[] {
-  const lignes = [ligneDeFenetre(f), ...ligneDeVerbes(f)];
+  const lignes = [ligneDeFenetre(f), ...ligneDeVerbes(f), ...(f.selection ? lignesDeSelection(f.selection) : [])];
   if (f.choixNommes?.length) {
     lignes.push(`${f.choixNommes.length} choix · ${appelEcrit('lire', { quoi: 'choix' })}`);
     lignes.push(...f.choixNommes.slice(0, 2).map(ligneDOption));
@@ -218,10 +229,11 @@ function texteDuDeDeLigne(l: LigneDeJet): string {
     case 'test': {
       const sujet = `${qui}${l.test}`;
       if (l.etat === 'masque') return `${sujet} ${t('ecran.jet.cache')}`;
-      if (!l.jet) return `${sujet} à jeter${l.cible === null ? '' : ` (cible ${l.cible})`}`;
+      const sources = (l.sources ?? []).map((s) => ` ${s.label} : ${montantAffiche(s)}`).join('');
+      if (!l.jet) return `${sujet} à jeter${l.cible === null ? '' : ` (cible ${l.cible})`}${sources}`;
       const dr = l.jet.dr === null ? '' : ` DR ${avecSigne(l.jet.dr)}`;
       const verdict = l.jet.stupefiant ? libelleDuStupefiant(l.jet.verdict) : l.jet.verdict === 'reussite' ? 'réussi' : 'raté';
-      return `${sujet} ${l.jet.d100}/${l.cible ?? '—'}${dr} ${verdict}`;
+      return `${sujet} ${l.jet.d100}/${l.cible ?? '—'}${dr} ${verdict}${sources}`;
     }
     case 'table': return `${qui}${l.table} ${l.jet ? `${l.jet.d100} (${l.jet.effectif}) : ${l.jet.ligne}` : 'à tirer'}`;
     case 'de': return `${qui}${l.de} ${l.jet ? `${l.jet.naturel} → ${l.jet.total}${l.jet.lecture ? ` : ${l.jet.lecture}` : ''}` : 'à jeter'}`;
@@ -437,7 +449,7 @@ export function rendreLaFiche(etat: Jeu, id: string): string[] | null {
   const ch = Object.entries(c.characteristics).map(([k, v]) => `${k} ${typeof v === 'number' ? v : JSON.stringify(v)}`).join(' · ');
   return borner([
     `${c.id} ${c.label} · ${c.kind}${c.species ? ` · ${c.species}` : ''}${c.career ? ` · ${c.career}` : ''}`,
-    `PB ${c.wounds.current}/${c.wounds.max} · Av ${c.advantage} · Mvt ${c.movement} · Destin ${c.fate ?? 0} · Fortune ${c.fortune ?? 0}${resilience === null ? '' : ` · Résilience ${resilience}`}${determination === null ? '' : ` · Détermination ${determination}`}`,
+    `PB ${c.wounds.current}/${c.wounds.max} · Av ${elanDe(c)} · Mvt ${c.movement} · Destin ${c.fate ?? 0} · Fortune ${c.fortune ?? 0}${resilience === null ? '' : ` · Résilience ${resilience}`}${determination === null ? '' : ` · Détermination ${determination}`}`,
     `carac : ${ch}`,
     `armes : ${c.weapons.map((w) => w.label).join(' · ') || 'aucune'}`,
     `armure (PA) : ${LOCALISATIONS_DE_COUP.map((loc) => `${loc} ${effectiveArmourAt(c, loc)}`).join(' · ')}`,

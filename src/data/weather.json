@@ -6,6 +6,18 @@
     {
       "id": "printemps",
       "label": "Printemps",
+      "debut": {
+        "month": 0,
+        "day": 17
+      },
+      "provenanceDuDebut": {
+        "source": {
+          "book": "ennemi-dans-l-ombre",
+          "page": 150,
+          "note": "Calendrier Impérial — premier jour de saison, EDO 12 l.66, l.75"
+        }
+      },
+      "froide": true,
       "die": {
         "n": 1,
         "sides": 100
@@ -14,27 +26,37 @@
         {
           "min": 1,
           "max": 10,
-          "weather": "sec"
+          "weather": {
+            "id": "sec"
+          }
         },
         {
           "min": 11,
           "max": 30,
-          "weather": "beau"
+          "weather": {
+            "id": "beau"
+          }
         },
         {
           "min": 31,
           "max": 90,
-          "weather": "pluie"
+          "weather": {
+            "id": "pluie"
+          }
         },
         {
           "min": 91,
           "max": 95,
-          "weather": "pluie-diluvienne"
+          "weather": {
+            "id": "pluie-diluvienne"
+          }
         },
         {
           "min": 96,
           "max": null,
-          "weather": "neige"
+          "weather": {
+            "id": "neige"
+          }
         }
       ],
       "source": {
@@ -46,6 +68,17 @@
     {
       "id": "ete",
       "label": "Été",
+      "debut": {
+        "month": 3,
+        "day": 18
+      },
+      "provenanceDuDebut": {
+        "source": {
+          "book": "ennemi-dans-l-ombre",
+          "page": 150,
+          "note": "Calendrier Impérial — premier jour de saison, EDO 12 l.107, l.114"
+        }
+      },
       "die": {
         "n": 1,
         "sides": 100
@@ -54,22 +87,30 @@
         {
           "min": 1,
           "max": 40,
-          "weather": "sec"
+          "weather": {
+            "id": "sec"
+          }
         },
         {
           "min": 41,
           "max": 70,
-          "weather": "beau"
+          "weather": {
+            "id": "beau"
+          }
         },
         {
           "min": 71,
           "max": 95,
-          "weather": "pluie"
+          "weather": {
+            "id": "pluie"
+          }
         },
         {
           "min": 96,
           "max": null,
-          "weather": "pluie-diluvienne"
+          "weather": {
+            "id": "pluie-diluvienne"
+          }
         }
       ],
       "source": {
@@ -81,6 +122,17 @@
     {
       "id": "automne",
       "label": "Automne",
+      "debut": {
+        "month": 6,
+        "day": 17
+      },
+      "provenanceDuDebut": {
+        "source": {
+          "book": "ennemi-dans-l-ombre",
+          "page": 150,
+          "note": "Calendrier Impérial — premier jour de saison, EDO 12 l.138, l.142"
+        }
+      },
       "die": {
         "n": 1,
         "sides": 100
@@ -89,27 +141,37 @@
         {
           "min": 1,
           "max": 30,
-          "weather": "sec"
+          "weather": {
+            "id": "sec"
+          }
         },
         {
           "min": 31,
           "max": 60,
-          "weather": "beau"
+          "weather": {
+            "id": "beau"
+          }
         },
         {
           "min": 61,
           "max": 90,
-          "weather": "pluie"
+          "weather": {
+            "id": "pluie"
+          }
         },
         {
           "min": 91,
           "max": 98,
-          "weather": "pluie-diluvienne"
+          "weather": {
+            "id": "pluie-diluvienne"
+          }
         },
         {
           "min": 99,
           "max": null,
-          "weather": "neige"
+          "weather": {
+            "id": "neige"
+          }
         }
       ],
       "source": {
@@ -121,6 +183,18 @@
     {
       "id": "hiver",
       "label": "Hiver",
+      "debut": {
+        "month": 9,
+        "day": 18
+      },
+      "provenanceDuDebut": {
+        "source": {
+          "book": "ennemi-dans-l-ombre",
+          "page": 150,
+          "note": "Calendrier Impérial — premier jour de saison, EDO 12 l.172, l.181"
+        }
+      },
+      "froide": true,
       "die": {
         "n": 1,
         "sides": 100
@@ -129,27 +203,37 @@
         {
           "min": 1,
           "max": 10,
-          "weather": "beau"
+          "weather": {
+            "id": "beau"
+          }
         },
         {
           "min": 11,
           "max": 60,
-          "weather": "pluie"
+          "weather": {
+            "id": "pluie"
+          }
         },
         {
           "min": 61,
           "max": 65,
-          "weather": "pluie-diluvienne"
+          "weather": {
+            "id": "pluie-diluvienne"
+          }
         },
         {
           "min": 66,
           "max": 90,
-          "weather": "neige"
+          "weather": {
+            "id": "neige"
+          }
         },
         {
           "min": 91,
           "max": null,
-          "weather": "blizzard"
+          "weather": {
+            "id": "blizzard"
+          }
         }
       ],
       "source": {
@@ -191,8 +275,12 @@
       "label": "Pluie",
       "desc": "La pluie réduit la visibilité à 25 mètres ou moins. De plus, les armes à distance subissent une pénalité de -10 à cause du vent et de la pluie.",
       "visibiliteM": 25,
-      "rangedMod": -10,
-      "exposition": "difficile",
+      "attaque": {
+        "id": "tir-sous-la-pluie"
+      },
+      "temperature": {
+        "id": "intemperies"
+      },
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 33,
@@ -205,10 +293,14 @@
       "desc": "De terribles orages réduisent la visibilité à un niveau proche de zéro, rendant tout son inférieur à un cri impossible à entendre et imposant une pénalité de -10 à tous les Tests physiques. Tout et tous ceux qui ne sont pas à l'abri sont trempés en quelques minutes. L'eau ruisselle sur la route, creusant de profonds sillons, de sorte que la route n'est plus qu'un marécage. Les armes à distance subissent une pénalité de -20 à cause du mauvais temps, et la poudre à canon exposée est immédiatement inutilisable. Les animaux ayant le Trait Nerveux peuvent également être effrayés par des éclairs soudains pendant les orages.",
       "visibiliteM": 0,
       "physicalTestMod": -10,
-      "rangedMod": -20,
       "powderUseless": true,
       "lightningNervous": true,
-      "exposition": "extreme",
+      "attaque": {
+        "id": "tir-sous-la-pluie-diluvienne"
+      },
+      "temperature": {
+        "id": "intemperies-violentes"
+      },
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 33,
@@ -226,7 +318,9 @@
         "onFail": "extenue",
         "enjeu": "Les Personnages qui se déplacent dans la neige doivent faire un Test de **Résistance Accessible (+20)** ou subir un État *Exténué*."
       },
-      "exposition": "difficile",
+      "temperature": {
+        "id": "intemperies"
+      },
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 33,
@@ -245,7 +339,9 @@
         "onFail": "extenue",
         "enjeu": "Les Personnages voyageant dans un blizzard doivent faire un Test de **Résistance Intermédiaire (+0)** gagner un État *Exténué.*"
       },
-      "exposition": "extreme",
+      "temperature": {
+        "id": "intemperies-violentes"
+      },
       "attaque": {
         "id": "climat-extreme"
       },
@@ -253,6 +349,189 @@
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 34,
         "note": "EDOC 8 « Blizzard » l.127"
+      }
+    }
+  ],
+  "temperatures": [
+    {
+      "id": "caniculaire",
+      "label": "Caniculaire",
+      "testEveryHours": 2,
+      "difficulty": "intermediaire",
+      "exposure": "chaleur",
+      "litresParJour": 4,
+      "source": {
+        "book": "mer-des-griffes",
+        "page": 106,
+        "note": "ch.13 « Navigation maritime » — Température (l.203-225)."
+      }
+    },
+    {
+      "id": "chaude",
+      "label": "Chaude",
+      "testEveryHours": 4,
+      "difficulty": "accessible",
+      "exposure": "chaleur",
+      "litresParJour": 3,
+      "source": {
+        "book": "mer-des-griffes",
+        "page": 106,
+        "note": "ch.13 « Navigation maritime » — Température (l.203-225)."
+      }
+    },
+    {
+      "id": "mediane",
+      "label": "Médiane",
+      "source": {
+        "book": "mer-des-griffes",
+        "page": 106,
+        "note": "ch.13 « Navigation maritime » — Température (l.203-225)."
+      }
+    },
+    {
+      "id": "froide",
+      "label": "Froide",
+      "testEveryHours": 4,
+      "difficulty": "accessible",
+      "exposure": "froid",
+      "source": {
+        "book": "mer-des-griffes",
+        "page": 106,
+        "note": "ch.13 « Navigation maritime » — Température (l.203-225)."
+      }
+    },
+    {
+      "id": "glaciale",
+      "label": "Glaciale",
+      "testEveryHours": 2,
+      "difficulty": "intermediaire",
+      "exposure": "froid",
+      "source": {
+        "book": "mer-des-griffes",
+        "page": 106,
+        "note": "ch.13 « Navigation maritime » — Température (l.203-225)."
+      }
+    },
+    {
+      "id": "intemperies",
+      "label": "Intempéries",
+      "testEveryHours": 4,
+      "difficulty": "intermediaire",
+      "exposure": "froid",
+      "equipement": {
+        "capacites": [
+          "weatherProtection"
+        ],
+        "abri": true,
+        "dispenseSiComplet": true,
+        "cransParPieceManquante": 0
+      },
+      "gatedByRule": {
+        "id": "voyage-attraper-froid"
+      },
+      "consequence": {
+        "kind": "si",
+        "condition": {
+          "kind": "etapeEnSaisonFroide"
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "contractDisease",
+                "disease": {
+                  "id": "rhume-commun"
+                },
+                "incubation": "raw"
+              }
+            ]
+          }
+        },
+        "sinon": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "contractDisease",
+                "disease": {
+                  "id": "rhume-commun"
+                },
+                "contraction": false
+              }
+            ]
+          }
+        }
+      },
+      "source": {
+        "book": "ennemi-dans-l-ombre-compagnon",
+        "page": 33,
+        "note": "EDOC 8 « Options : attraper froid » l.90"
+      }
+    },
+    {
+      "id": "intemperies-violentes",
+      "label": "Intempéries violentes",
+      "testEveryHours": 2,
+      "difficulty": "intermediaire",
+      "exposure": "froid",
+      "equipement": {
+        "capacites": [
+          "weatherProtection"
+        ],
+        "abri": true,
+        "dispenseSiComplet": false,
+        "cransParPieceManquante": 1
+      },
+      "gatedByRule": {
+        "id": "voyage-attraper-froid"
+      },
+      "consequence": {
+        "kind": "si",
+        "condition": {
+          "kind": "etapeEnSaisonFroide"
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "contractDisease",
+                "disease": {
+                  "id": "rhume-commun"
+                },
+                "incubation": "raw"
+              }
+            ]
+          }
+        },
+        "sinon": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "contractDisease",
+                "disease": {
+                  "id": "rhume-commun"
+                },
+                "contraction": false
+              }
+            ]
+          }
+        }
+      },
+      "source": {
+        "book": "ennemi-dans-l-ombre-compagnon",
+        "page": 33,
+        "note": "EDOC 8 « Options : attraper froid » l.90"
       }
     }
   ]

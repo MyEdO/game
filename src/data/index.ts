@@ -39,7 +39,7 @@ import type { IdsParEspace } from './schemas/_ids.generated';
 import {
   charKeySchema,
 } from './schemas/grammaire/valeurs';
-import { resoutEnEntree, SOURCES_DE_SPECS, type SourceDeSpecs } from './schemas/grammaire/sourcesDeSpecs';
+import { resoutEnEntree, sourceAuCatalogue, SOURCES_DE_SPECS, type SourceDeCatalogue } from './schemas/grammaire/sourcesDeSpecs';
 // Types de la SCÈNE, en TYPE seul (aucun cycle runtime) : les semences d'une scène neuve portent
 // EXACTEMENT les types des champs qu'elles alimentent — les redéclarer ici en ferait une seconde vérité.
 import type { z } from 'zod';
@@ -49,7 +49,6 @@ import { emplacementsDesPieces } from '../engine/classementDeTrait';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { norm } from '../lib/normalize';
 import { tableTotale } from '../lib/tableTotale';
-import { effectiveEntry } from '../engine/variants';
 import type { EffectSource } from '../engine/types';
 import characteristicsJson from './characteristics.json';
 import speciesJson from './species.json';
@@ -147,6 +146,10 @@ import type * as defautsDeCompilationDef from './schemas/defs/defauts-de-compila
 import type * as astrologyDef from './schemas/defs/astrology';
 import type * as locationsDef from './schemas/defs/locations';
 import type * as factionsDef from './schemas/defs/factions';
+import type * as milieuxDef from './schemas/defs/milieux';
+import type * as lisieresDef from './schemas/defs/lisieres';
+import type * as profilsDeVoyageDef from './schemas/defs/profils-de-voyage';
+import type * as croissancesDef from './schemas/defs/croissances';
 import type * as plansDeCarriereDef from './schemas/defs/plans-de-carriere';
 import type * as creatureTemplatesDef from './schemas/defs/creatureTemplates';
 import type * as doctrinesDef from './schemas/defs/doctrines';
@@ -204,7 +207,6 @@ import type * as tableauDeLaNatureDeMutation from './schemas/defs/mutation-natur
 import type * as especesCrbDef from './schemas/defs/especesCrb';
 import type * as tableauDesCargaisons from './schemas/defs/cargaisons-aleatoires';
 import type * as sitesDef from './schemas/defs/sites';
-import type * as tableDesPeripeties from './schemas/defs/peripeties';
 import { catalogueDesEngins, findSiegeEngineById } from './apparencesObjets';
 export { catalogueDesEngins, trappings, apparences, findSiegeEngineById } from './apparencesObjets';
 import vehiclesJson from './vehicles.json';
@@ -260,6 +262,10 @@ import starsJson from './stars.json';
 import astrologyJson from './astrology.json';
 import locationsJson from './locations.json';
 import factionsJson from './factions.json';
+import milieuxJson from './milieux.json';
+import lisieresJson from './lisieres.json';
+import profilsDeVoyageJson from './profils-de-voyage.json';
+import croissancesJson from './croissances.json';
 import plansDeCarriereJson from './plans-de-carriere.json';
 import creatureTemplatesJson from './creatureTemplates.json';
 import doctrinesJson from './doctrines.json';
@@ -284,7 +290,6 @@ import especesCrbJson from './especesCrb.json';
 import cargaisonsAleatoiresJson from './cargaisons-aleatoires.json';
 import sitesJson from './sites.json';
 import tavernGamesJson from './tavernGames.json';
-import peripetiesJson from './peripeties.json';
 import massBattleJson from './mass-battle.json';
 import type * as massBattleDef from './schemas/defs/mass-battle';
 import grappleJson from './grapple.json';
@@ -435,6 +440,8 @@ const STAKE_ENTRY_POOLS = {
   skills: (id) => !!byId('skill', id),
   // La RANGÉE tirée d'une table d'effets (rangée à `id`) : le foyer du Test qu'elle exige (`consequence`).
   effectTableRows: (id) => rangeesNommees().some((r) => r.rangee.id === id),
+  // Le profil de voyage qui porte le Test au départ (`orientation`) : le foyer de son enjeu. EDOC 08 l.27
+  profilsDeVoyage: (id) => profilsDeVoyage.some((p) => p.id === id),
 } satisfies Record<CategorieNommeeAPool, PoolDEntrees>;
 
 /** Le pool de la catégorie `categorie`, `undefined` quand elle n'en a pas (`categorieAPool`). */
@@ -864,8 +871,8 @@ type NavalTraitData = EntreeDe<typeof navalTraitsDef>;
  *  (« Renforcé 2 », « Peu maniable 1 »). L'EFFET mécanique passe par la langue UNIQUE des ops (`passive: OpPassive[]`,
  *  MÊME vocabulaire/éditeur que traits & mutations) — `ap` (Blindage → PA de coque), `moveMod` (Lissage → M),
  *  `skillDRBonus` (Peu maniable → DR des Tests de Voile/Ramer). Restent en CHAMP DE DOMAINE les sous-systèmes
- *  navire hors vocabulaire combattant : `ram` (Bélier → collision proue/frontale) et `deckCover` (Sabord →
- *  couvert de pont). Absent = pas d'effet mécanisé ou déjà baké dans les colonnes du véhicule
+ *  navire hors vocabulaire combattant : `ram` (Bélier → collision proue/frontale) et `structure` (Plat-bord →
+ *  couvert de pont, arêtes du pourtour). Absent = pas d'effet mécanisé ou déjà baké dans les colonnes du véhicule
  *  (Renforcé/Solide → E/B). */
 export const NAVAL_TRAITS = datasetDe<typeof navalTraitsDef>(navalTraitsJson);
 const traitNavalParId = indexParId('navalTraits', NAVAL_TRAITS);
@@ -1036,6 +1043,8 @@ export function seasonLabel(id: string): PlayerText {
 
 /** Effets par météo (visibilité, mods de tir, poudre, Tests physiques, plafond de mouvement…). */
 export const weatherConditions = weatherData.conditions;
+/** Températures de la météo, terre et mer (cadence et difficulté du Test d'Exposition, eau du jour en mer). */
+export const weatherTemperatures = weatherData.temperatures;
 /** Caractéristiques réputées « physiques » (liste MAISON, EDOC 8 l.82 non chiffrée), lues à l'appel. */
 export const weatherPhysicalTestChars = (): CharKey[] => weatherData.physicalTestChars;
 /** Textes d'aide de la création (conventions de noms, espérance de vie, tailles moyennes, Ambitions), LDB 05 l.596-787 ;
@@ -1087,6 +1096,14 @@ export const findPresetDePersonnageById = indexParId('presetsDePersonnage', pres
 export const locations: LocationData[] = datasetDe<typeof locationsDef>(locationsJson);
 /** Les factions du monde (`factions.json`, #5473). */
 export const factions = datasetDe<typeof factionsDef>(factionsJson);
+/** Les milieux où poussent herbes et ingrédients (`milieux.json`, MyEdO/game#5491). */
+export const milieux = datasetDe<typeof milieuxDef>(milieuxJson);
+/** Les lisières qu'une scène déclare autour de sa zone jouable (`lisieres.json`, MyEdO/game#6459). */
+export const lisieres = datasetDe<typeof lisieresDef>(lisieresJson);
+/** Les profils du voyage par Étapes (`profils-de-voyage.json`, MyEdO/game#6498). */
+export const profilsDeVoyage = datasetDe<typeof profilsDeVoyageDef>(profilsDeVoyageJson);
+/** Les croissances d'un lieu (`croissances.json`, MyEdO/game#5480). */
+export const croissances = datasetDe<typeof croissancesDef>(croissancesJson);
 /** Un plan de carrière d'archétype (`plans-de-carriere.json`, #5600). */
 export type PlanDeCarriere = EntreeDe<typeof plansDeCarriereDef>;
 /** Les plans de carrière d'archétype (`plans-de-carriere.json`, #5600). */
@@ -1169,9 +1186,6 @@ export const tableDesSites = datasetDe<typeof sitesDef>(sitesJson);
 export const rangeesDesSites = rangeesDe<typeof sitesDef>(tableDesSites);
 /** Le dé de tirage VIVANT de la table des sites. Lustria 84 l.11 */
 export const deDesSites = (): DeDeTable => deDeTirageDe<typeof sitesDef>(tableDesSites);
-/** Péripéties de voyage (1d10) — app-owned éditable ; consommé par `peripeties.ts` (même référence). */
-type Peripetie = RangeeDe<typeof tableDesPeripeties>;
-export const peripeties: Peripetie[] = rangeesDe<typeof tableDesPeripeties>(peripetiesJson);
 
 const etatParId = indexParId('etats', etats);
 /** Résout un État par son `id` STABLE (`ConditionId`). */
@@ -1259,7 +1273,7 @@ export type { PorteurDeSexe } from './schemas/catalogue/libelles';
 export function careerLabelFor(c: { career?: string } & PorteurDeSexe): PlayerText {
   return careerLabelForSousCatalogue(c, catalogueDuProcessus());
 }
-export function levelsForCareer(careerId: string): CareerLevelData[] {
+export function levelsForCareer(careerId: string): readonly CareerLevelData[] {
   return porteursSousCatalogue.levelsForCareer(careerId, catalogueDuProcessus());
 }
 export function skillIdByLabel(label: string, cat: Catalogue): string {
@@ -1385,14 +1399,11 @@ export const qualityIdByLabel = (label: string, cat: Catalogue): string | undefi
   return entreeDe('qualities', canonique, cat) ? canonique : q.id;
 };
 
-const sortParId = indexParId('spells', spells);
-/** Résout un Sort par son `id` STABLE, sous la forme EFFECTIVE des règles optionnelles actives
- *  (`effectiveEntry`, `src/engine/variants.ts`) — POINT UNIQUE de lecture d'un sort par id : moteur,
- *  store et UI passent tous par ici, aucun ne relit `spells.json` par lui-même. Une variante réglée
- *  (VDM, `magie-vdm-incantation`) y republie ses champs de `VARIANT_RESOLVED_FIELDS`
- *  (`src/data/schemas/defs/spells.ts`). Sans variante active, l'entrée de base est rendue telle quelle. */
+/** Le Sort `id` (id STABLE) du catalogue du processus, sous sa forme EFFECTIVE (`composer`) : POINT UNIQUE de lecture
+ *  d'un sort par id pour le moteur, le store et l'UI. Une variante active (`variantWhenSchema`) y republie ses champs de
+ *  `VARIANT_RESOLVED_FIELDS` (`src/data/schemas/defs/spells.ts`) ; sans elle, l'entrée de base est rendue telle quelle. */
 export function findSpellById(id: string): SpellData | undefined {
-  return effectiveEntry(sortParId(id));
+  return entreeDe('spells', id, catalogueDuProcessus());
 }
 const manoeuvreParId = indexParId('maneuvers', maneuvers);
 /** Résout une Manœuvre par son `id` STABLE (réf `TraitData.grantsManeuvers` → résolveur générique). */
@@ -1492,13 +1503,15 @@ export function choixDeLaSpec(feuille: FeuilleDeSpec): { id: string; label: stri
 /** UNE source de spéc, lue sur sa déclaration (`SOURCES_DE_SPECS`) : `pool()` = ids CHOISISSABLES par un
  *  joueur ; `label()` = affichage ; `entree()` = l'entrée de l'univers qu'un id nomme, lue sur la racine
  *  vivante de son document (`entreeDeRacine`) ; aucune hors d'une source `resoutEnEntree` (vocabulaire, niche). `admetEntree()` juge
- *  une entrée résolue par le filtre déclaré de l'univers, campagne comprise. Le pool borne le CHOIX joueur ;
+ *  une entrée résolue par le filtre déclaré de l'univers, campagne comprise. Une source de lieux n'a ni pool, ni entrée :
+ *  son sujet se pose en jeu. Le pool borne le CHOIX joueur ;
  *  l'univers (⊇ pool) est le catalogue de l'entrée qui la déclare (`catalogueSpecs`, `grammaire/ref.ts`), le
  *  Triton compris (MDG 16 l.301). */
 export const SPEC_SOURCES = tableTotale(
   Object.keys(SOURCES_DE_SPECS) as SpecsSource[],
   (src): { pool(): string[]; label(id: string): string; entree(id: string): Readonly<Record<string, unknown>> | undefined; admetEntree(entree: { readonly id: string }): boolean } => {
-    const decl: SourceDeSpecs = SOURCES_DE_SPECS[src];
+    if (!sourceAuCatalogue(src)) return { pool: () => [], label: (id) => libelleDeSpecSource(src, id, catalogueDuProcessus()), entree: () => undefined, admetEntree: () => false };
+    const decl: SourceDeCatalogue = SOURCES_DE_SPECS[src];
     const { fichier, filtre } = lireCleDEspace(decl.univers);
     const entree = resoutEnEntree(src) ? (id: string) => entreeDeRacine(fichier, id) : () => undefined;
     return {
@@ -1510,6 +1523,7 @@ export const SPEC_SOURCES = tableTotale(
   },
 );
 export function specIdByLabel(label: string, source: SpecsSource, cat: Catalogue): string | undefined {
+  if (!sourceAuCatalogue(source)) return undefined;
   const cle = norm(label);
   return [...(idsDeLEspaceSous(SOURCES_DE_SPECS[source].univers, cat) ?? [])]
     .find((id) => norm(libelleDeSpecSource(source, id, cat)) === cle);

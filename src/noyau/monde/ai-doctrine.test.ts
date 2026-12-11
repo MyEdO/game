@@ -10,6 +10,7 @@
  * Pur : `chooseEnemyAction`/`pickDoctrine` sont déterministes ; on donne des Caractéristiques RÉELLES pour que les
  * espérances de dégâts soient chiffrables.
  */
+import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { chooseEnemyAction, pickDoctrine, type EnemyTurnInput, type CastableSpell } from './ai';
 import { poserLeDataset } from '../../data/datasetDeTest.testkit';
@@ -45,7 +46,7 @@ function mk(id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number },
   return blessuresSurLeProfil({
     id, label: id, kind, pos,
     wounds: blessuresDeBase(12), weapons: [MELEE],
-    characteristics: { ...CHARS }, advantage: 0, conditions: [], armour: { ...ARMOUR },
+    characteristics: { ...CHARS }, advantage: elanFixe(0), conditions: [], armour: { ...ARMOUR },
     skills: [], talents: [], movement: 4,
     ...opts,
   }) as Combatant;
@@ -104,7 +105,7 @@ describe('pickDoctrine — classification par signaux DATA (pas de nom en dur)',
   });
 
   it('Caractéristiques ABSENTES (combattant de test minimal) → standard (aucun signal chiffrable)', () => {
-    const bare = blessuresSurLeProfil({ id: 'b', label: 'b', kind: 'ennemi', pos: { x: 0, y: 0 }, wounds: blessuresDeBase(10), weapons: [MELEE], characteristics: {} as never, conditions: [], advantage: 0, armour: {} as never, skills: [], talents: [], movement: 4 }) as Combatant;
+    const bare = blessuresSurLeProfil({ id: 'b', label: 'b', kind: 'ennemi', pos: { x: 0, y: 0 }, wounds: blessuresDeBase(10), weapons: [MELEE], characteristics: {} as never, conditions: [], advantage: elanFixe(0), armour: {} as never, skills: [], talents: [], movement: 4 }) as Combatant;
     expect(pickDoctrine(bare, [])).toBe('standard');
   });
 

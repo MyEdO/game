@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { texteDe } from '../engine/journal.testkit';
 import { nomDe } from '../engine/nom';
@@ -17,6 +17,7 @@ import { emptyScene } from './monde/scene';
 import { seaActivitiesCatalog, validationsDeLaSemaineEnMer } from './seaActivities';
 import { brouillonDe, refusDeConfirmerLActivite } from './verdictsDInterlude';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 const { compagnies, compagnieDuGroupe } = etatInitialDuJeu();
 
@@ -226,8 +227,9 @@ it('lit les scènes de la situation et les postes proposés dans le catalogue de
     expect(nomDePoste('scene-absente')).toBeNull();
 
     const scene = reglageDuChoixDeFenetre(partie, 'batailleDeMasse', 'scene');
-    expect(scene.valeurs).toEqual([{ valeur: id, libelle, refus: null }]);
-    expect(refusDuChoixNomme(partie, 'batailleDeMasse', 'scene', id)).toBeNull();
+    const sansPoste = postesAttendus.length ? t('mbf.aucunPoste', { action: libelle }) : null;
+    expect(scene.valeurs).toEqual([{ valeur: id, libelle, refus: sansPoste }]);
+    expect(refusDuChoixNomme(partie, 'batailleDeMasse', 'scene', id)).toBe(sansPoste);
 
     banc.setState({ massBattle });
     const get = () => ({ ...banc.getState(), catalogue: partie.catalogue });
@@ -248,11 +250,11 @@ it('compose et confirme l’activité locale de l’interlude sous le catalogue 
     source: { book: 'livre-de-base', page: 195 },
   };
   const autre = { ...activite, label: 'Activité du second livre', endeavours: 2 };
-  const a = catalogueDeTest({ 'activities.json': [activite] });
-  const b = catalogueDeTest({ 'activities.json': [autre] });
+  const a = catalogueDeTest({ 'activities.json': [activite], 'reglesOptionnelles.json': REGLES_DES_FLUX });
+  const b = catalogueDeTest({ 'activities.json': [autre], 'reglesOptionnelles.json': REGLES_DES_FLUX });
   const heros = combattantDeTest({ id: 'heros-de-l-interlude', kind: 'heros' });
   const interlude: NonNullable<Jeu['interlude']> = {
-    weeks: 2, phase: 'activities', perHero: { [heros.id]: { eventRoll: 1, left: 2, granted: 2, revenueBrass: 0 } },
+    weeks: 2, phase: 'activities', perHero: { [heros.id]: { left: 2, granted: 2, revenueBrass: 0 } },
   };
   const banc = ouvrirLeBanc({ etat: { party: [heros], interlude } });
   expect(reglageDuChoixDeFenetre(banc.getState(), 'interlude', 'activite', heros.id).valeurs)
@@ -275,7 +277,7 @@ it('compose et confirme l’activité locale de l’interlude sous le catalogue 
     const pending = get().pendingActivity!;
     expect(pending).toMatchObject({ activityId: id, label: def.label, roll: null });
 
-    const resultat = { ...pending, roll: 20, target: 40, sl: 2, success: true };
+    const resultat = { ...pending, roll: 20, target: 40, sl: drFixe(2), success: verdictFixe(true) };
     const confirmer = cloturesDInterlude(get, banc.setState).activite;
     const interludeCompose = get().interlude!;
     if (catalogue === b) {
@@ -318,7 +320,7 @@ it('classe la qualité choisie de l’ouvrage selon le catalogue de la partie', 
       catalogue, party: [heros],
       interlude: {
         weeks: 1, phase: 'activities',
-        perHero: { [heros.id]: { eventRoll: 1, left: 3, granted: 3, revenueBrass: 0, composition } },
+        perHero: { [heros.id]: { left: 3, granted: 3, revenueBrass: 0, composition } },
       },
     });
     expect(designation.lire(banc.getState())).toEqual([id]);

@@ -1,3 +1,4 @@
+import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { crewedPenalty, crewedFireWeapon } from './crewedWeapon';
@@ -117,18 +118,18 @@ describe('crewedFireWeapon — Défauts de sous-effectif BAKÉS sur l’arme tir
 
 describe('attackModifiers — le −10 du Défaut redoublé apparaît sur le Test de tir (MDG 12 l.460)', () => {
   const shooter = (): Combatant =>
-    ({ id: 's', name: 'S', kind: 'heros', advantage: 0, conditions: [], skills: [], size: 3, weapons: [] }) as unknown as Combatant;
-  const mark = (): Combatant => ({ id: 't', name: 'T', kind: 'ennemi', advantage: 0, conditions: [], size: 3 }) as unknown as Combatant;
+    ({ id: 's', name: 'S', kind: 'heros', advantage: elanFixe(0), conditions: [], skills: [], size: 3, weapons: [] }) as unknown as Combatant;
+  const mark = (): Combatant => ({ id: 't', name: 'T', kind: 'ennemi', advantage: elanFixe(0), conditions: [], size: 3 }) as unknown as Combatant;
   const sousEffectif = { category: 'qualities', id: 'arme-d-equipe' };
 
   it('un canon Imprécise manié seul → ligne « Sous-effectif » à −10 dans les modificateurs de touche', () => {
     const w = crewedFireWeapon(cannon({ qualities: [{ id: 'arme-d-equipe', value: 3 }, { id: 'imprecise' }] }), 1, catalogueAvecEquipage);
-    const line = ligneDe(attackModifiers(shooter(), mark(), w, { kind: 'distance' }), sousEffectif);
+    const line = ligneDe(attackModifiers(shooter(), mark(), w, { kind: 'distance' }).mods, sousEffectif);
     expect(line?.value).toBe(-10);
   });
 
   it('équipage complet → aucune ligne « Sous-effectif »', () => {
     const w = crewedFireWeapon(cannon({ qualities: [{ id: 'arme-d-equipe', value: 3 }, { id: 'imprecise' }] }), 3, catalogueAvecEquipage);
-    expect(ligneDe(attackModifiers(shooter(), mark(), w, { kind: 'distance' }), sousEffectif)).toBeUndefined();
+    expect(ligneDe(attackModifiers(shooter(), mark(), w, { kind: 'distance' }).mods, sousEffectif)).toBeUndefined();
   });
 });

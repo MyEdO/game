@@ -66,8 +66,9 @@ exemple.
 - La déclaration se choisit en trois cartes, comme le Désengagement et le Destin : « Contrer seul » porte les deux
   seuils et la condition de portée (LDB 46 l.156 : la cible à une distance en mètres égale à la Force Mentale),
   « S’unir » est fermée quand aucun autre lanceur n'est là, « Passer » rappelle qu'un seul Sort se dissipe par Round
-  (LDB 46 l.156). « Déclarer » fige le choix (`src/noyau/reglagesDuJet.ts:219`), le Test opposé suit (seconde image) ;
-  « Annuler » est un verbe du flux (`src/noyau/flowVerbs.ts:93`).
+  (LDB 46 l.156). Chaque candidat tenu déclare à son tour, en étape de la séquence (`pousserLeContreSort`,
+  `src/noyau/combatFlow.ts`) ; « Déclarer » valide son choix, « Annuler » vaut « Passer ». Toutes les déclarations faites,
+  la bande des jeteurs suit (seconde image), puis l'hôte d'incantation reprend au jet figé.
 - Le Test tombé : `apresLeDe` du socle, « Relancer » et « Résilience » fermées sur la réussite (LDB 17 l.23, l.68),
   « Chance : +1 DR » ouverte (LDB 17 l.24), les trois réserves à gauche des gestes.
 - À valider : sous-titres des cartes (libellés absents du jeu) ; phrase d'issue en bas de casse, quand le jeu écrit
@@ -75,7 +76,7 @@ exemple.
   d'arbitrage retrouvé.
 
 ## dissipation
-- La Dissipation d'un sort qui dure, en Test étendu (LDB 46 l.160-162, `src/noyau/pendings.ts:735`) : à gauche le
+- La Dissipation d'un sort qui dure, en Test étendu (LDB 46 l.160-162, `src/noyau/pendings.ts:673`) : à gauche le
   lanceur, son jet et le coût de l'Action (LDB 46 l.160) ; au centre le sort visé, son Niveau d'incantation et le cumul
   des DR en losanges ; à droite son lanceur ; le sort se voit sur le champ. Gestes d'après le dé du socle, « Relancer »
   et « Résilience » fermées sur la réussite.
@@ -91,8 +92,10 @@ exemple.
   centre le Dôme, son Niveau d'incantation et le cumul déjà acquis, « Encore 5 DR pour dissiper le Dôme. » ; à droite
   le lanceur du Sort ; au pied `avantLeDe` du socle : les trois réserves, « Lancer », « Résilience » (LDB 17 l.68),
   « Annuler ».
-- Verbes : `jetLancer('dissipation')`, `jetForcerLaReussite('dissipation')`, `jetAnnuler('dissipation')`
-  (`src/noyau/flowVerbs.ts:76`). Le flux n'a aucun réglage : aucun dé réglable n'est montré.
+- Verbes : l'étape `dissipation` de la cascade (`etapeDeDissipation`, `src/noyau/combatFlow.ts`) :
+  `jetLancer('cascade', etapeId)`, `jetForcerLaReussite('cascade', etapeId)`, `jetValider('cascade')`
+  (`FLOW_VERBS.cascade`, `src/noyau/flowVerbs.ts`) ; un seul réglage, `jetRegler('cascade', 'participants', ids, etapeId)`,
+  les lanceurs du même Domaine qui s'ajoutent au Test (LDB 46 l.162). « Annuler » n'a pas de verbe sur l'étape.
 - À valider : la phrase « Encore 5 DR pour dissiper le Dôme. » (absente du jeu) ; un cumul de 2 DR en exemple, le
   Test étant repris d'un Round à l'autre.
 
@@ -103,14 +106,14 @@ exemple.
   (l.160) ; à droite le porteur désigné ; « Dissiper » commet la carte choisie, « Annuler » rend le porteur.
 - Verbes : `armerLeMode('dissipation')`, `designerLeSupport(porteurId)` au clic sur le pion,
   `dissiperLeSort(lanceurId, spellId, porteurId)` sur « Dissiper », `designerLeSupport(null)` sur « Annuler »
-  (`src/noyau/combatSlice.ts:2002-2006`). Le Test s'ouvre ensuite avant le dé (`jetLancer('dissipation')`,
-  `jetAnnuler('dissipation')`).
+  (`src/noyau/combatSlice.ts`, `dissiperLeSort`). Le Test s'ouvre ensuite avant le dé, en étape de cascade
+  (`jetLancer('cascade', etapeId)`).
 - À valider : la carte puis la plaque, quand le jeu ouvre le Test au clic sur le Sort (`ecran.offre.dissipation-sort`) ;
-  le Soutien d'un lanceur du même Domaine (l.162), que le noyau fond dans le seuil, n'est pas montré ; Arme
+  le Soutien d'un lanceur du même Domaine (l.162), retenu par le réglage `participants` puis fondu dans le seuil, n'est pas montré ; Arme
   aethyrique (NI 2) en second Sort d'exemple.
 
 ## focalisation
-- La Focalisation en Test étendu (LDB 46 l.128-136, `src/noyau/pendings.ts:725`), dans le gabarit de la Dissipation :
+- La Focalisation en Test étendu (LDB 46 l.128-136, `src/noyau/pendings.ts:663`), dans le gabarit de la Dissipation :
   à gauche le lanceur et son jet de Focalisation ; au centre le Sort, son Niveau d'incantation et le cumul des DR en
   losanges, « Focalisation : 4/7 DR. » (`cs.focusProgress`) ; à droite ce que la Focalisation ouvre : le NI ramené à
   0 au Round suivant (l.132), le Critique qui rend le Sort lançable au Round suivant quel que soit le cumul (l.136),
@@ -160,7 +163,7 @@ exemple.
   (« Critique : 33 ») ; à droite « Les Vents s'emballent », le d100 de la table en sceau vide, « à tirer au d100 », le
   texte du livre ; un seul geste, « Lancer le dé ».
 - Verbes : `jetLancer('cascadeTirage', stepId)` ; `jetImposerLeResultat('cascadeTirage', stepId, valeur)` pose le dé
-  (`src/noyau/flowVerbs.ts:116`). Un tirage n'est pas un Test : ni réserves ni Résilience.
+  (`src/noyau/flowVerbs.ts:113`). Un tirage n'est pas un Test : ni réserves ni Résilience.
 - À valider : le titre « Les Vents s'emballent » (absent du jeu) ; pas de champ « Fixer le dé » sur l'image ; le
   Talent Diction instinctive, qui dispense du tirage, n'est dit que par le texte du livre.
 
@@ -229,12 +232,12 @@ exemple.
   double : 66 », les deux dés du Test ; à droite « Oups ! », le d100 en sceau vide, le texte du livre (LDB 14 l.19) ;
   un seul geste, « Lancer le dé ».
 - Verbes : `jetLancer('maladresse', stepId)`, puis `jetValider('maladresse', stepId)` sur « Continuer »
-  (`src/noyau/flowVerbs.ts:118`).
+  (`src/noyau/flowVerbs.ts:115`).
 - À valider : « Lancer le dé », libellé du tirage de cascade, repris pour la Maladresse.
 
 ## desengagement
 - Le choix dans le bandeau : trois cartes, « Sacrifier l’Avantage », « Esquive », « Fuir » (LDB 15 l.43-49, l.59-66 ;
-  `src/noyau/pendings.ts:1268`), la choisie en laiton plein, la refusée en fer. La plaque de validation porte l'acte
+  `src/noyau/pendings.ts:1206`), la choisie en laiton plein, la refusée en fer. La plaque de validation porte l'acte
   de la carte choisie : « Fuir » ici, « Lancer » pour l'Esquive, « Rompre » pour l'Avantage sacrifié, ces deux
   derniers n'étant pas des jets (`src/noyau/reglagesDuJet.ts:221-224`). « Fuir » dit son prix (LDB 15 l.61-64) :
   +1 Avantage immédiat à l'adversaire, son attaque gratuite à +20, puis, si elle touche, encore +1 Avantage et un Test
@@ -250,7 +253,7 @@ exemple.
   lui vaut : 1 État Brisé, +1 par DR sous 0 (l.66). `apresLeDe` du socle porte sur la rangée du héros.
 - Verbes : `jetLancer('fuite', pid)` par rangée, `jetRelancer`, `jetAjouterUnDR`, `jetPactiser`, `jetForcerLaReussite`
   sur la rangée du héros, `jetValider('fuite')` applique le coup, les États et la course de fuite
-  (`src/noyau/pendings.ts:1280-1300`, `src/noyau/flowVerbs.ts:59`). Pas d'« Annuler » : le flux n'en a pas.
+  (`src/noyau/pendings.ts:1218-1300`, `src/noyau/flowVerbs.ts:59`). Pas d'« Annuler » : le flux n'en a pas.
 - À valider : au centre, le Test de Calme seul (Test simple, LDB 15 l.63-68), le coup de l'Orc à droite ; les Dégâts du coup ne sont pas montrés ; l'état
   avant le dé du Test de Calme et le coup qui manque (aucun Test de Calme) n'ont pas d'image ; chiffres d'exemple.
 - À valider : la grande ligne dit « Échec », en rouge de l'échec du Test de Calme, la conséquence `etat` Brisé +3
@@ -355,7 +358,7 @@ exemple.
   l.69) ; au pied du billet `avantLeDe` du socle : les trois réserves du héros, « Lancer », « Résilience »
   (LDB 17 l.68). La Distance reste à 50 tant que la manche n'est pas tombée.
 - Verbes : `jetLancer('cascade', pid)`, `jetForcerLaReussite('cascade', pid)` avant le dé ; après, `jetRelancer`,
-  `jetAjouterUnDR`, `jetPactiser` par rangée, `jetValider('cascade')` clôt l'étape (`src/noyau/flowVerbs.ts:100`).
+  `jetAjouterUnDR`, `jetPactiser` par rangée, `jetValider('cascade')` clôt l'étape (`src/noyau/flowVerbs.ts:97`).
   Pas d'« Annuler » : la cascade n'en a pas.
 - À valider : les gestes au pied du billet plutôt que dans un bandeau du jet, les héros gardant leur bandeau ;
   l'ordre des rangées ; seuils d'exemple ; l'état après le dé d'une rangée est
@@ -369,7 +372,7 @@ exemple.
   son dé et son DR en cire, la somme mise à jour ; au pied du billet `apresLeDe` du socle sur un échec : les trois
   réserves, « Continuer », « Relancer », « Chance : +1 DR », « Pacte », « Résilience ».
 - Verbes : `jetRelancer('cascade', pid)`, `jetAjouterUnDR('cascade', pid)`, `jetPactiser('cascade', pid)`,
-  `jetForcerLaReussite('cascade', pid)` ; `jetValider('cascade')` sur « Continuer » (`src/noyau/flowVerbs.ts:100`).
+  `jetForcerLaReussite('cascade', pid)` ; `jetValider('cascade')` sur « Continuer » (`src/noyau/flowVerbs.ts:97`).
 - À valider : « Continuer » clôt toute l'étape, pas la seule rangée ; cinq plaques au pied d'un billet élargi.
 
 ## course-poursuite-en-mer-sommation
@@ -398,7 +401,7 @@ exemple.
   Mouvement : une rangée par coureur avec son seuil d'Athlétisme, celle qui joue en cire avec son bonus de Mouvement
   (`pursuitMoveBonus`), les poursuivants en dernière rangée ; au pied `avantLeDe` du socle et « Tout lancer ».
 - Verbes : `jetLancer('cascade', pid)` par rangée, `jetLancer('cascade')` sans rangée sur « Tout lancer »
-  (`rangeeFacultative`, `src/noyau/flowVerbs.ts:156`), `jetForcerLaReussite('cascade', pid)` ;
+  (`rangeeFacultative`, `src/noyau/flowVerbs.ts:153`), `jetForcerLaReussite('cascade', pid)` ;
   `jetRegler('cascade', 'abandon', true)` sur « Abandonner la fuite » (`src/noyau/pursuitFlow.ts:546-550`).
 - À valider : la frise de la mer reprise à l'échelle 0-10 ; « Tout lancer » à droite des gestes de la rangée ;
   « Abandonner la fuite » dans le panneau et non au pied ; les coureurs en silhouettes sur la route ; Distance 4 et

@@ -14,7 +14,7 @@
  */
 import type { ActiveEffect, Combatant } from './types';
 
-export type ActiveFlag = 'freeReroll' | 'critRollTwice' | 'ignoreStatePenalties' | 'suffocates' | 'noBreath' | 'attackWardFM' | 'noHunger' | 'drunkIgnore' | 'maladresseIgnoree' | 'mortSuspendue';
+export type ActiveFlag = 'freeReroll' | 'critRollTwice' | 'ignoreStatePenalties' | 'suffocates' | 'noBreath' | 'attackWardFM' | 'noHunger' | 'drunkIgnore' | 'maladresseIgnoree' | 'mortSuspendue' | 'vivresAssures' | 'penalitesDeStatutIgnorees';
 
 /** Le combattant porte-t-il un effet actif avec ce drapeau ? */
 export function hasActiveFlag(c: Combatant, flag: ActiveFlag): boolean {
@@ -30,26 +30,24 @@ export function consumeActiveFlag(c: Combatant, flag: ActiveFlag): string | null
 }
 
 /** L'effet de relance gratuite de `c` qui vaut pour un Test de la Compétence `competence` (id) : un effet sans
- *  `competencesDeRelance` vaut pour tout Test, un effet « pour la prochaine aventure » (`duration.scale` `adventure`) ne
- *  vaut pas entre deux aventures (`horsAventure`) ; le plus étroit d'abord, qu'une relance de Compétence ne brûle pas
+ *  `competencesDeRelance` vaut pour tout Test ; le plus étroit d'abord, qu'une relance de Compétence ne brûle pas
  *  celle de tout Test. LDB 41 ; CRB 048 l.76, l.96 */
-export function relanceGratuite(c: Combatant, competence: string | undefined, horsAventure: boolean): ActiveEffect | undefined {
+export function relanceGratuite(c: Combatant, competence: string | undefined): ActiveEffect | undefined {
   const valent = (c.activeEffects ?? []).filter((e) => e.freeReroll
-    && !(horsAventure && e.relanceEnAventure)
     && (!e.competencesDeRelance || (competence !== undefined && e.competencesDeRelance.includes(competence))));
   return valent.find((e) => e.competencesDeRelance) ?? valent[0];
 }
 
 /** Relance gratuite disponible pour un Test de la Compétence `competence` (`relanceGratuite`) ? — null-safe, pour les
  *  modales. */
-export function freeRerollOf(c: Combatant | null | undefined, competence: string | undefined, horsAventure: boolean): boolean {
-  return !!c && relanceGratuite(c, competence, horsAventure) !== undefined;
+export function freeRerollOf(c: Combatant | null | undefined, competence: string | undefined): boolean {
+  return !!c && relanceGratuite(c, competence) !== undefined;
 }
 
 /** Consomme la relance gratuite de `c` pour un Test de la Compétence `competence` (`relanceGratuite`) ; rend son
  *  libellé, ou `null`. */
-export function consommerLaRelance(c: Combatant, competence: string | undefined, horsAventure: boolean): string | null {
-  const e = relanceGratuite(c, competence, horsAventure);
+export function consommerLaRelance(c: Combatant, competence: string | undefined): string | null {
+  const e = relanceGratuite(c, competence);
   if (!e) return null;
   c.activeEffects = (c.activeEffects ?? []).filter((x) => x !== e);
   return e.label;

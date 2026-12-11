@@ -42,39 +42,6 @@ export function mightFromRelation(id: string, cat: Catalogue = catalogueDuProces
   return { allie: row.allie, ennemi: row.ennemi };
 }
 
-/** Machine de guerre pour le calcul de Puissance (l.302-304). */
-export interface MightMachine {
-  /** Porte l'Atout Siège (l.290-292). */
-  siege?: boolean;
-  /** Équipage complet ? Sinon sa contribution est divisée par deux (« Si elles n'ont pas d'Équipes
-   *  complètes, divisez leur Puissance par deux », l.304). */
-  fullCrew?: boolean;
-}
-
-/** Apport de Puissance des machines de guerre (l.302-304) : « chaque machine de guerre apporte +5 de
- *  Puissance. Si la bataille est un siège, toutes les machines de guerre avec l'Atout Siège du côté
- *  offensif augmentent la Puissance de l'armée de +10 à la place. Si elles n'ont pas d'Équipes
- *  complètes, divisez leur Puissance par deux. » */
-export function warMachineMight(machines: MightMachine[], opts: { siege?: boolean; offensive?: boolean } = {}): number {
-  return machines.reduce((sum, m) => {
-    const base = opts.siege && opts.offensive && m.siege ? 10 : 5;
-    return sum + (m.fullCrew === false ? base / 2 : base);
-  }, 0);
-}
-
-/** Puissance BRUTE d'une armée par la méthode des ASPECTS (l.34-47) : « Faites commencer chaque armée
- *  avec une Puissance de 30, et accordez-lui un modificateur pour chaque aspect qui s'y applique »,
- *  plus l'apport des machines de guerre (l.302). NON normalisée (cf. `normalizeMights`). */
-export function estimateMightFromAspects(
-  modifierIds: string[],
-  machines: MightMachine[] = [],
-  opts: { siege?: boolean; offensive?: boolean } = {},
-  cat: Catalogue = catalogueDuProcessus(),
-): number {
-  const mods = modifierIds.reduce((sum, id) => sum + (entreeDe('massBattleMightModifiers', id, cat)?.mod ?? 0), 0);
-  return 30 + mods + warMachineMight(machines, opts);
-}
-
 /** Normalise deux Puissances BRUTES (l.34) : « Ensuite, retirez 10 aux deux armées jusqu'à ce que la
  *  Puissance soit comprise entre 0 et 100. » `decided` = « Si la différence de Puissance entre les deux
  *  Armées est supérieure à 100, l'issue du combat est déjà décidée. » (mesurée sur l'écart BRUT). */
@@ -104,7 +71,7 @@ export function mightReduction(sl: number): number {
 /** Un Test spectaculaire de Puissance NON opposé (l.120) : d100 ≤ Puissance courante, modifié par les
  *  bonus/malus de bataille (Planification/Discours/aléas). `modifier` = somme des modificateurs. */
 export function rollMightTest(armee: string, might: number, modifier: number, rng: RNG, cat: Catalogue = catalogueDuProcessus()): TestResult {
-  return rollTest(jetDePuissance(armee), might, 'intermediaire', rng, modifier, getTestPolicy(cat));
+  return rollTest(jetDePuissance(armee), might, 'intermediaire', rng, modifier, getTestPolicy(cat), cat);
 }
 
 /** Le jet de l'armée d'id `armee` : il teste sa Puissance (l.120). */

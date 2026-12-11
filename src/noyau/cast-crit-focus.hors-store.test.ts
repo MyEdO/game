@@ -19,6 +19,7 @@ import type { Combatant } from '../engine/types';
 import type { CastResult } from '../engine/magic';
 import { reluDans } from './combatDeTest.testkit';
 import { texteRedige } from '../hote/journal.testkit';
+import { drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -32,7 +33,7 @@ function wiz() {
 }
 
 const critRes = (cast: boolean, sl: number): CastResult => ({
-  cast, roll: 44, target: 60, sl, isCritical: true, isFumble: false,
+  cast, roll: 44, target: 60, sl: drFixe(sl), isCritical: true, isFumble: false,
 });
 
 beforeEach(() => {
@@ -90,7 +91,7 @@ describe('Incantation CRITIQUE (LDB 46 l.26-32)', () => {
     banc.setState({
       pendingCast: {
         casterId: w.id, targetId: w.id, spellId: 'armure-aethyrique', missile: false,
-        result: { cast: false, roll: 99, target: 40, sl: -3, isCritical: false, isFumble: true },
+        result: { cast: false, roll: 99, target: 40, sl: drFixe(-3), isCritical: false, isFumble: true },
       },
     });
     // Situation d'incantation HÔTÉE par la cascade (comme l'aurait ouverte castSpell → openCastCascade).
@@ -115,7 +116,7 @@ describe('Incantation CRITIQUE (LDB 46 l.26-32)', () => {
     banc.setState({
       pendingCast: {
         casterId: w.id, targetId: w.id, spellId: 'armure-aethyrique', missile: false,
-        result: { cast: true, roll: 21, target: 60, sl: 2, isCritical: false, isFumble: false },
+        result: { cast: true, roll: 21, target: 60, sl: drFixe(2), isCritical: false, isFumble: false },
       },
     });
     openCastCascade(banc.getState, banc.setState, w);
@@ -302,7 +303,7 @@ describe('Convergence de Domaine (+1 Avantage, l.176)', () => {
     } as never;
     banc.setState({ battle, party: [] });
     const feu = { label: 'Trait de feu', type: 'Magie des Arcanes', subType: 'Feu', domainId: { id: 'feu' }, cn: 0, desc: 'buff', target: 1 } as never;
-    const ok: CastResult = { cast: true, roll: 21, target: 60, sl: 2, isCritical: false, isFumble: false };
+    const ok: CastResult = { cast: true, roll: 21, target: 60, sl: drFixe(2), isCritical: false, isFumble: false };
     applyCast(banc.getState, banc.setState, w, [target], feu, ok, false);
     expect(w.advantage).toBe(0); // premier sort : pas de convergence
     applyCast(banc.getState, banc.setState, w2, [target], feu, ok, false);

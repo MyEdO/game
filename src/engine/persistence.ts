@@ -2,12 +2,13 @@
  * Persistance d'un combattant : ce qui entre du héros du groupe dans le combat, et ce qui en revient
  * (`REPORT_DE_COMBATTANT`, #2312). États persistants : LDB 16 (`etats.json`, `persistsAfterCombat`).
  */
+import { ELAN_NUL } from './elan';
 import type { Combatant, ConditionInstance } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { synchroniserArmesDuProfil } from './creatureEquip';
 import { recomputeLoadout } from './items';
-import { isConditionLocked, isOutOfAction, purgerEtats, sansReactionAuxEtats } from './conditions';
+import { isConditionLocked, isOutOfAction, purgerEtats, removeActiveEffects, sansReactionAuxEtats } from './conditions';
 import type { Applique } from './faits';
 
 /** Cet État suit-il le porteur hors du combat ? Drapeau DÉCLARÉ sur l'entrée d'`etats.json`
@@ -25,13 +26,13 @@ export function isPersistentCondition(id: string, cat: Catalogue = catalogueDuPr
  *   d'ingénierie, ou `REGLE` pour une règle du livre dont la réf nue est en commentaire au site.
  * `entree` : la valeur posée à l'entrée en combat (`entreeEnRencontre`) ; absente, celle du groupe entre.
  */
-export type Report =
-  | { sort: true; entree?: unknown; raison?: string }
+export type Report<V = unknown> =
+  | { sort: true; entree?: V; raison?: string }
   | { sort: 'etats-persistants' }
-  | { sort: false; raison: string; entree?: unknown };
+  | { sort: false; raison: string; entree?: V };
 
-const PERSISTE: Report = { sort: true };
-const rencontre = (raison: string, entree?: unknown): Report => (entree === undefined ? { sort: false, raison } : { sort: false, raison, entree });
+const PERSISTE = { sort: true } as const satisfies Report;
+const rencontre = <V = never>(raison: string, entree?: V): Report<V> => (entree === undefined ? { sort: false, raison } : { sort: false, raison, entree });
 
 const TOUR = 'compteur du tour ou du Round de combat';
 const COQUE = 'coque, poste ou équipage d’un combat naval, jamais porté par un héros du groupe';
@@ -65,10 +66,11 @@ export const REPORT_DE_COMBATTANT = {
   pendingFreeAttacks: rencontre(TOUR), chargedThisTurn: rencontre(TOUR), chargeAvecAvantage: rencontre(TOUR),
   approachMoves: rencontre(REGLE), // LDB 21 l.27
   freeAttacksThisTurn: rencontre(TOUR),
+  freeAttacksThisRound: rencontre(TOUR),
   effortRounds: rencontre(REGLE), // LDB 16 l.97
   dispelledThisRound: rencontre(REGLE), // LDB 46 l.156
   characteristics: PERSISTE, wounds: PERSISTE,
-  advantage: rencontre(REGLE, 0), // LDB 14 l.219
+  advantage: rencontre(REGLE, ELAN_NUL), // LDB 14 l.219
   conditions: { sort: 'etats-persistants' },
   weapons: rencontre(DERIVE), armour: rencontre(DERIVE), items: PERSISTE, encumbrance: rencontre(DERIVE),
   skills: PERSISTE, talents: PERSISTE, loadouts: PERSISTE, activeLoadoutId: PERSISTE, barre: PERSISTE,
@@ -79,7 +81,7 @@ export const REPORT_DE_COMBATTANT = {
   dispel: rencontre('cumul du Test étendu de Dissipation mené pendant la rencontre'), // LDB 46 l.158-162
   craft: PERSISTE, ritual: PERSISTE, movement: PERSISTE,
   fate: PERSISTE, destinee: PERSISTE, fortune: PERSISTE, resilience: PERSISTE, resolve: PERSISTE, fortuneDeBase: PERSISTE, resistanceUsed: PERSISTE,
-  motivation: PERSISTE, mentions: PERSISTE, star: PERSISTE, details: PERSISTE, criticalWounds: PERSISTE,
+  motivation: PERSISTE, mentions: PERSISTE, entrepriseDeDepart: PERSISTE, star: PERSISTE, details: PERSISTE, criticalWounds: PERSISTE,
   tookCriticalThisFight: rencontre(REGLE, false), // LDB 20 l.90
   critEntriesSuffered: PERSISTE,
   woundDressed: rencontre(REGLE, false), // LDB 09 l.260
@@ -107,19 +109,19 @@ export const REPORT_DE_COMBATTANT = {
   exitReason: rencontre(REGLE), // LDB 17 l.31
   summon: rencontre('invocation liée à la rencontre (`summonFlow`)'),
   shotsThisTurn: rencontre(TOUR),
-  pushbackMode: rencontre(REGLE), // LDB 62 l.272-274
+  modeDeTouche: rencontre(REGLE), // LDB 62 l.272-274 ; CRB 021 l.63
   auraMods: rencontre(REGLE), // LDB 85 l.262
   xp: PERSISTE, charAdvances: PERSISTE, careerLevel: PERSISTE, careerSlotChoices: PERSISTE,
   progression: PERSISTE, casesDeCarriere: PERSISTE,
   pos: rencontre(POSITION), initiative: rencontre('Initiative de la rencontre'),
-  gainedAdvThisRound: rencontre(TOUR), usedShieldReactionRound: rencontre(TOUR), ripostesThisRound: rencontre(TOUR), distractedRounds: rencontre(TOUR),
+  gainedAdvThisRound: rencontre(TOUR), usedShieldReactionRound: rencontre(TOUR), ripostesThisRound: rencontre(TOUR),
   defensiveStance: rencontre(TOUR), dualStrikeDefensePenalty: rencontre(TOUR), aiming: rencontre(TOUR),
   envWeather: rencontre(REGLE), // EDOC 8 l.82
   envPrecipitation: rencontre(REGLE), // MDG 13 l.185
   engagedWith: rencontre(RELATION, []), meleeThisRound: rencontre(RELATION, []), attackedThisRound: rencontre(RELATION),
   contactWith: rencontre(RELATION), grapplingWith: rencontre(RELATION), prisesParMembre: rencontre(RELATION),
   appearance: PERSISTE, appearanceOverride: PERSISTE,
-} satisfies Record<keyof Combatant, Report>;
+} satisfies { [K in keyof Combatant]-?: Report<Combatant[K]> };
 
 const CHAMPS = Object.entries(REPORT_DE_COMBATTANT) as [keyof Combatant, Report][];
 
@@ -131,10 +133,12 @@ const etatsDeRencontre = (c: Combatant, cat: Catalogue): ((x: ConditionInstance)
 
 /** Couture de RETOUR (fin de combat, `finalizeBattle`) : tout ce qui sort du combattant vers le héros du
  *  groupe, selon `REPORT_DE_COMBATTANT`, lu sur une copie dont les États de rencontre sont purgés (`purgerEtats`),
- *  leurs sorties émises dans `a`, sans réaction de combat. Copie défensive. */
+ *  et les effets bornés à la rencontre (`ActiveEffect.finDeRencontre`, ou comptés en Turns) retirés, leurs sorties
+ *  émises dans `a`, sans réaction de combat. Copie défensive. CRB 021 l.63 ; CRB 021 l.199 */
 export function carryOverState(c: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): Partial<Combatant> {
   const copie: Combatant = { ...c, conditions: c.conditions.map((x) => ({ ...x })) };
   sansReactionAuxEtats(() => purgerEtats(copie, etatsDeRencontre(copie, cat), a, cat));
+  removeActiveEffects(copie, (e) => !!e.finDeRencontre || e.duration.scale === 'tours', a, cat);
   return champsQuiSortent(copie);
 }
 

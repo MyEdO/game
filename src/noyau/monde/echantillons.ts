@@ -2,10 +2,9 @@
  * LES ÉCHANTILLONS DU MONDE (#3802) : ce que le jeu dessine en 3D hors des modèles servis, famille par famille (chaque
  * décor, chaque sol, chaque matière de relief et de toit, chaque apparence de mur), chacun posé dans une scène que
  * bâtissent les écrivains de l'éditeur (`sceneEdit`) et dessiné par les lecteurs que le jeu sert à son hôte : le volume
- * (`volumeDuMonde`), les arêtes (`aretesDeLaScene`) et les couronnes tombées du plateau (`plateauDeLaScene`), les nappes de toit
- * (`toitsDuMonde`) et les couronnes crénelées (`couronnesDuMonde`).
+ * (`volumeDuMonde`), les arêtes (`aretesDeLaScene`), les nappes de toit
+ * (`toitsDuMonde`) et les couronnes crénelées (`couronnesDuMonde`, `cretesDesFacades`).
  */
-import { meteoDuLieu } from '../meteoDuLieu';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { matieresDuCatalogue } from '../../data/schemas/catalogue/matieres';
@@ -17,11 +16,12 @@ import { roofProfileSchema, eaveSideSchema } from '../../data/schemas/defs-scene
 import {
   addArchitectureBody,
   addBuildingMass,
+  addFacadeSection,
   addLayer,
   fillTerrainRect,
-  paintCrenellated,
   paintHeight,
   patchBuildingMass,
+  patchFacadeSection,
   patchWall,
   placeEntity,
   setEdgeWall,
@@ -32,7 +32,7 @@ import { memoByDeps, memoParIdentite } from '../../lib/memoParIdentite';
 import { HORS_PROJET } from './idsDEntites';
 import { METRES_PER_LEVEL, STEP_MAX_M } from './relief';
 import { estAbsent, terrainBuilt, terrainKitDEscalier, terrainSolidHeightM } from './terrain';
-import { aretesDeLaScene, plateauDeLaScene, type AreteDessinee } from './aretes';
+import { aretesDeLaScene, type AreteDessinee } from './aretes';
 import { cotesDeMarchesDeLaScene, type CoteDeMarches } from './cotesDeMarches';
 import { piecesDeToitDeLaScene, type PieceDeToitPosee } from './piecesDeToit';
 import { couronnesDuMonde, toitsDuMonde, volumeDuMonde, type NappeDuMonde, type VolumeDuMonde } from './volume/volume';
@@ -51,7 +51,7 @@ export interface FamilleDEchantillons {
 }
 
 /** Un échantillon dessiné : ce que le jeu sert à son hôte pour une scène, son volume, ses arêtes, ses côtés de
- *  marches, ses pièces de toit, ses nappes de toit, ses couronnes crénelées et celles qui tombent avec leur mur. */
+ *  marches, ses pièces de toit, ses nappes de toit et ses couronnes crénelées. */
 export interface EchantillonDessine {
   monde: VolumeDuMonde;
   aretes: AreteDessinee[];
@@ -59,7 +59,6 @@ export interface EchantillonDessine {
   piecesDeToit: PieceDeToitPosee[];
   toits: NappeDuMonde[];
   couronnes: NappeDuMonde[];
-  couronnesAbattues: string[];
 }
 
 /** Le bord, en cases, laissé autour de ce qu'un échantillon montre. */
@@ -166,12 +165,13 @@ const ENCLOS: readonly PanDeLEnclos[] = [
   { x: 3, y: 2, side: 'N', arete: 'wall', patch: { climb: { kind: 'ladder' } }, hausse: true },
 ];
 
-/** La case crénelée d'une apparence à couronne (`parapet`), à l'écart de l'enclos : haussée d'un étage au-dessus de ses
- *  voisines, pour que sa crête la ceigne de chaque côté (`cretesDePerimetre`). */
+/** La case maçonnée d'une apparence à couronne (`parapet`), à l'écart de l'enclos : haussée d'un étage au-dessus de ses
+ *  voisines, pour que la façade couronnée de ses quatre côtés la ceigne (`cretesDesFacades`). */
 const CRENELEE = { x: 4, y: 1 };
 
-/** L'enclos (`ENCLOS`) dont chaque pan porte l'apparence `id`, et, pour une apparence à couronne, la case crénelée
- *  (`CRENELEE`) de cette apparence. */
+/** L'enclos (`ENCLOS`) dont chaque pan porte l'apparence `id`, et, pour une apparence à couronne, la case maçonnée
+ *  (`CRENELEE`), corps du type `defauts-de-compilation.json › ouvrage`
+ *  dont une façade de cette apparence ceint les quatre côtés. */
 function sceneDuMur(id: string, cat: Catalogue): Scene {
   const crenelee = structureAppearance(id, cat).parapet !== undefined;
   const enclos = ENCLOS.reduce((s, { x, y, side, arete, patch, abattu, hausse }) => {
@@ -179,7 +179,11 @@ function sceneDuMur(id: string, cat: Catalogue): Scene {
     const haussee = hausse ? paintHeight(pose, { x, y }, METRES_PER_LEVEL, 1) : pose;
     return abattu ? setStructureDown(haussee, x, y, side, 0, true) : haussee;
   }, sceneVide(crenelee ? CRENELEE.x + 1 + BORD : 4, 4, cat));
-  return crenelee ? paintCrenellated(paintHeight(enclos, CRENELEE, METRES_PER_LEVEL, 1), CRENELEE, id, 1) : enclos;
+  if (!crenelee) return enclos;
+  const corps = addArchitectureBody(paintHeight(enclos, CRENELEE, METRES_PER_LEVEL, 1), cat['defauts-de-compilation.json'].ouvrage, { ...CRENELEE, w: 1, h: 1 });
+  const aretes = (['N', 'E', 'S', 'O'] as const).map((side) => canonEdge(CRENELEE.x, CRENELEE.y, side));
+  const facade = addFacadeSection(corps.scene, corps.id, aretes[0], id, cat)!;
+  return patchFacadeSection(facade.scene, corps.id, facade.id, { edges: aretes });
 }
 
 /** Chaque famille : son libellé, ses entrées, et la scène qui montre l'une d'elles. */
@@ -215,6 +219,5 @@ export function echantillonDessine(famille: FamilleDEchantillon, id: string, cat
 export function echantillonDessine(familleOuScene: FamilleDEchantillon | Scene, idOuDecors: string | ReadonlySet<string> | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): EchantillonDessine {
   const scene = typeof familleOuScene === 'string' ? sceneDEchantillon(familleOuScene, idOuDecors as string, cat) : familleOuScene;
   const decorsServis = typeof idOuDecors === 'string' ? undefined : idOuDecors;
-  const { couronnesAbattues } = plateauDeLaScene(scene, meteoDuLieu({ scene, travelPlan: null }), [], 'immersion', cat);
-  return { monde: volumeDuMonde(scene, decorsServis, cat), aretes: aretesDeLaScene(scene, cat), cotesDeMarches: cotesDeMarchesDeLaScene(scene, cat), piecesDeToit: piecesDeToitDeLaScene(scene, cat), toits: toitsDuMonde(scene, decorsServis, cat), couronnes: couronnesDuMonde(scene, cat), couronnesAbattues };
+  return { monde: volumeDuMonde(scene, decorsServis, cat), aretes: aretesDeLaScene(scene, cat), cotesDeMarches: cotesDeMarchesDeLaScene(scene, cat), piecesDeToit: piecesDeToitDeLaScene(scene, cat), toits: toitsDuMonde(scene, decorsServis, cat), couronnes: couronnesDuMonde(scene, cat) };
 }

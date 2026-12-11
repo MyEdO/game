@@ -26,10 +26,12 @@ import type { Duration } from './duration';
 import { RNG, roll, rollDice, formatDice } from './dice';
 import { MINUTES_PER_DAY, dureeEnJours, minutesParSemaine } from './clock';
 import { findTableEntry } from './tables';
-import { spellOps, type FlowTestNode } from './flowCore';
+import { evalCondition, spellOps, type FlowTestNode } from './flowCore';
+import { buildActorView } from './actorView';
 import { entreeDeFait, type Applique, type OpAppliquee } from './faits';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { seuilsDesPaliers } from './tests';
+import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { GameOp } from './ops';
 import type { PsychTrait } from './psychology';
@@ -111,6 +113,8 @@ export interface Disease {
   /** Cascade de nuit : le Test « persistant » de fin de durée est DIFFÉRÉ (étape influençable) ; la
    *  maladie reste en attente de résolution jusqu'à la validation de l'étape (`applyDiseasePersist`). */
   endTestPending?: boolean;
+  /** Rang de la dernière phase de `suite` (`maladies.json`) atteinte, absent pendant la première. Lustria 79 l.17-19 */
+  etape?: number;
   /** Jours pleins écoulés en PHASE ACTIVE — cadence les cycles `onTick.afterDays`/`once` (Vers de carie
    *  J+7, Vers du Reik éclatement au 7ᵉ jour, MSRC 16). Incrémenté à chaque journée pleine active. */
   activeDaysElapsed?: number;
@@ -160,6 +164,10 @@ export function sujetDeContraction(disease: string, cat: Catalogue = catalogueDu
   return { ...(entreeDe('maladies', disease, cat)?.testDeContraction ?? RESISTANCE_DE_CONTRACTION), disease };
 }
 
+/** La difficulté du Test de fin de Durée que portent les symptômes `symptoms` (capacité `endTest`). LDB 20 l.200 */
+const difficulteDePersistance = (symptoms: readonly DiseaseSymptom[], cat: Catalogue): Difficulty | undefined =>
+  symptoms.find((s) => symptomHasCapability(s.symptomId, 'endTest', cat))?.difficulty;
+
 /** LDB 20 l.10-14, l.27 */
 export function contractDisease(
   id: string,
@@ -172,7 +180,7 @@ export function contractDisease(
   const incub = Math.max(0, opts?.incubation != null ? opts.incubation * MINUTES_PER_DAY : rollDiseaseTime(def.incubation, rng, cat));
   const dur = opts?.duration != null ? opts.duration * MINUTES_PER_DAY
     : def.duration === 'jusquAuTraitement' ? 0 : rollDiseaseTime(def.duration, rng, cat);
-  const persist = def.symptoms.find((s) => symptomHasCapability(s.symptomId, 'endTest', cat))?.difficulty;
+  const persist = difficulteDePersistance(def.symptoms, cat);
   return {
     id,
     symptoms: def.symptoms.map((s) => ({ ...s })),
@@ -379,11 +387,16 @@ export function hasActiveCapability(c: Combatant, cap: keyof SymptomCapabilities
   return (c.diseases ?? []).some((d) => maladieDeclaree(d) && diseaseHasCapability(d, cap, cat));
 }
 
-/** Un Test de Contraction de `diseaseName` tomberait-il pour `c` ? (Non si déjà porteur ou immunisé.)
- *  Sépare la DÉCISION du jet (pour différer en cascade) de sa résolution. */
-export function contractionDue(c: PorteurDeMaladies, diseaseName: string): boolean {
+/** Un Test de Contraction de `diseaseName` tomberait-il pour `c` ? Non s'il la porte déjà, s'il en est immunisé, ou
+ *  s'il ne répond pas à la Condition `neToucheQue` de la maladie, que le porteur sans fiche (équipage collectif) ne remplit
+ *  jamais. Sépare la DÉCISION du jet (pour différer en cascade) de sa résolution. LDB 20 l.127 ; Lustria 79 l.134 */
+export function contractionDue(c: PorteurDeMaladies, diseaseName: string, cat: Catalogue): boolean {
   if ((c.diseases ?? []).some((d) => d.id === diseaseName)) return false;
-  return !(c.diseaseImmunities ?? []).includes(diseaseName); // LDB 20 l.127
+  if ((c.diseaseImmunities ?? []).includes(diseaseName)) return false;
+  const seul = entreeDe('maladies', diseaseName, cat)?.neToucheQue;
+  if (!seul) return true;
+  const porteur = 'characteristics' in c ? buildActorView(c as Combatant, cat) : undefined;
+  return evalCondition(seul, { flags: {}, gameTime: 0, target: porteur, caster: porteur }, cat);
 }
 
 /** L'entrée de la maladie `id` contractée par `p`. LDB 20 l.10-14 */
@@ -397,7 +410,7 @@ export const entreeDeDureeDeMaladie = (p: PorteurDeMaladies, id: string, jours: 
 /** LA contraction de la maladie `id` par `p`, seule pose d'une maladie neuve : refusée à un porteur ou à un immunisé
  *  (`contractionDue`), à l'incubation tirée, ou instantanée (`incubation` 0). LDB 20 l.10-14, l.27, l.127-129 */
 function contracter(p: PorteurDeMaladies, id: string, rng: RNG, incubation: 0 | undefined, cat: Catalogue): Applique {
-  if (!contractionDue(p, id)) return [];
+  if (!contractionDue(p, id, cat)) return [];
   const dz = contractDisease(id, rng, incubation === 0 ? { incubation } : undefined, cat);
   if (!dz) return [];
   p.diseases = [...(p.diseases ?? []), dz];
@@ -505,7 +518,7 @@ function guerison(p: PorteurDeMaladies, dz: Disease, cat: Catalogue): string {
   return t('dz.cured', { name: nomDe(p), disease: diseaseLabel(dz.id, cat) });
 }
 
-/** LDB 20 l.200 */
+/** LDB 20 l.200 ; paliers du cœur, CRB 024 l.97-108 */
 export function applyDiseasePersist(
   c: Combatant, diseaseName: string, success: boolean, sl: number, rng: RNG, cat: Catalogue = catalogueDuProcessus(),
 ): EntreeDuJournal[] {
@@ -515,12 +528,13 @@ export function applyDiseasePersist(
   const log: EntreeDuJournal[] = [];
   const remove = () => { c.diseases = (c.diseases ?? []).filter((d) => d !== dz); };
   const cure = () => { remove(); log.push(ligneDeTexte(guerison(c, dz, cat))); };
+  const seuils = seuilsDesPaliers(coeurDeLaPartie(cat));
   if (success) cure();
-  else if (sl <= -6) {
+  else if (sl <= -seuils.stupefiant) {
     remove();
     log.push(ligneDeTexte(t('dz.degenerate', { name: nomDe(c), disease: diseaseLabel(dz.id, cat) })));
     log.push(...contractDiseaseOnce(c, 'infection-du-sang', rng, undefined, cat));
-  } else if (sl <= -2) {
+  } else if (sl <= -seuils.normal) {
     remove();
     log.push(ligneDeTexte(t('dz.infects', { name: nomDe(c), disease: diseaseLabel(dz.id, cat) })));
     log.push(...contractDiseaseOnce(c, 'blessure-purulente', rng, undefined, cat));
@@ -576,7 +590,7 @@ export function avancerLesMaladies(
   // Les maladies contractées en cours de pas (mue, Blessure Purulente…) n'évoluent qu'aux pas suivants.
   const contracted: Disease[] = [];
   const contractOnce = (name: string) => {
-    if (!contractionDue(p, name) || contracted.some((d) => d.id === name)) return false;
+    if (!contractionDue(p, name, cat) || contracted.some((d) => d.id === name)) return false;
     const dz = contractDisease(name, rng, { incubation: 0 }, cat); // LDB 20 l.27, l.127-129
     if (dz) {
       contracted.push(dz);
@@ -627,6 +641,17 @@ export function avancerLesMaladies(
       }
       dz.minutesLeft -= ecoule;
       if (dz.minutesLeft > 0) {
+        survivors.push(dz);
+        continue;
+      }
+      // Lustria 79 l.17-19
+      const phase = entreeDe('maladies', dz.id, cat)?.suite?.[dz.etape ?? 0];
+      if (phase) {
+        dz.etape = (dz.etape ?? 0) + 1;
+        dz.symptoms = phase.symptoms.map((symptomId) => ({ symptomId }));
+        dz.durationMinutes = rollDiseaseTime(phase.duree, rng, cat);
+        dz.minutesLeft += dz.durationMinutes;
+        dz.persistDifficulty = difficulteDePersistance(dz.symptoms, cat);
         survivors.push(dz);
         continue;
       }

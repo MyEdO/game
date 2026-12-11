@@ -18,6 +18,7 @@ import { conditionCtx, evalCondition } from '../engine/flowCore';
 import { horsComposition, pratiquer, tirerSansEffet } from './interlude.testkit';
 import { t } from '../i18n';
 import { texteDe } from '../engine/journal.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 /** Le Talent appris : 100 PX à la première acquisition, tuteur de 2 à 20 pa. */
 const TALENT = 'chanceux';
@@ -65,7 +66,7 @@ function viderLaBourse(banc: Banc, heroId: string): void {
 /** Lance le jet d'Activité ouvert, le pose réussi, puis le confirme. */
 function confirmerReussi(banc: Banc): void {
   banc.actions.jetLancer('activite');
-  banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 10, success: true, sl: 3 } }));
+  banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 10, success: verdictFixe(true), sl: drFixe(3) } }));
   banc.actions.jetValider('activite');
 }
 
@@ -168,7 +169,7 @@ describe('Apprentissage particulier — seul un Talent de la liste du volet s’
     const avant = horsDuJet();
     const journal = banc.getState().journal.length;
     banc.actions.jetLancer('activite');
-    banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 10, success: true, sl: 3 } }));
+    banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 10, success: verdictFixe(true), sl: drFixe(3) } }));
     banc.actions.jetValider('activite');
     expect(banc.getState().journal.map((e) => texteDe(e)).slice(journal)).toEqual(['Vétéran ne peut pas apprendre Chanceux par Apprentissage particulier (Talent de carrière, au Maxi, ou à spécialisation).']);
     expect(horsDuJet(), 'bourse, PX ou Activité dépensés').toBe(avant);
@@ -230,7 +231,7 @@ function apresUneReputation(success: boolean, sl: number): { banc: Banc; heroId:
   tirerSansEffet(banc.getState);
   pratiquer(banc.getState, h.id, 'reputation');
   banc.actions.jetLancer('activite');
-  banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: success ? 10 : 99, success, sl } }));
+  banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: success ? 10 : 99, success: verdictFixe(success), sl: drFixe(sl) } }));
   banc.actions.jetValider('activite');
   expect(actorStatus(banc.getState().party[0]), 'témoin : Argent 1 pendant l’interlude').toEqual({ tier: 'argent', standing: 1 });
   return { banc, heroId: h.id };

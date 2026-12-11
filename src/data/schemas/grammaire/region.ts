@@ -6,18 +6,27 @@
  */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
-import { ref, refs } from './ref';
+import { ref, refs, specDe } from './ref';
 import { contourSchema } from './decor';
 import { tenantDeFactionSchema } from './faction';
 import { idDeRegionSchema } from './lieu';
 import { provenanceDeValeurSchema, REGIONS_DE_LA_CARTE } from './route';
 import { structureDuDomaine } from './interne/domaine';
+import { exigerLesProvenances } from './document';
 
 const DE_LA_CARTE = { raison: 'la région de la carte du monde, que seule la carte compose', ticket: 5490 } as const;
 
 /** Le décalage du jet de météo d'étape d'une région. EDOC 08 l.62-66 */
 export const decalageMeteoSchema = z.int().refine((v) => v === 0 || (Math.abs(v) >= 10 && Math.abs(v) <= 30),
   { error: 'le décalage de météo vaut 0, ou de +10 à +30 au nord, ou de −30 à −10 au sud (EDOC 08 l.62-66).' });
+
+/** Les valeurs de scénario d'une région, chacune avec sa provenance exigée (doctrine #1993). */
+const provenancesExigees = exigerLesProvenances([
+  ['decalageMeteo', 'provenanceDuDecalage', 'du décalage de météo'],
+  ['milieux', 'provenanceDesMilieux', 'des milieux de la région'],
+  ['profilDeVoyage', 'provenanceDuProfilDeVoyage', 'du profil de voyage de la région'],
+  ['savoir', 'provenanceDuSavoir', 'du Savoir de la région'],
+]);
 
 /** `Region` — un nœud de la carte au-dessus des lieux, imbriqué par `parent` (province, domaine, fief). EDOC 05 l.23,
  *  l.38, l.67, l.73 ; Ubersreik 06 l.9 ; MyEdO/game#5490 */
@@ -31,9 +40,17 @@ export const regionSchema = structureDuDomaine(nommerChamps(z.strictObject({
   provenanceDuDecalage: provenanceDeValeurSchema.optional(),
   /** MDG 13 l.166 */
   merChaude: z.literal(true).optional(),
+  /** Lustria 88 l.9 */
+  nouveauMonde: z.literal(true).optional(),
+  /** VDM 12 l.147 ; MSRC 04 l.17 */
+  milieux: refs('milieu', { min: 1 }).optional(),
+  provenanceDesMilieux: provenanceDeValeurSchema.optional(),
+  /** EDOC 08 l.25 ; Lustria 83 l.15 ; MyEdO/game#6498 */
+  profilDeVoyage: ref('profilDeVoyage').optional(),
+  provenanceDuProfilDeVoyage: provenanceDeValeurSchema.optional(),
+  /** La spécialisation de Savoir en rapport avec la région, comme Savoir (Reikland). EDOC 08 l.27 */
+  savoir: specDe('skill', 'savoir').optional(),
+  provenanceDuSavoir: provenanceDeValeurSchema.optional(),
   /** La zone de la région sur la carte, tracée par l'auteur ; sans elle, la zone de ses lieux. */
   contour: contourSchema.optional(),
-}).superRefine((region, ctx) => {
-  if (region.decalageMeteo !== undefined && region.provenanceDuDecalage === undefined)
-    ctx.addIssue({ code: 'custom', path: ['provenanceDuDecalage'], message: 'provenance manquante : cite le livre et la page, ou dis la raison maison du décalage de météo.' });
-}), { id: { label: 'identifiant', texte: { regime: 'technique' } }, label: { label: 'libellé', texte: { regime: 'designation' } }, parent: { label: 'région parente', texte: { regime: 'technique' } }, tenant: { label: 'tenant' }, presences: { label: 'factions présentes', texte: { regime: 'technique' } }, decalageMeteo: { label: 'décalage de météo' }, provenanceDuDecalage: { label: 'provenance du décalage' }, merChaude: { label: 'mer chaude' }, contour: { label: 'contour' } }), DE_LA_CARTE);
+}).superRefine(provenancesExigees), { id: { label: 'identifiant', texte: { regime: 'technique' } }, label: { label: 'libellé', texte: { regime: 'designation' } }, parent: { label: 'région parente', texte: { regime: 'technique' } }, tenant: { label: 'tenant' }, presences: { label: 'factions présentes', texte: { regime: 'technique' } }, decalageMeteo: { label: 'décalage de météo' }, provenanceDuDecalage: { label: 'provenance du décalage' }, merChaude: { label: 'mer chaude' }, nouveauMonde: { label: 'Nouveau Monde' }, milieux: { label: 'milieux' }, provenanceDesMilieux: { label: 'provenance des milieux' }, profilDeVoyage: { label: 'profil de voyage' }, provenanceDuProfilDeVoyage: { label: 'provenance du profil de voyage' }, savoir: { label: 'Savoir de la région' }, provenanceDuSavoir: { label: 'provenance du Savoir' }, contour: { label: 'contour' } }), DE_LA_CARTE);

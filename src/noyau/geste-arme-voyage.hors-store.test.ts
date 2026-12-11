@@ -33,6 +33,7 @@ import { chebyshev } from '../engine/grid';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { t } from '../i18n';
 import { texteDe } from '../engine/journal.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -68,7 +69,7 @@ describe('(A) RÉ-ENTRÉE — un geste ARMÉ puis DIFFÉRÉ par un gate se comme
     // Le gate de Peur s'ouvre : rien n'est commis, l'intention a été dissoute par ce clic.
     expect(get().pendingApproach, 'le Test de Calme d’approche ne s’est pas ouvert').not.toBeNull();
     expect(get().localIntent, 'témoin : le clic a bien dissous l’intention').toBeNull();
-    banc.setState({ pendingApproach: { ...get().pendingApproach!, result: { success: true, roll: 5, target: 50, sl: 4 } } });
+    banc.setState({ pendingApproach: { ...get().pendingApproach!, result: { success: verdictFixe(true), roll: 5, target: 50, sl: drFixe(4) } } });
     banc.abandonner();
     get().jetValider('approche');
     banc.reprendreLesEnAttente(); // joue le glissé d'approche → ouvre la frappe

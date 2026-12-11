@@ -4,7 +4,6 @@ import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.test
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
-import { withPreRollFixedDie } from './combatFlow';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
 
@@ -49,10 +48,11 @@ function ouvrirLeCombat() {
 
 /** Lance `sortId`, sur le combattant `cibleId` cliqué s'il en vise un (13 sous 85). */
 function lancer(banc: Banc, sortId: string, cibleId?: string): void {
-  const { getState: jeu, setState } = banc;
+  const { getState: jeu } = banc;
   jeu().incanterLeSort(jeu().battle!.order[0], sortId);
   if (cibleId) cliquerSurLeCombattant(jeu, cibleId, { confirm: true });
-  withPreRollFixedDie(jeu, setState, () => jeu().jetLancer('incantation'), () => jeu().jetImposerLeResultat('incantation', 13));
+  jeu().jetLancer('incantation');
+  jeu().jetImposerLeResultat('incantation', 13);
   expect(jeu().pendingCast?.result).toMatchObject({ cast: true });
   jeu().jetValider('incantation');
   expect(jeu().pendingCast).toBeNull();

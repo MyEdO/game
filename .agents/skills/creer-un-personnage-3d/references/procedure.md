@@ -248,7 +248,7 @@ surface `blason` d'un autre objet, la couverture du livre de prières (#3867).
 Le matériau d'une surface `blason` ne couvre que la face porteuse : toute face de ce matériau reçoit
 l'emblème. Son îlot UV de `TEXCOORD_0` remplit le carré [0,1]², à l'échelle uniforme, sans miroir,
 rien hors du carré ; l'emblème, un SVG à `viewBox` carré (`refusDeSvg`,
-`src/data/schemas/defs/garde-robe.ts`), occupe ce carré entier. L'export glTF retourne v et Godot le
+`src/data/schemas/grammaire/svg.ts`), occupe ce carré entier. L'export glTF retourne v et Godot le
 lit sans retournement ; u n'est pas retourné. Contrôler avant l'export dans la vue 3D de Blender, une
 image asymétrique appliquée au matériau, la surface vue côté normale extérieure : l'image s'y lit à
 l'endroit, sans miroir ni rotation.
@@ -964,7 +964,7 @@ apparence de `src/data/structureAppearance.json`) se construisent depuis le dép
 `scripts/personnage-3d/construire.py`, un dossier par kit, `scripts/personnage-3d/arete/<kit>/` : `donnees.py`
 (`MATERIAUX`, `BUDGET_TRIANGLES` par pièce, chaque cote nommée, les illustrations directrices) et `modele.py`
 (`elements(D)`, par `arete/geometrie.py`). Un kit est un GLB, `arete--<kit>`, un nœud racine à mesh par pièce
-(`PIECES_D_ARETE`, `src/noyau/monde/piecesDArete.ts`).
+(`PIECES_D_ARETE`, `src/data/schemas/piecesDArete.ts`).
 
 **Repère et taille.** Chaque pièce est à l'origine de l'arête, à sa taille réelle : X le long d'elle, centrée, sur la
 longueur d'une case ; Y depuis son pied, sur la hauteur de l'apparence ; Z son épaisseur, centrée, le dehors vers +Z
@@ -995,7 +995,7 @@ de menuiserie (`accent`, `planche`, `vet1`, `vitre`, `metal`, `barreau`, `traver
 une apparence de `structureAppearance.json` qui la porte (le jeu de données s'édite au fichier). L'hôte pose une
 arête par le modèle `arete--<kit>` s'il est servi, sinon par une boîte, comme une arête dont le modèle est
 illisible ou n'a pas la pièce (`VolumeDeScene._groupe`). Un kit bâtit donc les pièces de `PIECES_D_ARETE`
-(`src/noyau/monde/piecesDArete.ts`, `test_arete.py`) : une pièce sans objet pour lui reprend la forme d'une autre (le talus
+(`src/data/schemas/piecesDArete.ts`, `test_arete.py`) : une pièce sans objet pour lui reprend la forme d'une autre (le talus
 plein pour la fenêtre d'un terrassement, la grille baissée pour la porte d'une herse).
 
 **Forme et couleur.** `donnees.py` lit dans `structureAppearance.json` les seuls champs de forme des apparences qu'il
@@ -1069,7 +1069,7 @@ Les pièces qu'un hôte pose sur les côtés d'une case de marches (catégorie `
 `scripts/personnage-3d/construire.py`, un dossier par famille, `scripts/personnage-3d/escalier/<famille>/`
 (`donnees.py`, `modele.py`), et leurs communs dans `escalier/volee.py`, qui met ceux des arêtes au chemin
 (`geometrie.py`, `menuiserie.py`, `maconnerie.py`). Un kit est un GLB, `escalier--<famille>`, un nœud racine à mesh par
-pièce de `PIECES_D_ESCALIER` (`src/noyau/monde/piecesDArete.ts`) : `limon`, sur un côté que borde une
+pièce de `PIECES_D_ESCALIER` (`src/data/schemas/piecesDArete.ts`) : `limon`, sur un côté que borde une
 case rejointe à pied ou le vide, et `rampe`, sur un côté que borde le vide (`cotesDeMarchesDeLaScene`,
 `src/noyau/monde/cotesDeMarches.ts`), plus un nœud `rampe--<position>` par bout d'une suite de rampes (`volee.BOUTS`),
 et aucun autre : `rampe--gauche` termine la suite d'un poteau à son bout -X, `rampe--droite` à son bout +X,
@@ -1124,7 +1124,7 @@ la noue d'une arête rentrante (catégorie `toit`, clé `{ "kit": <couverture> }
 un kit d'escalier (chapitre 12), par `scripts/personnage-3d/construire.py`, un dossier par couverture,
 `scripts/personnage-3d/toit/<couverture>/` (`donnees.py`, `modele.py`), et ses communs dans `toit/faitage.py`, qui met
 ceux des escaliers et des arêtes au chemin (`volee.py`, `geometrie.py`). Un kit est un GLB, `toit--<couverture>`, un
-nœud racine à mesh par pièce de `PIECES_DE_TOIT` (`src/noyau/monde/piecesDArete.ts`, lues du noyau par
+nœud racine à mesh par pièce de `PIECES_DE_TOIT` (`src/data/schemas/piecesDArete.ts`, lues du noyau par
 `toit/pieces.mjs`) : `faitiere`, `aretier` et `noue`. Les pans restent ceux du noyau. Couvertures livrées : `ardoise` (une ardoise par
 bras, chaque paire recouvrant la suivante, coins de queue abattus, crochets de fer), `tuile` (tuiles demi-rondes à
 bourrelet, scellées d'un solin de mortier de chaque côté) et `chaume` (selle de paille épaisse au bord en dents, tresse
@@ -1138,7 +1138,7 @@ de la pièce suit les pans, rien ne descend sous eux, et une épaisseur se porte
 levée au-dessus du pan), jamais d'équerre au pan.
 
 **Largeur.** Rien d'une pièce ne passe, en travers et en plan, la demi-largeur de pose `DEMI_LARGEUR_DE_POSE_M`
-(`src/noyau/monde/piecesDArete.ts`, 0,5 m) de son axe : à un nœud, l'hôte recule chaque arête de ce dont une pose
+(`src/data/schemas/piecesDArete.ts`, 0,5 m) de son axe : à un nœud, l'hôte recule chaque arête de ce dont une pose
 aussi large déborderait sur le pan d'une voisine, sans pièce de nœud.
 
 **Arêtier.** X le long de l'arête en plan, de -L/2 à +L/2 avec L = 2√2 m, la diagonale d'une case de 2 m : -X est le

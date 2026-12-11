@@ -27,6 +27,7 @@ import { texteRedige } from '../hote/journal.testkit';
 import { faitsDe } from '../engine/faits';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -53,7 +54,7 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
   function st() { return banc.getState().interlude!.perHero[hero().id]; }
   const forceRoll = (roll: number, success: boolean, sl: number) => {
     banc.getState().jetLancer('activite');
-    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll, success, sl } });
+    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll, success: verdictFixe(success), sl: drFixe(sl) } });
     banc.getState().jetValider('activite');
   };
 
@@ -81,13 +82,24 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
     expect(faitsDe(banc.getState().journal).filter((f) => f.genre === 'peche')).toEqual([{ genre: 'peche', cible: hero().id, camp: 'groupe', valeur: -2, total: 1 }]);
   });
 
+  it('Pénitence — Péché expié entre l’ouverture et le jet : la réussite sans objet se dit une fois, par sa raison typée', () => {
+    hero().sinPoints = 1;
+    pratiquer(banc.getState, hero().id, 'penitence');
+    hero().sinPoints = 0;
+    const avant = banc.getState().journal.length;
+    forceRoll(5, true, 1);
+    expect(banc.getState().journal.slice(avant).filter((e) => e.sorte === 'sansObjet'))
+      .toEqual([{ sorte: 'sansObjet', nom: hero().label, raison: { op: 'sinMod' } }]);
+    expect(hero().sinPoints).toBe(0);
+  });
+
   it('Pénitence — échec : Exténué DIFFÉRÉ à la clôture (posé APRÈS le repos, « premier jour de la prochaine aventure »)', () => {
     hero().sinPoints = 1;
     pratiquer(banc.getState, hero().id, 'penitence');
     forceRoll(97, false, -2);
     expect(hero().sinPoints).toBe(1); // l'échec n'expie rien
     expect(hasCondition(hero(), 'extenue')).toBe(false); // rien MAINTENANT (serait dissipé au repos)
-    expect(st().closeOps).toEqual([{ ops: [{ op: 'condition', id: { id: 'extenue' } }], ctx: { auteurId: null, label: 'Pénitence', source: { kind: 'activite', id: 'penitence' }, sl: -2 } }]);
+    expect(st().closeOps).toEqual([{ ops: [{ op: 'condition', id: { id: 'extenue' }, pourLaProchaineAventure: 'pendant' }], ctx: { auteurId: null, label: 'Pénitence', now: banc.getState().gameTime, source: { kind: 'activite', id: 'penitence' }, sl: -2 } }]);
     const avant = banc.getState().journal.length;
     banc.getState().fenetreValider('interlude');
     expect(hasCondition(hero(), 'extenue')).toBe(true); // posé après les nuits de clôture

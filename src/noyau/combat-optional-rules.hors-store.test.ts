@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
@@ -26,7 +27,7 @@ const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 40, endu
 const hero = (p: Partial<Combatant>): Combatant =>
   (blessuresSurLeProfil({
     id: 'h1', name: 'Hardi', kind: 'heros', characteristics: CHARS,
-    wounds: blessuresDeBase(15), advantage: 0, conditions: [], movement: 4, skills: [], talents: [],
+    wounds: blessuresDeBase(15), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
     engagedWith: [], pos: { x: 0, y: 0 }, size: 'moyenne', weapons: [], items: [], fate: 0,
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     ...p,
@@ -35,7 +36,7 @@ const hero = (p: Partial<Combatant>): Combatant =>
 const enemy = (p: Partial<Combatant>): Combatant =>
   (blessuresSurLeProfil({
     id: 'e1', name: 'Brute', kind: 'ennemi', important: true /* LDB 18 l.44 : hors Mort subite */, characteristics: CHARS,
-    wounds: blessuresDeBase(20), advantage: 0, conditions: [], movement: 4, skills: [], talents: [],
+    wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
     engagedWith: [], pos: { x: 1, y: 0 }, size: 'moyenne',
     weapons: [{ label: 'Gourdin', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] } as Weapon], items: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -188,18 +189,18 @@ describe('combat-tir-dans-la-melee — −20 + tir égaré (LDB 14 l.112-116)', 
     return { shooter, targetEnemy, allyHero };
   }
 
-  it('défaut (true) : la cible Engagée avec un allié → inMelee + ligne −20', () => {
+  it('défaut (true) : la cible Engagée avec un allié → l’allié dans inMelee + ligne −20', () => {
     const { shooter, targetEnemy } = meleeShotSetup();
     const e = attackEnv(banc.getState, shooter, targetEnemy, bow);
-    expect(e.inMelee).toBe(true);
-    expect(ligneDe(e.env, refDeRegle('tir-dans-un-combat-au-corps-a-corps'))?.value).toBe(-20);
+    expect(e.inMelee.map((c) => c.id)).toEqual(['h2']);
+    expect(ligneDe(e.env, refDeRegle('tir-dans-un-combat-au-corps-a-corps'))).toMatchObject({ value: -20 });
   });
 
-  it('désactivée : pas de −20 NI artefact d’aperçu (inMelee reste false)', () => {
+  it('désactivée : pas de −20 NI tir dévié (inMelee vide)', () => {
     reglerLaPartie('combat-tir-dans-la-melee', false);
     const { shooter, targetEnemy } = meleeShotSetup();
     const e = attackEnv(banc.getState, shooter, targetEnemy, bow);
-    expect(e.inMelee).toBe(false); // pas d'artefact d'affichage
+    expect(e.inMelee).toEqual([]);
     expect(ligneDe(e.env, refDeRegle('tir-dans-un-combat-au-corps-a-corps'))).toBeUndefined(); // pas de malus
   });
 });

@@ -6,7 +6,7 @@
  * Après le report d'une victoire, un Effet de scène vise le groupe engagé, jamais la réserve (#5649).
  */
 import { describe, expect, it } from 'vitest';
-import { ouvrirLeBanc, capterLeJournal, capterLesEntrees, type Banc } from './banc.testkit';
+import { candidatsDuTest, ouvrirLeBanc, capterLeJournal, capterLesEntrees, type Banc } from './banc.testkit';
 import { engage } from './creation/engagement.testkit';
 import { deuxCompagnies } from './compagnies.testkit';
 import { placeDuHeros } from './compagnies';
@@ -31,7 +31,7 @@ import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { EffectOp } from '../engine/flowCore';
 import type { Formula, GameOp } from '../engine/ops';
 import type { EntreeDuJournal } from '../engine/journal';
-import { modeleDe } from '../engine/modeleDeProgression';
+import { modeleDe, type AxeDuHerosDeLaSeance } from '../engine/modeleDeProgression';
 import { tableTotale } from '../lib/tableTotale';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -42,6 +42,7 @@ import { COND, removeCondition } from '../engine/conditions';
 import { constaterDeces } from '../engine/fortune';
 import { battleRng } from './battleRng';
 import type { Combatant } from '../engine/types';
+import { participantsDuJet } from './rollSeam';
 
 /** Un banc hôte à trois sièges d'un jeu qui tient une réserve, ses deux compagnies : `a`, `b`, `c` engagés au groupe (`a` et `b` au siège 1, `c`
  *  au siège 2), `r` dans la réserve des candidats, au siège 1. */
@@ -279,10 +280,12 @@ describe('la moitié des PX du patron (lot C)', () => {
     expect(gains(banc, () => gagner(banc, pxA({ bareme: 'seance/bonne' }, { on: 'heros', heroId: 'a' })))).toEqual({ a: 100, b: 50, c: 0, r: 0 });
   });
 
-  it('dans la branche d’un Test de scène : le testeur et son Homme de main', () => {
+  it('dans la branche d’un Test de scène : ses participants et leurs Hommes de main', () => {
     const banc = lie();
-    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'charme' } }, flowFromEffects([pxA(20, { on: 'testeur' })]), EMPTY_FLOW), 'Test', undefined, { heroId: 'a' });
-    expect(gains(banc, () => lesDesA(1, 1, () => { banc.getState().jetLancer('test'); banc.getState().jetValider('test'); }))).toEqual({ a: 20, b: 10, c: 0, r: 0 });
+    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'charme' } }, flowFromEffects([pxA(20, { on: 'participants' })]), EMPTY_FLOW), 'Test', undefined, { heroId: 'a' });
+    // LDB 12 l.189, l.199
+    expect(participantsDuJet(banc.getState().pendingTest!)).toEqual(['a', 'b', 'c']);
+    expect(gains(banc, () => lesDesA(1, 1, () => { banc.getState().jetLancer('test'); banc.getState().jetValider('test'); }))).toEqual({ a: 20, b: 10, c: 20, r: 0 });
   });
 
   it('en combat : la part de l’Homme de main de la file survit au report', () => {
@@ -302,7 +305,7 @@ describe('la moitié des PX du patron (lot C)', () => {
   it('fin de séance : Ambitions au patron, la moitié à l’Homme de main, ses cases d’Ambition fermées, sa Motivation ouverte', () => {
     const banc = lie();
     banc.setState((s) => ({ net: { ...s.net, gmSeat: 0 }, finDeSeance: { heros: { a: { ambitionPersonnelleCourte: true } }, groupe: { ambitionCourte: true } } }));
-    const refus = (axe: 'ambitionPersonnelleCourte' | 'ambitionPersonnelleLongue' | 'motivation', id: string) =>
+    const refus = (axe: AxeDuHerosDeLaSeance, id: string) =>
       reglageDuChoixDeFenetre(banc.getState(), 'finDeSeance', axe, id).valeurs?.map((v) => v.refus);
     expect(refus('ambitionPersonnelleCourte', 'b')).toEqual([t('finDeSeance.refus.hommeDeMain'), t('finDeSeance.refus.hommeDeMain')]);
     expect(refus('ambitionPersonnelleLongue', 'b')).toEqual([t('finDeSeance.refus.hommeDeMain'), t('finDeSeance.refus.hommeDeMain')]);
@@ -310,9 +313,23 @@ describe('la moitié des PX du patron (lot C)', () => {
     expect(refus('ambitionPersonnelleCourte', 'a')).toEqual([null, null]);
     const entrees = capterLesEntrees(banc);
     expect(gains(banc, () => banc.getState().fenetreValider('finDeSeance'))).toEqual({ a: 100, b: 50, c: 50, r: 0 });
-    expect(faitsDePx(entrees).map(([cible, n, , source]) => [cible, n, source])).toEqual([
-      ['a', 100, { libelle: t('pf.ambitionAccomplie') }], ['b', 50, { libelle: t('pf.ambitionAccomplie') }], ['c', 50, { libelle: t('pf.ambitionAccomplie') }],
+    const groupe = { libelle: t('verbe.finDeSeance.ambitionCourte') };
+    const perso = { libelle: t('verbe.finDeSeance.ambitionPersonnelleCourte') };
+    expect(faitsDePx(entrees).map(([cible, n, , source]) => [cible, n, source]), 'un crédit et une ligne par case').toEqual([
+      ['a', 50, groupe], ['b', 25, groupe], ['c', 50, groupe], ['a', 50, perso], ['b', 25, perso],
     ]);
+  });
+
+  it('fin de séance 5e : l’Ambition de groupe accomplie donne +1 Destin à chaque héros, pas à l’Homme de main ; ses cases d’Ambition fermées (CRB 017 l.70 ; CRB 101 l.17)', () => {
+    const banc = lie();
+    banc.setState((s) => ({ ...ecrireActeur(s, ['a', 'b', 'c'], (h) => ({ ...h, progression: '5e', fate: 2 })), net: { ...s.net, gmSeat: 0 } }));
+    banc.setState({ finDeSeance: { heros: { a: { ambitionPersonnelleProgres: true } }, groupe: { ambitionLongue: true } } });
+    const refus = (axe: AxeDuHerosDeLaSeance, id: string) =>
+      reglageDuChoixDeFenetre(banc.getState(), 'finDeSeance', axe, id).valeurs?.map((v) => v.refus);
+    expect(refus('ambitionPersonnelleProgres', 'b')).toEqual([t('finDeSeance.refus.hommeDeMain'), t('finDeSeance.refus.hommeDeMain')]);
+    expect(refus('ambitionPersonnelleLongue', 'b')).toEqual([t('finDeSeance.refus.hommeDeMain'), t('finDeSeance.refus.hommeDeMain')]);
+    expect(gains(banc, () => banc.getState().fenetreValider('finDeSeance'))).toEqual({ a: 50, b: 25, c: 0, r: 0 });
+    expect(['a', 'b', 'c'].map((id) => membreParId(banc.getState(), id)?.fate)).toEqual([3, 2, 3]);
   });
 
   it('fin de séance : un patron mort ne reçoit rien de l’Ambition du groupe, ni son Homme de main', () => {
@@ -349,7 +366,7 @@ describe('la moitié des PX du patron (lot C)', () => {
         expect(messageOpHorsDeSaCible({ on, ops: o }), genre).toBe(message);
         expect(() => gagner(banc, { type: 'ops', on, ops: o } as Effect), genre).toThrow(message);
       }
-      for (const on of [undefined, 'groupe', 'heros', 'testeur'] as const) expect(messageOpHorsDeSaCible({ on, ops: o }), String(on)).toBeUndefined();
+      for (const on of [undefined, 'groupe', 'heros', 'participants'] as const) expect(messageOpHorsDeSaCible({ on, ops: o }), String(on)).toBeUndefined();
     }
     expect(refusDOuvrirLeFlow(banc.getState(), { kind: 'effet', effet: pxA(25, { on: 'heros', heroId: 'absent' }) } as never)).toBe(t('eff.aucuneCible'));
   });
@@ -376,7 +393,7 @@ describe('#5649 — après le report, un Effet de scène vise le groupe engagé,
     const banc = apresLaVictoire();
     expect(effectTargets(banc.getState(), 'groupe').map((h) => h.id)).toEqual(['a', 'b', 'c']);
     runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'charme' } }, EMPTY_FLOW, EMPTY_FLOW), 'Test');
-    const candidats = banc.getState().pendingTest?.candidates?.map((c) => c.id);
+    const candidats = candidatsDuTest(banc.getState()).map((c) => c.id);
     expect(candidats).toEqual(['a', 'b', 'c']);
   });
 

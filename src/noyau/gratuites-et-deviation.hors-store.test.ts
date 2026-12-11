@@ -2,6 +2,7 @@
  * Les gratuites d'un tour survivent à une étape de Blessure critique (#1595 7d, #1858) : LDB 63 l.30 ;
  * LDB 16 l.139 ; LDB 85 l.41-43.
  */
+import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
@@ -41,7 +42,7 @@ function monte() {
   E.pos = { x: 11, y: 10 }; E.size = 'enorme';
   E.characteristics['capacite-de-combat'] = 85; E.characteristics.force = 45;
   E.traits = [{ id: 'morsure', value: 14 }] as Combatant['traits'];
-  E.advantage = 4;
+  poserLElan(E, 4);
   // L'Action de la créature est jouée : ses gratuites suivent l'attaque principale.
   banc.setState({ battle: { ...b, turn: b.order.indexOf(E.id), acted: true } });
   return { H: reluDans(banc.getState, H), E: reluDans(banc.getState, E) };

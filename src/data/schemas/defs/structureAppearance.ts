@@ -9,24 +9,45 @@ import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { detailRecipeSchema, enumNomme } from '../grammaire/valeurs';
 import { WALL_PARTS, type WallPart } from '../structureAppearance.types';
+import { PIECES_D_ARETE, POSITIONS_DANS_L_OUVERTURE } from '../piecesDArete';
+import { refusDeSvg } from '../grammaire/svg';
+
+/** Le libellé de chaque pièce d'arête (`PIECES_D_ARETE`) et de chaque place dans une ouverture de plusieurs arêtes. */
+export const NOM_DE_LA_PIECE = { mur: 'Mur', 'porte-fermee': 'Porte fermée', 'porte-ouverte': 'Porte ouverte', fenetre: 'Fenêtre', 'fenetre-close': 'Fenêtre aux volets clos', breche: 'Brèche', echelle: 'Échelle' } as const satisfies Record<(typeof PIECES_D_ARETE)[number], string>;
+const NOM_DE_LA_PLACE = { gauche: 'à gauche', milieu: 'au milieu', droite: 'à droite' } as const satisfies Record<Exclude<(typeof POSITIONS_DANS_L_OUVERTURE)[number], 'seule'>, string>;
+
+/** Les clés d'un dessin de pièce d'arête : la pièce (`PIECES_D_ARETE`), pour toute place dans son ouverture, ou
+ *  `<pièce>--<place>` pour sa seule place `gauche`, `milieu` ou `droite` d'une ouverture de plusieurs arêtes
+ *  (`POSITIONS_DANS_L_OUVERTURE`), comme les nœuds des kits 3D. */
+const cleDeDessinDArete = enumNomme(Object.fromEntries(PIECES_D_ARETE.flatMap((piece) => [
+  [piece, NOM_DE_LA_PIECE[piece]],
+  ...Object.entries(NOM_DE_LA_PLACE).map(([place, nom]) => [`${piece}--${place}`, `${NOM_DE_LA_PIECE[piece]} ${nom}`]),
+])) as Record<(typeof PIECES_D_ARETE)[number] | `${(typeof PIECES_D_ARETE)[number]}--${keyof typeof NOM_DE_LA_PLACE}`, string>);
+
+/** Le dessin d'une pièce d'arête : un document SVG nu au repère `arete` (`refusDeSvg`). */
+const dessinDArete = z.string().superRefine((svg, ctx) => {
+  const refus = refusDeSvg(svg, 'arete');
+  if (refus) ctx.addIssue({ code: 'custom', message: `le dessin ${refus}` });
+});
 
 export const file = 'structureAppearance.json';
 export const famille = 'entite';
 
-/** Parties SURCHARGEABLES par `relief.jut`/`relief.thick` : les 16 parties des familles `saillie` et
- *  `traversant`. Les 8 parties de la famille `matiere` (`face, poteau, couronnement, jambage, parapet,
+/** Parties SURCHARGEABLES par `relief.jut`/`relief.thick` : les 15 parties des familles `saillie` et
+ *  `traversant`. Les 9 parties de la famille `matiere` (`face, poteau, couronnement, jambage, parapet, bande,
  *  arase, merlon, joint`) en sont ABSENTES : leur volume EST celui du mur (`wallPartDepthM` rend `wallM` sans
- *  lire la surcharge) — c'est `relief.wallM` qui règle celui-là, pour toutes à la fois. Les y admettre
+ *  lire la surcharge, `relief.wallM` le règle pour toutes à la fois) ou celui de sa couronne (`parapet`). Les y admettre
  *  au schéma promettait une surcharge qui n'agit sur rien. */
+const PARTIES_DE_MATIERE = ['face', 'poteau', 'couronnement', 'jambage', 'parapet', 'bande', 'arase', 'merlon', 'joint'] as const satisfies readonly WallPart[];
 export const RELIEF_PART_KEYS = WALL_PARTS.filter(
-  (k) => !(['face', 'poteau', 'couronnement', 'jambage', 'parapet', 'arase', 'merlon', 'joint'] as readonly string[]).includes(k),
-) as Exclude<WallPart, 'face' | 'poteau' | 'couronnement' | 'jambage' | 'parapet' | 'arase' | 'merlon' | 'joint'>[];
+  (k) => !(PARTIES_DE_MATIERE as readonly string[]).includes(k),
+) as Exclude<WallPart, (typeof PARTIES_DE_MATIERE)[number]>[];
 
 /** Profondeur (m) par partie, toutes optionnelles, AUCUNE clé étrangère (`strictObject`). */
 const reliefParPartie = nommerChamps(z.strictObject(
   tableTotale(RELIEF_PART_KEYS, () => z.number().optional()),
 ), {
-  ...tableTotale(RELIEF_PART_KEYS, (partie) => ({ label: { panneau: 'Panneau', moulure: 'Moulure', plinthe: 'Plinthe', chambranle: 'Chambranle', vantail: 'Vantail', 'vantail-planche': 'Planche de vantail', poignee: 'Poignée', vitre: 'Vitre', meneau: 'Meneau', bande: 'Bande', linteau: 'Linteau', 'herse-barreau': 'Barreau de herse', 'herse-traverse': 'Traverse de herse', seuil: 'Seuil', gravats: 'Gravats', 'gravats-tas': 'Tas de gravats' }[partie] })),
+  ...tableTotale(RELIEF_PART_KEYS, (partie) => ({ label: { panneau: 'Panneau', moulure: 'Moulure', plinthe: 'Plinthe', chambranle: 'Chambranle', vantail: 'Vantail', 'vantail-planche': 'Planche de vantail', poignee: 'Poignée', vitre: 'Vitre', meneau: 'Meneau', linteau: 'Linteau', 'herse-barreau': 'Barreau de herse', 'herse-traverse': 'Traverse de herse', seuil: 'Seuil', gravats: 'Gravats', 'gravats-tas': 'Tas de gravats' }[partie] })),
 });
 
 /** La famille du kit 3D d'une apparence : le modèle `arete--<famille>` dont l'hôte pose les pièces (#4471), sinon une
@@ -77,19 +98,21 @@ const doc = document(
     parapet: nommerChamps(z
       .strictObject({
         heightLevelFrac: z.number(),
-        merlonCount: z.number(),
-        merlonStep: z.number(),
+        epaisseurM: z.number().positive(),
+        merlonM: z.number().positive(),
+        creneauM: z.number().positive(),
         merlonHeightPx: z.number(),
-        bandThickPx: z.number(),
-        parapetBandFrac: z.number(),
+        cordonM: z.number().positive(),
+        cordonSaillieM: z.number().positive(),
         arasePx: z.number(),
       }), {
       heightLevelFrac: { label: 'Hauteur (fraction de niveau)' },
-      merlonCount: { label: 'Nombre de merlons' },
-      merlonStep: { label: 'Espacement des merlons' },
+      epaisseurM: { label: 'Épaisseur du parapet (m)' },
+      merlonM: { label: 'Longueur d’un merlon (m)' },
+      creneauM: { label: 'Largeur d’un créneau (m)' },
       merlonHeightPx: { label: 'Hauteur des merlons (px)' },
-      bandThickPx: { label: 'Épaisseur des bandes (px)' },
-      parapetBandFrac: { label: 'Bande de parapet (fraction)' },
+      cordonM: { label: 'Hauteur du cordon au pied du parapet (m)' },
+      cordonSaillieM: { label: 'Saillie du cordon (m)' },
       arasePx: { label: 'Arase (px)' },
     })
       .optional(),
@@ -147,6 +170,7 @@ const doc = document(
         wallM: z.number().positive().optional(),
       }), { jut: { label: 'Saillie' }, thick: { label: 'Épaisseur' }, wallM: { label: 'Épaisseur du mur (m)' } })
       .optional(),
+    dessins: z.partialRecord(cleDeDessinDArete, dessinDArete).optional(),
   },
   {
     kit: { label: 'Famille du kit 3D', hint: 'Les pièces 3D que l’hôte Godot pose sur une arête de cette apparence' },
@@ -162,12 +186,16 @@ const doc = document(
       label: 'Habillage bois',
       hint: 'Teintes de panneau, cadre/chambranle, couronnement, plinthe et gravats en bois',
     },
-    parapet: { label: 'Parapet', hint: 'Hauteur, merlons et bandes du parapet' },
+    parapet: { label: 'Parapet', hint: 'Hauteur, épaisseur, merlons, créneaux et cordon du parapet' },
     door: { label: 'Porte', hint: 'Ouverture, linteau, jambages, vantail, poignée et herse' },
     window: { label: 'Fenêtre', hint: 'Vitre, bois des vantaux et meneau' },
     relief: {
       label: 'Relief de paroi',
       hint: 'Saillie et épaisseur en mètres par partie de mur, plus l’épaisseur de matière pleine (wallM)',
+    },
+    dessins: {
+      label: 'Dessins des pièces',
+      hint: 'Le dessin vectoriel nu de chaque pièce d’une arête de cette apparence (mur, porte fermée ou ouverte, fenêtre, volets clos, brèche, échelle ; « pièce--gauche », « --milieu » ou « --droite » pour sa seule place dans une ouverture de plusieurs arêtes), que l’hôte 2D pose sur l’arête : cadre « -40 -120 80 140 », l’arête courant de (-23, -11,5) à (23, 11,5), son pan haut de 57,5, vue de son côté éclairé ; l’hôte le retourne et l’ombre sur l’autre axe de la grille, et le teint de la palette de l’apparence (variables CSS --corps, --bois, --joint, --gravats, --accent, --vet1, --metal, --planche, --vitre, --barreau, --traverse). Une pièce sans dessin se montre par son pan.',
     },
   },
   {
@@ -179,7 +207,7 @@ const doc = document(
     },
     edit: { none: 'apparences de structure éditées au fichier' },
   },
-  { espace: { marqueurs: ['parapet'] } },
+  { espace: { marqueurs: ['parapet', 'detail'] } },
 );
 
 export const schema = doc.schema;

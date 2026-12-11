@@ -6,6 +6,7 @@
  *  · (6) phases (mi-temps) — le découpage déclaré, et la BORNE qui en découle.
  * Le cumul (1) et les formules de camp (3) sont mesurés par `sequence-socle-naval.hors-store.test.ts`.
  */
+import { elanDe, poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -124,7 +125,7 @@ beforeEach(() => { avecLesTables({ sequences: { ...tablesDuJeu().sequences, [JOU
 describe('Famille (4)+(6) — le socle DÉCLENCHE les ops de manche, et s’arrête au bout de ses phases', () => {
   beforeEach(() => {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Jouteur', seed: 1 });
-    h.advantage = 0;
+    poserLElan(h, 0);
     banc.setState({ battle: null, party: [h], journal: [], pendingCascade: null, sequence: null });
     banc.getState().ensemencerLeTirage(9);
     passes.length = 0;
@@ -171,12 +172,12 @@ describe('Famille (4)+(6) — le socle DÉCLENCHE les ops de manche, et s’arr�
     expect(source).toEqual({ kind: 'jeuDeTaverne', id: 'jeu-de-la-fixture-5876' });
     const seq = { definition: JOUTE, manche: 1, cumuls: {}, parametres: { source, rounds: { winner: [{ op: 'loseTurn', what: 'action' }], attrition: [{ op: 'loseTurn', what: 'movement' }], attritionEvery: 1 } }, chargeUtile: { lices: [], passes: [] } } as never;
     sequenceRoundOps(get, banc.setState, seq, 1, { vainqueurs: [h.id], tous: [h.id] });
-    expect([h.loseNextAction, h.loseNextMovement]).toEqual([source, source]);
+    expect([h.loseNextAction, h.loseNextMovement]).toEqual([{ ...source, cause: 'perdue' }, source]);
   });
 
   it('LDB 14 l.219 : sous une séquence qui admet l’Avantage, le perdant de la manche le perd tout', () => {
     const h = banc.getState().party[0];
-    h.advantage = 2;
+    poserLElan(h, 2);
     const get = (() => ({ battle: null, party: [h] })) as never;
     const seq = (avantage: boolean) => ({ definition: JOUTE, manche: 1, cumuls: {}, parametres: avantage ? { avantage } : {}, chargeUtile: { lices: [], passes: [] } }) as never;
     sequenceRoundOps(get, banc.setState, seq(false), 1, { perdants: [h.id] });
@@ -188,7 +189,7 @@ describe('Famille (4)+(6) — le socle DÉCLENCHE les ops de manche, et s’arr�
   it('sous « Avantage de groupe », la manche perdue ne touche pas la réserve du camp (AA 11 l.42-44)', () => {
     setRule('combat-aa-avantage-groupe', true);
     const h = banc.getState().party[0];
-    h.advantage = 3;
+    poserLElan(h, 3);
     const battle = { combatants: [h], advantagePools: { allies: 3, adversaires: 1 }, log: [] };
     const get = (() => ({ battle, party: [h] })) as never;
     const seq = { definition: JOUTE, manche: 1, cumuls: {}, parametres: { avantage: true }, chargeUtile: { lices: [], passes: [] } } as never;
@@ -199,12 +200,12 @@ describe('Famille (4)+(6) — le socle DÉCLENCHE les ops de manche, et s’arr�
 
   it('LDB 14 l.219 : le participant qui ne gagne pas la manche sans la perdre perd 1 Avantage, plancher 0', () => {
     const h = banc.getState().party[0];
-    h.advantage = 2;
+    poserLElan(h, 2);
     const get = (() => ({ battle: null, party: [h] })) as never;
     const seq = { definition: JOUTE, manche: 1, cumuls: {}, parametres: { avantage: true }, chargeUtile: { lices: [], passes: [] } } as never;
     sequenceRoundOps(get, banc.setState, seq, 1, { tous: [h.id] });
     expect(h.advantage).toBe(1);
-    h.advantage = 0;
+    poserLElan(h, 0);
     sequenceRoundOps(get, banc.setState, seq, 2, { tous: [h.id] });
     expect(h.advantage).toBe(0);
   });
@@ -275,8 +276,7 @@ describe('Famille (4)+(6) — le socle DÉCLENCHE les ops de manche, et s’arr�
     startSequence<JoutePayload>(banc.getState, banc.setState, {
       definition: JOUTE, parametres: { phases: { count: 1, rounds: 3 } }, chargeUtile: { lices: [], passes: [] },
     });
-    const h = banc.getState().party[0] as { advantage?: number };
-    expect(h.advantage ?? 0).toBe(0);
+    expect(elanDe(banc.getState().party[0])).toBe(0);
     expect(hasCondition(banc.getState().party[0], COND.extenue)).toBe(false);
   });
 });

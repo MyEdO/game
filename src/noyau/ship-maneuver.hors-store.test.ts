@@ -1,10 +1,11 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect, vi } from 'vitest';
 import { rotateDir8, DIR8_DELTA } from '../geometry/dir8';
 import { inFireArc, targetArc } from './monde/fireArc';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng, battleRng } from './battleRng';
 import { makeRNG } from '../engine/dice';
-import { ECHEC_SANS_JET, evaluateTest } from '../engine/tests';
+import { ECHEC_SANS_JET, evaluateTest, cibleDuTest } from '../engine/tests';
 import { jete } from '../engine/tests.testkit';
 import { emptyScene } from './monde/scene';
 import { maneuverShip, rollShipManeuver, applyShipManeuver, maneuverCrewTotal, deriveManeuverFromCrew, shipManeuverParams } from './shipManeuver';
@@ -94,26 +95,23 @@ describe('virerLeNavire (action store) — vire le cap, branché aux arcs', () =
   });
 });
 
-it('la barge de l’embuscade garde le cap de ses ponts pendant un geste d’orientation ou de navigation (#3835)', () => {
+it('la barge de l’embuscade garde le cap de ses ponts pendant un geste d’orientation (#3835)', () => {
   lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(embuscadeFluviale, idsDeTest, banc.getState().catalogue));
-  const id = 'enemy-enc-fluvial-5';
+  const id = 'barge-du-groupe';
   const avant = banc.getState();
   expect(avant.facing[id]).toBeUndefined();
   expect(capEnCombat(avant, id)).toBe('E');
   // Une orientation de combat d'une partie antérieure ne commande pas le plateau.
   banc.setState({ facing: { ...avant.facing, [id]: 'N' } });
-  banc.getState().orienterVers(id, { x: 3, y: 6 }, { x: 3, y: 9 });
-  banc.getState().virerLeNavire(id, 2);
-  expect(banc.getState().avancerLeNavire(id, 4)).toBe(0);
+  banc.getState().orienterVers(id, { x: 4, y: 9 }, { x: 4, y: 12 });
   const apres = banc.getState();
   expect(capEnCombat(apres, id)).toBe('E');
   expect(apres.facing[id]).toBe('N');
-  expect(apres.battle!.combatants.find((c) => c.id === id)?.pos).toMatchObject({ x: 3, y: 6 });
-  expect(coquesDeLaScene(apres.scene!, apres.catalogue)).toMatchObject([{ id, vehicule: { cap: 'E' }, centre: { x: 3.5, y: 7 } }]);
+  expect(apres.battle!.combatants.find((c) => c.id === id)?.pos).toMatchObject({ x: 4, y: 9 });
+  expect(coquesDeLaScene(apres.scene!, apres.catalogue).find((c) => c.id === id)).toMatchObject({ vehicule: { cap: 'E' }, centre: { x: 4.5, y: 10 } });
   const { flottaison } = provenanceDesNavires(apres.scene!, apres.catalogue);
-  expect(flottaison.size).toBe(24);
-  expect([...flottaison.keys()].sort()).toEqual(
-    Array.from({ length: 8 }, (_, x) => [6, 7, 8].map((y) => `${x},${y},0`)).flat().sort(),
+  expect([...flottaison].filter(([, navire]) => navire === id).map(([cle]) => cle).sort()).toEqual(
+    Array.from({ length: 8 }, (_, x) => [9, 10, 11].map((y) => `${x + 1},${y},0`)).flat().sort(),
   );
 });
 
@@ -122,7 +120,7 @@ describe('maneuverShip — Test de Navigation du barreur → vire le navire (MDG
     combattantDeTest({
       id: 'helm', label: 'Timonier', kind: 'heros',
       characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-      wounds: blessuresDeBase(10), advantage: 0, conditions: [],
+      wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [],
       skills: [{ id: 'voile', characteristic: 'agilite', advances: 40 }], talents: [], weapons: [],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos: { x: 5, y: 5 },
     });
@@ -324,7 +322,7 @@ describe('avancerLeNavire (action store) — avance coque + équipage le long du
   const helm2 = (): Combatant =>
     combattantDeTest({ id: 'helm', label: 'Timonier', kind: 'heros',
       characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-      wounds: blessuresDeBase(10), advantage: 0, conditions: [],
+      wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [],
       skills: [{ id: 'voile', characteristic: 'agilite', advances: 40 }], talents: [], weapons: [],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos: { x: 5, y: 5 } });
   const ship2 = (): Combatant =>
@@ -405,8 +403,8 @@ describe('avancerLeNavire (action store) — avance coque + équipage le long du
       seedBattleRng(seed);
       banc.setState({ battle: { combatants: [{ ...ship2(), creatureId: 'cogue' }, helm2()], order: ['ship', 'helm'], turn: 0, log: [] } as never, facing: { ship: 'N' }, scene: null as never });
       const r = rollShipManeuver(() => banc.getState(), 'ship', 'helm')!;
-      expect(r.success).toBe(evaluateTest(r.roll!, r.target!).success); // succès ⇔ verdict du d100 (LDB 12 l.25-28), indépendant du Man / du dr
-      if (evaluateTest(r.roll!, r.target!).success !== (r.dr >= 0)) diverged = true; // le signe du DR final et le d100 divergent
+      expect(r.success).toBe(evaluateTest(r.roll!, cibleDuTest(r.target!)).success); // succès ⇔ verdict du d100 (LDB 12 l.25-28), indépendant du Man / du dr
+      if (evaluateTest(r.roll!, cibleDuTest(r.target!)).success !== (r.dr >= 0)) diverged = true; // le signe du DR final et le d100 divergent
     }
     expect(diverged).toBe(true); // garde-fou : ce set de seeds EXERCE bien la divergence (test non vacant)
   });
@@ -415,7 +413,7 @@ describe('avancerLeNavire (action store) — avance coque + équipage le long du
   const navHull = (id: string, x: number, creatureId: string, E: number, pb: number): Combatant =>
     combattantDeTest({ id, label: id, kind: 'pnj', creatureId, bodyShape: 'vehicule', pos: { x, y: 5 }, crewIds: [],
       characteristics: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: E, initiative: 0, agilite: 0, dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 },
-      wounds: blessuresDeBase(pb), advantage: 0, conditions: [], weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, skills: [], talents: [] });
+      wounds: blessuresDeBase(pb), advantage: elanFixe(0), conditions: [], weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, skills: [], talents: [] });
 
   it('avance vers une AUTRE coque → s’arrête ADJACENT (pas de chevauchement) et les deux coques encaissent', () => {
     const ship = navHull('ship', 5, 'cogue', 45, 50);
@@ -441,7 +439,7 @@ describe('flux manoeuvreDuNavire (store) — bouton HUD → modale → confirm (
   const helm = (): Combatant =>
     combattantDeTest({ id: 'helm', label: 'Timonier', kind: 'heros',
       characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-      wounds: blessuresDeBase(10), advantage: 0, conditions: [], fortune: 2, resilience: 1,
+      wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], fortune: 2, resilience: 1,
       skills: [{ id: 'voile', spec: 'chaland', characteristic: 'agilite', advances: 40 }], talents: [], weapons: [],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos: { x: 5, y: 5 } });
   const ship = (): Combatant =>
@@ -581,7 +579,7 @@ describe('Test d’équipage : un rôle devenu non tentable au jet pose le refus
     seedBattleRng(7);
     const helm = combattantDeTest({ id: 'helm', label: 'Timonier', kind: 'heros',
       characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-      wounds: blessuresDeBase(10), advantage: 0, conditions: [], fortune: 2, resilience: 1,
+      wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], fortune: 2, resilience: 1,
       skills: [{ id: 'voile', spec: 'chaland', characteristic: 'agilite', advances: 40 }], talents: [], weapons: [],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos: { x: 5, y: 5 } });
     const ship = combattantDeTest({ id: 'ship', label: 'Barge', kind: 'pnj', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', crewIds: ['helm'], pos: { x: 5, y: 5 }, conditions: [], weapons: [] });

@@ -7,6 +7,7 @@
  * main de tenue. Donc une amputation à GAUCHE ne pénalise PAS une arme à 1 main tenue à DROITE (contra le
  * charMod global, qui pénalisait tout ou rien selon la seule dominance).
  */
+import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { amputationCombatPenalty, weaponUsesHand, fingersLost, maxFingersLostForWeapon } from './trauma';
 import { attackModifiers } from './combat';
@@ -78,13 +79,13 @@ describe('fingersLost / maxFingersLostForWeapon (#144 — source unique, réutil
 });
 
 describe('câblage : attackModifiers surface la ligne « Amputation » (effet de combat visible)', () => {
-  const attacker = (traumas: Trauma[]): Combatant => ({ advantage: 0, conditions: [], skills: [], traumas } as unknown as Combatant);
+  const attacker = (traumas: Trauma[]): Combatant => ({ advantage: elanFixe(0), conditions: [], skills: [], traumas } as unknown as Combatant);
   it('doigts gauches + arme à 2 mains → ligne Amputation −10', () => {
-    const mods = attackModifiers(attacker([fingers('brasG', 2)]), null, w2, { kind: 'melee' });
+    const mods = attackModifiers(attacker([fingers('brasG', 2)]), null, w2, { kind: 'melee' }).mods;
     expect(ligneDe(mods, RULE_REF.amputation)?.value).toBe(-10);
   });
   it('doigts gauches + arme à 1 main DROITE → AUCUNE ligne Amputation (l’arme n’implique pas la main gauche)', () => {
-    const mods = attackModifiers(attacker([fingers('brasG', 2)]), null, w1main, { kind: 'melee' });
+    const mods = attackModifiers(attacker([fingers('brasG', 2)]), null, w1main, { kind: 'melee' }).mods;
     expect(ligneDe(mods, RULE_REF.amputation)).toBeUndefined();
   });
 });

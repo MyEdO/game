@@ -38,18 +38,17 @@
  * dans `src/data/field-consumers.test.ts` ; les cardinaux du rapport sont ÉMIS depuis les compteurs,
  * jamais recopiés.
  *
- * FIDÉLITÉ DU DÉTECTEUR (2026-09-01, #1620 geste (ii)) — les 16 champs que la version SYNTAXIQUE de
+ * FIDÉLITÉ DU DÉTECTEUR (2026-09-01, #1620 geste (ii)) — les champs que la version SYNTAXIQUE de
  * ce rapport donnait « 0 lecteur », échantillon COMPLET, mesurés au vérificateur de types :
- *   - 12 ont un lecteur mesuré : `DetailRecipe.tintVar`, `EntityAppearance.armurePortee`,
+ *   - 11 ont un lecteur mesuré : `DetailRecipe.tintVar`, `EntityAppearance.armurePortee`,
  *     `CritEscalation.onRepeat`, `Amputation.timing`, `FlowTest.opposed`, `CountSpec.fixed`,
  *     `CountSpec.roll`, `TrappingRef.label`, `FlowTest.argDifficulty`
- *     (`withArg` de `src/noyau/triggeredEffects.ts`, `f.test.argDifficulty`), `RencontreDEtape.stageOutcome`
- *     (`buildWeatherResistanceSteps` de `src/noyau/travelPostes.ts`, `enc.stageOutcome` sur un retour
- *     INFÉRÉ), `QualityRef.spec`
+ *     (`withArg` de `src/noyau/triggeredEffects.ts`, `f.test.argDifficulty`, sur un retour INFÉRÉ),
+ *     `QualityRef.spec`
  *     (champ PROPRE : `qualityRefSchema` porte son propre shape) et `TraitInstance.hidden`, dont
- *     `hiddenGroupsOf` annote le porteur `TraitInstance[]` (`src/engine/groups.ts`). Les deux
- *     sites INFÉRÉS (`argDifficulty`, `stageOutcome`) échappent aussi à une vérification à la main,
- *     qui a le même angle mort que le scan syntaxique ;
+ *     `hiddenGroupsOf` annote le porteur `TraitInstance[]` (`src/engine/groups.ts`). Le site
+ *     INFÉRÉ (`argDifficulty`) échappe aussi à une vérification à la main, qui a le même angle mort
+ *     que le scan syntaxique ;
  *   - 4 étaient de VRAIS zéros ce jour-là : `SourceRef.note`, `CastingNumberMod.maison`/`.source`/`.desc`.
  * COÛT MESURÉ du rapport complet : `COUT_MESURE` ci-dessous, émis dans le rapport.
  *
@@ -79,7 +78,7 @@ const ROOT = fileURLToPath(new URL('../../', import.meta.url)).replace(/\/$/, ''
 const SRC_DIR = join(ROOT, 'src')
 const OUT = 'docs/consommateurs-de-champs.md'
 /** Mesure du rapport complet sur ce dépôt (Program, dérivation et scan de toutes les cibles). */
-const COUT_MESURE = '~26 s et ~2,2 Go de pic (mesure 2026-11-05)'
+const COUT_MESURE = '~39 s et ~3,1 Go de pic, `tsc --api` compris (mesure 2026-12-08)'
 
 /** Une cible du rapport : le type nommé, son module de déclaration (l'identité), ses champs, et les
  *  catalogues dont il type l'entrée (vide pour une cible de grammaire seule). */
@@ -197,6 +196,8 @@ export function buildFieldConsumersMd(files: string[] = listProdFiles(SRC_DIR), 
   out += `reliée au dataset, par le type d'une grammaire partagée, ou par une lecture reliée à ce dataset. `
   out += `La présence dans le JSON inféré et la validation du schéma ne comptent pas. Les imports JSON, `
   out += `les chargements synchrones à chemin statique, leurs alias et les projections de variantes sont suivis. `
+  out += `La descente visite chaque état une fois (clé, nœuds de schéma, preuves et lectures au chemin) : `
+  out += `un champ absent se nomme au premier chemin qui atteint son état. `
   out += `La mesure de ce cliquet est exécutée dans \`src/data/field-consumers.test.ts\`, qui la compare `
   out += `exactement à un stock nominatif motivé : chaque chemin est déclaré individuellement, sans exemption `
   out += `de classe ; un diagnostic nouveau ou disparu impose de réviser ce stock. Le stock des champs typés `

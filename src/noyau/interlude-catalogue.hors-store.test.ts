@@ -30,6 +30,7 @@ import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] };
 
@@ -79,7 +80,7 @@ const heros = (banc: Banc, heroId: string): Combatant => banc.getState().party.f
 /** Lance le Test que pose le Flow de l'Activité, le pose (`success`, `sl`), puis le confirme. */
 function confirmerLeTest(banc: Banc, success: boolean, sl: number): void {
   banc.actions.jetLancer('test');
-  banc.setState((s) => ({ pendingTest: { ...s.pendingTest!, roll: success ? 10 : 95, success, sl } }));
+  banc.setState((s) => ({ pendingTest: { ...s.pendingTest!, roll: success ? 10 : 95, success: verdictFixe(success), sl: drFixe(sl) } }));
   banc.actions.jetValider('test');
 }
 
@@ -229,9 +230,10 @@ describe('Préparation de bataille', () => {
     const { banc, heroId } = auLieu();
     banc.actions.amorcerLaBataille({ puissanceAlliee: 50, puissanceEnnemie: 55, plannedRounds: 3 });
     banc.actions.menerLActionDeBataille(heroId, 'inspire');
-    expect(banc.getState().pendingActivity?.activityId, 'témoin : le Discours s’ouvre').toBe('inspire');
-    banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 20, success: true, sl: 2 } }));
-    banc.actions.jetValider('activite');
+    const etape = banc.getState().pendingCascade?.participants[0];
+    expect(etape?.meta?.activite, 'témoin : le Discours s’ouvre').toBe('inspire');
+    banc.actions.jetLancer('cascade', etape!.id);
+    banc.actions.jetValider('cascade');
     expect(banc.getState().massBattle?.activitiesDone, 'témoin : le Discours est fait').toContain('inspire');
     expect(refuse(banc, () => banc.actions.menerLActionDeBataille(heroId, 'inspire'))).toEqual(['Déjà réalisée cette bataille (Activité non répétable).']);
   });

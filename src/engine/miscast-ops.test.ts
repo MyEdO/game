@@ -3,6 +3,7 @@
  * ops émises par les tables, pénalités/blocages d'incantation temporisés, plafond
  * de DR de Prière, Tests imbriqués à palier (« Purifier la chair »).
  */
+import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Combatant } from './types';
@@ -24,6 +25,7 @@ import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { texteDe } from './journal.testkit';
 import { faitsDe } from './faits';
+import { drFixe, verdictFixe } from './tests.testkit';
 
 const cat = catalogueDuProcessus();
 
@@ -31,7 +33,7 @@ function hero(p: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
     id: 'h', label: 'Cobaye', kind: 'heros',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 35, sociabilite: 45 },
-    wounds: blessuresDeBase(12, 10), advantage: 0, conditions: [], movement: 4,
+    wounds: blessuresDeBase(12, 10), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [
       { id: 'priere', advances: 10 }, { id: 'langue', spec: 'magick', advances: 10 },
@@ -48,7 +50,7 @@ describe('castPenalty — pénalités/blocages temporisés', () => {
     const base = castingValue(c, incantationArcane(), cat);
     applyOps(c, [{ op: 'castPenalty', skill: { id: 'langue' }, mod: -10, rounds: 2 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Langue maladroite' });
     expect(castingValue(c, incantationArcane(), cat)).toBe(base - 10);
-    expect(castPenaltyMod(c, 'priere', cat)).toBe(0); // ne touche pas la Prière
+    expect(castPenaltyMod(c, 'priere', undefined, cat)).toBe(0); // ne touche pas la Prière
     endOfRound(c, makeRNG(1), idsDeTest, undefined, cat);
     expect(castingValue(c, incantationArcane(), cat)).toBe(base - 10); // round 1 restant
     const log = endOfRound(c, makeRNG(1), idsDeTest, undefined, cat).journal;
@@ -77,12 +79,12 @@ describe('castPenalty — pénalités/blocages temporisés', () => {
     applyOps(c, [{ op: 'castPenalty', skill: { id: 'priere' }, maxZeroDR: true, days: 7 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Pensez à vos actes', now: 0 });
     expect(prayerMaxZeroDR(c, cat)).toBe(true);
     const prayer = { label: 'Bénédiction de Guérison', ecole: 'Béni', family: 'beni' as const, cn: null, desc: 'soin' };
-    const res = evaluateCasting(c, prayer, { roll: 5, target: 55, success: true, sl: 5, isDouble: false }, undefined, undefined, undefined, cat);
+    const res = evaluateCasting(c, prayer, { roll: 5, target: 55, success: verdictFixe(true), sl: drFixe(5), isDouble: false }, undefined, undefined, undefined, cat);
     expect(res.cast).toBe(true);
     expect(res.sl).toBe(0); // plafonné
     // Un SORT (Langue) n'est pas plafonné.
     const sort = { label: 'X', ecole: 'Magie mineure', cn: 0, desc: 'x' };
-    expect(evaluateCasting(c, sort, { roll: 5, target: 50, success: true, sl: 4, isDouble: false }, undefined, undefined, undefined, cat).sl).toBe(4);
+    expect(evaluateCasting(c, sort, { roll: 5, target: 50, success: verdictFixe(true), sl: drFixe(4), isDouble: false }, undefined, undefined, undefined, cat).sl).toBe(4);
   });
 });
 

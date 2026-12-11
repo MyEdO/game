@@ -1,0 +1,244 @@
+[
+  {
+    "id": "prairie",
+    "type": "milieux",
+    "label": "Prairies",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 9,
+      "note": "MSRC 04 l.32"
+    }
+  },
+  {
+    "id": "prairie-temperee",
+    "type": "milieux",
+    "label": "Prairies tempérées",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 161,
+      "note": "VDM 12 l.405"
+    },
+    "parent": {
+      "id": "prairie"
+    }
+  },
+  {
+    "id": "foret",
+    "type": "milieux",
+    "label": "Forêts",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 9,
+      "note": "MSRC 04 l.34"
+    }
+  },
+  {
+    "id": "foret-temperee",
+    "type": "milieux",
+    "label": "Forêts tempérées",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 162,
+      "note": "VDM 12 l.444"
+    },
+    "parent": {
+      "id": "foret"
+    }
+  },
+  {
+    "id": "foret-de-coniferes",
+    "type": "milieux",
+    "label": "Forêts de conifères",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 9,
+      "note": "MSRC 04 l.33"
+    },
+    "parent": {
+      "id": "foret"
+    }
+  },
+  {
+    "id": "foret-mixte",
+    "type": "milieux",
+    "label": "Forêts mixtes",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 9,
+      "note": "MSRC 04 l.40"
+    },
+    "parent": {
+      "id": "foret"
+    }
+  },
+  {
+    "id": "clairiere",
+    "type": "milieux",
+    "label": "Clairières",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 9,
+      "note": "MSRC 04 l.44"
+    }
+  },
+  {
+    "id": "cimetiere",
+    "type": "milieux",
+    "label": "Cimetières",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 9,
+      "note": "MSRC 04 l.44"
+    }
+  },
+  {
+    "id": "marais",
+    "type": "milieux",
+    "label": "Marais",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 9,
+      "note": "MSRC 04 l.36"
+    }
+  },
+  {
+    "id": "marais-tempere",
+    "type": "milieux",
+    "label": "Marais tempérés",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 162,
+      "note": "VDM 12 l.472"
+    },
+    "parent": {
+      "id": "marais"
+    }
+  },
+  {
+    "id": "montagne",
+    "type": "milieux",
+    "label": "Montagnes",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 9,
+      "note": "MSRC 04 l.37"
+    },
+    "alsoIn": [
+      {
+        "book": "vents-de-la-magie",
+        "page": 163,
+        "quote": "Versants des montagnes"
+      }
+    ]
+  },
+  {
+    "id": "colline",
+    "type": "milieux",
+    "label": "Collines",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 9,
+      "note": "MSRC 04 l.39"
+    }
+  },
+  {
+    "id": "regions-cotieres",
+    "type": "milieux",
+    "label": "Régions côtières",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 162,
+      "note": "VDM 12 l.458"
+    }
+  },
+  {
+    "id": "village",
+    "type": "milieux",
+    "label": "Villages",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 71,
+      "note": "MSRC 13 l.48"
+    }
+  },
+  {
+    "id": "ville",
+    "type": "milieux",
+    "label": "Villes",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 71,
+      "note": "MSRC 13 l.49"
+    }
+  },
+  {
+    "id": "route",
+    "type": "milieux",
+    "label": "Routes",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 32,
+      "note": "EDOC 08 l.44"
+    }
+  },
+  {
+    "id": "riviere",
+    "type": "milieux",
+    "label": "Rivières",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 88,
+      "note": "MSRC 15 l.70"
+    }
+  },
+  {
+    "id": "mer",
+    "type": "milieux",
+    "label": "Mers",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 140,
+      "note": "MDG 16 l.7"
+    }
+  },
+  {
+    "id": "souterrain",
+    "type": "milieux",
+    "label": "Souterrains",
+    "source": {
+      "book": "livre-de-base",
+      "page": 323,
+      "note": "LDB 79 l.199"
+    }
+  },
+  {
+    "id": "egouts",
+    "type": "milieux",
+    "label": "Égouts",
+    "source": {
+      "book": "livre-de-base",
+      "page": 336,
+      "note": "LDB 84 l.63"
+    }
+  },
+  {
+    "id": "ruines",
+    "type": "milieux",
+    "label": "Ruines",
+    "source": {
+      "book": "livre-de-base",
+      "page": 320,
+      "note": "LDB 79 l.76"
+    }
+  },
+  {
+    "id": "jungle",
+    "type": "milieux",
+    "label": "Jungles",
+    "source": {
+      "book": "lustria",
+      "page": 191,
+      "note": "Lustria 82 l.5"
+    }
+  }
+]

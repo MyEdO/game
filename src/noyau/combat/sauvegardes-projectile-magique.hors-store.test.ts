@@ -7,6 +7,7 @@
  * (le vrai `applyCast`), et l'Indice y est toujours celui de la DONNÉE, jamais un nombre du code :
  * un Indice de 1 sauve TOUJOURS (1d10 ≥ 1), un Indice de 11 ne sauve JAMAIS.
  */
+import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import type { BattleState } from '../etat';
@@ -18,6 +19,7 @@ import { emptyScene } from '../monde/scene';
 import type { Combatant } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { texteRedige } from '../../hote/journal.testkit';
+import { drFixe } from '../../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -27,7 +29,7 @@ const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 40, endu
 const mk = (kind: Combatant['kind'], id: string, over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
     id, label: id, kind, characteristics: { ...CHARS },
-    wounds: blessuresDeBase(30), advantage: 0, conditions: [], traumas: [], criticalWounds: 0,
+    wounds: blessuresDeBase(30), advantage: elanFixe(0), conditions: [], traumas: [], criticalWounds: 0,
     weapons: [], items: [], skills: [], talents: [], traits: [], movement: 4, bodyShape: 'humanoide',
     pos: { x: 0, y: 0 }, fate: 0, engagedWith: [], size: 'moyenne',
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -48,7 +50,7 @@ function setBattle(combatants: Combatant[]): void {
 }
 
 const cr = (sl: number): CastResult =>
-  ({ cast: true, roll: 44, target: 60, sl, isCritical: false, isFumble: false });
+  ({ cast: true, roll: 44, target: 60, sl: drFixe(sl), isCritical: false, isFumble: false });
 
 /** Lance le Projectile par le VRAI chemin (`applyCast`) PUIS JOUE LA PORTE : depuis #1508 la sauvegarde
  *  naît en ÉTAPE de dé NON RÉSOLUE (une par cible, poussée avant toute mutation) et c'est la fenêtre qui

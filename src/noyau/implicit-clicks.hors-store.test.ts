@@ -1,3 +1,4 @@
+import { poserLElan } from '../engine/elan';
 import { disengageFrom, setEngaged } from '../engine/engagement';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -180,7 +181,7 @@ describe('clic-ennemi implicite', () => {
     const h = st0.battle!.combatants.find((c) => c.id === H.id)!;
     const e = st0.battle!.combatants.find((c) => c.kind === 'ennemi')!;
     e.pos = { x: h.pos!.x + 1, y: h.pos!.y };
-    h.advantage = 0;
+    poserLElan(h, 0);
     cliquerSurLeCombattant(banc.getState, e.id);
     expect(banc.getState().battle!.preview).toMatchObject({ kind: 'attaque', targetId: e.id });
     expect(banc.getState().pendingAttack).toBeNull();
@@ -197,7 +198,7 @@ describe('clic-ennemi implicite', () => {
     const h = st0.battle!.combatants.find((c) => c.id === H.id)!;
     const e = st0.battle!.combatants.find((c) => c.kind === 'ennemi')!;
     e.pos = { x: h.pos!.x + 2, y: h.pos!.y };
-    h.advantage = 0;
+    poserLElan(h, 0);
     // Spec HUD § ARBITRAGE 2026-08-19 : hors d'Allonge, l'approche se DEMANDE (Charge armée) — son
     // intention voyage avec le geste, y compris pour l'APERÇU (le survol dit déjà la même vérité).
     cliquerSurLeCombattant(banc.getState, e.id, { intentionId: 'charge' });

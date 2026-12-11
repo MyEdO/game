@@ -3,7 +3,7 @@
  * tient la main : son drive, à défaut sa validation, à défaut le choix que le roguelite tranche.
  */
 import { redigerLEntree } from '../../../../src/hote/journal';
-import { areneDuCombat, jouerLeCombat, RENCONTRE_DE_L_ARENE, type IssueDuCombat } from '../../../../src/hote/combat';
+import { areneDuCombat, jouerLeCombat, RENCONTRE_DE_L_ARENE, type CampsDuCombat, type IssueDuCombat } from '../../../../src/hote/combat';
 import type { LotAuSol, RencontreClose } from '../../../../src/hote/rencontre';
 import { chargerLesPreferences } from '../../../../src/hote/preferences';
 import type { JeuQuiSauvegarde } from '../../../../src/hote/sauvegardes';
@@ -196,13 +196,16 @@ function ramasser(avant: readonly Combatant[], apres: Combatant[], auSol: readon
   });
 }
 
+/** Le lieu d'un combat : sa lumière, son terrain et sa lisière (`CampsDuCombat`). */
+type LieuDuCombat = Pick<CampsDuCombat, 'lumiere' | 'terrain' | 'lisiere'> & { lumiere: string };
+
 /** Joue le combat du `groupe` contre les créatures `ennemis` (ids du Bestiaire) à la graine `graine`, par la capacité
  *  commune de combat (`areneDuCombat`, `jouerLeCombat`) dans la partie ouverte (`ouvrirLaPartieAuto`), au `lieu` : sous
  *  sa lumière (id d'un `lightLevels`, sans laquelle le premier jour de l'arène tomberait de nuit), sur son terrain (id
- *  d'un terrain ; sans lui, celui de l'arène). La `victoire` octroie ce qu'elle porte au groupe vainqueur, qui reprend ce
+ *  d'un terrain ; sans lui, celui de l'arène), entourée de sa lisière. La `victoire` octroie ce qu'elle porte au groupe vainqueur, qui reprend ce
  *  qu'il a laissé au sol (`ramasser`). */
-export function combattreEnAuto(groupe: readonly Combatant[], ennemis: readonly string[], graine: number, lieu: { lumiere: string; terrain?: string } = { lumiere: 'jour' }, victoire?: FlowDeScene): IssueDuCombat {
-  const scene = areneDuCombat({ effectif: groupe.length, adversaires: ennemis.map((id) => ({ creature: { id } })), lumiere: lieu.lumiere, terrain: lieu.terrain, victoire });
+export function combattreEnAuto(groupe: readonly Combatant[], ennemis: readonly string[], graine: number, lieu: LieuDuCombat = { lumiere: 'jour' }, victoire?: FlowDeScene): IssueDuCombat {
+  const scene = areneDuCombat({ effectif: groupe.length, adversaires: ennemis.map((id) => ({ creature: { id } })), lumiere: lieu.lumiere, terrain: lieu.terrain, lisiere: lieu.lisiere, victoire });
   const o = ouvrirLaPartieAuto(graine, () => ({ party: groupe.map((h) => structuredClone(h)), scene, projet: null, combatDirect: RENCONTRE_DE_L_ARENE }));
   try {
     const issue = jouerLeCombat(o, [o.lancement], { choisir: choixDuRoguelite });
@@ -214,9 +217,9 @@ export function combattreEnAuto(groupe: readonly Combatant[], ennemis: readonly 
 
 /** Les adversaires de la salle entrent dans la partie de la compagnie, et la victoire y joue son Flow : rend le résultat
  *  de l'entrée, que l'écran du combat ne reprend pas. */
-export function entrerEnCombat(o: PartieAuGroupe, ennemis: readonly string[], lieu: { lumiere: string; terrain?: string }, victoire?: FlowDeScene): Resultat {
+export function entrerEnCombat(o: PartieAuGroupe, ennemis: readonly string[], lieu: LieuDuCombat, victoire?: FlowDeScene): Resultat {
   const etat = o.partie.etat();
-  const arene = areneDuCombat({ effectif: etat.party.length, adversaires: ennemis.map((id) => ({ creature: { id } })), lumiere: lieu.lumiere, terrain: lieu.terrain });
+  const arene = areneDuCombat({ effectif: etat.party.length, adversaires: ennemis.map((id) => ({ creature: { id } })), lumiere: lieu.lumiere, terrain: lieu.terrain, lisiere: lieu.lisiere });
   const scene = { ...arene, id: etat.forgerUnId('scene') };
   return o.partie.entrer({ scene, combat: { rencontre: RENCONTRE_DE_L_ARENE, onVictory: victoire } });
 }

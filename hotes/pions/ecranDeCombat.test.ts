@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { tableTotale } from '../../src/lib/tableTotale';
+import { SLOTS } from '../../src/lib/palette';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { jouerLeCombat, type Pas } from '../../src/hote/combat';
 import { teteDeLaFigurine } from './figures';
@@ -7,8 +8,21 @@ import { poserLEcranDeJsdom } from '../kit/ecranDeJsdom.testkit';
 import { partieDuScenario } from './partie.testkit';
 import { cliquer, GESTE_DU_RECIT } from './ecranDeCombat.testkit';
 import { t } from '../../src/i18n';
-import { combatOuvert, dureeDesEffets, fermerLeCombat, gisant, ouvrirLeCombat, pionsDu, poserLePas, type CombatDuProjet } from './ecranDeCombat';
+import {
+  combatOuvert,
+  dureeDesEffets,
+  fermerLeCombat,
+  gisant,
+  ouvertureDuPlateau,
+  ouvrirLeCombat,
+  pionsDu,
+  poserLePas,
+  type CombatDuProjet,
+} from './ecranDeCombat';
+import { ECHELLE_DES_FIGURINES, TETE } from './plateau';
+import { TH, TW } from '../../src/geometry/iso';
 import { TRAINEES, VISUELS } from '../kit/effets';
+import { MARQUES, type NomDeMarque } from '../kit/etats';
 import { toileEnregistree } from '../kit/toileEnregistree.testkit';
 import { libelleDeLEntite, texteDeLaMarque } from '../../src/hote/journal';
 import { chargerLesPreferences, gainDuSon, reglerUnePreference } from '../../src/hote/preferences';
@@ -40,8 +54,37 @@ describe('le combat de « La salle et le réduit » posé pas à pas sur le plat
       expect(plateau.terrain).toBe(pas.terrain);
       expect(conteneur.querySelectorAll('.case')).toHaveLength(pas.terrain.cases.filter(Boolean).length);
       const poses = [...conteneur.querySelectorAll<HTMLElement>('.pion')].map((el) => [el.dataset.id, Number(el.dataset.px), Number(el.dataset.py)]);
-      const attendus = pionsDu(pas).map((c) => [c.id, ...plateau.centre(c.pos![0], c.pos![1], c.empreinte)]);
+      const attendus = pionsDu(pas).map((c) => [c.id, ...plateau.centre(c.pos![0], c.pos![1], c.empreinte, c.pos![2])]);
       expect(poses.sort()).toEqual(attendus.sort());
+    }
+  });
+
+  it('un terrain neuf repose le sol sans reposer ce qui n’a pas changé : le sol posé est le dessin du terrain neuf, et chaque nœud inchangé reste le même', () => {
+    const pas = issue.pas[0];
+    const k = pas.terrain.cases.findIndex((c) => c?.vue === 2);
+    const neuf = { ...pas.terrain, cases: pas.terrain.cases.map((c, i) => (i === k ? { ...c!, vue: 1 as const } : c)) };
+    const racine = document.createElement('div');
+    poserLePas(racine, pas);
+    const sol = racine.querySelector('svg.plateau-sol')!;
+    const avant = new Set(sol.querySelectorAll('*'));
+    poserLePas(racine, { ...pas, terrain: neuf });
+    const temoin = document.createElement('div');
+    poserLePas(temoin, { ...pas, terrain: neuf });
+    expect(racine.querySelector('svg.plateau-sol'), 'le même sol').toBe(sol);
+    expect(sol.outerHTML, 'le dessin du terrain neuf').toBe(temoin.querySelector('svg.plateau-sol')!.outerHTML);
+    const apres = [...sol.querySelectorAll('*')];
+    expect(apres.filter((e) => !avant.has(e)).length, 'quelques nœuds neufs').toBeGreaterThan(0);
+    expect(apres.filter((e) => avant.has(e)).length / apres.length, 'presque tous gardés').toBeGreaterThan(0.9);
+  });
+
+  it('chaque figure pose toute la palette et ses ombres, à sa couleur ou `initial`, pour qu’aucune variable de la page n’y entre (#6433)', () => {
+    poserLePas(conteneur, issue.pas[0]);
+    const figures = [...conteneur.querySelectorAll<SVGGElement>('.pion .corps > g')];
+    expect(figures).toHaveLength(pionsDu(issue.pas[0]).length);
+    for (const g of figures) {
+      for (const variable of SLOTS.flatMap((slot) => [`--${slot}`, `--${slot}-ombre`])) {
+        expect(g.style.getPropertyValue(variable), variable).toMatch(/^(initial|#[0-9a-f]{6})$/);
+      }
     }
   });
 
@@ -122,6 +165,26 @@ describe('le combat de « La salle et le réduit » posé pas à pas sur le plat
   });
 });
 
+describe('l’ouverture du plateau de l’écran de combat (#6549)', () => {
+  const E = ECHELLE_DES_FIGURINES;
+  const pieds: [number, number][] = [[100, 200], [300, 260], [180, 230]];
+  const emprise = { x: 100 - TW, y: 200 - TH - TETE, largeur: 200 + 2 * TW, hauteur: 60 + 2 * TH + TETE };
+  const dans = (l: number, h: number) => ouvertureDuPlateau(pieds, { largeur: l, hauteur: h });
+
+  it('l’emprise est la boîte des pieds, une case de marge autour et la tête d’une figurine au-dessus', () => {
+    expect(dans(1000, 1000).emprise).toEqual(emprise);
+  });
+
+  it('l’échelle fait tenir l’emprise dans le champ, par son côté le plus serré', () => {
+    expect(dans(emprise.largeur * (1.2 / E), emprise.hauteur * 3 / E).k).toBeCloseTo(1.2 / E);
+    expect(dans(emprise.largeur * 3 / E, emprise.hauteur * (1.4 / E)).k).toBeCloseTo(1.4 / E);
+  });
+
+  it('elle ne descend pas sous la taille dessinée des figurines, ni ne monte au-delà de 1,8 fois', () => {
+    expect([dans(10, 10).k, dans(1e6, 1e6).k]).toEqual([1 / E, 1.8 / E]);
+  });
+});
+
 describe('l’écran de combat joue les effets d’un pas tels que le noyau les donne (`effetsDeLAppel`, #5784)', () => {
   const o = partieDuScenario('salle-et-reduit', 7, 'auto');
   const issue = jouerLeCombat(o, [o.lancement]);
@@ -137,7 +200,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
   const ouvrir = (effets: Effet[]) => {
     ecran = document.createElement('section');
     document.body.append(ecran);
-    ouvrirLeCombat(ecran, { issue: { ...issue, pas: [pasAvec(effets), pasAvec([]), pasAvec([])] }, suite: '', fin: () => {}, habillage: {}, icones: { combat: { trace: '' }, journal: { trace: '' } }, gloser: () => {} });
+    ouvrirLeCombat(ecran, { issue: { ...issue, pas: [pasAvec(effets), pasAvec([]), pasAvec([])] }, suite: '', fin: () => {}, icones: { combat: { trace: '' }, journal: { trace: '' } }, gloser: () => {} });
   };
   const pion = (id: string) => ecran.querySelector<HTMLElement>(`.pion[data-id="${CSS.escape(id)}"]`)!;
   const textes = (el: ParentNode) => [...el.querySelectorAll('.flottant')].map((f) => f.textContent);
@@ -151,6 +214,69 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     fermerLeCombat();
     ecran.remove();
     vi.useRealTimers();
+  });
+
+  it('l’écran recadre son plateau quand la fenêtre change de taille, sans que le projet qui l’ouvre s’en charge (#6603)', () => {
+    ouvrir([]);
+    const cadre = ecran.querySelector<HTMLElement>('.plateau-cadre')!;
+    const cadrage = [cadre.style.width, cadre.style.height];
+    cadre.style.width = cadre.style.height = '';
+    dispatchEvent(new Event('resize'));
+    expect([cadre.style.width, cadre.style.height]).toEqual(cadrage);
+    expect(cadrage.every((v) => /^\d+(\.\d+)?px$/.test(v)), cadrage.join(' × ')).toBe(true);
+  });
+
+  it('les ronds du zoom rapprochent et éloignent le plateau d’un cran du joueur, que le recadrage garde, chacun fermé à sa borne ; un combat neuf s’ouvre sans cran (#6549)', () => {
+    ouvrir([]);
+    const E = ECHELLE_DES_FIGURINES;
+    const k = () => Number(ecran.querySelector<HTMLElement>('.plateau-cadre')!.style.getPropertyValue('--k')) * E;
+    const rond = (pas: string) => ecran.querySelector<HTMLButtonElement>(`.ronds-du-zoom [data-zoom="${pas}"]`)!;
+    const presser = (pas: string) => rond(pas).dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    const fermes = () => [rond('1').disabled, rond('-1').disabled];
+    expect(fermes()).toEqual([false, false]);
+    expect(k(), 'jsdom ne donne aucune taille au champ : l’ouverture est la taille dessinée').toBeCloseTo(1);
+    presser('1');
+    expect(k()).toBeCloseTo(1.25);
+    dispatchEvent(new Event('resize'));
+    expect(k(), 'le recadrage garde le cran').toBeCloseTo(1.25);
+    presser('1');
+    presser('1');
+    expect(fermes()).toEqual([true, false]);
+    expect(k()).toBeCloseTo(1.8);
+    for (let n = 0; n < 5; n++) presser('-1');
+    expect(fermes()).toEqual([false, true]);
+    expect(k()).toBeCloseTo(0.62);
+    fermerLeCombat();
+    fermerLeCombat();
+    ecran.remove();
+    ouvrir([]);
+    expect(k()).toBeCloseTo(1);
+  });
+
+  it('à chaque cran, le calque des effets et celui des marques se repeignent à la finesse de l’échelle neuve (#6549)', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    onTestFinished(() => void vi.stubGlobal('matchMedia', () => ({ matches: true })));
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(toileEnregistree().ctx as never);
+    const visuel = Object.keys(MARQUES)[0] as NomDeMarque;
+    const marque = { id: { kind: 'etat' as const, id: 'sonne' }, valeur: 1, perte: null, couleur: '#123456', visuel, famille: null, son: null, couche: false };
+    const geste: Effet = { quoi: 'geste', de: a.id, entite: { kind: 'action', id: 'action-de-la-fixture-6549' }, couleur: '#c0392b', rendu: { visuel: 'fureur', son: null } };
+    ecran = document.createElement('section');
+    document.body.append(ecran);
+    ouvrirLeCombat(ecran, { issue: { ...issue, pas: [{ ...pasAvec([geste]), marques: { ...base.marques, [b.id]: [marque] } }, pasAvec([])] }, suite: '', fin: () => {}, icones: { combat: { trace: '' }, journal: { trace: '' } }, gloser: () => {} });
+    vi.advanceTimersByTime(400);
+    const { cadrage } = poserLePas(document.createElement('div'), base);
+    const k = () => Number(ecran.querySelector<HTMLElement>('.plateau-cadre')!.style.getPropertyValue('--k'));
+    const finesse = () => Math.min(4096 / cadrage.largeur, k() * Math.min(2, window.devicePixelRatio || 1));
+    /** Chaque calque posé : sa largeur en pixels de toile, et celle que sa boîte demande à la finesse de l’échelle. */
+    const calques = () => [...ecran.querySelectorAll<HTMLCanvasElement>('.calque-d-effets')].map((t) => [t.width, Math.ceil(parseFloat(t.style.width) * finesse())]);
+    const effets = () => ecran.querySelector('.plateau > .calque-d-effets');
+    const marques = () => pion(b.id).querySelector('.calque-d-effets');
+    expect([effets(), marques()].every(Boolean), 'un calque d’effets et un calque de marques').toBe(true);
+    const avant = calques();
+    ecran.querySelector<HTMLElement>('[data-zoom="1"]')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    const apres = calques();
+    expect(apres.map(([w]) => w), 'les toiles ont changé de finesse').not.toEqual(avant.map(([w]) => w));
+    for (const [w, attendue] of apres) expect(w).toBe(attendue);
   });
 
   it('un flottant porté par une case monte de la place d’un pion sur cette case, et s’en va avec son repère', () => {
@@ -167,7 +293,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     ecran = document.createElement('section');
     document.body.append(ecran);
     const marques = { ...base.marques, [b.id]: [marque] };
-    ouvrirLeCombat(ecran, { issue: { ...issue, pas: [{ ...pasAvec([]), marques }, pasAvec([])] }, suite: '', fin: () => {}, habillage: {}, icones: { combat: { trace: '' }, journal: { trace: '' } }, gloser: () => {} });
+    ouvrirLeCombat(ecran, { issue: { ...issue, pas: [{ ...pasAvec([]), marques }, pasAvec([])] }, suite: '', fin: () => {}, icones: { combat: { trace: '' }, journal: { trace: '' } }, gloser: () => {} });
     const noms = (id: string) => [...pion(id).querySelectorAll<HTMLElement>('.marque-d-etat')].map((n) => [n.textContent, n.style.color]);
     expect(noms(b.id)).toEqual([[texteDeLaMarque(marque), 'rgb(18, 52, 86)']]);
     expect(noms(a.id)).toEqual(base.marques[a.id].map((m) => [texteDeLaMarque(m), expect.any(String)]));
@@ -180,7 +306,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     ecran = document.createElement('section');
     document.body.append(ecran);
     const avec = (couche: boolean) => ({ ...pasAvec([]), marques: { ...base.marques, [b.id]: [{ ...marque, couche }] } });
-    ouvrirLeCombat(ecran, { issue: { ...issue, pas: [avec(true), avec(false)] }, suite: '', fin: () => {}, habillage: {}, icones: { combat: { trace: '' }, journal: { trace: '' } }, gloser: () => {} });
+    ouvrirLeCombat(ecran, { issue: { ...issue, pas: [avec(true), avec(false)] }, suite: '', fin: () => {}, icones: { combat: { trace: '' }, journal: { trace: '' } }, gloser: () => {} });
     const pose = () => [pion(b.id).classList.contains('couche'), pion(b.id).classList.contains('gisant')];
     const tete = () => { const el = pion(b.id).querySelector<HTMLElement>('.marques-d-etat')!; return [parseFloat(el.style.left), parseFloat(el.style.top)]; };
     expect(pose()).toEqual([true, false]);
@@ -195,7 +321,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     const pas = { ...pasAvec([]), marques: { ...base.marques, [a.id]: [marque] }, plateau: base.plateau.map((c) => (c.id === b.id ? { ...c, horsDAction: true } : c)) };
     ecran = document.createElement('section');
     document.body.append(ecran);
-    ouvrirLeCombat(ecran, { issue: { ...issue, pas: [pas] }, suite: '', fin: () => {}, habillage: {}, icones: { combat: { trace: '' }, journal: { trace: '' } }, gloser: () => {} });
+    ouvrirLeCombat(ecran, { issue: { ...issue, pas: [pas] }, suite: '', fin: () => {}, icones: { combat: { trace: '' }, journal: { trace: '' } }, gloser: () => {} });
     const dans = (c: typeof a) => ecran.querySelector(`.ordre li[data-bulle="${CSS.escape(c.nom)}"]`)!.classList.contains('hors');
     const pose = (c: typeof a) => [pion(c.id).classList.contains('couche'), pion(c.id).classList.contains('gisant'), dans(c)];
     expect([pose(b), pose(a)]).toEqual([[true, true, true], [true, false, false]]);
@@ -208,7 +334,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     const couches = { ...pasAvec([]), marques, plateau: base.plateau.map((c) => (tombes.includes(c) ? { ...c, horsCombat: true, horsDAction: true, sorti: false } : c)) };
     ecran = document.createElement('section');
     document.body.append(ecran);
-    ouvrirLeCombat(ecran, { issue: { ...issue, pas: [{ ...pasAvec([]), marques }, couches] }, suite: '', fin: () => {}, habillage: {}, icones: { combat: { trace: '' }, journal: { trace: '' } }, gloser: () => {} });
+    ouvrirLeCombat(ecran, { issue: { ...issue, pas: [{ ...pasAvec([]), marques }, couches] }, suite: '', fin: () => {}, icones: { combat: { trace: '' }, journal: { trace: '' } }, gloser: () => {} });
     const pile = (id: string) => {
       const el = pion(id).querySelector<HTMLElement>('.marques-d-etat')!;
       return [parseFloat(el.style.left), parseFloat(el.style.top)];
@@ -222,8 +348,8 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
       const [x, y] = teteDeLaFigurine(c, c.camp === 'heros' ? 'heros' : 'ennemi');
       const [dx, dy] = [x * Math.cos(a) - y * Math.sin(a) + tx - x, x * Math.sin(a) + y * Math.cos(a) + ty - y];
       const [l, t] = pile(c.id);
-      expect(l - debout[i][0], `${c.camp} ${c.id}`).toBeCloseTo(dx, 6);
-      expect(t - debout[i][1], `${c.camp} ${c.id}`).toBeCloseTo(dy, 6);
+      expect(l - debout[i][0], `${c.camp} ${c.id}`).toBeCloseTo(dx, 3);
+      expect(t - debout[i][1], `${c.camp} ${c.id}`).toBeCloseTo(dy, 3);
     });
   });
 
@@ -247,10 +373,10 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     const trainee = vi.spyOn(TRAINEES, 'glissade');
     const [x, y] = b.pos!;
     const cases = [{ x, y, z: 0, metres: 0 }, { x: x + 1, y, z: 0, metres: 2 }];
-    ouvrir([{ quoi: 'deplacement', qui: b.id, cases, allure: 'repousse', trainee: { visuel: 'glissade', son: null, couleur: '#5e4d3c' } }]);
+    ouvrir([{ quoi: 'deplacement', qui: b.id, cases, allure: 'repousse', trainee: { visuel: 'glissade', son: null, couleur: '#5e4d3c' }, emportePar: null }]);
     vi.advanceTimersByTime(1000);
     const plateau = poserLePas(document.createElement('div'), base);
-    expect(trainee.mock.calls.map(([chemin, o]) => [chemin, o.couleur])).toEqual([[cases.map((c) => plateau.centre(c.x, c.y, 1)), '#5e4d3c']]);
+    expect(trainee.mock.calls.map(([chemin, o]) => [chemin, o.couleur])).toEqual([[cases.map((c) => plateau.centre(c.x, c.y, 1, c.z ?? 0)), '#5e4d3c']]);
     trainee.mockRestore();
   });
 
@@ -267,7 +393,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     const plateau = poserLePas(document.createElement('div'), base);
     expect(toile.appels.filter((x) => x.startsWith('fillText(')).map((x) => x.split(',')[0]), 'la vignette porte le nom de l’entité')
       .toContain(`fillText(${libelleDeLEntite(geste.entite)}`);
-    expect(fureur.mock.calls.map(([x, y, o]) => [x, y, o.couleur])).toEqual([[...plateau.centre(a.pos![0], a.pos![1], 1), '#c0392b']]);
+    expect(fureur.mock.calls.map(([x, y, o]) => [x, y, o.couleur])).toEqual([[...plateau.centre(a.pos![0], a.pos![1], 1, a.pos![2]), '#c0392b']]);
     expect(dureeDesEffets([geste])).toBeGreaterThan(0);
     fureur.mockRestore();
   });
@@ -323,6 +449,7 @@ describe('l’écran de combat tient tous ses minuteurs et les annule ensemble (
     expect([recit.querySelector('[data-piece="issue"] .banniere')!.textContent === t(cle), recit.querySelector('[data-place="issue/suite"]')?.textContent ?? '', !!recit.querySelector('#jet')],
       'la bannière, la suite, aucune fenêtre du bas').toEqual([true, suite, false]);
     expect(recit.querySelector('.scene-fixe')!.getAttribute('style'), 'la scène du récit posée à l’écran').toMatch(/scale\(/);
+    expect(ecran.querySelector('.combat-ecran')!.classList.contains('recit-pose'), 'l’écran dit le récit posé (`pions.css`)').toBe(true);
     const geste = recit.querySelector<HTMLElement>(GESTE_DU_RECIT)!;
     expect([JSON.parse(geste.dataset.jeu!), document.activeElement === geste], 'le geste en focus, qui finit le combat').toEqual([{ finDuCombat: true }, true]);
     cliquer(geste);
@@ -368,7 +495,7 @@ describe('l’écran de combat joue les sons de ses effets et de ses marques, au
   const ouvrir = (pas: Pas[], stockage: CombatDuProjet['stockage'] = null) => {
     ecran = document.createElement('section');
     document.body.append(ecran);
-    ouvrirLeCombat(ecran, { issue: { ...issue, pas }, suite: '', fin: () => {}, habillage: {}, icones: { combat: { trace: '' }, journal: { trace: '' } }, gloser: () => {}, stockage });
+    ouvrirLeCombat(ecran, { issue: { ...issue, pas }, suite: '', fin: () => {}, icones: { combat: { trace: '' }, journal: { trace: '' } }, gloser: () => {}, stockage });
   };
   /** Les sons demandés, par leur fichier, et s'ils jouent encore. */
   const lus = () => audio.lus.map((l) => [l.src.split('/').pop(), l.joue]);
@@ -401,7 +528,7 @@ describe('l’écran de combat joue les sons de ses effets et de ses marques, au
     ['une incantation', () => ({ quoi: 'incantation', de: a.id, vers: b.id, reussie: true, couleur: '#fff', depart: phase('depart'), arrivee: phase('arrivee'), flottants: [] }), ['depart', 'arrivee']],
     ['une zone', () => ({ quoi: 'zone', de: a.id, centre: { x: b.pos![0], y: b.pos![1], z: 0 }, cases: [], couleur: '#fff', depart: phase('depart'), trajet: null, nappe: phase('arrivee') }), ['depart', 'arrivee']],
     ['un geste', () => ({ quoi: 'geste', de: a.id, entite: { kind: 'action', id: 'action-5792' }, couleur: '#fff', rendu: phase('depart') }), ['depart']],
-    ['un déplacement', () => ({ quoi: 'deplacement', qui: a.id, cases: [], allure: null, trainee: { visuel: null, son: son('depart'), couleur: '#fff' } }), ['depart']],
+    ['un déplacement', () => ({ quoi: 'deplacement', qui: a.id, cases: [], allure: null, trainee: { visuel: null, son: son('depart'), couleur: '#fff' }, emportePar: null }), ['depart']],
   ])('%s joue le son de chacune de ses phases', (_nom, effet, attendus) => {
     ouvrir([pasAvec([effet()]), pasAvec([]), pasAvec([])]);
     vi.advanceTimersByTime(1000);

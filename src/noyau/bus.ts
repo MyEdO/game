@@ -85,8 +85,9 @@ export type ChargeDAttaque =
 export interface ChargeDeZone { de: string; centre: Case; tiles: Case[]; sort?: string; rendu?: string }
 
 /** La charge d'`ANIM_MOVE` : le combattant `id` parcourt `path` ; `allure`, l'action (`actions.json`) que résout le site
- *  qui le déplace, absente d'un déplacement qu'aucune action ne nomme. */
-export interface ChargeDeDeplacement { id: string; path: Case[]; allure?: ActionId }
+ *  qui le déplace, absente d'un déplacement qu'aucune action ne nomme ; `emportePar`, le combattant qui l'emporte dans
+ *  sa formation (`emettreLaFormation`), absent d'un mobile qui se déplace lui-même. */
+export interface ChargeDeDeplacement { id: string; path: Case[]; allure?: ActionId; emportePar?: string }
 
 /** La charge de `TEST_JETE` : son porteur (`null` sans fiche, ou hors de la vue du groupe), ce qu'il teste comme la
  *  ligne de jet le nomme, ou la Puissance d'une armée, et son issue. Un jet que le groupe ne voit pas (jet figé
@@ -94,7 +95,7 @@ export interface ChargeDeDeplacement { id: string; path: Case[]; allure?: Action
  *  `relance` : un nouveau jet du même Test (Chance, Pacte) ; `forcee` : une réussite achetée (Résilience, Résistance). */
 export interface TestJete {
   porteur: string | null;
-  reference: ReferenceDeJet | { genre: 'puissance' };
+  reference: ReferenceDeJet;
   issue: { roll: number; cible: number | null; dr: number | null; reussi: boolean };
   relance?: true;
   forcee?: true;

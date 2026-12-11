@@ -1,61 +1,90 @@
-/**
- * #2972 — ce que les SCHÉMAS tiennent au parse : une carrure de `gabarits.json` porte des facteurs
- * strictement positifs, et une race de `raceAppearance.json` nomme un gabarit EXISTANT et ne surcharge
- * que ses facteurs.
- */
 import { describe, expect, it } from 'vitest';
 import type { z } from 'zod';
 import { schema } from './gabarits';
 import { schema as schemaRaces } from './raceAppearance';
-import gabaritsJson from '../../gabarits.json';
-import raceAppearanceJson from '../../raceAppearance.json';
+import { entreeDe } from '../catalogue/catalogue';
+import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../catalogue/references';
-import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
-type Entree = { id: string; [k: string]: unknown };
-const races = (): Entree[] => structuredClone(raceAppearanceJson);
-const avecRace = (champs: Record<string, unknown>): Entree[] => {
-  const doc = races();
-  const humain = doc.find((r) => r.id === 'humain')!;
-  delete humain.gabaritOverride;
-  Object.assign(humain, champs);
-  return doc;
+const GABARIT = {
+  id: 'gabarit-de-test', type: 'gabarits', label: 'Carrure de test', maison: 'Figure synthétique.',
+  sl: 1.13, st: 0.93, legs: 1.09,
+} as const;
+const GABARIT_DE_BASE = {
+  ...GABARIT, id: idDeFixtureSousCatalogue('gabarit', 'gabarit-de-base-de-test', undefined, catalogueDeTest({})),
 };
+const LIVRE = {
+  'gabarits.json': [GABARIT, GABARIT_DE_BASE],
+  'raceAppearance.json': [{
+    id: GABARIT.id, type: 'raceAppearance', label: 'Race de contrôle', maison: 'Figure synthétique.',
+    gabarit: { id: GABARIT_DE_BASE.id },
+  }],
+  'garde-robe.json': [
+    { id: 'nattes-de-test', type: 'garde-robe', label: 'Nattes', kind: 'coiffure' },
+    { id: 'calotte-de-test', type: 'garde-robe', label: 'Calotte', kind: 'piece', categorie: 'vetement', rang: 10 },
+  ],
+} satisfies LivreDeTest;
+const CATALOGUE = catalogueDeTest(LIVRE);
+const SANS_GABARIT = catalogueDeTest({
+  ...LIVRE, 'gabarits.json': LIVRE['gabarits.json'].filter((gabarit) => gabarit.id !== GABARIT.id),
+});
+
+const avecRace = (champs: Record<string, unknown> = {}) => [{
+  id: 'race-de-test', type: 'raceAppearance', label: 'Race de test', maison: 'Figure synthétique.',
+  gabarit: { id: GABARIT.id },
+  ...champs,
+}];
 const refus = (s: z.ZodType, doc: unknown): string => {
-  const r = parserSousCatalogue(s, doc, catalogueDuProcessus());
-  expect(r.success, 'le document a parsé alors qu’il devait être REFUSÉ').toBe(false);
-  return r.success ? '' : r.error.issues.map((i) => i.message).join(' ');
+  const r = parserSousCatalogue(s, doc, CATALOGUE);
+  expect(r.success, 'le document devait être refusé').toBe(false);
+  return r.error?.issues.map((i) => i.message).join(' ') ?? '';
 };
 
 describe('gabarits.json — facteurs de carrure (#2972)', () => {
-  it('le document réel parse', () => {
-    expect(parserSousCatalogue(schema, gabaritsJson, catalogueDuProcessus()).success).toBe(true);
+  it('un gabarit avec les trois facteurs requis parse', () => {
+    expect(parserSousCatalogue(schema, [GABARIT], CATALOGUE).success).toBe(true);
   });
 
   it('un facteur requis absent ou non positif est refusé', () => {
-    const [premier, ...reste] = structuredClone(gabaritsJson);
-    const { legs: _legs, ...sansJambes } = premier;
-    refus(schema, [sansJambes, ...reste]);
-    refus(schema, [{ ...premier, st: 0 }, ...reste]);
-    refus(schema, [{ ...premier, head: -1 }, ...reste]);
+    const { legs: _legs, ...sansJambes } = GABARIT;
+    refus(schema, [sansJambes]);
+    refus(schema, [{ ...GABARIT, st: 0 }]);
+    refus(schema, [{ ...GABARIT, head: -1 }]);
   });
 });
 
 describe('raceAppearance.json — gabarit par référence, surcharge fermée (#2972)', () => {
-  it('le document réel parse', () => {
-    expect(parserSousCatalogue(schemaRaces, raceAppearanceJson, catalogueDuProcessus()).success).toBe(true);
-  });
-
-  it('un id de gabarit inconnu est refusé, nommément', () => {
-    expect(refus(schemaRaces, avecRace({ gabarit: { id: 'humain' } }))).toMatch(/« humain » est absent du catalogue des gabarits/);
+  it('l’id de gabarit se résout dans le catalogue passé', () => {
+    const doc = avecRace();
+    expect(parserSousCatalogue(schemaRaces, doc, CATALOGUE).success).toBe(true);
+    expect(entreeDe('raceAppearance', GABARIT.id, SANS_GABARIT)?.gabarit.id).toBe(GABARIT_DE_BASE.id);
+    expect(parserSousCatalogue(schemaRaces, doc, SANS_GABARIT).error?.issues).toEqual([
+      expect.objectContaining({
+        path: [0, 'gabarit', 'id'],
+        message: expect.stringContaining(`« ${GABARIT.id} » est absent du catalogue des gabarits`),
+      }),
+    ]);
+    expect(parserSousCatalogue(schemaRaces, doc, CATALOGUE).success).toBe(true);
   });
 
   it('une surcharge partielle des facteurs parse', () => {
-    expect(parserSousCatalogue(schemaRaces, avecRace({ gabaritOverride: { legs: 0.9, head: 1.1 } }), catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(schemaRaces, avecRace({ gabaritOverride: { legs: 0.9, head: 1.1 } }), CATALOGUE).success).toBe(true);
   });
 
   it('une clé de surcharge inconnue ou un facteur non positif est refusé', () => {
     refus(schemaRaces, avecRace({ gabaritOverride: { jambes: 0.9 } }));
     refus(schemaRaces, avecRace({ gabaritOverride: { sl: 0 } }));
+  });
+});
+
+describe('raceAppearance.json — allure, nudité et coiffures de race (#6432)', () => {
+  it('une race prend une allure nommée et coiffe un sexe d’une coiffure de la garde-robe', () => {
+    expect(parserSousCatalogue(schemaRaces, avecRace({ allure: 'voute', nu: true, coiffures: { F: { id: 'nattes-de-test' } } }), CATALOGUE).success).toBe(true);
+    refus(schemaRaces, avecRace({ allure: 'rampante' }));
+  });
+
+  it('une coiffure de race hors de la sous-liste des coiffures, ou pour un sexe inconnu, est refusée', () => {
+    expect(refus(schemaRaces, avecRace({ coiffures: { M: { id: 'calotte-de-test' } } }))).toMatch(/calotte-de-test/);
+    refus(schemaRaces, avecRace({ coiffures: { X: { id: 'nattes-de-test' } } }));
   });
 });

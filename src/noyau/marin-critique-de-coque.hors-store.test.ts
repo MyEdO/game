@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { type EntreeDuJournal } from '../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -17,6 +18,7 @@ import { draineCascade } from './cascade.testkit';
 import { makeRNG } from '../engine/dice';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { faitsDe } from '../engine/faits';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -29,11 +31,11 @@ const CARAC = { 'capacite-de-combat': 31, 'capacite-de-tir': 31, force: 51, endu
 const perso = (id: string, over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
   id, name: id, label: id, kind: 'pnj', characteristics: { ...CARAC }, pos: { x: 5, y: 5 },
   skills: [], talents: [], traits: [], conditions: [], activeEffects: [], liveTraits: [], weapons: [], items: [],
-  armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, wounds: blessuresDeBase(13), advantage: 0, ...over,
+  armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, wounds: blessuresDeBase(13), advantage: elanFixe(0), ...over,
 })) as unknown as Combatant;
 const hache: Weapon = { label: 'Hache', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
 /** CC réussi, DR 2 ; 43 sans double, 44 en double (Coup Critique, LDB 13). */
-const jet = (roll: number) => ({ label: 'CC', base: 60, modifier: 0, target: 60, roll, success: true, sl: 2, difficulty: 'intermediaire' as const });
+const jet = (roll: number) => ({ label: 'CC', base: 60, modifier: 0, target: 60, roll, success: verdictFixe(true), sl: drFixe(2), difficulty: 'intermediaire' as const });
 
 const navire = (marin: Combatant): Combatant => {
   const c = spawnEnemy({ vehicule: 'cogue' }, 'nav', { x: 9, y: 5 });
@@ -117,7 +119,7 @@ describe("Critique de coque à l'Équipage : le marin encaisse le coup, calculé
     const marin = perso('marin', { important: true, wounds: blessuresDeBase(40), armour: { tete: 2, brasG: 2, brasD: 2, corps: 2, jambeG: 2, jambeD: 2 } });
     const nav = navire(marin);
     const sort = findSpellById('carreau')!;
-    const incantation: CastResult = { cast: true, roll: 21, target: 90, sl: 4, isCritical: false, isFumble: false };
+    const incantation: CastResult = { cast: true, roll: 21, target: 90, sl: drFixe(4), isCritical: false, isFumble: false };
     const mres = evaluateMissile(mage, nav, sort, incantation);
     const attendu = evaluateMissile(mage, structuredClone(marin), sort, mres).woundsLost ?? 0;
     expect(attendu).toBeGreaterThan(0);

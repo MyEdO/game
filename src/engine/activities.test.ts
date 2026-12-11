@@ -10,7 +10,7 @@
  *    Accessible (+20) de la Compétence de carrière ; Bronze 2d10 sc × Standing, Argent 1d10 pa
  *    × Standing, Or 1 CO × Standing ; échec → moitié ; Échec Stupéfiant (−6) → rien.
  */
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import type { RNG } from './dice';
 import { toBrass, priceToMoney } from './money';
 import { AVAILABILITIES, type Combatant } from './types';
@@ -29,6 +29,7 @@ import {
   defaultTravelRole,
   stageAssignmentFromRoles,
   matchOutcomes,
+  matchBattleOutcomes,
   activityAvailableAt,
   type ActivityDef,
   craftSpecOf,
@@ -43,10 +44,9 @@ import { schema as activitesSchema } from '../data/schemas/defs/activities';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { skillInstanceLabel } from '../data/schemas/catalogue/libelles';
-import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest, type SurchargeDeCombattant } from './combattantDeTest.testkit';
 import { desEnSuite } from './dice.testkit';
-import { resetRule, setRule } from './policy';
 
 const source = { book: 'livre-de-test', page: 1 };
 type ObjetDeTest = NonNullable<LivreDeTest['trappings.json']>[number];
@@ -271,7 +271,7 @@ describe('postes d’Étape : agrégation des issues (EDOC 8 l.131)', () => {
     ]);
     expect(agg.gates).toEqual(['suppressExposure']); // une seule porte, malgré l'échec de b
     expect(agg.aRepartir).toEqual({ campCare: [{ actorId: 'e', sl: 3 }, { actorId: 'f', sl: 2 }] });
-    expect(agg.etendus).toEqual({ mapMade: [{ success: false, sl: -1 }, { success: true, sl: 2 }] }); // Test étendu : chaque jet, dans l'ordre (LDB 12 l.174)
+    expect(agg.etendus).toEqual({ mapMade: [{ actorId: 'g', activityId: 'x', success: false, sl: -1 }, { actorId: 'i', activityId: 'x', success: true, sl: 2 }] }); // Test étendu : chaque jet, dans l'ordre, avec son auteur (LDB 12 l.174)
     expect(agg.selfByHero).toEqual({ c: ['countsAsRest'], d: ['countsAsRest'] }); // individuel par héros
   });
 });
@@ -333,7 +333,7 @@ describe('activitiesFor — les Activités d’un contexte', () => {
 
 describe('matchOutcomes — bandes d’issue par DR (ACE Annexe I)', () => {
   const avec = (outcomes: NonNullable<ActivityDef['outcomes']>) => ({ outcomes }) as ActivityDef;
-  const notes = (def: ActivityDef, res: Parameters<typeof matchOutcomes>[1]) => matchOutcomes(def, res).map((b) => b.note);
+  const notes = (def: ActivityDef, res: Parameters<typeof matchOutcomes>[1]) => matchOutcomes(def, res, cat).map((b) => b.note);
   const paliers = avec([
     { on: 'reussite', minSL: 4, note: 'grand' },
     { on: 'reussite', maxSL: 3, note: 'petit' },
@@ -364,9 +364,8 @@ describe('matchOutcomes — bandes d’issue par DR (ACE Annexe I)', () => {
 });
 
 describe('matchOutcomes — bandes `palier` et `jet`', () => {
-  afterEach(() => resetRule('test-critiques-doubles'));
   const avec = (outcomes: NonNullable<ActivityDef['outcomes']>) => ({ outcomes }) as ActivityDef;
-  const notes = (def: ActivityDef, res: Parameters<typeof matchOutcomes>[1]) => matchOutcomes(def, res).map((b) => b.note);
+  const notes = (def: ActivityDef, res: Parameters<typeof matchOutcomes>[1], catalogue = cat) => matchOutcomes(def, res, catalogue).map((b) => b.note);
 
   it('une bande `palier: impressionnant` matche à DR +4 et +5, ni à +3 ni à +6', () => {
     const def = avec([{ palier: 'impressionnant', note: 'impressionnant' }]);
@@ -387,10 +386,12 @@ describe('matchOutcomes — bandes `palier` et `jet`', () => {
 
   it('sous `test-critiques-doubles`, un double réussi à DR +2 est Stupéfiant (LDB 12 l.127)', () => {
     const def = avec([{ palier: 'stupefiant', note: 'stupefiant' }, { palier: 'normal', note: 'normal' }]);
-    expect(notes(def, { roll: 22, success: true, sl: 2 })).toEqual(['normal']);
-    setRule('test-critiques-doubles', true);
-    expect(notes(def, { roll: 22, success: true, sl: 2 })).toEqual(['stupefiant']);
-    expect(notes(def, { roll: 23, success: true, sl: 2 })).toEqual(['normal']);
+    const jet = { roll: 22, success: true, sl: 2 };
+    const doubles = catalogueDeTest({ ...livreDe(cat), regles: { 'test-critiques-doubles': true } });
+    expect([cat, doubles, cat].map((catalogue) => notes(def, jet, catalogue))).toEqual([['normal'], ['stupefiant'], ['normal']]);
+    expect(notes(def, { ...jet, roll: 23 }, doubles)).toEqual(['normal']);
+    const bataille = { ...jet, hits: 0, kills: 0, generalDown: false, intervention: false, combat: false };
+    expect(matchBattleOutcomes(def, bataille, doubles).map((b) => b.note)).toEqual(['stupefiant']);
   });
 
   it('le schéma refuse une bande à `palier` et `minSL`', () => {

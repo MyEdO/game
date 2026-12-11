@@ -2,13 +2,11 @@
  * BIJECTION couvert ⇄ Difficulté (`engine/cover.ts`). Le canon dit la même chose deux fois : la table
  * de difficulté du combat nomme le couvert par un ÉTALON d'objet (`LDB 14 l.72/81/86`), le « Tableau
  * des Structures Courantes » par la DIFFICULTÉ qu'un assaillant subit (`AA 10 l.23`, colonne l.28-51).
- * Ce fichier verrouille que les deux graphies sont la MÊME échelle : quatre rangs, un pour un, et le
- * même modificateur de chaque côté (`coverModifier` ⇄ `DIFFICULTY_MODIFIERS`) — l'égalité des barèmes
- * EST la réciproque, aucune fonction de retour n'a besoin d'exister pour l'affirmer.
+ * Ce fichier verrouille que les deux graphies sont la MÊME échelle : quatre rangs, un pour un.
  */
 import { describe, it, expect } from 'vitest';
-import { couvertDepuisDifficulte, coverModifier, couvertLePlusProtecteur, cranDeCouvertEnMoins } from './cover';
-import { COUVERT_DIFFICULTES, DIFFICULTY_MODIFIERS, type CoverClass } from './types';
+import { couvertDepuisDifficulte, couvertLePlusProtecteur, cranDeCouvertEnMoins } from './cover';
+import { COUVERT_DIFFICULTES, type CoverClass } from './types';
 
 /** Les quatre classes, dans le même ordre croissant que `COUVERT_DIFFICULTES`. */
 const CLASSES: readonly CoverClass[] = ['none', 'imparfaite', 'moyenne', 'totale'];
@@ -20,11 +18,6 @@ describe('couvert ⇄ Difficulté — bijection sur les 4 rangs', () => {
 
   it('INJECTIVE : quatre Difficultés distinctes rendent quatre classes distinctes', () => {
     expect(new Set(COUVERT_DIFFICULTES.map(couvertDepuisDifficulte)).size).toBe(COUVERT_DIFFICULTES.length);
-  });
-
-  it('le MODIFICATEUR est le même des deux côtés — c’est ce qui fait des deux graphies une seule échelle', () => {
-    expect(CLASSES.map(coverModifier)).toEqual(COUVERT_DIFFICULTES.map((d) => DIFFICULTY_MODIFIERS[d]));
-    expect(CLASSES.map(coverModifier)).toEqual([0, -10, -20, -30]); // LDB 14 l.72/81/86 + Intermédiaire
   });
 });
 

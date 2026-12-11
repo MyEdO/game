@@ -4,13 +4,17 @@
  * la position et l'empreinte de la MONTURE (souvent Grande → 2×2). Module-feuille pur (aucun import de
  * combatFlow) : mute les combattants, l'appelant (store) re-set la bataille + émet SCENE_DIRTY.
  */
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import type { EntreeDuJournal } from '../engine/journal';
+import { entreeDeFait, type Applique } from '../engine/faits';
+import { campOf } from '../engine/relations';
 import type { Combatant, Weapon } from '../engine/types';
 import { isOutOfAction } from '../engine/conditions';
 import { effectiveMovement, mouvementDeVol } from '../engine/encumbrance';
 import { sizeGap, type SizeCategory } from '../engine/size';
 import { fearSizeAsMount, runMovementBonus } from '../engine/combatFeatures/dispatch';
-import type { ModLine, AttackOptions } from '../engine/combat';
+import type { AttackOptions } from '../engine/combat';
+import type { LigneDeModificateur } from '../engine/types';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { bonusDeForce } from '../engine/characteristics';
 import { assertAttackWeapon } from '../engine/combat';
 import { ligneDeRegle } from '../engine/reglesChiffrees';
@@ -25,7 +29,6 @@ import { structureImmune } from '../engine/structures';
 import type { Pt } from './monde/path';
 import type { BattleState, Jeu } from './etat';
 import { inBattleId, possessionEnJeu } from './monde/combatants';
-import { t } from '../i18n';
 import { casesDansLaPortee, chebyshev } from '../engine/grid';
 import { distanceDeCourse } from '../engine/movement';
 import { effectiveTalents } from '../engine/talentEffects';
@@ -199,11 +202,13 @@ export function canMount(scene: Scene | null, rider: Combatant, mount: Combatant
   return distanceDeContact(scene, rider, mount) <= 1;
 }
 
-/** `rider` enfourche `mount` : appairage + le cavalier monte SUR la monture (partage sa position). */
-export function mountUp(rider: Combatant, mount: Combatant): void {
+/** `rider` enfourche `mount` : appairage + le cavalier monte SUR la monture (partage sa position) ; le lien posé, émis dans
+ *  `a`. LDB 14 l.179 */
+export function mountUp(rider: Combatant, mount: Combatant, a: Applique): void {
   rider.mountId = mount.id;
   mount.riderId = rider.id;
   if (mount.pos) rider.pos = { ...mount.pos };
+  a.push(entreeDeFait(rider, { genre: 'monture', cible: rider.id, camp: campOf(rider), monture: { id: mount.id, nom: nomDe(mount) }, valeur: 1 }));
 }
 
 /** AA 09 l.184 ; #4135. */
@@ -239,42 +244,36 @@ function nearestFreeFoot(battle: BattleState, scene: Scene, mount: Combatant, ri
   return best;
 }
 
-/** Le cavalier descend : on défait l'appairage et il prend la case libre la plus proche (à pied). */
-export function dismount(battle: BattleState, scene: Scene, rider: Combatant): boolean {
+/** Le cavalier descend : on défait l'appairage et il prend la case libre la plus proche (à pied) ; le lien défait, émis
+ *  dans `a`. */
+export function dismount(battle: BattleState, scene: Scene, rider: Combatant, a: Applique): boolean {
   const mount = mountOf(battle, rider);
   rider.mountId = undefined;
   if (mount) {
     mount.riderId = undefined;
     const free = nearestFreeFoot(battle, scene, mount, rider);
     if (free) placeCombatant(rider, scene, free);
+    a.push(entreeDeFait(rider, { genre: 'monture', cible: rider.id, camp: campOf(rider), monture: { id: mount.id, nom: nomDe(mount) }, valeur: -1 }));
   }
   return true;
 }
 
-/** Mort/retrait de la monture (LDB 14 l.182, la monture est un combattant à part) : son cavalier est
- *  DÉMONTÉ (à pied, case libre adjacente). Pas de dégâts de chute (le RAW ne définit AUCUNE chute liée à
- *  la mort d'une monture — seul existe le cas générique de la Chute, LDB 15 l.78-84 ; on ne l'invente pas). */
-export function handleMountDeath(battle: BattleState, scene: Scene, mount: Combatant): Combatant | undefined {
+/** Mort/retrait de la monture : son cavalier descend (`dismount`), émis dans `a`. LDB 14 l.182 ; AA 09 l.124 ; #6388 */
+export function handleMountDeath(battle: BattleState, scene: Scene, mount: Combatant, a: Applique): Combatant | undefined {
   const rider = riderOf(battle, mount);
-  if (!rider) return undefined;
-  mount.riderId = undefined;
-  rider.mountId = undefined;
-  const free = nearestFreeFoot(battle, scene, mount, rider);
-  if (free) placeCombatant(rider, scene, free);
+  if (rider) dismount(battle, scene, rider, a);
   return rider;
 }
 
-/** Balayage post-résolution : toute monture mise hors de combat désarçonne son cavalier (à pied, strict
- *  RAW). Retourne les lignes de journal des désarçonnements (vide si rien). Appelé depuis checkBattleOver,
- *  donc déclenché quelle que soit la cause de mise hors de combat (touche, sort de zone, mort lente, Nuée). */
+/** Balayage post-résolution : toute monture mise hors de combat désarçonne son cavalier (à pied). Rend les faits des
+ *  désarçonnements (vide si rien). Appelé depuis checkBattleOver, donc déclenché quelle que soit la cause de mise hors
+ *  de combat (touche, sort de zone, mort lente, Nuée). */
 export function sweepDismountDeaths(battle: BattleState, scene: Scene): EntreeDuJournal[] {
-  const lines: EntreeDuJournal[] = [];
+  const a: Applique = [];
   for (const mount of battle.combatants) {
-    if (!mount.riderId || !isOutOfAction(mount)) continue;
-    const rider = handleMountDeath(battle, scene, mount);
-    if (rider) lines.push(ligneDeTexte(t('mount.unhorsed', { rider: nomDe(rider), mount: nomDe(mount) })));
+    if (mount.riderId && isOutOfAction(mount)) handleMountDeath(battle, scene, mount, a);
   }
-  return lines;
+  return a;
 }
 
 // ── Combat monté : Mouvement & modificateurs de combat (LDB 14 l.179-184) ──────────────────────────
@@ -337,21 +336,21 @@ export function canMove(battle: BattleState, c: Combatant, metresPerTile: number
 /** Modificateurs d'attaque liés au Combat monté, injectés dans `env` (combat.ts reste pur, ignorant des
  *  montures) : un CAVALIER frappant une cible plus petite que SA monture (LDB 14 l.180, « toute attaque ») ;
  *  en MÊLÉE, cibler un CAVALIER alors qu'on est plus petit que sa monture (l.181). */
-export function mountedAttackMods(battle: BattleState, attacker: Combatant, target: Combatant | null, kind: 'melee' | 'distance'): ModLine[] {
-  const out: ModLine[] = [];
-  if (!target) return out;
+export function mountedAttackMods(battle: BattleState, attacker: Combatant, target: Combatant | null, kind: 'melee' | 'distance', cat: Catalogue): LigneDeModificateur[] {
+  if (!target) return [];
   const attMount = mountOf(battle, attacker);
-  if (attMount && sizeGap(attMount.size, target.size) >= 1) out.push(ligneDeRegle('combat-monte', 'cible-plus-petite'));
   const tgtMount = mountOf(battle, target); // la cible est-elle un cavalier ? (on frappe alors le cavalier, pas la monture)
-  if (kind === 'melee' && tgtMount && sizeGap(attacker.size, tgtMount.size) <= -1) out.push(ligneDeRegle('combat-monte', 'cibler-le-cavalier'));
-  return out;
+  return [
+    attMount && sizeGap(attMount.size, target.size, cat) >= 1 ? ligneDeRegle('combat-monte', 'cible-plus-petite', undefined, cat) : null,
+    kind === 'melee' && tgtMount && sizeGap(attacker.size, tgtMount.size, cat) <= -1 ? ligneDeRegle('combat-monte', 'cibler-le-cavalier', undefined, cat) : null,
+  ].filter((l): l is LigneDeModificateur => l !== null);
 }
 
-/** Ligne d'Esquive d'un cavalier (LDB 14 l.184), sauf Talent Acrobaties équestres ; aucune à pied. SOURCE UNIQUE des
- *  lignes d'ESQUIVE du contexte : jet résolu (`attackAt` → `resolveMelee({ dodgeMods })`), défense réactive et pré-jet
- *  (`previewDefense`), pour que la rangée adverse annonce la Difficulté du jet (#1153 L4). */
-export function mountedDodgeMods(defender: Combatant): ModLine[] {
-  return defender.mountId && !hasAcrobatiesEquestres(defender) ? [ligneDeRegle('combat-monte', 'esquive-a-cheval')] : [];
+/** Ligne d'Esquive d'un cavalier (LDB 14 l.184), sauf Talent Acrobaties équestres ; aucune à pied. Producteur de
+ *  l'Esquive de `defenseEnv`, que lisent le jet résolu, la défense réactive et le pré-jet (#1153 L4). */
+export function mountedDodgeMods(defender: Combatant, cat: Catalogue): LigneDeModificateur[] {
+  const l = defender.mountId && !hasAcrobatiesEquestres(defender) ? ligneDeRegle('combat-monte', 'esquive-a-cheval', undefined, cat) : null;
+  return l ? [l] : [];
 }
 
 /** Montures LIBRES que `rider` (à pied) peut enfourcher, de la plus proche à la plus lointaine :

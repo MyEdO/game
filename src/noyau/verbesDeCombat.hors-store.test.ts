@@ -3,6 +3,7 @@
  * publics du Soin, de la Focalisation et de la Dissipation se jouent sans store, sur le duel de
  * `combatDeTest.testkit.ts`. Chaque État se pose par la couture que le jeu appelle (`addCondition`, `engage`).
  */
+import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import {
@@ -187,7 +188,7 @@ describe('Course : un seul verdict pour l’offre, le geste et la zone (`refusDe
       const b = partie.etat().battle!;
       const R = activeCombatant(b)!;
       const monture = b.combatants.find((c) => c.mountable)!;
-      mountUp(R, monture);
+      mountUp(R, monture, []);
       R.engagedWith = [];
       R.talents = [...(R.talents ?? []), { talentId: 'sprinter', times: 1 }];
       R.resilience = 2;
@@ -323,7 +324,7 @@ describe('Désengagement (LDB 15 l.43-49) : une option par verdict', () => {
     try {
       actionEtMouvementDepenses(partie);
       engage(H, E);
-      H.advantage = 2;
+      poserLElan(H, 2);
       expect(actionGate('desengagement', contexte(partie))).toEqual({ ok: true });
       envoyer(partie, 'rompreLEngagement');
       expect(partie.etat().pendingDisengage).toMatchObject({ canSacrifice: true, refusEsquive: t('agate.actionSpent'), canFuir: false });

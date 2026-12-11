@@ -23,7 +23,7 @@ import { rollOups } from '../engine/oups';
 import { makeRNG } from '../engine/dice';
 import { auContact, heroDuDuel } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
-import { evaluateTest, type TestResult } from '../engine/tests';
+import { evaluateTest, type TestResult, cibleDuTest } from '../engine/tests';
 import { setDesFixes } from '../engine/fixedDie';
 import type { AttackResult, RollBreakdown } from '../engine/combat';
 import type {
@@ -44,6 +44,7 @@ import { tableTotale } from '../lib/tableTotale';
 import { TESTE_DE_TEST } from './cascade.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
@@ -59,9 +60,9 @@ function leDuel() {
 
 const { H, E, etat: BASE } = leDuel();
 
-const tr = (roll: number, target: number): TestResult => ({ ...evaluateTest(roll, target), base: target });
+const tr = (roll: number, target: number): TestResult => ({ ...evaluateTest(roll, cibleDuTest(target)), base: target });
 const bd = (label: string, roll: number, target: number): RollBreakdown => {
-  const t = evaluateTest(roll, target);
+  const t = evaluateTest(roll, cibleDuTest(target));
   return { label, base: target, modifier: 0, target, roll, sl: t.sl, success: t.success, difficulty: 'intermediaire' };
 };
 const COUP: AttackResult = {
@@ -71,20 +72,20 @@ const COUP: AttackResult = {
 const cascade = (step: CascadeStep): PendingCascade => ({ title: 'Témoin', cursor: 0, seq: 1, purpose: 'combat', participants: [step] });
 const etape = (jet: HostJet): CascadeStep => ({ id: `hote-${jet}`, kind: 'testDeclenche', actorId: H.id, jet, label: fixtureText(`hote-${jet}`) });
 
-const attaque = (result: AttackResult | null = null): PendingAttack => ({ attackerId: H.id, targetId: E.id, location: null, result });
+const attaque = (result: AttackResult | null = null): PendingAttack => (result ? { attackerId: H.id, targetId: E.id, location: null, result, defenseEnv: { parade: [], esquive: [] } } : { attackerId: H.id, targetId: E.id, location: null, result });
 const defense = (jete: boolean, def = tr(60, 40)): PendingDefense => ({
-  attackerId: E.id, defenderId: H.id, weapon: E.weapons[0], location: null, atk: tr(21, 45), mode: 'esquive',
+  attackerId: E.id, defenderId: H.id, weapon: E.weapons[0], location: null, defenseEnv: { parade: [], esquive: [] }, atk: tr(21, 45), mode: 'esquive',
   def: jete ? def : null,
   result: jete ? COUP : null,
   suite: { mode: 'pilotee', pa: { attackerId: E.id, targetId: H.id, location: null, result: null } },
 });
 const test = (jete: boolean, cancellable = true): PendingTest => ({
   sujet: TESTE_DE_TEST, actorId: H.id, label: 'Escalade', skillValue: 40, difficulty: 'intermediaire', requireSL: 0, target: 40, cancellable,
-  ...(jete ? { roll: 25, success: true, sl: 1 } : { roll: null, success: false, sl: 0 }),
+  ...(jete ? { roll: 25, success: verdictFixe(true), sl: drFixe(1) } : { roll: null, success: verdictFixe(false), sl: drFixe(0) }),
 });
 const incantation = (jete: boolean, isCritical = false): PendingCast => ({
   casterId: H.id, targetId: E.id, spellId: 'alerte', missile: false,
-  result: jete ? { cast: true, roll: isCritical ? 22 : 21, target: 45, sl: 2, isCritical, isFumble: false } : null,
+  result: jete ? { cast: true, roll: isCritical ? 22 : 21, target: 45, sl: drFixe(2), isCritical, isFumble: false } : null,
 });
 /** Le héros du duel, sa Résilience à `n`. */
 const resilienceA = (n: number): Partial<Jeu> => reserves({ resilience: n });
@@ -164,10 +165,10 @@ describe('fermeturesDeLaFenetre — une étape-jet de combat n’ouvre que ce qu
     const avantLeJet = ['arme', 'atoutOptionnel', 'deuxArmes', 'empoigner', 'localisation', 'retenirSesCoups', 'sansLaCorde'].map((r) => `jetRegler@attaque#${r}`);
     const avant = verbes(enEtape('attaque', { pendingAttack: attaque() }), true);
     expect(avant.ouverts).toEqual(avantLeJet);
-    expect(avant.fermes).toEqual({ 'jetRegler@attaque#localisationDuCritique': 'jetNonLance' });
+    expect(avant.fermes).toEqual({ 'jetRegler@attaque#feinte': 'nonOffert', 'jetRegler@attaque#localisationDuCritique': 'jetNonLance' });
     const apres = verbes(enEtape('attaque', { pendingAttack: attaque(COUP) }), true);
     expect(apres.ouverts).toEqual(['jetRegler@attaque#localisationDuCritique']);
-    expect(apres.fermes).toEqual(tableTotale(avantLeJet, () => 'jetLance'));
+    expect(apres.fermes).toEqual(tableTotale([...avantLeJet, 'jetRegler@attaque#feinte'].sort(), () => 'jetLance'));
     const lance = verbes(enEtape('incantation', { pendingCast: incantation(true, true) }), true);
     expect(lance.ouverts, 'LDB 46 l.26-32 ; LDB 47 l.15-17').toEqual(expect.arrayContaining(['jetRegler@incantation#effetCritique', 'jetRegler@incantation#surincantationDuree', 'jetRegler@incantation#ciblesSupplementaires']));
     expect(lance.fermes).toMatchObject({ 'jetRegler@incantation#discret': 'jetLance' });
@@ -214,22 +215,11 @@ describe('fermeturesDeLaFenetre — une étape-jet de combat n’ouvre que ce qu
 });
 
 describe('fermeturesDeLaFenetre — un geste de jet se juge sur SON flux (#3311)', () => {
-  it('l’incantation jetée et son Contre-sort à jeter : le même verbe, fermé sur l’un, ouvert sur l’autre', () => {
-    const contre = { participants: [{ id: E.id, interactive: true, declared: 'solo', result: null }] } as unknown as Jeu['pendingCounterspell'];
-    const { ouverts, fermes } = verbes(enEtape('incantation', { pendingCast: incantation(true), pendingCounterspell: contre }));
+  it('l’incantation jetée et son opposition à jeter : le même verbe, fermé sur l’un, ouvert sur l’autre', () => {
+    const opposition = { test: { characteristic: 'force-mentale' }, participants: [{ id: E.id, interactive: true, ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, result: null }] } as unknown as Jeu['pendingCastOpposition'];
+    const { ouverts, fermes } = verbes(enEtape('incantation', { pendingCast: incantation(true), pendingCastOpposition: opposition }));
     expect(fermes['jetLancer@incantation'], 'le jet d’incantation est tombé').toBe('jetLance');
-    expect(ouverts, 'la rangée du Contre-sort, elle, reste à jeter').toContain('jetLancer@contreSort');
-  });
-
-  it('le Contre-sort ouvert : « Tout déclarer » tant qu’une rangée d’ici est vierge, l’incantation ne s’applique qu’après lui (LDB 46 l.156)', () => {
-    const contre = (declared: string | undefined) => ({ participants: [{ id: H.id, interactive: true, declared, result: null }] }) as unknown as Jeu['pendingCounterspell'];
-    const vierge = verbes(enEtape('incantation', { pendingCast: incantation(true), pendingCounterspell: contre(undefined) }), true);
-    expect(vierge.ouverts, 'une rangée du héros reste à déclarer').toContain('jetRegler@contreSort*#declaration');
-    const declare = verbes(enEtape('incantation', { pendingCast: incantation(true), pendingCounterspell: contre('solo') }));
-    expect(verbes(enEtape('incantation', { pendingCast: incantation(true), pendingCounterspell: contre('solo') }), true).fermes['jetRegler@contreSort*#declaration'], 'plus rien à déclarer : l’Entrée passe au jet').toBe('rienADeclarer');
-    expect(declare.ouverts).toContain('jetLancer@contreSort');
-    expect(declare.fermes['jetValider@incantation'], 'l’incantation attend son Contre-sort').toBe('contreSortDu');
-    expect(verbes(enEtape('incantation', { pendingCast: incantation(true) })).ouverts, 'sans Contre-sort, l’incantation s’applique').toContain('jetValider@incantation');
+    expect(ouverts, 'la rangée de l’opposition, elle, reste à jeter').toContain('jetLancer@opposition');
   });
 
   it('l’incantation n’offre que les réglages qui changent son Sort', () => {

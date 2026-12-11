@@ -51,7 +51,7 @@ function terrain() {
 /** Les malus de tir « Voile de mouches » que subit un tir de `tireur` contre `cible`. */
 const lignesDeTirSur = (cible: string, tireur: string) => () => {
   const t = lire(tireur);
-  return attackModifiers(t, lire(cible), t.weapons[0]!, { kind: 'distance' }).filter((l) => l.label === 'Voile de mouches');
+  return attackModifiers(t, lire(cible), t.weapons[0]!, { kind: 'distance' }).mods.filter((l) => l.label === 'Voile de mouches');
 };
 
 /** Fins de Round réelles jusqu'à l'échéance de la durée « + » (LDB 47 l.311) : le sort de `W` attend son offre. */
@@ -80,7 +80,7 @@ describe('Voile de mouches — aura mobile du lanceur (LRCC 23 l.411)', () => {
     const { W, E, F } = terrain();
     const lignes = (id: string, kind: 'melee' | 'distance') => {
       const tireur = lire(id);
-      return attackModifiers(tireur, lire(W), tireur.weapons[0]!, { kind }).filter((l) => l.label === 'Voile de mouches').map((l) => l.value);
+      return attackModifiers(tireur, lire(W), tireur.weapons[0]!, { kind }).mods.filter((l) => l.label === 'Voile de mouches').map((l) => l.value);
     };
     expect(lignes(F, 'distance')).toEqual([-20]);
     expect(lignes(F, 'melee')).toEqual([]);
@@ -104,7 +104,7 @@ describe('Voile de mouches — aura mobile du lanceur (LRCC 23 l.411)', () => {
     expect(malus(A)).toBe(0);
     expect(malus(E)).toBe(0);
     const tireur = lire(F);
-    expect(attackModifiers(tireur, lire(W), tireur.weapons[0]!, { kind: 'distance' }).filter((l) => l.label === 'Voile de mouches')).toEqual([]);
+    expect(attackModifiers(tireur, lire(W), tireur.weapons[0]!, { kind: 'distance' }).mods.filter((l) => l.label === 'Voile de mouches')).toEqual([]);
   });
 
   it('aux fins de Round réelles, la durée « + » échue gèle l’aura ; le renoncement la lève', () => {

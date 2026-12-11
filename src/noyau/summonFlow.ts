@@ -23,15 +23,16 @@ import { inBattleId } from './monde/combatants';
 import { spawnEnemy, traitsDeLIndividu } from './monde/spawn';
 import { grantTrait } from '../engine/grantedTraits';
 import { resolveFormula, type GameOp } from '../engine/ops';
-import { nomDeSource } from '../engine/faits';
+import type { Applique } from '../engine/faits';
 import { indiceSurLeProfil, slBonus, type DrsDuCtx } from '../engine/formule';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction, sortirDeLaRencontre } from '../engine/conditions';
 import { RNG } from '../engine/dice';
 import { t } from '../i18n';
 import { chebyshev } from '../engine/grid';
 import { mirrorPools } from '../engine/advantagePool';
 import { nomDe } from '../engine/nom';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** Descripteur d'invocation = la charge utile de l'op `summon` du Flow (donnée éditable du sort) ;
  *  le discriminant `op` est superflu pour cette fonction dédiée → l'op complète s'assigne quand même. */
@@ -42,12 +43,13 @@ export type Invocation = Summon | (Omit<Summon, 'creature'> & { porteur: Porteur
 
 /** Cases d'ancrage LIBRES autour de `center`, en anneaux croissants (≤8), sur l'ÉTAGE de `center` (z-aware, #802) : chaque
  *  case de l'empreinte de `pose` (`footprintN`, LDB 15 l.12) y tient debout (`tientDebout` : marchable, joignable à pied
- *  depuis `center`), hors de toute empreinte en bataille et des empreintes déjà rendues. Un lanceur posé sur un chemin de ronde `z>0` invoque sur SON étage, jamais au sol en contrebas. */
-export function freeTilesNear(scene: Scene, battle: Pick<BattleState, 'combatants' | 'zones'>, center: Pt, n: number, pose: Parameters<typeof footprintN>[0]): Pt[] {
-  const blocked = occupied(battle, '__summon-placement__'); // un id ⇒ toutes les empreintes bloquent
+ *  depuis `center`), parmi les cases `dans` (clés `x,y,z`) quand elles sont données, hors de toute empreinte en bataille et
+ *  des empreintes déjà rendues. Un lanceur posé sur un chemin de ronde `z>0` invoque sur SON étage, jamais au sol en contrebas. */
+export function freeTilesNear(scene: Scene, battle: Pick<BattleState, 'combatants' | 'zones'>, center: Pt, n: number, pose: Parameters<typeof footprintN>[0], cat: Catalogue, dans?: ReadonlySet<string>): Pt[] {
+  const blocked = occupied(battle, '__summon-placement__', cat); // un id ⇒ toutes les empreintes bloquent
   const z = center.z ?? 0;
-  const cote = footprintN(pose);
-  const debout = tientDebout(scene, center, blocked);
+  const cote = footprintN(pose, cat);
+  const debout = tientDebout(scene, center, blocked, cat);
   const out: Pt[] = [];
   for (let r = 1; r <= 8 && out.length < n; r++)
     for (let dy = -r; dy <= r && out.length < n; dy++)
@@ -55,7 +57,7 @@ export function freeTilesNear(scene: Scene, battle: Pick<BattleState, 'combatant
         const x = center.x + dx, y = center.y + dy;
         if (chebyshev({ x, y }, center) !== r) continue; // seulement l'anneau de rayon r
         const cases = footprintTiles({ x, y }, cote);
-        if (!cases.every((t) => debout(t.x, t.y))) continue;
+        if (!cases.every((t) => debout(t.x, t.y) && (!dans || dans.has(`${t.x},${t.y},${z}`)))) continue;
         for (const t of cases) blocked.add(tileKey(t.x, t.y, z));
         out.push(pointDeCase(x, y, z));
       }
@@ -113,11 +115,11 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
     const c = spawnEnemy(porteur, id, undefined, undefined, cat);
     c.kind = kind;
     if (summon.size) c.size = summon.size;
-    for (const t of traitsDeLIndividu(summon.addTraits ?? [], { id, indice: indiceSurLeProfil(c, cat) }, { dejaPortes: c.traits })) grantTrait(c, t); // traits surchargés (Frénésie, Magique…)
+    for (const t of traitsDeLIndividu(summon.addTraits ?? [], { id, indice: indiceSurLeProfil(c, cat) }, { dejaPortes: c.traits })) grantTrait(c, t, undefined, cat);
     return c;
   };
   const premier = invoquer(0);
-  const tiles = freeTilesNear(scene, battle, caster.pos, count, premier);
+  const tiles = freeTilesNear(scene, battle, caster.pos, count, premier, cat);
   const placed: Combatant[] = [];
   tiles.forEach((pos, i) => {
     const c = i === 0 ? premier : invoquer(i);
@@ -141,23 +143,26 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
 
 /**
  * Dissipe les invocations expirées au franchissement de Round : durée écoulée (`round` a dépassé
- * `expiresAtRound`) OU lanceur hors de combat (`despawnIfSummonerDown`). Mute la bataille (retire
- * des combattants ET de l'ordre), renvoie le journal de dissipation.
+ * `expiresAtRound`) OU lanceur hors de combat (`despawnIfSummonerDown`). Chacune sort de la rencontre
+ * (`sortirDeLaRencontre`, raison `finDInvocation`), puis quitte la bataille (combattants ET ordre) ; rend leurs faits.
+ * LDB 46 l.93 ; LDB 47 l.29 ; LDB 50 l.43, l.94, l.106 ; LDB 43 l.234
  */
-export function purgeExpiredSummons(battle: BattleState, round: number): EntreeDuJournal[] {
+export function purgeExpiredSummons(battle: BattleState, round: number, cat: Catalogue): EntreeDuJournal[] {
   const gone = battle.combatants.filter((c) => {
     if (!c.summon) return false;
     if (c.summon.expiresAtRound != null && round >= c.summon.expiresAtRound) return true;
     if (c.summon.despawnIfSummonerDown) {
       const s = inBattleId(battle, c.summon!.byId);
-      if (!s || isOutOfAction(s)) return true;
+      if (!s || isOutOfAction(s, cat)) return true;
     }
     return false;
   });
   if (!gone.length) return [];
+  const a: Applique = [];
+  for (const c of gone) sortirDeLaRencontre(c, 'finDInvocation', null, a, cat);
   const goneIds = new Set(gone.map((c) => c.id));
   battle.combatants = battle.combatants.filter((c) => !goneIds.has(c.id));
   battle.order = battle.order.filter((id) => !goneIds.has(id));
   if (battle.baseOrder) battle.baseOrder = battle.baseOrder.filter((id) => !goneIds.has(id));
-  return gone.map((c) => ligneDeTexte(t('summon.dispels', { name: nomDe(c), label: nomDeSource(c.summon) })));
+  return a;
 }

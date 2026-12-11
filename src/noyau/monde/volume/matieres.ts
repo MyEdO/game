@@ -4,7 +4,7 @@
  * `prop` et `roof` de `src/data/materials.json`, `src/data/structureAppearance.json` par `./structures`), avec le repli
  * VISIBLE d'un id absent (`./missing`). Une seule résolution, que lit tout hôte du noyau.
  */
-import { terrainEntree } from '../terrain';
+import { terrainEntree, terrainStopsOrdonnes } from '../terrain';
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import type { Catalogue, EntreeDuDataset } from '../../../data/schemas/catalogue/catalogue';
 import { matieresDuCatalogue } from '../../../data/schemas/catalogue/matieres';
@@ -132,6 +132,15 @@ export function couleurDeMatiere({ domain, id, part }: MaterialRef, cat: Catalog
       return (part === 'ramp' ? m.slopeTop : undefined) ?? m.face;
     }
   }
+}
+
+/** Le sol d'un terrain tel qu'un plateau le peint : ses deux tons, le clair puis le sombre (le premier et le dernier arrêt
+ *  de ses `stops`, son `swatch` deux fois s'il n'en porte aucun), entre lesquels chaque case prend sa teinte, et s'il est
+ *  bâti (`built` : appareillé de joints) ou naturel. */
+export function solDuTerrain(id: string, cat: Catalogue = catalogueDuProcessus()): { teintes: [clair: string, sombre: string]; bati: boolean } {
+  const { stops, swatch, built } = terrainDef(id, cat);
+  const arrets = terrainStopsOrdonnes(stops);
+  return { teintes: arrets.length ? [arrets[0][1], arrets[arrets.length - 1][1]] : [swatch, swatch], bati: built === true };
 }
 
 /** Recette de détail d'une matière, prise à sa def ; une matière de relief, de toit ou de décor n'en porte aucune. */

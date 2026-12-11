@@ -1,3 +1,4 @@
+import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { meleeVsHullBE, isArtilleryWeapon, hullHitAdjust } from './shipMelee';
 import { hullShipSize } from './shipBuild';
@@ -6,6 +7,8 @@ import type { Combatant, Weapon } from './types';
 import type { SizeCategory } from './size';
 import { makeRNG } from './dice';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { drFixe, verdictFixe } from './tests.testkit';
+import { RANGEES_DE_REGLE } from './ruleRefs';
 import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 const source = { book: 'livre-de-test', page: 1 };
@@ -20,7 +23,11 @@ const bande = (id: 'minuscule' | 'moyenne' | 'enorme', min: number, max: number 
 const neutre = { minuscule: 0, tresPetite: 0, petite: 0, moyenne: 0, grande: 0, enorme: 0, monstrueuse: 0 };
 /** Trois navires de longueurs déclarées, et la colonne « Taille » qui les classe (MDG 12 l.123-129). */
 const cat = catalogueDeTest({
-  'sizes.json': { id: 'sizes', type: 'sizes', label: 'Tailles du tir', rangedMod: neutre, shipboardEnc: neutre, footprintSide: { ...neutre, moyenne: 1 } },
+  'sizes.json': { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles du tir', cranCRB: neutre, compteAuSurnombre: { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 1, enorme: 1, monstrueuse: 1 }, shipboardEnc: neutre, footprintSide: { ...neutre, moyenne: 1 } },
+  'regles.json': [{
+    id: 'taille-cible-au-tir', type: 'regles', label: 'Taille de la cible au tir', desc: '', source: { book: 'livre-de-base', page: 162 },
+    rangees: RANGEES_DE_REGLE['taille-cible-au-tir'].map((id) => ({ id, label: id, valeur: 0, famille: 'circonstance' as const })),
+  }],
   'vehicles.json': [navire('barque-temoin', 3), navire('navire-temoin', 25), navire('galion-temoin', 60)],
   'ship-construction.json': {
     id: 'ship-construction', type: 'ship-construction', label: 'Construction témoin',
@@ -30,7 +37,7 @@ const cat = catalogueDeTest({
   },
   'reglesOptionnelles.json': [
     ...REGLES_DES_FLUX,
-    { id: 'combat-longueur-arme', type: 'reglesOptionnelles', label: 'Longueur d’arme', ref: 'LDB 62 l.172', group: 'Combat', kind: 'flag', default: false },
+    { id: 'combat-longueur-arme', type: 'reglesOptionnelles', label: 'Longueur d’arme', ref: 'LDB 62 l.172', group: 'Combat', kind: 'flag', default: false, coeur: '4e' },
     { id: 'combat-plafond-bonus-difficulte', type: 'reglesOptionnelles', label: 'Plafond des bonus de Difficulté',
       ref: 'LDB 14 l.95', group: 'Combat', kind: 'param', default: 60, min: 0, max: 100 },
     { id: 'combat-plafond-malus-difficulte', type: 'reglesOptionnelles', label: 'Plafond des malus de Difficulté',
@@ -79,12 +86,12 @@ describe('meleeVsHullBE — Tableau de comparaison des Tailles (MDG 13 l.618-637
 const hull = (creatureId: string, E = 40): Combatant =>
   (blessuresSurLeProfil({ id: 'hull', name: 'Coque', kind: 'ennemi', bodyShape: 'vehicule', creatureId, pos: { x: 6, y: 5 },
     characteristics: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: E, initiative: 0, agilite: 0, dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 },
-    wounds: blessuresDeBase(60), advantage: 0, conditions: [], weapons: [], skills: [], talents: [],
+    wounds: blessuresDeBase(60), advantage: elanFixe(0), conditions: [], weapons: [], skills: [], talents: [],
     armour: { corps: 0 } })) as unknown as Combatant;
 const bruiser = (size?: SizeCategory): Combatant =>
   (blessuresSurLeProfil({ id: 'atk', name: 'Cogneur', kind: 'heros', size,
     characteristics: { 'capacite-de-combat': 60, 'capacite-de-tir': 60, force: 40, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-    wounds: blessuresDeBase(12), advantage: 0, conditions: [], weapons: [], skills: [], talents: [],
+    wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], weapons: [], skills: [], talents: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos: { x: 5, y: 5 } })) as unknown as Combatant;
 const hache: Weapon = { name: 'Hache', type: 'melee', damage: { flat: 7, plusBF: true }, qualities: [] } as unknown as Weapon;
 const arc: Weapon = { name: 'Arc', type: 'distance', subType: 'arc', damage: { flat: 7, plusBF: false }, range: 50, qualities: [] } as unknown as Weapon;
@@ -116,7 +123,7 @@ describe('hullHitAdjust — consommé par applyHit (petites armes / table des Ta
 describe('applyHit contre une coque (résolution complète)', () => {
   it('tir de petite arme RÉUSSI sur la coque, double : Critique obtenu (l.656), sans prise (l.605), 0 Blessure', () => {
     const h = hull('navire-temoin');
-    const res = rederivePassiveAttack(bruiser(), h, arc, { roll: 11, target: 60, success: true, sl: 4, isDouble: true }, 'distance', { rng: makeRNG(1595), catalogue: cat });
+    const res = rederivePassiveAttack(bruiser(), h, arc, { roll: 11, target: 60, success: verdictFixe(true), sl: drFixe(4), isDouble: true }, 'distance', { rng: makeRNG(1595), catalogue: cat });
     expect(res.hit).toBe(true);
     expect(res.woundsLost).toBe(0);
     expect(res.critical).toBe(true);
@@ -124,17 +131,17 @@ describe('applyHit contre une coque (résolution complète)', () => {
     expect(res.issue).toMatchObject({ id: 'touche', coque: 'petites-armes' });
   });
   it('mêlée d’un humain sur une coque Énorme → touche sans AUCUN Dégât (case « – »)', () => {
-    const res = rederivePassiveAttack(bruiser(), hull('galion-temoin'), hache, { roll: 21, target: 60, success: true, sl: 3, isDouble: false }, 'melee', { rng: makeRNG(1595), catalogue: cat });
+    const res = rederivePassiveAttack(bruiser(), hull('galion-temoin'), hache, { roll: 21, target: 60, success: verdictFixe(true), sl: drFixe(3), isDouble: false }, 'melee', { rng: makeRNG(1595), catalogue: cat });
     expect(res.hit).toBe(true);
     expect(res.woundsLost).toBe(0);
     expect(res.issue).toMatchObject({ id: 'touche', coque: 'taille' });
   });
   it('mêlée sur une barque (Minuscule) : BE doublé, plancher 0 (le coup peut ricocher)', () => {
     const h = hull('barque-temoin', 40); // BE 4 → mitigation 8
-    const res = rederivePassiveAttack(bruiser(), h, hache, { roll: 21, target: 60, success: true, sl: 3, isDouble: false }, 'melee', { rng: makeRNG(1595), catalogue: cat });
+    const res = rederivePassiveAttack(bruiser(), h, hache, { roll: 21, target: 60, success: verdictFixe(true), sl: drFixe(3), isDouble: false }, 'melee', { rng: makeRNG(1595), catalogue: cat });
     // Dégâts = 7 + BF4 + DR3 = 14 ; soak = 2×BE(8) + PA 0 → 6 Blessures.
     expect(res.woundsLost).toBe(6);
-    const weak = rederivePassiveAttack(bruiser(), h, { ...hache, damage: { flat: 0, plusBF: false } } as Weapon, { roll: 21, target: 60, success: true, sl: 0, isDouble: false }, 'melee', { rng: makeRNG(1595), catalogue: cat });
+    const weak = rederivePassiveAttack(bruiser(), h, { ...hache, damage: { flat: 0, plusBF: false } } as Weapon, { roll: 21, target: 60, success: verdictFixe(true), sl: drFixe(0), isDouble: false }, 'melee', { rng: makeRNG(1595), catalogue: cat });
     expect(weak.woundsLost).toBe(0); // plancher 0 : pas de « min 1 » contre une coque
   });
 });

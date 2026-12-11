@@ -24,6 +24,7 @@
  * d'enjeux à `rule`/`entryId` authorés, où il est mesuré ailleurs (`data/stake-rule-ratchet.test.ts`,
  * volet « aucun renvoi MORT »). La mutation qui MORD ici est la dérivation débranchée, pas le renommage.
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -35,11 +36,10 @@ import { effectSourcesOf } from './triggeredEffects';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { catalogueDuBanc } from './banc.testkit';
-import { encounterTable, type EncounterCategory } from '../engine/travelTables';
 import { noeudsDeTest, KIND_PAR_FICHIER } from './noeudsDeTest.testkit';
 import { findTrappingById, resolveStake, findById, combatStakeRef, regles, type StakeRef, TAVERN_GAMES, breathTypes, findManeuverById } from '../data';
 import { souffleDuType } from '../engine/creatureAttacks';
-import { ACTIVITIES, rangeesNommees } from '../data';
+import { ACTIVITIES, profilsDeVoyage, rangeesNommees } from '../data';
 import { consequenceDeLaRangee, flowDeLActivite } from './verdictsDInterlude';
 import { CRITIQUE_DOCS } from '../data/criticals';
 import { scanFlowTestEngineRoll, siteLabel } from '../../scripts/guards/lib/flowTestEngineRoll.mjs';
@@ -86,12 +86,12 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
   // `consequence` d'une rangée tirée de `tables.json` (événement d'intermède) : même raison — le foyer est la RANGÉE à
   // `id`, que son producteur nomme (`consequenceDeLaRangee`, la suite que `jouerLaRangee` passe à `runFlow`).
   'tables.json': () => rangeesNommees().flatMap(({ rangee }) => noeudsTestDe(consequenceDeLaRangee(rangee)).map((n) => ({ entryId: rangee.id, stake: n.test.stake }))),
-  // `consequence` d'une Rencontre d'Étape (EDOC 08 l.182-233) : même raison — le foyer est la RANGÉE tirée, que l'enjeu
-  // authoré nomme ; `etapeRencontre` (`travelPostes.ts`) la passe telle quelle à `runFlow`.
-  'rencontres-edoc.json': () => (['positives', 'fortuites', 'dangereuses'] as const satisfies readonly EncounterCategory[]).flatMap((c) => encounterTable(c, catalogueNaval)).flatMap((e) => noeudsTestDe(e.consequence).map((n) => ({ entryId: e.id, stake: n.test.stake }))),
+  // `orientation` d'un profil de voyage (EDOC 08 l.27) : même raison — le foyer est le PROFIL, que l'enjeu authoré nomme ;
+  // `etapeOrientation` (`travelPostes.ts`) le passe tel quel à `runFlow`.
+  'profils-de-voyage.json': () => profilsDeVoyage.flatMap((p) => noeudsTestDe(p.orientation).map((n) => ({ entryId: p.id, stake: n.test.stake }))),
   // `flow` d'une entrée d'offre d'Activité (#5477) : le producteur `flowDeLActivite` enjeue chacun de ses Tests à
   // l'Activité, dont la fiche est le foyer, sauf foyer qu'elle nomme (`rule`, la table de l'Augure) ; `pratiquer` le
-  // passe tel quel à `prendreUneOffre`.
+  // passe tel quel à `conclureLaPrise`.
   'activities.json': () => ACTIVITIES.flatMap((a) => (a.flow ? noeudsTestDe(flowDeLActivite({ ...a, flow: a.flow }, undefined)).map((n) => ({ entryId: a.rule?.id ?? a.id, stake: n.test.stake })) : [])),
   // `effets` d'un Type de Souffle (LDB 51 l.17 ; ZI 03 l.27) : `souffleDuType` les compose dans la manœuvre qui prend le
   // Type pour argument, dont la fiche est le foyer ; la porte dérive l'enjeu de la manœuvre, source de ses effets.
@@ -163,7 +163,7 @@ function enjeuxDesRangeesDeCritique(): { entryId: string; stake: StakeRef | unde
 const hero = (): Combatant => (blessuresSurLeProfil({
   id: 'H1', label: 'Sonde', kind: 'heros',
   characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 40, agilite: 40, dexterite: 40, intelligence: 40, 'force-mentale': 40, sociabilite: 40 },
-  wounds: blessuresDeBase(10), advantage: 0, conditions: [], movement: 4,
+  wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4,
   skills: [], talents: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [],
 }) as unknown as Combatant);
 

@@ -17,10 +17,14 @@ import { libelleDuLitteral } from './libelles';
 import { itemLabel } from '../engine/items';
 import { profilsStandardDe } from '../data/schemas/catalogue/porteurs';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { sourcesDuCatalogue } from '../engine/croissances';
 import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
 import { file as fichierActions } from '../data/schemas/defs/actions';
 import { cleDEntrainement, entrainementOptions, libelleDEntrainement, qualitesDArtisanat } from '../engine/activities';
-import { parseRefKey } from '../engine/careerSlots';
+import { parseRefKey, refKey } from '../engine/careerSlots';
+import { testeDeLaCle } from '../engine/skills';
+import { libelleDuTeste } from './rollSeam';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { libelleDePsy } from '../engine/psych/ciblage';
 import { travelModeLabels, travelVehicles, vehicleTravel } from '../engine/travel';
 import { actionsDe, libelleDAction } from './monde/usable';
@@ -37,12 +41,12 @@ import { FLOWS } from './rollFlowSpecs';
 import { FLOW_VERBS, type FlowKey } from './flowVerbs';
 import { traitsPsyChoisissables } from './verdictsDInterlude';
 import { disciplinesDeDressage } from './dressageDInterlude';
-import { actorIn, avecLaBataille } from './monde/combatants';
+import { actorIn, avecLaBataille, porteursDuGroupe } from './monde/combatants';
 import { capsDePousseeEnAttente, choixDeCiblesEnAttente } from './reglagesDIncantation';
-import { adversairesADistraire, adversairesDuBattement, availableAttacks } from './combatManeuvers';
+import { adversairesADistraire, adversairesDuBattement, availableAttacks, testsDuDistraireEnAttente } from './combatManeuvers';
 import { idsDuCoupleMonte } from './targetingModes';
 import { reponsesDuNoeud } from './dialogue';
-import { patientsDeLInfirmerie, plaiesDeLOperation } from './acteDeSoin';
+import { plaiesDeLOperation } from './acteDeSoin';
 import { seaActivitiesCatalog } from './seaActivities';
 import { catalogEntryOf, libelleDeLaRepartition, lignesDAchat } from './merchantFlow';
 import { bulkCarriers } from './carriers';
@@ -59,7 +63,7 @@ export type IdDeHeros = string;
 /** Un membre de la compagnie du groupe : un héros engagé ou de sa réserve (`membresDeLaCompagnieDuGroupe`), l'argument
  *  des verbes hors scène. MyEdO/game#5251 */
 export type IdDeMembre = string;
-/** Un patient de l'infirmerie : un membre de la compagnie du groupe ou une bête qui le suit (`patientsDeLInfirmerie`). #6145 */
+/** Un patient de l'infirmerie : un membre de la compagnie du groupe ou une bête qui le suit (`porteursDuGroupe`). #6145 */
 export type IdDePatient = string;
 /** Un héros placé : engagé au groupe ou dans la réserve de n'importe quelle compagnie (`herosPlaces`). MyEdO/game#5251 */
 export type IdDeHerosPlace = string;
@@ -98,6 +102,8 @@ export type IdDeCreatureADepecer = string;
 export type IdDAdversaireDuBattement = string;
 /** Un adversaire que le réglage `distraire.adversaire` accepte (`adversairesADistraire`, `combatManeuvers.ts`). */
 export type IdDAdversaireADistraire = string;
+/** Un Test que le réglage `distraire.test` accepte (`testsDuDistraireEnAttente`, `combatManeuvers.ts`), par sa clé (`refKey`). */
+export type IdDeTestDuDistraire = string;
 /** Le cavalier ou la monture que le choix `cibleDeMonture.cible` accepte (`idsDuCoupleMonte`, `targetingModes.ts`). */
 export type IdDuCoupleMonte = string;
 /** Une Activité en mer du catalogue (`seaActivitiesCatalog`, MDG 15 l.268). */
@@ -149,6 +155,14 @@ export type IdDeRangeeDeSite = string;
 export type IdDeFouille = string;
 /** Un objet du catalogue (`trappings.json`). */
 export type IdDObjetDuCatalogue = string;
+/** Une sorte d'établissement du catalogue (`lieux-services.json`). */
+export type IdDeSorteDEtablissement = string;
+/** Un véhicule du catalogue (`vehicles.json`). */
+export type IdDeVehicule = string;
+/** Un créancier que suggère une sorte d'établissement (`creanciers`, `lieux-services.json`), par son nom. ADE3 07 l.7 */
+export type IdDeCreancier = string;
+/** Une Source de revenu d'une sorte d'établissement (`apporte.sources`, `lieux-services.json`). ADE3 06 l.40 */
+export type IdDeSourceDeRevenu = string;
 /** Un Atout ou un Défaut qu'un ouvrage d'Artisanat peut viser (`qualitesDArtisanat`). */
 export type IdDeQualiteDArtisanat = string;
 /** AA 08 l.69-77 */
@@ -168,6 +182,9 @@ export type IdDeCompetenceOuDeTalent = string;
 /** Une Compétence ou une Caractéristique qu'un héros du groupe peut s'entraîner à acquérir (`entrainementOptions`), par sa
  *  clé (`cleDEntrainement`). */
 export type IdDEntrainement = string;
+/** Une voie du Test de groupe de l'étape courante de la séquence ouverte (`CascadeStep.voies`), par sa clé (`cleDuTeste`).
+ *  LDB 12 l.195 ; EDOC 08 l.27 */
+export type IdDeVoie = string;
 /** Une offre nommée d'une entité de la scène courante (`ActionOfferte.id`, `actionsDe`). */
 export type IdDActionDEntite = string;
 /** Une échoppe du lieu où se tient une compagnie (`echoppesDuLieu`), par son `id`. MyEdO/game#5214 */
@@ -257,7 +274,7 @@ const echoppesDesCompagnies = (s: Jeu): ReturnType<typeof echoppesDuLieu> => s.c
 /** Le nommage des éléments de `xs` par leur `label`. */
 const parLabel = (xs: readonly { id: string; label?: string }[]): Nommer => indexe(xs, (x) => x.id, (x) => x.label ?? null);
 const designationDeCollection = (cle: 'pregens' | 'spells' | 'etats' | 'activities' | 'talents' | 'careers' | 'plansDeCarriere' | 'skills' |
-  'tavernGames' | 'shipStations' | 'navalTraits' | 'maneuvers' | 'massBattleHazards' | 'citesTemples'): Pick<Designation, 'lire' | 'nom'> => ({
+  'tavernGames' | 'shipStations' | 'navalTraits' | 'maneuvers' | 'massBattleHazards' | 'citesTemples' | 'lieuxServices' | 'vehicles'): Pick<Designation, 'lire' | 'nom'> => ({
   lire: (s) => ids(collectionDuCatalogue(cle, catalogueDu(s))),
   nom: (s) => parLabel(collectionDuCatalogue(cle, catalogueDu(s))),
 });
@@ -300,6 +317,10 @@ const formesConjurables = (s: JeuDesDesignations): string[] => {
   const lanceur = s.pendingCast ? actorIn(s, s.pendingCast.casterId) : undefined;
   return lanceur ? conjureFormOptions(lanceur, catalogueDu(s)).map((f) => f.weapon) : [];
 };
+/** Les créanciers que suggèrent les sortes d'établissement du catalogue. ADE3 07 l.7 */
+const lesCreanciers = (s: JeuDesDesignations): string[] => sansDoublon(collectionDuCatalogue('lieuxServices', catalogueDu(s)).flatMap((sorte) => sorte.creanciers ?? []));
+/** Les Sources de revenu que déclarent les niveaux des sortes d'établissement du catalogue. ADE3 06 l.40 */
+const lesSources = (s: JeuDesDesignations) => sourcesDuCatalogue(catalogueDu(s));
 const nomDePossession = (s: Jeu): Nommer => indexe(s.possessions, (p) => p.uid, (p) => p.label ?? null);
 const lignesDuButin = (s: Jeu) => [...(s.pendingLoot?.gear ?? []), ...(s.pendingVictory?.gear ?? [])];
 const lesAttaques = (s: Jeu) => {
@@ -325,7 +346,7 @@ export const DESIGNATIONS = {
   IdDeCombattant: { mot: 'id de combattant', lire: combattants, nom: nomDeCombattant },
   IdDeHeros: { mot: 'id de héros', lire: (s) => ids(s.party), nom: (s) => parLabel(s.party) },
   IdDeMembre: { mot: 'id de membre', lire: (s) => ids(membresDeLaCompagnieDuGroupe(s)), nom: (s) => parLabel(membresDeLaCompagnieDuGroupe(s)) },
-  IdDePatient: { mot: 'id de patient', lire: (s) => ids(patientsDeLInfirmerie(s)), nom: (s) => parLabel(patientsDeLInfirmerie(s)) },
+  IdDePatient: { mot: 'id de patient', lire: (s) => ids(porteursDuGroupe(s)), nom: (s) => parLabel(porteursDuGroupe(s)) },
   IdDeHerosPlace: { mot: 'id de héros placé', lire: (s) => ids(herosPlaces(s)), nom: (s) => parLabel(herosPlaces(s)) },
   IdDeCompagnie: { mot: 'id de compagnie', lire: (s) => ids(s.compagnies), nom: (s) => parLabel(s.compagnies) },
   IdDeProfil: { mot: 'id de profil', lire: (s) => Object.keys(s.profilsDeCompagnie), nom: (_s) => sansNom },
@@ -366,6 +387,14 @@ export const DESIGNATIONS = {
   IdDeCreatureADepecer: { mot: 'id de créature à dépecer', lire: creaturesADepecer, nom: nomDuVaincu },
   IdDAdversaireDuBattement: { mot: 'id d’adversaire du Battement', lire: (s) => ids(adversairesDuBattement(s)), nom: nomDeCombattant },
   IdDAdversaireADistraire: { mot: 'id d’adversaire à distraire', lire: (s) => ids(adversairesADistraire(s)), nom: nomDeCombattant },
+  IdDeTestDuDistraire: {
+    mot: 'id de Test du Distraire',
+    lire: (s) => testsDuDistraireEnAttente(s).map((r) => refKey(r.id, r.spec)),
+    nom: (s) => {
+      const cat = catalogueDu(s);
+      return (cle) => refLabel('skills', parseRefKey(cle), undefined, cat);
+    },
+  },
   IdDuCoupleMonte: { mot: 'id du couple monté', lire: idsDuCoupleMonte, nom: nomDeCombattant },
   IdDActiviteEnMer: { mot: 'id d’Activité en mer', lire: (s) => ids(seaActivitiesCatalog(undefined, catalogueDu(s))), nom: (s) => parLabel(seaActivitiesCatalog(undefined, catalogueDu(s))) },
   IdDeReponseDeDialogue: { mot: 'id de réponse de dialogue', lire: (s) => ids(reponsesDuNoeud(s)), nom: (s) => parLabel(reponsesDuNoeud(s)) },
@@ -428,6 +457,10 @@ export const DESIGNATIONS = {
     lire: (s) => sansDoublon(collectionDuCatalogue('citesTemples', catalogueDu(s)).flatMap((r) => r.fouilles)),
     nom: (s) => parLabel(collectionDuCatalogue('activities', catalogueDu(s))),
   },
+  IdDeSorteDEtablissement: { mot: 'id de sorte d’établissement', ...designationDeCollection('lieuxServices') },
+  IdDeVehicule: { mot: 'id de véhicule', ...designationDeCollection('vehicles') },
+  IdDeCreancier: { mot: 'nom de créancier', lire: lesCreanciers, nom: (s) => { const creanciers = lesCreanciers(s); return (id) => (creanciers.includes(id) ? id : null); } },
+  IdDeSourceDeRevenu: { mot: 'id de Source de revenu', lire: (s) => sansDoublon(ids(lesSources(s))), nom: (s) => parLabel(lesSources(s)) },
   IdDObjetDuCatalogue: {
     mot: 'id d’objet du catalogue',
     lire: (s) => ids(trappingsInstanciables(catalogueDu(s))),
@@ -473,6 +506,14 @@ export const DESIGNATIONS = {
     nom: (s) => {
       const cat = catalogueDu(s);
       return (cle) => libelleDEntrainement(parseRefKey(cle), cat);
+    },
+  },
+  IdDeVoie: {
+    mot: 'id de voie de Test',
+    lire: (s) => Object.keys(s.pendingCascade?.participants[s.pendingCascade.cursor]?.voies ?? {}),
+    nom: (s) => {
+      const cat = catalogueDu(s);
+      return (cle) => libelleDuTeste(testeDeLaCle(cle), cat);
     },
   },
   IdDActionDEntite: { mot: 'id d’offre d’entité', lire: (s) => sansDoublon(ids(lesActionsDEntite(s))), nom: (s) => parLabel(lesActionsDEntite(s)) },

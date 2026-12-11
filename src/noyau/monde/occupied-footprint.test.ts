@@ -27,13 +27,13 @@ describe('occupied — empreinte + relativité de Taille au déplacement', () =>
   it('un mover plus GRAND ignore les combattants plus petits (dégagés du chemin, 85 l.373-374)', () => {
     const big = mk('big', 0, 0, 'grande');
     const small = mk('small', 5, 5, 'moyenne');
-    expect(occupied(battle([big, small]), big).has('5,5')).toBe(false);
+    expect(occupied(battle([big, small]), big, CAT).has('5,5')).toBe(false);
   });
 
   it('un mover plus PETIT est bloqué par TOUTE l’empreinte d’un plus grand (2×2)', () => {
     const big = mk('big', 5, 5, 'grande'); // occupe 5..6 × 5..6
     const small = mk('small', 0, 0, 'moyenne');
-    const blocked = occupied(battle([big, small]), small);
+    const blocked = occupied(battle([big, small]), small, CAT);
     expect(blocked.has('5,5')).toBe(true);
     expect(blocked.has('6,5')).toBe(true);
     expect(blocked.has('5,6')).toBe(true);
@@ -43,13 +43,13 @@ describe('occupied — empreinte + relativité de Taille au déplacement', () =>
   it('Taille égale : les combattants se bloquent mutuellement', () => {
     const a = mk('a', 0, 0, 'moyenne');
     const z = mk('z', 5, 5, 'moyenne');
-    expect(occupied(battle([a, z]), a).has('5,5')).toBe(true);
+    expect(occupied(battle([a, z]), a, CAT).has('5,5')).toBe(true);
   });
 
   it('argument id (legacy/tests) : aucun filtrage de Taille — tout bloque', () => {
     const big = mk('big', 0, 0, 'grande');
     const small = mk('small', 5, 5, 'moyenne');
-    expect(occupied(battle([big, small]), 'big').has('5,5')).toBe(true);
+    expect(occupied(battle([big, small]), 'big', CAT).has('5,5')).toBe(true);
   });
 });
 

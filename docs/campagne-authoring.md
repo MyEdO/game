@@ -105,7 +105,7 @@ persistance — chaque combat spawn une coque fraîche.
 ### 3bis. Régions (`worldMap.regions`, `Region`, #5490)
 
 - Une région est un nœud de la carte au-dessus des lieux : `{ id, label, parent?, tenant?, presences?, decalageMeteo?,
-  provenanceDuDecalage?, merChaude?, contour? }`, imbriquée par `parent` (province, domaine, fief ; EDOC 05 l.23-73). Un lieu et
+  provenanceDuDecalage?, merChaude?, nouveauMonde?, contour? }`, imbriquée par `parent` (province, domaine, fief ; EDOC 05 l.23-73). Un lieu et
   une route s'y rattachent par `region: { id }`, la plus interne ; le schéma refuse une région qui se contient.
 - La région où se tient le groupe se lit à sa position (`ouSeTient`, `regionDe`, `src/noyau/worldMap.ts`) : son lieu,
   ou la route de son trajet. Une sous-scène (zone, intérieur, épilogue) n'a pas de région propre : le groupe garde celle
@@ -114,7 +114,8 @@ persistance — chaque combat spawn une coque fraîche.
   ses sous-régions (`dansLaRegion`).
 - `decalageMeteo` (0, de +10 à +30 au nord, de −30 à −10 au sud, EDOC 08 l.62-66) décale le jet de météo d'étape des
   routes de la région ; la plus interne qui en déclare un l'emporte. C'est une valeur d'adaptation : `provenanceDuDecalage`
-  la trace. `merChaude` (MDG 13 l.166) adoucit la météo des routes maritimes de la région.
+  la trace. `merChaude` (MDG 13 l.166) adoucit la météo des routes maritimes de la région. `nouveauMonde` (Lustria 88 l.9) ferme
+  l'Investissement bancaire et son retrait aux lieux de la région, et lui applique la règle optionnelle `nouveau-monde-prix`.
 - À l'éditeur de la carte, une région s'ajoute à la zone Logique, ou se trace à l'outil Région : le contour esquissé,
   fermé sur son premier sommet, la crée (`regionNeuve`). Son inspecteur écrit ses champs, sa parente parmi les régions
   qui ne la contiennent pas, retire son contour ; ses sommets se glissent à la sélection. Son renommage se propage aux
@@ -350,9 +351,10 @@ en minute absolue par `scheduleAt(now, spec, cat)` sous le catalogue de la parti
 
 - `afterMinutes` — dans N minutes depuis maintenant.
 - `afterDays` (+ `atHour`/`atMinute` optionnels, défaut minuit) — dans N jours, à l'heure dite.
-- `atDate: { year?, month, day, hour?, minute? }` — date impériale ABSOLUE ; `year` absent = année
-  courante de la partie. ⚠ `month` est **0-based** (index dans la collection `calendarMonths` du catalogue de la partie) —
-  utiliser le formulaire de l’éditeur Godot pour la saisie.
+- `atDate: { year?, jour: { month, day }, hour?, minute? }` — date impériale ABSOLUE ; `year` absent = année
+  courante de la partie. `jour` est le jour du calendrier (`jourDuCalendrierSchema`, `grammaire/valeurs.ts`), refusé au
+  parse hors du calendrier de la partie ; ⚠ `month` est **0-based** (index dans la collection `calendarMonths` du
+  catalogue de la partie) — utiliser le formulaire de l’éditeur Godot pour la saisie.
 - `atHour`/`atMinute` seuls (aucun autre champ) — prochaine occurrence de cette heure du jour.
 
 Une échéance déjà passée à la pose (date antérieure, ou `afterDays:0` avec l'heure du jour déjà écoulée)

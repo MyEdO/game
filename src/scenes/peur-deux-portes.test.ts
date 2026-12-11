@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { fearSourceFor, agressifEnvers, sourceCombattant } from '../engine/psychology';
 import { psychDRAdjust } from '../engine/combat';
@@ -10,7 +11,7 @@ const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 35, force: 40, endu
 
 const mk = (id: string, kind: Combatant['kind'], over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
-    id, label: id, kind, advantage: 0, conditions: [], talents: [], activeEffects: [], skills: [],
+    id, label: id, kind, advantage: elanFixe(0), conditions: [], talents: [], activeEffects: [], skills: [],
     traits: [], psychTraits: [], psychState: [], groups: [], weapons: [], engagedWith: [],
     characteristics: { ...CHARS }, wounds: blessuresDeBase(10), size: 'moyenne',
     movement: 4, ...over,

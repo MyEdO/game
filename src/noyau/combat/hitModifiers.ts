@@ -18,7 +18,7 @@
  * ORDRE (encodé par `order`, figé par `hitSaves.golden.hors-store.test`) :
  *   5 Réveil d'un dormeur → 8 Bouclier anti-flèches (le projectile est détruit AVANT d'être un coup
  *   reçu) → 10 sauvegarde « 1d10 ≥ Indice » (traits propres + Trait octroyé par un Dôme) → 40 Martyr
- *   → 50 Perturbante.
+ *   → 50 mode de touche (Perturbante, Porte-Bouclier, Beat Blade, Disarm).
  */
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { Jeu } from '../etat';
@@ -27,7 +27,9 @@ import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { TraitList } from '../../engine/statEntry';
-import { toucheAvecPrise, type AttackResult } from '../../engine/combat';
+import { armeADesarmer, toucheAvecPrise, type AttackResult, type IssueDuCoup, type SuiteDuMode } from '../../engine/combat';
+import { sizeGap } from '../../engine/size';
+import { reactionDeBouclierOuverte } from './porteBouclier';
 import type { SeuilDeSauvegarde } from '../pendings';
 import { wardSaves, traitCapability } from '../../engine/traits/dispatch';
 import { tablesPosees } from '../tablesPosees';
@@ -156,6 +158,62 @@ export function toucheSauvee(res: AttackResult): AttackResult {
  *  éditable, keyé par id (`Weapon.organicProjectile`). */
 export function organicProjectile(w: Weapon): boolean {
   return !!w.organicProjectile;
+}
+
+// ── Mode de touche ────────────────────────────────────────────────────────────────────────────────
+
+/** Ce que fait la touche réussie d'un mode : son issue, et ce qu'elle écrit ; `null` quand le mode ne joue pas sur elle
+ *  et que la touche garde ses Dégâts. */
+type EffetDuMode = () => { issue: IssueDuCoup; ecrire: () => Applique; suite?: SuiteDuMode } | null;
+
+/** L'effet du mode de touche armé de l'attaquant `l.attacker` quand cette attaque le porte (elle le consomme alors),
+ *  `null` sinon. LDB 62 l.272-274 ; CRB 021 l.63 ; CRB 021 l.592 */
+function modeDeLaTouche(l: LectureDeTouche): EffetDuMode | null {
+  const { attacker, weapon, attaque } = l;
+  if (!attacker.modeDeTouche || attaque !== 'melee' || !weapon) return null;
+  if (attacker.modeDeTouche === 'battement') return () => battement(l);
+  if (attacker.modeDeTouche === 'desarmement') return () => desarmement(l);
+  const cat = catalogueDu(l.etat);
+  if (canPushback(weapon, cat)) return () => repoussePerturbante(l);
+  return reactionDeBouclierOuverte(attacker, 'porteBouclierApresOpposeGagne', cat) ? () => repousseAuBouclier(l) : null;
+}
+
+/** Perturbante : l'adversaire recule d'1 m par DR du Test opposé, en cases à l'échelle de la scène. LDB 62 l.272-274 ;
+ *  LDB 15 l.12 */
+function repoussePerturbante({ etat, attacker, target, res }: LectureDeTouche): ReturnType<EffetDuMode> {
+  const meters = Math.max(0, res.netSL);
+  const wanted = casesDansLaPorteeSansPlancher(meters, sceneMetresPerTile(etat.scene));
+  const recul = reculPerturbant(etat, attacker, target, wanted, catalogueDu(etat));
+  return {
+    issue: { id: 'repoussement', attaquant: nomDe(attacker), cible: nomDe(target), metres: meters, bloque: (recul?.moved ?? 0) < wanted },
+    ecrire: () => { if (recul && etat.scene) poserLeRecul(etat.scene, target, recul.pos); return []; },
+  };
+}
+
+/** Porte-Bouclier : le Test opposé de Corps à corps gagné, la touche renonce à ses Dégâts pour la réaction, que
+ *  l'après-coup joue (`applyShieldReaction`) ; une touche sans Test opposé garde ses Dégâts. CRB 021 l.592 */
+function repousseAuBouclier({ attacker, target, res }: LectureDeTouche): ReturnType<EffetDuMode> {
+  if (!res.defenderDetail) return null;
+  return { issue: { id: 'repousseAuBouclier', attaquant: nomDe(attacker), cible: nomDe(target) }, ecrire: () => [], suite: 'repousseAuBouclier' };
+}
+
+/** Beat Blade : la touche renonce à ses Dégâts, et son après-coup joue l'événement `onBattement` ; contre un adversaire
+ *  de Taille supérieure, la touche garde ses Dégâts. CRB 021 l.63 ; CRB 115 l.204-215 */
+function battement({ etat, attacker, target }: LectureDeTouche): ReturnType<EffetDuMode> {
+  if (sizeGap(target.size, attacker.size, catalogueDu(etat)) > 0) return null;
+  return { issue: { id: 'battement', attaquant: nomDe(attacker), cible: nomDe(target) }, ecrire: () => [], suite: 'battement' };
+}
+
+/** Le DR final du Test opposé (CRB 036 l.40) à partir duquel la frappe désarme. CRB 021 l.195 */
+const DR_DU_DESARMEMENT = 4;
+
+/** Disarm : la frappe de l'attaquant à `DR_DU_DESARMEMENT` ou plus renonce à ses Dégâts, et son après-coup fait perdre à la
+ *  cible l'arme tenue (`armeADesarmer`) ; contre une frappe passive, un adversaire de Taille supérieure ou sans arme à
+ *  perdre, la touche garde ses Dégâts. CRB 021 l.195 ; CRB 115 l.204-215 */
+function desarmement({ etat, attacker, target, res }: LectureDeTouche): ReturnType<EffetDuMode> {
+  if (res.netSL < DR_DU_DESARMEMENT || res.frappePassive || sizeGap(target.size, attacker.size, catalogueDu(etat)) > 0) return null;
+  if (!armeADesarmer(target, res.parryWeapon, catalogueDu(etat))) return null;
+  return { issue: { id: 'desarmement', attaquant: nomDe(attacker), cible: nomDe(target) }, ecrire: () => [], suite: 'desarmement' };
 }
 
 // ── Registre ──────────────────────────────────────────────────────────────────────────────────────
@@ -364,28 +422,20 @@ export const TABLES = {
       },
     },
     {
-      // Perturbante (LDB 62 l.272-274) : mode « Repousser » armé → l'attaque réussie ne cause PAS de
-      // Dégâts, l'adversaire recule d'1 m par DR du Test opposé, en cases à l'échelle de la scène (LDB 15 l.12).
-      id: 'pushback',
+      // Le mode de touche armé (`Combatant.modeDeTouche`) : la Melee Attack qui le porte (`modeDeLaTouche`) le
+      // consomme, réussie ou non ; touchée, elle renonce à ses Dégâts pour l'effet du mode, le Coup Critique demeurant
+      // (#1595 c.6221792068 Q2 ; CRB 036 l.74). LDB 62 l.272-274 ; CRB 021 l.63 ; CRB 021 l.592 ; CRB 021 l.195
+      id: 'mode-de-touche',
       order: 50,
-      toucher: ({ etat, attacker, target, weapon, attaque, res }) => {
-        if (!attacker.pushbackMode || attaque !== 'melee' || !weapon || !canPushback(weapon)) return { res };
-        const consommer = (): string[] => { attacker.pushbackMode = false; return []; }; // consommé par cette attaque (réussie ou non)
-        if (!res.hit) return { res, ecrire: consommer };
-        const meters = Math.max(0, res.netSL);
-        const wanted = casesDansLaPorteeSansPlancher(meters, sceneMetresPerTile(etat.scene));
-        const recul = reculPerturbant(etat, attacker, target, wanted);
-        const moved = recul?.moved ?? 0;
+      toucher: (l) => {
+        const effet = modeDeLaTouche(l);
+        if (!effet) return { res: l.res };
+        const consommer = (): void => { l.attacker.modeDeTouche = undefined; };
+        const joue = l.res.hit ? effet() : null;
+        if (!joue) return { res: l.res, ecrire: () => { consommer(); return []; } };
         return {
-          res: {
-            ...res, woundsLost: 0, damage: 0, // #1595 c.6221792068 Q2 : le Coup Critique demeure
-            issue: { id: 'repoussement', attaquant: nomDe(attacker), cible: nomDe(target), metres: meters, bloque: moved < wanted },
-          },
-          ecrire: () => {
-            const lignes = consommer();
-            if (recul && etat.scene) poserLeRecul(etat.scene, target, recul.pos);
-            return lignes;
-          },
+          res: { ...l.res, woundsLost: 0, damage: 0, issue: joue.issue, ...(joue.suite ? { suiteDuMode: joue.suite } : {}) },
+          ecrire: () => { consommer(); return joue.ecrire(); },
         };
       },
     },

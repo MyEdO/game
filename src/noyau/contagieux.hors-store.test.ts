@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -6,7 +7,7 @@ import { fireTriggers } from './triggeredEffects';
 import { applyOps } from '../engine/ops';
 import { diseaseDefs } from '../engine/disease';
 import { easeDifficulty } from '../engine/tests';
-import { DIFFICULTY_MODIFIERS } from '../engine/types';
+import { modificateurDeDifficulte } from '../engine/types';
 import { seedBattleRng } from './battleRng';
 import type { Combatant } from '../engine/types';
 import { desDuTest } from '../engine/dice.testkit';
@@ -27,7 +28,7 @@ const mk = (p: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
     id: 'x', label: 'X', kind: 'ennemi',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-    wounds: blessuresDeBase(12), advantage: 0, conditions: [], skills: [], talents: [],
+    wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     ...p,
   }) as Combatant);
@@ -72,7 +73,7 @@ describe('Contagieux (Type) — transmission au toucher (EDO App.2 l.228-230)', 
     const base = 30; // Résistance = E 30, sans avance
     expect(diseaseDefs()['fievre-du-rongeur'].contractDifficulty).toBe('accessible'); // normale : +20
     expect(easeDifficulty('accessible', -2)).toBe('complexe'); // « 2 niveaux plus difficile » : −10
-    expect(row.target).toBe(base + DIFFICULTY_MODIFIERS.complexe); // 30 − 10 = 20 (vs 50 sans Contagieux)
+    expect(row.target).toBe(base + modificateurDeDifficulte('complexe', '4e')); // 30 − 10 = 20 (vs 50 sans Contagieux)
     expect(row.meta?.instant).toBe(true);
   });
 
@@ -95,7 +96,7 @@ describe('Contagieux (Type) — transmission au toucher (EDO App.2 l.228-230)', 
     banc.setState({ battle: { combatants: [a], order: ['a'], turn: 0, round: 1, log: [], over: null } as never, party: [mk({ id: 'a', kind: 'heros' })] });
     openCombatEndCascade(banc.getState, banc.setState);
     const bande = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'maladieDeFinDeCombat')!;
-    expect(bande.participants![0].target).toBe(30 + DIFFICULTY_MODIFIERS.accessible); // 50 — difficulté RAW de la maladie
+    expect(bande.participants![0].target).toBe(30 + modificateurDeDifficulte('accessible', '4e')); // 50 — difficulté RAW de la maladie
     banc.getState().jetLancer('cascadeEnBande', bande.participants![0].id); // 93 → raté
     banc.getState().jetValider('cascade');
     const dz = a.diseases?.find((d) => d.id === 'fievre-du-rongeur');

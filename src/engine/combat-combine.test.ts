@@ -1,6 +1,7 @@
+import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { attackModifiers, combineMods, defenseModifiers, rangeBandModifier, rangeBandName, weaponReachPenalty } from './combat';
-import { ligneDeRegle, refDeRegle } from './reglesChiffrees';
+import { attackModifiers, combineMods, defenseModifiers, rangeBandId, rangeBandName, weaponReachPenalty } from './combat';
+import { ligneDeValeur, refDeRegle } from './reglesChiffrees';
 import { ligneDe } from './modLine.testkit';
 import { RULE_REF } from './ruleRefs';
 import type { Combatant, ModLine, Weapon } from './types';
@@ -142,41 +143,41 @@ describe('combineMods — plafonds de Difficulté réglables (LDB 14 l.95, règl
 describe("weaponReachPenalty — Longueur d'arme (LDB 62 l.172, règle optionnelle)", () => {
   const w = (reach: string | null) => ({ type: 'melee', reach }) as unknown as Weapon;
   it('off (défaut) : aucun malus de longueur', () => {
-    expect(weaponReachPenalty(w('Très courte'), w('Longue'), cat)).toBe(0);
+    expect(weaponReachPenalty(w('Très courte'), w('Longue'), cat)).toBeNull();
   });
   it('on : arme adverse PLUS LONGUE → −10 pour la toucher', () => {
     const cat = sousRegles({ 'combat-longueur-arme': true });
-    expect(weaponReachPenalty(w('Très courte'), w('Longue'), cat)).toBe(-10);
+    expect(weaponReachPenalty(w('Très courte'), w('Longue'), cat)).toMatchObject({ value: -10, ref: refDeRegle('allonge-longueur-d-arme') });
   });
   it('on : mon arme plus longue ou égale → pas de malus ; adversaire mains nues → pas de malus', () => {
     const cat = sousRegles({ 'combat-longueur-arme': true });
-    expect(weaponReachPenalty(w('Longue'), w('Très courte'), cat)).toBe(0);
-    expect(weaponReachPenalty(w('Moyenne'), w('Moyenne'), cat)).toBe(0);
-    expect(weaponReachPenalty(w('Moyenne'), undefined, cat)).toBe(0);
+    expect(weaponReachPenalty(w('Longue'), w('Très courte'), cat)).toBeNull();
+    expect(weaponReachPenalty(w('Moyenne'), w('Moyenne'), cat)).toBeNull();
+    expect(weaponReachPenalty(w('Moyenne'), undefined, cat)).toBeNull();
   });
   // LDB 62 l.172 compare deux LONGUEURS ; l.31 donne « Variable » à l'Arme improvisée, et l.156-164
   // n'échelonnent que les sept Allonges. Une longueur non ordonnable n'affirme donc rien.
   it('on : Allonge « Variable » (LDB 62 l.31) — aucune comparaison, dans les DEUX sens', () => {
     const cat = sousRegles({ 'combat-longueur-arme': true });
-    expect(weaponReachPenalty(w('Très courte'), w('Variable'), cat)).toBe(0);
-    expect(weaponReachPenalty(w('Variable'), w('Longue'), cat)).toBe(0);
+    expect(weaponReachPenalty(w('Très courte'), w('Variable'), cat)).toBeNull();
+    expect(weaponReachPenalty(w('Variable'), w('Longue'), cat)).toBeNull();
   });
   it('on : Allonge absente d’une arme de mêlée → aucune comparaison', () => {
     const cat = sousRegles({ 'combat-longueur-arme': true });
-    expect(weaponReachPenalty(w('Très courte'), w(null), cat)).toBe(0);
-    expect(weaponReachPenalty(w(null), w('Longue'), cat)).toBe(0);
+    expect(weaponReachPenalty(w('Très courte'), w(null), cat)).toBeNull();
+    expect(weaponReachPenalty(w(null), w('Longue'), cat)).toBeNull();
   });
 });
 
-describe('rangeBandModifier / rangeBandName — table de portée unique (identité du refactor)', () => {
+describe('rangeBandId / rangeBandName — table de portée unique (identité du refactor)', () => {
   const R = 10; // Portée 10 m ; échelle 1 case = 2 m
   it('modificateurs aux 5 bandes + hors de portée', () => {
-    expect(rangeBandModifier(0, R, 2, cat)).toBe(40); // bout portant (m=0 ≤ 1)
-    expect(rangeBandModifier(2, R, 2, cat)).toBe(20); // courte (m=4 ≤ 5)
-    expect(rangeBandModifier(5, R, 2, cat)).toBe(0); // moyenne (m=10 ≤ 10)
-    expect(rangeBandModifier(8, R, 2, cat)).toBe(-10); // longue (m=16 ≤ 20)
-    expect(rangeBandModifier(14, R, 2, cat)).toBe(-30); // extrême (m=28 ≤ 30)
-    expect(rangeBandModifier(16, R, 2, cat)).toBeNull(); // m=32 > 30
+    expect(rangeBandId(0, R, 2, cat)).toBe('bout-portant'); // bout portant (m=0 ≤ 1)
+    expect(rangeBandId(2, R, 2, cat)).toBe('courte'); // courte (m=4 ≤ 5)
+    expect(rangeBandId(5, R, 2, cat)).toBe('moyenne'); // moyenne (m=10 ≤ 10)
+    expect(rangeBandId(8, R, 2, cat)).toBe('longue'); // longue (m=16 ≤ 20)
+    expect(rangeBandId(14, R, 2, cat)).toBe('extreme'); // extrême (m=28 ≤ 30)
+    expect(rangeBandId(16, R, 2, cat)).toBeNull(); // m=32 > 30
   });
   it('noms de bande alignés sur les mêmes seuils', () => {
     expect(rangeBandName(0, R, 2, cat)).toBe('Bout portant');
@@ -190,19 +191,18 @@ describe('rangeBandModifier / rangeBandName — table de portée unique (identit
 
 describe('defenseModifiers — Avantage hors plafond, circonstances plafonnées (B1, parité avec l’attaque)', () => {
   it('l’Avantage de la DÉFENSE est `famille: \'jet\'` → +80 NON plafonné à +60', () => {
-    const d = { advantage: 8, conditions: [], weapons: [], defensiveStance: false } as unknown as Combatant;
-    const mods = defenseModifiers(d, 'esquive', undefined, undefined, cat);
+    const d = { advantage: elanFixe(8), conditions: [], weapons: [], defensiveStance: false } as unknown as Combatant;
+    const mods = defenseModifiers(d, 'esquive', undefined, undefined, cat).mods;
     expect(ligneDe(mods, refDeRegle('avantage'))).toMatchObject({ value: 80, famille: 'jet' });
     expect(combineMods(mods, cat)).toBe(80);
   });
 
   it('la CIRCONSTANCE se plafonne (LDB 14 l.95), les modificateurs du jeteur s’ajoutent à côté', () => {
-    // Esquive en neige (−30, entrée de table l.82) + 2 pions Aveuglé (−20, État → jet) + Maniement de
-    // deux armes (−10, Talent → jet) + Avantage +30 (jet). La combinaison ne borne QUE la neige :
-    // −30 (circonstances) + (30 − 20 − 10) = −30.
-    const d = { advantage: 3, conditions: [{ id: 'aveugle', value: 2 }], weapons: [], defensiveStance: false, dualStrikeDefensePenalty: -10 } as unknown as Combatant;
-    const neige = ligneDeRegle('neige-eau-terrain-difficile', 'neige-eau-terrain-difficile', undefined, cat);
-    const mods = defenseModifiers(d, 'esquive', [neige], undefined, cat);
+    // Esquive en terrain profond (−30, entrée de table l.82) + 2 pions Aveuglé (−20, État → jet) + Maniement de deux armes
+    // (−10, Talent → jet) + Avantage +30 (jet). La combinaison ne borne QUE la neige : −30 (circonstances) + (30 − 20 − 10) = −30.
+    const d = { advantage: elanFixe(3), conditions: [{ id: 'aveugle', value: 2 }], weapons: [], defensiveStance: false, dualStrikeDefensePenalty: -10 } as unknown as Combatant;
+    const neige = ligneDeValeur('neige-eau-terrain-difficile', 'esquive-en-terrain-profond', undefined, cat)!;
+    const mods = defenseModifiers(d, 'esquive', { parade: [], esquive: [neige] }, undefined, cat).mods;
     expect(mods.filter((m) => m.value < 0).map((m) => [m.ref, m.value, m.famille]))
       .toEqual([[{ category: 'etats', id: 'aveugle' }, -20, 'jet'], [neige.ref, -30, 'circonstance'], [RULE_REF['combat-deux-armes'], -10, 'jet']]);
     expect(combineMods(mods, cat)).toBe(-30);
@@ -221,7 +221,7 @@ describe('attackModifiers — Parasité et Allonge pèsent sur la CIBLE (#1218)'
   const fighter = (over: Record<string, unknown>): Combatant => (blessuresSurLeProfil({
     id: 'x', label: 'X', kind: 'ennemi',
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, 'force-mentale': 30, intelligence: 30, sociabilite: 30 },
-    wounds: blessuresDeBase(12), advantage: 0, conditions: [],
+    wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [], talents: [], movement: 4,
     ...over,
@@ -234,8 +234,8 @@ describe('attackModifiers — Parasité et Allonge pèsent sur la CIBLE (#1218)'
     const attaquant = fighter({ id: 'a', weapons: [arme] });
     const cible = fighter({ id: 't', traits: [{ id: 'parasite' }], weapons: [melee('Longue')] });
     // Neige épaisse −30 (`LDB 14 l.82`) : les circonstances sont DÉJÀ au plafond avant les deux −10.
-    const env: ModLine[] = [ligneDeRegle('neige-eau-terrain-difficile', 'neige-eau-terrain-difficile', undefined, cat)];
-    const mods = attackModifiers(attaquant, cible, arme, { kind: 'melee', env }, cat);
+    const env: ModLine[] = [ligneDeValeur('neige-eau-terrain-difficile', 'profond', undefined, cat)!];
+    const mods = attackModifiers(attaquant, cible, arme, { kind: 'melee', env }, cat).mods;
 
     expect(mods.filter((m) => m.value < 0).map((m) => [m.ref, m.value, m.famille]))
       .toEqual([[{ category: 'traits', id: 'parasite' }, -10, 'circonstance'], [refDeRegle('allonge-longueur-d-arme'), -10, 'circonstance'], [env[0].ref, -30, 'circonstance']]);
@@ -257,7 +257,7 @@ describe('attackModifiers — Parasité et Allonge pèsent sur la CIBLE (#1218)'
     const attaquant = fighter({ id: 'a', weapons: [arme] });
     const cible = fighter({ id: 't', traits: [{ id: 'parasite' }], weapons: [melee('Longue')] });
     const envLines: ModLine[] = env ? [{ label: 'Terrain difficile', value: env, famille: 'circonstance' }] : [];
-    const mods = attackModifiers(attaquant, cible, arme, { kind: 'melee', env: envLines }, cat);
+    const mods = attackModifiers(attaquant, cible, arme, { kind: 'melee', env: envLines }, cat).mods;
     expect(mods.reduce((s, m) => s + m.value, 0), 'somme BRUTE = ce que valait la famille `jet`').toBe(jet);
     expect(combineMods(mods, cat)).toBe(circonstance);
   });

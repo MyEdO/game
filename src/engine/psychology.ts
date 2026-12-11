@@ -12,13 +12,12 @@ import { CIBLE_D_APPARTENANCE } from '../data/schemas/grammaire/sousListes';
 import { t } from '../i18n';
 import { RNG } from './dice';
 import { rollTest, extendedTestStep, jetPose, type JetPose } from './tests';
-import { getTestPolicy } from './testPolicy';
 import { bonus, effectiveChar } from './characteristics';
 import { testValue, type TestDesigne } from './skills';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { nomDe } from './nom';
 import type { Relatif } from '../data/schemas/defs/groups';
 import { isEngagedWith } from './engagement';
@@ -127,7 +126,7 @@ const lieAuPorteur = (s: SourcePsy, porteur: Combatant, lecture: Lecture, cat: C
 /** La lecture de chaque Groupe relatif (`GroupData.relatif`), rapportée au porteur. #3045 */
 const RELATIFS: Record<Relatif, (s: SourcePsy, porteur: Combatant, lecture: Lecture, cat: Catalogue) => boolean> = {
   // LDB 85 l.282 ; Q12 B, #3045
-  engagesAvecPorteur: (s, porteur) => s.genre === 'combattant' && isEngagedWith(porteur, s.c),
+  engagesAvecPorteur: (s, porteur, _lecture, cat) => s.genre === 'combattant' && isEngagedWith(porteur, s.c, cat),
   // Q15 A, #3045
   etrangersAuPorteur: (s, porteur, lecture, cat) =>
     !lieAuPorteur(s, porteur, lecture, cat) &&
@@ -207,7 +206,7 @@ export function fearSourceFor(self: Combatant, s: SourcePsy, selfSizeForSize: Si
     // Cavalier émérite (AA 13 l.25) : la Taille prise en compte pour la Peur/Terreur causée UNIQUEMENT par la
     // Taille de l'adversaire est celle de la MONTURE (`selfSizeForSize`, fourni par l'appelant qui connaît la
     // bataille) — les Indices `causesPeur`/`causesTerreur` du statbloc (démon/mort-vivant) restent inchangés.
-    const size = agressifEnvers(foe, self) ? peurTerreurFromSize(foe.size, selfSizeForSize ?? self.size) : null;
+    const size = agressifEnvers(foe, self) ? peurTerreurFromSize(foe.size, selfSizeForSize ?? self.size, cat) : null;
     if (size) cands.push(size);
     if (foe.causesTerreur) cands.push({ kind: PSY.terreur, indice: foe.causesTerreur });
     if (foe.causesPeur) cands.push({ kind: PSY.peur, indice: foe.causesPeur });
@@ -426,8 +425,8 @@ export function restoreSuppressedPsych(c: Combatant, expired: { suppressedPsych?
 
 /** Peur/Terreur inspirée par la Taille (LDB 85 l.381-383), du point de vue de `self` face à `foe` :
  *  écart ≥ 1 cat. → Peur (Indice = écart) ; ≥ 2 → Terreur. `foe` plus petit/égal → rien. */
-export function peurTerreurFromSize(foe?: SizeCategory, self?: SizeCategory): { kind: string; indice: number } | null {
-  const gap = sizeGap(foe, self); // > 0 si `foe` est plus grand
+export function peurTerreurFromSize(foe: SizeCategory | undefined, self: SizeCategory | undefined, cat: Catalogue = catalogueDuProcessus()): { kind: string; indice: number } | null {
+  const gap = sizeGap(foe, self, cat); // > 0 si `foe` est plus grand
   if (gap >= 2) return { kind: PSY.terreur, indice: gap };
   if (gap >= 1) return { kind: PSY.peur, indice: gap };
   return null;
@@ -535,9 +534,10 @@ export function pasDePeur(
   r: { success: boolean; sl: number },
   indice: number,
   sansPeur = false,
+  cat: Catalogue = catalogueDuProcessus(),
 ): { calmeDR: number; surmontee: boolean } {
   if (sansPeur && r.success) return { calmeDR: Math.max(prevDR, indice), surmontee: true };
-  const step = extendedTestStep(prevDR, r, indice);
+  const step = extendedTestStep(prevDR, r, indice, coeurDeLaPartie(cat), cat);
   return { calmeDR: step.total, surmontee: step.done };
 }
 
@@ -758,7 +758,7 @@ export const acquisitionPsychoActive = (cat: Catalogue = catalogueDuProcessus())
  *  PUR. ADE II 09 l.15, l.21 */
 export function calmeDAcquisition(c: Combatant, difficulte: Difficulty, rng: RNG, cat: Catalogue = catalogueDuProcessus()): JetPose | null {
   if (!acquisitionPsychoActive(cat)) return null;
-  return jetPose(rollTest({ porteur: c.id, teste: CALME }, calmeValue(c, cat), difficulte, rng, undefined, getTestPolicy(cat)));
+  return jetPose(rollTest({ porteur: c.id, teste: CALME }, calmeValue(c, cat), difficulte, rng, undefined, undefined, cat));
 }
 
 /** Les Traits psy qu'une acquisition pose. ADE II 09 l.9, l.15 ; LDB 21 l.93 */

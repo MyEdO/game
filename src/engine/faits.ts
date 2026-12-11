@@ -8,7 +8,7 @@ import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import type { SensDuPrix } from './bargain';
 import type { ChampsDesReserves } from './modeleDeProgression';
-import type { EntreeDuJournal, SourceDuFait } from './journal';
+import type { Designe, EntreeDuJournal, SourceDuFait } from './journal';
 import type { Money, Status } from './money';
 import { nomDe } from './nom';
 import type { GameOp } from './ops';
@@ -239,8 +239,9 @@ export interface FaitDePrix extends FaitSurUneCible {
 }
 
 /** Ce qu'un fait a fait d'un objet : `usee` (un point perdu), `brisee` (inutilisable), `lachee` (tombée des mains),
- *  `intacte` (Incassable), `sauvee` (Sauvegarde Solide tenue sur son dé), `imperdable` (sauvée sans dé). */
-export type IssueDObjet = 'usee' | 'brisee' | 'lachee' | 'intacte' | 'sauvee' | 'imperdable';
+ *  `perdue` (hors du jeu), `intacte` (Incassable), `sauvee` (Sauvegarde Solide tenue sur son dé), `imperdable` (sauvée
+ *  sans dé). */
+export type IssueDObjet = 'usee' | 'brisee' | 'lachee' | 'perdue' | 'intacte' | 'sauvee' | 'imperdable';
 
 /** L'objet tenu (arme, outil) d'un fait d'objet : son id stable et son libellé à la naissance du fait (`objetTenu`). */
 export interface ObjetTenu {
@@ -252,7 +253,7 @@ export interface ObjetTenu {
  *  LDB 60 l.30, l.50 */
 export type FaitDObjet = FaitSurUneCible & {
   genre: 'objet';
-  /** −1 : un point d'arme ou de PA perdu, ou l'objet brisé ; 0 sinon. */
+  /** −1 : un point d'arme ou de PA perdu, ou l'objet brisé ou perdu ; 0 sinon. */
   valeur: -1 | 0;
 } & (
   /** `forme` : la silhouette du porteur, qui nomme sa Localisation. */
@@ -320,6 +321,24 @@ export interface FaitDeMaladie extends FaitSurUneCible {
   valeur: 1;
 }
 
+/** Une mutation acquise. LDB 19 l.76 ; EDOC 13 l.276 */
+export interface FaitDeMutation extends FaitSurUneCible {
+  genre: 'mutation';
+  /** Id de la mutation (`mutations.json`). */
+  id: string;
+  valeur: 1;
+  /** Durée d'une mutation temporaire (op `rollMutation` à durée). */
+  duree?: DureeDuFait;
+}
+
+/** Le lien d'un cavalier à sa monture, posé (+1) ou défait (−1). LDB 14 l.179 ; AA 09 l.124 */
+export interface FaitDeMonture extends FaitSurUneCible {
+  genre: 'monture';
+  /** La monture, son id de combattant et son nom à la naissance du fait. */
+  monture: Designe;
+  valeur: 1 | -1;
+}
+
 /** La Durée d'une maladie portée allongée (+) ou raccourcie (−) de `valeur` jours ; 0 : inchangée. EDOC 08 l.122 ;
  *  LDB 41 l.84 ; MSRC 04 l.186, l.241 ; LDB 20 l.200 */
 export interface FaitDeDureeDeMaladie extends FaitSurUneCible {
@@ -352,7 +371,7 @@ export type FaitDePlanDInvention = FaitSurUneCible & { genre: 'planDInvention'; 
 /** Un fait que le journal dit par une phrase (`redigerLEntree`). */
 export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding
   | FaitDeTrainDeVie | FaitDeGages | FaitDeLogement | FaitDeMort | FaitDeMortSuspendue | FaitDeRetrait | FaitDeReserve | FaitDePeche | FaitDAcquisition | FaitDePx | FaitDEffet | FaitDePlanDInvention | FaitDePsychologie
-  | FaitDeSequelle | FaitDePrivation | FaitDeMaladie | FaitDeDureeDeMaladie | FaitDAideMedicale | FaitDIvresse | FaitDObjet;
+  | FaitDeSequelle | FaitDePrivation | FaitDeMaladie | FaitDeMutation | FaitDeMonture | FaitDeDureeDeMaladie | FaitDAideMedicale | FaitDIvresse | FaitDObjet;
 
 export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix;
 
@@ -365,7 +384,7 @@ export function faitDObjet(cible: Pick<Combatant, 'id' | 'kind' | 'bodyShape'>, 
 export function faitDObjet(cible: Pick<Combatant, 'id' | 'kind' | 'bodyShape'>, objet: ObjetTenu, issue: IssueDObjet): FaitDObjet;
 export function faitDObjet(cible: Pick<Combatant, 'id' | 'kind' | 'bodyShape'>, objet: { armure: HitLocation } | ObjetTenu, issue: IssueDObjet): FaitDObjet {
   const forme = 'armure' in objet && cible.bodyShape ? { forme: cible.bodyShape } : {};
-  return { genre: 'objet', cible: cible.id, camp: campOf(cible), objet, ...forme, valeur: issue === 'usee' || issue === 'brisee' ? -1 : 0, issue } as FaitDObjet;
+  return { genre: 'objet', cible: cible.id, camp: campOf(cible), objet, ...forme, valeur: issue === 'usee' || issue === 'brisee' || issue === 'perdue' ? -1 : 0, issue } as FaitDObjet;
 }
 
 /** Le fait de prix de `valeur` points de pourcentage (signée) dans le sens `sens`, marchandé par `cible`, du `prix`

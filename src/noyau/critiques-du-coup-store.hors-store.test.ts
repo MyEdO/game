@@ -28,6 +28,7 @@ import { nomDe } from '../engine/nom';
 import { texteRedige } from '../hote/journal.testkit';
 import { texteDe } from '../engine/journal.testkit';
 import { faitsDe } from '../engine/faits';
+import { drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -532,7 +533,7 @@ function carreauEnCombat(): { mage: Combatant; cible: Combatant } {
   cible.items = (cible.items ?? []).filter((i) => i.kind !== 'armor');
   return { mage, cible };
 }
-const incantationCritique: CastResult = { cast: true, roll: 20, target: 90, sl: 4, isCritical: true, isFumble: false };
+const incantationCritique: CastResult = { cast: true, roll: 20, target: 90, sl: drFixe(4), isCritical: true, isFumble: false };
 
 describe("Mort subite : l'Incantation critique d'un Projectile magique (LDB 18 l.44)", () => {
 

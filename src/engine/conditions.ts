@@ -2,11 +2,13 @@
  * États (conditions) — Livre de base, chapitre « États ».
  * Gestion minimale pour le combat tactique : ajout, empilement, retrait.
  */
+import { elanDe, perdreLElan } from './elan';
 import type { IconId } from '../data/schemas/icons';
 import type { FabriqueDId } from './fabriqueDId';
 import {
   Combatant,
   ActiveEffect,
+  type LigneDeDR,
   ConditionInstance,
   effectRef,
   type ModLine,
@@ -17,9 +19,9 @@ import {
   type RaisonDuRetrait,
   type CauseDuDeces,
 } from './types';
-import { evalCondition, walkFlow } from './flowCore';
+import { evalCondition, flowLitLaCondition, walkFlow } from './flowCore';
 import { conditionLockCtx } from './actorView';
-import { tickRound, type Duration } from './duration';
+import { tickRound, tickTurn, type Duration } from './duration';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -58,6 +60,7 @@ import { cappedHealAmount } from './healing';
 // cycle runtime (structures→capabilities→disease→conditions) : appelés à la lecture d'un combattant, jamais à l'init
 import {
   isInanimate,
+  isObjet,
 } from './structures';
 import { hasTalent } from './magic';
  // cycle runtime (magic→combat→conditions) : appelé à la lecture de la Mort subite, jamais à l'init
@@ -151,17 +154,29 @@ export function conditionSeverity(id: string, cat: Catalogue = catalogueDuProces
   return etatExige(id, cat).severity ?? 10;
 }
 
+/** Ce que la pose d'un État fait au porteur : `elanEnJeu`, l'élan qu'il avait et que la pose lui fait perdre, elle-même
+ *  ou par l'effet qui la lit (`laPerteDElanRevientALEffet`). CRB 042 l.7 ; CRB 021 l.518 */
+export interface FaitsDeLaPose { elanEnJeu: boolean }
+
+/** `c` porte-t-il un Talent dont un effet au gain d'un État lit la Condition `elanEnJeu` : la perte d'élan de la pose
+ *  revient à cet effet. CRB 021 l.518 */
+function laPerteDElanRevientALEffet(c: Combatant, cat: Catalogue): boolean {
+  return effectiveTalents(c, cat).some((t) => entreeDe('talents', t.talentId, cat)?.effects
+    ?.some((e) => e.trigger === 'onGainCondition' && flowLitLaCondition(e.flow, 'elanEnJeu')));
+}
+/** La réaction à la pose d'un État, posée par `setConditionGainedHook`. */
+export type ReactionALEtat = (c: Combatant, name: string, faits: FaitsDeLaPose) => void;
 /**
  * Hook injecté (inversion de dépendance) appelé quand `c` GAGNE un État (nouveau ou empilé) — le
  * moteur reste PUR (il ne connaît ni le store, ni les triggers). Le noyau le pose (`brancherLeJeu`)
  * pour câbler le déclencheur `onGainCondition` (Mâchoires d'acier : « chaque fois que vous gagnez un
  * État Sonné »). Absent ⇒ aucune réaction (création de perso, effets hors combat, tests purs).
  */
-let onConditionGained: ((c: Combatant, name: string) => void) | undefined;
+let onConditionGained: ReactionALEtat | undefined;
 /** Pose le hook et REND le précédent : un poseur temporaire (sonde, jeu de test) peut ainsi le remettre
  *  à l'identique au lieu de l'éteindre — le câblage du store est un GLOBAL de module, l'effacer laisse
  *  le combat sans déclencheur `onGainCondition` pour tout ce qui tourne ensuite dans le même worker. */
-export function setConditionGainedHook(fn: ((c: Combatant, name: string) => void) | undefined): ((c: Combatant, name: string) => void) | undefined {
+export function setConditionGainedHook(fn: ReactionALEtat | undefined): ReactionALEtat | undefined {
   const precedent = onConditionGained;
   onConditionGained = fn;
   return precedent;
@@ -249,7 +264,8 @@ export function poserEtatAAuteur(
 
 function poserEtatSansBascule(c: Combatant, id: string, value: number, sourceId: string | null, pose: PoseDEtat, duree: DureeDEtat | undefined, cat: Catalogue): void {
   etatExige(id, cat);
-  if (c.advantage !== 0 && !groupAdvantage(cat)) c.advantage = 0; // LDB 16 l.7
+  const faits: FaitsDeLaPose = { elanEnJeu: elanDe(c) !== 0 && !groupAdvantage(cat) };
+  if (faits.elanEnJeu && !laPerteDElanRevientALEffet(c, cat)) perdreLElan(c, 'tout', 'etat', cat); // LDB 16 l.7 ; CRB 042 l.7
   const { escapeStrength, escapeThreshold, entangleOnFail, struggleDamage, lockedUntil, unlockBy, difficulte, derivedFrom } = pose;
   const existing = c.conditions.find((x) => x.id === id);
   if (existing) {
@@ -281,7 +297,7 @@ function poserEtatSansBascule(c: Combatant, id: string, value: number, sourceId:
       ...(sourceId != null ? { sourceId } : {}),
     });
   }
-  onConditionGained?.(c, id);
+  onConditionGained?.(c, id, faits);
 }
 
 /** La pose d'un État qui ne peut mettre hors de combat (`EtatSansAuteur`), sans auteur. */
@@ -331,8 +347,8 @@ export function raisonVerrouEtat(inst: ConditionInstance, c: Combatant, cat: Cat
   const type = entreeDe('etats', inst.id, cat);
   if (!inst.lockedUntil && !type?.lockedUntil) return undefined; // aucun prédicat : rien à projeter
   const vue = conditionLockCtx(c, cat);
-  if (inst.lockedUntil && !evalCondition(inst.lockedUntil, vue)) return t('cond.locked');
-  if (type?.lockedUntil && !evalCondition(type.lockedUntil, vue)) return type.lockedReason ?? t('cond.locked');
+  if (inst.lockedUntil && !evalCondition(inst.lockedUntil, vue, cat)) return t('cond.locked');
+  if (type?.lockedUntil && !evalCondition(type.lockedUntil, vue, cat)) return type.lockedReason ?? t('cond.locked');
   return undefined;
 }
 
@@ -346,7 +362,7 @@ export function raisonVerrouDe(c: Combatant, name: string, cat: Catalogue = cata
  *  LDB 17 l.61) — EFFECTIVES : même plafond que le soin lui-même (`cappedHealAmount`, LDB 62 l.250). */
 export function soinDeDetermination(c: Combatant, conditionId: string, cat: Catalogue = catalogueDuProcessus('bibliotheque')): number {
   etatExige(conditionId, cat);
-  return cappedHealAmount(c, entreeDe('etats', conditionId, cat)?.resolveHeals ?? 0);
+  return cappedHealAmount(c, entreeDe('etats', conditionId, cat)?.resolveHeals ?? 0, cat);
 }
 
 /** L'acte de soin qui lève `inst` : son verrou d'acte, ou l'Aide médicale qui finit un État de rencontre. LDB 18 l.53 */
@@ -719,7 +735,7 @@ function srcLabel(src: CodexTarget | undefined, nature: string, cat: Catalogue):
 // `charMod` là-bas) le lisent sans cycle d'import. Ré-exporté pour ses consommateurs.
 import { passivePartLine } from './trauma';
 import { nomDe } from './nom';
-import { determinationDe } from './talentEffects';
+import { determinationDe, effectiveTalents } from './talentEffects';
 import { ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from './journal';
 export { passivePartLine };
 
@@ -805,14 +821,19 @@ function etatScopeApplies(op: Extract<GameOp, { op: 'testMod' }>, ctx: EtatTestC
  *  `movement` : contexte du Test COURANT, opposé aux gates portés par l'effet (`testModHand`/
  *  `testModMovementOnly`) — absents des DEUX côtés = mod global (comportement historique). */
 export function activeCharTestModParts(c: Combatant, ck: import('./types').CharKey, ctx: { weaponHand?: Main; movement?: boolean } = {}): ModLine[] {
-  const out: ModLine[] = [];
-  for (const e of c.activeEffects ?? []) {
-    if (e.testModChar !== ck) continue;
-    if (e.testModHand != null && e.testModHand !== ctx.weaponHand) continue;
-    if (e.testModMovementOnly && !ctx.movement) continue;
-    if (e.testMod) out.push({ label: e.label, value: e.testMod, famille: 'jet', ref: effectRef(e) });
-  }
-  return out;
+  return effetsDuTestDeCarac(c, ck, ctx).flatMap((e) => (e.testMod ? [{ label: e.label, value: e.testMod, famille: 'jet' as const, ref: effectRef(e) }] : []));
+}
+
+/** Les effets ACTIFS qualifiés par Caractéristique qui pèsent sur le Test de `ck` dans le contexte `ctx`. */
+function effetsDuTestDeCarac(c: Combatant, ck: import('./types').CharKey, ctx: { weaponHand?: Main; movement?: boolean }): ActiveEffect[] {
+  return (c.activeEffects ?? []).filter((e) => e.testModChar === ck
+    && (e.testModHand == null || e.testModHand === ctx.weaponHand)
+    && (!e.testModMovementOnly || !!ctx.movement));
+}
+
+/** Le pendant de DR de `activeCharTestModParts` : les `testModDR` des mêmes effets. CRB 024 l.58-75 */
+export function activeCharTestDRParts(c: Combatant, ck: import('./types').CharKey, ctx: { weaponHand?: Main; movement?: boolean } = {}): LigneDeDR[] {
+  return effetsDuTestDeCarac(c, ck, ctx).flatMap((e) => (e.testModDR ? [{ label: e.label, dr: e.testModDR, famille: 'jet' as const, ref: effectRef(e) }] : []));
 }
 
 /** Σ de `activeCharTestModParts` — SOURCE UNIQUE (l'affichage et le jet lisent les mêmes composantes). */
@@ -895,7 +916,7 @@ export function meleeAttackerBonus(target: Combatant, opts: { flankRear?: boolea
 
 /**
  * Avantage(s) GAGNÉ(s) par l'assaillant qui frappe `target` en mêlée — lu en DONNÉES (`passive`
- * `incomingAdvantage` melee/all, kind `etat`). Sonné : « +1 Avantage avant l'attaque » (LDB 16 l.125).
+ * `incomingAdvantage` melee/all, kind `etat`). LDB 16 l.125.
  * Non-cumul : le MEILLEUR seul (comme `meleeAttackerBonus`). ≠ bonus de TOUCHE (`meleeAttackerBonus`).
  */
 export function incomingMeleeAdvantage(target: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
@@ -945,7 +966,7 @@ export function canTakeAction(c: Combatant, cat: Catalogue = catalogueDuProcessu
  *  et pas déjà en Frénésie. Prédicat du geste `entrerEnFrenesie`, joué par le joueur et par l'IA. LDB 21 l.31 ;
  *  LDB 13 l.106 ; LDB 16 l.125 */
 export function peutEntrerEnFrenesie(c: Combatant, cat: Catalogue = catalogueDuProcessus('bibliotheque')): boolean {
-  return canTakeAction(c, cat) && isFrenzyCapable(c) && !isFrenzied(c);
+  return canTakeAction(c, cat) && isFrenzyCapable(c, cat) && !isFrenzied(c);
 }
 
 /** États portés par `c` dont la DONNÉE déclare `restrictsAction` (Brisé : Mouvement + Action verrouillés
@@ -1030,7 +1051,7 @@ export function removeActiveEffects(c: Combatant, pred: (e: ActiveEffect) => boo
   const removed = c.activeEffects.filter(pred);
   if (!removed.length) return [];
   c.activeEffects = c.activeEffects.filter((e) => !pred(e));
-  dropExpiredGrantedTraits(c, removed); // traits accordés (op grantTrait) retirés avec leur effet
+  dropExpiredGrantedTraits(c, removed, cat); // traits accordés (op grantTrait) retirés avec leur effet
   const rendus = dropExpiredGrantedResources(c, removed); // Chance/Destin accordés (gainResource) non dépensés
   dropExpiredGrantedWeapons(c, removed, cat); // armes invoquées/naturelles accordées : loadout recomposé
   if (removed.some((e) => e.grantedMutation)) rapprocherDesMutations(c, () => dropExpiredGrantedMutations(c, removed), recueil ?? [], cat); // mutation TEMPORISÉE (op rollMutation) détachée
@@ -1066,7 +1087,7 @@ export const echuAHorloge = (a: number) => (e: ActiveEffect): boolean => e.durat
 export function reposerLesEffetsActifs(c: Combatant, effets: readonly ActiveEffect[], cat: Catalogue = catalogueDuProcessus()): void {
   c.activeEffects = structuredClone([...effets]);
   for (const e of c.activeEffects) {
-    if (e.grantedTrait) grantTrait(c, e.grantedTrait);
+    if (e.grantedTrait) grantTrait(c, e.grantedTrait, undefined, cat);
     if (e.grantedPsychTrait) grantPsychTrait(c, e.grantedPsychTrait.type, e.grantedPsychTrait.cible, e.grantedPsychTrait.src);
     for (const pt of e.suppressedPsych ?? []) c.psychTraits = sansLeTraitPsy(c.psychTraits ?? [], pt) ?? c.psychTraits;
   }
@@ -1156,6 +1177,16 @@ export function resolvePlusExtension(
   return { journal: [...echus.map((x) => ligneDeFinDEffet(c, x.label)), ...porte], echus };
 }
 
+/** La fin d'un Turn de `parId`, joué ou sauté : les effets de `c` qui durent jusqu'à la fin de son prochain Turn en
+ *  passent une (`tickTurn`), et échoient à la dernière. CRB 021 l.63 */
+export function ecoulerLeTourDe(c: Combatant, parId: string, cat: Catalogue = catalogueDuProcessus()): RetraitDEffets {
+  if (!c.activeEffects?.some((e) => e.duration.scale === 'tours' && e.duration.par === parId)) return { journal: [], echus: [] };
+  for (const e of c.activeEffects) e.duration = tickTurn(e.duration, parId);
+  const porte: Applique = [];
+  const { echus } = echoirLesEffets(c, (e) => e.duration.scale === 'tours' && e.duration.left <= 0, porte, cat);
+  return { journal: [...echus.map((e) => ligneDeFinDEffet(c, e.label)), ...porte], echus };
+}
+
 /**
  * Décrément des DURÉES à la frontière de Round — SOURCE UNIQUE (effets magiques temporisés, États de
  * sort, contrecoups d'incantation en Rounds, réserve de Focalisation aboutie) : un SEUL point décrémente les
@@ -1219,7 +1250,7 @@ export function nightmareCheck(
   out: { base: number; result: TestResult }[] | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): string[] {
-  const res = rollTest({ porteur: c.id, teste: TEST_DES_CAUCHEMARS }, calme, 'facile', rng);
+  const res = rollTest({ porteur: c.id, teste: TEST_DES_CAUCHEMARS }, calme, 'facile', rng, undefined, undefined, cat);
   out?.push({ base: calme, result: res });
   if (res.success) return [t('cond.nightmareNone', { name: nomDe(c) })];
   poserEtat(c, COND.extenue, 1, null, {}, undefined, cat);
@@ -1261,18 +1292,19 @@ export function usesSuddenDeath(c: Combatant, cat: Catalogue = catalogueDuProces
 
 /** Mort subite qui met hors de combat à 0 Blessure, sans Inconscient : `aa` seulement (AA 07 l.65). En
  *  `ldb`, la sortie passe par le dépassement (LDB 18 l.46), qui pose l'Inconscient. */
-function horsDeCombatParMortSubite(c: Combatant, cat: Catalogue): boolean {
+export function horsDeCombatParMortSubite(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return !!c.wounds && c.wounds.current <= 0 && regle('combat-aa-blessures', cat) === 'aa' && usesSuddenDeath(c, cat);
 }
 
-/** Hors de combat : mort, ou Inconscient, ou figurant sorti par la Mort Subite, ou COQUE coulée. Un héros
- *  à 0 PB reste actif (À Terre) — pas hors de combat (LDB 18 l.15). Une Structure ou une coque à 0 reste
- *  en jeu (AA 10 l.114, MDG 13 l.656, MSRC 07 l.74). */
+/** Hors de combat : mort, ou Inconscient, ou figurant sorti par la Mort Subite, ou COQUE coulée, ou objet noté BE et B
+ *  brisé à 0 Blessure (EDO 11 l.89-95). Un héros à 0 PB reste actif (À Terre) — pas hors de combat (LDB 18 l.15). Une
+ *  Structure ou une coque à 0 reste en jeu (AA 10 l.114, MDG 13 l.656, MSRC 07 l.74). */
 export function isOutOfAction(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   // Un OBJET INERTE servi (affût d'artillerie) n'est jamais une PERTE par Blessures (il en a 0, immune) :
   // « hors de combat » seulement s'il est explicitement retiré (détruit hors-combat / éjecté de la rencontre).
   if (c.inert) return c.dead === true || c.outOfRencontre === true;
   if (isVehicle(c)) return c.dead === true || c.outOfRencontre === true || porteEtat(c, ETATS_HORS_DE_COMBAT.vehicule); // MDG 13 l.674
+  if (isObjet(c)) return c.dead === true || c.outOfRencontre === true || c.wounds.current <= 0;
   return c.dead === true || c.outOfRencontre === true || porteEtat(c, ETATS_HORS_DE_COMBAT.personne) || horsDeCombatParMortSubite(c, cat);
 }
 
@@ -1373,9 +1405,9 @@ export function loseWounds(
   const perdues = Math.min(amount, c.wounds.current);
   basculerHorsDeCombat(c, auteur, () => { c.wounds.current -= perdues; }, cat);
   a.push(entreeDeFait(c, { genre: 'blessures', cible: c.id, camp: campOf(c), valeur: -perdues, ...(mitigation ? { mitigation } : {}) }));
-  const avantage = c.advantage ?? 0;
+  const avantage = elanDe(c);
   if (avantage !== 0 && !groupAdvantage(cat)) {
-    c.advantage = 0; // LDB 14 l.219
+    perdreLElan(c, 'tout', 'degats', cat); // LDB 14 l.219 ; CRB 037 l.17
     if (avantage > 0) a.push(entreeDeFait(c, { genre: 'avantage', cible: c.id, camp: campOf(c), valeur: -avantage, total: 0 }));
   }
   if (c.wounds.current <= 0 && !c.dead) applyZeroWounds(c, auteur, a, cat);

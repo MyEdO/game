@@ -71,21 +71,30 @@ export type Chiffrage = { ok: true; cout: number } | { ok: false; raison: string
  *  LDB 07 l.51-70, l.91 ; CRB 045 l.33-52 ; CRB 018 l.69 ; LDB 77 l.108 */
 export function coutDeLAugmentation(hero: Combatant, cible: CibleDAugmentation, inCareer = true, discount = 0, cat: Catalogue = catalogueDuProcessus()): Chiffrage {
   if (cible.kind === 'caracteristique' && caracteristiqueInexistante(hero, cible.char, cat)) return { ok: false, raison: t('adv.caracteristiqueInexistante') };
-  const m = modeleDe(hero);
-  const deja = augmentationsAchetees(hero, cible);
+  const base = prixDeLAugmentation(hero, cible.kind, augmentationsAchetees(hero, cible), cat);
+  if (base === undefined) return { ok: false, raison: t('adv.tableEpuisee') };
+  return { ok: true, cout: inCareer ? Math.max(1, base - discount) : base * modeleDe(hero).horsCarriere.coefficient };
+}
+
+/** Le prix en carrière de l'Augmentation de rang `rang` (0 : la première) d'une Caractéristique ou d'une Compétence, sur la
+ *  table du modèle de `hero` ; `undefined` au-delà d'une table fermée. LDB 07 l.51-70 ; CRB 045 l.33-52 */
+export function prixDeLAugmentation(hero: Pick<Combatant, 'progression'>, kind: CibleDAugmentation['kind'], rang: number, cat: Catalogue = catalogueDuProcessus()): number | undefined {
   const table = tablesDeCout(cat)[cleDeProgression(hero)];
-  const i = findTableEntryIndex(table, deja);
-  if (i < 0) return { ok: false, raison: t('adv.tableEpuisee') };
-  const bande = table[i];
-  const base = cible.kind === 'caracteristique' ? bande.coutCarac : bande.coutCompetence;
-  return { ok: true, cout: inCareer ? Math.max(1, base - discount) : base * m.horsCarriere.coefficient };
+  const i = findTableEntryIndex(table, rang);
+  if (i < 0) return undefined;
+  return kind === 'caracteristique' ? table[i].coutCarac : table[i].coutCompetence;
 }
 
 /** Coût en PX de la prochaine prise du Talent (`talentId`, `spec`) par `hero` (`talentAcquisitions`). LDB 07 l.105,
  *  l.156 ; CRB 045 l.60 */
 export function coutDuTalent(hero: Combatant, talentId: string, spec: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
+  return prixDuTalent(hero, talentAcquisitions(hero, talentId, spec, cat));
+}
+
+/** Le prix en PX d'une prise de Talent quand `prises` sont déjà faites, au modèle de `hero`. LDB 07 l.105 ; CRB 045 l.60 */
+export function prixDuTalent(hero: Pick<Combatant, 'progression'>, prises: number): number {
   const { base, parPrise } = modeleDe(hero).coutDuTalent;
-  return base + parPrise * talentAcquisitions(hero, talentId, spec, cat);
+  return base + parPrise * prises;
 }
 
 const PORTEE_DES_TALENTS = { niveau: talentSlots, cumul: talentSlotsUpTo } as const;

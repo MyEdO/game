@@ -2,17 +2,18 @@
  * LA DÉROUTE D'UNE BANDE (MyEdO/game#5539) : chaque camp de la rencontre est une bande, figée à l'ouverture du combat.
  * Ses pertes (tués ou réduits à 0 Blessure), que `checkBattleOver` balaie, et les sorts qui la visent font tester le
  * Commandement de son chef ; l'échec, ou ses tués et hors de combat au-delà du seuil de fuite, la font fuir : chaque membre
- * debout sort de la rencontre (`exitReason: 'fuite'`), et `checkBattleOver` en tire l'issue. Règles optionnelles `deroute-seuil-premier-test`, `deroute-difficulte`,
- * `deroute-seuil-fuite`. MSRC 14 l.163-165 ; AU1 10 l.387 ; LDB 13 l.19 ; LDB 75 l.7
+ * debout sort de la rencontre (`exitReason: 'fuite'`), et `checkBattleOver` en tire l'issue. La morale de la rencontre
+ * (`EncounterDef.deroute`), celle de ses adversaires du groupe, remplace pour eux en entier les règles optionnelles
+ * `deroute-seuil-premier-test`, `deroute-difficulte`, `deroute-seuil-fuite` ; sa coque au contact d'une coque adverse,
+ * la bande est à l'abordage. MSRC 14 l.163-165 ; AU1 10 l.387 ; LDB 13 l.19 ; LDB 75 l.7
  */
-import { isOutOfAction, sortirDeLaRencontre } from '../engine/conditions';
+import { horsDeCombatParMortSubite, isOutOfAction, sortirDeLaRencontre } from '../engine/conditions';
 import { isVehicle } from '../engine/coque';
 import type { Applique } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
 import { rule } from '../engine/policy';
 import { isPsychImmune } from '../engine/psychology';
 import { campOf, type Camp } from '../engine/relations';
-import { partyBest } from '../engine/skills';
 import type { Combatant } from '../engine/types';
 import { combatStakeRef } from '../data';
 import { t } from '../i18n';
@@ -20,7 +21,8 @@ import type { CombatHook } from './combatHooks';
 import type { Get, Set } from './flowTypes';
 import type { BattleState, Jeu } from './etat';
 import { inBattleId, meneurDuMonde } from './monde/combatants';
-import { pushMono, type RollRequest } from './rollSeam';
+import { pontsAuContact, provenanceDesNavires } from './planDeNavire';
+import { pushMono, testeurDOffice, type RollRequest } from './rollSeam';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 
 const DEROUTE = 'deroute';
@@ -34,8 +36,35 @@ const estMembre = (c: Combatant): boolean => !c.inert && !c.mountable && !isVehi
 /** Une perte qui compte au Test : tué, hors de combat ou réduit à 0 Blessure. MSRC 14 l.163 */
 const estUnePerte = (c: Combatant): boolean => isOutOfAction(c) || (!!c.wounds && c.wounds.current <= 0);
 
-const membresDe = (battle: BattleState, camp: Camp): Combatant[] =>
-  (battle.bandes?.[camp]?.effectif ?? []).flatMap((id) => inBattleId(battle, id) ?? []);
+/** Un abordeur tué : mort, ou mis hors de combat par la Mort subite (LDB 18 l.46 laisse ce choix au MJ). MSRC 14 l.165 */
+const estTue = (c: Combatant): boolean => c.dead === true || horsDeCombatParMortSubite(c);
+
+const enBataille = (battle: BattleState, ids: readonly string[] = []): Combatant[] => ids.flatMap((id) => inBattleId(battle, id) ?? []);
+
+const membresDe = (battle: BattleState, camp: Camp): Combatant[] => enBataille(battle, battle.bandes?.[camp]?.effectif);
+
+/** La morale de la bande `camp` : celle de la rencontre pour ses adversaires du groupe, sinon celle des règles
+ *  optionnelles. MSRC 14 l.163-165 ; #5222 */
+const moraleDe = (battle: BattleState, camp: Camp): NonNullable<BattleState['deroute']> => (camp !== 'groupe' ? battle.deroute : undefined)
+  ?? { premierTest: rule('deroute-seuil-premier-test'), difficulte: rule('deroute-difficulte'), fuite: rule('deroute-seuil-fuite') };
+
+/** Relève, pour chaque bande, ses membres posés sur le pont d'une coque d'un autre camp (ses abordeurs, cumulés), et la
+ *  passe à l'abordage quand une coque de son camp touche une coque adverse (`pontsAuContact`). MSRC 14 l.165 */
+function releverLAbordage(get: Get, battle: BattleState): void {
+  const { scene, catalogue: cat } = get();
+  if (!scene || !battle.bandes) return;
+  const { cases } = provenanceDesNavires(scene, cat);
+  const coques = battle.combatants.filter((c) => isVehicle(c) && !isOutOfAction(c));
+  for (const camp of Object.keys(battle.bandes) as Camp[]) {
+    const bande = battle.bandes[camp]!;
+    for (const c of membresDe(battle, camp)) {
+      const coque = c.pos && inBattleId(battle, cases.get(`${c.pos.x},${c.pos.y},${c.pos.z ?? 0}`) ?? '');
+      if (coque && campOf(coque) !== camp && !bande.abordeurs?.includes(c.id)) (bande.abordeurs ??= []).push(c.id);
+    }
+    const auContact = coques.some((h) => campOf(h) === camp && coques.some((o) => campOf(o) !== camp && pontsAuContact(scene, h.id, o.id, cat)));
+    if (auContact) bande.aLAbordage = true;
+  }
+}
 
 /** Une étape de déroute de la bande `camp` attend-elle sa validation (au curseur de sa séquence ou derrière) ? */
 const etapeEnAttente = (s: Jeu, camp: Camp): boolean =>
@@ -44,7 +73,7 @@ const etapeEnAttente = (s: Jeu, camp: Camp): boolean =>
 /** Le chef de la bande parmi ses membres debout : le meneur pour le groupe, sinon le premier au meilleur Commandement. */
 function chefDe(s: Jeu, camp: Camp, aptes: Combatant[]): Combatant | undefined {
   const meneur = camp === 'groupe' ? meneurDuMonde(s) : undefined;
-  return aptes.find((c) => c.id === meneur?.id) ?? partyBest(aptes, COMMANDEMENT)?.actor;
+  return aptes.find((c) => c.id === meneur?.id) ?? testeurDOffice({ membres: aptes, sansSoutien: true }, COMMANDEMENT, 'chef')?.actor;
 }
 
 /** Chaque membre encore debout la quitte en fuyant, sauf l'immunisé à la Psychologie ; rend les faits du journal.
@@ -60,17 +89,22 @@ function fuir(membres: Combatant[]): Applique {
  *  chaque membre debout est immunisé à la Psychologie ne fait ni l'un ni l'autre. Rend les faits de la fuite.
  *  MSRC 14 l.163-165 ; AU1 10 l.387 ; LDB 85 l.179 */
 function peserLaBande(get: Get, set: Set, battle: BattleState, camp: Camp): EntreeDuJournal[] {
+  const bande = battle.bandes![camp]!;
   const membres = membresDe(battle, camp);
   const debout = membres.filter((c) => !isOutOfAction(c));
   if (membres.some((c) => c.exitReason === 'fuite') || debout.every((c) => isPsychImmune(c))) return [];
-  const effectif = battle.bandes?.[camp]?.effectif.length ?? 0;
-  if ((membres.length - debout.length) * 100 > effectif * rule('deroute-seuil-fuite')) return fuir(membres);
+  const morale = moraleDe(battle, camp);
+  const abordage = bande.aLAbordage ? morale.abordage : undefined;
+  const abordeurs = enBataille(battle, bande.abordeurs);
+  if (abordage && abordeurs.filter(estTue).length * 100 > abordeurs.length * abordage.fuiteDesAbordeurs) return fuir(membres);
+  const effectif = bande.effectif.length;
+  if (morale.fuite !== undefined && (membres.length - debout.length) * 100 > effectif * morale.fuite) return fuir(membres);
   const pertes = membres.filter(estUnePerte).length;
-  if (pertes * 100 < effectif * rule('deroute-seuil-premier-test') || etapeEnAttente(get(), camp)) return [];
+  if (pertes * 100 < effectif * morale.premierTest || etapeEnAttente(get(), camp)) return [];
   const chef = chefDe(get(), camp, debout);
   if (!chef) return [];
   pushMono(set, (index) => ({
-    id: `${DEROUTE}-${index}`, kind: DEROUTE, actor: chef, ligne: { test: COMMANDEMENT }, difficulty: rule('deroute-difficulte'),
+    id: `${DEROUTE}-${index}`, kind: DEROUTE, actor: chef, ligne: { test: COMMANDEMENT }, difficulty: abordage?.difficulte ?? morale.difficulte,
     label: t('deroute.test'), meta: { bande: camp }, stake: combatStakeRef('combat-deroute'),
   }));
   return [];
@@ -80,6 +114,7 @@ function peserLaBande(get: Get, set: Set, battle: BattleState, camp: Camp): Entr
  *  bande qui en compte ; rend les faits des fuites. Balayage de `checkBattleOver`, que toute résolution franchit.
  *  MSRC 14 l.163-165 */
 export function peserLesBandes(get: Get, set: Set, battle: BattleState): EntreeDuJournal[] {
+  releverLAbordage(get, battle);
   return (Object.keys(battle.bandes ?? {}) as Camp[]).flatMap((camp) => {
     const bande = battle.bandes![camp]!;
     const neuves = membresDe(battle, camp).filter((c) => estUnePerte(c) && !bande.pertes.includes(c.id));

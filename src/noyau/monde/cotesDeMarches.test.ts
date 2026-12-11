@@ -4,16 +4,24 @@ import { plateauDeLaScene } from './aretes';
 import { emptyScene, type Scene } from './scene';
 import { fillTerrainRect, paintHeight, setEdgeWall } from '../sceneEdit';
 import { METRES_PER_LEVEL, STEP_MAX_M } from './relief';
-import { collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
-import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
-import { catalogueDuBanc } from '../banc.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { LIVRE_DE_SCENE, terrainDeTest } from './sceneCatalogue.testkit';
 
-const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
+const ID_PLANCHER = idDeFixtureSousCatalogue('terrain', 'plancher-de-volee', undefined, catalogueDeTest({}));
+const PLANCHER = terrainDeTest(ID_PLANCHER, { built: true, kitDEscalier: 'bois' });
+const PIERRE = terrainDeTest('pierre-de-volee', { built: true, kitDEscalier: 'pierre' });
+const CAT = catalogueDeTest({
+  'semences-de-scene.json': { ...LIVRE_DE_SCENE['semences-de-scene.json'], terrain: { id: ID_PLANCHER } },
+  'terrains.json': [PLANCHER, PIERRE, ...LIVRE_DE_SCENE['terrains.json'].filter((t) => t.bordDuMonde || t.absence)],
+  'structureAppearance.json': [
+    { id: 'plain', type: 'structureAppearance', label: 'Mur de volée', kit: 'colombage', face: '#886644', post: '#442211' },
+  ],
+});
 
 /** Une scène de 6 × 6 cases du terrain `terrain`, une volée de `largeur` cases de large dans les colonnes 2 et
  *  suivantes, montant vers le nord d'un mètre par case de (·,4) au sol à (·,1) à 3 m, le palier (·,0) à 3 m ; avec
  *  `mur`, un mur à l'ouest de la volée, de (2,1) à (2,4). */
-function volee(largeur = 1, terrain = 'plancher', mur = true): Scene {
+function volee(largeur = 1, terrain = PLANCHER.id, mur = true): Scene {
   let s = fillTerrainRect(emptyScene('volee', 6, 6, CAT), { x: 0, y: 0, w: 6, h: 6 }, terrain);
   for (let x = 2; x < 2 + largeur; x++)
     for (const [y, h] of [[0, 3], [1, 3], [2, 2], [3, 1]] as const) s = paintHeight(s, { x, y }, h, 1);
@@ -41,7 +49,7 @@ describe('cotesDeMarchesDeLaScene — les côtés d’une volée (#4471)', () =>
   });
 
   it('un côté rejoint : sa pose sur le bord est de la case, dehors vers la voisine, famille du kit du terrain', () => {
-    const [cote] = cotesDeMarchesDeLaScene(volee(1, 'pierre'), CAT).filter((c) => c.case.y === 4);
+    const [cote] = cotesDeMarchesDeLaScene(volee(1, PIERRE.id), CAT).filter((c) => c.case.y === 4);
     expect(cote).toMatchObject({
       cle: 'marches|2,4,0|E', case: { x: 2, y: 4, z: 0 }, classe: 'rejointe', famille: 'pierre',
       cases: [{ x: 2, y: 4, z: 0 }, { x: 3, y: 4, z: 0 }], milieu: { x: 2.5, y: 4 }, sens: { x: 0, y: -1 }, bloc: '0/0/0',
@@ -73,13 +81,13 @@ describe('cotesDeMarchesDeLaScene — les côtés d’une volée (#4471)', () =>
 
   it('la place de chaque rampe dans sa suite, rangée dans le sens de ses côtés : gauche au bout -X (son entrée), droite au bout +X, seule sans voisine ou sans rampe', () => {
     const place = (s: Scene) => cotesDeMarchesDeLaScene(s, CAT).map((c) => `${c.case.x},${c.case.y} ${c.cote} ${c.position}`);
-    expect(place(volee(1, 'plancher', false)), 'à l’est le sens va au nord, à l’ouest au sud').toEqual([
+    expect(place(volee(1, PLANCHER.id, false)), 'à l’est le sens va au nord, à l’ouest au sud').toEqual([
       '2,1 E droite', '2,1 O gauche',
       '2,2 E milieu', '2,2 O milieu',
       '2,3 E gauche', '2,3 O droite',
       '2,4 E seule', '2,4 O seule',
     ]);
-    expect(place(paintHeight(volee(1, 'plancher', false), { x: 3, y: 2 }, 2, 1)), 'un limon sans rampe coupe la suite à l’est').toEqual([
+    expect(place(paintHeight(volee(1, PLANCHER.id, false), { x: 3, y: 2 }, 2, 1)), 'un limon sans rampe coupe la suite à l’est').toEqual([
       '2,1 E seule', '2,1 O gauche',
       '2,2 E seule', '2,2 O milieu',
       '2,3 E seule', '2,3 O droite',
@@ -91,7 +99,7 @@ describe('cotesDeMarchesDeLaScene — les côtés d’une volée (#4471)', () =>
     const s = volee();
     const pierre = catalogueDeTest({
       ...livreDe(CAT),
-      'terrains.json': collectionDuCatalogue('terrains', CAT).map((t) => t.id === 'plancher' ? { ...t, kitDEscalier: 'pierre' } : t),
+      'terrains.json': CAT['terrains.json'].map((t) => t.id === PLANCHER.id ? { ...t, kitDEscalier: 'pierre' } : t),
     });
     const bois = cotesDeMarchesDeLaScene(s, CAT);
     const autre = cotesDeMarchesDeLaScene(s, pierre);

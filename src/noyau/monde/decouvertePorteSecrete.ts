@@ -17,6 +17,7 @@ import { sceneMetresPerTile } from '../../geometry/grid';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { rayonEnCases } from './vision';
 import type { RoomFocus } from './rooms';
+import type { Pt } from './path';
 
 /** Un déclencheur EN JEU : authoré (`Trigger`) ou dérivé d'une porte secrète, dont le Flow JOUABLE porte un
  *  Test d'enjeu de catalogue (`testDePorteSecrete`). Même patron d'élargissement que `Layer` (`./scene`). */
@@ -27,8 +28,9 @@ export function porteADecouvrir(scene: Pick<Scene, 'flags'>, seg: WallSeg): bool
   return porteMasquee(scene, seg) && !porteTentee(scene, seg);
 }
 
-/** EDO 08 l.404 · LDB 09 l.399 · LDB 12 l.189 · #700 */
-export function testDePorteSecrete(seg: WallSeg, cat: Catalogue): Flow {
+/** Le Test de découverte de la porte secrète `seg`, à la vue des cases `regarde` de sa face, du côté du testeur.
+ *  EDO 08 l.404 · LDB 09 l.399 · LDB 12 l.189 · CRB 024 l.31 · #700 */
+export function testDePorteSecrete(seg: WallSeg, regarde: readonly Pt[], cat: Catalogue): Flow {
   const secret = secretAuteur(seg);
   if (!secret) throw new Error(`testDePorteSecrete : l'arête (${seg.x},${seg.y},${seg.side}) ne porte pas de porte secrète`);
   const arete = { type: 'setDoor', x: seg.x, y: seg.y, side: seg.side, z: seg.z ?? 0 } as const;
@@ -37,7 +39,7 @@ export function testDePorteSecrete(seg: WallSeg, cat: Catalogue): Flow {
     etapes: [
       { kind: 'effet', effet: { ...arete, attempted: true } as Effect },
       testFlow<Effect>(
-        { skill: { id: 'perception' }, difficulty: secret.difficulty, label: t('eff.porteSecreteTest'), stake: stakeRef('flux', 'perception-detecter', undefined, cat) },
+        { skill: { id: 'perception' }, sense: 'vue', regarde: [...regarde], difficulty: secret.difficulty, label: t('eff.porteSecreteTest'), stake: stakeRef('flux', 'perception-detecter', undefined, cat) },
         flowFromEffects([{ ...arete, revealed: true }, { type: 'journal', desc: t('eff.porteSecreteTrouvee') }] as Effect[]),
         EMPTY_FLOW,
       ),
@@ -68,6 +70,12 @@ export function idDeTriggerDePorte(scene: Pick<Scene, 'id'>, seg: WallSeg): stri
   return `porte-secrete~${encodeURIComponent(scene.id)}~${seg.x}~${seg.y}~${seg.side}~${seg.z ?? 0}`;
 }
 
+/** Les cases de la face découvrable de `seg` (`casesDeFace`), à son étage, que contient `cases` (clés `"x,y,z"`). */
+function casesDeLaFaceDans(seg: WallSeg, cases: ReadonlySet<string>): Pt[] {
+  const z = seg.z ?? 0;
+  return casesDeFace(seg, secretAuteur(seg)!.face).map((c) => ({ ...c, z })).filter((c) => cases.has(`${c.x},${c.y},${z}`));
+}
+
 /** Triggers DÉRIVÉS des portes secrètes à découvrir (`porteADecouvrir`) : un par arête dont une case de
  *  la face découvrable est VUE par le groupe (`casesVues`, clés `"x,y,z"` de la vision canonique
  *  `computeStateVisible` — lumière, fumée, murs). `casesVues` n'est évalué que si une porte est à
@@ -82,8 +90,9 @@ export function triggersDePortesSecretes(scene: Scene, casesVues: () => Readonly
     const face = secretAuteur(seg)!.face;
     const rect = rectDApproche(seg, face, n);
     if (!rect) continue;
-    if (!casesDeFace(seg, face).some((c) => vues.has(`${c.x},${c.y},${rect.z}`))) continue;
-    out.push({ id: idDeTriggerDePorte(scene, seg), rect, flow: testDePorteSecrete(seg, cat) });
+    const regarde = casesDeLaFaceDans(seg, vues);
+    if (!regarde.length) continue;
+    out.push({ id: idDeTriggerDePorte(scene, seg), rect, flow: testDePorteSecrete(seg, regarde, cat) });
   }
   return out;
 }
@@ -96,16 +105,18 @@ export function triggersEnJeu(scene: Scene, casesVues: () => ReadonlySet<string>
 }
 
 /** Portes à découvrir (`porteADecouvrir`) que FOUILLER la pièce `piece` vise : arête à l'étage de la
- *  pièce dont une case de la face découvrable (`casesDeFace`) appartient à la pièce. */
-export function portesDeLaPiece(scene: Scene, piece: RoomFocus): WallSeg[] {
-  return (scene.walls ?? []).filter((seg) => porteADecouvrir(scene, seg)
-    && (seg.z ?? 0) === piece.z
-    && casesDeFace(seg, secretAuteur(seg)!.face).some((c) => piece.tiles.has(`${c.x},${c.y},${piece.z}`)));
+ *  pièce dont une case de la face découvrable appartient à la pièce, avec ces cases (`regarde`). */
+export function portesDeLaPiece(scene: Scene, piece: RoomFocus): { seg: WallSeg; regarde: Pt[] }[] {
+  return (scene.walls ?? []).flatMap((seg) => {
+    if (!porteADecouvrir(scene, seg) || (seg.z ?? 0) !== piece.z) return [];
+    const regarde = casesDeLaFaceDans(seg, piece.tiles);
+    return regarde.length ? [{ seg, regarde }] : [];
+  });
 }
 
 /** Le Flow du geste « Fouiller la pièce » : la découverte (`testDePorteSecrete`) de chaque porte visée,
  *  en UNE séquence — chacune sa difficulté. Aucune porte visée : le Flow VIDE. */
 export function fouilleDeLaPiece(scene: Scene, piece: RoomFocus, cat: Catalogue): Flow {
   const portes = portesDeLaPiece(scene, piece);
-  return portes.length ? { kind: 'sequence', etapes: portes.map((porte) => testDePorteSecrete(porte, cat)) } : EMPTY_FLOW;
+  return portes.length ? { kind: 'sequence', etapes: portes.map(({ seg, regarde }) => testDePorteSecrete(seg, regarde, cat)) } : EMPTY_FLOW;
 }

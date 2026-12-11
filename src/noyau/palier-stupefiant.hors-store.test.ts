@@ -11,7 +11,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { emptyScene } from './monde/scene';
 import { DIFFICULTE_PAR_DEFAUT, type Difficulty } from '../engine/types';
 import { flowFromEffects } from './monde/flow';
-import { evaluateTest } from '../engine/tests';
+import { cibleDuTest, evaluateTest } from '../engine/tests';
 import { composerLeJeu } from '../hote/catalogue';
 import { zonesDeLEcran } from '../hote/ecran';
 import { fenetreADessiner } from '../hote/gestes';
@@ -58,9 +58,9 @@ function desTemoins(cible: number) {
   const doubleReussi = [...DOUBLES].reverse().find((d) => d <= cible)!;
   const doubleRate = DOUBLES.find((d) => d > cible)!;
   const simple = [cible - 1, cible - 2].find((d) => d % 11 !== 0 && d > 5)!;
-  expect(evaluateTest(doubleReussi, cible), 'témoin : double réussi, DR sous +4').toMatchObject({ success: true, isDouble: true, sl: expect.toSatisfy((sl: number) => sl < 4) });
-  expect(evaluateTest(doubleRate, cible), 'témoin : double raté, DR au-dessus de −4').toMatchObject({ success: false, isDouble: true, sl: expect.toSatisfy((sl: number) => sl > -4) });
-  expect(evaluateTest(simple, cible), 'témoin : réussite sans double').toMatchObject({ success: true, isDouble: false, sl: 0 });
+  expect(evaluateTest(doubleReussi, cibleDuTest(cible)), 'témoin : double réussi, DR sous +4').toMatchObject({ success: true, isDouble: true, sl: expect.toSatisfy((sl: number) => sl < 4) });
+  expect(evaluateTest(doubleRate, cibleDuTest(cible)), 'témoin : double raté, DR au-dessus de −4').toMatchObject({ success: false, isDouble: true, sl: expect.toSatisfy((sl: number) => sl > -4) });
+  expect(evaluateTest(simple, cibleDuTest(cible)), 'témoin : réussite sans double').toMatchObject({ success: true, isDouble: false, sl: 0 });
   return { doubleReussi, doubleRate, simple };
 }
 
@@ -71,7 +71,7 @@ describe('la rangée d’un Test de scène porte son palier Stupéfiant (LDB 12 
         const partie = partieAuTest(doubles, difficulte);
         try {
           const cible = partie.etat().pendingTest!.target;
-          const temoin = evaluateTest(de, cible);
+          const temoin = evaluateTest(de, cibleDuTest(cible));
           expect(temoin.isDouble, `témoin : ${de} n’est pas un double`).toBe(false);
           expect(Math.abs(temoin.sl), `témoin : DR de ${de}/${cible} au palier Stupéfiant`).toBeGreaterThanOrEqual(Math.abs(dr));
           expect(Math.sign(temoin.sl)).toBe(Math.sign(dr));
@@ -119,11 +119,11 @@ describe('la rangée d’un Test de scène porte son palier Stupéfiant (LDB 12 
     try {
       const sujet = { teste: { characteristic: 'dexterite' as const }, difficulte: 'intermediaire' as const };
       const nom = fixtureText('Brawn');
-      const reussi = evaluateTest(55, 60);
-      const rate = evaluateTest(66, 60);
+      const reussi = evaluateTest(55, cibleDuTest(60));
+      const rate = evaluateTest(66, cibleDuTest(60));
       expect(redigerLEntree({ sorte: 'jet', camp: campDuJet(nom, sujet, reussi), reussi: true })).toBe('Brawn — Test de Dextérité Intermédiaire (+0) : 55/60, réussi (DR +1, Succès Stupéfiant).');
       expect(redigerLEntree({ sorte: 'jet', camp: campDuJet(nom, sujet, rate), reussi: false })).toBe('Brawn — Test de Dextérité Intermédiaire (+0) : 66/60, échec (DR +0, Échec Stupéfiant).');
-      expect(redigerLEntree({ sorte: 'jet', camp: campDuJet(nom, sujet, evaluateTest(54, 60)), reussi: true })).toBe('Brawn — Test de Dextérité Intermédiaire (+0) : 54/60, réussi (DR +1).');
+      expect(redigerLEntree({ sorte: 'jet', camp: campDuJet(nom, sujet, evaluateTest(54, cibleDuTest(60))), reussi: true })).toBe('Brawn — Test de Dextérité Intermédiaire (+0) : 54/60, réussi (DR +1).');
     } finally {
       partie.fermer();
     }

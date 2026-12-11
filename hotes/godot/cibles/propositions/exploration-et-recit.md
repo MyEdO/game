@@ -26,7 +26,7 @@ document en carton au-dessus du bandeau ; la carte dessinée à la plume.
 ## dialogue
 - La fenêtre du bas : à gauche le héros qui « portera le Test », au centre ses réponses numérotées, un Test
   de Charme en étiquette sur la réponse qui le demande, un prix sur celle qui coûte ; à droite le PNJ, son titre et
-  sa réplique. Le testeur se change au bandeau du jet (`jetRegler('test','testeur', id)`).
+  sa réplique. Les participants se règlent au bandeau du jet (`jetRegler('test','participants', ids)`).
 - À valider : le coût d'une réponse (« 4 sc ») dit sans payeur, le noyau le prend au total des bourses
   (`src/noyau/bourseFlow.ts`, `refusDuMontant`).
 
@@ -148,7 +148,7 @@ document en carton au-dessus du bandeau ; la carte dessinée à la plume.
 ## carte-du-monde-depart-de-nuit (2026-11-17, #4411)
 - « À pied » choisi de nuit, et la porte « Départ de nuit » en fenêtre du bas, à la place du bandeau : sa consigne,
   « Attendre l'aube » armée, « Rester ».
-- Verbes : `fenetreValider('depart')`, `fenetreFermer('depart')` (`src/noyau/modalArbiter.ts:362`).
+- Verbes : `fenetreValider('depart')`, `fenetreFermer('depart')` (`src/noyau/modalArbiter.ts:357`).
 - Règle maison `voyage-heure-de-depart` (#340) : aucune heure de départ aux livres.
 - À valider : la porte en fenêtre du bas plutôt qu'en billet sur la carte ; ce que l'attente coûte (heures) non
   montré.

@@ -1,3 +1,4 @@
+import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -165,7 +166,7 @@ describe('coutures du héros en combat (#2312)', () => {
   it('un effet d’horloge posé hors combat (Exposition au froid) entre dans le combat', () => {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
     const base = effectiveChar(h, 'capacite-de-tir');
-    applyExposureFailure(h, 1, battleRng(), 'froid');
+    applyExposureFailure(h, 1, battleRng(), 'froid', banc.getState().gameTime, banc.getState().catalogue);
     expect(effectiveChar(h, 'capacite-de-tir')).toBeLessThan(base);
     banc.setState({ battle: null, party: [h], pendingCascade: null, pendingRoundStart: null, journal: [] });
     banc.getState().lancerLaScene(testScene());
@@ -177,7 +178,7 @@ describe('coutures du héros en combat (#2312)', () => {
 
   it('l’entrée en rencontre pose les valeurs d’entrée et ne garde que les États persistants', () => {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
-    h.advantage = 3; h.tookCriticalThisFight = true; h.woundDressed = true; h.roundsAtZero = 2; h.soinRencontreUtilise = true;
+    poserLElan(h, 3); h.tookCriticalThisFight = true; h.woundDressed = true; h.roundsAtZero = 2; h.soinRencontreUtilise = true;
     h.dosesDeRencontre = ['potion-de-guerison']; h.marquesDeDose = { 'racine-de-terre': 3 };
     h.engagedWith = ['x']; h.conditions = [{ id: 'au-sol', value: 1 }, { id: 'extenue', value: 1 }] as never;
     const c = entreeEnRencontre(h, []);

@@ -11,6 +11,7 @@
  * au code qu'elle règle (`noyau/tavernFlow.ts`, section « JEUX D'ÉQUIPE »). L'effectif (11) est RAW et
  * vit en donnée ; seule la VALEUR des figurants est maison, et elle est éditable.
  */
+import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -26,6 +27,7 @@ import { refDeRegle } from '../engine/reglesChiffrees';
 import { libelleDeRangee } from './jetsEnVue';
 import { testSkillLabel } from '../data';
 import { texteDe } from '../engine/journal.testkit';
+import { verdictFixe, drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -35,7 +37,7 @@ const MIDDENBALL = findTavernGameById('middenball')!;
 
 function equipe(n: number): Combatant[] {
   const party = tousLesHerosDeScenario(idsDeTest).slice(0, n) as Combatant[];
-  party.forEach((h) => { h.advantage = 0; });
+  party.forEach((h) => { poserLElan(h, 0); });
   banc.setState({ battle: null, party, journal: [], tavernGames: null, pendingCascade: null, sequence: null });
   return party;
 }
@@ -62,7 +64,7 @@ function poseTour(drHeros: number, drFigurantMien: number, drFigurantSien: numbe
     const sien = r.id.startsWith('figurant-o-');
     const figurant = r.id.startsWith('figurant-');
     const sl = sien ? drFigurantSien : figurant ? drFigurantMien : drHeros;
-    return { ...r, result: { roll: 11, target: r.target!, sl, success: true } };
+    return { ...r, result: { roll: 11, target: r.target!, sl: drFixe(sl), success: verdictFixe(true) } };
   });
   const participants = [...pc.participants];
   participants[idx] = { ...band, participants: rows };

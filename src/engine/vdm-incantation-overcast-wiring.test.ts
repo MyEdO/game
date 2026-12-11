@@ -5,12 +5,14 @@
  * garde de non-régression du Livre de base, le volet ON rougit si le point de lecture est
  * débranché.
  */
+import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { evaluateMissile, missileDamageSL, type CastResult } from './magic';
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
+import { drFixe } from './tests.testkit';
 
 const OFF = catalogueDeTest(LIVRE_D_INCANTATION);
 const ON = catalogueDeTest({
@@ -27,7 +29,7 @@ function mk(p: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
     id: 'c', label: 'Sujet', kind: 'heros',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 42, sociabilite: 30 },
-    wounds: blessuresDeBase(14), advantage: 0, conditions: [], movement: 4,
+    wounds: blessuresDeBase(14), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [], talents: [], spells: [], xp: 0,
     ...p,
@@ -37,7 +39,7 @@ function mk(p: Partial<Combatant> = {}): Combatant {
 /** Projectile SANS attribut de Domaine : seuls Dégâts du Sort, DR et BFM entrent dans le calcul. */
 const projectile = { label: 'Trait d’essai', type: 'Magie des Arcanes', missile: true, damage: 4, cn: 2, range: null, target: 1, duration: null, desc: 'Il s’agit d’un Projectile magique avec Dégâts +4.' };
 
-const crit = (sl: number): CastResult => ({ cast: true, roll: 44, target: 60, sl, isCritical: true, isFumble: false });
+const crit = (sl: number): CastResult => ({ cast: true, roll: 44, target: 60, sl: drFixe(sl), isCritical: true, isFumble: false });
 
 describe('missileDamageSL — axe Dégâts (`VDM 02 l.198/207-215`)', () => {
   it('CÂBLAGE : le même appel ne rend pas le même DR ajouté selon l’option', () => {

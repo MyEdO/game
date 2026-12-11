@@ -32,5 +32,5 @@ describe('la bataille des ruines posée pas à pas sur le plateau des pions', ()
       expect(c.horsCombat || gisant(c), `${c.id} reste dans la rencontre`).toBe(true);
       expect([dessin(c.id).contains('gisant'), dessin(c.id).contains('sorti')], c.id).toEqual([!c.sorti, c.sorti]);
     }
-  }, 120_000); // banc : trente héros créés puis quinze contre quinze en cadence auto (MyEdO/game#5203)
+  }, 60_000);
 });

@@ -131,6 +131,7 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
         [...recit.querySelectorAll('#jet [data-place^="fenetre/pleine-"]')].map((p) => p.getAttribute('data-place'))],
       'la bannière de la victoire, la fenêtre du bas et ses trois places').toEqual([true, ['fenetre/pleine-gauche', 'fenetre/pleine-centre', 'fenetre/pleine-droite']]);
       expect(recit.querySelector('.scene-fixe')!.getAttribute('style'), 'la scène du récit posée à l’écran').toMatch(/scale\(/);
+      expect(v.racine.classList.contains('recit-pose'), 'l’écran dit le récit posé (`pions.css`)').toBe(true);
       const listes = [...recit.querySelectorAll<HTMLElement>('[data-place="fenetre/pleine-droite"] .liste-a-choisir')];
       expect(listes.map((l) => l.closest('.ligne-b')!.querySelector('span')!.textContent), 'un objet par ligne du butin').toEqual(['Hache', 'Arc']);
       cliquer(listes[1].querySelector('[data-voir]')!);

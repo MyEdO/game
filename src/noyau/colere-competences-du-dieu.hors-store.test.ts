@@ -22,7 +22,7 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import { aucunDe, desEnSuite } from '../engine/dice.testkit';
 import type { Combatant } from '../engine/types';
 import type { RNG } from '../engine/dice';
-import { texteDe } from '../engine/journal.testkit';
+import { nomDe } from '../engine/nom';
 
 const MAINTENANT = 8 * 60;
 
@@ -103,7 +103,7 @@ describe('Colère des dieux — malus aux Compétences associées à la divinit�
     const effets = structuredClone(soldat.activeEffects ?? []);
     const { lignes } = subirLaColere(soldat, 1, 16, aucunDe);
     expect(soldat.activeEffects ?? []).toEqual(effets);
-    expect(lignes.map((e) => texteDe(e)).join('\n')).toMatch(/aucune Compétence associée à sa divinité/);
+    expect(lignes.filter((e) => e.sorte === 'sansObjet')).toEqual([{ sorte: 'sansObjet', nom: nomDe(soldat), raison: { op: 'deitySkillMod' } }]);
   });
 
   it('dieu sans liste : la rangée est sans effet, aucun dé tiré, et le journal le dit', () => {
@@ -118,6 +118,6 @@ describe('Colère des dieux — malus aux Compétences associées à la divinit�
     const effets = structuredClone(p.activeEffects ?? []);
     const { lignes } = subirLaColere(p, 3, 26, aucunDe, cat);
     expect(p.activeEffects ?? []).toEqual(effets);
-    expect(lignes.map((e) => texteDe(e)).join('\n')).toMatch(/aucune Compétence associée à sa divinité/);
+    expect(lignes.filter((e) => e.sorte === 'sansObjet')).toEqual([{ sorte: 'sansObjet', nom: nomDe(p), raison: { op: 'deitySkillMod' } }]);
   });
 });

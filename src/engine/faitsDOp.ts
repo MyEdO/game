@@ -63,12 +63,16 @@ export function differeesDeRangeeInertes(ops: readonly OpParcourue[], auNavire: 
 
 /** Les ops d'INTERMÈDE jouées sur chaque héros visé, ou posées une fois par rangée source (`jouerLOpDIntermede`,
  *  `noyau/opsDIntermede.ts`). */
-const OPS_D_INTERMEDE_DES_HEROS = ['perteDeBourse', 'revenusDIntermede', 'revenusInterdits', 'depotsDIntermede', 'activitesDIntermede', 'planquePillee', 'failliteBancaire', 'coutDActivite', 'activiteOfferte', 'modificateurDActivite', 'depotsRestreints', 'argentParEchelon', 'faveurAcquise', 'modificateurDuMarche'] as const satisfies readonly GameOp['op'][];
+const OPS_D_INTERMEDE_DES_HEROS = ['perteDeBourse', 'revenusDIntermede', 'revenusInterdits', 'depotsDIntermede', 'activitesDIntermede', 'planquePillee', 'failliteBancaire', 'coutDActivite', 'activiteOfferte', 'modificateurDActivite', 'depotsRestreints', 'argentParEchelon', 'faveurAcquise', 'faveurAcquittee', 'inversionDuJet', 'devoirsDuPouvoirLeves', 'financerUneExpedition', 'rembourser', 'modificateurDuMarche', 'revenusObliges', 'financementInterdit', 'niveauProvisoire', 'interetOffert'] as const satisfies readonly GameOp['op'][];
 /** Les ops d'INTERMÈDE : jouées sur l'état de l'intermède en cours (`noyau/opsDuMonde.ts`), inertes dans `applyOps` ;
  *  `activitesDuGroupe` dépense le budget du groupe à chaque jeu. LDB 22 */
 const OPS_D_INTERMEDE = [...OPS_D_INTERMEDE_DES_HEROS, 'activitesDuGroupe'] as const satisfies readonly GameOp['op'][];
 export type OpDIntermede = Extract<GameOp, { op: (typeof OPS_D_INTERMEDE)[number] }>;
 export const estOpDIntermede = (o: GameOp): o is OpDIntermede => (OPS_D_INTERMEDE as readonly string[]).includes(o.op);
+/** Les ops d'intermède de PÉRIODE DE L'ENTREPRISE : posées sur l'Entreprise du héros visé (`Entreprise.periode`), comme
+ *  toute op de Revenus à `investisseurs` (`noyau/opsDIntermede.ts`). ADE3 09 l.115, l.135 */
+const OPS_DE_PERIODE_DE_L_ENTREPRISE = ['niveauProvisoire', 'interetOffert'] as const satisfies readonly (typeof OPS_D_INTERMEDE_DES_HEROS)[number][];
+export const estOpDePeriodeDeLEntreprise = (o: GameOp): boolean => (OPS_DE_PERIODE_DE_L_ENTREPRISE as readonly string[]).includes(o.op);
 
 /** Les ops de la BÊTE : jouées sur la bête liée de la liste qui les porte (`ContexteDuMonde.bete`) ou, sans elle, sur
  *  les bêtes de chaque héros visé (`noyau/incidentsDeBetes.ts`), inertes dans `applyOps`. LDB 22 l.24, l.103 ;
@@ -89,6 +93,25 @@ export const estOpDePx = (o: GameOp): o is Extract<GameOp, { op: 'px' }> => o.op
  *  `noyau/combatEffects.ts`), inerte dans `applyOps`. */
 export const estOpDuPaiementEnObjets = (o: GameOp): o is Extract<GameOp, { op: 'payerEnObjets' }> => o.op === 'payerEnObjets';
 
+/** Op du FRET DU LIEU où se tient le groupe : résolue une fois par la feuille de scène qui la porte (`apporterDuFret`,
+ *  `noyau/etatsDesLieux.ts`), inerte dans `applyOps`. Lustria 86 l.40 */
+export const estOpDuFretDuLieu = (o: GameOp): o is Extract<GameOp, { op: 'apporterDuFret' }> => o.op === 'apporterDuFret';
+
+/** Op du RAVITAILLEMENT DU LIEU où se tient le groupe : résolue une fois par la feuille de scène qui la porte
+ *  (`echangerDuRavitaillement`, `noyau/etatsDesLieux.ts`), inerte dans `applyOps`. Lustria 86 l.37, l.40 */
+export const estOpDuRavitaillementDuLieu = (o: GameOp): o is Extract<GameOp, { op: 'echangerDuRavitaillement' }> => o.op === 'echangerDuRavitaillement';
+
+/** Les ops des LIEUX : jouées au lieu où se tient le groupe sur sa carte et ses états tenus par lieu (structures et leur ravitaillement, ruine,
+ *  blocus, jungle, coques à quai), une fois par la feuille de scène qui les porte (`noyau/opsDuMonde.ts`), inertes dans
+ *  `applyOps`. Lustria 86 l.48 ; Lustria 87 l.11-91, l.127 */
+const OPS_DES_LIEUX = ['detruireDesStructures', 'ravitaillementEnPlus', 'sinistreDesCoques', 'annoncerLaRuine', 'bloquerLePort', 'jungleQuiAvance', 'defricher'] as const satisfies readonly GameOp['op'][];
+export type OpDesLieux = Extract<GameOp, { op: (typeof OPS_DES_LIEUX)[number] }>;
+export const estOpDesLieux = (o: GameOp): o is OpDesLieux => (OPS_DES_LIEUX as readonly string[]).includes(o.op);
+
+/** L'op du TIRAGE COMMUN : une rangée de table tirée une fois à la porte, ses ops jouées sur chaque héros visé ; inerte
+ *  dans `applyOps`. Lustria 87 l.51 */
+export const estOpDeTirageCommun = (o: GameOp): o is Extract<GameOp, { op: 'tirageCommun' }> => o.op === 'tirageCommun';
+
 /** Op du MARCHÉ D'UN PORT : résolue une fois par la feuille de scène qui la porte (Effet `ops`,
  *  `noyau/combatEffects.ts`), inerte dans `applyOps`. */
 export const estOpDuMarche = (o: GameOp): o is Extract<GameOp, { op: 'marcheDuPort' }> => o.op === 'marcheDuPort';
@@ -104,19 +127,28 @@ export const estOpDeLaTenue = (o: GameOp): o is OpDeLaTenue => (OPS_DE_LA_TENUE 
  *  #5474 */
 export type OpDeDeplacement = Extract<GameOp, { op: 'deplacerCompagnie' }>;
 export const estOpDeDeplacement = (o: GameOp): o is OpDeDeplacement => o.op === 'deplacerCompagnie';
+/** Les ops de l'ENTREPRISE : jouées sur l'Entreprise de chaque héros visé (`entrepriseDuHeros`, `noyau/opsDuMonde.ts`),
+ *  inertes dans `applyOps`. ADE3 07 l.27-29 ; ADE3 09 */
+const OPS_DE_L_ENTREPRISE = [
+  'interetMajore', 'entrepriseSaisie', 'faveurAuCreancier', 'interetMultiplie', 'niveauPerdu', 'detteReduite', 'entrepriseRachetee', 'creancierChange',
+  'evenementDeLaSorte', 'statutDeSource', 'sourceInventee', 'modDeGain', 'suiteDEvenement', 'suiteLevee', 'faveurRabaissee',
+] as const satisfies readonly GameOp['op'][];
+export type OpDeLEntreprise = Extract<GameOp, { op: (typeof OPS_DE_L_ENTREPRISE)[number] }>;
+export const estOpDeLEntreprise = (o: GameOp): o is OpDeLEntreprise => (OPS_DE_L_ENTREPRISE as readonly string[]).includes(o.op);
 /** Les ops du TRAJET terrestre en cours jouées sur chaque héros visé : le Test d'Exposition. EDOC 08 l.233 */
 const OPS_DU_TRAJET_DES_HEROS = ['testDExposition'] as const satisfies readonly GameOp['op'][];
 /** Les ops du MONDE jouées sur les héros que vise la liste qui les porte (`ContexteDuMonde.heros`, `noyau/opsDuMonde.ts`) :
- *  de l'intermède, de la bête, des PX et du trajet. Une liste jouée une fois par héros (conséquence d'une rangée de table
+ *  de l'intermède, de la bête, des PX, du trajet et de l'Entreprise. Une liste jouée une fois par héros (conséquence d'une rangée de table
  *  régionale, `delayed` d'une feuille de groupe, ops des dévots d'un `tirageDeDivinite`) n'admet qu'elles : régime
  *  `opsDesHerosVises`. #5676 */
-const OPS_DES_HEROS_VISES = [...OPS_D_INTERMEDE_DES_HEROS, ...OPS_DE_LA_BETE, 'px', ...OPS_DU_TRAJET_DES_HEROS] as const satisfies readonly GameOp['op'][];
+const OPS_DES_HEROS_VISES = [...OPS_D_INTERMEDE_DES_HEROS, ...OPS_DE_LA_BETE, 'px', ...OPS_DU_TRAJET_DES_HEROS, ...OPS_DE_L_ENTREPRISE] as const satisfies readonly GameOp['op'][];
 export type NomDOpDesHerosVises = (typeof OPS_DES_HEROS_VISES)[number];
 export const estNomDOpDesHerosVises = (op: string): boolean => (OPS_DES_HEROS_VISES as readonly string[]).includes(op);
 export const seJoueSurLesHerosVises = (o: GameOp): boolean => estNomDOpDesHerosVises(o.op);
-/** Les ops du TRAJET terrestre en cours jouées une fois pour le groupe : la Météo du prochain jet, l'Activité de voyage
- *  supplémentaire, l'embuscade de la route et la monture en fuite, retrouvée ou perdue. EDOC 08 l.195, l.227, l.230, l.233 */
-const OPS_DU_TRAJET_DU_GROUPE = ['meteoDuProchainJet', 'activiteDeVoyageSupplementaire', 'embuscadeDeRoute', 'montureEnFuite', 'montureRetrouvee', 'monturePerdue'] as const satisfies readonly GameOp['op'][];
+/** Les ops du TRAJET terrestre en cours jouées une fois pour le groupe : la Météo du prochain jet, le nombre d'Étapes,
+ *  l'Activité de voyage supplémentaire, l'embuscade de la route, le jour de retard et la monture en fuite, retrouvée ou
+ *  perdue. EDOC 08 l.27, l.195, l.227, l.230, l.233 ; LDB 51 l.215 */
+const OPS_DU_TRAJET_DU_GROUPE = ['meteoDuProchainJet', 'etapes', 'activiteDeVoyageSupplementaire', 'embuscadeDeRoute', 'jourDeRetard', 'montureEnFuite', 'montureRetrouvee', 'monturePerdue'] as const satisfies readonly GameOp['op'][];
 /** Les ops du TRAJET terrestre en cours, jouées sans référent par `jouerLesOpsDuMonde` (`noyau/opsDuMonde.ts`), qui
  *  déclare le refus et le geste de chacune. */
 const OPS_DU_TRAJET = [...OPS_DU_TRAJET_DU_GROUPE, ...OPS_DU_TRAJET_DES_HEROS] as const satisfies readonly GameOp['op'][];
@@ -127,9 +159,11 @@ export type OpDuTrajet = Extract<GameOp, { op: NomDOpDuTrajet }>;
 /** L'op `o` est-elle une op du trajet terrestre en cours ? Seul prédicat de la famille. */
 export const estOpDuTrajet = (o: GameOp): o is OpDuTrajet => (OPS_DU_TRAJET as readonly string[]).includes(o.op);
 /** Les ops du MONDE jouées une fois pour le groupe (`money` à `groupe` mis à part, champ réservé du payload) : la tenue,
- *  le déplacement, le marché, le paiement en objets, le dieu tiré, la dépense d'Activités du groupe et celles du trajet ;
+ *  le déplacement, le marché, le paiement en objets, l’apport de fret, l’échange de ravitaillement et les ops des lieux au
+ *  lieu du groupe, le dieu tiré, le tirage commun, la dépense
+ *  d’Activités du groupe et celles du trajet ;
  *  rejouées par héros, elles le seraient N fois : régime `opsDuGroupe`. #5676 */
-const OPS_DU_GROUPE = [...OPS_DE_LA_TENUE, 'payerEnObjets', 'marcheDuPort', 'tirageDeDivinite', 'deplacerCompagnie', 'activitesDuGroupe', ...OPS_DU_TRAJET_DU_GROUPE] as const satisfies readonly GameOp['op'][];
+const OPS_DU_GROUPE = [...OPS_DE_LA_TENUE, 'payerEnObjets', 'apporterDuFret', 'echangerDuRavitaillement', ...OPS_DES_LIEUX, 'marcheDuPort', 'tirageDeDivinite', 'parChance', 'tirageCommun', 'deplacerCompagnie', 'activitesDuGroupe', ...OPS_DU_TRAJET_DU_GROUPE] as const satisfies readonly GameOp['op'][];
 export type NomDOpDuGroupe = (typeof OPS_DU_GROUPE)[number];
 export const estNomDOpDuGroupe = (op: string): boolean => (OPS_DU_GROUPE as readonly string[]).includes(op);
 /** Les ops du MONDE nommées : jouées par `jouerLesOpsDuMonde` (`noyau/opsDuMonde.ts`), inertes dans `applyOps`. #5650 */
@@ -325,6 +359,7 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
  *  `ChampsDOp` pour les ops que l'état du monde joue une fois. */
 interface ChampsDOpDuMonde {
   tirageDeDivinite: 'divinite';
+  parChance: 'chance';
 }
 
 /** DÉCLARATION des dés d'une op du MONDE (#1508) : même canal que `DES_DUNE_OP` (même clé `cleDeDe`, même `DemandeDe`,
@@ -333,6 +368,8 @@ interface ChampsDOpDuMonde {
 const DES_DUNE_OP_DU_MONDE: { [K in keyof ChampsDOpDuMonde]: (o: Extract<GameOp, { op: K }>) => DeDeclare<ChampsDOpDuMonde[K]>[] } = {
   // CRB 046 l.9
   tirageDeDivinite: (o) => [{ champ: 'divinite', spec: { n: 1, sides: o.dieux.length }, libelle: t('op.tirageDeDivinite.de') }],
+  // Lustria 87 l.83
+  parChance: (o) => [{ champ: 'chance', spec: { n: 1, sides: 100 }, libelle: t('op.parChance.de', { chance: o.chance }) }],
 };
 
 /** DÉS QUE CES OPS DU MONDE DEMANDENT À LA PORTE (#1508) : l'énumération de `DES_DUNE_OP_DU_MONDE`, au format de

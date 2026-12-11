@@ -10,7 +10,8 @@ import { garanti } from '../lib/garanti';
 import { nomDuMembre, nomEnVue } from './visionDuGroupe';
 import { effectifDeLaCompagnie, membreParId } from './compagnies';
 import { fateSaveOptions } from '../engine/fortune';
-import { patientsDeLInfirmerie, refusDuPatient } from './acteDeSoin';
+import { refusDuPatient } from './acteDeSoin';
+import { porteursDuGroupe } from './monde/combatants';
 import { findMoraleFactor, payChoices } from '../engine/crewMorale';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { Jeu } from './etat';
@@ -34,16 +35,18 @@ import {
   learnableTalents,
   qualitesDArtisanat,
   type ActivityDef,
-  type ActivityResolver,
 } from '../engine/activities';
 import { describeQuality } from '../engine/qualities/describe';
 import { libelleDePsy } from '../engine/psych/ciblage';
 import { possessionLabel } from '../engine/possession';
 import { ciblesDeDressage } from './dressageDInterlude';
-import { fromBrass, type Money } from '../engine/money';
+import { fromBrass, toBrass, type Money } from '../engine/money';
+import { bourseOf } from '../engine/bourse';
+import { entrepriseDe, entrepriseDuHeros, sourcesARelever, sourcesDeLEntreprise } from './entreprises';
 import { interludeCatalog } from './interludeFlow';
 import {
-  brouillonDe, ciblesDActivite, ouvertureDe, refusDeLaComposition, refusDeLaValeur, type AxeDuBrouillon, type CompositionDActivite,
+  activiteDuVerbe, brouillonDe, ciblesDActivite, objetASpecialiser, ouvertureDe, ouvragesASpecialiser, benedictionsABatir, etablissementsBenis, laisseLaBenedictionALEtablissement, refusDeLaComposition, refusDeLaValeur, sortesABatir, navireAConstruire, bornesDuMontant, developpeLEntreprise, niveauAFinancer, type AxeDuBrouillon,
+  type CompositionDActivite,
 } from './verdictsDInterlude';
 import {
   activitesDuNavireEnResolution, plafondDeMiseDOpportunite, plafondDePlanque, seaActivitiesCatalog, seaActivityBlocked, seaActivityRefus,
@@ -51,7 +54,9 @@ import {
 import { decidingSeat, refusDeDecisionDeGroupe } from './netOwnership';
 import { seatOwns } from './sieges';
 import type { IdDeHeros, IdDeRangee } from './designations';
-import { herosDeLaSeance, type AxeDuGroupe, type AxeDuHerosDeLaSeance } from './partyFlow';
+import { herosDeLaSeance } from './partyFlow';
+import type { AxeDuGroupe, AxeDuHerosDeLaSeance } from '../engine/modeleDeProgression';
+import { recompenseDeLaSeance } from '../engine/session';
 import {
   BAISSES_DE_PRIX_MAX, MODES_DE_MARCHE, catalogEntryOf, contexteDAchat, demandeDuTroc, devisDeTroc, devisDeVente, devisDuPanier, exemplaireCede, libelleDeLaRepartition, objetsAReparer,
   articlesAuRabaisDIntermede, lignesDAchat, optionsDeTroc, titulairesDuRabaisDIntermede, refusDeMarchandage, refusDuPayeur, refusDeRecherche, refusDeRefusDuMarche, refusDuBienDeTroc, sellRefusal, type MerchantState, type ModeDeMarche,
@@ -67,6 +72,8 @@ import { actFirstIds } from './turnEconomy';
 import { preemptShooterIds } from './targeting';
 import type { Combatant, ItemInstance } from '../engine/types';
 import type { LootGear } from './pendings';
+import type { PlaceService } from './worldMap';
+import { litLaBenediction } from '../engine/croissances';
 import { creaturesDeLaRecolte, refusDeDepecer } from './combatEffects';
 import { FORMULES_DES_MARCHES, devisDeLAchat, type FenetreDuMarche } from './cargaison';
 import { bulkCarriers } from './carriers';
@@ -94,19 +101,20 @@ const reglage = <F extends FenetreAChoix>(
   note: null,
 });
 
-/** Le réglage de l'axe numérique `axe` de la fenêtre `fenetre`, sur le héros `pid` d'un choix de rangée : de 0 à la borne
- *  `max` (`null` : l'axe n'est pas ouvert), et sa valeur `courant` ; hors de toute rangée, la forme de l'axe le dit. */
+/** Le réglage de l'axe numérique `axe` de la fenêtre `fenetre`, sur le héros `pid` d'un choix de rangée : de la borne
+ *  `min` à la borne `max` de `bornes` (`null` : l'axe n'est pas ouvert), et sa valeur `courant` ; hors de toute rangée,
+ *  fermé : seule une rangée le borne. */
 const quantite = <F extends FenetreAChoix>(
   fenetre: F, axe: AxeDe<F>,
-  max: (s: Jeu, pid: IdDeHeros, cat: Catalogue) => number | null,
-  courant: (s: Jeu, pid: IdDeHeros) => number,
+  bornes: (s: Jeu, pid: IdDeHeros, cat: Catalogue) => { min: number; max: number } | null,
+  courant: (s: Jeu, pid: IdDeHeros, cat: Catalogue) => number,
 ) => (s: Jeu, pid: IdDeHeros | undefined, cat: Catalogue): Reglage => {
   const base = { geste: { verbe: VERBE_DE_CHOIX, fenetre, axe: axe as AxeDuChoix }, libelle: libelleDuChoix(fenetre, axe), note: null };
-  if (pid === undefined) return { ...base, courant: null, valeurs: null, bornes: null };
-  const borne = max(s, pid, cat);
-  return borne === null
+  if (pid === undefined) return { ...base, courant: null, valeurs: [], bornes: null };
+  const b = bornes(s, pid, cat);
+  return b === null
     ? { ...base, courant: null, valeurs: [], bornes: null }
-    : { ...base, courant: courant(s, pid), valeurs: null, bornes: { min: 0, max: borne, pas: 1 } };
+    : { ...base, courant: courant(s, pid, cat), valeurs: null, bornes: { ...b, pas: 1 } };
 };
 
 /** Le paramètre du verbe qui désigne le héros d'un choix de rangée. */
@@ -131,19 +139,20 @@ const activiteChoisie = (s: Jeu, pid: IdDeHeros, cat: Catalogue) => {
   return id === undefined ? undefined : activityById(id, cat);
 };
 
-/** La fin de séance ouverte, sur le héros `pid` d'une case de héros (hors de toute rangée : tout héros). */
-const seanceOuverte = (s: Jeu, pid: IdDeHeros | undefined): boolean => !!s.finDeSeance && (pid === undefined || herosDeLaSeance(s).some((h) => h.id === pid));
+/** La case `axe` de la fin de séance ouverte, que porte le modèle du héros `pid` d'une case de héros, ou d'au moins un
+ *  héros de la séance hors de toute rangée. */
+const caseOuverte = (axe: AxeDuGroupe | AxeDuHerosDeLaSeance) => (s: Jeu, pid: IdDeHeros | undefined): boolean =>
+  !!s.finDeSeance && herosDeLaSeance(s).some((h) => (pid === undefined || h.id === pid) && recompenseDeLaSeance(h, axe) !== null);
 /** La raison de fermer une case de la fin de séance : sans siège MJ (#5295). */
 const refusDeLaSeance = (s: Jeu): string | null => (s.net.gmSeat === undefined ? t('finDeSeance.refus.sansMJ') : null);
-/** Une case de la fin de séance, fermée sans siège MJ. */
-const caseDeLaSeance = ouiNon(seanceOuverte, refusDeLaSeance);
-/** Une case d'Ambition personnelle, fermée aussi sur un Homme de main. LDB 75 l.11 */
-const caseDAmbitionPersonnelle = ouiNon(seanceOuverte, (s, _v, _cat, pid) => refusDeLaSeance(s)
-  ?? (pid !== undefined && s.party.find((h) => h.id === pid)?.patron !== undefined ? t('finDeSeance.refus.hommeDeMain') : null));
+/** La raison de fermer une case d'Ambition personnelle : celle de la séance, ou un Homme de main. LDB 75 l.11 ; CRB 101 l.17 */
+const refusDAmbitionPersonnelle = (s: Jeu, _v: boolean, _cat: Catalogue, pid: IdDeHeros | undefined): string | null => refusDeLaSeance(s)
+  ?? (pid !== undefined && s.party.find((h) => h.id === pid)?.patron !== undefined ? t('finDeSeance.refus.hommeDeMain') : null);
 /** La case `axe` du groupe de la fin de séance. */
-const caseDuGroupe = (axe: AxeDuGroupe) => reglage('finDeSeance', axe, caseDeLaSeance, (s) => s.finDeSeance?.groupe[axe] ?? false);
-/** La case `axe` du héros `pid` de la fin de séance, ses valeurs ouvertes par `cases`. */
-const caseDuHeros = (axe: AxeDuHerosDeLaSeance, cases = caseDeLaSeance) => reglage('finDeSeance', axe, cases, (s, pid) => (pid === undefined ? null : s.finDeSeance?.heros[pid]?.[axe] ?? false));
+const caseDuGroupe = (axe: AxeDuGroupe) => reglage('finDeSeance', axe, ouiNon(caseOuverte(axe), refusDeLaSeance), (s) => s.finDeSeance?.groupe[axe] ?? false);
+/** La case `axe` du héros `pid` de la fin de séance, chaque valeur fermée par la raison de `refus`. */
+const caseDuHeros = (axe: AxeDuHerosDeLaSeance, refus: (s: Jeu, v: boolean, cat: Catalogue, pid: IdDeHeros | undefined) => string | null = refusDeLaSeance) =>
+  reglage('finDeSeance', axe, ouiNon(caseOuverte(axe), refus), (s, pid) => (pid === undefined ? null : s.finDeSeance?.heros[pid]?.[axe] ?? false));
 
 /** L'article `id` du stock du marchand, nommé par son catalogue. */
 const article = (id: string, cat: Catalogue): ValeurDuReglage => ouverte(id, garanti(catalogEntryOf(id, cat), id, 'article du marchand').label);
@@ -196,25 +205,27 @@ export const activitesComposables = (
 ): ActivityDef[] => interludeCatalog({ ...s, catalogue: cat }, h)
   .filter((d) => !d.contexts.includes('bataille') && d.resolver !== 'mecenat' && ouvertureDe(d) !== 'horsCatalogue');
 
-/** Le héros `pid` de l'interlude ouvert, l'Activité qu'il compose et sa composition, quand ce que lit `lue` (le
- *  résolveur de l'Activité, et l'Artisanat en cours) la retient. */
-const composee = (
-  s: Jeu, pid: IdDeHeros | undefined, lue: (resolver: ActivityResolver | undefined, h: Combatant) => boolean, cat: Catalogue,
-) => {
+/** Ce que lit une cible de la composition pour retenir l'Activité composée `def` : elle-même (son résolveur, son Flow),
+ *  et l'Artisanat en cours du héros `h`. */
+type LueDeLaComposition = (def: ActivityDef, h: Combatant, cat: Catalogue) => boolean;
+/** Le héros `pid` de l'interlude ouvert, l'Activité qu'il compose et sa composition, quand `lue` la retient. */
+const composee = (s: Jeu, pid: IdDeHeros | undefined, lue: LueDeLaComposition, cat: Catalogue) => {
   const c = pid === undefined ? undefined : s.interlude?.perHero[pid]?.composition;
   const h = c && s.party.find((x) => x.id === pid);
   const def = c && activityById(c.activite, cat);
-  return h && c && def && lue(def.resolver, h) ? { h, c, def } : null;
+  return h && c && def && lue(def, h, cat) ? { h, c, def } : null;
 };
 /** Une Activité du catalogue, hors de ce que l'Artisanat, l'Apprentissage et l'Entraînement composent à part. */
-const duCatalogue = (r: ActivityResolver | undefined): boolean => r !== 'craftExtended' && r !== 'learnTalent' && r !== 'entrainement';
+const duCatalogue: LueDeLaComposition = (d) => d.resolver !== 'craftExtended' && d.resolver !== 'learnTalent' && d.resolver !== 'entrainement';
 /** L'ouvrage d'Artisanat à engager, le héros n'en ayant pas en cours. LDB 23 l.76 */
-const aEngager = (r: ActivityResolver | undefined, h: Combatant): boolean => r === 'craftExtended' && !h.craft;
+const aEngager: LueDeLaComposition = (d, h) => d.resolver === 'craftExtended' && !h.craft;
 /** L'invention à planifier, le héros n'ayant pas d'Artisanat en cours. CRB 048 l.163 */
-const aPlanifier = (r: ActivityResolver | undefined, h: Combatant): boolean => r === 'invention' && !h.craft;
+const aPlanifier: LueDeLaComposition = (d, h) => d.resolver === 'invention' && !h.craft;
+/** L'objet que donne le Flow de l'Activité, à spécialiser (`objetASpecialiser`). VDM 12 l.364 */
+const aSpecialiser: LueDeLaComposition = (d, _h, cat) => d.flow !== undefined && objetASpecialiser(d.flow, cat) !== undefined;
 /** Une cible de l'Activité composée : l'Activité que `lue` retient, chacune de `liste` sur son héros, sa valeur et son nom. */
 interface CibleDeLaComposition<T> {
-  lue: (resolver: ActivityResolver | undefined, h: Combatant) => boolean;
+  lue: LueDeLaComposition;
   liste: (h: Combatant, def: ActivityDef, s: Jeu, c: CompositionDActivite, cat: Catalogue) => readonly T[];
   valeur: (x: T) => string;
   libelle: (x: T, cat: Catalogue) => string;
@@ -240,15 +251,87 @@ export type CoutDeLaValeur = { px: number } | { prix: Money };
 interface CibleACout<T> extends CibleDeLaComposition<T> { cout: (x: T) => CoutDeLaValeur }
 const aCout = <T>(c: CibleACout<T>): CibleACout<T> => c;
 /** LDB 23 l.66-72 */
-const TALENT = aCout({ lue: (r) => r === 'learnTalent', liste: (h: Combatant, _activite, _s, _c, cat) => learnableTalents(h, cat), valeur: (o) => o.id, libelle: (o) => o.label, cout: (o) => ({ px: o.xpCost }) });
+const TALENT = aCout({ lue: (d) => d.resolver === 'learnTalent', liste: (h: Combatant, _activite, _s, _c, cat) => learnableTalents(h, cat), valeur: (o) => o.id, libelle: (o) => o.label, cout: (o) => ({ px: o.xpCost }) });
 /** LDB 23 l.132-136 */
-const ENTRAINEMENT = aCout({ lue: (r) => r === 'entrainement', liste: (h: Combatant, _activite, _s, _c, cat) => entrainementOptions(h, cat), valeur: cleDEntrainement, libelle: (o) => o.label, cout: (o) => ({ px: o.xpCost }) });
+const ENTRAINEMENT = aCout({ lue: (d) => d.resolver === 'entrainement', liste: (h: Combatant, _activite, _s, _c, cat) => entrainementOptions(h, cat), valeur: cleDEntrainement, libelle: (o) => o.label, cout: (o) => ({ px: o.xpCost }) });
 /** LDB 23 l.74-78 */
 const OUVRAGE = aCout({ lue: aEngager, liste: (_h, _activite, _s, _c, cat) => craftCatalog(cat), valeur: (o) => o.id, libelle: (o) => o.label, cout: (o) => ({ prix: fromBrass(o.materialsBrass) }) });
 /** Les inventions que planifie l'Activité, par la Trapping qu'elles produisent. CRB 048 l.163 */
 const INVENTION: CibleDeLaComposition<string> = {
   lue: aPlanifier, liste: (_h, def) => Object.keys(def.recettes ?? {}), valeur: (id) => id,
   libelle: (id, cat) => garanti(entreeDe('trappings', id, cat), id, 'invention').label,
+};
+/** Les ouvrages que vise la spécialisation de l'objet que donne l'Activité (`ouvragesASpecialiser`). VDM 12 l.364 */
+const SPECIALISATION: CibleDeLaComposition<string> = {
+  lue: aSpecialiser, liste: (_h, def, _s, _c, cat) => ouvragesASpecialiser(def, cat), valeur: (id) => id,
+  libelle: (id, cat) => garanti(entreeDe('trappings', id, cat), id, 'ouvrage à spécialiser').label,
+};
+/** Les structures que bâtit l'Activité (`sortesABatir`). Lustria 88 l.39-41 */
+const BATIMENT: CibleDeLaComposition<string> = {
+  lue: (d) => sortesABatir(d).length > 0, liste: (_h, def) => sortesABatir(def), valeur: (id) => id,
+  libelle: (id, cat) => garanti(entreeDe('lieuxServices', id, cat), id, 'structure à bâtir').label,
+};
+/** Les Bénédictions que choisit la structure bâtie qui la lit (`benedictionsABatir`). Lustria 86 l.82 */
+const BENEDICTION: CibleDeLaComposition<string> = {
+  lue: (d) => sortesABatir(d).length > 0,
+  liste: (_h, _activite, _s, c, cat) => (c.batiment !== undefined && litLaBenediction(c.batiment, cat) ? benedictionsABatir(cat) : []),
+  valeur: (id) => id, libelle: (id, cat) => garanti(entreeDe('spells', id, cat), id, 'Bénédiction').label,
+};
+/** Les établissements dont l'Activité vise la Bénédiction (`etablissementsBenis`). Lustria 88 l.27 */
+const ETABLISSEMENT: CibleDeLaComposition<PlaceService> = {
+  lue: laisseLaBenedictionALEtablissement,
+  liste: (_h, _activite, s, _c, cat) => etablissementsBenis({ ...s, catalogue: cat }),
+  valeur: (sv) => sv.id, libelle: (sv, cat) => sv.label ?? garanti(entreeDe('lieuxServices', sv.kind.id, cat), sv.kind.id, 'établissement').label,
+};
+/** Les bateaux que construit l'Activité (`navireAConstruire`). Lustria 88 l.33 */
+const VEHICULE: CibleDeLaComposition<string> = {
+  lue: (d) => navireAConstruire(d) !== undefined, liste: (_h, def) => [...navireAConstruire(def)?.navires ?? []], valeur: (id) => id,
+  libelle: (id, cat) => garanti(entreeDe('vehicles', id, cat), id, 'bateau à construire').label,
+};
+/** Les bornes du montant de l'Activité que compose le héros `pid` (`bornesDuMontant`). Lustria 88 l.33, l.76 */
+const bornesDeLaComposee = (s: Jeu, pid: IdDeHeros, cat: Catalogue) => {
+  const lu = composee(s, pid, () => true, cat);
+  return lu && bornesDuMontant({ ...s, catalogue: cat }, pid, lu.def, lu.c);
+};
+/** Le héros `pid` qui compose une Activité qui finance un niveau à crédit (`niveauAFinancer`), et ce niveau. ADE3 06 l.24 ;
+ *  ADE3 08 l.7 */
+const financee = (s: Jeu, pid: IdDeHeros | undefined, cat: Catalogue) => {
+  const lu = composee(s, pid, (d) => sortesABatir(d).length > 0 || developpeLEntreprise(d), cat);
+  const niveau = lu && niveauAFinancer({ ...s, catalogue: cat }, lu.h.id, lu.def, lu.c);
+  return lu && niveau ? { ...lu, niveau } : null;
+};
+/** L'associé dont la composition du héros `pid` règle l'apport : celui qu'elle choisit, sinon le preneur. */
+const associeDe = (c: CompositionDActivite, pid: IdDeHeros): IdDeHeros => c.associe ?? pid;
+/** Les bornes de l'apport de l'associé de la composition du héros `pid` : de 0 au plus que couvrent sa bourse et le coût
+ *  du niveau qu'elle finance. ADE3 06 l.24 */
+const bornesDeLApport = (s: Jeu, pid: IdDeHeros, cat: Catalogue) => {
+  const lu = financee(s, pid, cat);
+  const associe = lu && s.party.find((h) => h.id === associeDe(lu.c, pid));
+  return lu && associe ? { min: 0, max: Math.min(lu.niveau.cout, toBrass(bourseOf(associe))) } : null;
+};
+/** Les Sources de revenu qu'offre la composition du héros `pid` : à ses Revenus (`activiteDuVerbe`), celles de l'Entreprise
+ *  qu'il gère, sa carrière en tête (`carriere`) ; quand elle développe son Entreprise, celles dont le niveau suivant relève
+ *  une au choix (`sourcesARelever`). ADE3 06 l.40, l.46 ; ADE3 09 l.47 */
+const sourcesDeLaComposition = (s: Jeu, pid: IdDeHeros | undefined, cat: Catalogue) => {
+  const lu = composee(s, pid, () => true, cat);
+  const etat = { ...s, catalogue: cat };
+  const ref = lu && entrepriseDuHeros(etat, lu.h.id);
+  if (!lu || !ref) return null;
+  if (lu.def.id === activiteDuVerbe(lu.h, 'income', cat)?.id) {
+    const sources = sourcesDeLEntreprise(etat, ref);
+    return sources.length ? { ...lu, sources, carriere: true } : null;
+  }
+  const aRelever = developpeLEntreprise(lu.def) ? sourcesARelever(etat, ref) : undefined;
+  return aRelever ? { ...lu, sources: aRelever.sources, carriere: false } : null;
+};
+/** Ce que règlent les investisseurs d'une Entreprise endettée à la clôture : payer, refuser l'intérêt, renier la dette.
+ *  ADE3 07 l.23, l.29 */
+const REFUS_DE_LA_DETTE = ['aucun', 'interet', 'dette'] as const;
+/** L'Entreprise endettée dont le héros `pid` de l'interlude est investisseur (`entrepriseDuHeros`). ADE3 07 l.23 */
+const entrepriseEndettee = (s: Jeu, pid: IdDeHeros | undefined) => {
+  const ref = pid === undefined || !s.interlude?.perHero[pid] ? undefined : entrepriseDuHeros(s, pid);
+  const e = ref && entrepriseDe(s, ref);
+  return e?.dette ? e : undefined;
 };
 const SORT = aCout({ lue: duCatalogue, liste: (h: Combatant, def: ActivityDef, _s, _c, cat) => ciblesDActivite(h, def, cat).sorts, valeur: (x) => x.spell.id, libelle: (x) => x.spell.label, cout: (x) => ({ px: x.cost }) });
 /** Ce que coûte chaque valeur de la cible `c`, par sa valeur, au héros `pid` qui compose l'Activité qu'elle vise. */
@@ -344,7 +427,7 @@ export const OUVERTS_DU_CHOIX = {
   infirmerie: {
     patient: reglage('infirmerie', 'patient', (s) => {
       const verrou = soinEnCours(s) ? libelleDeLaFermeture('soinEnCours') : null;
-      return patientsDeLInfirmerie(s).map((h) => ouverte(h.id, nomDuMembre(s, h), verrou ?? refusDuPatient(s, h.id, s.medic ?? {})));
+      return porteursDuGroupe(s).map((h) => ouverte(h.id, nomDuMembre(s, h), verrou ?? refusDuPatient(s, h.id, s.medic ?? {})));
     }, (s) => s.medic?.patientId ?? null),
     abandon: reglage('infirmerie', 'abandon', (s) => (s.medic?.surgery || s.pendingSurgery ? [ouverte(true, libelleDuChoix('infirmerie', 'abandon'))] : [])),
     plaie: reglage('infirmerie', 'plaie', (s) => plaiesNommees(s).map((p) => ouverte(p.uid, p.libelle)), (s) => s.medic?.surgery?.traumaUid ?? s.pendingHeal?.plaie ?? null),
@@ -362,10 +445,10 @@ export const OUVERTS_DU_CHOIX = {
       if (!s.pendingSeaActivities || activitesDuNavireEnResolution(s.pendingSeaActivities) || (pid !== undefined && !hero)) return [];
       return [ouverte(null, t('valeur.activite.repos')), ...seaActivitiesCatalog(s.pendingSeaActivities.escale, cat).map((def) => ouverte(def.id, def.label, seaActivityBlocked(s, def) ?? (hero && seaActivityRefus(hero, def, cat)) ?? null))];
     }, (s, pid) => choixDuHeros(s, pid)?.activityId ?? null),
-    investir: quantite('activitesEnMer', 'investir', (s, pid, cat) => (herosDeLaSemaine(s, pid) && activiteChoisie(s, pid, cat)?.resolver === 'opportunityTrade' ? plafondDeMiseDOpportunite(s, pid) : null), (s, pid) => choixDuHeros(s, pid)?.investGold ?? 0),
+    investir: quantite('activitesEnMer', 'investir', (s, pid, cat) => (herosDeLaSemaine(s, pid) && activiteChoisie(s, pid, cat)?.resolver === 'opportunityTrade' ? { min: 0, max: plafondDeMiseDOpportunite(s, pid) } : null), (s, pid) => choixDuHeros(s, pid)?.investGold ?? 0),
     cacher: quantite('activitesEnMer', 'cacher', (s, pid, cat) => {
       const hero = herosDeLaSemaine(s, pid);
-      return hero && activiteChoisie(s, pid, cat)?.resolver === 'seaChart' ? plafondDePlanque(s, hero) : null;
+      return hero && activiteChoisie(s, pid, cat)?.resolver === 'seaChart' ? { min: 0, max: plafondDePlanque(s, hero) } : null;
     }, (s, pid) => choixDuHeros(s, pid)?.stashGold ?? 0),
   },
   // LDB 59 l.43-60
@@ -472,9 +555,11 @@ export const OUVERTS_DU_CHOIX = {
     talent: reglage('interlude', 'talent', valeursDeLaCible('talent', TALENT), (s, pid, cat) => composee(s, pid, TALENT.lue, cat)?.c.cibles.talentId ?? null),
     // LDB 23 l.132-136
     entrainement: reglage('interlude', 'entrainement', valeursDeLaCible('entrainement', ENTRAINEMENT), (s, pid, cat) => composee(s, pid, ENTRAINEMENT.lue, cat)?.c.entrainement ?? null),
-    // LDB 23 l.74-78
-    ouvrage: reglage('interlude', 'ouvrage', (s, pid, cat) => [...valeursDeLaCible('ouvrage', OUVRAGE)(s, pid, cat), ...valeursDeLaCible('ouvrage', INVENTION)(s, pid, cat)],
-      (s, pid, cat) => composee(s, pid, (r, h) => aEngager(r, h) || aPlanifier(r, h), cat)?.c.ouvrage ?? null),
+    // LDB 23 l.74-78 ; CRB 048 l.163 ; VDM 12 l.364
+    ouvrage: reglage('interlude', 'ouvrage', (s, pid, cat) => [
+      ...valeursDeLaCible('ouvrage', OUVRAGE)(s, pid, cat), ...valeursDeLaCible('ouvrage', INVENTION)(s, pid, cat), ...valeursDeLaCible('ouvrage', SPECIALISATION)(s, pid, cat),
+    ],
+      (s, pid, cat) => composee(s, pid, (d, h, c) => [aEngager, aPlanifier, aSpecialiser].some((lue) => lue(d, h, c)), cat)?.c.ouvrage ?? null),
     ajouterLaQualite: qualitesDeLOuvrage('ajouterLaQualite', (c, q) => !visee(c, q)),
     retirerLaQualite: qualitesDeLOuvrage('retirerLaQualite', visee),
     objet: cibleDuCatalogue('objet', 'itemUid', { liste: (h, def, _s, _c, cat) => { const { armes, artefacts } = ciblesDActivite(h, def, cat); return [...armes, ...artefacts]; }, valeur: (i) => i.uid, libelle: (i) => i.label }),
@@ -492,6 +577,43 @@ export const OUVERTS_DU_CHOIX = {
         ? ciblesDeDressage(s, h).find((x) => x.bete.uid === c.cibles.animalUid)?.disciplines ?? [] : []),
       valeur: (d) => d.id, libelle: (d) => d.label,
     }),
+    // Lustria 88 l.39-41
+    batiment: reglage('interlude', 'batiment', valeursDeLaCible('batiment', BATIMENT), (s, pid, cat) => composee(s, pid, BATIMENT.lue, cat)?.c.batiment ?? null),
+    // Lustria 86 l.82
+    benediction: reglage('interlude', 'benediction', valeursDeLaCible('benediction', BENEDICTION), (s, pid, cat) => composee(s, pid, BENEDICTION.lue, cat)?.c.benediction ?? null),
+    // Lustria 88 l.27
+    etablissement: reglage('interlude', 'etablissement', valeursDeLaCible('etablissement', ETABLISSEMENT), (s, pid, cat) => composee(s, pid, ETABLISSEMENT.lue, cat)?.c.etablissement ?? null),
+    // Lustria 88 l.33
+    vehicule: reglage('interlude', 'vehicule', valeursDeLaCible('vehicule', VEHICULE), (s, pid, cat) => composee(s, pid, VEHICULE.lue, cat)?.c.vehicule ?? null),
+    // Lustria 88 l.33, l.76
+    montant: quantite('interlude', 'montant', (s, pid, cat) => bornesDeLaComposee(s, pid, cat) ?? null,
+      (s, pid, cat) => composee(s, pid, () => true, cat)?.c.montant ?? bornesDeLaComposee(s, pid, cat)?.min ?? 0),
+    // ADE3 06 l.22, l.24 ; ADE3 08 l.7
+    associe: reglage('interlude', 'associe', (s, pid, cat) => {
+      const lu = financee(s, pid, cat);
+      const etat = { ...s, catalogue: cat };
+      return lu ? s.party.filter((h) => !h.dead && s.interlude?.perHero[h.id]).map((h) => ouverte(h.id, nomDuPorteur(s, h.id), refusDeLaValeur(etat, lu.h.id, lu.c, 'associe', h.id))) : [];
+    }, (s, pid, cat) => { const lu = financee(s, pid, cat); return lu && pid !== undefined ? associeDe(lu.c, pid) : null; }),
+    apport: quantite('interlude', 'apport', bornesDeLApport, (s, pid, cat) => { const lu = financee(s, pid, cat); return lu?.c.apports?.[associeDe(lu.c, pid)] ?? 0; }),
+    creancier: reglage('interlude', 'creancier', (s, pid, cat) => {
+      const lu = financee(s, pid, cat);
+      const etat = { ...s, catalogue: cat };
+      return lu ? lu.niveau.creanciers.map((nom) => ouverte(nom, nom, refusDeLaValeur(etat, lu.h.id, lu.c, 'creancier', nom))) : [];
+    }, (s, pid, cat) => financee(s, pid, cat)?.c.creancier ?? null),
+    // ADE3 07 l.23, l.29
+    refus: reglage('interlude', 'refus', (s, pid) => (entrepriseEndettee(s, pid) ? REFUS_DE_LA_DETTE.map((v) => ouverte(v, garanti(libelleDuLitteral(v, 'refus'), v, 'refus de la dette'))) : []),
+      (s, pid) => { const e = entrepriseEndettee(s, pid); return e ? e.refus ?? 'aucun' : null; }),
+    // ADE3 06 l.40, l.46 ; ADE3 09 l.47
+    source: reglage('interlude', 'source', (s, pid, cat) => {
+      const lu = sourcesDeLaComposition(s, pid, cat);
+      if (!lu) return [];
+      const etat = { ...s, catalogue: cat };
+      const { sourceId: _, ...cibles } = lu.c.cibles;
+      return [
+        ...(lu.carriere ? [ouverte(null, t('valeur.source.carriere'), refusDeLaComposition(etat, lu.h.id, { ...lu.c, cibles }, false))] : []),
+        ...lu.sources.map((x) => ouverte(x.id, x.label, refusDeLaValeur(etat, lu.h.id, lu.c, 'source', x.id))),
+      ];
+    }, (s, pid, cat) => sourcesDeLaComposition(s, pid, cat)?.c.cibles.sourceId ?? null),
     pratiquer: reglage('interlude', 'pratiquer', (s, pid, cat) => {
       const lu = composee(s, pid, () => true, cat);
       return lu ? [ouverte(true, libelleDuChoix('interlude', 'pratiquer'), refusDeLaComposition({ ...s, catalogue: cat }, lu.h.id, lu.c))] : [];
@@ -528,12 +650,14 @@ export const OUVERTS_DU_CHOIX = {
   creation: {
     jouer: reglage('creation', 'jouer', (s, _pid, cat) => (s.creation ? gestesOfferts(s.creation.brouillon, cat).map((g) => ouverte(g.cle, g.geste.geste, g.refus)) : [])),
   },
-  // LDB 05 l.793-841, LDB 17 l.81 : chaque case se coche ou se décoche jusqu'à la fin de la séance, par le siège du MJ (#5295).
+  // LDB 05 l.793-841, LDB 17 l.81, CRB 017 l.23-25, l.70 : chaque case que le modèle d'un héros porte se coche ou se
+  // décoche jusqu'à la fin de la séance, par le siège du MJ (#5295).
   finDeSeance: {
     ambitionCourte: caseDuGroupe('ambitionCourte'),
     ambitionLongue: caseDuGroupe('ambitionLongue'),
-    ambitionPersonnelleCourte: caseDuHeros('ambitionPersonnelleCourte', caseDAmbitionPersonnelle),
-    ambitionPersonnelleLongue: caseDuHeros('ambitionPersonnelleLongue', caseDAmbitionPersonnelle),
+    ambitionPersonnelleCourte: caseDuHeros('ambitionPersonnelleCourte', refusDAmbitionPersonnelle),
+    ambitionPersonnelleProgres: caseDuHeros('ambitionPersonnelleProgres', refusDAmbitionPersonnelle),
+    ambitionPersonnelleLongue: caseDuHeros('ambitionPersonnelleLongue', refusDAmbitionPersonnelle),
     motivation: caseDuHeros('motivation'),
   },
 } as const satisfies OuvertsDuChoix;

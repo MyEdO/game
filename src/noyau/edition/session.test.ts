@@ -15,7 +15,7 @@
 import { describe, expect, it } from 'vitest';
 import type { SourceDeLEdition } from './adresseDeProse';
 import { emptyNarratif } from '../monde/campaignNarratif';
-import { emptyScene, heightAt, isWalkable, type Scene } from '../monde/scene';
+import { emptyScene, heightAt, isWalkable, type Scene, type SceneEntity } from '../monde/scene';
 import { buildScene, type MapSpec } from '../mapSpec';
 import {
   emptyWorldMap,
@@ -259,6 +259,32 @@ describe('session d’édition', () => {
     const ailleurs = jouer(copiee, { geste: 'outil', outil: { mode: 'selection' } }, { geste: 'appui', point: point(3, 2) }, { geste: 'couche', z: 0 });
     expect(jouer(ailleurs, { geste: 'coller' }), 'la case pointée est sur une autre couche').toBe(ailleurs);
     expect(ent(jouer(pose, { geste: 'dupliquer' }))).toMatchObject({ kind: 'heroStart', pos: { x: 2, y: 2 }, z: 1 });
+  });
+
+  it('coller une entité donnée la pose sur la case pointée de la couche éditée, sous un id neuf, et en remplit la presse ; fautive, elle est refusée (#6547)', () => {
+    const jouer = (s: SessionDEdition, ...gestes: GesteDEdition[]) => gestes.reduce(editer, s);
+    const venue: SceneEntity = { id: 'pnj-garde', kind: 'personnage', label: 'Gardé', statblock: { type: 'statblock', label: 'Gardé', char: { M: 4 } }, pos: { x: 0, y: 0 } };
+    const fautive: SceneEntity = { ...venue, creature: { id: 'creature-absente' } };
+    const ent = (s: SessionDEdition) => entiteDeLaSelection(sceneEditee(s), s.sel);
+    const sansPointee = ouverte();
+    expect(jouer(sansPointee, { geste: 'coller', entite: venue }), 'aucune case pointée').toBe(sansPointee);
+    const pointee = jouer(ouverte(),
+      { geste: 'ajouterCouche' },
+      { geste: 'outil', outil: { mode: 'entite', kind: 'heroStart' } },
+      { geste: 'appui', point: point(1, 1) },
+      { geste: 'copier' },
+      { geste: 'outil', outil: { mode: 'selection' } },
+      { geste: 'appui', point: point(2, 3) },
+    );
+    expect(pointee.presse, 'la presse tient déjà une autre entité').toMatchObject({ kind: 'heroStart' });
+    const collee = jouer(pointee, { geste: 'coller', entite: venue });
+    expect(ent(collee)).toMatchObject({ kind: 'personnage', label: 'Gardé', statblock: venue.statblock, pos: { x: 2, y: 3 }, z: 1 });
+    expect(ent(collee)?.id).not.toBe(venue.id);
+    expect(collee.historique.passe.length, 'un cran').toBe(pointee.historique.passe.length + 1);
+    expect(collee.presse, 'la presse garde l’entité donnée pour un second collage').toBe(venue);
+    expect(jouer(pointee, { geste: 'coller', entite: fautive }), 'l’entité fautive est refusée').toBe(pointee);
+    const ailleurs = jouer(pointee, { geste: 'couche', z: 0 });
+    expect(jouer(ailleurs, { geste: 'coller', entite: venue }), 'la case pointée est sur une autre couche').toBe(ailleurs);
   });
 
   it('dupliquer évite la case sud-est occupée comme la troupe et conserve l’entité sur sa couche (#3709)', () => {
@@ -1063,9 +1089,12 @@ describe('le navire de la scène éditée (#3772)', () => {
 
   it('le duplicata sur l’eau réserve les ponts du véhicule sous le catalogue de la session', () => {
     const fiche = navireDuLivreDeTest();
+    const banc = catalogueDuBanc();
     const catA = catalogueDeTest({
-      'terrains.json': [eauDuBassin],
-      'books.json': [{ id: 'livre-du-navire-de-test', type: 'books', label: 'Livre du navire', abbr: 'NAV', language: 'VF', folder: null }],
+      // Les ponts du navire se posent dans la vue de l'éditeur : les documents qu'une pose lit sont ceux du banc.
+      ...livreDe(banc),
+      'terrains.json': [eauDuBassin, ...banc['terrains.json'].filter((t) => t.id !== eauDuBassin.id)],
+      'books.json': [...banc['books.json'], { id: 'livre-du-navire-de-test', type: 'books', label: 'Livre du navire', abbr: 'NAV', language: 'VF', folder: null }],
       'vehicles.json': [fiche],
     });
     const catB = catalogueDeTest({ ...livreDe(catA), 'vehicles.json': [vehiculeDuLivreDeTest(fiche.id)] });

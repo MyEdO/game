@@ -15,37 +15,53 @@ import { document } from '../grammaire/document';
 import { difficultySchema, enumNomme, maisonSchema, palierSchema, sourceRefSchema } from '../grammaire/valeurs';
 import { refs } from '../grammaire/ref';
 import { listeCle } from '../grammaire/collection-cle';
-import { testFixeSchema, porteurDeTestFixe } from '../grammaire/mecanique';
+import { porteeDAssautSchema, sensDuJetonSchema, testFixeSchema, porteurDeTestFixe } from '../grammaire/mecanique';
 
 export const file = 'regles.json';
 export const famille = 'entite';
 
-/** Une rangée chiffrée : le PALIER que le livre nomme (« Accessible (+20) ») ou la VALEUR nue qu'il
- *  donne (« bonus de +20 »), jamais les deux. `famille` est celle de la `ModLine` émise (`LDB 14 l.48`) ;
- *  `seuil` fait de la rangée un PALIER (`palierSchema`) de la grandeur qui la sélectionne (cibles,
- *  attaquants), `plafond` en est le plafond (facteur de Portée d'une bande de tir). */
+/** Une rangée chiffrée : le PALIER que le livre nomme (« Accessible (+20) »), la VALEUR nue qu'il
+ *  donne (« bonus de +20 »), le DR qu'il donne (« +1 SL ») ou le SENS d'une source d'Avantage ou de
+ *  Désavantage, sans montant, un seul des quatre. `famille` est celle de la ligne
+ *  émise (`LDB 14 l.48`) ; `seuil` fait de la rangée un PALIER (`palierSchema`) de la grandeur qui la sélectionne
+ *  (cibles, attaquants), `plafond` en est le plafond en facteur de la Portée d'une bande de tir, `plafondMetres` en
+ *  mètres ; `canal` borne la rangée aux attaques de sa portée, absente elle les vise toutes ; `engageeAvec` nomme les
+ *  engagés de la cible qui font la circonstance. CRB 024 l.50-54, l.67-75 ; CRB 086 l.126 ; CRB 036 l.153-171, l.203 ;
+ *  LDB 14 l.116 */
 const rangeeSchema = nommerChamps(z.strictObject({
   id: z.string(),
   label: z.string().min(1),
   palier: difficultySchema.optional(),
   valeur: z.number().optional(),
+  dr: z.number().int().optional(),
+  sens: sensDuJetonSchema.optional(),
   famille: enumNomme(
     { circonstance: 'Circonstance', jet: 'Jet' },
     { circonstance: 'Comptée dans le plafond des Difficultés (`LDB 14 l.48`)', jet: 'Hors plafond (`LDB 14 l.48`)' },
   ),
   ...palierSchema.partial().shape,
   plafond: z.number().optional(),
+  plafondMetres: z.number().optional(),
+  canal: porteeDAssautSchema.optional(),
+  engageeAvec: enumNomme({ allie: 'Engagée avec un allié de l’attaquant', quiconque: 'Engagée' }).optional(),
 }).superRefine((r, ctx) => {
-  if ((r.palier === undefined) === (r.valeur === undefined))
-    ctx.addIssue({ code: 'custom', path: ['palier'], message: `rangée « ${r.id} » : exactement un de \`palier\` ou \`valeur\`.` });
+  if ([r.palier, r.valeur, r.dr, r.sens].filter((x) => x !== undefined).length !== 1)
+    ctx.addIssue({ code: 'custom', path: ['palier'], message: `rangée « ${r.id} » : exactement un de \`palier\`, \`valeur\`, \`dr\` ou \`sens\`.` });
+  if (r.plafond !== undefined && r.plafondMetres !== undefined)
+    ctx.addIssue({ code: 'custom', path: ['plafondMetres'], message: `rangée « ${r.id} » : \`plafond\` ou \`plafondMetres\`, pas les deux.` });
 }), {
   id: { label: 'Identifiant', texte: { regime: 'technique' } },
   label: { label: 'Libellé', texte: { regime: 'designation' } },
   palier: { label: 'Palier de Difficulté', hint: 'Le palier nommé par le livre ; le modificateur en dérive' },
   valeur: { label: 'Modificateur', hint: 'Le nombre nu donné par le livre, quand il ne nomme aucun palier' },
+  dr: { label: 'DR', hint: 'Le modificateur de DR donné par le livre' },
+  sens: { label: 'Source', hint: 'Une source d’Avantage ou de Désavantage, sans montant' },
   famille: { label: 'Famille' },
   seuil: { label: 'Seuil', hint: 'Plancher de la grandeur qui sélectionne la rangée' },
   plafond: { label: 'Plafond', hint: 'Plafond de la grandeur qui sélectionne la rangée' },
+  plafondMetres: { label: 'Plafond (m)', hint: 'Plafond en mètres de la distance qui sélectionne la rangée' },
+  canal: { label: 'Canal', hint: 'Les attaques que la rangée vise ; absent : toutes' },
+  engageeAvec: { label: 'Cible engagée avec', hint: 'Les engagés de la cible qui font la circonstance, et parmi lesquels le tir dévie' },
 });
 
 /** Un Test que la règle NOMME, document embarqué : son libellé d'affichage, la ligne du livre qui le
@@ -66,6 +82,11 @@ const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
   source: { label: 'Source' },
   test: { label: 'Test' },
 });
+
+/** Champs qu'une variante de `regles.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
+ *  (`entreeDe`, `collectionDuCatalogue`) ; le vocabulaire des rangées se contrôle sur la fiche de base
+ *  (`src/engine/reglesChiffrees.ts`). #1816 */
+export const VARIANT_RESOLVED_FIELDS = ['descRef', 'source', 'rangees'] as const;
 
 const doc = document(
   'regles',
@@ -88,6 +109,7 @@ const doc = document(
   },
   {
     exiges: ['desc', 'source'],
+    variantes: VARIANT_RESOLVED_FIELDS,
     affinerEntree: (entree) => entree.superRefine((regle, ctx) => {
       if ((regle.exclusDeCorruption === undefined) === (regle.motifExclusionDeCorruption === undefined)) return;
       ctx.addIssue({
@@ -108,3 +130,5 @@ export const schema = doc.schema;
 export const meta = doc.meta;
 
 export const exposition = doc.exposition;
+
+export const cles = doc.cles;

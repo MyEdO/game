@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
@@ -32,7 +33,7 @@ const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 60, force: 35, endu
 function enemyWith(over: Partial<Combatant>): Combatant {
   return blessuresSurLeProfil({
     id: 'e1', label: 'Arbalétrier', kind: 'ennemi', characteristics: CHARS, wounds: blessuresDeBase(10),
-    advantage: 0, conditions: [], movement: 4, skills: [], talents: [], traits: [], engagedWith: [],
+    advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [], traits: [], engagedWith: [],
     size: 'moyenne', weapons: [CROSSBOW], items: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     ...over,
@@ -41,7 +42,7 @@ function enemyWith(over: Partial<Combatant>): Combatant {
 function heroAt(x: number, y: number): Combatant {
   return blessuresSurLeProfil({
     id: 'h1', label: 'Héros', kind: 'heros', characteristics: CHARS, wounds: blessuresDeBase(12),
-    advantage: 0, conditions: [], movement: 4, skills: [], talents: [], traits: [], engagedWith: [],
+    advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [], traits: [], engagedWith: [],
     pos: { x, y }, size: 'moyenne',
     weapons: [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] }],
     items: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -118,14 +119,14 @@ describe('#126 — Rechargement des ennemis (parité héros, LDB 62 l.333-335)',
 
       runEnemyAI(banc.getState, banc.setState, enemy.id);
 
-      const entrees = banc.getState().battle!.log.filter((x) => x.kind === 'rechargement' && x.actorId === enemy.id).map((x) => x.entree);
+      const entrees = banc.getState().battle!.log.filter((x) => x.actorId === enemy.id && (x.entree.sorte === 'jet' || x.entree.sorte === 'recharge')).map((x) => x.entree);
       expect(entrees.map((x) => x.sorte)).toEqual(['jet', 'recharge']);
-      expect(entrees[0]).toMatchObject({ camp: { nom: 'Arbalétrier', sujet: { teste: { skill: { id: 'projectiles' } } } } });
+      expect(entrees[0]).toMatchObject({ camp: { nom: 'Arbalétrier', sujet: { teste: { characteristic: 'capacite-de-tir' } } } }); // sans Projectiles : LDB 09 l.44
       expect(entrees[1]).toMatchObject({ porteur: 'Arbalétrier', arme: 'Arbalète', indice: 1 });
     });
 
     // La munition se fixe au CHARGEMENT : la voie IA (dispatch INLINE, aucune fenêtre) pose la MÊME capture
-    // que la voie joueur (`jetValider('rechargement')`) — un combattant piloté ne joue pas une autre règle que le même
+    // que la voie joueur (l'étape `recharge` de la cascade) — un combattant piloté ne joue pas une autre règle que le même
     // combattant joué à la souris.
     it('le rechargement de l’IA CAPTURE la munition choisie (parité stricte avec la voie joueur)', () => {
       seedBattleRng(7);

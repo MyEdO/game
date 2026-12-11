@@ -3,7 +3,7 @@
  */
 import { avecSigne } from '../../../../src/lib/avecSigne';
 import {
-  epreuveTentable,
+  voiesTentables,
   agirAuHameau,
   drapeauDuBoss,
   HAMEAU,
@@ -32,6 +32,8 @@ import {
   soignerUnCompagnon,
   verdictDuSoin,
   previsualiserLeTest,
+  testSkillLabel,
+  type SujetDuJet,
   viseeDuSoin,
   type Resultat,
   type IssueDuCombat,
@@ -264,19 +266,21 @@ export const salleAChoisir = (e: PartieDuRoguelite): boolean => !!e.expedition?.
 /** Pourquoi le héros `h` ne peut pas tenter l'`action`, ou `null` s'il le peut. LDB 09 l.30 */
 export function refusDAction(h: Heros, action: IdActionAJet): string | null {
   if (!valide(h)) return 'Hors de combat.';
-  const { epreuves } = ACTIONS_A_JET[action];
-  return epreuveTentable(h.c, epreuves) ? null : `Ne sait tenter ni ${epreuves.map((ep) => partiesDuTest(ep.flux).competence).join(' ni ')}.`;
+  const { flux } = ACTIONS_A_JET[action].epreuve;
+  return voiesTentables(h.c, flux).length ? null : `Ne sait tenter ni ${partiesDuTest(flux).voies.join(' ni ')}.`;
 }
 
-/** Visée du Test de l'action pour ce héros. */
-export function viseeDAction(e: PartieDuRoguelite, h: Heros, action: IdActionAJet): Visee | undefined {
+/** Visée du Test de l'action pour ce héros : sur la `voie` choisie parmi celles qu'il peut tenter (`voiesTentables`),
+ *  sinon sur la meilleure ; la Compétence est celle de la voie visée (`teste`). LDB 12 l.195 */
+export function viseeDAction(e: PartieDuRoguelite, h: Heros, action: IdActionAJet, voie?: SujetDuJet): Visee | undefined {
   if (!valide(h)) return undefined;
-  const ep = epreuveTentable(h.c, ACTIONS_A_JET[action].epreuves);
-  if (!ep) return undefined;
-  const apercu = previsualiserLeTest(e.etat, h.c.id, { test: { ...ep.flux.test, testeur: h.c.id, noSupport: true } });
-  if (!apercu) return undefined;
+  const { flux } = ACTIONS_A_JET[action].epreuve;
+  if (!voiesTentables(h.c, flux).length) return undefined;
+  const test = voie ? { ...flux.test, ...voie, ou: undefined } : flux.test;
+  const apercu = previsualiserLeTest(e.etat, [h.c.id], { test: { ...test, testeur: h.c.id, noSupport: true } });
+  if (!apercu?.teste) return undefined;
   return {
-    competence: partiesDuTest(ep.flux).competence,
+    competence: testSkillLabel(apercu.teste),
     cible: apercu.ligne.target,
     chances: Math.round(100 * apercu.chances),
   };
@@ -328,10 +332,10 @@ export function soignerEnRoute(e: PartieDuRoguelite, soigneurId: string, patient
 }
 
 /** Joue l'`action` choisie dans la salle ouverte. Une action à jet se joue sur le seul héros `herosId`, testeur et
- *  cible de l'échec ; « passer » et « se reposer » ne jouent aucun Test. Rend le récit, ou pourquoi l'action est refusée. Un Test
+ *  cible de l'échec, sur la `voie` choisie parmi celles qu'il peut tenter (`voiesTentables`), sinon sur la meilleure ; « passer » et « se reposer » ne jouent aucun Test. Rend le récit, ou pourquoi l'action est refusée. Un Test
  *  que le noyau ne joue pas (`IssueDEpreuve`, `refus`) laisse la salle ouverte : le héros revient tel que le noyau le
  *  laisse, et le choix reste au joueur. */
-export function agirDansLaSalle(e: PartieDuRoguelite, action: ActionDeSalle, herosId?: string): RecitDeSalle | string {
+export function agirDansLaSalle(e: PartieDuRoguelite, action: ActionDeSalle, herosId?: string, voie?: SujetDuJet): RecitDeSalle | string {
   const x = e.expedition;
   const salle = x?.salles[x.index];
   if (!x || !salle?.ouverte) return 'Aucune action en attente.';
@@ -355,14 +359,14 @@ export function agirDansLaSalle(e: PartieDuRoguelite, action: ActionDeSalle, her
   const refus = refusDAction(h, id);
   if (refus) return refus;
   const a = ACTIONS_A_JET[id];
-  const ep = epreuveTentable(h.c, a.epreuves)!;
   const avant = structuredClone(h.c);
-  const r = jouerLEpreuveDans(e.session, h.c.id, ep);
+  const r = jouerLEpreuveDans(e.session, h.c.id, a.epreuve, voie);
   const refusDeSejour = installerLesResidents(e);
   const apres = e.heros(h.c.id)?.c ?? avant;
   if (refusDeSejour) noter(e, refusDeSejour);
   if ('refus' in r) return { titre: s.titre, lignes: r.journal.includes(r.refus) ? r.journal : [...r.journal, r.refus] };
-  const { competence, difficulte } = partiesDuTest(ep.flux);
+  const { competence } = r;
+  const { difficulte } = partiesDuTest(a.epreuve.flux);
   const nom = h.c.label;
   const victimes = [marques(avant, apres)].filter((v): v is Victime => !!v);
   const d = destinationCourante(e)!;

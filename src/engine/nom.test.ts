@@ -1,10 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { nomDe, poserLeNommeur, type Nommeur } from './nom';
-import { combattantDeTest } from './combattantDeTest.testkit';
 import { t } from '../i18n';
 import { fixtureText } from '../i18n/fixtureText';
 
-const gobelin = combattantDeTest({ id: 'g1', label: 'Gobelin', kind: 'ennemi' });
+const gobelin = { id: 'g1', label: 'Gobelin' };
 
 describe('nomDe — le nom d’un combattant dans un texte du moteur (#4017)', () => {
   let pose: Nommeur | undefined;

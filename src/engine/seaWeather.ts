@@ -10,10 +10,11 @@ import { basculesDeForce } from './forceDuVent';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { d10, rollDice, type RNG } from './dice';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
-import type { Season } from './travelStages';
+import { refCouvre, type Id, type RefDesignee } from '../data/schemas/grammaire/ref';
+import { temperatureDef, type Season } from './travelStages';
 import { RULE_REF } from './ruleRefs';
 import type { ModLine } from './combat';
+import type { LigneDeDR } from './types';
 import { navigationMaritime } from './seaNavigation';
 import { t } from '../i18n';
 
@@ -22,17 +23,16 @@ export type WindDirection = Exclude<z.output<typeof directionDeLaRoseSchema>, 'd
 /** Vent relatif au cap (l.262-270). */
 export type WindAspect = z.output<typeof windAspectSchema>;
 
-/** La météo d'un jour : l'id de l'entrée de chaque axe (`precipitations`, `temperatures`, `visibilites`, `vents`). */
+/** La météo d'un jour : l'id de l'entrée de chaque axe (`precipitations`, `weather.json › temperatures`, `visibilites`, `vents`). */
 export interface SeaWeather {
   precipitations: string;
-  temperature: string;
+  temperature: Id<'temperature'>;
   visibilite: string;
   vent: string;
 }
 
 type WeatherRow = SeaWeatherData['table']['entries'][number];
 type PrecipitationDef = SeaWeatherData['precipitations'][number];
-type TemperatureDef = SeaWeatherData['temperatures'][number];
 type VisibilityDef = SeaWeatherData['visibilites'][number];
 /** Cellule du tableau EFFET DU VENT : % voiles / % autres, ou Encalminé / Affaler / Virement de bord. */
 export type WindEffectCell = SeaWeatherData['vents'][number]['effet'][WindAspect];
@@ -54,8 +54,6 @@ function ficheMer<T extends { id: string }>(volet: string, liste: readonly T[], 
 /** MDG 13 l.187-200 */
 export const precipitationDef = (id: string, cat: Catalogue = catalogueDuProcessus()): PrecipitationDef =>
   ficheMer('precipitations', meteoDeMer(cat, id).precipitations, id);
-/** MDG 13 l.203-225 */
-export const temperatureDef = (id: string, cat: Catalogue): TemperatureDef => ficheMer('temperatures', meteoDeMer(cat, id).temperatures, id);
 /** MDG 13 l.234-243 */
 export const visibilityDef = (id: string, cat: Catalogue = catalogueDuProcessus()): VisibilityDef =>
   ficheMer('visibilites', meteoDeMer(cat, id).visibilites, id);
@@ -79,7 +77,7 @@ export function seaWeatherLabel(w: Partial<SeaWeather>, cat: Catalogue): string 
   const donnees = meteoDeMer(cat, id);
   return [
     w.precipitations && ficheMer('precipitations', donnees.precipitations, w.precipitations).label,
-    w.temperature && ficheMer('temperatures', donnees.temperatures, w.temperature).label,
+    w.temperature && temperatureDef(w.temperature, cat).label,
     w.visibilite && ficheMer('visibilites', donnees.visibilites, w.visibilite).label,
     w.vent && ficheMer('vents', donnees.vents, w.vent).label,
   ].filter(Boolean).join(' · ');
@@ -169,10 +167,10 @@ export function visibilityDRPenalty(vis: string, distanceM: number, cat: Catalog
 }
 
 /** MDG 13 l.234-243. */
-export function visibilityTestDRMods(visibility: string | undefined, distanceM: number, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
+export function visibilityTestDRMods(visibility: string | undefined, distanceM: number, cat: Catalogue = catalogueDuProcessus()): LigneDeDR[] {
   if (!visibility) return [];
-  const value = visibilityDRPenalty(visibility, distanceM, cat);
-  return value ? [{ label: visibilityDef(visibility, cat).label, value, famille: 'circonstance', ref: RULE_REF['meteo-maritime'] }] : [];
+  const dr = visibilityDRPenalty(visibility, distanceM, cat);
+  return dr ? [{ label: visibilityDef(visibility, cat).label, dr, famille: 'circonstance', ref: RULE_REF['meteo-maritime'] }] : [];
 }
 
 /** CANAL UNIQUE des Précipitations sur le Test d'un Personnage sur le pont (MDG 13 l.185) : la ligne

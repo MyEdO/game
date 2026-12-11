@@ -1,3 +1,4 @@
+import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -48,7 +49,7 @@ const dummy = (p: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
     id: 'x', label: 'X', kind: 'heros',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-    wounds: blessuresDeBase(20), advantage: 0, conditions: [], skills: [], talents: [],
+    wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     ...p,
   }) as Combatant);
@@ -132,7 +133,7 @@ describe('preventInfection — Cautériser (LDB 47) & cureCriticalWound — Larm
 
   it('cureCriticalWound sur une amputation seule : sans objet (sa raison le dit), l’op ne produit rien', () => {
     const c = dummy({ traumas: [{ uid: 't2', label: 'Main/bras amputé (brasD)', location: 'brasD' }] });
-    expect(opSansObjet(c, { op: 'cureCriticalWound' }, contexte)).toMatch(/amputations sont hors d'atteinte/);
+    expect(opSansObjet(c, { op: 'cureCriticalWound' }, contexte)).toEqual({ op: 'cureCriticalWound' });
     const log = applyOps(c, [{ op: 'cureCriticalWound' }], contexte);
     expect(log.map((e) => texteDe(e))).toEqual([]);
     expect(c.traumas).toHaveLength(1);

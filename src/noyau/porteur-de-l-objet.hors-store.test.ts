@@ -4,6 +4,7 @@
  * un porteur qui n'a pas le droit au geste, est refusé et le refus se dit. En coop, la possession du geste d'un porteur
  * suit le porteur lu dans l'état (`netOwnership`).
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { degatsSubis } from '../engine/repair';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -22,9 +23,13 @@ import { porteurDeLObjet } from './monde/carrier';
 import { t } from '../i18n';
 import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { lesDesA } from './battleRng.testkit';
+import { etapeDuGenre } from './cargaison.testkit';
 
 let banc: Banc;
 const g = () => banc.getState();
+/** L'étape d'Évaluation ou de Détection ouverte. */
+const etapeDEvaluation = () => etapeDuGenre(g, 'marchand-evaluation');
 const dernier = () => texteDe(g().journal[g().journal.length - 1]);
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
@@ -34,7 +39,7 @@ function heros(id: string, p: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
     id, label: id.toUpperCase(), kind: 'heros',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-    wounds: blessuresDeBase(12), advantage: 0, conditions: [], movement: 4,
+    wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [{ id: 'evaluation', characteristic: 'intelligence', advances: 10 }], talents: [], fortune: 0, resilience: 0, items: [], pos: { x: 1, y: 1 }, ...p,
   }) as Combatant;
@@ -111,7 +116,7 @@ describe('chaque verbe d’objet joue sur le porteur lu dans l’état, jamais s
   it('evaluerLObjet', () => {
     banc.setState({ party: [heros('a'), heros('b', { items: [objet({ uid: 'inconnu', kind: 'melee', identified: false })] })] });
     g().evaluerLObjet('inconnu');
-    expect(g().pendingAppraise?.itemUid).toBe('inconnu');
+    expect(etapeDEvaluation()?.meta?.aEvaluer).toBe('inconnu');
   });
 });
 
@@ -227,13 +232,25 @@ describe('evaluerLObjet : chaque refus est dit', () => {
   it('la Détection déjà tentée par chaque détecteur (LDB 10 l.336)', () => {
     banc.setState({ party: [heros('a', { talents: [detecteur], items: [objet({ uid: 'inconnu', label: 'Anneau', identified: false, detectTriedBy: ['a'] })] })] });
     g().evaluerLObjet('inconnu', 'detection');
-    expect([dernier(), g().pendingAppraise]).toEqual([t('mf.detectionDejaTentee', { label: 'Anneau' }), null]);
+    expect([dernier(), etapeDEvaluation()]).toEqual([t('mf.detectionDejaTentee', { label: 'Anneau' }), undefined]);
   });
 
   it('un second détecteur tente encore l’artefact qu’un premier a sondé (LDB 10 l.336)', () => {
     banc.setState({ party: [heros('a', { talents: [detecteur], items: [objet({ uid: 'inconnu', label: 'Anneau', identified: false, detectTriedBy: ['a'] })] }), heros('b', { talents: [detecteur] })] });
     g().evaluerLObjet('inconnu', 'detection');
-    expect(g().pendingAppraise?.actorId).toBe('b');
+    expect(etapeDEvaluation()?.actorId).toBe('b');
+  });
+
+  it('chaque participant de la Détection l’a tentée, pas le seul jeteur (LDB 10 l.336 ; LDB 12 l.189)', () => {
+    const sonde = { skills: [{ id: 'intuition', characteristic: 'initiative', advances: 10 }], talents: [detecteur] } as Partial<Combatant>;
+    banc.setState({ party: [heros('a', { ...sonde, items: [objet({ uid: 'inconnu', label: 'Anneau', identified: false })] }), heros('b', sonde)] });
+    g().evaluerLObjet('inconnu', 'detection');
+    const etape = etapeDEvaluation()!;
+    g().jetRegler('cascade', 'participants', ['a', 'b'], etape.id);
+    expect(etapeDEvaluation()?.support?.ids, 'b soutient a').toEqual(['b']);
+    lesDesA(1, 90, () => g().jetLancer('cascade'));
+    g().jetValider('cascade');
+    expect(objetDe('a', 'inconnu')?.detectTriedBy).toEqual(['a', 'b']);
   });
 });
 

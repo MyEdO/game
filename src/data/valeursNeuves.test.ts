@@ -1,15 +1,28 @@
 import { describe, it, expect } from 'vitest';
-import { catalogueDeTest, livreDe } from './schemas/catalogue/catalogueDeTest.testkit';
-import { catalogueDuBanc } from '../noyau/banc.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DES_FLUX } from './schemas/catalogue/catalogueDeTest.testkit';
+import { LIVRE_DE_SCENE } from '../noyau/monde/sceneCatalogue.testkit';
 import { parserSousCatalogue } from './schemas/catalogue/references';
-import type { Condition } from '../engine/flowCore';
-import { CONDITIONS_RESERVEES, conditionSchema } from './schemas/grammaire/mecanique';
+import { CONDITIONS_RESERVEES, conditionSchema, type Condition } from './schemas/grammaire/mecanique';
 import { customStatblockSchema } from './schemas/defs-scenes/communs';
-import { blocNeuf, CONDITION_TOUJOURS, emptyStatblock, noeudTestNeuf, recastSousCatalogue } from './valeursNeuves';
-import { refusHorsSentinelle } from './schemas/catalogue/valeursNeuves.testkit';
+import { blocNeuf, noeudTestNeuf, recastSousCatalogue as recastHistoriqueSousCatalogue } from './valeursNeuves';
+import { CONDITION_TOUJOURS, emptyStatblock, recastSousCatalogue } from './schemas/catalogue/valeursNeuves';
+import { CLASSE_DE_L_ATELIER, CROISSANCE_DE_L_ATELIER, OBJET_DE_L_ATELIER, refusHorsSentinelle } from './schemas/catalogue/valeursNeuves.testkit';
 import { sceneFlowSchema } from './schemas/defs-scenes/effets';
 
-const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
+const VIDE = catalogueDeTest({});
+const source = { book: 'livre-de-l-atelier-de-test', page: 1 };
+const CAT = catalogueDeTest({
+  'reglesOptionnelles.json': REGLES_DES_FLUX,
+  'semences-de-scene.json': LIVRE_DE_SCENE['semences-de-scene.json'],
+  'trappings.json': [OBJET_DE_L_ATELIER],
+  'classes.json': [CLASSE_DE_L_ATELIER],
+  'factions.json': [{
+    id: idDeFixtureSousCatalogue('faction', 'faction-du-banc-de-l-atelier', undefined, VIDE),
+    type: 'factions', label: 'Faction du banc', source,
+  }],
+  'lieux-services.json': [{ id: 'atelier-de-test', type: 'lieux-services', label: 'Atelier du banc' }],
+  'croissances.json': [CROISSANCE_DE_L_ATELIER],
+});
 
 /** Les `kind` de Condition, lus au schéma (un `kind` refusé y est nommé dans son message). */
 function kindsDeCondition(): Condition['kind'][] {
@@ -21,6 +34,10 @@ function kindsDeCondition(): Condition['kind'][] {
 }
 
 describe('valeurs neuves de l’atelier en donnée (#3059)', () => {
+  it('la façade historique réexporte la même conversion sous catalogue', () => {
+    expect(recastHistoriqueSousCatalogue).toBe(recastSousCatalogue);
+  });
+
   it('recast : chaque type de Condition hors famille réservée, depuis « Toujours », parse `conditionSchema` hors sentinelle vide', () => {
     const reservees: readonly string[] = CONDITIONS_RESERVEES;
     const kinds = kindsDeCondition().filter((k) => !reservees.includes(k));
@@ -32,8 +49,11 @@ describe('valeurs neuves de l’atelier en donnée (#3059)', () => {
     }
   });
 
-  it('une condition « Possède un objet » neuve désigne un objet instanciable du catalogue livré', () => {
-    expect(parserSousCatalogue(conditionSchema, recastSousCatalogue(CONDITION_TOUJOURS, 'hasItem', CAT), CAT).success).toBe(true);
+  it('une condition « Possède un objet » neuve désigne l’objet instanciable de son catalogue', () => {
+    const c = recastSousCatalogue(CONDITION_TOUJOURS, 'hasItem', CAT);
+    expect(c).toEqual({ kind: 'hasItem', objet: { id: OBJET_DE_L_ATELIER.id } });
+    expect(parserSousCatalogue(conditionSchema, c, CAT).success).toBe(true);
+    expect(recastSousCatalogue(CONDITION_TOUJOURS, 'hasItem', VIDE)).toEqual({ kind: 'hasItem', objet: { id: '' } });
   });
 
   it('emptyStatblock : conforme à `customStatblockSchema`, libellé de la semence sans nom', () => {
@@ -41,6 +61,9 @@ describe('valeurs neuves de l’atelier en donnée (#3059)', () => {
     expect(customStatblockSchema.safeParse(s).success).toBe(true);
     expect(s.label).toBe(CAT['semences-de-scene.json'].profil);
     expect(emptyStatblock('Gaspard', CAT).label).toBe('Gaspard');
+    expect(emptyStatblock('', CAT).label).toBe('');
+    expect(emptyStatblock(undefined, VIDE).label).toBe('');
+    expect(emptyStatblock('Gaspard', VIDE).label).toBe('Gaspard');
   });
   it('noeudTestNeuf et blocNeuf : chaque bloc neuf d’un Flow authoré est conforme à `sceneFlowSchema`', () => {
     expect(refusHorsSentinelle(sceneFlowSchema, noeudTestNeuf(), CAT)).toEqual([]);

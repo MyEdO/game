@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -9,7 +10,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { rollCrewRole } from './shipManeuver';
 import { endShanty, applyShantyToCrew, quartIndex, QUART_MINUTES } from './shipCrew';
 import { makeRNG } from '../engine/dice';
-import { evaluateTest } from '../engine/tests';
+import { evaluateTest, cibleDuTest } from '../engine/tests';
 import { propulsionDuNavire } from '../engine/shipBuild';
 
 import { jete } from '../engine/tests.testkit';
@@ -30,7 +31,7 @@ const navigation = () => propulsionDuNavire('cogue', undefined, 'maritime', unde
 const chars = { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const mk = (id: string, over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({ id, name: id, kind: 'heros', characteristics: { ...chars },
-    wounds: blessuresDeBase(12), advantage: 0, conditions: [], items: [], skills: [], talents: [], weapons: [],
+    wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], items: [], skills: [], talents: [], weapons: [],
     fortune: 2, resilience: 2,
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos: { x: 5, y: 5 }, ...over })) as unknown as Combatant;
 
@@ -197,7 +198,7 @@ describe('Commandant émérite (MDG 09 l.50-54) — +niveau DR aux Tests d’éq
     const sans = { ...c, talents: [] } as Combatant;
     const without = jete(rollCrewRole(sans, 'capitaine', navigation(), makeRNG(11), false, undefined, undefined, catalogue())!.result);
     expect(withTalent.roll).toBe(without.roll); // même dé (même seed)
-    if (evaluateTest(withTalent.roll, withTalent.target).success) expect(withTalent.sl).toBe(without.sl + 3);
+    if (evaluateTest(withTalent.roll, cibleDuTest(withTalent.target)).success) expect(withTalent.sl).toBe(without.sl + 3);
     else expect(withTalent.sl).toBe(without.sl); // raté → pas de bonus
   });
 });

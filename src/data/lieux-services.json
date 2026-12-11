@@ -293,5 +293,2979 @@
     "type": "lieux-services",
     "label": "Place",
     "icon": "scenario/puits"
+  },
+  {
+    "id": "ferme",
+    "type": "lieux-services",
+    "label": "Ferme",
+    "icon": "marchand/grain",
+    "source": {
+      "book": "lustria",
+      "page": 210,
+      "note": "Lustria 86 l.24"
+    },
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 0
+          },
+          "objets": [
+            {
+              "fret": {
+                "id": "bois-mer"
+              },
+              "enc": 100
+            }
+          ],
+          "payeur": "groupe"
+        },
+        "apporte": {
+          "ravitaillement": 1
+        },
+        "source": {
+          "book": "lustria",
+          "page": 210,
+          "note": "Lustria 86 l.26, l.30"
+        },
+        "maison": "Timber : la marchandise Bois (`bois-mer`) en Encombrement, 1 Timber pesant 1 Encombrement (Lustria 86 l.40) ; Lustria 86 l.52 renvoie le commerce colonial aux règles de MDG."
+      }
+    ]
+  },
+  {
+    "id": "fortification",
+    "type": "lieux-services",
+    "label": "Fortification",
+    "icon": "scenario/siege",
+    "source": {
+      "book": "lustria",
+      "page": 211,
+      "note": "Lustria 86 l.42"
+    },
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 0
+          },
+          "objets": [
+            {
+              "fret": {
+                "id": "bois-mer"
+              },
+              "enc": 80
+            }
+          ],
+          "payeur": "groupe"
+        },
+        "source": {
+          "book": "lustria",
+          "page": 211,
+          "note": "Lustria 86 l.44"
+        },
+        "maison": "Timber : la marchandise Bois (`bois-mer`) en Encombrement, 1 Timber pesant 1 Encombrement (Lustria 86 l.40) ; Lustria 86 l.52 renvoie le commerce colonial aux règles de MDG."
+      }
+    ],
+    "detruiteALaPlace": true
+  },
+  {
+    "id": "port-de-colonie",
+    "type": "lieux-services",
+    "label": "Port de colonie",
+    "icon": "scenario/port",
+    "source": {
+      "book": "lustria",
+      "page": 212,
+      "note": "Lustria 86 l.66"
+    },
+    "maison": "Imports et exports (Lustria 86 l.36-40) : par lots de 10 Bois (10 CO l’import, 10 s l’export), toutes les quantités de Bois du livre étant des multiples de 10 ; à l’interlude seulement, l’encadré relevant de « Between Expeditions » ; les « boats » de l’export sont les coques du groupe à flot au lieu (son navire à quai et ses navires laissés au lieu), les bateaux des colons n’étant pas modélisés. Timber : la marchandise Bois (`bois-mer`).",
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 0
+          },
+          "objets": [
+            {
+              "fret": {
+                "id": "bois-mer"
+              },
+              "enc": 150
+            }
+          ],
+          "payeur": "groupe"
+        },
+        "prerequis": {
+          "kind": "ravitaillement",
+          "min": 1
+        },
+        "apporte": {
+          "ravitaillement": -1
+        },
+        "source": {
+          "book": "lustria",
+          "page": 212,
+          "note": "Lustria 86 l.68, l.30"
+        },
+        "maison": "Timber : la marchandise Bois (`bois-mer`) en Encombrement, 1 Timber pesant 1 Encombrement (Lustria 86 l.40) ; Lustria 86 l.52 renvoie le commerce colonial aux règles de MDG."
+      }
+    ],
+    "offres": [
+      {
+        "id": "importer-du-bois",
+        "label": "Importer 10 Bois",
+        "negoce": "achat",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "apporterDuFret",
+                "cargo": {
+                  "id": "bois-mer"
+                },
+                "enc": 10
+              }
+            ]
+          }
+        },
+        "prix": {
+          "montant": {
+            "brass": 2400
+          },
+          "payeur": "groupe"
+        },
+        "when": {
+          "kind": "interlude"
+        },
+        "refus": {
+          "texte": "Le commerce de la colonie ne se traite qu’à l’interlude."
+        }
+      },
+      {
+        "id": "importer-du-ravitaillement",
+        "label": "Importer le ravitaillement d’une ferme",
+        "negoce": "achat",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "echangerDuRavitaillement",
+                "n": 1
+              }
+            ]
+          }
+        },
+        "prix": {
+          "montant": {
+            "brass": 2400
+          },
+          "payeur": "groupe"
+        },
+        "when": {
+          "kind": "interlude"
+        },
+        "refus": {
+          "texte": "Le commerce de la colonie ne se traite qu’à l’interlude."
+        }
+      },
+      {
+        "id": "exporter-du-bois",
+        "label": "Exporter 10 Bois",
+        "negoce": "vente",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "money",
+                "montant": {
+                  "brass": 120
+                },
+                "groupe": true
+              }
+            ]
+          }
+        },
+        "prix": {
+          "montant": {
+            "brass": 0
+          },
+          "objets": [
+            {
+              "fret": {
+                "id": "bois-mer"
+              },
+              "enc": 10
+            }
+          ],
+          "payeur": "groupe"
+        },
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "interlude"
+            },
+            {
+              "kind": "contenanceAFlot",
+              "min": 10
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "blocus"
+              }
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Le commerce de la colonie ne se traite qu’à l’interlude, l’export demande 10 points d’Encombrement libres sur les coques à flot du groupe, et aucun blocus ne doit fermer le port."
+        }
+      },
+      {
+        "id": "exporter-du-ravitaillement",
+        "label": "Vendre l’excédent de ravitaillement d’une ferme",
+        "negoce": "vente",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "echangerDuRavitaillement",
+                "n": -1
+              },
+              {
+                "op": "money",
+                "montant": {
+                  "brass": 120
+                },
+                "groupe": true
+              }
+            ]
+          }
+        },
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "interlude"
+            },
+            {
+              "kind": "contenanceAFlot",
+              "min": 10
+            },
+            {
+              "kind": "ravitaillement",
+              "min": 1
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "blocus"
+              }
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Le commerce de la colonie ne se traite qu’à l’interlude ; vendre le ravitaillement d’une ferme demande un excédent, 10 points d’Encombrement libres sur les coques à flot du groupe, et aucun blocus ne doit fermer le port."
+        }
+      }
+    ]
+  },
+  {
+    "id": "monument",
+    "type": "lieux-services",
+    "label": "Monument",
+    "icon": "foi/priere",
+    "source": {
+      "book": "lustria",
+      "page": 212,
+      "note": "Lustria 86 l.76"
+    },
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 0
+          },
+          "objets": [
+            {
+              "fret": {
+                "id": "bois-mer"
+              },
+              "enc": 150
+            }
+          ],
+          "payeur": "groupe"
+        },
+        "prerequis": {
+          "kind": "ravitaillement",
+          "min": 1
+        },
+        "apporte": {
+          "ravitaillement": -1,
+          "auSejour": {
+            "ops": [
+              {
+                "op": "competenceDeBase",
+                "skill": {
+                  "id": "priere"
+                },
+                "pourLaProchaineAventure": "pendant"
+              },
+              {
+                "op": "sortOuvert",
+                "mod": 20,
+                "pourLaProchaineAventure": "pendant"
+              }
+            ]
+          }
+        },
+        "source": {
+          "book": "lustria",
+          "page": 212,
+          "note": "Lustria 86 l.78, l.82, l.30"
+        },
+        "maison": "Timber : la marchandise Bois (`bois-mer`) en Encombrement, 1 Timber pesant 1 Encombrement (Lustria 86 l.40) ; Lustria 86 l.52 renvoie le commerce colonial aux règles de MDG."
+      }
+    ]
+  },
+  {
+    "id": "lieu-de-divertissement",
+    "type": "lieux-services",
+    "label": "Lieu de divertissement",
+    "icon": "scenario/arene",
+    "source": {
+      "book": "lustria",
+      "page": 212,
+      "note": "Lustria 86 l.84"
+    },
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 0
+          },
+          "objets": [
+            {
+              "fret": {
+                "id": "bois-mer"
+              },
+              "enc": 150
+            }
+          ],
+          "payeur": "groupe"
+        },
+        "prerequis": {
+          "kind": "ravitaillement",
+          "min": 1
+        },
+        "apporte": {
+          "ravitaillement": -1,
+          "auSejour": {
+            "ops": [
+              {
+                "op": "retraitParDetermination",
+                "etat": {
+                  "id": "extenue"
+                },
+                "pourLaProchaineAventure": "pendant"
+              }
+            ]
+          }
+        },
+        "source": {
+          "book": "lustria",
+          "page": 212,
+          "note": "Lustria 86 l.86, l.90, l.30"
+        },
+        "maison": "Timber : la marchandise Bois (`bois-mer`) en Encombrement, 1 Timber pesant 1 Encombrement (Lustria 86 l.40) ; Lustria 86 l.52 renvoie le commerce colonial aux règles de MDG."
+      }
+    ]
+  },
+  {
+    "id": "capitole",
+    "type": "lieux-services",
+    "label": "Capitole",
+    "icon": "objet/couronne",
+    "source": {
+      "book": "lustria",
+      "page": 212,
+      "note": "Lustria 86 l.92"
+    },
+    "siege": {
+      "tenueSi": {
+        "kind": "croissance",
+        "croissance": {
+          "id": "colonie"
+        },
+        "palier": "reputation-etablie"
+      }
+    },
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 0
+          },
+          "objets": [
+            {
+              "fret": {
+                "id": "bois-mer"
+              },
+              "enc": 200
+            }
+          ],
+          "payeur": "groupe"
+        },
+        "prerequis": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "ravitaillement",
+              "min": 1
+            },
+            {
+              "kind": "croissance",
+              "croissance": {
+                "id": "colonie"
+              },
+              "palier": "reputation-etablie"
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "etablissements",
+                "sortes": [
+                  "capitole"
+                ],
+                "min": 1
+              }
+            }
+          ]
+        },
+        "apporte": {
+          "ravitaillement": -1,
+          "auSejour": {
+            "when": {
+              "kind": "dirigeant"
+            },
+            "ops": [
+              {
+                "op": "inversionDuJet",
+                "table": {
+                  "id": "evenements-de-lustrie"
+                }
+              },
+              {
+                "op": "devoirsDuPouvoirLeves"
+              }
+            ]
+          }
+        },
+        "source": {
+          "book": "lustria",
+          "page": 212,
+          "note": "Lustria 86 l.94, l.98, l.100, l.30"
+        },
+        "maison": "Timber : la marchandise Bois (`bois-mer`) en Encombrement, 1 Timber pesant 1 Encombrement (Lustria 86 l.40) ; Lustria 86 l.52 renvoie le commerce colonial aux règles de MDG. Séjour : le groupe dirige la colonie quand sa compagnie, ou une faction alliée de la sienne, tient le Capitole en fonction, tant que la colonie a sa Réputation établie (Lustria 86 l.98, l.100) ; un chef fantoche relève de la compagnie du groupe."
+      }
+    ]
+  },
+  {
+    "id": "entreprise-coursiers",
+    "type": "lieux-services",
+    "label": "Service de coursiers",
+    "icon": "fichier/lettre",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 12,
+      "note": "ADE3 10 l.5-31"
+    },
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 2400
+          },
+          "payeur": "heros"
+        },
+        "apporte": {
+          "sources": [
+            {
+              "id": "coursiers-livraisons-a-pied",
+              "label": "Livraisons à pied",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "resistance"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "bronze",
+                "standing": 4
+              }
+            }
+          ]
+        },
+        "credit": {
+          "minimum": 240,
+          "interet": 120
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 12,
+          "note": "ADE3 10 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 10 l.15 ; ADE3 06 l.40, l.46"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 24000
+          },
+          "payeur": "heros"
+        },
+        "credit": {
+          "minimum": 2400,
+          "interet": 1200
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 12,
+          "note": "ADE3 10 l.23 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 24000
+          },
+          "payeur": "heros"
+        },
+        "apporte": {
+          "releveAuChoix": {
+            "tier": "argent",
+            "standing": 5
+          }
+        },
+        "credit": {
+          "minimum": 2400,
+          "interet": 1200
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 12,
+          "note": "ADE3 10 l.25 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 72000
+          },
+          "payeur": "heros"
+        },
+        "apporte": {
+          "sources": [
+            {
+              "id": "coursiers-devanture",
+              "label": "Devanture ouverte aux clients : fournitures d’emballage, biens courants et entreposage",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "marchandage"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "argent",
+                "standing": 1
+              }
+            }
+          ]
+        },
+        "credit": {
+          "minimum": 7200,
+          "interet": 3600
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 12,
+          "note": "ADE3 10 l.27 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      }
+    ],
+    "creanciers": [
+      "Heilwig Foxe, postmaster general and Imperial spy",
+      "Odina Faerberg, toll collector and traffic regulator for the River Reik",
+      "Lady Griselda, society gossip addict",
+      "Aldwin the Spider, criminal mastermind",
+      "Grafina Griselda von Wallenstein"
+    ],
+    "evenements": [
+      {
+        "id": "coursiers-colis-intercepte",
+        "min": 55,
+        "max": 57,
+        "label": "Colis intercepté",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "alternate-event-1-55-57-on-the-enterprise-event-table",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "5822a7c6e9f37303"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Dédommager le client du colis perdu, pour le triple de l’intérêt de l’Entreprise, plutôt que tenter de le récupérer pendant la prochaine aventure ?",
+          "prix": {
+            "montant": {
+              "deLEntreprise": {
+                "base": "interet",
+                "pct": 300
+              }
+            },
+            "payeur": "heros"
+          },
+          "oui": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        "maison": "Colis intercepté : l’intérêt de l’Entreprise est celui de son niveau réel, dû ou non (M30, #5481)"
+      },
+      {
+        "id": "coursiers-armee-en-campagne",
+        "min": 58,
+        "max": 60,
+        "label": "L’armée en campagne",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "alternate-event-2-58-60-on-the-enterprise-event-table",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "e1a230b7fb3138d6"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": 50,
+            "parLEntreprise": true,
+            "investisseurs": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "entreprise-atelier",
+    "type": "lieux-services",
+    "label": "Atelier d’artisan",
+    "icon": "objet/marteau",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 13,
+      "note": "ADE3 11 l.5-31"
+    },
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 3600
+          },
+          "payeur": "heros"
+        },
+        "apporte": {
+          "sources": [
+            {
+              "id": "atelier-production-de-masse",
+              "label": "Production de masse de biens courants, vendus à un détaillant",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "metier"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "bronze",
+                "standing": 5
+              }
+            },
+            {
+              "id": "atelier-commande-unique",
+              "label": "Commande d’un objet unique",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "art"
+                  }
+                },
+                {
+                  "skill": {
+                    "id": "metier"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "argent",
+                "standing": 2
+              }
+            }
+          ]
+        },
+        "credit": {
+          "minimum": 360,
+          "interet": 180
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 13,
+          "note": "ADE3 11 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 11 l.15 ; ADE3 06 l.40, l.46"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 1200
+          },
+          "payeur": "heros"
+        },
+        "credit": {
+          "minimum": 120,
+          "interet": 180
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 13,
+          "note": "ADE3 11 l.21 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 24000
+          },
+          "payeur": "heros"
+        },
+        "credit": {
+          "minimum": 2400,
+          "interet": 1200
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 14,
+          "note": "ADE3 11 l.23 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 48000
+          },
+          "payeur": "heros"
+        },
+        "apporte": {
+          "sources": [
+            {
+              "id": "atelier-cotisations-de-guilde",
+              "label": "Collecte des cotisations de la guilde",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "commandement"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "or",
+                "standing": 1
+              }
+            }
+          ]
+        },
+        "credit": {
+          "minimum": 4800,
+          "interet": 2400
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 14,
+          "note": "ADE3 11 l.25 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      }
+    ],
+    "creanciers": [
+      "Dunstan Färberg, 'generous' patron of the arts",
+      "Guildmaster de Groot, trade matriarch of Ubersreik",
+      "Grimneth the Maverick, outcast of the Karak Kadrin Engineering Guild",
+      "Eike Glitterstep, Wizard of the Gold College",
+      "Grafina Griselda von Wallenstein"
+    ],
+    "evenements": [
+      {
+        "id": "atelier-penurie",
+        "min": 55,
+        "max": 57,
+        "label": "Pénurie d’une ressource précieuse",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "crafting-workshop",
+              "secOcc": 1,
+              "b0": 11,
+              "b1": 11,
+              "sum": "6fb79a7037cef9b9"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusInterdits",
+            "parLEntreprise": true,
+            "investisseurs": true
+          },
+          {
+            "op": "suiteDEvenement",
+            "rangee": "atelier-nouvel-approvisionnement",
+            "quand": "interludeSuivant"
+          }
+        ]
+      },
+      {
+        "id": "atelier-client-exigeant",
+        "min": 58,
+        "max": 60,
+        "label": "Un client exigeant",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "crafting-workshop",
+              "secOcc": 1,
+              "b0": 12,
+              "b1": 12,
+              "sum": "238048f862882477"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "devoirDIntermede"
+            }
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Accepter la commande, en consacrant toutes ses Activités de la période aux Revenus ?",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "revenusObliges",
+                    "toutes": true
+                  },
+                  {
+                    "op": "activiteOfferte",
+                    "activites": [
+                      "revenus",
+                      "revenus-5e"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "entreprise-bande",
+    "type": "lieux-services",
+    "label": "Bande criminelle",
+    "icon": "objet/dague",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 15,
+      "note": "ADE3 12 l.5-31"
+    },
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 1200
+          },
+          "payeur": "heros"
+        },
+        "apporte": {
+          "sources": [
+            {
+              "id": "bande-vol",
+              "label": "Vol",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "discretion"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "bronze",
+                "standing": 4
+              }
+            },
+            {
+              "id": "bande-trafic",
+              "label": "Trafic de sorcières ou d’autres hors-la-loi",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "discretion"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "bronze",
+                "standing": 4
+              }
+            },
+            {
+              "id": "bande-extorsion",
+              "label": "Extorsion ou recouvrement de dettes",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "intimidation"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "bronze",
+                "standing": 5
+              }
+            },
+            {
+              "id": "bande-contrebande",
+              "label": "Vente de contrebande ou d’objets frauduleux",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "charme"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "bronze",
+                "standing": 5
+              }
+            },
+            {
+              "id": "bande-meurtre-sur-commande",
+              "label": "Meurtre sur commande",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "corps-a-corps"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "bronze",
+                "standing": 5
+              }
+            }
+          ]
+        },
+        "credit": {
+          "minimum": 0,
+          "interet": 120
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 15,
+          "note": "ADE3 12 l.9, l.11, l.19 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 12 l.15 ; ADE3 06 l.40, l.46"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 2400
+          },
+          "payeur": "heros"
+        },
+        "apporte": {
+          "releveAuChoix": {
+            "tier": "argent",
+            "standing": 2
+          }
+        },
+        "credit": {
+          "minimum": 240,
+          "interet": 480
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 15,
+          "note": "ADE3 12 l.23 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 24000
+          },
+          "payeur": "heros"
+        },
+        "apporte": {
+          "releveAuChoix": {
+            "tier": "argent",
+            "standing": 4
+          }
+        },
+        "credit": {
+          "minimum": 2400,
+          "interet": 4800
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 15,
+          "note": "ADE3 12 l.27 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 12 l.25 ; ADE3 06 l.40, l.46"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 96000
+          },
+          "payeur": "heros"
+        },
+        "apporte": {
+          "sources": [
+            {
+              "id": "bande-tribut",
+              "label": "Tribut des autres gangs",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "intimidation"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "or",
+                "standing": 1
+              }
+            }
+          ]
+        },
+        "credit": {
+          "minimum": 9600,
+          "interet": 19200
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 16,
+          "note": "ADE3 12 l.31 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      }
+    ],
+    "creanciers": [
+      "Woder Intz, street-born thug turned city-wide kingpin",
+      "Matthias Reinhardt, corrupt magistrate",
+      "The Estalian, anonymous unseen mastermind of an Empire-spanning crime syndicate",
+      "Magister Xemo, cultist of Tzeentch, eroding the rule of law within the Empire",
+      "Grafina Griselda von Wallenstein"
+    ],
+    "evenements": [
+      {
+        "id": "bande-empietement",
+        "min": 55,
+        "max": 57,
+        "label": "Une bande rivale empiète",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "12",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "alternate-event-1-55-57-on-the-enterprise-event-table",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "e97d21d9b9b20a60"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Riposter contre la bande rivale, plutôt que reculer ?",
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "extenue"
+                  },
+                  "pourLaProchaineAventure": "pendant"
+                }
+              ]
+            }
+          },
+          "non": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "revenusInterdits",
+                  "parLEntreprise": true,
+                  "investisseurs": true
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "bande-gros-coup",
+        "min": 58,
+        "max": 60,
+        "label": "Un trop gros coup",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "12",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "alternate-event-2-58-60-on-the-enterprise-event-table",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "c5354f1640d29f0d"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": 50,
+            "parLEntreprise": true
+          },
+          {
+            "op": "revenusInterdits",
+            "parLEntreprise": true,
+            "uneFois": true
+          },
+          {
+            "op": "suiteDEvenement",
+            "rangee": "bande-se-faire-oublier",
+            "quand": "interludeSuivant",
+            "duTireur": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "entreprise-temple",
+    "type": "lieux-services",
+    "label": "Temple (Entreprise)",
+    "icon": "foi/chapelle",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 17,
+      "note": "ADE3 13 l.5-31"
+    },
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 1200
+          },
+          "payeur": "heros"
+        },
+        "apporte": {
+          "sources": [
+            {
+              "id": "temple-dons-des-fideles",
+              "label": "Dons des fidèles",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "charme"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "bronze",
+                "standing": 3
+              }
+            },
+            {
+              "id": "temple-devoirs-ceremoniels",
+              "label": "Devoirs cérémoniels, comme célébrer des mariages ou des funérailles",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "savoir",
+                    "spec": "theologie"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "argent",
+                "standing": 1
+              }
+            },
+            {
+              "id": "temple-services-savants",
+              "label": "Services savants, comme la traduction de textes sacrés",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "langue"
+                  }
+                },
+                {
+                  "skill": {
+                    "id": "savoir"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "argent",
+                "standing": 1
+              }
+            }
+          ]
+        },
+        "credit": {
+          "minimum": 120,
+          "interet": 6
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 17,
+          "note": "ADE3 13 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 13 l.15 ; ADE3 06 l.40, l.46"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 2400
+          },
+          "payeur": "heros"
+        },
+        "apporte": {
+          "releves": [
+            {
+              "id": "temple-dons-des-fideles",
+              "statut": {
+                "tier": "argent",
+                "standing": 1
+              }
+            }
+          ]
+        },
+        "credit": {
+          "minimum": 240,
+          "interet": 120
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 17,
+          "note": "ADE3 13 l.21 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 24000
+          },
+          "payeur": "heros"
+        },
+        "apporte": {
+          "releves": [
+            {
+              "id": "temple-dons-des-fideles",
+              "statut": {
+                "tier": "argent",
+                "standing": 3
+              }
+            }
+          ]
+        },
+        "credit": {
+          "minimum": 2400,
+          "interet": 1200
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 17,
+          "note": "ADE3 13 l.25 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 13 l.23 ; ADE3 06 l.40, l.46"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 96000
+          },
+          "payeur": "heros"
+        },
+        "apporte": {
+          "releves": [
+            {
+              "id": "temple-dons-des-fideles",
+              "statut": {
+                "tier": "or",
+                "standing": 2
+              }
+            }
+          ]
+        },
+        "credit": {
+          "minimum": 9600,
+          "interet": 4800
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 17,
+          "note": "ADE3 13 l.27 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      }
+    ],
+    "creanciers": [
+      "Gerde Diefenbach, craftswoman charged with upkeep of religious buildings",
+      "Zachaeus Kantor, Imperial tithe collector",
+      "Rolanda Essen, lector of your cult",
+      "Sir Rufus Adhemar, warrior templar and determined crusader",
+      "Grafina Griselda von Wallenstein"
+    ],
+    "evenements": [
+      {
+        "id": "temple-transgression",
+        "min": 55,
+        "max": 57,
+        "label": "Une transgression dans le Temple",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "13",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "holy-temple",
+              "secOcc": 1,
+              "b0": 12,
+              "b1": 12,
+              "sum": "3470d07b76fa9790"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Assumer la transgression comme votre faute, plutôt qu’appeler le châtiment de votre dieu ?",
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "sinMod",
+                  "amount": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "temple-supplication",
+        "min": 58,
+        "max": 60,
+        "label": "Supplication",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "13",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "holy-temple",
+              "secOcc": 1,
+              "b0": 13,
+              "b1": 13,
+              "sum": "ed8b19c07ddb31ff"
+            }
+          ]
+        },
+        "ops": []
+      }
+    ]
+  },
+  {
+    "id": "entreprise-ordre",
+    "type": "lieux-services",
+    "label": "Ordre de chevalerie",
+    "icon": "objet/bouclier",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 19,
+      "note": "ADE3 14 l.5-31"
+    },
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 12000
+          },
+          "payeur": "heros"
+        },
+        "apporte": {
+          "sources": [
+            {
+              "id": "ordre-services-financiers",
+              "label": "Services financiers, dont la gestion des domaines des chevaliers en campagne",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "evaluation"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "argent",
+                "standing": 5
+              }
+            },
+            {
+              "id": "ordre-dons-charitables",
+              "label": "Dons charitables de l’armée de l’État impérial, de chefs religieux ou de figures politiques",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "charme"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "argent",
+                "standing": 4
+              }
+            },
+            {
+              "id": "ordre-butin-de-campagne",
+              "label": "Butin gagné en campagne",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "corps-a-corps"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "argent",
+                "standing": 4
+              }
+            }
+          ]
+        },
+        "credit": {
+          "minimum": 1200,
+          "interet": 600
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 19,
+          "note": "ADE3 14 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 14 l.15 ; ADE3 06 l.40, l.46"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 24000
+          },
+          "payeur": "heros"
+        },
+        "apporte": {
+          "sources": [
+            {
+              "id": "ordre-cotisations",
+              "label": "Collecte des cotisations des membres",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "commandement"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "argent",
+                "standing": 5
+              }
+            }
+          ]
+        },
+        "credit": {
+          "minimum": 2400,
+          "interet": 1200
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 19,
+          "note": "ADE3 14 l.25 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 72000
+          },
+          "payeur": "heros"
+        },
+        "apporte": {
+          "releveAuChoix": {
+            "tier": "or",
+            "standing": 2
+          }
+        },
+        "credit": {
+          "minimum": 7200,
+          "interet": 3600
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 19,
+          "note": "ADE3 14 l.27 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 96000
+          },
+          "payeur": "heros"
+        },
+        "apporte": {
+          "releveAuChoix": {
+            "tier": "or",
+            "standing": 4
+          }
+        },
+        "credit": {
+          "minimum": 9600,
+          "interet": 4800
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 19,
+          "note": "ADE3 14 l.29 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      }
+    ],
+    "creanciers": [
+      "Kirste, Custode del Portale, head of the cult of Morr",
+      "Jarl De Vend, disgraced knight of the Reiksguard",
+      "Baroness Ludgera, a distant cousin of the Emperor Karl-Franz",
+      "Francesco of Miragliano, heavy cavalry mercenary commander",
+      "Grafina Griselda von Wallenstein"
+    ],
+    "evenements": [
+      {
+        "id": "ordre-croisade",
+        "min": 55,
+        "max": 57,
+        "label": "Un chevalier part en croisade",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "14",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "alternate-event-1-55-57-on-the-enterprise-event-table",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "1b4b61e6fb54211b"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "ordre-tournoi",
+        "min": 58,
+        "max": 60,
+        "label": "Un tournoi de joute",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "14",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "alternate-event-2-58-60-on-the-enterprise-event-table",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "13e7235c1e59f977"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "sourceInventee",
+            "source": {
+              "id": "ordre-tournoi",
+              "label": "Tournoi de joute",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "corps-a-corps",
+                    "spec": "cavalerie"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "or",
+                "standing": 2
+              }
+            },
+            "jusqua": "aventure"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "entreprise-taverne",
+    "type": "lieux-services",
+    "label": "Taverne (Entreprise)",
+    "icon": "repos/chope",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 21,
+      "note": "ADE3 15 l.5-31"
+    },
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 1200
+          },
+          "payeur": "heros"
+        },
+        "apporte": {
+          "sources": [
+            {
+              "id": "taverne-boire-et-manger",
+              "label": "Servir à boire et à manger",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "metier",
+                    "spec": "cuisinier"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "bronze",
+                "standing": 4
+              }
+            },
+            {
+              "id": "taverne-chambres",
+              "label": "Entretien des chambres à louer",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "resistance"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "bronze",
+                "standing": 4
+              }
+            },
+            {
+              "id": "taverne-ragots",
+              "label": "Achat et vente de ragots et de secrets locaux",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "ragot"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "bronze",
+                "standing": 4
+              }
+            }
+          ]
+        },
+        "credit": {
+          "minimum": 120,
+          "interet": 60
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 21,
+          "note": "ADE3 15 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 15 l.15 ; ADE3 06 l.40, l.46"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 12000
+          },
+          "payeur": "heros"
+        },
+        "apporte": {
+          "releveAuChoix": {
+            "tier": "argent",
+            "standing": 1
+          }
+        },
+        "credit": {
+          "minimum": 1200,
+          "interet": 600
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 21,
+          "note": "ADE3 15 l.21 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 24000
+          },
+          "payeur": "heros"
+        },
+        "apporte": {
+          "releveAuChoix": {
+            "tier": "argent",
+            "standing": 3
+          }
+        },
+        "credit": {
+          "minimum": 2400,
+          "interet": 1200
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 21,
+          "note": "ADE3 15 l.23 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 48000
+          },
+          "payeur": "heros"
+        },
+        "apporte": {
+          "sources": [
+            {
+              "id": "taverne-evenements",
+              "label": "Accueil d’événements",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "marchandage"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "argent",
+                "standing": 4
+              }
+            }
+          ]
+        },
+        "credit": {
+          "minimum": 4800,
+          "interet": 2400
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 21,
+          "note": "ADE3 15 l.25 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      }
+    ],
+    "creanciers": [
+      "Irmalinda Bek, stern village matriarch",
+      "Randall Wurterkunst, exploitative franchise landlord",
+      "Marcus Fairburne, route master for Castle Rock Coaches",
+      "Roving Hartung, free company captain",
+      "Grafina Griselda von Wallenstein"
+    ],
+    "evenements": [
+      {
+        "id": "taverne-boissons-coupees",
+        "min": 55,
+        "max": 57,
+        "label": "Des boissons coupées d’eau",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "15",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "tavern",
+              "secOcc": 1,
+              "b0": 11,
+              "b1": 11,
+              "sum": "d2d4f320be1f0203"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "suiteDEvenement",
+            "rangee": "taverne-fournisseur",
+            "quand": "interludeSuivant"
+          }
+        ]
+      },
+      {
+        "id": "taverne-fete",
+        "min": 58,
+        "max": 60,
+        "label": "Une fête locale",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "15",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "tavern",
+              "secOcc": 1,
+              "b0": 12,
+              "b1": 12,
+              "sum": "08177e0eff90cae9"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": 50,
+            "parLEntreprise": true,
+            "investisseurs": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "entreprise-etal",
+    "type": "lieux-services",
+    "label": "Étal de marché",
+    "icon": "marchand/panier",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 23,
+      "note": "ADE3 16 l.5-31"
+    },
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 1200
+          },
+          "payeur": "heros"
+        },
+        "apporte": {
+          "sources": [
+            {
+              "id": "etal-biens-courants",
+              "label": "Vente de biens courants",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "marchandage"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "bronze",
+                "standing": 5
+              }
+            },
+            {
+              "id": "etal-biens-specialises",
+              "label": "Vente de biens spécialisés, commandés à un contact hors de la ville ou faits sur commande",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "marchandage"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "bronze",
+                "standing": 5
+              }
+            }
+          ]
+        },
+        "credit": {
+          "minimum": 120,
+          "interet": 60
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 23,
+          "note": "ADE3 16 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 16 l.15 ; ADE3 06 l.40, l.46"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 12000
+          },
+          "payeur": "heros"
+        },
+        "apporte": {
+          "releveAuChoix": {
+            "tier": "argent",
+            "standing": 1
+          }
+        },
+        "credit": {
+          "minimum": 1200,
+          "interet": 600
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 23,
+          "note": "ADE3 16 l.23 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 16 l.21 ; ADE3 06 l.40, l.46"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 24000
+          },
+          "payeur": "heros"
+        },
+        "apporte": {
+          "releveAuChoix": {
+            "tier": "argent",
+            "standing": 3
+          }
+        },
+        "credit": {
+          "minimum": 2400,
+          "interet": 1200
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 23,
+          "note": "ADE3 16 l.25 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 48000
+          },
+          "payeur": "heros"
+        },
+        "apporte": {
+          "sources": [
+            {
+              "id": "etal-place-de-marche",
+              "label": "Part des profits des détaillants qui tiennent étal dans la place de marché",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "marchandage"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "argent",
+                "standing": 5
+              }
+            }
+          ]
+        },
+        "credit": {
+          "minimum": 4800,
+          "interet": 2400
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 23,
+          "note": "ADE3 16 l.27 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      }
+    ],
+    "creanciers": [
+      "Johann Neuberg, exploitative franchise owner",
+      "Sinner Sigritte, crime boss desiring a legitimate front for illegitimate dealings",
+      "Burgomeister Raina Brandtdfurt, mistress of the marketplatz",
+      "Sassa Beutelg, desperate investor",
+      "Grafina Griselda von Wallenstein"
+    ],
+    "evenements": [
+      {
+        "id": "etal-jour-de-marche-ferme",
+        "min": 55,
+        "max": 57,
+        "label": "Le jour de marché fermé",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "16",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "market-parlour",
+              "secOcc": 1,
+              "b0": 12,
+              "b1": 12,
+              "sum": "1c42645164305e36"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusInterdits",
+            "parLEntreprise": true,
+            "investisseurs": true
+          },
+          {
+            "op": "suiteDEvenement",
+            "rangee": "etal-demande-accumulee",
+            "quand": "interludeSuivant"
+          }
+        ]
+      },
+      {
+        "id": "etal-dette-acquittee",
+        "min": 58,
+        "max": 60,
+        "label": "Une dette acquittée en marchandises",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "16",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "market-parlour",
+              "secOcc": 1,
+              "b0": 13,
+              "b1": 13,
+              "sum": "33032b94b36ef269"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "faveurRabaissee"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "entreprise-domaine",
+    "type": "lieux-services",
+    "label": "Domaine noble",
+    "icon": "objet/couronne",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 25,
+      "note": "ADE3 17 l.5-31"
+    },
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 1200
+          },
+          "payeur": "heros"
+        },
+        "apporte": {
+          "sources": [
+            {
+              "id": "domaine-travail-domestique",
+              "label": "Travail domestique",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "resistance"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "bronze",
+                "standing": 4
+              }
+            },
+            {
+              "id": "domaine-travail-des-champs",
+              "label": "Travail des champs",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "resistance"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "bronze",
+                "standing": 3
+              }
+            }
+          ]
+        },
+        "credit": {
+          "minimum": 120,
+          "interet": 60
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 25,
+          "note": "ADE3 17 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 17 l.15 ; ADE3 06 l.40, l.46"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 12000
+          },
+          "payeur": "heros"
+        },
+        "apporte": {
+          "sources": [
+            {
+              "id": "domaine-administration",
+              "label": "Tâches administratives : collecte des impôts, tenue des registres et renseignement",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "perception"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "argent",
+                "standing": 2
+              }
+            }
+          ]
+        },
+        "credit": {
+          "minimum": 1200,
+          "interet": 600
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 25,
+          "note": "ADE3 17 l.23 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 17 l.21 ; ADE3 06 l.40, l.46"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 72000
+          },
+          "payeur": "heros"
+        },
+        "apporte": {
+          "sources": [
+            {
+              "id": "domaine-impot",
+              "label": "Prélèvement de l’impôt sur les districts alentour",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "commandement"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "or",
+                "standing": 3
+              }
+            }
+          ]
+        },
+        "credit": {
+          "minimum": 7200,
+          "interet": 720
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 25,
+          "note": "ADE3 17 l.27 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 120000
+          },
+          "payeur": "heros"
+        },
+        "apporte": {
+          "releves": [
+            {
+              "id": "domaine-impot",
+              "statut": {
+                "tier": "or",
+                "standing": 5
+              }
+            }
+          ]
+        },
+        "credit": {
+          "minimum": 12000,
+          "interet": 6000
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 25,
+          "note": "ADE3 17 l.29 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      }
+    ],
+    "creanciers": [
+      "Alastar the Younger, High Elf of Chrace",
+      "Baroness Amalia, mistress of the Reikland Botanical Gardens",
+      "Governor Kurtz, regent-lord of Penzkirchen",
+      "Duchess Salica, Tilean lady in exile",
+      "Grafina Griselda von Wallenstein"
+    ],
+    "evenements": [
+      {
+        "id": "domaine-charite",
+        "min": 55,
+        "max": 57,
+        "label": "La charité aux plus pauvres",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "17",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "alternate-event-1-55-57-on-the-enterprise-event-table",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "cb36fbd6b509a0ef"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Secourir les travailleurs du Domaine, pour l’intérêt de l’Entreprise ?",
+          "prix": {
+            "montant": {
+              "deLEntreprise": {
+                "base": "interet",
+                "pct": 100
+              }
+            },
+            "payeur": "heros"
+          },
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "penalitesDeStatutIgnorees",
+                  "pourLaProchaineAventure": "jusquALaFin"
+                }
+              ]
+            }
+          }
+        },
+        "maison": "La charité aux plus pauvres : l’intérêt de l’Entreprise est celui de son niveau réel, dû ou non (M30, #5481)"
+      },
+      {
+        "id": "domaine-maitre-absent",
+        "min": 58,
+        "max": 60,
+        "label": "Le maître en voyage",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "17",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "alternate-event-2-58-60-on-the-enterprise-event-table",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "85620cb91c9a903c"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "sourceInventee",
+            "deNiveauSuivant": true,
+            "jusqua": "cloture"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "entreprise-troupe",
+    "type": "lieux-services",
+    "label": "Troupe de spectacle",
+    "icon": "scenario/opera",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 27,
+      "note": "ADE3 18 l.5-31"
+    },
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 1200
+          },
+          "payeur": "heros"
+        },
+        "apporte": {
+          "sources": [
+            {
+              "id": "troupe-dons-du-public",
+              "label": "Dons après des représentations publiques",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "divertissement"
+                  }
+                },
+                {
+                  "skill": {
+                    "id": "representation"
+                  }
+                },
+                {
+                  "skill": {
+                    "id": "musicien"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "bronze",
+                "standing": 4
+              }
+            },
+            {
+              "id": "troupe-evenements-prives",
+              "label": "Engagements pour des événements privés",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "divertissement"
+                  }
+                },
+                {
+                  "skill": {
+                    "id": "representation"
+                  }
+                },
+                {
+                  "skill": {
+                    "id": "musicien"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "argent",
+                "standing": 1
+              }
+            },
+            {
+              "id": "troupe-produits-derives",
+              "label": "Vente de produits dérivés",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "marchandage"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "bronze",
+                "standing": 5
+              }
+            }
+          ]
+        },
+        "credit": {
+          "minimum": 120,
+          "interet": 60
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 27,
+          "note": "ADE3 18 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 18 l.15 ; ADE3 06 l.40, l.46"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 12000
+          },
+          "payeur": "heros"
+        },
+        "apporte": {
+          "releveAuChoix": {
+            "tier": "argent",
+            "standing": 3
+          }
+        },
+        "credit": {
+          "minimum": 1200,
+          "interet": 600
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 27,
+          "note": "ADE3 18 l.23 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 48000
+          },
+          "payeur": "heros"
+        },
+        "apporte": {
+          "sources": [
+            {
+              "id": "troupe-location-du-lieu",
+              "label": "Location du lieu de spectacle à d’autres artistes",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "marchandage"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "argent",
+                "standing": 3
+              }
+            }
+          ]
+        },
+        "credit": {
+          "minimum": 4800,
+          "interet": 2400
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 27,
+          "note": "ADE3 18 l.25 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 72000
+          },
+          "payeur": "heros"
+        },
+        "apporte": {
+          "sources": [
+            {
+              "id": "troupe-celebrites",
+              "label": "Célébrités de votre art qui se produisent avec la Troupe",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "divertissement"
+                  }
+                },
+                {
+                  "skill": {
+                    "id": "representation"
+                  }
+                },
+                {
+                  "skill": {
+                    "id": "musicien"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "or",
+                "standing": 2
+              },
+              "alterne": true
+            }
+          ]
+        },
+        "credit": {
+          "minimum": 7200,
+          "interet": 720
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 27,
+          "note": "ADE3 18 l.27 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      }
+    ],
+    "creanciers": [
+      "Dunstan Färberg, 'generous' patron of the arts",
+      "Grulessa, Asrai, wardancer of Loec",
+      "Asphodel Bridgefoot, retired Halfling ringmaster",
+      "Wolfgang Berger, wealthy writer and propagandist",
+      "Grafina Griselda von Wallenstein"
+    ],
+    "evenements": [
+      {
+        "id": "troupe-interdiction",
+        "min": 55,
+        "max": 57,
+        "label": "La danse proscrite",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "performance-troupe",
+              "secOcc": 1,
+              "b0": 12,
+              "b1": 12,
+              "sum": "3a4986f33bd0f408"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "troupe-admirateur",
+        "min": 58,
+        "max": 60,
+        "label": "Un riche admirateur",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "performance-troupe",
+              "secOcc": 1,
+              "b0": 13,
+              "b1": 13,
+              "sum": "98c075e8147b1977"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "suiteDEvenement",
+            "rangee": "troupe-mecene",
+            "apres": {
+              "id": "evenements-d-entreprise"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "entreprise-edition",
+    "type": "lieux-services",
+    "label": "Maison d’édition",
+    "icon": "fichier/document",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 29,
+      "note": "ADE3 19 l.5-31"
+    },
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 2400
+          },
+          "payeur": "heros"
+        },
+        "apporte": {
+          "sources": [
+            {
+              "id": "edition-impression-de-masse",
+              "label": "Impression en masse d’ouvrages populaires",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "metier",
+                    "spec": "imprimerie"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "bronze",
+                "standing": 4
+              }
+            },
+            {
+              "id": "edition-editions-limitees",
+              "label": "Éditions limitées, faites à la main ou imprimées sur commande",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "metier",
+                    "spec": "imprimerie"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "bronze",
+                "standing": 5
+              }
+            },
+            {
+              "id": "edition-annonces",
+              "label": "Annonces et publireportages payés",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "marchandage"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "bronze",
+                "standing": 4
+              }
+            }
+          ]
+        },
+        "credit": {
+          "minimum": 240,
+          "interet": 120
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 29,
+          "note": "ADE3 19 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 19 l.15 ; ADE3 06 l.40, l.46"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 12000
+          },
+          "payeur": "heros"
+        },
+        "apporte": {
+          "releves": [
+            {
+              "id": "edition-impression-de-masse",
+              "statut": {
+                "tier": "argent",
+                "standing": 1
+              }
+            },
+            {
+              "id": "edition-editions-limitees",
+              "statut": {
+                "tier": "argent",
+                "standing": 1
+              }
+            },
+            {
+              "id": "edition-annonces",
+              "statut": {
+                "tier": "argent",
+                "standing": 1
+              }
+            }
+          ],
+          "releveAuChoix": {
+            "tier": "argent",
+            "standing": 2
+          }
+        },
+        "credit": {
+          "minimum": 1200,
+          "interet": 600
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 29,
+          "note": "ADE3 19 l.21 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 24000
+          },
+          "payeur": "heros"
+        },
+        "apporte": {
+          "sources": [
+            {
+              "id": "edition-enquetes",
+              "label": "Enquêtes sur des sujets spécialisés, commandées par des mécènes",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "perception"
+                  }
+                },
+                {
+                  "skill": {
+                    "id": "recherche"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "argent",
+                "standing": 4
+              }
+            }
+          ]
+        },
+        "credit": {
+          "minimum": 2400,
+          "interet": 1200
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 29,
+          "note": "ADE3 19 l.23 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 24000
+          },
+          "payeur": "heros"
+        },
+        "apporte": {
+          "sources": [
+            {
+              "id": "edition-ecrivains-celebres",
+              "label": "Écrits de célébrités de votre domaine",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "art",
+                    "spec": "ecriture"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "or",
+                "standing": 2
+              },
+              "alterne": true
+            }
+          ],
+          "releveAuChoix": {
+            "tier": "argent",
+            "standing": 5
+          }
+        },
+        "credit": {
+          "minimum": 2400,
+          "interet": 1200
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 29,
+          "note": "ADE3 19 l.25 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        }
+      }
+    ],
+    "creanciers": [
+      "Filibert Pewte, professor of Imperial History at the University of Altdorf",
+      "Morvaria, exile from the Tower of Hoeth",
+      "Percival Curmoch, tyrannical media mogul",
+      "Quolos, hierophant of the College of Light Magic",
+      "Grafina Griselda von Wallenstein"
+    ],
+    "evenements": [
+      {
+        "id": "edition-annonce-controversee",
+        "min": 55,
+        "max": 57,
+        "label": "Une annonce controversée",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "19",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "alternate-event-1-55-57-on-the-enterprise-event-table",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "a0d97d77b6001138"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Retirer l’annonce, plutôt que la laisser paraître ?",
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "revenusDIntermede",
+                  "pct": -50,
+                  "parLEntreprise": true,
+                  "investisseurs": true,
+                  "sourceVisee": {
+                    "id": "edition-annonces"
+                  }
+                }
+              ]
+            }
+          },
+          "non": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "revenusDIntermede",
+                  "pct": -50,
+                  "parLEntreprise": true,
+                  "investisseurs": true
+                },
+                {
+                  "op": "revenusDIntermede",
+                  "pct": 50,
+                  "parLEntreprise": true,
+                  "investisseurs": true,
+                  "sourceVisee": {
+                    "id": "edition-annonces"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "edition-succes",
+        "min": 58,
+        "max": 60,
+        "label": "Un succès de librairie",
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "19",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "alternate-event-2-58-60-on-the-enterprise-event-table",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "d8ad22f578419d2e"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "activitesDuGroupe",
+            "atLeast": 1,
+            "who": "any"
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Consacrer une Activité à la réimpression ?",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "activitesDIntermede",
+                    "delta": -1
+                  },
+                  {
+                    "op": "suiteDEvenement",
+                    "rangee": "edition-reimpression",
+                    "quand": "interludeSuivant",
+                    "duTireur": true
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ]
   }
 ]

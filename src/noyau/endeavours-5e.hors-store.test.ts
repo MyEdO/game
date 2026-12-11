@@ -21,9 +21,10 @@ import { freeRerollOf } from '../engine/activeFlags';
 import type { Combatant } from '../engine/types';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
-import { confirmerLeTestDuFlow, offreALOp, poseSansEffet, pratiquer, jetSansEffet } from './interlude.testkit';
+import { clore, confirmerLeTestDuFlow, offreALOp, poseSansEffet, pratiquer, jetSansEffet } from './interlude.testkit';
 import { walkFlow } from '../engine/flowCore';
 import { opsDeReussite, refusDeCommande, refusDEntrainement, tableDIntermede, evenementDuJet } from './verdictsDInterlude';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 const DIX_CO = { gold: 10, silver: 0, brass: 0 };
 
@@ -63,7 +64,7 @@ const rangeeDe = (tableId: string, forme: (o: ReturnType<typeof evenementDuJet>[
 /** Joue le jet d'Activité en attente, posé à `success`. */
 function jouerLeJet(banc: Banc, success: boolean): void {
   banc.actions.jetLancer('activite');
-  banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: success ? 10 : 99, success, sl: success ? 1 : -2 } }));
+  banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: success ? 10 : 99, success: verdictFixe(success), sl: drFixe(success ? 1 : -2) } }));
   banc.actions.jetValider('activite');
 }
 
@@ -120,14 +121,15 @@ describe('Change Career et Advance Career : des Endeavours, à l’intermède se
 });
 
 describe('Combat Training et Levy : une relance d’un Test de combat pour l’aventure suivante (CRB 048 l.74-76 ; CRB 046 l.47-49)', () => {
-  const COMBAT = entree5e((a) => !!opsDeReussite(a)?.some((o) => o.op === 'freeReroll' && !!o.enAventure));
+  const COMBAT = entree5e((a) => !!opsDeReussite(a)?.some((o) => o.op === 'freeReroll' && o.competences?.includes('corps-a-corps')));
 
-  it('sans Test : un Endeavour, et la relance vaut pour un Test de Corps à corps en aventure, pas pour un autre Test ni à l’intermède', () => {
+  it('sans Test : un Endeavour, et la relance vaut pour un Test de Corps à corps après la clôture, pas pour un autre Test ni à l’intermède', () => {
     const banc = bancDe(heros('soldat-5e', '5e'));
     ouvrir(banc);
     pratiquer(banc.getState, lui(banc).id, COMBAT.id);
-    expect([banc.getState().pendingActivity, accordees(banc) - restantes(banc)]).toEqual([null, 1]);
-    expect([freeRerollOf(lui(banc), 'corps-a-corps', false), freeRerollOf(lui(banc), 'charme', false), freeRerollOf(lui(banc), 'corps-a-corps', true)]).toEqual([true, false, false]);
+    expect([banc.getState().pendingActivity, accordees(banc) - restantes(banc), freeRerollOf(lui(banc), 'corps-a-corps')]).toEqual([null, 1, false]);
+    clore(banc);
+    expect([freeRerollOf(lui(banc), 'corps-a-corps'), freeRerollOf(lui(banc), 'charme')]).toEqual([true, false]);
   });
 
   it('cumulable : deux Endeavours, deux relances', () => {
@@ -135,6 +137,7 @@ describe('Combat Training et Levy : une relance d’un Test de combat pour l’a
     ouvrir(banc, () => undefined, 2);
     pratiquer(banc.getState, lui(banc).id, COMBAT.id);
     pratiquer(banc.getState, lui(banc).id, COMBAT.id);
+    clore(banc);
     expect((lui(banc).activeEffects ?? []).filter((e) => e.freeReroll)).toHaveLength(2);
   });
 
@@ -143,7 +146,8 @@ describe('Combat Training et Levy : une relance d’un Test de combat pour l’a
     ouvrir(banc, (t) => (t === 'evenements-regionaux' ? rangeeDe(t, (o) => o.op === 'revenusDIntermede' && !!o.activitesComptees) : undefined));
     pratiquer(banc.getState, lui(banc).id, entree5e((a) => a.resolver === 'income').id);
     jouerLeJet(banc, true);
-    expect(freeRerollOf(lui(banc), 'projectiles', false)).toBe(true);
+    clore(banc);
+    expect(freeRerollOf(lui(banc), 'projectiles')).toBe(true);
   });
 });
 
@@ -168,9 +172,9 @@ describe('Consult an Expert : l’entrée d’offre portée par qui consulte (CR
     pratiquer(banc.getState, 'B', CONSULTER.id);
     expect([banc.getState().pendingTest?.actorId, banc.getState().pendingTest?.sujet]).toEqual(['B', { skill: { id: 'ragot' } }]);
     confirmerLeTestDuFlow(banc, true, 1);
-    expect([hB(banc).expertConnu, banc.getState().favors?.map((f) => [f.heroId, f.level, f.sens]), freeRerollOf(hB(banc), 'savoir', true)])
+    expect([hB(banc).expertConnu, banc.getState().favors?.map((f) => [f.heroId, f.level, f.sens]), freeRerollOf(hB(banc), 'savoir')])
       .toEqual([true, [['B', NIVEAU, 'due']], true]);
-    expect([hA(banc).expertConnu, freeRerollOf(hA(banc), 'savoir', true)]).toEqual([undefined, false]);
+    expect([hA(banc).expertConnu, freeRerollOf(hA(banc), 'savoir')]).toEqual([undefined, false]);
   });
 
   it('échec : ni expert, ni Faveur, ni relance (maison), l’Endeavour dépensé', () => {
@@ -179,7 +183,7 @@ describe('Consult an Expert : l’entrée d’offre portée par qui consulte (CR
     const avant = banc.getState().interlude!.perHero.B.left;
     pratiquer(banc.getState, 'B', CONSULTER.id);
     confirmerLeTestDuFlow(banc, false, -1);
-    expect([hB(banc).expertConnu, banc.getState().favors ?? [], freeRerollOf(hB(banc), 'savoir', true), banc.getState().interlude!.perHero.B.left])
+    expect([hB(banc).expertConnu, banc.getState().favors ?? [], freeRerollOf(hB(banc), 'savoir'), banc.getState().interlude!.perHero.B.left])
       .toEqual([undefined, [], false, avant - 1]);
   });
 
@@ -188,7 +192,7 @@ describe('Consult an Expert : l’entrée d’offre portée par qui consulte (CR
     ouvrir(banc);
     const avant = banc.getState().interlude!.perHero.B.left;
     pratiquer(banc.getState, 'B', CONSULTER.id);
-    expect([banc.getState().pendingTest, avant - banc.getState().interlude!.perHero.B.left, banc.getState().favors?.map((f) => f.heroId), freeRerollOf(hB(banc), 'savoir', true)])
+    expect([banc.getState().pendingTest, avant - banc.getState().interlude!.perHero.B.left, banc.getState().favors?.map((f) => f.heroId), freeRerollOf(hB(banc), 'savoir')])
       .toEqual([null, 1, ['B'], true]);
   });
 });
@@ -207,7 +211,7 @@ describe('Commission : l’expert d’abord, un objet par Endeavour (CRB 048 l.7
     const banc = bancDe({ ...heros('soldat-5e', '5e'), expertConnu: true });
     ouvrir(banc);
     banc.actions.commanderLObjet(lui(banc).id, OBJET);
-    expect([banc.getState().pendingOrders, accordees(banc) - restantes(banc)]).toEqual([[{ heroId: lui(banc).id, trappingId: OBJET }], 1]);
+    expect([banc.getState().pendingOrders, accordees(banc) - restantes(banc)]).toEqual([[{ genre: 'commande', heroId: lui(banc).id, trappingId: OBJET }], 1]);
   });
 
   it('A Useful Connection : la Commission offerte, chez l’artisan, sans expert ni Endeavour', () => {
@@ -282,7 +286,7 @@ describe('Invent! : le Plan, puis la Construction par l’Artisanat ou la Commis
   function planifier(banc: Banc, success: boolean, sl: number): void {
     pratiquer(banc.getState, lui(banc).id, INVENTER.id, { ouvrage: RESULTAT });
     banc.actions.jetLancer('activite');
-    banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: success ? 10 : 99, success, sl } }));
+    banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: success ? 10 : 99, success: verdictFixe(success), sl: drFixe(sl) } }));
     banc.actions.jetValider('activite');
   }
 
@@ -291,7 +295,7 @@ describe('Invent! : le Plan, puis la Construction par l’Artisanat ou la Commis
     pratiquer(banc.getState, lui(banc).id, INVENTER.id, { ouvrage: RESULTAT });
     expect(banc.getState().pendingActivity?.difficulty).toBe(PLAN);
     banc.actions.jetLancer('activite');
-    banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 10, success: true, sl: 2 } }));
+    banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 10, success: verdictFixe(true), sl: drFixe(2) } }));
     banc.actions.jetValider('activite');
     const { etape, drDuPlan, difficulty, trappingId } = lui(banc).craft!;
     expect([etape, drDuPlan, difficulty, trappingId, accordees(banc) - restantes(banc)]).toEqual(['pret', 2, CONSTRUCTION, RESULTAT, 1]);
@@ -318,6 +322,6 @@ describe('Invent! : le Plan, puis la Construction par l’Artisanat ou la Commis
     const avant = toBrass(bourseOf(lui(banc)));
     banc.actions.commanderLObjet(lui(banc).id, RESULTAT);
     expect([avant - toBrass(bourseOf(lui(banc))), banc.getState().pendingOrders, lui(banc).craft])
-      .toEqual([INVENTER.commandeDeConstruction! * composants, [{ heroId: lui(banc).id, trappingId: RESULTAT }], undefined]);
+      .toEqual([INVENTER.commandeDeConstruction! * composants, [{ genre: 'commande', heroId: lui(banc).id, trappingId: RESULTAT }], undefined]);
   });
 });

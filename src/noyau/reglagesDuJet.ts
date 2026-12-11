@@ -16,9 +16,10 @@ import type { OvercastAxis } from '../engine/overcast';
 import type { FermetureDuJet } from './rollFlowFactory';
 import type { FlowKey } from './flowVerbs';
 import type { Jeu } from './etat';
-import type { CounterDeclaration, IssueDEmpoignade, ReactionDeBouclier } from './pendings';
+import type { IssueDEmpoignade, ReactionDeBouclier } from './pendings';
 import type {
   IdDAdversaireADistraire,
+  IdDeTestDuDistraire,
   IdDAdversaireDuBattement,
   IdDAtoutOptionnel,
   IdDeCapDePoussee,
@@ -30,9 +31,13 @@ import type {
   IdDeRangee,
   IdDObjet,
   IdDOptionDEtape,
+  IdDeVoie,
 } from './designations';
 import { offreDeLIncantation, type ReglageOffertDeLIncantation } from './reglagesDIncantation';
 import { sequenceAbandonOf } from './sequenceCore';
+import { testsDuDistraireEnAttente } from './combatManeuvers';
+import { feinteDuCoupEnAttente } from './combatFlow';
+import { candidatsDeLEtape, plusieursParticipants } from './rollSeam';
 
 /** Le verbe qui règle un jet (`ActionsDuNoyau.jetRegler`). */
 export const VERBE_DE_REGLAGE = 'jetRegler' as const satisfies keyof VerbeDeReglage;
@@ -52,6 +57,8 @@ export interface ReglagesDuJet {
     deuxArmes: boolean;
     /** AA 07 l.59-61 */
     retenirSesCoups: boolean;
+    /** CRB 021 l.262 */
+    feinte: boolean;
     /** ADE II 02 l.720 */
     sansLaCorde: boolean;
     /** LDB 14 l.159 */
@@ -101,16 +108,20 @@ export interface ReglagesDuJet {
     choix: IdDOptionDEtape;
     /** Le nombre saisi à l'étape « quantité » courante, ramené à sa plage (`clampStepAmount`). */
     quantite: number;
-  };
-  contreSort: {
-    /** LDB 46 l.162 ; #1042, #1059 */
-    declaration: CounterDeclaration;
+    /** L'issue retenue à l'étape-jet courante jetée, hors de son défaut (`MonoSpec.issues`) : elle valide l'étape. */
+    issue: IdDOptionDEtape;
+    /** Les participants du Test de groupe de l'étape (`CascadeStep.candidats`). LDB 12 l.187-200 ; #6561 */
+    participants: readonly IdDeCombattant[];
+    /** La voie du Test de groupe à voies de l'étape (`CascadeStep.voies`). LDB 12 l.195 ; EDOC 08 l.27 */
+    voie: IdDeVoie;
   };
   desengagement: {
     /** LDB 15 l.47 */
     sacrifier: true;
     /** LDB 15 l.59-61 */
     fuir: true;
+    /** Représentation (Acrobaties) au lieu de l'Esquive. CRB 035 l.49 */
+    acrobaties: boolean;
   };
   auContact: {
     /** LDB 62 l.176 */
@@ -156,12 +167,21 @@ export interface ReglagesDuJet {
   distraire: {
     /** LDB 10 l.364 */
     adversaire: IdDAdversaireADistraire;
+    /** CRB 021 l.199 */
+    test: IdDeTestDuDistraire;
   };
   test: {
-    testeur: IdDeCombattant;
+    /** Les participants du Test de scène (`CascadeStep.candidats`). LDB 12 l.187-200 ; #6561 */
+    participants: readonly IdDeCombattant[];
+    /** La voie du Test de scène « de X ou de Y » (`CascadeStep.voies`). LDB 12 l.195 ; EDOC 08 l.27 */
+    voie: IdDeVoie;
+  };
+  testEtendu: {
+    /** Les participants du Test étendu (`CascadeStep.candidats`). LDB 12 l.170-200 ; #6561 */
+    participants: readonly IdDeCombattant[];
   };
   manoeuvreDuNavire: {
-    /** MDG 13 ; crans d'octant. */
+    /** MDG 13 ; crans d'octant, un des `viragesAdmis`. */
     virage: number;
   };
   enfoncerLaPorte: {
@@ -192,14 +212,11 @@ export type EffetDuChoix = 'reprenable' | 'fige' | 'clot';
 
 /** La déclaration d'un réglage : sa phase, sa portée, son effet, le siège qui le joue quand ce n'est pas le porteur du
  *  jet (`qui` : le siège du monde ; `porteurDeLaValeur` : le combattant lu sur la valeur, `netOwnership`), et ce qui le ferme
- *  dans sa phase là où il ne change rien au jet (`offre`, `null` : il s'offre). Un réglage de rangée qui déclare
- *  `toutes` (les rangées encore à régler, de tout siège) se joue aussi sans rangée, sur chacune de celles du siège qui
- *  agit (« Tout déclarer »). */
+ *  dans sa phase là où il ne change rien au jet (`offre`, `null` : il s'offre). */
 export interface DeclarationDuReglage {
   phase: PhaseDuReglage;
   portee: PorteeDuReglage;
   effet: EffetDuChoix;
-  toutes?: (s: Pick<Jeu, 'pendingCounterspell'>) => readonly string[];
   qui?: 'monde';
   porteurDeLaValeur?: (s: Pick<Jeu, 'pendingHeal'>, valeur: unknown) => string | undefined;
   offre?: (s: Jeu) => FermetureDuJet | null;
@@ -212,9 +229,31 @@ const horsDuJet = { phase: 'horsDuJet', portee: 'fenetre', effet: 'reprenable' }
 const offertDuSort = (d: Omit<DeclarationDuReglage, 'offre'>, reglage: ReglageOffertDeLIncantation): DeclarationDuReglage =>
   ({ ...d, offre: (s) => offreDeLIncantation(s, reglage) });
 
+/** Les participants ne se règlent que là où l'étape courante en offre plus d'un parmi les candidats de sa voie retenue
+ *  (`candidatsDeLEtape`, `plusieursParticipants`). #6561 */
+const offreDesParticipants = (s: Jeu): FermetureDuJet | null => {
+  const pc = s.pendingCascade;
+  const candidats = candidatsDeLEtape(pc?.participants[pc.cursor]);
+  return candidats && plusieursParticipants(candidats) ? null : 'nonOffert';
+};
+
+/** La voie ne se règle que là où l'étape courante porte plusieurs voies que le groupe peut tenter (`CascadeStep.voies`).
+ *  LDB 12 l.195 */
+const offreDeLaVoie = (s: Jeu): FermetureDuJet | null => {
+  const pc = s.pendingCascade;
+  return pc?.participants[pc.cursor]?.voies ? null : 'nonOffert';
+};
+
+/** Une issue ne se retient que sur l'étape courante jetée qui en porte une hors de son défaut (`MonoSpec.issues`). */
+const offreDesIssues = (s: Jeu): FermetureDuJet | null => {
+  const pc = s.pendingCascade;
+  const e = pc?.participants[pc.cursor];
+  return e?.result && e.options?.some((o) => o.key !== e.defaultChoice) ? null : 'nonOffert';
+};
+
 /** La déclaration de chaque réglage, table TOTALE sur `ReglagesDuJet`. */
 export const REGLAGES_DU_JET = {
-  attaque: { localisation: avant, localisationDuCritique: apres, arme: avant, atoutOptionnel: avant, deuxArmes: avant, retenirSesCoups: avant, sansLaCorde: avant, empoigner: avant },
+  attaque: { localisation: avant, localisationDuCritique: apres, arme: avant, atoutOptionnel: avant, deuxArmes: avant, retenirSesCoups: avant, feinte: { ...avant, offre: (s) => (feinteDuCoupEnAttente(s) ? null : 'nonOffert') }, sansLaCorde: avant, empoigner: avant },
   defense: { reaction: avant, armeDeParade: avant, porteBouclier: avant, riposte: avant },
   incantation: {
     effetCritique: offertDuSort(apres, 'effetCritique'), formeConjuree: offertDuSort(horsDuJet, 'formeConjuree'),
@@ -229,13 +268,14 @@ export const REGLAGES_DU_JET = {
     abandon: { ...horsDuJet, effet: 'clot', qui: 'monde', offre: (s) => (sequenceAbandonOf(() => s) ? null : 'nonOffert') },
     choix: { ...horsDuJet, portee: 'rangee' },
     quantite: { ...horsDuJet, portee: 'rangee' },
-  },
-  contreSort: {
-    declaration: { ...horsDuJet, portee: 'rangee', effet: 'fige', toutes: (s) => (s.pendingCounterspell?.participants ?? []).filter((x) => !x.declared && x.interactive).map((x) => x.id) },
+    issue: { phase: 'apresLeJet', portee: 'rangee', effet: 'clot', offre: offreDesIssues },
+    participants: { ...avant, portee: 'rangee', offre: offreDesParticipants },
+    voie: { ...avant, portee: 'rangee', offre: offreDeLaVoie },
   },
   desengagement: {
     sacrifier: { ...horsDuJet, effet: 'clot', offre: (s) => (s.pendingDisengage?.phase === 'choix' && s.pendingDisengage.canSacrifice ? null : 'nonOffert') },
     fuir: { ...horsDuJet, effet: 'clot', offre: (s) => (s.pendingDisengage?.phase === 'choix' && s.pendingDisengage.canFuir !== false ? null : 'nonOffert') },
+    acrobaties: { ...avant, offre: (s) => (s.pendingDisengage?.phase === 'choix' && s.pendingDisengage.acrobaties ? null : 'nonOffert') },
   },
   auContact: { issue: { ...horsDuJet, effet: 'clot', offre: (s) => (s.pendingAuContact?.phase === 'choix' && s.pendingAuContact.result === 'reussite' ? null : 'nonOffert') } },
   empoignade: {
@@ -256,8 +296,9 @@ export const REGLAGES_DU_JET = {
   chansonDeMarin: { chanson: avant },
   manoeuvre: { avantage: avant },
   battement: { adversaire: avant },
-  distraire: { adversaire: avant },
-  test: { testeur: avant },
+  distraire: { adversaire: avant, test: { ...avant, offre: (s) => (testsDuDistraireEnAttente(s).length > 1 ? null : 'nonOffert') } },
+  test: { participants: { ...avant, offre: offreDesParticipants }, voie: { ...avant, offre: offreDeLaVoie } },
+  testEtendu: { participants: { ...avant, offre: offreDesParticipants } },
   manoeuvreDuNavire: { virage: horsDuJet },
   enfoncerLaPorte: { arme: { ...avant, portee: 'rangee' } },
 } as const satisfies { [F in FluxRegle]: { [K in ReglageDu<F>]: DeclarationDuReglage } };
@@ -290,9 +331,10 @@ export const declarationDuReglage = (flux: unknown, reglage: unknown): Declarati
 export const reglagesDuFlux = (flux: string): readonly ReglageDuJet[] => (estFluxRegle(flux) ? Object.keys(REGLAGES_DU_JET[flux]) as ReglageDuJet[] : []);
 
 /** Ce qui ferme maintenant un réglage de phase `phase`, d'après ce qui ferme le lancer de son jet (`lancer`, `null` :
- *  le dé reste à lancer) ; `null` : il se joue. */
+ *  le dé reste à lancer) : un flux sans jet, ou dont l'étape-hôte est hors du curseur (`etapesDues`), ferme toutes
+ *  les phases ; `null` : il se joue. */
 export function fermetureDeLaPhase(phase: PhaseDuReglage, roll: FermetureDuJet | null): FermetureDuJet | null {
-  if (roll === 'sansJet') return roll;
+  if (roll === 'sansJet' || roll === 'etapesDues') return roll;
   if (phase === 'avantLeJet') return roll;
   if (phase === 'apresLeJet') return roll === 'jetLance' ? null : 'jetNonLance';
   return null;

@@ -17,6 +17,7 @@
  * noyau (`depenserLaDetermination`) et la fin de Round par ses hooks (`runCombatHooks('onRoundEnd')`,
  * `noyau/combat/roundHooks`).
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -45,6 +46,7 @@ import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { texteDe, jetDe } from '../engine/journal.testkit';
 import { faitsDe } from '../engine/faits';
+import { drFixe } from '../engine/tests.testkit';
 
 const CHAMON = 'transmutation-de-chamon';
 const ETATS = ['aveugle', 'assourdi', 'sonne'] as const;
@@ -55,7 +57,7 @@ const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 30, endu
 const mk = (kind: Combatant['kind'], id: string, over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
     id, label: id, kind, characteristics: { ...CHARS },
-    wounds: blessuresDeBase(40), advantage: 0, conditions: [], traumas: [], criticalWounds: 0,
+    wounds: blessuresDeBase(40), advantage: elanFixe(0), conditions: [], traumas: [], criticalWounds: 0,
     weapons: [], items: [], skills: [], talents: [], traits: [], movement: 4, bodyShape: 'humanoide',
     pos: { x: 0, y: 0 }, fate: 0, resolve: 3, engagedWith: [], size: 'moyenne', activeEffects: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -71,7 +73,7 @@ function setBattle(combatants: Combatant[]): void {
   banc.setState({ battle, mode: 'battle', scene: emptyScene('scene-test'), gameTime: 720, party: [], journal: [], pendingCascade: null, pendingFateSave: null, pendingLogQueue: [] });
 }
 
-const cr = (): CastResult => ({ cast: true, roll: 44, target: 60, sl: 0, isCritical: false, isFumble: false });
+const cr = (): CastResult => ({ cast: true, roll: 44, target: 60, sl: drFixe(0), isCritical: false, isFumble: false });
 
 /** La vue COURANTE d'un combattant sur le banc (applyCast recompose la liste). */
 const vue = (id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)!;
@@ -367,7 +369,7 @@ describe('pose d’un État porté : la durée dite au journal (#4948)', () => {
 describe('Durée au DR du lancer (LRCC 23 l.459-467)', () => {
   const DUREE_AU_DR: SpellDuration = { kind: 'rounds', value: { sum: [{ bonusOf: 'force-mentale' }, { sl: true }] } };
   const auDR = (id: string) => ({ ...findSpellById(id)!, duration: DUREE_AU_DR });
-  const aDR3 = (): CastResult => ({ ...cr(), sl: 3 });
+  const aDR3 = (): CastResult => ({ ...cr(), sl: drFixe(3) });
 
   it('les effets d’un Projectile durent BFM + DR Rounds', () => {
     const spell = auDR(CHAMON);

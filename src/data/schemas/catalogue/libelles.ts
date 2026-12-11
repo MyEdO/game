@@ -1,5 +1,6 @@
 import { formatDice } from '../../../engine/dice';
 import { formuleDeMonnaie } from '../../../engine/money';
+import { nomDeLieu } from '../../../engine/nomDeLieu';
 import { CHAR_LABELS, type CharKey, type QualityInstance } from '../../../engine/types';
 import { listeEt, t, type MsgKey } from '../../../i18n';
 import type { PlayerText } from '../../../i18n/playerText';
@@ -12,8 +13,8 @@ import { cleNichee, libelleDeLElement, lireCleDEspace, suivreLeChemin } from '..
 import type { Avancement } from '../grammaire/avancement';
 import type { RefASpecialisation } from '../grammaire/ref';
 import type { ClasseDeQualite, DotationDePossession, Somme } from '../grammaire/reference';
-import { LIBELLE_AU_LABEL, SOURCES_DE_SPECS, type SourceDeSpecs } from '../grammaire/sourcesDeSpecs';
-import type { CountSpec, Sexe, SourceRef } from '../grammaire/valeurs';
+import { LIBELLE_AU_LABEL, SOURCES_DE_SPECS, sourceAuCatalogue, type SourceDeCatalogue } from '../grammaire/sourcesDeSpecs';
+import type { CountSpec, Sexe, SourceRef, SpecsSource } from '../grammaire/valeurs';
 import { VOCABULAIRES } from '../grammaire/vocabulaires';
 import { collectionDuCatalogue, entreeBruteDe, entreeDe, entreeDeLaCollection, type Catalogue, type EntreeDuDataset } from './catalogue';
 import { estDotationDArgent, estMention, type BrancheDeDotation } from './objets';
@@ -126,7 +127,7 @@ export function specEntryLabel(e: SpecEntry): PlayerText {
 
 /** Libellé d'affichage d'un id selon la déclaration de sa source de spécialisation. */
 export function libelleDeSource(
-  decl: SourceDeSpecs,
+  decl: SourceDeCatalogue,
   entree: (id: string) => Readonly<Record<string, unknown>> | undefined,
 ): (id: string) => string {
   const libelle = decl.libelle;
@@ -145,23 +146,40 @@ type EntreeNommable = Readonly<Record<string, unknown>> & { readonly id: string 
 const entreeDeCollection = (collection: unknown, id: string, cat: Catalogue): EntreeNommable | undefined =>
   Array.isArray(collection) ? entreeDeLaCollection<EntreeNommable>(collection, id, cat) : undefined;
 
-export function entreeDeSpecSource(source: keyof typeof SOURCES_DE_SPECS, id: string, cat: Catalogue): EntreeNommable | undefined {
+/** L'entrée de l'univers au catalogue de la source `source` que nomme `id` ; aucune pour une source de lieux. */
+export function entreeDeSpecSource(source: SpecsSource, id: string, cat: Catalogue): EntreeNommable | undefined {
+  if (!sourceAuCatalogue(source)) return undefined;
   const { fichier } = lireCleDEspace(SOURCES_DE_SPECS[source].univers);
   const d = DATASET_DE_L_ESPACE[fichier];
   return d && entreeDeCollection(suivreLeChemin(Reflect.get(cat, d.fichier), d.chemin), id, cat);
 }
 
-/** Libellé d'un id dans l'univers de la source de spécialisation. */
-export function libelleDeSpecSource(source: keyof typeof SOURCES_DE_SPECS, specId: string, cat: Catalogue): string {
+/** Libellé d'un id de la source de spécialisation : dans son univers au catalogue, ou, pour une source de lieux, le nom
+ *  que le nommeur de lieu lui donne (`nomDeLieu`) ; l'id quand rien ne le nomme, comme une précision imprimée. */
+export function libelleDeSpecSource(source: SpecsSource, specId: string, cat: Catalogue): string {
+  if (!sourceAuCatalogue(source)) return nomDeLieu(specId) ?? specId;
   return libelleDeSource(SOURCES_DE_SPECS[source], (id) => entreeDeSpecSource(source, id, cat))(specId);
 }
 
-/** Libellé de spécialisation sous le catalogue passé. */
+/** Une valeur est-elle une source de spécialisations (`SOURCES_DE_SPECS`) ? */
+const estSourceDeSpecs = (v: unknown): v is SpecsSource => typeof v === 'string' && Object.prototype.hasOwnProperty.call(SOURCES_DE_SPECS, v);
+
+/** Libellé de spécialisation sous le catalogue passé : la définition `refId` de la catégorie `category` la résout par
+ *  le registre qu'elle déclare (`specsSource`), sinon par ses `specs` inline ; sinon la spécialisation est la précision
+ *  imprimée, rendue telle quelle. */
 export function specLabel(category: string, refId: string, specId: string, cat: Catalogue): PlayerText {
-  const def = category === 'skills' ? entreeDe('skills', refId, cat) : category === 'talents' ? entreeDe('talents', refId, cat) : undefined;
-  if (def?.specsSource) return dataLabel(libelleDeSpecSource(def.specsSource, specId, cat));
-  const entry = def?.specs?.find((s) => s.id === specId);
+  const def = entreeDeLaCategorie(category, refId, cat);
+  if (estSourceDeSpecs(def?.specsSource)) return dataLabel(libelleDeSpecSource(def.specsSource, specId, cat));
+  const inline = category === 'skills' || category === 'talents' ? entreeDe(category, refId, cat)?.specs : undefined;
+  const entry = inline?.find((s) => s.id === specId);
   return entry ? specEntryLabel(entry) : dataLabel(specId);
+}
+
+/** L'entrée d'id `id` de la catégorie Codex `category` sous `cat`, telle que sa collection la porte. */
+function entreeDeLaCategorie(category: string, id: string, cat: Catalogue): EntreeNommable | undefined {
+  if (!Object.prototype.hasOwnProperty.call(DATASET_DE_LA_CATEGORIE, category)) return undefined;
+  const d = DATASET_DE_LA_CATEGORIE[category];
+  return entreeDeCollection(suivreLeChemin(Reflect.get(cat, d.fichier), d.chemin), id, cat);
 }
 
 /** L’entrée nommable d’une catégorie Codex, lue par id sous `cat`. */
@@ -172,9 +190,7 @@ export function entreeDuCodex(category: string, id: string, cat: Catalogue): { i
     case 'damageTypes': return entreeDe('damageTypes', id, cat);
     case 'qualityTypes': return entreeDe('qualityTypes', id, cat);
   }
-  if (!Object.prototype.hasOwnProperty.call(DATASET_DE_LA_CATEGORIE, category)) return undefined;
-  const d = DATASET_DE_LA_CATEGORIE[category];
-  const entree = entreeDeCollection(suivreLeChemin(Reflect.get(cat, d.fichier), d.chemin), id, cat);
+  const entree = entreeDeLaCategorie(category, id, cat);
   return entree && typeof entree.label === 'string' ? { id: entree.id, label: entree.label } : undefined;
 }
 
@@ -218,14 +234,28 @@ export function qualityRefLabel(q: QualityInstance, cat: Catalogue): PlayerText 
   return dataLabel(unite ? base + ' (' + q.value + unite + ')' : base + ' ' + q.value);
 }
 
-/** Ce que déclare un Test : sa Compétence par RÉFÉRENCE (la Spé vit DANS la référence, emplacement `choix`
- *  compris) ou sa Caractéristique. */
-export type TestDeclare = { readonly skill?: RefASpecialisation; readonly characteristic?: CharKey; readonly crewTestType?: string };
-/** LDB 14 l.155 ; LDB 46 l.24 ; MDG 15 l.144-145 */
+/** Ce que déclare une voie d'un Test : sa Compétence par RÉFÉRENCE (la Spé vit DANS la référence, emplacement `choix`
+ *  compris), le Savoir du lieu traversé (`duTrajet`) ou sa Caractéristique. */
+type VoieDeclaree = { readonly skill?: RefASpecialisation; readonly characteristic?: CharKey; readonly duTrajet?: true };
+/** Ce que déclare un Test : sa voie, son Test d'équipage, et ses voies au choix (`ou`). */
+export type TestDeclare = VoieDeclaree & { readonly crewTestType?: string; readonly ou?: readonly VoieDeclaree[] };
+/** Le libellé d'un Test : sa voie, puis ses voies au choix, liées par « ou ». LDB 14 l.155 ; LDB 46 l.24 ;
+ *  MDG 15 l.144-145 ; EDOC 08 l.27 */
 export function testSkillLabel(test: { readonly skill: RefASpecialisation } | { readonly characteristic: CharKey }, cat: Catalogue): PlayerText;
 export function testSkillLabel(test: TestDeclare, cat: Catalogue): PlayerText | undefined;
 export function testSkillLabel(test: TestDeclare, cat: Catalogue): PlayerText | undefined {
-  if (test.skill) return refLabel('skills', test.skill, undefined, cat);
+  const premiere = libelleDeLaVoie(test, cat);
+  return premiere !== undefined && test.ou
+    ? ouListe([premiere, ...test.ou.flatMap((v) => libelleDeLaVoie(v, cat) ?? [])])
+    : premiere;
+}
+
+/** Le libellé d'une voie : sa Compétence, son Test d'équipage, ou sa Caractéristique. */
+function libelleDeLaVoie(test: TestDeclare, cat: Catalogue): PlayerText | undefined {
+  if (test.skill) {
+    const base = refLabel('skills', test.skill, undefined, cat);
+    return test.duTrajet ? t('ref.duLieu', { base }) : base;
+  }
   if (test.crewTestType) {
     const typeDeTest = entreeDe('crewTestTypes', test.crewTestType, cat);
     return dataLabel(garanti(typeDeTest, test.crewTestType, 'type de Test d’équipage').label);

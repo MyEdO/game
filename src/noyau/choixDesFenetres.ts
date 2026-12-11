@@ -12,10 +12,12 @@ import type { FateSaveOption } from '../engine/fortune';
 import type {
   IdDActivite, IdDActiviteEnMer, IdDAleaDeBataille, IdDArticle, IdDArticleAAcheter,
   IdDeChoixDePaie, IdDeCombattantPromouvable, IdDeCreatureADepecer, IdDeHeros, IdDeMembre, IdDePatient, IdDeLigneDeButin, IdDeRangee, IdDeLigneDeRepartition, IdDePlaieDeLOperation,
-  IdDeQualiteDArtisanat, IdDeReponseDeDialogue, IdDEntrainement, IdDeSort, IdDeTalent, IdDeTireurRapide, IdDeTraitPsyPorte, IdDObjet, IdDObjetDuCatalogue, IdDuCoupleMonte,
+  IdDeQualiteDArtisanat, IdDeReponseDeDialogue, IdDEntrainement, IdDeSort, IdDeTalent, IdDeTireurRapide, IdDeTraitPsyPorte, IdDObjet, IdDObjetDuCatalogue, IdDeSorteDEtablissement, IdDeVehicule, IdDeCreancier, IdDeSourceDeRevenu, IdDuCoupleMonte,
   IdDePosteDeBataille, IdDeSceneDeBataille, IdDeGesteDeCreation,
   IdDOffreDeCargaison, IdDePorteurDeCargaison, IdDeCargaison, IdDePointDInteret, IdDeCouchage, IdDePossession, IdDeDisciplineDeDressage, IdDeCompagnie,
 } from './designations';
+import type { RefusDeLaDette } from './entreprises';
+import type { IdDEtablissement } from '../lib/idDeLieu';
 import type { RestFood } from './restFlow';
 import type { ModeDeMarche } from './merchantFlow';
 import type { FlowKey } from './flowVerbs';
@@ -144,7 +146,7 @@ export interface ChoixDesFenetres {
     talent: IdDeTalent;
     /** LDB 23 l.132-136 */
     entrainement: IdDEntrainement;
-    /** LDB 23 l.74-78 : l'ouvrage d'Artisanat à engager. */
+    /** LDB 23 l.74-78 : l'ouvrage d'Artisanat à engager ; CRB 048 l.163 : l'invention ; VDM 12 l.364 : la spécialisation de l'objet que donne l'Activité. */
     ouvrage: IdDObjetDuCatalogue;
     /** LDB 23 l.95 : un Atout ou un Défaut que vise l'ouvrage. */
     ajouterLaQualite: IdDeQualiteDArtisanat;
@@ -159,6 +161,29 @@ export interface ChoixDesFenetres {
     /** LDB 23 l.130 ; CRB 048 l.49 */
     animal: IdDePossession;
     discipline: IdDeDisciplineDeDressage;
+    /** Lustria 88 l.39-41 : la structure que bâtit l'Activité. */
+    batiment: IdDeSorteDEtablissement;
+    /** Lustria 86 l.82 : la Bénédiction de la structure que bâtit l'Activité. */
+    benediction: IdDeSort;
+    /** Lustria 88 l.27 : l'établissement dont l'Activité vise la Bénédiction. */
+    etablissement: IdDEtablissement;
+    /** Lustria 88 l.33 : le bateau que construit l'Activité. */
+    vehicule: IdDeVehicule;
+    /** Lustria 88 l.33, l.76 : le Timber pris au lieu, ou la mise de l'expédition en couronnes d'or ; ADE3 07 l.15 : la
+     *  dette remboursée, en sous de cuivre. */
+    montant: number;
+    /** ADE3 06 l.22, l.24 : l'associé dont la composition règle l'apport. */
+    associe: IdDeHeros;
+    /** ADE3 06 l.24 ; ADE3 08 l.7 : l'apport de l'associé, en sous de cuivre. */
+    apport: number;
+    /** ADE3 06 l.24 ; ADE3 07 l.7 : le créancier qui prête le reste du coût. */
+    creancier: IdDeCreancier;
+    /** ADE3 07 l.23, l.29 : les investisseurs de l'Entreprise paient l'intérêt à la clôture (`aucun`), le refusent
+     *  (`interet`) ou renient la dette (`dette`). */
+    refus: RefusDeLaDette | 'aucun';
+    /** ADE3 06 l.40, l.46 : la Source de revenu de l'Entreprise par laquelle le héros prend ses Revenus (`null` : sa
+     *  carrière), ou celle que relève au choix le niveau de l'Entreprise qu'il développe. */
+    source: IdDeSourceDeRevenu | null;
     /** LDB 23 l.5 : l'Activité composée se pratique. */
     pratiquer: true;
   };
@@ -191,11 +216,13 @@ export interface ChoixDesFenetres {
   finDeSeance: {
     /** LDB 05 l.837 */
     ambitionCourte: boolean;
-    /** LDB 05 l.841 */
+    /** LDB 05 l.841 ; CRB 017 l.70 */
     ambitionLongue: boolean;
     /** LDB 05 l.795 */
     ambitionPersonnelleCourte: boolean;
-    /** LDB 05 l.799 */
+    /** CRB 017 l.23 */
+    ambitionPersonnelleProgres: boolean;
+    /** LDB 05 l.799 ; CRB 017 l.25 */
     ambitionPersonnelleLongue: boolean;
     /** LDB 17 l.81 */
     motivation: boolean;
@@ -284,7 +311,8 @@ export const CHOIX_DES_FENETRES = {
   // Chaque héros compose son Activité et la pratique, à son siège.
   interlude: {
     activite: duHeros, talent: duHeros, entrainement: duHeros, ouvrage: duHeros, ajouterLaQualite: duHeros, retirerLaQualite: duHeros,
-    objet: duHeros, sort: duHeros, traitPsychologique: duHeros, animal: duHeros, discipline: duHeros, pratiquer: figeDuHeros,
+    objet: duHeros, sort: duHeros, traitPsychologique: duHeros, animal: duHeros, discipline: duHeros, batiment: duHeros, benediction: duHeros, etablissement: duHeros, vehicule: duHeros, montant: duHeros,
+    associe: duHeros, apport: duHeros, creancier: duHeros, refus: duHeros, source: duHeros, pratiquer: figeDuHeros,
   },
   batailleDeMasse: { scene: figeParLeMonde, engager: figeParLeMonde, rallier: figeParLeMonde, ajouterAuPoste: duHerosParLeMonde, retirerDuPoste: duHerosParLeMonde, alea: figeParLeMonde },
   // La bourse, la cale et les porteurs du groupe sont au siège du monde.
@@ -292,7 +320,7 @@ export const CHOIX_DES_FENETRES = {
   marcheDeTerre: marche,
   ecranDuLieu: { entrer: clotParLeMonde, jouer: reprenableParLeMonde },
   creation: { jouer: reprenable },
-  finDeSeance: { ambitionCourte: reprenableParLeMonde, ambitionLongue: reprenableParLeMonde, ambitionPersonnelleCourte: duHerosParLeMonde, ambitionPersonnelleLongue: duHerosParLeMonde, motivation: duHerosParLeMonde },
+  finDeSeance: { ambitionCourte: reprenableParLeMonde, ambitionLongue: reprenableParLeMonde, ambitionPersonnelleCourte: duHerosParLeMonde, ambitionPersonnelleProgres: duHerosParLeMonde, ambitionPersonnelleLongue: duHerosParLeMonde, motivation: duHerosParLeMonde },
 } as const satisfies { [F in FenetreAChoix]: { [A in AxeDe<F>]: DeclarationDuChoix } };
 
 /** La fenêtre `fenetre` (une donnée de frontière) a-t-elle des choix ? */

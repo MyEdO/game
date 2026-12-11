@@ -5,7 +5,7 @@
  * qui ne déclare pas `failExtenue` n'épuise personne, sans branche de contexte.
  */
 import { applyTravelActivityResult, type ActivityDef, type TravelActivityResult, type TravelActivitySpec } from '../engine/activities';
-import { applyOps, type GameOp, type OpsCtx } from '../engine/ops';
+import { applyOps, type GameOp } from '../engine/ops';
 import { type Applique } from '../engine/faits';
 import { ligneDeTexte } from '../engine/journal';
 import type { EchecSansJet } from '../engine/tests';
@@ -31,20 +31,28 @@ export function appliquerIssueActivite(
   spec: TravelActivitySpec,
   roll: { roll: number; target: number; sl: number; success: boolean } | EchecSansJet | null,
 ): { result: TravelActivityResult; applique: Applique } {
-  const r = applyTravelActivityResult({ ...spec, actorId: hero.id }, def, roll);
-  const opsCtx: OpsCtx = { idNeuf: get().forgerUnId, auteurId: null, label: def.label, rng: battleRng(), now: get().gameTime, source: { kind: 'activite', id: def.id } };
+  const r = applyTravelActivityResult({ ...spec, actorId: hero.id }, def, roll, get().catalogue);
   const applique: Applique = [];
   if (roll == null && spec.refus != null) applique.push(ligneDeTexte(spec.refus));
   const jetonDePratique: GameOp[] = r.success && r.stageOutcome === 'reverseToken' && spec.target != null && spec.test.skill
     ? [{ op: 'grantReverseToken', skill: spec.test.skill }]
     : [];
-  const ops = [...r.ops, ...jetonDePratique];
-  if (ops.length) applique.push(...applyOps(hero, ops, opsCtx));
-  if (r.extenue) {
-    const extenue: GameOp = { op: 'condition', id: { id: 'extenue' }, value: 1 };
-    applique.push(...applyOps(hero, [extenue], opsCtx));
-  }
+  const extenue: GameOp[] = r.extenue ? [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] : [];
+  applique.push(...appliquerLesOpsDeLActivite(get, hero, def, [...r.ops, ...jetonDePratique, ...extenue]));
   if (r.success && r.stageOutcome === 'countsAsRest') applique.push(ligneDeTexte(t('tp.countsAsRest', { name: nomDe(hero) })));
   else if (r.success && r.stageOutcome === 'gatherInfo') applique.push(ligneDeTexte(t('tp.gatherInfo', { name: nomDe(hero) })));
   return { result: r, applique };
+}
+
+/** Applique à `hero` les ops `ops` que l'Activité `def` lui donne, sous le contexte de l'Activité : sa source et son
+ *  libellé, l'horloge, et la route du trajet en cours, où naissent les objets qu'elle donne (`OpsCtx.trajet`).
+ *  EDOC 08 l.161 */
+export function appliquerLesOpsDeLActivite(get: Get, hero: Combatant, def: ActivityDef, ops: readonly GameOp[]): Applique {
+  if (!ops.length) return [];
+  const { catalogue, forgerUnId, gameTime, travelPlan } = get();
+  const trajet = travelPlan?.routeId;
+  return applyOps(hero, [...ops], {
+    catalogue, idNeuf: forgerUnId, auteurId: null, label: def.label, rng: battleRng(), now: gameTime,
+    source: { kind: 'activite', id: def.id }, ...(trajet === undefined ? {} : { trajet }),
+  });
 }

@@ -1,10 +1,12 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { applyAttackResult, applyCast, firedAttackBlock } from './combatFlow';
 import { spawnEnemy } from './monde/spawn';
 import { bus, EVT } from './bus';
-import { draineCascade } from './cascade.testkit';
+import { draineCascade, draineEtapes, type PoseDe } from './cascade.testkit';
+import { demiDistance, scatter } from '../engine/scatter';
 import { resolveRanged, type AttackResult } from '../engine/combat';
 import { deMin } from '../engine/dice.testkit';
 import { findTrappingById, findCreatureById, findSpellById } from '../data';
@@ -19,6 +21,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); seedBattleRng(20261116); });
@@ -28,7 +31,7 @@ const ARMURE = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
 
 const heros = (trappingId: string): Combatant => {
   const h = blessuresSurLeProfil({
-    id: 'h1', name: 'Lanceur', kind: 'heros', characteristics: CHARS, wounds: blessuresDeBase(15), advantage: 0, conditions: [],
+    id: 'h1', name: 'Lanceur', kind: 'heros', characteristics: CHARS, wounds: blessuresDeBase(15), advantage: elanFixe(0), conditions: [],
     movement: 4, skills: [], talents: [], engagedWith: [], pos: { x: 2, y: 7 }, size: 'moyenne', weapons: [], items: [itemFromTrappingById(trappingId, idsDeTest)!], fate: 0, armour: ARMURE,
   }) as unknown as Combatant;
   recomputeLoadout(h);
@@ -36,7 +39,7 @@ const heros = (trappingId: string): Combatant => {
 };
 
 const cible = (): Combatant => (blessuresSurLeProfil({
-  id: 'e1', name: 'Cible', kind: 'ennemi', characteristics: CHARS, wounds: blessuresDeBase(20), advantage: 0, conditions: [],
+  id: 'e1', name: 'Cible', kind: 'ennemi', characteristics: CHARS, wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [],
   movement: 4, skills: [], talents: [], engagedWith: [], pos: { x: 8, y: 7 }, size: 'moyenne', weapons: [], items: [], armour: ARMURE,
 }) as unknown as Combatant);
 
@@ -66,15 +69,16 @@ const auSol = (): { pos: { x: number; y: number }; lot: ItemInstance[] }[] => {
   return Object.entries(s.objetsAuSol).map(([id, lot]) => ({ pos: { ...s.scene!.entities.find((e) => e.id === id)!.pos! }, lot }));
 };
 
-/** `a` lance `arme` sur `e` : touche au dé 01 (`resolveRanged`), ou raté ; rend le point d'arrivée de la Dispersion. */
-function lancer(a: Combatant, e: Combatant, arme: Weapon, touche: boolean): { x: number; y: number } | undefined {
+/** `a` lance `arme` sur `e` : touche au dé 01 (`resolveRanged`), ou raté, les dés de la séquence posés par `poser` ; rend le
+ *  point d'arrivée de la Dispersion. */
+function lancer(a: Combatant, e: Combatant, arme: Weapon, touche: boolean, poser: PoseDe = () => 4): { x: number; y: number } | undefined {
   let arrivee: { x: number; y: number } | undefined;
   const off = bus.on(EVT.ANIM_FLOAT, (d) => { if (d.text === tr('cf.dispersionFlottante')) arrivee = d.pos; });
   try {
     const res = touche ? resolveRanged(findTrappingById, a, e, arme, deMin, 6, undefined, [], undefined, 1) : RATE;
     if (touche) expect(res.hit).toBe(true);
     applyAttackResult(banc.getState, banc.setState, a, e, arme, res);
-    draineCascade(banc.getState, 20, () => 4);
+    draineCascade(banc.getState, 20, poser);
   } finally { off(); }
   return arrivee;
 }
@@ -100,14 +104,26 @@ describe("l'arme lancée quitte la main et tombe au sol (#4330)", () => {
     expect(auSol()).toEqual([{ pos: { x: arrivee!.x, y: arrivee!.y }, lot: [expect.objectContaining({ trappingId: 'javelot' })] }]);
   });
 
+  it('javelot raté : ses dés de Dispersion, direction puis 2d10 m bornés à la demi-distance, tombent à la porte', () => {
+    poserLaBataille([heros('javelot'), cible()]);
+    const [a, e] = banc.getState().battle!.combatants;
+    const [depuis, vers] = [{ ...a.pos! }, { ...e.pos! }];
+    const poser: PoseDe = (etape) => (etape.kind !== 'dispersionDe' ? undefined : etape.meta?.dispersion?.direction === undefined ? 5 : 18);
+    applyAttackResult(banc.getState, banc.setState, a, e, tenue(a, 'javelot'), RATE);
+    const etapes = draineEtapes(banc.getState, 20, poser);
+    expect(etapes.map((x) => [x.kind, x.worldOwner]), 'deux dés de monde').toEqual([['dispersionDe', true], ['dispersionDe', true]]);
+    const s = banc.getState();
+    // 18 m bornés à la demi-distance (LDB 14 l.151).
+    expect(auSol()[0].pos).toEqual(scatter(depuis, vers, 5, demiDistance(depuis, vers, 1), 1, s.scene?.dimensions, s.catalogue));
+  });
+
   it('javelot raté qui retombe hors de la zone jouable : il y tombe, sur une case où nul ne va le ramasser (#4392)', () => {
     const rangee = { x: 2, y: 7, w: 7, h: 1 };
-    const dehors = [1, 2, 3, 4, 5, 6, 7, 8].map((graine) => {
-      seedBattleRng(graine);
+    const dehors = [1, 2, 3, 4, 5, 6, 7, 8].map((direction) => {
       poserLaBataille([heros('javelot'), cible()], rangee);
       banc.setState({ objetsAuSol: {} });
       const [a, e] = banc.getState().battle!.combatants;
-      const arrivee = lancer(a, e, tenue(a, 'javelot'), false)!;
+      const arrivee = lancer(a, e, tenue(a, 'javelot'), false, (etape) => (etape.meta?.dispersion?.direction === undefined ? direction : 4))!;
       return { arrivee, sol: auSol()[0].pos };
     }).filter(({ arrivee }) => !dansLaZoneJouable(banc.getState().scene!, arrivee.x, arrivee.y));
     expect(dehors.length, 'au moins une Dispersion retombe hors de la zone').toBeGreaterThan(0);
@@ -180,7 +196,7 @@ const mage = (): Combatant => {
   recomputeLoadout(h);
   return h;
 };
-const incantee: CastResult = { cast: true, roll: 10, target: 60, sl: 5, isCritical: false, isFumble: false };
+const incantee: CastResult = { cast: true, roll: 10, target: 60, sl: drFixe(5), isCritical: false, isFumble: false };
 function incanterLaFlamme(a: Combatant, e: Combatant): Weapon {
   applyCast(banc.getState, banc.setState, a, [e], findSpellById(FLAMME)!, incantee, false);
   return banc.getState().battle!.combatants.find((c) => c.id === a.id)!.weapons[0];

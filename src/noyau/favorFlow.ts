@@ -4,12 +4,15 @@
  * l.120 — ou événement du Tableau — « Allié inculpé », LDB 22 l.10-12 — ou authoring de scène,
  * Effet `grantFavor`), acquittée par Activités (Mineure : 1, l.147 ; Majeure : 2+ consécutives,
  * l.149) ou jamais par Activité (Importante, l.151 — « jouées comme des aventures complètes »),
- * et rompable au prix d'un Niveau de Carrière (l.141, canal existant `fenetreValider('interlude')`).
+ * et rompable au prix d'un Niveau de Carrière (l.141, canal existant `fenetreValider('interlude')`). La Faveur due au
+ * mécène d'une colonie (Lustria 86 l.38) se pose par l'op `faveurAcquise` à `mecene` (`courtiserUnMecene`) ; la rompre
+ * efface le mécène.
  */
-import { ligneDeTexte } from '../engine/journal';
+import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { dataLabel } from '../data/schemas/dataLabel';
 import type { Get, Set } from './flowTypes';
 import { rule } from '../engine/policy';
-import { favorRequiredActivities, type Favor, type FavorLevel, type SensDeFaveur } from '../engine/favor';
+import { favorRequiredActivities, NIVEAUX_DE_FAVEUR, type Favor, type FavorLevel, type SensDeFaveur } from '../engine/favor';
 import { t } from '../i18n';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import { refusDeRompreUneFaveur, refuseSi } from './verrousDeFiche';
@@ -19,15 +22,25 @@ import { actorStatus } from '../engine/social';
 import { libelleDuStatut } from '../engine/money';
 import { depenserDesActivites } from './opsDIntermede';
 import { nomDe, nomOuAbsence } from '../engine/nom';
+import { ecrireAuLieu } from './etatsDesLieux';
+import { lieuDuGroupe, nomDuLieu } from './worldMap';
+import type { Jeu } from './etat';
+import { garanti } from '../lib/garanti';
 
 /** Crée une Faveur — primitive de création UNIQUE (contrepartie d'Activité/événement du Tableau,
- *  ou Effet d'éditeur `grantFavor`). */
+ *  ou Effet d'éditeur `grantFavor`), contractée au lieu où se tient le groupe (`lieu`). Lustria 87 l.83 */
 export function grantFavor(get: Get, set: Set, heroId: string, level: FavorLevel, owedTo: string, desc: string, sens: SensDeFaveur): Favor {
-  const favor: Favor = { id: get().forgerUnId('favor'), heroId, level, sens, owedTo, desc, progress: 0 };
+  const lieu = lieuDuGroupe(get())?.id;
+  const favor: Favor = { id: get().forgerUnId('favor'), heroId, level, sens, owedTo, desc, progress: 0, ...(lieu === undefined ? {} : { lieu }) };
   set({ favors: [...(get().favors ?? []), favor] });
   const h = get().party.find((x) => x.id === heroId);
   get().ecrireAuJournal(ligneDeTexte(t(sens === 'due' ? 'favor.granted' : 'favor.acquise', { name: nomOuAbsence(h, 'heros', heroId), level, owedTo })));
   return favor;
+}
+
+/** La Faveur `favorId` changée de `patch` (progression ou niveau) : POINT UNIQUE d'écriture d'une Faveur en place. */
+function changerLaFaveur(get: Get, set: Set, favorId: string, patch: Partial<Pick<Favor, 'progress' | 'level'>>): void {
+  set({ favors: (get().favors ?? []).map((f) => (f.id === favorId ? { ...f, ...patch } : f)) });
 }
 
 /** « Acquitter une Faveur » (l.147/149 ; CRB 048 l.202-204) : consomme UNE Activité d'interlude du héros (celle de son
@@ -42,16 +55,35 @@ export function settleFavorActivity(get: Get, set: Set, heroId: string, favorId:
   const required = favor && favorRequiredActivities(favor.level);
   if (!itl || !st || !h || !favor || required == null) return;
   const progress = favor.progress + 1;
-  const done = progress >= required;
-  set({
-    favors: done
-      ? (get().favors ?? []).filter((f) => f.id !== favorId)
-      : (get().favors ?? []).map((f) => (f.id === favorId ? { ...f, progress } : f)),
-  });
   depenserDesActivites(get, set, heroId, activiteDuVerbe(h, 'rachatDeFaveur'), { favorProgress: [...(st.favorProgress ?? []), favorId] });
-  get().ecrireAuJournal(ligneDeTexte(done
-    ? t('favor.settled', { name: nomDe(h), level: favor.level, owedTo: favor.owedTo })
-    : t('favor.progressed', { name: nomDe(h), level: favor.level, owedTo: favor.owedTo, progress, required })));
+  if (progress >= required) return void get().ecrireAuJournal(acquitterLaFaveur(get, set, favor));
+  changerLaFaveur(get, set, favorId, { progress });
+  get().ecrireAuJournal(ligneDeTexte(t('favor.progressed', { name: nomDe(h), level: favor.level, owedTo: favor.owedTo, progress, required })));
+}
+
+/** Acquitte la Faveur `favor` : retirée des Faveurs de la partie ; le mécène qu'elle paie reste (Lustria 86 l.38). Rend
+ *  l'entrée du journal qui le dit. Seul chemin d'acquittement : par Activités (`settleFavorActivity`) ou rappelée par son
+ *  créancier (`faveurAcquittee`). LDB 23 l.147-149 ; Lustria 87 l.83 */
+export function acquitterLaFaveur(get: Get, set: Set, favor: Favor): EntreeDuJournal {
+  retirerLaFaveur(get, set, favor.id);
+  const h = get().party.find((x) => x.id === favor.heroId);
+  return { sorte: 'faveurAcquittee', nom: nomOuAbsence(h, 'heros', favor.heroId), level: favor.level, owedTo: dataLabel(favor.owedTo) };
+}
+
+/** Rabaisse la Faveur `favorId` d'un niveau : une Mineure, ou une Faveur dont la progression atteint le seuil de son
+ *  nouveau niveau, est acquittée (`acquitterLaFaveur`). Rend l'entrée du journal qui le dit. ADE3 16 l.31 */
+export function rabaisserLaFaveur(get: Get, set: Set, favorId: string): EntreeDuJournal {
+  const favor = garanti((get().favors ?? []).find((f) => f.id === favorId), favorId, 'Faveur à rabaisser');
+  const level = NIVEAUX_DE_FAVEUR[NIVEAUX_DE_FAVEUR.indexOf(favor.level) - 1];
+  const requis = level && favorRequiredActivities(level);
+  if (!level || (requis != null && favor.progress >= requis)) return acquitterLaFaveur(get, set, favor);
+  changerLaFaveur(get, set, favorId, { level });
+  return { sorte: 'faveurRabaissee', nom: nomOuAbsence(get().party.find((x) => x.id === favor.heroId), 'heros', favor.heroId), level, owedTo: dataLabel(favor.owedTo) };
+}
+
+/** Retire la Faveur `favorId` des Faveurs de la partie : acquittée (`acquitterLaFaveur`) ou rompue (`breakFavor`). */
+function retirerLaFaveur(get: Get, set: Set, favorId: string): void {
+  set({ favors: (get().favors ?? []).filter((f) => f.id !== favorId) });
 }
 
 /** Remet à 0 la progression des Faveurs qui n'ont PAS reçu d'Activité cet interlude — appelé par
@@ -87,7 +119,9 @@ export function breakFavor(get: Get, set: Set, heroId: string, favorId: string):
   const favor = (get().favors ?? []).find((f) => f.id === favorId && f.heroId === heroId && f.sens === 'due');
   const h = get().party.find((x) => x.id === heroId);
   if (!favor || !h) return;
-  set({ favors: (get().favors ?? []).filter((f) => f.id !== favorId) });
+  retirerLaFaveur(get, set, favorId);
+  // Lustria 86 l.38
+  for (const { id } of get().worldMap?.places ?? []) if (get().mecenes[id]?.faveur === favorId) ecrireAuLieu(get, set, 'mecenes', id, () => undefined);
   const faveur = { name: nomDe(h), level: favor.level, owedTo: favor.owedTo };
   let ligne = t('favor.brokenSilent', faveur);
   if (modeleDe(h).intermede.faveurRompue === 'echelon') {
@@ -99,6 +133,24 @@ export function breakFavor(get: Get, set: Set, heroId: string, favorId: string):
   }
   set({ party: [...get().party] });
   get().ecrireAuJournal(ligneDeTexte(ligne));
+}
+
+/** Le refus de la Faveur due au mécène du lieu où se tient le groupe (op `faveurAcquise` à `mecene`) : il ne se tient en
+ *  aucun lieu, ou le lieu a déjà son mécène ; `null` : elle se pose. Lustria 86 l.38 */
+export function refusDeCourtiserUnMecene(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' | 'worldMap' | 'mecenes'>): string | null {
+  const ici = lieuDuGroupe(s);
+  if (!ici) return t('favor.mecene.sansLieu');
+  return s.mecenes[ici.id] ? t('favor.mecene.deja', { lieu: nomDuLieu(s.worldMap, ici.id) }) : null;
+}
+
+/** Le héros `heroId` doit au mécène du lieu où se tient le groupe une Faveur de niveau `level` (`grantFavor`), que l'état
+ *  des mécènes garde pour ce lieu (op `faveurAcquise` à `mecene`) ; refusé (`refusDeCourtiserUnMecene`), rien ne se pose.
+ *  Lustria 86 l.38 */
+export function courtiserUnMecene(get: Get, set: Set, heroId: string, level: FavorLevel): void {
+  const ici = lieuDuGroupe(get());
+  if (refusDeCourtiserUnMecene(get()) || !ici) return;
+  const favor = grantFavor(get, set, heroId, level, t('favor.mecene.owedTo', { lieu: ici.label }), t('favor.mecene.desc', { lieu: ici.label }), 'due');
+  ecrireAuLieu(get, set, 'mecenes', ici.id, () => ({ faveur: favor.id }));
 }
 
 export function creerActionsDesFaveurs(get: Get, set: Set) {

@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { findTrappingById } from '../data';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { compatibleAmmo, selectedAmmo, consumeAmmo } from '../engine/items';
@@ -6,6 +7,7 @@ import { resolveVolley } from '../engine/volley';
 import { serveChef } from './monde/shipPostes';
 import { applyOups } from './combatFlow';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { avanceEtapeCascade } from './cascade.testkit';
 import { seedBattleRng } from './battleRng';
 import { makeRNG } from '../engine/dice';
 import type { Combatant, ItemInstance, ShipPoste, Weapon } from '../engine/types';
@@ -32,18 +34,18 @@ const mkPoste = (ammo: ItemInstance[], ammoUid?: string): ShipPoste =>
     crewIds: ['chef', 'aide'], ammo, ammoUid }) as unknown as ShipPoste;
 const mkCrew = (id: string, items: ItemInstance[] = []): Combatant =>
   (blessuresSurLeProfil({ id, label: id, kind: 'heros', characteristics: { ...chars },
-    wounds: blessuresDeBase(12), advantage: 0, conditions: [], items,
+    wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], items,
     skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 20 }], talents: [], weapons: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos: { x: 5, y: 5 } })) as unknown as Combatant;
 const mkHull = (poste: ShipPoste): Combatant =>
   (blessuresSurLeProfil({ id: 'ship', label: 'Frégate', kind: 'heros', bodyShape: 'vehicule', creatureId: 'cogue', crewIds: ['chef', 'aide'],
     postes: [poste], pos: { x: 5, y: 5 }, conditions: [], weapons: [],
     characteristics: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 40, initiative: 0, agilite: 0, dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 },
-    wounds: blessuresDeBase(60), advantage: 0, skills: [], talents: [], armour: { corps: 0 } })) as unknown as Combatant;
+    wounds: blessuresDeBase(60), advantage: elanFixe(0), skills: [], talents: [], armour: { corps: 0 } })) as unknown as Combatant;
 const foeHull = (): Combatant =>
   (blessuresSurLeProfil({ id: 'target', label: 'Caraque', kind: 'ennemi', bodyShape: 'vehicule', creatureId: 'knarr', pos: { x: 9, y: 5 },
     characteristics: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 40, initiative: 0, agilite: 0, dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 },
-    wounds: blessuresDeBase(60), advantage: 0, conditions: [], weapons: [], skills: [], talents: [], armour: { corps: 0 }, crewIds: [] })) as unknown as Combatant;
+    wounds: blessuresDeBase(60), advantage: elanFixe(0), conditions: [], weapons: [], skills: [], talents: [], armour: { corps: 0 }, crewIds: [] })) as unknown as Combatant;
 
 describe('Stock de munitions du poste (MDG 12 l.410-424)', () => {
   it('compatibleAmmo du chef = stock du POSTE (en tête) ∪ sa besace ; selectedAmmo suit poste.ammoUid', () => {
@@ -147,7 +149,7 @@ describe('Munition FIXÉE AU CHARGEMENT — pièces d’artillerie', () => {
   const mkBattle = (hull: Combatant, crew: Combatant[], order: string[]) =>
     banc.setState({
       battle: { combatants: [hull, ...crew, foeHull()], order, turn: 0, round: 1, acted: false, log: [], crewActed: {} } as never,
-      party: crew, facing: { ship: 'N' }, pendingShipBattery: null, pendingReload: null, scene: null as never,
+      party: crew, facing: { ship: 'N' }, pendingShipBattery: null, scene: null as never,
     });
 
   it('approvisionnerLaPiece sur une pièce CHARGÉE la décharge (le chef perd son gate de tir), sans rien détruire', () => {
@@ -199,10 +201,8 @@ describe('Munition FIXÉE AU CHARGEMENT — pièces d’artillerie', () => {
     mkBattle(hull, [chef, aide], ['ship']);
 
     banc.getState().rechargerLArme('canon');
-    // Jet FORCÉ à la réussite franche (le dé n'est pas l'objet du test, la CAPTURE l'est) : le Test étendu aboutit.
-    const pr = banc.getState().pendingReload!;
-    banc.setState({ pendingReload: { ...pr, roll: 5, sl: 20, success: true } });
-    banc.getState().jetValider('rechargement');
+    // Dé POSÉ à la réussite franche (le dé n'est pas l'objet du test, la CAPTURE l'est) : le Test étendu aboutit.
+    avanceEtapeCascade(banc.getState, () => 1);
     expect(poste.loaded).toBe(true);
     expect(poste.loadedAmmoUid).toBe('mitraille');
 

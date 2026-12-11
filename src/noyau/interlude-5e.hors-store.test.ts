@@ -20,10 +20,12 @@ import { avecActivite } from '../engine/activiteMer.testkit';
 import { interludeCatalog, type BankDeposit } from './interludeFlow';
 import { devisDeCloture, refusDeLActivite } from './verdictsDInterlude';
 import { poseSansEffet, pratiquer } from './interlude.testkit';
+import { jouerLOpDIntermede } from './opsDIntermede';
 import type { Combatant } from '../engine/types';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] };
 const DIX_CO: Money = { gold: 10, silver: 0, brass: 0 };
@@ -98,7 +100,7 @@ describe('Income : un échec rend la moitié (CRB 048 l.153), là où le LDB tom
       banc.actions.ensemencerLeTirage(42);
       pratiquer(banc.getState, lui(banc).id, def.id);
       banc.actions.jetLancer('activite');
-      banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: success ? 10 : 99, success, sl } }));
+      banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: success ? 10 : 99, success: verdictFixe(success), sl: drFixe(sl) } }));
       banc.actions.jetValider('activite');
       return banc.getState().interlude!.perHero[lui(banc).id].revenueBrass ?? 0;
     });
@@ -186,6 +188,12 @@ describe('Burdens of Power : au dernier Niveau sans Income, le Test de gain (CRB
     expect(lui(banc).careerLevel).toBe(3);
   });
 
+  it('les devoirs du rang levés (op `devoirsDuPouvoirLeves`) : aucun Test de gain à la clôture (Lustria 86 l.100)', () => {
+    const banc = apresLeTirage(heros('tueur-5e', 4, '5e'));
+    jouerLOpDIntermede(banc.getState, banc.setState, { op: 'devoirsDuPouvoirLeves' }, [lui(banc).id]);
+    expect(devisDeCloture(banc.getState())!.testsDeGain).toEqual([]);
+  });
+
   it('l’Income d’après rend le Standing perdu, jusqu’au maximum du Niveau', () => {
     const INCOME = auLivre('revenus', 'fx-income', 'core-rulebook-5e');
     const banc = apresLeTirage(heros('tueur-5e', 4, '5e'));
@@ -195,7 +203,7 @@ describe('Burdens of Power : au dernier Niveau sans Income, le Test de gain (CRB
         tirer(banc);
         pratiquer(banc.getState, lui(banc).id, 'fx-income');
         banc.actions.jetLancer('activite');
-        banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 10, success: true, sl: 1 } }));
+        banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 10, success: verdictFixe(true), sl: drFixe(1) } }));
         banc.actions.jetValider('activite');
         expect(actorStatus(lui(banc)), `Income ${i + 1}`).toEqual({ tier: 'bronze', standing: 2 });
         banc.actions.fenetreValider('interlude');
@@ -225,7 +233,7 @@ describe('Foment Dissent : deux Endeavours, et un Income pour l’Agitator (CRB 
     const banc = apresLeTirage(h, [], 2);
     pratiquer(banc.getState, lui(banc).id, 'fx-dissension');
     banc.actions.jetLancer('activite');
-    banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: success ? 10 : 99, success, sl: success ? 1 : -2 } }));
+    banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: success ? 10 : 99, success: verdictFixe(success), sl: drFixe(success ? 1 : -2) } }));
     banc.actions.jetValider('activite');
     return banc;
   }

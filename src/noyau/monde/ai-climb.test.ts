@@ -1,3 +1,4 @@
+import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { chooseEnemyAction, type EnemyTurnInput } from './ai';
 import { emptyScene, type Scene } from './scene';
@@ -27,7 +28,7 @@ function cliffScene(): Scene {
 function mk(id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number; h?: number }, opts: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
     id, label: id, kind, pos, wounds: blessuresDeBase(10), weapons: [MELEE],
-    characteristics: {} as never, advantage: 0, conditions: [], armour: {} as never, skills: [], talents: [], movement: 4,
+    characteristics: {} as never, advantage: elanFixe(0), conditions: [], armour: {} as never, skills: [], talents: [], movement: 4,
     ...opts,
   }) as Combatant;
 }
@@ -40,8 +41,13 @@ describe("IA — Grimpant exploite les cases atteignables par-delà la falaise",
   const enemy = mk('e', 'ennemi', { x: 2, y: 4, h: 0 }, { traits: [{ id: 'grimpant' }] });
   const hero = mk('h', 'heros', { x: 2, y: 0, h: 4 });
 
-  it('SANS traverse (capability non branchée à l’entrée IA) : aucune route vers le plateau, aucune approche', () => {
-    expect(chooseEnemyAction(input(enemy, [hero], { movement: 4 })).kind).toBe('fin');
+  it('SANS traverse : la route passe par le geste d’escalade (`franchirLArete`), l’approche vise le pied de la falaise', () => {
+    expect(chooseEnemyAction(input(enemy, [hero], { movement: 4 }))).toEqual({ kind: 'deplacement', to: { x: 2, y: 2 }, thenTargetId: 'h' });
+  });
+
+  it('SANS traverse, au pied de la falaise : l’IA joue le geste d’escalade vers le plateau', () => {
+    expect(chooseEnemyAction(input(mk('e', 'ennemi', { x: 2, y: 2, h: 0 }), [hero], { movement: 4 })))
+      .toEqual({ kind: 'franchir', vers: { x: 2, y: 1, z: 0 }, thenTargetId: 'h' });
   });
 
   it('AVEC traverse (Grimpant) : franchit la falaise et se rapproche sur le plateau', () => {

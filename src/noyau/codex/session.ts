@@ -37,6 +37,7 @@ import { valeurNeuveDe } from '../valeursNeuves';
 import { choixDeLaReferenceLocale, choixDesApparencesDObjets } from '../sceneEditLecture';
 import { armesDEntite } from '../equipementDessine';
 import { auChemin } from '../../lib/objet.mjs';
+import { memoByRefDeps } from '../monde/sceneMemo';
 import {
   champsDuFormulaire,
   cheminOffert,
@@ -151,17 +152,21 @@ const datasetDe = (categorie: string): string => editableDataset(categorie) ?? e
 /** Le champ d'identité d'une entrée, que seul `identifier` écrit, et seulement d'un atelier identifiable (`atelierIdentifiable`). */
 export const CLE_D_IDENTITE = 'id';
 
+const formesRetenues = memoByRefDeps<Entree, FormeDuFormulaire>();
+
 /** La forme du formulaire de l'atelier `a` sous `cat` : le nœud de son entrée (`noeudDeLEntree`), ouvert sur son cas, chacun de ses
  *  champs offerts (`champsOfferts`) hors de son identité, que change `identifier`, et de ce qu'une adresse de prose
- *  dérive (`estCheminDerive`), aucun retrait déclaré. */
+ *  dérive (`estCheminDerive`), aucun retrait déclaré. Retenue par brouillon, catégorie et catalogue. */
 function formeDeLAtelier(a: AtelierDuCompendium, cat: Catalogue): FormeDuFormulaire {
-  const dataset = datasetDe(a.categorie);
-  const noeud = noeudDeLEntree(dataset, a.entree, cat);
-  const provenanceEcartee = champDeProvenanceEcarte(DATASET_FICHIER_DERIVE[dataset], a.entree);
-  const champs = champsOfferts(noeud, a.entree, [CLE_D_IDENTITE])
-    .filter((f) => f.key !== provenanceEcartee && !estCheminDerive(noeud, a.entree, [f.key]))
-    .map((f) => [f.key]);
-  return { noeud, champs, retraits: [] };
+  return formesRetenues(a.entree, [a.categorie, cat], () => {
+    const dataset = datasetDe(a.categorie);
+    const noeud = noeudDeLEntree(dataset, a.entree, cat);
+    const provenanceEcartee = champDeProvenanceEcarte(DATASET_FICHIER_DERIVE[dataset], a.entree);
+    const champs = champsOfferts(noeud, a.entree, [CLE_D_IDENTITE], cat)
+      .filter((f) => f.key !== provenanceEcartee && !estCheminDerive(noeud, a.entree, [f.key]))
+      .map((f) => [f.key]);
+    return { noeud, champs, retraits: [] };
+  });
 }
 
 /** Les choix que le contexte de l'atelier `a`, de nœud `noeud`, pose sous `cat` à un chemin de son brouillon : sous une adresse de
@@ -307,7 +312,7 @@ function ouvrir(s: SessionDuCompendium, g: { geste: 'modifier' | 'creer' }): Ses
   const ds = editableDataset(categorie);
   const atelier = (entree: Entree, index: number, idDOrigine: string | null): SessionDuCompendium =>
     ({ ...s, atelier: { categorie, index, idDOrigine, entree: structuredClone(entree), enTete: [], enCours: null } });
-  if (g.geste === 'creer') return ds ? atelier(valeurNeuveDe(noeudsDesEntrees(ds)[0]) as Entree, -1, null) : refusee(s, tr('ecran.compendium.refus.creerConfiguration'));
+  if (g.geste === 'creer') return ds ? atelier(valeurNeuveDe(noeudsDesEntrees(ds)[0], s.catalogue) as Entree, -1, null) : refusee(s, tr('ecran.compendium.refus.creerConfiguration'));
   const bib = bibliothequeDe(s.catalogue);
   if (!ds) return atelier(objetDeLaCategorie(categorie, bib) as Entree, -1, null);
   const entrees = entreesDeLaCategorie(categorie, bib);
@@ -341,7 +346,7 @@ function identifierLElement(s: SessionDuCompendium, a: AtelierDuCompendium, chem
   if (noeudDeLaListe === undefined) return refusee(s, tr('ecran.compendium.refus.elementSansIdentite'));
   const [cle] = identiteTenue(noeudDeLaListe, element);
   const actuel = String((element as Entree)[cle]);
-  if (identiteFigee(noeudDeLaListe, element)) return refusee(s, tr('ecran.compendium.refus.idFige', { id: actuel }));
+  if (identiteFigee(noeudDeLaListe, element, s.catalogue)) return refusee(s, tr('ecran.compendium.refus.idFige', { id: actuel }));
   const soeurs = elements as readonly Entree[];
   const pris = (id: string) => soeurs.some((e, i) => i !== rang && e[cle] === id) && tr('ecran.compendium.refus.idPrisDansLaListe', { id });
   const par = () => designationsDeLElement(a.categorie, a.index, liste, cle, actuel, s.paquets, s.catalogue).join(' ; ') || undefined;

@@ -13,16 +13,17 @@ import type { Prix } from '../data/schemas/grammaire/mecanique';
 import { walkFlow } from './flowCore';
 import { classesDeCarriere } from './groups';
 import type { ModLine } from './combat';
-import { bestSkilledOption, peutTenter, refusNePeutTenter, testValue, type TestDesigne } from './skills';
+import { bestSkilledOption, peutTenter, refusNePeutTenter, testeDeLaCle, testValue, type TestDesigne } from './skills';
 import { maxBy } from './pick';
 import type { PlayerText } from '../i18n/playerText';
 import { refCouvre, type RefDesignee, memeSpecialisation } from '../data/schemas/grammaire/ref';
-import { easeDifficulty, estJete, clampTarget, cibleDuTest, palierDuJet, ECHEC_SANS_JET, type EchecSansJet } from './tests';
+import { easeDifficulty, estJete, clampTarget, cibleDuTest, palierDuJet, ECHEC_SANS_JET, type CibleMesuree, type EchecSansJet } from './tests';
+import { getTestPolicy } from './testPolicy';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, offertASonEdition, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { poolDeSpecs, specCatalogOf } from '../data/schemas/catalogue/ids';
-import { refLabel } from '../data/schemas/catalogue/libelles';
+import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { trappingsEnVente } from '../data/schemas/catalogue/objets';
 import { memoParIdentite } from '../lib/memoParIdentite';
@@ -30,7 +31,7 @@ import { talentSlotsUpTo, designationsFor, talentMaxReached, talentAcquisitions,
 import { coutDuTalent, coutDeLAugmentation, inCareerChar, type CibleDAugmentation } from './advancement';
 import { cleDeProgression, modeleDe } from './modeleDeProgression';
 import { competenceEnCarriere, talentEnCarriere } from './talentEffects';
-import { CHAR_KEYS, CHAR_LABELS, DIFFICULTE_PAR_DEFAUT, estCharKey } from './types';
+import { CHAR_KEYS, DIFFICULTE_PAR_DEFAUT } from './types';
 import { isTradable } from './disponibilite';
 import type { EntreeDe, EntreeVivante } from '../data/schemas/datasets';
 import type * as activitiesDef from '../data/schemas/defs/activities';
@@ -108,7 +109,7 @@ export type ResolverOwner = 'interlude' | 'mer' | 'voyage';
  *    dans le dispatch) ;
  *  - `mer` → `src/noyau/seaActivities.ts` (+ `SeaActivitiesModal`) ; `voyage` → `travelPostes.ts`.
  * La bataille de masse n'est PAS une famille : ses Scènes se résolvent par `sceneKind`
- * (`massBattleFlow.confirmBattleActivity`), le Rassemblement par `rallyHealAmount` (ADE II 8 l.122).
+ * (appliers des genres d'étape de `massBattleFlow.TABLES`), le Rassemblement par `rallyHealAmount` (ADE II 8 l.122).
  * Table TOTALE (`satisfies Record<ActivityResolver, …>`) : un résolveur ajouté sans propriétaire
  * ne compile pas.
  */
@@ -148,14 +149,16 @@ export type BattleCond =
  *  déclare, sinon celles de l'échec. ACE 12 l.15. Une bande sans `on`
  *  matche par DR seul. Une bande `palier` matche le palier du jet (`palierDuJet`), une bande `jet` son d100 exact ;
  *  `roll` `null` : une résolution sans dé (Scène de combat), qu'aucune bande `jet` ne matche. PUR. */
-export function matchOutcomes(def: ActivityDef, res: { success: boolean; sl: number; roll: number | null; fumble?: boolean }): OutcomeBand[] {
+export function matchOutcomes(
+  def: ActivityDef, res: { success: boolean; sl: number; roll: number | null; fumble?: boolean }, cat: Catalogue = catalogueDuProcessus(),
+): OutcomeBand[] {
   const bands = def.outcomes ?? [];
   if (res.fumble) {
     const fb = bands.filter((b) => b.on === 'maladresse');
     if (fb.length) return fb;
   }
   const on = res.success ? 'reussite' : 'echec';
-  const palier = palierDuJet(res.sl, res.roll);
+  const palier = palierDuJet(res.sl, res.roll, cat);
   return bands.filter((b) => b.on !== 'maladresse' && (b.on == null || b.on === on)
     && (b.minSL == null || res.sl >= b.minSL) && (b.maxSL == null || res.sl <= b.maxSL)
     && (b.palier == null || b.palier === palier) && (b.jet == null || b.jet === res.roll));
@@ -203,8 +206,8 @@ export function battleOutcomeAmount(o: BattleOutcome, r: BattleResolution): numb
 
 /** Bandes d'issue de bataille applicables : `matchOutcomes` (gates `on`/DR) PUIS le gate `when` (compteurs
  *  de combat). PURE — le résolveur applique ensuite `battle`/`chains` des bandes retenues. */
-export function matchBattleOutcomes(def: ActivityDef, r: BattleResolution): OutcomeBand[] {
-  return matchOutcomes(def, r).filter((b) => battleCondMet(b.when, r));
+export function matchBattleOutcomes(def: ActivityDef, r: BattleResolution, cat: Catalogue = catalogueDuProcessus()): OutcomeBand[] {
+  return matchOutcomes(def, r, cat).filter((b) => battleCondMet(b.when, r));
 }
 
 /** Gate GÉOGRAPHIQUE : l'Activité est-elle proposable au lieu courant (`MapPlace.id`, null = hors carte) ?
@@ -347,15 +350,13 @@ export type TravelActivitySpec = {
   drTarget?: number;
 } & (
   | { target: null; test?: never; refus?: never }
-  | {
+  | Omit<CibleMesuree, 'forcee' | 'drDAvantage'> & {
     /** Test de la voie retenue : la meilleure tentable de l'acteur, sinon la première voie. */
     test: TestDesigne;
     /** Difficulté effective de la voie (gate de Classe appliqué). */
     difficulty: Difficulty;
     /** Modificateurs NOMMÉS sur la cible, ceux de l'appelant. */
     mods: ModLine[];
-    /** Cible effective (Difficulté + `skillMod` + `mods`, bornée). */
-    target: number;
     /** L'acteur ne peut tenter AUCUNE voie de l'Activité (`peutTenter`, LDB 09 l.30 ; LDB 16 l.113) :
      *  refus NOMMÉ de la première voie — la ligne naît `ECHEC_SANS_JET` (#2588 Q1). */
     refus?: PlayerText;
@@ -377,20 +378,21 @@ export function travelActivitySpec(
   if (!voies.length) return { activityId: def.id, actorId: actor.id, value: 0, target: null, skillMod, drTarget };
   const mods = [...(opts.mods ?? [])];
   const surLaCible = skillMod + mods.reduce((s, m) => s + m.value, 0);
+  const policy = getTestPolicy(cat);
   const lues = voies.map((voie) => {
     const value = voie.valeur ?? testValue(actor, voie.test, undefined, cat);
     const difficulty = classGatedDifficulty({ difficulty: voie.difficulty ?? difficulteDeclaree(def, voie.test), classGate: def.classGate }, actor, cat);
-    return { voie, value, difficulty, brute: cibleDuTest(value, difficulty, surLaCible) };
+    return { voie, value, difficulty, brute: cibleDuTest(value, difficulty, surLaCible, policy) };
   });
   // Meilleure voie TENTABLE par cible (first-max, `maxBy`) ; aucune → la première et son refus nommé,
   // patron `crewRoleValue` (LDB 09 l.30 ; LDB 16 l.113).
   const tentable = ({ test }: VoieDActivite): boolean => peutTenter(actor, test, cat);
-  const best = maxBy(lues.filter((l) => tentable(l.voie)), (l) => l.brute)?.item;
+  const best = maxBy(lues.filter((l) => tentable(l.voie)), (l) => l.brute.valeur)?.item;
   const retenue = best ?? lues[0];
   const { test } = retenue.voie;
   return {
     activityId: def.id, actorId: actor.id, test, value: retenue.value, difficulty: retenue.difficulty, mods,
-    target: clampTarget(retenue.brute).target, skillMod, drTarget,
+    ...clampTarget(retenue.brute, policy, cat), skillMod, drTarget,
     ...(best ? {} : { refus: refusNePeutTenter(actor, test, cat) }),
   };
 }
@@ -435,6 +437,7 @@ export function applyTravelActivityResult(
   spec: TravelActivitySpec,
   def: ActivityDef,
   roll: { roll: number; target: number; sl: number; success: boolean } | EchecSansJet | null,
+  cat: Catalogue = catalogueDuProcessus(),
 ): TravelActivityResult {
   const out: TravelActivityResult = {
     activityId: def.id, actorId: spec.actorId, sl: 0, success: true, ops: [], extenue: false,
@@ -449,7 +452,7 @@ export function applyTravelActivityResult(
   }
   out.sl = issue.sl;
   out.success = issue.success;
-  const bandes = matchOutcomes(def, { success: issue.success, sl: issue.sl, roll: estJete(issue) ? issue.roll : null }).flatMap((o) => o.ops ?? []);
+  const bandes = matchOutcomes(def, { success: issue.success, sl: issue.sl, roll: estJete(issue) ? issue.roll : null }, cat).flatMap((o) => o.ops ?? []);
   out.ops = [...(issue.success ? (def.onSuccess ?? []) : []), ...bandes];
   out.extenue = !issue.success && !!def.failExtenue;
   return out;
@@ -479,15 +482,18 @@ export const STAGE_OUTCOME_AGG: Record<StageOutcome, StageOutcomeAgg> = {
  *  marche PERSISTANT (`Combatant.travelRole`) comme poste d'une Étape (`TravelPlan.postes`). */
 export interface StagePosting { activityId: string; freeSkill?: RefDesignee }
 
+/** Un jet d'un Test ÉTENDU d'Étape : son auteur, son Activité et son issue. */
+export type JetDEtendu = Pick<TravelActivityResult, 'actorId' | 'activityId' | 'success' | 'sl'>;
+
 /** Issues d'Étape agrégées pour l'appelant : portes de groupe, DR à répartir et issues individuelles. */
 export interface StageAggregation {
   /** Portes OUVERTES (≥ 1 succès) — ex. `suppressExposure`, `noSurprise`. */
   gates: StageOutcome[];
   /** DR à répartir par résultat réussi, dans l'ordre des tests — ex. `campCare`. */
   aRepartir: Partial<Record<StageOutcome, Pick<TravelActivityResult, 'actorId' | 'sl'>[]>>;
-  /** Jets d'un Test ÉTENDU par issue, dans l'ordre, réussis ou non — ex. `mapMade` ; cumulés par
-   *  `extendedTestSteps` (LDB 12 l.170-185). */
-  etendus: Partial<Record<StageOutcome, { success: boolean; sl: number }[]>>;
+  /** Jets d'un Test ÉTENDU par issue, dans l'ordre, réussis ou non, chacun avec son auteur et son Activité — ex.
+   *  `mapMade` ; cumulés par `extendedTestSteps` (LDB 12 l.170-185). */
+  etendus: Partial<Record<StageOutcome, JetDEtendu[]>>;
   /** Issues INDIVIDUELLES par héros (succès) — ex. `countsAsRest`, `reverseToken`. */
   selfByHero: Record<string, StageOutcome[]>;
 }
@@ -498,12 +504,12 @@ export function aggregateActivityOutcomes(results: TravelActivityResult[]): Stag
   const gates = new Set<StageOutcome>();
   const aRepartir: StageAggregation['aRepartir'] = {};
   const selfByHero: Record<string, StageOutcome[]> = {};
-  const etendus: Partial<Record<StageOutcome, { success: boolean; sl: number }[]>> = {};
+  const etendus: StageAggregation['etendus'] = {};
   for (const r of results) {
     if (!r.stageOutcome) continue;
     const mode = STAGE_OUTCOME_AGG[r.stageOutcome];
     if (mode === 'extended') {
-      if (r.roll != null) (etendus[r.stageOutcome] ??= []).push({ success: r.success, sl: r.sl });
+      if (r.roll != null) (etendus[r.stageOutcome] ??= []).push({ actorId: r.actorId, activityId: r.activityId, success: r.success, sl: r.sl });
       continue;
     }
     if (!r.success) continue;
@@ -631,9 +637,10 @@ interface EntrainementCommun {
  *  Compétence ne recouvre (`refKey`). */
 export const cleDEntrainement = (o: Pick<EntrainementOption, 'id' | 'spec'>): string => refKey(o.id, o.spec);
 
-/** Le libellé d'une option d'Entraînement, lu de son id et de sa spécialisation (`cleDEntrainement`). */
-export const libelleDEntrainement = ({ id, spec }: Pick<EntrainementOption, 'id' | 'spec'>, cat: Catalogue = catalogueDuProcessus()): string =>
-  estCharKey(id) ? CHAR_LABELS[id] : refLabel('skills', { id, spec }, undefined, cat);
+/** Le libellé d'une option d'Entraînement, lu de sa clé (`cleDEntrainement`), la voie de Test qu'elle désigne
+ *  (`testeDeLaCle`). */
+export const libelleDEntrainement = (o: Pick<EntrainementOption, 'id' | 'spec'>, cat: Catalogue = catalogueDuProcessus()): string =>
+  testSkillLabel(testeDeLaCle(cleDEntrainement(o)), cat);
 
 /** Options d'Entraînement : Compétences et Caractéristiques HORS carrière seulement — celles DE carrière s'achètent
  *  par l'Avancement normal (`buySkillAdvance`/`buyCharAdvance`), sans tuteur à payer ; une Compétence à

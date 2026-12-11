@@ -1,7 +1,8 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
-import { bestForcedRoll, evaluateTest } from '../engine/tests';
+import { bestForcedRoll, evaluateTest, cibleDuTest } from '../engine/tests';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
@@ -26,7 +27,7 @@ const C = (over: Partial<Combatant>): Combatant =>
   (blessuresSurLeProfil({
     id: 'X', name: 'X', label: 'X', kind: 'heros',
     characteristics: { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-    wounds: blessuresDeBase(12), advantage: 0, conditions: [], traumas: [],
+    wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], traumas: [],
     weapons: [{ name: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] }],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [], talents: [], movement: 4, bodyShape: 'humanoide', pos: { x: 0, y: 0 },
@@ -60,7 +61,7 @@ describe('attaque — le dé par défaut est le MEILLEUR, pas le dé raté', () 
     const res = banc.getState().pendingAttack!.result!;
     const die = bestForcedRoll(45);
     expect(res.attackerRoll).toBe(die);
-    expect(res.attackerDetail!.sl).toBe(Math.max(evaluateTest(die, 45).sl, 1));
+    expect(res.attackerDetail!.sl).toBe(Math.max(evaluateTest(die, cibleDuTest(45)).sl, 1));
     expect(res.hit).toBe(true);
   });
 
@@ -95,7 +96,7 @@ describe('défense — même dé par défaut, plancher opposé conservé (LDB 17
     const pd = banc.getState().pendingDefense!;
     const die = bestForcedRoll(50);
     expect(pd.def!.roll).toBe(die);
-    expect(pd.def!.sl).toBe(Math.max(evaluateTest(die, 50).sl, atk.sl + 1, 1));
+    expect(pd.def!.sl).toBe(Math.max(evaluateTest(die, cibleDuTest(50)).sl, atk.sl + 1, 1));
     expect(pd.result!.hit).toBe(false); // l'emporte
   });
 });
@@ -150,6 +151,6 @@ describe('plancher de NI — la Résilience fait PARTIR le sort (sonde S3 promue
     setupSpell('drain'); // NI 0
     banc.getState().jetForcerLaReussite('incantation');
     const r = banc.getState().pendingCast!.result!;
-    expect(r.sl).toBe(evaluateTest(bestForcedRoll(45), 45).sl);
+    expect(r.sl).toBe(evaluateTest(bestForcedRoll(45), cibleDuTest(45)).sl);
   });
 });

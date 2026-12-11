@@ -9,6 +9,10 @@ import { z } from 'zod';
 import { cell2Schema, deckCoverSchema, dir8Schema } from '../grammaire/valeurs';
 import { idDe } from '../grammaire/ref';
 import { document } from '../grammaire/document';
+import { REPERES, refusDeSvg, type Repere } from '../grammaire/svg';
+
+/** Les repères où se dessine un décor : celui d'une case, celui d'un décor à emprise de plusieurs cases. */
+const REPERES_D_UN_DECOR: readonly Repere[] = ['decor', 'decor-grand'];
 import { CAP_IDENTITE_PROP, PROP_CYLINDER_AXES, PROP_CYLINDER_SIDES } from '../props.types';
 
 export const file = 'props.json';
@@ -109,6 +113,7 @@ const doc = document(
     light: nommerChamps(z.strictObject({ radiusM: z.number(), tone: idDe('lightTone').optional() }), { radiusM: { label: 'Rayon en mètres' }, tone: { label: 'Ton' } }).optional(),
     volume: propVolumeRecipeSchema,
     seatSlots: z.array(propSeatSlotSchema).optional(),
+    svg: z.string().optional(),
   },
   {
     searchable: { label: 'Fouillable', hint: 'L’éditeur pré-arme l’action « fouiller » à la pose du décor' },
@@ -119,6 +124,10 @@ const doc = document(
     light: { label: 'Source lumineuse', hint: 'Rayon éclairé (en mètres) et ton optionnel de la source' },
     volume: { label: 'Recette volumique', hint: 'Primitives (caisse/cylindre/prisme) composant le rendu volumique du décor — cotes en mètres' },
     seatSlots: { label: 'Places assises', hint: 'Ancres, orientation et case d’abord des places offertes par le décor' },
+    svg: {
+      label: 'Dessin',
+      hint: 'Le dessin vectoriel du décor vu de trois quarts, nu : sans métadonnées, sans nom posé sur ses formes ni marque d’un logiciel de dessin, sur fond transparent, sans ombre portée. Il tient dans un cadre de 180 de large sur 220 de haut (viewBox « -90 -200 180 220 »), ou de 360 sur 320 pour un décor de plusieurs cases (« -180 -260 360 320 ») ; son origine est celle de sa recette volumique, une case s’y étend de 46 à gauche et à droite, de 23 en haut et en bas, et il se dessine au cap S de sa recette (l’hôte le retourne aux caps E et O). Un décor sans dessin se montre par son volume.',
+    },
   },
   {
     codex: {
@@ -136,7 +145,9 @@ const doc = document(
     /** LDB 74 l.43/56/58 ; LDB 14 l.72/81/86 */
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
-        const e = v as { id: string; light?: unknown; cover?: unknown; opaque?: unknown; source?: unknown; maison?: unknown };
+        const e = v as { id: string; light?: unknown; cover?: unknown; opaque?: unknown; source?: unknown; maison?: unknown; svg?: string };
+        const refus = e.svg === undefined || REPERES_D_UN_DECOR.some((r) => refusDeSvg(e.svg!, r) === null) ? null : `${refusDeSvg(e.svg, 'decor')}, ou « ${Object.values(REPERES['decor-grand']).join(' ')} » pour un grand décor`;
+        if (refus) ctx.addIssue({ code: 'custom', path: ['svg'], message: `${e.id} : le dessin ${refus}` });
         const regles = (['light', 'cover', 'opaque'] as const).filter((k) => e[k] !== undefined);
         if (regles.length && e.source === undefined && (typeof e.maison !== 'string' || !e.maison))
           ctx.addIssue({

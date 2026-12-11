@@ -22,7 +22,7 @@ function apresLaRepression(careerId: string, label: string): { banc: Banc; heroI
   banc.actions.ouvrirLInterlude(1);
   draineCascade(banc.getState, 200, poseSurDeNonTombe(REPRESSION_DU_CRIME));
   expect(banc.getState().interlude?.phase, 'témoin : le tirage est dénoué').toBe('activities');
-  expect(banc.getState().interlude?.perHero[h.id].eventRoll, 'témoin : l’Événement posé').toBe(REPRESSION_DU_CRIME);
+  expect(banc.getState().interlude?.perHero[h.id].evenement?.roll, 'témoin : l’Événement posé').toBe(REPRESSION_DU_CRIME);
   return { banc, heroId: h.id };
 }
 

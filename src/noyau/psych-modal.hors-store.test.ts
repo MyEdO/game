@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { openRoundStartPsych, openRoundEndCascade } from './combatFlow';
 import { FLOWS } from './rollFlowSpecs';
-import { jete } from '../engine/tests.testkit';
+import { jete, drFixe, verdictFixe } from '../engine/tests.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
@@ -221,7 +221,7 @@ describe('Psychologie de combat héros — cascade de Round (Peur/Terreur)', () 
     expect(band().psychologieDeCombat).toMatchObject({ kind: 'peur', indice: 0 });
     expect(row(H.id).meta?.sansPeur).toBe(true);
     const pc = banc.getState().pendingCascade!;
-    const participants = band().participants!.map((p) => ({ ...p, result: { roll: 99, target: p.target, sl: -2, success: false } }));
+    const participants = band().participants!.map((p) => ({ ...p, result: { roll: 99, target: p.target, sl: drFixe(-2), success: verdictFixe(false) } }));
     banc.setState({ pendingCascade: { ...pc, participants: [{ ...band(), participants }, ...pc.participants.slice(1)] } });
     const rangee = row(H.id); // l'applier écrit SON verdict sur cette rangée (la cascade se ferme après)
     banc.getState().jetValider('cascade');
@@ -420,7 +420,7 @@ describe('Psychologie de combat — regroupement en BANDES', () => {
     openRoundEndCascade(banc.getState, banc.setState);
     const bande1 = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'psychologieDeCombat')!;
     // Jet POSÉ : échec à DR −3 sur la rangée de A (1 + (−3) → planché à 0).
-    const rows1 = bande1.participants!.map((p) => ({ ...p, result: { roll: 99, target: p.target, sl: -3, success: false } }));
+    const rows1 = bande1.participants!.map((p) => ({ ...p, result: { roll: 99, target: p.target, sl: drFixe(-3), success: verdictFixe(false) } }));
     const pc1 = banc.getState().pendingCascade!;
     banc.setState({ pendingCascade: { ...pc1, participants: pc1.participants.map((s) => (s === bande1 ? { ...s, participants: rows1 } : s)) } });
     banc.getState().jetValider('cascade');
@@ -434,7 +434,7 @@ describe('Psychologie de combat — regroupement en BANDES', () => {
     openRoundEndCascade(banc.getState, banc.setState);
     const bande2 = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'psychologieDeCombat')!;
     expect(bande2.participants!.find((p) => p.id === A.id)!.extendedDrDone ?? 0).toBe(0);
-    const rows2 = bande2.participants!.map((p) => ({ ...p, result: { roll: 1, target: p.target, sl: 2, success: true } }));
+    const rows2 = bande2.participants!.map((p) => ({ ...p, result: { roll: 1, target: p.target, sl: drFixe(2), success: verdictFixe(true) } }));
     const pc2 = banc.getState().pendingCascade!;
     banc.setState({ pendingCascade: { ...pc2, participants: pc2.participants.map((s) => (s === bande2 ? { ...s, participants: rows2 } : s)) } });
     banc.getState().jetValider('cascade');

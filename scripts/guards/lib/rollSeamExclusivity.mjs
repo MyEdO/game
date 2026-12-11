@@ -30,9 +30,8 @@ import { ast, analyserCorpus, avecAnalyse } from './dialecte.mjs';
 //
 // ANGLE MORT de (M) : le critère est celui de la CONSOMMATION IMMÉDIATE. Un dé dont le
 // résultat transite par un appel intermédiaire (`mutationKindFor(roll)`, `petitePriereAnswered(roll,
-// seuil)`) reste une violation — resserrement délibéré : la forme relâchée blanchirait aussi
-// `massBattleFlow.ts` (`enemyRoll` passé à `openBattlePending`), qui est le jet de l'ADVERSAIRE d'un
-// Test opposé.
+// seuil)`) reste une violation — resserrement délibéré : la forme relâchée blanchirait aussi le jet
+// de l'ADVERSAIRE d'un Test opposé passé à sa fabrique.
 //
 // Angle mort de CE scanner : un import RENOMMÉ (`import { d100 as des } from '../engine/dice'`) lui
 // échappe — il reconnaît le nom APPELÉ. La garde SŒUR (`scanDesHorsPorte`, #1508) reconnaît l'appel
@@ -296,7 +295,7 @@ function estAppelDeDe(node) {
 }
 
 /**
- * EXPORTS de `src/engine` derrière lesquels UN DÉ TOMBE (#1508) — `applyFall`, `scatter`,
+ * EXPORTS de `src/engine` derrière lesquels UN DÉ TOMBE (#1508) — `applyFall`,
  * `createHero`… : le dé tombe dans le moteur, le nom le masque, et c'est le CALL-SITE
  * consommateur qui décide de la fenêtre.
  *

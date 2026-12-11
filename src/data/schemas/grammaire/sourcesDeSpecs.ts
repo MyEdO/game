@@ -17,13 +17,23 @@ import type { NomDeVocabulaire } from './vocabulaires.ts';
  *  non vide), ou la table d'un VOCABULAIRE du moteur (`grammaire/vocabulaires.ts`). */
 export type LibelleDeSource = { readonly champs: readonly string[] } | { readonly vocabulaire: NomDeVocabulaire };
 
-export interface SourceDeSpecs {
+/** Une source dont l'univers est un espace du catalogue. */
+export interface SourceDeCatalogue {
   /** Espace des ids ADMIS comme spécialisation. */
   readonly univers: string;
   /** Espace des ids PROPOSÉS à un choix joueur (absent = l'univers). */
   readonly pool?: string;
   readonly libelle: LibelleDeSource;
 }
+
+/** Une source dont la spécialisation désigne un lieu de la carte du monde de la partie (une route ou une région) : sans
+ *  univers au catalogue, la spécialisation se pose en jeu, à la naissance de l'objet (`ContexteDeNaissanceDObjet`,
+ *  `engine/items.ts`), et se nomme par le nommeur de lieu (`engine/nomDeLieu.ts`). */
+export interface SourceDeLieux {
+  readonly lieuxDeLaCarte: true;
+}
+
+export type SourceDeSpecs = SourceDeCatalogue | SourceDeLieux;
 
 /** Le libellé d'un élément de collection lu à son champ `label` : celui d'une source qui le déclare, d'une
  *  entrée `specs[]` inline (`specEntryLabel`, `src/data/index.ts`) et d'une clé de libellés sans champs
@@ -32,7 +42,8 @@ export const LIBELLE_AU_LABEL = { champs: ['label'] } as const satisfies Libelle
 
 /** Corps à corps : `LDB 09 l.160` ; Projectiles : `LDB 09 l.428` ; Focalisation : `LDB 09 l.252` ;
  *  Corruption : `LDB 85 l.85`, `LDB 19 l.33-56` ; Venin : `LDB 85 l.423`, `LDB 12 l.143-151` ;
- *  Cibles psy : `LDB 21 l.19`, `l.75` ; Groupes d'appartenance (`CIBLE_D_APPARTENANCE`) : `LDB 10 l.1051`, #3045. */
+ *  Cibles psy : `LDB 21 l.19`, `l.75` ; Groupes d'appartenance (`CIBLE_D_APPARTENANCE`) : `LDB 10 l.1051`, #3045 ; Potions : `VDM 12 l.364` ;
+ *  Lieux de la carte : `EDOC 08 l.161`, `l.163`, `MDG 15 l.290`. */
 export const SOURCES_DE_SPECS = {
   weaponGroupsMelee: { univers: 'weaponGroups.json?combat=melee', libelle: LIBELLE_AU_LABEL },
   weaponGroupsRanged: { univers: 'weaponGroups.json?combat=distance', libelle: LIBELLE_AU_LABEL },
@@ -45,7 +56,7 @@ export const SOURCES_DE_SPECS = {
   ciblesPsy: { univers: 'groups.json', libelle: LIBELLE_AU_LABEL },
   groupesDAppartenance: { univers: cleFiltree('groups.json', CIBLE_D_APPARTENANCE), libelle: LIBELLE_AU_LABEL },
   diseases: { univers: 'maladies.json', libelle: LIBELLE_AU_LABEL },
-  sizes: { univers: 'sizes.json#rangedMod', libelle: { vocabulaire: 'tailles' } },
+  sizes: { univers: 'sizes.json#cranCRB', libelle: { vocabulaire: 'tailles' } },
   mutations: { univers: 'mutations.json', libelle: LIBELLE_AU_LABEL },
   breathTypes: { univers: 'breath-types.json', libelle: LIBELLE_AU_LABEL },
   damageTypes: { univers: 'damage-types.json', libelle: LIBELLE_AU_LABEL },
@@ -53,11 +64,31 @@ export const SOURCES_DE_SPECS = {
   weaponsRanged: { univers: 'trappings.json?categorie=distance', libelle: LIBELLE_AU_LABEL },
   exposureLevels: { univers: 'vocabulaire:expositions', libelle: { vocabulaire: 'expositions' } },
   difficulties: { univers: 'vocabulaire:difficultes', libelle: { vocabulaire: 'difficultes' } },
+  potions: { univers: 'trappings.json?difficulteDesIngredients', libelle: LIBELLE_AU_LABEL },
+  lieuxDeLaCarte: { lieuxDeLaCarte: true },
 } as const satisfies Record<SpecsSource, SourceDeSpecs>;
 
+/** Les sources dont l'univers est un espace du catalogue. */
+export type SourceAuCatalogue = { [K in SpecsSource]: (typeof SOURCES_DE_SPECS)[K] extends SourceDeCatalogue ? K : never }[SpecsSource];
+
+/** La source `src` a-t-elle son univers au catalogue ? */
+export const sourceAuCatalogue = (src: SpecsSource): src is SourceAuCatalogue => 'univers' in SOURCES_DE_SPECS[src];
+
+/** La valeur `src` d'un champ `specsSource` est-elle une source qui désigne un lieu de la carte du monde
+ *  (`SourceDeLieux`) ? */
+export const sourceDeLieux = (src: unknown): boolean =>
+  typeof src === 'string' && Object.prototype.hasOwnProperty.call(SOURCES_DE_SPECS, src) && 'lieuxDeLaCarte' in SOURCES_DE_SPECS[src as SpecsSource];
+
+/** Les sources au catalogue et leur déclaration. */
+export const SOURCES_AU_CATALOGUE: readonly (readonly [SourceAuCatalogue, SourceDeCatalogue])[] = (Object.keys(SOURCES_DE_SPECS) as SpecsSource[])
+  .filter(sourceAuCatalogue)
+  .map((nom) => [nom, SOURCES_DE_SPECS[nom]]);
+
 /** L'univers de la source `src` est-il la collection de RACINE d'un document (ni niche, ni vocabulaire), où
- *  une valeur se résout en ENTRÉE (`SPEC_SOURCES[src].entree`, `src/data/index.ts`) ? */
+ *  une valeur se résout en ENTRÉE (`SPEC_SOURCES[src].entree`, `src/data/index.ts`) ? Une source de lieux n'a aucun
+ *  univers au catalogue. */
 export function resoutEnEntree(src: SpecsSource): boolean {
+  if (!sourceAuCatalogue(src)) return false;
   const { fichier, niche } = lireCleDEspace(SOURCES_DE_SPECS[src].univers);
   return niche === undefined && vocabulaireDuFichier(fichier) === undefined;
 }

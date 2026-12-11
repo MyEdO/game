@@ -9,6 +9,7 @@ import { applyMiscast } from '../combatFlow';
 import { seedBattleRng } from '../battleRng';
 import { avanceEtapeCascade } from '../cascade.testkit';
 import type { Combatant } from '../../engine/types';
+import { drFixe, verdictFixe } from '../../engine/tests.testkit';
 
 /** Joue la Colère des dieux sur le héros que `preparer` remet en combat, avec la première graine de
  *  `battleRng` qui tire la rangée, jusqu'au palier `onFailHard` ; rend le héros vivant du combat. */
@@ -34,7 +35,7 @@ export function jouerPurifierLaChair(banc: Banc, preparer: () => Combatant): Com
   const idx = p0.participants.findIndex((s) => s.kind === 'testDeclenche');
   const step = p0.participants[idx];
   banc.setState({
-    pendingCascade: { ...p0, participants: p0.participants.map((s, k) => (k === idx ? { ...s, result: { roll: 99, target: step.base ?? 30, sl: -5, success: false } } : s)) },
+    pendingCascade: { ...p0, participants: p0.participants.map((s, k) => (k === idx ? { ...s, result: { roll: 99, target: step.base ?? 30, sl: drFixe(-5), success: verdictFixe(false) } } : s)) },
   });
   banc.getState().jetLancer('cascade');
   return banc.getState().battle!.combatants.find((x) => x.id === H.id)!;

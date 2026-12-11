@@ -9,6 +9,8 @@
  * Frénésie LDB 21 l.31 ; Approche LDB 21 l.27 ; Corruption LDB 19 l.29 ; Main ensanglantée AA 07 l.117 ; Chirurgie
  * LDB 10 l.184 ; Évaluation LDB 59 l.41 ; bornes de la cible LDB 12 l.25-28.
  */
+import { etapeCourante } from './cargaison.testkit';
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserLeTestDeMain, startDisengage } from './combatFlow';
@@ -45,7 +47,7 @@ const heros = (id = 'h', over: Partial<Combatant> = {}): Combatant => (blessures
     { id: 'athletisme', advances: 12 }, { id: 'calme', advances: 7 }, { id: 'resistance', advances: 4 },
     { id: 'guerison', advances: 21 }, { id: 'evaluation', advances: 50 },
   ],
-  talents: [], advantage: 0, conditions: [], wounds: blessuresDeBase(12), weapons: [], items: [],
+  talents: [], advantage: elanFixe(0), conditions: [], wounds: blessuresDeBase(12), weapons: [], items: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, resilience: 0, fortune: 0, ...over,
 }) as unknown as Combatant);
 
@@ -225,11 +227,11 @@ describe('flux figés : la ligne posée à l’ouverture est celle que le résol
     banc.setState({ battle: null, party: [heros('h', { items: [dague] })] });
     seedBattleRng(7);
     evaluerLObjet(banc.getState, banc.setState, 'd1');
-    const avant = banc.getState().pendingAppraise!;
-    banc.getState().jetLancer('evaluation');
-    const apres = banc.getState().pendingAppraise!;
-    expect(cibleMesuree(avant), 'la cible que la fenêtre lit avant le jet').toEqual(cibleMesuree(apres));
-    expect(cibleMesuree(avant.ligne)).toEqual(cibleMesuree(apres));
+    const avant = etapeCourante(banc.getState);
+    banc.getState().jetLancer('cascade', avant.id);
+    const apres = etapeCourante(banc.getState);
+    expect({ base: apres.base, mods: apres.mods, difficulty: apres.difficulty }, 'la ligne que la fenêtre lit avant le jet').toEqual({ base: avant.base, mods: avant.mods, difficulty: avant.difficulty });
+    expect(apres.result?.target, 'la cible jetée est la cible annoncée').toBe(avant.target);
     expect(apres.target, 'la cible est bornée (LDB 12 l.25-28)').toBeLessThan(110);
   });
 });

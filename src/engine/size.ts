@@ -1,19 +1,19 @@
 /**
  * Trait de créature **Taille** (LDB `85 - Traits de creature.md` l.342-344). Modélisé en INDEX ordinal
- * (0..6) car la mécanique est une COMPARAISON d'écart entre combattants, pas une valeur testée. Mod
- * d'à-toucher au TIR selon la Taille de la CIBLE : `14 - Critiques et Maladresses.md` l.118-131 (folio 162). « Moyenne »
- * = standard implicite des espèces jouables (l.128), sans Trait. Cf. analyse :
- * docs/superpowers/specs/2026-06-07-taille-analyse-reference.md
+ * (0..6) car la mécanique est une COMPARAISON d'écart entre combattants, pas une valeur testée ; sous le `5e`, la
+ * comparaison se fait sur les cinq crans du CRB (CRB 115 l.206-216). « Moyenne » = standard implicite des espèces
+ * jouables (LDB 14 l.128), sans Trait. Cf. analyse : docs/superpowers/specs/2026-06-07-taille-analyse-reference.md
  *
- * Données règles (rangedMod, shipboardEnc) : document `sizes.json` du catalogue.
+ * Données règles (cranCRB, shipboardEnc) : document `sizes.json` du catalogue.
  */
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type * as sizesDef from '../data/schemas/defs/sizes';
 import { datasetDe } from '../data/schemas/datasets';
 import { garanti } from '../lib/garanti';
 import type { QualityId } from './qualities/ids';
 import type { TraitsDesignes } from './statEntry';
 import type { ActiveEffect } from './types';
+import type { Coeur } from './modeleDeProgression';
 import { replier } from '../lib/ordre.mjs';
 
 export type SizeCategory =
@@ -38,11 +38,12 @@ export const SIZE_ORDER: Record<SizeCategory, number> = {
 /** Le document des Tailles au catalogue `cat`. */
 const taillesDe = (cat: Catalogue) => datasetDe<typeof sizesDef>(garanti(cat['sizes.json'], 'sizes.json', 'document sizes.json'));
 
-/** Modificateur au Tir selon la Taille de la cible, au catalogue `cat`. LDB 14 l.118-131 */
-export const sizeRangedMod = (cat: Catalogue): Record<SizeCategory, number> => taillesDe(cat).rangedMod;
 
 /** Enc qu'un être occupe à bord (place d'Équipage/Contenance selon sa Taille), au catalogue `cat`. MDG 12 l.25-33 */
 export const sizeShipboardEnc = (cat: Catalogue): Record<SizeCategory, number> => taillesDe(cat).shipboardEnc;
+
+/** PX que chaque Taille ajoute à la valeur d'un combattant, au catalogue `cat`. MyEdO/game#6609 */
+export const sizeValeur = (cat: Catalogue): Partial<Record<SizeCategory, number>> => taillesDe(cat).valeur;
 
 /** Libellés des 7 catégories — graphies de la table du LDB 85 l.348-354. */
 export const SIZE_LABEL: Record<SizeCategory, string> = {
@@ -63,9 +64,30 @@ export const effectiveSize = (size?: SizeCategory): SizeCategory => size ?? 'moy
 export const possessionASaTaille = (sizeFor: SizeCategory | undefined, porteur: SizeCategory | undefined): boolean =>
   sizeFor === undefined ? SIZE_ORDER[effectiveSize(porteur)] <= SIZE_ORDER.moyenne : sizeFor === effectiveSize(porteur);
 
-/** Écart de catégories attaquant − défenseur (> 0 si l'attaquant est plus grand). */
-export const sizeGap = (a?: SizeCategory, b?: SizeCategory): number =>
-  SIZE_ORDER[effectiveSize(a)] - SIZE_ORDER[effectiveSize(b)];
+/** L'échelle des Tailles comparées sous chaque cœur : les sept catégories du `4e`, les cinq crans du `5e`.
+ *  LDB 85 l.342-354 ; CRB 115 l.206-216 */
+const ECHELLE_DES_TAILLES: Record<Coeur, (cat: Catalogue) => Record<SizeCategory, number>> = {
+  '4e': () => SIZE_ORDER,
+  '5e': (cat) => taillesDe(cat).cranCRB,
+};
+
+/** Le cran de la Taille `s` sur l'échelle que compare le cœur de `cat`. LDB 85 l.342-354 ; CRB 115 l.206-216 */
+export const cranDeTaille = (s: SizeCategory | undefined, cat: Catalogue): number =>
+  ECHELLE_DES_TAILLES[coeurDeLaPartie(cat)](cat)[effectiveSize(s)];
+
+/** Écart de Taille attaquant − défenseur sur l'échelle du cœur de `cat` (> 0 si l'attaquant est plus grand). */
+export const sizeGap = (a: SizeCategory | undefined, b: SizeCategory | undefined, cat: Catalogue): number =>
+  cranDeTaille(a, cat) - cranDeTaille(b, cat);
+
+/** Le compte au Surnombre de chaque Taille sous chaque cœur. LDB 14 l.110 ; CRB 115 l.246-252 */
+const COMPTE_AU_SURNOMBRE: Record<Coeur, (s: SizeCategory, cat: Catalogue) => number> = {
+  '4e': () => 1,
+  '5e': (s, cat) => taillesDe(cat).compteAuSurnombre[s],
+};
+
+/** Le nombre de créatures que compte un être de Taille `s` au Surnombre, au cœur de `cat`. LDB 14 l.110 ; CRB 115 l.246-252 */
+export const compteAuSurnombre = (s: SizeCategory | undefined, cat: Catalogue): number =>
+  COMPTE_AU_SURNOMBRE[coeurDeLaPartie(cat)](effectiveSize(s), cat);
 
 const SIZE_BY_NORM: Record<string, SizeCategory> = {
   minuscule: 'minuscule',
@@ -96,26 +118,23 @@ export function parseSizeLabel(raw: string): SizeCategory | null {
   return best;
 }
 
-/** Multiplicateur de Dégâts si l'attaquant est plus grand (LDB 85 l.361) : ×2 à +2 cat, ×3 à +3…
- *  (+1 cat = ×1, no-op — le bonus à +1 est l'Atout Dévastatrice). Jamais < 1. */
-export function sizeDamageMultiplier(attacker?: SizeCategory, target?: SizeCategory): number {
-  const gap = sizeGap(attacker, target);
+/** LDB 85 l.361 */
+export function sizeDamageMultiplier(attacker: SizeCategory | undefined, target: SizeCategory | undefined, cat: Catalogue): number {
+  const gap = sizeGap(attacker, target, cat);
   return gap >= 2 ? gap : 1;
 }
 
-/** Atouts conférés par l'écart de Taille (LDB 85 l.360) : Dévastatrice à +1 cat, Percutante à +2 — CUMUL.
- *  Renvoie des **ids stables** (consommés tels quels par `qualityDamageStep`, plus de parse de libellé). */
-export function sizeGrantedQualities(attacker?: SizeCategory, target?: SizeCategory): QualityId[] {
-  const gap = sizeGap(attacker, target);
+/** Les Atouts que l'écart de Taille confère, en ids (`qualityDamageStep`). LDB 85 l.360 */
+export function sizeGrantedQualities(attacker: SizeCategory | undefined, target: SizeCategory | undefined, cat: Catalogue): QualityId[] {
+  const gap = sizeGap(attacker, target, cat);
   if (gap >= 2) return ['devastatrice', 'percutante'];
   if (gap >= 1) return ['devastatrice'];
   return [];
 }
 
-/** Issue d'un Test de Force opposé selon la Taille (LDB 85 l.378), du point de vue de `a` :
- *  a ≥ +2 cat → `autoWin` ; a plus petit (gap ≤ −1) → `needCrit` (doit un Critique pour s'opposer) ; sinon `normal`. */
-export function forceOpposedOutcome(a?: SizeCategory, b?: SizeCategory): 'autoWin' | 'needCrit' | 'normal' {
-  const gap = sizeGap(a, b);
+/** Issue d'un Test de Force opposé selon la Taille, du point de vue de `a`. LDB 85 l.378 ; CRB 115 l.242 */
+export function forceOpposedOutcome(a: SizeCategory | undefined, b: SizeCategory | undefined, cat: Catalogue): 'autoWin' | 'needCrit' | 'normal' {
+  const gap = sizeGap(a, b, cat);
   if (gap >= 2) return 'autoWin';
   if (gap <= -1) return 'needCrit';
   return 'normal';

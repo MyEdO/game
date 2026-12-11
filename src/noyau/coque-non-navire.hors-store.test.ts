@@ -1,6 +1,7 @@
 /**
  * Une coque routière n'est pas un navire (EDOC 07 l.334, MDG 13 l.656).
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import type { Combatant } from '../engine/types';
@@ -16,6 +17,7 @@ import { occupied } from './monde/combatGeometry';
 import { tileKey } from './monde/path';
 import { placeCombatant } from './monde/spawn';
 import { translaterFormation } from './monde/shipPostes';
+import { decalage } from './translationDeLaScene';
 import { capEnCombat, coquesDeLaScene } from './planDeNavire';
 import { bassinDeLaCaraque } from './planDeNavire.testkit';
 import { coquesEnVue } from './visionDuGroupe';
@@ -97,14 +99,14 @@ describe('coque routière au combat : la scène porte son corps, qui ne bouge pa
     const s = banc.getState();
     expect(dil.pos).toMatchObject(ANCRE);
     expect(s.refus?.texte).toBe(t('cs.refusCorpsImmobile', { name: nomDe(dil) }));
-    const occ = occupied(s.battle!, heros);
+    const occ = occupied(s.battle!, heros, catalogueDuProcessus());
     expect(cases.map((c) => [isWalkable(s.scene!, c.x, c.y, 0), occ.has(tileKey(c.x, c.y, 0))])).toEqual(Array(4).fill([false, false]));
   });
 
   it('une poussée (`translaterFormation`) et une pose (`placeCombatant`, Effet `to`) refusées', () => {
     const { dil } = auCombat();
     const { battle, scene } = banc.getState();
-    expect(translaterFormation(battle!.combatants, scene, dil, [], { x: 1, y: 0 })).toBeNull();
+    expect(translaterFormation(battle!.combatants, scene, [dil.id], decalage(1, 0))).toBeNull();
     expect(placeCombatant(dil, scene, { x: 9, y: 9 })).toBe(false);
     expect(dil.pos).toMatchObject(ANCRE);
   });

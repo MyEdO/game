@@ -7,7 +7,6 @@
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { MARCHANDAGE, variationDuNegoce, type SensDuPrix } from '../engine/bargain';
 import { hasBargainBonus } from '../engine/combatFeatures/dispatch';
-import { soutenuPar, testValue } from '../engine/skills';
 import type { StakeRef } from '../data';
 import { entreeDeFait, faitDePrix, type Applique } from '../engine/faits';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
@@ -17,7 +16,7 @@ import type { Combatant } from '../engine/types';
 import type { PlayerText } from '../i18n/playerText';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { oppositionDeLEtape } from './cascade';
+import { compteurDeSequence, oppositionDeLEtape } from './cascade';
 import type { Jeu } from './etat';
 import { meneurDuMonde, porteurParId } from './monde/combatants';
 import type { CascadeStep, CascadeStepMeta, OpposedFreeze } from './pendings';
@@ -38,35 +37,39 @@ export function prixDeCargaisonLocale(s: Jeu, placeId: IdDeLieu | undefined, car
   return { facteur: facteurDuPrixDesAliments(s, position), refus: motifDuRefusDuPrixDesAliments(s, position) };
 }
 
-/** L'étape de Marchandage du genre `kind` : le marchandeur `porteur`, soutenu par le groupe, contre l'opposition figée
- *  de `meta.opposed` ; `actionLabel` nomme l'achat ou la vente. MSRC 13 l.127, l.158 ; MDG 15 l.335, l.385 ;
- *  LDB 12 l.187 */
+/** L'étape de Marchandage du genre `kind` : le marchandeur que les `marchandeurs` désignent, soutenu par le groupe,
+ *  contre l'opposition figée de `meta.opposed` ; `actionLabel` nomme l'achat ou la vente. Ses issues après le dé :
+ *  « Conclure », son défaut, ou « Refuser le marché » (`step.chosen`) ; avant le dé, elle s'annule (`annulable`).
+ *  MSRC 13 l.127, l.158 ; MDG 15 l.335, l.385 ; LDB 12 l.187-200 ; CRB 028 l.182 */
 export function etapeDeMarchandage(
-  s: Jeu, porteur: Combatant, kind: GenreDEtape, actionLabel: string, stake: StakeRef, meta: CascadeStepMeta,
-  cat: Catalogue = catalogueDuProcessus(),
+  s: Jeu, marchandeurs: readonly Combatant[], kind: GenreDEtape, actionLabel: string, stake: StakeRef, meta: CascadeStepMeta,
+  annulable: NonNullable<CascadeStep['annulable']>, cat: Catalogue = catalogueDuProcessus(),
 ): BuiltCascadeStep {
-  const meneur = { actor: porteur, value: testValue(porteur, MARCHANDAGE, undefined, cat) };
-  const best = garanti(soutenuPar(s.party, meneur, MARCHANDAGE, undefined, cat), kind, 'Test soutenu du marchandeur');
   return garanti(monoStep({
-    id: kind,
+    id: `${kind}-${compteurDeSequence(s, 'test')}`,
     kind,
-    label: composeRollLabel(best.actor, actionLabel, MARCHANDAGE, cat),
-    actor: best.actor,
-    ligne: { test: MARCHANDAGE, valeur: best.value, soutien: best.support },
+    label: composeRollLabel(undefined, actionLabel, MARCHANDAGE, cat),
+    groupe: { membres: marchandeurs, soutiens: () => s.party },
+    test: MARCHANDAGE,
     difficulty: 'intermediaire',
     stake,
     meta,
+    issues: [{ key: 'conclure', label: t('cargo.conclureLeMarche') }, { key: 'refuser', label: t('cargo.refuserLeMarche') }],
+    annulable,
   }, cat), kind, 'étape de Marchandage');
 }
 
-/** L'opposition du marchand, à l'achat, ou de l'acheteur, à la vente, figée à l'ouverture de l'étape : son jet `aT`,
- *  et `drDuGroupe` ajouté au DR du groupe. MSRC 13 l.127, l.158 ; MDG 15 l.385-397 */
-export function oppositionDuMarchand(aT: TestResult, sens: SensDuPrix, drDuGroupe = 0): OpposedFreeze {
+/** L'opposition de l'opposant `nom` d'un Marchandage (le marchand, l'acheteur, le vendeur d'un billet), figée à
+ *  l'ouverture de l'étape : son jet `aT`, et `drDuGroupe` ajouté au DR du groupe. MSRC 13 l.127, l.158 ;
+ *  MDG 15 l.385-397 ; LDB 59 l.43 */
+export function oppositionDuMarchand(aT: TestResult, nom: PlayerText, drDuGroupe = 0): OpposedFreeze {
   return {
     aT,
-    attackerName: t(sens === 'achat' ? 'cargo.leMarchand' : 'cargo.lAcheteur'),
+    attackerName: nom,
     test: MARCHANDAGE,
     difficulty: 'intermediaire',
+    defenderMustWin: true,
+    masque: 'value',
     ...(drDuGroupe ? { bonusSL: drDuGroupe } : {}),
   };
 }
@@ -80,7 +83,8 @@ export interface IssueDuNegoce {
   ligne?: PlayerText;
 }
 
-const VAINQUEUR_DU_GROUPE: Readonly<Record<VainqueurOppose, VainqueurOppose>> = { attaquant: 'defenseur', defenseur: 'attaquant', egalite: 'egalite' };
+/** Le vainqueur d'un Marchandage vu du groupe, qui défend contre le jet figé de l'opposant. LDB 12 l.160 */
+export const VAINQUEUR_DU_GROUPE: Readonly<Record<VainqueurOppose, VainqueurOppose>> = { attaquant: 'defenseur', defenseur: 'attaquant', egalite: 'egalite' };
 
 /** L'issue du Marchandage de l'étape jetée `step`, le groupe défendant contre le jet figé de son `meta.opposed` ;
  *  `marchandNegociateur` : le marchand porte le Talent Négociateur. LDB 12 l.160 ; MSRC 13 l.127, l.158 */
@@ -121,8 +125,8 @@ export type PrixAu = (pct: number) => Money;
 export const entreesDuNegoce = (issue: IssueDuNegoce, sens: SensDuPrix, prixAu: PrixAu): EntreeDuJournal[] =>
   (issue.negociateur && issue.pct ? [entreeDeFait(issue.negociateur, faitDePrix(issue.negociateur, issue.pct, sens, { de: prixAu(0), vers: prixAu(issue.pct) }))] : []);
 
-/** Ce que l'étape de Marchandage de vente jetée annonce et applique : le prix qu'elle fait au lot, que `prixAu` résout,
- *  sa ligne étant celle de la vente conclue (`etapeDeConclusion`). */
+/** Le prix que l'étape de Marchandage de vente jetée fait au lot, que `prixAu` résout, avant la ligne de la vente
+ *  qu'elle conclut. */
 export const appliqueDuMarchandageDeVente = (issue: IssueDuNegoce, prixAu: PrixAu): Applique =>
   entreesDuNegoce(issue, 'vente', prixAu);
 

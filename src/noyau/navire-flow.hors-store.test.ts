@@ -1,7 +1,7 @@
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { candidatsDuTest, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
 import { emptyScene } from './monde/scene';
@@ -29,7 +29,7 @@ import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { avanceEtapeCascade, draineCascade, membresHorsDifficulte, poseSurDeNonTombe } from './cascade.testkit';
 import { faitsDuJournal } from './combatLog.testkit';
-import { JET_DE_TEST } from '../engine/tests.testkit';
+import { JET_DE_TEST, drFixe, verdictFixe } from '../engine/tests.testkit';
 import { acheterAuMarche } from './cargaison.testkit';
 import { applierDe } from './cascade';
 import { creditBourse, partyMoneyTotal } from './bourseFlow';
@@ -59,6 +59,8 @@ import type { QuantitesDeVivres } from '../engine/provisions';
 import { lotsDeCale, quantitesDeCale } from '../engine/caleDeTest.testkit';
 import { setVesselSchema, adjustVesselSchema } from '../data/schemas/defs-scenes/effets';
 import { capEnCombat, provenanceDesNavires } from './planDeNavire';
+import { NAVIRE_A_PORTE, navireAPorteDuLivreDeTest } from './navireDuLivreDeTest.testkit';
+import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
 import { nomDe } from '../engine/nom';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { entreeDe, regle } from '../data/schemas/catalogue/catalogue';
@@ -308,7 +310,7 @@ describe('Navire et climat en grammaire (#1652 lot 2 — MDG 15)', () => {
       const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carte.routes[0])!;
       // Légère brise, vent arrière : aucun pourcentage de vent, le M du jour est le M de base.
       set({ travelPlan: { ...plan, sea: { ...plan.sea!, weather: { ...plan.sea!.weather, vent: 'legere-brise' }, windFrom: 'ouest' } } });
-      applierDe('equipage-progression')!(get, set, { id: 'p', kind: 'equipage-progression', label: fixtureText('Progression'), result: { roll: 0, target: 0, sl: 2, success: true } }, undefined, { steps: [], index: 0 });
+      applierDe('equipage-progression')!(get, set, { id: 'p', kind: 'equipage-progression', label: fixtureText('Progression'), result: { roll: 0, target: 0, sl: drFixe(2), success: verdictFixe(true) } }, undefined, { steps: [], index: 0 });
       return get().travelPlan!.sea!.effMToday;
     };
     const sans = progression([]);
@@ -601,7 +603,7 @@ describe('Équipage recueilli et pertes au port (#1652 lot 3 — MDG 15, valeurs
   /** Lance le Test ouvert par le flux, en pose l'issue, puis le valide. */
   const joueLeTest = (reussi: boolean) => {
     get().jetLancer('test');
-    set({ pendingTest: { ...get().pendingTest!, roll: reussi ? 1 : 99, success: reussi, sl: reussi ? 1 : -3 } });
+    set({ pendingTest: { ...get().pendingTest!, roll: reussi ? 1 : 99, success: verdictFixe(reussi), sl: drFixe(reussi ? 1 : -3) } });
     get().jetValider('test');
   };
 
@@ -827,6 +829,34 @@ describe('Périls et navires hostiles en grammaire (#1652 lot 4 — MDG 15, vale
     expect(coque().exitReason).toBeUndefined();
     expect(JSON.stringify(get().battle!.log)).toContain(t('crew.vagueDAbordage', { ship: nomDe(coque()), n: vague, restant: 24 - 2 * vague }));
   });
+
+  it('abordage d’un navire à ponts : chaque vague monte sur les cases libres de ses ponts (#6523)', () => {
+    banc.recomposer(catalogueDuBanc({ 'abordage-taille-de-vague': 2, 'cible-vulnerable-pct': 300 }));
+    const cat = get().catalogue;
+    const doc = cat['sea-events.json'];
+    const hostile = { op: 'navireHostile', navire: { id: NAVIRE_A_PORTE }, equipage: { id: BETE_DE_FIXTURE, nombre: 5 }, grandsCanons: 6, exigence: 'fouille' };
+    const pirate = { min: -200, max: -199, id: 'pirate-a-ponts-de-fixture', label: 'Pirate à ponts de fixture', desc: 'Fixture.', consequence: surLeNavire([hostile]), source: { book: 'livre-de-base', page: 1 } };
+    banc.recomposer(catalogueDeTest({
+      ...livreDe(cat),
+      'vehicles.json': [...cat['vehicles.json'], navireAPorteDuLivreDeTest()],
+      'creatures.json': [...cat['creatures.json'], ...(LIVRE_DE_LA_BETE['creatures.json'] ?? [])],
+      'planDeBestiaire.json': [...cat['planDeBestiaire.json'], ...(LIVRE_DE_LA_BETE['planDeBestiaire.json'] ?? [])],
+      'sea-events.json': { ...doc, boardEvents: { ...doc.boardEvents, entries: [...doc.boardEvents.entries, pirate] as SeaEventDef[] } },
+    }));
+    jour(pirate.id);
+    get().jetRegler('cascade', 'choix', 'combattre', 'merPiratesSommation');
+    get().jetValider('cascade');
+    const coque = () => get().battle!.combatants.find((c) => c.id === 'enemy-enc-abordage-0')!;
+    const surSesPonts = () => {
+      const ponts = provenanceDesNavires(get().scene!, get().catalogue).cases;
+      return coque().crewIds!.map((id) => get().battle!.combatants.find((c) => c.id === id)!).filter((c) => !c.dead)
+        .map((c) => ponts.get(`${c.pos!.x},${c.pos!.y},${c.pos!.z ?? 0}`));
+    };
+    expect(surSesPonts()).toEqual(['enemy-enc-abordage-0', 'enemy-enc-abordage-0']);
+    for (const id of coque().crewIds!) get().battle!.combatants.find((x) => x.id === id)!.dead = true;
+    expect(checkBattleOver(get, set)).toBe(false);
+    expect(surSesPonts()).toEqual(['enemy-enc-abordage-0', 'enemy-enc-abordage-0']);
+  });
 });
 
 describe('Voyage rapide en grammaire (#1652 lot 5 — MDG 15 l.33-37, l.49-51)', () => {
@@ -934,7 +964,7 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6, MyEdO/game#5489 — M
   };
   const joueLeTest = (reussi: boolean) => {
     get().jetLancer('test');
-    set({ pendingTest: { ...get().pendingTest!, roll: reussi ? 1 : 99, success: reussi, sl: reussi ? 1 : -3 } });
+    set({ pendingTest: { ...get().pendingTest!, roll: reussi ? 1 : 99, success: verdictFixe(reussi), sl: drFixe(reussi ? 1 : -3) } });
     get().jetValider('test');
   };
   /** Pose, dans l'ordre, les dés des valeurs liées que l'escale a ouverts à la porte (`valeurLieeDe`). */
@@ -1173,7 +1203,7 @@ describe('Nœuds hors combat (#1652 lot 7 — MDG 15 l.159-164, l.174-178, l.194
     ] });
     jour('presage-divin-albatros');
     expect(get().pendingTest?.actorId).toBe(h0.id);
-    expect((get().pendingTest?.candidates ?? []).map((c) => c.id)).not.toContain(h1.id);
+    expect(candidatsDuTest(get()).map((c) => c.id)).toEqual([]);
   });
 
   it('la donnée réserve la Prière des deux Présages au Béni (Manann)', () => {
@@ -1528,7 +1558,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
   }
   const joueLeTest = (reussi: boolean) => {
     get().jetLancer('test');
-    set({ pendingTest: { ...get().pendingTest!, roll: reussi ? 1 : 99, success: reussi, sl: reussi ? 1 : -3 } });
+    set({ pendingTest: { ...get().pendingTest!, roll: reussi ? 1 : 99, success: verdictFixe(reussi), sl: drFixe(reussi ? 1 : -3) } });
     get().jetValider('test');
   };
   const profil = () => currentPort(get)!.port;
@@ -1550,14 +1580,16 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     }
   });
 
-  it('Culte de la personnalité : le nombre d’initiés rassemblés se tire au second d10 et s’annonce (l.154-155)', () => {
+  it('Culte de la personnalité : le nombre d’initiés rassemblés se tire au second d10 et s’annonce (l.155-156)', () => {
     for (const graine of [1, 2, 3]) {
       seedBattleRng(graine);
       set({ journal: [] });
       jour('culte-de-la-personnalite');
       draineCascade(get);
-      const annonces = get().journal.map((e) => texteDe(e)).filter((l) => Array.from({ length: 10 }, (_, i) => t('op.nombreNarratif', { text: "combien d'initiés sensibles à ses paroles il a rassemblés", n: i + 1 })).some((a) => a === l));
-      expect(annonces, get().journal.map((e) => texteDe(e)).join('\n')).toHaveLength(1);
+      const annonces = get().journal.flatMap((e) => (e.sorte === 'narration' && e.nombre !== undefined ? [e] : []));
+      expect(annonces.map((e) => e.texte), get().journal.map((e) => texteDe(e)).join('\n')).toEqual(["combien d'initiés sensibles à ses paroles il a rassemblés"]);
+      expect(annonces[0].nombre).toBeGreaterThanOrEqual(1);
+      expect(annonces[0].nombre).toBeLessThanOrEqual(10);
     }
   });
 
@@ -1565,6 +1597,19 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     '%s se raconte sans conséquence (omission dite au raw.manifest)', (id, table) => {
       expect(table.find((e) => e.id === id)!.consequence).toBeUndefined();
     });
+
+  /** MUTATIONS : désigner l'évènement sous une autre catégorie que `seaPortEvents`, ou sous un autre évènement que celui tiré
+   *  (seaVoyageFlow.ts, `resolvePortArrival`). */
+  it('l’évènement de port tiré se dit par sa fiche, sa prose lue au Codex (#4574)', () => {
+    const n = get().journal.length;
+    escale(null);
+    const dites = get().journal.slice(n);
+    const i = dites.findIndex((e) => e.sorte === 'donnee' && e.detail?.nature === 'prose');
+    const evenement = dites[i];
+    expect(evenement).toEqual({ sorte: 'donnee', cible: { category: 'seaPortEvents', id: expect.any(String) }, detail: { nature: 'prose' } });
+    const designe = evenement.sorte === 'donnee' ? entreeDe('seaPortEvents', evenement.cible.id, get().catalogue) : undefined;
+    expect(texteDe(dites[i - 1]), 'la fiche désignée est celle de l’évènement que le tirage annonce').toContain(`— ${designe?.label} (`);
+  });
 
   it('Offre de mission : accepter le colis le destine à un autre port, et 200 CO tombent à la bourse du groupe à l’accostage là-bas, pas ailleurs (l.261)', () => {
     escale('offre-de-mission');

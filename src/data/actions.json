@@ -147,7 +147,8 @@
     "icon": "interface/revenir",
     "surface": "deduite-du-set",
     "gate": "arme-de-repousse",
-    "run": "basculerLaRepousse",
+    "run": "basculerLeModeDeTouche",
+    "modeDeTouche": "repousse",
     "coutAction": "aucun",
     "maison": "arme un MODE d’attaque (la prochaine attaque repousse au lieu de blesser) — le coût est celui de l’attaque.",
     "rule": {
@@ -158,6 +159,81 @@
       "id": "repousse"
     },
     "marqueCouleur": "#a08060"
+  },
+  {
+    "id": "battement-de-lame",
+    "type": "actions",
+    "label": "Battement",
+    "icon": "melee/au-contact",
+    "surface": "deduite-du-set",
+    "gate": [
+      "battement-de-lame-connu",
+      "adversaire-a-battre"
+    ],
+    "run": "basculerLeModeDeTouche",
+    "modeDeTouche": "battement",
+    "coutAction": "aucun",
+    "maison": "arme un MODE d’attaque (la prochaine Melee Attack réussie bat l’arme au lieu de blesser) — le coût est celui de l’attaque.",
+    "rule": {
+      "id": "battement",
+      "type": "talent"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 115,
+      "note": "CRB 021 l.63"
+    },
+    "rendu": null
+  },
+  {
+    "id": "desarmement",
+    "type": "actions",
+    "label": "Désarmement",
+    "icon": "melee/au-contact",
+    "surface": "deduite-du-set",
+    "gate": [
+      "desarmement-connu",
+      "adversaire-a-desarmer"
+    ],
+    "run": "basculerLeModeDeTouche",
+    "modeDeTouche": "desarmement",
+    "coutAction": "aucun",
+    "maison": "arme un MODE d’attaque (la prochaine Melee Attack à +4 DR désarme au lieu de blesser) — le coût est celui de l’attaque.",
+    "rule": {
+      "id": "desarmer",
+      "type": "talent"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 118,
+      "note": "CRB 021 l.195"
+    },
+    "rendu": null
+  },
+  {
+    "id": "protection-du-bouclier",
+    "type": "actions",
+    "label": "Prêter son bouclier",
+    "icon": "action/se-defendre",
+    "surface": "grille",
+    "gate": [
+      "porte-bouclier-du-crb",
+      "reaction-de-bouclier-disponible"
+    ],
+    "run": "transmettreLaProtection",
+    "candidates": "allies-sans-bouclier-adjacents",
+    "coutAction": "gratuit",
+    "maison": "les PA du bouclier valent l’Indice de sa Qualité Protectrice, prêtés à toutes les Localisations jusqu’à la fin du Round (#6163).",
+    "rule": {
+      "id": "porte-bouclier",
+      "type": "talent"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 125,
+      "note": "CRB 021 l.592"
+    },
+    "rendu": null
   },
   {
     "id": "posture-tir",
@@ -524,9 +600,7 @@
       "book": "livre-de-base",
       "page": 136
     },
-    "rendu": null,
-    "marqueCouleur": "#e8b830",
-    "marqueVisuel": "sursaut"
+    "rendu": null
   },
   {
     "id": "frenesie",
@@ -759,6 +833,47 @@
     "rule": {
       "id": "commandant-d-equipe",
       "type": "talent"
+    },
+    "rendu": null
+  },
+  {
+    "id": "transmettre-le-momentum",
+    "type": "actions",
+    "label": "Transmettre le Momentum",
+    "icon": "action/commander",
+    "surface": "grille",
+    "gate": [
+      "regle-de-leadership",
+      "momentum-transmissible"
+    ],
+    "run": "transmettreLeMomentum",
+    "candidates": "allies-a-portee-de-voix",
+    "coutAction": "gratuit",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 169,
+      "note": "CRB 037 l.29"
+    },
+    "rendu": null
+  },
+  {
+    "id": "momentum-au-rang",
+    "type": "actions",
+    "label": "Transmettre le Momentum au rang",
+    "icon": "action/commander",
+    "surface": "grille",
+    "gate": "rang-a-transmettre",
+    "run": "transmettreLeMomentumAuRang",
+    "coutAction": "gratuit",
+    "maison": "« shoulder to shoulder » se lit au contact (#6163).",
+    "rule": {
+      "id": "coude-a-coude",
+      "type": "talent"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 119,
+      "note": "CRB 021 l.228"
     },
     "rendu": null
   },

@@ -5,6 +5,7 @@
  * début du jour, et il dort sous son toit ; le repos et sa qualité se lisent sur l'établissement, dans la carte de l'état
  * sauvée avec la partie ; le verbe refuse un logement qu'il ne saurait servir, et la sauvegarde garde le logement.
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { opPoseeDe, texteDe } from '../engine/journal.testkit';
@@ -80,7 +81,7 @@ const hero = (id: string, p: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
     id, label: id, kind: 'heros',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 },
-    wounds: blessuresDeBase(12), advantage: 0, conditions: [], skills: [], talents: [],
+    wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     items: ['r1', 'r2', 'r3'].map((uid) => ({ ...itemFromTrappingById('ration', idsDeTest)!, uid, enc: 0 })),
     ...p,
@@ -170,9 +171,9 @@ const membre = (banc: Banc, id: string) => reserveDuGroupe(banc.getState()).find
 const dureeDe = (h: Combatant) => h.diseases![0].minutesLeft;
 const extenue = (h: Combatant) => (h.conditions ?? []).find((c) => c.id === 'extenue')?.value ?? 0;
 const dernier = (banc: Banc) => texteDe(banc.getState().journal[banc.getState().journal.length - 1]);
-const qualiteServie = (s: Pick<Jeu, 'compagnies' | 'worldMap'>, id: string) => {
+const qualiteServie = (s: Pick<Jeu, 'compagnies' | 'worldMap' | 'entreprises'>, id: string) => {
   const m = reserveDuHeros(s, id)!.membre;
-  return serviceDuLieu(m.heros, m.lieu!.noeud, s.worldMap, CATALOGUE).nuit.quality;
+  return serviceDuLieu(m.heros, m.lieu!.noeud, { ...s, catalogue: CATALOGUE }).nuit.quality;
 };
 
 describe('le logement de la réserve', () => {
@@ -496,7 +497,7 @@ describe('le logement de la réserve', () => {
     expect(placeDuHeros(etat, 'mangeur')?.ou).toBe('reserve');
     const m = reserveDuGroupe(etat).find((r) => r.heros.id === 'mangeur')!;
     expect(m.lieu).toEqual(membre(banc, 'mangeur').lieu);
-    const service = serviceDuLieu(m.heros, m.lieu!.noeud, etat.worldMap, CATALOGUE);
+    const service = serviceDuLieu(m.heros, m.lieu!.noeud, { ...etat, catalogue: CATALOGUE });
     expect(service.pitance).toBe('repas');
     expect(service.couchage).not.toBeNull();
   });
@@ -924,8 +925,8 @@ const AUBERGE = etablissement('auberge', { couchages: [couchage('chambre', 20), 
 describe('la note d’un établissement payant (LDB 66 l.12-16, MyEdO/game#5906)', () => {
   it('le membre loge à son couchage sous toit le moins cher et prend le repas offert', () => {
     const carte = carteDeTest([AUBERGE, etablissement('chambre-bon-marche', { couchages: [couchage('chambre', 2), couchage('commune', 8)] })]);
-    expect(serviceDuLieu(hero('m'), a('auberge'), carte, CATALOGUE)).toMatchObject({ couchage: 'commune', pitance: 'repas' });
-    expect(serviceDuLieu(hero('m'), a('chambre-bon-marche'), carte, CATALOGUE).couchage).toBe('chambre-1');
+    expect(serviceDuLieu(hero('m'), a('auberge'), { worldMap: carte, entreprises: {}, catalogue: CATALOGUE })).toMatchObject({ couchage: 'commune', pitance: 'repas' });
+    expect(serviceDuLieu(hero('m'), a('chambre-bon-marche'), { worldMap: carte, entreprises: {}, catalogue: CATALOGUE }).couchage).toBe('chambre-1');
   });
 
   it('le membre de la réserve du groupe paie sa pitance et sa nuit de sa seule bourse : aucun débit sur le groupe engagé', () => {

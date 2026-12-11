@@ -11,7 +11,7 @@ Parties de la planche (fiche `user-doctrine-vehicule-assemblage-de-parties`) :
 - le pavillon : la toile sous la tête de la perche, surface `blason` ;
 - l'armement : pièces de siège aux `postes` des plates-formes et du toit de la maison ;
 - les Améliorations : aucune n'a de pièce à sa taille (`caraque/ameliorations.py`) ;
-- le décor, posé par le plan de la barge au noyau (`src/noyau/planDeLaBarge.ts`) : la cargaison bâchée et ses sangles
+- le décor, posé par l'aménagement de ses ponts (`vehicles.json › amenagement`) : la cargaison bâchée et ses sangles
   des deux bords du pont avant, les fanaux sur hampe, la pile de tonneaux sur le toit du bloc ; la lanterne pendue à la
   traverse de la perche n'a pas de décor (aucun ne se pose en hauteur) ; la torche, les boucliers, la toile au crâne et
   les lances sont omis.

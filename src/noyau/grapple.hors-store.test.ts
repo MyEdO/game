@@ -1,3 +1,4 @@
+import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -13,6 +14,7 @@ import type { Combatant } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { t } from '../i18n';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -111,7 +113,7 @@ describe('Empoignade — store + funnel (LDB 14 l.159/161/169)', () => {
     const h = live(H.id), e = live(E.id);
     setGrapple(h, e);
     addCondition(h, COND.empetre, 1); // (met l'Avantage à 0)
-    h.advantage = 2; e.advantage = 0; // Avantage strictement supérieur
+    poserLElan(h, 2); poserLElan(e, 0); // Avantage strictement supérieur
     banc.getState().ouvrirLEmpoignade(E.id);
     const pd = banc.getState().pendingGrapple!;
     expect(pd.canBreak).toBe(true);
@@ -129,7 +131,7 @@ describe('Empoignade — store + funnel (LDB 14 l.159/161/169)', () => {
     activate(H, E);
     const h = live(H.id), e = live(E.id);
     setGrapple(h, e);
-    h.advantage = 0; e.advantage = 2;
+    poserLElan(h, 0); poserLElan(e, 2);
     banc.getState().ouvrirLEmpoignade(E.id);
     const pd = banc.getState().pendingGrapple!;
     expect(pd.canBreak).toBeFalsy();
@@ -154,8 +156,8 @@ describe('Empoignade — store + funnel (LDB 14 l.159/161/169)', () => {
     const pd = banc.getState().pendingGrapple!;
     // Force l'issue : l'acteur l'emporte avec DR net 2 (def.sl 2 vs atk.sl 0).
     banc.setState({ pendingGrapple: { ...pd,
-      def: { roll: 30, target: 40, success: true, sl: 2, isDouble: false },
-      atk: { roll: 50, target: 40, success: true, sl: 0, isDouble: false },
+      def: { roll: 30, target: 40, success: verdictFixe(true), sl: drFixe(2), isDouble: false },
+      atk: { roll: 50, target: 40, success: verdictFixe(true), sl: drFixe(0), isDouble: false },
       result: 'reussite' } });
     banc.getState().jetValider('empoignade');
     expect(banc.getState().pendingGrapple?.phase).toBe('options');
@@ -193,8 +195,8 @@ describe('Empoignade — store + funnel (LDB 14 l.159/161/169)', () => {
     const pd = banc.getState().pendingGrapple!;
     // DR net 1 (def.sl 1 vs atk.sl 0) → retire 1 + 1 = 2 pions.
     banc.setState({ pendingGrapple: { ...pd,
-      def: { roll: 30, target: 40, success: true, sl: 1, isDouble: false },
-      atk: { roll: 50, target: 40, success: true, sl: 0, isDouble: false },
+      def: { roll: 30, target: 40, success: verdictFixe(true), sl: drFixe(1), isDouble: false },
+      atk: { roll: 50, target: 40, success: verdictFixe(true), sl: drFixe(0), isDouble: false },
       result: 'reussite', phase: 'jet' } });
     banc.getState().jetValider('empoignade');
     banc.getState().jetRegler('empoignade', 'issue', 'liberer');
@@ -229,7 +231,7 @@ describe('Empoignade — store + funnel (LDB 14 l.159/161/169)', () => {
     activate(H, E);
     const h = live(H.id), e = live(E.id);
     setGrapple(h, e);
-    e.advantage = 1;
+    poserLElan(e, 1);
     banc.getState().ouvrirLEmpoignade(E.id);
     const pd = banc.getState().pendingGrapple!;
     banc.setState({ pendingGrapple: { ...pd, def: pd.atk, result: 'echec' } });

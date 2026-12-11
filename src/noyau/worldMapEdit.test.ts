@@ -4,7 +4,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { catalogueDuBanc } from './banc.testkit';
+import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
+import { LIVRE_DES_SERVICES_DE_CARTE } from './worldMapCatalogue.testkit';
 import { emptyScene, type Scene } from './monde/scene';
 import {
   couchagesDeLAubergeDeScene,
@@ -17,7 +18,7 @@ import {
   type WorldMap,
 } from './worldMap';
 import {
-  BORNES_DE_CARTE, ajouterLieu, ajouterZone, basculerMode, ciblerPoi, etablissementAjoute, etablissementRetire, lierLieux, majCarte, majDuDecor, majLieu, majRoute, couchageAjoute, couchagesAuChoix, couchagesChanges, couchagesDeLaScene, couchagesDeLEtablissement, couchageRetire, supprimerLieu, supprimerRoute, typesDEtablissement, ajouterRegion, deplacerSommetDeRegion, supprimerRegion,
+  BORNES_DE_CARTE, ajouterLieu, ajouterZone, basculerMode, ciblerPoi, etablissementAjoute, etablissementNeuf, etablissementRetire, lierLieux, majCarte, majDuDecor, majLieu, majRoute, couchageAjoute, couchagesAuChoix, couchagesChanges, couchagesDeLaScene, couchagesDeLEtablissement, couchageRetire, supprimerLieu, supprimerRoute, typesDEtablissement, ajouterRegion, deplacerSommetDeRegion, supprimerRegion,
 } from './worldMapEdit';
 import { etablissementDeTest, lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 
@@ -25,7 +26,10 @@ const lieu = (id: string, x: number, y = 50): MapPlace => ({ id: lieuDeTest(id),
 const route = (id: string, a: string, b: string, plus: Partial<MapRoute> = {}): MapRoute => ({ id, a: { id: a }, b: { id: b }, km: 5, modes: ['pied'], ...plus }) as MapRoute;
 const carte = (places: MapPlace[] = [], routes: MapRoute[] = []): WorldMap => ({ id: 'm', label: 'Carte', places, routes });
 
-const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
+const CAT = catalogueDeTest({
+  ...LIVRE_DES_SERVICES_DE_CARTE,
+  'semences-de-scene.json': LIVRE_DE_SCENE['semences-de-scene.json'],
+});
 
 describe('ajouterLieu', () => {
   it('pose le libellé de la semence et la première scène du projet', () => {
@@ -166,13 +170,13 @@ describe('patchs et modes', () => {
 });
 
 describe('établissements d’un lieu (#4277)', () => {
-  const avec = (l: MapPlace, ...kinds: PlaceService['kind']['id'][]) => kinds.reduce((x, k) => ({ ...x, ...etablissementAjoute(x, k, CAT) }), l);
+  const avec = (l: MapPlace, ...kinds: PlaceService['kind']['id'][]) => kinds.reduce((x, k) => ({ ...x, ...etablissementAjoute(x, etablissementNeuf(x, k, CAT)) }), l);
 
   it('un établissement neuf prend l’identifiant de son type, puis le premier suffixe libre, jamais celui d’un service automatique du lieu', () => {
     expect(avec(lieu('a', 10), 'auberge', 'auberge', 'temple').services).toEqual([
       { id: 'auberge', kind: { id: 'auberge' } }, { id: 'auberge-2', kind: { id: 'auberge' } }, { id: 'temple', kind: { id: 'temple' } },
     ]);
-    expect(etablissementAjoute({ ...lieu('a', 10), port: { taille: 2, richesse: 2, production: [] } }, 'port', CAT).services?.[0].id).toBe('port-2');
+    expect(etablissementNeuf({ ...lieu('a', 10), port: { taille: 2, richesse: 2, production: [] } }, 'port', CAT).id).toBe('port-2');
     expect(typesDEtablissement(CAT).map((sv) => sv.id)).not.toContain('port');
   });
 
@@ -211,7 +215,7 @@ describe('couchages d’auberge d’un établissement (#4277)', () => {
 
   it('l’asile vend en plus une chambre du livre, sans prix ni risque propres, ses couchages déclarées et sa qualité gardées', () => {
     const patch = couchageAjoute(avec(asile, auberge), 'asile', 'chambre', CAT);
-    expect(patch?.services?.[0].rest).toEqual({ quality: 'pietre', couchages: [...ASILE, { id: 'chambre', source: { book: 'livre-de-base', page: 302 } }] });
+    expect(patch?.services?.[0].rest).toEqual({ quality: 'pietre', couchages: [...ASILE, { id: 'chambre', source: { book: 'registre-du-bourg', page: 12 } }] });
     expect(patch?.services?.[1], 'l’autre établissement inchangé').toBe(auberge);
   });
 

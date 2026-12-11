@@ -22,6 +22,7 @@ import { desEnSuite } from '../engine/dice.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { texteDe, TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -110,7 +111,7 @@ describe('L13 — gates & redirections', () => {
     banc.setState({ battle: { ...banc.getState().battle!, turn, action: null, acted: false } });
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
     // Force le succès du Test de FM puis valide → l’attaque se relance (cascade d’attaque ouverte).
-    banc.setState({ pendingWard: { ...banc.getState().pendingWard!, result: { success: true, roll: 5, target: 50, sl: 4 } } });
+    banc.setState({ pendingWard: { ...banc.getState().pendingWard!, result: { success: verdictFixe(true), roll: 5, target: 50, sl: drFixe(4) } } });
     banc.getState().jetValider('protection');
     expect(banc.getState().pendingWard).toBeNull();
     expect(banc.getState().pendingCascade).not.toBeNull(); // l’attaque a été relancée
@@ -126,7 +127,7 @@ describe('L13 — gates & redirections', () => {
     const turn = banc.getState().battle!.order.indexOf(hero.id);
     banc.setState({ battle: { ...banc.getState().battle!, turn, action: null, acted: false } });
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
-    banc.setState({ pendingWard: { ...banc.getState().pendingWard!, result: { success: false, roll: 96, target: 50, sl: -4 } } });
+    banc.setState({ pendingWard: { ...banc.getState().pendingWard!, result: { success: verdictFixe(false), roll: 96, target: 50, sl: drFixe(-4) } } });
     banc.getState().jetValider('protection');
     expect(banc.getState().pendingWard).toBeNull();
     expect(banc.getState().pendingAttack).toBeNull();
@@ -161,7 +162,7 @@ describe('L13 — gates & redirections', () => {
     E2.pos = { x: 12, y: 10 }; // à 1 case d'E1 (11,10)
     const e2Before = E2.wounds.current;
     const res: CastResult & Partial<MissileResult> = {
-      cast: true, roll: 30, target: 70, sl: 2, isCritical: false, isFumble: false,
+      cast: true, roll: 30, target: 70, sl: drFixe(2), isCritical: false, isFumble: false,
       hit: true, woundsLost: 5, damage: 10, location: 'corps', defenderDefeated: false, issue: { ...TOUCHE_DE_TEST, sort: { id: 'attaques-en-chaine' } },
     };
     applyCast(banc.getState, banc.setState, hero, [E1], findSpellById('attaques-en-chaine')!, res, true);

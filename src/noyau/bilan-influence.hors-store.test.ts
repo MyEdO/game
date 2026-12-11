@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { resolveStake } from '../data';
 import { itemFromTrappingById } from '../engine/items';
@@ -28,20 +29,22 @@ const hero = (p: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
     id: 'h1', label: 'Hilda', kind: 'heros',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 },
-    wounds: blessuresDeBase(12), advantage: 0, conditions: [], skills: [], talents: [],
+    wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     items: [], movement: 4, fortune: 2, ...p,
   }) as Combatant);
 
 const ration = (uid: string) => ({ ...itemFromTrappingById('ration', idsDeTest)!, uid, enc: 0 });
 
-/** Fige un ÉCHEC sur la RANGÉE `rowId` de la bande `bandId` (dé 100, DR négatif) — pour exercer
- *  l'influence sur un jet raté. Depuis #1117 L3 le jet d'un Test de nuit vit sur SA rangée. */
-function forceFail(bandId: string, rowId: string): void {
+/** Fige un ÉCHEC (dé 100, DR négatif) sur l'étape `stepId` : sur sa RANGÉE `rowId` si c'est une bande (#1117 L3, le
+ *  jet d'un Test de nuit vit sur sa rangée), sur l'étape elle-même sinon (l'abri de fortune, Test de groupe) — pour
+ *  exercer l'influence sur un jet raté. */
+function forceFail(stepId: string, rowId?: string): void {
   const p = banc.getState().pendingCascade!;
-  const parts = p.participants.map((s): CascadeStep => (s.id === bandId
-    ? { ...s, participants: s.participants!.map((r) => (r.id === rowId
-      ? { ...r, result: { roll: 100, target: r.target, sl: -5, success: false } as CascadeRoll } : r)) } : s));
+  const ko = (target: number) => ({ roll: 100, target, sl: -5, success: false }) as CascadeRoll;
+  const parts = p.participants.map((s): CascadeStep => (s.id !== stepId ? s
+    : s.participants ? { ...s, participants: s.participants.map((r) => (r.id === rowId ? { ...r, result: ko(r.target) } : r)) }
+      : { ...s, result: ko(s.target!) }));
   banc.setState({ pendingCascade: { ...p, participants: parts } });
 }
 
@@ -200,7 +203,7 @@ describe('#253 — EXPOSITION de campement : étape de cascade influençable', (
 
     // L'abri de fortune (Survie en extérieur) ouvre la séquence ; son échec INSÈRE les jets d'Exposition.
     const abri = stepOfKind('abri-de-fortune');
-    if (abri) { forceFail(abri.id, 'A'); banc.getState().jetValider('cascade'); }
+    if (abri) { forceFail(abri.id); banc.getState().jetValider('cascade'); }
 
     const expo = stepOfKind('exposition-nocturne');
     expect(expo).toBeTruthy();

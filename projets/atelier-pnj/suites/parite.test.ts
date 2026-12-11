@@ -12,8 +12,8 @@ import {
   carrieresOuvertes,
   especesDeCreation,
   especesDuProfil,
-  jouerLaRencontre,
   libelleDe,
+  ouvrirLaRencontre,
   personnageDuProfil,
   profilsDuBestiaire,
   sortsDuPersonnage,
@@ -22,7 +22,7 @@ import {
   traitsAProposer,
   type SceneEntity,
 } from '../atelier';
-import { cat, choisir, cles, cocher, ecrite, ficheDuNoyau, gardes, page, presser } from './page.testkit';
+import { cat, choisir, cles, cocher, ecrite, ficheDuNoyau, gardes, page, presser, rencontreComposee } from './page.testkit';
 import { AUCUN_PROFIL } from '../listes';
 import { CLE_DU_STOCKAGE } from '../mesPnj';
 import { poserLeDataset } from '../../../src/data/datasetDeTest.testkit';
@@ -69,8 +69,13 @@ describe('Identité', () => {
     expect(garde.entite.label).toBe(nom);
     presser(racine, 'voirMesPnj');
     expect(racine.querySelector('.mes-pnj .garde')!.textContent).toContain(nom);
-    const issue = jouerLaRencontre({ allies: [garde.entite], ennemis: [{ ...garde.entite, id: `${garde.entite.id}-adverse` }] }, 1);
-    expect(issue.combattants.map((c) => c.label)).toEqual([nom, nom]);
+    const r = rencontreComposee('Duel', [[garde.entite, 'allie'], [{ ...garde.entite, id: `${garde.entite.id}-adverse` }, 'ennemi']]);
+    const { partie } = ouvrirLaRencontre(r.scene, r.combat!, 1, false);
+    try {
+      expect(partie.partie.etat().battle!.combatants.map((c) => c.label)).toEqual([nom, nom]);
+    } finally {
+      partie.partie.fermer();
+    }
   }, 60_000);
 
   it('« Tirer » le nom l’écrit à l’entité ; le genre retire le nom fixé', () => {

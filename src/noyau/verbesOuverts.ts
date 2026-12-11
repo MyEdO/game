@@ -12,7 +12,7 @@ import { estVerbeDeFenetre, FLOW_VERBS, verbeDeJetDe, viseUneRangee, type FlowKe
 import { cleDuGeste, type CleDeRegistre, type FenetreAValider, type FenetreQuiSeFerme, type GesteDuJeu } from './modalArbiter';
 import { fermetureDeLaSortie } from './sortieDeFenetre';
 import { fermetureDeLaValidation } from './validationDeFenetre';
-import { FLOWS, fermetureDuReglage, rangeesAReglerIci } from './rollFlowSpecs';
+import { FLOWS, fermetureDuReglage } from './rollFlowSpecs';
 import type { FermetureDuJet, FermeturesDuJet } from './rollFlowFactory';
 import { declarationDuReglageNomme, estFluxRegle, type ReglageDuJet } from './reglagesDuJet';
 
@@ -29,12 +29,14 @@ function verbeDuCycle(flux: FlowKey, g: GesteDuJeu): { verbe: RollVerb; enFenetr
   return deJet && g.flux === flux ? { verbe: deJet, enFenetre: estVerbeDeFenetre(deJet) } : null;
 }
 
-/** Ce qui ferme maintenant « tout résoudre » sur la cascade `pc` (`TOUT_RESOUDRE`) : la validation de l'étape
+/** Ce qui ferme maintenant « tout résoudre » sur la cascade `pc` (`TOUT_RESOUDRE`) : rien à résoudre au-delà de l'étape
+ *  courante ; la validation de l'étape
  *  (`jetValider('cascade')`) quand l'étape attend un choix que rien ne tranche à la place du joueur
  *  (`resolveRemainingCascade`), ou au bilan ; la fermeture de l’étape hôte ; sur une bande dont les rangées
  *  en attente ne sont pas au siège qui décide
  *  (`resoutLaRangeeIci`, #1273), ses jets lancés. */
 function fermetureDeToutResoudre(s: Jeu, pc: PendingCascade): FermetureDuJet | null {
+  if (pc.participants.length - pc.cursor <= 1) return 'nonOffert';
   const etape = pc.participants[pc.cursor];
   if (!etape || stepInteraction(etape) === 'choix') return fermeturesDuFlux(s, 'cascade').valider;
   const fermeture = fermetureHoteDeToutResoudre(s, etape);
@@ -47,13 +49,11 @@ function fermetureDeToutResoudre(s: Jeu, pc: PendingCascade): FermetureDuJet | n
 type FermeturesPropres = (s: Jeu) => Partial<Record<string, FermetureDuJet | null>> | null;
 
 /** Ce qui ferme maintenant les gestes qu'une fenêtre juge elle-même, par sa clé, chacun par son identité
- *  (`cleDuGeste`) : « tout résoudre » sur la cascade, la déclaration du Contre-sort quand ce siège n'a plus de rangée à
- *  déclarer (`rangeesAReglerIci`) ; au début du Round, le clic du combattant sans visée armée (`preemptAiming`). Les
+ *  (`cleDuGeste`) : « tout résoudre » sur la cascade ; au début du Round, le clic du combattant sans visée armée (`preemptAiming`). Les
  *  valeurs d'un choix de fenêtre se ferment à `OUVERTS_DU_CHOIX`. */
 const FERMETURES_DES_VERBES: Partial<Record<string, FermeturesPropres>> = {
   cascade: (s) => s.pendingCascade && {
     [cleDuGeste(TOUT_RESOUDRE)]: fermetureDeToutResoudre(s, s.pendingCascade),
-    [cleDuGeste({ verbe: 'jetRegler', flux: 'contreSort', reglage: 'declaration', toutes: true })]: rangeesAReglerIci(s, declarationDuReglageNomme('contreSort', 'declaration')).length ? null : 'rienADeclarer',
   },
   debutDuRound: (s) => ({
     cliquerLaCase: s.preemptAiming ? null : 'nonOffert',
@@ -63,11 +63,11 @@ const FERMETURES_DES_VERBES: Partial<Record<string, FermeturesPropres>> = {
 /** Les arguments que la fenêtre pose d'office pour son geste `g` : la fenêtre d'une validation ou d'une sortie, la
  *  fenêtre et l'axe d'un choix, le flux d'un geste de jet, le flux et le réglage d'un réglage — et la valeur que son
  *  drive y joue (`valeur`) —, et l'id qu'elle désigne (`pid`), seulement quand le geste vise une rangée
- *  (`viseUneRangee`, un réglage de rangée) et ne joue pas sa rangée omise (`toutes`). */
+ *  (`viseUneRangee`, un réglage de rangée) et ne joue pas sa rangée omise (`toutes`, un verbe de jet). */
 export function argumentsPosesDuGeste(fenetre: FenetreDuJeu, g: GesteDuJeu): { fenetre?: GesteDuJeu['fenetre']; axe?: GesteDuJeu['axe']; flux?: FlowKey; reglage?: ReglageDuJet; valeur?: string; pid?: string } {
   if (g.fenetre) return { fenetre: g.fenetre, ...(g.axe ? { axe: g.axe } : {}) };
   const pid = fenetre.pid ? { pid: fenetre.pid } : {};
-  if (g.flux && g.reglage) return { flux: g.flux, reglage: g.reglage, ...(g.valeur === undefined ? {} : { valeur: g.valeur }), ...(!g.toutes && declarationDuReglageNomme(g.flux, g.reglage)?.portee === 'rangee' ? pid : {}) };
+  if (g.flux && g.reglage) return { flux: g.flux, reglage: g.reglage, ...(g.valeur === undefined ? {} : { valeur: g.valeur }), ...(declarationDuReglageNomme(g.flux, g.reglage)?.portee === 'rangee' ? pid : {}) };
   const deJet = verbeDeJetDe(g.verbe);
   if (!deJet || !g.flux) return pid;
   return { flux: g.flux, ...(!g.toutes && viseUneRangee(g.flux, deJet) ? pid : {}) };

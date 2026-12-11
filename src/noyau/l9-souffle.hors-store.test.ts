@@ -14,6 +14,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { setCadence } from '../engine/cadence';
 import type { CastResult } from '../engine/magic';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { TestResult } from '../engine/tests';
 import type { Combatant } from '../engine/types';
 import type { EntreeDuJournal } from '../engine/journal';
@@ -104,7 +105,7 @@ function combat(kind: Combatant['kind'], victimes: Combatant[], over: Partial<Co
   return relu('l');
 }
 
-const lance = (sl: number, niRequired?: number): CastResult => ({ cast: true, roll: 30, target: 70, sl, isCritical: false, isFumble: false, ...(niRequired !== undefined ? { niRequired } : {}) });
+const lance = (sl: number, niRequired?: number): CastResult => ({ cast: true, roll: 30, target: 70, sl: drFixe(sl), isCritical: false, isFumble: false, ...(niRequired !== undefined ? { niRequired } : {}) });
 /** `lanceur` incante `id` sur `ancre` au DR `sl`, au NI `ni`, `degats` pas de Surincantation aux Dégâts. */
 const incanter = (lanceur: Combatant, id: string, ancre: Combatant, sl: number, ni?: number, degats = 0) =>
   applyCast(get, banc.setState, lanceur, [ancre], entreeDe('spells', id, get().catalogue)!, lance(sl, ni), false, undefined, { overcastDamageSteps: degats });
@@ -186,7 +187,7 @@ describe('Projectile d’un Sort Souffle sur un héros — étape de défense (L
 describe('Vomi bileux du Troll de bile (TT 10 l.169 ; LDB 85 l.445 ; LDB 51 l.17)', () => {
   beforeEach(() => setCadence('rapide'));
   /** Jet d'attaquant que la victime à Ag 1 ne bat pas. */
-  const jet: TestResult = { roll: 10, target: 70, success: true, sl: 6, isDouble: false };
+  const jet: TestResult = { roll: 10, target: 70, success: verdictFixe(true), sl: drFixe(6), isDouble: false };
 
   it('3 Avantages, Test à Difficulté Intermédiaire, Dégâts BE + BFM sans DR, Infection au Type', () => {
     const troll = combat('ennemi', [victime('h', 'heros', 5)], { traits: [{ id: 'vomi-de-test', arg: 'flot-de-test' }] });

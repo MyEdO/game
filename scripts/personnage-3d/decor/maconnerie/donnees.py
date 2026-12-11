@@ -1,5 +1,6 @@
 """Données de la maçonnerie (#4335) : un GLB par décor `puits`, `fontaine`, `abreuvoir`, `autel`, `sarcophage`,
-`tombe` et `colonne-brisee` de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives de sa recette
+`tombe`, `colonne-brisee`, `colonne`, `arcade`, `portail-de-tombeau`, `calvaire`, `borne-milliaire` et `auge` de
+`src/data/props.json`, bâti dans l'enveloppe convexe des primitives de sa recette
 (`gabarit.py`). Aucune illustration au corpus : proportions d'adaptation, chacune en fraction de la primitive qui la
 porte (son rang dans la recette), dans le repère de `gabarit.py` (x à l'est, le front de la recette vers -y, z vers le
 haut) ; un azimut est un angle en degrés dans le plan du sol, de +x vers +y.
@@ -25,6 +26,18 @@ haut) ; un azimut est un angle en degrés dans le plan du sol, de +x vers +y.
   cartouche en relief sur sa face ; un tertre de terre bossué.
 - `colonne-brisee` : un socle carré, une base à deux tores et une scotie, un fût cannelé de trois tambours inégaux
   qui défile, sa cassure en éclat du côté haut du prisme de la recette ; un tambour tombé, sa cassure ; un éclat.
+- `colonne` : le socle, la base et le fût cannelé de la colonne brisée, entier, de cinq tambours ; un chapiteau
+  tourné, son astragale et son échine évasée ; un tailloir carré.
+- `arcade` : un mur bahut de trois assises de pierres taillées ; deux piles harpées, du bahut à l'entablement ; un arc
+  en plein cintre de onze claveaux, sa clef plus épaisse, né sous la tête des piles pour que son extrados touche
+  l'entablement ; un écoinçon en retrait de chaque côté ; un entablement en corniche.
+- `portail-de-tombeau` : deux piédroits de cinq assises harpées ; un linteau en corniche ; un fronton triangulaire,
+  son tympan en relief ; la dalle de la recette, entrebâillée, deux panneaux en relief sur sa face ; un seuil en talus.
+- `calvaire` : deux degrés en talus ; une croix latine, son fût et sa traverse à chanfreins arrêtés.
+- `borne-milliaire` : une borne dressée à tête cintrée, un cartouche en relief sur sa face ; un tertre de terre à son
+  pied.
+- `auge` : une auge de pierre d'un seul bloc : un corps en retrait, à pied en talus, sous une margelle aux arêtes
+  abattues qui fait le tour de la cuve ; son fond à nu.
 
 Matières : celles des recettes. Le puits prend `fer-noirci`, que sa recette ne nomme pas, pour sa manivelle, les cercles
 et l'anse de son seau ; l'autel prend `ombre` pour la mèche de ses cierges. Le catalogue n'a ni eau vive ni eau claire
@@ -47,10 +60,17 @@ MATERIAUX = {
     "sarcophage": {**PIERRE, **MARBRE},
     "tombe": {**PIERRE, "terre": ("corps", "terre-battue")},
     "colonne-brisee": {**PIERRE, **MARBRE},
+    "colonne": {**PIERRE, **MARBRE},
+    "arcade": PIERRE,
+    "portail-de-tombeau": PIERRE,
+    "calvaire": PIERRE,
+    "borne-milliaire": {**PIERRE, "terre": ("corps", "terre-battue")},
+    "auge": PIERRE,
 }
 
 BUDGET_TRIANGLES = {"puits": 5200, "fontaine": 3600, "abreuvoir": 1500, "autel": 2800, "sarcophage": 1700, "tombe": 700,
-                    "colonne-brisee": 2200}
+                    "colonne-brisee": 2200, "colonne": 2100, "arcade": 5600, "portail-de-tombeau": 2300, "calvaire": 400,
+                    "borne-milliaire": 500, "auge": 300}
 
 ANGLE_LISSE = {"pierre": 30, "marbre": 35, "bois": 40, "ardoise": 30, "fer": 40, "corde": 50, "ombre": 30, "eau": 30,
                "sang": 40, "cire": 35, "meche": 40, "terre": 60}
@@ -258,4 +278,70 @@ COLONNE = {
     # Éclat : côtés, exposant, jeu de son pied ; anneau médian (part de la hauteur, part des demi-côtés, déport vers
     # le côté haut en fraction du demi-côté) ; pointe (déport).
     "eclat_forme": {"cotes": 7, "exposant": 2.0, "jeu": 0.18, "median": (0.45, 0.72, 0.22), "pointe": 0.80},
+}
+
+# Colonne : rangs du socle, de la base, du fût, du chapiteau et du tailloir dans la recette ; base, cannelures et
+# défilement de la colonne brisée.
+COLONNE_ENTIERE = {
+    "socle": 0, "base": 1, "fut": 2, "chapiteau": 3, "tailloir": 4,
+    "moulure": COLONNE["moulure"], "cannele": COLONNE["cannele"], "tambours": (5, 0.10), "defilement": (0.975, 0.84),
+    # Chapiteau : côtés, profil (`geometrie.tournee`), de l'astragale à l'échine ; tailloir : profil (`modele.dalle`).
+    "echine": (24, ((0.0, 0.66), (0.10, 0.72), (0.18, 0.72), (0.24, 0.66), (0.40, 0.68), (0.70, 0.88), (0.88, 0.975),
+                    (1.0, 0.975))),
+    "abaque": ((0.0, 0.14, 0.05), (0.40, 0.0, 0.07), (1.0, 0.0, 0.07)),
+}
+
+# Massif harpé (`geometrie.appareil`) du bahut et des piles de l'arcade, des piédroits du portail.
+BAHUT = {"assises": 3, "pierres": (1, 5), "queue": 0.45, "ecart": 0.18, "retrait": 0.04}
+PILE = {"assises": 8, "pierres": (1, 1), "queue": 0.45, "ecart": 0.0, "retrait": 0.04}
+PIEDROIT = {"assises": 5, "pierres": (1, 1), "queue": 0.45, "ecart": 0.0, "retrait": 0.04}
+
+# Arcade : rangs du bahut, des deux corps de chaque pile et de l'entablement dans la recette.
+ARCADE = {
+    "bahut": 0, "piles": ((1, 5), (2, 6)), "entablement": 7,
+    # Arc (`modele.arc`) : `naissance`, ce dont il naît sous la tête du premier corps des piles (fraction de la hauteur
+    # de ce corps) ; `epaisseur` de ses claveaux (fraction de la largeur d'une pile) ; `profondeur` (fraction de celle
+    # d'une pile) ; `claveaux` : leur nombre, impair, et l'écart de leurs joints (`geometrie.partage`) ; `clef` : ce dont
+    # la clef est plus épaisse et plus profonde que les autres ; `joint` et `arete` : demi-joint et chanfrein d'un
+    # claveau (fractions de son épaisseur).
+    "arc": {"naissance": 0.125, "epaisseur": 0.37, "profondeur": 0.90, "claveaux": (11, 0.08), "clef": 1.12,
+            "joint": 0.04, "arete": 0.10},
+    # Écoinçon : sa demi-profondeur (fraction de celle d'une pile), son chanfrein (fraction de la profondeur).
+    "ecoincon": (0.78, 0.03),
+    "corniche": ((0.0, 0.10, 0.04), (0.42, 0.10, 0.04), (0.60, 0.0, 0.05), (1.0, 0.0, 0.05)),
+}
+
+# Portail de tombeau : rangs des piédroits, de la dalle, du linteau, des deux versants du fronton et du seuil dans la
+# recette.
+PORTAIL = {
+    "piedroits": (0, 1), "dalle": 2, "linteau": 3, "fronton": (4, 5), "seuil": 6,
+    "corniche": ((0.0, 0.14, 0.05), (0.50, 0.14, 0.05), (0.68, 0.0, 0.06), (1.0, 0.0, 0.06)),
+    # Fronton : parts de sa profondeur, depuis le dos, où s'arrête son corps et où s'arrête son tympan ; part de son
+    # contour que garde le tympan ; chanfrein (fraction de sa profondeur).
+    "tympan": (0.86, 0.98, 0.58, 0.04),
+    # Dalle : part de sa demi-épaisseur que garde son corps ; ses panneaux, du bas en haut (bornes en parts de sa
+    # hauteur) ; part de sa demi-largeur qu'ils gardent ; chanfrein (fraction de son épaisseur).
+    "vantail": (0.70, ((0.06, 0.46), (0.52, 0.94)), 0.78, 0.12),
+}
+
+# Calvaire : rangs des degrés, du fût et de la traverse dans la recette.
+CALVAIRE = {"degres": (0, 1), "fut": 2, "traverse": 3}
+
+# Borne milliaire : rangs du corps, de sa tête et de la terre dans la recette.
+BORNE = {
+    "corps": 0, "tete": 1, "terre": 2,
+    # `largeur` : fraction de sa demi-largeur ; `arc` : tronçons de sa tête cintrée ; `corps_garde` : part de son
+    # épaisseur, depuis le dos ; `arete` : chanfrein (fraction de son épaisseur) ; `cartouche` : part du contour qu'il
+    # garde, parts de l'épaisseur, depuis le dos, où commencent son dos et où s'arrête sa face.
+    "largeur": 0.97, "arc": 8, "corps_garde": 0.88, "arete": 0.07, "cartouche": (0.66, 0.30, 0.985),
+    "tertre_forme": {"cotes": 12, "exposant": 2.0, "jeu": 0.12, "anneaux": ((0.0, 0.98), (0.55, 0.86), (0.90, 0.55)),
+                     "sommet": 1.0},
+}
+
+# Auge : rangs de la cuve et de ses quatre bords (les deux longs, puis les deux bouts) dans la recette.
+AUGE = {
+    "cuve": 0, "bords": (1, 2, 3, 4),
+    # `corps` : son profil (`modele.dalle`) ; `prise` : ce dont la margelle descend sur le corps (fraction de la
+    # hauteur de la cuve) ; `arete` : chanfrein de la margelle (fraction de l'épaisseur d'un bord).
+    "corps": ((0.0, 0.14, 0.04), (0.30, 0.05, 0.05), (1.0, 0.05, 0.05)), "prise": 0.14, "arete": 0.16,
 }

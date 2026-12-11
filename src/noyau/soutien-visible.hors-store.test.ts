@@ -1,11 +1,12 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { candidatsDuTest, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { runFlow } from './combatEffects';
 import { cleDeFixture } from './noyau.testkit';
 import { openPartyTest } from './rollSeam';
 import { routeTriggeredTest } from './combat/triggeredTest';
 import { findTrappingById, refLabel } from '../data';
-import { RULE_REF } from '../engine/ruleRefs';
+import { refDeRegle } from '../engine/reglesChiffrees';
 import { testFlow } from './monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
@@ -23,7 +24,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const skilled = (id: string, pos: { x: number; y: number } | undefined, skillId = 'perception', advances = 1, chars: Partial<Record<string, number>> = {}): Combatant => (blessuresSurLeProfil({
   id, name: id, kind: 'heros', pos,
   characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30, ...chars },
-  wounds: blessuresDeBase(10), advantage: 0, conditions: [], movement: 4,
+  wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4,
   skills: [{ id: skillId, characteristic: 'agilite', advances }], talents: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [],
 }) as unknown as Combatant);
@@ -41,8 +42,11 @@ describe('#1064 — le pending PORTE le détail du Soutien (couture)', () => {
     expect(pt.skillValue).toBe(55); // 35 + 2×10 (Soutien FONDU, inchangé)
     // …et DÉTAILLÉ pour l'affichage, NOMS COMPRIS (`ids` : la provenance de la chip « +20 Soutien »).
     expect(pt.support).toEqual({ count: 2, bonus: 20, ids: ['h2', 'h3'] });
-    // Le détail suit le CANDIDAT (le plafond est celui de SA Caractéristique) : réglage `test.testeur` le recopie.
-    expect(pt.candidates?.find((c) => c.id === 'h1')?.support).toEqual({ count: 2, bonus: 20, ids: ['h2', 'h3'] });
+    // Le détail suit les participants retenus (réglage `test.participants`), sa ligne nommant ses seuls aidants.
+    banc.getState().jetRegler('test', 'participants', ['h1', 'h3']);
+    const retenus = banc.getState().pendingTest!;
+    expect([retenus.skillValue, retenus.support]).toEqual([45, { count: 1, bonus: 10, ids: ['h3'] }]);
+    expect(retenus.mods?.find((m) => m.ref?.id === 'soutien')?.by).toEqual([{ id: 'h3' }]);
   });
 
   it('Test NON soutenu : aucun détail inventé (pas de ligne « Soutien +0 »)', () => {
@@ -96,11 +100,11 @@ describe('#1064 — le pending PORTE le détail du Soutien (couture)', () => {
     const leader = skilled('h1', undefined, 'perception', 5);
     const help = skilled('h2', undefined);
     banc.setState({ party: [leader, help] });
-    openPartyTest(banc.getState, banc.setState, { skill: { id: 'perception' }, actionLabel: 'Fouiller la pièce', difficulty: 'intermediaire' }, cleDeFixture('testSoutienSeam'));
+    openPartyTest(banc.getState, banc.setState, { skill: { id: 'perception' }, actionLabel: 'Fouiller la pièce', difficulty: 'intermediaire', stake: { key: { dataset: 'combat', kind: 'mutation' } } }, cleDeFixture('testSoutienSeam'));
     const step = banc.getState().pendingCascade!.participants[0];
     expect(step.base).toBe(35); // Niveau de Compétence NU du meneur (Ag 30 + 5), LDB 09 l.17
     expect(step.target).toBe(45); // …le Soutien reste un MODIFICATEUR compris dans la cible (l.189-190)
-    expect(step.mods).toEqual([{ label: refLabel('regles', RULE_REF.soutien), value: 10, famille: 'jet', ref: RULE_REF.soutien, by: [{ id: 'h2' }] }]);
+    expect(step.mods).toEqual([{ label: refLabel('regles', refDeRegle('soutien')), value: 10, famille: 'jet', ref: refDeRegle('soutien'), by: [{ id: 'h2' }] }]);
   });
 });
 
@@ -112,7 +116,7 @@ describe('#1064 — Cumuler l’Avantage passe par la COUTURE (LDB 09 l.305-308)
     banc.getState().gagnerLAvantage('intuition');
     const pt = banc.getState().pendingTest!;
     expect(pt.actorId).toBe('h1'); // l'observateur reste l'acteur imposé
-    expect(pt.candidates).toBeUndefined(); // …aucun autre candidat n'est offert
+    expect(candidatsDuTest(banc.getState())).toEqual([]); // …aucun autre candidat n'est offert
     expect(pt.combatAdvantage?.combatantId).toBe('h1'); // l'octroi d'Avantage voyage par le pending
     expect(pt.cancellable).toBe(true); // Action pas encore dépensée
     // Test PERSONNEL (LDB 09 l.308) : aucun Soutien, même avec un camarade adjacent et capable.

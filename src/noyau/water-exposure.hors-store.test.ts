@@ -15,6 +15,7 @@ import { entreeDeMaladie } from '../engine/journal.testkit';
 import { applierDe } from './cascade';
 import { applyEffects, etapesDExpositionHydrique, type WaterExposureKind } from './combatEffects';
 import { worldStep } from './rollSeam';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 const immersion = { mode: 'immersion', source: 'eau-du-banc' } as const;
 const provenance = { book: 'livre-du-banc', page: 1 } as const;
@@ -89,8 +90,8 @@ beforeEach(() => {
   banc.setState({ battle: null, scene: null, mode: 'exploration', pendingCascade: null, party: groupe() });
 });
 
-const echec = { roll: 99, target: 40, sl: -20, success: false };
-const reussite = { roll: 1, target: 40, sl: 3, success: true };
+const echec = { roll: 99, target: 40, sl: drFixe(-20), success: verdictFixe(false) };
+const reussite = { roll: 1, target: 40, sl: drFixe(3), success: verdictFixe(true) };
 const contexte = { steps: [], index: 0 };
 
 function sousCatalogue(catCourant: Catalogue): Banc['getState'] {

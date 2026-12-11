@@ -3,6 +3,8 @@
  * Sort : `sceneZonesToBattle` convertit `Scene.effectZones` → `BattleZone` PERMANENTES (pas de TTL),
  * appliquées par `crossZones` (traversée) / `zonesRoundTick` (stationnement). `lancerLeCombat` les sème.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import type { Combatant } from '../engine/types';
@@ -26,7 +28,7 @@ const rng: RNG = deFixe(5) as RNG;
 
 function mk(over: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
-    id: 'c', name: 'Cobaye', kind: 'ennemi', size: 'moyenne', advantage: 0,
+    id: 'c', name: 'Cobaye', kind: 'ennemi', size: 'moyenne', advantage: elanFixe(0),
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 30 },
     conditions: [], skills: [], talents: [], traits: [], groups: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -114,12 +116,12 @@ describe('barrières — infranchissables pour les créatures gatées (via occup
 
   it('occupied : un Démon est bloqué par la barrière sacrée, pas un vivant', () => {
     const b = battleWith([barrier(['Démon'])]);
-    expect(occupied(b, mk({ id: 'd', groups: ['Démon'] })).has('5,5')).toBe(true);
-    expect(occupied(b, mk({ id: 'h', groups: ['Humain'] })).has('5,5')).toBe(false);
+    expect(occupied(b, mk({ id: 'd', groups: ['Démon'] }), catalogueDuProcessus()).has('5,5')).toBe(true);
+    expect(occupied(b, mk({ id: 'h', groups: ['Humain'] }), catalogueDuProcessus()).has('5,5')).toBe(false);
   });
 
   it('occupied : une barrière sans filtre bloque même un vivant', () => {
-    expect(occupied(battleWith([barrier()]), mk({ id: 'h', groups: ['Humain'] })).has('5,5')).toBe(true);
+    expect(occupied(battleWith([barrier()]), mk({ id: 'h', groups: ['Humain'] }), catalogueDuProcessus()).has('5,5')).toBe(true);
   });
 });
 

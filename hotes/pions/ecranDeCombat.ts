@@ -6,13 +6,14 @@
  * (`ouvrirLeCombat`) : ce que chaque pas donne à voir (`Pas.effets`, le contrat des effets que Godot reçoit aussi), peint
  * par les effets du kit (`hotes/kit/effets.ts`), la traînée d'un déplacement le long de son chemin pendant que le pion le
  * parcourt, le son de chaque effet et de chaque phase et celui de chaque marque en boucle tant qu'elle dure, joués par le
- * lecteur du kit (`hotes/kit/sons.ts`, #5792), la coupure du son et ses réglages (`./son`, #6000), l'ordre du round, la
+ * lecteur du kit (`hotes/kit/sons.ts`, #5792), la coupure du son et ses réglages (`./son`, #6000), le plateau ouvert sur
+ * l'emprise de ses pions, que le joueur rapproche, éloigne et glisse (`reconnaitreLesGestes`, #6549), l'ordre du round, la
  * vitesse, le journal, les annonces et l'issue. Sa file de pas a deux sources (`CombatDuProjet`) : figée, l'`IssueDuCombat`
  * d'un combat déjà joué, close par le récit de son issue (`recitDeLIssue`) ; vivante, la rencontre ouverte d'une partie,
  * ses pas relevés à mesure que chaque résultat tombe (`releveDuCombat`, écoute de `jouerLeJeu`), la queue qu'un résultat fusionne dans le pas déjà posé
  * jouée à sa suite, la main du joueur posée quand la file est rattrapée (`poserLaMain`), la cadence en tête, la main
- * rendue au projet avec l'issue du combat à la sortie de l'écran de fin du noyau (`temoinDeLaRencontre`). Le projet lui donne ses mots, son
- * habillage, le stockage de ses préférences et sa fin. Aucune règle n'y entre.
+ * rendue au projet avec l'issue du combat à la sortie de l'écran de fin du noyau (`temoinDeLaRencontre`). Le projet lui donne ses mots, le
+ * stockage de ses préférences et sa fin. Aucune règle n'y entre.
  */
 import { releveDuCombat, type Coup, type IssueDuCombat, type Pas } from '../../src/hote/combat';
 import type { PanneauDeLHote } from '../../src/hote/elements';
@@ -28,7 +29,9 @@ import { brancherLaCadence, dessinerLaCadence } from './cadence';
 import { poserLaMain, retirerLaMain } from './mainDuJoueur';
 import { libelleDeLEntite, redigerLEntree, texteDeLaMarque } from '../../src/hote/journal';
 import type { CombattantProjete } from '../../src/hote/projection';
-import { cadre, esc, picto, plaque, portrait, ruban, type DessinDIcone } from '../kit/kit';
+import { cadre, esc, picto, plaque, portrait, reposerLesRondsDuZoom, rondsDuZoom, ruban, type DessinDIcone } from '../kit/kit';
+import { reconnaitreLesGestes } from '../kit/gestes';
+import { TH, TW } from '../../src/geometry/iso';
 import {
   calqueDEffets,
   mouvementReduit,
@@ -37,14 +40,15 @@ import {
   TRAINEES,
   vignetteDuGeste,
   VISUELS,
+  type Boite,
   type CalqueDEffets,
   type Dessin,
   type Point,
 } from '../kit/effets';
 import { poserLesMarques } from '../kit/etats';
 import { cartouche, rang } from '../kit/figures';
-import { dessinerLePlateau, ECHELLE_DES_FIGURINES, PIED_DU_PION, placeDuPion, type Habillage, type Plateau } from './plateau';
-import { buste, figurine, teteDeLaFigurine } from './figures';
+import { dessinerLePlateau, ECHELLE_DES_FIGURINES, PIED_DU_PION, placeDuPion, TETE, type Plateau } from './plateau';
+import { buste, figurine, hauteurDeLaFigurine, jeton, teteDeLaFigurine } from './figures';
 import { mesureDesBlessures } from '../kit/fiche';
 import { dessinDeLIcone } from '../../src/hote/icones';
 import { dessinsDeLaPage, gloserLeLivre, STOCKAGE_DE_LA_PAGE } from './page';
@@ -81,8 +85,8 @@ export const gisant = (c: CombattantProjete): boolean => !c.sorti && c.horsDActi
  *  son porteur (`MarqueDEtat.couche`) ? */
 export const seCouche = (c: CombattantProjete, marques: Pas['marques'][string] = []): boolean => !c.sorti && (gisant(c) || marques.some((m) => m.couche));
 
-function poserLaFigurine(el: HTMLElement, c: CombattantProjete): void {
-  const dessin = figurine(c, c.camp === 'heros' ? 'heros' : 'ennemi');
+function poserLaFigurine(el: HTMLElement, c: CombattantProjete, parLeMonde: boolean): void {
+  const dessin = parLeMonde ? jeton(c) : figurine(c, c.camp === 'heros' ? 'heros' : 'ennemi');
   if (sourcesDesFigurines.get(el) === dessin) return;
   const svg = el.querySelector(':scope > svg.figurine');
   if (svg) svg.outerHTML = dessin;
@@ -90,46 +94,109 @@ function poserLaFigurine(el: HTMLElement, c: CombattantProjete): void {
   sourcesDesFigurines.set(el, dessin);
 }
 
-/** Pose le pas `pas` dans le conteneur `conteneur` (un `.plateau`), habillé de `habillage` : son plateau, redessiné si
+/** Le sol posé `sol` (`Plateau.svg`) devenu le dessin `svg` d'un plateau redessiné, sans reposer ce qui n'a pas changé :
+ *  ses attributs repris, puis les enfants de ses définitions et ceux de son corps réconciliés (`reconcilier`). Le
+ *  navigateur ne recalcule et ne repeint que les nœuds changés, quand le terrain que le groupe connaît change d'un pas à
+ *  l'autre. */
+function reposerLeSol(sol: SVGSVGElement, svg: string): void {
+  const modele = document.createElement('template');
+  modele.innerHTML = svg;
+  const neuf = modele.content.firstElementChild as SVGSVGElement;
+  for (const { name } of [...sol.attributes]) if (!neuf.hasAttribute(name)) sol.removeAttribute(name);
+  for (const { name, value } of [...neuf.attributes]) if (sol.getAttribute(name) !== value) sol.setAttribute(name, value);
+  const [defs, defsNeuves] = [sol, neuf].map((s) => s.querySelector(':scope > defs')!);
+  reconcilier(defs, [...defsNeuves.children]);
+  reconcilier(sol, [defs, ...[...neuf.children].filter((e) => e !== defsNeuves)]);
+}
+
+/** Les enfants de `parent` devenus `neufs`, dans leur ordre : chaque neuf garde à sa place l'enfant posé de même balisage
+ *  (`outerHTML`), sinon entre ; l'enfant posé qui n'en garde aucun sort. Un neuf déjà enfant de `parent` y reste. */
+function reconcilier(parent: Element, neufs: readonly Element[]): void {
+  const deja = new Set(neufs);
+  const poses = new Map<string, Element[]>();
+  for (const e of parent.children) if (!deja.has(e)) (poses.get(e.outerHTML) ?? poses.set(e.outerHTML, []).get(e.outerHTML)!).push(e);
+  const gardes = neufs.map((n) => (n.parentElement === parent ? n : poses.get(n.outerHTML)?.shift() ?? n));
+  for (const restes of poses.values()) for (const e of restes) e.remove();
+  let curseur = parent.firstElementChild;
+  for (const e of gardes) {
+    if (e === curseur) curseur = curseur.nextElementSibling;
+    else parent.insertBefore(e, curseur);
+  }
+}
+
+/** Chaque navire du plateau `apres` du conteneur `conteneur` que le plateau `avant` dessinait ailleurs au même dessin
+ *  (`TerrainEnVue.coques`, son `centre`) : chacun de ses éléments (`data-navire`) reposé d'un coup à son ancienne
+ *  place, puis glissé à la nouvelle (`.glisse`, `pions.css`), comme les pions ; un navire qui a viré change de dessin et
+ *  se pose à son arrivée. Rien ne glisse sous `prefers-reduced-motion`. */
+function glisserLesNavires(conteneur: HTMLElement, avant: Plateau, apres: Plateau): void {
+  if (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  for (const coque of apres.terrain.coques) {
+    const ancienne = avant.terrain.coques.find((c) => c.id === coque.id);
+    if (!ancienne || ancienne.dessin.svg !== coque.dessin.svg || ancienne.dessin.miroir !== coque.dessin.miroir) continue;
+    const [[ax, ay], [bx, by]] = [apres.pied(...ancienne.centre, 1), apres.pied(...coque.centre, 1)];
+    if (ax === bx && ay === by) continue;
+    const elements = conteneur.querySelectorAll<SVGGElement>(`:scope > .plateau-sol [data-navire="${CSS.escape(coque.id)}"]`);
+    for (const g of elements) g.style.transform = `translate(${+(ax - bx).toFixed(2)}px, ${+(ay - by).toFixed(2)}px)`;
+    void conteneur.getBoundingClientRect();
+    requestAnimationFrame(() => {
+      for (const g of elements) {
+        g.classList.add('glisse');
+        g.style.transform = '';
+        g.addEventListener('transitionend', () => g.classList.remove('glisse'), { once: true });
+      }
+    });
+  }
+}
+
+/** Les figurines du calque des pions `calque`, par id de pion : ses enfants `.pion` (`poserLePas`). */
+const figuresDuCalque = (calque: HTMLElement): Map<string, HTMLElement> =>
+  new Map([...calque.children].flatMap((el) => (el instanceof HTMLElement && el.classList.contains('pion') ? [[el.dataset.id!, el] as const] : [])));
+
+/** Pose le pas `pas` dans le conteneur `conteneur` (un `.plateau`) : son plateau, redessiné si
  *  le terrain a changé, puis chaque pion à sa case (`data-id`, `data-px`/`data-py` : son centre au sol), créé à sa
- *  première pose, retiré quand le pas ne le montre plus, avec son nom en bulle, sa jauge de Blessures et sa marque
- *  d'actif ; rend le plateau posé. */
-export function poserLePas(conteneur: HTMLElement, pas: Pas, habillage?: Habillage): Plateau {
+ *  première pose, retiré quand le pas ne le montre plus, réduit à son jeton (`jeton`) pour un corps que le plateau
+ *  montre lui-même (`TerrainEnVue.parLeMonde`), avec son nom en bulle, sa jauge de Blessures et sa marque
+ *  d'actif, sans jauge pour un corps qui n'a pas de Blessures (`pb` à 0 au plus) ; rend le plateau posé. */
+export function poserLePas(conteneur: HTMLElement, pas: Pas): Plateau {
   let plateau = dessines.get(conteneur);
   if (plateau?.terrain !== pas.terrain) {
-    plateau = dessinerLePlateau(pas.terrain, habillage);
+    const avant = plateau;
+    plateau = dessinerLePlateau(pas.terrain);
     dessines.set(conteneur, plateau);
-    const sol = conteneur.querySelector(':scope > .plateau-sol');
-    if (sol) sol.outerHTML = plateau.svg;
+    const sol = conteneur.querySelector<SVGSVGElement>(':scope > svg.plateau-sol');
+    if (sol) reposerLeSol(sol, plateau.svg);
     else conteneur.innerHTML = `${plateau.svg}<div class="pions"></div>`;
+    if (avant) glisserLesNavires(conteneur, avant, plateau);
   }
   const calque = conteneur.querySelector<HTMLElement>(':scope > .pions')!;
   const pions = pionsDu(pas);
-  for (const el of calque.querySelectorAll<HTMLElement>(':scope > .pion')) if (!pions.some((c) => c.id === el.dataset.id)) el.remove();
+  const figures = figuresDuCalque(calque);
+  for (const [id, el] of figures) if (!pions.some((c) => c.id === id)) el.remove();
   for (const c of pions) {
-    let el = calque.querySelector<HTMLElement>(`:scope > .pion[data-id="${CSS.escape(c.id)}"]`);
+    let el = figures.get(c.id);
     if (!el) {
       el = document.createElement('div');
       el.dataset.id = c.id;
       el.className = `pion camp-${c.camp}`;
       calque.append(el);
     }
-    poserLaFigurine(el, c);
-    const [x, y] = c.pos!;
-    const place = placeDuPion(plateau, x, y, c.empreinte);
+    poserLaFigurine(el, c, pas.terrain.parLeMonde.includes(c.id));
+    const [x, y, z] = c.pos!;
+    const place = placeDuPion(plateau, x, y, c.empreinte, z);
     el.dataset.px = String(place.px);
     el.dataset.py = String(place.py);
     el.style.left = `${place.gauche}px`;
     el.style.top = `${place.haut}px`;
     el.style.zIndex = String(place.rang);
-    el.style.setProperty('--s', String(place.echelle));
+    el.style.setProperty('--s', String(c.vue ? ECHELLE_DES_FIGURINES : place.echelle));
     el.classList.toggle('gisant', gisant(c));
     el.classList.toggle('couche', seCouche(c, pas.marques[c.id]));
     el.style.setProperty('--gisant', poseGisante(c.camp === 'heros' ? 1 : -1));
     el.classList.toggle('sorti', c.sorti);
+    el.classList.toggle('sans-blessures', c.pb[1] === 0);
     el.classList.toggle('actif', c.id === pas.actif);
     el.dataset.bulle = c.nom;
-    el.style.setProperty('--haut', `${(c.forme?.corps ? 46 : 74) * (c.forme?.echelle ?? 1) + 14}px`);
+    el.style.setProperty('--haut', `${hauteurDeLaFigurine(c) + 14}px`);
     if (!el.querySelector('.pv-fig')) el.insertAdjacentHTML('beforeend', '<span class="pv-fig"><i></i></span>');
     el.querySelector<HTMLElement>('.pv-fig i')!.style.width = `${(100 * Math.max(0, c.pb[0])) / Math.max(1, c.pb[1])}%`;
   }
@@ -157,19 +224,17 @@ export interface SourceVivante {
 }
 
 /** Ce que le projet donne à l'écran de combat : sa source, et ce qu'il surcharge des défauts de l'hôte (`DEFAUTS_DE_L_ECRAN`) :
- *  l'`habillage` du plateau, les dessins du cartouche et du bouton du journal (`icones`), `gloser`, ses bulles sur une
+ *  les dessins du cartouche et du bouton du journal (`icones`), `gloser`, ses bulles sur une
  *  ligne du journal, le `stockage` où persistent les préférences que l'écran règle (le son, la cadence ; `null` sans). */
 export type CombatDuProjet = (SourceFigee | SourceVivante) & {
-  habillage?: Habillage;
   icones?: { combat: DessinDIcone; journal: DessinDIcone };
   gloser?: (el: HTMLElement) => void;
   stockage?: Stockage | null;
 };
 
-/** Les défauts de l'écran de combat : le plateau sans habillage, les icônes du combat et du journal, le glossaire du
+/** Les défauts de l'écran de combat : les icônes du combat et du journal, le glossaire du
  *  livre (`gloserLeLivre`), le stockage de la page. */
-const DEFAUTS_DE_L_ECRAN: Required<Pick<CombatDuProjet, 'habillage' | 'icones' | 'gloser' | 'stockage'>> = {
-  habillage: {},
+const DEFAUTS_DE_L_ECRAN: Required<Pick<CombatDuProjet, 'icones' | 'gloser' | 'stockage'>> = {
   icones: { combat: dessinDeLIcone('action/attaquer'), journal: dessinDeLIcone('navigation/journal') },
   gloser: gloserLeLivre,
   stockage: STOCKAGE_DE_LA_PAGE,
@@ -192,19 +257,29 @@ interface Vus { pas: Pas | null; journal: number; coups: number; effets: number 
  *  qui en est posé, la vitesse, le minuteur du pas suivant, tous ses minuteurs en vol (`differer`), que
  *  `arreterLesEffets` annule ensemble, le calque qui peint les effets sur le plateau, les animations des pions arrêtées
  *  sur image, et l'arrêt du son en boucle de chaque marque qui dure, par sa clé (`bouclerLesMarques`). */
-let enCours: (Required<Pick<CombatDuProjet, 'habillage' | 'icones' | 'gloser'>> & {
+let enCours: (Required<Pick<CombatDuProjet, 'icones' | 'gloser'>> & {
   scene: HTMLElement; pas: Pas[]; fige: SourceFigee | null; vivant: Vivant | null; i: number; vus: Vus; vitesse: number; minuteur: number;
   minuteurs: Set<number>; calque: CalqueDEffets | null; figees: Animation[]; boucles: Map<string, () => void>;
 }) | null = null;
 /** La scène et le plateau du dernier écran de combat, que `mettreALEchelle` cadre encore après sa fermeture. */
 let scene: HTMLElement | null = null;
 let plateau: Plateau | null = null;
+/** Le cran du joueur : le facteur qu'il applique à l'échelle d'ouverture du plateau (`ouvertureDuPlateau`), gardé quand
+ *  l'écran se recadre (`mettreALEchelle`), rendu à 1 à l'ouverture d'un combat. */
+let cran = 1;
 
-const $ = <T extends HTMLElement>(sel: string) => scene!.querySelector(sel) as T;
+/** Les zones de la scène ouverte, par sélecteur : le gabarit de `ouvrirLeCombat` les pose une fois, et `poserLePas` le
+ *  calque des pions à sa première pose ; aucune n'est remplacée tant que la scène reste ouverte. */
+let zones = new Map<string, HTMLElement>();
+const $ = <T extends HTMLElement>(sel: string): T => {
+  const zone = zones.get(sel) ?? scene!.querySelector<HTMLElement>(sel);
+  if (zone) zones.set(sel, zone);
+  return zone as T;
+};
 
 /** Un pion du plateau : un combattant projeté posé sur une case (`CombattantProjete`), gisant s'il est hors de combat
  *  (`gisant`). */
-interface PionDuPlateau extends Pick<CombattantProjete, 'portee' | 'forme'> {
+interface PionDuPlateau extends Pick<CombattantProjete, 'portee' | 'forme' | 'vue'> {
   id: string;
   label: string;
   camp: 'heros' | 'ennemi';
@@ -212,6 +287,7 @@ interface PionDuPlateau extends Pick<CombattantProjete, 'portee' | 'forme'> {
   max: number;
   x: number;
   y: number;
+  z: number;
   hors: boolean;
   /** Sa figure est couchée (`seCouche`). */
   couche: boolean;
@@ -221,7 +297,7 @@ interface PionDuPlateau extends Pick<CombattantProjete, 'portee' | 'forme'> {
 function pionsDuPlateau(p: Pas): PionDuPlateau[] {
   return pionsDu(p).map((c) => ({
     id: c.id, label: c.nom, camp: c.camp === 'heros' ? 'heros' : 'ennemi', pv: Math.max(0, c.pb[0]), max: c.pb[1],
-    x: c.pos![0], y: c.pos![1], hors: gisant(c), couche: seCouche(c, p.marques[c.id]), portee: c.portee, forme: c.forme,
+    x: c.pos![0], y: c.pos![1], z: c.pos![2], hors: gisant(c), couche: seCouche(c, p.marques[c.id]), portee: c.portee, forme: c.forme, vue: c.vue,
   }));
 }
 
@@ -234,25 +310,70 @@ export function annonceDuCoupSurUnAllie(c: Coup, allie: boolean): { flash: strin
   return { flash: c.touche ? 'Touche un allié !' : null, ruban };
 }
 
+/** L'échelle la plus proche du plateau, et la plus lointaine où le joueur l'éloigne : 1,8 et 0,62 fois la taille dessinée
+ *  des figurines. */
+const PLUS_PRES = 1.8 / ECHELLE_DES_FIGURINES;
+const PLUS_LOIN = 0.62 / ECHELLE_DES_FIGURINES;
+/** Le rapport d'un cran du zoom du joueur. */
+const RAPPORT_D_UN_CRAN = 1.25;
+/** Les dessins des ronds du zoom de l'écran de combat. */
+const DESSINS_DU_ZOOM = { zoomAvant: dessinDeLIcone('interface/zoom-avant'), zoomArriere: dessinDeLIcone('interface/zoom-arriere') };
+
+/** L'ouverture du plateau dans un champ de `champ` pixels : l'emprise des pions aux pieds `pieds` (`placeDuPion`), d'une
+ *  case de marge et de la tête d'une figurine (`TETE`) au-dessus, et l'échelle `k` qui la fait tenir dans le champ, entre
+ *  la taille dessinée des figurines et `PLUS_PRES`. */
+export function ouvertureDuPlateau(pieds: readonly Point[], champ: Pick<Boite, 'largeur' | 'hauteur'>): { emprise: Boite; k: number } {
+  const [xs, ys] = [pieds.map((p) => p[0]), pieds.map((p) => p[1])];
+  const x = Math.min(...xs) - TW;
+  const y = Math.min(...ys) - TH - TETE;
+  const emprise = { x, y, largeur: Math.max(...xs) + TW - x, hauteur: Math.max(...ys) + TH - y };
+  return { emprise, k: Math.min(PLUS_PRES, Math.max(1 / ECHELLE_DES_FIGURINES, Math.min(champ.largeur / emprise.largeur, champ.hauteur / emprise.hauteur))) };
+}
+
 /** L'échelle du plateau de l'écran de combat (`cadrerLePlateau`). */
 export function mettreALEchelle() {
   const cadrePlateau = scene?.querySelector<HTMLElement>('.plateau-cadre');
   if (cadrePlateau && plateau) cadrerLePlateau(cadrePlateau, plateau);
 }
 
-/** L'échelle du plateau `plateau` dans son cadre `cadrePlateau` : il tient dans ce que le reste de l'écran de combat lui
- *  laisse, la largeur de son champ et la hauteur de la fenêtre moins celle des autres rangées ; sur un écran étroit, il
- *  garde une largeur lisible et défile. */
+/** L'échelle du plateau `plateau` dans son cadre `cadrePlateau` : celle de son ouverture dans son champ
+ *  (`ouvertureDuPlateau`), fois le cran du joueur, entre `PLUS_LOIN` et `PLUS_PRES` ; le champ défile jusqu'au milieu de
+ *  l'emprise des pions, et chaque rond du zoom se ferme à sa borne, à l'arrondi du cran près ; le calque des effets et
+ *  les marques du pas posé se repeignent à la finesse de l'échelle neuve (`finesseDuCalque`). */
 function cadrerLePlateau(cadrePlateau: HTMLElement, plateau: Plateau) {
   const { x, y, largeur, hauteur } = plateau.cadrage;
   const champ = cadrePlateau.parentElement!;
-  const autour = cadrePlateau.closest<HTMLElement>('.combat-ecran')!.offsetHeight - champ.offsetHeight;
-  const dispo = Math.max(240, window.innerHeight - autour);
-  const k = Math.min(1.25 / ECHELLE_DES_FIGURINES, Math.max(0.62 / ECHELLE_DES_FIGURINES, champ.clientWidth / largeur), dispo / hauteur);
+  const { emprise, k: ouverture } = ouvertureDuPlateau([...cadrePlateau.querySelectorAll<HTMLElement>('.pions > .pion')].map(piedDe), { largeur: champ.clientWidth, hauteur: champ.clientHeight });
+  const k = Math.min(PLUS_PRES, Math.max(PLUS_LOIN, ouverture * cran));
+  cran = k / ouverture;
   cadrePlateau.style.setProperty('--k', String(k));
   cadrePlateau.style.width = `${largeur * k}px`;
   cadrePlateau.style.height = `${hauteur * k}px`;
   cadrePlateau.querySelector<HTMLElement>('.plateau')!.style.transform = `scale(${k}) translate(${-x}px, ${-y}px)`;
+  champ.scrollLeft = (emprise.x + emprise.largeur / 2 - x) * k - champ.clientWidth / 2;
+  champ.scrollTop = (emprise.y + emprise.hauteur / 2 - y) * k - champ.clientHeight / 2;
+  reposerLesRondsDuZoom(champ.parentElement!.querySelector(':scope > .ronds-du-zoom')!, rondsDuZoom(DESSINS_DU_ZOOM, { rapprocher: k < PLUS_PRES * (1 - 1e-9), eloigner: k > PLUS_LOIN * (1 + 1e-9) }));
+  const r = enCours;
+  if (r?.scene !== scene || !r.vus.pas) return;
+  if (r.calque) r.calque.finesse = finesseDuCalque();
+  poserLesMarquesDuPas(r.vus.pas, pionsDuPlateau(r.vus.pas));
+}
+
+/** Rapproche (`pas` 1) ou éloigne (-1) le plateau de l'écran de combat ouvert d'un cran du joueur, le point du plateau
+ *  sous le point `point` de l'écran gardé sous lui ; sans point, celui du milieu du champ. */
+function zoomer(pas: number, point?: { x: number; y: number }) {
+  const cadrePlateau = $('.plateau-cadre');
+  const champ = $('.champ-de-bataille');
+  const echelle = () => Number(cadrePlateau.style.getPropertyValue('--k'));
+  const k = echelle();
+  const r = champ.getBoundingClientRect();
+  const p = point ?? { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  const avant = cadrePlateau.getBoundingClientRect();
+  cran *= Math.min(PLUS_PRES, Math.max(PLUS_LOIN, k * RAPPORT_D_UN_CRAN ** pas)) / k;
+  mettreALEchelle();
+  const apres = cadrePlateau.getBoundingClientRect();
+  champ.scrollLeft += apres.left + ((p.x - avant.left) * echelle()) / k - p.x;
+  champ.scrollTop += apres.top + ((p.y - avant.top) * echelle()) / k - p.y;
 }
 
 /** Pose un minuteur tenu par l'écran de combat ouvert : `f` jouée dans `ms` millisecondes, sauf si `arreterLesEffets` passe
@@ -288,15 +409,17 @@ function brancherLesClics(ecran: HTMLElement) {
   });
   for (const type of ['click', 'change']) ecran.addEventListener(type, (ev) => ev.stopPropagation());
   addEventListener('resize', () => {
+    if (scene === ecran) mettreALEchelle();
     if (enCours?.scene === ecran) ajusterLeRecit();
   });
 }
 
 /** Ouvre dans `ecran` l'écran de combat que le projet donne (`CombatDuProjet`), à la place de l'écran de combat encore ouvert. */
 export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet) {
-  const { habillage, icones, gloser, stockage, ...source } = { ...DEFAUTS_DE_L_ECRAN, ...projet };
+  const { icones, gloser, stockage, ...source } = { ...DEFAUTS_DE_L_ECRAN, ...projet };
   if (enCours) arreterLesEffets();
   scene = ecran;
+  zones = new Map();
   brancherLesClics(ecran);
   installerLesListesAChoisir();
   ecran.hidden = false;
@@ -312,6 +435,7 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet) {
     <div class="options-du-son" hidden></div>
     <div class="tour" id="tour" aria-live="polite"></div>
     <div class="champ-de-bataille"><div class="plateau-cadre"><div class="plateau"></div></div></div>
+    ${rondsDuZoom(DESSINS_DU_ZOOM)}
     ${vivante ? '<div class="main"></div>' : ''}
     <div class="combat-pied">
       ${cadre(`<button type="button" class="agrandir-journal" data-j aria-pressed="false" data-bulle="Agrandir ou réduire le journal">${picto(icones.journal, 16)}</button><ol class="journal"></ol>`, { fond: 'parchemin', classe: 'panneau-journal' })}
@@ -319,7 +443,16 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet) {
     </div>
   </div>`;
   brancherLeSon(ecran.querySelector<HTMLElement>('.combat-ecran')!, stockage, accorderLeSon);
-  const etat = { scene: ecran, habillage, icones, gloser, i: 0, vus: { pas: null, journal: 0, coups: 0, effets: 0 }, vitesse: 1, minuteur: 0, minuteurs: new Set<number>(), calque: null, figees: [], boucles: new Map() };
+  cran = 1;
+  const champ = ecran.querySelector<HTMLElement>('.champ-de-bataille')!;
+  reconnaitreLesGestes(champ, {
+    glisser: (dx, dy) => {
+      champ.scrollLeft -= dx;
+      champ.scrollTop -= dy;
+    },
+    zoomer,
+  });
+  const etat = { scene: ecran, icones, gloser, i: 0, vus: { pas: null, journal: 0, coups: 0, effets: 0 }, vitesse: 1, minuteur: 0, minuteurs: new Set<number>(), calque: null, figees: [], boucles: new Map() };
   if (!vivante) {
     enCours = { ...etat, pas: source.issue.pas, fige: source, vivant: null };
     poserDeLaFile();
@@ -354,7 +487,8 @@ function jouerDansLaPartie(coup: () => CoupJoue | null) {
     v.refus = e instanceof Error ? e.message : String(e);
   }
   v.close = v.clore(v.partie.partie.etat());
-  retirerLaMain(r.scene);
+  retirerLaMain($('.plateau'), $('.main'));
+  ajusterLeRecit();
   $('.cadence').innerHTML = dessinerLaCadence(v.dessins);
   const p = r.pas[r.i];
   if (p && (p.journal.length > r.vus.journal || p.coups.length > r.vus.coups || p.effets.length > r.vus.effets)) poserDeLaFile();
@@ -387,7 +521,7 @@ function basculerLesOptionsDuSon(bouton: HTMLElement) {
 
 /** La durée d'un pas : le temps de ses effets, un mouvement, ou un battement bref. */
 function dureeDuPas(p: Pas, avant: Pas | null): number {
-  const bouge = !!avant && pionsDuPlateau(p).some((q) => { const a = pionsDuPlateau(avant).find((x) => x.id === q.id); return a && (a.x !== q.x || a.y !== q.y); });
+  const bouge = !!avant && pionsDuPlateau(p).some((q) => { const a = pionsDuPlateau(avant).find((x) => x.id === q.id); return a && (a.x !== q.x || a.y !== q.y || a.z !== q.z); });
   const effets = dureeDesEffets(p.effets);
   const base = effets ? 380 + effets : bouge ? 520 : p.actif !== avant?.actif ? 420 : 160;
   return base / (enCours?.vitesse ?? 1);
@@ -414,7 +548,7 @@ function rattraper() {
   const v = r.vivant;
   if (!v) return terminerLeCombat();
   if (!v.close) {
-    poserLaMain(r.scene, v.partie, v.panneau, v.refus, v.dessins);
+    poserLaMain($('.plateau'), $('.main'), v.partie, v.panneau, v.refus, v.dessins);
     return ajusterLeRecit();
   }
   arreterLesEffets();
@@ -441,14 +575,14 @@ function animer(el: HTMLElement, classe: 'tire' | 'frappe' | 'esquive') {
   el.addEventListener('animationend', () => el.classList.remove(classe), { once: true });
 }
 
-const figureDe = (id: string) => scene!.querySelector<HTMLElement>(`.pion[data-id="${CSS.escape(id)}"]`);
+const figureDe = (id: string) => figuresDuCalque($('.pions')).get(id) ?? null;
 
 /** La vie d'un texte flottant. */
 const VIE_DU_FLOTTANT_MS = 1500;
 
 /** Un repère sans figure à la place d'un pion sur la case `c`, d'où monte un flottant porté par une case. */
 function repere(c: CaseDEffet): HTMLElement {
-  const place = placeDuPion(plateau!, c.x, c.y, 1);
+  const place = placeDuPion(plateau!, c.x, c.y, 1, c.z ?? 0);
   const el = document.createElement('div');
   el.className = 'repere';
   el.style.left = `${place.gauche}px`;
@@ -677,7 +811,7 @@ function jouerLeGeste(e: Extract<Effet, { quoi: 'geste' }>, t0: number, graine: 
 function jouerLaZone(e: Extract<Effet, { quoi: 'zone' }>, t0: number, graine: number) {
   const de = e.de === null ? null : figureDe(e.de);
   const k = aLaMesure(de ? echelleDe(de) : ECHELLE_DES_FIGURINES);
-  const centre = plateau!.centre(e.centre.x, e.centre.y, 1);
+  const centre = plateau!.centre(e.centre.x, e.centre.y, 1, e.centre.z ?? 0);
   let arrivee = t0;
   if (de) {
     const pied = piedDe(de);
@@ -691,7 +825,7 @@ function jouerLaZone(e: Extract<Effet, { quoi: 'zone' }>, t0: number, graine: nu
     }
   }
   const nappe = e.nappe?.visuel;
-  if (nappe) e.cases.forEach((c, i) => visuel(nappe, plateau!.centre(c.x, c.y, 1), e.couleur, k * 0.8, arrivee + (i % 5) * 40, graine + 2 + i));
+  if (nappe) e.cases.forEach((c, i) => visuel(nappe, plateau!.centre(c.x, c.y, 1, c.z ?? 0), e.couleur, k * 0.8, arrivee + (i % 5) * 40, graine + 2 + i));
   sonner(e.nappe?.son, arrivee);
 }
 
@@ -702,7 +836,7 @@ function jouerLaTrainee(e: DuDeplacement, t0: number, graine: number) {
   const qui = figureDe(e.qui);
   const nom = e.trainee?.visuel;
   if (!qui || !nom) return;
-  const chemin = e.cases.map((c): Point => plateau!.centre(c.x, c.y, 1));
+  const chemin = e.cases.map((c): Point => plateau!.centre(c.x, c.y, 1, c.z ?? 0));
   peindre(TRAINEES[nom](chemin, { couleur: e.trainee!.couleur, echelle: aLaMesure(echelleDe(qui)), graine, dureeMs: GLISSE_DU_PION_MS * enCours!.vitesse }), t0);
 }
 
@@ -758,17 +892,24 @@ function bouclerLesMarques(p: Pas, pions: readonly PionDuPlateau[]) {
   for (const [cle, son] of voulues) if (!boucles.has(cle)) boucles.set(cle, sons.boucler(son));
 }
 
-/** Pose un pas de l'écran de combat ouvert (`poserLePas`) et les marques durables de chaque pion, chacune nommée (`texteDeLaMarque`) ; `anime` faux le pose sans jouer ses effets ni ses sons (« Passer »). */
+/** Pose sur chaque pion `pions` du pas `p` ses marques durables, chacune nommée (`texteDeLaMarque`), à la finesse du calque
+ *  (`finesseDuCalque`). */
+function poserLesMarquesDuPas(p: Pas, pions: readonly PionDuPlateau[]) {
+  for (const q of pions) poserLesMarques(figureDe(q.id)!, p.marques[q.id].map((m) => ({ texte: texteDeLaMarque(m), couleur: m.couleur, visuel: m.visuel })), { ...piedEtTete(q), echelle: q.forme?.echelle ?? 1, graine: grainePar(q.id), finesse: finesseDuCalque() });
+}
+
+/** Pose un pas de l'écran de combat ouvert (`poserLePas`) et les marques durables de chaque pion (`poserLesMarquesDuPas`) ; `anime` faux le pose sans jouer ses effets ni ses sons (« Passer »). */
 function poserLePasALEcran(p: Pas, anime = true) {
   const r = enCours!;
   const pions = pionsDuPlateau(p);
-  plateau = poserLePas($('.plateau'), p, r.habillage);
-  for (const q of pions) poserLesMarques(figureDe(q.id)!, p.marques[q.id].map((m) => ({ texte: texteDeLaMarque(m), couleur: m.couleur, visuel: m.visuel })), { ...piedEtTete(q), echelle: q.forme?.echelle ?? 1, graine: grainePar(q.id), finesse: finesseDuCalque() });
+  plateau = poserLePas($('.plateau'), p);
+  poserLesMarquesDuPas(p, pions);
   const actif = pions.find((q) => q.id === p.actif);
   const champ = $('.champ-de-bataille');
-  if (actif && champ && champ.scrollWidth > champ.clientWidth) {
-    const k = Number($('.plateau-cadre')?.style.getPropertyValue('--k')) || 1;
-    champ.scrollTo({ left: (Number(figureDe(actif.id)!.dataset.px) - plateau.cadrage.x) * k - champ.clientWidth / 2, behavior: anime ? 'smooth' : 'auto' });
+  if (actif && (champ.scrollWidth > champ.clientWidth || champ.scrollHeight > champ.clientHeight)) {
+    const k = Number($('.plateau-cadre').style.getPropertyValue('--k')) || 1;
+    const [px, py] = piedDe(figureDe(actif.id)!);
+    champ.scrollTo({ left: (px - plateau.cadrage.x) * k - champ.clientWidth / 2, top: (py - TETE / 2 - plateau.cadrage.y) * k - champ.clientHeight / 2, behavior: anime ? 'smooth' : 'auto' });
   }
   $('#round').textContent = `Round ${p.round}`;
   $('#tour').innerHTML = actif ? ruban(`${actif.camp === 'heros' ? 'Au tour de' : 'Tour adverse :'} ${esc(actif.label)}`) : '';
@@ -803,9 +944,13 @@ const HAUTEUR_DU_RECIT = 720;
 /** Le récit de la fin du combat (`GABARITS.recit`) est-il posé sur l'écran de combat ouvert ? */
 const recitPose = (): boolean => !!enCours?.scene.querySelector('.combat-ecran .ecran-plein');
 
-/** Pose à l'écran la scène du récit de la fin du combat, s'il est posé (`ajusterLaScene`). */
+/** Dit sur l'écran de combat ouvert si le récit de la fin du combat y est posé, par la classe `recit-pose` de
+ *  `.combat-ecran` que lit `pions.css` (un `:has()` y ferait recalculer le style du plateau entier à chaque pas), et pose
+ *  alors à l'écran la scène du récit (`ajusterLaScene`). */
 function ajusterLeRecit() {
-  if (recitPose()) ajusterLaScene(HAUTEUR_DU_RECIT);
+  const pose = recitPose();
+  $('.combat-ecran').classList.toggle('recit-pose', pose);
+  if (pose) ajusterLaScene(HAUTEUR_DU_RECIT);
 }
 
 /** Les dessins du récit d'une issue figée : ceux de la page, sans partie dont tirer un portrait, que le récit d'une issue
@@ -821,7 +966,7 @@ function terminerLeCombat() {
   if (!f || recitPose()) return;
   $('.combat-ecran').insertAdjacentHTML('beforeend', monterLeGabarit('recit', recitDeLIssue(f.issue, f.suite || null), DESSINS_DE_L_ISSUE));
   ajusterLeRecit();
-  $('.combat-ecran .ecran-plein [data-jeu]').focus();
+  scene!.querySelector<HTMLElement>('.combat-ecran .ecran-plein [data-jeu]')!.focus();
 }
 
 /** Annule tous les minuteurs de l'écran de combat ouvert, pas suivant et effets, coupe ses sons, relance ce qu'il arrêtait sur
@@ -864,9 +1009,11 @@ export function fermerLeCombat() {
   f.fin();
 }
 
-/** Les clics des commandes de l'écran de combat ouvert : vitesse, « Passer », réglages du son, journal agrandi. */
+/** Les clics des commandes de l'écran de combat ouvert : zoom, vitesse, « Passer », réglages du son, journal agrandi. */
 function cliquer(cible: Element) {
   const r = enCours!;
+  const zoom = cible.closest<HTMLElement>('[data-zoom]');
+  if (zoom) return zoomer(Number(zoom.dataset.zoom));
   const v = cible.closest<HTMLElement>('[data-v]');
   if (v) {
     const n = Number(v.dataset.v);

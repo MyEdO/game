@@ -48,6 +48,9 @@ import {
   stars,
   locations,
   factions,
+  milieux,
+  lisieres,
+  profilsDeVoyage,
   plansDeCarriere,
   creatureTemplates,
   books,
@@ -64,7 +67,6 @@ import {
   presetsDePersonnage,
   pregens,
   oups,
-  peripeties,
   talentsAleatoires,
   carrieresAleatoires,
   especesAleatoires,
@@ -82,6 +84,7 @@ import {
   calendarPhases,
   weather,
   weatherConditions,
+  weatherTemperatures,
   symptoms,
   massBattleStructures,
   massBattleHazards,
@@ -117,6 +120,7 @@ import {
   rangeesDesSites,
   doctrines,
   lieuxServices,
+  croissances,
 } from './index';
 // #157 : catalogues de CONTENU déjà chargés par un module dédié (`src/data/*.ts` ou `src/engine/*.ts`,
 // pas la façade `index.ts`) — importés DIRECTEMENT ici (même patron que `massBattle*` ci-dessus, qui
@@ -193,7 +197,6 @@ const aaCriticalsCorps = critiqueEntries('criticals-aa-corps');
 const aaCriticalsJambe = critiqueEntries('criticals-aa-jambe');
 
 type CleDeCollectionDeVoyage =
-  | 'rencontresPositives' | 'rencontresFortuites' | 'rencontresDangereuses'
   | 'cargoes' | 'montures' | 'incidentsMonture' | 'problemesVehicule' | 'riverPerils' | 'crewMoraleFactors' | 'crewMoraleBands'
   | 'seaManannFactors' | 'seaBoardEvents' | 'seaPortEvents' | 'seaFastVoyage'
   | 'shipCriticalsCargaison' | 'shipCriticalsGreement' | 'shipCriticalsCoque' | 'shipCriticalsAvirons' | 'shipCriticalsEquipements'
@@ -204,9 +207,6 @@ function collectionVivanteDeVoyage<K extends CleDeCollectionDeVoyage>(cle: K): C
   return suivreLeChemin(RACINES_VIVANTES[fichier], chemin) as CollectionDuDataset[K];
 }
 
-const rencontresPositives = collectionVivanteDeVoyage('rencontresPositives');
-const rencontresFortuites = collectionVivanteDeVoyage('rencontresFortuites');
-const rencontresDangereuses = collectionVivanteDeVoyage('rencontresDangereuses');
 const MOUNT_PROFILES = collectionVivanteDeVoyage('montures');
 const CARGO_ENTRIES = collectionVivanteDeVoyage('cargoes');
 const RIVER_PERILS = collectionVivanteDeVoyage('riverPerils');
@@ -221,7 +221,7 @@ const FAST_VOYAGE_PALIERS = collectionVivanteDeVoyage('seaFastVoyage');
 const ARRAYS = {
   siegeEngines: catalogueDesEngins,
   characteristics, species, classes, careers, careerLevels, skills, talents, etats, maladies, traits,
-  qualities, qualitySubtypes, qualityTypes, mutations, mutationTables, effectTables, trappings, weaponGroups, breathTypes, damageTypes, creatures, spells, maneuvers, domains, lightLevels, lightTones, rendus, props, stars, locations, factions, plansDeCarriere, creatureTemplates, doctrines, books, raceAppearance, planDeBestiaire, gods, structures,
+  qualities, qualitySubtypes, qualityTypes, mutations, mutationTables, effectTables, trappings, weaponGroups, breathTypes, damageTypes, creatures, spells, maneuvers, domains, lightLevels, lightTones, rendus, props, stars, locations, factions, milieux, lisieres, profilsDeVoyage, croissances, plansDeCarriere, creatureTemplates, doctrines, books, raceAppearance, planDeBestiaire, gods, structures,
   // Matières du monde (#1686) : UN document, le domaine PORTÉ par l'entrée. Ce binding EST le seam de
   // mutation en place, et c'est lui qui rend vivante la lecture des vues par domaine (`matieresDe`,
   // `src/data/index.ts`) : une matière retouchée se voit au rendu sans rechargement. Son def déclare
@@ -239,7 +239,7 @@ const ARRAYS = {
   lieuxServices,
   // Actions de combat : le geste joué nomme son action (`EffectSource` `action`), fiche Codex de sa catégorie.
   actions: ACTIONS,
-  pregens, oups, peripeties, talentsAleatoires, carrieresAleatoires, especesAleatoires, cargaisonsAleatoires, mutationNature, especesCrb, races,
+  pregens, oups, talentsAleatoires, carrieresAleatoires, especesAleatoires, cargaisonsAleatoires, mutationNature, especesCrb, races,
   // Axes de forces/faiblesses (#409) — mécanique MAISON, éditable au Codex comme tout catalogue.
   axes: allAxes,
   // Apparences d'objet (#2948) : catalogue d'art, édité au fichier.
@@ -250,7 +250,7 @@ const ARRAYS = {
   gardeRobe,
   // Presets de personnage entier (#3086) : édités au fichier.
   presetsDePersonnage,
-  calendarMonths, calendarIntercalary, calendarWeekdays, calendarPhases, weather, weatherConditions, symptoms,
+  calendarMonths, calendarIntercalary, calendarWeekdays, calendarPhases, weather, weatherConditions, weatherTemperatures, symptoms,
   massBattleStructures, massBattleHazards, massBattleMightModifiers, massBattlePowerEstimate,
   // #168 : catalogue UNIQUE des Activités (interlude/voyage/mer/bataille de masse) exposé au Codex —
   // MÊME référence d'array que le moteur (`ACTIVITIES`, singleton JSON) → l'édition
@@ -281,8 +281,6 @@ const ARRAYS = {
   riverCriticalsGouvernail: collectionVivanteDeVoyage('riverCriticalsGouvernail'),
   riverCriticalsCoque: collectionVivanteDeVoyage('riverCriticalsCoque'),
   riverCriticalsSuperstructure: collectionVivanteDeVoyage('riverCriticalsSuperstructure'),
-  // Rencontres de voyage (EDOC 8) : 3 catégories NICHÉES dans `rencontres-edoc.json`.
-  rencontresPositives, rencontresFortuites, rencontresDangereuses,
   // Longs voyages en mer (MDG 15) : Humeur de Manann (facteurs) + Événements de bord/de port + paliers
   // du Voyage rapide — 4 tableaux frères NICHÉS dans `sea-events.json`.
   seaManannFactors: MANANN_FACTORS, seaBoardEvents: BOARD_EVENTS, seaPortEvents: PORT_EVENTS, seaFastVoyage: FAST_VOYAGE_PALIERS,
@@ -569,7 +567,7 @@ for (const [fichier, ancetres] of ANCETRES_DU_FICHIER) {
 
 /** Écrit EN PLACE un clone de chaque valeur (la porte ne garde aucune référence de l'appelant) dans des
  *  champs de l'EN-TÊTE de la catégorie de niche `cle` (#1667) et VERSIONNE l'écriture
- *  pour toutes les clés de son fichier — un champ d'une racine partagée (`rencontres-edoc.json`) l'est
+ *  pour toutes les clés de son fichier — un champ d'une racine partagée par plusieurs catégories l'est
  *  par toutes ses tables. LÈVE avant toute écriture sur une écriture hors de l'en-tête (`noeudDEnTete`) ;
  *  la validation de la valeur reste à la transaction de l'atelier (`enregistrerEntree`). */
 export function setEnTete(cle: DatasetKey, ecritures: readonly EcritureDEnTete[]): void {
@@ -630,7 +628,7 @@ export function datasetObjectSerializeRoot(key: ObjectDatasetKey): unknown {
 /** Fusion EN PLACE RÉCURSIVE : les sous-objets et sous-tableaux gardent leur identité (mutés par
  *  `mergeInPlace`/`splice`), seules les feuilles sont réassignées ; une clé absente de `next` est
  *  supprimée. Nécessaire parce qu'un consommateur peut capturer une table NICHÉE (`engine/size.ts`
- *  garde `sizesJson.rangedMod`) : une réassignation du parent lui laisserait une référence morte. */
+ *  garde `sizesJson.cranCRB`) : une réassignation du parent lui laisserait une référence morte. */
 function mergeInPlace(target: Record<string, unknown>, next: Record<string, unknown>): void {
   for (const k of Object.keys(target)) if (!(k in next)) delete target[k];
   for (const [k, v] of Object.entries(next)) poserEnPlace(target, k, v);

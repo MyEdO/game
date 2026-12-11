@@ -31,7 +31,6 @@ import type { Flow } from '../data/schemas/defs-scenes/effets';
 import {
   dialogueSchema,
   encounterDefSchema,
-  faceDAreteSchema,
   CLES_DU_CORPS,
   HORS_DE_LA_FICHE_DE_HEROS,
   optionalDeSceneSchema,
@@ -41,6 +40,7 @@ import {
   triggerSchema,
   type Terrain,
 } from '../data/schemas/defs-scenes/scene';
+import { faceDAreteSchema } from '../data/schemas/grammaire/arete';
 import { projetSchema } from '../data/schemas/defs-scenes/projet';
 import { mapPlaceSchema, mapRouteSchema, worldMapSchema } from '../data/schemas/defs-scenes/worldmap';
 import { regionSchema } from '../data/schemas/grammaire/region';
@@ -91,6 +91,8 @@ import { collectionDe, entreesDeLaPortee, porteesOuvertes } from '../data/schema
 import { libelleDeLElement } from '../data/schemas/grammaire/cle-d-espace';
 import { LIBELLE_AU_LABEL } from '../data/schemas/grammaire/sourcesDeSpecs';
 import { lecteurDesPoints, noeudsAuChemin, ouverts, pasDeDonnee } from '../data/schemas/grammaire/descente';
+import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
+import { memoByRefDeps } from './monde/sceneMemo';
 import { declarationDeFeuilleDId, estRefEmboitee, porteeDuJugementLocal } from '../data/schemas/grammaire/ref';
 import { idsDe } from '../data/schemas/catalogue/ids';
 import { choixDeLaFeuilleDId } from '../data/schemas/catalogue/choix';
@@ -102,7 +104,7 @@ import { variantesAChoisir } from './valeursNeuves';
 import { cleDuTrait, isOptionalNote } from '../engine/statEntry';
 import { chargeLArme, gabaritDObjet } from '../engine/items';
 import { travelModeLabels, vehicleTravel } from '../engine/travel';
-import { jsonCanonique } from '../lib/jsonCanonique.mjs';
+import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { auChemin, estObjet } from '../lib/objet.mjs';
 import { optionsDuNoeud } from '../data/schemas/grammaire/meta';
 import { walkFlow } from '../engine/flowCore';
@@ -143,7 +145,7 @@ import {
   type WorldMap,
 } from './worldMap';
 import type { Warning } from './validateScene';
-import { emptyStatblock, ficheDeHerosDuPretire } from '../data/valeursNeuves';
+import { emptyStatblock, ficheDeHerosDuPretire } from '../data/schemas/catalogue/valeursNeuves';
 import { partDeLaFiche, type FicheDeHerosEcrite } from '../data/schemas/grammaire/ficheDeHeros';
 import { especeDeLaFiche, refusDeLaFiche } from '../engine/heroDeFiche';
 import { poseDeLaVariante, variantesDeLEspece, type ReferenceDeVariante } from '../engine/character';
@@ -172,6 +174,7 @@ import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { validateDocument, type Faute } from '../data/schemas/validate';
 import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
 import { estUnNavireAPonts, rectangleDesPonts, refusDePoseDesPonts } from '../data/schemas/catalogue/poseDesPonts';
+import { apportDuNiveau, litLaBenediction } from '../engine/croissances';
 
 /** Outil actif (rail de la Palette). `ref` permet la pose DIRECTE d'un décor ou d'une fiche précise.
  *  L'outil d'ENTITÉ est SCINDÉ par `kind` (#877, #1882) : un décor NOMME son type au catalogue, un
@@ -203,10 +206,6 @@ export type Tool =
   // Emplacement de siège : pose une SceneEntity portant un poste d'artillerie (`engin.id` = engin du
   // catalogue `siege-engines.json`). Le créneau (arc) et l'équipage s'éditent ensuite dans l'inspecteur.
   | { mode: 'emplacement'; trappingId: string }
-  // Crénelage (#841 FU-H) : marque le pourtour peint comme portant un PARAPET crénelé (décoration de
-  // rendu — `paintCrenellated`, orthogonal à `height`). `structure` = id de `structures.json` (le rendu en
-  // dérive merlons/bandes/arase) ; `null` = gomme la marque.
-  | { mode: 'crenelage'; structure: string | null }
   | { mode: 'gomme' };
 
 /** Variantes de l'outil ZONE (rail « zone » de la Palette), la pièce d'abord. `room` et `effect` produisent toutes
@@ -229,7 +228,7 @@ export type WallPaint = 'wall' | 'door' | 'diagBack' | 'diagFwd';
 /** Les faces d'où se découvre une porte secrète, `[valeur, libellé]` (`faceDAreteSchema`, EDO 07 l.263). */
 export const FACES_D_ARETE = optionsDuNoeud(faceDAreteSchema) as [FaceDArete, string][];
 
-/** Les apparences à parapet que le pinceau de crénelage peut poser sous `cat`. */
+/** Les apparences à parapet qu'une façade couronnée peut porter sous `cat` (`cretesDesFacades`). */
 export function apparencesCrenelables(cat: Catalogue = catalogueDuProcessus()) {
   const admises = idsDe('apparenceCrenelee', cat);
   return (cat['structureAppearance.json'] ?? []).filter((apparence) => admises.has(apparence.id));
@@ -336,7 +335,7 @@ export function edgeWallState(scene: Scene, x: number, y: number, side: CellSide
 }
 
 /** EMPRISE du pinceau : le carré de côté `taille` centré sur `p`, rogné à la carte ; vide si `p` est hors
- *  carte. Source UNIQUE des peintres de case (`paintTiles`, `paintHeight`, `paintCrenellated`) et de
+ *  carte. Source UNIQUE des peintres de case (`paintTiles`, `paintHeight`) et de
  *  l'aperçu du trait du canevas. */
 export function empriseDuPinceau(dimensions: { w: number; h: number }, p: Pt, taille: number): Pt[] {
   const { w, h } = dimensions;
@@ -501,9 +500,15 @@ export function entiteDeLaSelection(scene: Scene, sel: Sel): SceneEntity | undef
   return sel?.type === 'entity' ? scene.entities.find((e) => e.id === sel.id) : undefined;
 }
 
+/** Les fautes retenues par entité et par catalogue (`fautesDeLEntite`, #6574). */
+const fautesRetenues = memoByRefDeps<object, readonly Faute[]>();
+
 /** Les fautes de l'entité `ent` sous son schéma (`sceneEntitySchema`, ids jugés sous `cat`), chacune à son chemin
  *  (`validateDocument`) ; aucune pour une entité admise. */
-export const fautesDeLEntite = (ent: unknown, cat: Catalogue): readonly Faute[] => validateDocument(sceneEntitySchema, ent, cat) ?? [];
+export function fautesDeLEntite(ent: unknown, cat: Catalogue): readonly Faute[] {
+  const fautes = (): readonly Faute[] => validateDocument(sceneEntitySchema, ent, cat) ?? [];
+  return typeof ent === 'object' && ent !== null ? fautesRetenues(ent, [cat], fautes) : fautes();
+}
 
 /** La fiche du personnage `ent` (`ficheDuPersonnage`) avec le narratif du projet, s'il est sans faute
  *  (`fautesDeLEntite`) : un brouillon du formulaire peut ne pas l'être, il ne se vérifie qu'à l'enregistrement et à
@@ -752,7 +757,7 @@ function champsDuPersonnage(ent: SceneEntity, { scene, projet: { narratif }, cat
   const coque = ent.vehicule ? [['vehicule'], ['upgrades'], ['postes']] : [];
   const tenus = Object.keys(ent.inventaire ?? {}).map((id) => ['inventaire', id]);
   const champs = [...preset, ...dialogue, ...CHAMPS_DU_PERSONNAGE, ...tenus, ...sorts, ...coque];
-  if (ent.heros) return champs.filter((c) => !HORS_DU_FORMULAIRE_DU_HEROS.some((h) => jsonCanonique(h) === jsonCanonique(c)));
+  if (ent.heros) return champs.filter((c) => !HORS_DU_FORMULAIRE_DU_HEROS.some((h) => memeJsonCanonique(h, c)));
   if (!parcoursDe(ent)) return champs;
   return champs.flatMap((c) => (PROFILS_D_AUTEUR.includes(c[0]) ? [] : c[0] === 'appearance' ? APPARENCE_DU_PNJ_DE_CARRIERE : [c]));
 }
@@ -801,7 +806,7 @@ function choixDesOptions(ent: SceneEntity, chemin: readonly Segment[], cat: Cata
   return variantesAChoisir(optionalDeSceneSchema, actuelle, cat)!.flatMap((v) => {
     if (v.cle === '') return [{ valeur: v.valeur, libelle: v.libelle, refus: null }];
     const notes = (fiche?.optionals ?? []).filter((o) => isOptionalNote(o) && o.note === v.cle);
-    const courante = v.courante && !notes.some((n) => jsonCanonique(n) === jsonCanonique(actuelle)) ? [actuelle] : [];
+    const courante = v.courante && !notes.some((n) => memeJsonCanonique(n, actuelle)) ? [actuelle] : [];
     return [...notes, ...courante].map((n) => ({ valeur: n, libelle: (n as { label: string }).label, refus: null }));
   });
 }
@@ -989,7 +994,7 @@ function choixDuPersonnage(ent: SceneEntity, chemin: readonly Segment[], cadre: 
   if (chemin.length === 1 && chemin[0] === 'heros') return choixDeLaFicheDeHeros(cadre.catalogue);
   if (chemin[0] === 'heros' && chemin[1] === 'variante' && ent.heros) return choixDeLaVariante(ent.heros, chemin.slice(2), cadre.catalogue);
   if (chemin[0] === 'postes') return choixDesPostes(ent, chemin.slice(1), cadre);
-  if (jsonCanonique(chemin) === jsonCanonique(CARACTERISTIQUES_ALEATOIRES)) return choixDuTirage(ent, cadre);
+  if (memeJsonCanonique(chemin, CARACTERISTIQUES_ALEATOIRES)) return choixDuTirage(ent, cadre);
   if (APPARENCES_D_OBJETS.every((cle, i) => chemin[i] === cle)) {
     const objet = objetDuNarratif(narratif, cadre.catalogue);
     return choixDesApparencesDObjets(
@@ -1041,7 +1046,7 @@ function choixDuDialogue(dlg: Dialogue, chemin: readonly Segment[]): readonly Ch
 }
 
 /** Les champs d'une rencontre que son formulaire offre entiers. */
-const CHAMPS_DE_LA_RENCONTRE: CheminsOfferts = [['victoryCondition'], ['onVictory'], ['surprise'], ['maneuverability'], ['threat'], ['terrain'], ['banRanged'], ['siege'], ['dangereuse'], ['butinDesVaincus'], ['couvre'], ['adversaire']];
+const CHAMPS_DE_LA_RENCONTRE: CheminsOfferts = [['victoryCondition'], ['onVictory'], ['surprise'], ['maneuverability'], ['threat'], ['terrain'], ['banRanged'], ['siege'], ['dangereuse'], ['butinDesVaincus'], ['couvre'], ['adversaire'], ['grappins'], ['deroute']];
 
 /** #3606, #4227 */
 function champsDeLaRencontre(enc: EncounterDef, { scene, catalogue }: CadreDuPorteur): CheminsOfferts {
@@ -1061,7 +1066,8 @@ const champsSauf = (schema: unknown, exclues: readonly string[]): CheminsOfferts
 /** Les champs qu'offre le formulaire d'un lieu : chacun de son schéma, hors de son identifiant, de sa position sur la
  *  carte (`pos`, donnée spatiale), de ses établissements et de ses points d'intérêt ; de chacun de ses établissements, à
  *  son rang, son nom, son accès réservé (`champsDAcces`), son tenant, sa réserve au bien d'un héros, ses factions présentes, sa scène et ses offres, son type et son identifiant posés à sa création
- *  (`etablissementAjoute`), son niveau si sa sorte se développe, et, s'il héberge
+ *  (`etablissementAjoute`), son niveau si sa sorte se développe, son ravitaillement en plus si son niveau en apporte
+ *  (`apportDuNiveau`, Lustria 87 l.127), sa Bénédiction si sa sorte la lit (`litLaBenediction`, Lustria 86 l.82), et, s'il héberge
  *  (`estUnHebergement`), la qualité de son repos et, de chacun de ses couchages déclarés, à son rang, chaque champ hors de
  *  son identifiant, le couchage s'ajoutant et se retirant par ses écrivains (`couchageAjoute`, `couchageRetire`) ; de chacun de
  *  ses points d'intérêt, à son rang, son icône et, s'il mène à une scène, son nom, sa position posée au plan, sa cible
@@ -1088,6 +1094,8 @@ const champsDuLieu = (lieu: MapPlace, { catalogue }: CadreDuPorteur): CheminsOff
     ['services', i, 'scene'],
     ['services', i, 'offres'],
     ...(niveauxDeLaSorte(sv, catalogue).length ? [['services', i, 'niveau']] : []),
+    ...(apportDuNiveau(sv, catalogue) > 0 ? [['services', i, 'ravitaillementEnPlus']] : []),
+    ...(litLaBenediction(sv.kind.id, catalogue) ? [['services', i, 'benediction']] : []),
     ...(estUnHebergement(sv, catalogue) ? [['services', i, 'rest', 'quality'], ...champsDesCouchages(['services', i, 'rest'], sv.rest?.couchages)] : []),
   ]),
   ...(lieu.poi ?? []).flatMap((p, i) => [...(p.sceneId ? [['poi', i, 'label']] : []), ['poi', i, 'icon']]),
@@ -1617,6 +1625,12 @@ export function choixDeLaReferenceLocale(
   ];
 }
 
+/** Le lecteur des points de la donnée objet `donnee` sous le schéma `schema` (`lecteurDesPoints`), retenu par l'identité
+ *  de la donnée : les champs d'un même formulaire lisent leurs chemins dans le même arbre. */
+const lecteursRetenus = memoParIdentiteEtDeps<object, ReturnType<typeof lecteurDesPoints>>();
+const lecteurDuPorteur = (schema: unknown, donnee: unknown): ReturnType<typeof lecteurDesPoints> =>
+  estObjet(donnee) || Array.isArray(donnee) ? lecteursRetenus(donnee, [schema], () => lecteurDesPoints(schema, donnee)) : lecteurDesPoints(schema, donnee);
+
 /** Les choix que le contexte du porteur de sorte `sorte`, de donnée `donnee`, pose au chemin `chemin` de sa donnée, dans
  *  leur ordre, dans le cadre `cadre` : sous une adresse de prose, ceux de son `Source/` (`choixSousUneAdresse`) ; d'une
  *  référence narrative, chaque entrée du registre que son narratif désigne (`entreesNarratives`) ; d'une
@@ -1627,19 +1641,22 @@ export function choixDeLaReferenceLocale(
 export function choixDuChamp<S extends SorteDePorteur>(sorte: S, donnee: DonneeDuPorteur[S], chemin: readonly Segment[], cadre: CadreDuPorteur): readonly ChoixDuContexte[] | undefined {
   const cle = chemin[chemin.length - 1];
   const formulaire: FormulaireDuPorteur<DonneeDuPorteur[S]> = FORMULAIRES[sorte];
-  const deLAdresse = choixSousUneAdresse(lecteurDesPoints(formulaire.schema, donnee), chemin, cadre.source);
+  const lire = lecteurDuPorteur(formulaire.schema, donnee);
+  const deLAdresse = choixSousUneAdresse(lire, chemin, cadre.source);
   if (deLAdresse) return deLAdresse;
   if (estReferenceNarrative(cle)) return entreesNarratives(cadre.projet.narratif, cle).map((e) => ({ valeur: e.id, libelle: e.label, refus: null }));
   const sous = estSousReference(cle) ? choixDeLaSousReference(donnee, chemin, cle, cadre.projet.narratif) : undefined;
   if (sous) return sous;
   const ouvreursInterieursDesObjets: Ouvreur[] = [];
-  const noeuds = noeudsAuChemin(formulaire.schema, donnee, chemin, (ancetres, valeur) => {
+  for (let rang = 0; rang < chemin.length; rang++) {
+    const { noeuds: ancetres, valeur } = lire(chemin.slice(0, rang));
     for (const n of ancetres) if (porteesOuvertes(n).includes(OBJETS_DU_PROJET)) ouvreursInterieursDesObjets.push([n, valeur]);
-  });
+  }
+  const { noeuds } = lire(chemin);
   const porteur = sorte === 'projet' ? cadre.projet : donnee;
   const locaux = choixDeLaReferenceLocale(noeuds, ouvreursDuCadre([formulaire.schema, porteur], cadre), ouvreursInterieursDesObjets.reverse(), cadre.catalogue);
   const duPorteur = formulaire.choix?.(donnee, chemin, cadre);
-  return locaux && duPorteur ? duPorteur.filter((c) => locaux.some((l) => jsonCanonique(l.valeur) === jsonCanonique(c.valeur))) : locaux ?? duPorteur;
+  return locaux && duPorteur ? duPorteur.filter((c) => locaux.some((l) => memeJsonCanonique(l.valeur, c.valeur))) : locaux ?? duPorteur;
 }
 
 /** Le formulaire du porteur de sorte `sorte`, de donnée `donnee`, dans le cadre `cadre` (`champsDuFormulaire`) : sur

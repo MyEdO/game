@@ -4,9 +4,9 @@
  */
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
-import type { OpDIntermede } from '../engine/ops';
+import { estOpDePeriodeDeLEntreprise, gelerOpsCtx, type GameOp, type OpDIntermede, type OpsCtx } from '../engine/ops';
 import type { ActivityDef } from '../engine/activities';
-import type { InterludeHeroState } from './interludeFlow';
+import type { InterludeHeroState, LotDeCloture } from './interludeFlow';
 import { activitesNettes, coutDeLActivite, offreDe } from './verdictsDInterlude';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import { nomDeSource } from '../engine/faits';
@@ -16,16 +16,23 @@ import { objetLePlusPrecieux, retirerLesUnites, unitesDeLObjet } from '../engine
 import { actorStatus } from '../engine/social';
 import { formatMoney, fromBrass, toBrass, toMoney } from '../engine/money';
 import { garanti } from '../lib/garanti';
-import { creditBourse } from './bourseFlow';
+import { conditionCtxDe, creditBourse } from './bourseFlow';
+import { acquitterLaFaveur, courtiserUnMecene, refusDeCourtiserUnMecene } from './favorFlow';
+import { faveursDuesDe } from '../engine/favor';
 import { pushReveal } from './combatEffects';
 import { ecrireActeur } from './monde/combatants';
-import { dansLaRegion, ouSeTient, regionDe, type Region } from './worldMap';
+import { dansLaRegion, lieuDuGroupe, ouSeTient, regionDe, type Region } from './worldMap';
+import {
+  avecLEntreprise, ecrireLesEntreprises, entrepriseAvecEffet, entrepriseDe, entrepriseDuHeros, entrepriseRemboursee, sorteDeLEntreprise, sourceLaPlusPrise,
+  type EtatDesEntreprises, type IdDeSource,
+} from './entreprises';
+import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { IdDeRegion } from '../lib/idDeLieu';
 import { t } from '../i18n';
 
 /** Les ops d'intermède qui MODULENT la période (toutes, sauf celles jouées sur-le-champ : la planque pillée, les
- *  Activités du groupe, l'argent par Échelon et la Faveur acquise). */
-type OpModulante = Exclude<OpDIntermede, { op: 'planquePillee' | 'activitesDuGroupe' | 'argentParEchelon' | 'faveurAcquise' | 'modificateurDuMarche' }>;
+ *  Activités du groupe, l'argent par Échelon, la Faveur acquise, la Faveur acquittée, l'expédition financée et la dette remboursée). */
+type OpModulante = Exclude<OpDIntermede, { op: 'planquePillee' | 'activitesDuGroupe' | 'argentParEchelon' | 'faveurAcquise' | 'faveurAcquittee' | 'modificateurDuMarche' | 'financerUneExpedition' | 'rembourser' }>;
 
 type OpDuMarcheDIntermede = Extract<OpDIntermede, { op: 'modificateurDuMarche' }>;
 
@@ -41,14 +48,49 @@ type PositionDuMarche = { region: Region | undefined };
 /** La région où se tient le groupe (`ouSeTient`, `regionDe`). MyEdO/game#5490 */
 const regionOuSeTientLeGroupe = (s: Jeu): Region | undefined => regionDe(s.worldMap, ouSeTient(s));
 
-/** Un modificateur de la période : l'op d'intermède qui l'a posé, sans sa portée (`groupe` dit où il s'écrit), et la
- *  rangée du Tableau des Événements qui l'a tirée (`source`, id stable). */
-export type ModificateurDIntermede = (OpModulante extends infer O ? O extends unknown ? Omit<O, 'groupe'> : never : never) & { source?: string };
+/** Un modificateur de la période : l'op d'intermède qui l'a posé, sans sa portée (`groupe` dit où il s'écrit), la
+ *  rangée du Tableau des Événements qui l'a tirée (`source`, id stable), et la Source de l'Entreprise qu'il vise, résolue
+ *  quand il se pose (`sourceId`, de `sourceVisee`). ADE3 09 l.35 */
+export type ModificateurDIntermede = (OpModulante extends infer O ? O extends unknown ? Omit<O, 'groupe'> : never : never) & { source?: string; sourceId?: IdDeSource };
+
+/** Le modificateur `m` posé pour l'Entreprise de l'établissement `ref`, la Source qu'il vise résolue : la plus prise
+ *  (`sourceLaPlusPrise`) sous `sourceVisee` `laPlusPrise`, ou la Source nommée. ADE3 09 l.35 ; ADE3 19 l.29 ; valeur maison (M22, #5481) */
+function viseeDe(s: EtatDesEntreprises, ref: RefDeLieu | undefined, m: ModificateurDIntermede): ModificateurDIntermede {
+  const visee = 'sourceVisee' in m ? m.sourceVisee : undefined;
+  const sourceId = !ref || visee === undefined ? undefined : visee === 'laPlusPrise' ? sourceLaPlusPrise(s, ref)?.id : visee.id;
+  return sourceId === undefined ? m : { ...m, sourceId };
+}
+
+/** L'op `o` se pose-t-elle sur l'Entreprise du héros plutôt que sur lui : un effet de la période de l'Entreprise
+ *  (`estOpDePeriodeDeLEntreprise`), ou une op étendue à tous ses investisseurs (`investisseurs`). ADE3 09 l.15, l.35 */
+const surLEntreprise = (o: OpModulante): boolean => estOpDePeriodeDeLEntreprise(o) || ('investisseurs' in o && o.investisseurs === true);
+
+/** Pose le modificateur `m` de l'op `o` sur l'Entreprise de chacun des héros `heroIds`, une fois par Entreprise et par
+ *  rangée `source`, jusqu'à la clôture de l'interlude, ou jusqu'à l'ouverture du suivant sous `pourLaProchaineAventure`
+ *  `jusquALaFin`. ADE3 09 l.15, l.35, l.115, l.135 */
+function poserSurLEntreprise(get: Get, set: Set, o: OpModulante, m: ModificateurDIntermede, heroIds: readonly string[]): void {
+  const jusqua = 'pourLaProchaineAventure' in o && o.pourLaProchaineAventure === 'jusquALaFin' ? 'aventure' : 'cloture';
+  const refs = new Map(heroIds.flatMap((id) => {
+    const ref = entrepriseDuHeros(get(), id);
+    return ref ? [[cleDuNoeud(ref), ref] as const] : [];
+  }));
+  for (const ref of refs.values()) {
+    const deja = m.source !== undefined && (entrepriseDe(get(), ref)?.periode ?? []).some((x) => x.op.op === m.op && x.op.source === m.source);
+    if (!deja) ecrireLesEntreprises(get, set, (es) => avecLEntreprise(es, ref, (e) => entrepriseAvecEffet(e, { op: viseeDe(get(), ref, m), jusqua })));
+  }
+}
+
+/** Le refus PUR de l'op d'intermède `o` sur l'état `s` : la Faveur due au mécène du lieu (`refusDeCourtiserUnMecene`) ;
+ *  `null` : elle se joue. Lustria 86 l.38 */
+export const refusDeLOpDIntermede = (s: Jeu, o: OpDIntermede): string | null =>
+  (o.op === 'faveurAcquise' && o.mecene ? refusDeCourtiserUnMecene(s) : null);
 
 /** Joue l'op d'intermède `o` pour les héros `heroIds` : un modificateur posé sur chacun, ou sur le groupe (`groupe`,
  *  la vérification de faillite), une fois par rangée source ; la planque pillée vide sur-le-champ les planques des
- *  héros ; la Faveur acquise est gagnée de la rangée `source`. Rend les lignes du journal. Hors intermède, l'op n'a pas
- *  d'objet : elle crie. LDB 22 l.5, l.12, l.107, l.111 ; CRB 047 l.85 */
+ *  héros ; l'expédition financée attend l'interlude suivant ; la Faveur acquise est gagnée de la rangée `source`, ou due à un notable ou au mécène du lieu du groupe ; la Faveur rappelée
+ *  est acquittée ; la dette de l'Entreprise du héros est remboursée. Rend les lignes du journal. Hors intermède, l'op n'a
+ *  pas d'objet : elle crie. LDB 22 l.5, l.12, l.107, l.111 ; CRB 047 l.85 ; Lustria 86 l.38 ; Lustria 87 l.31, l.83 ;
+ *  Lustria 88 l.76-78 ; ADE3 07 l.15 */
 export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds: readonly string[], source?: string): (string | EntreeDuJournal)[] {
   const itl = get().interlude;
   if (!itl) throw new Error(t('if.opHorsIntermede'));
@@ -59,22 +101,65 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
   if (o.op === 'planquePillee') return pillerLesPlanques(get, set, heroIds, o.objetSousLeButin);
   if (o.op === 'argentParEchelon') return heroIds.flatMap((id) => verserSelonLEchelon(get, set, id, o));
   if (o.op === 'activitesDuGroupe') return depenserParLeGroupe(get, set, o.n, heroIds);
-  if (o.op === 'faveurAcquise') {
-    const deQui = nomDeSource({ label: rangeesNommees().find((r) => r.rangee.id === source)?.rangee.label });
-    for (const id of heroIds) get().accorderLaFaveur(id, o.level, deQui, deQui, 'acquise');
+  if (o.op === 'faveurAcquise' && o.mecene) {
+    for (const id of heroIds) courtiserUnMecene(get, set, id, o.level);
     return [];
   }
+  if (o.op === 'faveurAcquise') {
+    const deQui = nomDeSource({ label: rangeesNommees().find((r) => r.rangee.id === source)?.rangee.label });
+    const ici = lieuDuGroupe(get());
+    // Lustria 87 l.31
+    const creancier = o.sens === 'due' && ici ? t('favor.notable.owedTo', { lieu: ici.label }) : deQui;
+    for (const id of heroIds) get().accorderLaFaveur(id, o.level, creancier, deQui, o.sens ?? 'acquise');
+    return [];
+  }
+  if (o.op === 'faveurAcquittee') return heroIds.flatMap((id) => rappelerLaDette(get, set, o, id));
+  if (o.op === 'financerUneExpedition') return financerUneExpedition(get, set, o, heroIds);
+  if (o.op === 'rembourser') return heroIds.flatMap((id) => rembourserLaDette(get, set, o, id));
   const { groupe, ...op } = { groupe: undefined, ...o };
   const m = structuredClone({ ...op, ...(source ? { source } : {}) }) as ModificateurDIntermede; // #2097
+  if (surLEntreprise(o)) {
+    poserSurLEntreprise(get, set, o, m, heroIds);
+    return [];
+  }
   if (groupe || o.op === 'failliteBancaire') {
     const deGroupe = itl.modificateurs ?? [];
     if (!source || !deGroupe.some((x) => x.op === m.op && x.source === source)) set({ interlude: { ...itl, modificateurs: [...deGroupe, m] } });
     return [];
   }
   const perHero = { ...itl.perHero };
-  for (const id of heroIds) if (perHero[id]) perHero[id] = { ...perHero[id], modificateurs: [...(perHero[id].modificateurs ?? []), m] };
+  for (const id of heroIds) if (perHero[id]) perHero[id] = { ...perHero[id], modificateurs: [...(perHero[id].modificateurs ?? []), viseeDe(get(), entrepriseDuHeros(get(), id), m)] };
   set({ interlude: { ...itl, perHero } });
   return [];
+}
+
+/** Chaque héros `heroIds` finance l'expédition `o`, en attente jusqu'à l'ouverture de l'interlude suivant
+ *  (`pendingOrders`), sa mise figée par la composition de l'Activité. Lustria 88 l.76-78 */
+function financerUneExpedition(get: Get, set: Set, o: Extract<OpDIntermede, { op: 'financerUneExpedition' }>, heroIds: readonly string[]): string[] {
+  const mise = garanti(o.mise, o.op, 'mise posée par la composition (`flowDeLActivite`)');
+  set({ pendingOrders: [...get().pendingOrders, ...heroIds.map((heroId) => ({ genre: 'expedition' as const, heroId, table: o.table.id, mise }))] });
+  return heroIds.map((id) => t('if.expeditionFinancee', { name: nomOuAbsence(get().party.find((h) => h.id === id), 'heros', id), mise }));
+}
+
+/** Le héros `heroId` rembourse la dette de son Entreprise (`entrepriseDuHeros`) du montant que la composition de
+ *  l'Activité a figé et que sa prise a payé (`entrepriseRemboursee`) ; rend l'entrée du journal qui le dit, aucune sans
+ *  Entreprise. ADE3 07 l.15 */
+function rembourserLaDette(get: Get, set: Set, o: Extract<OpDIntermede, { op: 'rembourser' }>, heroId: string): EntreeDuJournal[] {
+  const montant = garanti(o.montant, o.op, 'montant posé par la composition (`flowDeLActivite`)');
+  const ref = entrepriseDuHeros(get(), heroId);
+  if (!ref) return [];
+  ecrireLesEntreprises(get, set, (es) => avecLEntreprise(es, ref, (e) => entrepriseRemboursee(e, heroId, montant)));
+  const remboursee = garanti(entrepriseDe(get(), ref), cleDuNoeud(ref), 'Entreprise remboursée');
+  return [entreeDeDonnee({ category: 'lieuxServices', id: sorteDeLEntreprise(get(), ref) }, { nature: 'detteRemboursee', nom: nomOuAbsence(get().party.find((h) => h.id === heroId), 'heros', heroId), montant, reste: remboursee.dette?.montant ?? 0 })];
+}
+
+/** La Faveur que doit le héros `heroId` et que son créancier rappelle (`faveursDuesDe`, la plus haute, ex aequo la plus
+ *  ancienne), acquittée (`acquitterLaFaveur`) ; rend l'entrée du journal qui le dit, aucune sans telle Faveur.
+ *  Lustria 87 l.83 */
+function rappelerLaDette(get: Get, set: Set, o: Extract<OpDIntermede, { op: 'faveurAcquittee' }>, heroId: string): EntreeDuJournal[] {
+  const [rappelee] = faveursDuesDe(conditionCtxDe(get()).monde!, [heroId], o.niveaux, o.continent);
+  const favor = rappelee && get().favors.find((f) => f.id === rappelee.id);
+  return favor ? [acquitterLaFaveur(get, set, favor)] : [];
 }
 
 /** CRB 046 l.5, l.89 ; LDB 22 l.64 */
@@ -183,17 +268,40 @@ function depenserParLeGroupe(get: Get, set: Set, n: number, heroIds: readonly st
   return [t('if.activitesDuGroupe', { n })];
 }
 
-/** Dépense ce que coûte au héros `heroId` l'Activité `cout` (`coutDeLActivite`), ou `cout` Activités, `patch` fusionné dans
- *  la même écriture : POINT UNIQUE d'écriture du budget de downtime. L'Activité que la période lui offre consomme
- *  l'offre (`offreDe`) au lieu du budget. Un budget insuffisant est refusé en amont par le verdict du geste
- *  (`refusDActivite`) ; arrivé ici, il crie. LDB 23 l.5 ; ADE II 8 l.65 ; CRB 047 l.45, l.49, l.57 */
-export function depenserDesActivites(get: Get, set: Set, heroId: string, cout: number | Pick<ActivityDef, 'id' | 'endeavours' | 'consultationLibre'> = 1, patch: Partial<InterludeHeroState> = {}): void {
+/** Dépense ce que coûte au héros `heroId` l'Activité `cout` (`coutDeLActivite`), prise par la Source `sourceId` de son
+ *  Entreprise s'il y a lieu, ou `cout` Activités, `patch` fusionné dans la même écriture : POINT UNIQUE d'écriture du
+ *  budget de downtime. L'Activité que la période lui offre consomme l'offre (`offreDe`) au lieu du budget. Un budget
+ *  insuffisant est refusé en amont par le verdict du geste (`refusDActivite`) ; arrivé ici, il crie. LDB 23 l.5 ;
+ *  ADE II 8 l.65 ; CRB 047 l.45, l.49, l.57 ; ADE3 09 l.119 */
+export function depenserDesActivites(get: Get, set: Set, heroId: string, cout: number | Pick<ActivityDef, 'id' | 'endeavours' | 'consultationLibre'> = 1, patch: Partial<InterludeHeroState> = {}, sourceId?: IdDeSource): void {
   const itl = get().interlude;
   const st = itl?.perHero[heroId];
-  const n = typeof cout === 'number' ? cout : coutDeLActivite(get(), heroId, cout);
+  const n = typeof cout === 'number' ? cout : coutDeLActivite(get(), heroId, cout, sourceId);
   const disponible = activitesNettes({ interlude: itl }, heroId);
   if (!itl || !st || disponible < n) throw new Error(`budget d'Activités insuffisant pour ${heroId} : ${disponible} < ${n}`);
-  const offre = typeof cout === 'number' ? -1 : offreDe(get(), heroId, cout.id);
+  const offre = typeof cout === 'number' ? -1 : offreDe(get(), heroId, cout.id, sourceId);
   const modificateurs = offre >= 0 ? (st.modificateurs ?? []).filter((_, i) => i !== offre) : st.modificateurs;
   set({ interlude: { ...itl, perHero: { ...itl.perHero, [heroId]: { ...st, ...patch, left: st.left - n, ...(modificateurs ? { modificateurs } : {}) } } } });
+}
+
+/** L'op `o` n'agit-elle que pendant la prochaine aventure (`pourLaProchaineAventure` `pendant`) ? LDB 22 l.48 */
+const pendantLaProchaineAventure = (o: GameOp): boolean => 'pourLaProchaineAventure' in o && o.pourLaProchaineAventure === 'pendant';
+
+/** Ajoute le lot `lot` aux issues que la clôture de l'interlude applique au héros `heroId` (`closeOps`, `cloreLInterlude`),
+ *  sur l'état du moment : POINT UNIQUE d'écriture des issues différées. */
+export function differerALaCloture(get: Get, set: Set, heroId: string, lot: LotDeCloture): void {
+  const itl = get().interlude;
+  const st = itl?.perHero[heroId];
+  if (!itl || !st || !lot.ops.length) return;
+  set({ interlude: { ...itl, perHero: { ...itl.perHero, [heroId]: { ...st, closeOps: [...(st.closeOps ?? []), lot] } } } });
+}
+
+/** Pendant un interlude, les ops de `ops` « pendant la prochaine aventure » qui visent le héros `heroId` de l'interlude partent
+ *  à ses issues différées sous le contexte gelé de `ctx` (`differerALaCloture`), pour qu'aucune n'agisse avant l'aventure ;
+ *  rend celles qui s'appliquent maintenant. POINT UNIQUE de routage des rangées, des séjours et des issues d'Activité.
+ *  LDB 23 l.209 ; Lustria 86 l.82, l.90 */
+export function reporterALaProchaineAventure(get: Get, set: Set, heroId: string, ops: readonly GameOp[], ctx: OpsCtx): GameOp[] {
+  const aReporter = get().interlude?.perHero[heroId] ? ops.filter(pendantLaProchaineAventure) : [];
+  if (aReporter.length) differerALaCloture(get, set, heroId, { ops: structuredClone(aReporter), ctx: gelerOpsCtx(ctx) }); // #2097
+  return ops.filter((o) => !aReporter.includes(o));
 }

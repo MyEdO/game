@@ -17,7 +17,7 @@
  *
  * Les divergences que ce module a HÉRITÉES des quatre overlays d'origine et qui vivent encore :
  *  (a) INTERROGATION DU PORTEUR — les deux capacités de dénivelé ne lisent pas le même mobile de la
- *      même façon : l'escalade exige qu'il BORDE l'arête, la chute et la fenêtre sondent ses quatre
+ *      même façon : l'escalade exige qu'il BORDE l'arête, la chute et l'enjambée sondent ses quatre
  *      cardinaux (`denivelesDuMobile`) ; la structure, elle, ne l'interroge pas du tout — on pilonne à distance,
  *      et le porteur n'y OUVRE que l'offre : pas de frappeur en main, pas de frappe offerte. Son
  *      geste, lui, part de la case du MUR comme le clic de n'importe quel jeton ennemi ;
@@ -35,8 +35,9 @@
 import { t, type MsgKey } from '../i18n';
 import { heightAt, edgeOf, isWalkable, porteMasquee, structureIsDown, type Scene, type WallSeg, type WallSide } from './monde/scene';
 import { memoByRef, memoByRefDeps } from './monde/sceneMemo';
-import { cleArete } from './monde/wallIndex';
-import { planFranchissement } from './fallMove';
+import { aretesA, cleArete } from './monde/wallIndex';
+import { mouvementDeLEnjambee, mouvementDEscalade, planFranchissement } from './fallMove';
+import { sceneMetresPerTile } from '../geometry/grid';
 import { inBattleId } from './monde/combatants';
 import { portalsForParty, type RoomPortal } from './monde/roomPortals';
 import type { Pt } from './monde/path';
@@ -45,34 +46,22 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { nomDe } from '../engine/nom';
+import { idDeLaStructure } from '../engine/structures';
 import type { PlayerText } from '../i18n/playerText';
 
 /** Ce qu'une arête OFFRE. Identité STABLE (le libellé est de l'affichage). */
-export type CapaciteArete = 'structure' | 'chute' | 'fenetre' | 'escalade' | 'porte';
+export type CapaciteArete = 'structure' | 'chute' | 'enjamber' | 'escalade' | 'porte';
 
 /**
  * PRIORITÉ entre capacités sur une MÊME arête, du plus fort au plus faible. Elle est ÉCRITE ici et
  * nulle part ailleurs : ni l'ordre de peinture ni l'ordre d'un `if` ne la disent. L'ordre de la liste
- * rendue par `aretesUtilisables` EST cette priorité, et la chaîne de picking la relit à égalité de
- * distance (`stage/pickResolve.ts:areteSousLePixel`). `fenetre` suit `chute` : les deux sortent du
- * MÊME plan (`planFranchissement`), exclusifs sur une arête, et passent avant l'escalade et la porte
- * comme tout geste de franchissement que la croisée porte.
+ * rendue par `aretesUtilisables` EST cette priorité. `enjamber` suit `chute` : les deux sortent du
+ * MÊME plan (`planFranchissement`), exclusifs sur une arête, et passent avant la structure, l'escalade et la
+ * porte : une Structure franchissable (`WallSeg.crossable`) se frappe par le clic de son jeton, son arête
+ * offre l'enjambée.
  */
-export const PRIORITE_ARETES: readonly CapaciteArete[] = ['structure', 'chute', 'fenetre', 'escalade', 'porte'];
+export const PRIORITE_ARETES: readonly CapaciteArete[] = ['chute', 'enjamber', 'structure', 'escalade', 'porte'];
 
-/**
- * Largeur PLEINE du trait offert au geste, en pixels, PAR capacité : 28 pour un seuil, 9 pour les
- * traits d'escalade, de chute et de fenêtre (une même croisée, d'étage ou de plain-pied, garde sa
- * prise), 16 pour une structure ; le rayon de prise vaut la moitié, et le peintre trace à cette même
- * largeur. Donnée du dériveur : un 28 uniforme ferait mordre les gestes les uns sur les autres.
- */
-export const LARGEUR_PRISE_ARETE: Readonly<Record<CapaciteArete, number>> = {
-  structure: 16,
-  chute: 9,
-  fenetre: 9,
-  escalade: 9,
-  porte: 28,
-};
 
 /** Une arête et le geste qu'elle offre au contrôleur. */
 export interface AreteUtilisable {
@@ -89,8 +78,6 @@ export interface AreteUtilisable {
    *  et le survol tombe sur le jeton visé. TOUJOURS posée : une arête sans case à viser n'est pas une
    *  offre, et tous les dériveurs la construisent avant de rendre l'offre. */
   ancrage: Pt;
-  /** Largeur pleine du trait de prise, en pixels (`LARGEUR_PRISE_ARETE`). */
-  largeurPrise: number;
   /** Texte JOUEUR déjà résolu. */
   libelle: PlayerText;
   /** Combattant-structure visé par le geste de siège (`cliquerLaCase`). */
@@ -133,7 +120,7 @@ const vue = (visible: ReadonlySet<string>, a: Pt, b: Pt, z: number): boolean =>
  * la borde pas est une invariante VIOLÉE, qui LÈVE en se nommant au lieu de rendre un `null` qu'un
  * appelant avalerait en silence.
  */
-export function caseOpposee(arete: AreteUtilisable): Pt {
+export function caseOpposee(arete: Pick<AreteUtilisable, 'ancrage' | 'x' | 'y' | 'side' | 'z' | 'cle'>): Pt {
   const de = arete.ancrage;
   const [c1, c2] = cotes(arete.x, arete.y, arete.side);
   const memeCase = (c: Pt) => c.x === de.x && c.y === de.y;
@@ -170,7 +157,6 @@ function portes(ctx: ContexteAretes): AreteUtilisable[] {
       x: p.edge.x, y: p.edge.y, side: p.edge.side, z: p.z,
       capacite: 'porte',
       ancrage: { ...p.from, z: p.z },
-      largeurPrise: LARGEUR_PRISE_ARETE.porte,
       libelle: libellePortail(p),
       portail: p,
     });
@@ -204,13 +190,13 @@ const grimpablesParCase = memoByRef((scene: Scene): ReadonlyMap<string, WallSeg[
 
 /**
  * Les DÉNIVELÉS du mobile posé en (x, y, z), hors brouillard. FRANCHISSEMENTS : ses quatre cardinaux, sondés par
- * `planFranchissement` — un plan `fall` (dénivelé descendant, croisée franchissable comprise) donne une CHUTE, un plan
- * `enjamber` (croisée franchissable de plain-pied) une FENÊTRE. ESCALADE : chaque arête `climb` de sa couche qu'il
+ * `planFranchissement` — un plan `fall` (dénivelé descendant, arête franchissable comprise) donne une CHUTE, un plan
+ * `enjamber` (arête franchissable de plain-pied) une ENJAMBÉE. ESCALADE : chaque arête `climb` de sa couche qu'il
  * BORDE ; on grimpe depuis sa case vers celle d'en face, le texte disant le sens du dénivelé.
  */
 function denivelesDuMobile(scene: Scene, x: number, y: number, z: number): Denivele[] {
   const offre = (e: { x: number; y: number; side: WallSide }, capacite: CapaciteArete, libelle: MsgKey, vars?: Record<string, number>): Denivele => ({
-    arete: { cle: cleArete(e.x, e.y, e.side, z), x: e.x, y: e.y, side: e.side, z, capacite, ancrage: { x, y, z }, largeurPrise: LARGEUR_PRISE_ARETE[capacite] },
+    arete: { cle: cleArete(e.x, e.y, e.side, z), x: e.x, y: e.y, side: e.side, z, capacite, ancrage: { x, y, z } },
     libelle,
     vars,
   });
@@ -220,7 +206,7 @@ function denivelesDuMobile(scene: Scene, x: number, y: number, z: number): Deniv
     if (!e) continue;
     const plan = planFranchissement(scene, { x, y, z }, { x: x + dx, y: y + dy, z });
     if (plan.kind === 'fall') out.push(offre(e, 'chute', 'arete.sauterEnBas', { m: Math.round(plan.metres) }));
-    if (plan.kind === 'enjamber') out.push(offre(e, 'fenetre', 'arete.enjamberFenetre'));
+    if (plan.kind === 'enjamber') out.push(offre(e, 'enjamber', aretesA(scene, e.x, e.y, e.side, z).some((w) => w.window) ? 'arete.enjamberFenetre' : 'arete.enjamber'));
   }
   for (const w of grimpablesParCase(scene).get(`${x},${y},${z}`) ?? []) {
     const [c1, c2] = cotes(w.x, w.y, w.side);
@@ -259,6 +245,32 @@ export function casesADenivele(scene: Scene, z: number, cat: Catalogue = catalog
   return cases;
 }
 
+/** Un franchissement que le geste `franchirLArete` joue depuis la case `de` : son argument `vers`, la case d'arrivée et le
+ *  Mouvement (cases) qu'il coûte à un mobile sans Trait de grimpe (LDB 15 l.55). */
+export interface Franchissement {
+  de: Pt;
+  vers: Pt;
+  arrivee: Pt;
+  mouvement: number;
+}
+
+const franchissementsParScene = memoByRefDeps<Scene, readonly Franchissement[]>();
+
+/** Les franchissements de `scene` qu'un mobile mène de lui-même, d'une case où il se tient (`casesADenivele`) : enjamber
+ *  et escalader, chacun le geste que le pas offre (`capaciteDuPas`). La chute ouvre la déclaration du tombant (`pendingFall`, LDB 15 l.82). Calculés une fois par scène. PUR. */
+export function franchissementsDeLaScene(scene: Scene, cat: Catalogue = catalogueDuProcessus()): readonly Franchissement[] {
+  const mpt = sceneMetresPerTile(scene);
+  return franchissementsParScene(scene, [cat], () => scene.layers.flatMap(({ z }) => casesADenivele(scene, z, cat).flatMap(({ x, y }) =>
+    denivelesDe(scene, x, y, z).flatMap(({ arete }): Franchissement[] => {
+      const de = { x, y, z };
+      const vers = caseOpposee(arete);
+      if (capaciteDuPas(scene, de, vers) !== arete.capacite) return [];
+      if (arete.capacite === 'escalade') return [{ de, vers, arrivee: vers, mouvement: mouvementDEscalade(scene, de, vers, mpt) }];
+      const plan = arete.capacite === 'enjamber' ? planFranchissement(scene, de, vers, cat) : null;
+      return plan?.kind === 'enjamber' ? [{ de, vers, arrivee: { ...plan.to, z: plan.to.z ?? z }, mouvement: mouvementDeLEnjambee(plan.allege, mpt) }] : [];
+    }))));
+}
+
 /** DÉNIVELÉS de capacité `capacite` : ceux du contrôleur posé sur la couche active (`denivelesDe`) dont une des
  *  deux cases est éclaircie. */
 const deniveles = (capacite: CapaciteArete) => ({ scene, visible, controleur, activeZ }: ContexteAretes): AreteUtilisable[] =>
@@ -282,7 +294,7 @@ function structures(ctx: ContexteAretes): AreteUtilisable[] {
     if (!w.structure || (w.z ?? 0) !== activeZ || (w.side !== 'N' && w.side !== 'E')) continue;
     if (structureIsDown(scene, w) || porteMasquee(scene, w)) continue;
     const z = w.z ?? 0;
-    const cid = `structure-${w.x}-${w.y}-${w.side}-${z}`;
+    const cid = idDeLaStructure(w);
     const sc = inBattleId(battle, cid);
     if (!sc) continue;
     const [c1, c2] = cotes(w.x, w.y, w.side);
@@ -292,7 +304,6 @@ function structures(ctx: ContexteAretes): AreteUtilisable[] {
       x: w.x, y: w.y, side: w.side, z,
       capacite: 'structure',
       ancrage: { x: w.x, y: w.y, z },
-      largeurPrise: LARGEUR_PRISE_ARETE.structure,
       libelle: nomDe(sc),
       cid,
     });
@@ -303,7 +314,7 @@ function structures(ctx: ContexteAretes): AreteUtilisable[] {
 const DERIVEURS: Readonly<Record<CapaciteArete, (ctx: ContexteAretes) => AreteUtilisable[]>> = {
   structure: structures,
   chute: deniveles('chute'),
-  fenetre: deniveles('fenetre'),
+  enjamber: deniveles('enjamber'),
   escalade: deniveles('escalade'),
   porte: portes,
 };

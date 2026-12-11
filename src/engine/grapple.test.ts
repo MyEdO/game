@@ -1,3 +1,4 @@
+import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { areGrappling, setGrapple, clearGrapple, grappleTierMod, grappleEnvMod, peutEtreEmpoigne } from './grapple';
@@ -5,7 +6,7 @@ import { combineMods } from './combat';
 import { applyOps } from './ops';
 import { reglesDEmpoignade } from '../data/schemas/catalogue/documentsDeCombat';
 import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import type { Combatant, ModLine } from './types';
+import { verser, type Combatant, type ModLine, type ModificateursDuTest } from './types';
 import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 
@@ -50,7 +51,7 @@ const EMPOIGNADE = reglesDEmpoignade(cat);
 const C = (id: string, p?: Partial<Combatant>): Combatant => (blessuresSurLeProfil({
   id, name: id, kind: 'heros',
   characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 30, force: 40, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-  wounds: blessuresDeBase(12), advantage: 0, conditions: [], movement: 4, skills: [], talents: [],
+  wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
   engagedWith: [], pos: { x: 0, y: 0 }, size: 'moyenne', weapons: [], items: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
   ...p,
@@ -81,23 +82,22 @@ describe('areGrappling / setGrapple / clearGrapple — relation symétrique + pu
 describe('grappleTierMod — bonus de tiers, rangée du catalogue reçu selon l’Avantage de la cible (LDB 14 l.169)', () => {
   it('attaquant hors-Empoignade, cible au PLUS FAIBLE Avantage → rangée `avantage-le-plus-faible`', () => {
     const att = C('att');
-    const lowAdv = C('low', { advantage: 1 });
-    const partner = C('high', { advantage: 3 });
+    const lowAdv = C('low', { advantage: elanFixe(1)});
+    const partner = C('high', { advantage: elanFixe(3)});
     setGrapple(lowAdv, partner);
     const m = grappleTierMod(att, lowAdv, partner, cat);
-    expect(m).not.toBeNull();
-    expect(m!.value).toBe(25);
+    expect(m).toMatchObject({ value: 25 });
   });
   it('cible au PLUS FORT Avantage → rangée `avantage-le-plus-fort`', () => {
     const att = C('att');
-    const lowAdv = C('low', { advantage: 1 });
-    const partner = C('high', { advantage: 3 });
+    const lowAdv = C('low', { advantage: elanFixe(1)});
+    const partner = C('high', { advantage: elanFixe(3)});
     setGrapple(lowAdv, partner);
     const m = grappleTierMod(att, partner, lowAdv, cat);
-    expect(m!.value).toBe(15);
+    expect(m).toMatchObject({ value: 15 });
   });
   it('attaquant PARTIE à l’Empoignade → AUCUN bonus', () => {
-    const a = C('a', { advantage: 2 }), b = C('b', { advantage: 0 });
+    const a = C('a', { advantage: elanFixe(2)}), b = C('b', { advantage: elanFixe(0)});
     setGrapple(a, b);
     expect(grappleTierMod(a, b, a, cat)).toBeNull(); // a est partie prenante (Empoigné avec b)
   });
@@ -109,8 +109,8 @@ describe('grappleTierMod — bonus de tiers, rangée du catalogue reçu selon l�
    *  circonstances (`LDB 14 l.48`, `l.95`, #1218). En famille `jet`, le +20 s'ajoutait hors plafond. */
   it('est une CIRCONSTANCE : sous des circonstances saturées, le bonus est absorbé (#1218)', () => {
     const att = C('att');
-    const low = C('low', { advantage: 1 });
-    const high = C('high', { advantage: 3 });
+    const low = C('low', { advantage: elanFixe(1)});
+    const high = C('high', { advantage: elanFixe(3)});
     setGrapple(low, high);
     const m = grappleTierMod(att, low, high, cat)!;
     expect(m.famille).toBe('circonstance');
@@ -121,17 +121,19 @@ describe('grappleTierMod — bonus de tiers, rangée du catalogue reçu selon l�
       { label: 'À Terre', value: 20, famille: 'circonstance' },
     ];
     expect(combineMods(satures, cat)).toBe(60);
-    expect(combineMods([...satures, m], cat), 'absorbé : +60 (en famille `jet` : +85)').toBe(60);
+    const avecLeTiers: ModificateursDuTest = { mods: [...satures], modsDR: [], sources: [] };
+    verser(avecLeTiers, m);
+    expect(combineMods(avecLeTiers.mods, cat), 'absorbé : +60 (en famille `jet` : +85)').toBe(60);
     // Hors saturation, le classement ne déplace aucun chiffre.
-    expect(combineMods([m], cat)).toBe(25);
+    expect(combineMods(avecLeTiers.mods.slice(satures.length), cat)).toBe(25);
   });
   it('grappleEnvMod résout le partenaire dans la liste de combat', () => {
     const att = C('att');
-    const low = C('low', { advantage: 0 });
-    const high = C('high', { advantage: 4 });
+    const low = C('low', { advantage: elanFixe(0)});
+    const high = C('high', { advantage: elanFixe(4)});
     setGrapple(low, high);
     const m = grappleEnvMod(att, low, [att, low, high], cat);
-    expect(m!.value).toBe(25); // low a l'Avantage le plus faible
+    expect(m).toMatchObject({ value: 25 }); // low a l'Avantage le plus faible
     expect(grappleEnvMod(low, high, [att, low, high], cat)).toBeNull(); // low EST partie à l'Empoignade
   });
 });

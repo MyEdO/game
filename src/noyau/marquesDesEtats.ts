@@ -12,6 +12,7 @@ import { isPsychAfflictionActive } from '../engine/psychology';
 import type { CATEGORY_BY_SOURCE_KIND, Combatant, EffectSource } from '../engine/types';
 import { renduDuSort } from './effetsDeLAppel';
 import type { BattleState, ShootingStance } from './etat';
+import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs';
 
 /** Ce qu'une cause fait perdre au prochain tour de son porteur : son tour entier, son Action ou son Mouvement. */
 export type PerteDuTour = 'tour' | 'action' | 'mouvement';
@@ -46,7 +47,7 @@ export interface MarqueDEtat {
 export const TEINTE_DE_LA_MARQUE = '#d8d0b8';
 
 /** Le dataset de chaque nature d'entité dont les entrées composent les champs de marque (`champsDeMarque`). */
-const DATASET_DE_MARQUE = { etat: 'etats', psychologie: 'psychologies', action: 'actions' } as const satisfies Partial<typeof CATEGORY_BY_SOURCE_KIND>;
+const DATASET_DE_MARQUE = { etat: 'etats', psychologie: 'psychologies', action: 'actions', talent: 'talents' } as const satisfies Partial<typeof CATEGORY_BY_SOURCE_KIND>;
 
 const familleDuVisuel = (visuel: VisuelDeMarque): 'flammes' | 'marques' =>
   visuelDeLumiereSchema.safeParse(visuel).success ? 'flammes' : 'marques';
@@ -81,7 +82,8 @@ export function marqueDeLEntite(id: EffectSource, cat: Catalogue = catalogueDuPr
 /** Les pertes du prochain tour de `c`, une par cause : son tour entier quand une même cause lui ôte Action et
  *  Mouvement. */
 function pertesDuTour(c: Combatant): { cause: EffectSource; perte: PerteDuTour }[] {
-  const { loseNextAction: action, loseNextMovement: mouvement } = c;
+  const action = c.loseNextAction && { kind: c.loseNextAction.kind, id: c.loseNextAction.id };
+  const mouvement = c.loseNextMovement;
   if (action && mouvement && action.kind === mouvement.kind && action.id === mouvement.id) return [{ cause: action, perte: 'tour' }];
   return [...(action ? [{ cause: action, perte: 'action' as const }] : []), ...(mouvement ? [{ cause: mouvement, perte: 'mouvement' as const }] : [])];
 }
@@ -92,6 +94,10 @@ const actionJouee = (cat: Catalogue, run: string): EffectSource => ({ kind: 'act
 /** Les actions qui basculent les postures de tir armées `stance` (`actions.json › stance`). */
 const posturesDeTir = (stance: ShootingStance | undefined, cat: Catalogue): EffectSource[] =>
   collectionDuCatalogue('actions', cat).flatMap((a) => (a.stance && stance?.[a.stance] ? [{ kind: 'action' as const, id: a.id }] : []));
+
+/** Les actions qui basculent le mode de touche armé `mode` (`actions.json › modeDeTouche`). */
+const modeDeTouche = (mode: ModeDeTouche | undefined, cat: Catalogue): EffectSource[] =>
+  collectionDuCatalogue('actions', cat).flatMap((a) => (mode && a.modeDeTouche === mode ? [{ kind: 'action' as const, id: a.id }] : []));
 
 /** La clé d'une marque, l'entité et sa perte. */
 export const cleDeLaMarque = (m: MarqueDEtat): string => `${m.id.kind}:${m.id.id}:${m.perte ?? ''}`;
@@ -107,11 +113,10 @@ export function marquesDuCombattant(c: Combatant, battle: Pick<BattleState, 'sta
     ...(c.activeEffects ?? []).flatMap((e) => (e.source ? [marqueDeLEntite(e.source, cat)] : [])),
     ...(c.aiming ? [marqueDeLEntite(actionJouee(cat, 'prendreLaVisee'), cat)] : []),
     ...(c.defensiveStance ? [marqueDeLEntite(actionJouee(cat, 'prendreLaDefensive'), cat)] : []),
-    ...(c.pushbackMode ? [marqueDeLEntite(actionJouee(cat, 'basculerLaRepousse'), cat)] : []),
+    ...modeDeTouche(c.modeDeTouche, cat).map((id) => marqueDeLEntite(id, cat)),
     ...posturesDeTir(battle?.stances?.[c.id], cat).map((id) => marqueDeLEntite(id, cat)),
     ...(c.focus ? [marqueDeLEntite(actionJouee(cat, 'focaliserLeSort'), cat, { sort: c.focus.spell })] : []),
     ...(c.dispel ? [marqueDeLEntite(actionJouee(cat, 'dissiperLeSort'), cat, { sort: c.dispel.spellId })] : []),
-    ...((c.distractedRounds ?? 0) > 0 ? [marqueDeLEntite(actionJouee(cat, 'tenterDeDistraire'), cat)] : []),
     ...pertesDuTour(c).map(({ cause, perte }) => marqueDeLEntite(cause, cat, { perte })),
   ];
   const vues = new Set<string>();

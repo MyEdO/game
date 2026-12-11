@@ -1,11 +1,10 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ligneDeTexte } from '../engine/journal';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { seedBattleRng } from './battleRng';
-import { resolveCasting, resolveCounterspell, resolveFocus, castingValue, castTestOf, castTestDRMods, incantationArcane } from '../engine/magic';
+import { resolveCasting, resolveFocus, castingValue, castTestDRMods, incantationArcane } from '../engine/magic';
 import type { SpellLike } from '../engine/magic';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
-import { evaluateTest } from '../engine/tests';
+import { evaluateTest, cibleDuTest } from '../engine/tests';
 import { setDesFixes } from '../engine/fixedDie';
 import { findSpellById } from '../data/index';
 import type { Combatant } from '../engine/types';
@@ -13,6 +12,7 @@ import { deFixe } from '../engine/dice.testkit';
 import { applyOps } from '../engine/ops';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -24,24 +24,16 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  *   2. dé SAISI (option de confort « Dés fixés ») ;
  *   3. dé de RÉSILIENCE (LDB 17 l.68 : « au lieu de lancer les dés pour un Test, vous choisissez le
  *      résultat »), au-dessus de son plancher.
- * Mesuré sur les DEUX Tests de la famille, dont la PORTÉE diffère :
- *   - incantation (LDB 46 l.22-24 : « Pour lancer un Sort, effectuez un Test de Langue (Magick) ») —
- *     Talent lié (LDB 10 l.19) ET armure « Repousser les Vents » (LDB 46 l.150 : « tout Lanceur de
- *     Sorts portant une armure subit une pénalité de -1 DR à tous ses Tests d'Incantation et de
- *     Focalisation, pour chaque PA sur la Localisation la mieux protégée du corps ») ;
- *   - Contre-sort (LDB 46 l.156 : « Effectuez un Test opposé de Langue (Magick) ») — Talent lié
- *     SEUL : l'armure ne porte pas hors des Tests d'Incantation et de Focalisation (l.150 · l.22-24).
+ * Mesuré sur l'incantation : Talent lié et armure. LDB 46 l.22-24, l.150 ; LDB 10 l.19. Les trois voies du
+ * Contre-sort, sur sa bande : `contre-sort-en-etapes.hors-store.test.ts`.
  */
 const PA = 2;
 /** Diction instinctive ×1 : « +1 DR pour toute utilisation réussie de la Compétence liée au Talent »
- *  (LDB 10 l.19) — la Compétence liée est Langue (Magick), celle des DEUX Tests. */
+ *  (LDB 10 l.19) — la Compétence liée est Langue (Magick). */
 const TALENT = 1;
 /** Dé COMMUN aux trois voies : `bestForcedRoll` rend 01 en policy standard, seule valeur que la voie
  *  Résilience choisit d'elle-même. */
 const DE = 1;
-/** Incantation ENNEMIE figée — DR 0 : le plancher du Test opposé (`castT.sl + 1` = 1) ne masque pas
- *  le DR mesuré. */
-const ENEMY_CAST = { cast: true, roll: 20, target: 50, sl: 0, isCritical: false, isFumble: false };
 /** Sort du lanceur : NI 0 (`flechette`) — le plancher « le Sort PART » de la Résilience ne masque pas
  *  le DR mesuré non plus. */
 const SPELL_ID = 'flechette';
@@ -51,7 +43,7 @@ const RNG_DE = deFixe(DE);
 const mk = (id: string, kind: Combatant['kind'] = 'heros'): Combatant => (blessuresSurLeProfil({
   id, name: id, label: id, kind,
   characteristics: { force: 40, dexterite: 40, agilite: 40, endurance: 40, 'force-mentale': 40, 'capacite-de-combat': 45, 'capacite-de-tir': 45, initiative: 40, intelligence: 40, sociabilite: 40 },
-  wounds: blessuresDeBase(10), advantage: 0, conditions: [], traumas: [],
+  wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], traumas: [],
   resilience: 3, fortune: 2, weapons: [],
   items: [{ id: 'a1', kind: 'armor', label: 'Plastron', equipped: true, pa: PA, locs: ['corps'] }],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -62,27 +54,18 @@ const mk = (id: string, kind: Combatant['kind'] = 'heros'): Combatant => (blessu
 
 const st = () => banc.getState() as unknown as Record<string, (...a: unknown[]) => void>;
 const P = <T,>(k: string): T => (banc.getState() as unknown as Record<string, T>)[k];
-const counterOf = () => P<{ participants: { result: { counter: { roll: number; sl: number } } }[] }>('pendingCounterspell').participants[0].result.counter;
 const castOf = () => P<{ result: { roll: number; sl: number } }>('pendingCast').result;
 
 let VALEUR = 0;
 /** DR du dé COMMUN sans aucun modificateur (ce que rendrait une voie DÉBRANCHÉE de la source). */
 let DR_NU = 0;
-/** DR attendu des trois voies du CONTRE-SORT : Talent lié seul. */
-let DR_DISSIPATION = 0;
 /** DR attendu des trois voies de l'INCANTATION : Talent lié et armure. */
 let DR_INCANTATION = 0;
 
-const openCounterspell = (result?: unknown) => banc.setState({
-  pendingCast: { casterId: 'E', targetId: 'A', spellId: SPELL_ID, missile: false, result: ENEMY_CAST },
-  pendingCounterspell: { participants: [{ id: 'A', interactive: true, declared: 'solo', ...(result ? { result } : {}) }] },
-} as never);
-
 const openCast = (roll: number, target: number) => banc.setState({
-  pendingCounterspell: null,
   pendingCast: {
     casterId: 'A', targetId: 'E', spellId: SPELL_ID, missile: false,
-    result: { cast: false, roll, target, sl: evaluateTest(roll, target).sl, isCritical: false, isFumble: false },
+    result: { cast: false, roll, target, sl: evaluateTest(roll, cibleDuTest(target)).sl, isCritical: false, isFumble: false },
   },
 } as never);
 
@@ -94,8 +77,7 @@ beforeEach(() => {
     net: { mode: 'local', mySeat: 0, roomCode: null, seatNames: {}, presence: {}, ownership: {} } as never,
   } as never);
   VALEUR = castingValue(A, incantationArcane());
-  DR_NU = evaluateTest(DE, VALEUR).sl;
-  DR_DISSIPATION = DR_NU + TALENT;
+  DR_NU = evaluateTest(DE, cibleDuTest(VALEUR)).sl;
   DR_INCANTATION = DR_NU + TALENT - PA;
   setDesFixes(true);
 });
@@ -103,47 +85,8 @@ beforeEach(() => {
 describe('modificateurs d’un Test d’incantation — une source, trois voies (#948)', () => {
   it('les DR attendus sont discernables du DR nu ET de tout plancher', () => {
     expect(DR_NU, 'le dé commun ne porte aucun DR à modifier').toBeGreaterThan(0);
-    expect(DR_DISSIPATION, 'contre-sort : DR attendu confondu avec le DR nu (modificateur inerte)').not.toBe(DR_NU);
     expect(DR_INCANTATION, 'incantation : DR attendu confondu avec le DR nu (modificateur inerte)').not.toBe(DR_NU);
-    expect(DR_INCANTATION, 'les deux portées rendent le même DR (l’écart d’armure ne se mesure pas)').not.toBe(DR_DISSIPATION);
-    expect(DR_DISSIPATION, 'contre-sort : le DR attendu ne dépasse pas le plancher du Test opposé — il serait mesuré au plancher').toBeGreaterThan(ENEMY_CAST.sl + 1);
     expect(DR_INCANTATION, 'incantation : le DR attendu n’atteint pas le NI du Sort — il serait mesuré au plancher « le Sort PART »').toBeGreaterThanOrEqual(findSpellById(SPELL_ID)!.cn ?? 0);
-  });
-
-  // ---- Contre-sort (LDB 46 l.156) : Talent lié SEUL, pas d'armure -------------------------------
-  it('contre-sort — voie 1 : le dé NATUREL passe par la source', () => {
-    const A = banc.getState().party[0];
-    const out = resolveCounterspell(A, castTestOf(ENEMY_CAST), RNG_DE);
-    expect(out.counter.roll).toBe(DE);
-    expect(out.counter.sl, 'jet naturel : DR autre que le Talent lié seul').toBe(DR_DISSIPATION);
-  });
-
-  it('contre-sort — voie 1 (store) : un jet RNG quelconque porte les mêmes modificateurs', () => {
-    seedBattleRng(12345);
-    openCounterspell();
-    st().jetLancer('contreSort', 'A');
-    const c = counterOf();
-    const nu = evaluateTest(c.roll, VALEUR).sl;
-    expect(c.sl, 'jet du store : DR autre que le Talent lié seul').toBe(c.roll <= VALEUR ? nu + TALENT : nu);
-  });
-
-  it('contre-sort — voie 2 : le dé SAISI passe par la source', () => {
-    openCounterspell({ dispelled: false, counter: { roll: 88, target: VALEUR, sl: -4, success: false, isDouble: true }, casterNetSL: 4, log: ligneDeTexte('') });
-    st().jetImposerLeResultat('contreSort', DE, 'A');
-    const c = counterOf();
-    expect(c.roll).toBe(DE);
-    expect(c.sl, 'dé fixé : DR autre que le Talent lié seul').toBe(DR_DISSIPATION);
-  });
-
-  it('contre-sort — voie 3 : la RÉSILIENCE passe par la source (dé par défaut, puis dé choisi)', () => {
-    openCounterspell();
-    st().jetForcerLaReussite('contreSort', 'A');
-    const c = counterOf();
-    expect(c.roll, 'la Résilience n’a pas pris son dé par défaut').toBe(DE);
-    expect(c.sl, 'Résilience : DR autre que le Talent lié seul').toBe(DR_DISSIPATION);
-
-    st().jetImposerLeResultat('contreSort', DE, 'A');
-    expect(counterOf().sl, 'Résilience + dé choisi : DR autre que le Talent lié seul').toBe(DR_DISSIPATION);
   });
 
   // ---- Incantation du lanceur (LDB 46 l.22-24) : Talent lié ET armure ---------------------------
@@ -241,8 +184,8 @@ describe('castTestDRMods — gates par composante (#948)', () => {
   it('+DR de Domaine pour la prochaine aventure (CRB 046 l.17) : l’Incantation et la Focalisation du seul Domaine visé', () => {
     const augure = NU();
     applyOps(augure, [
-      { op: 'skillDRBonus', skill: { id: 'langue', spec: 'magick' }, domaine: { id: 'cieux' }, bonus: 1, pourLaProchaineAventure: true },
-      { op: 'skillDRBonus', skill: { id: 'focalisation' }, domaine: { id: 'cieux' }, bonus: 1, pourLaProchaineAventure: true },
+      { op: 'skillDRBonus', skill: { id: 'langue', spec: 'magick' }, domaine: { id: 'cieux' }, bonus: 1, pourLaProchaineAventure: 'pendant' },
+      { op: 'skillDRBonus', skill: { id: 'focalisation' }, domaine: { id: 'cieux' }, bonus: 1, pourLaProchaineAventure: 'pendant' },
     ], { auteurId: null, idNeuf: idsDeTest, rng: deFixe(1), label: 'Augures' });
     for (const kind of ['incantation', 'focalisation'] as const) {
       expect(castTestDRMods(augure, kind, { spell: SORT('cieux') }) - castTestDRMods(NU(), kind, { spell: SORT('cieux') }), `${kind} d’un sort des Cieux`).toBe(1);
@@ -253,11 +196,9 @@ describe('castTestDRMods — gates par composante (#948)', () => {
 });
 
 /**
- * TROIS VOIES × DEUX NIVEAUX D'ARMURE, sur le chemin RÉEL du noyau — la portée arbitrée de l'armure
- * (LDB 46 l.150 · l.22-24 · l.156 : Incantation et Focalisation OUI, Contre-sort NON) se mesure ici
- * par la DIFFÉRENCE entre PA 0 et PA 2, sur chacune des trois voies. Une voie qui n'appliquerait pas
- * la source rendrait le même DR aux deux niveaux (Incantation/Focalisation) ou un DR différent
- * (Contre-sort).
+ * TROIS VOIES × DEUX NIVEAUX D'ARMURE, sur le chemin RÉEL du noyau — la portée de l'armure
+ * (LDB 46 l.150 · l.22-24) se mesure ici par la DIFFÉRENCE entre PA 0 et PA 2, sur chacune des trois voies. Une voie
+ * qui n'appliquerait pas la source rendrait le même DR aux deux niveaux.
  */
 const PAS = [0, 2] as const;
 /** Sort de Focalisation : Domaine Bête (`bete`), NI 3 — le sorcier possède Focalisation (bete). */
@@ -280,13 +221,13 @@ const poser = (hero: Combatant, extra: Record<string, unknown> = {}) => banc.set
   party: [hero],
   battle: { combatants: [hero, mk('E', 'ennemi')], log: [], order: ['A', 'E'], turn: 0, round: 1 } as never,
   net: { mode: 'local', mySeat: 0, roomCode: null, seatNames: {}, presence: {}, ownership: {} } as never,
-  pendingCast: null, pendingCounterspell: null, pendingCastOpposition: null, pendingFocus: null,
+  pendingCast: null, pendingCastOpposition: null, pendingFocus: null,
   ...extra,
 } as never);
 
 const focusOf = () => P<{ result: { roll: number; dr: number } }>('pendingFocus').result;
 const openFocus = () => banc.setState({
-  pendingFocus: { casterId: 'A', spellId: FOCUS_SPELL, result: { dr: 0, isCritical: false, isFumble: false, roll: 88, target: FOCUS_TARGET, sl: -4 } },
+  pendingFocus: { casterId: 'A', spellId: FOCUS_SPELL, result: { dr: 0, isCritical: false, isFumble: false, roll: 88, target: FOCUS_TARGET, sl: drFixe(-4) } },
 } as never);
 
 describe('Focalisation — trois voies, même DR à dé égal (#948)', () => {
@@ -322,37 +263,16 @@ describe('Focalisation — trois voies, même DR à dé égal (#948)', () => {
 });
 
 /**
- * PORTÉE de l'armure sur les TROIS voies, Contre-sort ET incantation (#948, cf. `castTestDRMods`,
- * `engine/magic.ts`) : à dé égal, PA 0 et PA 2 rendent le MÊME DR de Contre-sort (l'armure n'y
- * porte pas, LDB 46 l.150 · l.22-24 · l.156) et un DR d'Incantation qui DIFFÈRE de 2 (elle y porte).
+ * PORTÉE de l'armure sur les TROIS voies de l'incantation (#948, cf. `castTestDRMods`, `engine/magic.ts`) : à dé
+ * égal, PA 0 et PA 2 rendent un DR d'Incantation qui DIFFÈRE de 2. LDB 46 l.150
  */
 describe('portée de l’armure — trois voies × PA 0/2 (#948)', () => {
-  
-  const csDR = (pa: number) => {
-    const hero = lanceur(pa);
-    const castT = castTestOf(ENEMY_CAST);
-    // Voie 1 — jet naturel du moteur (celui de `FLOWS.contreSort.resolve`).
-    const naturel = resolveCounterspell(hero, castT, RNG_DE).counter.sl;
-    // Voie 2 — dé saisi.
-    poser(hero, { pendingCast: { casterId: 'E', targetId: 'A', spellId: SPELL_ID, missile: false, result: ENEMY_CAST },
-      pendingCounterspell: { participants: [{ id: 'A', interactive: true, declared: 'solo', result: { dispelled: false, counter: { roll: 88, target: castingValue(hero, incantationArcane()), sl: -4, success: false, isDouble: true }, casterNetSL: 4, log: ligneDeTexte('') } }] } });
-    setDesFixes(true);
-    st().jetImposerLeResultat('contreSort', DE, 'A');
-    const saisi = counterOf().sl;
-    // Voie 3 — Résilience.
-    poser(hero, { pendingCast: { casterId: 'E', targetId: 'A', spellId: SPELL_ID, missile: false, result: ENEMY_CAST },
-      pendingCounterspell: { participants: [{ id: 'A', interactive: true, declared: 'solo' }] } });
-    st().jetForcerLaReussite('contreSort', 'A');
-    const resil = counterOf().sl;
-    return { naturel, saisi, resil };
-  };
-
   const incDR = (pa: number) => {
     const hero = lanceur(pa);
     const cible = castingValue(hero, incantationArcane());
     const naturel = resolveCasting(hero, findSpellById(SPELL_ID)!, RNG_DE).sl;
     const pending = { casterId: 'A', targetId: 'E', spellId: SPELL_ID, missile: false,
-      result: { cast: false, roll: 88, target: cible, sl: evaluateTest(88, cible).sl, isCritical: false, isFumble: false } };
+      result: { cast: false, roll: 88, target: cible, sl: evaluateTest(88, cibleDuTest(cible)).sl, isCritical: false, isFumble: false } };
     poser(hero, { pendingCast: pending });
     setDesFixes(true);
     st().jetImposerLeResultat('incantation', DE);
@@ -362,15 +282,6 @@ describe('portée de l’armure — trois voies × PA 0/2 (#948)', () => {
     const resil = castOf().sl;
     return { naturel, saisi, resil };
   };
-
-  it('contre-sort : les trois voies s’accordent, et l’armure ne change RIEN (PA 0 === PA 2)', () => {
-    const a = csDR(0), b = csDR(2);
-    expect(a.saisi, 'PA 0 — dé saisi hors de la source').toBe(a.naturel);
-    expect(a.resil, 'PA 0 — Résilience hors de la source').toBe(a.naturel);
-    expect(b.saisi, 'PA 2 — dé saisi hors de la source').toBe(b.naturel);
-    expect(b.resil, 'PA 2 — Résilience hors de la source').toBe(b.naturel);
-    expect(b.naturel, 'l’armure pénalise le Contre-sort (LDB 46 l.150 ne vise que l’Incantation et la Focalisation)').toBe(a.naturel);
-  });
 
   it('incantation : les trois voies s’accordent, et l’armure retire bien 2 DR (PA 0 − PA 2 = 2)', () => {
     const a = incDR(0), b = incDR(2);

@@ -8,20 +8,21 @@
  * Contrats POSITIFS, un par surface : sous chacune la conversation ne répond pas ; au témoin, elle
  * répond.
  */
-import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { ligneDeTexte } from '../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Jeu } from './etat';
 import { conversationRepond } from './dialogue';
 import { withActingSeat } from './netOwnership';
-import { groupeVitrineDeScenario } from '../scenes/test-scenarios/_heros';
 import type { Dialogue } from './monde/scene';
 import { t } from '../i18n';
 import { texteDe } from '../engine/journal.testkit';
 
+const catalogue = catalogueDeTest({});
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue }); });
 
 const dlg: Dialogue = {
   id: 'd-surface', start: { id: 'n1' },
@@ -35,7 +36,7 @@ const dlg: Dialogue = {
 function temoin(over: Partial<Jeu> = {}) {
   banc.setState({
     screen: 'campaign', mode: 'exploration', battle: null, scene: null, flags: {}, journal: [],
-    party: groupeVitrineDeScenario(idsDeTest), dialogueHistory: [], merchant: null, tavernGames: null,
+    party: [combattantDeTest({ id: 'h', kind: 'heros' })], dialogueHistory: [], merchant: null, tavernGames: null,
     document: null, pendingLoot: null, pendingTest: null, pendingLogQueue: [], pendingOrders: [],
     worldMapOpen: false, port: null, landMarket: null,
     dialogue: { dialogue: dlg, nodeId: 'n1', session: 1 },
@@ -94,7 +95,7 @@ describe('conversationRepond — une surface qui tient la main suspend la conver
   });
 
   it('file de journal ou commande d’interlude en souffrance : aucune surface, elle répond', () => {
-    temoin({ pendingLogQueue: [{ entree: ligneDeTexte('x') }], pendingOrders: [{ heroId: 'h', trappingId: 't' }] });
+    temoin({ pendingLogQueue: [{ entree: ligneDeTexte('x') }], pendingOrders: [{ genre: 'commande', heroId: 'h', trappingId: 't' }] });
     expect(repond()).toBe(true);
   });
 });

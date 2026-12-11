@@ -72,7 +72,7 @@ export const VERBES_DU_JET_PSY = ['depenserLaDetermination'] as const satisfies 
 /** Le flux de jet (`FLOW_VERBS`) de chaque étape-jet de COMBAT : ses verbes (pose du dé, relance, Fortune…) et ses
  *  réglages (`REGLAGES_DU_JET`) s'ajoutent à son drive. Un flux multi déclare ses `rangees`, que ses verbes
  *  désignent par leur id (`pid`). `reactives` : les fenêtres que l'étape ouvre en son sein, dans l'ordre de la chaîne
- *  réelle (`resolveCastChain` : le Contre-sort précède l'opposition). `verbes` : les verbes généraux que l'étape offre.
+ *  réelle (`jetValider('incantation')` puis `jetValider('opposition')`). `verbes` : les verbes généraux que l'étape offre.
  *  Record total : un `jet` neuf nomme son flux. */
 export const FENETRE_DU_JET: Record<NonNullable<CascadeStep['jet']>, { flux: FlowKey; rangees?: (s: Jeu) => readonly RangeeDeFenetre[] | undefined; reactives?: readonly FenetreReactive[]; verbes?: VerbesDeFenetre }> = {
   attaque: { flux: 'attaque' },
@@ -81,9 +81,6 @@ export const FENETRE_DU_JET: Record<NonNullable<CascadeStep['jet']>, { flux: Flo
   incantation: {
     flux: 'incantation',
     reactives: [
-      // Contre-sort : la fenêtre a une PHASE 1 de déclaration (#1042/#1059) — la cadence déclare les
-      // rangées de CE siège (« contrer seul » = le geste que le joueur posait en lançant) avant de rouler.
-      { flux: 'contreSort', rangees: (s) => s.pendingCounterspell?.participants, drive: [{ verbe: 'jetRegler', flux: 'contreSort', reglage: 'declaration', toutes: true, valeur: 'solo' }, { verbe: 'jetLancer', flux: 'contreSort' }, { verbe: 'jetValider', flux: 'contreSort' }] },
       { flux: 'opposition', rangees: (s) => s.pendingCastOpposition?.participants, drive: [{ verbe: 'jetLancer', flux: 'opposition' }, { verbe: 'jetValider', flux: 'opposition' }] },
     ],
   },
@@ -180,8 +177,9 @@ const idDEtape = (e: CascadeStep): string => e.id;
  *  sinon l'id de l'étape. */
 const pidDuFlux = (cle: 'cascade' | 'cascadeEnBande') => (e: CascadeStep): string | undefined =>
   (FLOW_VERBS[cle].pidIsActor ? idDeLaRangeeDue(e.participants) : e.id);
-/** Les réglages du flux `cascade` qui sont chacun une interaction d'étape (`regleePar`), et ne se jouent que sur elle. */
-const REGLAGES_D_ETAPE = ['choix', 'quantite'] as const;
+/** Les réglages du flux `cascade` qui ne se jouent que sur l'étape : chacun une interaction d'étape (`regleePar`), ou
+ *  l'issue d'une étape-jet, un geste par option (`fenetreDuJeu`). */
+const REGLAGES_D_ETAPE = ['choix', 'quantite', 'issue'] as const;
 type ReglageDEtape = (typeof REGLAGES_D_ETAPE)[number];
 
 /** L'interaction d'étape que joue le flux de cascade `cle` : son flux, ses verbes, lus à l'usage (`reglagesDuJet.ts` est
@@ -195,7 +193,7 @@ const joueePar = (cle: 'cascade' | 'cascadeEnBande', verbes: VerbesDeFenetre = A
 
 /** L'interaction d'étape que règle le seul réglage `reglage` du flux `cascade`, sur l'étape (`pid`), d'après la lecture
  *  `lecture` ; lue à l'usage, comme `joueePar`. */
-const regleePar = (reglage: ReglageDEtape, lecture: (g: GesteDuJeu) => (e: CascadeStep) => Reglage) => {
+const regleePar = (reglage: Exclude<ReglageDEtape, 'issue'>, lecture: (g: GesteDuJeu) => (e: CascadeStep) => Reglage) => {
   const geste = (): GesteDuJeu => ({ verbe: VERBE_DE_REGLAGE, flux: 'cascade', reglage });
   return { get gestes() { return [geste()]; }, pid: idDEtape, get reglage() { return lecture(geste()); } };
 };
@@ -234,8 +232,8 @@ const choixDe = (cle: string): GesteDuJeu[] => axesDeLaFenetre(cle).map((axe) =>
 /** Les gestes qu'une fenêtre DÉCLARE : le drive (ou l'`autoDrive`) de sa politique, les gestes de ses `flux`, ses
  *  choix (`choixDe`), ses `verbes`, puis ses issues (`issuesDe`). */
 export function gestesDeLaFenetre(def: ModalDef | HorsModalDef): readonly GesteDuJeu[] {
-  const premiers = 'auto' in def ? gestesDuDrive(def.auto) : [];
-  return uniques([...premiers, ...(def.flux ?? []).flatMap(gestesDuFlux), ...choixDe(def.key), ...nommes(def.verbes ?? []), ...issuesDe(def)]);
+  const premiers = 'auto' in def ? [...gestesDuDrive(def.auto), ...(def.flux ?? []).flatMap(gestesDuFlux)] : [];
+  return uniques([...premiers, ...choixDe(def.key), ...nommes(def.verbes ?? []), ...issuesDe(def)]);
 }
 
 /** Les gestes d'une étape-jet de COMBAT : son drive (`JET_AUTO`), ou celui de la fenêtre réactive ouverte dans l'étape
@@ -317,26 +315,25 @@ export function fenetreDuJeu(s: Jeu): FenetreDuJeu | null {
     }
     const parInteraction = etape ? VERBES_D_INTERACTION[stepInteraction(etape)] : null;
     const flux = parInteraction?.flux;
-    return { cle, proprietaire, gestes: uniques([...(parInteraction?.gestes ?? []), ...NAVIGATION_DE_CASCADE]), flux: [...new Set<FlowKey>([...(flux ? [flux] : []), 'cascade'])], ...avecPid(etape && parInteraction?.pid(etape)), ...(flux ? { drive: [{ verbe: NOM_DU_VERBE_DE_JET.lancer, flux }, NAVIGATION_DE_CASCADE[0]] } : {}), ...(etape ? { etape } : {}) };
+    // Les issues d'une étape-jet hors de son défaut (`MonoSpec.issues`), un réglage `cascade.issue` chacune ; son défaut
+    // est la validation de l'étape.
+    const issues = etape?.target != null ? (etape.options ?? []).filter((o) => o.key !== etape.defaultChoice).map((o): GesteDuJeu => ({ verbe: VERBE_DE_REGLAGE, flux: 'cascade', reglage: 'issue', valeur: o.key })) : [];
+    return { cle, proprietaire, gestes: uniques([...(parInteraction?.gestes ?? []), ...issues, ...NAVIGATION_DE_CASCADE]), flux: [...new Set<FlowKey>([...(flux ? [flux] : []), 'cascade'])], ...avecPid(etape && parInteraction?.pid(etape)), ...(flux ? { drive: [{ verbe: NOM_DU_VERBE_DE_JET.lancer, flux }, NAVIGATION_DE_CASCADE[0]] } : {}), ...(etape ? { etape } : {}) };
   }
   const hors = (HORS_MODAL as readonly HorsModalDef<(typeof HORS_MODAL)[number]['key']>[]).find((d) => d.tientLaMain && pendingOuvert(s[d.pendingKey]));
-  if (hors) return { cle: hors.key, proprietaire: hors.owner(s), gestes: gestesDeLaFenetre(hors), flux: hors.flux ?? [], ...driveDeLIssue(hors) };
+  if (hors) return { cle: hors.key, proprietaire: hors.owner(s), gestes: gestesDeLaFenetre(hors), flux: [], ...driveDeLIssue(hors) };
   const surface = SURFACES_A_ISSUE.find((d) => d.tientLaMain(s));
   return surface ? { cle: surface.key, proprietaire: undefined, gestes: gestesDeLaSurface(surface), flux: [], ...driveDeLIssue(surface) } : null;
 }
 
 /**
  * FENÊTRES RÉACTIVES à drive ouvertes DANS une étape-jet (`FENETRE_DU_JET[…].reactives`) et leur drive d'auto-cadence (#1030) :
- * celles de l'étape `jet:'incantation'` (Contre-sort #1028, opposition de cible #949), et la fuite du Désengagement (#5042). Le drive de l'ÉTAPE n'en traverse aucune :
- * `jetValider('incantation')` s'abstient sous Contre-sort (la Dissipation se résout AVANT, `LDB 46 l.156`) et
- * `jetValider('opposition')` refuse d'agréger tant qu'une rangée interactive n'a pas jeté — `autoDrive` y
- * re-tirait donc à vide (l'opposition allant jusqu'à se RÉOUVRIR à chaque passage, jets compris).
- * POLITIQUE du drive (pas une règle) : chaque rangée jouable ICI jette, puis « Appliquer » — les issues
- * restent tranchées par les agrégations canoniques (`jetValider('contreSort')` #1040, `jetValider('opposition')`),
- * et les rangées non surfacées par leurs chemins existants (`applyCounterspellFallback`, jets témoins
- * roulés à l'ouverture). ORDRE = celui de la chaîne réelle (`resolveCastChain`) : le Contre-sort
- * précède l'opposition (une incantation n'ouvre jamais la seconde tant que la première est posée).
- * Hors cadence auto, rien ne bouge : la fenêtre attend son joueur.
+ * l'opposition de cible de l'étape `jet:'incantation'` (#949), et la fuite du Désengagement (#5042). Le drive de l'ÉTAPE
+ * n'en traverse aucune : `jetValider('opposition')` refuse d'agréger tant qu'une rangée interactive n'a pas jeté —
+ * `autoDrive` y re-tirait donc à vide (l'opposition allant jusqu'à se RÉOUVRIR à chaque passage, jets compris).
+ * POLITIQUE du drive (pas une règle) : chaque rangée jouable ICI jette, puis « Appliquer » — les issues restent
+ * tranchées par l'agrégation canonique (`jetValider('opposition')`), et les rangées non surfacées par leurs jets témoins
+ * roulés à l'ouverture. Hors cadence auto, rien ne bouge : la fenêtre attend son joueur.
  */
 const STEP_WINDOW_AUTO: readonly (FenetreReactive & { drive: readonly GesteDuJeu[] })[] = Object.values(FENETRE_DU_JET)
   .flatMap((f) => f.reactives ?? [])

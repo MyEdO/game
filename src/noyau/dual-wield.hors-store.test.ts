@@ -1,3 +1,5 @@
+import { elanFixe } from '../engine/elan.testkit';
+import { poserLElan } from '../engine/elan';
 import { describe, it, expect, beforeEach, onTestFinished } from 'vitest';
 import { setCadence, CADENCE_DEFAULT } from '../engine/cadence';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -23,6 +25,7 @@ import { ciblesDeLaDoubleFrappe, paireDesDeuxArmes } from './combatFlow';
 import type { ItemInstance } from '../engine/types';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -35,14 +38,14 @@ const ARM = () => ({ tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0
 
 const mkHero = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
   id: 'h', name: 'H', kind: 'heros', pos: { x: 0, y: 0 }, size: 'moyenne',
-  characteristics: CHARS(50), skills: [], talents: [], advantage: 0, conditions: [],
+  characteristics: CHARS(50), skills: [], talents: [], advantage: elanFixe(0), conditions: [],
   wounds: blessuresDeBase(12),
   weapons: [W('m', 'main'), W('o', 'secondaire')], armour: ARM(), ...over,
 }) as unknown as Combatant);
 
 const mkFoe = (id: string, x: number): Combatant => (blessuresSurLeProfil({
   id, name: id, kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, pos: { x, y: 0 }, size: 'moyenne',
-  characteristics: CHARS(30), skills: [], talents: [], advantage: 0, conditions: [],
+  characteristics: CHARS(30), skills: [], talents: [], advantage: elanFixe(0), conditions: [],
   wounds: blessuresDeBase(10),
   weapons: [{ name: 'Griffe', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] }], armour: ARM(),
 }) as unknown as Combatant);
@@ -52,7 +55,7 @@ function setupBattle(heroOver: Partial<Combatant> = {}) {
   const h = mkHero(heroOver); const f1 = mkFoe('f1', 1); const f2 = mkFoe('f2', 1);
   banc.setState({
     scene: emptyScene('scene-test', 8, 4),
-    gameTime: 0,
+    gameTime: 12 * 60,
     battle: { combatants: [h, f1, f2], order: ['h', 'f1', 'f2'], turn: 0, round: 1, log: [],
       acted: false, movementUsed: 0, movedPreAction: false, loadoutSwapped: false, reachable: new Map() } as any,
   });
@@ -112,7 +115,7 @@ describe('resolveDualSecond : 2ᵉ attaque du Maniement de deux armes (LDB 10 l.
 describe('applyAttackResult : defer de l’Avantage de l’attaquant', () => {
   it('deferAttackerAdvantage=true → n’incrémente PAS l’Avantage de l’attaquant', () => {
     const { h, f1 } = setupBattle();
-    h.advantage = 0;
+    poserLElan(h, 0);
     const res = { hit: true, attackerRoll: 10, netSL: 2, critical: false, advantageTo: 'attaquant',
       defenderDefeated: false, woundsLost: 0, location: 'corps', issue: TOUCHE_DE_TEST } as unknown as AttackResult;
     applyAttackResult(banc.getState, banc.setState, h, f1, h.weapons[0], res, { suite: { deferAttackerAdvantage: true } });
@@ -120,7 +123,7 @@ describe('applyAttackResult : defer de l’Avantage de l’attaquant', () => {
   });
   it('sans defer → incrémente normalement', () => {
     const { h, f1 } = setupBattle();
-    h.advantage = 0;
+    poserLElan(h, 0);
     const res = { hit: true, attackerRoll: 10, netSL: 2, critical: false, advantageTo: 'attaquant',
       defenderDefeated: false, woundsLost: 0, location: 'corps', issue: TOUCHE_DE_TEST } as unknown as AttackResult;
     applyAttackResult(banc.getState, banc.setState, h, f1, h.weapons[0], res);
@@ -198,7 +201,7 @@ describe('chaînage de l’Action « des deux armes »', () => {
 describe('Avantage : +1 UNIQUE et seulement si les DEUX frappes touchent (LDB 10 l.767-773)', () => {
   it('les deux touchent → +1 Avantage (pas +1 par frappe)', () => {
     const { h } = setupBattle();
-    h.advantage = 0;
+    poserLElan(h, 0);
     banc.setState({
       pendingDualStrike: { attackerId: 'h', offWeaponUid: 'o', jet: 3 } as any,
       pendingAttack: { attackerId: 'h', targetId: 'f2', location: 'corps', result: hitRes(), dualSecond: true, weaponUid: 'o' } as any,
@@ -210,7 +213,7 @@ describe('Avantage : +1 UNIQUE et seulement si les DEUX frappes touchent (LDB 10
 
   it('la 2ᵉ manque → 0 Avantage (pas « les deux »)', () => {
     const { h } = setupBattle();
-    h.advantage = 0;
+    poserLElan(h, 0);
     banc.setState({
       pendingDualStrike: { attackerId: 'h', offWeaponUid: 'o', jet: 3 } as any,
       pendingAttack: { attackerId: 'h', targetId: 'f2', location: 'corps', result: hitRes({ hit: false, advantageTo: 'defenseur' }), dualSecond: true, weaponUid: 'o' } as any,
@@ -262,7 +265,7 @@ describe('Main ensanglantée (AA 07 l.117) — 2ᵉ frappe « des deux armes » 
     banc.setState({ pendingDualStrike: { attackerId: 'h', offWeaponUid: 'o', jet: 3 } as any });
     banc.getState().frapperDeLaSecondeArme('f2');
     const pg = banc.getState().pendingHandGate!;
-    banc.setState({ pendingHandGate: { ...pg, roll: pg.target, success: true, sl: 0 } });
+    banc.setState({ pendingHandGate: { ...pg, roll: pg.target, success: verdictFixe(true), sl: drFixe(0) } });
     banc.getState().jetValider('mainEnsanglantee');
     const s = banc.getState();
     expect(s.pendingHandGate).toBeNull();
@@ -275,7 +278,7 @@ describe('Main ensanglantée (AA 07 l.117) — 2ᵉ frappe « des deux armes » 
     banc.setState({ pendingDualStrike: { attackerId: 'h', offWeaponUid: 'o', jet: 3 } as any });
     banc.getState().frapperDeLaSecondeArme('f2');
     const pg = banc.getState().pendingHandGate!;
-    banc.setState({ pendingHandGate: { ...pg, roll: 99, success: false, sl: -3 } });
+    banc.setState({ pendingHandGate: { ...pg, roll: 99, success: verdictFixe(false), sl: drFixe(-3) } });
     banc.getState().jetValider('mainEnsanglantee');
     const s = banc.getState();
     expect(s.pendingHandGate).toBeNull();
@@ -388,7 +391,7 @@ describe('Maniement de deux armes au tir (LDB 10 l.767-773 ; LDB 14 l.138)', () 
     const f1 = mkFoe('f1', 3); const f2 = mkFoe('f2', 3); f2.pos = { x: 3, y: 1 };
     const loin = mkFoe('loin', 39);
     banc.setState({
-      mode: 'battle', scene: emptyScene('scene-test', 40, 4), gameTime: 0, party: [h],
+      mode: 'battle', scene: emptyScene('scene-test', 40, 4), gameTime: 12 * 60, party: [h],
       battle: { combatants: [h, f1, f2, loin], order: ['h', 'f1', 'f2', 'loin'], baseOrder: ['h', 'f1', 'f2', 'loin'], turn: 0, round: 1, log: [],
         action: null, acted: false, movementUsed: 0, movedPreAction: false, loadoutSwapped: false, reachable: new Map(), over: null } as any,
     });
@@ -529,7 +532,7 @@ describe('Maniement de deux armes de la machine (LDB 10 l.767-773 ; LDB 14 l.138
     for (const w of porteur.weapons) if (w.type === 'distance') loadWeapon(findTrappingById, porteur, w);
     const tous = [porteur, ...cibles];
     banc.setState({
-      mode: 'battle', scene: emptyScene('scene-test', 40, 12), gameTime: 0,
+      mode: 'battle', scene: emptyScene('scene-test', 40, 12), gameTime: 12 * 60,
       party: tous.filter((c) => c.kind === 'heros'),
       battle: { combatants: tous, order: tous.map((c) => c.id), baseOrder: tous.map((c) => c.id), turn: 0, round: 1, log: [],
         action: null, acted: false, movementUsed: 0, movedPreAction: false, loadoutSwapped: false, reachable: new Map(), over: null } as any,
@@ -625,7 +628,7 @@ describe('Maniement de deux armes de la machine (LDB 10 l.767-773 ; LDB 14 l.138
       arene(ennemiAuTalent(), objet('arme-simple', 'e1'), objet('dague', 'd2'), [h], 2);
       const e = vivant('e');
       e.talents = [...e.talents!, { talentId: 'assaut-feroce', times: 1 }] as Combatant['talents'];
-      e.advantage = 3;
+      poserLElan(e, 3);
       jouerLeTour('e');
       for (let i = 0; i < 5 && g().pendingDefense; i++) {
         g().jetLancer('defense');

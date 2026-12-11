@@ -4,6 +4,7 @@
  * ADE II 09 l.33 (jeton de Convalescence), LDB 21 l.9/l.27, LDB 23 l.218, LDB 10 l.899/l.966,
  * EDOC 8 l.172, MDG 09 l.54
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -22,10 +23,11 @@ import type { Combatant } from '../engine/types';
 import type { BatchParticipant, CascadeStep } from './pendings';
 import { monoStep } from './rollSeam';
 import { fixtureText } from '../i18n/fixtureText';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 const CHARS = { force: 40, dexterite: 40, agilite: 40, endurance: 40, 'force-mentale': 55, 'capacite-de-combat': 45, 'capacite-de-tir': 45, initiative: 40, intelligence: 40, sociabilite: 40 };
 const heros = (id: string, over: Partial<Combatant> = {}): Combatant => blessuresSurLeProfil({
-  id, name: id, label: id, kind: 'heros', characteristics: { ...CHARS }, wounds: blessuresDeBase(10), advantage: 0,
+  id, name: id, label: id, kind: 'heros', characteristics: { ...CHARS }, wounds: blessuresDeBase(10), advantage: elanFixe(0),
   conditions: [], traumas: [], resilience: 0, fortune: 0, weapons: [unarmedWeapon()], items: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, skills: [], talents: [], movement: 4,
   bodyShape: 'humanoide', pos: { x: 0, y: 0 }, ...over,
@@ -39,7 +41,7 @@ const JETON_CONVALESCENCE = { skill: { id: 'calme' }, contexte: 'psych' } as con
 const jetonsDe = (banc: Banc, id: string) => (banc.getState().battle?.combatants ?? banc.getState().party).find((c) => c.id === id)!.activeEffects ?? [];
 
 /** Une rangée de Calme, cible 55, dé 64 posé (échec, DR −1). */
-const RANGEE: BatchParticipant = { id: 'H', interactive: true, base: 55, target: 55, difficulty: 'intermediaire', teste: { skill: { id: 'calme' } }, result: { roll: 64, target: 55, sl: -1, success: false } };
+const RANGEE: BatchParticipant = { id: 'H', interactive: true, base: 55, target: 55, difficulty: 'intermediaire', teste: { skill: { id: 'calme' } }, result: { roll: 64, target: 55, sl: drFixe(-1), success: verdictFixe(false) } };
 
 /** Bande ouverte sur `H` : les champs d'étape sont ceux que posent les producteurs (`combatPsychBands`,
  *  `psychologieDeRencontre`, bandes de voyage). */
@@ -102,7 +104,7 @@ describe('jeton de Convalescence sur une bande de Psychologie (ADE II 09 l.33 ; 
 
   it('Détermination posée sur la rangée : rien à inverser', () => {
     const banc = ouvrirLeBanc();
-    bande(banc, jeton(heros('H'), JETON_CONVALESCENCE), PSY, { immune: true, result: { roll: 55, target: 55, sl: 0, success: true } });
+    bande(banc, jeton(heros('H'), JETON_CONVALESCENCE), PSY, { immune: true, result: { roll: 55, target: 55, sl: drFixe(0), success: verdictFixe(true) } });
     expect(FLOWS.cascadeEnBande.reverseAvailable(banc.getState, 'H')).toBe(false);
   });
 });
@@ -110,7 +112,7 @@ describe('jeton de Convalescence sur une bande de Psychologie (ADE II 09 l.33 ; 
 describe('dé fixé sur une rangée à +DR de Talent (MDG 09 l.54)', () => {
   it('dé 20, cible 40, +1 DR : DR 3, comme le jet tiré', () => {
     const banc = ouvrirLeBanc({ desFixes: true });
-    bande(banc, heros('H'), {}, { base: 40, target: 40, bonusSlOnSuccess: 1, result: { roll: 88, target: 40, sl: -4, success: false } });
+    bande(banc, heros('H'), {}, { base: 40, target: 40, bonusSlOnSuccess: 1, result: { roll: 88, target: 40, sl: drFixe(-4), success: verdictFixe(false) } });
     banc.getState().jetImposerLeResultat('cascadeEnBande', 20, 'H');
     expect(rangee(banc).result).toEqual({ roll: 20, target: 40, sl: 3, success: true });
   });
@@ -124,7 +126,7 @@ describe('Calme d’approche (LDB 21 l.27)', () => {
       battle: { combatants: [h], log: [] } as never,
       pendingApproach: {
         combatantId: 'H', test: { skill: { id: 'calme' }, difficulty: 'intermediaire', label: 'Calme' } as never, sourceId: 'x',
-        intent: { kind: 'tile', pt: { x: 1, y: 1 } }, result: { roll: 64, target: 55, sl: -1, success: false },
+        intent: { kind: 'tile', pt: { x: 1, y: 1 } }, result: { roll: 64, target: 55, sl: drFixe(-1), success: verdictFixe(false) },
       },
     });
     expect(FLOWS.approche.reversePreview(banc.getState)).toEqual({ roll: 46, sl: 1, success: true });
@@ -135,7 +137,7 @@ describe('Pilote (LDB 10 l.966) : seulement sur un Test pour traverser des eaux 
   const PILOTE = () => heros('H', { talents: [{ talentId: 'pilote', times: 1 }] as never });
   const etapeDeVoile = (contexte?: 'perilDesEaux'): CascadeStep => ({
     id: 'st0', kind: cleDeFixture('fleuvePerilNavigation'), actorId: 'H', target: 40, base: 40, rollLabel: 'Voile', difficulty: 'intermediaire', teste: { skill: { id: 'voile' } },
-    ...(contexte ? { contexte } : {}), result: { roll: 82, target: 40, sl: -4, success: false },
+    ...(contexte ? { contexte } : {}), result: { roll: 82, target: 40, sl: drFixe(-4), success: verdictFixe(false) },
   });
   it('le mint d’étape mono porte la Compétence de sa ligne et le contexte déclaré', () => {
     const st = monoStep({
@@ -203,7 +205,7 @@ describe('coop : l’inversion se joue au siège du porteur', () => {
   it('étape mono de GROUPE : le siège de l’acteur de l’étape inverse, un tiers et l’hôte sont refusés', () => {
     const banc = ouvrirLeBanc();
     coop(banc, jeton(heros('h2'), {}), {
-      pendingCascade: cascadeDeTest([{ id: 'st0', kind: cleDeFixture('testDeclenche'), actorId: 'h2', groupOwner: true, target: 55, base: 55, rollLabel: 'Calme', difficulty: 'intermediaire', teste: { skill: { id: 'calme' } }, result: { roll: 64, target: 55, sl: -1, success: false } }]),
+      pendingCascade: cascadeDeTest([{ id: 'st0', kind: cleDeFixture('testDeclenche'), actorId: 'h2', groupOwner: true, target: 55, base: 55, rollLabel: 'Calme', difficulty: 'intermediaire', teste: { skill: { id: 'calme' } }, result: { roll: 64, target: 55, sl: drFixe(-1), success: verdictFixe(false) } }]),
     });
     expect(intention(banc, 2, 'jetInverser', ['cascade', 'st0'])).toBe('refusee');
     expect(intention(banc, 0, 'jetInverser', ['cascade', 'st0'])).toBe('refusee');

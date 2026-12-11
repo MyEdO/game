@@ -37,7 +37,7 @@ import { declarationDeFeuilleDeSpec as declarationDeSpecLue, declarerFeuilleDeSp
 import { enfantsDe } from './descente';
 import { listeSansCle } from './liste-sans-cle';
 import type { Catalogue } from '../catalogue/catalogue';
-import { entreeOuverte, marqueurDeLaForme, porteLeMarqueur, type FormeDeMarqueur, type MarqueurDe } from '../catalogue/marqueurs';
+import { entreeOuverte, marqueurDeLaForme, porteLeMarqueur, specPoseeEnJeu, type FormeDeMarqueur, type MarqueurDe } from '../catalogue/marqueurs';
 import { memoParIdentite } from '../../../lib/memoParIdentite';
 
 /** Clé générée (`IdsParEspace`) de la sous-liste DISCRIMINÉE `S` de l'espace de `T` (`<espace>?<champ>=<S>`), `never` pour
@@ -74,6 +74,7 @@ export const TYPES = {
   navire: { espace: 'vehicles.json?ship', catalogue: 'navires' },
   structure: { espace: 'structures.json', catalogue: 'structures' },
   apparenceCrenelee: { espace: 'structureAppearance.json?parapet', catalogue: 'apparences crénelées' },
+  apparenceAppareillee: { espace: 'structureAppearance.json?detail', catalogue: 'apparences appareillées' },
   career: { espace: 'careers.json', catalogue: 'carrières' },
   // #5600
   planDeCarriere: { espace: 'plans-de-carriere.json', catalogue: 'plans de carrière' },
@@ -128,12 +129,15 @@ export const TYPES = {
   tourbillon: { espace: 'sea-perils.json#tourbillons', catalogue: 'tourbillons' },
   // MDG 13 l.170 : les axes d'une rangée de la météo marine et d'une op `meteoImposee` résolvent AU PARSE.
   seaPrecipitation: { espace: 'sea-weather.json#precipitations', catalogue: 'précipitations en mer' },
-  seaTemperature: { espace: 'sea-weather.json#temperatures', catalogue: 'températures en mer' },
   // MDG 13 l.227-243 : la visibilité d'un jour de mer et celle d'une scène (`Scene.visibilite`).
   visibilite: { espace: 'sea-weather.json#visibilites', catalogue: 'visibilités' },
   seaWind: { espace: 'sea-weather.json#vents', catalogue: 'forces de vent en mer' },
   // EDOC 08 l.52-59 : le temps qu'il fait en un lieu (`Scene.weather`).
   weatherCondition: { espace: 'weather.json#conditions', catalogue: 'conditions météo' },
+  // MDG 13 l.203-225 ; EDOC 08 l.90 : la température d'une rangée de la météo marine et d'une condition de météo.
+  temperature: { espace: 'weather.json#temperatures', catalogue: 'températures' },
+  // EDOC 08 l.52-59 ; Lustria 83 l.21 : les saisons dont un profil de voyage tire la météo d'Étape.
+  saisonDeMeteo: { espace: 'weather.json#seasons', catalogue: 'saisons de météo' },
   // APPARENCE d'objet (#2948) : `trappings.json › shape`/`formChoices` résolvent AU PARSE contre les
   // racines du catalogue, une variante nomme sa racine et ses étiquettes de naissance.
   apparence: { espace: 'apparences.json', catalogue: 'apparences' },
@@ -173,9 +177,17 @@ export const TYPES = {
   location: { espace: 'locations.json', catalogue: 'lieux' },
   // EDOC 13 l.79 ; #5473
   faction: { espace: 'factions.json', catalogue: 'factions' },
+  // VDM 12 l.147 ; MSRC 04 l.30-51 ; MyEdO/game#5491
+  milieu: { espace: 'milieux.json', catalogue: 'milieux' },
+  // EDOC 08 l.25 ; MyEdO/game#6498
+  profilDeVoyage: { espace: 'profils-de-voyage.json', catalogue: 'profils de voyage' },
+  // MyEdO/game#6459
+  lisiere: { espace: 'lisieres.json', catalogue: 'lisières' },
   // #5599
   doctrine: { espace: 'doctrines.json', catalogue: 'doctrines de combat' },
   serviceDeLieu: { espace: 'lieux-services.json', catalogue: 'services de lieu' },
+  // Lustria 86 l.64 ; MyEdO/game#5480
+  croissance: { espace: 'croissances.json', catalogue: 'croissances' },
   // #2968 P-art : registre `src/data/schemas/fonds/defs`.
   fond: { espace: 'vocabulaire:fonds', catalogue: 'bandes d’ambiance' },
 } as const satisfies Record<string, DeclarationDeType>;
@@ -1104,6 +1116,7 @@ function messageDeRefusDeSpec(type: TypeEntite, id: string, spec: string, refus:
   const espace = espaceDe(type);
   switch (refus) {
     case 'nonSpecialisable':
+      if (specPoseeEnJeu(type, id, cat)) return `La spécialisation de « ${id} » (catalogue des ${catalogue}, ${espace}) désigne un lieu de la carte du monde : elle se pose en jeu, à la naissance de l'objet, jamais dans la donnée.`;
       return `« ${id} » ne déclare aucune spécialisation au catalogue des ${catalogue} (${espace}) — « spec » et « choix » ne s'y appliquent pas.`;
     case 'sentinelle':
       return `« ${spec} » n'est pas une spécialisation mais un EMPLACEMENT non désigné de « ${id} » (catalogue des ${catalogue}, ${espace}) — ${admetChoix ? "s'écrit « choix »" : 'ce champ DÉSIGNE une spécialisation'}.`;
@@ -1192,6 +1205,7 @@ function noeudASpecialisation<T extends TypeEntite>(
   type: T,
   extra: Record<string, z.ZodType> | undefined,
   regime: RegimeDeSpec,
+  feuille: z.ZodType<string, string> = idDe(type),
 ): z.ZodType<RefASpecialisation> & z.core.$ZodTypeDiscriminable {
   const espace = espaceDe(type);
   const catalogue = TYPES[type].catalogue;
@@ -1204,7 +1218,7 @@ function noeudASpecialisation<T extends TypeEntite>(
       + (autres.length ? ` Clés non reconnues aussi : ${autres.join(', ')}.` : '');
   };
   const champs = {
-    id: idDe(type),
+    id: feuille,
     spec: z.string().min(1).optional(),
     choix: z.union([nommerNoeud(z.literal(true), { label: 'spécialisation au choix' }), nommerNoeud(z.array(z.string().min(1)), { label: 'spécialisation parmi' }), nommerNoeud(z.literal('toutes'), { label: 'toutes les spécialisations' })]).optional(),
     ...((extra ?? {}) as Record<string, z.ZodType>),
@@ -1268,11 +1282,18 @@ type ExtraDe<E extends Record<string, z.ZodType>> = [keyof E] extends [never] ? 
  * `specOuChoixFacultatifs`. MÊME nœud que `specRef`, seul le régime change — donc UN
  * seul nœud par site (jamais une union de deux graphies du même emplacement) : c'est la forme à
  * écrire dès qu'une donnée désigne une entrée « toute spécialisation comprise » aussi bien qu'une spécialisation précise.
+ * `feuille` : la feuille d'id du porteur qui désigne aussi hors du catalogue de `type` (un objet de la campagne).
  */
 export function refOuSpec<T extends TypeEntite, E extends Record<string, z.ZodType> = Record<never, never>>(
   type: T,
   extra?: E,
 ): z.ZodType<RefDesignee & ExtraDe<E>> & z.core.$ZodTypeDiscriminable;
+export function refOuSpec<T extends TypeEntite>(
+  type: T,
+  extra: undefined,
+  regime: 'specSeule',
+  feuille: z.ZodType<string, string>,
+): z.ZodType<RefDesignee> & z.core.$ZodTypeDiscriminable;
 export function refOuSpec<T extends TypeEntite, E extends Record<string, z.ZodType> = Record<never, never>>(
   type: T,
   extra: E | undefined,
@@ -1287,8 +1308,9 @@ export function refOuSpec<T extends TypeEntite, E extends Record<string, z.ZodTy
   type: T,
   extra?: E,
   regime: RegimeDePorteur = 'specSeule',
+  feuille?: z.ZodType<string, string>,
 ): z.ZodType<RefASpecialisation> & z.core.$ZodTypeDiscriminable {
-  return noeudASpecialisation(type, extra, regime);
+  return noeudASpecialisation(type, extra, regime, feuille);
 }
 
 /** Une issue zod, et, d'une union, celles de chacune de ses branches. */

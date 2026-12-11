@@ -9,6 +9,7 @@
  * place et renvoie le journal. Le référent des formules « (X) » est le PORTEUR (`caster` = la créature
  * qui frappe) — donc « Force de la source » = sa Force.
  */
+import { elanDe } from '../engine/elan';
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -31,6 +32,7 @@ import {
   flowHasFreeAttack,
   flowHasImpureOp,
   flowHasOpADe,
+  flowPorteUneOp,
   spellEffectOps,
   EMPTY_FLOW,
   reecrireFlow,
@@ -49,7 +51,7 @@ import { surfaceOf } from './rollSeam';
 import { porteurParId } from './monde/combatants';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { engagesDe, isEngagedWith, isEngaged, resteEngageAuRoundSuivant } from '../engine/engagement';
-import { SIZE_ORDER, effectiveSize } from '../engine/size';
+import { cranDeTaille } from '../engine/size';
 import { distanceDeCombat } from './monde/footprint';
 import { chebyshev, porteeEnCases } from '../engine/grid';
 import { tileSeenByFoe } from './monde/lineOfSight';
@@ -95,7 +97,7 @@ function withArg(effects: TriggeredEffect[], arg?: string, value?: number): Trig
       delete pose.argDifficulty;
       return diff ? { ...pose, difficulte: diff } : pose;
     }
-    if (op.op === 'exposeDisease' && op.disease.id === ARG_TEMPLATE) {
+    if (op.op === 'exposeDisease' && 'id' in op.disease && op.disease.id === ARG_TEMPLATE) {
       return arg === undefined ? null : { ...op, disease: { id: arg } };
     }
     if (op.op === 'topUpAdvantage' && Object.is(op.amount, INDICE_TEMPLATE)) {
@@ -234,11 +236,11 @@ function targetsFor(get: Get, actor: Combatant, on: TriggeredEffect['on'], victi
       const held = actor.grapplingWith ?? [];
       const capacity = Math.max(0, on.max - held.length);
       if (capacity === 0) return [];
-      const selfSize = SIZE_ORDER[effectiveSize(actor.size)];
+      const selfSize = cranDeTaille(actor.size, cat);
       const eligible = battle.combatants.filter((c) =>
         c.id !== actor.id && c.kind !== actor.kind
-        && isEngagedWith(actor, c) && !held.includes(c.id)
-        && (on.sizeAtMost !== 'soi' || SIZE_ORDER[effectiveSize(c.size)] <= selfSize));
+        && isEngagedWith(actor, c, cat) && !held.includes(c.id)
+        && (on.sizeAtMost !== 'soi' || cranDeTaille(c.size, cat) <= selfSize));
       eligible.sort((a, b) => distanceDeCombat(get().scene, actor, a, cat) - distanceDeCombat(get().scene, actor, b, cat)); // les plus proches d'abord
       return eligible.slice(0, capacity);
     }
@@ -258,7 +260,7 @@ function targetsFor(get: Get, actor: Combatant, on: TriggeredEffect['on'], victi
         && (inner === undefined || dist(c) > inner),
       (_ctr, c) => dist(c));
   }
-  return engagesDe(actor, battle.combatants); // 'engages'
+  return engagesDe(actor, battle.combatants, cat); // 'engages'
 }
 
 /** Contexte d'application d'effets déclenchés. `margin` (marge d'un Test opposé) alimente les échelles
@@ -298,6 +300,13 @@ export interface TriggerCtx { victim?: Combatant; weapon?: Weapon; rng: RNG; mar
   /** ID de l'État qui vient d'être GAGNÉ (déclencheur `onGainCondition`) — filtre les effets dont
    *  `condition` ne le matche pas (Mâchoires d'acier : `condition:'sonne'`). */
   conditionName?: string;
+  /** La pose de l'État `conditionName` met-elle l'élan du porteur en jeu (`FaitsDeLaPose`, `onGainCondition`) — alimente
+   *  la Condition `elanEnJeu`. CRB 021 l.518 */
+  elanEnJeu?: boolean;
+  /** L'arme tenue que vise l'événement (`onDesarmement`, `onSaisieEnLAir`) — alimente `OpsCtx.armeVisee`. CRB 021 l.195 */
+  armeVisee?: Weapon;
+  /** Où tombe l'objet que lâche la victime (`onDesarmement`) — alimente `OpsCtx.onLacher`. CRB 021 l.195 */
+  onLacher?: OpsCtx['onLacher'];
   /** TYPE de l'attaque courante (`weapon.type` : 'melee'/'distance') — filtre les effets `onHit`/`onWoundLoss`
    *  dont `attackType` ne le matche pas. Posé par les émetteurs onHit/onHitTaken/onAttacked/onWoundLoss. */
   attackType?: 'melee' | 'distance';
@@ -380,10 +389,10 @@ function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Flow, ctx
   const skillLabel = testSkillLabel(ft, cat) ?? 'Test';
   const rng = ctx.rng;
   const teste = designeGaranti(ft, skillLabel);
-  const res = rollTest({ porteur: c.id, teste }, base, difficulty, rng, combatTestPenalty(c, { skill: ft.skill?.id }, cat), getTestPolicy(cat));
+  const res = rollTest({ porteur: c.id, teste }, base, difficulty, rng, combatTestPenalty(c, { skill: ft.skill?.id }, cat), getTestPolicy(cat), cat);
   const branch = res.success ? flow.reussite : flow.echec;
   // Une branche que seul le walker de combat joue (op à crochet, op à dé) y passe dès qu'un store est là. #5676
-  const lines = [entreeDuTestDeclenche(c, teste, ft, difficulty, res, ctx.source), ...(get && set && brancheDuWalkerDeCombat(branch)
+  const lines = [entreeDuTestDeclenche(c, teste, ft, difficulty, res, ctx.source), ...(get && set && brancheDuWalkerDeCombat(branch, cat)
     ? applyTriggeredTestBranch(c, res, { onSuccess: flow.reussite, onFail: flow.echec }, { get, set, opsCtx: { ...ctx, caster: porteur } })
     : runPureFlowLines(c, porteur, branch, { ...ctx, rng, caster: porteur, sl: res.sl }))];
   // SEAM `onOwnTestFailed` (voie inline) : un Test déclenché RATÉ par le porteur émet le trigger (Crampes
@@ -394,26 +403,25 @@ function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Flow, ctx
 }
 
 /** Écart d'Avantage de `actor` avec ses adversaires ENGAGÉS : `max(0, meilleur Avantage ennemi engagé −
- *  le sien)` (Instable, LDB 85 l.177 : « la différence entre son Avantage et celui supérieur de son
- *  adversaire »). Hors combat / sans foe engagé = 0. Calculé sur la `battle` (valeur relationnelle). */
-function engagedAdvantageGap(get: Get, actor: Combatant): number {
+ *  le sien)`, 0 hors combat ou sans adversaire engagé. Instable : LDB 85 l.199 ; CRB 115 l.362 */
+function engagedAdvantageGap(get: Get, actor: Combatant, cat: Catalogue): number {
   const battle = get().battle;
   if (!battle) return 0;
-  const foes = engagesDe(actor, battle.combatants).filter((e) => e.kind !== actor.kind);
+  const foes = engagesDe(actor, battle.combatants, cat).filter((e) => e.kind !== actor.kind);
   if (!foes.length) return 0;
-  return Math.max(0, Math.max(...foes.map((e) => e.advantage ?? 0)) - (actor.advantage ?? 0));
+  return Math.max(0, Math.max(...foes.map((e) => elanDe(e))) - elanDe(actor));
 }
 
 /** AVANCE d'Avantage de `actor` sur TOUS ses adversaires ENGAGÉS : `son Avantage − le meilleur Avantage
  *  ennemi engagé`, SIGNÉE et non bornée (≠ `engagedAdvantageGap` qui clampe à ≥ 0 l'excès ENNEMI). `> 0` =
  *  Avantage STRICTEMENT supérieur à tous (Absorption « si la créature a un Avantage plus élevé que tous les
  *  adversaires engagés », EDO 11 l.222). Hors combat / sans foe engagé = 0. Valeur RELATIONNELLE de l'arène. */
-function engagedAdvantageLead(get: Get, actor: Combatant): number {
+function engagedAdvantageLead(get: Get, actor: Combatant, cat: Catalogue): number {
   const battle = get().battle;
   if (!battle) return 0;
-  const foes = engagesDe(actor, battle.combatants).filter((e) => e.kind !== actor.kind);
+  const foes = engagesDe(actor, battle.combatants, cat).filter((e) => e.kind !== actor.kind);
   if (!foes.length) return 0;
-  return (actor.advantage ?? 0) - Math.max(...foes.map((e) => e.advantage ?? 0));
+  return elanDe(actor) - Math.max(...foes.map((e) => elanDe(e)));
 }
 
 /** Un adversaire VIVANT est-il dans la Ligne de Vue de `actor` ? Géométrie d'arène (au-dessus de
@@ -445,7 +453,7 @@ export function geometrieDuBrise(get: Get, actor: Combatant): { hiddenFromFoes: 
   const foes = battle.combatants.filter((e) => e.kind !== actor.kind && !isOutOfAction(e, cat) && e.pos);
   const hiddenFromFoes = !!scene && foes.length > 0 && !tileSeenByFoe(scene, foes, actor.pos, smokeOf(battle), cat);
   const nearestFoeDist = foes.length ? Math.min(...foes.map((e) => chebyshev(actor.pos!, e.pos!))) : Infinity;
-  return { hiddenFromFoes, engaged: isEngaged(actor, battle.combatants), nearestFoeDist };
+  return { hiddenFromFoes, engaged: isEngaged(actor, battle.combatants, cat), nearestFoeDist };
 }
 
 /** RELEVÉ D'ARÈNE DU ROUND pour `actor`, que le dispatcher pose aux `DECLENCHEURS_DU_RELEVE_DE_ROUND` : la géométrie du
@@ -469,7 +477,7 @@ export function releveDeRound(get: Get, actor: Combatant): ReturnType<typeof geo
 function mesurerCibleEnVue(get: Get, actor: Combatant, affliction: PsychAffliction | undefined): CibleEnVue | undefined {
   const { battle, scene, campaignNarratif, catalogue: cat } = get();
   if (!battle || !scene || affliction?.cible === undefined) return undefined;
-  return cibleEnVue(actor, affliction, sourcesPsyEnVue(battle, scene, actor, (s) => !s.dead, objetDuNarratif(campaignNarratif, cat), cat));
+  return cibleEnVue(actor, affliction, sourcesPsyEnVue(battle, scene, actor, (s) => !s.dead, objetDuNarratif(campaignNarratif, cat), cat), cat);
 }
 
 /** ENVELOPPE d'un effet déclenché : les combattants où `eff` s'exerce pour `trigger` dans `ctx` — vide
@@ -514,9 +522,12 @@ export function flowOffert(eff: TriggeredEffect): Flow {
     : eff.flow;
 }
 
+/** Le combattant `id` tient-il le Tour courant de `battle` ? */
+const tientLeTour = (battle: BattleState | null, id: string | null): battle is BattleState => !!battle && battle.order[battle.turn] === id;
+
 /** `actor` est-il le combattant actif de `battle`, et a-t-il bougé ou agi pendant ce tour ? */
 function aBougeOuAgiCeTour(battle: BattleState | null, actor: Combatant): boolean {
-  return !!battle && battle.order[battle.turn] === actor.id && (battle.movementUsed > 0 || battle.movedPreAction || battle.acted);
+  return tientLeTour(battle, actor.id) && (battle.movementUsed > 0 || battle.movedPreAction || battle.acted);
 }
 
 /** CŒUR d'application : applique une LISTE d'effets `TriggeredEffect` de `actor` correspondant à
@@ -537,8 +548,8 @@ export function applyTriggeredEffects(
   const resolveTrapping = objetDuNarratif(etat.campaignNarratif, cat);
   // Valeur RELATIONNELLE de combat calculée UNE fois pour le porteur (battle-aware) : écart d'Avantage
   // avec ses adversaires Engagés (Instable, LDB 85 l.177). Voyage dans l'opsCtx → Formula/Condition.
-  const gap = ctx.engagedAdvantageGap ?? engagedAdvantageGap(get, actor);
-  const lead = ctx.engagedAdvantageLead ?? engagedAdvantageLead(get, actor);
+  const gap = ctx.engagedAdvantageGap ?? engagedAdvantageGap(get, actor, cat);
+  const lead = ctx.engagedAdvantageLead ?? engagedAdvantageLead(get, actor, cat);
   const foeInLoS = ctx.foeInLoS ?? hasFoeInLoS(get, actor);
   // Relevé d'arène du Round (Brisé caché/Engagé/proximité, alliés au contact) — battle-aware, calculé UNE fois pour le
   // porteur, et SEULEMENT aux déclencheurs de Round, les seuls qui le consomment (LDB 16 l.54-56 ; LDB 85 l.335 : la
@@ -559,7 +570,11 @@ export function applyTriggeredEffects(
       // fournit `set`. Un Flow `test` non routé (pas de `set`) atteindrait
       // `runPureFlowLines`, qui LÈVE (jamais de branche succès muette). Le contexte de la touche
       // (`woundsDealt`/`margin→sl`/`location`/`attackKind`) voyage dans l'opsCtx pour les Conditions `si`.
-      const flowCtx: OpsCtx = { rng, catalogue: cat, idNeuf: get().forgerUnId, resolveTrapping, caster: actor, auteurId: auteurDeLEffet(actor, eff.source), round: get().battle?.round, sl: ctx.margin, source: eff.source, woundsDealt: ctx.woundsDealt, indice: ctx.indice, stacks: ctx.stacks, engagedAdvantageGap: gap, engagedAdvantageLead: lead, foeInLoS, affliction: ctx.affliction, cibleEnVue: cibleEnVueDeLInstance(), location: ctx.location, attackKind: ctx.attackKind, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, mainAdverse: ctx.mainAdverse, startleCause: ctx.startleCause, hiddenFromFoes: geom?.hiddenFromFoes, engaged: geom?.engaged, nearestFoeDist: geom?.nearestFoeDist, aBougeOuAgi, alliesAuContact: geom?.alliesAuContact, onOpposingAdvantage: ctx.onOpposingAdvantage, ...campAdvantageHooks(get),
+      const auteurId = auteurDeLEffet(actor, eff.source);
+      const battle = get().battle;
+      // L'échéance « fin du prochain Tour de l'auteur » se lit au Tour courant, pour les seuls effets qui la posent. CRB 021 l.63 ; CRB 021 l.199
+      const tourDeLAuteur = flowPorteUneOp(eff.flow, (o) => 'jusquALaFinDuProchainTour' in o && !!o.jusquALaFinDuProchainTour) && tientLeTour(battle, auteurId);
+      const flowCtx: OpsCtx = { rng, catalogue: cat, idNeuf: get().forgerUnId, resolveTrapping, caster: actor, auteurId, round: battle?.round, tourDeLAuteur, sl: ctx.margin, source: eff.source, woundsDealt: ctx.woundsDealt, indice: ctx.indice, stacks: ctx.stacks, engagedAdvantageGap: gap, engagedAdvantageLead: lead, foeInLoS, affliction: ctx.affliction, cibleEnVue: cibleEnVueDeLInstance(), location: ctx.location, attackKind: ctx.attackKind, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, mainAdverse: ctx.mainAdverse, startleCause: ctx.startleCause, hiddenFromFoes: geom?.hiddenFromFoes, engaged: geom?.engaged, nearestFoeDist: geom?.nearestFoeDist, aBougeOuAgi, elanEnJeu: ctx.elanEnJeu, armeVisee: ctx.armeVisee, ...(ctx.onLacher ? { onLacher: ctx.onLacher } : {}), alliesAuContact: geom?.alliesAuContact, onOpposingAdvantage: ctx.onOpposingAdvantage, ...campAdvantageHooks(get),
         ...(ctx.set ? crochetsDeCorruption(get, ctx.set) : {}),
         // Tampon de ré-entrance : un sous-Test (FM de palier 2 des Crampes) routé en cascade ne ré-émettra
         // pas `onOwnTestFailed` (son étape porte `meta.noOwnTestFailed`, cf. resolveFlowTest/commitStep).
@@ -588,7 +603,7 @@ export function applyTriggeredEffects(
       }
       // Op IMPURE (`zone`…) ou op à DÉ (`rollThreshold`…) : le walker de COMBAT la résout par son crochet ou ouvre son dé à
       // la porte, le chemin pur l'avalerait. Son journal part dans la file différée (`enfilerAuJournal`), drainée par l'émetteur.
-      if (ctx.set && (flowHasImpureOp(eff.flow) || flowHasOpADe(eff.flow))) {
+      if (ctx.set && (flowHasImpureOp(eff.flow) || flowHasOpADe(eff.flow, cat))) {
         runCombatFlow({ get, set: ctx.set, target: t, caster: actor, label: nomDeSource(flowCtx), opsCtx: flowCtx }, eff.flow);
         continue;
       }

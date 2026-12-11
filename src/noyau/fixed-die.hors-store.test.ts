@@ -7,13 +7,14 @@
  * `canFixDie`, qui compose `pilotedByHuman`/`controlsCombatant`/`seatOwns`. L'option gate l'affordance du siège
  * local, jamais le verbe : le dé d'un siège émetteur s'applique chez l'hôte qui ne l'a pas.
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { seedBattleRng } from './battleRng';
 import { FLOWS } from './rollFlowSpecs';
 import { canFixDie, intentAllowedFor } from './netOwnership';
 import { setDesFixes, resetDesFixes, FIXED_ROLL_MAX, clampFixedRoll } from '../engine/fixedDie';
-import { bestForcedRoll, evaluateTest } from '../engine/tests';
+import { bestForcedRoll, evaluateTest, cibleDuTest } from '../engine/tests';
 import { startCascade } from './cascade';
 import { spyApplier } from './cascade.testkit';
 import type { CascadeStep } from './pendings';
@@ -37,7 +38,7 @@ const C = (over: Partial<Combatant>): Combatant =>
   (blessuresSurLeProfil({
     id: 'X', name: 'X', label: 'X', kind: 'heros',
     characteristics: { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-    wounds: blessuresDeBase(12), advantage: 0, conditions: [], traumas: [],
+    wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], traumas: [],
     weapons: [{ name: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] }],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [], talents: [], movement: 4, bodyShape: 'humanoide', pos: { x: 0, y: 0 },
@@ -163,9 +164,9 @@ describe('option OFF — l’option gate l’AFFORDANCE de celui qui clique, pas
 
 describe('Résilience — le choix du dé reste OFFERT sans l’option (deux affordances, un sélecteur)', () => {
   it('le choix du dé n’est plus le privilège des flux à `caps.picker` : un flux à LENTILLE l’expose aussi', () => {
-    // `rechargement`/`recuperation`/`evaluation`/`soins` ne déclarent AUCUN `caps.picker` — la fabrique le dérive de
+    // `recuperation`/`soins` ne déclarent AUCUN `caps.picker` — la fabrique le dérive de
     // leur lentille (`dieTarget` + `actorTR`), suggestion `bestForcedRoll` avant le jet.
-    for (const key of ['rechargement', 'mainEnsanglantee', 'evaluation', 'soins', 'fuiteDeVapeur', 'chirurgie', 'dissipation', 'chansonDeMarin'] as const) {
+    for (const key of ['mainEnsanglantee', 'soins', 'chirurgie', 'chansonDeMarin'] as const) {
       expect(typeof FLOWS[key].picker, key).toBe('function');
     }
   });
@@ -189,7 +190,7 @@ describe('provenance & re-dérivation — le dé courant fait foi (sonde `lens` 
     banc.getState().jetImposerLeResultat('mainEnsanglantee', 55);
     const p = banc.getState().pendingHandGate!;
     expect(p.roll).toBe(55);
-    expect(p.sl).toBe(Math.max(evaluateTest(55, 60).sl, 1));
+    expect(p.sl).toBe(Math.max(evaluateTest(55, cibleDuTest(60)).sl, 1));
     expect(p.success).toBe(true);
   });
 
@@ -269,7 +270,7 @@ describe('Test OPPOSÉ — plancher de Résilience vs évaluation naturelle du d
     banc.getState().jetImposerLeResultat('attaque', 11);
     const r = banc.getState().pendingAttack!.result!;
     expect(r.attackerRoll).toBe(11);
-    expect(r.attackerDetail!.sl).toBe(evaluateTest(11, 45).sl);
+    expect(r.attackerDetail!.sl).toBe(evaluateTest(11, cibleDuTest(45)).sl);
     expect(banc.getState().pendingAttack!.forcee).toBeFalsy();
   });
 });

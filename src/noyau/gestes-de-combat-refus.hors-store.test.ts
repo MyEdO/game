@@ -3,6 +3,8 @@
  * (`etatDeLaBarre` : combat clos, actif non piloté, main tenue), un Sort qui désigne ses cibles ou pose sa zone
  * (`pendingCast`), puis ses refus propres, chacun dit par `refuserGesteDuSiege`. Refusé, le geste ne change rien d'autre.
  */
+import { etapeDuGenre } from './cargaison.testkit';
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
@@ -25,7 +27,7 @@ function combattant(id: string, p: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
     id, label: id.toUpperCase(), kind: 'heros',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 30, sociabilite: 30 },
-    wounds: blessuresDeBase(12), advantage: 0, conditions: [], movement: 4,
+    wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [lance], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [langue], talents: [], spells: ['forme-bestiale'], items: [arme('e', 'Épée'), arme('ha', 'Hache')],
     loadouts: [{ id: 'lo-epee', main: 'e' }, { id: 'lo-hache', main: 'ha' }], activeLoadoutId: 'lo-epee', pos: { x: 1, y: 1 }, ...p,
@@ -54,7 +56,7 @@ const vif = (id: string) => g().battle!.combatants.find((c) => c.id === id)!;
 
 /** Ce que chaque geste change quand il joue : refusé, rien de tout cela ne bouge. */
 const empreinte = () => ({
-  pendings: [g().pendingAuContact, g().pendingGrapple, g().pendingRun, g().pendingFocus, g().pendingDispel].map((p) => p ?? null),
+  pendings: [g().pendingAuContact, g().pendingGrapple, g().pendingRun, g().pendingFocus, g().pendingCascade].map((p) => p ?? null),
   action: g().battle!.action, armee: g().battle!.endTurnArmed ?? null, set: vif('a').activeLoadoutId, swap: g().battle!.loadoutSwapped,
 });
 
@@ -164,13 +166,13 @@ describe('les refus propres à chaque geste sont dits', () => {
   it('dissiperLeSort : sans Langue (Magick)', () => {
     enBataille({}, { skills: [] });
     g().dissiperLeSort('a', 'malefice', 'sorcier');
-    expect([refus(), g().pendingDispel ?? null]).toEqual([t('cs.cannotDispel'), null]);
+    expect([refus(), etapeDuGenre(g, 'dissipation') ?? null]).toEqual([t('cs.cannotDispel'), null]);
   });
 
   it('dissiperLeSort : un Sort que le porteur ne porte pas', () => {
     enBataille();
     g().dissiperLeSort('a', 'malefice', 'personne');
-    expect([refus(), g().pendingDispel ?? null]).toEqual([t('offre.sansCandidatDuContexte'), null]);
+    expect([refus(), etapeDuGenre(g, 'dissipation') ?? null]).toEqual([t('offre.sansCandidatDuContexte'), null]);
   });
 });
 
@@ -228,6 +230,6 @@ describe('admis, chaque geste joue encore', () => {
   it('dissiperLeSort ouvre la Dissipation', () => {
     enBataille();
     g().dissiperLeSort('a', 'malefice', 'sorcier');
-    expect([refus() ?? null, g().pendingDispel?.ni]).toEqual([null, 2]);
+    expect([refus() ?? null, etapeDuGenre(g, 'dissipation')?.meta?.ni]).toEqual([null, 2]);
   });
 });

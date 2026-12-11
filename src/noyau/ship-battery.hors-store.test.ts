@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { resolveBattery } from './monde/shipBattery';
 import type { Combatant, ShipPoste, SkillInstance } from '../engine/types';
@@ -80,7 +81,7 @@ describe('resolveBattery — lâcher une bordée (DR partagé, MDG 14)', () => {
 const gunnerPJ = (): Combatant =>
   combattantDeTest({ id: 'gunner', label: 'Artilleur', kind: 'heros',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 40, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-    wounds: blessuresDeBase(10), advantage: 0, conditions: [], fortune: 2, resilience: 1,
+    wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], fortune: 2, resilience: 1,
     skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 30 }], talents: [], weapons: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos: { x: 5, y: 5 } });
 const battPoste = (): ShipPoste =>
@@ -90,7 +91,7 @@ const firingShip = (): Combatant =>
 const enemyHull = (pos = { x: 9, y: 5 }): Combatant =>
   combattantDeTest({ id: 'target', label: 'Caraque', kind: 'ennemi', bodyShape: 'vehicule', creatureId: 'knarr', pos,
     characteristics: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 40, initiative: 0, agilite: 0, dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 },
-    wounds: blessuresDeBase(90), advantage: 0, conditions: [], weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, skills: [], talents: [], crewIds: [] });
+    wounds: blessuresDeBase(90), advantage: elanFixe(0), conditions: [], weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, skills: [], talents: [], crewIds: [] });
 
 /**
  * PORTÉE D'UNE BORDÉE — les BANDES du socle (`LDB 62 l.198-206` : Bout portant ÷10, Courte ÷2, Moyenne,
@@ -178,7 +179,7 @@ const navScene = () =>
     layers: [{ z: 0, tiles: new Array(400).fill('eau') }], entities: [], dialogues: [], triggers: [], encounters: [] });
 /** Marin exposé de la coque cible (pour être balayé par l'aire). */
 const sailor = (id: string): Combatant =>
-  combattantDeTest({ id, label: id, kind: 'ennemi', pos: { x: 9, y: 5 }, wounds: blessuresDeBase(6), advantage: 0,
+  combattantDeTest({ id, label: id, kind: 'ennemi', pos: { x: 9, y: 5 }, wounds: blessuresDeBase(6), advantage: elanFixe(0),
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 0, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, conditions: [], traits: [], talents: [], skills: [], weapons: [] });
 /** Coque cible AVEC équipage exposé. */
@@ -205,7 +206,7 @@ describe('Visibilité maritime de la bordée jouée (MDG 13 l.234-243 ; MDG 14 l
     if (mode === 'joueur') {
       banc.getState().ouvrirLaBordee('ship', 'target');
       expect(banc.getState().pendingShipBattery).not.toBeNull();
-      lignes = (banc.getState().pendingShipBattery!.modsDR ?? []).map((m) => [m.label, m.value]);
+      lignes = (banc.getState().pendingShipBattery!.modsDR ?? []).map((m) => [m.label, m.dr]);
       banc.getState().jetLancer('tirDeBatterie', 'gunner');
       banc.getState().jetValider('tirDeBatterie');
     } else {

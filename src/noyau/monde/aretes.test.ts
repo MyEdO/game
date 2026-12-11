@@ -13,15 +13,59 @@ import { METRES_PER_LEVEL } from './relief';
 import { collectionDuCatalogue, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { garanti } from '../../lib/garanti';
 import { estAbsent, terrainAbsent } from './terrain';
-import { bassinDeLaCaraque } from '../planDeNavire.testkit';
-import { catalogueDuBanc } from '../banc.testkit';
-import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
-import { paintHeight } from '../sceneEdit';
+import { BARGE, bargeDuLivreDeTest } from '../navireDuLivreDeTest.testkit';
+import { poserLesNavires, provenanceDesNavires } from '../planDeNavire';
+import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { addLayer, paintHeight } from '../sceneEdit';
 import { meteoDuLieu } from '../meteoDuLieu';
 import { voyageSous } from '../meteoDuLieu.testkit';
 import type { Jeu } from '../etat';
+import { LIVRE_D_AMBIANCE } from './ambianceCatalogue.testkit';
+import { LIVRE_DE_SCENE, structureDeTest, terrainDeTest } from './sceneCatalogue.testkit';
 
-const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
+const BOIS = { inset: '#806546', frame: '#503a35', cap: '#67412e', skirt: '#73543a', rubble: '#735a48', rubbleHi: '#9a7b64' };
+const COURSES = { hM: 0.31, jointW: 0.03, joint: '#392e29' };
+const PASSERELLE = idDeFixtureSousCatalogue('terrain', 'terrain-de-la-passerelle', undefined, catalogueDeTest({}));
+const barge = bargeDuLivreDeTest();
+const [[cale, pont, cabine], cotes] = garanti(barge.ponts, BARGE, 'ponts du navire de test');
+const CAT = catalogueDeTest({
+  ...LIVRE_D_AMBIANCE,
+  'terrains.json': [
+    ...LIVRE_D_AMBIANCE['terrains.json'].filter((t) => t.id !== 'plancher' && t.id !== 'eau'),
+    terrainDeTest('plancher', { built: true, ascii: '=', kitDEscalier: 'bois' }),
+    terrainDeTest('eau', { walkable: false, ascii: '~' }),
+    terrainDeTest('coque-sous-pont', { walkable: false, coqueDeNavire: true }),
+    terrainDeTest(PASSERELLE, { built: true, kitDEscalier: 'bois' }),
+  ],
+  'structures.json': [
+    ...LIVRE_D_AMBIANCE['structures.json'],
+    structureDeTest('mur-en-pierre', 'mur'),
+    structureDeTest('mur-de-pierre-aa', 'mur'),
+    structureDeTest('mur-en-pierres-seches', 'mur'),
+    structureDeTest('porte-de-ville', 'porte'),
+  ],
+  'structureAppearance.json': [
+    { id: 'plain', type: 'structureAppearance', label: 'Mur nu du banc', kit: 'colombage', face: '#927755', post: '#382319',
+      wood: BOIS, detail: { courses: COURSES }, window: { glass: '#92aeb7', mullion: '#403d36' } },
+    { id: 'porte', type: 'structureAppearance', label: 'Porte du banc', kit: 'colombage', face: '#69604e', post: '#514330',
+      wood: BOIS, detail: { courses: COURSES }, door: { openingFrac: 0.5, leaf: '#916b42', handle: '#3d3f48', plank: '#78573d' } },
+    { id: 'solide-porte-en-bois', type: 'structureAppearance', label: 'Porte renforcée du banc', kit: 'colombage', face: '#684f3c', post: '#463925',
+      wallHeightM: 3.2, door: { openingFrac: 0.5, leaf: '#967942', handle: '#434953', plank: '#785936' } },
+    { id: 'porte-de-ville', type: 'structureAppearance', label: 'Porterie du banc', kit: 'porterie', face: '#73604e', post: '#493b32',
+      detail: { courses: COURSES }, door: { openingFrac: 0.7, herse: { bars: 5, topFrac: 0.8, traverseFracs: [0.5], traverseColor: '#443a3e' } } },
+    { id: 'mur-a-ossature-en-bois', type: 'structureAppearance', label: 'Ossature du banc', kit: 'colombage', face: '#77614e', post: '#574235' },
+    { id: 'mur-de-facade-du-banc', type: 'structureAppearance', label: 'Façade du banc', kit: 'enduit', face: '#ad8a64', post: '#523626' },
+    { id: 'mur-en-pierre', type: 'structureAppearance', label: 'Mur de pierre du banc', kit: 'moellons', face: '#827560', post: '#645645',
+      window: { frame: '#603e32' }, parapet: { heightLevelFrac: 0.25, epaisseurM: 0.4, merlonM: 1.2, creneauM: 0.8,
+        merlonHeightPx: 15, cordonM: 0.15, cordonSaillieM: 0.05, arasePx: 2 } },
+    { id: 'mur-de-pierre-aa', type: 'structureAppearance', label: 'Moellons du banc', kit: 'moellons', face: '#6c756a', post: '#405247',
+      detail: { courses: { ...COURSES, joint: '#33443a' } }, rubble: '#59645b' },
+    { id: 'mur-en-pierres-seches', type: 'structureAppearance', label: 'Muret du banc', kit: 'pierres-seches', face: '#9b8970', post: '#5b5244', wallHeightM: 1.25 },
+    { id: 'mur-de-chateau', type: 'structureAppearance', label: 'Courtine du banc', kit: 'moellons', face: '#676564', post: '#403942' },
+    { id: 'cloture-en-clayonnage', type: 'structureAppearance', label: 'Clayonnage du banc', kit: 'cloture', face: '#715632', post: '#523b24' },
+  ],
+  'vehicles.json': [{ ...barge, ponts: [[cale, pont, cabine.replace('   r r     ', '   r       ')], cotes] }],
+});
 const structureAppearances = CAT['structureAppearance.json'];
 const terrains = collectionDuCatalogue('terrains', CAT);
 
@@ -30,17 +74,16 @@ function scene(walls: WallSeg[]): Scene {
   return {
     ...emptyScene('aretes', 4, 4, CAT),
     walls,
-    architecture: [{ id: 'auberge', storeys: [], masses: [], facades: [{ id: 'devanture', z: 0, edges: [{ x: 1, y: 1, side: 'N' }], appearance: 'auberge-relais-imperiale' }] }],
+    architecture: [{ id: 'auberge', storeys: [], masses: [], facades: [{ id: 'devanture', z: 0, edges: [{ x: 1, y: 1, side: 'N' }], appearance: 'mur-de-facade-du-banc' }] }],
   };
 }
 
 describe('les arêtes sous le catalogue du plateau', () => {
   it('la même scène présente son mur et le pourtour de sa porte sous deux palettes privées', () => {
-    const base = catalogueDuBanc();
     const mur = { ...structureAppearances.find((a) => a.id === 'plain')!, id: 'mur-du-livre-prive' };
     const catalogue = (kit: typeof mur.kit, face: string) => catalogueDeTest({
-      ...livreDe(base),
-      'structureAppearance.json': [...base['structureAppearance.json'], { ...mur, kit, face }],
+      ...livreDe(CAT),
+      'structureAppearance.json': [...structureAppearances, { ...mur, kit, face }],
     });
     const a = catalogue('colombage', '#256237');
     const b = catalogue('moellons', '#9f1732');
@@ -113,7 +156,7 @@ describe('areteDessinee — la famille du kit et la hauteur', () => {
     expect(areteDessinee(scene([]), { x: 0, y: 0, side: 'N' }, CAT).famille).toBe(apparence('plain').kit);
   });
   it('sur une façade authorée, celle du mur de la façade, tant que le segment ne pose ni structure ni apparence', () => {
-    expect(areteDessinee(scene([]), { x: 1, y: 1, side: 'N' }, CAT).famille).toBe(apparence('mur-a-ossature-en-bois').kit);
+    expect(areteDessinee(scene([]), { x: 1, y: 1, side: 'N' }, CAT).famille).toBe(apparence('mur-de-facade-du-banc').kit);
     expect(areteDessinee(scene([]), { x: 1, y: 1, side: 'N', structure: 'mur-en-pierre' }, CAT).famille)
       .toBe(apparence('mur-en-pierre').kit);
   });
@@ -188,20 +231,6 @@ describe('areteDessinee — la palette de l’apparence (#4471)', () => {
     });
     expect(areteDessinee(scene([]), { x: 0, y: 0, side: 'N', appearance: 'mur-en-pierre' }, CAT).palette.accent)
       .toBe(apparence('mur-en-pierre').window!.frame);
-  });
-  it('chaque apparence avec window.frame donne sa couleur au vantail de l’arête', () => {
-    const porteuses = structureAppearances.filter((apparence) => apparence.window?.frame !== undefined);
-    expect(porteuses.length, 'le catalogue fournit au moins une couleur de cadre').toBeGreaterThan(0);
-    const monde = scene([]);
-    expect(
-      porteuses
-        .filter((apparence) => {
-          const arete = areteDessinee(monde, { x: 0, y: 0, side: 'N', appearance: apparence.id, window: true }, CAT);
-          return arete.piece !== 'fenetre' || arete.palette.accent !== apparence.window!.frame;
-        })
-        .map((apparence) => apparence.id),
-      'chaque cadre de croisée déclaré doit atteindre la couleur accent de l’arête',
-    ).toEqual([]);
   });
   it('une croisée qui ne déclare que son bois le donne aux vantaux, sa vitre et son meneau pris aux replis', () => {
     const { door: _porte, wood: _bois, ...pierre } = apparence('mur-de-chateau');
@@ -278,6 +307,13 @@ describe('areteDessinee — l’ouverture et le mur qui la porte (#4471)', () =>
     for (const a of portes(rangee(1, autre.id)))
       expect(tenue(a)).toEqual({ famille: autre.kit, palette: melee(autre) });
   });
+  it('sans mur sur sa ligne, une porte prend la famille et la hauteur du mur qui la rejoint en coin (#6658)', () => {
+    const [mur, muret] = [apparence('mur-de-pierre-aa'), apparence('mur-en-pierres-seches')];
+    const s = rangee(1);
+    const enCoin = (bout: WallSeg) => portes({ ...s, walls: [...s.walls!, bout] });
+    for (const a of enCoin({ x: 0, y: 1, side: 'E', structure: mur.id })) expect(a.famille).toBe(mur.kit);
+    for (const a of enCoin({ x: 1, y: 0, side: 'E', structure: muret.id })) expect(a.hauteurM).toBe(muret.wallHeightM);
+  });
   it('une porte prend la hauteur du mur qui la porte, la pièce de son kit étant un pan de ce mur', () => {
     const muret = apparence('mur-en-pierres-seches');
     expect(muret.wallHeightM).not.toBe(apparence(PORTE).wallHeightM);
@@ -353,22 +389,46 @@ describe('areteDessinee — le bloc (#3948)', () => {
   });
 });
 
-describe('plateauDeLaScene — les couronnes abattues (#3476)', () => {
-  const abattues = (s: Scene) => plateauDeLaScene(s, {}, [], 'tactique', CAT).couronnesAbattues;
-  it('la couronne d’un rempart tombe avec lui', () => {
+it('la clé du monde suit le sol de son catalogue et se retrouve sous un livre équivalent recomposé', () => {
+  const { 'terrains.json': terrainsDuBanc, ...livreSansTerrain } = LIVRE_DE_SCENE;
+  const sol = terrainDeTest('herbe', { swatch: '#2a6142' });
+  const avecSol = (terrain: typeof sol) => terrainsDuBanc.map((t) => (t.id === terrain.id ? terrain : t));
+  const a = catalogueDeTest({ ...livreSansTerrain, 'terrains.json': avecSol(sol) });
+  const b = catalogueDeTest({ ...livreSansTerrain, 'terrains.json': avecSol({ ...sol, swatch: '#95613a' }) });
+  const { swatch, ...champsDuSol } = sol;
+  const recompose = catalogueDeTest(structuredClone({ 'terrains.json': avecSol({ swatch, ...champsDuSol }), ...livreSansTerrain }));
+  const s = emptyScene('sol-sous-catalogue', 4, 4, a);
+  const lire = (cat: Catalogue) => {
+    const morceau = garanti(
+      volumeDuMonde(s, undefined, cat).morceaux.find((m) => m.cle === 'sol/0/0/0'),
+      'sol/0/0/0', 'morceau du sol de la scène',
+    );
+    return {
+      teinte: morceau.couleurs.slice(0, 4), empreinte: morceau.empreinte,
+      cleDuMonde: plateauDeLaScene(s, {}, [], 'immersion', cat).cleDuMonde,
+    };
+  };
+
+  expect(a.composition).toStrictEqual(b.composition);
+  expect(recompose).not.toBe(a);
+  const avant = lire(a);
+  const edite = lire(b);
+  expect(edite.teinte).not.toEqual(avant.teinte);
+  expect(edite.empreinte).not.toBe(avant.empreinte);
+  expect(edite.cleDuMonde).not.toBe(avant.cleDuMonde);
+  expect(lire(a)).toEqual(avant);
+  expect(lire(recompose)).toEqual(avant);
+});
+
+describe('plateauDeLaScene — la chute d’une structure (#3476, #6528)', () => {
+  it('la clé du monde suit les structures abattues : l’hôte redemande le monde, ses couronnes recalculées ; une porte ouverte la laisse', () => {
     const rempart: WallSeg = { x: 0, y: 0, side: 'N', structure: 'mur-en-pierre' };
-    expect(abattues(scene([rempart]))).toEqual([]);
-    expect(abattues(setStructureDown(scene([rempart]), 0, 0, 'N', 0, true))).toEqual(['0,0,N,0']);
-  });
-  it('celle d’un rempart de l’étage aussi', () => {
-    const rempart: WallSeg = { x: 0, y: 0, side: 'N', z: 1, structure: 'mur-en-pierre' };
-    expect(abattues(setStructureDown(scene([rempart]), 0, 0, 'N', 1, true))).toEqual(['0,0,N,1']);
-  });
-  it('celle d’un corps de garde reste sur le linteau de son passage ; un mur sans couronne n’en perd aucune', () => {
-    const portail: WallSeg = { x: 0, y: 0, side: 'N', structure: 'porte-de-ville' };
-    const palissade: WallSeg = { x: 1, y: 0, side: 'N', structure: 'solide-porte-en-bois' };
-    const s = setStructureDown(setStructureDown(scene([portail, palissade]), 0, 0, 'N', 0, true), 1, 0, 'N', 0, true);
-    expect(abattues(s)).toEqual([]);
+    const porte: WallSeg = { x: 1, y: 0, side: 'N', door: true };
+    const cle = (s: Scene) => plateauDeLaScene(s, {}, [], 'tactique', CAT).cleDuMonde;
+    const debout = scene([rempart, porte]);
+    expect(cle(setStructureDown(debout, 0, 0, 'N', 0, true))).not.toBe(cle(debout));
+    expect(cle(setStructureDown(setStructureDown(debout, 0, 0, 'N', 0, true), 0, 0, 'N', 0, false)), 'relevée').toBe(cle(debout));
+    expect(cle(setDoorOpen(debout, 1, 0, 'N', 0, true))).toBe(cle(debout));
   });
 });
 
@@ -493,7 +553,7 @@ describe('plateauDeLaScene — ce que chaque regard retire (#3476)', () => {
     expect(cle(pluie, 'tactique', voyageSous('neige')), 'la MÊME scène sous un autre jour de voyage').not.toBe(cle(pluie, 'tactique'));
   });
   it('la clé du même plateau garde la météo du catalogue de la partie', () => {
-    const avec = catalogueDuBanc();
+    const avec = CAT;
     const ambiance = avec['ambiance.json'];
     const sans = catalogueDeTest({ ...livreDe(avec), 'ambiance.json': { ...ambiance, iso: { ...ambiance.iso, weather: {} } } });
     const lieu = maison();
@@ -536,39 +596,46 @@ describe('les arêtes dessinées suivent le catalogue des terrains édité (#404
   });
 });
 
-describe('plateau de la caraque — édition des terrains', () => {
-  it('le plateau et son masque suivent deux catalogues de terrain sur la même scène et reviennent aux valeurs du premier (#4040)', () => {
-    const base = bassinDeLaCaraque('E', ['nid-de-pie'], CAT);
-    const { w } = base.dimensions;
-    const vide = terrainAbsent(CAT);
-    const poses = new Set(base.layers.flatMap((l) => l.tiles));
-    const avecSol = (sol: string): Scene => ({ ...base, layers: base.layers.map((l) => (l.z === 3 ? { ...l, tiles: l.tiles.map((t, i) => (i === 4 * w + 11 ? sol : t)) } : l)) });
-    const sol = garanti(terrains.map((t) => t.id).find((id) => !poses.has(id) && !estAbsent(id, CAT) && isWalkable(avecSol(id), 11, 4, 3, undefined, CAT)), 'terrains', 'un terrain marchable que la scène ne porte pas');
-    const n = avecSol(sol);
-    expect(n.layers.flatMap((l) => l.tiles).filter((t) => t === sol), `seule la case (11, 4, 3) porte « ${sol} »`).toHaveLength(1);
-    const passerelle = [{ x: 11, y: 4, z: 3 }];
+describe('plateau d’un navire privé — édition des terrains', () => {
+  it('la coupe, le masque, la clé du retrait et l’œil suivent l’absence du sol sous le toit du navire, puis se rétablissent (#4040)', () => {
+    const bassin = emptyScene('bassin-du-banc', 16, 8, CAT);
+    bassin.layers[0].tiles.fill('eau');
+    bassin.entities = [{ id: 'barge', kind: 'personnage', vehicule: { id: BARGE }, pos: { x: 10, y: 2 }, facing: 'O' }];
+    const pose = poserLesNavires(bassin, CAT);
+    const passerelle = { x: 10, y: 3, z: 3 };
+    const hune = { ...passerelle, z: 2 };
+    const cleHune = `${hune.x},${hune.y},${hune.z}`;
+    const clePasserelle = `${passerelle.x},${passerelle.y},${passerelle.z}`;
+    const n = paintHeight(addLayer(pose, passerelle.z, CAT), passerelle, 1.2, 1, passerelle.z);
+    n.layers.find((l) => l.z === passerelle.z)!.tiles[passerelle.y * n.dimensions.w + passerelle.x] = PASSERELLE;
+    const hauteurHune = heightAt(n, hune.x, hune.y, hune.z);
+    expect(provenanceDesNavires(n, CAT).cases.get(cleHune)).toBe('barge');
+    expect(hauteurHune).toBeGreaterThan(heightAt(n, passerelle.x, passerelle.y, passerelle.z));
+    expect(n.layers.flatMap((l) => l.tiles).filter((t) => t === PASSERELLE)).toHaveLength(1);
+    expect(isWalkable(n, passerelle.x, passerelle.y, passerelle.z, undefined, CAT)).toBe(true);
+
     const lu = (cat: Catalogue) => {
-      const plateau = plateauDeLaScene(n, {}, passerelle, 'plateau', cat);
-      const masque = masqueDuRegard(n, passerelle, 'plateau', cat);
-      return { plateau, masque, hune: casesMontrees(volumeDepuis(n, null, undefined, cat).volume, masque).has('11,4,2') };
+      const plateau = plateauDeLaScene(n, {}, [passerelle], 'plateau', cat);
+      const masque = masqueDuRegard(n, [passerelle], 'plateau', cat);
+      return { plateau, masque, hune: casesMontrees(volumeDepuis(n, null, undefined, cat).volume, masque).has(cleHune) };
     };
     const avant = lu(CAT);
-    expect(avant.hune, 'la hune, couvrant la passerelle où se tient le groupe, retirée').toBe(false);
-    expect(avant.plateau.coupesDesNavires, 'le navire coupé au plancher de la hune').toEqual({ c1: heightAt(n, 11, 4, 2) });
-    expect(lu(CAT).plateau, 'sous le même catalogue, le plateau relu est le même objet').toBe(avant.plateau);
+    expect(avant.hune, 'la hune couvrant la passerelle est retirée').toBe(false);
+    expect(avant.plateau.coupesDesNavires).toEqual({ barge: hauteurHune });
+    expect(avant.plateau.oeilsSousPlafond[clePasserelle]).toBeLessThan(EYE_H);
+    expect(lu(CAT).plateau).toBe(avant.plateau);
+    const vide = terrainAbsent(CAT);
     const sansPasserelle = catalogueDeTest({
       ...livreDe(CAT),
-      'terrains.json': terrains.map((t) => (t.id === sol ? { ...t, absence: true } : t.id === vide ? { ...t, absence: undefined } : t)),
+      'terrains.json': terrains.map((t) => (t.id === PASSERELLE ? { ...t, absence: true, walkable: false } : t.id === vide ? { ...t, absence: undefined } : t)),
     });
+    expect(estAbsent(PASSERELLE, sansPasserelle)).toBe(true);
     const edite = lu(sansPasserelle);
-    expect(edite.hune, `« ${sol} » absent : la case (11, 4, 3) n'est plus couverte par la hune, montrée`).toBe(true);
-    expect(edite.plateau.coupesDesNavires.c1, `« ${sol} » absent : le navire n’est plus coupé au plancher de la hune`).not.toBe(heightAt(n, 11, 4, 2));
-    expect(edite.masque, `« ${sol} » absent : le masque change`).not.toEqual(avant.masque);
-    expect(edite.plateau.cleDuRetrait, `« ${sol} » absent : la clé du retrait change`).not.toBe(avant.plateau.cleDuRetrait);
-    expect(edite.plateau.oeilsSousPlafond, `« ${sol} » absent : la case (11, 4, 3) ne plafonne plus l’œil`).not.toEqual(avant.plateau.oeilsSousPlafond);
-    expect(edite.plateau.cleDuMonde, 'catalogue édité : la clé du monde change').not.toBe(avant.plateau.cleDuMonde);
-    const retour = lu(CAT);
-    expect([retour.plateau.coupesDesNavires, retour.masque, retour.plateau.oeilsSousPlafond], 'le premier catalogue garde ses coupes, son masque et ses yeux')
-      .toEqual([avant.plateau.coupesDesNavires, avant.masque, avant.plateau.oeilsSousPlafond]);
+    expect(edite.hune, 'sans passerelle sous la hune, elle est montrée').toBe(true);
+    expect(edite.plateau.coupesDesNavires.barge).not.toBe(hauteurHune);
+    expect(edite.masque).not.toEqual(avant.masque);
+    expect(edite.plateau.cleDuRetrait).not.toBe(avant.plateau.cleDuRetrait);
+    expect(edite.plateau.oeilsSousPlafond[clePasserelle]).toBeUndefined();
+    expect(lu(CAT)).toEqual(avant);
   });
 });

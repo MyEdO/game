@@ -10,7 +10,8 @@
  * retardataire décale la variation de Distance d'EXACTEMENT (DR du deuxième plus lent − DR du plus
  * lent). Les deux lignes de journal (manche, puis recalcul) le donnent à l'unité près.
  */
-import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -18,23 +19,32 @@ import { pursuitOf, PURSUIT_POLICY_DEFAUT, type PursuitPayload } from './pursuit
 import type { PursuitFoe } from '../engine/pursuit';
 import { closeSequenceRound } from './sequenceCore';
 import { type EtatDeFamille, type MancheClose } from './sequenceContract';
-import { createHero } from '../engine/character';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import { texteDe } from '../engine/journal.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { LIVRE_DU_PERSONNAGE } from './monde/sceneCatalogue.testkit';
+
+const source = { book: 'livre-de-base', page: 166 } as const;
+const catalogue = catalogueDeTest({
+  'encumbranceTiers.json': LIVRE_DU_PERSONNAGE['encumbranceTiers.json'],
+  'reglesOptionnelles.json': REGLES_DES_FLUX,
+  'skills.json': [{ type: 'skills', id: 'athletisme', label: 'Athlétisme', acces: 'base', characteristic: 'agilite', source }],
+  'stakes.json': [{ type: 'stakes', id: 'poursuite-manche', label: 'Manche de poursuite', cascade: 'combat', source }],
+});
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue }); });
 
 function heroes(): Combatant[] {
-  const a = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Alix', seed: 1 });
-  const b = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Brun', seed: 2 });
-  const c = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Cott', seed: 3 });
-  // Mouvements ÉGAUX : aucun DR de vitesse (l.105-108) ne vient troubler l'arithmétique mesurée ici ;
-  // le plus lent se départage alors au DR de la manche (`pursuitLaggard`).
-  for (const h of [a, b, c]) h.movement = 4;
-  banc.setState({ party: [a, b, c] });
-  return [a, b, c];
+  // À Mouvement égal, le plus lent se départage au DR de la manche (LDB 15 l.105-108).
+  const party = [
+    combattantDeTest({ id: 'alix', label: 'Alix', kind: 'heros', movement: 4 }),
+    combattantDeTest({ id: 'brun', label: 'Brun', kind: 'heros', movement: 4 }),
+    combattantDeTest({ id: 'cott', label: 'Cott', kind: 'heros', movement: 4 }),
+  ];
+  banc.setState({ party });
+  return party;
 }
 
 /** SÉQUENCE de poursuite en cours (l'état vit dans le socle). */
@@ -57,7 +67,7 @@ function doneRound(rows: { id: string; sl: number }[]): MancheClose {
     id: 'pursuit-1', kind: 'mouvementDePoursuite', label: fixtureText('Manche 1 — Athlétisme'), aggregate: 'none',
     participants: rows.map((r) => ({
       id: r.id, label: 'Athlétisme', difficulty: 'intermediaire', teste: { skill: { id: 'athletisme' } }, base: 40, target: 40, interactive: true,
-      result: { roll: 40, target: 40, sl: r.sl, success: r.sl >= 0 },
+      result: { roll: 40, target: 40, sl: drFixe(r.sl), success: verdictFixe(r.sl >= 0) },
     })),
   }];
   return { participants };
@@ -105,7 +115,7 @@ describe('Poursuite — l’exemple canonique du Source (LDB 15 l.98-102)', () =
         ],
       }),
     });
-    closeSequenceRound(banc.getState, banc.setState, doneRound([{ id: sigrid.id, sl: 3 }, { id: eichengard.id, sl: 2 }]));
+    closeSequenceRound(banc.getState, banc.setState, doneRound([{ id: sigrid.id, sl: drFixe(3) }, { id: eichengard.id, sl: drFixe(2) }]));
 
     // Étape 3 : 0 − 3 = −3 → Distance −1, les Personnages rattrapent (l.100).
     expect(deltas().manche).toBe(-3);
@@ -135,7 +145,7 @@ describe('Poursuite — sacrifier le plus lent (LDB 15 l.94)', () => {
     banc.getState().ensemencerLeTirage(4);
     const [a, b, c] = heroes();
     banc.setState({ sequence: pursuitSeq({ distance: 1, foes: [{ label: fixtureText('Cavalier'), movement: 4, skill: 95 }] }) });
-    closeSequenceRound(banc.getState, banc.setState, doneRound([{ id: a.id, sl: -6 }, { id: b.id, sl: 2 }, { id: c.id, sl: 3 }]));
+    closeSequenceRound(banc.getState, banc.setState, doneRound([{ id: a.id, sl: drFixe(-6) }, { id: b.id, sl: drFixe(2) }, { id: c.id, sl: drFixe(3) }]));
     const choix = banc.getState().pendingCascade!.participants[0];
     expect(choix.options?.find((o) => o.key === 'sacrifier')?.label).toBe('Abandonner Alix'); // DR le plus bas
     expect(choix.actorId, 'jamais l’abandonné qui décide de son sort').not.toBe(a.id);
@@ -145,7 +155,7 @@ describe('Poursuite — sacrifier le plus lent (LDB 15 l.94)', () => {
     banc.getState().ensemencerLeTirage(4);
     const [a, b, c] = heroes();
     banc.setState({ sequence: pursuitSeq({ distance: 1, foes: [{ label: fixtureText('Cavalier'), movement: 4, skill: 95 }] }) });
-    closeSequenceRound(banc.getState, banc.setState, doneRound([{ id: a.id, sl: -6 }, { id: b.id, sl: 2 }, { id: c.id, sl: 3 }]));
+    closeSequenceRound(banc.getState, banc.setState, doneRound([{ id: a.id, sl: drFixe(-6) }, { id: b.id, sl: drFixe(2) }, { id: c.id, sl: drFixe(3) }]));
     const choix = banc.getState().pendingCascade!.participants[0];
     banc.getState().jetRegler('cascade', 'choix', 'sacrifier', choix.id);
     banc.getState().jetValider('cascade');
@@ -168,7 +178,7 @@ describe('Poursuite — sacrifier le plus lent (LDB 15 l.94)', () => {
     });
     // Les deux coureurs restants sont rapides : le recalcul (d) laisse la poursuite OUVERTE, ce qui rend
     // le retrait du poursuivant arrêté observable dans l'état.
-    closeSequenceRound(banc.getState, banc.setState, doneRound([{ id: a.id, sl: -6 }, { id: b.id, sl: 12 }, { id: c.id, sl: 13 }]));
+    closeSequenceRound(banc.getState, banc.setState, doneRound([{ id: a.id, sl: drFixe(-6) }, { id: b.id, sl: drFixe(12) }, { id: c.id, sl: drFixe(13) }]));
     banc.getState().jetRegler('cascade', 'choix', 'sacrifier', banc.getState().pendingCascade!.participants[0].id);
     banc.getState().jetValider('cascade');
     const p = pursuitOf(banc.getState())!;
@@ -186,7 +196,7 @@ describe('Poursuite — sacrifier le plus lent (LDB 15 l.94)', () => {
         policy: { ...PURSUIT_POLICY_DEFAUT, prioritaires: [b.id] }, // la scène ne veut QUE Brun
       }),
     });
-    closeSequenceRound(banc.getState, banc.setState, doneRound([{ id: a.id, sl: -6 }, { id: b.id, sl: 2 }, { id: c.id, sl: 3 }]));
+    closeSequenceRound(banc.getState, banc.setState, doneRound([{ id: a.id, sl: drFixe(-6) }, { id: b.id, sl: drFixe(2) }, { id: c.id, sl: drFixe(3) }]));
     banc.getState().jetRegler('cascade', 'choix', 'sacrifier', banc.getState().pendingCascade!.participants[0].id);
     banc.getState().jetValider('cascade');
     const p = pursuitOf(banc.getState())!;
@@ -206,7 +216,7 @@ describe('Poursuite — sacrifier le plus lent (LDB 15 l.94)', () => {
         foes: [{ label: fixtureText('Voleur agile'), movement: 5, skill: 90 }, { label: fixtureText('Gros Jean'), movement: 3, skill: 1 }],
       }),
     });
-    closeSequenceRound(banc.getState, banc.setState, doneRound([{ id: a.id, sl: 3 }, { id: b.id, sl: 3 }, { id: c.id, sl: 3 }]));
+    closeSequenceRound(banc.getState, banc.setState, doneRound([{ id: a.id, sl: drFixe(3) }, { id: b.id, sl: drFixe(3) }, { id: c.id, sl: drFixe(3) }]));
     const p = pursuitOf(banc.getState())!;
     expect(p.phase).toBe('choix-poursuivants');
     const choix = banc.getState().pendingCascade!.participants[0];

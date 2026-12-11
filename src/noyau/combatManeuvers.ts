@@ -13,6 +13,7 @@
  * SUBI, montré au feed `evLines`) — pas de modale différée. `resolveManeuver` NE PPELLE PAS
  * `checkBattleOver` (l'appelant — store ou wrapper IA — le fait).
  */
+import { elanDe } from '../engine/elan';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { BattleState, Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -36,8 +37,8 @@ import {
 import { isInanimate } from '../engine/structures';
 import { rollTest, resolveOpposed, estJete, type TestResult } from '../engine/tests';
 import { effectiveChar, bonus, bonusDe } from '../engine/characteristics';
-import { testValue, skillBaseValue, type TestDesigne } from '../engine/skills';
-import { isOutOfAction, applyZeroWounds, stacks, COND, cannotDefend } from '../engine/conditions';
+import { meilleurTestDe, testValue, skillBaseValue, possesses, type TestDesigne } from '../engine/skills';
+import { isOutOfAction, applyZeroWounds, stacks, COND, cannotDefend, effetActif } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
 import { isBestial, traitCapability, maneuverPaidByMovement } from '../engine/traits/dispatch';
 import { sourceCombattant, vise } from '../engine/psychology';
@@ -52,7 +53,7 @@ import {
 } from '../engine/creatureAttacks';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { attackKindSchema } from '../data/schemas/grammaire/valeurs';
-import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { degatsDuProjectileContre, drDuSortContre, sortAtteint, type IncantationDuProjectile } from '../engine/magic';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -63,9 +64,12 @@ import { designeGaranti, rollLine, type RollLineParts } from './ligneDeJet';
 import { defenseSurfaced } from './netOwnership';
 import { inBattleId } from './monde/combatants';
 import { touchActors } from './combatOrParty';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep, PendingDefense } from './pendings';
 import type { IconIdGenerated as IconId } from '../data/schemas/icones.generated';
 import { sizeGap } from '../engine/size';
+import { EFFET_BATTU, EFFET_DISTRAIT } from '../engine/effetsActifs';
+import { distraireDe, feinteDe, transmetLElanAuRang } from '../engine/combatFeatures/dispatch';
+import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 
 /** Op d'attaque gratuite (Frénésie/talent) — narrowing partagé. */
 import { distanceDeContact } from './monde/footprint';
@@ -74,6 +78,7 @@ import { sceneMetresPerTile } from '../geometry/grid';
 import { type Pt } from './monde/path';
 import { chebyshev, porteeEnCases } from '../engine/grid';
 import { combatantsWithinRadius } from './monde/combatGeometry';
+import { alliesAuContactParmi } from './combat/surnombre';
 import { smokeZone } from './monde/lineOfSight';
 import { clampZoneTiles, discTiles } from './monde/zones';
 import { applyTriggeredEffects, effetsDesTraits, maneuverEffects } from './triggeredEffects';
@@ -88,9 +93,9 @@ import {
   refusSansFrappeDArme,
 } from './refusDuTour';
 import { isEngagedWith, longerThanShort, markAttacked } from '../engine/engagement';
-import { areGrappling, membreDeLaPrise } from '../engine/grapple';
+import { areGrappling, dominePartenaireDEmpoignade, membreDeLaPrise } from '../engine/grapple';
 import { getTestPolicy } from '../engine/testPolicy';
-import { campSpend, spendableAdvantage } from './combat/advantagePool';
+import { acheterUneAttaque, attaquePayable, campSpend, spendableAdvantage } from './combat/advantagePool';
 import { opSansObjet } from '../engine/ops';
 import { spellEffectOps } from '../engine/flowCore';
 import { cibleDeRef } from '../engine/psych/ciblage';
@@ -179,7 +184,7 @@ export function cibleDEcartDeTaille(scene: Scene | null, battle: BattleState, c:
       !!t.pos &&
       !!c.pos &&
       distanceDeContact(scene, c, t, cat) <= 1 &&
-      sizeGap(c.size, t.size) >= ecart,
+      sizeGap(c.size, t.size, cat) >= ecart,
   );
 }
 
@@ -222,7 +227,9 @@ export const gratuitesRestantes = (c: Combatant, kind: AttackKind, a?: Pick<Crea
 export function gratuiteDeLaPrise(battle: BattleState, c: Combatant, foe: Combatant, cat: Catalogue = catalogueDuProcessus()): CreatureAttack | undefined {
   if (membreDeLaPrise(c, foe) !== 'tentacules') return undefined;
   const a = attaquesNaturelles(c.traits ?? [], cat).find((x) => x.kind === 'tentacules');
-  return a && gratuitesRestantes(c, a.kind, a) > 0 && spendableAdvantage(battle, c) >= freeAttackCost(battle, c, a.def, cat).advantage ? a : undefined;
+  if (!a || gratuitesRestantes(c, a.kind, a) === 0) return undefined;
+  const prix = freeAttackCost(battle, c, a.def, cat).advantage;
+  return attaquePayable(battle, c, prix, cat) ? a : undefined;
 }
 
 /** Pourquoi `c` ne peut pas payer le Test opposé de l'Empoignade avec `foe` : l'Action (`refusActionIndisponible`,
@@ -238,12 +245,13 @@ export function refusDuPrixDeLEmpoignade(battle: BattleState, c: Combatant, foe:
  *  (`refusDuPrixDeLEmpoignade`) ne lui sont ouverts. Verdict de l'offre, du survol et du clic. LDB 14 l.161 */
 export function refusDEmpoignade(battle: BattleState, c: Combatant, foe: Combatant, membre: string | undefined, cat: Catalogue = catalogueDuProcessus()): string | null {
   if (!grappleActionEligible(c, foe, cat)) return t('offre.sansCandidatDuContexte');
-  return c.advantage > foe.advantage ? null : refusDuPrixDeLEmpoignade(battle, c, foe, membre, cat);
+  return dominePartenaireDEmpoignade(c, foe) ? null : refusDuPrixDeLEmpoignade(battle, c, foe, membre, cat);
 }
 
-/** Paie la gratuite `a` qui résout l'Empoignade (`gratuiteDeLaPrise`) : son prix en Avantage, son compteur du tour. */
+/** Paie la gratuite `a` qui résout l'Empoignade (`gratuiteDeLaPrise`) : son prix en Avantage (`acheterUneAttaque`), son
+ *  compteur du tour. CRB 037 l.21 */
 export function payerLaGratuiteDeLaPrise(get: Get, c: Combatant, a: CreatureAttack): void {
-  campSpend(get, c, freeAttackCost(get().battle!, c, a.def, get().catalogue).advantage);
+  acheterUneAttaque(get, c, freeAttackCost(get().battle!, c, a.def, get().catalogue).advantage);
   c.freeAttacksThisTurn = { ...c.freeAttacksThisTurn, [a.kind]: (c.freeAttacksThisTurn?.[a.kind] ?? 0) + 1 };
 }
 
@@ -352,7 +360,7 @@ export function availableAttacks(scene: Scene | null, active: Combatant, battle:
     const cout = freeAttackCost(battle, active, a.def, cat); // LDB 85 l.387 ; LDB 85 l.314
     const prix = cout.advantage;
     const minAdv = a.modeDAvantage === 'variable' ? 1 : prix;
-    if (active.advantage < minAdv) continue;
+    if (a.trigger === 'free' ? !attaquePayable(battle, active, minAdv, cat) : spendableAdvantage(battle, active) < minAdv) continue; // CRB 037 l.21
     if (a.trigger === 'action' && !actionDispo) continue;
     if (a.trigger !== 'action' && gratuitesRestantes(active, a.kind, a) === 0) continue; // LDB 85 l.237 ; LDB 85 l.405 ; LDB 85 l.83
     const melee = MELEE_MANEUVER_KINDS.includes(a.kind);
@@ -386,7 +394,7 @@ export function availableAttacks(scene: Scene | null, active: Combatant, battle:
   //     Test opposé de Corps à corps pour entrer dans la longueur d'arme. Dispo si la règle est ON, l'Action
   //     dispo, et un adversaire Engagé présente une différence d'allonge pertinente. Choix EXPLICITE de
   //     l'« Attaque ▾ », pas une frappe.
-  if (regle('combat-longueur-arme', cat) && actionDispo && battle.combatants.some((c) => auContactEligible(active, c)))
+  if (regleActive('combat-longueur-arme', cat) && actionDispo && battle.combatants.some((c) => auContactEligible(active, c)))
     out.push({ id: 'aucontact', label: 'Au contact', icon: 'action/attaquer', targeting: 'aucontact', cost: { action: true, advantage: 0 } });
   // (4) Empoignade EN COURS : Test opposé de Force pour l'Action, ou « Briser » (Avantage supérieur, sans Action). LDB 14 l.161
   if (battle.combatants.some((c) => !refusDEmpoignade(battle, active, c, undefined, cat)))
@@ -558,7 +566,10 @@ export function resolveManeuver(
 ): boolean {
   const { battle, catalogue: cat } = get();
   if (!battle || battle.over || !attacker.pos) return false;
-  campSpend(get, attacker, spent); // dépense l'Avantage : réserve du camp (mode groupe AA 11 l.30-38) / le combattant (LDB)
+  // L'Avantage dépensé : réserve du camp en mode groupe, le combattant sinon ; une Attaque gratuite l'achète. AA 11 l.30-38 ;
+  // CRB 037 l.21
+  if (def.activation === 'free' && def.ciblage !== 'soi') { if (!acheterUneAttaque(get, attacker, spent)) return false; }
+  else campSpend(get, attacker, spent);
   const rng = battleRng();
   // Le geste s'écrit avant ses touches : sa ligne nomme la manœuvre, d'où naît sa vignette (`entiteDeLaLigne`).
   set({ battle: { ...get().battle!, log: [...get().battle!.log, evDeManoeuvre(ligneDeTexte(t('manv.trigger', { name: nomDe(attacker), label: def.label })), attacker, def)] } });
@@ -703,7 +714,7 @@ function openManeuverDefenseCascade(
       label: attackerLabel,
       stake: combatStakeRef('combat-manoeuvre-defense', { entryId: def.id, ...(def.enjeu ? { values: def.enjeu } : {}) }, cat),
       meta: {
-        opposed: { aT: atk, attackerId: attacker.id, attackerName: nomDe(attacker), attackerLabel },
+        opposed: { aT: atk, attackerId: attacker.id, attackerName: nomDe(attacker), test: attackTestOf(attacker, undefined, def.stat === 'capacite-de-combat' ? 'melee' : 'distance', { cat }), attackerLabel },
         defenseDeManoeuvre: { attackerId: attacker.id, def: structuredClone(def), indice, spent, ...(projectile ? { projectile: structuredClone(projectile) } : {}) },
       },
     };
@@ -714,13 +725,39 @@ function openManeuverDefenseCascade(
 }
 
 /** Le défenseur choisit sa meilleure réaction : Parade (Corps à corps) ou Esquive (Agilité + avances,
- *  pénalité d'Encombrement incluse) — la plus haute valeur. Vit ICI (feuille) : SOURCE UNIQUE,
- *  importée par combatFlow/rollFlowSpecs sans cycle.
- *  Bestial (LDB 85 l.59) : « En défense, elle peut seulement utiliser la Compétence Esquive. » */
+ *  pénalité d'Encombrement incluse) — la plus haute valeur ; l'Esquive seule quand il ne pare pas
+ *  (`esquiveSeule`). Vit ICI (feuille) : SOURCE UNIQUE, importée par combatFlow/rollFlowSpecs sans cycle. */
 export function bestDefenseMode(defender: Combatant, cat: Catalogue = catalogueDuProcessus()): 'parade' | 'esquive' {
-  if (isBestial(defender.traits, cat)) return 'esquive';
+  if (esquiveSeule(defender, cat)) return 'esquive';
   return defenseValue(defender, 'esquive', undefined, undefined, cat) > defenseValue(defender, 'parade', undefined, undefined, cat) ? 'esquive' : 'parade';
 }
+
+/** La Compétence en laquelle `defender` défend la Melee Attack de `attacker` qui le feinte : celle du Talent de
+ *  `attacker` (`feinteDe`), quand `attacker` a le Momentum et `defender` non ; `undefined` sinon. CRB 021 l.262 */
+export function feinteOfferte(battle: Parameters<typeof spendableAdvantage>[0], attacker: Combatant, defender: Combatant, cat: Catalogue = catalogueDuProcessus()): RefDesignee | undefined {
+  const competence = feinteDe(attacker, cat);
+  return competence && spendableAdvantage(battle, attacker) > 0 && spendableAdvantage(battle, defender) <= 0 ? competence : undefined;
+}
+
+/** La feinte que l'IA attaquante prend (`feinteOfferte`) : quand la Compétence de la feinte vaut moins que la meilleure
+ *  défense de `defender` (`bestDefenseMode`). CRB 021 l.262 */
+export function feinteDeLIA(battle: Parameters<typeof spendableAdvantage>[0], attacker: Combatant, defender: Combatant, cat: Catalogue = catalogueDuProcessus()): RefDesignee | undefined {
+  const competence = feinteOfferte(battle, attacker, defender, cat);
+  return competence && testValue(defender, { skill: competence }, undefined, cat) < defenseValue(defender, bestDefenseMode(defender, cat), undefined, undefined, cat) ? competence : undefined;
+}
+
+/** `defender` ne s'oppose à une Melee Attack que par l'Esquive : Bestial, ou battu. LDB 85 l.59 ; CRB 021 l.63 */
+const esquiveSeule = (defender: Combatant, cat: Catalogue): boolean => isBestial(defender.traits, cat) || !!effetActif(defender, EFFET_BATTU);
+
+/** Les réactions que la fenêtre de Défense de `defender` offre contre une Melee Attack : l'Esquive seule quand il est
+ *  battu, toutes sinon. CRB 021 l.63 */
+const reactionsDeMelee = (defender: Combatant): { modes?: ['esquive'] } => (effetActif(defender, EFFET_BATTU) ? { modes: ['esquive'] } : {});
+
+/** La défense que la fenêtre de Défense de `defender` ouvre contre une Melee Attack : la Compétence `feinte` seule quand
+ *  l'attaquant le feinte (`feinteOfferte`), sinon sa meilleure (`bestDefenseMode`) parmi ses réactions
+ *  (`reactionsDeMelee`). CRB 021 l.262 ; CRB 021 l.63 */
+export const defenseDeMelee = (defender: Combatant, feinte: RefDesignee | undefined, cat: Catalogue): Pick<PendingDefense, 'mode' | 'modes' | 'substituteSkillId' | 'feinte'> =>
+  (feinte ? { mode: 'social', substituteSkillId: feinte.id, feinte: true } : { mode: bestDefenseMode(defender, cat), ...reactionsDeMelee(defender) });
 
 // ---------------------------------------------------------------------------
 // Manœuvres de TALENT liées à l'Avantage (Battement / Distraire) — LDB 10 / AA
@@ -731,7 +768,7 @@ export function bestDefenseMode(defender: Combatant, cat: Catalogue = catalogueD
 export function battementEligible(attacker: Combatant, foe: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (foe.kind === attacker.kind || isOutOfAction(foe, cat)) return false;
   const foeArmed = (foe.weapons ?? []).some((w) => w.type === 'melee' || w.type === 'distance');
-  return foeArmed && sizeGap(foe.size, attacker.size) < 1 && isEngagedWith(attacker, foe);
+  return foeArmed && sizeGap(foe.size, attacker.size, cat) < 1 && isEngagedWith(attacker, foe);
 }
 
 /** Avantage retiré à l'adversaire par un Battement RÉUSSI de `dr` DR : LDB (l.103) « −1 et −1 par DR » ;
@@ -750,9 +787,9 @@ export function resolveBattement(get: Get, attacker: Combatant, foe: Combatant, 
   if (!atk.success) return ligneDeTexte(t('manv.battementFail', { name: nomDe(attacker), foe: nomDe(foe) }));
   const cat = get().catalogue;
   const removed = battementRemoval(atk.sl, cat);
-  const before = groupAdvantage(cat) ? undefined : foe.advantage;
+  const before = groupAdvantage(cat) ? undefined : elanDe(foe);
   campSpend(get, foe, removed); // retire de la réserve du camp adverse (mode groupe) / de l'Avantage du foe (LDB)
-  const n = before != null ? before - foe.advantage : removed;
+  const n = before != null ? before - elanDe(foe) : removed;
   return ligneDeTexte(t('manv.battement', { name: nomDe(attacker), foe: nomDe(foe), n }));
 }
 
@@ -762,45 +799,32 @@ export function distraireEligible(attacker: Combatant, foe: Combatant, cat: Cata
   return foe.kind !== attacker.kind && !isOutOfAction(foe, cat);
 }
 
+/** Les Tests que `mover` mène pour son Distraire (`distraireDe`) : chaque Compétence de son Talent qu'il peut tester
+ *  (`possesses`), une par Spécialisation qu'il possède d'une Compétence groupée. LDB 10 l.364 ; CRB 021 l.199 */
+export function testsDuDistraire(mover: Combatant, cat: Catalogue = catalogueDuProcessus()): RefDesignee[] {
+  return (distraireDe(mover, cat)?.tests ?? []).flatMap((ref) => {
+    const specs = ref.spec ? [] : (mover.skills ?? []).filter((s) => !!s.spec && refCouvre(ref, s) && possesses(mover, { id: s.id, spec: s.spec }, cat));
+    if (specs.length) return specs.map((s) => ({ id: s.id, spec: s.spec }));
+    return possesses(mover, ref, cat) ? [ref] : [];
+  });
+}
+
+/** Le Test du Distraire de `mover` qui vaut le plus (`meilleurTestDe`), celui qu'il mène par défaut. CRB 021 l.199 */
+export function meilleurTestDuDistraire(mover: Combatant, cat: Catalogue = catalogueDuProcessus()): RefDesignee | undefined {
+  return meilleurTestDe(mover, testsDuDistraire(mover, cat).map((skill) => ({ skill })), undefined, cat)?.test.skill;
+}
+
 /**
- * Résout un Distraire (Mouvement) — Test OPPOSÉ Athlétisme (attaquant) vs Calme (défenseur). `atk` = jet
- * d'Athlétisme FIGÉ (influençable côté héros), `defRoll` = jet de Calme du défenseur (subi). Sur victoire
- * de l'attaquant, `foe` est DISTRAIT (`distractedRounds = 2`) → il ne génère aucun Avantage jusqu'à la fin
- * du prochain Round (`campGain` le refuse). Renvoie la ligne de journal. MUTE `foe`. Ne touche pas `battle`.
+ * Résout un Distraire (Mouvement) — Test OPPOSÉ du Test du meneur (`atk`, figé, influençable côté héros) contre celui
+ * de la cible (`defRoll`, subi). Gagné : l'événement `onDistraction` joue les effets que le Talent du meneur déclare
+ * sur `foe`. Renvoie la ligne de journal et ce que ces effets ont appliqué. MUTE `foe`. LDB 10 l.364 ; CRB 021 l.199
  */
-export function resolveDistraire(attacker: Combatant, foe: Combatant, atk: TestResult, defRoll: TestResult): EntreeDuJournal {
-  const opp = resolveOpposed(atk, defRoll);
-  if (!opp.attackerWins) return ligneDeTexte(t('manv.distraireFail', { name: nomDe(attacker), foe: nomDe(foe) }));
-  foe.distractedRounds = 2; // jusqu'à la fin du PROCHAIN Round (2 franchissements de Round)
-  return ligneDeTexte(t('manv.distraire', { name: nomDe(attacker), foe: nomDe(foe) }));
-}
-
-/** Ce que teste chaque camp du Test opposé du Distraire : Athlétisme du meneur, Calme du distrait. LDB 10 l.364 */
-export const ATHLETISME_DU_DISTRAIRE: TestDesigne = { skill: { id: 'athletisme' } };
-export const CALME_DISTRAIT: TestDesigne = { skill: { id: 'calme' } };
-
-/** Valeurs du Test opposé d'Athlétisme/Calme du Distraire (LDB 10 l.364) — SOURCE des jets de
- *  `resolveDistraire`. Pur. */
-export function distraireAttackValue(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return testValue(c, ATHLETISME_DU_DISTRAIRE, undefined, cat);
-}
-export function distraireDefenseValue(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return testValue(c, CALME_DISTRAIT, undefined, cat);
-}
-/** Niveaux de Compétence NUS du départage du Distraire — LDB 12 l.160, LDB 09 l.17. Pur. */
-export function distraireAttackBase(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return skillBaseValue(c, ATHLETISME_DU_DISTRAIRE, cat);
-}
-export function distraireDefenseBase(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return skillBaseValue(c, CALME_DISTRAIT, cat);
-}
-
-/** Lignes du Test opposé de Distraire (`rollLine`, mêmes valeurs que le jet) — LDB 10 l.364. */
-export function ligneDeDistraire(mover: Combatant, cat: Catalogue = catalogueDuProcessus()): RollLineParts {
-  return rollLine({ actor: mover, test: ATHLETISME_DU_DISTRAIRE, valeur: distraireAttackValue(mover, cat), difficulty: 'intermediaire' }, cat);
-}
-export function ligneDuCalmeDistrait(foe: Combatant, cat: Catalogue = catalogueDuProcessus()): RollLineParts {
-  return rollLine({ actor: foe, test: CALME_DISTRAIT, valeur: distraireDefenseValue(foe, cat), difficulty: 'intermediaire' }, cat);
+export function resolveDistraire(get: Get, set: SetFn, mover: Combatant, foe: Combatant, atk: TestResult, defRoll: TestResult): { ligne: EntreeDuJournal; sortie: Applique } {
+  if (!resolveOpposed(atk, defRoll).attackerWins) return { ligne: ligneDeTexte(t('manv.distraireFail', { name: nomDe(mover), foe: nomDe(foe) })), sortie: [] };
+  const sortie: Applique = [];
+  emitCombatEvent('onDistraction', { get, set, battle: get().battle, self: mover, audience: [mover], sink: (e) => sortie.push(e), triggerCtx: { victim: foe, rng: battleRng() } });
+  const jusquAuTour = effetActif(foe, EFFET_DISTRAIT)?.duration.scale === 'tours';
+  return { ligne: ligneDeTexte(t(jusquAuTour ? 'manv.distraireJusquAuTour' : 'manv.distraire', { name: nomDe(mover), foe: nomDe(foe) })), sortie };
 }
 
 /** Ligne du Corps à corps « brut » (`rollLine`, mêmes valeur et modificateurs que `rollDisengageAttack`)
@@ -818,10 +842,21 @@ export function battementFoes(attacker: Combatant, battle: BattleState, cat: Cat
   return battle.combatants.filter((c) => battementEligible(attacker, c, cat));
 }
 
-/** Adversaires ÉLIGIBLES au Distraire de `mover` (`LDB 10 l.364` · `AA 13 l.51`) — SOURCE UNIQUE : gate
- *  de la hotbar, défaut de l'ouverture, picker de la modale. Pur. */
-export function distraireFoes(mover: Combatant, battle: BattleState, cat: Catalogue = catalogueDuProcessus()): Combatant[] {
-  return battle.combatants.filter((c) => distraireEligible(mover, c, cat) && !!c.pos);
+/** Adversaires ÉLIGIBLES au Distraire de `mover`, à la portée de son Talent quand il en a une (`DistraireDuTalent.portee`,
+ *  en mètres de `scene`) — SOURCE UNIQUE : gate de la hotbar, défaut de l'ouverture, picker de la modale, IA. LDB 10 l.364 ;
+ *  AA 13 l.51 ; CRB 021 l.199. Pur. */
+export function distraireFoes(scene: Scene | null, mover: Combatant, battle: BattleState, cat: Catalogue = catalogueDuProcessus()): Combatant[] {
+  const portee = distraireDe(mover, cat)?.portee;
+  return battle.combatants.filter((c) => distraireEligible(mover, c, cat) && !!c.pos
+    && (portee === undefined || distanceDeContact(scene, mover, c, cat) * sceneMetresPerTile(scene) <= portee));
+}
+
+/** Les alliés au contact de `c` (`alliesAuContactParmi`) qui portent comme lui le Talent qui transmet le Momentum au rang
+ *  (`transmetLElanAuRang`) ; aucun quand `c` ne le porte pas. CRB 021 l.228 ; #6163 (lecture maison : « shoulder to
+ *  shoulder » lu au contact) */
+export function alliesDuRang(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): Combatant[] {
+  if (!transmetLElanAuRang(c, cat)) return [];
+  return alliesAuContactParmi(scene, battle.combatants, c, cat).filter((a) => transmetLElanAuRang(a, cat));
 }
 
 /** Les adversaires que le Battement en attente (`pendingBattement`) peut viser (`battementFoes`) : ceux que
@@ -837,7 +872,15 @@ export function adversairesDuBattement(s: Jeu & Partial<CatalogueDeLaPartie>): C
 export function adversairesADistraire(s: Jeu & Partial<CatalogueDeLaPartie>): Combatant[] {
   const pd = s.pendingDistraire;
   const mover = pd && s.battle ? inBattleId(s.battle, pd.moverId) : undefined;
-  return s.battle && mover?.pos ? distraireFoes(mover, s.battle, catalogueDu(s)) : [];
+  return s.battle && mover?.pos ? distraireFoes(s.scene, mover, s.battle, catalogueDu(s)) : [];
+}
+
+/** Les Tests que le Distraire en attente (`pendingDistraire`) peut mener (`testsDuDistraire`) : ceux que le réglage
+ *  `distraire.test` accepte. CRB 021 l.199 */
+export function testsDuDistraireEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>): RefDesignee[] {
+  const pd = s.pendingDistraire;
+  const mover = pd && s.battle ? inBattleId(s.battle, pd.moverId) : undefined;
+  return mover ? testsDuDistraire(mover, catalogueDu(s)) : [];
 }
 
 /** Ouvre la modale de Battement d'un héros (LDB 10 l.103 / AA 13 l.17) : Action, Test de Corps à corps
@@ -846,13 +889,15 @@ export function startBattement(_get: Get, set: SetFn, attacker: Combatant, foe: 
   set({ pendingBattement: { attackerId: attacker.id, foeId: foe.id, result: null } });
 }
 
-/** Ouvre la modale de Distraire d'un héros (LDB 10 l.364 / AA 13 l.51) : Mouvement, Test OPPOSÉ
- *  Athlétisme vs Calme. Le jet de Calme du foe est tiré et FIGÉ d'avance (pattern Désengagement/
- *  Au Contact) ; seul l'Athlétisme du mover se (re)joue dans la modale. */
-export function startDistraire(get: Get, set: SetFn, mover: Combatant, foe: Combatant): void {
+/** Ouvre la modale de Distraire de `mover` contre `foe` par le Test `test` : le jet de la cible (`DistraireDuTalent.contre`)
+ *  est tiré et FIGÉ d'avance (patron Désengagement/Au Contact) ; seul celui du meneur se (re)joue dans la modale.
+ *  LDB 10 l.364 ; CRB 021 l.199 */
+export function startDistraire(get: Get, set: SetFn, mover: Combatant, foe: Combatant, test: RefDesignee): void {
   const cat = get().catalogue;
-  const defRoll = { ...rollTest({ porteur: foe.id, teste: CALME_DISTRAIT }, distraireDefenseValue(foe, cat), 'intermediaire', battleRng(), 0, getTestPolicy(cat)), base: distraireDefenseBase(foe, cat) }; // Calme du foe, figé (jamais relancé)
-  set({ pendingDistraire: { moverId: mover.id, foeId: foe.id, atk: null, defRoll, result: null } });
+  const contre = garanti(distraireDe(mover, cat), mover.id, 'Talent du Distraire').contre;
+  const sujet: TestDesigne = { skill: contre };
+  const defRoll = { ...rollTest({ porteur: foe.id, teste: sujet }, testValue(foe, sujet, undefined, cat), 'intermediaire', battleRng(), 0, getTestPolicy(cat)), base: skillBaseValue(foe, sujet, cat) };
+  set({ pendingDistraire: { moverId: mover.id, foeId: foe.id, test: structuredClone(test), contre: structuredClone(contre), atk: null, defRoll, result: null } }); // #2097
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */

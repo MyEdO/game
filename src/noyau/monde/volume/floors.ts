@@ -5,19 +5,20 @@
  * de terrain, et les VÉRITÉS DE SCÈNE (visible/surplomb/fantôme/surplomb plein). PUR et
  * projection-agnostique : géométrie en unités de GRILLE + MÈTRES (`GP`), aucune notion de caméra.
  */
-import { Scene, tileAt, tileCollapsed, wallEnds, type CellSide, type SceneDuVolume } from '../scene';
+import { Scene, tileAt, tileCollapsed, wallEnds, type ArchitectureBody, type CellSide, type SceneDuVolume } from '../scene';
+import { METRES_PER_LEVEL } from '../relief';
 import { sceneMetresPerTile } from '../../../geometry/grid';
 import { estAbsent, terrainBuilt, terrainMatiere, terrainPriority, terrainSolidHeightM, terrainWalkable } from '../terrain';
 import type { Face, FloorEl } from './types';
 import { viewedBuilder, type Viewed } from './viewTruth';
 import { memoParIdentite } from '../../../lib/memoParIdentite';
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
-import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import { dessusDe, displayHeightAt, facesDuDessus, parois, presenteDansLaGrille, profilDArete, rejointAPied } from './pente';
 
 /** Épaisseur (mètres) de la DALLE ajourée d'un tablier de surplomb : la face de bord donnant sur le
  *  vide descend de cette hauteur seulement (pas une falaise de pleine hauteur) → on voit dessous. */
-const DECK_THICKNESS_M = 0.3;
+export const DECK_THICKNESS_M = 0.3;
 
 export const SIDES: CellSide[] = ['N', 'E', 'S', 'O'];
 /** Déplacement de la case VOISINE que borde chaque arête cardinale (source UNIQUE, partagée POV). */
@@ -55,7 +56,8 @@ export function isOverhang(scene: SceneDuVolume, x: number, y: number, z: number
 }
 
 /** TOIT D'UN BLOC PLEIN : la case (x,y,z>0) coiffe-t-elle un terrain à BLOC PLEIN (mur) d'une couche
- *  inférieure, à hauteur d'AFFICHAGE coïncidente ? (le chemin de ronde posé sur la masse du rempart). Alors
+ *  inférieure, à hauteur d'AFFICHAGE coïncidente (le chemin de ronde posé sur la masse du rempart), le passage que
+ *  cette masse borde, ou le passage couvert d'un corps d'architecture (porterie, couloir de tombeau) ? Alors
  *  ce n'est PAS un surplomb flottant mais la surface SUPÉRIEURE d'une structure solide → il se voit d'un
  *  étage inférieur exactement comme le bloc (opaque, jamais culé/fantôme), au lieu de disparaître et de
  *  laisser le dessus BRUT du bloc à nu quand on regarde le mur d'en bas (activeZ sous z). GÉNÉRAL. */
@@ -64,6 +66,7 @@ export function capsSolid(scene: SceneDuVolume, x: number, y: number, z: number,
   if (z <= 0 || estAbsent(tileAt(scene, x, y, z, cat), cat)) return false;
   const { w: W, h: H } = scene.dimensions;
   const top = displayHeightAt(scene, x, y, z, cat);
+  const dedans = (nx: number, ny: number) => nx >= 0 && nx < W && ny >= 0 && ny < H;
   for (let zz = z - 1; zz >= 0; zz--) {
     if (estAbsent(tileAt(scene, x, y, zz, cat), cat)) continue;
     // (b) TOIT DE GATEHOUSE : le sol dessous est passable (TUNNEL de porte) mais BORDÉ par un bloc plein de
@@ -71,9 +74,28 @@ export function capsSolid(scene: SceneDuVolume, x: number, y: number, z: number,
     //     toit SOLIDE d'une structure, pas un tablier sur pilotis. Rend le rempart continu au-dessus de la porte.
     //     Voisin HORS CARTE ignoré : `tileAt` y rend le terrain du BORD DU MONDE — un tablier posé
     //     en BORD de scène n'est pas pour autant un toit de gatehouse.
-    if (SIDES.some((s) => { const [dx, dy] = NEIGHBOURS[s]; const nx = x + dx, ny = y + dy; return nx >= 0 && nx < W && ny >= 0 && ny < H && terrainSolidHeightM(tileAt(scene, nx, ny, zz, cat), cat) > 0 && displayHeightAt(scene, nx, ny, zz, cat) >= top - 0.01; })) return true;
+    const appui = (nx: number, ny: number) => dedans(nx, ny) && terrainSolidHeightM(tileAt(scene, nx, ny, zz, cat), cat) > 0 && displayHeightAt(scene, nx, ny, zz, cat) >= top - 0.01;
+    if (SIDES.some((s) => appui(x + NEIGHBOURS[s][0], y + NEIGHBOURS[s][1]))) return true;
   }
-  return false;
+  // (c) VOÛTE d'un passage couvert (#6529) : un corps voûte la case (`corpsDeLaVoute`). Un tablier hors de tout corps
+  //     reste un tablier, sur ses montants.
+  return corpsDeLaVoute(scene, x, y, z) !== undefined;
+}
+
+/** Le corps d'architecture qui VOÛTE la case (x,y,z) : la case est dans l'emprise d'une partie (`ArchitecturePart.foot`)
+ *  de son étage `z`, et aucun de ses étages inférieurs n'a de partie sur sa colonne. */
+function corpsDeLaVoute(scene: SceneDuVolume, x: number, y: number, z: number): ArchitectureBody | undefined {
+  const couvre = ({ foot }: { foot: { x: number; y: number; w: number; h: number } }) => x >= foot.x && x < foot.x + foot.w && y >= foot.y && y < foot.y + foot.h;
+  return (scene.architecture ?? []).find((corps) =>
+    corps.storeys.some((etage) => etage.z === z && etage.parts.some(couvre))
+    && !corps.storeys.some((etage) => etage.z < z && etage.parts.some(couvre)));
+}
+
+/** La hauteur libre (m) sous la voûte de la case (x,y,z) : celle du type de bâtiment du corps qui la voûte
+ *  (`buildings.json › hauteurLibreM`), sinon un étage (`METRES_PER_LEVEL`), que l'auteur ait voûté par un corps ou
+ *  par la masse d'un rempart. */
+export function hauteurLibreSousLaVoute(scene: SceneDuVolume, x: number, y: number, z: number, cat: Catalogue = catalogueDuProcessus()): number {
+  return entreeDe('buildings', corpsDeLaVoute(scene, x, y, z)?.style?.id, cat)?.hauteurLibreM ?? METRES_PER_LEVEL;
 }
 
 /** Cas (a) SEUL : la case (x,y,z>0) est-elle posée DIRECTEMENT sur un bloc plein (mur) de MÊME EMPREINTE, à
@@ -262,7 +284,7 @@ export function floorFaces(scene: SceneDuVolume, x: number, y: number, z: number
     const bas = deck
       ? haut.map(([a, b]): [number, number] => [a - DECK_THICKNESS_M, b - DECK_THICKNESS_M])
       : voisine ? profilDArete(voisine, A, B) : haut.map((): [number, number] => [plancher, plancher]);
-    for (const poly of parois(A, B, haut, bas)) faces.push({ poly, side, material, oriented: false }); // paroi OUVERTE
+    for (const poly of parois(A, B, haut, bas)) faces.push({ poly, side, material, oriented: true }); // arête horaire (`edgeCorners`) : dehors vers la voisine
   }
 
   // DESSUS (matériau = id du terrain) : la dalle de la case à sa hauteur, ou ses marches et sa pente (`./pente`). SAUF

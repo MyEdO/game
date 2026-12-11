@@ -10,22 +10,31 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
-import { FLOWS, refusDAnnulerLAttaque } from './rollFlowSpecs';
+import { FLOWS, parryWeaponOf, refusDAnnulerLAttaque } from './rollFlowSpecs';
 import { composeRollLabel, type RollLabelRef } from './rollSeam';
 import { oppositionDuCoup, type OppositionEnVue } from './jetsEnVue';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { inBattleId } from './monde/combatants';
 import {
   attackWeaponOf, victimeDuCoup, crowdEligible, previewAttack, previewDefense, distanceDeLAttaque,
-  surfacedDefensePending, heldGroundStanceBlock, intoCrowdStanceBlock, tireSansEquipe, faitsAuJet, paireDesDeuxArmes,
+  surfacedDefensePending, heldGroundStanceBlock, intoCrowdStanceBlock, tireSansEquipe, faitsAuJet, paireDesDeuxArmes, feinteDuCoupEnAttente, defenseEnv,
 } from './combatFlow';
 import { tenuParUnHumain } from './sieges';
-import { mountedDodgeMods } from './mount';
 import { bouclierDuBinomeEnJeu } from './combat/surnombre';
 import { avantageDiffere } from './combat/advantagePool';
 import type { FaitApplique } from '../engine/faits';
-import { LOCALISATIONS_DE_COUP, type Combatant, type Difficulty, type HitLocation, type ModLine, type Weapon } from '../engine/types';
+import {
+  LOCALISATIONS_DE_COUP,
+  montantAffiche,
+  type Combatant,
+  type Difficulty,
+  type HitLocation,
+  type LigneDeDR,
+  type ModLine,
+  type Weapon,
+} from '../engine/types';
 import type { RollBreakdown } from '../engine/combat';
+import type { CibleMesuree } from '../engine/tests';
 import {
   crowdMod,
   bestRangedDefense,
@@ -36,6 +45,7 @@ import {
   coupAuJet,
   coupAApplique,
   penaliteDeMainSecondaire,
+  substitutionJetee,
 } from '../engine/combat';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { isUnarmed } from '../engine/items';
@@ -48,6 +58,7 @@ import { qualityRefLabel, testSkillLabel } from '../data/schemas/catalogue/libel
 import { atoutsOptionnelsDe } from '../engine/atoutsOptionnels';
 import { t } from '../i18n';
 import { difficultyText } from './difficultyText';
+import { ligneDeRegle } from '../engine/reglesChiffrees';
 import { libelleDuJet, libelleDuReglage } from './libelles';
 import { gesteDuReglage, type BasculeNommee, type ChoixNomme } from './reglages';
 import type { ReglageDu } from './reglagesDuJet';
@@ -66,13 +77,13 @@ interface PostureDeTir { armee: boolean; sansObjet: boolean; etat: string; note:
 
 /** La ligne de l'attaquant avant le dé : le Test, sa fiche Codex, la valeur et la cible, la Difficulté composée et son
  *  texte (`difficultyText`). */
-interface AttaqueAJeter {
+interface AttaqueAJeter extends Pick<CibleMesuree, 'sources'> {
   label: string;
   labelRef: RollLabelRef;
   base: number;
   target: number;
   mods: ModLine[];
-  modsDR?: ModLine[];
+  modsDR?: LigneDeDR[];
   difficulty: Difficulty;
   difficulte: string;
   difficultyCombined?: number;
@@ -108,6 +119,8 @@ export interface FenetreDAttaque {
   /** Ce que l'arme perd, tirée sans équipe (`tireSansEquipe`), `null` sinon. AA 10 l.148 ; ZI 13 l.193 */
   sansEquipe: string | null;
   retenirSesCoups: BasculeNommee | null;
+  /** La feinte, offerte avant le jet (`feinteDuCoupEnAttente`), `null` sinon. CRB 021 l.262 */
+  feinte: BasculeNommee | null;
   empoigner: BasculeNommee | null;
   /** Pourquoi aucun jet n'est possible (ligne de vue, portée), `null` sinon. */
   bloque: string | null;
@@ -203,19 +216,24 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
     ? bestRangedDefense(resolveTrapping, attaquant, cible, arme, distanceDeLAttaque(s, attaquant, cible, arme, cat),
       true, sceneMetresPerTile(s.scene), bouclierDuBinomeEnJeu(s, cible, cat), cat)
     : undefined;
-  const esquive = mountedDodgeMods(cible);
+  // Les lignes de contexte de la défense, avant le jet seulement : après lui, la ligne résolue les porte.
+  const lignesDeDefense = res ? undefined : defenseEnv(s, cible, attaquant, parryWeaponOf(cible, { parryWeaponUid: defenseAuTir?.parryWeapon?.uid }));
+  // CRB 021 l.262
+  const feinte = !res && heros ? feinteDuCoupEnAttente(s) : undefined;
   const annonce = res
     ? undefined
     : tir
-      ? (defenseAuTir ? previewDefense(cible, { mode: defenseAuTir.mode, parryWeapon: defenseAuTir.parryWeapon, vsWeapon: arme, dodgeMods: esquive }, cat) : undefined)
-      : isInanimate(cible) ? undefined : previewDefense(cible, { vsWeapon: arme, dodgeMods: esquive }, cat);
+      ? (defenseAuTir ? previewDefense(cible, { mode: defenseAuTir.mode, parryWeapon: defenseAuTir.parryWeapon, vsWeapon: arme, defenseEnv: lignesDeDefense }, cat) : undefined)
+      : isInanimate(cible) ? undefined : previewDefense(cible, { vsWeapon: arme, defenseEnv: lignesDeDefense, ...(feinte && pa.feinte ? { sub: substitutionJetee(cible, feinte.id, cat) } : {}) }, cat);
   const defenseAnnoncee: DefenseAnnoncee | undefined = annonce && { ...annonce, difficulte: difficultyText(annonce.difficulty) };
   const inversion = FLOWS.attaque.reverseAvailable(get) ? { apercu: FLOWS.attaque.reversePreview(get) } : null;
   const bloque = apercu && (apercu.blocked || !apercu.inRange) ? t(apercu.blocked ? 'attaque.sansLigneDeVue' : 'attaque.horsDePortee') : null;
   const defenseAttendue = !!res && surfacedDefensePending(s, attaquant, cible, arme, pa);
   const bascule = (reglage: ReglageDu<'attaque'>, active: boolean, note: string | null): BasculeNommee => ({ geste: gesteDuReglage('attaque', reglage), libelle: libelleDuReglage('attaque', reglage), active, note });
   const choix = <V extends string>(reglage: ReglageDu<'attaque'>, choisie: V | null, options: ChoixNomme<V>['options']): ChoixNomme<V> => ({ geste: gesteDuReglage('attaque', reglage), libelle: libelleDuReglage('attaque', reglage), choisie, options });
-  const localisations = (l: HitLocation): { valeur: HitLocation; libelle: string } => ({ valeur: l, libelle: t('attaque.lieuVise', { lieu: locationLabel(l, cible.bodyShape) }) });
+  const viser = ligneDeRegle('viser-une-localisation', 'localisation', undefined, cat);
+  const localisations = (l: HitLocation): { valeur: HitLocation; libelle: string } =>
+    ({ valeur: l, libelle: viser ? t('attaque.lieuVise', { lieu: locationLabel(l, cible.bodyShape), montant: montantAffiche(viser) }) : locationLabel(l, cible.bodyShape) });
 
   return {
     attaquantId: attaquant.id,
@@ -229,7 +247,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
     choixDArme: !res && auxArmes.length >= 2 && !pa.dualMode
       ? choix('arme', pa.weaponUid ?? arme.uid ?? null, auxArmes.map((w) => ({
           valeur: w.uid!,
-          libelle: w.hand === 'secondaire' && penaliteSecondaire ? t('attaque.armeSecondaire', { arme: w.label, penalite: penaliteSecondaire }) : w.label,
+          libelle: w.hand === 'secondaire' && penaliteSecondaire ? t('attaque.armeSecondaire', { arme: w.label, penalite: montantAffiche(penaliteSecondaire) }) : w.label,
         })))
       : null,
     choixDAtout: !res && !pa.weapon && arme.uid && arme.atoutOptionnel !== undefined
@@ -243,7 +261,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
           armee: !!pa.dansLeTas,
           sansObjet: tasSansObjet,
           etat: pa.dansLeTas
-            ? (bonusDuTas ? t('attaque.tas.armeeBonus', { bonus: bonusDuTas.value }) : t('attaque.tas.armee'))
+            ? (bonusDuTas ? t('attaque.tas.armeeBonus', { bonus: montantAffiche(bonusDuTas) }) : t('attaque.tas.armee'))
             : t(tasSansObjet ? 'attaque.tas.sansObjet' : 'attaque.tas.nonArmee'),
           note: pa.dansLeTas
             ? t('attaque.tas.noteArmee', { n: auContact.length })
@@ -269,6 +287,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
     retenirSesCoups: retenir
       ? bascule('retenirSesCoups', !!pa.withhold, pa.withhold ? t(regle('combat-aa-blessures', cat) === 'aa' ? 'attaque.retenir.noteAa' : 'attaque.retenir.noteLdb') : null)
       : null,
+    feinte: feinte ? bascule('feinte', !!pa.feinte, null) : null,
     empoigner: empoigne ? bascule('empoigner', !!pa.grapple, pa.grapple ? t('attaque.empoigner.note') : null) : null,
     bloque,
     jet: res
@@ -283,6 +302,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
               target: Math.max(0, Math.min(100, apercu.target)),
               mods: apercu.mods,
               ...(apercu.modsDR ? { modsDR: apercu.modsDR } : {}),
+              ...(apercu.sources ? { sources: apercu.sources } : {}),
               difficulty: apercu.difficulty, // LDB 13 l.118 ; palier composé LDB 14 l.91-96
               difficulte: difficultyText(apercu.difficulty, apercu.difficultyCombined ?? undefined),
               ...(apercu.difficultyCombined != null ? { difficultyCombined: apercu.difficultyCombined } : {}),

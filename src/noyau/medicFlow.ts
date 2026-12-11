@@ -25,6 +25,7 @@ import { battleRng } from './battleRng';
 import { d10 } from '../engine/dice';
 import { applyOps } from '../engine/ops';
 import { extendedTestStep } from '../engine/tests';
+import { getTestPolicy } from '../engine/testPolicy';
 import { COND, faitsDesPoses, hasCondition, poserEtatAAuteur, releaseConditionLocks } from '../engine/conditions';
 import { entreeDeFait } from '../engine/faits';
 import { isHealable } from '../engine/healing';
@@ -44,7 +45,6 @@ import {
   HEAL_STAKE,
   passeDeLOperation,
   patientDe,
-  patientsDeLInfirmerie,
   plaiesDeLOperation,
   refusDeLActeALInfirmerie,
   refusDuPatient,
@@ -53,6 +53,7 @@ import {
   type MedicNpc,
   type MedicState,
 } from './acteDeSoin';
+import { porteursDuGroupe } from './monde/combatants';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { PendingHeal } from './pendings';
 import type { Get, Set } from './flowTypes';
@@ -73,7 +74,7 @@ export function refusDeSoins(s: EtatDesPatients, patientId?: string, npc?: Medic
   if (enCombat) return enCombat;
   if (patientId != null) return refusDuPatient(s, patientId, { npc });
   if (patientParDefaut(s, npc)) return null;
-  const blesse = patientsDeLInfirmerie(s).find((c) => isHealable(c));
+  const blesse = porteursDuGroupe(s).find((c) => isHealable(c));
   return blesse ? refusDuPatient(s, blesse.id, { npc }) : t('medic.personneASoigner');
 }
 
@@ -82,9 +83,9 @@ export function gesteDeSoins(s: EtatDesPatients, patientId: string): GesteFermab
   return { geste: { verbe: 'ouvrirLeMedecin', args: [patientId] }, refus: refusDeSoins(s, patientId) };
 }
 
-/** Le premier patient que l'infirmerie soigne (`patientsDeLInfirmerie`, `refusDuPatient`, MyEdO/game#5251). */
+/** Le premier patient que l'infirmerie soigne (`porteursDuGroupe`, `refusDuPatient`, MyEdO/game#5251). */
 const patientParDefaut = (s: EtatDesPatients, npc?: MedicNpc): string | undefined =>
-  patientsDeLInfirmerie(s).find((h) => refusDuPatient(s, h.id, { npc }) === null)?.id;
+  porteursDuGroupe(s).find((h) => refusDuPatient(s, h.id, { npc }) === null)?.id;
 
 /** Ouvre l'infirmerie (hors combat), tenue par le PNJ soigneur `npc` s'il y en a un (effet `medicalAid`), ou dit son
  *  refus (`refusDeSoins`). Patient : celui demandé, sinon le premier qui s'offre. */
@@ -114,7 +115,7 @@ function appliquerLaPasse(get: Get, set: Set): void {
   const ps = garanti(get().pendingSurgery, 'pendingSurgery', 'passe validée');
   const m = garanti(get().medic, ps.targetId, 'infirmerie de la passe');
   const sg = garanti(m.surgery, ps.targetId, 'opération de la passe');
-  const { total: cum } = extendedTestStep(sg.cumDR, { success: ps.success, sl: ps.sl }, sg.drCible); // Test étendu mutualisé (LDB 12)
+  const { total: cum } = extendedTestStep(sg.cumDR, { success: ps.success, sl: ps.sl }, sg.drCible, getTestPolicy(get().catalogue).coeur); // Test étendu mutualisé (LDB 12)
   set({ pendingSurgery: null, medic: { ...m, surgery: { ...sg, cumDR: cum, last: { roll: garanti(ps.roll, ps.healerId, 'jet de la passe'), sl: ps.sl } } } });
   const patient = patientDe(get(), m.patientId);
   if (!patient) return fermerLOperation(get, set);
@@ -166,6 +167,7 @@ function poursuivreLOperation(get: Get, set: Set): void {
   const chirurgien = m.npc ? undefined : patientDe(get(), sg.healerId ?? null);
   const chirurgienHorsDEtat = !m.npc && (!chirurgien || chirurgien.dead || hasCondition(chirurgien, COND.inconscient));
   if (!patient || patient.dead || chirurgienHorsDEtat) return fermerLOperation(get, set);
+  if (sg.cumDR < 0) return fermerLOperation(get, set); // CRB 076 l.113
   if (sg.cumDR < sg.drCible) return void set(touchActors(get()));
   const log: EntreeDuJournal[] = [];
   set({ medic: { ...m, surgery: undefined } });

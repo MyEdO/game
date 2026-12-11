@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { regle } from '../data/schemas/catalogue/catalogue';
 /**
  * #2533 — les écrans du voyage terrestre disent vrai : la halte nomme son lieu et joue l'Exposition sous
@@ -10,12 +11,12 @@ import { emptyScene, type Scene } from './monde/scene';
 import { avecRencontres } from './monde/encounterAuthoring';
 import type { MapRouteTrace, WorldMap } from './worldMap';
 import { campaignStart } from '../engine/clock';
-import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
+import { allumerLesEtapes, reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { setDesFixes, resetDesFixes } from '../engine/fixedDie';
 import { resetCadence } from '../engine/cadence';
 import { currentSeason } from '../engine/travelStages';
 import { t } from '../i18n';
-import { activeExposureSeverity, modificateursDeVisibiliteDuTir } from './combatFlow';
+import { expositionDeLaNuit, modificateursDeVisibiliteDuTir } from './combatFlow';
 import { activeDayWeather, meteoDuLieu } from './meteoDuLieu';
 import { visibilityDRPenalty } from '../engine/seaWeather';
 import { tableSpec, tableStepDef } from './cascade';
@@ -24,12 +25,14 @@ import { creditBourse } from './bourseFlow';
 import { sceneLieu } from './restFlow';
 import { reposEnVue } from './reposEnVue';
 import { deDeLaTableTiree } from '../engine/tables';
+import { MODELES_DE_PROGRESSION } from '../engine/modeleDeProgression';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import type { Ecrit } from './proprietaireDuJeu';
-import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { texteDe } from '../engine/journal.testkit';
+import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { donneeDe, texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { PERIPETIE_ATTAQUE, avecLesTablesDuJour, rangeeDeFixture, type RangeeDEtape } from '../engine/profilsDeVoyageDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => {
@@ -42,7 +45,7 @@ const set = (e: Ecrit) => banc.setState(e);
 const hero = (p: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
   id: 'h', label: 'Hilda', kind: 'heros',
   characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 },
-  wounds: blessuresDeBase(12), advantage: 0, conditions: [], skills: [], talents: [],
+  wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
   weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
   items: [], movement: 4, ...p,
 }) as Combatant);
@@ -73,6 +76,11 @@ function setup(worldMap: WorldMap, departWeather?: Scene['weather'], party: Comb
   set({ party, travelPlan: null, pendingRest: null, pendingCascade: null, travelRecap: null, journal: [], battle: null });
   get().chargerLeProjet({ scenes: [scene('scene-depart', 'Cour du relais de départ', departWeather, departVisibilite), scene('scene-arrivee', 'Place de Federholz')], entryId: 'scene-depart', worldMap, projet: null });
   set({ gameTime: campaignStart() });
+  poserLaPeripetie(PERIPETIE_ATTAQUE);
+}
+/** Pose au banc la table des péripéties (table du jour du modèle 4e) en fixture, à la seule rangée `rangee`. */
+function poserLaPeripetie(rangee: RangeeDEtape): void {
+  banc.recomposer(avecLesTablesDuJour(get().catalogue, [{ id: 'peripeties', rangee }], '4e'));
 }
 
 /** POSE le dé de Météo d'Étape (« Dés fixés ») sur la rangée `id` de la table de la saison courante. */
@@ -83,11 +91,11 @@ function poseMeteo(id: string): void {
   get().jetImposerLeResultat('cascadeTirage', rangee.min, meteo.id);
 }
 
-/** La route tend son embuscade (`ambush`) dans la scène de départ, sur « Attaqués ! » (table d10). */
+/** La route tend son embuscade (`ambush`) dans la scène de départ, sur la rangée de péripétie qui la tend. LDB 51 l.221 */
 const embuscadeDeRoute: Partial<MapRouteTrace> = { perilDie: 8, ambush: { scene: { id: 'scene-depart' }, encounter: 'enc-brigands' } };
-const attaques = catalogueDuBanc()['peripeties.json'].entries.find((p) => p.kind === 'attaque')!;
-/** POSE le seuil atteint puis « Attaqués ! » sur la table des péripéties ; tout autre dé tombe de lui-même. */
-const poseEmbuscade: PoseDe = (etape) => (etape.kind === 'perilATerre' ? 8 : etape.kind === 'perilATerreTable' ? attaques.roll : undefined);
+/** POSE le seuil atteint puis la rangée qui tend l'embuscade (`PERIPETIE_ATTAQUE`, seule rangée de la table) ; tout autre
+ *  dé tombe de lui-même. */
+const poseEmbuscade: PoseDe = (etape) => (etape.kind === 'rencontreDeVoyageDuJour' ? 8 : etape.kind === 'rencontreDeVoyage' ? 1 : undefined);
 /** Le dé de seuil de la route ne tombe plus : la reprise ne rejoue pas l'embuscade. */
 function neutraliseLaRoute(): void {
   const wm = get().worldMap!;
@@ -125,25 +133,25 @@ describe('#2533 (1) — halte de voyage : le lieu de la ROUTE, la météo du JOU
   });
 
   it('Étapes allumées : la nuit joue l’Exposition sous la météo POSÉE du jour, pas sous celle de la scène de départ', () => {
-    reglerLaPartie('voyage-etapes', true);
+    allumerLesEtapes();
     setDesFixes(true);
     setup(map());
     get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
     poseMeteo('pluie-diluvienne');
     draineCascade(get);
     expect(get().pendingRest?.travelHalt).toBe(true);
-    expect(activeExposureSeverity(get)).toBe('extreme');
+    expect(expositionDeLaNuit(get).severite).toBe('extreme');
     expect(etapesDeLaNuit(), 'abri de fortune sous l’averse du jour').toContain('abri-de-fortune');
   });
 
   it('test opposé, Étapes allumées : beau temps posé sur la route, blizzard sur la scène de départ — aucune Exposition', () => {
-    reglerLaPartie('voyage-etapes', true);
+    allumerLesEtapes();
     setDesFixes(true);
     setup(map(), { id: 'blizzard' });
     get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
     poseMeteo('beau');
     draineCascade(get);
-    expect(activeExposureSeverity(get)).toBe('clement');
+    expect(expositionDeLaNuit(get).severite).toBe('clement');
     expect(etapesDeLaNuit()).not.toContain('abri-de-fortune');
   });
 
@@ -153,13 +161,13 @@ describe('#2533 (1) — halte de voyage : le lieu de la ROUTE, la météo du JOU
     expect(regle('voyage-etapes', get().catalogue)).toBe(false);
     expect(get().pendingRest?.travelHalt).toBe(true);
     expect(get().travelPlan?.log?.[0]?.weather).toBeUndefined();
-    expect(activeExposureSeverity(get)).toBe('extreme');
+    expect(expositionDeLaNuit(get).severite).toBe('extreme');
   });
 });
 
 describe('#2533 — interruption puis reprise à budget nul : le jour interrompu est FINI, la halte suit', () => {
   it('l’embuscade se joue sous la météo du jour ; la reprise clôt ce jour au log, puis la halte du soir', () => {
-    reglerLaPartie('voyage-etapes', true);
+    allumerLesEtapes();
     setDesFixes(true);
     setup(map({ km: 60, ...embuscadeDeRoute }));
     get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
@@ -180,13 +188,13 @@ describe('#2533 — interruption puis reprise à budget nul : le jour interrompu
     expect(log, 'la reprise a clos le jour interrompu au log').toHaveLength(1);
     expect(log[0].weather?.id).toBe('pluie-diluvienne');
     expect(log[0].hours).toBeCloseTo(6, 1);
-    expect(activeExposureSeverity(get), 'la nuit passe sous l’averse du jour, pas sous le ciel clair du départ').toBe('extreme');
+    expect(expositionDeLaNuit(get).severite, 'la nuit passe sous l’averse du jour, pas sous le ciel clair du départ').toBe('extreme');
   });
 });
 
 describe('#5493 — l’embuscade de voyage s’ouvre sous LA météo du lieu, repliée axe par axe', () => {
   it('scène de pluie sous un jour de pluie diluvienne : un seul temps, celui du jour ; la visibilité authorée tient', () => {
-    reglerLaPartie('voyage-etapes', true);
+    allumerLesEtapes();
     setDesFixes(true);
     setup(map({ km: 60, ...embuscadeDeRoute }), { id: 'pluie' }, [hero()], { id: 'brouillard' });
     get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
@@ -195,7 +203,7 @@ describe('#5493 — l’embuscade de voyage s’ouvre sous LA météo du lieu, r
     get().fenetreFermer('recitDeVoyage');
     expect(get().battle!.combatants.map((c) => c.envWeather)).toEqual(get().battle!.combatants.map(() => 'pluie-diluvienne'));
     expect(meteoDuLieu(get())).toEqual({ temps: 'pluie-diluvienne', visibilite: 'brouillard' });
-    expect(modificateursDeVisibiliteDuTir(get, 100).map((m) => m.value)).toEqual([visibilityDRPenalty('brouillard', 100, get().catalogue)]);
+    expect(modificateursDeVisibiliteDuTir(get, 100).map((m) => m.dr)).toEqual([visibilityDRPenalty('brouillard', 100, get().catalogue)]);
   });
 
   it('Étapes éteintes : le jour n’a pas de temps, l’embuscade se joue sous celui de la scène', () => {
@@ -211,7 +219,7 @@ describe('#5493 — l’embuscade de voyage s’ouvre sous LA météo du lieu, r
 describe('#2533 — la reprise clôt le jour interrompu au log, avant toute halte (2026-10-09 01:51)', () => {
   /** Interruption à pied sous l'averse (6 h marchées), victoire simulée : rend le jour interrompu. */
   function jourInterrompu(): unknown {
-    reglerLaPartie('voyage-etapes', true);
+    allumerLesEtapes();
     setDesFixes(true);
     setup(map({ km: 60, ...embuscadeDeRoute }));
     get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
@@ -238,6 +246,12 @@ describe('#2533 — la reprise clôt le jour interrompu au log, avant toute halt
 describe('#2533 — reprise d’un jour interrompu : le jour interrompu est FINI, une journée NEUVE part', () => {
   afterEach(() => { retablirLaPartie('voyage-allures'); });
 
+  /** Les premières étapes de la journée ouverte, jusqu'à sa première Météo d'Étape comprise. EDOC 08 l.9, l.50, l.90 */
+  const ouvertureDEtape = (): string[] => {
+    const genres = (get().pendingCascade?.participants ?? []).map((st) => st.kind);
+    return genres.slice(0, genres.indexOf('etape-meteo') + 1);
+  };
+
   /** Embuscade du jour, « Faire face », victoire simulée et route neutralisée. */
   function interromptPuisVainc(): void {
     setDesFixes(true); // « Dés fixés » : le banc pose le dé de l'embuscade
@@ -249,7 +263,7 @@ describe('#2533 — reprise d’un jour interrompu : le jour interrompu est FINI
   }
 
   it('transport (diligence), reprise le même jour : le jour interrompu entre au log, la journée neuve a sa météo', () => {
-    reglerLaPartie('voyage-etapes', true);
+    allumerLesEtapes();
     setup(map({ km: 200, modes: ['diligence', 'pied'], ...embuscadeDeRoute }));
     creditBourse(get, set, 'h', { gold: 5, silver: 0, brass: 0 });
     get().partirEnVoyage('r1', 'diligence', { classeId: 'exterieur', cadence: 'jourParJour' });
@@ -259,11 +273,11 @@ describe('#2533 — reprise d’un jour interrompu : le jour interrompu est FINI
     get().reprendreLeVoyage();
     const log = get().travelPlan!.log!;
     expect(log, 'le jour interrompu est clos, tel quel').toEqual([jourInterrompu]);
-    expect(get().pendingCascade?.participants[0].kind, 'la journée neuve tire sa Météo d’Étape').toBe('etape-meteo');
+    expect(ouvertureDEtape(), 'la journée neuve passe le seuil de l’Étape suivante : la fin de la précédente, puis sa Météo').toEqual(['etapeFinDEtape', 'etape-meteo']);
   });
 
   it('à pied, nuit passée en scène puis reprise : une carte = un jour, la journée neuve a sa météo', () => {
-    reglerLaPartie('voyage-etapes', true);
+    allumerLesEtapes();
     setup(map({ km: 60, ...embuscadeDeRoute }));
     get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
     interromptPuisVainc();
@@ -274,7 +288,7 @@ describe('#2533 — reprise d’un jour interrompu : le jour interrompu est FINI
     const log = get().travelPlan!.log!;
     expect(log).toHaveLength(1);
     expect(log[0].hours).toBeLessThanOrEqual(6.01);
-    expect(get().pendingCascade?.participants[0].kind).toBe('etape-meteo');
+    expect(ouvertureDEtape(), 'la journée neuve passe le seuil de l’Étape suivante : la fin de la précédente, puis sa Météo').toEqual(['etapeFinDEtape', 'etape-meteo']);
   });
 
   it('allure forcée, conducteur joueur : la journée neuve ouvre la Conduite d’attelage à la porte, aucun Test roulé hors porte', () => {
@@ -295,15 +309,18 @@ describe('#2533 — reprise d’un jour interrompu : le jour interrompu est FINI
 });
 
 describe('#2533 — Plein air réussi dispense la nuit de son Exposition (EDOC 08 l.141)', () => {
+  /** Deux Étapes sur 40 km : le premier jour (24 km) passe le seuil de la seconde, et clôt la première avant la halte, chaque
+   *  Météo d'Étape posée sur la pluie diluvienne. EDOC 08 l.9, l.90 */
   function journeeSousLAverse(issue: number): string[] {
-    reglerLaPartie('voyage-etapes', true);
     reglerLaPartie('voyage-attraper-froid', true);
+    allumerLesEtapes();
     setDesFixes(true);
-    setup(map(), undefined, [hero({ travelRole: { activityId: 'plein-air' } })]);
+    setup(map({ km: 40, etapes: 2, provenances: { etapes: { maison: 'Banc du Plein air.' } } }), undefined, [hero({ travelRole: { activityId: 'plein-air' } })]);
     get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
-    poseMeteo('pluie-diluvienne');
+    const averse = tableStepDef(`stage-weather-${currentSeason(get().gameTime)}`)!.rows.find((r) => r.id === 'pluie-diluvienne')!.min;
     const jour: string[] = [];
-    draineCascade(get, 200, (step) => { jour.push(step.kind); return step.table || step.de ? undefined : issue; });
+    draineCascade(get, 200, (step) => { jour.push(step.kind); return step.kind === 'etape-meteo' ? averse : step.table || step.de ? undefined : issue; });
+    expect(jour.filter((k) => k === 'etape-meteo'), 'prémisse : le jour ouvre les deux Étapes').toHaveLength(2);
     expect(get().pendingRest?.travelHalt).toBe(true);
     return jour;
   }
@@ -312,7 +329,7 @@ describe('#2533 — Plein air réussi dispense la nuit de son Exposition (EDOC 0
     const jour = journeeSousLAverse(1);
     expect(jour).not.toContain('etapeExposition');
     expect(get().travelPlan!.log![0].pleinAir).toBe(true);
-    expect(activeExposureSeverity(get)).toBe('clement');
+    expect(expositionDeLaNuit(get).severite).toBe('clement');
     expect(reposEnVue(get())!.temps, 'le repos en vue dit le Plein air qui dispense la nuit').toEqual({ severite: 'clement', pleinAir: true, abrite: false });
     const nuit = etapesDeLaNuit();
     expect(nuit).not.toContain('abri-de-fortune');
@@ -323,7 +340,7 @@ describe('#2533 — Plein air réussi dispense la nuit de son Exposition (EDOC 0
     const jour = journeeSousLAverse(100);
     expect(jour).toContain('etapeExposition');
     expect(get().travelPlan!.log![0].pleinAir).toBeUndefined();
-    expect(activeExposureSeverity(get)).toBe('extreme');
+    expect(expositionDeLaNuit(get).severite).toBe('extreme');
     expect(reposEnVue(get())!.temps, 'le repos en vue dit le temps de chien').toEqual({ severite: 'extreme', pleinAir: false, abrite: false });
     expect(etapesDeLaNuit()).toContain('abri-de-fortune');
   });
@@ -354,34 +371,34 @@ describe('#2533 (5) — péripéties : le dé de seuil passe par la porte des je
     setDesFixes(true);
     setup(map({ perilDie: 8 }));
     get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
-    const seuil = get().pendingCascade!.participants.find((s) => s.kind === 'perilATerre')!;
+    const seuil = get().pendingCascade!.participants.find((s) => s.kind === 'rencontreDeVoyageDuJour')!;
     expect(seuil.worldOwner).toBe(true);
-    expect(tableSpec(seuil.table!), 'le dé de seuil est celui de la donnée (`peripeties.json › tirageQuotidien`)').toEqual(deDeLaTableTiree(get().catalogue['peripeties.json'].tirageQuotidien));
+    expect(tableSpec(seuil.table!), 'le dé de seuil est la cadence du modèle du groupe (`ModeleDeProgression.voyage`)').toEqual(deDeLaTableTiree(MODELES_DE_PROGRESSION['4e'].voyage.cadence));
     expect(seuil.table!.result, 'le socle ne tire pas à la place du siège qui possède le monde').toBeUndefined();
     get().jetImposerLeResultat('cascadeTirage', 3, seuil.id);
     const tire = get().pendingCascade!.participants.find((s) => s.id === seuil.id)!.table!.result!;
     expect(tire.roll).toBe(3);
-    expect(tire.lines).toEqual([t('tf.sansPeril')]);
+    expect(tire.lines).toEqual([t('tf.sansRencontre')]);
     draineCascade(get);
     expect(get().pendingRest?.travelHalt).toBe(true);
-    expect(get().travelPlan!.log![0].lines.some((l) => texteDe(l.entree) === t('tf.sansPeril'))).toBe(true);
+    expect(get().travelPlan!.log![0].lines.some((l) => texteDe(l.entree) === t('tf.sansRencontre'))).toBe(true);
   });
 
   it('dé posé sur le seuil : la table des péripéties s’insère, son dé passe aussi par la porte', () => {
     setDesFixes(true);
     setup(map({ perilDie: 8 }));
+    poserLaPeripetie(rangeeDeFixture('peripetie-narrative'));
     get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
-    const seuil = get().pendingCascade!.participants.find((s) => s.kind === 'perilATerre')!;
+    const seuil = get().pendingCascade!.participants.find((s) => s.kind === 'rencontreDeVoyageDuJour')!;
     get().jetImposerLeResultat('cascadeTirage', 8, seuil.id);
     get().jetValider('cascade');
-    const table = get().pendingCascade!.participants.find((s) => s.kind === 'perilATerreTable')!;
+    const table = get().pendingCascade!.participants.find((s) => s.kind === 'rencontreDeVoyage')!;
     expect(table, 'le seuil atteint insère la table des péripéties').toBeTruthy();
     expect(table.worldOwner, 'aucun acteur ne la porte : le sentinel la route au siège').toBe(true);
     expect(table.table!.result).toBeUndefined();
-    const narratif = catalogueDuBanc()['peripeties.json'].entries.find((p) => p.kind === 'narratif')!;
-    get().jetImposerLeResultat('cascadeTirage', narratif.roll, table.id);
-    expect(get().pendingCascade!.participants.find((s) => s.id === table.id)!.table!.result!.id).toBe(narratif.id);
+    get().jetImposerLeResultat('cascadeTirage', 1, table.id);
+    expect(get().pendingCascade!.participants.find((s) => s.id === table.id)!.table!.result!.id).toBe('peripetie-narrative');
     draineCascade(get);
-    expect(get().journal.map((e) => texteDe(e)).join('\n')).toContain(narratif.label);
+    expect(get().journal.map(donneeDe), 'la rangée tirée, désignée au journal').toContainEqual({ category: 'effectTableRows', id: 'peripetie-narrative' });
   });
 });

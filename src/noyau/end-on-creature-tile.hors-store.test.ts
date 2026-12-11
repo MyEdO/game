@@ -1,3 +1,4 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { emptyScene } from './monde/scene';
@@ -53,7 +54,7 @@ describe('cannotStopOn — qui interdit l\'arrêt sur quelle case', () => {
   it('mover 1×1 : interdit de finir sur une créature plus PETITE (dégagée du chemin mais non écrasée)', () => {
     const hero = C('h', 6, 10, 'moyenne');
     const small = C('s', 8, 10, 'petite');
-    const set = cannotStopOn(battleOf([hero, small]), hero);
+    const set = cannotStopOn(battleOf([hero, small]), hero, catalogueDuProcessus());
     expect(set.has('8,10')).toBe(true);
   });
 
@@ -61,20 +62,20 @@ describe('cannotStopOn — qui interdit l\'arrêt sur quelle case', () => {
     const hero = C('h', 6, 10, 'moyenne');
     const peer = C('p', 8, 10, 'moyenne');
     const b = battleOf([hero, peer]);
-    expect(cannotStopOn(b, hero).has('8,10')).toBe(false); // gérée par le TRANSIT (occupied), pas ici
-    expect(occupied(b, hero).has('8,10')).toBe(true); // …et bien infranchissable
+    expect(cannotStopOn(b, hero, catalogueDuProcessus()).has('8,10')).toBe(false); // gérée par le TRANSIT (occupied), pas ici
+    expect(occupied(b, hero, catalogueDuProcessus()).has('8,10')).toBe(true); // …et bien infranchissable
   });
 
   it('mover à empreinte > 1 : VIDE — en arrivant il DÉPLACE les plus petits (`displaceSmaller`)', () => {
     const big = C('b', 6, 10, 'grande'); // empreinte 2×2
     const small = C('s', 9, 10, 'petite');
-    expect(cannotStopOn(battleOf([big, small]), big).size).toBe(0);
+    expect(cannotStopOn(battleOf([big, small]), big, catalogueDuProcessus()).size).toBe(0);
   });
 
   it('ignore les combattants hors d\'action et soi-même', () => {
     const hero = C('h', 6, 10, 'moyenne');
     const dead = { ...C('d', 8, 10, 'petite'), dead: true } as Combatant;
-    expect(cannotStopOn(battleOf([hero, dead]), hero).has('8,10')).toBe(false);
+    expect(cannotStopOn(battleOf([hero, dead]), hero, catalogueDuProcessus()).has('8,10')).toBe(false);
   });
 });
 
@@ -110,7 +111,7 @@ describe('intégration store — un héros ne peut pas FINIR sur la case d\'un e
     const hero = inBattleId(battle, H.id)!;
 
     // TRANSIT : l'ennemi plus petit ne bloque pas le passage (LDB 85) — il est absent de `occupied`.
-    expect(occupied(battle, hero).has('8,10')).toBe(false);
+    expect(occupied(battle, hero, catalogueDuProcessus()).has('8,10')).toBe(false);
 
     // DESTINATION : sa case n'est JAMAIS proposée comme arrêt de Mouvement.
     expect(computeMoveReach(banc.getState).has('8,10')).toBe(false);

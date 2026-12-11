@@ -1,11 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import { wornArmourPenalty, wornSocialMod } from './wearPenalty';
-import { testValue, partyBest } from './skills';
+import { testValue } from './skills';
+import { candidatsDuGroupe } from './testDeGroupe';
 import { qualitySocMod } from './qualities/dispatch';
 import { totalEncumbrance } from './items';
 import type { Combatant, QualityInstance } from './types';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { combattantDeTest } from './combattantDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_DES_COMPETENCES } from './competencesDeTest.testkit';
 
 const source = { book: 'livre-de-base', page: 292 } as const;
@@ -25,13 +26,11 @@ const port = (skill: string, value: number): QualityInstance => ({ id: `en-${ski
 const q = (id: string): QualityInstance => ({ id });
 
 function mkWearer(qualities: QualityInstance[]): Combatant {
-  return blessuresSurLeProfil({
-    id: 'h', name: 'A', kind: 'heros',
-    characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 40, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-    wounds: blessuresDeBase(10), advantage: 0, conditions: [], movement: 4, skills: [], talents: [],
-    armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
-    items: [{ uid: 'a1', name: 'Heaume', kind: 'armor', qualities, pa: 2, locs: ['tete'], enc: 2, equipped: true }],
-  }) as unknown as Combatant;
+  return combattantDeTest({
+    id: 'h', label: 'A', kind: 'heros',
+    characteristics: { initiative: 40, agilite: 40, sociabilite: 40 },
+    items: [{ uid: 'a1', label: 'Heaume', kind: 'armor', qualities, pa: 2, locs: ['tete'], enc: 2, equipped: true }],
+  });
 }
 
 describe('wornArmourPenalty', () => {
@@ -58,23 +57,17 @@ describe('wornArmourPenalty', () => {
 });
 
 describe('testValue + port d’armure', () => {
-  function hero(id: string, ag: number, items: unknown[]): Combatant {
-    return blessuresSurLeProfil({
-      id, name: id, kind: 'heros',
-      characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: ag, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-      wounds: blessuresDeBase(10), advantage: 0, conditions: [], movement: 4,
-      skills: [{ id: 'discretion', characteristic: 'agilite', advances: 0 }], talents: [],
-      armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items,
-    }) as unknown as Combatant;
-  }
-  it('testValue soustrait la pénalité de Discrétion d’une cotte équipée', () => {
-    const c = hero('h1', 40, [{ uid: 'a', name: 'Cotte de mailles', kind: 'armor', qualities: [port('discretion', -10)], enc: 3, equipped: true }]);
-    expect(testValue(c, { skill: { id: 'discretion' } }, undefined, cat)).toBe(30); // Ag 40 − 10
+  const coiffe: NonNullable<Combatant['items']>[number] = {
+    uid: 'a', label: 'Coiffe de mailles', kind: 'armor', qualities: [port('perception', -10)], enc: 2, equipped: true,
+  };
+  it('testValue soustrait la pénalité de Perception d’une coiffe équipée', () => {
+    const c = combattantDeTest({ kind: 'heros', characteristics: { initiative: 40 }, items: [coiffe] });
+    expect(testValue(c, { skill: { id: 'perception' } }, undefined, cat)).toBe(30);
   });
-  it('partyBest préfère le héros NON armuré pour un Test de Discrétion', () => {
-    const armure = hero('arm', 45, [{ uid: 'a', name: 'Cotte de mailles', kind: 'armor', qualities: [port('discretion', -10)], enc: 3, equipped: true }]); // 35
-    const leste = hero('leste', 40, []); // 40
-    expect(partyBest([armure, leste], { skill: { id: 'discretion' } }, undefined, undefined, cat)!.actor.id).toBe('leste');
+  it('la porte du Test de groupe propose le héros non armuré pour un Test de Perception', () => {
+    const armure = combattantDeTest({ id: 'arm', kind: 'heros', characteristics: { initiative: 45 }, items: [coiffe] });
+    const leste = combattantDeTest({ id: 'leste', kind: 'heros', characteristics: { initiative: 40 } });
+    expect(candidatsDuGroupe([armure, leste], { skill: { id: 'perception' } }, {}, cat)!.propose.actor.id).toBe('leste');
   });
 });
 
@@ -100,15 +93,34 @@ describe('testValue + Laid (Sociabilité)', () => {
     const c = { characteristics: { sociabilite: 40 }, skills: [], items: [{ uid: 'a', name: 'X', kind: 'armor', qualities: [q('laid')], enc: 1, equipped: true }] } as unknown as Combatant;
     expect(testValue(c, { characteristic: 'sociabilite' }, undefined, cat)).toBe(30);
   });
-  it('-10 sur une compétence Soc-based (Charme), rien sur une compétence non-Soc (Discrétion)', () => {
-    const c = {
-      characteristics: { sociabilite: 40, agilite: 40, force: 30, endurance: 30 }, // F/E requis : sinon maxEncumbrance = NaN → faux palier d'Encombrement
-      skills: [{ id: 'charme', characteristic: 'sociabilite', advances: 0 }, { id: 'discretion', characteristic: 'agilite', advances: 0 }],
-      items: [{ uid: 'a', name: 'X', kind: 'armor', qualities: [q('laid')], enc: 1, equipped: true }],
-    } as unknown as Combatant;
-    expect(testValue(c, { skill: { id: 'charme' } }, undefined, cat)).toBe(30); // Soc 40 − 10
-    expect(testValue(c, { skill: { id: 'discretion' } }, undefined, cat)).toBe(40); // non-Soc, pas de pénalité d'armure → inchangé
+  it('Laid pénalise le Charme et laisse la Perception intacte', () => {
+    const c = mkWearer([q('laid')]);
+    expect(testValue(c, { skill: { id: 'charme' } }, undefined, cat)).toBe(30);
+    expect(testValue(c, { skill: { id: 'perception' } }, undefined, cat)).toBe(40);
   });
+});
+
+it('lit les deux pénalités d’équipement dans le catalogue du Test', () => {
+  const livre = livreDe(cat);
+  const qualites = livre['qualities.json'] ?? [];
+  const privee = { id: 'defaut-prive', type: 'qualities', label: 'Défaut privé', polarite: 'defaut', subType: 'objet', source } as const;
+  const a = catalogueDeTest({
+    ...livre,
+    'qualities.json': [...qualites, {
+      ...privee, passive: [{ op: 'testMod', amount: -17, characteristic: 'sociabilite' }],
+    }],
+  });
+  const b = catalogueDeTest({
+    ...livre,
+    'qualities.json': [...qualites, {
+      ...privee, passive: [{ op: 'testMod', amount: -31, characteristic: 'sociabilite' }], capabilities: { beats: ['pratique'] },
+    }],
+  });
+  const porteur = mkWearer([q(privee.id), q('pratique'), port('perception', -20)]);
+  expect([a, b, a].map((catalogue) => [
+    testValue(porteur, { characteristic: 'sociabilite' }, undefined, catalogue),
+    testValue(porteur, { skill: { id: 'perception' } }, undefined, catalogue),
+  ])).toEqual([[23, 30], [9, 20], [23, 30]]);
 });
 
 describe('Volumineux porté (garde — déjà câblé items.ts)', () => {

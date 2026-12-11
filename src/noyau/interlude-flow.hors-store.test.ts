@@ -28,10 +28,11 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /** Événement d'un héros, dé EXIGÉ : sans l'option « Dés fixés », le dé tombe à l'ouverture (#942 L7)
- *  — un `eventRoll` absent ici signifierait un tirage resté en attente, jamais un défaut de type. */
-function eventOf(st: { eventRoll?: number }) {
-  expect(st.eventRoll, 'dé d’Événement non tiré à l’ouverture').toBeDefined();
-  return evenementDuJet('tableau-des-evenements', st.eventRoll!);
+ *  — un `evenement` absent ici signifierait un tirage resté en attente, jamais un défaut de type. La rangée se lit sur la
+ *  table que l'Événement porte. */
+function eventOf(st: { evenement?: { tableId: string; roll: number } }) {
+  expect(st.evenement, 'dé d’Événement non tiré à l’ouverture').toBeDefined();
+  return evenementDuJet(st.evenement!.tableId, st.evenement!.roll);
 }
 
 /** Les Activités qu'ôtent les ops de la ligne tirée. LDB 22 l.52, l.87, l.123 */
@@ -55,8 +56,8 @@ describe('Interlude — flux start/end', () => {
     const states = Object.values(itl.perHero);
     expect(states).toHaveLength(2);
     for (const st of states) {
-      expect(st.eventRoll).toBeGreaterThanOrEqual(1);
-      expect(st.eventRoll).toBeLessThanOrEqual(100);
+      expect(st.evenement?.roll).toBeGreaterThanOrEqual(1);
+      expect(st.evenement?.roll).toBeLessThanOrEqual(100);
       const ev = eventOf(st);
       // Activités : 2 semaines → 2, moins l'éventuelle perte d'événement (cohérence roll↔ops).
       expect(st.left).toBe(Math.max(0, 2 - perteDe(ev)));

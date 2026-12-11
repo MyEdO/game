@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { applyOps } from '../engine/ops';
-import { campDuJet, entreeDeDonnee } from '../engine/journal';
+import { applyOps, entreeSansObjet, type RaisonSansObjet } from '../engine/ops';
+import { campDuJet, entreeDeConsequencePerdue, entreeDeDonnee } from '../engine/journal';
 import { entreeDeFait, faitDePrivation, type Applique, type FaitApplique, type IssueDePrivation } from '../engine/faits';
 import { modeleDe } from '../engine/modeleDeProgression';
 import { perdreUnPointDeResilience, varierLaReserve } from '../engine/talentEffects';
@@ -27,6 +27,7 @@ import { careers, regles, refLabel, species } from '../data';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
 import { jourImperial, swimTestLabel, testSkillLabel, toDate } from '../noyau/index';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import type {
   CampDuJet,
   ChiffresDuCoup,
@@ -549,6 +550,30 @@ describe('le journal rédige l’Effondrement d’une Structure et la chute de s
   });
 });
 
+describe('le journal rédige les lignes de grappin (MSRC 14 l.159-161 ; EDO 11 l.95)', () => {
+  it('chaque fait se dit sur les noms gelés de l’entrée, la coque retenue avec la raison de son refus', () => {
+    const grappin = (fait: Extract<EntreeDuJournal, { sorte: 'grappin' }>['fait']): EntreeDuJournal => ({ sorte: 'grappin', fait });
+    const barge = fixtureText('La Mouette');
+    const entrees = [
+      grappin({ genre: 'tient', nom: fixtureText('Pirate') }),
+      grappin({ genre: 'halage', coque: barge, rangees: 2 }),
+      grappin({ genre: 'retenue', coque: barge, refus: 'echouage' }),
+      grappin({ genre: 'reunies', coque: barge }),
+      grappin({ genre: 'rompue', nom: fixtureText('Ligne de grappin (Pirate)') }),
+      grappin({ genre: 'echappee' }),
+    ];
+    expect(entrees.map(redigerLEntree)).toEqual([
+      t('grappins.tientSaLigne', { name: 'Pirate' }),
+      t('grappins.halage', { ship: barge, n: 2 }),
+      t('grappins.halageRetenu', { ship: barge, raison: t('shipManv.refusEchouage', { ship: barge }) }),
+      t('grappins.reunies', { ship: barge }),
+      t('grappins.rompue', { name: 'Ligne de grappin (Pirate)' }),
+      t('grappins.echappee'),
+    ]);
+    expect(new Set(entrees.map(tonDeLEntree))).toEqual(new Set(['neutre']));
+  });
+});
+
 describe('les faits du tour au journal (MyEdO/game#5585)', () => {
   const camp = { id: 'c', nom: 'Couronne rouge de Grünburg' };
   const tour = (fait: Extract<EntreeDuJournal, { sorte: 'tour' }>['fait']): EntreeDuJournal => ({ sorte: 'tour', fait });
@@ -595,7 +620,7 @@ describe('le journal rédige l’entrée dans une Psychologie (#5876)', () => {
 });
 
 describe('le journal rédige la sortie vivante de la rencontre, raison par raison (LDB 17 l.31 ; #215 ; #237)', () => {
-  const RAISONS = { reddition: true, prise: true, destin: true, naufrage: true, firstBlood: true, repousse: true, fuite: true } as const satisfies Record<RaisonDuRetrait, true>;
+  const RAISONS = { reddition: true, prise: true, destin: true, naufrage: true, firstBlood: true, repousse: true, fuite: true, finDInvocation: true } as const satisfies Record<RaisonDuRetrait, true>;
   for (const raison of Object.keys(RAISONS) as RaisonDuRetrait[]) {
     it(`${raison} : \`sortirDeLaRencontre\` émet exactement le fait de retrait, que le journal dit`, () => {
       const c = heros();
@@ -630,5 +655,93 @@ describe('le journal rédige la mort, cause par cause (LDB 18 l.34 ; CRB 038 l.9
     expect(Object.values(CAUSES).map((cause) => entiteDeLaCause(cause))).toEqual([
       undefined, undefined, undefined, { kind: 'maladie', id: 'mal-du-banc' }, { kind: 'sort', id: 'sort-du-banc' }, undefined, undefined, undefined, undefined,
     ]);
+  });
+});
+
+describe('le journal rédige l’op restée sans objet, raison par raison, en ton neutre', () => {
+  const psych = (id: string) => refLabel('psychologies', { id });
+  const RAISONS = {
+    removeCondition: [[{ op: 'removeCondition' }, t('op.sansEtatARetirer', { name: 'Cobaye' })], [{ op: 'removeCondition', etat: 'sonne' }, t('op.sansPionDEtatARetirer', { name: 'Cobaye', cond: refLabel('etats', { id: 'sonne' }) })]],
+    removeTrait: [[{ op: 'removeTrait', trait: { id: 'amphibie' } }, t('op.sansTraitARetirer', { name: 'Cobaye', trait: refLabel('traits', { id: 'amphibie' }) })]],
+    endPsych: [[{ op: 'endPsych', psych: 'peur' }, t('op.sansPsychologieAFinir', { name: 'Cobaye', psych: psych('peur') })], [{ op: 'endPsych' }, t('op.sansInstanceDePsychologie', { name: 'Cobaye' })]],
+    beginPsych: [
+      [{ op: 'beginPsych', psych: 'peur', immunisePar: 'frenesie' }, t('op.psychologieImmunisee', { name: 'Cobaye', psych: psych('peur'), etat: psych('frenesie') })],
+      [{ op: 'beginPsych', psych: 'haine' }, t('op.sansPsychologieAPoser', { name: 'Cobaye', psych: psych('haine') })],
+    ],
+    transform: [[{ op: 'transform' }, t('op.dejaDansLaForme', { name: 'Cobaye' })]],
+    endTransform: [[{ op: 'endTransform' }, t('op.horsDeLaForme', { name: 'Cobaye' })]],
+    removePsychTrait: [[{ op: 'removePsychTrait' }, t('op.sansPsychologieARetirer', { name: 'Cobaye' })]],
+    sinMod: [[{ op: 'sinMod' }, t('op.sansPecheARetirer', { name: 'Cobaye' })]],
+    cureDisease: [[{ op: 'cureDisease' }, t('op.sansMaladieAGuerir', { name: 'Cobaye' })]],
+    cureCriticalWound: [[{ op: 'cureCriticalWound' }, t('op.sansCritiqueAGuerir', { name: 'Cobaye' })]],
+    reduceDiseaseDays: [
+      [{ op: 'reduceDiseaseDays' }, t('rest.noDiseaseToBless', { name: 'Cobaye', ciblee: '', benie: '' })],
+      [{ op: 'reduceDiseaseDays', ciblee: true, benie: true }, t('rest.noDiseaseToBless', { name: 'Cobaye', ciblee: t('rest.fragTargeted'), benie: t('rest.fragAlreadyBlessed') })],
+    ],
+    aideMedicale: [[{ op: 'aideMedicale' }, t('op.sansAideMedicaleAttendue', { name: 'Cobaye' })]],
+    heal: [[{ op: 'heal' }, t('op.sansSoinAApporter', { name: 'Cobaye' })]],
+    preventInfection: [[{ op: 'preventInfection' }, t('op.sansCritiqueAPanser', { name: 'Cobaye' })]],
+    augmentWeapon: [[{ op: 'augmentWeapon' }, t('op.sansArmeAEnchanter', { name: 'Cobaye' })]],
+    grantTalent: [[{ op: 'grantTalent', talent: { id: 'affable' } }, t('op.talentAccorde.maximum', { name: 'Cobaye', talent: refLabel('talents', { id: 'affable' }) })]],
+    damageArmour: [[{ op: 'damageArmour' }, t('op.sansCuirAPourrir', { name: 'Cobaye' })]],
+    suppressPsych: [[{ op: 'suppressPsych' }, t('op.sansPsychologieASuspendre', { name: 'Cobaye' })]],
+    deitySkillMod: [[{ op: 'deitySkillMod' }, t('op.modificateurDeCompetenceDivine.sansListe', { name: 'Cobaye' })]],
+    disarm: [
+      [{ op: 'disarm' }, t('op.desarmementVain', { name: 'Cobaye' })],
+      [{ op: 'disarm', fixee: { id: 'gantelet', nom: fixtureText('Gantelet fixé') } }, t('op.desarmementImmunise', { name: 'Cobaye', item: fixtureText('Gantelet fixé') })],
+    ],
+  } as const satisfies { [O in RaisonSansObjet['op']]: readonly (readonly [RaisonSansObjet & { op: O }, string])[] };
+  for (const [op, cas] of Object.entries(RAISONS)) {
+    it(op, () => {
+      for (const [raison, phrase] of cas) {
+        const e = entreeSansObjet(heros(), raison);
+        expect(e).toEqual({ sorte: 'sansObjet', nom: 'Cobaye', raison });
+        expect(redigerLEntree(e)).toBe(phrase);
+        expect(tonDeLEntree(e)).toBe('neutre');
+      }
+    });
+  }
+});
+
+describe('le journal rédige la conséquence perdue par sa source et ce qui manque, en ton neutre', () => {
+  it('la cible ou le navire absent, la source nommée par son libellé ou par son entité', () => {
+    const sort = { kind: 'sort', id: 'sort-du-banc' } as const;
+    const cas: [EntreeDuJournal, string][] = [
+      [entreeDeConsequencePerdue({ libelle: fixtureText('Sonde') }, 'cible'), t('cascade.cibleDisparue', { label: fixtureText('Sonde') })],
+      [entreeDeConsequencePerdue({ libelle: fixtureText('Sonde') }, 'navire'), t('cascade.coqueDisparue', { label: fixtureText('Sonde') })],
+      [entreeDeConsequencePerdue({ entite: sort }, 'cible'), t('cascade.cibleDisparue', { label: libelleDeLEntite(sort) })],
+    ];
+    for (const [e, phrase] of cas) {
+      expect(redigerLEntree(e)).toBe(phrase);
+      expect(tonDeLEntree(e)).toBe('neutre');
+    }
+  });
+});
+
+describe('le journal dit une narration telle quelle, en ton neutre (#4574)', () => {
+  /** MUTATION : rendre `e.texte` sans son `nombre` au `case 'narration'` (`texteDeLEntree`) — l'annonce perd son nombre. */
+  it('la prose seule, ou la prose et le nombre qu’elle annonce', () => {
+    const seule: EntreeDuJournal = { sorte: 'narration', texte: fixtureText('Une prose d’auteur.') };
+    const annonce: EntreeDuJournal = { sorte: 'narration', texte: fixtureText('combien'), nombre: 7 };
+    expect([redigerLEntree(seule), redigerLEntree(annonce)]).toEqual(['Une prose d’auteur.', t('op.nombreNarratif', { text: fixtureText('combien'), n: 7 })]);
+    expect([tonDeLEntree(seule), tonDeLEntree(annonce)]).toEqual(['neutre', 'neutre']);
+  });
+});
+
+describe('le journal dit la prose d’une donnée désignée, lue au Codex (#4574 ; AGENTS.md règle 5)', () => {
+  /** MUTATION : rendre `libelle` au lieu de la `desc` de la fiche pour la nature `prose` (`texteDeDonnee`). */
+  it('chaque entrée des collections désignées se dit par sa `desc`, celle que le noyau écrivait, en ton neutre', () => {
+    const cat = catalogueDuProcessus();
+    for (const category of ['seaFastVoyage', 'seaPortEvents', 'steamBreakdowns'] as const) {
+      for (const { id, desc } of collectionDuCatalogue(category, cat)) {
+        const e = entreeDeDonnee({ category, id }, { nature: 'prose' });
+        expect(redigerLEntree(e), `${category}/${id}`).toBe(desc);
+        expect(tonDeLEntree(e)).toBe('neutre');
+      }
+    }
+  });
+
+  it('une donnée que le Codex ne connaît pas se dit par son libellé, sans lever', () => {
+    expect(redigerLEntree(entreeDeDonnee({ category: 'seaPortEvents', id: 'evenement-supprime' }, { nature: 'prose' }))).toBe(refLabel('seaPortEvents', { id: 'evenement-supprime' }));
   });
 });

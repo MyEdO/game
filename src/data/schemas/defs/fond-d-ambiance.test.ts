@@ -11,6 +11,7 @@ import lieuxServicesJson from '../../lieux-services.json';
 import paquetDeTest from '../../../scenes/fixtures/paquet-de-test.json';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
+import { versDisque } from '../grammaire/prose';
 
 const PLACE = paquetDeTest.worldMap.places[0];
 const MARCHE = { produits: [] };
@@ -29,7 +30,7 @@ const PORTEURS: readonly { porteur: string; schema: z.ZodType; avec: (fond: unkn
 
 describe('#2968 L17 — la bande d’ambiance désignée par `ref(\'fond\')`', () => {
   it('les porteurs réels parsent', () => {
-    expect(parserSousCatalogue(schemaServices, lieuxServicesJson, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(schemaServices, versDisque(lieuxServicesJson), catalogueDuProcessus()).success).toBe(true);
     expect(mapPlaceSchema.safeParse(PLACE).success).toBe(true);
   });
 

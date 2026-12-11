@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { barrierTilesFor, zonesRoundTick, type BattleZone } from './monde/zones';
@@ -12,6 +13,7 @@ import { testScene } from '../scenes/test-fixture';
 import type { CastResult } from '../engine/magic';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -25,7 +27,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const mk = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
   id: 'c', name: 'C', kind: 'ennemi',
   characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-  wounds: blessuresDeBase(10), advantage: 0, conditions: [], skills: [], talents: [], traits: [],
+  wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], skills: [], talents: [], traits: [],
   weapons: [], armour: { corps: 0 }, movement: 4, pos: { x: 5, y: 5 }, groups: [],
   ...over,
 })) as unknown as Combatant;
@@ -95,7 +97,7 @@ describe('Protection de Phâ — incantation pose la Zone (intégration applyCas
     caster.skills.push({ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 });
     caster.characteristics['force-mentale'] = 40; // BFM 4
     caster.pos = { x: 7, y: 7 };
-    const ok: CastResult = { cast: true, roll: 30, target: 70, sl: 0, isCritical: false, isFumble: false };
+    const ok: CastResult = { cast: true, roll: 30, target: 70, sl: drFixe(0), isCritical: false, isFumble: false };
     applyCast(banc.getState, banc.setState, caster, [caster], findSpellById('protection-de-pha')!, ok, false);
 
     const z = (banc.getState().battle!.zones ?? []).find((x) => x.label === 'Protection de Phâ')!;

@@ -7,6 +7,7 @@ import {
   difficulteDuJoueur, fastTavernGame, resolveTavernRound, specialsApplicables, type TavernSpecial,
 } from './tavernGame';
 import type { TestResult } from './tests';
+import { drFixe, verdictFixe } from './tests.testkit';
 
 const sourceNadj = { book: 'nuits-agitees-et-dures-journees', page: 93 } as const;
 const cran = (crans: number): TavernSpecial => ({ effet: 'cran', hasTalent: 'tireur-d-elite', steps: crans, source: sourceNadj });
@@ -73,7 +74,7 @@ describe('fastTavernGame — le régime RAPIDE (NADJ 16 l.11) ne joue aucun Spé
 });
 
 describe('resolveTavernRound — la clause d’égalité DÉCLARÉE remplace le départage général', () => {
-  const jet = (base: number, sl: number): TestResult => ({ roll: 30, target: base + 20, base, sl, success: true, isDouble: false });
+  const jet = (base: number, sl: number): TestResult => ({ roll: 30, target: base + 20, base, sl: drFixe(sl), success: verdictFixe(true), isDouble: false });
   it('Dominos (`tieBreak` déclaré) : à DR égal, la valeur ne départage pas', () => {
     expect(resolveTavernRound(dominos, jet(30, 2), jet(60, 2)).winner).toBe('egalite');
   });

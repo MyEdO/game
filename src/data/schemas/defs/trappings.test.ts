@@ -9,6 +9,9 @@ import { trappings } from '../../index';
 import { versDisque } from '../grammaire/prose';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
+import { catalogueDeTest } from '../catalogue/catalogueDeTest.testkit';
+import { objetDonneSpecialisableSchema } from '../grammaire/valeurs';
+import { CARTE_DE_FIXTURE, LIVRE_DE_LA_CARTE } from '../../../engine/profilsDeVoyageDeTest.testkit';
 
 const clone = () => structuredClone(versDisque(trappings));
 const refus = (doc: unknown): string[] => {
@@ -99,5 +102,33 @@ describe('trappings.json — seule une munition majore une qualité de l’arme 
     const petites = doc.find((t) => t.id === 'petites-munitions-et-poudre')!;
     petites.qualities = [{ id: 'a-explosion', value: 1, majoration: 1 } as never];
     refus(doc);
+  });
+});
+
+describe('trappings.json — `specsSource` d’un objet ne désigne que les registres d’objets ou les lieux de la carte du monde (VDM 12 l.364 ; EDOC 08 l.161)', () => {
+  const objet = (specsSource: string) => [{
+    type: 'trappings', id: 'ingredients-de-fixture', label: 'Ingrédients de fixture', categorie: 'trapping', subType: null,
+    qualities: [], availability: null, price: null, source: { book: 'vents-de-la-magie', page: 160 }, specsSource,
+  }];
+
+  it('le registre des potions est admis', () => {
+    expect(parserSousCatalogue(schema, objet('potions'), catalogueDuProcessus()).success).toBe(true);
+  });
+
+  it('les lieux de la carte du monde sont admis', () => {
+    expect(parserSousCatalogue(schema, objet('lieuxDeLaCarte'), catalogueDuProcessus()).success).toBe(true);
+  });
+
+  it('une spécialisation écrite sur un objet à sujet de lieu est refusée : le sujet se pose en jeu', () => {
+    const cat = catalogueDeTest({ 'trappings.json': [LIVRE_DE_LA_CARTE.carte] });
+    const r = parserSousCatalogue(objetDonneSpecialisableSchema, { id: CARTE_DE_FIXTURE, spec: 'r1' }, cat);
+    expect([r.success, r.error?.issues.map((i) => i.message)]).toEqual([false, [
+      `La spécialisation de « ${CARTE_DE_FIXTURE} » (catalogue des objets, trappings.json) désigne un lieu de la carte du monde : elle se pose en jeu, à la naissance de l'objet, jamais dans la donnée.`,
+    ]]);
+    expect(parserSousCatalogue(objetDonneSpecialisableSchema, { id: CARTE_DE_FIXTURE }, cat).success).toBe(true);
+  });
+
+  it('un registre hors des objets (Vents de magie) est refusé', () => {
+    expect(refus(objet('winds'))).toEqual(['Option invalide : une valeur parmi "potions"|"lieuxDeLaCarte" attendue']);
   });
 });

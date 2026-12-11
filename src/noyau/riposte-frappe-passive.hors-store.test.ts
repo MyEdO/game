@@ -4,8 +4,9 @@
  * subite (LDB 18 l.17, l.46), arme de la défense, plafond du Round, déclaration, Coup Critique (LDB 13 l.183),
  * Avantage (LDB 14 l.208-209), suspension puis reprise de la suite.
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach, onTestFinished } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { ouvrirLeBanc, catalogueDuJeu5e, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { applyAttackResult } from './combatFlow';
 import { seedBattleRng } from './battleRng';
@@ -13,7 +14,7 @@ import { resolveMeleePassive, type AttackResult } from '../engine/combat';
 import { isOutOfAction } from '../engine/conditions';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant, Weapon } from '../engine/types';
-import { avanceEtapeCascade, poseSurDeNonTombe } from './cascade.testkit';
+import { avanceEtapeCascade, draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
 import { itemFromTrappingById, unarmedWeapon, weaponFromItem } from '../engine/items';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { resetRule, setRule } from '../engine/policy';
@@ -22,6 +23,7 @@ import { findCritEntrySuffered } from '../engine/critical';
 import { makeRNG } from '../engine/dice';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -40,12 +42,12 @@ function monte(o: { pbAttaquant: number; important?: boolean; armes?: Weapon[]; 
   seedBattleRng(5);
   const d = blessuresSurLeProfil({
     id: 'd', name: 'd', label: 'Défenseur', kind: 'ennemi', important: true, characteristics: { ...CH }, wounds: blessuresDeBase(30),
-    advantage: 0, conditions: [], movement: 4, skills: [], talents: o.champion && !o.riposte ? [] : [{ talentId: 'riposte', times: o.niveau ?? 1 }], traits: [...(o.champion ? [{ id: 'champion' }] : []), ...(o.traitsDefenseur ?? [])],
+    advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: o.champion && !o.riposte ? [] : [{ talentId: 'riposte', times: o.niveau ?? 1 }], traits: [...(o.champion ? [{ id: 'champion' }] : []), ...(o.traitsDefenseur ?? [])],
     engagedWith: ['a'], pos: { x: 1, y: 0 }, size: 'moyenne', weapons: o.armes ?? [RAPIERE], armour: ARM0, items: [], criticalWounds: 0, traumas: [],
   }) as unknown as Combatant;
   const a = blessuresSurLeProfil({
     id: 'a', name: 'a', label: 'Attaquant', kind: 'ennemi', important: o.important ?? true, characteristics: { ...CH },
-    wounds: blessuresDeBase(30, o.pbAttaquant), advantage: 0, conditions: [], movement: 4, skills: [], talents: [], traits: o.traitsAttaquant ?? [],
+    wounds: blessuresDeBase(30, o.pbAttaquant), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [], traits: o.traitsAttaquant ?? [],
     engagedWith: ['d'], pos: { x: 0, y: 0 }, size: 'moyenne', weapons: [EPEE], armour: ARM0, items: [], criticalWounds: 0, traumas: [],
   }) as unknown as Combatant;
   const h = blessuresSurLeProfil({ ...a, id: 'h', name: 'h', label: 'Témoin', kind: 'heros', important: true, wounds: blessuresDeBase(30), engagedWith: [], pos: { x: 6, y: 6 }, traits: [] }) as unknown as Combatant;
@@ -89,8 +91,8 @@ describe('frappe passive — Riposte par l’applicateur de la touche', () => {
 
   it('R3 — frappe avec l’arme de PARADE Rapide, jamais `weapons[0]` (LDB 10 l.1037)', () => {
     monte({ pbAttaquant: 30, armes: [HACHE, RAPIERE] });
-    const attendu = resolveMeleePassive(cur('d'), cur('a'), RAPIERE, { roll: 12, target: 60, success: true, sl: 4, isDouble: false }, { rng: makeRNG(1595) }).woundsLost!;
-    const hache = resolveMeleePassive(cur('d'), cur('a'), HACHE, { roll: 12, target: 60, success: true, sl: 4, isDouble: false }, { rng: makeRNG(1595) }).woundsLost!;
+    const attendu = resolveMeleePassive(cur('d'), cur('a'), RAPIERE, { roll: 12, target: 60, success: verdictFixe(true), sl: drFixe(4), isDouble: false }, { rng: makeRNG(1595) }).woundsLost!;
+    const hache = resolveMeleePassive(cur('d'), cur('a'), HACHE, { roll: 12, target: 60, success: verdictFixe(true), sl: drFixe(4), isDouble: false }, { rng: makeRNG(1595) }).woundsLost!;
     expect(attendu).not.toBe(hache);
     coup(defenseGagnee(RAPIERE)); draine();
     expect(30 - cur('a').wounds.current).toBe(attendu);
@@ -155,7 +157,7 @@ describe('frappe passive — Riposte par l’applicateur de la touche', () => {
     monte({ pbAttaquant: 30 });
     seedBattleRng(37);
     const res = defenseGagnee(RAPIERE);
-    coup({ ...res, attackerDetail: { ...res.attackerDetail!, roll: 33, success: true, sl: 2 } }); draine();
+    coup({ ...res, attackerDetail: { ...res.attackerDetail!, roll: 33, success: verdictFixe(true), sl: drFixe(2) } }); draine();
     const [ligne] = cur('d').critEntriesSuffered ?? [];
     expect(findCritEntrySuffered(ligne)?.entry.lethal, `la graine 37 tire une ligne létale (${ligne})`).toBe(true);
     expect(isOutOfAction(cur('d'))).toBe(true);
@@ -178,7 +180,7 @@ const esquiveGagnee = (roll = 12, dr = 4): AttackResult => ({
 } as unknown as AttackResult);
 /** Blessures de la frappe de `d` à l'arme `w`, au jet `roll` et au DR `dr`. */
 const blessures = (w: Weapon, dr = 4, roll = 12): number =>
-  resolveMeleePassive(cur('d'), cur('a'), w, { roll, target: 60, success: true, sl: dr, isDouble: false }, { rng: makeRNG(1595) }).woundsLost!;
+  resolveMeleePassive(cur('d'), cur('a'), w, { roll, target: 60, success: verdictFixe(true), sl: drFixe(dr), isDouble: false }, { rng: makeRNG(1595) }).woundsLost!;
 
 describe('frappe passive — Champion (LDB 85 l.71), arbitre c.6237601266', () => {
   it('Hache d’armes : la frappe passive prend Taille par défaut et ne déclenche pas Assommante (AA 08 l.69-77, l.301)', () => {
@@ -266,5 +268,33 @@ describe('frappe passive — Champion (LDB 85 l.71), arbitre c.6237601266', () =
     coup({ ...sociale, defenderDetail: { ...sociale.defenderDetail!, label: 'Intimidation', mode: 'social' } }); draine();
     expect(cur('a').wounds.current).toBeLessThan(30);
     expect(cur('a').criticalWounds ?? 0).toBe(0);
+  });
+});
+
+describe('Disarm : seule la frappe de l’attaquant désarme (CRB 021 l.195 ; CRB 021 l.524-526)', () => {
+  beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e() }); });
+  const tient = (id: string, uid: string): boolean => cur(id).weapons.some((w) => w.uid === uid);
+  const toucheADR4: AttackResult = {
+    hit: true, attackerRoll: 12, defenderRoll: 64, netSL: 4, location: 'corps', damage: 9, woundsLost: 5, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
+    attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll: 12, success: true, sl: 5, mods: [] },
+    defenderDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll: 64, success: false, sl: -1, mods: [], mode: 'parade' },
+  } as unknown as AttackResult;
+
+  it('la Riposte à 4 DR du défenseur armé du Désarmement blesse sans désarmer', () => {
+    monte({ pbAttaquant: 30 });
+    cur('d').talents = [...(cur('d').talents ?? []), { talentId: 'desarmer', times: 1 }];
+    cur('d').modeDeTouche = 'desarmement';
+    coup(defenseGagnee(RAPIERE));
+    draineEtapes(g, 20, poseSurDeNonTombe(1), () => 'laisser');
+    expect([cur('a').wounds.current < 30, tient('a', 'epee')]).toEqual([true, true]);
+  });
+
+  it('la même touche à 4 DR, portée par l’attaquant, désarme', () => {
+    monte({ pbAttaquant: 30 });
+    cur('d').talents = [...(cur('d').talents ?? []), { talentId: 'desarmer', times: 1 }];
+    cur('d').modeDeTouche = 'desarmement';
+    applyAttackResult(g, banc.setState, cur('d'), cur('a'), RAPIERE, toucheADR4, { suite: { enchainement: { mode: 'aucun' } } });
+    draineEtapes(g, 20, poseSurDeNonTombe(1), () => 'laisser');
+    expect([cur('a').wounds.current, tient('a', 'epee')]).toEqual([30, false]);
   });
 });

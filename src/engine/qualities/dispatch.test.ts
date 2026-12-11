@@ -216,8 +216,8 @@ it('un Test raté reçoit une ligne de DR par source de passif (LDB 60 l.22, l.5
     passive: [{ op: 'weaponRollMod', phase: 'testRate', drMod: -1 }] satisfies Weapon['passive'],
   };
   expect(lignesDuTestRateALObjet(objet, false, cat)).toEqual([
-    { label: 'Pratique', famille: 'jet', value: 1, ref: { category: 'qualities', id: 'pratique' } },
-    { label: 'Marteau de la fixture', famille: 'jet', value: -1, ref: { category: 'trappings', id: 'marteau' } },
+    { label: 'Pratique', famille: 'jet', dr: 1, ref: { category: 'qualities', id: 'pratique' } },
+    { label: 'Marteau de la fixture', famille: 'jet', dr: -1, ref: { category: 'trappings', id: 'marteau' } },
   ]);
   expect(lignesDuTestRateALObjet(objet, true, cat)).toEqual([]);
 });

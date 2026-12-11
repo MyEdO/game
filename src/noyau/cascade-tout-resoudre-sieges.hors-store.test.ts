@@ -4,6 +4,7 @@
  * (`jetValider('cascade')`) ne fait rien avancer tant qu'une rangée attend son jet (`stepReady`) ; la fenêtre affichée au siège
  * dit la même chose (`fermeturesDeLaFenetre`). Chemin complet : `appliquerLIntentionDUnSiege`, comme l'hôte le joue.
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { initialNet, type BattleState } from './etat';
@@ -29,7 +30,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const mk = (id: string, pos: { x: number; y: number }): Combatant =>
   (blessuresSurLeProfil({ id, name: id, label: id, kind: 'heros', characteristics: { ...CHARS }, conditions: [], engagedWith: [], skills: [], talents: [],
-     weapons: [], advantage: 0, size: 'moyenne', pos, wounds: blessuresDeBase(12), resolve: 0, fortune: 0,
+     weapons: [], advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(12), resolve: 0, fortune: 0,
      armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }) as unknown as Combatant);
 
 /** Table coop : `h1` au siège 0 (l'hôte), `h2` au siège 1 (l'invité) ; `net` surcharge le réseau (solo). */
@@ -52,7 +53,9 @@ function table(net?: Record<string, unknown>) {
   installerLaTable(net);
   const row = (id: string): BatchParticipant => ({ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id, interactive: true, base: 50, target: 50, result: null });
   const bande: CascadeStep = { id: 'bande', kind: cleDeFixture('bande-partagee'), label: fixtureText('Bande'), aggregate: 'none', participants: [row('h1'), row('h2')], result: null, groupOwner: true };
-  startCascade(banc.getState, banc.setState, { title: 'Bande', purpose: 'test', steps: [bande] });
+  // Un choix suit la bande : « Tout résoudre » ne s'offre que s'il reste plus d'une étape, et s'arrête sur ce choix.
+  const suite: CascadeStep = { id: 'suite', kind: cleDeFixture('bande-partagee'), label: fixtureText('Suite'), actorId: 'h1', options: [{ key: 'a', label: fixtureText('A') }] };
+  startCascade(banc.getState, banc.setState, { title: 'Bande', purpose: 'test', steps: [bande, suite] });
 }
 
 const resultatDe = (id: string) => banc.getState().pendingCascade?.participants[0].participants!.find((r) => r.id === id)!.result;
@@ -92,20 +95,17 @@ describe('#1273 — « Tout résoudre » d’une bande partagée : chacun les si
     banc.setState({ battle: { ...battle, combatants: [...craintifs, source] }, party: craintifs });
     approachFearTrigger(banc.getState, banc.setState, source, { x: 9, y: 9 });
 
-    expect(toutResoudreAuSiege(1), 'sa rangée attend : ouvert').toBeNull();
+    expect(toutResoudreAuSiege(1), 'la bande seule ne s’offre pas à « Tout résoudre »').toBe('nonOffert');
     expect(intention(1, 'jetLancer', ['cascade'])).toBe('appliquee');
     expect(resultatDe('h1')).toBeNull();
     expect(resultatDe('h2')).toBeTruthy();
-    expect(toutResoudreAuSiege(1), 'seul l’hôte doit encore jeter : fermé').toBe('jetLance');
     intention(0, 'jetLancer', ['cascadeEnBande', 'h1']);
 
     const dejaLances = [resultatDe('h1'), resultatDe('h2')];
     expect(dejaLances.every(Boolean)).toBe(true);
-    expect(toutResoudreAuSiege(1), 'les deux rangées sont prêtes : ouvert').toBeNull();
     expect(intention(1, 'jetLancer', ['cascade'])).toBe('appliquee');
     expect([resultatDe('h1'), resultatDe('h2')]).toEqual(dejaLances);
     expect(banc.getState().pendingCascade?.cursor).toBe(1);
-    expect(toutResoudreAuSiege(1)).toBe('etapesJouees');
   });
 
   it('l’hôte ne résout que SA rangée : la bande attend celle de l’invité', () => {

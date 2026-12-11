@@ -16,7 +16,6 @@
  * (rien ne lit `.detail` aujourd'hui). Les sites qui possèdent un VRAI `RollBreakdown` (attaque/défense/
  * piétinement/contre-sort/opposition…) le font toujours transiter tel quel.
  */
-import type { TestResult } from './tests';
 import type { RollBreakdown } from './combat';
 
 // Écart mineur vs le squelette du doc : `declare const OUTCOME_BRAND: unique symbol` (type-only) n'a
@@ -26,6 +25,10 @@ import type { RollBreakdown } from './combat';
 // forgeage structurel, seul le mode de déclaration change).
 const OUTCOME_BRAND: unique symbol = Symbol('TestOutcome.brand');
 
+/** Ce que le scellement lit d'une issue : le dé, la cible, l'issue du flux (`won`, qui peut être la branche d'une
+ *  opposition) et son DR. */
+export interface IssueAScellere { readonly roll: number; readonly target: number; readonly success: boolean; readonly sl: number }
+
 export class TestOutcome {
   readonly won: boolean;
   readonly sl: number;
@@ -33,7 +36,7 @@ export class TestOutcome {
   readonly target: number;
   /** Marque NOMINALE (privée) : un objet littéral ne peut jamais la fournir → pas de forgeage. */
   private readonly [OUTCOME_BRAND] = true;
-  private constructor(tr: TestResult, readonly detail?: RollBreakdown) {
+  private constructor(tr: IssueAScellere, readonly detail?: RollBreakdown) {
     this.won = tr.success;
     this.sl = tr.sl;
     this.roll = tr.roll;
@@ -41,7 +44,7 @@ export class TestOutcome {
     void this[OUTCOME_BRAND];
   }
   /** SCELLEMENT — appelé UNIQUEMENT par le noyau du seam (whitelist #274, Ronde 4). */
-  static seal(tr: TestResult, detail?: RollBreakdown): TestOutcome {
+  static seal(tr: IssueAScellere, detail?: RollBreakdown): TestOutcome {
     return new TestOutcome(tr, detail);
   }
 }

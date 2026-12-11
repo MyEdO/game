@@ -1,3 +1,5 @@
+import { elanFixe } from '../engine/elan.testkit';
+import { poserLElan } from '../engine/elan';
 import { findTrappingById } from '../data';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, surUnBancHorsTest, type Banc } from './banc.testkit';
@@ -12,7 +14,7 @@ import { mountUp } from './mount';
 import { defenseSurfaced, aiDriven, intentAllowedFor, ownsLocal } from './netOwnership';
 import { modalOwnerOf } from './modalArbiter';
 import { willAutoResolve } from './combatAuto';
-import { evaluateTest, maxForcedRoll, reverseRoll } from '../engine/tests';
+import { evaluateTest, maxForcedRoll, reverseRoll, cibleDuTest } from '../engine/tests';
 import { hitLocation } from '../engine/combat';
 import { fermerLeSiege } from './sieges';
 import { seedBattleRng } from './battleRng';
@@ -34,7 +36,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 50, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }, weapons: Weapon[]): Combatant =>
   (blessuresSurLeProfil({ id, name: id, label: id, kind, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
-     weapons, advantage: 0, size: 'moyenne', pos, wounds: blessuresDeBase(18),
+     weapons, advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(18),
      armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }) as unknown as Combatant);
 const bow: Weapon = { name: 'Arc', label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 60, qualities: [], uid: 'bw' } as unknown as Weapon;
 const sword: Weapon = { name: 'Épée', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, uid: 'sw', qualities: [] } as unknown as Weapon;
@@ -95,8 +97,8 @@ describe('#989 — surfaçage de la défense : le pilote de l’ATTAQUANT ne dé
     }
     const p = g().pendingDefense!;
     expect(p?.modes).toContain('esquive');
-    expect(p.atkCompo?.modsDR).toEqual([expect.objectContaining({ label: 'Brouillard', value: -2 })]);
-    expect(p.atk.sl).toBe(evaluateTest(p.atk.roll, p.atk.target).sl);
+    expect(p.atkCompo?.modsDR).toEqual([expect.objectContaining({ label: 'Brouillard', dr: -2 })]);
+    expect(p.atk.sl).toBe(evaluateTest(p.atk.roll, cibleDuTest(p.atk.target)).sl);
     g().jetLancer('defense');
     const d = g().pendingDefense!.result!.attackerDetail!;
     expect(d).toMatchObject({ roll: p.atk.roll, sl: p.atk.sl - 2, modsDR: p.atkCompo?.modsDR });
@@ -112,7 +114,7 @@ describe('#989 — surfaçage de la défense : le pilote de l’ATTAQUANT ne dé
     if (role === 'tireur') [enemy.pos, hero.pos] = [hero.pos, enemy.pos];
     const monture = mk('cheval', role === 'tireur' ? 'ennemi' : 'heros', cavalier.pos!, []);
     monture.footprint = 2;
-    mountUp(cavalier, monture);
+    mountUp(cavalier, monture, []);
     banc.setState({
       battle: { ...g().battle!, combatants: [...g().battle!.combatants, monture] },
       scene: { ...scene, metresPerTile: 2, layers: [{ z: 0, tiles: new Array(scene.dimensions.w * scene.dimensions.h).fill('herbe') }] },
@@ -212,7 +214,7 @@ describe('#1142 — la valeur NUE traverse la fenêtre de défense, dé POSÉ co
   it('DR égaux : le départage cite les valeurs NUES (45 > 40), pas les cibles modifiées (55 > 40)', () => {
     setDesFixes(true);
     const { enemy, hero } = setup({ x: 1, y: 0 }, [sword], { gmSeat: 0 });
-    enemy.advantage = 1; // +10 à l'attaque (Avantage) : la cible (55) s'écarte de la valeur nue (45)
+    poserLElan(enemy, 1); // +10 à l'attaque (Avantage) : la cible (55) s'écarte de la valeur nue (45)
     hero.characteristics['capacite-de-combat'] = 25; // Esquive (Agilité 40) = sa meilleure défense
     const g = banc.getState as unknown as () => Record<string, (...a: unknown[]) => void>;
     openAttackCascade(banc.getState, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, 'Attaque', 'action/attaquer');
@@ -254,7 +256,7 @@ describe('#989 LOT 0 — fermeture du siège MJ : `gmSeat` est PURGÉ', () => {
 
 /** Joue une attaque PILOTÉE de bout en bout (déclaration → jet → interposition → défense → application)
  *  et rend le résultat OPPOSÉ figé par la fenêtre (`pendingDefense.result`, avant l'Appliquer). */
-function playWindow(seed: number, pa: Partial<PendingAttack>, opts?: { force?: boolean }): AttackResult {
+function playWindow(seed: number, pa: Partial<Omit<PendingAttack, 'result' | 'defenseEnv'>>, opts?: { force?: boolean }): AttackResult {
   const { enemy, hero } = setup({ x: 1, y: 0 }, [sword], { gmSeat: 0 });
   const g = banc.getState;
   if (opts?.force) enemy.resilience = 1; // la Résilience est une RESSOURCE : sans point, `forcerLaReussite` est un no-op
@@ -281,7 +283,7 @@ describe('#989 R1 — le contexte d’opposition TRAVERSE la fenêtre (pas de D�
   });
 
   /** Le tir de l'ennemi sur le héros : à distance `x` > 1 il reste passif (`pendingAttack.result`), au contact il est défendu (`pendingDefense.result`). */
-  function tirerSur(seed: number, x: number, pa: Partial<PendingAttack>): AttackResult {
+  function tirerSur(seed: number, x: number, pa: Partial<Omit<PendingAttack, 'result' | 'defenseEnv'>>): AttackResult {
     const { enemy, hero } = setup({ x, y: 0 }, [bow], { gmSeat: 0 });
     const g = banc.getState;
     seedBattleRng(seed);
@@ -505,7 +507,7 @@ describe('#1000 — les deux camps forcent le MÊME Test opposé : les garanties
       expect(pd.forcee, 'le forçage du défenseur est acquis').toBe(true);
       expect(pd.result!.attackerDetail!.sl, `graine ${seed} : le DR de l’attaquant reste celui de SON dé`).toBe(pd.atk.sl);
       expect(pd.result!.defenderDetail!.sl, `graine ${seed} : le DR du défenseur reste celui de SON dé`).toBe(pd.def!.sl);
-      expect(pd.def!.sl, `graine ${seed} : DR naturel du dé posé`).toBe(evaluateTest(pd.def!.roll, pd.def!.target).sl);
+      expect(pd.def!.sl, `graine ${seed} : DR naturel du dé posé`).toBe(evaluateTest(pd.def!.roll, cibleDuTest(pd.def!.target)).sl);
     }
   });
 
@@ -546,7 +548,7 @@ describe('#1000 — les deux camps forcent le MÊME Test opposé : les garanties
     expect(pd.result!.attackerDetail!.roll, 'et c’est CE dé que l’opposition sert').toBe(11);
     expect(pd.def!.roll, 'le dé CHOISI du défenseur reste posé').toBe(defDie);
     expect(pd.def!.sl, 'aucun plancher : le DR du dé posé s’évalue au naturel, DR 0 compris (LDB 12 l.94)')
-      .toBe(evaluateTest(defDie!, target).sl);
+      .toBe(evaluateTest(defDie!, cibleDuTest(target)).sl);
     expect(pd.result!.hit, 'l’opposition se tranche aux dés posés').toBe(true);
     expect(pd.result!.critical, 'le double du dé posé donne toujours son Coup Critique').toBe(true);
     expect(pd.result!.location, 'la localisation dérive du dé posé (LDB 13 l.142)').toBe(hitLocation(reverseRoll(11)));

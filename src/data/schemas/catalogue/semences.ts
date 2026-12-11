@@ -1,5 +1,6 @@
 import { collectionDuCatalogue, type Catalogue } from './catalogue';
 import { trappingsInstanciables } from './trappingsInstanciables';
+import { rangeesNommees } from './effectTables';
 
 /** Ce qu'un pinceau ou un effet neuf porte avant tout choix d'auteur (#877, #1882). */
 export const premierOffert = <E extends { readonly id: string }>(catalogue: readonly E[], quoi: string): E['id'] => {
@@ -11,5 +12,15 @@ export const premierOffert = <E extends { readonly id: string }>(catalogue: read
 /** Les champs d’un brouillon restent à saisir si le catalogue ne fournit aucune semence. */
 export const objetSeme = (cat: Catalogue): string => trappingsInstanciables(cat)[0]?.id ?? '';
 export const factionSemee = (cat: Catalogue) => collectionDuCatalogue('factions', cat)[0]?.id;
+/** La sorte d'établissement d'une Condition `etablissements` neuve. */
+export const sorteSemee = (cat: Catalogue) => collectionDuCatalogue('lieuxServices', cat)[0]?.id;
+/** La croissance d'une Condition `croissance` neuve. */
+export const croissanceSemee = (cat: Catalogue) => collectionDuCatalogue('croissances', cat)[0]?.id;
+/** La règle optionnelle d'une Condition `regle` neuve. */
+export const regleSemee = (cat: Catalogue) => collectionDuCatalogue('reglesOptionnelles', cat)[0];
+/** La marchandise d'une op `apporterDuFret` neuve. */
+export const marchandiseSemee = (cat: Catalogue) => collectionDuCatalogue('cargoes', cat)[0]?.id;
+/** La rangée d'une op `suiteDEvenement` neuve. */
+export const rangeeSemee = (cat: Catalogue) => rangeesNommees(cat)[0]?.rangee.id;
 /** La Classe de carrière d'une Condition `classeDeCarriere` neuve. */
 export const classeSemee = (cat: Catalogue) => collectionDuCatalogue('classes', cat)[0]?.id;

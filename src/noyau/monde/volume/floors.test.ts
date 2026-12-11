@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildFloors, edgeBlends, isOverhang, capsSolid, capsSolidDirect, fogFloorZ } from './floors';
+import { buildFloors, edgeBlends, isOverhang, capsSolid, capsSolidDirect, fogFloorZ, montantsDeLaCouche } from './floors';
 import type { Face, FloorEl } from './types';
 import { emptyScene, heightAt, isWalkable, setTileCollapsed, type Scene } from '../scene';
 import { walkNeighbors } from '../path';
@@ -10,9 +10,20 @@ import { CONTREMARCHE_M, dessusDe, hauteurDuDessus } from './pente';
 import { perimeterWallSegs, type PlanRect } from '../../sceneEdit.testkit';
 import { collectionDuCatalogue } from '../../../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../../../data/schemas/catalogue/catalogueDeTest.testkit';
-import { catalogueDuBanc } from '../../banc.testkit';
+import { decorBoiteDeTest, LIVRE_DE_SCENE, terrainDeTest } from '../sceneCatalogue.testkit';
 
-const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
+const CAT = catalogueDeTest({
+  ...LIVRE_DE_SCENE,
+  'terrains.json': [
+    ...LIVRE_DE_SCENE['terrains.json'].filter((t) => t.id !== 'herbe' && t.id !== 'mur'),
+    terrainDeTest('herbe', { priority: 1 }),
+    terrainDeTest('mur', { walkable: false, opaque: true, built: true, bordDuMonde: true, solidHeightM: 4, matiere: { id: 'pilier' } }),
+    terrainDeTest('pave', { built: true, priority: 5, kitDEscalier: 'pierre' }),
+    terrainDeTest('planches', { built: true, kitDEscalier: 'bois' }),
+    terrainDeTest('eau', { walkable: false }),
+  ],
+  'props.json': [{ ...decorBoiteDeTest('tonneau'), solid: true }],
+});
 
 // Builder de sols du PIVOT : le franchissement vertical S'AUTO-DÉRIVE du delta de hauteur MÉTRIQUE
 // entre cases voisines (`heightAt`/`gradeBetween`). On teste ici la sortie MONDE (camera-free) :
@@ -206,7 +217,7 @@ describe('buildFloors — parois de relief auto-dérivées du dénivelé métriq
 describe('buildFloors — bloc PLEIN d’un terrain (solidHeightM, ex. mur) : RENDU seul, combat intouché', () => {
   it('une tuile mur cernée d’herbe s’affiche comme un bloc : 4 FALAISES + dessus à solidHeightM, heightAt=0', () => {
     const s = emptyScene('scene-test', 3, 3, CAT); // tout herbe, hauteur COMBAT 0 partout
-    s.layers[0].tiles[1 * 3 + 1] = 'mur'; // centre = mur (solidHeightM ≈ 2.25 m)
+    s.layers[0].tiles[1 * 3 + 1] = 'mur'; // centre = mur (solidHeightM = 4 m)
     const el = elAt(buildFloors(s, undefined, undefined, CAT), 1, 1)!;
     const cliffs = reliefParts(el);
     expect(cliffs).toHaveLength(4); // le bloc domine ses 4 voisins herbe
@@ -383,6 +394,38 @@ describe('buildFloors — TOIT d’un bloc plein (chemin de ronde sur le mur), v
     const roof = elAt(buildFloors(s, undefined, { activeZ: 0 }, CAT), 1, 1, 1)!;
     expect(roof.faces.filter((f) => f.material.part === 'pilier')).toHaveLength(0); // aucun montant dans le tunnel
     expect(roof.states.ghost).toBe(false); // toit solide, opaque
+  });
+
+  /** Une file de `portee` cases du terrain `terrain` à z1, à 4 m, entre deux blocs `mur` à z0 ; et, s'il est dit, un
+   *  corps d'architecture dont l'étage 1 a une partie sur chaque case x de la file que `voute` retient, et l'étage 0 une
+   *  partie sur chaque case x que `dessous` retient. */
+  function fileEntreDeuxBlocs(portee: number, terrain: string, corps?: { voute: (x: number) => boolean; dessous: (x: number) => boolean }): Scene {
+    const W = portee + 2;
+    const s = emptyScene('scene-test', W, 3, CAT);
+    s.layers[0].tiles[W] = 'mur';
+    s.layers[0].tiles[2 * W - 1] = 'mur';
+    const file = (i: number) => i > W && i < 2 * W - 1;
+    s.layers.push({ z: 1, tiles: s.layers[0].tiles.map((_, i) => (file(i) ? terrain : 'vide')), height: s.layers[0].tiles.map((_, i) => (file(i) ? 4 : 0)) });
+    if (!corps) return s;
+    const parties = (retenue: (x: number) => boolean) => Array.from({ length: portee }, (_, k) => k + 1).filter(retenue).map((x) => ({ id: `partie-${x}`, foot: { x, y: 1, w: 1, h: 1 } }));
+    return { ...s, architecture: [{ id: 'ouvrage', storeys: [{ id: 'z0', z: 0, parts: parties(corps.dessous), roomZoneIds: [] }, { id: 'z1', z: 1, parts: parties(corps.voute), roomZoneIds: [] }], facades: [], masses: [] }] };
+  }
+
+  it('VOÛTE : l’étage d’un corps qui enjambe un passage large d’un bloc plein à l’autre, sans partie dessous, le coiffe, sans montant (#6529)', () => {
+    const s = fileEntreDeuxBlocs(4, 'pierre', { voute: () => true, dessous: () => false });
+    expect([1, 2, 3, 4].map((x) => capsSolid(s, x, 1, 1, CAT))).toEqual([true, true, true, true]);
+    expect(montantsDeLaCouche(s, 1, CAT).size).toBe(0);
+  });
+
+  it('un tablier hors de tout corps d’un bloc plein à l’autre reste un tablier : seuls ses bouts coiffent, ses montants le portent', () => {
+    const s = fileEntreDeuxBlocs(12, 'plancher');
+    expect(Array.from({ length: 12 }, (_, k) => capsSolid(s, k + 1, 1, 1, CAT))).toEqual([true, ...Array(10).fill(false), true]);
+    expect(montantsDeLaCouche(s, 1, CAT).size).toBeGreaterThan(0);
+  });
+
+  it('ne fait pas voûte la case hors des parties de l’étage, ni celle qu’une partie d’un étage inférieur du corps porte', () => {
+    const s = fileEntreDeuxBlocs(6, 'pierre', { voute: (x) => x !== 2, dessous: (x) => x === 4 });
+    expect([2, 3, 4, 5].map((x) => capsSolid(s, x, 1, 1, CAT))).toEqual([false, true, false, true]);
   });
 });
 

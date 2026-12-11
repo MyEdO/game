@@ -4,16 +4,22 @@
  */
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
-import { Combatant, CharKey } from './types';
+import {
+  Combatant,
+  CharKey,
+  estCharKey,
+  type LigneDeSource,
+} from './types';
+import { parseRefKey, refKey } from './careerSlots';
 import { avecSigne } from '../lib/avecSigne';
 import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { t, deElide } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { itemCapability } from './capabilities';
 import { effectiveChar, bonusDe } from './characteristics';
-import { assistBonus } from './tests';
+import { assistBonus, avecSource, type Cible } from './tests';
 import {
   testStatePenalty,
   testStatePenaltyParts,
@@ -32,6 +38,7 @@ import { buildActorView } from './actorView';
 import { evalCondition, type ConditionCtx, type FlowTest } from './flowCore';
 import { valeurSansTirage } from './formule';
 import { RULE_REF, type CodexTarget } from './ruleRefs';
+import { ligneDeRegle, refDeRegle } from './reglesChiffrees';
 import { effectivePsychTraits, isPsychImmune, vise, type SourcePsy } from './psychology';
 import { maxBy } from './pick';
 import { nomDe } from './nom';
@@ -46,7 +53,7 @@ import { nomDe } from './nom';
 function altCharKey(c: Combatant, skillId: string, ck: CharKey, cat: Catalogue): CharKey {
   const alt = entreeDe('skills', skillId, cat)?.altChar;
   if (!alt || (alt.from && ck !== alt.from)) return ck;
-  const pick = alt.chars[String(regle(alt.gatedByRule.id, cat))];
+  const pick = alt.chars[String(regleActive(alt.gatedByRule.id, cat))];
   if (!pick) return ck;
   // Liste = la MEILLEURE des Caractéristiques citées chez ce porteur (argmax UNIQUE du moteur).
   return Array.isArray(pick) ? (maxBy(pick, (k) => effectiveChar(c, k, cat))?.item ?? ck) : pick;
@@ -132,6 +139,13 @@ function regleDuModificateur(mod: FormuleSansTirage): CodexTarget | undefined {
 /** Ce qu'un Test désigne : sa Compétence (`TestNomme` d'une fiche, `RefDesignee` d'une donnée) ou sa
  *  seule Caractéristique. */
 export type TestDesigne = { readonly skill: RefDesignee; readonly characteristic?: undefined } | { readonly characteristic: CharKey; readonly skill?: undefined };
+
+/** La clé d'une voie de Test : l'id de sa Compétence et sa spécialisation, ou sa Caractéristique, que nul id de
+ *  Compétence ne recouvre (`refKey`). */
+export const cleDuTeste = (teste: TestDesigne): string => (teste.skill ? refKey(teste.skill.id, teste.skill.spec) : teste.characteristic);
+
+/** La voie de Test que désigne la clé `cle` (`cleDuTeste`). */
+export const testeDeLaCle = (cle: string): TestDesigne => (estCharKey(cle) ? { characteristic: cle } : { skill: parseRefKey(cle) });
 
 export type SujetContextualise = SujetDuJet & Pick<EtatTestCtx, 'disease'> & Pick<FlowTest, 'modificateurs'>;
 
@@ -223,13 +237,19 @@ export function actorHasSkill(c: Pick<Combatant, 'skills'>, ref: RefDesignee): b
 /** Le personnage POSSÈDE-t-il la Compétence (Base = toujours ; Avancée = au moins une Augmentation) ?
  *  LDB 09 l.25, LDB 09 l.30. `spec` cible une spécialisation précise (sinon la première instance de l'id,
  *  comme `skillBaseValue`). Une Compétence `specsSoeursDeBase` dont le porteur a augmenté UNE
- *  Spécialisation est de Base dans toutes les autres : LDB 09 l.571. */
+ *  Spécialisation est de Base dans toutes les autres : LDB 09 l.571. Un effet `competenceDeBase` la rend de Base au
+ *  porteur : Lustria 86 l.82. */
 export function possesses(c: Combatant, ref: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean {
   const sd = entreeDe('skills', ref.id, cat);
   if (!sd) return false;
   const inst = c.skills?.find((s) => refCouvre(ref, s));
   const soeurAugmentee = sd.specsSoeursDeBase === true && (c.skills ?? []).some((s) => refCouvre({ id: ref.id }, s) && (s.advances ?? 0) > 0);
-  return sd.acces === 'base' || (inst?.advances ?? 0) > 0 || soeurAugmentee;
+  return sd.acces === 'base' || deBaseParEffet(c, ref.id) || (inst?.advances ?? 0) > 0 || soeurAugmentee;
+}
+
+/** Un effet `competenceDeBase` rend-il la Compétence `skill` (id) de Base au porteur ? Lustria 86 l.82 */
+export function deBaseParEffet(c: Pick<Combatant, 'activeEffects'>, skill: string): boolean {
+  return (c.activeEffects ?? []).some((e) => e.competenceDeBase === skill);
 }
 
 /** Qui peut TENTER un Test ACTIF — le mener, le soutenir, s'y porter candidat. LDB 09 l.30, LDB 16 l.113.
@@ -329,55 +349,20 @@ export function chanceInterdite(c: Combatant, sujet: SujetDuJet, cat: Catalogue 
   return car !== undefined && (c.activeEffects ?? []).some((e) => e.chanceInterdite === car);
 }
 
-/** Meilleur membre du groupe pour un test donné, parmi ceux qui peuvent le tenter (`peutTenter`). `extraMod` ajoute un modificateur PAR acteur (ex. malus
- *  psy de Sociabilité, qui dépend du personnage) — la valeur effective sert au choix ET au résultat.
- *  `sense` (optionnel) : transmis tel quel à `testValue` (sens NARRATIVEMENT sollicité par CE Test précis). */
-export function partyBest(
-  party: Combatant[],
-  sujet: SujetDuJet,
-  extraMod: ((c: Combatant) => number) | undefined = undefined,
-  sense: PairedSense | undefined = undefined,
-  cat: Catalogue = catalogueDuProcessus(),
-): { actor: Combatant; value: number } | null {
-  const r = maxBy(party.filter((c) => peutTenter(c, sujet, cat)), (c) => testValue(c, sujet, sense, cat) + (extraMod?.(c) ?? 0));
-  return r ? { actor: r.item, value: r.value } : null;
-}
-
-/** Meilleur PJ pour une liste de Tests AU CHOIX (celui qui donne la plus haute valeur décide) ; le
- *  `test` rendu EST l'élément retenu de `tests`. `sense` (optionnel) : transmis tel quel à
- *  `partyBest`/`testValue`. */
-export function bestForTests<T extends TestDesigne>(
-  party: Combatant[],
+/** Le Test au choix où `actor` a la plus forte valeur, parmi ceux qu'il peut tenter (`peutTenter`), et cette valeur ;
+ *  `null` s'il n'en tente aucun. Le choix d'un Test, jamais d'un acteur. `sense` : transmis à `testValue`. */
+export function meilleurTestDe<T extends TestDesigne>(
+  actor: Combatant,
   tests: readonly T[],
   sense: PairedSense | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
-): { actor: Combatant; value: number; test: T } | null {
-  // Le meilleur ACTEUR par Test, puis argmax sur les Tests (first-max via `maxBy`). Un Test ne
-  // concourt que si le groupe fournit un porteur (`partyBest` null ⇒ groupe vide ⇒ résultat null).
-  const perTest = tests.flatMap((test) => {
-    const best = partyBest(party, test, undefined, sense, cat);
-    return best ? [{ test, best }] : [];
-  });
-  const r = maxBy(perTest, (x) => x.best.value);
-  return r ? { actor: r.item.best.actor, value: r.item.best.value, test: r.item.test } : null;
-}
-
-/** Meilleur PJ pour un Test COMBINÉ de deux Tests (LDB 12 l.202-206) : celui dont le PLUS FAIBLE des
- *  deux (le facteur limitant du Test combiné) est le plus élevé. Renvoie l'acteur + ses deux valeurs. */
-export function bestForCombined(
-  party: Combatant[],
-  t1: TestDesigne,
-  t2: TestDesigne,
-  cat: Catalogue = catalogueDuProcessus(),
-): { actor: Combatant; value1: number; value2: number } | null {
-  const able = party.filter((c) => peutTenter(c, t1, cat) && peutTenter(c, t2, cat));
-  const r = maxBy(able, (c) => Math.min(testValue(c, t1, undefined, cat), testValue(c, t2, undefined, cat)));
-  if (!r) return null;
-  return { actor: r.item, value1: testValue(r.item, t1, undefined, cat), value2: testValue(r.item, t2, undefined, cat) };
+): { test: T; value: number } | null {
+  const r = maxBy(tests.filter((test) => peutTenter(actor, test, cat)), (test) => testValue(actor, test, sense, cat));
+  return r ? { test: r.item, value: r.value } : null;
 }
 
 /** Meilleure OPTION TENTABLE pour un acteur parmi un catalogue d'options portant des Tests (`testsDe`) :
- *  score d'une option = le meilleur Test que l'acteur peut tenter dedans (`bestForTests([actor], …)`,
+ *  score d'une option = le meilleur Test que l'acteur peut tenter dedans (`meilleurTestDe`,
  *  `peutTenter`) ; une option qu'il ne peut pas tenter ne concourt pas. Argmax via `maxBy` ; `null` si
  *  aucune option n'est tentable. LDB 09 l.30. */
 export function bestSkilledOption<T>(
@@ -387,22 +372,25 @@ export function bestSkilledOption<T>(
   cat: Catalogue = catalogueDuProcessus(),
 ): { option: T; value: number } | null {
   const tentables = options.flatMap((option) => {
-    const b = bestForTests([actor], testsDe(option), undefined, cat);
+    const b = meilleurTestDe(actor, testsDe(option), undefined, cat);
     return b ? [{ option, value: b.value }] : [];
   });
   return maxBy(tentables, (x) => x.value)?.item ?? null;
 }
 
-/** DÉTAIL d'un Soutien (LDB 12 l.187-200) tel qu'il s'AFFICHE : combien de membres soutiennent et le
- *  bonus total qu'ils octroient. FORME UNIQUE, partagée par le moteur (`partyAssisted`/
- *  `bestAssistedOption`), les pendings qui la portent (`noyau/pendings.ts`) et la primitive de
- *  breakdown qui la rend en ligne de mod (`soutienMod`). */
+/** DÉTAIL d'un Soutien (LDB 12 l.187-200 ; CRB 024 l.144-146) tel qu'il s'AFFICHE : combien de membres soutiennent, le
+ *  bonus total qu'ils octroient au `4e`, l'Avantage qu'ils donnent au `5e`. FORME UNIQUE, partagée par le moteur
+ *  (`candidatsDuGroupe`), les pendings qui la portent (`noyau/pendings.ts`), la primitive de breakdown
+ *  qui la rend en ligne de mod (`soutienMod`) et le monteur de ligne qui en fait l'aide de la cible (`rollLine`). */
 export interface SupportDetail {
   count: number;
   bonus: number;
   /** Les SOUTIENS eux-mêmes, par id de Combattant — la provenance du bonus est une STRUCTURE, jamais
    *  un libellé composé. Rendue en micro-chips (`ModLine.by`). */
   ids: string[];
+  /** La source d'Avantage que l'aide donne au Test du meneur (rangée `aide` de `soutien`), absente sans aidant ou sans
+   *  rangée en vigueur. CRB 024 l.144 */
+  avantage?: readonly [LigneDeSource];
 }
 
 /** Ligne de mod « Soutien » (LDB 12) — SOURCE UNIQUE : le bonus d'un jet de GROUPE soutenu s'affiche
@@ -412,17 +400,27 @@ export interface SupportDetail {
  *  unique) — un résolveur à fournir par appelant s'oublie, et l'écran affiche
  *  alors l'id brut (recette B3a). */
 export function soutienMod(support: SupportDetail | undefined, cat: Catalogue = catalogueDuProcessus()): ModLine | undefined {
-  if (!support || support.count <= 0) return undefined;
+  if (!support || support.bonus <= 0) return undefined;
   return {
-    label: refLabel('regles', RULE_REF.soutien, undefined, cat),
+    label: refLabel('regles', refDeRegle('soutien'), undefined, cat),
     value: support.bonus,
     famille: 'jet',
-    ref: RULE_REF.soutien,
+    ref: refDeRegle('soutien'),
     by: (support.ids ?? []).map((id) => ({ id })),
   };
 }
 
-/** DÉFAIT le Soutien FONDU dans une valeur de jet (`partyAssisted().value` = meneur + bonus) : la base
+/** La `cible` d'un Test que `support` soutient : aidée quand le soutien est un Avantage, intacte sinon (le bonus du `4e`
+ *  est déjà fondu dans sa valeur). SOURCE UNIQUE du passage d'un soutien à l'aide d'une cible. CRB 024 l.144 */
+export function cibleSoutenue(cible: Cible, support: SupportDetail | undefined): Cible {
+  return (support?.avantage ?? []).reduce(avecSource, cible);
+}
+
+/** Le soutien d'un Test étendu tel qu'il entre dans le Test du meneur : le bonus du `4e` ; au `5e`, aucun, l'aide d'un
+ *  Test étendu n'étant pas un Avantage. LDB 12 l.187-200 ; CRB 076 l.115 */
+export const soutienDuMeneurEtendu = (support: SupportDetail): SupportDetail | undefined => (support.avantage ? undefined : support);
+
+/** DÉFAIT le Soutien FONDU dans une valeur de jet (la valeur soutenue = meneur + bonus) : la base
  *  AFFICHÉE redevient celle du meneur seul et le Soutien reprend sa place de ligne de mod. SOURCE
  *  UNIQUE du geste « base = value − Soutien » que chaque surface soutenue réécrivait (Activité,
  *  Dissipation, Rechargement d'Arme d'équipe, Test de scène, étape de cascade, récap de voyage). */
@@ -469,100 +467,75 @@ export function testValueSplit(
   return { base: sup.base - sum, mods: [...sup.mods, ...parts], exact: true };
 }
 
-/** Test de GROUPE avec SOUTIEN (LDB 12 l.187-200) — SOURCE UNIQUE de la coopération hors combat : le plus
- *  compétent (`partyBest`) lance, et chaque AUTRE membre ÉLIGIBLE (l.195 ; Test de pure
- *  Caractéristique → tout le monde) le soutient à +10, plafonné au Bonus de la Caractéristique testée du
- *  meneur (`assistBonus`). À utiliser PARTOUT où le groupe œuvre de concert (Test étendu, Tests de scène,
- *  survie/perception en voyage, fouille, dissipation à plusieurs…). Renvoie le meneur, sa valeur SOUTENUE
- *  (Soutien déjà fondu — la CIBLE en dérive), le détail (`support`) pour l'affichage, et sa valeur NUE
- *  (`base`, `LDB 09 l.17` : `skillBaseValue` sur la compétence/spécialisation/caractéristique du choix
- *  du meneur — jamais reconstituée par soustraction). ATTENTION : `extraMod` (malus psy social, `LDB 21`) entre
- *  dans `value` mais PAS dans `base` : un appelant qui en fournit un porte lui-même la ligne qui le
- *  nomme (`testValueSplit(..., { fused })`), sans quoi l'écart resterait muet. `eligible` : filtre
- *  GÉOMÉTRIQUE additionnel (adjacence, l.196) — voir `soutienBonus`. */
-export function partyAssisted(
-  party: Combatant[],
-  sujet: SujetDuJet,
-  extraMod: ((c: Combatant) => number) | undefined = undefined,
-  eligible: ((c: Combatant) => boolean) | undefined = undefined,
-  cat: Catalogue = catalogueDuProcessus(),
-): { actor: Combatant; value: number; base: number; support: SupportDetail } | null {
-  return soutenuPar(party, partyBest(party, sujet, extraMod, undefined, cat), sujet, eligible, cat);
-}
-
-/** Le Test SOUTENU d'un meneur déjà retenu (`leader`, sa valeur seule) : `partyAssisted` sans le choix du meneur. */
-export function soutenuPar(
-  party: Combatant[],
-  leader: { actor: Combatant; value: number } | null,
-  sujet: SujetDuJet,
-  eligible: ((c: Combatant) => boolean) | undefined = undefined,
-  cat: Catalogue = catalogueDuProcessus(),
-): { actor: Combatant; value: number; base: number; support: SupportDetail } | null {
-  if (!leader) return null;
-  const support = soutienDetail(party, leader.actor, sujet, eligible, cat);
-  return {
-    actor: leader.actor,
-    value: leader.value + support.bonus,
-    base: skillBaseValue(leader.actor, sujet, cat),
-    support,
-  };
-}
-
-/** DÉTAIL de SOUTIEN (LDB 12 l.187-200) pour un meneur DONNÉ — SOURCE UNIQUE : combien de membres
- *  soutiennent, le bonus total, et QUI (`ids`). Brique partagée par `partyAssisted` ET les Tests à
- *  sélecteur de candidat (Tests de scène) où le meneur n'est pas le « meilleur » mais le candidat
- *  considéré : +10 par AUTRE membre qui peut tenter (`peutTenter`) et ÉLIGIBLE (`hasSkillAdvance`, l.195 ; Test de pure
- *  Caractéristique → tous), plafonné au Bonus de la Caractéristique testée du meneur (l.198). `eligible` (l.196, « doit
- *  normalement être adjacent ») : prédicat GÉOMÉTRIQUE optionnel fourni par l'appelant (moteur PUR — la
- *  position/adjacence vit côté état) ; absent = comportement inchangé (aucune géométrie, ex. hors combat).
- *  Le plafond RETIENT les premiers éligibles dans l'ordre du groupe : `ids.length === count`. */
-export function soutienDetail(
-  party: Combatant[],
+/** Les aidants qui peuvent soutenir `leader` sur `sujet`, dans l'ordre de `party`, sans plafond : chaque autre membre
+ *  qui peut tenter (`peutTenter`), qui a son Augmentation là où l'édition l'exige, et qu'`eligible` admet (la géométrie,
+ *  côté état). LDB 12 l.195-196 ; CRB 024 l.146 */
+export function aidantsEligibles(
+  party: readonly Combatant[],
   leader: Combatant,
   sujet: SujetDuJet,
   eligible: ((c: Combatant) => boolean) | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
-): SupportDetail {
+): Combatant[] {
   const ref = sujet.skill;
-  const elig = party.filter((c) => c.id !== leader.id && peutTenter(c, undefined, cat)
-    && (ref ? hasSkillAdvance(c, ref) : true) // LDB 12 l.195
+  // LDB 12 l.195 ; CRB 024 l.146
+  const advanceRequis = !!ref && (coeurDeLaPartie(cat) === '4e' || entreeDe('skills', ref.id, cat)?.acces === 'avancee');
+  return party.filter((c) => c.id !== leader.id && peutTenter(c, undefined, cat)
+    && (ref && advanceRequis ? hasSkillAdvance(c, ref) : true)
     && (eligible ? eligible(c) : true));
-  const ck = effectiveSkillCharKey(leader, sujet, undefined, cat);
-  const b = assistBonus(elig.length, bonusDe(leader, ck, undefined, cat));
-  return { count: b / 10, bonus: b, ids: elig.slice(0, b / 10).map((c) => c.id) };
 }
 
-/** Bonus de SOUTIEN seul (`soutienDetail().bonus`) — pour les sites qui n'ont qu'un nombre à porter. */
-export function soutienBonus(
-  party: Combatant[],
-  leader: Combatant,
-  sujet: SujetDuJet,
-  eligible: ((c: Combatant) => boolean) | undefined = undefined,
-  cat: Catalogue = catalogueDuProcessus(),
-): number {
-  return soutienDetail(party, leader, sujet, eligible, cat).bonus;
+/** Le Soutien que les aidants `aidants` (ids, dans l'ordre du groupe) donnent à `leader` sur `sujet` : la source de la
+ *  rangée `aide` de `soutien` quand elle est en vigueur, que tous donnent ensemble ; sinon le bonus des premiers sous le
+ *  plafond (`ids.length === count`). LDB 12 l.198 ; CRB 024 l.144-146 */
+export function soutienDe(leader: Combatant, sujet: SujetDuJet, aidants: readonly string[], cat: Catalogue = catalogueDuProcessus()): SupportDetail {
+  const aide = ligneDeRegle('soutien', 'aide', undefined, cat);
+  if (aide && !('sens' in aide)) throw new Error('Règle « soutien » : la rangée « aide » en vigueur n’est pas une source d’Avantage.');
+  if (aide) return { count: aidants.length, bonus: 0, ids: [...aidants], ...(aidants.length ? { avantage: [aide] as const } : {}) };
+  const b = assistBonus(aidants.length, bonusDe(leader, effectiveSkillCharKey(leader, sujet, undefined, cat), undefined, cat));
+  return { count: b / 10, bonus: b, ids: aidants.slice(0, b / 10) };
 }
 
-/** Meilleur résultat SOUTENU d'un groupe pour une Scène à Tests AU CHOIX (ADE II 8) : pour chaque
- *  Test, `partyAssisted(crew, …)` (meneur + Soutien LDB 12) ; on garde le Test au plus haut score
- *  soutenu (argmax `maxBy`), rendu tel que l'élément de `tests`. `crew` vide ⇒ null. Réutilise `partyAssisted` + `maxBy`. Miroir SOUTENU de
- *  `bestForTests` : là où celle-ci prend le meilleur PJ SEUL, celle-ci fait coopérer TOUT l'équipage
- *  affecté (les Personnages engagés dans la Scène, ADE II 8 l.153/157) — le meneur lance, les assistants
- *  capables ajoutent +10 chacun (plafonné). */
-export function bestAssistedOption(
-  crew: Combatant[],
-  tests: readonly TestDesigne[],
-  meneur: Combatant | undefined = undefined,
-  cat: Catalogue = catalogueDuProcessus(),
-): { actor: Combatant; value: number; test: TestDesigne; support: SupportDetail } | null {
-  // Chaque Test est résolu en Soutien sur TOUT l'équipage `crew`, mené par `meneur` quand le geste le
-  // nomme, par le plus compétent sinon.
-  const perTest = tests.flatMap((test) => {
-    const res = meneur
-      ? soutenuPar(crew, partyBest([meneur], test, undefined, undefined, cat), test, undefined, cat)
-      : partyAssisted(crew, test, undefined, undefined, cat);
-    return res ? [{ test, res }] : [];
-  });
-  const r = maxBy(perTest, (x) => x.res.value);
-  return r ? { actor: r.item.res.actor, value: r.item.res.value, test: r.item.test, support: r.item.res.support } : null;
+/** Le cran d'un Soutien, l'indice de la ligne qu'il monte : le nombre d'aidants qui comptent, un seul pour une aide
+ *  qui est un Avantage. CRB 024 l.144 */
+export const cranDuSoutien = (support: SupportDetail): number => (support.avantage ? 1 : support.count);
+
+/** Qui peut aider, et à quelles conditions, dans un Test de groupe : `soutiens` du jeteur (défaut : les membres),
+ *  `eligible` juge un aidant pour un jeteur (LDB 12 l.196) ; `sansSoutien` : LDB 12 l.197. `extraMod` entre dans la
+ *  valeur de chaque membre. */
+export interface OptionsDuGroupe {
+  soutiens?: (jeteur: Combatant) => readonly Combatant[];
+  eligible?: (aidant: Combatant, jeteur: Combatant) => boolean;
+  sansSoutien?: boolean;
+  extraMod?: (c: Combatant) => number;
+  sense?: PairedSense;
+  /** Le seul jeteur, que le geste ou la donnée impose (Test subi, LDB 16 l.74) : il n'a pas à pouvoir tenter. */
+  impose?: Combatant;
+  /** Le nombre d'aidants au plus, que la règle du Test borne en deçà du plafond du jeteur, à toute édition. MDG 12 l.462 */
+  aidantsMax?: number;
+  /** Qui peut mener ou jeter seul le Test au lieu de qui possède sa Compétence (`possesses`), la mise hors d'action
+   *  restant exclue ; les aidants n'en dépendent pas (`aidantsEligibles`). LDB 46 l.156 ; LDB 85 l.205-207 */
+  tenter?: (c: Combatant) => boolean;
+}
+
+/** Une voie d'un Test au choix : le Test, et les modificateurs qu'il pose sur la cible. */
+export interface VoieDuTest {
+  test: SujetDuJet;
+  surLaCible?: readonly ModLine[];
+}
+
+/** Un aidant éligible d'un candidat, et sa valeur seule sur la voie du candidat. LDB 12 l.189, l.195-196 */
+export interface AidantPossible { id: string; valeur: number }
+
+/** Un membre qui peut jeter un Test de groupe : la voie qu'il prend, sa valeur seule (`valeur`), sa chance (`chance`,
+ *  la valeur et ce que la voie pose sur la cible), ses aidants éligibles (`eligibles`), et le Soutien de ceux qui ne le
+ *  dépassent pas, déjà fondu dans `soutenue`. LDB 12 l.189 */
+export interface CandidatDuGroupe<V extends VoieDuTest = VoieDuTest> {
+  actor: Combatant;
+  voie: V;
+  valeur: number;
+  chance: number;
+  eligibles: AidantPossible[];
+  soutenue: number;
+  support: SupportDetail | undefined;
 }

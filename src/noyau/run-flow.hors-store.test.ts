@@ -2,15 +2,21 @@
  * runFlow — exécution de la logique authorée (Flow) : séquence d'effets, branche `si` sur l'état
  * VIVANT, et nœud `test` (ouvre la modale, SUSPEND, reprend branche + continuation à `jetValider('test')`).
  */
-import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { runFlow } from './combatEffects';
-import { createHero } from '../engine/character';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { LIVRE_DES_COMPETENCES } from '../engine/competencesDeTest.testkit';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
+import { verdictFixe } from '../engine/tests.testkit';
 
+const cat = catalogueDeTest({
+  'reglesOptionnelles.json': REGLES_DES_FLUX,
+  'regles.json': LIVRE_DES_COMPETENCES['regles.json'],
+});
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: cat }); });
 
 const setFlag = (flag: string): Flow => ({ kind: 'effet', effet: { type: 'setFlag', flag } });
 
@@ -41,10 +47,7 @@ describe('runFlow — séquence + branche if (état vivant)', () => {
 });
 
 describe('runFlow — nœud test (suspension + continuation)', () => {
-  function hero() {
-    const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
-    return h;
-  }
+  const hero = () => combattantDeTest({ id: 'h', label: 'H', kind: 'heros' });
 
   it('ouvre pendingTest ; jetValider@test joue la branche RÉUSSITE puis la continuation', () => {
     banc.setState({ party: [hero()] });
@@ -63,7 +66,7 @@ describe('runFlow — nœud test (suspension + continuation)', () => {
     expect(banc.getState().pendingTest).toBeTruthy();
 
     // Force une réussite et acquitte → branche `reussite` + continuation.
-    banc.setState({ pendingTest: { ...banc.getState().pendingTest!, roll: 5, success: true } });
+    banc.setState({ pendingTest: { ...banc.getState().pendingTest!, roll: 5, success: verdictFixe(true) } });
     banc.getState().jetValider('test');
     expect(banc.getState().flags.gagne).toBe(true);
     expect(banc.getState().flags.perd).toBeUndefined();
@@ -75,7 +78,7 @@ describe('runFlow — nœud test (suspension + continuation)', () => {
     banc.setState({ party: [hero()] });
     const flow: Flow = { kind: 'test', test: { characteristic: 'force' }, reussite: setFlag('gagne'), echec: setFlag('perd') };
     runFlow(banc.getState, banc.setState, flow);
-    banc.setState({ pendingTest: { ...banc.getState().pendingTest!, roll: 99, success: false } });
+    banc.setState({ pendingTest: { ...banc.getState().pendingTest!, roll: 99, success: verdictFixe(false) } });
     banc.getState().jetValider('test');
     expect(banc.getState().flags.perd).toBe(true);
     expect(banc.getState().flags.gagne).toBeUndefined();

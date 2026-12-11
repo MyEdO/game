@@ -3,10 +3,11 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { unarmedWeapon } from '../engine/items';
 import type { Combatant, SkillInstance, Weapon } from '../engine/types';
-import { bilanDuRound, degatsDEnfoncement } from './enfoncerUnePorte';
+import { bilanDuRound } from './enfoncerUnePorte';
+import { degatsDEnfoncement } from '../engine/woundsCalc';
 import { dureeDeChanson } from './shipCrew';
-import { ligneDAttaquantDeManoeuvre, ligneDeCorpsACorpsBrut, ligneDeDistraire, ligneDuCalmeDistrait, distraireAttackValue } from './combatManeuvers';
-import { ligneDEsquiveDeDesengagement } from './combat/desengagement';
+import { ligneDAttaquantDeManoeuvre, ligneDeCorpsACorpsBrut } from './combatManeuvers';
+import { drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -47,7 +48,7 @@ describe('Enfoncer une porte (EDO 11 l.89-95)', () => {
 
   it('la porte cède quand la somme du Round atteint ses Blessures restantes, et tient sinon', () => {
     const coups = (...d: number[]) => ({ label: 'P', doorBE: 4, doorB: 5, doorBmax: 5,
-      participants: d.map((damage, i) => ({ id: `h${i}`, interactive: true, result: { roll: 10, target: 40, sl: 3, damage } })) });
+      participants: d.map((damage, i) => ({ id: `h${i}`, interactive: true, result: { roll: 10, target: 40, sl: drFixe(3), damage } })) });
     expect(bilanDuRound(coups(3, 2))).toEqual({ degats: 5, reste: 0, cede: true, complet: true });
     expect(bilanDuRound(coups(3, 1))).toEqual({ degats: 4, reste: 1, cede: false, complet: true });
   });
@@ -70,21 +71,5 @@ describe('Lignes des jets de manœuvre', () => {
     const hallebarde = { ...unarmedWeapon(), unarmed: undefined, builtinId: undefined, qualities: [], uid: 'hal', label: 'Hallebarde', subType: 'armes-d-hast' } as Weapon;
     const h = heros({ skills: [cc('base', 10)], weapons: [hallebarde, unarmedWeapon()] });
     expect(ligneDeCorpsACorpsBrut(h).target).toBe(40);
-  });
-});
-
-describe('Distraire (LDB 10 l.364) et Esquive du désengagement', () => {
-  it('Test opposé ordinaire : Athlétisme Agilité 40 +10, Sonné 1 → cible 40 ; Calme FM 30 +5 → 35', () => {
-    const h = heros({ characteristics: { agilite: 40, 'force-mentale': 30 } as Combatant['characteristics'],
-      skills: [{ id: 'athletisme', characteristic: 'agilite', advances: 10 } as SkillInstance, { id: 'calme', characteristic: 'force-mentale', advances: 5 } as SkillInstance],
-      conditions: [{ id: 'sonne', value: 1 }] });
-    expect(ligneDeDistraire(h).target).toBe(40);
-    expect(distraireAttackValue(h)).toBe(40);
-    expect(ligneDuCalmeDistrait({ ...h, conditions: [] }).target).toBe(35);
-  });
-
-  it('l’Esquive du désengagement porte les lignes d’Esquive du contexte : monté → −20 (LDB 14 l.184)', () => {
-    const h = heros({ characteristics: { agilite: 40 } as Combatant['characteristics'], mountId: 'cheval' });
-    expect(ligneDEsquiveDeDesengagement(h).target).toBe(20);
   });
 });

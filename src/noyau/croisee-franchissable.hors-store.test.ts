@@ -13,7 +13,8 @@ import { avecRencontres } from './monde/encounterAuthoring';
 import { flowFromEffects } from './monde/flow';
 import { finalizeBattle } from './combatFlow';
 import { t } from '../i18n';
-import { wallSegSchema, type Terrain } from '../data/schemas/defs-scenes/scene';
+import type { Terrain } from '../data/schemas/defs-scenes/scene';
+import { wallSegSchema } from '../data/schemas/grammaire/arete';
 import { buildScene } from './mapSpec';
 import { patchWall } from './sceneEdit';
 import { blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
@@ -75,13 +76,13 @@ describe('donnée : `WallSeg.allege`, portée par CHAQUE croisée franchissable 
 
   it('`crossable` sans `allege` → refusé au parse, à `allege`', () => {
     expect(issues({ x: 1, y: 1, side: 'E', window: true, crossable: true })).toEqual([
-      ['allege', 'croisée franchissable (`crossable`) sans hauteur d’allège (`allege`) — chaque croisée franchissable porte la sienne'],
+      ['allege', 'arête franchissable (`crossable`) sans hauteur d’allège (`allege`) — chaque arête franchissable porte la sienne'],
     ]);
   });
 
   it('`allege` sans `crossable` → refusé au parse, à `allege`', () => {
     expect(issues({ x: 1, y: 1, side: 'E', window: true, allege: 1 })).toEqual([
-      ['allege', 'hauteur d’allège (`allege`) sans `crossable: true` — seule une croisée franchissable s’enjambe'],
+      ['allege', 'hauteur d’allège (`allege`) sans `crossable: true` — seule une arête franchissable s’enjambe'],
     ]);
   });
 
@@ -94,7 +95,7 @@ describe('donnée : `WallSeg.allege`, portée par CHAQUE croisée franchissable 
     const s = buildScene({ id: 't', label: 't', size: [3, 3], walls: [{ x: 1, y: 1, side: 'E', window: true, crossable: true, allege: 0.8 }] });
     expect(s.walls?.find((w) => w.x === 1 && w.y === 1 && w.side === 'E')).toMatchObject({ window: true, crossable: true, allege: 0.8 });
     expect(() => buildScene({ id: 't', label: 't', size: [3, 3], walls: [{ x: 1, y: 1, side: 'E', window: true, crossable: true }] }))
-      .toThrow('croisée franchissable (`crossable`) sans hauteur d’allège (`allege`)');
+      .toThrow('arête franchissable (`crossable`) sans hauteur d’allège (`allege`)');
   });
 
   it('`normWall` : l’allège suit `crossable`, et part avec lui', () => {
@@ -110,9 +111,9 @@ describe('capacités d’arête d’une croisée', () => {
     expect(a.map((x) => [x.capacite, x.libelle])).toEqual([['chute', 'Sauter en bas (4 m)']]);
   });
 
-  it('franchissable de plain-pied → `fenetre`', () => {
+  it('franchissable de plain-pied → `enjamber`', () => {
     const a = aretesUtilisables({ scene: plainPied(), visible: new Set(['1,1,0', '2,1,0']), controleur: { ...dedans, z: 0 }, activeZ: 0 });
-    expect(a.map((x) => [x.capacite, x.libelle])).toEqual([['fenetre', 'Enjamber la fenêtre']]);
+    expect(a.map((x) => [x.capacite, x.libelle])).toEqual([['enjamber', 'Enjamber la fenêtre']]);
   });
 
   it('non franchissable → aucun geste, ni d’étage ni de plain-pied', () => {
@@ -235,7 +236,7 @@ describe('enjamber la croisée — combat', () => {
     const b = banc.getState().battle!;
     expect(b.combatants.find((c) => c.id === H.id)!.pos).toMatchObject({ x: 1, y: 1 });
     expect(b.movementUsed).toBe(3);
-    expect(refusDit()).toBe(t('fenetre.mouvementInsuffisant', { name: nomDe(H), cout: 2 }));
+    expect(refusDit()).toBe(t('enjamber.mouvementInsuffisant', { name: nomDe(H), cout: 2 }));
   });
 
   it('Mouvement → Action → enjamber : refus NOMMÉ (`canMove`, `gesteDArete`), rien ne bouge', () => {

@@ -1,8 +1,8 @@
 /**
  * Ligne de Vue & Couvert (LDB 14 l.72/81/86 — les trois étalons de couvert ; l.75 — le tir dissimulé).
  * Lit la Scène (terrain, bâtiments, décors, occupants) — vit au noyau car l'engine pur ne dépend
- * jamais de `Scene`. Le barème et la fusion des classes vivent au moteur (`engine/cover.ts`) ; leur
- * `coverModifier` numérique est injecté dans `attackModifiers` via `env: ModLine[]` (cf. combatFlow).
+ * jamais de `Scene`. L'ordre et la fusion des classes vivent au moteur (`engine/cover.ts`) ; la rangée de la classe
+ * (`cible-sous-couverture`) entre dans `attackModifiers` par `env` (cf. combatFlow).
  * La table de couvert n'est pas exhaustive (LDB 14 l.48 : « servez-vous de ces exemples comme guide »)
  * — la classification des décors/créatures est une extrapolation des étalons ; celle des STRUCTURES
  * d'arête est authored et sourcée (`couvertPenalty`, `AA 10 l.23`).
@@ -22,7 +22,7 @@ import {
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { aretesA } from './wallIndex';
 import { terrainHorsGrille, terrainOpaque } from './terrain';
-import { caseDansGrille, colonnesDuRayon, grilleDesMasses, grilleDesPlanchers, masseOcculte, plancherFranchi } from './opacite';
+import { caseDansGrille, colonnesDuRayon, grilleDesMasses, grilleDesPlanchers, masseOcculte, plancherFranchi, solDuRegard } from './opacite';
 import { oeilDeLaCase } from './iso';
 import { decorsEnCase } from './decorIndex';
 import { ancreDeLaScene, footprintN, footprintTiles, pairesEnRegard, type Corps } from './footprint';
@@ -210,7 +210,7 @@ export function lineOfSightCover(
   // Murs d'arête (Scene.walls) : barrière pleine entre deux cases → vue entièrement bloquée.
   // MÊME étage seulement. Cross-niveau (`from.z` ≠ `to.z`) : un défenseur sur le rempart (z=1) voit/tire
   // l'assaillant au sol (z=0) PAR-DESSUS les arêtes fines (créneaux/parapet) → on ignore les murs
-  // d'arête ; les masses opaques sont jugées à la hauteur de départ.
+  // d'arête ; les masses opaques sont jugées au plus haut des deux sols (`solDuRegard`).
   const sameFloor = (from.z ?? 0) === (to.z ?? 0);
   if (sameFloor && wallOnSight(scene, from, to, from.z ?? 0, undefined, cat)) return { blocked: true, cover: 'totale' };
   // Angle mort VERTICAL (dead ground) : le parapet masque la vue trop plongeante sur ce qui est COLLÉ
@@ -227,10 +227,11 @@ export function lineOfSightCover(
   const grille = grilleDesMasses(scene, cat);
   const planchers = grilleDesPlanchers(scene, cat);
   const obstacleDistant = (p: Pt): boolean => chebyshev(p, to) > 1;
+  const sol = solDuRegard(scene, from, to);
   const oeil = shooterH + oeilDeLaCase(scene, from, cat);
   const cache = regardCache(hauteursVisees(scene, to, cat));
   if (colonnesDuRayon(grille, from, to, (x, y, index, tIn, tOut, extremite) => {
-    if (!extremite && masseOcculte(grille, index, shooterH) && obstacleDistant({ x, y })) return true;
+    if (!extremite && masseOcculte(grille, index, sol) && obstacleDistant({ x, y })) return true;
     return cache((vise) => plancherFranchi(planchers, index, tIn, tOut, oeil, vise));
   })) {
     return { blocked: true, cover: 'totale' };

@@ -18,6 +18,7 @@
  *  - ce que l'appelant allait faire APRÈS le coup (maillon de balayage, Action d'une frappe gratuite)
  *    est parqué sur SON étape, par IDENTITÉ, et rendu à la reprise.
  */
+import { elanFixe } from '../../engine/elan.testkit';
 import { tableTotale } from '../../lib/tableTotale';
 import { t as tr } from '../../i18n';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -37,6 +38,7 @@ import { avanceEtapeCascade, cascadeDeTest } from '../cascade.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../../engine/journal.testkit';
 import { texteRedige } from '../../hote/journal.testkit';
+import { drFixe } from '../../engine/tests.testkit';
 
 /** Une entrée du journal telle que l'hôte la rédige. */
 
@@ -48,7 +50,7 @@ const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 40, endu
 const mk = (kind: Combatant['kind'], id: string, over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
     id, label: id, kind, ...(kind === 'heros' ? {} : { porteurDeFiche: FICHE_DE_TEST }), characteristics: { ...CHARS },
-    wounds: blessuresDeBase(30), advantage: 0, conditions: [], traumas: [], criticalWounds: 0,
+    wounds: blessuresDeBase(30), advantage: elanFixe(0), conditions: [], traumas: [], criticalWounds: 0,
     weapons: [], items: [], skills: [], talents: [], traits: [], movement: 4, bodyShape: 'humanoide',
     pos: { x: 0, y: 0 }, fate: 0, engagedWith: [], size: 'moyenne',
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -276,7 +278,7 @@ describe('Projectile magique — une étape PAR CIBLE, rien roulé en silence', 
     const mage = mk('ennemi', 'mage', { pos: { x: 20, y: 5 } });
     setBattle([gardien, cible, mage]);
     const spell = missileSpell();
-    const cast: CastResult = { cast: true, roll: 44, target: 60, sl: 4, isCritical: false, isFumble: false };
+    const cast: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(4), isCritical: false, isFumble: false };
     applyCast(banc.getState, banc.setState, mage, [cible], spell, evaluateMissile(mage, cible, spell, cast), true, undefined, undefined);
     const st = etapeCourante()!;
     expect(st.kind, 'la touche magique EST un coup reçu (LDB 85 l.98)').toBe('sauvegarde');
@@ -325,14 +327,14 @@ describe('un dé déclaré ARRÊTE la chaîne des modifiers', () => {
     // Arme forgée pour le contrat, portant la qualité du CATALOGUE par son id (`src/data/qualities.json`
     // id `perturbante`, portée en donnée par le groupe d'armes `fleau`) — jamais un drapeau ad hoc.
     const baton = { label: 'Bâton', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [{ id: 'perturbante' }] } as unknown as Weapon;
-    const brute = mk('ennemi', 'brute', { pos: { x: 7, y: 5 }, weapons: [baton], pushbackMode: true } as never);
+    const brute = mk('ennemi', 'brute', { pos: { x: 7, y: 5 }, weapons: [baton], modeDeTouche: 'repousse' } as never);
     setBattle([gardien, cible, brute]);
     applyAttackResult(banc.getState, banc.setState, brute, cible, baton, touche());
-    expect(brute.pushbackMode, 'le mode Repousser n’est pas consommé tant que la touche n’est pas connue').toBe(true);
+    expect(brute.modeDeTouche, 'le mode Repousser n’est pas consommé tant que la touche n’est pas connue').toBe('repousse');
     expect(cible.pos, 'personne n’a reculé avant le dé').toEqual({ x: 6, y: 5 });
     poser(8); // Démoniaque (8+) : le coup est ignoré — la chaîne rejoue ENTIÈREMENT, une seule fois
     expect(cible.wounds.current).toBe(30);
-    expect(brute.pushbackMode, 'la chaîne rejouée à la reprise consomme le mode UNE fois').toBe(false);
+    expect(brute.modeDeTouche, 'la chaîne rejouée à la reprise consomme le mode UNE fois').toBeUndefined();
   });
 });
 
@@ -483,7 +485,7 @@ describe('une fenêtre DE PLUS sur le même coup ne perd pas la suite (sauvegard
     // h3 n'a AUCUNE sauvegarde : son maillon suspend par la DÉVIATION (1 PB → dépassement, armure déviable).
     const h3 = mk('heros', 'h3', blessuresSurLeProfil({ pos: { x: 6, y: 5 }, characteristics: nul(), aiControlled: true, wounds: blessuresDeBase(30, 1), armour: blindee }) as never);
     const h4 = mk('heros', 'h4', { pos: { x: 5, y: 4 }, characteristics: nul(), aiControlled: true, traits: [demon] } as never);
-    // L'œil du groupe (`visibleFrom`, `src/noyau/visionState.ts`) : un héros non piloté par l'IA, hors de portée de la chaîne.
+    // L'œil du groupe (`regardsDuGroupe`, `src/noyau/visionState.ts`) : un héros non piloté par l'IA, hors de portée de la chaîne.
     const temoin = mk('heros', 'temoin', { pos: { x: 15, y: 5 } });
     setBattle([ogre, h1, h2, h3, h4, temoin]);
     autoCleave(banc.getState, banc.setState, ogre, h1, { ...touche(), cleave: true } as AttackResult);
@@ -665,7 +667,7 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT dans `jetValider(
     const heros = mk('heros', 'bretteur', { pos: { x: 0, y: 0 }, weapons: [epee, dague], talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }], size: 'enorme', aiControlled: true } as never);
     const e1 = mk('ennemi', 'e1', { pos: { x: 1, y: 0 }, characteristics: nul() } as never);
     const e2 = mk('ennemi', 'e2', { pos: { x: 0, y: 1 }, characteristics: nul() } as never);
-    // L'œil du groupe (`visibleFrom`, `src/noyau/visionState.ts`) : un héros non piloté par l'IA, hors de portée du coup.
+    // L'œil du groupe (`regardsDuGroupe`, `src/noyau/visionState.ts`) : un héros non piloté par l'IA, hors de portée du coup.
     const temoin = mk('heros', 'temoin', { pos: { x: 15, y: 5 } });
     setBattle([heros, e1, e2, temoin]);
     const coup = { ...touche(), cleave: true, attackerDetail: { roll: 30, target: 50, success: true, sl: 3 } } as AttackResult;
@@ -686,7 +688,7 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT dans `jetValider(
     const monte = (voisine: boolean): { ogre: Combatant; h1: Combatant; h2: Combatant } => {
       const ogre = mk('ennemi', 'ogre', {
         pos: { x: 5, y: 5 }, size: 'enorme', characteristics: { ...CHARS, 'capacite-de-combat': 90 },
-        weapons: [griffe], advantage: 3, traits: [{ id: 'attaque-caudale', value: 9 }], pendingFreeAttacks: ['caudale'],
+        weapons: [griffe], advantage: elanFixe(3), traits: [{ id: 'attaque-caudale', value: 9 }], pendingFreeAttacks: ['caudale'],
       } as never);
       const h1 = mk('heros', 'h1', { pos: { x: 5, y: 6 }, characteristics: nul(), aiControlled: true } as never);
       const h2 = mk('heros', 'h2', { pos: { x: 4, y: 5 }, characteristics: nul(), aiControlled: true } as never);
@@ -803,7 +805,7 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT dans `jetValider(
     // Le coup a été SUSPENDU par la sauvegarde poussée DANS la cascade-hôte : refermer celle-ci d'office
     // l'aurait emportée avec le coup — le tir n'aurait JAMAIS été appliqué.
     expect(demon.wounds.current, 'le tir d’interruption s’applique, à travers sa sauvegarde').toBeLessThan(30);
-    expect(tireur.loseNextAction, 'le PRIX du tir est dû quelle que soit l’issue').toEqual({ kind: 'talent', id: 'tir-rapide' });
+    expect(tireur.loseNextAction, 'le PRIX du tir est dû quelle que soit l’issue').toEqual({ kind: 'talent', id: 'tir-rapide', cause: 'prise' });
     expect(tireur.loseNextMovement, 'le PRIX du tir est dû quelle que soit l’issue').toEqual({ kind: 'talent', id: 'tir-rapide' });
     expect(banc.getState().pendingCascade, 'la cascade se referme par ses propres étapes, une fois épuisées').toBeNull();
     expect(banc.getState().pendingRoundStart, 'toujours à la pause de début de Round').not.toBeNull();

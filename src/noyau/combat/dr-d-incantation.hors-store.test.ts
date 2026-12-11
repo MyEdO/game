@@ -12,6 +12,7 @@ import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import type { PerSL } from '../../engine/ops';
 import type { CastResult } from '../../engine/magic';
 import type { Combatant } from '../../engine/types';
+import { drFixe } from '../../engine/tests.testkit';
 
 /**
  * Le DR du Test d'Incantation reste lisible dans la branche d'un Test de cible (LRCC 23 l.235), pendant que `sl`
@@ -48,7 +49,7 @@ beforeEach(() => {
 });
 
 /** DR d'Incantation `k`. */
-const lancer = (k: number): CastResult => ({ cast: true, roll: 10, target: 90, sl: k, isCritical: false, isFumble: false });
+const lancer = (k: number): CastResult => ({ cast: true, roll: 10, target: 90, sl: drFixe(k), isCritical: false, isFumble: false });
 
 function setup(endurance: number) {
   const W = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'W', seed: 3 });

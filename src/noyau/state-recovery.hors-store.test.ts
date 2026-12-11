@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -15,6 +16,7 @@ import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { initialNet } from './etat';
 import { withActingSeat } from './netOwnership';
+import { etapeDuGenre } from './cargaison.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -23,7 +25,7 @@ function hero(p: Partial<Combatant>): Combatant {
   return blessuresSurLeProfil({
     id: 'h1', label: 'Héros', kind: 'heros',
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 80, endurance: 40, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-    wounds: blessuresDeBase(12), advantage: 0, conditions: [], movement: 4,
+    wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [{ id: 'athletisme', characteristic: 'agilite', advances: 20 }], talents: [], fortune: 0, resilience: 0,
     pos: { x: 1, y: 1 }, ...p,
@@ -269,21 +271,34 @@ describe('Récupération d’État sans surface (cadence Rapide) : le jet a le j
 });
 
 describe('Coop Rapide : la fenêtre de l’invité reste montrée, son jet n’a pas de trace au journal', () => {
-  it.each(['frenesie', 'recuperation', 'rechargement'] as const)('%s de l’invité : aucune entrée `jet` ni `opposition` du flux', (flux) => {
+  it.each(['frenesie', 'recuperation'] as const)('%s de l’invité : aucune entrée `jet` ni `opposition` du flux', (flux) => {
     banc = ouvrirLeBanc({ cadence: 'rapide' });
     const { H } = heroFaceAUnEnnemi(banc, testScene());
     if (flux === 'frenesie') { H.traits = [{ id: 'frenesie' }]; H.characteristics['force-mentale'] = 60; }
-    else if (flux === 'recuperation') H.conditions = [{ id: 'en-flammes', value: 2 }];
-    else H.weapons = [{ uid: 'w-arb', label: 'Arbalète', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 60, qualities: [{ id: 'recharge', value: 1 }], subType: 'Arbalète', reload: 1, loaded: false }];
+    else H.conditions = [{ id: 'en-flammes', value: 2 }];
     banc.setState({ battle: { ...banc.getState().battle! }, net: { ...initialNet(), mode: 'hote', mySeat: 0, ownership: { [H.id]: 1 }, slots: [0, 1, 0, 0] } });
     seedBattleRng(1);
     const l0 = banc.getState().battle!.log.length;
-    const ouvrir = { frenesie: () => banc.getState().entrerEnFrenesie(), recuperation: () => banc.getState().seRemettreDeLEtat('en-flammes'), rechargement: () => banc.getState().rechargerLArme() };
+    const ouvrir = { frenesie: () => banc.getState().entrerEnFrenesie(), recuperation: () => banc.getState().seRemettreDeLEtat('en-flammes') };
     withActingSeat(1, ouvrir[flux]);
-    expect(banc.getState().pendingFrenzy ?? banc.getState().pendingStateRecovery ?? banc.getState().pendingReload, 'la fenêtre de l’invité est ouverte').toBeTruthy();
+    expect(banc.getState().pendingFrenzy ?? banc.getState().pendingStateRecovery, 'la fenêtre de l’invité est ouverte').toBeTruthy();
     withActingSeat(1, () => { banc.getState().jetLancer(flux); banc.getState().jetValider(flux); });
     expect(banc.getState().battle!.acted, 'la clôture a joué').toBe(true);
     const duFlux = banc.getState().battle!.log.slice(l0).filter((x) => x.kind === (flux === 'recuperation' ? 'etat' : flux));
     expect(duFlux.filter((x) => x.entree.sorte === 'jet' || x.entree.sorte === 'opposition')).toEqual([]);
+  });
+
+  it('recharge de l’invité : la cascade la roule sans fenêtre (`surfaceOf`, cadence globale #1264), son jet a une seule trace', () => {
+    banc = ouvrirLeBanc({ cadence: 'rapide' });
+    const { H } = heroFaceAUnEnnemi(banc, testScene());
+    H.weapons = [{ uid: 'w-arb', label: 'Arbalète', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 60, qualities: [{ id: 'recharge', value: 1 }], subType: 'Arbalète', reload: 1, loaded: false }];
+    banc.setState({ battle: { ...banc.getState().battle! }, net: { ...initialNet(), mode: 'hote', mySeat: 0, ownership: { [H.id]: 1 }, slots: [0, 1, 0, 0] } });
+    seedBattleRng(1);
+    const l0 = banc.getState().battle!.log.length;
+    withActingSeat(1, () => banc.getState().rechargerLArme());
+    expect(etapeDuGenre(banc.getState, 'recharge'), 'aucune fenêtre ne reste ouverte').toBeUndefined();
+    expect(banc.getState().battle!.acted, 'la clôture a joué').toBe(true);
+    const duJet = banc.getState().battle!.log.slice(l0).filter((x) => x.actorId === H.id).map((x) => x.entree.sorte);
+    expect(duJet).toEqual(['jet', 'recharge']);
   });
 });

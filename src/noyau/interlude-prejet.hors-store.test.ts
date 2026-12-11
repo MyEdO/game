@@ -2,8 +2,8 @@
  * LE PRÉ-JET D'UNE ACTIVITÉ, sans store (#3059 S6) : pour chaque Activité d'interlude des oracles du Vétéran, le
  * Test que le volet affiche (`preJetDActivite`) est celui que le geste pose (`pendingActivity`) — voie, valeur,
  * Difficulté, modificateurs —, et chacun vaut l'oracle figé de la fiche ; une Activité dont le héros ne peut tenter
- * aucune voie est refusée à l'ouverture, et le dit. Préparation de bataille : la cible que rend le volet
- * (`preJetDeBatailleRendu`) est celle du jet posé, Soutien et Test combiné compris.
+ * aucune voie est refusée à l'ouverture, et le dit. Préparation de bataille : l'étape posée porte le Soutien et le
+ * Test combiné.
  * LDB 09 l.30, LDB 12 l.187-206, LDB 23 l.66-72, LDB 23 l.197, ADE II 8 l.65-106
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -17,7 +17,9 @@ import { learnableSpells } from '../engine/grimoire';
 import { soutienMod, testValue } from '../engine/skills';
 import { careers, findSpeciesById, spells, testSkillLabel } from '../data';
 import { preJetDActivite, type CiblesChoisies } from './verdictsDInterlude';
-import { battleActivityById, battlePrepEntries, preJetDePreparation, refusDePrepaDeBataille } from './massBattleFlow';
+import { battlePrepEntries, refusDePrepaDeBataille } from './massBattleFlow';
+import { etapeCourante } from './cargaison.testkit';
+import { retenirLesParticipants } from './cascade.testkit';
 import type { Combatant, Difficulty, ItemInstance } from '../engine/types';
 import type { ActivityDef } from '../engine/activities';
 import { pratiquer, tirerSansEffet } from './interlude.testkit';
@@ -25,6 +27,7 @@ import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] };
 
@@ -112,7 +115,7 @@ let combinees = 0;
 /** Le refus de Revenus du conseiller sans Augmentation : sa Compétence de gain est Avancée (LDB 08 l.110, LDB 09 l.30). */
 const REVENUS_CONSEILLER = 'Conseiller ne peut pas tenter le Test de Savoir (Politique).';
 
-/** Le pré-jet rendu de la Planification soutenue : base et cible. */
+/** L'étape de la Planification soutenue : base et cible. */
 const PLANIF = { base: 46, cible: 56 };
 
 /** Le geste qui ouvre `def` : le retrait du dépôt de Mécénat (`retirerDeLaBanque`), sinon pratiquer sa composition, le
@@ -230,7 +233,7 @@ describe('Pré-jet d’Apprentissage — l’acharnement est un modificateur du 
   it('après une tentative ratée : Agilité 37, Difficile, +10 nommé', () => {
     const { b, h } = ouvrir('learn');
     b.actions.jetLancer('activite');
-    b.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 99, success: false, sl: -2 } }));
+    b.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 99, success: verdictFixe(false), sl: drFixe(-2) } }));
     b.actions.jetValider('activite');
     const talentId = learnableTalents(h)[0].id;
     expect(b.getState().interlude!.perHero[h.id].learnFails?.[talentId], 'témoin : une tentative ratée').toBe(1);
@@ -244,25 +247,23 @@ describe('Pré-jet d’Apprentissage — l’acharnement est un modificateur du 
   });
 });
 
-describe('Pré-jet de préparation de bataille — la cible rendue par le volet est celle du jet posé (ADE II 8 l.75-102)', () => {
-  it('Planification soutenue par le Second : Savoir (Guerre) soutenu, cible rendue == cible posée', () => {
+describe('Préparation de bataille — l’étape posée porte le Soutien et le Test combiné (ADE II 8 l.75-102 ; LDB 12 l.187-206)', () => {
+  it('Planification soutenue par le Second : Savoir (Guerre) soutenu, la ligne nomme le Soutien', () => {
     const instruit = (h: Combatant, advances: number) => { h.skills.push({ id: 'savoir', spec: 'guerre', characteristic: 'intelligence', advances } as never); return h; };
     const meneur = instruit(vétéran(), 10);
     const second = instruit(withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Second', seed: 1602 }), { gold: 1, silver: 0, brass: 0 }, idsDeTest), 5);
     const b = banc([meneur, second]);
     b.actions.amorcerLaBataille({ puissanceAlliee: 50, puissanceEnnemie: 55, plannedRounds: 3 });
-    for (const id of [meneur.id, second.id]) b.actions.fenetreChoisir('batailleDeMasse', 'ajouterAuPoste', 'planification', id);
-    const s = b.getState();
-    const { ligne } = preJetDePreparation(s, s.massBattle!, héros(b, meneur.id), battleActivityById('planification')!)!.pending;
+    b.actions.fenetreChoisir('batailleDeMasse', 'ajouterAuPoste', 'planification', second.id);
     b.actions.menerLActionDeBataille(meneur.id, 'planification');
-    const pa = b.getState().pendingActivity!;
-    expect(pa.support, 'témoin : le Second soutient').toMatchObject({ count: 1, ids: [second.id] });
-    expect({ base: ligne.base, cible: ligne.target }).toEqual({ base: PLANIF.base, cible: PLANIF.cible });
-    expect(ligne.mods, 'la ligne nomme le Soutien').toContainEqual(soutienMod(pa.support));
-    expect(pa.target).toBe(PLANIF.cible);
+    retenirLesParticipants(b.getState, [meneur.id, second.id]);
+    const e = etapeCourante(b.getState);
+    expect(e.support, 'témoin : le Second soutient').toMatchObject({ count: 1, ids: [second.id] });
+    expect({ base: e.base, cible: e.target }).toEqual({ base: PLANIF.base, cible: PLANIF.cible });
+    expect(e.mods, 'la ligne nomme le Soutien').toContainEqual(expect.objectContaining(soutienMod(e.support)));
   });
 
-  it.each(CARRIERES)('%s : chaque préparation tentable, Soutien, Test combiné et réservoir compris', (careerId) => {
+  it.each(CARRIERES)('%s : chaque préparation que rien ne refuse ouvre son étape, Soutien et Test combiné compris', (careerId) => {
     const i = CARRIERES.indexOf(careerId);
     const instruit = (id: string, seed: number): Combatant => {
       const x = withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: id, label: id, seed }), { gold: 1, silver: 0, brass: 0 }, idsDeTest);
@@ -279,27 +280,22 @@ describe('Pré-jet de préparation de bataille — la cible rendue par le volet 
     if (i % 2) b.setState((s) => ({ massBattle: { ...s.massBattle!, planningBonus: 20 } }));
     const ecarts: string[] = [];
     for (const { def } of battlePrepEntries(b.getState().massBattle!)) {
-      if (def.assisted) for (const id of [a.id, second.id]) b.actions.fenetreChoisir('batailleDeMasse', 'ajouterAuPoste', def.id, id);
-      const s = b.getState();
-      const pj = preJetDePreparation(s, s.massBattle!, héros(b, a.id), def);
-      const refus = refusDePrepaDeBataille(s.massBattle!, héros(b, a.id), def);
-      b.setState(() => ({ pendingActivity: null }));
+      if (def.assisted) b.actions.fenetreChoisir('batailleDeMasse', 'ajouterAuPoste', def.id, second.id);
+      const refus = refusDePrepaDeBataille(b.getState().massBattle!, héros(b, a.id), def);
+      b.setState(() => ({ pendingCascade: null }));
       b.actions.menerLActionDeBataille(a.id, def.id);
-      const pa = b.getState().pendingActivity;
-      if (!pj || !pa) { if (refus == null) ecarts.push(`${def.id} : ouverte sans refus, pré-jet ${!!pj}, jet posé ${!!pa}`); continue; }
-      const affiche = { cible: pj.pending.ligne.target, cible2: pj.ligne2?.target, difficulte: pj.pending.ligne.difficulty };
-      const jet = { cible: pa.target, cible2: pa.target2, difficulte: pa.difficulty };
-      if (JSON.stringify(affiche) !== JSON.stringify(jet)) ecarts.push(`${def.id} affiché ${JSON.stringify(affiche)} ≠ posé ${JSON.stringify(jet)}`);
-      // La ligne rendue NOMME le Soutien que la valeur posée porte (LDB 12 l.187-200).
-      const soutien = soutienMod(pa.support);
-      if (soutien && !pj.pending.ligne.mods.some((m) => JSON.stringify(m) === JSON.stringify(soutien))) ecarts.push(`${def.id} : Soutien absent de la ligne`);
-      if (pa.support) soutenues++;
-      if (pa.target2 != null) combinees++;
+      if (!b.getState().pendingCascade) { if (refus == null) ecarts.push(`${def.id} : aucun refus, aucune étape`); continue; }
+      if (def.assisted) retenirLesParticipants(b.getState, [a.id, second.id]);
+      const e = etapeCourante(b.getState);
+      const soutien = soutienMod(e.support);
+      if (soutien && !e.mods?.some((m) => m.ref?.id === soutien.ref?.id && m.value === soutien.value)) ecarts.push(`${def.id} : Soutien absent de la ligne`);
+      if (e.support?.count) soutenues++;
+      if (e.second) combinees++;
     }
     expect(ecarts).toEqual([]);
   });
 
-  it('couverture : des préparations soutenues et combinées ont été confrontées', () => {
+  it('couverture : des préparations soutenues et combinées ont été posées', () => {
     expect(soutenues, 'Soutien').toBeGreaterThan(0);
     expect(combinees, 'Test combiné').toBeGreaterThan(0);
   });

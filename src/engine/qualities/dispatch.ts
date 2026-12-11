@@ -8,7 +8,7 @@
  * `passive: OpPassive[]` (weaponRollMod/weaponDamageMod/armourPierce/critOnRoll/testMod) pour les
  * modificateurs, `capabilities` pour les drapeaux irréductibles.
  */
-import type { Weapon, QualityInstance, ArmourBypass, ModLine } from '../types';
+import type { Weapon, QualityInstance, ArmourBypass, LigneDeDR } from '../types';
 import type { QualityId } from './ids';
 import type { QualityDef } from './types';
 import type { QualityCapabilities } from '../../data/schemas/defs/qualities';
@@ -177,10 +177,10 @@ export function isUnbreakable(w: QualityCarrier | undefined, cat: Catalogue = ca
 
 /** Les lignes de DR d'un Test raté utilisant l'objet `w` (LDB 60 l.22, l.58) : chaque passif `weaponRollMod` de phase
  *  `testRate` des sources de `weaponPassiveOps`, nommé par sa qualité, sinon par l'objet ; aucune si le Test est réussi. */
-export function lignesDuTestRateALObjet(w: ObjetALignes | undefined, success: boolean, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
+export function lignesDuTestRateALObjet(w: ObjetALignes | undefined, success: boolean, cat: Catalogue = catalogueDuProcessus()): LigneDeDR[] {
   if (success || !w) return [];
-  const ligne = (op: GameOp, label: string, ref: ModLine['ref']): ModLine[] =>
-    (op.op === 'weaponRollMod' && op.phase === 'testRate' && op.drMod ? [{ label, famille: 'jet', value: op.drMod, ref }] : []);
+  const ligne = (op: GameOp, label: string, ref: LigneDeDR['ref']): LigneDeDR[] =>
+    (op.op === 'weaponRollMod' && op.phase === 'testRate' && op.drMod ? [{ label, famille: 'jet', dr: op.drMod, ref }] : []);
   const objet = w.trappingId ? { category: 'trappings', id: w.trappingId } : undefined;
   return [
     ...resolveQualities(w, cat).flatMap((r) => passiveOf(r.id, cat).flatMap((op) => ligne(op, r.def.key, { category: 'qualities', id: r.id }))),
@@ -190,7 +190,7 @@ export function lignesDuTestRateALObjet(w: ObjetALignes | undefined, success: bo
 
 /** Ajustement de DR d'un Test utilisant l'objet : la somme de `lignesDuTestRateALObjet`. */
 export function craftTestDRAdjust(w: ObjetALignes | undefined, success: boolean, cat: Catalogue = catalogueDuProcessus()): number {
-  return lignesDuTestRateALObjet(w, success, cat).reduce((n, l) => n + l.value, 0);
+  return lignesDuTestRateALObjet(w, success, cat).reduce((n, l) => n + l.dr, 0);
 }
 
 /** Somme des modificateurs de Sociabilité (Laid -10, LDB 60 l.54) des qualités du porteur — lus dans la DONNÉE

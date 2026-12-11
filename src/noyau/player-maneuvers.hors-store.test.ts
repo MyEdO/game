@@ -4,6 +4,8 @@
  * dédupliquée : traits abordables/légaux + Piétinement + mutation Tentacule) et le câblage des actions du noyau
  * (manœuvre de ZONE résolue directement ; manœuvre de mêlée CIBLÉE → pendingAttack avec freeKind).
  */
+import { poserLElan } from '../engine/elan';
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -26,7 +28,7 @@ const at = (kind: 'heros' | 'ennemi', id: string, x: number, y: number, over: Pa
   (blessuresSurLeProfil({
     id, name: id, kind,
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 30, force: 30, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-    wounds: blessuresDeBase(20), advantage: 0, conditions: [],
+    wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [], talents: [], items: [], movement: 4, pos: { x, y }, ...over,
   })) as unknown as Combatant;
@@ -42,7 +44,7 @@ const optionsDe = (porteur: Combatant, battle: BattleState) => {
 describe('availableAttacks — énumération (pur)', () => {
   it('Arme d’abord (1ʳᵉ) ; Morsure +10 présente avec Avantage ≥ 1, absente à 0', () => {
     const enemy = at('ennemi', 'E', 5, 6);
-    const heroAdv = at('heros', 'H', 5, 5, { traits: [{ id: 'morsure', value: 10 }], advantage: 1 });
+    const heroAdv = at('heros', 'H', 5, 5, { traits: [{ id: 'morsure', value: 10 }], advantage: elanFixe(1)});
     const m = optionsDe(heroAdv, mkBattle([heroAdv, enemy]));
     expect(m[0]?.id).toBe('arme'); // Arme d'abord
     const morsure = m.find((x) => x.id === 'morsure');
@@ -50,31 +52,31 @@ describe('availableAttacks — énumération (pur)', () => {
     expect(morsure!.targeting).toBe('melee'); // mêlée → approche-puis-frappe
     expect(morsure!.cost.advantage).toBe(1);
 
-    const heroNoAdv = at('heros', 'H', 5, 5, { traits: [{ id: 'morsure', value: 10 }], advantage: 0 });
+    const heroNoAdv = at('heros', 'H', 5, 5, { traits: [{ id: 'morsure', value: 10 }], advantage: elanFixe(0)});
     expect(optionsDe(heroNoAdv, mkBattle([heroNoAdv, enemy])).some((x) => x.id === 'morsure')).toBe(false);
   });
 
   it('Souffle +15 (Feu) : attaque de ZONE présente avec Avantage ≥ 2', () => {
     const enemy = at('ennemi', 'E', 5, 6);
-    const hero = at('heros', 'H', 5, 5, { traits: [{ id: 'souffle', value: 15, arg: 'feu' }], advantage: 2 });
+    const hero = at('heros', 'H', 5, 5, { traits: [{ id: 'souffle', value: 15, arg: 'feu' }], advantage: elanFixe(2)});
     const souffle = optionsDe(hero, mkBattle([hero, enemy])).find((x) => x.id === 'souffle');
     expect(souffle).toBeTruthy();
     expect(souffle!.targeting).toBe('zone'); // pendingManeuver (clic = point d’impact, LDB 85 « cible visible »)
     expect(souffle!.cost.advantage).toBe(2);
 
-    const heroLow = at('heros', 'H', 5, 5, { traits: [{ id: 'souffle', value: 15, arg: 'feu' }], advantage: 1 });
+    const heroLow = at('heros', 'H', 5, 5, { traits: [{ id: 'souffle', value: 15, arg: 'feu' }], advantage: elanFixe(1)});
     expect(optionsDe(heroLow, mkBattle([heroLow, enemy])).some((x) => x.id === 'souffle')).toBe(false);
   });
 
   it('Piétinement : présent si un adversaire adjacent PLUS PETIT existe et Avantage ≥ 1', () => {
     const small = at('ennemi', 'E', 5, 6, { size: 'petite' });
-    const hero = at('heros', 'H', 5, 5, { size: 'grande', advantage: 1 });
+    const hero = at('heros', 'H', 5, 5, { size: 'grande', advantage: elanFixe(1)});
     const piet = optionsDe(hero, mkBattle([hero, small])).find((x) => x.id === 'pietinement');
     expect(piet).toBeTruthy();
     expect(piet, 'attaque gratuite de mêlée CANONIQUE (LDB 85 l.387)').toMatchObject({ targeting: 'melee', reach: 1, forceMelee: true, freeKind: 'pietinement', cost: { action: false, advantage: entreeDe('maneuvers', 'pietinement', banc.getState().catalogue)!.coutEnAvantage } });
     expect(piet!.cost.movement, 'aucun Mouvement sans Se cabrer').toBeUndefined();
 
-    const heroNoAdv = at('heros', 'H', 5, 5, { size: 'grande', advantage: 0 });
+    const heroNoAdv = at('heros', 'H', 5, 5, { size: 'grande', advantage: elanFixe(0)});
     expect(optionsDe(heroNoAdv, mkBattle([heroNoAdv, small])).some((x) => x.id === 'pietinement')).toBe(false);
   });
 
@@ -105,7 +107,7 @@ describe('availableAttacks — énumération (pur)', () => {
 
   it('inclut l’Arme (1ʳᵉ attaque) mais exclut les manœuvres de Charge (Cornes)', () => {
     const enemy = at('ennemi', 'E', 5, 6);
-    const hero = at('heros', 'H', 5, 5, { traits: [{ id: 'cornes', value: 8 }], advantage: 5 });
+    const hero = at('heros', 'H', 5, 5, { traits: [{ id: 'cornes', value: 8 }], advantage: elanFixe(5)});
     const m = optionsDe(hero, mkBattle([hero, enemy]));
     expect(m.some((x) => x.id === 'cornes')).toBe(false); // déclenchement charge (auto) → exclu de la liste
     expect(m.some((x) => x.id === 'arme')).toBe(true); // l'Arme EST une attaque de la liste
@@ -113,7 +115,7 @@ describe('availableAttacks — énumération (pur)', () => {
 
   it('Métamorphose (Enfant d’Ulric) : la manœuvre SUR SOI (targeting self) n’apparaît PAS dans les attaques', () => {
     const enemy = at('ennemi', 'E', 5, 6);
-    const hero = at('heros', 'H', 5, 5, { traits: [{ id: 'metamorphose' }], advantage: 5 });
+    const hero = at('heros', 'H', 5, 5, { traits: [{ id: 'metamorphose' }], advantage: elanFixe(5)});
     const m = optionsDe(hero, mkBattle([hero, enemy]));
     expect(m.some((x) => x.id === 'forme-hybride-ulric' || x.id === 'forme-humaine-ulric' || x.kind === 'hurlement')).toBe(false);
   });
@@ -146,7 +148,7 @@ describe('manœuvres en combat (store)', () => {
     const { H, E } = setup();
     H.traits = [{ id: 'souffle', value: 15, arg: 'feu' }];
     H.characteristics['capacite-de-tir'] = 90; // Test opposé CT/Esquive → touche déterministe
-    H.advantage = 3;
+    poserLElan(H, 3);
     // La hotbar arme l'attaque (`armerLAttaque`) ; le clic-entité désigne le point d’impact (zone : 1er clic).
     banc.getState().armerLAttaque('souffle');
     cliquerSurLeCombattant(banc.getState, E.id);
@@ -164,7 +166,7 @@ describe('manœuvres en combat (store)', () => {
   it('deux Souffles de Types différents : chacun a sa clé, et l’attaque en attente résout le Souffle choisi (LDB 85 l.322)', () => {
     const { H, E } = setup();
     H.traits = [{ id: 'souffle', value: 15, arg: 'feu' }, { id: 'souffle', value: 12, arg: 'froid' }];
-    H.advantage = 3;
+    poserLElan(H, 3);
     const options = optionsDe(H, banc.getState().battle!).filter((o) => o.kind === 'souffle');
     expect(options.map((o) => [o.id, o.label])).toEqual([['souffle', 'Souffle (Feu)'], ['souffle~2', 'Souffle (Froid)']]);
     banc.getState().armerLAttaque('souffle~2');
@@ -178,7 +180,7 @@ describe('manœuvres en combat (store)', () => {
   it('manœuvre de mêlée ciblée : battle.action=maneuver + clic-cible → pendingAttack freeKind=morsure', () => {
     const { H, E } = setup();
     H.traits = [{ id: 'morsure', value: 10 }];
-    H.advantage = 2;
+    poserLElan(H, 2);
     banc.getState().armerLAttaque('morsure');
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true }); // 2e tap (parité attaque de base : 1er = aperçu)
     const pa = banc.getState().pendingAttack;
@@ -193,7 +195,7 @@ describe('manœuvres en combat (store)', () => {
   it('mêlée gratuite sur cible DISTANTE : CHARGE puis frappe, même Action dépensée (≠ refus « hors de portée »)', () => {
     const { H, E } = setup();
     H.traits = [{ id: 'morsure', value: 10 }];
-    H.advantage = 2;
+    poserLElan(H, 2);
     E.pos = { x: 14, y: 10 }; // hors d'Allonge
     banc.setState({ battle: { ...banc.getState().battle!, acted: true, movementUsed: 0 } }); // Action déjà dépensée
     banc.getState().armerLAttaque('morsure');
@@ -208,7 +210,7 @@ describe('manœuvres en combat (store)', () => {
   it('Morsure (reach 1, forceMelee) ignore une arme tenue À DISTANCE : approche en mêlée au lieu de tirer', () => {
     const { H, E } = setup();
     H.traits = [{ id: 'morsure', value: 10 }];
-    H.advantage = 2;
+    poserLElan(H, 2);
     H.weapons = [{ label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 0 }, range: 30, qualities: [], uid: 'bow' }] as Combatant['weapons']; // arme tenue = arc
     E.pos = { x: 14, y: 10 };
     banc.getState().armerLAttaque('morsure');
@@ -224,7 +226,7 @@ describe('manœuvres en combat (store)', () => {
     const { H, E } = setup();
     H.traits = [{ id: 'morsure', value: 10 }];
     H.characteristics['capacite-de-combat'] = 90;
-    H.advantage = 3; // assez pour 3 Morsures si elles n'étaient PAS plafonnées
+    poserLElan(H, 3); // assez pour 3 Morsures si elles n'étaient PAS plafonnées
     banc.getState().armerLAttaque('morsure');
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true }); // E adjacent → frappe directe
     banc.getState().jetLancer('attaque');

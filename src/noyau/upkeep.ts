@@ -51,8 +51,10 @@ import {
   rationsDeCale,
   rationsDeLaCale,
   rationsDuSac,
+  vivresDuGroupe,
   type GardeManger,
 } from '../engine/provisions';
+import { hasActiveFlag } from '../engine/activeFlags';
 import { peutTenter, testValue } from '../engine/skills';
 import { estUnAnimal, HEAL_SKILL, SOIN_AUX_ANIMAUX } from '../engine/healing';
 import { effectiveChar, bonus } from '../engine/characteristics';
@@ -236,17 +238,21 @@ function jeterLesVivresPourris(get: Get, set: Set): EntreeDuJournal[] {
 }
 
 /** Purge les effets « pour la prochaine aventure » (`ActiveEffect.duration.scale === 'adventure'` —
- *  LDB 23 l.209/218/234 : Entraînement au Combat, Observer une cible, Réputation) : la borne « fin
- *  d'aventure » n'a pas d'échéance chiffrable à la pose — elle est la PROCHAINE ouverture d'interlude
- *  (`ouvrirLInterlude`, seul appelant). RENVOIE les dissipations (journalisées par l'appelant). */
+ *  LDB 23 l.209/218/234 : Entraînement au Combat, Observer une cible, Réputation ; l'échange de ravitaillement et le
+ *  blocus des lieux, Lustria 86 l.37, Lustria 87 l.75) : la borne « fin d'aventure » n'a pas d'échéance chiffrable à la pose — elle est la PROCHAINE
+ *  ouverture d'interlude (`ouvrirLInterlude`, seul appelant). RENVOIE les dissipations (journalisées par l'appelant). */
 export function purgeAdventureEffects(get: Get, set: Set): EntreeDuJournal[] {
   const { catalogue: cat } = get();
   const expiredLog: EntreeDuJournal[] = [];
-  if (get().modificateursDuMarcheDIntermede.length) set({ modificateursDuMarcheDIntermede: [] });
+  if (get().modificateursDuMarcheDIntermede.length || Object.keys(get().ravitaillementEchange).length || Object.keys(get().blocus).length) {
+    set({ modificateursDuMarcheDIntermede: [], ravitaillementEchange: {}, blocus: {} });
+  }
   for (const h of get().party) {
     const porte: Applique = [];
     const fx = removeActiveEffects(h, (e) => e.duration.scale === 'adventure', porte, cat);
-    for (const e of fx) expiredLog.push(ligneDeTexte(t('upkeep.fadesAdventure', { name: nomDe(h), what: e.label })));
+    const contrecoups = (h.castPenalties ?? []).filter((p) => p.aventure);
+    if (contrecoups.length) h.castPenalties = h.castPenalties!.filter((p) => !p.aventure);
+    for (const e of [...fx, ...contrecoups]) expiredLog.push(ligneDeTexte(t('upkeep.fadesAdventure', { name: nomDe(h), what: e.label })));
     expiredLog.push(...porte);
   }
   if (expiredLog.length) { set({ party: [...get().party] }); get().ecrireAuJournal(expiredLog); }
@@ -418,7 +424,7 @@ export function runDailyUpkeep(
   const idsAuMonde = new Set(etat.compagnies.flatMap((c) => (compagnieAuMonde(etat, c) ? c.reserve.map(({ heros }) => heros.id) : [])));
   const servicesDeLaReserve = reserve.map((membre): ServicesDuMembre => {
     const lieux = membre.heros.dead ? [] : [...(membre.sejoursPasses ?? []), ...(membre.lieu ? [membre.lieu] : [])];
-    const services = new Map(lieux.map((lieu) => [lieu, serviceDuLieu(membre.heros, lieu.noeud, etat.worldMap, cat)] as const));
+    const services = new Map(lieux.map((lieu) => [lieu, serviceDuLieu(membre.heros, lieu.noeud, etat)] as const));
     return { membre, services };
   });
   const aUneNuit = servicesDeLaReserve.some(({ membre, services }) => (!membre.heros.dead && idsAuMonde.has(membre.heros.id))
@@ -447,7 +453,9 @@ export function runDailyUpkeep(
   const aBord = get().travelPlan?.sea != null;
   const waterLitres = aBord ? get().vessel?.waterLitres : undefined;
   const eauDuPays = regle('penurie-d-eau', cat) !== true;
-  const hasWater = waterLitres != null ? waterLitres > 0 : eauDuPays;
+  // Lustria 88 l.68
+  const assures = party.some((h) => !h.dead && hasActiveFlag(h, 'vivresAssures'));
+  const hasWater = assures || (waterLitres != null ? waterLitres > 0 : eauDuPays);
   const provisions = aBord ? get().vessel?.provisions : undefined;
   const cale = provisions && { lots: provisions };
   const incubation = incubationPendantLeVoyage(get);
@@ -488,7 +496,7 @@ export function runDailyUpkeep(
         .filter(({ lieu }) => lieu && loge(lieu) && lieu.depuis <= debut)
         .map(({ heros }) => heros);
       const membresAuLogement = (ref: RefDeLieu) => logesDepuisLaVeille((lieu) => cleDuNoeud(lieu.noeud) === cleDuNoeud(ref));
-      const membresALaScene = (id: string) => logesDepuisLaVeille((lieu) => sceneDuLogement(lieu.noeud, etat.worldMap, cat) === id);
+      const membresALaScene = (id: string) => logesDepuisLaVeille((lieu) => sceneDuLogement(lieu.noeud, etat) === id);
       // LDB 09 l.265
       const soigne = (patient: Combatant, lieu: Logement | null | 'groupe') => {
         const saitVeiller = (h: Combatant) => h !== patient && peutTenter(h, { skill: { id: HEAL_SKILL } }, cat);
@@ -498,7 +506,7 @@ export function runDailyUpkeep(
             && (veilleursDuGroupe.some(saitVeiller) || membresALaScene(scene.id).some((h) => memeCompagnie(h) && saitVeiller(h))));
         }
         if (!lieu || lieu.depuis > debut) return false;
-        const sceneDuLieu = sceneDuLogement(lieu.noeud, etat.worldMap, cat);
+        const sceneDuLieu = sceneDuLogement(lieu.noeud, etat);
         return veilleursDuLieu(sceneDuLieu).some(saitVeiller)
           || membresAuLogement(lieu.noeud).some((h) => memeCompagnie(h) && saitVeiller(h))
           || (groupeAuLieu(sceneDuLieu) && party.some((h) => memeCompagnie(h) && saitVeiller(h)));
@@ -509,12 +517,12 @@ export function runDailyUpkeep(
         // à gaspiller, LDB 23) : chaque jour est un repas — la Faim ne s'installe jamais.
         if (opts.fedDaily) feedFromMeal(h);
         const jour = journeeDuHeros(h, {
-          gardeManger: cale ? rationsDeLaCale(cale, minuit, cat) : rationsDuSac(h),
+          gardeManger: assures ? vivresDuGroupe : cale ? rationsDeLaCale(cale, minuit, cat) : rationsDuSac(h),
           hasWater,
           soigne: soigne(h, 'groupe'),
           ...(incubation ? { peutDeclarer: (maladieId: string) => incubation(h.id, maladieId) } : {}),
         }, differe(get, set, h, d, opts.onDeferTest, cat), cat);
-        if (jour.ration && !cale) rations++;
+        if (jour.ration && !cale && !assures) rations++;
         lines.push(...lignesDEntretien(jour.lignes, h.id));
       }
       // LDB 09 l.523 ; AA 09 l.13, l.15

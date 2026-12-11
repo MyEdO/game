@@ -4,6 +4,7 @@
  * INFLUENÇABLE (`pendingHandGate`) quand l'arme est tenue dans une main gatée ; RÉUSSITE → l'attaque
  * s'ouvre, ÉCHEC → l'objet glisse (`disarm`). Chemin IA = jet inline forcé dans `doAttack`.
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { initialFields } from './stateFields';
@@ -14,6 +15,7 @@ import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { faitsDe } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -25,7 +27,7 @@ const SWORD_ITEM = (uid: string): ItemInstance => ({ uid, label: 'Épée', kind:
 
 const mkHero = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
   id: 'h', label: 'H', kind: 'heros', pos: { x: 0, y: 0 }, size: 'moyenne',
-  characteristics: CHARS(40), skills: [], talents: [], advantage: 0, conditions: [],
+  characteristics: CHARS(40), skills: [], talents: [], advantage: elanFixe(0), conditions: [],
   wounds: blessuresDeBase(12),
   weapons: [SWORD('m')], items: [SWORD_ITEM('m')],
   loadouts: [{ id: 'lo', main: 'm' }], activeLoadoutId: 'lo',
@@ -34,7 +36,7 @@ const mkHero = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProf
 
 const mkFoe = (id: string, over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
   id, label: id, kind: 'ennemi', pos: { x: 1, y: 0 }, size: 'moyenne',
-  characteristics: CHARS(40), skills: [], talents: [], advantage: 0, conditions: [],
+  characteristics: CHARS(40), skills: [], talents: [], advantage: elanFixe(0), conditions: [],
   wounds: blessuresDeBase(10),
   weapons: [SWORD('e')], items: [SWORD_ITEM('e')],
   loadouts: [{ id: 'loe', main: 'e' }], activeLoadoutId: 'loe',
@@ -87,7 +89,7 @@ describe('openAttackCascade — point PARTAGÉ des déclarations d\'attaque (jou
     expect(banc.getState().pendingHandGate!.roll).not.toBeNull();
     // Force une RÉUSSITE pour tester l'ouverture de l'attaque (le jet lui-même est aléatoire).
     const pg = banc.getState().pendingHandGate!;
-    banc.setState({ pendingHandGate: { ...pg, roll: pg.target, success: true, sl: 0 } });
+    banc.setState({ pendingHandGate: { ...pg, roll: pg.target, success: verdictFixe(true), sl: drFixe(0) } });
     banc.getState().jetValider('mainEnsanglantee');
     const s = banc.getState();
     expect(s.pendingHandGate).toBeNull();
@@ -100,7 +102,7 @@ describe('openAttackCascade — point PARTAGÉ des déclarations d\'attaque (jou
     const { h, f } = setup(mkHero(bleeding()), mkFoe('f'));
     openAttackCascade(banc.getState, banc.setState, { attackerId: h.id, targetId: f.id, location: null, result: null, weaponUid: 'm' }, 'Attaque', 'action/attaquer');
     const pg = banc.getState().pendingHandGate!;
-    banc.setState({ pendingHandGate: { ...pg, roll: 99, success: false, sl: -3 } });
+    banc.setState({ pendingHandGate: { ...pg, roll: 99, success: verdictFixe(false), sl: drFixe(-3) } });
     banc.getState().jetValider('mainEnsanglantee');
     const s = banc.getState();
     expect(s.pendingHandGate).toBeNull();
@@ -213,6 +215,6 @@ describe('runPreemptShots — le Tir rapide de l\'IA joue le MÊME Test de Main 
     runPreemptShots(banc.getState, banc.setState);
     const s = banc.getState();
     expect(s.battle!.log.filter((l) => estLeTestDeMain(l.entree)).length).toBe(1);
-    expect(s.battle!.combatants.find((c) => c.id === 'f')!.loseNextAction).toEqual({ kind: 'talent', id: 'tir-rapide' }); // il a bien tiré (sur la cible dégagée)
+    expect(s.battle!.combatants.find((c) => c.id === 'f')!.loseNextAction).toEqual({ kind: 'talent', id: 'tir-rapide', cause: 'prise' }); // il a bien tiré (sur la cible dégagée)
   });
 });

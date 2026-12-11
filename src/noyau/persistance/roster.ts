@@ -6,7 +6,7 @@
 import type { Combatant } from '../../engine/types';
 import { idDuPretire, type IdDeHerosDuRoster } from '../../lib/idDeHerosDuRoster';
 import type { Money } from '../../engine/money';
-import { refusDuBrouillon, type CreatorDraft } from '../creation/brouillon';
+import { historiqueDuHeros, refusDuBrouillon, type CreatorDraft } from '../creation/brouillon';
 import { refusDeLEdition } from '../creation/engagement';
 import { t } from '../../i18n';
 import { FORMAT_EXPORT_HEROS, FORMAT_ROSTER } from './formats.generated';
@@ -69,12 +69,12 @@ export function ecrireLeRoster(heros: RosterEntry[]): string {
 }
 
 /** Le roster `heros` dont l'entrée du héros `hero` porte `hero`, brouillon resynchronisé (motivation,
- *  ambitions) ; `null` quand `hero` n'y est pas : la mise à jour n'ajoute aucun héros. */
+ *  ambitions, chacune seulement si le modèle du héros l'ouvre) ; `null` quand `hero` n'y est pas : la mise à jour n'ajoute aucun héros. */
 export function rosterAvecLeHeros(heros: readonly RosterEntry[], hero: Combatant): RosterEntry[] | null {
   const i = heros.findIndex((e) => e.hero.id === idDeRosterDuMembre(hero));
   if (i < 0) return null;
   const prev = heros[i];
-  const draft: CreatorDraft = { ...prev.draft, motivation: hero.motivation ?? '', ambitionShort: hero.details?.ambitionShort ?? '', ambitionLong: hero.details?.ambitionLong ?? '' };
+  const draft: CreatorDraft = { ...prev.draft, ...historiqueDuHeros(hero) };
   const porte: HerosDuRoster = { ...hero, id: prev.hero.id };
   delete porte.idDeRoster;
   return heros.map((e, j) => (j === i ? { ...prev, hero: porte, draft } : e));

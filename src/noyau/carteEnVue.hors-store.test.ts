@@ -199,7 +199,7 @@ describe('l’emblème d’un lieu et de la faction d’une compagnie sur le pla
   const EMBLEME = { id: 'taureau-rouge' } as const;
 
   it('un lieu à emblème en porte l’id, un lieu sans n’en porte aucun', () => {
-    const lieu = (marque: Pick<MapPlace, 'embleme'>) => lieuDuPlan({ id: BOURG, label: 'Bourg', pos: { x: 0, y: 0 }, scene: { id: 'bourg' }, ...marque }, false);
+    const lieu = (marque: Pick<MapPlace, 'embleme'>) => lieuDuPlan({ id: BOURG, label: 'Bourg', pos: { x: 0, y: 0 }, scene: { id: 'bourg' }, ...marque }, false, undefined);
     expect([lieu({ embleme: EMBLEME }).embleme, 'embleme' in lieu({})]).toEqual([EMBLEME.id, false]);
   });
 
@@ -226,26 +226,25 @@ describe('l’emblème d’un lieu et de la faction d’une compagnie sur le pla
 });
 
 describe('le symbole d’un lieu (`motifDuLieu`) : le sien, sinon celui de sa Taille (MSRC 13 l.44-50)', () => {
-  it('chaque Taille, d’un lieu ou de son port, donne son symbole', () => {
-    expect([1, 2, 3, 4].map((taille) => motifDuLieu({ taille }))).toEqual(['lieu/hameau', 'lieu/village', 'lieu/ville', 'lieu/grande-ville']);
-    expect(motifDuLieu({ port: { taille: 2, richesse: 1, production: [] } })).toBe('lieu/village');
+  it('chaque Taille donne son symbole', () => {
+    expect([1, 2, 3, 4].map((taille) => motifDuLieu({}, taille))).toEqual(['lieu/hameau', 'lieu/village', 'lieu/ville', 'lieu/grande-ville']);
   });
 
   it('le symbole du lieu l’emporte sur celui de sa Taille ; sans l’un ni l’autre, aucun', () => {
-    expect([motifDuLieu({ motif: 'lieu/capitale', taille: 4 }), motifDuLieu({ motif: 'eau/marais' }), motifDuLieu({})]).toEqual(['lieu/capitale', 'eau/marais', undefined]);
+    expect([motifDuLieu({ motif: 'lieu/capitale' }, 4), motifDuLieu({ motif: 'eau/marais' }, undefined), motifDuLieu({}, undefined)]).toEqual(['lieu/capitale', 'eau/marais', undefined]);
   });
 });
 
 describe('le rang du cartouche d’un nom (`lieuDuPlan`) : celui que donne le symbole du lieu (#5652)', () => {
   /** Le rang du cartouche du lieu de Taille `taille` et de symbole `motif`. */
-  const rang = (marque: Pick<MapPlace, 'taille' | 'motif'>) => lieuDuPlan({ id: lieuDeTest('lieu'), label: 'Lieu', pos: { x: 0, y: 0 }, scene: { id: 'lieu' }, ...marque }, false).bandeau;
+  const rang = (marque: Pick<MapPlace, 'motif'>, taille?: number) => lieuDuPlan({ id: lieuDeTest('lieu'), label: 'Lieu', pos: { x: 0, y: 0 }, scene: { id: 'lieu' }, ...marque }, false, taille).bandeau;
 
   it('la capitale a le sien ; une ville et une grande ville, par leur Taille, celui de ville', () => {
-    expect([rang({ motif: 'lieu/capitale', taille: 4 }), rang({ taille: 3 }), rang({ taille: 4 })]).toEqual(['capitale', 'ville', 'ville']);
+    expect([rang({ motif: 'lieu/capitale' }, 4), rang({}, 3), rang({}, 4)]).toEqual(['capitale', 'ville', 'ville']);
   });
 
   it('aucun pour un hameau, un village, un château de Taille 3 au symbole propre, un lieu sans Taille', () => {
-    expect([rang({ taille: 1 }), rang({ taille: 2 }), rang({ motif: 'lieu/chateau', taille: 3 }), rang({})]).toEqual([undefined, undefined, undefined, undefined]);
+    expect([rang({}, 1), rang({}, 2), rang({ motif: 'lieu/chateau' }, 3), rang({})]).toEqual([undefined, undefined, undefined, undefined]);
   });
 });
 

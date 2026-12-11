@@ -29,7 +29,7 @@ import {
 import { herosDeLaReserve, refusAutreLieu } from '../compagnies';
 import { gagesHebdo } from '../../engine/gages';
 import { nomDe } from '../../engine/nom';
-import { buildHero, draftLevel, draftWealth, refusDuBrouillon, type CreatorDraft } from './brouillon';
+import { buildHero, draftLevel, refusDuBrouillon, richesseDeDepart, type CreatorDraft } from './brouillon';
 import { porterAuNiveau, porterParLeBudget } from '../monde/planDuNiveau';
 import { possessionsTireesDuPretire, pretire, richesseDuPretire } from '../../data/pregens';
 import type { RNG } from '../../engine/dice';
@@ -40,13 +40,12 @@ import { spawnEnemy } from '../monde/spawn';
 import { armuresRapides, recomputeLoadout, type DotationResolue } from '../../engine/items';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import { careerLabelFor as carriereDansLeCatalogue } from '../../data/schemas/catalogue/libelles';
-import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { remettreEtPorter } from '../remiseDObjets';
 import { garanti } from '../../lib/garanti';
 import { t } from '../../i18n';
-import { coeurDeLaPartie } from '../../engine/policy';
 import { cleDeProgression, type Coeur } from '../../engine/modeleDeProgression';
 
 /** La fiche de recrutement peut prévoir des spécialisations et des objets hors de sa dotation de création. */
@@ -219,7 +218,8 @@ export function refusDeLEdition(h: HerosEngage, cat: Catalogue): string | null {
 /** La Richesse de départ de `h` au recrutement : le dé imprimé de la fiche du pré-tiré (`richesseDuPretire`), tiré à
  *  `rng` ; celle d'une fiche au Statut de la carrière actuelle de son parcours (`carriereDeLEngagement`,
  *  `rollInitialWealth`), tirée à `rng`, aucune sans parcours ; ou celle du brouillon au Statut du niveau où il entre
- *  (`niveauDeLEngagement`, `draftWealth`). La fiche à carrière suit le PJ, valeur maison. LDB 05 l.574 ;
+ *  (`niveauDeLEngagement`), l'apport de son Entreprise de départ débité (`richesseDeDepart`). La fiche à carrière suit
+ *  le PJ, valeur maison. LDB 05 l.574 ; ADE3 06 l.20 ;
  *  ZI 14 l.57-62 ; MyEdO/game#5303 ; MyEdO/game#5601 ; MyEdO/game#5958 ; MyEdO/game#6083 */
 export function richesseDeLEngagement(h: HerosEngage, rng: RNG, cat: Catalogue = catalogueDuProcessus()): Money {
   if ('pretire' in h) return richesseDuPretire(garanti(entreeDe('pregens', h.pretire, cat), String(h.pretire), 'pré-tiré'), rng);
@@ -227,7 +227,7 @@ export function richesseDeLEngagement(h: HerosEngage, rng: RNG, cat: Catalogue =
     const porteur = carriereDeLEngagement(h, cat);
     return porteur.career ? rollInitialWealth(statutTenu(porteur, cat), rng).montant : fromBrass(0);
   }
-  return draftWealth(h.brouillon, niveauDeLEngagement(h, cat), cat).montant;
+  return richesseDeDepart(h.brouillon, niveauDeLEngagement(h, cat), cat);
 }
 
 /** Un pré-tiré tel que le groupe le recrute : son nom, son espèce, sa carrière en cours, l'intention qui le recrute,
@@ -338,7 +338,7 @@ export function refusDEngagement(s: EtatDeLEntree & Partial<CatalogueDeLaPartie>
  *  entrée de roster), les ids de ses possessions tirés de `idDuRoster`, sa Richesse de départ et le brouillon EXACT,
  *  que le roster garde pour rouvrir le héros sans perte et l'engager de nouveau. */
 export function engagement(d: CreatorDraft, idDuRoster: FabriqueDuRoster, heroId: IdDeHerosDuRoster, cat: Catalogue = catalogueDuProcessus()): RosterEntry {
-  return { hero: { ...buildHero(d, idDuRoster, heroId, cat), id: heroId }, wealth: draftWealth(d, 1, cat).montant, draft: d };
+  return { hero: { ...buildHero(d, idDuRoster, heroId, cat), id: heroId }, wealth: richesseDeDepart(d, 1, cat), draft: d };
 }
 
 /** L'intention qui fait entrer un brouillon engagé au groupe. */

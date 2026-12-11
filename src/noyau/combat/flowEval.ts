@@ -27,7 +27,7 @@ export function combatConditionCtx(c: Combatant | undefined, ctx: ContexteDOps):
     flags: {}, gameTime: ctx.now ?? 0, party: c ? [c] : [], sl: ctx.sl,
     location: ctx.location, woundsDealt: ctx.woundsDealt, engagedAdvantageGap: ctx.engagedAdvantageGap, engagedAdvantageLead: ctx.engagedAdvantageLead,
     attackKind: ctx.attackKind, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, startleCause: ctx.startleCause,
-    foeInLoS: ctx.foeInLoS, hiddenFromFoes: ctx.hiddenFromFoes, engaged: ctx.engaged, nearestFoeDist: ctx.nearestFoeDist, aBougeOuAgi: ctx.aBougeOuAgi,
+    foeInLoS: ctx.foeInLoS, hiddenFromFoes: ctx.hiddenFromFoes, engaged: ctx.engaged, nearestFoeDist: ctx.nearestFoeDist, aBougeOuAgi: ctx.aBougeOuAgi, elanEnJeu: ctx.elanEnJeu,
     alliesAuContact: ctx.alliesAuContact,
     cibleEnVue: ctx.cibleEnVue, roundDeCombat: ctx.round !== undefined,
     target: vueDeLaCible(buildActorView(c, cat), ctx.blessuresRecues), caster: buildActorView(ctx.caster, cat),
@@ -54,18 +54,20 @@ const vueDeLaCible = (vue: ActorView | undefined, blessuresRecues: number | unde
  * (#1508) : sa magnitude s'ouvre à la porte (`applyLeafOps`/`ouvrirChute`), et `applyOps` la tirerait
  * ici en silence — un `fall` authoré sur un passif/trait y perdait ses deux dés. */
 export function runPureFlowLines(target: Combatant, caster: Combatant | undefined, flow: Flow, ctx: OpsCtx): EntreeDuJournal[] {
-  if (flowHasOpADe(flow)) throw new Error('runPureFlowLines: une op à DÉ ouvre sa magnitude à la porte — utiliser applyLeafOps/runCombatFlow.');
+  const catalogue = catalogueDu(ctx);
+  const contexte = ctx.catalogue == null ? { ...ctx, catalogue } : ctx;
+  if (flowHasOpADe(flow, catalogue)) throw new Error('runPureFlowLines: une op à DÉ ouvre sa magnitude à la porte — utiliser applyLeafOps/runCombatFlow.');
   const lines: EntreeDuJournal[] = [];
   return executerFlow<Effect, EntreeDuJournal[]>(flow, {
     // Condition `compare` : `target` = la cible du sous-Flow, `caster` = le lanceur/porteur.
     // `location`/`woundsDealt` : contexte de la touche courante (Assommante Tête, Venin sur PB).
-    conditions: () => combatConditionCtx(target, { ...ctx, caster }),
+    conditions: () => combatConditionCtx(target, { ...contexte, caster }),
     feuille: (f) => {
       if (f.effet.type === 'ops') {
         const unit = f.effet.on === 'caster' ? caster : target;
         // Contexte de FEUILLE (`leafOpsCtx`) : untilTime/label bakés (consommable) priment sur le ctx
         // appelant. Les ops IMPURES (`delayed`…) sont routées en amont vers runCombatFlow (flowHasImpureOp).
-        if (unit) lines.push(...applyOps(unit, f.effet.ops, leafOpsCtx(ctx, f.effet)));
+        if (unit) lines.push(...applyOps(unit, f.effet.ops, leafOpsCtx(contexte, f.effet)));
       }
       return undefined;
     },
@@ -74,5 +76,5 @@ export function runPureFlowLines(target: Combatant, caster: Combatant | undefine
     },
     choix: () => undefined,
     fin: () => lines,
-  });
+  }, catalogue);
 }

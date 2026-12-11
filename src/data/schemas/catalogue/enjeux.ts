@@ -13,7 +13,6 @@ import type * as artilleryMisfireDef from '../defs/artillery-misfire';
 import type * as crewTestTypesDef from '../defs/crew-test-types';
 import type * as shipCriticalsDef from '../defs/ship-criticals';
 import type * as riverCriticalsDef from '../defs/river-criticals';
-import type * as rencontresEdocDef from '../defs/rencontres-edoc';
 
 /** CASCADE d'un enjeu de `stakes.json` : la famille de jets qu'il sert — ses valeurs sont celles de
  *  `StakeKey.dataset` (`schemas/defs/stakes.ts`). */
@@ -50,6 +49,7 @@ export type CleDEnjeuSaisie = StakeKey & { dataset: Exclude<StakeDataset, 'etat'
 const CATEGORIES_NOMMEES_A_POOL = [
   'symptoms', 'seaShanties', 'maladies', 'psychologies', 'maneuvers', 'spells', 'mutations', 'mutationTables',
   'tavernGames', 'talents', 'traits', 'trappings', 'qualities', 'etats', 'creatures', 'especes', 'careers', 'stars', 'regles', 'activities', 'skills', 'effectTableRows', 'actions', 'domains',
+  'profilsDeVoyage',
 ] as const satisfies readonly CleCodex[];
 
 export type CategorieNommeeAPool = (typeof CATEGORIES_NOMMEES_A_POOL)[number];
@@ -64,7 +64,6 @@ const FICHIERS_DES_TABLES_TIREES: readonly string[] = [
   'crew-test-types.json' satisfies typeof crewTestTypesDef.file,
   'ship-criticals.json' satisfies typeof shipCriticalsDef.file,
   'river-criticals.json' satisfies typeof riverCriticalsDef.file,
-  'rencontres-edoc.json' satisfies typeof rencontresEdocDef.file,
 ];
 
 /** Catégories à pool d'un fichier dont les autres catégories n'en sont pas (`sea-events.json` : `seaFastVoyage`,

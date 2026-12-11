@@ -12,8 +12,10 @@ import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import { setConditionGainedHook } from '../engine/conditions';
 import { poserLeNommeur } from '../engine/nom';
+import { poserLeNommeurDeLieu } from '../engine/nomDeLieu';
+import { nomDuSujetDeCarte } from './worldMap';
 import { poserLeLecteurDeFaction } from '../engine/groups';
-import { poserLObservateurDesJets, poserLeModulateurDesJets, type JetDeTest } from '../engine/tests';
+import { poserLObservateurDesJets, poserLeModulateurDesJets, type JetDeTest, type Cible, type ModulateurDesJets } from '../engine/tests';
 import { avantageDuTest } from '../engine/reverseToken';
 import type { ReverseQuery } from '../engine/types';
 import { ecrireActeur, porteurParId } from './monde/combatants';
@@ -41,8 +43,9 @@ export function brancherLeJeu(b: Branchement, tables: TablesDuJeu): void {
   branche = b;
   const { get, set } = b;
   poserLesTables(tables);
-  setConditionGainedHook((c, name) => handleConditionGained(get, set, c, name));
+  setConditionGainedHook((c, name, faits) => handleConditionGained(get, set, c, name, faits));
   poserLeNommeur((id) => nomEnVue(get(), id));
+  poserLeNommeurDeLieu((id) => nomDuSujetDeCarte(get().worldMap, id));
   poserLeLecteurDeFaction((c) => factionDuMembre(get(), c));
   poserLObservateurDesJets((jet, r, origine) => bus.emit(EVT.TEST_JETE, chargeDuJet(jet, r, origine)));
   poserLeModulateurDesJets((jet, roll, cible) => modulerLeJet(get, set, jet, roll, cible));
@@ -53,21 +56,22 @@ export function brancherLeJeu(b: Branchement, tables: TablesDuJeu): void {
 const activiteJetee = (s: Jeu, heroId: string): string | undefined =>
   [{ heroId: s.pendingActivity?.heroId, activite: s.pendingActivity?.activityId }, s.pendingTest?.porteur].find((p) => p?.heroId === heroId)?.activite;
 
-/** L'Avantage et le Désavantage du porteur d'un jet neuf (`avantageDuTest`), lus sur l'état : entre deux aventures tant
- *  qu'un intermède est ouvert, sur l'Activité que le porteur jette ; les jetons à usage unique qui ont servi lui sont
- *  retirés. CRB 024 l.50-54 */
-function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: number): { roll: number; dr: number } | undefined {
-  if (jet.porteur === null || 'puissance' in jet.teste) return undefined;
+/** L'Avantage et le Désavantage du porteur d'un jet neuf (`avantageDuTest`), lus sur l'état sous son catalogue : entre
+ *  deux aventures tant qu'un intermède est ouvert, sur l'Activité que le porteur jette, et les sources que porte la
+ *  cible, seules comptées quand le porteur n'est pas résolu ; les jetons à usage unique qui ont servi lui sont retirés.
+ *  CRB 024 l.50-54, l.140 ; CRB 037 l.13 */
+function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: Cible): ReturnType<ModulateurDesJets> {
+  if ('puissance' in jet.teste) return undefined;
   const s = get();
-  const c = porteurParId(s, jet.porteur);
-  if (!c) return undefined;
-  const activite = activiteJetee(s, c.id);
+  const c = jet.porteur === null ? null : porteurParId(s, jet.porteur) ?? null;
+  if (!c && !cible.sources.length) return undefined;
+  const activite = c ? activiteJetee(s, c.id) : undefined;
   const q: ReverseQuery = { ...jet.teste, ...(s.interlude ? { horsAventure: true as const } : {}), ...(activite ? { activite } : {}) };
-  const m = avantageDuTest(c, q, roll, cible);
+  const m = avantageDuTest(c, q, roll, cible, s.catalogue);
   if (!m) return undefined;
-  const consommes = new Set(m.consommes.map((e) => (c.activeEffects ?? []).indexOf(e)));
-  if (consommes.size) set(ecrireActeur(get(), c.id, (x) => ({ ...x, activeEffects: (x.activeEffects ?? []).filter((_, i) => !consommes.has(i)) })));
-  return { roll: m.roll, dr: m.dr };
+  const consommes = new Set(m.consommes.map((e) => (c?.activeEffects ?? []).indexOf(e)));
+  if (c && consommes.size) set(ecrireActeur(get(), c.id, (x) => ({ ...x, activeEffects: (x.activeEffects ?? []).filter((_, i) => !consommes.has(i)) })));
+  return { roll: m.roll, dr: m.dr, solde: m.solde };
 }
 
 /** Retire ce que `brancherLeJeu` a posé. */
@@ -76,6 +80,7 @@ export function debrancherLeJeu(): void {
   retirerLesTables();
   setConditionGainedHook(undefined);
   poserLeNommeur(undefined);
+  poserLeNommeurDeLieu(undefined);
   poserLeLecteurDeFaction(undefined);
   poserLObservateurDesJets(undefined);
   poserLeModulateurDesJets(undefined);

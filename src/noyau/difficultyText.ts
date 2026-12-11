@@ -9,7 +9,11 @@
  * `DifficultyShown`) ; ce module la met en mots par `t()`, et il est la seule maison du mot hors du catalogue
  * i18n (garde `noyau/roll-line-combat.hors-store.test.ts`).
  */
-import { DIFFICULTY_LABELS, type Difficulty } from '../engine/types';
+import {
+  libelleDeDifficulte,
+  type Difficulty,
+} from '../engine/types';
+import { getTestPolicy } from '../engine/testPolicy';
 import { avecSigne } from '../lib/avecSigne';
 import type { DifficultyShown } from '../engine/combat';
 import { t } from '../i18n';
@@ -17,7 +21,7 @@ import { t } from '../i18n';
 export function difficultyText(difficulty: Difficulty, combined?: number): string {
   return combined != null
     ? t('difficulty.combinee', { mod: avecSigne(combined) })
-    : DIFFICULTY_LABELS[difficulty];
+    : libelleDeDifficulte(difficulty, getTestPolicy().coeur);
 }
 
 /** Même texte depuis la Difficulté transportée : `null` quand aucune n'a été résolue. */

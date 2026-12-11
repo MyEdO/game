@@ -34,12 +34,13 @@ import {
 import { formeAuPoint } from './noyau/codex/editFields';
 import { boutonDeLEdition, gesteDuFormulaire, inspecteurDeLaSession, zonesDeLEditeur, type ZonesDeLEditeur } from './hote/editeur';
 import type { Bouton, Choix, Formulaire, Jeu, Ligne } from './hote/elements';
-import { jeuDuFormulaire, marcher, type BancDuFormulaire } from './formulaireJoue.testkit';
+import { jeuDuFormulaire, marcher, zonesRetenues, type BancDuFormulaire } from './formulaireJoue.testkit';
 import { creatureTemplates, psychologies } from './data';
 import { NATURE_DES_MOTIFS, type IdDeMotif } from './data/schemas/motifs';
 import { entreesDesFiches } from './data/schemas/dossiers';
 import { ouverts } from './data/schemas/grammaire/descente';
 import { auChemin, estObjet } from './lib/objet.mjs';
+import { memoParIdentite } from './lib/memoParIdentite';
 import { auditerLEditabilite, orphanFields, programmeDuPerimetre, RACINES, type EcritureJouee } from '../scripts/guards/lib/editabiliteDesChamps.mjs';
 import { detenteur } from './lib/detenteur.testkit';
 import { ecrituresDesOutilsDeScene } from './ecrituresDesOutilsDeScene.testkit';
@@ -67,13 +68,11 @@ function jouer(s: SessionDEdition, geste: GesteDEdition): SessionDEdition {
 const ouvrir = (paquet: ReturnType<typeof paquetDuJeu>, catalogue?: Catalogue): SessionDEdition =>
   ouvrirLEdition(paquet, { duDepot: false, manifeste: manifesteDe(CORPUS), entreesDeFiche: entreesDesFiches(contenu.dossiers) }, catalogue);
 
-/** Les zones d'une session réduites à son inspecteur (`inspecteurDeLaSession`), seul lu par le jeu de ses offres. */
+/** Les zones d'une session réduites à son inspecteur (`inspecteurDeLaSession`), seul lu par le jeu de ses offres, sous
+ *  les préfixes d'id `branches` quand il les rend seuls. */
 type Inspecteur = Pick<ZonesDeLEditeur, 'editeur.inspecteur'>;
-const inspecteur = (s: SessionDEdition, retraitDuPorteurLogique = true): Inspecteur =>
-  ({ 'editeur.inspecteur': inspecteurDeLaSession(s, { retraitDuPorteurLogique }) });
-
-/** Les offres d'une session du banc, dont la lecture ne change pas entre deux gestes. */
-const inspecteursDesSessions = new WeakMap<SessionDEdition, Inspecteur>();
+const inspecteur = (s: SessionDEdition, retraitDuPorteurLogique = true, branches?: readonly string[]): Inspecteur =>
+  ({ 'editeur.inspecteur': inspecteurDeLaSession(s, { retraitDuPorteurLogique, branches }) });
 
 /** Les boutons des zones `zones` : chaque bouton, et chaque valeur d'un choix ou d'une liste. */
 const boutonsDesZones = (zones: ZonesDeLEditeur) =>
@@ -112,7 +111,7 @@ const porteurDuJeu = (jeu: Jeu): { sorte: SorteDePorteur; id: string } | undefin
  *  nommé par sa sorte, lu dans son document (`porteurDu`, `documentDu`) ; le schéma du porteur du jeu d'une offre
  *  (`porteurDuJeu`), celui de son formulaire (`FORMULAIRES`), et sa donnée. */
 const BANC: BancDuFormulaire<SessionDEdition, Inspecteur & Partial<ZonesDeLEditeur>, GesteDEdition> = {
-  zones: (s) => inspecteursDesSessions.get(s) ?? inspecteursDesSessions.set(s, inspecteur(s, s.document !== 'narratif')).get(s)!,
+  zones: zonesRetenues((s, branches) => inspecteur(s, s.document !== 'narratif', branches)),
   elements: (z) => z['editeur.inspecteur'],
   deballe: (jeu) => ('edition' in jeu ? jeu.edition : undefined),
   geste: (zones, _s, recu) => ('edition' in recu ? (boutonDeLEdition(zones, recu.edition) ? recu.edition : undefined) : gesteDuFormulaire(zones, recu)),
@@ -134,16 +133,15 @@ const { jouerLInspecteur, ecrire, jouerLesVariantes, choix: choixDeLInspecteur, 
 /** La branche et la clé de collection qu'emploie le formulaire pour cette donnée. */
 function avecModele(racine: keyof typeof RACINES, ecritures: EcritureJouee[]): EcritureJouee[] {
   const schema = DOCUMENTS[racine].schema;
-  const points = new WeakMap<object, Map<string, { noeud: unknown; valeur: unknown }>>();
+  const points = memoParIdentite((_document: object) => new Map<string, { noeud: unknown; valeur: unknown }>());
   function auPoint(document: unknown, chemin: readonly Segment[]) {
     if (!estObjet(document)) return undefined;
-    const chemins = points.get(document) ?? new Map<string, { noeud: unknown; valeur: unknown }>();
+    const chemins = points(document);
     const cle = JSON.stringify(chemin);
     const lu = chemins.get(cle);
     if (lu) return lu;
     const point = { noeud: marcher(schema, document, chemin)?.noeud, valeur: auChemin(document, chemin) };
     chemins.set(cle, point);
-    points.set(document, chemins);
     return point;
   }
   const modele: NonNullable<EcritureJouee['modele']> = {
@@ -420,7 +418,7 @@ export function ecrituresJouees(): EcritureJouee[] {
   for (const [sorte, de, a, boutons] of ZONES) {
     s = presser(presser(s, 'outil/zone'), `zone/${sorte}`);
     const zone = boutons.reduce(presser, jouer(jouer(s, { geste: 'appui', point: point(de, de) }), { geste: 'relache', point: point(a, a) }));
-    if (sorte === 'effect') out.push(...jouerLesChargesEnContexte(zone, 'valeur/onCross/'));
+    if (sorte === 'effect') jouerLesChargesEnContexte(zone, 'valeur/onCross/', out);
     s = jouerLInspecteur(zone, out);
   }
   tracerLaZoneJouable(s, out);
@@ -454,8 +452,8 @@ export function ecrituresJouees(): EcritureJouee[] {
   jouerLesVariantes(action, FLUX_DU_DECOR, out);
   const effet = jouer(action, gesteDuChoix(action, FLUX_DU_DECOR, (v) => estObjet(v) && v.kind === 'effet'));
   jouerLesVariantes(effet, EFFET_DU_DECOR, out);
-  out.push(...jouerLesChargesDuNavire(effet));
-  out.push(...jouerLesChargesDeLaFeuille(effet, EFFET_DU_DECOR.slice(0, -'type'.length)));
+  jouerLesChargesDuNavire(effet, out);
+  jouerLesChargesDeLaFeuille(effet, EFFET_DU_DECOR.slice(0, -'type'.length), out);
   composerLAdresse(jouerLInspecteur(jouer(effet, gesteDuChoix(effet, EFFET_DU_DECOR, (v) => estObjet(v) && v.type === PROSE_DU_DECOR.effet)), out, [PROSE_DU_DECOR.adresse]), PROSE_DU_DECOR.adresse, out);
   out.push(...ecrituresDesReferencesDeScene());
   jouerLInspecteur(personnageDuDialogue(), out, A_DIALOGUE.branches);
@@ -581,9 +579,9 @@ const OFFRE = { ajouter: 'valeur/services/0/offres/ajouter', identifier: 'identi
 /** La péripétie ajoutée à une route, et le préfixe d'id de son premier Effet. */
 const PERIL = { ajouter: 'valeur/perils/ajouter/', effets: 'valeur/perils/0/effects/ajouter', effet: 'valeur/perils/0/effects/0/' } as const;
 
-/** Des écritures qui exigent un porteur déjà renseigné ou deux branches incompatibles de son formulaire. */
-function jouerLesChargesEnContexte(s: SessionDEdition, ops: string): EcritureJouee[] {
-  const out: EcritureJouee[] = [];
+/** Des écritures qui exigent un porteur déjà renseigné ou deux branches incompatibles de son formulaire, jouées dans
+ *  la partie `out`. */
+function jouerLesChargesEnContexte(s: SessionDEdition, ops: string, out: EcritureJouee[]): void {
   const op = `${ops}0/`;
   const avecOp = presser(s, premierBouton(s, `${ops}ajouter`));
   const choisir = (nom: string) => jouer(avecOp, gesteDuChoix(avecOp, `${op}op`, (v) => estObjet(v) && v.op === nom));
@@ -605,14 +603,13 @@ function jouerLesChargesEnContexte(s: SessionDEdition, ops: string): EcritureJou
   const effetDArme = `${auToucher}0/`;
   jouerLInspecteur(arme, out, ['trigger', 'on/', 'condition', 'attackType', 'coupCritique', 'optional'].map((champ) => effetDArme + champ));
   const flux = ecrire(arme, gesteDuChoix(arme, `${effetDArme}flow/kind`, (v) => estObjet(v) && v.kind === 'effet'), 'saisieChoix', out, 'kind');
-  return [...out, ...ecrituresDeLaFeuilleDOperations(flux, `${effetDArme}flow/effet/`)];
+  ecrituresDeLaFeuilleDOperations(flux, `${effetDArme}flow/effet/`, out);
 }
 
 /** Les charges que seule une feuille de scène `ops` joue à ses champs (#5676) : l'op différée, que `applyLeafOps`
  *  programme, et le dieu tiré, op jouée pour le groupe ; chacune jouée à son inspecteur dans la feuille de préfixe
- *  d'id `feuille` (`…/effet/`, ou l'Effet d'une péripétie). */
-function jouerLesChargesDeLaFeuille(effet: SessionDEdition, feuille: string): EcritureJouee[] {
-  const out: EcritureJouee[] = [];
+ *  d'id `feuille` (`…/effet/`, ou l'Effet d'une péripétie), dans la partie `out`. */
+function jouerLesChargesDeLaFeuille(effet: SessionDEdition, feuille: string, out: EcritureJouee[]): void {
   const ops = jouer(effet, gesteDuChoix(effet, `${feuille}type`, (v) => estObjet(v) && v.type === 'ops'));
   const avecOp = presser(ops, premierBouton(ops, `${feuille}ops/ajouter`));
   const op = `${feuille}ops/0/`;
@@ -620,13 +617,11 @@ function jouerLesChargesDeLaFeuille(effet: SessionDEdition, feuille: string): Ec
     const choisie = ecrire(avecOp, gesteDuChoix(avecOp, `${op}op`, (v) => estObjet(v) && v.op === charge), 'saisieChoix', out, 'op');
     jouerLInspecteur(choisie, out, [op]);
   }
-  return out;
 }
 
 /** Les charges qu'une feuille de scène n'admet qu'à `on: 'navire'` (#5663), jouées dans la branche `effet` du flux de
- *  l'action du décor (`EFFET_DU_DECOR`) : l'adversaire d'un combat en mer. */
-function jouerLesChargesDuNavire(effet: SessionDEdition): EcritureJouee[] {
-  const out: EcritureJouee[] = [];
+ *  l'action du décor (`EFFET_DU_DECOR`) : l'adversaire d'un combat en mer, dans la partie `out`. */
+function jouerLesChargesDuNavire(effet: SessionDEdition, out: EcritureJouee[]): void {
   const feuille = EFFET_DU_DECOR.slice(0, -'type'.length);
   const ops = jouer(effet, gesteDuChoix(effet, EFFET_DU_DECOR, (v) => estObjet(v) && v.type === 'ops'));
   const designee = jouer(ops, gesteDuChoix(ops, `${feuille}on/forme`, (v) => typeof v === 'string'));
@@ -636,35 +631,35 @@ function jouerLesChargesDuNavire(effet: SessionDEdition): EcritureJouee[] {
   const combat = ecrire(avecOp, gesteDuChoix(avecOp, `${op}op`, (v) => estObjet(v) && v.op === 'combatEnMer'), 'saisieChoix', out, 'op');
   const adversaire = gesteDuChoix(combat, `${op}adversaire/id`, (v) => typeof v === 'string' && v !== '');
   jouerLInspecteur(ecrire(combat, adversaire, 'saisieChoix', out), out, [`${op}adversaire`]);
-  return out;
 }
 
-/** La cible de chaque branche et les deux formes d'échéance d'une feuille d'opérations déjà ouverte. */
-function ecrituresDeLaFeuilleDOperations(flux: SessionDEdition, charge: string): EcritureJouee[] {
-  const out: EcritureJouee[] = [];
+/** La cible de chaque branche et les deux formes d'échéance d'une feuille d'opérations déjà ouverte, jouées dans la
+ *  partie `out`. */
+function ecrituresDeLaFeuilleDOperations(flux: SessionDEdition, charge: string, out: EcritureJouee[]): void {
   // L'échéance absolue et la durée sont exclusives. Chacune part de la même feuille sans échéance.
   for (const champ of ['heroId', 'label', 'untilTime', 'pendantJours']) jouerLInspecteur(flux, out, [charge + champ]);
   for (const champ of ['role', 'volontaires']) {
     const cible = gesteDuChoix(flux, `${charge}on/forme`, (v) => estObjet(v) && champ in v);
     jouerLInspecteur(ecrire(flux, cible, 'saisieChoix', out), out, [`${charge}on/${champ}`]);
   }
-  return out;
 }
 
-/** Une sorte d'établissement à deux niveaux, déclarée au catalogue de son banc (`ecrituresDuNiveau`). */
+/** Une sorte d'établissement à deux niveaux qui apportent du ravitaillement et laissent au séjour la Bénédiction de
+ *  l'établissement, déclarée au catalogue de son banc (`ecrituresDuNiveau`). */
 const SORTE_A_NIVEAUX = 'relais-a-niveaux-de-test';
 
-/** Le niveau d'un établissement, que l'inspecteur n'offre que si sa sorte déclare ses niveaux : le projet de test ouvert
- *  sous un catalogue qui déclare une sorte à deux niveaux (`SORTE_A_NIVEAUX`), un établissement de cette sorte ajouté au
- *  premier lieu de la carte, son niveau joué à l'inspecteur. MyEdO/game#5479 */
+/** Le niveau d'un établissement, que l'inspecteur n'offre que si sa sorte déclare ses niveaux, son ravitaillement en
+ *  plus, offert si son niveau en apporte, et sa Bénédiction, offerte si sa sorte la lit (`litLaBenediction`) : le projet de test ouvert sous un catalogue qui déclare une sorte à deux
+ *  niveaux qui en apportent (`SORTE_A_NIVEAUX`), un établissement de cette sorte ajouté au premier lieu de la carte, son
+ *  niveau, son ravitaillement en plus et sa Bénédiction joués à l'inspecteur. MyEdO/game#5479 ; MyEdO/game#5480 */
 function ecrituresDuNiveau(out: EcritureJouee[]): void {
-  const niveau = { cout: { montant: { brass: 0 }, payeur: 'groupe' }, source: { book: 'livre-de-base', page: 302 } };
+  const niveau = { cout: { montant: { brass: 0 }, payeur: 'groupe' }, apporte: { ravitaillement: 1, auSejour: { ops: [{ op: 'sortOuvert', pourLaProchaineAventure: 'pendant' }] } }, source: { book: 'livre-de-base', page: 302 } };
   const catalogue = catalogueAvec({ 'lieux-services.json': [{ id: SORTE_A_NIVEAUX, type: 'lieux-services', label: 'Relais à niveaux', niveaux: [niveau, niveau] }] } as never);
   const carte = presser(ouvrir(paquetDuJeu(campagneDeTest), catalogue), 'document/carte');
   const lieu = presser(presser(presser(carte, 'outil/select'), `logique/lieu/${projetEdite(carte).worldMap!.places[0].id}`), 'lieu/plan');
   const avecRelais = consigner(lieu, premierBouton(lieu, `lieu/etablissement/ajouter/${SORTE_A_NIVEAUX}`), ['services'], out);
   const rang = (porteurDu(avecRelais, porteurChoisi(avecRelais)!)!.donnee as { services: unknown[] }).services.length - 1;
-  jouerLInspecteur(avecRelais, out, [`valeur/services/${rang}/niveau`]);
+  jouerLInspecteur(avecRelais, out, [`valeur/services/${rang}/niveau`, `valeur/services/${rang}/ravitaillementEnPlus`, `valeur/services/${rang}/benediction`]);
 }
 
 /** Les écritures de la carte du monde du projet de test, son narratif mis en place (`narratifMisEnPlace`) :
@@ -726,11 +721,12 @@ export function ecrituresDeLaCarte(): EcritureJouee[] {
   jouerLesVariantes(offre, OFFRE.flux, out);
   const effetDOffre = jouer(offre, gesteDuChoix(offre, OFFRE.flux, (v) => estObjet(v) && v.kind === 'effet'));
   jouerLesVariantes(effetDOffre, OFFRE.effet, out);
-  out.push(...jouerLesChargesDeLaFeuille(effetDOffre, OFFRE.effet.slice(0, -'type'.length)));
+  jouerLesChargesDeLaFeuille(effetDOffre, OFFRE.effet.slice(0, -'type'.length), out);
   const souffleDOffre = jouer(effetDOffre, gesteDuChoix(effetDOffre, OFFRE.effet, (v) => estObjet(v) && v.type === 'zoneBlast'));
   const opsDuSouffle: EcritureJouee[] = [];
   jouerLInspecteur(souffleDOffre, opsDuSouffle, [`${OFFRE.effet.slice(0, -'type'.length)}ops/`]);
-  out.push(...opsDuSouffle, ...jouerLesChargesEnContexte(souffleDOffre, `${OFFRE.effet.slice(0, -'type'.length)}ops/`));
+  out.push(...opsDuSouffle);
+  jouerLesChargesEnContexte(souffleDOffre, `${OFFRE.effet.slice(0, -'type'.length)}ops/`, out);
   identifier(offre, inspecteur(offre)['editeur.inspecteur'].find((e) => e.id.startsWith(OFFRE.identifier))!.id, 'offre-jouee', out);
   s = presser(jouerLInspecteur(presser(presser(s, 'outil/select'), `logique/lieu/${neuf}`), out), 'lieu/plan');
   const tiree = jouer(jouer(jouer(presser(s, 'outil/chemin'), { geste: 'appui', point: point(depart.pos.x, depart.pos.y) }), { geste: 'glisse', point: point(70, 20) }), { geste: 'relache', point: point(85, 15) });
@@ -741,9 +737,9 @@ export function ecrituresDeLaCarte(): EcritureJouee[] {
   const effet = presser(peril, premierBouton(peril, PERIL.effets));
   const souffle = jouer(effet, gesteDuChoix(effet, `${PERIL.effet}type`, (v) => estObjet(v) && v.type === 'zoneBlast'));
   jouerLInspecteur(souffle, out, [`${PERIL.effet}ops/`]);
-  out.push(...jouerLesChargesEnContexte(souffle, `${PERIL.effet}ops/`));
+  jouerLesChargesEnContexte(souffle, `${PERIL.effet}ops/`, out);
   jouerLesVariantes(effet, `${PERIL.effet}type`, out);
-  out.push(...jouerLesChargesDeLaFeuille(effet, PERIL.effet));
+  jouerLesChargesDeLaFeuille(effet, PERIL.effet, out);
   const etendu = jouer(effet, gesteDuChoix(effet, `${PERIL.effet}type`, (v) => estObjet(v) && v.type === 'extendedTest'));
   jouerLesVariantes(etendu, `${PERIL.effet}stake/forme`, out);
   const journal = jouer(effet, gesteDuChoix(effet, `${PERIL.effet}type`, (v) => estObjet(v) && v.type === 'journal'));
@@ -864,6 +860,9 @@ function repereSurLesLignes(s: SessionDEdition, out: EcritureJouee[]): SessionDE
   return consigner(avecLigne, REPERE_AJOUTE, ['forme', 'identite', 'lignes', 0, 'valeurs'], out);
 }
 
+/** Une Difficulté des ingrédients admise : le pas d'une saisie de nombre n'en atteint aucune. VDM 12 l.149 */
+const DIFFICULTE_DES_INGREDIENTS = -10;
+
 /** Les écritures du narratif du projet de test : chacun des `REGISTRES` ajouté à la zone Logique, joué à
  *  son inspecteur, une ligne d'identité reposée (`avecUneLigne`), chaque élément renommé (`identifierChaque`), puis lui-même (`renommer`) ; un indice d'une seconde affaire ; chaque forme de dotation d'un PNJ ; chaque forme d'état, sur
  *  l'identité d'un état à lignes, un repère ajouté (`repereSurLesLignes`) ; un
@@ -892,11 +891,12 @@ export function ecrituresDuNarratif(): EcritureJouee[] {
   s = renommer(jouerLInspecteur(cree(s, presser(s, premierBouton(s, 'logique/ecart/ajouter/')), 'ecart', out), out), out);
   for (const { boutons, choix } of UNIONS_DU_PNJ) jouerLesVariantes(boutons.reduce(presser, ajouter(s, 'presetsPnj', out)), choix, out);
   const objet = ajouter(s, 'objets', out);
+  ecrire(objet, { geste: 'valeur', porteur: porteurChoisi(objet)!, chemin: ['difficulteDesIngredients'], valeur: DIFFICULTE_DES_INGREDIENTS }, 'saisieNombre', out);
   for (const { boutons, choix } of UNIONS_DE_L_OBJET) jouerLesVariantes((boutons as readonly string[]).reduce(presser, objet), choix, out);
   const auToucher = presser(objet, 'valeur/onHitEffects/ajouter');
   const flux = jouer(auToucher, gesteDuChoix(auToucher, 'valeur/onHitEffects/0/flow/kind', (v) => estObjet(v) && v.kind === 'effet'));
-  out.push(...ecrituresDeLaFeuilleDOperations(flux, 'valeur/onHitEffects/0/flow/effet/'));
-  out.push(...jouerLesChargesEnContexte(flux, 'valeur/onHitEffects/0/flow/effet/ops/'));
+  ecrituresDeLaFeuilleDOperations(flux, 'valeur/onHitEffects/0/flow/effet/', out);
+  jouerLesChargesEnContexte(flux, 'valeur/onHitEffects/0/flow/effet/ops/', out);
   jouerLInspecteur(presser(objet, 'valeur/derivedWeapon/ajouter'), out, ['valeur/derivedWeapon/']);
   composerLAdresse(jouerLInspecteur(objet, out, ['valeur/descRef/']), 'valeur/descRef/', out);
   jouerLInspecteur(presser(presser(s, 'document/scene'), 'document/narratif'), out);

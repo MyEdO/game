@@ -1,10 +1,11 @@
+import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { castingBaseValue, castingValue, castTestOf, evaluateCasting, incantationArcane } from '../engine/magic';
-import { evaluateTest, resolveOpposed, REPLIS_DEUX_CIBLES } from '../engine/tests';
+import { evaluateTest, resolveOpposed, REPLIS_DEUX_CIBLES, cibleDuTest } from '../engine/tests';
 import { testValue, skillBaseValue } from '../engine/skills';
 import { findSpellById } from '../data';
 import type { Combatant } from '../engine/types';
@@ -41,7 +42,7 @@ describe('LDB 12 l.160 — l’opposition à un Sort départage sur les nues des
     enemies.slice(1).forEach((e) => (e.dead = true));
     const E = enemies[0];
     H.pos = { x: 10, y: 10 }; E.pos = { x: 12, y: 10 };
-    H.advantage = 3; // +30 à la valeur TESTÉE d'incantation, +0 au Niveau de Compétence
+    poserLElan(H, 3); // +30 à la valeur TESTÉE d'incantation, +0 au Niveau de Compétence
     E.characteristics.intelligence = 90;
     E.conditions = [{ id: 'extenue', value: 2 }] as never; // −20 à sa valeur TESTÉE
     banc.setState({ battle: { ...b } });
@@ -52,7 +53,7 @@ describe('LDB 12 l.160 — l’opposition à un Sort départage sur les nues des
    *  pose la nue du lanceur. Dé 5 sur cible 74 → DR 7 = NI du Sort. */
   function frozenCast(H: Combatant, E: Combatant) {
     const spell = findSpellById('parole-de-tzeentch')!;
-    const res = evaluateCasting(H, spell, evaluateTest(5, castingValue(H, incantationArcane())));
+    const res = evaluateCasting(H, spell, evaluateTest(5, cibleDuTest(castingValue(H, incantationArcane()))));
     banc.setState({
       pendingCast: {
         casterId: H.id, targetId: E.id, spellId: 'parole-de-tzeentch', missile: false, result: res,
@@ -80,7 +81,7 @@ describe('LDB 12 l.160 — l’opposition à un Sort départage sur les nues des
 
     // Dé de la cible FIXÉ au premier qui produit le MÊME DR que l'incantation → le départage joue.
     const de = Array.from({ length: 100 }, (_, i) => i + 1)
-      .find((r) => { const t = evaluateTest(r, testeeE); return t.success && t.sl === cast.sl; });
+      .find((r) => { const t = evaluateTest(r, cibleDuTest(testeeE)); return t.success && t.sl === cast.sl; });
     expect(de, `aucun dé ne donne DR ${cast.sl} sur une cible de ${testeeE}`).toBe(1);
     banc.getState().jetImposerLeResultat('opposition', de!, E.id);
 
@@ -98,7 +99,7 @@ describe('LDB 12 l.160 — l’opposition à un Sort départage sur les nues des
     frozenCast(H, E);
     // La sonde est VIVANTE dans ce runtime : deux jets SANS nue la font compter.
     const temoin = REPLIS_DEUX_CIBLES.count;
-    resolveOpposed(evaluateTest(30, 50), evaluateTest(40, 50));
+    resolveOpposed(evaluateTest(30, cibleDuTest(50)), evaluateTest(40, cibleDuTest(50)));
     expect(REPLIS_DEUX_CIBLES.count, 'sonde inerte : la preuve ci-dessous ne vaudrait rien').toBe(temoin + 1);
 
     const avant = REPLIS_DEUX_CIBLES.count;

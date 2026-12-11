@@ -8,7 +8,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
 import type { Combatant, Weapon } from '../engine/types';
 import type { CastResult } from '../engine/magic';
-import type { EtatDeJeu } from './etat';
+import type { BattleState, EtatDeJeu } from './etat';
 import type { CombatEvent } from './combatLog';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import type { Scene } from './monde/scene';
@@ -17,6 +17,7 @@ import { actorIn } from './monde/combatants';
 import { footprintN } from './monde/footprint';
 import { placeCombatant } from './monde/spawn';
 import { lancerLeRoundDu } from './ouvertureDuTour.testkit';
+import { drFixe } from '../engine/tests.testkit';
 
 /** L'acteur `c` relu par son id dans l'état de `getState` : une écriture copie le combattant dont le maximum
  *  des Blessures bouge (`transitionDuJeu.ts`), une référence prise avant elle désigne l'ancien objet. */
@@ -47,6 +48,13 @@ export function auContact(etat: EtatDeJeu): { H: Combatant; E: Combatant; patch:
   return { H, E, patch: { battle: { ...b, turn: b.order.indexOf(H.id), acted: false, movementUsed: 0 }, pendingFrenzy: null } };
 }
 
+/** Donne à `id` un tour neuf, posé sur le combat ouvert chez `p` sans ouvrir le tour (`advanceTurn`) : la main, son
+ *  Action et son Mouvement entiers ; `aussi`, ce que le test pose en plus sur le combat. */
+export function donnerUnTourNeuf(p: Pick<ProprietaireDuDuel, 'getState' | 'setState'>, id: string, aussi: Partial<BattleState> = {}): void {
+  const b = p.getState().battle!;
+  p.setState({ battle: { ...b, turn: b.order.indexOf(id), acted: false, action: null, movementUsed: 0, ...aussi } });
+}
+
 /** Le propriétaire qui ouvre le duel (le store, un banc) : son état, son écriture, et l'abandon des suites programmées. */
 export interface ProprietaireDuDuel {
   getState: () => JeuDuNoyau;
@@ -73,6 +81,23 @@ export function heroFaceAUnEnnemi(p: ProprietaireDuDuel, scene: Scene): { H: Com
   return { H, E };
 }
 
+/** Ouvre chez `p` le combat `enc-mutants` de `scene` avec le groupe `party`, réduit à ses `n` premiers ennemis : les autres
+ *  retirés de la rencontre et de leur bande (aucune déroute de bande), les héros en colonne dès (10,10), les ennemis
+ *  en face dès (11,9), personne Engagé, le tour au premier héros. */
+export function combatReduit(p: ProprietaireDuDuel, scene: Scene, party: JeuDuNoyau['party'], n: number): { H: Combatant[]; E: Combatant[] } {
+  ouvrirLeCombat(p, scene, party, 'enc-mutants');
+  const b = p.getState().battle!;
+  const H = b.combatants.filter((c) => c.kind === 'heros');
+  const E = b.combatants.filter((c) => c.kind === 'ennemi').slice(0, n);
+  const restent = new Set([...H, ...E].map((c) => c.id));
+  H.forEach((h, i) => { h.pos = { x: 10, y: 10 + 2 * i }; h.engagedWith = []; });
+  E.forEach((e, i) => { e.pos = { x: 11, y: 9 + 2 * i }; e.engagedWith = []; });
+  const bandes = Object.fromEntries(Object.entries(b.bandes ?? {}).map(([camp, bande]) => [camp, { ...bande, effectif: bande!.effectif.filter((id) => restent.has(id)) }]));
+  const order = b.order.filter((id) => restent.has(id));
+  p.setState({ battle: { ...b, combatants: [...H, ...E], order, bandes, turn: order.indexOf(H[0].id), action: null, acted: false, movementUsed: 0, movedPreAction: false } });
+  return { H, E };
+}
+
 export const MELEE: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] };
 
 /** Sort à Dégâts hors Projectile : 3 Blessures, BE et PA ignorées. */
@@ -83,7 +108,7 @@ export const SORT_A_DEGATS = {
 } as never;
 
 /** L'Incantation critique (LDB 46 l.30). */
-export const INCANTATION_CRITIQUE: CastResult = { cast: true, roll: 22, target: 90, sl: 4, isCritical: true, isFumble: false };
+export const INCANTATION_CRITIQUE: CastResult = { cast: true, roll: 22, target: 90, sl: drFixe(4), isCritical: true, isFumble: false };
 
 /** Le combat `encId` du scénario `contenu` (sa scène et son groupe, que le test construit : le noyau n'importe pas les
  *  scénarios) ouvert chez `p`, réduit à un héros H, un ennemi E et, sur demande, un second héros ou un second ennemi T,

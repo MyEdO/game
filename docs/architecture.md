@@ -124,7 +124,7 @@ déclare les seules zones du dépôt.
 | `jeu-de-role` (`projets/jeu-de-role/`) | projet : le jeu de rôle | les droits d'un projet, l'affichage `godot` et les ouvertures déclarées dans `COUCHES` |
 | `malepierre` (`projets/malepierre/`) | projet : malepierre | les droits d'un projet (`DROITS_D_UN_PROJET`), les affichages `pions` et `kit` |
 | `chroniques` (`projets/chroniques/`) | projet : chroniques | les droits d'un projet (`DROITS_D_UN_PROJET`), les affichages `pions` et `kit` |
-| `atelier-pnj` (`projets/atelier-pnj/`) | projet : l'Atelier des PNJ | les droits d'un projet (`DROITS_D_UN_PROJET`), l'affichage `kit` |
+| `atelier-pnj` (`projets/atelier-pnj/`) | projet : l'Atelier des PNJ | les droits d'un projet (`DROITS_D_UN_PROJET`), les affichages `pions` et `kit` |
 | `ubersreik` (`projets/ubersreik/`) | projet : ubersreik | les droits d'un projet (`DROITS_D_UN_PROJET`), les affichages `pions` et `kit` |
 | racine de `src/` | tests transverses et leur préparation | toutes les zones, hors des projets |
 
@@ -353,7 +353,7 @@ scripts/web/                Construction de la page web d'un projet (`construire
                             du noyau, entrée de la page, feuille recollée, kit commun et page de recette,
                             lue par l'exception `outillage` de la ligne de `COUCHES` du projet ; le site
                             des pages du dépôt (`construire-le-site.mjs`, accueil sous `accueil/`, #5804 ; chaque
-                            page de `PAGES` nomme le script qui la construit, projet ou planche du kit, #5971 ;
+                            page de `PAGES` nomme le script qui la construit, projet, planche du kit, galerie des pions ou planche avant/après, #5971 ;
                             les sons d'effet du registre une fois sous `sons/`, tirés par la voie des fichiers
                             épinglés, #5792), publié sur GitHub Pages par `pages.yml` à chaque push sur `main`
 scripts/hooks/               Répartiteur des hooks d'appel d'outil (`repartiteur.mjs`, `repartition.mjs`) : gardes de
@@ -418,7 +418,8 @@ src/engine/                 Règles WFRP4, PUR + testé, sans hôte (mur `murs/s
                               Dur à cuire/Chanceux/Obstiné/Véloce)
   advancement.ts              coûts PX, complétion de Niveau, changement de carrière (validé)
   items.ts                    inventaire/équipement : itemFromTrapping, recomputeLoadout, encombrement
-  skills.ts                   valeur d'un test de compétence (partyBest) hors combat
+  skills.ts                   valeur d'un test de compétence hors combat
+  testDeGroupe.ts             candidats d'un Test de groupe, voies et Soutien
   conditions.ts               États (+ durées d'États de sort, États récurrents)
   ops.ts                      **`GameOp` = LA langue UNIQUE de tout EFFET mécanique** (soin, retrait/pose
                               d'État, octroi de trait/talent/arme, dégâts, modificateurs, corruption…),
@@ -520,7 +521,7 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                               checkTriggers, pushReveal), combatManeuvers.ts, combatHooks.ts, combatSetup.ts,
                               combat/. Un module feuille n'importe RIEN de combatFlow (tout passe par
                               get().xxx / modules feuilles). NE PAS extraire le preview
-                              (previewAttack/Defense) : il partage attackEnv/bestDefenseMode avec la
+                              (previewAttack/Defense) : il partage attackEnv/defenseEnv/bestDefenseMode avec la
                               résolution → cycle. La cohésion preview↔résolution est voulue.
   rollFlowFactory.ts / rollFlowSpecs.ts  FABRIQUE générique des flux de jet différé (« une situation = une modale ») +
                               specs des flux (attack/defense/cast/disengage/run/focus/psych/
@@ -711,13 +712,34 @@ hotes/texte/                HÔTE TEXTE du noyau (#2898, zone `texte`) : une par
 hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, zone `pions`) : la carte tactique d'une
                             page web et les écrans qui la montrent, au kit commun, sans le noyau (`hote`, `kit` et les
                             feuilles). `plateau.ts` (`dessinerLePlateau` : le terrain connu, `terrainEnVue` de
-                            `src/hote/projection.ts`, en cases isométriques, arêtes par leur pièce, décors ;
-                            l'`Habillage` du projet dessine le décor hors des cases et les figurines), `ecranDeCombat.ts`
+                            `src/hote/projection.ts`, en cases isométriques, chacune à la couche que le regard
+                            `tactique` du noyau montre au-dessus de chaque pion (`masqueDuRegard`) et levée à sa
+                            hauteur, les toits que `buildRoofs` ne lève pas, chaque pan découpé par case et couvert de
+                            la tuile de sa matière, un mur couvert monté jusqu'à sa hauteur, les flancs d'un bloc
+                            de pierre appareillés des assises de l'apparence de la crête qu'il maçonne ou de celle que
+                            nomme son terrain (`TerrainEnVue.appareils`, `TerrainDef.appareil`) et son dessus dallé de
+                            cette pierre, la crête de merlons de chaque arête de façade couronnée (`cretesDesFacades`),
+                            dessinée des faces fermées que sert la couronne de son parcours (`TerrainEnVue.cretes`,
+                            `couronnesDesParcours`), un
+                            décor caché sous le toit gardé qui le couvre, la maçonnerie d'une case qui surplombe un passage
+                            au-dessus du sol montré dessous (`CaseEnVue.sous`, `capsSolid`), ce qui se dresse hors de
+                            la zone jouable assombri sans transparence, la coque d'un navire
+                            au dessin en donnée (`VehicleData.dessins`) sous ses ponts, un véhicule de terre posé entier
+                            (`VehicleData.vues`), sans pion pour ce que le plateau montre ainsi (`TerrainEnVue.parLeMonde`),
+                            un véhicule en combat par son dessin entier (`CombattantProjete.vue`), arêtes par leur pièce, décors, sur le
+                            hors-carte que Godot pose aussi, `TerrainEnVue.horsCarte` ; hors de la zone jouable,
+                            `TerrainEnVue.zoneJouable`, la lisière qu'une scène déclare (`Scene.lisiere`,
+                            `lisieres.json`), qu'une arène reçoit de `avecLaLisiere` et que `sceneEnJeu`
+                            sème (`src/noyau/lisiere.ts`), en décor sans geste ; un décor au dessin en donnée
+                            (`PropData.svg`, repère `decor`) se dessine tel quel, et chaque source de lumière posée
+                            (`TerrainEnVue.lueurs`) étend sa flaque sur les cases, sous ce qui s'y dresse ;
+                            `terrainDeLaScene` projette une scène entière hors de toute partie, pour un fond),
+                            `figures.ts` (les figurines), `ecranDeCombat.ts`
                             (`poserLePas` : les pions d'un `Pas` de `src/hote/combat.ts` à leurs cases, à terre hors
                             de combat, avec leur nom en bulle, leur jauge de Blessures et leur marque d'actif ;
                             `ouvrirLeCombat` : UN SEUL ÉCRAN DE COMBAT (#6036), cartouche, ordre du round,
                             vitesse, coupure et réglages du son (`son.ts`, #6000), coups, annonces, effets, journal, ce qu'il surcharge des défauts de l'hôte,
-                            habillage, icônes, glossaire et stockage des préférences (`CombatDuProjet`), sa file de pas à deux sources : figée,
+                            icônes, glossaire et stockage des préférences (`CombatDuProjet`), sa file de pas à deux sources : figée,
                             l'`IssueDuCombat` d'un combat déjà joué, close par sa bannière et sa suite
                             (`SourceFigee`) ; vivante, la rencontre ouverte d'une partie, ses pas relevés à mesure que
                             chaque résultat tombe (`releveDuCombat`, écoute de `jouerLeJeu`), la cadence en tête, la main du joueur posée quand la file est
@@ -962,7 +984,7 @@ Deux restrictions posées en 0cd24a01 (#232/#91) sans ticket au moment du commit
   source unique de « locale », lue par `traverseeCommandee`, source unique de « commandée ET locale ») garde la
   résolution d'un bloc du jour (`jouerLaJournee` commandée, dans `travelFlow.runTravelDays`,
   `riverVoyageFlow.resolveRiverDay` et, avec `seaDayAllRoutine`, dans `seaVoyageFlow.jouerLesEtapesDuJour`,
-  commune aux deux entrées du jour `runSeaDay` et `continueSeaDayFromPostProgression`) ET la porte d'un jet sous ordres
+  appelée par `runSeaDay`) ET la porte d'un jet sous ordres
   (`rollSeam.surfaceDesTenus`, via `resoluSousOrdres`). En coop, la cadence reste JOUR-PAR-JOUR quels que
   soient les ordres : chaque jet de route ouvre la fenêtre de son porteur. Raison technique : la résolution
   immédiate est un bloc synchrone HÔTE-SEUL qui ne passe par AUCUN owner/intent du registre de modales

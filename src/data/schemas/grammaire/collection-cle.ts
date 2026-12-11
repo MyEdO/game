@@ -57,7 +57,7 @@ import {
   refusDeLaRefLocale,
   type PorteeLocale,
 } from './ref';
-import { LIBELLE_AU_LABEL, SOURCES_DE_SPECS, type SourceDeSpecs } from './sourcesDeSpecs';
+import { LIBELLE_AU_LABEL, SOURCES_DE_SPECS, type SourceDeCatalogue, type SourceDeSpecs } from './sourcesDeSpecs';
 
 /** Clé d'un élément : un CHAMP de l'élément, une clé COMPOSÉE nommée (`walls` : `x,y,side,z`), ou
  *  l'élément SCALAIRE lui-même (`scalaire` : `couvre`, liste de chaînes). */
@@ -735,7 +735,7 @@ const suiteDite = (suite: string): string => `« ${suite || '(racine)'} »`;
 
 /**
  * La co-descente des collections de `racine`, élaguée hors du chemin de `suite` (`''` : la racine ;
- * `[art].specs`, `rangedMod`) : la collection à clé atteinte au PREMIER point de la donnée qui a cette
+ * `[art].specs`, `cranCRB`) : la collection à clé atteinte au PREMIER point de la donnée qui a cette
  * suite, et le nombre de ces points. Une collection absente de la donnée (`null` ou `undefined`) rend
  * `valeur: undefined`, le reste de sa suite se lisant alors sur le schéma seul ; `atteinte: undefined` si
  * la suite ne mène à aucune collection marquée. LÈVE si la suite porte un pas `[]` (un point par élément
@@ -838,9 +838,9 @@ const filtreDeclare = (espace: EspaceDeNoms, filtre: FiltreDEspace): boolean =>
     ? filtre.horsMarqueurs.every((m) => (espace.marqueurs ?? []).includes(m))
     : filtre.vaut === undefined ? (espace.marqueurs ?? []).includes(filtre.champ) : champsDiscriminants(espace).includes(filtre.champ);
 
-/** La SOURCE de spécialisations (`grammaire/sourcesDeSpecs.ts`) dont l'espace lu `lue` est l'espace des
- *  `specs` d'une entrée, `undefined` s'il ne l'est pas. */
-function sourceDesSpecs(lue: CleLue, doc: DocumentLu, cle: string): SourceDeSpecs | undefined {
+/** La SOURCE de spécialisations au catalogue (`grammaire/sourcesDeSpecs.ts`) dont l'espace lu `lue` est l'espace des
+ *  `specs` d'une entrée, `undefined` s'il ne l'est pas, ou que la source est de lieux, sans univers au catalogue. */
+function sourceDesSpecs(lue: CleLue, doc: DocumentLu, cle: string): SourceDeCatalogue | undefined {
   const pas = pasDeLaSuite(lue.niche ?? '');
   const [element] = pas.slice(-2);
   const prefixe = pas.slice(0, -2).reduce(suiteAvecPas, '');
@@ -852,13 +852,14 @@ function sourceDesSpecs(lue: CleLue, doc: DocumentLu, cle: string): SourceDeSpec
   if (typeof source !== 'string') return undefined;
   const declaration: SourceDeSpecs | undefined = (SOURCES_DE_SPECS as Record<string, SourceDeSpecs>)[source];
   if (!declaration) throw new Error(`${cle} : specsSource « ${source} » inconnue de SOURCES_DE_SPECS.`);
+  if (!('univers' in declaration)) return undefined;
   if (estObjet(el) && el.specs !== undefined) throw new Error(`${cle} : \`specs\` ET \`specsSource\` — l'espace de ses spécialisations serait double.`);
   if (lue.filtre) throw new Error(`${cle} : un filtre ne se pose pas sur l'univers d'une specsSource.`);
   return declaration;
 }
 
 /** L'espace des LIBELLÉS (`cleDesLibelles`) de l'univers d'une source, tels que la source les déclare. */
-export const cleDesLibellesDeLaSource = (source: SourceDeSpecs): string =>
+export const cleDesLibellesDeLaSource = (source: SourceDeCatalogue): string =>
   'vocabulaire' in source.libelle ? cleDesLibelles(cleDuVocabulaire(source.libelle.vocabulaire)) : cleDesLibelles(source.univers, source.libelle.champs);
 
 

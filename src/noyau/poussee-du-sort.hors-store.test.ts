@@ -6,7 +6,6 @@ import type { Combatant } from '../engine/types';
 import { fenetreADessiner } from '../hote/gestes';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade, poseSurDeNonTombe } from './cascade.testkit';
-import { withPreRollFixedDie } from './combatFlow';
 import type { BattleState } from './etat';
 import { parseAsciiRows } from './monde/asciiMap';
 import { emptyScene, type Scene } from './monde/scene';
@@ -36,7 +35,7 @@ const rangee = (id: string, min: number, max: number, direction: 'N' | 'S'): Tab
   ({ id, min, max, label: id, ops: [{ op: 'push', meters: 2, direction }] }) as Table['entries'][number];
 /** Une table de projection : 1-5 au Nord, 6-10 au Sud, tirée à la porte des jets (enjeu, rangées à id). */
 const PROJECTION: Table = {
-  id: 'table-de-projection-de-test', type: 'tables', label: 'Projection de test', die: { n: 1, sides: 10 }, source: SOURCE,
+  id: 'table-de-projection-de-test', type: 'tables', kind: 'tiree', label: 'Projection de test', die: { n: 1, sides: 10 }, source: SOURCE,
   enjeu: { key: { dataset: 'combat', kind: ENJEU_DE_PROJECTION.id } },
   entries: [rangee('nord', 1, 5, 'N'), rangee('sud', 6, 10, 'S')],
 } as Table;
@@ -79,10 +78,11 @@ function ouvrirLeCombat(...autres: Combatant[]) {
 
 /** Lance `sortId` à 7 DR (13 sous 85), après `regler`. */
 function lancer(banc: Banc, lanceurId: string, sortId: string, regler: () => void = () => {}): void {
-  const { getState: jeu, setState } = banc;
+  const { getState: jeu } = banc;
   jeu().incanterLeSort(lanceurId, sortId);
   regler();
-  withPreRollFixedDie(jeu, setState, () => jeu().jetLancer('incantation'), () => jeu().jetImposerLeResultat('incantation', 13));
+  jeu().jetLancer('incantation');
+  jeu().jetImposerLeResultat('incantation', 13);
   expect(jeu().pendingCast?.result).toMatchObject({ cast: true, sl: 7 });
   jeu().jetValider('incantation');
   expect(jeu().pendingCast).toBeNull();

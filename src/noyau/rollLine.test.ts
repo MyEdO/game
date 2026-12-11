@@ -1,9 +1,10 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { rollStep } from './rollSeam';
+import { rollStep, testeurDOffice } from './rollSeam';
 import { rollLine, withDifficulty, type RollLineSpec } from './ligneDeJet';
-import { testValue, skillBaseValue, partyAssisted, soutienMod, testValueSplit } from '../engine/skills';
-import { DIFFICULTY_MODIFIERS, type Combatant, type Difficulty } from '../engine/types';
-import { clampTarget } from '../engine/tests';
+import { testValue, skillBaseValue, soutienMod, testValueSplit } from '../engine/skills';
+import { modificateurDeDifficulte, type Combatant, type Difficulty } from '../engine/types';
+import { clampTarget, cibleDuTest } from '../engine/tests';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
 /**
@@ -23,7 +24,7 @@ const hero = (over: Partial<Combatant> = {}, adv = 10, skillId = 'ramer'): Comba
     'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30,
     agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30,
   },
-  wounds: blessuresDeBase(10), advantage: 0, conditions: [], movement: 4,
+  wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4,
   skills: [{ id: skillId, characteristic: 'force', advances: adv }], talents: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [],
   ...over,
@@ -39,7 +40,7 @@ describe('rollLine — base NUE et cible dérivée de la valeur FONDUE (sonde 1 
     const p = rollLine({ actor: c, test: { skill: { id: 'ramer' } }, difficulty: 'intermediaire' });
     expect(p.base).toBe(skillBaseValue(c, { skill: { id: 'ramer' } }));
     expect(p.mods).toEqual([]);
-    expect(p.target).toBe(testValue(c, { skill: { id: 'ramer' } }) + DIFFICULTY_MODIFIERS.intermediaire);
+    expect(p.target).toBe(testValue(c, { skill: { id: 'ramer' } }) + modificateurDeDifficulte('intermediaire', '4e'));
   });
 
   it('B. modificateur DE CIBLE (`surLaCible`) : chip nommée ET comprise dans la cible, base intacte', () => {
@@ -48,7 +49,7 @@ describe('rollLine — base NUE et cible dérivée de la valeur FONDUE (sonde 1 
     const p = rollLine({ actor: c, test: { skill: { id: 'ramer' } }, difficulty: 'intermediaire', surLaCible: [derive] });
     expect(p.base).toBe(skillBaseValue(c, { skill: { id: 'ramer' } }));
     expect(p.mods).toEqual([derive]);
-    expect(p.target).toBe(testValue(c, { skill: { id: 'ramer' } }) - 10 + DIFFICULTY_MODIFIERS.intermediaire);
+    expect(p.target).toBe(testValue(c, { skill: { id: 'ramer' } }) - 10 + modificateurDeDifficulte('intermediaire', '4e'));
   });
 
   it('E. modificateur DÉJÀ FONDU (`dansLaValeur`) : il SORT de la base et devient chip — base nue', () => {
@@ -60,7 +61,7 @@ describe('rollLine — base NUE et cible dérivée de la valeur FONDUE (sonde 1 
     });
     expect(p.base).toBe(skillBaseValue(c, { skill: { id: 'ramer' } }));
     expect(p.mods).toEqual([charpentier]);
-    expect(p.target).toBe(testValue(c, { skill: { id: 'ramer' } }) - 10 + DIFFICULTY_MODIFIERS.intermediaire);
+    expect(p.target).toBe(testValue(c, { skill: { id: 'ramer' } }) - 10 + modificateurDeDifficulte('intermediaire', '4e'));
   });
 
   it('l’État est NOMMÉ et la base ne bouge pas (aucune chip « autres »)', () => {
@@ -75,7 +76,7 @@ describe('rollLine — base NUE et cible dérivée de la valeur FONDUE (sonde 1 
   it('ÉCRÊTAGE : la cible est bornée par la MÊME primitive que `rollTest`, et l’écart est MESURÉ', () => {
     const c = hero({}, 65); // Force 30 + 65 Augmentations = 95 : la cible franchit le plafond
     const p = rollLine({ actor: c, test: { skill: { id: 'ramer' } }, difficulty: 'accessible', surLaCible: [{ label: 'Bonus', value: 30, famille: 'circonstance' }] });
-    const attendu = clampTarget(testValue(c, { skill: { id: 'ramer' } }) + DIFFICULTY_MODIFIERS.accessible + 30);
+    const attendu = clampTarget(cibleDuTest(testValue(c, { skill: { id: 'ramer' } }) + modificateurDeDifficulte('accessible', '4e') + 30));
     expect(p.target).toBe(attendu.target);
     expect(p.clamped).toBe(attendu.clamped);
   });
@@ -84,7 +85,7 @@ describe('rollLine — base NUE et cible dérivée de la valeur FONDUE (sonde 1 
     const p = rollLine({ difficulty: 'intermediaire', valeur: 55 });
     expect(p.base).toBe(55);
     expect(p.mods).toEqual([]);
-    expect(p.target).toBe(55 + DIFFICULTY_MODIFIERS.intermediaire);
+    expect(p.target).toBe(55 + modificateurDeDifficulte('intermediaire', '4e'));
   });
 });
 
@@ -108,7 +109,7 @@ describe('rollLine — GARDE D’EXACTITUDE : une poche mal remplie est REFUSÉE
   it('une valeur d’une AUTRE formule est ACCEPTÉE quand elle est déclarée (`valeurEtrangere`)', () => {
     const c = hero();
     const p = rollLine({ actor: c, test: { skill: { id: 'ramer' } }, difficulty: 'intermediaire', valeur: 77, valeurEtrangere: true });
-    expect(p.target).toBe(77 + DIFFICULTY_MODIFIERS.intermediaire);
+    expect(p.target).toBe(77 + modificateurDeDifficulte('intermediaire', '4e'));
     expect(p.base).toBe(77); // base = la valeur assumée, PAS un Niveau de Compétence
   });
 
@@ -128,7 +129,7 @@ describe('rollLine — GARDE D’EXACTITUDE : une poche mal remplie est REFUSÉE
 describe('rollLine — GRILLE D’INVARIANCE : la cible ne bouge pas d’un point (sonde 3 du juge)', () => {
   /** Ce que l'ANCIEN contrat calculait : cible = valeur FONDUE + Difficulté (+ mods de cible), écrêtée. */
   const cibleLegacy = (valeur: number, difficulty: Difficulty, surLaCible: { value: number }[] = []) =>
-    clampTarget(valeur + DIFFICULTY_MODIFIERS[difficulty] + sum(surLaCible)).target;
+    clampTarget(cibleDuTest(valeur + modificateurDeDifficulte(difficulty, '4e') + sum(surLaCible))).target;
 
   const solo = hero({ id: 'A', label: 'A' }, 20, 'ragot');
   const aide1 = hero({ id: 'B', label: 'B' }, 5, 'ragot');
@@ -154,7 +155,7 @@ describe('rollLine — GRILLE D’INVARIANCE : la cible ne bouge pas d’un poin
 
   it('Test de GROUPE soutenu : base nue, Soutien nommé, cible SOUTENUE inchangée', () => {
     const party = [solo, aide1, aide2];
-    const picked = partyAssisted(party, { skill: { id: 'ragot' } })!;
+    const picked = testeurDOffice({ membres: party }, { skill: { id: 'ragot' } }, 'sansSiege')!;
     expect(picked.support.bonus).toBeGreaterThan(0);
     const p = rollLine({ actor: picked.actor, test: { skill: { id: 'ragot' } }, valeur: picked.value, soutien: picked.support, difficulty: 'intermediaire' });
     expect(p.base).toBe(skillBaseValue(picked.actor, { skill: { id: 'ragot' } }));
@@ -164,10 +165,10 @@ describe('rollLine — GRILLE D’INVARIANCE : la cible ne bouge pas d’un poin
 
   it('base SOUTENUE qui franchit le plafond : la cible est écrêtée et l’écart est NOMMABLE', () => {
     const party = [colosse, aide1, aide2];
-    const picked = partyAssisted(party, { skill: { id: 'ragot' } })!;
+    const picked = testeurDOffice({ membres: party }, { skill: { id: 'ragot' } }, 'sansSiege')!;
     const p = rollLine({ actor: picked.actor, test: { skill: { id: 'ragot' } }, valeur: picked.value, soutien: picked.support, difficulty: 'tresFacile' });
     expect(p.target).toBe(99);
-    expect(p.clamped).toBe(cibleLegacy(picked.value, 'tresFacile') - (picked.value + DIFFICULTY_MODIFIERS.tresFacile));
+    expect(p.clamped).toBe(cibleLegacy(picked.value, 'tresFacile') - (picked.value + modificateurDeDifficulte('tresFacile', '4e')));
   });
 
   it('`rollStep` n’émet `mods`/`clamped` que s’ils existent (aucune clé vide sur l’étape)', () => {
@@ -176,7 +177,7 @@ describe('rollLine — GRILLE D’INVARIANCE : la cible ne bouge pas d’un poin
   });
 
   it('`withDifficulty` conserve la déclaration (le Soutien reste lié à sa valeur)', () => {
-    const picked = partyAssisted([solo, aide1], { skill: { id: 'ragot' } })!;
+    const picked = testeurDOffice({ membres: [solo, aide1] }, { skill: { id: 'ragot' } }, 'sansSiege')!;
     const decl = { actor: picked.actor, test: { skill: { id: 'ragot' } }, valeur: picked.value, soutien: picked.support };
     const p = rollLine(withDifficulty(decl, 'complexe'));
     expect(p.target).toBe(cibleLegacy(picked.value, 'complexe'));

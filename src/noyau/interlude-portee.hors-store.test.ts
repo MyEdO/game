@@ -14,9 +14,10 @@ import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { toBrass } from '../engine/money';
 import { blocageDeRevenus, devisDeDepot, revenusDeLaPeriode } from './verdictsDInterlude';
 import type { BankDeposit } from './interludeFlow';
-import { jetSansEffet, pratiquer } from './interlude.testkit';
+import { clore, jetSansEffet, pratiquer } from './interlude.testkit';
 import { fortuneMax } from '../engine/talentEffects';
 import { texteDe } from '../engine/journal.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] };
 const ALTDORF = { id: 'w', label: 'Monde', places: [{ id: 'altdorf', label: 'Altdorf', pos: { x: 0, y: 0 }, scene: SCENE.id }], routes: [] };
@@ -51,7 +52,8 @@ function tirage(deA: number, carriereB = 'soldat', deB = DE.sansEffet, bank: (a:
 const REVENUS_DU_BATELIER = 60;
 
 const restantes = (banc: Banc, id: string) => banc.getState().interlude!.perHero[id].left;
-const bourse = (banc: Banc, id: string) => toBrass(bourseOf(banc.getState().party.find((h) => h.id === id)!));
+const herosDe = (banc: Banc, id: string) => banc.getState().party.find((h) => h.id === id)!;
+const bourse = (banc: Banc, id: string) => toBrass(bourseOf(herosDe(banc, id)));
 
 /** Le gain de Revenus réussis de B sous `deA` et `deB`, joué par le geste, graine fixe. */
 function revenusDeB(deA: number, carriereB: string, deB = DE.sansEffet): number {
@@ -59,7 +61,7 @@ function revenusDeB(deA: number, carriereB: string, deB = DE.sansEffet): number 
   banc.actions.ensemencerLeTirage(42);
   pratiquer(banc.getState, b, 'revenus');
   banc.actions.jetLancer('activite');
-  banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 10, success: true, sl: 1 } }));
+  banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 10, success: verdictFixe(true), sl: drFixe(1) } }));
   banc.actions.jetValider('activite');
   return banc.getState().interlude!.perHero[b].revenueBrass;
 }
@@ -78,7 +80,7 @@ describe('Événements de GROUPE tirés par A : ils valent pour B', () => {
   it('Fausse monnaie : le dépôt de B perd 20 %, ses Revenus aussi (LDB 22 l.40)', () => {
     const { banc, b } = tirage(DE.fausseMonnaie);
     expect(devisDeDepot(banc.getState(), b, 'planque', 1000).depose).toBe(800);
-    expect(revenusDeLaPeriode(banc.getState(), b).pct).toBe(-20);
+    expect(revenusDeLaPeriode(banc.getState(), herosDe(banc, b)).pct).toBe(-20);
   });
 
   it('Profits abondants : le Riverain B gagne 50 % de plus, par le geste (LDB 22 l.44)', () => {
@@ -97,12 +99,12 @@ describe('Événements de GROUPE tirés par A : ils valent pour B', () => {
 
   it('Nouvelle lune : le roublard B gagne 20 % de plus (LDB 22 l.83)', () => {
     const { banc, b } = tirage(DE.nouvelleLune, 'charlatan');
-    expect(revenusDeLaPeriode(banc.getState(), b).pct).toBe(20);
+    expect(revenusDeLaPeriode(banc.getState(), herosDe(banc, b)).pct).toBe(20);
   });
 
   it('Opportunité de passage : le Citadin B gagne 50 % de plus (LDB 22 l.91)', () => {
     const { banc, b } = tirage(DE.opportunite, 'artisan');
-    expect(revenusDeLaPeriode(banc.getState(), b).pct).toBe(50);
+    expect(revenusDeLaPeriode(banc.getState(), herosDe(banc, b)).pct).toBe(50);
   });
 
   it('Émeutes : le Courtisan B ne peut pas entreprendre Revenus, et le dépôt investi déjà en banque vérifie sa faillite (LDB 22 l.111)', () => {
@@ -133,7 +135,9 @@ describe('Événements INDIVIDUELS tirés par A : B n’en subit rien', () => {
   it('Un homme averti en vaut deux : seul A gagne +1 au maximum de Chance, pour la prochaine aventure (LDB 22 l.48)', () => {
     const { banc, chance, maxima } = tirage(DE.averti);
     expect(banc.getState().party.map((h) => h.fortune ?? 0), 'la Chance courante ne bouge pas').toEqual(chance);
-    expect(banc.getState().party.map((h) => fortuneMax(h))).toEqual([maxima[0] + 1, maxima[1]]);
+    expect(banc.getState().party.map((h) => fortuneMax(h)), 'rien pendant l’intermède').toEqual(maxima);
+    clore(banc);
+    expect(banc.getState().party.map((h) => fortuneMax(h)), 'à la clôture, pour l’aventure').toEqual([maxima[0] + 1, maxima[1]]);
   });
 
   it('Mise à sac : seule la planque de A est dévalisée (LDB 22 l.107)', () => {
@@ -147,7 +151,7 @@ describe('Événements INDIVIDUELS tirés par A : B n’en subit rien', () => {
 describe('Cumul : deux Événements sur la même valeur s’additionnent sur la même assiette (LDB 22)', () => {
   it('Fausse monnaie (A) et Profits abondants (B) : le Riverain B a +30 % de Revenus', () => {
     const { banc, b } = tirage(DE.fausseMonnaie, 'batelier', DE.profits);
-    expect(revenusDeLaPeriode(banc.getState(), b).pct).toBe(30);
+    expect(revenusDeLaPeriode(banc.getState(), herosDe(banc, b)).pct).toBe(30);
   });
 
   it('… et le geste Revenus le crédite : 130 % du gain de base', () => {

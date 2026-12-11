@@ -16,6 +16,7 @@ import { valeursDe, libelleDeValeur, optionsDuNoeud } from './meta';
 import {
   armeAdverseSchema,
   specsSourceSchema,
+  specsSourceDObjetSchema,
   symptomSeveritySchema,
   mutationKindSchema,
   chaosAlignSchema,
@@ -46,14 +47,15 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
     groupesDAppartenance: 'Groupes d’appartenance (hors Groupes relatifs)', diseases: 'Maladies', sizes: 'Tailles', mutations: 'Mutations',
     breathTypes: 'Types de Souffle', damageTypes: 'Types de Dégâts (immunité)',
     weaponsMelee: 'Armes de mêlée', weaponsRanged: 'Armes à distance',
-    exposureLevels: 'Degrés d’Exposition', difficulties: 'Difficultés',
+    exposureLevels: 'Degrés d’Exposition', difficulties: 'Difficultés', potions: 'Potions', lieuxDeLaCarte: 'Routes et régions de la carte du monde',
   }],
+  ['trappings.specsSource', specsSourceDObjetSchema, { potions: 'Potions', lieuxDeLaCarte: 'Routes et régions de la carte du monde' }],
   ['maladies.symptoms[].severity + ops aggravateSymptom/grantSymptom', symptomSeveritySchema, {
     moderee: 'Modérée', grave: 'Grave',
   }],
   ['Condition.who (acteur désigné)', actorRefSchema, { target: 'la cible', caster: 'le lanceur' }],
   ['Condition compare.subject.field', actorFieldSchema, {
-    woundsCurrent: 'PB courants', woundsMax: 'PB max', size: 'Taille', advantage: 'Avantage', blessuresRecues: 'Blessures reçues de la touche',
+    woundsCurrent: 'PB courants', woundsMax: 'PB max', size: 'Taille', cranDeTaille: 'Cran de Taille', advantage: 'Avantage', blessuresRecues: 'Blessures reçues de la touche',
   }],
   ['Condition has.what', hasWhatSchema, {
     group: 'le Groupe', talent: 'le Talent', trait: 'le Trait', psych: 'l’état psy', immunity: 'l’Immunité',
@@ -82,7 +84,10 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
     onCombatEnd: 'À la fin du combat', onRoundEnd: 'À la fin du Round', onTurnStart: 'Au début de son tour',
     onTurnEnd: 'À la fin de son tour', onDayStart: 'Au début de chaque jour', onWake: 'Au réveil',
     onAttackResolved: 'Après une attaque résolue', onCastResolved: 'Après une incantation résolue',
-    onMiscast: 'Sur une Imparfaite', onOwnTestFailed: 'En échouant à un Test',
+    onMiscast: 'Sur une Imparfaite', onDistraction: 'En distrayant un adversaire',
+    onBattement: 'En battant la lame d’un adversaire', onProtectionPretee: 'En prêtant la protection de son bouclier',
+    onDesarmement: 'En désarmant un adversaire', onSaisieEnLAir: 'En saisissant au vol l’arme d’un adversaire désarmé',
+    onToucheMalgreLaDefense: 'Touché malgré sa défense réussie', onOwnTestFailed: 'En échouant à un Test',
   }],
   ['op corruption.align + effet de scène corruption.align', chaosAlignSchema, {
     toute: 'Toute Puissance', khorne: 'Khorne', nurgle: 'Nurgle', slaanesh: 'Slaanesh', tzeentch: 'Tzeentch',

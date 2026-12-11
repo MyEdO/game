@@ -10,7 +10,7 @@ import { activiteMer, avecActivite } from '../engine/activiteMer.testkit';
 import { buildSeaGenericStep } from './seaActivities';
 import { composeRollLabel, effectiveTarget, type RollRequest } from './rollSeam';
 import { testValue } from '../engine/skills';
-import { DIFFICULTE_PAR_DEFAUT, DIFFICULTY_MODIFIERS } from '../engine/types';
+import { DIFFICULTE_PAR_DEFAUT, modificateurDeDifficulte } from '../engine/types';
 import type { Combatant } from '../engine/types';
 import type { ModLine } from '../engine/combat';
 
@@ -72,8 +72,8 @@ describe('#1262 V2 L5 — les Activités en mer passent par la PORTE', () => {
     const attendu = {
       id: `merActiviteCarte-${hero.id}`, kind: 'merActiviteCarte', actorId: hero.id,
       label: composeRollLabel(hero, 'Cartographie', test), difficulty, rollLabel: 'Métier (Cartographe)',
-      base: testValue(hero, { skill: { id: 'metier', spec: 'cartographe' } }), target: effectiveTarget(hero, test, difficulty),
-      result: null, meta: { stashGold: 7 },
+      base: testValue(hero, { skill: { id: 'metier', spec: 'cartographe' } }), target: effectiveTarget(hero, test, difficulty).target,
+      result: null, meta: { stashGold: 7, activityId: def.id },
     };
 
     // POSSESSION posée par le mint : le jeteur EST le cartographe, pas un autre héros du groupe.
@@ -90,7 +90,7 @@ describe('#1262 V2 L5 — les Activités en mer passent par la PORTE', () => {
     expect(step.target).toBe(attendu.target);
     // La base NUE + ses modificateurs NOMMÉS valent la valeur de Test (invariant de `rollLine`).
     expect(step.base! + sommeMods(step.mods)).toBe(attendu.base);
-    expect(step.base! + sommeMods(step.mods) + DIFFICULTY_MODIFIERS[difficulty]).toBe(step.target);
+    expect(step.base! + sommeMods(step.mods) + modificateurDeDifficulte(difficulty, '4e')).toBe(step.target);
   });
 
   /**
@@ -196,7 +196,7 @@ describe('#1262 V2 L5 — les Activités en mer passent par la PORTE', () => {
     const actif = avecActivite(def, () => buildSeaGenericStep(get, set, cible, def))!;
     expect(actif.target, 'le plafond se lève avec la règle').toBeGreaterThan(99);
     expect(actif.target, 'la cible est la valeur PLEINE : 80 Dex + 200 avances, Difficulté intermédiaire (+0)').toBe(280);
-    expect(actif.target).toBe(actif.base! + sommeMods(actif.mods) + DIFFICULTY_MODIFIERS[def.difficulty ?? DIFFICULTE_PAR_DEFAUT]);
+    expect(actif.target).toBe(actif.base! + sommeMods(actif.mods) + modificateurDeDifficulte(def.difficulty ?? DIFFICULTE_PAR_DEFAUT, '4e'));
     expect(travelActivitySpec(cible, def)!.target, 'la même cible bornée par le constructeur').toBe(actif.target);
   });
 });

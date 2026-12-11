@@ -1,73 +1,111 @@
 import { describe, it, expect } from 'vitest';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { t } from '../i18n';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { EPOCH_YEAR, fromDate, MINUTES_PER_DAY } from './clock';
 import {
-  seasonOfMonth, isColdSeason, weatherFromRoll, weatherRanges, weatherDie,
-  stageCount, stageExposureDifficulty, forageYield, type Weather,
+  currentSeason, weatherFromRoll, weatherRanges, weatherDie,
+  stageCount, severiteDExposition, forageYield, type GroupeEnRoute, type Season, type Weather,
 } from './travelStages';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { weatherTestMods } from './weatherTestMod';
+import { evalCondition, type Condition } from './flowCore';
+import {
+  EMPIRE,
+  JUNGLE,
+  LIVRE_DES_PROFILS,
+  MOITIE_D_ABORD,
+  AJOUT_D_ABORD,
+  profilDe,
+  avecLeCalendrierDeFixture,
+  CALENDRIER_DE_FIXTURE,
+} from './profilsDeVoyageDeTest.testkit';
+import { saisonSchema } from '../data/schemas/grammaire/valeurs';
+import { idDeFixture } from '../data/idDeFixture.testkit';
 
 const regles: LivreDeTest['reglesOptionnelles.json'] = [
   {
     id: 'voyage-etapes-supplementaires', type: 'reglesOptionnelles', label: 'Bonus du témoin',
-    ref: 'EDOC 08 l.40', group: 'Voyage', kind: 'param', default: 0, min: 0, max: 4, maison: 'Témoin',
+    ref: 'EDOC 08 l.40', group: 'Voyage', kind: 'flag', default: false, maison: 'Témoin',
+  },
+  {
+    id: 'voyage-etapes-supplementaires-nombre', type: 'reglesOptionnelles', label: 'Nombre du bonus du témoin',
+    ref: 'EDOC 08 l.40', group: 'Voyage', kind: 'param', default: 2, min: 2, max: 4, maison: 'Témoin',
   },
   {
     id: 'voyage-etapes-groupe-lent', type: 'reglesOptionnelles', label: 'Groupe lent du témoin',
     ref: 'EDOC 08 l.25', group: 'Voyage', kind: 'param', default: 1, min: 1, max: 2, maison: 'Témoin',
   },
+  {
+    id: 'voyage-etapes-km-par-etape', type: 'reglesOptionnelles', label: 'Kilomètres par Étape du témoin',
+    ref: 'EDOC 08 l.40', group: 'Voyage', kind: 'param', default: 50, min: 10, max: 200, maison: 'Témoin',
+  },
 ];
 
 const saisonId = 'saison-de-test';
 const rangs = [
-  { min: 1, max: 2, weather: 'sec' },
-  { min: 3, max: 6, weather: 'beau' },
-] satisfies { min: number; max: number; weather: Weather }[];
+  { min: 1, max: 2, weather: { id: 'sec' } },
+  { min: 3, max: 6, weather: { id: 'beau' } },
+] satisfies { min: number; max: number; weather: { id: Weather } }[];
+const debut = { debut: { month: 1, day: 1 }, provenanceDuDebut: { maison: 'Témoin' } };
 const meteoA = {
   id: 'weather',
   type: 'weather',
   label: 'Météo A',
   maison: 'Témoin',
-  seasons: [{ id: saisonId, label: 'Saison A', die: { n: 1, sides: 6 }, entries: rangs }],
+  seasons: [{ id: saisonId, label: 'Saison A', ...debut, die: { n: 1, sides: 6 }, entries: rangs }],
   physicalTestChars: ['force'],
   conditions: [{ id: 'pluie', label: 'Bruine A', physicalTestMod: -4 }],
+  temperatures: [],
 } satisfies NonNullable<LivreDeTest['weather.json']>;
 const meteoB = {
   ...meteoA,
   label: 'Météo B',
   seasons: [{
-    id: saisonId, label: 'Saison B', die: { n: 1, sides: 8 },
-    entries: [{ min: 1, max: 8, weather: 'blizzard' }],
+    id: saisonId, label: 'Saison B', ...debut, die: { n: 1, sides: 8 },
+    entries: [{ min: 1, max: 8, weather: { id: 'blizzard' } }],
   }],
   physicalTestChars: ['agilite'],
   conditions: [{ id: 'pluie', label: 'Bruine B', physicalTestMod: -7 }],
 } satisfies NonNullable<LivreDeTest['weather.json']>;
-const catA = catalogueDeTest({ 'weather.json': meteoA, 'reglesOptionnelles.json': regles });
+const catA = catalogueDeTest({ 'weather.json': meteoA, 'reglesOptionnelles.json': regles, ...LIVRE_DES_PROFILS });
 const catB = catalogueDeTest({
+  ...LIVRE_DES_PROFILS,
   'weather.json': meteoB,
   'reglesOptionnelles.json': regles,
-  regles: { 'voyage-etapes-supplementaires': 2, 'voyage-etapes-groupe-lent': 2 },
+  regles: { 'voyage-etapes-supplementaires': true, 'voyage-etapes-supplementaires-nombre': 2, 'voyage-etapes-groupe-lent': 2, 'voyage-etapes-km-par-etape': 20 },
+});
+/** Le catalogue B, ses Étapes supplémentaires au nombre `nombre` mais éteintes ou actives. */
+const catBAvec = (actives: boolean, nombre: number) => catalogueDeTest({
+  ...LIVRE_DES_PROFILS,
+  'weather.json': meteoB,
+  'reglesOptionnelles.json': regles,
+  regles: { 'voyage-etapes-supplementaires': actives, 'voyage-etapes-supplementaires-nombre': nombre, 'voyage-etapes-groupe-lent': 2, 'voyage-etapes-km-par-etape': 20 },
 });
 
-describe('seasonOfMonth (calendrier impérial → table de Météo)', () => {
-  it('Jahrdrung/Pflugzeit/Sigmarzeit = printemps ; Sommerzeit = été ; Erntezeit = automne ; Vorhexen/Nachhexen = hiver', () => {
-    expect(seasonOfMonth(1)).toBe('printemps'); // Jahrdrung (départ EiS)
-    expect(seasonOfMonth(2)).toBe('printemps'); // Pflugzeit
-    expect(seasonOfMonth(3)).toBe('printemps'); // Sigmarzeit
-    expect(seasonOfMonth(4)).toBe('ete'); // Sommerzeit
-    expect(seasonOfMonth(7)).toBe('automne'); // Erntezeit
-    expect(seasonOfMonth(10)).toBe('hiver'); // Ulriczeit
-    expect(seasonOfMonth(11)).toBe('hiver'); // Vorhexen
-    expect(seasonOfMonth(0)).toBe('hiver'); // Nachhexen
+describe('currentSeason : la saison du calendrier, celle dont le début (`weather.json`) est le plus récent', () => {
+  const cat = avecLeCalendrierDeFixture(catalogueDuProcessus());
+  const le = (j: { month: number; day: number }) => fromDate({ year: EPOCH_YEAR + 1, mois: j.month, day: j.day, hour: 12, minute: 0 }, cat);
+  const saisons = saisonSchema.options;
+  /** La saison qui précède `saison` dans l'ordre des débuts sur l'année. */
+  const precedente = (saison: Season): Season => {
+    const ordre = [...saisons].sort((a, b) => le(CALENDRIER_DE_FIXTURE[a].debut) - le(CALENDRIER_DE_FIXTURE[b].debut));
+    return ordre[(ordre.indexOf(saison) + ordre.length - 1) % ordre.length]!;
+  };
+
+  it('chaque saison s’ouvre au jour de son début et la veille reste à la précédente, cyclique sur l’année', () => {
+    expect(saisons.map((s) => currentSeason(le(CALENDRIER_DE_FIXTURE[s].debut), cat))).toEqual(saisons);
+    expect(saisons.map((s) => currentSeason(le(CALENDRIER_DE_FIXTURE[s].debut) - MINUTES_PER_DAY, cat))).toEqual(saisons.map(precedente));
   });
-  it('jour intercalaire (month null) → printemps par défaut', () => {
-    expect(seasonOfMonth(null)).toBe('printemps');
-  });
-  it('saisons froides (rhume, l.75) = printemps + hiver', () => {
-    expect(isColdSeason('printemps')).toBe(true);
-    expect(isColdSeason('hiver')).toBe(true);
-    expect(isColdSeason('ete')).toBe(false);
-    expect(isColdSeason('automne')).toBe(false);
+
+  it('un jour intercalaire tombe dans la saison du jour qui le précède', () => {
+    const intercalaires = collectionDuCatalogue('calendarIntercalary', cat).map((i) => {
+      const t = fromDate({ year: EPOCH_YEAR + 1, intercalaire: i.id, hour: 12, minute: 0 }, cat);
+      return [i.id, currentSeason(t, cat), currentSeason(t - MINUTES_PER_DAY, cat)];
+    });
+    expect(intercalaires.length, 'prémisse : le calendrier a des jours intercalaires').toBeGreaterThan(0);
+    expect(intercalaires.filter(([, saison, veille]) => saison !== veille)).toEqual([]);
   });
 });
 
@@ -110,86 +148,115 @@ describe('Tables et modificateurs sous le catalogue', () => {
   });
 });
 
-describe('stageCount (EDOC 8 l.40) — distance → Étapes ± bonus', () => {
-  it('village proche (≤ 25 km) = 1 Étape', () => {
-    expect(stageCount(10, undefined, undefined, catA)).toBe(1);
-    expect(stageCount(25, undefined, undefined, catA)).toBe(1);
-    expect(stageCount(0, undefined, undefined, catA)).toBe(1); // minimum 1 (l.19/22)
+/** Le nombre d'Étapes du `trajet` pour le `groupe` sous le profil de fixture `profil`, lu dans `cat`. */
+const etapes = (trajet: { km: number; etapes?: number }, groupe: GroupeEnRoute | undefined, cat: Catalogue, profil: string = EMPIRE) =>
+  stageCount(trajet, groupe, profilDe(profil, cat), cat);
+
+describe('stageCount : la base du trajet (EDOC 8 l.23, l.40)', () => {
+  it('la route fixe sa base, quelle que soit sa distance', () => {
+    expect(etapes({ km: 10, etapes: 3 }, undefined, catA)).toBe(3);
+    expect(etapes({ km: 900, etapes: 2 }, undefined, catA)).toBe(2);
   });
-  it('ville à ville (26-150 km) = 2 à 4 Étapes', () => {
-    expect(stageCount(26, undefined, undefined, catA)).toBe(2);
-    expect(stageCount(74, undefined, undefined, catA)).toBe(2);
-    expect(stageCount(75, undefined, undefined, catA)).toBe(3);
-    expect(stageCount(125, undefined, undefined, catA)).toBe(4);
-    expect(stageCount(150, undefined, undefined, catA)).toBe(4); // plafonné à 4 (l.34 « entre 2 et 4 étapes »)
+  it('sans base de route : une Étape par tranche de `voyage-etapes-km-par-etape` km, au moins 1', () => {
+    expect(etapes({ km: 0 }, undefined, catA)).toBe(1);
+    expect(etapes({ km: 50 }, undefined, catA)).toBe(1);
+    expect(etapes({ km: 51 }, undefined, catA)).toBe(2);
+    expect(etapes({ km: 150 }, undefined, catA)).toBe(3);
   });
-  it('au-delà : +1 Étape par tranche de 50 km', () => {
-    expect(stageCount(200, undefined, undefined, catA)).toBe(5);
-    expect(stageCount(250, undefined, undefined, catA)).toBe(6);
+  it('sans base de route : au plus 4 Étapes, quelle que soit la distance (EDOC 8 l.40 « entre 2 et 4 étapes »)', () => {
+    expect(etapes({ km: 151 }, undefined, catA)).toBe(4);
+    expect(etapes({ km: 1000 }, undefined, catA)).toBe(4);
   });
-  it('bonus d’Étapes (règle voyage-etapes-supplementaires) : +N additif', () => {
-    expect(stageCount(10, 2, undefined, catA)).toBe(3); // 1 + 2
-    expect(stageCount(75, 3, undefined, catA)).toBe(6); // 3 + 3
-    expect(stageCount(10, 0, undefined, catA)).toBe(1); // bonus 0 = inerte
+  it('le catalogue règle la tranche de km et les Étapes supplémentaires', () => {
+    expect(etapes({ km: 41 }, undefined, catA)).toBe(1);
+    expect(etapes({ km: 41 }, undefined, catB)).toBe(5); // ceil(41 / 20) = 3, + 2
+    expect(etapes({ km: 10, etapes: 1 }, undefined, catB)).toBe(3);
   });
-  it('bonus négatif ignoré (jamais < base)', () => {
-    expect(stageCount(75, -3, undefined, catA)).toBe(3);
-  });
-  it('le catalogue fixe le bonus absent et préserve un bonus explicite de zéro', () => {
-    expect(stageCount(10, undefined, undefined, catA)).toBe(1);
-    expect(stageCount(10, undefined, undefined, catB)).toBe(3);
-    expect(stageCount(10, 0, undefined, catB)).toBe(1);
+  it('les Étapes supplémentaires ne s’ajoutent qu’actives, à leur nombre (EDOC 8 l.40 « de 2 ou plus »)', () => {
+    expect(etapes({ km: 10, etapes: 1 }, undefined, catBAvec(false, 3))).toBe(1);
+    expect(etapes({ km: 10, etapes: 1 }, undefined, catBAvec(true, 3))).toBe(4);
   });
 });
 
-describe('stageCount — modificateur de Mouvement du groupe (EDOC 8 l.25)', () => {
-  it('sans Mouvement de groupe fourni : aucun modificateur (comportement inchangé)', () => {
-    expect(stageCount(75, undefined, undefined, catA)).toBe(3);
+const aPied = (mouvementMin: number): GroupeEnRoute => ({ mouvementMin, enSelle: false });
+const enSelle = (mouvementMin: number): GroupeEnRoute => ({ mouvementMin, enSelle: true });
+
+describe('stageCount : les modificateurs du profil de voyage (EDOC 8 l.25 ; Lustria 83 l.15)', () => {
+  it('Mouvement ≤ 3, à pied ou en selle : le profil ajoute la règle `voyage-etapes-groupe-lent`, et la règle changée change le total', () => {
+    expect(etapes({ km: 0, etapes: 3 }, aPied(3), catA)).toBe(4);
+    expect(etapes({ km: 0, etapes: 3 }, enSelle(3), catA)).toBe(4);
+    expect(etapes({ km: 0, etapes: 3 }, aPied(3), catBAvec(false, 2))).toBe(5); // règle à 2
   });
-  it('Mouvement le plus faible ≤ 3 : +N Étapes (règle `voyage-etapes-groupe-lent`, défaut 1)', () => {
-    expect(stageCount(75, 0, 3, catA)).toBe(4); // 3 (base) + 1 (défaut de la règle)
-    expect(stageCount(10, 0, 1, catA)).toBe(2); // 1 (base) + 1
+  it('Mouvement entre 4 et 5 : aucun modificateur', () => {
+    expect(etapes({ km: 0, etapes: 3 }, enSelle(4), catA)).toBe(3);
+    expect(etapes({ km: 0, etapes: 3 }, aPied(5), catA)).toBe(3);
   });
-  it('deux catalogues distinguent les deux règles pour le même groupe lent', () => {
-    expect(stageCount(75, undefined, 3, catA)).toBe(4);
-    expect(stageCount(75, undefined, 3, catB)).toBe(7);
-    expect(stageCount(75, 0, 3, catB)).toBe(5);
+  it('tous en selle à Mouvement ≥ 6 : moitié arrondie à l’inférieur (maison), minimum 1', () => {
+    expect(etapes({ km: 0, etapes: 4 }, enSelle(6), catA)).toBe(2);
+    expect(etapes({ km: 0, etapes: 3 }, enSelle(8), catA)).toBe(1);
+    expect(etapes({ km: 0, etapes: 1 }, enSelle(6), catA)).toBe(1);
   });
-  it('Mouvement le plus faible entre 4 et 5 : aucun modificateur (ni bonus ni division)', () => {
-    expect(stageCount(75, 0, 4, catA)).toBe(3);
-    expect(stageCount(75, 0, 5, catA)).toBe(3);
+  it('un véhicule à Mouvement ≥ 6 ne divise pas : la moitié ne vaut que pour des montures', () => {
+    expect(etapes({ km: 0, etapes: 4 }, aPied(8), catA)).toBe(4);
   });
-  it('le moteur divise le nombre d’Étapes par deux si groupMinMovement vaut au moins 6', () => {
-    expect(stageCount(200, 0, 6, catA)).toBe(2); // base 5 → 2 (floor)
-    expect(stageCount(76, 0, 8, catA)).toBe(1);  // base 3 → 1 (floor)
+  it('les Étapes supplémentaires entrent avant les modificateurs', () => {
+    expect(etapes({ km: 0, etapes: 1 }, enSelle(6), catB)).toBe(1); // (1 + 2) / 2
+    expect(etapes({ km: 0, etapes: 4 }, enSelle(6), catB)).toBe(3); // (4 + 2) / 2
   });
-  it('division par deux : minimum 1 (l.25 « résultat minimum de 1 »)', () => {
-    expect(stageCount(10, 0, 6, catA)).toBe(1); // base 1 → floor(0.5) = 0 → plancher 1
+  it('les modificateurs s’appliquent dans l’ordre du profil, sur le total courant', () => {
+    expect(etapes({ km: 0, etapes: 4 }, enSelle(6), catA, AJOUT_D_ABORD)).toBe(2); // (4 + 1) / 2
+    expect(etapes({ km: 0, etapes: 4 }, enSelle(6), catA, MOITIE_D_ABORD)).toBe(3); // 4 / 2 + 1
   });
-  it('bonus d’Étapes (l.34) appliqué AVANT le modificateur de Mouvement (l.25)', () => {
-    expect(stageCount(10, 2, 6, catA)).toBe(1); // (1 + 2) = 3 → ÷2 = 1 (floor 1.5)
+  it('un ajout négatif retire des Étapes, minimum 1 (la forme de Lustria 83 l.15)', () => {
+    expect(etapes({ km: 0, etapes: 3 }, aPied(6), catA, JUNGLE)).toBe(2);
+    expect(etapes({ km: 0, etapes: 1 }, enSelle(8), catA, JUNGLE)).toBe(1);
+    expect(etapes({ km: 0, etapes: 3 }, aPied(3), catA, JUNGLE)).toBe(4);
+  });
+  it('sans groupe en route déterminé, aucun modificateur ne joue', () => {
+    expect(etapes({ km: 0, etapes: 4 }, undefined, catA)).toBe(4);
   });
 });
 
-describe('stageExposureDifficulty (EDOC 8 l.90) — difficulté du Test selon équipement', () => {
-  it('beau temps / sec : aucun Test', () => {
-    expect(stageExposureDifficulty('beau', false, false)).toBeNull();
-    expect(stageExposureDifficulty('sec', false, false)).toBeNull();
+describe('les Conditions du groupe en route (EDOC 8 l.25 ; contrat de `ConditionCtx.enRoute`)', () => {
+  const lent: Condition = { kind: 'mouvementDuGroupe', op: '<=', value: 3 };
+  const selle: Condition = { kind: 'groupeEnSelle' };
+  const sous = (c: Condition, groupe?: GroupeEnRoute) => evalCondition(c, { flags: {}, gameTime: 0, ...(groupe ? { enRoute: { groupe } } : {}) }, catA);
+  it('vraies sur le groupe qui les remplit, fausses sur un autre', () => {
+    expect([sous(lent, aPied(3)), sous(lent, aPied(4)), sous(selle, enSelle(4)), sous(selle, aPied(4))]).toEqual([true, false, true, false]);
   });
-  it('pluie/neige bien équipé (manteau + tente) : aucun Test', () => {
-    expect(stageExposureDifficulty('pluie', true, true)).toBeNull();
-    expect(stageExposureDifficulty('neige', true, true)).toBeNull();
+  it('fausses hors voyage (`enRoute` absent)', () => {
+    expect([sous(lent), sous(selle)]).toEqual([false, false]);
   });
-  it('pluie/neige, un seul manquant → Complexe (-10) ; les deux → Difficile (-20)', () => {
-    expect(stageExposureDifficulty('pluie', true, false)).toBe('complexe');
-    expect(stageExposureDifficulty('pluie', false, true)).toBe('complexe');
-    expect(stageExposureDifficulty('neige', false, false)).toBe('difficile');
+});
+
+/** Des temps de fixture sous des températures de fixture : une cadence de 4 h, de 2 h, aucune cadence, aucune température. */
+const sousLesTemperatures = (() => {
+  const source = { book: 'livre-meteo-de-test', page: 1 };
+  const [FRISQUET, MORDANT, TIEDE] = (['frisquet', 'mordant', 'tiede'] as const).map((id) => ({ id: idDeFixture('temperature', id) }));
+  return catalogueDeTest({
+    'weather.json': {
+      ...meteoA,
+      conditions: [
+        { id: 'pluie', label: 'Bruine de test', temperature: FRISQUET },
+        { id: 'neige', label: 'Neige de test', temperature: FRISQUET },
+        { id: 'pluie-diluvienne', label: 'Déluge de test', temperature: MORDANT },
+        { id: 'blizzard', label: 'Blizzard de test', temperature: MORDANT },
+        { id: 'sec', label: 'Sec de test', temperature: TIEDE },
+        { id: 'beau', label: 'Beau de test' },
+      ],
+      temperatures: [
+        { id: 'frisquet', label: 'Frisquet de test', testEveryHours: 4, difficulty: 'intermediaire', exposure: 'froid', source },
+        { id: 'mordant', label: 'Mordant de test', testEveryHours: 2, difficulty: 'intermediaire', exposure: 'froid', source },
+        { id: 'tiede', label: 'Tiède de test', source },
+      ],
+    },
   });
-  it('averse (pluie diluvienne) / blizzard : Test TOUJOURS, même manteau + tente (l.73)', () => {
-    expect(stageExposureDifficulty('pluie-diluvienne', true, true)).toBe('intermediaire');
-    expect(stageExposureDifficulty('blizzard', true, true)).toBe('intermediaire');
-    expect(stageExposureDifficulty('blizzard', true, false)).toBe('complexe');
-    expect(stageExposureDifficulty('blizzard', false, false)).toBe('difficile');
+})();
+
+describe('severiteDExposition (LDB 18 l.328) — la sévérité se dérive de la cadence de Test de la température du temps', () => {
+  it('4 h → difficile, 2 h → extrême, sans cadence ou sans température → clément', () => {
+    const temps: Weather[] = ['pluie', 'blizzard', 'sec', 'beau'];
+    expect(temps.map((w) => severiteDExposition(w, sousLesTemperatures))).toEqual(['difficile', 'extreme', 'clement', 'clement']);
   });
 });
 

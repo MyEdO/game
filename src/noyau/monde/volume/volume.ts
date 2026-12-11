@@ -7,13 +7,11 @@
 import {
   CHAMPS_DU_VOLUME,
   PREFIXE_TUILE_EFFONDREE,
-  crenellatedAt,
   heightAt,
-  piedDeLArete,
   tileAt,
-  tileCollapsed,
-  tuilesEffondreesSignature,
-  wallEnds,
+  structureIsDown,
+  PREFIXE_STRUCTURE_ABATTUE,
+  signatureDesFlags,
   type CellSide,
   type Scene,
   type SceneDuVolume,
@@ -26,7 +24,7 @@ import {
 import { sceneMetresPerTile } from '../../../geometry/grid';
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
-import { decorDuTerrain, terrainAbsent, terrainsAvecGlyphe } from '../terrain';
+import { decorDuTerrain, terrainsAvecGlyphe } from '../terrain';
 import { garanti } from '../../../lib/garanti';
 import { tableTotale } from '../../../lib/tableTotale';
 import { facesDuDessus } from './pente';
@@ -38,14 +36,13 @@ import type { Dir4, Dir8 } from '../../../geometry/dir8';
 import { ancreDuDecor } from '../footprint';
 import { piedDuDecor } from '../poseDuDecor';
 import { hash32, hash32AuMillieme } from '../../../lib/hash';
-import { jsonCanonique } from '../../../lib/jsonCanonique.mjs';
+import { jsonCanonique, memeJsonCanonique } from '../../../lib/jsonCanonique.mjs';
 import { enBase64 } from '../../../lib/base64';
 import { couleurDeMatiere, nomDeMatiere, recetteDeMatiere, tintVarFactor } from './matieres';
 import { faceDepthM } from './profondeur';
-import { crownFaces, cretesDePerimetre } from './creneaux';
-import { edgeAppearance } from './structures';
+import { couchesDuVolume, couronnesDesParcours, cretesDesFacades } from './creneaux';
+import { edgeAppearance, sommetDuMur } from './structures';
 import { edgeKey, facadeEdges } from '../facades';
-import { WALL_H_M } from '../iso';
 import { biasPoly, centreDeLaCarte, coplanarRanks, faceGeometry, faceQuadsOriented, trianglesDuPolygone, trianglesOrientes, type Tri } from './worldTris';
 import { buildRoofs, nappeKey } from './toits';
 import { ornementsDuBati, type OrnementDuBati } from './ornements';
@@ -131,9 +128,10 @@ const terrainDeLaMer = (cat: Catalogue) => garanti(terrainsAvecGlyphe(cat)['~'],
 interface GeometrieDuMonde {
   /**
    * 3 nombres par sommet, 3 sommets par triangle, dans le sens trigonométrique vu du dehors. Chaque triangle porte le
-   * dehors que lui donne la loi d'orientation (`orienterPoly`, `src/noyau/monde/volume/worldTris.ts`) : vers le haut
-   * une face horizontale, hors de la carte une face verticale ouverte (une falaise, une paroi), qui peut donc tourner
-   * le dos à la caméra ; le monde de Godot rend et touche le volume des deux côtés.
+   * dehors que lui donne la loi d'orientation (`orienterPoly`, `src/noyau/monde/volume/worldTris.ts`) : celui que la face
+   * porte (une paroi vers sa voisine plus basse, une coquille de décor vers son dehors), sinon vers le haut une face
+   * horizontale et hors de la carte une face verticale sans dehors (un montant) ; une face peut donc tourner le dos à la
+   * caméra, et le monde de Godot rend et touche le volume des deux côtés.
    */
   positions: number[];
   /** Normale unitaire de la face de chaque sommet, 3 nombres par sommet, hors des surfaces `priseSeulement`. */
@@ -160,7 +158,7 @@ interface GeometrieDuMonde {
  * Un morceau du volume (`MorceauDuMonde`) : les faces d'un genre des cases d'un bloc de `CASES_PAR_MORCEAU` ×
  * `CASES_PAR_MORCEAU` cases d'une couche de la scène, triangulées avec tout le volume. La face d'une case va au morceau
  * de sa case sur la carte (`caseSurLaCarte`, `cases`) : le sol, la mer, le décor à sa case d'ancrage, la crête à la case
- * crénelée qu'elle ceinture (`CreteDePerimetre.case`), quand la case de son arête peut sortir de la carte ; une face
+ * crénelée qui la porte (`CreteDePerimetre.case`), quand la case de son arête peut sortir de la carte ; une face
  * d'une couche absente de la scène (`Scene.layers`) va à la plus basse couche au-dessus d'elle, une face au-dessus de
  * la plus haute couche à aucun.
  */
@@ -186,9 +184,10 @@ export interface MorceauDuMonde extends GeometrieDuMonde {
  * @contrat Monde
  * Le volume du monde (`volumeDuMonde`, `src/noyau/monde/volume/volume.ts`) est la géométrie que les builders purs du
  * noyau dérivent de la scène, triangulée, orientée et colorée depuis la donnée : le sol de toutes les couches (terrain
- * par case et sa variance de teinte, relief, raccords, piliers), la crête qui ceinture chaque zone crénelée
- * (`cretesDePerimetre`, `src/noyau/monde/volume/creneaux.ts`, matière `structure--<id>` de l'apparence que porte
- * `Layer.crenellated`) et les décors, chacun modelé par la recette de son type (`facesDuDecor`,
+ * par case et sa variance de teinte, relief, raccords, piliers), la crête de chaque arête de façade couronnée
+ * (`cretesDesFacades`, `src/noyau/monde/volume/creneaux.ts`, matière `structure--<id>` de l'apparence à parapet de la
+ * façade), en volumes fermés posés sur sa maçonnerie (`couronnesDesParcours`), et les décors,
+ * chacun modelé par la recette de son type (`facesDuDecor`,
  * `src/noyau/monde/volume/propVolumes.ts`) : celui que le terrain pose sur chacune de ses cases (`decorDuTerrain`,
  * les arbres du bois), les entités `prop` de la scène et les ornements de son bâti (`ornementsDuBati`,
  * `src/noyau/monde/volume/ornements.ts` : décors de façade, souches des foyers à conduit et décors d'identité de
@@ -485,9 +484,6 @@ const decorPose = ({ pose, cell }: PoseAuVolume, mpt: number, cat: Catalogue): D
   return { pose, cell, faces: facesDuDecor(prop, ancrage, mpt, cat)! };
 };
 
-/** `a` et `b` sont-ils le même objet, sinon du même contenu (`jsonCanonique`) ? */
-const memeObjet = (a: unknown, b: unknown): boolean => a === b || jsonCanonique(a) === jsonCanonique(b);
-
 const memeCase = (a: Case, b: Case): boolean => a.x === b.x && a.y === b.y && a.z === b.z;
 
 /** La reprise de `avant` vaut-elle pour `scene` : mêmes dimensions, échelle, matières de relief et suite des couches ? */
@@ -495,7 +491,7 @@ function memeCadre(avant: EtatDuVolume, scene: Readonly<SceneDuVolume>): boolean
   const a = avant.scene;
   return a.dimensions.w === scene.dimensions.w && a.dimensions.h === scene.dimensions.h
     && sceneMetresPerTile(a) === sceneMetresPerTile(scene)
-    && memeObjet(a.reliefDefaults, scene.reliefDefaults)
+    && memeJsonCanonique(a.reliefDefaults, scene.reliefDefaults)
     && a.layers.length === scene.layers.length && a.layers.every((l, i) => l.z === scene.layers[i].z);
 }
 
@@ -507,8 +503,8 @@ function parArete(walls: readonly WallSeg[]): Map<string, WallSeg[]> {
 }
 
 /** Les cases `(x, y, z)` de `scene` dont le sol est à refaire depuis `avant` : dans toutes les couches, celles à
- *  `RAYON_DU_SOL` au plus d'une case dont la tuile, la hauteur, le crénelage ou un segment de `walls` (même objet, sinon
- *  même contenu) diffère ; et celles dont les montants diffèrent par contenu. */
+ *  `RAYON_DU_SOL` au plus d'une case dont la tuile, la hauteur ou un segment de `walls` (même objet, sinon même contenu)
+ *  diffère ; et celles dont les montants diffèrent par contenu (la voûte de `capsSolid` comprise). */
 function solARefaire(avant: EtatDuVolume, scene: Readonly<SceneDuVolume>, montants: EtatDuVolume['montants'], cat: Catalogue): (x: number, y: number, z: number) => boolean {
   const { w, h } = scene.dimensions;
   const a = avant.scene;
@@ -518,7 +514,7 @@ function solARefaire(avant: EtatDuVolume, scene: Readonly<SceneDuVolume>, montan
     for (let y = 0; y < h; y++)
       for (let x = 0; x < w; x++) {
         const change = couche !== a.layers[i] && (tileAt(a, x, y, z, cat) !== tileAt(scene, x, y, z, cat)
-          || heightAt(a, x, y, z) !== heightAt(scene, x, y, z) || crenellatedAt(a, x, y, z) !== crenellatedAt(scene, x, y, z));
+          || heightAt(a, x, y, z) !== heightAt(scene, x, y, z));
         if (change) touchees.push([x, y]);
       }
   });
@@ -526,7 +522,7 @@ function solARefaire(avant: EtatDuVolume, scene: Readonly<SceneDuVolume>, montan
     const [avantA, apresA] = [parArete(a.walls ?? []), parArete(scene.walls ?? [])];
     for (const cle of new Set([...avantA.keys(), ...apresA.keys()])) {
       const [sa, sb] = [avantA.get(cle) ?? [], apresA.get(cle) ?? []];
-      if (sa.length === sb.length && sa.every((s, i) => memeObjet(s, sb[i]))) continue;
+      if (sa.length === sb.length && sa.every((s, i) => memeJsonCanonique(s, sb[i]))) continue;
       for (const seg of [...sa, ...sb]) {
         touchees.push([seg.x, seg.y]);
         const voisine = NEIGHBOURS[seg.side as CellSide];
@@ -542,7 +538,7 @@ function solARefaire(avant: EtatDuVolume, scene: Readonly<SceneDuVolume>, montan
   for (const [z, parCase] of montants) {
     const anciens = avant.montants.get(z)!;
     for (const cle of new Set([...anciens.keys(), ...parCase.keys()]))
-      if (jsonCanonique(anciens.get(cle) ?? []) !== jsonCanonique(parCase.get(cle) ?? [])) montantsChanges.add(`${cle},${z}`);
+      if (!memeJsonCanonique(anciens.get(cle) ?? [], parCase.get(cle) ?? [])) montantsChanges.add(`${cle},${z}`);
   }
   return (x, y, z) => marquees[y * w + x] === 1 || montantsChanges.has(spaceCellKey(x, y, z));
 }
@@ -557,31 +553,11 @@ const memesFaces = (a: readonly FaceDuMorceau[], b: readonly FaceDuMorceau[]): b
       && f.rangs.length === g.rangs.length && f.rangs.every((r, j) => r === g.rangs[j]);
   });
 
-/** Les couches de `scene` vues par son volume, retenues par couches de la scène, tuiles effondrées
- *  (`tuilesEffondreesSignature`) et identité du catalogue (`terrainAbsent` lit les terrains). */
-const couchesRetenues = memoByRefDeps<SceneDuVolume['layers'], SceneDuVolume['layers']>();
-
-/** Les couches de `scene` vues par son volume : une tuile d'étage effondrée (`tileCollapsed`) y est absente
- *  (`terrainAbsent`), comme une case où rien n'est bâti, et garde sa crénelure ; sans tuile effondrée, les couches mêmes
- *  de la scène, et chaque couche sans tuile effondrée elle-même. */
-const couchesDuVolume = (scene: Readonly<SceneDuVolume>, cat: Catalogue): SceneDuVolume['layers'] => {
-  const signature = tuilesEffondreesSignature(scene);
-  if (!signature) return scene.layers;
-  const { w } = scene.dimensions;
-  return couchesRetenues(scene.layers, [signature, cat], () => scene.layers.map((couche) => {
-    const effondrees = couche.z > 0 ? couche.tiles.flatMap((_, i) => (tileCollapsed(scene, i % w, Math.floor(i / w), couche.z) ? [i] : [])) : [];
-    if (!effondrees.length) return couche;
-    const tiles = [...couche.tiles];
-    for (const i of effondrees) tiles[i] = terrainAbsent(cat);
-    return { ...couche, tiles };
-  }));
-};
-
 /** Le volume du monde de `entree` (`volumeDuMonde`), ses couches vues par lui (`couchesDuVolume`), et l'état
  *  d'où le suivant se reprend, calculé depuis `precedent` : `null`, ou un état d'un autre cadre (`memeCadre`),
  *  refait tout, comme un changement de catalogue. Sinon, seul ce que la différence touche se refait. Le sol de chaque case de chaque couche
  *  (`floorFaces`), à refaire selon `solARefaire` ; la mer de la flottaison de chaque navire (`terrainDeLaMer`, à la hauteur 0,
- *  à la place du sol de la scène hors de ses ponts) ; les crêtes des zones crénelées (`cretesDePerimetre`),
+ *  à la place du sol de la scène hors de ses ponts) ; les crêtes des façades couronnées (`cretesDesFacades`),
  *  reprises à contenu égal ; chaque décor posé (`posesDuVolume`) hors de ceux qu'une nappe porte
  *  (`PoseDeDecor.nappe`, `toitsDuMonde`), à son ancre, à son cap et sur son pied, repris à pose égale. Le rang
  *  coplanaire se calcule sur toutes les faces ; chaque face va au morceau de sa case sur la carte
@@ -613,7 +589,7 @@ export function volumeDepuis(
     const [x, y] = cle.split(',').map(Number);
     return [cle, avant?.mer.get(cle) ?? facesDuDessus({ x, y, h: 0, quarts: [], pente: false, marches: false, divisions: 1 }, terrainDeLaMer(cat))];
   }));
-  const cretes = cretesDePerimetre(scene, cat).map((c) => {
+  const cretes = cretesDesFacades(scene, cat).map((c) => {
     const cle = `${spaceCellKey(c.case.x, c.case.y, c.case.z)}|${edgeKey(c.arete)}`;
     const canon = jsonCanonique(c.faces);
     const ancienne = avant?.cretes.get(cle);
@@ -682,7 +658,7 @@ const projectionDuVolume = (scene: Scene): SceneDuVolume => tableTotale(CHAMPS_D
   : scene[c]) as SceneDuVolume;
 
 /** Le dernier volume calculé et son état de reprise, par l'identité du catalogue et les champs de la scène que lit le volume (`CHAMPS_DU_VOLUME`), les tuiles effondrées par la
- *  chaîne triée de leurs clés (`tuilesEffondreesSignature`) et les ids triés des décors servis. */
+ *  chaîne triée de leurs clés (`signatureDesFlags`) et les ids triés des décors servis. */
 const volumeRetenu = memoByDeps<{ volume: VolumeDuMonde; etat: EtatDuVolume }>();
 const volumeParScene = memoByRefDeps<Scene, VolumeDuMonde>();
 
@@ -693,7 +669,7 @@ export function volumeDuMonde(
 ): VolumeDuMonde {
   const selection = decorsServis ? [...decorsServis].sort() : [];
   return volumeParScene(scene, [cat, ...selection], () => {
-    const deps = [cat, ...CHAMPS_DU_VOLUME.map((c) => (c === 'flags' ? tuilesEffondreesSignature(scene) : scene[c])), ...selection];
+    const deps = [cat, ...CHAMPS_DU_VOLUME.map((c) => (c === 'flags' ? signatureDesFlags(scene, PREFIXE_TUILE_EFFONDREE) : scene[c])), ...selection];
     return volumeRetenu(deps, (precedent) => volumeDepuis(projectionDuVolume(scene), precedent?.value.etat ?? null, decorsServis, cat)).volume;
   });
 }
@@ -801,21 +777,23 @@ const couronnesRetenues = memoByDeps<NappeDuMonde[]>();
 const couronnesParScene = memoByRefDeps<Scene, NappeDuMonde[]>();
 
 /** Les couronnes crénelées des murs fortifiés de `scene` hors des ponts de ses navires (`aretesHorsDesNavires`), de
- *  toutes ses couches (`crownFaces`, apparence à `parapet`), une par arête, nommée par sa clé (`edgeKey`), posée au
- *  sommet de la face pleine du mur dressé à son pied (`piedDeLArete`, `wallHeightM`, sinon un étage) : l'hôte cache
- *  celles qui tombent avec leur mur (`couronnesAbattues`), chacune avec son empreinte. Mémoïsées par scène et catalogue,
+ *  toutes ses couches (apparence à `parapet`), une par arête droite, nommée par sa clé (`edgeKey`) : la part sur cette
+ *  arête de la couronne de son parcours (`couronnesDesParcours`), centrée sur le mur et posée au sommet de sa face
+ *  pleine (`sommetDuMur`). Un mur abattu (`structureIsDown`) n'en
+ *  porte aucune et ne fait partie d'aucun parcours : ses voisins finissent là par un bout libre ; un corps de garde
+ *  (`door`) en brèche garde la sienne sur son linteau. Chacune avec son empreinte. Mémoïsées par scène et catalogue,
  *  puis retenues sur leurs entrées (`couronnesRetenues`). PUR. */
 export function couronnesDuMonde(scene: Scene, cat: Catalogue = catalogueDuProcessus()): NappeDuMonde[] {
   const vue: SceneDesCouronnes = scene;
-  return couronnesParScene(scene, [cat], () => couronnesRetenues([cat, ...CHAMPS_DES_COURONNES.map((c) => vue[c])], () => {
+  return couronnesParScene(scene, [cat], () => couronnesRetenues([cat, ...CHAMPS_DES_COURONNES.map((c) => (c === 'flags' ? signatureDesFlags(vue, PREFIXE_STRUCTURE_ABATTUE) : vue[c]))], () => {
     const facades = facadeEdges(vue);
-    return aretesHorsDesNavires(vue, cat).flatMap((seg) => {
-      const app = edgeAppearance(facades.get(edgeKey(seg)), seg, cat);
-      if (!app.parapet) return [];
-      const [a, b] = wallEnds(seg);
-      const faces = crownFaces(app, a, b, piedDeLArete(vue, seg, cat) + (app.wallHeightM ?? WALL_H_M));
-      const listees = faces.map((face) => ({ face, cell: { x: seg.x, y: seg.y, z: seg.z ?? 0 } }));
-      return [nappe(vue, edgeKey(seg), listees, undefined, cat)];
+    const murs = aretesHorsDesNavires(vue, cat).flatMap((seg) => {
+      const apparence = edgeAppearance(facades.get(edgeKey(seg)), seg, cat);
+      if (!apparence.parapet || (seg.side !== 'N' && seg.side !== 'E')) return [];
+      if (seg.structure && !apparence.door && structureIsDown(vue, seg)) return [];
+      return [{ seg, arete: { x: seg.x, y: seg.y, side: seg.side, baseH: sommetDuMur(vue, seg, apparence, cat), apparence, dedans: 0 as const } }];
     });
+    const faces = couronnesDesParcours(murs.map((m) => m.arete), sceneMetresPerTile(vue));
+    return murs.map(({ seg }, i) => nappe(vue, edgeKey(seg), faces[i].map((face) => ({ face, cell: { x: seg.x, y: seg.y, z: seg.z ?? 0 } })), undefined, cat));
   }));
 }

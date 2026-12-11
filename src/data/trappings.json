@@ -7384,7 +7384,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 304
-    }
+    },
+    "specsSource": "lieuxDeLaCarte"
   },
   {
     "id": "document-legal",
@@ -9626,7 +9627,13 @@
           ]
         }
       }
-    }
+    },
+    "milieux": [
+      "foret-de-coniferes"
+    ],
+    "saisons": [
+      "automne"
+    ]
   },
   {
     "id": "cataplasme-de-guerison",
@@ -9711,7 +9718,13 @@
         ]
       }
     },
-    "dose": "blessureCritique"
+    "dose": "blessureCritique",
+    "milieux": [
+      "montagne"
+    ],
+    "saisons": [
+      "printemps"
+    ]
   },
   {
     "id": "potion-de-guerison",
@@ -9865,7 +9878,13 @@
     "consumableDuration": {
       "days": 1
     },
-    "dose": "jour"
+    "dose": "jour",
+    "milieux": [
+      "prairie"
+    ],
+    "saisons": [
+      "ete"
+    ]
   },
   {
     "id": "soude-commune",
@@ -9910,7 +9929,14 @@
         ]
       }
     },
-    "dose": "rencontre"
+    "dose": "rencontre",
+    "milieux": [
+      "foret-mixte"
+    ],
+    "saisons": [
+      "automne",
+      "hiver"
+    ]
   },
   {
     "id": "tonique-digestif",
@@ -10017,7 +10043,14 @@
         "kind": "sequence",
         "etapes": []
       }
-    }
+    },
+    "milieux": [
+      "foret-mixte"
+    ],
+    "saisons": [
+      "hiver",
+      "printemps"
+    ]
   },
   {
     "id": "racine-des-tombes",
@@ -10146,7 +10179,15 @@
     },
     "consumableDuration": {
       "days": 1
-    }
+    },
+    "milieux": [
+      "clairiere",
+      "cimetiere"
+    ],
+    "saisons": [
+      "automne",
+      "hiver"
+    ]
   },
   {
     "id": "rouille-mouchetee",
@@ -10203,7 +10244,13 @@
     },
     "consumableDuration": {
       "days": 1
-    }
+    },
+    "milieux": [
+      "colline"
+    ],
+    "saisons": [
+      "printemps"
+    ]
   },
   {
     "id": "assortiment-d-herbes",
@@ -17196,7 +17243,8 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 130
-    }
+    },
+    "specsSource": "lieuxDeLaCarte"
   },
   {
     "id": "peau-de-phoque",
@@ -17452,7 +17500,11 @@
           "sides": 10
         }
       }
-    }
+    },
+    "milieux": [
+      "prairie-temperee"
+    ],
+    "difficulteDesIngredients": 0
   },
   {
     "id": "concentre-de-pouvoir",
@@ -17482,7 +17534,11 @@
           }
         ]
       }
-    }
+    },
+    "milieux": [
+      "foret-temperee"
+    ],
+    "difficulteDesIngredients": 0
   },
   {
     "id": "lotion-capillaire",
@@ -17513,7 +17569,11 @@
           }
         ]
       }
-    }
+    },
+    "milieux": [
+      "regions-cotieres"
+    ],
+    "difficulteDesIngredients": -10
   },
   {
     "id": "musc-de-sanglier",
@@ -17563,7 +17623,11 @@
           "sides": 10
         }
       }
-    }
+    },
+    "milieux": [
+      "marais-tempere"
+    ],
+    "difficulteDesIngredients": 10
   },
   {
     "id": "nectar-de-beaute",
@@ -17602,7 +17666,11 @@
           "sides": 10
         }
       }
-    }
+    },
+    "milieux": [
+      "foret-temperee"
+    ],
+    "difficulteDesIngredients": -20
   },
   {
     "id": "nectar-de-veracite",
@@ -17640,7 +17708,11 @@
           "sides": 10
         }
       }
-    }
+    },
+    "milieux": [
+      "prairie-temperee"
+    ],
+    "difficulteDesIngredients": -20
   },
   {
     "id": "nectar-de-vitalite",
@@ -17680,7 +17752,11 @@
           "sides": 10
         }
       }
-    }
+    },
+    "milieux": [
+      "marais-tempere"
+    ],
+    "difficulteDesIngredients": -20
   },
   {
     "id": "panacea-universalis",
@@ -17766,7 +17842,11 @@
           }
         }
       ]
-    }
+    },
+    "milieux": [
+      "foret-temperee"
+    ],
+    "difficulteDesIngredients": -10
   },
   {
     "id": "potion-d-invisibilite",
@@ -17807,7 +17887,8 @@
     },
     "shape": {
       "id": "fiole"
-    }
+    },
+    "difficulteDesIngredients": -20
   },
   {
     "id": "potion-de-divination",
@@ -17840,7 +17921,11 @@
     },
     "shape": {
       "id": "fiole"
-    }
+    },
+    "milieux": [
+      "montagne"
+    ],
+    "difficulteDesIngredients": -10
   },
   {
     "id": "potion-de-focalisation",
@@ -17884,7 +17969,8 @@
     },
     "shape": {
       "id": "fiole"
-    }
+    },
+    "difficulteDesIngredients": -10
   },
   {
     "id": "potion-de-puissance",
@@ -17935,7 +18021,11 @@
     },
     "shape": {
       "id": "fiole"
-    }
+    },
+    "milieux": [
+      "foret-temperee"
+    ],
+    "difficulteDesIngredients": 0
   },
   {
     "id": "potion-de-vol",
@@ -17979,7 +18069,11 @@
     },
     "shape": {
       "id": "fiole"
-    }
+    },
+    "milieux": [
+      "montagne"
+    ],
+    "difficulteDesIngredients": -20
   },
   {
     "id": "tonifiant-de-lucidite",
@@ -18045,7 +18139,30 @@
           "sides": 10
         }
       }
-    }
+    },
+    "milieux": [
+      "prairie-temperee"
+    ],
+    "difficulteDesIngredients": -10
+  },
+  {
+    "id": "ingredients-de-potion",
+    "type": "trappings",
+    "label": "Ingrédients de potion",
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": null,
+    "qualities": [],
+    "price": null,
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 160,
+      "note": "VDM 12 l.364"
+    },
+    "specsSource": "potions"
   },
   {
     "id": "les-ecrits-de-sedelmann",

@@ -4,13 +4,16 @@
  * ligne émise est donc celle que le Codex affiche) et ses `tests` (le `FlowTest` d'un Test qu'elle nomme,
  * Difficulté comprise). #1173
  *
- * À la première lecture d'une fiche sous un catalogue, l'index vérifie ses clés contre le vocabulaire
- * de `ruleRefs.ts` (`RANGEES_DE_REGLE`, `TESTS_DE_REGLE`).
+ * À la première lecture d'une fiche sous un catalogue, l'index vérifie les clés de sa fiche de BASE et de ses variantes
+ * contre le vocabulaire de `ruleRefs.ts` (`RANGEES_DE_REGLE`, `TESTS_DE_REGLE`), puis indexe celles de son entrée
+ * effective : ses rangées EN VIGUEUR (`rangeesEnVigueur`), qu'une variante peut vider ou que son livre retire.
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, entreeBruteDe, entreeDe, offertASonEdition, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import type { PorteeDAssaut } from '../data/schemas/grammaire/mecanique';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { DIFFICULTY_MODIFIERS, type ModLine } from './types';
+import { modificateurDeDifficulte, type LigneDeModificateur, type ModLine } from './types';
+import type { Coeur } from './modeleDeProgression';
 import { findTierEntry } from './tables';
 import {
   RANGEES_DE_REGLE, TESTS_DE_REGLE,
@@ -21,37 +24,70 @@ type RegleData = EntreeDuDataset<'regles'>;
 type RangeeDeRegleData = NonNullable<RegleData['rangees']>[number];
 type TestDeRegleData = NonNullable<RegleData['tests']>[number];
 
-/** Index des entrées d'une fiche, contrôlé contre les clés déclarées dans le vocabulaire. */
+/** Contrôle les clés d'une fiche contre celles que déclare le vocabulaire : ni manquante, ni inconnue. */
 function champDeLaFiche<C extends 'rangees' | 'tests'>(
   id: string, fiche: RegleData | undefined, champ: C, attendues: readonly string[], nom: string,
-): Map<string, NonNullable<RegleData[C]>[number]> {
+): void {
   if (!fiche) throw new Error(`Règle « ${id} » : aucune fiche dans regles.json.`);
-  type Entree = NonNullable<RegleData[C]>[number];
-  const lues = new Map(((fiche[champ] ?? []) as Entree[]).map((r) => [r.id, r]));
+  const lues = new Set([fiche, ...(fiche.variants ?? [])].flatMap((f) => ((f[champ as 'rangees'] ?? []) as { id: string }[]).map((r) => r.id)));
   const manquantes = attendues.filter((cle) => !lues.has(cle));
-  const inconnues = [...lues.keys()].filter((cle) => !attendues.includes(cle));
+  const inconnues = [...lues].filter((cle) => !attendues.includes(cle));
   if (manquantes.length || inconnues.length)
     throw new Error(`Règle « ${id} » : ${champ} manquantes [${manquantes.join(', ')}], inconnues [${inconnues.join(', ')}] (${nom}, ruleRefs.ts).`);
-  return lues;
 }
 
-function indexDuChamp<R extends string, C extends 'rangees' | 'tests'>(
-  vocabulaire: Readonly<Record<R, readonly string[]>>, champ: C, nom: string,
-): (id: R, cat: Catalogue) => Map<string, NonNullable<RegleData[C]>[number]> {
-  type Entree = NonNullable<RegleData[C]>[number];
-  const fiches = memoParIdentite((_cat: Catalogue) => new Map<R, Map<string, Entree>>());
+function indexDuChamp<R extends string, E extends { readonly id: string }>(
+  vocabulaire: Readonly<Record<R, readonly string[]>>, champ: 'rangees' | 'tests', nom: string,
+  lire: (fiche: RegleData | undefined, cat: Catalogue) => readonly E[],
+): (id: R, cat: Catalogue) => Map<string, E> {
+  const fiches = memoParIdentite((_cat: Catalogue) => new Map<R, Map<string, E>>());
   return (id, cat) => {
     const index = fiches(cat);
     const connus = index.get(id);
     if (connus) return connus;
-    const lus = champDeLaFiche(id, entreeDe('regles', id, cat), champ, vocabulaire[id], nom);
+    champDeLaFiche(id, entreeBruteDe('regles', id, cat), champ, vocabulaire[id], nom);
+    const lus = new Map(lire(entreeDe('regles', id, cat), cat).map((r) => [r.id, r]));
     index.set(id, lus);
     return lus;
   };
 }
 
-const rangees = indexDuChamp(RANGEES_DE_REGLE, 'rangees', 'RANGEES_DE_REGLE');
-const tests = indexDuChamp(TESTS_DE_REGLE, 'tests', 'TESTS_DE_REGLE');
+/** L'échelle d'un palier sous chaque cœur : la valeur au `4e`, le DR au `5e`. LDB 12 l.92-94 ; CRB 024 l.67-75 */
+const ECHELLE_DU_PALIER: Record<Coeur, 'valeur' | 'dr'> = { '4e': 'valeur', '5e': 'dr' };
+
+/** Le cœur des livres qui n'en déclarent aucun, les suppléments, que l'Appendice I convertit. CRB 116 l.3-19 */
+const COEUR_DES_SUPPLEMENTS: Coeur = '4e';
+
+/** Une rangée en vigueur sous un catalogue : la rangée de la fiche effective, son échelle et son modificateur, nul pour
+ *  une source (`sens`), qui n'en porte aucun. */
+export interface RangeeEnVigueur {
+  readonly id: string;
+  readonly rangee: RangeeDeRegleData;
+  readonly echelle: 'valeur' | 'dr' | 'source';
+  readonly mod: number;
+}
+
+/** Le modificateur de la rangée `r` sous `coeur`, converti par l'Appendice I quand son livre est d'un autre cœur.
+ *  LDB 12 l.92-94 ; CRB 024 l.67-75 ; CRB 116 l.17-19 */
+function lecture(r: RangeeDeRegleData, coeur: Coeur, converti: boolean): Pick<RangeeEnVigueur, 'echelle' | 'mod'> {
+  if (r.sens !== undefined) return { echelle: 'source', mod: 0 };
+  if (r.dr !== undefined) return { echelle: 'dr', mod: r.dr };
+  if (r.palier !== undefined) return { echelle: ECHELLE_DU_PALIER[coeur], mod: modificateurDeDifficulte(r.palier, coeur) };
+  return converti ? { echelle: 'dr', mod: r.valeur! / 10 } : { echelle: 'valeur', mod: r.valeur! };
+}
+
+/** Les rangées EN VIGUEUR de la fiche effective `fiche` sous `cat` : aucune quand son livre n'est pas offert au cœur de la
+ *  partie, celles de sa fiche sinon, lues sous ce cœur. Seule lecture des rangées, pour le moteur comme pour le Codex.
+ *  CRB 116 l.3-19 ; #1816 */
+export function rangeesEnVigueur(fiche: RegleData, cat: Catalogue): RangeeEnVigueur[] {
+  const coeur = coeurDeLaPartie(cat);
+  if (!fiche.rangees?.length || !offertASonEdition(fiche, coeur, cat)) return [];
+  const converti = (entreeDe('books', fiche.source.book, cat)?.coeur ?? COEUR_DES_SUPPLEMENTS) !== coeur;
+  return fiche.rangees.map((rangee) => ({ id: rangee.id, rangee, ...lecture(rangee, coeur, converti) }));
+}
+
+const rangees = indexDuChamp(RANGEES_DE_REGLE, 'rangees', 'RANGEES_DE_REGLE', (f, cat) => (f ? rangeesEnVigueur(f, cat) : []));
+const tests = indexDuChamp(TESTS_DE_REGLE, 'tests', 'TESTS_DE_REGLE', (f) => f?.tests ?? []);
 
 /** Un Test que nomme une règle, tel que son ouvreur le pose : compétence, Difficulté et libellé de l'entrée. */
 export type TestNomme = Readonly<TestDeRegleData['test'] & { label: string }>;
@@ -64,50 +100,62 @@ export function testDeRegle<R extends RegleATest>(
   return { ...structuredClone(entree.test), label: entree.label };
 }
 
-/** La rangée `cle` de la règle `id`. */
-export function rangeeDeRegle<R extends RegleChiffree>(
-  id: R, cle: RangeeDe<R>, cat: Catalogue = catalogueDuProcessus(),
-): RangeeDeRegleData {
-  return rangees(id, cat).get(cle)!;
-}
-
-/** Les rangées de la règle `id`, dans l'ordre de sa fiche. */
+/** Les rangées en vigueur de la règle `id`, dans l'ordre de sa fiche. */
 export function rangeesDeRegle(id: RegleChiffree, cat: Catalogue = catalogueDuProcessus()): RangeeDeRegleData[] {
-  return [...rangees(id, cat).values()];
+  return [...rangees(id, cat).values()].map((r) => r.rangee);
 }
 
-/** Le modificateur d'une rangée : celui de son palier, ou sa valeur nue. */
-export const modDeRangee = (r: RangeeDeRegleData): number => (r.palier !== undefined ? DIFFICULTY_MODIFIERS[r.palier] : r.valeur!);
-
-/** Le modificateur de la rangée `cle` de la règle `id`. */
-export function modDeRegle<R extends RegleChiffree>(
-  id: R, cle: RangeeDe<R>, cat: Catalogue = catalogueDuProcessus(),
-): number {
-  return modDeRangee(rangeeDeRegle(id, cle, cat));
+/** La rangée `cle` de la règle `id` quand elle est en vigueur sous `cat`, pour qui lit un champ de la rangée et non sa ligne. */
+export function rangeeDeRegle<R extends RegleChiffree>(id: R, cle: RangeeDe<R>, cat: Catalogue): RangeeDeRegleData | undefined {
+  return rangees(id, cat).get(cle)?.rangee;
 }
 
-const ligne = (id: RegleChiffree, r: RangeeDeRegleData, value: number): ModLine =>
-  ({ label: r.label, value, famille: r.famille, ref: refDeRegle(id) });
+/** Ce que précise une lecture de rangée : `ajuste` transforme le modificateur LU, dans l'échelle de la rangée, quand une
+ *  autre règle le module (Salve par tir, Ambidextre, Tireur embusqué) ; `canal`, la portée de l'attaque qui la lit. */
+export interface LectureDeRangee {
+  ajuste?: (base: number) => number;
+  canal?: Exclude<PorteeDAssaut, 'all'>;
+}
+
+function ligne(id: RegleChiffree, { rangee: r, echelle }: RangeeEnVigueur, mod: number): LigneDeModificateur {
+  switch (echelle) {
+    case 'source': return { label: r.label, famille: r.famille, ref: refDeRegle(id), sens: r.sens!, cause: `regles/${id}/${r.id}` };
+    case 'dr': return { label: r.label, famille: r.famille, ref: refDeRegle(id), dr: mod };
+    case 'valeur': return { label: r.label, famille: r.famille, ref: refDeRegle(id), value: mod };
+  }
+}
+
+const vise = (r: RangeeEnVigueur, canal: LectureDeRangee['canal']): boolean =>
+  canal === undefined || r.rangee.canal === undefined || r.rangee.canal === 'all' || r.rangee.canal === canal;
 
 /**
- * La `ModLine` de la rangée `cle` de la règle `id` : libellé, famille et renvoi de la fiche. `ajuste`
- * transforme le modificateur LU quand une autre règle le module (Salve par tir, Ambidextre, Tireur
- * embusqué) ; il reçoit toujours la valeur de la donnée.
+ * La ligne de la rangée `cle` de la règle `id` : libellé, famille et renvoi de la fiche, de valeur, de DR ou de source
+ * selon la rangée en vigueur ; `null` quand elle n'est pas en vigueur sous le catalogue (variante qui la retire, livre retiré)
+ * ou ne vise pas le `canal` lu.
  */
 export function ligneDeRegle<R extends RegleChiffree>(
-  id: R, cle: RangeeDe<R>, opts: { ajuste?: (base: number) => number } = {}, cat: Catalogue = catalogueDuProcessus(),
-): ModLine {
-  const r = rangeeDeRegle(id, cle, cat);
-  const base = modDeRangee(r);
-  return ligne(id, r, opts.ajuste ? opts.ajuste(base) : base);
+  id: R, cle: RangeeDe<R>, opts: LectureDeRangee = {}, cat: Catalogue = catalogueDuProcessus(),
+): LigneDeModificateur | null {
+  const r = rangees(id, cat).get(cle);
+  return r && vise(r, opts.canal) ? ligne(id, r, opts.ajuste ? opts.ajuste(r.mod) : r.mod) : null;
+}
+
+/** `ligneDeRegle` d'un lecteur dont le Test n'a que la colonne de valeur : une rangée en vigueur de DR ou de source y est
+ *  une donnée que ce lecteur ne sait pas compter, et LÈVE. */
+export function ligneDeValeur<R extends RegleChiffree>(
+  id: R, cle: RangeeDe<R>, opts: LectureDeRangee = {}, cat: Catalogue = catalogueDuProcessus(),
+): ModLine | null {
+  const l = ligneDeRegle(id, cle, opts, cat);
+  if (l && !('value' in l)) throw new Error(`Règle « ${id} » : la rangée « ${cle} » n'est pas de valeur sous ce catalogue, et son lecteur n'a que la colonne de valeur.`);
+  return l;
 }
 
 /** Le renvoi Codex d'une règle chiffrée, pour une ligne dont la valeur est CALCULÉE hors de ses rangées
  *  (le résidu d'un tir dévié). Une valeur littérale à côté de lui est refusée (`rule-refs.test.ts`). */
 export const refDeRegle = (id: RegleChiffree): CodexTarget => ({ category: 'regles', id });
 
-/** La ligne du palier (`findTierEntry`) atteint par `n` parmi les rangées à `seuil` ; `null` sous le plus bas. */
-export function ligneParSeuil(id: RegleChiffree, n: number, cat: Catalogue = catalogueDuProcessus()): ModLine | null {
-  const r = findTierEntry(rangeesDeRegle(id, cat).filter((x): x is RangeeDeRegleData & { seuil: number } => x.seuil !== undefined), n);
-  return r ? ligne(id, r, modDeRangee(r)) : null;
+/** La ligne du palier (`findTierEntry`) atteint par `n` parmi les rangées en vigueur à `seuil` ; `null` sous le plus bas. */
+export function ligneParSeuil(id: RegleChiffree, n: number, cat: Catalogue = catalogueDuProcessus()): LigneDeModificateur | null {
+  const r = findTierEntry([...rangees(id, cat).values()].filter((x): x is RangeeEnVigueur & { rangee: { seuil: number } } => x.rangee.seuil !== undefined).map((x) => ({ ...x, seuil: x.rangee.seuil })), n);
+  return r ? ligne(id, r, r.mod) : null;
 }

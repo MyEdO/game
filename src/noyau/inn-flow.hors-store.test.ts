@@ -4,6 +4,7 @@ import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catal
 import { texteDeLEnjeu } from '../data/schemas/catalogue/enjeux';
 import { MINUTES_PER_DAY, dayIndex } from '../engine/clock';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { LIVRE_DES_COMPETENCES } from '../engine/competencesDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { recueillirLesRumeurs } from './innFlow';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
@@ -17,6 +18,7 @@ import type { WorldMap } from './worldMap';
 import { stacks } from '../engine/conditions';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -132,6 +134,7 @@ interface OffreDAubergeDuBanc {
 function catalogueAuberge(offre: OffreDAubergeDuBanc, avecEnjeu = true): Catalogue {
   const refs = catalogueDeTest({});
   return catalogueDeTest({
+    'regles.json': LIVRE_DES_COMPETENCES['regles.json'],
     'skills.json': [{
       id: competence, type: 'skills', label: offre.skillLabel, desc: 'Compétence du banc',
       characteristic: offre.characteristic, acces: 'base', source,
@@ -179,13 +182,13 @@ describe('Recueillir des informations sous le Catalogue du jeu', () => {
       const step = get().pendingCascade?.participants[0];
       expect(step).toMatchObject({
         kind: 'rumeurDAuberge', actorId: porteur.id, difficulty: offre.difficulty,
-        label: `${porteur.label} — ${offre.label} (${offre.skillLabel})`,
+        label: `${offre.label} (${offre.skillLabel})`, // le testeur se désigne : le libellé ne le nomme pas (#6561)
         rollLabel: offre.skillLabel, base, target, stake: { key: enjeu },
       });
       if (!step || !step.stake || !('key' in step.stake)) throw new Error('Enjeu d’auberge absent de la cascade');
       expect(texteDeLEnjeu(step.stake.key, cat)?.texte).toBe(`Enjeu de ${offre.label}`);
 
-      const echec = { ...step, result: { roll: 98, target: step.target!, sl: -3, success: false, isDouble: false } };
+      const echec = { ...step, result: { roll: 98, target: step.target!, sl: drFixe(-3), success: verdictFixe(false), isDouble: false } };
       set({ pendingCascade: null });
       applierDe(step.kind)!(lire, set, echec, porteur, { steps: [echec], index: 0 });
       expect(get().gameTime).toBe(avant);

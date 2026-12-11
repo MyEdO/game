@@ -1,3 +1,4 @@
+import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { runEnemyAI, aiTurnLog, clearAiTurnLog } from '../combatFlow';
@@ -6,24 +7,43 @@ import { resolveRecoverTest } from './recover';
 import { makeRNG } from '../../engine/dice';
 import { opposedTest, REPLIS_DEUX_CIBLES } from '../../engine/tests';
 import { JET_DE_TEST } from '../../engine/tests.testkit';
-import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { REGLES_DU_COMBAT } from '../../engine/armesDeTest.testkit';
+import { catalogueDeTest, livreDe, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Combatant, Difficulty } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE } from '../monde/sceneCatalogue.testkit';
+import { LIVRE_D_AMBIANCE } from '../monde/ambianceCatalogue.testkit';
 
 const DEUX_JETS = { attacker: JET_DE_TEST, defender: JET_DE_TEST };
 
-let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+const etat = { type: 'etats', source: { book: 'livre-de-base', page: 168 }, marqueCouleur: '#779966' } as const;
+// LDB 16 l.64, l.66
+const empetre = { ...etat, id: 'empetre', label: 'Empêtré', gating: { movement: 'none' }, recover: {
+  characteristic: 'force', opposedBy: 'source', enjeu: 'Se libérer.', form: 'descripteur',
+} } as const;
+// LDB 16 l.11, l.90
+const extenue = { ...etat, id: 'extenue', label: 'Exténué', passive: [{ op: 'testMod', amount: -10 }], perStack: true } satisfies NonNullable<LivreDeTest['etats.json']>[number];
+const catalogue = catalogueDeTest({
+  'reglesOptionnelles.json': [...REGLES_DU_COMBAT, {
+    id: 'combat-cadavre-recent', type: 'reglesOptionnelles', label: 'Cadavre récent', ref: 'LDB 85 l.17',
+    group: 'Combat', kind: 'flag', default: true,
+  }, {
+    id: 'magie-vdm-incantation', type: 'reglesOptionnelles', label: 'Incantation révisée', ref: 'VDM 02 l.5-7',
+    group: 'Magie', kind: 'flag', default: false,
+  }],
+  'encumbranceTiers.json': LIVRE_DU_PERSONNAGE['encumbranceTiers.json'],
+  'terrains.json': LIVRE_DE_SCENE['terrains.json'],
+  'lightLevels.json': LIVRE_D_AMBIANCE['lightLevels.json'],
+  'actions.json': [{
+    id: 'liberation-du-temoin', type: 'actions', label: 'Se libérer', icon: 'action/se-liberer', surface: 'grille',
+    gate: ['action-libre', 'etat-porte', 'etat-recuperable-par-test', 'remede-atteignable'],
+    run: 'seRemettreDeLEtat', coutAction: 'action', rule: { id: 'empetre', type: 'etat' }, rendu: null,
+  }],
+  'etats.json': [empetre, extenue],
+});
 
-/**
- * Voie IA du Test de RÉCUPÉRATION opposé (`runEnemyAI`, `case 'liberation'`) — `LDB 12 l.160`.
- *
- * « Vous pouvez utiliser votre Action pour retirer l'État *Empêtré* en réussissant un Test opposé
- * **de Force** contre la source de cet empêtrement » (`LDB 16 l.66`).
- *
- * Jumelle de `recover-departage-nue.hors-store.test` (voie joueur) : la résolution INLINE de l'IA passe les deux
- * valeurs NUES par le canal `bases` d'`opposedTest`, donc AUCUN départage n'y retombe sur les cibles.
- */
+let banc: Banc;
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue }); });
 
 const CHARS = (force: number) => ({
   'capacite-de-combat': 40, 'capacite-de-tir': 40, force, endurance: 40, initiative: 30,
@@ -35,7 +55,7 @@ function combatant(p: Partial<Combatant> & { id: string; force: number }): Comba
   return blessuresSurLeProfil({
     label: p.label ?? p.id, kind: p.kind ?? 'heros',
     characteristics: CHARS(p.force) as never,
-    wounds: blessuresDeBase(12), advantage: 0, conditions: [], movement: 4,
+    wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [MELEE], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [], talents: [], traits: [], psychState: [], engagedWith: [], size: 'moyenne',
     fortune: 0, resilience: 0, pos: { x: 1, y: 1 },
@@ -46,8 +66,6 @@ function combatant(p: Partial<Combatant> & { id: string; force: number }): Comba
 const scene = () =>
   ({ id: 's', label: '', dimensions: { w: 12, h: 12 }, layers: [{ z: 0, tiles: Array(144).fill('herbe') }], entities: [], dialogues: [], triggers: [], encounters: [], flags: {} } as never);
 
-/** Entrave = héros Force NUE 50 (1 Exténué → 40 testés) ; Empêtré = ennemi Force NUE 60 (3 Exténué →
- *  30 testés). Les valeurs TESTÉES s'inversent par rapport aux NUES : le départage à DR égal se voit. */
 function setBattle(activeId: string) {
   const src = combatant({
     id: 'h', label: 'Héros', force: 50, pos: { x: 9, y: 9 },
@@ -74,7 +92,7 @@ describe('LDB 12 l.160 — la récupération opposée de l’IA départage sur l
 
   it('TÉMOIN : la sonde `REPLIS_DEUX_CIBLES` compte bien un opposé roulé SANS nue', () => {
     const avant = REPLIS_DEUX_CIBLES.count;
-    opposedTest(DEUX_JETS, 30, 40, makeRNG(1));
+    opposedTest(DEUX_JETS, 30, 40, makeRNG(1), undefined, undefined, undefined, catalogue);
     expect(REPLIS_DEUX_CIBLES.count, 'sonde inerte : la preuve ci-dessous ne vaudrait rien').toBe(avant + 1);
   });
 
@@ -101,10 +119,8 @@ describe('LDB 12 l.166 — la Difficulté de `recover` s’applique à l’ACTEU
 
   function sousRecuperation<T>(patch: { difficulty?: Difficulty; opposedDifficulty?: Difficulty }, corps: () => T): T {
     const avant = banc.getState().catalogue;
-    const livre = livreDe(avant);
-    const etats = livre['etats.json']?.map((etat) =>
-      etat.id === 'empetre' && etat.recover ? { ...etat, recover: { ...etat.recover, ...patch } } : etat);
-    banc.recomposer(catalogueDeTest({ ...livre, 'etats.json': etats }));
+    const variante = { ...empetre, recover: { ...empetre.recover, ...patch } };
+    banc.recomposer(catalogueDeTest({ ...livreDe(catalogue), 'etats.json': [variante, extenue] }));
     try {
       return corps();
     } finally {
@@ -116,14 +132,14 @@ describe('LDB 12 l.166 — la Difficulté de `recover` s’applique à l’ACTEU
     const nominal = (() => {
       setBattle('e');
       const foe = banc.getState().battle!.combatants.find((c) => c.id === 'e')!;
-      foe.kind = 'heros'; // acteur PILOTÉ : le flux différé (pending) est celui du joueur
+      foe.kind = 'heros';
       banc.getState().seRemettreDeLEtat('empetre');
       banc.getState().jetLancer('recuperation');
       return banc.getState().pendingStateRecovery!;
     })();
     expect([nominal.difficulty, nominal.roll!.target, nominal.opponentRoll!.target]).toEqual(['intermediaire', 30, 40]);
 
-    const devie = sousRecuperation({ difficulty: 'difficile' }, () => { // −20 (`DIFFICULTY_MODIFIERS`)
+    const devie = sousRecuperation({ difficulty: 'difficile' }, () => {
       setBattle('e');
       const foe = banc.getState().battle!.combatants.find((c) => c.id === 'e')!;
       foe.kind = 'heros';
@@ -153,11 +169,9 @@ describe('LDB 12 l.166 — la Difficulté de `recover` s’applique à l’ACTEU
     });
     expect(joueur.opponentRoll!.target, 'voie joueur : entrave 40 + Difficile').toBe(20);
 
-    // Voie IA : sa résolution est instantanée ; un tirage où l'issue BASCULE avec la Difficulté de
-    // l'entrave, rejoué par l'IA sous la donnée déviante, ne libère que si l'IA l'a roulée.
     const issue = (seed: number, entrave: Difficulty) => {
       seedBattleRng(seed);
-      return opposedTest(DEUX_JETS, 30, 40, battleRng(), 'intermediaire', entrave, { attacker: 60, defender: 50 }).attackerWins;
+      return opposedTest(DEUX_JETS, 30, 40, battleRng(), 'intermediaire', entrave, { attacker: 60, defender: 50 }, catalogue).attackerWins;
     };
     const seed = Array.from({ length: 200 }, (_, i) => i + 1).find((n) => issue(n, 'difficile') && !issue(n, 'intermediaire'));
     expect(seed, 'aucun tirage ne départage les deux Difficultés').toBeDefined();

@@ -2,6 +2,7 @@
  * L'infirmerie soigne les bêtes qui suivent le groupe (#6145) : patientes comme les membres, soignées par le Test que
  * le soigneur ouvre sur elles (`bestHealerFor`), un soin de Blessures par rencontre. LDB 09 l.521-528
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
@@ -11,6 +12,7 @@ import { refusDeLActeALInfirmerie } from './acteDeSoin';
 import { refusDeSoins } from './medicFlow';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -18,7 +20,7 @@ const g = () => banc.getState();
 
 const CHARS = { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 30, sociabilite: 30 };
 const heros = (id: string, skills: string[]): Combatant => blessuresSurLeProfil({
-  id, label: id, kind: 'heros', characteristics: { ...CHARS }, conditions: [], talents: [], weapons: [], advantage: 0,
+  id, label: id, kind: 'heros', characteristics: { ...CHARS }, conditions: [], talents: [], weapons: [], advantage: elanFixe(0),
   skills: skills.map((s) => ({ id: s, advances: 30, characteristic: 'intelligence' as const })),
   pos: { x: 0, y: 0 }, wounds: blessuresDeBase(12), fortune: 0, resilience: 0, movement: 4,
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -36,7 +38,7 @@ const blessuresDuChien = () => {
 function soignerAvecSucces(): void {
   g().jetLancer('soins');
   const ph = garanti(g().pendingHeal, 'soins', 'soin lancé');
-  banc.setState({ pendingHeal: { ...ph, roll: 10, success: true, sl: 2 } });
+  banc.setState({ pendingHeal: { ...ph, roll: 10, success: verdictFixe(true), sl: drFixe(2) } });
   g().jetValider('soins');
 }
 function poser(party: Combatant[]): void {

@@ -10,17 +10,19 @@ import {
   forcedPaceBeastCheck,
   ligneAllureForcee,
 } from './vehicle';
-import { modDeRegle, refDeRegle } from './reglesChiffrees';
+import { ligneDeRegle, refDeRegle } from './reglesChiffrees';
+import { montantDe } from './types';
 import { desEnSuite } from './dice.testkit';
-import { adresseDeTest, catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { adresseDeTest, catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { bibliothequeDe, composer, entreeDe } from '../data/schemas/catalogue/catalogue';
 
 const source = { book: 'livre-de-vehicules-du-temoin', page: 1 };
 const vehicule = (id: string, endurance: number, B: number): NonNullable<LivreDeTest['vehicles.json']>[number] =>
   ({ id, type: 'vehicles', label: `Véhicule ${id}`, source, hull: { char: { endurance, B }, bodyShape: 'vehicule', propulsion: 'terrestre' } });
 
-/** Deux coques déclarées, la table des Problèmes de véhicule (EDOC 07 l.259-286) et la fiche du pas de course (EDOC 07 l.229). */
+/** Les règles des Tests, deux coques déclarées, la table des Problèmes de véhicule (EDOC 07 l.259-286) et la fiche du pas de course (EDOC 07 l.229). */
 const cat = catalogueDeTest({
+  'reglesOptionnelles.json': REGLES_DES_FLUX,
   'vehicles.json': [vehicule('voiture-temoin', 45, 50), vehicule('charrette-temoin', 25, 10)],
   'problemes-vehicule.json': {
     id: 'problemes-vehicule', type: 'problemes-vehicule', label: 'Problèmes du témoin', die: { n: 1, sides: 100 }, source,
@@ -125,9 +127,9 @@ describe('réparation terrestre d’un véhicule (EDOC 07 l.349-353)', () => {
 
 describe('course forcée d’un attelage (EDOC 07 l.229, l.253)', () => {
   it('pénalité cumulative par kilomètre DÉJÀ couru, lue à sa fiche ; réussite → aucune bête éprouvée', () => {
-    const parKm = modDeRegle('allure-forcee-attelage', 'par-km', cat);
+    const parKm = montantDe(ligneDeRegle('allure-forcee-attelage', 'par-km', undefined, cat)!);
     const r = forcedPaceCheck({ jetConduite: JET_DE_TEST, valeurConduite: 45, kmDejaCourus: 2, animaux: [{ valeurResistance: 40 }], rng: script(20) }, cat);
-    expect(r.ligne?.value).toBe(2 * parKm);
+    expect(r.ligne && montantDe(r.ligne)).toBe(2 * parKm);
     expect(r.conduite.target).toBe(45 + 2 * parKm);
     expect(r.retourAuPas).toBe(false);
     expect(r.animaux).toEqual([]);
@@ -159,9 +161,17 @@ describe('course forcée d’un attelage (EDOC 07 l.229, l.253)', () => {
 
   it('le modificateur de l.229 est une SOURCE UNIQUE (le 1ᵉʳ km ne nomme aucune ligne)', () => {
     expect(ligneAllureForcee(0, cat)).toBeNull();
-    expect(ligneAllureForcee(3, cat)).toMatchObject({ ref: refDeRegle('allure-forcee-attelage'), value: 3 * modDeRegle('allure-forcee-attelage', 'par-km', cat) });
+    expect(ligneAllureForcee(3, cat)).toMatchObject({ ref: refDeRegle('allure-forcee-attelage'), value: 3 * montantDe(ligneDeRegle('allure-forcee-attelage', 'par-km', undefined, cat)!) });
     // Le composeur ne recalcule rien : il délègue au même résolveur.
     expect(forcedPaceCheck({ jetConduite: JET_DE_TEST, valeurConduite: 45, kmDejaCourus: 3, animaux: [], rng: script(20) }, cat).ligne).toEqual(ligneAllureForcee(3, cat));
+  });
+
+  it('sous le cœur 5e, la pénalité convertie compte au DR du Test, jamais à sa cible (CRB 116 l.17-19 ; CRB 024 l.58-63)', () => {
+    const cat5e = composer(bibliothequeDe(cat), { regles: cat.composition.regles, coeur: '5e' });
+    const auKm = (km: number) => forcedPaceCheck({ jetConduite: JET_DE_TEST, valeurConduite: 45, kmDejaCourus: km, animaux: [], rng: script(20) }, cat5e);
+    const [premier, troisieme] = [auKm(0), auKm(2)];
+    expect(troisieme.ligne).toMatchObject({ ref: refDeRegle('allure-forcee-attelage'), dr: -2 });
+    expect([troisieme.conduite.target, troisieme.conduite.sl]).toEqual([premier.conduite.target, premier.conduite.sl - 2]);
   });
 
   it('le jet de bête est EXTRACTIBLE (forcedPaceBeastCheck) et rend le MÊME résultat que le composeur', () => {

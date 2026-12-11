@@ -1,5 +1,7 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
+import { testeurDOffice } from './rollSeam';
 import { itemFromTrappingById } from '../engine/items';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
@@ -9,10 +11,10 @@ import { runDailyUpkeep, type DeferredUpkeepTest } from './upkeep';
 import { dayIndex } from '../engine/clock';
 import { travelActivitySpec, type ActivityDef } from '../engine/activities';
 import { inexplique, soutienDe, jetDe } from './cascade.testkit';
-import { skillBaseValue, testValue, partyAssisted } from '../engine/skills';
+import { skillBaseValue, testValue } from '../engine/skills';
 import { applierDe } from './cascade';
-import { clampTarget } from '../engine/tests';
-import { DIFFICULTY_MODIFIERS, type Combatant, type Difficulty } from '../engine/types';
+import { clampTarget, cibleDuTest } from '../engine/tests';
+import { modificateurDeDifficulte, type Combatant, type Difficulty } from '../engine/types';
 import { rule } from '../engine/policy';
 import { lignesDe, renvoieA } from '../engine/modLine.testkit';
 import { RULE_REF } from '../engine/ruleRefs';
@@ -37,7 +39,7 @@ function hero(p: Partial<Combatant>): Combatant {
   return blessuresSurLeProfil({
     id: 'h1', label: 'Héros', kind: 'heros',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 35, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 35, sociabilite: 30 },
-    wounds: blessuresDeBase(12, 10), advantage: 0, conditions: [], movement: 4,
+    wounds: blessuresDeBase(12, 10), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [], talents: [], fortune: 0, resilience: 0,
     pos: { x: 1, y: 1 }, ...p,
@@ -74,7 +76,7 @@ describe('Naufrage — Natation montée par `rollStep` (#1153 L3)', () => {
     expect(step.base, 'Niveau de Compétence NU (LDB 09 l.17)').toBe(nue);
     expect(step.difficulty, 'la ligne DIT sa Difficulté (#1072)').toBe(diff);
     // CIBLE : la valeur de Test jetée, États compris, plus la Difficulté.
-    expect(step.target).toBe(clampTarget(jetee + DIFFICULTY_MODIFIERS[diff]).target);
+    expect(step.target).toBe(clampTarget(cibleDuTest(jetee + modificateurDeDifficulte(diff, '4e'))).target);
     expect(inexplique(step), 'aucune chip « autres » : l’État est nommé').toBe(0);
   });
 });
@@ -103,7 +105,7 @@ describe('Nuit — contagion / cauchemars / entretien différé montés par `rol
     const jeteeRes = testValue(dormeur, { skill: { id: 'resistance' } });
     expect(jeteeRes, 'l’État sépare la nue de la valeur jetée — sinon le test ne prouve rien').toBeLessThan(nueRes);
     expect(contagion.base).toBe(nueRes);
-    expect(contagion.target).toBe(clampTarget(jeteeRes + DIFFICULTY_MODIFIERS.accessible).target);
+    expect(contagion.target).toBe(clampTarget(cibleDuTest(jeteeRes + modificateurDeDifficulte('accessible', '4e'))).target);
     expect(inexplique(contagion), 'aucune chip « autres » sur la Contagion').toBe(0);
 
     const cauchemar = jetDe(steps.find((s) => s.kind === 'cauchemar')!);
@@ -113,7 +115,7 @@ describe('Nuit — contagion / cauchemars / entretien différé montés par `rol
     const jeteeCalme = testValue(dormeur, { skill: { id: 'calme' } });
     expect(jeteeCalme, 'l’État doit séparer la nue de la valeur jetée').toBeLessThan(nueCalme);
     expect(cauchemar.base).toBe(nueCalme);
-    expect(cauchemar.target).toBe(clampTarget(jeteeCalme + DIFFICULTY_MODIFIERS.facile).target);
+    expect(cauchemar.target).toBe(clampTarget(cibleDuTest(jeteeCalme + modificateurDeDifficulte('facile', '4e'))).target);
     expect(inexplique(cauchemar), 'aucune chip « autres » sur les Cauchemars').toBe(0);
   });
 
@@ -149,7 +151,7 @@ describe('Nuit — contagion / cauchemars / entretien différé montés par `rol
     expect(etat).toBeLessThan(0);
 
     // CIBLE : la valeur de Test jetée, plus la Difficulté et la pénalité cumulative.
-    expect(faim!.target).toBe(clampTarget(jetee + DIFFICULTY_MODIFIERS.intermediaire - 20).target);
+    expect(faim!.target).toBe(clampTarget(cibleDuTest(jetee + modificateurDeDifficulte('intermediaire', '4e') - 20)).target);
     const st = deferredUpkeepSteps(get(), [faim!])[0];
     expect(inexplique(st), 'aucune chip « autres » sur un Test d’entretien').toBe(0);
   });
@@ -210,16 +212,16 @@ describe('Nuit — contagion / cauchemars / entretien différé montés par `rol
     // RAW verbatim (LDB 09 l.485) : « effectuez un Test de Résistance à l'alcool Intermédiaire (+0) ».
     expect(st.rollLabel, 'plus de « Résistance » générique en position de compétence').toBe("Résistance à l'alcool");
     expect(st.base).toBe(skillBaseValue(ivre, { skill: { id: 'resistance-a-l-alcool' }, characteristic: 'endurance' }));
-    expect(st.target).toBe(clampTarget(testValue(ivre, { skill: { id: 'resistance-a-l-alcool' }, characteristic: 'endurance' }) + DIFFICULTY_MODIFIERS.intermediaire).target);
+    expect(st.target).toBe(clampTarget(cibleDuTest(testValue(ivre, { skill: { id: 'resistance-a-l-alcool' }, characteristic: 'endurance' }) + modificateurDeDifficulte('intermediaire', '4e'))).target);
     expect(inexplique(st)).toBe(0);
   });
 });
 
 /**
  * VOLET A (#1153) — les 5 lignes que `restFlow` montait HORS monteur : leur cible sortait d'un
- * helper qui intégrait déjà la Difficulté ou la pénalité (`forcedMarchTarget`, `exposureTarget`),
+ * helper qui intégrait déjà la Difficulté ou la pénalité (`forcedMarchTarget`),
  * donc ni le cliquet lexical ni `inexplique` ne les voyaient. L'abri de fortune était l'angle mort
- * DOUBLE (Soutien de `partyAssisted` fondu dans la base, `target = base`).
+ * DOUBLE (Soutien du testeur fondu dans la base, `target = base`).
  */
 describe('Nuit — les 5 étapes de `restFlow` montées par `rollStep` (#1153 volet A)', () => {
   const restPending = (party: Combatant[], lodging: string): PendingRest => ({
@@ -243,7 +245,7 @@ describe('Nuit — les 5 étapes de `restFlow` montées par `rollStep` (#1153 vo
     const jetee = testValue(marcheur, { skill: { id: 'resistance' }, characteristic: 'endurance' });
     expect(jetee, 'l’État sépare la nue de la valeur jetée').toBeLessThan(nue);
     expect(st.base, 'la base n’est plus `forcedMarchTarget` (valeur FONDUE)').toBe(nue);
-    expect(st.target).toBe(clampTarget(jetee + DIFFICULTY_MODIFIERS.intermediaire).target);
+    expect(st.target).toBe(clampTarget(cibleDuTest(jetee + modificateurDeDifficulte('intermediaire', '4e'))).target);
     expect(inexplique(st)).toBe(0);
   });
 
@@ -260,7 +262,7 @@ describe('Nuit — les 5 étapes de `restFlow` montées par `rollStep` (#1153 vo
     expect(jetee, 'l’État sépare la nue de la valeur jetée — sinon le test ne prouve rien').toBeLessThan(nue);
     expect(st.base).toBe(nue);
     expect((st.mods ?? []).reduce((s, m) => s + m.value, 0)).toBe(jetee - nue);
-    expect(st.target).toBe(clampTarget(jetee + DIFFICULTY_MODIFIERS.accessible).target);
+    expect(st.target).toBe(clampTarget(cibleDuTest(jetee + modificateurDeDifficulte('accessible', '4e'))).target);
     expect(inexplique(st)).toBe(0);
   });
 
@@ -279,10 +281,10 @@ describe('Nuit — les 5 étapes de `restFlow` montées par `rollStep` (#1153 vo
     const { steps } = buildNightCascade(get, set, restPending([meneur, aide], 'dehors'), { fedDaily: true });
     const st = jetDe(steps.find((s) => s.kind === 'abri-de-fortune')!);
 
-    const assiste = partyAssisted(get().party, { skill: { id: 'survie-en-exterieur' } })!;
+    const assiste = testeurDOffice({ membres: get().party }, { skill: { id: 'survie-en-exterieur' } }, 'sansSiege')!;
     expect(assiste.support.bonus, 'l’aide doit réellement soutenir — sinon le test ne prouve rien').toBeGreaterThan(0);
-    // CIBLE : la valeur de l'aidé (`partyAssisted`), Soutien compris, plus la Difficulté.
-    expect(st.target).toBe(clampTarget(assiste.value + DIFFICULTY_MODIFIERS.intermediaire).target);
+    // CIBLE : la valeur de l'aidé, Soutien compris, plus la Difficulté.
+    expect(st.target).toBe(clampTarget(cibleDuTest(assiste.value + modificateurDeDifficulte('intermediaire', '4e'))).target);
     expect(soutienDe(st), 'le Soutien a SA ligne, distincte de la base').toBe(assiste.support.bonus);
     expect(st.base, 'Niveau de Compétence NU du meneur').toBe(skillBaseValue(assiste.actor, { skill: { id: 'survie-en-exterieur' } }));
     expect(inexplique(st)).toBe(0);
@@ -307,7 +309,7 @@ describe('Nuit — les 5 étapes de `restFlow` montées par `rollStep` (#1153 vo
     const jetee = testValue(transi, { skill: { id: 'resistance' } });
     expect(st.base).toBe(nue);
     expect((st.mods ?? []).reduce((s, m) => s + m.value, 0)).toBe(jetee - nue - pen);
-    expect(st.target).toBe(clampTarget(jetee + DIFFICULTY_MODIFIERS.intermediaire - pen).target);
+    expect(st.target).toBe(clampTarget(cibleDuTest(jetee + modificateurDeDifficulte('intermediaire', '4e') - pen)).target);
     expect(inexplique(st)).toBe(0);
   });
 
@@ -328,7 +330,7 @@ describe('Nuit — les 5 étapes de `restFlow` montées par `rollStep` (#1153 vo
     const st = jetDe(bande);
     expect(st.label).toBe("Résistance à l'alcool");
     expect(st.base, 'base NUE — l’État a sa chip').toBe(skillBaseValue(ivre, { skill: { id: 'resistance-a-l-alcool' }, characteristic: 'endurance' }));
-    expect(st.target).toBe(clampTarget(testValue(ivre, { skill: { id: 'resistance-a-l-alcool' }, characteristic: 'endurance' }) + DIFFICULTY_MODIFIERS.intermediaire).target);
+    expect(st.target).toBe(clampTarget(cibleDuTest(testValue(ivre, { skill: { id: 'resistance-a-l-alcool' }, characteristic: 'endurance' }) + modificateurDeDifficulte('intermediaire', '4e'))).target);
     expect(inexplique(st)).toBe(0);
   });
 });
@@ -345,7 +347,7 @@ describe('Infirmerie / Activité — cibles montées par `rollLine` (#1153 L3)',
     get().ouvrirLeMedecin('al');
     const ph = get().pendingHeal!;
     // Aucun soutien possible (le patient n'a pas Guérison) → la cible est celle du soigneur seul.
-    expect(ph.target).toBe(clampTarget(testValue(doc, { skill: { id: 'guerison' } }) + DIFFICULTY_MODIFIERS[ph.difficulty]).target);
+    expect(ph.target).toBe(clampTarget(cibleDuTest(testValue(doc, { skill: { id: 'guerison' } }) + modificateurDeDifficulte(ph.difficulty, '4e'))).target);
     expect(ph.skillValue).toBe(testValue(doc, { skill: { id: 'guerison' } }));
   });
 
@@ -363,7 +365,7 @@ describe('Infirmerie / Activité — cibles montées par `rollLine` (#1153 L3)',
     expect(sg.difficulty).toBe('accessible');
     const ps = get().pendingSurgery!;
     // La cible ne vaut PLUS la compétence nue : elle porte la Difficulté de l'opération engagée.
-    expect(ps.target).toBe(clampTarget(sg.skill + DIFFICULTY_MODIFIERS.accessible).target);
+    expect(ps.target).toBe(clampTarget(cibleDuTest(sg.skill + modificateurDeDifficulte('accessible', '4e'))).target);
   });
 
   it('Activité d’interlude : `travelActivitySpec` pose la cible ÉCRÊTÉE que le jet subira', () => {
@@ -374,6 +376,6 @@ describe('Infirmerie / Activité — cibles montées par `rollLine` (#1153 L3)',
     const activite: ActivityDef = { id: 'ragot-complexe', type: 'activities', label: 'Ragot', icon: 'navigation/activite', source: { book: 'livre-de-base', page: 1 }, contexts: ['interlude'], tests: [{ skill: { id: 'ragot' }, difficulty: 'complexe' }] };
     const pick = travelActivitySpec(h, activite)!;
     expect(pick.value).toBe(testValue(h, { skill: { id: 'ragot' } }));
-    expect(pick.target).toBe(clampTarget(pick.value + DIFFICULTY_MODIFIERS.complexe).target);
+    expect(pick.target).toBe(clampTarget(cibleDuTest(pick.value + modificateurDeDifficulte('complexe', '4e'))).target);
   });
 });

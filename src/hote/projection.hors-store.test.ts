@@ -1,10 +1,11 @@
+import { garanti } from '../lib/garanti';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { refDeRegle } from '../engine/reglesChiffrees';
 import { describe, it, expect, onTestFinished, vi } from 'vitest';
 import { nouvelEntete, ouvrirLaPartie } from './partieDeTest';
 import { champDuClic, clicDuCombattant, occupantsEnVue, projeter, PROJECTION_SANS_BORNE, terrainEnVue, type EtatPourLaProjection } from './projection';
 import { emptyScene, type Scene } from '../noyau/monde/scene';
 import { placeCombatant } from '../noyau/monde/spawn';
-import { RULE_REF } from '../engine/ruleRefs';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
 import { CLIC_DU_CHAMP } from '../noyau/index';
 import { porteurDObjetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
@@ -304,10 +305,11 @@ describe('projection du temps, du voyage et de la carte', () => {
     const { banc, route } = surLaCarte(8 * 60);
     const ambiant = ouvrirLeBanc();
     const cat = ambiant.getState().catalogue;
-    const document = cat['rencontres-edoc.json']!;
-    const rencontre = document.tables.positives[0];
+    const tables = cat['tables.json']!;
+    const document = garanti(tables.filter((t) => t.kind === 'tiree').find((t) => t.nature === 'rencontre'), 'tables.json', 'table de rencontre');
+    const rencontre = document.entries[0];
     const evenement = {
-      source: { table: 'rencontres-positives', id: rencontre.id }, title: rencontre.label, text: rencontre.desc,
+      source: { table: document.id, id: garanti(rencontre.id, document.id, 'id de rangée') }, title: garanti(rencontre.label, document.id, 'libellé de rangée'),
       jet: { naturel: 5, effectif: 5 },
     };
     const jour = { kmFrom: 0, kmTo: 4, hours: 2, lines: [], events: [evenement] };
@@ -321,11 +323,7 @@ describe('projection du temps, du voyage et de la carte', () => {
       const dansLaPlage = (rangee: typeof rencontre) => ({ ...rangee, min: de.n, max: de.n * de.sides });
       banc.recomposer(catalogueDeTest({
         ...bibliothequeDe(cat), regles: cat.composition.regles,
-        'rencontres-edoc.json': { ...document, die: de, tables: {
-          positives: [dansLaPlage(rencontre)],
-          fortuites: [dansLaPlage(document.tables.fortuites[0])],
-          dangereuses: [dansLaPlage(document.tables.dangereuses[0])],
-        } },
+        'tables.json': tables.map((t) => (t === document ? { ...document, die: de, entries: [dansLaPlage(rencontre)] } : t)),
       }));
       expect(catalogueDu({})).toBe(cat);
       banc.setState({ travelRecap: null, travelPlan: { ...plan, evenements: [evenement] } });
@@ -411,7 +409,7 @@ describe('le terrain en vue (`terrainEnVue`)', () => {
       expect(terrainEnVue({ ...etat })).toBe(terrain);
       const ailleurs = terrainEnVue({ ...etat, partyPos: { ...etat.partyPos, z: autre } });
       expect(ailleurs).not.toBe(terrain);
-      expect(ailleurs.decors.filter((d) => d.pos[2] !== autre)).toEqual([]);
+      expect(ailleurs.decors.filter(({ pos: [x, y, z] }) => ailleurs.cases[y * ailleurs.w + x]?.z !== z), 'chaque décor à la couche montrée de sa case').toEqual([]);
       expect(terrainEnVue(etat)).toEqual(terrain);
     } finally {
       partie.fermer();
@@ -438,7 +436,7 @@ describe('le couvert de l’aperçu (`combat.apercu.couvert`, #5217)', () => {
       placeCombatant(cible!, abritee, { x: 8, y: 8 });
       banc.setState({ scene: abritee, battle: { ...b, turn: b.order.indexOf(tireur.id), action: null, movementUsed: 0, acted: false, preview: { kind: 'attaque', targetId: cible!.id } } });
       const apercu = () => projeter(banc.getState() as EtatPourLaProjection, 0, 0, PROJECTION_SANS_BORNE).combat!.apercu!;
-      expect(apercu().couvert, 'la Structure à ossature de bois abrite la cible (AA 10 l.23)').toMatchObject({ value: -10, ref: RULE_REF['cible-sous-couverture'] });
+      expect(apercu().couvert, 'la Structure à ossature de bois abrite la cible (AA 10 l.23)').toMatchObject({ value: -10, ref: refDeRegle('cible-sous-couverture') });
       banc.setState({ scene: { ...abritee, walls: [] } });
       expect(apercu().couvert).toBeNull();
     } finally {

@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
 import { aiOvercastPlan, overcastTargetCandidates } from './combatFlow';
 import { chooseEnemyAction, type EnemyTurnInput, type CastableSpell } from './monde/ai';
@@ -11,6 +12,7 @@ import type { Combatant, Weapon } from '../engine/types';
 import type { CastResult } from '../engine/magic';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
+import { drFixe } from '../engine/tests.testkit';
 
 /**
  * IA — ÉVALUATEUR DE SORT op-driven (remplace `aiBestMissile`/`aiFocusPlan`/`aiAreaSpell`, supprimés).
@@ -27,7 +29,7 @@ function foeAt(id: string, x: number, y: number): Combatant {
     id, label: id, kind: 'heros',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12),
-    advantage: 0, conditions: [], weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
+    advantage: elanFixe(0), conditions: [], weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [], talents: [], movement: 4, pos: { x, y },
   }) as Combatant;
 }
@@ -49,7 +51,7 @@ function castable(over: Partial<CastableSpell> & { id?: string } = {}): Castable
 describe('opValue / spellActionValue — un sort de dégâts vaut des Blessures, missile ou pas', () => {
   const caster = (): Combatant => (blessuresSurLeProfil({
     id: 'e', label: 'e', kind: 'ennemi', characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 40, agilite: 40, dexterite: 40, intelligence: 60, 'force-mentale': 60, sociabilite: 40 },
-    wounds: blessuresDeBase(12), advantage: 0, conditions: [], weapons: [], armour: {} as never, skills: [], talents: [], movement: 4, pos: { x: 0, y: 0 },
+    wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], weapons: [], armour: {} as never, skills: [], talents: [], movement: 4, pos: { x: 0, y: 0 },
   }) as Combatant);
   const enemy = (): Combatant => foeAt('h', 3, 0);
 
@@ -79,7 +81,7 @@ describe('chooseEnemyAction — sorts (énumération op-driven)', () => {
   function mk(id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }, opts: Partial<Combatant> = {}): Combatant {
     return blessuresSurLeProfil({
       id, label: id, kind, pos, wounds: blessuresDeBase(10), weapons: [MELEE],
-      characteristics: {} as never, advantage: 0, conditions: [], armour: {} as never,
+      characteristics: {} as never, advantage: elanFixe(0), conditions: [], armour: {} as never,
       skills: [], talents: [], movement: 4, ...opts,
     }) as Combatant;
   }
@@ -232,7 +234,7 @@ describe('chooseEnemyAction — sorts (énumération op-driven)', () => {
 // ════════════════════════════════════════════════════════════════════════════════════════════════
 /** Jet d'incantation du Carreau tel que `evaluateCasting` le rend : son NI effectif figé (`niRequired`). */
 const jetDuCarreau = (cast: boolean, sl: number): CastResult =>
-  ({ cast, sl, niRequired: findSpellById('carreau')!.cn!, roll: 50, target: 60, isCritical: false, isFumble: false });
+  ({ cast, sl: drFixe(sl), niRequired: findSpellById('carreau')!.cn!, roll: 50, target: 60, isCritical: false, isFumble: false });
 
 describe('aiOvercastPlan — Surincantation automatique de l’IA (LDB 47 l.28-31)', () => {
   const eusapia = () => creatureToCombatant(findCreatureById('eusapia-balacanon')!, 'e1', { x: 0, y: 0 });
@@ -295,7 +297,7 @@ describe('aiOvercastPlan — axe Dégâts (VDM 02 l.198, option `magie-vdm-incan
 describe('aiOvercastPlan — Bénédictions, Miracles et sorts non Projectile', () => {
   afterEach(() => retablirLaPartie('priere-repetee-peche'));
   const guerison = findSpellById('benediction-de-guerison')!; // Contact, Cible 1, Instantanée
-  const jet = (sl: number): CastResult => ({ cast: true, sl, niRequired: 0, roll: 10, target: 60, isCritical: false, isFumble: false });
+  const jet = (sl: number): CastResult => ({ cast: true, sl: drFixe(sl), niRequired: 0, roll: 10, target: 60, isCritical: false, isFumble: false });
   const pose = (id: string, kind: 'heros' | 'ennemi', x: number, y = 0, manque = 3): Combatant => {
     const c = { ...foeAt(id, x, y), kind };
     return { ...c, wounds: { ...c.wounds, current: c.wounds.max - manque } };

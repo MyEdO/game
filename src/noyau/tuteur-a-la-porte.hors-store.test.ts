@@ -22,6 +22,7 @@ import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import type { CleDeProgression } from '../engine/modeleDeProgression';
 import type { ModificateurDIntermede } from './opsDIntermede';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 const source4e = { book: 'livre-de-base', page: 1 };
 const source5e = { book: 'core-rulebook-5e', page: 1 };
@@ -92,7 +93,7 @@ describe('T4 — Apprentissage 4e : le dé du tuteur à la porte, le prix au Tes
   it('(c) Test raté : le tuteur est payé quand même, la tentative comptée', () => {
     const banc = ouvrir('4e', 5000);
     pratiquer(banc.getState, HEROS, APPRENDRE_4E, { talentId: TALENT, tuteur: 7 });
-    banc.setState((s) => ({ pendingActivity: { ...garanti(s.pendingActivity, HEROS, 'jet d’Activité'), roll: 95, success: false, sl: -3 } }));
+    banc.setState((s) => ({ pendingActivity: { ...garanti(s.pendingActivity, HEROS, 'jet d’Activité'), roll: 95, success: verdictFixe(false), sl: drFixe(-3) } }));
     banc.getState().jetValider('activite');
     expect([bourse(banc), banc.getState().interlude?.perHero[HEROS]?.learnFails?.[TALENT], restantes(banc)]).toEqual([5000 - 84, 1, 1]);
   });

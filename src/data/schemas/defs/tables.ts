@@ -9,12 +9,14 @@ import { nommerChamps, metaDesChamps } from '../grammaire/meta';
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { couvertureDeclareeDuDe, type TableTiree } from '../grammaire/couverture-table';
-import { catalogStakeSchema, executeesDe, mecaniqueDe, REGIMES_DU_MONDE } from '../grammaire/mecanique';
+import { catalogStakeSchema, executeesDe, mecaniqueDe, REGIMES_DE_SCENE, REGIMES_DU_MONDE } from '../grammaire/mecanique';
 import { estNomDOpDuGroupe, estOpDeLaBourseDuGroupe } from '../../../engine/ops';
 import { flowPorteUneOp, type Flow } from '../../../engine/flowCore';
 import { MODELES_DE_PROGRESSION } from '../../../engine/modeleDeProgression';
-import { maisonSchema, plageOuverteSchema } from '../grammaire/valeurs';
+import { ecartsDeCouverture, enumNomme, maisonSchema, plageOuverteSchema } from '../grammaire/valeurs';
+import { estUneFaute, ref } from '../grammaire/ref';
 import { META_PROSE, champsProse, proseAdressable } from '../grammaire/prose';
+import { remplacementDeTableSchema } from '../grammaire/campagne';
 
 export const file = 'tables.json';
 export const famille = 'entite';
@@ -22,18 +24,31 @@ export const famille = 'entite';
 /** La poussée d'une rangée se joue sur la grille du combat (`crochetDePoussee`), tirée d'un conteneur qui l'admet (`tablesJoueesSans`). #5698 */
 const opsDeRangee = executeesDe(mecaniqueDe({ 'grantTrait.choix': 'admis', ...REGIMES_DU_MONDE, poussees: 'admis' }).gameOp);
 
+/** La conséquence d'une rangée d'une table de RENCONTRE (`nature: 'rencontre'`), une scène du groupe : la famille de scène.
+ *  Celle de toute autre table se restreint à la famille du monde (`conseqDuMonde`, `formeDeLaNature`). */
+const conseqDeScene = mecaniqueDe(REGIMES_DE_SCENE).flow;
+const conseqDuMonde = mecaniqueDe(REGIMES_DU_MONDE).flow;
+
 /** Une rangée peut porter un `id` stable (une rangée tirée par une étape de cascade, `TableStepRow.id`), l'adresse
  *  de sa prose au livre (`descRef`, jamais recopiée) et, après ses `ops` jouées d'office, sa `consequence` : la suite
- *  MÉCANIQUE en grammaire (`Flow`, Test et choix compris), comme la rangée d'événement de mer (`sea-events.json`),
- *  jouée par `runFlow` portée par le héros qui tire la rangée ; `maison`, la raison des valeurs que ses ops et sa
- *  conséquence posent là où le livre laisse la main au MJ (AGENTS.md règle 7). */
-const champsDeRangee = { ...plageOuverteSchema.shape, id: z.string().optional(), label: z.string().optional(), ops: opsDeRangee, consequence: mecaniqueDe(REGIMES_DU_MONDE).flow.optional(), maison: maisonSchema.optional() };
-const rangeeAdressee = proseAdressable(z.strictObject(champsDeRangee), { type: 'tables', exigeProse: false, porteurs: ['descRef'] }) as unknown as
-  z.ZodObject<typeof champsDeRangee & ReturnType<typeof champsProse>, z.core.$strict>;
-export const rangee = nommerChamps(rangeeAdressee.refine(({ ops }) => ops.length === 1 || !ops.some((op) => op.op === 'grantTrait' && op.choix), {
-  path: ['ops'],
-  message: 'L’octroi d’un Trait avec un choix est la seule opération de sa rangée.',
-}), { ...metaDesChamps(plageOuverteSchema, { exigees: true }), id: { label: 'identifiant' }, label: { label: 'Libellé' }, ...META_PROSE, ops: { label: 'Opérations' }, consequence: { label: 'Conséquence' }, maison: { label: 'Arbitrage maison' } });
+ *  MÉCANIQUE en grammaire (`Flow`, Test et choix compris) de la famille `conseq`, comme la rangée d'événement de mer
+ *  (`sea-events.json`), jouée par `runFlow` sous le porteur que nomme le site qui tire la rangée (`jouerLaRangee`) ;
+ *  `maison`, la raison des valeurs que ses ops et sa conséquence posent là où le livre laisse la main au MJ (AGENTS.md
+ *  règle 7). */
+function rangeeDeConsequence<C extends z.ZodType>(conseq: C) {
+  const champsDeRangee = { ...plageOuverteSchema.shape, id: z.string().optional(), label: z.string().optional(), ops: opsDeRangee, consequence: conseq.optional(), maison: maisonSchema.optional() };
+  const rangeeAdressee = proseAdressable(z.strictObject(champsDeRangee), { type: 'tables', exigeProse: false, porteurs: ['descRef'] }) as unknown as
+    z.ZodObject<typeof champsDeRangee & ReturnType<typeof champsProse>, z.core.$strict>;
+  return nommerChamps(rangeeAdressee.refine(({ ops }) => ops.length === 1 || !ops.some((op) => op.op === 'grantTrait' && op.choix), {
+    path: ['ops'],
+    message: 'L’octroi d’un Trait avec un choix est la seule opération de sa rangée.',
+  }), { ...metaDesChamps(plageOuverteSchema, { exigees: true }), id: { label: 'identifiant' }, label: { label: 'Libellé' }, ...META_PROSE, ops: { label: 'Opérations' }, consequence: { label: 'Conséquence' }, maison: { label: 'Arbitrage maison' } });
+}
+
+/** La rangée d'une table de `tables.json` : sa conséquence dans la famille de scène, restreinte hors rencontre (`formeDeLaNature`). */
+export const rangee = rangeeDeConsequence(conseqDeScene);
+/** La rangée d'un Événement de sorte d'Entreprise (`lieux-services.json`), jouée par héros : sa conséquence dans la famille du monde. ADE3 06 l.48 ; ADE3 09 l.83, l.87 */
+export const rangeeDuMonde = rangeeDeConsequence(conseqDuMonde);
 
 /** Les tables régionales, dont la rangée tirée une fois se joue pour chaque héros que vise la table
  *  (`finishRegionalEvent`, `noyau/interludeFlow.ts`). CRB 046 l.5 */
@@ -50,16 +65,61 @@ const sansOpDuGroupeAuxTablesRegionales = (entree: z.ZodType<unknown>) => entree
   });
 });
 
+/** La nature d'une table (`nature`) : `rencontre`, une table de rencontre de voyage, ouvre son lieu (`lieu`) et sa catégorie
+ *  (`categorie`), et la famille de scène de ses conséquences ; sans nature, ni l'un ni l'autre, et la famille du monde.
+ *  EDOC 08 l.182-233 ; LDB 51 l.208 ; CRB 076 l.183 ; Lustria 83 l.108, l.131 */
+const formeDeLaNature = (entree: z.ZodType<unknown>) => entree.superRefine((valeur, ctx) => {
+  const table = valeur as { nature?: 'rencontre'; lieu?: unknown; categorie?: unknown; entries: readonly { consequence?: unknown }[] };
+  if (table.nature === 'rencontre') return;
+  for (const champ of ['lieu', 'categorie'] as const) {
+    if (table[champ] !== undefined) ctx.addIssue({ code: 'custom', path: [champ], message: `« ${champ} » n’appartient qu’à une table de rencontre (nature « rencontre »).` });
+  }
+  table.entries.forEach(({ consequence }, i) => {
+    const jugee = consequence === undefined ? undefined : conseqDuMonde.safeParse(consequence);
+    if (jugee && !jugee.success && jugee.error.issues.some(estUneFaute))
+      ctx.addIssue({ code: 'custom', path: ['entries', i, 'consequence'], message: 'Hors d’une table de rencontre, la conséquence d’une rangée se joue dans la famille du monde : aucune op de navire, attaque subie ni op différée.' });
+  });
+});
+
 const couverture = couvertureDeclareeDuDe<TableTiree & { borneHauteOuverte?: boolean }>(
   file, (table) => table.borneHauteOuverte ? 'ouverte' : 'fermee',
 );
+
+/** Une table lue par une valeur de l'état (`kind: 'parValeur'`) couvre de 1 à sa dernière bande, ouverte quand elle le
+ *  déclare (`borneHauteOuverte`). ADE3 07 l.27-29 */
+const couvertureParValeur = (entree: z.ZodType<unknown>) => entree.superRefine((valeur, ctx) => {
+  const table = valeur as { id: string; kind: string; borneHauteOuverte?: boolean; entries: readonly { id?: string; min: number | null; max: number | null }[] };
+  if (table.kind !== 'parValeur') return;
+  const jusqua = table.borneHauteOuverte ? 'ouverte' : Math.max(...table.entries.map((r) => r.max ?? 0));
+  const ecarts = ecartsDeCouverture(table.entries, 1, jusqua, (r) => r.id === undefined ? `la rangée n° ${table.entries.indexOf(r) + 1}` : `la rangée « ${r.id} »`);
+  if (ecarts.length) ctx.addIssue({ code: 'custom', path: ['entries'], message: `${file} › ${table.id} : les rangées ne couvrent pas les valeurs depuis 1 d'un seul tenant — ${ecarts.join(' ; ')}.` });
+});
 
 const doc = document(
   'tables',
   famille,
   // L'enjeu du tirage de la table (`enjeu`) : son texte et la règle dont la table est l'outil. LDB 22 l.5 ; CRB 046 l.5 ; CRB 047 l.5
-  { borneHauteOuverte: z.boolean().optional(), enjeu: catalogStakeSchema.optional() },
-  { borneHauteOuverte: { label: 'Borne haute ouverte' }, enjeu: { label: 'Enjeu du tirage', hint: 'Ce que le tirage de la table met en jeu, et la règle où il renvoie' } },
+  // La table qu'elle remplace (`remplace`), quand sa Condition est vraie au lieu du groupe (`tableDuHeros`). Lustria 87 l.7 ; Lustria 86 l.5
+  // La table qu'un héros peut tirer à la place (`auChoix`), quand sa Condition est vraie pour lui (`tablesOffertes`). ADE3 09 l.5
+  // La nature `rencontre`, son lieu et sa catégorie (`formeDeLaNature`). EDOC 08 l.186 ; CRB 076 l.183 ; Lustria 83 l.131
+  {
+    kind: enumNomme({ tiree: 'Tirée au dé', parValeur: 'Lue par une valeur' }),
+    borneHauteOuverte: z.boolean().optional(), enjeu: catalogStakeSchema.optional(),
+    remplace: remplacementDeTableSchema.optional(),
+    auChoix: remplacementDeTableSchema.optional(),
+    nature: enumNomme({ rencontre: 'Rencontre de voyage' }).optional(),
+    lieu: ref('milieu').optional(),
+    categorie: enumNomme({ positives: 'Positives', fortuites: 'Fortuites', dangereuses: 'Dangereuses' }).optional(),
+  },
+  {
+    kind: { label: 'Sorte', hint: 'Tirée au dé, qu’elle porte, ou lue par une valeur de la partie (un compteur), sans dé' },
+    borneHauteOuverte: { label: 'Borne haute ouverte' }, enjeu: { label: 'Enjeu du tirage', hint: 'Ce que le tirage de la table met en jeu, et la règle où il renvoie' },
+    remplace: { label: 'Remplace', hint: 'Les tables d’intermède qu’elle remplace pour un héros, quand la condition est vraie au lieu du groupe' },
+    auChoix: { label: 'Au choix', hint: 'Les tables d’intermède à la place desquelles un héros peut la tirer, quand la condition est vraie pour lui' },
+    nature: { label: 'Nature de la table', hint: 'Rencontre de voyage : une scène du groupe, tirée par une Étape ou un jour de trajet' },
+    lieu: { label: 'Lieu', hint: 'Le milieu où la rencontre se tire ; vide, en tout lieu' },
+    categorie: { label: 'Catégorie de rencontre', hint: 'La catégorie que tirent les Activités de l’Étape ; vide, tirée à chaque Étape' },
+  },
   {
     // La vue `effectTableRows` : les rangées à `id` (`rangeesNommees`, `src/data/schemas/catalogue/effectTables.ts`), une fiche chacune.
     codex: { keys: ['effectTables', 'effectTableRows'] },
@@ -68,8 +128,9 @@ const doc = document(
   {
     rangee,
     deDeTirage: true,
+    espace: { discriminant: 'kind', chargeParDiscriminant: { tiree: ['die'], parValeur: [] }, requisesParDiscriminant: { tiree: ['die'] } },
     // VDM 12 l.435.
-    affinerEntree: (entree) => sansOpDuGroupeAuxTablesRegionales(couverture(entree)),
+    affinerEntree: (entree) => formeDeLaNature(sansOpDuGroupeAuxTablesRegionales(couvertureParValeur(couverture(entree)))),
   },
 );
 

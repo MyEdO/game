@@ -8,6 +8,7 @@
  * scène. Ce qu'elle montre est la vue de la scène éditée, ses navires posés par leurs ponts (`vueDeLaScene`). L'éditeur
  * Godot la reçoit par le pont.
  */
+import type { Id } from '../../data/schemas/grammaire/ref';
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import type {
   ArchitectureBody,
@@ -28,6 +29,7 @@ import { objetDuNarratif, presetDuNarratif } from '../monde/resolveursDuNarratif
 import { PARTS_RELIEF } from '../../data/schemas/materials.types';
 import type { Dir4, Dir8 } from '../../geometry/dir8';
 import type { FireArc } from '../../engine/types';
+import type { Equipe } from '../../engine/relations';
 import type { ParcoursDeCarriere } from '../../engine/pnjDeCarriere';
 import type { SeatOccupant } from '../monde/seating';
 import { documentDeProjet, parseProject, ProjetRefuse, texteDuDepot, type ProjectDoc } from '../worldMap';
@@ -98,6 +100,7 @@ import {
   patchStation,
   removeStation,
   setSceneMusic,
+  setLisiere,
   setZoneJouable,
   type EcritureDuPorteur,
   type PatchDeZone,
@@ -108,6 +111,7 @@ import {
   FORMULAIRES,
   accesDe,
   entiteDeLaSelection,
+  fautesDeLEntite,
   formeDuPorteur,
   porteurDeLaPortee,
   porteurDeLaSel,
@@ -131,15 +135,16 @@ import {
 import { champ, cheminOffert, type EcritureDeValeur, type RefusDeValeur, type Segment } from './formulaire';
 import { applyStairFlight, planStairFlight, type StairFlightPlan } from '../stairFlight';
 import { flottaisonDuNavire, poserLesNavires, poserUnNavire } from '../planDeNavire';
+import { sceneEnJeu } from '../lisiere';
 import { refusDePoseDesPonts } from '../../data/schemas/catalogue/poseDesPonts';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { jsonCanonique } from '../../lib/jsonCanonique.mjs';
+import { memeJsonCanonique } from '../../lib/jsonCanonique.mjs';
 import { nextEntityId } from '../../lib/entityId';
 import { idsDesAutresScenes } from '../monde/idsDEntites';
 import { groupeVitrine } from '../../data/pregens';
 import { lancementDuProjet, type LancementDeScenario } from '../lancementDeScenario';
-import { facadeFeatureKindSchema, roofProfileSchema, sceneSchema } from '../../data/schemas/defs-scenes/scene';
+import { eaveSideSchema, facadeFeatureKindSchema, roofProfileSchema, sceneSchema } from '../../data/schemas/defs-scenes/scene';
 import { choixDuNoeud, elementDuNoeud, type ValeurDuChoix } from '../codex/editFields';
 import { optionsDuNoeud } from '../../data/schemas/grammaire/meta';
 import { qualiteDeReposSchema, type QualiteDeRepos } from '../../data/schemas/grammaire/valeurs';
@@ -170,6 +175,7 @@ import {
 import {
   ciblerPoi,
   etablissementAjoute,
+  etablissementNeuf,
   type CibleDuPoi,
   majLieu,
   type ChangementDeCouchage,
@@ -221,13 +227,16 @@ const TOUS_LES_CALQUES: Layers = { triggers: true, spawns: true, roofs: true, en
 export const ACTIONS_D_ARCHITECTURE = ['selection', 'facade', 'exclusion'] as const;
 export type ActionDArchitecture = (typeof ACTIONS_D_ARCHITECTURE)[number];
 
-/** Les outils que l'éditeur offre, dont celui qui pose un navire du type `ref` au cap `cap` (`poserUnNavire`), ceux
+/** Les outils que l'éditeur offre, dont le crénelage, qui pose au clic une façade couronnée de l'apparence à parapet
+ *  `apparence` (`apparencesCrenelables`) par le geste façade de l'architecture, celui qui pose un navire du type `ref`
+ *  au cap `cap` (`poserUnNavire`), ceux
  *  du plan de la carte du monde qui posent un lieu, tirent une route, posent le décor à leur motif et tracent une région
  *  (`OUTILS_DE_LA_CARTE`, `OutilDuDecor`), et celui du plan d'un lieu
  *  qui pose un point d'intérêt (`OUTILS_DU_PLAN_DU_LIEU`). */
 export type OutilDeLEditeur =
-  | Extract<Tool, { mode: 'selection' | 'terrain' | 'hauteur' | 'arete' | 'escalier' | 'crenelage' | 'entite' | 'emplacement' | 'entree' | 'zone' | 'casesDeZone' | 'gomme' }>
+  | Extract<Tool, { mode: 'selection' | 'terrain' | 'hauteur' | 'arete' | 'escalier' | 'entite' | 'emplacement' | 'entree' | 'zone' | 'casesDeZone' | 'gomme' }>
   | { mode: 'architecture'; action: ActionDArchitecture }
+  | { mode: 'crenelage'; apparence: string }
   | { mode: 'navire'; ref: string; cap: Dir4 }
   | { mode: 'lieu' }
   | { mode: 'chemin' }
@@ -260,6 +269,8 @@ export interface PatchDeScene {
   musique?: { piste: keyof NonNullable<Scene['music']>; id?: string | null };
   stations?: { ajouter: string } | { rang: number; sceneId?: string; pos?: SceneStationAnchor['pos'] } | { retirer: number };
   zoneJouable?: null;
+  /** La lisière semée hors de la zone jouable (`setLisiere`), `null` : aucune. MyEdO/game#6459 */
+  lisiere?: Id<'lisiere'> | null;
 }
 
 /** Les groupes que le lieu déclare (`Scene.groups`), chacun sa valeur et son libellé (`choixDuNoeud`). */
@@ -430,6 +441,7 @@ function scenePatchee(scene: Scene, patch: PatchDeScene, cat: Catalogue): Scene 
   if (patch.musique) sc = setSceneMusic(sc, patch.musique.piste, patch.musique.id);
   if (patch.stations) sc = stationsPatchees(sc, patch.stations);
   if (patch.zoneJouable === null) sc = setZoneJouable(sc, null);
+  if (patch.lisiere !== undefined) sc = setLisiere(sc, patch.lisiere);
   return sc;
 }
 
@@ -456,6 +468,9 @@ export interface PatchDArchitecture {
 
 /** Les profils de toit et leur libellé (`roofProfileSchema`). */
 export const PROFILS_DE_TOIT = optionsDuNoeud(roofProfileSchema) as [NonNullable<RoofDefaults['profile']>, string][];
+
+/** Les côtés d'égout bas d'un appentis (`eaveSideSchema`). */
+export const COTES_D_EGOUT = eaveSideSchema.options;
 
 /** Les qualités d'une offre de repos, chacune son libellé. */
 export const QUALITES_DE_REPOS = optionsDuNoeud(qualiteDeReposSchema) as [QualiteDeRepos, string][];
@@ -510,7 +525,7 @@ export interface PatchDePoste {
 export interface PatchDeMembre {
   rencontre: string | null;
   enrole?: boolean;
-  camp?: 'ennemi' | 'allie';
+  camp?: Equipe;
   ia?: boolean;
 }
 
@@ -548,7 +563,7 @@ export interface SessionDEdition {
   brouillon: BrouillonDArete | null;
   /** La dernière case qu'un appui a visée, sur la couche `z` de cet appui. */
   pointee: (Pt & { z: number }) | null;
-  /** L'entité copiée, que coller pose sur la case pointée ; `null` avant toute copie. */
+  /** L'entité copiée, ou la dernière entité donnée à coller, que coller pose sur la case pointée ; `null` avant. */
   presse: SceneEntity | null;
   /** Le dépôt d'où le projet s'est ouvert : le projet tel qu'il le porte, et celui qu'un enregistrement en cours lui
    *  écrit. `null` : le projet vient du jeu, il ne s'enregistre pas. */
@@ -600,8 +615,8 @@ export interface SessionDEdition {
  *  sélectionné (l'action d'un décor, le nœud d'un dialogue, par la table, `renommerElement`), adressé par son parent
  *  `parent` quand sa clé n'est unique que dans lui (la réponse d'un nœud), ou sans sélection du
  *  porteur singulier du document ouvert qui s'identifie (`gestesDuSingulier`, la scène) ; éditer une autre scène du projet, en ajouter une vide, dupliquer
- *  ou retirer l'éditée ; changer la couche de l'entrée sélectionnée ; copier l'entité sélectionnée, la coller
- *  sur la case pointée, la dupliquer ; poser une troupe de `nombre` copies du personnage sélectionné (`poserUneTroupe`,
+ *  ou retirer l'éditée ; changer la couche de l'entrée sélectionnée ; copier l'entité sélectionnée, coller
+ *  sur la case pointée la copie ou l'entité `entite` donnée (`pasteEntity`), la dupliquer ; poser une troupe de `nombre` copies du personnage sélectionné (`poserUneTroupe`,
  *  `nombre` entre `BORNES_DE_LA_TROUPE`) ; supprimer la sélection, par la table de sa sorte s'il y a lieu (`projetSansLePorteur`),
  *  ou l'élément `element` de la sous-collection à clé du porteur sélectionné (le stade d'un indice, la valeur d'un état,
  *  par la table, `retirerElement`),
@@ -649,7 +664,7 @@ export type GesteDEdition =
   | { geste: 'identifier'; id: string; element?: string; parent?: string }
   | { geste: 'entree'; z: number }
   | { geste: 'copier' }
-  | { geste: 'coller' }
+  | { geste: 'coller'; entite?: SceneEntity }
   | { geste: 'dupliquer' }
   | { geste: 'troupe'; nombre: number }
   | { geste: 'supprimer'; element?: string }
@@ -678,19 +693,20 @@ const sceneDuCran = (c: CranDEdition): Scene => c.projet.scenes.find((sc) => sc.
 /** La scène éditée : celle qui s'écrit. */
 export const sceneEditee = (s: SessionDEdition): Scene => sceneDuCran(s.historique.present);
 
-/** La vue de la scène éditée de la session `s` : ses navires posés par leurs ponts (`poserLesNavires`), comme en jeu.
- *  L'hôte la montre, le pointeur y vise les ponts, ses couches sont celles qu'on édite ; les écritures vont à la scène
- *  éditée, qui ne porte de chaque navire que son entité. */
-export const vueDeLaScene = (s: SessionDEdition): Scene => poserLesNavires(sceneEditee(s), s.catalogue);
+/** La vue de la scène éditée de la session `s`, comme en jeu (`sceneEnJeu`) : ses navires posés par leurs ponts, sa
+ *  lisière semée. L'hôte la montre, le pointeur y vise les ponts, ses couches sont celles qu'on édite ; les écritures
+ *  vont à la scène éditée, qui ne porte de chaque navire que son entité et de sa lisière que son type. */
+export const vueDeLaScene = (s: SessionDEdition): Scene => sceneEnJeu(sceneEditee(s), s.catalogue);
 
-/** Les ids d'entité des autres scènes du projet, la vue sur laquelle on marche et la flottaison des coques éditées. */
+/** Les ids d'entité des autres scènes du projet, la vue sur laquelle on marche (ses navires posés, sans le semis de sa
+ *  lisière, que les copies recouvrent) et la flottaison des coques éditées. MyEdO/game#6459 */
 function contexteDesCopies(s: SessionDEdition) {
   const scene = sceneEditee(s);
-  return { catalogue: s.catalogue, presetDe: presetDuNarratif(projetEdite(s).narratif), autres: idsDesAutresScenes(scenesEnProjet(s)), vue: vueDeLaScene(s), flottaison: (entite: SceneEntity) => flottaisonDuNavire(scene, entite, s.catalogue) };
+  return { catalogue: s.catalogue, presetDe: presetDuNarratif(projetEdite(s).narratif), autres: idsDesAutresScenes(scenesEnProjet(s)), vue: poserLesNavires(scene, s.catalogue), flottaison: (entite: SceneEntity) => flottaisonDuNavire(scene, entite, s.catalogue) };
 }
 
-/** La couche `z` est-elle l'une de la vue de `scene` (`poserLesNavires`) ? */
-const coucheVue = (scene: Scene, z: number, cat: Catalogue): boolean => poserLesNavires(scene, cat).layers.some((l) => l.z === z);
+/** La couche `z` est-elle l'une de la vue de `scene` (`sceneEnJeu`) ? */
+const coucheVue = (scene: Scene, z: number, cat: Catalogue): boolean => sceneEnJeu(scene, cat).layers.some((l) => l.z === z);
 
 /** La session `s` où le lieu sélectionné de la carte du monde reçoit le patch `patch(lieu)` (`majLieu`), telle quelle sans
  *  lieu sélectionné ou quand `patch` refuse (`undefined`). */
@@ -823,11 +839,13 @@ export function corpsActif(s: SessionDEdition): ArchitectureBody | null {
 export const etageActif = (s: SessionDEdition): ArchitectureStorey | null => corpsActif(s)?.storeys.find((e) => e.z === s.z) ?? null;
 
 /** Le contexte du pointeur de la session sur la scène : l'outil d'architecture y est la sélection, en mode
- *  architecture ; l'outil navire, que l'appui joue sans lui, la sélection, comme ceux de la carte du monde. */
+ *  architecture ; le crénelage, la sélection en mode architecture à l'action façade, préréglée sur son apparence ;
+ *  l'outil navire, que l'appui joue sans lui, la sélection, comme ceux de la carte du monde. */
 function contexte(s: SessionDEdition): ContexteDuPointeur {
   const outil = s.outil;
-  const architecture = outil.mode === 'architecture' ? { z: s.z, action: outil.action === 'facade' ? 'facade' as const : 'selection' as const, bodyId: corpsActif(s)?.id ?? null } : null;
-  return { tool: outil.mode === 'architecture' || outil.mode === 'navire' || outil.mode === 'lieu' || outil.mode === 'chemin' || outil.mode === 'epingler' || outil.mode === 'region' || estOutilDuDecor(outil) ? { mode: 'selection' } : outil, z: s.z, brush: s.pinceau, encId: '', encRef: '', layers: TOUS_LES_CALQUES, sel: s.sel, terrainRect: s.rectangle, architecture, catalogue: s.catalogue, autres: idsDesAutresScenes(scenesEnProjet(s)) };
+  const architecture = outil.mode === 'crenelage' ? { z: s.z, action: 'facade' as const, bodyId: corpsActif(s)?.id ?? null, apparence: outil.apparence }
+    : outil.mode === 'architecture' ? { z: s.z, action: outil.action === 'facade' ? 'facade' as const : 'selection' as const, bodyId: corpsActif(s)?.id ?? null } : null;
+  return { tool: outil.mode === 'architecture' || outil.mode === 'crenelage' || outil.mode === 'navire' || outil.mode === 'lieu' || outil.mode === 'chemin' || outil.mode === 'epingler' || outil.mode === 'region' || estOutilDuDecor(outil) ? { mode: 'selection' } : outil, z: s.z, brush: s.pinceau, encId: '', encRef: '', layers: TOUS_LES_CALQUES, sel: s.sel, terrainRect: s.rectangle, architecture, catalogue: s.catalogue, autres: idsDesAutresScenes(scenesEnProjet(s)) };
 }
 
 /** Si le clic de la session `s` tire une exclusion de toiture du corps actif. */
@@ -1067,7 +1085,7 @@ const zonesDe = (sc: Scene) => [sc.triggers, sc.restZones, sc.effectZones];
 /** La session `s` où la scène `scene` s'écrit sur un cran neuf si ce que `lire` y lit de la sélection change : sinon,
  *  `s` telle quelle. La sélection reste. */
 function ecrireSurLaSelection<T>(s: SessionDEdition, scene: Scene, lire: (sc: Scene) => T): SessionDEdition {
-  return jsonCanonique(lire(scene)) === jsonCanonique(lire(sceneEditee(s))) ? s : { ...s, historique: avecLaScene(s, scene, true) };
+  return memeJsonCanonique(lire(scene), lire(sceneEditee(s))) ? s : { ...s, historique: avecLaScene(s, scene, true) };
 }
 
 /** Le patch `patch` de l'inspecteur en patch d'entité pour `ent`, chaque absence posée par `champs` (`editEntity`) : le
@@ -1166,8 +1184,8 @@ function projetAvecLaDonnee<S extends SorteDePorteur>(s: SessionDEdition, porteu
  *  le document de ce porteur (`accesDe`, `DOCUMENTS`), là où la scène montrée l'est, y change : sinon, `s` telle quelle.
  *  La sélection reste. */
 function ecrireSurLesPorteurs(s: SessionDEdition, sorte: SorteDePorteur, projet: ProjetDEdition): SessionDEdition {
-  const document = (p: ProjetDEdition) => jsonCanonique(documentDe(accesDe(sorte).document).lire(p, idDeLaSceneEditee(s)) ?? null);
-  return document(projet) === document(projetEdite(s)) ? s : ecrireLeProjet(s, projet, s.sel);
+  const document = (p: ProjetDEdition) => documentDe(accesDe(sorte).document).lire(p, idDeLaSceneEditee(s)) ?? null;
+  return memeJsonCanonique(document(projet), document(projetEdite(s))) ? s : ecrireLeProjet(s, projet, s.sel);
 }
 
 /** Le projet édité de la session `s` où le geste `g` écrit sa valeur au formulaire de son porteur
@@ -1209,13 +1227,13 @@ export function refusDuRenommage(s: SessionDEdition, g: Extract<GesteDEdition, {
  *  le calage, l'appui du plan ouvert cale son calque et le glissé n'ouvre aucun geste ; demander une planche l'abandonne,
  *  cacher le calque et ouvrir le plan d'un lieu aussi. Écrire sur l'entité, l'entrée, la zone sélectionnée la garde sélectionnée, l'entrée et le déclencheur sous
  *  leur nouveau nom, le dialogue aussi ;
- *  ajouter un porteur le sélectionne, sur un cran ; coller ou dupliquer sélectionne l'entité posée ; poser une troupe garde l'original sélectionné, ses copies sur un seul
+ *  ajouter un porteur le sélectionne, sur un cran ; coller ou dupliquer sélectionne l'entité posée, l'entité donnée à coller remplissant la presse ; poser une troupe garde l'original sélectionné, ses copies sur un seul
  *  cran. Un geste sans objet (retirer la couche 0 ou une couche que seuls les ponts d'un navire posent, une couche
  *  absente, poser un navire dans une scène qui n'est pas à l'échelle de son plan, poser
  *  une volée que son plan refuse, écrire sans arête, entité ou entrée sélectionnée, écrire une valeur que refuse
  *  `refusDeLaValeur`, sélectionner un porteur absent du projet, ajouter un porteur d'une sorte qui ne se crée pas
  *  par la table, renommer une entrée, un déclencheur, un dialogue ou une rencontre, ou réidentifier une zone d'effet ou un
- *  élément d'un porteur, d'un nom vide ou déjà pris, supprimer un porteur dont le retrait est refusé (`refusDeRetrait`), copier sans entité sélectionnée, coller sans copie ou sans case pointée sur la couche éditée,
+ *  élément d'un porteur, d'un nom vide ou déjà pris, supprimer un porteur dont le retrait est refusé (`refusDeRetrait`), copier sans entité sélectionnée, coller sans copie ou sans case pointée sur la couche éditée, ou une entité donnée fautive (`fautesDeLEntite`),
  *  dupliquer sans entité sélectionnée, poser une troupe sans personnage sélectionné, ou manquer d’une case pour une copie, supprimer sans sélection, enregistrer hors du dépôt, l'issue d'un enregistrement ou
  *  d'un chargement qui n'est pas en cours, d'un chapitre qui n'est pas celui qu'elle attend, demander une planche pendant un chargement ou sans plan à calque (`emplacementOuvert`), régler ou retirer un calque
  *  absent, ouvrir le plan d'un lieu absent de la carte ouverte ou celui déjà ouvert, changer la forme d'un état
@@ -1339,11 +1357,11 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
       if (!plan?.poi || !cible) return s;
       const carte = carteEditee(s);
       const ecrite = ciblerPoi(carte, plan.lieu.id, plan.poi, cible);
-      return jsonCanonique(ecrite) === jsonCanonique(carte) ? s : ecrireLeProjet(s, DOCUMENTS.carte.ecrire(projetEdite(s), idDeLaSceneEditee(s), ecrite), s.sel);
+      return memeJsonCanonique(ecrite, carte) ? s : ecrireLeProjet(s, DOCUMENTS.carte.ecrire(projetEdite(s), idDeLaSceneEditee(s), ecrite), s.sel);
     }
     case 'ajouterEtablissement': {
       const type = typesDEtablissement(s.catalogue).find((sv) => sv.id === g.kind);
-      return type ? avecLeLieuPatche(s, (lieu) => etablissementAjoute(lieu, type.id, s.catalogue)) : s;
+      return type ? avecLeLieuPatche(s, (lieu) => etablissementAjoute(lieu, etablissementNeuf(lieu, type.id, s.catalogue))) : s;
     }
     case 'ajouterCouchage':
       return avecLeLieuPatche(s, (lieu) => couchageAjoute(lieu, g.etablissement, g.couchage, s.catalogue));
@@ -1411,9 +1429,10 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
       return ent ? { ...s, presse: ent } : s;
     }
     case 'coller': {
-      if (!s.presse || s.pointee?.z !== s.z) return s;
-      const out = pasteEntity(scene, idsDesAutresScenes(scenesEnProjet(s)), s.presse, s.pointee, s.z, s.catalogue);
-      return ecrire(s, out.scene, { type: 'entity', id: out.id });
+      const collee = g.entite ?? s.presse;
+      if (!collee || s.pointee?.z !== s.z || (g.entite && fautesDeLEntite(g.entite, s.catalogue).length)) return s;
+      const out = pasteEntity(scene, idsDesAutresScenes(scenesEnProjet(s)), collee, s.pointee, s.z, s.catalogue);
+      return { ...ecrire(s, out.scene, { type: 'entity', id: out.id }), presse: collee };
     }
     case 'dupliquer': {
       const ent = entiteDeLaSelection(scene, s.sel);

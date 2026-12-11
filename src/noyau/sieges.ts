@@ -236,8 +236,21 @@ export interface SiegeOffert {
 /** Ce que lisent les attributions de siège offertes (`siegesOfferts`) : le groupe assis et ses compagnies. */
 export type TableDesSieges = Pick<Jeu, 'net' | 'party' | 'tailleDuGroupe' | 'participantsDeCampagne'> & CompagniesALaTable;
 
+/** Le rôle MJ, à l'IA ou à chaque siège de la table (`siegesDeLaTable`) : offert à l'hôte d'une session
+ *  (`siegesOfferts`) comme à la page d'une partie solo ; sans choix chez un invité, qui ne le pose pas
+ *  (`poserLeSiegeMJ`). #3009, #6563 */
+export function offreDuRoleDeMJ(net: NetState): SiegeOffert {
+  const choix = (siege: number | null, nom: string): ChoixDeSiege =>
+    ({ siege, nom, tenu: net.gmSeat === (siege ?? undefined), intention: { type: 'affecterLeSiegeMJ', args: [siege] } });
+  return {
+    id: 'mj',
+    nom: t('ecran.salon.mj'),
+    choix: net.mode === 'invite' ? [] : [choix(null, t('ecran.salon.ia')), ...siegesDeLaTable(net).map(({ seat, nom }) => choix(seat, nom))],
+  };
+}
+
 /** Chaque attribution de siège que l'hôte d'une session peut jouer (#3009) : chaque héros du groupe sauf un Homme de main
- *  (`refusDAttribuerLeHeros`), chaque emplacement vide (`emplacementsDuGroupe`), le rôle MJ, les participants de
+ *  (`refusDAttribuerLeHeros`), chaque emplacement vide (`emplacementsDuGroupe`), le rôle MJ (`offreDuRoleDeMJ`), les participants de
  *  la campagne et chaque compagnie qui s'attribue (`refusDAttribuerLaCompagnie`), au siège du monde ou à un autre siège ;
  *  aucune hors du mode `hote`. */
 export function siegesOfferts(s: TableDesSieges): SiegeOffert[] {
@@ -257,14 +270,7 @@ export function siegesOfferts(s: TableDesSieges): SiegeOffert[] {
       nom: t('party.slot.adventurer', { n: e.rang + 1 }),
       choix: parSiege((seat) => e.siege === seat, (seat) => ({ type: 'affecterLEmplacementAuSiege', args: [e.rang, seat] })),
     }])),
-    {
-      id: 'mj',
-      nom: t('ecran.salon.mj'),
-      choix: [
-        { siege: null, nom: t('ecran.salon.ia'), tenu: s.net.gmSeat === undefined, intention: { type: 'affecterLeSiegeMJ', args: [null] } },
-        ...parSiege((seat) => s.net.gmSeat === seat, (seat) => ({ type: 'affecterLeSiegeMJ', args: [seat] })),
-      ],
-    },
+    offreDuRoleDeMJ(s.net),
     ...participantsConnus(s).flatMap((p): SiegeOffert[] => {
       const choix: ChoixDeSiege[] = table.filter(({ seat }) => refusDeRattacherUnParticipant(s, p.id, seat) === null).map(({ seat: siege, nom }) => ({
         siege,
@@ -342,7 +348,8 @@ export function seatOwns(s: TenueDesCombattants, seat: number, combatantId: stri
  * surface aussi — c'est SON joueur qui roulera. Les gardes RAW restent au site appelant (Défense :
  * portée de mêlée, `rangedDefenseModes` — un tir sans mode de défense RAW reste NON OPPOSÉ,
  * LDB 13 l.125 ; Contre-sort : éligibilité `counterspellCandidates`, LDB 46 l.156).
- * SOURCE UNIQUE du surfaçage RÉACTIF : Défense (#989) et Contre-sort (#1028).
+ * SOURCE UNIQUE du surfaçage RÉACTIF : Défense (#989) ; atteint par id (`tenuParUnHumain`), les étapes de la cascade,
+ * déclarations de Contre-sort comprises (#1028).
  */
 export function jetSurfaced(s: Jeu, c: Combatant): boolean {
   if (c.kind === 'heros') return !c.aiControlled && !estReservisteHorsGroupe(s, c.id) && !compagnieTenante(s, c.id);

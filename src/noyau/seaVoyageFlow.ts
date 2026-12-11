@@ -48,6 +48,7 @@ import {
   lieuDuGroupe,
   nomDuLieu,
   placeById,
+  portDuLieu,
   type CaleSecheFluviale,
   merChaudeSurLaRoute,
   type WorldMap,
@@ -81,7 +82,10 @@ export const SEA_PERIL_INTERRUPT = 'voyage-mer';
 import { type Scene, type VictoryCondition } from './monde/scene';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { rectangleDesPonts } from '../data/schemas/catalogue/poseDesPonts';
-import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { provenanceDesNavires } from './planDeNavire';
+import { sceneEnJeu } from './lisiere';
+import { freeTilesNear } from './summonFlow';
+import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { libelleOuAbsence, refLabel as refLabelDuCatalogue, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -114,19 +118,19 @@ import { COMPETENCE_DU_MODE, estCompetenceDePropulsion, type PropulsionKind } fr
 import { deMonde, formatDice, roll as rollDice, tirer, type RNG, type Tirage } from '../engine/dice';
 import { chebyshev } from '../engine/grid';
 import { findTableEntry } from '../engine/tables';
-import { rollTest, evaluateTest, isDoubleRoll, extendedTestStep, estJete, cibleMesuree } from '../engine/tests';
+import { rollTest, evaluateTest, isDoubleRoll, extendedTestStep, estJete, cibleBrute } from '../engine/tests';
+import { getTestPolicy } from '../engine/testPolicy';
 import type { ModLine } from '../engine/combat';
 import { RULE_REF } from '../engine/ruleRefs';
-import { testValue, partyAssisted, partyBest, peutTenter, refusPersonneNePeutTenter, type SupportDetail, type TestDesigne } from '../engine/skills';
+import { testValue, peutTenter, refusPersonneNePeutTenter, type TestDesigne, type VoieDuTest } from '../engine/skills';
 import { buildWeapon, consommerLaCapacite, encDeLaCapacite } from '../engine/items';
-import { maxBy } from '../engine/pick';
 import { applyOps, resolveFormula, type Formula, type GameOp, type PairedSense } from '../engine/ops';
 import { damageHull, healHull } from './monde/shipDamage';
 import { MINUTES_PER_DAY, minutesUntilNext, duskMinute, dayIndex, semainesCompletes, termineUneSemaine } from '../engine/clock';
-import { currentSeason } from '../engine/travelStages';
+import { currentSeason, temperatureDef } from '../engine/travelStages';
 import {
   rollSeaWeather, rollWindDirection, directionOpposee, VENT_DOMINANT, windAspect, tickWindForceDay, windEffect, windAdjustedM,
-  seaWeatherLabel, dailyWaterLitres, temperatureDef, seaExposureTestsPerDay, affalerDe, windForces,
+  seaWeatherLabel, dailyWaterLitres, seaExposureTestsPerDay, affalerDe, windForces,
   axesImposes, visibilityTestDRMods, type SeaWeather, type WindDirection, type WindAspect,
 } from '../engine/seaWeather';
 import {
@@ -134,7 +138,7 @@ import {
   lighthouseSpotDifficulty, lighthouseOrientationDR, pursuitDistanceGain,
   pursuitLowMPenalty, voileSansProfil, forcePaceDifficulty, exhaustionDifficulty, reparationMaritime, overspeedRow, overspeedDamage,
 } from '../engine/seaNavigation';
-import { expireOnRespite, exposureTarget, exposureCoatMods, exposureFirstFailChars, isWeatherWarded } from '../engine/exposure';
+import { exposureFirstFailChars } from '../engine/exposure';
 import { pursuitOutcome } from '../engine/pursuit';
 import { addCondition, poserEtatAAuteur, removeCondition } from '../engine/conditions';
 import { effectiveChar, blessuresPosees } from '../engine/characteristics';
@@ -176,7 +180,7 @@ import {
 } from '../engine/crewMorale';
 import { mangerLaCale, noterLeRepas, rationsDeCale } from '../engine/provisions';
 import { toMoney, toBrass, formatMoney, fromBrass } from '../engine/money';
-import { payFromGroup, mouvementDeLaBourseDuGroupe, totalDesBourses, refusDesPorteurs } from './bourseFlow';
+import { conditionCtxDe, payFromGroup, mouvementDeLaBourseDuGroupe, totalDesBourses, refusDesPorteurs } from './bourseFlow';
 import {
   appliquerCritiqueDeNavire,
   avarieDeVoile,
@@ -201,7 +205,7 @@ import {
   confierLaSuite,
   fireScheduledEffects,
 } from './combatEffects';
-import { EMPTY_FLOW } from '../engine/flowCore';
+import { EMPTY_FLOW, evalCondition } from '../engine/flowCore';
 import type { ShipCritKey } from '../data/schemas/catalogue/shipCriticals';
 import {
   applyContraction,
@@ -212,13 +216,13 @@ import {
 } from '../engine/disease';
 import {
   DIFFICULTE_PAR_DEFAUT,
-  DIFFICULTY_LABELS,
+  libelleDeDifficulte,
   type Combatant,
   type Difficulty,
   type NavalTraitRef,
   type ContexteDeTest,
 } from '../engine/types';
-import type { PendingSteamSave, PendingCascade, CascadeStep, CascadeStepMeta, CascadeTableResult } from './pendings';
+import type { PendingCascade, CascadeStep, CascadeStepMeta, CascadeTableResult } from './pendings';
 import type { Get, Set } from './flowTypes';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import type { CampaignVessel, Jeu } from './etat';
@@ -237,10 +241,11 @@ import {
   choiceStep,
   openChoice,
   pousseSi,
-  type LigneNommee,
+  testeurDOffice,
+  type GroupeDuTest,
   type RollRequest,
 } from './rollSeam';
-import { designeGaranti, rollLine } from './ligneDeJet';
+import { designeGaranti } from './ligneDeJet';
 import { ligneDeContraction } from './contraction';
 import { type BuiltCascadeStep } from './stepBrand';
 import { startCascade, jouerLaJournee, pushStep, runCascadeImmediate, type CascadeApplier, type TableStepDef } from './cascade';
@@ -253,7 +258,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { t, t as tr } from '../i18n';
  // `tr` : alias pour les portées où `t` est un identifiant local (résultat de jet)
 
-import { stepPrecision, idDansLaSequence, dieStep } from './rollSeam';
+import { idDansLaSequence, dieStep, participantsDuJet } from './rollSeam';
 import { coqueParId, equipageApte, inBattleId, porteurParId } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import { garanti } from '../lib/garanti';
@@ -262,7 +267,7 @@ import type { PlayerText } from '../i18n/playerText';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
 import { nomDe } from '../engine/nom';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeConsequencePerdue, entreeDeDonnee, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { type Applique } from '../engine/faits';
 import { recapDe } from './recapLine';
 
@@ -426,9 +431,6 @@ export function vesselManann(vessel: CampaignVessel | null, cat: Catalogue): Man
 
 /** Facteur de Moral de disette (MDG 14 l.171). */
 const FOOD_SHORTAGE_FACTOR = 'nourriture-insuffisante';
-
-/** Le Test d'Exposition de la route de mer (Résistance). MDG 13 l.203-225 */
-const SUJET_RESISTANCE = { skill: { id: 'resistance' }, characteristic: 'endurance' } as const;
 
 /**
  * VIVRES de l'équipage PNJ sur `days` jour(s) depuis l'heure de jeu : l'effectif nominal (`shipboardSouls().crew`)
@@ -842,7 +844,7 @@ function etapeDEquipageOuDuMonde(get: Get, testTypeId: string, kind: Extract<Gen
 /** Refus NOMMÉ de Forcer le rythme quand personne ne peut tenter son Test (MDG 13 l.97, LDB 09 l.30) ; `null`
  *  sinon. Le geste de départ (`WorldMapView`) et l'étape du jour en dérivent. */
 export function forcePaceRefus(party: Combatant[], competence: RefDesignee, cat: Catalogue = catalogueDuProcessus()): string | null {
-  return partyBest(party, { skill: competence }, undefined, undefined, cat) ? null : refusPersonneNePeutTenter({ skill: competence });
+  return party.some((h) => peutTenter(h, { skill: competence }, cat)) ? null : refusPersonneNePeutTenter({ skill: competence });
 }
 
 /** Étape MONO « Forcer le rythme » (MDG 13 l.95-107, `mer-forcer-le-rythme`, applier ci-dessous) : le meilleur
@@ -862,18 +864,14 @@ function buildForcePaceStep(get: Get, set: Set): BuiltCascadeStep | undefined {
   if (refus) { tell(get, set, [ligneDeTexte(t('sv.paceRefus', { refus }))]); return undefined; }
   const skill = propulsion.competence;
   const modificateurDR = drDuCritiqueDeNavire(plan.vehicle?.critEntriesSuffered, skill.id, get().catalogue);
-  const best = partyAssisted(get().party, { skill }, undefined, undefined, get().catalogue)!;
-  const test = { skill, label: t('sv.forcePace') };
   return monoStep({
-    id: 'mer-forcer-le-rythme', kind: 'mer-forcer-le-rythme', actor: best.actor, icon: 'voyage/navire-a-voile',
-    label: composeRollLabel(best.actor, t('sv.forcePace'), test, get().catalogue),
+    id: 'mer-forcer-le-rythme', kind: 'mer-forcer-le-rythme', icon: 'voyage/navire-a-voile',
+    label: composeRollLabel(undefined, t('sv.forcePace'), { skill }, get().catalogue),
     difficulty: diff,
-    // Le Soutien est un bonus AU TEST (LDB 12, fiche `soutien`) : la valeur SOUTENUE (`best.value`,
-    // Soutien fondu par `partyAssisted`) donne la CIBLE — sans elle, la cible se recalculerait depuis
-    // la carac NUE et les soutiens ne changeraient rien au jet (recette #1117).
-    ligne: { test: { skill }, valeur: best.value, soutien: best.support, pont: activeSeaPrecipitation(get) },
+    // LDB 12 l.187-200
+    groupe: { membres: get().party }, test: { skill }, ligne: { pont: activeSeaPrecipitation(get) },
     stake: stakeRef('voyage', 'mer-forcer-le-rythme', { values: { paceM: sea.forcePace ?? 0 } }, get().catalogue),
-    meta: { forcePace: sea.forcePace, manieurs: manieursDe(best), ...(modificateurDR ? { modificateurDR } : {}) },
+    meta: { forcePace: sea.forcePace, ...(modificateurDR ? { modificateurDR } : {}) },
   }, get().catalogue);
 }
 
@@ -887,20 +885,13 @@ function helmSkill(get: Get): RefDesignee {
 function buildNavProgressionStep(get: Get): BuiltCascadeStep | undefined {
   const skill = helmSkill(get);
   const modificateurDR = drDuCritiqueDeNavire(get().travelPlan?.vehicle?.critEntriesSuffered, skill.id, get().catalogue);
-  const best = partyAssisted(get().party, { skill }, undefined, undefined, get().catalogue);
-  if (!best) return undefined;
-  const test = { skill, label: t('sv.navigation') };
-  const diff: Difficulty = 'intermediaire';
   return monoStep({
-    id: 'merProgressionNavigation', kind: 'merProgressionNavigation', actor: best.actor, icon: 'voyage/ancre',
-    label: composeRollLabel(best.actor, t('sv.progression'), test, get().catalogue),
-    difficulty: diff,
-    ligne: { test: { skill }, valeur: best.value, soutien: best.support, pont: activeSeaPrecipitation(get) },
+    id: 'merProgressionNavigation', kind: 'merProgressionNavigation', icon: 'voyage/ancre',
+    label: composeRollLabel(undefined, t('sv.progression'), { skill }, get().catalogue),
+    difficulty: 'intermediaire',
+    groupe: { membres: get().party }, test: { skill }, ligne: { pont: activeSeaPrecipitation(get) },
     stake: stakeRef('voyage', 'progression-navigation', undefined, get().catalogue),
-    meta: {
-      ...(estCompetenceDePropulsion(skill.id) ? { manieurs: manieursDe(best) } : {}),
-      ...(modificateurDR ? { modificateurDR } : {}),
-    },
+    ...(modificateurDR ? { meta: { modificateurDR } } : {}),
   }, get().catalogue);
 }
 
@@ -941,14 +932,12 @@ function seaStrandingPenalty(get: Get): ModLine[] {
  *  MDG 13 l.471-473) et l'empêtrement dans des Débris marins (`mer-degagement-debris`, l.491, Test
  *  étendu). `penalite` = les malus sur la cible (l.473). `undefined` = aucun PJ éligible à la Force. */
 function buildStrandedOrEntangledStep(get: Get, difficulty: Difficulty, kind: Extract<GenreDEtape, VoyageStakeId>, { penalite = [], stakeValues }: { penalite?: ModLine[]; stakeValues?: Record<string, number> } = {}): BuiltCascadeStep | undefined {
-  const force = partyAssisted(get().party, { characteristic: 'force' }, undefined, undefined, get().catalogue);
-  if (!force) return undefined;
   const test = { characteristic: 'force' as const };
   return monoStep({
-    id: kind, kind, actor: force.actor, icon: 'voyage/reparer',
-    label: composeRollLabel(force.actor, t('sv.degagement'), test, get().catalogue),
+    id: kind, kind, icon: 'voyage/reparer',
+    label: composeRollLabel(undefined, t('sv.degagement'), test, get().catalogue),
     difficulty,
-    ligne: { test: { characteristic: 'force' }, valeur: force.value, soutien: force.support, surLaCible: penalite, pont: activeSeaPrecipitation(get) },
+    groupe: { membres: get().party }, test, ligne: { surLaCible: penalite, pont: activeSeaPrecipitation(get) },
     stake: stakeRef('voyage', kind, { values: stakeValues }, get().catalogue),
   }, get().catalogue);
 }
@@ -1199,7 +1188,7 @@ function buildPostProgressionSteps(get: Get): BuiltCascadeStep[] {
     pousseSi(out, st);
   }
   // 5. Orientation quotidienne (« un Test par jour de voyage », ch.13 l.311), + Carte marine (+DR, MDG 15 l.290).
-  const chartDR = get().party.some((h) => h.items?.some((it) => it.trappingId === 'carte-marine'))
+  const chartDR = evalCondition({ kind: 'hasItem', objet: { id: 'carte-marine' }, duTrajet: true }, conditionCtxDe(get()), get().catalogue)
     ? regle('mer-carte-orientation-dr', get().catalogue) : 0;
   const orientStep = buildVoyageCrewStep(get, 'orientation', 'equipage-orientation', {
     distanceVueM: Number.POSITIVE_INFINITY, // MDG 13 l.309-311
@@ -1512,7 +1501,7 @@ function finalizeFastVoyage(get: Get, set: Set): void {
     const manannTens = fast.manannTens ?? 0;
     tell(get, set, [
       ligneDeTexte(t('sv.fastResult', { die: formatDice(deDuVoyageRapide(catalogue)), roll: String(fast.roll), weeks: fast.weeks, crewDR: avecSigne(crewDR), manann: avecSigne(manannTens), result: String(fast.result), palier: palier.label })),
-      ligneDeTexte(palier.desc),
+      entreeDeDonnee({ category: 'seaFastVoyage', id: palier.id }, { nature: 'prose' }),
     ]);
     if (palier.consequence) jouerFlowEntier(runFlow(get, set, palier.consequence, palier.label));
   }
@@ -1756,7 +1745,7 @@ export function runSeaDay(get: Get, set: Set): void {
   // Une cascade est déjà active, ou une journée est en vol (parquée en pile derrière un combat ou une
   // séquence qu'un de ses appliers a ouverte) : l'arbitre la montre, sa clôture la reprend, rien à faire —
   // `reprendreLeVoyage` (couture d'événement) ne ré-entre dans AUCUNE FSM (#275 Ronde 2 cran 3, Décision c ; #4006).
-  if (!plan?.sea || plan.interrupted || get().pendingSteamSave || get().pendingCascade || sequenceDeMerParquee(get())) return;
+  if (!plan?.sea || plan.interrupted || get().pendingCascade || sequenceDeMerParquee(get())) return;
   const sea = plan.sea;
   if (sea.tempsEnMer) { continuerLeTempsEnMer(get, set); return; }
   // VOYAGE RAPIDE (MDG 15 l.21-37) : ce plan ne déroule JAMAIS la journée par étape — le palier
@@ -1771,9 +1760,8 @@ export function runSeaDay(get: Get, set: Set): void {
   jouerLesEtapesDuJour(get, set, buildSeaDayCascade(get, set));
 }
 
-/** Joue les étapes du jour qu'un build vient de rendre (`buildSeaDayCascade`, ou le reste du jour
- *  `buildPostProgressionSteps`) — UNE décision immédiat/interactif pour les deux entrées du jour. Un jour
- *  sans étape se clôt sur place ; sinon le pilote du jour les joue. */
+/** Joue les étapes du jour que `buildSeaDayCascade` vient de rendre. Un jour sans étape se clôt sur place ; sinon le
+ *  pilote du jour les joue. */
 function jouerLesEtapesDuJour(get: Get, set: Set, steps: BuiltCascadeStep[]): void {
   // Journée sans jet : finalisée comme la cascade le ferait à sa clôture, défaite hors combat comprise.
   if (!steps.length) { if (!checkPartyWiped(get, set)) continueSeaDayAfterCascade(get, set); return; }
@@ -1788,15 +1776,11 @@ function jouerLesEtapesDuJour(get: Get, set: Set, steps: BuiltCascadeStep[]): vo
 
 // ── Seam de jet (#275 Ronde 1) — appliers des sites de jet ouverts par `openRoll` ────────────────
 
-/** Acteur et soutiens d'un jet de Voile ou de Ramer (MDG 13 l.22-24, l.111). */
-function manieursDe(best: { actor: Combatant; support: SupportDetail }): string[] {
-  return [best.actor.id, ...best.support.ids];
-}
-
-/** Persiste les `manieurs` d'une étape jouée dans `sea.manieursToday` (MDG 13 l.111). */
+/** Persiste dans `sea.manieursToday` qui a manié la Voile ou les Rames à l'étape jouée : ses participants (`participantsDuJet`).
+ *  MDG 13 l.22-24, l.111 */
 function noteManieurs(get: Get, set: Set, step: CascadeStep): void {
-  const ids = step.meta?.manieurs;
-  if (!ids?.length) return;
+  if (!step.actorId || !step.teste?.skill || !estCompetenceDePropulsion(step.teste.skill.id)) return;
+  const ids = participantsDuJet(step);
   patchSea(get, set, { manieursToday: [...new Set([...(get().travelPlan?.sea?.manieursToday ?? []), ...ids])] });
 }
 
@@ -1830,7 +1814,7 @@ function buildBarrelSteps(get: Get, set: Set, sea: SeaVoyageState, vessel: Campa
       id: 'mer-tonneau-expose', kind: 'mer-tonneau-expose', label: t('sv.waterBarrelTainted'),
       stake: stakeRef('voyage', 'mer-tonneau-expose', { values: { disease } }, catalogue), meta: { diseaseId },
       difficulty: maladies[diseaseId]?.contractDifficulty ?? DIFFICULTE_PAR_DEFAUT,
-      porteurs: aBord.filter(({ porteur }) => contractionDue(porteur, diseaseId)).map((p) => p.contraction(diseaseId)),
+      porteurs: aBord.filter(({ porteur }) => contractionDue(porteur, diseaseId, catalogue)).map((p) => p.contraction(diseaseId)),
     });
     return bande ? [bande] : [];
   }
@@ -1858,7 +1842,7 @@ function buildSeasicknessSteps(get: Get, sea: SeaVoyageState): BuiltCascadeStep[
   const forces = windForces(catalogue);
   const badWeather = forces.indexOf(sea.weather.vent) >= forces.indexOf('vent-violent');
   if (!firstDay && !badWeather) return [];
-  const appeles = party.filter((h) => !h.dead && !isElfSpecies(h.species, catalogue) && contractionDue(h, 'mal-de-mer'));
+  const appeles = party.filter((h) => !h.dead && !isElfSpecies(h.species, catalogue) && contractionDue(h, 'mal-de-mer', catalogue));
   if (!appeles.length) return [];
   const disease = refLabelDuCatalogue('maladies', { id: 'mal-de-mer' }, undefined, catalogue);
   const bande = (id: string, label: PlayerText, difficulty: Difficulty): BuiltCascadeStep | undefined => buildBand(get, {
@@ -1887,7 +1871,7 @@ const JOURS_DE_SOUPE_REGULIERS = 15;
 function buildScurvySteps(get: Get, set: Set, avant?: ReadonlyMap<string, number>): BuiltCascadeStep[] {
   const appeles = porteursABord(get, set).filter(({ id, porteur }) => {
     const jours = porteur.regimeDeBord?.joursSansVivreFrais ?? 0;
-    return jours > 0 && jours % JOURS_DU_MOIS === 0 && avant?.get(id) !== jours && contractionDue(porteur, 'scorbut');
+    return jours > 0 && jours % JOURS_DU_MOIS === 0 && avant?.get(id) !== jours && contractionDue(porteur, 'scorbut', get().catalogue);
   });
   if (!appeles.length) return [];
   const { catalogue } = get();
@@ -1931,9 +1915,7 @@ function lignesResolues(steps: readonly CascadeStep[]): EntreeDuJournal[] {
  */
 export function continueSeaDayAfterCascade(get: Get, set: Set): void {
   const plan = get().travelPlan;
-  // Une « Fuite de vapeur » (MDG 12 l.326-328) suspend le jour depuis l'applier `equipage-progression` : sa
-  // reprise est `resolveSteamSave`, quel que soit le pilote qui a clos le fragment.
-  if (!plan?.sea || get().pendingSteamSave) return;
+  if (!plan?.sea) return;
   const sea = plan.sea;
 
   // MDG 15 l.160-161, l.175-176
@@ -2005,48 +1987,13 @@ function jouerLaTemperatureDuJour(get: Get, set: Set): void {
   const tdef = temperatureDef(sea.weather.temperature, catalogue);
   const expCount = seaExposureTestsPerDay(sea.weather.temperature, catalogue);
   if (tdef.exposure && expCount > 0) {
-    const expDiff = tdef.difficulty ?? DIFFICULTE_PAR_DEFAUT;
-    const pont = activeSeaPrecipitation(get); // MDG 13 l.185
-    const steps: BuiltCascadeStep[] = [];
-    for (const h of get().party) {
-      if (h.dead) continue;
-      if (isWeatherWarded(h)) { // protection magique : aucun Test à jouer
-        tell(get, set, [ligneDeTexte(t('sv.wardedExposure', { name: nomDe(h), what: tdef.exposure === 'froid' ? t('sv.wardCold') : t('sv.wardHeat') }))]);
-        continue;
-      }
-      const resVal = testValue(h, SUJET_RESISTANCE, undefined, catalogue);
-      // FROID : l'absence de manteau est DÉJÀ fondue dans la valeur jetée (`exposureTarget`) — elle se
-      // déclare donc en `dansLaValeur` pour redevenir la chip NOMMÉE que `exposureCoatMods` produit.
-      // PLANCHER : `exposureTarget` borne la valeur à 0 ; quand ce plancher MORD, la valeur ne vient
-      // plus de `testValue` : elle se DÉCLARE alors comme valeur d'une autre formule.
-      const froid = tdef.exposure === 'froid';
-      const coat = froid ? (exposureCoatMods(h).mods ?? []) : [];
-      const brut = resVal + coat.reduce((s, m) => s + m.value, 0);
-      const valeur = froid ? exposureTarget(h, resVal) : Math.max(0, resVal);
-      // Une VAGUE = une BANDE influençable (MDG 13 l.203-225 : la cadence de la bande donne le nombre
-      // de Tests de la Période de travail) — kind PROPRE à la route de mer (`merExposition`, patron
-      // `testDEquipage`), même applier d'escalade que la nuit (`EXPOSURE_BAND_KINDS`).
-      // La ligne est montée ICI : sa branche PLANCHER ne nomme aucun acteur (valeur d'une autre
-      // formule, rien à décomposer) — la faire remonter par le mint la décomposerait.
-      const st = monoStep({
-        id: `merExposition-${h.id}`, kind: 'merExposition', actor: h, icon: 'repos/froid',
-        label: stepPrecision(t('step.exposition'), dataLabel(tdef.label)), rollLabel: refLabelDuCatalogue('skills', SUJET_RESISTANCE.skill, undefined, catalogue),
-        difficulty: expDiff,
-        teste: { skill: structuredClone(SUJET_RESISTANCE.skill) }, // #2097
-        montee: rollStep(valeur === brut
-          ? {
-            actor: h, test: SUJET_RESISTANCE, valeur,
-            ...(coat.length ? { dansLaValeur: coat } : {}),
-            difficulty: expDiff, pont,
-          }
-          : { valeur, valeurEtrangere: true, difficulty: expDiff, pont }, catalogue),
-        stake: stakeRef('voyage', 'voyage-exposition', { values: { chars: exposureFirstFailChars(tdef.exposure) } }, catalogue),
-        meta: { kind: tdef.exposure },
-      }, catalogue);
-      pousseSi(steps, st);
-    }
-    // 3ᵉ producteur d'Exposition à passer par la fabrique de vagues (#1117 L3).
-    const bande = exposureWaveBand(steps, tdef.exposure, expCount);
+    const { bande, applique } = exposureWaveBand(get().party.filter((h) => !h.dead), {
+      route: 'merExposition', volet: tdef.exposure, difficulte: tdef.difficulty ?? DIFFICULTE_PAR_DEFAUT, vagues: expCount,
+      stake: stakeRef('voyage', 'voyage-exposition', { values: { chars: exposureFirstFailChars(tdef.exposure) } }, catalogue),
+      pont: activeSeaPrecipitation(get), // MDG 13 l.185
+      temperature: sea.weather.temperature, etape: null,
+    }, catalogue);
+    if (applique.length) tell(get, set, applique);
     if (bande.length) {
       const resolues = jouerLesBandesDeSanteEnMer(get, set, bande, 'seaExposure', 'Entretien — Exposition');
       if (!resolues) return; // fenêtre ouverte : clôture reprise par `dispatchCascadeDone` → `continueSeaDayAfterExposure`
@@ -2057,7 +2004,7 @@ function jouerLaTemperatureDuJour(get: Get, set: Set): void {
 }
 
 /**
- * PHASE 2b/3 (#1104b) : DISSIPATION des pénalités d'Exposition puis ÉPUISEMENT du rythme forcé
+ * PHASE 2b/3 (#1104b) : ÉPUISEMENT du rythme forcé
  * (ch.13 l.109-111). `doneSteps` : la cascade d'Exposition VIENT de se clôturer côté MJ
  * (`dispatchCascadeDone`) — ses lignes de résultat sont reversées dans `sea.lines` (même parité que
  * `continueSeaDayAfterScorbut`).
@@ -2068,18 +2015,7 @@ export function continueSeaDayAfterExposure(get: Get, set: Set, doneSteps?: Casc
   if (doneSteps) noteSeaLine(get, set, lignesResolues(doneSteps));
   const sea = plan.sea;
 
-  // DISSIPATION (purge #T3) : les pénalités d'Exposition s'échoient après `exposition-dissipation-heures`
-  // (règle ÉDITABLE, défaut 24 h) — MÊME règle que le répit au camp (`restFlow`), un seul réglage
-  // gouverne les deux répits. Elle tourne ICI — APRÈS l'application des échecs du jour (l'applier de
-  // cascade a déjà couru, chemin immédiat comme chemin surfacé) et à CHAQUE jour de mer, y compris les
-  // jours cléments : sinon une pénalité prise un jour froid resterait PERMANENTE faute d'horloge posée.
-  const { catalogue, gameTime, party } = get();
-  const echeance = gameTime + regle('exposition-dissipation-heures', catalogue) * 60;
-  for (const h of party) {
-    if (h.dead) continue;
-    expireOnRespite(h, echeance);
-  }
-  set({ party: [...party] });
+  const { catalogue } = get();
 
   // ÉPUISEMENT : MDG 13 l.62, l.111 ; #1595.
   const patients = sea.modeToday ? equipageImplique(get().party, sea.manieursToday ?? [], seaRig(get().travelPlan!.vehicle!, sea.modeToday, catalogue).competence, catalogue) : [];
@@ -2248,14 +2184,14 @@ function resolveSeaCrisisRound(get: Get, set: Set, total: number): EntreeDuJourn
  *  sinon le premier PJ en état. */
 export function engineerOf(party: Combatant[], cat: Catalogue = catalogueDuProcessus()): Combatant | undefined {
   const apt = equipageApte(party);
-  return partyBest(apt, { skill: STEAM_SKILL }, undefined, undefined, cat)?.actor ?? apt[0];
+  return testeurDOffice({ membres: apt, sansSoutien: true }, { skill: STEAM_SKILL }, 'role', cat)?.actor ?? apt[0];
 }
 
 /** Exécute les Tests de REDÉMARRAGE d'une panne (MDG 12 l.329-348) via la personne au moteur — Test
  *  étendu de Force (`drCible`) puis Test(s) de Métier (Ingénieur). Retourne le DR du DERNIER Test de
  *  redémarrage (« 5 − DR Rounds » de mise en pression, l.333). Tests d'AMBIANCE de voyage (« jusqu'à ce
  *  que quelqu'un réussisse », l.331 → retry borné) — équipage abstrait, hors modale (≠ la sauvegarde
- *  d'Initiative PERSO, seul jet influençable de la panne, cf. `openSteamSave`). */
+ *  d'Initiative PERSO, seul jet influençable de la panne, cf. `etapeDeLaFuiteDeVapeur`). */
 function runRestart(get: Get, set: Set, eng: Combatant, restart: NonNullable<SteamBreakdownEntry['restart']>, rng: RNG): number {
   let lastDR = 0;
   for (const step of restart) {
@@ -2264,31 +2200,33 @@ function runRestart(get: Get, set: Set, eng: Combatant, restart: NonNullable<Ste
     const label = testSkillLabel({ skill, characteristic }, get().catalogue) ?? '';
     const jet = { porteur: eng.id, teste: designeGaranti({ skill, characteristic }, label) };
     if (step.drCible != null) {
-      let etape = { total: 0, done: step.drCible <= 0 };
-      for (let i = 0; !etape.done && i < 20; i++) etape = extendedTestStep(etape.total, rollTest(jet, value, difficulty, rng), step.drCible);
-      tell(get, set, [ligneDeTexte(t('sv.engineStep', { name: nomDe(eng), label, diff: DIFFICULTY_LABELS[difficulty], need: step.drCible, issue: etape.done ? t('sv.engineCleared') : t('sv.engineStruggling') }))]);
+      let etape = { total: 0, done: step.drCible <= 0, echoue: false };
+      for (let i = 0; !etape.done && !etape.echoue && i < 20; i++) etape = extendedTestStep(etape.total, rollTest(jet, value, difficulty, rng), step.drCible, getTestPolicy(get().catalogue).coeur);
+      tell(get, set, [ligneDeTexte(t('sv.engineStep', { name: nomDe(eng), label, diff: libelleDeDifficulte(difficulty, coeurDeLaPartie(get().catalogue)), need: step.drCible, issue: etape.done ? t('sv.engineCleared') : t('sv.engineStruggling') }))]);
     } else {
       let t = rollTest(jet, value, difficulty, rng);
       for (let i = 0; !t.success && i < 20; i++) t = rollTest(jet, value, difficulty, rng);
       lastDR = Math.max(0, t.sl);
       // Aucune rangée nulle part (équipage abstrait, hors modale) — le journal PORTE le jet (#295 Lot 5, gardé nominativement).
-      tell(get, set, [ligneDeTexte(tr('sv.engineRestart', { name: nomDe(eng), label, diff: DIFFICULTY_LABELS[difficulty], roll: t.roll, target: t.target, dr: lastDR }))]);
+      tell(get, set, [ligneDeTexte(tr('sv.engineRestart', { name: nomDe(eng), label, diff: libelleDeDifficulte(difficulty, coeurDeLaPartie(get().catalogue)), roll: t.roll, target: t.target, dr: lastDR }))]);
     }
   }
   return lastDR;
 }
 
 /** Applique une PANNE DE VAPEUR (MDG 12 l.313-352) au voyage — CHAQUE champ first-class consommé :
- *  « Fuite de vapeur » (`failDamage`) ouvre la sauvegarde d'Initiative INFLUENÇABLE ; l'« Explosion »
+ *  « Fuite de vapeur » (`failDamage`) rend l'étape de son Test d'Initiative (`etapeDeLaFuiteDeVapeur`), à insérer ; l'« Explosion »
  *  (`compartmentDamage`) frappe la personne au moteur (Perforante) ; le moteur détruit (`engineDestroyed`)
  *  ôte la propulsion à vapeur du navire ; le Coup Critique à la Coque (`hullCritical`) est roulé. Les
  *  effets de VITESSE (`mSet`/`mMod`, pendant `durationRounds`/`coolMinutes` + le redémarrage `restart`)
  *  IMMOBILISENT le moteur : la journée perd la fraction de milles correspondante (durée convertie en
  *  minutes via la règle maison `combat-round-secondes`, LDB 13 l.13). */
-export function applySteamBreakdown(get: Get, set: Set, b: SteamBreakdownEntry, rng: RNG): void {
-  // « Fuite de vapeur » (l.326-328) : un jet de vapeur ébouillante la personne au moteur → sauvegarde
-  // d'Initiative INFLUENÇABLE (modale) ; échec = dégâts ignorant l'Armure. Suspend la boucle maritime.
-  if (b.failDamage) { openSteamSave(get, set, b.failDamage, rng); return; }
+export function applySteamBreakdown(get: Get, set: Set, b: SteamBreakdownEntry, rng: RNG): BuiltCascadeStep[] {
+  // MDG 12 l.326-328
+  if (b.failDamage) {
+    const fuite = etapeDeLaFuiteDeVapeur(get, b.failDamage, rng);
+    return fuite ? [fuite] : [];
+  }
 
   const eng = engineerOf(get().party, get().catalogue);
 
@@ -2325,47 +2263,22 @@ export function applySteamBreakdown(get: Get, set: Set, b: SteamBreakdownEntry, 
       tell(get, set, [ligneDeTexte(t('sv.engineDown', { min: Math.round(windowMin), miles: miles0 - miles }))]);
     }
   }
+  return [];
 }
 
-/** Ouvre la sauvegarde d'Initiative INFLUENÇABLE d'une « Fuite de vapeur » (MDG 12 l.326-328) sur la
- *  personne au moteur — dégâts d'ébouillantage roulés d'avance (« 1d10–5 Dégâts (1 minimum) », ignorent
- *  l'Armure). Aucun équipage → rien à ébouillanter (la boucle reprend normalement). */
-function openSteamSave(get: Get, set: Set, failDamage: Tirage, rng: RNG): void {
-  const eng = engineerOf(get().party, get().catalogue);
-  if (!eng) return;
-  const dmg = Math.max(1, tirer(failDamage, rng)); // « (1 minimum) » sur les Dégâts
-  const value = testValue(eng, { characteristic: 'initiative' }, undefined, get().catalogue); // Test d'INITIATIVE (Difficulté par défaut : Intermédiaire +0)
-  set({
-    pendingSteamSave: {
-      actorId: eng.id, skillValue: value, difficulty: 'intermediaire',
-      ...cibleMesuree(rollLine({ actor: eng, test: { characteristic: 'initiative' }, difficulty: 'intermediaire', valeur: value }, get().catalogue)),
-      scaldOps: [{ op: 'wounds', amount: dmg, ignoreTB: false, ignoreAP: true }], // « qui ignorent l'Armure » (le BE reste déduit)
-      roll: null, success: false, sl: 0,
-    } satisfies PendingSteamSave,
-  });
-}
-
-/** Résout la sauvegarde d'Initiative d'une « Fuite de vapeur » (appelée par `jetValider('fuiteDeVapeur')`) : ÉCHEC →
- *  ébouillanté (`scaldOps` déjà roulés), puis le RESTE de la journée reprend (la cascade `'equipage-progression'`
- *  s'était fermée SANS insérer la suite du jour, cf. son applier — `pendingSteamSave` suspendait). */
-export function resolveSteamSave(get: Get, set: Set, p: PendingSteamSave): void {
-  const eng = get().party.find((h) => h.id === p.actorId);
-  // Le jet est DÉJÀ affiché par la rangée de sa fenêtre (`p.roll`/`p.target`) — pas de re-print (#295 Lot 5).
-  if (eng && !p.success) {
-    const lines = applyOps(eng, p.scaldOps, { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, now: get().gameTime, catalogue: get().catalogue });
-    set({ party: [...get().party] });
-    tell(get, set, [ligneDeTexte(t('sv.scalded', { name: nomDe(eng) })), ...lines]);
-  } else if (eng) {
-    tell(get, set, [ligneDeTexte(t('sv.dodgedSteam', { name: nomDe(eng) }))]);
-  }
-  if (get().travelPlan?.sea) continueSeaDayFromPostProgression(get, set);
-}
-
-/** Reprend le RESTE du jour (crise/embuscade/phare/orientation/extermination/entretien,
- *  `buildPostProgressionSteps`) — utilisé par `resolveSteamSave` quand la cascade `'equipage-progression'` s'est
- *  fermée SANS insérer la suite (Fuite de vapeur suspendue entre-temps). */
-function continueSeaDayFromPostProgression(get: Get, set: Set): void {
-  jouerLesEtapesDuJour(get, set, buildPostProgressionSteps(get));
+/** L'étape du Test d'Initiative d'une « Fuite de vapeur » : la personne au moteur (`engineerOf`) le jette seule, ses
+ *  Dégâts d'ébouillantage tirés d'avance aux ops d'échec (`meta.opsEchec`) ; aucune sans équipage. MDG 12 l.326-328 ; LDB 12 l.197 */
+function etapeDeLaFuiteDeVapeur(get: Get, failDamage: Tirage, rng: RNG): BuiltCascadeStep | undefined {
+  const { catalogue: cat } = get();
+  const eng = engineerOf(get().party, cat);
+  if (!eng) return undefined;
+  return monoStep({
+    id: 'mer-fuite-de-vapeur', kind: 'mer-fuite-de-vapeur', actor: eng, icon: 'voyage/navire-a-voile',
+    label: t('sv.fuiteDeVapeur'), difficulty: 'intermediaire',
+    ligne: { test: { characteristic: 'initiative' } },
+    stake: stakeRef('voyage', 'mer-fuite-de-vapeur', undefined, cat),
+    meta: { opsEchec: [{ op: 'wounds', amount: Math.max(1, tirer(failDamage, rng)), ignoreTB: false, ignoreAP: true }] },
+  }, cat);
 }
 
 /** Ouvre l'embuscade AUTHORÉE d'une route de mer (couture UNIQUE, #212) — même pipeline que l'embuscade
@@ -2452,7 +2365,7 @@ function combattreSurLePont(get: Get, set: Set, scene: Scene, encounterId: strin
 }
 
 /** L'abordage du navire hostile `b` sur le pont : sa coque porte sa première vague d'abordage
- *  et son chef comme équipage exposé (MDG 14). */
+ *  et son chef comme équipage exposé (MDG 14), posés sur les cases libres de ses ponts quand elle en a (`freeTilesNear`). */
 function buildBoardingScene(coque: CoqueDuPont, b: SeaBoarding, wave: number, cat: Catalogue): Scene {
   const chef = b.chefRef ? 1 : 0;
   // Équipage EXPOSÉ de la coque ennemie = la vague (crew + chef).
@@ -2462,7 +2375,20 @@ function buildBoardingScene(coque: CoqueDuPont, b: SeaBoarding, wave: number, ca
     ...Array.from({ length: wave }, (_, i) => ({ creature: { id: b.crewRef }, pos: { x: 12, y: 3 + (i % 6) } })),
     ...(b.chefRef ? [{ creature: { id: b.chefRef }, pos: { x: 16, y: 6 } }] : []),
   ];
-  return sceneDuPont(coque, `Abordage — ${b.label}`, t('sv.boardingStart', { ship: b.label }), { id: 'enc-abordage', ennemis }, cat);
+  const scene = sceneDuPont(coque, `Abordage — ${b.label}`, t('sv.boardingStart', { ship: b.label }), { id: 'enc-abordage', ennemis }, cat);
+  const enJeu = sceneEnJeu(scene, cat);
+  const hostile = garanti(enJeu.entities.find((e) => e.id === idDAbordage(0)), b.shipRef, 'coque d’abordage');
+  const aBord = new Set([...provenanceDesNavires(enJeu, cat).cases].filter(([, id]) => id === hostile.id).map(([cle]) => cle));
+  if (!aBord.size) return scene;
+  const cases = freeTilesNear(enJeu, { combatants: [], zones: [] }, { ...hostile.pos, z: hostile.z ?? 0 }, crewIds.length, {}, cat, aBord);
+  const places = new Map(crewIds.map((id, i) => [id, cases[i]]));
+  return {
+    ...scene,
+    entities: scene.entities.map((e) => {
+      const p = places.get(e.id);
+      return p ? { ...e, pos: { x: p.x, y: p.y }, ...(p.z ? { z: p.z } : {}) } : e;
+    }),
+  };
 }
 
 /** Ouvre l'abordage GÉNÉRIQUE dérivé de l'événement (`SeaBoarding`) sur le pont (`combattreSurLePont`).
@@ -2544,12 +2470,12 @@ function startSeaPursuit(get: Get, set: Set, b: SeaBoarding): void {
 }
 
 /** PORTEUR d'une décision de BORD (interpellation pirate, tribut) : celui qui mènerait la manœuvre —
- *  le meilleur à la barre (`helmSkill` soutenu), à défaut le premier vivant. La porte de choix exige un
+ *  le testeur d'office de la barre (`helmSkill`), à défaut le premier vivant. La porte de choix exige un
  *  porteur : sans lui, la fenêtre échoit au siège du monde, qui trancherait pour le siège d'un autre. */
 function seaDecider(get: Get): string {
   const party = get().party;
   const helm = helmSkill(get);
-  return partyAssisted(party, { skill: helm }, undefined, undefined, get().catalogue)?.actor.id ?? party.find((h) => !h.dead)?.id ?? '';
+  return testeurDOffice({ membres: party, sansSoutien: true }, { skill: helm }, 'decideur', get().catalogue)?.actor.id ?? party.find((h) => !h.dead)?.id ?? '';
 }
 
 /** NAVIRE HOSTILE en vue (op `navireHostile`) : il n'approche que s'il juge le navire de campagne vulnérable —
@@ -2823,28 +2749,24 @@ function plafondDeLaReparationDuGroupe(vessel: CampaignVessel, party: readonly C
 const CONSTRUCTION_DE_BATEAUX = 'construction-de-bateaux';
 
 /** LDB 12 l.187-200 ; MDG 13 l.641 ; MSRC 7 l.109 */
-export function reparateurDuGroupe(party: Combatant[], fluvial = false, cat: Catalogue = catalogueDuProcessus()): { actor: Combatant; ligne: LigneNommee } | null {
-  const voies = [
-    { spec: fluvial ? CONSTRUCTION_DE_BATEAUX : 'constructeur-de-navires', malus: 0 },
-    { spec: 'charpentier', malus: fluvial ? navigationFluviale(cat).permanentRepairCarpenterPenalty : reparationMaritime(cat).charpentierMalus },
+export function reparateurDuGroupe(party: Combatant[], fluvial = false, cat: Catalogue = catalogueDuProcessus()): ReparationDuGroupe | null {
+  const malus = fluvial ? navigationFluviale(cat).permanentRepairCarpenterPenalty : reparationMaritime(cat).charpentierMalus;
+  const voies: VoieDuTest[] = [
+    { test: { skill: { id: 'metier', spec: fluvial ? CONSTRUCTION_DE_BATEAUX : 'constructeur-de-navires' } } },
+    { test: { skill: { id: 'metier', spec: 'charpentier' } }, ...(malus ? { surLaCible: [{
+      label: t(fluvial ? 'fleuve.malusDuCharpentier' : 'sv.malusDuCharpentier'), famille: 'circonstance', value: malus,
+      ref: RULE_REF[fluvial ? 'reparer-des-bateaux' : 'reparer-les-navires'],
+    }] } : {}) },
   ];
-  const r = maxBy(voies.flatMap((voie) => {
-    const test = { skill: { id: 'metier', spec: voie.spec } };
-    const a = partyAssisted(party, test, undefined, undefined, cat);
-    return a ? [{ voie, test, a }] : [];
-  }), (x) => x.a.value + x.voie.malus);
-  if (!r) return null;
-  const { voie, test, a } = r.item;
-  const malus: ModLine[] = voie.malus ? [{
-    label: t(fluvial ? 'fleuve.malusDuCharpentier' : 'sv.malusDuCharpentier'), famille: 'circonstance', value: voie.malus,
-    ref: RULE_REF[fluvial ? 'reparer-des-bateaux' : 'reparer-les-navires'],
-  }] : [];
-  return { actor: a.actor, ligne: { test, valeur: a.value, soutien: a.support, ...(malus.length ? { surLaCible: malus } : {}) } };
+  return party.some((h) => voies.some((v) => peutTenter(h, v.test, cat))) ? { groupe: { membres: party }, test: voies } : null;
 }
 
+/** La réparation par le groupe : ses membres, et les Tests de Métier au choix. */
+type ReparationDuGroupe = { groupe: GroupeDuTest; test: VoieDuTest[]; monde?: never };
+
 type PorteurDeReparation =
-  | { actor: Combatant; monde?: never; ligne: LigneNommee }
-  | { monde: true; actor?: never; ligne: { test: RollRequest['test']; valeur: number } };
+  | ReparationDuGroupe
+  | { monde: true; groupe?: never; ligne: { test: RollRequest['test']; valeur: number } };
 
 function ouvrirUneReparation(
   get: Get, set: Set, titre: PlayerText, kind: GenreDEtape, porteur: PorteurDeReparation,
@@ -2853,7 +2775,7 @@ function ouvrirUneReparation(
   const icon = 'voyage/reparer' as const;
   const st = monoStep({
     ...porteur, id: idDansLaSequence(get, kind, 'test'), kind, icon,
-    label: composeRollLabel(porteur.actor, titre, porteur.ligne.test ?? {}, get().catalogue),
+    label: composeRollLabel(undefined, titre, porteur.monde ? porteur.ligne.test : {}, get().catalogue),
     difficulty: DIFFICULTE_PAR_DEFAUT, stake, meta,
   }, get().catalogue);
   if (!st) return;
@@ -2984,9 +2906,7 @@ function reparerEnCaleSeche(get: Get, set: Set, voie: VoieDeReparationFluviale):
     : stakeRef('voyage', 'fleuve-reparation-par-le-groupe', { values: valeurs }, s.catalogue);
   ouvrirUneReparation(get, set, t('fleuve.caleSeche'), TEST_DE_REPARATION_FLUVIALE, porteur, stake, {
     vesselUid, escale, plafondReparation: devis.plafond, tarifReparation: devis.tarif,
-    ...(porteur.monde ? { constructeur: porteur.ligne.valeur } : {
-      artisanId: porteur.actor.id, specialiteReparation: porteur.ligne.test?.skill?.spec,
-    }),
+    ...(porteur.monde ? { constructeur: porteur.ligne.valeur } : {}),
   });
 }
 
@@ -3090,7 +3010,8 @@ export function ameliorationsAuChantier(vessel: CampaignVessel, porteurs: readon
 export function installerLAmelioration(get: Get, set: Set, traitId: string, units = 1): EntreeDuJournal[] {
   const s = get();
   const { vessel } = s;
-  const port = lieuDuGroupe(s)?.port;
+  const ici = lieuDuGroupe(s);
+  const port = ici && portDuLieu(ici, conditionCtxDe(s));
   const refusDuQuai = port ? refusAQuai(s) : refusDeGesteAQuai(s);
   const devis = devisDAmelioration(vessel, traitId, units, s.party, refusDuQuai, port?.ref, get().catalogue);
   if (devis.refus !== null) { refuserGeste(get, set, devis.refus); return []; }
@@ -3112,13 +3033,13 @@ export interface PendingShoreLeave {
   to: MapPlace;
 }
 
-/** Ouvre le PORT d'un lieu (arrivée en mer OU Effet scripté `openPort`) — SOURCE UNIQUE : avec profil de
- *  port (`to.port`) → relâche à terre en attente de décision (`pendingShoreLeave`, MDG 15 l.245) ; sans
- *  profil (destination sans port) → résout directement (rien à jouer) et le groupe arrive au lieu (`arriverAuLieu`).
+/** Ouvre le PORT d'un lieu (arrivée en mer OU Effet scripté `openPort`) — SOURCE UNIQUE : avec un Port en fonction
+ *  (`portDuLieu`) → relâche à terre en attente de décision (`pendingShoreLeave`, MDG 15 l.245) ; sans lui → résout
+ *  directement (rien à jouer) et le groupe arrive au lieu (`arriverAuLieu`). Lustria 86 l.30
  *  Appelée par `continueSeaDayAfterCascade` (accostage) et le handler `openPort` (noyau/combatEffects) —
  *  jamais un doublon de cette décision. */
 export function openPortAt(get: Get, set: Set, to: MapPlace): void {
-  if (to.port) {
+  if (portDuLieu(to, conditionCtxDe(get()))) {
     set({ pendingShoreLeave: { to: structuredClone(to) } }); // #2097
     return;
   }
@@ -3135,13 +3056,14 @@ export function openPortAt(get: Get, set: Set, to: MapPlace): void {
  *  Passager clandestin, Rumeurs commerciales, Offre de mission, Bonne pêche, Saturation de produits…) ne
  *  mentionnent pas la relâche à terre — vérifié entrée par entrée (MDG 15 l.243-263) — donc non gatées. */
 export function resolvePortArrival(get: Get, set: Set, port: PortProfile | undefined, rng: RNG, shoreLeave = true): void {
+  if (!port) return; // MDG 15 l.127
   const { vessel, catalogue } = get();
   const mood = vesselManann(vessel, catalogue);
   const { roll, hours, event } = rollPortEvent(mood.score, rng, catalogue);
-  log(get, set, [ligneDeTexte(t('sv.portEvent', { die: formatDice(deDesEvenementsDePort(catalogue)), roll, label: event.label, hours })), ligneDeTexte(event.desc)]);
+  log(get, set, [ligneDeTexte(t('sv.portEvent', { die: formatDice(deDesEvenementsDePort(catalogue)), roll, label: event.label, hours })), entreeDeDonnee({ category: 'seaPortEvents', id: event.id }, { nature: 'prose' })]);
   if (event.relache && !shoreLeave) { log(get, set, [ligneDeTexte(t('sv.relacheRefusee', { label: event.label }))]); return; }
   // MDG 15 l.249
-  if (event.taillePortMax !== undefined && (port?.taille ?? Infinity) > event.taillePortMax) { log(get, set, [ligneDeTexte(t('sv.portTropGrand', { label: event.label, taille: event.taillePortMax }))]); return; }
+  if (event.taillePortMax !== undefined && port.taille > event.taillePortMax) { log(get, set, [ligneDeTexte(t('sv.portTropGrand', { label: event.label, taille: event.taillePortMax }))]); return; }
   const cle = event.liaisonEquipage;
   if (!cle) { if (event.consequence) jouerFlowEntier(runFlow(get, set, event.consequence, event.label)); return; }
   const { retrait, suite } = scinderLeRetourDesMarins(event.consequence ?? EMPTY_FLOW, cle);
@@ -3188,7 +3110,7 @@ export function finalizePortArrivalTo(get: Get, set: Set, to: MapPlace, allow: b
   const accostage = accosterLeNavire(get, set, to.id);
   if (accostage.length) log(get, set, accostage);
   const avant = get().pendingCascade;
-  resolvePortArrival(get, set, to.port, battleRng(), allow);
+  resolvePortArrival(get, set, portDuLieu(to, conditionCtxDe(get())), battleRng(), allow);
   const ouverte = get().pendingCascade;
   // L'événement a SUSPENDU sur sa propre cascade (Test, choix) : l'arrivée au lieu attend sa clôture.
   if (ouverte && ouverte !== avant) { set({ pendingCascade: { ...ouverte, portArrival: { toPlaceId: to.id, allow, evenementJoue: true } } }); return; }
@@ -3249,7 +3171,7 @@ export function creerActionsDuVoyageEnMer(get: Get, set: Set) {
 export const GENRES_D_ETAPE = [
   SEA_BOARD_EVENT_KIND, 'mer-forcer-le-rythme', 'mer-scorbut', 'mer-mal-de-mer',
   TEST_DE_REPARATION_FLUVIALE, DEGATS_DE_REPARATION_FLUVIALE, DUREE_DE_REPARATION_FLUVIALE,
-  'mer-tonneau-expose', 'mer-tonneau-contamine', 'mer-epuisement', 'equipage-progression', 'mer-survitesse',
+  'mer-tonneau-expose', 'mer-tonneau-contamine', 'mer-epuisement', 'equipage-progression', 'mer-fuite-de-vapeur', 'mer-survitesse',
   'mer-salissures', 'mer-reparation-du-groupe', 'mer-reparation-du-groupe-blessures', 'mer-reparation-du-groupe-duree', 'mer-reparation-temporaire', 'reparation-temporaire-degats', 'equipage-affaler', 'testDEquipage', 'equipage-orientation', 'equipage-phare', 'equipage-embuscade',
   'merProgressionChoix', 'merProgressionNavigation', 'equipage-poursuite', 'equipage-tourbillon', 'equipage-extermination',
   'mer-degagement', 'mer-degagement-debris', 'equipage-voyage-rapide', 'equipage-entretien', 'merPiratesSommation',
@@ -3365,7 +3287,7 @@ export const TABLES = {
         // Succès sans effet (rien à ajouter) → aucune conséquence.
         if (!hero || !row.result || row.result.success) continue;
         addCondition(hero, 'extenue', undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, get().catalogue);
-        lignes.push(ligneDeTexte(t('sv.exhaustionGot', { name: nomDe(hero), diff: DIFFICULTY_LABELS[garanti(row.difficulty, row.id, 'Difficulté de la rangée d’Épuisement')] }), { ton: 'echec' }));
+        lignes.push(ligneDeTexte(t('sv.exhaustionGot', { name: nomDe(hero), diff: libelleDeDifficulte(garanti(row.difficulty, row.id, 'Difficulté de la rangée d’Épuisement'), coeurDeLaPartie(get().catalogue)) }), { ton: 'echec' }));
       }
       set({ party: [...get().party] });
       return { applique: lignes };
@@ -3381,19 +3303,33 @@ export const TABLES = {
       const plan = get().travelPlan;
       const hull = plan?.vehicle;
       const rng = battleRng();
+      const panne: BuiltCascadeStep[] = [];
       if (hull && seaRig(hull, undefined, get().catalogue).mode === 'vapeur') {
         const triggered = (step.participants ?? []).some((x) => estJete(x.result)
-          && steamBreakdownTriggered({ success: evaluateTest(x.result.roll, x.result.target).success, sl: x.result.sl, isDouble: isDoubleRoll(x.result.roll) }));
+          && steamBreakdownTriggered({ success: evaluateTest(x.result.roll, cibleBrute(x.result)).success, sl: x.result.sl, isDouble: isDoubleRoll(x.result.roll) }));
         if (triggered) {
           // Tirage POST-POSE de la table de panne : l'étape `equipage-progression` est déjà posée, ce dé en est la
           // conséquence — au dé de sa table, même position RNG qu'inline (MDG 12 l.313).
           const b = rollSteamBreakdown(rng, get().catalogue);
-          j.push(ligneDeTexte(t('sv.steamBreakdown', { label: b.label })), ligneDeTexte(b.desc));
-          applySteamBreakdown(get, set, b, rng); // « Fuite de vapeur » → `pendingSteamSave` (sauvegarde d'Initiative) suspend AVANT le reste du jour
+          j.push(ligneDeTexte(t('sv.steamBreakdown', { label: b.label })), entreeDeDonnee({ category: 'steamBreakdowns', id: b.id }, { nature: 'prose' }));
+          panne.push(...applySteamBreakdown(get, set, b, rng));
         }
       }
       noteSeaLine(get, set, j);
-      if (get().pendingSteamSave) return { applique: j }; // le reste de la journée reprendra APRÈS la sauvegarde (`resolveSteamSave` → `continueSeaDayFromPostProgression`)
+      // La « Fuite de vapeur » passe avant le reste du jour, que son applier insère.
+      const insert = panne.length ? panne : buildPostProgressionSteps(get);
+      return { applique: j, insert: insert.length ? insert : undefined };
+    },
+    /** Test d'Initiative d'une « Fuite de vapeur » : l'échec ébouillante la personne au moteur (`meta.opsEchec`) ; le
+     *  reste du jour suit (`buildPostProgressionSteps`). MDG 12 l.326-328 */
+    'mer-fuite-de-vapeur': (get, set, step, hero) => {
+      if (!step.result) return;
+      const j: EntreeDuJournal[] = [];
+      if (hero && !step.result.success) {
+        const lines = applyOps(hero, step.meta?.opsEchec ?? [], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, now: get().gameTime, catalogue: get().catalogue });
+        set({ party: [...get().party] });
+        j.push(ligneDeTexte(t('sv.scalded', { name: nomDe(hero) })), ...lines);
+      } else if (hero) j.push(ligneDeTexte(t('sv.dodgedSteam', { name: nomDe(hero) })));
       const insert = buildPostProgressionSteps(get);
       return { applique: j, insert: insert.length ? insert : undefined };
     },
@@ -3464,11 +3400,14 @@ export const TABLES = {
     [TEST_DE_REPARATION_FLUVIALE]: (get, _set, step) => {
       if (!step.result) return;
       const s = get();
-      if (!chantierDeLaReparation(s, step, s.catalogue)) return { applique: [ligneDeTexte(t('fleuve.reparationInterrompue'))] };
+      // L'artisan est le testeur désigné, et sa spécialité le Test qu'il a pris : les dés de la réparation les portent.
+      const artisan = step.meta?.constructeur === undefined ? { artisanId: step.actorId, specialiteReparation: step.teste?.skill?.spec } : {};
+      const jete = { ...step, meta: { ...step.meta, ...artisan } };
+      if (!chantierDeLaReparation(s, jete, s.catalogue)) return { applique: [ligneDeTexte(t('fleuve.reparationInterrompue'))] };
       if (!step.result.success) return { applique: [ligneDeTexte(t('sv.reparationDuGroupeRatee'))] };
       const { permanentRepairWounds, permanentRepairHours } = navigationFluviale(s.catalogue);
       return { insert: desDeReparation(
-        step, { kind: DUREE_DE_REPARATION_FLUVIALE, tirage: permanentRepairHours },
+        jete, { kind: DUREE_DE_REPARATION_FLUVIALE, tirage: permanentRepairHours },
         { kind: DEGATS_DE_REPARATION_FLUVIALE, tirage: permanentRepairWounds, label: t('fleuve.reparationDegats') },
       ) };
     },
@@ -3479,7 +3418,7 @@ export const TABLES = {
     'reparation-temporaire-degats': (get, set, step) => {
       if (!step.de?.result) return;
       const hull = coqueParId(get(), String(step.meta?.hullId));
-      if (!hull) return { applique: [ligneDeTexte(t('cascade.cibleDisparue', { label: t('sv.reparationTemporaireDegats') }))] };
+      if (!hull) return { applique: [entreeDeConsequencePerdue({ libelle: t('sv.reparationTemporaireDegats') }, 'cible')] };
       const n = Math.max(0, step.de.result.total);
       const line = [ligneDeTexte(t('sv.reparationTemporaireCoque', { n })), ...(n > 0 ? damageVesselHull(get, set, hull, n) : [])];
       set(touchActors(get()));
@@ -3531,7 +3470,7 @@ export const TABLES = {
       const success = step.result.success;
       const clocher = signalDuPortDArrivee(get) === 'clocher';
       const { party, catalogue } = get();
-      const best = partyAssisted(party, { skill: { id: 'orientation' } }, undefined, undefined, catalogue);
+      const best = testeurDOffice({ membres: party, sansSoutien: true }, { skill: { id: 'orientation' } }, 'role', catalogue);
       const dr = success && best ? lighthouseOrientationDR(best.actor, clocher, catalogue) : 0;
       patchSea(get, set, { lighthouseDR: dr });
       // MDG 13 l.335, l.351
@@ -3582,12 +3521,13 @@ export const TABLES = {
       const inf = vessel?.infestation;
       if (!vessel || !inf) return;
       const rng = battleRng();
-      const { total: progres, done, sl } = extendedTestStep(inf.progres, step.result, inf.drCible);
+      const { total, done, echoue, sl } = extendedTestStep(inf.progres, step.result, inf.drCible, getTestPolicy(get().catalogue).coeur);
+      const progres = echoue ? 0 : total; // CRB 076 l.113
       const heures = rollDice(1, 10, rng);
       const { infestation: _exterminee, ...sansInfestation } = vessel;
       set({ vessel: done ? sansInfestation : { ...vessel, infestation: { ...inf, progres, ...(sl < 0 ? { assaillie: true as const } : {}) } } });
       const j = [
-        ligneDeTexte(t(done ? 'sv.verminCleared' : 'sv.verminProgress', { label: inf.label, progress: progres, need: inf.drCible })),
+        ligneDeTexte(t(done ? 'sv.verminCleared' : echoue ? 'sv.verminFailed' : 'sv.verminProgress', { label: inf.label, progress: progres, need: inf.drCible })),
         ligneDeTexte(t('sv.dureeHeures', { n: heures })),
       ];
       noteSeaLine(get, set, j);
@@ -3615,11 +3555,14 @@ export const TABLES = {
       const sea = get().travelPlan?.sea;
       if (!sea?.entangled) return;
       const ent = sea.entangled;
-      const { total: progress, done } = extendedTestStep(ent.progress, step.result, ent.need);
+      const { total: progress, done, echoue } = extendedTestStep(ent.progress, step.result, ent.need, getTestPolicy(get().catalogue).coeur);
       let j: EntreeDuJournal[];
       if (done) {
         patchSea(get, set, { entangled: undefined });
         j = [ligneDeTexte(t('sv.disentangled', { label: ent.label, progress, need: ent.need }))];
+      } else if (echoue) { // CRB 076 l.113
+        patchSea(get, set, { entangled: { ...ent, progress: 0 } });
+        j = [{ sorte: 'etenduEchoue', etendu: 'degagement', objet: dataLabel(ent.label) }];
       } else {
         patchSea(get, set, { entangled: { ...ent, progress } });
         j = [ligneDeTexte(t('sv.disentangleProgress', { label: ent.label, progress, need: ent.need }))];

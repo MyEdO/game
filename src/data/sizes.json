@@ -13,17 +13,38 @@
       "page": 92,
       "note": "MDG 12 l.25",
       "quote": "Le tableau qui suit indique la quantité approximative d'espace que prend un Personnage sur un bateau"
+    },
+    {
+      "book": "core-rulebook-5e",
+      "page": 360,
+      "note": "CRB 115 l.206-216",
+      "quote": "There are five steps of Size, ranging from Small to Monstrous."
+    },
+    {
+      "book": "core-rulebook-5e",
+      "page": 360,
+      "note": "CRB 115 l.246-252",
+      "quote": "Larger creatures count as several creatures for the sake of working out if they are outnumbered in combat."
     }
   ],
-  "maison": "côté d'empreinte (`footprintSide`) : LDB 15 l.12 dit seulement « 2, 4 ou même plus de cases » selon la Taille, sans barème — la barre par Taille est un arbitrage maison",
-  "rangedMod": {
-    "minuscule": -30,
-    "tresPetite": -20,
-    "petite": -10,
-    "moyenne": 0,
-    "grande": 20,
-    "enorme": 40,
-    "monstrueuse": 60
+  "maison": "côté d'empreinte (`footprintSide`) : LDB 15 l.12 dit seulement « 2, 4 ou même plus de cases » selon la Taille, sans barème — la barre par Taille est un arbitrage maison ; compte au Surnombre (`compteAuSurnombre`) des Tailles Minuscule et Très petite, absentes des cinq crans du CRB (CRB 115 l.206-216) : 1, comme la plus petite (CRB 115 l.248)",
+  "cranCRB": {
+    "minuscule": 0,
+    "tresPetite": 0,
+    "petite": 1,
+    "moyenne": 1,
+    "grande": 2,
+    "enorme": 3,
+    "monstrueuse": 4
+  },
+  "compteAuSurnombre": {
+    "minuscule": 1,
+    "tresPetite": 1,
+    "petite": 1,
+    "moyenne": 1,
+    "grande": 2,
+    "enorme": 3,
+    "monstrueuse": 4
   },
   "shipboardEnc": {
     "minuscule": 0,
@@ -42,5 +63,18 @@
     "grande": 2,
     "enorme": 3,
     "monstrueuse": 4
+  },
+  "valeur": {
+    "grande": 2500,
+    "enorme": 5000,
+    "monstrueuse": 7500
+  },
+  "provenanceDeLaValeur": {
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 82,
+      "note": "ADE II 08 l.34-46"
+    },
+    "maison": "ADE II 08 l.34-46 en proportion, échelle recalée sur le banc de danger #6609"
   }
 }

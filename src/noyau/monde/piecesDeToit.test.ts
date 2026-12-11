@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { piecesDuGroupe, piecesDeToitDeLaScene, reculAuNoeud, tronconsDeLArete, type PieceDeToitPosee, type PanDuGroupe } from './piecesDeToit';
-import { DEMI_LARGEUR_DE_POSE_M } from './piecesDArete';
+import { DEMI_LARGEUR_DE_POSE_M } from '../../data/schemas/piecesDArete';
 import { emptyScene, type BuildingMass, type Scene } from './scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import type { Pt } from './path';

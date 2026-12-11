@@ -2,7 +2,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battleRng } from './battleRng';
-import { applyAttackResult, resolveCastChain } from './combatFlow';
+import { applyAttackResult } from './combatFlow';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { inBattleId } from './monde/combatants';
 import { draineCascade } from './cascade.testkit';
@@ -20,7 +20,7 @@ import {
   hitLocationByShape,
   type AttackResult,
 } from '../engine/combat';
-import { reverseRoll } from '../engine/tests';
+import { cibleDuJetDeCombat, evaluateTest, reverseRoll } from '../engine/tests';
 import { makeRNG } from '../engine/dice';
 import { armureUtilisable, recomputeLoadout } from '../engine/items';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
@@ -190,7 +190,7 @@ describe('le verdict de relance naît sur la cible au compte', () => {
       banc.getState().jetLancer('incantation');
       const jet = banc.getState().pendingCast!.result!;
       if (!jet.cast || jet.isCritical || jet.isFumble) continue;
-      resolveCastChain(banc.getState, banc.setState);
+      banc.getState().jetValider('incantation');
       draineCascade(banc.getState, 200, () => 1);
       return {
         journal: banc.getState().battle!.log.map((l) => texteRedige(l.entree)).join('\n'),
@@ -233,8 +233,8 @@ function devieePuisApplication(cas: 'tas' | 'melee') {
   e1.important = cas === 'tas';
   e2.important = false;
   const [cible, victime] = cas === 'tas' ? [e1, e2] : [e1, A];
-  const res = resolveStrayRangedHit(H, victime, arc, 44, 90, { rng: makeRNG(3) }, tirDOrigine(44, 90));
-  banc.setState({ pendingAttack: { attackerId: H.id, targetId: cible.id, location: null, result: res, victimId: victime.id, weapon: arc } });
+  const res = resolveStrayRangedHit(H, victime, arc, evaluateTest(44, cibleDuJetDeCombat(90)), { rng: makeRNG(3) }, tirDOrigine(44, 90));
+  banc.setState({ pendingAttack: { attackerId: H.id, targetId: cible.id, location: null, result: res, defenseEnv: { parade: [], esquive: [] }, victimId: victime.id, weapon: arc } });
   const apercu = fenetreDAttaque(banc.getState())?.issue;
   const debutDuJournal = banc.getState().battle!.log.length;
   const avant = structuredClone(victime);

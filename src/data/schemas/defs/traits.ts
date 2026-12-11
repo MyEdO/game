@@ -1,11 +1,20 @@
 import { metaDesChamps, nommerChamps } from '../grammaire/meta';
 /** LDB 85 */
 import { z } from 'zod';
-import { castingKindSchema, charKeySchema, deDeTirageSchema, enumNomme, mutationKindSchema, specsSourceSchema } from '../grammaire/valeurs';
+import {
+  castingKindSchema,
+  charKeySchema,
+  deDeTirageSchema,
+  enumNomme,
+  mutationKindSchema,
+  specsSourceSchema,
+  valeurParIndiceSchema,
+} from '../grammaire/valeurs';
 import { tableTotale } from '../../../lib/tableTotale';
 import { idDe, ref, refs } from '../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
-import { document } from '../grammaire/document';
+import { document, exigerLesProvenances } from '../grammaire/document';
+import { provenanceDeValeurSchema } from '../grammaire/route';
 import {
   champsDAura,
   exigerLeRenduDuGeste,
@@ -41,7 +50,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   swarm: z.boolean().optional(),
   /** LDB 85 */
   naturalWeapon: nommerChamps(z.strictObject({ ranged: z.boolean().optional() }), { ranged: { label: 'À distance' } }).optional(),
-  /** LDB 85 l.182-183 */
+  /** LDB 85 l.205-207 */
   spellcaster: z.boolean().optional(),
   /** LDB 85 l.233 */
   castingKind: castingKindSchema.optional(),
@@ -94,9 +103,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   climbFullSpeed: z.boolean().optional(),
   /** MSRC 15 */
   noRun: z.boolean().optional(),
+  /** LDB 85 l.191 ; CRB 115 l.80-82 */
   seesInDark: z.boolean().optional(),
-  /** LDB 11 l.176 ; LDB 85 l.191 */
-  darkSightTiles: z.number().nullable().optional(),
   /** MSRC 15 */
   wakelessBite: z.boolean().optional(),
   /** ADE II 2 l.751 */
@@ -148,8 +156,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   autoClimb: { label: 'Escalade automatique' },
   climbFullSpeed: { label: 'Escalade à pleine vitesse' },
   noRun: { label: 'Course interdite' },
-  seesInDark: { label: 'Vision nocturne' },
-  darkSightTiles: { label: 'Portée de vision nocturne (cases)', hint: 'Vide : portée du plein jour (niveau de lumière « jour »)' },
+  seesInDark: { label: 'Voit dans l’obscurité comme en plein jour' },
   wakelessBite: { label: 'Morsure sans réveil' },
   encumbranceFactor: { label: 'Facteur d’Encombrement' },
   consumptionFactor: { label: 'Facteur de consommation' },
@@ -166,13 +173,12 @@ export type TraitCapabilities = z.infer<typeof traitCapabilitiesSchema>;
 /** Une capacité de `traitCapabilitiesSchema`, nommée par le libellé de son champ (`suppressesCapabilities`). */
 const capaciteDeTraitSchema = enumNomme(tableTotale(traitCapabilitiesSchema.keyof().options, (cle) => metaDesChamps(traitCapabilitiesSchema, { exigees: true })[cle].label));
 
-/**
- * Champs qu'une variante réglée de `traits.json` peut republier — ceux dont la lecture PASSE par
- * `effectiveEntry` : `desc`/`source` → Codex `src/noyau/codex/registry.ts`. `capabilities`,
- * `passive`, `effects` et `aura` en sont ABSENTS : le moteur les lit sur l'entrée BRUTE
- * (`src/engine/traits/dispatch.ts,231,273`, `src/engine/items.ts`).
- */
-export const VARIANT_RESOLVED_FIELDS = ['desc', 'source'] as const;
+/** Champs qu'une variante de `traits.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
+ *  (`entreeDe`, `collectionDuCatalogue`). #563 #1816 */
+export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'capabilities', 'effects', 'grantsManeuvers'] as const;
+
+/** MyEdO/game#6609 */
+const provenancesExigees = exigerLesProvenances([['valeur', 'provenanceDeLaValeur', 'de la valeur du Trait']]);
 
 const doc = document(
   'traits',
@@ -212,6 +218,10 @@ const doc = document(
     standard: z.boolean().optional(),
     /** Exigé, nullable, d'un trait à `effects` (`affinerEntree`). */
     rendu: ref('rendu').nullable().optional(),
+    /** PX que le Trait ajoute à la valeur de son porteur (`valeurDuCombattant`, `noyau/valeurDuCombattant.ts`) ; refusée au
+     *  Trait de Taille (`specsSource: 'sizes'`, `affinerEntree`). MyEdO/game#6609 */
+    valeur: valeurParIndiceSchema.optional(),
+    provenanceDeLaValeur: provenanceDeValeurSchema.optional(),
   },
   {
     indice: {
@@ -265,6 +275,8 @@ const doc = document(
     aura: { label: 'Aura', hint: 'Effet passif diffusé à portée aux alliés/ennemis/tous' },
     standard: { label: 'Trait standard' },
     rendu: { label: 'Rendu du geste', hint: 'Rendu dont l’impact joue sous la vignette du geste (`rendus.json`) ; vide : la vignette seule' },
+    valeur: { label: 'Valeur du Trait', hint: 'PX ajoutés à la valeur du porteur, jamais sous 0 ; vide : le Trait ne pèse pas' },
+    provenanceDeLaValeur: { label: 'Provenance de la valeur' },
   },
   {
     codex: { keys: ['traits', 'psychologie'] },
@@ -276,6 +288,10 @@ const doc = document(
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
         exigerLeRenduDuGeste(v as EntreeAGeste, ctx);
+        provenancesExigees(v, ctx);
+        if (v.valeur !== undefined && v.specsSource === 'sizes') {
+          ctx.addIssue({ code: 'custom', path: ['valeur'], message: 'Le Trait de Taille ne porte pas de valeur : la Taille se chiffre par ses Blessures et par la valeur de sa catégorie (`sizes.json`).' });
+        }
         const bonus = v.bonusDeCaracteristiqueAppris as object | undefined;
         if (bonus !== undefined && Object.keys(bonus).length !== 1) {
           ctx.addIssue({ code: 'custom', path: ['bonusDeCaracteristiqueAppris'], message: 'Le bonus doit désigner exactement une caractéristique.' });

@@ -4,6 +4,7 @@ import { avecSequelles, type SequelleNeuve } from '../../engine/trauma';
 import { t } from '../../i18n';
 import { ouvrirLeBanc, type Banc } from '../../noyau/banc.testkit';
 import { draineCascade } from '../../noyau/cascade.testkit';
+import { etapeCourante } from '../../noyau/cargaison.testkit';
 import { applyEffects, nePeutPasDifferer } from '../../noyau/combatEffects';
 import { checkBattleOver } from '../../noyau/combatFlow';
 import { poserLeCombat } from '../../noyau/combatOrParty.testkit';
@@ -164,11 +165,13 @@ it('l’évaluation de victoire offre la ligne destinée comme les autres ; la f
   expect(options).toEqual(lignes.map((ligne) => ligne.uid));
   const geste = gesteDuVerbe(etat, { type: 'evaluerLObjet', args: [lignes[1].uid] }, SANS_PISTE);
   Reflect.apply(etat.evaluerLObjet, undefined, geste.args);
-  expect(banc.getState().pendingAppraise).toMatchObject({ gear: { scope: 'victoire', uid: lignes[1].uid }, itemName: lignes[1].label });
+  const etape = etapeCourante(banc.getState);
+  expect(etape).toMatchObject({ kind: 'marchand-evaluation', meta: { aEvaluer: lignes[1].uid } });
 
-  banc.getState().jetImposerLeResultat('evaluation', 1);
-  expect(banc.getState().pendingAppraise).toMatchObject({ roll: 1, success: true });
-  banc.getState().jetValider('evaluation');
+  banc.getState().jetLancer('cascade', etape.id);
+  banc.getState().jetImposerLeResultat('cascade', 1, etape.id);
+  expect(etapeCourante(banc.getState).result).toMatchObject({ roll: 1, success: true });
+  banc.getState().jetValider('cascade');
   expect(banc.getState().pendingVictory!.gear!.map((ligne) => [ligne.uid, ligne.effect!.identified])).toEqual([[lignes[0].uid, false], [lignes[1].uid, undefined]]);
 
   banc.getState().fenetreFermer('victoire');

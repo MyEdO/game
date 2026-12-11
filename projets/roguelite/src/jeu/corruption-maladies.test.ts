@@ -82,13 +82,13 @@ describe('« Je te renie ! » sans choix : le roguelite ne gère pas la Résilie
     const heros = nouvellePartie(7).roster[0].c;
     heros.corruption = souillure(heros).seuil;
     heros.resilience = 2;
-    const fouille = EPREUVES.tresor.actions.fouiller.epreuves[0];
+    const fouille = EPREUVES.tresor.actions.fouiller.epreuve;
     const corrompt = { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'corruption', amount: 1 }] } } as Epreuve['flux']['echec'];
     const autel: Epreuve = { label: 'Autel profané', flux: { ...fouille.flux, reussite: corrompt, echec: corrompt } };
     const r = jouerLEpreuve([heros], autel, 5);
     const journal = r.journal.join(' ');
     expect(journal).toContain(`${heros.label} échoue à contenir sa Corruption`);
-    expect(journal).toContain(`${heros.label} MUTE`);
+    expect(journal).toContain(`${heros.label} mute :`);
     expect(r.groupe[0].mutations).toHaveLength(1);
     expect(r.groupe[0].resilience).toBe(2);
   });

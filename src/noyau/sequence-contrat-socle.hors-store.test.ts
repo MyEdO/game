@@ -1,3 +1,4 @@
+import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
@@ -28,7 +29,7 @@ import type { BuiltCascadeStep } from './stepBrand';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import type { GenreDeCascade } from './tablesPosees';
-import { openCastCascade, activeCombatant, commitPlacedZone, startDisengage, openAttackCascade, advanceTurn } from './combatFlow';
+import { applyCounterspellOutcome, openCastCascade, activeCombatant, commitPlacedZone, startDisengage, openAttackCascade, advanceTurn } from './combatFlow';
 import { emptyScene } from './monde/scene';
 import { bus, EVT } from './bus';
 import { avanceEtapeCascade, TESTE_DE_TEST } from './cascade.testkit';
@@ -43,6 +44,7 @@ import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { hoteOrphelin } from './slotsDeJet';
 import type { Jeu } from './etat';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { PROJECTILE_DE_ZONE, poserLesSorts } from './sortDeTest.testkit';
 
 /** Une entrée du journal telle que l'hôte la rédige. */
@@ -838,23 +840,29 @@ describe('#3981 — la clôture d’un jet hôte hors combat rend le slot à son
     expect(get().pendingCascade?.participants[get().pendingCascade!.cursor]?.id, 'prémisse : la sortie a mené à la note').toBe('note');
   });
 
-  /** L'hôte clos hors du curseur : sa branche se joue, l'étape au curseur reste à jouer, l'hôte sort de la séquence. */
+  /** L'hôte appendu hors du curseur n'a pas la main (#6586) : ses verbes sont refusés et l'étape au curseur n'est pas
+   *  appliquée à sa place ; elle jouée, l'hôte prend le curseur et sa branche se joue. */
   const hoteHorsDuCurseur = (auCurseur: BuiltCascadeStep) => {
     startCascade(get, set, { title: 'Avant', purpose: 'test', steps: [auCurseur] });
     runFlow(get, set, { ...testDeForce, reussite: posee('x'), echec: posee('x') });
     expect(get().pendingCascade?.participants.map((s) => s.jet ?? s.id), 'prémisse : l’hôte est appendu derrière le curseur').toEqual([auCurseur.id, 'test']);
+    const sequence = get().pendingCascade!.participants.map((s) => s.id);
     get().jetLancer('test');
     get().jetValider('test');
-    expect(get().flags.x, 'la branche du Test est jouée').toBe(true);
+    expect(get().pendingTest?.roll ?? null, 'le Test hors du curseur ne se lance pas').toBeNull();
+    expect(get().flags.x, 'sa branche attend').toBeUndefined();
     expect(apples, 'l’étape au curseur n’est pas appliquée à la place de l’hôte').toBe(0);
     const slot = get().pendingCascade;
     expect(slot?.title, 'le slot « Avant » est conservé').toBe('Avant');
-    expect(slot?.participants.map((s) => s.id), 'l’hôte clos sort de la séquence').toEqual([auCurseur.id]);
-    expect(slot?.cursor, 'le curseur reste sur son étape').toBe(0);
+    expect([slot?.participants.map((s) => s.id), slot?.cursor], 'la séquence est intacte, le curseur sur son étape').toEqual([sequence, 0]);
+    avanceEtapeCascade(get);
+    expect(get().pendingCascade?.participants[get().pendingCascade!.cursor]?.jet, 'l’hôte prend le curseur').toBe('test');
+    avanceEtapeCascade(get);
+    expect(get().flags.x, 'la branche du Test est jouée').toBe(true);
     expect(get().pendingTest).toBeNull();
   };
-  it('un hôte clos derrière une note au curseur : la note reste à jouer', () => hoteHorsDuCurseur(note()));
-  it('un hôte clos derrière un jet du meneur non lancé : la branche n’est pas perdue', () => hoteHorsDuCurseur(
+  it('un hôte derrière une note au curseur attend la note', () => hoteHorsDuCurseur(note()));
+  it('un hôte derrière un jet du meneur non lancé attend ce jet, et sa branche n’est pas perdue', () => hoteHorsDuCurseur(
     monoStep({ id: 'jet-meneur', kind: KIND_INERTE, actor: get().party[0], label: fixtureText('Jet meneur'), difficulty: 'intermediaire', stake: voyageStakeRef('equipage-progression'), ligne: { valeur: 50 }, teste: TESTE_DE_TEST })!,
   ));
 
@@ -897,6 +905,8 @@ describe('#4248 — l’hôte d’incantation se clôt par la sortie d’hôte',
     H.pos = { x: 10, y: 10 }; E.pos = { x: 14, y: 10 };
     H.wounds = blessuresDeBase(99, 99, H); E.wounds = blessuresDeBase(99, 99, E);
     if (ia) b.turn = b.order.indexOf(E.id);
+    // Le Sort de l'IA sans Contre-sort : le sorcier a déjà tenté sa Dissipation ce Round. LDB 46 l.156
+    if (ia) H.dispelledThisRound = true;
     banc.setState({ battle: { ...b }, pendingCast: null, pendingCascade: null });
     return ia ? { lanceur: E, cible: H } : { lanceur: H, cible: E };
   }
@@ -907,8 +917,8 @@ describe('#4248 — l’hôte d’incantation se clôt par la sortie d’hôte',
       pendingCast: {
         casterId: lanceur.id, targetId: cible.id, spellId: 'flechette', missile: true,
         result: maladresse
-          ? { cast: false, roll: 99, target: 40, sl: -3, isCritical: false, isFumble: true }
-          : { cast: true, roll: 21, target: 60, sl: 2, isCritical: false, isFumble: false },
+          ? { cast: false, roll: 99, target: 40, sl: drFixe(-3), isCritical: false, isFumble: true }
+          : { cast: true, roll: 21, target: 60, sl: drFixe(2), isCritical: false, isFumble: false },
       },
     });
     openCastCascade(banc.getState, banc.setState, lanceur);
@@ -920,7 +930,7 @@ describe('#4248 — l’hôte d’incantation se clôt par la sortie d’hôte',
     banc.setState({
       pendingCast: {
         casterId: lanceur.id, targetId: cible.id, spellId: PROJECTILE_DE_ZONE.id, missile: true, counterspellRouted: true, critChoice,
-        result: { cast: true, roll: 22, target: 60, sl: 2, isCritical: true, isFumble: false },
+        result: { cast: true, roll: 22, target: 60, sl: drFixe(2), isCritical: true, isFumble: false },
         zone: { center: null, ...(ia ? { autoCenter: { x: 10, y: 10 } } : {}) },
       },
     });
@@ -1023,16 +1033,13 @@ describe('#4248 — l’hôte d’incantation se clôt par la sortie d’hôte',
       pendingCast: {
         casterId: lanceur.id, targetId: zone ? lanceur.id : cible.id, spellId, missile: true,
         counterspellRouted: true, critChoice: 'puissance',
-        result: { cast: true, roll: 22, target: 60, sl: 4, isCritical: true, isFumble: false },
+        result: { cast: true, roll: 22, target: 60, sl: drFixe(4), isCritical: true, isFumble: false },
         ...(zone ? { zone: { center: null } } : {}),
       },
-      pendingCounterspell: { participants: [{
-        id: cible.id, interactive: true, declared: 'solo',
-        result: { dispelled: true, counter: { roll: 5, target: 60, sl: 6, success: true, isDouble: false }, casterNetSL: -2, log: ligneDeTexte('Dissipé') },
-      }] },
     });
     openCastCascade(banc.getState, banc.setState, lanceur);
-    banc.getState().jetValider('contreSort');
+    applyCounterspellOutcome(banc.getState, banc.setState, cible,
+      { dispelled: true, counter: { roll: 5, target: 60, sl: drFixe(6), success: verdictFixe(true), isDouble: false }, casterNetSL: -2, log: ligneDeTexte('Dissipé') });
     expect(banc.getState().pendingCast?.result).toMatchObject({ dispelled: true, cast: false, isCritical: true });
     banc.getState().jetValider('incantation');
 
@@ -1089,7 +1096,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
 
   it('ZdE qui n’aboutit pas : l’hôte d’incantation est validé, l’étape qui le suit reste au curseur', () => {
     const { heros } = duel();
-    incanteZone(heros, { cast: false, roll: 77, target: 40, sl: -3, isCritical: false, isFumble: false });
+    incanteZone(heros, { cast: false, roll: 77, target: 40, sl: drFixe(-3), isCritical: false, isFumble: false });
     suiteDejaAppendue(heros);
     banc.getState().jetValider('incantation');
     expect(banc.getState().pendingCast).toBeNull();
@@ -1100,7 +1107,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
 
   it('ZdE posée dans le vide : l’hôte d’incantation est validé, l’étape qui le suit reste au curseur', () => {
     const { heros } = duel();
-    incanteZone(heros, { cast: true, roll: 21, target: 60, sl: 2, isCritical: false, isFumble: false });
+    incanteZone(heros, { cast: true, roll: 21, target: 60, sl: drFixe(2), isCritical: false, isFumble: false });
     banc.getState().jetValider('incantation');
     suiteDejaAppendue(heros);
     commitPlacedZone(banc.getState, banc.setState, { x: 10, y: 14 });
@@ -1127,7 +1134,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
           moverId: heros.id, foeId: ennemi.id, canSacrifice: false, phase: 'fuir', atk: null, def: null, result: null,
           fuir: { participants: [
             { id: ennemi.id, kind: 'backstab', interactive: false, result: { hit: true, attackerRoll: critique ? 11 : 30, netSL: 1, location: 'corps', damage: critique ? 50 : 4, woundsLost: critique ? 50 : 4, critical: critique, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST } },
-            { id: heros.id, kind: 'touche', interactive: true, test: testDeRegle('fuite', 'touche-en-fuyant'), jet: { success: false, roll: 70, target: 50, sl: -2 } },
+            { id: heros.id, kind: 'touche', interactive: true, test: testDeRegle('fuite', 'touche-en-fuyant'), jet: { success: verdictFixe(false), roll: 70, target: 50, sl: drFixe(-2) } },
           ] },
         },
       });
@@ -1139,7 +1146,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
   }
 
   describe('#4255 lot 2 — toute tentative de ZdE se résout par `applyCast`', () => {
-    const rate: CastResult = { cast: false, roll: 77, target: 40, sl: -3, isCritical: false, isFumble: false };
+    const rate: CastResult = { cast: false, roll: 77, target: 40, sl: drFixe(-3), isCritical: false, isFumble: false };
 
     it('ZdE non posée ratée, focalisée : l’Action et le focus sont consommés, l’Imparfaite Mineure suit l’hôte (LDB 46 l.132)', () => {
       const { heros } = duel();
@@ -1164,7 +1171,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
     it('ZdE DISSIPÉE : aucun effet, l’Action est consommée', () => {
       const { heros, ennemi } = duel();
       const avant = { h: heros.wounds.current, e: ennemi.wounds.current };
-      incanteZone(heros, { cast: false, dispelled: true, roll: 21, target: 60, sl: 2, isCritical: false, isFumble: false });
+      incanteZone(heros, { cast: false, dispelled: true, roll: 21, target: 60, sl: drFixe(2), isCritical: false, isFumble: false });
       banc.getState().jetValider('incantation');
       expect(banc.getState().pendingCast).toBeNull();
       expect(banc.getState().battle!.acted).toBe(true);
@@ -1175,7 +1182,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
       const { heros, ennemi } = duel();
       heros.items = [...(heros.items ?? []), objetDeTest('composant-d-incantation', { uid: 'comp-projectile', sortLie: PROJECTILE_DE_ZONE.id })];
       const avant = { h: heros.wounds.current, e: ennemi.wounds.current };
-      incanteZone(heros, { cast: true, roll: 21, target: 60, sl: 2, isCritical: false, isFumble: false });
+      incanteZone(heros, { cast: true, roll: 21, target: 60, sl: drFixe(2), isCritical: false, isFumble: false });
       banc.getState().jetValider('incantation');
       commitPlacedZone(banc.getState, banc.setState, { x: 10, y: 14 });
       expect(banc.getState().battle!.acted).toBe(true);
@@ -1211,7 +1218,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
     function desengagementSuivi(avantage: number): { heros: Combatant; ennemi: Combatant } {
       const { heros, ennemi } = duel();
       heros.engagedWith = [ennemi.id]; ennemi.engagedWith = [heros.id];
-      heros.advantage = avantage; ennemi.advantage = 0;
+      poserLElan(heros, avantage); poserLElan(ennemi, 0);
       startDisengage(banc.getState, banc.setState, heros);
       suiteDejaAppendue(heros);
       return { heros, ennemi };
@@ -1235,7 +1242,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
     it('Esquive appliquée : l’hôte de Désengagement est validé, l’étape qui le suit reste au curseur (LDB 15 l.49)', () => {
       const { heros, ennemi } = desengagementSuivi(0);
       banc.setState({ pendingDisengage: { ...banc.getState().pendingDisengage!, phase: 'esquive',
-        atk: { roll: 70, target: 40, success: false, sl: -3, isDouble: false }, def: { roll: 10, target: 40, success: true, sl: 3, isDouble: false }, result: 'reussite' } });
+        atk: { roll: 70, target: 40, success: verdictFixe(false), sl: drFixe(-3), isDouble: false }, def: { roll: 10, target: 40, success: verdictFixe(true), sl: drFixe(3), isDouble: false }, result: 'reussite' } });
       banc.getState().jetValider('desengagement');
       expect(banc.getState().pendingDisengage).toBeNull();
       expect(heros.engagedWith).not.toContain(ennemi.id);
@@ -1262,7 +1269,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
     it('charge défaite avant le jet : positions rendues, l’hôte est validé, l’étape qui le suit reste au curseur (LDB 15 l.35)', () => {
       const { heros, ennemi } = duel();
       const chargeUndo = { pos: { [heros.id]: { x: 6, y: 10 } }, facing: {}, movedPreAction: false, movementUsed: 0, advGained: 1, gainedAdvBefore: false, chargedBefore: false, avecAvantageBefore: false };
-      heros.advantage = 1;
+      poserLElan(heros, 1);
       openAttackCascade(banc.getState, banc.setState, { attackerId: heros.id, targetId: ennemi.id, location: null, result: null, fromCharge: true, chargeUndo }, 'Charge', 'action/attaquer');
       suiteDejaAppendue(heros);
       banc.getState().jetAnnuler('attaque');

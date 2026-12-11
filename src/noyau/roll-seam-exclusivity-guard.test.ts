@@ -785,12 +785,11 @@ describe('REGISTRE des chemins de jet (#1066) — familles CANONIQUES énuméré
 
 /**
  * CLIQUET « le calcul de ligne ne se réécrit plus à la main » (#1153 L2bis) — l'arithmétique de cible
- * (`DIFFICULTY_MODIFIERS[…]` ET `DIFFICULTY_MODIFIERS.…`, écrêtage `Math.min(99, …)`) n'a de place que
+ * (`modificateurDeDifficulte(…)`, écrêtage `Math.min(99, …)`) n'a de place que
  * dans `src/engine/**` (les formules), dans le MONTEUR canonique (`ligneDeJet.rollLine`) et chez ses
  * LECTEURS d'affichage (`ui/breakdown.ts`, `ui/RollLine.tsx`, harnais de test) — partout ailleurs,
  * elle signe un monteur local qui refait la ligne et peut donc mentir (base fondue, chip fantôme,
- * cible NaN). Les DEUX notations sont mordues : indexer par crochets ou par point est le même geste,
- * et n'en voir qu'une laissait 6 sites hors du compte (#1153 L1a).
+ * cible NaN).
  *
  * Ce stock est un CLIQUET : il ne peut que DÉCROÎTRE. Toute entrée est un site à router par
  * `rollLine` ; le COMBAT y entre lot par lot (#1153 L1b).
@@ -811,7 +810,7 @@ const LIGNE_A_LA_MAIN_STOCK: Record<string, number> = {
 const TOTAL_DECLARE = Object.values(LIGNE_A_LA_MAIN_STOCK).reduce((s, n) => s + n, 0);
 
 describe('CLIQUET — l’arithmétique de ligne vit dans le monteur, pas dans les flux (#1153)', () => {
-  const LIGNE_RX = /DIFFICULTY_MODIFIERS\s*[.[]|Math\.min\(99/g;
+  const LIGNE_RX = /modificateurDeDifficulte\(|Math\.min\(99/g;
   const HORS_CLIQUET = ['src/engine/', 'src/noyau/ligneDeJet.ts', 'src/ui/breakdown.ts', 'src/ui/RollLine.tsx'];
 
   it('aucun NOUVEAU site ne recalcule une cible à la main (le stock ne peut que décroître)', () => {
@@ -851,7 +850,7 @@ describe('CLIQUET — l’arithmétique de ligne vit dans le monteur, pas dans l
 /**
  * SECOND CLIQUET — l'ANGLE MORT du premier (#1153, déclaré au commit 57860131). Une étape-jet peut
  * être montée à la main SANS jamais écrire d'arithmétique : `base: best.value` + `target = base`, la
- * Difficulté et le Soutien fondus dans un helper de cible (`exposureTarget`) ou dans `partyAssisted`.
+ * Difficulté et le Soutien fondus dans un helper de cible ou dans la valeur soutenue du testeur.
  * `LIGNE_RX` ne voit rien, et `inexplique` non plus (0 − 0 = 0) : la ligne ment en silence.
  *
  * Ce qu'on mesure ici est STRUCTUREL, pas lexical : un littéral d'objet qui pose `kind:` ET `target:`
@@ -881,15 +880,14 @@ const ETAPE_A_LA_MAIN_STOCK: Record<string, number> = {
   // TYPES (aucun montage) — `kind` + `target` en position de DÉCLARATION
   'src/data/schemas/defs/spells.ts': 1,
   'src/data/schemas/defs-scenes/effets.ts': 2, // schémas `inflictPsychology` et `exposureNight`
-  'src/noyau/pendings.ts': 1, // PendingExtendedTest
   'src/noyau/upkeep.ts': 1, // DeferredUpkeepTest
-  'src/noyau/interludeFlow.ts': 2, // PendingActivityFields (type) + `target: 0` sentinelle d'ouverture
+  'src/noyau/interludeFlow.ts': 2, // PendingActivity (type) + `target: 0` sentinelle d'ouverture
   // RELAIS d'une ligne DÉJÀ montée par le monteur (rien à recalculer ici) — EXEMPTION AU SITE
   'src/noyau/restFlow.ts': 1, // `deferredUpkeepSteps` : `montee` recopie base/target/mods/clamped de la
   // ligne que `rollStep` a montée AU MOMENT DÛ (`differe`, `upkeep.ts`). Le scanner est TEXTUEL : il ne voit pas
   // cette provenance, il compte le littéral — la raison la dit.
   // MONTAGES à la main — dette RÉELLE restante hors combat, à router par `rollStep`
-  'src/engine/rest.ts': 3, // bilan EAGER de la modale de Repos (`RestRoll` : type + 2 collectes)
+  'src/engine/rest.ts': 2, // bilan EAGER de la modale de Repos (2 collectes)
 };
 const TOTAL_ETAPES = Object.values(ETAPE_A_LA_MAIN_STOCK).reduce((s, n) => s + n, 0);
 
@@ -919,9 +917,7 @@ const sansEnveloppe = (e: ts.Expression): ts.Expression =>
  *  trois niveaux et lui échappe. Comptés au même critère que lui, lu sur l'arbre : une clé `kind` et une
  *  clé `target` écrites `clé: valeur` (directes ou dans un spread conditionnel), ni spread du monteur
  *  (`...rollStep(…)`, `...rollLine(…)`) ni `montee` qui en sort. Une clé que `sansDeclarationsDeMetadonnees` a blanchie n'existe
- *  pas. Limite DÉCLARÉE, commune aux deux passes : une clé abrégée (`{ kind, target }`) n'est pas lue ;
- *  mesurée à un site, `noyau/massBattleFlow.ts` (`pendingDeBataille`), qui relaie la `target` d'une
- *  ligne de `rollLine`. */
+ *  pas. Limite DÉCLARÉE, commune aux deux passes : une clé abrégée (`{ kind, target }`) n'est pas lue. */
 function litterauxProfonds(sf: ts.SourceFile, texte: string, lus: readonly [number, number][]): number {
   const vive = (nom: ts.Node): boolean => texte.slice(nom.getStart(sf), nom.end).trim() !== '';
   const duMonteur = (e: ts.Expression): boolean => {
@@ -995,7 +991,7 @@ describe('CLIQUET 2 — une étape-JET ne se monte plus à la main, même sans a
 
   it('le scanner VOIT bien la famille qu’il prétend mesurer (les 5 sites de restFlow d’avant migration)', () => {
     // Preuve de couverture sur PIÈCE : le montage à base FONDUE tel qu'il s'écrivait (abri de fortune,
-    // Soutien de `partyAssisted` fondu, cible = base) — invisible au premier cliquet ET à `inexplique`.
+    // Soutien du testeur fondu, cible = base) — invisible au premier cliquet ET à `inexplique`.
     const avant = `
       steps.push({ id: 'abri', kind: 'abri-de-fortune', actorId: best.actor.id, label: 'Abri de fortune',
         rollLabel: 'Survie en extérieur', base: best.value, difficulty: 'intermediaire', target: best.value,

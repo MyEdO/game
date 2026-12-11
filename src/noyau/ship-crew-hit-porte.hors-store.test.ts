@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { fixtureText } from '../i18n/fixtureText';
@@ -26,6 +27,7 @@ import { desDuTest } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { donneeDe, faitDEtat } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -97,7 +99,7 @@ function greementEnPeril(): readonly BuiltCascadeStep[] | undefined {
     difficulty: 'accessible', ligne: { test: { skill: { id: 'voile' } } },
     stake: voyageStakeRef('fleuve-preserver-greement', { malusHorsDeControle: -20 }),
   })!;
-  const step = { ...minte, result: { roll: 95, target: minte.target!, success: false, sl: -5, crit: false, fumble: false } };
+  const step = { ...minte, result: { roll: 95, target: minte.target!, success: verdictFixe(false), sl: drFixe(-5), crit: false, fumble: false } };
   return applierDe('fleuveGreement')!(get, set, step, barreur, { steps: [step], index: 0 })?.insert;
 }
 
@@ -134,8 +136,8 @@ describe('#1657 B3-2 — le coup à l’équipage naît comme UNE BANDE, une ran
       participants: bande.participants!.map((p) => ({
         ...p,
         result: p.id === reussi.id
-          ? { roll: 5, target: p.target!, success: true, sl: 3, crit: false, fumble: false }
-          : { roll: 98, target: p.target!, success: false, sl: -5, crit: false, fumble: false },
+          ? { roll: 5, target: p.target!, success: verdictFixe(true), sl: drFixe(3), crit: false, fumble: false }
+          : { roll: 98, target: p.target!, success: verdictFixe(false), sl: drFixe(-5), crit: false, fumble: false },
       })),
     };
     applierDe('testDeclencheEnBande')!(get, set, avecResultats, undefined, { steps: [avecResultats], index: 0 });
@@ -235,7 +237,7 @@ describe('#1657 B3-2 — la porte SÉPARE : bande pour les sièges, inline JOURN
     characteristics: { 'capacite-de-combat': 31, 'capacite-de-tir': 31, force: 31, endurance: 31, initiative: 31, agilite: 31, dexterite: 31, intelligence: 31, 'force-mentale': 31, sociabilite: 31 },
     skills: [], talents: [], traits: [], conditions: [], activeEffects: [], liveTraits: [], weapons: [], items: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
-    wounds: blessuresDeBase(13), advantage: 0, movement: 4, bodyShape: 'humanoide',
+    wounds: blessuresDeBase(13), advantage: elanFixe(0), movement: 4, bodyShape: 'humanoide',
   })) as unknown as Combatant;
 
   /** Le nœud RÉEL de `greement-fluvial` (`crewTarget:{stations:['pont']}`), enjeu posé par le producteur. */

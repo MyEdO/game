@@ -25,6 +25,7 @@ import { ciblePsy } from '../engine/psych/ciblage';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import { texteDe } from '../engine/journal.testkit';
+import { drFixe } from '../engine/tests.testkit';
 
 const SOURCE = { kind: 'sort', id: 'colerique' } as const;
 const HEURE = 60;
@@ -35,7 +36,7 @@ interface Gestes { haine?: boolean; animosite?: boolean; personne?: string; calm
 function reussirLIncantation(banc: Banc, dr: number): void {
   if (!banc.getState().pendingCast!.result) banc.getState().jetLancer('incantation');
   const pc = banc.getState().pendingCast!;
-  banc.setState({ pendingCast: { ...pc, result: { ...pc.result!, cast: true, sl: dr, isCritical: false, isFumble: false } } });
+  banc.setState({ pendingCast: { ...pc, result: { ...pc.result!, cast: true, sl: drFixe(dr), isCritical: false, isFumble: false } } });
   banc.getState().jetValider('incantation');
 }
 

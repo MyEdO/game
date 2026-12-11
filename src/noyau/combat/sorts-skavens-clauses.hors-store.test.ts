@@ -10,6 +10,7 @@ import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { poserLesSorts, sortDeTest } from '../sortDeTest.testkit';
 import type { CastResult } from '../../engine/magic';
 import type { Combatant } from '../../engine/types';
+import { drFixe } from '../../engine/tests.testkit';
 
 /**
  * Un sort de fixture à la forme de Flétrissement (LRCC 23 l.299) : en échec au Test de Résistance Intermédiaire de la
@@ -30,7 +31,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /** DR d'Incantation `k`. */
-const lancer = (k: number): CastResult => ({ cast: true, roll: 10, target: 90, sl: k, isCritical: false, isFumble: false });
+const lancer = (k: number): CastResult => ({ cast: true, roll: 10, target: 90, sl: drFixe(k), isCritical: false, isFumble: false });
 
 function setup(endurance: number) {
   const W = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'W', seed: 3 });

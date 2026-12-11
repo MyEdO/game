@@ -125,7 +125,7 @@ export interface ModelesDeLAtelier {
    *  chacune réduite à `id`, `label` et `svg`. `svg` est un document SVG complet, couleurs comprises, à `viewBox`
    *  carré dont `width` et `height`, s'ils sont posés, sont égaux, chacun valant à défaut le côté du `viewBox` (une
    *  longueur sans unité vaut des `px`), puisque `Image.load_svg_from_string` les retient comme taille intrinsèque ;
-   *  refusé au parse sinon (`schemas/defs/garde-robe.ts`, `refusDeSvg`). Le pont étant un bundle qui gèle `src/data`,
+   *  refusé au parse sinon (`schemas/grammaire/svg.ts`, `refusDeSvg`). Le pont étant un bundle qui gèle `src/data`,
    *  l'emblème atteint Godot par cette réponse, sans fichier servi. */
   emblemes: EmblemeDeLAtelier[];
   /** par fiche de coque ou d'engin, l'id de l'élément `vehicule` servi dont la `cle.definition` la nomme (#2987),

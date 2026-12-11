@@ -23,12 +23,12 @@ import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { SOEUR, poserLaPrierePnj, sansPriere } from './pnjPriant.testkit';
 import { applyOps } from '../engine/ops';
 import { testValue } from '../engine/skills';
-import { clampTarget } from '../engine/tests';
+import { clampTarget, cibleDuTest } from '../engine/tests';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import { hasCondition, COND } from '../engine/conditions';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { TIME_COST } from '../engine/timeCost';
-import { DIFFICULTY_MODIFIERS, type Combatant } from '../engine/types';
+import { modificateurDeDifficulte, type Combatant } from '../engine/types';
 import { initialNet, type NetState } from './etat';
 import { fixtureText } from '../i18n/fixtureText';
 import type { Disease } from '../engine/disease';
@@ -81,7 +81,7 @@ const blesser = (n: number) => (c: Combatant): void => { applyOps(c, [{ op: 'wou
 /** La Fièvre en fin de Durée dans l'heure. */
 const fievreFinissante = (c: Combatant): void => { c.diseases = [{ id: FIEVRE.id, symptoms: [], phase: 'active', minutesLeft: 60, durationMinutes: MINUTES_PER_DAY, persistDifficulty: 'facile' } satisfies Disease]; };
 /** La cible du Test de récupération de `c` : Résistance Accessible (+20). LDB 18 l.296 */
-const cibleDeRecuperation = (c: Combatant): number => clampTarget(testValue(c, { skill: { id: 'resistance' } }) + DIFFICULTY_MODIFIERS.accessible).target;
+const cibleDeRecuperation = (c: Combatant): number => clampTarget(cibleDuTest(testValue(c, { skill: { id: 'resistance' } }) + modificateurDeDifficulte('accessible', '4e'))).target;
 const be = (c: Combatant): number => bonus(effectiveChar(c, 'endurance'));
 
 describe('la nuit de la sœur gardée blessée : son Test de récupération, une fois', () => {

@@ -2,6 +2,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { emptyScene } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { avecLeCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { buildSeaPlan, runSeaDay } from './seaVoyageFlow';
@@ -21,9 +22,14 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { CascadeStep } from './pendings';
 import { fixtureText } from '../i18n/fixtureText';
 import { avecLaPosition } from './compagnies';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+// La saison du jour de mer se lit au calendrier de fixture : l'époque y tombe au printemps.
+beforeEach(() => {
+  banc = ouvrirLeBanc();
+  banc.recomposer(avecLeCalendrierDeFixture(banc.getState().catalogue));
+});
 
 /**
  * CADENCE DE VOYAGE (#232) — la couche PARTAGÉE mer ⇄ fluvial : ordres COMMANDÉE (routine auto-résolue,
@@ -49,7 +55,7 @@ function freshSea() {
     party: tousLesHerosDeScenario(idsDeTest).slice(0, 3),
     scene: { ...emptyScene('port-a', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
     battle: null, worldMap: seaMap, ...avecLaPosition(banc.getState(), { lieu: lieuDeTest('A') }), travelPlan: null, travelRecap: null,
-    pendingRest: null, pendingSteamSave: null,
+    pendingRest: null,
     gameTime: 8 * 60, lastUpkeepDay: 0,
     vessel: { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
     journal: [], net: { ...banc.getState().net, mode: 'local' },
@@ -155,7 +161,7 @@ describe('traversée COMMANDÉE (mer) — routine auto-résolue, PV du jour, auc
         ? { ...fiche, label: variante ? 'Timonier B' : 'Timonier A' } : fiche),
       regles: { ...catalogue.composition.regles, 'equipage-zero-dr-succes': variante },
     }));
-    const result = { roll: 40, target: 40, sl: 0, success: true };
+    const result = { roll: 40, target: 40, sl: drFixe(0), success: verdictFixe(true) };
     const step: CascadeStep = {
       id: 'pv-du-jour', kind: 'equipage-progression', label: fixtureText('Progression'), result,
       participants: [{ id: get().party[0].id, roleId: 'timonier', base: 40, target: 40, teste: { skill: { id: 'voile' } }, difficulty: 'intermediaire', result }],

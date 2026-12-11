@@ -10,16 +10,16 @@ import type { CritiqueDuNavire } from './shipCritical';
 import type { CritiqueDeStructure } from './structureCritical';
 import { nomDe } from './nom';
 
-/** La prose d'une entrée : le texte d'une `ligne`, la chaîne vide pour les autres, qui n'en ont pas ; `undefined` sans
- *  entrée. Une entrée sans prose s'asserte sur sa donnée (`donneeDe`). */
+/** La prose d'une entrée : le texte d'une `ligne` ou d'une `narration`, la chaîne vide pour les autres, qui n'en ont pas ;
+ *  `undefined` sans entrée. Une entrée sans prose s'asserte sur sa donnée (`donneeDe`). */
 export function texteDe(e: EntreeDuJournal): string;
 export function texteDe(e: EntreeDuJournal | undefined): string | undefined;
 export function texteDe(e: EntreeDuJournal | undefined): string | undefined {
   if (e === undefined) return undefined;
   switch (e.sorte) {
-    case 'ligne': return e.texte;
+    case 'ligne': case 'narration': return e.texte;
     case 'fait': case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure':
-    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'recharge': case 'mefiance': case 'peur': case 'qualiteJugee': return '';
+    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'recharge': case 'mefiance': case 'peur': case 'qualiteJugee': case 'etenduEchoue': case 'recolteVide': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveurAcquittee': case 'faveurRabaissee': case 'sansObjet': case 'consequencePerdue': return '';
     default: { const jamais: never = e; return jamais; }
   }
 }
@@ -59,12 +59,12 @@ export const faitDeSequelle = (cible: string, fiches: readonly string[], localis
 export const entreeDeMaladie = (cible: string, id: string, nom: string) =>
   expect.objectContaining({ sorte: 'fait', nom, fait: expect.objectContaining({ genre: 'maladie', cible, id, valeur: 1 }) });
 
-/** Ce qu'une entrée écrit en clair, pour une garde d'absence (un nom, un mot) : le texte d'une `ligne`, le nom que porte
+/** Ce qu'une entrée écrit en clair, pour une garde d'absence (un nom, un mot) : le texte d'une `ligne` ou d'une `narration`, le nom que porte
  *  un `fait`, l'id de la donnée d'une entrée `donnee`, les noms des camps d'un dé et ce qu'ils jettent, l'id de la rangée
  *  d'un tirage. */
 export function texteOuNomDe(e: EntreeDuJournal): string {
   switch (e.sorte) {
-    case 'ligne': return e.texte;
+    case 'ligne': case 'narration': return e.texte;
     case 'fait': return e.nom;
     case 'donnee': return e.cible.id;
     case 'jet': return campEnClair(e.camp);
@@ -78,10 +78,17 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
     case 'tour': return 'compagnie' in e.fait ? e.fait.compagnie.nom : 'lieu' in e.fait ? e.fait.lieu.nom : 'route' in e.fait ? e.fait.route.map((l) => l.nom).join(' ') : '';
     case 'effondrementDeStructure': return e.structure;
     case 'chuteDeLaPasserelle': return e.nom;
+    case 'grappin': return 'nom' in e.fait ? e.fait.nom : 'coque' in e.fait ? e.fait.coque : '';
+    case 'ravitaillementEchange': case 'etatDuLieu': return e.lieu;
+    case 'faveurAcquittee': case 'faveurRabaissee': return `${e.nom} ${e.owedTo}`;
     case 'recharge': return `${e.porteur} ${e.arme}`;
     case 'mefiance': return e.marchand;
+    case 'recolteVide': return e.preneur;
+    case 'sansObjet': return e.nom;
+    case 'consequencePerdue': return sourceEnClair(e.source);
     case 'peur': return `${e.porteur} ${e.source}`;
     case 'qualiteJugee': return `${e.evaluateur} ${e.lot} ${e.qualite}`;
+    case 'etenduEchoue': return 'porteur' in e ? `${e.porteur} ${e.objet}` : e.objet;
   }
 }
 

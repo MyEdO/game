@@ -2,6 +2,7 @@
  * Corruption — flux du noyau (LDB 19) : exposition par modale (Effet d'éditeur),
  * gain → seuil → mutation → limites (damné), Sombre Pacte (relance à +1 Corruption).
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyEffects } from './combatEffects';
@@ -18,6 +19,7 @@ import { jetsEnVue } from './jetsEnVue';
 import { FLOWS } from './rollFlowSpecs';
 import { texteDe } from '../engine/journal.testkit';
 import { faitsDe } from '../engine/faits';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 const REGLES_DE_CORRUPTION = LIVRE_DE_CORRUPTION['regles.json'].map((r) => r.id === 'influences-corruptrices'
   ? { ...r, tests: r.tests.map((test) => test.id === 'spirituelle' ? { ...test, label: 'Test du catalogue de la partie' } : test) }
@@ -51,7 +53,7 @@ describe('Effet corruptionExposure → modale → jetValider@corruption', () => 
     const rolled = banc.getState().pendingCorruption!;
     expect(rolled.roll).not.toBeNull();
     // On force l'échec pour un résultat déterministe (mineure + échec → +1).
-    banc.setState({ pendingCorruption: { ...rolled, roll: 99, target: 30, sl: -7, success: false } });
+    banc.setState({ pendingCorruption: { ...rolled, roll: 99, target: 30, sl: drFixe(-7), success: verdictFixe(false) } });
     banc.getState().jetValider('corruption');
     expect(banc.getState().pendingCorruption).toBeNull();
     expect(banc.getState().party.find((h) => h.id === a.id)!.corruption).toBe(1);
@@ -82,7 +84,7 @@ describe('Effet corruptionExposure → modale → jetValider@corruption', () => 
     banc.getState().jetRegler('corruption', 'nature', 'spirituelle'); // le joueur tranche
     expect(banc.getState().pendingCorruption).toMatchObject({ nature: 'spirituelle', test: { label: 'Test du catalogue de la partie' } });
     const s = banc.getState();
-    expect(FLOWS.corruption.picker?.(s.pendingCorruption, a, s)?.target).toBe(70);
+    expect(FLOWS.corruption.picker?.(s.pendingCorruption, a, s)?.cible.valeur).toBe(70);
     expect(jetsEnVue(s).find((jet) => jet.flux === 'corruption')?.lignes[0])
       .toMatchObject({ test: 'Calme du banc', cible: 70 });
     // Après le jet, plus de changement possible.
@@ -135,7 +137,7 @@ describe('Effet corruptionExposure → modale → jetValider@corruption', () => 
     expect(banc.getState().corruptionQueue.map((q) => q.heroId), 'l’Exposition prend RANG').toEqual([b.id]);
 
     // Le seuil acquitté (réussite : Corruption contenue), la fenêtre passe à l'Exposition en file.
-    banc.setState({ pendingCorruption: { ...banc.getState().pendingCorruption!, roll: 1, target: 40, sl: 4, success: true } });
+    banc.setState({ pendingCorruption: { ...banc.getState().pendingCorruption!, roll: 1, target: 40, sl: drFixe(4), success: verdictFixe(true) } });
     banc.getState().jetValider('corruption');
     expect(banc.getState().pendingCorruption?.heroId, 'les deux fenêtres se succèdent').toBe(b.id);
     expect(banc.getState().pendingCorruption?.level).toBe('majeure');
@@ -147,7 +149,7 @@ describe('Effet corruptionExposure → modale → jetValider@corruption', () => 
     banc.setState({ party });
     applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'moderee', nature: 'spirituelle', heroId: a.id }]);
     banc.getState().jetLancer('corruption');
-    banc.setState({ pendingCorruption: { ...banc.getState().pendingCorruption!, roll: 5, target: 45, sl: 4, success: true } });
+    banc.setState({ pendingCorruption: { ...banc.getState().pendingCorruption!, roll: 5, target: 45, sl: drFixe(4), success: verdictFixe(true) } });
     banc.getState().jetValider('corruption');
     expect(banc.getState().party.find((h) => h.id === a.id)!.corruption ?? 0).toBe(0);
   });
@@ -199,7 +201,7 @@ describe('gainCorruption : seuil → mutation → limites (l.80-95)', () => {
     expect(a.mutations ?? []).toHaveLength(0); // rien n'est appliqué avant la résolution
     banc.getState().jetLancer('corruption');
     // Échec forcé (déterministe) puis acquittement → mutation (−BFM) + révélation témoin.
-    banc.setState({ pendingCorruption: { ...banc.getState().pendingCorruption!, roll: 99, target: 30, sl: -7, success: false } });
+    banc.setState({ pendingCorruption: { ...banc.getState().pendingCorruption!, roll: 99, target: 30, sl: drFixe(-7), success: verdictFixe(false) } });
     banc.getState().jetValider('corruption');
     // Les dés de la mutation sont des étapes : elle tombe en les jouant, et la RÉVÉLATION est une
     // étape d'AFFICHAGE de la MÊME séquence — on la cueille au passage, avant la clôture.
@@ -229,7 +231,7 @@ describe('gainCorruption : seuil → mutation → limites (l.80-95)', () => {
       const genres = entrees.map((e) => (e.sorte === 'fait' ? e.fait.genre : e.sorte));
       const corruption = faitsDe(entrees).filter((f) => f.genre === 'corruption');
       expect(corruption, `BFM ${debit}`).toEqual(debit ? [{ genre: 'corruption', cible: a.id, camp: 'groupe', valeur: -debit, total: 5 - debit }] : []);
-      if (debit) expect(genres.indexOf('corruption'), 'le débit précède la mutation').toBeLessThan(genres.indexOf('ligne'));
+      if (debit) expect(genres.indexOf('corruption'), 'le débit précède la mutation').toBeLessThan(genres.indexOf('mutation'));
       expect(banc.getState().party.find((h) => h.id === a.id)?.mutations ?? []).toHaveLength(1);
     }
   });
@@ -246,7 +248,7 @@ describe('gainCorruption : seuil → mutation → limites (l.80-95)', () => {
     expect(pc.kind).toBe('seuil');
     expect(pc.align).toBe('nurgle'); // l'alignement voyage source → modale
     banc.getState().jetLancer('corruption');
-    banc.setState({ pendingCorruption: { ...banc.getState().pendingCorruption!, roll: 99, target: 30, sl: -7, success: false } });
+    banc.setState({ pendingCorruption: { ...banc.getState().pendingCorruption!, roll: 99, target: 30, sl: drFixe(-7), success: verdictFixe(false) } });
     banc.getState().jetValider('corruption');
     draineCascade(banc.getState);
     const after = banc.getState().party.find((h) => h.id === a.id)!;
@@ -267,7 +269,7 @@ describe('gainCorruption : seuil → mutation → limites (l.80-95)', () => {
     banc.setState({ party });
     gainCorruption(banc.getState, banc.setState, a, 1);
     banc.getState().jetLancer('corruption');
-    banc.setState({ pendingCorruption: { ...banc.getState().pendingCorruption!, roll: 3, target: 30, sl: 2, success: true } });
+    banc.setState({ pendingCorruption: { ...banc.getState().pendingCorruption!, roll: 3, target: 30, sl: drFixe(2), success: verdictFixe(true) } });
     banc.getState().jetValider('corruption');
     expect(banc.getState().party.find((h) => h.id === a.id)!.mutations ?? []).toHaveLength(0);
     expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toMatch(/contient sa Corruption/);
@@ -282,7 +284,7 @@ describe('gainCorruption : seuil → mutation → limites (l.80-95)', () => {
     banc.setState({ party });
     gainCorruption(banc.getState, banc.setState, a, 1);
     banc.getState().jetLancer('corruption');
-    banc.setState({ pendingCorruption: { ...banc.getState().pendingCorruption!, roll: 99, target: 5, sl: -9, success: false } });
+    banc.setState({ pendingCorruption: { ...banc.getState().pendingCorruption!, roll: 99, target: 5, sl: drFixe(-9), success: verdictFixe(false) } });
     banc.getState().jetValider('corruption');
     expect(banc.getState().pendingRenounce).toBeTruthy();
     banc.getState().fenetreChoisir('renier', 'renier', false); // subir la mutation
@@ -381,7 +383,7 @@ describe('Effet ops { op: corruption } (gain direct via ops generiques)', () => 
     expect(pc.kind).toBe('seuil');
     expect(pc.align).toBe('nurgle'); // l\'alignement voyage source -> modale
     banc.getState().jetLancer('corruption');
-    banc.setState({ pendingCorruption: { ...banc.getState().pendingCorruption!, roll: 99, target: 30, sl: -7, success: false } });
+    banc.setState({ pendingCorruption: { ...banc.getState().pendingCorruption!, roll: 99, target: 30, sl: drFixe(-7), success: verdictFixe(false) } });
     banc.getState().jetValider('corruption');
     draineCascade(banc.getState);
     const after = banc.getState().party.find((h) => h.id === a.id)!;
@@ -403,7 +405,7 @@ describe('corruptionTarget — #152 : reconditionné sur followsCharacterRules (
     (blessuresSurLeProfil({
       id: 'npc', label: 'PNJ', kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, followsCharacterRules: true,
       characteristics: e30,
-      wounds: blessuresDeBase(12), advantage: 0, conditions: [], skills: [], talents: [],
+      wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
       weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
       ...p,
     }) as Combatant);

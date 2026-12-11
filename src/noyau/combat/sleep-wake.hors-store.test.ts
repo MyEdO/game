@@ -1,3 +1,4 @@
+import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc } from '../banc.testkit';
 import { hitModifiers } from './hitModifiers';
@@ -14,7 +15,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDe
  */
 const mk = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
   id: 's', name: 'Dormeur', kind: 'heros', conditions: [{ id: 'inconscient', value: 1, roundsLeft: 3 }],
-  wounds: blessuresDeBase(12), traits: [], weapons: [], armour: { corps: 0 }, advantage: 0,
+  wounds: blessuresDeBase(12), traits: [], weapons: [], armour: { corps: 0 }, advantage: elanFixe(0),
   characteristics: {} as never, skills: [], talents: [],
   ...over,
 }) as unknown as Combatant);

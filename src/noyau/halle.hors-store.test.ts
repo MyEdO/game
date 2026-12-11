@@ -11,6 +11,7 @@ import { emptyScene } from './monde/scene';
 import { minCargoEnc } from '../engine/landCargo';
 import type { Possession } from '../engine/possession';
 import { marcheDuLieu, type WorldMap } from './worldMap';
+import { conditionCtx } from '../engine/flowCore';
 import { carrierById } from './carriers';
 import { devisDAchatDeCargaison } from './landMarketFlow';
 import { refusAuSiegeDuMonde } from './banc.testkit';
@@ -100,7 +101,7 @@ describe('#3059 — achat de cargaison : un seul refus pour l’écran et le ges
 });
 
 /** Halle FIXÉE : une offre de 20 Enc de métal à 10 CO, une diligence vide, un seul héros sans Négociateur,
- *  qui mène donc le Marchandage du groupe (`partyAssisted`). `mode` : siège local ou invité. */
+ *  qui mène donc le Marchandage du groupe (`testeurDOffice`). `mode` : siège local ou invité. */
 function halleFixee(mode: 'local' | 'invite', cargo: CargoLot[] = [], produits = carte.places[0].market!.produits): Partie {
   const heros = { ...tousLesHerosDeScenario(idsDeTest)[0], talents: [] };
   const entrees: EntreesDeLaPartie = { graine: 3, catalogue: composerLeJeu({ regles: {} }), cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
@@ -109,7 +110,7 @@ function halleFixee(mode: 'local' | 'invite', cargo: CargoLot[] = [], produits =
     party: [heros], worldMap: carte, ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('A') }), gameTime: 8 * 60,
     possessions: [{ uid: 'convoi', ownerId: heros.id, nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-son-proprietaire' }, items: [], cargo }],
     scene: { ...emptyScene('ville-a', 2, 2), label: 'Ville', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
-    landMarket: { placeId: lieuDeTest('A'), label: 'Grünburg', market: { ...marcheDuLieu(carte.places[0])!, produits: [...produits] }, offers: [{ cargoId: 'metal', label: 'Métal', enc: 20, basePrice: 10, wine: false }] },
+    landMarket: { placeId: lieuDeTest('A'), label: 'Grünburg', market: { ...marcheDuLieu(carte.places[0], conditionCtx({ flags: {}, gameTime: 8 * 60 }))!, produits: [...produits] }, offers: [{ cargoId: 'metal', label: 'Métal', enc: 20, basePrice: 10, wine: false }] },
     net: { ...etatInitialDuJeu().net, mode, mySeat: mode === 'invite' ? 1 : 0 },
   }, entrees);
 }

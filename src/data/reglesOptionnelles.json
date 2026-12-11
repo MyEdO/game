@@ -11,6 +11,7 @@
     "group": "Tests",
     "kind": "mode",
     "default": "normal",
+    "coeur": "4e",
     "options": [
       "normal",
       "inverted",
@@ -35,6 +36,7 @@
     "group": "Tests",
     "kind": "flag",
     "default": false,
+    "coeur": "4e",
     "hint": "Pour un Test de compétence, un double réussi affiche « Succès Stupéfiant ». Un double raté affiche « Échec Stupéfiant » et constitue une Maladresse. En Escalade, cette Maladresse peut provoquer une chute selon la règle maison."
   },
   {
@@ -49,6 +51,7 @@
     "group": "Tests",
     "kind": "flag",
     "default": false,
+    "coeur": "4e",
     "hint": "Sur une réussite, le DR = le chiffre des dizaines du jet."
   },
   {
@@ -63,6 +66,7 @@
     "group": "Tests",
     "kind": "flag",
     "default": false,
+    "coeur": "4e",
     "hint": "Une valeur de Compétence/Caractéristique au-delà de 100 % n’est plus plafonnée : +1 DR par tranche de 10 % au-dessus de 100 sur une réussite."
   },
   {
@@ -77,6 +81,7 @@
     "group": "Tests",
     "kind": "param",
     "default": 5,
+    "coeur": "4e",
     "min": 0,
     "max": 10,
     "hint": "Largeur des bandes de réussite/échec automatiques : 01-N réussite, (101−N)-00 échec. Défaut 5 (01-05 / 96-00) ; 0 = aucune bande."
@@ -93,6 +98,7 @@
     "group": "Tests",
     "kind": "flag",
     "default": false,
+    "coeur": "4e",
     "hint": "Dans un Test étendu, un Round réussi ajoute au moins +1 au total cumulé (même à DR 0) et un Round raté en retire au moins 1."
   },
   {
@@ -176,6 +182,7 @@
     "default": 10,
     "min": 1,
     "max": 20,
+    "coeur": "4e",
     "hint": "Limiter les Avantages : valeur maximale d’Avantage qu’un combattant peut accumuler."
   },
   {
@@ -190,6 +197,7 @@
     "group": "Combat",
     "kind": "flag",
     "default": false,
+    "coeur": "4e",
     "hint": "L’Avantage d’un combattant ne peut dépasser son Bonus d’Initiative (plafond par combattant). Prime sur le plafond fixe ci-dessus."
   },
   {
@@ -204,6 +212,7 @@
     "group": "Combat",
     "kind": "param",
     "default": 60,
+    "coeur": "4e",
     "min": 0,
     "max": 100,
     "modificateur": "bonus",
@@ -222,6 +231,7 @@
     "group": "Combat",
     "kind": "param",
     "default": 30,
+    "coeur": "4e",
     "min": 0,
     "max": 100,
     "modificateur": "malus",
@@ -304,6 +314,7 @@
     "group": "Combat",
     "kind": "flag",
     "default": false,
+    "coeur": "4e",
     "hint": "Avec cette option, les héros et leurs alliés alimentent une réserve d’Avantage commune, et les combattants hostiles ou neutres en alimentent une autre. En fin de Round, le camp le plus nombreux gagne 1 Avantage, pris à l’autre camp s’il lui en reste. Un combattant avec Coude-à-coude compte pour deux. Ce gain remplace la décroissance et le Surnombre du Livre de base. Les Talents et Traits qui ont une variante dans Aux Armes utilisent cette variante, indiquée dans le Compendium. Par défaut, chaque combattant conserve sa propre réserve."
   },
   {
@@ -333,7 +344,8 @@
     "group": "Combat",
     "kind": "flag",
     "default": true,
-    "hint": "Tirer sur une cible Engagée : −20 au toucher ; si ce malus transforme une réussite en échec, le tir touche un allié au hasard. Désactiver retire le malus et le tir égaré."
+    "coeur": "4e",
+    "hint": "Tirer sur une cible Engagée avec un allié : −20 au toucher ; si ce malus transforme une réussite en échec, le tir touche au hasard l'un des adversaires de la cible. Désactiver retire le malus et le tir égaré."
   },
   {
     "id": "combat-croisee-melee-difficulte",
@@ -454,6 +466,7 @@
     "group": "Combat",
     "kind": "flag",
     "default": false,
+    "coeur": "4e",
     "hint": "En mêlée, une arme plus longue impose −10 à l’adversaire pour vous toucher (selon l’Allonge des armes). Désactivé par défaut."
   },
   {
@@ -545,6 +558,78 @@
     "kind": "flag",
     "default": true,
     "hint": "Un combattant mort pendant la rencontre en cours est un cadavre récent : la créature qui finit son tour à son contact « tombe sur un cadavre récent » (Affamé, LDB 85 l.17), une seule fois par cadavre, et jamais pour sa propre victime. Désactivez cette règle pour qu’aucun cadavre ne soit récent."
+  },
+  {
+    "id": "eclairage-seuil-de-vue",
+    "type": "reglesOptionnelles",
+    "label": "Seuil d’éclairement de la vue",
+    "ref": "LDB 14 l.75",
+    "maison": "Le livre nomme l’obscurité qui dissimule une cible (LDB 14 l.75) sans chiffrer ni la vue ni l’éclairement. Par défaut, une case se voit dans le rayon de vue quand son éclairement atteint 0,18, le niveau de la nuit.",
+    "group": "Combat",
+    "kind": "param",
+    "default": 0.18,
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "hint": "Éclairement (0 à 1) à partir duquel une case dans le rayon de vue se voit. Une case dans le rayon d’une source de lumière se voit toujours."
+  },
+  {
+    "id": "eclairage-seuil-pleine-lumiere",
+    "type": "reglesOptionnelles",
+    "label": "Seuil de pleine lumière",
+    "ref": "CRB 036 l.160",
+    "maison": "Le livre nomme la faible lumière (« poor lighting », CRB 036 l.160) et l’obscurité (LDB 14 l.75) sans les chiffrer. Par défaut, un niveau de lumière ambiant à 0,5 ou plus est la pleine lumière ; en dessous, sans source, la case est dans la pénombre (crépuscule, nuit), et à 0 dans le noir.",
+    "group": "Combat",
+    "kind": "param",
+    "default": 0.5,
+    "min": 0,
+    "max": 1,
+    "step": 0.05,
+    "hint": "Éclairement ambiant (0 à 1) à partir duquel une case est en pleine lumière sans source. Sous ce seuil, la cible est dans la pénombre (LDB 14 l.75 ; CRB 036 l.160)."
+  },
+  {
+    "id": "espace-clos-seuil",
+    "type": "reglesOptionnelles",
+    "label": "Seuil de l’espace clos",
+    "ref": "LDB 14 l.74",
+    "maison": "Le livre nomme l’espace clos (LDB 14 l.74 ; « tunnel or narrow hallway », CRB 036 l.195) sans le mesurer. Par défaut, la case d’un combattant est close quand au moins 6 de ses 8 voisines sont fermées (mur, sol infranchissable) : un couloir d’une case et le seuil d’une porte le sont, un coin de salle ne l’est pas.",
+    "group": "Combat",
+    "kind": "param",
+    "default": 6,
+    "min": 1,
+    "max": 8,
+    "step": 1,
+    "hint": "Nombre de cases voisines fermées (sur 8) à partir duquel la case d’un combattant est un espace clos."
+  },
+  {
+    "id": "encercle-seuil",
+    "type": "reglesOptionnelles",
+    "label": "Seuil de l’Encerclé",
+    "ref": "CRB 036 l.195",
+    "maison": "Le livre dit « usually requires at least three attackers, though two may suffice in a confined space such as a tunnel or narrow hallway » (CRB 036 l.195) sans trancher. Par défaut, la cible est Encerclée quand 3 unités adverses au moins sont Engagées avec elle (un cavalier et sa monture comptent pour une).",
+    "group": "Combat",
+    "kind": "param",
+    "default": 3,
+    "min": 2,
+    "max": 8,
+    "step": 1,
+    "coeur": "5e",
+    "hint": "Nombre d’unités adverses Engagées à partir duquel une cible est Encerclée."
+  },
+  {
+    "id": "encercle-seuil-espace-clos",
+    "type": "reglesOptionnelles",
+    "label": "Seuil de l’Encerclé en espace clos",
+    "ref": "CRB 036 l.195",
+    "maison": "Le livre dit « usually requires at least three attackers, though two may suffice in a confined space such as a tunnel or narrow hallway » (CRB 036 l.195) sans trancher. Par défaut, la cible est Encerclée quand, sur une case d’espace clos (règle « Seuil de l’espace clos »), 2 unités adverses au moins sont Engagées avec elle.",
+    "group": "Combat",
+    "kind": "param",
+    "default": 2,
+    "min": 1,
+    "max": 8,
+    "step": 1,
+    "coeur": "5e",
+    "hint": "Nombre d’unités adverses Engagées à partir duquel une cible sur une case d’espace clos est Encerclée."
   },
   {
     "id": "porte-secrete-rayon-m",
@@ -1109,11 +1194,11 @@
     "type": "reglesOptionnelles",
     "label": "Assister une Entreprise coûte un créneau (maison)",
     "ref": "LDB 12 l.189 / ADE II 8 l.81",
-    "maison": "LDB 23 l.5 et ADE II 8 l.65 bornent le nombre d’Activités. Le Soutien (LDB 12 l.187-200) et la Planification de bataille (ADE II 8 l.81) ne fixent aucun coût d’Activité pour les personnes qui aident.",
+    "maison": "LDB 23 l.5 et ADE II 8 l.65 bornent à trois les Activités auxquelles un Personnage participe ; ADE II 8 l.81 fait de celui qui aide au Test un participant de l’Activité, qui en dépense une comme le meneur.",
     "group": "Activités",
     "kind": "flag",
-    "default": false,
-    "hint": "Lors d’une Entreprise comme la Planification de bataille, seul le meneur dépense une Activité par défaut. Si cette option est activée, chaque personne qui prête son Soutien dépense aussi une de ses trois Activités, s’il lui en reste une."
+    "default": true,
+    "hint": "Lors d’une Entreprise comme la Planification de bataille, le meneur et chaque personne qui participe au jet dépensent une de leurs trois Activités. Si cette option est désactivée, seul le meneur en dépense une."
   },
   {
     "id": "auberge-recueillir-informations-minutes",
@@ -1139,6 +1224,105 @@
     "kind": "flag",
     "default": true,
     "hint": "Par défaut, la rumeur se répand à chaque rupture de Faveur et le Niveau de Carrière baisse de 1 (minimum 0). Si l’option est désactivée, rompre une Faveur n’entraîne pas cette baisse."
+  },
+  {
+    "id": "ingredients-a-proximite",
+    "type": "reglesOptionnelles",
+    "label": "Ingrédients à proximité (maison)",
+    "ref": "VDM 02 l.800",
+    "maison": "VDM 02 l.800 laisse au MJ de juger qu’un lieu de récolte est « suffisamment proche ». Par défaut, il l’est quand l’un des milieux de la potion se trouve dans la région où se tient le groupe.",
+    "group": "Activités",
+    "kind": "flag",
+    "default": true,
+    "hint": "Une Activité qui donne les ingrédients d’une potion n’admet une potion que si l’un de ses milieux se trouve dans la région où se tient le groupe ; une potion dont l’emplacement n’est pas un milieu de la carte est refusée. Désactivez cette règle pour admettre toute potion."
+  },
+  {
+    "id": "colonies-hors-du-nouveau-monde",
+    "type": "reglesOptionnelles",
+    "label": "Règles de colonie hors du Nouveau Monde",
+    "ref": "Lustria 86 l.5",
+    "source": {
+      "book": "lustria",
+      "page": 210
+    },
+    "group": "Activités",
+    "kind": "flag",
+    "default": false,
+    "hint": "Activez cette option pour que toute agglomération qui ne déclare aucune croissance grandisse comme une colonie : sa Taille et sa Richesse montent avec ses structures de colonie. Par défaut, seule une agglomération qui déclare la croissance « Colonie » en est une (Lustria 86 l.5)."
+  },
+  {
+    "id": "ordre-de-vacance",
+    "type": "reglesOptionnelles",
+    "label": "Ordre de vacance des structures de colonie",
+    "ref": "Lustria 86 l.30",
+    "maison": "Lustria 86 l.30 laisse au MJ le choix des structures vacantes quand le ravitaillement manque (« the GM chooses Colony Structures to be Vacated ») : valeur maison révisable, la dernière bâtie d’abord.",
+    "group": "Activités",
+    "kind": "mode",
+    "default": "derniere-batie",
+    "options": [
+      "derniere-batie",
+      "premiere-batie"
+    ],
+    "libelles": {
+      "derniere-batie": "La dernière bâtie d’abord",
+      "premiere-batie": "La première bâtie d’abord"
+    },
+    "hint": "Quand le ravitaillement d’une colonie manque, ses structures qui en consomment deviennent vacantes, une à une, jusqu’à l’équilibre : celle-ci choisit lesquelles. Une structure vacante n’offre plus rien et reprend dès que le ravitaillement revient."
+  },
+  {
+    "id": "choix-des-destructions",
+    "type": "reglesOptionnelles",
+    "label": "Choix des structures de colonie détruites",
+    "ref": "Lustria 87 l.15-43",
+    "maison": "Les événements de Lustrie laissent au MJ le choix des structures détruites (« The GM chooses and destroys 2 Colony Structures », Lustria 87 l.15, l.19, l.23, l.27, l.43) : valeur maison révisable, tirées au hasard parmi les structures visées.",
+    "group": "Activités",
+    "kind": "mode",
+    "default": "au-hasard",
+    "options": [
+      "au-hasard",
+      "derniere-batie"
+    ],
+    "libelles": {
+      "au-hasard": "Au hasard",
+      "derniere-batie": "La dernière bâtie d’abord"
+    },
+    "hint": "Quand un événement détruit des structures d’une colonie, celle-ci choisit lesquelles parmi celles qu’il vise : au hasard, ou la dernière bâtie d’abord. Le joueur peut toujours détruire une Fortification à la place, sauf quand l’événement l’interdit."
+  },
+  {
+    "id": "nouveau-monde-prix",
+    "type": "reglesOptionnelles",
+    "label": "Prix du Nouveau Monde (maison)",
+    "ref": "Lustria 88 l.9",
+    "maison": "Lustria 88 l.9 dit que les commodités du Vieux Monde se trouvent en Lustrie « for Characters willing to pay an inflated price », sans chiffrer la majoration : valeur maison révisable, +50 % proposés à qui l’active, désactivée par défaut.",
+    "group": "Marché",
+    "kind": "param",
+    "default": 0,
+    "min": 0,
+    "max": 200,
+    "step": 10,
+    "hint": "Majoration, en pour cent, des prix d’achat au marché d’un lieu du Nouveau Monde (une région qui le déclare). 0 la désactive ; 50 est la valeur maison proposée."
+  },
+  {
+    "id": "ragot-selon-la-taille",
+    "type": "reglesOptionnelles",
+    "label": "Ragot selon la taille du lieu (maison)",
+    "ref": "LDB 23 l.118",
+    "maison": "LDB 23 l.118 dit que la Difficulté du Test de Ragot qui localise l’expert « peut varier en fonction de la taille du village », sans barème (Lustria 88 l.9 : « may be higher ») : valeur maison révisable, −10 pour la Taille 1, +0 pour la Taille 2, +10 pour la Taille 3, +20 pour la Taille 4.",
+    "group": "Activités",
+    "kind": "flag",
+    "default": false,
+    "hint": "Désactivée par défaut. Active, le Test de Ragot qui localise un expert est modifié par la Taille du lieu du groupe : −10 pour la Taille 1, +0 pour la Taille 2, +10 pour la Taille 3, +20 pour la Taille 4."
+  },
+  {
+    "id": "maladie-du-double-quart",
+    "type": "reglesOptionnelles",
+    "label": "Maladie du double quart de Déforestation",
+    "ref": "Lustria 88 l.17",
+    "maison": "Lustria 88 l.17 dit qu’un Échec Impressionnant ou Stupéfiant au double quart « may also expose the Character to tropical diseases », sans nommer la maladie : choix maison révisable, la Pourriture nécrotique du pied, contractée en errant dans les marais et les jungles de Lustria (Lustria 79 l.101), que nomme le flow du double quart de Déforestation.",
+    "group": "Activités",
+    "kind": "flag",
+    "default": false,
+    "hint": "Désactivée par défaut. Active, un Échec Impressionnant ou Stupéfiant (−4 DR ou pire) au Test d’Endurance du double quart de Déforestation expose le héros à la Pourriture nécrotique du pied, qui fait tester sa Contraction."
   },
   {
     "id": "progression-saut-de-niveau",
@@ -1422,6 +1606,18 @@
     "hint": "Cette option du Compagnon tome 1 découpe le trajet en Étapes avec un jet de Météo et des activités à chaque Étape. Si elle est désactivée, le voyage se joue au jour le jour selon le Livre de base, sans les options qui dépendent des Étapes."
   },
   {
+    "id": "voyage-rencontres-du-jour",
+    "type": "reglesOptionnelles",
+    "label": "Rencontres du jour",
+    "ref": "CRB 076 l.183",
+    "maison": "CRB 076 l.183 laisse le tirage au MJ (« You may roll ») sans cadence : le dé quotidien d10 et la face de la route (LDB 51 l.208) sont maison.",
+    "group": "Voyage",
+    "kind": "flag",
+    "default": true,
+    "coeur": "5e",
+    "hint": "Chaque jour de trajet, un d10 sur la face de la route fait survenir une rencontre, tirée sur la table de la route ou de la rivière du Core Rulebook."
+  },
+  {
     "id": "voyage-etapes-supplementaires",
     "type": "reglesOptionnelles",
     "label": "Étapes supplémentaires",
@@ -1431,12 +1627,23 @@
       "page": 32
     },
     "group": "Voyage",
+    "kind": "flag",
+    "default": false,
+    "hint": "« Si votre groupe apprécie une expérience de voyage plus complexe, augmentez le nombre d’Étapes de 2 ou plus. » Chaque trajet compte le nombre d’Étapes supplémentaires réglé. Sans effet si « Voyage par Étapes » est éteint."
+  },
+  {
+    "id": "voyage-etapes-supplementaires-nombre",
+    "type": "reglesOptionnelles",
+    "label": "Nombre d’Étapes supplémentaires",
+    "ref": "EDOC 8 l.40",
+    "maison": "EDOC 8 l.40 fixe le minimum (« de 2 ou plus ») sans plafond : le plafond de 4 est maison.",
+    "group": "Voyage",
     "kind": "param",
-    "default": 0,
-    "min": 0,
+    "default": 2,
+    "min": 2,
     "max": 4,
     "step": 1,
-    "hint": "« Si votre groupe apprécie une expérience de voyage plus complexe, augmentez le nombre d’Étapes de 2 ou plus. » +N Étapes par trajet. Sans effet si « Voyage par Étapes » est éteint."
+    "hint": "Les Étapes ajoutées à chaque trajet quand « Étapes supplémentaires » est active : 2 ou plus. Sans effet si « Voyage par Étapes » est éteint."
   },
   {
     "id": "voyage-etapes-groupe-lent",
@@ -1450,6 +1657,20 @@
     "min": 1,
     "max": 2,
     "hint": "« Si [le Mouvement le plus faible des Personnages] est inférieur ou égal à 3, le voyage doit être augmenté de 1 ou 2 Étapes » — le canon ne tranche pas entre 1 et 2. Sans effet si « Voyage par Étapes » est éteint."
+  },
+  {
+    "id": "voyage-etapes-km-par-etape",
+    "type": "reglesOptionnelles",
+    "label": "Kilomètres par Étape",
+    "ref": "EDOC 8 l.40",
+    "maison": "EDOC 8 l.23 laisse le nombre d’Étapes au MJ et l.40 n’en donne que des repères, sans distance : une Étape par tranche de N km, entre 1 et 4, quand la route ne fixe pas son nombre d’Étapes.",
+    "group": "Voyage",
+    "kind": "param",
+    "default": 50,
+    "min": 10,
+    "max": 200,
+    "step": 5,
+    "hint": "Quand la carte ne fixe pas le nombre d’Étapes d’une route, le trajet compte une Étape par tranche de cette distance, au moins 1 et au plus 4. Sans effet si « Voyage par Étapes » est éteint."
   },
   {
     "id": "voyage-allures",
@@ -1732,6 +1953,17 @@
       "libre": "Libre"
     },
     "hint": "« à moins qu’il ne souhaite se suspendre d’abord, ce qui réduira la hauteur de chute à 2 mètres » (EDO 01 l.231). En combat, « Descente facile » fait payer en Mouvement à demi-vitesse la hauteur que la suspension vous épargne (LDB 15 l.55 et l.57). Avec « Libre », la suspension ne coûte rien de plus que le pas."
+  },
+  {
+    "id": "recharge-aidant-depense-son-action",
+    "type": "reglesOptionnelles",
+    "label": "Aider à recharger coûte l’Action (maison)",
+    "ref": "LDB 13 l.106 / MDG 12 l.462",
+    "maison": "LDB 13 l.106 laisse au MJ ce qui coûte l’Action ; MDG 12 l.462 laisse un membre de l’équipage soutenir la recharge d’une Arme d’équipe sans en dire le coût. Tous ceux qui participent au jet en portent les conséquences (arbitrage du 2026-12-09, ticket #6561).",
+    "group": "Combat",
+    "kind": "flag",
+    "default": true,
+    "hint": "Le membre de l’équipage qui soutient la recharge d’une pièce y dépense son Action, comme celui qui jette. Si cette option est désactivée, seuls celui qui jette et le combattant dont c’est le tour dépensent la leur."
   },
   {
     "id": "chute-tombant-non-debout",
@@ -2034,5 +2266,35 @@
     "modificateur": "bonus",
     "step": 1,
     "hint": "Une Carte marine donne +2 DR au Test d’Orientation quotidien (MDG 15 l.290), en principe UNIQUEMENT entre les deux ports désignés à sa création. Faute d’un graphe de ports navigables (chantier de la carte du monde), la carte aide ici sur TOUTE route maritime — simplification maison, éditable (0 = la carte n’aide plus)."
+  },
+  {
+    "id": "choix-du-creancier",
+    "type": "reglesOptionnelles",
+    "label": "Entreprises : sanction du créancier",
+    "ref": "ADE3 07 l.7, l.27-29",
+    "group": "Activités",
+    "kind": "mode",
+    "default": "joueur",
+    "options": [
+      "joueur",
+      "faveur"
+    ],
+    "libelles": {
+      "joueur": "Au choix du joueur",
+      "faveur": "Toujours une Faveur"
+    },
+    "hint": "Quand une Entreprise manque un intérêt, son créancier sanctionne l’investisseur qui en porte la plus grande part. « Au choix du joueur » offre, à chaque palier, la sanction chiffrée ou la Faveur due au créancier. « Toujours une Faveur » ne retient que la Faveur.",
+    "maison": "ADE3 07 l.7 et l.27-29 laissent au MJ le créancier et le choix entre la sanction et la Faveur. Sans MJ, le joueur choisit entre les deux, ou le créancier exige toujours la Faveur."
+  },
+  {
+    "id": "source-competence-de-carriere",
+    "type": "reglesOptionnelles",
+    "label": "Entreprises : gagner par sa Compétence de carrière",
+    "ref": "ADE3 06 l.40",
+    "group": "Activités",
+    "kind": "flag",
+    "default": false,
+    "hint": "Quand un héros prend ses Revenus ou gagne sa vie par une Source de revenu de son Entreprise, il fait le Test d’une Compétence que suggère la Source. Activée, cette règle lui permet aussi de faire le Test de sa Compétence de gain de carrière, au Statut de la Source.",
+    "maison": "ADE3 06 l.40 accepte d’autres Compétences que celles de la Source à la discrétion du MJ. Sans MJ, la règle ouvre la Compétence de gain de la carrière du héros, ou la refuse."
   }
 ]

@@ -43,7 +43,7 @@ const ENTRIES = Object.entries(FLOW_VERBS) as [string, Entry][];
 const JET_OWNED = ENTRIES.filter(([, w]) => w.kind === 'mono' && !!w.jetOwner);
 
 /**
- * INVENTAIRE NOMINATIF des 27 flux mono (#1015, étendu #1017) — par flux, la liste LITTÉRALE de ses
+ * INVENTAIRE NOMINATIF des 23 flux mono (#1015, étendu #1017) — par flux, la liste LITTÉRALE de ses
  * verbes, écrite à la main. Elle est confrontée à DEUX mesures qui, depuis #1017, doivent coïncider :
  *  - `FLOW_VERBS` : les verbes que le flux accepte, dont la possession suit le porteur du jet (`jetOwner`) — TOUS,
  *    `annuler` compris (fermer le jet d'autrui par une fenêtre partagée `'*'` était ouvert à tous les sièges) ;
@@ -64,11 +64,9 @@ const INVENTORY: Record<string, readonly RollVerb[]> = {
   distraire:  ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'],
   manoeuvre:   ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'],
   course:        ['lancer', 'relancer', 'ajouterUnDR', 'forcerLaReussite', 'imposerLeResultat', 'pactiser', 'annuler', 'valider'],
-  rechargement:     ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'],
   mainEnsanglantee:   ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'],
   recuperation:    ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'],
   focalisation:      ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'],
-  dissipation:     ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'],
   frenesie:     ['lancer', 'relancer', 'forcerLaReussite', 'imposerLeResultat', 'pactiser', 'annuler', 'valider'],
   approche:   ['lancer', 'relancer', 'forcerLaReussite', 'imposerLeResultat', 'pactiser', 'inverser', 'annuler', 'valider'],
   protection:       ['lancer', 'relancer', 'forcerLaReussite', 'imposerLeResultat', 'pactiser', 'annuler', 'valider'],
@@ -76,10 +74,7 @@ const INVENTORY: Record<string, readonly RollVerb[]> = {
   chirurgie:    ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'],
   corruption: ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'resister', 'valider'],
   test:       ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'inverser', 'valider'],
-  fuiteDeVapeur:  ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'valider'],
   activite:   ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'inverser', 'valider'],
-  marchandage:    ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'],
-  evaluation:   ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'],
   chansonDeMarin:     ['lancer', 'relancer', 'ajouterUnDR', 'forcerLaReussite', 'imposerLeResultat', 'pactiser', 'annuler', 'valider'],
 };
 
@@ -200,16 +195,14 @@ describe('#1005/#1015 — flux MONO : la dépense suit le PORTEUR du jet', () =>
     });
   }
 
-  it('(c) NON-RÉGRESSION : dans la MÊME fenêtre, opposition et Contre-sort restent possédés PAR PARTICIPANT', () => {
+  it('(c) NON-RÉGRESSION : dans la MÊME fenêtre, l’opposition reste possédée PAR PARTICIPANT', () => {
     const s = state(CAST_JET, ENEMY, {
-      pendingCounterspell: { participants: [{ id: H_GUEST, interactive: true, result: null }] },
       pendingCastOpposition: { test: { characteristic: 'force-mentale' }, participants: [{ id: H_GUEST, interactive: true, result: null }] },
     } as unknown as Partial<Jeu>);
-    // Le contre-lanceur / la cible du siège 1 jouent LEUR rangée…
-    expect(intentAllowedFor(s, 1, ...geste('contreSort', 'lancer', H_GUEST))).toBe(true);
+    // La cible du siège 1 joue SA rangée…
     expect(intentAllowedFor(s, 1, ...geste('opposition', 'forcerLaReussite', H_GUEST))).toBe(true);
-    expect(intentAllowedFor(s, 0, ...geste('contreSort', 'lancer', H_GUEST)), 'rangée d’un autre siège').toBe(false);
-    // …pendant que la rangée du LANCEUR ennemi leur reste fermée.
+    expect(intentAllowedFor(s, 0, ...geste('opposition', 'forcerLaReussite', H_GUEST)), 'rangée d’un autre siège').toBe(false);
+    // …pendant que la rangée du LANCEUR ennemi lui reste fermée.
     expect(intentAllowedFor(s, 1, ...geste('incantation', 'forcerLaReussite')), 'le gate du lanceur ne s’ouvre pas par la fenêtre partagée').toBe(false);
   });
 
@@ -229,32 +222,6 @@ describe('#1005/#1015 — flux MONO : la dépense suit le PORTEUR du jet', () =>
     const a = state({ pending: 'pendingAttack', field: 'attackerId' }, H_GUEST);
     expect(intentAllowedFor(a, 1, ...geste('attaque', 'annuler'))).toBe(true);
     expect(intentAllowedFor(a, 0, ...geste('attaque', 'annuler'))).toBe(false);
-  });
-
-  /**
-   * #1017 — le porteur joue son flux ENTIER. Sonde sur le Marchandage : sa fenêtre vit HORS
-   * `MODAL_DEFS` et hors combat, donc le repli `modalOwnerOf` rend `null` puis retombe sur le
-   * combattant ACTIF (absent) = l'hôte. Sans la route par porteur de sa clôture, le négociateur invité roulait,
-   * relançait, dépensait sa Résilience… et son « Conclure » s'exécutait chez lui avant d'être écrasé
-   * au snapshot de l'hôte.
-   */
-  it('(g) résolution d’un flux HORS registre de modales : Conclure suit le porteur, pas l’hôte', () => {
-    const s = state({ pending: 'pendingBargain', field: 'playerId' }, H_GUEST, { pendingCascade: null } as unknown as Partial<Jeu>);
-    expect(modalOwnerOf(s), 'précondition : aucune modale du registre ne couvre le Marchandage').toBeNull();
-    for (const [a, args] of [geste('marchandage', 'valider'), geste('marchandage', 'annuler')] as const) {
-      expect(intentAllowedFor(s, 1, a, [...args]), `${a} : le siège du négociateur clôt SON marchandage`).toBe(true);
-      expect(intentAllowedFor(s, 0, a, [...args]), `${a} : l’hôte ne clôt pas le jet d’un autre siège`).toBe(false);
-      expect(intentAllowedFor(s, 2, a, [...args]), `${a} : le MJ non plus`).toBe(false);
-    }
-    // Négociateur du siège HÔTE : le verdict s'inverse — l'hôte clôt, l'invité non (rien n'est ouvert
-    // « à tous » par cette route).
-    const h = state({ pending: 'pendingBargain', field: 'playerId' }, H_HOST, { pendingCascade: null } as unknown as Partial<Jeu>);
-    expect(intentAllowedFor(h, 0, 'jetValider', ['marchandage'])).toBe(true);
-    expect(intentAllowedFor(h, 1, 'jetValider', ['marchandage'])).toBe(false);
-    // Évaluation : même contrat.
-    const a = state({ pending: 'pendingAppraise', field: 'actorId' }, H_GUEST, { pendingCascade: null } as unknown as Partial<Jeu>);
-    expect(intentAllowedFor(a, 1, 'jetValider', ['evaluation'])).toBe(true);
-    expect(intentAllowedFor(a, 0, 'jetValider', ['evaluation'])).toBe(false);
   });
 
   it('SOLO (siège unique, aucune attribution) : le joueur garde ses propres dépenses', () => {

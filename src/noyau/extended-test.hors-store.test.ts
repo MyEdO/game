@@ -1,10 +1,9 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { faitsDe } from '../engine/faits';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
-import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { flowStakeRef } from '../data';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -48,50 +47,18 @@ describe('Test Étendu séquentiel (porte DR cumulé)', () => {
     banc.getState().ouvrirLeTestEtendu({ actorId: h.id, label: 'Forcer', skillLabel: 'Force', characteristic: 'force', target: 50, drCible: 20 });
     const p = banc.getState().pendingExtendedTest!;
     // total à 5, Round raté à DR -8 → total clampé à 0 (« recommencer depuis le début »).
-    banc.setState({ pendingExtendedTest: { ...p, total: 5, rounds: [{ id: 'round-1', interactive: true, result: { roll: 95, sl: -8, success: false } }] } });
+    banc.setState({ pendingExtendedTest: { ...p, total: 5, rounds: [{ id: 'round-1', interactive: true, result: { target: 50, roll: 95, sl: drFixe(-8), success: verdictFixe(false) } }] } });
     banc.getState().jetValider('testEtendu');
     const after = banc.getState().pendingExtendedTest!;
     expect(after.total).toBe(0);
     expect(after.rounds).toHaveLength(2); // un nouveau Round s'ouvre (la tâche continue)
   });
 
-  it('Dissipation (LDB 46 l.158-160) : DR cumulé atteignant le NI retire les effets du sort de ses porteurs', () => {
-    const h = hero();
-    const cible = combattantDeTest({ id: 'cible', label: 'Cible', kind: 'heros',
-      activeEffects: [{ label: 'Écorce', characteristic: 'agilite', bonus: -10, duration: { scale: 'rounds', left: 5 },
-        spell: { spellId: 'ecorce', ni: 2, casterId: h.id, label: 'Écorce' } }] });
-    banc.setState({ battle: { round: 1, combatants: [h, cible], log: [] } as any });
-    banc.getState().ouvrirLeTestEtendu({ actorId: h.id, label: 'Dissiper Écorce', skillLabel: 'Langue (Magick)', skill: { id: 'langue', spec: 'magick' },
-      target: 60, drCible: 2, dispel: { spellId: 'ecorce', casterId: h.id, label: 'Écorce' } });
-    const p = banc.getState().pendingExtendedTest!;
-    // un Round réussi à DR +2 → atteint le NI 2 → dissipation.
-    banc.setState({ pendingExtendedTest: { ...p, rounds: [{ id: 'round-1', interactive: true, result: { roll: 10, sl: 2, success: true } }] } });
-    banc.getState().jetValider('testEtendu');
-    expect(banc.getState().pendingExtendedTest).toBeNull(); // réussi
-    const t = banc.getState().battle!.combatants.find((c) => c.id === 'cible')!;
-    expect((t.activeEffects ?? []).some((e) => e.spell?.spellId === 'ecorce')).toBe(false); // effets du sort retirés
-  });
-
-  it('Dissipation d’un octroi de Chance : le journal porte le fait du retrait réel (LDB 46 l.160 ; LDB 48 l.165)', () => {
-    const h = hero();
-    const cible = combattantDeTest({ id: 'cible', label: 'Cible', kind: 'heros', fortune: 2,
-      activeEffects: [{ label: 'Premier Signe d’Amul', bonus: 0, duration: { scale: 'rounds', left: 5 }, grantedFortune: 1,
-        spell: { spellId: 'premier-signe', ni: 2, casterId: h.id, label: 'Premier Signe d’Amul' } }] });
-    banc.setState({ battle: { round: 1, combatants: [h, cible], log: [] } as never });
-    const entrees = capterLesEntrees(banc);
-    banc.getState().ouvrirLeTestEtendu({ actorId: h.id, label: 'Dissiper', skillLabel: 'Langue (Magick)', skill: { id: 'langue', spec: 'magick' },
-      target: 60, drCible: 2, dispel: { spellId: 'premier-signe', casterId: h.id, label: 'Premier Signe d’Amul' } });
-    const p = banc.getState().pendingExtendedTest!;
-    banc.setState({ pendingExtendedTest: { ...p, rounds: [{ id: 'round-1', interactive: true, result: { roll: 10, sl: 2, success: true } }] } });
-    banc.getState().jetValider('testEtendu');
-    expect(faitsDe(entrees).filter((f) => f.genre === 'reserve')).toEqual([{ genre: 'reserve', cible: 'cible', camp: 'groupe', champ: 'fortune', valeur: -1, total: 1 }]);
-  });
-
   it('mêmes verbes d’influence que tout flux : Chance relance, Résilience garantit le Round', () => {
     const h = hero();
     banc.getState().ouvrirLeTestEtendu({ actorId: h.id, label: 'Forcer', skillLabel: 'Force', characteristic: 'force', target: 30, drCible: 50 });
     const p = banc.getState().pendingExtendedTest!;
-    banc.setState({ pendingExtendedTest: { ...p, rounds: [{ id: 'round-1', interactive: true, result: { roll: 88, sl: -5, success: false }, rerolled: false }] } });
+    banc.setState({ pendingExtendedTest: { ...p, rounds: [{ id: 'round-1', interactive: true, result: { target: 30, roll: 88, sl: drFixe(-5), success: verdictFixe(false) }, rerolled: false }] } });
     banc.getState().jetRelancer('testEtendu', 'round-1'); // Chance : relance le Round propre raté
     expect(banc.getState().party[0].fortune).toBe(1); // 1 Point de Chance dépensé
     // Résilience (nouveau flux) : Round garanti réussi.
@@ -118,7 +85,7 @@ describe('Test Étendu — règle « DR 0 = ±1 minimum » (LDB 12 l.185)', () =
     banc.setState({ party: [h] });
     banc.getState().ouvrirLeTestEtendu({ actorId: h.id, label: 'X', skillLabel: 'Force', characteristic: 'force', target: 50, drCible: 30 });
     const p = banc.getState().pendingExtendedTest!;
-    banc.setState({ pendingExtendedTest: { ...p, total, rounds: [{ id: 'round-1', interactive: true, result: { roll: success ? 40 : 96, sl, success } }] } });
+    banc.setState({ pendingExtendedTest: { ...p, total, rounds: [{ id: 'round-1', interactive: true, result: { target: 50, roll: success ? 40 : 96, sl: drFixe(sl), success: verdictFixe(success) } }] } });
   }
 
   it('défaut : un Round réussi à DR 0 ne change pas le total', () => {

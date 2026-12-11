@@ -53,7 +53,6 @@ const KNOWN: Record<string, number> = {
   'src/hote/editeur.ts': 1,
   'src/hote/journal.ts': 5,
   'src/hote/projection.ts': 1,
-  'hotes/pions/figures.ts': 6,
   'projets/atelier-pnj/conversion-v1.ts': 1,
   'projets/jeu-de-role/scenarios/documents-edo.ts': 1,
   'projets/malepierre/partie.ts': 1,
@@ -114,7 +113,6 @@ const RAW_KNOWN: Record<string, number> = {
   'src/noyau/monde/aiSpellValue.ts': 2,
   'src/noyau/combatEffects.ts': 3,
   'src/noyau/combatFlow.ts': 1, // `op.ref === 'self'` hors champ (mot du vocabulaire GameOp)
-  'src/noyau/monde/combatGeometry.ts': 1,
   'src/noyau/combatManeuvers.ts': 1,
   'src/noyau/combatSlice.ts': 1,
   'src/noyau/gesteDArete.ts': 1, // `talentId === 'grimpeur'` (LDB 15 l.57)
@@ -123,11 +121,9 @@ const RAW_KNOWN: Record<string, number> = {
   'src/noyau/monde/commandTeam.ts': 1,
   'src/noyau/interludeFlow.ts': 1,
   'src/noyau/mount.ts': 1,
-  'src/noyau/seaVoyageFlow.ts': 2,
+  'src/noyau/seaVoyageFlow.ts': 1,
   'src/noyau/travelFlow.ts': 6,
-  'src/noyau/travelPostes.ts': 1,
   'src/noyau/verdictsDInterlude.ts': 1,
-  'src/noyau/monde/vision.ts': 1,
   // Le site de `noyau/combatAuto.ts` est la comparaison au sentinel `'*'` de l'arbitre de modales (owner =
   //  tous les sièges) dans la porte de possession `spectatorSeatOfModal` : un mot du VOCABULAIRE du
   //  protocole de modales, jamais un id d'entité — c'est la décision « qui nomme le siège attendu »,
@@ -142,7 +138,6 @@ const RAW_KNOWN: Record<string, number> = {
   'src/hote/journal.ts': 1,
   'src/hote/projection.ts': 1,
   'hotes/pions/cadence.ts': 1,
-  'hotes/pions/figures.ts': 5,
   'hotes/pions/son.ts': 2,
   'projets/atelier-pnj/atelier.ts': 1,
   'projets/jeu-de-role/scenarios/arene.ts': 2,
@@ -154,7 +149,6 @@ const RAW_KNOWN: Record<string, number> = {
   'projets/roguelite/recette/debords.mjs': 1,
   'projets/roguelite/src/jeu/boutiques.ts': 4,
   'projets/roguelite/src/jeu/expedition.ts': 1,
-  'projets/roguelite/src/jeu/valeurs.ts': 1,
   'projets/roguelite/src/jeu/village.ts': 1,
   'projets/roguelite/src/noyau/heros.ts': 1,
   'projets/roguelite/src/ui/lieux.ts': 1,

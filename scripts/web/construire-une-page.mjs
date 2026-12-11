@@ -9,7 +9,7 @@
 // publie les exports de son entrée sous `globalThis.Kit`. #5236
 import { build } from 'vite';
 import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /** Le kit commun que toute page de projet lit à côté d'elle. */
@@ -30,8 +30,7 @@ export async function construireUnePage({ racine, sortie, facade, entree, feuill
   // Un seul paquet aux deux entrées, dont la façade exporte de plus ce que la page tire du dépôt avec elle. #5547
   await build({
     ...options(racine),
-    // La page est le point d'entrée de son module (`import.meta.main`).
-    define: { 'import.meta.main': 'true' },
+    plugins: [pointDEntree(resolve(racine, entree))],
     build: {
       lib: { entry: { ...(facade && { noyau: join(racine, facade) }), jeu: join(racine, entree) }, formats: ['es'], fileName: (_format, nom) => `${nom}.js` },
       rolldownOptions: { preserveEntrySignatures: 'allow-extension' },
@@ -48,6 +47,17 @@ export async function construireUnePage({ racine, sortie, facade, entree, feuill
   // La page de recette : la page enveloppée, jamais publiée.
   writeFileSync(join(sortie, 'recette.html'), enveloppe(html));
 }
+
+/**
+ * Le greffon qui fait du seul module `entree` (chemin absolu) le point d'entrée de la page : `import.meta.main` y vaut
+ * vrai, et faux dans tout module qu'elle tire, la page d'un autre projet comprise. MyEdO/game#6695
+ * @param {string} entree
+ * @returns {import('vite').Plugin}
+ */
+const pointDEntree = (entree) => ({
+  name: 'point-d-entree',
+  transform: (code, id) => (code.includes('import.meta.main') ? code.replaceAll('import.meta.main', String(id.split('?')[0] === entree)) : undefined),
+});
 
 /**
  * Le document complet d'une page `html`, enveloppée comme l'hôte des artefacts l'enveloppe.

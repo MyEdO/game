@@ -1,0 +1,161 @@
+[
+  {
+    "id": "edoc",
+    "type": "profils-de-voyage",
+    "label": "Voyage dans l’Empire",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 31,
+      "note": "EDOC 8 l.25, l.27, l.163"
+    },
+    "parDefaut": true,
+    "modificateurs": [
+      {
+        "quand": {
+          "kind": "mouvementDuGroupe",
+          "op": "<=",
+          "value": 3
+        },
+        "effet": {
+          "ajoute": {
+            "rule": "voyage-etapes-groupe-lent"
+          }
+        }
+      },
+      {
+        "quand": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "groupeEnSelle"
+            },
+            {
+              "kind": "mouvementDuGroupe",
+              "op": ">=",
+              "value": 6
+            }
+          ]
+        },
+        "effet": {
+          "divise": 2
+        }
+      }
+    ],
+    "orientation": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "orientation"
+        },
+        "ou": [
+          {
+            "skill": {
+              "id": "savoir"
+            },
+            "duTrajet": true
+          }
+        ],
+        "difficulty": "intermediaire",
+        "difficultyBy": [
+          {
+            "cond": {
+              "kind": "hasItem",
+              "objet": {
+                "id": "carte"
+              },
+              "duTrajet": true
+            },
+            "difficulty": "accessible"
+          }
+        ],
+        "stake": {
+          "key": {
+            "dataset": "voyage",
+            "kind": "etape-orientation",
+            "entryId": "edoc",
+            "entryCategory": "profilsDeVoyage"
+          }
+        }
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "groupe",
+          "ops": [
+            {
+              "op": "etapes",
+              "n": -1
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "saisons": [
+      "printemps",
+      "ete",
+      "automne",
+      "hiver"
+    ],
+    "decalageDeLatitude": true,
+    "tablesDEtape": [
+      "rencontres-positives",
+      "rencontres-fortuites",
+      "rencontres-dangereuses"
+    ]
+  },
+  {
+    "id": "lustrie",
+    "type": "profils-de-voyage",
+    "label": "Expédition dans la jungle",
+    "source": {
+      "book": "lustria",
+      "page": 202,
+      "note": "Lustria 83 l.9-17"
+    },
+    "modificateurs": [
+      {
+        "quand": {
+          "kind": "mouvementDuGroupe",
+          "op": "<=",
+          "value": 3
+        },
+        "effet": {
+          "ajoute": 1
+        }
+      },
+      {
+        "quand": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "groupeEnSelle"
+            },
+            {
+              "kind": "mouvementDuGroupe",
+              "op": ">=",
+              "value": 6
+            }
+          ]
+        },
+        "effet": {
+          "ajoute": -1
+        }
+      }
+    ],
+    "saisons": [
+      "printemps",
+      "ete",
+      "automne",
+      "hiver"
+    ],
+    "tablesDEtape": [
+      "rencontres-de-jungle",
+      "rencontres-de-riviere-lustrie"
+    ]
+  }
+]

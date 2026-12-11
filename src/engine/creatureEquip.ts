@@ -207,7 +207,7 @@ export function traitsDevantLEquipement(
   const tenus = new Set(objets.filter((o) => peutEtreTenu(o, cat)).map((o) => o.kind));
   const armurePortee = objets.some((o) => o.equipped && o.kind === 'armor' && !itemCapability(o, 'armureDeMonture'));
   return traits.filter((t) => {
-    if (armurePortee && armureDuTrait([t], cat)) return false;
+    if (armurePortee && t.matiere !== 'peau' && armureDuTrait([t], cat)) return false;
     const w = weaponFromTrait(t, resolveTrapping, cat);
     return !(w && estUneVraieArme(w) && tenus.has(w.type));
   });
@@ -234,8 +234,8 @@ export function ajusterTraitsDuProfil(
     const lie = !t.src && imprime(t) ? lierArmeDuProfil(t, profil, armes, cat) : undefined;
     let reste = lie ?? (restent.has(t) ? t : undefined);
     if (armureDuTrait([t], cat)) {
-      if (t.matiere === 'peau' || armureDecriteParLeTrait) reste = t;
-      else if (couvertes.size) reste = armureRestante(t, couvertes);
+      if (armureDecriteParLeTrait) reste = t;
+      else if (t.matiere !== 'peau' && couvertes.size) reste = armureRestante(t, couvertes);
     }
     if (reste) retenus.set(t, reste);
   }
@@ -253,6 +253,11 @@ export function uidDeLArmeDuTrait(t: TraitInstance): string | undefined {
   return t.src?.kind === 'objet' && t.src.id.startsWith(PREFIXE_SOURCE_ARME_DE_FICHE)
     ? t.src.id.slice(PREFIXE_SOURCE_ARME_DE_FICHE.length) : undefined;
 }
+
+/** L'Indice que le corps porte par l'instance `t` : sa valeur ; lecture maison (#6552) : le plus haut de ses PA par
+ *  Localisation, et 0 pour l'arme qu'un objet concrétise (`uidDeLArmeDuTrait`). LDB 85 l.35, l.39 ; AA 09 l.184 */
+export const indiceDuTrait = (t: TraitInstance): number =>
+  uidDeLArmeDuTrait(t) !== undefined ? 0 : t.parLocalisation ? Math.max(...Object.values(t.parLocalisation)) : t.value ?? 0;
 
 function lierArmeDuProfil(t: TraitInstance, profil: readonly ItemInstance[], armes: Set<string>, cat: Catalogue): TraitInstance | undefined {
   const w = weaponFromTrait(t, undefined, cat);

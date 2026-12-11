@@ -60,7 +60,7 @@ describe('Clôture — le devis est ce que le geste applique', () => {
     expect(banc.getState().bank, 'témoin : le Mécénat est déposé').toEqual([{ uid: expect.any(String), heroId: a, kind: 'mecenat', brass: 1200, rate: 0 }]);
     banc.setState((s) => ({
       gameTime: 120,
-      pendingOrders: [{ heroId: c, trappingId: 'dague' }],
+      pendingOrders: [{ genre: 'commande', heroId: c, trappingId: 'dague' }],
       party: s.party.map((h) => (h.id === b ? { ...h, dead: true } : h)),
       interlude: { ...s.interlude!, perHero: {
         ...s.interlude!.perHero,
@@ -76,6 +76,7 @@ describe('Clôture — le devis est ce que le geste applique', () => {
     const [a, b, c] = banc.getState().party.map((h) => h.id);
     const devis = devisDeCloture(banc.getState());
     expect(devis).toEqual({
+      interets: [], // aucune Entreprise endettée
       gaspillages: [{ heroId: a, brass: 3600 }, { heroId: b, brass: 60 }], gaspille: 3660,
       revenus: [{ heroId: a, brass: 120 }], revenu: 120,
       retrogradations: [{ heroId: c, niveau: 2 }], // le mort ne poursuit pas sa Carrière
@@ -152,7 +153,7 @@ describe('Clôture — devis = geste = oracle, sur 60 groupes tirés', () => {
       return {
         gameTime,
         bank: ri(0, 4) < 3 ? [{ uid: 'depot-sonde', heroId: ids[0], kind: 'planque' as const, brass: ri(1, 900), rate: 0 }] : [],
-        pendingOrders: ri(0, 4) < 2 ? [{ heroId: ids[0], trappingId: 'dague' }] : [],
+        pendingOrders: ri(0, 4) < 2 ? [{ genre: 'commande', heroId: ids[0], trappingId: 'dague' }] : [],
         party: [...s.party.map((h) => (morts.has(h.id) ? { ...h, dead: true } : h)), ...(intrus ? [intrus] : [])],
         interlude: { ...s.interlude!, perHero },
       };

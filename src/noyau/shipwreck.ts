@@ -10,13 +10,14 @@ import { condCtx } from './bourseFlow';
 import { testValue, type TestDesigne } from '../engine/skills';
 import { isOutOfAction } from '../engine/conditions';
 import { constaterDeces } from '../engine/fortune';
-import { regle } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, regle } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { DIFFICULTY_LABELS, type Combatant, type Difficulty } from '../engine/types';
+import { libelleDeDifficulte, type Combatant, type Difficulty } from '../engine/types';
 import { startCascade } from './cascade';
 import { rollSansPilote, rollStep } from './rollSeam';
 import { humanControlled } from './netOwnership';
 import { possessionLabel } from '../engine/possession';
+import { perdreLeNavireDeCampagne } from './possessionsFlow';
 import type { CascadeStep } from './pendings';
 import type { Get, Set } from './flowTypes';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -30,7 +31,7 @@ import type { Applique } from '../engine/faits';
 /** Libellé du Test de survie : la Compétence vient de `skills.json` (jamais bakée), sa difficulté de
  *  la policy `mer-naufrage-natation`. Lu par la rangée de jet et le document que l'hôte rédige. */
 export const swimTestLabel = (diff: Difficulty): PlayerText =>
-  t('step.sujetPrecision', { sujet: refLabel('skills', SUJET_NATATION.skill, undefined, catalogueDuProcessus()), precision: DIFFICULTY_LABELS[diff] });
+  t('step.sujetPrecision', { sujet: refLabel('skills', SUJET_NATATION.skill, undefined, catalogueDuProcessus()), precision: libelleDeDifficulte(diff, coeurDeLaPartie(catalogueDuProcessus())) });
 
 // LDB 09 l.372-376
 const SUJET_NATATION = { skill: { id: 'natation' }, characteristic: 'force' } as const;
@@ -128,20 +129,13 @@ export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] 
   const opening: EntreeDuJournal[] = [ligneDeTexte(t('wreck.sinks', { ship: navire.nom }))];
   let cargaison: DocumentDeNaufrage['cargaison'] = null;
   if (vessel) {
-    const sunk = get().possessions.find((p) => p.nature === 'navire' && p.vehicleId === vessel.vehicleId && !p.destroyed);
+    const sunk = perdreLeNavireDeCampagne(get, set, vessel);
     if (sunk) {
-      set({
-        possessions: get().possessions.map((p) => {
-          if (p.uid === sunk.uid) return { ...p, destroyed: true };
-          if (p.location.kind === 'embarquee' && p.location.hostUid === sunk.uid) return { ...p, destroyed: true };
-          return p;
-        }),
-      });
       cargaison = { nom: possessionLabel(sunk, cat) };
       opening.push(ligneDeTexte(t('wreck.cargoSinks', { label: cargaison.nom })));
     }
   }
-  set({ party, vessel: null, travelPlan: null, travelRecap: null, worldMapOpen: false });
+  set({ party, travelPlan: null, travelRecap: null, worldMapOpen: false });
   get().ecrireAuJournal([ligneDeTexte(t('wreck.banner')), ...opening, ...noyades]);
 
   const naufrage: NaufrageEnCours = { navire, cargaison, inconscients, rivage: shore };

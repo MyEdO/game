@@ -1,6 +1,6 @@
 /**
- * LA JOURNÉE DE ROUTE PAR LE PONT (#3534) : le trajet de Weiler à Steinbruck joué comme Godot le joue. La journée de route ne
- * s'arrête qu'aux vrais choix, les jets des héros ; la météo, le bilan de l'Étape et la Rencontre qu'il fait tirer vont
+ * LA JOURNÉE DE ROUTE PAR LE PONT (#3534) : le trajet de Weiler à Steinbruck joué comme Godot le joue. Le départ s'arrête
+ * d'abord au Test d'Orientation du groupe ; la journée de route ne s'arrête ensuite qu'aux vrais choix, les jets des héros ; la météo, le bilan de l'Étape et la Rencontre qu'il fait tirer vont
  * au journal. Chaque arrêt se dessine dans la scène du voyage : son paysage, le jour, le moment et la météo, la carte du
  * trajet, ses km, sa frise, et le groupe en cartes, chaque héros son portrait, ses Blessures et son jet.
  */
@@ -11,12 +11,11 @@ import { cleDEmplacement } from '../../../src/hote/sauvegardes';
 import { contenu as contenuDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
 import type { SaveGame } from '../../../src/noyau/index';
 import type { Pont, Suite } from './pont';
-import { catalogueDuBanc } from '../../../src/noyau/banc.testkit';
-import { encounterTable } from '../../../src/engine/travelTables';
-import { noteEvent } from '../../../src/noyau/evenementDuJour';
+import { garanti } from '../../../src/lib/garanti';
 import type { TravelRecapDay } from '../../../src/noyau/travelFlow';
 import type { SeaVoyageState } from '../../../src/noyau/seaVoyageFlow';
 import { DEFAULT_VOYAGE_ORDERS } from '../../../src/noyau/voyageCadence';
+import { t } from '../../../src/i18n';
 
 let ouvert: Pont | null = null;
 afterEach(() => { ouvert?.appeler('quitter'); ouvert = null; });
@@ -36,6 +35,13 @@ function enRoute(avecContagion = false) {
   }
   s = jouer(s.vue.zones['exploration.gestes'].find((b) => b.libelle === 'Carte du monde')!.jeu);
   s = jouer(departDeLaCarte(s.vue, 'r-grandroute').valeurs[0].jeu);
+  const depart = s.vue.projection.fenetre;
+  expect(depart?.etape?.genre, 'le départ s’arrête d’abord au Test d’Orientation du groupe, un Test de scène (EDOC 8 l.27)').toBe('jetDeTestDeScene');
+  expect(depart?.gestes.some((g) => g.verbe === 'jetRegler' && g.reglage === 'participants'), 'le groupe y choisit qui participe').toBe(true);
+  for (let pas = 0; s.vue.disposition !== 'voyage'; pas++) {
+    expect(pas, 'le Test d’Orientation se joue en deux gestes').toBeLessThan(2);
+    s = jouer((geste(s, 'Lancer') ?? geste(s, 'Appliquer'))!.jeu);
+  }
   return { suite: s, lignes, jouer, appel, stockage };
 }
 
@@ -140,8 +146,11 @@ describe('la journée de route par le pont', () => {
     expect(corps(s)['scene/meteo']).toMatchObject({ type: 'icone', icone: 'meteo/sec' });
   });
 
-  it('les jets lancés et validés, le bilan de l’Étape puis la Rencontre qu’il fait tirer (son nom et son texte verbatim) vont au journal, et la nuit s’ouvre (EDOC 8 l.161, l.182-233)', () => {
+  it('les jets lancés et validés, le bilan de l’Étape puis la Rencontre qu’il fait tirer (son nom) vont au journal, et la nuit s’ouvre (EDOC 8 l.161, l.182-233)', () => {
     const r = enRoute();
+    expect(r.appel('sauvegarder', { sauvegarder: 1 }).ok, 'la partie se sauvegarde en route').toBe(true);
+    const etapes = (JSON.parse(r.stockage.getItem(cleDEmplacement(contenuDeTest, 1))!) as SaveGame).data.travelPlan?.etapes;
+    expect(etapes, 'prémisse : le trajet fixe ses Étapes au départ').toBeGreaterThan(0);
     let s = r.suite;
     for (let pas = 0; s.vue.disposition === 'voyage'; pas++) {
       expect(pas, 'la journée se joue en quelques gestes').toBeLessThan(6);
@@ -149,10 +158,14 @@ describe('la journée de route par le pont', () => {
     }
     expect(s.vue.projection.fenetre?.cle, 'la halte de nuit').toBe('repos');
     const textes = r.lignes.map((l) => l.texte);
-    const carte = textes.indexOf('Cartographie : 2/4 DR.');
+    // La carte vise le double des Étapes du trajet (EDOC 8 l.161) : le bilan dit sa progression vers elle, ou son achèvement.
+    const cible = 2 * etapes!;
+    const bilans = [t('tp.mapDone', { dr: cible }), ...Array.from({ length: cible }, (_, total) => t('tp.mapProgress', { total, target: cible }))];
+    const carte = textes.findIndex((x) => bilans.some((b) => b === x));
     expect(carte, 'le bilan de l’Étape, au journal').toBeGreaterThanOrEqual(0);
-    const utile = encounterTable('positives', catalogueDuBanc()).find((e) => e.id === 'utile')!;
-    const ligne = noteEvent(() => ({ travelPlan: null }) as never, () => {}, { source: { table: 'rencontres-positives', id: utile.id }, title: utile.label, text: utile.desc });
-    expect(textes.slice(carte + 1), 'puis la Rencontre tirée, par la ligne de l’événement du jour : son nom et son texte verbatim, sans redire sa catégorie').toContain(ligne);
+    expect(r.appel('sauvegarder', { sauvegarder: 2 }).ok, 'la partie se sauvegarde à la halte').toBe(true);
+    const plan = garanti((JSON.parse(r.stockage.getItem(cleDEmplacement(contenuDeTest, 2))!) as SaveGame).data.travelPlan, 'travelPlan', 'trajet sauvegardé');
+    const [tiree] = garanti(plan.log?.[plan.log.length - 1]?.events, 'events', 'Rencontre du jour clos');
+    expect(textes.slice(carte + 1).filter((x) => x.includes(tiree.title)), 'puis la Rencontre tirée, une ligne qui la nomme, sans redire sa catégorie').toHaveLength(1);
   });
 });

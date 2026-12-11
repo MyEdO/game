@@ -179,7 +179,6 @@ export const MODAL_DEFS = [
   { key: 'tirDeBatterie', when: (s) => !!s.pendingShipBattery, owner: (s) => s.pendingShipBattery?.shipId, auto: { mode: 'choice' }, covers: ['pendingShipBattery'], flux: ['tirDeBatterie'], rangees: (s) => s.pendingShipBattery?.participants }, // Tir de batterie MULTI (Artilleurs) — idem manœuvre
   { key: 'chansonDeMarin', when: (s) => !!s.pendingShanty, owner: (s) => s.pendingShanty?.singerId, auto: { mode: 'choice' }, covers: ['pendingShanty'], flux: ['chansonDeMarin'] }, // Chanson de marin : CHOIX de la chanson (pré-jet) — jamais auto-résolue
   { key: 'focalisation', when: (s) => !!s.pendingFocus, owner: (s) => s.pendingFocus?.casterId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'focalisation' }, { verbe: 'jetValider', flux: 'focalisation' }] }, covers: ['pendingFocus'], flux: ['focalisation'] },
-  { key: 'dissipation', when: (s) => !!s.pendingDispel, owner: (s) => s.pendingDispel?.casterId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'dissipation' }, { verbe: 'jetValider', flux: 'dissipation' }] }, covers: ['pendingDispel'], flux: ['dissipation'] },
   // Infirmerie OUVERTE : c'est ELLE qui rend les jets EMBARQUÉS (soin OU passe de Chirurgie) — la modale
   // autonome `soins` (entrée ci-dessous) ne sert qu'au combat, et la Chirurgie est toujours hors combat.
   // Owner : le décideur du soin lancé ou de la passe (`decideurDuSoin`), sinon tous. `pendingSurgery` vit
@@ -195,10 +194,9 @@ export const MODAL_DEFS = [
   // auto ne l'ouvre pas).
   { key: 'conseil', when: (s) => !!s.pendingCouncil, owner: () => WORLD_STEP_OWNER, auto: { mode: 'never' }, covers: ['pendingCouncil'], sortie: 'monde', sortieFermee: (s) => (s.pendingCouncil?.phase === 'bilan' ? null : 'paieDue') },
   { key: 'soins', when: (s) => !!s.pendingHeal && !s.medic, owner: (s) => s.pendingHeal?.healerId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'soins' }, { verbe: 'jetValider', flux: 'soins' }] }, covers: ['pendingHeal'], flux: ['soins'] },
-  // (Le Contre-sort (Dissipation) est une RÉACTION au Sort figé dans `pendingCast`, rendue DANS la
-  //  modale `cast` ci-dessous : une rangée `RollRow` par contre-lanceur (`pendingCounterspell
-  //  .participants`), comme l'opposition de cible. « Le contre-sort, c'est le lancement d'un sort qui
-  //  peut être opposé → pas une modale différente. » L'owner du Sort ennemi est déjà '*' (cf. `cast`).)
+  // (Le Contre-sort (Dissipation) est une RÉACTION au Sort figé dans `pendingCast` : l'hôte d'incantation lui cède la
+  //  main, et il se joue en étapes de la cascade ci-dessous — une déclaration par candidat tenu, puis la bande des
+  //  jeteurs —, avant l'hôte qui reprend le jet figé.)
   // (L'enfoncement de porte est une étape `jet:'enfoncerLaPorte'` (groupOwner) de la cascade, rendue par
   //  `cascade` ci-dessous (`ForceDoorModal` bespoke) — `pendingForceDoor` coexiste comme porteur de
   //  données/participants ; chacun ne pilote que ses héros (gating per-participant côté UI).)
@@ -232,23 +230,21 @@ export const MODAL_DEFS = [
     'pendingCascade',
     // Porteurs de données des étapes-jet (cf. `CascadeStep.jet`), rendues par CETTE entrée :
     ...PORTEURS_D_ETAPE,
-    // Coexistent DANS l'étape `jet:'incantation'` (Contre-sort/opposition de cible, rendus par CastModal) :
-    'pendingCounterspell', 'pendingCastOpposition',
+    // Coexiste DANS l'étape `jet:'incantation'` (opposition de cible, rendue par CastModal) :
+    'pendingCastOpposition',
   ] },
-  // (L'incantation — la situation « lancer un sort » : jet → opposition de cible → Contre-sort →
+  // (L'incantation — la situation « lancer un sort » : jet → Contre-sort → opposition de cible →
   //  Surincantation/pose de zone → Critique → effets — est une étape `jet:'incantation'` de la cascade, rendue
-  //  par `cascade` ci-dessus (`CastModal` bespoke). `pendingCast` coexiste comme porteur de données ; ses
+  //  par `cascade` ci-dessus (`CastModal` bespoke) ; le Contre-sort dû la scinde en deux hôtes du même slot, ses
+  //  étapes entre eux. `pendingCast` coexiste comme porteur de données ; ses
   //  résolveurs ferment LES DEUX. OWNER équivalent : un Sort ENNEMI ouvre la cascade avec `groupOwner:true`
-  //  → l'entrée `cascade` met l'owner à '*' (moment partagé + Contre-sort multi en coop) ; un Sort de HÉROS
+  //  → l'entrée `cascade` met l'owner à '*' (moment partagé en coop) ; un Sort de HÉROS
   //  sans `groupOwner` → owner = `actorId` (le lanceur). Le ciblage CARTE (pickingTargets / pose de zone)
   //  efface la modale via le `return null` du renderer `cast` dans CascadeModal.)
-  { key: 'rechargement', when: (s) => !!s.pendingReload, owner: (s) => s.pendingReload?.actorId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'rechargement' }, { verbe: 'jetValider', flux: 'rechargement' }] }, covers: ['pendingReload'], flux: ['rechargement'] },
   // Main ensanglantée (AA 07 l.117) : Test de Dextérité PAR ACTION — jet PROPRE de l'attaquant (`self`) ;
-  // en cadence Rapide/Auto le driver le résout (Lancer → Appliquer), comme `reload`.
+  // en cadence Rapide/Auto le driver le résout (Lancer → Appliquer).
   { key: 'mainEnsanglantee', when: (s) => !!s.pendingHandGate, owner: (s) => s.pendingHandGate?.attackerId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'mainEnsanglantee' }, { verbe: 'jetValider', flux: 'mainEnsanglantee' }] }, covers: ['pendingHandGate'], flux: ['mainEnsanglantee'] },
   { key: 'recuperation', when: (s) => !!s.pendingStateRecovery, owner: (s) => s.pendingStateRecovery?.actorId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'recuperation' }, { verbe: 'jetValider', flux: 'recuperation' }] }, covers: ['pendingStateRecovery'], flux: ['recuperation'] },
-  // Sauvegarde d'Initiative « Fuite de vapeur » (MDG 12 l.326-328) : jet PROPRE de la personne au moteur.
-  { key: 'fuiteDeVapeur', when: (s) => !!s.pendingSteamSave, owner: (s) => s.pendingSteamSave?.actorId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'fuiteDeVapeur' }, { verbe: 'jetValider', flux: 'fuiteDeVapeur' }] }, covers: ['pendingSteamSave'], flux: ['fuiteDeVapeur'] },
   // (L'attaque est une étape `jet:'attaque'` de la cascade `combat`, rendue par `cascade` ci-dessus
   //  (CascadeModal → useAttackJetProps) — `pendingAttack` coexiste comme porteur de données. TOUS les
   //  chemins d'attaque (Charge / normale / gratuite + balayage/dual qui réutilisent) ouvrent une cascade.
@@ -317,9 +313,7 @@ export interface HorsModalDef<K extends string = string> {
    *  fenêtre se classe à sa déclaration. `false` = un pending SANS surface devant le joueur — un
    *  geste armé qui attend son arrivée, une file que le système draine, une commande en souffrance. */
   tientLaMain: boolean;
-  /** Les flux de jet (`FLOW_VERBS`) que la fenêtre rend, comme `ModalDef.flux`. */
-  flux?: readonly FlowKey[];
-  /** Verbes du joueur que ni `flux` ni ses choix (`ChoixDesFenetres`) ne nomment — ce qu'un hôte nomme au joueur (`fenetreDuJeu`,
+  /** Verbes du joueur que ses choix (`ChoixDesFenetres`) ne nomment — ce qu'un hôte nomme au joueur (`fenetreDuJeu`,
    *  #2898). Leur routage reste celui de `netOwnership`. Une fenêtre qui ne tient pas la main n'en a pas :
    *  `fenetreDuJeu` ne la rend jamais. */
   verbes?: VerbesDeFenetre;
@@ -335,8 +329,6 @@ export interface HorsModalDef<K extends string = string> {
 export type IssueDeFenetre = 'validation' | 'sortie';
 
 export const HORS_MODAL = [
-  { key: 'marchandage', pendingKey: 'pendingBargain', tientLaMain: true, owner: (s) => s.pendingBargain?.playerId, flux: ['marchandage'] }, // Marchandage (écran Marché, billet de la carte du monde)
-  { key: 'evaluation', pendingKey: 'pendingAppraise', tientLaMain: true, owner: (s) => s.pendingAppraise?.actorId, flux: ['evaluation'] }, // Évaluation/Détection (écran Marché/Compendium)
   { key: 'butin', pendingKey: 'pendingLoot', tientLaMain: true, owner: () => '*', verbes: ['evaluerLObjet'], sortie: 'monde' }, // Butin hors victoire : chacun voit qui l'emporte
   { key: 'victoire', pendingKey: 'pendingVictory', tientLaMain: true, owner: () => '*', verbes: ['evaluerLObjet'], sortie: 'quorum', drive: 'sortie' }, // Écran de victoire : chaque siège se dit prêt, le quorum le ferme
   { key: 'viseeDeSiege', pendingKey: 'pendingSiegeAim', tientLaMain: true, owner: (s) => s.pendingSiegeAim?.gunnerId, verbes: ['cliquerLaCase'], sortie: 'proprietaire' }, // Placeur de case (ciblage carte, pas de modale) : le clic de case dépose l'impact
@@ -423,11 +415,12 @@ export const SURFACES_HORS_PENDING = [
   { key: 'repli', tientLaMain: (s) => defaiteDuCombat(s) && !!s.massBattle?.combatScene, sortie: 'monde', drive: 'sortie' },
   { key: 'defaite', tientLaMain: (s) => defaiteDuCombat(s) && !s.massBattle?.combatScene, sortie: 'monde', drive: 'sortie' },
   // La bataille de masse tient la main sur son écran ; elle est ouverte aussi pendant sa préparation, que joue l'interlude
-  // (ADE II 08 l.65), et ne s'y termine pas.
+  // (ADE II 08 l.65), et ne s'y termine pas, ni sur une étape en cours, dont l'applier lit la bataille.
   {
     key: 'batailleDeMasse', tientLaMain: (s) => !!s.massBattle && s.screen === 'massBattle',
     ouverte: (s) => !!s.massBattle && (s.screen === 'massBattle' || s.massBattle.phase === 'prep'),
-    validation: 'monde', sortie: 'monde', sortieFermee: (s) => (s.screen === 'massBattle' ? null : 'preparationDeBataille'),
+    validation: 'monde', sortie: 'monde',
+    sortieFermee: (s) => (s.pendingCascade ? 'etapesDues' : s.screen === 'massBattle' ? null : 'preparationDeBataille'),
   },
   // La création en cours (#6048) : elle ne tient pas la main ; le siège de son porteur y joue, l'engage ou l'abandonne. Elle
   // CÈDE à une cascade en cours (`!s.pendingCascade`, patron de l'infirmerie) : ses tirages y sont des étapes.

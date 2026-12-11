@@ -9,34 +9,48 @@
  *  · une CONVERSATION naît avec sa `session`, monotone et au-dessus de ce qui est déjà archivé.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { describe, it, expect } from 'vitest';
-import { conversationEnVue, reponsesDuNoeud, testAnnonce, ouvrirDialogue } from './dialogue';
-import { conditionCtx } from '../engine/flowCore';
+import { afterEach, beforeEach, describe, it, expect } from 'vitest';
+import { conversationEnVue, libelleDuTestAnnonce, reponsesDuNoeud, testAnnonce, ouvrirDialogue } from './dialogue';
+import { conditionCtx, EMPTY_FLOW } from '../engine/flowCore';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { Dialogue, DialogueNode } from './monde/scene';
 import { etatInitialDuJeu, type Jeu } from './etat';
 import { recordTurn, DIALOGUE_HISTORY_CAP, type DialogueTurn } from './monde/dialogueHistory';
-import { campaignStart } from '../engine/clock';
-import { withBourseMoney } from '../engine/bourse';
+import { BOURSE_TRAPPING_ID, withBourseMoney } from '../engine/bourse';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { brancherLeCatalogue, catalogueBranche } from '../engine/policy';
+import { bibliothequeDe, composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, documentDeRaceDeTest, idDeFixtureSousCatalogue, livreDe, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { LIVRE_DU_PERSONNAGE, PERSONNAGE_DE_SCENE } from './monde/sceneCatalogue.testkit';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { formatMoney } from '../engine/money';
 import { t } from '../i18n';
-import type { Combatant } from '../engine/types';
+import type { CharKey, Combatant } from '../engine/types';
 
-const cc = conditionCtx({ flags: {}, gameTime: campaignStart() });
+const source = { book: 'livre-de-base', page: 1 } as const;
+const catalogue = catalogueDeTest({
+  'creatures.json': LIVRE_DU_PERSONNAGE['creatures.json'],
+  'trappings.json': [{
+    id: BOURSE_TRAPPING_ID, type: 'trappings', label: 'Bourse du dialogue', categorie: 'trapping', subType: null,
+    availability: null, price: null, qualities: [], source,
+  }],
+});
+const cc = conditionCtx({ flags: {}, gameTime: 0 });
+const contexte = { cc, catalogue };
 
 /** Héros porteur d'une bourse — la solvabilité d'une réponse payante se lit sur le GROUPE. */
 const hero = (brass: number): Combatant =>
-  withBourseMoney({ id: 'h1', name: 'Hero', kind: 'heros', chars: {}, items: [], conditions: [], wounds: { current: 10, max: 10 } } as unknown as Combatant, { gold: 0, silver: 0, brass }, idsDeTest);
+  withBourseMoney(combattantDeTest({ id: 'h1', kind: 'heros' }), { gold: 0, silver: 0, brass }, idsDeTest, catalogue);
 
 const noeud = (choices: DialogueNode['choices']): Dialogue => ({ id: 'd', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: '…', choices }] } as Dialogue);
 
-const initial = etatInitialDuJeu();
+const initial = etatInitialDuJeu(0);
 
 /** État minimal : SOLO (un seul siège, il décide), la compagnie du groupe, une conversation ouverte sur son unique nœud. */
-const etat = (dlg: Dialogue, over: Partial<Jeu> = {}): Jeu =>
+const etat = (dlg: Dialogue, over: Partial<Jeu> = {}, cat: Catalogue = catalogue): Jeu & CatalogueDeLaPartie =>
   ({
     dialogue: { dialogue: dlg, nodeId: 'n1', session: 1 },
-    flags: {}, gameTime: campaignStart(), party: [hero(0)],
+    flags: {}, gameTime: 0, party: [hero(0)], catalogue: cat,
     compagnies: initial.compagnies, compagnieDuGroupe: initial.compagnieDuGroupe,
     net: { mode: 'local', mySeat: 0, ownership: {} },
     battle: null,
@@ -80,33 +94,33 @@ describe('reponsesDuNoeud — l’OFFRE, verdict partagé par le clic et par la 
 
 describe('testAnnonce — le jet vient du FLUX, en ids stables', () => {
   it('nœud `test` : la Compétence et la difficulté DÉCLARÉES', () => {
-    expect(testAnnonce(testDIntuition, { cc })).toEqual({ skill: { id: 'intuition' }, difficulty: 'difficile' });
+    expect(testAnnonce(testDIntuition, contexte)).toEqual({ skill: { id: 'intuition' }, difficulty: 'difficile' });
   });
 
   it('`seq` : le PREMIER jet rencontré — le seul que le clic déclenche', () => {
     const flow = { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'setFlag', flag: 'x' } }, testDIntuition] } as Flow;
-    expect(testAnnonce(flow, { cc })?.skill).toEqual({ id: 'intuition' });
+    expect(testAnnonce(flow, contexte)?.skill).toEqual({ id: 'intuition' });
   });
 
   it('`if` : le jet de la branche que la Condition PREND', () => {
     const flow = (expr: string) => ({ kind: 'si', condition: { kind: 'flag', expr }, alors: testDIntuition } as Flow);
-    expect(testAnnonce(flow('jamais'), { cc })).toBeUndefined();
-    expect(testAnnonce(flow('!jamais'), { cc })?.skill).toEqual({ id: 'intuition' });
+    expect(testAnnonce(flow('jamais'), contexte)).toBeUndefined();
+    expect(testAnnonce(flow('!jamais'), contexte)?.skill).toEqual({ id: 'intuition' });
   });
 
   it('effet `extendedTest` : Compétence spécialisée, difficulté par DÉFAUT de `resoudreFlowTest`, DR cumulé', () => {
     const flow = { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'extendedTest', skill: { id: 'metier', spec: 'charpentier' }, label: 'Réparation', drCible: 5 } }] } as Flow;
-    expect(testAnnonce(flow, { cc })).toEqual({ skill: { id: 'metier', spec: 'charpentier' }, difficulty: 'intermediaire', drCible: 5 });
+    expect(testAnnonce(flow, contexte)).toEqual({ skill: { id: 'metier', spec: 'charpentier' }, difficulty: 'intermediaire', drCible: 5 });
   });
 
   it('flux SANS jet (ou absent) : aucun tag à annoncer', () => {
-    expect(testAnnonce(undefined, { cc })).toBeUndefined();
-    expect(testAnnonce({ kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'endDialogue' } }] } as Flow, { cc })).toBeUndefined();
+    expect(testAnnonce(undefined, contexte)).toBeUndefined();
+    expect(testAnnonce({ kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'endDialogue' } }] } as Flow, contexte)).toBeUndefined();
   });
 
   it('nœud `test` dont le `gate` est FERMÉ : l’annonce suit la Condition du flux — aucun tag', () => {
     const ferme = { ...testDIntuition, test: { ...(testDIntuition as { test: object }).test, gate: { kind: 'flag', expr: 'jamais' } } } as Flow;
-    expect(testAnnonce(ferme, { cc })).toBeUndefined();
+    expect(testAnnonce(ferme, contexte)).toBeUndefined();
   });
 
   it('le tag SORT dans la réponse : la fenêtre n’a rien à recalculer', () => {
@@ -165,7 +179,7 @@ describe('conversationEnVue — la conversation en données (#4574)', () => {
   const avec = (entities: object[]) => etat(dlg, { scene: { entities } as never, dialogue: { dialogue: dlg, nodeId: 'n1', speakerId: 'gustav', session: 1 } });
 
   it('l’orateur par son id et son nom ; chaque réponse porte son Test en ids, son coût en Money, sans annonce composée', () => {
-    expect(conversationEnVue(avec([{ id: 'gustav', kind: 'personnage', creature: { id: 'humain' }, label: 'Gustav', pos: { x: 0, y: 0 } }]))).toEqual({
+    expect(conversationEnVue(avec([{ id: 'gustav', kind: 'personnage', creature: { id: PERSONNAGE_DE_SCENE }, label: 'Gustav', pos: { x: 0, y: 0 } }]))).toEqual({
       orateur: { id: 'gustav', nom: 'Gustav' },
       replique: '…',
       reponses: [
@@ -177,5 +191,95 @@ describe('conversationEnVue — la conversation en données (#4574)', () => {
 
   it('sans interlocuteur sur la scène : aucun orateur', () => {
     expect(conversationEnVue(avec([]))?.orateur).toBeNull();
+  });
+});
+
+describe('Dialogue sous le catalogue de la partie', () => {
+  const classeDeLecture = idDeFixtureSousCatalogue('classe', 'classe-de-lecture', undefined, catalogue);
+  const classeDeVeille = idDeFixtureSousCatalogue('classe', 'classe-de-veille', undefined, catalogue);
+  const carriere = 'carriere-du-dialogue';
+  const competence = 'lecture-du-dialogue';
+  const espece = LIVRE_DU_PERSONNAGE['creatures.json'][0].appearance.species;
+  const sousLeLivre = (classe: typeof classeDeLecture, label: string, prenom: string) => catalogueDeTest({
+    ...livreDe(catalogue),
+    'reglesOptionnelles.json': REGLES_DES_FLUX,
+    'classes.json': [classeDeLecture, classeDeVeille].map((id) =>
+      ({ id, type: 'classes', label: id, desc: 'Classe du dialogue.', source, trappings: [] })),
+    'careers.json': [{ id: carriere, type: 'careers', label: 'Carrière du dialogue', desc: 'Carrière du dialogue.', class: { id: classe }, source }],
+    'races.json': [{ ...documentDeRaceDeTest(espece, source), maleFirstNames: [prenom], femaleFirstNames: [prenom], lastNames: ['Témoin'] }],
+    'skills.json': [{ id: competence, type: 'skills', label, characteristic: 'intelligence', acces: 'base', source }],
+  });
+  const a = sousLeLivre(classeDeLecture, 'Déchiffrage', 'Aline');
+  const b = composer(bibliothequeDe(sousLeLivre(classeDeVeille, 'Vérification', 'Basile')), { regles: {}, coeur: '5e' });
+  const c = sousLeLivre(classeDeVeille, 'Copie', 'Camille');
+  const catalogues = [a, b, a];
+  const condition = { kind: 'classeDeCarriere', classes: [classeDeLecture] } satisfies NonNullable<DialogueNode['choices'][number]['when']>;
+  const porteur = combattantDeTest({ kind: 'heros', career: carriere });
+  type FluxDeReponse = NonNullable<DialogueNode['choices'][number]['flow']>;
+  const jet = (
+    characteristic: CharKey,
+    decision: Pick<Extract<FluxDeReponse, { kind: 'test' }>['test'], 'gate' | 'difficultyBy'> = {},
+  ): FluxDeReponse => ({ kind: 'test', test: { characteristic, ...decision }, reussite: EMPTY_FLOW, echec: EMPTY_FLOW });
+
+  let ambiant: Catalogue | null;
+  beforeEach(() => {
+    ambiant = catalogueBranche();
+    brancherLeCatalogue(() => c);
+  });
+  afterEach(() => {
+    const precedent = ambiant;
+    brancherLeCatalogue(precedent === null ? null : () => precedent);
+  });
+
+  it('filtre une réponse par la classe privée sans décaler les rangs visibles', () => {
+    const dlg = noeud([
+      { id: 'une', label: 'Une' },
+      { id: 'soumise', label: 'Soumise à la classe', when: condition },
+      { id: 'trois', label: 'Trois' },
+    ]);
+    const rangs = (cat: Catalogue) =>
+      reponsesDuNoeud(etat(dlg, { party: [porteur] }, cat)).map(({ id, rang }) => [id, rang]);
+    const admis = [['une', 1], ['soumise', 2], ['trois', 3]];
+    expect(catalogues.map(rangs)).toEqual([admis, [['une', 1], ['trois', 2]], admis]);
+  });
+
+  it('annonce le sujet du test de la branche choisie par la classe privée', () => {
+    const flow: FluxDeReponse = { kind: 'si', condition, alors: jet('force'), sinon: jet('agilite') };
+    const dlg = noeud([{ id: 'sonder', label: 'Sonder', flow }]);
+    const sujet = (cat: Catalogue) => reponsesDuNoeud(etat(dlg, { party: [porteur] }, cat))[0].test?.characteristic;
+    expect(catalogues.map(sujet)).toEqual(['force', 'agilite', 'force']);
+  });
+
+  it('transmet au test son catalogue pour sa garde et sa difficulté', () => {
+    const dlg = noeud([
+      { id: 'garde', label: 'Sonder avec une garde', flow: jet('force', { gate: condition }) },
+      { id: 'difficulte', label: 'Sonder avec une difficulté', flow: jet('agilite', { difficultyBy: [{ cond: condition, difficulty: 'difficile' }] }) },
+    ]);
+    const difficultes = (cat: Catalogue) =>
+      reponsesDuNoeud(etat(dlg, { party: [porteur] }, cat)).map(({ test }) => test?.difficulty);
+    expect(catalogues.map(difficultes)).toEqual([
+      ['intermediaire', 'difficile'], [undefined, 'intermediaire'], ['intermediaire', 'difficile'],
+    ]);
+  });
+
+  it('tire le nom de l’interlocuteur anonyme dans la banque privée de sa race', () => {
+    const dlg = noeud([]);
+    const locuteur = { id: 'locuteur', kind: 'personnage', creature: { id: PERSONNAGE_DE_SCENE }, pos: { x: 0, y: 0 } };
+    const nom = (cat: Catalogue) => conversationEnVue(etat(dlg, {
+      scene: { entities: [locuteur] } as never,
+      dialogue: ouvrirDialogue({ dialogueHistory: [] }, dlg, locuteur.id),
+    }, cat))?.orateur;
+    const aline = { id: 'locuteur', nom: 'Aline Témoin' };
+    expect(catalogues.map(nom)).toEqual([aline, { id: 'locuteur', nom: 'Basile Témoin' }, aline]);
+  });
+
+  it('formate le test et son cumul avec la compétence et le cœur du même catalogue', () => {
+    const test = { skill: { id: competence }, difficulty: 'difficile' as const };
+    expect(catalogues.map((cat) => libelleDuTestAnnonce(test, cat))).toEqual([
+      '[Déchiffrage — Difficile (−20)]', '[Vérification — Difficile (−2 DR)]', '[Déchiffrage — Difficile (−20)]',
+    ]);
+    expect(catalogues.map((cat) => libelleDuTestAnnonce({ ...test, drCible: 3 }, cat))).toEqual([
+      '[Déchiffrage — Difficile (−20), 3 DR]', '[Vérification — Difficile (−2 DR), 3 DR]', '[Déchiffrage — Difficile (−20), 3 DR]',
+    ]);
   });
 });

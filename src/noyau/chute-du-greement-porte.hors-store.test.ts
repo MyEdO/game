@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -18,6 +19,7 @@ import type { CascadeStep } from './pendings';
 import { desDuTest } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { texteDe } from '../engine/journal.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -94,7 +96,7 @@ describe('#1657 B3-2b-c — la chute du gréement traverse la porte avec SA coqu
     const rates: CascadeStep = {
       ...bande,
       participants: bande.participants!.map((p) => ({
-        ...p, result: { roll: 98, target: p.target!, success: false, sl: -5, crit: false, fumble: false },
+        ...p, result: { roll: 98, target: p.target!, success: verdictFixe(false), sl: drFixe(-5), crit: false, fumble: false },
       })),
     };
     applierDe('testDeclencheEnBande')!(get, set, rates, undefined, { steps: [rates], index: 0 });
@@ -134,7 +136,7 @@ describe('#1657 B3-2b-c — la chute du gréement traverse la porte avec SA coqu
     const reussies: CascadeStep = {
       ...bande,
       participants: bande.participants!.map((p) => ({
-        ...p, result: { roll: 5, target: p.target!, success: true, sl: 3, crit: false, fumble: false },
+        ...p, result: { roll: 5, target: p.target!, success: verdictFixe(true), sl: drFixe(3), crit: false, fumble: false },
       })),
     };
     applierDe('testDeclencheEnBande')!(get, set, reussies, undefined, { steps: [reussies], index: 0 });
@@ -161,7 +163,7 @@ describe('#1657 B3-2b-c — la chute du gréement traverse la porte avec SA coqu
     const rates: CascadeStep = {
       ...bande,
       participants: bande.participants!.map((p) => ({
-        ...p, result: { roll: 98, target: p.target!, success: false, sl: -5, crit: false, fumble: false },
+        ...p, result: { roll: 98, target: p.target!, success: verdictFixe(false), sl: drFixe(-5), crit: false, fumble: false },
       })),
     };
     applierDe('testDeclencheEnBande')!(get, set, rates, undefined, { steps: [rates], index: 0 });
@@ -191,15 +193,13 @@ describe('#1657 B3-2b-c — la chute du gréement traverse la porte avec SA coqu
     const rates: CascadeStep = {
       ...bande,
       participants: bande.participants!.map((p) => ({
-        ...p, result: { roll: 98, target: p.target!, success: false, sl: -5, crit: false, fumble: false },
+        ...p, result: { roll: 98, target: p.target!, success: verdictFixe(false), sl: drFixe(-5), crit: false, fumble: false },
       })),
     };
     const rendu = applierDe('testDeclencheEnBande')!(get, set, rates, undefined, { steps: [rates], index: 0 });
 
-    const dit = JSON.stringify(rendu);
-    expect(dit, `le refus n'est pas NOMMÉ : ${dit}`).toContain('n’est plus en jeu');
-    // Le refus NOMME l'étape par son libellé (celui de la bande — la Compétence lancée).
-    expect(dit, 'le refus ne dit pas DE QUOI il parle').toContain(bande.label);
+    // La conséquence perdue NOMME l'étape par son libellé (celui de la bande — la Compétence lancée).
+    expect(rendu?.applique, 'la conséquence perdue se dit, nommée').toEqual([{ sorte: 'consequencePerdue', source: { libelle: bande.label }, absent: 'navire' }]);
     expect(get().party[0].wounds.current, 'une chute a été appliquée SANS hauteur connue').toBe(pvAvant);
   });
 
@@ -214,7 +214,7 @@ describe('#1657 B3-2b-c — la chute du gréement traverse la porte avec SA coqu
       characteristics: { 'capacite-de-combat': 31, 'capacite-de-tir': 31, force: 31, endurance: 31, initiative: 31, agilite: 1, dexterite: 31, intelligence: 31, 'force-mentale': 31, sociabilite: 31 },
       skills: [], talents: [], traits: [], conditions: [], activeEffects: [], liveTraits: [], weapons: [], items: [],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
-      wounds: blessuresDeBase(200), advantage: 0, movement: 4, bodyShape: 'humanoide',
+      wounds: blessuresDeBase(200), advantage: elanFixe(0), movement: 4, bodyShape: 'humanoide',
       shipStation: 'greement',
     }) as unknown as Combatant;
 

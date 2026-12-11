@@ -1,6 +1,6 @@
 /**
- * Géométrie de combat : placement, empreintes/déplacement des combattants (LDB 15/85), flanc-dos et
- * vision dans l'obscurité. Fonctions PURES de l'état lu (engine + path/footprint/zones/scene) ;
+ * Géométrie de combat : placement, empreintes/déplacement des combattants (LDB 15/85) et flanc-dos.
+ * Fonctions PURES de l'état lu (engine + path/footprint/zones/scene) ;
  * les gestes qui écrivent la bataille vivent dans `combatPlacement.ts`.
  */
 import type { BattleState } from '../etat';
@@ -13,10 +13,8 @@ import { inBattleId } from './combatants';
 import { sizeGap } from '../../engine/size';
 import { requiredTerrains } from '../../engine/ops';
 import { isOutOfAction } from '../../engine/conditions';
-import { traitSeesInDark } from '../../engine/traits/dispatch';
 import { losBlockingTiles, barrierTilesFor } from './zones';
 import { chebyshev } from '../../engine/grid';
-import { effectiveTalents } from '../../engine/talentEffects';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
@@ -30,11 +28,11 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
  * ex. pose d'une invocation dans `summonFlow.ts`) : aucun filtrage de Taille, toutes les
  * empreintes bloquent.
  */
-export function occupied(battle: Pick<BattleState, 'combatants' | 'zones'>, mover: Combatant | string): Set<string> {
+export function occupied(battle: Pick<BattleState, 'combatants' | 'zones'>, mover: Combatant | string, cat: Catalogue): Set<string> {
   const exceptId = typeof mover === 'string' ? mover : mover.id;
   const moverSize = typeof mover === 'string' ? undefined : mover.size;
   // Plus petit → dégagé du chemin (85 l.373-374).
-  const s = casesTenues(battle.combatants, (c) => c.id !== exceptId && !(moverSize !== undefined && sizeGap(c.size, moverSize) < 0));
+  const s = casesTenues(battle.combatants, (c) => c.id !== exceptId && !(moverSize !== undefined && sizeGap(c.size, moverSize, cat) < 0));
   // BARRIÈRES (zones authorées/sorts) : leurs cases sont infranchissables pour le mover gaté — point
   // d'injection UNIQUE → tout déplacement (reachable joueur, IA, poussée, téléport) les respecte.
   // Clé z-aware (même convention que les bloqueurs ci-dessus) : suit le `z` PROPRE à chaque tuile de
@@ -58,10 +56,10 @@ export function occupied(battle: Pick<BattleState, 'combatants' | 'zones'>, move
  * (`displaceSmaller`) et peut donc finir en les chevauchant (« se déplaçant où il veut »). Un mover 1×1
  * ne déplace personne → il ne peut finir sur AUCUNE autre créature (les ≥ via `occupied`, les < via ici).
  */
-export function cannotStopOn(battle: BattleState, mover: Combatant): Set<string> {
+export function cannotStopOn(battle: BattleState, mover: Combatant, cat: Catalogue): Set<string> {
   if (footprintN(mover) > 1) return new Set();
   // Taille ≥ → déjà dans `occupied` (transit-bloqué).
-  return casesTenues(battle.combatants, (c) => c.id !== mover.id && c.id !== mover.riderId && sizeGap(c.size, mover.size) < 0);
+  return casesTenues(battle.combatants, (c) => c.id !== mover.id && c.id !== mover.riderId && sizeGap(c.size, mover.size, cat) < 0);
 }
 
 /**
@@ -92,14 +90,14 @@ export function campAuContact(scene: Scene | null, battle: BattleState, active: 
  * combattant passe ce `MoveEnv` aux fonctions de `path.ts` → l'invariant « on ne finit pas sur une
  * autre créature » ne peut plus être oublié par un appelant. (`jump` non fixé : le combat ne saute pas.)
  */
-export function moveEnv(battle: BattleState, mover: Combatant): MoveEnv {
+export function moveEnv(battle: BattleState, mover: Combatant, cat: Catalogue): MoveEnv {
   // `swim` : terrains d'élection du mover (op `offTerrainMod` — `eau` pour Aquatique/Amphibie/Créature
   // marine) qu'il traverse bien que `walkable:false`. Omis si aucun (le sol byte-identique à l'ancien env).
   const swim = requiredTerrains(mover);
   // `traverse` : Grimpant (LDB 85 l.160-162) — omis si aucune capacité (byte-identique à l'ancien env).
   const traverse = climbTraverseFor(mover.traits);
   return {
-    blocked: occupied(battle, mover), foot: footprintN(mover), noStop: cannotStopOn(battle, mover),
+    blocked: occupied(battle, mover, cat), foot: footprintN(mover), noStop: cannotStopOn(battle, mover, cat),
     ...(swim.length ? { swim: new Set(swim) } : {}),
     ...(traverse ? { traverse } : {}),
   };
@@ -223,11 +221,6 @@ export function isFlankOrRear(targetFacing: Dir8, dirToAttacker: Dir8): boolean 
   const a = DIR8_RING.indexOf(targetFacing);
   const b = DIR8_RING.indexOf(dirToAttacker);
   return Math.min(Math.abs(a - b), 8 - Math.abs(a - b)) >= 2;
-}
-
-/** Voit dans l'obscurité : Trait Vision nocturne / Infravision (LDB 85) ou Talent Vision nocturne (LDB 10). */
-export function seesInDark(c: Combatant): boolean {
-  return traitSeesInDark(c.traits) || effectiveTalents(c).some((t) => t.talentId === 'vision-nocturne');
 }
 
 /** Instantané de `annulerLeDeplacement` (R6/LOT 6, #199) : ce que capture le PREMIER segment de Mouvement (ou de

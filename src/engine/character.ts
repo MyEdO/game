@@ -18,6 +18,7 @@
  * Choix et Spécialisations en ids (`ChoixDeCreation`) ; les emplacements de carrière utilisés sont
  * DÉSIGNÉS dans `careerSlotChoices` (cf. engine/careerSlots.ts).
  */
+import { ELAN_NUL } from './elan';
 import { RNG, rollDice, fluxDerive, tirerUn } from './dice';
 import { findTableEntry } from './tables';
 import { garanti } from '../lib/garanti';
@@ -214,7 +215,7 @@ export function poolDuJoker(kind: 'skill' | 'talent', ref: RefASpecialisation, c
 /** Rang retenu parmi `n` candidats : `proposition` (le 1er, que le créateur propose au joueur) ou `auDe` (tiré). */
 type Prendre = (n: number) => number;
 const proposition: Prendre = () => 0;
-const auDe = (rng: RNG): Prendre => (n) => rng.int(0, n - 1);
+export const auDe = (rng: RNG): Prendre => (n) => rng.int(0, n - 1);
 
 /** Désignation d'un emplacement : sa spécialisation fixe, la spécialisation `choisie`, sinon (joker) celle que
  *  `prendre` retient parmi les spécialisations du pool qui satisfont `libre` ; un pool dont aucune spécialisation
@@ -735,7 +736,7 @@ export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuPro
     groups: groupsFor({ speciesId: sp.id }, cat), // Groupes déclarés par l'espèce ; carrière, classe, culte et Traits lus en direct (`groupesDe`). LDB 21
     size,
     characteristics: r.characteristics,
-    advantage: 0,
+    advantage: ELAN_NUL,
     conditions: [],
     weapons: [],
     armour: emptyArmour(),

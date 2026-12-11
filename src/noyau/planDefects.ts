@@ -9,13 +9,15 @@ import { aretesA } from './monde/wallIndex';
 import { defautDeSuspension, type DefautDeSuspension } from './fallMove';
 import { sceneZoneTiles } from './monde/zones';
 import { isRoomZone, roomTiles } from './monde/rooms';
-import { estAbsent, terrainAbsent, terrainWalkable, tousLesTerrains } from './monde/terrain';
+import { estAbsent, terrainAbsent, terrainSolidHeightM, terrainWalkable, tousLesTerrains } from './monde/terrain';
 import { gradeBetween, METRES_PER_LEVEL } from './monde/relief';
 import { memoByRef, memoByRefDeps } from './monde/sceneMemo';
 import type { CellSide } from './monde/scene';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { facadeFeatureViz } from './monde/facades';
+import { edgeKey, facadeFeatureViz } from './monde/facades';
+import { cretesDesFacades } from './monde/volume/creneaux';
+import { facadeStructureAppearance } from './monde/volume/structures';
 import { sommetDuPignon } from './monde/volume/toits';
 
 /** Terrains BÂTIS : ceux dont l'entrée porte `built` (`TerrainDef.built`) — surface construite qui PORTE
@@ -68,8 +70,8 @@ export type PlanDefectFamily =
   | 'facade-decalee' | 'mur-manquant' | 'etage-sur-exterior'
   | 'case-sans-zone' | 'etage-sans-appui'
   | 'zone-hors-bati' | 'zone-debordante'
-  | 'enceinte-au-bord' | 'mur-arrete-au-bord' | 'mur-en-impasse' | 'porte-orpheline' | 'suspension-hors-saut'
-  | 'faitage-hors-pignon';
+  | 'enceinte-au-bord' | 'mur-arrete-au-bord' | 'mur-en-impasse' | 'porte-orpheline' | 'porte-sur-relief' | 'suspension-hors-saut'
+  | 'faitage-hors-pignon' | 'couronne-sans-denivele';
 
 /** OÙ se corrige le défaut — l'éditeur en fait une sélection, le CLI une coordonnée. */
 export type PlanDefectAt =
@@ -122,28 +124,32 @@ export interface PlanDefectFamilyDef {
    *  `floor` = la grille de MURS d'un étage, seule (aucune zone, aucun second étage requis) ; `bati` = l'architecture
    *  authorée (façades et nappes de toit). */
   scope: 'floorPair' | 'zone' | 'floor' | 'bati';
+  /** Ce que vaut le défaut à la validation (`validateScene`) : une erreur, ou un avertissement. */
+  level: 'error' | 'warn';
 }
 
 /** Registre des familles — ORDRE de rapport, source unique des titres et du sujet de chacune. */
 export const PLAN_DEFECT_FAMILIES: readonly PlanDefectFamilyDef[] = [
-  { id: 'facade-decalee', title: 'Façade décalée entre étages', scope: 'floorPair' },
-  { id: 'mur-manquant', title: 'Mur manquant sur un périmètre', scope: 'floorPair' },
-  { id: 'etage-sur-exterior', title: 'Étage au-dessus du dehors', scope: 'floorPair' },
-  { id: 'case-sans-zone', title: 'Case sans pièce', scope: 'floorPair' },
-  { id: 'etage-sans-appui', title: 'Étage sans appui', scope: 'floorPair' },
-  { id: 'zone-hors-bati', title: 'Zone hors des murs', scope: 'zone' },
-  { id: 'zone-debordante', title: 'Zone débordant hors des murs', scope: 'zone' },
-  { id: 'enceinte-au-bord', title: 'Enceinte collée au bord de la carte', scope: 'floor' },
-  { id: 'mur-arrete-au-bord', title: 'Mur arrêté sur le bord de la carte', scope: 'floor' },
-  { id: 'mur-en-impasse', title: 'Mur en impasse à l’intérieur de la carte', scope: 'floor' },
-  { id: 'porte-orpheline', title: 'Porte posée sur une arête isolée', scope: 'floor' },
-  { id: 'suspension-hors-saut', title: 'Hauteur de suspension qu’aucun saut n’offre', scope: 'floor' },
-  { id: 'faitage-hors-pignon', title: 'Ornement de faîte hors d’un pignon', scope: 'bati' },
+  { id: 'facade-decalee', title: 'Façade décalée entre étages', scope: 'floorPair', level: 'warn' },
+  { id: 'mur-manquant', title: 'Mur manquant sur un périmètre', scope: 'floorPair', level: 'warn' },
+  { id: 'etage-sur-exterior', title: 'Étage au-dessus du dehors', scope: 'floorPair', level: 'warn' },
+  { id: 'case-sans-zone', title: 'Case sans pièce', scope: 'floorPair', level: 'warn' },
+  { id: 'etage-sans-appui', title: 'Étage sans appui', scope: 'floorPair', level: 'warn' },
+  { id: 'zone-hors-bati', title: 'Zone hors des murs', scope: 'zone', level: 'warn' },
+  { id: 'zone-debordante', title: 'Zone débordant hors des murs', scope: 'zone', level: 'warn' },
+  { id: 'enceinte-au-bord', title: 'Enceinte collée au bord de la carte', scope: 'floor', level: 'warn' },
+  { id: 'mur-arrete-au-bord', title: 'Mur arrêté sur le bord de la carte', scope: 'floor', level: 'warn' },
+  { id: 'mur-en-impasse', title: 'Mur en impasse à l’intérieur de la carte', scope: 'floor', level: 'warn' },
+  { id: 'porte-orpheline', title: 'Porte posée sur une arête isolée', scope: 'floor', level: 'warn' },
+  { id: 'suspension-hors-saut', title: 'Hauteur de suspension qu’aucun saut n’offre', scope: 'floor', level: 'warn' },
+  { id: 'faitage-hors-pignon', title: 'Ornement de faîte hors d’un pignon', scope: 'bati', level: 'warn' },
+  { id: 'couronne-sans-denivele', title: 'Façade couronnée sans dénivelé', scope: 'bati', level: 'warn' },
+  { id: 'porte-sur-relief', title: 'Porte posée sur un relief plein', scope: 'floor', level: 'error' },
 ];
 
 /** Familles scannées par PAIRE d'étages (`floorPairs`) — les familles de zone et celles de grille de
  *  murs en sont exclues : une scène de plain-pied a des zones et des murs, donc un sujet. */
-export type FloorPairFamily = Exclude<PlanDefectFamily, 'zone-hors-bati' | 'zone-debordante' | 'enceinte-au-bord' | 'mur-arrete-au-bord' | 'mur-en-impasse' | 'porte-orpheline' | 'suspension-hors-saut'>;
+export type FloorPairFamily = Exclude<PlanDefectFamily, 'zone-hors-bati' | 'zone-debordante' | 'enceinte-au-bord' | 'mur-arrete-au-bord' | 'mur-en-impasse' | 'porte-orpheline' | 'porte-sur-relief' | 'suspension-hors-saut'>;
 
 export interface Defect {
   family: FloorPairFamily;
@@ -725,6 +731,35 @@ export function auditOrphanDoors(scene: Scene, z: number): PlanDefect[] {
   return out;
 }
 
+/** Famille 14 (MyEdO/game#6518) — porte posée sur un RELIEF PLEIN : d'aucune des deux cases que sépare son arête, à son étage, on ne
+ *  rejoint l'autre à pied, à quelque étage qu'elle porte un sol : l'une est un bloc plein (`terrainSolidHeightM`), ou
+ *  une falaise les coupe (`gradeBetween`). Rien ne s'ouvre derrière elle : le rendu la dessine sur le flanc d'un
+ *  bloc. Une arête au bord de la grille ou d'un plancher absent n'est pas jugée ici, ni une diagonale, qui n'a pas de
+ *  case voisine. */
+export function auditDoorsOnRelief(scene: Scene, z: number, cat: Catalogue = catalogueDuProcessus()): PlanDefect[] {
+  type Case = { x: number; y: number };
+  const plein = (c: Case, etage: number) => terrainSolidHeightM(terrainAt(scene, c.x, c.y, etage, cat), cat) > 0;
+  const rejoint = (de: Case, vers: Case) => !plein(de, z) && scenesZ(scene).some((etage) =>
+    !estAbsent(terrainAt(scene, vers.x, vers.y, etage, cat), cat) && !plein(vers, etage)
+    && gradeBetween(heightAt(scene, de.x, de.y, z), heightAt(scene, vers.x, vers.y, etage)) !== 'cliff');
+  const out: PlanDefect[] = [];
+  for (const wall of scene.walls ?? []) {
+    if (!porteAuteur(wall) || (wall.z ?? 0) !== z || (wall.side !== 'N' && wall.side !== 'E')) continue;
+    const [ici, la]: Case[] = [{ x: wall.x, y: wall.y }, wall.side === 'N' ? { x: wall.x, y: wall.y - 1 } : { x: wall.x + 1, y: wall.y }];
+    if ([ici, la].some((c) => estAbsent(terrainAt(scene, c.x, c.y, z, cat), cat)) || rejoint(ici, la) || rejoint(la, ici)) continue;
+    const bloc = [ici, la].find((c) => plein(c, z));
+    out.push({
+      family: 'porte-sur-relief',
+      at: { kind: 'edge', x: wall.x, y: wall.y, side: wall.side, z },
+      grid: 'walled',
+      message: bloc
+        ? `Porte posée sur un relief plein — la porte ${wall.side} de (${wall.x},${wall.y}) à l'étage ${z} donne sur la case (${bloc.x},${bloc.y}), un bloc plein où l'on n'entre pas. Perce le bloc d'un passage praticable, bâtis-y une pièce, ou retire la porte.`
+        : `Porte posée sur un relief plein — la porte ${wall.side} de (${wall.x},${wall.y}) à l'étage ${z} sépare deux cases que ${Math.abs(heightAt(scene, ici.x, ici.y, z) - heightAt(scene, la.x, la.y, z))} m de dénivelé coupent : elle s'ouvre sur un à-pic. Mets ses deux cases de niveau, ou retire la porte.`,
+    });
+  }
+  return out;
+}
+
 /** Famille 11 (#1179) — mur dont une extrémité s'arrête EN PLEIN PLANCHER, sans rencontrer d'autre
  *  segment : une cloison qui ne rejoint rien ne ferme rien, elle se contourne par son bout. Symétrique
  *  intérieure de la famille 9 — même graphe, même critère de degré 1 —, avec la même forme d'exemption :
@@ -812,6 +847,30 @@ export function auditFaitages(scene: Scene, cat: Catalogue = catalogueDuProcessu
   return out;
 }
 
+/** Famille 14 (#6529) — arête d'une façade couronnée (apparence à `parapet`) sans mur d'arête à son étage, dont aucune
+ *  des deux cases ne domine l'autre d'un pas : elle ne porte pas de crête (`cretesDesFacades`). */
+function auditCouronnes(scene: Scene, cat: Catalogue = catalogueDuProcessus()): PlanDefect[] {
+  const couronnees = new Set(cretesDesFacades(scene, cat).map((c) => edgeKey(c.arete)));
+  const out: PlanDefect[] = [];
+  for (const body of scene.architecture ?? [])
+    for (const section of body.facades) {
+      if (!facadeStructureAppearance(section.appearance, cat).parapet) continue;
+      for (const edge of section.edges) {
+        if (edge.side === '/' || edge.side === '\\') continue;
+        const z = edge.z ?? section.z;
+        const { x, y, side } = canonEdge(edge.x, edge.y, edge.side);
+        if (couronnees.has(edgeKey({ x, y, side, z })) || aretesA(scene, x, y, side, z).length) continue;
+        out.push({
+          family: 'couronne-sans-denivele',
+          at: { kind: 'edge', x, y, side, z },
+          grid: 'walled',
+          message: `Façade couronnée sans dénivelé — l'arête ${side} de (${x},${y}) à l'étage ${z}, de la façade « ${section.id} » du corps « ${body.id} », ne sépare pas une maçonnerie d'un contrebas d'au moins un pas : son parapet ne se dresse pas. Élève la case maçonnée, ou retire l'arête de la façade.`,
+        });
+      }
+    }
+  return out;
+}
+
 /** Position d'un défaut d'étage, dans le vocabulaire partagé `PlanDefectAt`. */
 function defectAt(d: Defect | ZoneDefect): PlanDefectAt {
   return 'side' in d && d.side
@@ -820,8 +879,8 @@ function defectAt(d: Defect | ZoneDefect): PlanDefectAt {
 }
 
 /** Mémo du POINT D'ENTRÉE (`memoByRefDeps`) : clé = les couches de la scène, que garde toute écriture qui ne peint pas ;
- *  dépendances = les champs que lisent les audits (`champsDuPlan`, puis l'architecture et la toiture que lit
- *  `auditFaitages`) et le catalogue qui fournit les terrains et les décors. Une écriture non spatiale
+ *  dépendances = les champs que lisent les audits (`champsDuPlan`, puis l'architecture et la toiture que lisent
+ *  `auditFaitages` et `auditCouronnes`) et le catalogue qui fournit les terrains et les décors. Une écriture non spatiale
  *  (libellé, description, météo) ne
  *  refait donc aucun audit, et chaque scène d'un projet garde le sien. Le tableau rendu est PARTAGÉ entre appels : ses
  *  consommateurs le lisent, ils ne le mutent pas. */
@@ -846,7 +905,7 @@ function buildPlanDefects(scene: Scene, cat: Catalogue): PlanDefect[] {
     for (const d of perFloor) out.push({ family: d.family, at: defectAt(d), grid: d.grid, message: d.message });
   }
   out.push(...auditZoneFootprint(scene, cat));
-  for (const z of scenesZ(scene)) out.push(...auditEnclosureAtBorder(scene, z), ...auditWallDeadEndsAtBorder(scene, z), ...auditWallDeadEndsInside(scene, z, cat), ...auditOrphanDoors(scene, z), ...auditSuspensions(scene, z, cat));
-  out.push(...auditFaitages(scene, cat));
+  for (const z of scenesZ(scene)) out.push(...auditEnclosureAtBorder(scene, z), ...auditWallDeadEndsAtBorder(scene, z), ...auditWallDeadEndsInside(scene, z, cat), ...auditOrphanDoors(scene, z), ...auditDoorsOnRelief(scene, z, cat), ...auditSuspensions(scene, z, cat));
+  out.push(...auditFaitages(scene, cat), ...auditCouronnes(scene, cat));
   return out;
 }

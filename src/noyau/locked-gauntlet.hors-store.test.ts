@@ -16,6 +16,7 @@ import { activeCharTestMod, tickDurations } from '../engine/conditions';
 import type { Combatant, Main } from '../engine/types';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import type { BladeTrapFreeze } from './pendings';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -151,7 +152,7 @@ describe('Main ensanglantée : le gantelet porté retient l’arme et l’Action
     const { H, E, arme } = gate();
     openAttackCascade(banc.getState, banc.setState, { attackerId: H().id, targetId: E.id, location: null, result: null, weaponUid: arme }, 'Attaque', 'action/attaquer');
     const pg = banc.getState().pendingHandGate!;
-    banc.setState({ pendingHandGate: { ...pg, roll: 99, success: false, sl: -3 } });
+    banc.setState({ pendingHandGate: { ...pg, roll: 99, success: verdictFixe(false), sl: drFixe(-3) } });
     banc.getState().jetValider('mainEnsanglantee');
     expect(tient(H(), arme)).toBe(true);
     expect(banc.getState().pendingAttack?.weaponUid).toBe(arme);
@@ -307,7 +308,7 @@ describe('La retenue dure tant que dure la circonstance du lâcher, un Round au 
     const arme = armeEn(H(), 'main').uid!;
     openAttackCascade(banc.getState, banc.setState, { attackerId: H().id, targetId: E.id, location: null, result: null, weaponUid: arme }, 'Attaque', 'action/attaquer');
     const pg = banc.getState().pendingHandGate!;
-    banc.setState({ pendingHandGate: { ...pg, roll: 99, success: false, sl: -3 } });
+    banc.setState({ pendingHandGate: { ...pg, roll: 99, success: verdictFixe(false), sl: drFixe(-3) } });
     banc.getState().jetValider('mainEnsanglantee');
     for (let i = 0; i < 5; i++) tickDurations(H());
     expect(malusCC(H(), 'main')).toBe(-20);

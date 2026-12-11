@@ -37,7 +37,7 @@ function libellesDeCompetence(root) {
  * La LIGNE est retrouvée dans le texte source (le libellé est un littéral JSON unique à sa ligne) :
  * une garde qui nomme son site se corrige sans fouille.
  * @param {{ carac: Record<string,string>, difficultes: Record<string,string>, monnaie: { formater: Function, epeler: Function } }} vocabulaire
- *   libellés des Caractéristiques (`CHAR_LABELS`) et des Difficultés (`DIFFICULTY_LABELS`,
+ *   libellés des Caractéristiques (`CHAR_LABELS`) et des Difficultés (`libelleDeDifficulte`,
  *   `src/engine/types.ts`), écritures canon de la monnaie (`formatMoney`, `spellMoney`,
  *   `src/engine/money.ts`) — INJECTÉS par l'appelant : la garde ne redéclare aucun vocabulaire, elle
  *   les reçoit de leur source. (Les Compétences, elles, sont une DONNÉE : `skills.json`, lue ici.)

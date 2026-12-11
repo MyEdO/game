@@ -196,6 +196,9 @@ export function applyFaimTest(c: Combatant, success: boolean, be: number, rng: R
  *  sans rien prendre s'il n'y en a pas assez. */
 export type GardeManger = (besoin: number) => RepasDuJour | null;
 
+/** Les vivres assurés pour l'aventure (`vivresAssures`) : un repas chaque jour, sans rien prendre. Lustria 88 l.68 */
+export const vivresDuGroupe: GardeManger = () => 'repas';
+
 /** Le sac du héros : ses objets `isRations`, dans l'ordre de l'inventaire. LDB 66 l.20 */
 export function rationsDuSac(c: Combatant): GardeManger {
   return (besoin) => {

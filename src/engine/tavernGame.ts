@@ -1,6 +1,6 @@
 /** NADJ 16 l.9-11 */
-import { RNG } from './dice';
-import { rollTest, resolveOpposed, easeDifficulty, TestResult, type JetDeTest } from './tests';
+import { d100, RNG } from './dice';
+import { cibleDuTest, jeterLeCombine, jeterLeDe, resolveOpposed, easeDifficulty, bumpSL, TestResult, type Cible, type JetDeTest } from './tests';
 import { Difficulty, type Combatant } from './types';
 import { hasTalent } from './magic';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -66,10 +66,15 @@ export function roundSL(t: TestResult, cap?: number): number {
  * le seam). N'accepte QU'un rng — ne décide rien (#370).
  * `value` d'un adversaire ABSTRAIT est déjà la valeur NUE de la table : elle se pose en grandeur de
  * départage (LDB 12 l.160). Un adversaire INCARNÉ (héros) a une valeur de Test fondue — son porteur
- * (`noyau/tavernFlow.ts`) réécrit alors `base` à l'accesseur canon.
+ * (`noyau/tavernFlow.ts`) réécrit alors `base` à l'accesseur canon. `cible` : celle du Test, Difficulté, Avantage et
+ * sources d'Avantage de la cible comprises (`avecSource`). `second` : la seconde lecture d'un Test combiné, jetée sur le
+ * même dé (`jeterLeCombine`, LDB 12 l.206 ; NADJ 16 l.90).
  */
-export function rollTavernTest(jet: JetDeTest, value: number, rng: RNG, difficulty: Difficulty = TAVERN_TEST_DIFFICULTY, modifier = 0): TestResult {
-  return { ...rollTest(jet, value, difficulty, rng, modifier), base: value };
+export function rollTavernTest(
+  jet: JetDeTest, value: number, rng: RNG, cible: Cible = cibleDuTest(value, TAVERN_TEST_DIFFICULTY), second?: { jet: JetDeTest; cible: Cible },
+): TestResult {
+  const roll = d100(rng);
+  return { ...(second ? jeterLeCombine(jet, second.jet, roll, cible, second.cible).a : jeterLeDe(jet, roll, cible)), base: value };
 }
 
 /** Issue d'UNE manche entre deux `TestResult` DÉJÀ roulés — PUR (aucun rng, aucune décision de
@@ -93,7 +98,7 @@ export function resolveTavernRound(
 ): TavernRoundOutcome {
   const ps = roundSL(playerTR, game.drCap) + (drBonus.joueur ?? 0);
   const os = roundSL(opponentTR, game.drCap) + (drBonus.adversaire ?? 0);
-  const opp = resolveOpposed({ ...playerTR, sl: ps }, { ...opponentTR, sl: os });
+  const opp = resolveOpposed(bumpSL(playerTR, ps - playerTR.sl), bumpSL(opponentTR, os - opponentTR.sl));
   // NADJ 16 l.105 ; #1921 c.6233078802.
   const departageGeneral = game.tieBreak === undefined || opp.decidedBy === 'dr';
   const winner = !departageGeneral || opp.winner === 'egalite' ? 'egalite' : opp.winner === 'attaquant' ? 'joueur' : 'adversaire';

@@ -1,11 +1,11 @@
-import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { catalogueDuBanc } from '../noyau/banc.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { structureDeTest } from '../noyau/monde/sceneCatalogue.testkit';
+import { LIVRE_DES_EMPREINTES } from '../noyau/monde/sceneRulesCatalogue.testkit';
 import { footprintN } from '../noyau/monde/footprint';
 import { peurTerreurFromSize } from './psychology';
-import { sizeRangedMod, effectiveSize, sizeDamageMultiplier, forceOpposedOutcome } from './size';
+import { effectiveSize, sizeDamageMultiplier, forceOpposedOutcome } from './size';
 import { woundsFromHit } from './woundsCalc';
 import {
   isStructure,
@@ -20,11 +20,43 @@ import {
 import { improvisedProfile } from './weaponDamage';
 import { bonus } from './characteristics';
 import { resolveMeleePassive } from './combat';
-import { createHero } from './character';
+import { combattantDeTest } from './combattantDeTest.testkit';
+import {
+  ARME_IMPROVISEE, CORPS_A_CORPS, ETATS_DU_COMBAT, LOCALISATION_DU_COMBAT, QUALITES_D_ARME, REGLES_DU_COMBAT,
+} from './armesDeTest.testkit';
 import type { Weapon, Combatant } from './types';
 import { makeRNG } from './dice';
+import { drFixe, verdictFixe } from './tests.testkit';
 
-const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
+const catalogueVide = catalogueDeTest({});
+const RESISTANT = idDeFixtureSousCatalogue('trait', 'resistant-de-la-suite-structures', undefined, catalogueVide);
+const IMPENETRABLE = idDeFixtureSousCatalogue('trait', 'impenetrable-de-la-suite-structures', undefined, catalogueVide);
+const SOURCE = { book: 'archives-de-l-empire-2', page: 89 };
+
+const CAT = catalogueDeTest({
+  'structures.json': [
+    { ...structureDeTest('porte', 'porte'), label: 'Porte', traits: [{ id: RESISTANT }] },
+    { ...structureDeTest('porte-de-ville', 'porte'), taille: 'enorme', char: { BE: 10, B: 30 }, traits: [{ id: IMPENETRABLE }] },
+    { ...structureDeTest('mur-en-bois', 'mur'), char: { BE: 6, B: 15 }, traits: [{ id: RESISTANT }] },
+    { ...structureDeTest('mur-en-pierre', 'mur'), taille: 'enorme', char: { BE: 12, B: 40 }, traits: [{ id: IMPENETRABLE }] },
+    { ...structureDeTest('mur-de-chateau', 'mur'), taille: 'enorme', char: { BE: 6, B: 100 } },
+  ],
+  'traits.json': [
+    { id: RESISTANT, type: 'traits', label: 'Résistant du banc', capabilities: { structResistant: true }, source: SOURCE },
+    { id: IMPENETRABLE, type: 'traits', label: 'Impénétrable du banc', capabilities: { structImpenetrable: true }, source: SOURCE },
+  ],
+  'qualities.json': [
+    ...QUALITES_D_ARME.filter((q) => q.id === 'inoffensive'),
+    { id: 'siege', type: 'qualities', label: 'Siège du banc', polarite: 'atout', subType: 'arme', capabilities: { siege: true }, source: SOURCE },
+    { id: 'belier', type: 'qualities', label: 'Bélier du banc', polarite: 'atout', subType: 'arme', capabilities: { ram: true }, source: SOURCE },
+  ],
+  'trappings.json': [ARME_IMPROVISEE],
+  'skills.json': [CORPS_A_CORPS],
+  'etats.json': ETATS_DU_COMBAT,
+  'localisation.json': LOCALISATION_DU_COMBAT,
+  'reglesOptionnelles.json': REGLES_DU_COMBAT,
+  'sizes.json': LIVRE_DES_EMPREINTES['sizes.json'],
+});
 const structures = collectionDuCatalogue('structures', CAT);
 
 /**
@@ -49,7 +81,7 @@ const canon = mkWeapon({ label: 'Canon', type: 'distance', qualities: [{ id: 'si
 const belier = mkWeapon({ label: 'Bélier', type: 'melee', qualities: [{ id: 'siege' }, { id: 'belier' }] }); // Siège + portes uniquement (l.249)
 
 const struct = (id: string): Combatant => structureCombatant(entreeDe('structures', id, CAT)!, undefined, CAT);
-const creature = { bodyShape: 'humanoide' } as Combatant; // cible NON-structure (référence)
+const creature = combattantDeTest({ bodyShape: 'humanoide' }); // cible NON-structure (référence)
 
 describe('structureCombatant (Combatant à PV calqué sur la coque)', () => {
   it('bâtit une Porte ADE II : BE 2 → E 20, Bl 8, inerte', () => {
@@ -68,7 +100,7 @@ describe('structureCombatant (Combatant à PV calqué sur la coque)', () => {
     const c = struct('mur-en-pierre');
     expect(c.characteristics.endurance).toBe(120);
     expect(c.wounds.max).toBe(40);
-    expect(c.traits).toEqual([{ id: 'impenetrable-structure' }]);
+    expect(c.traits).toEqual([{ id: IMPENETRABLE }]);
   });
 });
 
@@ -153,8 +185,8 @@ describe('Bonus d’Endurance compté par catégorie de Taille (AA 10 l.98)', ()
 
   it('La touche porte le terme du BE multiplié, que le journal dit', () => {
     const mur = struct('mur-de-chateau');
-    const humain = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Humain', seed: 1 }, CAT);
-    const atk = { roll: 5, target: 100, success: true, sl: 5, isDouble: false };
+    const humain = combattantDeTest({ id: 'humain', label: 'Humain', kind: 'heros', bodyShape: 'humanoide' });
+    const atk = { roll: 5, target: 100, success: verdictFixe(true), sl: drFixe(5), isDouble: false };
     expect(resolveMeleePassive(humain, mur, epee, atk, { rng: makeRNG(1595), catalogue: CAT }).issue)
       .toMatchObject({ structure: { be: 6, mult: 3, taille: 'enorme', tailleAttaquant: 'moyenne' } });
     // Arme de siège de mêlée (sans Bélier, qui hors-porte redeviendrait improvisée) : le BE se compte une fois.
@@ -165,8 +197,8 @@ describe('Bonus d’Endurance compté par catégorie de Taille (AA 10 l.98)', ()
 });
 
 describe('La touche chiffrée porte ses termes (ADE II 08 l.292 ; AA 10 l.98)', () => {
-  const humain = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Humain', seed: 1 }, CAT);
-  const atk = { roll: 5, target: 100, success: true, sl: 5, isDouble: false };
+  const humain = combattantDeTest({ id: 'humain', label: 'Humain', kind: 'heros', bodyShape: 'humanoide' });
+  const atk = { roll: 5, target: 100, success: verdictFixe(true), sl: drFixe(5), isDouble: false };
   const marteauDeSiege = mkWeapon({ label: 'Marteau de siège', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [{ id: 'siege' }] });
   const coup = (cible: Combatant, arme: Weapon) => resolveMeleePassive(humain, cible, arme, atk, { rng: makeRNG(1595), catalogue: CAT });
 
@@ -184,15 +216,25 @@ describe('La touche chiffrée porte ses termes (ADE II 08 l.292 ; AA 10 l.98)', 
   });
 
   it('Sur un personnage : BE et PA déduits', () => {
-    const cible = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Cible', seed: 2 }, CAT);
-    const res = coup(cible, epee);
-    expect(res.issue).toMatchObject({ id: 'touche', mitigation: { pa: 'touches', be: 'deduit' } });
-    expect(res.issue).not.toHaveProperty('structure');
+    const cible = combattantDeTest({
+      id: 'cible', label: 'Cible', kind: 'heros', bodyShape: 'humanoide', size: 'moyenne',
+      characteristics: { endurance: 42 },
+    });
+    const arme = { ...epee, damage: { plusBF: true, flat: 4 } };
+    const nue = coup(cible, arme);
+    const protegee = coup({ ...cible, armour: { ...cible.armour, corps: 2 } }, arme);
+    expect(protegee.issue).toMatchObject({ id: 'touche', mitigation: { pa: 'touches', be: 'deduit' } });
+    expect(protegee.issue).not.toHaveProperty('structure');
+    expect(protegee.location).toBe('corps');
+    const be = bonus(cible.characteristics.endurance);
+    expect(nue.damage).toBe(protegee.damage);
+    expect(nue.woundsLost).toBe(protegee.damage! - be);
+    expect(protegee.woundsLost).toBe(protegee.damage! - be - 2);
   });
 });
 
 describe('La Taille d’une Structure ne compte QUE son Bonus d’Endurance (AA 10 l.98)', () => {
-  it('aucun `Combatant` bâti par `structureCombatant` ne porte `size` — les 24 entrées du catalogue', () => {
+  it('aucun `Combatant` bâti par `structureCombatant` ne porte `size` sous le catalogue privé', () => {
     expect(structures.length).toBeGreaterThan(0);
     const porteurs = structures.filter((s) => structureCombatant(s, undefined, CAT).size !== undefined).map((s) => s.id);
     expect(porteurs).toEqual([]);
@@ -210,12 +252,12 @@ describe('La Taille d’une Structure ne compte QUE son Bonus d’Endurance (AA 
     const mur = struct('mur-de-chateau'); // Énorme en donnée — le pire cas mesuré
     const porte = struct('porte');
     expect(mur.size).toBeUndefined();
-    expect(sizeRangedMod(CAT)[effectiveSize(mur.size)]).toBe(sizeRangedMod(CAT).moyenne); // mod à-toucher au Tir
+    expect(effectiveSize(mur.size)).toBe('moyenne'); // rangée de Taille lue au Tir (`taille-cible-au-tir`)
     expect(footprintN(mur, CAT)).toBe(1); // empreinte de grille (`noyau/monde/footprint.ts` : l'empreinte est DÉCOUPLÉE)
     expect(footprintN(porte, CAT)).toBe(1);
-    expect(sizeDamageMultiplier('monstrueuse', mur.size)).toBe(3); // écart contre Moyenne, pas contre Énorme (×1)
-    expect(forceOpposedOutcome('moyenne', mur.size)).toBe('normal'); // jamais `needCrit`
-    expect(peurTerreurFromSize(mur.size, 'moyenne')).toBeNull(); // ni Peur ni Terreur émanant d'un mur
+    expect(sizeDamageMultiplier('monstrueuse', mur.size, CAT)).toBe(3); // écart contre Moyenne, pas contre Énorme (×1)
+    expect(forceOpposedOutcome('moyenne', mur.size, CAT)).toBe('normal'); // jamais `needCrit`
+    expect(peurTerreurFromSize(mur.size, 'moyenne', CAT)).toBeNull(); // ni Peur ni Terreur émanant d'un mur
   });
 });
 
@@ -227,8 +269,8 @@ describe('structureImmune (unitaire)', () => {
   });
 
   it('Impénétrable : toute arme sans Siège est imparable (même la mêlée)', () => {
-    expect(structureImmune(fleche, struct('mur-en-pierre'), CAT)).toBe(true);
     expect(structureImmune(hache, struct('mur-en-pierre'), CAT)).toBe(true);
+    expect(structureImmune(fleche, struct('mur-en-pierre'), CAT)).toBe(true);
     expect(structureImmune(canon, struct('mur-en-pierre'), CAT)).toBe(false); // Siège outrepasse
   });
 

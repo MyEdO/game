@@ -1,24 +1,45 @@
 /**
  * LE NIVEAU D'UN ÉTABLISSEMENT (MyEdO/game#5479, plan `docs/plans/2026-12-01-lieu-unique.md` § 3.3) : le niveau atteint
  * que l'établissement porte dans la carte de l'état (`PlaceService.niveau`, absent au niveau 0), sa lecture `niveauDe`,
- * et l'Effet `developper`, qui le monte d'un niveau sur le prérequis du niveau suivant de sa sorte, sans rien payer : le
- * coût de ce niveau se paie par l'offre qui développe (`placeServices`).
+ * l'Effet `developper`, qui le monte d'un niveau sur le prérequis du niveau suivant de sa sorte, sans rien payer : le
+ * coût de ce niveau se paie par l'offre qui développe (`placeServices`) ; et l'Effet `batir`, qui pose au lieu du groupe
+ * un établissement neuf au niveau 1, payé par la composition de l'interlude (`prixDeLaComposition`). Lustria 88 l.39-41
  */
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
-import { carteAvecLeNoeud, niveauQuiSuit, refusDuNoeud, type PlaceService, type WorldMap } from './worldMap';
-import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import {
+  carteAvecLeNoeud,
+  ecrireLaCarte,
+  lieuDuGroupe,
+  niveauQuiSuit,
+  nomDuLieu,
+  placeById,
+  refusDuNoeud,
+  type MapPlace,
+  type PlaceService,
+} from './worldMap';
+import { etablissementDe } from '../engine/factions';
+import { etablissementAjoute, etablissementDetruit, etablissementNeuf, majLieu } from './worldMapEdit';
+import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
+import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { refLabel } from '../data/schemas/catalogue/libelles';
+import { apportDuNiveau, etablissementsBatis } from '../engine/croissances';
+import { cleDeDe, type DemandeDe, type GameOp } from '../engine/ops';
+import type { Condition } from '../engine/flowCore';
+import type { Flow } from '../data/schemas/defs-scenes/effets';
+import type { IdDeLieu } from '../lib/idDeLieu';
 import { catalogueDu } from '../engine/catalogueDu';
 import { evalCondition } from '../engine/flowCore';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { conditionCtxDe } from './bourseFlow';
 import { refusDesSejoursDus } from './lieuDeLaReserve';
+import { avecLaPosition } from './compagnies';
+import { ecrireAuLieu, entreeDeLEtat } from './etatsDesLieux';
+import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
+import { avecLEntreprise, entrepriseDe, entrepriseInvestie, entrepriseReleve, type ApportsDEntreprise, type IdDeSource } from './entreprises';
+import type { NiveauDEtablissement } from '../data/schemas/grammaire/etablissement';
+import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
-
-/** L'établissement que désigne `ref` sur la carte `carte` ; `undefined` : `ref` ne désigne aucun établissement. */
-const etablissementDe = (carte: WorldMap | null, ref: RefDeLieu): PlaceService | undefined =>
-  (ref.etablissement === undefined ? undefined : carte?.places.find((p) => p.id === ref.lieu)?.services?.find((sv) => sv.id === ref.etablissement));
 
 /** Le niveau atteint de l'établissement `ref` de la carte de l'état `monde` ; 0 hors de tout établissement. */
 export const niveauDe = (monde: Pick<Jeu, 'worldMap'>, ref: RefDeLieu): number => etablissementDe(monde.worldMap, ref)?.niveau ?? 0;
@@ -31,17 +52,170 @@ export function refusDeDevelopper(s: Jeu & Partial<CatalogueDeLaPartie>, ref: Re
   if (refus) return refus;
   const service = etablissementDe(s.worldMap, ref);
   if (!service) return t('eff.developper.pasUnEtablissement');
-  const suivant = niveauQuiSuit(service, entreeDe('lieuxServices', service.kind.id, catalogueDu(s))?.niveaux);
-  if (!suivant) return t('eff.developper.acheve', { etablissement: service.label ?? service.kind.id });
+  const sorte = garanti(entreeDe('lieuxServices', service.kind.id, catalogueDu(s)), service.kind.id, 'sorte de l’établissement');
+  const suivant = niveauQuiSuit(service, sorte.niveaux);
+  if (!suivant) return t('eff.developper.acheve', { etablissement: service.label ?? sorte.label });
   if (suivant.prerequis && !evalCondition(suivant.prerequis, conditionCtxDe(s))) return t('eff.developper.prerequis');
   return suivant.apporte?.rest ? refusDesSejoursDus(s, ref) : null;
 }
 
+/** Les Entreprises de `s` où des héros investissent `entreprise` dans le niveau de coût `cout` de l'établissement `ref`
+ *  (`entrepriseInvestie`) ; sans apports, inchangées. ADE3 06 l.24 ; ADE3 09 l.103 */
+const entreprisesInvesties = (s: Jeu, ref: RefDeLieu, cout: NiveauDEtablissement['cout'], entreprise: ApportsDEntreprise | undefined): Jeu['entreprises'] =>
+  (entreprise ? { ...s.entreprises, [cleDuNoeud(ref)]: entrepriseInvestie(entrepriseDe(s, ref), entreprise, garanti(typeof cout.montant.brass === 'number' ? cout.montant.brass : undefined, cleDuNoeud(ref), 'coût littéral d’un niveau à crédit')) } : s.entreprises);
+
 /** Monte d'un niveau l'établissement `ref`, sauf si `refusDeDevelopper` le refuse sur l'état du moment : une étape d'un
- *  Flow joué en entier n'a pas été jugée seule à son ouverture (`refusDOuvrirLeFlow`). */
-export function developper(get: Get, set: Set, ref: RefDeLieu): void {
-  if (refusDeDevelopper(get(), ref)) return;
-  const niveau = niveauDe(get(), ref) + 1;
+ *  Flow joué en entier n'a pas été jugée seule à son ouverture (`refusDOuvrirLeFlow`) ; les apports `entreprise` investis
+ *  dans son Entreprise, le reste du coût du niveau ajouté à sa dette, et la Source `releve` relevée au choix par le niveau
+ *  atteint. ADE3 06 l.46 ; ADE3 08 l.5-9 ; ADE3 09 l.103 */
+export function developper(get: Get, set: Set, ref: RefDeLieu, entreprise?: ApportsDEntreprise, releve?: IdDeSource): void {
+  const s = get();
+  if (refusDeDevelopper(s, ref)) return;
+  const service = garanti(etablissementDe(s.worldMap, ref), cleDuNoeud(ref), 'établissement à développer');
+  const suivant = garanti(niveauQuiSuit(service, entreeDe('lieuxServices', service.kind.id, catalogueDu(s))?.niveaux), cleDuNoeud(ref), 'niveau suivant');
+  const niveau = niveauDe(s, ref) + 1;
+  const investies = entreprisesInvesties(s, ref, suivant.cout, entreprise);
+  ecrireLaCarte(get, set, (carte) => carteAvecLeNoeud(carte, ref, (noeud) => ({ ...noeud, niveau })), {
+    entreprises: releve === undefined ? investies : avecLEntreprise(investies, ref, (e) => entrepriseReleve(e, niveau, releve)),
+  });
+}
+
+/** Redescend d'un niveau l'établissement `ref`, au niveau 0 non bâti, son Entreprise et sa dette gardées ; la Source que
+ *  relevait au choix le niveau perdu oubliée ; au niveau 0, rien. ADE3 09 l.11, l.79 */
+export function perdreUnNiveau(get: Get, set: Set, ref: RefDeLieu): void {
+  const niveau = niveauDe(get(), ref);
+  if (niveau <= 0) return;
+  ecrireLaCarte(get, set, (carte) => carteAvecLeNoeud(carte, ref, (noeud) => {
+    const { niveau: _, ...sans } = noeud as PlaceService;
+    return (niveau > 1 ? { ...sans, niveau: niveau - 1 } : sans) as typeof noeud;
+  }), {
+    entreprises: avecLEntreprise(get().entreprises, ref, ({ relevesChoisis, ...e }) => {
+      const { [niveau]: _, ...gardes } = relevesChoisis ?? {};
+      return Object.keys(gardes).length ? { ...e, relevesChoisis: gardes } : e;
+    }),
+  });
+}
+
+/** Pourquoi la sorte `sorte` ne se bâtit pas au lieu du groupe : elle n'a pas de niveau 1 (`niveaux`), le groupe ne se tient
+ *  en aucun lieu de la carte de l'état, ou le prérequis de ce niveau y est faux ; `null` : elle se bâtit. Son coût se juge à
+ *  part (`prixDeLaComposition`). PUR. Lustria 88 l.39-41 */
+export function refusDeBatir(s: Jeu & Partial<CatalogueDeLaPartie>, sorte: string): string | null {
+  const entree = entreeDe('lieuxServices', sorte, catalogueDu(s));
+  const premier = niveauQuiSuit({}, entree?.niveaux);
+  if (!premier) return t('eff.batir.sansNiveau', { sorte: entree?.label ?? sorte });
+  if (!lieuDuGroupe(s)) return t('eff.batir.sansLieu');
+  return premier.prerequis && !evalCondition(premier.prerequis, conditionCtxDe(s)) ? t('eff.batir.prerequis', { sorte: entree?.label ?? sorte }) : null;
+}
+
+/** Bâtit au lieu du groupe un établissement neuf de la sorte `sorte` au niveau 1 (`etablissementNeuf`), avec la
+ *  Bénédiction `benediction` que la composition a choisie, tenu par la compagnie du groupe qui le bâtit, les apports
+ *  `entreprise` investis dans l'Entreprise qu'il fonde, sauf si `refusDeBatir` le refuse sur l'état du moment ; rend
+ *  l'entrée du journal qui le dit. Lustria 86 l.13, l.82 ; Lustria 88 l.39-41 ; ADE3 06 l.20, l.24 ; ADE3 07 l.13 */
+export function batir(get: Get, set: Set, sorte: PlaceService['kind']['id'], benediction?: NonNullable<PlaceService['benediction']>['id'], entreprise?: ApportsDEntreprise): EntreeDuJournal[] {
+  const s = get();
+  const lieu = lieuDuGroupe(s);
+  if (refusDeBatir(s, sorte) || !lieu || !s.worldMap) return [];
+  const neuf: PlaceService = { ...etablissementNeuf(lieu, sorte, catalogueDu(s)), niveau: 1, ...(benediction === undefined ? {} : { benediction: { id: benediction } }) };
+  const ref = { lieu: lieu.id, etablissement: neuf.id };
+  const premier = garanti(niveauQuiSuit({}, entreeDe('lieuxServices', sorte, catalogueDu(s))?.niveaux), sorte, 'niveau 1');
+  ecrireLaCarte(get, set, (carte) => majLieu(carte, lieu.id, etablissementAjoute(lieu, neuf)), {
+    tenants: { ...s.tenants, [cleDuNoeud(ref)]: { compagnie: { id: s.compagnieDuGroupe } } },
+    entreprises: entreprisesInvesties(s, ref, premier.cout, entreprise),
+  });
+  return [entreeDeDonnee({ category: 'lieuxServices', id: sorte }, { nature: 'etablissementBati', lieu: nomDuLieu(s.worldMap, lieu.id) })];
+}
+
+/** Au lieu du groupe, le premier établissement bâti des `sortes` de l'op `o`, dans l'ordre de bâtisse, dont le niveau
+ *  apporte du ravitaillement (`apportDuNiveau`) et qui n'en apporte pas déjà en plus, en apporte 1 en plus ; rend
+ *  l'entrée du journal qui le dit. Sans tel établissement, ou hors de la carte, rien. Lustria 87 l.127 */
+export function ravitaillementEnPlus(get: Get, set: Set, o: Extract<GameOp, { op: 'ravitaillementEnPlus' }>): EntreeDuJournal[] {
+  const s = get();
+  const lieu = lieuDuGroupe(s);
+  const cat = catalogueDu(s);
+  const cible = lieu && etablissementsBatis(lieu, o.sortes, cat).find((sv) => sv.ravitaillementEnPlus === undefined && apportDuNiveau(sv, cat) > 0);
+  if (!lieu || !cible || !s.worldMap) return [];
+  ecrireLaCarte(get, set, (carte) => carteAvecLeNoeud(carte, { lieu: lieu.id, etablissement: cible.id }, (noeud) => ({ ...noeud, ravitaillementEnPlus: 1 })));
+  return [entreeDeDonnee({ category: 'lieuxServices', id: cible.kind.id }, { nature: 'ravitaillementEnPlus', lieu: nomDuLieu(s.worldMap, lieu.id) })];
+}
+
+/** Les sortes du catalogue de `s` dont une structure se détruit à la place d'une autre (`detruiteALaPlace`). Lustria 86 l.48 */
+const sortesDetruitesALaPlace = (s: Partial<CatalogueDeLaPartie>): PlaceService['kind']['id'][] =>
+  collectionDuCatalogue('lieuxServices', catalogueDu(s)).filter((sorte) => sorte.detruiteALaPlace).map((sorte) => sorte.id);
+
+/** Le Flow où le joueur détruit une structure qui se détruit à la place (`sortesDetruitesALaPlace`) au lieu de celles que
+ *  l'op `o` détruit au lieu du groupe : une par structure, ou une seule pour toutes (`unique`) ; `undefined` quand rien ne
+ *  s'offre (`aucune`, aucune telle structure bâtie, ou aucune structure à détruire) : l'op détruit d'office. Le choix ne
+ *  s'offre que si les deux existent ; une rangée à sorte nommée est substituable. Lustria 86 l.48 ; Lustria 87 l.11, l.23, l.27 */
+export function choixDesDestructions(s: Jeu & Partial<CatalogueDeLaPartie>, o: Extract<GameOp, { op: 'detruireDesStructures' }>): Flow | undefined {
+  const aLaPlace = sortesDetruitesALaPlace(s);
+  const lieu = lieuDuGroupe(s);
+  const cat = catalogueDu(s);
+  if (o.substitution === 'aucune' || !lieu || !aLaPlace.length || !etablissementsBatis(lieu, aLaPlace, cat).length || !etablissementsBatis(lieu, o.sortes, cat).length) return undefined;
+  const detruire = (n: number, sortes: PlaceService['kind']['id'][]): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'detruireDesStructures', n, sortes, substitution: 'aucune' }] } });
+  const invite = t(o.substitution === 'unique' ? 'eff.destructions.aLaPlaceDeToutes' : 'eff.destructions.aLaPlace', {
+    aLaPlace: aLaPlace.map((id) => refLabel('lieuxServices', { id }, undefined, cat)).join(t('codex.ou')),
+  });
+  if (o.substitution === 'unique') return { kind: 'choix', invite, oui: detruire(1, aLaPlace), non: detruire(o.n, o.sortes) };
+  const lesDeux: Condition = { kind: 'all', of: [{ kind: 'etablissements', sortes: aLaPlace, min: 1 }, { kind: 'etablissements', sortes: o.sortes, min: 1 }] };
+  const uneSeule: Flow = { kind: 'si', condition: lesDeux, alors: { kind: 'choix', invite, oui: detruire(1, aLaPlace), non: detruire(1, o.sortes) }, sinon: detruire(1, o.sortes) };
+  return { kind: 'sequence', etapes: Array.from({ length: o.n }, () => uneSeule) };
+}
+
+/** Les structures que l'op `o` détruit au lieu `lieu`, dans l'ordre : ses `n` premières cibles (établissements bâtis des
+ *  `sortes`), la dernière bâtie d'abord sous la règle `choix-des-destructions` à `derniere-batie`, sinon chacune tirée au
+ *  dé parmi les cibles restantes (clé `cleDeDe(i, 'structure')`, posée dans `des`) ; la demande du premier dé manquant.
+ *  Sans cible, aucune. PUR. Lustria 87 l.11, l.15-27 */
+function structuresADetruire(lieu: MapPlace, o: Extract<GameOp, { op: 'detruireDesStructures' }>, des: ReadonlyMap<string, number> | undefined, cat: Catalogue): { ids: string[] } | { demande: DemandeDe } {
+  const restantes = etablissementsBatis(lieu, o.sortes, cat).map((sv) => sv.id);
+  const ids: string[] = [];
+  const auHasard = regle('choix-des-destructions', cat) !== 'derniere-batie';
+  for (let i = 0; i < o.n && restantes.length; i++) {
+    if (!auHasard || restantes.length === 1) { ids.push(restantes.pop()!); continue; }
+    const cle = cleDeDe(i, 'structure');
+    const tiree = des?.get(cle);
+    if (tiree === undefined) return { demande: { cle, spec: { n: 1, sides: restantes.length }, libelle: t('op.detruireDesStructures.de') } };
+    ids.push(...restantes.splice(tiree - 1, 1));
+  }
+  return { ids };
+}
+
+/** Joue l'op `o` au lieu du groupe : détruit les structures que tirent les dés `des` (`structuresADetruire`), ou rend la
+ *  demande du premier dé manquant ; hors de la carte, rien. Lustria 87 l.11, l.15-27 */
+export function detruireDesStructures(get: Get, set: Set, o: Extract<GameOp, { op: 'detruireDesStructures' }>, des: ReadonlyMap<string, number> | undefined): EntreeDuJournal[] | DemandeDe {
+  const lieu = lieuDuGroupe(get());
+  if (!lieu) return [];
+  const r = structuresADetruire(lieu, o, des, catalogueDu(get()));
+  return 'demande' in r ? r.demande : detruireLesEtablissements(get, set, lieu.id, r.ids);
+}
+
+/** Détruit au lieu `lieu` de la carte de l'état ses établissements `ids` : chacun retiré, avec le point d'intérêt qui le
+ *  vise (`etablissementDetruit`), le tenant posé sur lui et son Entreprise ; rend les entrées du journal qui les disent. Une ferme détruite
+ *  vacue d'elle-même les structures qu'elle ne nourrit plus (`structuresVacantes`). Lustria 87 l.11, l.39 */
+export function detruireLesEtablissements(get: Get, set: Set, lieu: IdDeLieu, ids: readonly string[]): EntreeDuJournal[] {
   const carte = get().worldMap;
-  if (carte) set({ worldMap: carteAvecLeNoeud(carte, ref, (noeud) => ({ ...noeud, niveau })) });
+  const place = carte && placeById(carte, lieu);
+  if (!carte || !place) return [];
+  const detruits = (place.services ?? []).filter((sv) => ids.includes(sv.id));
+  if (!detruits.length) return [];
+  const cles = new Set(detruits.map((sv) => cleDuNoeud({ lieu, etablissement: sv.id })));
+  ecrireLaCarte(get, set, (c) => detruits.reduce((m, sv) => majLieu(m, lieu, etablissementDetruit(placeById(m, lieu)!, sv.id)), c), {
+    tenants: Object.fromEntries(Object.entries(get().tenants).filter(([cle]) => !cles.has(cle))),
+    entreprises: Object.fromEntries(Object.entries(get().entreprises).filter(([cle]) => !cles.has(cle))),
+  });
+  return detruits.map((sv) => entreeDeDonnee({ category: 'lieuxServices', id: sv.kind.id }, { nature: 'etablissementDetruit', lieu: nomDuLieu(carte, lieu) }));
+}
+
+/** Fait tomber chaque ruine annoncée (`EtatDeJeu.ruinesAnnoncees`), où que se tienne l'interlude qui s'ouvre : tous les
+ *  établissements du lieu détruits (`detruireLesEtablissements`), ses présences de factions retirées et les compagnies qui
+ *  s'y tiennent, hors celle du groupe, chassées hors de la carte ; les héros n'y meurent pas. L'état levé, rend les
+ *  entrées du journal. Lustria 87 l.15 */
+export function tomberLesRuines(get: Get, set: Set): EntreeDuJournal[] {
+  return (get().worldMap?.places ?? []).filter((place) => get().ruinesAnnoncees[place.id]).flatMap(({ id: lieu, services = [] }) => {
+    const lignes = detruireLesEtablissements(get, set, lieu, services.map((sv) => sv.id));
+    const chassees = get().compagnies.filter((c) => c.id !== get().compagnieDuGroupe && c.position?.lieu === lieu);
+    const { compagnies } = chassees.reduce((s, c) => avecLaPosition({ ...s, compagnieDuGroupe: get().compagnieDuGroupe }, null, c.id), { compagnies: get().compagnies });
+    ecrireLaCarte(get, set, (carte) => majLieu(carte, lieu, { presences: undefined }), { compagnies });
+    ecrireAuLieu(get, set, 'ruinesAnnoncees', lieu, () => undefined);
+    return [...lignes, entreeDeLEtat(get(), 'ruineTombee', lieu)];
+  });
 }

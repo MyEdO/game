@@ -3,6 +3,7 @@
  * critiques, séquelles, historique des Critiques, États —, le Point de Destin reste dépensé ; « Meurs un autre jour »
  * (l.31) garde les effets du coup hors Hémorragique. #3988 ; #5693
  */
+import { poserLElan } from '../engine/elan';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalogueDeCibleInconsciente, frapper, horsBataille } from './coupHorsBataille.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE } from './banc.testkit';
@@ -20,6 +21,8 @@ import type { Combatant } from '../engine/types';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, weaponFromItem } from '../engine/items';
 import { findTrappingById } from '../data';
+import { nomDe } from '../engine/nom';
+import { t } from '../i18n';
 
 afterEach(() => { vi.restoreAllMocks(); });
 
@@ -79,10 +82,14 @@ describe('« Comment ça a pu rater ? » rend au porteur son état d’avant le 
 
   it('coup à deux Critiques, létal : Blessures, Critiques, séquelles, historique et États d’avant le coup ; Destin −1', () => {
     const { banc, H, avant } = coupADeuxCritiques();
+    const l0 = banc.getState().battle!.log.length;
     banc.getState().fenetreChoisir('destin', 'issue', 'eviter');
     expect(banc.getState().pendingFateSave).toBeNull();
     expect({ ...etatDuPorteur(H), fate: H.fate }).toEqual({ ...avant, fate: avant.fate - 1 });
     expect(H.dead).toBeFalsy();
+    expect(banc.getState().battle!.log.slice(l0).map((e) => e.entree), 'EXACTEMENT le Point de Destin sacrifié, nommé par son option').toEqual([
+      { sorte: 'fait', fait: { genre: 'reserve', cible: H.id, camp: 'groupe', champ: 'fate', valeur: -1, total: avant.fate - 1 }, nom: nomDe(H), source: { libelle: t('journal.destin.eviter') } },
+    ]);
   });
 
   it('« Meurs un autre jour » (l.31 ; arbitrage #5693) : les effets du coup restent sur le porteur hors Hémorragique, 1 Blessure au moins, Destin −1', () => {
@@ -138,7 +145,7 @@ describe('« Comment ça a pu rater ? » en bataille : les liens du héros réta
       h.weapons = [weaponFromItem(itemFromTrappingById('bouclier', idsDeTest, findTrappingById)!)];
     }],
   ] as const) it(`${cas} : l’Avantage d’avant le coup rendu`, () => {
-    const { banc, H } = coupADeuxCritiques((h, e) => { h.advantage = AVANT; poser(h, e); });
+    const { banc, H } = coupADeuxCritiques((h, e) => { poserLElan(h, AVANT); poser(h, e); });
     banc.getState().fenetreChoisir('destin', 'issue', 'eviter');
     expect(vivant(banc, H.id).advantage).toBe(AVANT);
   });
@@ -165,7 +172,7 @@ describe('« Comment ça a pu rater ? » ne dépend pas du chemin du Critique : 
     it(`${cas} : l’Avantage d’avant le coup rendu`, () => {
       const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) });
       const { H, E } = heroFaceAUnEnnemi(banc, testScene());
-      H.advantage = 3;
+      poserLElan(H, 3);
       armer(H);
       frapper(banc, E, H, [22, 5, 1, 100, 100, 100], MELEE);
       expect(subirJusquAuDestin(banc), 'chemin : étapes Dévier/Subir du Critique sec').toBe(etapesSelf);

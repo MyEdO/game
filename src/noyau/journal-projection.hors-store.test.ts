@@ -8,6 +8,7 @@ import { spyApplier, TESTE_DE_TEST } from './cascade.testkit';
 import type { CascadeStep } from './pendings';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -50,7 +51,7 @@ describe('partition anti-doublon — l’entrée de dé n’existe QUE sans fen�
 
   it('étape qui ARRIVE déjà résolue (son dé a été montré ailleurs) : aucune ligne de dé au pilote immédiat', () => {
     const h = hero();
-    const resolved: CascadeStep = { ...step('s1', h.id), result: { roll: 12, target: 55, sl: 4, success: true } };
+    const resolved: CascadeStep = { ...step('s1', h.id), result: { roll: 12, target: 55, sl: drFixe(4), success: verdictFixe(true) } };
     runCascadeImmediate(banc.getState, banc.setState, [resolved]);
     expect(banc.getState().journal.filter((e) => e.sorte === 'jet')).toEqual([]);
   });

@@ -1,3 +1,4 @@
+import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, expect, it } from 'vitest';
 import type { Combatant, ItemInstance } from './types';
@@ -13,7 +14,6 @@ import { ciblePsy } from './psych/ciblage';
 import { contractDisease } from './disease';
 import { effectivePsychTraits, isFrenzyCapable, sourceCombattant, targetedTrigger } from './psychology';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
-import { texteDe } from './journal.testkit';
 import { faitsDe } from './faits';
 import { campOf } from './relations';
 
@@ -27,7 +27,7 @@ function seq(values: number[]): RNG {
 
 function mk(over: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
-    id: 'c', name: 'Cobaye', kind: 'heros', size: 'moyenne', advantage: 0,
+    id: 'c', name: 'Cobaye', kind: 'heros', size: 'moyenne', advantage: elanFixe(0),
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 30 },
     conditions: [], skills: [], talents: [], traits: [], groups: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -165,7 +165,7 @@ describe('Baume pour un esprit blessé — « Tous les Traits Psychologiques son
     const c = mk();
     const lines = applyOps(c, [{ op: 'suppressPsych' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Baume', defaultDurationRounds: 3 });
     expect(c.activeEffects?.some((e) => e.suppressedPsych) ?? false).toBe(false);
-    expect(lines.map((e) => texteDe(e)).join(' ')).toMatch(/aucun Trait/i);
+    expect(lines).toEqual([{ sorte: 'sansObjet', nom: c.label, raison: { op: 'suppressPsych' } }]);
   });
   it('Traits psy DÉRIVÉS (Talent, maladie) : l’effet se pose, même vide, et les masque', () => {
     const dz = contractDisease('verole-cerebrale-a-taches-vertes', deFixe(1), { incubation: 0, duration: 1 })!;
@@ -232,6 +232,6 @@ describe('Putréfaction : le cuir porté perd 1 PA à une Localisation', () => {
   it('sans cuir porté : rien d’endommagé, journal honnête', () => {
     const c = mk();
     const lines = applyOps(c, [{ op: 'damageArmour', material: 'cuir' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Putréfaction' });
-    expect(lines.map((e) => texteDe(e)).join(' ')).toMatch(/pas de cuir|aucun cuir/i);
+    expect(lines).toEqual([{ sorte: 'sansObjet', nom: c.label, raison: { op: 'damageArmour' } }]);
   });
 });

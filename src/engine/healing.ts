@@ -21,6 +21,7 @@ import {
 import { hasTreatableTrauma, hasSurgeryTrauma, hasRecoverableTrauma, hasLimbAwaitingAid } from './trauma';
 import { applyContraction } from './disease';
 import { isAstoundingFailure } from './tests';
+import { getTestPolicy } from './testPolicy';
 import { t, type MsgKey } from '../i18n';
 import type { RNG } from './dice';
 import { isStructure } from './structures';
@@ -304,7 +305,7 @@ export function resolveWoundsHeal(
   applyHealWounds(target, healed, log, {}, cat);
   if (guerison && success && p.bandages && plaieAPanser(target)) target.woundDressed = true;
   // LDB 09 l.263
-  if (guerison && isAstoundingFailure(success, sl)) log.push(...applyContraction(target, 'infection-mineure', false, rng, undefined, cat));
+  if (guerison && isAstoundingFailure(success, sl, getTestPolicy(cat).coeur)) log.push(...applyContraction(target, 'infection-mineure', false, rng, undefined, cat));
   return { log, healed };
 }
 

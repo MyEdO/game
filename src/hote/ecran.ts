@@ -102,11 +102,15 @@ import {
   type JetEnVue,
   type LigneDeJet,
   type LigneDuJournal,
+  type LigneDeDR,
+  type LigneDeSource,
   type ModLine,
   type TrajetEnVue,
+  montantAffiche,
   type DayPhaseId,
   cibleDuCodex,
   ordreDuRoundSuivant,
+  aAgiCeRound,
   humanizeLevee,
   opRow,
   type Renvoyable,
@@ -126,8 +130,8 @@ import {
   teintesDesFactions,
   type Projection,
 } from './projection';
-import { CHOIX_EN_BOUTONS, type FenetreADessiner } from './gestes';
-import { LIBELLE_DE_RESERVE, libelleDeLObjetRecu, libelleDuStupefiant, redigerLEntree, redigerSansRattache, tonDeLEntree } from './journal';
+import { type FenetreADessiner } from './gestes';
+import { LIBELLE_DE_RESERVE, libelleDeLObjetRecu, libelleDuStupefiant, redigerLEntree, redigerSansRattache, texteDeDuree, tonDeLEntree } from './journal';
 import { redigerLeDocument } from './document';
 import { recitDeLaFenetre } from './recit';
 import { zonesDeLaCreation, type ZonesDeLaCreation } from './creation';
@@ -137,6 +141,7 @@ import type { RosterMontre } from './roster';
 import {
   avecCout,
   bouton,
+  CHOIX_EN_BOUTONS,
   elementsDesGestes,
   jauge,
   ligne,
@@ -352,10 +357,12 @@ export interface ZonesDeLEcran extends ZonesDeLaCreation, ZonesDeLaPartie, Parti
 
 type Combat = NonNullable<Projection['combat']>;
 
-/** Les modificateurs de la cible et de DR, chacun une puce. */
-const puces = (id: string, mods: readonly ModLine[] | undefined, modsDR?: readonly ModLine[]): Puce[] => [
-  ...(mods ?? []).map((m, i) => puce(`${id}/m${i}`, m.label, avecSigne(m.value))),
-  ...(modsDR ?? []).map((m, i) => puce(`${id}/mDR${i}`, m.label, `${avecSigne(m.value)} DR`)),
+/** Les modificateurs de la cible et de DR, chacun une puce, puis chaque source d'Avantage ou de Désavantage que porte la
+ *  cible, son libellé et son sens. CRB 024 l.50-54 */
+const puces = (id: string, mods: readonly ModLine[] | undefined, modsDR?: readonly LigneDeDR[], sources?: readonly LigneDeSource[]): Puce[] => [
+  ...(mods ?? []).map((m, i) => puce(`${id}/m${i}`, m.label, montantAffiche(m))),
+  ...(modsDR ?? []).map((m, i) => puce(`${id}/mDR${i}`, m.label, montantAffiche(m))),
+  ...(sources ?? []).map((s) => puce(`${id}/${s.cause}`, s.label, montantAffiche(s))),
 ];
 
 type LigneDeTest = Extract<LigneDeJet, { genre: 'test' }>;
@@ -396,7 +403,7 @@ function jetDuDuel(etat: Jeu, id: string, l: LigneDeTest, enPlus: readonly strin
   if (l.etat === 'masque') return element;
   return {
     ...element,
-    modificateurs: puces(id, l.mods, l.modsDR),
+    modificateurs: puces(id, l.mods, l.modsDR, l.sources),
     detail: detailDuJet(l, enPlus),
   };
 }
@@ -468,7 +475,7 @@ function corpsDeLIncantation(etat: Jeu, f: FenetreDIncantation, l: LigneDeTest |
     l ? {
       ...jetDeLaLigne(etat, 'jet', l),
       libelle: f.priere ? l.test : refLabel('skills', { id: 'langue', spec: 'magick' }),
-      modificateurs: puces('jet', l.mods, l.modsDR),
+      modificateurs: puces('jet', l.mods, l.modsDR, l.sources),
     } : null,
     s ? puce('surincantation', t('ecran.incantation.surincantation'), t('ecran.incantation.pas', { restant: s.restant, budget: s.budget })) : null,
     s?.cibles?.surLaCarte ? ligne('cibles', t('ecran.incantation.cibles', { designees: s.cibles.designees, capacite: s.cibles.capacite })) : null,
@@ -485,7 +492,7 @@ function jetDeLaLigne(etat: Jeu, id: string, l: LigneDeJet): Jet {
     case 'test':
       if (l.etat === 'masque') return jet(id, { ...qui, libelle: l.test, resultat: t('ecran.jet.cache') });
       return jet(id, {
-        ...qui, libelle: l.test, cible: l.cible === null ? null : t('ecran.jet.cible', { cible: l.cible }), modificateurs: puces(id, undefined, l.modsDR),
+        ...qui, libelle: l.test, cible: l.cible === null ? null : t('ecran.jet.cible', { cible: l.cible }), modificateurs: puces(id, undefined, l.modsDR, l.sources),
         ...(l.jet ? {
           resultat: String(l.jet.d100),
           dr: l.jet.dr === null || l.seuil ? null : t('ecran.jet.dr', { dr: avecSigne(l.jet.dr) }),
@@ -1155,6 +1162,9 @@ function puceDuFait(etat: Jeu, cle: string, f: FaitApplique, i: number): Puce {
       return puce(`${cle}/sequelle/${i}`, listeEt(fiches.map(libelleDeSequelle)), locationLabel(f.localisation, f.forme), (f.valeur > 0 && detail) || null, ton);
     }
     case 'maladie': return puce(`${cle}/maladie/${f.id}/${i}`, refLabel('maladies', { id: f.id }), t('ecran.maladie.contractee'), null, ton);
+    case 'mutation': return puce(`${cle}/mutation/${f.id}/${i}`, refLabel('mutations', { id: f.id }),
+      f.duree && !('parRound' in f.duree) ? texteDeDuree(f.duree) : t('ecran.mutation.acquise'), null, ton);
+    case 'monture': return puce(`${cle}/monture/${i}`, t('ecran.monture'), avecSigne(f.valeur), f.monture.nom, ton);
     case 'dureeDeMaladie': return puce(`${cle}/dureeDeMaladie/${f.id}/${i}`, refLabel('maladies', { id: f.id }), t('ecran.maladie.jours', { n: avecSigne(f.valeur) }), null, ton);
     case 'aideMedicale': return puce(`${cle}/aideMedicale/${i}`, t('ecran.aideMedicale'), null, null, ton);
     case 'ivresse': return puce(`${cle}/ivresse/${i}`, t('ecran.ivresse'), avecSigne(penaliteDIvresse(f.total)), null, ton);
@@ -1387,7 +1397,7 @@ function ordreDuTour(etat: Jeu, c: Combat, ouverte: FicheOuverte | null): (Entit
   const suite = ordreDuRoundSuivant(b);
   return [
     ...(suite ? [...rangs('suite', suite.filter((id) => enVue.includes(id)).slice(0, TETE_DU_ROUND_SUIVANT)), ligne('round', t('ecran.round', { round: c.round + 1 }))] : []),
-    ...rangs('ordre', enVue.filter((id) => b.order.indexOf(id) >= b.turn)),
+    ...rangs('ordre', enVue.filter((id) => !aAgiCeRound(b, id))),
   ];
 }
 

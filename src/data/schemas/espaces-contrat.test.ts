@@ -44,7 +44,7 @@ import {
   type SousListeMarquee,
 } from './grammaire/cle-d-espace';
 import { VOCABULAIRES } from './grammaire/vocabulaires';
-import { SOURCES_DE_SPECS, type SourceDeSpecs } from './grammaire/sourcesDeSpecs';
+import { SOURCES_AU_CATALOGUE } from './grammaire/sourcesDeSpecs';
 
 const CLES = Object.keys(IDS_PAR_ESPACE);
 const DOCUMENTS: readonly string[] = listerDossier('src/data').filter((x: string) => x.endsWith('.json'));
@@ -105,8 +105,8 @@ describe('INDEX DES IDS — chaque cible a son espace', () => {
     expect([...locales].filter((n) => !jugees.has(n)).map((n) => porteeDeLaFeuille(n)?.collection)).toEqual([]);
   });
 
-  it('chaque source de spécialisations a son univers et son pool à l’index, le pool ⊆ l’univers', () => {
-    const fautes = Object.entries(SOURCES_DE_SPECS as Record<string, SourceDeSpecs>).flatMap(([nom, s]) => {
+  it('chaque source de spécialisations au catalogue a son univers et son pool à l’index, le pool ⊆ l’univers', () => {
+    const fautes = SOURCES_AU_CATALOGUE.flatMap(([nom, s]) => {
       const univers = IDS_PAR_ESPACE[s.univers];
       const pool = IDS_PAR_ESPACE[s.pool ?? s.univers];
       if (!univers?.length || !pool?.length) return [`${nom} : espace absent ou vide`];
@@ -161,7 +161,7 @@ describe('INDEX DES IDS — chaque cible a son espace', () => {
   });
 
   it('un vocabulaire (`VOCABULAIRES`) est un espace indexé ssi une source le prend pour univers ou pool ou un type de `TYPES` pour espace, ses ids dans l’ordre de sa table', () => {
-    const sources = Object.values(SOURCES_DE_SPECS as Record<string, SourceDeSpecs>);
+    const sources = SOURCES_AU_CATALOGUE.map(([, s]) => s);
     const designes = new Set([...sources.flatMap((s) => [s.univers, s.pool ?? s.univers]), ...Object.values(TYPES).map((t) => t.espace)].filter((c) => vocabulaireDuFichier(c) !== undefined));
     expect(designes, 'un registre TS d’art déclaré espace d’un type (#2968 P-art)').toContain('vocabulaire:fonds');
     expect(CLES.filter((c) => vocabulaireDuFichier(c) !== undefined).sort()).toEqual([...designes].sort());
@@ -169,7 +169,7 @@ describe('INDEX DES IDS — chaque cible a son espace', () => {
   });
 
   it('un vocabulaire qui donne ses LIBELLÉS à une source porte exactement les ids de son univers', () => {
-    const fautes = Object.entries(SOURCES_DE_SPECS as Record<string, SourceDeSpecs>).flatMap(([nom, s]) => {
+    const fautes = SOURCES_AU_CATALOGUE.flatMap(([nom, s]) => {
       if (!('vocabulaire' in s.libelle)) return [];
       const univers = [...IDS_PAR_ESPACE[s.univers]].sort();
       const libelles = Object.keys(VOCABULAIRES[s.libelle.vocabulaire]).sort();
@@ -286,7 +286,7 @@ describe('GRAPHIE DES SUITES — `suiteAvecPas` écrit, `pasDeLaSuite` et `estPr
       ['[art].specs', '[art].specs', true],
       ['[art]', '[art].specs', true],
       ['lots', 'lots[].items', true],
-      ['rang', 'rangedMod', false],
+      ['cran', 'cranCRB', false],
       ['[art].spec', '[art].specs', false],
     ];
     for (const [prefixe, suite, attendu] of cas) expect([prefixe, suite, estPrefixeDeSuite(prefixe, suite)]).toEqual([prefixe, suite, attendu]);

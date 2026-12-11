@@ -20,6 +20,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { emptyScene } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { avecLeCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { buildSeaPlan, runSeaDay } from './seaVoyageFlow';
@@ -41,7 +42,11 @@ import type { WorldMap, MapRouteTrace } from './worldMap';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+// La saison du jour de mer se lit au calendrier de fixture : l'époque y tombe au printemps.
+beforeEach(() => {
+  banc = ouvrirLeBanc();
+  banc.recomposer(avecLeCalendrierDeFixture(banc.getState().catalogue));
+});
 
 const get = () => banc.getState();
 const set: Banc['setState'] = (e) => banc.setState(e);
@@ -266,11 +271,11 @@ describe('#1262 V2 lot 3 — les BANDES de l’Étape se possèdent (classe #126
     const b = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'garde', label: 'Poste B', motivation: 'x', seed: 42, id: 'p-b' });
     banc.setState({
       party: [a, b], battle: null, pendingCascade: null, suspendedCascades: [],
-      travelPlan: { routeId: 'r', km: 24, postes: { [a.id]: { activityId: 'plein-air' }, [b.id]: { activityId: 'plein-air' } } },
+      travelPlan: { routeId: 'r', km: 24, etapes: 1, postes: { [a.id]: { activityId: 'plein-air' }, [b.id]: { activityId: 'plein-air' } } },
     } as never);
     deuxSieges(b.id); // A à l'hôte, B à l'invité
 
-    const postes = buildStageSteps(get, set, 'beau', 'ete').find((s) => s.kind === 'etapePosteEnBande')!;
+    const postes = buildStageSteps(get, set, 'beau', 'ete', 0).find((s) => s.kind === 'etapePosteEnBande')!;
     expect(postes.participants!.map((p) => p.id).sort()).toEqual([a.id, b.id].sort());
     expect(postes.groupOwner, 'deux héros postés : fenêtre PARTAGÉE').toBe(true);
     startCascade(get, set, { title: 'Étape', purpose: 'travelDay', steps: [postes] });
@@ -280,14 +285,14 @@ describe('#1262 V2 lot 3 — les BANDES de l’Étape se possèdent (classe #126
 
     // Résistance de traversée (Neige, l.86) : même bande, même possession.
     set({ pendingCascade: null });
-    const trav = buildWeatherResistanceSteps(get, 'neige')[0];
+    const trav = buildWeatherResistanceSteps(get, 'neige', 0)[0];
     expect(trav.groupOwner).toBe(true);
     startCascade(get, set, { title: 'Traversée', purpose: 'travelDay', steps: [trav] });
     expect(modalOwnerOf(get())).toBe('*');
 
     // UN SEUL voyageur : la bande EST la sienne (le porteur, jamais l'hôte par défaut).
     set({ party: [b], pendingCascade: null });
-    const seul = buildWeatherResistanceSteps(get, 'neige')[0];
+    const seul = buildWeatherResistanceSteps(get, 'neige', 0)[0];
     expect(seul.groupOwner).toBeUndefined();
     expect(seul.actorId).toBe(b.id);
     startCascade(get, set, { title: 'Traversée', purpose: 'travelDay', steps: [seul] });

@@ -5,14 +5,17 @@ import type { Combatant } from '../types';
 import type { CombatFeature, CombatFeatureCtx } from './types';
 
 /** Capacités de combat présentes sur le combattant, lues de la DONNÉE (`TalentData.combat`) des talents
- *  POSSÉDÉS (`effectiveTalents` : niveau = times ; un talent ACCORDÉ par un effet actif, op `grantTalent`,
- *  au niveau 1 tant que l'effet dure ; un talent SUSPENDU, op `suppressTalents`, absent).
- *  La définition provient du catalogue composé (#563/#564). */
+ *  POSSÉDÉS (`effectiveTalents` : niveau = times, plafonné au Maxi numérique en vigueur ; un talent ACCORDÉ
+ *  par un effet actif, op `grantTalent`, au niveau 1 tant que l'effet dure ; un talent SUSPENDU, op
+ *  `suppressTalents`, absent). La définition provient du catalogue composé (#563/#564). CRB 021 l.5, l.137 */
 export function featuresOf(c: Combatant, cat: Catalogue = catalogueDuProcessus()): { def: CombatFeature; ctx: CombatFeatureCtx }[] {
   const out: { def: CombatFeature; ctx: CombatFeatureCtx }[] = [];
   for (const t of effectiveTalents(c, cat)) {
-    const def = entreeDe('talents', t.talentId, cat)?.combat;
-    if (def) out.push({ def, ctx: { combatant: c, source: { kind: 'talent', id: t.talentId }, level: t.times ?? 1, spec: t.spec } });
+    const talent = entreeDe('talents', t.talentId, cat);
+    const def = talent?.combat;
+    if (!def) continue;
+    const level = typeof talent.max === 'number' ? Math.min(t.times ?? 1, talent.max) : t.times ?? 1;
+    out.push({ def, ctx: { combatant: c, source: { kind: 'talent', id: t.talentId }, level, spec: t.spec } });
   }
   return out;
 }

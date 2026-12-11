@@ -1,3 +1,4 @@
+import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -125,9 +126,9 @@ describe('Psychologie IA (Terreur au début du Round, LDB 21 l.9, l.54-56)', () 
     H.size = 'enorme'; // Terreur 2 pour E s'il n'est pas immunisé
     E.characteristics['force-mentale'] = 10; // Calme raté à coup sûr
     E.traits = [...(E.traits ?? []), { id: 'belliqueux' }];
-    E.advantage = 2;
+    poserLElan(E, 2);
     const rival = banc.getState().battle!.combatants.find((c) => c.kind === 'ennemi' && c.id !== E.id)!;
-    rival.dead = false; rival.wounds = blessuresDeBase(10, 10, rival); rival.advantage = 0; rival.pos = { x: 12, y: 10 };
+    rival.dead = false; rival.wounds = blessuresDeBase(10, 10, rival); poserLElan(rival, 0); rival.pos = { x: 12, y: 10 };
     E.engagedWith = [rival.id]; rival.engagedWith = [E.id]; // camarades qui en viennent aux mains
     banc.setState({ battle: { ...banc.getState().battle! } });
     openRoundStartPsych(banc.getState, banc.setState);

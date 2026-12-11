@@ -1,4 +1,5 @@
 /** LDB 13 l.14 ; LDB 85 l.43 ; LDB 85 l.387 — #1765 ; #4011. */
+import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
@@ -32,7 +33,7 @@ function frappeGratuite(tourDe: 'heros' | 'creature', fileEpuisee = false) {
   const heros = b.combatants.find((c) => c.kind === 'heros')!;
   const [E] = b.combatants.filter((c) => c.kind === 'ennemi');
   b.combatants.filter((c) => c.kind === 'ennemi' && c.id !== E.id).forEach((e) => (e.dead = true));
-  E.size = 'enorme'; E.advantage = 3; E.pendingFreeAttacks = fileEpuisee ? [] : undefined;
+  E.size = 'enorme'; poserLElan(E, 3); E.pendingFreeAttacks = fileEpuisee ? [] : undefined;
   E.pos = { x: 6, y: 10 }; heros.pos = { x: 7, y: 10 };
   heros.wounds = blessuresDeBase(200, 200, heros);
   E.engagedWith = [heros.id]; heros.engagedWith = [E.id];
@@ -81,7 +82,7 @@ describe('Gratuites de créature : une file épuisée ne repart pas dans le mêm
     const [E] = b.combatants.filter((c) => c.kind === 'ennemi');
     b.combatants.filter((c) => c.kind === 'ennemi' && c.id !== E.id).forEach((e) => (e.dead = true));
     E.traits = [...(E.traits ?? []), { id: 'souffle', value: 3, arg: 'feu' }] as never;
-    E.advantage = 7; E.pendingFreeAttacks = undefined;
+    poserLElan(E, 7); E.pendingFreeAttacks = undefined;
     E.pos = { x: 6, y: 10 }; heros.pos = { x: 7, y: 10 }; heros.aiControlled = true;
     heros.wounds = blessuresDeBase(500, 500, heros);
     E.engagedWith = [heros.id]; heros.engagedWith = [E.id];

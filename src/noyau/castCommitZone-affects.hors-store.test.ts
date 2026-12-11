@@ -6,6 +6,7 @@
  *  - champ présent = réserve du texte du Sort (VDM 11 l.418).
  * Cumul avec `excludesCaster` : les deux filtres s'appliquent.
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -15,6 +16,7 @@ import type { Combatant } from '../engine/types';
 import type { SpellTarget } from '../engine/spellRange';
 import type { CastResult } from '../engine/magic';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
+import { drFixe } from '../engine/tests.testkit';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 
 /** ZdE d'un rayon de 2 m (une case autour du centre à 2 m par case) qui donne +30 en Force pour 3 Rounds. */
@@ -33,7 +35,7 @@ poserLesSorts(ALLIES, TOUS, GROUPE_SAUF_LANCEUR, PORTEURS, SOI_ET_ALLIES);
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-const okCast = (): CastResult => ({ cast: true, roll: 11, target: 80, sl: 4, isCritical: false, isFumble: false });
+const okCast = (): CastResult => ({ cast: true, roll: 11, target: 80, sl: drFixe(4), isCritical: false, isFumble: false });
 
 function caster(x: number, y: number, spellId: string, id = 'caster'): Combatant {
   const h = herosDeScenario(idsDeTest, 'sorcier');
@@ -47,7 +49,7 @@ function caster(x: number, y: number, spellId: string, id = 'caster'): Combatant
 }
 
 const mk = (id: string, kind: 'heros' | 'ennemi', x: number, y: number, traits: { id: string }[] = []): Combatant =>
-  (blessuresSurLeProfil({ id, label: id, name: id, kind, pos: { x, y, z: 0 }, wounds: blessuresDeBase(40), advantage: 0,
+  (blessuresSurLeProfil({ id, label: id, name: id, kind, pos: { x, y, z: 0 }, wounds: blessuresDeBase(40), advantage: elanFixe(0),
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, conditions: [], traits, talents: [], skills: [], weapons: [] })) as unknown as Combatant;
 // Ennemi hors ZdE, présent pour que le combat reste actif (une Victoire immédiate purgerait les

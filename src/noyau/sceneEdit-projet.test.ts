@@ -7,10 +7,10 @@ import { emptyScene, type Scene } from './monde/scene';
 import { addProjectScene, deleteProjectScene, duplicateProjectScene, renommeSceneDuProjet, switchProjectScene, type ProjectScenes } from './sceneEdit';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { documentDeProjet } from './worldMap';
-import { catalogueDuBanc } from './banc.testkit';
-import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
-const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
+const CAT = catalogueDeTest(LIVRE_DE_SCENE);
 
 const sc = (id: string): Scene => ({ ...emptyScene(id, 4, 4, CAT), label: id.toUpperCase() });
 const ids = (p: ProjectScenes | null) => p && { avant: p.avant.map((s) => s.id), scene: p.scene.id, apres: p.apres.map((s) => s.id) };

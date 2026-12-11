@@ -2,6 +2,7 @@
  * Un tour perdu est UN fait, émis à sa pose : l'`effet` de l'op `loseTurn` ; sa consommation à l'ouverture du tour se
  * tait (#4574). LDB 85 l.335 ; LDB 11 l.103 ; LDB 14 l.27-28
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
@@ -31,7 +32,7 @@ const TIR_RAPIDE = { kind: 'talent', id: 'tir-rapide' } as const;
 const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }, over: Partial<Combatant> = {}): Combatant =>
   blessuresSurLeProfil(combattantDeTest({
     id, label: id, kind, characteristics: { ...CHARS }, conditions: [], engagedWith: [], skills: [], talents: [], traits: [],
-    weapons: [ARC(`arc-${id}`)], advantage: 0, size: 'moyenne', pos, wounds: blessuresDeBase(200), fate: 0, fortune: 0, movement: 4,
+    weapons: [ARC(`arc-${id}`)], advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(200), fate: 0, fortune: 0, movement: 4,
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, ...over,
   }));
 
@@ -54,7 +55,7 @@ function arene(turn: number, over: { h?: Partial<Combatant>; e?: Partial<Combata
 /** L'entrée du tour perdu posé sur `c` par `entite`, au kind `kind`. */
 const pose = (c: Combatant, entite: { kind: string; id: string }, kind: CombatEvent['kind']) => ({
   kind, actorId: c.id,
-  entree: { sorte: 'fait', nom: nomDe(c), source: { entite }, fait: { genre: 'effet', cible: c.id, camp: campOf(c), op: { op: 'loseTurn' }, valeur: 1 } },
+  entree: { sorte: 'fait', nom: nomDe(c), source: { entite }, fait: { genre: 'effet', cible: c.id, camp: campOf(c), op: { op: 'loseTurn', cause: 'prise' }, valeur: 1 } },
 });
 
 /** Les évènements de `log` dont `id` est l'acteur. */
@@ -101,7 +102,8 @@ describe('la pose d’un tour perdu parle', () => {
 describe('la consommation d’un tour perdu se tait', () => {
   it('à l’ouverture de son tour, l’actif privé de son Action et de son Mouvement n’ajoute aucune entrée, son budget consommé', () => {
     const { a } = arene(0);
-    a.loseNextAction = a.loseNextMovement = { kind: 'trait', id: 'stupide' };
+    a.loseNextMovement = { kind: 'trait', id: 'stupide' };
+    a.loseNextAction = { ...a.loseNextMovement, cause: 'perdue' };
     const avant = g().battle!.log.length;
     advanceTurn(banc.getState, banc.setState);
     const b = g().battle!;

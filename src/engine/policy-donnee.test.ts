@@ -1,12 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { OPTIONAL_RULES, rule, ruleDef, resetRule, type OptionalRule } from './policy';
+import { OPTIONAL_RULES, brancherLeCatalogue, rule, ruleDef, resetRule, type OptionalRule } from './policy';
 import { books, ouvertParSaRegle, findCareerById } from '../data';
 import { ecartsDeLaRegle, schema } from '../data/schemas/defs/reglesOptionnelles';
 import { ref } from '../data/schemas/grammaire/ref';
 import { jugerSousCatalogue, parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { composer } from '../data/schemas/catalogue/catalogue';
 
 /**
  * Le registre des RÈGLES OPTIONNELLES est une DONNÉE (V9 #1318) : `src/engine/policy.ts` n'en garde
@@ -14,7 +15,8 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
  *  (a) PARITÉ — `OPTIONAL_RULES` EST le contenu de `src/data/reglesOptionnelles.json`, lu du disque
  *      ici : réinscrire le catalogue en dur dans le TS (ou l'y diverger d'une entrée) fait rouge ;
  *  (b) LECTURE — `rule(id)` rend le `default` de la donnée pour chacune des entrées (chaîne
- *      donnée → moteur), et `ruleDef(id)` retrouve l'entrée ;
+ *      donnée → moteur), lue sous une partie du cœur qui l'offre (`regleOffertePour`), et `ruleDef(id)`
+ *      retrouve l'entrée ;
  *  (c) CITATION — chaque entrée porte un `ref` dont l'abréviation est un `abbr` RÉEL de
  *      `books.json`, et aucune `ref` ne porte de justification en prose (celle d'une valeur maison
  *      va dans `maison`). Ce volet DOUBLE le cliquet décroissant de folios manquants
@@ -44,9 +46,18 @@ describe('registre des règles optionnelles — LU de src/data/reglesOptionnelle
     expect([...new Set(ids)].length).toBe(ids.length);
   });
 
-  it('LECTURE : sans surcharge, `rule(id)` rend le `default` de la donnée pour chaque entrée', () => {
+  it('LECTURE : sans surcharge, `rule(id)` rend le `default` de la donnée pour chaque entrée, sous un cœur qui l’offre', () => {
     for (const r of OPTIONAL_RULES) resetRule(r.id);
-    const divergentes = OPTIONAL_RULES.filter((r) => rule(r.id) !== r.default).map((r) => r.id);
+    /** `rule(r.id)` hors partie, ou, pour une règle réservée à un cœur, sous une partie de ce cœur composée du registre. */
+    const lue = (r: OptionalRule) => {
+      brancherLeCatalogue(r.coeur ? () => composer({ 'reglesOptionnelles.json': DISK }, { regles: {}, coeur: r.coeur }) : null);
+      try {
+        return rule(r.id);
+      } finally {
+        brancherLeCatalogue(null);
+      }
+    };
+    const divergentes = OPTIONAL_RULES.filter((r) => lue(r) !== r.default).map((r) => r.id);
     expect(divergentes).toEqual([]);
     expect(OPTIONAL_RULES.filter((r) => ruleDef(r.id) === undefined).map((r) => r.id)).toEqual([]);
   });

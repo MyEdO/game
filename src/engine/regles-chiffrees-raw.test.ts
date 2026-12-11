@@ -1,18 +1,25 @@
 import { describe, it, expect } from 'vitest';
 import { RANGEES_DE_REGLE, TESTS_DE_REGLE, type RegleChiffree, type RegleATest } from './ruleRefs';
-import { modDeRangee, rangeesDeRegle, testDeRegle } from './reglesChiffrees';
-import type { Difficulty } from './types';
+import { rangeesEnVigueur, testDeRegle, type RangeeEnVigueur } from './reglesChiffrees';
+import { composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
+import type { Difficulty, SensDuJeton } from './types';
 import { findTraitById, findQualityById, findTalentById, findSpellById } from '../data';
 import { oupsTable } from '../data/oups';
 
 /**
- * Les valeurs chiffrées LUES en donnée, confrontées au LIVRE (#1173). Un test de table : chaque rangée
- * de chaque règle chiffrée, et chaque valeur d'entité, porte le nombre imprimé à sa réf. La table couvre
+ * Les valeurs chiffrées LUES en donnée, confrontées au LIVRE (#1173), sous chaque cœur (#1816) : chaque rangée en
+ * vigueur de chaque règle chiffrée, et chaque valeur d'entité, porte le nombre imprimé à sa réf. `LIVRE` dit les
+ * rangées sous le cœur 4e, `CRB` celles des règles que le CRB republie, sous le cœur 5e ; ensemble, elles couvrent
  * EXACTEMENT le vocabulaire `RANGEES_DE_REGLE` : une rangée neuve y entre avec sa valeur du livre.
  */
-type Attendu = { mod: number; seuil?: number; plafond?: number; ref: string };
+type Attendu = { mod: number; echelle?: 'dr' | 'source'; sens?: SensDuJeton; seuil?: number; plafond?: number; plafondMetres?: number; ref: string };
+type TableDuCoeur = { [R in RegleChiffree]?: Partial<Record<(typeof RANGEES_DE_REGLE)[R][number], Attendu>> };
 
-const LIVRE: { [R in RegleChiffree]: Record<(typeof RANGEES_DE_REGLE)[R][number], Attendu> } = {
+const CAT_4E: Catalogue = composer(BIBLIOTHEQUE, { regles: {} });
+const CAT_5E: Catalogue = composer(BIBLIOTHEQUE, { regles: {}, coeur: '5e' });
+
+const LIVRE: Required<TableDuCoeur> = {
   'lieu-de-l-entretien-du-navire': {
     'en-mer': { mod: -20, ref: 'MDG 15 l.302-306' },
     'chantier-specialise': { mod: 20, ref: 'MDG 15 l.302-306' },
@@ -34,15 +41,42 @@ const LIVRE: { [R in RegleChiffree]: Record<(typeof RANGEES_DE_REGLE)[R][number]
   'tir-en-mouvement': { 'tir-en-mouvement': { mod: -10, ref: 'LDB 14 l.52-86' } },
   'tir-dans-un-combat-au-corps-a-corps': { 'tir-dans-la-melee': { mod: -20, ref: 'LDB 14 l.116' } },
   'cible-en-contrebas': { 'en-contrebas': { mod: -10, ref: 'LDB 14 l.52-86' } },
+  'cible-sous-couverture': {
+    imparfaite: { mod: -10, ref: 'LDB 14 l.52-86' },
+    moyenne: { mod: -20, ref: 'LDB 14 l.52-86' },
+    totale: { mod: -30, ref: 'LDB 14 l.52-86' },
+  },
+  'taille-cible-au-tir': {
+    minuscule: { mod: -30, ref: 'LDB 14 l.118-131' },
+    tresPetite: { mod: -20, ref: 'LDB 14 l.118-131' },
+    petite: { mod: -10, ref: 'LDB 14 l.118-131' },
+    moyenne: { mod: 0, ref: 'LDB 14 l.118-131' },
+    grande: { mod: 20, ref: 'LDB 14 l.118-131' },
+    enorme: { mod: 40, ref: 'LDB 14 l.118-131' },
+    monstrueuse: { mod: 60, ref: 'LDB 14 l.118-131' },
+  },
+  'tir-sous-la-pluie': { pluie: { mod: -10, ref: 'EDOC 08 l.76' } },
+  'tir-sous-la-pluie-diluvienne': { 'pluie-diluvienne': { mod: -20, ref: 'EDOC 08 l.82' } },
   'combat-monte': {
     'cible-plus-petite': { mod: 20, ref: 'LDB 14 l.180' },
     'cibler-le-cavalier': { mod: -10, ref: 'LDB 14 l.181' },
     'esquive-a-cheval': { mod: -20, ref: 'LDB 14 l.184' },
   },
   'possession-pas-a-sa-taille': { 'possession-pas-a-sa-taille': { mod: -20, ref: 'ADE II 2 l.753' } },
-  'cible-dissimulee': { obscurite: { mod: -20, ref: 'LDB 14 l.75' } },
+  'cible-dissimulee': {
+    penombre: { mod: -20, ref: 'LDB 14 l.75' },
+    noir: { mod: -30, ref: 'LDB 14 l.85' },
+    'combat-rapproche-dans-le-noir': { mod: -20, ref: 'LDB 14 l.79' },
+  },
   'climat-extreme': { 'climat-extreme': { mod: -20, ref: 'LDB 14 l.76' } },
-  'neige-eau-terrain-difficile': { 'neige-eau-terrain-difficile': { mod: -30, ref: 'LDB 14 l.82' } },
+  'neige-eau-terrain-difficile': {
+    profond: { mod: -30, ref: 'LDB 14 l.82' },
+    'esquive-en-terrain-profond': { mod: -30, ref: 'LDB 14 l.82' },
+  },
+  'espace-clos': {
+    'allonge-superieure': { mod: -20, ref: 'LDB 14 l.74' },
+    'parade-allonge-superieure': { mod: -20, ref: 'LDB 14 l.74' },
+  },
   empoignade: {
     'avantage-le-plus-faible': { mod: 20, ref: 'LDB 14 l.169' },
     'avantage-le-plus-fort': { mod: 10, ref: 'LDB 14 l.169' },
@@ -54,27 +88,103 @@ const LIVRE: { [R in RegleChiffree]: Record<(typeof RANGEES_DE_REGLE)[R][number]
     longue: { mod: -10, plafond: 2, ref: 'LDB 62 l.200-206' },
     extreme: { mod: -30, plafond: 3, ref: 'LDB 62 l.200-206' },
   },
-  'main-secondaire': { 'main-secondaire': { mod: -20, ref: 'LDB 14 l.78' } },
+  'main-secondaire': {
+    'main-secondaire': { mod: -20, ref: 'LDB 14 l.78' },
+    'parade-main-secondaire': { mod: -20, ref: 'LDB 14 l.78' },
+  },
   'retenue-du-gantelet-verrouille': { retenue: { mod: -20, ref: 'AA 08 l.236' } },
   'taille-modificateurs-en-combat': { 'plus-petit': { mod: 10, ref: 'LDB 85 l.366' } },
+  'defense-contre-les-grosses-creatures': {
+    'ecart-1': { mod: -2, echelle: 'dr', seuil: 1, ref: 'LDB 85 l.370' },
+    'ecart-2': { mod: -4, echelle: 'dr', seuil: 2, ref: 'LDB 85 l.370' },
+    'ecart-3': { mod: -6, echelle: 'dr', seuil: 3, ref: 'LDB 85 l.370' },
+    'ecart-4': { mod: -8, echelle: 'dr', seuil: 4, ref: 'LDB 85 l.370' },
+    'ecart-5': { mod: -10, echelle: 'dr', seuil: 5, ref: 'LDB 85 l.370' },
+    'ecart-6': { mod: -12, echelle: 'dr', seuil: 6, ref: 'LDB 85 l.370' },
+  },
   'allonge-longueur-d-arme': { 'arme-plus-longue': { mod: -10, ref: 'LDB 62 l.172' } },
   'equipe-incomplete-machine-de-guerre': { 'equipe-incomplete': { mod: -20, ref: 'ADE II 8 l.233' } },
   avantage: { 'par-point': { mod: 10, ref: 'LDB 14 l.215' } },
   'allure-forcee-attelage': { 'par-km': { mod: -10, ref: 'EDOC 07 l.229' } },
+  soutien: {},
+  desengagement: {},
 };
 
-describe('règles chiffrées — la donnée porte le nombre du livre', () => {
-  for (const regle of Object.keys(LIVRE) as RegleChiffree[]) {
-    const attendues = LIVRE[regle] as Record<string, Attendu>;
+const CRB: TableDuCoeur = {
+  'portee-d-une-arme': {
+    'bout-portant': { mod: 2, echelle: 'dr', plafondMetres: 4, ref: 'CRB 036 l.158 ; CRB 086 l.126' },
+    courte: { mod: 1, echelle: 'dr', plafond: 0.5, ref: 'CRB 036 l.158' },
+    moyenne: { mod: 0, echelle: 'dr', plafond: 1, ref: 'CRB 036 l.158' },
+    longue: { mod: -1, echelle: 'dr', plafond: 2, ref: 'CRB 036 l.158' },
+    extreme: { mod: -2, echelle: 'dr', plafond: 3, ref: 'CRB 036 l.158' },
+  },
+  viser: { viser: { mod: 1, echelle: 'dr', ref: 'CRB 036 l.160' } },
+  'viser-une-localisation': { localisation: { mod: -2, echelle: 'dr', ref: 'CRB 036 l.179' } },
+  'superiorite-numerique': {
+    'deux-contre-un': { mod: 1, echelle: 'dr', seuil: 2, ref: 'CRB 036 l.167' },
+    encercle: { mod: 2, echelle: 'dr', ref: 'CRB 036 l.167' },
+  },
+  'tir-en-mouvement': { 'tir-en-mouvement': { mod: -1, echelle: 'dr', ref: 'CRB 036 l.161' } },
+  'cible-en-contrebas': {
+    'en-hauteur': { mod: 1, echelle: 'dr', ref: 'CRB 036 l.169' },
+    'en-contrebas': { mod: -1, echelle: 'dr', ref: 'CRB 036 l.171' },
+  },
+  'main-secondaire': { 'main-secondaire': { mod: -2, echelle: 'dr', ref: 'CRB 036 l.170' } },
+  'cible-sous-couverture': { 'couvert-ou-a-terre': { mod: -1, echelle: 'dr', ref: 'CRB 036 l.159' } },
+  'cible-dissimulee': {
+    penombre: { mod: -1, echelle: 'dr', ref: 'CRB 036 l.160' },
+    noir: { mod: -3, echelle: 'dr', ref: 'CRB 036 l.160' },
+    obscurite: { mod: 0, echelle: 'source', sens: 'desavantage', ref: 'CRB 024 l.31' },
+  },
+  'tir-dans-un-combat-au-corps-a-corps': { 'tir-dans-la-melee': { mod: 0, echelle: 'source', sens: 'desavantage', ref: 'CRB 036 l.203' } },
+  'tirer-dans-le-tas': { groupe: { mod: 0, echelle: 'source', sens: 'avantage', seuil: 6, ref: 'CRB 036 l.199' } },
+  desengagement: { 'en-surnombre': { mod: 0, echelle: 'source', sens: 'desavantage', ref: 'CRB 035 l.49' } },
+  'climat-extreme': { 'climat-extreme': { mod: -3, echelle: 'dr', ref: 'CRB 036 l.160' } },
+  'neige-eau-terrain-difficile': {
+    profond: { mod: -1, echelle: 'dr', ref: 'CRB 036 l.167' },
+    boue: { mod: -1, echelle: 'dr', ref: 'CRB 036 l.167' },
+  },
+  'espace-clos': {
+    'allonge-moyenne': { mod: -1, echelle: 'dr', ref: 'CRB 036 l.168' },
+    'allonge-superieure': { mod: -2, echelle: 'dr', ref: 'CRB 036 l.168' },
+  },
+  'taille-cible-au-tir': {
+    'plus-grand': { mod: 1, echelle: 'dr', ref: 'CRB 036 l.157' },
+    monstrueux: { mod: 2, echelle: 'dr', ref: 'CRB 036 l.157' },
+    'plus-petit': { mod: -1, echelle: 'dr', ref: 'CRB 036 l.157' },
+  },
+  'tir-sous-la-pluie': { pluie: { mod: -2, echelle: 'dr', ref: 'CRB 036 l.160' } },
+  'tir-sous-la-pluie-diluvienne': { 'pluie-diluvienne': { mod: -2, echelle: 'dr', ref: 'CRB 036 l.160' } },
+  soutien: { aide: { mod: 0, echelle: 'source', sens: 'avantage', ref: 'CRB 024 l.144' } },
+  'defense-contre-les-grosses-creatures': { 'ecart-1': { mod: -2, echelle: 'dr', seuil: 1, ref: 'CRB 115 l.230' } },
+  'allonge-longueur-d-arme': { 'parade-arme-plus-longue': { mod: 1, echelle: 'dr', ref: 'CRB 086 l.47 ; CRB 036 l.144' } },
+};
+
+const lue = (r: RangeeEnVigueur): Omit<Attendu, 'ref'> => ({
+  mod: r.mod, echelle: r.echelle === 'valeur' ? undefined : r.echelle, sens: r.rangee.sens, seuil: r.rangee.seuil, plafond: r.rangee.plafond, plafondMetres: r.rangee.plafondMetres,
+});
+
+function confronter(table: TableDuCoeur, cat: Catalogue): void {
+  for (const regle of Object.keys(table) as RegleChiffree[]) {
+    const attendues = table[regle] as Record<string, Attendu>;
     it(`${regle} : rangées et valeurs du livre`, () => {
-      const lues = rangeesDeRegle(regle);
+      const lues = rangeesEnVigueur(entreeDe('regles', regle, cat)!, cat);
       expect(lues.map((r) => r.id)).toEqual(Object.keys(attendues));
       for (const r of lues) {
-        const a = attendues[r.id];
-        expect({ mod: modDeRangee(r), seuil: r.seuil, plafond: r.plafond }, `${regle}/${r.id} — ${a.ref}`)
-          .toEqual({ mod: a.mod, seuil: a.seuil, plafond: a.plafond });
+        const { ref, ...a } = attendues[r.id];
+        expect(lue(r), `${regle}/${r.id} — ${ref}`).toEqual({ echelle: undefined, sens: undefined, seuil: undefined, plafond: undefined, plafondMetres: undefined, ...a });
       }
     });
+  }
+}
+
+describe('règles chiffrées — la donnée porte le nombre du livre, sous le cœur 4e', () => confronter(LIVRE, CAT_4E));
+describe('règles chiffrées — la donnée porte le nombre du CRB, sous le cœur 5e', () => confronter(CRB, CAT_5E));
+
+it('les deux tables couvrent exactement le vocabulaire des rangées', () => {
+  for (const regle of Object.keys(RANGEES_DE_REGLE) as RegleChiffree[]) {
+    const couvertes = new Set([...Object.keys(LIVRE[regle]), ...Object.keys(CRB[regle] ?? {})]);
+    expect([...couvertes].sort(), regle).toEqual([...RANGEES_DE_REGLE[regle]].sort());
   }
 });
 

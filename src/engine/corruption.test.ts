@@ -2,6 +2,7 @@
  * Corruption & mutations — moteur pur (LDB 19) : gains par exposition, seuil,
  * d100 corps/esprit par espèce, limites, lecture des effets de mutation.
  */
+import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Combatant } from './types';
 import { makeRNG } from './dice';
@@ -18,6 +19,8 @@ import { effectiveMovement } from './encumbrance';
 import { desDuTest } from './dice.testkit';
 import { groupesDe } from './groups';
 import { blessuresSurLeProfil, blessuresDeBase, profilDeTest } from './combattantDeTest.testkit';
+import { attacherLaMutation } from './items';
+import { faitsDe, type Applique } from './faits';
 
 type TableDeNature = NonNullable<LivreDeTest['mutation-nature.json']>[number];
 type Race = TableDeNature['race'];
@@ -98,7 +101,7 @@ function hero(p: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
     id: 'h', label: 'Cobaye', kind: 'heros',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 42, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 },
-    wounds: blessuresDeBase(12, 10), advantage: 0, conditions: [], movement: 4,
+    wounds: blessuresDeBase(12, 10), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [], talents: [],
     ...p,
@@ -358,5 +361,20 @@ describe('plancher d’un charMod, figé à l’attache (EDO 11 l.190 ; #1853)',
     expect(c.mutations).toEqual([]);
     attachMutation(c, cretin(), desDuTest, cat);
     expect(effectiveChar(c, 'intelligence', cat)).toBe(10);
+  });
+});
+
+// LDB 19 l.76 ; LDB 85 l.245
+describe('`attacherLaMutation` dit la mutation acquise, puis ce que son rapprochement fait aux Blessures', () => {
+  it('le fait `mutation`, puis la perte de Blessures qu’impose l’Endurance retirée', () => {
+    const c = hero();
+    const a: Applique = [];
+    const avecMainsNues = catalogueDeTest({ 'trappings.json': [{
+      id: 'mains-nues', type: 'trappings', label: 'Mains nues', categorie: 'melee', subType: null,
+      availability: null, qualities: [], price: null, source, unarmed: true, damage: { plusBF: true, flat: 0 },
+    }] });
+    attacherLaMutation(c, { type: 'mutations', id: 'chair-flasque', label: 'Chair flasque', desc: '', kind: 'physique', roll: 8, passive: [{ op: 'charMod', characteristic: 'endurance', mod: -20 }] }, desDuTest, a, avecMainsNues);
+    expect(faitsDe(a).map((f) => f.genre)).toEqual(['mutation', 'blessures']);
+    expect(faitsDe(a)[0]).toEqual({ genre: 'mutation', cible: 'h', camp: 'groupe', id: 'chair-flasque', valeur: 1 });
   });
 });

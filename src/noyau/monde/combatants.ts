@@ -22,7 +22,7 @@ import { ecrireLeCorpsDeLaBete } from '../../engine/possession';
 import { entreeDeFait, type FaitApplique } from '../../engine/faits';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { garanti } from '../../lib/garanti';
-import { membreSoumisALEntretien, possessionLaOuEstLeGroupe, reserveDuHeros } from '../compagnies';
+import { membreSoumisALEntretien, membresDeLaCompagnieDuGroupe, possessionLaOuEstLeGroupe, reserveDuHeros } from '../compagnies';
 
 /** Le report de fin de rencontre est-il fait (`battle.over`, posé après `finalizeBattle`) ? #4860 */
 export function apresLeReport(s: Pick<Jeu, 'battle'>): boolean {
@@ -116,8 +116,8 @@ export function avecLaBataille(s: Pick<Jeu, 'battle'>, hors: readonly Combatant[
  * qu'un siège le tient. La possession, elle, ne connaît pas cette frontière : `net.ownership` est
  * keyée par id, sans égard au combat en cours.
  *
- * EXPORTÉ (#1426) pour la porte des jets (`rollSeam`), qui résout les MÊMES porteurs : le côté d'une
- * requête (`resolveMonoSide`) et le porteur d'une rangée de bande (`rowSurfacee`). Possession, surface
+ * EXPORTÉ (#1426) pour la porte des jets (`rollSeam`), qui résout les MÊMES porteurs : l'acteur d'une
+ * requête (`buildMonoStep`) et le porteur d'une rangée de bande (`rowSurfacee`). Possession, surface
  * et valeur d'un dé ne peuvent pas répondre depuis deux univers différents.
  */
 export function porteurParId(s: Jeu & Partial<CatalogueDeLaPartie>, id: string): Combatant | undefined {
@@ -143,6 +143,15 @@ export function betesHorsRencontre(s: Pick<Jeu, 'battle' | 'party' | 'possession
   if (s.battle) return [];
   const betes = s.possessions.filter((p): p is Possession & { nature: 'bete' } => p.nature === 'bete' && s.party.some((h) => h.id === p.ownerId) && possessionLaOuEstLeGroupe(s, p));
   return betes.length ? betes.map((p) => tablesPosees().projeterLaBeteHorsRencontre(p, s.catalogue)) : [];
+}
+
+/** Les porteurs du groupe : hors rencontre, les membres de la compagnie du groupe (`membresDeLaCompagnieDuGroupe`), puis
+ *  les bêtes qui le suivent (`betesHorsRencontre`) ; en rencontre, ses héros et ses bêtes en jeu. Les patients de
+ *  l'infirmerie, et ceux qu'expose une feuille `porteurs`. LDB 09 l.521 ; Lustria 87 l.51 ; MyEdO/game#5251 ; #6145 */
+export function porteursDuGroupe(s: Pick<Jeu, 'battle' | 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe'> & Partial<CatalogueDeLaPartie>): Combatant[] {
+  if (!s.battle) return [...membresDeLaCompagnieDuGroupe(s), ...betesHorsRencontre(s)];
+  const duGroupe = (id: string) => s.party.some((h) => h.id === id);
+  return acteursEnJeu(s).filter((c) => duGroupe(c.id) || s.possessions.some((p) => p.uid === c.id && p.nature === 'bete' && duGroupe(p.ownerId)));
 }
 
 /** Le registre des possessions où chaque bête hors rencontre (`betesHorsRencontre`) a repris l'état de corps de sa
@@ -209,7 +218,7 @@ export function estDebout(h: Combatant): boolean {
 /**
  * ÉQUIPAGE APTE : la POPULATION des postes de bord (barre, rame, rôle d'équipage, moteur), hors
  * d'action exclus (`isOutOfAction`, LDB 16 l.113 ; MDG 14 l.39). Population, pas élection : qui MÈNE
- * un Test se choisit par `partyBest` (`peutTenter`, `engine/skills.ts`).
+ * un Test se désigne par la porte du Test de groupe (`candidatsDuTest`, `noyau/rollSeam.ts`).
  */
 export function equipageApte(party: readonly Combatant[]): Combatant[] {
   return party.filter((h) => !isOutOfAction(h));

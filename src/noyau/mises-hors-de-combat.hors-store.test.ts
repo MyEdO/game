@@ -31,6 +31,7 @@ import { porteurParId } from './monde/combatants';
 import { resolveRecoverTest } from './combat/recover';
 import type { Combatant } from '../engine/types';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
+import { drFixe } from '../engine/tests.testkit';
 
 /** Un Trait témoin : chaque déclencheur pose son État marqueur sur son porteur. */
 type TraitDeTest = NonNullable<LivreDeTest['traits.json']>[number];
@@ -138,7 +139,7 @@ describe('#5347 — un chemin à auteur connu : `onSlain`, `onKill` et le fait',
     E.important = true;
     E.wounds.current = 1;
     imposerLesD100(50, 99, 99, 99, 99);
-    const mres = evaluateMissile(H, E, PROJECTILE, { cast: true, roll: 44, target: 60, sl: 4, isCritical: false, isFumble: false }, undefined, 0, cat());
+    const mres = evaluateMissile(H, E, PROJECTILE, { cast: true, roll: 44, target: 60, sl: drFixe(4), isCritical: false, isFumble: false }, undefined, 0, cat());
     applyCast(g, banc.setState, H, [E], PROJECTILE, mres, true, undefined, undefined);
     expectHorsDeCombatPar(E, H);
   });

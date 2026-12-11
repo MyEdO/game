@@ -14,6 +14,7 @@ import {
   bonusDe,
   effectiveMaxWounds,
   peutTenter,
+  cibleDuTest,
   probabiliteDeReussite,
   testValue,
   weaponSkillId,
@@ -23,7 +24,8 @@ import {
   characteristics,
   findCreatureById,
   findSpellById,
-  findTalentById,
+  catalogueDu,
+  entreeDe,
   levelsForCareer,
   refLabel,
   spells,
@@ -165,8 +167,8 @@ export function effetEnCombat(
     ({
       label, attaque, avant, apres,
       chances: {
-        avant: Math.round(100 * probabiliteDeReussite(avant)),
-        apres: Math.round(100 * probabiliteDeReussite(apres)),
+        avant: Math.round(100 * probabiliteDeReussite(cibleDuTest(avant))),
+        apres: Math.round(100 * probabiliteDeReussite(cibleDuTest(apres))),
       },
     });
   const tenues = armes.map((id) => ({ id, m: maniement(c, id) }));
@@ -180,12 +182,15 @@ export function effetEnCombat(
   };
 }
 
+/** Le Talent `id` sous sa forme effective, celle du catalogue du processus (`catalogueDu`). */
+const talentEffectif = (id: string) => entreeDe('talents', id, catalogueDu({}));
+
 /** Les Compétences qu'un combat automatique teste. */
 export const COMPETENCES_DU_COMBAT = new Set(['corps-a-corps', 'projectiles', 'esquive', 'calme', 'resistance', 'focalisation', 'priere', 'athletisme', 'intimidation']);
 /** Le Talent agit-il dans un combat automatique : effet de combat, passif, effets, trait conféré, domaine ou voie de
  *  lanceur, ou bonus non manuel à un Test qu'un combat lance (`talents.json`) ? */
 export function talentDeCombat(id: string): boolean {
-  const t = findTalentById(id);
+  const t = talentEffectif(id);
   if (!t) return false;
   if (t.combat || t.passive || t.effects || t.confereTrait || t.grantsArcaneDomain) return true;
   return (t.test?.matches ?? []).some((m) => !('manual' in m && m.manual) && 'skill' in m && !!m.skill && COMPETENCES_DU_COMBAT.has(m.skill.id));
@@ -202,7 +207,7 @@ export const nomDeCompetence = (ref: { id: string; spec?: string }): string => r
 export const nomDeTalent = (ref: { id: string; spec?: string }): string => refLabel('talents', ref);
 
 /** Ce que le livre dit d'un Talent (`talents.json`) : son texte, verbatim. */
-export const texteDuTalent = (id: string): string => findTalentById(id)?.desc ?? '';
+export const texteDuTalent = (id: string): string => talentEffectif(id)?.desc ?? '';
 
 /** Ce que le livre dit d'un sort ou d'une prière (`spells.json`) : sa nature (école, dieu, NI) et son texte, verbatim. */
 export function ficheDuSort(id: string): { label: string; nature: string; texte: string } {
@@ -224,12 +229,17 @@ export const sortsDeLaVoie = (talent: 'magie-des-arcanes' | 'invocation', spec: 
   return spells.filter((s) => talentOuvre({ kind, spec }, s) && (s.family !== 'arcane' || !s.domainId || s.domainId.id === spec) && spellSupportOf(s) !== 'narratif').map((s) => s.id);
 };
 
-/** Les sorts que le plan de carrière de `carriere` fait apprendre (`planDe`, `pasDuPlan`) et que le Talent `talent`
- *  spécialisé en `spec` ouvre (`sortsDeLaVoie`), chacun au niveau de carrière où le plan le place. MyEdO/game#6002 */
+/** Les sorts de la voie du Talent `talent` spécialisé en `spec` (`sortsDeLaVoie`) au plan de carrière de `carriere`
+ *  (`planDe`, `pasDuPlan`) : ceux que le plan fait apprendre, chacun au niveau où il le place ; si le plan n'en nomme
+ *  aucun, tous ceux de la voie, au niveau où le plan nomme le Talent. MyEdO/game#6002 ; MyEdO/game#6622 */
 export function sortsDuPlan(carriere: string, talent: 'magie-des-arcanes' | 'invocation', spec: string): { id: string; niveau: number }[] {
   const plan = planDe({ career: carriere });
+  const pas = plan ? pasDuPlan(plan) : [];
   const ouverts = sortsDeLaVoie(talent, spec);
-  return (plan ? pasDuPlan(plan) : []).flatMap(({ niveau, achat }) => (achat.genre === 'sort' && ouverts.includes(achat.id) ? [{ id: achat.id, niveau }] : []));
+  const nommes = pas.flatMap(({ niveau, achat }) => (achat.genre === 'sort' && ouverts.includes(achat.id) ? [{ id: achat.id, niveau }] : []));
+  if (nommes.length) return nommes;
+  const niveau = pas.find(({ achat }) => achat.genre === 'talent' && achat.ref.id === talent)?.niveau;
+  return niveau === undefined ? [] : ouverts.map((id) => ({ id, niveau }));
 }
 
 /** Les possessions sélectionnées par le profil de recrutement, sous le catalogue `cat`, avec les branches tirées à la graine `graine`. */

@@ -17,7 +17,7 @@
  *    + BE/jour inconditionnel — le canon ne module PAS la récupération par la qualité du lit ;
  *  - Prix et chambres : LDB 66 l.12-16, l.28 (`CHAMBRES`, `prixDuCouchage`) ; qualité : `QUALITE_DU_REPOS` (LDB 66 l.5) ;
  *  - Couchages d'un établissement : ACE 04 l.247 (`PendingRest.couchages`) ;
- *  - Dehors : Exposition (LDB 18 l.327-334 — engine/exposure) selon `activeExposureSeverity` (combatFlow) ;
+ *  - Dehors : Exposition (LDB 18 l.326-334 — engine/exposure) selon `expositionDeLaNuit` (combatFlow) ;
  *  - Faim (LDB 18 l.337-343) : un héros sans pitance ne récupère pas (engine/provisions).
  */
 import type { IdDeLieu } from '../lib/idDeLieu';
@@ -27,6 +27,7 @@ import type { restPlacesSchema } from '../data/schemas/defs-scenes/scene';
 import type { Combatant } from '../engine/types';
 import type { RNG } from '../engine/dice';
 import { nomDe } from '../engine/nom';
+import { cibleMesuree } from '../engine/tests';
 import type { RollBreakdown } from '../engine/combat';
 import { ligneDeTexte, type EntreeDuJournal, type RecapTone } from '../engine/journal';
 import { battleRng } from './battleRng';
@@ -34,7 +35,7 @@ import { betesHorsRencontre, porteurParId, possessionEnJeu } from './monde/comba
 import { membresDeLaCompagnieDuGroupe } from './compagnies';
 import { touchActors } from './combatOrParty';
 import { reposDeLaScene } from './monde/scene';
-import { partyAssisted, partyBest, peutTenter, testValue } from '../engine/skills';
+import { peutTenter, testValue } from '../engine/skills';
 import { designeGaranti } from './ligneDeJet';
 import { soberUpDissipate, soberUpHangover } from '../engine/drunkenness';
 import { addCondition, COND, faitsDesPoses, hasCondition, loseWounds } from '../engine/conditions';
@@ -54,21 +55,17 @@ import { applyFractureEnd } from '../engine/trauma';
 import type { DeferredUpkeepTest } from './upkeep';
 import {
   exposureTestCount,
-  expireOnRespite,
-  exposureShelterFromTent,
-  applyExposureFailure,
-  exposureCoatMods,
+  fixerLEcheanceDExposition,
   heaviestPossession,
   dropHeaviestPossession,
-  type ExposureSeverity,
   type ExposureKind,
 } from '../engine/exposure';
 import { effectiveChar, bonus } from '../engine/characteristics';
 import { applyForcedMarch } from '../engine/travel';
 import { startCascade, runCascadeImmediate, confierLaHalte } from './cascade';
-import { nightBands, bandeDeNuit, nightRowId, genuineExposureFail, nextExposureWave, exposureWaveBand } from './nightBands';
+import { nightBands, bandeDeNuit, genuineExposureFail, nextExposureWave, exposureWaveBand } from './nightBands';
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
-import { monoStep, choiceStep, displayStep, pousseSi, tableStep } from './rollSeam';
+import { monoStep, choiceStep, displayStep, pousseSi, tableStep, testeurDOffice } from './rollSeam';
 import { jouerLaRangee } from './rangeesDeTable';
 import { enjeuDuTirage } from './verdictsDInterlude';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
@@ -93,8 +90,9 @@ import { etapesDuTrainDeVie, offrirLeTrainDeVie } from './trainDeVie';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { comptePorteursDeSuite, confierLaSuite, jouerLesClotures, MAIN_RENDUE } from './combatEffects';
 import { checkPartyWiped } from './partyWipe';
+import { appliquerLEchecDExposition } from './echecDExposition';
 import { continueTravelAfterNight } from './travelFlow';
-import { activeExposureSeverity } from './combatFlow';
+import { expositionDeLaNuit } from './combatFlow';
 import { bus, EVT } from './bus';
 import type { Jeu } from './etat';
 
@@ -359,8 +357,8 @@ function groupesDeLaNuit(get: Get, set: Set, p: PendingRest): PorteurABord[][] {
 
 // ── CASCADE de NUIT (régime SÉQUENTIEL influençable, cf. cascade.ts) : chaque jet subi devient une
 //    ÉTAPE (Lancer → Chance/Résilience → Valider, qui VERROUILLE le jet avant le suivant). La
-//    CONSÉQUENCE par `kind` réutilise les primitives PURES (applyRecoveryDay, applyExposureFailure…)
-//    — zéro duplication de formule vs la nuit eager (sleepParty/restRecovery). Une défaillance
+//    CONSÉQUENCE par `kind` réutilise les primitives PURES (applyRecoveryDay…) et l'échec d'Exposition unique
+//    (`appliquerLEchecDExposition`) — zéro duplication de formule vs la nuit eager (sleepParty/restRecovery). Une défaillance
 //    impacte la suite (escalade Exposition, abri → nombre de jets) → c'est pourquoi c'est séquentiel.
 
 /** Symptôme JOUÉ par un Test d'entretien différé, quand le producteur en nomme un — l'ENTRÉE que la
@@ -369,54 +367,38 @@ function symptomOf(meta: CascadeStepMeta | undefined): string | undefined {
   return typeof meta?.symptomId === 'string' ? meta.symptomId : undefined;
 }
 
-/** BANDE d'Exposition au froid des campeurs — PREMIÈRE vague seulement (`count` = nombre TOTAL de
- *  vagues, déroulées ensuite par `nextExposureWave`). Insérée par l'abri. */
-function buildExposureBand(party: Combatant[], camperIds: string[], count: number, cat: Catalogue): BuiltCascadeStep[] {
-  const steps: BuiltCascadeStep[] = [];
-  for (const id of camperIds) {
-    const h = party.find((x) => x.id === id);
-    if (!h) continue;
-    // Exposition = « Test de Résistance » (`LDB 18 l.328`) : la valeur est celle de la porte
-    // (`testValue`, États compris — `LDB 16 l.125`). La pénalité maison « sans manteau » pèse SUR LA
-    // CIBLE, en ligne nommée (`exposureCoatMods`), plus fondue par un helper.
-    const coat = exposureCoatMods(h).mods ?? [];
-    const st = monoStep({ id: `expo-${id}`, kind: 'exposition-nocturne', actor: h, label: t('step.exposition'), icon: 'repos/froid',
-      rollLabel: SKILL_RESISTANCE(cat), difficulty: 'intermediaire',
-      stake: stakeRef('nuit', 'exposition-nocturne', undefined, cat),
-      ligne: { test: { skill: { id: 'resistance' } }, surLaCible: coat } }, cat);
-    pousseSi(steps, st);
-  }
-  return exposureWaveBand(steps, 'froid', count);
+/** BANDE d'Exposition des campeurs `camperIds` sous l'Exposition `nuit` de la nuit (`expositionDeLaNuit`), `tests`
+ *  vagues. LDB 18 l.326-334 */
+function buildExposureBand(
+  get: Get, camperIds: readonly string[], nuit: ReturnType<typeof expositionDeLaNuit>, tests: number,
+): ReturnType<typeof exposureWaveBand> {
+  const { party, catalogue } = get();
+  if (!nuit.temperature || tests <= 0) return { bande: [], applique: [] };
+  const campeurs = camperIds.flatMap((id) => party.filter((h) => h.id === id));
+  return exposureWaveBand(campeurs, {
+    route: 'exposition-nocturne', volet: nuit.temperature.volet, difficulte: nuit.temperature.difficulte, vagues: tests, temperature: nuit.temperature.id, etape: null,
+    stake: stakeRef('nuit', 'exposition-nocturne', undefined, catalogue),
+  }, catalogue);
 }
 
-// LES DEUX ROUTES de l'Exposition (`EXPOSURE_BAND_KINDS`) partagent LA conséquence — une déclaration de
-// plus, jamais une seconde implémentation : c'est la ROUTE qui diffère (ordres de traversée), pas la règle.
-const appliquerLExposition = bandeDeNuit((_get, _set, band, row, hero) => {
-  // Volet froid/chaleur (l.330/334) porté par la BANDE (`meta.kind`) — défaut froid (nuit de repos). La peau
-  // de phoque (MDG 14 l.277) retient l'échec de justesse AU FROID (+1 DR) : un échec ainsi tenu ne compte
-  // NI comme conséquence NI dans l'escalade — comme le chemin eager `exposureNight`.
-  const kind = (band.meta?.kind as ExposureKind) ?? 'froid';
+/** L'applier commun des routes d'Exposition (`EXPOSURE_BAND_KINDS`). LDB 18 l.330-334 ; MDG 14 l.277 */
+const appliquerLExposition = bandeDeNuit((get, set, band, row, hero) => {
+  const kind = band.meta?.kind as ExposureKind;
+  fixerLEcheanceDExposition(hero, get().gameTime, get().catalogue);
   if (!genuineExposureFail(hero, kind, row.result)) {
-    const held = !row.result!.success; // échec de justesse tenu par la peau de phoque
+    const held = !row.result!.success;
     return { applique: [ligneDeTexte(held
-      ? t('rf.sealskinHeld', { name: nomDe(hero) })
+      ? t('exp.sealskinHeld', { name: nomDe(hero) })
       : t('rf.exposureEndured', { name: nomDe(hero), what: kind === 'froid' ? t('rf.cold') : t('rf.heat') }))] };
   }
-  // Escalade CUMULATIVE (l.330/334) : le rang de l'échec est une DONNÉE DE LA RANGÉE, dotée à la
-  // construction de la vague (`nextExposureWave`) — donc APRÈS les délestages de la vague précédente.
-  const priorFails = Number(row.meta?.priorFails ?? 0);
-  // CHALEUR (LDB 18 l.332) : « Vous débarrasser d'une Possession lourde annule 1 Test échoué » — choix
-  // du JOUEUR, offert seulement s'il reste une Possession lourde à jeter (aucun seuil inventé, cf.
-  // `heaviestPossession`). Sans Possession lourde (ou au FROID, silence du RAW sur ce point) : conséquence
-  // immédiate, comportement inchangé.
+  // LDB 18 l.332
   const heavy = kind === 'chaleur' ? heaviestPossession(hero) : undefined;
   const drop = heavy ? choiceStep({
     id: `${band.id}-${row.id}-drop`, kind: 'exposition-delestage', actorId: hero.id, icon: 'objet/divers',
     label: t('step.possessionLourde'),
     options: [{ key: 'jeter', label: t('opt.jeter', { quoi: heavy.label }) }, { key: 'garder', label: t('opt.garderPaquetage') }],
-    defaultChoice: 'garder', // consommé par `runCascadeImmediate` (repos multi-jours) — `resolveRemainingCascade`
-    // (« Tout résoudre ») s'arrête TOUJOURS sur ce choix depuis 249e931f, n'applique plus JAMAIS de défaut
-    meta: { failNumber: priorFails + 1, cancelsRowId: nightRowId(band, row) },
+    defaultChoice: 'garder', // consommé par `runCascadeImmediate` (repos multi-jours)
+    ...(band.meta?.temperature ? { meta: { temperature: band.meta.temperature } } : {}),
   }) : undefined;
   if (heavy && drop) {
     return {
@@ -424,11 +406,10 @@ const appliquerLExposition = bandeDeNuit((_get, _set, band, row, hero) => {
       insert: [drop],
     };
   }
-  return { applique: applyExposureFailure(hero, priorFails + 1, battleRng(), kind).log };
-}, (get, _set, band, ctx, drops) => {
-  // Les délestages restent MONO (un CHOIX ne se joue pas en rangée) et la vague SUIVANTE ne se
-  // construit qu'APRÈS eux — c'est le dernier délestage qui la déclenche (`meta.nextWaveOf`).
-  if (!drops.length) return nextExposureWave(get, band, ctx.steps);
+  return appliquerLEchecDExposition(get, set, hero, kind, band.meta?.temperature);
+}, (_get, _set, band, _ctx, drops) => {
+  // La vague suivante se construit après les délestages : le dernier la déclenche (`meta.nextWaveOf`).
+  if (!drops.length) return nextExposureWave(band);
   const last = drops[drops.length - 1];
   last.meta = { ...last.meta, nextWaveOf: String(band.id) };
   return [...drops];
@@ -460,11 +441,11 @@ const SURVIE = { skill: { id: 'survie-en-exterieur' } } as const;
  *  `testes`. */
 interface ChaineDuCamp { day: number; campeurs: string[]; pourvus: string[]; testes: string[] }
 
-/** L'étape du camp du meilleur des `candidats` qui peut tenter le Test de Survie en extérieur (`partyBest`), à la
+/** L'étape du camp du meilleur des `candidats` qui peut tenter le Test de Survie en extérieur (`testeurDOffice`), à la
  *  Difficulté maison `campement-difficulte`, portant la chaîne `chaine` ; aucune sans candidat qui peut tenter.
  *  LDB 09 l.554 ; LDB 12 l.189 ; MyEdO/game#6112 */
 function etapeDuCamp(candidats: Combatant[], chaine: ChaineDuCamp, cat: Catalogue): BuiltCascadeStep | undefined {
-  const best = partyBest(candidats, SURVIE, undefined, undefined, cat);
+  const best = testeurDOffice({ membres: candidats, sansSoutien: true }, SURVIE, 'ordre', cat);
   if (!best) return undefined;
   return monoStep({ id: `campement-${best.actor.id}`, kind: 'campement', actor: best.actor, label: t('step.campement'), icon: 'repos/campement',
     rollLabel: refLabel('skills', SURVIE.skill, undefined, cat), difficulty: regle('campement-difficulte', cat),
@@ -508,7 +489,7 @@ export function deferredUpkeepSteps(
       stake: stakeRef('nuit', t.kind, { entryId: symptomOf(t.meta as CascadeStepMeta | undefined) }, cat),
       // Ligne montée par le wrapper d'entretien (`upkeep.ts`, `rollStep`) AU MOMENT du Test dû : la
       // remonter ici la calculerait sur un héros que l'entretien a changé entre-temps.
-      montee: { base: t.base, ...(t.mods?.length ? { mods: t.mods } : {}), target: t.target, ...(t.clamped ? { clamped: t.clamped } : {}) },
+      montee: { base: t.base, ...(t.mods?.length ? { mods: t.mods } : {}), ...cibleMesuree(t) },
       teste: designeGaranti(t.test ?? {}, t.kind),
       // Le JOUR rejoint le `meta` : il entre dans la CLÉ de bande (`nightBands`) — trois jours
       // franchis font trois bandes de Dessoûlage, pas trois rangées de même id dans une seule.
@@ -579,30 +560,21 @@ function construireLesEtapesDeLaNuitReglee(
   const steps = [...entretien, ...etapesDuTrainDeVie(get)]; // LDB 08 l.97-99
   // Campement : Exposition (intempéries) — abri de fortune (STEP) → insère les jets d'Exposition.
   const campers = party.filter((h) => !h.dead && p.perHero[h.id]?.lodging === 'dehors');
-  const severity = activeExposureSeverity(get);
-  if (campers.length && severity !== 'clement') {
+  const nuit = expositionDeLaNuit(get);
+  if (campers.length && nuit.severite !== 'clement') {
     const camperIds = campers.map((h) => h.id);
-    if (exposureShelterFromTent(party)) {
-      log.push(ligneDeTexte(t('rf.tentUp')));
-      const count = exposureTestCount(severity, true); // tente : extrême → rythme difficile, difficile → 0
-      if (count > 0) steps.push(...buildExposureBand(party, camperIds, count, catalogue));
-    } else {
-      const best = partyAssisted(party, { skill: { id: 'survie-en-exterieur' } }, undefined, undefined, catalogue); // Soutien (LDB 12)
-      if (best) {
-        const st = monoStep({ id: 'abri', kind: 'abri-de-fortune', actor: best.actor, label: t('step.abriDeFortune'), icon: 'repos/campement',
-          rollLabel: refLabel('skills', { id: 'survie-en-exterieur' }, undefined, catalogue), difficulty: 'intermediaire',
-          stake: stakeRef('nuit', 'abri-de-fortune', undefined, catalogue),
-          // `best.value` porte le Soutien FONDU : le monteur le ressort en ligne NOMMÉE (LDB 12 l.187-200),
-          // et décompose le reste en Niveau de Compétence nu + composantes.
-          ligne: { test: { skill: { id: 'survie-en-exterieur' } }, valeur: best.value, soutien: best.support },
-          meta: { severity, campers: camperIds.join(',') } }, catalogue);
-        pousseSi(steps, st);
-      } else {
-        const count = exposureTestCount(severity, false);
-        if (count > 0) steps.push(...buildExposureBand(party, camperIds, count, catalogue));
-      }
+    // LDB 12 l.187-200
+    const abri = nuit.tente ? undefined : monoStep({ id: 'abri', kind: 'abri-de-fortune', label: t('step.abriDeFortune'), icon: 'repos/campement', difficulty: 'intermediaire',
+      stake: stakeRef('nuit', 'abri-de-fortune', undefined, catalogue),
+      groupe: { membres: party }, test: { skill: { id: 'survie-en-exterieur' } },
+      meta: { campers: camperIds.join(',') } }, catalogue);
+    if (nuit.tente) log.push(ligneDeTexte(t('rf.tentUp')));
+    if (abri) steps.push(abri);
+    else {
+      const { bande, applique } = buildExposureBand(get, camperIds, nuit, nuit.tests);
+      log.push(...applique);
+      steps.push(...bande);
     }
-    for (const h of campers) expireOnRespite(h, get().gameTime + regle('exposition-dissipation-heures', catalogue) * 60);
   }
 
   // Récupération + cauchemars (`nuitDuDormeur`) : un jet = une étape ; sans jet, la récupération s'applique et la nuit
@@ -943,7 +915,7 @@ export function contagionsDesCouchages(
   p: Pick<PendingRest, 'couchages' | 'quality'>, cfg: PendingRest['perHero'][string], h: Combatant, rng: RNG,
   cat: Catalogue = catalogueDuProcessus(),
 ): ContagionSpec[] {
-  return risquesDesCouchages(p, cfg).flatMap(({ maladie, pourcent }) => (rng.int(1, 100) <= pourcent && contractionDue(h, maladie)
+  return risquesDesCouchages(p, cfg).flatMap(({ maladie, pourcent }) => (rng.int(1, 100) <= pourcent && contractionDue(h, maladie, cat)
     ? [{ porteurId: h.id, diseaseName: maladie, difficulty: entreeDe('maladies', maladie, cat)?.contractDifficulty ?? 'accessible', nombre: 1 }]
     : []));
 }
@@ -1148,26 +1120,28 @@ export const TABLES = {
       addCondition(hero, 'extenue', 1, undefined, undefined, undefined, undefined, undefined, undefined, undefined, get().catalogue); // LDB 21 l.95
       return { applique: [ligneDeTexte(t('rf.nightmareFail', { name: nomDe(hero) }))] };
     }),
-    'abri-de-fortune': bandeDeNuit((get, _set, _band, row, hero) => {
-      const sheltered = row.result!.success; // Survie en extérieur réussie → abri qui tient (ch.09 l.559)
-      const severity = (row.meta?.severity ?? 'difficile') as ExposureSeverity;
-      const camperIds = String(row.meta?.campers ?? '').split(',').filter(Boolean);
-      const count = exposureTestCount(severity, sheltered);
+    'abri-de-fortune': (get, _set, step, hero, ctx) => {
+      if (!step.result || !hero) return;
+      const sheltered = step.result.success; // LDB 09 l.554
+      const camperIds = String(step.meta?.campers ?? '').split(',').filter(Boolean);
+      const nuit = expositionDeLaNuit(get);
+      const { bande, applique } = buildExposureBand(get, camperIds, nuit, exposureTestCount(nuit.severite, sheltered, get().catalogue));
+      const bandeEnCours = get().pendingCascade?.participants === ctx.steps;
       return {
-        applique: [ligneDeTexte(sheltered ? t('rf.shelterOk', { name: nomDe(hero) }) : t('rf.shelterKo'))],
-        insert: count > 0 ? buildExposureBand(get().party, camperIds, count, get().catalogue) : [],
+        applique: [ligneDeTexte(sheltered ? t('rf.shelterOk', { name: nomDe(hero) }) : t('rf.shelterKo')), ...applique],
+        insert: bande.length ? nightBands(bande, bandeEnCours ? get : undefined) : [],
       };
-    }),
-    'exposition-delestage': (get, _set, step, hero, ctx) => {
+    },
+    'exposition-delestage': (get, set, step, hero, ctx) => {
       if (!hero || step.chosen == null) return;
       const band = ctx.steps.find((s) => s.id === step.meta?.nextWaveOf);
-      const insert = band ? nextExposureWave(get, band, ctx.steps.map((s) => (s.id === step.id ? { ...s, chosen: step.chosen } : s))) : [];
+      const insert = band ? nextExposureWave(band) : [];
       if (step.chosen === 'jeter') {
         const name = dropHeaviestPossession(hero);
         // LDB 18 l.332
         return { applique: [ligneDeTexte(t('rf.dropped', { name: nomDe(hero), what: name ?? t('rf.fragHeaviest') }))], insert };
       }
-      return { applique: applyExposureFailure(hero, Number(step.meta?.failNumber ?? 1), battleRng(), 'chaleur').log, insert };
+      return { ...appliquerLEchecDExposition(get, set, hero, 'chaleur', step.meta?.temperature), insert };
     },
     // LDB 09 l.554 ; MyEdO/game#6112
     campement: bandeDeNuit((get, _set, band, row, hero) => {
@@ -1222,7 +1196,7 @@ export const TABLES = {
       const bete = step.meta?.beteLiee;
       if (!proprietaire || !rangee || bete === undefined) return;
       const ev = garanti(findEffectTableById(ANIMAL_NEGLIGE_SUITE, get().catalogue).entries.find((r) => r.id === rangee), rangee, 'rangée des suites de la négligence');
-      return { applique: jouerLaRangee(get, set, ev, [proprietaire], bete) };
+      return { applique: jouerLaRangee(get, set, ev, [proprietaire], 'chaqueHeros', bete) };
     },
     // AA 09 l.13, l.15
     'soin-des-animaux': bandeDeNuit((get, _set, band, row) => {

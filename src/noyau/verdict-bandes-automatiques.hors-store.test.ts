@@ -10,7 +10,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { EMPTY_FLOW } from '../engine/flowCore';
-import { evaluateTest } from '../engine/tests';
+import { evaluateTest, cibleDuTest } from '../engine/tests';
 import { castTestOf } from '../engine/magic';
 import { FLOWS } from './rollFlowSpecs';
 import { jetsEnVue, type LigneDeJet } from './jetsEnVue';
@@ -19,6 +19,7 @@ import type { Combatant } from '../engine/types';
 import type { TavernPayload } from './tavernFlow';
 import { fixtureText } from '../i18n/fixtureText';
 import { TESTE_DE_TEST } from './cascade.testkit';
+import { drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -28,7 +29,7 @@ const get = () => banc.getState();
 function testPose(roll: number, cible: number, fortune = 1) {
   const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
   hero.fortune = fortune;
-  const t = evaluateTest(roll, cible);
+  const t = evaluateTest(roll, cibleDuTest(cible));
   banc.setState({
     battle: null, pendingCascade: null, party: [hero],
     pendingTest: { sujet: TESTE_DE_TEST, actorId: hero.id, label: 'Test', skillValue: cible, difficulty: 'intermediaire',
@@ -90,8 +91,8 @@ describe('`jetsEnVue` annonce le verdict du résolveur', () => {
 
 describe('Magie : le Test d’Incantation figé du Contre-sort (LDB 46 l.156)', () => {
   it('97 contre 99 est un échec, 03 contre 1 une réussite', () => {
-    expect(castTestOf({ roll: 97, target: 99, sl: -1 }).success).toBe(false);
-    expect(castTestOf({ roll: 3, target: 1, sl: 1 }).success).toBe(true);
+    expect(castTestOf({ roll: 97, target: 99, sl: drFixe(-1) }).success).toBe(false);
+    expect(castTestOf({ roll: 3, target: 1, sl: drFixe(1) }).success).toBe(true);
   });
 });
 
@@ -110,7 +111,7 @@ describe('Taverne : le lancer de volée relit le verdict du d100 (NADJ 16 l.70)'
     const band = pc.participants[idx];
     const row = band.participants![0];
     expect(row.target!, 'la cible du lancer dépasse la borne haute').toBeGreaterThanOrEqual(99);
-    const t = evaluateTest(97, row.target!);
+    const t = evaluateTest(97, cibleDuTest(row.target!));
     const participants = [...pc.participants];
     participants[idx] = { ...band, participants: [{ ...row, result: { roll: 97, target: row.target!, sl: t.sl, success: t.success } }] };
     banc.setState({ pendingCascade: { ...pc, participants, cursor: idx } });

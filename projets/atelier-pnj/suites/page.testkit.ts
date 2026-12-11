@@ -1,17 +1,18 @@
 /** Le pilotage de la page de l'atelier sous jsdom, partagé par ses suites : la page démarrée sur un stockage, ses gestes
- *  comme à la main, l'entité qu'elle garde, et la preuve qu'elle montre la fiche que rend le noyau pour une entité.
- *  MyEdO/game#5705 */
+ *  comme à la main, l'entité qu'elle garde, la preuve qu'elle montre la fiche que rend le noyau pour une entité, et une
+ *  rencontre composée par la porte de l'édition. MyEdO/game#5705, MyEdO/game#6549 */
 import { expect } from 'vitest';
-import { composerLeJeu } from '../../../src/hote/catalogue';
 import { stockageWeb } from '../../../src/hote/stockageWeb';
 import { emptyNarratif, fautesDeLEntite, ficheDuCombattant, ficheEditee, type FicheDuPorteur, type SceneEntity } from '../../../src/noyau';
 import type { Branche } from '../../../hotes/kit/saisies';
-import { bonusDEndurance } from '../atelier';
+import { jouerDansLEdition } from '../../../src/hote/editeur';
+import { bonusDEndurance, catalogue, editionDeLaRencontre, sceneEditee, type Equipe } from '../atelier';
 import { piecesDArmure } from '../listes';
-import { CLE_DU_STOCKAGE, type PnjGarde } from '../mesPnj';
+import { CLE_DU_STOCKAGE, rencontreNeuve, type PnjGarde, type RencontreGardee } from '../mesPnj';
 import { demarrer } from '../page';
 
-export const cat = composerLeJeu({ regles: {} });
+/** Le catalogue de l'atelier, celui que lit sa page. */
+export const cat = catalogue();
 export const POS = { x: 0, y: 0 };
 /** La graine que la page tire pour chaque rencontre lancée. */
 export const GRAINE = 1;
@@ -106,6 +107,28 @@ export function garderEnTroupe(racine: HTMLElement, nombre: number, { nomsDiffer
 }
 /** Les PNJ du document gardé au stockage. */
 export const gardes = (): PnjGarde[] => JSON.parse(stockage().getItem(CLE_DU_STOCKAGE)!).pnj;
+/** Les rencontres du document gardé au stockage. MyEdO/game#6549 */
+export const rencontresGardees = (): RencontreGardee[] => JSON.parse(stockage().getItem(CLE_DU_STOCKAGE)!).rencontres;
+
+/** La rencontre neuve `nom` (`rencontreNeuve`) composée par la porte de l'édition (`jouerDansLEdition`) : chacune des
+ *  `poses` collée sur sa case de l'arène, les ennemis sur la rangée du nord, les alliés sur la rangée du sud,
+ *  et enrôlée à son camp (`membre`). MyEdO/game#6549 */
+export function rencontreComposee(nom: string, poses: readonly (readonly [SceneEntity, Equipe])[]): RencontreGardee {
+  const r = rencontreNeuve(nom);
+  let s = editionDeLaRencontre(nom, r.scene);
+  const jouer = (edition: object) => { s = jouerDansLEdition(s, { edition }); };
+  const rangs: Record<Equipe, number> = { ennemi: 0, allie: 0 };
+  poses.forEach(([entite, camp]) => {
+    const c = { x: rangs[camp]++, y: camp === 'ennemi' ? 0 : r.scene.dimensions.h - 1 };
+    const point = { case: c, f: c };
+    jouer({ geste: 'appui', point });
+    jouer({ geste: 'relache', point });
+    jouer({ geste: 'coller', entite });
+    jouer({ geste: 'membre', patch: { rencontre: r.combat, enrole: true } });
+    if (camp === 'allie') jouer({ geste: 'membre', patch: { rencontre: r.combat, camp: 'allie' } });
+  });
+  return { ...r, scene: sceneEditee(s) };
+}
 /** L'entité que la page a écrite : celle qu'elle garde. */
 export function ecrite(racine: HTMLElement): SceneEntity {
   presser(racine, 'garder');

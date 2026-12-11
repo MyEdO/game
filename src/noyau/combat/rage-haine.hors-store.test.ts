@@ -4,6 +4,7 @@
  * Test. Gratuite et jouable à tout moment du tour : arbitrage du 2026-11-26. Fixtures déclarées au seam des datasets :
  * le trait `rage-de-test`, ses manœuvres `haine-de-test` et `frenesie-de-test`, le Groupe `engages-de-test`.
  */
+import { poserLElan } from '../../engine/elan';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { poserLeDataset } from '../../data/datasetDeTest.testkit';
@@ -57,7 +58,7 @@ function duel(porteur: 'H' | 'E', avantage: number, engages = true): { H: Combat
   const { H, E } = heroFaceAUnEnnemi(banc, testScene());
   const P = porteur === 'H' ? H : E;
   P.traits = [{ id: 'rage-de-test' }];
-  P.advantage = avantage;
+  poserLElan(P, avantage);
   if (engages) engage(H, E);
   banc.setState({ battle: { ...g().battle! } });
   return { H, E, P };
@@ -89,7 +90,7 @@ describe('Rage : la Haine (LDB 85 l.282, au moins 1 Avantage)', () => {
     const { H } = duel('H', 1);
     g().manoeuvrerSurSoi(HAINE);
     const b = g().battle!;
-    reluDans(g, H).advantage = 3;
+    poserLElan(reluDans(g, H), 3);
     banc.setState({ battle: { ...b, round: b.round + 1, acted: false } });
     expect(gratuitesOffertes()).toEqual(['Frénésie de test']);
   });
@@ -125,7 +126,7 @@ describe('Rage : la Frénésie (LDB 85 l.282, au moins 3 Avantages, sans Test)',
   it('F2 — offerte à 3 Avantages, pas à 2 ; jouée, le même état que la Frénésie par Test, l’Action gardée', () => {
     const { H } = duel('H', 2);
     expect(gratuitesOffertes()).toEqual(['Haine de test']);
-    H.advantage = 3;
+    poserLElan(H, 3);
     banc.setState({ battle: { ...g().battle! } });
     expect(gratuitesOffertes()).toEqual(['Haine de test', 'Frénésie de test']);
     g().manoeuvrerSurSoi(FRENESIE);
@@ -200,7 +201,7 @@ describe('Rage : l’IA (#5042)', () => {
 
   it('l’espérance de frappe lit le +1 DR de la Haine (`degatsDeLaFrappe`)', () => {
     const { H, E } = duel('E', 0);
-    const ctx = { combattants: g().battle!.combatants, mpt: 2, resolveTrapping: () => undefined } as never;
+    const ctx = { combattants: g().battle!.combatants, scene: null, resolveTrapping: () => undefined } as never;
     const arme = E.weapons[0];
     const nu = degatsDeLaFrappe(ctx, E, H, arme);
     const enHaine: Combatant = { ...E, psychState: [{ type: 'haine', cible: ciblePsy.groupe(GROUPE), active: true }] };

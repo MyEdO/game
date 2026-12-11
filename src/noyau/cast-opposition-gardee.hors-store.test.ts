@@ -12,6 +12,7 @@ import { castingBaseValue, incantationArcane } from '../engine/magic';
 import { effectiveChar } from '../engine/characteristics';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Combatant } from '../engine/types';
+import { drFixe } from '../engine/tests.testkit';
 
 type Sort = NonNullable<LivreDeTest['spells.json']>[number];
 
@@ -72,7 +73,7 @@ function lancer(caster: Combatant, target: Combatant, spellId: string) {
   banc.setState({
     pendingCast: {
       casterId: caster.id, targetId: target.id, spellId, missile: false,
-      result: { cast: true, roll: 30, target: 70, sl: 3, base: castingBaseValue(caster, incantationArcane()), isCritical: false, isFumble: false },
+      result: { cast: true, roll: 30, target: 70, sl: drFixe(3), base: castingBaseValue(caster, incantationArcane()), isCritical: false, isFumble: false },
     },
   });
   banc.getState().jetValider('incantation');
@@ -108,7 +109,10 @@ describe('Test de résistance sous garde `relation` des `effects`', () => {
   });
 
   it('sur un adversaire : le Test de Calme s’ouvre pour la cible', () => {
-    const { H, E } = setup();
+    const { H, A, E } = setup();
+    // Sans Contre-sort : les sorciers ont déjà tenté leur Dissipation ce Round. LDB 46 l.156
+    H.dispelledThisRound = true;
+    A.dispelledThisRound = true;
     lancer(E, H, SORT_TEST_GARDE);
     expect(etapesDeTest().map((s) => ({ acteur: s.actorId, teste: s.teste }))).toEqual([{ acteur: H.id, teste: { skill: { id: 'calme' } } }]);
   });

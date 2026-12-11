@@ -5,6 +5,7 @@
  * siège joue son jet) ; héros contre la SALLE → mono à jet adverse FIGÉ dans `meta.opposed.aT` (#579),
  * dont la ré-opposition sous influence (Chance « +1 DR ») est vérifiée contre `resolveOpposed`.
  */
+import { elanDe, plafondDElan, poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -13,10 +14,9 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { toBrass } from '../engine/money';
 import { creditBourse, partyMoneyTotal } from './bourseFlow';
 import { seedBattleRng } from './battleRng';
-import { evaluateTest, resolveOpposed } from '../engine/tests';
-import { jete } from '../engine/tests.testkit';
+import { evaluateTest, resolveOpposed, cibleDuTest } from '../engine/tests';
+import { jete, drFixe, verdictFixe } from '../engine/tests.testkit';
 import { activeSequence, sequenceAbandonOf } from './sequenceCore';
-import { advantageCapFor } from '../engine/advantage';
 import { HABITUE, tavernPartieEnCours, tavernParams } from './tavernFlow';
 import { TAVERN_FAST_RULE } from '../engine/tavernGame';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
@@ -167,7 +167,7 @@ describe('jouerALaTaverne', () => {
     expect(after.sl).toBe(before.result!.sl + 1);
     expect(after.roll).toBe(before.result!.roll); // même dé, la Chance n'en tire pas un autre
     // L'issue exposée (`success`) recalcule l'opposition contre le MÊME `aT` figé (calque `disengage`).
-    const recomposed = resolveOpposed(aT, { roll: after.roll, target: after.target, sl: after.sl, success: evaluateTest(after.roll, after.target).success, isDouble: false });
+    const recomposed = resolveOpposed(aT, { roll: after.roll, target: after.target, sl: after.sl, success: evaluateTest(after.roll, cibleDuTest(after.target)).success, isDouble: false });
     expect(after.success).toBe(recomposed.winner !== 'attaquant');
   });
 
@@ -209,7 +209,7 @@ describe('jouerALaTaverne', () => {
     expect(rb.target).toBe(nue(faible) - 10); // …et l'État dans la CIBLE, des deux côtés (invariante)
     expect(ra.target).toBe(nue(fort) - 10);
     // DR ÉGAL POSÉ sur les deux rangées : seule la Compétence NUE peut trancher.
-    const pose = (r: typeof rb) => ({ ...r, result: { roll: 11, target: r.target, sl: 2, success: true } });
+    const pose = (r: typeof rb) => ({ ...r, result: { roll: 11, target: r.target, sl: drFixe(2), success: verdictFixe(true) } });
     banc.setState({ pendingCascade: { ...pc, participants: [{ ...band, participants: [pose(rb), pose(ra)] }] } });
     get().jetValider('cascade');
     expect(get().tavernGames!.result!.winner, 'la nue la plus haute l’emporte').toBe('adversaire');
@@ -230,7 +230,7 @@ describe('jouerALaTaverne', () => {
     const res = get().tavernGames!.result!;
     // Recompose le verdict SEUL depuis le jet adverse figé + le DR final connu du joueur (`res.dr.joueur`) —
     // même comparaison que `resolveOpposed` côté moteur (`engine/tavernGame.resolveTavernRound`).
-    const opp = resolveOpposed({ roll: 0, target: 0, sl: res.dr.joueur, success: res.dr.joueur > 0, isDouble: false }, aT);
+    const opp = resolveOpposed({ roll: 0, target: 0, sl: drFixe(res.dr.joueur), success: verdictFixe(res.dr.joueur > 0), isDouble: false }, aT);
     const expectedWinner = opp.winner === 'attaquant' ? 'joueur' : opp.winner === 'defenseur' ? 'adversaire' : 'egalite';
     expect(res.winner).toBe(expectedWinner);
     expect(res.dr.adversaire).toBe(aT.sl); // aucun plafond déclaré : le DR adverse passe entier
@@ -253,7 +253,7 @@ describe('Bras de fer (NADJ 16 l.34)', () => {
     const band = pc.participants[0];
     const rows = band.participants!.map((r) => ({
       ...r,
-      result: { roll: sl[r.id] >= 0 ? 11 : 99, target: r.target!, sl: sl[r.id], success: sl[r.id] >= 0 },
+      result: { roll: sl[r.id] >= 0 ? 11 : 99, target: r.target!, sl: drFixe(sl[r.id]), success: verdictFixe(sl[r.id] >= 0) },
     }));
     banc.setState({ pendingCascade: { ...pc, participants: [{ ...band, participants: rows }] } });
     get().jetValider('cascade');
@@ -290,7 +290,7 @@ describe('Bras de fer (NADJ 16 l.34)', () => {
 
   it('+1 Avantage au GAGNANT de chaque tour (l.34), et à lui seul', () => {
     const [a, b] = twoHeroes();
-    a.advantage = 0; b.advantage = 0;
+    poserLElan(a, 0); poserLElan(b, 0);
     banc.setState({ party: [a, b] });
     get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { kind: 'heros', id: b.id } });
     poseManche({ [a.id]: 4, [b.id]: 1 });
@@ -364,13 +364,13 @@ describe('Bras de fer (NADJ 16 l.34)', () => {
    * stock qui S'ADDITIONNE (LDB 14 l.204-209), plafonné (l.195-198), +10 par pion sur la cible du Test
    * (l.215), perdu en entier au tour perdu (l.219) et à la fin de la partie (l.219).
    */
-  const adv = (id: string): number => get().party.find((h) => h.id === id)!.advantage ?? 0;
+  const adv = (id: string): number => elanDe(get().party.find((h) => h.id === id)!);
   const rangee = (id: string) => get().pendingCascade!.participants[0].participants!.find((r) => r.id === id)!;
   /** Deux héros dont l'Exténué d'intervalle (l.34) ne tombe pas avant le 5ᵉ tour : un État fait perdre
    *  tout l'Avantage (LDB 16 l.7), il masquerait la règle mesurée. */
   function endurants(): [Combatant, Combatant] {
     const [a, b] = twoHeroes();
-    for (const h of [a, b]) { h.characteristics.endurance = 50; h.advantage = 0; }
+    for (const h of [a, b]) { h.characteristics.endurance = 50; poserLElan(h, 0); }
     return [a, b];
   }
   /** `x` emporte le tour sans faire avancer le cumul : score de manche 0 contre −2 (DR + Bonus de Force). */
@@ -390,8 +390,8 @@ describe('Bras de fer (NADJ 16 l.34)', () => {
 
   it('le gain s’arrête au plafond d’Avantage (LDB 14 l.195-198)', () => {
     const [a, b] = endurants();
-    const plafond = advantageCapFor(a);
-    a.advantage = plafond - 1; b.advantage = 0;
+    const plafond = plafondDElan(a);
+    poserLElan(a, plafond - 1); poserLElan(b, 0);
     banc.setState({ party: [a, b] });
     get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { kind: 'heros', id: b.id } });
     gagne(a, b);
@@ -488,7 +488,7 @@ describe('Bras de fer (NADJ 16 l.34)', () => {
 
   it('un État reçu en cours de partie fait perdre tout l’Avantage, et le journal le dit (LDB 16 l.7)', () => {
     const [a, b] = twoHeroes();
-    for (const h of [a, b]) { h.characteristics.endurance = 15; h.advantage = 0; }
+    for (const h of [a, b]) { h.characteristics.endurance = 15; poserLElan(h, 0); }
     banc.setState({ party: [a, b] });
     get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { kind: 'heros', id: b.id } });
     gagne(a, b);
@@ -553,7 +553,7 @@ describe('Bras de fer (NADJ 16 l.34)', () => {
   function poseMono(sl: number): void {
     const pc = get().pendingCascade!;
     const step = pc.participants[0];
-    const result = { roll: sl >= 0 ? 11 : 99, target: step.target!, sl, success: sl >= 0, isDouble: false };
+    const result = { roll: sl >= 0 ? 11 : 99, target: step.target!, sl: drFixe(sl), success: verdictFixe(sl >= 0), isDouble: false };
     banc.setState({ pendingCascade: { ...pc, participants: [{ ...step, result }] } });
     get().jetValider('cascade');
   }

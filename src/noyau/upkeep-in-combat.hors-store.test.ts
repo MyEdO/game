@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -11,6 +12,7 @@ import { monoStep } from './rollSeam';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TESTE_DE_TEST } from './cascade.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -32,7 +34,7 @@ describe('#253.1 — dessoûlage : le 2ᵉ Test (gueule de bois) est une étape 
     banc.setState({ party: [hero], gameTime: 8 * 60 });
     // BANDE de Dessoûlage (#1117 L3) : la conséquence se joue PAR RANGÉE.
     const step: CascadeStep = { id: 'bande-dessoulage', kind: 'dessoulage', label: fixtureText('Dessoûlage'), aggregate: 'none',
-      participants: [{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: hero.id, interactive: true, label: 'Résistance', base: 40, target: 40, result: { roll: 45, target: 40, sl: 1, success: true } }] };
+      participants: [{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: hero.id, interactive: true, label: 'Résistance', base: 40, target: 40, result: { roll: 45, target: 40, sl: drFixe(1), success: verdictFixe(true) } }] };
 
     const out = applierDe('dessoulage')!(get, set, step, hero, { steps: [step], index: 0 });
 
@@ -42,7 +44,7 @@ describe('#253.1 — dessoûlage : le 2ᵉ Test (gueule de bois) est une étape 
     expect(hero.conditions?.some((c) => c.id === 'extenue')).toBeFalsy(); // gueule de bois DIFFÉRÉE au 2ᵉ Test
 
     const hStep = out!.insert![0];
-    hStep.participants![0].result = { roll: 10, target: hStep.participants![0].target, sl: 2, success: true };
+    hStep.participants![0].result = { roll: 10, target: hStep.participants![0].target, sl: drFixe(2), success: verdictFixe(true) };
     applierDe('dessoulage-gueule-de-bois')!(get, set, hStep, hero, { steps: [hStep], index: 0 });
     expect(hero.conditions?.some((c) => c.id === 'extenue')).toBe(true); // posée par le 2ᵉ Test résolu
   });
@@ -51,7 +53,7 @@ describe('#253.1 — dessoûlage : le 2ᵉ Test (gueule de bois) est une étape 
 describe('#253.2 — combat franchissant minuit : les Tests d\'entretien se mettent EN FILE, jamais silencieux', () => {
   const deadEnemy = (): Combatant =>
     combattantDeTest({ id: 'e', kind: 'ennemi', label: 'Bandit', characteristics: { endurance: 30 } as never,
-      wounds: blessuresDeBase(10, 0), dead: true, conditions: [], skills: [], items: [], weapons: [], movement: 4, advantage: 0 });
+      wounds: blessuresDeBase(10, 0), dead: true, conditions: [], skills: [], items: [], weapons: [], movement: 4, advantage: elanFixe(0)});
 
   it('un franchissement de jour PENDANT un combat FILE un Test de dessoûlage (deferredUpkeepQueue), sans le rouler', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 2 });

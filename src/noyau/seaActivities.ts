@@ -1,12 +1,12 @@
 /** MDG 15 l.266-272 */
 import { activityById, activitiesFor, travelActivitySpec, type ActivityDef } from '../engine/activities';
-import { appliquerIssueActivite } from './activityIssue';
+import { appliquerIssueActivite, appliquerLesOpsDeLActivite } from './activityIssue';
 import { pushStep } from './cascade';
 import { peutTenter, refusNePeutTenter } from '../engine/skills';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { PlayerText } from '../i18n/playerText';
-import { contexteDeNaissanceDObjet, itemFromTrappingById, recevoirLObjet } from '../engine/items';
+import type { Applique } from '../engine/faits';
 import { toBrass, fromBrass, formatMoney, PA_PER_CO } from '../engine/money';
 import { payFromGroup, payWithAllocation, soloPayer, distributeCredit, totalDesBourses } from './bourseFlow';
 import { currentPort, encLibreNominale, refusAQuai } from './portFlow';
@@ -16,7 +16,6 @@ import { blessuresPayeesParLesPieces, piecesDeLaReparation } from '../engine/shi
 import { reparationMaritime } from '../engine/seaNavigation';
 import { ligneDeRegle } from '../engine/reglesChiffrees';
 import { shipHasNavalTrait, vesselNavalTraits } from '../engine/navalTraits';
-import type { ModLine } from '../engine/combat';
 import { bourseOf } from '../engine/bourse';
 import { commerceDOpportunite, opportunityTradePct } from '../engine/seaVoyage';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -28,7 +27,7 @@ import { texteDeLEnjeu } from '../data/schemas/catalogue/enjeux';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { t } from '../i18n';
-import type { Combatant } from '../engine/types';
+import { sommeDesModificateursDR, verser, type Combatant, type ModificateursDuTest } from '../engine/types';
 import type { TravelRecapDay } from './travelFlow';
 import type { Get, Set } from './flowTypes';
 import type { CampaignVessel, Jeu } from './etat';
@@ -47,6 +46,7 @@ import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { nomDe } from '../engine/nom';
 import { extendedTestStep } from '../engine/tests';
+import { getTestPolicy } from '../engine/testPolicy';
 import { TIME_COST } from '../engine/timeCost';
 import { marquerLaVoileImprovisee, noteDuCritiqueDeNavire, reparationDeVoile, voileImproviseeDuNavire } from '../engine/shipCritical';
 import { ligneDeTexte } from '../engine/journal';
@@ -149,7 +149,7 @@ function buildSeaChartStep(hero: Combatant, def: ActivityDef, pick: SeaActivityP
     // L'enjeu d'une Activité EST l'Activité choisie : il vit sur SA fiche (`ActivityDef.stake`).
     stake: stakeRef('activite', def.id, undefined, cat),
     ligne: { test },
-    meta: { stashGold: pick.stashGold ?? 0 },
+    meta: { stashGold: pick.stashGold ?? 0, activityId: def.id },
   }, cat);
 }
 
@@ -219,7 +219,7 @@ function openNextOpportunityTrade(get: Get, set: Set, hero: Combatant, pick: Sea
   const test: RollRequest['test'] = { skill: opportunite.test.skill };
   ouvrirLeTestEtendu({
     actorId: hero.id, label: dataLabel(def.label), skillLabel: libelleDeRef('skills', opportunite.test.skill, undefined, catalogue), skill: opportunite.test.skill,
-    target: effectiveTarget(hero, test, opportunite.test.difficulty), drCible: opportunite.drCible,
+    ...effectiveTarget(hero, test, opportunite.test.difficulty), drCible: opportunite.drCible,
     tentativesMax: opportunite.tentativesMax,
     outcome: { kind: 'merActiviteOpportunite', meta: { heroId: hero.id, investBrass: invest * PA_PER_CO } },
     stake: stakeRef('activite', def.id, undefined, catalogue),
@@ -304,7 +304,7 @@ interface EtatDEntretien {
   maximum: number;
   manquantes: number;
   usure: number;
-  mod: ModLine[];
+  mod: ModificateursDuTest;
   lissage: boolean;
   pieces: number;
   bois: number;
@@ -318,16 +318,16 @@ function etatDEntretien(get: Get): EtatDEntretien | PlayerText {
   const pending = s.pendingSeaActivities;
   if (!pending) return t('sact.entretienIndisponible');
 
-  let mod: ModLine[] = [];
+  const mod: ModificateursDuTest = { mods: [], modsDR: [], sources: [] };
   if (pending.escale !== undefined) {
     const port = currentPort(get);
     if (refusAQuai(s) || port?.placeId !== pending.escale) return t('port.pasAQuai');
     if (port.ref && entreeDe('navalPorts', port.ref, s.catalogue)?.chantierNavalSpecialise) {
-      mod = [ligneDeRegle('lieu-de-l-entretien-du-navire', 'chantier-specialise', undefined, get().catalogue)];
+      verser(mod, ligneDeRegle('lieu-de-l-entretien-du-navire', 'chantier-specialise', undefined, get().catalogue));
     }
   } else {
     if (!s.travelPlan?.sea || !coqueDuNavireDeCampagne(s.travelPlan, vessel)) return t('sact.entretienSansNavire');
-    mod = [ligneDeRegle('lieu-de-l-entretien-du-navire', 'en-mer', undefined, get().catalogue)];
+    verser(mod, ligneDeRegle('lieu-de-l-entretien-du-navire', 'en-mer', undefined, get().catalogue));
   }
 
   const { current: courant, max: maximum, missing: manquantes } = blessuresDeCoqueARestaurer(vessel, get().catalogue);
@@ -451,7 +451,8 @@ function testDEntretien(
   get: Get, hero: Combatant, def: ActivityDef, kind: 'merEntretienUsure' | 'merEntretienCritique',
   etat: EtatDEntretien, meta: CascadeStep['meta'],
 ): BuiltCascadeStep | undefined {
-  const spec = travelActivitySpec(hero, def, { mods: etat.mod });
+  const spec = travelActivitySpec(hero, def, { mods: etat.mod.mods }, get().catalogue);
+  const modificateurDR = sommeDesModificateursDR(etat.mod.modsDR);
   if (!spec || spec.target == null || spec.refus) return undefined;
   const label = kind === 'merEntretienUsure'
     ? t('sact.entretienUsure') : t('sact.entretienCritique', { note: noteDuCritiqueDeNavire(String(meta?.cibleCritique), get().catalogue) });
@@ -461,7 +462,7 @@ function testDEntretien(
     difficulty: kind === 'merEntretienCritique' ? 'difficile' : spec.difficulty,
     ligne: { test: spec.test, surLaCible: spec.mods },
     stake: stakeRef('activite', def.id, undefined, get().catalogue),
-    meta,
+    meta: { ...meta, ...(modificateurDR ? { modificateurDR } : {}) },
   }, get().catalogue);
 }
 
@@ -604,8 +605,9 @@ function appliquerVoileImprovisee(get: Get, set: Set, step: CascadeStep, def: Ac
     return prochain ? { insert: [prochain] } : reprendre(t('sact.entretienVoileSansEquipage'));
   }
   if (!step.result) return;
-  const resultat = extendedTestStep(Number(step.meta?.ouvrageDR ?? 0), step.result, voilure.dr);
+  const resultat = extendedTestStep(Number(step.meta?.ouvrageDR ?? 0), step.result, voilure.dr, getTestPolicy(get().catalogue).coeur);
   get().avancerLeTemps(TIME_COST.combatRound);
+  if (resultat.echoue) return reprendre(t('sact.entretienEchec')); // CRB 076 l.113
   if (resultat.done) {
     const actuel = get().vessel;
     const cleActuelle = actuel && critiqueVise(step, { vessel: actuel }, index);
@@ -688,14 +690,13 @@ export const TABLES = {
       if (!step.result || !hero) return;
       const stashGold = typeof step.meta?.stashGold === 'number' ? step.meta.stashGold : 0;
       const j: string[] = [];
+      const carte: Applique = [];
       if (step.result.success) {
-        const it = itemFromTrappingById('carte-marine', get().forgerUnId, undefined, contexteDeNaissanceDObjet(hero, get().catalogue), get().catalogue);
-        if (it) {
-          it.price = { gold: Math.max(0, step.result.sl), silver: 0, brass: 0 };
-          recevoirLObjet(hero, it, get().catalogue);
-        }
+        const def = garanti(typeof step.meta?.activityId === 'string' ? activityById(step.meta.activityId, get().catalogue) : undefined, String(step.meta?.activityId), 'Activité de cartographie en mer');
+        const valeur = Math.max(0, step.result.sl);
+        carte.push(...appliquerLesOpsDeLActivite(get, hero, def, [{ op: 'giveTrapping', objet: { id: 'carte-marine' }, price: { gold: valeur, silver: 0, brass: 0 } }]));
         // MDG 15
-        j.push(t('sact.chartOk', { name: nomDe(hero), gold: Math.max(0, step.result.sl) }));
+        j.push(t('sact.chartOk', { name: nomDe(hero), gold: valeur }));
         if (stashGold > 0) {
           const stashBrass = stashGold * PA_PER_CO;
           payWithAllocation(get, set, { debits: soloPayer(hero.id, fromBrass(stashBrass)), motif: 'planque' });
@@ -707,7 +708,7 @@ export const TABLES = {
         j.push(t('sact.chartKo', { name: nomDe(hero) }));
       }
       set({ party: [...get().party] });
-      return { applique: j.map((x) => ligneDeTexte(x)) };
+      return { applique: [...carte, ...j.map((x) => ligneDeTexte(x))] };
     },
     /** Chemin GÉNÉRIQUE data-driven (`merActiviteGenerique`) : recompose `travelActivitySpec` (déterministe,
      *  pas de RNG) depuis `meta.activityId` et applique l'issue de l'Activité au jet DÉJÀ résolu

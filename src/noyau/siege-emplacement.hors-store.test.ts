@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { findTrappingById } from '../data';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
@@ -15,6 +16,7 @@ import type { Scene } from './monde/scene';
 import { initialNet } from './etat'; // `resolveAttack` lit `net` (surfaçage de la défense, #989) — l'état forgé le porte
 import { desDuTest } from '../engine/dice.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { etapeDuGenre } from './cargaison.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -35,7 +37,7 @@ const CHARS = (CT = 75) =>
 const mkGunner = (id: string, kind: 'heros' | 'pnj' | 'ennemi', pos: { x: number; y: number }, CT = 75): Combatant =>
   combattantDeTest({
     id, label: id, kind, characteristics: CHARS(CT),
-    wounds: blessuresDeBase(12), advantage: 0, conditions: [], skills: [], talents: [], weapons: [],
+    wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [], talents: [], weapons: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos,
   });
 
@@ -45,14 +47,14 @@ const mkCrewman = (id: string, alive = true): Combatant =>
 
 const mkEnemy = (id: string, x: number, y: number, E = 30, wounds = 40): Combatant =>
   combattantDeTest({ id, label: id, kind: 'ennemi', pos: { x, y }, conditions: [], weapons: [], skills: [], talents: [],
-    characteristics: { ...CHARS(0), endurance: E }, wounds: blessuresDeBase(wounds), advantage: 0,
+    characteristics: { ...CHARS(0), endurance: E }, wounds: blessuresDeBase(wounds), advantage: elanFixe(0),
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 } });
 
 /** Emplacement AU SOL : une SceneEntity NON-navire qui PORTE la pièce (`postes`) — SANS `crewIds` au niveau
  *  porteur (≠ coque) pour que `shipOfCrew(chef)` rate et que l'arc retombe sur l'orientation du chef. */
 const mkEmplacement = (poste: ShipPoste, pos = { x: 5, y: 7 }): Combatant =>
   combattantDeTest({ id: 'emplacement', label: 'Affût de baliste', kind: 'ennemi', pos, conditions: [], weapons: [],
-    inert: true, wounds: blessuresDeBase(0), advantage: 0, postes: [poste] }); // affût RAW-pur (AA 10 l.175-193) : 0 Blessure, immune
+    inert: true, wounds: blessuresDeBase(0), advantage: elanFixe(0), postes: [poste] }); // affût RAW-pur (AA 10 l.175-193) : 0 Blessure, immune
 
 const mkPoste = (engineId: string, crewIds: string[], side?: FireArc): ShipPoste =>
   hydratePoste({ engin: { id: engineId }, crewIds, side }, idsDeTest('it'));
@@ -178,7 +180,7 @@ describe('(C) Sous-effectif — la pénalité d’Arme d’équipe s’applique 
 
 // (D) RECHARGE — le chef d'une pièce AU SOL la recharge à SON Tour, de son Action, comme une arme portée (LDB 62 l.335 ;
 //     LDB 13 l.106, arbitrage #3595 du 2026-11-07), soutenu par un servant adjacent (MDG 12 l.462).
-describe('(D) Recharge — Test étendu du chef rechargeant l’emplacement au sol (rechargerLArme/jetValider@rechargement)', () => {
+describe('(D) Recharge — Test étendu du chef rechargeant l’emplacement au sol (rechargerLArme, étape `recharge`)', () => {
   const setup = (order = ['chef', 'emplacement', 's1']) => {
     const poste = hydratePoste({ engin: { id: 'baliste' }, crewIds: [], loaded: false, reloadProgress: 2 }, idsDeTest('it'));
     const { item } = poste;
@@ -192,27 +194,27 @@ describe('(D) Recharge — Test étendu du chef rechargeant l’emplacement au s
     serveAtPoste(s1, poste, all); // renfort
     banc.setState({
       battle: { combatants: all, order, turn: 0, round: 1, acted: false, log: [], crewActed: {} } as never,
-      party: [chef], facing: {}, pendingReload: null, scene: null as never,
+      party: [chef], facing: {}, scene: null as never,
     });
     return { item, poste };
   };
 
-  it('ouvre la modale de recharge sur le CHEF, cible = Recharge (effectif complet → pas de ×2), Soutien du renfort', () => {
+  it('ouvre l’étape de recharge sur le CHEF, cible = Recharge (effectif complet → pas de ×2), Soutien du renfort retenu', () => {
     const { item } = setup();
     banc.getState().rechargerLArme(item.uid);
-    const pr = banc.getState().pendingReload!;
-    expect(pr.actorId).toBe('chef');
-    expect(pr.reload).toBe(3); // Recharge 3, équipage complet (chef + s1 ≥ Indice 2) → pas doublée
-    expect(pr.progressBefore).toBe(2);
-    expect(pr.soutien?.ids).toEqual(['s1']); // MDG 12 l.462
+    const e = etapeDuGenre(banc.getState, 'recharge')!;
+    expect(e.actorId).toBe('chef');
+    expect(e.meta?.indice).toBe(3); // Recharge 3, équipage complet (chef + s1 ≥ Indice 2) → pas doublée
+    banc.getState().jetRegler('cascade', 'participants', ['chef', 's1'], e.id);
+    expect(etapeDuGenre(banc.getState, 'recharge')!.support?.ids).toEqual(['s1']); // MDG 12 l.462
   });
 
   it('réussite suffisante → la PIÈCE est rechargée, et l’Action du chef est prise (LDB 13 l.106, arbitrage #3595)', () => {
     seedBattleRng(1); // CT 80 → réussite, DR ≥ 1 → 2 + DR ≥ 3 → rechargée
     const { item, poste } = setup();
     banc.getState().rechargerLArme(item.uid);
-    banc.getState().jetLancer('rechargement');
-    banc.getState().jetValider('rechargement');
+    banc.getState().jetLancer('cascade');
+    banc.getState().jetValider('cascade');
     expect(poste.loaded).toBe(true);
     expect(poste.reloadProgress).toBe(0);
     expect(banc.getState().battle!.acted).toBe(true);
@@ -221,7 +223,7 @@ describe('(D) Recharge — Test étendu du chef rechargeant l’emplacement au s
   it('au Tour de l’emplacement, son chef qui a un Tour propre ne recharge pas : il le fera au sien', () => {
     const { item } = setup(['emplacement', 'chef', 's1']);
     banc.getState().rechargerLArme(item.uid);
-    expect(banc.getState().pendingReload).toBeNull();
+    expect(banc.getState().pendingCascade).toBeNull();
   });
 });
 

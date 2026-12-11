@@ -1,3 +1,4 @@
+import { elanFixe } from '../../engine/elan.testkit';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
@@ -7,8 +8,8 @@ import { makeRNG } from '../../engine/dice';
 import { seedBattleRng } from '../battleRng';
 import { testScene } from '../../scenes/test-fixture';
 import { hasCondition } from '../../engine/conditions';
-import { REPLIS_DEUX_CIBLES, evaluateTest, resolveOpposed, bumpSL, type TestResult } from '../../engine/tests';
-import { jete } from '../../engine/tests.testkit';
+import { REPLIS_DEUX_CIBLES, evaluateTest, resolveOpposed, bumpSL, type TestResult, cibleDuTest } from '../../engine/tests';
+import { jete, drFixe } from '../../engine/tests.testkit';
 import { testValue, skillBaseValue } from '../../engine/skills';
 import { frozenOpposedBatchStep, rollFrozenOpposedAttacker, simpleTriggeredTestStep, simpleBatchTestStep, withDerivedStake } from './triggeredTest';
 import { combatConditionCtx } from './flowEval';
@@ -45,7 +46,7 @@ function combatant(p: Partial<Combatant> & { id: string }): Combatant {
       'capacite-de-combat': 35, 'capacite-de-tir': 40, force: 50, endurance: 40, initiative: 30,
       agilite: 30, dexterite: 32, intelligence: 40, 'force-mentale': 35, sociabilite: 30,
     },
-    wounds: blessuresDeBase(12, 10), advantage: 0, conditions: [], movement: 4,
+    wounds: blessuresDeBase(12, 10), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [{ id: 'resistance', advances: 20, characteristic: 'endurance' }],
     talents: [], fortune: 0, resilience: 0, pos: { x: 1, y: 1 }, ...p,
@@ -68,7 +69,7 @@ function setBattle(combatants: Combatant[], activeId: string) {
 describe('TÉMOIN — la sonde `REPLIS_DEUX_CIBLES` est vivante dans ce runtime', () => {
   it('deux jets SANS nue la font compter (sans quoi les preuves ci-dessous ne vaudraient rien)', () => {
     const avant = REPLIS_DEUX_CIBLES.count;
-    resolveOpposed(evaluateTest(30, 50), evaluateTest(40, 50));
+    resolveOpposed(evaluateTest(30, cibleDuTest(50)), evaluateTest(40, cibleDuTest(50)));
     expect(REPLIS_DEUX_CIBLES.count).toBe(avant + 1);
   });
 });
@@ -113,7 +114,7 @@ describe('G4 — BANDE OPPOSÉE : le départage suit la NUE sur le résolveur de
     const avant = REPLIS_DEUX_CIBLES.count;
     // Freeze fabriqué HORS `rollFrozenOpposedAttacker` (producteur tiers, sauvegarde d'une version
     // antérieure) : il ne porte aucune nue.
-    const externe: TestResult = evaluateTest(41, testValue(att, { characteristic: 'force' }));
+    const externe: TestResult = evaluateTest(41, cibleDuTest(testValue(att, { characteristic: 'force' })));
     expect(externe.base).toBeUndefined();
     const row = frozenOpposedBatchStep([def], FT_OPP, BRANCHES, EMPTY_FLOW, att, externe)!.participants![0];
     const roll = rollBatchParticipant(row, makeRNG(9), { aT: externe });
@@ -208,8 +209,8 @@ describe('G4 — producteurs de Tests SIMPLES : leur base est la NUE, aucun dép
 
 describe('ATTAQUE DU JUGE — le bonus de DR joue AVANT le départage, jamais à sa place', () => {
   it('la nue ne tranche que sur des DR STRICTEMENT égaux APRÈS bonus', () => {
-    const aT: TestResult = { ...evaluateTest(45, 50, 50), sl: 1 };
-    const def: TestResult = { ...evaluateTest(45, 50, 60), sl: 0 };
+    const aT: TestResult = { ...evaluateTest(45, cibleDuTest(50), 50), sl: drFixe(1) };
+    const def: TestResult = { ...evaluateTest(45, cibleDuTest(50), 60), sl: drFixe(0) };
     // Sans bonus : les DR diffèrent → c'est le DR qui tranche, la nue ne sert pas.
     const sansBonus = resolveOpposed(aT, def);
     expect(sansBonus.decidedBy).toBe('dr');

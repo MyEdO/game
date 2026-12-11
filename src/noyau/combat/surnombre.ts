@@ -3,12 +3,16 @@ import type { Jeu } from '../etat';
 import type { Scene } from '../monde/scene';
 import { isOutOfAction } from '../../engine/conditions';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { regleActive, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { isEngagedWith } from '../../engine/engagement';
-import { outnumberMod, type ModLine } from '../../engine/combat';
+import { outnumberMod } from '../../engine/combat';
+import { ligneDeRegle } from '../../engine/reglesChiffrees';
+import type { LigneDeModificateur } from '../../engine/types';
 import { outnumberCountBonus } from '../../engine/combatFeatures/dispatch';
+import { compteAuSurnombre, cranDeTaille } from '../../engine/size';
 import { isInanimate } from '../../engine/structures';
 import { distanceDeContact } from '../monde/footprint';
+import { estUnEspaceClos } from '../monde/path';
 
 function compteDansLeCombat(c: Combatant, cat: Catalogue): boolean {
   return !isOutOfAction(c, cat) && !isInanimate(c);
@@ -44,35 +48,71 @@ function unitesEngagees(a: UniteDeCombat, b: UniteDeCombat): boolean {
 interface Surnombre {
   attaquants: number;
   defenseurs: number;
-  mod: ModLine;
+  mod: LigneDeModificateur;
 }
 
-/** LDB 13 l.171 ; LDB 14 l.110 ; LDB 10 l.765 ; CRB 036 l.191 ; arbitrage #4202. */
+/** Le compte de l'unité au Surnombre, par son plus grand membre. CRB 115 l.246-252 ; CRB 115 l.308 ; CRB 036 l.246 ;
+ *  arbitrage #4202 */
+const compteDeLUnite = ({ membres }: UniteDeCombat, cat: Catalogue): number =>
+  Math.max(...membres.map((c) => (c.swarm ? 1 : compteAuSurnombre(c.size, cat))));
+
+/** Le cran de Taille de l'unité, par son plus grand membre. CRB 036 l.246 ; arbitrage #4202 */
+const cranDeLUnite = ({ membres }: UniteDeCombat, cat: Catalogue): number =>
+  Math.max(...membres.map((c) => cranDeTaille(c.size, cat)));
+
+/** LDB 13 l.171 ; LDB 14 l.110 ; LDB 10 l.765 ; CRB 036 l.191 ; CRB 021 l.137 ; CRB 115 l.246-256 ; CRB 115 l.308 ;
+ *  arbitrage #4202. */
 function surnombreDuDuel(unites: readonly UniteDeCombat[], attaquant: UniteDeCombat, cible: UniteDeCombat, cat: Catalogue): Surnombre | null {
   if (attaquant.representant.kind === cible.representant.kind) return null;
 
   // L'attaque crée le lien de la paire évaluée ; les renforts se lisent par leurs liens déjà posés.
-  let attaquants = 1;
+  const assaillants = [attaquant];
   const defenseurs = [cible];
   for (const unite of unites) {
     if (unite === attaquant || unite === cible) continue;
-    if (unite.representant.kind === attaquant.representant.kind && unitesEngagees(cible, unite)) attaquants++;
+    if (unite.representant.kind === attaquant.representant.kind && unitesEngagees(cible, unite)) assaillants.push(unite);
     if (unite.representant.kind === cible.representant.kind && unitesEngagees(attaquant, unite)) defenseurs.push(unite);
   }
-  if (attaquants < 2 * defenseurs.length) return null;
+  const cranDeLaCible = cranDeLUnite(cible, cat);
+  const attaquants = assaillants.reduce((effectif, unite) => effectif
+    + (cranDeLUnite(unite, cat) > cranDeLaCible ? 1 : compteDeLUnite(unite, cat)) + (compteDansLeCombat(unite.representant, cat) ? outnumberCountBonus(unite.representant, 'attaque', cat) : 0), 0);
+  const effectifDefense = defenseurs.reduce((effectif, unite) =>
+    effectif + compteDeLUnite(unite, cat) + (compteDansLeCombat(unite.representant, cat) ? outnumberCountBonus(unite.representant, 'defense', cat) : 0), 0);
+  if (attaquants < 2 * effectifDefense) return null;
 
-  const effectifDefense = defenseurs.reduce((effectif, { representant }) =>
-    effectif + 1 + (compteDansLeCombat(representant, cat) ? outnumberCountBonus(representant, cat) : 0), 0);
-  const mod = outnumberMod(Math.floor(attaquants / effectifDefense));
+  const mod = outnumberMod(Math.floor(attaquants / effectifDefense), cat);
   return mod ? { attaquants, defenseurs: effectifDefense, mod } : null;
 }
 
-/** Surnombre de l'attaque résolue ou envisagée. LDB 13 l.171 ; LDB 14 l.110 */
-export function surnombreDeLAttaque(combattants: readonly Combatant[], attaquant: Combatant, cible: Combatant, cat: Catalogue = catalogueDuProcessus()): ModLine | null {
+/** La `cible` est-elle Encerclée : ses unités Engagées, l'unité `attaquante` comprise, atteignent le seuil maison
+ *  `encercle-seuil`, ou `encercle-seuil-espace-clos` sur une case d'espace clos (`estUnEspaceClos`). Hors du cœur de ces
+ *  règles (`regleActive`), jamais. CRB 036 l.195 ; arbitrage #4202 */
+function encerclee(scene: Scene | null, unites: readonly UniteDeCombat[], cible: UniteDeCombat, attaquante: UniteDeCombat | undefined, cat: Catalogue): boolean {
+  const seuil = regleActive('encercle-seuil', cat);
+  const seuilClos = regleActive('encercle-seuil-espace-clos', cat);
+  if (seuil === undefined || seuilClos === undefined) return false;
+  const engagees = unites.filter((u) => u !== cible && (u === attaquante || unitesEngagees(cible, u))).length;
+  const pos = cible.representant.pos;
+  return engagees >= (scene && pos && estUnEspaceClos(scene, pos, cat) ? seuilClos : seuil);
+}
+
+/** La `cible` est-elle Encerclée par les unités Engagées avec elle (`encerclee`). CRB 036 l.195 ; CRB 035 l.49 */
+export function estEncerclee(scene: Scene | null, combattants: readonly Combatant[], cible: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  const { unites, parMembre } = unitesDuSurnombre(combattants, cat, cible);
+  const defensive = parMembre.get(cible.id);
+  return !!defensive && encerclee(scene, unites, defensive, undefined, cat);
+}
+
+/** Supériorité numérique de l'attaque résolue ou envisagée : l'Encerclé (`encerclee`) à la place du Surnombre.
+ *  LDB 13 l.171 ; LDB 14 l.110 ; CRB 036 l.167 */
+export function surnombreDeLAttaque(scene: Scene | null, combattants: readonly Combatant[], attaquant: Combatant, cible: Combatant, cat: Catalogue = catalogueDuProcessus()): LigneDeModificateur | null {
   const { unites, parMembre } = unitesDuSurnombre(combattants, cat, attaquant, cible);
   const offensive = parMembre.get(attaquant.id);
   const defensive = parMembre.get(cible.id);
-  return offensive && defensive ? surnombreDuDuel(unites, offensive, defensive, cat)?.mod ?? null : null;
+  if (!offensive || !defensive || offensive.representant.kind === defensive.representant.kind) return null;
+  return encerclee(scene, unites, defensive, offensive, cat)
+    ? ligneDeRegle('superiorite-numerique', 'encercle', undefined, cat)
+    : surnombreDuDuel(unites, offensive, defensive, cat)?.mod ?? null;
 }
 
 /** Surnombre subi dans un Engagement existant. LDB 14 l.110 */

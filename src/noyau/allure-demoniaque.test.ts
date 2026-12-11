@@ -1,3 +1,4 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Combatant } from '../engine/types';
@@ -20,7 +21,7 @@ const caster = (spec?: string): Combatant =>
   (blessuresSurLeProfil({
     id: 'w', name: 'W', kind: 'heros', species: 'humains-reiklander',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 35 },
-    wounds: blessuresDeBase(15), advantage: 0, conditions: [], skills: [], traits: [],
+    wounds: blessuresDeBase(15), advantage: elanFixe(0), conditions: [], skills: [], traits: [],
     talents: spec ? [{ talentId: 'magie-du-chaos', spec, times: 1 }] : [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
   }) as unknown as Combatant);
@@ -105,7 +106,7 @@ describe('Allure démoniaque — Flow end-to-end (RNG figé)', () => {
     expect(eff[0].duration).toEqual({ scale: 'rounds', left: 9 }); // durée prolongée du MÊME pas
   });
 
-  it('rangée Mutation (Nurgle 8) → mutation attachée POUR LA DURÉE DU SORT (EDOC 13 l.276-277)', () => {
+  it('rangée Mutation (Nurgle 8) → mutation attachée POUR LA DURÉE DU SORT (EDOC 13 l.276)', () => {
     const c = caster('nurgle');
     runPureFlowLines(c, c, spellFlow(), { auteurId: c.id, idNeuf: idsDeTest, rng: fixed(8), caster: c, defaultDurationRounds: 3, label: 'Allure démoniaque' });
     expect((c.mutations ?? []).length).toBe(1); // die=8 → Nurgle 8 = Mutation → rollMutation edoc-phys-nurgle

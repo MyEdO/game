@@ -27,7 +27,7 @@ function terrain(t) {
 const mesurer = (chemin) => mesurerProtectionWorktree(chemin, { snapshot })
 
 test('#5573 le dépôt d\'un arbre ne porte que la passe de son appelant : sans elle, une lecture de projets/ est refusée', () => {
-  const fichier = 'projets/roguelite/src/ui/habillage.ts'
+  const fichier = 'projets/roguelite/src/ui/lieux.ts'
   assert.throws(() => lireEnLot(depotDeLArbre(DEPOT), INDEX, [fichier]), estRefusDeLaPorte)
   assert.match(lireEnLot(depotDeLArbre(DEPOT, undefined, { porte: porteDeTousLesProjets }), INDEX, [fichier]).get(fichier), /\S/)
 })

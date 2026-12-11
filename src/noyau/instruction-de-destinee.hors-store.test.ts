@@ -141,9 +141,9 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
       worldMap: { id: 'w', label: 'Monde', places: [{ id: lieuDeTest('altdorf'), label: 'Altdorf', pos: { x: 50, y: 50 }, scene: { id: testScene().id } }], routes: [] },
       lastUpkeepDay: dayIndex(depart), lastNightDay: dayIndex(depart),
       interlude: { phase: 'activities', weeks: 3 / joursParSemaine(), perHero: {
-        v: { eventRoll: 1, left: 0, granted: 0, revenueBrass: 0 },
+        v: { left: 0, granted: 0, revenueBrass: 0 },
         [allie.id]: {
-          eventRoll: 1, left: 0, granted: 0, revenueBrass: 145,
+          left: 0, granted: 0, revenueBrass: 145,
           closeOps: [{ ops: [{ op: 'statusMod', amount: 1 }], ctx: { auteurId: null } }],
         },
       } },
@@ -245,7 +245,7 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
     const rangee = table?.entries.find((r) => r.id === 'destinee-5e-01');
     if (!table || !rangee?.desc) throw new Error('prophétie de la première rangée absente');
     applyEffects(getState, setState, [{
-      type: 'ops', on: 'heros', heroId: 'v', ops: [{ op: 'rollTable', table: { id: table.id }, memoriser: 'destinee' }],
+      type: 'ops', on: 'heros', heroId: 'v', ops: [{ op: 'rollTable', table: { id: 'tableau-des-destinees-5e' }, memoriser: 'destinee' }],
     }]);
     draineEtapes(getState, 12, poseSurDeNonTombe(1));
     expect(getState().party[0].destinee).toEqual({ nature: 'table', rangee: rangee.id });

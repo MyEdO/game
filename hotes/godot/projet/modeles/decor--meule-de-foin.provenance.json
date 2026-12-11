@@ -1,0 +1,13 @@
+{
+  "model": "decor--meule-de-foin.glb",
+  "model_sha256": "250a5129791b8c53204df78fd6e631d35f015d12b5380754d6b34184f18ff7db",
+  "importe_le": "2026-12-08",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

@@ -20,7 +20,7 @@ import { terrainOpaque, terrainWalkable } from './monde/terrain';
 import { couleurDeMatiere, nomDeMatiere } from './monde/volume/matieres';
 import { catalogEntry, MISSING_ID, MISSING_LABEL, MISSING_TONE } from './monde/volume/missing';
 import { shelterField, shelterSectionAt } from './monde/volume/toits';
-import { ambientScalar, FLAME_LIFT_M } from './monde/vision';
+import { ambientScalar, FLAME_LIFT_M, mapLights, type LightSource } from './monde/vision';
 import { sceneSun } from './monde/soleil';
 import { sceneLightSources } from './visionState';
 import type { Jeu } from './etat';
@@ -83,6 +83,24 @@ export function sourceDuTon(ton: LightToneDef, foyer: Pick<SourceDeLumiere, 'cle
   };
 }
 
+/** La source de lumière de `scene` qu'émet `s` (`sceneLightSources`), au ton qu'elle nomme (`lightTones.json`, la flamme
+ *  à défaut), son foyer à sa hauteur au-dessus de sa case. */
+function sourceDeLaScene(scene: Scene, s: LightSource, cat: Catalogue = catalogueDuProcessus()): SourceDeLumiere {
+  const ton = catalogEntry((id) => entreeDe('lightTones', id, cat), s.tone ?? TON_PAR_DEFAUT, 'lightTones', TON_HORS_CATALOGUE);
+  const z = s.z ?? 0;
+  return sourceDuTon(ton, {
+    cle: `${s.carried ? 'portee' : 'posee'}/${s.srcId ?? ''}`,
+    x: s.pos.x + (s.foyer?.x ?? 0),
+    y: s.pos.y + (s.foyer?.y ?? 0),
+    z,
+    hM: heightAt(scene, s.pos.x, s.pos.y, z) + (s.foyer?.h ?? FLAME_LIFT_M),
+  }, s.radiusTiles);
+}
+
+/** Les sources de lumière posées de `scene` (`mapLights` : ses décors qui éclairent), sans la vision du groupe. */
+export const sourcesPoseesDeLaScene = (scene: Scene, cat: Catalogue = catalogueDuProcessus()): SourceDeLumiere[] =>
+  mapLights(scene, cat).map((s) => sourceDeLaScene(scene, s, cat));
+
 /** Le sol du hors-carte : la matière du terrain qu'il prolonge (`terrain--<id>`) et sa couleur de base. */
 interface SolDuHorsCarte {
   matiere: string;
@@ -99,7 +117,7 @@ export interface LumiereDeLaScene {
   /** Dégradé du ciel d'un extérieur en immersion ; null en intérieur et hors de l'immersion, dont le fond est la
    *  brume. */
   ciel: { zenith: string; horizon: string } | null;
-  /** Ce que la caméra voit au-delà des bords de la carte (#4392) : le sol de son pourtour (`solDuPourtour`), sa matière
+  /** Ce que la caméra voit au-delà des bords de la carte (#4392) : le sol de son pourtour (`terrainDuPourtour`), sa matière
    *  et sa couleur de base, perdu dans la brume en `fonduCases` cases depuis le bord, hors de l'immersion ; `null` en
    *  immersion, où seule la brume de profondeur le voile. */
   horsCarte: { sol: SolDuHorsCarte | null; fonduCases: number | null };
@@ -141,10 +159,10 @@ function melange(a: string, b: string, t: number): string {
  * sans `visuel` ni `son`.
  */
 
-/** Le sol du pourtour de `scene`, que le hors-carte prolonge : le terrain le plus fréquent parmi les cases de sol du
- *  bord de sa couche 0 (marchables, sans le vantail opaque d'une porte), le premier rencontré à égalité ; `null` en
- *  intérieur ou sans case de sol au bord. */
-function solDuPourtour(scene: Scene, cat: Catalogue): SolDuHorsCarte | null {
+/** Le terrain du pourtour de `scene`, que le hors-carte prolonge : le plus fréquent parmi les cases de sol du bord de
+ *  sa couche 0 (marchables, sans le vantail opaque d'une porte), le premier rencontré à égalité ; `null` en intérieur
+ *  ou sans case de sol au bord. */
+export function terrainDuPourtour(scene: Scene, cat: Catalogue = catalogueDuProcessus()): string | null {
   if (isIndoor(scene)) return null;
   const { w, h } = scene.dimensions;
   const comptes = new Map<string, number>();
@@ -154,9 +172,13 @@ function solDuPourtour(scene: Scene, cat: Catalogue): SolDuHorsCarte | null {
     if (terrainWalkable(terrain, cat) && !terrainOpaque(terrain, cat)) comptes.set(terrain, (comptes.get(terrain) ?? 0) + 1);
   }
   const [premier] = [...comptes].sort(([, a], [, b]) => b - a);
-  if (!premier) return null;
-  const ref = { domain: 'terrain', id: premier[0] } as const;
-  return { matiere: nomDeMatiere(ref), couleur: couleurDeMatiere(ref, cat) };
+  return premier ? premier[0] : null;
+}
+
+/** Le hors-carte vu de haut, hors de l'immersion : la largeur en cases du fondu où le sol du pourtour
+ *  (`terrainDuPourtour`) se perd, et la pénombre où il se perd (`ambiance.json › iso.stageBg`). */
+export function horsCarteVuDeHaut(cat: Catalogue = catalogueDuProcessus()): { fonduCases: number; penombre: string } {
+  return { fonduCases: FONDU_DU_HORS_CARTE_CASES, penombre: cat['ambiance.json'].iso.stageBg };
 }
 
 /** La lumière de la scène de `etat` à son heure, sous le regard `regard`, telle que le groupe la voit. */
@@ -182,7 +204,9 @@ export function lumiereDeLaScene(etat: Pick<Jeu, 'battle' | 'travelPlan'> & Entr
   const dedans = interieur || (depuisLOeil && shelterSectionAt(shelterField(scene, cat), etat.partyPos.x, etat.partyPos.y) !== null);
   const profondeur = dedans ? pov.depth.indoor : pov.depth.outdoor;
   const resserrement = depuisLOeil && !dedans ? Math.min(1, ...voiles.map((v) => v.brume?.povTightenK ?? 1)) : 1;
-  const sol = solDuPourtour(scene, cat);
+  const deHaut = horsCarteVuDeHaut(cat);
+  const pourtour = terrainDuPourtour(scene, cat);
+  const ref = pourtour === null ? null : { domain: 'terrain', id: pourtour } as const;
   return {
     soleil,
     ambiante: {
@@ -191,9 +215,9 @@ export function lumiereDeLaScene(etat: Pick<Jeu, 'battle' | 'travelPlan'> & Entr
     },
     blanc: ENERGIE_DU_SOLEIL + AMBIANTE_PLEINE,
     ciel: interieur || !depuisLOeil ? null : { zenith: deNuit(pov.skyTop), horizon: deNuit(pov.fogOutdoor) },
-    horsCarte: { sol, fonduCases: depuisLOeil ? null : FONDU_DU_HORS_CARTE_CASES },
+    horsCarte: { sol: ref && { matiere: nomDeMatiere(ref), couleur: couleurDeMatiere(ref, cat) }, fonduCases: depuisLOeil ? null : deHaut.fonduCases },
     brume: {
-      couleur: !depuisLOeil ? ambiance.iso.stageBg : dedans ? pov.fogIndoor : deNuit(pov.fogOutdoor),
+      couleur: !depuisLOeil ? deHaut.penombre : dedans ? pov.fogIndoor : deNuit(pov.fogOutdoor),
       debutCases: profondeur.fogStartT * resserrement,
       finCases: profondeur.farTiles * resserrement,
       courbe: profondeur.fogGamma,
@@ -201,16 +225,8 @@ export function lumiereDeLaScene(etat: Pick<Jeu, 'battle' | 'travelPlan'> & Entr
     },
     sources: sceneLightSources(vue, cat).flatMap((s): SourceDeLumiere[] => {
       if (s.carried && s.srcId && !porteurEnVue(vue, s.srcId)) return [];
-      const ton = catalogEntry((id) => entreeDe('lightTones', id, cat), s.tone ?? TON_PAR_DEFAUT, 'lightTones', TON_HORS_CATALOGUE);
-      const z = s.z ?? 0;
-      const source = sourceDuTon(ton, {
-        cle: `${s.carried ? 'portee' : 'posee'}/${s.srcId ?? ''}`,
-        x: s.pos.x + (s.foyer?.x ?? 0),
-        y: s.pos.y + (s.foyer?.y ?? 0),
-        z,
-        hM: heightAt(scene, s.pos.x, s.pos.y, z) + (s.foyer?.h ?? FLAME_LIFT_M),
-      }, s.radiusTiles);
-      return [s.carried || caseEnVue(vue, { x: s.pos.x, y: s.pos.y, z }) ? source : { ...source, visuel: null, son: null }];
+      const source = sourceDeLaScene(scene, s, cat);
+      return [s.carried || caseEnVue(vue, { x: s.pos.x, y: s.pos.y, z: source.z }) ? source : { ...source, visuel: null, son: null }];
     }),
   };
 }

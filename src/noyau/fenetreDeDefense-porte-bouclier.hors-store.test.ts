@@ -2,6 +2,7 @@
  * La réaction de Porte-Bouclier dans la fenêtre de Défense (`AA 13 l.84`, variante « Avantage de groupe ») : une fois
  * par Round, 2 Avantages, Dégâts ou poussée ; ses refus se lisent par `fenetreDeDefense(...).porteBouclier`.
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -26,7 +27,7 @@ const g = () => banc.getState();
 const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 50, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 40 };
 const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }, weapons: Weapon[], over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({ id, name: id, label: id, kind, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
-    weapons, advantage: 0, size: 'moyenne', pos, wounds: blessuresDeBase(18),
+    weapons, advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(18),
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, ...over }) as unknown as Combatant);
 const epee: Weapon = { name: 'Épée', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, uid: 'ep', qualities: [] } as unknown as Weapon;
 const bouclier: Weapon = { ...weaponFromItem(itemFromTrappingById('bouclier', idsDeTest, undefined, undefined, CATALOGUE)!, undefined, undefined, undefined, CATALOGUE), uid: 'sh', hand: 'secondaire' };
@@ -37,7 +38,7 @@ function ouvrirLaDefense(avantage: number, dejaUtilise = false, projete = avanta
   seedBattleRng(7);
   const ennemi = mk('e', 'ennemi', { x: 1, y: 0 }, [epee]);
   const heros = mk('h', 'heros', { x: 0, y: 0 }, [epee, bouclier], {
-    talents: [{ talentId: 'porte-bouclier', times: 1 }], advantage: projete, usedShieldReactionRound: dejaUtilise,
+    talents: [{ talentId: 'porte-bouclier', times: 1 }], advantage: elanFixe(projete), usedShieldReactionRound: dejaUtilise,
   } as Partial<Combatant>);
   const battle = {
     combatants: [ennemi, heros], order: [ennemi.id, heros.id], baseOrder: [ennemi.id, heros.id],

@@ -301,6 +301,7 @@ export const ECRIT_LU = {
     ecrit: [],
     lit: [...DOSSIERS_DES_ZONES, 'scripts/', 'oxlint.config.mjs', '.claude/workflows/', '.claude/agents/', '.claude/skills/harnais/', '.claude/settings.json', '.claude/credo.md', '.codex/hooks.json', '.github/workflows/', 'knip.json', 'knip-exports-baseline.json'],
     raison: RETRAIT_WORKTREE_FERME +
+      'chevauchements.test.mjs (#6602) prend un dépôt instanceDeDepot sous os.tmpdir() et y écrit ses objets git (ecrireBlob, poserDansIndex sur un index jetable d’un mkdtempSync d’os.tmpdir(), ecrireArbre, commitSansRef), les deux retirés en finally ; ' +
       'session-start.test.mjs copie les configurations réelles .claude/settings.json et .codex/hooks.json, le credo .claude/credo.md et les scripts des hooks dans ses fixtures mkdtempSync sous os.tmpdir(), retirées par t.after ; ses mutations de configuration, hooks, credo et reçus restent dans ces fixtures ; ' +
       'les bancs des workflows (scripts/test/lib/bancWorkflows.mjs) atteignent livreForge.testkit.mjs (#5573) : avecLivresForges pose ses livres sous un mkdtempSync d’os.tmpdir(), retiré par rmSync en finally ; ' +
       'session-start.mjs importe compat-cli.mjs ; le préflight charge registre.mjs dynamiquement via chargerRegistres, jamais runCompat ni atomicWrite ; session-start.test.mjs importe directement bootstrap-conteneur.mjs ; ' +
@@ -679,12 +680,18 @@ export const ECRIT_LU = {
     ecrit: [],
     ecritFerme: {
       'dist/atelier-pnj/':
-        'la page de l’Atelier des PNJ et ses feuilles sous la sortie ignorée par git, qu’aucune gate ne lit',
+        'la page de l’Atelier des PNJ, ses feuilles et `paquets.json` sous la sortie ignorée par git, qu’aucune gate ne lit',
     },
-    ...lectureDesZones(['atelier-pnj'], ['tsconfig.json', 'package.json', 'scripts/web/']),
-    raison:
+    ...lectureDesZones(['atelier-pnj'], ['projets/', 'scripts/', 'Source/', 'tsconfig.json', 'package.json']),
+    raison: RETRAIT_WORKTREE_FERME +
       'vite (scripts/web/construire-une-page.mjs, lu par projets/atelier-pnj/construire.mjs, #5582, #5705) empaquette la façade du noyau de l’Atelier des PNJ (`atelier.ts`) et sa page, ' +
-      'qui tirent les zones du dépôt, et recopie la page et ses feuilles sous dist/atelier-pnj/ (`ecritFerme`)',
+      'qui tirent les zones du dépôt, et recopie la page et ses feuilles sous dist/atelier-pnj/ (`ecritFerme`) ; ' +
+      '`lireLesPaquets` (scripts/source/projetLivre.mjs, #6549) liste projets/ entier par la porte de tous les projets ' +
+      '(`listerProjetsLivres`), lit chaque paquet direct `projets/<projet>/<x>-projet.json` et le matérialise ' +
+      '(`materialiserLeDocument`) : LIT Source/ par sa porte (scripts/source/porteDuSource.mjs) pour une adresse de prose ' +
+      'qu’un paquet porte ; `writeFileSync` y pose `paquets.json` sous dist/atelier-pnj/ (`ecritFerme`). ' +
+      'protectionWorktree.mjs est atteint par porteDuSource.mjs → scripts/raw/_lib.mjs → gitPorte.mjs ; ' +
+      'sonde strace 2026-12-09 : aucun git lancé, aucune écriture hors de dist/atelier-pnj/, `git status --porcelain --ignored` identique avant et après',
   },
   'ubersreik:construire': {
     ecrit: [],
@@ -722,7 +729,7 @@ export const ECRIT_LU = {
       '`decor/polygones.mjs`), `test_arete.py` les arêtes d’`arete/`, d’après la forme des apparences de ' +
       '`src/data/structureAppearance.json` et la hauteur d’un niveau (`METRES_PER_LEVEL` de ' +
       '`src/noyau/monde/relief.ts`, que lance `arete/niveau.mjs`) et les pièces d’une arête (`PIECES_D_ARETE` de ' +
-      '`src/noyau/monde/piecesDArete.ts`, que lance `arete/pieces.mjs`) et leurs places dans une suite ' +
+      '`src/data/schemas/piecesDArete.ts`, que lance `arete/pieces.mjs`) et leurs places dans une suite ' +
       '(`POSITIONS_DANS_L_OUVERTURE` du même module, que lance `arete/positions.mjs`), `test_escalier.py` les escaliers d’`escalier/` ' +
       'et les pièces d’un côté de marches (`PIECES_D_ESCALIER` du même module, que lance `escalier/pieces.mjs`), ' +
       'chaque famille de kit d’escalier qu’un terrain nomme (`kitDEscalier` de `src/data/terrains.json`) ayant son modèle, ' +

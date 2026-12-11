@@ -3,6 +3,8 @@
  * SCOPED à la manœuvre (via `maneuverEffectsOf` + `applyTriggeredEffects`), chacun sous sa propre
  * Condition. LDB 85 l.47 ; LDB 85 l.405 ; LDB 85 l.213
  */
+import { elanFixe } from '../engine/elan.testkit';
+import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { applyFreeAttackEffects, applyWail } from './combatFlow';
@@ -23,7 +25,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const mk = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
   id: 'c', label: 'C', kind: 'ennemi',
   characteristics: { 'capacite-de-combat': 35, 'capacite-de-tir': 25, force: 35, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 25, 'force-mentale': 25, sociabilite: 25 },
-  wounds: blessuresDeBase(15), advantage: 0, conditions: [], skills: [], talents: [],
+  wounds: blessuresDeBase(15), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
   weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [],
   ...over,
 }) as Combatant);
@@ -118,7 +120,7 @@ describe('Hurlement fantomatique — Test de trigger enfoui routé (cadence-awar
     banshee.traits = [...(banshee.traits ?? []), { id: 'hurlement-fantomatique', value: 0 }];
     banshee.pos = { x: 10, y: 10 };
     H.pos = { x: 11, y: 10 };
-    banshee.advantage = 3;
+    poserLElan(banshee, 3);
     banc.setState({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [] });
 
     applyWail(banc.getState, banc.setState, banshee);
@@ -160,7 +162,7 @@ describe('Hurlement fantomatique — Test de trigger enfoui routé (cadence-awar
     const banshee = enemies[0];
     banshee.traits = [...(banshee.traits ?? []), { id: 'hurlement-fantomatique', value: 0 }];
     banshee.pos = { x: 10, y: 10 };
-    banshee.advantage = 3;
+    poserLElan(banshee, 3);
     // Goule-de-crypte-like : folder « Les morts sans repos » → Groupe dérivé, mais AUCUN Trait Mort-vivant.
     const goule = enemies[1];
     goule.kind = 'heros'; goule.aiControlled = true; goule.dead = false;
@@ -200,7 +202,7 @@ describe('Hurlement fantomatique — Test de trigger enfoui routé (cadence-awar
     const banshee = enemies[0];
     banshee.traits = [...(banshee.traits ?? []), { id: 'hurlement-fantomatique', value: 0 }];
     banshee.pos = { x: 10, y: 10 };
-    banshee.advantage = 3;
+    poserLElan(banshee, 3);
     banshee.wounds = blessuresDeBase(15, 15, banshee);
     const allie = enemies[1]; // MÊME camp que la banshee, vivant, sans Trait Mort-vivant
     allie.traits = []; allie.groups = []; allie.pos = { x: 9, y: 10 };

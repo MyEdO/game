@@ -3,7 +3,7 @@
     "id": "alchimiste",
     "type": "plans-de-carriere",
     "label": "Sorcier du Collège Doré",
-    "maison": "Plan d'archétype maison du sorcier du Collège Doré, le Talent clé de chaque niveau, puis les sorts qu’il ouvre, puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json alchimiste-1 à alchimiste-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Harmonisation aethyrique ; +5 en Focalisation (Chamon), Langue (Magick) et Intuition ; +5 en Force Mentale et Intelligence ; équipement : Bâton de combat et Dague. Niveau 2 : Magie des Arcanes (Métal) ; sorts : Carreau ; +5 en Focalisation (Chamon), Langue (Magick) et Intuition ; +5 en Force Mentale et Dextérité ; équipement : Laboratoire alchimique portatif et Chemise de mailles. Niveau 3 : Diction instinctive ; +5 en Focalisation (Chamon), Langue (Magick) et Perception ; +5 en Force Mentale et Initiative ; équipement : Plastron. Niveau 4 : Mage de guerre ; +5 en Focalisation (Chamon), Langue (Magick) et Intuition ; +5 en Force Mentale et Intelligence. #5600 #5601 #4947 #6002",
+    "maison": "Plan d'archétype maison du sorcier du Collège Doré, le Talent clé de chaque niveau, puis les sorts qu’il ouvre, puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json alchimiste-1 à alchimiste-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Harmonisation aethyrique et Magie mineure ; +5 en Focalisation (Chamon), Langue (Magick) et Intuition ; +5 en Force Mentale et Intelligence ; équipement : Bâton de combat et Dague. Niveau 2 : Magie des Arcanes (Métal) ; sorts : Carreau ; +5 en Focalisation (Chamon), Langue (Magick) et Intuition ; +5 en Force Mentale et Dextérité ; équipement : Laboratoire alchimique portatif et Chemise de mailles. Niveau 3 : Diction instinctive ; +5 en Focalisation (Chamon), Langue (Magick) et Perception ; +5 en Force Mentale et Initiative ; équipement : Plastron. Niveau 4 : Mage de guerre ; +5 en Focalisation (Chamon), Langue (Magick) et Intuition ; +5 en Force Mentale et Intelligence ; équipement : Robe élaborée et Coiffe de mailles. #5600 #5601 #4947 #6002",
     "carriere": {
       "id": "alchimiste"
     },
@@ -11,6 +11,9 @@
       "1": [
         {
           "id": "harmonisation-aethyrique"
+        },
+        {
+          "id": "magie-mineure"
         }
       ],
       "2": [
@@ -130,6 +133,14 @@
         {
           "id": "plastron"
         }
+      ],
+      "4": [
+        {
+          "id": "robe-de-sorcier-elaboree"
+        },
+        {
+          "id": "coiffe-de-mailles"
+        }
       ]
     }
   },
@@ -137,7 +148,7 @@
     "id": "chamane",
     "type": "plans-de-carriere",
     "label": "Sorcier du Collège d’Ambre",
-    "maison": "Plan d'archétype maison du sorcier du Collège d’Ambre, le Talent clé de chaque niveau, puis les sorts qu’il ouvre, puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json chamane-1 à chamane-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Harmonisation aethyrique ; +5 en Focalisation (Ghur), Langue (Magick) et Esquive ; +5 en Force Mentale et Intelligence ; équipement : Bâton de combat, Dague et Veste de cuir. Niveau 2 : Magie des Arcanes (Bête) ; sorts : Carreau et Ver frétillant ; +5 en Focalisation (Ghur), Langue (Magick) et Esquive ; +5 en Force Mentale et Agilité ; équipement : Plastron de cuir. Niveau 3 : Diction instinctive ; +5 en Focalisation (Ghur), Langue (Magick) et Intuition ; +5 en Force Mentale et Initiative ; équipement : Calotte de cuir. Niveau 4 : Mage de guerre ; +5 en Focalisation (Ghur), Langue (Magick) et Esquive ; +5 en Force Mentale et Intelligence. #5600 #5601 #4947 #6002",
+    "maison": "Plan d'archétype maison du sorcier du Collège d’Ambre, le Talent clé de chaque niveau, puis les sorts qu’il ouvre, puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json chamane-1 à chamane-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Harmonisation aethyrique et Magie mineure ; +5 en Focalisation (Ghur), Langue (Magick) et Esquive ; +5 en Force Mentale et Intelligence ; équipement : Bâton de combat, Dague et Veste de cuir. Niveau 2 : Magie des Arcanes (Bête) ; sorts : Carreau et Ver frétillant ; +5 en Focalisation (Ghur), Langue (Magick) et Esquive ; +5 en Force Mentale et Agilité ; équipement : Plastron de cuir. Niveau 3 : Diction instinctive ; +5 en Focalisation (Ghur), Langue (Magick) et Intuition ; +5 en Force Mentale et Initiative ; équipement : Calotte de cuir. Niveau 4 : Mage de guerre ; +5 en Focalisation (Ghur), Langue (Magick) et Esquive ; +5 en Force Mentale et Intelligence ; équipement : Robe élaborée et Jambières de cuir. #5600 #5601 #4947 #6002",
     "carriere": {
       "id": "chamane"
     },
@@ -145,6 +156,9 @@
       "1": [
         {
           "id": "harmonisation-aethyrique"
+        },
+        {
+          "id": "magie-mineure"
         }
       ],
       "2": [
@@ -267,6 +281,14 @@
         {
           "id": "calotte-de-cuir"
         }
+      ],
+      "4": [
+        {
+          "id": "robe-de-sorcier-elaboree"
+        },
+        {
+          "id": "jambieres-en-cuir"
+        }
       ]
     }
   },
@@ -274,7 +296,7 @@
     "id": "chasseur",
     "type": "plans-de-carriere",
     "label": "Chasseur au tir",
-    "maison": "Plan d'archétype maison du chasseur au tir, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json chasseur-1 à chasseur-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Trappeur ; +5 en Projectiles (Fronde), Perception et Survie en extérieur ; +5 en Endurance et Dextérité ; équipement : Arme simple, Fronde, Projectile de pierre et Veste de cuir. Niveau 2 : Tir précis ; +5 en Projectiles (Arc), Perception et Discrétion (Rurale) ; +5 en Capacité de Tir et Endurance ; équipement : Arc et Flèche. Niveau 3 : Tireur d'élite ; +5 en Projectiles (Arc), Perception et Pistage ; +5 en Capacité de Tir et Initiative ; équipement : Arc long et Flèche. Niveau 4 : Tir sûr ; +5 en Projectiles (Arc), Pistage et Discrétion (Rurale) ; +5 en Capacité de Tir et Initiative. #5600 #5601",
+    "maison": "Plan d'archétype maison du chasseur au tir, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json chasseur-1 à chasseur-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Trappeur ; +5 en Projectiles (Fronde), Perception et Survie en extérieur ; +5 en Endurance et Dextérité ; équipement : Arme simple, Fronde, Projectile de pierre et Veste de cuir. Niveau 2 : Tir précis ; +5 en Projectiles (Arc), Perception et Discrétion (Rurale) ; +5 en Capacité de Tir et Endurance ; équipement : Arc et Flèche. Niveau 3 : Tireur d'élite ; +5 en Projectiles (Arc), Perception et Pistage ; +5 en Capacité de Tir et Initiative ; équipement : Arc long et Flèche. Niveau 4 : Tir sûr ; +5 en Projectiles (Arc), Pistage et Discrétion (Rurale) ; +5 en Capacité de Tir et Initiative ; équipement : Plastron de cuir, Calotte de cuir et Tente. #5600 #5601",
     "carriere": {
       "id": "chasseur"
     },
@@ -400,6 +422,17 @@
         {
           "id": "fleche"
         }
+      ],
+      "4": [
+        {
+          "id": "plastron-de-cuir"
+        },
+        {
+          "id": "calotte-de-cuir"
+        },
+        {
+          "id": "tente"
+        }
       ]
     }
   },
@@ -407,7 +440,7 @@
     "id": "chasseur-de-primes",
     "type": "plans-de-carriere",
     "label": "Chasseur de primes",
-    "maison": "Plan d'archétype maison du chasseur de primes, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json chasseur-de-primes-1 à chasseur-de-primes-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Frappe assommante ; +5 en Corps à corps (Base), Perception et Intuition ; +5 en Capacité de Combat et Agilité ; équipement : Arme simple, Veste de cuir et Corde. Niveau 2 : Tireur de précision ; +5 en Projectiles (Arbalète), Pistage et Corps à corps (Base) ; +5 en Capacité de Tir et Capacité de Combat ; équipement : Arbalète, Carreau, Calotte de cuir et Menottes. Niveau 3 : Tir précis ; +5 en Projectiles (Arbalète), Pistage et Perception ; +5 en Capacité de Tir et Force ; équipement : Chemise de mailles. Niveau 4 : Tir mortel ; +5 en Projectiles (Arbalète), Pistage et Corps à corps (Base) ; +5 en Capacité de Tir et Agilité. #5600 #5601",
+    "maison": "Plan d'archétype maison du chasseur de primes, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json chasseur-de-primes-1 à chasseur-de-primes-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Frappe assommante ; +5 en Corps à corps (Base), Perception et Intuition ; +5 en Capacité de Combat et Agilité ; équipement : Arme simple, Veste de cuir et Corde. Niveau 2 : Tireur de précision ; +5 en Projectiles (Arbalète), Pistage et Corps à corps (Base) ; +5 en Capacité de Tir et Capacité de Combat ; équipement : Arbalète, Carreau, Calotte de cuir et Menottes. Niveau 3 : Tir précis ; +5 en Projectiles (Arbalète), Pistage et Perception ; +5 en Capacité de Tir et Force ; équipement : Chemise de mailles. Niveau 4 : Tir mortel ; +5 en Projectiles (Arbalète), Pistage et Corps à corps (Base) ; +5 en Capacité de Tir et Agilité ; équipement : Arbalète lourde, Coiffe de mailles et Chausses de mailles. #5600 #5601",
     "carriere": {
       "id": "chasseur-de-primes"
     },
@@ -533,6 +566,17 @@
         {
           "id": "chemise-de-mailles"
         }
+      ],
+      "4": [
+        {
+          "id": "arbalete-lourde"
+        },
+        {
+          "id": "coiffe-de-mailles"
+        },
+        {
+          "id": "chausses-de-mailles"
+        }
       ]
     }
   },
@@ -540,7 +584,7 @@
     "id": "druide",
     "type": "plans-de-carriere",
     "label": "Sorcier du Collège de Jade",
-    "maison": "Plan d'archétype maison du sorcier du Collège de Jade, le Talent clé de chaque niveau, puis les sorts qu’il ouvre, puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json druide-1 à druide-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Harmonisation aethyrique ; +5 en Focalisation (Ghyran), Langue (Magick) et Esquive ; +5 en Force Mentale et Intelligence ; équipement : Bâton de combat, Faucille et Dague. Niveau 2 : Magie des Arcanes (Vie) ; sorts : Carreau ; +5 en Focalisation (Ghyran), Langue (Magick) et Esquive ; +5 en Force Mentale et Initiative. Niveau 3 : Diction instinctive ; +5 en Focalisation (Ghyran), Langue (Magick) et Intuition ; +5 en Force Mentale et Sociabilité. Niveau 4 : Mage de guerre ; +5 en Focalisation (Ghyran), Langue (Magick) et Esquive ; +5 en Force Mentale et Intelligence. #5600 #5601 #4947 #6002",
+    "maison": "Plan d'archétype maison du sorcier du Collège de Jade, le Talent clé de chaque niveau, puis les sorts qu’il ouvre, puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json druide-1 à druide-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Harmonisation aethyrique et Magie mineure ; +5 en Focalisation (Ghyran), Langue (Magick) et Esquive ; +5 en Force Mentale et Intelligence ; équipement : Bâton de combat, Faucille et Dague. Niveau 2 : Magie des Arcanes (Vie) ; sorts : Carreau ; +5 en Focalisation (Ghyran), Langue (Magick) et Esquive ; +5 en Force Mentale et Initiative ; équipement : Robe fonctionnelle et Outils professionnels (Herboriste). Niveau 3 : Diction instinctive ; +5 en Focalisation (Ghyran), Langue (Magick) et Intuition ; +5 en Force Mentale et Sociabilité ; équipement : Robe ordinaire et Cataplasme de guérison. Niveau 4 : Mage de guerre ; +5 en Focalisation (Ghyran), Langue (Magick) et Esquive ; +5 en Force Mentale et Intelligence ; équipement : Robe élaborée et Livre (Magie). #5600 #5601 #4947 #6002",
     "carriere": {
       "id": "druide"
     },
@@ -548,6 +592,9 @@
       "1": [
         {
           "id": "harmonisation-aethyrique"
+        },
+        {
+          "id": "magie-mineure"
         }
       ],
       "2": [
@@ -657,6 +704,30 @@
         {
           "id": "dague"
         }
+      ],
+      "2": [
+        {
+          "id": "robe-de-sorcier-fonctionnelle"
+        },
+        {
+          "id": "outils-professionnels-herboriste"
+        }
+      ],
+      "3": [
+        {
+          "id": "robe-de-sorcier-ordinaire"
+        },
+        {
+          "id": "cataplasme-de-guerison"
+        }
+      ],
+      "4": [
+        {
+          "id": "robe-de-sorcier-elaboree"
+        },
+        {
+          "id": "livre-magie"
+        }
       ]
     }
   },
@@ -664,7 +735,7 @@
     "id": "duelliste",
     "type": "plans-de-carriere",
     "label": "Duelliste",
-    "maison": "Plan d'archétype maison du bretteur, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json duelliste-1 à duelliste-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Battement ; +5 en Corps à corps, Esquive et Athlétisme ; +5 en Capacité de Combat et Agilité ; équipement : Rapière, Justaucorps de cuir et Bandages. Niveau 2 : Combat instinctif ; +5 en Corps à corps, Esquive et Projectiles (Poudre noire) ; +5 en Capacité de Combat et Initiative ; équipement : Main Gauche, Pistolet et Balle et Poudre. Niveau 3 : Riposte ; +5 en Corps à corps, Esquive et Athlétisme ; +5 en Capacité de Combat et Agilité. Niveau 4 : Maîtrise du combat ; +5 en Corps à corps, Esquive et Intuition ; +5 en Capacité de Combat et Initiative. #5600 #5601",
+    "maison": "Plan d'archétype maison du bretteur, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json duelliste-1 à duelliste-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Battement ; +5 en Corps à corps, Esquive et Athlétisme ; +5 en Capacité de Combat et Agilité ; équipement : Rapière, Justaucorps de cuir et Bandages. Niveau 2 : Combat instinctif ; +5 en Corps à corps, Esquive et Projectiles (Poudre noire) ; +5 en Capacité de Combat et Initiative ; équipement : Main Gauche, Pistolet et Balle et Poudre. Niveau 3 : Riposte ; +5 en Corps à corps, Esquive et Athlétisme ; +5 en Capacité de Combat et Agilité ; équipement : Fleuret et Veste de cuir. Niveau 4 : Maîtrise du combat ; +5 en Corps à corps, Esquive et Intuition ; +5 en Capacité de Combat et Initiative ; équipement : Pistolet et Habit de cour. #5600 #5601",
     "carriere": {
       "id": "duelliste"
     },
@@ -777,6 +848,22 @@
         {
           "id": "balle-et-poudre"
         }
+      ],
+      "3": [
+        {
+          "id": "fleuret"
+        },
+        {
+          "id": "veste-de-cuir"
+        }
+      ],
+      "4": [
+        {
+          "id": "pistolet"
+        },
+        {
+          "id": "costume-de-cour"
+        }
       ]
     }
   },
@@ -784,7 +871,7 @@
     "id": "hierophante",
     "type": "plans-de-carriere",
     "label": "Sorcier du Collège Lumineux",
-    "maison": "Plan d'archétype maison du sorcier du Collège Lumineux, le Talent clé de chaque niveau, puis les sorts qu’il ouvre, puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json hierophante-1 à hierophante-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Harmonisation aethyrique ; +5 en Focalisation (Hysh), Langue (Magick) et Esquive ; +5 en Force Mentale et Intelligence ; équipement : Bâton de combat et Dague. Niveau 2 : Magie des Arcanes (Lumière) ; sorts : Carreau ; +5 en Focalisation (Hysh), Langue (Magick) et Esquive ; +5 en Force Mentale et Agilité. Niveau 3 : Diction instinctive ; +5 en Focalisation (Hysh), Langue (Magick) et Intuition ; +5 en Force Mentale et Capacité de Combat. Niveau 4 : Volonté de fer ; +5 en Focalisation (Hysh), Langue (Magick) et Esquive ; +5 en Force Mentale et Intelligence. #5600 #5601 #4947 #6002",
+    "maison": "Plan d'archétype maison du sorcier du Collège Lumineux, le Talent clé de chaque niveau, puis les sorts qu’il ouvre, puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json hierophante-1 à hierophante-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Harmonisation aethyrique et Magie mineure ; +5 en Focalisation (Hysh), Langue (Magick) et Esquive ; +5 en Force Mentale et Intelligence ; équipement : Bâton de combat et Dague. Niveau 2 : Magie des Arcanes (Lumière) ; sorts : Carreau ; +5 en Focalisation (Hysh), Langue (Magick) et Esquive ; +5 en Force Mentale et Agilité ; équipement : Robe fonctionnelle et Lanterne. Niveau 3 : Diction instinctive ; +5 en Focalisation (Hysh), Langue (Magick) et Intuition ; +5 en Force Mentale et Capacité de Combat ; équipement : Robe ordinaire et Arme simple. Niveau 4 : Volonté de fer ; +5 en Focalisation (Hysh), Langue (Magick) et Esquive ; +5 en Force Mentale et Intelligence ; équipement : Robe élaborée et Livre (Magie). #5600 #5601 #4947 #6002",
     "carriere": {
       "id": "hierophante"
     },
@@ -792,6 +879,9 @@
       "1": [
         {
           "id": "harmonisation-aethyrique"
+        },
+        {
+          "id": "magie-mineure"
         }
       ],
       "2": [
@@ -898,6 +988,30 @@
         {
           "id": "dague"
         }
+      ],
+      "2": [
+        {
+          "id": "robe-de-sorcier-fonctionnelle"
+        },
+        {
+          "id": "lanterne"
+        }
+      ],
+      "3": [
+        {
+          "id": "robe-de-sorcier-ordinaire"
+        },
+        {
+          "id": "arme-simple"
+        }
+      ],
+      "4": [
+        {
+          "id": "robe-de-sorcier-elaboree"
+        },
+        {
+          "id": "livre-magie"
+        }
       ]
     }
   },
@@ -905,7 +1019,7 @@
     "id": "ingenieur",
     "type": "plans-de-carriere",
     "label": "Ingénieur artilleur",
-    "maison": "Plan d'archétype maison de l’ingénieur artilleur, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json ingenieur-1 à ingenieur-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Artilleur ; +5 en Projectiles (Poudre noire), Métier (Ingénieur) et Perception ; +5 en Capacité de Tir et Dextérité ; équipement : Arme simple, Pistolet et Balle et Poudre. Niveau 2 : Tireur de précision ; +5 en Projectiles (Poudre noire), Projectiles (Ingénierie) et Esquive ; +5 en Capacité de Tir et Initiative ; équipement : Outils professionnels (Ingénieur) et Veste de cuir. Niveau 3 : Tireur embusqué ; +5 en Projectiles (Poudre noire), Projectiles (Ingénierie) et Métier (Ingénieur) ; +5 en Capacité de Tir et Dextérité ; équipement : Pistolet à répétition. Niveau 4 : Rechargement rapide ; +5 en Projectiles (Poudre noire), Projectiles (Ingénierie) et Perception ; +5 en Capacité de Tir et Intelligence. #5600 #5601",
+    "maison": "Plan d'archétype maison de l’ingénieur artilleur, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json ingenieur-1 à ingenieur-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Artilleur ; +5 en Projectiles (Poudre noire), Métier (Ingénieur) et Perception ; +5 en Capacité de Tir et Dextérité ; équipement : Arme simple, Pistolet et Balle et Poudre. Niveau 2 : Tireur de précision ; +5 en Projectiles (Poudre noire), Projectiles (Ingénierie) et Esquive ; +5 en Capacité de Tir et Initiative ; équipement : Outils professionnels (Ingénieur) et Veste de cuir. Niveau 3 : Tireur embusqué ; +5 en Projectiles (Poudre noire), Projectiles (Ingénierie) et Métier (Ingénieur) ; +5 en Capacité de Tir et Dextérité ; équipement : Pistolet à répétition. Niveau 4 : Rechargement rapide ; +5 en Projectiles (Poudre noire), Projectiles (Ingénierie) et Perception ; +5 en Capacité de Tir et Intelligence ; équipement : Arquebus à répétition et Plastron de cuir. #5600 #5601",
     "carriere": {
       "id": "ingenieur"
     },
@@ -1028,6 +1142,14 @@
         {
           "id": "pistolet-a-repetition"
         }
+      ],
+      "4": [
+        {
+          "id": "arquebus-a-repetition"
+        },
+        {
+          "id": "plastron-de-cuir"
+        }
       ]
     }
   },
@@ -1035,7 +1157,7 @@
     "id": "joueur-d-epee",
     "type": "plans-de-carriere",
     "label": "Joueur d’épée",
-    "maison": "Plan d'archétype maison de l’épéiste, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json joueur-d-epee-1 à joueur-d-epee-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Guerrier né ; +5 en Corps à corps (Deux-mains), Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Force ; équipement : Zweihänder et Plastron. Niveau 2 : Coup puissant ; +5 en Corps à corps (Deux-mains), Esquive et Perception ; +5 en Capacité de Combat et Initiative ; équipement : Heaume, Brassards et Jambières d'acier. Niveau 3 : Inébranlable ; +5 en Corps à corps (Deux-mains), Esquive et Commandement ; +5 en Capacité de Combat et Endurance. Niveau 4 : Cœur vaillant ; +5 en Corps à corps (Deux-mains), Esquive et Commandement ; +5 en Capacité de Combat et Force. #5600 #5601",
+    "maison": "Plan d'archétype maison de l’épéiste, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json joueur-d-epee-1 à joueur-d-epee-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Guerrier né ; +5 en Corps à corps (Deux-mains), Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Force ; équipement : Zweihänder et Plastron. Niveau 2 : Coup puissant ; +5 en Corps à corps (Deux-mains), Esquive et Perception ; +5 en Capacité de Combat et Initiative ; équipement : Heaume, Brassards et Jambières d'acier. Niveau 3 : Inébranlable ; +5 en Corps à corps (Deux-mains), Esquive et Commandement ; +5 en Capacité de Combat et Endurance ; équipement : Cotte de mailles. Niveau 4 : Cœur vaillant ; +5 en Corps à corps (Deux-mains), Esquive et Commandement ; +5 en Capacité de Combat et Force ; équipement : Chausses de mailles et Coiffe de mailles. #5600 #5601",
     "carriere": {
       "id": "joueur-d-epee"
     },
@@ -1149,6 +1271,19 @@
         {
           "id": "jambieres-d-acier"
         }
+      ],
+      "3": [
+        {
+          "id": "cotte-de-mailles"
+        }
+      ],
+      "4": [
+        {
+          "id": "chausses-de-mailles"
+        },
+        {
+          "id": "coiffe-de-mailles"
+        }
       ]
     }
   },
@@ -1156,7 +1291,7 @@
     "id": "medecin",
     "type": "plans-de-carriere",
     "label": "Médecin",
-    "maison": "Plan d'archétype maison du médecin, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json medecin-1 à medecin-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Pansement de fortune ; +5 en Guérison, Perception et Calme ; +5 en Dextérité et Intelligence ; équipement : Dague, Bandages et Potion de guérison. Niveau 2 : Chirurgie ; +5 en Guérison, Savoir (Remèdes) et Perception ; +5 en Intelligence et Dextérité ; équipement : Outils professionnels (Médecin) et Arme simple. Niveau 3 : Perspicace ; +5 en Guérison, Savoir (Remèdes) et Calme ; +5 en Intelligence et Initiative. Niveau 4 : Doigts de fée ; +5 en Guérison, Savoir (Remèdes) et Perception ; +5 en Dextérité et Intelligence. #5600 #5601",
+    "maison": "Plan d'archétype maison du médecin, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json medecin-1 à medecin-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Pansement de fortune ; +5 en Guérison, Perception et Calme ; +5 en Dextérité et Intelligence ; équipement : Dague, Bandages et Potion de guérison. Niveau 2 : Chirurgie ; +5 en Guérison, Savoir (Remèdes) et Perception ; +5 en Intelligence et Dextérité ; équipement : Outils professionnels (Médecin) et Arme simple. Niveau 3 : Perspicace ; +5 en Guérison, Savoir (Remèdes) et Calme ; +5 en Intelligence et Initiative ; équipement : Livre (Médecine) et Nécessaire antipoison. Niveau 4 : Doigts de fée ; +5 en Guérison, Savoir (Remèdes) et Perception ; +5 en Dextérité et Intelligence ; équipement : Habit de cour et Potion de vitalité. #5600 #5601",
     "carriere": {
       "id": "medecin"
     },
@@ -1268,6 +1403,22 @@
         {
           "id": "arme-simple"
         }
+      ],
+      "3": [
+        {
+          "id": "livre-medecine"
+        },
+        {
+          "id": "necessaire-antipoison"
+        }
+      ],
+      "4": [
+        {
+          "id": "costume-de-cour"
+        },
+        {
+          "id": "potion-de-vitalite"
+        }
       ]
     }
   },
@@ -1275,7 +1426,7 @@
     "id": "nonne",
     "type": "plans-de-carriere",
     "label": "Nonne soignante",
-    "maison": "Plan d'archétype maison de la religieuse soignante, le Talent clé de chaque niveau, puis les sorts qu’il ouvre, puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json nonne-1 à nonne-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Béni (toute divinité offerte) ; +5 en Prière, Guérison et Calme ; +5 en Sociabilité et Intelligence ; équipement : Dague, Symbole religieux et Bandages. Niveau 2 : Invocation (toute divinité offerte) ; sorts : Larmes de Shallya, Comète à Deux Queues, Marteau ardent de Sigmar, Jugement du Roi de la neige, Hurlement du loup et Dévotion de la Vierge Guerrière ; +5 en Prière, Guérison et Corps à corps ; +5 en Force Mentale et Sociabilité ; équipement : Arme simple. Niveau 3 : Cœur vaillant ; +5 en Prière, Guérison et Perception ; +5 en Force Mentale et Initiative. Niveau 4 : Âme pure ; +5 en Prière, Guérison et Calme ; +5 en Force Mentale et Endurance. #5600 #5601 #4947 #6002",
+    "maison": "Plan d'archétype maison de la religieuse soignante, le Talent clé de chaque niveau, puis les sorts qu’il ouvre, puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json nonne-1 à nonne-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Béni (toute divinité offerte) ; +5 en Prière, Guérison et Calme ; +5 en Sociabilité et Intelligence ; équipement : Dague, Symbole religieux et Bandages. Niveau 2 : Invocation (toute divinité offerte) ; +5 en Prière, Guérison et Corps à corps ; +5 en Force Mentale et Sociabilité ; équipement : Arme simple. Niveau 3 : Cœur vaillant ; +5 en Prière, Guérison et Perception ; +5 en Force Mentale et Initiative ; équipement : Livre (Religion) et Veste de cuir. Niveau 4 : Âme pure ; +5 en Prière, Guérison et Calme ; +5 en Force Mentale et Endurance ; équipement : Outils professionnels (Herboriste) et Potion de guérison. #5600 #5601 #4947 #6002",
     "carriere": {
       "id": "nonne"
     },
@@ -1298,28 +1449,6 @@
       "4": [
         {
           "id": "ame-pure"
-        }
-      ]
-    },
-    "sorts": {
-      "2": [
-        {
-          "id": "larmes-de-shallya"
-        },
-        {
-          "id": "comete-a-deux-queues"
-        },
-        {
-          "id": "marteau-ardent-de-sigmar"
-        },
-        {
-          "id": "jugement-du-roi-de-la-neige"
-        },
-        {
-          "id": "hurlement-du-loup"
-        },
-        {
-          "id": "devotion-de-la-vierge-guerriere"
         }
       ]
     },
@@ -1403,6 +1532,22 @@
         {
           "id": "arme-simple"
         }
+      ],
+      "3": [
+        {
+          "id": "livre-religion"
+        },
+        {
+          "id": "veste-de-cuir"
+        }
+      ],
+      "4": [
+        {
+          "id": "outils-professionnels-herboriste"
+        },
+        {
+          "id": "potion-de-guerison"
+        }
       ]
     }
   },
@@ -1410,7 +1555,7 @@
     "id": "pretre-guerrier",
     "type": "plans-de-carriere",
     "label": "Prêtre guerrier",
-    "maison": "Plan d'archétype maison du prêtre guerrier, le Talent clé de chaque niveau, puis les sorts qu’il ouvre, puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json pretre-guerrier-1 à pretre-guerrier-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Béni (toute divinité offerte) ; +5 en Corps à corps, Prière et Esquive ; +5 en Capacité de Combat et Force Mentale ; équipement : Arme simple, Bouclier, Justaucorps de cuir et Symbole religieux. Niveau 2 : Invocation (toute divinité offerte) ; sorts : Larmes de Shallya, Comète à Deux Queues, Marteau ardent de Sigmar, Jugement du Roi de la neige, Hurlement du loup et Dévotion de la Vierge Guerrière ; +5 en Corps à corps, Prière et Esquive ; +5 en Capacité de Combat et Force ; équipement : Plastron, Arbalète et Carreau. Niveau 3 : Cœur vaillant ; +5 en Corps à corps, Prière et Perception ; +5 en Capacité de Combat et Endurance. Niveau 4 : Haine sacrée ; +5 en Corps à corps, Prière et Esquive ; +5 en Capacité de Combat et Force Mentale. #5600 #5601 #4947 #6002",
+    "maison": "Plan d'archétype maison du prêtre guerrier, le Talent clé de chaque niveau, puis les sorts qu’il ouvre, puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json pretre-guerrier-1 à pretre-guerrier-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Béni (toute divinité offerte) ; +5 en Corps à corps, Prière et Esquive ; +5 en Capacité de Combat et Force Mentale ; équipement : Arme simple, Bouclier, Justaucorps de cuir et Symbole religieux. Niveau 2 : Invocation (toute divinité offerte) ; +5 en Corps à corps, Prière et Esquive ; +5 en Capacité de Combat et Force ; équipement : Plastron, Arbalète et Carreau. Niveau 3 : Cœur vaillant ; +5 en Corps à corps, Prière et Perception ; +5 en Capacité de Combat et Endurance ; équipement : Heaume et Brassards. Niveau 4 : Haine sacrée ; +5 en Corps à corps, Prière et Esquive ; +5 en Capacité de Combat et Force Mentale ; équipement : Jambières d'acier et Bouclier (Grand). #5600 #5601 #4947 #6002",
     "carriere": {
       "id": "pretre-guerrier"
     },
@@ -1433,28 +1578,6 @@
       "4": [
         {
           "id": "haine-sacree"
-        }
-      ]
-    },
-    "sorts": {
-      "2": [
-        {
-          "id": "larmes-de-shallya"
-        },
-        {
-          "id": "comete-a-deux-queues"
-        },
-        {
-          "id": "marteau-ardent-de-sigmar"
-        },
-        {
-          "id": "jugement-du-roi-de-la-neige"
-        },
-        {
-          "id": "hurlement-du-loup"
-        },
-        {
-          "id": "devotion-de-la-vierge-guerriere"
         }
       ]
     },
@@ -1547,6 +1670,22 @@
         {
           "id": "carreau"
         }
+      ],
+      "3": [
+        {
+          "id": "heaume"
+        },
+        {
+          "id": "brassards"
+        }
+      ],
+      "4": [
+        {
+          "id": "jambieres-d-acier"
+        },
+        {
+          "id": "bouclier-grand"
+        }
       ]
     }
   },
@@ -1554,7 +1693,7 @@
     "id": "pyromancien",
     "type": "plans-de-carriere",
     "label": "Sorcier du Collège Flamboyant",
-    "maison": "Plan d'archétype maison du sorcier du Collège Flamboyant, le Talent clé de chaque niveau, puis les sorts qu’il ouvre, puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json pyromancien-1 à pyromancien-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Harmonisation aethyrique ; +5 en Focalisation (Aqshy), Langue (Magick) et Esquive ; +5 en Force Mentale et Intelligence ; équipement : Bâton de combat et Dague. Niveau 2 : Magie des Arcanes (Feu) ; sorts : Embrasement et Flamme fascinante ; +5 en Focalisation (Aqshy), Langue (Magick) et Esquive ; +5 en Force Mentale et Agilité ; équipement : Arme simple. Niveau 3 : Diction instinctive ; +5 en Focalisation (Aqshy), Langue (Magick) et Intuition ; +5 en Force Mentale et Initiative. Niveau 4 : Mage de guerre ; +5 en Focalisation (Aqshy), Langue (Magick) et Esquive ; +5 en Force Mentale et Intelligence. #5600 #5601 #4947 #6002",
+    "maison": "Plan d'archétype maison du sorcier du Collège Flamboyant, le Talent clé de chaque niveau, puis les sorts qu’il ouvre, puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json pyromancien-1 à pyromancien-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Harmonisation aethyrique et Magie mineure ; +5 en Focalisation (Aqshy), Langue (Magick) et Esquive ; +5 en Force Mentale et Intelligence ; équipement : Bâton de combat et Dague. Niveau 2 : Magie des Arcanes (Feu) ; sorts : Embrasement et Flamme fascinante ; +5 en Focalisation (Aqshy), Langue (Magick) et Esquive ; +5 en Force Mentale et Agilité ; équipement : Arme simple. Niveau 3 : Diction instinctive ; +5 en Focalisation (Aqshy), Langue (Magick) et Intuition ; +5 en Force Mentale et Initiative ; équipement : Robe ordinaire. Niveau 4 : Mage de guerre ; +5 en Focalisation (Aqshy), Langue (Magick) et Esquive ; +5 en Force Mentale et Intelligence ; équipement : Robe élaborée et Livre (Magie). #5600 #5601 #4947 #6002",
     "carriere": {
       "id": "pyromancien"
     },
@@ -1562,6 +1701,9 @@
       "1": [
         {
           "id": "harmonisation-aethyrique"
+        },
+        {
+          "id": "magie-mineure"
         }
       ],
       "2": [
@@ -1676,6 +1818,19 @@
         {
           "id": "arme-simple"
         }
+      ],
+      "3": [
+        {
+          "id": "robe-de-sorcier-ordinaire"
+        }
+      ],
+      "4": [
+        {
+          "id": "robe-de-sorcier-elaboree"
+        },
+        {
+          "id": "livre-magie"
+        }
       ]
     }
   },
@@ -1683,7 +1838,7 @@
     "id": "ratier",
     "type": "plans-de-carriere",
     "label": "Ratier des caves",
-    "maison": "Plan d'archétype maison du chasseur de vermine, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json ratier-1 à ratier-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Résistance (Maladie) ; +5 en Corps à corps (Base), Projectiles (Fronde) et Discrétion ; +5 en Capacité de Combat et Capacité de Tir ; équipement : Dague, Fronde et Projectile de pierre. Niveau 2 : Combattant en espace clos ; +5 en Corps à corps (Base), Perception et Discrétion ; +5 en Capacité de Combat et Endurance ; équipement : Piège à animal. Niveau 3 : Dur à cuire ; +5 en Corps à corps (Base), Esquive et Perception ; +5 en Capacité de Combat et Initiative ; équipement : Arme simple, Veste de cuir et Lampe Davrich. Niveau 4 : Robuste ; +5 en Corps à corps (Base), Esquive et Pistage ; +5 en Capacité de Combat et Force. #5600 #5601",
+    "maison": "Plan d'archétype maison du chasseur de vermine, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json ratier-1 à ratier-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Résistance (Maladie) ; +5 en Corps à corps (Base), Projectiles (Fronde) et Discrétion ; +5 en Capacité de Combat et Capacité de Tir ; équipement : Dague, Fronde et Projectile de pierre. Niveau 2 : Combattant en espace clos ; +5 en Corps à corps (Base), Perception et Discrétion ; +5 en Capacité de Combat et Endurance ; équipement : Piège à animal. Niveau 3 : Dur à cuire ; +5 en Corps à corps (Base), Esquive et Perception ; +5 en Capacité de Combat et Initiative ; équipement : Arme simple, Veste de cuir et Lampe Davrich. Niveau 4 : Robuste ; +5 en Corps à corps (Base), Esquive et Pistage ; +5 en Capacité de Combat et Force ; équipement : Poison à rats, Plastron de cuir et Calotte de cuir. #5600 #5601",
     "carriere": {
       "id": "ratier"
     },
@@ -1806,6 +1961,17 @@
         {
           "id": "lampe-davrich"
         }
+      ],
+      "4": [
+        {
+          "id": "poison-a-rats"
+        },
+        {
+          "id": "plastron-de-cuir"
+        },
+        {
+          "id": "calotte-de-cuir"
+        }
       ]
     }
   },
@@ -1813,7 +1979,7 @@
     "id": "repurgateur",
     "type": "plans-de-carriere",
     "label": "Répurgateur",
-    "maison": "Plan d'archétype maison du chasseur de sorcières, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json repurgateur-1 à repurgateur-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Déterminé ; +5 en Intimidation, Perception et Intuition ; +5 en Capacité de Combat et Force Mentale ; équipement : Arme simple et Veste de cuir. Niveau 2 : Tireur de précision ; +5 en Projectiles, Corps à corps (Base) et Perception ; +5 en Capacité de Tir et Capacité de Combat ; équipement : Pistolet et Balle et Poudre. Niveau 3 : Impitoyable ; +5 en Projectiles, Corps à corps (Base) et Résistance ; +5 en Capacité de Tir et Endurance ; équipement : Chemise de mailles. Niveau 4 : Volonté de fer ; +5 en Projectiles, Corps à corps (Base) et Intimidation ; +5 en Capacité de Tir et Force Mentale. #5600 #5601",
+    "maison": "Plan d'archétype maison du chasseur de sorcières, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json repurgateur-1 à repurgateur-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Déterminé ; +5 en Intimidation, Perception et Intuition ; +5 en Capacité de Combat et Force Mentale ; équipement : Arme simple et Veste de cuir. Niveau 2 : Tireur de précision ; +5 en Projectiles, Corps à corps (Base) et Perception ; +5 en Capacité de Tir et Capacité de Combat ; équipement : Pistolet et Balle et Poudre. Niveau 3 : Impitoyable ; +5 en Projectiles, Corps à corps (Base) et Résistance ; +5 en Capacité de Tir et Endurance ; équipement : Chemise de mailles. Niveau 4 : Volonté de fer ; +5 en Projectiles, Corps à corps (Base) et Intimidation ; +5 en Capacité de Tir et Force Mentale ; équipement : Pistolet, Habit de cour et Coiffe de mailles. #5600 #5601",
     "carriere": {
       "id": "repurgateur"
     },
@@ -1927,6 +2093,17 @@
         {
           "id": "chemise-de-mailles"
         }
+      ],
+      "4": [
+        {
+          "id": "pistolet"
+        },
+        {
+          "id": "costume-de-cour"
+        },
+        {
+          "id": "coiffe-de-mailles"
+        }
       ]
     }
   },
@@ -1934,7 +2111,7 @@
     "id": "soldat",
     "type": "plans-de-carriere",
     "label": "Soldat de ligne",
-    "maison": "Plan d'archétype maison du soldat de ligne, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json soldat-1 à soldat-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Guerrier né ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Arme simple, Bouclier et Plastron de cuir. Niveau 2 : Coude-à-coude ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Plastron, Heaume, Arc et Flèche. Niveau 3 : Inébranlable ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance. Niveau 4 : Cœur vaillant ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance. #5600 #5601",
+    "maison": "Plan d'archétype maison du soldat de ligne, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json soldat-1 à soldat-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Guerrier né ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Arme simple, Bouclier et Plastron de cuir. Niveau 2 : Coude-à-coude ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Plastron, Heaume, Arc et Flèche. Niveau 3 : Inébranlable ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Cotte de mailles et Chausses de mailles. Niveau 4 : Cœur vaillant ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Brassards, Jambières d'acier et Carte. #5600 #5601",
     "carriere": {
       "id": "soldat"
     },
@@ -2041,6 +2218,25 @@
         {
           "id": "fleche"
         }
+      ],
+      "3": [
+        {
+          "id": "cotte-de-mailles"
+        },
+        {
+          "id": "chausses-de-mailles"
+        }
+      ],
+      "4": [
+        {
+          "id": "brassards"
+        },
+        {
+          "id": "jambieres-d-acier"
+        },
+        {
+          "id": "carte"
+        }
       ]
     }
   },
@@ -2048,7 +2244,7 @@
     "id": "spirite",
     "type": "plans-de-carriere",
     "label": "Sorcier du Collège d’Améthyste",
-    "maison": "Plan d'archétype maison du sorcier du Collège d’Améthyste, le Talent clé de chaque niveau, puis les sorts qu’il ouvre, puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json spirite-1 à spirite-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Harmonisation aethyrique ; +5 en Focalisation (Shyish), Langue (Magick) et Esquive ; +5 en Force Mentale et Intelligence ; équipement : Bâton de combat et Dague. Niveau 2 : Magie des Arcanes (Mort) ; sorts : Carreau ; +5 en Focalisation (Shyish), Langue (Magick) et Esquive ; +5 en Force Mentale et Agilité ; équipement : Hallebarde. Niveau 3 : Diction instinctive ; +5 en Focalisation (Shyish), Langue (Magick) et Intuition ; +5 en Force Mentale et Initiative. Niveau 4 : Mage de guerre ; +5 en Focalisation (Shyish), Langue (Magick) et Esquive ; +5 en Force Mentale et Intelligence. #5600 #5601 #4947 #6002",
+    "maison": "Plan d'archétype maison du sorcier du Collège d’Améthyste, le Talent clé de chaque niveau, puis les sorts qu’il ouvre, puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json spirite-1 à spirite-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Harmonisation aethyrique et Magie mineure ; +5 en Focalisation (Shyish), Langue (Magick) et Esquive ; +5 en Force Mentale et Intelligence ; équipement : Bâton de combat et Dague. Niveau 2 : Magie des Arcanes (Mort) ; sorts : Carreau ; +5 en Focalisation (Shyish), Langue (Magick) et Esquive ; +5 en Force Mentale et Agilité ; équipement : Hallebarde. Niveau 3 : Diction instinctive ; +5 en Focalisation (Shyish), Langue (Magick) et Intuition ; +5 en Force Mentale et Initiative ; équipement : Robe ordinaire. Niveau 4 : Mage de guerre ; +5 en Focalisation (Shyish), Langue (Magick) et Esquive ; +5 en Force Mentale et Intelligence ; équipement : Robe élaborée et Livre (Magie). #5600 #5601 #4947 #6002",
     "carriere": {
       "id": "spirite"
     },
@@ -2056,6 +2252,9 @@
       "1": [
         {
           "id": "harmonisation-aethyrique"
+        },
+        {
+          "id": "magie-mineure"
         }
       ],
       "2": [
@@ -2167,6 +2366,19 @@
         {
           "id": "hallebarde"
         }
+      ],
+      "3": [
+        {
+          "id": "robe-de-sorcier-ordinaire"
+        }
+      ],
+      "4": [
+        {
+          "id": "robe-de-sorcier-elaboree"
+        },
+        {
+          "id": "livre-magie"
+        }
       ]
     }
   },
@@ -2174,7 +2386,7 @@
     "id": "tueur",
     "type": "plans-de-carriere",
     "label": "Tueur nain",
-    "maison": "Plan d'archétype maison du Tueur nain, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json tueur-1 à tueur-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Tueur ; +5 en Corps à corps (Base), Esquive et Résistance ; +5 en Capacité de Combat et Force ; équipement : Arme simple et Hache de lancer. Niveau 2 : Dur à cuire ; +5 en Corps à corps (Deux-mains), Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Grande hache. Niveau 3 : Assaut féroce ; +5 en Corps à corps (Deux-mains), Esquive et Résistance ; +5 en Capacité de Combat et Agilité. Niveau 4 : Maîtrise du combat ; +5 en Corps à corps (Deux-mains), Esquive et Intuition ; +5 en Capacité de Combat et Force. #5600 #5601",
+    "maison": "Plan d'archétype maison du Tueur nain, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json tueur-1 à tueur-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Tueur ; +5 en Corps à corps (Base), Esquive et Résistance ; +5 en Capacité de Combat et Force ; équipement : Arme simple et Hache de lancer. Niveau 2 : Dur à cuire ; +5 en Corps à corps (Deux-mains), Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Grande hache. Niveau 3 : Assaut féroce ; +5 en Corps à corps (Deux-mains), Esquive et Résistance ; +5 en Capacité de Combat et Agilité ; équipement : Hache de lancer. Niveau 4 : Maîtrise du combat ; +5 en Corps à corps (Deux-mains), Esquive et Intuition ; +5 en Capacité de Combat et Force ; équipement : Hache de lancer. #5600 #5601",
     "carriere": {
       "id": "tueur"
     },
@@ -2282,6 +2494,16 @@
         {
           "id": "grande-hache"
         }
+      ],
+      "3": [
+        {
+          "id": "hache-de-lancer"
+        }
+      ],
+      "4": [
+        {
+          "id": "hache-de-lancer"
+        }
       ]
     }
   },
@@ -2289,7 +2511,7 @@
     "id": "voleur",
     "type": "plans-de-carriere",
     "label": "Monte-en-l’air",
-    "maison": "Plan d'archétype maison du monte-en-l’air, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json voleur-1 à voleur-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Chat de gouttière ; +5 en Discrétion (Urbaine), Escalade et Esquive ; +5 en Agilité et Initiative ; équipement : Dague, Veste de cuir et Pied-de-biche. Niveau 2 : Discret ; +5 en Discrétion (Urbaine), Crochetage et Escamotage ; +5 en Agilité et Dextérité ; équipement : Outils professionnels et Corde. Niveau 3 : Pas de côté ; +5 en Discrétion (Urbaine), Esquive et Projectiles (Arbalète) ; +5 en Agilité et Dextérité ; équipement : Arbalète de poing et Carreau. Niveau 4 : Souplesse féline ; +5 en Discrétion (Urbaine), Esquive et Escalade ; +5 en Agilité et Initiative. #5600 #5601",
+    "maison": "Plan d'archétype maison du monte-en-l’air, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json voleur-1 à voleur-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Chat de gouttière ; +5 en Discrétion (Urbaine), Escalade et Esquive ; +5 en Agilité et Initiative ; équipement : Dague, Veste de cuir et Pied-de-biche. Niveau 2 : Discret ; +5 en Discrétion (Urbaine), Crochetage et Escamotage ; +5 en Agilité et Dextérité ; équipement : Outils professionnels et Corde. Niveau 3 : Pas de côté ; +5 en Discrétion (Urbaine), Esquive et Projectiles (Arbalète) ; +5 en Agilité et Dextérité ; équipement : Arbalète de poing et Carreau. Niveau 4 : Souplesse féline ; +5 en Discrétion (Urbaine), Esquive et Escalade ; +5 en Agilité et Initiative ; équipement : Grappin, Masque et Cape. #5600 #5601",
     "carriere": {
       "id": "voleur"
     },
@@ -2410,6 +2632,17 @@
         },
         {
           "id": "carreau"
+        }
+      ],
+      "4": [
+        {
+          "id": "grappin"
+        },
+        {
+          "id": "masque"
+        },
+        {
+          "id": "cape"
         }
       ]
     }

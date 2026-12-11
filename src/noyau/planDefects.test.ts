@@ -213,6 +213,21 @@ function scenePorteOrpheline(): Scene {
   return makeScene(w, h, [{ z: 0, tiles: new Array(w * h).fill('plancher') }], [], [{ x: 5, y: 5, side: 'N', door: true }]);
 }
 
+/** Le premier terrain à bloc plein du catalogue (`TerrainDef.solidHeightM`). */
+const blocPlein = (): string => collectionDuCatalogue('terrains', catalogueDuBanc()).find((t) => t.solidHeightM !== undefined)!.id;
+
+/** Plain-pied 8×8 de plancher percé d'une porte dans le périmètre d'une pièce 3×3 en (1,1), l'arête N de (1,1), la
+ *  case (1,0) derrière elle au terrain `derriere`, à la hauteur `hauteur`. */
+function scenePorteDevant(derriere: string, hauteur: number): Scene {
+  const w = 8, h = 8;
+  const tiles = new Array(w * h).fill('plancher');
+  tiles[1] = derriere;
+  const height = new Array(w * h).fill(0);
+  height[1] = hauteur;
+  const perimetre = perimeterWallSegs([{ x: 1, y: 1, w: 3, h: 3 }]);
+  return makeScene(w, h, [{ z: 0, tiles, height }], [], perimetre.map((seg) => (seg.x === 1 && seg.y === 1 && seg.side === 'N' ? { ...seg, door: true } : seg)));
+}
+
 /** Plain-pied 8×8 de plancher, une croisée franchissable ISOLÉE qui porte une hauteur de suspension
  *  (`WallSeg.suspendu`, EDO 01 l.231) : de plain-pied, on l'enjambe, aucun saut ne l'offre. */
 function sceneSuspensionHorsSaut(): Scene {
@@ -236,8 +251,19 @@ function sceneFaiteHorsPignon(): Scene {
   return s;
 }
 
+/** Plain-pied 4×4 entier de plancher, un corps d'ouvrage dont une façade d'apparence à parapet nomme l'arête N de
+ *  (1,1) : aucune des deux cases ne domine l'autre, la couronne n'a pas où se dresser. */
+function sceneCouronneSansDenivele(): Scene {
+  const w = 4, h = 4;
+  const parapet = catalogueDuBanc()['structureAppearance.json'].find((a) => a.parapet)!.id;
+  return {
+    ...makeScene(w, h, [{ z: 0, tiles: new Array(w * h).fill('plancher') }], []),
+    architecture: [{ id: 'ouvrage', storeys: [], facades: [{ id: 'couronne', z: 0, appearance: parapet, edges: [{ x: 1, y: 1, side: 'N' }] }], masses: [] }],
+  };
+}
+
 describe('validateScene — AUCUNE famille ne peut cesser d’atteindre l’éditeur', () => {
-  const warnings = [scenePerFamily(), sceneEnceinteAuRas(), scenePorteOrpheline(), sceneCloisonEnImpasse(), sceneSuspensionHorsSaut(), sceneFaiteHorsPignon()]
+  const warnings = [scenePerFamily(), sceneEnceinteAuRas(), scenePorteOrpheline(), scenePorteDevant(blocPlein(), 0), sceneCloisonEnImpasse(), sceneSuspensionHorsSaut(), sceneFaiteHorsPignon(), sceneCouronneSansDenivele()]
     .flatMap((scene) => validateScene([scene]))
     .filter((wa) => wa.scope === 'plan');
 
@@ -259,7 +285,7 @@ describe('validateScene — AUCUNE famille ne peut cesser d’atteindre l’édi
     expect(warnings.length).toBeGreaterThan(0);
     for (const wa of warnings) {
       const at = wa.plan!.at;
-      expect(wa.level).toBe('warn');
+      expect(wa.level).toBe(PLAN_DEFECT_FAMILIES.find((f) => f.id === wa.plan!.family)!.level);
       expect(wa.message.length).toBeGreaterThan(0);
       if (at.kind === 'zone') {
         expect(wa.plan!.family.startsWith('zone-')).toBe(true);
@@ -646,6 +672,37 @@ describe('BORD DE LA CARTE — le dehors s’amorce PAR le bord, et un plan qui 
       const corrigee: Scene = { ...avec, walls: [] };
       expect(scenePlanDefects(corrigee)).toEqual([]);
     });
+  });
+});
+
+describe('PORTE SUR UN RELIEF PLEIN — une porte s’ouvre sur une case où l’on entre (MyEdO/game#6518)', () => {
+  const surRelief = (scene: Scene) => validateScene([scene]).filter((wa) => wa.plan?.family === 'porte-sur-relief');
+
+  it('une porte devant un BLOC PLEIN est une ERREUR, nommée par son arête et par la case pleine', () => {
+    const fautes = surRelief(scenePorteDevant(blocPlein(), 0));
+    expect(fautes).toHaveLength(1);
+    expect(fautes[0].level).toBe('error');
+    expect(fautes[0].plan!.at).toEqual({ kind: 'edge', x: 1, y: 1, side: 'N', z: 0 });
+    expect(fautes[0].message).toContain('la case (1,0), un bloc plein');
+  });
+
+  it('une porte devant une case praticable levée d’une FALAISE est une erreur : elle s’ouvre sur un à-pic', () => {
+    const fautes = surRelief(scenePorteDevant('plancher', 4));
+    expect(fautes).toHaveLength(1);
+    expect(fautes[0].level).toBe('error');
+    expect(fautes[0].message).toContain('4 m de dénivelé');
+  });
+
+  it('CONTRE-ÉPREUVE : la même porte devant une case praticable de plain-pied, ou levée d’une marche, se tait', () => {
+    expect(surRelief(scenePorteDevant('plancher', 0))).toEqual([]);
+    expect(surRelief(scenePorteDevant('plancher', 0.5))).toEqual([]);
+  });
+
+  it('CONTRE-ÉPREUVE : une porte au sommet d’une rampe, qui donne de plain-pied sur le plancher de l’étage au-dessus, se tait', () => {
+    const scene = scenePorteDevant('plancher', 4);
+    const etage = { z: 1, tiles: scene.layers[0].tiles.map(() => 'plancher'), height: scene.layers[0].tiles.map(() => 4) };
+    const palier = { ...scene.layers[0], height: scene.layers[0].height!.map((h, i) => (i === 1 ? 0 : i === 9 ? 4 : h)) };
+    expect(surRelief({ ...scene, layers: [palier, etage] }).length, 'la case (1,1) du rez, à 4 m, rejoint (1,0) à l’étage').toBe(0);
   });
 });
 

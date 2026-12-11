@@ -9,6 +9,7 @@
  *  - DIFFÉRENTIEL : une cible sans résistance PROPRE ne bouge sur aucun de ces chemins, SAUF si un
  *    porteur du Talent figure parmi les cibles du lancement (clause de zone).
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
@@ -23,13 +24,14 @@ const pions = (c: Combatant, id: string): number => c.conditions.find((x) => x.i
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { texteDe } from '../engine/journal.testkit';
+import { drFixe } from '../engine/tests.testkit';
 
 const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 40, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 30, sociabilite: 30 };
 
 const mk = (kind: Combatant['kind'], id: string, over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
     id, label: id, kind, characteristics: { ...CHARS },
-    wounds: blessuresDeBase(30), advantage: 0, conditions: [], traumas: [], criticalWounds: 0,
+    wounds: blessuresDeBase(30), advantage: elanFixe(0), conditions: [], traumas: [], criticalWounds: 0,
     weapons: [], items: [], skills: [], talents: [], traits: [], movement: 4, bodyShape: 'humanoide',
     pos: { x: 0, y: 0 }, fate: 0, engagedWith: [], size: 'moyenne',
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -63,7 +65,7 @@ function setBattle(combatants: Combatant[]): void {
 }
 
 const cr = (sl: number, niRequired?: number): CastResult =>
-  ({ cast: true, roll: 44, target: 60, sl, isCritical: false, isFumble: false, ...(niRequired != null ? { niRequired } : {}) });
+  ({ cast: true, roll: 44, target: 60, sl: drFixe(sl), isCritical: false, isFumble: false, ...(niRequired != null ? { niRequired } : {}) });
 
 /** Feed de combat concaténé — les lignes `cf.resistanceALaMagie*` du lancement. */
 const feed = (): string => banc.getState().battle!.log.map((e) => texteDe(e.entree)).join('\n');

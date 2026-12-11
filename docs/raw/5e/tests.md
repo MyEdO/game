@@ -637,7 +637,7 @@ Le CRB porte **une** occurrence de `lose Advantage` — recensement exhaustif :
 
 | Occurrence verbatim | Où | Réf |
 |---|---|---|
-| `all within the Area of Effect except you lose Advantage at the start of each Round` | Miracle **Heart of Winter** (Ulric) | `CRB 067 l.410` |
+| `all within the Area of Effect except you lose Advantage at the start of each Round` | Miracle **Hoarfrost's Chill** (Ulric) | `CRB 067 l.410` |
 
 Les deux autres pertes nommées hors du chapitre de combat s'écrivent en Momentum — Weapon Quality **Trap Blade** : « you can lose Momentum, to catch it in a free hand » (`CRB 086 l.272`) ; Creature Trait **Furious Assault** : « they may lose Momentum to make an extra attack » (`CRB 114 l.89`).
 
@@ -645,7 +645,7 @@ L'**Appendix I** réécrit en Momentum toute perte d'Advantage, dans la même ph
 
 > « In this edition, Advantage refers to swapping the results of a die roll when doing so would benefit you. When older materials refer to Advantage, it means Momentum. If an ability or effect would cause a creature to gain any amount of Advantage, they gain Momentum instead. If it would cause them to lose any amount of Advantage, they lose Momentum instead. If an expenditure of Advantage is required, that creature loses Momentum instead. » — `CRB 116 l.15`
 
-Constat, non arbitrage : la clause de `CRB 116 l.15` vise « older materials », et l'occurrence de *Heart of Winter* est dans le CRB 5e lui-même. Le **Momentum** relève de l'aire `combat` ([MOMENTUM — gagner, perdre et dépenser le Momentum](combat.md#momentum--gagner-perdre-et-dépenser-le-momentum)), la conversion 4e→5e de l'aire `conversion` (fiche à extraire).
+Constat, non arbitrage : la clause de `CRB 116 l.15` vise « older materials », et l'occurrence de *Hoarfrost's Chill* est dans le CRB 5e lui-même. Le **Momentum** relève de l'aire `combat` ([MOMENTUM — gagner, perdre et dépenser le Momentum](combat.md#momentum--gagner-perdre-et-dépenser-le-momentum)), la conversion 4e→5e de l'aire `conversion` (fiche à extraire).
 
 **Silences du RAW** (aucune règle lue ne les couvre — ce sont des lacunes, pas des règles) :
 - l'**ordre de résolution** quand se mêlent annulation mutuelle et conversion en ±1 SL n'est jamais posé, et aucun **plafond** de sources cumulables n'est donné (`CRB 024 l.54`) ;
@@ -664,7 +664,7 @@ Constat, non arbitrage : la clause de `CRB 116 l.15` vise « older materials »,
 - `CRB 025 l.9-10` — dépenses de Fortune : gagner Advantage sur un Test **avant** de lancer (l.9) ; relancer un Test en gardant le nouveau résultat (l.10).
 - `CRB 076 l.91-99` — **THE GM'S TEST TOOLKIT** : tous les modificateurs de SL s'appliquent après le lancer (l.91) ; l'inversion vient de Momentum, de certains Talents, Spells et Miracles, et de la dépense de Fortune, et le GM ne devrait presque jamais l'accorder hors des cas prévus (l.95) ; **Reroll** = on garde obligatoirement le second résultat (l.97) ; **Rolling a Double** = même chiffre sur le dé des dizaines et celui des unités (l.99).
 - `CRB 116 l.13-15` — **Appendix I, Advantage and Momentum** : l'Advantage des matériels 4e se lit Momentum, y compris à la perte et à la dépense ; l'Advantage 5e est l'échange des chiffres du dé quand il profite.
-- `CRB 067 l.410` — l'occurrence résiduelle de `lose Advantage` dans le CRB 5e (Miracle *Heart of Winter*) ; `CRB 086 l.272`, `CRB 114 l.89` — *Trap Blade* et *Furious Assault*, qui perdent du Momentum.
+- `CRB 067 l.410` — l'occurrence résiduelle de `lose Advantage` dans le CRB 5e (Miracle *Hoarfrost's Chill*) ; `CRB 086 l.272`, `CRB 114 l.89` — *Trap Blade* et *Furious Assault*, qui perdent du Momentum.
 - `CRB 036 l.19` — Hit Location : avec Advantage, on inverse le résultat final, pas le jet d'origine.
 
 > « Sometimes a rule, ability, or circumstance will grant you Advantage or Disadvantage on a Test. When making a Test with Advantage, you may reverse the digits of a roll if that would improve your result, so a 71 could become a 17. When making a Test with Disadvantage, you must reverse the digits if the result would be worse, so a 19 becomes a 91. » — `CRB 024 l.52`
@@ -1109,6 +1109,8 @@ Une action **résistée** — chercher à passer furtivement devant quelqu'un, f
 
 **Conduite du Test opposé par le GM** : quelque chose doit toujours découler d'un Test opposé, y compris quand les deux SL sont identiques — « Something should always happen as a result of an Opposed Test. Even when both Characters achieve the same SL and the Test ends in a stalemate, use the result to point towards a way forward. » (`CRB 076 l.77`). Cette consigne est **narrative** : mécaniquement, l'égalité de SL reste tranchée en faveur de l'initiateur (`CRB 024 l.83`), et la consigne du chapitre du GM porte sur ce que l'on en fait à la table (remarquer une faiblesse, découvrir un indice, comprendre comment rompre l'impasse), pas sur la désignation du vainqueur.
 
+**Test opposé hors combat, le Marchandage** : « Characters wishing to haggle can instead make an **Opposed Challenging (+0 SL) Haggle Test** against the seller. On a success, the total price is reduced by 10%, or 20% with an Astounding Success (+6 SL). Only one Haggle Test can be made per vendor, as most merchants have little patience for negotiating every individual item. » (`CRB 028 l.182`). Le groupe qui marchande initie le jet : l'égalité lui revient (`CRB 024 l.83`). Une seule tentative par vendeur.
+
 ### Test Example — Opposed Tests
 
 Les deux exemples du livre, verbatim (`CRB 024 l.138-140`) :
@@ -1123,6 +1125,7 @@ Ce que chaque exemple démontre :
 
 **Sources RAW** :
 - `CRB 024 l.79-84` — sous-système **Opposed Tests** complet : définition (action résistée), victoire au plus haut SL, victoire possible sans réussite, SL du Test opposé = différence des SL, égalité au profit de l'initiateur (l'attaquant en combat).
+- `CRB 028 l.182` — **Negotiating a Discount** : Haggle Test opposé au vendeur, une seule tentative par vendeur
 - `CRB 024 l.81` — « Whichever of you achieved the higher SL wins… The difference between your SL is the SL of the Opposed Test » + exemple nu `-1 SL` bat `-4 SL` = victoire de `3 SL`, Impressive Success.
 - `CRB 024 l.83` — départage d'égalité : l'initiateur du jet, en combat l'attaquant.
 - `CRB 024 l.77` — Difficulty par défaut **Challenging (+0 SL)** si non spécifiée ; la plupart des Tests en combat sont Challenging (+0 SL).
@@ -1466,7 +1469,7 @@ Le chapitre du GM resserre encore la fréquence attendue et donne le barème d'a
 **Autres entrées de Fate prévues par le RAW.** Hors octroi discrétionnaire du GM et hors stock d'espèce, le CRB nomme quatre sources chiffrées de Fate Points supplémentaires ; chacune est portée par une autre aire et n'est listée ici que parce qu'elle alimente le stock de Fate :
 
 - *Oh Fickle Fate* : +1 Fate si les **trois** premiers tirages (Species, Career, Characteristics) ont été acceptés — `CRB 016 l.67-69`, aire `creation` (fiche à extraire).
-- *Party Ambition* accomplie : +1 Fate Point pour **chaque** personnage, la progression ne donnant aucun XP — `CRB 017 l.66-70`, aire `avancement` (fiche à extraire).
+- *Party Ambition* accomplie : +1 Fate Point pour **chaque** personnage, la progression ne donnant aucun XP — `CRB 017 l.66-70`, [Ambitions — personnelle et de groupe](avancement.md#ambitions--personnelle-et-de-groupe).
 - Talent *Doomed* : mort conforme au Dooming → Fortune rafraîchie chez les alliés, +1 Fate Point pour le personnage **suivant** — `CRB 021 l.201-203`, aire `talents` (fiche à extraire).
 - Spell *The Third Portent of Amul* : +1 Fate Point **temporaire**, pour la durée du Spell — `CRB 071 l.285`, aire `magie` (fiche à extraire).
 
@@ -1498,7 +1501,7 @@ Le chapitre du GM resserre encore la fréquence attendue et donne le barème d'a
 - [Achieving the Impossible — I Will Not Fail!](#achieving-the-impossible--i-will-not-fail) — la dépense de Fate pour réussir
 - [Fortune — Spend a Fortune Point to: et Replenishing Fortune](#fortune--spend-a-fortune-point-to-et-replenishing-fortune) — la ressource jumelle
 - aire `creation` (fiche à extraire) — stock de Fate par espèce, *Oh Fickle Fate*
-- aire `avancement` (fiche à extraire) — *Party Ambition*
+- [Ambitions — personnelle et de groupe](avancement.md#ambitions--personnelle-et-de-groupe) — *Party Ambition*
 - aire `talents` (fiche à extraire) — *Doomed*
 - aire `magie` (fiche à extraire) — *The Third Portent of Amul*
 - aire `religion` (fiche à extraire) — *Called to Account*

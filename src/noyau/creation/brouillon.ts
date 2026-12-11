@@ -21,9 +21,10 @@
  */
 import { fabriqueLocale, type FabriqueDId } from '../../engine/fabriqueDId';
 import { tableTotale } from '../../lib/tableTotale';
-import { CharKey, CHAR_KEYS, Characteristics, Combatant, type HeroDetails, type ReferenceDeCouleur } from '../../engine/types';
+import { CharKey, CHAR_KEYS, Characteristics, Combatant, type EntrepriseDeDepart, type HeroDetails, type ReferenceDeCouleur } from '../../engine/types';
 import { garanti } from '../../lib/garanti';
-import type { Status } from '../../engine/money';
+import { formatMoney, fromBrass, toBrass, type Money, type Status } from '../../engine/money';
+import { refusDeLEntrepriseDeDepart } from '../entreprises';
 import {
   rangeesAdmissibles,
   randomSpeciesTable,
@@ -49,6 +50,7 @@ import {
   competencesDeCarriere,
   repartitionDeCarriere,
   speciesSkillDefaults,
+  auDe,
   designer,
   poolDuJoker,
   fluxDeCreation,
@@ -91,14 +93,29 @@ import {
   portionDeLaColonne,
 } from '../../data/schemas/catalogue/carrieresAleatoires';
 import type { TrappingRef } from '../../data/schemas/grammaire/reference';
-import { MODELES_DE_PROGRESSION, especeDuModele, modeleDe, type CleDeProgression, type EspeceDuModele } from '../../engine/modeleDeProgression';
+import {
+  MODELES_DE_PROGRESSION,
+  especeDuModele,
+  modeleDe,
+  type ChampDHistorique,
+  type CleDeProgression,
+  type EspeceDuModele,
+} from '../../engine/modeleDeProgression';
+import { champDHistoriqueOuvert } from '../../engine/session';
 import { procedureDe, type CharMode, type Gain, type MethodeTenue } from './procedure';
 import { type RefDesignee, type RefASpecialisation, memeSpecialisation } from '../../data/schemas/grammaire/ref';
 import { advancementLabel, refLabel, trappingRefLabel, type AdvancementRef } from '../../data/schemas/catalogue/libelles';
 import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
 import { estSpecialisable } from '../../data/schemas/catalogue/ids';
-import { collectionDuCatalogue, entreeDe, ouvertParSaRegle, regle, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
-import { coeurDeLaPartie } from '../../engine/policy';
+import {
+  coeurDeLaPartie,
+  collectionDuCatalogue,
+  entreeDe,
+  ouvertParSaRegle,
+  regle,
+  type Catalogue,
+  type EntreeDuDataset,
+} from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { documentDeRace } from '../../data/schemas/catalogue/creation';
 import type { TirageDeTalents } from '../../data/schemas/grammaire/avancement';
@@ -172,6 +189,9 @@ export interface CreatorDraft
    *  d'agentivité : le montant, bien que déterministe côté `draftWealth`, ne s'affiche PLUS avant
    *  que le joueur ait pressé « Tirer aux dés » — jamais un résultat pré-rempli au montage). */
   wealthRoll?: boolean;
+  /** L'Entreprise de départ choisie (`withEntrepriseDeDepart`), son apport débité de la bourse tirée (`richesseDeDepart`).
+   *  ADE3 06 l.20 */
+  entrepriseDeDepart?: EntrepriseDeDepart;
   // 6) Détails
   label: string;
   motivation: string;
@@ -231,6 +251,12 @@ export function newDraft(seed: number, cat: Catalogue = catalogueDuProcessus()):
   };
 }
 
+/** Les champs d'historique du brouillon tirés de `hero`, vides quand son modèle ne les ouvre pas (`champDHistoriqueOuvert`). */
+export function historiqueDuHeros(hero: Combatant): Pick<CreatorDraft, ChampDHistorique> {
+  const ouvert = (champ: ChampDHistorique, texte: string | undefined) => (champDHistoriqueOuvert(hero, champ) ? texte ?? '' : '');
+  return { motivation: ouvert('motivation', hero.motivation), ambitionShort: ouvert('ambitionShort', hero.details?.ambitionShort), ambitionLong: ouvert('ambitionLong', hero.details?.ambitionLong) };
+}
+
 /**
  * Reconstruit un brouillon ÉDITABLE à partir d'un héros déjà construit, pour le rouvrir dans le
  * créateur. RECONSTRUCTION PARTIELLE (best-effort) : un `Combatant` ne retient PAS les tirages
@@ -253,9 +279,7 @@ export function draftFromHero(hero: Combatant, seed: number, cat: Catalogue = ca
     speciesId,
     careerId: hero.career ?? withCa.careerId,
     label: hero.label ?? '',
-    motivation: hero.motivation ?? '',
-    ambitionShort: hero.details?.ambitionShort ?? '',
-    ambitionLong: hero.details?.ambitionLong ?? '',
+    ...historiqueDuHeros(hero),
     age: hero.details?.age,
     height: hero.details?.height,
     eyes: hero.details?.eyes,
@@ -921,6 +945,25 @@ export function withCareerTalentSpec(d: CreatorDraft, ref: RefASpecialisation, s
   if (spec) return withCareerTalent(d, { id: ref.id, spec });
   return d.careerTalent?.id === ref.id ? withCareerTalent(d, undefined) : d;
 }
+/** Le brouillon `d` au Talent de carrière que posent les défauts de la création : celui qu'il tient, désigné ; sinon le
+ *  joker qu'il tient sans spécialisation, ou la première option dont le Maxi n'est pas atteint ; la spécialisation d'un
+ *  joker tirée au flux des spécialisations de sa graine (`designer`) parmi celles dont le Maxi n'est pas atteint.
+ *  LDB 05 l.535 ; LDB 10 l.17-18 */
+export function withDefaultCareerTalent(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
+  if (d.careerTalent?.spec) return d;
+  const probe = probeHero(d, false, false, cat);
+  const libre = (id: string) => (spec: string | undefined) => !talentMaxReached(probe, id, spec, cat);
+  const prendre = auDe(fluxDeCreation(d.seed, 'specialisations', 'talent-de-carriere'));
+  for (const o of careerTalentOptions(d, cat)) {
+    if (d.careerTalent && o.ref.id !== d.careerTalent.id) continue;
+    if (!o.choices) {
+      if (o.selected && libre(o.ref.id)(o.selected.spec)) return withCareerTalent(d, o.selected);
+      continue;
+    }
+    if (o.choices.some((c) => libre(o.ref.id)(c.spec))) return withCareerTalent(d, designer('talent', o.ref, undefined, libre(o.ref.id), prendre, cat));
+  }
+  return d;
+}
 
 // ── 5) Possessions ──
 /** Statut d'un brouillon dont aucun Niveau n'est encore choisi : il ne gagne rien (`draftWealth`). */
@@ -943,6 +986,27 @@ export function draftWealth(d: CreatorDraft, niveau = 1, cat: Catalogue = catalo
  *  l'affichage (anti-résultat-pré-rempli, #393). */
 export function rollDraftWealth(d: CreatorDraft): CreatorDraft {
   return d.wealthRoll ? d : { ...d, wealthRoll: true };
+}
+
+/** Le brouillon `d` qui fonde l'Entreprise de départ `e`, ou aucune (`null`). ADE3 06 l.20 */
+export function withEntrepriseDeDepart(d: CreatorDraft, e: EntrepriseDeDepart | null): CreatorDraft {
+  const { entrepriseDeDepart: _, ...sans } = d;
+  return e ? { ...sans, entrepriseDeDepart: e } : sans;
+}
+
+/** La richesse de départ du brouillon `d` au Statut du niveau `niveau` (`draftWealth`), l'apport de son Entreprise de
+ *  départ débité. ADE3 06 l.20 ; LDB 05 l.578 */
+export function richesseDeDepart(d: CreatorDraft, niveau = 1, cat: Catalogue = catalogueDuProcessus()): Money {
+  const { montant } = draftWealth(d, niveau, cat);
+  return d.entrepriseDeDepart ? fromBrass(toBrass(montant) - d.entrepriseDeDepart.apport) : montant;
+}
+
+/** Refus de l'Entreprise de départ `e` du brouillon `d` : un apport que sa bourse tirée ne couvre pas, puis le refus de
+ *  l'Entreprise (`refusDeLEntrepriseDeDepart`). ADE3 06 l.20, l.24 */
+function refusDeLEntrepriseDuBrouillon(d: CreatorDraft, e: EntrepriseDeDepart, cat: Catalogue): string | null {
+  return e.apport > toBrass(draftWealth(d, 1, cat).montant)
+    ? t('entreprise.apportHorsRichesse', { cost: formatMoney(fromBrass(e.apport)) })
+    : refusDeLEntrepriseDeDepart(e, cat);
 }
 
 /** Les dotations du brouillon : celles de sa classe et de son Niveau 1, puis celles du Niveau 2 retenues
@@ -1099,7 +1163,7 @@ const STEP_VALIDATORS: Record<StepId, (c: StepCtx) => string | null> = {
     if (!d.wealthRoll) return t('crea.tirerBourse');
     const unresolved = unresolvedTrappingSlots(d, cat);
     if (unresolved.length) return t('crea.choisirOption', { option: unresolved[0] });
-    return null;
+    return d.entrepriseDeDepart ? refusDeLEntrepriseDuBrouillon(d, d.entrepriseDeDepart, cat) : null;
   },
   details: ({ d }) => {
     if (!d.label.trim()) return t('crea.nommerPersonnage');
@@ -1131,6 +1195,7 @@ export function buildHero(d: CreatorDraft, idNeuf: FabriqueDId, id: string | und
   const { base, augmentations } = ventilation(d);
   const chars = draftChars(d, cat);
   for (const [k, n] of Object.entries(base) as [CharKey, number][]) chars[k] += n;
+  const ouvert = (champ: ChampDHistorique, texte: string) => (champDHistoriqueOuvert({ progression: proc.progression }, champ) ? texte.trim() || undefined : undefined);
   const hero = createHero({
     speciesId: d.speciesId,
     careerId: d.careerId,
@@ -1164,17 +1229,18 @@ export function buildHero(d: CreatorDraft, idNeuf: FabriqueDId, id: string | und
       height: d.height,
       eyes: d.eyes,
       hair: d.hair,
-      ambitionShort: d.ambitionShort.trim() || undefined,
-      ambitionLong: d.ambitionLong.trim() || undefined,
+      ambitionShort: ouvert('ambitionShort', d.ambitionShort),
+      ambitionLong: ouvert('ambitionLong', d.ambitionLong),
       ascendant: d.ascendant,
       dwellings: d.dwellings?.length ? d.dwellings : undefined,
     },
-    motivation: d.motivation.trim() || undefined,
+    motivation: ouvert('motivation', d.motivation),
     apparence: d.apparence,
     id,
     idNeuf,
   }, cat);
   if (d.star) hero.star = d.star;
+  if (d.entrepriseDeDepart) hero.entrepriseDeDepart = d.entrepriseDeDepart;
   return hero;
 }
 

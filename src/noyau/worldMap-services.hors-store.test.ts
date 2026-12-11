@@ -4,9 +4,10 @@ import { couchagesDuType, placeServices, type MapPlace, type MarcheDAuteur } fro
 import { refusAQuai } from './portFlow';
 import { t } from '../i18n';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { catalogueDuBanc } from './banc.testkit';
-import { toBrass, priceToMoney } from '../engine/money';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
+import { LIVRE_DES_SERVICES_DE_CARTE } from './worldMapCatalogue.testkit';
+import { fromBrass, toBrass, priceToMoney } from '../engine/money';
 import { emptyScene } from './monde/scene';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
@@ -18,11 +19,21 @@ import { avecLaPosition } from './compagnies';
  * cf. rest-lodging-price-source.test).
  */
 
-const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
+const CAT = catalogueDeTest({
+  ...LIVRE_DES_SERVICES_DE_CARTE,
+  'semences-de-scene.json': LIVRE_DE_SCENE['semences-de-scene.json'],
+  'trappings.json': ([
+    ['chambre-privee-nuit', 47], ['chambre-commune-nuit', 19], ['repas-auberge', 11],
+  ] as const).map(([id, brass]) => ({
+    id, type: 'trappings', label: id, categorie: 'trapping', subType: null, availability: 'commune',
+    damage: null, qualities: [], price: fromBrass(brass), service: id !== 'repas-auberge',
+    source: { book: 'registre-du-bourg', page: 15 },
+  })),
+});
 const market: MarcheDAuteur = { produits: ['commerce-terre'] };
 
 const place = (over: Partial<MapPlace> = {}): MapPlace => ({
-  id: lieuDeTest('bogenhafen'), label: 'Bögenhafen', pos: { x: 40, y: 30 }, scene: { id: 'sc-bogen' }, ...over,
+  id: lieuDeTest('bourg-du-banc'), label: 'Bourg du Banc', pos: { x: 40, y: 30 }, scene: { id: 'sc-bogen' }, ...over,
 });
 
 const townPlace = (): MapPlace => place({
@@ -36,7 +47,7 @@ describe('placeServices — composition des services d’un lieu au hub (#343)',
     const list = placeServices(townPlace(), undefined, CAT);
     expect(list.map((s) => s.id)).toEqual(['port', 'marche', 'auberge']);
     expect(list.find((s) => s.id === 'port')!.category).toBe('port');
-    expect(list.find((s) => s.id === 'marche')!.market, 'le marché à la Taille et à la Richesse du port (MSRC 13 l.44-60)').toEqual({ ...market, taille: 4, richesse: 3 });
+    expect(list.find((s) => s.id === 'marche')!.market, 'le marché d’auteur, référencé').toBe(market);
     const auberge = list.find((s) => s.id === 'auberge')!;
     expect(auberge.category).toBe('auberge');
     expect(auberge.rest).toEqual({ places: { auberge: true }, quality: 'grande', couchages: couchagesDuType('auberge', CAT) });
@@ -68,17 +79,17 @@ describe('placeServices — composition des services d’un lieu au hub (#343)',
 });
 
 describe('refusAQuai — le navire de campagne à quai au lieu du groupe (#4214)', () => {
-  const carte = { id: 'm', label: 'Mer', places: [{ id: 'S', label: 'Salzenmund', pos: { x: 0, y: 0 } }, { id: 'D', label: 'Dietershafen', pos: { x: 1, y: 0 } }], routes: [] } as never;
-  const initial = etatInitialDuJeu();
+  const carte = { id: 'm', label: 'Mer', places: [{ id: 'S', label: 'Quai des Saules', pos: { x: 0, y: 0 } }, { id: 'D', label: 'Quai des Roseaux', pos: { x: 1, y: 0 } }], routes: [] } as never;
+  const initial = etatInitialDuJeu(0);
   const enD = { ...initial, ...avecLaPosition(initial, { lieu: lieuDeTest('D') }), worldMap: carte };
   it('sans navire de campagne : refus nommé', () => {
     expect(refusAQuai({ ...enD, vessel: null })).toBe(t('port.sansNavire'));
   });
   it('navire à quai au lieu du groupe : aucun refus', () => {
-    expect(refusAQuai({ ...enD, vessel: { vehicleId: 'barge-fluviale', escale: 'D' } as never })).toBeNull();
+    expect(refusAQuai({ ...enD, vessel: { vehicleId: 'barge-du-banc', escale: 'D' } as never })).toBeNull();
   });
   it.each([['à quai ailleurs', 'S'], ['en mer', undefined]])('navire %s : refus nommé', (_cas, escale) => {
-    expect(refusAQuai({ ...enD, vessel: { vehicleId: 'barge-fluviale', escale } as never })).toBe(t('port.pasAQuai'));
+    expect(refusAQuai({ ...enD, vessel: { vehicleId: 'barge-du-banc', escale } as never })).toBe(t('port.pasAQuai'));
   });
 });
 

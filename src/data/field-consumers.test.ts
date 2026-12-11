@@ -181,7 +181,7 @@ dictionnaire['merchantFamilies.json'].find(f => f.homonyme);`,
     const sources = {
       'src/data/a.json': '{"id":"a","lu":"oui"}',
       'src/vue.ts': `import a from './data/a.json'; export const vue = a as { id: string; lu: string };`,
-      'src/data/schemas/grammaire/valeurs.ts': `export type Variant = { when: { rule: string; equals?: boolean } };`,
+      'src/data/schemas/grammaire/valeurs.ts': `export type Variant = { when: { coeur?: string; rule?: string; equals?: boolean } };`,
     };
     const session = virtualProgram(sources, { resolveJsonModule: true, allowSyntheticDefaultImports: true });
     try {
@@ -373,8 +373,8 @@ describe('cas fondateur #903 — qui lit TrappingRef.spec ?', () => {
   /**
    * `TrappingRef.spec` a DEUX lecteurs directs, un par ROLE : `resoudre`
    * (`src/engine/trappingChoices.ts`) qui reconduit la spec en résolvant un emplacement
-   * `qualityChoice`, et `gabaritDeLaRef` (`src/engine/items.ts`) qui la matérialise sur l'`ItemInstance`
-   * pour `itemFromTrappingRef` — sans quoi la spécialisation se perd entre la dotation et le sac (#1463
+   * `qualityChoice`, et `gabaritSpecialise` (`src/engine/items.ts`) qui la matérialise sur l'`ItemInstance`
+   * pour `itemFromTrappingRef` et `itemFromGive` — sans quoi la spécialisation se perd entre la dotation et le sac (#1463
    * L-ref-1). Le RENDU, lui, n'en est pas un : « base (spec) » passe par `refLabel`
    * (`src/data/index.ts`), SOURCE UNIQUE partagée par toute référence, son paramètre est un `RefDesignee` —
    * un lecteur mesuré dans `data/index.ts` signalerait une SECONDE définition du rendu, et c'est ce
@@ -394,8 +394,8 @@ describe('cas fondateur #903 — qui lit TrappingRef.spec ?', () => {
       'TrappingRef.spec devrait avoir EXACTEMENT 2 lecteurs : la résolution de choix et la matérialisation'
         + `\nSites des lectures : ${sites}`,
     ).toEqual([
-      'src/engine/items.ts @gabaritDeLaRef',
-      'src/engine/items.ts @gabaritDeLaRef',
+      'src/engine/items.ts @gabaritSpecialise',
+      'src/engine/items.ts @gabaritSpecialise',
       'src/engine/trappingChoices.ts @resoudre',
     ]);
     expect(
@@ -459,14 +459,13 @@ describe('DÉTERMINISME cross-OS — le rapport ne dépend pas du système de fi
  */
 const RECOUVRES: readonly (readonly [string, string, string])[] = [
   ['DetailRecipe', 'tintVar', 'src/noyau/monde/volume/matieres.ts @tv'],
-  ['EntityAppearance', 'armurePortee', 'src/noyau/apparence/combattant.ts @armureDeStatbloc'],
+  ['EntityAppearance', 'armurePortee', 'src/noyau/apparence/combattant.ts @armureDeStatblocPortee'],
   ['CritEscalation', 'onRepeat', 'src/engine/critical.ts @repeat'],
   ['FlowTest', 'opposed', 'src/noyau/combat/triggeredTest.ts @opp'],
   ['CountSpec', 'fixed', 'src/data/schemas/catalogue/libelles.ts @count'],
   ['CountSpec', 'roll', 'src/data/schemas/catalogue/libelles.ts @count'],
   ['TrappingRef', 'label', 'src/engine/possessionGrants.ts @commun'],
   ['FlowTest', 'argDifficulty', 'src/noyau/triggeredEffects.ts @visit'],
-  ['RencontreDEtape', 'stageOutcome', 'src/noyau/travelPostes.ts @etapeRencontre'],
   ['TraitInstance', 'hidden', 'src/engine/groups.ts @hiddenGroupsOf'],
 ];
 
@@ -482,6 +481,7 @@ const RECOUVRES: readonly (readonly [string, string, string])[] = [
 const ZEROS: Readonly<Record<string, readonly string[]>> = {
   ActivityDef: ['rounds', 'stakeForm'],
   BookData: ['dir', 'language', 'niveauDeSection', 'pdf', 'teneur'],
+  CreatureData: ['milieux', 'provenanceDeLAjustement', 'provenanceDesMilieux'],
   DetailRecipe: ['courses', 'timber'],
   DomainData: ['grantGroups'],
   EtatData: ['severity'],
@@ -496,13 +496,13 @@ const ZEROS: Readonly<Record<string, readonly string[]>> = {
   QualityData: ['aspect'],
   SeaWeatherData: ['encalmine'],
   SecondaryRef: ['quote'],
-  SkillData: ['specsOpen'],
+  SkillData: ['provenanceDeLaValeur', 'specsOpen'],
   SourceRef: ['note'],
   StarData: ['apparence', 'classique'],
   StructureData: ['enc', 'encLimit'],
   TalentData: ['codexOnly', 'grantSpecGroups', 'specsOpen'],
   TerrainDef: ['bordDuMonde', 'coqueDeNavire'],
-  TraitData: ['difficulte', 'grantSpecGroups', 'specsOpen'],
+  TraitData: ['difficulte', 'grantSpecGroups', 'provenanceDeLaValeur', 'specsOpen'],
   TrappingData: ['consumableDuration', 'container', 'service'],
   WeaponGroupData: ['lancee', 'manieLesDefensives', 'opposeSansMainSecondaire', 'poudre', 'siege'],
 };
@@ -516,6 +516,8 @@ const RAISONS_DES_ZEROS: Readonly<Record<string, string>> = {
   'BookData.niveauDeSection': 'lu sous la vue `EntreeDeLivre` par `scripts/raw/_lib.mjs#niveauxDeSectionDe`',
   'BookData.pdf': 'lu sous la vue `EntreeDeLivre` par `scripts/raw/_lib.mjs#pdfDe`',
   'BookData.teneur': 'lu sous la vue `EntreeDeLivre` par `scripts/raw/_lib.mjs#teneursDe`',
+  'CreatureData.milieux': 'lu par clé dynamique : référence inverse du Codex (`inverseCodex`, `src/noyau/codex/projectionInverse.ts`) ; son lecteur de règle est le tirage de rencontre par milieux présents (MyEdO/game#6553)',
+  'CreatureData.provenanceDesMilieux': 'provenance des milieux, exigée au schéma (`exigerLesProvenances`) ; lue avec eux par le tirage de rencontre (MyEdO/game#6553)',
   'LocationData.taille': 'lu hors du corpus `src/`, une fois : la Taille de chaque lieu de la carte du Reikland, posée à la production du paquet manuscrit `projets/chroniques/chroniques-projet.json` (MyEdO/game#5631)',
   'DetailRecipe.courses': 'lu sous la vue apparence de structure par la teinte du joint (`wallPartColor`, `src/noyau/monde/volume/structures.ts`) et en Python par l’outillage d’arête (`scripts/personnage-3d/arete/apparences.py`)',
   'DetailRecipe.timber': 'lu en Python par l’outillage de colombage (`scripts/personnage-3d/arete/colombage/donnees.py`)',

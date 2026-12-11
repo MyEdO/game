@@ -8,7 +8,9 @@
 import { avecSigne } from '../../../../src/lib/avecSigne';
 import * as J from '../jeu';
 import {
-  couleurDeMatiere,
+  arena,
+  avecLaLisiere,
+  sceneEnJeu,
   deElide,
   ficheDuSort,
   formatMoney,
@@ -17,12 +19,12 @@ import {
   partiesDuTest,
   refusDuMontant,
   saitSoigner,
-  sceneMetresPerTile,
+  voiesTentables,
   type Epreuve,
   type IconId,
 } from '../noyau';
 import { figurine } from '../../../../hotes/pions/figures';
-import { apparenceDuCombattant } from '../../../../src/hote/projection';
+import { apparenceDuCombattant, terrainDeLaScene } from '../../../../src/hote/projection';
 import { dessinerLePlateau, ECHELLE_DES_FIGURINES, placeDuPion } from '../../../../hotes/pions/plateau';
 import { ANCRES, HAUTEUR, LARGEUR, sceneDuHameau } from '../hameau';
 import { actionDeCoin, caseObjet, esc, jauge, medaillon, picto, plaque, portrait, rond } from '../../../../hotes/kit/kit';
@@ -31,20 +33,19 @@ import { rangDePas } from '../../../../hotes/kit/marques';
 import type { Vignette } from '../vignettes';
 import { CADRES, cadreA, cartoucheAuTitre, place } from '../../../../hotes/kit/ecran';
 import { CADRES_DE_L_HOTE, carton, ecran, TAILLES, tailleChoisie, type Socle, type Taille } from './ecran';
-import { habillageDe } from './habillage';
 import { dessinerLeSon } from '../../../../hotes/pions/son';
 import { busteDuHeros, casesDuSac, herosEnLigne, icone } from './pieces';
 import type { PanneauDeService } from './services';
 
-/** Les cases du fond de l'expédition. */
+/** Les cases jouables du fond de l'expédition. */
 const FOND = { w: 7, h: 4 };
 
-/** Le fond de l'expédition vers la destination `d` : un plateau de son terrain, tout en vue, habillé de son décor, où se
- *  tiennent les figurines des `heros` ; mis à l'échelle par `ajusterLeFond`. */
+/** Le fond de l'expédition vers la destination `d` : une arène de son terrain entourée de sa lisière semée (`sceneEnJeu`), toute en vue
+ *  (`terrainDeLaScene`), sur son hors-carte, où se tiennent les figurines des `heros` ; mis à l'échelle par `ajusterLeFond`. */
 export function fondDeLExpedition(d: J.Destination, heros: J.Heros[]): string {
-  const sol = { terrain: d.terrain, couleur: couleurDeMatiere({ domain: 'terrain', id: d.terrain }), hauteurM: 0, vue: 2 as const };
-  const plateau = dessinerLePlateau({ ...FOND, metresParCase: sceneMetresPerTile(null), cases: Array.from({ length: FOND.w * FOND.h }, () => sol), aretes: [], decors: [] }, habillageDe(d.id));
-  const places = heros.map((_, i) => placeDuPion(plateau, 2 + (i % 2) * 2, i, 1));
+  const plateau = dessinerLePlateau(terrainDeLaScene(sceneEnJeu(avecLaLisiere({ ...arena({ id: `fond-${d.id}`, label: d.nom, ...FOND, terrain: d.terrain }), ambientLight: d.lumiere }, d.lisiere))));
+  const { x: x0, y: y0 } = plateau.terrain.zoneJouable;
+  const places = heros.map((_, i) => placeDuPion(plateau, x0 + 2 + (i % 2) * 2, y0 + i, 1, 0));
   const pions = heros.map((h, i) => {
     const q = places[i];
     return `<div class="pion camp-heros${J.valide(h) ? '' : ' gisant'}" style="left:${q.gauche}px;top:${q.haut}px;z-index:${q.rang};--s:${q.echelle}">${figurine(apparenceDuCombattant(h.c), 'heros')}</div>`;
@@ -202,9 +203,10 @@ const PICTO_D_ACTION: Record<J.ActionDeSalle, IconId> = {
   passer: 'scenario/voyage', reposer: 'navigation/repos',
 };
 
-/** Ce qui attend son héros au socle : l'action à jet de la salle ouverte, ou le blessé du soin de Guérison d'un
- *  soigneur entre deux salles. */
-export type ChoixDeSalle = { action: J.ActionDeSalle } | { action: 'soigner'; soigneur: string };
+/** Ce qui attend son héros au socle : l'action à jet de la salle ouverte, puis, son `heros` choisi, la voie qu'il
+ *  tente parmi celles qu'il peut tenter (`J.voiesTentables`) ; ou le blessé du soin de Guérison d'un soigneur entre
+ *  deux salles. */
+export type ChoixDeSalle = { action: J.IdActionAJet; heros?: string } | { action: 'soigner'; soigneur: string };
 
 /** Une action de la salle ouverte, en pièce : son Test (rubrique, Difficulté), ce que rapporte sa réussite et ce que
  *  coûte son échec ; `savent` : combien du groupe peuvent la tenter, absent pour une action sans héros. */
@@ -220,10 +222,10 @@ function offresDeLaSalle(e: J.PartieDuRoguelite): { titre: string; annonce: stri
   const d = J.destinationCourante(e)!;
   const offre = (id: J.IdActionAJet): Offre => {
     const a = J.ACTIONS_A_JET[id];
-    const parties = a.epreuves.map((ep) => partiesDuTest(ep.flux));
+    const { competence, difficulte } = partiesDuTest(a.epreuve.flux);
     const c = a.consequence;
-    const risque = c?.type === 'combat' ? 'Raté : un combat' : c?.type === 'bourse' ? `Raté −${formatMoney(J.enCouronnes(Math.round(c.part * d.or)))} au plus` : risqueDeLEchec(a.epreuves[0]);
-    return { id, libelle: a.libelle, rub: `Test ${deElide(parties.map((p) => p.competence).join(' ou '))}`, difficulte: parties[0].difficulte, gain: s.gain.libelle, icone: 'ressource/bourse', risque, savent: groupe.filter((h) => !J.refusDAction(h, id)).length };
+    const risque = c?.type === 'combat' ? 'Raté : un combat' : c?.type === 'bourse' ? `Raté −${formatMoney(J.enCouronnes(Math.round(c.part * d.or)))} au plus` : risqueDeLEchec(a.epreuve);
+    return { id, libelle: a.libelle, rub: `Test ${deElide(competence)}`, difficulte, gain: s.gain.libelle, icone: 'ressource/bourse', risque, savent: groupe.filter((h) => !J.refusDAction(h, id)).length };
   };
   return { titre: s.titre, annonce: s.annonce, offres: [
     ...(Object.keys(s.actions) as J.IdActionAJet[]).map(offre),
@@ -252,13 +254,19 @@ function salleAChoixEnCarton(e: J.PartieDuRoguelite, choix: ChoixDeSalle | null)
 }
 
 /** Ce que le socle demande pour le `choix` en attente : qui tente l'action, chaque carte disant ce que son héros y
- *  viserait (`viseeDAction`) ; ou qui reçoit le soin du soigneur, chaque carte fermée disant son refus. */
+ *  viserait (`viseeDAction`), puis par quelle voie le héros choisi la tente, une carte par voie (`Socle.voies`) ; ou
+ *  qui reçoit le soin du soigneur, chaque carte fermée disant son refus. */
 function socleDuChoix(e: J.PartieDuRoguelite, groupe: J.Heros[], choix: ChoixDeSalle): Socle {
   if (choix.action === 'soigner') {
     const soigneur = groupe.find((h) => h.c.id === choix.soigneur)!;
     return { heros: groupe, geste: 'tenter', choisi: (h) => h.c.id === soigneur.c.id, refus: (h) => J.refusDuPatient(soigneur, h, e), consigne: J.SOIN_EN_ROUTE.patient };
   }
-  const id = choix.action as J.IdActionAJet;
+  const id = choix.action;
+  const h = groupe.find((g) => g.c.id === choix.heros);
+  if (h) {
+    const voies = voiesTentables(h.c, J.ACTIONS_A_JET[id].epreuve.flux).map((v) => J.viseeDAction(e, h, id, v));
+    return { heros: [h], geste: 'voie', choisi: () => false, voies, consigne: `${h.c.label} : quelle Compétence tenter ?` };
+  }
   return { heros: groupe, geste: 'tenter', choisi: () => false, refus: (h) => J.refusDAction(h, id), visee: (h) => J.viseeDAction(e, h, id), consigne: J.ACTIONS_A_JET[id].question };
 }
 

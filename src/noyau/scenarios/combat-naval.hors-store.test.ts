@@ -16,6 +16,7 @@ import { idDuHerosDeScenario } from '../../scenes/test-scenarios/_heros';
 import type { BattleState } from '../../noyau/etat';
 import type { Combatant } from '../../engine/types';
 import { presetDuNarratif } from '../monde/resolveursDuNarratif';
+import { poserLesNavires, provenanceDesNavires, pontsAuContact } from '../planDeNavire';
 
 const CAT = catalogueDuBanc();
 
@@ -32,59 +33,60 @@ const GUNNER_IDS: readonly string[] = [idDuHerosDeScenario('soldat'), idDuHerosD
 const scen = testScenarios.find((s) => s.id === 'combat-naval')!;
 const scenConstruit = scen.construire(idsDeTest, CAT);
 
-/** Reconstruit le roster d'entités du scénario (ids déterministes `enemy-enc-naval-<i>` — cogue, pirates
- *  ET la barge AMIE), par la fiche que `combatSlice` spawne au démarrage (`ficheDEntite`). */
+const COGUE = 'cogue-pirate';
+const BARGE = 'barge-du-groupe';
+const EQUIPAGE = ['pirate-1', 'pirate-2', 'jaego-roth'];
+
+/** Le roster des membres de la rencontre (la cogue, la barge du groupe, l'équipage de la cogue), par la fiche que
+ *  `combatSlice` spawne au démarrage (`ficheDEntite`). */
 function spawnRoster(): Combatant[] {
-  const ents = scenConstruit.scene.entities
-    .filter((e) => e.id.startsWith('enemy-enc-naval-'))
-    .sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }));
-  return ents.map((e) => ficheDEntite(e, presetPnjById));
+  const ids = [COGUE, BARGE, ...EQUIPAGE];
+  return scenConstruit.scene.entities.filter((e) => ids.includes(e.id)).map((e) => ficheDEntite(e, presetPnjById));
 }
 
-/**
- * La Scène est compilée par `buildScene(MapSpec)` (headless-editor). Ce bloc verrouille l'ÉQUIVALENCE en jeu : mêmes dimensions, terrain 'planches', échelle 2 m/case
- * (metresPerTile non forcé → défaut), et un roster d'ennemis dont l'ORDRE d'index est load-bearing (la cogue
- * référence `enemy-enc-naval-1..3` ; la barge amie est l'index 4, côté 'allie', avec ses 2 postes de pierrier).
- */
-describe('Scène compilée par buildScene — équivalence de map', () => {
+/** La Scène compilée par `buildScene(MapSpec)` : la mer, les deux navires posés par leurs ponts, l'équipage sur le pont
+ *  de la cogue, la barge du groupe alliée qui porte ses 2 postes de pierrier. */
+describe('Scène compilée par buildScene', () => {
   const scene = scenConstruit.scene;
-  it('dimensions 18×12, terrain planches, échelle par défaut (2 m/case, non forcée)', () => {
-    expect(scene.dimensions).toEqual({ w: 18, h: 12 });
-    expect(layerTiles(scene, 0).every((t) => t === 'planches')).toBe(true);
-    expect(scene.metresPerTile).toBe(2); // pas de metresPerTile forcé par le MapSpec → défaut EXPLICITE d'emptyScene (#841 FU-A)
+  it('dimensions 20×15, terrain eau, échelle par défaut (2 m/case, non forcée), départ sur le pont de la barge', () => {
+    expect(scene.dimensions).toEqual({ w: 20, h: 15 });
+    expect(layerTiles(scene, 0).every((t) => t === 'eau')).toBe(true);
+    expect(scene.metresPerTile).toBe(2);
     expect(sceneMetresPerTile(scene)).toBe(2);
-    expect(scene.entities.find((e) => e.kind === 'heroStart')?.pos).toEqual({ x: 2, y: 6 });
+    const depart = scene.entities.find((e) => e.kind === 'heroStart')!;
+    expect(provenanceDesNavires(poserLesNavires(scene, CAT), CAT).cases.get(`${depart.pos.x},${depart.pos.y},${depart.z}`)).toBe(BARGE);
   });
 
-  it('roster de 5 ennemis aux ids déterministes, ordre d’index préservé (cogue 0, pirates 1-3, barge 4)', () => {
+  it('la rencontre : la cogue et son équipage hostiles, la barge du groupe alliée', () => {
     const members = scene.encounters.find((e) => e.id === 'enc-naval')!.members ?? [];
-    expect(members.map((m) => m.entityId.id)).toEqual([
-      'enemy-enc-naval-0',
-      'enemy-enc-naval-1',
-      'enemy-enc-naval-2',
-      'enemy-enc-naval-3',
-      'enemy-enc-naval-4',
+    expect(members).toEqual([
+      { entityId: { id: COGUE } },
+      { entityId: { id: BARGE }, side: 'allie' },
+      ...EQUIPAGE.map((id) => ({ entityId: { id } })),
     ]);
     const byId = (id: string) => scene.entities.find((e) => e.id === id)!;
-    expect(byId('enemy-enc-naval-0').vehicule?.id).toBe('cogue'); // index 0 = la cogue ennemie
-    expect(byId('enemy-enc-naval-0').crewIds).toEqual(['enemy-enc-naval-1', 'enemy-enc-naval-2', 'enemy-enc-naval-3']);
-    expect(byId('enemy-enc-naval-0').upgrades).toEqual([{ id: 'blindage-fer' }]);
-    expect(byId('enemy-enc-naval-1').creature?.id).toBe('humain');
-    expect(byId('enemy-enc-naval-2').creature?.id).toBe('humain');
-    expect(byId('enemy-enc-naval-3').creature?.id).toBe('jaego-roth');
-    expect(byId('enemy-enc-naval-4').vehicule?.id).toBe('bateau-de-patrouille'); // index 4 = la barge amie
+    expect(byId(COGUE).crewIds).toEqual(EQUIPAGE);
+    expect(byId(COGUE).upgrades).toEqual([{ id: 'blindage-fer' }]);
   });
 
-  it('la barge amie (index 4) est côté ally, cap Nord, avec ses 2 postes de pierrier servis par les canonniers', () => {
-    const members = scene.encounters.find((e) => e.id === 'enc-naval')!.members ?? [];
-    expect(members[4]).toEqual({ entityId: { id: 'enemy-enc-naval-4' }, side: 'allie' });
-    const barge = scene.entities.find((e) => e.id === 'enemy-enc-naval-4')!;
+  it('l’équipage se tient sur le pont de la cogue', () => {
+    const { cases } = provenanceDesNavires(poserLesNavires(scene, CAT), CAT);
+    for (const id of EQUIPAGE) {
+      const e = scene.entities.find((x) => x.id === id)!;
+      expect(cases.get(`${e.pos.x},${e.pos.y},${e.z ?? 0}`), id).toBe(COGUE);
+    }
+  });
+
+  it('la barge du groupe, cap Nord, porte ses 2 postes de pierrier servis par les canonniers', () => {
+    const barge = scene.entities.find((e) => e.id === BARGE)!;
     expect(barge.facing).toBe('N');
-    expect(barge.postes).toHaveLength(2);
     expect(barge.postes!.map((p) => p.side)).toEqual(['tribord', 'tribord']);
-    // chaque poste est servi par un des 2 canonniers du groupe (ids de PARTY pregen inchangés)
     expect(barge.postes!.map((p) => p.crewIds)).toEqual([[GUNNER_IDS[0]], [GUNNER_IDS[1]]]);
-    expect(barge.crewIds).toEqual(GUNNER_IDS); // équipage exposé = les 2 canonniers
+    expect(barge.crewIds).toEqual(GUNNER_IDS);
+  });
+
+  it('au départ, la cogue n’est pas au contact de la barge (hors de portée de mêlée)', () => {
+    expect(pontsAuContact(poserLesNavires(scene, CAT), BARGE, COGUE, CAT)).toBe(false);
   });
 });
 
@@ -95,16 +97,16 @@ describe('Scène compilée par buildScene — équivalence de map', () => {
  */
 describe('Scénario Bataille navale — chaîne navale jouable', () => {
   it('la cogue spawn comme COQUE (vehicule, enemy, B50) liée à son ÉQUIPAGE (crewIds → vrais marins)', () => {
-    const ship = spawnRoster().find((c) => c.id === 'enemy-enc-naval-0')!;
+    const ship = spawnRoster().find((c) => c.id === COGUE)!;
     expect(ship.bodyShape).toBe('vehicule');
     expect(ship.kind).toBe('ennemi');
     expect(ship.creatureId).toBe('cogue');
     expect(ship.wounds.max).toBe(50);
-    expect(ship.crewIds).toEqual(['enemy-enc-naval-1', 'enemy-enc-naval-2', 'enemy-enc-naval-3']);
+    expect(ship.crewIds).toEqual(EQUIPAGE);
   });
 
   it('l’Amélioration d’instance « Blindage (fer) » donne 2 PA de coque au spawn (MDG 12 l.236)', () => {
-    const ship = spawnRoster().find((c) => c.id === 'enemy-enc-naval-0')!;
+    const ship = spawnRoster().find((c) => c.id === COGUE)!;
     expect(ship.upgrades).toEqual([{ id: 'blindage-fer' }]); // authoré sur l'instance de la scène (réf par id)
     expect(ship.armour.corps).toBe(2); // mitige les Dégâts navals (applyOps op wounds)
   });
@@ -114,7 +116,7 @@ describe('Scénario Bataille navale — chaîne navale jouable', () => {
     for (let seed = 1; seed <= 60 && !navalEffect; seed++) {
       seedBattleRng(seed);
       const roster = spawnRoster();
-      const ship = roster.find((c) => c.id === 'enemy-enc-naval-0')!;
+      const ship = roster.find((c) => c.id === COGUE)!;
       const crew = roster.filter((c) => ship.crewIds!.includes(c.id));
       const before = crew.map((c) => c.wounds.current);
       const get = (() => ({ battle: { combatants: roster } })) as never;
@@ -162,8 +164,8 @@ describe('Artillerie jouable — 2 héros SERVENT un poste de pierrier (pas d’
     applyShipPostes(all);
     const gunner = party.find((h) => h.mannedPoste)!;
     gunner.pos = { x: 3, y: 6 }; // à bord de la barge
-    const cogue = all.find((c) => c.id === 'enemy-enc-naval-0')!; // plein est de la barge
-    const barge = all.find((c) => c.id === 'enemy-enc-naval-4')!;
+    const cogue = all.find((c) => c.id === COGUE)!; // plein est de la barge
+    const barge = all.find((c) => c.id === BARGE)!;
     // `orienterLesCombattants` applique le cap authoré (Nord) ; la cogue plein EST tombe dans l'arc TRIBORD.
     const get = (() => ({ battle: { combatants: all }, facing: { [barge.id]: 'N' }, ecrireAuJournal: () => {} })) as never;
     // null = le tir PART : dans l'arc (cap Nord) + munition compatible + chargé. (Un cap 'E' le mettrait en
@@ -182,8 +184,7 @@ describe('combat-naval — bordée de la barge sur un pirate, par la porte du jo
     seedBattleRng(7);
     lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(scen, idsDeTest, banc.getState().catalogue));
     if (banc.getState().pendingRoundStart) banc.getState().fenetreValider('debutDuRound');
-    const BARGE = 'enemy-enc-naval-4';
-    const PIRATE = 'enemy-enc-naval-1';
+    const PIRATE = 'pirate-1';
     const pirate = () => banc.getState().battle!.combatants.find((c) => c.id === PIRATE)!;
     const avant = pirate().wounds.current;
     const logAvant = banc.getState().battle!.log.length;

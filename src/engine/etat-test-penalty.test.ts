@@ -1,3 +1,4 @@
+import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import {
   addCondition,
@@ -31,7 +32,7 @@ function ajouter<N extends string>(c: Combatant, id: N & EtatSansAuteur<N>, vale
 const mk = (): Combatant => (blessuresSurLeProfil({
   id: 'x', name: 'X', kind: 'heros', characteristics: {}, skills: [], talents: [], traits: [],
   conditions: [], activeEffects: [], liveTraits: [], weapons: [], armour: [],
-  wounds: blessuresDeBase(10), advantage: 0,
+  wounds: blessuresDeBase(10), advantage: elanFixe(0),
 })) as unknown as Combatant;
 
 it('fait jouer restrictions et pénalités de déplacement sous le seul catalogue reçu', () => {
@@ -244,7 +245,7 @@ describe('composantes NOMMÉES de la pénalité de Test (combatTestPenaltyParts)
     const expected = nommee('etats', 'brise', -10);
     expect(conditionModLines(c)).toContainEqual(expected);
     expect(baseTestModLines(c)).toContainEqual(expected);
-    expect(defenseModifiers(c, 'esquive', [], undefined, cat)).toContainEqual(expected);
+    expect(defenseModifiers(c, 'esquive', undefined, undefined, cat).mods).toContainEqual(expected);
   });
 
   it('identité DÉBRANCHÉE : la chip retombe MUETTE, sur la nature de SA famille — jamais celle d’une autre', () => {

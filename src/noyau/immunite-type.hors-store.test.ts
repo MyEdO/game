@@ -4,6 +4,7 @@
  * État (`degatsDeLEtatIgnores`). Immunité (Magie flamboyante) : Domaine du Feu, `immuneToSpellDomain`, lu
  * aussi par les zones persistantes (`zoneSansEffetSur`). ZI 08 l.28 ; VDM 10 l.153 ; VDM 13 l.24.
  */
+import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -25,6 +26,7 @@ import { spellOps } from '../engine/flowCore';
 import { makeRNG } from '../engine/dice';
 import type { Combatant } from '../engine/types';
 import { cliquerSurLeCombattant } from './combatOrParty';
+import { drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -61,7 +63,7 @@ const vivant = (id: string): Combatant => banc.getState().battle!.combatants.fin
 function souffler(H: Combatant, E: Combatant, type: string) {
   H.traits = [{ id: 'souffle', value: 10, arg: type }];
   H.characteristics['capacite-de-tir'] = 90;
-  H.advantage = 3;
+  poserLElan(H, 3);
   banc.getState().armerLAttaque('souffle');
   cliquerSurLeCombattant(banc.getState, E.id);
   banc.getState().jetLancer('manoeuvre');
@@ -75,7 +77,7 @@ function finDeRound() {
   runCombatHooks('onRoundEnd', ctx);
 }
 
-const lance: CastResult = { cast: true, roll: 21, target: 70, sl: 2, isCritical: false, isFumble: false };
+const lance: CastResult = { cast: true, roll: 21, target: 70, sl: drFixe(2), isCritical: false, isFumble: false };
 
 /** Le Projectile `spell` par le chemin du jeu (`applyCast` en Projectile), ses étapes de dé jouées. */
 function projeter(H: Combatant, E: Combatant, spell: NonNullable<ReturnType<typeof findSpellById>>): string[] {

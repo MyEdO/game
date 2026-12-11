@@ -8,6 +8,7 @@ import type { z } from 'zod';
 import { CHAMPS_A_CHOIX, CHAMPS_RESERVES, conditionSchema, gameOpSchema, mecaniqueDe, OPS_NON_TYPEES } from './mecanique';
 import { noeudDuChamp, schemaForFile } from '../validate';
 import traitsJson from '../../traits.json';
+import talentsJson from '../../talents.json';
 import { rangee as signeAstrologique } from '../defs/stars';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
@@ -182,5 +183,33 @@ describe('Condition `aBougeOuAgi` réservée aux `effects` de Trait, à la fin d
   it('test opposé : REFUSÉE par la famille fermée et hors des Traits', () => {
     expect(parserSousCatalogue(conditionSchema, aBouge, catalogueDuProcessus()).success).toBe(false);
     for (const file of ['talents.json', 'psychology.json']) expect(parserSousCatalogue(noeud(file, 'effects'), effet('onTurnEnd'), catalogueDuProcessus()).success).toBe(false);
+  });
+});
+
+describe('Condition `elanEnJeu` réservée aux `effects` de Talent, au gain d’un État (CRB 021 l.518)', () => {
+  const avait = { kind: 'elanEnJeu' };
+  const effet = (trigger: string) =>
+    [{ trigger, on: 'soi', flow: { kind: 'si', condition: avait, alors: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'gainAdvantage', amount: 1 }] } } } }];
+  type Talent = { id: string; variants?: object[] };
+  const porteur = (talentsJson as Talent[]).find((t) => t.variants?.length)!;
+  const parse = (talent: object) => parserSousCatalogue(schemaForFile('talents.json')!, [talent], catalogueDuProcessus());
+  const enVariante = (trigger: string) => parse({ ...porteur, variants: [{ ...porteur.variants![0], effects: effet(trigger) }] });
+  const refuseEnLaNommant = (r: ReturnType<typeof parse>, trigger: string) =>
+    !r.success && !!r.error?.issues.some((i) => i.message.includes('elanEnJeu') && i.message.includes(trigger));
+
+  it('contrat positif : ADMISE dans les `effects` d’une variante de Talent sur `onGainCondition`', () => {
+    expect(enVariante('onGainCondition').success).toBe(true);
+  });
+
+  for (const trigger of ['onHit', 'onTurnEnd']) {
+    it(`test opposé : REFUSÉE sur \`${trigger}\`, en variante comme à la racine, par un refus qui la nomme`, () => {
+      expect(refuseEnLaNommant(enVariante(trigger), trigger), 'variante').toBe(true);
+      expect(refuseEnLaNommant(parse({ ...porteur, effects: effet(trigger), rendu: null }), trigger), 'racine').toBe(true);
+    });
+  }
+
+  it('test opposé : REFUSÉE par la famille fermée et hors des Talents', () => {
+    expect(parserSousCatalogue(conditionSchema, avait, catalogueDuProcessus()).success).toBe(false);
+    for (const file of ['traits.json', 'psychology.json']) expect(parserSousCatalogue(noeud(file, 'effects'), effet('onGainCondition'), catalogueDuProcessus()).success).toBe(false);
   });
 });

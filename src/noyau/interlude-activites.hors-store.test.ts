@@ -117,23 +117,6 @@ describe('refusDActivite — un geste qui consomme une Activité', () => {
     expect(journalDe(banc, () => banc.actions.jetValider('activite'))).toEqual([PLUS_D_ACTIVITE]);
     expect(JSON.stringify(st()), 'les Revenus ont été gagnés sans Activité').toBe(avant);
   });
-
-  it('jetValider@activite d’une préparation de bataille : sans Activité restante, rien n’est résolu ni consommé, et le refus se dit (ADE II 8 l.65)', () => {
-    const { banc, heroId } = apresLeTirage();
-    banc.actions.amorcerLaBataille({ puissanceAlliee: 50, puissanceEnnemie: 55, plannedRounds: 3 });
-    expect(banc.getState().massBattle?.phase, 'témoin : la bataille attend sa préparation').toBe('prep');
-    banc.actions.menerLActionDeBataille(heroId, 'reperage');
-    expect(banc.getState().pendingActivity?.battle, 'témoin : une préparation est ouverte').toBe('prep');
-    banc.actions.jetLancer('activite');
-    expect(banc.getState().pendingActivity?.roll, 'témoin : le jet est posé').toBeTypeOf('number');
-    epuiser(banc, heroId);
-    const bataille = JSON.stringify(banc.getState().massBattle);
-    const st = JSON.stringify(banc.getState().interlude!.perHero[heroId]);
-    expect(journalDe(banc, () => banc.actions.jetValider('activite'))).toEqual([PLUS_D_ACTIVITE]);
-    expect(JSON.stringify(banc.getState().massBattle), 'la préparation a été résolue sans Activité').toBe(bataille);
-    expect(JSON.stringify(banc.getState().interlude!.perHero[heroId])).toBe(st);
-    expect(banc.getState().pendingActivity).toBeNull();
-  });
 });
 
 describe('refusDuTirage — un geste qui ne consomme pas d’Activité', () => {
@@ -177,7 +160,7 @@ describe('menerLActionDeBataille — la préparation de bataille est MENÉE par 
     expect(banc.getState().interlude!.perHero[compagnon.id].left, 'témoin : le compagnon garde une Activité').toBeGreaterThan(0);
     const avant = JSON.stringify([banc.getState().interlude, banc.getState().massBattle]);
     expect(journalDe(banc, () => banc.actions.menerLActionDeBataille(veteranne.id, prepa))).toEqual([PLUS_D_ACTIVITE]);
-    expect(banc.getState().pendingActivity, 'la préparation s’est ouverte sur un autre héros').toBeNull();
+    expect(banc.getState().pendingCascade, 'la préparation s’est ouverte sur un autre héros').toBeNull();
     expect(JSON.stringify([banc.getState().interlude, banc.getState().massBattle])).toBe(avant);
   });
 
@@ -187,6 +170,6 @@ describe('menerLActionDeBataille — la préparation de bataille est MENÉE par 
     expect(peutTenterAction(banc.getState().party[0], battleActivityById('planification')!), 'témoin : sans Savoir (Guerre)').toBe(false);
     expect(journalDe(banc, () => banc.actions.menerLActionDeBataille(heroId, 'planification')))
       .toEqual(['Aucun Personnage désigné (Vétéran) ne peut tenter « Planification ».']);
-    expect(banc.getState().pendingActivity).toBeNull();
+    expect(banc.getState().pendingCascade).toBeNull();
   });
 });

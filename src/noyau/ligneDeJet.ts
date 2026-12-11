@@ -3,8 +3,7 @@
  * décomposée en base NUE et composantes NOMMÉES, la cible écrêtée — avec ses types et ses aides. Module FEUILLE : il ne
  * lit que le moteur, sans aucun flux ; `rollSeam` (les étapes et les cascades) et les flux le composent.
  */
-import type { Combatant, Difficulty, Weapon } from '../engine/types';
-import { DIFFICULTY_MODIFIERS } from '../engine/types';
+import type { Combatant, Difficulty, LigneDeSource, Weapon } from '../engine/types';
 import type { PairedSense } from '../engine/ops';
 import type { ModLine } from '../engine/combat';
 import { combatBaseValue, combatValueModParts, conditionModLines, combatCharKey, combineMods, composeDifficulty } from '../engine/combat';
@@ -17,6 +16,7 @@ import {
   testValueParts,
   skillBaseValue,
   supportSplit,
+  cibleSoutenue,
   type SujetContextualise,
   type SupportDetail,
   type TestDesigne,
@@ -24,16 +24,29 @@ import {
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
+import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { garanti } from '../lib/garanti';
 import type { PlayerText } from '../i18n/playerText';
 import { testStatePenaltyParts } from '../engine/conditions';
-import { clampTarget, cibleDuTest } from '../engine/tests';
+import { avecSource, clampTarget, cibleDuTest, cibleMesuree, DIFFICULTY_LADDER, type CibleMesuree } from '../engine/tests';
+import { getTestPolicy } from '../engine/testPolicy';
 
 /** Ce que désigne le Test d'une ligne (#4848) : sa Compétence, sinon sa Caractéristique ; `undefined` s'il ne
  *  nomme ni l'une ni l'autre. */
 export function designeDuSujet(test: SujetDuJet | undefined): TestDesigne | undefined {
   if (test?.skill) return { skill: structuredClone(test.skill) }; // #2097
   return test?.characteristic ? { characteristic: test.characteristic } : undefined;
+}
+
+/** Le sujet du jet du jeteur qui prend la voie `teste` d'un Test au sujet `sujet` : `sujet` s'il la désigne, sa
+ *  Caractéristique d'emprunt comprise (LDB 20), sinon `teste` ; `sujet` sans voie (Test d'équipage). EDOC 08 l.27 */
+export function sujetDeLaVoie(teste: TestDesigne | undefined, sujet: SujetDuJet): SujetDuJet {
+  if (!teste) return sujet;
+  const courant = designeDuSujet(sujet);
+  const meme = teste.skill
+    ? courant?.skill?.id === teste.skill.id && memeSpecialisation(courant.skill.spec, teste.skill.spec)
+    : courant?.characteristic === teste.characteristic;
+  return meme ? sujet : structuredClone(teste); // #2097
 }
 
 /** Ce que désigne un Test dont le producteur garantit le sujet : Test de DONNÉE (`nommerCeQueTesteLeJet`,
@@ -61,6 +74,10 @@ interface RollLineBase {
    *  jets de COMBAT : valeur MAISON (`LDB 12` silencieux sur le cumul ; `l.137`
    *  est permissif hors combat ; la combinaison vit au chapitre Combat, `LDB 14 l.48` et `l.95`). */
   plafond?: 'difficultes';
+  /** Les sources d'Avantage et de Désavantage que porte la cible sans porteur qui les tienne (`LigneDeSource`), hors de
+   *  l'aide d'un `soutien` : celles d'une attaque (`attackModifiers`), le Momentum d'un camp sans fiche. CRB 024 l.50-54 ;
+   *  CRB 037 l.13 */
+  sources?: readonly LigneDeSource[];
   /** Le Test est celui d'un Personnage SUR LE PONT d'un navire, sous ces Précipitations (MDG 13 l.185) :
    *  le monteur en tire la ligne « Météo : … », keyée par la Compétence du Test (`test.skill`/`test.spec`),
    *  SEUL lecteur des Précipitations hors du moteur de combat. Absent ou `undefined` : rien sur le pont. */
@@ -95,7 +112,7 @@ export type RollLineCombat = { kind: 'melee' | 'distance'; weapon?: Weapon } | {
  *  Un `soutien` sans `valeur` est INEXPRIMABLE : le Soutien n'existe que fondu dans une valeur. */
 type RollLineValeur =
   | {
-    /** Valeur FONDUE dont la cible dérive : valeur SOUTENUE de `partyAssisted`, valeur d'un porteur MONDE. */
+    /** Valeur FONDUE dont la cible dérive : valeur SOUTENUE du testeur (`candidatsDuTest`), valeur d'un porteur MONDE. */
     valeur: number;
     /** Détail du Soutien (LDB 12) DÉJÀ fondu dans `valeur` — il ressort en ligne NOMMÉE. */
     soutien?: SupportDetail;
@@ -139,11 +156,9 @@ export function withDifficulty<T extends RollLineDecl>(decl: T, difficulty: Diff
 
 /** Ce qu'une étape-jet doit porter pour être lisible : base NUE, lignes NOMMÉES, cible, écrêtage —
  *  et, en mode plafonné, le PALIER de Difficulté que la combinaison des circonstances compose. */
-export interface RollLineParts {
+export interface RollLineParts extends Omit<CibleMesuree, 'forcee' | 'drDAvantage'> {
   base: number;
   mods: ModLine[];
-  target: number;
-  clamped?: number;
   /** Difficulté à AFFICHER : le palier COMPOSÉ quand les circonstances tombent sur un cran de
    *  l'échelle (`LDB 14 l.91-96`), la Difficulté déclarée sinon. */
   difficulty: Difficulty;
@@ -252,13 +267,14 @@ export function assertSeparabilite(surLaCible: ModLine[], combine: number, circC
  * elle absorbe l'erreur). Une reconstruction ratée non déclarée — modificateur annoncé mais jamais
  * fondu, ou fondu ET redéclaré en double — THROW en DEV et se journalise en PROD (patron
  * `rollSansPilote`) : le mensonge se voit au premier passage au lieu de se lire comme une base juste.
- * Une Difficulté inconnue est refusée de même : sans elle la cible serait `NaN`, en silence.
+ * Une Difficulté inconnue est refusée de même : sans elle la cible serait `NaN`, en silence. Un soutien déclaré porte
+ * l'aide de la cible (`cibleSoutenue`) sous le `5e`.
  */
 export function rollLine(spec: RollLineSpec, cat: Catalogue = catalogueDuProcessus()): RollLineParts {
   const t = spec.test ?? {};
   const dansLaValeur = spec.dansLaValeur ?? [];
   const fusedSum = dansLaValeur.reduce((s, m) => s + m.value, 0);
-  if (typeof DIFFICULTY_MODIFIERS[spec.difficulty] !== 'number') throw new Error(`rollLine : Difficulté inconnue « ${String(spec.difficulty)} » — la cible serait NaN.`);
+  if (!DIFFICULTY_LADDER.includes(spec.difficulty)) throw new Error(`rollLine : Difficulté inconnue « ${String(spec.difficulty)} » — la cible serait NaN.`);
   // Un ACTEUR jette forcément QUELQUE CHOSE : sans valeur posée (`valeur`), sans canal de combat et
   // sans ids, `testValue` rendrait 0 et la ligne annoncerait une cible qui n'est la valeur de
   // personne — auto-échec MUET (#1657 B3-3). Le producteur nomme son Test, ou pose sa valeur.
@@ -292,12 +308,12 @@ export function rollLine(spec: RollLineSpec, cat: Catalogue = catalogueDuProcess
   const combine = plafonne ? combineMods(surLaCible, cat) : brut;
   const compo = plafonne ? composeDifficulty(spec.difficulty, surLaCible, cat) : undefined;
   if (compo) assertSeparabilite(surLaCible, combine, compo.circCombined);
-  const { target, clamped } = clampTarget(cibleDuTest(value, spec.difficulty, combine));
+  const policy = getTestPolicy();
+  const cible = cibleDuTest(value, spec.difficulty, combine, policy);
   return {
     base: split.base - fusedSum,
     mods: [...split.mods, ...dansLaValeur, ...(compo ? compo.mods : surLaCible)],
-    target,
-    ...(clamped ? { clamped } : {}),
+    ...cibleMesuree(clampTarget((spec.sources ?? []).reduce(avecSource, cibleSoutenue(cible, spec.soutien)), policy)),
     difficulty: compo?.difficulty ?? spec.difficulty,
     ...(compo?.difficultyCombined != null ? { difficultyCombined: compo.difficultyCombined } : {}),
     ...(compo?.difficultyParts ? { difficultyParts: compo.difficultyParts } : {}),

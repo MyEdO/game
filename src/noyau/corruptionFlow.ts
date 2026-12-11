@@ -353,7 +353,7 @@ function suiteDeLaMutation(get: Get, set: Set, hero: Combatant, m: Mutation, ctx
     const suivante = cibleStep(get, hero, table, { ...ctx, cibles });
     return suivante ? { insert: [suivante] } : undefined;
   }
-  const lines = finishMutation(get, set, hero, m, ctx.kind ?? 'physique', ctx.natureRoll ?? 0, cibles);
+  const lines = finishMutation(get, set, hero, m, cibles);
   set({ ...touchActors(get()) });
   return { applique: lines };
 }
@@ -430,20 +430,12 @@ export function ouvrirLaMutationDEntreeDeNiveau(get: Get, set: Set, hero: Combat
 /** DÉNOUEMENT de la dernière étape à table (applier `mutationTable`) : attache de la
  *  mutation + effets dérivés, journal & révélation, puis LIMITES (l.87) → damné. Les Points sont
  *  déjà débités par `applyMutation` (l.76, « D'abord… »). */
-function finishMutation(
-  get: Get, set: Set, hero: Combatant, m: Mutation, kind: 'physique' | 'mentale', kindRoll: number, cibles: readonly string[],
-): EntreeDuJournal[] {
+function finishMutation(get: Get, set: Set, hero: Combatant, m: Mutation, cibles: readonly string[]): EntreeDuJournal[] {
   const rng = battleRng();
-  const lines: EntreeDuJournal[] = [];
   const { catalogue: cat } = get();
-  const pertes: Applique = [];
-  attacherLaMutation(hero, m, rng, pertes, cat, cibles);
-  // Le dé de table (`m.roll`) est DÉJÀ affiché par la rangée `TableRollLine` (dice: m.roll, révélation
-  // ci-dessous) — pas de re-print (#295 Lot 4). Le jet du Test `corrompu` est lui aussi
-  // déjà affiché par SA propre rangée (Corruption/Renounce) en amont — jamais réimprimé ici (#295 Lot 5).
-  lines.push(ligneDeTexte(t('cor.mutates', { name: nomDe(hero), label: m.label, kind: kind === 'physique' ? t('cor.kindPhysique') : t('cor.kindMentale'), roll: kindRoll, what: kind === 'physique' ? t('cor.body') : t('cor.mind') })));
+  const lines: Applique = [];
+  attacherLaMutation(hero, m, rng, lines, cat, cibles);
   if (m.note) lines.push(ligneDeTexte(t('cor.mutationNote', { label: m.label, note: m.note })));
-  lines.push(...pertes);
 
   // Limites de Corruption (l.87) : plus de mutations physiques que BE ou mentales que
   // BFM → l'âme appartient aux Dieux Sombres. Hors-jeu définitif (traité comme mort).
@@ -573,7 +565,7 @@ export const TABLES = {
       if (!ctx || !rolled || !hero || !recoitLaCorruption(hero, cat)) return;
       const kind = rolled.id as 'physique' | 'mentale';
       const align = ctx.colonnes?.[kind] ?? ctx.align;
-      const suivante = mutationTableDuHeros(get, hero, mutationTableIdFor(kind, align, cat), { ...ctx, kind, natureRoll: rolled.roll });
+      const suivante = mutationTableDuHeros(get, hero, mutationTableIdFor(kind, align, cat), ctx);
       return suivante ? { insert: [suivante] } : undefined;
     },
     /** ÉTAPES 2 et N : la LIGNE tirée (`result.id`) EST la mutation. Ligne à SOUS-TABLE → une étape de plus

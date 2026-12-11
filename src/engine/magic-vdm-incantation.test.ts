@@ -3,6 +3,7 @@
  * deux deltas câblés au moteur — Dégâts d'un Projectile magique (`VDM 02 l.68`, folio 20) et
  * « Puissance totale » d'une Incantation Critique (`VDM 02 l.55`, folio 20). Option OFF = LDB.
  */
+import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { evaluateMissile, applyFullPower, overcastSL, castAfterCrit, defaultCritChoice, resolveCasting, type CastResult } from './magic';
 import { hasInstinctiveDiction } from './combatFeatures/dispatch';
@@ -11,6 +12,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testki
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { desEnSuite } from './dice.testkit';
+import { drFixe } from './tests.testkit';
 
 const RULE = 'magie-vdm-incantation';
 
@@ -21,7 +23,7 @@ function mk(p: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
     id: 'c', label: 'Sujet', kind: 'heros',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 42, sociabilite: 30 },
-    wounds: blessuresDeBase(14), advantage: 0, conditions: [], movement: 4,
+    wounds: blessuresDeBase(14), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [], talents: [], spells: [], xp: 0,
     ...p,
@@ -32,7 +34,7 @@ function mk(p: Partial<Combatant> = {}): Combatant {
 const projectile = { label: 'Trait d’essai', type: 'Magie des Arcanes', missile: true, damage: 4, cn: 2, range: null, target: 1, duration: null, desc: 'Il s’agit d’un Projectile magique avec Dégâts +4.' };
 
 /** Jet critique (double 44 réussi), DR 3. Jet inversé 44 → localisation stable. */
-const crit = (cast: boolean, sl: number): CastResult => ({ cast, roll: 44, target: 60, sl, isCritical: true, isFumble: false });
+const crit = (cast: boolean, sl: number): CastResult => ({ cast, roll: 44, target: 60, sl: drFixe(sl), isCritical: true, isFumble: false });
 
 describe('Projectile magique — Dégâts (`VDM 02 l.68`, folio 20)', () => {
   const caster = mk({ id: 'w', label: 'Mage' }); // BFM 4

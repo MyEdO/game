@@ -12,6 +12,7 @@
  *    de Round il n'y a AUCUN combattant actif, donc le repli universel rendait l'hôte ;
  *  - Résistance (Menace) d'une étape de cascade (`jetResister('cascade')`).
  */
+import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { initialNet, type BattleState } from './etat';
@@ -39,7 +40,7 @@ const BOW = (uid: string): Weapon =>
 
 const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }, over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({ id, name: id, label: id, kind, characteristics: { ...CHARS }, conditions: [], engagedWith: [], skills: [], talents: [],
-     weapons: [BOW(`w-${id}`)], loaded: true, advantage: 0, size: 'moyenne', pos, wounds: blessuresDeBase(14),
+     weapons: [BOW(`w-${id}`)], loaded: true, advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(14),
      resolve: 2, fortune: 2, resilience: 1, armour: ARM(), movement: 4, ...over }) as unknown as Combatant);
 
 /** Scène plate 10×8 (sol) : Ligne de Vue dégagée pour le Tir rapide. */

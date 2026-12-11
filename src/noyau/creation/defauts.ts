@@ -18,14 +18,13 @@ import {
   rollDraftWealth,
   withEvenCareerSkillAdvances,
   withSpeciesSkillDefaults,
-  withCareerTalent,
+  withDefaultCareerTalent,
   withEtatCivil,
   careerSkillEntries,
   careerAdvTotal,
   speciesTalentRandomCount,
   speciesTalentRandomDrawn,
   withRandomTalentSpec,
-  careerTalentOptions,
   pettySpellQuota,
   speciesSkillRefs,
   speciesSkillPick,
@@ -53,7 +52,6 @@ import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
 import { magieMineureOuverte } from '../../engine/grimoire';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { CharKey } from '../../engine/types';
-import { talentMaxReached } from '../../engine/careerSlots';
 import { designer, libreDEspece } from '../../engine/character';
 import {
   emplacementsDeDotation,
@@ -157,14 +155,8 @@ function fillSkills(d: CreatorDraft, cat: Catalogue): CreatorDraft {
     if (!c.designee && (cur.skillAdvances[c.cle] ?? 0) > 0) cur = withCareerSkillSpec(cur, c, designer('skill', c.ref, undefined, c.libre, undefined, cat).spec ?? '', cat);
   }
 
-  // 5c — Talent de carrière : première option dont le Maxi n'est pas atteint (1re spécialisation d'un joker).
-  if (!cur.careerTalent) {
-    const probe = probeHero(cur, false, false, cat);
-    const pick = careerTalentOptions(cur, cat)
-      .map((o) => o.selected ?? o.choices?.[0])
-      .find((t) => t && !talentMaxReached(probe, t.id, t.spec, cat));
-    if (pick) cur = withCareerTalent(cur, pick);
-  }
+  // 5c — Talent de carrière : `withDefaultCareerTalent`.
+  cur = withDefaultCareerTalent(cur, cat);
 
   // Sorts de Magie mineure inclus au Talent : les sorts retenus encore ouverts, complétés des premiers ouverts. LDB 10 l.714
   const quota = pettySpellQuota(cur, cat);

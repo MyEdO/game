@@ -1,13 +1,18 @@
 /**
  * Instance runtime d'une Scène (#707) — le document `Scene` de `sceneRegistry` reste AUTHORED,
  * jamais muté ; ce qui change en jeu (entités retirées, ajoutées ou changées, portes/structures/tuiles) est un DELTA
- * capturé au départ d'une scène et réappliqué au clone frais lors du revisit.
+ * capturé contre la scène de base (`sceneDeBase`) et réappliqué au clone frais de la sienne lors du revisit. La base
+ * d'une scène est sa scène auteur entrée en jeu aux poses COURANTES de ses navires (#6523) : un navire posé qui a
+ * bougé revient à sa pose gardée, ses ponts avec lui, et ce qui est à son bord le suit (`deplacerLeNavire`).
  */
 import { sansLesEntites, type Scene, type SceneEntity } from './scene';
+import { sceneEnJeu, type SceneEnJeu } from '../lisiere';
+import { deplacementDuNavire, estEntiteDeNavire, porterLEntite, type PoseDemandee } from '../planDeNavire';
+import { sceneMetresPerTile } from '../../geometry/grid';
 import { pruneSeatAssignments, type SeatAssignments } from './seating';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { jsonCanonique } from '../../lib/jsonCanonique.mjs';
+import { memeJsonCanonique } from '../../lib/jsonCanonique.mjs';
 
 /** Mutation runtime d'une scène (delta vs le document authored), persistée par `sceneId`. */
 export interface SceneMutation {
@@ -44,10 +49,10 @@ function seatShape(assignments: SeatAssignments | undefined): string {
 /** Dérive le delta de `current` vs `authored` (le document de `sceneRegistry`). Renvoie `undefined`
  *  si aucun changement (ne pas stocker une instance vide — garde `sceneInstances` propre). */
 export function captureMutation(current: Scene, authored: Scene): SceneMutation | undefined {
-  const authoredParId = new Map(authored.entities.map((e) => [e.id, jsonCanonique(e)]));
+  const authoredParId = new Map(authored.entities.map((e) => [e.id, e]));
   const currentIds = new Set(current.entities.map((e) => e.id));
   const removedEntityIds = [...authoredParId.keys()].filter((id) => !currentIds.has(id));
-  const entitesChangees = current.entities.filter((e) => authoredParId.get(e.id) !== jsonCanonique(e)).map((e) => structuredClone(e));
+  const entitesChangees = current.entities.filter((e) => !memeJsonCanonique(authoredParId.get(e.id), e)).map((e) => structuredClone(e));
   const flags: Record<string, boolean> = {};
   for (const k of Object.keys(current.flags ?? {})) {
     if (current.flags[k] !== authored.flags?.[k]) flags[k] = current.flags[k];
@@ -81,4 +86,81 @@ export function applyMutation(cloned: Scene, mutation: SceneMutation | undefined
   const assise = mutation?.seatAssignments === undefined ? {} : { seatAssignments: mutation.seatAssignments };
   const out: Scene = { ...sans, entities, flags, ...assise };
   return partySize === undefined ? out : { ...out, seatAssignments: pruneSeatAssignments(out, partySize, cat) };
+}
+
+/** Les entités de navire à ponts de `scene` (`estEntiteDeNavire`). */
+const naviresDe = (scene: Pick<Scene, 'entities'>, cat: Catalogue): SceneEntity[] => scene.entities.filter((e) => estEntiteDeNavire(e, cat));
+
+/** `auteur` dont les navires sont `navires` : chaque navire auteur remplacé par le sien de même id ou retiré, les autres
+ *  ajoutés. */
+function auteurAuxNavires(auteur: Scene, navires: readonly SceneEntity[], cat: Catalogue): Scene {
+  const parId = new Map(navires.map((e) => [e.id, e]));
+  const gardees = auteur.entities.flatMap((e) => (estEntiteDeNavire(e, cat) ? parId.get(e.id) ?? [] : [e]));
+  const ids = new Set(auteur.entities.map((e) => e.id));
+  return { ...auteur, entities: [...gardees, ...navires.filter((e) => !ids.has(e.id))] };
+}
+
+/** La scène de base de `auteur` aux navires `navires` : la scène auteur entrée en jeu (`sceneEnJeu`), ses navires à
+ *  leurs poses, leurs ponts et ce que leurs fiches posent à bord dérivés de ces poses. */
+export function sceneDeBase(auteur: Scene, navires: readonly SceneEntity[], cat: Catalogue = catalogueDuProcessus()): SceneEnJeu {
+  const memes = memeJsonCanonique(naviresDe(auteur, cat), navires);
+  return sceneEnJeu(memes ? auteur : auteurAuxNavires(auteur, navires, cat), cat);
+}
+
+/** Le delta de la scène courante `courante` contre sa base aux poses courantes (`sceneDeBase`), ses navires comparés
+ *  à ceux de `auteur` : un navire qui a bougé y entre. */
+export function mutationDeLaScene(courante: Scene, auteur: Scene, cat: Catalogue = catalogueDuProcessus()): SceneMutation | undefined {
+  const base = sceneDeBase(auteur, naviresDe(courante, cat), cat);
+  return captureMutation(courante, { ...base, entities: [...base.entities.filter((e) => !estEntiteDeNavire(e, cat)), ...naviresDe(auteur, cat)] });
+}
+
+/** La scène que rend la mutation `mutation` de `auteur` : sa base aux poses des navires de la mutation
+ *  (`sceneDeBase`), clonée, la mutation appliquée (`applyMutation`, `partySize`). PUR. */
+export function sceneDeLaMutation(auteur: Scene, mutation: SceneMutation | undefined, partySize: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): Scene {
+  const base = sceneDeBase(auteur, naviresDe(applyMutation(auteur, mutation), cat), cat);
+  return applyMutation(structuredClone(base), mutation, partySize, cat);
+}
+
+/** La scène courante `courante` de la scène auteur `auteur` dont les navires deviennent `navires` : sa mutation
+ *  (`mutationDeLaScene`) rejouée sur la base aux nouvelles poses (`sceneDeBase`), ce que les ponts d'un navire qui la
+ *  quitte y posaient parti avec eux. Toute écriture qui change les poses des navires d'une scène en jeu passe ici. PUR. */
+export function sceneAuxNavires(courante: Scene, auteur: Scene, navires: readonly SceneEntity[], cat: Catalogue = catalogueDuProcessus()): Scene {
+  const m = mutationDeLaScene(courante, auteur, cat);
+  const apres = sceneDeBase(auteur, navires, cat);
+  const restent = new Set([...apres.entities, ...auteur.entities].map((e) => e.id));
+  const parties = new Set(sceneDeBase(auteur, naviresDe(courante, cat), cat).entities.map((e) => e.id).filter((id) => !restent.has(id)));
+  const deLAuteur = new Map(naviresDe(auteur, cat).map((e) => [e.id, e]));
+  const ids = new Set(navires.map((e) => e.id));
+  const mutation: SceneMutation = {
+    flags: m?.flags ?? {},
+    ...(m?.seatAssignments === undefined ? {} : { seatAssignments: m.seatAssignments }),
+    removedEntityIds: [...(m?.removedEntityIds ?? []).filter((id) => !deLAuteur.has(id)), ...[...deLAuteur.keys()].filter((id) => !ids.has(id))],
+    entitesChangees: [
+      ...(m?.entitesChangees ?? []).filter((e) => !estEntiteDeNavire(e, cat) && !parties.has(e.id)),
+      ...navires.filter((e) => !memeJsonCanonique(deLAuteur.get(e.id), e)),
+    ],
+  };
+  return applyMutation(structuredClone(apres), mutation, undefined, cat);
+}
+
+/** La scène courante `courante` de la scène auteur `auteur`, son navire posé `id` à la pose `vers` (`sceneAuxNavires`) :
+ *  ce qui est à son bord au départ (la case de son ancre sur ses ponts), hors de ce que sa fiche y pose de nouveau,
+ *  porté avec lui (`porterLEntite`), les flags de ses cases et de ses arêtes avec eux ; `null` s'il n'y est pas posé
+ *  ou si ses ponts ne tiennent pas dans la carte à l'arrivée. PUR. */
+export function deplacerLeNavire(courante: Scene, auteur: Scene, id: string, vers: PoseDemandee, cat: Catalogue = catalogueDuProcessus()): Scene | null {
+  const navires = naviresDe(courante, cat);
+  const avant = sceneDeBase(auteur, navires, cat);
+  const d = deplacementDuNavire(avant, id, vers, cat);
+  if (!d) return null;
+  const derivees = new Set(avant.entities.map((e) => e.id));
+  for (const e of auteurAuxNavires(auteur, navires, cat).entities) derivees.delete(e.id);
+  const changees = new Set((mutationDeLaScene(courante, auteur, cat)?.entitesChangees ?? []).map((e) => e.id));
+  const mpt = sceneMetresPerTile(courante);
+  const portee = (e: SceneEntity) => e.id !== id && d.bord.has(`${e.pos.x},${e.pos.y},${e.z ?? 0}`) && (!derivees.has(e.id) || changees.has(e.id));
+  const portees: Scene = {
+    ...courante,
+    entities: courante.entities.map((e) => (portee(e) ? porterLEntite(e, d.carte, d.quarts, mpt, cat) : e)),
+    flags: Object.fromEntries(Object.entries(courante.flags ?? {}).map(([cle, v]) => [d.cles.get(cle) ?? cle, v])),
+  };
+  return sceneAuxNavires(portees, auteur, navires.map((e) => (e.id === id ? { ...e, pos: { x: vers.pos.x, y: vers.pos.y }, facing: vers.facing } : e)), cat);
 }

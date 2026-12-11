@@ -1,7 +1,8 @@
+import { elanFixe } from '../engine/elan.testkit';
 import { findTrappingById } from '../data';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { FLOWS } from './rollFlowSpecs';
-import { ARME_INTROUVABLE, mountedDodgeMods, mountUp } from './mount';
+import { ARME_INTROUVABLE, mountUp } from './mount';
 import { attackWeaponOf, openAttackCascade } from './combatFlow';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import type { TravelPlan } from './travelFlow';
@@ -10,9 +11,9 @@ import type { PendingAttack } from './pendings';
 import type { RollBreakdown } from '../engine/combat';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
-import { previewAttack, previewDefense, firedWeapon, resolveAttack, outOfSightTargetIds, attackPlan, resolveDualSecond } from './combatFlow';
+import { previewAttack, previewDefense, defenseEnv, firedWeapon, resolveAttack, outOfSightTargetIds, attackPlan, resolveDualSecond } from './combatFlow';
 import { attackModifiers, bestRangedDefense, combatBaseValue, combatValue, combineMods, type ModLine } from '../engine/combat';
-import { clampTarget, evaluateTest, reverseRoll } from '../engine/tests';
+import { clampTarget, evaluateTest, reverseRoll, cibleDuTest } from '../engine/tests';
 import { applyOps } from '../engine/ops';
 import { desDuTest } from '../engine/dice.testkit';
 import { volatileCharLines } from '../engine/characteristics';
@@ -46,7 +47,7 @@ const combatant = (over: Partial<Combatant>): Combatant =>
   (blessuresSurLeProfil({
     id: 'A', label: 'A', kind: 'heros',
     characteristics: { 'capacite-de-combat': 50, 'capacite-de-tir': 50, force: 35, endurance: 35, initiative: 30, agilite: 35, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-    wounds: blessuresDeBase(14), advantage: 0, conditions: [],
+    wounds: blessuresDeBase(14), advantage: elanFixe(0), conditions: [],
     weapons: [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, reach: 'Moyenne', qualities: [] }],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [], talents: [], movement: 4, bodyShape: 'humanoide', pos: { x: 0, y: 0 },
@@ -59,11 +60,11 @@ const scene = (): Scene =>
 // Mode local : l'actif héros est piloté à la main (`controlsCombatant` → surfaçage des cibles éligibles).
 const NET_LOCAL = { mode: 'local', mySeat: 0, ownership: {}, slots: [0, 0, 0, 0] };
 const mkGet = (combatants: Combatant[]): (() => JeuDuNoyau) =>
-  (() => ({ scene: scene(), battle: { combatants, movementUsed: 0 }, facing: {}, gameTime: 0, ecrireAuJournal: () => {}, net: NET_LOCAL, party: [], compagnies: [], possessions: [] })) as unknown as () => JeuDuNoyau;
+  (() => ({ scene: scene(), battle: { combatants, movementUsed: 0 }, facing: {}, gameTime: 12 * 60, ecrireAuJournal: () => {}, net: NET_LOCAL, party: [], compagnies: [], possessions: [] })) as unknown as () => JeuDuNoyau;
 
 describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
   it('la valeur de toucher prévue == la cible du jet réellement résolu', () => {
-    const a = combatant({ id: 'A', advantage: 1 });
+    const a = combatant({ id: 'A', advantage: elanFixe(1)});
     const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 } });
     const get = mkGet([a, b]);
     const preview = previewAttack(get, a, b);
@@ -155,7 +156,7 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
     const destrier = combatant({ id: 'D', bodyShape: 'quadrupede' });
     const cible = combatant({ id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 } });
     const allie = combatant({ id: 'A2', pos: { x: 1, y: 1 } });
-    mountUp(cavalier, destrier);
+    mountUp(cavalier, destrier, []);
     engage(cavalier, cible);
     engage(allie, cible);
 
@@ -171,7 +172,7 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
     const cavalier = combatant({ id: 'C', kind: 'ennemi', pos: { x: 1, y: 0 } });
     const destrier = combatant({ id: 'D', kind: 'ennemi', bodyShape: 'quadrupede', pos: { x: 1, y: 0 } });
     const allie = combatant({ id: 'A2', pos: { x: 1, y: 1 } });
-    mountUp(cavalier, destrier);
+    mountUp(cavalier, destrier, []);
     engage(a, cavalier);
     engage(allie, cavalier);
 
@@ -187,7 +188,7 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
     const cible = combatant({ id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 } });
     const cavalier = combatant({ id: 'C', pos: { x: 1, y: 1 } });
     const destrier = combatant({ id: 'D', bodyShape: 'quadrupede', pos: { x: 1, y: 1 } });
-    mountUp(cavalier, destrier);
+    mountUp(cavalier, destrier, []);
     engage(destrier, cible);
     const get = mkGet([a, cible, cavalier, destrier]);
     expect(previewAttack(get, a, cible).target).toBe(70);
@@ -228,7 +229,7 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
     const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 6, y: 0 } });
     const s = scene();
     (s.layers[0].tiles as string[])[3] = 'mur'; // mur intercalé sur la ligne (x=3,y=0)
-    const get = (() => ({ scene: s, battle: { combatants: [a, b], movementUsed: 0 }, facing: {}, gameTime: 0, ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
+    const get = (() => ({ scene: s, battle: { combatants: [a, b], movementUsed: 0 }, facing: {}, gameTime: 12 * 60, ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
     expect(previewAttack(get, a, b).blocked).toBe(true);
   });
 
@@ -240,7 +241,7 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
     const seen = combatant({ id: 'E2', kind: 'ennemi', pos: { x: 0, y: 5 } }); // ligne dégagée
     const deadHidden = combatant({ id: 'E3', kind: 'ennemi', pos: { x: 6, y: 1 }, dead: true });
     const mk = (cs: Combatant[], order: string[]) =>
-      (() => ({ scene: s, battle: { combatants: cs, order, turn: 0, movementUsed: 0 }, facing: {}, gameTime: 0, ecrireAuJournal: () => {}, net: NET_LOCAL, party: [], compagnies: [], possessions: [] })) as unknown as () => JeuDuNoyau;
+      (() => ({ scene: s, battle: { combatants: cs, order, turn: 0, movementUsed: 0 }, facing: {}, gameTime: 12 * 60, ecrireAuJournal: () => {}, net: NET_LOCAL, party: [], compagnies: [], possessions: [] })) as unknown as () => JeuDuNoyau;
     const ids = outOfSightTargetIds(mk([archer, hidden, seen, deadHidden], ['A', 'E1', 'E2', 'E3']));
     expect(ids.has('E1')).toBe(true);
     expect(ids.has('E2')).toBe(false);
@@ -251,7 +252,7 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
   });
 
   it('décomposition : target = base NUE + Σ mods (somme BRUTE — le plafond a sa propre ligne)', () => {
-    const a = combatant({ id: 'A', advantage: 1 });
+    const a = combatant({ id: 'A', advantage: elanFixe(1)});
     const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 } });
     const p = previewAttack(mkGet([a, b]), a, b);
     // La somme est BRUTE depuis #1153 L3a : re-combiner (`combineMods`) amputerait la ligne de plafond
@@ -287,7 +288,7 @@ describe('previewAttack — plafond des Difficultés NOMMÉ et cible écrêtée 
   const hors = (p: { mods: ModLine[] }) => p.mods.filter((m) => !renvoieA(PLAFOND)(m));
 
   it('NOMINAL (aucun plafond, aucune borne) : la cible rendue EST la cible non écrêtée', () => {
-    const a = combatant({ id: 'A', advantage: 1 });
+    const a = combatant({ id: 'A', advantage: elanFixe(1)});
     const b = foe();
     const p = previewAttack(mkGet([a, b]), a, b);
     expect(p.target).toBe(cibleNonEcretee(a, 'melee', p.weapon, hors(p)));
@@ -303,7 +304,7 @@ describe('previewAttack — plafond des Difficultés NOMMÉ et cible écrêtée 
     const a = combatant({ id: 'A', weapons: [gauchere] as never });
     const b = foe();
     const p = previewAttack(mkGet([a, b]), a, b, 'tete');
-    const mods = attackModifiers(a, b, p.weapon, { kind: 'melee', location: 'tete' });
+    const mods = attackModifiers(a, b, p.weapon, { kind: 'melee', location: 'tete' }).mods;
     const somme = mods.reduce((s, m) => s + m.value, 0);
     const combine = combineMods(mods);
     expect(somme, 'la fixture doit VRAIMENT franchir le plafond des malus').toBe(-40);
@@ -334,12 +335,12 @@ describe('previewAttack — plafond des Difficultés NOMMÉ et cible écrêtée 
   });
 
   it('BORNE : l’Avantage hors plafond ne promet plus une cible > 99 que le jet n’atteindra jamais', () => {
-    const a = combatant({ id: 'A', advantage: 6 }); // CC 50 + 60 hors plafond = 110
+    const a = combatant({ id: 'A', advantage: elanFixe(6)}); // CC 50 + 60 hors plafond = 110
     const b = foe();
     const p = previewAttack(mkGet([a, b]), a, b);
     const nonEcretee = cibleNonEcretee(a, 'melee', p.weapon, hors(p));
     expect(nonEcretee, 'la fixture doit franchir la borne — sinon le test ne mesure rien').toBe(110);
-    expect(p.target).toBe(clampTarget(nonEcretee).target);
+    expect(p.target).toBe(clampTarget(cibleDuTest(nonEcretee)).target);
     expect(p.target).toBe(99);
     expect(p.clamped, 'écrêtage MESURÉ → la chip « plafond 99 » devient nommable').toBe(-11);
     expect(inexplique({ base: p.base, mods: p.mods, target: p.target, difficulty: p.difficulty, clamped: p.clamped })).toBe(0);
@@ -349,7 +350,7 @@ describe('previewAttack — plafond des Difficultés NOMMÉ et cible écrêtée 
     // La borne n'est pas un nombre en dur du monteur : `clampTarget` lit `targetMax`, que la règle
     // optionnelle `test-plus-de-100` porte à 999 (`engine/testPolicy.ts`). Le même aperçu rend alors la
     // cible entière, et le DR gagne ses tranches au-delà de 100 (LDB 12 l.77).
-    const a = combatant({ id: 'A', advantage: 6 });
+    const a = combatant({ id: 'A', advantage: elanFixe(6)});
     const b = foe();
     banc.recomposer(catalogueDuBanc({ 'test-plus-de-100': true }));
     const p = previewAttack(mkGet([a, b]), a, b);
@@ -396,7 +397,7 @@ describe('previewAttack — plafond des Difficultés NOMMÉ et cible écrêtée 
 
 describe('resolveDualSecond — la 2ᵉ frappe vise la cible que le moteur jetterait (#1153 L3a)', () => {
   it('BORNE : la cible de la 2ᵉ frappe est écrêtée à 99 comme tout autre jet (`rollTest`)', () => {
-    const a = combatant({ id: 'A', advantage: 6, weapons: [
+    const a = combatant({ id: 'A', advantage: elanFixe(6), weapons: [
       { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, reach: 'Moyenne', qualities: [], hand: 'main', hands: 1, uid: 'm' },
       { label: 'Dague', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, reach: 'Très courte', qualities: [], hand: 'main', hands: 1, uid: 'o' },
     ] as never });
@@ -404,7 +405,7 @@ describe('resolveDualSecond — la 2ᵉ frappe vise la cible que le moteur jette
     const off = a.weapons[1];
     seedBattleRng(7);
     const res = resolveDualSecond(mkGet([a, b]), a, b, off, 30).res;
-    const avant = cibleNonEcretee(a, 'melee', off, attackModifiers(a, b, off, { kind: 'melee' }));
+    const avant = cibleNonEcretee(a, 'melee', off, attackModifiers(a, b, off, { kind: 'melee' }).mods);
     expect(avant, 'la fixture franchit la borne').toBe(110);
     expect(res.attackerDetail!.target, 'la 2ᵉ frappe est bornée comme les autres jets').toBe(99);
   });
@@ -418,7 +419,7 @@ describe('resolveDualSecond — la 2ᵉ frappe vise la cible que le moteur jette
     ] as never } as never);
     const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 }, weapons: [] as never });
     const off = a.weapons[1];
-    const mods = attackModifiers(a, b, off, { kind: 'melee' });
+    const mods = attackModifiers(a, b, off, { kind: 'melee' }).mods;
     const somme = mods.reduce((s, m) => s + m.value, 0);
     expect(somme, 'les deux sources somment −40 brut').toBe(-40);
     expect(mods.every((m) => m.famille === 'jet'), 'aucune entrée de la table ici').toBe(true);
@@ -440,7 +441,7 @@ describe('attackPlan — gate PRÉ-clic du tir (parité avec le refus de sort)',
     const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 6, y: 0 } });
     const s = scene();
     (s.layers[0].tiles as string[])[3] = 'mur';
-    const get = (() => ({ scene: s, battle: { combatants: [a, b], movementUsed: 0 }, facing: {}, gameTime: 0, ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
+    const get = (() => ({ scene: s, battle: { combatants: [a, b], movementUsed: 0 }, facing: {}, gameTime: 12 * 60, ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
     const plan = attackPlan(get, a, b);
     expect(plan.kind).toBe('bloque');
     expect((plan as { reason: string }).reason).toMatch(/ligne de vue/i);
@@ -473,7 +474,7 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
   });
   /** Le tireur a DÉJÀ bougé ce Round (`LDB 14 l.70` : −10) — lu à l'identique par l'aperçu et par la résolution. */
   const getMobile = (combatants: Combatant[]): (() => JeuDuNoyau) =>
-    (() => ({ scene: scene(), battle: { combatants, movementUsed: 1 }, facing: {}, gameTime: 0, ecrireAuJournal: () => {}, net: NET_LOCAL })) as unknown as () => JeuDuNoyau;
+    (() => ({ scene: scene(), battle: { combatants, movementUsed: 1 }, facing: {}, gameTime: 12 * 60, ecrireAuJournal: () => {}, net: NET_LOCAL })) as unknown as () => JeuDuNoyau;
 
   it('tir mobile à courte portée : le résultat annonce la MÊME Difficulté combinée que l’aperçu', () => {
     const a = archer();
@@ -511,8 +512,8 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
   /**
    * RANGÉE DÉFENSE — la ligne adverse du pré-jet annonce la Difficulté que le défenseur subira
    * VRAIMENT. Pour un défenseur monté (`LDB 14 l.184`), la résolution passe la pénalité d'esquive au
-   * jet ; l'aperçu doit dire la même. Les deux lisent la même liste (`defenseTargetMods`) et la même
-   * pénalité de contexte (`mountedDodgeMods`).
+   * jet ; l'aperçu doit dire la même. Les deux lisent la même liste (`defenseTargetMods`) et les mêmes
+   * lignes de contexte (`defenseEnv`).
    */
   it('la rangée DÉFENSE dit la même Difficulté avant et après le jet (défenseur monté)', () => {
     const a = combatant({ id: 'A' });
@@ -523,12 +524,12 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
       characteristics: { 'capacite-de-combat': 25, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 70, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     });
     const destrier = combatant({ id: 'D', kind: 'ennemi', bodyShape: 'quadrupede', pos: { x: 1, y: 0 } });
-    mountUp(b, destrier);
+    mountUp(b, destrier, []);
     const monte = mkGet([a, b, destrier]);
-    const dodge = mountedDodgeMods(b);
-    expect(dodge.map((m) => m.ref), 'la fixture doit VRAIMENT porter la pénalité de monte').toEqual([refDeRegle('combat-monte')]);
+    const lignes = defenseEnv(monte(), b, a, b.weapons[0]);
+    expect(lignes.esquive.map((m) => m.ref), 'la fixture doit VRAIMENT porter la pénalité de monte').toEqual([refDeRegle('combat-monte')]);
 
-    const pending = previewDefense(b, { vsWeapon: a.weapons[0], dodgeMods: dodge });
+    const pending = previewDefense(b, { vsWeapon: a.weapons[0], defenseEnv: lignes });
     expect(pending.label).toBe('Esquive');
     expect(pending.difficulty, 'la circonstance compose le palier').toBe('difficile');
 
@@ -556,14 +557,14 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
       characteristics: { 'capacite-de-combat': 25, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 70, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     });
     const destrier = combatant({ id: 'D', kind: 'ennemi', bodyShape: 'quadrupede', pos: { x: 1, y: 0 } });
-    mountUp(b, destrier);
+    mountUp(b, destrier, []);
     const monte = mkGet([archer, b, destrier]);
-    const dodge = mountedDodgeMods(b);
-    expect(dodge.map((m) => m.ref), 'la fixture doit VRAIMENT porter la pénalité de monte').toEqual([refDeRegle('combat-monte')]);
+    const lignes = defenseEnv(monte(), b, archer, b.weapons[0]);
+    expect(lignes.esquive.map((m) => m.ref), 'la fixture doit VRAIMENT porter la pénalité de monte').toEqual([refDeRegle('combat-monte')]);
 
     const rd = bestRangedDefense(findTrappingById, archer, b, archer.weapons[0], 1, true, 2);
     expect(rd?.mode, 'la fixture doit VRAIMENT ouvrir une défense au tir').toBe('esquive');
-    const pending = previewDefense(b, { mode: rd!.mode, parryWeapon: rd!.parryWeapon, vsWeapon: archer.weapons[0], dodgeMods: dodge });
+    const pending = previewDefense(b, { mode: rd!.mode, parryWeapon: rd!.parryWeapon, vsWeapon: archer.weapons[0], defenseEnv: lignes });
     expect(pending.difficulty).toBe('difficile');
 
     seedBattleRng(8);
@@ -585,7 +586,7 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
     banc.setState({
       // Blizzard : le temps du lieu pose sa règle d'attaque (LDB 14 l.76) dans l'`env` — c'est
       // EXACTEMENT ce que la re-dérivation ne reçoit plus. Sans elle, la fixture ne discrimine rien.
-      mode: 'battle', scene: { ...scene(), weather: { id: 'blizzard' } }, party: [a], gameTime: 0,
+      mode: 'battle', scene: { ...scene(), weather: { id: 'blizzard' } }, party: [a], gameTime: 12 * 60,
       battle: { combatants: [a, b], order: [a.id, b.id], baseOrder: [a.id, b.id], turn: 0, round: 1, movementUsed: 0, acted: false, log: [], over: null, action: null, selectedSpellId: null, reachable: new Map() },
       net: { mode: 'local', mySeat: 0, gmSeat: 0, ownership: {} },
     } as never);
@@ -618,7 +619,7 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
     const a = combatant({ id: 'A', kind: 'heros', fortune: 2, pos: { x: 0, y: 0 }, weapons: [arc, epee] } as never);
     const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 } }); // AU CONTACT : la mêlée est à portée
     banc.setState({
-      mode: 'battle', scene: scene(), party: [a], gameTime: 0,
+      mode: 'battle', scene: scene(), party: [a], gameTime: 12 * 60,
       battle: { combatants: [a, b], order: [a.id, b.id], baseOrder: [a.id, b.id], turn: 0, round: 1, movementUsed: 0, acted: false, log: [], over: null, action: null, selectedSpellId: null, reachable: new Map() },
       net: { mode: 'local', mySeat: 0, gmSeat: 0, ownership: {} },
       pendingAttack: { attackerId: a.id, targetId: b.id, location: null, result: null, weaponUid: 'bow' },
@@ -656,7 +657,7 @@ describe('BOUTON « +1 DR » sur la ligne résolue — le chemin du store fige l
     const a = combatant({ id: 'A', kind: 'heros', fortune: 4, pos: { x: 0, y: 0 }, weapons: [arbalete] } as never);
     const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 }, weapons: [] as never });
     banc.setState({
-      mode: 'battle', scene: scene(), party: [a], gameTime: 0,
+      mode: 'battle', scene: scene(), party: [a], gameTime: 12 * 60,
       battle: { combatants: [a, b], order: [a.id, b.id], baseOrder: [a.id, b.id], turn: 0, round: 1, movementUsed: 0, acted: false, log: [], over: null, action: null, selectedSpellId: null, reachable: new Map() },
       net: { mode: 'local', mySeat: 0, gmSeat: 0, ownership: {} },
       pendingAttack: { attackerId: a.id, targetId: b.id, location: null, result: null, ...(weaponUid ? { weaponUid } : {}) },
@@ -723,7 +724,7 @@ describe('BOUTON « +1 DR » sur la ligne résolue — le chemin du store fige l
     const a = combatant({ id: 'A', kind: 'heros', fortune: 4, pos: { x: 0, y: 0 }, weapons: [arc] } as never);
     const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 }, weapons: [] as never });
     banc.setState({
-      mode: 'battle', scene: scene(), party: [a], gameTime: 0,
+      mode: 'battle', scene: scene(), party: [a], gameTime: 12 * 60,
       battle: { combatants: [a, b], order: [a.id, b.id], baseOrder: [a.id, b.id], turn: 0, round: 1, movementUsed: 0, acted: false, log: [], over: null, action: null, selectedSpellId: null, reachable: new Map() },
       net: { mode: 'local', mySeat: 0, gmSeat: 0, ownership: {} },
       // `it-99` : uid d'une possession NON tenue (hors loadout actif) — exactement ce que la recette a posé.
@@ -766,7 +767,7 @@ describe('TIR DÉFENDU : les influences ne transforment pas le tir en frappe (#1
       characteristics: { 'capacite-de-combat': 25, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 70, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     });
     banc.setState({
-      mode: 'battle', scene: scene(), party: [a], gameTime: 0,
+      mode: 'battle', scene: scene(), party: [a], gameTime: 12 * 60,
       battle: { combatants: [a, b], order: [a.id, b.id], baseOrder: [a.id, b.id], turn: 0, round: 1, movementUsed: 0, acted: false, log: [], over: null, action: null, selectedSpellId: null, reachable: new Map() },
       // Pas de siege MJ : l'ennemi n'est pas SURFACE, il oppose donc sa defense automatiquement.
       net: NET_LOCAL,
@@ -877,7 +878,7 @@ describe('Visibilité maritime du tir joué (MDG 13 l.234-243)', () => {
     const degage = ouvrir(seuil + 1, plan('degage'));
     expect(degage.tombe.modsDR).toBeUndefined();
     const distant = ouvrir(seuil + 1, plan(id));
-    const ligne = [expect.objectContaining({ label: libelle, value: malus })];
+    const ligne = [expect.objectContaining({ label: libelle, dr: malus })];
     expect(distant.attente?.modsDR).toEqual(ligne);
     expect(distant.tombe.modsDR).toEqual(ligne);
     expect(distant.attente?.target).toBe(degage.attente?.target);
@@ -891,7 +892,7 @@ describe('Visibilité maritime du tir joué (MDG 13 l.234-243)', () => {
     banc.getState().jetAjouterUnDR('attaque');
     expect(lire()).toMatchObject({ roll: tombe.roll, sl: tombe.sl + 1, modsDR: tombe.modsDR });
     banc.getState().jetImposerLeResultat('attaque', 29);
-    expect(lire()).toMatchObject({ roll: 29, sl: evaluateTest(29, tombe.target).sl - 2, modsDR: tombe.modsDR });
+    expect(lire()).toMatchObject({ roll: 29, sl: evaluateTest(29, cibleDuTest(tombe.target)).sl - 2, modsDR: tombe.modsDR });
     banc.getState().jetForcerLaReussite('attaque');
     expect(lire().success).toBe(true);
     expect(lire().sl).toBeGreaterThanOrEqual(1);
@@ -906,7 +907,7 @@ describe('Visibilité maritime du tir joué (MDG 13 l.234-243)', () => {
     g().jetImposerLeResultat('attaque', 82);
     const resultat = g().pendingAttack!.result!.attackerDetail!;
     const inverse = reverseRoll(resultat.roll);
-    const dr = evaluateTest(inverse, resultat.target).sl - 2;
+    const dr = evaluateTest(inverse, cibleDuTest(resultat.target)).sl - 2;
     expect(FLOWS.attaque.reversePreview(g)).toMatchObject({ roll: inverse, sl: dr });
     g().jetInverser('attaque');
     expect(g().pendingAttack!.result!.attackerDetail).toMatchObject({ roll: inverse, sl: dr, modsDR: resultat.modsDR });

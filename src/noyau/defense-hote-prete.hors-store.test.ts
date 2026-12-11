@@ -1,3 +1,4 @@
+import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -10,6 +11,9 @@ import { seedBattleRng } from './battleRng';
 import { parseQualityInstance } from '../data/refFormatLivre';
 import { combatAdvanceBlocked } from './combatGate';
 import type { Weapon } from '../engine/types';
+import { FLOWS } from './rollFlowSpecs';
+import { VERBES_DE_JET } from './flowVerbs';
+import { tableTotale } from '../lib/tableTotale';
 
 const CAT = catalogueDuBanc();
 
@@ -45,7 +49,7 @@ function setup(seed: number, { destabilisante = true } = {}) {
     if (!destab) throw new Error('qualité Déstabilisante introuvable');
     ours.weapons = ours.weapons.map((w: Weapon, i: number) => (i === 0 ? { ...w, qualities: [...(w.qualities ?? []), destab] } : w));
   }
-  ours.advantage = 3;
+  poserLElan(ours, 3);
   const order = [...b.order, ours.id];
   banc.setState({ battle: { ...b, combatants: [...b.combatants, ours], order, turn: order.indexOf(ours.id), acted: false, movementUsed: 0, movedPreAction: false, action: null, tourEnCours: undefined } });
   return { tireur, ours: g().battle!.combatants.find((c) => c.id === 'spawn-ours')! };
@@ -130,7 +134,7 @@ describe('#1765 — une étape hôte de défense n’est prête que sa défense 
     throw new Error('aucune graine ne mesure la chaîne déstabilisée');
   });
 
-  it('« Appliquer » hors de l’étape de défense est refusé : la fenêtre ne se ferme que depuis son étape', () => {
+  it('hors de l’étape de défense, ses gestes sont refusés (`etapesDues`) : la fenêtre ne se joue que depuis son étape', () => {
     // Graine 2, arme sans Déstabilisante : le coup touche, la Déviation se valide, et la défense du maillon
     // suivant est posée quand le curseur est sur l'étape `critique`.
     const { tireur, ours } = setup(2, { destabilisante: false });
@@ -143,11 +147,14 @@ describe('#1765 — une étape hôte de défense n’est prête que sa défense 
     const avant = etapeCourante();
     expect(avant?.kind).toBe('critique');
     expect(defenseDuMaillon()).toBe(true);
-    g().jetLancer('defense');
     const pd = g().pendingDefense;
-    expect(pd?.result).toBeTruthy();
+    expect(FLOWS.defense.fermetures(g)).toEqual(tableTotale(VERBES_DE_JET, () => 'etapesDues'));
+    g().jetLancer('defense');
     g().jetValider('defense');
-    expect(g().pendingDefense, 'la défense du maillon vit encore').toBe(pd);
+    expect(g().pendingDefense, 'la défense du maillon vit, sans jet').toBe(pd);
     expect(etapeCourante(), 'le curseur n’a pas bougé').toBe(avant);
+    jusquALaDefense();
+    g().jetLancer('defense');
+    expect(g().pendingDefense?.result, 'à son étape, la défense se lance').toBeTruthy();
   });
 });

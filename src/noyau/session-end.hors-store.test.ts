@@ -1,10 +1,8 @@
 /**
- * La fin de séance (LDB 05 Ambitions + LDB 17 Détermination), ouverte par le scénario (Effet `sessionEnd`, #5295) :
- * chaque case est un choix du siège MJ de la fenêtre `finDeSeance` (`fenetreChoisir('finDeSeance', axe, valeur[, héros])`),
- * fermé sans MJ, que `fenetreValider('finDeSeance')` applique :
- *  - PX d'Ambition accomplie (+50 court / +500 long ; groupe = à chaque héros) ;
- *  - regain de Détermination pour un héros ayant agi selon sa Motivation (plafonné au max) ;
- *  - restauration de la Chance (couture `restoreFortune`).
+ * La fin de séance, ouverte par le scénario (Effet `sessionEnd`, #5295) : chaque case est un choix du siège MJ de la
+ * fenêtre `finDeSeance` (`fenetreChoisir('finDeSeance', axe, valeur[, héros])`), ouverte par le modèle de progression des
+ * héros, fermée sans MJ, que `fenetreValider('finDeSeance')` applique, puis la Chance se restaure. LDB 05 l.793-841 ;
+ * LDB 17 l.41, l.81 ; CRB 017 l.23-25, l.70 ; CRB 116 l.35
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -17,6 +15,8 @@ import { herosDeScenario, groupeDeScenario } from '../scenes/test-scenarios/_her
 import { resolveMax } from '../engine/talentEffects';
 import { t } from '../i18n';
 import { texteDe } from '../engine/journal.testkit';
+import { reglageDuChoixDeFenetre } from './choixDeFenetre';
+import type { AxeDuGroupe, AxeDuHerosDeLaSeance } from '../engine/modeleDeProgression';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -66,6 +66,53 @@ describe('fenetreValider(\'finDeSeance\') (LDB 05 / LDB 17)', () => {
     banc.getState().fenetreValider('finDeSeance');
     const h = banc.getState().party.find((x) => x.id === a.id)!;
     if (h.fate != null) expect(h.fortune).toBe(h.fate);
+  });
+});
+
+describe('fin de séance par le modèle de chaque héros (CRB 017 l.23-25, l.70 ; LDB 05 l.795-841)', () => {
+  beforeEach(() => { banc.setState({ party: [], journal: [], flags: {}, net: SOLO_AVEC_MJ }); });
+  /** Les valeurs de la case `axe` (du héros `pid`) que l'état ouvre. */
+  const valeurs = (axe: AxeDuGroupe | AxeDuHerosDeLaSeance, pid?: string) => reglageDuChoixDeFenetre(banc.getState(), 'finDeSeance', axe, pid).valeurs ?? [];
+  /** Un héros 5e. */
+  const heros5e = (cle: Parameters<typeof herosDeScenario>[1]) => ({ ...herosDeScenario(idsDeTest, cle), progression: '5e' as const, xp: 0, fate: 2 });
+
+  it('héros 5e : progrès réel +50, Ambition accomplie +250, les deux cumulées ; Ambition de groupe accomplie +1 Destin sans PX ; ni court terme ni Motivation', () => {
+    const a = heros5e('soldat');
+    const b = heros5e('tueur');
+    banc.setState({ party: [a, b] });
+    finDeSeanceDuScenario();
+    expect([valeurs('ambitionCourte'), valeurs('ambitionPersonnelleCourte', a.id), valeurs('motivation', a.id)], 'fermées au héros 5e').toEqual([[], [], []]);
+    banc.getState().fenetreChoisir('finDeSeance', 'ambitionPersonnelleProgres', true, a.id);
+    banc.getState().fenetreChoisir('finDeSeance', 'ambitionPersonnelleLongue', true, a.id);
+    banc.getState().fenetreChoisir('finDeSeance', 'ambitionPersonnelleLongue', true, b.id);
+    banc.getState().fenetreChoisir('finDeSeance', 'ambitionLongue', true);
+    banc.getState().fenetreValider('finDeSeance');
+    const h = (id: string) => banc.getState().party.find((x) => x.id === id)!;
+    expect([h(a.id).xp, h(b.id).xp]).toEqual([50 + 250, 250]);
+    expect([h(a.id).fate, h(b.id).fate]).toEqual([3, 3]);
+  });
+
+  it('groupe mixte 4e et 5e : chaque héros lit la case du groupe sur son modèle', () => {
+    const q = herosDeScenario(idsDeTest, 'soldat'); q.xp = 0; q.fate = 2;
+    const c = heros5e('tueur');
+    banc.setState({ party: [q, c] });
+    finDeSeanceDuScenario();
+    expect(valeurs('ambitionCourte').length, 'ouverte par le héros 4e').toBe(2);
+    banc.getState().fenetreChoisir('finDeSeance', 'ambitionCourte', true);
+    banc.getState().fenetreChoisir('finDeSeance', 'ambitionLongue', true);
+    banc.getState().fenetreValider('finDeSeance');
+    const h = (id: string) => banc.getState().party.find((x) => x.id === id)!;
+    expect({ '4e': [h(q.id).xp, h(q.id).fate], '5e': [h(c.id).xp, h(c.id).fate] }).toEqual({ '4e': [550, 2], '5e': [0, 3] });
+  });
+
+  it('ecrireLHistorique refuse sur un héros 5e le champ que son modèle n’ouvre pas, et le dit', () => {
+    const a = heros5e('soldat');
+    banc.setState({ party: [a] });
+    banc.getState().ecrireLHistorique(a.id, { ambitionShort: 'Survivre' });
+    expect(dernierTexte()).toBe(t('pf.historique.champFerme'));
+    expect(banc.getState().party[0].details?.ambitionShort).toBeUndefined();
+    banc.getState().ecrireLHistorique(a.id, { ambitionLong: 'Régner' });
+    expect(banc.getState().party[0].details?.ambitionLong).toBe('Régner');
   });
 });
 

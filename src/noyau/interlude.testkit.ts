@@ -1,12 +1,15 @@
 /**
  * Pratiquer une Activité d'interlude comme un siège (LDB 23 l.5) : la composer par `fenetreChoisir('interlude', axe,
- * valeur, héros)` — l'Activité, puis ses cibles, son option d'Entraînement, son ouvrage et ses qualités —, puis la
+ * valeur, héros)` — l'Activité, puis ses cibles, son option d'Entraînement, son ouvrage, sa structure, les apports de ses
+ * associés et son créancier, et ses qualités —, puis la
  * pratiquer. Le premier choix refusé se dit, et rien ne se joue après lui ; le dé du prix d'un tuteur se pose
  * (`Composee.tuteur`). Puis le banc d'un interlude ouvert (`bancDeLInterlude`).
  */
 import type { Jeu } from './etat';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { ArgumentsDuChoix } from './choixDesFenetres';
+import type { IdDeCreancier, IdDeHeros, IdDeSort, IdDeSorteDEtablissement, IdDeVehicule } from './designations';
+import type { IdDEtablissement } from '../lib/idDeLieu';
 import { refusDuChoix } from './choixDeFenetre';
 import type { CiblesChoisies } from './verdictsDInterlude';
 import type { InterludeState } from './interludeFlow';
@@ -17,13 +20,19 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { walkFlow } from '../engine/flowCore';
 import type { ActivityDef } from '../engine/activities';
 import type { GameOp } from '../engine/ops';
-import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe, type PoseDe } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe, type ChoisitCle, type PoseDe } from './cascade.testkit';
 import { desFixes, setDesFixes } from '../engine/fixedDie';
 import { tableDIntermede } from './verdictsDInterlude';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 /** Ce que compose l'Activité : ses cibles, l'option d'Entraînement (`cleDEntrainement`), l'ouvrage à engager et ses
- *  Atouts et Défauts ; `tuteur`, la valeur posée sur chaque dé du prix de son tuteur qui s'ouvre à la porte. */
-export type Composee = Omit<CiblesChoisies, 'depotId'> & { entrainement?: string; ouvrage?: string; qualites?: readonly string[]; tuteur?: number };
+ *  Atouts et Défauts, la structure à bâtir et sa Bénédiction, l'établissement visé, le bateau et le montant, l'apport de
+ *  chaque associé à l'Entreprise financée (héros, sous de cuivre), son créancier et sa Source de revenu ; `tuteur`, la valeur posée sur chaque
+ *  dé du prix de son tuteur qui s'ouvre à la porte. */
+export type Composee = Omit<CiblesChoisies, 'depotId'> & {
+  entrainement?: string; ouvrage?: string; batiment?: IdDeSorteDEtablissement; benediction?: IdDeSort; etablissement?: IdDEtablissement; vehicule?: IdDeVehicule; montant?: number;
+  apports?: readonly (readonly [IdDeHeros, number])[]; creancier?: IdDeCreancier; qualites?: readonly string[]; tuteur?: number;
+};
 
 export function pratiquer(get: () => Jeu & Pick<ActionsDuNoyau, 'fenetreChoisir'>, heroId: string, activite: string, c: Composee = {}): void {
   const choix: ArgumentsDuChoix[] = [
@@ -36,6 +45,14 @@ export function pratiquer(get: () => Jeu & Pick<ActionsDuNoyau, 'fenetreChoisir'
     ...(c.disciplineId === undefined ? [] : [['interlude', 'discipline', c.disciplineId, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.entrainement === undefined ? [] : [['interlude', 'entrainement', c.entrainement, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.ouvrage === undefined ? [] : [['interlude', 'ouvrage', c.ouvrage, heroId]] satisfies ArgumentsDuChoix[]),
+    ...(c.batiment === undefined ? [] : [['interlude', 'batiment', c.batiment, heroId]] satisfies ArgumentsDuChoix[]),
+    ...(c.benediction === undefined ? [] : [['interlude', 'benediction', c.benediction, heroId]] satisfies ArgumentsDuChoix[]),
+    ...(c.etablissement === undefined ? [] : [['interlude', 'etablissement', c.etablissement, heroId]] satisfies ArgumentsDuChoix[]),
+    ...(c.vehicule === undefined ? [] : [['interlude', 'vehicule', c.vehicule, heroId]] satisfies ArgumentsDuChoix[]),
+    ...(c.montant === undefined ? [] : [['interlude', 'montant', c.montant, heroId]] satisfies ArgumentsDuChoix[]),
+    ...(c.apports ?? []).flatMap(([associe, apport]): ArgumentsDuChoix[] => [['interlude', 'associe', associe, heroId], ['interlude', 'apport', apport, heroId]]),
+    ...(c.creancier === undefined ? [] : [['interlude', 'creancier', c.creancier, heroId]] satisfies ArgumentsDuChoix[]),
+    ...(c.sourceId === undefined ? [] : [['interlude', 'source', c.sourceId, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.qualites ?? []).map((q): ArgumentsDuChoix => ['interlude', 'ajouterLaQualite', q, heroId]),
     ['interlude', 'pratiquer', true, heroId],
   ];
@@ -104,11 +121,20 @@ function sousDesFixes(geste: () => void): void {
 /** Lance le Test que pose le Flow d'une entrée d'offre, le pose (`success`, `sl`, d100 `roll`), puis le confirme. */
 export function confirmerLeTestDuFlow(banc: Banc, success: boolean, sl: number, roll = success ? 10 : 95): void {
   banc.actions.jetLancer('test');
-  banc.setState((s) => ({ pendingTest: { ...s.pendingTest!, roll, success, sl } }));
+  banc.setState((s) => ({ pendingTest: { ...s.pendingTest!, roll, success: verdictFixe(success), sl: drFixe(sl) } }));
   banc.actions.jetValider('test');
 }
 
 /** L'entrée d'offre `a` joue-t-elle l'op `op` dans son Flow ? Une entrée se lit par sa FORME, jamais par son id. */
 export function offreALOp(a: Pick<ActivityDef, 'flow'>, op: GameOp['op']): boolean {
   return !!a.flow && !walkFlow(a.flow, (n) => (n.kind === 'effet' && n.effet.type === 'ops' && n.effet.ops.some((o) => o.op === op) ? 'stop' : undefined));
+}
+
+/** Valide l'interlude ouvert (`fenetreValider('interlude')`), puis draine le repos de clôture : ses issues différées
+ *  (`closeOps`) sont posées, chaque choix tranché par `choisir`, sinon par son défaut. Rend les sortes des étapes jouées. */
+export function clore(banc: Banc, choisir?: ChoisitCle): string[] {
+  banc.actions.fenetreValider('interlude');
+  const etapes = draineCascade(banc.getState, 200, poseSansEffet, choisir);
+  if (banc.getState().interlude) throw new Error('interlude non clos');
+  return etapes;
 }

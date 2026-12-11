@@ -18,11 +18,11 @@ import { cliquerSurLeCombattant } from './combatOrParty';
 import { projeter } from '../hote/projection';
 import { pendingPlusExtensions, resolvePlusExtension, tickDurations } from '../engine/conditions';
 import { sortsDisponibles } from '../engine/sortsDuPnj';
-import { withPreRollFixedDie } from './combatFlow';
 import { battleRng } from './battleRng';
 import { draineEtapes } from './cascade.testkit';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { composerLeJeu } from '../hote/catalogue';
+import { drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 describe('Câblage — pas de Surincantation Durée → rollTable.extraRollsPerStep (feuille on:target, non-missile)', () => {
@@ -131,9 +131,8 @@ describe('Allure démoniaque de Tzeentch — EDOC 13 l.245, l.276', () => {
     jeu().incanterLeSort(h.id, SORT_DE_FEU, h.id);
     expect(jeu().pendingCast, 'le Domaine ne précède pas le choix').toBeNull();
     jeu().incanterLeSort(h.id, SORT, h.id);
-    withPreRollFixedDie(jeu, banc.setState,
-      () => jeu().jetLancer('incantation'),
-      () => jeu().jetImposerLeResultat('incantation', 7));
+    jeu().jetLancer('incantation');
+    jeu().jetImposerLeResultat('incantation', 7);
     expect(jeu().pendingCast?.result).toMatchObject({ roll: 7, cast: true });
     jeu().ensemencerLeTirage(graineDeTable);
     return { banc, jeu, porteur, etape };
@@ -186,7 +185,7 @@ describe('Allure démoniaque de Tzeentch — EDOC 13 l.245, l.276', () => {
   it('deux rangées 10 font deux choix distincts sans relancer le Tableau', () => {
     const { banc, jeu, porteur, etape } = lancerAllure(36);
     const pending = jeu().pendingCast!;
-    banc.setState({ pendingCast: { ...pending, result: { ...pending.result!, sl: 10 } } });
+    banc.setState({ pendingCast: { ...pending, result: { ...pending.result!, sl: drFixe(10) } } });
     jeu().jetRegler('incantation', 'surincantationDuree', 1);
     jeu().jetValider('incantation');
     const premier = etape()!;

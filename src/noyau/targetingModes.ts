@@ -12,6 +12,7 @@
  * que seuls des appels de fonction traversent, jamais une valeur lue au chargement. Consommé par
  * targeting.ts, combatSlice.ts, combatCursor.ts, combatOrParty.ts.
  */
+import { elanDe, poserLElan } from '../engine/elan';
 import { ligneDeTexte } from '../engine/journal';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { IdDeModeDeCiblage } from '../data/schemas/defs/actions';
@@ -19,24 +20,24 @@ import type { Get, Set } from './flowTypes';
 import type { ActionDeClasse } from './classesDesActions';
 import type { Combatant, ModLine } from '../engine/types';
 import { memeSource } from '../engine/suspension';
-import { RULE_REF } from '../engine/ruleRefs';
+import { refDeRegle } from '../engine/reglesChiffrees';
 import type { DifficultyShown } from '../engine/combat';
 import { ciblesBasculees } from './reglagesDuJet';
-import { attackTestLabel, isHelplessTarget, rangeBandModifier } from '../engine/combat';
+import { attackTestLabel, isHelplessTarget, rangeBandId } from '../engine/combat';
 import { castInfo, incantationArcane, isMagicMissile, missileDamage } from '../engine/magic';
 import { bonus, bonusDeForce, effectiveChar } from '../engine/characteristics';
 import { effectiveRange } from '../engine/weaponDamage';
 import { isOutOfAction, refusVerrouDAction } from '../engine/conditions';
 import { refusActionDepensee, refusHorsDEtatDAgir, refusPriereImposee } from './refusDuTour';
 import { cibleDeMeleeOuverte, isEngaged, reachTiles } from '../engine/engagement';
-import { avantageApresDepense, campSpend } from './combat/advantagePool';
+import { acheterUneAttaque, avantageApresDepense, spendableAdvantage } from './combat/advantagePool';
 import { hasActiveFlag } from '../engine/activeFlags';
 import { ciblesDePulsion, isFrenzied } from '../engine/psychology';
 import { healableTargets, modesDOuverture, soinDOuverture } from '../engine/healing';
 import { libelleDeTest } from './jetsEnVue';
 import { garanti } from '../lib/garanti';
 import { dispellableSpellsOn, type DispellableSpell } from '../engine/dispel';
-import { entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { isInanimate, isStructure, structureImmune } from '../engine/structures';
 import { overcastSourceOf } from '../engine/overcast';
@@ -219,15 +220,15 @@ export type SpellAffinity = 'ennemi' | 'allie' | 'tout';
  *  (`spellOpsVisees`) de dégâts → 'ennemi' ; sinon des ops visées hostiles seules → 'ennemi', bénéfiques seules →
  *  'allie' ; mixtes, narratives ou sans op classée → 'tout'. Polarité des ops : les classificateurs signés de l'IA (`opIsDamage`, `opIsHostileControl`,
  *  `opIsBeneficial`), source unique. #6035 */
-export function spellAffinity(spell: EntreeDuDataset<'spells'>): SpellAffinity {
+export function spellAffinity(spell: EntreeDuDataset<'spells'>, cat: Catalogue): SpellAffinity {
   if (spell.opposed?.garde || effetParRelation(spell.effects)) return 'tout';
   if (isMagicMissile(spell) || spell.opposed || spell.breathAttack) return 'ennemi';
   // Attaques en chaîne porte son rebond en op `on:'caster'`, invisible au scan 'target' mais OFFENSIF → ciblage ennemi.
   if (spellOps(spell.effects, 'caster').some((o) => o.op === 'chain')) return 'ennemi';
   const ops = spellOpsVisees(spell.effects, 'target');
   if (ops.some(opIsDamage)) return 'ennemi';
-  const hostile = ops.some(opIsHostileControl);
-  const benefique = ops.some(opIsBeneficial);
+  const hostile = ops.some((op) => opIsHostileControl(op, cat));
+  const benefique = ops.some((op) => opIsBeneficial(op, cat));
   return hostile === benefique ? 'tout' : hostile ? 'ennemi' : 'allie';
 }
 
@@ -263,13 +264,13 @@ export function batteryBlock(get: Get, ship: Combatant, target: Combatant): { re
   const side = targetArc(capEnCombat(s, ship.id) ?? 'N', ship.pos!, target.pos!);
   const postes = bearingPostes(ship, side); // sur ce bord ET chargées (pas en cours de recharge, ch.12)
   if (!postes.length) return { reason: 'arc', detail: t('cs.bordeeNoArc', { ship: nomDe(ship), side }) };
-  // PORTÉE : les BANDES du socle (`rangeBandModifier`, rangées de `portee-d-une-arme`, LDB 62 l.198-206).
+  // PORTÉE : les BANDES du socle (`rangeBandId`, rangées de `portee-d-une-arme`, LDB 62 l.198-206).
   // En deçà, le tir passe AVEC son modificateur de bande ; au-delà seulement, refus. Jamais
   // un seuil écrit ici : la pièce la plus longue du bord donne la Portée moyenne, le socle fait le reste.
   const mpt = sceneMetresPerTile(s.scene);
   const gbf = () => bonusDeForce(ship, cat); // paresseux : la portée navale est fixe (number) → BF jamais évalué
   const maxRange = Math.max(...postes.map((p) => effectiveRange(p.item.range, gbf) ?? 0)); // mètres — la plus longue pièce du bord
-  if (maxRange && rangeBandModifier(distanceDeCombat(s.scene, ship, target, cat), maxRange, mpt, cat) == null)
+  if (maxRange && rangeBandId(distanceDeCombat(s.scene, ship, target, cat), maxRange, mpt, cat) == null)
     return { reason: 'range', detail: t('cs.refusBordeeHorsPortee', { ship: nomDe(ship) }) };
   return null;
 }
@@ -295,7 +296,7 @@ function castAffordance(get: Get, active: Combatant, target: Combatant): HoverTa
   const missile = isMagicMissile(spell);
   // Côté ciblable dérivé de l'EFFET du sort (spellAffinity), non du seul flag Projectile : un sort
   // offensif non-Projectile (Choc, Sommeil…) se cible sur l'ennemi, comme le tir.
-  const aff = spellAffinity(spell);
+  const aff = spellAffinity(spell, cat);
   const enemyOk = target.kind !== active.kind && !isOutOfAction(target, cat);
   const allyOk = target.kind === active.kind && !target.dead && !target.outOfRencontre;
   if (!(aff === 'ennemi' ? enemyOk : aff === 'allie' ? allyOk : enemyOk || allyOk))
@@ -350,8 +351,9 @@ export function gesteAuTestDArme(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, a
  * passent tous deux par ici — sinon ils annoncent deux armes, donc deux Difficultés, pour un seul clic.
  */
 export function apercuDuGeste(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, active: Combatant, target: Combatant, option: AttackOption, dest?: Pt): AttackPreview {
-  const weapon = (option.freeKind ? armeDeLaGratuite(active, option.freeKind, option.weaponUid, get().catalogue) : null) ?? undefined;
-  const attaquant = { ...active, ...(dest ? { pos: dest } : {}), advantage: avantageApresDepense(get, active, option.cost.advantage ?? 0) };
+  const weapon = (option.freeKind ? armeDeLaGratuite(active, option.freeKind, option.weaponUid, catalogueDu(get())) : null) ?? undefined;
+  const attaquant = { ...active, ...(dest ? { pos: dest } : {}) };
+  poserLElan(attaquant, avantageApresDepense(get, active, option.cost.advantage ?? 0));
   return previewAttack(get, attaquant, target, undefined, { weaponUid: option.weaponUid, weapon });
 }
 
@@ -374,7 +376,7 @@ export function apercuDuPreview(get: Get<Jeu & Partial<CatalogueDeLaPartie>>): A
 
 /** La ligne du couvert de la cible qu'un aperçu d'attaque applique (`attackEnv`), telle quelle ; `null` sans couvert. */
 export const couvertDeLApercu = (p: AttackPreview): ModLine | null =>
-  [...(p.difficultyParts ?? []), ...p.mods].find((m) => memeSource(m.ref, RULE_REF['cible-sous-couverture'])) ?? null;
+  [...(p.difficultyParts ?? []), ...p.mods].find((m) => memeSource(m.ref, refDeRegle('cible-sous-couverture'))) ?? null;
 
 /** Ce qui REFUSE l'attaque armée `option` de `active` sur `target` : le code que l'affordance rend en
  *  `invalid`, et le texte que le clic dit. */
@@ -411,9 +413,9 @@ export function refusDAttaque(get: Get, active: Combatant, target: Combatant, op
   }
   if (plan.kind === 'bloque') {
     const p = previewAttack(get, active, target, undefined, { weaponUid: option.weaponUid });
-    return { reason: p.blocked ? 'los' : p.kind === 'melee' && isEngaged(active, battle.combatants) ? 'engaged' : 'range', texte: plan.reason };
+    return { reason: p.blocked ? 'los' : p.kind === 'melee' && isEngaged(active, battle.combatants, cat) ? 'engaged' : 'range', texte: plan.reason };
   }
-  if (plan.kind === 'attaque' && !option.freeKind && !ft && !isInanimate(target) && !cibleDeMeleeOuverte(active, target, battle.combatants)
+  if (plan.kind === 'attaque' && !option.freeKind && !ft && !isInanimate(target) && !cibleDeMeleeOuverte(active, target, battle.combatants, cat)
     && previewAttack(get, active, target, undefined, { weaponUid: option.weaponUid }).kind === 'melee') {
     return { reason: 'engaged', texte: t('cs.refusEngageAilleurs', { name: nomDe(active), foe: nomDe(target) }) };
   }
@@ -433,8 +435,8 @@ function planDuGeste(get: Get, active: Combatant, target: Combatant, option: Att
 
 /** `target` est-il une cible d'attaque de `active` : le camp ADVERSE (camp relatif ; soin et sort ont leurs modes), ou un
  *  combattant que vise sa pulsion d'attaque (`ciblesDePulsion`). LDB 21 l.21 ; #3045 */
-function cibleDAttaque(battle: Pick<BattleState, 'combatants'>, active: Combatant, target: Combatant): boolean {
-  return target.kind !== active.kind || ciblesDePulsion(active, battle.combatants).some((c) => c.id === target.id);
+function cibleDAttaque(battle: Pick<BattleState, 'combatants'>, active: Combatant, target: Combatant, cat: Catalogue): boolean {
+  return target.kind !== active.kind || ciblesDePulsion(active, battle.combatants, cat).some((c) => c.id === target.id);
 }
 
 function attackAffordance(get: Get, active: Combatant, target: Combatant): HoverTargeting {
@@ -452,7 +454,7 @@ function attackAffordance(get: Get, active: Combatant, target: Combatant): Hover
   }
   const option = selectedAttackOption(s.scene, active, battle, cat);
   if (!option) return { kind: 'none' }; // mode non-attaque (cast/heal/…) ou aucune attaque abordable
-  if (!cibleDAttaque(battle, active, target) || isOutOfAction(target, cat)) return { kind: 'none' };
+  if (!cibleDAttaque(battle, active, target, cat) || isOutOfAction(target, cat)) return { kind: 'none' };
   // Structure (mur/porte) : le réticule tombe (none) quand AUCUNE arme du porteur ne peut l'abîmer
   // (`structureImmune` — Impénétrable / Résistant, `ADE II 08 l.296-300` ; même filtre que l'IA, `ai.ts`) :
   // le survol retombe alors sur le déplacement (monter au rempart) au lieu d'un « hors de portée » absurde.
@@ -503,20 +505,20 @@ function attackAffordance(get: Get, active: Combatant, target: Combatant): Hover
 }
 
 /** Alliés soignables à portée de `active` (soi et son camp au contact). */
-const soignablesAPortee = (get: Get<Jeu>, active: Combatant): Combatant[] => {
-  const battle = get().battle;
-  return battle ? healableTargets(campAuContact(get().scene, battle, active)) : [];
-};
+const soignablesAPortee = ({ battle, scene }: Pick<Jeu, 'battle' | 'scene'>, active: Combatant, cat: Catalogue): Combatant[] =>
+  battle ? healableTargets(campAuContact(scene, battle, active), cat) : [];
 
 /** Mode SOIN (Guérison, LDB 09 ; Dextérité sous Bandages, LDB 74 l.41) : réticule « Soigner » sur soi + alliés
  *  adjacents qu'un soin de combat ouvert par `active` atteint (`modesDOuverture`) ; à portée sans soin de combat, la
  *  cible est refusée au clic. */
 function healAffordance(get: Get, active: Combatant, target: Combatant): HoverTargeting {
-  if (!soignablesAPortee(get, active).some((c) => c.id === target.id)) return { kind: 'none' };
-  const mode = modesDOuverture(target, active)[0];
+  const s = get();
+  const cat = catalogueDu(s);
+  if (!soignablesAPortee(s, active, cat).some((c) => c.id === target.id)) return { kind: 'none' };
+  const mode = modesDOuverture(target, active, cat)[0];
   if (!mode) return { kind: 'invalid', reason: 'sans-soin-de-combat' };
-  const test = garanti(soinDOuverture(active, mode, target), mode, 'soin ouvert').test;
-  return { kind: 'ok', line: 'solid', title: 'Soigner', skill: libelleDeTest(test, get().catalogue), base: 0, mod: 0, dmg: null };
+  const test = garanti(soinDOuverture(active, mode, target, cat), mode, 'soin ouvert').test;
+  return { kind: 'ok', line: 'solid', title: 'Soigner', skill: libelleDeTest(test, cat), base: 0, mod: 0, dmg: null };
 }
 
 /** Sorts permanents dissipables PORTÉS par un combattant donné (regroupés par (sort, lanceur) —
@@ -598,7 +600,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   // maneuver/tentacle mappent sur leur option).
   const option = selectedAttackOption(scene, active, battle, cat);
   if (!option || !scene) return;
-  if (!cibleDAttaque(battle, active, target)) return;
+  if (!cibleDAttaque(battle, active, target, cat)) return;
   const plan = planDuGeste(get, active, target, option);
   const refus = refusDAttaque(get, active, target, option, plan, { approche: chargeArmee(opts?.intentionId ?? null) });
   if (refus) {
@@ -651,11 +653,11 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   // Avantage de la manœuvre dépensé UNE fois, à la frappe (après TOUS les portails — aperçu/monture/Peur/
   // ward) : gratuites de mêlée (Morsure/Caudale… coût RAW). L'Arme (cost.advantage 0) ne dépense rien.
   const mouvementAvant = get().battle!.movementUsed ?? 0;
-  const avantageAvant = active.advantage;
-  if (option.cost.advantage) campSpend(get, active, option.cost.advantage); // réserve du camp en mode groupe (AA 11 l.30-38) / le combattant (LDB)
+  const avantageAvant = elanDe(active);
+  if (!acheterUneAttaque(get, active, option.cost.advantage)) return; // AA 11 l.30-38 ; CRB 037 l.21
   if (option.cost.movement) set({ battle: { ...get().battle!, movementUsed: mountMovement(get().battle!, active, sceneMetresPerTile(get().scene)) } }); // LDB 85 l.314
   const mouvementPaye = (get().battle!.movementUsed ?? 0) - mouvementAvant;
-  const avantagePaye = avantageAvant - active.advantage;
+  const avantagePaye = avantageAvant - elanDe(active);
   const coutPaye = avantagePaye || mouvementPaye ? { advantage: avantagePaye, movement: mouvementPaye } : undefined;
   // === Approche-puis-frappe : DEUX beats explicites ===
   let apresDeplacement: readonly string[] | undefined;
@@ -669,7 +671,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
     const chargeUndo = {
       pos: Object.fromEntries(battle.combatants.filter((c) => c.pos).map((c) => [c.id, { ...c.pos! }])),
       facing: { ...get().facing }, movedPreAction: battle.movedPreAction, movementUsed: battle.movementUsed ?? 0,
-      advGained: plan.adv, gainedAdvBefore: active.gainedAdvThisRound ?? false, chargedBefore: active.chargedThisTurn ?? false, avecAvantageBefore: active.chargeAvecAvantage ?? false,
+      gainedAdvBefore: active.gainedAdvThisRound ?? false, chargedBefore: active.chargedThisTurn ?? false, avecAvantageBefore: active.chargeAvecAvantage ?? false,
     };
     const geom = mountOf(battle, active) ?? active;
     const approachPath = plan.path;
@@ -684,8 +686,10 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
     journaliserLEscalade(get, active, approachPath);
     noteApproachMove(active, chargeFrom); // LDB 21 l.27 — événement EN ATTENTE : purgé si la charge est annulée avant le jet
     set({ battle: { ...get().battle!, movementUsed: mountMovement(battle, active, sceneMetresPerTile(get().scene)), action: null, preview: null } });
+    const elanAvantCharge = spendableAdvantage(get().battle, active);
     const repondu = declarerLaCharge(get, set, active, target, plan.adv); // LDB 10 l.500
-    pa = { attackerId: active.id, targetId: target.id, location: null, result: null, fromCharge: true, ...(repondu ? {} : { chargeUndo }), ...(option.freeKind ? { freeKind: option.freeKind } : {}), ...(option.weaponUid ? { weaponUid: option.weaponUid } : {}) };
+    const advGained = spendableAdvantage(get().battle, active) - elanAvantCharge;
+    pa = { attackerId: active.id, targetId: target.id, location: null, result: null, fromCharge: true, ...(repondu ? {} : { chargeUndo: { ...chargeUndo, advGained } }), ...(option.freeKind ? { freeKind: option.freeKind } : {}), ...(option.weaponUid ? { weaponUid: option.weaponUid } : {}) };
   } else {
     if (plan.kind === 'deplacementEtAttaque') {
       // Rejoindre la cible dans la Marche restante (pas une Charge → pas de bonus), puis attaquer.
@@ -823,7 +827,11 @@ const BATTERY_MODE = {
 } satisfies TargetingMode;
 const HEAL_MODE = {
   id: 'soins', affordance: healAffordance, anneauCandidats: 'ami',
-  candidates: (get, active) => soignablesAPortee(get, active).filter((c) => modesDOuverture(c, active).length > 0),
+  candidates: (get, active) => {
+    const s: Jeu & Partial<CatalogueDeLaPartie> = get();
+    const cat = catalogueDu(s);
+    return soignablesAPortee(s, active, cat).filter((c) => modesDOuverture(c, active, cat).length > 0);
+  },
   // L'acte d'ouverture et son refus vivent dans `ouvrirLaGuerison` ; la modale bascule l'acte (`jetRegler('soins', 'mode')`).
   commitCombatant: (get, _set, _active, id) => get().ouvrirLaGuerison(id),
 } satisfies TargetingMode;

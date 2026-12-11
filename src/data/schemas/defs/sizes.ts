@@ -1,7 +1,9 @@
 import { nommerChamps } from '../grammaire/meta';
-/** LDB 14 l.118-131 ; MDG 12 l.25-33 ; LDB 15 l.12 */
+/** CRB 115 l.206-216 ; CRB 115 l.246-252 ; MDG 12 l.25-33 ; LDB 15 l.12 */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
+import { sizeCategorySchema } from '../grammaire/valeurs';
+import { provenanceDeValeurSchema } from '../grammaire/route';
 import { marquerCollection, marqueDeRecord } from '../grammaire/collection-cle';
 
 export const file = 'sizes.json';
@@ -30,17 +32,24 @@ const doc = document(
   famille,
   {
     // Univers de la source `sizes` (`grammaire/sourcesDeSpecs.ts`).
-    rangedMod: marquerCollection(sizeTable, marqueDeRecord({ espace: {} })),
+    cranCRB: marquerCollection(sizeTable, marqueDeRecord({ espace: {} })),
+    compteAuSurnombre: z.record(sizeCategorySchema, z.number().int().min(1)),
     shipboardEnc: marquerCollection(sizeTable, marqueDeRecord()),
     footprintSide: marquerCollection(sizeTable, marqueDeRecord()),
+    /** PX que la Taille ajoute à la valeur d'un combattant (`valeurDuCombattant`, `noyau/valeurDuCombattant.ts`). LDB 85 l.342 ; MyEdO/game#6609 */
+    valeur: z.partialRecord(sizeCategorySchema, z.number().int().min(0)),
+    provenanceDeLaValeur: provenanceDeValeurSchema,
   },
   {
-    rangedMod: { label: 'Modificateur de tir (cible)', hint: 'Modificateur au Test de Tir selon la Taille de la cible' },
+    cranCRB: { label: 'Cran de Taille du 5e', hint: 'Le cran de la Taille sur l’échelle à cinq crans du cœur 5e' },
+    compteAuSurnombre: { label: 'Compte au Surnombre du 5e', hint: 'Le nombre de créatures que compte un être de cette Taille au Surnombre, sous le cœur 5e' },
     shipboardEnc: { label: 'Encombrement à bord', hint: "Encombrement occupé à bord selon la Taille de l'être" },
     footprintSide: {
       label: "Côté d'empreinte",
       hint: 'Côté par défaut de l’empreinte de grille de cette Taille (barre chiffrée maison : le LDB ne donne que « 2, 4 ou même plus »)',
     },
+    valeur: { label: 'Valeur de la Taille', hint: 'PX ajoutés à la valeur d’un combattant de cette Taille, au-delà de ses Blessures ; vide : aucun' },
+    provenanceDeLaValeur: { label: 'Provenance de la valeur' },
   },
   {
     codex: { keys: ['sizes'] },

@@ -11,6 +11,7 @@ import type { z } from 'zod';
 import { executeesDe, flowSchema, gameOpSchema, mecaniqueDe, OP_DEFS, REGIMES_DU_MONDE, triggeredEffectSchema } from './mecanique';
 import { effectSchema, sceneFlowSchema, zoneBlastSchema } from '../defs-scenes/effets';
 import { rangee, schema as tablesSchema } from '../defs/tables';
+import { temperatureSchema } from './temperature';
 import { MODELES_DE_PROGRESSION } from '../../../engine/modeleDeProgression';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueAvec } from '../../catalogueAvec.testkit';
@@ -41,7 +42,8 @@ const COMPETENCE = idDeFixture('skill', 'fixture-competence-5650');
 const feuille = (ops: readonly unknown[]) => ({ type: 'ops', ops });
 const effet = (ops: readonly unknown[]) => ({ kind: 'effet', effet: feuille(ops) });
 const reussite = (ops: readonly unknown[]) => ({ kind: 'test', test: { skill: { id: COMPETENCE }, difficulty: 'intermediaire' }, reussite: effet(ops), echec: effet([]) });
-const table = (id: string, rangees: readonly object[]) => ({ id, type: 'tables', label: id, source: SOURCE, die: { n: 1, sides: 10 }, entries: rangees });
+const relance = (id: string) => ({ op: 'rollTable', table: { id } });
+const table = (id: string, rangees: readonly object[]) => ({ id, type: 'tables', kind: 'tiree', label: id, source: SOURCE, die: { n: 1, sides: 10 }, entries: rangees });
 
 const CAT = catalogueAvec({
   'books.json': [{ id: SOURCE.book, type: 'books', label: 'Livre de la fixture', abbr: 'F.+', language: 'VF', folder: null }],
@@ -50,6 +52,9 @@ const CAT = catalogueAvec({
     table('fixture-table-jouee', [{ min: 1, max: 10, ops: [{ op: 'heal', amount: 1 }] }]),
     table('fixture-table-du-monde', [{ min: 1, max: 10, ops: [{ op: 'px', amount: 10 }] }]),
     table('fixture-table-a-consequence', [{ min: 1, max: 10, ops: [], consequence: effet([{ op: 'heal', amount: 1 }]) }]),
+    table('fixture-table-relancee', [{ min: 1, max: 5, ops: [{ op: 'heal', amount: 1 }] }, { min: 6, max: 10, ops: [relance('fixture-table-relancee')] }]),
+    table('fixture-table-sans-fin', [{ min: 1, max: 10, ops: [relance('fixture-table-sans-fin-bis')] }]),
+    table('fixture-table-sans-fin-bis', [{ min: 1, max: 5, ops: [relance('fixture-table-sans-fin')] }, { min: 6, max: 10, ops: [relance('fixture-table-sans-fin-bis')] }]),
   ],
 } as never);
 
@@ -91,6 +96,7 @@ const CONTENEURS_DES_HEROS_VISES: { conteneur: string; parse: (o: unknown) => bo
   { conteneur: '`delayed` d’un consommable (programmé en feuille de scène)', parse: (o) => parse(mecaniqueDe({ opsDifferees: 'admis' }).flow, effet([differee(o)])) },
   { conteneur: '`delayed` d’une feuille de scène', parse: (o) => parse(effectSchema, feuille([differee(o)])) },
   { conteneur: '`tirageDeDivinite.ops`', parse: (o) => parse(champ('tirageDeDivinite', 'ops'), [o]) },
+  { conteneur: '`consequence` d’une température', parse: (o) => parse(temperatureSchema, { id: 'fixture-temperature-6655', label: 'Température de la fixture', exposure: 'froid', consequence: effet([o]), source: SOURCE }) },
 ];
 
 describe('#5650 — une op du monde n’est exprimable que là où un chemin la joue', () => {
@@ -141,5 +147,21 @@ describe('#5650 — `rollTable` ne vise qu’une table dont il joue toutes les r
 
   it.each(['fixture-table-du-monde', 'fixture-table-a-consequence'])('%s : refusée à sa référence', (id) => {
     expect(refus(id)).toContain(REFUS);
+  });
+});
+
+describe('#6551 — `rollTable` ne vise qu’une table dont le tirage finit', () => {
+  const refus = (id: string) => {
+    const r = parserSousCatalogue(gameOpSchema, relance(id), CAT);
+    return r.success ? [] : r.error.issues.map((i) => `${i.path.join('.')} ${i.message}`);
+  };
+  const SANS_FIN = 'table.id GameOp « rollTable » : « rollTable » renvoie à une table dont aucune rangée n’arrête les renvois : le tirage ne finirait pas.';
+
+  it('une table dont une rangée relance la table elle-même finit par son autre rangée', () => {
+    expect(refus('fixture-table-relancee')).toEqual([]);
+  });
+
+  it.each(['fixture-table-sans-fin', 'fixture-table-sans-fin-bis'])('%s : chaque rangée renvoie dans le cercle, refusée à sa référence', (id) => {
+    expect(refus(id)).toContain(SANS_FIN);
   });
 });

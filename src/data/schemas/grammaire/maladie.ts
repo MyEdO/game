@@ -7,6 +7,7 @@
 import { z } from 'zod';
 import { nommerChamps, nommerNoeud } from './meta';
 import { diceSpecSchema, enumNomme } from './valeurs';
+import { refs } from './ref';
 import { structureDuDomaine } from './interne/domaine';
 
 /** Délai d'une maladie, en dés et unité. LDB 20 l.10-14 */
@@ -22,3 +23,11 @@ export const dureeDeMaladieSchema = z.union([
   delaiDeMaladieSchema,
   nommerNoeud(enumNomme({ jusquAuTraitement: 'jusqu’au traitement' }), { label: 'jusqu’au traitement' }),
 ]);
+
+/** Une phase de la suite d'une maladie : sa durée et ses symptômes. Lustria 79 l.17-19 */
+export const phaseDeMaladieSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  duree: delaiDeMaladieSchema,
+  symptoms: refs('symptome', { min: 1 }),
+}), { duree: { label: 'durée' }, symptoms: { label: 'symptômes' } }), {
+  raison: 'la phase d’une maladie à symptômes successifs, que seul le document des maladies compose', ticket: 5480,
+});

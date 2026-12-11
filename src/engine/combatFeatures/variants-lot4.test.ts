@@ -1,22 +1,22 @@
 /**
  * Preuve de COMPORTEMENT — variantes réglées de `talents.json` (#563/#564). 4 provenances de lecture de
  * la MÊME variante, sur de VRAIES entités du catalogue (jamais un id synthétique) : (1) la capacité
- * MÉCANIQUE (`dispatch.ts`, `featuresOf` via `effectiveEntry`), (2) l'affichage Codex (le registre RÉEL
+ * MÉCANIQUE (`dispatch.ts`, `featuresOf` sur l'entrée effective du catalogue), (2) l'affichage Codex (le registre RÉEL
  * `noyau/codex/registry.ts`, prouvé par `src/noyau/codex/codex-talents-variantes.test.ts`), (3) le
  * câblage `combatFlow` (Frappe blessante →
  * `hasCritRollTwiceTalent`/`critRollTwiceFor`), (4) la table de NON-RÉGRESSION de la `CombatFeature`
  * effective de CHAQUE talent à variante (liste DÉRIVÉE du catalogue) sous la sémantique REPLACE. Chaque cas couvre les DEUX modes
  * (règle `combat-aa-avantage-groupe` active/inactive).
  */
+import { elanFixe } from '../elan.testkit';
 import { idsDeTest } from '../idsDeTest.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
 import { itemFromTrappingById, weaponFromItem } from '../items';
 import { resetRule, setRule } from '../../engine/policy';
-import { effectiveEntry } from '../variants';
 import { findTalentById, talents } from '../../data';
 import { slugId } from '../../data/schemas/slug';
 import type { Id } from '../../data/schemas/grammaire/ref';
-import { ALL_VARIANT_CARRIERS, ruleOf } from './variantesDeTalent.testkit';
+import { PORTEURS_DE_VARIANTE_REGLEE, ruleOf, talentEffectif } from './variantesDeTalent.testkit';
 import {
   hasStealAdvantage, stealsOneAdvantage, shieldReactionCost, shieldAdvantageLevel,
   retreatAdvantageCost, keptAdvantageOnDisengage, canDisengageWithLessAdvantage,
@@ -30,7 +30,7 @@ import { bonus } from '../characteristics';
 import type { CharKey, Combatant, Weapon } from '../types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../combattantDeTest.testkit';
 
-afterEach(() => { for (const id of ALL_VARIANT_CARRIERS) resetRule(ruleOf(id)); });
+afterEach(() => { for (const id of PORTEURS_DE_VARIANTE_REGLEE) resetRule(ruleOf(id)); });
 
 const w = (over: Partial<Weapon> = {}): Weapon =>
   ({ ...weaponFromItem(itemFromTrappingById('bouclier', idsDeTest)!), label: 'Bouclier', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [{ id: 'protectrice', value: 2 }], ...over });
@@ -39,14 +39,14 @@ function mk(names: string[], over: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
     id: 'h', label: 'H', kind: 'heros',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-    wounds: blessuresDeBase(12), advantage: 0, conditions: [],
+    wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [], talents: names.map((n) => ({ talentId: slugId(n), times: 1 })), movement: 4,
     ...over,
   }) as Combatant;
 }
 
-describe('provenance 1 — capacité MÉCANIQUE (dispatch.featuresOf, via effectiveEntry)', () => {
+describe('provenance 1 — capacité MÉCANIQUE (dispatch.featuresOf, sur l’entrée effective)', () => {
   it('Renversement (cas d’école) : LDB = vole TOUT ; mode groupe = vole 1 dans la réserve adverse', () => {
     const c = mk(['Renversement']);
     expect(hasStealAdvantage(c)).toBe(true);
@@ -119,7 +119,7 @@ describe('provenance 1 — capacité MÉCANIQUE (dispatch.featuresOf, via effect
 const VARIANT_TALENTS: Id<'talent'>[] = ['artilleur', 'battement', 'cavalier-emerite', 'coude-a-coude', 'distraire', 'frappe-blessante', 'fuite', 'impitoyable', 'porte-bouclier', 'rechargement-rapide', 'renversement'];
 
 describe('Fuite ! — l’entrée EFFECTIVE porte le `test` de la variante (#564, AA 13 l.64-68)', () => {
-  const eff = () => effectiveEntry(findTalentById('fuite')!);
+  const eff = () => talentEffectif('fuite');
 
   it('`test`, `desc`, `source` et `combat` basculent tous sur la forme AA', () => {
     expect(eff().test?.raw).toBe('Athlétisme quand vous Fuyez');
@@ -143,6 +143,9 @@ describe('provenance 3 — câblage combatFlow (Frappe blessante variante AA →
   });
 });
 
+/** Le Distraire du LDB, que la variante d'Aux Armes garde. LDB 10 l.364 ; AA 13 l.51 */
+const DISTRAIRE_DU_LDB: CombatFeature['distraire'] = { tests: [{ id: 'athletisme' }], contre: { id: 'calme' } };
+
 /**
  * provenance 4 — NON-RÉGRESSION du passage à la sémantique REPLACE (#564). La `CombatFeature` effective
  * attendue de CHAQUE talent à variante, dans les DEUX modes, est figée ici telle qu'elle était produite
@@ -154,7 +157,7 @@ const EFFECTIVE: Record<string, { off: CombatFeature | undefined; on: CombatFeat
   'battement': { off: { battement: true }, on: { battement: true } },
   'cavalier-emerite': { off: undefined, on: { fearSizeAsMount: true } },
   'coude-a-coude': { off: undefined, on: { transferWeight: 2 } },
-  'distraire': { off: { distraire: true }, on: { distraire: true } },
+  'distraire': { off: { distraire: DISTRAIRE_DU_LDB }, on: { distraire: DISTRAIRE_DU_LDB } },
   'frappe-blessante': { off: { critExtraWounds: true }, on: { critExtraWounds: false, critRollTwice: true } },
   'fuite': { off: { fleeBonus: true }, on: { fleeBonus: true, pursuitTargetBonus: true } },
   'impitoyable': {
@@ -171,15 +174,15 @@ const EFFECTIVE: Record<string, { off: CombatFeature | undefined; on: CombatFeat
 
 describe('provenance 4 — CombatFeature effective sous REPLACE, identique à la fusion d’avant (#564)', () => {
   it('couvre TOUS les talents à variante du catalogue (aucun oubli possible)', () => {
-    expect(ALL_VARIANT_CARRIERS).toEqual(Object.keys(EFFECTIVE).sort());
-    expect(VARIANT_TALENTS.every((id) => ALL_VARIANT_CARRIERS.includes(id))).toBe(true);
+    expect(PORTEURS_DE_VARIANTE_REGLEE).toEqual(Object.keys(EFFECTIVE).sort());
+    expect(VARIANT_TALENTS.every((id) => PORTEURS_DE_VARIANTE_REGLEE.includes(id))).toBe(true);
   });
 
   for (const [id, exp] of Object.entries(EFFECTIVE)) {
     it(`${id} — règle DÉSACTIVÉE puis ACTIVÉE`, () => {
-      expect(effectiveEntry(findTalentById(id)!).combat).toEqual(exp.off);
+      expect(talentEffectif(id).combat).toEqual(exp.off);
       setRule(ruleOf(id), true);
-      expect(effectiveEntry(findTalentById(id)!).combat).toEqual(exp.on);
+      expect(talentEffectif(id).combat).toEqual(exp.on);
     });
   }
 });
@@ -188,7 +191,7 @@ describe('provenance 4 — CombatFeature effective sous REPLACE, identique à la
  *  Aucune liste d'ids en dur — un porteur ajouté en donnée entre automatiquement dans les preuves. */
 function carriersDeclaring(field: 'max' | 'test') {
   return talents
-    .filter((t) => t.variants?.some((v) => field in v))
+    .filter((t) => t.variants?.some((v) => v.when.rule !== undefined && field in v))
     .map((t) => t.id);
 }
 
@@ -211,14 +214,14 @@ describe('provenance 5 — le Maxi EFFECTIF suit la variante (talentMaxById, AA 
       const base = findTalentById(id)!;
       expect(talentMaxById(c, id)).toBe(expectedMax(c, base.max));
       setRule(ruleOf(id), true);
-      const vMax = base.variants!.find((v) => 'max' in v)!.max;
+      const vMax = base.variants!.find((v) => v.when.rule !== undefined && 'max' in v)!.max;
       expect(talentMaxById(c, id)).toBe(expectedMax(c, vMax));
       expect(talentMaxById(c, id)).not.toBe(expectedMax(c, base.max)); // morsure : le Maxi CHANGE réellement
     });
 
     it(`${id} — talentMaxReached (le consommateur d'achat) applique le Maxi de la variante`, () => {
       const c = mkById(id);
-      const n = expectedMax(c, findTalentById(id)!.variants!.find((v) => 'max' in v)!.max)!;
+      const n = expectedMax(c, findTalentById(id)!.variants!.find((v) => v.when.rule !== undefined && 'max' in v)!.max)!;
       c.talents = [{ talentId: id, times: n }];
       expect(talentMaxReached(c, id)).toBe(false); // sous la base, le Maxi (Bonus de carac) est plus haut
       setRule(ruleOf(id), true);
@@ -244,7 +247,7 @@ describe('provenance 6 — la ligne « Tests » republiée est CONSOMMÉE par le
     const structurallyDifferent = JSON.stringify(vTest?.matches) !== JSON.stringify(base.test?.matches);
 
     it(`${id} — l'entrée effective porte les \`matches\` de la variante sous la règle`, () => {
-      const eff = () => effectiveEntry(findTalentById(id)!).test;
+      const eff = () => talentEffectif(id).test;
       expect(eff()?.matches).toEqual(base.test?.matches);
       setRule(ruleOf(id), true);
       expect(eff()?.matches).toEqual(vTest?.matches);
@@ -253,7 +256,7 @@ describe('provenance 6 — la ligne « Tests » republiée est CONSOMMÉE par le
     // Morsure PORTÉE PAR TOUS : la ligne « Tests » imprimée est un CONTENU consommé (fiche Codex,
     // `fact('Test', e.test?.raw)`) — elle doit réellement changer d'un mode à l'autre.
     it(`${id} — MORSURE : la ligne « Tests » EFFECTIVE change avec la règle`, () => {
-      const raw = () => effectiveEntry(findTalentById(id)!).test?.raw;
+      const raw = () => talentEffectif(id).test?.raw;
       const off = raw();
       setRule(ruleOf(id), true);
       expect(raw()).not.toBe(off);

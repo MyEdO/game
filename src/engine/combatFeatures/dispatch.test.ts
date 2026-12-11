@@ -59,9 +59,9 @@ describe('hasInstinctiveDiction / hasFocusHarmony (#317 — prévention d\'Impar
 
 describe('penaliteDeMainSecondaire : la valeur que l’attaque applique et que la fiche affiche', () => {
   it('sans Ambidextre −20 ; Ambidextre 1× −10 ; 2× 0 (LDB 14 l.78 ; LDB 10)', () => {
-    expect(penaliteDeMainSecondaire(mk([]))).toBe(-20);
-    expect(penaliteDeMainSecondaire(mk([{ name: 'Ambidextre', times: 1 }]))).toBe(-10);
-    expect(penaliteDeMainSecondaire(mk([{ name: 'Ambidextre', times: 2 }]))).toBe(0);
+    expect(penaliteDeMainSecondaire(mk([]))).toMatchObject({ value: -20 });
+    expect(penaliteDeMainSecondaire(mk([{ name: 'Ambidextre', times: 1 }]))).toMatchObject({ value: -10 });
+    expect(penaliteDeMainSecondaire(mk([{ name: 'Ambidextre', times: 2 }]))).toBeNull();
   });
 });
 

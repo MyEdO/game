@@ -13,9 +13,10 @@ import { rollLine, type RollLineParts } from './ligneDeJet';
 import { type FlowStakeId, type StakeRef, type SkillRef } from '../data';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import type { PlayerText } from '../i18n/playerText';
-import { cibleMesuree } from '../engine/tests';
+import { cibleMesuree, ISSUE_AVANT_LE_JET } from '../engine/tests';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { partyAssisted, peutTenter, soutenuPar, testValue, type SupportDetail } from '../engine/skills';
+import { type SupportDetail } from '../engine/skills';
+import { testeurDOffice } from './rollSeam';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import {
   besoinDuMode,
@@ -40,7 +41,7 @@ import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
 import type { Jeu } from './etat';
 import type { PendingHeal, PendingSurgery } from './pendings';
 import { refusEnCombat } from './verrousDeFiche';
-import { membresDeLaCompagnieDuGroupe, placeDuHeros } from './compagnies';
+import { placeDuHeros } from './compagnies';
 import { actorIn, betesHorsRencontre, ecrireActeur } from './monde/combatants';
 
 /** PNJ soigneur payant (effet `medicalAid`) : sa compétence + son tarif PAR ACTE. La Compétence est
@@ -100,22 +101,18 @@ export const pratiqueLActe = (c: Combatant, act: HealMode): boolean => act !== '
  *  s'y prend qu'au réglage `soins.test`. LDB 09 l.255-261 ; LDB 09 l.521-528 */
 export const TESTS_DE_L_INFIRMERIE = ['guerison', 'soin-aux-animaux'] as const satisfies readonly TestDeSoin[];
 
-/** Le soigneur du groupe pour l'acte `act` sur `patient`, soutenu par les autres (LDB 12), et le Test qu'il jette : le
- *  premier des `TESTS_DE_L_INFIRMERIE` qu'un héros qui pratique l'acte (`pratiqueLActe`) ouvre sur le patient
- *  (`refusDuTestDeSoin`) ; le héros `soigneurId` s'il le jette, sinon le meilleur. */
-export function bestHealerFor(party: Combatant[], act: HealMode, patient: Combatant, soigneurId?: IdDeHeros): { actor: Combatant; value: number; support: SupportDetail; test: TestDeSoin } | null {
+/** Le soigneur du groupe pour l'acte `act` sur `patient`, soutenu par les autres (LDB 12 l.187-200), et le Test qu'il
+ *  jette : le premier des `TESTS_DE_L_INFIRMERIE` qu'un héros qui pratique l'acte (`pratiqueLActe`) ouvre sur le patient
+ *  (`refusDuTestDeSoin`) ; le héros `soigneurId` s'il le jette, sinon le testeur d'office (`testeurDOffice`). */
+function bestHealerFor(party: Combatant[], act: HealMode, patient: Combatant, soigneurId?: IdDeHeros): { actor: Combatant; value: number; support: SupportDetail; test: TestDeSoin } | null {
   const ouvre = (h: Combatant, test: TestDeSoin) => pratiqueLActe(h, act) && refusDuTestDeSoin(h, act, { test, bandages: false }, patient) === null;
   const test = TESTS_DE_L_INFIRMERIE.find((x) => party.some((h) => ouvre(h, x)));
   if (!test) return null;
   const ids = IDS_DU_TEST_DE_SOIN[test];
   const pool = party.filter((h) => ouvre(h, test));
-  if (soigneurId === undefined) {
-    const meilleur = partyAssisted(pool, ids);
-    return meilleur && { ...meilleur, test };
-  }
-  const choisi = pool.find((h) => h.id === soigneurId && peutTenter(h, ids));
-  const soutenu = choisi && soutenuPar(pool, { actor: choisi, value: testValue(choisi, ids) }, ids);
-  return soutenu ? { ...soutenu, test } : null;
+  const membres = soigneurId === undefined ? pool : pool.filter((h) => h.id === soigneurId);
+  const soigneur = testeurDOffice({ membres, soutiens: () => pool }, ids, 'role');
+  return soigneur && { actor: soigneur.actor, value: soigneur.value, support: soigneur.support, test };
 }
 
 /** Enjeu servi par chaque acte de soin ; `chirurgie`/`reeducation` : celui de l'opération que l'acte arme. */
@@ -163,10 +160,6 @@ const plaiesDeLActe = (patient: Combatant, act: ActeOperatoire): Trauma[] =>
 
 /** L'état où l'infirmerie trouve ses patients : la compagnie du groupe et les bêtes qui le suivent. */
 export type EtatDesPatients = Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>;
-
-/** Les patients de l'infirmerie, fermée en combat : les membres de la compagnie du groupe, puis les bêtes qui le
- *  suivent (`betesHorsRencontre`). LDB 09 l.521 ; MyEdO/game#5251 ; #6145 */
-export const patientsDeLInfirmerie = (s: EtatDesPatients): Combatant[] => [...membresDeLaCompagnieDuGroupe(s), ...betesHorsRencontre(s)];
 
 /** Le patient `id` de l'infirmerie : un membre, à sa place (`placeDuHeros`, MyEdO/game#5251), ou une bête qui suit le
  *  groupe (#6145). */
@@ -282,7 +275,7 @@ export function soinDeLActe(s: EtatDesPatients & Pick<Jeu, 'medic'>, act: HealMo
   return {
     healerId: soigneur.id ?? 'pnj-soigneur', healerName: soigneur.label, targetId: patient.id,
     mode: act, intBonus: soigneur.intBonus, test: soigneur.test, bandagesDe: null, skillValue: soigneur.skill, support: soigneur.support,
-    difficulty, ligne, ...cibleMesuree(ligne), roll: null, success: false, sl: 0, ...(plaie ? { plaie } : {}),
+    difficulty, ligne, ...cibleMesuree(ligne), roll: null, ...ISSUE_AVANT_LE_JET, ...(plaie ? { plaie } : {}),
   };
 }
 
@@ -313,7 +306,7 @@ export function passeDeLOperation(s: EtatDesPatients & Pick<Jeu, 'medic'>): Pend
   const ligne = ligneDuSoigneur({ skill: sg.skill, support: sg.support, test: 'guerison' }, sg.difficulty);
   return {
     healerId: sg.healerId ?? 'pnj-soigneur', targetId: patient.id,
-    intBonus: sg.intBonus, ligne, ...cibleMesuree(ligne), roll: null, success: false, sl: 0, drCible: sg.drCible, cumDR: sg.cumDR,
+    intBonus: sg.intBonus, ligne, ...cibleMesuree(ligne), roll: null, ...ISSUE_AVANT_LE_JET, drCible: sg.drCible, cumDR: sg.cumDR,
   };
 }
 

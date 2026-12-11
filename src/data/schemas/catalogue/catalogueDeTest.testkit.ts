@@ -24,7 +24,8 @@ export function catalogueDeTest(livre: LivreDeTest): Catalogue {
 /** Le livre d'où `cat` a été composé : ses documents bruts (`bibliothequeDe`) et ses règles, à étendre en un autre livre. */
 export const livreDe = (cat: Catalogue): LivreDeTest => ({ ...bibliothequeDe(cat), regles: cat.composition.regles });
 
-/** Les règles optionnelles que tout jet et tout dégât lisent (`rule`) : un livre dont la suite joue un flux les déclare. */
+/** Les règles optionnelles que tout jet, tout dégât et toute vue lisent (`rule`, `regle`) : un livre dont la suite joue un
+ *  flux les déclare. */
 export const REGLES_DES_FLUX: NonNullable<LivreDeTest['reglesOptionnelles.json']> = [
   { type: 'reglesOptionnelles', id: 'test-bandes-auto', label: 'Réussite / échec automatiques', ref: 'LDB 12 l.28/32',
     group: 'Tests', kind: 'mode', default: 'normal', options: ['normal', 'inverted', 'off'] },
@@ -44,6 +45,12 @@ export const REGLES_DES_FLUX: NonNullable<LivreDeTest['reglesOptionnelles.json']
     group: 'Combat', kind: 'mode', default: 'figurants', options: ['figurants', 'tous', 'off'] },
   { type: 'reglesOptionnelles', id: 'combat-aa-avantage-groupe', label: 'Avantage de groupe (Aux Armes)', ref: 'AA 11 l.3-100',
     group: 'Combat', kind: 'flag', default: false },
+  { type: 'reglesOptionnelles', id: 'eclairage-seuil-de-vue', label: 'Seuil d’éclairement de la vue', ref: 'LDB 74 l.58',
+    group: 'Combat', kind: 'param', default: 0.18, min: 0, max: 1 },
+  { type: 'reglesOptionnelles', id: 'eclairage-seuil-pleine-lumiere', label: 'Seuil de pleine lumière', ref: 'CRB 036 l.160',
+    group: 'Combat', kind: 'param', default: 0.5, min: 0, max: 1 },
+  { type: 'reglesOptionnelles', id: 'espace-clos-seuil', label: 'Seuil de l’espace clos', ref: 'LDB 14 l.74',
+    group: 'Combat', kind: 'param', default: 6, min: 1, max: 8 },
 ];
 
 /** Portée qu'aucun objet n'ouvre (`ouvrirPortees`) : sa feuille admet un id absent du registre sans le juger. */
