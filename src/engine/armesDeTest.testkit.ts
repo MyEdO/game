@@ -55,12 +55,14 @@ export const REGLE_AA_ARMEMENT: Regle = {
   group: 'Combat', kind: 'flag', default: false,
 };
 
-/** Les règles optionnelles qu'une passe d'armes lit, au-delà de celles de tout jet. LDB 14 l.95 ; LDB 62 l.172 */
+/** Les règles optionnelles qu'une passe d'armes lit, au-delà de celles de tout jet. LDB 14 l.95 ; LDB 62 l.172 ; CRB 036 l.195 */
 export const REGLES_DU_COMBAT: readonly Regle[] = [
   ...REGLES_DES_FLUX,
   { type: 'reglesOptionnelles', id: 'combat-plafond-malus-difficulte', label: 'Plafond des malus de Difficulté', ref: 'LDB 14 l.95', group: 'Combat', kind: 'param', default: 30, min: 0, max: 100 },
   { type: 'reglesOptionnelles', id: 'combat-plafond-bonus-difficulte', label: 'Plafond des bonus de Difficulté', ref: 'LDB 14 l.95', group: 'Combat', kind: 'param', default: 60, min: 0, max: 100 },
   { type: 'reglesOptionnelles', id: 'combat-longueur-arme', label: 'Longueur d’arme', ref: 'LDB 62 l.172', group: 'Combat', kind: 'flag', default: false, coeur: '4e' },
+  { type: 'reglesOptionnelles', id: 'encercle-seuil', label: 'Seuil de l’Encerclé', ref: 'CRB 036 l.195', maison: 'fixture', group: 'Combat', kind: 'param', default: 3, min: 2, max: 8, coeur: '5e' },
+  { type: 'reglesOptionnelles', id: 'encercle-seuil-espace-clos', label: 'Seuil de l’Encerclé en espace clos', ref: 'CRB 036 l.195', maison: 'fixture', group: 'Combat', kind: 'param', default: 2, min: 1, max: 8, coeur: '5e' },
 ];
 
 /** Les États qu'une passe d'armes consulte sur ses combattants. */
