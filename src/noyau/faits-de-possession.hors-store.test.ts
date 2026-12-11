@@ -167,3 +167,44 @@ describe('l’achat d’unités (P1)', () => {
     expect(possessions(entrees)).toEqual(uids.map((uid) => ({ cible: 'a', valeur: 1, objet: { possession: { id: uid, nom: expect.any(String) } } })));
   });
 });
+
+describe('les entrées dites par un fait (P2)', () => {
+  it('l’Effet `giveTrapping` et l’op `giveTrapping` d’un même objet disent la même forme de fait, au nombre d’unités', () => {
+    const a = heros('a', 'Anna');
+    set({ party: [a] });
+    const parLEffet = possessions(ajoutees(() => applyEffects(get, set, [{ type: 'giveTrapping', objet: { id: OBJET }, heroId: 'a' }])));
+    const parLOp = possessions(applyOps(structuredClone(a), [{ op: 'giveTrapping', objet: { id: OBJET } }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: CAT }));
+    expect(parLEffet).toEqual([{ cible: 'a', valeur: 1, objet: { trapping: OBJET, nom: nomDe(OBJET) } }]);
+    expect(parLOp).toEqual(parLEffet);
+  });
+
+  it('l’Effet `giveTrapping` à un héros absent dit sa conséquence perdue et ne donne rien', () => {
+    set({ party: [heros('a', 'Anna')] });
+    const entrees = ajoutees(() => applyEffects(get, set, [{ type: 'giveTrapping', objet: { id: OBJET }, heroId: 'absent' }]));
+    expect(entrees).toEqual([expect.objectContaining({ sorte: 'consequencePerdue', absent: 'cible' })]);
+    expect(get().party[0].items).toEqual([]);
+  });
+
+  it('l’Effet `givePossession` dit +1 de la Possession, à son uid au registre', () => {
+    set({ party: [heros('a', 'Anna')] });
+    const bete = { type: 'statblock', label: 'Bête de la fixture', char: { force: 30, endurance: 30 }, traits: [] };
+    const entrees = ajoutees(() => applyEffects(get, set, [{ type: 'givePossession', nature: 'bete', ref: { custom: bete }, heroId: 'a' } as Effect]));
+    const [mule] = get().possessions;
+    expect(possessions(entrees)).toEqual([{ cible: 'a', valeur: 1, objet: { possession: { id: mule.uid, nom: 'Bête de la fixture' } } }]);
+  });
+
+  it('la commande livrée à l’ouverture de l’intermède dit +1 de l’objet commandé, sous « Passer commande » (LDB 23 l.182)', () => {
+    enScene([heros('a', 'Anna')]);
+    set({ pendingOrders: [{ heroId: 'a', trappingId: OBJET }] } as never);
+    const entrees = ajoutees(() => get().ouvrirLInterlude(1));
+    expect(possessions(entrees)).toEqual([{ cible: 'a', valeur: 1, objet: { trapping: OBJET, nom: nomDe(OBJET) } }]);
+    expect(entrees.find((e) => e.sorte === 'fait')).toMatchObject({ source: { libelle: 'Passer commande' } });
+  });
+
+  it('l’achat d’un composant dit EXACTEMENT l’argent payé et le composant reçu, sous le Sort (LDB 46 l.113)', () => {
+    set({ party: [{ ...heros('m', 'Mage', [], 10000), spells: [SORT] }] });
+    const entrees = ajoutees(() => get().acheterLaComposante('m', SORT));
+    expect(entrees.map((e) => (e.sorte === 'fait' ? [e.fait.genre, Number(e.fait.valeur) > 0] : e.sorte))).toEqual([['argent', false], ['possession', true]]);
+    expect(entrees.map((e) => e.sorte === 'fait' && e.source)).toEqual([{ entite: { kind: 'sort', id: SORT } }, { entite: { kind: 'sort', id: SORT } }]);
+  });
+});

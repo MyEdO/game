@@ -26,6 +26,7 @@ import {
   canStow,
   isOffHandEligible,
   setADeuxMains,
+  unitesDeLObjet,
 } from '../engine/items';
 import type { Possession } from '../engine/possession';
 import { possessionLabel } from '../engine/possession';
@@ -115,7 +116,7 @@ import {
   totalDesBourses,
 } from './bourseFlow';
 import { gagesHebdo, semaineCourante } from '../engine/gages';
-import { entreeDeFait, faitDArgent, faitDeGages, faitDePx } from '../engine/faits';
+import { entreeDeFait, faitDArgent, faitDeGages, faitDePossession, faitDePx, objetPossede } from '../engine/faits';
 import { ensureBourse, bourseOf, withBourseMoney } from '../engine/bourse';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
@@ -731,7 +732,8 @@ export function acheterLaComposante(get: Get, set: Set, heroId: string, spellId:
   );
   payWithAllocation(get, set, { debits: soloPayer(heroId, cost), motif: 'composant' });
   set((s) => ecrireActeur(s, heroId, (h) => avecObjet(h, { ...objet, sortLie: spellId }, cat)));
-  get().ecrireAuJournal(ligneDeTexte(t('pf.componentBought', { name: nomDe(hero!), spell: sp.label, money: formatMoney(cost) })));
+  const source = { entite: { kind: 'sort', id: spellId } } as const;
+  get().ecrireAuJournal([entreeDeFait(hero!, faitDArgent(hero!, -toBrass(cost)), source), entreeDeFait(hero!, faitDePossession(hero!, objetPossede(objet), unitesDeLObjet(objet)), source)]);
 }
 
 /** L'entrée de catalogue que crée l'achat d'un composant. LDB 46 l.113 */

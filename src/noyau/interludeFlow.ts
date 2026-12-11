@@ -10,7 +10,7 @@ import { ecrireActeur } from './monde/combatants';
 import type { Jeu } from './etat';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import type { CloturesDuJet } from './rollFlowSpecs';
-import { entreeDeFait, faitDArgent, type Applique } from '../engine/faits';
+import { entreeDeFait, faitDArgent, faitDePossession, objetPossede, type Applique } from '../engine/faits';
 import { garanti } from '../lib/garanti';
 import { battleRng } from './battleRng';
 import { d10, roll, rollDice } from '../engine/dice';
@@ -77,7 +77,7 @@ import {
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { evalCondition, lierLesTirages } from '../engine/flowCore';
 import { apportAtteint, avecLaBenediction, etablissementsBatis, niveauEnVue, structuresVacantes } from '../engine/croissances';
-import { contexteDeNaissanceDObjet, itemFromTrappingRef, itemFromTrappingById, recevoirLObjet } from '../engine/items';
+import { contexteDeNaissanceDObjet, itemFromTrappingRef, itemFromTrappingById, recevoirLObjet, unitesDeLObjet } from '../engine/items';
 import type { IdDeDepot } from './designations';
 import { sleepParty } from './restFlow';
 import { reglerLesGages } from './gages';
@@ -162,7 +162,7 @@ import { skillCharacteristicById } from '../engine/character';
 import { applyTalentAcquisition, maximaDesReserves, reporterLaHausseDesMaxima } from '../engine/talentEffects';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, offertASonEdition, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
-import { qualityRefLabel, refLabel, skillInstanceLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
+import { refLabel, skillInstanceLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { effectTableDie, findEffectTableById, rangeesNommees } from '../data/schemas/catalogue/effectTables';
 import { idDObjet } from '../data/schemas/catalogue/objets';
@@ -455,7 +455,8 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
     const it = hero ? itemFromTrappingById(o.trappingId, get().forgerUnId, undefined, contexteDeNaissanceDObjet(hero, cat), cat) : null;
     if (hero && it) {
       recevoirLObjet(hero, it, cat);
-      lines.push(ligneDeTexte(msg('if.orderDelivered', { name: nomDe(hero), label: trappingLabelOf(o.trappingId, cat) })));
+      const commande = activiteDuVerbe(hero, 'commande', cat);
+      lines.push(entreeDeFait(hero, faitDePossession(hero, objetPossede(it), unitesDeLObjet(it)), commande ? { entite: { kind: 'activite', id: commande.id } } : { libelle: msg('interlude.commande') }));
     }
   }
   const baseLeft = Math.min(3, w); // « 1/semaine, max 3 » (LDB 23 l.5)
@@ -710,8 +711,6 @@ const activitySource = (pa: PendingActivity): EffectSource | undefined =>
 
 /** Libellé d'affichage d'un trapping de catalogue par id (repli sur l'id). */
 const trappingLabelOf = (id: string, cat: Catalogue): string => entreeDe('trappings', id, cat)?.label ?? id;
-/** Libellé d'affichage d'une qualité runtime (id → label, ex. « solide » → « Solide »). */
-const craftQualLabel = (id: string, cat: Catalogue): string => qualityRefLabel({ id }, cat);
 
 /** Engage un Artisanat : Compétence Métier, matériaux payés avant l'Activité ; l'engagement n'en consomme
  *  aucune (verdict `refusDArtisanat`, que juge le choix `pratiquer`). LDB 23 l.76 */
@@ -1026,19 +1025,11 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       const { total: drDone, done, echoue } = garanti(progresDActivite(pa, cat), h.id, 'cible d’Artisanat');
       if (done) {
         const it = itemFromTrappingRef({ id: h.craft.trappingId, qualities: [...h.craft.atouts, ...h.craft.defauts].flatMap((id) => { const q = entreeDe('qualities', id, cat); return q ? [{ id: q.id }] : []; }) }, get().forgerUnId, undefined, contexteDeNaissanceDObjet(h, cat), cat);
-        if (it) {
-          recevoirLObjet(h, it, cat);
-        }
-        const atL = h.craft.atouts.map((id) => craftQualLabel(id, cat));
-        const dfL = h.craft.defauts.map((id) => craftQualLabel(id, cat));
-        const doneLabel = trappingLabelOf(h.craft.trappingId, cat);
         h.craft = undefined;
-        return {
-          lines: [ligneDeTexte(msg('if.craftDone', {
-            name: nomDe(h), label: doneLabel,
-            atouts: atL.length ? ` (${atL.join(', ')})` : '', defauts: dfL.length ? ` [${dfL.join(', ')}]` : '',
-          }))],
-        };
+        if (!it) return { lines: [] };
+        recevoirLObjet(h, it, cat);
+        const artisanat = activitySource(pa);
+        return { lines: [entreeDeFait(h, faitDePossession(h, objetPossede(it), unitesDeLObjet(it)), artisanat ? { entite: artisanat } : undefined)] };
       }
       const advanceLabel = trappingLabelOf(h.craft.trappingId, cat);
       if (echoue) { // CRB 076 l.113

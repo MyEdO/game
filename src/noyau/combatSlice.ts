@@ -1853,8 +1853,8 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!ent || !pickable) return void refuserGesteDuSiege(get, set, t('pf.ramasserInconnu'));
       if (!active.pos || !aPorteeDe(active.pos, ent)) return void refuserGesteDuSiege(get, set, t('pf.ramasserHorsDePortee', { item: pickable.label }));
       if (s.objetsAuSol[entityId]) {
-        const label = ramasserDuSol(get, set, entityId, active.id);
-        set({ battle: { ...markActed(get, set), action: null, log: [...get().battle!.log, evDAction('objet', 'ramassage', ligneDeTexte(t('cs.pickup', { name: nomDe(active), label })), active.id)] } });
+        const faits = ramasserDuSol(get, set, entityId, active.id);
+        set({ battle: { ...markActed(get, set), action: null, log: [...get().battle!.log, ...faits.map((e) => evDAction('objet', 'ramassage', e, active.id))] } });
         bus.emit(EVT.SCENE_DIRTY);
         return;
       }
