@@ -254,7 +254,7 @@ import { emporterLesObjets, normaliserLesAppuis } from './monde/poseDuDecor';
 import { nomDe } from '../engine/nom';
 import { hasActiveFlag } from '../engine/activeFlags';
 import { compagnieParId, effectifDeLaCompagnie, positionDuGroupe, refusAutreLieu, refusEnRoute, type CampsDeLaRencontre } from './compagnies';
-import { campDuJet, entreeDeConsequencePerdue, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, entreeDeConsequencePerdue, entreeDeNarration, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 
 // Effets de scène/campagne (`Effect[]`) appliqués par le store : le grand `applyEffects`
 // (setFlag/journal/dons/transitions/tests/soins…) + la brique de butin ATTRIBUABLE
@@ -391,7 +391,8 @@ export function checkTriggers(get: Get, set: SetFn) {
     && inRect(partyPos, trig.rect) && (trig.rect.z ?? 0) === (partyPos.z ?? 0));
   for (let i = 0; i < dansLaZone.length; i++) {
     const trig = dansLaZone[i];
-    if (trig.when && !evalCondition(trig.when, condCtx(get))) continue;
+    const etat = get();
+    if (trig.when && !evalCondition(trig.when, conditionCtxDe(etat), etat.catalogue)) continue;
     if (trig.once) flags[`__trigger_${trig.id}`] = true;
     set({ flags: { ...flags } });
     const issue = runFlow(get, set, trig.flow, t('eff.titreDeDecouverte'));
@@ -1523,7 +1524,7 @@ export function previsualiserLeTest(
   if ('refus' in candidat) return undefined;
   const { base, mods, difficulty, teste } = candidat;
   const ligne = { ...cibleMesuree(candidat), base, mods, difficulty };
-  return { ligne, chances: probabiliteDeReussite(cibleDe(ligne)), teste };
+  return { ligne, chances: probabiliteDeReussite(cibleDe(ligne), undefined, cat), teste };
 }
 
 /** Ouvre la modale d'un Test de compétence — SOURCE UNIQUE (le nœud Flow `test` ET `Effect.test` y
@@ -1692,7 +1693,7 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
     // Vidange FINALE : la pile est vide, il n'y a plus de suite à confier — le signal est rendu tel quel
     // à l'appelant, à qui de décider (c'est lui qui sait s'il enchaîne quelque chose).
     fin: flush,
-  });
+  }, get().catalogue);
 }
 
 /** Ce que fait une branche de choix, en prose joueur : la conséquence chiffrée (valeurs liées déjà tirées) se
@@ -2200,7 +2201,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     group: 'Narration', label: libelleEffet('journal'), icon: 'journal/detail',
     make: () => ({ type: 'journal', desc: undefined, descRef: undefined, adapteDe: undefined }),
     refusDOuverture: sansRefus,
-    apply: (e, env) => { if (e.desc) env.get().ecrireAuJournal(ligneDeTexte(e.desc)); },
+    apply: (e, env) => { if (e.desc) env.get().ecrireAuJournal(entreeDeNarration(dataLabel(e.desc))); },
   },
   document: {
     group: 'Narration', label: libelleEffet('document'), icon: 'fichier/document',
@@ -2482,7 +2483,8 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     refusDOuverture: sansRefus,
     apply: (_e, env) => {
       // Début de session (LDB 17 l.41) : Chance regagnée jusqu'au maximum = Destin actuel.
-      env.set((s: Jeu) => ecrireActeur(s, idsDuGroupe(s), (h) => restoreFortune([h])[0]));
+      const { catalogue } = env.get();
+      env.set((s: Jeu) => ecrireActeur(s, idsDuGroupe(s), (h) => restoreFortune([h], catalogue)[0]));
       env.get().ecrireAuJournal(ligneDeTexte(t('eff.fortuneRestauree')));
     },
   },
@@ -2790,7 +2792,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   inflictPsychology: {
     group: 'Afflictions', label: libelleEffet('inflictPsychology'), icon: 'drapeau/peur',
     make: () => ({ type: 'inflictPsychology', kind: 'peur', indice: 1, label: 'Une vision terrifiante', target: 'groupe' }),
-    refusDOuverture: (e, s) => refusSansCible(exposesALaPsychologie(effectTargets(s, e.target ?? 'groupe', e.heroId))),
+    refusDOuverture: (e, s) => refusSansCible(exposesALaPsychologie(effectTargets(s, e.target ?? 'groupe', e.heroId), catalogueDu(s))),
     apply: (e, env) => {
       // Source de Peur/Terreur SCÉNIQUE (apparition, présage) : MÊME cascade de Tests de Calme que la
       // Psychologie de rencontre (`openScriptedPsych`, applier 'psychologieDeRencontre' partagé) — jamais un jet
@@ -3294,7 +3296,8 @@ function solderLesObjectifs(get: Get, set: SetFn, soldes: readonly Objective[]):
 
 /** Solde chaque objectif dont le `quand` est vrai (#5213). */
 function solderLesObjectifsAtteints(get: Get, set: SetFn): void {
-  solderLesObjectifs(get, set, get().objectives.filter((o) => o.quand && evalCondition(o.quand, condCtx(get))));
+  const etat = get();
+  solderLesObjectifs(get, set, etat.objectives.filter((o) => o.quand && evalCondition(o.quand, conditionCtxDe(etat), etat.catalogue)));
 }
 
 /** Couture UNIQUE des Conditions d'état authorées (#717, #5213) : le `quand` d'un objectif puis la CLÔTURE du
@@ -3482,7 +3485,7 @@ export const TABLES = {
       // Cible introuvable = conséquence PERDUE : elle se DIT, comme la coque disparue (`ctxRepris`).
       if (!hero) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       const chute: Applique = [];
-      applyFall(hero, metres, step.de.result.total, chute);
+      applyFall(hero, metres, step.de.result.total, chute, get().catalogue);
       set(touchActors(get()));
       return { applique: [ligneDeTexte(t('eff.chuteDeLaCible', { name: nomDe(hero), m: metres })), ...chute] };
     },

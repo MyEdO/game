@@ -8,7 +8,7 @@ import { hasTraitKey } from './traits/dispatch';
 import type { Combatant } from './types';
 import { combattantDeTest, type SurchargeDeCombattant, blessuresSurLeProfil } from './combattantDeTest.testkit';
 import { desDuTest } from './dice.testkit';
-import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 // Forme bestiale (LDB 48) : `polymorphOps` (charMod + grantTrait, auto-restitués à l'expiration).
 const source = { book: 'livre-de-base', page: 315 };
@@ -66,10 +66,6 @@ describe('polymorphOps — Forme bestiale', () => {
     expect(effectiveChar(c, 'dexterite', cat)).toBe(45);
   });
 
-  it('une créature absente du catalogue ne donne qu’une narration', () => {
-    expect(polymorphOps(dummy({}), 'bete-absente', cat).map((o) => o.op)).toEqual(['narrative']);
-  });
-
   it('reprend sa vraie forme à l’expiration (Caractéristiques restaurées, Traits retirés)', () => {
     const c = dummy({});
     applyOps(c, polymorphOps(c, 'bete-grande', cat), ctx('Forme bestiale', 1));
@@ -77,6 +73,21 @@ describe('polymorphOps — Forme bestiale', () => {
     expect(effectiveChar(c, 'force', cat)).toBe(30);
     expect(effectiveChar(c, 'agilite', cat)).toBe(40);
     expect(hasTraitKey(c.traits, 'morsure')).toBe(false);
+  });
+});
+
+describe('op `polymorph` : la métamorphose est un fait `effet`, après les `charMod` et `grantTrait` (#4574 ; LDB 48 l.23)', () => {
+  /** MUTATIONS : développer la forme sous `catalogueDuProcessus()` plutôt que sous le catalogue du ctx (ops.ts, `polymorph`)
+   *  — la créature du seul catalogue du ctx est introuvable et `garanti` lève ; retirer `appliquer(o, …)` — aucun fait
+   *  `polymorph`. */
+  it('la créature du seul catalogue du ctx pose ses `charMod`, ses `grantTrait`, puis UN fait `polymorph` à la durée du sort, sans ligne', () => {
+    const c = dummy({});
+    const grande = idDeFixtureSousCatalogue('creature', 'bete-grande', undefined, cat);
+    const a = applyOps(c, [{ op: 'polymorph', creature: { id: grande } }], ctx('Forme bestiale', 3));
+    expect(a.map((e) => (e.sorte === 'fait' && e.fait.genre === 'effet' ? e.fait.op.op : e.sorte))).toEqual(['charMod', 'charMod', 'charMod', 'charMod', 'grantTrait', 'grantTrait', 'polymorph']);
+    expect(a[a.length - 1]).toEqual(expect.objectContaining({
+      sorte: 'fait', fait: expect.objectContaining({ genre: 'effet', cible: 'x', op: { op: 'polymorph', creature: { id: 'bete-grande' } }, valeur: 1, duree: { rounds: 3 } }),
+    }));
   });
 });
 

@@ -22,6 +22,7 @@ export type RecapTone = 'reussite' | 'echec' | 'neutre';
 type HabitCommun = { deFixe?: true; rattache?: true };
 
 type DetailDeDonnee =
+  | { nature: 'prose' }
   | { nature: 'evenementRegional' | 'rangeeCommune'; jet: number; libelle: PlayerText }
   | { nature: 'especeTiree' | 'carriereTiree'; jet: number }
   | { nature: 'recolteSansRegion' | 'prixDesAlimentsSansRegion' }
@@ -216,7 +217,8 @@ export type FaitDuGrappin =
  *  `etenduEchoue` : le Test étendu dont l'échec ramène le cumul à zéro, `objet` ce qu'il vise et `porteur` qui le mène, tels
  *  que le groupe les connaît. CRB 076 l.113 ; `sansObjet` : une op restée sans objet sur le porteur `nom`, et sa `raison`.
  *  `consequencePerdue` : la conséquence de `source` non appliquée parce que ce qu'elle visait, la cible ou le navire
- *  (`absent`), n'est plus en jeu. */
+ *  (`absent`), n'est plus en jeu. `narration` : une prose d'auteur de la donnée, dite telle quelle, `nombre` le nombre
+ *  tiré qu'elle annonce. */
 export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'ligne'; texte: string; ton?: RecapTone; icone?: IconId }
   | { sorte: 'fait'; fait: FaitApplique; nom: PlayerText; source?: SourceDuFait }
@@ -251,6 +253,7 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'etenduEchoue'; etendu: 'ouvrage' | 'rituel'; porteur: PlayerText; objet: PlayerText }
   | { sorte: 'sansObjet'; nom: PlayerText; raison: RaisonSansObjet }
   | { sorte: 'consequencePerdue'; source: SourceDuFait; absent: 'cible' | 'navire' }
+  | { sorte: 'narration'; texte: PlayerText; nombre?: number }
 );
 
 /** Une entrée `coup` : un coup d'arme ou de Projectile que l'hôte rédige. */
@@ -270,6 +273,9 @@ export const ligneDeTexte = (texte: string, habit: HabitDeLEntree = {}): EntreeL
   ...(habit.icone ? { icone: habit.icone } : {}),
   ...(habit.rattache ? { rattache: true } : {}),
 });
+
+/** L'entrée `narration` de la prose d'auteur `texte`, dite telle quelle. */
+export const entreeDeNarration = (texte: PlayerText): EntreeDuJournal => ({ sorte: 'narration', texte });
 
 /** L'entrée de la conséquence de `source` non appliquée, ce qu'elle visait (`absent`) n'étant plus en jeu. */
 export const entreeDeConsequencePerdue = (source: SourceDuFait, absent: 'cible' | 'navire'): EntreeDuJournal => ({ sorte: 'consequencePerdue', source, absent });

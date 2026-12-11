@@ -52,6 +52,7 @@ import { findCargoEntryById, isEchangeable } from '../engine/cargo';
 import { type LandMarketProfile } from '../engine/landCargo';
 import { isTradeHubEntry } from '../engine/cargo';
 import type { RestPlaces } from './restFlow';
+import { catalogueDu } from '../engine/catalogueDu';
 import { evalCondition, type ConditionCtx } from '../engine/flowCore';
 import { libelleOuAbsence } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -190,7 +191,9 @@ export type MapRoute = MapRouteTrace & Acces;
 /** La raison de la fermeture de l'accès `acces` sous `ctx`, ou `null` : il est ouvert. Source unique du verdict d'un
  *  accès réservé (`Acces`), route, établissement et offre ; `when` posé exige `refus` (`refuserLAccesMuet`). PUR. */
 export function refusDAcces(acces: Pick<Offre, 'when' | 'refus'>, ctx: ConditionCtx): string | null {
-  return acces.when !== undefined && !evalCondition(acces.when, ctx) ? garanti(acces.refus, 'refus', 'accès réservé').texte : null;
+  return acces.when !== undefined && !evalCondition(acces.when, ctx, catalogueDu({ catalogue: ctx.monde?.cat }))
+    ? garanti(acces.refus, 'refus', 'accès réservé').texte
+    : null;
 }
 
 /** La route `route` dessert-elle le mode `mode` : un de ses modes, ou la selle là où elle offre la marche. Source
@@ -758,7 +761,9 @@ export function routesEtat(
  *  liste de lieux offerte au joueur (rendu, cadrage). `ctx` absent : aucune
  *  évaluation, tous les lieux sont rendus. */
 export function visiblePlaces(map: WorldMap, ctx?: ConditionCtx): MapPlace[] {
-  return map.places.filter((p) => p.when == null || ctx == null || evalCondition(p.when, ctx));
+  return map.places.filter((p) =>
+    p.when == null || ctx == null || evalCondition(p.when, ctx, catalogueDu({ catalogue: ctx.monde?.cat })),
+  );
 }
 
 /** Routes que la carte du monde TRACE et rend cliquables depuis `placeId`, dans l'ordre de `map.routes` :

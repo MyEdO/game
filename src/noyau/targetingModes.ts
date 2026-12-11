@@ -37,7 +37,7 @@ import { healableTargets, modesDOuverture, soinDOuverture } from '../engine/heal
 import { libelleDeTest } from './jetsEnVue';
 import { garanti } from '../lib/garanti';
 import { dispellableSpellsOn, type DispellableSpell } from '../engine/dispel';
-import { entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { isInanimate, isStructure, structureImmune } from '../engine/structures';
 import { overcastSourceOf } from '../engine/overcast';
@@ -220,15 +220,15 @@ export type SpellAffinity = 'ennemi' | 'allie' | 'tout';
  *  (`spellOpsVisees`) de dégâts → 'ennemi' ; sinon des ops visées hostiles seules → 'ennemi', bénéfiques seules →
  *  'allie' ; mixtes, narratives ou sans op classée → 'tout'. Polarité des ops : les classificateurs signés de l'IA (`opIsDamage`, `opIsHostileControl`,
  *  `opIsBeneficial`), source unique. #6035 */
-export function spellAffinity(spell: EntreeDuDataset<'spells'>): SpellAffinity {
+export function spellAffinity(spell: EntreeDuDataset<'spells'>, cat: Catalogue): SpellAffinity {
   if (spell.opposed?.garde || effetParRelation(spell.effects)) return 'tout';
   if (isMagicMissile(spell) || spell.opposed || spell.breathAttack) return 'ennemi';
   // Attaques en chaîne porte son rebond en op `on:'caster'`, invisible au scan 'target' mais OFFENSIF → ciblage ennemi.
   if (spellOps(spell.effects, 'caster').some((o) => o.op === 'chain')) return 'ennemi';
   const ops = spellOpsVisees(spell.effects, 'target');
   if (ops.some(opIsDamage)) return 'ennemi';
-  const hostile = ops.some(opIsHostileControl);
-  const benefique = ops.some(opIsBeneficial);
+  const hostile = ops.some((op) => opIsHostileControl(op, cat));
+  const benefique = ops.some((op) => opIsBeneficial(op, cat));
   return hostile === benefique ? 'tout' : hostile ? 'ennemi' : 'allie';
 }
 
@@ -296,7 +296,7 @@ function castAffordance(get: Get, active: Combatant, target: Combatant): HoverTa
   const missile = isMagicMissile(spell);
   // Côté ciblable dérivé de l'EFFET du sort (spellAffinity), non du seul flag Projectile : un sort
   // offensif non-Projectile (Choc, Sommeil…) se cible sur l'ennemi, comme le tir.
-  const aff = spellAffinity(spell);
+  const aff = spellAffinity(spell, cat);
   const enemyOk = target.kind !== active.kind && !isOutOfAction(target, cat);
   const allyOk = target.kind === active.kind && !target.dead && !target.outOfRencontre;
   if (!(aff === 'ennemi' ? enemyOk : aff === 'allie' ? allyOk : enemyOk || allyOk))
@@ -351,7 +351,7 @@ export function gesteAuTestDArme(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, a
  * passent tous deux par ici — sinon ils annoncent deux armes, donc deux Difficultés, pour un seul clic.
  */
 export function apercuDuGeste(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, active: Combatant, target: Combatant, option: AttackOption, dest?: Pt): AttackPreview {
-  const weapon = (option.freeKind ? armeDeLaGratuite(active, option.freeKind, option.weaponUid, get().catalogue) : null) ?? undefined;
+  const weapon = (option.freeKind ? armeDeLaGratuite(active, option.freeKind, option.weaponUid, catalogueDu(get())) : null) ?? undefined;
   const attaquant = { ...active, ...(dest ? { pos: dest } : {}) };
   poserLElan(attaquant, avantageApresDepense(get, active, option.cost.advantage ?? 0));
   return previewAttack(get, attaquant, target, undefined, { weaponUid: option.weaponUid, weapon });
@@ -413,9 +413,9 @@ export function refusDAttaque(get: Get, active: Combatant, target: Combatant, op
   }
   if (plan.kind === 'bloque') {
     const p = previewAttack(get, active, target, undefined, { weaponUid: option.weaponUid });
-    return { reason: p.blocked ? 'los' : p.kind === 'melee' && isEngaged(active, battle.combatants) ? 'engaged' : 'range', texte: plan.reason };
+    return { reason: p.blocked ? 'los' : p.kind === 'melee' && isEngaged(active, battle.combatants, cat) ? 'engaged' : 'range', texte: plan.reason };
   }
-  if (plan.kind === 'attaque' && !option.freeKind && !ft && !isInanimate(target) && !cibleDeMeleeOuverte(active, target, battle.combatants)
+  if (plan.kind === 'attaque' && !option.freeKind && !ft && !isInanimate(target) && !cibleDeMeleeOuverte(active, target, battle.combatants, cat)
     && previewAttack(get, active, target, undefined, { weaponUid: option.weaponUid }).kind === 'melee') {
     return { reason: 'engaged', texte: t('cs.refusEngageAilleurs', { name: nomDe(active), foe: nomDe(target) }) };
   }
@@ -435,8 +435,8 @@ function planDuGeste(get: Get, active: Combatant, target: Combatant, option: Att
 
 /** `target` est-il une cible d'attaque de `active` : le camp ADVERSE (camp relatif ; soin et sort ont leurs modes), ou un
  *  combattant que vise sa pulsion d'attaque (`ciblesDePulsion`). LDB 21 l.21 ; #3045 */
-function cibleDAttaque(battle: Pick<BattleState, 'combatants'>, active: Combatant, target: Combatant): boolean {
-  return target.kind !== active.kind || ciblesDePulsion(active, battle.combatants).some((c) => c.id === target.id);
+function cibleDAttaque(battle: Pick<BattleState, 'combatants'>, active: Combatant, target: Combatant, cat: Catalogue): boolean {
+  return target.kind !== active.kind || ciblesDePulsion(active, battle.combatants, cat).some((c) => c.id === target.id);
 }
 
 function attackAffordance(get: Get, active: Combatant, target: Combatant): HoverTargeting {
@@ -454,7 +454,7 @@ function attackAffordance(get: Get, active: Combatant, target: Combatant): Hover
   }
   const option = selectedAttackOption(s.scene, active, battle, cat);
   if (!option) return { kind: 'none' }; // mode non-attaque (cast/heal/…) ou aucune attaque abordable
-  if (!cibleDAttaque(battle, active, target) || isOutOfAction(target, cat)) return { kind: 'none' };
+  if (!cibleDAttaque(battle, active, target, cat) || isOutOfAction(target, cat)) return { kind: 'none' };
   // Structure (mur/porte) : le réticule tombe (none) quand AUCUNE arme du porteur ne peut l'abîmer
   // (`structureImmune` — Impénétrable / Résistant, `ADE II 08 l.296-300` ; même filtre que l'IA, `ai.ts`) :
   // le survol retombe alors sur le déplacement (monter au rempart) au lieu d'un « hors de portée » absurde.
@@ -505,20 +505,20 @@ function attackAffordance(get: Get, active: Combatant, target: Combatant): Hover
 }
 
 /** Alliés soignables à portée de `active` (soi et son camp au contact). */
-const soignablesAPortee = (get: Get<Jeu>, active: Combatant): Combatant[] => {
-  const battle = get().battle;
-  return battle ? healableTargets(campAuContact(get().scene, battle, active)) : [];
-};
+const soignablesAPortee = ({ battle, scene }: Pick<Jeu, 'battle' | 'scene'>, active: Combatant, cat: Catalogue): Combatant[] =>
+  battle ? healableTargets(campAuContact(scene, battle, active), cat) : [];
 
 /** Mode SOIN (Guérison, LDB 09 ; Dextérité sous Bandages, LDB 74 l.41) : réticule « Soigner » sur soi + alliés
  *  adjacents qu'un soin de combat ouvert par `active` atteint (`modesDOuverture`) ; à portée sans soin de combat, la
  *  cible est refusée au clic. */
 function healAffordance(get: Get, active: Combatant, target: Combatant): HoverTargeting {
-  if (!soignablesAPortee(get, active).some((c) => c.id === target.id)) return { kind: 'none' };
-  const mode = modesDOuverture(target, active)[0];
+  const s = get();
+  const cat = catalogueDu(s);
+  if (!soignablesAPortee(s, active, cat).some((c) => c.id === target.id)) return { kind: 'none' };
+  const mode = modesDOuverture(target, active, cat)[0];
   if (!mode) return { kind: 'invalid', reason: 'sans-soin-de-combat' };
-  const test = garanti(soinDOuverture(active, mode, target), mode, 'soin ouvert').test;
-  return { kind: 'ok', line: 'solid', title: 'Soigner', skill: libelleDeTest(test, get().catalogue), base: 0, mod: 0, dmg: null };
+  const test = garanti(soinDOuverture(active, mode, target, cat), mode, 'soin ouvert').test;
+  return { kind: 'ok', line: 'solid', title: 'Soigner', skill: libelleDeTest(test, cat), base: 0, mod: 0, dmg: null };
 }
 
 /** Sorts permanents dissipables PORTÉS par un combattant donné (regroupés par (sort, lanceur) —
@@ -600,7 +600,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   // maneuver/tentacle mappent sur leur option).
   const option = selectedAttackOption(scene, active, battle, cat);
   if (!option || !scene) return;
-  if (!cibleDAttaque(battle, active, target)) return;
+  if (!cibleDAttaque(battle, active, target, cat)) return;
   const plan = planDuGeste(get, active, target, option);
   const refus = refusDAttaque(get, active, target, option, plan, { approche: chargeArmee(opts?.intentionId ?? null) });
   if (refus) {
@@ -827,7 +827,11 @@ const BATTERY_MODE = {
 } satisfies TargetingMode;
 const HEAL_MODE = {
   id: 'soins', affordance: healAffordance, anneauCandidats: 'ami',
-  candidates: (get, active) => soignablesAPortee(get, active).filter((c) => modesDOuverture(c, active).length > 0),
+  candidates: (get, active) => {
+    const s: Jeu & Partial<CatalogueDeLaPartie> = get();
+    const cat = catalogueDu(s);
+    return soignablesAPortee(s, active, cat).filter((c) => modesDOuverture(c, active, cat).length > 0);
+  },
   // L'acte d'ouverture et son refus vivent dans `ouvrirLaGuerison` ; la modale bascule l'acte (`jetRegler('soins', 'mode')`).
   commitCombatant: (get, _set, _active, id) => get().ouvrirLaGuerison(id),
 } satisfies TargetingMode;

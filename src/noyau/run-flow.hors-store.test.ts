@@ -2,16 +2,21 @@
  * runFlow — exécution de la logique authorée (Flow) : séquence d'effets, branche `si` sur l'état
  * VIVANT, et nœud `test` (ouvre la modale, SUSPEND, reprend branche + continuation à `jetValider('test')`).
  */
-import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { runFlow } from './combatEffects';
-import { createHero } from '../engine/character';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { LIVRE_DES_COMPETENCES } from '../engine/competencesDeTest.testkit';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { verdictFixe } from '../engine/tests.testkit';
 
+const cat = catalogueDeTest({
+  'reglesOptionnelles.json': REGLES_DES_FLUX,
+  'regles.json': LIVRE_DES_COMPETENCES['regles.json'],
+});
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: cat }); });
 
 const setFlag = (flag: string): Flow => ({ kind: 'effet', effet: { type: 'setFlag', flag } });
 
@@ -42,10 +47,7 @@ describe('runFlow — séquence + branche if (état vivant)', () => {
 });
 
 describe('runFlow — nœud test (suspension + continuation)', () => {
-  function hero() {
-    const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
-    return h;
-  }
+  const hero = () => combattantDeTest({ id: 'h', label: 'H', kind: 'heros' });
 
   it('ouvre pendingTest ; jetValider@test joue la branche RÉUSSITE puis la continuation', () => {
     banc.setState({ party: [hero()] });

@@ -1392,9 +1392,18 @@ describe('table appliers — les 10 Tests d’équipage de VOYAGE (#275 Ronde 2 
   it('voyage-rapide : calcule ET applique le palier (Rude épreuve, l.28)', () => {
     const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])!;
     set({ travelPlan: { ...plan, sea: { ...plan.sea!, fast: { days: 3, weeks: 0 } } } });
+    const n = get().journal.length;
     apply('equipage-voyage-rapide', 2, true);
     // `finalizeFastVoyage` a tourné : `pendingFinalize` retombe à false (ou le plan a été purgé à l'accostage).
     expect(get().travelPlan?.sea?.fast?.pendingFinalize).toBeFalsy();
+    // MUTATIONS : désigner le palier sous une autre catégorie que `seaFastVoyage`, ou sous un autre palier que celui atteint
+    // (seaVoyageFlow.ts, `finalizeFastVoyage`).
+    const dites = get().journal.slice(n);
+    const i = dites.findIndex((e) => e.sorte === 'donnee' && e.detail?.nature === 'prose');
+    const palier = dites[i];
+    expect(palier, 'le palier atteint se dit par sa fiche, sa prose lue au Codex (#4574)').toEqual({ sorte: 'donnee', cible: { category: 'seaFastVoyage', id: expect.any(String) }, detail: { nature: 'prose' } });
+    const designe = palier.sorte === 'donnee' ? entreeDe('seaFastVoyage', palier.cible.id, get().catalogue) : undefined;
+    expect(texteDe(dites[i - 1]), 'la fiche désignée est celle du palier que le résultat annonce').toContain(`→ ${designe?.label}.`);
   });
 
   it.each(['equipage-voyage-rapide', 'testDEquipage'] as const)('%s : un total de Rude épreuve à −2 DR retire 2 points de Moral au navire, un total positif aucun (MDG 14 l.110, MDG 15 l.27)', (kind) => {

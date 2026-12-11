@@ -5,12 +5,27 @@ import { previsualiserLeTest, runFlow } from './combatEffects';
 import { testFlow } from './monde/flow';
 import { fenetreDesParticipants } from './cascade';
 import { testValue } from '../engine/skills';
+import { LIVRE_DES_COMPETENCES } from '../engine/competencesDeTest.testkit';
+import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';
+import { LIVRE_DU_PERSONNAGE } from './monde/sceneCatalogue.testkit';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 
+const source = { book: 'livre-de-base', page: 119 };
+const cat = catalogueDeTest({
+  ...LIVRE_DES_COMPETENCES,
+  'encumbranceTiers.json': LIVRE_DU_PERSONNAGE['encumbranceTiers.json'],
+  'reglesOptionnelles.json': [...REGLES_DES_FLUX, ...LIVRE_DES_COMPETENCES['reglesOptionnelles.json']],
+  'skills.json': [
+    ...LIVRE_DES_COMPETENCES['skills.json'],
+    { id: 'esquive', type: 'skills', label: 'Esquive du test', characteristic: 'agilite', acces: 'base', source },
+    { id: 'orientation', type: 'skills', label: 'Orientation du test', characteristic: 'intelligence', acces: 'avancee', source },
+  ],
+  'etats.json': [{ id: 'inconscient', type: 'etats', label: 'Inconscient', marqueCouleur: '#808080', source }],
+});
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: cat }); });
 
 /** Candidats d'un Test de scène (`openSkillTest`) : seul qui peut tenter le Test s'y porte (LDB 09 l.30,
  *  LDB 16 l.113). */
@@ -86,7 +101,7 @@ describe('Test « de X ou de Y » imposé à son porteur — seules ses voies te
     const guide = porteur('guide', []);
     const charpentier = { skill: { id: 'metier', spec: 'charpentier' } };
     ouvrir(guide, [SAVOIR, charpentier]);
-    const forte = testValue(guide, charpentier) > testValue(guide, SAVOIR) ? charpentier : SAVOIR;
+    const forte = testValue(guide, charpentier, undefined, cat) > testValue(guide, SAVOIR, undefined, cat) ? charpentier : SAVOIR;
     const pt = banc.getState().pendingTest!;
     expect([pt.actorId, pt.sujet, options()]).toEqual(['guide', forte, undefined]);
   });

@@ -39,10 +39,11 @@ import {
 } from './scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { estAbsent } from './terrain';
-import { versionDesDatasets } from '../../data/versionDataset';
 import { memoByRefDeps } from './sceneMemo';
 import { hash32, hash32AuMillieme } from '../../lib/hash';
 import { jsonCanonique } from '../../lib/jsonCanonique.mjs';
+import { memoParIdentite } from '../../lib/memoParIdentite';
+import { parUnitesDeCode } from '../../lib/ordre.mjs';
 import { spaceCellKey } from './volume/architectureVisibility';
 import type { Rot } from '../../geometry/iso';
 import { cutawayOverhead, frontFacadeCutaway, type ClearedSpace, type FacadePanel } from './volume/architectureVisibility';
@@ -377,8 +378,7 @@ const couvrantsRetenus = memoByRefDeps<Scene, Map<number, ReadonlySet<string>>>(
 
 /** Les cases `x,y,z` de `scene` qui couvrent la couche `couche` : celles d'une couche plus basse dont le sol
  *  (`heightAt`) dépasse celui de la case de `couche` à leur verticale (la hune élevée par le Nid-de-pie au-dessus de la
- *  passerelle, #4040). Retenues par scène et par la version des datasets (`versionDesDatasets` : la présence d'une case
- *  lit le catalogue des terrains, `estAbsent`), chaque couche au premier appel. */
+ *  passerelle, #4040). Retenues par scène et par catalogue (`memoByRefDeps`), chaque couche au premier appel. */
 function couvrantsDeLaCouche(scene: Scene, couche: number, cat: Catalogue): ReadonlySet<string> {
   const parCouche = couvrantsRetenus(scene, [cat], () => new Map());
   const present = (x: number, y: number, z: number): boolean => !estAbsent(tileAt(scene, x, y, z, cat), cat);
@@ -444,25 +444,38 @@ const empreinteDesNavires = (scene: Scene, cat: Catalogue): string => {
   return jsonCanonique([[...cases], [...aretes], [...flottaison]]);
 };
 
+/** L'empreinte de la composition et des documents effectifs, retenue par catalogue. */
+const empreinteDuCatalogue = memoParIdentite((cat: Catalogue): number => hash32(
+  ...Object.entries(cat)
+    .filter(([, document]) => document !== undefined)
+    .sort(([a], [b]) => parUnitesDeCode(a, b))
+    .map(([nom, document]) => hash32(nom, jsonCanonique(document))),
+));
+
 const clesRetenues = memoByRefDeps<Scene, { deLaScene: number; parRegard: Map<Regard, string> }>();
 
 /** La clé du monde de `scene` (`PlateauDeLaScene.cleDuMonde`) sous le regard `regard` : l'empreinte de ce qui ne tient
  *  qu'à la scène (ses décors, `empreinteDesDecors`, ses tuiles effondrées et ses structures abattues, dont les couronnes tombent,
  *  `signatureDesFlags`, ses navires posés,
- *  `empreinteDesNavires`) et de la version des datasets (`versionDesDatasets` : le volume lit les catalogues), poursuivie
- *  par celle de la météo du lieu `meteo` que le regard montre (`meteoDuRegard`). Retenue par scène, par cette version et
- *  par le temps et la visibilité du lieu, chaque regard au premier appel. */
+ *  `empreinteDesNavires`) et de son catalogue (`empreinteDuCatalogue`), poursuivie par celle de la météo du lieu
+ *  `meteo` que le regard montre (`meteoDuRegard`). Retenue par scène, catalogue, temps et visibilité du lieu
+ *  (`memoByRefDeps`), chaque regard au premier appel. */
 function cleDuMonde(scene: Scene, meteo: MeteoDuLieu, regard: Regard, cat: Catalogue): string {
   const { deLaScene, parRegard } = clesRetenues(scene, [cat, meteo.temps, meteo.visibilite], () => ({
-    deLaScene: hash32(empreinteDesDecors(scene), signatureDesFlags(scene, PREFIXE_TUILE_EFFONDREE), signatureDesFlags(scene, PREFIXE_STRUCTURE_ABATTUE), empreinteDesNavires(scene, cat), String(versionDesDatasets())),
+    deLaScene: hash32(
+      empreinteDesDecors(scene),
+      signatureDesFlags(scene, PREFIXE_TUILE_EFFONDREE),
+      signatureDesFlags(scene, PREFIXE_STRUCTURE_ABATTUE),
+      empreinteDesNavires(scene, cat),
+      empreinteDuCatalogue(cat),
+    ),
     parRegard: new Map(),
   }));
   return parRegard.get(regard) ?? parRegard.set(regard, hash32(deLaScene, jsonCanonique(meteoDuRegard(scene, meteo, regard, cat))).toString(36)).get(regard)!;
 }
 
 /** La hauteur de l'œil de chaque case marchable de `scene` où elle est plus basse que debout (`hauteurDeLOeil`), par
- *  sa clé `x,y,z` (`spaceCellKey`). Retenue par scène et par la version des datasets (`versionDesDatasets` : la marche
- *  et le plafond lisent le catalogue des terrains, `solPraticable`, `estAbsent`). */
+ *  sa clé `x,y,z` (`spaceCellKey`). Retenue par scène et par catalogue (`memoByRefDeps`). */
 const oeilsRetenus = memoByRefDeps<Scene, Record<string, number>>();
 
 const oeilsSousPlafond = (scene: Scene, cat: Catalogue): Record<string, number> => oeilsRetenus(scene, [cat], () => {
@@ -487,8 +500,8 @@ const oeilsSousPlafond = (scene: Scene, cat: Catalogue): Record<string, number> 
  * aux couches au-dessus de la sienne) et les arêtes qu'il dégage ; au plateau, toutes les nappes de toit, les
  * couches au-dessus de la plus haute où il se tient, arêtes et cases du volume, et les cases d'une couche plus basse
  * dont le sol dépasse celui de cette couche à leur verticale et le pied le plus haut du groupe ; en immersion, rien.
- * Les cases du volume qu'il retire, le masque du retrait les nomme (`retrait`, section « Monde ») ; le volume, lui, ne
- * dépend que de la scène.
+ * Le masque du retrait (`retrait`, section « Monde ») nomme les cases que le regard retire. Le volume se calcule sur
+ * la scène et son catalogue.
  */
 export interface PlateauDeLaScene {
   /** ses dimensions : sa largeur, en cases. */
@@ -520,8 +533,8 @@ export interface PlateauDeLaScene {
    * montre change (`meteoDuRegard`, `src/noyau/monde/meteo.ts` : un regard ou une météo changés sans météo à montrer,
    * en intérieur, ne la changent pas), quand un décor naît, sort ou change en jeu (`empreinteDesDecors`,
    * `src/noyau/monde/volume/volume.ts` : un objet posé au sol, un coffre vidé), quand une tuile s'effondre
-   * (`signatureDesFlags`), quand un navire bouge (`provenanceDesNavires`) et quand un catalogue est édité
-   * (`versionDesDatasets`) : le jeu rappelle alors `monde`.
+   * (`signatureDesFlags`), quand un navire bouge (`provenanceDesNavires`) et quand le contenu ou la composition du
+   * catalogue de la partie change (`empreinteDuCatalogue`) : le jeu rappelle alors `monde`.
    */
   cleDuMonde: string;
   /**
@@ -590,11 +603,11 @@ const plateauRetenu = memoByRefDeps<Scene, PlateauDeLaScene>();
  * (`cleDesAretes`, `aretesDeLaScene`), son échelle métrique (`sceneMetresPerTile`), la hauteur de l'œil au-dessus du
  * sol debout (`EYE_H`) et sous le plafond de chaque case qui l'abaisse (`oeilsSousPlafond`), le regard et celui qui le
  * suit dans `REGARDS`, la clé du monde (`cleDuMonde` : météo du lieu `meteo` que le regard montre, décors, tuiles effondrées, structures abattues, navires
- * posés, version des datasets), celle du masque du retrait (`cleDuRetrait`, `masqueDuRegard`), ce que le regard retire pour le groupe posé sur `allies` : les nappes de toit (`toitsLeves`
+ * posés, empreinte du catalogue), celle du masque du retrait (`cleDuRetrait`, `masqueDuRegard`), ce que le regard retire pour le groupe posé sur `allies` : les nappes de toit (`toitsLeves`
  * : en tactique, celles qu'il dégage ; au plateau, toutes), les arêtes (`aretesDegagees` : en tactique, celles qu'il
  * dégage ; au plateau, celles des couches au-dessus de la sienne, sous tout cran) et le haut des navires
- * (`coupesDesNavires`, la hauteur de la coupe de chacun, `retraitDuRegard`). Retenu par scène, version des datasets, météo du lieu, cases du groupe et regard
- * (`memoByRefDeps`) : une vue relue sans que le groupe, la scène ni un catalogue aient changé rend le même plateau.
+ * (`coupesDesNavires`, la hauteur de la coupe de chacun, `retraitDuRegard`). Retenu par scène, catalogue, météo du
+ * lieu, cases du groupe et regard (`memoByRefDeps`).
  */
 export function plateauDeLaScene(scene: Scene, meteo: MeteoDuLieu, allies: readonly Pt[], regard: Regard, cat: Catalogue = catalogueDuProcessus()): PlateauDeLaScene {
   return plateauRetenu(scene, [cat, meteo.temps, meteo.visibilite, regard, ...allies.flatMap((a) => [a.x, a.y, a.z])], () => plateauDuRegard(scene, meteo, allies, regard, cat));

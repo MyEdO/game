@@ -5,16 +5,36 @@
  * les cibles qu'elle désigne (`oppositionDiscount`). LRCC 23 l.129 ; VDM 06 l.296 ; LDB 46 l.103-105 ; LDB 48 l.375
  */
 import { elanFixe } from '../../engine/elan.testkit';
-import { describe, it, expect } from 'vitest';
+import { afterEach, beforeEach, describe, it, expect } from 'vitest';
 import { chooseEnemyAction, type EnemyTurnInput, type CastableSpell } from './ai';
 import { oppositionDiscount, spellActionValue } from './aiSpellValue';
 import { spellAffinity } from '../targetingModes';
 import { emptyScene } from './scene';
-import type { SpellData } from '../../data';
+import type { Catalogue, EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { ETATS_DU_COMBAT, REGLES_DU_COMBAT } from '../../engine/armesDeTest.testkit';
+import { brancherLeCatalogue, catalogueBranche } from '../../engine/policy';
+import { LIVRE_DE_LA_PSYCHOLOGIE } from '../../engine/psychologieDeTest.testkit';
 import type { Combatant, Weapon } from '../../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../../engine/combattantDeTest.testkit';
-import { idDeFixture } from '../../data/idDeFixture.testkit';
-import { catalogueAvec } from '../../data/catalogueAvec.testkit';
+import { LIVRE_D_AMBIANCE } from './ambianceCatalogue.testkit';
+import { LIVRE_DU_PERSONNAGE } from './sceneCatalogue.testkit';
+
+type SpellData = EntreeDuDataset<'spells'>;
+const CAT = catalogueDeTest({
+  ...LIVRE_D_AMBIANCE,
+  'encumbranceTiers.json': LIVRE_DU_PERSONNAGE['encumbranceTiers.json'],
+  'reglesOptionnelles.json': [...REGLES_DU_COMBAT, {
+    id: 'priere-repetee-peche', type: 'reglesOptionnelles', label: 'Prière répétée du test',
+    ref: 'LDB 41 l.17', group: 'Prières', kind: 'param', default: 1, min: 0, max: 3,
+  }],
+  'etats.json': [...ETATS_DU_COMBAT, ...LIVRE_DE_LA_PSYCHOLOGIE['etats.json']],
+  'traits.json': LIVRE_DE_LA_PSYCHOLOGIE['traits.json'],
+  'psychology.json': LIVRE_DE_LA_PSYCHOLOGIE['psychology.json'],
+});
+let avant: Catalogue | null = null;
+beforeEach(() => { avant = catalogueBranche(); brancherLeCatalogue(() => CAT); });
+afterEach(() => { const precedent = avant; brancherLeCatalogue(precedent ? () => precedent : null); });
 
 const MELEE: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] };
 const CARACS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 40, agilite: 40, dexterite: 40, intelligence: 60, 'force-mentale': 60, sociabilite: 60 };
@@ -34,7 +54,7 @@ const surLaCible = (ops: Ops): Flow => ({ kind: 'effet', effet: { type: 'ops', o
 const ADVERSAIRE = { kind: 'relation', who: 'target', is: 'adversaire' } as const;
 
 function sort(id: string, champs: Pick<SpellData, 'effects' | 'opposed'>): SpellData {
-  return { id: idDeFixture('spell', id), type: 'spells', label: id, ecole: 'sort', subType: null, family: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', source: { book: 'LDB', page: 0 }, ...champs };
+  return { id: idDeFixtureSousCatalogue('spell', id, undefined, CAT), type: 'spells', label: id, ecole: 'sort', subType: null, family: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', source: { book: 'LDB', page: 0 }, ...champs };
 }
 
 const FRENESIE = surLaCible([{ op: 'grantTrait', trait: { id: 'frenesie' } }]);
@@ -52,10 +72,10 @@ const OPPOSE_GARDE = sort('oppose-garde', {
   effects: surLaCible([{ op: 'charMod', characteristic: 'force', mod: 30 }]),
 });
 
-const scene = emptyScene('scene-test', 20, 20);
+const scene = emptyScene('scene-test', 20, 20, CAT);
 const castable = (data: SpellData): CastableSpell => ({ id: data.id, data, cn: 0, range: 20, shape: 'single', landProb: 1, focusState: 'none', active: false });
 function tour(enemy: Combatant, heroes: Combatant[], extra: Partial<EnemyTurnInput>): EnemyTurnInput {
-  return { enemy, heroes, scene, env: { blocked: new Set(heroes.map((h) => `${h.pos!.x},${h.pos!.y}`)) }, movement: enemy.movement, manoeuvresSurSoiOffertes: [], spells: [], ...extra };
+  return { enemy, heroes, scene, catalogue: CAT, env: { blocked: new Set(heroes.map((h) => `${h.pos!.x},${h.pos!.y}`)) }, movement: enemy.movement, manoeuvresSurSoiOffertes: [], spells: [], ...extra };
 }
 
 describe('IA : un sort dont l’effet visé est un bienfait ne vise jamais un ennemi', () => {
@@ -77,13 +97,13 @@ describe('IA : un sort dont l’effet visé est un bienfait ne vise jamais un en
 
 describe('spellAffinity : côté visé par l’effet visé', () => {
   it('forme Frénésie mortelle (un effet pour chaque relation) → tout', () => {
-    expect(spellAffinity(FORME_FRENESIE)).toBe('tout');
+    expect(spellAffinity(FORME_FRENESIE, CAT)).toBe('tout');
   });
   it('opposition gardée (forme Chair de pierre) → tout', () => {
-    expect(spellAffinity(OPPOSE_GARDE)).toBe('tout');
+    expect(spellAffinity(OPPOSE_GARDE, CAT)).toBe('tout');
   });
   it('opposition sans garde → ennemi', () => {
-    expect(spellAffinity(sort('oppose', { opposed: { kind: 'resist', characteristic: 'force-mentale' }, effects: OPPOSE_GARDE.effects }))).toBe('ennemi');
+    expect(spellAffinity(sort('oppose', { opposed: { kind: 'resist', characteristic: 'force-mentale' }, effects: OPPOSE_GARDE.effects }), CAT)).toBe('ennemi');
   });
   it('soin, et Corruption retirée sur la réussite de la cible (forme Lumière de guérison) → allie', () => {
     const lumiere = sort('forme-lumiere', {
@@ -94,7 +114,7 @@ describe('spellAffinity : côté visé par l’effet visé', () => {
         ],
       },
     });
-    expect(spellAffinity(lumiere)).toBe('allie');
+    expect(spellAffinity(lumiere, CAT)).toBe('allie');
   });
 });
 
@@ -107,20 +127,20 @@ describe('spellAffinity : une op se classe par sa polarité signée', () => {
     ['loseTurn', { op: 'loseTurn' }, 'ennemi'],
   ];
   it.each(cas)('%s → %s', (_nom, op, cote) => {
-    expect(spellAffinity(sort('signe', { effects: surLaCible([op]) }))).toBe(cote);
+    expect(spellAffinity(sort('signe', { effects: surLaCible([op]) }), CAT)).toBe(cote);
   });
   it('bienfait et malus visés ensemble → tout', () => {
-    expect(spellAffinity(sort('mixte', { effects: surLaCible([{ op: 'charMod', characteristic: 'endurance', mod: 20 }, { op: 'charMod', characteristic: 'agilite', mod: -10 }]) }))).toBe('tout');
+    expect(spellAffinity(sort('mixte', { effects: surLaCible([{ op: 'charMod', characteristic: 'endurance', mod: 20 }, { op: 'charMod', characteristic: 'agilite', mod: -10 }]) }), CAT)).toBe('tout');
   });
 });
 
 describe('oppositionDiscount : la garde de l’opposition désigne qui s’oppose', () => {
   const lanceur = combattant('lanceur', 'ennemi', { x: 0, y: 0 });
   it('un adversaire résiste : décote', () => {
-    expect(oppositionDiscount(OPPOSE_GARDE, lanceur, combattant('heros', 'heros', { x: 1, y: 0 }))).toBeLessThan(1);
+    expect(oppositionDiscount(OPPOSE_GARDE, lanceur, combattant('heros', 'heros', { x: 1, y: 0 }), CAT)).toBeLessThan(1);
   });
   it('un allié ne s’oppose pas : aucune décote', () => {
-    expect(oppositionDiscount(OPPOSE_GARDE, lanceur, combattant('allie', 'ennemi', { x: 1, y: 0 }))).toBe(1);
+    expect(oppositionDiscount(OPPOSE_GARDE, lanceur, combattant('allie', 'ennemi', { x: 1, y: 0 }), CAT)).toBe(1);
   });
 });
 
@@ -135,26 +155,27 @@ describe('IA : une op hostile sur son propre camp n’est jamais un gain', () =>
   it('sort sur soi à seul malus de DR au lanceur (forme Yeux de Volans) : valeur 0, jamais lancé', () => {
     const e = lanceur();
     const h = herosLointain();
-    expect(spellActionValue(e, MALUS_SUR_SOI, { kind: 'self' }, { landProb: 1, refEnemy: h, horizon: 1 })).toBe(0);
+    expect(spellActionValue(e, MALUS_SUR_SOI, { kind: 'self' }, { landProb: 1, refEnemy: h, horizon: 1, catalogue: CAT })).toBe(0);
     expect(chooseEnemyAction(tour(e, [h], { spells: [surSoi(MALUS_SUR_SOI)] }))).not.toMatchObject({ kind: 'incantation' });
   });
 
   it('sort sur soi dont la cible perd son tour (forme Danse du désespoir) : valeur 0 sur le lanceur', () => {
     const tourPerdu = sort('tour-perdu-sur-soi', { effects: surLaCible([{ op: 'loseTurn', what: 'action' }]) });
-    expect(spellActionValue(lanceur(), tourPerdu, { kind: 'self' }, { landProb: 1, refEnemy: herosLointain(), horizon: 1 })).toBe(0);
+    expect(spellActionValue(lanceur(), tourPerdu, { kind: 'self' }, { landProb: 1, refEnemy: herosLointain(), horizon: 1, catalogue: CAT })).toBe(0);
   });
 
   it('manœuvre sur soi qui ne fait que coûter l’Action (forme Reprendre forme humaine), héros au loin : jamais choisie', () => {
-    const catalogue = catalogueAvec({
+    const catalogue = catalogueDeTest({
+      ...livreDe(CAT),
       'maneuvers.json': [{
         id: 'forme-perdue-de-test', type: 'maneuvers', label: 'Forme perdue', kind: 'hurlement', activation: 'action', coutEnAvantage: 0, ciblage: 'soi',
         effects: [{ trigger: 'onHit', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'endTransform', tag: 'forme-de-test' }, { op: 'loseTurn', what: 'action' }] } } }],
         source: { book: 'livre-de-base', page: 1 }, stakeForm: 'descripteur', rendu: null,
       }],
-      'traits.json': [{ id: 'metamorphose-de-test', type: 'traits', label: 'Métamorphose de test', grantsManeuvers: [{ id: idDeFixture('maneuver', 'forme-perdue-de-test') }], source: { book: 'livre-de-base', page: 1 } }],
+      'traits.json': [{ id: 'metamorphose-de-test', type: 'traits', label: 'Métamorphose de test', grantsManeuvers: [{ id: idDeFixtureSousCatalogue('maneuver', 'forme-perdue-de-test', undefined, CAT) }], source: { book: 'livre-de-base', page: 1 } }],
     });
     const e = lanceur();
-    e.traits = [{ id: idDeFixture('trait', 'metamorphose-de-test') }];
+    e.traits = [{ id: idDeFixtureSousCatalogue('trait', 'metamorphose-de-test', undefined, catalogue) }];
     const action = chooseEnemyAction(tour(e, [herosLointain()], { catalogue, manoeuvresSurSoiOffertes: ['forme-perdue-de-test'] }));
     expect(action).not.toMatchObject({ kind: 'manoeuvreSurSoi' });
   });
