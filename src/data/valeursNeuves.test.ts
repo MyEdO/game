@@ -4,7 +4,7 @@ import { LIVRE_DE_SCENE } from '../noyau/monde/sceneCatalogue.testkit';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { CONDITIONS_RESERVEES, conditionSchema, type Condition } from './schemas/grammaire/mecanique';
 import { customStatblockSchema } from './schemas/defs-scenes/communs';
-import { blocNeuf, noeudTestNeuf } from './valeursNeuves';
+import { blocNeuf, noeudTestNeuf, recastSousCatalogue as recastHistoriqueSousCatalogue } from './valeursNeuves';
 import { CONDITION_TOUJOURS, emptyStatblock, recastSousCatalogue } from './schemas/catalogue/valeursNeuves';
 import { CLASSE_DE_L_ATELIER, CROISSANCE_DE_L_ATELIER, OBJET_DE_L_ATELIER, refusHorsSentinelle } from './schemas/catalogue/valeursNeuves.testkit';
 import { sceneFlowSchema } from './schemas/defs-scenes/effets';
@@ -34,6 +34,10 @@ function kindsDeCondition(): Condition['kind'][] {
 }
 
 describe('valeurs neuves de l’atelier en donnée (#3059)', () => {
+  it('la façade historique réexporte la même conversion sous catalogue', () => {
+    expect(recastHistoriqueSousCatalogue).toBe(recastSousCatalogue);
+  });
+
   it('recast : chaque type de Condition hors famille réservée, depuis « Toujours », parse `conditionSchema` hors sentinelle vide', () => {
     const reservees: readonly string[] = CONDITIONS_RESERVEES;
     const kinds = kindsDeCondition().filter((k) => !reservees.includes(k));
