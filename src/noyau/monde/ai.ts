@@ -666,7 +666,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   // Frénésie (LDB 21 l.33) : la seule Action est un Test de Capacité de Combat / Athlétisme — ni tir ni sort.
   const frenzied = isFrenzied(enemy);
   // Au contact et frappable de là : la porte du geste du joueur (`refusDAttaque`), la Frénésie imposant sa cible.
-  const frappableAuContact = (h: Combatant) => inMelee(h) && (frenzied || cibleDeMeleeOuverte(enemy, h, input.combatants ?? input.heroes));
+  const frappableAuContact = (h: Combatant) => inMelee(h) && (frenzied || cibleDeMeleeOuverte(enemy, h, input.combatants ?? input.heroes, input.catalogue));
   // LdV vers un point (centre de ZdE) — réutilisé par le gate `canCast` et l'énumération de zone.
   const losAt = (pt: Pt): boolean => los.clear(pos, pt);
   // Peut-il LANCER un sort offensif ce tour ? (mono-cible en portée+LdV, OU ZdE couvrant ≥2 héros.) Gate

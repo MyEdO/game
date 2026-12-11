@@ -2241,6 +2241,58 @@
     ]
   },
   {
+    "id": "attaquer",
+    "type": "regles",
+    "label": "Attaquer",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "attaquer",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1ed2c79c9be01ded"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 158,
+      "note": "LDB 13 l.114"
+    },
+    "cibleEngageeExigee": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "036",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "attacking",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "42bcf69a54ebc0e5"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 164,
+          "note": "CRB 036 l.5"
+        },
+        "cibleEngageeExigee": false
+      }
+    ]
+  },
+  {
     "id": "combat-monte",
     "type": "regles",
     "label": "Combat monté",
@@ -2274,13 +2326,128 @@
         "id": "cibler-le-cavalier",
         "label": "Cibler le cavalier (plus petit que la monture)",
         "valeur": -10,
-        "famille": "circonstance"
-      },
+        "famille": "circonstance",
+        "canal": "melee"
+      }
+    ],
+    "chargeAvecLaTailleDeLaMonture": true,
+    "variants": [
       {
-        "id": "esquive-a-cheval",
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "036",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "mounted-combat",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "beac87053320cde6"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 168,
+          "note": "CRB 036 l.237-246"
+        },
+        "rangees": [
+          {
+            "id": "cible-plus-petite",
+            "label": "Combat monté (cible plus petite)",
+            "sens": "avantage",
+            "famille": "circonstance",
+            "canal": "melee",
+            "armeDuGroupe": {
+              "id": "cavalerie"
+            }
+          },
+          {
+            "id": "cibler-le-cavalier",
+            "label": "Cibler le cavalier (plus petit que la monture)",
+            "sens": "desavantage",
+            "famille": "circonstance",
+            "canal": "melee",
+            "exempteDesLAllonge": "Longue"
+          },
+          {
+            "id": "monture-non-dressee",
+            "label": "Monture sans Dressé (Guerre)",
+            "sens": "desavantage",
+            "famille": "circonstance"
+          }
+        ],
+        "chargeAvecLaTailleDeLaMonture": false
+      }
+    ]
+  },
+  {
+    "id": "esquive-montee",
+    "type": "regles",
+    "label": "Esquive montée",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "14",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "combat-monte",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "3ca6fadd298cc786"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 163,
+      "note": "LDB 14 l.184"
+    },
+    "rangees": [
+      {
+        "id": "esquive-montee",
         "label": "Esquive à cheval",
         "palier": "difficile",
         "famille": "circonstance"
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "036",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "mounted-combat",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "beac87053320cde6"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 168,
+          "note": "CRB 036 l.244"
+        },
+        "rangees": [
+          {
+            "id": "esquive-montee",
+            "label": "Esquive à cheval",
+            "sens": "desavantage",
+            "famille": "circonstance"
+          }
+        ]
       }
     ]
   },
