@@ -90,7 +90,7 @@ import {
   refusSansFrappeDArme,
 } from './refusDuTour';
 import { isEngagedWith, longerThanShort, markAttacked } from '../engine/engagement';
-import { areGrappling, membreDeLaPrise, voieDEmpoignade } from '../engine/grapple';
+import { areGrappling, cleDeLaPriseResolue, membreDeLaPrise, voieDEmpoignade } from '../engine/grapple';
 import { getTestPolicy } from '../engine/testPolicy';
 import { acheterUneAttaque, attaquePayable, campSpend, spendableAdvantage } from './combat/advantagePool';
 import { opSansObjet } from '../engine/ops';
@@ -230,10 +230,10 @@ export function gratuiteDeLaPrise(battle: BattleState, c: Combatant, foe: Combat
 }
 
 /** Pourquoi `c` ne peut pas payer le Test opposé de l'Empoignade avec `foe` : la prise déjà résolue ce tour
- *  (`freeAttacksThisTurn[foe.id]`), l'Action (`refusActionIndisponible`, `refusPriereImposee`), ou la gratuite `membre` du
+ *  (`cleDeLaPriseResolue`), l'Action (`refusActionIndisponible`, `refusPriereImposee`), ou la gratuite `membre` du
  *  Tentacule qui le tient (`gratuiteDeLaPrise`). LDB 14 l.161 ; LDB 40 l.74 ; LDB 85 l.405 */
 export function refusDuPrixDeLEmpoignade(battle: BattleState, c: Combatant, foe: Combatant, membre: string | undefined, cat: Catalogue = catalogueDuProcessus()): string | null {
-  if (c.freeAttacksThisTurn?.[foe.id]) return t('offre.sansCandidatDuContexte');
+  if (c.freeAttacksThisTurn?.[cleDeLaPriseResolue(foe)]) return t('agate.grappleResolved');
   if (!membre) return refusActionIndisponible(battle, c, cat) ?? refusPriereImposee(c);
   return gratuiteDeLaPrise(battle, c, foe, cat)?.kind === membre ? refusHorsDEtatDAgir(c, cat) : t('offre.sansCandidatDuContexte');
 }

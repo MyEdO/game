@@ -61,16 +61,20 @@ export function membreDeLaPrise(holder: Combatant, foe: Combatant): string | und
   return areGrappling(holder, foe) ? holder.prisesParMembre?.[foe.id] : undefined;
 }
 
+/** La clé de `freeAttacksThisTurn` de la prise sur `foe` résolue ce tour. LDB 14 l.161 ; LDB 85 l.405 */
+export const cleDeLaPriseResolue = (foe: Pick<Combatant, 'id'>): string => `empoignade:${foe.id}`;
 
 /** `a` tient-il plus d'Avantage que `b`, son partenaire d'Empoignade. LDB 14 l.161, l.169 */
 export const dominePartenaireDEmpoignade = (a: Combatant, b: Combatant): boolean => elanDe(a) > elanDe(b);
 
 /** Ce que l'Empoigné `a` fait de son tour face à `b` quand briser lui est ouvert (`brisDEmpoignadeParAvantageSuperieur`,
- *  `dominePartenaireDEmpoignade`, ni la prise résolue ce tour, `freeAttacksThisTurn[b.id]`, ni l'Action dépensée,
- *  `actionDepensee`) : briser s'il garde sa distance (`gardeSaDistance`), sinon le Test opposé de Force ; `null` quand
- *  briser ne lui est pas ouvert. LDB 14 l.161 ; LDB 85 l.405 ; CRB 036 l.225 */
+ *  `dominePartenaireDEmpoignade`, ni la prise résolue ce tour, `cleDeLaPriseResolue`, ni l'Action dépensée,
+ *  `actionDepensee`, hors la prise que tient son Tentacule, `membreDeLaPrise`) : briser s'il garde sa distance
+ *  (`gardeSaDistance`), sinon le Test opposé de Force ; `null` quand briser ne lui est pas ouvert. LDB 14 l.161 ;
+ *  LDB 85 l.405 ; CRB 036 l.225 */
 export function voieDEmpoignade(a: Combatant, b: Combatant, actionDepensee: boolean, gardeSaDistance: boolean, cat: Catalogue = catalogueDuProcessus()): 'briser' | 'tester' | null {
-  if (a.freeAttacksThisTurn?.[b.id] || actionDepensee || !regleDElanJoue('brisDEmpoignadeParAvantageSuperieur', cat) || !dominePartenaireDEmpoignade(a, b)) return null;
+  if (a.freeAttacksThisTurn?.[cleDeLaPriseResolue(b)] || (actionDepensee && membreDeLaPrise(a, b) !== 'tentacules')
+    || !regleDElanJoue('brisDEmpoignadeParAvantageSuperieur', cat) || !dominePartenaireDEmpoignade(a, b)) return null;
   return gardeSaDistance ? 'briser' : 'tester';
 }
 

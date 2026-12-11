@@ -4860,6 +4860,7 @@ export const fr = {
   // Ces `reason` sont du texte JOUEUR : la console les grave sous la case fermée et `GatedAction` les
   // lie en `aria-describedby`.
   'agate.actionSpent': 'Action déjà dépensée ce tour',
+  'agate.grappleResolved': 'Empoignade déjà résolue ce tour',
   'agate.unableToAct': 'hors d’état d’agir',
   // CRB 035 l.49 (`noyau/combat/desengagement.refusDEsquiveDeDesengagement`).
   'agate.encercle': 'Encerclé : impossible de se Désengager',

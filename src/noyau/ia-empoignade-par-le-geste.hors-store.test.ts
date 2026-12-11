@@ -19,12 +19,13 @@ import { testScene } from '../scenes/test-fixture';
 import { availableAttacks, OFFRE_D_EMPOIGNADE_PAR_TENTACULE } from './combatManeuvers';
 import { areGrappling, empoigner } from '../engine/grapple';
 import type { Combatant, Weapon } from '../engine/types';
+import { t } from '../i18n';
 
 const ARC: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 7 }, range: 30, qualities: [] };
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
-afterEach(() => { vi.restoreAllMocks(); retablirLaPartie('combat-aa-avantage-groupe'); });
+afterEach(() => { vi.restoreAllMocks(); retablirLaPartie('combat-aa-avantage-groupe'); retablirLaPartie('combat-sur-la-defensive'); });
 const g = () => banc.getState();
 const vif = (c: Combatant) => reluDans(g, c);
 const etape = (kind: string) => g().pendingCascade?.participants.find((x) => x.kind === kind);
@@ -150,7 +151,7 @@ describe('une prise se résout une fois par tour, par l’une ou l’autre porte
     expect([g().battle!.acted, areGrappling(vif(H), vif(E))], 'l’Action reste, toujours Empoignés').toEqual([false, true]);
     expect(offres(H)).not.toContain('grapple');
     g().ouvrirLEmpoignade(E.id);
-    expect(g().pendingCascade).toBeNull();
+    expect([g().pendingCascade, g().refus?.texte]).toEqual([null, t('agate.grappleResolved')]);
   });
 
   it('résolue par l’Action, la gratuite du Tentacule ne la rouvre ni au Test ni au bris', () => {
@@ -163,7 +164,34 @@ describe('une prise se résout une fois par tour, par l’une ou l’autre porte
     expect([g().battle!.acted, areGrappling(vif(H), vif(E))], 'Action prise, toujours Empoignés').toEqual([true, true]);
     expect(offres(H)).not.toContain(OFFRE_D_EMPOIGNADE_PAR_TENTACULE);
     g().ouvrirLEmpoignade(E.id, 'tentacules');
-    expect(g().pendingCascade).toBeNull();
+    expect([g().pendingCascade, g().refus?.texte]).toEqual([null, t('agate.grappleResolved')]);
+  });
+
+  it('l’Action dépensée ailleurs, la prise du Tentacule garde son Test et son bris', () => {
+    reglerLaPartie('combat-sur-la-defensive', true);
+    const { H, E } = heroFaceAUnEnnemi(banc, testScene());
+    priseDuTentacule(H, E);
+    g().prendreLaDefensive();
+    expect(g().battle!.acted, 'Sur la défensive prend l’Action').toBe(true);
+    g().ouvrirLEmpoignade(E.id, 'tentacules');
+    expect(etape('ouvertureDEmpoignade')?.options?.map((o) => o.key + (o.refus ? ' refusé' : ''))).toEqual(['tester', 'briser']);
+  });
+
+  it('la prise résolue sur un adversaire d’id `tentacules` ne compte pas la gratuite du Tentacule', () => {
+    const { H: [H], E: [E1, E2] } = combatReduit(banc, testScene(), [heroDuDuel()], 2);
+    const b = g().battle!;
+    banc.setState({ battle: { ...b, order: b.order.map((id) => (id === E1.id ? 'tentacules' : id)) } });
+    vif(E1).id = 'tentacules';
+    priseDuTentacule(H, E2);
+    empoigner(vif(H), vif(E1));
+    poserLElan(vif(E1), 0); vif(E1).wounds.current = 30; vif(E1).characteristics.force = 5;
+    banc.setState({ battle: { ...g().battle! } });
+    imposerLesD100(99, 10); // la Force de E1 figée à l'ouverture du Test, puis celle de H
+    jouerLEmpoignade('grapple', E1);
+    avanceEtapeCascade(g, undefined, () => 'tester');
+    draineCascade(g, 5);
+    expect([g().battle!.acted, vif(H).freeAttacksThisTurn?.tentacules ?? 0], 'Action prise, la gratuite du Tentacule reste').toEqual([true, 0]);
+    expect(offres(H)).toContain(OFFRE_D_EMPOIGNADE_PAR_TENTACULE);
   });
 
   it('deux Tentacules sur deux prises : la résolution de l’une laisse à l’autre son Test et son bris', () => {

@@ -186,7 +186,7 @@ import {
   clearContact,
   armePlusLongue,
 } from '../engine/engagement';
-import { areGrappling, clearGrapple, grappleEnvMod, voieDEmpoignade, type IssueDEmpoignade } from '../engine/grapple';
+import { areGrappling, cleDeLaPriseResolue, clearGrapple, grappleEnvMod, voieDEmpoignade, type IssueDEmpoignade } from '../engine/grapple';
 import { elanDe, perdreLElan, poserLElan, type RegleDElan } from '../engine/elan';
 import { groupAdvantage } from '../engine/advantagePool';
 import {
@@ -10820,7 +10820,7 @@ export const TABLES = {
       bus.emit(EVT.SCENE_DIRTY);
       return { applique: [ligneDeTexte(tr('cs.grappleBreak', { name: nomDe(actor), foe: nomDe(foe) })), ...sortie] };
     },
-    // Le prix du Test (la gratuite `membre`, sinon `payerLesActions`), la prise résolue ce tour (`freeAttacksThisTurn[foe.id]`),
+    // Le prix du Test (la gratuite `membre`, sinon `payerLesActions`), la prise résolue ce tour (`cleDeLaPriseResolue`),
     // l'Avantage du vainqueur et les pertes du vaincu, puis l'issue : la réussite insère le choix du vainqueur, l'égalité ne change rien. LDB 14 l.161, l.167, l.208,
     // l.219 ; LDB 12 l.160 ; LDB 85 l.405 ; AA 11 l.42-44 ; CRB 037 l.11
     empoignade: (get, set, step) => {
@@ -10834,7 +10834,7 @@ export const TABLES = {
       if (gratuite) payerLaGratuiteDeLaPrise(get, actor, gratuite);
       const applique: Applique = membre ? [] : payerLesActions(get, set, step, actor.id, [], step.meta?.source);
       if (membre) set({ battle: { ...get().battle!, action: null } });
-      actor.freeAttacksThisTurn = { ...actor.freeAttacksThisTurn, [foe.id]: 1 };
+      actor.freeAttacksThisTurn = { ...actor.freeAttacksThisTurn, [cleDeLaPriseResolue(foe)]: 1 };
       const { statuQuo, success } = step.result;
       const [gagnant, perdant] = success ? [actor, foe] : [foe, actor];
       const gain = statuQuo ? null : campGain(get, gagnant, 1, 'empoignadeGagnee');
