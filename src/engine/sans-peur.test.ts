@@ -11,12 +11,29 @@ import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { pasDePeur, fearSourceFor, sansPeurVs, psychBranchOps, sousPeur, sansPeurLabel, psychTest, sourceCombattant } from './psychology';
-import { refLabel, talents } from '../data';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { LIVRE_DE_LA_PSYCHOLOGIE as livre } from './psychologieDeTest.testkit';
 import { applyOps } from './ops';
 import type { Combatant } from './types';
 import { deFixe } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, profilDeTest } from './combattantDeTest.testkit';
 
+const groupeRedoute = 'fauves-du-test';
+const talentBrave = 'bravoure-du-test';
+const libelleBrave = 'Bravoure chez les fauves';
+const cat = catalogueDeTest({
+  ...livre,
+  'reglesOptionnelles.json': [
+    ...livre['reglesOptionnelles.json'],
+    { type: 'reglesOptionnelles', id: 'test-etendu-dr-minimum', label: 'Minimum de DR du test',
+      ref: 'LDB 12 l.185', group: 'Tests', kind: 'flag', default: false, coeur: '4e' },
+  ],
+  'groups.json': [{ type: 'groups', id: groupeRedoute, label: 'Fauves du test' }],
+  'talents.json': [{
+    type: 'talents', id: talentBrave, label: libelleBrave, max: 1, test: null,
+    source: { book: 'livre-de-base', page: 141 }, specsSource: 'groupesDAppartenance', combat: { fearImmune: true },
+  }],
+});
 const rngOf = deFixe;
 const mk = (o: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
   id: 'c', label: 'c', kind: 'ennemi', advantage: elanFixe(0), conditions: [],
@@ -27,65 +44,64 @@ const mk = (o: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
 describe('Sans Peur (Ennemi) — Test de Calme Accessible (+20), un seul Test (LDB 10 l.1051)', () => {
   it('le Test allégé a une seule source, `psychTest(kind, sansPeur)` : Accessible (+20) pour la Peur et la Terreur', () => {
     for (const kind of ['peur', 'terreur'] as const) {
-      expect(psychTest(kind, true).difficulty).toBe('accessible');
-      expect(psychTest(kind, false)).toEqual(psychTest(kind));
-      expect(psychTest(kind, false).difficulty).toBe('intermediaire');
+      expect(psychTest(kind, true, cat).difficulty).toBe('accessible');
+      expect(psychTest(kind, false, cat)).toEqual(psychTest(kind, undefined, cat));
+      expect(psychTest(kind, false, cat).difficulty).toBe('intermediaire');
     }
   });
 
   it('PEUR : une seule réussite IGNORE la Peur d’emblée (surmontée), même Indice élevé', () => {
-    const normal = pasDePeur(0, { success: true, sl: 0 }, 5);
+    const normal = pasDePeur(0, { success: true, sl: 0 }, 5, false, cat);
     expect(normal.surmontee).toBe(false); // DR cumulé < Indice
-    const sansPeur = pasDePeur(0, { success: true, sl: 0 }, 5, true);
+    const sansPeur = pasDePeur(0, { success: true, sl: 0 }, 5, true, cat);
     expect(sansPeur.surmontee).toBe(true);
     expect(sansPeur.calmeDR).toBeGreaterThanOrEqual(5);
   });
 
   it('PEUR : un échec laisse le porteur sujet (pas de progression, non surmontée)', () => {
-    expect(pasDePeur(0, { success: false, sl: -2 }, 3, true)).toEqual({ calmeDR: 0, surmontee: false });
+    expect(pasDePeur(0, { success: false, sl: -2 }, 3, true, cat)).toEqual({ calmeDR: 0, surmontee: false });
   });
 
   it('TERREUR : réussite → la Peur héritée naît surmontée ; échec → Brisé + Peur subie (LDB 21 l.56)', () => {
     const ok = mk({ id: 'h', kind: 'heros' });
-    applyOps(ok, psychBranchOps({ kind: 'terreur', sourceId: 'o', indice: 2 }, { success: true, sansPeur: true }), { auteurId: null, idNeuf: idsDeTest, rng: rngOf(50), sl: 1 });
+    applyOps(ok, psychBranchOps({ kind: 'terreur', sourceId: 'o', indice: 2 }, { success: true, sansPeur: true }, cat), { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: rngOf(50), sl: 1 });
     expect(ok.conditions).toEqual([]);
     expect(sousPeur(ok.psychState!.find((p) => p.type === 'peur')!)).toBe(false);
     const ko = mk({ id: 'h', kind: 'heros' });
-    applyOps(ko, psychBranchOps({ kind: 'terreur', sourceId: 'o', indice: 2 }, { success: false, sansPeur: true }), { auteurId: null, idNeuf: idsDeTest, rng: rngOf(50), sl: -1 });
+    applyOps(ko, psychBranchOps({ kind: 'terreur', sourceId: 'o', indice: 2 }, { success: false, sansPeur: true }, cat), { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: rngOf(50), sl: -1 });
     expect(ko.conditions.find((k) => k.id === 'brise')?.value).toBe(3);
     expect(sousPeur(ko.psychState!.find((p) => p.type === 'peur')!)).toBe(true);
   });
 
   it('TERREUR : la Peur héritée garde son PLEIN Indice ; sans le Talent, la réussite n’exempte que de la Terreur', () => {
     const heros = mk({ id: 'h', kind: 'heros' });
-    applyOps(heros, psychBranchOps({ kind: 'terreur', sourceId: 'o', indice: 2 }, { success: true, sansPeur: true }), { auteurId: null, idNeuf: idsDeTest, rng: rngOf(50) });
+    applyOps(heros, psychBranchOps({ kind: 'terreur', sourceId: 'o', indice: 2 }, { success: true, sansPeur: true }, cat), { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: rngOf(50) });
     expect(heros.psychState!.find((p) => p.type === 'peur' && p.sourceId === 'o')!.indice).toBe(2);
     const sansTalent = mk({ id: 'h2', kind: 'heros' });
-    applyOps(sansTalent, psychBranchOps({ kind: 'terreur', sourceId: 'o', indice: 2 }, { success: true }), { auteurId: null, idNeuf: idsDeTest, rng: rngOf(50) });
+    applyOps(sansTalent, psychBranchOps({ kind: 'terreur', sourceId: 'o', indice: 2 }, { success: true }, cat), { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: rngOf(50) });
     expect(sousPeur(sansTalent.psychState!.find((p) => p.type === 'peur')!)).toBe(true);
   });
 
   it('Sans Peur RÉUSSI ignore la Peur d’un seul Test ; RATÉ, le Test étendu reprend (LDB 10 l.1051 ; LDB 21 l.25)', () => {
-    expect(pasDePeur(0, { success: true, sl: 1 }, 3, true)).toEqual({ calmeDR: 3, surmontee: true });
-    expect(pasDePeur(0, { success: false, sl: -2 }, 3, true)).toEqual({ calmeDR: 0, surmontee: false });
-    expect(pasDePeur(0, { success: false, sl: -2 }, 0, true), 'une Peur 0 : le Test étendu la surmonte').toEqual({ calmeDR: 0, surmontee: true });
+    expect(pasDePeur(0, { success: true, sl: 1 }, 3, true, cat)).toEqual({ calmeDR: 3, surmontee: true });
+    expect(pasDePeur(0, { success: false, sl: -2 }, 3, true, cat)).toEqual({ calmeDR: 0, surmontee: false });
+    expect(pasDePeur(0, { success: false, sl: -2 }, 0, true, cat), 'une Peur 0 : le Test étendu la surmonte').toEqual({ calmeDR: 0, surmontee: true });
   });
 
   it('le nom du Talent est son LIBELLÉ de donnée, jamais écrit en dur', () => {
-    const talent = talents.find((x) => x.combat?.fearImmune)!;
-    expect(sansPeurLabel()).toBe(refLabel('talents', { id: talent.id }));
+    expect(sansPeurLabel(cat)).toBe(libelleBrave);
   });
 
   it('fearSourceFor ne supprime PLUS la source pour un porteur de Sans Peur (plus d’immunité auto)', () => {
-    const ogre = mk({ id: 'o', causesPeur: 2, groups: ['ogre'] });
-    const brave = mk({ talents: [{ talentId: 'sans-peur', spec: 'ogre', times: 1 }] });
-    expect(sansPeurVs(brave, sourceCombattant(ogre))).toBe(true);
-    expect(fearSourceFor(brave, sourceCombattant(ogre))?.kind).toBe('peur'); // détectée → le porteur la TESTE (+20)
+    const fauve = mk({ id: 'o', causesPeur: 2, groups: [groupeRedoute] });
+    const brave = mk({ talents: [{ talentId: talentBrave, spec: groupeRedoute, times: 1 }] });
+    expect(sansPeurVs(brave, sourceCombattant(fauve), cat)).toBe(true);
+    expect(fearSourceFor(brave, sourceCombattant(fauve), undefined, cat)?.kind).toBe('peur'); // détectée → le porteur la TESTE (+20)
   });
 
   it('la spécialisation nomme un Groupe : une spécialisation `@id` ne vise pas le combattant de cet id (#3045)', () => {
-    const ogre = mk({ id: 'o', causesPeur: 2, groups: ['ogre'] });
-    const brave = mk({ talents: [{ talentId: 'sans-peur', spec: '@o', times: 1 }] });
-    expect(sansPeurVs(brave, sourceCombattant(ogre))).toBe(false);
+    const fauve = mk({ id: 'o', causesPeur: 2, groups: [groupeRedoute] });
+    const brave = mk({ talents: [{ talentId: talentBrave, spec: '@o', times: 1 }] });
+    expect(sansPeurVs(brave, sourceCombattant(fauve), cat)).toBe(false);
   });
 });
