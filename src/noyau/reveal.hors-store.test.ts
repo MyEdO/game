@@ -106,7 +106,7 @@ describe('carte d’entrée de zone — préséance et durée de vie', () => {
     });
     banc.setState({ party: [createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 })], pendingCascade: null, suspendedCascades: [], battle: null });
     banc.getState().lancerLaScene(scene);
-    expect(banc.getState().pendingCascade!.participants[0].reveal?.lines).toEqual([ligneDeTexte(texte)]);
+    expect(banc.getState().pendingCascade!.participants[0].reveal?.lines).toEqual([{ sorte: 'narration', texte }]);
   });
 
   const CRYPTE: Scene = {

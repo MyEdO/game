@@ -10,14 +10,14 @@ import type { CritiqueDuNavire } from './shipCritical';
 import type { CritiqueDeStructure } from './structureCritical';
 import { nomDe } from './nom';
 
-/** La prose d'une entrée : le texte d'une `ligne`, la chaîne vide pour les autres, qui n'en ont pas ; `undefined` sans
- *  entrée. Une entrée sans prose s'asserte sur sa donnée (`donneeDe`). */
+/** La prose d'une entrée : le texte d'une `ligne` ou d'une `narration`, la chaîne vide pour les autres, qui n'en ont pas ;
+ *  `undefined` sans entrée. Une entrée sans prose s'asserte sur sa donnée (`donneeDe`). */
 export function texteDe(e: EntreeDuJournal): string;
 export function texteDe(e: EntreeDuJournal | undefined): string | undefined;
 export function texteDe(e: EntreeDuJournal | undefined): string | undefined {
   if (e === undefined) return undefined;
   switch (e.sorte) {
-    case 'ligne': return e.texte;
+    case 'ligne': case 'narration': return e.texte;
     case 'fait': case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure':
     case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'recharge': case 'mefiance': case 'peur': case 'qualiteJugee': case 'etenduEchoue': case 'recolteVide': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveurAcquittee': case 'faveurRabaissee': case 'sansObjet': case 'consequencePerdue': return '';
     default: { const jamais: never = e; return jamais; }
@@ -59,12 +59,12 @@ export const faitDeSequelle = (cible: string, fiches: readonly string[], localis
 export const entreeDeMaladie = (cible: string, id: string, nom: string) =>
   expect.objectContaining({ sorte: 'fait', nom, fait: expect.objectContaining({ genre: 'maladie', cible, id, valeur: 1 }) });
 
-/** Ce qu'une entrée écrit en clair, pour une garde d'absence (un nom, un mot) : le texte d'une `ligne`, le nom que porte
+/** Ce qu'une entrée écrit en clair, pour une garde d'absence (un nom, un mot) : le texte d'une `ligne` ou d'une `narration`, le nom que porte
  *  un `fait`, l'id de la donnée d'une entrée `donnee`, les noms des camps d'un dé et ce qu'ils jettent, l'id de la rangée
  *  d'un tirage. */
 export function texteOuNomDe(e: EntreeDuJournal): string {
   switch (e.sorte) {
-    case 'ligne': return e.texte;
+    case 'ligne': case 'narration': return e.texte;
     case 'fait': return e.nom;
     case 'donnee': return e.cible.id;
     case 'jet': return campEnClair(e.camp);
