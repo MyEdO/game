@@ -1084,10 +1084,10 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!mount) return;
       const lien: Applique = [];
       mountUp(active, mount, lien);
-      // Monture Nerveux chevauchée : elle perd son tour propre (LDB 14 l.182) → la retirer de l'ordre
-      // (et décaler le pointeur si son slot précédait l'actif). Un destrier (sans Nerveux) garde son tour.
+      // Monture sans tour propre (`isControlledMount`) : la retirer de l'ordre, et décaler le pointeur si son slot
+      // précédait l'actif. LDB 14 l.182 ; CRB 115 l.274
       const orderPatch: Partial<BattleState> = {};
-      if (isControlledMount(mount)) {
+      if (isControlledMount(mount, get().catalogue)) {
         const mIdx = battle.order.indexOf(mount.id);
         orderPatch.order = battle.order.filter((id) => id !== mount.id);
         orderPatch.baseOrder = (battle.baseOrder ?? battle.order).filter((id) => id !== mount.id);
@@ -1102,10 +1102,10 @@ export function createCombatSlice(get: Get, set: Set) {
       const active = activeCombatant(battle);
       if (!active || !active.mountId) return;
       const mount = mountOf(battle, active);
-      const wasControlled = !!mount && isControlledMount(mount); // monture Nerveux exclue de l'ordre tant que montée
+      const wasControlled = !!mount && isControlledMount(mount, get().catalogue);
       const lien: Applique = [];
       dismount(battle, scene, active, lien);
-      // La monture Nerveux redevient un combattant indépendant → réintègre l'ordre à son rang d'Initiative.
+      // Monture sans tour propre (`isControlledMount`) : réintègre l'ordre à son rang d'Initiative.
       const orderPatch: Partial<BattleState> = {};
       if (wasControlled && mount) {
         orderPatch.order = insertByInitiative(battle.order, battle.combatants, mount.id);
@@ -2091,7 +2091,7 @@ export function createCombatSlice(get: Get, set: Set) {
       // `combatants` (ciblable / servable) ; seul son slot d'`order` est retiré — même traitement que les passagers de
       // coque (MDG 14). Les coques-VÉHICULES, elles, GARDENT leur tour (unité navire).
       const turnlessIds = new Set(all.filter((c) => isInanimate(c) && !isVehicle(c)).map((c) => c.id));
-      const order = combatOrder(all, isMerScene(scene), battleRng()).filter((id) => !turnlessIds.has(id)); // départage RAW des égalités exactes par Test d'Ag (LDB 13 l.31)
+      const order = combatOrder(all, isMerScene(scene), battleRng(), get().catalogue).filter((id) => !turnlessIds.has(id)); // départage RAW des égalités exactes par Test d'Ag (LDB 13 l.31)
       const battle: BattleState = {
         combatants: all,
         order,

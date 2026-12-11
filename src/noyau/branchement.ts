@@ -15,7 +15,7 @@ import { poserLeNommeur } from '../engine/nom';
 import { poserLeNommeurDeLieu } from '../engine/nomDeLieu';
 import { nomDuSujetDeCarte } from './worldMap';
 import { poserLeLecteurDeFaction } from '../engine/groups';
-import { poserLObservateurDesJets, poserLeModulateurDesJets, type JetDeTest, type Cible, type ModulateurDesJets } from '../engine/tests';
+import { avecSource, poserLObservateurDesJets, poserLeModulateurDesJets, type JetDeTest, type Cible, type ModulateurDesJets } from '../engine/tests';
 import { avantageDuTest } from '../engine/reverseToken';
 import type { ReverseQuery } from '../engine/types';
 import { ecrireActeur, porteurParId } from './monde/combatants';
@@ -27,6 +27,7 @@ import { setClotureDeCascade } from './cascade';
 import { dispatchCascadeDone } from './combatSlice';
 import { handleConditionGained } from './combat/triggeredTest';
 import { poserLesTables, retirerLesTables, type TablesDuJeu } from './tablesPosees';
+import { sourcesDeMonture } from './mount';
 
 /** Un propriétaire branché : son état, et ce qui garde et retire les singletons qu'il a posés hors du branchement. */
 export interface Branchement {
@@ -58,20 +59,23 @@ const activiteJetee = (s: Jeu, heroId: string): string | undefined =>
 
 /** L'Avantage et le Désavantage du porteur d'un jet neuf (`avantageDuTest`), lus sur l'état sous son catalogue : entre
  *  deux aventures tant qu'un intermède est ouvert, sur l'Activité que le porteur jette, et les sources que porte la
- *  cible, seules comptées quand le porteur n'est pas résolu ; les jetons à usage unique qui ont servi lui sont retirés.
- *  CRB 024 l.50-54, l.140 ; CRB 037 l.13 */
+ *  cible, celles de sa monture comprises (`sourcesDeMonture`), seules comptées quand le porteur n'est pas résolu ; les
+ *  jetons à usage unique qui ont servi lui sont retirés. Les sources de la monture restent sur le jet, même à solde nul.
+ *  CRB 024 l.50-54, l.140 ; CRB 037 l.13 ; CRB 032 l.55 */
 function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: Cible): ReturnType<ModulateurDesJets> {
   if ('puissance' in jet.teste) return undefined;
   const s = get();
   const c = jet.porteur === null ? null : porteurParId(s, jet.porteur) ?? null;
   if (!c && !cible.sources.length) return undefined;
+  const cibleM = c ? sourcesDeMonture(s, c, s.catalogue).reduce(avecSource, cible) : cible;
+  const sources = cibleM === cible ? {} : { sources: cibleM.sources };
   const activite = c ? activiteJetee(s, c.id) : undefined;
   const q: ReverseQuery = { ...jet.teste, ...(s.interlude ? { horsAventure: true as const } : {}), ...(activite ? { activite } : {}) };
-  const m = avantageDuTest(c, q, roll, cible, s.catalogue);
-  if (!m) return undefined;
+  const m = avantageDuTest(c, q, roll, cibleM, s.catalogue);
+  if (!m) return cibleM === cible ? undefined : { roll, dr: 0, solde: 0, ...sources };
   const consommes = new Set(m.consommes.map((e) => (c?.activeEffects ?? []).indexOf(e)));
   if (c && consommes.size) set(ecrireActeur(get(), c.id, (x) => ({ ...x, activeEffects: (x.activeEffects ?? []).filter((_, i) => !consommes.has(i)) })));
-  return { roll: m.roll, dr: m.dr, solde: m.solde };
+  return { roll: m.roll, dr: m.dr, solde: m.solde, ...sources };
 }
 
 /** Retire ce que `brancherLeJeu` a posé. */

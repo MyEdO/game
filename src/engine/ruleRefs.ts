@@ -77,6 +77,7 @@ export type RuleId =
   | 'espace-clos'
   | 'allure-forcee-attelage'
   | 'combat-monte'
+  | 'esquive-montee'
   | 'equipe-incomplete-machine-de-guerre'
   | 'possession-pas-a-sa-taille'
   | 'tests-opposes'
@@ -123,7 +124,8 @@ export const RANGEES_DE_REGLE = {
   'tir-en-mouvement': ['tir-en-mouvement'],
   'tir-dans-un-combat-au-corps-a-corps': ['tir-dans-la-melee'],
   'cible-en-contrebas': ['en-contrebas', 'en-hauteur'],
-  'combat-monte': ['cible-plus-petite', 'cibler-le-cavalier', 'esquive-a-cheval'],
+  'combat-monte': ['cible-plus-petite', 'cibler-le-cavalier', 'monture-non-dressee'],
+  'esquive-montee': ['esquive-montee'],
   'possession-pas-a-sa-taille': ['possession-pas-a-sa-taille'],
   'cible-dissimulee': ['penombre', 'noir', 'combat-rapproche-dans-le-noir', 'obscurite'],
   'climat-extreme': ['climat-extreme'],

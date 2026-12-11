@@ -12,13 +12,10 @@ import { casesDansLaPortee, porteeEnCases } from './grid';
 import { isOutOfAction } from './conditions';
 import { sizeGap } from './size';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 
-/**
- * Portée d'ENGAGEMENT / d'attaque d'une arme de MÊLÉE, en CASES à l'échelle de la scène (`metresPerTile`).
- * LDB 62 l.163-164 (Très longue 4 m, Considérable 6 m, « plutôt que 2 ») ; LDB 15 l.12. Plancher d'une case
- * (`casesDansLaPortee`). L'Option « Longueur d'Arme » (LDB 62 l.172) vit dans combat.ts (`weaponReachPenalty`).
- */
+/** Portée d'ENGAGEMENT / d'attaque d'une arme de MÊLÉE, en CASES à l'échelle de la scène (`metresPerTile`), plancher
+ *  d'une case (`casesDansLaPortee`). LDB 62 l.163-164 ; CRB 086 l.42-43 ; LDB 15 l.12 */
 export function reachTiles(weapon: Weapon | null | undefined, metresPerTile: number): number {
   const id = weapon?.type === 'melee' ? reachIdOf(weapon.reach) : null;
   return casesDansLaPortee(id === 'tres-longue' ? 4 : id === 'considerable' ? 6 : 2, metresPerTile);
@@ -75,9 +72,9 @@ export function departSansDesengagement(a: Combatant, engages: readonly Combatan
   return !!a.swarm || engages.every((f) => sizeGap(a.size, f.size, cat) >= 1);
 }
 
-/** `a` peut-il frapper `cible` au Corps à corps : il n'est Engagé avec personne, il l'est avec elle, ou il quitte ses
- *  Engagés sans se Désengager (`departSansDesengagement`). LDB 13 l.90, l.114 ; LDB 15 l.47 ; CRB 036 l.5 */
+/** `a` peut-il frapper `cible` au Corps à corps, Allonge à part. LDB 13 l.90, l.114 ; LDB 15 l.47 ; CRB 036 l.5 */
 export function cibleDeMeleeOuverte(a: Combatant, cible: Combatant, roster: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): boolean {
+  if (!entreeDe('regles', 'attaquer', cat)?.cibleEngageeExigee) return true;
   const engages = engagesDe(a, roster, cat);
   return !engages.length || engages.some((f) => f.id === cible.id) || departSansDesengagement(a, engages, cat);
 }

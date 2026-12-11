@@ -268,7 +268,7 @@ export function rederiveAttack(resolveTrapping: TrappingResolver, scene: Scene |
   const weapon = p.weapon ?? firedWeapon(resolveTrapping, scene, attacker, target, p.weaponUid, combatants, p.harpoonRopeCut, undefined, cat);
   const r = p.result!;
   const compo = frozenDifficulty(r.attackerDetail);
-  const dmgProxy = chargeDmgProxy(combatants, attacker, p.fromCharge);
+  const dmgProxy = chargeDmgProxy(combatants, attacker, p.fromCharge, cat);
   if (!compo) {
     // Symétrie avec `rederivePassiveAttack` : une re-dérivation qui recompose faute de Difficulté
     // transportée ne peut pas être SILENCIEUSE (patron `REDERIVATIONS`).

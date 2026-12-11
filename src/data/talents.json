@@ -41,6 +41,11 @@
     "source": {
       "book": "livre-de-base",
       "page": 132
+    },
+    "combat": {
+      "reglesIgnorees": [
+        "esquive-montee"
+      ]
     }
   },
   {

@@ -190,10 +190,11 @@ function observer(jet: JetDeTest, r: TestResult): TestResult {
   return r;
 }
 
-/** Ce que les sources d'Avantage et de Désavantage du porteur font d'un jet NEUF (CRB 024 l.50-54) : le dé retenu et les
- *  DR ajoutés, `undefined` quand rien ne change. Le moteur ne connaît pas l'état (règle 3 d'AGENTS.md) : le noyau le pose
+/** Ce que les sources d'Avantage et de Désavantage du porteur font d'un jet NEUF (CRB 024 l.50-54) : le dé retenu, les
+ *  DR ajoutés, et les sources que le noyau ajoute à la cible (`sources`, celles de la cible quand il n'en rend pas),
+ *  `undefined` quand rien ne change. Le moteur ne connaît pas l'état (règle 3 d'AGENTS.md) : le noyau le pose
  *  (`brancherLeJeu`). Absent ⇒ aucune modulation. */
-export type ModulateurDesJets = (jet: JetDeTest, roll: number, cible: Cible) => { roll: number; dr: number; solde: number } | undefined;
+export type ModulateurDesJets = (jet: JetDeTest, roll: number, cible: Cible) => { roll: number; dr: number; solde: number; sources?: readonly LigneDeSource[] } | undefined;
 
 let modulateur: ModulateurDesJets | undefined;
 
@@ -213,8 +214,9 @@ export function jeterLeDe(
 ): TestResult {
   const m = modulateur?.(jet, roll, cible);
   const prise = { ...(m && m.roll !== roll ? { deNaturel: roll } : {}), ...(m?.solde ? { soldeDAvantage: m.solde } : {}) };
-  if (!m?.dr) return observer(jet, { ...evaluateTest(m?.roll ?? roll, cible, base, policy, cat), ...prise });
-  const r = evaluateTest(m.roll, fabriquerCible(cible.valeur, cible.dr + m.dr, cible.combat, cible.sources), base, policy, cat);
+  const c = m?.sources ? fabriquerCible(cible.valeur, cible.dr, cible.combat, m.sources) : cible;
+  if (!m?.dr) return observer(jet, { ...evaluateTest(m?.roll ?? roll, c, base, policy, cat), ...prise });
+  const r = evaluateTest(m.roll, fabriquerCible(c.valeur, c.dr + m.dr, c.combat, c.sources), base, policy, cat);
   return observer(jet, { ...r, drDAvantage: enDR(m.dr), ...prise });
 }
 

@@ -659,7 +659,8 @@
     "capabilities": {
       "grantGroups": [
         "animaux-domestiques"
-      ]
+      ],
+      "montureDeGuerre": true
     }
   },
   {
@@ -1764,7 +1765,34 @@
     ],
     "rendu": {
       "id": "effroi"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "skittish",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "a938b6ee2785b05b"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 361,
+          "note": "CRB 115 l.274"
+        },
+        "capabilities": {}
+      }
+    ]
   },
   {
     "id": "nuee",

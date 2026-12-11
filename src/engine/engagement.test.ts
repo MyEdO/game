@@ -1,12 +1,20 @@
 import { describe, it, expect } from 'vitest';
 import { Combatant } from './types';
-import { engagesDe, isEngaged, isEngagedWith, engage, disengageFrom, decayEngagement, chargeAdvantage } from './engagement';
+import { engagesDe, isEngaged, isEngagedWith, engage, disengageFrom, decayEngagement, chargeAdvantage, cibleDeMeleeOuverte } from './engagement';
 import { chargeReach } from './movement';
 import { FICHE_DE_TEST } from './combattantDeTest.testkit';
 import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { bibliothequeDe, composer } from '../data/schemas/catalogue/catalogue';
 
-/** Les règles de la sortie du combat (`isOutOfAction`). LDB 18 l.46 ; AA 07 l.65 */
-const cat = catalogueDeTest({ 'reglesOptionnelles.json': REGLES_DES_FLUX });
+/** Les règles de la sortie du combat (`isOutOfAction`), et la fiche « Attaquer » qui verrouille la cible de mêlée sous
+ *  chaque cœur. LDB 18 l.46 ; AA 07 l.65 ; LDB 13 l.114 ; CRB 036 l.5 */
+const cat = catalogueDeTest({
+  'reglesOptionnelles.json': REGLES_DES_FLUX,
+  'regles.json': [{
+    id: 'attaquer', type: 'regles', label: 'Attaquer', desc: '', source: { book: 'livre-de-base', page: 158 }, cibleEngageeExigee: true,
+    variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 164 }, cibleEngageeExigee: false }],
+  }],
+});
 
 const mk = (id: string, wounds = 10): Combatant =>
   ({ id, name: id, kind: 'ennemi', wounds: { current: wounds, max: 10 }, conditions: [] }) as unknown as Combatant;
@@ -89,6 +97,17 @@ describe('Engagé — pose / levée (LDB 13 l.169-171)', () => {
     dead.engagedWith = ['a'];
     decayEngagement([a, dead]);
     expect(a.engagedWith).toEqual([]); // d mort → lien purgé
+  });
+});
+
+describe('cibleDeMeleeOuverte — verrou de l’Engagement sous chaque cœur (LDB 13 l.114 ; CRB 036 l.5)', () => {
+  const cat5e = composer(bibliothequeDe(cat), { regles: cat.composition.regles, coeur: '5e' });
+  it('Engagé avec b, a ne frappe pas c au 4e ; au 5e, c est ouverte', () => {
+    const [a, b, c] = [mk('a'), mk('b'), mk('c')];
+    engage(a, b);
+    expect(cibleDeMeleeOuverte(a, c, [a, b, c], cat)).toBe(false);
+    expect(cibleDeMeleeOuverte(a, b, [a, b, c], cat)).toBe(true);
+    expect(cibleDeMeleeOuverte(a, c, [a, b, c], cat5e)).toBe(true);
   });
 });
 

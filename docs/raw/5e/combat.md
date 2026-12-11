@@ -1016,6 +1016,15 @@ La plupart des montures étant plus grandes que les personnages, elles peuvent c
 
 **Silence RAW** : le chapitre ne dit pas si une monture *Trained (War)* agit à son propre Turn, avec sa propre Action, ni si elle attaque d'elle-même ; ni `CRB 036 l.242`, ni `CRB 032 l.55`, ni `CRB 115 l.354` ne le règlent. Silence RAW, non tranché ici.
 
+**Lectures maison révisables** (#6163) :
+
+- « every Test involving them » (`CRB 032 l.55`) : tout Test **fait** par la monture chevauchée ou par son cavalier, en bataille ; jamais un Test qui les vise ;
+- « most likely they will simply flee » (`CRB 032 l.55`) laisse la fuite au MJ : règle optionnelle maison à modéliser, suivie par #6793 ;
+- la Charge montée peut compter le Strength Bonus de la monture : le meilleur des deux Strength Bonus, avec la **Taille du cavalier** (`CRB 036 l.243`) ; les Dégâts de Taille au 5e sont suivis par #6741 ;
+- *Skittish* ne retire pas son Turn à la monture (`CRB 115 l.274`) : la monture chevauchée qui le porte garde son tour.
+
+**Dépendances** : toucher le cavalier (`CRB 036 l.241`) suppose le Test opposé de toucher (`CRB 070 l.35`), qui n'existe pas au code ; l'Esquive des manœuvres hors de l'environnement de défense est suivie par #6715 ; le Ride Test en Free Action (`CRB 036 l.239`) est suivi par #6790.
+
 **Sources RAW** :
 - `CRB 036 l.237` — le combat monté suit les règles ordinaires, plus les ajouts
 - `CRB 036 l.239-244` — les six ajouts : Movement et Ride Tests en Free Action ; Advantage à la Cavalry weapon contre plus petit que la monture ; choix cavalier/monture et Disadvantage du plus petit sans Reach Long ; *Trained (War)* requis, pénalités de la page 157 sinon ; SB de la monture à la charge ; Disadvantage aux Dodge Tests sans *Trick Rider*

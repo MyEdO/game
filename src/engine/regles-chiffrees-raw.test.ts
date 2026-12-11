@@ -60,8 +60,8 @@ const LIVRE: Required<TableDuCoeur> = {
   'combat-monte': {
     'cible-plus-petite': { mod: 20, ref: 'LDB 14 l.180' },
     'cibler-le-cavalier': { mod: -10, ref: 'LDB 14 l.181' },
-    'esquive-a-cheval': { mod: -20, ref: 'LDB 14 l.184' },
   },
+  'esquive-montee': { 'esquive-montee': { mod: -20, ref: 'LDB 14 l.184' } },
   'possession-pas-a-sa-taille': { 'possession-pas-a-sa-taille': { mod: -20, ref: 'ADE II 2 l.753' } },
   'cible-dissimulee': {
     penombre: { mod: -20, ref: 'LDB 14 l.75' },
@@ -158,6 +158,12 @@ const CRB: TableDuCoeur = {
   soutien: { aide: { mod: 0, echelle: 'source', sens: 'avantage', ref: 'CRB 024 l.144' } },
   'defense-contre-les-grosses-creatures': { 'ecart-1': { mod: -2, echelle: 'dr', seuil: 1, ref: 'CRB 115 l.230' } },
   'allonge-longueur-d-arme': { 'parade-arme-plus-longue': { mod: 1, echelle: 'dr', ref: 'CRB 086 l.47 ; CRB 036 l.144' } },
+  'combat-monte': {
+    'cible-plus-petite': { mod: 0, echelle: 'source', sens: 'avantage', ref: 'CRB 036 l.240' },
+    'cibler-le-cavalier': { mod: 0, echelle: 'source', sens: 'desavantage', ref: 'CRB 036 l.241' },
+    'monture-non-dressee': { mod: 0, echelle: 'source', sens: 'desavantage', ref: 'CRB 032 l.55 ; CRB 115 l.354 ; CRB 036 l.242' },
+  },
+  'esquive-montee': { 'esquive-montee': { mod: 0, echelle: 'source', sens: 'desavantage', ref: 'CRB 036 l.244' } },
 };
 
 const lue = (r: RangeeEnVigueur): Omit<Attendu, 'ref'> => ({

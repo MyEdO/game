@@ -1,8 +1,9 @@
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
-import { attackPlan, autoCleave, buildAiInput, doAttack, etatDeTourNeuf, mobileDuTour, resumeCleaveChain } from './combatFlow';
+import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
+import { attackPlan, autoCleave, buildAiInput, doAttack, etatDeTourNeuf, mobileDuTour, resumeCleaveChain, runEnemyAI } from './combatFlow';
+import { mountUp } from './mount';
 import { selectedAttackOption } from './combatManeuvers';
 import { refusDAttaque } from './targetingModes';
 import { createHero } from '../engine/character';
@@ -13,7 +14,10 @@ import type { AttackResult } from '../engine/combat';
 import type { Combatant } from '../engine/types';
 import { reluDans } from './combatDeTest.testkit';
 import { chooseEnemyAction } from './monde/ai';
-import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { emptyScene } from './monde/scene';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { Weapon } from '../engine/types';
 import { draineCascade } from './cascade.testkit';
 
 let banc: Banc;
@@ -89,7 +93,7 @@ describe('L’IA Engagée ne quitte le contact que par une voie du Désengagemen
   });
 });
 
-describe('Engagé, on ne frappe au Corps à corps que ses Engagés (LDB 13 l.90, l.114 ; CRB 036 l.5, #5865)', () => {
+describe('Engagé, on ne frappe au Corps à corps que ses Engagés (LDB 13 l.90, l.114, #5865)', () => {
   it('la porte du geste refuse la mêlée sur un autre adversaire au contact, l’ouvre sur l’Engagé, et sur l’autre une fois désengagé', () => {
     const get = banc.getState;
     const { heros: [h], ennemis: [e1, e2] } = combat(1, 2);
@@ -142,6 +146,77 @@ describe('Engagé, on ne frappe au Corps à corps que ses Engagés (LDB 13 l.90,
     const autre = [h1, h2].find((h) => h.id !== prefere)!;
     engage(reluDans(get, ennemi), reluDans(get, autre));
     expect(chooseEnemyAction(buildAiInput(reluDans(get, ennemi), get))).toMatchObject({ kind: 'melee', targetId: autre.id });
+  });
+});
+
+describe('Le verrou de l’Engagement aux deux cœurs, l’Allonge au 5e (LDB 13 l.114 ; CRB 036 l.5 ; CRB 086 l.42-43)', () => {
+  const PIQUE: Weapon = { uid: 'pique', label: 'Pique', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], hand: 'main', hands: 2, reach: 'Très longue' } as Weapon;
+  const mk = (id: string, kind: 'heros' | 'ennemi', x: number, y: number) =>
+    combattantDeTest({ id, label: id, kind, pos: { x, y }, weapons: [PIQUE], characteristics: { 'capacite-de-combat': 40 }, size: 'moyenne' });
+  /** Une scène à 2 m la case, `combattants` posés, le tour au premier. */
+  function arene(cat: Catalogue, combattants: Combatant[]) {
+    const b = ouvrirLeBanc({ catalogue: cat });
+    const ordre = combattants.map((c) => c.id);
+    b.setState({ scene: { ...emptyScene('s', 16, 12, cat), metresPerTile: 2 }, party: combattants.filter((c) => c.kind === 'heros'), battle: {
+      combatants: combattants, order: ordre, baseOrder: ordre, turn: 0, round: 1, log: [], over: null, ...etatDeTourNeuf(),
+    } as never });
+    return b;
+  }
+  /** `a` (Pique, Allonge 2 cases) Engagé avec `b` au contact ; `c` à 2 cases ; `d` à 3 cases : le refus du geste de `a`. */
+  function porte(cat: Catalogue) {
+    const [a, b, c, d] = [mk('a', 'heros', 6, 6), mk('b', 'ennemi', 7, 6), mk('c', 'ennemi', 6, 8), mk('d', 'ennemi', 6, 9)];
+    engage(a, b);
+    const { getState: get } = arene(cat, [a, b, c, d]);
+    return (cible: Combatant) => {
+      const heros = reluDans(get, a);
+      return refusDAttaque(get, heros, reluDans(get, cible), selectedAttackOption(get().scene, heros, get().battle!)!, attackPlan(get, heros, reluDans(get, cible)), { approche: false });
+    };
+  }
+  /** Décision isolée de l'ennemi `e` sous `cat`, au contact de `h1` et `h2`, Engagé avec celui qu'il ne préfère pas : sa
+   *  cible, et celle qu'il préfère. */
+  function choixDeLIA(cat: Catalogue) {
+    const [e, h1, h2] = [mk('e', 'ennemi', 10, 10), mk('h1', 'heros', 11, 10), mk('h2', 'heros', 10, 11)];
+    const scene = { ...emptyScene('s', 16, 12, cat), metresPerTile: 2 };
+    const decider = () => chooseEnemyAction({ catalogue: cat, enemy: e, heroes: [h1, h2], combatants: [e, h1, h2], scene,
+      env: { blocked: new Set(['11,10', '10,11']) }, movement: 0, manoeuvresSurSoiOffertes: [], spells: [] });
+    const libre = decider();
+    const prefere = 'targetId' in libre ? libre.targetId : '';
+    engage(e, prefere === 'h1' ? h2 : h1);
+    const choix = decider();
+    return { prefere, cible: 'targetId' in choix ? choix.targetId : '' };
+  }
+  /** La monture `m` menée par `r`, Engagée avec `h1`, au contact de `h1` et de `h2`, nommé le premier : la cible de sa frappe. */
+  function cibleDeLaMonture(cat: Catalogue) {
+    const [m, r, h2, h1] = [mk('m', 'ennemi', 10, 10), mk('r', 'ennemi', 10, 10), mk('h2', 'heros', 10, 11), mk('h1', 'heros', 11, 10)];
+    mountUp(r, m, []);
+    engage(m, h1);
+    const b = arene(cat, [m, r, h2, h1]);
+    runEnemyAI(b.getState, b.setState, 'm');
+    const geste = b.getState().battle!.tourEnCours?.suite?.geste;
+    return geste && 'cibleId' in geste ? geste.cibleId : undefined;
+  }
+
+  it('au 4e, Engagé avec b, la porte du geste refuse c à portée d’Allonge, et la monture menée frappe son Engagée', () => {
+    const refus = porte(catalogueDuBanc(SANS_DEROUTE));
+    expect(refus(mk('b', 'ennemi', 0, 0))).toBeNull();
+    expect(refus(mk('c', 'ennemi', 0, 0))).toMatchObject({ reason: 'engaged' });
+    expect(cibleDeLaMonture(catalogueDuBanc(SANS_DEROUTE))).toBe('h1');
+  });
+
+  it('au 5e, c à portée d’Allonge est ouverte malgré l’Engagement, d hors d’Allonge refusée, et la monture menée frappe l’autre', () => {
+    const refus = porte(catalogueDuJeu5e());
+    expect(refus(mk('b', 'ennemi', 0, 0))).toBeNull();
+    expect(refus(mk('c', 'ennemi', 0, 0))).toBeNull();
+    expect(refus(mk('d', 'ennemi', 0, 0))).toMatchObject({ reason: 'engaged' }); // CRB 035 l.45
+    expect(cibleDeLaMonture(catalogueDuJeu5e())).toBe('h2');
+  });
+
+  it('la décision isolée de l’IA lit le cœur de son catalogue : son Engagé au 4e, sa préférée au 5e', () => {
+    const en4e = choixDeLIA(catalogueDuBanc(SANS_DEROUTE));
+    expect(en4e.prefere).not.toBe('');
+    expect(en4e.cible).not.toBe(en4e.prefere);
+    const en5e = choixDeLIA(catalogueDuJeu5e());
+    expect(en5e.cible).toBe(en5e.prefere);
   });
 });
 
