@@ -116,6 +116,7 @@ export function rollSeamExcluded(rel) {
 export const PENDING_JET_FABRICATION_STOCK = new Map([
   ['src/noyau/acteDeSoin.ts', { n: 1, kind: 'dette', why: '`pendingHeal` de l\'acte de l\'infirmerie (`soinDeLActe`, brouillon hors combat, soigneur PNJ compris) -> #1064.' }],
   ['src/noyau/combatEffects.ts', { n: 1, kind: 'canonique', why: 'canonique : le corps d\'`openSkillTest` (combatEffects.ts:321) — LA fabrique du `pendingTest` de la famille Flow authorée, le pending y est monté UNE fois pour tous ses appelants.' }],
+  ['src/noyau/combatSlice.ts', { n: 1, kind: 'dette', why: '1 `pendingHeal` monté à la main -> #1064.' }],
   ['src/noyau/interludeFlow.ts', { n: 1, kind: 'dette', why: '`pendingActivity` du catalogue d\'Activités (`openCatalogActivity`) — fabrique UNIQUE de toutes les Activités à jet d\'interlude -> #1064.' }],
 ]);
 

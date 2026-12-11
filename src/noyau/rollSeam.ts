@@ -413,6 +413,8 @@ export interface BandSpec {
   psychologieDeRencontre?: CascadeStep['psychologieDeRencontre'];
   /** Contexte du Test des rangées (`CascadeStepCore.contexte`). */
   contexte?: ContexteDeTest;
+  /** Le DR exigé du Test des rangées (`CascadeStepCore.requireSL`). */
+  requireSL?: number;
   meta?: CascadeStepMeta;
 }
 
@@ -449,6 +451,7 @@ export function bandStep(spec: BandSpec, rows: readonly BatchParticipant[]): Bui
     ...(spec.psychologieDeCombat ? { psychologieDeCombat: spec.psychologieDeCombat } : {}),
     ...(spec.psychologieDeRencontre ? { psychologieDeRencontre: spec.psychologieDeRencontre } : {}),
     ...(spec.contexte ? { contexte: spec.contexte } : {}),
+    ...(spec.requireSL ? { requireSL: spec.requireSL } : {}),
     ...(spec.meta ? { meta: spec.meta } : {}),
   // eslint-disable-next-line murs/marques -- #1262 : porte `bandStep` du seam — forger `BuiltCascadeStep` depuis sa spec est son corps de métier.
   } as BuiltCascadeStep;

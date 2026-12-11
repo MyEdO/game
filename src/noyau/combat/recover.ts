@@ -5,7 +5,7 @@
  */
 import { nomDe } from '../../engine/nom';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty, type EffectSource } from '../../engine/types';
-import { testValue, skillBaseValue, type TestDesigne } from '../../engine/skills';
+import type { TestDesigne } from '../../engine/skills';
 import type { JetDeTest } from '../../engine/tests';
 import { designeGaranti } from '../ligneDeJet';
 import { isOutOfAction, recoveredStacks, sourceDeLEtat, stacks } from '../../engine/conditions';
@@ -19,23 +19,26 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /** Le Test de l'entrave : Force contre Force. LDB 16 l.66 */
-const FORCE: TestDesigne = { characteristic: 'force' };
+const FORCE = { characteristic: 'force' } as const satisfies TestDesigne;
 
-/** L'entrave d'un Test de récupération OPPOSÉ : sa valeur, sa nue, son libellé — posés ENSEMBLE. */
-export interface RecoverOpposition {
-  /** Force d'entrave opposée : `escapeStrength` FIGÉE en priorité, sinon Force de la source vivante. */
-  value: number;
-  /** Valeur NUE de l'entrave, pour le départage (`LDB 12 l.160`) : Force nue de la source vivante, ou
-   *  la valeur FIGÉE elle-même (`escapeStrength` n'a aucun porteur — `charOf` résout sur la
-   *  Caractéristique effective, `engine/ops.resolveFormula`). */
-  base: number;
+/** L'entrave d'un Test de récupération OPPOSÉ : son libellé, sa Difficulté et son jet. La source vivante jette sur sa
+ *  propre fiche ; seule l'entrave FIGÉE, sans porteur, porte sa valeur et sa nue. LDB 16 l.66 ; LDB 12 l.160, l.166 */
+export type RecoverOpposition = {
   /** Le combattant source de l'État (`sourceId`), ou, sans source au combat, l'État lui-même. */
   label: PlayerText;
   /** Difficulté du jet de l'entrave, lue sur l'État (`recover.opposedDifficulty`, `LDB 12 l.166`). */
   difficulty: Difficulty;
-  /** Le jet de l'entrave (#4848) : la source vivante, ou personne pour une valeur figée. LDB 16 l.66 */
-  jet: JetDeTest & { teste: TestDesigne };
-}
+} & (
+  | { jet: JetDeTest & { porteur: string; teste: typeof FORCE }; value?: never; base?: never }
+  | {
+    jet: JetDeTest & { porteur: null; teste: typeof FORCE };
+    /** Force d'entrave opposée : `escapeStrength` FIGÉE. */
+    value: number;
+    /** Valeur NUE de l'entrave, pour le départage (`LDB 12 l.160`) : la valeur FIGÉE elle-même (`escapeStrength`
+     *  n'a aucun porteur). */
+    base: number;
+  }
+);
 
 export interface RecoverResolution {
   /** Ce que teste l'acteur (#4848) : la Compétence ou la Caractéristique de `recover`. */
@@ -74,7 +77,7 @@ export function resolveRecoverTest(
     const src = source && !isOutOfAction(source, cat) ? source : undefined;
     if (cond?.escapeThreshold != null) { requireSL = cond.escapeThreshold; }
     else if (cond?.escapeStrength != null) opposition = { value: cond.escapeStrength, base: cond.escapeStrength, label: source ? nomDe(source) : dataLabel(etat.label), difficulty: rec.opposedDifficulty ?? DIFFICULTE_PAR_DEFAUT, jet: { porteur: null, teste: FORCE } };
-    else if (src) opposition = { value: testValue(src, FORCE, undefined, cat), base: skillBaseValue(src, FORCE, cat), label: nomDe(src), difficulty: rec.opposedDifficulty ?? DIFFICULTE_PAR_DEFAUT, jet: { porteur: src.id, teste: FORCE } };
+    else if (src) opposition = { label: nomDe(src), difficulty: rec.opposedDifficulty ?? DIFFICULTE_PAR_DEFAUT, jet: { porteur: src.id, teste: FORCE } };
     entangleOnFail = cond?.entangleOnFail;
     struggleDamage = cond?.struggleDamage;
   }

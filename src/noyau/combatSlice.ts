@@ -1786,12 +1786,11 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!rt) return; // État non récupérable par Action (pas de `recover` en donnée)
       const cat = get().catalogue;
       const entrave = rt.opposition;
-      // Le jet de l'entrave, figé à l'ouverture : celui de sa source vivante, sinon sa valeur figée sans porteur. LDB 16 l.66 ;
+      // Le jet de l'entrave, figé à l'ouverture : sa valeur figée sans porteur, sinon celui de sa source vivante. LDB 16 l.66 ;
       // LDB 12 l.160, l.166
-      const source = entrave?.jet.porteur ? inBattleId(battle, entrave.jet.porteur) : undefined;
-      const aT = entrave && (source
-        ? rollFrozenOpposedAttacker(source, { attacker: 'force' }, entrave.difficulty, cat)
-        : { ...rollSansPilote(get, undefined, entrave.jet.teste, entrave.value, entrave.difficulty, battleRng()), base: entrave.base });
+      const aT = entrave && (entrave.value !== undefined
+        ? { ...rollSansPilote(get, undefined, entrave.jet.teste, entrave.value, entrave.difficulty, battleRng()), base: entrave.base }
+        : rollFrozenOpposedAttacker(garanti(inBattleId(battle, entrave.jet.porteur), entrave.jet.porteur, 'source de l’entrave'), { attacker: entrave.jet.teste.characteristic }, entrave.difficulty, cat));
       const step = monoStep({
         id: idDansLaSequence(get, 'liberation'), kind: 'liberation', label: t('fenetre.recuperation'), actor: active,
         ligne: { test: rt.teste }, difficulty: rt.difficulty,

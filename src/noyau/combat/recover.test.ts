@@ -47,9 +47,7 @@ describe('resolveRecoverTest (LDB 16 l.66/84) — données EtatData.recover', ()
     const c = mk({ conditions: [{ id: 'empetre', value: 1, sourceId: 's' }] });
     const src = mk({ id: 's', label: 'Toile', characteristics: { force: 62 } as never });
     const r = resolveRecoverTest(c, 'empetre', { combatants: [c, src] }, catalogue)!;
-    expect(r.opposition).toBeDefined();
-    expect(r.opposition?.value).toBe(62);
-    expect(r.opposition?.label).toBe('Toile');
+    expect(r.opposition).toEqual({ label: 'Toile', difficulty: 'intermediaire', jet: { porteur: 's', teste: { characteristic: 'force' } } });
   });
 
   it('Empêtré sans source ni escapeStrength : Test SIMPLE (pas d’opposition)', () => {
@@ -106,7 +104,7 @@ it('lit la récupération et son opposition dans le catalogue privé du même ac
   const premier = resolveRecoverTest(acteur, id, bataille, avec);
   expect(premier).toMatchObject({
     teste: { skill: { id: 'athletisme' } }, difficulty: 'facile',
-    opposition: { label: 'Toile', value: 62, base: 62, difficulty: 'difficile', jet: { porteur: 's' } },
+    opposition: { label: 'Toile', difficulty: 'difficile', jet: { porteur: 's', teste: { characteristic: 'force' } } },
   });
   expect(resolveRecoverTest(acteur, id, bataille, sans)).toBeNull();
   expect(resolveRecoverTest(acteur, id, bataille, avec)).toEqual(premier);
