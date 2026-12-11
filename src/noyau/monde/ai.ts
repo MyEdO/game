@@ -503,18 +503,19 @@ function combattantsDeLaDecision(input: EnemyTurnInput): readonly Combatant[] {
   return input.combatants ?? [...(input.squad ?? []), ...adversairesDe(input).filter((c) => c.kind !== input.enemy.kind)];
 }
 
-/** Ce que lit l'estimation d'une frappe : les combattants du Surnombre, l'échelle de la scène, la résolution des objets. */
+/** Ce que lit l'estimation d'une frappe : les combattants et la scène de la supériorité numérique, dont l'échelle, la
+ *  résolution des objets. */
 export interface ContexteDeLaFrappe {
   combattants: readonly Combatant[];
-  mpt: number;
+  scene: Scene | null;
   resolveTrapping: TrappingResolver;
 }
 
 /** Les modificateurs que lit l'estimation de la frappe de `attaquant` sur `cible` : au tir à `tir.dist` cases, sinon
  *  en mêlée, Surnombre compris (LDB 14 l.110). */
 export function optionsDeLaFrappe(ctx: ContexteDeLaFrappe, attaquant: Combatant, cible: Combatant, tir?: { dist: number }): AttackModOpts {
-  if (tir) return { kind: 'distance', distanceTiles: tir.dist, metresPerTile: ctx.mpt, resolveTrapping: ctx.resolveTrapping };
-  const mod = surnombreDeLAttaque(ctx.combattants, attaquant, cible);
+  if (tir) return { kind: 'distance', distanceTiles: tir.dist, metresPerTile: sceneMetresPerTile(ctx.scene), resolveTrapping: ctx.resolveTrapping };
+  const mod = surnombreDeLAttaque(ctx.scene, ctx.combattants, attaquant, cible);
   return { kind: 'melee', env: mod ? [mod] : undefined };
 }
 
@@ -534,7 +535,7 @@ export function frappeEsperee(input: EnemyTurnInput, action: EnemyAction, depuis
   const type = action.kind === 'tir' ? 'distance' : 'melee';
   const arme = attaquant.weapons.find((w) => (action.weaponUid ? w.uid === action.weaponUid : w.type === type)) ?? (type === 'melee' ? attaquant.weapons[0] : undefined);
   if (!cible?.pos || !attaquant.pos || !arme) return 0;
-  const ctx = { combattants: combattantsDeLaDecision(input), mpt: sceneMetresPerTile(input.scene), resolveTrapping: input.resolveTrapping ?? findTrappingById };
+  const ctx = { combattants: combattantsDeLaDecision(input), scene: input.scene, resolveTrapping: input.resolveTrapping ?? findTrappingById };
   const tir = type === 'distance' ? { dist: footprintChebyshev(attaquant.pos, footprintN(attaquant), cible.pos, footprintN(cible)) } : undefined;
   return degatsDeLaFrappe(ctx, attaquant, cible, arme, tir);
 }
@@ -899,7 +900,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   ): number => {
     const dmg = src.kind === 'spell'
       ? src.value
-      : degatsDeLaFrappe({ combattants, mpt, resolveTrapping }, enemy, target, src.weapon, src.kind === 'distance' ? { dist: src.dist } : undefined);
+      : degatsDeLaFrappe({ combattants, scene, resolveTrapping }, enemy, target, src.weapon, src.kind === 'distance' ? { dist: src.dist } : undefined);
     const threat = threatOf(target);
     const securesKill = dmg >= target.wounds.current && target.wounds.current > 0 ? Weff.killSecure : 0;
     const overkill = isNeutralized(target) ? Weff.overkill : 0;
@@ -1231,7 +1232,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
     const ciblesSecondaire = secondaire.type === 'distance'
       ? shootPool.filter((t) => aPorteeDe(secondaire, t))
       : heroes.filter(frappableAuContact);
-    const ctx = { combattants, mpt, resolveTrapping };
+    const ctx = { combattants, scene, resolveTrapping };
     const tirDe = (w: Weapon, t: Combatant) => (w.type === 'distance' ? { dist: fpDist(t) } : undefined);
     const seconde = ciblesSecondaire.length
       ? Math.max(...ciblesSecondaire.map((t) => Weff.damageDealt * degatsDeLaFrappe(ctx, enemy, t, secondaire, tirDe(secondaire, t))))

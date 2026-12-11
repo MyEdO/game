@@ -24,7 +24,7 @@ const cat = catalogueDeTest({
   'reglesOptionnelles.json': [
     ...LIVRE_DES_COMPETENCES['reglesOptionnelles.json'], ...REGLES_DES_FLUX,
     { id: 'combat-longueur-arme', type: 'reglesOptionnelles', label: 'Longueur d’arme',
-      ref: 'LDB 62 l.172', group: 'Combat', kind: 'flag', default: false },
+      ref: 'LDB 62 l.172', group: 'Combat', kind: 'flag', default: false, coeur: '4e' },
     { id: 'combat-plafond-bonus-difficulte', type: 'reglesOptionnelles', label: 'Plafond des bonus de Difficulté',
       ref: 'LDB 14 l.95', group: 'Combat', kind: 'param', default: 60, min: 0, max: 100 },
     { id: 'combat-plafond-malus-difficulte', type: 'reglesOptionnelles', label: 'Plafond des malus de Difficulté',

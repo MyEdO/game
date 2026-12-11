@@ -94,6 +94,14 @@ const LIVRE: Required<TableDuCoeur> = {
   },
   'retenue-du-gantelet-verrouille': { retenue: { mod: -20, ref: 'AA 08 l.236' } },
   'taille-modificateurs-en-combat': { 'plus-petit': { mod: 10, ref: 'LDB 85 l.366' } },
+  'defense-contre-les-grosses-creatures': {
+    'ecart-1': { mod: -2, echelle: 'dr', seuil: 1, ref: 'LDB 85 l.370' },
+    'ecart-2': { mod: -4, echelle: 'dr', seuil: 2, ref: 'LDB 85 l.370' },
+    'ecart-3': { mod: -6, echelle: 'dr', seuil: 3, ref: 'LDB 85 l.370' },
+    'ecart-4': { mod: -8, echelle: 'dr', seuil: 4, ref: 'LDB 85 l.370' },
+    'ecart-5': { mod: -10, echelle: 'dr', seuil: 5, ref: 'LDB 85 l.370' },
+    'ecart-6': { mod: -12, echelle: 'dr', seuil: 6, ref: 'LDB 85 l.370' },
+  },
   'allonge-longueur-d-arme': { 'arme-plus-longue': { mod: -10, ref: 'LDB 62 l.172' } },
   'equipe-incomplete-machine-de-guerre': { 'equipe-incomplete': { mod: -20, ref: 'ADE II 8 l.233' } },
   avantage: { 'par-point': { mod: 10, ref: 'LDB 14 l.215' } },
@@ -112,7 +120,10 @@ const CRB: TableDuCoeur = {
   },
   viser: { viser: { mod: 1, echelle: 'dr', ref: 'CRB 036 l.160' } },
   'viser-une-localisation': { localisation: { mod: -2, echelle: 'dr', ref: 'CRB 036 l.179' } },
-  'superiorite-numerique': { 'deux-contre-un': { mod: 1, echelle: 'dr', seuil: 2, ref: 'CRB 036 l.167' } },
+  'superiorite-numerique': {
+    'deux-contre-un': { mod: 1, echelle: 'dr', seuil: 2, ref: 'CRB 036 l.167' },
+    encercle: { mod: 2, echelle: 'dr', ref: 'CRB 036 l.167' },
+  },
   'tir-en-mouvement': { 'tir-en-mouvement': { mod: -1, echelle: 'dr', ref: 'CRB 036 l.161' } },
   'cible-en-contrebas': {
     'en-hauteur': { mod: 1, echelle: 'dr', ref: 'CRB 036 l.169' },
@@ -145,6 +156,8 @@ const CRB: TableDuCoeur = {
   'tir-sous-la-pluie': { pluie: { mod: -2, echelle: 'dr', ref: 'CRB 036 l.160' } },
   'tir-sous-la-pluie-diluvienne': { 'pluie-diluvienne': { mod: -2, echelle: 'dr', ref: 'CRB 036 l.160' } },
   soutien: { aide: { mod: 0, echelle: 'source', sens: 'avantage', ref: 'CRB 024 l.144' } },
+  'defense-contre-les-grosses-creatures': { 'ecart-1': { mod: -2, echelle: 'dr', seuil: 1, ref: 'CRB 115 l.230' } },
+  'allonge-longueur-d-arme': { 'parade-arme-plus-longue': { mod: 1, echelle: 'dr', ref: 'CRB 086 l.47 ; CRB 036 l.144' } },
 };
 
 const lue = (r: RangeeEnVigueur): Omit<Attendu, 'ref'> => ({

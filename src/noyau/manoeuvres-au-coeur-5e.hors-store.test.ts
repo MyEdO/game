@@ -241,7 +241,7 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
       apprendre(vif(D), 'coude-a-coude');
       setEngaged(vif(A), vif(E1));
       setEngaged(vif(D), vif(E1));
-      expect(departLibre({ active: vif(A), battle: banc.getState().battle! }, CAT_5E), 'son départ est libre').toBe(true);
+      expect(departLibre({ active: vif(A), battle: banc.getState().battle!, scene: banc.getState().scene }, CAT_5E), 'son départ est libre').toBe(true);
       banc.getState().rompreLEngagement();
       expect([banc.getState().pendingDisengage, vif(A).engagedWith ?? []], 'couvert, il part sans Test').toEqual([null, []]);
     });

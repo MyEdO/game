@@ -1123,6 +1123,40 @@
         "valeur": -10,
         "famille": "circonstance"
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "086",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "weapon-reach-and-defence",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "b10fd33308f821ae"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 300,
+          "note": "CRB 086 l.47"
+        },
+        "rangees": [
+          {
+            "id": "parade-arme-plus-longue",
+            "label": "Arme plus longue que celle de l’attaquant",
+            "dr": 1,
+            "famille": "circonstance"
+          }
+        ]
+      }
     ]
   },
   {
@@ -1154,6 +1188,109 @@
         "label": "Taille (plus petit)",
         "valeur": 10,
         "famille": "circonstance"
+      }
+    ]
+  },
+  {
+    "id": "defense-contre-les-grosses-creatures",
+    "type": "regles",
+    "label": "Défense contre les grosses créatures",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "defense-contre-les-grosses-creatures",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ea3db05c23381989"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 342,
+      "note": "LDB 85 l.370"
+    },
+    "rangees": [
+      {
+        "id": "ecart-1",
+        "label": "Parade contre plus grand (1 catégorie)",
+        "dr": -2,
+        "famille": "circonstance",
+        "seuil": 1
+      },
+      {
+        "id": "ecart-2",
+        "label": "Parade contre plus grand (2 catégories)",
+        "dr": -4,
+        "famille": "circonstance",
+        "seuil": 2
+      },
+      {
+        "id": "ecart-3",
+        "label": "Parade contre plus grand (3 catégories)",
+        "dr": -6,
+        "famille": "circonstance",
+        "seuil": 3
+      },
+      {
+        "id": "ecart-4",
+        "label": "Parade contre plus grand (4 catégories)",
+        "dr": -8,
+        "famille": "circonstance",
+        "seuil": 4
+      },
+      {
+        "id": "ecart-5",
+        "label": "Parade contre plus grand (5 catégories)",
+        "dr": -10,
+        "famille": "circonstance",
+        "seuil": 5
+      },
+      {
+        "id": "ecart-6",
+        "label": "Parade contre plus grand (6 catégories)",
+        "dr": -12,
+        "famille": "circonstance",
+        "seuil": 6
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "defending-against-big-creatures",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "255d6e2863255f75"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 360,
+          "note": "CRB 115 l.230"
+        },
+        "rangees": [
+          {
+            "id": "ecart-1",
+            "label": "Parade contre plus grand",
+            "dr": -2,
+            "famille": "circonstance",
+            "seuil": 1
+          }
+        ]
       }
     ]
   },
@@ -1341,6 +1478,12 @@
             "dr": 1,
             "famille": "circonstance",
             "seuil": 2
+          },
+          {
+            "id": "encercle",
+            "label": "Encerclé",
+            "dr": 2,
+            "famille": "circonstance"
           }
         ]
       }
