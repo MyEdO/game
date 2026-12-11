@@ -92,8 +92,8 @@ describe('au cœur 5e, chaque camp compte ses unités par leur Taille (CRB 115 l
     const maitre = heros('moyenne', { talents: MAITRISE });
     const cible = ennemis(1)[0];
     setEngaged(maitre, cible);
-    expect(surnombreDeLAttaque([maitre, cible], maitre, cible, CAT_5E)).toEqual(ligne(CAT_5E, 'deux-contre-un'));
-    expect(surnombreDeLAttaque([maitre, cible], maitre, cible, CAT_4E), 'au 4e, seulement dépassé (LDB 10 l.765)').toBeNull();
+    expect(surnombreDeLAttaque(null, [maitre, cible], maitre, cible, CAT_5E)).toEqual(ligne(CAT_5E, 'deux-contre-un'));
+    expect(surnombreDeLAttaque(null, [maitre, cible], maitre, cible, CAT_4E), 'au 4e, seulement dépassé (LDB 10 l.765)').toBeNull();
   });
 
   it('un Ogre maître du combat compte pour sa Taille plus un en défense', () => {

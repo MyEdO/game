@@ -1478,6 +1478,12 @@
             "dr": 1,
             "famille": "circonstance",
             "seuil": 2
+          },
+          {
+            "id": "encercle",
+            "label": "Encerclé",
+            "dr": 2,
+            "famille": "circonstance"
           }
         ]
       }

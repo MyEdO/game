@@ -4866,10 +4866,11 @@ export const fr = {
 
   // ── GATES D'ACTION : raisons d'indisponibilité du registre (`noyau/actionRegistry.ts`, `agate.*`).
   // Ces `reason` sont du texte JOUEUR : la console les grave sous la case fermée et `GatedAction` les
-  // lie en `aria-describedby`. Elles vivaient en littéraux au call-site, invisibles au garde de
-  // narration (posées en argument de `no(…)`, aucune des huit formes ne les voit).
+  // lie en `aria-describedby`.
   'agate.actionSpent': 'Action déjà dépensée ce tour',
   'agate.unableToAct': 'hors d’état d’agir',
+  // CRB 035 l.49 (`noyau/combat/desengagement.refusDEsquiveDeDesengagement`).
+  'agate.encercle': 'Encerclé : impossible de se Désengager',
   'agate.notEngaged': 'pas Engagé',
   'agate.movementStarted': 'Mouvement déjà entamé ce tour',
   'agate.cannotMove': 'hors d’état de se mouvoir',

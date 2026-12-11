@@ -115,7 +115,7 @@ export type RuleId =
 export const RANGEES_DE_REGLE = {
   viser: ['viser'],
   'viser-une-localisation': ['localisation'],
-  'superiorite-numerique': ['deux-contre-un', 'trois-contre-un'],
+  'superiorite-numerique': ['deux-contre-un', 'trois-contre-un', 'encercle'],
   'tirer-dans-le-tas': ['petit-groupe', 'groupe-important', 'foule', 'groupe'],
   'sur-la-defensive': ['sur-la-defensive'],
   'attaque-de-flanc-ou-de-dos': ['flanc-ou-dos'],

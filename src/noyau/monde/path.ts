@@ -4,7 +4,8 @@ import { hasAutoClimb, hasClimbFullSpeed } from '../../engine/traits/dispatch';
 import { mouvementDeVol } from '../../engine/encumbrance';
 import type { Combatant } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { DIR8_ORDER } from '../../geometry/dir8';
 import { memoByRef, memoByRefDeps } from './sceneMemo';
 import { memoParIdentite } from '../../lib/memoParIdentite';
 import { chebyshev } from '../../engine/grid';
@@ -166,6 +167,13 @@ function neighborsOf(scene: Scene, p: Pt, cat: Catalogue, swim?: ReadonlySet<str
  *  la même que celle du BFS (`pathTo`), zéro ambiguïté de z. */
 export function walkNeighbors(scene: Scene, p: Pt, cat: Catalogue = catalogueDuProcessus()): readonly Pt[] {
   return neighborsOf(scene, p, cat);
+}
+
+/** La case `p` est un espace clos : ses voisines fermées (`walkNeighbors`) atteignent le seuil maison `espace-clos-seuil`.
+ *  Lu pour l'attaquant (`attackEnv`), pour le pareur (`defenseEnv`) et pour l'Encerclé (`estEncerclee`). LDB 14 l.74 ;
+ *  CRB 036 l.168, l.195 */
+export function estUnEspaceClos(scene: Scene, p: Pt, cat: Catalogue): boolean {
+  return DIR8_ORDER.length - walkNeighbors(scene, p, cat).length >= regle('espace-clos-seuil', cat);
 }
 
 /** Étiquetage des COMPOSANTES CONNEXES marchables d'une scène : chaque case marchable reçoit le numéro

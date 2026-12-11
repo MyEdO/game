@@ -602,6 +602,36 @@
     "hint": "Nombre de cases voisines fermées (sur 8) à partir duquel la case d’un combattant est un espace clos."
   },
   {
+    "id": "encercle-seuil",
+    "type": "reglesOptionnelles",
+    "label": "Seuil de l’Encerclé",
+    "ref": "CRB 036 l.195",
+    "maison": "Le livre dit « usually requires at least three attackers, though two may suffice in a confined space such as a tunnel or narrow hallway » (CRB 036 l.195) sans trancher. Par défaut, la cible est Encerclée quand 3 unités adverses au moins sont Engagées avec elle (un cavalier et sa monture comptent pour une).",
+    "group": "Combat",
+    "kind": "param",
+    "default": 3,
+    "min": 2,
+    "max": 8,
+    "step": 1,
+    "coeur": "5e",
+    "hint": "Nombre d’unités adverses Engagées à partir duquel une cible est Encerclée."
+  },
+  {
+    "id": "encercle-seuil-espace-clos",
+    "type": "reglesOptionnelles",
+    "label": "Seuil de l’Encerclé en espace clos",
+    "ref": "CRB 036 l.195",
+    "maison": "Le livre dit « usually requires at least three attackers, though two may suffice in a confined space such as a tunnel or narrow hallway » (CRB 036 l.195) sans trancher. Par défaut, la cible est Encerclée quand, sur une case d’espace clos (règle « Seuil de l’espace clos »), 2 unités adverses au moins sont Engagées avec elle.",
+    "group": "Combat",
+    "kind": "param",
+    "default": 2,
+    "min": 1,
+    "max": 8,
+    "step": 1,
+    "coeur": "5e",
+    "hint": "Nombre d’unités adverses Engagées à partir duquel une cible sur une case d’espace clos est Encerclée."
+  },
+  {
     "id": "porte-secrete-rayon-m",
     "type": "reglesOptionnelles",
     "label": "Rayon de découverte d’une porte secrète",

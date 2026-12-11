@@ -120,7 +120,10 @@ const CRB: TableDuCoeur = {
   },
   viser: { viser: { mod: 1, echelle: 'dr', ref: 'CRB 036 l.160' } },
   'viser-une-localisation': { localisation: { mod: -2, echelle: 'dr', ref: 'CRB 036 l.179' } },
-  'superiorite-numerique': { 'deux-contre-un': { mod: 1, echelle: 'dr', seuil: 2, ref: 'CRB 036 l.167' } },
+  'superiorite-numerique': {
+    'deux-contre-un': { mod: 1, echelle: 'dr', seuil: 2, ref: 'CRB 036 l.167' },
+    encercle: { mod: 2, echelle: 'dr', ref: 'CRB 036 l.167' },
+  },
   'tir-en-mouvement': { 'tir-en-mouvement': { mod: -1, echelle: 'dr', ref: 'CRB 036 l.161' } },
   'cible-en-contrebas': {
     'en-hauteur': { mod: 1, echelle: 'dr', ref: 'CRB 036 l.169' },

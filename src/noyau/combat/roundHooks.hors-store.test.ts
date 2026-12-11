@@ -47,6 +47,10 @@ const catalogueDeRound = (regles: LivreDeTest['regles'] = {}, documents: LivreDe
       { id: 'deux-contre-un', label: 'Deux contre un', palier: 'accessible', famille: 'circonstance', seuil: 2 },
       { id: 'trois-contre-un', label: 'Trois contre un', palier: 'facile', famille: 'circonstance', seuil: 3 },
     ],
+    variants: [{ when: { coeur: '5e' }, source, rangees: [
+      { id: 'deux-contre-un', label: 'Surnombre', dr: 1, famille: 'circonstance', seuil: 2 },
+      { id: 'encercle', label: 'Encerclé', dr: 2, famille: 'circonstance' },
+    ] }],
   }],
   'talents.json': [{ id: 'seconde-vue', type: 'talents', label: 'Seconde Vue', max: 1, test: null, source }],
   'vents-tourbillonnants.json': {
