@@ -2018,7 +2018,7 @@ export const fr = {
   'cs.grappleDamage': '{name} écrase {foe} ({loc}, PA ignorés) : {n} Blessure(s).',
   'cs.grappleEntangle': '{name} resserre sa prise : {foe} gagne l’État Empêtré.',
   'cs.grappleFree': '{name} se dégage : {n} État(s) Empêtré retiré(s).',
-  'cs.grappleLose': '{name} perd la lutte ; {foe} gagne +1 Avantage.',
+  'cs.grappleLose': '{name} perd la lutte.',
   'cs.grappleTie': '{name} et {foe} restent au corps à corps : l’Empoignade se poursuit.',
   'cs.tonguePull': '{name} enroule sa langue autour de {foe} et l’entraîne à lui.',
   'cs.fleeBackstab': '{name} fuit — {foe} frappe dans le dos.',

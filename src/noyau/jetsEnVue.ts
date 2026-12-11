@@ -864,7 +864,6 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     ];
     return vue('fuite', lignes);
   },
-
   course: (s, cat) => {
     const pr = s.pendingRun;
     return pr && vue('course', [ligne(pr.combatantId, libelleDuTestNomme(pr.test, cat), pr.result && { ...pr.result, sl: pr.result.dr }, cibleDuLecteur(s, pr.combatantId, (c) => ligneDuTestNomme(c, pr.test, cat)), { reference: referenceDuSujet(pr.test) }, cat)]);

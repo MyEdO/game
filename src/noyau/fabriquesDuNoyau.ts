@@ -7,6 +7,7 @@ import type { Camp, Equipe, Relation } from '../engine/relations';
 import type { MsgKey } from '../i18n';
 import type { Flow } from '../engine/flowCore';
 import type { BattleOutcome } from '../engine/massBattle';
+import type { IssueDEmpoignade } from '../engine/grapple';
 import type { PendingBase, RollFlowSpec } from './rollFlowFactory';
 import type { Station } from './stations';
 import type { ActionsDuNoyau, PasRelatif } from './actionsDuNoyau';
@@ -88,7 +89,6 @@ import type { AttackPlan, MovementResolution } from './combatFlow';
 import type {
   CounterDeclaration,
   EnchainementDuCoup,
-  IssueDEmpoignade,
   IssueOpposee,
   PendingDisengage,
   ReactionDeBouclier,

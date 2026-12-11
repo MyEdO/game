@@ -242,7 +242,7 @@ export function refusDuPrixDeLEmpoignade(battle: BattleState, c: Combatant, foe:
  *  sont ouverts. Verdict de l'offre, du survol et du clic. LDB 14 l.161 ; CRB 036 l.225 */
 export function refusDEmpoignade(battle: BattleState, c: Combatant, foe: Combatant, membre: string | undefined, cat: Catalogue = catalogueDuProcessus()): string | null {
   if (!grappleActionEligible(c, foe, cat)) return t('offre.sansCandidatDuContexte');
-  return voieDEmpoignade(c, foe, false, cat) ? null : refusDuPrixDeLEmpoignade(battle, c, foe, membre, cat);
+  return voieDEmpoignade(c, foe, !!refusActionDepensee(battle), membre, false, cat) ? null : refusDuPrixDeLEmpoignade(battle, c, foe, membre, cat);
 }
 
 /** Paie la gratuite `a` qui résout l'Empoignade (`gratuiteDeLaPrise`) : son prix en Avantage (`acheterUneAttaque`), son

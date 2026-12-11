@@ -124,14 +124,14 @@ describe('le tour d’un Empoigné, en étapes de la cascade', () => {
   }
 
   /** Le héros `h` Empoigné avec l'ennemi `e`, à son tour, son Action libre. */
-  function lutte(h: Partial<Combatant> = {}, e: Partial<Combatant> = {}, acted = false): void {
+  function lutte(h: Partial<Combatant> = {}, e: Partial<Combatant> = {}): void {
     const H = combattant({ id: 'h', pos: { x: 2, y: 2 }, ...h });
     const E = combattant({ id: 'e', kind: 'ennemi', pos: { x: 3, y: 2 }, ...e });
     setGrapple(H, E);
     const order = ['h', 'e'];
     banc.setState({
       mode: 'battle', party: [H], scene: emptyScene('lutte'), pendingCascade: null,
-      battle: { combatants: [H, E], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, acted, log: [], over: null } as never,
+      battle: { combatants: [H, E], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, acted: false, log: [], over: null } as never,
     });
   }
 
@@ -171,8 +171,8 @@ describe('le tour d’un Empoigné, en étapes de la cascade', () => {
     expect(etape('ouvertureDEmpoignade')?.defaultChoice).toBe('briser');
   });
 
-  it('l’Avantage supérieur, l’Action prise : le Test est refusé en le disant, briser par défaut', () => {
-    lutte({ advantage: elanFixe(2) }, {}, true);
+  it('l’Avantage supérieur, Sonné : le Test est refusé en le disant, briser par défaut', () => {
+    lutte({ advantage: elanFixe(2), conditions: [{ id: COND.sonne, value: 1 }] });
     g().ouvrirLEmpoignade('e');
     const choix = etape('ouvertureDEmpoignade')!;
     expect([!!choix.options?.find((o) => o.key === 'tester')?.refus, choix.defaultChoice]).toEqual([true, 'briser']);

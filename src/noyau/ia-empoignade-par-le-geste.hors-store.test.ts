@@ -3,9 +3,13 @@
  * sans elle) et l'offre que paie la gratuite du Tentacule qui tient l'adversaire ; l'IA les joue sous son pilote.
  * LDB 14 l.161 ; LDB 85 l.405
  */
-import { poserLElan } from '../engine/elan';
+import { elanDe, poserLElan } from '../engine/elan';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
+import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
+import { composer } from '../data/schemas/catalogue/catalogue';
+import { texteDe } from '../engine/journal.testkit';
+import { faitsDe } from '../engine/faits';
 import { heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
 import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
@@ -24,6 +28,8 @@ afterEach(() => { vi.restoreAllMocks(); retablirLaPartie('combat-aa-avantage-gro
 const g = () => banc.getState();
 const vif = (c: Combatant) => reluDans(g, c);
 const etape = (kind: string) => g().pendingCascade?.participants.find((x) => x.kind === kind);
+/** Les faits d'Avantage du journal du combat : porteur et variation. */
+const faitsDAvantage = () => faitsDe(g().battle!.log.map((e) => e.entree)).flatMap((f) => (f.genre === 'avantage' ? [{ cible: f.cible, valeur: f.valeur }] : []));
 const offres = (c: Combatant) => availableAttacks(g().scene, vif(c), g().battle!, g().catalogue).map((o) => o.id);
 
 /** H et E au contact, Empoignés (`membre` : l'attaque naturelle de `tenant` qui tient l'autre), E Empêtré ; H joue. */
@@ -57,11 +63,11 @@ describe('le geste du joueur', () => {
     expect(g().battle!.advantagePools?.adversaires, 'crédit de la réserve du camp adverse').toBe(avant + 1);
   });
 
-  it('Sonné et l’Action prise, il Brise par l’Avantage supérieur ; le Test lui reste fermé', () => {
+  it('Sonné, il Brise par l’Avantage supérieur ; le Test lui reste fermé', () => {
     const { H, E } = lutte('E');
     poserLElan(vif(H), 2);
     vif(H).conditions = [...vif(H).conditions, { id: 'sonne', value: 1 }];
-    banc.setState({ battle: { ...g().battle!, acted: true } });
+    banc.setState({ battle: { ...g().battle! } });
     expect(offres(H)).toContain('grapple');
     jouerLEmpoignade('grapple', E);
     const choix = etape('ouvertureDEmpoignade');
@@ -69,6 +75,31 @@ describe('le geste du joueur', () => {
     expect(choix?.options?.find((o) => o.key === 'tester')?.refus, 'sans prix payable, le Test ne se lance pas').toBeTruthy();
     avanceEtapeCascade(g, undefined, () => 'briser');
     expect(areGrappling(vif(H), vif(E))).toBe(false);
+  });
+
+  it('à l’Avantage supérieur, le Test joué et gagné, le bris lui est fermé : ni offre ni fenêtre', () => {
+    const { H, E } = lutte('E');
+    poserLElan(vif(H), 2);
+    vif(H).wounds.current = 30; vif(E).wounds.current = 30;
+    imposerLesD100(99, 10); // la Force de E figée à l'ouverture du Test, puis celle de H
+    jouerLEmpoignade('grapple', E);
+    avanceEtapeCascade(g, undefined, () => 'tester');
+    draineCascade(g, 5);
+    expect([g().battle!.acted, areGrappling(vif(H), vif(E))], 'Action prise, toujours Empoignés').toEqual([true, true]);
+    expect(offres(H)).not.toContain('grapple');
+    jouerLEmpoignade('grapple', E);
+    expect(g().pendingCascade).toBeNull();
+  });
+
+  it('le vainqueur du Test opposé gagne +1 Avantage pour ce Round, le vaincu perd les siens', () => {
+    const { H, E } = lutte('E');
+    poserLElan(vif(E), 1);
+    vif(H).wounds.current = 30; vif(E).wounds.current = 30;
+    imposerLesD100(99, 10); // la Force de E figée à l'ouverture, puis celle de H
+    jouerLEmpoignade('grapple', E);
+    draineCascade(g, 5);
+    expect([elanDe(vif(H)), vif(H).gainedAdvThisRound, elanDe(vif(E))]).toEqual([1, true, 0]);
+    expect(faitsDAvantage(), 'le journal dit le gain et la perte').toEqual([{ cible: H.id, valeur: 1 }, { cible: E.id, valeur: -1 }]);
   });
 
   it('l’Action prise, sans Avantage supérieur ni Tentacule : ni offre ni fenêtre', () => {
@@ -123,8 +154,17 @@ describe('l’IA par ce geste', () => {
     const { H, E } = lutte('H');
     vif(E).weapons = [ARC]; poserLElan(vif(E), 3);
     const { armees } = tourDeE(H, E);
-    expect(armees).toContain('grapple');
+    expect(armees, 'Brise, puis tire').toEqual(['grapple', 'arme']);
     expect(areGrappling(vif(H), vif(E))).toBe(false);
+  });
+
+  it('de mêlée à l’Avantage supérieur, elle joue le Test, le gagne et reste Empoignée', () => {
+    const { H, E } = lutte('E');
+    poserLElan(vif(E), 3);
+    vif(H).wounds.current = 60;
+    imposerLesD100(99, 10); // la Force de H figée à l'ouverture du Test, puis celle de E
+    const { armees, acted } = tourDeE(H, E);
+    expect([armees[0], acted, areGrappling(vif(H), vif(E))]).toEqual(['grapple', true, true]);
   });
 
   it('tireuse sous l’interdit des armes à distance, à l’Avantage supérieur, elle joue le Test opposé (NADJ 06 l.181)', () => {
@@ -134,5 +174,22 @@ describe('l’IA par ce geste', () => {
     imposerLesD100(10, 99); // la Force de H figée à l'ouverture, puis celle de E
     const { armees, acted } = tourDeE(H, E);
     expect([armees.includes('grapple'), acted, areGrappling(vif(H), vif(E))]).toEqual([true, true, true]);
+  });
+});
+
+describe('au cœur 5e', () => {
+  beforeEach(() => { banc = ouvrirLeBanc({ catalogue: composer(BIBLIOTHEQUE, { regles: SANS_DEROUTE, coeur: '5e' }) }); });
+
+  it('le Test opposé de Force ne donne aucun Élan, et le journal ne l’annonce pas (CRB 037 l.11)', () => {
+    const { H, E } = lutte('E');
+    vif(H).characteristics.force = 5; vif(E).characteristics.force = 90;
+    imposerLesD100(10, 99); // la Force de E figée à l'ouverture, puis celle de H
+    jouerLEmpoignade('grapple', E);
+    draineCascade(g, 5);
+    expect([elanDe(vif(E)), elanDe(vif(H))]).toEqual([0, 0]);
+    const journal = g().battle!.log.map((e) => texteDe(e.entree)).join('\n');
+    expect(journal).toContain('perd la lutte.');
+    expect(journal).not.toMatch(/Avantage|Élan/);
+    expect(faitsDAvantage()).toEqual([]);
   });
 });

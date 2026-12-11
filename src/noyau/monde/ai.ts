@@ -122,8 +122,8 @@ export const focalisable = (sp: CastableSpell): sp is CastableSpell & { focusSta
 /** `c` garde sa distance : un sort offensif sans effet en cours (`CastableSpell.active`), ou une arme à distance hors de
  *  la restriction de la rencontre (`banRanged`, NADJ 06 l.181). Lu par la décision de l'IA et par l'ouverture de
  *  l'Empoignade (`startGrapple`, `voieDEmpoignade`). LDB 14 l.161 */
-export function gardeSaDistance(c: Pick<Combatant, 'weapons'>, spells: readonly Pick<CastableSpell, 'active' | 'data'>[], banRanged = false): boolean {
-  return spells.some((sp) => !sp.active && spellIsOffensive(sp.data)) || (!banRanged && c.weapons.some((w) => w.type === 'distance'));
+export function gardeSaDistance(c: Pick<Combatant, 'weapons'>, spells: readonly Pick<CastableSpell, 'active' | 'data'>[], banRanged = false, cat?: Catalogue): boolean {
+  return spells.some((sp) => !sp.active && spellIsOffensive(sp.data, cat)) || (!banRanged && c.weapons.some((w) => w.type === 'distance'));
 }
 
 export type EnemyAction =
@@ -734,7 +734,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   // PORTÉE de tir, pas le contact — même s'il garde une arme de mêlée de secours. La mêlée au contact (cible
   // adjacente) et le tir en portée restent gérés par `canShoot`/le candidat mêlée direct ; seule l'APPROCHE/REPOSITION
   // d'un hybride hors de portée vise sa distance de tir.
-  const isShooterOrCaster = gardeSaDistance(enemy, spells, input.banRanged);
+  const isShooterOrCaster = gardeSaDistance(enemy, spells, input.banRanged, input.catalogue);
 
   // Distance qui reste à FERMER depuis une case (clé) vers `target`, celle de l'attaque que l'approche prépare : la route
   // de marche jusqu'au contact pour qui frappera en mêlée (l'instance sur plusieurs tours de `bestAdjacentReachable`, la
@@ -958,13 +958,13 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
     return total;
   };
 
-  // Empoigné, son Action est le Test opposé de Force, ou « Briser » s'il veut sa distance (tireur, lanceur) ; une prise
-  // que tient l'un de ses Tentacules se résout par sa gratuite (`aiCreatureFreeAttacks`) et lui laisse son Action.
-  // LDB 14 l.161 ; LDB 85 l.405
+  // Empoigné, son Action est le Test opposé de Force, ou « Briser » s'il veut sa distance (tireur, lanceur) tant que son
+  // Action n'est pas dépensée (`sansAction` d'un porteur en état d'agir) ; une prise que tient l'un de ses Tentacules se
+  // résout par sa gratuite (`aiCreatureFreeAttacks`) et lui laisse son Action. LDB 14 l.161 ; LDB 85 l.405
   {
     const foe = heroes.find((h) => areGrappling(enemy, h) && membreDeLaPrise(enemy, h) !== 'tentacules');
     if (foe) {
-      const resolution: 'briser' | 'test' = voieDEmpoignade(enemy, foe, isShooterOrCaster, input.catalogue) === 'briser' ? 'briser' : 'test';
+      const resolution: 'briser' | 'test' = voieDEmpoignade(enemy, foe, !!input.sansAction && canTakeAction(enemy, input.catalogue), undefined, isShooterOrCaster, input.catalogue) === 'briser' ? 'briser' : 'test';
       return forced({ kind: 'empoignade', targetId: foe.id, resolution });
     }
   }

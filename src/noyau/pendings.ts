@@ -311,8 +311,6 @@ export interface PendingTest extends CibleMesuree {
 }
 /** La réaction de Porte-bouclier, `AA 13 l.84`. */
 export type ReactionDeBouclier = 'degats' | 'repousser';
-/** L'issue d'un Test opposé d'Empoignade gagné, clé de `grapple.json` `win`. */
-export type IssueDEmpoignade = 'degats' | 'empetrer' | 'liberer';
 
 /** Ce que le Marchandage négocie : les prix d'un marchand (achat ou vente, LDB 59 l.43), ou un billet de passage
  *  (EDO 01 l.142), avec le titre de son étape (`ouvrirMarchandage`), où son application fige l'issue. */

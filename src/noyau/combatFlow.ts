@@ -36,7 +36,6 @@ import type {
   BatchParticipant,
   CounterDeclaration,
   DeclarationDeContreSort,
-  IssueDEmpoignade,
   ReactionDeBouclier,
   RevealEntry,
 } from './pendings';
@@ -187,7 +186,7 @@ import {
   clearContact,
   armePlusLongue,
 } from '../engine/engagement';
-import { areGrappling, clearGrapple, grappleEnvMod, voieDEmpoignade } from '../engine/grapple';
+import { areGrappling, clearGrapple, grappleEnvMod, voieDEmpoignade, type IssueDEmpoignade } from '../engine/grapple';
 import { elanDe, perdreLElan, poserLElan, type RegleDElan } from '../engine/elan';
 import { groupAdvantage } from '../engine/advantagePool';
 import {
@@ -208,6 +207,7 @@ import { sizeGap } from '../engine/size';
 import {
   budgetsDAllure,
   hasFreeWeaponAttack,
+  refusActionDepensee,
   refusActionIndisponible,
   refusDeCharge,
   refusDeCourse,
@@ -2275,7 +2275,7 @@ export function startGrapple(get: Get, set: SetFn, actor: Combatant, foe: Combat
     const data = resolveSpell(id, cat);
     return data ? [{ data, active: isSpellActive(data, actor, battle, cat) }] : [];
   });
-  const voie = voieDEmpoignade(actor, foe, !membre && gardeSaDistance(actor, sorts, banRangedActive(battle)), cat);
+  const voie = voieDEmpoignade(actor, foe, !!refusActionDepensee(battle!), membre, !membre && gardeSaDistance(actor, sorts, banRangedActive(battle), cat), cat);
   const step = voie ? ouvertureDEmpoignade(get, actor, foe, membre, voie) : etapeDEmpoignade(get, actor, foe, membre);
   if (step) ouvrirLEtape(get, set, step, tr('fenetre.empoignade'));
 }
@@ -10815,9 +10815,9 @@ export const TABLES = {
       bus.emit(EVT.SCENE_DIRTY);
       return { applique: [ligneDeTexte(tr('cs.grappleBreak', { name: nomDe(actor), foe: nomDe(foe) })), ...sortie] };
     },
-    // Le prix du Test (la gratuite `membre`, sinon `payerLesActions`), puis l'issue : la réussite insère le choix du
-    // vainqueur, l'échec donne +1 Avantage à l'adversaire et fait perdre les siens à l'acteur, l'égalité ne change rien.
-    // LDB 14 l.161, l.208, l.219 ; LDB 12 l.160 ; LDB 85 l.405 ; AA 11 l.42-44
+    // Le prix du Test (la gratuite `membre`, sinon `payerLesActions`), l'Avantage du vainqueur et les pertes du vaincu,
+    // puis l'issue : la réussite insère le choix du vainqueur, l'égalité ne change rien. LDB 14 l.161, l.167, l.208,
+    // l.219 ; LDB 12 l.160 ; LDB 85 l.405 ; AA 11 l.42-44 ; CRB 037 l.11
     empoignade: (get, set, step) => {
       if (!estJete(step.result)) return {};
       const cat = get().catalogue;
@@ -10829,27 +10829,28 @@ export const TABLES = {
       if (gratuite) payerLaGratuiteDeLaPrise(get, actor, gratuite);
       const applique: Applique = membre ? [] : payerLesActions(get, set, step, actor.id, [], step.meta?.source);
       if (membre) set({ battle: { ...get().battle!, action: null } });
-      if (step.result.statuQuo || !step.result.success) {
-        const perdu = !step.result.statuQuo;
-        if (perdu) campGain(get, foe, 1, 'empoignadeGagnee');
-        const pertes = perdu && !groupAdvantage(cat) ? perdreToutLElan(actor, 'opposeDeMeleePerdu', cat) : [];
-        return { applique: [...applique, ...pertes.map((e) => e.entree), ligneDeTexte(tr(perdu ? 'cs.grappleLose' : 'cs.grappleTie', { name: nomDe(actor), foe: nomDe(foe) }))] };
-      }
+      const { statuQuo, success } = step.result;
+      const [gagnant, perdant] = success ? [actor, foe] : [foe, actor];
+      const gain = statuQuo ? null : campGain(get, gagnant, 1, 'empoignadeGagnee');
+      if (gain) gagnant.gainedAdvThisRound = true;
+      const pertes = statuQuo || groupAdvantage(cat) ? [] : perdreToutLElan(perdant, 'opposeDeMeleePerdu', cat);
+      const paye = [...applique, ...(gain ? [entreeDeFait(gagnant, gain, { entite: GRAPPLE_SOURCE })] : []), ...pertes.map((e) => e.entree)];
+      if (statuQuo || !success) return { applique: [...paye, ligneDeTexte(tr(statuQuo ? 'cs.grappleTie' : 'cs.grappleLose', { name: nomDe(actor), foe: nomDe(foe) }))] };
       const choix = choiceStep({
         id: idDansLaSequence(get, 'issueDEmpoignade'), kind: 'issueDEmpoignade', label: tr('fenetre.empoignade'), actorId: actor.id,
-        options: (['degats', 'empetrer', 'liberer'] as const).map((key) => ({ key, label: tr(`valeur.${key}`) })),
+        options: (Object.keys(reglesDEmpoignade(cat).win) as IssueDEmpoignade[]).map((key) => ({ key, label: tr(`valeur.${key}`) })),
         defaultChoice: 'degats',
         stakeRule: { category: 'regles', id: GRAPPLE_SOURCE.id },
         meta: { source: GRAPPLE_SOURCE, adversaire: foe.id, dr: garanti(oppositionDeLEtape(step, step.result), step.id, 'opposition d’Empoignade').netSL, jetDeForce: step.result.roll },
       });
-      return { applique, ...(choix ? { insert: [choix] } : {}) };
+      return { applique: paye, ...(choix ? { insert: [choix] } : {}) };
     },
     // L'issue choisie par le vainqueur (`resolveGrappleWin`). LDB 14 l.161
     issueDEmpoignade: (get, set, step) => {
       const battle = garanti(get().battle, step.id, 'combat d’Empoignade');
       const actor = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'vainqueur d’Empoignade');
       const foe = garanti(inBattleId(battle, String(step.meta?.adversaire)), step.id, 'partenaire d’Empoignade');
-      const mode = garanti((['degats', 'empetrer', 'liberer'] as const).find((m) => m === step.chosen), step.id, 'issue d’Empoignade');
+      const mode = garanti(step.chosen, step.id, 'issue d’Empoignade') as IssueDEmpoignade; // `key ∈ options` : `setCascadeChoice`
       const ligne = resolveGrappleWin(actor, foe, mode, Number(step.meta?.dr), Number(step.meta?.jetDeForce), get().forgerUnId, get().catalogue);
       set(touchActors(get()));
       bus.emit(EVT.SCENE_DIRTY);
