@@ -145,7 +145,7 @@ import {
   type WorldMap,
 } from './worldMap';
 import type { Warning } from './validateScene';
-import { emptyStatblock, ficheDeHerosDuPretire } from '../data/valeursNeuves';
+import { emptyStatblock, ficheDeHerosDuPretire } from '../data/schemas/catalogue/valeursNeuves';
 import { partDeLaFiche, type FicheDeHerosEcrite } from '../data/schemas/grammaire/ficheDeHeros';
 import { especeDeLaFiche, refusDeLaFiche } from '../engine/heroDeFiche';
 import { poseDeLaVariante, variantesDeLEspece, type ReferenceDeVariante } from '../engine/character';
