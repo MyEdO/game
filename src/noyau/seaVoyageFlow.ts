@@ -118,7 +118,7 @@ import { COMPETENCE_DU_MODE, estCompetenceDePropulsion, type PropulsionKind } fr
 import { deMonde, formatDice, roll as rollDice, tirer, type RNG, type Tirage } from '../engine/dice';
 import { chebyshev } from '../engine/grid';
 import { findTableEntry } from '../engine/tables';
-import { rollTest, evaluateTest, isDoubleRoll, extendedTestStep, estJete, cibleBrute } from '../engine/tests';
+import { rollTest, evaluateTest, isDoubleRoll, extendedTestStep, estJete, cibleBrute, auDRRequis } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import type { ModLine } from '../engine/combat';
 import { RULE_REF } from '../engine/ruleRefs';
@@ -3432,7 +3432,7 @@ export const TABLES = {
     testDEquipage: (get, set, step) => {
       if (!step.result) return;
       moralDuTestDEquipage(get, set, step);
-      const branche = (step.result.success ? step.meta?.onSuccess : step.meta?.onFail) ?? EMPTY_FLOW;
+      const branche = (auDRRequis(step.result, step.requireSL ?? 0) ? step.meta?.onSuccess : step.meta?.onFail) ?? EMPTY_FLOW;
       jouerFlowEntier(runFlow(get, set, branche, step.meta?.flowLabel, step.meta?.flowSl));
       return { applique: [] };
     },

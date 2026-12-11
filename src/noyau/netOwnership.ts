@@ -47,7 +47,6 @@ import type {
   PendingCast,
   PendingDefense,
   PendingDisengage,
-  PendingDistraire,
   PendingGrapple,
 } from './pendings';
 
@@ -312,8 +311,6 @@ export const JET_FIGE = {
   desengagement: (pd: PendingDisengage): JetFige => ({ ownerId: pd.foeId, participants: repondant(pd.moverId, pd.def) }),
   auContact: (pd: PendingAuContact): JetFige => ({ ownerId: pd.foeId, participants: repondant(pd.moverId, pd.def) }),
   empoignade: (pd: PendingGrapple): JetFige => ({ ownerId: pd.foeId, participants: repondant(pd.actorId, pd.def) }),
-  /** Le jet figé est le Calme du foe ; la réponse, l'Athlétisme du mover (`atk`). */
-  distraire: (pd: PendingDistraire): JetFige => ({ ownerId: pd.foeId, participants: repondant(pd.moverId, pd.atk) }),
   /** L'étape opposée d'une cascade (`meta.opposed`) : chaque rangée de sa bande, ou son acteur. */
   cascade: (step: CascadeStep): JetFige => ({
     ownerId: step.meta?.opposed?.attackerId,

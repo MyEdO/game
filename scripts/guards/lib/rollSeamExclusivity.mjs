@@ -208,7 +208,7 @@ export function scanRollSeamExclusivity(relPath, contenu, opts = {}, sourceFile)
 // ===========================================================================================
 
 /** Pré-filtre lexical de (F). @type {RegExp} */
-export const PENDING_JET_RX = /\bskillValue\s*:/;
+export const PENDING_JET_RX = /\bskillValue\b/;
 
 /** Le littéral porte-t-il `roll: null` (pending PAS ENCORE roulé) ? */
 function hasRollNull(obj) {
@@ -217,8 +217,8 @@ function hasRollNull(obj) {
 }
 
 /**
- * (F) FABRICATION D'UN PENDING DE JET — un littéral d'objet qui porte `skillValue:` ET (`target:` OU
- * `roll: null`). Signature DISCRIMINANTE mesurée : `skillValue:` seul remonte 200+ faux positifs
+ * (F) FABRICATION D'UN PENDING DE JET — un littéral d'objet qui porte `skillValue` (assigné ou en
+ * propriété abrégée, d'où le pré-filtre sans `:`) ET (`target` OU `roll: null`). Signature DISCRIMINANTE mesurée : `skillValue:` seul remonte 200+ faux positifs
  * (paramètres de résolveur, types, patches de champ) ; la conjonction ne retient que les objets qui
  * portent DÉJÀ la cible du jet (`target`, donc la Difficulté appliquée) ou son emplacement de dé
  * vide (`roll: null`) — c'est-à-dire un jet DÉCRIT hors de la porte.

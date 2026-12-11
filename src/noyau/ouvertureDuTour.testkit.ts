@@ -8,6 +8,7 @@ import { advanceTurn } from './combatFlow';
 import { combatAdvanceBlocked } from './combatGate';
 import { battleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
+import { entiteDeLaLigne } from './combatLog';
 
 /** Tous les dés de combat (`battleRng`) posés sur `n`, ramené à l'étendue de chaque dé (1 : réussite d'un d100, 100 :
  *  échec). */
@@ -32,21 +33,28 @@ export function jouerLeTourDeLIA(banc: Banc, actifId: string, iaId: string): voi
   banc.jusquA((s) => combatAdvanceBlocked(s) || s.battle!.order[s.battle!.turn] !== iaId);
 }
 
-/** L'Action du tour à la clôture du Test d'entrée en Frénésie que `jouer` ouvre (`jetValider('frenesie')`, qui l'écrit
- *  avec sa ligne au journal) ; `undefined` sans Test ouvert. */
+/** L'Action du tour que prend le Test de Force Mentale d'entrée en Frénésie que `jouer` ouvre (étape `frenesie`,
+ *  `etapeDeFrenesie`) : vrai si, son jet écrit au journal, l'Action est prise avant la fin du tour ; `undefined` sans ce
+ *  Test. */
 export function actionALaClotureDeLaFrenesie(banc: Banc, jouer: () => void): boolean | undefined {
   let action: boolean | undefined;
-  let ouvert = false;
+  let tourDuJet: number | undefined;
   const fin = banc.subscribe((etat, prev) => {
-    if (etat.pendingFrenzy) ouvert = true;
-    else if (ouvert && action === undefined && etat.battle!.log.length > prev.battle!.log.length) action = etat.battle!.acted;
+    if (action !== undefined || !etat.battle) return;
+    if (tourDuJet === undefined) {
+      const neuves = etat.battle.log.slice(prev.battle?.log.length ?? 0);
+      if (neuves.some((l) => l.entree.sorte === 'jet' && entiteDeLaLigne(l)?.kind === 'action' && entiteDeLaLigne(l)?.id === 'frenesie')) tourDuJet = etat.battle.turn;
+    }
+    if (tourDuJet === undefined) return;
+    if (etat.battle.turn !== tourDuJet) action = false;
+    else if (etat.battle.acted) action = true;
   });
   try {
     jouer();
   } finally {
     fin();
   }
-  return action;
+  return tourDuJet === undefined ? undefined : action ?? false;
 }
 
 /** Franchit le Round depuis le dernier de l'ordre : l'ordre du Round suivant est `ordre` (puis les autres), le

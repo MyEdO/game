@@ -40,7 +40,7 @@ import type {
   ReactionDeBouclier,
   RevealEntry,
 } from './pendings';
-import { ligneDeFrenesie, parryWeaponOf } from './rollFlowSpecs';
+import { parryWeaponOf } from './rollFlowSpecs';
 import { actionGate, offresDeLActif } from './actionRegistry';
 import {
   Combatant,
@@ -380,7 +380,7 @@ import {
   type MiscastSeverity, type MiscastResult,
 } from '../engine/miscast';
 import {
-  opposedTest,
+  auDRRequis,
   rollTest,
   evaluateTest,
   isDoubleRoll,
@@ -587,7 +587,6 @@ import {
   regle,
   type Catalogue,
   type EntreeDuDataset,
-  actionDuVerbe,
 } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import {
@@ -703,6 +702,7 @@ import {
   vise,
   ciblesDePulsion,
   pasDePeur,
+  difficulteDEntreeEnFrenesie,
 } from '../engine/psychology';
 import { subirLaTerreur } from './cibleAcquise';
 import { appliquerLaBrancheDePsychologie } from './encounterPsychFlow';
@@ -799,7 +799,7 @@ import { teamCommandMod } from './monde/commandTeam';
 import { collectHeroRoundEndUpkeep } from './combat/roundHooks';
 import { aiDriven, controlsCombatant, defenseSurfaced, detientLAutoriteDuJeu, refuserAuSiegeAgissant } from './netOwnership';
 import { jetSurfaced, tenuParUnHumain } from './sieges';
-import { appliquerLaRecuperation, entreeDeLaRecuperation, resolveRecoverTest } from './combat/recover';
+import { appliquerLaRecuperation, resolveRecoverTest } from './combat/recover';
 // effets de bord de tour (onTurnStart/onTurnEnd, dont la sortie de Frénésie en données) + gate d'action (Mandragore)
 import {
   fireTurnStartTriggers,
@@ -813,6 +813,7 @@ import {
   routeTriggeredTest,
   bandeTriggeredTest,
   rollFrozenOpposedAttacker,
+  sujetDeLOpposition,
   frozenOpposedBatchStep,
   simpleBatchTestStep,
   jouerLesFinsDEffet,
@@ -845,6 +846,7 @@ import {
   battementFoes,
   distraireFoes,
   meilleurTestDuDistraire,
+  resolveDistraire,
   ligneDuSortSousLeNI,
   type AttackOption,
 } from './combatManeuvers';
@@ -867,6 +869,7 @@ import {
   denouerLaRangee,
   traceDeLaRangee,
   bornerLaSequenceOuverte,
+  oppositionDeLEtape,
 } from './cascade';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import { inversionDeTalent } from '../engine/reverseToken';
@@ -1236,13 +1239,13 @@ export function applySurprise(get: Get, set: SetFn, surprisedSide: 'groupe' | 'e
   };
   // Embusqueur (Discrétion, FIGÉE comme attaquant opposé) vs guetteurs (Perception, les défenseurs qui jettent).
   const difficulty: Difficulty = 'intermediaire';
+  const opposition: NonNullable<FlowTest['opposed']> = { attacker: 'agilite', attackerSkill: 'discretion', attackerBonusSL: sneakDR };
   const test: FlowTest = {
-    skill: { id: 'perception' }, difficulty, label: 'Surprise', stake: combatStakeRef('embuscade-reperer', undefined, cat),
-    opposed: { attacker: 'agilite', attackerSkill: 'discretion', attackerBonusSL: sneakDR },
+    skill: { id: 'perception' }, difficulty, label: 'Surprise', stake: combatStakeRef('embuscade-reperer', undefined, cat), opposed: opposition,
   };
   const branches = { onSuccess: EMPTY_FLOW, onFail: onLose }; // le guetteur résiste → pas de Surprise
   // UN SEUL jet d'embusqueur pour toute l'embuscade (l.77) : tiré ici, partagé par la bande et les inlines.
-  const aT = rollFrozenOpposedAttacker(sneak, test.opposed!, difficulty, cat);
+  const aT = rollFrozenOpposedAttacker(sneak, sujetDeLOpposition(opposition), difficulty, opposition.attackerBonusSL, cat);
   // SURFACE (#1262), pas affordance locale : le guetteur d'un AUTRE siège entre dans la bande — c'est SON
   // joueur qui roulera sa rangée. Les deux boucles lisent le MÊME prédicat : décaler l'une perdrait le
   // Test (ni rangée ni inline) ou le doublerait.
@@ -9355,8 +9358,8 @@ function poursuivreLeTour(get: Get, set: SetFn, acteur: Combatant): void {
 /** L'action spéciale qu'une créature joue à la place de sa frappe (#5042), par l'offre ou le verbe du joueur : Regard
  *  pétrifiant ou Étreinte glaciale sur `cible` (son Avantage : tout, LDB 85 l.290), Battement (LDB 10 l.103 ;
  *  AA 13 l.17) d'un adversaire armé qui a de l'Avantage, sinon Distraire (LDB 10 l.364 ; AA 13 l.51 ; CRB 021 l.199) d'un
- *  adversaire non distrait qui a de l'Avantage, au contact sans portée du Talent, qui coûte le Mouvement et laisse
- *  l'Action. `action` : elle a pris l'Action du tour. `null` : aucune. */
+ *  adversaire non distrait qui a de l'Avantage, au contact sans portée du Talent. `action` : elle a pris l'Action du
+ *  tour. `null` : aucune. */
 function gesteSpecialDuTour(get: Get, enemy: Combatant, cible: Combatant): { jouer: () => void; action: boolean } | null {
   const battle = get().battle!;
   const offres = availableAttacks(get().scene, enemy, battle, get().catalogue);
@@ -9659,6 +9662,8 @@ export function markActed(get: Get, set: SetFn): BattleState {
 const RECHARGE_KIND = 'recharge';
 /** Le genre d'étape de la dissipation d'un Sort durable. LDB 46 l.158-162 */
 const DISSIPATION_KIND = 'dissipation';
+/** Le genre d'étape du Test d'entrée en Frénésie. LDB 21 l.31 */
+const FRENESIE_KIND = 'frenesie';
 
 /** `c` a-t-il encore une Action à donner ce Round : son tour n'est pas passé, son Action n'est pas déjà due, et il n'est
  *  pas déjà engagé sur une coque. LDB 13 l.23 ; MDG 14 l.53 */
@@ -9667,9 +9672,10 @@ function aUneActionADonner(battle: BattleState, c: Combatant): boolean {
 }
 
 /** L'Action que le jet de `step` coûte : celle de l'actif `actifId`, qu'il y participe ou non, et celle de chaque
- *  participant hors `exemptes`. L'actif paie par son tour (`markActed`) ; un combattant sans tour propre, par son
- *  engagement du Round sur sa coque (`crewActed`) ; un autre, par l'Action de son tour à venir, prise par ce jet (op
- *  `loseTurn`). Rend les faits du journal. LDB 13 l.23, l.106 ; LDB 12 l.189 ; MDG 14 l.37, l.53 ; VDM 02 l.139 */
+ *  participant hors `exemptes`. L'actif paie par son tour (`markActed`), ou par son Mouvement quand l'action `source`
+ *  coûte le Mouvement (`coutAction`) ; un combattant sans tour propre, par son engagement du Round sur sa coque
+ *  (`crewActed`) ; un autre, par l'Action de son tour à venir, prise par ce jet (op `loseTurn`). Rend les faits du
+ *  journal. LDB 13 l.23, l.106 ; LDB 12 l.189 ; MDG 14 l.37, l.53 ; VDM 02 l.139 ; LDB 10 l.364 */
 function payerLesActions(get: Get, set: SetFn, step: CascadeStep, actifId: string, exemptes: readonly string[], source: EffectSource | undefined): Applique {
   const battle = get().battle;
   if (!battle) {
@@ -9686,7 +9692,14 @@ function payerLesActions(get: Get, set: SetFn, step: CascadeStep, actifId: strin
     if (coque) crewActed = withCrewActed(crewActed, coque.id, [id]);
     else faits.push(...applyOps(c, [{ op: 'loseTurn', what: 'action', cause: 'prise' }], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue, source }));
   }
-  const b = payeurs.includes(activeCombatant(battle)?.id ?? '') ? markActed(get, set) : get().battle!;
+  const actif = activeCombatant(battle);
+  const paye = actif && payeurs.includes(actif.id);
+  if (paye && source?.kind === 'action' && entreeDe('actions', source.id, get().catalogue)?.coutAction === 'mouvement') {
+    const b = get().battle!;
+    set({ battle: { ...b, action: null, crewActed, movementUsed: mountMovement(b, actif, sceneMetresPerTile(get().scene)), reachable: new Map() } });
+    return faits;
+  }
+  const b = paye ? markActed(get, set) : get().battle!;
   set({ battle: { ...b, action: null, crewActed } });
   return faits;
 }
@@ -9718,7 +9731,7 @@ function etapeDeRecharge(get: Get, porteur: Combatant, arme: Weapon): BuiltCasca
       const projectiles = attackTestOf(c, w, 'distance', { cat });
       return projectiles.skill ? [{ test: projectiles }, { test: { characteristic: 'capacite-de-tir' } }] : [{ test: projectiles }];
     },
-    meta: { porteur: porteur.id, arme: arme.uid ?? '', indice },
+    meta: { porteur: porteur.id, arme: arme.uid ?? '', indice, source: entiteDAction(piece ? 'rechargement-piece' : 'rechargement') },
     annulable: {},
   }, cat);
 }
@@ -9747,7 +9760,7 @@ function appliquerLaRecharge(get: Get, set: SetFn, step: CascadeStep & { result:
   if (step.result.success && reloadGrantsAssessAdvantage(jeteur, cat)) campGain(get, jeteur, 1, 'contenu');
   const piece = porteur.mannedPoste?.item.uid === arme.uid ? porteur.mannedPoste : undefined;
   const aidants = regle('recharge-aidant-depense-son-action', cat) === true ? [] : participantsDuJet(step).slice(1);
-  const faits = payerLesActions(get, set, step, porteur.id, aidants, entiteDAction(piece ? 'rechargement-piece' : 'rechargement'));
+  const faits = payerLesActions(get, set, step, porteur.id, aidants, step.meta?.source);
   const coque = piece && posteDeLaBataille(piece.item.uid, battle.combatants)?.porteur;
   // MDG 12 l.442-458 ; MDG 14 l.39, l.53
   const sansTour = (piece?.crewIds ?? []).filter((id) => !battle.order.includes(id));
@@ -9775,7 +9788,7 @@ export function etapeDeDissipation(get: Get, lanceur: Combatant, cible: Dispella
       tenter: tenteLeContreSort(cat),
     },
     test: voieDuContreSort(cat),
-    meta: { lanceur: lanceur.id, sort: cible.spellId, lanceurDuSort: cible.casterId, ni: cible.ni, libelle: cible.label },
+    meta: { lanceur: lanceur.id, sort: cible.spellId, lanceurDuSort: cible.casterId, ni: cible.ni, libelle: cible.label, source: entiteDAction('dissipation-sort') },
     annulable: {},
   }, cat);
 }
@@ -9802,7 +9815,31 @@ function appliquerLaDissipation(get: Get, set: SetFn, step: CascadeStep & { resu
   } else if (echoue) lignes.push({ sorte: 'etenduEchoue', etendu: 'dissipation', objet: libelle });
   else lignes.push(ligneDeTexte(tr('cs.dispelProgress', { spell: libelle, total, ni: sort.ni })));
   set(touchActors(get()));
-  return [...lignes, ...payerLesActions(get, set, step, String(step.meta?.lanceur), [], entiteDAction('dissipation-sort'))];
+  return [...lignes, ...payerLesActions(get, set, step, String(step.meta?.lanceur), [], step.meta?.source)];
+}
+
+/** L'étape du Test de Force Mentale d'entrée en Frénésie de `porteur`, à la Difficulté de `frenesie-difficulte`. Lue par
+ *  `entrerEnFrenesie` et le critère de l'IA. LDB 21 l.31 */
+export function etapeDeFrenesie(get: Get, porteur: Combatant): BuiltCascadeStep | undefined {
+  const cat = get().catalogue;
+  return monoStep({
+    id: idDansLaSequence(get, FRENESIE_KIND), kind: FRENESIE_KIND, label: tr('fenetre.frenesie'), actor: porteur,
+    ligne: { test: { characteristic: 'force-mentale' } }, difficulty: difficulteDEntreeEnFrenesie(cat),
+    stake: stakeRef('flux', 'frenesie-test', undefined, cat),
+    meta: { source: entiteDAction('frenesie') },
+    annulable: {},
+  }, cat);
+}
+
+/** Applique le Test d'entrée en Frénésie jeté `step` : la Frénésie posée sur une réussite, et l'Action du porteur
+ *  (`payerLesActions`). LDB 21 l.31 */
+function appliquerLaFrenesie(get: Get, set: SetFn, step: CascadeStep & { result: CascadeRoll }): Applique {
+  const battle = garanti(get().battle, step.id, 'combat de la Frénésie');
+  const porteur = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'porteur de la Frénésie');
+  const geste = step.meta?.source;
+  const pose = step.result.success ? applyOps(porteur, [opPsy.pose(PSY.frenesie)], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue, source: geste }) : [];
+  set(touchActors(get()));
+  return [...pose, ...payerLesActions(get, set, step, porteur.id, [], geste)];
 }
 
 /** Un Test de Psychologie de combat DÛ (cumul `prevDR` = 0 sauf Peur étendue), allégé par Sans Peur
@@ -10271,14 +10308,15 @@ const DECISIONS_REMPLACABLES_PAR_LA_FRENESIE: ReadonlySet<EnemyAction['kind']> =
 
 /** L'IA entre-t-elle en Frénésie à la place de l'Action décidée `b` (#5042, design jugé du 2026-11-27, amendé) ? La
  *  porte du joueur l'ouvre (offre `frenesie`), et P·S_A ≥ S_B (`frappeDeLaFrenesie`) : P, la réussite du Test de Force
- *  Mentale (`ligneDeFrenesie`), son Action prise. LDB 21 l.31-35 */
+ *  Mentale (`etapeDeFrenesie`), son Action prise. LDB 21 l.31-35 */
 function entreraitEnFrenesie(get: Get, enemy: Combatant, input: EnemyTurnInput, b: EnemyAction): boolean {
   const s = get();
   const battle = s.battle!;
   if (!actionGate('frenesie', { active: enemy, battle, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime }).ok) return false;
   const frenetique: Combatant = { ...enemy, psychState: [...(enemy.psychState ?? []), { type: PSY.frenesie }] };
   const sA = frappeDeLaFrenesie(get, input, b, frenetique, true);
-  return sA != null && probabiliteDeReussite(cibleDe(ligneDeFrenesie(enemy, get().catalogue))) * sA >= frappeDeLAction(s.scene, battle, input, b, get().catalogue);
+  const etape = etapeDeFrenesie(get, enemy);
+  return sA != null && etape?.target != null && probabiliteDeReussite(cibleDe({ ...etape, target: etape.target })) * sA >= frappeDeLAction(s.scene, battle, input, b, get().catalogue);
 }
 
 /** S_A, les Blessures espérées de `frenetique`, entré en Frénésie à la place de l'Action décidée `b` (`frappeDuFrenetique`,
@@ -10536,27 +10574,13 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
       attackThenAdvance(targetOf(action.targetId), action.weaponUid, action.deuxArmes);
       return;
     case 'liberation': {
-      // L'IA résout sur place, sans fenêtre ni Chance, par la même lecture et la même application que le joueur
-      // (`resolveRecoverTest`, `appliquerLaRecuperation`) ; son jet n'a que le journal pour surface. Coûte l'Action.
+      // Se remettre de l'État (LDB 16 l.66, l.84), par le geste du joueur : son Test prend l'Action ; une fenêtre ouverte
+      // reprend le tour à sa clôture.
       if (!canAct) return advanceTurn(get, set);
-      const rt = resolveRecoverTest(enemy, action.state, battle, get().catalogue);
-      if (!rt) return advanceTurn(get, set); // État non récupérable par Action (pas de `recover` en donnée)
-      let success: boolean, netSL: number, jet: EntreeDuJournal;
-      if (rt.opposition) {
-        // LDB 12 l.160
-        const opp = opposedTest({ attacker: { porteur: enemy.id, teste: rt.teste }, defender: rt.opposition.jet }, rt.skillValue, rt.opposition.value, battleRng(), rt.difficulty, rt.opposition.difficulty, {
-          attacker: rt.skillBase, defender: rt.opposition.base,
-        });
-        success = opp.attackerWins; netSL = opp.netSL;
-        jet = entreeDeLaRecuperation(enemy, rt, opp.attacker, success, { jet: opp.defender, vainqueur: opp.winner });
-      } else {
-        const t = rollSansPilote(get, enemy, rt.teste, rt.skillValue, rt.difficulty, battleRng());
-        netSL = Math.max(0, t.sl);
-        success = rt.requireSl != null ? t.success && netSL >= rt.requireSl : t.success; // ZI 02 l.176
-        jet = entreeDeLaRecuperation(enemy, rt, t, success);
-      }
-      // La sortie du geste du joueur, qui prend l'Action.
-      finishPlayerAction(get, set, { auteur: enemy.id, action: actionDuVerbe(get().catalogue, 'seRemettreDeLEtat', action.state) }, [jet, ...appliquerLaRecuperation(get, enemy, action.state, { ...rt, success, netSL })], 'etat');
+      const avant = etatDuGeste(get, enemy);
+      jouerSousLePiloteIA(get, enemy, (a) => a.seRemettreDeLEtat(action.state));
+      if (combatAdvanceBlocked(get())) return;
+      if (rienNaBouge(get, enemy, avant)) return advanceTurn(get, set);
       armerLaSuite(get, set, enemy, { kind: 'poursuivre' }, beatHold(get, 'afterMove'));
       return;
     }
@@ -10604,7 +10628,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
 export const GENRES_D_ETAPE = [
   'mouvementDeFuite', 'sauvegarde', 'casseDArme', 'deviation', 'tableDIncantationImparfaite', 'maladieDeFinDeCombat',
   'corruptionDeFinDeCombat', 'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
-  'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND, DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
+  'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, 'liberation', 'distraire', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
 ] as const;
 /** Les genres d'étape à pli que ce module déclare (table `plis`). */
 export const PLIS = ['deviation'] as const satisfies readonly (typeof GENRES_D_ETAPE)[number][];
@@ -10616,6 +10640,32 @@ export const TABLES = {
   appliers: {
     [RECHARGE_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaRecharge(get, set, { ...step, result: step.result }) } : {}),
     [DISSIPATION_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaDissipation(get, set, { ...step, result: step.result }) } : {}),
+    [FRENESIE_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaFrenesie(get, set, { ...step, result: step.result }) } : {}),
+    // L'État `meta.etat` retiré (`appliquerLaRecuperation`) au verdict du DR requis (`auDRRequis`) et aux DR nets de
+    // l'opposition (`oppositionDeLEtape`), puis l'Action du porteur (`payerLesActions`). LDB 16 l.66, l.84 ; ZI 02 l.176
+    liberation: (get, set, step) => {
+      if (!estJete(step.result)) return {};
+      const cat = get().catalogue;
+      const battle = garanti(get().battle, step.id, 'combat de la récupération');
+      const porteur = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'porteur de la récupération');
+      const etat = String(step.meta?.etat);
+      const fige = resolveRecoverTest(porteur, etat, battle, cat);
+      const netSL = oppositionDeLEtape(step, step.result)?.netSL ?? Math.max(0, step.result.sl);
+      const tentative = { entangleOnFail: fige?.entangleOnFail, struggleDamage: fige?.struggleDamage, success: auDRRequis(step.result, step.requireSL ?? 0), netSL };
+      const geste = step.meta?.source;
+      return { applique: [...appliquerLaRecuperation(get, porteur, etat, tentative, geste), ...payerLesActions(get, set, step, porteur.id, [], geste)] };
+    },
+    // `resolveDistraire` sur le verdict de l'opposition figée (`meta.opposed`), puis le coût de l'action (`payerLesActions`).
+    // LDB 10 l.364 ; CRB 021 l.199
+    distraire: (get, set, step) => {
+      if (!estJete(step.result)) return {};
+      const battle = garanti(get().battle, step.id, 'combat du Distraire');
+      const mover = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'meneur du Distraire');
+      const foe = garanti(inBattleId(battle, step.meta?.opposed?.attackerId ?? ''), step.id, 'adversaire du Distraire');
+      const { ligne, sortie } = resolveDistraire(get, set, mover, foe, step.result.success);
+      set(touchActors(get()));
+      return { applique: [ligne, ...sortie, ...payerLesActions(get, set, step, mover.id, [], step.meta?.source)] };
+    },
     [DECLARATION_DE_CONTRE_SORT_KIND]: (get, set, step) => {
       appliquerLaDeclarationDeContreSort(get, set, step);
       return {};

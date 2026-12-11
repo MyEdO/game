@@ -76,7 +76,7 @@ import { FENETRE_DU_JET, fenetreDuJeu } from './combatAuto';
 import { faitsAnnonces, maladresseCourante, resoudreOppositionDeCascade, secondReadOf, stepOpposedFreeze, tableStepDef } from './cascade';
 import { opposedAttackerLabel, stepPrecision } from './rollSeam';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
-import { ligneDeFrenesie, ligneDuTestNomme, parryWeaponOf } from './rollFlowSpecs';
+import { ligneDuTestNomme, parryWeaponOf } from './rollFlowSpecs';
 import { cibleDeLaRangee, porteurDeLaRangee, rangeesDuRoundCourant } from './progresEtendu';
 import { JET_FIGE, jetFigeRevele } from './netOwnership';
 import { tonDuFait } from './recapLine';
@@ -575,9 +575,6 @@ export function libelleDeManoeuvre(attacker: Combatant, attaque: string, cat: Ca
   return CHAR_LABELS[stat === 'capacite-de-combat' ? 'capacite-de-combat' : 'capacite-de-tir'];
 }
 
-/** Le libellé de ligne du jet de Force d'un adversaire nommé (sortie d'un État, LDB 13). */
-export const libelleDeForceAdverse = (nom: string, cat: Catalogue = catalogueDuProcessus()): string => `${nom} — ${libelleDeTest('force', cat)}`;
-
 /** Le libellé de ligne d'une opposition de cible à une incantation. */
 export const libelleDOppositionDeSort = (pcs: Pick<PendingCastOpposition, 'test'>, cat: Catalogue = catalogueDuProcessus()): string => testSkillLabel(pcs.test, cat);
 
@@ -724,7 +721,7 @@ function opposeBinaire(
   return vue(flux, lignes, oppose, undefined, 'oppose');
 }
 
-/** La cible qu'annonce, avant le jet, le lecteur de ligne que le résolveur jette (`ligneDuTestNomme`, `ligneDeFrenesie`)
+/** La cible qu'annonce, avant le jet, le lecteur de ligne que le résolveur jette (`ligneDuTestNomme`)
  *  sur l'acteur `id` ; `null` sans lui. */
 function cibleDuLecteur(s: Jeu, id: string, lire: (c: Combatant) => { target: number }): number | null {
   const c = actorIn(s, id);
@@ -884,11 +881,6 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     if (!pd) return null;
     return opposeBinaire('empoignade', { qui: pd.foeId, test: 'force', r: pd.atk }, { qui: pd.actorId, test: 'force', r: pd.def }, pd.result, jetFigeRevele(s, JET_FIGE.empoignade(pd)), cat);
   },
-  distraire: (s, cat) => {
-    const pd = s.pendingDistraire;
-    if (!pd) return null;
-    return opposeBinaire('distraire', { qui: pd.foeId, test: { skill: pd.contre }, r: pd.defRoll }, { qui: pd.moverId, test: { skill: pd.test }, r: pd.atk }, pd.result, jetFigeRevele(s, JET_FIGE.distraire(pd)), cat);
-  },
   battement: (s, cat) => s.pendingBattement && vue('battement', [ligneFixe(s.pendingBattement.attackerId, 'corps-a-corps', s.pendingBattement.result, undefined, undefined, cat)]),
   manoeuvre: (s, cat) => {
     const pm = s.pendingManeuver;
@@ -909,20 +901,11 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     const p = s.pendingHandGate;
     return p && vue('mainEnsanglantee', [ligneFixe(p.attackerId, 'dexterite', p.roll != null ? { roll: p.roll, target: p.target, sl: p.sl, success: p.success } : null, p.target, undefined, cat)]);
   },
-  recuperation: (s, cat) => {
-    const sr = s.pendingStateRecovery;
-    if (!sr) return null;
-    const acteur = ligne(sr.actorId, sr.skillLabel, sr.roll, undefined, undefined, cat);
-    if (!sr.opposition || !sr.roll) return vue('recuperation', [acteur], null, undefined, sr.opposition ? 'oppose' : 'simple');
-    return vue('recuperation', [acteur, ligne(null, libelleDeForceAdverse(sr.opposition.label, cat), sr.opponentRoll, undefined, undefined, cat)],
-      sr.opponentRoll ? { gagnante: sr.success ? 0 : 1, drNet: Math.abs(sr.netSL) } : null, undefined, 'oppose');
-  },
   focalisation: (s, cat) => {
     const p = s.pendingFocus;
     const r = p?.result;
     return p && vue('focalisation', [ligneFixe(p.casterId, 'focalisation', r && { roll: r.roll, target: r.target, sl: r.sl ?? r.dr, success: r.success }, undefined, undefined, cat)]);
   },
-  frenesie: (s, cat) => s.pendingFrenzy && vue('frenesie', [ligneFixe(s.pendingFrenzy.combatantId, 'force-mentale', s.pendingFrenzy.result, cibleDuLecteur(s, s.pendingFrenzy.combatantId, (c) => ligneDeFrenesie(c, cat)), undefined, cat)]),
   approche: (s, cat) => {
     const p = s.pendingApproach;
     return p && vue('approche', [ligne(p.combatantId, libelleDuTestNomme(p.test, cat), p.result, cibleDuLecteur(s, p.combatantId, (c) => ligneDuTestNomme(c, p.test, cat)), { reference: referenceDuSujet(p.test) }, cat)]);

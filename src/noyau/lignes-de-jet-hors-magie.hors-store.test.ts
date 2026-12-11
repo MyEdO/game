@@ -2,8 +2,8 @@
  * UNE SEULE SOURCE DE LIGNE PAR JET, HORS MAGIE (#3059, lot J3) : la cible qu'une fenêtre annonce avant le jet est celle
  * que le résolveur jette (invariant de L4b). Flux FIGÉS (Main ensanglantée, Chirurgie, Évaluation) : la ligne est posée
  * au pending à l'ouverture (`rollLine`) et le résolveur la jette, même si l'acteur change ensuite. Flux sur l'ACTEUR
- * VIVANT (Course, Frénésie, Approche, Chute, Fuite, Corruption) : un lecteur pur du noyau (`ligneDuTestNomme`,
- * `ligneDeFrenesie`), lu par la fenêtre web, par la projection des hôtes (`jetsEnVue`) et par le résolveur. Fixture
+ * VIVANT (Course, Approche, Chute, Fuite, Corruption) : un lecteur pur du noyau (`ligneDuTestNomme`), lu par la
+ * fenêtre web, par la projection des hôtes (`jetsEnVue`) et par le résolveur ; Frénésie : son étape (`etapeDeFrenesie`). Fixture
  * commune : l'acteur devient *Exténué* entre l'ouverture et le jet ; les Tests nommés sont ceux de la fiche de test
  * (`poserFicheDeTest`), à Difficulté non intermédiaire. Course LDB 15 l.41 ; Chute LDB 15 l.82 ; Fuite LDB 15 l.66 ;
  * Frénésie LDB 21 l.31 ; Approche LDB 21 l.27 ; Corruption LDB 19 l.29 ; Main ensanglantée AA 07 l.117 ; Chirurgie
@@ -18,7 +18,8 @@ import { fleeTouche } from './pendings';
 import { passeDeLOperation } from './acteDeSoin';
 import { evaluerLObjet } from './merchantFlow';
 import { applyEffects } from './combatEffects';
-import { FLOWS, ligneDeFrenesie, ligneDuTestNomme } from './rollFlowSpecs';
+import { ligneDuTestNomme } from './rollFlowSpecs';
+import { etapeDeFrenesie } from './combatFlow';
 import { fenetreDeCorruption, refusDeLaNature } from './fenetreDeCorruption';
 import { jetsEnVue } from './jetsEnVue';
 import { emptyScene } from './monde/scene';
@@ -115,36 +116,16 @@ describe('flux sur l’acteur vivant : la cible annoncée par le lecteur est cel
     expect(enVue, 'jetsEnVue').toBe(annoncee.target);
   });
 
-  it('Frénésie : `ligneDeFrenesie` = `result.target`', () => {
-    const banc = ouvrirLeBanc();
-    enCombat(banc, heros());
-    banc.setState({ pendingFrenzy: { combatantId: 'h', result: null } });
-    exterue(banc, 'h');
-    const s = banc.getState();
-    const annoncee = cibleMesuree(ligneDeFrenesie(acteur(s, 'h'), s.catalogue));
-    const enVue = cibleEnVue(banc.getState(), 'frenesie', 'h');
-    banc.getState().jetLancer('frenesie');
-    expect(cibleMesuree(banc.getState().pendingFrenzy!.result as never)).toEqual(annoncee);
-    expect(enVue, 'jetsEnVue').toBe(annoncee.target);
-  });
-
-  it('annonce et jette la Difficulté de Frénésie du catalogue reçu', () => {
+  it('l’étape de Frénésie annonce la Difficulté du catalogue reçu', () => {
     const base = catalogueDuBanc();
     const banc = ouvrirLeBanc({ catalogue: base });
     enCombat(banc, heros());
     const facile = catalogueDeTest({ ...livreDe(base), regles: { 'frenesie-difficulte': 'facile' } });
     const difficile = catalogueDeTest({ ...livreDe(base), regles: { 'frenesie-difficulte': 'difficile' } });
-    const lireEtJeter = (catalogue: Catalogue) => {
-      banc.setState({ pendingFrenzy: { combatantId: 'h', result: null } });
-      const get = () => ({ ...banc.getState(), catalogue });
-      const cible = cibleEnVue(get(), 'frenesie', 'h');
-      FLOWS.frenesie.lancer(get, banc.setState);
-      expect(banc.getState().pendingFrenzy!.result?.target).toBe(cible);
-      return cible;
-    };
+    const lire = (catalogue: Catalogue) => etapeDeFrenesie(() => ({ ...banc.getState(), catalogue }), acteur(banc.getState(), 'h'))?.target;
 
     expect(regle('frenesie-difficulte', catalogueDu({}))).toBe('intermediaire');
-    expect([lireEtJeter(facile), lireEtJeter(difficile), lireEtJeter(facile)]).toEqual([73, 13, 73]);
+    expect([lire(facile), lire(difficile), lire(facile)]).toEqual([73, 13, 73]);
     expect(regle('frenesie-difficulte', catalogueDu({}))).toBe('intermediaire');
   });
 

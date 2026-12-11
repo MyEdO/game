@@ -30,7 +30,7 @@ function setup() {
   const b = banc.getState().battle!;
   const H = b.combatants.find((c) => c.kind === 'heros')!;
   H.engagedWith = [];
-  banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), movementUsed: 0, acted: false }, pendingStateRecovery: null });
+  banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), movementUsed: 0, acted: false }, pendingCascade: null });
   return { H };
 }
 
@@ -48,7 +48,7 @@ describe('remède d’État — un État VERROUILLÉ refuse le Test, et le dit',
     expect(verdict.ok, 'un remède offert sur un État que le Test ne peut pas ôter').toBe(false);
     expect(verdict.reason).toBe(t('cond.lockedByAct', { acte: libelleDeValeur(acteDeDeverrouillageSchema, 'medicalAid') }));
     banc.getState().seRemettreDeLEtat('en-flammes');
-    expect(banc.getState().pendingStateRecovery, 'le Test s’est ouvert sur un État verrouillé').toBeNull();
+    expect(banc.getState().pendingCascade, 'le Test s’est ouvert sur un État verrouillé').toBeNull();
     expect(hasCondition(banc.getState().battle!.combatants.find((c) => c.id === H.id)!, 'en-flammes')).toBe(true);
   });
 
@@ -58,7 +58,7 @@ describe('remède d’État — un État VERROUILLÉ refuse le Test, et le dit',
     banc.setState({ battle: { ...banc.getState().battle! } });
     expect(actionGate('roulade', ctxDe()).ok).toBe(true);
     banc.getState().seRemettreDeLEtat('en-flammes');
-    expect(banc.getState().pendingStateRecovery, 'le Test ne s’est pas ouvert').toBeTruthy();
+    expect(banc.getState().pendingCascade?.participants.some((st) => st.kind === 'liberation'), 'le Test ne s’est pas ouvert').toBe(true);
   });
 
   // Le Test de récupération est un prérequis du DISPATCHER (`seRemettreDeLEtat`), pas une propriété

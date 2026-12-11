@@ -413,6 +413,8 @@ export interface BandSpec {
   psychologieDeRencontre?: CascadeStep['psychologieDeRencontre'];
   /** Contexte du Test des rangées (`CascadeStepCore.contexte`). */
   contexte?: ContexteDeTest;
+  /** Le DR exigé du Test des rangées (`CascadeStepCore.requireSL`). */
+  requireSL?: number;
   meta?: CascadeStepMeta;
 }
 
@@ -449,6 +451,7 @@ export function bandStep(spec: BandSpec, rows: readonly BatchParticipant[]): Bui
     ...(spec.psychologieDeCombat ? { psychologieDeCombat: spec.psychologieDeCombat } : {}),
     ...(spec.psychologieDeRencontre ? { psychologieDeRencontre: spec.psychologieDeRencontre } : {}),
     ...(spec.contexte ? { contexte: spec.contexte } : {}),
+    ...(spec.requireSL ? { requireSL: spec.requireSL } : {}),
     ...(spec.meta ? { meta: spec.meta } : {}),
   // eslint-disable-next-line murs/marques -- #1262 : porte `bandStep` du seam — forger `BuiltCascadeStep` depuis sa spec est son corps de métier.
   } as BuiltCascadeStep;
@@ -1295,6 +1298,8 @@ interface MonoBase {
   menace?: MenaceId;
   /** Contexte du Test (`CascadeStepCore.contexte`). */
   contexte?: ContexteDeTest;
+  /** Le DR exigé du Test (`CascadeStepCore.requireSL`). */
+  requireSL?: number;
   /** ENJEU du jet (#1117) — DÉCLARATION REQUISE (#1262 V2 L6d) : le champ est requis, une
    *  étape mono ne se déclare pas sans parler de son enjeu. La valeur peut être `undefined`
    *  (résiduel : un porteur non résoluble, cf. `monoStep`, qui le REFUSE bruyamment) — ce que le type
@@ -1404,6 +1409,7 @@ export function monoStep(spec: MonoSpec, cat: Catalogue = catalogueDuProcessus()
     result: parts.result ?? null,
     ...(spec.menace ? { menace: spec.menace } : {}),
     ...(spec.contexte ? { contexte: spec.contexte } : {}),
+    ...(spec.requireSL ? { requireSL: spec.requireSL } : {}),
     ...(spec.stake ? { stake: spec.stake } : {}),
     ...(spec.second ? { second: spec.second } : {}),
     ...(spec.reveal ? { reveal: spec.reveal } : {}),

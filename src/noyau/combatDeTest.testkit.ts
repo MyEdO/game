@@ -38,14 +38,14 @@ export function heroDuDuel(): Combatant {
 
 /** Met le héros et le premier ennemi au contact dans le combat ouvert de `etat` (combattants mutés en place,
  *  comme le moteur), et rend le patch qui donne le tour au héros. */
-export function auContact(etat: EtatDeJeu): { H: Combatant; E: Combatant; patch: Pick<EtatDeJeu, 'battle' | 'pendingFrenzy'> } {
+export function auContact(etat: EtatDeJeu): { H: Combatant; E: Combatant; patch: Pick<EtatDeJeu, 'battle'> } {
   const b = etat.battle!;
   const H = b.combatants.find((c) => c.kind === 'heros')!;
   const E = b.combatants.find((c) => c.kind === 'ennemi')!;
   b.combatants.filter((c) => c.kind === 'ennemi' && c.id !== E.id).forEach((e) => (e.dead = true));
   H.pos = { x: 10, y: 10 }; E.pos = { x: 11, y: 10 };
   H.engagedWith = []; E.engagedWith = [];
-  return { H, E, patch: { battle: { ...b, turn: b.order.indexOf(H.id), acted: false, movementUsed: 0 }, pendingFrenzy: null } };
+  return { H, E, patch: { battle: { ...b, turn: b.order.indexOf(H.id), acted: false, movementUsed: 0 } } };
 }
 
 /** Donne à `id` un tour neuf, posé sur le combat ouvert chez `p` sans ouvrir le tour (`advanceTurn`) : la main, son

@@ -45,14 +45,12 @@ import type {
   PendingVictory,
   PendingLoot,
   PendingTest,
-  PendingStateRecovery,
   PendingAttack,
   PendingHandGate,
   PendingSiegeAim,
   PendingCleave,
   PendingDualStrike,
   PendingBattement,
-  PendingDistraire,
   PendingManeuver,
   PendingRun,
   PendingFall,
@@ -62,7 +60,6 @@ import type {
   PendingApproach,
   PendingWard,
   PendingFocus,
-  PendingFrenzy,
   PendingRenounce,
   PendingDefense,
   PendingDisengage,
@@ -782,8 +779,6 @@ export interface EtatDeJeu {
   /** Pilonnage INDIRECT en cours (« viser une case », AA 10 l.169-171) : pièce indirecte servie en attente du
    *  point d'impact (placeur de zone source 'siege'). Clic-case → `poserLePointDImpact`. */
   pendingSiegeAim: PendingSiegeAim | null;
-  /** « Se libérer » (Empêtré) / « se rouler » (En flammes) en cours — modale interactive (LDB 16). */
-  pendingStateRecovery: PendingStateRecovery | null;
   pendingDefense: PendingDefense | null;
   /** « Je te renie ! » (LDB 17 l.67) : choix subir la mutation / la refuser (1 Résilience). */
   pendingRenounce: PendingRenounce | null;
@@ -867,8 +862,6 @@ export interface EtatDeJeu {
   scheduledEffects: ScheduledEffect[];
   /** Battement en cours (LDB 10 l.103 — modale de jet de CC non opposé retirant l'Avantage adverse). */
   pendingBattement: PendingBattement | null;
-  /** Distraire en cours (LDB 10 l.364 — modale de Test opposé Athlétisme vs Calme). */
-  pendingDistraire: PendingDistraire | null;
   /** Manœuvre de créature en cours (Souffle/Vomi/Langue/Regard/Étreinte — modale de jet d'attaquant). */
   pendingManeuver: PendingManeuver | null;
   /** Course en cours (modale du Test `course` → déplacement étendu). */
@@ -888,8 +881,6 @@ export interface EtatDeJeu {
   /** Focalisation en cours (modale interactive). */
   pendingFocus: PendingFocus | null;
   // (Psychologie de combat : cascade de Round, cf. openRoundStartPsych/openRoundEndCascade.)
-  /** Entrée en Frénésie d'un héros en cours (Test de FM, LDB 21 l.31). */
-  pendingFrenzy: PendingFrenzy | null;
   /** Modale d'ordre de Round en attente (Chance, 3e usage : pré-emption d'initiative). */
   pendingRoundStart: { round: number; readyBySeat?: Record<number, boolean> } | null;
   /** Tir rapide (LDB 10) : id du héros dont la visée d'interruption est ARMÉE pendant la pause (badge de la

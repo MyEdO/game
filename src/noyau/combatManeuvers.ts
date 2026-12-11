@@ -21,7 +21,8 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { Combatant, DIFFICULTE_PAR_DEFAUT, type Difficulty, CHAR_LABELS } from '../engine/types';
 import { nomDe } from '../engine/nom';
 import { battleRng } from './battleRng';
-import { evLines, type CombatEvent } from './combatLog';
+import { rollFrozenOpposedAttacker } from './combat/triggeredTest';
+import { entiteDAction, evLines, type CombatEvent } from './combatLog';
 import type { RNG } from '../engine/dice';
 import {
   combatValue,
@@ -37,7 +38,7 @@ import {
 import { isInanimate } from '../engine/structures';
 import { rollTest, resolveOpposed, estJete, type TestResult } from '../engine/tests';
 import { effectiveChar, bonus, bonusDe } from '../engine/characteristics';
-import { meilleurTestDe, testValue, skillBaseValue, possesses, type TestDesigne } from '../engine/skills';
+import { meilleurTestDe, testValue, possesses, type TestDesigne } from '../engine/skills';
 import { isOutOfAction, applyZeroWounds, stacks, COND, cannotDefend, effetActif } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
 import { isBestial, traitCapability, maneuverPaidByMovement } from '../engine/traits/dispatch';
@@ -55,10 +56,12 @@ import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { attackKindSchema } from '../data/schemas/grammaire/valeurs';
 import { entreeDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { degatsDuProjectileContre, drDuSortContre, sortAtteint, type IncantationDuProjectile } from '../engine/magic';
-import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { oppositionDeLEtape, startCascade } from './cascade';
+import { choiceStep, idDansLaSequence, monoStep, ouvrirLEtape } from './rollSeam';
+import type { BuiltCascadeStep } from './stepBrand';
 import { garanti } from '../lib/garanti';
 import { designeGaranti, rollLine, type RollLineParts } from './ligneDeJet';
 import { defenseSurfaced } from './netOwnership';
@@ -814,13 +817,11 @@ export function meilleurTestDuDistraire(mover: Combatant, cat: Catalogue = catal
   return meilleurTestDe(mover, testsDuDistraire(mover, cat).map((skill) => ({ skill })), undefined, cat)?.test.skill;
 }
 
-/**
- * Résout un Distraire (Mouvement) — Test OPPOSÉ du Test du meneur (`atk`, figé, influençable côté héros) contre celui
- * de la cible (`defRoll`, subi). Gagné : l'événement `onDistraction` joue les effets que le Talent du meneur déclare
- * sur `foe`. Renvoie la ligne de journal et ce que ces effets ont appliqué. MUTE `foe`. LDB 10 l.364 ; CRB 021 l.199
- */
-export function resolveDistraire(get: Get, set: SetFn, mover: Combatant, foe: Combatant, atk: TestResult, defRoll: TestResult): { ligne: EntreeDuJournal; sortie: Applique } {
-  if (!resolveOpposed(atk, defRoll).attackerWins) return { ligne: ligneDeTexte(t('manv.distraireFail', { name: nomDe(mover), foe: nomDe(foe) })), sortie: [] };
+/** La conséquence du Distraire de `mover` sur `foe` (`gagne` : le Test opposé l'emporte) : l'événement `onDistraction`
+ *  joue sur victoire les effets que le Talent de `mover` déclare sur `foe`. Rend la ligne de journal et ce que ces effets
+ *  ont appliqué. MUTE `foe`. LDB 10 l.364 ; CRB 021 l.199 */
+export function resolveDistraire(get: Get, set: SetFn, mover: Combatant, foe: Combatant, gagne: boolean): { ligne: EntreeDuJournal; sortie: Applique } {
+  if (!gagne) return { ligne: ligneDeTexte(t('manv.distraireFail', { name: nomDe(mover), foe: nomDe(foe) })), sortie: [] };
   const sortie: Applique = [];
   emitCombatEvent('onDistraction', { get, set, battle: get().battle, self: mover, audience: [mover], sink: (e) => sortie.push(e), triggerCtx: { victim: foe, rng: battleRng() } });
   const jusquAuTour = effetActif(foe, EFFET_DISTRAIT)?.duration.scale === 'tours';
@@ -867,45 +868,52 @@ export function adversairesDuBattement(s: Jeu & Partial<CatalogueDeLaPartie>): C
   return s.battle && attaquant ? battementFoes(attaquant, s.battle, catalogueDu(s)) : [];
 }
 
-/** Les adversaires que le Distraire en attente (`pendingDistraire`) peut viser (`distraireFoes`) : ceux que
- *  le réglage `distraire.adversaire` accepte. */
-export function adversairesADistraire(s: Jeu & Partial<CatalogueDeLaPartie>): Combatant[] {
-  const pd = s.pendingDistraire;
-  const mover = pd && s.battle ? inBattleId(s.battle, pd.moverId) : undefined;
-  return s.battle && mover?.pos ? distraireFoes(s.scene, mover, s.battle, catalogueDu(s)) : [];
-}
-
-/** Les Tests que le Distraire en attente (`pendingDistraire`) peut mener (`testsDuDistraire`) : ceux que le réglage
- *  `distraire.test` accepte. CRB 021 l.199 */
-export function testsDuDistraireEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>): RefDesignee[] {
-  const pd = s.pendingDistraire;
-  const mover = pd && s.battle ? inBattleId(s.battle, pd.moverId) : undefined;
-  return mover ? testsDuDistraire(mover, catalogueDu(s)) : [];
-}
-
 /** Ouvre la modale de Battement d'un héros (LDB 10 l.103 / AA 13 l.17) : Action, Test de Corps à corps
  *  NON opposé. AUCUN jet ici — il se fait au « Lancer » (`jetLancer('battement')`). */
 export function startBattement(_get: Get, set: SetFn, attacker: Combatant, foe: Combatant): void {
   set({ pendingBattement: { attackerId: attacker.id, foeId: foe.id, result: null } });
 }
 
-/** Ouvre la modale de Distraire de `mover` contre `foe` par le Test `test` : le jet de la cible (`DistraireDuTalent.contre`)
- *  est tiré et FIGÉ d'avance (patron Désengagement/Au Contact) ; seul celui du meneur se (re)joue dans la modale.
- *  LDB 10 l.364 ; CRB 021 l.199 */
-export function startDistraire(get: Get, set: SetFn, mover: Combatant, foe: Combatant, test: RefDesignee): void {
+/** L'étape du Test opposé de Distraire de `mover` contre `foe` : ses Tests du Talent en voies (`testsDuDistraire`), contre
+ *  le Test `contre` de `foe`, figé à la construction. LDB 10 l.362, l.364 ; CRB 021 l.199 ; LDB 12 l.160 */
+function etapeDeDistraire(get: Get, mover: Combatant, foe: Combatant): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
-  const contre = garanti(distraireDe(mover, cat), mover.id, 'Talent du Distraire').contre;
-  const sujet: TestDesigne = { skill: contre };
-  const defRoll = { ...rollTest({ porteur: foe.id, teste: sujet }, testValue(foe, sujet, undefined, cat), 'intermediaire', battleRng(), 0, getTestPolicy(cat)), base: skillBaseValue(foe, sujet, cat) };
-  set({ pendingDistraire: { moverId: mover.id, foeId: foe.id, test: structuredClone(test), contre: structuredClone(contre), atk: null, defRoll, result: null } }); // #2097
+  const sujet: TestDesigne = { skill: structuredClone(garanti(distraireDe(mover, cat), mover.id, 'Talent du Distraire').contre) }; // #2097
+  const aT = rollFrozenOpposedAttacker(foe, sujet, 'intermediaire', 0, cat);
+  return monoStep({
+    id: idDansLaSequence(get, 'distraire'), kind: 'distraire', label: t('fenetre.distraire'),
+    groupe: { membres: [mover] }, test: testsDuDistraire(mover, cat).map((skill) => ({ test: { skill: structuredClone(skill) } })), difficulty: 'intermediaire',
+    stake: stakeRef('flux', 'distraire-test', undefined, cat),
+    meta: { source: entiteDAction('distraire'), opposed: { aT, attackerId: foe.id, attackerName: nomDe(foe), test: sujet, difficulty: 'intermediaire', defenderMustWin: true } },
+    annulable: {},
+  }, cat);
+}
+
+/** Ouvre le Distraire de `mover` parmi les adversaires `candidats` (`distraireFoes`) : l'étape de son Test contre le seul,
+ *  sinon celle du choix de l'adversaire, le premier par défaut. LDB 10 l.364 ; CRB 021 l.199 */
+export function startDistraire(get: Get, set: SetFn, mover: Combatant, candidats: readonly Combatant[]): void {
+  const [premier] = candidats;
+  if (!premier) return;
+  const step = candidats.length === 1 ? etapeDeDistraire(get, mover, premier) : choiceStep({
+    id: idDansLaSequence(get, 'adversaireADistraire'), kind: 'adversaireADistraire', label: t('fenetre.distraire'), actorId: mover.id,
+    options: candidats.map((c) => ({ key: c.id, label: nomDe(c) })), defaultChoice: premier.id,
+    meta: { source: entiteDAction('distraire') }, annulable: {},
+  });
+  if (step) ouvrirLEtape(get, set, step, t('fenetre.distraire'));
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['defenseDeManoeuvre'] as const;
+export const GENRES_D_ETAPE = ['defenseDeManoeuvre', 'adversaireADistraire'] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
+    // LDB 10 l.364 ; CRB 021 l.199
+    adversaireADistraire: (get, _set, step, mover) => {
+      const foe = mover && step.chosen !== undefined ? inBattleId(get().battle, step.chosen) : undefined;
+      const test = mover && foe && etapeDeDistraire(get, mover, foe);
+      if (test) return { insert: [test] };
+    },
     /** Applier de l'étape `defenseDeManoeuvre` (héros influençable) — SOURCE UNIQUE de la conséquence : le jet du
      *  défenseur est déjà résolu par `FLOWS.cascade` (`meta.opposed` → `resolveOpposed(défenseur, aT)`), on lit
      *  son issue. RÉSISTE (`result.success`) → aucun effet ; sinon l'attaquant l'emporte → marge nette (DR net +
