@@ -341,8 +341,8 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   // ── PRÉALABLES DE VERBE : le prédicat même que lit le verbe, pour que l'offre refuse ce qu'il refuse.
   /** L'arme de la case (`args.weaponUid`), ou à défaut une arme du Tour, est à recharger par un porteur à l'Action
    *  libre (`rechargeDuTour`, lu par `rechargerLArme`). */
-  'arme-a-recharger': ({ active, battle, args }) =>
-    (rechargeDuTour(active, battle, args?.weaponUid) ? ok : no(t('agate.nothingToReload'))),
+  'arme-a-recharger': (ctx) =>
+    (rechargeDuTour(ctx.active, ctx.battle, ctx.args?.weaponUid, catalogueDu(ctx)) ? ok : no(t('agate.nothingToReload'))),
   /** Chant de marin (MDG 09 l.32-40) : le quart n'a pas eu sa chanson (`quartChante`) et un chanteur est libre
    *  (`chanteurDuNavire`) — les prédicats de `chanterLaChanson`. */
   'chanteur-disponible': (ctx) => {
@@ -794,7 +794,7 @@ const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuV
   armerLAttaque: { args: [{ cle: 'attackId', defaut: () => 'arme' }] },
   lancerLAttaqueDeZone: { args: [{ cle: 'attackKind' }], requis: ['attackKind'] },
   prendreLaVisee: {},
-  rechargerLArme: { args: [{ cle: 'weaponUid', defaut: ({ active, battle }) => rechargeDuTour(active, battle)?.arme.uid, omissible: true }] },
+  rechargerLArme: { args: [{ cle: 'weaponUid', defaut: (ctx) => rechargeDuTour(ctx.active, ctx.battle, undefined, catalogueDuSelecteur(ctx))?.arme.uid, omissible: true }] },
   approvisionnerLArme: {
     args: [{ cle: 'ammoUid' }, { cle: 'weaponUid', defaut: ({ active }) => armeADistanceParDefaut(active)?.uid, omissible: true }],
     requis: ['ammoUid'],

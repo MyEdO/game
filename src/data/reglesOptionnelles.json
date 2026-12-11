@@ -1975,6 +1975,7 @@
     "group": "Combat",
     "kind": "flag",
     "default": true,
+    "coeur": "4e",
     "hint": "Le membre de l’équipage qui soutient la recharge d’une pièce y dépense son Action, comme celui qui jette. Si cette option est désactivée, seuls celui qui jette et le combattant dont c’est le tour dépensent la leur."
   },
   {

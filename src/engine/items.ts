@@ -2324,7 +2324,7 @@ export function porteeDeTir(resolveTrapping: TrappingResolver, c: Combatant, w: 
 
 /** CHARGE une arme : pose ENSEMBLE, DANS SON REGISTRE, l'état de charge (`loaded`, `reloadProgress`,
  *  `chambered`) et la munition CAPTURÉE (`loadedAmmoUid`). PROPRIÉTAIRE UNIQUE de la pose : fin de rechargement
- *  (joueur ET IA), début de combat, spawn, prise d'une pièce. Mute en place. */
+ *  (joueur ET IA), début de combat, spawn, prise d'une pièce. Mute en place. LDB 62 l.229, l.231, l.335 ; CRB 086 l.264-266 */
 export function loadWeapon(
   resolveTrapping: TrappingResolver,
   c: Combatant,
@@ -2370,20 +2370,20 @@ export function unloadWeapon(c?: Combatant, weapon?: Weapon, poste?: ShipPoste):
     reg.loaded = false;
     reg.reloadProgress = 0;
     reg.loadedAmmoUid = undefined;
-    reg.chambered = undefined; // À répétition (Indice) : le chargeur se vide AUSSI (LDB 62 l.229/231)
+    reg.chambered = undefined; // LDB 62 l.229, l.231
   }
 }
 
-/** DR cumulés du Test étendu de rechargement de CETTE arme (LDB 62 l.335) — écrivain UNIQUE de la
- *  progression : la remise à zéro d'une interruption comme le cumul d'un jet passent par ici, toujours
- *  DANS le registre (pièce servie, objet possédé ou instance d'arme). `poste` = pièce visée explicitement
- *  (recharge d'équipage) ; sans arme résolue, seule la pièce est écrite. Mute en place. */
+/** Écrivain UNIQUE du cumul du rechargement de CETTE arme (`reloadProgressOf`), DANS son registre (pièce servie, objet
+ *  possédé ou instance d'arme) ; `poste` = pièce visée explicitement, seule écrite sans arme résolue. Mute en place.
+ *  LDB 62 l.335 ; CRB 086 l.296 */
 export function setReloadProgress(c: Combatant | undefined, weapon: Weapon | undefined, dr: number, poste?: ShipPoste): void {
   const reg: WeaponLoadState | undefined = poste ?? (c && weapon ? loadRegister(c, weapon, 'ecriture') : undefined);
   if (reg) reg.reloadProgress = Math.max(0, dr);
 }
 
-/** LDB 62 l.335 ; MDG 12 l.410-424 ; `docs/plans/2026-08-16-hud-combat.md` §1. */
+/** Choisit `uid` pour munition de `weapon` (ou de la pièce `poste`) ; rend vrai quand le coup chargé n'est plus celui
+ *  choisi, l'arme à décharger par l'appelant. LDB 62 l.335 ; MDG 12 l.410-424 ; `docs/plans/2026-08-16-hud-combat.md` §1. */
 export function choisirLaMunition(
   resolveTrapping: TrappingResolver,
   c: Combatant | undefined,
@@ -2391,14 +2391,14 @@ export function choisirLaMunition(
   uid: string | undefined,
   poste: ShipPoste | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
-): void {
+): boolean {
   const arme = c && weapon ? { c, weapon } : undefined;
   const reg: WeaponLoadState | undefined = poste ?? (arme ? loadRegister(arme.c, arme.weapon, 'ecriture') : undefined);
-  if (!reg) return;
+  if (!reg) return false;
   const chargee = arme ? chambrePleine(arme.c, arme.weapon) : reg.loaded !== false;
   const coup = arme ? loadedAmmo(resolveTrapping, arme.c, arme.weapon, cat)?.uid : reg.loadedAmmoUid ?? reg.ammoUid;
   reg.ammoUid = uid;
-  if (chargee && coup !== uid) unloadWeapon(c, weapon, poste);
+  return chargee && coup !== uid;
 }
 
 /** LDB 62 l.229, l.231 */

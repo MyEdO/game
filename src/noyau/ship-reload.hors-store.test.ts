@@ -56,6 +56,17 @@ describe('rechargerLArme sur la pièce d’un navire — Test étendu du chef (L
     expect(e.meta?.indice).toBe(6);
   });
 
+  it('Arme d’équipe servie au complet : cible = Recharge N, non doublée ; un servant de moins la double (MDG 12 l.448-460)', () => {
+    const equipe = (servants: string[]) => {
+      banc = ouvrirLeBanc();
+      setup(firedPoste({ crewIds: servants, item: { ...firedPoste().item, qualities: [{ id: 'recharge', value: 6 }, { id: 'arme-d-equipe', value: 3 }] } }), servants.map((id) => marin(id)));
+      banc.getState().rechargerLArme('canon');
+      return recharge()!.meta?.indice;
+    };
+    expect(equipe(['gunner', 'm2', 'm3'])).toBe(6);
+    expect(equipe(['gunner', 'm2'])).toBe(12);
+  });
+
   it('réussite suffisante → la PIÈCE est rechargée ; l’Action du chef est dépensée, pas celle du navire (LDB 13 l.106, arbitrage #3595)', () => {
     seedBattleRng(1); // jet bas → réussite, DR ≥ 1 → 5 + DR ≥ 6 → rechargée
     setup();

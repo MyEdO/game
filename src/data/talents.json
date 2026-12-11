@@ -4671,7 +4671,9 @@
           "page": 124,
           "note": "CRB 021 l.498"
         },
-        "combat": {}
+        "combat": {
+          "reduitLaRecharge": true
+        }
       }
     ]
   },

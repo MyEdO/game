@@ -279,6 +279,7 @@ import {
   leaveChef,
   isPosteManned,
   rechargeDuTour,
+  dechargerApresUsage,
 } from './monde/shipPostes';
 import { preparerPoussee } from './pousseeDeCombat';
 import { applyShipManeuver, maneuverCrewTotal, deriveManeuverFromCrew, viragesAdmis } from './shipManeuver';
@@ -1773,7 +1774,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!battle || battle.over) return;
       const active = activeCombatant(battle);
       if (!active) return;
-      const recharge = rechargeDuTour(active, battle, weaponUid);
+      const recharge = rechargeDuTour(active, battle, weaponUid, get().catalogue);
       if (recharge) ouvrirLaRecharge(get, set, recharge.porteur, recharge.arme);
     },
     seRemettreDeLEtat: (etat: string) => {
@@ -1816,7 +1817,10 @@ export function createCombatSlice(get: Get, set: Set) {
         : armeADistanceParDefaut(active);
       if (!rw) return; // aucune arme à distance : rien à choisir
       // Chef qui SERT cette pièce : le cycle de charge vit sur la PIÈCE — la bascule doit la décharger ELLE.
-      choisirLaMunition(objetDuNarratif(get().campaignNarratif, get().catalogue), active, rw, uid, active.mannedPoste?.item.uid === rw.uid ? active.mannedPoste : undefined, get().catalogue);
+      const cat = get().catalogue;
+      const resolveTrapping = objetDuNarratif(get().campaignNarratif, cat);
+      const poste = active.mannedPoste?.item.uid === rw.uid ? active.mannedPoste : undefined;
+      if (choisirLaMunition(resolveTrapping, active, rw, uid, poste, cat)) dechargerApresUsage(resolveTrapping, active, rw, poste, battle.combatants, cat);
       set({ battle: { ...battle, log: [...battle.log, evDuGeste('information', 'munition', { id: active.id, nom: nomDe(active) })] } });
       bus.emit(EVT.SCENE_DIRTY);
     },

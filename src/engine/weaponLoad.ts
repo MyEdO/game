@@ -50,27 +50,25 @@ export function loadRegister(c: Combatant, weapon: Weapon, mode: 'lecture' | 'ec
   return (c.weapons ?? []).find((w) => w.uid === weapon.uid) ?? weapon;
 }
 
-/** CETTE arme est-elle prête à tirer ? Sans Indice de Recharge il n'y a pas de cycle de charge (Arc, fronde :
- *  toujours prête). Une PIÈCE non renseignée est réputée AMORCÉE (`loaded !== false`, MDG 12) ; une arme
- *  personnelle doit avoir été chargée (`loaded === true`). */
+/** CETTE arme est-elle prête à tirer : une PIÈCE non renseignée est réputée amorcée (`loaded !== false`), une arme
+ *  personnelle chargée (`loaded === true`). LDB 62 l.335 */
 export function weaponLoaded(c: Combatant, weapon: Weapon): boolean {
   if ((weapon.reload ?? 0) <= 0) return true;
   const reg = loadRegister(c, weapon);
   return reg === c.mannedPoste ? reg.loaded !== false : reg.loaded === true;
 }
 
-/** CETTE arme a-t-elle un cycle de charge à faire ? Arme à distance à Indice de Recharge que `weaponLoaded`
- *  ne dit pas prête. LDB 62 l.335. */
+/** CETTE arme à distance a-t-elle un cycle de charge à faire (`weaponLoaded` faux). LDB 62 l.335 */
 export function aRecharger(c: Combatant, weapon: Weapon): boolean {
   return weapon.type === 'distance' && (weapon.reload ?? 0) > 0 && !weaponLoaded(c, weapon);
 }
 
-/** La chambre de CETTE arme est-elle pleine : une arme à Indice de Recharge que `weaponLoaded` dit prête. LDB 62 l.335. */
+/** La chambre de CETTE arme est-elle pleine (`weaponLoaded`). LDB 62 l.335 */
 export function chambrePleine(c: Combatant, weapon: Weapon): boolean {
   return (weapon.reload ?? 0) > 0 && weaponLoaded(c, weapon);
 }
 
-/** DR déjà cumulés au Test étendu de rechargement de CETTE arme (LDB 62 l.335). */
+/** Le cumul du rechargement de CETTE arme : DR au Test étendu, ou Actions. LDB 62 l.335 ; CRB 086 l.296 */
 export function reloadProgressOf(c: Combatant, weapon: Weapon): number {
   return loadRegister(c, weapon).reloadProgress ?? 0;
 }

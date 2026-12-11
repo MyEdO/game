@@ -2418,6 +2418,58 @@
     ]
   },
   {
+    "id": "rechargement",
+    "type": "regles",
+    "label": "Rechargement",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "recharge-indice",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "cde3f1923432a8f5"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 299,
+      "note": "LDB 62 l.335"
+    },
+    "rechargeParTestEtendu": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "086",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "reload-rating",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "58144a981f4233a3"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 305,
+          "note": "CRB 086 l.296"
+        },
+        "rechargeParTestEtendu": false
+      }
+    ]
+  },
+  {
     "id": "esquive-montee",
     "type": "regles",
     "label": "Esquive montée",
