@@ -19,6 +19,7 @@ import { cleDeLaMarque, marquesDuCombattant, type PerteDuTour } from './marquesD
 import { garanti } from '../lib/garanti';
 import { entiteDeLaLigne, type CombatEvent } from './combatLog';
 import type { EntreeDuJournal } from '../engine/journal';
+import { sourceDuLot } from '../engine/faits';
 import type { EtatDeJeu, Jeu } from './etat';
 import type { Get } from './flowTypes';
 import type { Jeton, Plateforme } from './plateforme';
@@ -399,7 +400,7 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
         else refus = refusDOuvrirLeFlow(s, flow) ?? (prix ? refusDuPrix(s, prixHorsChoix(s, prix)) : null);
         if (refus) return 'refusee';
 
-        if (prix) payerLePrix(get, set, prixHorsChoix(s, prix));
+        if (prix) payerLePrix(get, set, prixHorsChoix(s, prix), sourceDuLot({ label }));
         const suite = runFlow(get, set, flow, label);
         if (minutes === undefined) jouerFlowEntier(suite);
         else cloturer(get, set, suite, [{ verbe: 'avancerHorloge', minutes }]);

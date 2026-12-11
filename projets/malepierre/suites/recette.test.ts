@@ -224,7 +224,7 @@ describe('recette du projet malepierre', () => {
     expect(o.partie.envoyer({ type: 'entrerAuSite', args: [RANGEES.profanee] }).issue).toBe('appliquee');
     const [heros] = o.partie.etat().party;
     expect(o.partie.envoyer({ type: 'fouillerLeSite', args: [heros.id, FOUILLES.sansTest] }).issue).toBe('appliquee');
-    const recus = o.partie.etat().journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'acquisition' && e.fait.cible === heros.id);
+    const recus = o.partie.etat().journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'possession' && e.fait.valeur > 0 && e.fait.cible === heros.id);
     expect(recus.length, 'la fouille ne rapporte aucun objet').toBeGreaterThan(0);
     const site = o.partie.etat().site;
     expect(site?.closes).toEqual([FOUILLES.sansTest]);

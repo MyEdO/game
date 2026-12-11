@@ -1,6 +1,6 @@
 /**
  * Les sites à fouiller, sans store : l'entrée par rangée désignée et par le dé du site, les fouilles à Test et sans Test,
- * répétables ou closes, de piste, leurs trouvailles en faits d'acquisition, les conséquences d'un objet reçu, chaque
+ * répétables ou closes, de piste, leurs trouvailles en faits de possession, les conséquences d'un objet reçu, chaque
  * refus, la sortie du site, le site gardé pendant le jet d'une fouille, et le site rendu par la sauvegarde.
  * Lustria 84 l.9-51 ; Lustria 85 l.27 ; #5274.
  */
@@ -24,7 +24,7 @@ const groupe = () => [createHero({ idNeuf: idsDeTest, speciesId: 'humains-reikla
 const banc = (): Banc => ouvrirLeBanc({ etat: { party: groupe(), flags: {} } });
 
 const journal = (b: Banc): EntreeDuJournal[] => b.getState().journal;
-const objetsRecus = (b: Banc): string[] => journal(b).flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'acquisition' && 'trapping' in e.fait.objet ? [e.fait.objet.trapping] : []));
+const objetsRecus = (b: Banc): string[] => journal(b).flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'possession' && e.fait.valeur > 0 && 'trapping' in e.fait.objet ? [e.fait.objet.trapping] : []));
 const donnees = (b: Banc): string[] => journal(b).flatMap((e) => (e.sorte === 'donnee' ? [`${e.cible.category}:${e.cible.id}`] : []));
 /** Hors combat, le refus d'un geste se dit au journal (`refuserGeste`). */
 const dernierRefus = (b: Banc): string | undefined => {
@@ -91,7 +91,7 @@ describe('quitter le site (#5274)', () => {
 });
 
 describe('fouiller le site (Lustria 84 l.44-51)', () => {
-  it('sans Test, 0 jour : les objets sont des faits d’acquisition, la fouille se close, les conséquences se disent une fois', () => {
+  it('sans Test, 0 jour : les objets sont des faits de possession, la fouille se close, les conséquences se disent une fois', () => {
     const b = banc();
     b.actions.entrerAuSite(RANGEES.profanee);
     const avant = b.getState().gameTime;

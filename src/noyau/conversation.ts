@@ -4,6 +4,7 @@ import { TIME_COST } from '../engine/timeCost';
 import { runFlow, cloturer } from './combatEffects';
 import { devisDeReponse, nomDeLInterlocuteur } from './dialogue';
 import { garanti } from '../lib/garanti';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { payerLePrix } from './bourseFlow';
 import { type DialogueTurn, recordTurn } from './monde/dialogueHistory';
 import type { Get, Set } from './flowTypes';
@@ -38,7 +39,8 @@ function repondre(get: Get, set: Set, choix: string): void {
   const choice = garanti(node.choices.find((c) => c.id === choix), choix, 'réponse du nœud');
   const { prix, refus } = devisDeReponse(st, choice);
   if (refus) return;
-  if (prix) payerLePrix(get, set, prix);
+  const interlocuteur = nomDeLInterlocuteur(st);
+  if (prix) payerLePrix(get, set, prix, interlocuteur === undefined ? undefined : { libelle: dataLabel(interlocuteur) });
   const transition: DialogueTransition = choice.next
     ? { ...etat, nodeId: choice.next.id } // même conversation : `session` et interlocuteur voyagent avec
     : 'close';

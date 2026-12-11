@@ -429,7 +429,7 @@ export function transmettreLObjet(get: Get, set: Set, uid: string, toCarrierId: 
   set((s) => ecrireLesPorteurs(s, {
     [fromCarrierId]: (items) => sansLeLot(items, lot),
     [toCarrierId]: (items) => avecLeLot(items, lot, to.kind === 'heros'),
-  }));
+  }, cat));
   get().ecrireAuJournal(ligneDeTexte(t('pf.give', { from: fromLabel, item: item.label, to: toLabel })));
 }
 

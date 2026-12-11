@@ -7,7 +7,7 @@ import { nomDe } from '../engine/nom';
 import type { Jeu } from './etat';
 import { Combatant, ItemInstance, type TestIds } from '../engine/types';
 import {
-  recomputeLoadout, contexteDeNaissanceDObjet, itemFromTrappingById, avecObjet, ficheDObjetPorte, objetDuTrapping, prixListeDeLObjet, type TrappingResolver,
+  recomputeLoadout, contexteDeNaissanceDObjet, itemFromTrappingById, avecObjet, ficheDObjetPorte, objetDuTrapping, prixListeDeLObjet, unitesDeLObjet, type TrappingResolver,
 } from '../engine/items';
 import { effetActif, removeActiveEffects } from '../engine/conditions';
 import { EFFET_DU_RABAIS_D_INTERMEDE } from '../engine/effetsActifs';
@@ -17,7 +17,7 @@ import {
   bargainBuyFactor, bargainSellFactor, bargainPct, FACTEUR_DE_VENTE_SANS_MARCHANDAGE, issueDuMarchandage, variationDuMarchandage, type BargainOutcome,
 } from '../engine/bargain';
 import { seuilsDesPaliers, estJete } from '../engine/tests';
-import { entreeDeFait, faitDAcquisition, faitDArgent, faitDePrix, objetRecu, type Applique, type FaitDAcquisition } from '../engine/faits';
+import { entreeDeFait, faitDArgent, faitDePossession, faitDePrix, objetPossede, type Applique, type ObjetPossede } from '../engine/faits';
 import { prixDeLaFiche, shiftAvailability } from '../engine/qualities/craftEconomy';
 import type { RuleValue } from '../engine/policy';
 import type { SceneEntity } from './monde/scene';
@@ -1002,7 +1002,6 @@ function repartirLesAchats(get: Get, set: Set): boolean {
   const dist = cotisation !== undefined && premier
     ? achats.map((d) => party.some((h) => h.id === d.heroId) ? d : { ...d, heroId: premier })
     : achats;
-  const unitEntries = dist.flatMap((d) => ('unit' in d ? [d] : []));
   set((s) => {
     const mm = s.merchant; if (!mm) return {};
     const byHero: Record<string, ItemInstance[]> = {};
@@ -1011,18 +1010,21 @@ function repartirLesAchats(get: Get, set: Set): boolean {
       byHero[h.id]!.reduce((porteur, it) => avecObjet(porteur, { ...it, equipped: false }, cat), h)); // #204 : rangement par défaut
     return { ...ecrit, merchant: { ...mm, pendingDistribution: null } };
   });
-  for (const u of unitEntries) ajouterLaPossession(get, set, possessionDUnite(u.unit, u.heroId));
-  const recus = new Map<string, { heroId: string; objet: FaitDAcquisition['objet']; n: number }>();
+  const recus = new Map<string, { heroId: string; objet: ObjetPossede; n: number }>();
   for (const d of dist) {
-    const nom = libelleDeLaRepartition(d, cat);
-    const cle = JSON.stringify([d.heroId, nom]);
-    const recu = recus.get(cle);
-    if (recu) recu.n += 1;
-    else recus.set(cle, { heroId: d.heroId, objet: 'item' in d ? objetRecu(d.item) : { trapping: d.unit.id, nom }, n: 1 });
+    if ('item' in d) {
+      const cle = JSON.stringify([d.heroId, d.item.trappingId ?? d.item.label]);
+      const recu = recus.get(cle);
+      if (recu) recu.n += unitesDeLObjet(d.item);
+      else recus.set(cle, { heroId: d.heroId, objet: objetPossede(d.item), n: unitesDeLObjet(d.item) });
+      continue;
+    }
+    const uid = ajouterLaPossession(get, set, possessionDUnite(d.unit, d.heroId));
+    recus.set(uid, { heroId: d.heroId, objet: { possession: { id: uid, nom: libelleDeLaRepartition(d, cat) } }, n: 1 });
   }
   for (const { heroId, objet, n } of recus.values()) {
     const heros = garanti(membreParId(get(), heroId), heroId, 'receveur d’un achat');
-    get().ecrireAuJournal(entreeDeFait(heros, faitDAcquisition(heros, objet, n), { libelle: t('mf.achat') }));
+    get().ecrireAuJournal(entreeDeFait(heros, faitDePossession(heros, objet, n), { libelle: t('mf.achat') }));
   }
   return true;
 }

@@ -188,7 +188,7 @@ import { nomDe, nomOuAbsence } from '../engine/nom';
 import { echoppesAchetables, offresDInterlude, refusDeLOffreDuService } from './lieuFlow';
 import { libelleDAction } from './monde/usable';
 import { conclureLaPrise, offresDeCommerceDeScene } from './interactionsDExploration';
-import { entreeDeDonnee, entreeDeNarration, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeDonnee, entreeDeNarration, ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
 
 export interface InterludeHeroState {
   /** L'Événement tiré : la table de l'étape (`tableDuHeros` à l'ouverture) et le jet d100 (LDB 22 ; Lustria 87 l.7).
@@ -1085,15 +1085,17 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       // Tuteur payé dans TOUS les cas — débité APRÈS l'écriture des PX (`depenserPx`) : la Bourse se lit
       // sur l'acteur écrit (`actorIn`).
       const tuteur = garanti(prixDeLEtape(pa, h.id), talentId, 'prix du tuteur');
+      const activite = activitySource(pa);
+      const sourceDuTuteur = activite ? { entite: activite } : undefined;
       if (pa.success) {
         // Achat jugé avant la confirmation (`refusDeConfirmerLActivite`) : sans Talent acquis, rien n'est débité.
-        const ligne = apprendreLeTalent(get, set, h, talentId, tuteur);
+        const ligne = apprendreLeTalent(get, set, h, talentId, tuteur, sourceDuTuteur);
         return { lines: ligne ? [ligne] : [] };
       }
       depenserPx(get, set, h.id, (lu) => ({ ...lu, xp: Math.max(0, (lu.xp ?? 0) - (pa.xpCost ?? 0)) })); // PX perdus en vain (échec)
       const learnFails = { ...st.learnFails };
       learnFails[talentId] = (learnFails[talentId] ?? 0) + 1; // clé = id stable du Talent, +10 à la reprise
-      payerLePrix(get, set, tuteur);
+      payerLePrix(get, set, tuteur, sourceDuTuteur);
       return {
         lines: [ligneDeTexte(msg('if.learnTalentKo', { name: nomDe(h), label: talentLabel }))],
         patch: { learnFails },
@@ -1307,7 +1309,7 @@ export function orderItem(get: Get, set: Set, heroId: string, trappingId: string
 /** Acquiert le Talent `talentId` hors carrière pour `h` (PX du Talent, effets d'acquisition), puis paie le tuteur
  *  `tuteur` ; débité APRÈS l'écriture des PX (`depenserPx`) : la Bourse se lit sur l'acteur écrit. Rend la ligne de
  *  journal, ou `null` sans Talent acquis (rien n'est débité). LDB 23 l.66-72 ; CRB 048 l.224-226 */
-function apprendreLeTalent(get: Get, set: Set, h: Combatant, talentId: string, tuteur: PrixResolu): EntreeDuJournal | null {
+function apprendreLeTalent(get: Get, set: Set, h: Combatant, talentId: string, tuteur: PrixResolu, source: SourceDuFait | undefined): EntreeDuJournal | null {
   const cat = get().catalogue;
   let r: ReturnType<typeof engineBuyTalent> = { ok: false, cost: 0 };
   depenserPx(get, set, h.id, (lu) => {
@@ -1320,7 +1322,7 @@ function apprendreLeTalent(get: Get, set: Set, h: Combatant, talentId: string, t
     return appris;
   });
   if (!r.ok) return null;
-  payerLePrix(get, set, tuteur);
+  payerLePrix(get, set, tuteur, source);
   return ligneDeTexte(msg('if.learnTalentOk', { name: nomDe(h), label: refLabel('talents', { id: talentId }, undefined, cat), cost: r.cost, tutor: formatMoney(tuteur.montant) }));
 }
 
@@ -1329,7 +1331,7 @@ function apprendreLeTalent(get: Get, set: Set, h: Combatant, talentId: string, t
 function apprentissageSansTest(get: Get, set: Set, heroId: string, def: ActivityDef, talentId: string, tuteur: PrixResolu): void {
   const h = get().party.find((x) => x.id === heroId);
   if (!h) return;
-  const ligne = apprendreLeTalent(get, set, h, talentId, tuteur);
+  const ligne = apprendreLeTalent(get, set, h, talentId, tuteur, { entite: { kind: 'activite', id: def.id } });
   if (!ligne) return;
   depenserDesActivites(get, set, heroId, def);
   get().ecrireAuJournal(ligne);
@@ -1368,7 +1370,7 @@ function entrainementStart(get: Get, set: Set, heroId: string, def: ActivityDef,
     return;
   }
   // Tuteur débité APRÈS les Augmentations : la Bourse se lit sur l'acteur écrit (`actorIn`).
-  payerLePrix(get, set, tuteur);
+  payerLePrix(get, set, tuteur, { entite: { kind: 'activite', id: def.id } });
   depenserDesActivites(get, set, heroId, def);
   get().ecrireAuJournal(ligneDeTexte(t('if.entrainementDone', { name: nomDe(h), label: opt.label, cost: r.cost, tutor: formatMoney(tuteur.montant) })));
 }

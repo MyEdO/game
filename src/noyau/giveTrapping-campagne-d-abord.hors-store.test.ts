@@ -239,7 +239,7 @@ describe('#4257 — références d’objet de campagne jouées par les GameOps',
       self: porteur, sink: (e) => journal.push(donneeDe(e)), triggerCtx: { weapon: porteur.weapons[0], rng: desDuTest },
     })).toBe(1);
     attendreLame();
-    expect(journal).toContainEqual(expect.objectContaining({ genre: 'acquisition', cible: porteur.id, objet: { trapping: LAME_CAMPAGNE, nom: 'Lame maudite' }, valeur: 1 }));
+    expect(journal).toContainEqual(expect.objectContaining({ genre: 'possession', cible: porteur.id, objet: { trapping: LAME_CAMPAGNE, nom: 'Lame maudite' }, valeur: 1 }));
   });
 
   it('reconstruit le résolveur de la feuille après un dé ouvert à la porte', () => {

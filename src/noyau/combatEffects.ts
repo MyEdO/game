@@ -36,7 +36,7 @@ import type {
 import { WORLD_STEP_OWNER, type PorteurDuFlow } from './pendings';
 import { ouvrirDialogue } from './dialogue';
 import { revealToStep } from './revealStep';
-import { Combatant, type Difficulty, type DiseaseExposure, type ItemInstance, type LigneDeSource, type ModLine } from '../engine/types';
+import { Combatant, type Difficulty, type DiseaseExposure, type LigneDeSource, type ModLine } from '../engine/types';
 import { RULE_REF } from '../engine/ruleRefs';
 import { battleRng } from './battleRng';
 import { d10, d100, type RNG } from '../engine/dice';
@@ -45,7 +45,6 @@ import { applyOps, resolveFormula, cleDeDe, demandesDeDes, demandesDeDesDuMonde,
   type OpsCtx, type DemandeDe, type Formula, type GameOp } from '../engine/ops';
 import { referentDuLancer, valeurAuxDes, type Referent } from '../engine/formule';
 import type { Applique, FaitApplique } from '../engine/faits';
-import { entreeDeFait, faitDAcquisition, objetRecu } from '../engine/faits';
 import { catalogueDu } from '../engine/catalogueDu';
 import { resoudreLeChoixDuTrait } from '../engine/traitOctroye';
 import { corruptionTarget, poseCorruptionPending, expositionPending, crochetsDeCorruption } from './corruptionFlow';
@@ -218,7 +217,7 @@ import { designeGaranti, sujetDeLaVoie } from './ligneDeJet';
 import { waterExposureDe, sourceExposureMod, autoExposureMods, drawWaterDisease, isWounded } from '../engine/waterExposure';
 import { loseWounds, inDeathCondition, isOutOfAction, hasCondition, COND } from '../engine/conditions';
 import { campOf } from '../engine/relations';
-import { avecLeLot, ecrireLesPorteurs, lotDeLObjet, sansLeLot } from './monde/carrier';
+import { lotDeLObjet, patchDuTransfert } from './monde/carrier';
 import { touchActors } from './combatOrParty';
 import {
   acteursEnJeu,
@@ -480,7 +479,7 @@ export function pertesDuCombat(avant: AvantLesPertes, heros: readonly Combatant[
 
 /** Livre chaque ligne de `lignes` à son destinataire (`destinataires`, par `uid` de ligne ; défaut : le premier du groupe,
  *  `choisirHeros`), dans l'ordre des lignes. Une ligne `transfert` change son lot de porteur par le cœur de
- *  `transmettreLObjet` (`sansLeLot`, `avecLeLot`, `ecrireLesPorteurs`), son porteur écrit s'il est encore en jeu ; une
+ *  `transmettreLObjet` (`patchDuTransfert`), son porteur écrit s'il est encore en jeu ; une
  *  ligne `effect` joue son `giveTrapping`. */
 export function livrerLeButin(get: Get, set: SetFn, lignes: readonly LootGear[], destinataires: Readonly<Record<string, string>> = {}): SignalDeSuite {
   const parReceveur = new Map<string, { receveur: Combatant; transferts: NonNullable<LootGear['transfert']>[] }>();
@@ -489,14 +488,9 @@ export function livrerLeButin(get: Get, set: SetFn, lignes: readonly LootGear[],
     if (receveur) parReceveur.set(receveur.id, { receveur, transferts: [...(parReceveur.get(receveur.id)?.transferts ?? []), g.transfert!] });
   }
   for (const { receveur, transferts } of parReceveur.values()) {
-    const lotsDe = (porteur: string) => transferts.filter((u) => u.porteur === porteur).flatMap((u) => u.lot);
-    set((s: Jeu) => ecrireLesPorteurs(s, {
-      ...Object.fromEntries(transferts.map((u) => [u.porteur, (items: ItemInstance[]) => sansLeLot(items, lotsDe(u.porteur))])),
-      [receveur.id]: (items) => transferts.reduce((acc, u) => avecLeLot(acc, u.lot, true), items),
-    }));
-    for (const [objet] of transferts.map((u) => u.lot)) {
-      get().ecrireAuJournal(entreeDeFait(receveur, faitDAcquisition(receveur, objetRecu(objet), 1)));
-    }
+    const { patch, faits } = patchDuTransfert(get(), transferts.map((u) => ({ de: u.porteur, vers: receveur.id, lot: u.lot })), get().catalogue);
+    set(patch);
+    get().ecrireAuJournal(faits);
   }
   const effets = lignes.flatMap((g) => (g.effect ? [destinataires[g.uid] ? { ...g.effect, heroId: destinataires[g.uid] } : g.effect] : []));
   return effets.length ? applyEffects(get, set, effets) : undefined;
@@ -3430,7 +3424,7 @@ export const TABLES = {
       if (step.chosen !== 'oui' && step.chosen !== 'non') return;
       const porteur = step.meta?.flowPorteur;
       const prix = step.chosen === 'oui' ? prixDeLEtape(step.meta, porteur ?? step.actorId) : undefined;
-      const refus = prix ? payerLePrix(get, set, prix) : null;
+      const refus = prix ? payerLePrix(get, set, prix, { libelle: dataLabel(step.meta?.flowLabel ?? step.label) }) : null;
       if (refus) refuserGeste(get, set, refus);
       const branche = (step.chosen === 'oui' && !refus ? step.meta?.choiceYes : step.meta?.choiceNo) ?? EMPTY_FLOW;
       jouerFlowEntier(runFlow(get, set, branche, step.meta?.flowLabel, step.meta?.flowSl, porteur !== undefined ? { heroId: porteur, ...(step.meta?.flowSource !== undefined ? { source: step.meta.flowSource } : {}) } : undefined, step.meta?.flowMaladresse));

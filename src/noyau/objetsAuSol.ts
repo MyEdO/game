@@ -96,7 +96,7 @@ export function poserLObjet(get: Get, set: Set, uid: string): void {
   const porteurId = porteur.kind === 'heros' ? porteur.hero.id : porteur.possession.uid;
   const [objet, ...contenu] = lotDeLObjet(objetsDe(porteur), uid);
   const lot: ItemInstance[] = [libre(objet), ...contenu.map((i) => ({ ...i, equipped: false }))];
-  set((e) => ecrireLesPorteurs(e, { [porteurId]: (items) => sansLeLot(items, lot) }));
+  set((e) => ecrireLesPorteurs(e, { [porteurId]: (items) => sansLeLot(items, lot) }, s.catalogue));
   deposerAuSol(get, set, lot, actif?.pos ?? s.partyPos);
   journaliser(get, set, [ligneDeTexte(t('pf.poser', { from: nomDuPorteur(porteur, s.catalogue), item: itemLabel(objet, s.catalogue) }))], 'objet', { actorId: porteurId, entite: actif ? entiteDAction('depot') : undefined });
 }
@@ -128,7 +128,7 @@ export function lacherLeBouclierDuBinome(get: Get, set: Set, c: Combatant): void
 export function ramasserDuSol(get: Get, set: Set, entityId: string, receveurId: string): string {
   const { catalogue, objetsAuSol } = get();
   const lot = objetsAuSol[entityId];
-  set((e) => ecrireLesPorteurs(e, { [receveurId]: (items) => avecLeLot(items, lot, true) }));
+  set((e) => ecrireLesPorteurs(e, { [receveurId]: (items) => avecLeLot(items, lot, true) }, catalogue));
   removeEntity(get, set, entityId);
   return itemLabel(lot[0], catalogue);
 }
