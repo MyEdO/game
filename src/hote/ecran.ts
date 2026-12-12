@@ -602,6 +602,7 @@ function corpsDeLaFenetre(etat: Jeu, p: Projection, jetsRestants: Element[]): El
     ...(cle === 'port' ? escale(etat) : []),
     ...voyage(p),
     ...incidentDeNavigation(etat, cle),
+    ...annoncesDeLEtape(etat, cle, jets),
     ...ecartDePoursuite(etat, cle),
     ...recitDuVoyage(etat, p),
     ...herosDeLInterlude(etat, p),
@@ -1183,7 +1184,7 @@ function carteDuVoyage(v: Voyage): Plan {
 
 /** Les décisions du bord se présentent aussi à quai, après clôture du trajet. Seule
  *  la fenêtre qui tient la main reçoit ses éléments, sans anticiper la suivante. */
-function incidentDeNavigation(etat: Jeu & { readonly catalogue?: Catalogue }, cle: string): Element[] {
+function incidentDeNavigation(etat: Jeu, cle: string): Element[] {
   if (cle === 'relacheATerre' && etat.pendingShoreLeave) {
     return [ligne('relache/port', etat.pendingShoreLeave.to.label)];
   }
@@ -1201,19 +1202,31 @@ function incidentDeNavigation(etat: Jeu & { readonly catalogue?: Catalogue }, cl
         [r.label, ...(r.issue ?? []).map((l) => redigerSansRattache(l))].filter(Boolean).join(t('ecran.separateur')), r.tone)),
     ];
   }
+  return [];
+}
+
+/** Un seul enjeu pour toute la bande, sauf si ses postes le détaillent déjà. Le choix sans jet a lui
+ *  aussi un porteur dont il faut respecter la visibilité avant de lire les valeurs du catalogue. */
+function annoncesDeLEtape(etat: Jeu & { readonly catalogue?: Catalogue }, cle: string, jets: Projection['jets']): Element[] {
   const pc = etat.pendingCascade;
   const e = pc?.participants[pc.cursor];
   if (cle !== 'cascade' || !e) return [];
   const vapeur = e.kind === 'mer-fuite-de-vapeur';
-  if (vapeur || e.kind === 'fleuveChoixDObstacle' || e.kind === 'fleuvePerilNavigation' || e.kind === 'fleuveDetectionDePeril') {
-    const enjeu = e.stake && 'key' in e.stake ? interpolerLEnjeu(e.stake, texteDeLEnjeu(e.stake.key, catalogueDu(etat))?.texte) : undefined;
+  const navigation = vapeur || e.kind === 'fleuveChoixDObstacle' || e.kind === 'fleuvePerilNavigation' || e.kind === 'fleuveDetectionDePeril';
+  const ref = e.stake && 'key' in e.stake ? e.stake : undefined;
+  const enjeu = ref && (navigation || ref.key.dataset === 'flux')
+    && (!e.actorId || porteurEnVue(etat, e.actorId))
+    && !e.participants?.some((p) => !porteurEnVue(etat, p.id))
+    && !jets.some((j) => j.lignes.some((l) => l.etat === 'masque' || l.porteurHorsDeVue || (l.genre === 'test' && l.poste?.enjeux?.length)))
+    ? interpolerLEnjeu(ref, texteDeLEnjeu(ref.key, catalogueDu(etat))?.texte) : undefined;
+  if (navigation) {
     return [
       { type: 'icone', id: vapeur ? 'voyage/fuite' : 'voyage/peril', icone: vapeur ? 'voyage/navire-a-voile' : 'nautique/bois-flottant' },
       ...(enjeu ? [ligne('voyage/enjeu', enjeu, 'alerte')] : []),
       ...(e.options ?? []).flatMap((o) => o.detail ? [ligne(`peril/${o.key}`, [o.label, o.detail].join(t('ecran.separateur')))] : []),
     ];
   }
-  return [];
+  return enjeu ? [ligne('cascade/enjeu', enjeu, 'alerte')] : [];
 }
 
 /** Le trajet en cours (`Projection.voyage`) : hors d'une halte, qui tient la sienne (`nuitDuRepos`), la tête de sa scène

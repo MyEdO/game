@@ -10,7 +10,8 @@ import { ev } from '../noyau/combatLog';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { turnEconomyStamp } from '../noyau/endTurnGuard';
 import { choixPiegeLame, finishVictory } from '../noyau/combatFlow';
-import { choiceStep } from '../noyau/rollSeam';
+import { bandRowOfStep, bandStep, choiceStep, monoStep } from '../noyau/rollSeam';
+import { flowStakeRef } from '../data';
 import { estUneCle, t } from '../i18n';
 import type { Bouton, Entite } from './elements';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from '../noyau/banc.testkit';
@@ -305,6 +306,41 @@ describe('l’ordre du tour (`combat.ordre`)', () => {
 });
 
 describe('ce que l’étape de la cascade annonce (`fenetre.corps`)', () => {
+  it('un seul enjeu de flux pour le choix ou la bande, sans dévoiler un porteur ou un jet caché', () => {
+    const banc = ouvrirLeBanc();
+    lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(CATALOGUE.find((s) => s.id === 'melee-dans-le-noir')!, idsDeTest, banc.getState().catalogue));
+    const { battle, catalogue } = banc.getState();
+    const heros = battle!.combatants.find((c) => c.kind === 'heros')!;
+    const cache = battle!.combatants.find((c) => c.kind === 'ennemi')!;
+    const enjeu = (etape: NonNullable<Jeu['pendingCascade']>['participants'][number], masquer = false) => {
+      const etat: Jeu = { ...banc.getState(), pendingCascade: { title: fixtureText('Chute'), icon: 'objet/arme', purpose: 'test', cursor: 0, participants: [etape], seq: 1 } };
+      const projection = projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 });
+      if (masquer) projection.jets[0].lignes[0].etat = 'masque';
+      const corps = zonesDeLEcran(etat, projection, fenetreADessiner(etat), null, null, [])['fenetre.corps'];
+      return corps.filter((e) => e.id.endsWith('/enjeu')).map((e) => 'texte' in e && e.texte);
+    };
+    const choix = choiceStep({
+      id: 'choix', kind: 'choixDeFlux', label: fixtureText('Chute'), actorId: heros.id,
+      options: [{ key: 'sauter', label: fixtureText('Sauter') }, { key: 'tenter', label: fixtureText('Tenter') }],
+    })!;
+    const declaration = { ...choix, stake: flowStakeRef('chute-choix', { values: { metres: 4 } }) };
+    expect(enjeu(declaration)).toEqual([expect.stringContaining('chute pleine de 4 m')]);
+    expect(enjeu({ ...declaration, actorId: cache.id })).toEqual([]);
+    expect(enjeu({ ...declaration, kind: 'fleuveChoixDObstacle' })).toEqual([expect.stringContaining('chute pleine de 4 m')]);
+    const stake = flowStakeRef('chute-test', { values: { metres: 4 } });
+    const rang = (actor: typeof heros) => bandRowOfStep(monoStep({
+      id: actor.id, kind: 'protection', label: fixtureText('Test'), actor, difficulty: 'intermediaire', stake,
+      ligne: { test: { characteristic: 'agilite' } },
+    }, catalogue)!);
+    const spec = { id: 'bande', kind: 'testDeChacun', label: fixtureText('Chute'), stake } as const;
+    const bande = bandStep(spec, [rang(heros)])!;
+    expect(enjeu(bande)).toEqual([expect.stringContaining('Chute de 4 m')]);
+    expect(enjeu(bande, true)).toEqual([]);
+    const poste = { ...rang(heros), meta: { activityId: 'plein-air' } };
+    expect(enjeu(bandStep(spec, [poste])!), 'les issues du poste sont déjà détaillées').toEqual([]);
+    expect(enjeu(bandStep(spec, [rang(heros), rang(cache)])!)).toEqual([]);
+  });
+
   it('le choix d’une parade Piège-lame dit sa portée et son issue avant qu’on tranche', () => {
     const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
     try {
