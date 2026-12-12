@@ -5,7 +5,7 @@ import { sonDEffet } from '../data/schemas/sons/registre';
 import type { ChargeDAttaque } from './bus';
 import type { Evenement } from './partie';
 import { coupApplique, type AttackResult } from '../engine/combat';
-import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { issueDuCoupDeTest } from '../engine/journal.testkit';
 import type { CastResult, MissileResult } from '../engine/magic';
 import type { Weapon } from '../engine/types';
 import type { Jeu } from './etat';
@@ -17,7 +17,7 @@ import { freeAttackWeapon } from '../engine/combat';
 const arme = (w: Partial<Weapon>): Weapon => ({ label: 'arme', type: 'melee', damage: { flat: 0 }, qualities: [], ...w }) as Weapon;
 const coup = (r: Partial<AttackResult>): AttackResult => {
   const res = { hit: true, critical: false, ...r };
-  return { ...res, issue: res.hit ? TOUCHE_DE_TEST : { id: 'manque', attaquant: TOUCHE_DE_TEST.attaquant, cible: TOUCHE_DE_TEST.cible } } as AttackResult;
+  return { ...res, issue: issueDuCoupDeTest(res.hit) } as AttackResult;
 };
 const incantation = (r: Partial<MissileResult>): CastResult & Partial<MissileResult> => ({ cast: true, roll: 10, target: 50, sl: 4, isCritical: false, isFumble: false, ...r }) as CastResult & Partial<MissileResult>;
 /** La charge telle que le noyau l'émet : un coup d'arme porte l'entrée de son résultat (`coupApplique`). */

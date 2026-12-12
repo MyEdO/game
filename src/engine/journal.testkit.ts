@@ -111,3 +111,9 @@ export const jetDe = (teste: { skill: string } | { characteristic: CharKey }, ca
 
 /** Une touche d'arme de test, pour un `AttackResult` posé à la main dont la phrase n'est pas l'objet du test. */
 export const TOUCHE_DE_TEST: ToucheDuCoup = Object.freeze({ id: 'touche', attaquant: nomDe({ id: 'attaquant', label: 'Attaquant' }), cible: nomDe({ id: 'cible', label: 'Cible' }), mitigation: { pa: 'touches', be: 'deduit' } } as const);
+
+/** Le même échange quand l’attaquant manque sa cible. */
+export const MANQUE_DE_TEST = Object.freeze({ id: 'manque', attaquant: TOUCHE_DE_TEST.attaquant, cible: TOUCHE_DE_TEST.cible } as const);
+
+/** L'issue des fixtures qui pilotent la réussite du coup. */
+export const issueDuCoupDeTest = (touche: boolean) => touche ? TOUCHE_DE_TEST : MANQUE_DE_TEST;

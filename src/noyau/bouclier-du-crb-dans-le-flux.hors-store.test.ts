@@ -13,14 +13,14 @@ import { lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { setEngaged } from '../engine/engagement';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { bouclierDeFixture, QUALITE_SHIELD_FX } from '../engine/bouclierDuCrb.testkit';
-import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { MANQUE_DE_TEST } from '../engine/journal.testkit';
 import type { AttackResult } from '../engine/combat';
 import type { Combatant, Weapon } from '../engine/types';
 
 const CAT_FX_5E = catalogueAvec({ 'qualities.json': [QUALITE_SHIELD_FX] } as never, JEU_DE_TEST_5E.composition);
 const EPEE: Weapon = { ...MELEE, uid: 'epee', hand: 'main' };
 const BOUCLIER = bouclierDeFixture(2);
-const MANQUE: AttackResult = { hit: false, attackerRoll: 99, netSL: -3, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST };
+const MANQUE: AttackResult = { hit: false, attackerRoll: 99, netSL: -3, critical: false, advantageTo: null, defenderDefeated: false, issue: MANQUE_DE_TEST };
 
 type Moment = 'avant' | 'apresFrappe' | 'tourRouvert';
 
