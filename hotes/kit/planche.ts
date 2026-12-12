@@ -7,6 +7,7 @@
  * les sons au clic (`lecteurDeSons`), depuis son point d'entrée (`hotes/pions/plancheDuKit.ts`) ; `construire.mjs` la
  * construit, le site des pages la publie sous `kit/` (#5971).
  */
+import { filtrerLesDomaines, registreDesDomaines, type Registre } from './domaines';
 import { planDeVille } from './ville';
 import {
   actionDeCoin,
@@ -84,6 +85,23 @@ const feuille = (titreDeFeuille: string, fond: 'bois' | 'parchemin', ...rangs: s
 const TAILLES = ['menu', 'petit', 'moyen', 'grand', 'maitre'] as const;
 const reglage = (D: Dessins, moins = true, plus = true): Reglage => ({ dessins: { moins: D.precedent, plus: D.suivant }, attrsMoins: 'data-a="moins"', attrsPlus: 'data-a="plus"', moins, plus });
 const mesure = (libelle: string, valeur: string, part: number) => ligne({ libelle, valeur, variante: 'mesure', format: 'nombre', dessous: jauge(part, { taille: 'forte' }) });
+
+const comptoir: Registre = {
+  entree: 'etablissements', carte: false,
+  domaines: [{
+    id: 'comptoir', nom: 'Le comptoir', colonie: true, ici: true,
+    faits: [{ libelle: 'Commerce', valeur: 'Ouvert' }, { libelle: 'Bois', valeur: '10 Enc.' }],
+    etablissements: [
+      { id: 'port', nom: 'Les quais', sorte: 'Port de colonie', entreprise: false, faits: [{ libelle: 'Niveau', valeur: '1' }] },
+      { id: 'courriers', nom: 'Les Éclaireurs', sorte: 'Service de coursiers', entreprise: true,
+        faits: [{ libelle: 'Dette', valeur: '9 CO' }, { libelle: 'Livraisons à pied', valeur: 'Bronze 4' }] },
+    ],
+  }],
+};
+
+const registre = () => feuille('Registre des domaines', 'parchemin',
+  suite(piece('registreDesDomaines(registre, choix, filtre)', large(430,
+    `<div data-comptoir>${registreDesDomaines(comptoir)}</div>`))));
 
 const boutons = (D: Dessins) => feuille('Boutons', 'bois',
   suite(...TAILLES.map((t) => piece(`rond(arme, …, '${t}')`, rond(D.arme, 'Attaquer', '', t))),
@@ -306,7 +324,7 @@ const marquesDesEtats = (fond: 'bois' | 'parchemin') => feuille(`Marques des Ét
 /** La planche entière, ses feuilles l'une sous l'autre, aux dessins du catalogue d'icônes que `icone` donne par id. */
 export const planche = (icone: (id: string) => DessinDIcone) => {
   const D = Object.fromEntries(Object.entries(ICONES).map(([role, id]) => [role, icone(id)])) as Dessins;
-  return [boutons(D), plaques(D), saisies(D, 'parchemin'), saisies(D, 'bois'), portraits(D), marques(D, 'bois'), marques(D, 'parchemin'), titres('bois'), titres('parchemin'), listes(D, 'bois'), listes(D, 'parchemin'), pages(D), ecrans(D), effets(), sons(D), marquesDesEtats('parchemin'), marquesDesEtats('bois')].join('');
+  return [boutons(D), plaques(D), saisies(D, 'parchemin'), saisies(D, 'bois'), portraits(D), marques(D, 'bois'), marques(D, 'parchemin'), titres('bois'), titres('parchemin'), listes(D, 'bois'), listes(D, 'parchemin'), registre(), pages(D), ecrans(D), effets(), sons(D), marquesDesEtats('parchemin'), marquesDesEtats('bois')].join('');
 };
 
 /** Le dessin d'une scène d'effet de la planche, à l'échelle `k`, de graine `graine`. */
@@ -349,6 +367,21 @@ export function monterLaPlanche(racine: HTMLElement, icone: (id: string) => Dess
   jouerLesEffets(racine);
   installerLesListesAChoisir();
   installerLesSurvols((texte) => { const p = document.createElement('p'); p.textContent = texte; return [p]; });
+  const panneau = racine.querySelector<HTMLElement>('[data-comptoir]')!;
+  let filtre = '';
+  panneau.addEventListener('input', (e) => {
+    if (!(e.target instanceof HTMLInputElement)) return;
+    filtre = e.target.value;
+    filtrerLesDomaines(panneau, filtre);
+  });
+  panneau.addEventListener('click', (e) => {
+    const cible = (e.target as Element).closest<HTMLElement>('[data-domaine], [data-registre]');
+    if (!cible) return;
+    const lieu = cible.dataset.domaine;
+    panneau.innerHTML = registreDesDomaines(comptoir, lieu ? { lieu, etablissement: cible.dataset.etablissement } : undefined, filtre);
+    filtrerLesDomaines(panneau, filtre);
+    panneau.querySelector<HTMLElement>('[data-registre], [data-recherche-domaine]')?.focus();
+  });
   const lecteur = lecteurDeSons((son) => son.volume);
   racine.addEventListener('click', (ev) => {
     const n = (ev.target as Element).closest<HTMLElement>('[data-son]')?.dataset.son;

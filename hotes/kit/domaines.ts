@@ -5,7 +5,7 @@ import { ligneDeListe, puce } from './listes';
 import { champ, pourLeFiltre } from './saisies';
 import { glose, ligne, rubrique } from './textes';
 
-export type Registre = { domaines: readonly DomaineEnVue[]; entree: 'lieux' | 'etablissements' };
+export type Registre = { domaines: readonly DomaineEnVue[]; entree: 'lieux' | 'etablissements'; carte?: boolean };
 export interface Consultation { lieu: string; etablissement?: string }
 
 /** Les noms de services ne sont uniques qu'au sein d'un lieu. */
@@ -19,21 +19,21 @@ function rang(nom: string, precision: string, cible: string) {
     fin: plaque('Ouvrir', `${cible} aria-label="Ouvrir ${esc(nom)} · ${esc(precision)}"`, { taille: 'petite' }) });
 }
 
-export function registreDesDomaines({ domaines, entree }: Registre, choix?: Consultation, filtre = ''): string {
+export function registreDesDomaines({ domaines, entree, carte: avecCarte = true }: Registre, choix?: Consultation, filtre = ''): string {
   const d = domaines.find((x) => x.id === choix?.lieu);
   const service = (lieu: DomaineEnVue, e: DomaineEnVue['etablissements'][number]) =>
     rang(e.nom, [e.entreprise ? 'Entreprise' : '', e.sorte, lieu.nom].filter(Boolean).join(' · '), ouvrir(lieu.id, e.id));
   if (d) {
     const e = d.etablissements.find((x) => x.id === choix?.etablissement);
     const retour = plaque('Liste', 'data-registre', { taille: 'petite' });
-    const carte = plaque('Sur la carte', `data-choisir-lieu="${esc(d.id)}"`, { taille: 'petite' });
+    const carte = !avecCarte ? '' : plaque('Sur la carte', `data-choisir-lieu="${esc(d.id)}"`, { taille: 'petite' });
     const detail = e
       ? rubrique({ texte: esc(e.nom), note: esc(e.entreprise ? 'Entreprise · ' + e.sorte : e.sorte) })
         + faits(e.faits) + rang(d.nom, d.colonie ? 'Colonie' : 'Lieu', ouvrir(d.id))
       : rubrique({ texte: esc(d.nom), note: d.colonie ? 'Colonie' : '' }) + faits(d.faits)
         + rubrique({ texte: 'Établissements', note: String(d.etablissements.length) })
         + d.etablissements.map((x) => service(d, x)).join('');
-    return `<section class="fiche-de-la-carte" data-fiche-domaine><div class="gestes">${retour}${carte}</div>${detail}</section>`;
+    return `<section class="fiche-de-la-carte" data-primitive="registreDesDomaines" data-fiche-domaine><div class="gestes">${retour}${carte}</div>${detail}</section>`;
   }
   const lieux = entree === 'lieux';
   const actifs = domaines.reduce((n, lieu) => n + (lieux ? Number(lieu.colonie) : lieu.etablissements.filter((e) => e.entreprise).length), 0);
@@ -41,7 +41,7 @@ export function registreDesDomaines({ domaines, entree }: Registre, choix?: Cons
   const lignes = domaines.flatMap((lieu) => lieux
     ? [rang(lieu.nom, [lieu.colonie ? 'Colonie' : 'Lieu', lieu.ici ? 'Ici' : '', lieu.etablissements.length + (lieu.etablissements.length === 1 ? ' établissement' : ' établissements')].filter(Boolean).join(' · '), ouvrir(lieu.id))]
     : lieu.etablissements.map((e) => service(lieu, e)));
-  return `<section data-registre-domaines>${champ('', 'data-recherche-domaine aria-label="Rechercher dans le registre"', {
+  return `<section data-primitive="registreDesDomaines" data-registre-domaines>${champ('', 'data-recherche-domaine aria-label="Rechercher dans le registre"', {
     valeur: filtre, attente: lieux ? 'Rechercher un lieu' : 'Nom, activité ou lieu',
   })}${rubrique({ texte: titre, note: [lignes.length, ' · ', lieux ? 'Colonies ' : 'Entreprises ', actifs].join('') })}<div data-resultats>${lignes.join('')}</div>
     <div role="status" data-aucun-domaine hidden>${glose({ texte: 'Aucun résultat.' })}</div></section>`;
