@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { expect, it } from 'vitest';
-import { cadresDuVoyage, hameau } from './lieuxDAventure';
+import { cadresDuVoyage, hameau, lieuDAventure } from './lieuxDAventure';
 import { choixDAventure, epreuveEnPieces } from './recitDAventure';
 
 const fragment = (contenu: string) => {
@@ -54,4 +54,20 @@ it('distingue la tentative impossible du passage sans test et traite les noms du
   }));
   expect(recit.querySelector('img')).toBeNull();
   expect(recit.querySelector('.touche .reste')?.textContent).toBe('<img>');
+});
+
+it('le lieu compose fiche, carton ou service sans ouvrir le carnet derrière eux', () => {
+  const lieu = {
+    type: 'hameau' as const, nom: 'Bourg', sous: 'Jour 1', socle: { heros: [], choisi: () => false, geste: 'choisir' },
+    panorama: { dessin: '', largeur: 100, hauteur: 100, enseignes: [] },
+    carnet: (): never => { throw new Error('Le carnet devrait rester fermé'); },
+    service: { cadre: 'Commerce' }, fiche: '', carte: '',
+  };
+  const cadres = (o: { cadres: string }) => o.cadres;
+  expect(fragment(lieuDAventure(cadres, lieu)).textContent?.trim()).toBe('Commerce');
+  const carton = fragment(lieuDAventure(cadres, { ...lieu, carte: 'Récit' }));
+  expect(carton.textContent).toContain('Bourg');
+  expect(carton.textContent).toContain('Récit');
+  expect(carton.textContent).not.toContain('Commerce');
+  expect(fragment(lieuDAventure(cadres, { ...lieu, fiche: 'Greta' })).textContent?.trim()).toBe('Greta');
 });

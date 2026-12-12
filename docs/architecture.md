@@ -811,12 +811,18 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             sert `kit.css`, ses polices et `pions.css` selon le thème (`themes/`, campagne dans `pions/`).
                             La page de gestion de compagnie (`hotes/pions/pageDeGestion.ts`) monte le gabarit de gestion,
                             le panneau ou les onglets et transmet les gestes au projet.
+                            `hotes/pions/editeurDuPlateau.ts` monte le gabarit d'édition sur une scène ou une carte.
+                            Les cadres se renouvellent sans perdre la surface. Les planches de référence passent par
+                            `hotes/kit/fichier.ts` et restent dans le stockage local du navigateur via `calquesDEdition.ts`.
+                            Pour une rencontre, l'Atelier demande une session `placementDePersonnages`. Le noyau limite
+                            les gestes aux personnages. L'hôte ajoute les commandes de rencontre par `placementDeRencontre.ts`.
                             La page d'aventure (`hotes/pions/pageDAventure.ts`) garde la position du panorama, pose
                             les aperçus du livre (`bulles.ts`), cadre le groupe sur son plateau (`fondDeGroupe.ts`)
                             et transmet les gestes du carton ouvert ou de la page.
                             L'hôte monte le socle (`ecranDAventure.ts`), les membres (`piecesDAventure.ts`), la fiche
                             (`ficheDAventure.ts`), les services (`servicesDeCompagnie.ts`), les lieux et les récits
-                            (`lieuxDAventure.ts`, `recitDAventure.ts`). Les gravures et le décor du hameau sont dans
+                            (`lieuxDAventure.ts`, `recitDAventure.ts`). `lieuDAventure` choisit les cadres de la fiche, du
+                            carton, du service ou du carnet sur le panorama du hameau ou le fond du voyage. Les gravures et le décor du hameau sont dans
                             `vignettesDAventure.ts` et `panoramaDuHameau.ts`. Le projet choisit la gravure et les paliers.
                             L'Atelier déclare ses données de saisie (`saisieDAtelier.ts`), ses listes (`catalogueDAtelier.ts`)
                             et ses dialogues (`dialoguesDAtelier.ts`). Les sélecteurs et les événements de la page sont

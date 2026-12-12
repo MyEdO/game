@@ -4,6 +4,7 @@ import { CADRES, cadreA, cartoucheAuTitre, place } from '../kit/ecran';
 import { actionDeCoin, caseObjet, esc, medaillon, plaque, rond, type Apercu } from '../kit/kit';
 import { rangDePas } from '../kit/marques';
 import { glose, nom } from '../kit/textes';
+import type { EcranDAventure } from './ecranDAventure';
 import { attributsDAventure } from './piecesDAventure';
 
 interface Etape {
@@ -32,7 +33,7 @@ function noteDeQuete(q?: Etape): string {
 const coins = (haut: boolean) =>
   `<div class="coins${haut ? ' haut' : ''}" ${place(haut ? CADRES['coins-du-hameau'] : CADRES.coins)}>${rond(icone('navigation/journal'), 'Chronique', 'data-a="chronique"')}${rond(icone('interface/reglages'), 'Réglages', 'data-a="reglages"')}</div>`;
 
-export const titreDuLieu = (id: string, titre: string, sous: string) => cartoucheAuTitre({ icone: icone(id), nom: esc(titre), sous: esc(sous) });
+const titreDuLieu = (id: string, titre: string, sous: string) => cartoucheAuTitre({ icone: icone(id), nom: esc(titre), sous: esc(sous) });
 
 interface Enseigne {
   x: number;
@@ -74,7 +75,7 @@ interface CarnetDuHameau extends Carnet {
   action: { libelle: string; geste: string; icone: string; titre?: string; appel?: boolean };
 }
 
-export function cadresDuHameau(titre: string, o: CarnetDuHameau): string {
+function cadresDuHameau(titre: string, o: CarnetDuHameau): string {
   const { objectif: but, action: a } = o;
   const avancee = `<div class="but">${nom({ texte: esc(but.nom), taille: 'petit' })}<span data-bulle="${esc(but.bulle)}">${rangDePas({ pleins: but.pleins, total: but.total, taille: 'petit' })}</span></div>`;
   const geste = plaque(esc(a.libelle), attributsDAventure(a.geste), { icone: icone(a.icone), armee: true, titre: esc(a.titre ?? ''), taille: a.appel ? 'appel' : 'moyenne' });
@@ -128,4 +129,27 @@ export function cadresDuVoyage(titre: string, o: CarnetDeVoyage): string {
       <ol class="frise-route" ${place(CADRES.frise)}>${o.salles.map((s, i) => `<li class="${s.faite ? 'faite' : ''}${i === o.index ? ' ici' : ''}" data-bulle="${esc(s.nom)}">${medaillon(icone(s.icone), { taille: 'petit', ferme: s.faite })}</li>`).join('')}</ol>`;
 }
 
-export const expedition = (fond: string, scene: string) => `<div class="ecran expedition">${fond}${scene}</div>`;
+const expedition = (fond: string, scene: string) => `<div class="ecran expedition">${fond}${scene}</div>`;
+
+type Lieu<M, V> = Pick<EcranDAventure<M, V>, 'nom' | 'socle' | 'vide'> & {
+  sous: string;
+  fiche: string;
+  carte: string;
+  service: { cadre: string } | null;
+} & (
+  | { type: 'hameau'; panorama: Omit<Panorama, 'scene'>; carnet: () => CarnetDuHameau }
+  | { type: 'voyage'; fond: string; carnet: () => CarnetDeVoyage }
+);
+
+/** Une fiche remplace la scène. Un carton garde le titre et le socle, un service fournit son propre panneau.
+ *  Le carnet ne se construit que si le lieu est découvert. MyEdO/game#5236 */
+export function lieuDAventure<M, V>(ecran: (vue: EcranDAventure<M, V>) => string, o: Lieu<M, V>): string {
+  const titre = titreDuLieu('scenario/' + o.type, o.nom, o.sous);
+  const scene = o.fiche || ecran({
+    nom: o.nom, classe: 'lieu', vide: o.vide, socle: o.socle,
+    cadres: o.carte ? titre + o.carte : o.service ? o.service.cadre
+      : o.type === 'hameau' ? cadresDuHameau(titre, o.carnet()) : cadresDuVoyage(titre, o.carnet()),
+  });
+  if (o.type === 'voyage') return expedition(o.fond, scene);
+  return hameau({ ...o.panorama, scene, enseignes: o.fiche || o.carte || o.service ? [] : o.panorama.enseignes });
+}

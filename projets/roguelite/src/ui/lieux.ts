@@ -26,7 +26,7 @@ import {
 import { fondDeGroupe } from '../../../../hotes/pions/fondDeGroupe';
 import { apparenceDuCombattant, terrainDeLaScene } from '../../../../src/hote/projection';
 import { ANCRES, HAUTEUR, LARGEUR, sceneDuHameau } from '../../../../hotes/pions/panoramaDuHameau';
-import { cadresDuHameau, cadresDuVoyage, expedition, hameau, titreDuLieu, type ActionDuSac } from '../../../../hotes/pions/lieuxDAventure';
+import { lieuDAventure, type ActionDuSac } from '../../../../hotes/pions/lieuxDAventure';
 import {
   choixDAventure,
   confirmationDeReprise,
@@ -97,11 +97,10 @@ function maitres(e: J.PartieDuRoguelite) {
  *  socle). Un bâtiment ouvert s'y pose en grand au-dessus du socle ; une fiche le couvre ; un carton n'y laisse que
  *  le cartouche et le socle. */
 export function ecranDuHameau(e: J.PartieDuRoguelite, fiche: string, service: PanneauDeService | null, carte: string): string {
-  const titre = titreDuLieu('scenario/hameau', 'Grisefosse', `Hameau du Reikland · jour ${e.jour}`);
   const socleDuHameau = { heros: e.roster, geste: 'heros', choisi: () => false, progresse: (h: J.Heros) => J.peutProgresser(e, h) };
-  const scene = (!carte && fiche) || ecran({
-    nom: 'Grisefosse', classe: 'lieu',
-    cadres: carte ? titre + carte : service ? service.cadre : cadresDuHameau(titre, {
+  return lieuDAventure(ecran, {
+    type: 'hameau', nom: 'Grisefosse', sous: `Hameau du Reikland · jour ${e.jour}`, fiche: carte ? '' : fiche, carte, service,
+    carnet: () => ({
       ressources: [formatMoney(J.bourseDe(e.roster)), trophees(e.trophees)],
       objectif: maitres(e), etape: noteDeQuete(e), journal: e.journal[0]?.replace(/^Jour \d+ — /, '') ?? '',
       action: J.compagnieEpuisee(e)
@@ -110,11 +109,11 @@ export function ecranDuHameau(e: J.PartieDuRoguelite, fiche: string, service: Pa
     }),
     socle: !carte && service ? service.socle : socleDuHameau,
     vide: 'La compagnie est vide. Engagez des voyageurs à l’auberge relais : ils s’engagent sans frais.',
-  });
-  return hameau({
-    dessin: sceneDuHameau('Le hameau de Grisefosse', e.niveaux, (id) => J.enRuine(e.niveaux, id)), largeur: LARGEUR, hauteur: HAUTEUR, scene,
-    enseignes: fiche || carte || service ? [] : J.ETABLISSEMENTS.map((b) => enseigne(e, b)),
-    victoire: J.victoireFinale(e) ? VICTOIRE : undefined,
+    panorama: {
+      dessin: sceneDuHameau('Le hameau de Grisefosse', e.niveaux, (id) => J.enRuine(e.niveaux, id)), largeur: LARGEUR, hauteur: HAUTEUR,
+      enseignes: J.ETABLISSEMENTS.map((b) => enseigne(e, b)),
+      victoire: J.victoireFinale(e) ? VICTOIRE : undefined,
+    },
   });
 }
 
@@ -262,10 +261,10 @@ export function ecranDeLExpedition(e: J.PartieDuRoguelite, fiche: string, servic
     : salle.type === 'camp' ? J.CAMP.annonce : J.EPREUVES[salle.type as J.SalleAJet].annonce;
   const appel = salle.type === 'boss' ? 'Affronter le maître' : salle.ennemis.length ? 'Engager le combat' : salle.type === 'camp' ? 'Camper' : 'Approcher';
 
-  const titre = titreDuLieu('scenario/voyage', d.nom, `Salle ${x.index + 1} sur ${x.salles.length} · jour ${e.jour}`);
-  const scene = (!recit && fiche) || ecran({
-    nom: d.nom, classe: 'lieu',
-    cadres: carte ? titre + carte : service ? service.cadre : cadresDuVoyage(titre, {
+  return lieuDAventure(ecran, {
+    type: 'voyage', nom: d.nom, sous: `Salle ${x.index + 1} sur ${x.salles.length} · jour ${e.jour}`,
+    fiche: recit ? '' : fiche, carte, service, fond: fondDeLExpedition(d, groupe),
+    carnet: () => ({
       sacs: sacsDuGroupe(e, groupe, choix), annonce, appel, relire, etape: noteDeQuete(e),
       ressources: [formatMoney(J.gainDeLExpedition(e)), trophees(J.tropheesDeLExpedition(e)), `${x.px} PX chacun`],
       avertissement: valides && valides < groupe.length ? `${groupe.length - valides} héros hors de combat ne se battront pas tant qu’ils n’auront pas récupéré.` : undefined,
@@ -275,7 +274,6 @@ export function ecranDeLExpedition(e: J.PartieDuRoguelite, fiche: string, servic
     socle,
     vide: 'Personne.',
   });
-  return expedition(fondDeLExpedition(d, groupe), scene);
 }
 
 function bilanDeLEpreuve(x: J.EpreuveDuRecit, heros: readonly J.Heros[]): string {
