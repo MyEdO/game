@@ -10958,8 +10958,8 @@ export const TABLES = {
       set(touchActors(get()));
       return { applique: [ligne, ...payerLesActions(get, set, [attaquant.id, ...participantsDuJet(step)], step.meta?.source)] };
     },
-    // Réussi, l'attaque déclarée sur la cible bénie reprend par son clic, la garde franchie (`wardCleared`) ; raté,
-    // rien n'est consommé. LDB 41 l.142
+    // Réussi, l'attaque déclarée sur la cible bénie reprend par son clic, au siège de l'attaquant, la garde franchie
+    // (`wardCleared`), une fois l'étape close (`chainStep`) ; raté, rien n'est consommé. LDB 41 l.142
     protection: (get, _set, step) => {
       if (!estJete(step.result)) return {};
       const battle = garanti(get().battle, step.id, 'combat de la Protection');
@@ -10968,7 +10968,8 @@ export const TABLES = {
       const ok = step.result.success;
       const ligne = ligneDeTexte(tr(ok ? 'cs.shameOvercome' : 'cs.shameBlocked', { name: nomDe(attaquant), foe: nomDe(cible) }));
       const intentionId = step.meta?.intentionId;
-      if (ok) get().cliquerLeCombattant(cible.id, { confirm: true, wardCleared: true, ...(typeof intentionId === 'string' ? { intentionId } : {}) });
+      const opts = { confirm: true, wardCleared: true, ...(typeof intentionId === 'string' ? { intentionId } : {}) };
+      if (ok) chainStep(get, () => withActingSeat(siegeDe(get(), attaquant.id), () => get().cliquerLeCombattant(cible.id, opts)));
       return { applique: [ligne] };
     },
     // `resolveManeuver` au Test jeté de l'attaquant, l'Avantage `meta.avantage` dépensé, puis l'Attaque gratuite comptée
