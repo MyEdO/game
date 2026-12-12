@@ -191,6 +191,7 @@ import { areGrappling, cleDeLaPriseResolue, clearGrapple, grappleEnvMod, voieDEm
 import {
   elanDe,
   faitDElan,
+  libelleDElan,
   fragmentDuGain,
   perdreLElan,
   poserLElan,
@@ -3911,7 +3912,7 @@ function appliquerLaTouche(
   // l'entend à l'application (`spendableAdvantage` reste l'unique source des deux verdicts).
   const touche = avantageDuCoup('touche', res, weapon, attacker, target, etatDAvantage(get().battle, attacker, target), !!deferAttackerAdvantage, get().catalogue);
   appliquerLAvantage(get, touche.faits, [attacker, target]);
-  if (touche.renversement) critLog.push(ligneDeTexte(tr('cf.renversement', { name: nomDe(attacker) })));
+  if (touche.renversement) critLog.push(ligneDeTexte(libelleDElan('renversement', { name: nomDe(attacker) }, get().catalogue)));
   if (touche.aGagne) attacker.gainedAdvThisRound = true;
   // LDB 14 l.159 — pose APRÈS `engage`.
   if (res.sansPrise === 'empoignade') {
@@ -3999,7 +4000,7 @@ function appliquerLaTouche(
   }
   const apres = avantageDuCoup('apresCoup', res, weapon, attacker, target, etatDAvantage(get().battle, attacker, target), !!deferAttackerAdvantage, get().catalogue);
   appliquerLAvantage(get, apres.faits, [attacker, target]);
-  if (apres.renversement) critLog.push(ligneDeTexte(tr('cf.renversement', { name: nomDe(target) })));
+  if (apres.renversement) critLog.push(ligneDeTexte(libelleDElan('renversement', { name: nomDe(target) }, cat)));
   if (apres.aGagne) target.gainedAdvThisRound = true;
   const kind = weapon.type === 'distance' ? 'distance' : 'melee';
   const defense = weapon.type === 'distance' ? 'aucune' : bestDefenseMode(target, cat);

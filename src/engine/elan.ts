@@ -120,6 +120,12 @@ const LIBELLES_DE_L_ELAN = {
   faitComplete: { avantage: 'op.avantageComplete', momentum: 'op.momentumComplete' },
   faitPerdu: { avantage: 'op.avantagePerdu', momentum: 'op.momentumPerdu' },
   faitToutPerdu: { avantage: 'op.avantageDepense', momentum: 'op.momentumDepense' },
+  reglageDeSacrifice: { avantage: 'reglage.desengagement.sacrifier', momentum: 'elan.reglage.sacrifier.momentum' },
+  reglageDeDepense: { avantage: 'reglage.cascade.avantage', momentum: 'elan.reglage.depense.momentum' },
+  battement: { avantage: 'manv.battement', momentum: 'manv.battementMomentum' },
+  renversement: { avantage: 'cf.renversement', momentum: 'cf.renversementMomentum' },
+  reserveAdverseAlimentee: { avantage: 'turn.redoutableOpposingFeed', momentum: 'turn.redoutableOpposingFeedMomentum' },
+  reglesVerrouilleesEnCombat: { avantage: 'houseRules.lockedInBattle', momentum: 'houseRules.lockedInBattleMomentum' },
 } as const satisfies Record<string, Record<UniteDElan, MsgKey>>;
 
 /** Une sorte de libellé de l'élan (`LIBELLES_DE_L_ELAN`). */

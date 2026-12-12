@@ -11,7 +11,7 @@
  * `resolveManeuver` n'appelle pas `checkBattleOver` : son appelant le fait.
  */
 import { campOf } from '../engine/relations';
-import { elanDe } from '../engine/elan';
+import { elanDe, libelleDElan } from '../engine/elan';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { BattleState, Jeu } from './etat';
 import { Combatant, DIFFICULTE_PAR_DEFAUT, type Difficulty, CHAR_LABELS } from '../engine/types';
@@ -764,7 +764,7 @@ export function resolveBattement(get: Get, attacker: Combatant, foe: Combatant, 
   const before = groupAdvantage(cat) ? undefined : elanDe(foe);
   campSpend(get, foe, removed); // retire de la réserve du camp adverse (mode groupe) / de l'Avantage du foe (LDB)
   const n = before != null ? before - elanDe(foe) : removed;
-  return ligneDeTexte(t('manv.battement', { name: nomDe(attacker), foe: nomDe(foe), n }));
+  return ligneDeTexte(libelleDElan('battement', { name: nomDe(attacker), foe: nomDe(foe), n }, cat));
 }
 
 /** Distraire (`LDB 10 l.364` · `AA 13 l.51`) est-il déclarable par `attacker` contre `foe` ? Conditions

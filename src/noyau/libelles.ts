@@ -8,6 +8,8 @@
 import { estUneCle, t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { HIT_LOCATION_LABELS } from '../engine/types';
+import { libelleDElan, type SorteDeLibelleDElan } from '../engine/elan';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { verbeDeJetDe, type FlowKey } from './flowVerbs';
 import type { CleDeRegistre, GesteDuJeu } from './modalArbiter';
 import type { HostJet } from './slotsDeJet';
@@ -21,9 +23,15 @@ const texte = (cle: string): string | null => (estUneCle(cle) ? t(cle) : null);
 /** Le libellé d'un verbe : sa clé `verbe.<id>`. */
 export const libelleDuVerbe = (verbe: string): string | null => texte(`verbe.${verbe}`);
 
-/** Le libellé du réglage `reglage` du jet du flux `flux` : sa clé `reglage.<flux>.<reglage>`, sinon celle du réglage
- *  (`reglage.<reglage>`) ; le catalogue nomme chaque réglage déclaré (`fenetres-nomment-leurs-verbes.hors-store.test.ts`). */
-export function libelleDuReglage(flux: FlowKey, reglage: string): string {
+/** Les réglages qui nomment l'élan, par `<flux>.<reglage>` : leur libellé suit l'unité du cœur (`libelleDElan`). */
+const REGLAGES_DE_L_ELAN: Readonly<Record<string, SorteDeLibelleDElan>> = { 'desengagement.sacrifier': 'reglageDeSacrifice', 'cascade.avantage': 'reglageDeDepense' };
+
+/** Le libellé du réglage `reglage` du jet du flux `flux` sous `cat` : celui de l'élan (`REGLAGES_DE_L_ELAN`), sinon sa clé
+ *  `reglage.<flux>.<reglage>`, sinon celle du réglage (`reglage.<reglage>`) ; le catalogue nomme chaque réglage déclaré
+ *  (`fenetres-nomment-leurs-verbes.hors-store.test.ts`). */
+export function libelleDuReglage(flux: FlowKey, reglage: string, cat: Catalogue): string {
+  const elan = REGLAGES_DE_L_ELAN[`${flux}.${reglage}`];
+  if (elan) return libelleDElan(elan, undefined, cat);
   return texte(`reglage.${flux}.${reglage}`) ?? garanti(texte(`reglage.${reglage}`), `${flux}.${reglage}`, 'libellé du réglage');
 }
 
@@ -42,7 +50,7 @@ const GESTE_DE_FENETRE: Readonly<Record<string, string>> = { fenetreValider: 'va
  *  tout autre geste, celui de son verbe (`libelleDuVerbe`). Sur l'étape-jet courante de `s` qui porte ses issues
  *  (`MonoSpec.issues`), la validation de la cascade et le réglage `cascade.issue` disent l'option qu'ils retiennent : son
  *  défaut, la valeur du réglage. */
-export function libelleDuGeste(g: GesteDuJeu, s?: Pick<Jeu, 'interlude' | 'pendingCascade'>): string | null {
+export function libelleDuGeste(g: GesteDuJeu, cat: Catalogue, s?: Pick<Jeu, 'interlude' | 'pendingCascade'>): string | null {
   if (g.fenetre === 'interlude' && g.verbe === 'fenetreValider' && s?.interlude?.phase === 'achats')
     return t('verbe.interlude.ouvrirLesActivites');
   const etape = g.flux === 'cascade' && s?.pendingCascade ? s.pendingCascade.participants[s.pendingCascade.cursor] : undefined;
@@ -50,7 +58,7 @@ export function libelleDuGeste(g: GesteDuJeu, s?: Pick<Jeu, 'interlude' | 'pendi
   const option = issue === undefined ? undefined : etape?.options?.find((o) => o.key === issue);
   if (option) return option.label;
   if (g.fenetre) return texte(`verbe.${g.fenetre}.${g.axe ?? GESTE_DE_FENETRE[g.verbe]}`);
-  if (g.flux && g.reglage) return libelleDuReglage(g.flux, g.reglage);
+  if (g.flux && g.reglage) return libelleDuReglage(g.flux, g.reglage, cat);
   const deJet = verbeDeJetDe(g.verbe);
   if (!deJet || !g.flux) return libelleDuVerbe(g.verbe);
   const verbe = g.toutes ? `${deJet}All` : deJet;

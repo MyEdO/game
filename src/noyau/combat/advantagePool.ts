@@ -16,7 +16,7 @@ import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import {
-  completerLElan, elanApresGain, elanApresPerte, elanDe, faitDElan, perdreLElan, plafondDElan, poserLElan, regleDElanJoue, testDeCorpsACorpsRate, type IssueDOppose, type RegleDElan,
+  completerLElan, elanApresGain, elanApresPerte, elanDe, faitDElan, libelleDElan, perdreLElan, plafondDElan, poserLElan, regleDElanJoue, testDeCorpsACorpsRate, type IssueDOppose, type RegleDElan,
 } from '../../engine/elan';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
@@ -27,7 +27,6 @@ import {
   initialAdvantagePools, type AdvantageCamp, type AdvantagePools, type InitialAdvantageCircumstances,
 } from '../../engine/advantagePool';
 import { advantageTransferWeight, hasStealAdvantage, shieldAdvantageLevel, stealsOneAdvantage } from '../../engine/combatFeatures/dispatch';
-import { t } from '../../i18n';
 import type { EncounterDef } from '../monde/scene';
 import { nomDe } from '../../engine/nom';
 import { ligneDeTexte, type EntreeDuCoup, type EntreeDuJournal } from '../../engine/journal';
@@ -193,13 +192,15 @@ function deAvantLApresCoup(res: AttackResult, arme: Weapon, compte: CompteDesCri
   return (!!ad?.success && isDoubleRoll(ad.roll) && !res.hit) || (dd.success && isDoubleRoll(dd.roll) && !!res.parryWeapon);
 }
 
-/** L'entrée du coup `entree` dite d'après l'élan qu'il a fait gagner à sa cible `cible` (`faits`) : un coup `rate` dont
- *  la cible gagne devient « rate, et la cible gagne », dans l'unité du fait. LDB 13 l.123 ; CRB 037 l.11 */
+/** L'entrée du coup `entree` dite d'après l'élan qu'il a fait gagner à sa cible `cible` (`faits`) : un coup `rate`, sans
+ *  chiffres de touche, dont la cible gagne devient « rate, et la cible gagne », dans l'unité du fait, avec ses incidents.
+ *  LDB 13 l.123 ; CRB 037 l.11 */
 export function coupDApresLElan(entree: EntreeDuCoup, rate: boolean, faits: readonly FaitApplique[], cible: Combatant): EntreeDuCoup {
-  const { issue } = entree;
+  if (!rate || 'chiffres' in entree) return entree;
+  const { issue, incidents } = entree;
   const gain = faits.find((f): f is FaitDAvantage => f.genre === 'avantage' && f.cible === cible.id && f.valeur > 0);
-  return rate && gain && 'cible' in issue
-    ? { ...entree, issue: { id: 'rateEtAvantage', attaquant: issue.attaquant, cible: issue.cible, unite: gain.unite, n: gain.valeur } }
+  return gain && 'cible' in issue
+    ? { sorte: 'coup', issue: { id: 'rateEtAvantage', attaquant: issue.attaquant, cible: issue.cible, unite: gain.unite, n: gain.valeur }, ...(incidents ? { incidents } : {}) }
     : entree;
 }
 
@@ -370,7 +371,7 @@ export function creditOpposingAdvantage(get: Get, c: Combatant, n: number): Entr
   const opposing: AdvantageCamp = own === 'allies' ? 'adversaires' : 'allies';
   addToPool(pools, opposing, n);
   mirrorPools(pools, battle.combatants);
-  return [ligneDeTexte(t('turn.redoutableOpposingFeed', { name: nomDe(c), n }))];
+  return [ligneDeTexte(libelleDElan('reserveAdverseAlimentee', { name: nomDe(c), n }, catalogueDu(get())))];
 }
 
 /** Le transfert de domination de fin de Round, en mode groupe (`dominationTransfer`), pondéré par

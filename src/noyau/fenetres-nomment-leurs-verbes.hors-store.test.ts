@@ -17,6 +17,7 @@ import { REGLAGES_DU_JET } from './reglagesDuJet';
 import { CHOIX_DES_FENETRES } from './choixDesFenetres';
 import { conversationEnVue } from './dialogue';
 import { libelleDeLaFenetre, libelleDuGeste } from './libelles';
+import { catalogueDu } from '../engine/catalogueDu';
 import type { CascadeStep } from './pendings';
 import { cleDeFixture } from './noyau.testkit';
 import { fixtureText } from '../i18n/fixtureText';
@@ -34,7 +35,7 @@ function fautes(f: Fenetre): string[] {
     ...(f.gestes.length === 0 && !aucunDeclare ? ['aucun verbe déclaré (`verbes`, `flux`, `drive`, `intents`) ni `AUCUN_VERBE_DE_JOUEUR`'] : []),
     ...(aucunDeclare && f.gestes.length ? [`déclarée sans verbe de joueur, elle en nomme : ${f.gestes.map(cleDuGeste).join(', ')}`] : []),
     ...f.gestes.filter((g) => typeof Reflect.get(ETAT, g.verbe) !== 'function').map((g) => `« ${g.verbe} » n'est pas une action de la partie`),
-    ...f.gestes.filter((g) => libelleDuGeste(g) === null).map((g) => `« ${cleDuGeste(g)} » n'a pas de libellé (\`${g.fenetre ? `verbe.${g.fenetre}.fermer` : `verbe.${g.flux ? `${g.flux}.` : ''}${g.verbe}\` ni \`verbe.${g.verbe}`}\`)`),
+    ...f.gestes.filter((g) => libelleDuGeste(g, catalogueDu(ETAT)) === null).map((g) => `« ${cleDuGeste(g)} » n'a pas de libellé (\`${g.fenetre ? `verbe.${g.fenetre}.fermer` : `verbe.${g.flux ? `${g.flux}.` : ''}${g.verbe}\` ni \`verbe.${g.verbe}`}\`)`),
     ...(f.pid ? [] : ['ses verbes désignent une rangée par son id, et la fenêtre ne déclare pas de quoi rendre ce `pid` (`rangees`)']),
   ];
 }
