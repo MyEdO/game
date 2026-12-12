@@ -1,7 +1,7 @@
 // Les constructions web du kit commun (`hotes/kit`), par vite. `construireUnePage` construit la page web d'un projet
 // pour le navigateur, sous `sortie` : `noyau.js` (la façade du noyau du projet, et tout module du dépôt qu'elle tire, une
 // seule fois avec ses états de module), `jeu.js` (l'entrée de la page), qui en importe la façade et ces modules par
-// `./noyau.js`, la page `index.html`, sa feuille `jeu.css` (les `feuilles` recollées dans l'ordre de la cascade), le kit
+// `./noyau.js`, la page `index.html`, sa feuille `pions.css` (les `feuilles` recollées dans l'ordre de la cascade), le kit
 // commun (`hotes/kit` : `kit.css`, les feuilles qu'il importe, dont sa tête `jetons.css`, et ses polices, sous
 // `polices/`) et la page de recette `recette.html`, la page enveloppée en document complet (`enveloppe`). Lu par
 // l'exception `outillage` de la ligne de `COUCHES` du projet. #5582
@@ -9,7 +9,7 @@
 // publie les exports de son entrée sous `globalThis.Kit`. #5236
 import { build } from 'vite';
 import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /** Le kit commun que toute page de projet lit à côté d'elle. */
@@ -20,12 +20,47 @@ const options = (racine) => ({ root: racine, configFile: false, publicDir: false
 /** Les options de sortie communes : un paquet minifié pour le navigateur, qui laisse le reste de son dossier. */
 const SORTIE = { emptyOutDir: false, target: 'es2022', minify: true, reportCompressedSize: false };
 
-/**
- * La page du projet de dossier `racine` sous `sortie`, depuis son `index.html`. `facade` (la façade du noyau, absente
- * d'une page sans noyau), `entree` (le module de la page) et chacune des `feuilles` sont relatifs à `racine`.
- * @param {{ racine: string, sortie: string, facade?: string, entree: string, feuilles: readonly string[] }} projet
+/** Les feuilles dans l'ordre de la cascade. Seul l'hôte choisit leurs chemins. */
+const page = 'page.css';
+const pions = '../pions/pions.css';
+const cadres = [page, 'ecran.css', pions];
+const THEMES = {
+  campagne: [...cadres, '../pions/pageDeCampagne.css'],
+  gestion: [...cadres, 'themes/gestion.css'],
+  atelier: [...cadres, '../pions/plateaux/plateaux.css', 'themes/atelier.css'],
+  aventure: [page, pions, 'themes/aventure/base.css', 'ecran.css', 'themes/aventure/ecran.css', 'themes/aventure/pieces.css',
+    'fiche.css', 'themes/aventure/fiche.css', 'themes/aventure/services.css', 'themes/aventure/lieux.css'],
+};
+
+/** La page d'un projet, sa façade et son entrée relatives à sa racine.
+ * @param {{ racine: string, sortie: string, facade: string, entree: string, titre: string, theme: keyof typeof THEMES }} projet
  */
-export async function construireUnePage({ racine, sortie, facade, entree, feuilles }) {
+export function construireUnePage({ racine, sortie, facade, entree, titre, theme }) {
+  if (!Object.hasOwn(THEMES, theme)) throw new Error(`Thème de page inconnu : ${theme}`);
+  const id = basename(racine);
+  if (!/^[a-zA-Z0-9-]+$/.test(id)) throw new Error(`Identifiant de page invalide : ${id}`);
+  const pleinEcran = theme === 'aventure';
+  const chargement = 'Le noyau de règles se charge…';
+  const corps = pleinEcran
+    ? `<div id="jeu"><p id="chargement">${chargement}</p></div>
+<div id="combat" hidden></div>
+<div id="toast" role="status" hidden></div>`
+    : `<main id="${id}" data-theme="${theme}"><p>${chargement}</p></main>`;
+  const html = `<title>${titre.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</title>
+${pleinEcran ? '<meta name="claude:viewport-fit-sides" content="cover">\n' : ''}<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="pions.css">
+${corps}
+<script type="module" src="jeu.js"></script>
+`;
+  return construire({ racine, sortie, facade, entree }, html, 'pions.css', THEMES[theme].map((f) => join(KIT, f)));
+}
+
+/** Les planches de l'hôte et l'accueil du site fournissent leur propre document. */
+export function construireUnePlanche({ racine, sortie, entree, feuilles }) {
+  return construire({ racine, sortie, entree }, readFileSync(join(racine, 'index.html'), 'utf8'), 'jeu.css', feuilles.map((f) => join(racine, f)));
+}
+
+async function construire({ racine, sortie, facade, entree }, html, feuilleDePage, feuilles) {
   mkdirSync(sortie, { recursive: true });
   // Un seul paquet aux deux entrées, dont la façade exporte de plus ce que la page tire du dépôt avec elle. #5547
   await build({
@@ -38,8 +73,7 @@ export async function construireUnePage({ racine, sortie, facade, entree, feuill
       ...SORTIE,
     },
   });
-  writeFileSync(join(sortie, 'jeu.css'), feuilles.map((f) => readFileSync(join(racine, f), 'utf8')).join('\n'));
-  const html = readFileSync(join(racine, 'index.html'), 'utf8');
+  writeFileSync(join(sortie, feuilleDePage), feuilles.map((f) => readFileSync(f, 'utf8')).join('\n'));
   writeFileSync(join(sortie, 'index.html'), html);
   const kit = readFileSync(join(KIT, 'kit.css'), 'utf8');
   for (const feuille of ['kit.css', ...[...kit.matchAll(/@import url\(([^)]+)\)/g)].map(([, url]) => url)]) copyFileSync(join(KIT, feuille), join(sortie, feuille));

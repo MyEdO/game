@@ -4,7 +4,7 @@
    une rangée de colonnes centrées, une pièce est un disque teint de son métal, l'impression ne montre que les encadrés
    choisis ; la composition d'une rencontre, sa tête au-dessus du plateau de son éditeur, défilant. */
 body { margin: 0; min-height: 100vh; background: var(--chene-nuit); color: var(--ivoire); }
-#atelier-pnj { --bandeau: 0px; max-width: 1280px; margin: 0 auto; padding: 18px 16px 40px; }
+main[data-theme="atelier"] { --bandeau: 0px; max-width: 1280px; margin: 0 auto; padding: 18px 16px 40px; }
 .atelier-tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 26px; }
 .atelier-tete .titre { font-size: 34px; color: var(--or-eclat); }
 .atelier .gestes { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
@@ -125,8 +125,8 @@ body { margin: 0; min-height: 100vh; background: var(--chene-nuit); color: var(-
 .piece.or { background: var(--or); }
 .piece.argent { background: var(--eteint); }
 .piece.cuivre { background: var(--rouille); color: var(--ivoire); }
-#atelier-pnj > .impression { display: none; }
-#atelier-pnj > .impression.a-mesurer { display: block; position: absolute; left: -10000px; top: 0; width: 680px; }
+main[data-theme="atelier"] > .impression { display: none; }
+main[data-theme="atelier"] > .impression.a-mesurer { display: block; position: absolute; left: -10000px; top: 0; width: 680px; }
 @media (max-width: 900px) {
   .atelier .atelier-corps { grid-template-columns: minmax(0, 1fr); }
   .atelier .atelier-corps:not([data-onglet="encadre"]) > .encadre { order: -1; }
@@ -150,9 +150,9 @@ body { margin: 0; min-height: 100vh; background: var(--chene-nuit); color: var(-
 }
 @media print {
   body { background: none; color: #000; }
-  #atelier-pnj > :not(.impression) { display: none; }
+  main[data-theme="atelier"] > :not(.impression) { display: none; }
   .apercu-du-jeu, .bulle-du-jeu { display: none; }
-  #atelier-pnj > .impression { display: block; }
+  main[data-theme="atelier"] > .impression { display: block; }
   .impression article { break-inside: avoid; }
   .impression article.deux-colonnes { column-count: 2; column-gap: 24px; break-inside: auto; }
   .impression article + article { break-before: page; }

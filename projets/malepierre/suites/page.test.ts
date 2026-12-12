@@ -14,7 +14,7 @@ import { livrerBataille } from '../bataille';
 import { NOM_DE_VERBE } from '../../../src/hote/verbes.generated';
 import { bourg } from '../bourg';
 import { demarrer } from '../page';
-import { poserLEcranDeJsdom } from '../../../hotes/kit/ecranDeJsdom.testkit';
+import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { t } from '../../../src/i18n';
 

@@ -1,0 +1,8 @@
+/* La page du projet (`page.ts`) : les gestes en tête, le choix de la cadence de combat, la vue de l'onglet sous ses onglets, l'écran de combat d'une bataille. */
+body { margin: 0; min-height: 100vh; background: var(--chene-nuit); color: var(--ivoire); }
+main[data-theme="gestion"] { max-width: 1100px; margin: 0 auto; padding: 24px 12px; }
+main[data-theme="gestion"] .tete { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+main[data-theme="gestion"] .gestes { display: flex; flex-wrap: wrap; gap: 8px; }
+main[data-theme="gestion"] .refus { flex-basis: 100%; }
+main[data-theme="gestion"] > .cadence { margin-bottom: 12px; }
+main[data-theme="gestion"] .vue { position: relative; display: grid; gap: 12px; padding-top: 28px; }

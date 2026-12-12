@@ -3,11 +3,11 @@
 // d'entrée (`import.meta.main`). #5547 ; MyEdO/game#6695
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { construireUnePage } from './construire-une-page.mjs'
+import { construireUnePage, construireUnePlanche } from './construire-une-page.mjs'
 
 test('la page et la façade lisent le même état d’un module qu’elles tirent toutes deux', async () => {
   const racine = mkdtempSync(join(tmpdir(), 'construire-une-page-'))
@@ -15,10 +15,12 @@ test('la page et la façade lisent le même état d’un module qu’elles tiren
     writeFileSync(join(racine, 'commun.ts'), 'let n = 0;\nexport const compter = (): number => ++n;\n')
     writeFileSync(join(racine, 'facade.ts'), "export { compter as compterParLaFacade } from './commun';\n")
     writeFileSync(join(racine, 'page.ts'), "import { compter } from './commun';\nimport { compterParLaFacade } from './facade';\nexport const compte = (): number[] => [compter(), compterParLaFacade()];\n")
-    writeFileSync(join(racine, 'index.html'), '<script type="module" src="jeu.js"></script>\n')
-    writeFileSync(join(racine, 'page.css'), '')
     const sortie = join(racine, 'dist')
-    await construireUnePage({ racine, sortie, facade: 'facade.ts', entree: 'page.ts', feuilles: ['page.css'] })
+    await construireUnePage({ racine, sortie, facade: 'facade.ts', entree: 'page.ts', titre: 'A & <B>', theme: 'campagne' })
+    const html = readFileSync(join(sortie, 'index.html'), 'utf8')
+    assert.ok(html.includes('<title>A &amp; &lt;B&gt;</title>'))
+    assert.deepEqual([...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), ['kit.css', 'pions.css'])
+    assert.match(readFileSync(join(sortie, 'pions.css'), 'utf8'), /\.page-de-campagne/)
     const { compte } = await import(pathToFileURL(join(sortie, 'jeu.js')).href)
     assert.deepEqual(compte(), [1, 2])
   } finally {
@@ -34,10 +36,16 @@ test('seul le module d’entrée de la page démarre, pas la page d’un autre p
     writeFileSync(join(racine, 'index.html'), '<script type="module" src="jeu.js"></script>\n')
     writeFileSync(join(racine, 'page.css'), '')
     const sortie = join(racine, 'dist')
-    await construireUnePage({ racine, sortie, entree: 'page.ts', feuilles: ['page.css'] })
+    await construireUnePlanche({ racine, sortie, entree: 'page.ts', feuilles: ['page.css'] })
     const { demarres } = await import(pathToFileURL(join(sortie, 'jeu.js')).href)
     assert.deepEqual(demarres, ['page'])
   } finally {
     rmSync(racine, { recursive: true, force: true })
+  }
+})
+
+test('le projet choisit un thème du kit sans fournir de chemin de feuille', () => {
+  for (const theme of ['../page.css', 'constructor', '__proto__']) {
+    assert.throws(() => construireUnePage({ theme }), /Thème de page inconnu/)
   }
 })

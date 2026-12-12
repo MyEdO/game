@@ -122,10 +122,10 @@ déclare les seules zones du dépôt.
 | `kit` (`hotes/kit/`) | affichage : le kit d'interface web commun, ses jetons, ses primitives et ses polices, lu par `pions`, les projets web et les maquettes (`godot`) | `hote` en type seul |
 | `roguelite` (`projets/roguelite/`) | projet : le roguelite | les droits d'un projet (`DROITS_D_UN_PROJET`), les affichages `pions` et `kit` et les ouvertures déclarées dans `COUCHES` |
 | `jeu-de-role` (`projets/jeu-de-role/`) | projet : le jeu de rôle | les droits d'un projet, l'affichage `godot` et les ouvertures déclarées dans `COUCHES` |
-| `malepierre` (`projets/malepierre/`) | projet : malepierre | les droits d'un projet (`DROITS_D_UN_PROJET`), les affichages `pions` et `kit` |
-| `chroniques` (`projets/chroniques/`) | projet : chroniques | les droits d'un projet (`DROITS_D_UN_PROJET`), les affichages `pions` et `kit` |
+| `malepierre` (`projets/malepierre/`) | projet : malepierre | les droits d'un projet (`DROITS_D_UN_PROJET`), l'affichage `pions` |
+| `chroniques` (`projets/chroniques/`) | projet : chroniques | les droits d'un projet (`DROITS_D_UN_PROJET`), l'affichage `pions` |
 | `atelier-pnj` (`projets/atelier-pnj/`) | projet : l'Atelier des PNJ | les droits d'un projet (`DROITS_D_UN_PROJET`), les affichages `pions` et `kit` |
-| `ubersreik` (`projets/ubersreik/`) | projet : ubersreik | les droits d'un projet (`DROITS_D_UN_PROJET`), les affichages `pions` et `kit` |
+| `ubersreik` (`projets/ubersreik/`) | projet : ubersreik | les droits d'un projet (`DROITS_D_UN_PROJET`), l'affichage `pions` |
 | racine de `src/` | tests transverses et leur préparation | toutes les zones, hors des projets |
 
 - **Un projet est fermé** (#4903 H3) : aucune autre zone ne l'importe, ni en exécution ni en type, ni par
@@ -760,7 +760,7 @@ hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, z
                             le projet donne à lire (`combattantDeLEcran`) ; `gloserLeLivre`, le glossaire des abréviations du livre, ici et
                             non au kit, qui n'écrit aucun libellé ; `installerLaPage`, les survols de la page et ce qui
                             pose chaque vue rendue, son glossaire et sa scène à la hauteur d'un gabarit,
-                            `ajusterLaScene`), `pions.css` (que le projet recolle à sa feuille, après `page.css` du kit).
+                            `ajusterLaScene`), `pions.css` (assemblé selon le thème de la page).
 hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : sans aucun import hors des types de `hote`, l'union du kit du
                             roguelite et de celui des maquettes. `jetons.css` (la tête du kit, sa seule source :
                             polices, jetons de teinte, remise à zéro, matières), `ronds.css` (les ronds : disque, bouton rond, médaillon, sceau, réserves),
@@ -790,7 +790,7 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             socle, chaque entité en carte ;
                             `monterLeGabarit`, leur seul interprète, qui rend l'écran plein par `ecran` et son titre par
                             `cartoucheAuTitre` d'`ecran.ts`, que le roguelite pose aussi, et la plaque (`plaque`) du geste
-                            qui fait avancer l'écran, que le projet dessine, lui passe et écoute, en `actionDeCoin`, et la croix `fermer` si l'appelant a de quoi fermer l'écran) ; les effets peints à l'encre : `peinture.ts` (les outils du pinceau et du lavis),
+                            qui fait avancer l'écran, que le projet décrit par son id, son libellé et son refus, en `actionDeCoin`, et la croix `fermer` si l'appelant a de quoi fermer l'écran) ; les effets peints à l'encre : `peinture.ts` (les outils du pinceau et du lavis),
                             `effets.ts` (les visuels et projectiles des rendus, leur calque), `etats.ts` (la marque
                             de chaque État, posée en boucle sur son porteur, `poserLesMarques`) ; `sons.ts` (#5792, le
                             lecteur de sons de toute page web, qui lit chaque son sous le dossier `sons/` du site) ; leur pictogramme est le
@@ -801,8 +801,11 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             survol), `polices/` (les fichiers et leurs licences). `planche.ts` compose chaque
                             primitive à ses tailles et ses états, sur bois et sur parchemin, aux icônes que l'appelant lui
                             donne (sa page `index.html`, montée par `hotes/pions/plancheDuKit.ts`, construite par
-                            `construire.mjs` sous `dist/kit/`, publiée sous `kit/` du site des pages). Un projet web le déclare en affichage, recolle `kit.css` et
-                            `page.css` à sa page et sert `jetons.css` et `polices/` à côté. Les maquettes le chargent
+                            `construire.mjs` sous `dist/kit/`, publiée sous `kit/` du site des pages). Un projet web déclare son titre et son thème
+                            à `construireUnePage` (`scripts/web/construire-une-page.mjs`). Elle produit le document et
+                            sert `kit.css`, ses polices et `pions.css` selon le thème (`themes/`, campagne dans `pions/`).
+                            La page de gestion de compagnie (`hotes/pions/pageDeGestion.ts`) monte le gabarit de gestion,
+                            le panneau ou les onglets et transmet les gestes au projet. Les maquettes le chargent
                             en paquet (`hotes/godot/cibles/propositions/sources/paquet-du-kit.ts`, sous
                             `globalThis.Kit`, #5236), y lisent les textures et la table des cadres (`CADRES` d'`ecran.ts`) et l'interprète des gabarits (`monterLeGabarit`), et leur `gestes.css`
                             importe les feuilles que `kit.css` importe.

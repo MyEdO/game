@@ -5,7 +5,6 @@ import type { Bouton, Choix, Element, Entite, Jeu } from '../../src/hote/element
 import { CADRES, PLACES } from './ecran';
 import { jeuDuClic, type DessinsDeLHote } from './elements';
 import { GABARITS, monterLeGabarit } from './gabarits';
-import { plaque } from './kit';
 
 /** Les dessins de l'hôte de test : chaque dessin vide, un plan sans motif. */
 const DESSINS: DessinsDeLHote = {
@@ -151,16 +150,16 @@ describe('le gabarit de la gestion', () => {
     expect(jeuDuClic(ouvert.querySelector('[data-id="engager/kurt"] span'))).toEqual({ type: 'changerDeCompagnie', args: ['kurt', 'bande', { aGages: true }] });
   });
 
-  it('sans geste passé, aucune action de coin ; la plaque passée s’y pose telle que le projet l’a dessinée', () => {
+  it('sans geste passé, aucune action de coin ; le kit rend le geste en action de coin', () => {
     expect(poser(ZONES).querySelector('[data-primitive="actionDeCoin"]')).toBeNull();
-    const coin = poser(ZONES, { geste: plaque('Fonder la bande', 'data-geste="fonder"', { armee: true, taille: 'appel' }) }).querySelector('[data-primitive="actionDeCoin"]')!;
+    const coin = poser(ZONES, { geste: { id: 'fonder', libelle: 'Fonder la bande', refus: null } }).querySelector('[data-primitive="actionDeCoin"]')!;
     expect(coin.getAttribute('data-rect')).toBe(CADRES['action-de-coin'].join(' '));
     const fonder = coin.querySelectorAll<HTMLButtonElement>('[data-primitive="plaque"]');
     expect([...fonder].map((b) => [b.dataset.geste, b.textContent, b.disabled, b.classList.contains('armee')])).toEqual([['fonder', 'Fonder la bande', false, true]]);
   });
 
   it('la plaque fermée passée garde dans l’action de coin sa fermeture et sa raison en bulle', () => {
-    const coin = poser(ZONES, { geste: plaque('Fonder la bande', 'data-geste="fonder"', { fermee: true, titre: 'Le chef manque.' }) }).querySelector('[data-primitive="actionDeCoin"]')!;
+    const coin = poser(ZONES, { geste: { id: 'fonder', libelle: 'Fonder la bande', refus: 'Le chef manque.' } }).querySelector('[data-primitive="actionDeCoin"]')!;
     const fonder = coin.querySelector<HTMLButtonElement>('[data-geste="fonder"]')!;
     expect([fonder.disabled, fonder.dataset.bulle]).toEqual([true, 'Le chef manque.']);
   });

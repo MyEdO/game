@@ -150,11 +150,11 @@ export const COUCHES = Object.freeze({
     outillage: { 'projets/jeu-de-role/suites/projetsLivres.testkit.ts': ['scripts/guards/lib/projetsLivres.mjs'] },
   }),
   malepierre: ligneDeProjet('projets/malepierre', {
-    affichages: ['pions', 'kit'],
+    affichages: ['pions'],
     outillage: { 'projets/malepierre/construire.mjs': ['scripts/web/construire-une-page.mjs'] },
   }),
   chroniques: ligneDeProjet('projets/chroniques', {
-    affichages: ['pions', 'kit'],
+    affichages: ['pions'],
     outillage: { 'projets/chroniques/construire.mjs': ['scripts/web/construire-une-page.mjs'] },
   }),
   'atelier-pnj': ligneDeProjet('projets/atelier-pnj', {
@@ -162,7 +162,7 @@ export const COUCHES = Object.freeze({
     outillage: { 'projets/atelier-pnj/construire.mjs': ['scripts/web/construire-une-page.mjs', 'scripts/source/projetLivre.mjs'] },
   }),
   ubersreik: ligneDeProjet('projets/ubersreik', {
-    affichages: ['pions', 'kit'],
+    affichages: ['pions'],
     outillage: { 'projets/ubersreik/construire.mjs': ['scripts/web/construire-une-page.mjs'] },
   }),
   scenes: {

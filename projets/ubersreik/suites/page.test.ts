@@ -5,7 +5,7 @@
  *  (`structuredClone`, comme `postMessage`), et la rencontre jouée se revoit depuis son combat cloné. Le fil de test sert
  *  les demandes par `servirLaPartie`, quand le test le dit. */
 import { afterAll, describe, expect, it, vi } from 'vitest';
-import { poserLEcranDeJsdom } from '../../../hotes/kit/ecranDeJsdom.testkit';
+import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { servirLaPartie } from '../../../hotes/pions/pageDeCampagne';
 import { demarrer } from '../page';
 import { partie } from '../partie';

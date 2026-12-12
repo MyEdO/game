@@ -7,7 +7,7 @@ import { enRoute } from '../jeu/salles.testkit';
 import { charger, sauver, stockage } from '../sauvegarde';
 import { reglerUnePreference } from '../../../../src/hote/preferences';
 import { sousLaCadence } from '../../../../src/hote/cadence.testkit';
-import { poserLEcranDeJsdom } from '../../../../hotes/kit/ecranDeJsdom.testkit';
+import { poserLEcranDeJsdom } from '../../../../hotes/pions/ecranDeJsdom.testkit';
 import * as combatDeLHote from '../../../../src/hote/combat';
 import type { Pas } from '../../../../src/hote/combat';
 import { cliquer, GESTE_DU_RECIT, jouerAuClic } from '../../../../hotes/pions/ecranDeCombat.testkit';

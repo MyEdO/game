@@ -4,7 +4,7 @@ import { SLOTS } from '../../src/lib/palette';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { jouerLeCombat, type Pas } from '../../src/hote/combat';
 import { teteDeLaFigurine } from './figures';
-import { poserLEcranDeJsdom } from '../kit/ecranDeJsdom.testkit';
+import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
 import { partieDuScenario } from './partie.testkit';
 import { cliquer, GESTE_DU_RECIT } from './ecranDeCombat.testkit';
 import { t } from '../../src/i18n';

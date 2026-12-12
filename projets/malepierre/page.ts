@@ -10,7 +10,7 @@
  *  morts et la bande adverse renvoyés ; tant que l'écran de combat tient la main, la page n'accepte aucun geste ; la nuit, le bourg, l'interlude ; le choix de la cadence de combat
  *  (`dessinerLaCadence`, `brancherLaCadence`) ; les préférences et la partie gardées dans le stockage du navigateur après
  *  chaque geste, la partie reprise à l'ouverture. */
-import type { Jeu, Ligne, PanneauDeLHote } from '../../src/hote/elements';
+import type { Ligne, PanneauDeLHote } from '../../src/hote/elements';
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import { jouerLeJeu, jouerLeResultat, type CoupJoue, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { graineDEntropie } from '../../src/hote/entropie';
@@ -28,15 +28,9 @@ import {
   type AdversaireDuCombat,
   type ResultatDeLAppel,
 } from '../../src/noyau';
-import { CADRES, place } from '../../hotes/kit/ecran';
-import { brancherLesElements } from '../../hotes/kit/elements';
-import { esc, onglets, plaque } from '../../hotes/kit/kit';
-import { monterLeGabarit } from '../../hotes/kit/gabarits';
-import { glose } from '../../hotes/kit/textes';
-import { ecranDeLaBande } from '../../hotes/pions/bande';
-import { brancherLaCadence, dessinerLaCadence } from '../../hotes/pions/cadence';
-import { dessinerLesZones } from '../../hotes/pions/elements';
-import { dessinsDeLaPage, installerLaPage } from '../../hotes/pions/page';
+import { monterLaGestion } from '../../hotes/pions/pageDeGestion';
+import { brancherLaCadence } from '../../hotes/pions/cadence';
+import { dessinsDeLaPage } from '../../hotes/pions/page';
 import { combatOuvert, ouvrirLeCombat } from '../../hotes/pions/ecranDeCombat';
 import { entrerEnBataille, solderLaBataille } from './bataille';
 import { bourg } from './bourg';
@@ -74,12 +68,7 @@ export function demarrer(racine: HTMLElement, stockage: Stockage | null, graine:
   /** La page est-elle à la fondation de la bande : aucun membre vivant. */
   let fonder = !membresDeLaCompagnieDuGroupe(o.partie.etat()).some((h) => !h.dead);
   let refus: string | null = null;
-  const poserLaVue = installerLaPage();
-  racine.innerHTML = '<header class="tete"></header><div class="cadence"></div><div class="vue"></div><div class="combat" hidden></div>';
-  const tete = racine.querySelector<HTMLElement>('.tete')!;
-  const cadence = racine.querySelector<HTMLElement>('.cadence')!;
-  const vue = racine.querySelector<HTMLElement>('.vue')!;
-  const combat = racine.querySelector<HTMLElement>('.combat')!;
+  const { afficher, combat, cadence, brancher, ecouter } = monterLaGestion(racine, dessins);
 
   /** Le coup `coup` posé : son panneau tenu, ses lignes au journal. */
   const poser = (coup: CoupJoue): void => {
@@ -105,30 +94,23 @@ export function demarrer(racine: HTMLElement, stockage: Stockage | null, graine:
     const aucun = !membres.some((h) => !h.dead);
     const repos = gesteDuRepos(etat);
     const bataille = refusDeLivrer(etat);
-    const ferme: Record<Geste, boolean> = { bataille: bataille !== null, dormir: aucun || repos.refus !== null, bourg: aucun, interlude: aucun };
-    const raisons: Partial<Record<Geste, string>> = { bataille: bataille ?? '', dormir: repos.refus ?? '' };
-    const avis = refus ? glose({ texte: esc(refus), variante: 'avertissement' }) : '';
+    const raisons: Record<Geste, string | null> = { bataille, dormir: repos.refus, bourg: null, interlude: null };
+    const geste = (id: Geste) => ({ id, libelle: t(GESTES[id]), refus: raisons[id] ?? (id !== 'bataille' && aucun ? '' : null) });
     if (fonder) {
-      tete.innerHTML = '';
-      cadence.innerHTML = '';
-      if (panneau !== null) {
-        vue.innerHTML = (avis ? `<div class="refus">${avis}</div>` : '') + dessinerLesZones({ ...zonesDeLaFondation(), 'journal.lignes': lignes }, dessins);
-        return poserLaVue(vue);
-      }
-      const livrer = plaque(esc(t(GESTES.bataille)), 'data-geste="bataille"', { armee: true, taille: 'appel', fermee: ferme.bataille, titre: esc(raisons.bataille!) });
-      vue.innerHTML = monterLeGabarit('gestion', { ...zonesDeLaFondation(), 'salon.sieges': [] }, dessins, { geste: livrer });
-      if (avis) vue.querySelector('.scene-fixe')!.insertAdjacentHTML('beforeend', `<div class="place-cadre refus" ${place(CADRES.avis)}>${avis}</div>`);
-      return poserLaVue(vue, 720);
+      const zones = zonesDeLaFondation();
+      return afficher(panneau !== null
+        ? { type: 'panneau', zones: { ...zones, 'journal.lignes': lignes }, refus }
+        : { type: 'gestion', zones, geste: geste('bataille'), refus });
     }
-    tete.innerHTML = `<div class="gestes">${plaque(esc(t('ecran.groupe.recruter')), `data-jeu="${esc(JSON.stringify({ creation: { geste: 'ouvrir', args: [] } } satisfies Jeu))}"`, { taille: 'petite' })}`
-      + `${(Object.keys(GESTES) as Geste[]).map((k) => plaque(esc(t(GESTES[k])), `data-geste="${k}"`, { taille: 'petite', fermee: ferme[k], titre: esc(raisons[k] ?? '') })).join('')}</div>`
-      + (avis ? `<div class="refus">${avis}</div>` : '');
-    cadence.innerHTML = dessinerLaCadence(dessins);
-    vue.innerHTML = onglets((Object.keys(ONGLETS) as Onglet[]).map((k) => [k, esc(t(ONGLETS[k]))]), onglet)
-      + (onglet === 'bande'
-        ? ecranDeLaBande({ membres, bourseDe: (c) => formatMoney(totalDesBourses([c])) })
-        : dessinerLesZones({ ...ecranDe(o, panneau), 'journal.lignes': lignes }, dessins));
-    poserLaVue(vue);
+    afficher({
+      type: 'onglets', refus, onglet,
+      ouvrir: { libelle: t('ecran.groupe.recruter'), jeu: { creation: { geste: 'ouvrir', args: [] } } },
+      gestes: (Object.keys(GESTES) as Geste[]).map(geste),
+      onglets: (Object.keys(ONGLETS) as Onglet[]).map((id) => [id, t(ONGLETS[id])]),
+      contenu: onglet === 'bande'
+        ? { membres, bourseDe: (c) => formatMoney(totalDesBourses([c])) }
+        : { ...ecranDe(o, panneau), 'journal.lignes': lignes },
+    });
   };
 
   /** Joue `faire`, puis garde la partie dans `stockage` (`garder`) ; le refus qu'il lève dit en tête de la page, ou au rôle
@@ -176,7 +158,7 @@ export function demarrer(racine: HTMLElement, stockage: Stockage | null, graine:
     interlude: () => resoudre(ouvrirLInterlude(o)),
   };
 
-  brancherLesElements(racine, (jeu) => tenter(() => {
+  brancher((jeu) => tenter(() => {
     const refusDuGeste = refusDuJeu(o.partie.etat(), jeu);
     if (refusDuGeste) throw new Error(refusDuGeste);
     if ('creation' in jeu && jeu.creation?.geste === 'ouvrir' && !creationDuSiege(o.partie.etat())) {
@@ -193,21 +175,13 @@ export function demarrer(racine: HTMLElement, stockage: Stockage | null, graine:
     lignes = [...lignes, ...lierAuChef(o)];
   }));
   brancherLaCadence(cadence, stockage, null, (regler) => tenter(() => void regler()));
-  racine.addEventListener('click', (ev) => {
-    const cible = ev.target as Element;
-    if (combatOuvert()) return;
-    const ong = cible.closest<HTMLElement>('[data-a="onglet"]');
-    if (ong) {
-      onglet = ong.dataset.k as Onglet;
-      return rendre();
-    }
-    const geste = cible.closest<HTMLButtonElement>('[data-geste]');
-    if (geste && !geste.disabled) return tenter(gestes[geste.dataset.geste as Geste]);
-    const membre = cible.closest<HTMLElement>('.membre[data-id]');
-    if (membre) {
+  ecouter({
+    onglet: (id) => { onglet = id as Onglet; rendre(); },
+    geste: (id) => tenter(gestes[id as Geste]),
+    membre: (porteur) => {
       onglet = 'partie';
-      tenter(() => poser(jouerLeJeu(o, { fiche: { porteur: membre.dataset.id! } }, panneau)));
-    }
+      tenter(() => poser(jouerLeJeu(o, { fiche: { porteur } }, panneau)));
+    },
   });
   rendre();
 }

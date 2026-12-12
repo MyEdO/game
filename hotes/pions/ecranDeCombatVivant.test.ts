@@ -8,7 +8,7 @@ import type { Entete } from '../../src/hote/partieDeTest';
 import { gainDuSon, reglerUnePreference } from '../../src/hote/preferences';
 import type { RencontreClose } from '../../src/hote/rencontre';
 import { audioEnregistre } from '../kit/audioEnregistre.testkit';
-import { poserLEcranDeJsdom } from '../kit/ecranDeJsdom.testkit';
+import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
 import type { DessinsDeLHote } from '../kit/elements';
 import { fermerLeCombat, ouvrirLeCombat } from './ecranDeCombat';
 import { avancerJusquALaMain, basculer, cliquer, GESTE_DU_RECIT, jouerAuClic, mainPosee, presserLaFenetre } from './ecranDeCombat.testkit';
