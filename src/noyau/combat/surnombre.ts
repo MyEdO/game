@@ -1,3 +1,4 @@
+import { campOf } from '../../engine/relations';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { Jeu } from '../etat';
 import type { Scene } from '../monde/scene';
@@ -71,15 +72,15 @@ const cranDeLUnite = ({ membres }: UniteDeCombat, cat: Catalogue): number =>
 /** LDB 13 l.171 ; LDB 14 l.110 ; LDB 10 l.765 ; CRB 036 l.191 ; CRB 021 l.137 ; CRB 115 l.246-256 ; CRB 115 l.308 ;
  *  arbitrage #4202. */
 function surnombreDuDuel(unites: readonly UniteDeCombat[], attaquant: UniteDeCombat, cible: UniteDeCombat, cat: Catalogue): Surnombre | null {
-  if (attaquant.representant.kind === cible.representant.kind) return null;
+  if (campOf(attaquant.representant) === campOf(cible.representant)) return null;
 
   // L'attaque crée le lien de la paire évaluée ; les renforts se lisent par leurs liens déjà posés.
   const assaillants = [attaquant];
   const defenseurs = [cible];
   for (const unite of unites) {
     if (unite === attaquant || unite === cible) continue;
-    if (unite.representant.kind === attaquant.representant.kind && unitesEngagees(cible, unite)) assaillants.push(unite);
-    if (unite.representant.kind === cible.representant.kind && unitesEngagees(attaquant, unite)) defenseurs.push(unite);
+    if (campOf(unite.representant) === campOf(attaquant.representant) && unitesEngagees(cible, unite)) assaillants.push(unite);
+    if (campOf(unite.representant) === campOf(cible.representant) && unitesEngagees(attaquant, unite)) defenseurs.push(unite);
   }
   const cranDeLaCible = cranDeLUnite(cible, cat);
   const attaquants = assaillants.reduce((effectif, unite) => effectif
@@ -117,7 +118,7 @@ export function surnombreDeLAttaque(scene: Scene | null, combattants: readonly C
   const { unites, parMembre } = unitesDuSurnombre(combattants, cat, attaquant, cible);
   const offensive = parMembre.get(attaquant.id);
   const defensive = parMembre.get(cible.id);
-  if (!offensive || !defensive || offensive.representant.kind === defensive.representant.kind) return null;
+  if (!offensive || !defensive || campOf(offensive.representant) === campOf(defensive.representant)) return null;
   return encerclee(scene, unites, defensive, offensive, cat)
     ? ligneDeRegle('superiorite-numerique', 'encercle', undefined, cat)
     : surnombreDuDuel(unites, offensive, defensive, cat)?.mod ?? null;

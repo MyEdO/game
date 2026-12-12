@@ -147,6 +147,8 @@ import {
   type Pt,
   type VehiculeDuCombattant,
   elanDe,
+  uniteDElan,
+  type UniteDElan,
   dessinDeLEmbleme,
   dessinDuCorps,
   dessinDeLaTete,
@@ -274,6 +276,8 @@ export interface CombattantProjete {
   camp: Combatant['kind'];
   pb: [courant: number, max: number];
   avantage: number;
+  /** L'unité de `avantage` (`uniteDElan`). */
+  uniteDElan: UniteDElan;
   /** Sa case et sa couche (`Combatant.pos`, `z` absent : 0) ; `null` sans position. */
   pos: [x: number, y: number, z: number] | null;
   /** Distance de l'actif en vue, en cases (`distanceDeCombat`) ; `null` sans position ou sans actif en vue. */
@@ -681,6 +685,7 @@ function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant |
     camp: c.kind,
     pb: [c.wounds.current, c.wounds.max],
     avantage: elanDe(c),
+    uniteDElan: uniteDElan(cat),
     pos: c.pos ? [c.pos.x, c.pos.y, c.pos.z ?? 0] : null,
     distance: Number.isFinite(d) ? d : null,
     engage: !!actif && c.id !== actif.id && isEngagedWith(actif, c),

@@ -15,6 +15,10 @@ import type { Forme } from './formes';
 import { CHOIX, FORMES, REGLAGES, VERBES } from './verbes.generated';
 import { GUEST_INTENTS } from '../noyau/intentionsDeSiege';
 import type { FlowKey } from '../noyau/index';
+import { catalogueDuBanc, catalogueDuJeu5e } from '../noyau/banc.testkit';
+
+const CATALOGUE_4E = catalogueDuBanc();
+const CATALOGUE_5E = catalogueDuJeu5e();
 
 /** Les paramètres que la fenêtre pose d'office (`argumentsPosesDuGeste`) : aucun ne se saisit. */
 const POSES = new Set(['pid', 'flux', 'fenetre']);
@@ -59,7 +63,7 @@ describe('chaque argument d’un verbe de fenêtre se dessine en mots du joueur'
   });
 
   it.each(Object.entries(REGLAGES).flatMap(([flux, formes]) => Object.entries(formes).map(([reglage, forme]) => [`${flux}.${reglage}`, flux, reglage, forme] as const)))('réglage %s', (_ou, flux, reglage, forme) => {
-    expect(libelleDuReglage(flux as FlowKey, reglage)).toBeTruthy();
+    for (const cat of [CATALOGUE_4E, CATALOGUE_5E]) expect(libelleDuReglage(flux as FlowKey, reglage, cat)).toBeTruthy();
     expect(fautesDesValeurs(VERBE_DE_REGLAGE, reglage, forme, `${flux}.${reglage}`)).toEqual([]);
   });
 

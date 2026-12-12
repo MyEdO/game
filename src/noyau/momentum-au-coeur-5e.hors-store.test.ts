@@ -14,7 +14,7 @@ import { porteeEnCases } from '../engine/grid';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { verdictFixe, drFixe } from '../engine/tests.testkit';
 import { elanApresGain, elanApresPerte, elanDe, plafondDElan, poserLElan, type RegleDElan } from '../engine/elan';
-import { applyOps } from '../engine/ops';
+import { applyOps, type GameOp } from '../engine/ops';
 import { loseWounds, poserEtatAAuteur, COND } from '../engine/conditions';
 import { avantageDuCoup, etatDAvantage } from './combat/advantagePool';
 import { heroDuDuel, MELEE, ouvrirLeCombat } from './combatDeTest.testkit';
@@ -25,10 +25,28 @@ import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { desDuTest } from '../engine/dice.testkit';
 import { faitsDe } from '../engine/faits';
+import { texteRedige } from '../hote/journal.testkit';
+import { humanizeOp } from './codex/humanize';
+import { catalogueDuBanc } from './banc.testkit';
+import { applyAttackResult } from './combatFlow';
+import { nomDe } from '../engine/nom';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { AttackResult, RollBreakdown } from '../engine/combat';
+import type { EntreeDuCoup } from '../engine/journal';
+import { bus, EVT } from './bus';
 import type { Combatant } from '../engine/types';
 
 const CAT_5E = catalogueDuJeu5e();
+const VOL_D_AVANTAGE = 'vol-d-avantage-de-fixture';
+/** Le banc 4e et un talent qui vole tout l'Avantage du vaincu (`combat.stealAdvantage`). */
+const CATALOGUE_DU_VOL = ((): Catalogue => {
+  const base = livreDe(catalogueDuBanc());
+  return catalogueDeTest({
+    ...base,
+    'talents.json': [...(base['talents.json'] ?? []), { id: VOL_D_AVANTAGE, type: 'talents', label: 'Vol d’Avantage de la fixture', max: 1, test: null, combat: { stealAdvantage: true }, source: { book: 'livre-de-base', page: 1 } }],
+  });
+})();
 const avecMomentum = (id: string): Combatant => combattantDeTest({ id, label: id, advantage: elanFixe(1) });
 
 /** Le détail d'un jet du coup, réussi ou raté. */
@@ -114,6 +132,8 @@ describe('Momentum au cœur 5e, au combat', () => {
     banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), action: null, acted: false, movementUsed: 0, movedPreAction: false } });
     return { H, E: ennemis.slice(0, n) };
   }
+  /** Les lignes du journal du combat, rédigées. */
+  const lignes = (): string[] => banc.getState().battle!.log.map((l) => texteRedige(l.entree));
   /** `H` Engagé avec chacun de `E`, puis le menu de Désengagement ouvert (`rompreLEngagement`). */
   function desengager(H: Combatant, E: Combatant[]): void {
     H.engagedWith = E.map((e) => e.id);
@@ -161,6 +181,7 @@ describe('Momentum au cœur 5e, au combat', () => {
     desengager(H, E);
     esquiver('echec');
     expect(E.map(lu)).toEqual([1, 1]);
+    expect(lignes(), 'le gain dit en Momentum').toContainEqual(expect.stringMatching(/échoue à se désengager ; .+ gagne \+1 Momentum\.$/));
   });
 
   it('le Désengagement réussi fait perdre le Momentum à l’adversaire qui a perdu l’Opposé, sans en donner au héros (CRB 035 l.51 ; CRB 037 l.17)', () => {
@@ -169,6 +190,7 @@ describe('Momentum au cœur 5e, au combat', () => {
     desengager(H, E);
     esquiver('reussite');
     expect([lu(H), lu(E[0])]).toEqual([0, 0]);
+    expect(lignes(), 'aucun gain annoncé').toContainEqual(expect.stringMatching(/se désengage \(Esquive réussie\)\.$/));
     expect(faitsDe(banc.getState().battle!.log.map((l) => l.entree)), 'la perte est dite au journal').toContainEqual(expect.objectContaining({ genre: 'avantage', cible: E[0].id, valeur: -1, total: 0 }));
   });
 
@@ -200,5 +222,43 @@ describe('Momentum au cœur 5e, à la taverne (Middenball, NADJ 16 l.119)', () =
   it('la manche perdue en Corps à corps (Bagarre) fait perdre le Momentum ; en Athlétisme, non (CRB 037 l.17)', () => {
     expect(apresUneManchePerdue(0), 'Bagarre').toBe(0);
     expect(apresUneManchePerdue(1), 'Athlétisme').toBe(1);
+  });
+
+  it.each<[string, () => ReturnType<typeof catalogueDuJeu5e>, string[]]>([
+    ['au cœur 5e, le Codex nomme le Momentum', () => CAT_5E, ['gagne 1 Momentum', 'voit son Momentum porté à au moins 1', "donne +1 Momentum à qui l'attaque", 'dépense 1 de Momentum', 'perd tout son Momentum']],
+    ['au cœur 4e, l’Avantage', () => catalogueDuBanc(), ['gagne 1 Avantage(s)', 'voit son Avantage porté à au moins 1', "donne +1 Avantage à qui l'attaque", "dépense 1 point(s) d'Avantage", 'perd tous ses Avantages']],
+  ])('%s : gain, plancher, subi, dépense (CRB 037 l.11)', (_nom, cat, attendus) => {
+    const ops: GameOp[] = [{ op: 'gainAdvantage', amount: 1 }, { op: 'topUpAdvantage', amount: 1 }, { op: 'incomingAdvantage', mode: 'all', amount: 1 }, { op: 'spendAdvantage', amount: 1 }, { op: 'spendAdvantage' }];
+    expect(ops.map((o) => humanizeOp(o, cat()))).toEqual(attendus);
+  });
+
+  it.each<[string, Catalogue, boolean, number, string]>([
+    ['au cœur 5e, l’Esquive gagnée ne donne rien', CAT_5E, false, 0, 'Mutant manque Héros.'],
+    ['au cœur 5e, la Parade gagnée donne le Momentum', CAT_5E, true, 0, 'Mutant rate son attaque ; Héros gagne +1 Momentum.'],
+    ['au cœur 4e, l’Esquive gagnée donne l’Avantage', catalogueDuBanc(), false, 0, 'Mutant rate son attaque ; Héros gagne +1 Avantage.'],
+    ['au cœur 4e, la Parade gagnée d’un porteur du vol d’Avantage prend les 3 de l’attaquant', CATALOGUE_DU_VOL, true, 3, 'Mutant rate son attaque ; Héros gagne +3 Avantage.'],
+  ])('le coup manqué ne dit le gain du défenseur que s’il a eu lieu, %s (LDB 13 l.123 ; CRB 037 l.11)', (_nom, cat, parade, elanDeLAttaquant, attendu) => {
+    const b = ouvrirLeBanc({ catalogue: cat });
+    ouvrirLeCombat(b, testScene(), [heroDuDuel()], 'enc-mutants');
+    const { combatants } = b.getState().battle!;
+    const H = combatants.find((c) => c.kind === 'heros')!;
+    const E = combatants.find((c) => c.kind === 'ennemi')!;
+    if (elanDeLAttaquant) {
+      H.talents = [...(H.talents ?? []), { talentId: VOL_D_AVANTAGE, times: 1 }];
+      poserLElan(E, elanDeLAttaquant);
+    }
+    const defense = { label: 'Défense', difficulty: 'intermediaire', base: 60, target: 60, roll: 12, success: verdictFixe(true), sl: drFixe(3), mods: [], mode: parade ? 'parade' : 'esquive' };
+    const res = {
+      hit: false, attackerRoll: 64, defenderRoll: 12, netSL: -3, critical: false, advantageTo: 'defenseur', defenderDefeated: false,
+      issue: { id: 'manque', attaquant: nomDe(E), cible: nomDe(H) }, ...(parade ? { parryWeapon: MELEE } : {}),
+      attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll: 64, success: verdictFixe(false), sl: drFixe(-1), mods: [] }, defenderDetail: defense,
+    } as unknown as AttackResult;
+    const charges: EntreeDuCoup[] = [];
+    const lache = bus.on(EVT.ANIM_ATTACK, (p) => { if ('coup' in p) charges.push(p.coup); });
+    applyAttackResult(b.getState, b.setState, E, H, MELEE, res);
+    lache();
+    const coup = b.getState().battle!.log.map((l) => l.entree).filter((e) => e.sorte === 'coup');
+    expect(coup.map(texteRedige).map((l) => l.replace(nomDe(E), 'Mutant').replace(nomDe(H), 'Héros'))).toEqual([attendu]);
+    expect(charges, 'la charge du rendu porte l’entrée du journal').toEqual(coup);
   });
 });

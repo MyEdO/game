@@ -22,7 +22,7 @@ import {
 } from './combatFlow';
 import { tenuParUnHumain } from './sieges';
 import { bouclierDuBinomeEnJeu } from './combat/surnombre';
-import { avantageDiffere } from './combat/advantagePool';
+import { avantageDiffere, coupDApresLElan } from './combat/advantagePool';
 import type { FaitApplique } from '../engine/faits';
 import {
   LOCALISATIONS_DE_COUP,
@@ -230,8 +230,8 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const inversion = FLOWS.attaque.reverseAvailable(get) ? { apercu: FLOWS.attaque.reversePreview(get) } : null;
   const bloque = apercu && (apercu.blocked || !apercu.inRange) ? t(apercu.blocked ? 'attaque.sansLigneDeVue' : 'attaque.horsDePortee') : null;
   const defenseAttendue = !!res && surfacedDefensePending(s, attaquant, cible, arme, pa);
-  const bascule = (reglage: ReglageDu<'attaque'>, active: boolean, note: string | null): BasculeNommee => ({ geste: gesteDuReglage('attaque', reglage), libelle: libelleDuReglage('attaque', reglage), active, note });
-  const choix = <V extends string>(reglage: ReglageDu<'attaque'>, choisie: V | null, options: ChoixNomme<V>['options']): ChoixNomme<V> => ({ geste: gesteDuReglage('attaque', reglage), libelle: libelleDuReglage('attaque', reglage), choisie, options });
+  const bascule = (reglage: ReglageDu<'attaque'>, active: boolean, note: string | null): BasculeNommee => ({ geste: gesteDuReglage('attaque', reglage), libelle: libelleDuReglage('attaque', reglage, cat), active, note });
+  const choix = <V extends string>(reglage: ReglageDu<'attaque'>, choisie: V | null, options: ChoixNomme<V>['options']): ChoixNomme<V> => ({ geste: gesteDuReglage('attaque', reglage), libelle: libelleDuReglage('attaque', reglage, cat), choisie, options });
   const viser = ligneDeRegle('viser-une-localisation', 'localisation', undefined, cat);
   const localisations = (l: HitLocation): { valeur: HitLocation; libelle: string } =>
     ({ valeur: l, libelle: viser ? t('attaque.lieuVise', { lieu: locationLabel(l, cible.bodyShape), montant: montantAffiche(viser) }) : locationLabel(l, cible.bodyShape) });
@@ -322,7 +322,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
     },
     opposition: res ? oppositionDuCoup(res) : null,
     issue: res && coup && !defenseAttendue
-      ? { genre: coup.compte.critiques.length ? 'critique' : res.hit ? 'degats' : 'attaque', coup: coup.entree, faits }
+      ? { genre: coup.compte.critiques.length ? 'critique' : res.hit ? 'degats' : 'attaque', coup: coupDApresLElan(coup.entree, !res.hit, faits, victime), faits }
       : null,
     defenseAttendue,
     attente: res && defenseAttendue ? t('defense.awaiting', { cible: garanti(nomEnVue(s, cible.id), cible.id, 'cible de l’attaque') }) : null,

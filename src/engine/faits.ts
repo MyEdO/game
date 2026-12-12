@@ -7,6 +7,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import type { SensDuPrix } from './bargain';
+import type { UniteDElan } from './elan';
 import type { ChampsDesReserves } from './modeleDeProgression';
 import type { Designe, EntreeDuJournal, SourceDuFait } from './journal';
 import type { Money, Status } from './money';
@@ -53,6 +54,8 @@ export interface FaitDeBlessures extends FaitSurUneCible {
 /** Avantage gagné, complété ou dépensé. */
 export interface FaitDAvantage extends FaitSurUneCible {
   genre: 'avantage';
+  /** L'unité de l'élan du cœur de la partie (`faitDElan`). */
+  unite: UniteDElan;
   /** Variation signée. */
   valeur: number;
   /** Avantage après le fait. */

@@ -799,31 +799,18 @@ function refuserSiNonRebatissable(ctx: OpsCtx): void {
   if (ctx.onOpposingAdvantage && !ctx.caster) throw new Error('#1508 — `onOpposingAdvantage` porté sans porteur `caster` : la reprise ne saurait pas le rebâtir.');
 }
 
-/**
- * OUVRE à la porte UN dé demandé par des ops (#1508) — étape à DÉ NU appendue à la séquence en vol,
- * possédée par la CIBLE (une magnitude SUBIE se joue au siège de qui la subit), posable sous
- * « Dés fixés » comme n'importe quelle table. L'applier `operationsDe` enchaîne le dé suivant, ou applique.
- *
- * UN dé à la fois, et c'est la doctrine du slot : une conséquence à dé s'APPEND à la cascade qui la
- * produit (`pushDie`), jamais une fenêtre neuve ni une grappe mintée d'avance — le dé suivant peut
- * dépendre de ce que le précédent a posé.
- *
- * IDENTITÉ de la grappe : l'ID de sa PREMIÈRE étape, que `pushDie` rend unique par l'index d'append.
- * Le premier dé n'écrit donc AUCUN `opsDeGroupe` (il est son propre groupe, `groupeDe` ci-dessous) ; les
- * suivants portent celui-là. Deux grappes ouvertes sur le même acteur au même instant de jeu restent
- * ainsi distinctes, et chaque dé montré est celui que sa propre feuille applique.
- *
- * CONTEXTE : porté (`porterOpsCtx`), rebâti à la reprise (`ctxRepris`). La partition est TOTALE au type
- * (`engine/ops`), donc rien ne se perd en silence.
- */
+/** OUVRE à la porte UN dé demandé par les ops de `cible`, au porteur qui le jette : l'auteur de l'effet pour un dé posé
+ *  (`DemandeDe.posee`), la cible sinon. #1508 ; `.claude/rules/moteur-et-flux.md` */
 function ouvrirDesDOps(set: SetFn, cible: Combatant, ops: GameOp[], ctx: OpsCtx, demande: DemandeDe, groupe?: string): void {
+  const porteur = demande.posee ? ctx.caster ?? cible : cible;
   const spec = {
     id: `operationsDe-${cible.id}-${demande.cle}`,
     kind: 'operationsDe',
     label: demande.libelle,
-    actorId: cible.id,
+    actorId: porteur.id,
     meta: {
       differeLaSuite: true,
+      ...(porteur.id !== cible.id ? { choiceTargetId: cible.id } : {}),
       operationsDe: ops,
       opsDeCle: demande.cle,
       ...(groupe ? { opsDeGroupe: groupe } : {}),
@@ -3369,9 +3356,10 @@ export const TABLES = {
      * Les dés déjà tombés se relisent sur les ÉTAPES SŒURS de la séquence (même grappe) : rien n'est
      * recopié dans le `meta`, donc rien ne peut diverger de ce que la fenêtre a montré.
      */
-    operationsDe: (get, set, step, hero, sctx) => {
+    operationsDe: (get, set, step, porteur, sctx) => {
       const ops = opsDeLEtape(step);
       if (!ops || (!step.de?.result && !step.table?.result)) return;
+      const hero = step.meta?.choiceTargetId ? porteurParId(get(), step.meta.choiceTargetId) : porteur;
       // Cible introuvable = conséquence PERDUE : elle se DIT, comme la coque disparue (`ctxRepris`).
       if (!hero) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       const ctx = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: { auteurId: null } });

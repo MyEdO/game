@@ -99,6 +99,10 @@ export function inBattleId(battle: Pick<BattleState, 'combatants'> | null, id: s
   return id == null ? undefined : battle?.combatants.find((c) => c.id === id);
 }
 
+/** Le combattant `id` tient-il le Turn courant de `battle` ? */
+export const tientLeTour = (battle: Pick<BattleState, 'order' | 'turn'> | null | undefined, id: string | null | undefined): battle is BattleState =>
+  !!battle && battle.order[battle.turn] === id;
+
 /** Les corps du couple de `c` en combat, `c` en tête : lui seul, ou avec sa monture s'il est cavalier, son cavalier s'il
  *  est monture chevauchée. LDB 14 l.179 ; CRB 032 l.53 */
 export function corpsDuCouple(battle: Pick<BattleState, 'combatants'> | null, c: Combatant): Combatant[] {

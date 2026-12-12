@@ -86,7 +86,7 @@ describe('Taillade (XA) — l’Indice de l’arme est le COÛT en Avantages du 
     banc.getState().jetValider('cascade');
   }
 
-  it('cimeterre (1A) : Hémorragique automatique + OFFRE de dépenser 1 Avantage, libellée « (1 Av) »', () => {
+  it('cimeterre (1A) : Hémorragique automatique + OFFRE de dépenser 1 Avantage, libellée « (1 Av.) »', () => {
     const { H, E } = setup();
     poserLElan(H, 2);
     porterUnCritique(H, E, armeDuCatalogue('cimeterre'));
@@ -96,7 +96,7 @@ describe('Taillade (XA) — l’Indice de l’arme est le COÛT en Avantages du 
     const etape = pc.participants[pc.cursor];
     expect(etape.kind).toBe('choixDeclenche');
     expect(etape.actorId, 'le DÉCIDEUR est le porteur de l’arme, pas la victime').toBe(H.id);
-    expect(etape.options?.map((o) => o.label)).toEqual(['Ouvrir la plaie (1 Av)', 'Renoncer']);
+    expect(etape.options?.map((o) => o.label)).toEqual(['Ouvrir la plaie (1 Av.)', 'Renoncer']);
   });
 
   it('cimeterre (1A), OUI : −1 Avantage et un 2ᵉ État Hémorragique', () => {
@@ -119,13 +119,13 @@ describe('Taillade (XA) — l’Indice de l’arme est le COÛT en Avantages du 
     expect(cible(H.id)!.advantage).toBe(2);
   });
 
-  it('pertuisane/fauchard (2A) : le coût suit l’Indice — « (2 Av) » et −2 Avantages', () => {
+  it('pertuisane/fauchard (2A) : le coût suit l’Indice — « (2 Av.) » et −2 Avantages', () => {
     const { H, E } = setup();
     poserLElan(H, 3);
     porterUnCritique(H, E, armeDuCatalogue('pertuisane-fauchard'));
 
     const pc = banc.getState().pendingCascade!;
-    expect(pc.participants[pc.cursor].options?.[0].label).toBe('Ouvrir la plaie (2 Av)');
+    expect(pc.participants[pc.cursor].options?.[0].label).toBe('Ouvrir la plaie (2 Av.)');
     repondre('oui');
     expect(hemorragies(cible(E.id))).toBe(2);
     expect(cible(H.id)!.advantage).toBe(1);
@@ -141,8 +141,8 @@ describe('Taillade (XA) — l’Indice de l’arme est le COÛT en Avantages du 
   }
 
   it.each([
-    ['Base', 'base', 'Ouvrir la plaie (2 Av)'],
-    ['Escrime', 'escrime', 'Ouvrir la plaie (1 Av)'],
+    ['Base', 'base', 'Ouvrir la plaie (2 Av.)'],
+    ['Escrime', 'escrime', 'Ouvrir la plaie (1 Av.)'],
   ])('sabre à pied avec Corps à Corps (%s) : l’arme tirée porte l’Indice du maniement', (_nom, spec, offre) => {
     const { H, E } = setup();
     poserLElan(H, 3);
@@ -255,12 +255,12 @@ describe('Taillade (XA) — l’Indice de l’arme est le COÛT en Avantages du 
  * Déstabilisante (AA 08 l.83) — coût LITTÉRAL de 2 Avantages sur le même nœud `choice` générique :
  * le passage de Taillade au template `$indice` ne doit rien changer au porteur à coût fixe.
  */
-describe('Déstabilisante — le choix à coût LITTÉRAL reste offert et libellé « (2 Av) »', () => {
+describe('Déstabilisante — le choix à coût LITTÉRAL reste offert et libellé « (2 Av.) »', () => {
   beforeEach(() => {
     banc.getState().ensemencerLeTirage(7);
   });
 
-  it('une touche avec un fléau d’armes ouvre le choix « Renverser (2 Av) »', () => {
+  it('une touche avec un fléau d’armes ouvre le choix « Renverser (2 Av.) »', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
     banc.setState({ party: [hero] });
     banc.getState().lancerLaScene(testScene());
@@ -278,6 +278,6 @@ describe('Déstabilisante — le choix à coût LITTÉRAL reste offert et libell
     });
     const pc = banc.getState().pendingCascade!;
     expect(pc.participants[pc.cursor].kind).toBe('choixDeclenche');
-    expect(pc.participants[pc.cursor].options?.[0].label).toBe('Renverser (2 Av)');
+    expect(pc.participants[pc.cursor].options?.[0].label).toBe('Renverser (2 Av.)');
   });
 });

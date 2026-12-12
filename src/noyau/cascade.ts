@@ -2095,7 +2095,7 @@ export function fenetreDesParticipants(s: Jeu & Partial<CatalogueDeLaPartie>): {
     !!declarationDuReglageNomme(flux, reglage) && !fermetureDuReglage(() => s, flux, reglage, etape.jet ? undefined : etape.id);
   const voie = etape.voies && etape.voie !== undefined && offert('voie') ? {
     voie: {
-      geste: gesteDuReglage(flux, 'voie'), libelle: libelleDuReglage(flux, 'voie'), choisie: etape.voie,
+      geste: gesteDuReglage(flux, 'voie'), libelle: libelleDuReglage(flux, 'voie', catalogueDu(s)), choisie: etape.voie,
       options: Object.keys(etape.voies).map((cle) => ({ valeur: cle, libelle: libelleDuTeste(testeDeLaCle(cle), catalogueDu(s)) })),
     },
   } : null;
@@ -2118,7 +2118,7 @@ export function fenetreDesParticipants(s: Jeu & Partial<CatalogueDeLaPartie>): {
   return {
     ...voie,
     participants: {
-      geste: gesteDuReglage(flux, 'participants'), libelle: libelleDuReglage(flux, 'participants'), choisies,
+      geste: gesteDuReglage(flux, 'participants'), libelle: libelleDuReglage(flux, 'participants', catalogueDu(s)), choisies,
       options: membres.map((x) => ({ ...optionDe(x), libelle: nomOuAbsence(porteurParId(s, x), 'heros', x) })),
     },
   };

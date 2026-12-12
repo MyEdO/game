@@ -13,6 +13,7 @@ import { advanceTurn, applyAttackResult, finalizeBattle, maybeOpenDefense } from
 import { bestDefenseMode } from './combatManeuvers';
 import { offresDeLActif } from './actionRegistry';
 import { fenetreDeDefense } from './fenetreDeDefense';
+import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { battleRng } from './battleRng';
 import { armeDeMainPrincipale, rollMeleeAttacker, type AttackResult, type RollBreakdown } from '../engine/combat';
@@ -26,7 +27,7 @@ import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { isEngagedWith, setEngaged } from '../engine/engagement';
-import { effetActif } from '../engine/conditions';
+import { effetActif, loseWounds } from '../engine/conditions';
 import { EFFET_BATTU, applyActiveEffect } from '../engine/effetsActifs';
 import { t } from '../i18n';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -147,6 +148,14 @@ describe('La touche sans Dégâts au cœur 5e', () => {
       expect(banc.getState().pendingDefense?.mode, 'la Parade est refusée').toBe('esquive');
     });
 
+    it.each<[string, Catalogue['composition'] | undefined]>([['au cœur 4e', undefined], ['au cœur 5e', CAT_5E.composition]])('le héros Bestial n’a que l’Esquive à sa fenêtre de Défense, %s (LDB 85 l.59 ; CRB 115 l.23)', (_nom, composition) => {
+      const bestial = { id: 'bestial-de-test', type: 'traits', label: 'Bestial de test', source: { book: 'livre-de-base', page: 1 }, capabilities: { bestial: true } };
+      const { H: [H], E } = duel(catalogueAvec({ 'traits.json': [bestial] } as never, composition));
+      vif(H).traits = [...(vif(H).traits ?? []), { id: bestial.id }];
+      expect(maybeOpenDefense(banc.getState, banc.setState, vif(E), vif(H), MELEE), 'la fenêtre s’ouvre').toBe(true);
+      expect(banc.getState().pendingDefense?.modes).toEqual(['esquive']);
+    });
+
     it.each<[string, number, number]>([['pendant son Turn', 0, 2], ['hors de son Turn', 1, 1]])('posé %s, l’effet battu dure jusqu’à la fin du prochain Turn du porteur', (_nom, tour, fins) => {
       const { H: [H], E } = duel(CAT_5E, [heroDuDuel(), heroDuDuel()]);
       apprendre(vif(H), 'battement');
@@ -185,6 +194,22 @@ describe('La touche sans Dégâts au cœur 5e', () => {
         else advanceTurn(banc.getState, banc.setState);
       }
       expect([battu(E), banc.getState().battle!.round - round], 'échu au premier Turn sauté de H').toEqual([false, premier ? 1 : 0]);
+    });
+
+    it('l’auteur sorti de l’ordre au terme de son invocation : l’effet battu échoit avec lui (CRB 021 l.63)', () => {
+      const { H: [H, H2], E } = duel(CAT_5E, [heroDuDuel(), heroDuDuel()]);
+      apprendre(vif(H), 'battement');
+      banc.getState().basculerLeModeDeTouche('battement');
+      frapper(H, E, coup(true));
+      expect(battu(E), 'prémisse : E battu jusqu’à la fin du prochain Turn de H').toBe(true);
+      const round = banc.getState().battle!.round;
+      vif(H).summon = { byId: H2.id, expiresAtRound: round + 1 };
+      for (let i = 0; i < 6 && banc.getState().battle!.round === round; i++) {
+        draineCascade(banc.getState, 30);
+        if (banc.getState().pendingRoundStart) banc.getState().fenetreValider('debutDuRound');
+        else advanceTurn(banc.getState, banc.setState);
+      }
+      expect([banc.getState().battle!.order.includes(H.id), battu(E)], 'H renvoyé, l’effet échu').toEqual([false, false]);
     });
 
     it('la fin du combat retire l’effet battu', () => {
@@ -256,6 +281,14 @@ describe('La touche sans Dégâts au cœur 5e', () => {
       expect(banc.getState().pendingDefense?.shieldReaction, 'les Dégâts ne sont pas une réaction du CRB').not.toBe('degats');
       banc.getState().jetRegler('defense', 'porteBouclier', 'repousser');
       expect(banc.getState().pendingDefense?.shieldReaction).toBe('repousser');
+      expect(fenetreDeDefense(banc.getState())?.porteBouclier?.libelle, 'le coût dit en Momentum').toBe('Porte-bouclier (1 Momentum)');
+    });
+
+    it('en défense sans Momentum, la poussée se refuse en nommant le Momentum', () => {
+      const { H: [H], E } = porteBouclier(CAT_5E, 0);
+      expect(maybeOpenDefense(banc.getState, banc.setState, vif(E), vif(H), MELEE), 'la fenêtre s’ouvre').toBe(true);
+      const repousser = fenetreDeDefense(banc.getState())?.porteBouclier?.options.find((o) => o.valeur === 'repousser');
+      expect(repousser?.refus).toBe(`Il faut 1 Momentum : ${vif(H).label} en a 0.`);
     });
 
     it.each<[string, 'parade' | 'esquive', string | undefined]>([['la Parade à l’épée', 'parade', 'epee'], ['l’Esquive', 'esquive', undefined]])('en défense, bouclier tenu, %s offre la réaction', (_nom, reaction, arme) => {
@@ -577,6 +610,52 @@ describe('La touche sans Dégâts au cœur 5e', () => {
       frapper(E, H, coupA(6));
       draineCascade(banc.getState, 30, dispersion);
       expect([vif(H).wounds.current < blessures, tient(H, arme), vif(E).modeDeTouche]).toEqual([true, true, undefined]);
+    });
+  });
+  describe('Politique de l’IA : le mode de touche qu’elle arme par le geste du joueur, puis frappe', () => {
+    /** La fixture d'un cas : H, la cible, E, l'IA, et les autres héros du duel. */
+    type Prep = (H: Combatant, E: Combatant, autres: Combatant[]) => void;
+    /** Les modes que l'IA E, aux Talents `talents`, arme au geste du joueur contre H à son Turn, et le mode qu'elle porte
+     *  à sa frappe. */
+    function armesDeLIA(talents: string[], prep: Prep = () => {}, party: Combatant[] = [heroDuDuel()]): [string[], string | null] {
+      const { H: [H, ...autres], E } = duel(CAT_5E, party);
+      for (const id of talents) apprendre(vif(E), id);
+      vif(E).size = vif(H).size;
+      prep(vif(H), vif(E), autres.map(vif));
+      const verbe = banc.getState().basculerLeModeDeTouche;
+      const appels: string[] = [];
+      banc.setState({ basculerLeModeDeTouche: (m) => { appels.push(m); verbe(m); } });
+      jouerLeTourDeLIA(banc, H.id, E.id);
+      expect([banc.getState().pendingDefense?.attackerId, banc.getState().pendingDefense?.defenderId], 'E frappe H').toEqual([E.id, H.id]);
+      return [appels, vif(E).modeDeTouche ?? null];
+    }
+    /** Les actions de mode de touche que la barre ouvre à E à son Turn. */
+    const modesOfferts = (E: Combatant): string[] => {
+      auTourDe(E);
+      return offres(E).flatMap((o) => (o.gate.ok && o.def.modeDeTouche ? [o.def.modeDeTouche] : [])).sort();
+    };
+
+    it.each<[string, string[], Prep | undefined, string[]]>([
+      ['le Désarmement contre un héros armé', ['desarmer'], undefined, ['desarmement']],
+      ['rien contre un héros désarmé', ['desarmer'], (H) => { H.weapons = []; }, []],
+      ['le Battement contre un héros qui pare', ['battement'], (H) => { expect(bestDefenseMode(H, CAT_5E), 'prémisse : H pare').toBe('parade'); }, ['battement']],
+      ['rien au Battement contre un héros qui ne pare pas', ['battement'], (H) => { H.skills = [...H.skills.filter((sk) => sk.id !== 'esquive'), { id: 'esquive', advances: 60, characteristic: 'agilite' }]; expect(bestDefenseMode(H, CAT_5E), 'prémisse : H esquive').toBe('esquive'); }, []],
+      ['jamais la Repousse', ['porte-bouclier'], (_H, E) => { E.weapons = [MELEE, BOUCLIER]; poserLElan(E, 1); expect(modesOfferts(E), 'prémisse : offerte').toEqual(['repousse']); }, []],
+      ['le Désarmement avant le Battement quand les deux s’offrent', ['desarmer', 'battement'], (_H, E) => { expect(modesOfferts(E), 'prémisse : les deux offerts').toEqual(['battement', 'desarmement']); }, ['desarmement']],
+    ])('%s', (_nom, talents, prep, armes) => {
+      expect(armesDeLIA(talents, prep)).toEqual([armes, armes[0] ?? null]);
+    });
+
+    it('rien contre le héros plus grand qu’elle frappe, même quand un autre héros Engagé ouvre les modes', () => {
+      const prep: Prep = (H, E, [A]) => {
+        H.size = 'grande';
+        loseWounds(H, H.wounds.current - 1, null, [], null, CAT_5E);
+        A.pos = { x: E.pos!.x, y: E.pos!.y + 1 };
+        A.weapons = [MELEE];
+        setEngaged(A, E);
+        expect(modesOfferts(E), 'prémisse : les modes s’ouvrent par A').toEqual(['battement', 'desarmement']);
+      };
+      expect(armesDeLIA(['desarmer', 'battement'], prep, [heroDuDuel(), allieAdjacent()])).toEqual([[], null]);
     });
   });
 });

@@ -185,6 +185,7 @@ import { equipementDuPlan, pasDuPlan } from '../monde/planDuNiveau';
 import { terrainStopsOrdonnes } from '../monde/terrain';
 import { pluriel, t as tr, type MsgKey } from '../../i18n'; // alias : `t` est un identifiant local très fréquent ici (traits, talents, tables)
 import type { EtatDeclare } from '../../data/schemas/defs-scenes/formes-d-etat';
+import { libelleDElan } from '../../engine/elan';
 
 /** Les états de campagne du Codex : aucun. Le Codex ne projette que `src/data`, jamais une couche de
  *  campagne (#767) — ses conditions `etat` se disent par leur id. */
@@ -1814,7 +1815,7 @@ const CODEX_SPECS = {
       sub: libelleDeValeur(attackKindSchema, m.kind), desc: traitProjectingManeuver(m.id, cat)?.desc,
       meta: facts(
         fact(tr('codex.fiche.activation'), valeurFR(fichierManoeuvres, 'activation', m.activation)),
-        fact(tr('codex.fiche.coutAv'), m.coutEnAvantage),
+        fact(libelleDElan('enTeteDeCout', undefined, cat), m.coutEnAvantage),
         fact(tr('codex.fiche.portee'), m.range ? formatManeuverMeasure(m.range) : null),
         fact(tr('codex.fiche.cible'), valeurFR(fichierManoeuvres, 'ciblage', m.ciblage)),
       ),

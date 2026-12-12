@@ -49,7 +49,7 @@ function setup(targetTraits: { id: string }[], heroArmourCorps = 0): { hero: Com
 /** Résultat d'attaque où le DÉFENSEUR a gagné le Test opposé (advantageTo 'defenseur', netSL > 0). */
 const defenderWins: AttackResult = {
   hit: false, attackerRoll: 70, defenderRoll: 25, netSL: 2, location: 'corps', damage: 0, woundsLost: 0,
-  critical: false, advantageTo: 'defenseur', defenderDefeated: false, issue: TOUCHE_DE_TEST,
+  critical: false, advantageTo: 'defenseur', defenderDefeated: false, issue: { id: 'manque', attaquant: TOUCHE_DE_TEST.attaquant, cible: TOUCHE_DE_TEST.cible },
   defenderDetail: { target: 50, roll: 25, dr: 2 } as never,
 };
 

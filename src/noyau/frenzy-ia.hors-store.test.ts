@@ -4,6 +4,7 @@
  * le Mouvement seul, Charge comprise, dont la frappe est l'attaque gratuite (LDB 15 l.35). Elle entre quand P·S_A ≥
  * S_B. Fixtures sur le vrai `enc-mutants` : le héros du duel en (4,8), le Mutant frénétique à `distance` cases.
  */
+import { tientLeTour } from './monde/combatants';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -96,7 +97,7 @@ function tourDuFrenetique(distance: number, fm: number, de: number, { scene = te
     charge: log.some((l) => l.kind === 'charge'),
     frappe: g().pendingDefense?.attackerId === E.id,
     gratuite: g().pendingDefense?.attackerId === E.id && actionALaCloture === true,
-    tourDeLIA: g().battle!.order[g().battle!.turn] === E.id,
+    tourDeLIA: tientLeTour(g().battle, E.id),
   };
 }
 
@@ -152,7 +153,7 @@ describe('Frénésie IA — entrée par le geste du joueur, puis le tour continu
     expect(t.actionALaCloture, 'aucun Test d’entrée').toBeUndefined();
     expect(t.frenetique).toBe(false);
     if (g().pendingDefense) { g().jetLancer('defense'); g().jetValider('defense'); }
-    banc.jusquA((s) => combatAdvanceBlocked(s) || s.battle!.order[s.battle!.turn] !== t.e.id);
+    banc.jusquA((s) => combatAdvanceBlocked(s) || !tientLeTour(s.battle, t.e.id));
     franchirLeRound(banc, [t.e.id, t.H.id]);
     lancerLeRoundDu(banc);
     expect(g().battle!.order[g().battle!.turn], 'son tour suivant s’ouvre').toBe(t.e.id);

@@ -79,6 +79,7 @@ import { enteteDEffetDeclenche } from './triggerLabels';
 import { attitudeSchema, type Relation as RelationDeFaction } from '../../data/schemas/grammaire/faction';
 import { payeurSchema, type PrixDuChoix, type TenantDesigne } from '../../data/schemas/grammaire/mecanique';
 import type { RefDeLieuEcrite } from '../../data/schemas/grammaire/lieu';
+import { libelleDElan } from '../../engine/elan';
 
 function assertNever(x: never): never {
   throw new Error(`humanize: cas non couvert — ${JSON.stringify(x)}`);
@@ -187,7 +188,7 @@ function formuleEnMots(f: Formula, regles: string[] | null, cat: Catalogue): str
   if ('rolled' in f) return t('codex.f.rolled');
   if ('indiceOf' in f) return t('codex.f.indiceOf');
   if ('stacks' in f) return t('codex.f.stacks');
-  if ('engagedAdvantageGap' in f) return t('codex.f.engagedAdvantageGap');
+  if ('engagedAdvantageGap' in f) return libelleDElan('formuleEcartEngage', undefined, cat);
   if ('woundsDealt' in f) return t('codex.f.woundsDealt');
   if ('blessuresMax' in f) return t('codex.f.blessuresMax');
   if ('corruption' in f) return t('codex.f.corruption');
@@ -375,8 +376,8 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     case 'armeAdverse': return t(neg ? 'codex.c.armeAdverse.non' : 'codex.c.armeAdverse', { arme: libelleDeValeur(armeAdverseSchema, c.is) });
     case 'startleCause': return t(neg ? 'codex.c.startleCause.non' : 'codex.c.startleCause', { cause: t(c.is === 'noise' ? 'codex.c.startleCause.bruit' : 'codex.c.startleCause.magie') });
     case 'woundsDealt': return t('codex.c.woundsDealt', { op: opWord(c.op, neg), valeur: c.value });
-    case 'engagedAdvantageGap': return t('codex.c.engagedAdvantageGap', { op: opWord(c.op, neg), valeur: c.value });
-    case 'engagedAdvantageLead': return t('codex.c.engagedAdvantageLead', { op: opWord(c.op, neg), valeur: c.value });
+    case 'engagedAdvantageGap': return libelleDElan('ecartEngage', { op: opWord(c.op, neg), valeur: c.value }, cat);
+    case 'engagedAdvantageLead': return libelleDElan('avanceEngagee', { op: opWord(c.op, neg), valeur: c.value }, cat);
     case 'foeInLoS': return t(neg ? 'codex.c.foeInLoS.non' : 'codex.c.foeInLoS');
     case 'cibleEnVue': return t(neg
       ? (c.hostiles ? 'codex.c.cibleEnVue.hostile.non' : 'codex.c.cibleEnVue.non')
@@ -585,8 +586,8 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'sinMod': return t(o.amount >= 0 ? 'codex.op.peche.gagne' : 'codex.op.peche.perd', { n: Math.abs(o.amount) });
     case 'corruptionExposure': return o.easeSteps != null ? t('codex.op.abriDeLaCorruption', { n: o.easeSteps, s: pluriel(o.easeSteps) }) : t('codex.op.expositionALaCorruption');
     case 'gainResource': return `${t(o.amount >= 0 ? 'codex.op.gainDeRessource.gagne' : 'codex.op.gainDeRessource.perd', { n: Math.abs(o.amount), res: libelleDeValeur(ressourceDeDestinSchema, o.resource) })}${o.temporary ? t('codex.op.gainDeRessource.temporaire') : ''}`;
-    case 'gainAdvantage': return t('codex.op.gainDAvantage', { n: humanizeFormula(o.amount, cat) });
-    case 'topUpAdvantage': return t('codex.op.avantagePlancher', { n: o.amount === INDICE_TEMPLATE ? t('codex.f.indice') : humanizeFormula(o.amount, cat) });
+    case 'gainAdvantage': return libelleDElan('gain', { n: humanizeFormula(o.amount, cat) }, cat);
+    case 'topUpAdvantage': return libelleDElan('aLaHauteur', { n: o.amount === INDICE_TEMPLATE ? t('codex.f.indice') : humanizeFormula(o.amount, cat) }, cat);
     case 'castPenalty': return effetDeContrecoup(o, cat) + (o.sort ? t('codex.op.malusDIncantation.ouvert') : '') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
     case 'money': {
       const debit = estDebit(o.montant.brass);
@@ -802,7 +803,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'crewTestMod': return t(o.mod >= 0 ? 'codex.op.modificateurDeTestDEquipage.gagne' : 'codex.op.modificateurDeTestDEquipage.subit', { mod: avecSigne(o.mod) });
     case 'fall': return 'table' in o.hauteur ? humanizeFall(o.hauteur.table.id, cat) : t('codex.chute.metres', { m: humanizeFormula(o.hauteur.metres, cat) });
     case 'incomingAttackMod': return t('codex.op.modificateurDAttaqueSubie', { mod: avecSigne(o.amount) });
-    case 'incomingAdvantage': return t('codex.op.avantageSubi', { n: o.amount });
+    case 'incomingAdvantage': return libelleDElan('subi', { n: o.amount }, cat);
     // LDB 10 l.1026 ; LDB 85 l.302
     case 'incomingSpellDRMod': return typeof o.amount === 'number' && o.amount < 0
       ? t('codex.op.modificateurDeDRDeSortSubi.reduit', { n: -o.amount })
@@ -841,7 +842,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'weaponDamageMod': return t('codex.op.modificateurDeDegatsDArme');
     case 'armourPierce': { const categorie = armourBypassCatLabel(o.bypass); return categorie ? t('codex.op.perceArmure.categorie', { n: o.amount, cat: categorie }) : t('codex.op.perceArmure', { n: o.amount }); }
     case 'critOnRoll': return t('codex.op.critiqueSurJet');
-    case 'spendAdvantage': return o.amount == null ? t('codex.op.depenseDAvantage.tout') : t('codex.op.depenseDAvantage', { n: o.amount });
+    case 'spendAdvantage': return o.amount == null ? libelleDElan('depenseTotale', undefined, cat) : libelleDElan('depense', { n: o.amount }, cat);
     case 'light': return t('codex.op.lumiere', { n: o.radiusM });
     case 'visionNocturne': return t('codex.op.visionNocturne', { portee: o.porteeM, extension: o.extensionM });
     case 'intoxicate': return o.tantQuIvre?.length ? t('codex.op.ivresse.effet', { ops: o.tantQuIvre.map((op) => humanizeOp(op, cat)).join(' ; ') }) : t('codex.op.ivresse');
@@ -1011,7 +1012,7 @@ export function humanizeFlow(f: Flow, etats: readonly EtatDeclare[], cat: Catalo
     case 'choix': {
       const cout = coutAvantageTexte(f.coutEnAvantage);
       return t('codex.flow.choix', {
-        cout: cout ? t('codex.flow.choix.cout', { cout }) : '',
+        cout: cout ? t('codex.flow.choix.cout', { cout: libelleDElan('coutEnToutesLettres', { cout }, cat) }) : '',
         invite: f.invite,
         prix: f.prix ? prixLisible(f.prix, cat) : '',
         oui: humanizeFlow(f.oui, etats, cat) || t('codex.flow.rien'),

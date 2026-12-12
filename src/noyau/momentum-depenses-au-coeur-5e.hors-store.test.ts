@@ -19,6 +19,8 @@ import { offresDeLActif } from './actionRegistry';
 import type { Combatant } from '../engine/types';
 import { redigerLEntree } from '../hote/journal';
 import { nomDe } from '../engine/nom';
+import { fenetreDuJeu } from './combatAuto';
+import { libelleDuGeste } from './libelles';
 
 const CAT_5E = catalogueDuJeu5e();
 
@@ -90,6 +92,9 @@ describe('Dépenses du Momentum au cœur 5e', () => {
     poserLElan(E, 1);
     desengager(H, [E]);
     expect(banc.getState().pendingDisengage?.canSacrifice, 'l’option est ouverte').toBe(true);
+    const s = banc.getState();
+    const sacrifier = fenetreDuJeu(s)?.gestes.find((g) => g.flux === 'desengagement' && g.reglage === 'sacrifier');
+    expect(sacrifier && libelleDuGeste(sacrifier, s.catalogue, s), 'la fenêtre nomme le Momentum').toBe('Sacrifier le Momentum');
     banc.getState().jetRegler('desengagement', 'sacrifier', true);
     expect([elanDe(vif(H)), vif(H).engagedWith ?? []]).toEqual([0, []]);
   });

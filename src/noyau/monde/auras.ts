@@ -3,6 +3,7 @@
  * combattant à portée, géométrie de combat (`distanceDeCombat`, relief compris, #805). Le porteur n'est jamais touché ;
  * l'émetteur (trait ou effet) voyage avec chaque op projetée (`PassiveMod.src`, #2097). LDB 85 l.262 ; LRCC 23 l.411
  */
+import { campOf } from '../../engine/relations';
 import { bonusDe } from '../../engine/characteristics';
 import { isOutOfAction } from '../../engine/conditions';
 import type { PassiveMod } from '../../engine/ops';
@@ -33,7 +34,7 @@ export function aurasDuCombat(scene: Scene | null, combatants: readonly Combatan
       const rangeM = bonusDe(src, aura.rangeChar);
       for (const c of combatants) {
         if (c.id === src.id || isOutOfAction(c) || !c.pos) continue;
-        const sameCamp = c.kind === src.kind;
+        const sameCamp = campOf(c) === campOf(src);
         if (aura.affects === 'ennemis' && sameCamp) continue;
         if (aura.affects === 'allies' && !sameCamp) continue;
         if (distanceDeCombat(scene, src, c) * mpt > rangeM) continue;

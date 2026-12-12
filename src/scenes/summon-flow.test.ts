@@ -159,9 +159,9 @@ describe('purgeExpiredSummons', () => {
     const h = harness(battle([c]));
     applySummon(h.get, h.set, c, { creature: { id: loup }, count: 1, allyOfCaster: true }, { rng: desDuTest, rounds: 2, label: 'Hurlement du loup' }); // expiresAtRound = 1 + 2 = 3
     const b = h.state().battle;
-    expect(purgeExpiredSummons(b, 2, catalogue)).toHaveLength(0); // pas encore
+    expect(purgeExpiredSummons(h.get, h.set, b, 2)).toHaveLength(0); // pas encore
     const invoque = garanti(b.combatants.find((x) => x.summon), loup, 'loup invoqué');
-    const gone = purgeExpiredSummons(b, 3, catalogue); // round 3 ≥ 3 → dissipe
+    const gone = purgeExpiredSummons(h.get, h.set, b, 3); // round 3 ≥ 3 → dissipe
     expect(faitsDe(gone), 'LDB 46 l.93 : EXACTEMENT sa sortie de la rencontre, sans ligne').toEqual([{ genre: 'retrait', cible: invoque.id, camp: campOf(invoque), raison: 'finDInvocation', valeur: -1 }]);
     expect(gone.filter((e) => e.sorte === 'ligne')).toEqual([]);
     expect(b.combatants.some((x) => x.summon)).toBe(false);
@@ -174,11 +174,11 @@ describe('purgeExpiredSummons', () => {
     const h = harness(battle([c]));
     applySummon(h.get, h.set, c, { creature: { id: squelette }, count: 2, allyOfCaster: true, despawnIfCasterDown: true }, { rng: desDuTest, rounds: null, label: 'Relever les morts' });
     const b = h.state().battle;
-    expect(purgeExpiredSummons(b, 5, catalogue)).toHaveLength(0); // lanceur debout, pas d'expiration de durée
+    expect(purgeExpiredSummons(h.get, h.set, b, 5)).toHaveLength(0); // lanceur debout, pas d'expiration de durée
     c.conditions = [{ id: 'inconscient', value: 1 }]; // le sorcier tombe
     const squelettes = b.combatants.filter((x) => x.summon);
     expect(squelettes).toHaveLength(2);
-    const gone = purgeExpiredSummons(b, 5, catalogue); // les 2 squelettes s'effondrent
+    const gone = purgeExpiredSummons(h.get, h.set, b, 5); // les 2 squelettes s'effondrent
     expect(faitsDe(gone)).toEqual(squelettes.map((x) => ({ genre: 'retrait', cible: x.id, camp: campOf(x), raison: 'finDInvocation', valeur: -1 })));
     expect(gone.filter((e) => e.sorte === 'ligne')).toEqual([]);
     expect(b.combatants.filter((x) => x.summon)).toHaveLength(0);

@@ -4,7 +4,7 @@
  * Round, Destin, magie de combat. Le propriétaire de l'état l'étale parmi ses actions.
  */
 import { avecSigne } from '../lib/avecSigne';
-import { elanDe, regleDElanJoue, testDeCorpsACorpsRate } from '../engine/elan';
+import { elanDe, fragmentDuGain, libelleDElan, regleDElanJoue, testDeCorpsACorpsRate } from '../engine/elan';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import { atoutsOptionnelsDe } from '../engine/atoutsOptionnels';
 import type { Get, Set } from './flowTypes';
@@ -100,6 +100,7 @@ import {
   openCastOppositionStep,
   castExtraTargets,
   applySurprise,
+  sortirDeLOrdre,
   resolveMovement,
   retenuParLaPeur,
   markActed,
@@ -599,9 +600,9 @@ function applyBatteryVolley(get: Get, set: Set, ship: Combatant, target: Combata
 function applyNavalSurprisePosition(get: Get, set: Set, surprisedSide: 'groupe' | 'ennemis'): void {
   const { battle, scene } = get();
   if (!battle || !scene) return;
-  const surprisedKind = surprisedSide === 'groupe' ? 'heros' : 'ennemi';
-  const ambushers = battle.combatants.filter((c) => estNavire(c, get().catalogue) && c.kind !== surprisedKind && c.pos);
-  const victims = battle.combatants.filter((c) => estNavire(c, get().catalogue) && c.kind === surprisedKind && c.pos);
+  const campSurpris = surprisedSide === 'groupe' ? 'groupe' : 'hostile';
+  const ambushers = battle.combatants.filter((c) => estNavire(c, get().catalogue) && campOf(c) !== campSurpris && c.pos);
+  const victims = battle.combatants.filter((c) => estNavire(c, get().catalogue) && campOf(c) === campSurpris && c.pos);
   if (!ambushers.length || !victims.length) return;
   const mpt = sceneMetresPerTile(scene);
   const gap = Math.max(1, Math.round(75 / mpt)); // ~portée moyenne du canon (MDG 12 l.401)
@@ -1040,16 +1041,10 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!mount) return;
       const lien: Applique = [];
       mountUp(active, mount, lien);
-      // Monture sans tour propre (`isControlledMount`) : la retirer de l'ordre, et décaler le pointeur si son slot
-      // précédait l'actif. LDB 14 l.182 ; CRB 115 l.274
-      const orderPatch: Partial<BattleState> = {};
-      if (isControlledMount(mount, get().catalogue)) {
-        const mIdx = battle.order.indexOf(mount.id);
-        orderPatch.order = battle.order.filter((id) => id !== mount.id);
-        orderPatch.baseOrder = (battle.baseOrder ?? battle.order).filter((id) => id !== mount.id);
-        if (mIdx >= 0 && mIdx < battle.turn) Object.assign(orderPatch, pointeurDeplace(battle, active.id, battle.turn - 1));
-      }
-      set({ battle: { ...battle, ...orderPatch, movementUsed: mountMovement(battle, active, sceneMetresPerTile(get().scene)), action: null, reachable: new Map(), log: [...battle.log, ...lien.map((e) => evDAction('deplacement', 'mise-en-selle', e, active.id))] } });
+      // LDB 14 l.182 ; CRB 115 l.274
+      if (isControlledMount(mount, get().catalogue)) sortirDeLOrdre(get, set, battle, new Set([mount.id]));
+      const apres = get().battle!;
+      set({ battle: { ...apres, movementUsed: mountMovement(apres, active, sceneMetresPerTile(get().scene)), action: null, reachable: new Map(), log: [...apres.log, ...lien.map((e) => evDAction('deplacement', 'mise-en-selle', e, active.id))] } });
       bus.emit(EVT.SCENE_DIRTY);
     },
     mettrePiedATerre: () => {
@@ -1598,7 +1593,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!battle || get().pendingAttack || !preemptShooterIds(get).includes(heroId)) return;
       const hero = garanti(inBattleId(battle, heroId), heroId, 'tireur');
       const target = inBattleId(battle, targetId);
-      if (!target || target.kind === hero.kind || isOutOfAction(target, get().catalogue)) return;
+      if (!target || campOf(target) === campOf(hero) || isOutOfAction(target, get().catalogue)) return;
       // Cible VALIDE seulement (arme à distance + bande de portée + Ligne de Vue) — sinon on N'OUVRE PAS la
       // modale (le tir résolu hors-tour heurterait la cascade). Le refus se DIT au point du geste
       // (`refusVisible`) : le survol, lui, ne montre plus rien sur une cible invalide (arbitrage 2026-08-24).
@@ -1852,7 +1847,7 @@ export function createCombatSlice(get: Get, set: Set) {
       get().fenetreFermer('viseeDeSiege'); // referme le placeur — MÊME porte que la sortie d'interlude
       if (!gunner || isOutOfAction(gunner, get().catalogue) || !canTakeAction(gunner, get().catalogue) || battle.acted) return;
       const aim = battle.combatants
-        .filter((c) => c.kind !== gunner.kind && !isOutOfAction(c, get().catalogue) && c.pos && chebyshev(pt, c.pos) <= sa.radius)
+        .filter((c) => campOf(c) !== campOf(gunner) && !isOutOfAction(c, get().catalogue) && c.pos && chebyshev(pt, c.pos) <= sa.radius)
         .sort((a, b) => chebyshev(pt, a.pos!) - chebyshev(pt, b.pos!))[0];
       if (!aim) {
         const etat = get();
@@ -2360,7 +2355,7 @@ export function createCombatSlice(get: Get, set: Set) {
       // COUTURE UNIQUE (`openSkillTest`) : l'observateur reste l'acteur imposé (`actorId`), et son
       // Test est PERSONNEL — `noSupport` (LDB 09 l.308, LDB 12 l.197).
       openSkillTest(get, set,
-        { skill: { id: skillId }, difficulty: 'intermediaire', label: t('cs.skillAdvantageTest'), noSupport: true, stake: combatStakeRef('competence-avantage', { entryId: skillId, values: { capChar } }, cat) },
+        { skill: { id: skillId }, difficulty: 'intermediaire', label: libelleDElan('testDeCompetence', undefined, cat), noSupport: true, stake: combatStakeRef('competence-avantage', { entryId: skillId, values: { capChar } }, cat) },
         combatConditionCtx(active, {}), EMPTY_FLOW, EMPTY_FLOW,
         { actorId: active.id, combatAdvantage: { combatantId: active.id, cap }, cancellable: true });
     },
@@ -2730,7 +2725,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
               ...b,
               action: null, // LDB 15 l.47
               reachable: moveReachFor(geom, scene, mover.pos!, mountMovement(b, mover, sceneMetresPerTile(scene)), moveEnv(b, geom, get().catalogue), get().catalogue),
-              log: [...b.log, evDAction('fuite', 'desengagement', ligneDeTexte(t('cs.disengageSacrifice', { name: nomDe(mover) })), mover.id)],
+              log: [...b.log, evDAction('fuite', 'desengagement', ligneDeTexte(libelleDElan('sacrifice', { name: nomDe(mover) }, get().catalogue)), mover.id)],
             },
           });
           bus.emit(EVT.SCENE_DIRTY);
@@ -2888,11 +2883,11 @@ export function cloturesDuCombat(get: Get, set: Set) {
         const log = [...b.log];
         if (pd.atk && pd.result && testDeCorpsACorpsRate(pd.atk.success, issueDOppose(pd.result, 'adverse'))) log.push(...perdreToutLElan(foe, 'meleeRate', get().catalogue)); // CRB 037 l.17
         if (pd.result === 'reussite') {
-          campGain(get, mover, 1, 'desengagementReussi'); // LDB 15 l.49
+          const gain = campGain(get, mover, 1, 'desengagementReussi'); // LDB 15 l.49
           mover.gainedAdvThisRound = true;
           // LDB 15 l.49
           for (const f of adversairesEngages({ active: mover, battle: b })) desengagerLeCouple(b, mover, f);
-          log.push(evDAction('fuite', 'desengagement', ligneDeTexte(t('cs.disengageDodge', { name: nomDe(mover) })), mover.id, foe.id));
+          log.push(evDAction('fuite', 'desengagement', ligneDeTexte(t('cs.disengageDodge', { name: nomDe(mover), gain: gain ? t('cs.fragEsquiveGagnante', { gain: fragmentDuGain(gain) }) : '' })), mover.id, foe.id));
           const geom = mountOf(b, mover) ?? mover;
           set({
             battle: { ...b, action: null, reachable: moveReachFor(geom, scene, mover.pos!, mountMovement(b, mover, sceneMetresPerTile(scene)), moveEnv(b, geom, get().catalogue), get().catalogue), log },
@@ -2902,10 +2897,12 @@ export function cloturesDuCombat(get: Get, set: Set) {
           log.push(evDAction('fuite', 'desengagement', ligneDeTexte(t('cs.disengageNeutral', { name: nomDe(mover) })), mover.id, foe.id));
           set({ battle: { ...b, action: null, reachable: new Map(), log } });
         } else {
-          campGain(get, foe, 1, 'desengagementAdverseRate'); // LDB 15 l.49
+          const gainAuLDB = campGain(get, foe, 1, 'desengagementAdverseRate'); // LDB 15 l.49
           foe.gainedAdvThisRound = true;
-          for (const f of adversairesEngages({ active: mover, battle: b })) if (campGain(get, f, 1, 'desengagementAdversesRate')) f.gainedAdvThisRound = true; // CRB 035 l.51
-          log.push(evDAction('fuite', 'desengagement', ligneDeTexte(t('cs.disengageFail', { name: nomDe(mover), foe: nomDe(foe) })), mover.id, foe.id));
+          const gainsAuCRB = adversairesEngages({ active: mover, battle: b }).map((f) => ({ f, gain: campGain(get, f, 1, 'desengagementAdversesRate') })); // CRB 035 l.51
+          for (const { f, gain } of gainsAuCRB) if (gain) f.gainedAdvThisRound = true;
+          const gainDuFoe = gainAuLDB ?? gainsAuCRB.find(({ f }) => f.id === foe.id)?.gain;
+          log.push(evDAction('fuite', 'desengagement', ligneDeTexte(t('cs.disengageFail', { name: nomDe(mover), gain: gainDuFoe ? t('cs.fragGagne', { foe: nomDe(foe), gain: fragmentDuGain(gainDuFoe) }) : '' })), mover.id, foe.id));
           set({ battle: { ...b, action: null, reachable: new Map(), log } });
         }
         bus.emit(EVT.SCENE_DIRTY);

@@ -11,7 +11,6 @@ import {
   arena,
   avecLaLisiere,
   avecRencontres,
-  coupApplique,
   effetsDeLAppel,
   EVT,
   isOutOfAction,
@@ -36,7 +35,7 @@ import { marquesEnVue, ordreEnVue, plateauEnVue, terrainEnVue, type CombattantPr
 import { jouerLaRencontre, type EcouteDeLaRencontre, type IssueDeRencontre, type LotAuSol, type RencontreClose } from './rencontre';
 
 /** Un coup tel que le noyau l'annonce au rendu (`EVT.ANIM_ATTACK`, `ChargeDAttaque`) : `sort`, l'id du sort lancé ;
- *  `coup`, l'entrée d'un coup d'arme appliqué (`coupApplique`), dont les incidents disent ce qui a porté le coup sur sa
+ *  `coup`, l'entrée d'un coup d'arme appliqué (`ChargeDAttaque.coup`), dont les incidents disent ce qui a porté le coup sur sa
  *  cible (tir dévié…). */
 export interface Coup { de: string; vers: string; genre: 'melee' | 'distance' | 'creature' | 'spell'; touche: boolean; blessures: number; sort?: string; coup?: EntreeDuCoup }
 /** Un État qu'un combattant gagne pendant le pas (la `marqueGagnee` d'un État, de la partie). */
@@ -75,7 +74,7 @@ function coupDe(a: ChargeDAttaque): Coup {
     return { ...base, touche, blessures: a.projectile ? a.result.woundsLost ?? 0 : 0, sort: a.spell };
   }
   if (a.kind === 'creature') return { ...base, touche: a.result.hit, blessures: 0 };
-  return { ...base, touche: a.result.hit, blessures: a.result.woundsLost ?? 0, coup: coupApplique(a.result) };
+  return { ...base, touche: a.result.hit, blessures: a.result.woundsLost ?? 0, coup: a.coup };
 }
 
 /** Un adversaire de la rencontre : un ennemi authoré (créature, statbloc, PNJ prédéfini ou de carrière, son camp et son

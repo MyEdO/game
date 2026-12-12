@@ -3,6 +3,9 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { elanDe } from '../engine/elan';
 import { elanFixe } from '../engine/elan.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { fenetreDuJeu } from './combatAuto';
+import { libelleDuGeste } from './libelles';
+import { bibliothequeDe, composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { deDeCombat } from './ouvertureDuTour.testkit';
@@ -213,4 +216,16 @@ describe('manœuvre de créature d’un héros, étape de la cascade (LDB 85)', 
     banc.abandonner();
     expect([banc.getState().pendingCascade, elanDe(vif('h')), vif('e').wounds.current]).toEqual([null, 0, 9]);
   });
+});
+
+it.each<[string, () => Catalogue, string]>([
+  ['au cœur 4e, l’Avantage', () => CAT, 'Avantage dépensé'],
+  ['au cœur 5e, le Momentum', () => composer(bibliothequeDe(CAT), { regles: CAT.composition.regles, coeur: '5e' }), 'Momentum dépensé'],
+])('le réglage de l’élan dépensé d’une manœuvre se nomme dans l’unité du cœur, %s (LDB 85 l.290 ; CRB 037 l.11)', (_nom, cat, attendu) => {
+  banc.recomposer(cat());
+  bataille(porte(REGARD), 5);
+  activer(REGARD);
+  const s = banc.getState();
+  const depense = fenetreDuJeu(s)?.gestes.find((g) => g.flux === 'cascade' && g.reglage === 'avantage');
+  expect(depense && libelleDuGeste(depense, s.catalogue, s)).toBe(attendu);
 });

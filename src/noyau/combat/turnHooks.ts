@@ -22,6 +22,7 @@ import { reconcileAdvantageToPool, creditOpposingAdvantage } from './advantagePo
 import { combatGeomOf, mountMovement } from '../mount';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { distanceDeContact } from '../monde/footprint';
+import { tientLeTour } from '../monde/combatants';
 import { materialiserLaBarre } from '../dispositionConsole';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -230,7 +231,7 @@ export const TABLES = {
     choixDAgir: (get, set, step, hero) => {
       if (!hero) return;
       const battle = get().battle;
-      if (!battle || battle.order[battle.turn] !== hero.id) return; // plus son tour → sans objet
+      if (!tientLeTour(battle, hero.id)) return; // plus son tour → sans objet
       if (step.chosen === 'mouvement') {
         set({ battle: { ...battle, acted: true, reserveTenue: true } });
         return { applique: [entreeDeFait(hero, { genre: 'effet', cible: hero.id, camp: campOf(hero), op: { op: 'loseTurn', what: 'action' }, valeur: 1 })] };

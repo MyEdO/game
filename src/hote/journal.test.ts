@@ -126,7 +126,7 @@ describe('le ton d’un compteur à total suit son sens pour le groupe', () => {
 describe('le journal rédige l’Avantage perdu : en partie, son reste ; à zéro, tous ses Avantages', () => {
   it('une perte partielle dit combien et le reste, une perte à 0 dit tous les Avantages', () => {
     const h = heros();
-    const perte = (valeur: number, total: number) => redigerLEntree(entreeDeFait(h, { genre: 'avantage', cible: h.id, camp: 'groupe', valeur, total }));
+    const perte = (valeur: number, total: number) => redigerLEntree(entreeDeFait(h, { genre: 'avantage', unite: 'avantage', cible: h.id, camp: 'groupe', valeur, total }));
     expect([perte(-1, 2), perte(-2, 1), perte(-3, 0)]).toEqual(['Cobaye perd 1 Avantage (reste 2).', 'Cobaye perd 2 Avantages (reste 1).', 'Cobaye perd tous ses Avantages.']);
   });
 });
@@ -243,7 +243,8 @@ describe('le journal rédige un coup (#4574)', () => {
 
   it('un coup sans touche se dit par son issue', () => {
     expect(redigerLEntree({ sorte: 'coup', issue: { id: 'manque', ...camps } })).toBe('Brawn manque Gobelin.');
-    expect(redigerLEntree({ sorte: 'coup', issue: { id: 'rateEtAvantage', ...camps } })).toBe('Brawn rate son attaque ; Gobelin gagne +1 Avantage.');
+    expect(redigerLEntree({ sorte: 'coup', issue: { id: 'rateEtAvantage', ...camps, unite: 'avantage', n: 1 } })).toBe('Brawn rate son attaque ; Gobelin gagne +1 Avantage.');
+    expect(redigerLEntree({ sorte: 'coup', issue: { id: 'rateEtAvantage', ...camps, unite: 'momentum', n: 3 } })).toBe('Brawn rate son attaque ; Gobelin gagne +3 Momentum.');
     expect(redigerLEntree({ sorte: 'coup', issue: { id: 'echangeNeutre', ...camps } })).toBe("Échange neutre : ni Brawn ni Gobelin ne prend l'avantage.");
     expect(redigerLEntree({ sorte: 'coup', issue: { id: 'horsDePortee', attaquant: camps.attaquant } })).toBe('Brawn : cible hors de portée.');
     // LDB 62 l.272

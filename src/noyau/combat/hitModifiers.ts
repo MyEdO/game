@@ -27,7 +27,7 @@ import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { TraitList } from '../../engine/statEntry';
-import { armeADesarmer, toucheAvecPrise, type AttackResult, type IssueDuCoup, type SuiteDuMode } from '../../engine/combat';
+import { armeADesarmer, toucheAvecPrise, type AttackResult, type SuiteDuMode } from '../../engine/combat';
 import { sizeGap } from '../../engine/size';
 import { pousseeAuBouclierPayable } from './porteBouclier';
 import type { SeuilDeSauvegarde } from '../pendings';
@@ -164,13 +164,13 @@ export function organicProjectile(w: Weapon): boolean {
 
 /** Ce que fait la touche réussie d'un mode : son issue, et ce qu'elle écrit ; `null` quand le mode ne joue pas sur elle
  *  et que la touche garde ses Dégâts. */
-type EffetDuMode = () => { issue: IssueDuCoup; ecrire: () => Applique; suite?: SuiteDuMode } | null;
+type EffetDuMode = () => { issue: AttackResult['issue']; ecrire: () => Applique; suite?: SuiteDuMode } | null;
 
 /** L'effet du mode de touche armé de l'attaquant `l.attacker` quand cette attaque le porte (elle le consomme alors),
- *  `null` sinon. LDB 62 l.272-274 ; CRB 021 l.63 ; CRB 021 l.592 ; CRB 037 l.11 */
+ *  `null` sinon, comme pour une frappe passive. LDB 62 l.272-274 ; CRB 021 l.63 ; CRB 021 l.592 ; CRB 037 l.11 ; LDB 10 l.1037 */
 function modeDeLaTouche(l: LectureDeTouche): EffetDuMode | null {
   const { attacker, weapon, attaque } = l;
-  if (!attacker.modeDeTouche || attaque !== 'melee' || !weapon) return null;
+  if (!attacker.modeDeTouche || attaque !== 'melee' || !weapon || l.res.frappePassive) return null;
   if (attacker.modeDeTouche === 'battement') return () => battement(l);
   if (attacker.modeDeTouche === 'desarmement') return () => desarmement(l);
   const cat = catalogueDu(l.etat);
@@ -208,10 +208,10 @@ function battement({ etat, attacker, target }: LectureDeTouche): ReturnType<Effe
 const DR_DU_DESARMEMENT = 4;
 
 /** Disarm : la frappe de l'attaquant à `DR_DU_DESARMEMENT` ou plus renonce à ses Dégâts, et son après-coup fait perdre à la
- *  cible l'arme tenue (`armeADesarmer`) ; contre une frappe passive, un adversaire de Taille supérieure ou sans arme à
- *  perdre, la touche garde ses Dégâts. CRB 021 l.195 ; CRB 115 l.204-215 */
+ *  cible l'arme tenue (`armeADesarmer`) ; contre un adversaire de Taille supérieure ou sans arme à perdre, la touche garde
+ *  ses Dégâts. CRB 021 l.195 ; CRB 115 l.204-215 */
 function desarmement({ etat, attacker, target, res }: LectureDeTouche): ReturnType<EffetDuMode> {
-  if (res.netSL < DR_DU_DESARMEMENT || res.frappePassive || sizeGap(target.size, attacker.size, catalogueDu(etat)) > 0) return null;
+  if (res.netSL < DR_DU_DESARMEMENT || sizeGap(target.size, attacker.size, catalogueDu(etat)) > 0) return null;
   if (!armeADesarmer(target, res.parryWeapon, catalogueDu(etat))) return null;
   return { issue: { id: 'desarmement', attaquant: nomDe(attacker), cible: nomDe(target) }, ecrire: () => [], suite: 'desarmement' };
 }
