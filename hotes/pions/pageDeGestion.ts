@@ -67,6 +67,9 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote) {
       return;
     }
     if (negoce) {
+      // Le clic remonte ensuite à la commande du noyau, qui redessine le nouveau devis.
+      const offre = (ev.target as Element).closest('.ouvrir-offre:enabled');
+      if (offre && !offre.closest('[inert]')) negoce.selection = 'achat';
       const cible = (ev.target as Element).closest<HTMLElement>('[data-negoce]');
       if (cible && !cible.matches(':disabled') && !cible.closest('[inert]')) {
         negoce.selection = cible.dataset.negoce ?? '';
@@ -142,7 +145,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote) {
           taille?.observe(vue.querySelector('.ecran-plein')!);
           return poserLaVue(vue, 720);
         }
-        const panneaux = dessinerLesZones(v.etape ? { ...v.zones, 'groupe.heros': [] } : v.zones, dessins);
+        const panneaux = dessinerLesZones(v.etape ? { ...v.zones, 'groupe.heros': [] } : v.zones, dessins, disposition);
         vue.innerHTML = message + (v.etape ? etapeDuComptoir(panneaux, v.zones['groupe.heros'], dessins, v.etape.fond) : panneaux);
         return poserLaVue(vue);
       }

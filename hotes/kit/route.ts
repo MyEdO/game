@@ -50,11 +50,12 @@ export function routeDeVoyage(z: ZonesDuTrajet, d: DessinsDeLHote, disposition: 
   const quai = disposition === 'conseil' || disposition === 'relacheATerre';
   const corps = z['fenetre.corps'];
   const paysage = corps.find((e) => e.id === 'scene/paysage');
-  const incident = corps.find((e) => e.id === 'voyage/peril' || e.id === 'voyage/fuite');
+  const course = corps.find((e) => e.type === 'jauge' && e.id.startsWith('poursuite/'));
+  const incident = course ?? corps.find((e) => e.id === 'voyage/peril' || e.id === 'voyage/fuite');
   const enRoute = disposition === 'voyage' || !!incident;
-  if (!recit && !quai && (!enRoute || paysage?.type !== 'paysage')) return '';
+  if (!recit && !quai && (!enRoute || (!course && paysage?.type !== 'paysage'))) return '';
   // Le récit n’a plus la projection de la journée. Son fond est un décor sans date ni météo.
-  const navigation = quai || corps.some((e) => e.type === 'entite' && e.elements.some((l) => l.id === 'mer/bord'));
+  const navigation = course?.id === 'poursuite/mer' || quai || corps.some((e) => e.type === 'entite' && e.elements.some((l) => l.id === 'mer/bord'));
   const couches = paysage?.type === 'paysage' ? paysage.paysage
     : ['ciel-soir', ...(navigation ? ['relief-mer'] : ['relief-montagnes-ombre', 'relief-collines-ombre', 'avant-foret-ombre']), 'voile-coins'];
   const mer = couches.includes('relief-mer');
@@ -82,7 +83,7 @@ export function routeDeVoyage(z: ZonesDuTrajet, d: DessinsDeLHote, disposition: 
   const bord = (navire?.type === 'entite'
     ? `<div class="navire-route">${rubrique({ texte: esc(navire.nom) })}${zone('bord.navire', navire.elements)}${plaque('Postes de bord', 'data-bord="postes"')}</div>` : '')
     + (vent.length ? rubrique({ texte: 'Dernière journée' }) + zone('route.vent', vent) : '');
-  const autre = corps.filter((e) => !e.id.startsWith('bord/') && !vent.includes(e) && !['scene/paysage', 'scene/ciel', 'scene/jour', 'scene/date', 'scene/moment',
+  const autre = corps.filter((e) => !(course && e.type === 'jet') && !e.id.startsWith('bord/') && !vent.includes(e) && !['scene/paysage', 'scene/ciel', 'scene/jour', 'scene/date', 'scene/moment',
     'scene/meteo', 'voyage/titre', 'voyage/carte', 'voyage/frise', 'voyage/reste', 'voyage/cadence'].includes(e.id));
   const gestes = zone('fenetre.gestes', z['fenetre.gestes'].map((g) => {
     if (g.type !== 'choix' || g.id !== 'fenetreChoisir@relacheATerre#accorder') return g;
@@ -90,8 +91,11 @@ export function routeDeVoyage(z: ZonesDuTrajet, d: DessinsDeLHote, disposition: 
       'args' in v.jeu ? { ...v, libelle: v.jeu.args[2] ? 'Accorder la relâche' : 'Refuser la relâche' } : v) };
   }));
   const reglages = zone('fenetre.reglages', z['fenetre.reglages']);
-  const jets = incident ? z['groupe.heros'].flatMap((h) => h.elements.flatMap((e) =>
-    e.type === 'jet' ? [{ ...e, qui: e.qui ?? h.nom }] : [])) : [];
+  const jets = incident ? [
+    ...(course ? corps.filter((e) => e.type === 'jet') : []),
+    ...z['groupe.heros'].flatMap((h) => h.elements.flatMap((e) =>
+    e.type === 'jet' ? [{ ...e, qui: e.qui ?? h.nom }] : [])),
+  ] : [];
   const decisions: string[] = [];
   const cartes = z['groupe.heros'].map((h) => {
     // Les décisions sont à côté de la fiche, jamais des boutons dans son bouton.
@@ -113,7 +117,7 @@ export function routeDeVoyage(z: ZonesDuTrajet, d: DessinsDeLHote, disposition: 
     if (accueil) return accueil;
   }
   // Les pions en pied prennent la place du calque des marcheurs anonymes.
-  const pions = couches.some((c) => c === 'equipage-pied' || c === 'equipage-monture') ? z['groupe.heros'].map((h) => {
+  const pions = course?.id === 'poursuite/terre' || couches.some((c) => c === 'equipage-pied' || c === 'equipage-monture') ? z['groupe.heros'].map((h) => {
     const portrait = h.elements.find((e) => e.type === 'portrait');
     return portrait ? d.figurine?.(portrait.combattant) : '';
   }).join('') : '';
@@ -130,7 +134,7 @@ export function routeDeVoyage(z: ZonesDuTrajet, d: DessinsDeLHote, disposition: 
     cadres += cadreA(CADRES.carton, avis + etape + details + reglages + gestes + postes + suite,
       { ruban: esc(titre), classe: 'recit-route' });
   } else if (interruption) {
-    const sujet = incident?.id === 'voyage/peril' ? 'Péril sur le fleuve' : disposition === 'conseil' ? 'Conseil de bord' : titre;
+    const sujet = course ? titre || 'Poursuite' : incident?.id === 'voyage/peril' ? 'Péril sur le fleuve' : disposition === 'conseil' ? 'Conseil de bord' : titre;
     const choix = jets.length ? `<div class="fiches-route">${cartes.join('')}</div>` : reglages + gestes;
     const fin = zone('route.cadence', trajet) + suite;
     const jet = jets.length ? `<div class="jet-route" ${place(CADRES.fenetre)}>${fenetreDeCombat({

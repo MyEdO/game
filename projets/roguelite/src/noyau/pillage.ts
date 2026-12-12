@@ -25,7 +25,7 @@ export function pillage(o: PartieDeLHote) {
       return { ...action(`fouille/${f.activite}/${g.heros}`, titre, g), choix };
     })),
     ...(maitre ? [{
-      id: 'affronterLeMaitre', titre: 'Affronter le maître du site · ' + maitre.nom,
+      id: DEFI_DU_MAITRE, titre: 'Affronter le maître du site · ' + maitre.nom,
       refus: s.party.some((h) => !isOutOfAction(h, s.catalogue)) ? null : 'Aucun héros en état de combattre.',
       jouer: () => o.partie.entrer({
         scene: { ...maitre.scene, id: s.forgerUnId('scene') },
@@ -35,3 +35,5 @@ export function pillage(o: PartieDeLHote) {
     ...(acces ? [action(acces.geste.verbe, acces.nom, acces)] : []),
   ];
 }
+
+export const DEFI_DU_MAITRE = 'affronterLeMaitre';

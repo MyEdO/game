@@ -182,7 +182,7 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     expect(p.$('[data-zone="fenetre.gestes"]'), 'la fenêtre du repos').toBeTruthy();
     const refus = gesteDuRepos(p.gardee()).refus;
     expect(refus, 'le repos ouvert se refuse').not.toBeNull();
-    expect([p.$('[data-geste="dormir"]')!.hasAttribute('disabled'), p.$('[data-geste="dormir"]')!.dataset.bulle], 'Dormir fermé avec son refus').toEqual([true, refus]);
+    expect(p.$('[data-geste="dormir"]'), 'la fenêtre remplace les commandes du camp').toBeNull();
     p.mener();
     const nuit = p.gardee();
     expect(nuit.lastNightDay, 'la nuit dormie').toBe(Math.floor(nuit.gameTime / (24 * 60)));
@@ -194,6 +194,7 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     p.cliquer(p.jouant((j) => 'suite' in j && j.suite.some((a) => a.type === 'jouerAction' && a.args[1] === 'commercer'))[0] ?? null);
     const bourse = () => toBrass(totalDesBourses(p.gardee().party));
     const avant = bourse();
+    p.cliquer(p.$('[data-negoce^="vente/"]'));
     p.cliquer(p.jouant((j) => 'type' in j && j.type === 'fenetreChoisir' && j.args[1] === 'ajouterALaVente')[0] ?? null);
     p.cliquer(p.$('.vue [data-element="bouton"][data-id="vendre"]'));
     expect(bourse(), 'la vente paie la bande').toBeGreaterThan(avant);
@@ -499,9 +500,9 @@ describe('la bataille de la page malepierre jouée au clic dans l’écran de co
     expect(adverses.flatMap((c) => effectifDeLaCompagnie(apres, c.id)), 'la bande adverse quitte le monde').toEqual([]);
   }, 60_000);
 
-  it('pendant la bataille, Au bourg pressé sur la page ne fait rien : la bataille va à son issue et se solde', () => {
+  it('pendant la bataille, Au bourg est inaccessible : la bataille va à son issue et se solde', () => {
     const { p, avant, combat, racine } = livree();
-    p.geste('bourg');
+    expect(p.$('[data-geste="bourg"]')).toBeNull();
     vi.runAllTimers();
     expect([combat.hidden, mainPosee(racine)], 'l’écran de combat reste ouvert').toEqual([false, true]);
     const compte = jouerAuClic(combat, () => combat.hidden === true);

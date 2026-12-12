@@ -1,5 +1,6 @@
 /** Trois points de reprise du négoce à Swamp Town et au comptoir. La recette suit les commandes du jeu et
  * charge la cogue par la halle. L'avance est réservée à cette partie de démonstration. #6506 */
+import { NOM_DE_VERBE } from '../../../src/hote/verbes.generated';
 import { zonesDeLEcran } from '../../../src/hote/ecran';
 import type { Bouton, Jeu } from '../../../src/hote/elements';
 import { fenetreADessiner } from '../../../src/hote/gestes';
@@ -67,15 +68,16 @@ function halle() {
   const etat = o.partie.etat;
   const { avancer, choisir, jouer, decision } = parcours(o);
   try {
-    for (const id of ['pyramides-des-lianes', 'entrerAuSite', 'fouille/', 'quitterLeSite', 'swamp-town']) choisir(id);
+    for (const id of ['pyramides-des-lianes', NOM_DE_VERBE.entrerAuSite, 'fouille/', NOM_DE_VERBE.quitterLeSite, 'swamp-town']) choisir(id);
     avancer();
     jouer(o.partie.jouerLeFlowDeScene({ label: 'Avance du marchand', flow: flowFromEffects([effetDArgentDuGroupe({ gold: 100 })]) }));
-    choisir('ouvrirLeMarche');
+    choisir(NOM_DE_VERBE.ouvrirLeMarche);
     avancer('marcheDeTerre');
-    const offre = marcheEnVue(etat(), etat().catalogue)?.offres.find((e) => e.id === 'bois-terre');
+    const bois = 'bois-terre';
+    const offre = marcheEnVue(etat(), etat().catalogue)?.offres.find((e) => e.id === bois);
     if (!offre) throw new Error('Bois absent de la halle.');
     jouer({ type: offre.acheter.geste.verbe, args: offre.acheter.geste.args });
-    jouer({ type: 'fenetreChoisir', args: ['marcheDeTerre', 'encombrement', 20] });
+    jouer({ type: NOM_DE_VERBE.fenetreChoisir, args: ['marcheDeTerre', 'encombrement', 20] });
     const achat = sauvegarde(o);
     decision(true);
     decision('acheter');
@@ -92,7 +94,7 @@ function port() {
   const o = ouvrir(2);
   const { avancer, choisir } = parcours(o);
   try {
-    choisir('ouvrirLePort');
+    choisir(NOM_DE_VERBE.ouvrirLePort);
     avancer('port');
     return sauvegarde(o);
   } finally { o.partie.fermer(); }

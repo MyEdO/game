@@ -72,9 +72,11 @@ function catalogueDeLustrie(): string[] {
     '### Carrières et rôles au relais', '',
     'Le groupe de départ comprend une recrue par poste. Au relais, choisissez le poste à pourvoir. L’origine est tirée parmi celles qui donnent accès à ce poste, puis la carrière est tirée selon le poids indiqué dans la colonne de cette origine. Un tiret exclut la carrière du tirage.', '',
     carrieres, '',
-    'Les poids proviennent des colonnes de Lustria 82, lignes 39 à 114. La compagnie fournit les compléments de départ manquants et quatre rations par recrue.', '',
+    // Lustria 82, lignes 39 à 114.
+    'La compagnie fournit les compléments de départ manquants et quatre rations par recrue.', '',
     '### Sites et maîtres', '',
-    'La piste inconnue révèle sa découverte à la première visite. Les autres sites ont une découverte fixe. Le combat contre le maître est facultatif. Les défenses et les fouilles suivent la table de Lustria 84, lignes 44 à 51.', '',
+    // Lustria 84, lignes 44 à 51.
+    'La piste inconnue révèle sa découverte à la première visite. Les autres sites ont une découverte fixe. Le combat contre le maître est facultatif.', '',
     maitres, '',
   ];
 }

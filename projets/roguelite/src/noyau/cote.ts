@@ -14,7 +14,8 @@ export const COLONIE = idDeLieuSchema.parse('colonie-de-lustrie');
 export const RELAIS_DU_COMPTOIR = 'relais-du-comptoir';
 export const SALLE_DU_COMPTOIR = 'salle-du-comptoir';
 
-const source = { book: 'lustria', page: 216, note: 'Lustria 88 l.37-41' };
+// Lustria 88 l.37-41.
+const source = { book: 'lustria', page: 216, note: 'Lignes 37 à 41' };
 const adaptation = 'Coûts de la compagnie sur la côte de Lustrie, valeurs d’adaptation MyEdO/game#6503';
 
 /** Les quatre établissements de la compagnie se paient sur le fret de la colonie. Ils ne portent ni apport ni
@@ -126,7 +127,8 @@ export function carteDeLustrie(cat: Catalogue): WorldMap {
     id: 'cote-de-lustrie', label: 'La côte de Lustrie', depart: { id: COLONIE },
     regions: [{ ...region, label: 'Lustrie', nouveauMonde: true, merChaude: true, savoir: 'lustrie',
       provenanceDuSavoir: { maison: 'La jungle de la côte lustrienne, MyEdO/game#6502.' }, profilDeVoyage: { id: 'lustrie' },
-      provenanceDuProfilDeVoyage: { source: { book: 'lustria', page: 202, note: 'Lustria 83 l.9-17' } } }],
+      // Lustria 83 l.9-17.
+      provenanceDuProfilDeVoyage: { source: { book: 'lustria', page: 202, note: 'Lignes 9 à 17' } } }],
     places: [colonie, ...ports, ...ruines], routes,
   });
 }

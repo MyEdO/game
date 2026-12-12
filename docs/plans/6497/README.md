@@ -27,7 +27,7 @@ Comparer le [récit à l’entrée du site](recit.jpg) et l’[arrivée à Swamp
 
 ## Acheter et vendre
 
-La halle et le port partagent le même registre de cargaison. Choisir le négociant puis le porteur et la quantité. Pour vendre, ouvrir le lot chargé. Les commandes de vente, de braderie et de transfert restent soumises aux conditions du moteur. L’échoppe traite séparément les possessions des héros et le paiement du panier.
+La halle et le port partagent le même registre de cargaison. Choisir le négociant puis le porteur et la quantité. Pour vendre, ouvrir le lot chargé. Sur [téléphone](halle-vente-mobile.jpg), le compte suit la liste des lots. Les commandes de vente, de braderie et de transfert restent soumises aux conditions du moteur. L’échoppe traite séparément les possessions des héros et le paiement du panier.
 
 | Achat en halle | Vente du lot |
 | --- | --- |

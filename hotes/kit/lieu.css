@@ -52,3 +52,21 @@
 @media (max-width:899px) {
   .interlude .ville:has(.enseignes-colonie) { height:auto !important; }
 }
+
+/* Sur le terrain les pions portent une ombre, le halo de sélection reste au plateau. */
+:is(.route-voyage,.halte-de-nuit,.commerce,.silhouette) .figurine .halo { fill:var(--ombre); transform:scale(.7,.32); }
+:is(.route-voyage,.halte-de-nuit,.commerce,.silhouette) .figurine .socle { display:none; }
+
+/* Le dossier reste lisible pendant le choix. Les boutons de validation viennent en dernier. */
+.decision-du-groupe > .fond { display:grid; gap:14px; align-items:start; overflow-wrap:anywhere; }
+.decision-du-groupe .faits { display:grid; gap:8px; }
+.decision-du-groupe [data-zone="fenetre.gestes"] { display:flex; flex-wrap:wrap; gap:8px; align-items:start; }
+.decision-du-groupe :is(form,[data-element="choix"],[data-element="liste"]) { display:flex; gap:6px; flex-wrap:wrap; min-width:0; max-width:100%; align-items:end; }
+.decision-du-groupe :is(.plaque,input,select) { max-width:100%; height:auto; }
+.decision-du-groupe .plaque > div { min-height:32px; white-space:normal; }
+.decision-du-groupe.seance [data-zone="fenetre.reglages"] { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr)); gap:14px; }
+.decision-du-groupe.consequence .faits { border-left:3px solid var(--cire); padding-left:12px; }
+@media (min-width:900px) {
+  .decision-du-groupe:is(.soins,.butin) > .fond:has(.faits):has([data-zone="fenetre.reglages"]) { grid-template-columns:1fr 2fr; }
+  .decision-du-groupe:is(.soins,.butin) [data-zone="fenetre.gestes"] { grid-column:1/-1; }
+}

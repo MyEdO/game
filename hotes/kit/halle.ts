@@ -1,12 +1,15 @@
 /** Les offres, les lots et le chargement communs au port et au marché terrestre. MyEdO/game#6506 */
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import type { Element, Entite } from '../../src/hote/elements';
-import { dessinerLesElements, type DessinsDeLHote } from './elements';
-import { esc, plaque } from './kit';
-import { glose, ligne, rubrique } from './textes';
+import { dessinerLesElements, gesteDuBouton, type DessinsDeLHote } from './elements';
+import { cartouche } from './figures';
+import { cadre, esc, plaque } from './kit';
+import { glose, ligne, nom } from './textes';
 
-const choisir = (id: string, nom: string, actif: boolean) =>
-  plaque(esc(nom), `data-negoce="${esc(id)}" aria-pressed="${actif}"`, { armee: actif, taille: 'petite' });
+const donnee = (e: Entite, id: string) => {
+  const x = e.elements.find((p) => p.id === id);
+  return x?.type === 'puce' ? x.valeur ?? '' : '';
+};
 
 export function halle(z: ZonesDeLEcran, d: DessinsDeLHote, selection: string) {
   const corps = z['fenetre.corps'];
@@ -25,21 +28,32 @@ export function halle(z: ZonesDeLEcran, d: DessinsDeLHote, selection: string) {
   const offre = lot ? undefined : compose ?? offres[0];
   const sujet = lot ?? offre;
   const lieu = valeur('marche/lieu');
-  const rail = choisir('achat', 'Acheter', !lot) + (lots.length ? choisir('vente', 'Vendre', !!lot) : '')
-    + compte(corps.filter((e) => ['bourse', 'marche/stock', 'marche/charge', 'marche/marchandage'].includes(e.id)));
-  const vendeurs = offres.map((o) => `<section class="negociant">${rubrique({ texte: esc(o.nom) })}${compte(o.elements.filter((e) =>
-    ['dispo', 'prix', 'estimation', 'evaluer', 'acheter'].includes(e.id)))}</section>`).join('');
-  const fret = lots.map((l) => {
-    const q = l.elements.find((e) => e.id === 'quantite');
-    return choisir(l.id, l.nom + (q?.type === 'puce' ? ' · ' + q.valeur : ''), l === lot);
+  const choisir = (id: string, texte: string, actif: boolean, icone: string, prix = '') =>
+    plaque(esc(texte), `data-negoce="${esc(id)}" aria-pressed="${actif}"`, {
+      armee: actif, gauche: true, icone: d.icone(icone), prix: esc(prix),
+    });
+  const rail = choisir('achat', 'Acheter', !lot, 'marchand/panier', valeur('marche/stock'))
+    + (lots.length ? choisir('vente', 'Vendre', !!lot, 'interface/balance', valeur('marche/charge')) : '')
+    + compte(corps.filter((e) => ['bourse', 'marche/marchandage'].includes(e.id)));
+  const vendeurs = offres.map((o) => {
+    const achat = o.elements.find((e) => e.id === 'acheter');
+    const fiche = cartouche({ icone: d.icone('marchand/ballot'), nom: esc(o.nom),
+      sous: esc([donnee(o, 'dispo'), donnee(o, 'prix')].join(' · ')) });
+    const lien = achat?.type === 'bouton' ? `<button type="button" class="ouvrir-offre" ${gesteDuBouton(achat)}
+      aria-label="Acheter · ${esc(o.nom)}" aria-pressed="${o === offre}"${achat.refus ? ' disabled' : ''}>${fiche}</button>` : fiche;
+    return cadre(lien, { fond: 'bois', classe: 'etal' });
   }).join('');
+  const fret = lots.map((l) => choisir(l.id, l.nom, l === lot, 'marchand/ballot', donnee(l, 'quantite'))).join('');
   const porteurs = corps.filter((e) => e.id.startsWith('marche/porteur/'));
-  const vide = compte(corps.filter((e) => e.id === 'marche/vide'));
-  const centre = vendeurs + vide + rubrique({ texte: 'Porteurs du groupe' }) + compte(porteurs) + fret;
-  const aide = !sujet ? glose({ texte: 'Aucun lot à traiter ici.' }) : '';
-  const reglages = z['fenetre.reglages'];
-  const detail = (sujet ? rubrique({ texte: esc(sujet.nom) }) : '')
-    + (lot ? compte(lot.elements) : offre ? compte(offre.elements.filter((e) => e.id !== 'acheter' && e.id !== 'evaluer')) : aide)
-    + (!lot ? dessiner(reglages) : '') + dessiner(z['fenetre.gestes']);
+  const cale = porteurs.length || fret ? cadre(cartouche({ nom: 'Transport', sous: 'Porteurs du groupe',
+    icone: d.icone('voyage/charrette') }) + compte(porteurs) + fret, { fond: 'bois', classe: 'cale' }) : '';
+  const centre = vendeurs + compte(corps.filter((e) => e.id === 'marche/vide')) + cale;
+  const entete = sujet ? `<div class="objet-du-devis">${nom({ texte: esc(sujet.nom), taille: 'grand' })}
+    <span>${esc(donnee(sujet, lot ? 'quantite' : 'dispo'))}</span></div>` : '';
+  const detail = entete + (lot ? compte(lot.elements.filter((e) => !['quantite', 'vendre'].includes(e.id)))
+    + dessiner(lot.elements.filter((e) => e.id === 'vendre'))
+    : offre ? compte(offre.elements.filter((e) => !['acheter', 'dispo'].includes(e.id)))
+    : glose({ texte: 'Aucun lot à traiter ici.' }))
+    + (lot ? '' : dessiner(z['fenetre.reglages'])) + dessiner(z['fenetre.gestes']);
   return { titre: 'La halle', sous: lieu, rail, centre, detail, ruban: lot ? 'Le lot' : 'Le chargement' };
 }

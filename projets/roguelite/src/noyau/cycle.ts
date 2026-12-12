@@ -11,7 +11,9 @@ import {
 import { COLONIE, RELAIS_DU_COMPTOIR, SALLE_DU_COMPTOIR } from './cote';
 import { recrues } from './colons';
 import { ouvrirLInterlude, RUINE } from './lustrie';
-import { pillage } from './pillage';
+import { DEFI_DU_MAITRE, pillage } from './pillage';
+
+const enConvalescence = (s: Etat) => s.party.every((h) => isOutOfAction(h, s.catalogue));
 
 type Etat = ReturnType<PartieDeLHote['partie']['etat']>;
 interface Commande {
@@ -67,7 +69,7 @@ function commandes(o: PartieDeLHote, s: Etat, comptoir?: ReturnType<typeof domai
   if (ici.id === COLONIE) {
     offres.push(...recrues(o));
     if (s.party.every((h) => h.dead)) return offres;
-    if (s.party.every((h) => isOutOfAction(h, s.catalogue))) {
+    if (enConvalescence(s)) {
       offres.push({ id: 'convalescence', titre: 'Semaine de convalescence', refus: null, jouer: () => ouvrirLInterlude(o) });
       return offres;
     }
@@ -178,7 +180,7 @@ export function cycle(o: PartieDeLHote): Cycle {
   if (poursuitesEnVue(s).length) return etape('Repousser les poursuivants', 'Choisissez un héros pour protéger la compagnie avant de repartir.');
   if (s.site) {
     const offre = actions.find((a) => a.id.startsWith('fouille/') && !a.refus);
-    if (actions.some((a) => a.id === 'affronterLeMaitre' && !a.refus)) {
+    if (actions.some((a) => a.id === DEFI_DU_MAITRE && !a.refus)) {
       const choix = offre ? 'Essayez « ' + offre.titre + ' » ou affrontez le maître du site.' : 'Affrontez le maître du site ou quittez les lieux.';
       return etape('Franchir les défenses', choix + ' Une fois la voie libre, choisissez un héros pour fouiller.');
     }
@@ -198,7 +200,7 @@ export function cycle(o: PartieDeLHote): Cycle {
   if (fenetre === 'marcheDeTerre' || fenetre === 'port') return etape('Négocier la cargaison', 'Comparez les prix du fret. Les objets des héros se vendent en boutique.');
   if (ici && ici.id !== COLONIE) return etape('Faire commerce', 'Vendez vos objets en boutique ou votre cargaison au marché. Sélectionnez ensuite le comptoir sur la carte pour y passer une semaine.');
   if (s.party.every((h) => h.dead)) return etape('Déroute de la compagnie', 'Choisissez une recrue de secours pour prendre la relève au comptoir, même sans relais.');
-  if (actions.some((a) => a.id === 'convalescence')) return etape('Soigner la compagnie', 'Les survivants sont hors de combat. Passez une semaine au comptoir pour leur permettre de récupérer.');
+  if (libres && ici?.id === COLONIE && enConvalescence(s)) return etape('Soigner la compagnie', 'Les survivants sont hors de combat. Passez une semaine au comptoir pour leur permettre de récupérer.');
   if (s.party.some((h) => h.dead)) {
     const releve = actions.find((a) => a.id.startsWith('recruter/'));
     return etape('Reconstituer la compagnie', releve?.refus ?? 'Au relais, choisissez un rôle pour remplacer un compagnon mort.');

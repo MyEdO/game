@@ -13,6 +13,11 @@ const modules = import.meta.glob<Record<string, unknown>>(['./*.ts', '!./*.test.
  *  du type de l'hôte qui composent les primitives : les éléments de la vue (`Element`), un bouton et les attributs de
  *  son jeu, la carte et le rang d'une entité, les symboles et le décor d'un plan, et le gabarit d'un écran. */
 const OUTILS = new Set([
+  // Les gabarits de gestion composent les primitives à partir des zones du moteur.
+  'commerce', 'lieuDeCommerce', 'suiteDuCommerce', 'contexteDuMarche', 'repriseDuMarche',
+  'enTeteDuComptoir', 'outilsDuComptoir', 'tableauDuComptoir', 'etapeDuComptoir', 'decorDuMarche', 'pagesDeLEchoppe',
+  'halle', 'marchandage', 'menuDePartie', 'halteDeNuit', 'pagesDuPort', 'routeDeVoyage',
+  'decisionDuGroupe', 'vignette', 'frise', 'arrivee', 'bordDuNavire', 'dossier', 'pionDuDecor',
   'filtrerLesDomaines', 'pourLeFiltre',
   'barreDEdition', 'voletsDEdition', 'logiqueDuVoletDeCarte', 'inspecteurDEdition',
   'echelleDeLaScene', 'ancrerLeCadre', 'estUnePlanche', 'choisirUnePlanche', 'choisirUnFichier',

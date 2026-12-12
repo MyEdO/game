@@ -34,7 +34,7 @@ export function escale(etat: Jeu): Entite[] {
     groupe('escale/chantier', bord.nom, [
       bouton('reparer', t('ecran.escale.reparer', { prix: formatMoney(c.reparation.prix) }),
         { type: NOM_DE_VERBE.reparerLeNavire, args: [] }, false, c.reparation.refus),
-      bouton('groupe', t('port.reparerParLeGroupe'), { type: NOM_DE_VERBE.reparerParLeGroupe, args: [] }, false, c.groupe),
+      bouton('groupe', t('port.reparationAutonome'), { type: NOM_DE_VERBE.reparerParLeGroupe, args: [] }, false, c.groupe),
       bouton('carener', t('ecran.escale.carener', { prix: formatMoney(c.carenage.prix) }),
         { type: NOM_DE_VERBE.carenerLeNavire, args: [] }, false, c.carenage.refus),
     ]),
@@ -47,7 +47,7 @@ export function escale(etat: Jeu): Entite[] {
       puce('solde', t('ecran.escale.solde'), formatMoney(r.prix)),
       puce('inscrits', t('ecran.escale.inscrits'), String(r.inscrits)),
       poste(r.id, NOM_DE_VERBE.recruterLEquipage, t('ecran.escale.embaucher'), e.places, r.embaucher),
-      poste(r.id, NOM_DE_VERBE.renvoyerLEquipage, t('ecran.escale.debarquer'), r.inscrits, r.debarquer),
+      poste(r.id, NOM_DE_VERBE.renvoyerLEquipage, t('ecran.escale.renvoi'), r.inscrits, r.debarquer),
     ])),
     groupe('escale/avitaillement', t('ecran.escale.avitailler'), [{
       type: 'formulaire', id: 'avitailler', libelle: t('ecran.escale.avitailler'), verbe: NOM_DE_VERBE.avitaillerLeNavire,

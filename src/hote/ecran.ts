@@ -50,6 +50,7 @@ import {
   semainesDuConseil,
   catalogueDu,
   type Catalogue,
+  pursuitOf,
   taverneEnVue,
   fromBrass,
   libelleDuStatut,
@@ -127,6 +128,7 @@ import {
   type Renvoyable,
   libelleDeLUnite,
 } from '../noyau/index';
+import { NOM_DE_VERBE } from './verbes.generated';
 import { avecSigne } from '../lib/avecSigne';
 import { elision, estUneCle, listeEt, pluriel, t } from '../i18n';
 import { garanti } from '../lib/garanti';
@@ -561,6 +563,17 @@ function surLesCartes(etat: Jeu, p: Projection): { restants: Element[]; parHeros
   return { restants, parHeros };
 }
 
+// Seule la distance publique est projetée. Les tests adverses restent ceux de la cascade.
+function ecartDePoursuite(etat: Jeu, cle: string): Element[] {
+  if (cle !== 'cascade' && cle !== 'voyage') return [];
+  const mer = etat.travelPlan?.sea?.crisis;
+  if (mer?.kind === 'poursuite') return [jauge('poursuite/mer', mer.label, [mer.distance, mer.escapeAt])];
+  const course = pursuitOf(etat);
+  if (!course) return [];
+  const role = t(course.partyRole === 'fleeing' ? 'pursuit.openFleeing' : 'pursuit.openPursuing');
+  return [jauge('poursuite/terre', t('step.manche', { n: String(course.manche), quoi: role }), [course.distance, course.escapeAt])];
+}
+
 /** Le corps de la fenêtre qui tient la main : sur l'étape d'attaque de la cascade, la fenêtre d'attaque
  *  (`fenetreDAttaque`) ; sur son étape de Défense, qui attaque qui (`fenetreDeDefense`) et le jet de sa réaction avant
  *  le dé ; puis les jets de la fenêtre (`jetsEnVue`), l'issue de la Défense, ce que l'étape de la cascade révèle ou
@@ -589,6 +602,7 @@ function corpsDeLaFenetre(etat: Jeu, p: Projection, jetsRestants: Element[]): El
     ...(cle === 'port' ? escale(etat) : []),
     ...voyage(p),
     ...incidentDeNavigation(etat, cle),
+    ...ecartDePoursuite(etat, cle),
     ...recitDuVoyage(etat, p),
     ...herosDeLInterlude(etat, p),
     ...champDeBataille(etat),
@@ -915,7 +929,7 @@ function tablesDeJeu(etat: Jeu & { readonly catalogue?: Catalogue }): Element[] 
         { ...champ('stakeBrass'), type: 'saisieNombre', libelle: t('tavern.miseUnitaire'), valeur: h.mise, min: 1, max: Math.max(1, h.bourse), pas: 1 },
         { ...champ('tablePlayers'), type: 'saisieNombre', libelle: t('tavern.effectif'), valeur: 2, min: 2, max: 12, pas: 1 },
       );
-      return auSiege(etat, { type: 'formulaire', verbe: 'jouerALaTaverne', id, libelle: t('tavern.jouerAvec', { who: h.nom }),
+      return auSiege(etat, { type: 'formulaire', verbe: NOM_DE_VERBE.jouerALaTaverne, id, libelle: t('tavern.jouerAvec', { who: h.nom }),
         refus: premier ? null : h.options[0]?.refus ?? t('tavern.personneDansLaSalle'), focus: false, champs: [
           { type: 'fixe', id: id + '/heroId', nom: 'heroId', optionnel: false, valeur: h.id },
           { ...champ('partie'), type: 'saisieObjet', libelle: `${h.nom} · ${table.test} ${h.score} · ${h.argent}`, champs },
@@ -961,12 +975,15 @@ function detailsDeLaJournee(j: Recit['journees'][number]): Ligne[] {
 }
 
 /** Le dernier vent consigné, lisible aussi en cours de traversée. */
-function navigationDuJour(j: Recit['journees'][number]): Ligne[] {
+function navigationDuJour(j: Recit['journees'][number], meteoSeule = false): Ligne[] {
   const { mer, fleuve } = j;
   const navigation: Ligne[] = [];
   if (mer) {
     navigation.push(
       ligne('mer/temps', t('sv.weatherOfDay', { weather: j.tempsEnMer ?? mer.meteo.vent, from: mer.windFrom, heading: mer.heading })),
+    );
+    if (meteoSeule) return navigation;
+    navigation.push(
       ligne('mer/bord', t('ecran.voyage.bord', { variation: avecSigne(mer.hullDelta), moral: mer.morale, humeur: mer.manann })),
       ligne('mer/restant', t('ecran.voyage.restant', { jours: mer.daysLeft })),
     );
@@ -1215,7 +1232,7 @@ function voyage(p: Projection): Element[] {
     ligne('voyage/titre', t('ecran.voyage.titre', { arrivee: v.vers })),
     carteDuVoyage(v),
     ...evenementsDeRoute(v.evenements),
-    ...(dernier ? navigationDuJour(dernier).filter((l) => l.id === 'mer/temps' || l.id.startsWith('fleuve/')) : []),
+    ...(dernier ? navigationDuJour(dernier, true) : []),
     puce('voyage/reste', t(`distance.${v.unite}`), String(Math.round(v.km - v.fait))),
     ...(v.cadences.length ? [{
       type: 'choix', id: 'voyage/cadence', ton: 'neutre', libelle: t('ecran.voyage.cadence'), focus: false, refus: null,
@@ -1264,7 +1281,7 @@ function marche(p: Projection): Element[] {
     ...m.cargaison.flatMap((c) => c.lots.map((l): Entite => ({
       type: 'entite', id: `lot/${l.uid}`, ton: 'neutre', nom: l.nom,
       elements: [
-        puce('porteur', t('ecran.marche.porteur'), c.nom),
+        puce('porteur', c.nom, enc(l.enc)),
         puce('quantite', t('ecran.marche.quantite'), enc(l.enc)),
         parEnc(l.prixParEnc),
         ...(l.devis && !l.vendre.refus ? [
@@ -1937,8 +1954,8 @@ function dossierDeLaFiche(etat: Jeu, f: FicheDuPorteur, objet: string): Entite[]
   }]));
   for (const g of [b.lieuDuBien, b.selle]) if (g) gestes.push(boutonDeGeste(g.action, t(`ecran.bien.${g.action}`), g.geste, g.refus));
   if (b.embarquer) gestes.push({
-    type: 'liste', id: 'embarquer', libelle: t('ecran.bien.embarquer'), ton: 'neutre', focus: false, refus: b.embarquer.refus,
-    valeurs: b.embarquer.choix.map((c, i) => boutonDeGeste('embarquer/' + i, c.nom, c.geste, c.refus)),
+    type: 'liste', id: 'embarquement', libelle: t(`ecran.bien.${NOM_DE_VERBE.embarquer}`), ton: 'neutre', focus: false, refus: b.embarquer.refus,
+    valeurs: b.embarquer.choix.map((c, i) => boutonDeGeste('embarquement/' + i, c.nom, c.geste, c.refus)),
   });
   if (b.abandon) gestes.push(choisir('abandon', t('ecran.bien.abandonner')));
   const chargement: Element[] = b.lots.map((lot, i) => groupe('lot/' + i, lot.nom, [
@@ -1951,7 +1968,7 @@ function dossierDeLaFiche(etat: Jeu, f: FicheDuPorteur, objet: string): Entite[]
   ]));
   if (b.objets.length) chargement.push(groupe('objets', t('ecran.statbloc.possessions'), b.objets.map((x, i) => ligne('objet/' + i, x))));
   if (b.embarques.length) chargement.push(groupe('abord', t('ecran.bien.aBord'), b.embarques.map((x, i) => groupe('bien/' + i, x.nom, [
-    puce('place', t('ecran.bien.place'), String(x.enc)), boutonDeGeste('debarquer/' + i, t('ecran.bien.debarquer'), x.geste, x.refus),
+    puce('place', t('ecran.bien.place'), String(x.enc)), boutonDeGeste('debarquement/' + i, t(`ecran.bien.${NOM_DE_VERBE.debarquer}`), x.geste, x.refus),
   ]))));
   const volets = [
     groupe('etat', t('ecran.bien.etat'), etatDuBien),

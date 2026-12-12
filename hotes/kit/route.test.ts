@@ -111,3 +111,13 @@ it('le pion du héros remplace les marcheurs anonymes', () => {
   expect(html).toContain('data-pion="soldat"');
   expect(html).not.toContain('equipage-pied');
 });
+
+it.each(['terre', 'mer'])('la poursuite sur %s garde la distance, le seuil et les gestes', (voie) => {
+  const z = zones([]);
+  z['fenetre.corps'] = [{ type: 'jauge', id: 'poursuite/' + voie, ton: 'neutre', libelle: 'Distance', courant: 4, max: 10, texte: '4/10' }];
+  const page = document.createElement('div');
+  page.innerHTML = routeDeVoyage(z, dessins, 'cascade', '');
+  expect(page.querySelector('.route-voyage')?.getAttribute('data-voie')).toBe(voie);
+  expect(page.textContent).toContain('4/10');
+  expect(jeuDuClic(page.querySelector('[data-zone="fenetre.gestes"] [data-jeu]'))).toEqual(partir.jeu);
+});

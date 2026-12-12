@@ -4,6 +4,7 @@
  */
 import type { ZonesDeLEcran, ZonesDeLaSuite } from '../../src/hote/ecran';
 import { dessinerLesElements, type DessinsDeLHote } from '../kit/elements';
+import { decisionDuGroupe } from '../kit/decision';
 import { cadre, esc } from '../kit/kit';
 
 /** Les zones d'un écran dans l'ordre de leur disposition : un panneau par surface, ses zones dans l'ordre. */
@@ -26,8 +27,12 @@ const TITRES: Partial<Record<string, 'fenetre.titre' | 'creation.titre' | 'carne
 };
 
 /** Les zones `zones` d'un écran, chaque panneau qui montre quelque chose dans un cadre du kit, son titre au ruban. */
-export function dessinerLesZones(zones: ZonesDeLEcran & Partial<ZonesDeLaSuite>, d: DessinsDeLHote): string {
+export function dessinerLesZones(zones: ZonesDeLEcran & Partial<ZonesDeLaSuite>, d: DessinsDeLHote, disposition = ''): string {
   return PANNEAUX.flatMap((panneau) => {
+    if (panneau[0] === 'fenetre.etape' && disposition) {
+      const decision = decisionDuGroupe(zones, d, disposition);
+      if (decision) return [decision];
+    }
     const titre = TITRES[panneau[0]];
     const ruban = titre ? zones[titre].map((l) => (l.type === 'entite' ? `${dessinerLesElements(l.elements, d)}${esc(l.nom)}` : esc(l.texte))).join('') : '';
     const corps = panneau.flatMap((z) => {

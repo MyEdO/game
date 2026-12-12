@@ -144,6 +144,18 @@ export function fenetreDeCombat(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote): s
     zone(cle, dessinerLesElements(els, d));
   const contenu = z[corps] ?? [];
   const jets = contenu.filter((e) => e.type === 'jet');
+  // Un choix sans dé (début de round, batterie, destin…) laisse le plateau visible.
+  if (!jets.length && titre && z[gestes]?.length && (contenu.length || z[etape]?.length || z['combat.actif']?.length)) {
+    const actif = z['combat.actif']?.[0];
+    const visage = actif?.elements.find((e) => e.type === 'portrait');
+    const acteur = visage && actif ? d.portrait(visage.combattant) + nom({ texte: esc(actif.nom) }) : '';
+    const contexte = acteur + partie(etape);
+    const choix = partie(reglages);
+    const decision = fenetreDuBas(titre, {
+      gauche: contexte, centre: partie(corps), droite: choix,
+    }, [partie(gestes)], { classe: 'duel arbitrage' });
+    return `<div class="barre-du-tour fenetre-du-tour">${tour.zones.map((cle) => partie(cle)).join('')}${decision}</div>`;
+  }
   if (!jets.length) {
     const panneau = (html: string, ruban = '') => html || ruban ? cadre(html, { ruban, fond: 'parchemin' }) : '';
     return panneau(fenetre.zones.map((cle) => partie(cle)).join(''), titre)

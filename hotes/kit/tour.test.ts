@@ -5,7 +5,7 @@ import { bouton, choix, ligne, puce, type Bouton, type Jet, type Ligne } from '.
 import { CADRES } from './ecran';
 import { jeuDuClic, type DessinsDeLHote } from './elements';
 import { monterLeGabarit } from './gabarits';
-import { attenteDuTour } from './tour';
+import { attenteDuTour, fenetreDeCombat } from './tour';
 
 const dessins: DessinsDeLHote = {
   icone: () => ({ trace: '' }), fond: () => '', paysage: () => '', portrait: (id) => `<i data-portrait="${id}"></i>`,
@@ -157,4 +157,11 @@ describe('les variantes du jet de combat', () => {
       expect(jeuDuClic(page.querySelector('#suites [data-jeu]'))).toEqual(action.jeu);
     }
   });
+});
+
+it('un choix sans dé garde le plateau, le réglage et le geste de validation', () => {
+  const page = poser(fenetreDeCombat({ ...zones, 'fenetre.corps': [titre] }, dessins));
+  expect(page.querySelector('.arbitrage')).not.toBeNull();
+  expect(jeuDuClic(page.querySelector('[data-zone="fenetre.gestes"] [data-jeu]'))).toEqual(geste.jeu);
+  expect(page.querySelectorAll('[data-id="regler"]')).toHaveLength(1);
 });

@@ -1,5 +1,6 @@
 /** Premier départ de la compagnie de Lustrie (#6507). Les parcours repartent chacun de la même
  * graine, sans sauvegarde. Commande et limites de mesure dans EQUILIBRAGE-LUSTRIE.md. */
+import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import { zonesDeLEcran } from '../../src/hote/ecran';
 import type { Bouton, Jeu } from '../../src/hote/elements';
 import { fenetreADessiner } from '../../src/hote/gestes';
@@ -9,6 +10,7 @@ import {
   domainesEnVue, fenetreDuJeu, isOutOfAction, lieuDuGroupe, marchandEnVue, MINUTES_PER_DAY, poursuitesEnVue,
   preferenceDef, toBrass, totalDesBourses, type ResultatDeLAppel,
 } from '../../src/noyau';
+import { RATION } from './src/noyau/colons';
 import { COLONIE } from './src/noyau/cote';
 import { apres, cycle } from './src/noyau/cycle';
 import { ouvrir } from './src/noyau/lustrie';
@@ -26,7 +28,7 @@ function bilan(s: Etat) {
     valides: s.party.filter((h) => !isOutOfAction(h, s.catalogue)).length,
     blessures: s.party.reduce((n, h) => n + (h.dead ? 0 : h.wounds.current), 0),
     maximum: s.party.reduce((n, h) => n + h.wounds.max, 0),
-    rations: s.party.flatMap((h) => h.items ?? []).filter((i) => i.trappingId === 'ration').length,
+    rations: s.party.flatMap((h) => h.items ?? []).filter((i) => i.trappingId === RATION).length,
     bourse: bourse(s), taille: colonie?.taille, richesse: colonie?.richesse,
     structures: colonie?.etablissements.filter((e) => e.niveau !== undefined && !e.vacant).length,
   };
@@ -49,7 +51,7 @@ function mesurer(graine: number, site: Site) {
       const fen = fenetreADessiner(s);
       if (!fen) {
         if (!s.travelPlan?.interrupted) return;
-        jouer(commande('reprendreLeVoyage'));
+        jouer(commande(NOM_DE_VERBE.reprendreLeVoyage));
         continue;
       }
       const z = zonesDeLEcran(s, projeter(s, 0, o.lignes, PROJECTION_SANS_BORNE), fen, null, null, []);
@@ -85,7 +87,7 @@ function mesurer(graine: number, site: Site) {
     choisir(site);
     if (etat().travelRecap?.status === 'stalled') return immobilise('aller');
     if (lieuDuGroupe(etat())?.id !== site) throw new Error('Voyage interrompu');
-    choisir('entrerAuSite');
+    choisir(NOM_DE_VERBE.entrerAuSite);
     const arrivee = bilan(etat());
     const trajet = (etat().gameTime - debut) / MINUTES_PER_DAY;
     const base = { graine, site, groupe, fondation, depart, arrivee, trajet };
@@ -99,7 +101,7 @@ function mesurer(graine: number, site: Site) {
     const equipement = new Set(etat().party.flatMap((h) => h.items ?? []).map((i) => i.uid));
     choisir('fouille/excaver-la-pyramide/');
     if (poursuitesEnVue(etat()).length) choisir('fouille/fuir-la-patrouille/');
-    choisir('quitterLeSite');
+    choisir(NOM_DE_VERBE.quitterLeSite);
     choisir('swamp-town');
     if (etat().travelRecap?.status === 'stalled') return { ...immobilise('port'), arrivee, trajet };
     jouer(commande('boutique/'));
@@ -114,7 +116,7 @@ function mesurer(graine: number, site: Site) {
     }
     const vendu = bourse(etat()) - avant;
     if (vendu !== butin.reduce((n, p) => n + toBrass(p.gain), 0)) throw new Error('Écart sur le prix de vente');
-    jouer({ type: 'fenetreFermer', args: ['marchand'] });
+    jouer({ type: NOM_DE_VERBE.fenetreFermer, args: ['marchand'] });
     avancer();
     jouer(commande(COLONIE));
     avancer(true);

@@ -118,11 +118,6 @@ function sceneDeLaHalle(S: Forme, defs: Forme, dessins: DessinsDeLHote) {
   // les fûts du vigneron
   el(G, 'ellipse', { cx: 1090, cy: 566, rx: 120, ry: 10, fill: '#000', opacity: .5, filter: 'url(#f4)' });
   fut(G, 1040, 508, 54, 72); fut(G, 1098, 508, 54, 72); fut(G, 1070, 562, 60, 80, '#20150c'); caisse(G, 1140, 562, 56, 44);
-  // les deux négociants
-  el(G, 'ellipse', { cx: 600, cy: 568, rx: 50, ry: 8, fill: '#000', opacity: .55, filter: 'url(#f2)' });
-  G.enfants.push(pionDuDecor(dessins, 600, 566, 176, 'artisan'));
-  el(G, 'ellipse', { cx: 968, cy: 568, rx: 50, ry: 8, fill: '#000', opacity: .55, filter: 'url(#f2)' });
-  G.enfants.push(pionDuDecor(dessins, 968, 566, 182, 'marchand', undefined, -1));
   // les porteurs du groupe, au premier plan
   mule(G, 436, 600, .9);
   charrette(G, 770, 604);

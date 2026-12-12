@@ -13,6 +13,13 @@ try {
     const p = await page(navigateur, [1280, 720], parties[cas], '.commerce .ecran-plein', 'recette.html');
     p.setDefaultTimeout(30000);
     const clic = (s) => p.locator(s).first().click();
+    const redimensionner = async (width, height) => {
+      await p.setViewportSize({ width, height });
+      await p.waitForFunction((mobile) => {
+        const scene = document.querySelector('.scene-fixe');
+        return scene && (scene.style.width === '') === mobile;
+      }, width < 900);
+    };
     const capture = async (nom) => {
       await polices(p);
       const scene = p.locator('.ecran-plein:visible').first();
@@ -37,7 +44,13 @@ try {
       } else if (cas === 'vente') {
         await clic('[data-negoce="vente"]');
         assert.match(await p.locator('.compte').innerText(), /20 Enc/i);
+        await clic('.ouvrir-offre');
+        await p.locator('.compte [data-id$="#acheter/true"]').waitFor();
+        await clic('[data-negoce="vente"]');
         await capture('halle-vente');
+        await redimensionner(390, 844);
+        await capture('halle-vente-mobile');
+        await redimensionner(1280, 720);
         await clic('.compte [data-id="vendre"]');
         await p.locator('.marchandage [data-id^="jetLancer"]').waitFor();
         await capture('acheteur');
@@ -61,7 +74,7 @@ try {
         await clic('[data-bord="retour"]');
         await p.locator('[data-bord="postes"]').waitFor();
       }
-      await p.setViewportSize({ width: 390, height: 844 });
+      await redimensionner(390, 844);
       await capture(cas + '-mobile');
       assert.deepEqual(erreurs, []);
     } finally { await p.context().close(); }

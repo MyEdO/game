@@ -38,3 +38,16 @@
   .commerce :is(.services,.negociants,.compte) .rub { white-space:normal; }
   .commerce :is(.services,.negociants,.compte) :is(.champ,form) { display:grid; grid-template-columns:minmax(0,1fr); width:auto; }
 }
+
+.commerce .etals { display:flex; flex-direction:column; gap:7px; overflow-y:auto; scrollbar-width:thin; }
+.commerce .etals > * { flex:none; }
+.commerce .etal .fond { padding:8px 14px; }
+.commerce .ouvrir-offre { appearance:none; padding:4px; background:none; border:none; width:100%; text-align:left; font:inherit; color:inherit; cursor:pointer; }
+.commerce .ouvrir-offre:is([aria-pressed=true],:hover,:focus-visible) { color:var(--or-eclat); background:var(--ombre); }
+.commerce .cale .fond { display:grid; gap:10px; padding:16px; }
+.commerce .objet-du-devis { display:flex; align-items:baseline; justify-content:space-between; gap:8px; border-bottom:1px solid var(--trait-encre); padding-bottom:12px; margin-bottom:8px; }
+.commerce .compte [data-id="vendre"] { margin-top:auto; }
+.commerce .rumeur strong { font-variant:small-caps; }
+@media (min-width:900px) {
+  .commerce .socle-compagnie .portrait { width:64px; height:82px; }
+}

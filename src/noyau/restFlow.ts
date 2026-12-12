@@ -621,12 +621,12 @@ const QUALITE_DU_REPOS = {
 const CHAMBRES = { chambre: { lits: 2, prix: 1 }, grande: { lits: 4, prix: 2 } } as const satisfies Record<CouchageEnChambre, { lits: number; prix: number }>;
 
 /** LDB 66 l.12-16, l.28 */
-const SERVICES_DU_REPOS = {
+const SERVICES_DU_REPOS: Record<CouchageDuRepos['id'], { id: string; multiplicateur: number; lits?: number; risqueDuRepas?: boolean }> = {
   commune: { id: 'chambre-commune-nuit', multiplicateur: 1 },
-  chambre: { id: 'chambre-privee-nuit', multiplicateur: CHAMBRES.chambre.prix },
-  grande: { id: 'chambre-privee-nuit', multiplicateur: CHAMBRES.grande.prix },
-  repas: { id: 'repas-auberge', multiplicateur: 1 },
-} as const satisfies Record<CouchageDuRepos['id'], { id: string; multiplicateur: number }>;
+  chambre: { id: 'chambre-privee-nuit', multiplicateur: CHAMBRES.chambre.prix, lits: CHAMBRES.chambre.lits },
+  grande: { id: 'chambre-privee-nuit', multiplicateur: CHAMBRES.grande.prix, lits: CHAMBRES.grande.lits },
+  repas: { id: 'repas-auberge', multiplicateur: 1, risqueDuRepas: true },
+};
 
 /** LDB 66 l.5 */
 export function prixDuCouchage(couchage: CouchageDuRepos, qualite: QualiteDeRepos, facteur = 1, cat: Catalogue = catalogueDuProcessus()): Money {
@@ -909,7 +909,7 @@ export function risquesDesCouchages(p: Pick<PendingRest, 'couchages' | 'quality'
 
 function risqueDuCouchage(c: CouchageDuRepos, qualite: QualiteDeRepos): { maladie: string; pourcent: number }[] {
   if (c.risque) return [{ maladie: c.risque.maladie.id, pourcent: c.risque.pourcent }];
-  const courante = c.id === 'repas' ? QUALITE_DU_REPOS[qualite].courante : 0;
+  const courante = SERVICES_DU_REPOS[c.id].risqueDuRepas ? QUALITE_DU_REPOS[qualite].courante : 0;
   return courante > 0 ? [{ maladie: 'courante-galopante', pourcent: courante }] : [];
 }
 
@@ -917,7 +917,7 @@ function risqueDuCouchage(c: CouchageDuRepos, qualite: QualiteDeRepos): { maladi
 export function offresDeLaNuit(p: Pick<PendingRest, 'couchages' | 'quality'>, cat: Catalogue) {
   return p.couchages.map((c) => ({
     id: c.id, prix: prixDuCouchage(c, p.quality, 1, cat), risque: risqueDuCouchage(c, p.quality)[0]?.pourcent ?? null,
-    lits: c.id === 'chambre' || c.id === 'grande' ? CHAMBRES[c.id].lits : null,
+    lits: SERVICES_DU_REPOS[c.id].lits ?? null,
   }));
 
 }

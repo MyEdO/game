@@ -72,7 +72,7 @@ function candidat(partie: Pick<Partie, 'leverLeBrouillon'>, cat: Catalogue, grai
   // et quatre rations pour l'expédition, en plus de la dotation de création et des pièces manquantes du plan.
   const ids = fabriqueLocale('apercu-colon');
   const apercu = buildHero(d, ids, undefined, cat);
-  const dotations: DotationResolue[] = [{ ref: { id: 'ration' }, n: 4 }, ...complement.filter(({ ref }) =>
+  const dotations: DotationResolue[] = [{ ref: { id: RATION }, n: 4 }, ...complement.filter(({ ref }) =>
     !apercu.items?.some((i) => i.trappingId === ref.id))];
   dotations.push(...equiperDuPlan(remettreEtPorter(apercu, dotations, ids, cat), ids, cat).remise);
   return { brouillon: d, initialisation: { designations: [], dotations } };
@@ -116,3 +116,5 @@ export function recrues(o: PartieDeLHote) {
     },
   }));
 }
+
+export const RATION = 'ration';

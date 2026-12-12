@@ -22,11 +22,11 @@ Le groupe de départ comprend une recrue par poste. Au relais, choisissez le pos
 | Éclaireur | Voleur (voleur) | 2 | 4 | 2 | 4 | – | – | – |
 | Éclaireur | Ratier (ratier) | 2 | 1 | 1 | 3 | – | – | – |
 
-Les poids proviennent des colonnes de Lustria 82, lignes 39 à 114. La compagnie fournit les compléments de départ manquants et quatre rations par recrue.
+La compagnie fournit les compléments de départ manquants et quatre rations par recrue.
 
 ### Sites et maîtres
 
-La piste inconnue révèle sa découverte à la première visite. Les autres sites ont une découverte fixe. Le combat contre le maître est facultatif. Les défenses et les fouilles suivent la table de Lustria 84, lignes 44 à 51.
+La piste inconnue révèle sa découverte à la première visite. Les autres sites ont une découverte fixe. Le combat contre le maître est facultatif.
 
 | Découverte | Site connu | Maître facultatif |
 |---|---|---|
