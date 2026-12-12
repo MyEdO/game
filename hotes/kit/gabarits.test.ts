@@ -158,7 +158,14 @@ describe('le gabarit de la gestion', () => {
     expect([...fonder].map((b) => [b.dataset.geste, b.textContent, b.disabled, b.classList.contains('armee')])).toEqual([['fonder', 'Fonder la bande', false, true]]);
   });
 
-  it('la plaque fermée passée garde dans l’action de coin sa fermeture et sa raison en bulle', () => {
+  it('un geste local reste du texte, sans commande du noyau même si son id contient des guillemets', () => {
+    const geste = { id: 'a" data-jeu="b', libelle: '<b>Avancer</b>', refus: null };
+    const action = poser(ZONES, { geste }).querySelector<HTMLButtonElement>('[data-geste]')!;
+    expect([action.dataset.geste, action.dataset.jeu, action.textContent]).toEqual([geste.id, undefined, geste.libelle]);
+    expect(action.querySelector('b')).toBeNull();
+  });
+
+  it('le refus ferme l’action de coin et donne sa raison en bulle', () => {
     const coin = poser(ZONES, { geste: { id: 'fonder', libelle: 'Fonder la bande', refus: 'Le chef manque.' } }).querySelector('[data-primitive="actionDeCoin"]')!;
     const fonder = coin.querySelector<HTMLButtonElement>('[data-geste="fonder"]')!;
     expect([fonder.disabled, fonder.dataset.bulle]).toEqual([true, 'Le chef manque.']);

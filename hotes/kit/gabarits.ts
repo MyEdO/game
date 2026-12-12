@@ -11,7 +11,7 @@ import type { Bouton, Choix, Element, Entite } from '../../src/hote/elements';
 import type { ZonesDuRecit } from '../../src/hote/recit';
 import type { ZonesDuSalon } from '../../src/hote/salon';
 import { CADRES, cadreA, cartoucheAuTitre, ecran, fenetreDuBas, issueAuxPlaces, place, rondDeFin } from './ecran';
-import { bouton, carteDeLEntite, dessinerLesElements, gesteDuBouton, rangDeLEntite, type DessinsDeLHote } from './elements';
+import { bouton, carteDeLEntite, dessinerLesElements, gesteDuBouton, rangDeLEntite, type DessinsDeLHote, type GesteDePage } from './elements';
 import { actionDeCoin, esc, plaque } from './kit';
 import { ligneDeListe, separateur } from './listes';
 import { defile } from './pages';
@@ -155,13 +155,6 @@ const gesteDeFin = (b: Bouton, sousLaBanniere: boolean, d: DessinsDeLHote): stri
   ? plaque(esc(b.libelle), gesteDuBouton(b), { armee: true, fermee: b.refus !== null, taille: 'appel', titre: esc(b.refus ?? '') })
   : rondDeFin(d.icone('interface/jouer'), esc(b.libelle), { ferme: b.refus !== null, attrs: gesteDuBouton(b) }));
 
-/** Le geste local à une page, sans commande du noyau à sérialiser. */
-export type GesteDePage = Pick<Bouton, 'id' | 'libelle' | 'refus'>;
-
-/** Le geste en tête de page ou en action de coin. */
-export const plaqueDuGeste = (g: GesteDePage, taille: 'appel' | 'petite') =>
-  plaque(esc(g.libelle), `data-geste="${esc(g.id)}"`, { taille, armee: taille === 'appel', fermee: g.refus !== null, titre: esc(g.refus ?? '') });
-
 /** L'écran plein du gabarit `nom` (`ecran` du kit) sur les zones `zones` qu'il nomme, aux dessins `d` de l'hôte : son
  *  titre au cartouche, ou en bannière d'issue (`issueAuxPlaces`) avec sa suite ; chaque cadre qui montre quelque chose,
  *  son contenu en liste qui défile (`defile`) ou, place par place, dans la fenêtre du bas (`fenetreDuBas`) ; les cases de
@@ -191,7 +184,7 @@ export function monterLeGabarit<N extends keyof Gabarits>(
   });
   return ecran({
     nom: titre.map((e) => e.nom).join(' '),
-    cadres: [...titres, ...cadres, ...(sousLaBanniere ? [] : [fin]), ...(o.geste ? [actionDeCoin(plaqueDuGeste(o.geste, 'appel'), place(CADRES['action-de-coin']))] : [])].join(''),
+    cadres: [...titres, ...cadres, ...(sousLaBanniere ? [] : [fin]), ...(o.geste ? [actionDeCoin(bouton(o.geste, d, 'appel'), place(CADRES['action-de-coin']))] : [])].join(''),
     ...(g.socle.length ? { socle: { cartes: g.socle.flatMap((z) => casesDuSocle(zone(z), d)) } } : {}),
     ...(g.classe ? { classe: g.classe } : {}),
     ...(o.fermer ? { fermer: d.icone('interface/fermer') } : {}),

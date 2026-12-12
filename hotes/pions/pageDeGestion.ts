@@ -1,10 +1,10 @@
 /** La page de gestion d'une compagnie, son panneau, ses onglets et la place du combat. MyEdO/game#5236 */
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
-import type { Jeu } from '../../src/hote/elements';
+import type { Bouton, Jeu } from '../../src/hote/elements';
 import { CADRES, place } from '../kit/ecran';
-import { brancherLesElements, type DessinsDeLHote } from '../kit/elements';
-import { monterLeGabarit, plaqueDuGeste, type GesteDePage } from '../kit/gabarits';
-import { esc, onglets, plaque } from '../kit/kit';
+import { bouton, brancherLesElements, type DessinsDeLHote, type GesteDePage } from '../kit/elements';
+import { monterLeGabarit } from '../kit/gabarits';
+import { esc, onglets } from '../kit/kit';
 import { glose } from '../kit/textes';
 import { ecranDeLaBande, type BandeAMontrer } from './bande';
 import { dessinerLaCadence } from './cadence';
@@ -19,7 +19,7 @@ type Vue = { refus: string | null } & (
   | { type: 'panneau'; zones: ZonesDuPanneau }
   | {
     type: 'onglets';
-    ouvrir: { libelle: string; jeu: Jeu };
+    ouvrir: Bouton;
     gestes: GesteDePage[];
     onglets: [string, string][];
     onglet: string;
@@ -50,8 +50,8 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote) {
       if (avis) vue.querySelector('.scene-fixe')!.insertAdjacentHTML('beforeend', `<div class="place-cadre refus" ${place(CADRES.avis)}>${avis}</div>`);
       return poserLaVue(vue, 720);
     }
-    const ouvrir = plaque(esc(v.ouvrir.libelle), `data-jeu="${esc(JSON.stringify(v.ouvrir.jeu))}"`, { taille: 'petite' });
-    tete.innerHTML = `<div class="gestes">${ouvrir}${v.gestes.map((g) => plaqueDuGeste(g, 'petite')).join('')}</div>${message}`;
+    const ouvrir = bouton(v.ouvrir, dessins, 'petite');
+    tete.innerHTML = `<div class="gestes">${ouvrir}${v.gestes.map((g) => bouton(g, dessins, 'petite')).join('')}</div>${message}`;
     cadence.innerHTML = dessinerLaCadence(dessins);
     vue.innerHTML = onglets(v.onglets.map(([id, titre]) => [id, esc(titre)]), v.onglet)
       + ('membres' in v.contenu ? ecranDeLaBande(v.contenu) : dessinerLesZones(v.contenu, dessins));

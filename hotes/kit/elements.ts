@@ -62,11 +62,18 @@ const joue = (jeu: Jeu) => `data-jeu="${esc(JSON.stringify(jeu))}"`;
 /** Les attributs du bouton `b` sur la pièce du kit qui le porte : son id et son jeu (`jeuDuClic`). */
 export const gesteDuBouton = (b: Bouton) => `${nomme('bouton', b.id)} ${joue(b.jeu)}`;
 
-/** Un bouton en plaque : son jeu, pressé, en focus (armé), fermé de son refus, dit dans sa bulle (`./survols`). */
-export const bouton = (b: Bouton, d: DessinsDeLHote, taille: 'petite' | 'moyenne' = 'moyenne') =>
-  plaque(esc(b.libelle), `${gesteDuBouton(b)} aria-pressed="${b.presse}"`, {
-    armee: b.focus, fermee: b.refus !== null, titre: esc(b.refus ?? b.detail ?? ''), icone: b.icone ? d.icone(b.icone) : undefined, taille,
+/** Le geste local à une page, sans commande du noyau à sérialiser. */
+export type GesteDePage = Pick<Bouton, 'id' | 'libelle' | 'refus'>;
+
+/** Le bouton joue une commande de l'hôte ou signale un geste local à la page. */
+export function bouton(b: Bouton | GesteDePage, d: DessinsDeLHote, taille: 'petite' | 'moyenne' | 'appel' = 'moyenne'): string {
+  const jeu = 'jeu' in b ? b : null;
+  const attrs = jeu ? `${gesteDuBouton(jeu)} aria-pressed="${jeu.presse}"` : `data-geste="${esc(b.id)}"`;
+  return plaque(esc(b.libelle), attrs, {
+    armee: jeu ? jeu.focus : taille === 'appel', fermee: b.refus !== null, titre: esc(b.refus ?? jeu?.detail ?? ''),
+    icone: jeu?.icone ? d.icone(jeu.icone) : undefined, taille,
   });
+}
 
 /** Un choix : son libellé, puis chacune de ses valeurs en plaque ; une liste défile. */
 const choix = (c: Choix, d: DessinsDeLHote) => {

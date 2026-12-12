@@ -10,7 +10,7 @@
  *  morts et la bande adverse renvoyés ; tant que l'écran de combat tient la main, la page n'accepte aucun geste ; la nuit, le bourg, l'interlude ; le choix de la cadence de combat
  *  (`dessinerLaCadence`, `brancherLaCadence`) ; les préférences et la partie gardées dans le stockage du navigateur après
  *  chaque geste, la partie reprise à l'ouverture. */
-import type { Ligne, PanneauDeLHote } from '../../src/hote/elements';
+import { bouton, type Ligne, type PanneauDeLHote } from '../../src/hote/elements';
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import { jouerLeJeu, jouerLeResultat, type CoupJoue, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { graineDEntropie } from '../../src/hote/entropie';
@@ -104,7 +104,7 @@ export function demarrer(racine: HTMLElement, stockage: Stockage | null, graine:
     }
     afficher({
       type: 'onglets', refus, onglet,
-      ouvrir: { libelle: t('ecran.groupe.recruter'), jeu: { creation: { geste: 'ouvrir', args: [] } } },
+      ouvrir: bouton('recruter', t('ecran.groupe.recruter'), { creation: { geste: 'ouvrir', args: [] } }),
       gestes: (Object.keys(GESTES) as Geste[]).map(geste),
       onglets: (Object.keys(ONGLETS) as Onglet[]).map((id) => [id, t(ONGLETS[id])]),
       contenu: onglet === 'bande'
