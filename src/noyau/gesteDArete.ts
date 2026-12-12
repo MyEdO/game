@@ -250,7 +250,7 @@ function suiteDeLaChute(get: Get, chute: ChuteVolontaire): ((index: number) => B
       label: chute.suspendu === undefined ? t('fall.modale.denivele', { metres: chute.metres }) : t('fall.modale.deniveleSuspendu', { metres: chute.metres, suspendu: chute.suspendu }),
       options: voies.map(({ key, label, refus: r }) => ({ key, label, ...(r ? { refus: r } : {}) })),
       defaultChoice: voieDominante(voies).key,
-      stakeRule: { category: 'regles', id: 'chute' },
+      stake: flowStakeRef('chute-choix', { values: { metres: chute.metres } }),
       meta: { chute },
       ...(declarant.id === chute.initiateurId ? { annulable: {} } : {}),
     });

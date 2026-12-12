@@ -1,3 +1,5 @@
+import { jouerLesFenetresDuPiloteIA } from './cascade';
+import { deAuDR } from './cascade.testkit';
 import { setEngaged } from '../engine/engagement';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -34,9 +36,30 @@ describe('Course (Courir) : étape du Test de Course', () => {
     return { H };
   }
   const course = (): CascadeStep | undefined => banc.getState().pendingCascade?.participants.find((e) => e.kind === 'course');
-  /** Le d100 qui donne `dr` DR contre la cible de l'étape. */
-  const deAuDR = (st: CascadeStep, dr: number) => (Math.floor(st.target! / 10) - dr) * 10 + 5;
   const metresEnCases = (m: number) => Math.floor(m / sceneMetresPerTile(banc.getState().scene));
+
+  it('le pilote IA ne joue pas la Course laissée à un héros en cadence manuelle', () => {
+    banc = ouvrirLeBanc({ cadence: 'manuel' });
+    const { H } = setup();
+    banc.getState().ouvrirLaCourse({ x: 16, y: 10 });
+    const avant = course();
+    expect(avant).toMatchObject({ actorId: H.id, result: null });
+    jouerLesFenetresDuPiloteIA(banc.getState);
+    banc.reprendreTout();
+    expect(course()).toBe(avant);
+    expect(banc.getState().battle!.acted).toBe(false);
+  });
+
+  it('en Rapide, le joueur choisit la destination et la cadence résout le jet de Course', () => {
+    banc = ouvrirLeBanc({ cadence: 'rapide' });
+    const { H } = setup();
+    banc.getState().ouvrirLaCourse({ x: 16, y: 10 });
+    banc.reprendreTout();
+    expect(course()).toBeUndefined();
+    const b = banc.getState().battle!;
+    expect(b.acted).toBe(true);
+    expect(b.combatants.find(c => c.id === H.id)!.pos!.x).toBeGreaterThan(10);
+  });
 
   it('valider avant le jet : l’étape reste ouverte, personne ne court', () => {
     const { H } = setup();

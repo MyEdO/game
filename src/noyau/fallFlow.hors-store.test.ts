@@ -1,3 +1,4 @@
+import { flowFromEffects } from './monde/flow';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { emptyScene, type Scene } from './monde/scene';
@@ -125,6 +126,7 @@ describe('franchirLArete, chute — exploration, un tombant', () => {
   it('« Sauter » : aucune bande, le groupe atterrit au pied, chute PLEINE dont le 1d10 suit dans la même séquence', () => {
     const avant = g().party[0].wounds.current;
     g().franchirLArete(foot);
+    expect(courante().stake).toMatchObject({ key: { kind: 'chute-choix' }, values: { metres: 4 } });
     declarer('sauter');
     expect(g().partyPos).toEqual({ ...foot, z: 0 });
     expect(g().party[0].wounds.current, 'rien n’est encaissé avant le dé').toBe(avant);
@@ -172,6 +174,25 @@ describe('franchirLArete, chute — exploration, le groupe tombe (EDO 01 l.231)'
     const [a, b, c] = [heros('A', 1), heros('B', 2), heros('C', 3)];
     [A, B, C] = [a.id, b.id, c.id];
     banc.setState({ battle: null, party: [a, b, c], mode: 'exploration', partyPos: top, scene: cliffScene(), pendingCascade: null, journal: [] });
+  });
+
+  it('un combat déclenché à la réception reprend une seule chute par tombant dans la nouvelle séquence', () => {
+    const scene = testScene();
+    const hauteur = new Array<number>(scene.dimensions.w * scene.dimensions.h).fill(0);
+    hauteur[top.x] = 4;
+    scene.layers[0].height = hauteur;
+    scene.triggers = [{ id: 'pied', rect: { ...foot, w: 1, h: 1 }, once: true, flow: flowFromEffects([{ type: 'startCombat', encounter: { id: 'enc-mutants' } }]) }];
+    banc.setState({ scene, party: g().party.slice(0, 2) });
+    g().franchirLArete(foot);
+    declarer('sauter');
+    declarer('sauter');
+    expect(g().mode).toBe('battle');
+    const blessures = (id: string) => g().battle!.combatants.find(c => c.id === id)!.wounds.current;
+    const avant = [A, B].map(blessures);
+    expect(g().pendingCascade!.participants.filter(e => e.kind === 'chuteDe').map(e => e.actorId)).toEqual([A, B]);
+    expect(drainerChutes()).toEqual([[A, 4, 'combat'], [B, 4, 'combat']]);
+    for (const [i, id] of [A, B].entries()) expect(blessures(id)).toBeLessThan(avant[i]);
+    expect(g().pendingCascade).toBeNull();
   });
 
   it('les déclarations s’enchaînent une à une, l’initiateur d’abord, seul annulable ; la bande ne porte que les tentants', () => {

@@ -1,3 +1,4 @@
+import { deAuDR } from './cascade.testkit';
 import { poserLElan } from '../engine/elan';
 import { disengageFrom, setEngaged } from '../engine/engagement';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -22,7 +23,7 @@ function courirAuDR(dest: { x: number; y: number }, dr: number): void {
   banc.getState().ouvrirLaCourse(dest);
   const st = etapeDeCourse()!;
   banc.getState().jetLancer('cascade', st.id);
-  banc.getState().jetImposerLeResultat('cascade', (Math.floor(st.target! / 10) - dr) * 10 + 5, st.id);
+  banc.getState().jetImposerLeResultat('cascade', deAuDR(st, dr), st.id);
   expect(etapeDeCourse()!.result!.sl, `précondition : DR ${dr}`).toBe(dr);
   banc.getState().jetValider('cascade');
 }

@@ -2,6 +2,7 @@
  * Les distances de déplacement du livre sont en MÈTRES (LDB 15 l.12, l.18-31, l.37, l.41, l.76) : à l'échelle de la scène
  * (`metresPerTile`), jamais à 2 m par case en dur (#4127).
  */
+import { deAuDR } from './cascade.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -13,7 +14,6 @@ import { maxJumpTiles, freeJumpTiles } from '../engine/movement';
 import { setEngaged } from '../engine/engagement';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
-import type { CascadeStep } from './pendings';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -44,9 +44,9 @@ const portee = (zone: Map<string, number>) => Math.max(0, ...zone.values());
 /** La Course vers (12,10) ouverte, son jet posé au d100 qui donne `dr` DR, puis validée. */
 function courirAuDR(dr: number): void {
   g().ouvrirLaCourse({ x: 12, y: 10 });
-  const st = g().pendingCascade!.participants.find((e) => e.kind === 'course') as CascadeStep;
+  const st = g().pendingCascade!.participants.find((e) => e.kind === 'course')!;
   g().jetLancer('cascade', st.id);
-  g().jetImposerLeResultat('cascade', (Math.floor(st.target! / 10) - dr) * 10 + 5, st.id);
+  g().jetImposerLeResultat('cascade', deAuDR(st, dr), st.id);
   expect(g().pendingCascade!.participants.find((e) => e.id === st.id)!.result!.sl, `précondition : DR ${dr}`).toBe(dr);
   g().jetValider('cascade');
 }
