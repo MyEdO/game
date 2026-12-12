@@ -55,8 +55,7 @@ const SECOND_FAIL: Record<ExposureKind, CharKey[]> = {
 };
 
 /** CRB 037 l.57-59 */
-const PERIL = 'exposition-mortelle';
-export const perilDExposition = (e: ActiveEffect): boolean => e.effectId === PERIL;
+export const perilDExposition = (e: ActiveEffect): boolean => e.perilDExposition === true;
 
 /** La mise à l'abri lève le péril mortel, le répit seul dissipe les pénalités. #6164 c.7652158286 */
 export function mettreALAbri(c: Combatant, cat: Catalogue): void {
@@ -178,7 +177,7 @@ export function applyExposureFailure(
       const reste = heures * 60 - minutesDejaEcoulees;
       if (reste <= 0) fateSaveOrDie(c, { genre: 'effet', source }, null, false, log, cat);
       else {
-        applyActiveEffect(c, { effectId: PERIL, label: t('exp.peril'), source, bonus: 0,
+        applyActiveEffect(c, { perilDExposition: true, label: t('exp.peril'), source, bonus: 0,
           duration: { scale: 'clock', until: minuteDuTest + reste } }, log, cat);
         annonce = t('exp.sombre', { name: nomDe(c), heures: reste / 60 });
       }

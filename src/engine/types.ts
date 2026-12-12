@@ -971,6 +971,8 @@ export interface ActiveEffect {
   /** Immunité à l'EXPOSITION météo (froid/pluie/neige/tempête — Peau de loup d'hiver d'Ulric,
    *  Protection contre la pluie) : aucun Test d'Exposition tant que l'effet dure (`isWeatherWarded`). */
   weatherImmune?: boolean;
+  /** CRB 037 l.57-59. L'abri lève cette échéance mortelle, indépendamment des pénalités. */
+  perilDExposition?: true;
   /** Mort suspendue (op `deathWard`, drapeau `mortSuspendue` de `activeFlags`). ISS 14 l.31 */
   mortSuspendue?: true;
   /** Bouclier anti-flèches (LDB 47 — L11) : les projectiles ORGANIQUES (flèches, carreaux,
