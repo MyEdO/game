@@ -377,7 +377,8 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   /** LDB 10 l.306 */
   'desarmer-connu': (ctx) => (hasDesarmer(ctx.active, catalogueDu(ctx)) ? ok : no(t('agate.noDesarmement'))),
   /** Un adversaire à désarmer (`adversairesADesarmer`). LDB 10 l.306 ; CRB 021 l.195 ; CRB 115 l.204-215 */
-  'adversaire-a-desarmer': (ctx) => (adversairesADesarmer(ctx.active, ctx.battle.combatants, catalogueDu(ctx)).length ? ok : no(t('agate.aucuneArmeADesarmer'))),
+  'adversaire-a-desarmer': (ctx) => adversairesADesarmer(ctx.active, ctx.battle.combatants, catalogueDu(ctx))
+    .some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no(t('agate.aucuneArmeADesarmer')),
   engage: (ctx) => (adversairesEngages(ctx, catalogueDu(ctx)).length ? ok : no(t('agate.notEngaged'))),
   'battement-connu': (ctx) => (hasBattement(ctx.active, catalogueDu(ctx)) ? ok : no(t('agate.noBattement'))),
   'distraire-connu': (ctx) => (meilleurTestDuDistraire(ctx.active, catalogueDu(ctx)) ? ok : no(t('agate.noDistraire'))),
@@ -1002,6 +1003,7 @@ const CLES_DES_PREALABLES: Readonly<Record<string, readonly (keyof ContexteDOffr
   'arme-a-recharger': ['weaponUid'],
   'battement-cible-eligible': ['targetId'],
   'distraire-cible-eligible': ['targetId'],
+  'adversaire-a-desarmer': ['targetId'],
 };
 
 /** Les clés de case que l'entrée `def` désigne par un candidat (celles que son porteur DÉCLARE) ou par un préalable qui

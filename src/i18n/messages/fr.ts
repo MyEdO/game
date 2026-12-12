@@ -5322,6 +5322,8 @@ export const fr = {
   'codex.c.etapeEnSaisonFroide.non': 'hors d’une Étape de voyage en saison froide',
   'codex.c.allieAuContact': 'un allié au contact vérifie : {tel}',
   'codex.c.allieAuContact.non': "aucun allié au contact ne vérifie : {tel}",
+  'codex.c.testDAction': 'le Test concerne l’action {action}',
+  'codex.c.testDAction.non': 'le Test ne concerne pas l’action {action}',
   'codex.c.crewTest': "il s'agit d'un Test d'équipage",
   'codex.c.crewTest.non': "ce n'est pas un Test d'équipage",
   'codex.c.roundDeCombat': 'pendant un Round de combat',

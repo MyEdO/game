@@ -52,7 +52,7 @@ import {
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { attackKindSchema } from '../data/schemas/grammaire/valeurs';
 import { entreeDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { degatsDuProjectileContre, drDuSortContre, sortAtteint, type IncantationDuProjectile } from '../engine/magic';
+import { talentTestSLBonus, degatsDuProjectileContre, drDuSortContre, sortAtteint, type IncantationDuProjectile } from '../engine/magic';
 import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -97,7 +97,7 @@ import { areGrappling, cleDeLaPriseResolue, membreDeLaPrise, voieDEmpoignade } f
 import { getTestPolicy } from '../engine/testPolicy';
 import { acheterUneAttaque, attaquePayable, campSpend, spendableAdvantage } from './combat/advantagePool';
 import { opSansObjet } from '../engine/ops';
-import { spellEffectOps } from '../engine/flowCore';
+import { evalCondition, spellEffectOps } from '../engine/flowCore';
 import { cibleDeRef } from '../engine/psych/ciblage';
 import { groupAdvantage } from '../engine/advantagePool';
 import { bus, EVT } from './bus';
@@ -820,7 +820,8 @@ export function distraireFoes(scene: Scene | null, mover: Combatant, battle: Bat
  *  (`armeADesarmer`) — SOURCE UNIQUE : gate `adversaire-a-desarmer`, candidats de `tenterDeDesarmer`, IA. LDB 10 l.306 ;
  *  CRB 021 l.195 ; CRB 115 l.204-215. Pur. */
 export function adversairesADesarmer(c: Combatant, combatants: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): Combatant[] {
-  return engagesDe(c, combatants, cat).filter((f) => sizeGap(f.size, c.size, cat) <= 0 && !!armeADesarmer(f, undefined, cat));
+  return engagesDe(c, combatants, cat).filter((f) =>
+    campOf(f) !== campOf(c) && sizeGap(f.size, c.size, cat) <= 0 && !!armeADesarmer(f, undefined, cat));
 }
 
 /** Les alliés au contact de `c` (`alliesAuContactParmi`) qui portent comme lui le Talent qui transmet le Momentum au rang
@@ -885,17 +886,21 @@ export function startDistraire(get: Get, set: SetFn, mover: Combatant, candidats
   if (step) ouvrirLEtape(get, set, step, t('fenetre.distraire'));
 }
 
-/** L'étape du Test opposé de Corps à corps du Désarmer de `mover` contre `foe` : le Corps à corps de `foe` à l'arme qu'il
- *  perdrait (`armeADesarmer`), figé à la construction, que `mover` doit remporter. LDB 10 l.306 ; LDB 12 l.160 */
+/** L'étape du Test opposé de Corps à corps du Désarmer de `mover` contre `foe` : le Corps à corps de `foe`
+ *  figé à la construction, que `mover` doit remporter. LDB 10 l.306 ; LDB 12 l.160 */
 function etapeDuDesarmer(get: Get, mover: Combatant, foe: Combatant): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
   const arme = armeDeMainPrincipale(mover, cat);
-  const sujet = attackTestOf(foe, armeADesarmer(foe, undefined, cat), 'melee', { cat });
+  const teste = attackTestOf(mover, arme, 'melee', { cat });
+  const { flags, gameTime } = get();
+  const bonusSlOnSuccess = talentTestSLBonus(mover, teste, (cond) => evalCondition(cond, { flags, gameTime, roundDeCombat: true, actionDuTest: 'desarmer' }, cat), cat);
+  const tenue = armeADesarmer(foe, undefined, cat);
+  const sujet = attackTestOf(foe, tenue?.type === 'melee' ? tenue : armeDeMainPrincipale(foe, cat), 'melee', { cat });
   const aT = rollFrozenOpposedAttacker(foe, sujet, DIFFICULTE_PAR_DEFAUT, 0, cat);
   return monoStep({
     id: idDansLaSequence(get, 'desarmer'), kind: 'desarmer', label: t('fenetre.desarmer'), actor: mover,
     ligne: { combat: { kind: 'melee', weapon: arme }, surLaCible: baseTestModLines(mover, 'capacite-de-combat', { skill: weaponSkillId('melee') }, cat) },
-    teste: attackTestOf(mover, arme, 'melee', { cat }), difficulty: DIFFICULTE_PAR_DEFAUT,
+    teste, bonusSlOnSuccess, difficulty: DIFFICULTE_PAR_DEFAUT,
     stake: stakeRef('flux', 'desarmer-test', undefined, cat),
     meta: { source: entiteDAction('desarmer'), opposed: { aT, attackerId: foe.id, attackerName: nomDe(foe), test: sujet, difficulty: DIFFICULTE_PAR_DEFAUT, defenderMustWin: true } },
     annulable: {},

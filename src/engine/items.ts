@@ -1477,6 +1477,13 @@ function armesDeFicheDe(c: Combatant): Map<string, TraitInstance> {
   return armes;
 }
 
+/** Le set attribue sa case principale à la seule main restante. LDB 18 l.263 */
+function casesDeMain(c: Combatant): Record<Main, boolean> {
+  const principale = !handAmputated(c, 'main');
+  const secondaire = !handAmputated(c, 'secondaire');
+  return { main: principale || secondaire, secondaire: principale && secondaire };
+}
+
 /** Armes que le set `lo` donne à son porteur `c`, actif ou non : main d'abord, puis secondaire. PUR. LDB 18 l.263 */
 export function armesDuSet(c: Combatant, lo: WeaponLoadout, cat: Catalogue = catalogueDuProcessus()): Weapon[] {
   const armesDeFiche = armesDeFicheDe(c);
@@ -1487,10 +1494,9 @@ export function armesDuSet(c: Combatant, lo: WeaponLoadout, cat: Catalogue = cat
     const t = armesDeFiche.get(it.uid);
     return weaponFromItem(it, hand, ctx, t && profilDArmeDuTrait(t, cat), cat);
   };
-  const mainLost = handAmputated(c, 'main');
-  const offLost = handAmputated(c, 'secondaire');
-  const mainIt = !(mainLost && offLost) ? objetDeSlot(c, lo.main, cat) : undefined;
-  const offIt = !mainLost && !offLost ? objetDeSlot(c, lo.secondaire, cat) : undefined;
+  const cases = casesDeMain(c);
+  const mainIt = cases.main ? objetDeSlot(c, lo.main, cat) : undefined;
+  const offIt = cases.secondaire ? objetDeSlot(c, lo.secondaire, cat) : undefined;
   const mainW = mainIt ? toWeapon(mainIt, 'main', !!offIt) : null;
   const offW = mainW?.hands !== 2 && offIt ? toWeapon(offIt, 'secondaire') : null;
   return [mainW, offW].filter((w): w is Weapon => w != null);
@@ -1749,8 +1755,10 @@ export function mainLibrePour(c: Combatant, it: ItemInstance, cat: Catalogue = c
   const lo = activeLoadout(c);
   if (!lo) return undefined;
   const uneMain = mainsDuPorteur(c, it, true, cat) === 1;
+  const cases = casesDeMain(c);
+  if (!cases.main || (!uneMain && cannotWieldTwoHanded(c, cat))) return undefined;
   return !lo.main && (uneMain || !lo.secondaire) ? 'main'
-    : uneMain && !lo.secondaire && !setADeuxMains(c, lo, cat) && isOffHandEligible(it, cat) ? 'secondaire' : undefined;
+    : cases.secondaire && uneMain && !lo.secondaire && !setADeuxMains(c, lo, cat) && isOffHandEligible(it, cat) ? 'secondaire' : undefined;
 }
 
 /** `c` reçoit `it` (`recevoirLObjet`) et le prend dans sa main libre qui peut le tenir (`mainLibrePour`), sinon le garde

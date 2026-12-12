@@ -1465,7 +1465,12 @@
           "skill": {
             "id": "corps-a-corps"
           },
-          "manual": true
+          "when": {
+            "kind": "testDAction",
+            "action": {
+              "id": "desarmer"
+            }
+          }
         }
       ]
     },
