@@ -304,6 +304,10 @@ function poserEtatSansBascule(c: Combatant, id: string, value: number, sourceId:
       existing.pionsLies = Array.from({ length: natifs(existing) }, (_, i) =>
         ({ ...liens.get(i + 1), rang: i + 1, roundsLeft }));
     }
+    if (existing.reveilALArretDuSaignement) {
+      delete existing.reveilALArretDuSaignement;
+      if (duree) Object.assign(existing, duree);
+    }
     empileSurPionExistant(existing, value, cat);
     if (escapeStrength != null) existing.escapeStrength = Math.max(existing.escapeStrength ?? 0, escapeStrength);
     if (escapeThreshold != null) existing.escapeThreshold = Math.max(existing.escapeThreshold ?? 0, escapeThreshold);
@@ -332,6 +336,7 @@ function poserEtatSansBascule(c: Combatant, id: string, value: number, sourceId:
       ...(sourceId != null ? { sourceId } : {}),
     });
     if (id === COND.inconscient && pose.causeDInconscience && !isInanimate(c) && regimeDesBlessures(cat).regime === 'crb') {
+      if (pose.causeDInconscience === 'hemorragie') c.conditions[c.conditions.length - 1].reveilALArretDuSaignement = true;
       const be = limiteDeCritiques(c, cat);
       if ((c.criticalWounds ?? 0) > be) c.roundsAvantMortParCritiques = be;
     }
@@ -380,6 +385,21 @@ export function addClockCondition<N extends string>(c: Combatant, name: N & Etat
   poserEtat(c, name, value, null, {}, { untilTime: until }, cat);
 }
 
+// CRB 042 l.55+135
+function saignementRetientLeReveil(c: Combatant, cat: Catalogue): boolean {
+  return pionsPortes(c, COND.hemorragique) > 0 && regimeDesBlessures(cat).regime === 'crb';
+}
+
+/** Consomme la durée du sommeil sans annoncer un réveil empêché. CRB 042 l.55+135 */
+export function differerReveilDuDormeur(c: Combatant, echu: (x: ConditionInstance) => boolean, cat: Catalogue): boolean {
+  const inc = c.conditions?.find((x) => x.id === COND.inconscient);
+  if (!inc || !echu(inc) || !saignementRetientLeReveil(c, cat)) return false;
+  delete inc.roundsLeft;
+  delete inc.untilTime;
+  inc.reveilALArretDuSaignement = true;
+  return true;
+}
+
 /** Un État est-il VERROUILLÉ ? Trois formes, d'un même verdict :
  *  - `unlockBy` (acte de soin, LDB 18) : l'acte NOMMÉ le lève, via `releaseConditionLocks` ;
  *  - `lockedUntil` de l'INSTANCE (LDB 18) : prédicat posé par le Critique qui a posé l'État ;
@@ -398,7 +418,7 @@ export function isConditionLocked(inst: ConditionInstance, c: Combatant, cat: Ca
  *  même verdict : une seule évaluation, jamais deux copies du OU. */
 export function raisonVerrouEtat(inst: ConditionInstance, c: Combatant, cat: Catalogue = catalogueDuProcessus()): string | undefined {
   // CRB 042 l.55. L'ordre des deux poses n'importe pas et le verrou individuel reste intact.
-  if (inst.id === COND.inconscient && pionsPortes(c, COND.hemorragique) > 0 && regimeDesBlessures(cat).regime === 'crb') return t('cond.locked');
+  if (inst.id === COND.inconscient && saignementRetientLeReveil(c, cat)) return t('cond.locked');
   const acte = acteQuiLeve(inst);
   if (acte != null) return t(inst.unlockBy == null ? 'cond.lockedJusquALaFinDeLaRencontre' : 'cond.lockedByAct', { acte: libelleDeValeur(acteDeDeverrouillageSchema, acte) });
   const type = entreeDe('etats', inst.id, cat);
@@ -594,7 +614,10 @@ function sortirEtats(c: Combatant, ids: readonly string[], portesAvant: Readonly
   for (const id of ids) {
     // Main ensanglantée (AA 07 l.117) : les gates de main (op `handGate`) durent « tant que vous êtes sous
     // l'effet de cet État ».
-    if (id === COND.hemorragique) delete c.handGates;
+    if (id === COND.hemorragique) {
+      delete c.handGates;
+      if (c.conditions.some((x) => x.reveilALArretDuSaignement)) reprendreConnaissance(c, a, undefined, cat);
+    }
     if (id === COND.inconscient) delete c.roundsAvantMortParCritiques; // CRB 038 l.92
     for (const pose of posesDeSortie(id, portesAvant, cat)) {
       if (!garde({ id: pose, value: 1 })) continue;
@@ -1398,6 +1421,7 @@ export function tickDurations(c: Combatant, cat: Catalogue = catalogueDuProcessu
   if (c.conditions.some((x) => x.roundsLeft != null)) {
     for (const x of c.conditions) if (x.roundsLeft != null) x.roundsLeft -= 1;
     const echu = (x: ConditionInstance) => x.roundsLeft != null && x.roundsLeft <= 0;
+    differerReveilDuDormeur(c, echu, cat);
     for (const x of c.conditions.filter(echu)) log.push(ligneDeTexte(t('cond.spellCondExpire', { name: nomDe(c), cond: libelleDeRef('etats', { id: x.id }, undefined, cat) })));
     const sortie: Applique = [];
     purgerEtats(c, echu, sortie, cat);
@@ -1605,6 +1629,7 @@ export function faitsDesPoses(c: Combatant, ids: readonly ConditionId[], poser: 
 export function reprendreConnaissance(c: Combatant, a: Applique, source: SourceDuFait | undefined, cat: Catalogue = catalogueDuProcessus()): void {
   const inc = c.conditions.find((x) => x.id === COND.inconscient);
   if (!inc || isConditionLocked(inc, c, cat)) return;
+  if ((inc.roundsLeft != null || inc.untilTime != null) && regimeDesBlessures(cat).regime === 'crb') return;
   const suites: Applique = [];
   for (const f of faitsDesPoses(c, [COND.inconscient], () => removeCondition(c, COND.inconscient, inc.value, suites, cat))) a.push(entreeDeFait(c, f, source));
   a.push(...suites);
@@ -1615,7 +1640,9 @@ const VERROU_DU_SAIGNEMENT: ConditionLocks = { lockedUntil: { kind: 'compare', s
 
 /** LDB 16 l.105 ; AA 07 l.5, l.7. */
 export function poserInconscientDeSaignement(c: Combatant, auteur: string | null, cat: Catalogue = catalogueDuProcessus(), suites?: Applique): void {
-  poserEtatAAuteur(c, COND.inconscient, 1, auteur, { ...VERROU_DU_SAIGNEMENT, suites, causeDInconscience: 'hemorragie' }, undefined, cat);
+  const crb = regimeDesBlessures(cat).regime === 'crb';
+  if (crb && porteEtat(c, COND.inconscient)) return;
+  poserEtatAAuteur(c, COND.inconscient, 1, auteur, { ...(!crb && VERROU_DU_SAIGNEMENT), suites, causeDInconscience: 'hemorragie' }, undefined, cat);
 }
 
 /** Perte de Blessures : LDB 18 l.13, l.15 ; LDB 14 l.219 ; AA 11 l.44. Rend les PB réellement perdus et émet dans `a`,

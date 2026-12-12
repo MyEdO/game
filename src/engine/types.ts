@@ -475,6 +475,8 @@ export type ArmourPoints = Record<HitLocation, number>;
 export type ConditionId = string;
 
 export interface ConditionInstance {
+  /** Le dernier saignement retient seul ce pion Inconscient. CRB 042 l.55+135 */
+  reveilALArretDuSaignement?: true;
   /** Tous les critiques partageant ce pion non cumulable. CRB 038 l.202 */
   critiquesLies?: string[];
   /** Rangs des seuls pions natifs qui ont leur propre suite. CRB 038 l.111+114+117+132 */

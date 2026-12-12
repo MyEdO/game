@@ -64,7 +64,15 @@ import { hasActiveFlag } from '../engine/activeFlags';
 import { peutTenter, testValue } from '../engine/skills';
 import { estUnAnimal, HEAL_SKILL, SOIN_AUX_ANIMAUX } from '../engine/healing';
 import { effectiveChar, bonus } from '../engine/characteristics';
-import { echoirLesEffets, echoirPionsLies, echuAHorloge, purgerEtats, removeActiveEffects, syncDerivedConditions } from '../engine/conditions';
+import {
+  differerReveilDuDormeur,
+  echoirLesEffets,
+  echoirPionsLies,
+  echuAHorloge,
+  purgerEtats,
+  removeActiveEffects,
+  syncDerivedConditions,
+} from '../engine/conditions';
 import { nomDe } from '../engine/nom';
 import { type Combatant, type ConditionInstance, type Difficulty, type UpkeepDeferTest, type TestIds } from '../engine/types';
 import type { FicheDePnjGardee } from './etat';
@@ -179,6 +187,7 @@ function purgerLHorlogeDuPorteur(get: Get, set: Set, h: Combatant, a: number): {
   lignes.push(...jouerLesFinsDEffet(get, set, h, echus), ...porte);
   // LDB 72 l.18
   const echu = (x: ConditionInstance) => x.untilTime != null && x.untilTime <= a;
+  const reveilDiffere = differerReveilDuDormeur(h, echu, cat);
   for (const x of (h.conditions ?? []).filter(echu)) {
     lignes.push(ligneDeTexte(t('upkeep.condFades', { name: nomDe(h), cond: refLabel('etats', { id: x.id }, undefined, cat) })));
   }
@@ -188,7 +197,7 @@ function purgerLHorlogeDuPorteur(get: Get, set: Set, h: Combatant, a: number): {
   lignes.push(...sortie);
   // LDB 20 l.170
   lignes.push(...syncDerivedConditions(h, cat));
-  return { lignes, mute: geles.length > 0 };
+  return { lignes, mute: reveilDiffere || geles.length > 0 };
 }
 
 /** La purge d'horloge de `h` à l'instant `a` d'un Round écoulé hors combat (`reprendreEntretienDesRounds`) : ses
