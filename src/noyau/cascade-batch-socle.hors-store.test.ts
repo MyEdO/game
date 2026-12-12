@@ -144,7 +144,7 @@ describe('RÉSISTANCE (Menace) par rangée (LDB 10 l.1016-1020)', () => {
     });
     banc.getState().jetResister('cascadeEnBande', h1.id);
     const st = banc.getState().pendingCascade!.participants[0];
-    expect(st.participants![0].result).toEqual({ roll: 1, target: 50, sl: bonus(43), success: true });
+    expect(st.participants![0].result).toEqual({ roll: 1, target: 50, sl: bonus(43), success: true, forcee: true });
     expect(st.participants![1].result).toBeNull();
     expect(banc.getState().party.find((c) => c.id === h1.id)!.resistanceUsed).toContain('maladie');
     expect(banc.getState().party.find((c) => c.id === h2.id)!.resistanceUsed ?? []).toEqual([]);

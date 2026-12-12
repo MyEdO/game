@@ -281,7 +281,7 @@ export interface RollFlowLens<P extends PendingBase, Slot extends PendingBase = 
 }
 
 export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = P> {
-  /** Clé du pending dans le store (ex. `'pendingBattement'`). */
+  /** Clé du pending dans le store (ex. `'pendingRun'`). */
   key: Exclude<keyof Jeu, 'journal'> & string;
   /**
    * MULTI (N jets dans une modale) : énumère les SLOTS de jet du pending, leur id, et les ré-injecte.
@@ -1082,6 +1082,10 @@ export interface RollParticipant extends PendingBase {
   difficulty?: Difficulty;
   /** Difficulté ALLÉGÉE (`FlowTest.easierIf`) : libellé de la Compétence/du Talent qui l'a permis. */
   easedBy?: string;
+  /** +DR ajouté au DR d'un jet RÉUSSI, Talent baké à la construction (`drDuJetDeCascade`). LDB 10 l.19 ; MDG 09 l.54 */
+  bonusSlOnSuccess?: number;
+  /** Valeur cible d'un Test ÉTENDU : sa présence fait de ce jet un Test étendu. LDB 12 l.174 */
+  extendedDrTarget?: number;
 }
 
 /** Le pending d'un flux multi (parallèle ou séquentiel) porte SES slots. Le câblage vit dans

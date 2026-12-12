@@ -23,7 +23,7 @@ export const HERO: Combatant = blessuresSurLeProfil({
   wounds: blessuresDeBase(10), advantage: ELAN_NUL, conditions: [], traumas: [],
   resilience: 3, fortune: 2, weapons: [{ name: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] }], items: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
-  skills: [{ id: 'focalisation', spec: 'feu', characteristic: 'force-mentale', advances: 5 }], talents: [], movement: 4, bodyShape: 'humanoide', pos: { x: 0, y: 0 },
+  skills: [{ id: 'focalisation', spec: 'feu', characteristic: 'force-mentale', advances: 5 }, { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 5 }], talents: [], movement: 4, bodyShape: 'humanoide', pos: { x: 0, y: 0 },
 }) as unknown as Combatant;
 export const FOE = { ...HERO, id: 'E', label: 'Ennemi', kind: 'ennemi', pos: { x: 1, y: 0 } } as unknown as Combatant;
 
@@ -147,13 +147,7 @@ export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
     read: flatRead('pendingCorruption'),
   },
   approche: { state: { pendingApproach: { combatantId: 'H', test: testDeRegle('calme-d-approche', 'se-rapprocher'), sourceId: 'E', result: rate } }, read: resultRead('pendingApproach') },
-  protection: { state: { pendingWard: { attackerId: 'H', targetId: 'E', result: rate } }, read: resultRead('pendingWard') },
   chansonDeMarin: { state: { pendingShanty: { singerId: 'H', shantyId: 'x', result: rate } }, read: resultRead('pendingShanty') },
-  battement: { state: { pendingBattement: { attackerId: 'H', targetId: 'E', result: rateTR } }, read: resultRead('pendingBattement') },
-  focalisation: {
-    state: { pendingFocus: { casterId: 'H', spellId: 'drain', result: { dr: 0, isCritical: false, isFumble: false, roll: 88, target: T, sl: -4 } } },
-    read: (s) => ({ roll: P<{ result: { roll: number } }>(s, 'pendingFocus').result.roll, success: P<{ result: { dr: number } }>(s, 'pendingFocus').result.dr > 0 }),
-  },
   course: {
     state: { pendingRun: { combatantId: 'H', test: testDeRegle('course', 'courir'), dest: { x: 5, y: 0 }, result: { success: false, roll: 88, target: T, dr: -4 } } },
     read: resultRead('pendingRun'),
@@ -194,9 +188,6 @@ export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
     read: partRead((s) => P<{ participants: { result: { roll: number } }[] }>(s, 'pendingShipBattery').participants[0].result),
   },
   desengagement: opposedFixture('pendingDisengage', { moverId: 'H', foeId: 'E' }),
-  auContact: opposedFixture('pendingAuContact', { moverId: 'H', foeId: 'E' }),
-  empoignade: opposedFixture('pendingGrapple', { actorId: 'H', targetId: 'E' }),
-  manoeuvre: { state: { pendingManeuver: { attackerId: 'H', targetId: 'E', attaque: 'm', kind: 'souffle', result: rateTR } }, read: resultRead('pendingManeuver') },
 };
 
 /** Les flux qui portent `imposerLeResultat`. */

@@ -2,7 +2,7 @@
  * Câblage noyau de la réserve de Focalisation : VDM 02 l.131-135, l.178 ; LDB 46 l.130-132, l.144 ; LDB 47 l.21.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { adresseDeCreation } from '../engine/adresseDeCreation';
@@ -19,10 +19,13 @@ import { niSansFocalisation, focalisationAboutie, focusDRExpectation } from '../
 import type { CastableSpell } from './monde/ai';
 import { canCastFromGrimoire } from '../engine/grimoire';
 import { findSpellById } from '../data';
+import { focaliserJusquA } from './sortDeTest.testkit';
+import { imposerLesD100 } from './battleRng.testkit';
+import { avanceEtapeCascade } from './cascade.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); banc.getState().ensemencerLeTirage(21); reglerLaPartie('magie-vdm-incantation', true); });
-afterEach(() => retablirLaPartie('magie-vdm-incantation'));
+afterEach(() => { vi.restoreAllMocks(); retablirLaPartie('magie-vdm-incantation'); });
 
 function sorciere(): Combatant {
   const w = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 707, careerTalent: { id: 'magie-mineure' }, specChoices: { [adresseDeCreation.carriereCompetence(3)]: 'feu' }, talentsRolled: false });
@@ -35,8 +38,7 @@ describe('réserve de Focalisation — focaliser puis lancer un autre sort du m�
   it('2 DR focalisés sur Cautériser : Cœurs ardents (NI 8) se lance au NI 6', () => {
     const w = sorciere();
     banc.setState({ party: [w] });
-    banc.setState({ pendingFocus: { casterId: w.id, spellId: 'cauteriser', result: { dr: 2, success: true, isCritical: false, isFumble: false, roll: 33 } } });
-    banc.getState().jetValider('focalisation');
+    focaliserJusquA(banc.getState, w.id, 'cauteriser', 2);
     expect(banc.getState().party.find((h) => h.id === w.id)!.focus).toEqual({ spell: 'cauteriser', dr: 2 });
 
     banc.setState({ pendingCast: { casterId: w.id, targetId: w.id, spellId: 'coeurs-ardents', missile: false, result: null } });
@@ -90,15 +92,14 @@ describe('IA : Rounds de Focalisation espérés jusqu’au NI 0 (LDB 46 l.130, l
   });
 });
 
-/** Combat : la sorcière (focalisée par la couture `focalisation`) face à un ennemi qui sait dissiper. */
+/** Combat : la sorcière (focalisée par l'étape de la cascade, `focaliserJusquA`) face à un ennemi qui sait dissiper. */
 function auCombat(focus: { spellId: string; dr: number }, dissipateur = false) {
   const w = sorciere();
   w.characteristics.intelligence = 50;
   w.skills = [...w.skills.filter((s) => s.id !== 'langue'), { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 30 }];
   w.pos = { x: 5, y: 5 };
   banc.setState({ party: [w] });
-  banc.setState({ pendingFocus: { casterId: w.id, spellId: focus.spellId, result: { dr: focus.dr, success: true, isCritical: false, isFumble: false, roll: 33 } } });
-  banc.getState().jetValider('focalisation');
+  focaliserJusquA(banc.getState, w.id, focus.spellId, focus.dr);
   const lanceur = banc.getState().party.find((h) => h.id === w.id)!;
   const e = spawnEnemy({ ref: 'humain' }, 'e', { x: 7, y: 5 });
   e.skills = dissipateur ? [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 100 }] : [];
@@ -142,38 +143,37 @@ describe('Dissipation d’un lancement focalisé (VDM 02 l.133, l.135, l.178)', 
 });
 
 describe('Maladresse de Focalisation au journal du noyau (LDB 46 l.140 ; VDM 02 l.149)', () => {
-  function maladresse(option: boolean): string[] {
-    reglerLaPartie('magie-vdm-incantation', option);
-    const w = sorciere();
-    banc.setState({ party: [w] });
-    banc.setState({ pendingFocus: { casterId: w.id, spellId: 'cauteriser', result: { dr: 0, success: false, isCritical: false, isFumble: true, roll: 88, target: 40, sl: -4 } } });
-    banc.getState().jetValider('focalisation');
-    return (banc.getState().pendingCascade?.participants ?? []).flatMap((p) => p.incantationImparfaite ? [p.incantationImparfaite.severity] : []);
-  }
-
-  it('option désactivée : Imparfaite Majeure', () => {
-    expect(maladresse(false)).toEqual(['majeure']);
-  });
-
-  it('option VDM : Imparfaite Mineure', () => {
-    expect(maladresse(true)).toEqual(['mineure']);
-  });
-
-  function deSaisi(option: boolean, de: number): boolean | undefined {
-    const b = ouvrirLeBanc({ desFixes: true });
+  /** Les sévérités d'Incantation Imparfaite qu'un Round de Focalisation de Cautériser au dé `de` raté fait naître, le dé
+   *  tiré (`imposerLesD100`) ou saisi (option « Dés fixés », `jetImposerLeResultat('cascade')`). */
+  function maladresse(option: boolean, de: number, voie: 'tire' | 'saisi' = 'tire'): string[] {
+    const b = ouvrirLeBanc({ desFixes: voie === 'saisi' });
     reglerLaPartie('magie-vdm-incantation', option);
     const w = sorciere();
     b.setState({ battle: null, party: [w] });
     b.getState().focaliserLeSort(w.id, 'cauteriser');
-    b.setState({ pendingFocus: { ...b.getState().pendingFocus!, result: { dr: 0, success: false, isCritical: false, isFumble: false, roll: 87, target: 40, sl: -4 } } });
-    b.getState().jetImposerLeResultat('focalisation', de);
-    return b.getState().pendingFocus?.result?.isFumble;
+    if (voie === 'saisi') avanceEtapeCascade(b.getState, () => de);
+    else {
+      imposerLesD100(de);
+      avanceEtapeCascade(b.getState);
+    }
+    return (b.getState().pendingCascade?.participants ?? []).flatMap((p) => p.incantationImparfaite ? [p.incantationImparfaite.severity] : []);
   }
 
+  it('option désactivée : Imparfaite Majeure', () => {
+    expect(maladresse(false, 88)).toEqual(['majeure']);
+  });
+
+  it('option VDM : Imparfaite Mineure', () => {
+    expect(maladresse(true, 88)).toEqual(['mineure']);
+  });
+
   it('un dé saisi lit la même Maladresse que le jet tiré', () => {
-    expect(deSaisi(false, 90)).toBe(true);
-    expect(deSaisi(true, 90)).toBe(false);
-    expect(deSaisi(true, 88)).toBe(true);
+    for (const [option, de] of [[false, 90], [true, 90], [true, 88]] as const) {
+      expect(maladresse(option, de, 'saisi'), `option ${option}, dé ${de}`).toEqual(maladresse(option, de));
+    }
+    expect(maladresse(false, 90, 'saisi')).toEqual(['majeure']);
+    expect(maladresse(true, 90, 'saisi')).toEqual([]);
+    expect(maladresse(true, 88, 'saisi')).toEqual(['mineure']);
   });
 });
 
@@ -202,8 +202,7 @@ describe('Focalisation d’un Sort lu au grimoire (LDB 46 l.132 ; LDB 47 l.21)',
   }
   function focaliserPuisLire(w: Combatant, spellId: string, dr: number): Combatant {
     banc.setState({ party: [w] });
-    banc.setState({ pendingFocus: { casterId: w.id, spellId, result: { dr, success: true, isCritical: false, isFumble: false, roll: 33 } } });
-    banc.getState().jetValider('focalisation');
+    focaliserJusquA(banc.getState, w.id, spellId, dr);
     return banc.getState().party.find((h) => h.id === w.id)!;
   }
   const coeurs = findSpellById('coeurs-ardents')!;
@@ -270,8 +269,7 @@ describe('Réserve aboutie bornée au prochain Round (LDB 46 l.130, l.136, l.144
       reglerLaPartie('magie-vdm-incantation', false);
       const w = sorciere();
       banc.setState({ mode: 'exploration', battle: null, party: [w], pendingCascade: null, journal: [] });
-      banc.setState({ pendingFocus: { casterId: w.id, spellId: coeurs().id, result: { dr: coeurs().cn!, success: true, isCritical: false, isFumble: false, roll: 33 } } });
-      banc.getState().jetValider('focalisation');
+      focaliserJusquA(banc.getState, w.id, coeurs().id, coeurs().cn!);
       return w.id;
     };
     const reserveHorsCombat = (id: string) => banc.getState().party.find((h) => h.id === id)!.focus;

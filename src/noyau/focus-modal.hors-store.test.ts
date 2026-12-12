@@ -1,93 +1,149 @@
-import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { createHero } from '../engine/character';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
+import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
 import { testScene } from '../scenes/test-fixture';
+import { avanceEtapeCascade } from './cascade.testkit';
+import { imposerLesD100 } from './battleRng.testkit';
+import { jetsEnVue } from './jetsEnVue';
+import { extendedTestStep, evaluateTest, cibleDuTest, estJete } from '../engine/tests';
+import { coeurDeLaPartie } from '../data/schemas/catalogue/catalogue';
+import type { Combatant } from '../engine/types';
+import { t } from '../i18n';
+import { nomDe } from '../engine/nom';
+import { ligneDeTexte } from '../engine/journal';
+import { buildAiInput } from './combatFlow';
+
+/** Sort d'Arcane de la fixture, à NI 7. */
+const SORT = 'sort-a-focaliser-de-la-fixture';
+const NI = 7;
+/** Projectile d'Arcane offensif de la fixture, à NI 12 : peu fiable d'un jet, l'IA le focalise. */
+const SORT_DE_VOIE = 'sort-de-voie-de-la-fixture';
+const CAT = (() => {
+  const base = livreDe(catalogueDuBanc(SANS_DEROUTE));
+  return catalogueDeTest({ ...base, 'spells.json': [...(base['spells.json'] ?? []), {
+    id: SORT, type: 'spells', label: 'Sort à focaliser', ecole: 'Magie des Arcanes', subType: null, family: 'arcane', cn: NI,
+    range: { kind: 'self' }, target: { kind: 'self' }, duration: null, desc: 'Texte.', source: { book: 'livre-de-base', page: 1 },
+  }, {
+    id: SORT_DE_VOIE, type: 'spells', label: 'Sort de voie', ecole: 'Magie des Arcanes', subType: null, family: 'arcane', cn: 12, missile: true, damage: 12,
+    range: { kind: 'distance', value: 40, unit: 'm' }, target: { kind: 'single' }, duration: { kind: 'instant' }, desc: 'Texte.', source: { book: 'livre-de-base', page: 1 },
+  }] as never });
+})();
+/** Valeur de Focalisation du lanceur de la fixture : FM 40 + 10 Augmentations, Test Intermédiaire. */
+const VALEUR = 50;
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT }); });
+afterEach(() => { vi.restoreAllMocks(); });
 
-// Focalisation par modale (LDB — Test étendu).
-describe('Focalisation en modale (store)', () => {
-  it('focaliserLeSort ouvre pendingFocus sans tirer ; jetLancer@focalisation tire ; jetValider@focalisation cumule le DR + consomme l’Action', () => {
-    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Mage', seed: 3 });
-    hero.characteristics['force-mentale'] = 80;
-    hero.spells = ['arme-aethyrique'];
-    if (!hero.skills.some((s) => s.id === 'focalisation')) hero.skills.push({ id: 'focalisation', advances: 20, characteristic: 'force-mentale' } as never);
-    banc.setState({ party: [hero] });
-    banc.getState().ensemencerLeTirage(2);
-    banc.getState().lancerLaScene(testScene());
-    banc.getState().lancerLeCombat('enc-mutants');
-    banc.getState().fenetreValider('debutDuRound');
-    banc.abandonner();
-    let st = banc.getState();
-    const heroC = st.battle!.combatants.find((c) => c.kind === 'heros')!;
-    const turn = st.battle!.order.indexOf(heroC.id);
-    banc.setState({ battle: { ...st.battle!, turn, action: null, selectedSpellId: 'arme-aethyrique', acted: false } });
+const lanceurDeFixture = (): Combatant => combattantDeTest({
+  id: 'mage', label: 'Mage', kind: 'heros', characteristics: { 'force-mentale': 40 },
+  skills: [{ id: 'focalisation', characteristic: 'force-mentale', advances: 10 }],
+});
+/** L'étape de Focalisation de la cascade ouverte. */
+const etape = () => banc.getState().pendingCascade?.participants.find((s) => s.kind === 'focalisation');
+const focusDe = (id: string) => [...(banc.getState().battle?.combatants ?? []), ...banc.getState().party].find((c) => c.id === id)?.focus;
 
-    banc.getState().focaliserLeSort(heroC.id, 'arme-aethyrique');
-    expect(banc.getState().pendingFocus).toBeTruthy();
-    expect(banc.getState().pendingFocus!.result).toBeNull(); // pas encore lancé
-
-    banc.getState().jetLancer('focalisation');
-    expect(banc.getState().pendingFocus!.result).toBeTruthy(); // jet figé
-
-    banc.getState().jetValider('focalisation');
-    st = banc.getState();
-    expect(st.pendingFocus).toBeNull();
-    expect(st.battle!.combatants.find((c) => c.id === heroC.id)!.focus?.spell).toBe('arme-aethyrique'); // DR cumulé (id stable)
-    expect(st.battle!.acted).toBe(true); // la Focalisation consomme l'Action
+describe('Focalisation : une étape de la cascade (LDB 46 l.128-132)', () => {
+  it('focaliserLeSort ouvre l’étape étendue vers le NI du Sort, que la fenêtre sert en Test étendu', () => {
+    const mage = lanceurDeFixture();
+    banc.setState({ party: [mage] });
+    banc.getState().focaliserLeSort(mage.id, SORT);
+    expect(etape()).toMatchObject({ actorId: mage.id, result: null, extendedDrTarget: NI, target: VALEUR, teste: { skill: { id: 'focalisation' } } });
+    expect(jetsEnVue(banc.getState()).find((j) => j.flux === 'cascade')?.sorte).toBe('etendu');
   });
 
-  it('IA : un ennemi ACTIF peut focaliser pour lui-même ; jetValider@focalisation pose le DR et reprend son tour', () => {
-    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'PJ', seed: 3 });
-    banc.setState({ party: [hero] });
-    banc.getState().ensemencerLeTirage(7);
-    banc.getState().lancerLaScene(testScene());
-    banc.getState().lancerLeCombat('enc-mutants');
-    banc.getState().fenetreValider('debutDuRound');
-    banc.abandonner();
-    let st = banc.getState();
-    const enemy = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
-    // Dote l'ennemi d'un sort arcanique focalisable + la Compétence de Focalisation (DONNÉE, pas un nom).
-    enemy.spells = ['carreau'];
-    enemy.characteristics['force-mentale'] = 80;
-    enemy.skills = [...(enemy.skills ?? []),
-      { id: 'focalisation', advances: 30, characteristic: 'force-mentale' } as never,
-      { id: 'langue', spec: 'magick', advances: 30, characteristic: 'intelligence' } as never];
-    // Donne le TOUR à l'ennemi (acted:false → il peut agir).
-    const turn = st.battle!.order.indexOf(enemy.id);
-    banc.setState({ battle: { ...st.battle!, turn, action: null, acted: false, combatants: [...st.battle!.combatants] } });
-
-    banc.getState().focaliserLeSort(enemy.id, 'carreau'); // garde héros-only relâchée → autorisé pour l'IA active
-    expect(banc.getState().pendingFocus).toBeTruthy();
-
-    banc.getState().jetLancer('focalisation');
-    expect(banc.getState().pendingFocus!.result).toBeTruthy();
-
-    banc.getState().jetValider('focalisation');
-    st = banc.getState();
-    expect(st.pendingFocus).toBeNull();
-    const e2 = st.battle!.combatants.find((c) => c.id === enemy.id)!;
-    expect(e2.focus?.spell).toBe('carreau'); // DR de Focalisation cumulé
-    expect(st.battle!.acted).toBe(true); // l'Action est consommée
-    // La reprise du tour de l'IA (resumeEnemyTurn) est armée : faire courir les timers ne doit pas crasher.
-    expect(() => banc.reprendreLesEnAttente()).not.toThrow();
+  it('un échec puis une réussite cumulent vers le NI comme un Test étendu (LDB 46 l.130 ; LDB 12 l.174)', () => {
+    const mage = lanceurDeFixture();
+    banc.setState({ party: [mage] });
+    const cible = cibleDuTest(VALEUR, 'intermediaire');
+    const echec = evaluateTest(72, cible);
+    const reussite = evaluateTest(23, cible);
+    banc.getState().focaliserLeSort(mage.id, SORT);
+    imposerLesD100(72);
+    avanceEtapeCascade(banc.getState);
+    const apresEchec = extendedTestStep(0, { success: false, sl: echec.sl }, NI, coeurDeLaPartie(CAT)).total;
+    expect(focusDe(mage.id)).toMatchObject({ spell: SORT, dr: apresEchec });
+    banc.getState().focaliserLeSort(mage.id, SORT);
+    imposerLesD100(23);
+    avanceEtapeCascade(banc.getState);
+    expect(focusDe(mage.id)?.dr).toBe(extendedTestStep(apresEchec, { success: true, sl: reussite.sl }, NI, coeurDeLaPartie(CAT)).total);
   });
 
-  it('un sort non focalisable (Magie mineure) n’ouvre pas la modale', () => {
-    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Mage', seed: 3 });
-    hero.spells = ['flechette'];
-    banc.setState({ party: [hero] });
-    banc.getState().lancerLaScene(testScene());
-    banc.getState().lancerLeCombat('enc-mutants');
-    banc.getState().fenetreValider('debutDuRound');
-    banc.abandonner();
-    const st = banc.getState();
-    const heroC = st.battle!.combatants.find((c) => c.kind === 'heros')!;
-    const turn = st.battle!.order.indexOf(heroC.id);
-    banc.setState({ battle: { ...st.battle!, turn, action: null, acted: false } });
-    banc.getState().focaliserLeSort(heroC.id, 'flechette'); // Magie mineure → non focalisable
-    expect(banc.getState().pendingFocus).toBeNull();
+  it('un jet forcé ne fait naître ni critique ni maladresse (LDB 17 l.68)', () => {
+    const mage = lanceurDeFixture();
+    mage.resilience = 1;
+    banc.setState({ party: [mage] });
+    banc.getState().focaliserLeSort(mage.id, SORT);
+    imposerLesD100(99); // Maladresse au dé naturel (LDB 46 l.140)
+    banc.getState().jetLancer('cascade', etape()!.id);
+    banc.getState().jetForcerLaReussite('cascade', etape()!.id);
+    banc.getState().jetImposerLeResultat('cascade', 11, etape()!.id); // dé choisi : un double réussi, Critique au naturel (LDB 46 l.136)
+    const r = etape()?.result;
+    expect(estJete(r) && r.success && r.roll).toBe(11);
+    const imparfaites = () => banc.getState().pendingCascade?.participants.filter((s) => s.kind === 'tableDIncantationImparfaite').length ?? 0;
+    banc.getState().jetValider('cascade');
+    expect(imparfaites()).toBe(0);
+    expect(focusDe(mage.id)?.dr, 'un Critique rendrait le Sort lançable d’emblée').toBeLessThan(NI);
+  });
+
+  it('en combat, l’étape jetée cumule le DR et consomme l’Action', () => {
+    const { H } = heroFaceAUnEnnemi(banc, testScene());
+    H.characteristics['force-mentale'] = 40;
+    H.skills = [...H.skills.filter((s) => s.id !== 'focalisation'), { id: 'focalisation', characteristic: 'force-mentale', advances: 10 }];
+    banc.getState().focaliserLeSort(H.id, SORT);
+    expect(etape()).toMatchObject({ actorId: H.id, result: null });
+    imposerLesD100(23);
+    avanceEtapeCascade(banc.getState);
+    expect(focusDe(H.id)?.spell).toBe(SORT);
+    expect(banc.getState().battle!.acted).toBe(true);
+  });
+
+  it('l’ennemi dont l’IA focalise ouvre l’étape, la joue sans siège, et son tour se poursuit (LDB 46 l.128-132)', () => {
+    const { H, E } = heroFaceAUnEnnemi(banc, testScene());
+    H.engagedWith = [];
+    Object.assign(E, { pos: { x: H.pos!.x, y: H.pos!.y + 6 }, engagedWith: [], weapons: [], spells: [SORT_DE_VOIE] });
+    E.characteristics['force-mentale'] = 40;
+    E.skills = [...E.skills.filter((s) => s.id !== 'focalisation' && s.id !== 'langue'), { id: 'focalisation', characteristic: 'force-mentale', advances: 10 }];
+    imposerLesD100(23);
+    jouerLeTourDeLIA(banc, H.id, E.id);
+    expect(banc.getState().battle!.log.map((l) => l.entree), 'l’étape de Focalisation s’est jouée au tour de l’IA')
+      .toContainEqual(expect.objectContaining({ sorte: 'jet', reussi: true, camp: expect.objectContaining({ roll: 23, sujet: expect.objectContaining({ teste: { skill: { id: 'focalisation' } } }) }) }));
+    expect(focusDe(E.id)).toEqual({ spell: SORT_DE_VOIE, dr: evaluateTest(23, cibleDuTest(VALEUR, 'intermediaire')).sl });
+    expect(banc.getState().pendingCascade ?? null).toBeNull();
+    expect(banc.getState().battle!.order[banc.getState().battle!.turn], 'le tour de l’IA s’est poursuivi jusqu’à passer la main').not.toBe(E.id);
+  });
+
+  it('l’ennemi sous un contrecoup qui bloque la Focalisation ne focalise pas, et son tour passe (LDB 46 l.128)', () => {
+    const { H, E } = heroFaceAUnEnnemi(banc, testScene());
+    H.engagedWith = [];
+    Object.assign(E, { pos: { x: H.pos!.x, y: H.pos!.y + 6 }, engagedWith: [], weapons: [], spells: [SORT_DE_VOIE] });
+    E.characteristics['force-mentale'] = 40;
+    E.skills = [...E.skills.filter((s) => s.id !== 'focalisation' && s.id !== 'langue'), { id: 'focalisation', characteristic: 'force-mentale', advances: 10 }];
+    E.castPenalties = [{ label: 'Contrecoup de la fixture', skill: 'focalisation', blocked: true }];
+    expect(buildAiInput(E, banc.getState).spells.find((s) => s.id === SORT_DE_VOIE)?.focusState, 'l’offre de l’IA ne propose pas la Focalisation').toBe('none');
+    imposerLesD100(23);
+    jouerLeTourDeLIA(banc, H.id, E.id);
+    expect(focusDe(E.id), 'aucune réserve de Focalisation').toBeUndefined();
+    expect(banc.getState().pendingCascade ?? null).toBeNull();
+    expect(banc.getState().battle!.order[banc.getState().battle!.turn], 'le tour de l’IA a passé la main').not.toBe(E.id);
+  });
+
+  it('hors combat, le lanceur sans la Compétence Focalisation est refusé, sans étape (LDB 09 l.30)', () => {
+    const profane = combattantDeTest({ id: 'profane', label: 'Profane', kind: 'heros', characteristics: { 'force-mentale': 40 } });
+    banc.setState({ party: [profane], journal: [] });
+    banc.getState().focaliserLeSort(profane.id, SORT);
+    expect(banc.getState().journal).toEqual([ligneDeTexte(t('agate.noFocusSkill', { name: nomDe(profane) }))]);
+    expect(banc.getState().pendingCascade ?? null).toBeNull();
+  });
+
+  it('un sort non focalisable (hors Arcane) n’ouvre aucune étape', () => {
+    const mage = lanceurDeFixture();
+    banc.setState({ party: [mage] });
+    const autre = livreDe(CAT)['spells.json']!.find((s) => s.family !== 'arcane' && s.family !== 'chaos')!;
+    banc.getState().focaliserLeSort(mage.id, autre.id);
+    expect(banc.getState().pendingCascade).toBeNull();
   });
 });

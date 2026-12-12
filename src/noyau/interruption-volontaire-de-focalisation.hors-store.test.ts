@@ -10,6 +10,7 @@ import { combatAdvanceBlocked } from './combatGate';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { ouvrirLeTourSuivant, deDeCombat, jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
 import { draineCascade } from './cascade.testkit';
+import { focaliserJusquA } from './sortDeTest.testkit';
 import { applierDe } from './cascade';
 import { choiceStep } from './rollSeam';
 import { garanti } from '../lib/garanti';
@@ -71,11 +72,10 @@ const vivant = (id: string) => g().battle!.combatants.find((c) => c.id === id)!;
 const offresDe = (id: string) => offresDeLActif({ state: g(), battle: g().battle!, active: vivant(id), scene: g().scene, netMode: g().net.mode, gameTime: g().gameTime, catalogue: g().catalogue } as never);
 const offreDEvacuer = (id: string) => offresDe(id).find((o) => o.actionId === 'evacuation-de-l-energie');
 
-/** Le Test de Focalisation de ce tour validé par sa couture (`jetValider('focalisation')`), à `dr` DR. */
-function focaliser(id: string, dr: number, spellId = SORT_A.id): void {
-  banc.setState({ pendingFocus: { casterId: id, spellId, result: { dr, success: true, isCritical: false, isFumble: false, roll: 33 } } });
-  g().jetValider('focalisation');
-}
+/** Le Test de Focalisation de ce tour, joué à l'étape de la cascade (`focaliserJusquA`), à `dr` DR. */
+const focaliser = (id: string, dr: number, spellId = SORT_A.id): void => focaliserJusquA(g, id, spellId, dr);
+/** Le Sort de l'étape de Focalisation ouverte. */
+const sortFocalise = () => g().pendingCascade?.participants.find((e) => e.kind === 'focalisation')?.meta?.sort;
 
 /** La main repasse à `heroId` : le tour de `avantId` s'achève, celui du héros s'ouvre (`ouvrirLeTour`). */
 const auTourSuivant = (avantId: string, heroId: string) => ouvrirLeTourSuivant(banc, avantId, heroId);
@@ -279,7 +279,7 @@ describe('une seule réserve, d’un seul Vent (VDM 02 l.131)', () => {
     expect(actionGate('focalisation', ctxDe(H, SORT_B.id))).toMatchObject({ ok: false });
     expect(actionGate('focalisation', ctxDe(H, SORT_A_BIS.id)).ok).toBe(true);
     g().focaliserLeSort(H.id, SORT_B.id);
-    expect(g().pendingFocus).toBeNull();
+    expect(g().pendingCascade).toBeNull();
     vivant(E.id).focus = { spell: SORT_A.id, dr: 2 };
     vivant(E.id).skills = [...vivant(E.id).skills, focalisation(DOMAINE_B.id)];
     vivant(E.id).spells = [SORT_B.id];
@@ -291,7 +291,7 @@ describe('une seule réserve, d’un seul Vent (VDM 02 l.131)', () => {
     const w = { ...sorciere(), focus: { spell: SORT_A.id, dr: 2 } };
     banc.setState({ mode: 'exploration', battle: null, party: [w], pendingCascade: null });
     g().focaliserLeSort(w.id, SORT_B.id);
-    expect(g().pendingFocus).toBeNull();
+    expect(g().pendingCascade).toBeNull();
     g().quitterLaFocalisation(w.id);
     expect(g().party[0].focus).toBeUndefined();
     expect(g().pendingCascade).toBeNull();
@@ -307,7 +307,7 @@ describe('une seule réserve, d’un seul Vent (VDM 02 l.131)', () => {
     vivant(H.id).focus = { spell: SORT_A.id, dr: 2 };
     expect(actionGate('focalisation', ctxDe(H, SORT_B.id)).ok).toBe(true);
     g().focaliserLeSort(H.id, SORT_B.id);
-    expect(g().pendingFocus?.spellId).toBe(SORT_B.id);
+    expect(sortFocalise()).toBe(SORT_B.id);
   });
 });
 

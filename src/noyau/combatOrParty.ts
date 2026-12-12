@@ -57,9 +57,9 @@ export function seaMagicContext(state: Jeu): { atSea: boolean; wind: string | un
   return { atSea, wind: atSea ? state.travelPlan?.sea?.weather.vent : undefined };
 }
 
-/** Modificateur COURANT des Vents Tourbillonnants (LDB 46 l.179-190, option `vents-tourbillonnants`)
- *  — SOURCE UNIQUE lue par `resolveCasting`/`resolveFocus` (`extraMod`) ET l'aperçu pré-jet des
- *  modales (Cast/Focus). 0 hors combat ou option inactive (`battle.windsOfMagic` absent). */
+/** Modificateur COURANT des Vents Tourbillonnants (LDB 46 l.179-190, option `vents-tourbillonnants`), lu par le jet
+ *  naturel d'Incantation (`jetNaturelDIncantation`) et l'étape de Focalisation (`etapeDeFocalisation`). 0 hors combat
+ *  ou option inactive (`battle.windsOfMagic` absent). */
 export function windsMagicModOf(battle: Jeu['battle']): number {
   return battle?.windsOfMagic?.mod ?? 0;
 }

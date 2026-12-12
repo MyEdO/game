@@ -12,7 +12,8 @@ import { makeRNG } from '../engine/dice';
 import { toBrass, fromBrass, formatMoney, priceToMoney, PA_PER_CO } from '../engine/money';
 import { nomDe } from '../engine/nom';
 import { partyMoneyTotal, creditBourse } from './bourseFlow';
-import { findTrappingById } from '../data';
+import { findTrappingById, findSpellById } from '../data';
+import { withCastTestDRMods } from '../engine/magic';
 import { seedBattleRng } from './battleRng';
 import type { PendingActivity } from './interludeFlow';
 import { openRitualFocus } from './interludeFlow';
@@ -158,7 +159,8 @@ describe('Activités d’interlude (LDB 23)', () => {
     // Un Round raté d'un Test étendu cumule son DR NÉGATIF (LDB 12 l.174) : le Rituel l'emporte au cumul.
     const generic = evaluateTest(pa.roll!, cibleDuTest(effTarget));
     expect(generic.sl).toBeLessThan(0);
-    expect(pa.sl).toBe(generic.sl);
+    // Le DR du Round est celui du Test, ses modificateurs propres compris (`withCastTestDRMods`). LDB 46 l.150
+    expect(pa.sl).toBe(withCastTestDRMods(hero(), 'focalisation', generic, { spell: findSpellById('graver-une-pierre-d-ogham')! }).sl);
     // Round partiel : force 10 DR (déterminisme du cumul testé côté moteur, comme l'Artisanat ci-dessus).
     // ⚠ 10 puis 20 DR forcés ci-dessous EXERCENT le cumul (`extendedTestStep`) — ce ne sont PAS des DR
     // représentatifs d'un Round réel (`resolveFocus` mesure ~1,39 DR de moyenne) : cette trajectoire de

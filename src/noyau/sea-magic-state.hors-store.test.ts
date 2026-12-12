@@ -2,12 +2,17 @@
  * #337 — filage FINAL de la Magie des mers (MDG 02 l.178-186) : le moteur pur (`resolveFocus`,
  * `resolveCasting`, `evaluateCasting`) sait déjà tout (`domainAttributes.test.ts`, 12 tests verts) ;
  * ici on vérifie le CÂBLAGE côté state — `seaMagicContext` (`combatOrParty.ts`) fournit `{ atSea, wind }`
- * aux deux call-sites (`jetLancer('incantation')`, `rollFlowSpecs` spec `cast`/`focus`) et l'exception
- * Harmonisation aethyrique de Vie (`combatSlice.jetValider('focalisation')`).
+ * à l'Incantation (`jetLancer('incantation')`) et à l'étape de Focalisation de la cascade (`etapeDeFocalisation`), dont
+ * le doublement de Ghyran et l'exception Harmonisation aethyrique de Vie.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { describe, it, beforeEach, expect } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { describe, it, beforeEach, expect, vi } from 'vitest';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { imposerLesD100 } from './battleRng.testkit';
+import { cibleDuTest, evaluateTest, extendedTestStep } from '../engine/tests';
+import { coeurDeLaPartie } from '../data/schemas/catalogue/catalogue';
 import { draineEtLit } from './cascade.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -28,7 +33,7 @@ function wizard(domainId: string): Combatant {
 
 function freshCastState(w: Combatant, travelPlan: unknown = null): void {
   banc.setState({
-    battle: null, party: [w], journal: [], pendingCast: null, pendingFocus: null,
+    battle: null, party: [w], journal: [], pendingCast: null,
     travelPlan: travelPlan as never, vessel: null,
   });
 }
@@ -112,55 +117,98 @@ describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
     });
   });
 
-  describe('Vie (Ghyran, MDG 02 l.186) — jetValider@focalisation : Harmonisation aethyrique en mer', () => {
-    const spellId = 'don-de-vie'; // Domaine Vie
+  describe('Vie (Ghyran, MDG 02 l.186) — l’étape de Focalisation en mer', () => {
+    /** Sort d'Arcane de Vie de la fixture, à NI 7. */
+    const SORT_DE_VIE = 'sort-de-vie-de-la-fixture';
+    const NI = 7;
+    const catalogueDeVie = (regles: Parameters<typeof catalogueDuBanc>[0] = {}) => {
+      const base = livreDe(catalogueDuBanc(regles));
+      return catalogueDeTest({ ...base, 'spells.json': [...(base['spells.json'] ?? []), {
+        id: SORT_DE_VIE, type: 'spells', label: 'Sort de Vie', ecole: 'Magie des Arcanes', subType: 'Vie', family: 'arcane', domainId: { id: 'vie' },
+        cn: NI, range: { kind: 'self' }, target: { kind: 'self' }, duration: null, desc: 'Texte.', source: { book: 'livre-de-base', page: 1 },
+      }] as never });
+    };
+    const CAT = catalogueDeVie();
+    /** Réserve de malepierre comptée en NI (VDM 02 l.165). */
+    const CAT_VDM = catalogueDeVie({ 'magie-vdm-incantation': true });
+    /** Valeur de Focalisation du lanceur de la fixture : FM 40 + 10 Augmentations, Test Intermédiaire. */
+    const VALEUR = 50;
+    const lanceurDeVie = (talents: Combatant['talents'] = [], items: Combatant['items'] = []): Combatant => combattantDeTest({
+      id: 'jade', label: 'Jade', kind: 'heros', characteristics: { 'force-mentale': 40 }, spells: [SORT_DE_VIE], talents, items,
+      skills: [{ id: 'focalisation', spec: 'vie', characteristic: 'force-mentale', advances: 10 }],
+    });
+    const etape = (b: Banc) => b.getState().pendingCascade?.participants.find((st) => st.kind === 'focalisation');
+    const lanceurApres = (b: Banc) => b.getState().party.find((c) => c.id === 'jade')!;
 
-    // Le jet de Focalisation est POSÉ (Critique) : seule la CIBLE du contrecoup est sous mesure —
-    // quel TABLEAU d'Imparfaite est joué (Mineure/Majeure). Ce tableau se tire au d100 (`applyMiscast`
-    // → `rollMiscast`, `battleRng`) : sans graine, ce dé est AMBIANT (position du flux RNG partagé du
-    // worker sous `isolate:false`) et une Mineure en 96-00 CASCADE sur la table Majeure
-    // (`rollMiscast`, `engine/miscast.ts`) — la prémisse fuyait alors dans l'assertion « pas de Majeure »
-    // (#1014, sighting fondateur). Graine posée comme dans les helpers voisins : draw hors cascade.
-    function focusCritConfirm(w: Combatant, travelPlan: unknown): string {
-      freshCastState(w, travelPlan);
-      banc.getState().ensemencerLeTirage(21);
-      w.spells = [spellId];
-      banc.setState({
-        party: [w],
-        pendingFocus: { casterId: w.id, spellId, result: { dr: 0, success: true, isCritical: true, isFumble: false, roll: 33 } },
-      });
-      banc.getState().jetValider('focalisation');
-      // Le contrecoup est une ÉTAPE à table : elle se joue, et ce qu'elle rend au joueur vit sur elle
-      // (révélation) autant qu'au journal.
-      return draineEtLit(banc.getState, texteRedige).join('\n');
+    /** Un Round de Focalisation du lanceur, hors combat, en mer ou non : son dé `de` tombe au naturel (`naturel`) ou est
+     *  saisi après le jet (`jetImposerLeResultat`). Rend le DR cumulé et la réserve de malepierre après la validation. */
+    function roundAuDe(de: number, voie: 'naturel' | 'saisi', travelPlan: unknown, items: Combatant['items'] = [], catalogue = CAT): { dr: number | undefined; reserve: unknown } {
+      const b = ouvrirLeBanc({ catalogue, desFixes: true });
+      b.setState({ party: [lanceurDeVie([], structuredClone(items))], travelPlan: travelPlan as never, vessel: null });
+      b.getState().focaliserLeSort('jade', SORT_DE_VIE);
+      const id = etape(b)!.id;
+      if (voie === 'naturel') imposerLesD100(de);
+      b.getState().jetLancer('cascade', id);
+      vi.restoreAllMocks();
+      if (voie === 'saisi') b.getState().jetImposerLeResultat('cascade', de, id);
+      b.getState().jetValider('cascade');
+      const l = lanceurApres(b);
+      return { dr: l.focus?.dr, reserve: l.items?.[0]?.niReserve };
     }
 
+    it('en mer, les DR du Round sont doublés, au dé naturel comme au dé saisi (MDG 02 l.186 ; LDB 12 l.174)', () => {
+      const cible = cibleDuTest(VALEUR, 'intermediaire');
+      for (const de of [1, 10, 20]) {
+        const { success, sl } = evaluateTest(de, cible);
+        const attendu = extendedTestStep(0, { success, sl: success ? 2 * Math.max(0, sl) : sl }, NI, coeurDeLaPartie(CAT)).total;
+        expect([roundAuDe(de, 'naturel', { mode: 'mer' }).dr, roundAuDe(de, 'saisi', { mode: 'mer' }).dr], `dé ${de}`).toEqual([attendu, attendu]);
+      }
+    });
+
+    it('en mer avec malepierre, le dé saisi rend le DR et la réserve du dé naturel (MDG 02 l.186 ; LDB 46 l.173 ; VDM 02 l.165)', () => {
+      const pierre = [{ uid: 'pierre-de-la-fixture', label: 'Pierre de la fixture', niPerGram: 30 }] as never;
+      for (const de of [1, 10, 20]) {
+        const naturel = roundAuDe(de, 'naturel', { mode: 'mer' }, pierre, CAT_VDM);
+        expect(naturel.reserve, `dé ${de} : la malepierre est entamée`).toBeLessThan(30);
+        expect(roundAuDe(de, 'saisi', { mode: 'mer' }, pierre, CAT_VDM), `dé ${de}`).toEqual(naturel);
+      }
+    });
+
+    /** Une Focalisation Critique (dé 33, un double réussi, LDB 46 l.136) du lanceur, puis la cascade jouée jusqu'au bout :
+     *  ce que le joueur a lu. Les dés du contrecoup sont posés par la graine. */
+    function focalisationCritique(talents: Combatant['talents'], travelPlan: unknown): string {
+      const b = ouvrirLeBanc({ catalogue: CAT, desFixes: true });
+      b.getState().ensemencerLeTirage(21);
+      b.setState({ party: [lanceurDeVie(talents)], travelPlan: travelPlan as never, vessel: null, journal: [] });
+      b.getState().focaliserLeSort('jade', SORT_DE_VIE);
+      const id = etape(b)!.id;
+      b.getState().jetLancer('cascade', id);
+      b.getState().jetImposerLeResultat('cascade', 33, id);
+      expect(etape(b)?.result).toMatchObject({ roll: 33, success: true });
+      return draineEtLit(b.getState, texteRedige).join('\n');
+    }
+    const HARMONISATION = [{ talentId: 'harmonisation-aethyrique', times: 1 }];
+
     it('SANS Harmonisation, en mer : Focalisation Critique de Vie → Imparfaite MAJEURE (au lieu de Mineure)', () => {
-      const w = wizard('vie');
-      const j = focusCritConfirm(w, { mode: 'mer' });
+      const j = focalisationCritique([], { mode: 'mer' });
       expect(j).toMatch(/Incantation Imparfaite Majeure/);
       expect(j).not.toMatch(/Incantation Imparfaite Mineure/);
     });
 
-    it('SANS Harmonisation, HORS mer : Focalisation Critique de Vie → Imparfaite Mineure (régression, comportement historique)', () => {
-      const w = wizard('vie');
-      const j = focusCritConfirm(w, null);
+    it('SANS Harmonisation, HORS mer : Focalisation Critique de Vie → Imparfaite Mineure (LDB 46 l.136)', () => {
+      const j = focalisationCritique([], null);
       expect(j).toMatch(/Incantation Imparfaite Mineure/);
       expect(j).not.toMatch(/Incantation Imparfaite Majeure/);
     });
 
-    it('AVEC Harmonisation aethyrique, en mer : lance quand même sur le tableau des MINEURES (n\'échappe plus au contrecoup, MDG 02 l.186)', () => {
-      const w = wizard('vie');
-      w.talents.push({ talentId: 'harmonisation-aethyrique', times: 1 });
-      const j = focusCritConfirm(w, { mode: 'mer' });
+    it('AVEC Harmonisation aethyrique, en mer : lance quand même sur le tableau des MINEURES (MDG 02 l.186)', () => {
+      const j = focalisationCritique(HARMONISATION, { mode: 'mer' });
       expect(j).toMatch(/Incantation Imparfaite Mineure/);
       expect(j).not.toMatch(/Harmonisation aethyrique : le contrecoup est maîtrisé/);
     });
 
-    it('AVEC Harmonisation aethyrique, HORS mer : aucun contrecoup (régression, comportement historique)', () => {
-      const w = wizard('vie');
-      w.talents.push({ talentId: 'harmonisation-aethyrique', times: 1 });
-      const j = focusCritConfirm(w, null);
+    it('AVEC Harmonisation aethyrique, HORS mer : aucun contrecoup', () => {
+      const j = focalisationCritique(HARMONISATION, null);
       expect(j).toMatch(/Harmonisation aethyrique : le contrecoup est maîtrisé/);
       expect(j).not.toMatch(/Incantation Imparfaite/);
     });

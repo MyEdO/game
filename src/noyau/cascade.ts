@@ -57,6 +57,7 @@ import type {
   StepEvaluation,
   SeuilDeSauvegarde,
 } from './pendings';
+import type { RollParticipant } from './rollFlowFactory';
 import { formatWardSave } from '../engine/traits/dispatch';
 import { t, type MsgKey } from '../i18n';
 import { refuserGeste } from './refusVisible';
@@ -700,15 +701,9 @@ export function jeterLEtape(jet: JetDeTest, p: CibleMesuree & { second?: Cascade
  * `lireDeEtape`. En mode `'test'` la cible passe par `rollTest` (qui l'écrête aux bornes de
  * `TestPolicy`) ; en mode `'seuil'` le dé est NU et la cible intacte.
  */
-export function modificateurDeDRDeCascade(porteur: { meta?: CascadeStepMeta }): number {
-  const mod = porteur.meta?.modificateurDR;
-  return typeof mod === 'number' ? mod : 0;
-}
-
 export function roulerDeEtape(st: CascadeRollStep, rng: RNG): CascadeRoll {
   if (st.evaluation === 'seuil') return lireDeEtape(d100(rng), st.target, st.evaluation);
-  const t = bumpSL(jeterLEtape(jetDeLEtape(st), st, d100(rng)), modificateurDeDRDeCascade(st));
-  return { ...cibleMesuree(t), roll: t.roll, target: st.target, sl: t.sl, success: t.success };
+  return drDuJetDeCascade(st, jeterLEtape(jetDeLEtape(st), st, d100(rng)), stepOpposedFreeze(st));
 }
 
 /** Jet d'UN participant batch — GÉNÉRIQUE : d100 contre sa cible EFFECTIVE (`target`, difficulté déjà
@@ -719,24 +714,31 @@ export function roulerDeEtape(st: CascadeRollStep, rng: RNG): CascadeRoll {
  *  et son issue vient d'`opposedCascadeRoll`, pas de `roll ≤ cible`. UNE opposition figée vaut pour
  *  TOUTES les rangées de l'étape (LDB 13 l.67) — c'est le producteur qui l'a jetée, une seule fois. */
 export function rollBatchParticipant(p: BatchParticipant, rng: RNG, opposed?: OpposedRowFreeze): CascadeRoll {
-  return evaluerRangeeBatch(p, jeterLEtape(jetDeLaRangee(p), p, d100(rng)), opposed);
+  return drDuJetDeCascade(p, jeterLEtape(jetDeLaRangee(p), p, d100(rng)), opposed);
 }
 
-/** ÉVALUATION d'une rangée batch pour un Test naturel `t` (dé contre sa cible) — SOURCE UNIQUE du jet,
- *  du dé choisi/fixé et de l'inversion : `bonusSlOnSuccess` sur une réussite, puis ré-opposition au jet figé ;
- *  sans opposition, le modificateur de DR de la rangée s'y ajoute. PUR. */
-export function evaluerRangeeBatch(p: BatchParticipant, t: TestResult, opposed?: OpposedRowFreeze): CascadeRoll {
-  if (opposed) return opposedCascadeRoll(t.success && p.bonusSlOnSuccess ? bumpSL(t, p.bonusSlOnSuccess) : t, opposed, p.target, p.base);
-  const b = bumpSL(t, modificateurDeDRDeCascade(p) + (t.success ? (p.bonusSlOnSuccess ?? 0) : 0));
-  return { roll: b.roll, target: b.target, sl: b.sl, success: b.success };
+/** LE DR d'un jet de cascade `t` (dé naturel, saisi, fixé, forcé ou inversé), étape mono comme rangée de bande `p` :
+ *  `meta.modificateurDR` sur tout jet, `bonusSlOnSuccess` sur le jet ainsi modifié s'il est réussi, puis la ré-opposition
+ *  au jet figé `opposed` de l'étape. Un dé lu en seuil n'est pas un Test (`lireDeEtape`). PUR. LDB 10 l.19 ; LDB 12 l.160 ;
+ *  CRB 024 l.58-63 */
+export function drDuJetDeCascade(
+  p: Pick<RollParticipant, 'bonusSlOnSuccess'> & { target: number; base?: number; meta?: CascadeStepMeta; evaluation?: StepEvaluation },
+  t: TestResult,
+  opposed?: OpposedRowFreeze,
+): CascadeRoll {
+  if (p.evaluation === 'seuil') return lireDeEtape(t.roll, p.target, p.evaluation);
+  const mod = p.meta?.modificateurDR;
+  const m = typeof mod === 'number' ? bumpSL(t, mod) : t;
+  const b = m.success && p.bonusSlOnSuccess ? bumpSL(m, p.bonusSlOnSuccess) : m;
+  if (opposed) return opposedCascadeRoll(b, opposed, p.target, p.base);
+  return { ...cibleMesuree(b), roll: b.roll, target: p.target, sl: b.sl, success: b.success };
 }
 
 /** Résilience « Je ne faillirai pas ! » (LDB 17 l.68) pour UN participant batch : DR MAXIMAL policy-aware
  *  sur sa cible, la plus basse des deux d'un Test combiné (LDB 12 l.206) (réussite forcée). PUR, générique. */
 export function forceBatchParticipant(p: BatchParticipant): CascadeRoll {
   const die = bestForcedRoll(Math.min(p.target, p.second?.target ?? p.target));
-  const t = bumpSL(jeterLEtape(jetDeLaRangee(p), p, die, evaluateTest(die, cibleDe(p)).sl + (p.bonusSlOnSuccess ?? 0)), modificateurDeDRDeCascade(p));
-  return { roll: die, target: p.target, sl: t.sl, success: t.success };
+  return drDuJetDeCascade(p, jeterLEtape(jetDeLaRangee(p), p, die, evaluateTest(die, cibleDe(p)).sl));
 }
 
 /** Agrège les jets d'une étape À PARTICIPANTS PRÊTE en un `CascadeRoll` scalaire — GÉNÉRIQUE (aucun

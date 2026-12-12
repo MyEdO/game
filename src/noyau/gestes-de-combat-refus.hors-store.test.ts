@@ -56,7 +56,7 @@ const vif = (id: string) => g().battle!.combatants.find((c) => c.id === id)!;
 
 /** Ce que chaque geste change quand il joue : refusé, rien de tout cela ne bouge. */
 const empreinte = () => ({
-  pendings: [g().pendingAuContact, g().pendingGrapple, g().pendingRun, g().pendingFocus, g().pendingCascade].map((p) => p ?? null),
+  pendings: [g().pendingRun, g().pendingCascade].map((p) => p ?? null),
   action: g().battle!.action, armee: g().battle!.endTurnArmed ?? null, set: vif('a').activeLoadoutId, swap: g().battle!.loadoutSwapped,
 });
 
@@ -154,7 +154,7 @@ describe('les refus propres à chaque geste sont dits', () => {
   it('ouvrirLAuContact : l’actif hors d’état d’agir', () => {
     enBataille({}, { conditions: [{ id: COND.inconscient, value: 1 }] });
     g().ouvrirLAuContact('e');
-    expect([refus(), g().pendingAuContact ?? null]).toEqual([t('agate.unableToAct'), null]);
+    expect([refus(), etapeDuGenre(g, 'auContact') ?? null]).toEqual([t('agate.unableToAct'), null]);
   });
 
   it('prendreLaPanoplie : le set déjà changé ce tour', () => {
@@ -180,13 +180,13 @@ describe('admis, chaque geste joue encore', () => {
   it('ouvrirLAuContact ouvre le Test opposé', () => {
     enBataille();
     g().ouvrirLAuContact('e');
-    expect([refus() ?? null, g().pendingAuContact?.phase]).toEqual([null, 'jet']);
+    expect([refus() ?? null, etapeDuGenre(g, 'auContact')?.meta?.opposed?.attackerId]).toEqual([null, 'e']);
   });
 
   it('ouvrirLEmpoignade ouvre le Test opposé', () => {
     enBataille();
     g().ouvrirLEmpoignade('e');
-    expect([refus() ?? null, !!g().pendingGrapple]).toEqual([null, true]);
+    expect([refus() ?? null, etapeDuGenre(g, 'empoignade')?.meta?.opposed?.attackerId]).toEqual([null, 'e']);
   });
 
   it('ouvrirLaCourse ouvre le Test de Course', () => {
@@ -224,12 +224,12 @@ describe('admis, chaque geste joue encore', () => {
   it('focaliserLeSort ouvre la Focalisation', () => {
     enBataille({}, { spells: ['arme-aethyrique'], skills: [langue, { id: 'focalisation', characteristic: 'force-mentale', advances: 10 }] });
     g().focaliserLeSort('a', 'arme-aethyrique');
-    expect([refus() ?? null, g().pendingFocus?.spellId]).toEqual([null, 'arme-aethyrique']);
+    expect([refus() ?? null, etapeDuGenre(g, 'focalisation')?.meta?.sort]).toEqual([null, 'arme-aethyrique']);
   });
 
   it('dissiperLeSort ouvre la Dissipation', () => {
     enBataille();
     g().dissiperLeSort('a', 'malefice', 'sorcier');
-    expect([refus() ?? null, etapeDuGenre(g, 'dissipation')?.meta?.ni]).toEqual([null, 2]);
+    expect([refus() ?? null, etapeDuGenre(g, 'dissipation')?.extendedDrTarget]).toEqual([null, 2]);
   });
 });

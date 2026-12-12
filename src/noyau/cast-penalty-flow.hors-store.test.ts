@@ -43,7 +43,10 @@ describe('gates d\'incantation', () => {
     wiz.castPenalties = [{ label: 'Vue assombrie', skill: 'focalisation', blocked: true, roundsLeft: 3 }];
     banc.setState({ party: [wiz] as Combatant[] });
     banc.getState().focaliserLeSort(wiz.id, 'arme-aethyrique');
-    expect(banc.getState().pendingFocus).toBeNull();
+    expect(banc.getState().pendingCascade).toBeNull();
+    banc.setState({ party: [{ ...wiz, castPenalties: [] }] as Combatant[] });
+    banc.getState().focaliserLeSort(wiz.id, 'arme-aethyrique');
+    expect(banc.getState().pendingCascade?.participants.map((st) => st.kind), 'témoin : sans le blocage, l’étape s’ouvre').toEqual(['focalisation']);
   });
 });
 

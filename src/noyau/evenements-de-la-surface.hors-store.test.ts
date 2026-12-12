@@ -268,9 +268,13 @@ describe('événements du noyau — lus par la seule surface', () => {
 
   it('la Focalisation forcée avant le jet : son Test sort, forcé', () => {
     const h = herosDeScenario(idsDeTest, 'sorcier');
-    const partie = creerPartie({ ...etatInitialDuJeu(), party: [h], pendingFocus: { casterId: h.id, spellId: h.spells![0], result: null } }, ENTREES);
+    h.spells = ['arme-aethyrique'];
+    h.skills = [...h.skills.filter((s) => s.id !== 'focalisation'), { id: 'focalisation', characteristic: 'force-mentale', advances: 10 }];
+    const partie = creerPartie({ ...etatInitialDuJeu(), party: [h] }, ENTREES);
     try {
-      const jetes = testsJetes(partie.envoyer({ type: 'jetForcerLaReussite', args: ['focalisation'] }));
+      expect(testsJetes(partie.envoyer({ type: 'focaliserLeSort', args: [h.id, 'arme-aethyrique'] })), 'l’ouverture ne jette rien').toEqual([]);
+      const etape = partie.etat().pendingCascade!.participants.find((st) => st.kind === 'focalisation')!;
+      const jetes = testsJetes(partie.envoyer({ type: 'jetForcerLaReussite', args: ['cascade', etape.id] }));
       expect(jetes).toEqual([expect.objectContaining({ porteur: h.id, reference: expect.objectContaining({ genre: 'competence', id: 'focalisation' }), forcee: true })]);
     } finally {
       partie.fermer();

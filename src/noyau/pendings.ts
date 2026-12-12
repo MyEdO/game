@@ -39,7 +39,7 @@ import type { AttackKind, ManoeuvreComposee } from '../engine/creatureAttacks';
 import type { CriticalResolved, OrigineCritique } from '../engine/critical';
 import type { OupsResolved } from '../engine/oups';
 import type { StakeRef, SpellData } from '../data';
-import type { CastResult, CritChoice, MissileResult, FocusResult, IncantationDuProjectile } from '../engine/magic';
+import type { CastResult, CritChoice, MissileResult, IncantationDuProjectile } from '../engine/magic';
 import type { HealMode, TestDeSoin } from '../engine/healing';
 import type { TypeAcquis } from '../engine/psychology';
 import type { CiblePsy } from '../engine/psych/ciblage';
@@ -311,8 +311,6 @@ export interface PendingTest extends CibleMesuree {
 }
 /** La réaction de Porte-bouclier, `AA 13 l.84`. */
 export type ReactionDeBouclier = 'degats' | 'repousser';
-/** L'issue d'un Test opposé d'Empoignade gagné, clé de `grapple.json` `win`. */
-export type IssueDEmpoignade = 'degats' | 'empetrer' | 'liberer';
 
 /** Ce que le Marchandage négocie : les prix d'un marchand (achat ou vente, LDB 59 l.43), ou un billet de passage
  *  (EDO 01 l.142), avec le titre de son étape (`ouvrirMarchandage`), où son application fige l'issue. */
@@ -491,17 +489,6 @@ export interface PendingDualStrike {
   offWeaponUid: string;
   jet: number;
 }
-/** Battement en attente (LDB 10 l.103 / AA 13 l.17) : Action, Test de Corps à corps NON opposé.
- *  Modale MONO — Lancer (jet de CC figé) → Chance/Pacte/Résilience →
- *  Appliquer (`resolveBattement` retire de l'Avantage adverse). Consomme l'Action. */
-export interface PendingBattement {
-  attackerId: string;
-  foeId: string;
-  result: TestResult | null; // jet de Corps à corps de l'attaquant ; null = pas encore lancé
-  rerolled?: boolean;
-  /** Réussite forcée par Résilience (LDB 17 l.68) → le joueur peut CHOISIR la valeur du dé. */
-  forcee?: true;
-}
 /** L'issue d'un Test opposé pour celui qui le mène : il l'emporte, le perd, ou statu quo. */
 export type IssueOpposee = 'reussite' | 'echec' | 'egalite';
 
@@ -509,28 +496,6 @@ export type IssueOpposee = 'reussite' | 'echec' | 'egalite';
 export const issueDOppose = (r: IssueOpposee, auteur: 'initiateur' | 'adverse'): IssueDOppose =>
   (r === 'egalite' ? 'egalite' : (r === 'reussite') === (auteur === 'initiateur') ? 'gagne' : 'perdu');
 
-/** Manœuvre de créature en attente (Souffle/Vomi/Langue/Regard/Étreinte — LDB 85) qu'un héros active.
- *  La modale n'influence QUE le jet de l'attaquant (`result` : son TestResult CC/CT figé) ; l'apply
- *  (`applyMan<X>`) roule les défenseurs et résout l'opposition dans le feed. `avantageSpent` = Avantage
- *  dépensé (Regard variable : choisi 1..advantage → +N DR). Hurlement n'ouvre PAS de pending (pas de
- *  jet d'attaquant). */
-export interface PendingManeuver {
-  attackerId: string;
-  kind: AttackKind;
-  /** Clé de l'attaque naturelle déclarée (`CreatureAttack.cle`, lue par `attaqueDeCle`) — distingue les
-   *  manœuvres partageant un `kind` et deux octrois d'une même manœuvre ; `kind` reste pour l'icône et le
-   *  compteur partagé. */
-  attaque: string;
-  /** Cible DÉSIGNÉE au clic (victime pour Langue/Regard/Étreinte ; point d'impact de la zone pour
-   *  Souffle/Vomi — LDB 85 « choisit une cible visible »). Absent côté IA (cible auto la plus proche). */
-  targetId?: string;
-  /** Avantage dépensé (coût RAW ; Regard : choisi par le joueur, +1 DR/Av — LDB 85 l.290). */
-  avantageSpent: number;
-  result: TestResult | null; // null = pas encore lancé
-  rerolled?: boolean;
-  /** Réussite forcée par Résilience (LDB 17 l.68). */
-  forcee?: true;
-}
 /** Course en attente (LDB 15 l.41) : Test de `course` ; succès → déplacement étendu (Marche + Course +
  *  DR). Lancer → Chance/Résilience → Appliquer (ouvre le déplacement étendu). */
 export interface PendingRun {
@@ -661,26 +626,6 @@ export interface PendingApproach {
   intent: { kind: 'tile'; pt: Pt; intentionId?: IdDIntention } | { kind: 'entity'; id: string; intentionId?: IdDIntention };
   result: { success: Verdict; roll: number; target?: number; clamped?: number; sl: DR } | null;
   rerolled?: boolean;
-}
-/** Bénédiction de Protection (LDB 41 l.142 : « Les ennemis doivent effectuer un Test de Force Mentale
- *  Accessible (+20) pour attaquer votre cible […]. Sur un échec, ils doivent choisir une cible ou une
- *  Action différente. ») : la DÉCLARATION d'attaque d'un héros sur une cible bénie est DIFFÉRÉE derrière
- *  ce Test de FM. Succès → l'attaque est relancée (`cliquerLeCombattant(targetId, {confirm, wardCleared})`) ;
- *  échec → l'attaque n'a pas lieu (rien n'est consommé). Modelé sur `PendingApproach` (gate pré-attaque). */
-export interface PendingWard {
-  attackerId: string;
-  /** Cible bénie (porte le drapeau `attackWardFM`). */
-  targetId: string;
-  /** L'intention du clic qui a ouvert ce gate (même raison que `PendingApproach`). */
-  intentionId?: IdDIntention;
-  result: { success: Verdict; roll: number; target?: number; clamped?: number; sl: DR } | null;
-  rerolled?: boolean;
-}
-/** Focalisation en attente (LDB — Test étendu) : Lancer (resolveFocus) → Chance → Appliquer (cumule le DR). */
-export interface PendingFocus extends PendingBase {
-  casterId: string;
-  spellId: string;
-  result: FocusResult | null;
 }
 // Psychologie de COMBAT (Peur/Terreur/Traits ciblés, LDB 21) : passes de DÉBUT et de FIN de Round —
 //  étapes `kind:'psychologieDeCombat'` (cf. CascadeStep.psychologieDeCombat). LDB 21 l.9, l.25
@@ -1272,42 +1217,6 @@ export function fleeTouche(pd: PendingDisengage): FleeToucheSlot | undefined {
 export function fleeToucheDu(pd: PendingDisengage): boolean {
   const r = fleeBackstab(pd)?.result;
   return !!r?.hit && (r.woundsLost ?? 0) > 0;
-}
-
-/** « Au Contact » en attente (LDB 62 l.176, Option « Longueur d'arme », règle `combat-longueur-arme`) :
- *  Test opposé de Corps à corps `mover` vs `foe` pour entrer dans la longueur d'arme. Le VAINQUEUR
- *  choisit « combat normal » (retire l'état au contact) ou « au contact » (le pose). Calque
- *  `PendingDisengage` : le jet du foe (`atk`) est figé, seul le jet du mover (`def`, Corps à corps)
- *  se (re)joue. `phase 'jet'` = Test opposé influençable ; `phase 'choix'` = le vainqueur HÉROS
- *  tranche (un foe IA tranche par heuristique, sans phase de choix montrée). */
-export interface PendingAuContact {
-  moverId: string; // héros initiateur (actif)
-  foeId: string; // adversaire ciblé (Engagé en mêlée)
-  phase: 'jet' | 'choix';
-  atk: TestResult | null; // jet de Corps à corps du foe, figé (jamais relancé)
-  def: TestResult | null; // jet de Corps à corps du mover (influençable)
-  result: IssueOpposee | null; // 'reussite' = le mover (héros) l'emporte ; 'egalite' = statu quo
-  /** Relance par Chance du jet du mover déjà effectuée (1 max/Test, LDB 12 l.40). */
-  rerolled?: boolean;
-}
-
-/** Action d'Empoignade en attente (LDB 14 l.161) : Test opposé de FORCE `actor` vs `foe` pour son
- *  Action, OU « Briser » (gratuit) si Avantage supérieur. Calque `PendingAuContact` : le jet de Force du
- *  foe (`atk`) est figé, seul le jet de l'acteur (`def`) se (re)joue. `phase 'jet'` = Test opposé
- *  influençable (+ bouton « Briser » si `canBreak`) ; `phase 'options'` = le vainqueur choisit Dégâts /
- *  Empêtrer l'adversaire / Se libérer (LDB 14 l.161). */
-export interface PendingGrapple {
-  actorId: string; // celui qui agit (Empoigné, à son tour)
-  foeId: string; // l'autre Empoigné
-  phase: 'jet' | 'options';
-  canBreak: boolean; // Avantage STRICTEMENT supérieur → peut Briser l'Empoignade gratuitement
-  atk: TestResult | null; // jet de Force du foe, figé (jamais relancé)
-  def: TestResult | null; // jet de Force de l'acteur (influençable)
-  result: IssueOpposee | null; // 'reussite' = l'acteur l'emporte ; 'egalite' = statu quo
-  /** Relance par Chance du jet de l'acteur déjà effectuée (1 max/Test, LDB 12 l.40). */
-  rerolled?: boolean;
-  /** La gratuite (`attackKind`) qui paie le Test au lieu de l'Action (`gratuiteDeLaPrise`). LDB 85 l.405 */
-  membre?: string;
 }
 
 /** Incantation en attente : flux par modale (sélection → « Lancer » jet figé → Chance → appliquer),
@@ -1954,8 +1863,7 @@ export interface CascadeSecondRead extends Omit<CibleMesuree, 'forcee' | 'drDAva
  *  PRÉSENTATION (`label`/`base`/`mods`) et sa cible EFFECTIVE (`target`) sont RÉSOLUES à la CONSTRUCTION
  *  de l'étape par le flux propriétaire (le naval `buildVoyageCrewStep` dérive tout depuis `crewRoleValue`
  *  — le séquenceur et la modale n'y lisent QUE ces champs neutres, aucun concept de domaine). Le jet est
- *  un Test « déjà +0 » sur `target` (`evaluateTest`) ; sur une réussite s'ajoute `bonusSlOnSuccess` (le
- *  +DR de Talent baké à la construction). `essential` = contribue DOUBLE à l'agrégat sommé (générique). */
+ *  un Test « déjà +0 » sur `target` (`evaluateTest`), lu par `drDuJetDeCascade`. `essential` = contribue DOUBLE à l'agrégat sommé (générique). */
 export interface BatchParticipant extends RollParticipant {
   /** Niveau de Compétence NU du contributeur (`skillBaseValue`, `LDB 09 l.17`) — MÊME contrat que
    *  `CascadeStepBase.base` : la ligne d'une rangée batch se lit comme celle d'un jet mono. */
@@ -1977,14 +1885,8 @@ export interface BatchParticipant extends RollParticipant {
   roleId?: string;
   /** Contribue DOUBLE à l'agrégat sommé (rôle essentiel MDG 14 l.19 — « compte double », générique). */
   essential?: boolean;
-  /** +DR ajouté au DR d'un jet RÉUSSI (Talent baké à la construction — Commandant émérite MDG 09 l.54). */
-  bonusSlOnSuccess?: number;
-  /** Test ÉTENDU inter-Étapes porté PAR CETTE rangée (cartographie de voyage, EDOC 8 l.161) : progression
-   *  cumulée AVANT ce jet (`extendedDrDone`) vers la cible (`extendedDrTarget`) — la barre de DR
-   *  (`DrBar`) s'attache à la rangée et PERSISTE après validation (arbitrage user 2026-07-11). L'accumulation
-   *  RÉELLE reste au pas d'agrégation (`etapeBilan`), ceci n'est que l'affichage. */
+  /** Cumul AVANT ce jet d'un Test étendu porté par la rangée. EDOC 8 l.161 ; LDB 12 l.174 */
   extendedDrDone?: number;
-  extendedDrTarget?: number;
   /** Le cumul est COMMUN aux rangées de la bande qui le déclarent (cartographie de groupe, EDOC 8 l.161) :
    *  leurs jets s'enchaînent dans l'ordre des rangées. Absent : le cumul est propre à la rangée (Peur). */
   extendedDrPartage?: boolean;

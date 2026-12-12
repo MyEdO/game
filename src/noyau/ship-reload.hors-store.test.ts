@@ -53,7 +53,7 @@ describe('rechargerLArme sur la pièce d’un navire — Test étendu du chef (L
     const e = recharge()!;
     expect(e.actorId).toBe('gunner');
     expect(e.meta?.arme).toBe('canon');
-    expect(e.meta?.indice).toBe(6);
+    expect(e.extendedDrTarget).toBe(6);
   });
 
   it('Arme d’équipe servie au complet : cible = Recharge N, non doublée ; un servant de moins la double (MDG 12 l.448-460)', () => {
@@ -61,7 +61,7 @@ describe('rechargerLArme sur la pièce d’un navire — Test étendu du chef (L
       banc = ouvrirLeBanc();
       setup(firedPoste({ crewIds: servants, item: { ...firedPoste().item, qualities: [{ id: 'recharge', value: 6 }, { id: 'arme-d-equipe', value: 3 }] } }), servants.map((id) => marin(id)));
       banc.getState().rechargerLArme('canon');
-      return recharge()!.meta?.indice;
+      return recharge()!.extendedDrTarget;
     };
     expect(equipe(['gunner', 'm2', 'm3'])).toBe(6);
     expect(equipe(['gunner', 'm2'])).toBe(12);

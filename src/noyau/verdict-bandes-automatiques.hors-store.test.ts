@@ -14,7 +14,7 @@ import { evaluateTest, cibleDuTest } from '../engine/tests';
 import { castTestOf } from '../engine/magic';
 import { FLOWS } from './rollFlowSpecs';
 import { jetsEnVue, type LigneDeJet } from './jetsEnVue';
-import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
+import { herosDeScenario, tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import type { Combatant } from '../engine/types';
 import type { TavernPayload } from './tavernFlow';
 import { fixtureText } from '../i18n/fixtureText';
@@ -80,12 +80,17 @@ describe('`jetsEnVue` annonce le verdict du résolveur', () => {
   });
 
   it('Focalisation réussie à 0 DR : la ligne est réussie (LDB 12 l.174)', () => {
-    const [h] = tousLesHerosDeScenario(idsDeTest) as Combatant[];
-    banc.setState({
-      party: [h], battle: { combatants: [h], log: [] } as never,
-      pendingFocus: { casterId: h.id, spellId: 'drain', result: { dr: 0, success: true, isCritical: false, isFumble: false, roll: 40, target: 45, sl: 0 } },
-    } as never);
-    expect(reussiDe(jetsEnVue(get()).find((j) => j.flux === 'focalisation')?.lignes[0])).toBe(true);
+    const h = herosDeScenario(idsDeTest, 'sorcier');
+    h.spells = ['arme-aethyrique'];
+    h.skills = [...h.skills.filter((s) => s.id !== 'focalisation'), { id: 'focalisation', characteristic: 'force-mentale', advances: 10 }];
+    banc.setState({ battle: null, pendingCascade: null, party: [h] });
+    get().focaliserLeSort(h.id, 'arme-aethyrique');
+    const etape = get().pendingCascade!.participants.find((st) => st.kind === 'focalisation')!;
+    const roll = etape.target! - (etape.target! % 10);
+    expect(evaluateTest(roll, cibleDuTest(etape.target!)), 'témoin : le dé réussit à 0 DR').toMatchObject({ success: true, sl: 0 });
+    get().jetLancer('cascade', etape.id);
+    get().jetImposerLeResultat('cascade', roll, etape.id);
+    expect(reussiDe(jetsEnVue(get()).find((j) => j.flux === 'cascade')?.lignes[0])).toBe(true);
   });
 });
 

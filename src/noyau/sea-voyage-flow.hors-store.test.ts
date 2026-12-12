@@ -73,6 +73,7 @@ import {
   TESTE_DE_TEST,
   lignesDeLApplier,
 } from './cascade.testkit';
+import { jetsEnVue } from './jetsEnVue';
 import { crewRoleValue } from '../engine/crewMorale';
 import { savoirOceansBonus } from '../engine/seaNavigation';
 import type { SignalDuPort } from '../data/schemas/defs/naval-ports';
@@ -300,6 +301,22 @@ function abriteDesIntemperies(h: Combatant): Combatant {
 /** Fait avancer LA cascade active d'UNE étape — pilote PARTAGÉ `cascade.testkit › avanceEtapeCascade`. */
 function stepCascade(): void {
   avanceEtapeCascade(get);
+}
+
+/** L'étape de cascade ouverte sous le curseur : sa valeur cible de Test étendu et la sorte que `jetsEnVue` en lit. LDB 12 l.174 */
+function etendueOuverte(): { cible: number | undefined; sorte: string | undefined } {
+  const p = get().pendingCascade!;
+  return { cible: p.participants[p.cursor]?.extendedDrTarget, sorte: jetsEnVue(get())[0]?.sorte };
+}
+
+/** Joue la cascade active jusqu'à ouvrir l'étape `kind`, et rend `etendueOuverte`. */
+function ouvrirLEtapeEtendue(kind: string): ReturnType<typeof etendueOuverte> | undefined {
+  for (let i = 0; i < 80 && get().pendingCascade; i++) {
+    const p = get().pendingCascade!;
+    if (p.participants[p.cursor]?.kind === kind) return etendueOuverte();
+    stepCascade();
+  }
+  return undefined;
 }
 
 describe('Contagion de proximité en mer (LDB 20 l.206 ; MDG 14 l.208)', () => {
@@ -816,6 +833,12 @@ describe('Infestation de rats géants — Extermination des nuisibles Complexe (
     runSeaDay(get, set);
     return get().vessel!.infestation!;
   }
+
+  it('l’étape d’Extermination ouverte porte le total de l’infestation en cible de Test étendu (MDG 14 l.98)', () => {
+    get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
+    set({ vessel: { ...get().vessel!, infestation: { label: 'Rats de fixture', crewTestType: 'extermination-nuisibles', difficulty: 'intermediaire', drCible: 13, progres: 0, chaqueNuit: EMPTY_FLOW } } });
+    expect(ouvrirLEtapeEtendue('equipage-extermination')).toEqual({ cible: 13, sorte: 'etendu' });
+  });
 
   it('Complexe (–10) : chaque membre jette l’Extermination Complexe, aucun DR plat sur le total (MDG 14 l.13)', () => {
     get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
@@ -1383,9 +1406,10 @@ describe('table appliers — les 10 Tests d’équipage de VOYAGE (#275 Ronde 2 
   it('extermination : progression cumulée jusqu’à extermination complète (MDG 14 l.98-104)', () => {
     planWithSea();
     set({ vessel: { ...get().vessel!, infestation: { label: 'Rats', crewTestType: 'extermination-nuisibles', difficulty: 'intermediaire', drCible: 5, progres: 0, chaqueNuit: EMPTY_FLOW } } });
-    apply('equipage-extermination', 3, true);
+    const extermination = (sl: number) => applierDe('equipage-extermination')!(get, set, { ...step('equipage-extermination', sl, true), extendedDrTarget: 5 }, undefined, { steps: [], index: 0 });
+    extermination(3);
     expect(get().vessel!.infestation?.progres).toBe(3);
-    apply('equipage-extermination', 2, true);
+    extermination(2);
     expect(get().vessel!.infestation).toBeUndefined();
   });
 
@@ -3721,17 +3745,27 @@ describe('Échouage/Empêtrement — dégagement par Test de Force (#444, applie
     expect(get().travelPlan!.sea!.stranded).toBeTruthy();
   });
 
-  it('mer-degagement-debris : Test ÉTENDU — cumule jusqu’au total DR de `hazard.freeTest`, puis lève `sea.entangled`', () => {
+  const degager = (sl: number) =>
+    applierDe('mer-degagement-debris')!(get, set, { ...step('mer-degagement-debris', sl, true), extendedDrTarget: 10 }, undefined, { steps: [], index: 0 });
+
+  it('mer-degagement-debris : l’étape ouverte porte le total de l’empêtrement en cible de Test étendu (MDG 13 l.491)', () => {
+    const plan = planWithSea();
+    set({ travelPlan: { ...plan, sea: { ...plan.sea!, entangled: { hazardId: 'debris-marins', label: 'Débris de fixture', need: 7, progress: 0, manDR: -1, mMod: 0, difficulty: 'accessible' } } } });
+    runSeaDay(get, set);
+    expect(ouvrirLEtapeEtendue('mer-degagement-debris')).toEqual({ cible: 7, sorte: 'etendu' });
+  });
+
+  it('mer-degagement-debris : Test ÉTENDU — cumule jusqu’au total DR de l’étape, puis lève `sea.entangled`', () => {
     const plan = planWithSea();
     set({ travelPlan: { ...plan, sea: { ...plan.sea!, entangled: { hazardId: 'debris-marins', label: 'Débris marins', need: 10, progress: 6, manDR: -1, mMod: 0, difficulty: 'accessible' } } } });
-    apply('mer-degagement-debris', 5, true); // 6 + 5 = 11 ≥ 10 → dégagé
+    degager(5); // 6 + 5 = 11 ≥ 10 → dégagé
     expect(get().travelPlan!.sea!.entangled).toBeUndefined();
   });
 
   it('mer-degagement-debris : progression insuffisante → `sea.entangled` PERSISTE avec le total cumulé', () => {
     const plan = planWithSea();
     set({ travelPlan: { ...plan, sea: { ...plan.sea!, entangled: { hazardId: 'debris-marins', label: 'Débris marins', need: 10, progress: 0, manDR: -1, mMod: 0, difficulty: 'accessible' } } } });
-    apply('mer-degagement-debris', 3, true);
+    degager(3);
     expect(get().travelPlan!.sea!.entangled?.progress).toBe(3);
   });
 
@@ -5748,7 +5782,7 @@ describe('Critiques maritimes de Bateau endommagé (MDG 15 l.152-153)', () => {
   beforeEach(freshState);
 
   function jouerLaJourneeAvecCritique(localisation?: number, d10?: number, {
-    reparer = false, tempete = false, equipage = false, critiquesAvant = [] as readonly number[],
+    reparer = false, tempete = false, equipage = false, critiquesAvant = [] as readonly number[], observer = () => {},
   } = {}) {
     const [barreur, ...compagnons] = get().party;
     set({
@@ -5803,6 +5837,7 @@ describe('Critiques maritimes de Bateau endommagé (MDG 15 l.152-153)', () => {
             expect(rangée.result.success).toBe(naturel.success);
           }
         }
+        observer();
         avanceEtapeCascade(get,
           (st) => {
             if (!reparer) return 41;
@@ -5871,7 +5906,15 @@ describe('Critiques maritimes de Bateau endommagé (MDG 15 l.152-153)', () => {
   });
 
   it('propose la voile improvisée au premier jour, puis progresse à 25 % après le Test d’équipage étendu', () => {
-    expect(jouerLaJourneeAvecCritique(0, 10, { reparer: true })).toEqual({ m: 1.25, milles: 23, dr: 0 });
+    const ouvertes: ReturnType<typeof etendueOuverte>[] = [];
+    const observer = () => {
+      const p = get().pendingCascade!;
+      const st = p.participants[p.cursor];
+      if (st?.kind === 'merEntretienCritique' && !st.options) ouvertes.push(etendueOuverte());
+    };
+    expect(jouerLaJourneeAvecCritique(0, 10, { reparer: true, observer })).toEqual({ m: 1.25, milles: 23, dr: 0 });
+    expect(ouvertes.length).toBeGreaterThan(0);
+    for (const ouverte of ouvertes) expect(ouverte).toEqual({ cible: reparationDeVoile(get().vessel!.criticals![0])!.dr, sorte: 'etendu' }); // MDG 13 l.718
     const critiques = get().vessel!.criticals!;
     expect(critiques).toHaveLength(1);
     expect(reparationDeVoile(critiques[0])?.improvisee).toBe(true);

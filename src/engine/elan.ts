@@ -68,6 +68,7 @@ const REGLES_DE_L_ELAN = {
   secondeArmeParMomentum: ['5e'], // CRB 036 l.214
   desengagementParMomentum: ['5e'], // CRB 035 l.47
   desengagementParAvantageSuperieur: ['4e'], // LDB 15 l.47
+  brisDEmpoignadeParAvantageSuperieur: ['4e'], // LDB 14 l.161 ; CRB 036 l.225
   desengagementParAcrobaties: ['5e'], // CRB 035 l.49
   fuiteDuLDB: ['4e'], // LDB 15 l.59-68
   fuiteDuCRB: ['5e'], // CRB 035 l.57

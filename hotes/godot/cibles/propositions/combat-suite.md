@@ -113,14 +113,16 @@ exemple.
   aethyrique (NI 2) en second Sort d'exemple.
 
 ## focalisation
-- La Focalisation en Test étendu (LDB 46 l.128-136, `src/noyau/pendings.ts:663`), dans le gabarit de la Dissipation :
+- La Focalisation en Test étendu (LDB 46 l.128-136), étape `focalisation` de la cascade (`etapeDeFocalisation`,
+  `src/noyau/combatFlow.ts`), dans le gabarit de la Dissipation :
   à gauche le lanceur et son jet de Focalisation ; au centre le Sort, son Niveau d'incantation et le cumul des DR en
   losanges, « Focalisation : 4/7 DR. » (`cs.focusProgress`) ; à droite ce que la Focalisation ouvre : le NI ramené à
   0 au Round suivant (l.132), le Critique qui rend le Sort lançable au Round suivant quel que soit le cumul (l.136),
   la magie perdue si l'Incantation échoue (l.132). Gestes d'après le dé du socle.
-- Verbes : `focaliserLeSort(lanceurId, spellId)` ouvre le Test (pastille « Focaliser » de la barre), puis
-  `jetLancer`, `jetRelancer`, `jetAjouterUnDR`, `jetPactiser`, `jetForcerLaReussite`, `jetValider` sur
-  `'focalisation'` ; `jetAnnuler('focalisation')` avant le dé (`src/noyau/flowVerbs.ts:73`).
+- Verbes : `focaliserLeSort(lanceurId, spellId)` ouvre l'étape (pastille « Focaliser » de la barre), puis
+  `jetLancer`, `jetRelancer`, `jetAjouterUnDR`, `jetPactiser`, `jetForcerLaReussite` sur `('cascade', etapeId)` et
+  `jetValider('cascade')` ; `jetAnnuler('cascade')` avant le dé, l'étape étant `annulable` (`FLOW_VERBS.cascade`,
+  `src/noyau/flowVerbs.ts`).
 - À valider : la colonne de droite (libellés absents du jeu) ; « Focalisation » sans le Vent de sa spécialisation ;
   le Dôme d'Ilyanwe en exemple (`src/scenes/test-scenarios/22-dome.ts:30`) ; les autres
   temps sont `focalisation-avant-le-de`, `focalisation-atteinte` et `focalisation-critique`.
@@ -131,8 +133,8 @@ exemple.
 - La Focalisation avant le dé (LDB 46 l.128-136), nouvel état de la page `focalisation` : le lanceur, son seuil et
   les dés vides ; au centre le Sort et le cumul à zéro, « Focalisation : 0/7 DR. » ; à droite ce que la Focalisation
   ouvre ; au pied `avantLeDe` du socle avec « Annuler ».
-- Verbes : `jetLancer('focalisation')`, `jetForcerLaReussite('focalisation')`, `jetAnnuler('focalisation')`
-  (`src/noyau/flowVerbs.ts:73`). Aucun réglage.
+- Verbes : l'étape `focalisation` de la cascade : `jetLancer('cascade', etapeId)`, `jetForcerLaReussite('cascade',
+  etapeId)`, `jetAnnuler('cascade')` (`FLOW_VERBS.cascade`, `src/noyau/flowVerbs.ts`). Aucun réglage.
 - À valider : la colonne de droite affichée dès avant le dé.
 - À valider : avant le dé, `focalisation-avant-le-de` et `dissipation-avant-le-de` prennent la grille commune (`combat.md`,
   grille d'avant le dé) : le Sort et son NI au sous-titre comme après le dé, « Test étendu » en grande ligne, le cumul
@@ -145,9 +147,11 @@ exemple.
   « Focalisation complète — le NI du Sort est atteint. » (phrase de la maquette, sans clé au catalogue ; le journal
   dit `cs.focusEnough`), la ligne « 7 DR cumulés » de la colonne
   de droite en cire (LDB 46 l.132). Critique : un double réussi, « Critique » sous le sceau, la ligne « Critique » en
-  cire, le Sort lançable au Round suivant quel que soit le cumul (LDB 46 l.136, `src/noyau/combatSlice.ts:3401-3419`).
+  cire, le Sort lançable au Round suivant quel que soit le cumul (LDB 46 l.136, `appliquerLaFocalisation`,
+  `src/noyau/combatFlow.ts`).
   Gestes d'après le dé du socle, « Relancer » et « Résilience » fermées sur la réussite.
-- Verbes : `jetValider('focalisation')` sur « Appliquer » ; `jetAjouterUnDR`, `jetPactiser` restent ouverts.
+- Verbes : `jetValider('cascade')` sur « Appliquer » ; `jetAjouterUnDR`, `jetPactiser` sur `('cascade', etapeId)` restent
+  ouverts.
 - À valider : la ligne tombée marquée en cire dans la colonne de droite, comme au Test de Corruption ; la phrase du
   Critique sous le cumul (« Dôme est lançable au prochain Round (NI 0) ! », `cs.focusCrit`) ; dés 31 et 33 d'exemple.
 
