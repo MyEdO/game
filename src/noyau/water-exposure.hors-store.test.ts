@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { schema } from '../data/schemas/defs/water-exposure';
 import { blesseDeTest, combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -65,6 +65,7 @@ function catalogueHydrique(version: 'A' | 'B', avecEnjeu = true) {
   if (!parse.success) throw parse.error;
   return catalogueDeTest({
     ...livreDe(references),
+    'reglesOptionnelles.json': REGLES_DES_FLUX,
     'water-exposure.json': parse.data,
   });
 }

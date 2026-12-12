@@ -308,7 +308,7 @@ export function rollLine(spec: RollLineSpec, cat: Catalogue = catalogueDuProcess
   const combine = plafonne ? combineMods(surLaCible, cat) : brut;
   const compo = plafonne ? composeDifficulty(spec.difficulty, surLaCible, cat) : undefined;
   if (compo) assertSeparabilite(surLaCible, combine, compo.circCombined);
-  const policy = getTestPolicy();
+  const policy = getTestPolicy(cat);
   const cible = cibleDuTest(value, spec.difficulty, combine, policy);
   return {
     base: split.base - fusedSum,

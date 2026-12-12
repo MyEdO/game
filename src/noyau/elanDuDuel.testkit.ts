@@ -70,7 +70,7 @@ const talents = [
   ] }] },
 ];
 
-export function catalogueDuDuel(composition: Composition = { regles: {} }, ajouts: { talents?: object[]; traits?: object[] } = {}): Catalogue {
+export function catalogueDuDuel(composition: Composition = { regles: {} }, ajouts: { talents?: object[]; traits?: object[]; qualities?: object[] } = {}): Catalogue {
   return catalogueAvec({
     'skills.json': [INTUITION],
     'talents.json': [...talents, ...(ajouts.talents ?? [])],
@@ -84,7 +84,7 @@ export function catalogueDuDuel(composition: Composition = { regles: {} }, ajout
     'maneuvers.json': [{ id: MORSURE, type: 'maneuvers', label: 'Morsure', kind: 'morsure', activation: 'free', coutEnAvantage: 1, stat: 'capacite-de-combat',
       defense: 'auto', ciblage: 'melee', effects: [], source: SOURCE, stake: 'Morsure', stakeForm: 'descripteur' }],
     'weaponGroups.json': [HAST_FX],
-    'qualities.json': [QUALITE_SANGLE_FX],
+    'qualities.json': [QUALITE_SANGLE_FX, ...(ajouts.qualities ?? [])],
     'trappings.json': [{ id: LAME, type: 'trappings', label: 'Lame du duel', categorie: 'melee', subType: { id: 'base' }, reach: 'Moyenne', enc: 0,
       damage: { plusBF: true, flat: 3 }, qualities: [], availability: null, price: null, source: SOURCE }],
   } as never, composition);

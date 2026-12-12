@@ -190,13 +190,13 @@ describe('Désarmer du LDB, étape de la cascade (LDB 10 l.306)', () => {
 
   describe('l’étape', () => {
     it('le Corps à corps du héros, opposé au Corps à corps figé de l’adversaire, que le héros doit remporter', () => {
-      duel();
+      duel({ e: { advantage: elanFixe(2) } });
       deDeCombat(30);
       banc.getState().tenterDeDesarmer('e');
       const etape = banc.getState().pendingCascade?.participants.find((s) => s.kind === 'desarmer');
       expect(etape).toMatchObject({
         actorId: 'h', result: null, stake: { key: { dataset: 'flux', kind: 'desarmer-test' } },
-        meta: { source: { kind: 'action', id: 'desarmer' }, opposed: { attackerId: 'e', test: { skill: { id: 'corps-a-corps' } }, defenderMustWin: true, aT: { roll: 30 } } },
+        meta: { source: { kind: 'action', id: 'desarmer' }, opposed: { attackerId: 'e', test: { skill: { id: 'corps-a-corps' } }, defenderMustWin: true, aT: { base: 30, target: 50, roll: 30, sl: 2 } } },
       });
     });
   });
@@ -214,11 +214,24 @@ describe('Désarmer du LDB, étape de la cascade (LDB 10 l.306)', () => {
     });
 
     it('gagné de 1 DR : l’arme tombe à 1d10 pieds dans la direction de la Dispersion ; le vainqueur gagne +1 Avantage, l’Action est payée', () => {
-      const lame = duel({ e: { advantage: elanFixe(2) } });
+      const lame = duel();
       const kinds = desarmer(30, 50);
       expect(kinds).toEqual(['desarmer', 'dispersionDe', 'dispersionDe']);
       expect([tient('e', lame), auSol()]).toEqual([false, [{ pos: arrivee(DIRECTION, PIEDS), uids: [lame] }]]);
       expect([elanDe(vif('h')), elanDe(vif('e')), banc.getState().battle!.acted]).toEqual([1, 0, true]);
+    });
+
+    it('aux mêmes dés, deux Avantages donnent au défenseur 2 DR contre 1 et il conserve sa lame (LDB 14 l.215)', () => {
+      const lame = duel({ e: { advantage: elanFixe(2) } });
+      expect(desarmer(30, 50)).toEqual(['desarmer']);
+      expect([tient('e', lame), auSol()]).toEqual([true, []]);
+      expect([elanDe(vif('h')), elanDe(vif('e')), banc.getState().battle!.acted]).toEqual([0, 3, true]);
+    });
+
+    it('avec 3 DR contre 2, le héros fait perdre au défenseur sa lame et ses deux Avantages (LDB 14 l.219)', () => {
+      const lame = duel({ e: { advantage: elanFixe(2) } });
+      expect(desarmer(30, 30)).toEqual(['desarmer', 'dispersionDe', 'dispersionDe']);
+      expect([tient('e', lame), elanDe(vif('h')), elanDe(vif('e'))]).toEqual([false, 1, 0]);
     });
 
     it('gagné de 2 DR : le héros choisit la distance, la direction reste à la Dispersion', () => {
