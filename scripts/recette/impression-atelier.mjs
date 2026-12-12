@@ -1,6 +1,7 @@
 // Exécuter node scripts/recette/impression-atelier.mjs.
 // Deux chartes, aperçu Alegreya et impression Georgia. MyEdO/game#5236, #5817
 import assert from 'node:assert/strict'
+import { nomPdf } from '../guards/lib/pdfHorsCouture.mjs'
 import { construireUnePage } from '../web/construire-une-page.mjs'
 import { fileURLToPath } from 'node:url'
 import { lancerLeNavigateurEpingle } from './navigateur.mjs'
@@ -101,7 +102,8 @@ async function controler(theme) {
   const attendu = ['rgb(245, 246, 241)', 'rgb(24, 27, 22)', '2px solid rgb(190, 195, 184)', '15px',
     '"Alegreya SC", Alegreya, Georgia, serif', '21px', 'rgb(218, 221, 213)', '1px solid rgb(85, 89, 79)']
   assert.deepEqual(await charte(fiche), attendu)
-  const verifier = async (nom, paysage) => {
+  const verifier = async (paysage) => {
+    const nom = nomPdf(paysage ? 'fiche-longue' : 'fiche')
     await page.emulateMedia({ media: 'print' })
     const imprime = page.locator('.impression article')
     await imprime.waitFor()
@@ -122,11 +124,11 @@ async function controler(theme) {
   }
   await page.locator('.autres-gestes summary').click()
   await page.locator('[data-a="imprimer"]').click()
-  await verifier('fiche.pdf', false)
+  await verifier(false)
   await page.locator('[data-a="notes"]').fill('Elle reconnaît les passages entre les quais et la place du marché. '.repeat(60))
   await page.locator('label:has([data-a="notesDansLEncadre"])').click()
   await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')))
-  await verifier('fiche-longue.pdf', true)
+  await verifier(true)
   await parcourir(page, theme)
   assert.deepEqual(erreurs, [])
   await page.close()
