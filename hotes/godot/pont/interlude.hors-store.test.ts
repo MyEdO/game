@@ -22,6 +22,20 @@ const SIGMUND = 'Soldat';
 const renoncer = (suite: Suite): Bouton => (suite.vue.zones['fenetre.reglages'].find((e): e is Choix => e.type === 'choix')!).valeurs.find((v) => v.id.endsWith('/"non"'))!;
 
 describe('l’interlude par le pont', () => {
+  it('dans la colonie de Lustrie, l’interlude expose les comptes et les établissements restés sur place', () => {
+    let suite = drainer(appel, appel('demarrer', { scenario: 'colonie-de-lustrie', graine: 7 })).suite;
+    for (let pas = 0; suite.vue.disposition !== 'interlude'; pas++) {
+      expect(pas, 'les dés d’Événement tombent').toBeLessThan(12);
+      suite = jouer(enFocus(suite.vue) ?? renoncer(suite));
+    }
+    const lieu = suite.vue.zones['fenetre.corps'].find((e): e is Entite => e.type === 'entite' && e.id === 'domaine/colonie-de-lustrie')!;
+    expect(lieu.nom).toBe('Colonie');
+    expect(lieu.elements).toContainEqual(expect.objectContaining({ type: 'puce', libelle: 'Ravitaillement' }));
+    const services = lieu.elements.filter((e): e is Entite => e.type === 'entite');
+    expect(services.some((e) => e.id.startsWith('etablissement/ferme-'))).toBe(true);
+    expect(services.find((e) => e.id === 'etablissement/port')?.elements).toContainEqual(expect.objectContaining({ libelle: 'Niveau', valeur: '1' }));
+  });
+
   it('chaque héros compose son Activité, fermée par sa raison, et la pratique ; son jet tient la main, puis l’interlude revient', { timeout: 120_000 }, () => {
     let suite = drainer(appel, appel('demarrer', { scenario: 'bataille-de-masse', graine: 7 })).suite;
     for (let pas = 0; suite.vue.disposition !== 'interlude'; pas++) {

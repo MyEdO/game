@@ -1,4 +1,5 @@
 /** Établissements d'une compagnie. Les prix, disponibilités et effets viennent du projet. MyEdO/game#5236 */
+import type { ApercuDAventure } from './renduDAventure';
 import { avecSigne } from '../../src/lib/avecSigne';
 import { dessinDeLIcone as icone } from '../../src/hote/icones';
 import { apercuDe, croix, esc, medaillon, picto, plaque, type Apercu } from '../kit/kit';
@@ -88,8 +89,8 @@ function renvoiDuMembre(id: string, confirmer: boolean, refus: string | null) {
 interface Recrue {
   portrait: string; nom: string; carriere: string; espece: string; devise: string; blessures: number; engager: string;
   role?: { icone: string; nom: string };
-  voie?: { signe: string; nom: string; apercu: Apercu };
-  talent?: Apercu;
+  voie?: { signe: string; nom: string; apercu: ApercuDAventure };
+  talent?: ApercuDAventure;
 }
 export function carteDeRecrue(c: Recrue) {
   const { voie, talent, role } = c;
@@ -133,7 +134,7 @@ export function carteDArticle(o: Article) {
   return `<article class="carte-service article"><header><span class="boite-objet">${picto(icone(o.icone), 26)}</span><span class="nom-propre petit gothique">${esc(o.nom)}</span></header><div class="mesures">${mesuresDesObjets(o.mesures)}</div><div class="traits">${mains}${defaut}${o.qualites}${poids}</div>${o.acheter}</article>`;
 }
 
-interface Provision { nom: string; icone: string; apercu: Apercu; acheter: string }
+interface Provision { nom: string; icone: string; apercu: ApercuDAventure; acheter: string }
 export function provisionsEnVente(vente: Provision[]) {
   return vente.length ? `<div class="provisions">${vente.map((a) => `<div class="provision"${apercuDe(a.apercu)}>${picto(icone(a.icone), 20)}<span class="n">${esc(a.nom)}</span>${a.acheter}</div>`).join('')}</div>` : '';
 }

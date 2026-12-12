@@ -23,7 +23,8 @@ import {
 } from './pieces';
 
 /** L'emplacement que la forge garnit : une main, l'arme à distance, ou l'armure. */
-export type Emplacement = J.Tenue | 'armure';
+export const EMPLACEMENTS = ['main', 'secondaire', 'tir', 'armure'] as const satisfies readonly (J.Tenue | 'armure')[];
+export type Emplacement = typeof EMPLACEMENTS[number];
 /** Ce que les services lisent de l'interface : l'état, le héros servi, l'emplacement ouvert à la forge, au départ
  *  la route et ceux qu'on emmène, et le héros dont le renvoi attend confirmation. */
 export interface Contexte { e: J.PartieDuRoguelite; client: string | null; emplacement: Emplacement; dest: string | null; choix: ReadonlySet<string>; congediement: string | null }
@@ -93,7 +94,7 @@ function pageDuRelais({ e, servi, congediement }: Lecture): Page {
     const propre = J.PROFILS.find((p) => p.id === c.c.career)?.identite.talent.id;
     const talent = talentsAcquis(c.c).find((t) => t.id === propre);
     return carteDeRecrue({
-      portrait: portraitDeHeros(c, 'affiche'), nom: c.c.label, carriere: carriereDe(c), espece: c.espece,
+      portrait: portraitDeHeros(c, 'recrue'), nom: c.c.label, carriere: carriereDe(c), espece: c.espece,
       role: r, devise: J.deviseDe(c.c.career), voie: voieLisible(c), blessures: c.c.wounds.max,
       talent: talent && { nom: talent.label, nature: 'Talent', texte: texteDuTalent(talent.id) },
       engager: achat({ verbe: 'Engager', prix: fromBrass(0), partie: e, ...gesteDuService({ action: 'recruter', rang: i }) }),
@@ -180,7 +181,7 @@ function pageDeLaForge({ e, servi: h, emplacement }: Lecture): Page {
       });
     });
   return {
-    type: 'equipement', porteur: herosEnTete(h, 'grand', encombrementDe(h.c)), emplacements, offres,
+    type: 'equipement', porteur: herosEnTete(h, 'service', encombrementDe(h.c)), emplacements, offres,
     vide: placard('navigation/atelier', 'Rien d’autre ici', 'La forge agrandie en proposera davantage.'),
   };
 }
@@ -215,7 +216,7 @@ function pageDeLaChapelle({ e, servi: h }: Lecture): Page {
   });
   const test = `Test de Guérison des sœurs (${J.SOEUR_DE_L_HOSPICE.guerison})`;
   return {
-    type: 'soins', porteur: herosEnTete(h, 'affiche'), etats: etats(h.c), sequelles: etiquettesDeSequelles(h.c),
+    type: 'soins', porteur: herosEnTete(h, 'soins'), etats: etats(h.c), sequelles: etiquettesDeSequelles(h.c),
     sejours: e.roster.some((x) => x.sejour) ? sejours(e) : undefined, remedes: provisions(e, h, J.provisionsEnVente(e)),
     soins: [
       soin({ icone: 'journal/soin', nom: 'Soigner', effet: 'Les sœurs soignent les Blessures, arrêtent le saignement, retirent une munition logée.', duree: test, gestes: [acte('blessures', 'Blessures'), acte('hemorragie', 'Hémorragie'), acte('munition', 'Munition')] }),

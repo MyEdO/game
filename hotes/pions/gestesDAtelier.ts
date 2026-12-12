@@ -90,7 +90,7 @@ export function brancherLesGestesDAtelier(racine: HTMLElement, editeur: HTMLElem
   racine.addEventListener('keydown', (ev) => {
     if (combatOuvert()) return;
     const cible = ev.target as HTMLElement;
-    if (ev.key === 'Escape' && g.dialogueOuvert() && !cible.closest('.liste-a-choisir')) g.saisir('fermerDialogue', lire(cible));
+    if (ev.key === 'Escape' && g.dialogueOuvert() && !cible.matches('[data-filtre][aria-expanded="true"]')) g.saisir('fermerDialogue', lire(cible));
     else if (ev.key === 'Enter' && cible.matches('.terme[data-renvoi]')) consulter(cible);
   });
   racine.addEventListener('toggle', (ev) => {

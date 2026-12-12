@@ -29,7 +29,7 @@ export function lieu(z: Zones, d: DessinsDeLHote, selection: ChoixDuLieu = {}, a
   const elements = (es: Element[]) => dessinerLesElements(es, d);
   const corps = z[droite.zones[0]] ?? [];
   const ligne = (id: string) => corps.flatMap((e) => e.type === 'ligne' && e.id === 'repit/' + id ? [esc(e.texte)] : []).join('');
-  const membres = corps.filter((e): e is Entite => e.type === 'entite' && e.id !== 'repit/depots');
+  const membres = corps.filter((e): e is Entite => e.type === 'entite' && e.id.startsWith('repit/') && e.id !== 'repit/depots');
   const actif = membres.find((m) => m.id === selection.membre)
     ?? membres.find((m) => m.elements.some((e) => e.id === 'activite' && (e.type === 'liste' || e.type === 'choix') && e.valeurs.some((b) => b.presse)))
     ?? membres[0];
@@ -51,6 +51,7 @@ export function lieu(z: Zones, d: DessinsDeLHote, selection: ChoixDuLieu = {}, a
     { id: 'activites', nom: 'Activités', icone: 'repos/chope', x: 28, y: 46, contenu: gestes.filter((x) => x.id !== 'order' && !depot(x)) },
     { id: 'commandes', nom: 'Commandes', icone: 'objet/marteau', x: 65, y: 23, contenu: gestes.filter((x) => x.id === 'order') },
     { id: 'banque', nom: 'Banque', icone: 'ressource/bourse', x: 61, y: 73, contenu: [...gestes.filter(depot), ...corps.filter((x) => x.id === 'repit/depots')] },
+    { id: 'domaines', nom: 'Domaines', icone: 'scenario/ville', x: 23, y: 74, contenu: corps.filter((x) => x.id.startsWith('domaine/')) },
     { id: 'journal', nom: 'Journal', icone: 'navigation/journal', x: 72, y: 49, contenu: z[droite.zones[2]] ?? [] },
   ].filter((s) => s.contenu.length);
   const service = services.find((s) => s.id === selection.service) ?? services[0];

@@ -11,7 +11,9 @@
  */
 import {
   ACTIONS,
+  formatDice,
   CADRE,
+  carnetEnVue,
   LARGEUR_DU_SYMBOLE,
   DECOR_DU_PLAN_VIDE,
   EMPRISE_ENTIERE,
@@ -53,6 +55,7 @@ import {
   fenetreDeDefense,
   fenetreDuSoin,
   enTeteDuPorteur,
+  possessionsEnVue,
   ficheDuPorteur,
   weaponStatParts,
   gestesDeLObjet,
@@ -61,7 +64,9 @@ import {
   surUnePieceDArmure,
   membreParId,
   placeDuHeros,
+  autresCarrieres,
   buildAdvancementView,
+  offresDeSort,
   niveauSuivant,
   offresDeCarac,
   offresDeCompetence,
@@ -133,7 +138,9 @@ import {
 } from './projection';
 import { type FenetreADessiner } from './gestes';
 import { LIBELLE_DE_RESERVE, libelleDeLObjetPossede, libelleDuStupefiant, redigerLEntree, redigerSansRattache, texteDeDuree, tonDeLEntree } from './journal';
+import { domainesDeLaPartie, type DomaineEnVue } from './domaines';
 import { redigerLeDocument } from './document';
+import { textesDuChapitre } from './chapitre';
 import { recitDeLaFenetre } from './recit';
 import { zonesDeLaCreation, type ZonesDeLaCreation } from './creation';
 import type { ContenuDUnJeu } from './contenu';
@@ -141,7 +148,7 @@ import { zonesDeLaPartie, type ZonesDeLaPartie } from './groupe';
 import type { RosterMontre } from './roster';
 import {
   avecCout,
-  bouton,
+  choix,
   CHOIX_EN_BOUTONS,
   elementsDesGestes,
   jauge,
@@ -170,7 +177,7 @@ import {
   type Touche,
   TOUCHES_RAPIDES,
 } from './elements';
-import { zonesDeConsultation, type ZonesDuCompendium } from './compendium';
+import { fermetureDuCompendium, zonesDeConsultation, type ZonesDuCompendium } from './compendium';
 
 /**
  * @contrat Vue
@@ -354,6 +361,10 @@ export interface ZonesDeLEcran extends ZonesDeLaCreation, ZonesDeLaPartie, Parti
   /** « Fermer », qui ferme le Compendium tenu en panneau (`{ compendium: null }`) et rouvre la fiche d'où il s'est
    *  ouvert. */
   'compendium.gestes'?: Bouton[];
+  /** Le carnet d'enquête, sa pastille, ses affaires visibles et les documents des stades révélés. */
+  'carnet.titre': Entite[];
+  'carnet.affaires': Entite[];
+  'carnet.documents': Entite[];
 }
 
 type Combat = NonNullable<Projection['combat']>;
@@ -558,6 +569,7 @@ function corpsDeLaFenetre(etat: Jeu, p: Projection, jetsRestants: Element[]): El
   const nom = (id: string) => garanti(nomEnVue(etat, id), id, 'combattant de la Défense');
   return [
     ...(defense ? [ligne('defense/qui', t('ecran.defense.qui', { attaquant: nom(defense.attaquantId), defenseur: nom(defense.defenseurId), arme: defense.arme }))] : []),
+    ...textesDuChapitre(etat, cle),
     ...patientDuSoin(etat),
     ...trajetsDeLaCarte(p),
     ...ecranDuLieu(etat, p),
@@ -565,7 +577,7 @@ function corpsDeLaFenetre(etat: Jeu, p: Projection, jetsRestants: Element[]): El
     ...marche(p),
     ...voyage(p),
     ...recitDuVoyage(p),
-    ...herosDeLInterlude(p),
+    ...herosDeLInterlude(etat, p),
     ...champDeBataille(etat),
     ...nuitDuRepos(p, cle),
     ...jetsRestants,
@@ -651,6 +663,28 @@ function trajetsDeLaCarte(p: Projection): Element[] {
   ];
 }
 
+/**
+ * La colonie où le groupe se trouve ou ses Entreprises sur place. La vue du lieu et l'interlude
+ * présentent les mêmes comptes, à côté des actes réellement ouverts par le noyau. MyEdO/game#5236
+ */
+function domaineSurPlace(etat: Jeu): Entite[] {
+  const ici = domainesDeLaPartie(etat).find((d) => d.ici);
+  if (!ici) return [];
+  const etablissements = ici.etablissements.filter((e) => ici.colonie || e.entreprise);
+  if (!ici.colonie && !etablissements.length) return [];
+  const faits = (liste: DomaineEnVue['faits']) => liste.map((f, i) => puce(`fait/${i}`, f.libelle, f.valeur));
+  return [{
+    type: 'entite', id: `domaine/${ici.id}`, nom: ici.nom, ton: 'neutre',
+    elements: [
+      ...faits(ici.faits),
+      ...etablissements.map((e): Entite => ({
+        type: 'entite', id: `etablissement/${e.id}`, nom: e.nom, ton: 'neutre',
+        elements: [puce('sorte', e.sorte, null), ...faits(e.faits)],
+      })),
+    ],
+  }];
+}
+
 /** L'écran du lieu (`lieuEnVue`), dont le nom est le titre de la fenêtre : la date impériale (`lieu/date`), puis sa
  *  description (`lieu/description`), quand il en a une ; le plan de la carte vu d'ici (`lieu/plan`, `planDeLaCarte`, rien sous ses lieux) et le bouton
  *  qui ouvre la carte (`lieu/carte`) ; sous leur titre (`lieu/services`), chacun de ses services en entité, son fond
@@ -680,6 +714,7 @@ function ecranDuLieu(etat: Jeu, p: Projection): Element[] {
     })),
     ...(l.trajets.length ? [ligne('lieu/trajets', t('ecran.lieu.trajets'))] : []),
     ...l.trajets.map(trajetEnEntite),
+    ...domaineSurPlace(etat),
   ];
 }
 
@@ -702,7 +737,7 @@ const typeDuChoix = (n: number): Choix['type'] => (n > CHOIX_EN_BOUTONS ? 'liste
  *  la sienne pressée et chacune fermée avec sa raison, et le bouton qui la pratique ; ses Activités jouées par leur
  *  verbe, un bouton sans cible, un choix de ses cibles sinon, chacune dite avec son prix et fermée avec sa raison ; son
  *  dépôt, chaque genre nommé ; puis les dépôts en banque (`libelleDuDepot`), chacun le bouton de son retrait. */
-function herosDeLInterlude(p: Projection): Element[] {
+function herosDeLInterlude(etat: Jeu, p: Projection): Element[] {
   const itl = p.interlude;
   if (!itl) return [];
   return [
@@ -720,6 +755,7 @@ function herosDeLInterlude(p: Projection): Element[] {
         ...(itl.achats === null ? gestesDActiviteDeLInterlude(h) : []),
       ],
     })),
+    ...domaineSurPlace(etat),
     ...(itl.achats === null && itl.depots.length ? [{ type: 'entite', id: 'repit/depots', ton: 'neutre', nom: t('ecran.repit.depots'), elements: itl.depots.map((d, i) => boutonDeGeste(String(i), libelleDuDepot(d), d.geste, d.refus)) } satisfies Entite] : []),
   ];
 }
@@ -727,7 +763,12 @@ function herosDeLInterlude(p: Projection): Element[] {
 /** Les choix, les Activités jouées par leur verbe et le formulaire de dépôt d'un héros de l'interlude. */
 function gestesDActiviteDeLInterlude(h: NonNullable<Projection['interlude']>['heros'][number]): Element[] {
   return [
-    ...h.composition.map((c): Choix => ({
+    ...h.composition.map((c): Choix | Formulaire => c.quantite ? formulaireDuNoyau(
+      `${c.axe}/${h.id}`, t('verbe.valider'), { geste: { verbe: VERBE_DE_CHOIX, args: ['interlude', c.axe] }, refus: null }, [
+        { type: 'saisieNombre', id: 'valeur', ton: 'neutre', nom: 'valeur', optionnel: false, libelle: c.libelle, ...c.quantite },
+        { type: 'fixe', id: 'pid', nom: 'pid', optionnel: false, valeur: h.id },
+      ],
+    ) : ({
       type: typeDuChoix(c.valeurs.length), id: c.axe, ton: 'neutre', libelle: c.libelle, focus: false, refus: null,
       valeurs: c.valeurs.map((v, i) => boutonDeGeste(`${c.axe}/${i}`, avecCout(v.libelle, v.cout), v.geste, v.refus, v.choisie)),
     })),
@@ -847,6 +888,44 @@ function routeDuRecit(r: Recit): string {
   return [route, ...(reste ? [reste] : [])].join(t('ecran.separateur'));
 }
 
+/** Le texte d'un événement est distinct des lignes de routine du journal. Les valeurs du dé viennent de
+ *  l'événement, y compris si un modificateur a changé le résultat retenu. */
+function evenementsDeRoute(evenements: Voyage['evenements']): Ligne[] {
+  return evenements.flatMap((e, i) => {
+    const id = `evenement/${i}`;
+    const tirage = e.jet && t(e.jet.naturel === e.jet.effectif ? 'ecran.voyage.tirage' : 'ecran.voyage.tirageModifie', { de: formatDice(e.de), ...e.jet });
+    return [ligne(id, tirage ? [e.title, tirage].join(t('ecran.separateur')) : e.title, e.tone), ...(e.text ? [ligne(`${id}/texte`, e.text)] : [])];
+  });
+}
+
+/** Instantané de la journée close. La variation de coque est celle de cette journée, indépendamment de toute
+ *  réparation ultérieure. Les lignes déjà consignées par la navigation ne sont présentées qu'une fois. */
+function detailsDeLaJournee(j: Recit['journees'][number]): Ligne[] {
+  const { mer, fleuve } = j;
+  const lignes = j.lignes.flatMap((l, k) => {
+    const texte = redigerLEntree(l.entree);
+    return texte === null ? [] : [ligne(String(k), texte, tonDeLEntree(l.entree), proseDeLaRangee(l.entree))];
+  });
+  const navigation: Ligne[] = [];
+  if (mer) {
+    navigation.push(
+      ligne('mer/temps', t('sv.weatherOfDay', { weather: mer.temps, from: mer.windFrom, heading: mer.heading })),
+      ligne('mer/bord', t('ecran.voyage.bord', { variation: avecSigne(mer.hullDelta), moral: mer.morale, humeur: mer.manann })),
+      ligne('mer/restant', t('ecran.voyage.restant', { jours: mer.daysLeft })),
+    );
+    if (mer.waterLitres !== undefined) navigation.push(ligne('mer/eau', t('ecran.voyage.eau', { litres: mer.waterLitres })));
+  }
+  if (fleuve) {
+    const dir = t(fleuve.vent.direction === 'arriere' ? 'fleuve.ventArriere' : fleuve.vent.direction === 'cote' ? 'fleuve.ventDeCote' : 'fleuve.ventContraire');
+    navigation.push(ligne('fleuve/vent', t('fleuve.ventDuJour', { force: fleuve.force, dir })),
+      ligne('fleuve/effet', t('ecran.voyage.effetDuVent', { effet: avecSigne(fleuve.pourcentageDuVent) })));
+    if (fleuve.derive) navigation.push(ligne('fleuve/derive', t('fleuve.modificateurDeDerive'), 'alerte'));
+    if (fleuve.sansBarreur) navigation.push(ligne('fleuve/barre', t('fleuve.sansBarreur'), 'alerte'));
+    if (fleuve.sansReparateur) navigation.push(ligne('fleuve/reparation', t('fleuve.sansReparateur'), 'alerte'));
+  }
+  return [...navigation.filter((n) => !lignes.some((l) => l.texte === n.texte)), ...evenementsDeRoute(j.evenements), ...lignes];
+}
+
 /** Le récit du trajet que le groupe vient de faire (`Projection.recit`) : son issue au ton de l'issue, la route faite,
  *  puis la durée du voyage arrivé, ou chaque journée en entité (sa longueur, ses heures de route, ses lignes à leur
  *  ton), et ce qui permet de repartir. */
@@ -859,11 +938,14 @@ function recitDuVoyage(p: Projection): Element[] {
     ligne('recit/issue', t(TITRE_DU_RECIT[r.issue], { lieu: r.vers }), TON_DU_RECIT[r.issue]),
     ligne('recit/route', routeDuRecit(r)),
     ...(duree ? [ligne('recit/duree', t('trm.dureeVoyage', { duree }))] : []),
-    ...(r.issue === 'arrivee' ? [] : r.journees.map((j, i): Entite => ({
-      type: 'entite', id: `recit/jour/${i}`, ton: 'neutre',
-      nom: t('trm.jour', { n: i + 1, distance: libelleDeDistance({ valeur: j.jusqua - j.depuis, unite: r.distance.unite }), heures: Math.round(j.heures) }),
-      elements: j.lignes.flatMap((l, k) => { const texte = redigerLEntree(l.entree); return texte === null ? [] : [ligne(String(k), texte, tonDeLEntree(l.entree), proseDeLaRangee(l.entree))]; }),
-    }))),
+    ...r.journees.flatMap((j, i): Entite[] => {
+      if (r.issue === 'arrivee' && !j.mer && !j.fleuve && !j.evenements.length) return [];
+      return [{
+        type: 'entite', id: `recit/jour/${i}`, ton: 'neutre',
+        nom: t('trm.jour', { n: i + 1, distance: libelleDeDistance({ valeur: j.jusqua - j.depuis, unite: r.distance.unite }), heures: Math.round(j.heures) }),
+        elements: detailsDeLaJournee(j),
+      }];
+    }),
     ...(suite ? [ligne('recit/suite', t(suite))] : []),
   ];
 }
@@ -1027,6 +1109,7 @@ function voyage(p: Projection): Element[] {
     ...(p.repos ? [] : scene(p.temps, paysageDuVoyage(v, m.id), temps)),
     ligne('voyage/titre', t('ecran.voyage.titre', { arrivee: v.vers })),
     carteDuVoyage(v),
+    ...evenementsDeRoute(v.evenements),
     puce('voyage/reste', t(`distance.${v.unite}`), String(Math.round(v.km - v.fait))),
     ...(v.cadences.length ? [{
       type: 'choix', id: 'voyage/cadence', ton: 'neutre', libelle: t('ecran.voyage.cadence'), focus: false, refus: null,
@@ -1580,6 +1663,18 @@ function sectionsDeLaFiche(etat: Jeu, f: FicheDuPorteur, ouverte: FicheOuverte):
           const libelle = p.nombre > 1 ? t('ecran.fiche.possession', { libelle: p.libelle, nombre: p.nombre }) : p.libelle;
           return boutonDeFiche(`possession/${p.uid}`, libelle, { porteur: f.id, ...(choisie ? {} : { objet: p.uid }) }, choisie);
         }),
+      ...possessionsEnVue(etat, f.id).map((b): Entite => ({
+        type: 'entite', id: `bien/${b.uid}`, ton: 'neutre', nom: b.nom,
+        elements: [
+          puce('nature', t(`ecran.bien.${b.nature}`), null),
+          ...(b.lieu ? [puce('lieu', t('ecran.bien.lieu'), b.lieu)] : []),
+          ...(b.aBord ? [puce('abord', t('ecran.bien.abord'), b.aBord)] : []),
+          ...(b.capacite !== undefined || b.charge ? [puce('charge', t('ecran.bien.charge'), b.capacite === undefined ? String(b.charge) : `${b.charge} / ${b.capacite}`)] : []),
+          ...(b.blessures ? [puce('blessures', t('ecran.jauge.blessures'), `${b.blessures.current} / ${b.blessures.max}`)] : []),
+          ...(b.moral !== undefined ? [puce('moral', t('ecran.bien.moral'), String(b.moral))] : []),
+          ...(b.eau !== undefined ? [puce('eau', t('ecran.bien.eau'), String(b.eau))] : []),
+        ],
+      })),
       ...f.mentions.map((m) => puce(`mention/${m.nature}`, m.titre, m.mentions.map((x) => (x.nombre > 1 ? t('ecran.fiche.possession', { libelle: x.libelle, nombre: x.nombre }) : x.libelle)).join(', '))),
     ],
     progression: progressionDeLaFiche(etat, f.id),
@@ -1600,7 +1695,7 @@ const entiteDOffre = (id: string, nom: string, points: { cle: 'augmentations' | 
  *  porteur : ses PX, puis les offres de
  *  sa vue d'avancement (`buildAdvancementView`), chaque groupe sous son titre : ses Caractéristiques
  *  (`offresDeCarac`), ses Compétences (`offresDeCompetence`) et ses Talents (`offresDeTalent`) de carrière, chacun en
- *  entité qui l'achète (`entiteDOffre`), et le niveau suivant de sa carrière (`niveauSuivant`), qui y passe. */
+ *  entité qui l'achète (`entiteDOffre`), les sorts accessibles, les niveaux et les carrières par Classe. */
 function progressionDeLaFiche(etat: Jeu, id: string): Element[] {
   const heros = placeDuHeros(etat, id) && membreParId(etat, id);
   if (!heros) return [];
@@ -1608,6 +1703,10 @@ function progressionDeLaFiche(etat: Jeu, id: string): Element[] {
   const acheter = t('ecran.progression.acheter');
   const groupe = (cle: string, titre: string, offres: Entite[]): Element[] => (offres.length ? [ligne(`groupe/${cle}`, titre), ...offres] : []);
   const suivant = niveauSuivant(vue);
+  const autres = vue.targets.filter((o) => o !== suivant);
+  const classes = autresCarrieres(etat, heros, vue);
+  const sorts = offresDeSort(etat, heros);
+  const acheterAuChoix = (o: (typeof sorts)[number]) => boutonDeGeste(o.id, avecCout(o.label, { px: o.cout }), o.geste, o.refus);
   return [
     puce('experience', t('ecran.experience'), String(vue.xp)),
     ...groupe('caracteristiques', t('ecran.progression.caracteristiques'), offresDeCarac(vue).map((o) =>
@@ -1616,7 +1715,12 @@ function progressionDeLaFiche(etat: Jeu, id: string): Element[] {
       entiteDOffre(`competence/${refKey(o.ref.id, o.ref.spec)}`, o.label, { cle: 'augmentations', valeur: o.points }, o.cout, o, acheter))),
     ...groupe('talents', t('ecran.statbloc.talents'), offresDeTalent(vue).map((o) =>
       entiteDOffre(`talent/${refKey(o.ref.id, o.ref.spec)}`, o.label, { cle: 'pris', valeur: o.possede }, o.cout, o, acheter))),
+    ...(sorts.length ? [choix('sorts', t('ecran.progression.apprendre'), sorts.map(acheterAuChoix), 'liste')] : []),
     ...groupe('niveau', t('ecran.progression.niveau'), suivant ? [entiteDOffre('niveau', suivant.label, null, suivant.cost, suivant, t('ecran.progression.passer'))] : []),
+    ...(autres.length ? [choix('autresNiveaux', t('ecran.progression.autresNiveaux'), autres.map((o) =>
+      boutonDeGeste(String(o.level), avecCout(o.label, { px: o.cost }), o.geste, o.refus)))] : []),
+    ...(classes.length ? [ligne('groupe/carrieres', t('ecran.progression.changer'))] : []),
+    ...classes.map((c) => choix(`classe/${c.id}`, c.label, c.offres.map(acheterAuChoix), 'liste')),
   ];
 }
 
@@ -1711,6 +1815,42 @@ export function refaireLesZones<Z extends { [K in keyof Z]: Element[] }>(zones: 
   return Object.fromEntries(Object.entries<Element[]>(zones).map(([zone, elements]) => [zone, elements.map((e) => refaire(e, f))])) as Z;
 }
 
+/** La dernière lecture d'abord, les indices épinglés en tête. Chaque document révélé se relit une seule fois
+ * dans le volet des pièces, même quand il croise plusieurs pistes. MyEdO/game#4411 */
+function zonesDuCarnet(etat: Jeu): Pick<ZonesDeLEcran, 'carnet.titre' | 'carnet.affaires' | 'carnet.documents'> {
+  const affaires = carnetEnVue(etat);
+  const documents = new Map<string, Entite>();
+  const titre = affaires.some((a) => a.lire) ? t('pont.carnetNouveau') : t('pont.carnet');
+  return {
+    'carnet.titre': affaires.length ? [{ type: 'entite', id: 'carnet', ton: 'neutre', nom: titre, elements: [{ type: 'icone', id: 'icone', icone: 'navigation/carnet' }] }] : [],
+    'carnet.affaires': affaires.map((a): Entite => ({
+      type: 'entite', id: `affaire/${a.id}`, nom: a.titre, ton: 'neutre',
+      elements: [
+        ...(a.lire ? [boutonDeGeste('lecture', t('carnet.lire'), a.lire, null)] : []),
+        ...a.indices.map((i): Entite => ({
+          type: 'entite', id: `indice/${i.id}`, nom: i.titre, ton: i.ecarte ? 'alerte' : 'neutre',
+          elements: [
+            puce('genre', t(i.genre === 'indice' ? 'carnet.indice' : 'carnet.rumeur'), null),
+            ...(i.ecarte ? [puce('ecarte', t('carnet.ecarte'), null, null, 'alerte')] : []),
+            ...(i.nouveau ? [puce('nouveau', t('carnet.nouveau'), null)] : []),
+            boutonDeGeste('epingle', t(i.epingle ? 'carnet.detacher' : 'carnet.epingler'), i.epingler, null, i.epingle),
+            ...i.lectures.flatMap(({ stade, texte, document }) => {
+              if (document) documents.set(document.id, {
+                type: 'entite', id: `document/${document.id}`, nom: document.titre, ton: 'neutre', elements: [ligne('texte', document.texte)],
+              });
+              return [
+                ...(texte ? [ligne(`lecture/${stade}`, texte)] : []),
+                ...(document ? [ligne(`titre/${stade}`, document.titre)] : []),
+              ];
+            }),
+          ],
+        })),
+      ],
+    })),
+    'carnet.documents': [...documents.values()],
+  };
+}
+
 /** Les zones de l'écran (`zonesDeLEcran`) avant le refus du siège local. */
 function zonesSansLeSiege(etat: Jeu, p: Projection, fenetre: FenetreADessiner | null, panneau: PanneauDeLHote, roster: RosterMontre | null, campagnes: ContenuDUnJeu['campagnes']): ZonesDeLEcran {
   const fiche = panneau && 'fiche' in panneau ? panneau.fiche : null;
@@ -1743,13 +1883,14 @@ function zonesSansLeSiege(etat: Jeu, p: Projection, fenetre: FenetreADessiner | 
       type: 'bouton', id: `exploration/${i}`, libelle: g.libelle, jeu: { suite: g.gestes.map((x) => ({ type: x.verbe, args: x.args })) }, presse: false, focus: false, detail: null, touche: null, refus: g.refus ?? null,
     })),
     ...zonesDuDialogue(p, fenetre !== null),
+    ...zonesDuCarnet(etat),
     'journal.titre': c ? [{ type: 'entite', id: 'journal', ton: 'neutre', nom: t('ecran.journal'), elements: [{ type: 'icone', id: 'icone', icone: 'navigation/carnet' }] }] : [],
     'groupe.heros': c ? [] : herosDuGroupe(etat, fiche, gestesSurLesCartes, jetsSurLesCartes),
     ...zonesDeLaFiche(etat, fiche),
     ...zonesDeLaCreation(etat, panneau && 'creation' in panneau ? panneau.creation : null),
     ...(panneau && 'compendium' in panneau ? {
       ...zonesDeConsultation(panneau.compendium.session),
-      'compendium.gestes': [bouton('fermer', t('ecran.compendium.fermer'), { compendium: null })],
+      'compendium.gestes': fermetureDuCompendium('fermer'),
     } : {}),
     ...zonesDeLaPartie(etat, roster, campagnes),
   };

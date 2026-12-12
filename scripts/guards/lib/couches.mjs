@@ -57,6 +57,14 @@ const OUVERTURES_DES_PROJETS = dictionnaireFige({
 });
 const LIGNES_DE_PROJET = new WeakSet();
 
+/** Un projet déclare ses données et ses gestes à une famille de pages. Aucun rendu interne de l'hôte
+ *  n'est importable, même via un autre chemin, une réexportation ou un import dynamique. MyEdO/game#5236 */
+const PORTES_D_AFFICHAGE = dictionnaireFige({
+  pions: Object.freeze(['pageDeCampagne', 'partieDeGestion', 'pageDAtelier', 'pageDAventure', 'compositionDAventure']
+    .map((nom) => `hotes/pions/${nom}.ts`)),
+  godot: Object.freeze(['hotes/godot/pont/entree.ts', 'hotes/godot/lot-de-recettes.mjs']),
+});
+
 /** La ligne du projet de dossier `dossier` (#4903 H3) : les droits d'un projet, ses affichages et ses ouvertures
  *  historiques. Seule une ouverture retire la porte de la zone. */
 export function ligneDeProjet(dossier, declarations = {}) {
@@ -73,7 +81,10 @@ export function ligneDeProjet(dossier, declarations = {}) {
     ...DROITS_D_UN_PROJET,
     dossier,
     importe: Object.freeze([...new Set([...DROITS_D_UN_PROJET.importe, ...affichagesDeclares, ...ouvertes])]),
-    portes: dictionnaireFige(Object.fromEntries(Object.entries(DROITS_D_UN_PROJET.portes ?? {}).filter(([z]) => !ouvertes.includes(z)))),
+    portes: dictionnaireFige({
+      ...Object.fromEntries(Object.entries(DROITS_D_UN_PROJET.portes ?? {}).filter(([z]) => !ouvertes.includes(z))),
+      ...Object.fromEntries(affichagesDeclares.map((z) => [z, PORTES_D_AFFICHAGE[z] ?? Object.freeze([])])),
+    }),
     ...(outillage && { outillage: Object.freeze({ ...outillage }) }),
     affichages: affichagesDeclares,
     ouvertures,

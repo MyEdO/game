@@ -1,17 +1,12 @@
-/**
- * L'interface de Grisefosse : l'état de l'interface (l'écran ouvert, le héros servi, le carton), le routage des gestes
- * par délégation des clics (`data-a`), et un rendu complet par geste. Un carton ouvert ne laisse passer que ses gestes. Les écrans vivent sous `./ui` : les lieux
- * (hameau, expédition), les services du hameau, la fiche du héros, l'écran du combat d'une salle, tous au gabarit d'écran du kit
- * (`hotes/kit/ecran`, habillé par `./ui/ecran`) et montés sur les pièces du kit (`./ui/pieces`).
- */
+/** La partie de Grisefosse, ses vues et ses gestes de jeu. MyEdO/game#5236 */
 import * as J from './jeu';
-import { suivreLePlan, voiesTentables, type CharKey, type SujetDuJet } from './noyau';
+import { suivreLePlan, voiesTentables, type SujetDuJet } from './noyau';
 import { charger, effacer, sauver } from './sauvegarde';
 import type { Vignette } from '../../../hotes/pions/compositionDAventure';
 import { VIGNETTE_DE_SALLE } from './vignettes';
 import { monterLAventure, toast } from '../../../hotes/pions/pageDAventure';
-import { choisirLaTaille, hauteurDeVue, type Taille } from './ui/ecran';
-import { panneauDeService, type Emplacement } from './ui/services';
+import { taille } from './ui/ecran';
+import { EMPLACEMENTS, panneauDeService, type Emplacement } from './ui/services';
 import {
   ecranDeLExpedition,
   ecranDuHameau,
@@ -22,9 +17,8 @@ import {
   routeDeLaSalle,
   type ChoixDeSalle,
 } from './ui/lieux';
-import { ecranDuHeros, type Onglet } from './ui/fiche';
+import { CARACS_DU_PROFIL, ONGLETS, ecranDuHeros, type Onglet } from './ui/fiche';
 import { ouvrirLeCombatDeSalle, revoirLeCombat } from './ui/combat';
-import { mettreALEchelle } from '../../../hotes/pions/ecranDeCombat';
 
 type Panneau = { type: 'batiment'; id: J.IdEtablissement } | { type: 'heros'; id: string; onglet: Onglet | null } | { type: 'depart'; dest: string; choix: Set<string> } | { type: 'chronique' };
 let etat: J.PartieDuRoguelite;
@@ -40,7 +34,7 @@ let emplacement: Emplacement = 'main';
 let congediement: string | null = null;
 /** L'action de la salle ouverte qui attend son héros (son soigneur, puis son blessé) au socle. */
 let choixDAction: ChoixDeSalle | null = null;
-let afficher: ReturnType<typeof monterLAventure>;
+let rendre: ReturnType<typeof monterLAventure>;
 
 /** Joue un geste du hameau : son refus, sinon les lignes qu'il a portées à la chronique, se disent en toast. */
 function agir(f: () => string | null | void) {
@@ -100,8 +94,8 @@ function serviceOuvert() {
 
 const vueDuCarton = () => (!ouvert ? '' : ouvert.type === 'reset' ? recommencerEnCarton() : ouvert.type === 'reglages' ? reglagesEnCarton(etat) : recitEnCarton(ouvert.recit, ouvert, J.herosDuGroupe(etat)));
 
-function rendre() {
-  afficher(etat.expedition ? ecranDeLExpedition(etat, ficheOuverte(), serviceOuvert(), vueDuCarton(), choixDAction, !!derniereSalle) : ecranDuHameau(etat, ficheOuverte(), serviceOuvert(), vueDuCarton()));
+function vue() {
+  return etat.expedition ? ecranDeLExpedition(etat, ficheOuverte(), serviceOuvert(), vueDuCarton(), choixDAction, !!derniereSalle) : ecranDuHameau(etat, ficheOuverte(), serviceOuvert(), vueDuCarton());
 }
 
 // ─── Gestes ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -124,13 +118,157 @@ const basculer = (p: Panneau) => {
  *  plein combat rouvre l'écran de ce combat (`J.combatRepris`). */
 function demarrer(): void {
   etat = charger() ?? J.nouvellePartie(Date.now() % 100000);
-  afficher = monterLAventure({
-    hauteurDeVue, rendre, cartonOuvert: () => !!ouvert,
+  rendre = monterLAventure({
+    taille, vue, cartonOuvert: () => !!ouvert,
+    catalogue: {
+      batiments: J.ETABLISSEMENTS.map((b) => b.id), onglets: ONGLETS, emplacements: EMPLACEMENTS,
+      caracteristiques: CARACS_DU_PROFIL, soins: J.TARIFS_DE_L_HOSPICE, rangs: J.RANGS, actions: { ...J.ACTIONS_A_JET, passer: true, reposer: true },
+    },
     echapper: () => {
       if (ouvert?.type === 'reset' || ouvert?.type === 'reglages') { ouvert = null; return rendre(); }
       if (panneau) { panneau = null; rendre(); }
     },
-    agir: jouerLeGeste,
+    gestes: {
+      batiment(id, cible) {
+        if (cible) client = cible;
+        panneau = { type: 'batiment', id };
+        congediement = null;
+        return voir(id);
+      },
+      heros(id, onglet) { return basculer({ type: 'heros', id, onglet }); },
+      onglet(onglet) { if (panneau?.type === 'heros') panneau = { ...panneau, onglet }; return rendre(); },
+      chronique() { panneau = { type: 'chronique' }; return rendre(); },
+      'ouvrir-depart'() { panneau = { type: 'batiment', id: 'cartographe' }; return voir('cartographe'); },
+      'fermer-panneau'() { panneau = null; congediement = null; return rendre(); },
+      ameliorer(id) { return agir(() => J.ameliorer(etat, id)); },
+      recruter(indice) { return agir(() => J.recruter(etat, indice)); },
+      larmes(id) { client = id; return agir(() => J.prierLesLarmes(etat, id)); },
+      hospice(id, soin) { client = id; return agir(() => J.confierALHospice(etat, id, soin)); },
+      client(id) { client = id; return rendre(); },
+      emplacement(choix) { emplacement = choix; return rendre(); },
+      arme(id, cle) { return agir(() => J.acheterUneArme(etat, id, cle)); },
+      armure(id, cle) { return agir(() => J.acheterUneArmure(etat, id, cle)); },
+      provision(id, cle) { client = id; return agir(() => J.acheterUneProvision(etat, id, cle)); },
+      pas(id, cible) {
+        return agir(() => { const r = J.acheterUnPas(etat, id, cible); return [r.fois ? `+${r.fois} Augmentation${r.fois > 1 ? 's' : ''} pour ${r.cout} PX.` : '', r.refus ?? ''].filter(Boolean).join(' '); });
+      },
+      plan(id) {
+        return agir(() => {
+          const h = etat.roster.find((x) => x.c.id === id);
+          if (!h) return 'Héros introuvable.';
+          const r = suivreLePlan(J.canalDAchat(etat, id), id, J.selectionDuRoguelite(etat, h));
+          const pris = r.achats.map((x) => (x.genre === 'carac' || x.genre === 'competence' ? `${x.label} +${x.points}` : x.label));
+          return [pris.length ? `Pris : ${pris.join(', ')} (${r.cout} PX).` : '', r.refusDObjet ?? '', r.refus ?? ''].filter(Boolean).join(' ');
+        });
+      },
+      sort(id, cle) { return agir(() => J.acheter(etat, id, { genre: 'sort', id: cle })); },
+      niveau(id) { return agir(() => J.acheter(etat, id, { genre: 'niveau' })); },
+      talent(id, indice) {
+        const h = etat.roster.find((x) => x.c.id === id);
+        const ref = h && J.offresDeCarriere(h).talents[indice]?.ref;
+        return ref ? agir(() => J.acheter(etat, id, { genre: 'talent', ref })) : undefined;
+      },
+      utiliser(id, cle) { const ligne = J.utiliserUneProvision(etat, id, cle); sauver(etat); rendre(); return toast(ligne); },
+      relever(id) { const ligne = J.seRelever(etat, id); sauver(etat); rendre(); return toast(ligne); },
+      prier(id, cle) { const ligne = J.prier(etat, id, cle); sauver(etat); rendre(); return toast(ligne); },
+      congedier(id) { congediement = id; return rendre(); },
+      'congedier-non'() { congediement = null; return rendre(); },
+      'congedier-ok'(id) {
+        congediement = null; if (panneau?.type === 'heros') panneau = null; if (client === id) client = null; return agir(() => J.congedier(etat, id));
+      },
+      preparer(id) {
+        // Le groupe proposé : les quatre héros disponibles les moins blessés.
+        const etat_ = (h: J.Heros) => h.c.wounds.current / Math.max(1, h.c.wounds.max);
+        const proposes = etat.roster.filter(J.disponible).sort((a, b) => etat_(b) - etat_(a)).slice(0, J.TAILLE_DU_GROUPE);
+        panneau = { type: 'depart', dest: id, choix: new Set(proposes.map((h) => h.c.id)) };
+        return voir('depart');
+      },
+      choisir(id) {
+        if (panneau?.type !== 'depart') return;
+        if (panneau.choix.has(id)) panneau.choix.delete(id);
+        else if (panneau.choix.size >= J.TAILLE_DU_GROUPE) return toast('Quatre héros au plus : laissez d’abord quelqu’un au hameau.');
+        else panneau.choix.add(id);
+        return rendre();
+      },
+      rang(id, rang) { J.placer(etat, id, rang); sauver(etat); return rendre(); },
+      consigne(id, consigne) { J.consigner(etat, id, consigne); sauver(etat); return rendre(); },
+      partir() {
+        if (panneau?.type !== 'depart') return;
+        const p = panneau;
+        panneau = null;
+        derniereSalle = null;
+        return agir(() => J.partir(etat, p.dest, [...p.choix]));
+      },
+      avancer() {
+        if (!etat.expedition) return;
+        panneau = null;
+        ouvert = null;
+        choixDAction = null;
+        const salle = salleCourante();
+        const r = J.avancer(etat);
+        if (!r) { sauver(etat); return rendre(); }
+        if (!('solder' in r)) return raconterLaSalle(r, salle);
+        rendre();
+        return combattreDansLaSalle(r, salle);
+      },
+      action(action) {
+        if (action === 'passer' || action === 'reposer') return raconterLAction(action);
+        choixDAction = choixDAction?.action === action ? null : { action };
+        return rendre();
+      },
+      soigneur(id) {
+        choixDAction = choixDAction?.action === 'soigner' && choixDAction.soigneur === id ? null : { action: 'soigner', soigneur: id };
+        return rendre();
+      },
+      tenter(id) {
+        if (!choixDAction) return;
+        if (choixDAction.action !== 'soigner') {
+          const { action } = choixDAction;
+          const h = J.herosDuGroupe(etat).find((g) => g.c.id === id);
+          if (!h || J.refusDAction(h, action) || voiesTentables(h.c, J.ACTIONS_A_JET[action].epreuve.flux).length < 2) return raconterLAction(action, id);
+          choixDAction = { action, heros: id };
+          return rendre();
+        }
+        const r = J.soignerEnRoute(etat, choixDAction.soigneur, id);
+        if (typeof r === 'string') return toast(r);
+        choixDAction = null;
+        sauver(etat);
+        ouvert = { type: 'recit', recit: r, ruban: J.SOIN_EN_ROUTE.libelle, vignette: VIGNETTE_DE_SALLE.camp, surTitre: J.destinationCourante(etat)!.nom, destination: etat.expedition!.destination };
+        return rendre();
+      },
+      voie(id, indice) {
+        const h = J.herosDuGroupe(etat).find((g) => g.c.id === id);
+        if (!choixDAction || choixDAction.action === 'soigner' || !h) return;
+        return raconterLAction(choixDAction.action, id, voiesTentables(h.c, J.ACTIONS_A_JET[choixDAction.action].epreuve.flux)[indice]);
+      },
+      revoir() {
+        if (ouvert?.type !== 'recit' || !ouvert.recit.combat) return;
+        const m = ouvert;
+        const { combat } = ouvert.recit;
+        ouvert = null; rendre();
+        return revoirLeCombat(combat, () => { ouvert = m; rendre(); });
+      },
+      rentrer() {
+        if (!etat.expedition) return;
+        panneau = null;
+        choixDAction = null;
+        const destination = etat.expedition.destination;
+        const surTitre = J.destinationCourante(etat)!.nom;
+        const lignes = J.rentrer(etat, false);
+        sauver(etat);
+        ouvert = { type: 'recit', recit: { titre: 'Retour au hameau', lignes }, ruban: 'Retour', vignette: 'retour', surTitre, destination };
+        return rendre();
+      },
+      attendre() { return agir(() => J.attendreUneSemaine(etat)); },
+      fermer() { ouvert = null; return rendre(); },
+      relire() { if (derniereSalle) ouvert = derniereSalle; return rendre(); },
+      reset() { ouvert = { type: 'reset' }; return rendre(); },
+      reglages() { ouvert = { type: 'reglages' }; return rendre(); },
+      'passer-tutoriel'() { J.passerLeTutoriel(etat); ouvert = null; sauver(etat); return rendre(); },
+      'reset-ok'() {
+        etat.session.partie.fermer(); effacer(); etat = J.nouvellePartie(Date.now() % 100000); ouvert = null; panneau = null; congediement = null; return agir(() => null);
+      },
+    },
   });
   const repris = J.combatRepris(etat);
   if (repris) {
@@ -139,144 +277,6 @@ function demarrer(): void {
   }
   sauver(etat);
   rendre();
-}
-
-function jouerLeGeste(donnees: Readonly<Record<string, string | undefined>>): void {
-  const { a, id = '', i, k } = donnees;
-  switch (a) {
-    case 'batiment': if (donnees.client) client = donnees.client; panneau = { type: 'batiment', id: id as J.IdEtablissement }; congediement = null; return voir(id as J.IdEtablissement);
-    case 'heros': return basculer({ type: 'heros', id, onglet: (k as Onglet | undefined) ?? null });
-    case 'onglet': if (panneau?.type === 'heros') panneau = { ...panneau, onglet: k as Onglet }; return rendre();
-    case 'chronique': panneau = { type: 'chronique' }; return rendre();
-    case 'ouvrir-depart': panneau = { type: 'batiment', id: 'cartographe' }; return voir('cartographe');
-    case 'fermer-panneau': panneau = null; congediement = null; return rendre();
-    case 'ameliorer': return agir(() => J.ameliorer(etat, id as J.IdEtablissement));
-    case 'recruter': return agir(() => J.recruter(etat, Number(i)));
-    case 'larmes': client = id; return agir(() => J.prierLesLarmes(etat, id));
-    case 'hospice': client = id; return agir(() => J.confierALHospice(etat, id, k as J.ActeDeLHospice));
-    case 'client': client = id; return rendre();
-    case 'emplacement': emplacement = k as Emplacement; return rendre();
-    case 'arme': return agir(() => J.acheterUneArme(etat, id, k!));
-    case 'armure': return agir(() => J.acheterUneArmure(etat, id, k!));
-    case 'provision': client = id; return agir(() => J.acheterUneProvision(etat, id, k!));
-    case 'pas': {
-      const { g, s } = donnees;
-      const cible: J.CibleDuPas = g === 'carac' ? { genre: 'carac', id: k as CharKey } : { genre: 'competence', ref: { id: k!, ...(s ? { spec: s } : {}) } };
-      return agir(() => { const r = J.acheterUnPas(etat, id, cible); return [r.fois ? `+${r.fois} Augmentation${r.fois > 1 ? 's' : ''} pour ${r.cout} PX.` : '', r.refus ?? ''].filter(Boolean).join(' '); });
-    }
-    case 'plan': return agir(() => {
-      const h = etat.roster.find((x) => x.c.id === id);
-      if (!h) return 'Héros introuvable.';
-      const r = suivreLePlan(J.canalDAchat(etat, id), id, J.selectionDuRoguelite(etat, h));
-      const pris = r.achats.map((x) => (x.genre === 'carac' || x.genre === 'competence' ? `${x.label} +${x.points}` : x.label));
-      return [pris.length ? `Pris : ${pris.join(', ')} (${r.cout} PX).` : '', r.refusDObjet ?? '', r.refus ?? ''].filter(Boolean).join(' ');
-    });
-    case 'sort': return agir(() => J.acheter(etat, id, { genre: 'sort', id: k! }));
-    case 'niveau': return agir(() => J.acheter(etat, id, { genre: 'niveau' }));
-    case 'talent': {
-      const h = etat.roster.find((x) => x.c.id === id);
-      const ref = h && J.offresDeCarriere(h).talents[Number(i)]?.ref;
-      return ref ? agir(() => J.acheter(etat, id, { genre: 'talent', ref })) : undefined;
-    }
-    case 'utiliser': { const ligne = J.utiliserUneProvision(etat, id, k!); sauver(etat); rendre(); return toast(ligne); }
-    case 'relever': { const ligne = J.seRelever(etat, id); sauver(etat); rendre(); return toast(ligne); }
-    case 'prier': { const ligne = J.prier(etat, id, k!); sauver(etat); rendre(); return toast(ligne); }
-    case 'congedier': congediement = id; return rendre();
-    case 'congedier-non': congediement = null; return rendre();
-    case 'congedier-ok': congediement = null; if (panneau?.type === 'heros') panneau = null; if (client === id) client = null; return agir(() => J.congedier(etat, id));
-    case 'preparer': {
-      // Le groupe proposé : les quatre héros disponibles les moins blessés.
-      const etat_ = (h: J.Heros) => h.c.wounds.current / Math.max(1, h.c.wounds.max);
-      const proposes = etat.roster.filter(J.disponible).sort((a, b) => etat_(b) - etat_(a)).slice(0, J.TAILLE_DU_GROUPE);
-      panneau = { type: 'depart', dest: id, choix: new Set(proposes.map((h) => h.c.id)) };
-      return voir('depart');
-    }
-    case 'choisir': {
-      if (panneau?.type !== 'depart') return;
-      if (panneau.choix.has(id)) panneau.choix.delete(id);
-      else if (panneau.choix.size >= J.TAILLE_DU_GROUPE) return toast('Quatre héros au plus : laissez d’abord quelqu’un au hameau.');
-      else panneau.choix.add(id);
-      return rendre();
-    }
-    case 'rang': J.placer(etat, id, k as J.Rang); sauver(etat); return rendre();
-    case 'consigne': J.consigner(etat, id, k || null); sauver(etat); return rendre();
-    case 'partir': {
-      if (panneau?.type !== 'depart') return;
-      const p = panneau;
-      panneau = null;
-      derniereSalle = null;
-      return agir(() => J.partir(etat, p.dest, [...p.choix]));
-    }
-    case 'avancer': {
-      if (!etat.expedition) return;
-      panneau = null;
-      ouvert = null;
-      choixDAction = null;
-      const salle = salleCourante();
-      const r = J.avancer(etat);
-      if (!r) { sauver(etat); return rendre(); }
-      if (!('solder' in r)) return raconterLaSalle(r, salle);
-      rendre();
-      return combattreDansLaSalle(r, salle);
-    }
-    case 'action': {
-      const action = k as J.ActionDeSalle;
-      if (action === 'passer' || action === 'reposer') return raconterLAction(action);
-      choixDAction = choixDAction?.action === action ? null : { action };
-      return rendre();
-    }
-    case 'soigneur': {
-      choixDAction = choixDAction?.action === 'soigner' && choixDAction.soigneur === id ? null : { action: 'soigner', soigneur: id };
-      return rendre();
-    }
-    case 'tenter': {
-      if (!choixDAction || !id) return;
-      if (choixDAction.action !== 'soigner') {
-        const { action } = choixDAction;
-        const h = J.herosDuGroupe(etat).find((g) => g.c.id === id);
-        if (!h || J.refusDAction(h, action) || voiesTentables(h.c, J.ACTIONS_A_JET[action].epreuve.flux).length < 2) return raconterLAction(action, id);
-        choixDAction = { action, heros: id };
-        return rendre();
-      }
-      const r = J.soignerEnRoute(etat, choixDAction.soigneur, id);
-      if (typeof r === 'string') return toast(r);
-      choixDAction = null;
-      sauver(etat);
-      ouvert = { type: 'recit', recit: r, ruban: J.SOIN_EN_ROUTE.libelle, vignette: VIGNETTE_DE_SALLE.camp, surTitre: J.destinationCourante(etat)!.nom, destination: etat.expedition!.destination };
-      return rendre();
-    }
-    case 'voie': {
-      const h = J.herosDuGroupe(etat).find((g) => g.c.id === id);
-      if (!choixDAction || choixDAction.action === 'soigner' || !h) return;
-      return raconterLAction(choixDAction.action, id, voiesTentables(h.c, J.ACTIONS_A_JET[choixDAction.action].epreuve.flux)[Number(k)]);
-    }
-    case 'revoir': {
-      if (ouvert?.type !== 'recit' || !ouvert.recit.combat) return;
-      const m = ouvert;
-      const { combat } = ouvert.recit;
-      ouvert = null; rendre();
-      return revoirLeCombat(combat, () => { ouvert = m; rendre(); });
-    }
-    case 'rentrer': {
-      if (!etat.expedition) return;
-      panneau = null;
-      choixDAction = null;
-      const destination = etat.expedition.destination;
-      const surTitre = J.destinationCourante(etat)!.nom;
-      const lignes = J.rentrer(etat, false);
-      sauver(etat);
-      ouvert = { type: 'recit', recit: { titre: 'Retour au hameau', lignes }, ruban: 'Retour', vignette: 'retour', surTitre, destination };
-      return rendre();
-    }
-    case 'attendre': return agir(() => J.attendreUneSemaine(etat));
-    case 'fermer': ouvert = null; return rendre();
-    case 'relire': if (derniereSalle) ouvert = derniereSalle; return rendre();
-    case 'reset': ouvert = { type: 'reset' }; return rendre();
-    case 'reglages': ouvert = { type: 'reglages' }; return rendre();
-    case 'passer-tutoriel': J.passerLeTutoriel(etat); ouvert = null; sauver(etat); return rendre();
-    case 'taille': choisirLaTaille(k as Taille); mettreALEchelle(); return rendre();
-    case 'reset-ok': etat.session.partie.fermer(); effacer(); etat = J.nouvellePartie(Date.now() % 100000); ouvert = null; panneau = null; congediement = null; return agir(() => null);
-  }
 }
 
 if (import.meta.main) demarrer();

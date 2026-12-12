@@ -1,4 +1,5 @@
 /** Manipulations du rendu d'une aventure sous jsdom. MyEdO/game#5236 */
+import type { ApercuDAventure } from './renduDAventure';
 import { vi } from 'vitest';
 import * as figures from '../kit/figures';
 import { esc, type Apercu } from '../kit/kit';
@@ -11,7 +12,7 @@ export function texteDeLApercu(el: HTMLElement): string {
 }
 
 export function installerLesBulles(): void { installerLesSurvols(texteDuLivre); }
-export const gesteDeTalent = (apercu: Apercu) => ({ id: 'mira', offre: { geste: { action: 'talent' as const, indice: 0 }, apercu } });
+export const gesteDeTalent = (apercu: ApercuDAventure) => ({ id: 'mira', offre: { geste: { action: 'talent' as const, indice: 0 }, apercu } });
 export const refusEnBulle = (raison: string) => `data-bulle="${esc(raison)}"`;
 
 /** Le rang du kit retouché en son seul fichier (`hotes/kit/figures.ts`) : sa racine porte une marque de plus. */

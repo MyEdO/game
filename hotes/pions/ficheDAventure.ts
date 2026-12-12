@@ -1,8 +1,9 @@
 /** La fiche à onglets et la progression d'un membre de compagnie. MyEdO/game#5236, #5805 */
+import type { ApercuDAventure as Apercu } from './renduDAventure';
 import { dessinDeLIcone as icone } from '../../src/hote/icones';
 import { CADRES, cadreA } from '../kit/ecran';
 import { caseDeCarac, fiche, type CaseDeCarac, type Identite } from '../kit/fiche';
-import { apercuDe, caseObjet, esc, medaillon, onglets, picto, plaque, portrait, type Apercu, type DessinDIcone } from '../kit/kit';
+import { apercuDe, caseObjet, esc, medaillon, onglets, picto, plaque, portrait, type DessinDIcone } from '../kit/kit';
 import { ligneDeListe, puce } from '../kit/listes';
 import { glose } from '../kit/textes';
 import { attributsDAventure, confirmationDuRenvoi } from './piecesDAventure';
@@ -38,7 +39,7 @@ export function gesteEnPX(id: string, { geste, apercu }: Pick<OffreEnPX, 'geste'
 }
 
 export interface Augmentations { points: number; objectif?: number; pas: number; achat?: string }
-export interface CaracDAventure extends Pick<CaseDeCarac, 'abr' | 'valeur' | 'apercu'> { augmentations?: Augmentations }
+export interface CaracDAventure extends Pick<CaseDeCarac, 'abr' | 'valeur'> { apercu?: Apercu; augmentations?: Augmentations }
 export interface CompetenceDAventure {
   apercu: Apercu;
   carac?: string | null;

@@ -76,6 +76,12 @@ export interface ZonesDuCompendium {
   'compendium.etat': Ligne[];
 }
 
+/**
+ * Le panneau se ferme dans l'hôte qui le montre, sans modifier la session. Son geste est distinct
+ * de celui de la fiche quand les deux restent à l'écran. MyEdO/game#5236
+ */
+export const fermetureDuCompendium = (id: string) => [bouton(id, t('ecran.compendium.fermer'), { compendium: null })];
+
 /** Le jeu du geste du Compendium `compendium`. */
 const jeu = (g: GesteDuCompendium) => ({ compendium: g });
 

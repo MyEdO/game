@@ -25,6 +25,22 @@ try {
     await cartouche.waitFor()
     assert.ok((await cartouche.textContent()).includes(titre))
     assert.equal(page.workers().length, 1, projet)
+    const lieu = projet === 'ubersreik' ? 'Roche Noire' : 'Altdorf'
+    for (const [registre, nom] of [['lieux', lieu], ['etablissements', lieu]]) {
+      await page.locator(`[data-panneau="${registre}"]`).click()
+      const filtre = page.locator('[data-recherche-domaine]')
+      await filtre.fill('sans-résultat-000')
+      await page.locator('[data-aucun-domaine]').waitFor()
+      await filtre.fill(nom)
+      await page.locator('[data-resultats] [data-domaine]:visible').first().click()
+      await page.locator('[data-fiche-domaine]').waitFor()
+      await capturer(registre)
+      await page.locator('[data-registre]').click()
+      assert.equal(await filtre.inputValue(), nom)
+      await page.locator('[data-resultats] [data-domaine]:visible').first().click()
+      await page.locator('[data-fiche-domaine] [data-choisir-lieu]').click()
+      assert.ok((await page.locator('.panneau-de-la-carte').innerText()).includes(lieu))
+    }
     await jouer(2)
     await page.locator('[data-panneau=chronique]').click()
     await page.locator('.tour-de-la-chronique li').first().waitFor()
@@ -35,13 +51,20 @@ try {
     await page.locator('[data-lacher]').click()
     for (const [width, height] of [[320, 568], [568, 320], [844, 390], [390, 820]]) {
       await page.setViewportSize({ width, height })
-      for (const cible of ['[data-tour]', '[data-panneau=chronique]', '[data-panneau=rencontres]', '[data-zoom="1"]']) {
+      for (const cible of ['[data-tour]', '[data-panneau=lieux]', '[data-panneau=etablissements]', '[data-panneau=chronique]', '[data-panneau=rencontres]', '[data-zoom="1"]']) {
         const cadre = await page.locator(cible).boundingBox()
         assert.ok(cadre && cadre.x >= 0 && cadre.x + cadre.width <= width && cadre.y >= 0 && cadre.y + cadre.height <= height,
           `${projet} ${width} × ${height} — ${cible} hors écran`)
       }
     }
     await capturer('mobile')
+    await page.locator('[data-panneau=etablissements]').click()
+    await page.locator('[data-recherche-domaine]').fill(lieu)
+    await page.locator('[data-resultats] [data-domaine]:visible').first().click()
+    const fiche = page.locator('[data-fiche-domaine]')
+    assert.ok(await fiche.evaluate((el) => el.scrollWidth <= el.clientWidth))
+    await capturer('entreprise-mobile')
+    await page.locator('[data-lacher]').click()
     await page.locator('[data-zoom="1"]').click()
     await page.locator('[data-panneau=chronique]').click()
     await jouer(3)

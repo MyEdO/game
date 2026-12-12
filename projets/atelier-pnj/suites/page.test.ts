@@ -71,6 +71,9 @@ describe('la page de l’atelier écrit l’entité et montre la fiche du noyau'
     const fiche = racine.querySelector('.atelier-corps .fiche')!;
     expect([...fiche.querySelectorAll('.fautes li')].map((li) => li.textContent)).toEqual(fautes.map(fauteLisible));
     expect(fiche.querySelector('[data-section]')).toBeNull();
+    presser(racine, 'imprimer');
+    expect(racine.querySelector('.impression article')).toBeNull();
+    expect(racine.querySelector('[role="status"]')!.textContent).toContain('Corrigez-la');
   });
 
   it('PNJ de carrière : carrière de départ, Niveau, carrière suivante, menus des carrières de l’espèce', () => {

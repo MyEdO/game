@@ -8,17 +8,19 @@ import * as marques from './marquesDuMembre';
 import * as services from './servicesDeCompagnie';
 import * as fiche from './ficheDAventure';
 import * as recit from './recitDAventure';
-import { cartonDAventure, ecranDAventure, type EcranDAventure, type CartonDAventure } from './ecranDAventure';
-import { lieuDAventure as dessinerLieu } from './lieuxDAventure';
+import { HAUTEURS_DE_VUE, reglageDeTaille, cartonDAventure, ecranDAventure, type EcranDAventure, type CartonDAventure } from './ecranDAventure';
+import { lieuDAventure as dessinerLieu, type ActionDuSac as ActionInterne } from './lieuxDAventure';
 import { vignetteDeSalle, type Vignette } from './vignettesDAventure';
 
-export type { ApercuDAventure } from './piecesDAventure';
+export type { ApercuDAventure } from './renduDAventure';
 export type { Mesure } from './servicesDeCompagnie';
 export type { ConditionDuNiveau } from './ficheDAventure';
-export type { ActionDuSac } from './lieuxDAventure';
+export type ActionDuSac = Omit<ActionInterne, 'apercu'> & { apercu: ApercuDAventure };
 
-import { configurer, dessin, rendre, type Configuration, type Piece } from './renduDAventure';
+import { configurer, dessin, rendre, type ApercuDAventure, type Configuration, type Piece } from './renduDAventure';
 export type { Piece } from './renduDAventure';
+export type { SocleDAventure } from './ecranDAventure';
+export { sequellesDe } from './bande';
 export type { Vignette } from './vignettesDAventure';
 type Options<F extends (...args: never[]) => unknown> = Parameters<F>[0];
 type Places<T, K extends keyof T> = { [P in keyof T]: P extends K ? Piece : T[P] };
@@ -33,8 +35,10 @@ export const vieDuMembre = configurer(membre.vieDuMembre);
 export const chargeDuMembre = configurer(membre.chargeDuMembre);
 export const dureeDuSejour = configurer(membre.dureeDuSejour);
 export const listeDeMembres = configurer((rangs: Piece[]) => rangs.map(rendre).join(''));
-export const portraitDuMembre = configurer((figure: Piece, taille: Parameters<typeof membre.portraitDuMembre>[1], voie?: { signe: Piece; nom: string }, nomme: boolean = false) =>
-  membre.portraitDuMembre(rendre(figure), taille, voie && { nom: voie.nom, signe: rendre(voie.signe) }, nomme));
+export type UsageDuPortrait = 'fiche' | 'recrue' | 'soins' | 'socle' | 'service';
+export const portraitDuMembre = configurer((figure: Piece, usage: UsageDuPortrait, voie?: { signe: Piece; nom: string }) =>
+  membre.portraitDuMembre(rendre(figure), usage === 'recrue' || usage === 'soins' ? 'affiche' : 'grand',
+    voie && { nom: voie.nom, signe: rendre(voie.signe) }, usage === 'socle'));
 export const rangDuMembre = configurer((figure: Piece, nom: string, etat: { vie: Options<typeof membre.vieDuMembre>; hors: boolean } | { id: string; sejour: Piece }) =>
   membre.rangDuMembre(rendre(figure), nom, 'sejour' in etat ? { ...etat, sejour: rendre(etat.sejour) } : etat));
 type Carte = Omit<Places<Options<typeof membre.carteDuMembre>, 'portrait' | 'mesure' | 'etat'>, 'role' | 'sejour'> & { role?: Icone; sejour?: Icone };
@@ -154,8 +158,8 @@ type Carnet = Omit<Extract<Detail['droite'], { talents: unknown }>, 'talents'> &
 type FicheConfiguree = Omit<Fiche, 'vue'> & { vue: { progression: Piece } | {
   identite: Omit<Places<Detail['identite'], 'portrait'>, 'marques'> & { marques: (Piece | '')[] };
   bande: CaracDAventure[];
-  gauche: { ruban: string; contenu: Reserve | CompetenceDAventure[] | string };
-  droite: Carnet;
+  activites: { ruban: string; contenu: Reserve | CompetenceDAventure[] | string };
+  carnet: Carnet;
 } };
 function reserve(c: Reserve | CompetenceDAventure[] | string): Detail['gauche']['contenu'] {
   if (typeof c === 'string') return c;
@@ -167,14 +171,14 @@ function reserve(c: Reserve | CompetenceDAventure[] | string): Detail['gauche'][
 }
 export const ficheDAventure = configurer(({ vue, ...f }: FicheConfiguree) => {
   if ('progression' in vue) return fiche.ficheDAventure({ ...f, vue: { progression: rendre(vue.progression) } });
-  const { identite, bande, gauche, droite } = vue;
+  const { identite, bande, activites: gauche, carnet: droite } = vue;
   return fiche.ficheDAventure({ ...f, vue: {
     identite: { ...identite, portrait: rendre(identite.portrait), marques: identite.marques.map(rendre) },
     bande: bande.map(carac), gauche: { ruban: gauche.ruban, contenu: reserve(gauche.contenu) },
     droite: 'equipement' in droite ? {
       ...droite, encombrement: rendre(droite.encombrement), sac: rendre(droite.sac),
       equipement: droite.equipement.map((p) => ({ ...p, icone: p.icone?.[dessin]() })),
-     } : 'talents' in droite ? { ...droite, talents: droite.talents.map(acquisition) }
+    } : 'talents' in droite ? { ...droite, talents: droite.talents.map(acquisition) }
       : { ...droite, sorts: droite.sorts.map(acquisition) },
   } });
 });
@@ -187,7 +191,14 @@ export const recitEnLignes = configurer(recit.recitEnLignes);
 export const gestesDuRecit = configurer(recit.gestesDuRecit);
 export const choixDAventure = configurer(recit.choixDAventure);
 export const confirmationDeReprise = configurer(recit.confirmationDeReprise);
-export const reglagesDAventure = configurer(recit.reglagesDAventure);
+export function preferencesDAventure(cle: string) {
+  const taille = reglageDeTaille(cle);
+  const noms: Record<keyof typeof HAUTEURS_DE_VUE, string> = { petite: 'Petite', moyenne: 'Moyenne', grande: 'Grande' };
+  const reglages = configurer((tutoriel: boolean) => recit.reglagesDAventure(
+    Object.entries(noms).map(([id, nom]) => ({ cle: id, nom, active: id === taille.tailleChoisie() })), tutoriel,
+  ));
+  return { taille: { [dessin]: () => taille }, reglages };
+}
 type Texte = Pick<CartonDAventure<Vignette>, 'texte' | 'gestes'>;
 export type Carton = Omit<CartonDAventure<Vignette>, keyof Texte> & ({ contenu: Configuration<Texte> } | Places<Texte, keyof Texte>);
 export const carton = configurer((o: Carton) => cartonDAventure({
@@ -198,11 +209,14 @@ export const carton = configurer((o: Carton) => cartonDAventure({
 type Lieu<M, V> = Parameters<typeof dessinerLieu<M, V>>[1];
 type Voyage<M, V> = Extract<Lieu<M, V>, { type: 'voyage' }>;
 type CarnetDuVoyage<M, V> = ReturnType<Voyage<M, V>['carnet']>;
+type Sac<M, V> = Omit<Places<CarnetDuVoyage<M, V>['sacs'][number], 'porteur' | 'objets'>, 'actions'> & {
+  actions: readonly ActionDuSac[];
+};
 type LieuConfigure<M, V> = {
   fiche: Piece | ''; carte: Piece | ''; service: { cadre: Piece } | null;
 } & (Omit<Extract<Lieu<M, V>, { type: 'hameau' }>, 'fiche' | 'carte' | 'service'>
   | Omit<Voyage<M, V>, 'fiche' | 'carte' | 'service' | 'carnet'> & {
-    carnet: () => Omit<CarnetDuVoyage<M, V>, 'sacs'> & { sacs: Places<CarnetDuVoyage<M, V>['sacs'][number], 'porteur' | 'objets'>[] };
+    carnet: () => Omit<CarnetDuVoyage<M, V>, 'sacs'> & { sacs: Sac<M, V>[] };
   });
 export function aventure<M, V extends { chances: number }>(p: {
   priorite: (m: M) => number;
@@ -210,7 +224,7 @@ export function aventure<M, V extends { chances: number }>(p: {
 }) {
   const dessiner = (vue: EcranDAventure<M, V>) => ecranDAventure(vue, { priorite: p.priorite, carte: (...args) => rendre(p.carte(...args)) });
   return {
-    ecran: configurer((o: Places<EcranDAventure<M, V>, 'cadres'>) => dessiner({ ...o, cadres: rendre(o.cadres) })),
+    ecran: configurer((o: Omit<Places<EcranDAventure<M, V>, 'cadres'>, 'classe'>) => dessiner({ ...o, cadres: rendre(o.cadres) })),
     lieuDAventure: configurer((o: LieuConfigure<M, V>) => {
       const commun = { fiche: rendre(o.fiche), carte: rendre(o.carte), service: o.service && { cadre: rendre(o.service.cadre) } };
       if (o.type === 'hameau') return dessinerLieu(dessiner, { ...o, ...commun });

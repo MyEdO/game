@@ -21,6 +21,7 @@ import {
   type CompagnieAMontrer, type RencontreAMarquer,
 } from './compagnies';
 import { ajusterLaScene, cadreA, CADRES, ecran, place, type Rect } from '../kit/ecran';
+import { filtrerLesDomaines, registreDesDomaines, type Consultation, type Registre } from '../kit/domaines';
 import { carte, cartouche } from '../kit/figures';
 import { reconnaitreLesGestes } from '../kit/gestes';
 import { croix, esc, jauge, plaque, reposerLesRondsDuZoom, rond, rondsDuZoom, type Apercu, type DessinDIcone } from '../kit/kit';
@@ -29,7 +30,7 @@ import { glose, ligne, rubrique } from '../kit/textes';
 import { piedsDesPions, pointDeLaCompagnie, quandDuMonde, teintesDesFactions } from '../../src/hote/projection';
 
 /** Un panneau du projet, ouvert par son rond : son id, son nom, le dessin de son rond et son contenu (HTML du kit). */
-export interface PanneauDeLaCarte { id: string; nom: string; icone: DessinDIcone; contenu: string }
+export interface PanneauDeLaCarte { id: string; nom: string; icone: DessinDIcone; contenu: string | Registre }
 
 /** Une rencontre à marquer sur la carte (`RencontreAMarquer`) et le libellé du geste qui la revoit. */
 export type RencontreDeLaCarte = RencontreAMarquer & { geste: string };
@@ -52,12 +53,12 @@ export interface EcranDeLaCarte {
 }
 
 /** Le choix du joueur : une compagnie, un lieu, ou un panneau du projet. */
-type Choix = { compagnie: string } | { lieu: string } | { panneau: string } | null;
+type Choix = { compagnie: string } | { lieu: string } | { panneau: string; fiche?: Consultation; filtre?: string } | null;
 
 /** Les places de l'écran, sur la scène fixe du kit (1280 × 720) : le cartouche du kit, et les ronds des panneaux, le
  *  panneau, l'appel au-dessus du coin du socle, la mini-carte, son zoom et l'avertissement. */
 const PLACES = {
-  ronds: [1100, 18, 156, 56], panneau: [896, 98, 360, 380], appel: [1040, 492, 216, 56], miniCarte: [24, 396, 250, 154],
+  ronds: [980, 18, 276, 56], panneau: [896, 98, 360, 380], appel: [1040, 492, 216, 56], miniCarte: [24, 396, 250, 154],
   zoom: [282, 442, 48, 108], avertissement: [24, 124, 372, 0],
 } satisfies Record<string, Rect>;
 
@@ -156,6 +157,8 @@ function panneauDuLieu(m: EcranDeLaCarte, id: string, teinte: TeinteDesFactions)
   const rencontres = m.rencontres.filter((r) => 'lieu' in r.ou && r.ou.lieu === id);
   const voisins = [...new Set(monde.routes.flatMap((r) => (r.de === id ? [r.vers] : r.vers === id ? [r.de] : [])))]
     .map((v) => monde.lieux.find((x) => x.id === v)!).sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
+  const registre = m.panneaux.find((p) => typeof p.contenu !== 'string' && p.contenu.entree === 'lieux' && p.contenu.domaines.some((d) => d.id === id));
+  const consulter = registre ? plaque('Ouvrir le registre', `data-ouvrir-registre="${esc(registre.id)}" data-domaine="${esc(id)}"`, { taille: 'petite' }) : '';
   const etablissements = l.etablissements.length
     ? `${rubrique({ texte: 'Établissements' })}${l.etablissements.map((e) => ligneDeListe({ marque: puce(), nom: esc(e), cle: 'etablissement' })).join('')}`
     : '';
@@ -163,7 +166,7 @@ function panneauDuLieu(m: EcranDeLaCarte, id: string, teinte: TeinteDesFactions)
     ? `${rubrique({ texte: 'Routes vers' })}${voisins.map((v) => ligneDeListe({ marque: puce(), nom: esc(v.nom), precision: esc(v.taille ?? ''), fin: plaque('Voir', `data-choisir-lieu="${esc(v.id)}"`, { taille: 'petite' }) })).join('')}`
     : '';
   return `<div class="fiche-de-la-carte">${centrerLaVue(m)}${ligne({ libelle: 'Taille', valeur: esc(l.taille ?? 'Hors agglomération') })}${ligne({ libelle: 'Tenu par', valeur: esc(l.tenant?.nom ?? 'Personne') })}`
-    + etablissements
+    + consulter + etablissements
     + (ici.length || viennent.length ? liste('Compagnies ici', ici) + liste('En route vers lui', viennent) : `<p class="aucun">${glose({ texte: 'Aucune compagnie ici ni en route.' })}</p>`)
     + routes
     + (rencontres.length ? `${rubrique({ texte: 'Rencontres' })}${rencontres.map((r) => ligneDeListe({ marque: puce(), nom: esc(r.apercu.nom), precision: esc(r.apercu.nature ?? ''), fin: plaque(esc(r.geste), r.attrs, { taille: 'petite' }) })).join('')}` : '')
@@ -229,7 +232,8 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
     const o = { classe: 'panneau-de-la-carte', tete: croix(m.icones.fermer, 'data-lacher', 'petit') };
     if ('panneau' in choix) {
       const p = m.panneaux.find((x) => x.id === (choix as { panneau: string }).panneau)!;
-      return cadreA(PLACES.panneau, p.contenu, { ...o, ruban: esc(p.nom) });
+      const contenu = typeof p.contenu === 'string' ? p.contenu : registreDesDomaines(p.contenu, choix.fiche, choix.filtre);
+      return cadreA(PLACES.panneau, contenu, { ...o, ruban: esc(p.nom) });
     }
     if ('lieu' in choix) return cadreA(PLACES.panneau, panneauDuLieu(m, choix.lieu, teinte()), { ...o, ruban: esc(nomDuLieu(m.monde, choix.lieu)) });
     const c = m.monde.compagnies.find((x) => x.id === (choix as { compagnie: string }).compagnie)!;
@@ -257,6 +261,7 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
         + `<div class="appel-de-la-carte" ${place(PLACES.appel)}>${plaque(esc(m.appel.libelle), m.appel.attrs, { icone: m.appel.icone, armee: !m.appel.fermee, fermee: m.appel.fermee, taille: 'appel' })}</div>`,
       socle: { cartes, vide: 'Aucune compagnie sur la carte.' },
     });
+    if (choix && 'panneau' in choix) filtrerLesDomaines(hud, choix.filtre ?? '');
     ajusterLaScene(720);
   };
 
@@ -314,6 +319,7 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
     poserLaCarte();
     glisser(de);
     reposerLesRondsDuZoom(hud.querySelector('.ronds-du-zoom')!, zoom());
+    if (choix && 'panneau' in choix) filtrerLesDomaines(hud, choix.filtre ?? '');
     ajusterLaScene(720);
     poserLeCadreDeVue();
   };
@@ -391,6 +397,12 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
   };
   racine.addEventListener('pointerup', lacherLAppui);
   racine.addEventListener('pointercancel', lacherLAppui);
+  hud.addEventListener('input', (e) => {
+    if (choix && 'panneau' in choix && e.target instanceof HTMLInputElement && e.target.hasAttribute('data-recherche-domaine')) {
+      choix.filtre = e.target.value;
+      filtrerLesDomaines(hud, choix.filtre);
+    }
+  });
   racine.addEventListener('click', (e) => {
     const cible = e.target as Element;
     if (surLaMiniCarte) return;
@@ -398,6 +410,14 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
     if (zoom) return zoomer(Number(zoom.dataset.zoom));
     const p = cible.closest<HTMLElement>('[data-panneau]');
     if (p) return choisir(choix && 'panneau' in choix && choix.panneau === p.dataset.panneau ? null : { panneau: p.dataset.panneau! });
+    const fiche = cible.closest<HTMLElement>('[data-domaine]');
+    if (fiche?.dataset.ouvrirRegistre) return choisir({ panneau: fiche.dataset.ouvrirRegistre, fiche: { lieu: fiche.dataset.domaine! } });
+    if (choix && 'panneau' in choix && (fiche || cible.closest('[data-registre]'))) {
+      choix.fiche = fiche ? { lieu: fiche.dataset.domaine!, etablissement: fiche.dataset.etablissement } : undefined;
+      poserLeHud();
+      hud.querySelector<HTMLElement>('[data-registre], [data-recherche-domaine]')?.focus();
+      return;
+    }
     if (cible.closest('[data-lacher]')) return choisir(null);
     if (cible.closest('[data-centrer]')) { const q = pointDuChoix(); return q ? centrer(q) : undefined; }
     const c = cible.closest<HTMLElement>('[data-choisir-compagnie]')?.dataset.choisirCompagnie;
@@ -424,6 +444,7 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
   });
   /** Au redimensionnement : la scène du kit suit, et les lieux se redessinent si l'échelle des noms a changé. */
   addEventListener('resize', () => {
+    if (choix && 'panneau' in choix) filtrerLesDomaines(hud, choix.filtre ?? '');
     ajusterLaScene(720);
     if (Math.abs(echelleDuFond() - echelle) > 0.02) poserLaCarte();
   });

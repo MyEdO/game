@@ -21,9 +21,8 @@ import {
   type IconId,
   type Money,
 } from '../noyau';
-import { sequellesDe } from '../../../../hotes/pions/bande';
 import {
-  type Piece, type Achat, busteDuMembre, icone, ligneDuMembre, marquesDuMembre, signeDeVoie, listeDeMembres,
+  type Piece, type Achat, type UsageDuPortrait, sequellesDe, busteDuMembre, icone, ligneDuMembre, marquesDuMembre, signeDeVoie, listeDeMembres,
   carteDuMembre, chargeDuMembre, dureeDuSejour, enteteDuMembre, offreDAchat, portraitDuMembre,
   rangDuMembre, sacDuMembre, vieDuMembre, type ApercuDAventure as Apercu,
 } from '../../../../hotes/pions/compositionDAventure';
@@ -48,9 +47,9 @@ export function carriereDe(h: Porteur): string {
   const carriere = nomDeCarriere(h.c), v = voieLisible(h);
   return v && !carriere.includes(v.nom) ? `${carriere} · ${v.nom}` : carriere;
 }
-/** Le portrait d'un héros, le signe de sa voie à son coin ; `nomme` : le nom de la voie à côté du signe. */
-export function portraitDeHeros(h: Porteur, taille: 'petit' | 'moyen' | 'grand' | 'affiche', nomme = false): Piece {
-  return portraitDuMembre(busteDuHeros(h), taille, voieLisible(h), nomme);
+/** Le portrait d'un héros, le signe de sa voie à son coin. */
+export function portraitDeHeros(h: Porteur, usage: UsageDuPortrait): Piece {
+  return portraitDuMembre(busteDuHeros(h), usage, voieLisible(h));
 }
 export const ligneDeVie = (c: Combatant) => vieDuMembre(c.wounds);
 /** Ce qui fait porter un État au héros, tel que le noyau le dit (`causesDEtat`) ; son silence est dit. */
@@ -100,18 +99,18 @@ export function carteDeHeros(h: J.Heros, choisi: boolean, geste = 'heros', o: { 
   return carteDuMembre({
     id: c.id, identite, carriere: nomDeCarriere(c), role: r ? icone(r.icone) : undefined,
     geste, choisi, cle: o.cle, refus: o.refus, progresse: o.progresse,
-    portrait: portraitDeHeros(h, 'grand', true), sejour: s ? icone(J.LIEUX_DE_SEJOUR[s.ou].icone) : undefined,
+    portrait: portraitDeHeros(h, 'socle'), sejour: s ? icone(J.LIEUX_DE_SEJOUR[s.ou].icone) : undefined,
     mesure: s ? sejourDe(s) : ligneDeVie(c), etat: ligneDEtat(h, o.visee, !!o.meilleur), hors: !s && !J.valide(h),
   });
 }
 
 /** Le héros qu'un bâtiment sert, en tête de sa page, au rang du kit (`rang`) : portrait, nom, rôle et carrière, et sa
  *  `mesure` (sa vie, à défaut d'une autre). */
-export function herosEnTete(h: J.Heros, taille: 'grand' | 'affiche' = 'grand', mesure = ligneDeVie(h.c)): Piece {
+export function herosEnTete(h: J.Heros, usage: 'service' | 'soins' = 'service', mesure = ligneDeVie(h.c)): Piece {
   const role = J.roleDe(h.c.career);
   const r = role && J.ROLES[role];
   return enteteDuMembre({
-    nom: h.c.label, portrait: portraitDeHeros(h, taille), carriere: carriereDe(h), mesure, hors: !J.valide(h),
+    nom: h.c.label, portrait: portraitDeHeros(h, usage), carriere: carriereDe(h), mesure, hors: !J.valide(h),
     role: r ? { nom: r.nom, icone: icone(r.icone) } : undefined,
   });
 }

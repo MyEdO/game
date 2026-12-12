@@ -15,7 +15,7 @@ import { journeeEnVue, type JourneeEnVue } from './voyageEnVue';
 import { nomDuLieu } from './worldMap';
 
 /** Le récit en vue : son issue ; `depart`, `arrivee` et `route` par leur id, `de` et `vers` les noms des deux lieux ;
- *  `distance` du trajet et `reste`, la distance exacte qui reste (`null` à l'arrivée), en km (`runTravelDays`) ;
+ *  `distance` du trajet et `reste`, la distance exacte qui reste (`null` à l'arrivée), en milles en mer, en km ailleurs ;
  *  `dureeMin`, la durée du voyage arrivé en minutes de jeu (`null` hors d'une arrivée) ; `journees`, chaque journée du
  *  segment. */
 export interface RecitEnVue {
@@ -36,8 +36,8 @@ export function recitEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, cat = catalogu
     issue: r.then ? 'embuscade' : arrive ? 'arrivee' : r.status === 'interrupted' ? 'interruption' : 'arret',
     depart: r.depart, arrivee: r.arrivee, route: r.route, de: nom(r.depart), vers: nom(r.arrivee),
     mode: modeEnVue(r.mode),
-    distance: distanceDeRoute(r.km, false),
-    reste: arrive ? null : distanceDeRoute(Math.max(0, r.km - r.kmDone), false),
+    distance: distanceDeRoute(r.km, r.mode === 'mer'),
+    reste: arrive ? null : distanceDeRoute(Math.max(0, r.km - r.kmDone), r.mode === 'mer'),
     dureeMin: r.dureeMin ?? null,
     journees: r.days.map((d) => journeeEnVue(d, cat)),
   };

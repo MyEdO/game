@@ -35,12 +35,14 @@ import {
   etiquettesDeSequelles, etiquettesDeSouillure, icone, iconeDArme, iconeDeProvision, sejourDe,
 } from './pieces';
 
-export type Onglet = 'progression' | 'talents' | 'sorts' | 'equipement';
+export const ONGLETS = ['progression', 'talents', 'sorts', 'equipement'] as const;
+export type Onglet = typeof ONGLETS[number];
+const LIBELLES: Record<Onglet, string> = { progression: 'Progression', talents: 'Talents', sorts: 'Sorts', equipement: 'Équipement' };
 /** Ce que la fiche lit de l'interface : l'état du jeu, et le héros dont on confirme le renvoi. */
 export interface Contexte { e: J.PartieDuRoguelite; congediement: string | null }
 type Offres = ReturnType<typeof J.offresDeCarriere>;
 
-const CARACS_DU_PROFIL: CharKey[] = ['capacite-de-combat', 'capacite-de-tir', 'force', 'endurance', 'initiative', 'agilite', 'dexterite', 'intelligence', 'force-mentale', 'sociabilite'];
+export const CARACS_DU_PROFIL: CharKey[] = ['capacite-de-combat', 'capacite-de-tir', 'force', 'endurance', 'initiative', 'agilite', 'dexterite', 'intelligence', 'force-mentale', 'sociabilite'];
 /** Les Caractéristiques dont le Bonus compte en combat : Dégâts, Blessures. */
 const CARACS_A_BONUS: ReadonlySet<CharKey> = new Set(['force', 'endurance', 'force-mentale']);
 /** Les points d'une Caractéristique ou d'une Compétence de carrière tiennent-ils l'exigence `completion` du niveau ? */
@@ -212,7 +214,7 @@ function identite(ctx: Contexte, h: J.Heros, progresse: boolean) {
   const { e } = ctx;
   const c = h.c;
   return {
-    portrait: portraitDeHeros(h, 'grand'), nom: c.label, lignes: [h.espece, carriereDe(h), `Destin ${c.fate ?? 0} · ${h.expeditions} expédition${h.expeditions > 1 ? 's' : ''}`],
+    portrait: portraitDeHeros(h, 'fiche'), nom: c.label, lignes: [h.espece, carriereDe(h), `Destin ${c.fate ?? 0} · ${h.expeditions} expédition${h.expeditions > 1 ? 's' : ''}`],
     precision: J.deviseDe(h.c.career), blessures: { pv: Math.max(0, c.wounds.current), max: c.wounds.max },
     marques: [...(h.sejour ? [sejourDe(h.sejour)] : []), etats(c), etiquettesDeSequelles(c), etiquettesDeSouillure(c)],
     conseil: progresse || e.expedition ? undefined : 'Relevez la salle d’armes pour dépenser les PX.',
@@ -240,7 +242,7 @@ function entreDeuxSalles(e: J.PartieDuRoguelite, h: J.Heros) {
   return { provisions, priere, vide: SAC_VIDE };
 }
 
-function panneauGauche(e: J.PartieDuRoguelite, h: J.Heros, o: Offres, enRoute: boolean, progresse: boolean) {
+function activitesDuHeros(e: J.PartieDuRoguelite, h: J.Heros, o: Offres, enRoute: boolean, progresse: boolean) {
   if (enRoute) return entreDeuxSalles(e, h);
   if (!progresse) return e.expedition ? 'Ce héros attend au hameau.' : 'Relevez la salle d’armes pour augmenter les Compétences.';
   return competences(e, h, o, false);
@@ -289,7 +291,9 @@ export function ecranDuHeros(ctx: Contexte, id: string, onglet: Onglet | null): 
   const progresse = !e.expedition && J.niveauMaximal(e) > 0;
   const o = J.offresDeCarriere(h);
   const lanceur = !!J.voieDe(h.c.career, h.c) || (h.c.spells ?? []).length > 0;
-  const noms: [Onglet, string][] = [...(progresse ? [['progression', 'Progression'] as [Onglet, string]] : []), ['talents', 'Talents'], ...(lanceur ? [['sorts', 'Sorts'] as [Onglet, string]] : []), ['equipement', 'Équipement']];
+  const noms: [Onglet, string][] = ONGLETS
+    .filter((nom) => (nom !== 'progression' || progresse) && (nom !== 'sorts' || lanceur))
+    .map((nom) => [nom, LIBELLES[nom]]);
   const actif: Onglet = onglet && noms.some(([k]) => k === onglet) ? onglet : progresse ? 'progression' : 'equipement';
   return ecran({
     nom: h.c.label,
@@ -297,8 +301,8 @@ export function ecranDuHeros(ctx: Contexte, id: string, onglet: Onglet | null): 
       id, noms, actif,
       vue: actif === 'progression' ? { progression: progressionDuHeros(e, h) } : {
         identite: identite(ctx, h, progresse), bande: caracteristiques(h, o, true, false),
-        gauche: { contenu: panneauGauche(e, h, o, enRoute, progresse), ruban: enRoute ? 'Entre deux salles' : 'Compétences' },
-        droite: actif === 'talents' ? ongletTalents(e, h, progresse) : actif === 'sorts' ? ongletSorts(h) : ongletEquipement(e, h),
+        activites: { contenu: activitesDuHeros(e, h, o, enRoute, progresse), ruban: enRoute ? 'Entre deux salles' : 'Compétences' },
+        carnet: actif === 'talents' ? ongletTalents(e, h, progresse) : actif === 'sorts' ? ongletSorts(h) : ongletEquipement(e, h),
       },
     }),
     socle: { heros: enRoute ? J.herosDuGroupe(e) : e.roster, geste: 'heros', choisi: (x) => x.c.id === h.c.id, progresse: (x) => J.peutProgresser(e, x) },

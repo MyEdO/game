@@ -29,10 +29,11 @@ import {
   talentMaxReached,
 } from '../../engine/careerSlots';
 import { modeleDe } from '../../engine/modeleDeProgression';
+import { spellCost } from '../../engine/grimoire';
 import { skillCharacteristicById } from '../../engine/character';
 import { competenceEnCarriere, competencesAjouteesALaCarriere, talentsAjoutesALaCarriere, baseWithTalents } from '../../engine/talentEffects';
-import { entreeDe } from '../../data/schemas/catalogue/catalogue';
-import { displayLabelForSex, refLabel, sexeDuPorteur } from '../../data/schemas/catalogue/libelles';
+import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { careerLabelFor, displayLabelForSex, refLabel, sexeDuPorteur } from '../../data/schemas/catalogue/libelles';
 import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { memeSpecialisation, type RefDesignee } from '../../data/schemas/grammaire/ref';
@@ -43,7 +44,7 @@ import {
 import { refusDepensePx } from '../verrousDeFiche';
 import type { Jeu } from '../etat';
 import type { GesteFermable } from '../actionsDuNoyau';
-import type { GesteDAchatDeProgression } from '../partyFlow';
+import { gesteDAchatDuSort, type GesteDAchatDeProgression } from '../partyFlow';
 import { refusDuChangementDeCarriere, type EtatDeChangement } from '../verdictsDInterlude';
 
 /** Chaque rangée achetable est le geste de son achat (`geste`) et son refus (`refus`), celui que rend le verbe. */
@@ -361,4 +362,30 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
     refus,
     refusPx,
   };
+}
+
+/** Toutes les autres carrières au premier niveau, rangées par Classe. La vue chiffre et refuse le changement
+ *  exactement comme le geste. Les retours et sauts de la carrière actuelle sont déjà dans ses `targets`. */
+export function autresCarrieres(s: EtatDAvancement, hero: Combatant, vue: AdvancementView) {
+  const cat = catalogueDu(s);
+  const carrieres = collectionDuCatalogue('careers', cat);
+  if (!vue.career) return [];
+  return collectionDuCatalogue('classes', cat).flatMap((classe) => {
+    const offres = carrieres.filter((c) => c.id !== vue.career && c.class.id === classe.id).map((c) => ({
+      id: c.id, label: careerLabelFor({ career: c.id, appearance: hero.appearance }, cat), cout: vue.changeCostFor(c.id), refus: vue.refusChangementVers(c.id),
+      geste: { verbe: 'changerDeCarriere', args: [hero.id, c.id, 1] } satisfies GesteDAchatDeProgression<'changerDeCarriere'>,
+    }));
+    return offres.length ? [{ id: classe.id, label: classe.label, offres }] : [];
+  });
+}
+
+/** Les sorts que les Talents du héros lui ouvrent, y compris les gratuits. Le geste décide du refus. */
+export function offresDeSort(s: Jeu, hero: Combatant) {
+  const cat = catalogueDu(s);
+  return collectionDuCatalogue('spells', cat).flatMap((sp) => {
+    const cout = spellCost(hero, sp, cat);
+    if (cout === null) return [];
+    const achat = gesteDAchatDuSort(s, hero.id, sp.id);
+    return achat ? [{ id: sp.id, label: sp.label, cout, ...achat }] : [];
+  });
 }

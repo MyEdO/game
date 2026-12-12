@@ -16,7 +16,7 @@ export default {
       .map((nom) => [nom, builtinRules.get('no-restricted-imports')]),
     ...['dom-projet', 'stockage-web', 'minuteries-hote', 'alea-serveur', 'entropie', 'sans-hote', 'base64-hote']
       .map((nom) => [nom, builtinRules.get('no-restricted-properties')]),
-    ...['stockage-web-global', 'minuteries', 'sans-hote-globale', 'base64']
+    ...['navigateur-projet', 'stockage-web-global', 'minuteries', 'sans-hote-globale', 'base64']
       .map((nom) => [nom, builtinRules.get('no-restricted-globals')]),
     ['interne', interne],
     ['purete-imports', couches.purete],

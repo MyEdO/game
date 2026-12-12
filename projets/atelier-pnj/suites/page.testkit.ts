@@ -4,7 +4,7 @@
 import { expect } from 'vitest';
 import { stockageWeb } from '../../../src/hote/stockageWeb';
 import { emptyNarratif, fautesDeLEntite, ficheDuCombattant, ficheEditee, type FicheDuPorteur, type SceneEntity } from '../../../src/noyau';
-import type { ListeDAtelier as Branche } from '../../../hotes/pions/saisieDAtelier';
+import type { ListeDAtelier as Branche } from '../../../hotes/pions/pageDAtelier';
 import { jouerDansLEdition } from '../../../src/hote/editeur';
 import { bonusDEndurance, catalogue, editionDeLaRencontre, sceneEditee, type Equipe } from '../atelier';
 import { piecesDArmure } from '../listes';

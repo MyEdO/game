@@ -8,6 +8,8 @@
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { riverForceLabel } from '../engine/riverNavigation';
+import { seaWeatherLabel } from '../engine/seaWeather';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { placeById } from './worldMap';
@@ -46,8 +48,8 @@ export interface JourneeEnVue {
   depuis: number; jusqua: number; heures: number;
   meteo: { id: Weather; nom: string } | null;
   lignes: RecapLine[]; evenements: EvenementEnVue[]; entrees: NightEntry[];
-  mer: SeaRecapChrome | null;
-  fleuve: RiverRecapChrome | null;
+  mer: (SeaRecapChrome & { temps: string }) | null;
+  fleuve: (RiverRecapChrome & { force: string }) | null;
 }
 
 /** La journée close `d` en vue. PUR. */
@@ -56,8 +58,8 @@ export function journeeEnVue(d: TravelRecapDay, cat: Catalogue): JourneeEnVue {
     depuis: d.kmFrom, jusqua: d.kmTo, heures: d.hours,
     meteo: d.weather ? { id: d.weather.id, nom: weatherCondition(d.weather.id).label } : null,
     lignes: d.lines, evenements: (d.events ?? []).map((e) => evenementEnVue(e, cat)), entrees: d.entries ?? [],
-    mer: d.sea ?? null,
-    fleuve: d.river ?? null,
+    mer: d.sea ? { ...d.sea, temps: seaWeatherLabel(d.sea.meteo, cat) } : null,
+    fleuve: d.river ? { ...d.river, force: riverForceLabel(d.river.vent.force, cat) } : null,
   };
 }
 

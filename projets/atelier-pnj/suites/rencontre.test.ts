@@ -116,6 +116,22 @@ describe('la composition d’une rencontre', () => {
   afterEach(() => vi.useRealTimers());
   sousLaCadence('auto');
 
+  it('un paquet illisible laisse le placement ouvert et permet de recharger les plateaux', async () => {
+    const racine = composition([], [rencontreComposee('Vide', [])], 'Vide');
+    const appel = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response('[]', { status: 503, statusText: 'Indisponible' }));
+    try {
+      boutonDeLEditeur(racine, 'choisirUnPlateau').click();
+      await vi.waitFor(() => expect(tete(racine).querySelector('[data-id="message"]')?.textContent).toContain('Indisponible'));
+      expect(racine.querySelector('.plateaux-a-choisir [role="dialog"]')).toBeNull();
+      boutonDeLEditeur(racine, 'choisirUnPlateau').click();
+      await vi.waitFor(() => expect(racine.querySelector('.plateaux-a-choisir [data-designer]')).not.toBeNull());
+      racine.querySelector<HTMLElement>('.plateaux-a-choisir [data-designer]')!.click();
+      expect(tete(racine).querySelector('[data-id="message"]')).toBeNull();
+    } finally {
+      appel.mockRestore();
+    }
+  });
+
   it('ranger, choisir un plateau, poser, régler le camp, lancer : le combat se joue jusqu’à son issue et la main revient à la composition avec son bilan', async () => {
     const racine = page(ecrireLeDocument([{ entite: CARRIERE }, { entite: PROFIL }], []));
     presser(racine, 'voirMesPnj');

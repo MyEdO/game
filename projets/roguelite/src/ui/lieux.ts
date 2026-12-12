@@ -21,11 +21,10 @@ import {
   epreuveEnPieces,
   gestesDuRecit,
   recitEnLignes,
-  reglagesDAventure,
 } from '../../../../hotes/pions/compositionDAventure';
 import type { Vignette } from '../../../../hotes/pions/compositionDAventure';
 import { VIGNETTE_DE_SALLE } from '../vignettes';
-import { lieuDAventure, TAILLES, tailleChoisie, type Socle, type Taille } from './ecran';
+import { lieuDAventure, reglages, type Socle } from './ecran';
 import { busteDuHeros, casesDuSac, herosEnLigne } from './pieces';
 import type { PanneauDeService } from './services';
 
@@ -279,11 +278,9 @@ export function recitEnCarton(r: J.RecitDeSalle, o: { ruban: string; vignette: V
 
 /** Les réglages : la taille de l'interface, le son (`dessinerLeSon`), passer le tutoriel s'il court, et Recommencer. */
 export function reglagesEnCarton(e: J.PartieDuRoguelite): Piece {
-  const noms: Record<Taille, string> = { petite: 'Petite', moyenne: 'Moyenne', grande: 'Grande' };
-  const actuelle = tailleChoisie();
   return carton({
     ruban: 'Réglages', vignette: 'reglages', titre: 'Réglages', surTitre: 'Grisefosse',
-    contenu: reglagesDAventure((Object.keys(TAILLES) as Taille[]).map((cle) => ({ cle, nom: noms[cle], active: cle === actuelle })), J.tutorielEnCours(e)),
+    contenu: reglages(J.tutorielEnCours(e)),
   });
 }
 

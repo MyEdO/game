@@ -66,6 +66,23 @@ describe('la mise en page de l’atelier', () => {
     expect(ecrite(racine).creature).toEqual({ id: profils[1].id });
   });
 
+  it('Mes PNJ garde le focus et signale une erreur de lecture dans le dialogue ouvert', async () => {
+    const racine = page();
+    const bouton = racine.querySelector<HTMLButtonElement>('[data-a="voirMesPnj"]')!;
+    const vue = racine.querySelector<HTMLElement>('.vue')!;
+    bouton.focus();
+    bouton.click();
+    expect(vue.inert).toBe(true);
+    expect(document.activeElement).toBe(racine.querySelector('[data-a="fermerDialogue"]'));
+    const fichier = racine.querySelector<HTMLInputElement>('[data-a="importer"]')!;
+    Object.defineProperty(fichier, 'files', { value: [{ text: async () => { throw new Error('Lecture impossible'); } }] });
+    fichier.dispatchEvent(new Event('change', { bubbles: true }));
+    await expect.poll(() => racine.querySelector('[role="dialog"] [role="status"]')?.textContent).toBe('La lecture du fichier a échoué.');
+    document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(vue.inert).toBe(false);
+    expect(document.activeElement).toBe(bouton);
+  });
+
   it('l’impression se pose hors de la vue, que l’impression masque, sur le parchemin de l’atelier qui donne ses encres à la fiche', () => {
     const racine = page();
     presser(racine, 'imprimer');

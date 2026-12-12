@@ -389,6 +389,38 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
   const base = { depart: lieuDeTest('pa'), arrivee: lieuDeTest('pb'), route: 'r1', mode: 'pied' } as const;
   const jour = { kmFrom: 0, kmTo: 11.7, hours: 5.6, lines: [{ entree: ligneDeTexte('Une ornière casse l’allure.', { ton: 'echec' }) }, { entree: ligneDeTexte('La route est calme.') }] };
 
+  it('l’événement du jour arrivé conserve son texte, son ton et le tirage modifié', () => {
+    const cat = ouvrirLeBanc().getState().catalogue;
+    const table = cat['tables.json']!.filter((d) => d.kind === 'tiree').find((d) => d.nature === 'rencontre')!;
+    const event = { source: { table: table.id, id: table.entries[0].id! }, title: 'Une rencontre', text: 'Des pas dans la brume.', jet: { naturel: 3, effectif: 4 }, tone: 'alerte' as const };
+    const lignes = recit({ ...base, status: 'arrived', km: 30, kmDone: 30, days: [{ ...jour, lines: [], events: [event] }] });
+    expect(lignes).toContainEqual(['recit/jour/0', expect.any(String), [[expect.stringMatching(/^Une rencontre .*3 → 4$/), 'alerte'], [event.text, 'neutre']]]);
+  });
+
+  it('le vent et la dérive au fleuve, sans répéter la ligne du barreur', () => {
+    const river = { vent: { force: 'fort', direction: 'cote' as const }, pourcentageDuVent: 20, derive: true, sansBarreur: true as const, sansReparateur: true as const };
+    const lines = [{ entree: ligneDeTexte(t('fleuve.sansBarreur')) }];
+    const lignes = recit({ ...base, status: 'interrupted', km: 30, kmDone: 12, days: [{ ...jour, river, lines }] });
+    expect(lignes).toContainEqual(['recit/jour/0', expect.any(String), [
+      [expect.stringContaining(t('fleuve.ventDeCote')), 'neutre'], [t('ecran.voyage.effetDuVent', { effet: '+20' }), 'neutre'],
+      [t('fleuve.modificateurDeDerive'), 'alerte'], [t('fleuve.sansReparateur'), 'alerte'], [t('fleuve.sansBarreur'), 'neutre'],
+    ]]);
+  });
+
+  it('le jour de mer donne le cap, la variation de coque, le moral et l’eau même épuisée', () => {
+    const cat = ouvrirLeBanc().getState().catalogue;
+    const meteo = cat['sea-weather.json']!.table.entries[0];
+    const sea = {
+      meteo: { precipitations: meteo.precipitations.id, visibilite: meteo.visibilite.id, vent: meteo.vent.id, temperature: meteo.temperature.id },
+      windFrom: 'ouest' as const, heading: 'est' as const, hullDelta: -3, morale: 52, manann: 4, waterLitres: 0, daysLeft: 2,
+    };
+    const lignes = recit({ ...base, mode: 'mer', status: 'interrupted', km: 30, kmDone: 12, days: [{ ...jour, sea, lines: [] }] });
+    expect(lignes).toContainEqual(['recit/jour/0', expect.stringContaining('12 milles'), [
+      [expect.stringContaining('ouest (cap est)'), 'neutre'], [t('ecran.voyage.bord', { variation: '−3', moral: 52, humeur: 4 }), 'neutre'],
+      [t('ecran.voyage.restant', { jours: 2 }), 'neutre'], [t('ecran.voyage.eau', { litres: 0 }), 'neutre'],
+    ]]);
+  });
+
   it('arrivée : le titre, la route élidée, la durée exacte du voyage, sans les journées ni la suite', () => {
     expect(recit({ ...base, status: 'arrived', km: 30, kmDone: 30, days: [jour], dureeMin: 160 })).toEqual([
       ['recit/issue', 'Arrivée à Bourg B', 'reussite'],

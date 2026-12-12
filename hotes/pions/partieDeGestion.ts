@@ -1,16 +1,19 @@
 /** La boucle d'une compagnie locale. Le projet fournit ses gestes, le recrutement et le solde de ses rencontres.
  *  L'hôte tient la partie, le journal, les panneaux, les sauvegardes et le passage au combat. MyEdO/game#5236, #5742 */
-import type { ZonesDeLEcran } from '../../src/hote/ecran';
-import { bouton, type Entite, type Jeu, type Ligne, type PanneauDeLHote } from '../../src/hote/elements';
+import { refaireLesZones, zonesDeLEcran } from '../../src/hote/ecran';
+import { bouton, type Jeu, type Ligne, type PanneauDeLHote } from '../../src/hote/elements';
 import { jouerLeJeu, jouerLeResultat, type CoupJoue, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
+import { graineDEntropie } from '../../src/hote/entropie';
+import { fenetreADessiner } from '../../src/hote/gestes';
+import { PROJECTION_SANS_BORNE, projeter } from '../../src/hote/projection';
 import { chargerLesPreferences } from '../../src/hote/preferences';
-import type { AnySlot, ZonesDesSauvegardes } from '../../src/hote/sauvegardes';
+import { zonesDesSauvegardes, type AnySlot, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
 import type { Stockage } from '../../src/lib/stockage';
 import { t, type MsgKey } from '../../src/i18n';
 import type { BandeAMontrer } from './bande';
 import { brancherLaCadence } from './cadence';
 import { combatOuvert, ouvrirLeCombat } from './ecranDeCombat';
-import { dessinsDeLaPage } from './page';
+import { dessinsDeLaPage, racineDeLaPage, STOCKAGE_DE_LA_PAGE } from './page';
 import { monterLaGestion } from './pageDeGestion';
 
 type Resultat = Parameters<typeof jouerLeResultat>[1];
@@ -27,22 +30,43 @@ export interface GestionDeCompagnie {
   ouvrir: (graine: number) => Partie;
   reprendre: (stockage: Stockage | null, slot?: AnySlot) => Partie | null;
   garder: (o: Partie, stockage: Stockage | null, date: string, slot?: AnySlot) => boolean;
-  sauvegardes: (stockage: Stockage | null, etat: Etat) => ZonesDesSauvegardes;
+  jeu: JeuQuiRelitSesSauvegardes;
   candidats: (o: Partie) => Ligne[];
   fondation: (etat: Etat) => boolean;
-  titre: (e: Entite) => Entite;
+  titre: () => { nom: string; aide: string };
   composer: { id: string; titre: MsgKey; jouer: (o: Partie) => Ligne[] };
   bataille: Action & { ouvrir: (o: Partie) => Rencontre };
-  gestes: (Action & { jouer: (o: Partie, panneau: PanneauDeLHote) => CoupJoue })[];
+  gestes: (Action & { jouer: (o: Partie) => Jeu | Resultat })[];
   onglets: { partie: MsgKey; bande: MsgKey };
   bande: (etat: Etat) => BandeAMontrer;
-  lieu: (etat: Etat) => 'lieu' | 'panneau' | null;
-  zones: (o: Partie, panneau: PanneauDeLHote) => ZonesDeLEcran;
-  jouer: (o: Partie, jeu: Jeu, panneau: PanneauDeLHote) => CoupJoue & { refus?: string };
+  refusDuJeu: (etat: Etat, jeu: Jeu) => string | null;
+  avantCreation: (o: Partie) => Jeu | null;
+  apres: (o: Partie, jeu: Jeu) => { journal: Ligne[]; refus?: string };
+}
+
+/** L'interlude garde seulement les liens vers les fiches. Ses panneaux, dont l'échoppe, couvrent le lieu. */
+export function vueDeGestion(o: Partie, panneau: PanneauDeLHote, refusDuJeu: GestionDeCompagnie['refusDuJeu']) {
+  const etat = o.partie.etat();
+  const fenetre = etat.interlude && panneau ? null : fenetreADessiner(etat);
+  const lieu = !!etat.interlude && fenetre?.disposition === 'interlude';
+  const zones = zonesDeLEcran(etat, projeter(etat, 0, o.lignes, PROJECTION_SANS_BORNE), fenetre, panneau, null, []);
+  if (etat.interlude) {
+    zones['exploration.gestes'] = [];
+    zones['groupe.gestes'] = [];
+    zones['groupe.heros'] = lieu
+      ? zones['groupe.heros'].map((h) => ({ ...h, elements: h.elements.filter((e) => e.type !== 'bouton' || 'fiche' in e.jeu) }))
+      : [];
+  }
+  return { lieu, zones: refaireLesZones(zones, (e) => (e.type === 'bouton' ? { ...e, refus: refusDuJeu(etat, e.jeu) ?? e.refus } : e)) };
+}
+
+export function pageDeGestion(config: GestionDeCompagnie) {
+  return (racine = racineDeLaPage(), stockage: Stockage | null = STOCKAGE_DE_LA_PAGE, graine = graineDEntropie()) =>
+    demarrerLaGestion(racine, stockage, graine, config);
 }
 
 /** Les commandes de la vue ne survivent pas au rechargement. Seul l'état fourni par la partie fait foi. */
-export function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, graine: number, config: GestionDeCompagnie): void {
+function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, graine: number, config: GestionDeCompagnie): void {
   chargerLesPreferences(stockage);
   const reprise = config.reprendre(stockage);
   let o = reprise ?? config.ouvrir(graine);
@@ -58,18 +82,24 @@ export function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null
   const menu = bouton('sauvegardes', t('ecran.partie.sauvegardes'), { sauvegardes: true });
   const rendre = (): void => {
     const etat = o.partie.etat();
-    if (sauvegardes) return afficher({ type: 'sauvegardes', zones: config.sauvegardes(stockage, etat), confirmation, refus });
-    const zones = () => ({ ...config.zones(o, panneau), 'journal.lignes': lignes });
-    const lieu = config.lieu(etat);
-    if (lieu || (fonder && panneau)) return afficher({ type: panneau ? 'panneau' : lieu ?? 'panneau', zones: zones(), refus });
+    if (sauvegardes) return afficher({ type: 'sauvegardes', zones: zonesDesSauvegardes(stockage, config.jeu, etat), confirmation, refus });
+    const vue = () => {
+      const { lieu, zones } = vueDeGestion(o, panneau, config.refusDuJeu);
+      return { type: lieu ? 'lieu' as const : 'panneau' as const, zones: { ...zones, 'journal.lignes': lignes } };
+    };
+    if (etat.interlude || (fonder && panneau)) return afficher({ ...vue(), refus });
     const bande = config.bande(etat);
     const geste = ({ id, titre, refus: raison }: Action) => ({ id, libelle: t(titre), refus: raison(etat) });
     if (fonder) {
-      const z = zones();
+      const { zones: z } = vue();
+      const { nom, aide } = config.titre();
+      const titres = z['groupe.titre'].map((e) => ({
+        ...e, nom, elements: e.elements.map((x) => x.type === 'ligne' ? { ...x, texte: aide } : x),
+      }));
       return afficher({
         type: 'gestion', refus, geste: geste(config.bataille),
         raccourcis: bande.membres.length || etat.creation ? [] : [{ id: config.composer.id, libelle: t(config.composer.titre), refus: null }],
-        zones: { ...z, 'groupe.titre': z['groupe.titre'].map(config.titre), 'groupe.gestes': [...z['groupe.gestes'], menu] },
+        zones: { ...z, 'groupe.titre': titres, 'groupe.gestes': [...z['groupe.gestes'], menu] },
       });
     }
     afficher({
@@ -77,11 +107,12 @@ export function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null
       ouvrir: bouton('recruter', t('ecran.groupe.recruter'), { creation: { geste: 'ouvrir', args: [] } }),
       gestes: [config.bataille, ...config.gestes].map(geste),
       onglets: Object.entries(config.onglets).map(([id, titre]) => [id, t(titre)]),
-      contenu: onglet === 'bande' ? bande : zones(),
+      contenu: onglet === 'bande' ? bande : vue().zones,
     });
   };
   const poser = (coup: CoupJoue): void => {
     panneau = coup.panneau;
+    if (panneau || o.partie.etat().creation) onglet = 'partie';
     lignes.push(...coup.journal);
   };
   const garder = (slot?: AnySlot): void => {
@@ -132,9 +163,16 @@ export function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null
       fonder = config.fondation(o.partie.etat());
     });
     tenter(() => {
-      const coup = config.jouer(o, jeu, panneau);
-      poser(coup);
-      refus = coup.refus ?? null;
+      const raison = config.refusDuJeu(o.partie.etat(), jeu);
+      if (raison) throw new Error(raison);
+      if ('creation' in jeu && jeu.creation?.geste === 'ouvrir') {
+        const ouverture = config.avantCreation(o);
+        if (ouverture) poser(jouerLeJeu(o, ouverture, panneau));
+      }
+      poser(jouerLeJeu(o, jeu, panneau));
+      const suite = config.apres(o, jeu);
+      lignes.push(...suite.journal);
+      refus = suite.refus ?? null;
     });
   });
   brancherLaCadence(cadence, stockage, null, (regler) => tenter(() => void regler()));
@@ -148,7 +186,8 @@ export function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null
       }
       const action = config.gestes.find((g) => g.id === id);
       if (action) {
-        const coup = action.jouer(o, panneau);
+        const resultat = action.jouer(o);
+        const coup = 'issue' in resultat ? jouerLeResultat(o, resultat, panneau) : jouerLeJeu(o, resultat, panneau);
         const raison = coup.resultats.find((r) => r.refus)?.refus;
         if (raison) throw new Error(raison);
         poser(coup);

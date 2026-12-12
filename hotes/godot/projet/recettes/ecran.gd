@@ -39,6 +39,7 @@ func _recetter() -> void:
 		push_error("%s : aucune vue figée" % VUES)
 		quit(2)
 		return
+	_verifier_le_kit()
 	var ecran: Node = load("res://scenes/Ecran.tscn").instantiate()
 	root.add_child(ecran)
 	for vue in vues:
@@ -46,12 +47,13 @@ func _recetter() -> void:
 	var zones := _disposer(ecran, null, false)
 	Zone.montrer_toutes(zones, {})
 	_verifier(not (ecran.get_node(SCENE).find_child("Cadre", true, false) as Control).visible, "sans fenêtre, le cadre de la fenêtre se cache")
-	for scene in _dedicaces(ECRANS):
+	for scene in _scenes(ECRANS):
 		_verifier(_posees.has(scene), "%s : aucune vue ne la montre" % scene)
 	for zone in zones:
 		var restants := _dessines(zone).size()
 		_verifier(zone.ajout or restants == 0, "%s vidée : %d éléments restent" % [zone.source, restants])
 	_verifier(not _dessines(_zone_de(zones, "journal.lignes")).is_empty(), "le journal garde ses lignes")
+	await _recetter_le_carnet(ecran, zones)
 	ecran.queue_free()
 	await process_frame
 	await _recetter_l_inspection()
@@ -59,6 +61,34 @@ func _recetter() -> void:
 		push_error("[ecran] ", faute)
 	print("[ecran] %d vues montrées, %d gestes joués, %d fautes" % [vues.size(), _presses.size(), _fautes.size()])
 	quit(1 if not _fautes.is_empty() else 0)
+
+
+## La pastille ouvre une seule affaire, le passage à l'autre page ne marque que ses propres indices.
+func _recetter_le_carnet(ecran: Node, zones: Array[Zone]) -> void:
+	var carnet := ecran.get_node("Interface/Carnet") as Ouvrante
+	_verifier(not carnet.visible, "carnet vide : la pastille devrait être cachée")
+	var affaires := []
+	for id in ["Lettre", "Sceau"]:
+		var jeu := {type = "marquerLesIndices", args = [[{id = id}]]}
+		var lire := {type = "bouton", id = "lecture", libelle = "Lu", jeu = jeu, presse = false, focus = false, touche = null, refus = null, detail = null}
+		affaires.append({type = "entite", id = id, nom = id, ton = "neutre", elements = [lire]})
+	_joues.clear()
+	Zone.montrer_toutes(zones, {
+		"carnet.titre": [{type = "entite", id = "carnet", nom = "Carnet", ton = "neutre", elements = []}],
+		"carnet.affaires": affaires,
+		"carnet.documents": [{type = "entite", id = "pli", nom = "Le pli", ton = "neutre", elements = []}],
+	})
+	await process_frame
+	_verifier(carnet.visible and _joues.is_empty(), "carnet : afficher la pastille ne vaut pas lecture")
+	(carnet.pastille.find_child("Presser", true, false) as BaseButton).pressed.emit()
+	await process_frame
+	_verifier(carnet.liste.visible and _joues == [affaires[0].elements[0].jeu], "carnet : première lecture %s" % [_joues])
+	_joues.clear()
+	(carnet.liste.find_child("Affaires", true, false) as TabContainer).current_tab = 1
+	await process_frame
+	_verifier(carnet.liste.visible and _joues == [affaires[1].elements[0].jeu], "carnet : seconde lecture %s" % [_joues])
+	(carnet.liste.find_child("Fermer", true, false) as BaseButton).pressed.emit()
+	_verifier(not carnet.liste.visible, "carnet : la croix doit fermer la page")
 
 
 ## La case de Gustav pointée dans le monde, le clic droit ouvre ses zones de statbloc sans jouer de geste.
@@ -86,6 +116,15 @@ func _recetter_l_inspection() -> void:
 		_verifier(false, "inspection : l'exploration de la tablée ne s'ouvre pas")
 	else:
 		await _cliquer_sur_gustav(combat, avant)
+		var panneau := combat.get_node("Compendium") as PanneauDuCompendium
+		panneau._suivre(pont.appeler("compendium", {ouvrir = true}))
+		var gestes := _dessines(_zone_de(Zone.racines(panneau), "compendium.gestes"))
+		_verifier(gestes.size() == 1, "le Compendium offre sa fermeture au-dessus de la fiche")
+		if gestes.size() == 1:
+			var bouton := gestes[0].get_node("Presser") as Button
+			_verifier(bouton.is_visible_in_tree() and bouton.text == "Fermer", "le bouton de fermeture du Compendium se lit")
+			bouton.pressed.emit()
+			_verifier(not panneau.racine().visible, "le geste ferme le Compendium")
 	combat.queue_free()
 	await process_frame
 
@@ -135,15 +174,41 @@ func _noter(jeu: Dictionary) -> void:
 	_joues.append(jeu)
 
 
-## Les scènes de disposition dédiées sous `dossier`, hors de la générique.
-func _dedicaces(dossier: String) -> Array:
+## Toutes les sources du pont doivent déboucher sur une zone, même hors partie (menu, éditeur, Compendium).
+## Une forme rare peut ne pas apparaître dans les vues de la partie de recette. Chaque composant doit se charger.
+func _verifier_le_kit() -> void:
+	var sources := {}
+	var formes := {}
+	for type in Noyau.TYPES:
+		formes[type] = true
+	# Lire les propriétés sérialisées sans démarrer le plateau ni les services du jeu.
+	for dossier in ["res://scenes", ECRANS, "res://cadres", "res://composants"]:
+		for chemin in _scenes(dossier):
+			var scene := (load(chemin) as PackedScene).get_state()
+			for i in scene.get_node_count():
+				for j in scene.get_node_property_count(i):
+					var propriete := scene.get_node_property_name(i, j)
+					if propriete == &"source" and dossier != "res://composants":
+						sources[scene.get_node_property_value(i, j)] = true
+					if propriete == &"formes":
+						for forme: String in scene.get_node_property_value(i, j):
+							formes[forme.get_slice(":", 1)] = true
+	for source in Noyau.SOURCES:
+		_verifier(sources.has(source), "source du pont sans zone : %s" % source)
+	for forme in formes:
+		_verifier(ResourceLoader.exists("res://composants/%s.tscn" % forme, "PackedScene"), "composant absent : %s" % forme)
+	print("[ecran] %d sources, %d types, %d composants du kit" % [sources.size(), Noyau.TYPES.size(), formes.size()])
+
+
+## Les scènes de `dossier`, y compris ses sous-dossiers.
+func _scenes(dossier: String) -> Array:
 	var scenes := []
 	for fichier in DirAccess.get_files_at(dossier):
 		var chemin := "%s/%s" % [dossier, fichier.trim_suffix(".remap")]
-		if chemin.ends_with(".tscn") and chemin != Disposition.GENERIQUE:
+		if chemin.ends_with(".tscn"):
 			scenes.append(chemin)
 	for sous in DirAccess.get_directories_at(dossier):
-		scenes.append_array(_dedicaces("%s/%s" % [dossier, sous]))
+		scenes.append_array(_scenes("%s/%s" % [dossier, sous]))
 	return scenes
 
 

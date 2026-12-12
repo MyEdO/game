@@ -11,7 +11,7 @@ main:is([data-theme="atelier"], [data-theme="atelier-classique"]) { --bandeau: 0
 .atelier .atelier-corps { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 20px; align-items: start; }
 .atelier .saisie { margin-top: 14px; }
 .atelier .saisie { display: flex; flex-direction: column; }
-.atelier .saisie > .onglets { position: relative; order: -1; top: auto; left: auto; flex-wrap: nowrap; gap: 4px; margin: -20px 0 8px 10px; }
+.atelier .saisie > .onglets { position: relative; order: -1; top: auto; left: auto; flex-wrap: wrap; gap: 4px; margin: -20px 0 8px 10px; }
 .atelier .saisie > .onglets > button { white-space: nowrap; }
 .atelier .saisie > .fond { padding-top: 18px; }
 /* MyEdO/game#6541 : la base du PNJ en tête de la saisie, hors des onglets, sa glose dessous. */
@@ -82,6 +82,9 @@ main:is([data-theme="atelier"], [data-theme="atelier-classique"]) { --bandeau: 0
 .atelier .descriptions-de-l-encadre > summary { cursor: pointer; }
 .atelier .descriptions-de-l-encadre > summary > * { display: inline-block; }
 /* Mes PNJ en dialogue */
+.dialogues .voile-du-dialogue { grid-template-columns: minmax(0, 1fr); }
+.dialogues .dialogue > [role="status"] { max-height: 25vh; overflow-y: auto; overflow-wrap: anywhere; padding: 8px 16px; }
+.dialogues .dialogue > .repli { margin: 0 16px 8px; }
 .dialogues .dialogue { width: min(760px, 100%); }
 .dialogues .rencontre + .rencontre { margin-top: 12px; }
 .dialogues .compte-de-la-selection { align-self: center; color: var(--encre-2); }
@@ -137,7 +140,6 @@ main:is([data-theme="atelier"], [data-theme="atelier-classique"]) > .impression.
   .atelier .encadre { position: static; }
   .atelier .encadre { max-height: none; overflow: visible; }
   .atelier .entree-du-statbloc { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .atelier .saisie > .onglets { flex-wrap: wrap; }
   .atelier .competence { grid-template-columns: minmax(0, 1fr) 40px 56px 36px auto; }
   .atelier .grille-des-caracteristiques { font-size: 13px; }
 }

@@ -1,4 +1,9 @@
 // Usage interne de la page et des tests de rendu. MyEdO/game#5236
+import type { Apercu } from '../kit/kit';
+
+/** Le texte est fourni par le projet. Une planche est un dessin interne et reste opaque. */
+export type ApercuDAventure = Omit<Apercu, 'planche'> & { planche?: never };
+
 /** L'hôte associe le dessin à sa configuration, jamais au contenu d'un champ de texte. */
 export const dessin = Symbol('dessin');
 export interface Configuration<T> { readonly [dessin]: () => T }

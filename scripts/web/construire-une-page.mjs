@@ -44,7 +44,7 @@ export function construireUnePage({ racine, sortie, facade, entree, titre, theme
   const id = basename(racine);
   if (!/^[a-zA-Z0-9-]+$/.test(id)) throw new Error(`Identifiant de page invalide : ${id}`);
   const pleinEcran = theme === 'aventure';
-  const chargement = 'Le noyau de règles se charge…';
+  const chargement = '<span role="status">Le noyau de règles se charge…</span>';
   const corps = pleinEcran
     ? `<div id="jeu"><p id="chargement">${chargement}</p></div>
 <div id="combat" hidden></div>
@@ -54,7 +54,25 @@ export function construireUnePage({ racine, sortie, facade, entree, titre, theme
 ${pleinEcran ? '<meta name="claude:viewport-fit-sides" content="cover">\n' : ''}<link rel="stylesheet" href="kit.css">
 <link rel="stylesheet" href="pions.css">
 ${corps}
-<script type="module" src="jeu.js"></script>
+<template id="echec-du-demarrage">
+  <main class="echec-du-demarrage" role="alert">
+    <h1>Impossible d’ouvrir la partie</h1>
+    <p>Le chargement a échoué. Vérifiez votre connexion puis réessayez.</p>
+    <button type="button" class="plaque laiton armee"><div>Réessayer</div></button>
+  </main>
+</template>
+<script type="module">
+  try {
+    await import('./jeu.js');
+  } catch (erreur) {
+    console.error(erreur);
+    const avis = document.getElementById('echec-du-demarrage').content;
+    const reprise = avis.querySelector('button');
+    reprise.addEventListener('click', () => location.reload());
+    document.body.replaceChildren(avis);
+    reprise.focus();
+  }
+</script>
 `;
   return construire({ racine, sortie, facade, entree }, html, 'pions.css', THEMES[theme].map((f) => join(KIT, f)), [habillageDuKit]);
 }

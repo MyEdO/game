@@ -1,0 +1,19 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Theme" path="res://art/avis.tres" id="t_avis"]
+
+[node name="Avis" type="VBoxContainer"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 24.0
+grow_horizontal = 2
+theme = ExtResource("t_avis")
+
+[node name="Refus" type="Label" parent="."]
+horizontal_alignment = 1
+theme_type_variation = &"alerte"
+
+[node name="Panne" type="Label" parent="."]
+horizontal_alignment = 1
+theme_type_variation = &"echec"

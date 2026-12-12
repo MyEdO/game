@@ -1,6 +1,7 @@
 /** Les marques du héros de la compagnie sur son portrait et sa fiche. MyEdO/game#5236 */
+import type { ApercuDAventure as Apercu } from './renduDAventure';
 import { dessinDeLIcone as icone } from '../../src/hote/icones';
-import { apercuDe, esc, medaillon, type Apercu, type DessinDIcone } from '../kit/kit';
+import { apercuDe, esc, medaillon, type DessinDIcone } from '../kit/kit';
 
 /** Le signe d'une voie de lanceur, par spécialisation (un Collège, un dieu) : sa teinte et son emblème, dessin 24 × 24
  *  qu'il peint au trait 2 quand c'est un tracé nu. */

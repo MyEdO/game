@@ -566,7 +566,7 @@ const lancementsDeFront = (coeurs) => (DONNEES_DE_L_UTILISATEUR ? Math.max(1, Ma
  *  dossier `donnees` neuf sous le projet `copie`, s'arrête à `ECHEANCE_MS`, et `juger` rend ses erreurs à sa sortie.
  *  Rend les erreurs de tous. */
 async function menerDeFront(copie, lancements, coeurs = 1) {
-  const erreurs = await enFileBornee(lancements.map((lancement) => (signal) => lancerAvecSesDonnees(copie, lancement, signal)), { deFront: lancementsDeFront(coeurs) })
+  const erreurs = await enFileBornee(lancements.map((lancement) => (signal) => lancerAvecSesDonnees(copie, lancement, signal, lancement.env)), { deFront: lancementsDeFront(coeurs) })
   return erreurs.flat()
 }
 
@@ -594,9 +594,10 @@ const argumentsDuPont = (donnees) => ['--', `--pont=${VIVANT}`, `--stockage=${jo
 /** Chaque recette de `recettes` jouée par l'éditeur `binaire` sans écran sur le projet importé `copie`, menées de
  *  front (`menerDeFront`), avec les arguments du pont (`argumentsDuPont`). Sa sortie s'imprime à sa fin, d'un bloc ;
  *  rend les erreurs de toutes, hors de celles que chacune attend (`erreursDeLaRecette`). */
-function jouerLesRecettes(binaire, copie, recettes) {
+function jouerLesRecettes(binaire, copie, recettes, listageDeLaSonde) {
   return menerDeFront(copie, recettes.map((recette) => ({
     commande: binaire,
+    env: { WFRP_GODOT_LISTAGE_DE_LA_SONDE: listageDeLaSonde },
     args: (donnees) => ['--headless', '--path', copie, '--script', recette, ...argumentsDuPont(donnees)],
     juger: ({ lignes, echec }) => {
       console.log(`[godot] recette autonome : ${recette}\n${lignes.join('\n')}`)
@@ -801,7 +802,9 @@ async function surUneCopie(binaire, figerLesDessins, faire) {
 /** La vue figée `vue` écrite sous `recettes/vues/<nom>.json` de la copie `copie`, que lit sa recette. */
 function deposerLaVue(copie, nom, vue) {
   mkdirSync(join(copie, 'recettes', 'vues'), { recursive: true })
-  writeFileSync(join(copie, 'recettes', 'vues', `${nom}.json`), JSON.stringify(vue))
+  const fichier = join(copie, 'recettes', 'vues', `${nom}.json`)
+  writeFileSync(fichier, JSON.stringify(vue))
+  return fichier
 }
 
 /** La sonde : chaque script contrôlé et chaque recette déclarée autonome exécutée dans le projet importé, les vues de
@@ -815,6 +818,8 @@ function sonder(binaire, { DOSSIER_DES_MODELES, figerVuesDeLEcran, figerLeVehicu
   return surUneCopie(binaire, figerLesDessins, async (copie) => {
     deposerLaVue(copie, 'ecran', figerVuesDeLEcran())
     const modeles = await listage(DOSSIER_DES_MODELES)
+    // Chaque pont sert exactement les manifestes validés pour les vues de cette copie jetable.
+    const listageDeLaSonde = deposerLaVue(copie, 'modeles', modeles)
     deposerLaVue(copie, 'vehicule', figerLeVehicule(modeles))
     deposerLaVue(copie, 'repos', figerLeRepos(modeles))
     deposerLaVue(copie, 'decor', figerLeDecor(modeles))
@@ -832,7 +837,7 @@ function sonder(binaire, { DOSSIER_DES_MODELES, figerVuesDeLEcran, figerLeVehicu
     console.log(`[godot] ${VERSION_IMPRIMEE} : projet importé, ${scripts.length} scripts contrôlés (${scripts.join(', ')})`)
     const recettes = scripts.filter((script) => script.startsWith('res://recettes/') &&
       /^const RECETTE_AUTONOME := true\s*$/m.test(sourceDe(copie, script)))
-    erreurs.push(...await jouerLesRecettes(binaire, copie, recettes))
+    erreurs.push(...await jouerLesRecettes(binaire, copie, recettes, listageDeLaSonde))
     if (!erreurs.length) console.log(`[godot] ${recettes.length} recette(s) autonome(s) exécutée(s)`)
     return erreurs
   })

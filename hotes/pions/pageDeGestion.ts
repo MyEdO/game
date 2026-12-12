@@ -59,7 +59,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote) {
     lieu = v.type === 'lieu' ? v : undefined;
     if (v.type === 'onglets' || v.type === 'gestion') selection = {};
     const avis = v.refus ? glose({ texte: esc(v.refus), variante: 'avertissement' }) : '';
-    const message = avis ? `<div class="refus">${avis}</div>` : '';
+    const message = avis ? `<div class="refus" role="alert">${avis}</div>` : '';
     if (v.type !== 'onglets') {
       tete.replaceChildren();
       cadence.replaceChildren();
@@ -81,7 +81,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote) {
         return poserLaVue(vue);
       }
       vue.innerHTML = monterLeGabarit('gestion', { ...v.zones, 'salon.sieges': [] }, dessins, { geste: v.geste, raccourcis: v.raccourcis });
-      if (avis) vue.querySelector('.scene-fixe')!.insertAdjacentHTML('beforeend', `<div class="place-cadre refus" ${place(CADRES.avis)}>${avis}</div>`);
+      if (avis) vue.querySelector('.scene-fixe')!.insertAdjacentHTML('beforeend', `<div class="place-cadre refus" role="alert" ${place(CADRES.avis)}>${avis}</div>`);
       taille?.observe(vue.querySelector('.ecran-plein')!);
       return poserLaVue(vue, 720);
     }

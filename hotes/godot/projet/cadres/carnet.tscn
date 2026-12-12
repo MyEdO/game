@@ -1,0 +1,75 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/ouvrante.gd" id="1_ouvrante"]
+[ext_resource type="Script" path="res://scripts/zone.gd" id="2_zone"]
+[ext_resource type="Theme" path="res://art/ecran.tres" id="3_theme"]
+
+[node name="Carnet" type="Control" node_paths=PackedStringArray("pastille", "liste")]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("3_theme")
+script = ExtResource("1_ouvrante")
+pastille = NodePath("Pastille")
+liste = NodePath("Liste")
+fermer_au_choix = false
+
+[node name="Pastille" type="PanelContainer" parent="."]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -90.0
+offset_top = 8.0
+offset_right = -56.0
+offset_bottom = 42.0
+mouse_filter = 2
+theme_type_variation = &"Enveloppe"
+
+[node name="Zone" type="Node" parent="Pastille" node_paths=PackedStringArray("masque")]
+script = ExtResource("2_zone")
+source = "carnet.titre"
+masque = NodePath("../..")
+formes = PackedStringArray("entite:pastille")
+
+[node name="Liste" type="PanelContainer" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 48.0
+offset_top = 76.0
+offset_right = -48.0
+offset_bottom = -48.0
+theme_type_variation = &"Fenetre"
+
+[node name="Pages" type="HBoxContainer" parent="Liste"]
+
+[node name="Documents" type="ScrollContainer" parent="Liste/Pages"]
+size_flags_horizontal = 3
+horizontal_scroll_mode = 0
+
+[node name="Lectures" type="VBoxContainer" parent="Liste/Pages/Documents"]
+size_flags_horizontal = 3
+
+[node name="Zone" type="Node" parent="Liste/Pages/Documents/Lectures" node_paths=PackedStringArray("masque")]
+script = ExtResource("2_zone")
+source = "carnet.documents"
+masque = NodePath("../..")
+
+[node name="Affaires" type="TabContainer" parent="Liste/Pages"]
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+theme_type_variation = &"Onglets"
+
+[node name="Zone" type="Node" parent="Liste/Pages/Affaires"]
+script = ExtResource("2_zone")
+source = "carnet.affaires"
+formes = PackedStringArray("entite:pageDuCarnet")
+
+[node name="Fermer" type="Button" parent="Liste/Pages"]
+size_flags_vertical = 0
+theme_type_variation = &"Pastille"
+text = "×"
+
+[connection signal="pressed" from="Liste/Pages/Fermer" to="." method="_fermer"]

@@ -6,3 +6,19 @@ main[data-theme="gestion"] .gestes { display: flex; flex-wrap: wrap; gap: 8px; }
 main[data-theme="gestion"] .refus { flex-basis: 100%; }
 main[data-theme="gestion"] > .cadence { margin-bottom: 12px; }
 main[data-theme="gestion"] .vue { position: relative; display: grid; gap: 12px; padding-top: 28px; }
+
+/* Sur petit écran, la compagnie se compose dans le flux. L’action de coin reste à portée pendant le défilement. */
+@media (max-width: 899px) {
+  main[data-theme="gestion"] .vue { grid-template-columns: minmax(0, 1fr); }
+  main[data-theme="gestion"] .vue .scene-fixe > .action-de-coin {
+    position: sticky; inset: auto auto 12px !important; height: auto !important; width: auto !important;
+    margin: 0 16px 14px; z-index: 1;
+  }
+  main[data-theme="gestion"] .vue > .cadre > .fond { min-width: 0; overflow-wrap: anywhere; }
+  main[data-theme="gestion"] .vue > .cadre .rang { flex-wrap: wrap; row-gap: 4px; margin-block: 8px; }
+  main[data-theme="gestion"] .vue > .cadre .rang > .qui { flex: 1 1 170px; }
+  main[data-theme="gestion"] .vue > .cadre .rang :is(.nom-propre, .sous-titre) { white-space: normal; }
+  main[data-theme="gestion"] .vue > .cadre :is(.plaque, input, select) { max-width: 100%; }
+  main[data-theme="gestion"] .vue > .cadre .plaque { height: auto; }
+  main[data-theme="gestion"] .vue > .cadre .plaque > div { min-height: inherit; white-space: normal; }
+}

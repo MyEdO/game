@@ -161,8 +161,11 @@ test('options sensibles, globals readonly et directives nommées gardent leurs e
 
 test('les murs mordent dans leur portée et passent leurs témoins neutres ou exemptés', () => {
   const cas = [
-    ['projets/roguelite/parite-rendu.ts','import { rendre } from "../../hotes/pions/renduDAventure";','murs/balisage-projet',1],
-    ['projets/roguelite/parite-rendu.test.ts','import { rendre } from "../../hotes/pions/renduDAventure";','murs/balisage-projet',0],
+    ['projets/roguelite/parite-rendu.ts','import { rendre } from "../../hotes/pions/renduDAventure";','murs/purete-imports',1],
+    ['projets/roguelite/parite-rendu.test.ts','import { rendre } from "../../hotes/pions/renduDAventure";','murs/purete-imports',0],
+    ['projets/chroniques/parite-navigateur.ts','const racine: HTMLElement = document.body;','murs/balisage-projet',1],
+    ['projets/chroniques/parite-navigateur-global.ts','const racine = window.document.body;','murs/navigateur-projet',1],
+    ['projets/ubersreik/parite-attribut.ts','el.setAttribute("class", "bouton"); el.textContent = t;','murs/dom-projet',2],
     ['projets/roguelite/parite-html.ts','const vue = `<div>${nom}</div>`; const clic = "data-a=jouer";','murs/balisage-projet',2],
     ['projets/atelier-pnj/parite-html.ts','const vue = "<button>Test</button>";','murs/balisage-projet',1],
     ['projets/atelier-pnj/parite-html-neutre.ts','const vue = { nom: "6 < 10", geste: "ouvrir" };','murs/balisage-projet',0],

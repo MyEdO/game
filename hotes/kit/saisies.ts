@@ -28,7 +28,7 @@ export interface Entree { cle: string; nom: string; precision?: string; attrs?: 
 export interface Branche { groupes?: Groupe[]; entrees?: Entree[] }
 export interface Groupe extends Branche { nom: string }
 /** Le texte qu'un filtre compare : en minuscules, sans accents. */
-const pourLeFiltre = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+export const pourLeFiltre = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 /** L'entrée de clé `cle` dans `b`, et le chemin de ses groupes, rang par rang. */
 function chercher(b: Branche, cle: string, chemin: number[] = []): { entree: Entree; chemin: number[] } | undefined {
   const entree = b.entrees?.find((e) => e.cle === cle);

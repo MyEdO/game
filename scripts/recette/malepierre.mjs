@@ -58,11 +58,24 @@ async function partie(graine, preparer, jouer) {
   }
 }
 
+async function largeurDeLaVue(page, commande) {
+  for (const [width, height] of [[320, 568], [390, 820], [568, 320], [1280, 720]]) {
+    await page.setViewportSize({ width, height })
+    await page.evaluate(() => document.fonts.ready)
+    const cadre = await page.locator(commande).first().boundingBox()
+    assert.ok(cadre && cadre.x >= 0 && cadre.x + cadre.width <= width, commande + ' hors écran à ' + width)
+    const largeur = await page.evaluate(() => document.documentElement.scrollWidth)
+    assert.equal(largeur, width, 'débordement horizontal de la page à ' + width)
+  }
+}
+
 async function fondation(page, clic) {
   const membres = '.vue [data-entite][data-id^="heros/"]'
+  await largeurDeLaVue(page, '[data-geste="bataille"]')
   await clic('[data-geste="composer"]')
   assert.equal(await page.locator(membres).count(), MEMBRES_POUR_LIVRER)
   await clic('.vue [data-id="sauvegardes"]')
+  await largeurDeLaVue(page, '[data-id="sauvegarder/2"]')
   await clic('[data-id="sauvegarder/2"]')
   assert.match(await page.getByRole('status').innerText(), /sauvegardée/)
   await clic('[data-id="fermer"]')
@@ -71,6 +84,7 @@ async function fondation(page, clic) {
   await page.reload()
   await clic('.vue [data-id="sauvegardes"]')
   await clic('[data-id="charger/2"]')
+  await largeurDeLaVue(page, '[data-id="recruter"]')
   await clic('.cadence [data-id="preference/combat-cadence/auto"]')
   await clic('[data-geste="bataille"]')
   const effectif = (camp) => page.locator('.combat .pion.camp-' + camp).count()
@@ -89,6 +103,12 @@ async function fondation(page, clic) {
   assert.equal(await page.locator('.combat').isVisible(), false, 'la bataille reste ouverte')
   await clic('[data-a="onglet"][data-k="bande"]')
   assert.ok(await page.locator('.membre').count())
+  await clic('.membre')
+  await largeurDeLaVue(page, '[data-zone="fiche.gestes"] [data-id="fermer"]')
+  await clic('[data-zone="fiche.gestes"] [data-id="fermer"]')
+  await clic('[data-a="onglet"][data-k="bande"]')
+  await clic('[data-id="recruter"]')
+  await largeurDeLaVue(page, '[data-zone="creation.corps"]')
 }
 
 async function interlude(page, clic) {

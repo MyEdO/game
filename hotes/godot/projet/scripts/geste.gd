@@ -57,6 +57,17 @@ func _prendre_le_focus() -> void:
 		(get_parent() as Control).grab_focus()
 
 
+## L'onglet visible seulement, une fois la page posée. Un clic reste possible si la lecture a été refusée.
+func _a_la_lecture() -> void:
+	if is_inside_tree() and (get_parent() as Control).is_visible_in_tree():
+		_lire.call_deferred()
+
+
+func _lire() -> void:
+	if is_inside_tree() and (get_parent() as Control).is_visible_in_tree() and not _element.is_empty() and _element.refus == null:
+		_presser()
+
+
 func _presser() -> void:
 	var cible := get_parent() as BaseButton
 	if cible.toggle_mode:

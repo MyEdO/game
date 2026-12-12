@@ -2,11 +2,10 @@
  *  du Compendium par la façade, et la fiche de chacune de ses entrées rendue depuis le catalogue (faits, profil,
  *  Atouts et défauts, niveaux de carrière, texte, source), ou depuis l'aide de création qu'elle désigne. Aucun texte de
  *  livre ici : tout vient du catalogue. MyEdO/game#5814 */
-import type { ListeDAtelier as Branche } from '../../hotes/pions/saisieDAtelier';
 import { t } from '../../src/i18n';
 import { REFERENCE_DES_AIDES, type Aide, type CompetenceDAide } from './aides';
 import { entreesDuCodex, libelleDe, prixDeLaPossession, type CodexItem } from './atelier';
-import type { FicheDuCatalogue, FaitDuCatalogue, SectionsDuCatalogue } from '../../hotes/pions/ficheDePnj';
+import type { ListeDAtelier as Branche, FicheDuCatalogue, FaitDuCatalogue, SectionsDuCatalogue } from '../../hotes/pions/pageDAtelier';
 import type { PieceDArmure, Terme } from '../../src/hote/ficheDePnj';
 
 /** Les catégories du Compendium dont une liste de la page montre les fiches. */

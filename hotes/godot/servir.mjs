@@ -179,11 +179,12 @@ function listageDuDossier(dossier) {
  *  son index des chapitres et chacun de ses chapitres (`servirLaSource`), jamais sans lui ; `corpus`, que seuls les tests
  *  injectent (corpus forgé hors dépôt), en remplace le `Source/`, et lit le Source des projets et des données de ce dépôt-là. Une
  *  route qui lève ou rejette reçoit 500 et sa raison (`ecouter`). Le pont vivant annonce son
- *  adresse dès l'écoute avec `attendreLeListage: false`, puis le serveur prépare le listage. */
-export async function servir({ web, modeles = DOSSIER_DES_MODELES, depot, statique = false, attendreLeListage = true, corpus }) {
+ *  adresse dès l'écoute avec `attendreLeListage: false`, puis le serveur prépare le listage. La sonde fournit
+ *  son propre JSON déjà validé, identique pour toutes les recettes de sa copie jetable (`listageFige`). */
+export async function servir({ web, modeles = DOSSIER_DES_MODELES, depot, statique = false, attendreLeListage = true, listageFige, corpus }) {
   const racine = web && resolve(web)
   const dossier = resolve(modeles)
-  const lireLeListage = !statique && listageDuDossier(dossier)
+  const lireLeListage = !statique && (listageFige === undefined ? listageDuDossier(dossier) : () => listageFige)
   if (lireLeListage && attendreLeListage) await lireLeListage()
   const traiter = async (req, res, rel) => {
     if (depot && rel.startsWith('depot/')) return servirLeDepot(req, res, resolve(depot), rel.slice('depot/'.length), corpus)

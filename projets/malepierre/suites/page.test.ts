@@ -8,11 +8,12 @@ import type { Stockage } from '../../../src/lib/stockage';
 import type { Jeu, Puce } from '../../../src/hote/elements';
 import { jouerLeJeu, type PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import {
-  ecranDe, garder, leverLaBande, leverLaBandeAdverse, leverLesCandidats, MEMBRES_POUR_LIVRER, optionsDuMembre, ouvrir, refusDeLivrer, reprendre,
+  refusDuJeu, garder, leverLaBande, leverLaBandeAdverse, leverLesCandidats, MEMBRES_POUR_LIVRER, optionsDuMembre, ouvrir, refusDeLivrer, reprendre,
 } from '../partie';
 import { livrerBataille } from '../bataille';
 import { NOM_DE_VERBE } from '../../../src/hote/verbes.generated';
 import { bourg } from '../bourg';
+import { vueDeGestion } from '../../../hotes/pions/partieDeGestion';
 import { demarrer } from '../page';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
@@ -144,6 +145,13 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     p.cliquer(p.$(`.membre[data-id="${membres[0]!.id}"]`));
     expect(p.$('[data-zone="fiche.porteur"]')?.textContent).toContain(membres[0]!.label);
   }, 60_000);
+
+  it('recruter depuis la bande rend la création visible sans devoir changer d’onglet', () => {
+    const p = page(stockageDUneBande(12, MEMBRES_POUR_LIVRER));
+    p.onglet('bande');
+    p.cliquer(p.$('.tete [data-id="recruter"]'));
+    expect(p.$('.vue [data-zone]')?.dataset.zone).toBe('creation.corps');
+  });
 
   it('la bataille contre une bande adverse levée se joue dans l’écran de combat et se solde ; le mort du groupe renvoyé, son bien à la compagnie ; puis une nuit', () => {
     let mort = '';
@@ -578,7 +586,7 @@ describe('les variantes d’espèce de la page malepierre, sous la règle de sa 
     try {
       const [gobelin, ...autres] = o.partie.etat().party;
       expect([gobelin!.species, autres], 'le gobelin seul au groupe : tout coup du groupe est le sien').toEqual(['gobelins', []]);
-      const fiche = ecranDe(o, { fiche: { porteur: gobelin!.id } })['fiche.sections'];
+      const fiche = vueDeGestion(o, { fiche: { porteur: gobelin!.id } }, refusDuJeu).zones['fiche.sections'];
       expect(fiche.flatMap((e) => e.elements).filter((x): x is Puce => x.type === 'puce').map((x) => x.libelle), 'le Venin à la fiche').toContain(venin);
     } finally {
       o.partie.fermer();

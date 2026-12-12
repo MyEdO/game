@@ -1,7 +1,8 @@
 /** Les pièces de la compagnie aux écrans d'aventure. MyEdO/game#5236 */
 import { carte, rang } from '../kit/figures';
 import { mesureDesBlessures } from '../kit/fiche';
-import { caseObjet, esc, jauge, picto, plaque, portrait, type Apercu, type DessinDIcone } from '../kit/kit';
+import { caseObjet, esc, jauge, picto, plaque, portrait, type DessinDIcone } from '../kit/kit';
+import type { ApercuDAventure } from './renduDAventure';
 import { glose, ligne } from '../kit/textes';
 import { portraitMarque, sejourDuMembre } from './marquesDuMembre';
 
@@ -15,8 +16,6 @@ export function attributsDAventure(verbe: string, donnees: Readonly<Record<strin
   return attrs.join(' ');
 }
 
-/** Le texte au survol d'un personnage ou d'une pièce du sac. */
-export type ApercuDAventure = Omit<Apercu, 'planche'>;
 interface Vie { current: number; max: number }
 export const vieDuMembre = (vie: Vie) => mesureDesBlessures(Math.max(0, vie.current), vie.max);
 
