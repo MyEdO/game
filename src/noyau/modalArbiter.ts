@@ -22,7 +22,6 @@ import type { AxeDuChoix, FenetreAChoix } from './choixDesFenetres';
 import { WORLD_STEP_OWNER } from './pendings';
 import type { PendingKey } from './stateFields';
 import { PORTEURS_D_ETAPE, sansCorps } from './slotsDeJet';
-import { rangeesDuesDeChute } from './fallMove';
 import { porteurParId } from './monde/combatants';
 import type { FermetureDuJet } from './rollFlowFactory';
 
@@ -158,9 +157,6 @@ export const MODAL_DEFS = [
   { key: 'cibleDeMonture', when: (s) => !!s.pendingMountTarget, owner: (s) => (s.battle ? s.battle.order[s.battle.turn] : undefined), auto: { mode: 'choice' }, covers: ['pendingMountTarget'], sortie: 'proprietaire' }, // l'attaquant actif qui a cliqué le couple
   { key: 'approche', when: (s) => !!s.pendingApproach, owner: (s) => s.pendingApproach?.combatantId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'approche' }, { verbe: 'jetValider', flux: 'approche' }] }, covers: ['pendingApproach'], flux: ['approche'] },
   { key: 'course', when: (s) => !!s.pendingRun, owner: (s) => s.pendingRun?.combatantId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'course' }, { verbe: 'jetValider', flux: 'course' }] }, covers: ['pendingRun'], flux: ['course'] },
-  // Chute VOLONTAIRE (LDB 15 l.82) : initiée par le JOUEUR (clic sur une arête de capacité `chute`, jamais l'IA, cf. `franchirLArete`)
-  // → vrai CHOIX (mode 'choice') : Rapide/Auto-combat ne la déclenchent jamais.
-  { key: 'chute', when: (s) => !!s.pendingFall, owner: (s) => s.pendingFall?.initiateurId, auto: { mode: 'choice' }, covers: ['pendingFall'], flux: ['chute'], rangees: (s) => (s.pendingFall ? rangeesDuesDeChute(s.pendingFall) : undefined) },
   { key: 'manoeuvreDuNavire', when: (s) => !!s.pendingShipManeuver, owner: (s) => s.pendingShipManeuver?.shipId, auto: { mode: 'choice' }, covers: ['pendingShipManeuver'], flux: ['manoeuvreDuNavire'], rangees: (s) => s.pendingShipManeuver?.participants }, // Test d'équipage MULTI : chaque PJ pilote SON jet (cf. RollRow), pas d'auto-drive mono
   { key: 'tirDeBatterie', when: (s) => !!s.pendingShipBattery, owner: (s) => s.pendingShipBattery?.shipId, auto: { mode: 'choice' }, covers: ['pendingShipBattery'], flux: ['tirDeBatterie'], rangees: (s) => s.pendingShipBattery?.participants }, // Tir de batterie MULTI (Artilleurs) — idem manœuvre
   { key: 'chansonDeMarin', when: (s) => !!s.pendingShanty, owner: (s) => s.pendingShanty?.singerId, auto: { mode: 'choice' }, covers: ['pendingShanty'], flux: ['chansonDeMarin'] }, // Chanson de marin : CHOIX de la chanson (pré-jet) — jamais auto-résolue

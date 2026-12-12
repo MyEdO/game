@@ -58,8 +58,6 @@ export const FLOW_VERBS = {
   // sert le dé CHOISI du coup dans le dos (double 11 → Coup Critique, LDB 13 l.183).
   fuite:        { kind: 'multi', pidIsActor: true, verbs: ['lancer', 'relancer', 'ajouterUnDR', 'forcerLaReussite', 'imposerLeResultat', 'pactiser', 'valider'] },
   course:       { kind: 'mono', verbs: ['lancer', 'relancer', 'ajouterUnDR', 'forcerLaReussite', 'imposerLeResultat', 'pactiser', 'annuler', 'valider'], jetOwner: { pending: 'pendingRun', field: 'combatantId' } },
-  // Chute VOLONTAIRE (clic sur une arête de capacité `chute`, ouverte par `cliquerLaCaseDuCombat`).
-  chute:        { kind: 'multi', pidIsActor: true, verbs: ['lancer', 'relancer', 'ajouterUnDR', 'forcerLaReussite', 'imposerLeResultat', 'pactiser', 'annuler', 'valider'] },
   mainEnsanglantee: { kind: 'mono', verbs: ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'], jetOwner: { pending: 'pendingHandGate', field: 'attackerId' } },
   // Contre-magie : `casterId` = le DISSIPEUR qui roule (le sort visé porte son propre `spellCasterId`,
   // qui ne dépense rien ici).

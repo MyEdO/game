@@ -51,7 +51,6 @@ import type {
   PendingCleave,
   PendingDualStrike,
   PendingRun,
-  PendingFall,
   PendingShipManeuver,
   PendingShipBattery,
   PendingShanty,
@@ -852,8 +851,6 @@ export interface EtatDeJeu {
   scheduledEffects: ScheduledEffect[];
   /** Course en cours (modale du Test `course` → déplacement étendu). */
   pendingRun: PendingRun | null;
-  /** Chute VOLONTAIRE en cours (LDB 15 l.82 — choix Sauter/Tenter, puis modale du Test `chute` → chute). */
-  pendingFall: PendingFall | null;
   /** Manœuvre navale en cours (MDG 13 : Test de Navigation du barreur → vire le cap + avance). */
   pendingShipManeuver: PendingShipManeuver | null;
   /** Tir de batterie en cours (MDG 14 : Test d'équipage des Artilleurs → volée sur la cible). */

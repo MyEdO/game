@@ -871,12 +871,6 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     const pr = s.pendingRun;
     return pr && vue('course', [ligne(pr.combatantId, libelleDuTestNomme(pr.test, cat), pr.result && { ...pr.result, sl: pr.result.dr }, cibleDuLecteur(s, pr.combatantId, (c) => ligneDuTestNomme(c, pr.test, cat)), { reference: referenceDuSujet(pr.test) }, cat)]);
   },
-  chute: (s, cat) => {
-    const p = s.pendingFall;
-    if (!p) return null;
-    const test = libelleDuTestNomme(p.test, cat);
-    return vue('chute', p.participants.filter((x) => x.attempt === true).map((x) => ligne(x.id, test, x.result && { ...x.result, sl: x.result.dr }, cibleDuLecteur(s, x.id, (c) => ligneDuTestNomme(c, p.test, cat)), { reference: referenceDuSujet(p.test) }, cat)));
-  },
   mainEnsanglantee: (s, cat) => {
     const p = s.pendingHandGate;
     return p && vue('mainEnsanglantee', [ligneFixe(p.attackerId, 'dexterite', p.roll != null ? { roll: p.roll, target: p.target, sl: p.sl, success: p.success } : null, p.target, undefined, cat)]);

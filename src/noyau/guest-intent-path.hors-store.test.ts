@@ -26,7 +26,7 @@ import { createHero } from '../engine/character';
 import { draineCascade } from './cascade.testkit';
 import { modalOwnerOf } from './modalArbiter';
 import { FLOW_VERBS, NOM_DU_VERBE_DE_JET, estVerbeDeFenetre, type RollVerb } from './flowVerbs';
-import { testDeRegle } from '../engine/reglesChiffrees';
+import { emptyScene } from './monde/scene';
 import { intentAllowedFor } from './netOwnership';
 import { refusDAjoutAuGroupe } from './partyFlow';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -302,8 +302,9 @@ describe('#2961 — annulations et jets d’un flux mono : la possession suit le
 
 /**
  * #3311 — HARNAIS À DEUX SIÈGES de chaque verbe de jet `jet<Verbe>(flux, …)` : sur un flux à un jet (le Test du héros
- * de l'invité) et sur un flux à plusieurs jets (la chute de groupe, une rangée par tombant), le siège qui possède le
- * porteur, ou la rangée, joue le geste chez l'hôte ; un autre siège se le voit refuser, et rien ne bouge.
+ * de l'invité) et sur un flux à plusieurs jets (la bande de la chute de groupe, une rangée par tombant), le siège qui
+ * possède le porteur, la rangée ou la déclaration, joue le geste chez l'hôte ; un autre siège se le voit refuser, et rien
+ * ne bouge.
  */
 describe('#3311 — chaque verbe de jet, joué par un siège, suit la possession de son flux', () => {
   /** Les arguments du verbe de jet `v` sur `flux`, la rangée `pid` posée sur un flux multi (`VerbesDeJet`). */
@@ -318,16 +319,41 @@ describe('#3311 — chaque verbe de jet, joué par un siège, suit la possession
     expect(applyIntent(1, NOM_DU_VERBE_DE_JET[v], args('test', v))).toBe('appliquee');
   });
 
-  it.each(FLOW_VERBS.chute.verbs.filter((v) => !estVerbeDeFenetre(v)).map((v) => [NOM_DU_VERBE_DE_JET[v], v] as const))('chute (multi) : %s — le siège du tombant joue SA rangée, l’hôte est refusé', (_nom, v) => {
+  /** L'étape courante de la séquence. */
+  const courante = () => { const p = banc.getState().pendingCascade!; return p.participants[p.cursor]; };
+  /** Chute volontaire du groupe en exploration (LDB 15 l.82 ; EDO 01 l.231), `h1` à l'hôte, `h2` au siège 1 : falaise de
+   *  4 m de (2,0) à (2,1). `h1` déclare « tenter » ; la main est à la déclaration de `h2`. */
+  function chuteAuxDeuxSieges(): void {
     setup();
-    const hote = mk('h1', 'heros', { x: 0, y: 1 });
-    const pendingFall = { test: testDeRegle('chute', 'tenter'), to: { x: 0, y: 1 }, metres: 4, initiateurId: 'h1', participants: [
-      { id: 'h1', interactive: true, attempt: true, result: null },
-      { id: 'h2', interactive: true, attempt: true, result: null },
-    ] };
-    banc.setState({ party: [...banc.getState().party, hote], pendingFall } as never);
-    expect(applyIntent(0, NOM_DU_VERBE_DE_JET[v], args('chute', v, 'h2'))).toBe('refusee');
-    expect(banc.getState().pendingFall).toBe(pendingFall);
-    expect(applyIntent(1, NOM_DU_VERBE_DE_JET[v], args('chute', v, 'h2'))).toBe('appliquee');
+    const falaise = emptyScene('scene-test', 4, 4);
+    falaise.layers[0].height = Array.from({ length: 16 }, (_, i) => (i === 2 ? 4 : 0));
+    banc.setState({ battle: null, mode: 'exploration', party: [mk('h1', 'heros', { x: 2, y: 0 }), mk('h2', 'heros', { x: 2, y: 0 })], partyPos: { x: 2, y: 0 }, scene: falaise });
+    banc.getState().franchirLArete({ x: 2, y: 1 });
+    expect(courante(), 'prémisse : la déclaration de l’initiateur').toMatchObject({ kind: 'declaration-de-chute', actorId: 'h1' });
+    expect(applyIntent(0, 'jetRegler', ['cascade', 'choix', 'tenter', courante().id])).toBe('appliquee');
+    expect(applyIntent(0, 'jetValider', ['cascade'])).toBe('appliquee');
+  }
+
+  it('chute de groupe : la déclaration d’un tombant est le geste du siège qui le tient, l’hôte est refusé', () => {
+    chuteAuxDeuxSieges();
+    const decl = courante();
+    expect(decl).toMatchObject({ kind: 'declaration-de-chute', actorId: 'h2' });
+    expect(applyIntent(0, 'jetRegler', ['cascade', 'choix', 'tenter', decl.id])).toBe('refusee');
+    expect(courante()).toBe(decl);
+    expect(applyIntent(1, 'jetRegler', ['cascade', 'choix', 'tenter', decl.id])).toBe('appliquee');
+    expect(applyIntent(0, 'jetValider', ['cascade'])).toBe('refusee');
+    expect(applyIntent(1, 'jetValider', ['cascade'])).toBe('appliquee');
+    expect(courante()).toMatchObject({ kind: 'chute-volontaire' });
+  });
+
+  it.each(FLOW_VERBS.cascadeEnBande.verbs.filter((v) => !estVerbeDeFenetre(v)).map((v) => [NOM_DU_VERBE_DE_JET[v], v] as const))('bande de la chute (multi) : %s — le siège du tombant joue SA rangée, l’hôte est refusé', (_nom, v) => {
+    chuteAuxDeuxSieges();
+    applyIntent(1, 'jetRegler', ['cascade', 'choix', 'tenter', courante().id]);
+    applyIntent(1, 'jetValider', ['cascade']);
+    const bande = courante();
+    expect(bande.participants!.map((p) => p.id), 'prémisse : une rangée par tombant qui tente').toEqual(['h1', 'h2']);
+    expect(applyIntent(0, NOM_DU_VERBE_DE_JET[v], args('cascadeEnBande', v, 'h2'))).toBe('refusee');
+    expect(courante()).toBe(bande);
+    expect(applyIntent(1, NOM_DU_VERBE_DE_JET[v], args('cascadeEnBande', v, 'h2'))).toBe('appliquee');
   });
 });

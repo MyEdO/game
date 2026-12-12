@@ -96,14 +96,14 @@ export type FermetureDuJet =
   | 'jetNonLance' | 'jetLance' | 'jetReussi' | 'dejaRelance'
   | 'sansChance' | 'chanceInterdite' | 'sansResilience' | 'reserveAuxHeros'
   | 'deNonFixable' | 'desFixesInactifs' | 'sansVoieDInversion' | 'sansMenace' | 'sansResistance'
-  | 'declarationsDues' | 'oppositionsDues' | 'choixCritiqueDu' | 'actionEngagee'
+  | 'oppositionsDues' | 'choixCritiqueDu' | 'actionEngagee'
   | 'choixDu' | 'etapeHoteEnAttente' | 'horsSiege' | 'etapesDues' | 'etapesJouees' | 'soinEnCours' | 'acteAChanger' | 'paieDue' | 'halteDeVoyage' | 'herosADesigner'
   | 'quorumAttendu' | 'noteNonCouverte' | 'evenementsATirer' | 'revenusObliges' | 'rienARepartir' | 'seanceDuChapitre' | 'choixAReprendre'
   | 'preparationDeBataille' | 'batailleTerminee' | 'testSpectaculaireDu';
 
 /** Les fermetures dont la fenêtre affiche le geste refusé avec sa raison. */
 export const FERMETURES_DITES: ReadonlySet<FermetureDuJet> = new Set<FermetureDuJet>([
-  'declarationsDues', 'oppositionsDues', 'choixCritiqueDu', 'actionEngagee', 'etapeHoteEnAttente', 'horsSiege',
+  'oppositionsDues', 'choixCritiqueDu', 'actionEngagee', 'etapeHoteEnAttente', 'horsSiege',
 ]);
 
 /** Ce qui ferme chaque verbe de jet (`null` : ouvert), clôture (`valider`) comprise, lu par `RollFlowHandlers.fermetures`. */

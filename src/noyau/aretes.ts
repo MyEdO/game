@@ -257,7 +257,7 @@ export interface Franchissement {
 const franchissementsParScene = memoByRefDeps<Scene, readonly Franchissement[]>();
 
 /** Les franchissements de `scene` qu'un mobile mène de lui-même, d'une case où il se tient (`casesADenivele`) : enjamber
- *  et escalader, chacun le geste que le pas offre (`capaciteDuPas`). La chute ouvre la déclaration du tombant (`pendingFall`, LDB 15 l.82). Calculés une fois par scène. PUR. */
+ *  et escalader, chacun le geste que le pas offre (`capaciteDuPas`). La chute ouvre la chaîne des déclarations de ses tombants (`gesteDArete`, LDB 15 l.82). Calculés une fois par scène. PUR. */
 export function franchissementsDeLaScene(scene: Scene, cat: Catalogue = catalogueDuProcessus()): readonly Franchissement[] {
   const mpt = sceneMetresPerTile(scene);
   return franchissementsParScene(scene, [cat], () => scene.layers.flatMap(({ z }) => casesADenivele(scene, z, cat).flatMap(({ x, y }) =>

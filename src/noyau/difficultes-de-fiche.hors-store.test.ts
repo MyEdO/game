@@ -103,7 +103,7 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
     banc = ouvrirLeBanc();
     poserFicheDeTest();
     banc.recomposer(catalogueDeTest({ ...livreDe(g().catalogue), 'regles.json': [...regles] }));
-    banc.setState({ battle: null, journal: [], pendingCorruption: null, pendingRenounce: null, corruptionQueue: [], pendingFall: null });
+    banc.setState({ battle: null, journal: [], pendingCorruption: null, pendingRenounce: null, corruptionQueue: [] });
     g().ensemencerLeTirage(4);
   });
   afterEach(() => {
@@ -142,16 +142,19 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
     expect(g().pendingRun!.test).toMatchObject({ skill: { id: 'chevaucher' } });
   });
 
-  it('Chute volontaire : `franchirLArete` pose le Test de `chute`, `jetLancer@chute` le jette', () => {
+  it('Chute volontaire : `franchirLArete` pose la bande du Test de `chute`, `jetLancer@cascadeEnBande` le jette', () => {
     const s = emptyScene('scene-test', 4, 4);
     s.layers[0].height = Array.from({ length: 16 }, (_, i) => (i === 2 ? 4 : 0));
     const hero = heros();
     banc.setState({ party: [hero], mode: 'exploration', partyPos: { x: 2, y: 0 }, scene: s, pendingCascade: null });
     g().franchirLArete({ x: 2, y: 1 });
-    expect(g().pendingFall!.test).toMatchObject(testDeFiche('chute', 'tenter'));
-    g().jetRegler('chute', 'tenter', true, hero.id);
-    g().jetLancer('chute', hero.id);
-    expect(g().pendingFall!.participants[0].result!.target).toBe(cible(hero, 'chute', 'tenter'));
+    const courante = () => { const p = g().pendingCascade!; return p.participants[p.cursor]; };
+    g().jetRegler('cascade', 'choix', 'tenter', courante().id);
+    g().jetValider('cascade');
+    expect(courante()).toMatchObject({ kind: 'chute-volontaire' });
+    expect(courante().participants![0].difficulty).toBe(testDeFiche('chute', 'tenter').difficulty);
+    g().jetLancer('cascadeEnBande', hero.id);
+    expect(courante().participants![0].result!.target).toBe(cible(hero, 'chute', 'tenter'));
   });
 
   it('Saut : le Test du plan est celui de `saut` à la clé de l’élan', () => {

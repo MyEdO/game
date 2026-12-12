@@ -19,8 +19,6 @@ import type { IdDeRangee } from './designations';
 import type {
   IssueOpposee,
   PendingRun,
-  PendingFall,
-  TombantParticipant,
   PendingShipManeuver,
   ShipManeuverParticipant,
   PendingShipBattery,
@@ -117,8 +115,6 @@ import { chargeDmgProxy } from './mount';
 import { ACROBATIES, testeDuDesengagement } from './combat/desengagement';
 import { type Scene } from './monde/scene';
 import { sceneMetresPerTile } from '../geometry/grid';
-import { metresRetenus, phaseDeChute, rangeesDuesDeChute } from './fallMove';
-import { refusDesDeclarationsDues, tombantsNommes } from './refusDeChute';
 import {
   REDERIVATIONS,
   attackTestOf,
@@ -172,7 +168,7 @@ import {
 } from '../engine/tests';
 import { sommeDesModificateursDR, type Difficulty } from '../engine/types';
 import { ligneDeRegle, type TestNomme } from '../engine/reglesChiffrees';
-import { runFromTest, fallFromTest } from '../engine/movement';
+import { runFromTest } from '../engine/movement';
 import { rollCrewRole, forceCrewRole } from './shipManeuver';
 import { drDuCritiqueDeNavire } from '../engine/shipCritical';
 import {
@@ -812,16 +808,6 @@ const deDuTest = {
     ({ ...jetPose(tr), ...issueForceeDuTest(s, p, actor, evaluateTest(tr.roll, cibleDe(p))) }),
   teste: (_s: Jeu, p: PendingTest) => designeDuSujet(p.sujet),
 };
-
-/** Le refus du jet du tombant `pid` (`null` s'il se joue maintenant) : pas avant que chaque tombant ait déclaré
- *  (`phaseDeChute`), ni pour qui saute sans Test. */
-function refusDuJetDeChute(s: Jeu, pid: string): string | null {
-  const p = s.pendingFall;
-  const part = p?.participants.find((x) => x.id === pid);
-  if (!p || !part) return null;
-  if (phaseDeChute(p) === 'choix') return refusDesDeclarationsDues(s, p);
-  return part.attempt === true ? null : t('fall.refus.sansTest', { tombant: tombantsNommes(s, [part]) });
-}
 
 /** Patch d'un jet d'incantation qui remplace `result` : le budget de Surincantation a changé, l'allocation
  *  retombe (`overcastReset`) et le moteur la refait pour le lanceur qu'il conduit (`surincantationDuMoteur`). */
@@ -1711,50 +1697,6 @@ export const FLOWS = paresseux({
       derive: (_s, p) => {
         if (!p.result) return null;
         return { result: { ...p.result, dr: p.result.dr + 1 } };
-      },
-    },
-  }),
-
-  /** Chute VOLONTAIRE (LDB 15 l.82) : le Test de `p.test` — DR-driven comme `run` (Chance « +1 DR »
-   *  = 1 m de chute en moins, pas binaire). Flux MULTI (EDO 01 l.231) : une rangée par TOMBANT, sa hauteur
-   *  lue par `metresRetenus`. `part.attempt` (déclaration pré-jet, `jetRegler('chute', 'tenter', …)`) gate le jet : `false` =
-   *  chute pleine SANS Test (jamais de `roll`) ; aucune rangée ne roule tant qu'une autre n'a pas déclaré
-   *  (`phaseDeChute`). */
-  chute: () => makeRollFlow<PendingFall, TombantParticipant>({
-    key: 'pendingFall',
-    multi: { slots: (p) => p.participants, idOf: (part) => part.id, replace: (p, parts) => ({ ...p, participants: parts }), refusDuSlot: refusDuJetDeChute },
-    die: {
-      read: (part) => pick4(part.result),
-      write: (_s, part, _a, _g, tr, p) => ({ result: fallFromTest(tr, metresRetenus(p, part)) }),
-      teste: (_s, _part, _a, p) => designeGaranti(p.test, p.test.label),
-    },
-    rolled: (part) => !!part.result,
-    // Plus rien n'est dû : chaque tombant a déclaré, et chacun qui TENTE le Test l'a lancé (LDB 15 l.82).
-    jetPose: (p) => rangeesDuesDeChute(p).length === 0,
-    clotures: { valider: 'toujours' },
-    cloture: (p) => (phaseDeChute(p) === 'choix' ? 'declarationsDues' : rangeesDuesDeChute(p).length ? 'jetNonLance' : null),
-    actor: (s, part) => porteurParId(s, part.id),
-    caps: { forcer: true },
-    resolve: (s, part, actor, _get, forced, p) => {
-      if (!actor || !p || part.attempt !== true || phaseDeChute(p) !== 'jet') return null;
-      const metres = metresRetenus(p, part);
-      if (forced) {
-        if (part.result?.success) return null; // rien à forcer si déjà réussi
-        const base = part.result;
-        const tr = forcedTR(jetDuTestNomme(actor, p.test), base?.roll ?? 1, base ? cibleBrute(base) : cibleDe(ligneDuTestNomme(actor, p.test, catalogueDu(s))), Math.max(0, base?.dr ?? 0));
-        return { result: fallFromTest(tr, metres) };
-      }
-      return { result: fallFromTest(jetDeLaLigne(jetDuTestNomme(actor, p.test), ligneDuTestNomme(actor, p.test, catalogueDu(s))), metres) };
-    },
-    outcome: (part) => sealOutcome(!!part.result?.success, part.result?.dr ?? 0, part.result?.roll ?? 0, part.result?.target ?? 0),
-    // Chance « +1 DR » (LDB 17 l.24) réduit la chute d'1 m de plus (LDB 15 l.82 : « pour chaque DR, 1 m
-    // de moins ») — porteur BESPOKE `dr`/`effectiveMetres` (comme `course`/`dr`), pas `sl`.
-    bonus: {
-      guard: (part) => !!part.result,
-      derive: (_s, part, _actor, p) => {
-        if (!part.result || !p) return null;
-        const dr = part.result.dr + 1;
-        return { result: { ...part.result, dr, effectiveMetres: Math.max(0, metresRetenus(p, part) - Math.max(0, dr)) } };
       },
     },
   }),

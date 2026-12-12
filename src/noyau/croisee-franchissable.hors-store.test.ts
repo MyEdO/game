@@ -5,8 +5,8 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { placeCombatant } from './monde/spawn';
 import { testScene } from '../scenes/test-fixture';
-import { draineCascade } from './cascade.testkit';
-import { phaseDeChute } from './fallMove';
+import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
+import type { CascadeStep } from './pendings';
 import { aretesUtilisables } from './aretes';
 import { GUEST_INTENTS } from './intentionsDeSiege';
 import { avecRencontres } from './monde/encounterAuthoring';
@@ -62,8 +62,10 @@ const dehors = { x: 2, y: 1 };
 
 function explorer(scene: Scene, pos: { x: number; y: number; z?: number }) {
   const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
-  banc.setState({ battle: null, party: [hero], mode: 'exploration', partyPos: pos, scene, pendingFall: null, flags: {} });
+  banc.setState({ battle: null, party: [hero], mode: 'exploration', partyPos: pos, scene, pendingCascade: null, flags: {} });
 }
+
+const courante = (): CascadeStep => { const p = banc.getState().pendingCascade!; return p.participants[p.cursor]; };
 
 /** Le refus dit au joueur (`refuserGeste`) : la bannière en combat, le journal hors combat. */
 const refusDit = (): string | undefined => {
@@ -125,27 +127,24 @@ describe('capacités d’arête d’une croisée', () => {
 describe('sauter par la croisée d’étage — exploration', () => {
   beforeEach(() => explorer(etage(), { ...dedans, z: 1 }));
 
-  it('ouvre la modale de chute existante : 4 m, arrivée à la couche basse', () => {
+  it('ouvre la déclaration de la chute volontaire : 4 m, arrivée à la couche basse', () => {
     banc.getState().franchirLArete(dehors);
-    expect(banc.getState().pendingFall).toMatchObject({ metres: 4, to: { x: 2, y: 1, z: 0 } });
-    expect(phaseDeChute(banc.getState().pendingFall!)).toBe('choix');
+    expect(courante()).toMatchObject({ kind: 'declaration-de-chute', meta: { chute: { metres: 4, to: { x: 2, y: 1, z: 0 } } } });
   });
 
   it('« Sauter » : l’atterrissage passe par `deplacerLeGroupe` — le déclencheur de la rue joue', () => {
     banc.getState().franchirLArete(dehors);
-    banc.getState().jetRegler('chute', 'tenter', false, banc.getState().party[0].id);
-    draineCascade(banc.getState);
+    draineCascade(banc.getState, 200, undefined, () => 'sauter');
     expect(banc.getState().partyPos).toEqual({ x: 2, y: 1, z: 0 });
     expect(banc.getState().flags.__trigger_rue).toBe(true);
   });
 
   it('chute amortie à 0 m : l’atterrissage passe aussi par `deplacerLeGroupe`', () => {
     banc.getState().franchirLArete(dehors);
-    const id = banc.getState().party[0].id;
-    banc.getState().jetRegler('chute', 'tenter', true, id);
-    const p = banc.getState().pendingFall!;
-    banc.setState({ pendingFall: { ...p, participants: p.participants.map((x) => (x.id === id ? { ...x, result: { success: true, roll: 5, target: 90, dr: 6, effectiveMetres: 0 } } : x)) } });
-    banc.getState().jetValider('chute');
+    avanceEtapeCascade(banc.getState, undefined, () => 'tenter');
+    expect(courante().kind).toBe('chute-volontaire');
+    avanceEtapeCascade(banc.getState, () => 1);
+    expect(banc.getState().pendingCascade, 'DR ≥ 4 : ni Dégâts ni 1d10').toBeNull();
     expect(banc.getState().partyPos).toEqual({ x: 2, y: 1, z: 0 });
     expect(banc.getState().flags.__trigger_rue).toBe(true);
   });
@@ -219,7 +218,7 @@ describe('enjamber la croisée — combat', () => {
     expect(b.movementUsed).toBe(2);
     expect(b.acted).toBe(false);
     expect(b.movedPreAction).toBe(true);
-    expect(banc.getState().pendingFall).toBeNull();
+    expect(banc.getState().pendingCascade).toBeNull();
   });
 
   it('le coût suit l’allège de CETTE croisée : 3 m à ½ vitesse (2 m/case → 3), soit 1 + 3 cases', () => {
@@ -261,6 +260,12 @@ describe('enjamber la croisée — combat', () => {
 });
 
 describe('sauter par la croisée : la rue lance une rencontre', () => {
+  /** Les 1d10 de chute de la séquence en cours : `[tombant, mètres, but]`. */
+  const desChute = () => {
+    const p = banc.getState().pendingCascade;
+    return (p?.participants ?? []).filter((e) => e.kind === 'chuteDe').map((e) => [e.actorId, e.meta?.chuteMetres, p!.purpose]);
+  };
+
   it('la rencontre s’ouvre AVANT le dé de chute : la perte frappe le combattant, reportée au groupe en fin de combat', () => {
     const sc = avecRencontres(etage(), [{ id: 'enc-rue', enemies: [{ creature: { id: 'mutant' }, pos: { x: 3, y: 0 } }] }]);
     sc.triggers = [{ ...piege(2, 1), flow: flowFromEffects([{ type: 'startCombat', encounter: { id: 'enc-rue' } }]) }];
@@ -268,7 +273,10 @@ describe('sauter par la croisée : la rue lance une rencontre', () => {
     const hero = banc.getState().party[0];
     const avant = hero.wounds.current;
     banc.getState().franchirLArete(dehors);
-    banc.getState().jetRegler('chute', 'tenter', false, hero.id);
+    avanceEtapeCascade(banc.getState, undefined, () => 'sauter');
+    expect(banc.getState().battle, 'la rencontre est ouverte').not.toBeNull();
+    expect(desChute(), 'le dé de chute attend, dans la séquence du combat').toEqual([[hero.id, 4, 'combat']]);
+    expect(banc.getState().battle!.combatants.find((c) => c.id === hero.id)!.wounds.current, 'rien n’est encaissé avant le dé').toBe(avant);
     draineCascade(banc.getState);
     const s = banc.getState();
     expect(s.battle).not.toBeNull();
@@ -287,8 +295,11 @@ describe('sauter par la croisée : la rue lance une rencontre', () => {
     banc.setState({ party: [...banc.getState().party, second] });
     const [a, b] = banc.getState().party;
     banc.getState().franchirLArete(dehors);
-    banc.getState().jetRegler('chute', 'tenter', false, a.id);
-    banc.getState().jetRegler('chute', 'tenter', false, b.id);
+    avanceEtapeCascade(banc.getState, undefined, () => 'sauter');
+    expect(banc.getState().battle, 'une déclaration due : pas encore de rencontre').toBeNull();
+    avanceEtapeCascade(banc.getState, undefined, () => 'sauter');
+    expect(banc.getState().battle, 'la rencontre est ouverte').not.toBeNull();
+    expect(desChute(), 'les deux dés de chute attendent, dans la séquence du combat').toEqual([[a.id, 4, 'combat'], [b.id, 4, 'combat']]);
     draineCascade(banc.getState);
     const s = banc.getState();
     expect(s.battle).not.toBeNull();

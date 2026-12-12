@@ -4,7 +4,7 @@ import { Scene, WallSeg, wallIsOpen, edgeOf, heightAt, surfaceDAtterrissage, cli
 import { gradeBetween } from './monde/relief';
 import { aretesA } from './monde/wallIndex';
 import type { Pt } from './monde/path';
-import type { PendingFall, TombantParticipant } from './pendings';
+import type { ChuteVolontaire } from './pendings';
 import { rule } from '../engine/policy';
 import { climbMovementCost } from '../engine/movement';
 
@@ -119,25 +119,10 @@ export function mouvementDeLaChute(
   return 1 + allege + descente;
 }
 
-/** Hauteur de chute RETENUE pour CE tombant (LDB 15 l.82) — la SEULE lecture de la hauteur d'une
- *  chute volontaire : la spec du Test (`rollFlowSpecs.fall`) et la résolution de l'étape (`store`
- *  `settleFall`) passent par elle. */
-export function metresRetenus(p: PendingFall, part: TombantParticipant): number {
-  if (!part.suspendre) return p.metres;
-  if (p.suspendu === undefined) throw new Error(`metresRetenus : ${part.id} se suspend sans hauteur de suspension offerte`);
+/** Hauteur de chute RETENUE pour CE tombant (LDB 15 l.82 ; EDO 01 l.231) — la SEULE lecture de la hauteur d'une
+ *  chute volontaire, lue par son règlement (`gesteDArete.reglerLaChute`) et par l'enjeu de sa bande. */
+export function metresRetenus(p: Pick<ChuteVolontaire, 'metres' | 'suspendu'>, tombant: ChuteVolontaire['tombants'][number]): number {
+  if (!tombant.suspendre) return p.metres;
+  if (p.suspendu === undefined) throw new Error(`metresRetenus : ${tombant.id} se suspend sans hauteur de suspension offerte`);
   return p.suspendu;
 }
-
-/** PHASE d'une chute volontaire, DÉRIVÉE de l'état : `'choice'` tant
- *  qu'une rangée n'a pas déclaré ses DEUX axes — le Test (`attempt`) et, quand la suspension est offerte,
- *  la hauteur (`suspendre`) —, `'roll'` ensuite. */
-export function phaseDeChute(p: PendingFall): 'choix' | 'jet' {
-  return p.participants.some((x) => doitDeclarer(p, x)) ? 'choix' : 'jet';
-}
-
-const doitDeclarer = (p: PendingFall, x: TombantParticipant): boolean => x.attempt === null || (p.suspendu !== undefined && x.suspendre == null);
-
-/** Les rangées DUES d'une chute, dans l'ordre de sa phase (`phaseDeChute`) : celles qui n'ont pas déclaré, puis celles
- *  qui tentent le Test sans l'avoir jeté. */
-export const rangeesDuesDeChute = (p: PendingFall): TombantParticipant[] =>
-  p.participants.filter((x) => (phaseDeChute(p) === 'choix' ? doitDeclarer(p, x) : x.attempt === true && !x.result));

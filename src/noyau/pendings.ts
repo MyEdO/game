@@ -510,37 +510,6 @@ export interface PendingRun {
   result: import('../engine/movement').IssueDeCourse | null;
   rerolled?: boolean;
 }
-/** Chute VOLONTAIRE en attente (LDB 15 l.82 ; EDO 01 l.231) : posée par `franchirLArete` (case de départ en
- *  bordure d'une falaise, `noyau/fallMove.planFranchissement`) vers `to` (case d'atterrissage, couche
- *  comprise), hauteur RÉELLE `metres` (relief). Étape À PARTICIPANTS : UNE rangée par TOMBANT, chacune déclare son choix pré-jet. La PHASE
- *  (`'choix' | 'jet'`) se DÉRIVE de l'état par `phaseDeChute` (`noyau/fallMove.ts`), jamais stockée
- *  ni déduite au site UI (#1117). `initiateurId` = qui a ouvert le geste (le meneur en exploration,
- *  l'actif en combat) : propriétaire de la fenêtre (Confirmer / Annuler). */
-export interface PendingFall extends MultiPending<TombantParticipant> {
-  /** Test de chaque tombant qui le tente : fiche `chute`, posé à l'ouverture (`testDeRegle`). */
-  test: TestNomme;
-  to: Pt;
-  metres: number;
-  /** Hauteur de chute de qui SE SUSPEND d'abord (EDO 01 l.231), offerte par `planFranchissement`
-   *  seulement sous `metres` ; absente = aucun axe de hauteur. */
-  suspendu?: number;
-  /** Allège (m) de la croisée franchissable par laquelle passe le saut (`WallSeg.allege`) : elle se
-   *  paie (`mouvementDeLaChute`). Absente = saut hors croisée. */
-  allege?: number;
-  initiateurId: string;
-}
-/** Un TOMBANT d'une chute volontaire (`PendingFall`) — `id` = le combattant qui tombe. `attempt` = sa
- *  DÉCLARATION (LDB 15 l.82) : `null` = non déclarée (les jets restent verrouillés tant qu'une rangée
- *  ne l'est pas), `false` = chute PLEINE sans Test (rangée résolue sans jet, comme `declared === 'passer'`),
- *  `true` = le Test de `PendingFall.test`. */
-export interface TombantParticipant extends RollParticipant {
-  attempt: boolean | null;
-  /** Axe HAUTEUR (EDO 01 l.231), présent quand `PendingFall.suspendu` est offert : `null` = non déclaré,
-   *  `true` = se suspend d'abord (chute de `suspendu`), `false` = saute de toute la hauteur. */
-  suspendre?: boolean | null;
-  result: import('../engine/movement').IssueDeChute | null;
-  rerolled?: boolean;
-}
 /** Un contributeur au Test d'équipage de MANŒUVRE (MDG 14) : un marin à un rôle, son jet propre. PJ →
  *  interactif (Chance/Résilience sur SON jet) ; marin PNJ → témoin (`interactive:false`, auto-roulé à l'ouverture). */
 export interface ShipManeuverParticipant extends RollParticipant {
@@ -1302,6 +1271,18 @@ export type CounterDeclaration = 'solo' | 'soutenu' | 'passer';
  *  l.162 */
 export interface DeclarationDeContreSort { id: string; choix?: CounterDeclaration }
 
+/** Une chute volontaire en cours de déclaration, posée par `franchirLArete` : la case `to` et la hauteur `metres` du
+ *  saut (`planFranchissement`), la hauteur `suspendu` de qui se suspend d'abord, l'allège franchie, qui l'a ouverte, et
+ *  chaque tombant avec sa déclaration, absente tant qu'il n'a pas déclaré. LDB 15 l.82 ; EDO 01 l.231 */
+export interface ChuteVolontaire {
+  to: Pt;
+  metres: number;
+  suspendu?: number;
+  allege?: number;
+  initiateurId: string;
+  tombants: readonly { id: string; tenter?: boolean; suspendre?: boolean }[];
+}
+
 
 /** Issue du Test d'OPPOSITION d'UNE cible contre l'incantation figée (résist FM/Int ou contact Bagarre). */
 export interface OppositionOutcome {
@@ -1643,7 +1624,7 @@ export interface CascadeStepMeta {
     | OpposedFreeze | FreeAttackFreeze | BladeTrapFreeze | ManeuverDefenseFreeze | IdentitesDuChoix | EffectSource
     | import('./verdictsDInterlude').CibleDeDressage | import('./restFlow').RepriseDuRepos | import('./recolte').EtatDeRecolte | ColonnesDeMutation
     | readonly import('./bourseFlow').ObjetsDuPrix[] | readonly import('./etatsDesLieux').FretDuPrix[]
-    | DispersionDifferee | DesarmementEnSuspens | readonly DeclarationDeContreSort[] | undefined;
+    | DispersionDifferee | DesarmementEnSuspens | readonly DeclarationDeContreSort[] | ChuteVolontaire | undefined;
   /** DÉCLARE que cette étape fait ATTENDRE sa conséquence à un jet ou à un choix (#1508, #4011) : le lot, la pile,
    *  le coup ou l'étape dont l'application l'a poussée lui confie SA SUITE (`apresSuite`) au lieu de continuer
    *  par-dessus. Posé par les mints (`operationsDe`, les dés de monde de `pousserUnDeDuMonde`, `chuteDe`, `nombreDAttaquesSubies`, `testDeclenche`,
@@ -1684,6 +1665,9 @@ export interface CascadeStepMeta {
   /** Les candidats au Contre-sort de l'incantation figée, déclarés ou non, que la chaîne des déclarations transmet
    *  jusqu'à la bande des jeteurs. LDB 46 l.156, l.162 */
   contreSort?: readonly DeclarationDeContreSort[];
+  /** La chute volontaire que la chaîne des déclarations transmet jusqu'à la bande des tombants qui tentent le Test.
+   *  LDB 15 l.82 ; EDO 01 l.231 */
+  chute?: ChuteVolontaire;
   /** Donnée de la rangée de l'incident de bête (LDB 22 l.24, l.103). */
   incidentDeBete?: [Extract<GameOp, { op: 'incidentDeBete' }>];
   /** UID de la possession de la bête liée à l'étape : celle que vise le Test d'incident, celle dont la table des suites
