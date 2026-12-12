@@ -1,0 +1,86 @@
+/* La scène de trajet. Les couches de dessin partagent le même cadre et les mêmes jetons
+   quelle que soit la voie. MyEdO/game#5236, #6504. */
+.route-voyage {
+  --ciel-aube-haut:#253041; --ciel-aube-horizon:#c8a07b; --ciel-aube-bas:#766877;
+  --ciel-jour-haut:#334d63; --ciel-jour-horizon:#dec999; --ciel-jour-bas:#a39878;
+  --ciel-soir-haut:#261d35; --ciel-soir-horizon:#b47051; --ciel-soir-bas:#744148;
+  --ciel-nuit-haut:#060819; --ciel-nuit-horizon:#434d80; --ciel-nuit-bas:#212039;
+  --brume-aube:#ebc5ad; --brume-jour:#b0bbbe; --brume-soir:#b07772; --brume-nuit:#636898;
+  --astre:#fff0c1; --astre-halo:#ffce81; --lune:#f5edd6; --nuage:#807585; --nuage-jour:#d0d4c9;
+  --colline:#1d1928; --colline-jour:#5b6449; --colline-loin:#454451; --crete:#211b23;
+  --montagne:#272439; --montagne-jour:#777875; --lisiere:#141829; --route:#ab8664;
+  --sous-bois:#131616; --feuillu:#1f352a; --sapin:#0e1618; --talus:#241e21; --herbe:#47422d;
+  --eau:#48666c; --accent:#8e2719; --bg:#09090d; --ink:#191219; --shadow-ink:#09070b;
+  --gold2:var(--or-eclat); --laiton-clair:var(--or-moyen); --laiton-sombre:var(--laiton-ombre);
+  --parchment:var(--parchemin); --lueur-de-table:#e49846;
+}
+.route-voyage .paysage-route { position:absolute; inset:0; pointer-events:none; }
+.route-voyage .paysage-route svg { display:block; width:100%; height:100%; }
+.route-voyage .place-cadre > .cadre.pan > .fond { overflow-wrap:anywhere; gap:6px; }
+.route-voyage .place-cadre > .cadre.pan > .fond > * { flex:none; }
+.route-voyage .jour-route { display:flex; gap:12px; align-items:center; height:100%; }
+.route-voyage .jour-route > svg { width:56px; flex:none; }
+.route-voyage .temps-du-jour .fond { padding:5px 16px; }
+.route-voyage .temps-route { display:flex; gap:6px; font-size:14px; align-items:center; font-style:italic; }
+.route-voyage .temps-route svg { width:16px; height:16px; }
+.route-voyage .trace-route { width:100%; height:120px; }
+.route-voyage .trace-route text { text-anchor:middle; font:bold 12px Spectral,serif; font-variant:small-caps; fill:var(--chene); }
+.route-voyage .trace-route :is(line,circle,.rose-route) { stroke:var(--chene); fill:var(--ivoire); }
+.route-voyage .trace-route .rose-route { opacity:.65; fill:none; }
+.route-voyage .trace-route .reste { stroke-dasharray:5 4; }
+.route-voyage .trace-route .fait { stroke:var(--accent); stroke-width:2; }
+.route-voyage .trace-route .ici { fill:var(--accent); }
+.route-voyage .carte-route .fond { justify-content:center; }
+.route-voyage .carte-route .ruban { max-width:94%; text-align:center; font-size:14px; }
+.route-voyage .poste-route { display:flex; flex-wrap:wrap; gap:4px; align-items:center; padding:6px 0; }
+.route-voyage .poste-route + .poste-route { border-top:1px solid var(--filet-encre); }
+.route-voyage .poste-route > :first-child { flex-basis:100%; }
+
+.route-voyage [data-zone="fenetre.gestes"] .plaque { width:100%; }
+.route-voyage [data-zone="route.cadence"] { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:auto; }
+.route-voyage [data-zone="route.cadence"] [data-element="choix"] { flex:auto; }
+.route-voyage .place-cadre .plaque:not(.carte) { max-width:100%; height:auto; }
+.route-voyage .place-cadre .plaque:not(.carte)>div { white-space:normal; min-height:28px; padding-block:4px; }
+.route-voyage .place-cadre .plaque[aria-pressed=true]:not(.carte) { box-shadow:0 0 0 2px var(--or-eclat); }
+
+
+.route-voyage .jalons-route { position:absolute; color:var(--ivoire); text-shadow:0 1px 3px var(--bg); font-size:13px; font-variant:small-caps; }
+.route-voyage .jalons-route::before { content:""; position:absolute; inset:50% 0 auto; height:2px; background:var(--parchemin); box-shadow:0 1px 4px var(--bg); }
+.route-voyage [data-repere] { position:absolute; top:50%; padding-top:5px; white-space:nowrap; }
+.route-voyage [data-repere]::before { content:""; position:absolute; top:-3px; left:-4px; width:8px; height:8px; background:var(--or-eclat); border:1px solid var(--chene); border-radius:50%; }
+.route-voyage [data-repere="ici"]::before { top:-10px; transform:rotate(45deg); border-radius:0; }
+.route-voyage [data-repere="arrivee"] { text-align:right; left:auto!important; right:0; }
+.route-voyage [data-repere="arrivee"]::before { left:auto; right:-4px; }
+.route-voyage [data-repere] svg { width:16px; height:16px; transform:translate(-50%,-26px); }
+.route-voyage .recit-route .fond { justify-content:safe center; text-align:center; gap:10px; }
+.route-voyage .recit-route [data-id="recit/issue"] .glose { font-size:24px; font-weight:bold; }
+.route-voyage .recit-route [data-zone="fenetre.gestes"] { max-width:320px; margin-inline:auto; width:100%; }
+@media (max-width:899px) {
+  .route-voyage .scene-fixe { display:flex; flex-direction:column; gap:4px; }
+  .route-voyage .paysage-route { position:fixed; }
+  .route-voyage .jalons-route { position:relative; margin:0 22px 14px; width:auto!important; inset:auto!important; height:auto!important; }
+  .route-voyage .jalons-route { min-height:44px; }
+  .route-voyage .place-cadre { min-width:0; }
+  .route-voyage .place-cadre > .cadre.pan > .fond { max-height:60vh; }
+  .route-voyage .place-cadre:has(.ordres-route) { order:1; }
+  .route-voyage .place-cadre:has(.carte-route) { order:2; }
+  .route-voyage .jalons-route { order:3; }
+  .route-voyage .place-cadre:has(.socle-compagnie) { order:4; }
+  .route-voyage .ruban { max-width:92%; }
+}
+.route-voyage [data-zone]:empty { display:none; }
+.route-voyage .poste-route [data-element="jet"] { flex-grow:1; display:flex; flex-wrap:wrap; gap:4px; align-items:center; }
+.route-voyage .poste-route [data-element="jet"] > .rub { font-variant:normal; letter-spacing:0; }
+.route-voyage .poste-route .plaque { max-width:100%; overflow-wrap:normal; }
+.route-voyage .poste-route > .plaque > div { font-size:14px; padding-inline:9px; }
+.route-voyage .jour-route .nom-propre { font-size:27px; }
+.route-voyage .socle-compagnie > .fond { padding:9px 10px; }
+.route-voyage .socle-compagnie .rang-heros > [data-zone] > [data-entite] { width:100%; min-width:0; height:100%; }
+.route-voyage .socle-compagnie .carte { height:100%; width:100%; }
+.route-voyage .carte-route .fond { padding:20px 10px 8px; }
+.route-voyage .ordres-route .fond { padding-top:21px; }
+.route-voyage .relief-route { fill:none; stroke:var(--rouille); stroke-width:.8px; opacity:.38; }
+.route-voyage .recit-route [data-zone="fenetre.corps"] { display:grid; gap:9px; }
+.route-voyage .recit-route [data-zone="fenetre.corps"] .glose { font-size:17px; line-height:1.35; }
+.route-voyage .postes-route { align-self:flex-start; max-height:100%; }
+.route-voyage .postes-route > .fond { min-height:84px; }

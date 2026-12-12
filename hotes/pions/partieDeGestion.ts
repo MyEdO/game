@@ -56,7 +56,7 @@ export function vueDeGestion(o: Partie, panneau: PanneauDeLHote, refusDuJeu: Ges
   if (etat.interlude) {
     zones['exploration.gestes'] = [];
     zones['groupe.gestes'] = [];
-    zones['groupe.heros'] = lieu || montrerGroupe || disposition === 'marchand' || disposition === 'marcheDeTerre' || disposition === 'port'
+    if (disposition !== 'repos') zones['groupe.heros'] = lieu || montrerGroupe || disposition === 'marchand' || disposition === 'marcheDeTerre' || disposition === 'port'
       ? zones['groupe.heros'].map((h) => ({ ...h, elements: h.elements.filter((e) => e.type !== 'bouton' || 'fiche' in e.jeu) }))
       : [];
   }
@@ -105,7 +105,9 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
         zones: { ...z, 'groupe.titre': titres },
       });
     }
-    const { zones } = vue();
+    const courante = vue();
+    if (courante.disposition) return afficher({ ...courante, refus });
+    const { zones } = courante;
     // L'ordre de marche se change sur le membre concerné, sans recopier la liste des noms en tête.
     const exploration = zones['exploration.gestes'];
     const meneur = (b: typeof exploration[number]) => 'suite' in b.jeu && b.jeu.suite.length === 1

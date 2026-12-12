@@ -15,6 +15,18 @@ Depuis l’accueil, **Lustrie** ouvre le roguelite dans `roguelite/`. Le menu de
 
 [Comptoir](comptoir.jpg) · [Interlude](semaine.jpg) · [Carte](carte.jpg) · [Fouille sur téléphone](site-mobile.jpg) · [Marché](marche.jpg)
 
+## Acheter et vendre
+
+La halle et le port partagent le même registre de cargaison. Choisir le négociant puis le porteur et la quantité. Pour vendre, ouvrir le lot chargé. Les commandes de vente, de braderie et de transfert restent soumises aux conditions du moteur. L’échoppe traite séparément les possessions des héros et le paiement du panier.
+
+| Achat en halle | Vente du lot |
+| --- | --- |
+| [![Devis du bois](halle-achat.jpg)](halle-achat.jpg) | [![Bois de la cogue](halle-vente.jpg)](halle-vente.jpg) |
+
+La [recette de commerce](../../../projets/roguelite/recette/commerce.mjs) utilise la graine 2 et une avance de test de 100 CO pour montrer l’achat de 20 Enc. de bois à Swamp Town. La partie normale ne reçoit pas cette avance. Le [jet opposé](marchandage.jpg) prend la place du groupe. Les décisions du [résultat](marchandage-jet.jpg) restent jouables sur la même scène.
+
+Au port de la colonie, la cogue donne accès au [négoce](port-negoce.jpg), au [chantier](port-chantier.jpg), au [recrutement](port-recrutement.jpg) et à [l’avitaillement](port-avitaillement.jpg).
+
 ## Progression
 
 La colonie établie atteint **Taille 2 et Richesse 2**. La partie continue après l’annonce. Une ruine annoncée peut détruire la colonie à l’interlude suivant. Une déroute sur un site ramène la compagnie avec ses pertes. En cas de perte de toute la compagnie, un premier renfort de secours permet de repartir. Le relais assure les recrutements suivants.

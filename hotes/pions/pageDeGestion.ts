@@ -7,7 +7,9 @@ import { ajusterLaScene } from '../kit/ecran';
 import { bouton, brancherLesElements, dessinerLesElements, rangDeLEntite, type DessinsDeLHote, type GesteDePage } from '../kit/elements';
 import { monterLeGabarit } from '../kit/gabarits';
 import { cadre, esc, onglets } from '../kit/kit';
-import { commerce, contexteDuMarche, lieuDeCommerce, marchandage, repriseDuMarche, type Commerce } from '../kit/commerce';
+import { commerce, lieuDeCommerce, suiteDuCommerce, repriseDuMarche, type Commerce } from '../kit/commerce';
+import { halteDeNuit } from '../kit/nuit';
+import { routeDeVoyage } from '../kit/route';
 import { etapeDuComptoir } from '../kit/comptoir';
 import { menuDePartie } from '../kit/menuDePartie';
 import { glose, rubrique } from '../kit/textes';
@@ -54,7 +56,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote) {
     if (combatOuvert()) return;
     if (negoce) {
       const cible = (ev.target as Element).closest<HTMLElement>('[data-negoce]');
-      if (cible && !cible.matches(':disabled')) {
+      if (cible && !cible.matches(':disabled') && !cible.closest('[inert]')) {
         negoce.selection = cible.dataset.negoce ?? '';
         afficher(negoce.page);
         if (window.innerWidth < 900) vue.querySelector('.compte')?.scrollIntoView({ block: 'nearest' });
@@ -78,8 +80,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote) {
     const message = avis ? `<div class="refus" role="alert">${avis}</div>` : '';
     if (v.type === 'panneau') {
       const type = commerce(v.disposition);
-      const contexte = negoce ? contexteDuMarche(negoce.page.zones, negoce.selection) : undefined;
-      const bas = type ? '' : marchandage(v.zones, dessins, contexte);
+      const bas = type ? '' : suiteDuCommerce(v.zones, dessins, v.disposition, negoce?.page.zones, negoce?.selection);
       if (type) negoce = { type, page: v, selection: negoce?.type === type ? negoce.selection : '' };
       if (type || bas) {
         vue.innerHTML = negoce ? lieuDeCommerce(negoce.type, negoce.page.zones, dessins, negoce.selection, message, bas)
@@ -110,6 +111,13 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote) {
         return poserLaVue(vue, 720);
       }
       if (v.type === 'panneau') {
+        const trajet = halteDeNuit(v.zones, dessins, v.disposition, message)
+          || routeDeVoyage(v.zones, dessins, v.disposition ?? '', message);
+        if (trajet) {
+          vue.innerHTML = trajet;
+          taille?.observe(vue.querySelector('.ecran-plein')!);
+          return poserLaVue(vue, 720);
+        }
         const panneaux = dessinerLesZones(v.etape ? { ...v.zones, 'groupe.heros': [] } : v.zones, dessins);
         vue.innerHTML = message + (v.etape ? etapeDuComptoir(panneaux, v.zones['groupe.heros'], dessins, v.etape.fond) : panneaux);
         return poserLaVue(vue);

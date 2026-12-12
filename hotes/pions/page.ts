@@ -6,7 +6,7 @@
  * de la page (`installerLaPage`) : ses préférences, les textures du kit, ses survols, puis, à chaque vue rendue, son glossaire et sa scène
  * posée à l'écran.
  */
-import { apparenceDuCombattant, combattantDeLEcran } from '../../src/hote/projection';
+import { apparenceDuCombattant, combattantDeLEcran, dessinDuPaysage } from '../../src/hote/projection';
 import { motifsDesPlans } from '../../src/hote/elements';
 import { dessinDeLIcone } from '../../src/hote/icones';
 import { chargerLesPreferences } from '../../src/hote/preferences';
@@ -30,7 +30,7 @@ export function racineDeLaPage(): HTMLElement {
 export const dessinsDeLaPage = (etat: () => Parameters<typeof combattantDeLEcran>[0]): DessinsDeLHote => ({
   icone: dessinDeLIcone,
   fond: () => '',
-  paysage: () => '',
+  paysage: dessinDuPaysage,
   portrait: (id) => {
     const c = garanti(combattantDeLEcran(etat(), id), id, 'combattant d’un portrait');
     const camp = c.kind === 'heros' ? 'heros' : 'ennemi';

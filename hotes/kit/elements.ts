@@ -189,11 +189,15 @@ function partsDeLEntite(e: Entite, d: DessinsDeLHote) {
  *  pressé, fermé de son refus en bulle) ; son portrait ou son icône au portrait, ses lignes en sous-titre, ses autres
  *  éléments au corps ; ses boutons suivants en plaques petites, hors de la carte. MyEdO/game#5236 */
 export function carteDeLEntite(e: Entite, d: DessinsDeLHote): string {
-  const { boutons: [principal, ...autres], portrait, sous, corps } = partsDeLEntite(e, d);
+  // Une puce interactive est elle-même un bouton. Dans le bouton de la carte, le navigateur
+  // fermerait le socle prématurément. Les gestes annexes se posent à côté de la carte.
+  const puces = e.elements.filter((x) => x.type === 'puce' && x.jeu);
+  const elements = e.elements.filter((x) => !puces.includes(x));
+  const { boutons: [principal, ...autres], portrait, sous, corps } = partsDeLEntite({ ...e, elements }, d);
   const geste = principal
     ? { attrs: gesteDuBouton(principal), armee: principal.presse, fermee: principal.refus !== null, titre: esc(principal.refus ?? principal.detail ?? '') }
     : { attrs: '' };
-  return `<div ${nomme('entite', e.id, e.ton)} data-entite>${carte({ nom: esc(e.nom), sous, portrait, corps, ...geste })}${autres.map((b) => bouton(b, d, 'petite')).join('')}</div>`;
+  return `<div ${nomme('entite', e.id, e.ton)} data-entite>${carte({ nom: esc(e.nom), sous, portrait, corps, ...geste })}${autres.map((b) => bouton(b, d, 'petite')).join('')}${dessinerLesElements(puces, d)}</div>`;
 }
 
 /** L'entité `e` au `rang` du kit, une ligne compacte : son portrait ou son icône, son nom, ses lignes en sous-titre, ses

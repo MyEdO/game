@@ -21,3 +21,20 @@
   .commerce [data-zone="fenetre.gestes"] { order:1; position:sticky; bottom:0; }
   .commerce .place-cadre .ruban { max-width:90%; }
 }
+.commerce .decision-commerciale .fond { text-align:center; justify-content:safe center; }
+.commerce .decision-commerciale [data-element="choix"] { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
+.commerce .decision-commerciale [data-element="choix"] > :first-child { width:100%; }
+@media (max-width:899px) {
+  .commerce .scene-fixe:has(> .marchandage) > [inert]:not(.decor-du-marche) { display:none; }
+}
+.commerce .libelle-valeur.courante { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:baseline; }
+.commerce .libelle-valeur.courante > :first-child { white-space:normal; overflow-wrap:anywhere; }
+.commerce .libelle-valeur.courante > .valeur { position:static; text-align:right; max-width:208px; white-space:normal; }
+.commerce .negociant .libelle-valeur.courante > .valeur { white-space:nowrap; }
+@media (max-width:480px) {
+  .commerce .negociant, .commerce .place-cadre .fond > * { min-width:0; max-width:100%; }
+  .commerce .libelle-valeur.courante { grid-template-columns:minmax(0,1fr); gap:0; }
+  .commerce .libelle-valeur.courante > .valeur { text-align:left; max-width:100%; }
+  .commerce :is(.services,.negociants,.compte) .rub { white-space:normal; }
+  .commerce :is(.services,.negociants,.compte) :is(.champ,form) { display:grid; grid-template-columns:minmax(0,1fr); width:auto; }
+}

@@ -61,7 +61,7 @@ function catalogueDeLustrie(): string[] {
     const rangee = entreeDe('citesTemples', id, cat);
     if (!rangee) throw new Error('Rangée absente du catalogue de Lustrie ' + id);
     return rangee;
-  }).sort((a, b) => a.min - b.min);
+  }).sort((a, b) => (a.min ?? 0) - (b.min ?? 0));
   const maitres = tableau(['Découverte', 'Site connu', 'Maître facultatif'], decouvertes.map(({ id, label }) => {
     const lieux = sites.filter((p) => p.site?.rangee === id).map((p) => p.label);
     const combat = rencontreDuSite(id, POSTES.length, cat);

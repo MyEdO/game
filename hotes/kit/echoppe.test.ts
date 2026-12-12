@@ -20,7 +20,7 @@ const entite = (id: string, nom: string, elements: Entite['elements']): Entite =
 const prix = 'fenetreChoisir@marchand#baisserLePrix';
 const repartir = 'fenetreChoisir@marchand#repartition';
 const zones: Parameters<typeof pagesDeLEchoppe>[0] = {
-  'fenetre.titre': [{ type: 'ligne', id: 'titre', texte: 'Échoppe', ton: 'neutre', detail: null }],
+  'fenetre.titre': [{ type: 'ligne', id: 'titre', texte: 'Échoppe', ton: 'neutre', detail: null, touche: null }],
   'fenetre.corps': [
     { type: 'puce', id: 'bourse', libelle: 'Bourse', valeur: '8 CO', ton: 'neutre', detail: null, jeu: null },
     entite('etal/divers', 'Divers', [

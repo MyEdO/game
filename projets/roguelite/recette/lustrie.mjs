@@ -15,8 +15,15 @@ try {
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), nom);
   };
   const commande = (id) => clic(`[data-commande^="${id}"]:enabled`);
+  const vues = new Set();
   const avancer = async (jusqua = '[data-commande]:visible') => {
     for (let i = 0; i < 80; i++) {
+      const scene = await p.locator('.route-voyage').evaluateAll((els) => els[0]?.dataset.voie);
+      const nom = scene ?? (await p.locator('.halte-de-nuit').count() ? 'nuit' : '');
+      if (nom && !vues.has(nom)) {
+        await capture(nom);
+        vues.add(nom);
+      }
       const alertes = await p.locator('[role=alert]:visible').allTextContents();
       assert.deepEqual(alertes, []);
       if (await p.locator(jusqua).count()) return;
@@ -71,6 +78,7 @@ try {
     await partir('colonie-de-lustrie');
     await avancer('.interlude');
     await capture('retour');
+    for (const nom of ['terre', 'nuit', 'recit']) assert.ok(vues.has(nom), nom);
     assert.deepEqual(erreurs, []);
   } catch (e) {
     console.error((await vue()).slice(0, 480), erreurs);

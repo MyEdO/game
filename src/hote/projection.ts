@@ -161,6 +161,7 @@ import {
   type DessinDeLaCoiffure,
   type DessinDeLaPiece,
   type SilhouetteDeLaRace,
+  COUCHES_DE_PAYSAGE,
 } from '../noyau/index';
 
 /** La boîte `b` du plan `monde`, au repère de son cadre, ne coupe-t-elle aucun nom montré au niveau d'indice `niveau`,
@@ -1166,4 +1167,9 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
     refus: etat.refus,
     journal,
   };
+}
+
+/** Le décor de la scène, dans l’ordre des plans sélectionnés par le voyage ou la halte. */
+export function dessinDuPaysage(couches: readonly string[]): string {
+  return couches.map((id) => COUCHES_DE_PAYSAGE[id]?.svg ?? '').join('');
 }

@@ -3,7 +3,7 @@ import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import { halle } from './halle';
 import { CADRES, cadreA, cartoucheAuTitre, ecran, place } from './ecran';
 import { carteDeLEntite, dessinerLesElements, gesteDuBouton, type DessinsDeLHote } from './elements';
-import { esc, retour } from './kit';
+import { cadre, esc, retour } from './kit';
 import { decorDuMarche } from './decorDuMarche';
 import { pagesDuPort } from './port';
 import { pagesDeLEchoppe } from './echoppe';
@@ -39,7 +39,18 @@ export function lieuDeCommerce(type: Commerce, zones: ZonesDeLEcran, d: DessinsD
   return `<div class="commerce" data-commerce="${type}">${ecran({ nom: titre, cadres, socle: bas ? undefined : { cartes } })}</div>`;
 }
 
-export { marchandage };
+export function suiteDuCommerce(z: ZonesDeLEcran, d: DessinsDeLHote, disposition: string | undefined, precedente?: ZonesDeLEcran, choix = '') {
+  const contexte = precedente ? contexteDuMarche(precedente, choix) : undefined;
+  const duel = marchandage(z, d, contexte);
+  if (duel) return duel;
+  if (!precedente || !disposition?.startsWith('cascade')) return '';
+  const titre = z['fenetre.titre'].map((l) => esc(l.texte)).join(' ');
+  const contenu = (['fenetre.etape', 'fenetre.corps', 'fenetre.reglages', 'fenetre.gestes'] as const).map((id) =>
+    `<div data-zone="${id}">${dessinerLesElements(z[id], d)}</div>`).join('');
+  return `<div class="place-cadre marchandage decision-commerciale" ${place(CADRES.fenetre)}>${cadre(contenu, {
+    ruban: titre, fond: 'parchemin', classe: 'pan',
+  })}</div>`;
+}
 
 /** Le dernier devis affiché, conservé pendant les jets. Aucune estimation n’est recalculée par le dessin. */
 export function contexteDuMarche(z: ZonesDeLEcran, choix: string) {

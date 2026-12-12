@@ -2,6 +2,8 @@
 
 Ticket: #5742
 
+La [fondation](fondation.jpg) place les candidats face à la bande. Une fois la [compagnie constituée](compagnie.jpg), le recrutement rejoint les membres, les haltes sont à part et la cadence accompagne la prochaine bataille. Ouvrir la roue du menu de partie pour sauvegarder ou charger.
+
 La [maquette approuvée le 3 décembre](https://github.com/MyEdO/game/issues/6286#issuecomment-7457031817) et la page construite sont comparées à 1280 × 720. La première image est une copie JPEG du PNG `interlude-interlude-en-ville` conforme au [registre](../../../hotes/godot/cibles/validees.json). La validation visuelle de la page reste ouverte.
 
 | Maquette validée | Partie jouable |
