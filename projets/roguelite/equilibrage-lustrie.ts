@@ -126,20 +126,22 @@ function mesurer(graine: number, site: Site) {
   } finally { o.partie.fermer(); }
 }
 
-const premiere = Number(process.argv[2] ?? 1);
-const nombre = Number(process.argv[3] ?? 16);
-if (!Number.isSafeInteger(premiere) || !Number.isSafeInteger(nombre) || nombre < 1) throw new Error('Graine et nombre de parties entiers attendus');
-const cadence = preferenceDef('combat-cadence')!;
-const ancienne = cadence.get();
-try {
-  cadence.set('auto');
-  for (let i = 0; i < nombre; i++) for (const site of sites) {
-    const graine = premiere + i;
-    try {
-      console.log(JSON.stringify(mesurer(graine, site)));
-    } catch (e) {
-      console.log(JSON.stringify({ graine, site, erreur: e instanceof Error ? e.message : String(e) }));
-      process.exitCode = 1;
+if (import.meta.main) {
+  const premiere = Number(process.argv[2] ?? 1);
+  const nombre = Number(process.argv[3] ?? 16);
+  if (!Number.isSafeInteger(premiere) || !Number.isSafeInteger(nombre) || nombre < 1) throw new Error('Graine et nombre de parties entiers attendus');
+  const cadence = preferenceDef('combat-cadence')!;
+  const ancienne = cadence.get();
+  try {
+    cadence.set('auto');
+    for (let i = 0; i < nombre; i++) for (const site of sites) {
+      const graine = premiere + i;
+      try {
+        console.log(JSON.stringify(mesurer(graine, site)));
+      } catch (e) {
+        console.log(JSON.stringify({ graine, site, erreur: e instanceof Error ? e.message : String(e) }));
+        process.exitCode = 1;
+      }
     }
-  }
-} finally { cadence.set(ancienne); }
+  } finally { cadence.set(ancienne); }
+}
