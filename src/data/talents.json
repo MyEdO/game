@@ -109,7 +109,39 @@
         "perLevel": 10,
         "zeroAt": 2
       }
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "ambidextrous",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "bd1e50e6358a9e5d"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 114,
+          "note": "CRB 021 l.25"
+        },
+        "combat": {
+          "offHandPenalty": {
+            "perLevel": 0,
+            "zeroAt": 1
+          }
+        }
+      }
+    ]
   },
   {
     "id": "ame-pure",
@@ -3835,9 +3867,16 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 119,
-          "note": "CRB 021 l.232"
+          "note": "CRB 021 l.230-232"
         },
-        "combat": {}
+        "combat": {
+          "secondeArmeSansMomentum": true,
+          "paradeADeuxArmes": [
+            "dague",
+            "couteau",
+            "dague_ballock"
+          ]
+        }
       }
     ]
   },
@@ -4632,7 +4671,9 @@
           "page": 124,
           "note": "CRB 021 l.498"
         },
-        "combat": {}
+        "combat": {
+          "reduitLaRecharge": true
+        }
       }
     ]
   },

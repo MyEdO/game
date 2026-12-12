@@ -56,12 +56,14 @@ describe('lectures marchandes des possessions de campagne (#2967)', () => {
     const { get, hero, item, bourse, ouvrir } = jouer(bien);
     ouvrir();
     const avant = bourse();
+    const debut = get().journal.length;
     troquer(get, { giveHeroId: hero.id, giveTrappingId: bien.id, getStockId: 'dague' });
     expect(item(bien.id)).toBeUndefined();
     expect(item('dague')?.label).toBe(findTrappingById('dague')!.label);
     expect(get().merchant!.stock).toEqual([{ id: 'dague', qty: 2 }]);
     expect(bourse()).toBe(avant);
-    expect(get().journal.map((e) => texteDe(e)).slice(-1)[0]).toContain(bien.label);
+    expect(get().journal.slice(debut).flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'possession' ? [[e.fait.cible, e.fait.valeur, 'trapping' in e.fait.objet && e.fait.objet.trapping]] : [])),
+      'le troc dit le bien cédé et le bien reçu, chez le héros cédant').toEqual([[hero.id, -1, bien.id], [hero.id, 1, 'dague']]);
   });
 
   /** L'estimation que l'Évaluation réussie de `bien` écrit : le prix et la Disponibilité de sa fiche (LDB 59 l.41). */

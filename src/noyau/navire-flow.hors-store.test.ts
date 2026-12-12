@@ -458,9 +458,12 @@ describe('Ressources de bord en grammaire (#1652 lot 3 — MDG 15)', () => {
       party: [{ ...a, items: [ration('r1'), ration('r2'), ration('r3'), ration('r4')] }, { ...b, items: [ration('r5'), ration('r6'), ration('r7')] }, { ...c, items: [] }],
       vessel: { ...get().vessel!, provisions: vivres({ [FRAIS]: 41, [PRESERVEE]: 7, [BISCUITS]: 1 }) },
     });
+    const debut = get().journal.length;
     applyEffects(get, set, [surLeNavire([{ op: 'provisions', gateesPct: 50 }])]);
     expect(quantitesDeCale(get().vessel!.provisions)).toEqual({ [FRAIS]: 21, [PRESERVEE]: 4, [BISCUITS]: 1 });
     expect(get().party.map(rations)).toEqual([2, 2, 0]);
+    expect(faitsDe(get().journal.slice(debut)).flatMap((f) => (f.genre === 'possession' ? [[f.cible, f.valeur]] : [])), 'un fait par héros, ses rations gâtées')
+      .toEqual([[a.id, -2], [b.id, -1]]);
   });
 
   it('pénurie de nourriture sans vivres d’équipage suivis : seules les rations des héros se gâtent', () => {

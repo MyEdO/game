@@ -10,7 +10,7 @@ import { ecrireActeur } from './monde/combatants';
 import type { Jeu } from './etat';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import type { CloturesDuJet } from './rollFlowSpecs';
-import { entreeDeFait, faitDArgent, type Applique } from '../engine/faits';
+import { entreeDeFait, faitDArgent, faitDePossession, objetPossede, type Applique } from '../engine/faits';
 import { garanti } from '../lib/garanti';
 import { battleRng } from './battleRng';
 import { d10, roll, rollDice } from '../engine/dice';
@@ -77,7 +77,7 @@ import {
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { evalCondition, lierLesTirages } from '../engine/flowCore';
 import { apportAtteint, avecLaBenediction, etablissementsBatis, niveauEnVue, structuresVacantes } from '../engine/croissances';
-import { contexteDeNaissanceDObjet, itemFromTrappingRef, itemFromTrappingById, recevoirLObjet } from '../engine/items';
+import { contexteDeNaissanceDObjet, itemFromTrappingRef, itemFromTrappingById, recevoirLObjet, unitesDeLObjet } from '../engine/items';
 import type { IdDeDepot } from './designations';
 import { sleepParty } from './restFlow';
 import { reglerLesGages } from './gages';
@@ -162,7 +162,7 @@ import { skillCharacteristicById } from '../engine/character';
 import { applyTalentAcquisition, maximaDesReserves, reporterLaHausseDesMaxima } from '../engine/talentEffects';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, offertASonEdition, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
-import { qualityRefLabel, refLabel, skillInstanceLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
+import { refLabel, skillInstanceLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { effectTableDie, findEffectTableById, rangeesNommees } from '../data/schemas/catalogue/effectTables';
 import { idDObjet } from '../data/schemas/catalogue/objets';
@@ -188,7 +188,7 @@ import { nomDe, nomOuAbsence } from '../engine/nom';
 import { echoppesAchetables, offresDInterlude, refusDeLOffreDuService } from './lieuFlow';
 import { libelleDAction } from './monde/usable';
 import { conclureLaPrise, offresDeCommerceDeScene } from './interactionsDExploration';
-import { entreeDeDonnee, entreeDeNarration, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeDonnee, entreeDeNarration, ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
 
 export interface InterludeHeroState {
   /** L'Événement tiré : la table de l'étape (`tableDuHeros` à l'ouverture) et le jet d100 (LDB 22 ; Lustria 87 l.7).
@@ -455,7 +455,8 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
     const it = hero ? itemFromTrappingById(o.trappingId, get().forgerUnId, undefined, contexteDeNaissanceDObjet(hero, cat), cat) : null;
     if (hero && it) {
       recevoirLObjet(hero, it, cat);
-      lines.push(ligneDeTexte(msg('if.orderDelivered', { name: nomDe(hero), label: trappingLabelOf(o.trappingId, cat) })));
+      const commande = activiteDuVerbe(hero, 'commande', cat);
+      lines.push(entreeDeFait(hero, faitDePossession(hero, objetPossede(it), unitesDeLObjet(it)), commande ? { entite: { kind: 'activite', id: commande.id } } : { libelle: msg('interlude.commande') }));
     }
   }
   const baseLeft = Math.min(3, w); // « 1/semaine, max 3 » (LDB 23 l.5)
@@ -710,8 +711,6 @@ const activitySource = (pa: PendingActivity): EffectSource | undefined =>
 
 /** Libellé d'affichage d'un trapping de catalogue par id (repli sur l'id). */
 const trappingLabelOf = (id: string, cat: Catalogue): string => entreeDe('trappings', id, cat)?.label ?? id;
-/** Libellé d'affichage d'une qualité runtime (id → label, ex. « solide » → « Solide »). */
-const craftQualLabel = (id: string, cat: Catalogue): string => qualityRefLabel({ id }, cat);
 
 /** Engage un Artisanat : Compétence Métier, matériaux payés avant l'Activité ; l'engagement n'en consomme
  *  aucune (verdict `refusDArtisanat`, que juge le choix `pratiquer`). LDB 23 l.76 */
@@ -1026,19 +1025,11 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       const { total: drDone, done, echoue } = garanti(progresDActivite(pa, cat), h.id, 'cible d’Artisanat');
       if (done) {
         const it = itemFromTrappingRef({ id: h.craft.trappingId, qualities: [...h.craft.atouts, ...h.craft.defauts].flatMap((id) => { const q = entreeDe('qualities', id, cat); return q ? [{ id: q.id }] : []; }) }, get().forgerUnId, undefined, contexteDeNaissanceDObjet(h, cat), cat);
-        if (it) {
-          recevoirLObjet(h, it, cat);
-        }
-        const atL = h.craft.atouts.map((id) => craftQualLabel(id, cat));
-        const dfL = h.craft.defauts.map((id) => craftQualLabel(id, cat));
-        const doneLabel = trappingLabelOf(h.craft.trappingId, cat);
         h.craft = undefined;
-        return {
-          lines: [ligneDeTexte(msg('if.craftDone', {
-            name: nomDe(h), label: doneLabel,
-            atouts: atL.length ? ` (${atL.join(', ')})` : '', defauts: dfL.length ? ` [${dfL.join(', ')}]` : '',
-          }))],
-        };
+        if (!it) return { lines: [] };
+        recevoirLObjet(h, it, cat);
+        const artisanat = activitySource(pa);
+        return { lines: [entreeDeFait(h, faitDePossession(h, objetPossede(it), unitesDeLObjet(it)), artisanat ? { entite: artisanat } : undefined)] };
       }
       const advanceLabel = trappingLabelOf(h.craft.trappingId, cat);
       if (echoue) { // CRB 076 l.113
@@ -1085,15 +1076,17 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       // Tuteur payé dans TOUS les cas — débité APRÈS l'écriture des PX (`depenserPx`) : la Bourse se lit
       // sur l'acteur écrit (`actorIn`).
       const tuteur = garanti(prixDeLEtape(pa, h.id), talentId, 'prix du tuteur');
+      const activite = activitySource(pa);
+      const sourceDuTuteur = activite ? { entite: activite } : undefined;
       if (pa.success) {
         // Achat jugé avant la confirmation (`refusDeConfirmerLActivite`) : sans Talent acquis, rien n'est débité.
-        const ligne = apprendreLeTalent(get, set, h, talentId, tuteur);
+        const ligne = apprendreLeTalent(get, set, h, talentId, tuteur, sourceDuTuteur);
         return { lines: ligne ? [ligne] : [] };
       }
       depenserPx(get, set, h.id, (lu) => ({ ...lu, xp: Math.max(0, (lu.xp ?? 0) - (pa.xpCost ?? 0)) })); // PX perdus en vain (échec)
       const learnFails = { ...st.learnFails };
       learnFails[talentId] = (learnFails[talentId] ?? 0) + 1; // clé = id stable du Talent, +10 à la reprise
-      payerLePrix(get, set, tuteur);
+      payerLePrix(get, set, tuteur, sourceDuTuteur);
       return {
         lines: [ligneDeTexte(msg('if.learnTalentKo', { name: nomDe(h), label: talentLabel }))],
         patch: { learnFails },
@@ -1307,7 +1300,7 @@ export function orderItem(get: Get, set: Set, heroId: string, trappingId: string
 /** Acquiert le Talent `talentId` hors carrière pour `h` (PX du Talent, effets d'acquisition), puis paie le tuteur
  *  `tuteur` ; débité APRÈS l'écriture des PX (`depenserPx`) : la Bourse se lit sur l'acteur écrit. Rend la ligne de
  *  journal, ou `null` sans Talent acquis (rien n'est débité). LDB 23 l.66-72 ; CRB 048 l.224-226 */
-function apprendreLeTalent(get: Get, set: Set, h: Combatant, talentId: string, tuteur: PrixResolu): EntreeDuJournal | null {
+function apprendreLeTalent(get: Get, set: Set, h: Combatant, talentId: string, tuteur: PrixResolu, source: SourceDuFait | undefined): EntreeDuJournal | null {
   const cat = get().catalogue;
   let r: ReturnType<typeof engineBuyTalent> = { ok: false, cost: 0 };
   depenserPx(get, set, h.id, (lu) => {
@@ -1320,7 +1313,7 @@ function apprendreLeTalent(get: Get, set: Set, h: Combatant, talentId: string, t
     return appris;
   });
   if (!r.ok) return null;
-  payerLePrix(get, set, tuteur);
+  payerLePrix(get, set, tuteur, source);
   return ligneDeTexte(msg('if.learnTalentOk', { name: nomDe(h), label: refLabel('talents', { id: talentId }, undefined, cat), cost: r.cost, tutor: formatMoney(tuteur.montant) }));
 }
 
@@ -1329,7 +1322,7 @@ function apprendreLeTalent(get: Get, set: Set, h: Combatant, talentId: string, t
 function apprentissageSansTest(get: Get, set: Set, heroId: string, def: ActivityDef, talentId: string, tuteur: PrixResolu): void {
   const h = get().party.find((x) => x.id === heroId);
   if (!h) return;
-  const ligne = apprendreLeTalent(get, set, h, talentId, tuteur);
+  const ligne = apprendreLeTalent(get, set, h, talentId, tuteur, { entite: { kind: 'activite', id: def.id } });
   if (!ligne) return;
   depenserDesActivites(get, set, heroId, def);
   get().ecrireAuJournal(ligne);
@@ -1368,7 +1361,7 @@ function entrainementStart(get: Get, set: Set, heroId: string, def: ActivityDef,
     return;
   }
   // Tuteur débité APRÈS les Augmentations : la Bourse se lit sur l'acteur écrit (`actorIn`).
-  payerLePrix(get, set, tuteur);
+  payerLePrix(get, set, tuteur, { entite: { kind: 'activite', id: def.id } });
   depenserDesActivites(get, set, heroId, def);
   get().ecrireAuJournal(ligneDeTexte(t('if.entrainementDone', { name: nomDe(h), label: opt.label, cost: r.cost, tutor: formatMoney(tuteur.montant) })));
 }

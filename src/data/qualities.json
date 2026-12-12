@@ -555,6 +555,35 @@
     }
   },
   {
+    "id": "parade",
+    "type": "qualities",
+    "label": "Parade",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "086",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "parry",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a5262cc6d89a6e45"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 304,
+      "note": "CRB 086 l.246"
+    },
+    "capabilities": {
+      "parade": true
+    }
+  },
+  {
     "id": "pistolet",
     "type": "qualities",
     "label": "Pistolet",

@@ -213,7 +213,7 @@ describe('arme au choix — à la Taille du porteur (ADE II 2 l.651 ; ADE II 2 l
     expect(armesDOgre.length).toBeGreaterThan(0);
     for (const e of jokers) {
       const groupe = e.ref.groupe?.id;
-      const attendues = armesDOgre.filter((t) => groupe === undefined || groupeDeLArme(t)?.id === groupe).map((t) => t.id);
+      const attendues = armesDOgre.filter((t) => groupe === undefined || groupeDeLArme(t, catalogueDuProcessus()) === groupe).map((t) => t.id);
       expect(new Set(valeursDeLEmplacement(e, ogre)), e.adresse).toEqual(new Set(attendues));
     }
     expect(jokers.some((e) => valeursDeLEmplacement(e, ogre).length > 0)).toBe(true);

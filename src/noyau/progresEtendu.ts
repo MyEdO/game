@@ -2,14 +2,16 @@
  * PROGRÈS d'un Test ÉTENDU après son jet (LDB 12 l.170-185 ; CRB 076 l.111-113) : UNE fonction par flux, lue par le
  * geste qui l'applique ET par la fenêtre qui l'annonce. Le pas est `extendedTestStep`.
  */
-import type { PendingExtendedTest, ExtendedTestRound } from './pendings';
+import type {
+  PendingExtendedTest,
+  ExtendedTestRound,
+} from './pendings';
 import type { PendingActivity } from './interludeFlow';
 import { cibleDe, extendedTestStep, extendedTestSteps, type Cible } from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import { reloadDRBonus } from '../engine/combatFeatures/dispatch';
 import { dispelOwnSpellDR, focalisationPour, type FocusResult, type SpellLike } from '../engine/magic';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { getTestPolicy } from '../engine/testPolicy';
 import { coeurDeLaPartie, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant, Weapon } from '../engine/types';
 
@@ -46,9 +48,11 @@ export function progresDuRound(p: PendingExtendedTest, cat: Catalogue = catalogu
 
 /** Progrès d'une recharge après le jet `jet` de `tireur` : son DR et son `reloadDRBonus` sur `arme`, depuis le cumul
  *  `avant`, vers l'Indice `indice`. Lu par l'applier de la recharge. LDB 62 l.335 ; LDB 12 l.170-185 ; MDG 12 l.462 */
-export function progresDeRecharge(jet: { success: boolean; sl: number }, avant: number, indice: number, tireur: Combatant, arme: Weapon): ReturnType<typeof extendedTestStep> {
-  const talent = jet.success ? reloadDRBonus(tireur, arme) : 0;
-  return extendedTestStep(avant, { success: jet.success, sl: jet.sl + talent }, indice, getTestPolicy().coeur);
+export function progresDeRecharge(
+  jet: { success: boolean; sl: number }, avant: number, indice: number, tireur: Combatant, arme: Weapon, cat: Catalogue = catalogueDuProcessus(),
+): ReturnType<typeof extendedTestStep> {
+  const talent = jet.success ? reloadDRBonus(tireur, arme, cat) : 0;
+  return extendedTestStep(avant, { success: jet.success, sl: jet.sl + talent }, indice, coeurDeLaPartie(cat));
 }
 
 /** Progrès d'une dissipation du Sort `sort` après le jet `jet` de l'équipe `participants` (son jeteur en tête) : son DR,

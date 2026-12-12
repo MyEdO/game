@@ -5,7 +5,7 @@
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { enumNomme, genreDArmeSchema, maniementSchema, matiereDArmureSchema, palierSchema } from '../grammaire/valeurs';
+import { enumNomme, genreDArmeSchema, matiereDArmureSchema, palierSchema } from '../grammaire/valeurs';
 import { manieAussiSchema, qualityRefSchema } from '../grammaire/reference';
 import { affinerAvecCatalogues, ref } from '../grammaire/ref';
 import { variantesPiecesSchema, varierSesPieces } from './garde-robe';
@@ -13,7 +13,7 @@ import { varianteDePiece } from '../catalogue/garde-robe';
 
 export const file = 'weaponGroups.json';
 export const famille = 'entite';
-export const VARIANT_RESOLVED_FIELDS = ['source', 'manieAussi'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['source', 'manieAussi', 'luComme'] as const;
 
 const KINDS = { weapon: 'Groupe d’arme', ammo: 'Munitions', armour: 'Armure', inventory: 'Inventaire' } as const;
 
@@ -21,14 +21,14 @@ type Kind = keyof typeof KINDS;
 
 /** CHARGE par `kind` (`espace.chargeParDiscriminant`) : seul le `kind` qui la déclare porte une clé. #3076 */
 const chargeParDiscriminant = {
-  weapon: ['combat', 'maniement', 'rendu', 'poudre', 'siege', 'lancee', 'manieAussi', 'manieLesDefensives', 'opposeSansMainSecondaire'],
+  weapon: ['combat', 'rendu', 'poudre', 'siege', 'lancee', 'manieAussi', 'luComme', 'manieLesDefensives', 'opposeSansMainSecondaire'],
   ammo: ['poudre'],
   armour: ['matiere', 'couche', 'seuil', 'teinte', 'variantesPieces'],
   inventory: [],
 } as const satisfies Record<Kind, readonly string[]>;
 /** Clés EXIGÉES de la charge (`espace.requisesParDiscriminant`). */
 const requisesParDiscriminant = {
-  weapon: ['maniement'],
+  weapon: [],
   ammo: [],
   armour: ['matiere', 'couche'],
   inventory: [],
@@ -55,7 +55,6 @@ const doc = document(
     teinte: ref('material', undefined, 'objet').optional(),
     /** Par pièce de la garde-robe, la variante que prend une pièce d'armure du Groupe (#6485). */
     variantesPieces: variantesPiecesSchema.optional(),
-    maniement: maniementSchema.optional(),
     /** #3771 */
     rendu: ref('rendu').optional(),
     /** LDB 62 l.99 ; LDB 62 l.129 */
@@ -66,6 +65,8 @@ const doc = document(
     lancee: z.literal(true).optional(),
     /** AA 08 l.194 */
     manieAussi: manieAussiSchema.optional(),
+    /** CRB 020 l.169 ; CRB 086 l.73-78 ; #6163 */
+    luComme: ref('weaponGroup').optional(),
     /** LDB 62 l.151 */
     manieLesDefensives: z.literal(true).optional(),
     /** LDB 62 l.151 ; LDB 14 l.78 */
@@ -89,12 +90,12 @@ const doc = document(
     seuil: { label: 'Palier de PA (armure)', hint: 'PA à partir desquels une armure de statbloc portée est de cette matière, et en prend la teinte — vide : jamais' },
     teinte: { label: 'Teinte (armure)', hint: 'Teinte d’objet que prend une pièce d’armure du Groupe, à défaut de la sienne' },
     variantesPieces: { label: 'Variantes des pièces (armure)', hint: 'Apparence que prend une pièce de l’armure du Groupe, à défaut de celle que choisit sa tenue ou sa composition' },
-    maniement: { label: 'Maniement (arme)', hint: 'Animation d’une arme du Groupe dont la forme ne déclare pas de maniement' },
     rendu: { label: 'Rendu du coup (arme)', hint: 'Rendu visuel et sonore d’une arme du Groupe (`rendus.json`), à défaut du sien' },
     poudre: { label: 'À poudre', hint: 'Arme ou munition à Poudre noire et d’Ingénierie' },
     siege: { label: 'Engins de siège', hint: 'Les objets du Groupe sont des engins de siège, posés en combat et servis par une équipe' },
     lancee: { label: 'Armes lancées', hint: 'Les armes du Groupe quittent la main au jet : Dispersion sur un raté, puis chute au sol' },
     manieAussi: { label: 'Armes aussi maniées en', hint: 'Par Groupe de Corps à corps qui manie aussi toute arme du Groupe : ses Atouts et Défauts, ses mains, à pied seulement' },
+    luComme: { label: 'Lu comme', hint: 'Groupe sous lequel se lit ce Groupe : ses armes en sont, sa Spécialisation devient la sienne' },
     manieLesDefensives: { label: 'Manie les armes Défensives', hint: 'Sa Spécialisation manie aussi toute arme Défensive à une main d’un autre Groupe' },
     opposeSansMainSecondaire: { label: 'Oppose sans malus de main secondaire', hint: 'Sa Spécialisation oppose une attaque sans la pénalité de main secondaire' },
   },
@@ -115,9 +116,9 @@ const doc = document(
       entree
         .refine((g: { seuil?: number }) => g.seuil === undefined || g.seuil >= 0, { path: ['seuil'], message: 'le palier de PA d’un Groupe d’armure est ≥ 0' })
         .refine(
-          (g: { kind?: Kind; variants?: readonly { manieAussi?: unknown }[] }) =>
-            g.kind === 'weapon' || !g.variants?.some((v) => v.manieAussi !== undefined),
-          { path: ['variants'], message: 'seul un Groupe d’arme peut porter une variante de maniement' },
+          (g: { kind?: Kind; variants?: readonly { manieAussi?: unknown; luComme?: unknown }[] }) =>
+            g.kind === 'weapon' || !g.variants?.some((v) => v.manieAussi !== undefined || v.luComme !== undefined),
+          { path: ['variants'], message: 'seul un Groupe d’arme peut porter une variante de maniement ou de lecture' },
         ),
       (lire) => {
         const cat = lire.catalogueLu('gardeRobe');
@@ -139,6 +140,16 @@ const doc = document(
             else vus.set(valeur, g.id);
           });
         }
+        groupes.forEach((g, i) => {
+          const lecture = g as { luComme?: { id: string }; variants?: readonly { luComme?: { id: string } }[] };
+          const porteurs = [{ luComme: lecture.luComme, path: [i, 'luComme'] }, ...(lecture.variants ?? []).map((v, j) => ({ luComme: v.luComme, path: [i, 'variants', j, 'luComme'] }))];
+          for (const { luComme, path } of porteurs) {
+            if (!luComme) continue;
+            const cible = groupes.find((c) => c.id === luComme.id) as { id: string; combat?: string } | undefined;
+            if (luComme.id === g.id || (cible && cible.combat !== (g as { combat?: string }).combat))
+              ctx.addIssue({ code: 'custom', path, message: `weaponGroups.json : « ${g.id} » se lit comme « ${luComme.id} » — un autre Groupe, du même registre de combat.` });
+          }
+        });
         if (!armures.some((g) => g.seuil === 0))
           ctx.addIssue({ code: 'custom', path: [], message: 'weaponGroups.json : aucun Groupe d’armure au seuil 0 — une armure de statbloc portée n’aurait pas de matière.' });
       }),

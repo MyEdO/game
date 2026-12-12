@@ -33,7 +33,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { estDotationDObjet, estMention } from '../../data/schemas/catalogue/objets';
 import { isNamed, tailleDuProfil } from '../../data/schemas/catalogue/porteurs';
-import { poolDeSpecs } from '../../data/schemas/catalogue/ids';
+import { competencesLuesSous, poolDeSpecs } from '../../data/schemas/catalogue/ids';
 import type { CreatureData } from '../../data/schemas/creatures.types';
 import type { SkillRef, TalentRef } from '../../data/schemas/catalogue/refFormatLivre';
 import type { SkillRefDesignee } from '../../data/schemas/defs-scenes/communs';
@@ -45,6 +45,8 @@ import { hullArmourBonus, hullNavalTraits } from '../../engine/navalTraits';
 import { requiredTerrains } from '../../engine/ops';
 import { type Scene, heightAt, tileAt } from './scene';
 import { porteParLaScene } from './footprint';
+import { corpsDuCouple } from './combatants';
+import type { BattleState } from '../etat';
 import type { InventaireDAuteur, ObjetsLibres } from '../../data/schemas/defs-scenes/scene';
 import { terrainAbsent } from './terrain';
 import { profilDuPorteur, randomizeChars, type PorteurDeFiche, CustomStatblock } from '../../engine/statblock';
@@ -126,6 +128,12 @@ export function placeCombatant(c: { id: string; pos?: Combatant['pos']; traits?:
   if (scene && estPoseParSesPonts(scene, c.id, cat)) c.surSesPonts = true;
   else if (c.surSesPonts) delete c.surSesPonts;
   return pose.x === p.x && pose.y === p.y && z === (p.z ?? 0);
+}
+
+/** Pose `c` sur `p` (`placeCombatant`) et l'autre corps de son couple avec lui (`corpsDuCouple`) ; rend la pose de
+ *  `c`. LDB 14 l.179 */
+export function placerLeCouple(battle: Pick<BattleState, 'combatants'> | null, scene: Scene | null | undefined, c: Combatant, p: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return corpsDuCouple(battle, c).map((corps) => placeCombatant(corps, scene, p, cat))[0];
 }
 
 /** Terrain de la case, tolérant une scène absente : PAS de scène = pas de tuile, donc le terrain que le
@@ -240,7 +248,7 @@ function designateSpec(sk: EntreeDuDataset<'skills'>, choix: true | string[], se
  *  graine STABLE du porteur : elle rend la désignation déterministe par uid (deux projections du même pion désignent la
  *  même spécialisation). */
 export function competencesDesignees(list: readonly SkillRef[] | undefined, seed: string, cat: Catalogue = catalogueDuProcessus()): SkillRefDesignee[] {
-  return (list ?? []).flatMap((ref, i) => {
+  return competencesLuesSous(list ?? [], cat).flatMap((ref, i) => {
     const sk = entreeDe('skills', ref.id, cat);
     if (!sk) return [];
     if (ref.choix === 'toutes') return poolDeSpecs(sk, cat).map((spec) => ({ id: sk.id, spec, value: ref.value }));

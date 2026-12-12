@@ -61,6 +61,7 @@ const REGLES_DE_L_ELAN = {
   pauseDuCombat: ['5e'], // CRB 037 l.17 ; CRB 035 l.31
   momentumAuCorpsACorps: ['5e'], // CRB 037 l.13
   uneAttaqueAcheteeParTour: ['5e'], // CRB 037 l.21
+  secondeArmeParMomentum: ['5e'], // CRB 036 l.214
   desengagementParMomentum: ['5e'], // CRB 035 l.47
   desengagementParAvantageSuperieur: ['4e'], // LDB 15 l.47
   brisDEmpoignadeParAvantageSuperieur: ['4e'], // LDB 14 l.161 ; CRB 036 l.225

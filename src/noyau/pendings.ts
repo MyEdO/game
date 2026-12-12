@@ -986,8 +986,8 @@ export interface PendingWardSave {
 
 /** L'APRÈS-COUP d'un coup appliqué (#1508 T3b-4) — UNE liste ordonnée de temps, jouée par
  *  `combatFlow.jouerLApresCoup` depuis le temps porté par la queue (`QueueDuCoup.depuis`). L'ordre est
- *  un choix `maison` (le livre est muet sur l'ordre) : `LDB 14 l.9`, `l.19`. */
-export const APRES_COUP = ['oupsAttaquant', 'oupsDefenseur', 'reaction', 'suite'] as const;
+ *  un choix `maison` (le livre est muet sur l'ordre) : `LDB 14 l.9`, `l.19` ; CRB 036 l.214. */
+export const APRES_COUP = ['oupsAttaquant', 'oupsDefenseur', 'reaction', 'suite', 'secondeArme'] as const;
 export type TempsDApresCoup = typeof APRES_COUP[number];
 
 /** LA QUEUE d'un coup appliqué (#1508 T3b-4) : ce qu'il faut pour rejouer son après-coup, et le TEMPS
@@ -1492,6 +1492,8 @@ export interface FreeAttackFreeze {
   targetId: string;
   cap: number;
   key: string;
+  /** Le coup qui ouvre l'attaque de l'autre main : l'arme qui l'a porté et sa touche. CRB 036 l.214 ; CRB 086 l.246 */
+  apresLeCoup?: { armeUid: string; touche: boolean };
 }
 /** Contexte SÉRIALISABLE de la CONSÉQUENCE d'un Test opposé de Piège-lame GAGNÉ (op `breakBlade`) porté par
  *  une étape de cascade : l'attaquant désarmé (`attackerId`), la lame visée (`weaponUid`, uid universel), le

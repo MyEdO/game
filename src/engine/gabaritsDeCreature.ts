@@ -19,7 +19,7 @@ import {
   type PorteurDArme,
 } from './trappingChoices';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { poolDeSpecs } from '../data/schemas/catalogue/ids';
+import { poolDeSpecs, specsLuesSous } from '../data/schemas/catalogue/ids';
 import { memeSpecialisation, refCouvre } from '../data/schemas/grammaire/ref';
 import type { SkillRef, TalentRef } from '../data/schemas/catalogue/refFormatLivre';
 import type { ChoixDeGabarit, GabaritApplique } from '../data/schemas/grammaire/gabaritDeCreature';
@@ -33,11 +33,12 @@ type Designation = { id: string; spec?: string };
 /** Un emplacement d'avancement d'un gabarit : désignation, spécialisation au choix, ou « n parmi ». */
 type Emplacement = { id: string; spec?: string; choix?: true | string[] | 'toutes'; times?: number } | { pick: number; of: readonly Emplacement[] };
 
-/** Les spécialisations que l'emplacement `e` admet, `undefined` s'il n'en vise aucune. */
+/** Les spécialisations que l'emplacement `e` admet, lues sous le cœur de la partie (`specsLuesSous`), `undefined` s'il
+ *  n'en vise aucune. */
 function specsAdmises(e: { id: string; spec?: string; choix?: true | string[] | 'toutes' }, ds: 'skills' | 'talents', cat: Catalogue): readonly (string | undefined)[] {
-  if (e.choix === undefined) return [e.spec];
-  if (Array.isArray(e.choix)) return e.choix;
   const entree = entreeDe(ds, e.id, cat);
+  if (e.choix === undefined) return specsLuesSous(entree, [e.spec], cat);
+  if (Array.isArray(e.choix)) return specsLuesSous(entree, e.choix, cat);
   return entree ? poolDeSpecs(entree, cat) : [];
 }
 
@@ -48,12 +49,15 @@ const meme = (a: Designation, b: Designation): boolean => a.id === b.id && memeS
 function designer(e: Emplacement, retenus: readonly Designation[], ds: 'skills' | 'talents', cat: Catalogue): { designations: (Designation & { times?: number })[] } | { faute: string } {
   if ('pick' in e) {
     const options = e.of.flatMap((o) => ('pick' in o ? [] : [o]));
-    const pris = retenus.filter((r) => options.some((o) => o.id === r.id && (o.choix === undefined ? meme(o, r) : specsAdmises(o, ds, cat).includes(r.spec))));
+    const pris = retenus.filter((r) => options.some((o) => o.id === r.id && specsAdmises(o, ds, cat).some((spec) => memeSpecialisation(spec, r.spec))));
     if (pris.length !== e.pick || pris.some((r, i) => pris.findIndex((x) => meme(x, r)) !== i)) return { faute: t('gabarits.refus.parmi', { n: e.pick, options: options.map((o) => (o.spec ? `${o.id} (${o.spec})` : o.id)).join(', '), retenus: pris.length }) };
     return { designations: pris.map((r) => ({ ...r, ...(options.find((o) => o.id === r.id)?.times ? { times: options.find((o) => o.id === r.id)!.times } : {}) })) };
   }
   if (e.choix === 'toutes') return { designations: specsAdmises(e, ds, cat).map((spec) => ({ id: e.id, spec })) };
-  if (e.choix === undefined) return { designations: [{ id: e.id, ...(e.spec ? { spec: e.spec } : {}), ...(e.times ? { times: e.times } : {}) }] };
+  if (e.choix === undefined) {
+    const [spec] = specsAdmises(e, ds, cat);
+    return { designations: [{ id: e.id, ...(spec ? { spec } : {}), ...(e.times ? { times: e.times } : {}) }] };
+  }
   const admises = specsAdmises(e, ds, cat);
   const r = retenus.find((x) => x.id === e.id && admises.includes(x.spec));
   return r ? { designations: [{ id: r.id, spec: r.spec, ...(e.times ? { times: e.times } : {}) }] } : { faute: t('gabarits.refus.specialisation', { id: e.id, specs: admises.join(', ') }) };
@@ -98,10 +102,10 @@ export interface ChoixOuvertDeGabarit { sorte: 'competences' | 'talents'; rang: 
 function choixOuverts(emplacements: readonly Emplacement[], sorte: ChoixOuvertDeGabarit['sorte'], cat: Catalogue): ChoixOuvertDeGabarit[] {
   const ds = sorte === 'competences' ? 'skills' : 'talents';
   const designations = (o: Exclude<Emplacement, { pick: number }>): Designation[] =>
-    (o.choix === undefined ? [o.spec] : specsAdmises(o, ds, cat)).map((spec) => ({ id: o.id, ...(spec ? { spec } : {}) }));
+    specsAdmises(o, ds, cat).map((spec) => ({ id: o.id, ...(spec ? { spec } : {}) }));
   return emplacements.flatMap((e) => {
     if ('pick' in e) {
-      const options = e.of.flatMap((o) => ('pick' in o ? [] : designations(o)));
+      const options = e.of.flatMap((o) => ('pick' in o ? [] : designations(o))).filter((d, i, toutes) => toutes.findIndex((x) => meme(x, d)) === i);
       return Array.from({ length: e.pick }, () => options);
     }
     return e.choix === undefined || e.choix === 'toutes' ? [] : [designations(e)];

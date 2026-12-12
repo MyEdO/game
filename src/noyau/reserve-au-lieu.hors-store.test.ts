@@ -681,9 +681,9 @@ const campeur = (id: string, p: Partial<Combatant> = {}) => hero(id, { items: []
 /** Les Tests de Survie en extérieur du journal du banc (le Test du camp) : leur réussite. */
 const campsDe = (banc: Banc) => banc.getState().journal.flatMap((e) =>
   (e.sorte === 'jet' && 'teste' in e.camp.sujet && e.camp.sujet.teste.skill?.id === 'survie-en-exterieur' ? [e.reussi] : []));
-/** Les rations reçues au journal du banc : un fait d'acquisition par receveur, son id et son nombre. */
+/** Les rations reçues au journal du banc : un fait de possession par receveur, son id et son nombre. */
 const rationsRecues = (banc: Banc) => faitsDe(banc.getState().journal).flatMap((f) =>
-  (f.genre === 'acquisition' && 'trapping' in f.objet && f.objet.trapping === 'ration' ? [[f.cible, f.valeur] as const] : []));
+  (f.genre === 'possession' && f.valeur > 0 && 'trapping' in f.objet && f.objet.trapping === 'ration' ? [[f.cible, f.valeur] as const] : []));
 
 describe('le temps passe sur les compagnies au monde (plan 2026-12-03-tour-de-campagne § 3.15)', () => {
   it('le membre sans logement d’une compagnie de l’IA posée dort où elle se tient : son Test de récupération se joue d’office, sans fenêtre, et il regagne des Blessures', () => {

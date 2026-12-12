@@ -67,8 +67,8 @@ import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/e
 import { deDeTirageDe } from '../data/schemas/rangees';
 import {
   entreeDeFait,
-  faitDAcquisition,
-  objetRecu,
+  faitDePossession,
+  objetPossede,
   faitDArgent,
   faitDObjet,
   nomDeSource,
@@ -1658,8 +1658,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'objetPerdu': {
         const objet = o.tirage === 'plusPrecieux' ? objetLePlusPrecieux(target, cat) : objetAuHasard(target, ctx.rng, cat);
         if (!objet) break;
-        retirerLesUnites(target, { [objet.uid]: unitesDeLObjet(objet) }, cat);
-        emettre(target, faitDObjet(target, objetTenu(objet), 'perdue'));
+        retirerLesUnites(target, { [objet.uid]: unitesDeLObjet(objet) }, sortie, sourceDuLot(ctx), cat);
         break;
       }
       case 'statusMod': {
@@ -2091,14 +2090,16 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'giveTrapping': {
         const n = Math.max(1, (o.count === undefined ? 1 : Math.round(formuleDuCtx(o.count, sujets, ctx))) + slBonus(ctx, o.perSL));
         const price = o.price && { gold: Math.round(formuleDuCtx(o.price.gold, sujets, ctx)), silver: Math.round(formuleDuCtx(o.price.silver, sujets, ctx)), brass: Math.round(formuleDuCtx(o.price.brass, sujets, ctx)) };
+        let unites = 0;
         for (let i = 0; i < n; i++) {
           const objet = itemFromGive(
             { ...o, trappingId: o.objet?.id, spec: o.objet?.spec, price }, ctx.idNeuf, source, ctx.resolveTrapping, { ...contexteDeNaissanceDObjet(target, cat), trajet: ctx.trajet }, cat,
           );
           recevoirLObjet(target, objet, cat);
+          unites += unitesDeLObjet(objet);
         }
-        const nom = giveTrappingLabel(o, ctx.resolveTrapping, cat);
-        emettre(target, faitDAcquisition(target, o.objet ? { trapping: o.objet.id, nom } : { custom: nom }, n));
+        const nom = dataLabel(giveTrappingLabel(o, ctx.resolveTrapping, cat));
+        emettre(target, faitDePossession(target, o.objet ? { trapping: o.objet.id, nom } : { custom: nom }, unites));
         break;
       }
       case 'money': {
@@ -2693,7 +2694,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         } else {
           const saisisseur = o.saisie ? garanti(ctx.caster, 'disarm', 'auteur qui saisit l’arme') : undefined;
           const recoit = saisisseur
-            ? (_c: Combatant, objet: ItemInstance) => { recevoirEnMainLibre(saisisseur, objet, cat); emettre(saisisseur, faitDAcquisition(saisisseur, objetRecu(objet), 1)); }
+            ? (_c: Combatant, objet: ItemInstance) => { recevoirEnMainLibre(saisisseur, objet, cat); emettre(saisisseur, faitDePossession(saisisseur, objetPossede(objet), unitesDeLObjet(objet))); }
             : ctx.onLacher;
           if (!ganteletRetient(target, tenue, sortie, cat)) emettre(target, lacherLaTenue(target, tenue, ctx.idNeuf, recoit, cat));
         }

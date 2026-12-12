@@ -34,10 +34,11 @@ import { entityPickables } from './combatEffects';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { currentTargetingMode, teleporteDe } from './targetingModes';
 import { isOutOfAction, refusDeDetermination, raisonVerrouEtat, refusVerrouDAction } from '../engine/conditions';
-import { engagesDe, isEngaged } from '../engine/engagement';
+import { engagesDe } from '../engine/engagement';
 import { sizeGap } from '../engine/size';
 import { armeADesarmer } from '../engine/combat';
 import { desengagementSansAction, refusDEsquiveDeDesengagement } from './combat/desengagement';
+import { adversairesEngages } from './combat/surnombre';
 import { isFrenzied, isFrenzyCapable } from '../engine/psychology';
 import { isVehicle, estNavire } from '../engine/coque';
 import { compatibleAmmo, activeLoadout, itemLabel, loadoutLabel } from '../engine/items';
@@ -67,6 +68,7 @@ import {
   refusCoque,
   refusDeCharge,
   refusDeCourse,
+  refusDeLaMontureEmportee,
   refusHorsDEtatDAgir,
   refusMouvementEntame,
   refusPriereImposee,
@@ -259,7 +261,8 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   },
   /** Charge — fiche `regles/charger` (`LDB 15 l.35-37`), foyer du verbatim au Codex. */
   'charge-possible': (ctx) => verdict(refusDeCharge(ctx.scene, ctx.battle, ctx.active, catalogueDu(ctx))),
-  'mouvement-restant': ({ active, battle, scene }) => (canMove(battle, active, sceneMetresPerTile(scene)) ? ok : no(t('agate.noMovementLeft'))),
+  'mouvement-restant': (ctx) =>
+    verdict(refusDeLaMontureEmportee(ctx.battle, ctx.active, catalogueDu(ctx)) ?? (canMove(ctx.battle, ctx.active, sceneMetresPerTile(ctx.scene)) ? null : t('agate.noMovementLeft'))),
   desengagement: desengagementGate,
   /** Course — verdict `refusDeCourse` (`refusDuTour.ts`, LDB 15 l.41), que lisent aussi `ouvrirLaCourse` et `computeRunReach`. */
   'course-possible': (ctx) => verdict(refusDeCourse(ctx.scene, ctx.battle, ctx.active, catalogueDu(ctx))),
@@ -336,8 +339,8 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   // ── PRÉALABLES DE VERBE : le prédicat même que lit le verbe, pour que l'offre refuse ce qu'il refuse.
   /** L'arme de la case (`args.weaponUid`), ou à défaut une arme du Tour, est à recharger par un porteur à l'Action
    *  libre (`rechargeDuTour`, lu par `rechargerLArme`). */
-  'arme-a-recharger': ({ active, battle, args }) =>
-    (rechargeDuTour(active, battle, args?.weaponUid) ? ok : no(t('agate.nothingToReload'))),
+  'arme-a-recharger': (ctx) =>
+    (rechargeDuTour(ctx.active, ctx.battle, ctx.args?.weaponUid, catalogueDu(ctx)) ? ok : no(t('agate.nothingToReload'))),
   /** Chant de marin (MDG 09 l.32-40) : le quart n'a pas eu sa chanson (`quartChante`) et un chanteur est libre
    *  (`chanteurDuNavire`) — les prédicats de `chanterLaChanson`. */
   'chanteur-disponible': (ctx) => {
@@ -368,7 +371,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   'adversaire-a-desarmer': (ctx) =>
     (engagesDe(ctx.active, ctx.battle.combatants, catalogueDu(ctx)).some((f) => sizeGap(f.size, ctx.active.size, catalogueDu(ctx)) <= 0 && !!armeADesarmer(f, undefined, catalogueDu(ctx)))
       ? ok : no(t('agate.aucuneArmeADesarmer'))),
-  engage: (ctx) => (isEngaged(ctx.active, ctx.battle.combatants, catalogueDu(ctx)) ? ok : no(t('agate.notEngaged'))),
+  engage: (ctx) => (adversairesEngages(ctx, catalogueDu(ctx)).length ? ok : no(t('agate.notEngaged'))),
   'battement-connu': (ctx) => (hasBattement(ctx.active, catalogueDu(ctx)) ? ok : no(t('agate.noBattement'))),
   'distraire-connu': (ctx) => (meilleurTestDuDistraire(ctx.active, catalogueDu(ctx)) ? ok : no(t('agate.noDistraire'))),
   'frenesie-possible': (ctx) => (isFrenzyCapable(ctx.active, catalogueDu(ctx)) && !isFrenzied(ctx.active) ? ok : no(t('agate.noFrenzy'))),
@@ -789,7 +792,7 @@ const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuV
   armerLAttaque: { args: [{ cle: 'attackId', defaut: () => 'arme' }] },
   lancerLAttaqueDeZone: { args: [{ cle: 'attackKind' }], requis: ['attackKind'] },
   prendreLaVisee: {},
-  rechargerLArme: { args: [{ cle: 'weaponUid', defaut: ({ active, battle }) => rechargeDuTour(active, battle)?.arme.uid, omissible: true }] },
+  rechargerLArme: { args: [{ cle: 'weaponUid', defaut: (ctx) => rechargeDuTour(ctx.active, ctx.battle, undefined, catalogueDuSelecteur(ctx))?.arme.uid, omissible: true }] },
   approvisionnerLArme: {
     args: [{ cle: 'ammoUid' }, { cle: 'weaponUid', defaut: ({ active }) => armeADistanceParDefaut(active)?.uid, omissible: true }],
     requis: ['ammoUid'],

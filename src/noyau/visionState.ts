@@ -27,7 +27,7 @@ import { talentPassiveMods } from '../engine/talentsPossedes';
 import { memoByRef, memoByRefDeps } from './monde/sceneMemo';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import { versionDesDatasets } from '../data/versionDataset';
-import { meneurDuMonde } from './monde/combatants';
+import { corpsDuCouple, meneurDuMonde } from './monde/combatants';
 import { smokeOf } from './monde/combatGeometry';
 import { isOutOfAction } from '../engine/conditions';
 import { campOf } from '../engine/relations';
@@ -107,11 +107,9 @@ const FLAT_LIGHT = Object.freeze({ at: () => 1, ambient: 1 }); // #2097
 
 type StateLight = ReturnType<typeof sceneLightField>['light'];
 
-/** `c` est-il du camp du groupe : lui, ou l'autre corps de son couple monté. */
+/** `c` est-il du camp du groupe : lui, ou l'autre corps de son couple monté (`corpsDuCouple`). */
 export function duCampDuGroupe(s: Pick<VisionInput, 'battle'>, c: Combatant): boolean {
-  const partenaire = c.mountId ?? c.riderId;
-  const couple = partenaire ? [c, ...(s.battle?.combatants ?? []).filter((x) => x.id === partenaire)] : [c];
-  return couple.some((x) => campOf(x) === 'groupe');
+  return corpsDuCouple(s.battle, c).some((x) => campOf(x) === 'groupe');
 }
 
 /** Les cases (`x,y,z`) sous le corps (`combatGeomOfList`) de chaque combattant posé du camp du groupe (`duCampDuGroupe`),

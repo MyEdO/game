@@ -91,7 +91,7 @@ const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
 /** Champs qu'une variante de `regles.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`, `collectionDuCatalogue`) ; le vocabulaire des rangées se contrôle sur la fiche de base
  *  (`src/engine/reglesChiffrees.ts`). #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['descRef', 'source', 'rangees', 'chargeAvecLaTailleDeLaMonture', 'cibleEngageeExigee'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['descRef', 'source', 'rangees', 'chargeAvecLaTailleDeLaMonture', 'cibleEngageeExigee', 'rechargeParTestEtendu'] as const;
 
 const doc = document(
   'regles',
@@ -105,6 +105,8 @@ const doc = document(
     chargeAvecLaTailleDeLaMonture: z.boolean().optional(),
     /** LDB 13 l.114 ; CRB 036 l.5 */
     cibleEngageeExigee: z.boolean().optional(),
+    /** LDB 62 l.335 ; CRB 086 l.296 */
+    rechargeParTestEtendu: z.boolean().optional(),
   },
   {
     rangees: { label: 'Valeurs chiffrées', hint: 'Les rangées que le livre chiffre, lues par le moteur' },
@@ -113,6 +115,7 @@ const doc = document(
     motifExclusionDeCorruption: { label: 'Motif de l’exclusion maison', texte: { regime: 'technique' } },
     chargeAvecLaTailleDeLaMonture: { label: 'Charge avec la Taille de la monture', hint: 'Vrai : la Charge montée prend la Force et la Taille de la monture ; faux : le meilleur Bonus de Force du couple, la Taille du cavalier' },
     cibleEngageeExigee: { label: 'Cible engagée exigée', hint: 'Vrai : un attaquant Engagé ne frappe au Corps à corps qu’un de ses Engagés ; faux : toute cible à son Allonge' },
+    rechargeParTestEtendu: { label: 'Rechargement par Test étendu', hint: 'Vrai : recharger est un Test étendu de Projectiles vers l’Indice de Recharge, interrompu par une blessure ; faux : autant d’Actions que l’Indice, sans Test' },
   },
   {
     codex: { keys: ['regles'] },

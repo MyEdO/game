@@ -236,7 +236,7 @@ export interface DetailDObjet {
   objet: { armure: HitLocation } | { id: string; nom: string };
   /** La silhouette du porteur de la pièce d'armure, qui nomme sa Localisation. */
   forme?: BodyShape;
-  /** Ce que la conséquence en fait : `usee`, `brisee`, `lachee`, `perdue` (hors du jeu), `intacte` (Incassable), `sauvee`
+  /** Ce que la conséquence en fait : `usee`, `brisee`, `lachee`, `perdue` (pièce montée passée par-dessus bord), `intacte` (Incassable), `sauvee`
    *  (Sauvegarde Solide tenue sur son dé) ou `imperdable` (sauvée sans dé). */
   issue: IssueDObjet;
 }
@@ -256,11 +256,12 @@ export interface DetailDEffet {
 
 /**
  * @contrat Vue
- * Le détail d'une conséquence de genre `acquisition`.
+ * Le détail d'une conséquence de genre `possession`.
  */
-export interface DetailDAcquisition {
-  /** L'objet reçu : `trapping` (son id au catalogue), ou `custom` (le nom de son profil personnalisé). */
-  objet: { trapping: string } | { custom: string };
+export interface DetailDePossession {
+  /** Le bien entré ou sorti : `trapping` (son id au catalogue), `custom` (le nom de son profil personnalisé), ou
+   *  `possession` (l'uid de la Possession du registre). */
+  objet: { trapping: string } | { custom: string } | { possession: { id: string } };
 }
 
 /**
@@ -425,8 +426,8 @@ export type DetailDeConsequence =
   | DetailDObjet
   /** Genre `standing`. */
   | DetailDeStanding
-  /** Genre `acquisition`. */
-  | DetailDAcquisition
+  /** Genre `possession`. */
+  | DetailDePossession
   /** Genre `gages`. */
   | DetailDeGages
   /** Genre `logement`. */
@@ -462,7 +463,7 @@ export type DetailDeConsequence =
  */
 export interface ConsequenceEnVue {
   /** Le genre du fait : `blessures`, `avantage`, `etat`, `corruption`, `peche`, `reserve`, `argent`, `standing`,
-   *  `trainDeVie`, `gages`, `logement`, `mort`, `retrait`, `localisation`, `prix`, `objet`, `acquisition`, `px`, `effet`,
+   *  `trainDeVie`, `gages`, `logement`, `mort`, `retrait`, `localisation`, `prix`, `objet`, `possession`, `px`, `effet`,
    *  `planDInvention`, `psychologie`, `privation`, `sequelle`, `maladie`, `mutation`, `monture`, `dureeDeMaladie`, `aideMedicale` ou `ivresse`. */
   genre: FaitApplique['genre'];
   /** Un nombre signé (Blessures, Avantage, pions d'État, Points de Corruption, Points de Péché, Points d'une réserve, sous de cuivre, Point de Standing perçu,

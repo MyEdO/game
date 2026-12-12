@@ -43,7 +43,7 @@ const cat = catalogueDeTest({
     { id: 'combat-plafond-malus-difficulte', type: 'reglesOptionnelles', label: 'Plafond des malus de Difficulté',
       ref: 'LDB 14 l.95', group: 'Combat', kind: 'param', default: 30, min: 0, max: 100 },
   ],
-  'weaponGroups.json': [{ id: 'armes-de-siege', type: 'weaponGroups', label: 'Armes de siège', kind: 'weapon', maniement: 'poings', siege: true, source }],
+  'weaponGroups.json': [{ id: 'armes-de-siege', type: 'weaponGroups', label: 'Armes de siège', kind: 'weapon', siege: true, source }],
 });
 
 /**

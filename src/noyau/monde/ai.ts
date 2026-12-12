@@ -131,7 +131,7 @@ export type EnemyAction =
   | { kind: 'incantationDeZone'; spell: string; center: Pt } // sort de ZONE (ZdE) auto-posé sur un point couvrant ≥2 héros
   | { kind: 'focalisation'; spell: string } // Focalisation (LDB 46) d'un sort offensif infaisable en un seul jet
   | { kind: 'tir'; targetId: string; weaponUid?: string; deuxArmes?: true } // tir depuis la position courante, avec l'arme évaluée (`pickAttackWeaponList`) ; `deuxArmes` : des deux armes (LDB 10 l.767-773)
-  | { kind: 'rechargement' } // recharge une arme à Recharge déchargée (Test étendu de Projectiles, LDB 62 l.333)
+  | { kind: 'rechargement' } // LDB 62 l.335 ; CRB 086 l.296
   | { kind: 'melee'; targetId: string; weaponUid?: string; deuxArmes?: true }
   | { kind: 'poussee'; targetId: string; to: Pt }
   | { kind: 'deplacement'; to: Pt; thenTargetId: string; fuite?: true } // approche ; attaque après si adjacent ; `fuite` : fuite forcée (`fleeMove`)
@@ -177,6 +177,9 @@ export interface EnemyTurnInput {
   cibleDeFrenesie?: Combatant | null;
   /** Mouvement effectif en cases (dérivé de l'Encombrement par l'appelant). */
   movement: number;
+  /** La zone que le geste du joueur accepte, posée sur la bataille (`battle.reachable`, `displayedReach`) : celle d'une
+   *  Fuite (`completeFlee`) ou d'un Désengagement. ABSENT = la portée se calcule au Mouvement. LDB 15 l.68 ; #6793 */
+  zonePosee?: ReadonlyMap<string, number>;
   /** TOUS les sorts connus de l'ennemi, RÉSOLUS + enrichis par l'appelant (couche impure qui a les
    *  données + le `battle`) : portée/forme/fiabilité/Focalisation/Unicité. L'énumération PURE en dérive
    *  des candidats `cast`/`castArea`/`focus` scorés par `spellActionValue`. Vide = aucun sort → aucun
@@ -726,7 +729,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
 
   // Cases atteignables ce tour (inclut la case de départ à distance 0). Vol (LDB 85 l.433) :
   // ligne directe, seules les cases d'atterrissage doivent être praticables et libres.
-  const reach = (flying ? flyReachable : reachable)(scene, pos, movement, envDeMarche, input.catalogue);
+  const reach = movement > 0 && input.zonePosee ? new Map(input.zonePosee) : (flying ? flyReachable : reachable)(scene, pos, movement, envDeMarche, input.catalogue);
   const hereKey = tileKey(pos.x, pos.y, pos.z ?? 0);
   if (input.deplacementRetenu) for (const k of reach.keys()) if (k !== hereKey && input.deplacementRetenu(tileFromKey(k))) reach.delete(k);
 
@@ -1153,9 +1156,8 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
     }
   }
 
-  // Recharger (LDB 62 l.333) : aucune arme de tir tenue prête + cible en vue/portée (héros ou structure), sauf
-  // attaque de mêlée justifiée. Utilité neutre (préparation) — préféré seulement faute de tir/mêlée meilleurs.
-  // Un frénétique NE recharge PAS (Frénésie LDB 21 l.33 : seule Action = Test de CC/Athlétisme → mêlée).
+  // Aucune arme de tir tenue prête, une cible en vue ou à portée (héros ou structure), sans mêlée justifiée ; utilité
+  // neutre, préférée faute de tir ou de mêlée meilleurs. LDB 62 l.335 ; CRB 086 l.296 ; LDB 21 l.33
   if (!frenzied && reloadNeeded && (shootPool.length > 0 || shootableStructures.length > 0) && !(adjacentFoes.length > 0 && hasMeleeWeapon)) {
     candidates.push({ action: { kind: 'rechargement' }, kind: 'rechargement', utility: 0, targetId: '', coord: null });
     committingPrep = true; // un tireur recharge sur place plutôt que de foncer en mêlée

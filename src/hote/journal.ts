@@ -35,7 +35,7 @@ import {
   type IncidentDuCoup,
   type ToucheDuCoup,
   type FaitApplique,
-  type FaitDAcquisition,
+  type ObjetPossede,
   type FaitDeBlessures,
   type FaitDeSequelle,
   type FaitDeDureeDeMaladie,
@@ -93,7 +93,7 @@ const libelleDeLaSource = (s: SourceDuFait): PlayerText => (s.entite ? s.libelle
 
 /** Les genres de fait que le journal dit par une phrase : un genre neuf s'y déclare ; les autres sont muets. */
 const GENRE_AVEC_LIGNE: Readonly<Record<FaitApplique['genre'], boolean>> = {
-  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, gages: true, logement: true, mort: true, mortSuspendue: true, retrait: true, reserve: true, peche: true, acquisition: true, px: true, effet: true, planDInvention: true, psychologie: true, privation: true, sequelle: true, maladie: true, mutation: true, monture: true, dureeDeMaladie: true, aideMedicale: true, ivresse: true, localisation: false, prix: true, objet: true,
+  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, gages: true, logement: true, mort: true, mortSuspendue: true, retrait: true, reserve: true, peche: true, possession: true, px: true, effet: true, planDInvention: true, psychologie: true, privation: true, sequelle: true, maladie: true, mutation: true, monture: true, dureeDeMaladie: true, aideMedicale: true, ivresse: true, localisation: false, prix: true, objet: true,
 };
 
 /** Le libellé de la réserve qu'écrit un fait `reserve`, celui de la fiche. */
@@ -101,8 +101,9 @@ export const LIBELLE_DE_RESERVE = {
   fate: 'ecran.destin', fortune: 'ecran.fiche.chance', resilience: 'ecran.fiche.resilience', resolve: 'ecran.fiche.determination', fortuneDeBase: 'ecran.fiche.baseDeChance',
 } as const satisfies Record<ChampDeReserve, MsgKey>;
 
-/** Le nom de l'objet d'une acquisition : son libellé au catalogue, ou le nom de son profil personnalisé. */
-export const libelleDeLObjetRecu = (objet: FaitDAcquisition['objet']): string => ('trapping' in objet ? objet.nom : objet.custom);
+/** Le nom du bien d'un fait de possession : son libellé au catalogue, le nom de son profil personnalisé, ou celui de la
+ *  Possession du registre. */
+export const libelleDeLObjetPossede = (objet: ObjetPossede): string => ('trapping' in objet ? objet.nom : 'custom' in objet ? objet.custom : objet.possession.nom);
 
 /** La phrase qu'un hôte affiche pour `e` ; `null` pour un fait muet par son genre, ou un objet sauvé par son dé. */
 export function redigerLEntree(e: EntreeDuJournal): string | null {
@@ -156,7 +157,7 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     case 'consequencePerdue': return t(e.absent === 'cible' ? 'cascade.cibleDisparue' : 'cascade.coqueDisparue', { label: libelleDeLaSource(e.source) });
     case 'narration': return e.nombre === undefined ? e.texte : t('op.nombreNarratif', { text: e.texte, n: e.nombre });
     case 'peur': return t('peur.persiste', { porteur: e.porteur, source: deElide(e.source), cumul: e.cumul, indice: e.indice });
-    case 'recharge': return e.cumul >= e.indice ? t('recharge.complete', { porteur: e.porteur, arme: e.arme }) : t('recharge.partielle', { porteur: e.porteur, arme: e.arme, cumul: e.cumul, indice: e.indice });
+    case 'recharge': return e.cumul >= e.indice ? t('recharge.complete', { porteur: e.porteur, arme: e.arme }) : t(e.unite === 'actions' ? 'recharge.partielleEnActions' : 'recharge.partielle', { porteur: e.porteur, arme: e.arme, cumul: e.cumul, indice: e.indice });
     case 'de': return t(e.nom ? 'casc.dieTrace' : 'casc.dieTraceAnon', {
       ...(e.nom != null ? { who: e.nom } : {}),
       label: e.libelle ?? t('casc.dieTraceLabel'),
@@ -728,7 +729,10 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
         ? t(f.sens === 'achat' ? 'prix.achatConclu' : 'prix.venteConclu', { name, variation, de: formatMoney(f.prix.de), vers: formatMoney(f.prix.vers) })
         : t(f.sens === 'achat' ? 'prix.achat' : 'prix.vente', { name, variation });
     }
-    case 'acquisition': return t('op.objetDonne', { name, count: f.valeur > 1 ? `${f.valeur}× ` : '', item: libelleDeLObjetRecu(f.objet), src: nomDeSource({ label: source }) });
+    case 'possession': {
+      const n = Math.abs(f.valeur);
+      return t(f.valeur > 0 ? 'journal.possession.gain' : 'journal.possession.perte', { name, count: n > 1 ? `${n}× ` : '', item: libelleDeLObjetPossede(f.objet), src: nomDeSource({ label: source }) });
+    }
     case 'objet': return texteDObjet(f, name);
     case 'px': return t('op.px', { name, n: f.valeur, src: nomDeSource({ label: source }) });
     case 'planDInvention': {

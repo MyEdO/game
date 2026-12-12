@@ -621,6 +621,15 @@
     "verrou": "src/data/armure-regles-rapides.test.ts"
   },
   {
+    "id": "groupeLuSous",
+    "type": "primitives.manifest",
+    "label": "groupeLuSous/groupeDeLArme",
+    "fichier": "src/data/schemas/catalogue/objets.ts",
+    "concept": "le Groupe sous lequel se lit un Groupe d'armes au cœur de la partie (`groupeLuSous(id, cat)`) : le `luComme` de son entrée sous `cat` (`entreeDe`), sinon lui-même ; le Groupe d'une arme (`groupeDeLArme(arme, cat)`) : son `weaponGroup`, sinon son `subType`, lu par `groupeLuSous`",
+    "perimetre": "tout lecteur du Groupe d'une arme (Spécialisation du Test, qualités de famille, poudre, armes lancées, maniement alternatif, Combat monté, formes conjurées, fiche du Codex) ; le pool et la désignation des spécialisations de Groupe (`poolDeSpecs`, `specsLuesSous`, `refLueSous`, `competencesLuesSous`, `src/data/schemas/catalogue/ids.ts`)",
+    "verrou": "src/data/schemas/catalogue/groupe-lu-sous.test.ts"
+  },
+  {
     "id": "texteDUneAdresse",
     "type": "primitives.manifest",
     "label": "aligner/estDeContenu/unitesDe/unitesDeLAdresse/unitesDuBloc/unitesDuTexte/memeTexte/filDuChapitre/positionDuBloc/couvertureDe",
@@ -697,7 +706,7 @@
     "type": "primitives.manifest",
     "label": "applyAttackResult / jouerLApresCoup / APRES_COUP / SuiteDeCoup / SuiteDeDefense",
     "fichier": "src/noyau/combatFlow.ts",
-    "concept": "un COUP = application + après-coup, une écriture : l'après-coup est une liste ordonnée de temps (`APRES_COUP` : Maladresses, réaction, suite) ; ce qu'un site fera APRÈS son coup est déclaré en DONNÉE à l'entrée, et une fenêtre ouverte emporte le TEMPS où reprendre — y compris quand une fenêtre de défense s'interpose",
+    "concept": "un COUP = application + après-coup, une écriture : l'après-coup est une liste ordonnée de temps (`APRES_COUP` : Maladresses, réaction, suite, seconde arme) ; ce qu'un site fera APRÈS son coup est déclaré en DONNÉE à l'entrée, et une fenêtre ouverte emporte le TEMPS où reprendre — y compris quand une fenêtre de défense s'interpose",
     "perimetre": "toute frappe qui peut être suspendue : balayage, gratuites de créature et de talent, attaque pilotée, sauvegarde, Déviation, Maladresse, casse d'arme",
     "verrou": "src/noyau/apres-coup.hors-store.test.ts"
   },
@@ -767,9 +776,9 @@
   {
     "id": "lecturesDesIds",
     "type": "primitives.manifest",
-    "label": "lecturesDesIds/idsDe/idsDeLaSousListe/refusDeLEntree/catalogueSpecs/specAuCatalogue/estSpecialisable/refusDeSpec/idsDeLEspaceSous/poolDeSpecs/specCatalogOf",
+    "label": "lecturesDesIds/idsDe/idsDeLaSousListe/refusDeLEntree/catalogueSpecs/specAuCatalogue/estSpecialisable/refusDeSpec/idsDeLEspaceSous/poolDeSpecs/specsLuesSous/refLueSous/competencesLuesSous/specCatalogOf",
     "fichier": "src/data/schemas/catalogue/ids.ts",
-    "concept": "les lectures d'ids et de spécialisations sous un catalogue passé (#5070), `cat` requis en dernier paramètre : une seule implémentation (`lecturesDesIds(lire, cat)`, `grammaire/ref.ts`, mémoïsée par la lecture puis par le catalogue), paramétrée par une lecture d'ids tolérante (`LectureDIds`, `undefined` : aucun espace ; la lecture DÉSIGNÉE lève) ; `ids.ts` la lie au lecteur de `cat` (`lecteurDe`, `references.ts`), qui lit les espaces de noms de chaque document au plan généré (`ESPACES_DU_FICHIER`, `espacesDuSchema`, `grammaire/collection-cle.ts`), sans le registre généré, et lit `undefined` sous une suite nichée d'un vocabulaire ; `poolDeSpecs(def, cat)` rend le pool de spécialisations d'une Compétence ou d'un Talent, que `specPoolOf` et `SPEC_SOURCES[…].pool()` lisent sous `catalogueDuProcessus()` (fossile 3) ; `specCatalogOf(def, cat)` énumère tous les ids de `specs[]`, y compris les entrées `pool: false`, ou le pool de la source partagée si `specsSource` est renseigné ; un appelant sans `cat` lit `lecturesDuProcessus()` (`src/data/lecturesDuProcessus.ts`, fossile 8)",
+    "concept": "les lectures d'ids et de spécialisations sous un catalogue passé (#5070), `cat` requis en dernier paramètre : une seule implémentation (`lecturesDesIds(lire, cat)`, `grammaire/ref.ts`, mémoïsée par la lecture puis par le catalogue), paramétrée par une lecture d'ids tolérante (`LectureDIds`, `undefined` : aucun espace ; la lecture DÉSIGNÉE lève) ; `ids.ts` la lie au lecteur de `cat` (`lecteurDe`, `references.ts`), qui lit les espaces de noms de chaque document au plan généré (`ESPACES_DU_FICHIER`, `espacesDuSchema`, `grammaire/collection-cle.ts`), sans le registre généré, et lit `undefined` sous une suite nichée d'un vocabulaire ; `poolDeSpecs(def, cat)` rend le pool de spécialisations d'une Compétence ou d'un Talent, sans le Groupe d'armes qui s'y lit sous un autre au cœur de la partie (`groupeLuSous`), que `specPoolOf` et `SPEC_SOURCES[…].pool()` lisent sous `catalogueDuProcessus()` (fossile 3) ; `specsLuesSous(def, specs, cat)` désigne des spécialisations sous `cat`, chacune d'une source de Groupes d'armes sous le Groupe où elle se lit, sans doublon : la seule normalisation des spécialisations, aux désignations, jamais aux comparaisons ; `refLueSous(dataset, ref, cat)` l'applique à une référence (spécialisation fixe ou au choix : emplacements de carrière, `slotOptionsFromRef`, `designer` ; fiches de carrière du Codex), `competencesLuesSous(list, cat)` aux Compétences imprimées d'un profil, une instance relue fusionnée à la valeur imprimée la plus haute (`competencesDesignees`, fiche de créature du Codex) ; `specCatalogOf(def, cat)` énumère tous les ids de `specs[]`, y compris les entrées `pool: false`, ou le pool de la source partagée si `specsSource` est renseigné ; un appelant sans `cat` lit `lecturesDuProcessus()` (`src/data/lecturesDuProcessus.ts`, fossile 8)",
     "perimetre": "toute lecture des ids, sous-listes et spécialisations d'un type hors du parse d'un schéma : sélecteurs, saisie au format livre (`refFormatLivre.ts`), création de personnage, emplacements de carrière (`slotCovers`, `wildcardSpecs`), éditeur, scénarios de test ; on lit sous le `cat` reçu en dernier paramètre ; dans un raffinement, ce `cat` vient de `lire.catalogueLu(…)`",
     "verrou": "src/data/schemas/catalogue/references.test.ts ; src/data/schemas/grammaire/grammaire.test.ts ; src/data/ids-vivants-regime.test.ts ; src/data/schemas/defs-scenes/spec-une-porte.test.ts ; src/data/schemas/grammaire/espacesDuSchema.test.ts ; src/engine/careerSlots.test.ts"
   },

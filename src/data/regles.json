@@ -129,7 +129,33 @@
       "book": "livre-de-base",
       "page": 163,
       "note": "LDB 14 « Combat à deux armes »"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "036",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "two-weapon-fighting",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 3,
+              "sum": "ad9eaa366cc9fa7b"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 167,
+          "note": "CRB 036 l.207-217"
+        }
+      }
+    ]
   },
   {
     "id": "main-secondaire",
@@ -190,11 +216,17 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 166,
-          "note": "CRB 036 l.170"
+          "note": "CRB 036 l.170 ; CRB 086 l.246 ; CRB 021 l.25 ; #6163 Q3"
         },
         "rangees": [
           {
             "id": "main-secondaire",
+            "label": "Main secondaire",
+            "dr": -2,
+            "famille": "circonstance"
+          },
+          {
+            "id": "parade-main-secondaire",
             "label": "Main secondaire",
             "dr": -2,
             "famille": "circonstance"
@@ -2382,6 +2414,58 @@
           }
         ],
         "chargeAvecLaTailleDeLaMonture": false
+      }
+    ]
+  },
+  {
+    "id": "rechargement",
+    "type": "regles",
+    "label": "Rechargement",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "recharge-indice",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "cde3f1923432a8f5"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 299,
+      "note": "LDB 62 l.335"
+    },
+    "rechargeParTestEtendu": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "086",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "reload-rating",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "58144a981f4233a3"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 305,
+          "note": "CRB 086 l.296"
+        },
+        "rechargeParTestEtendu": false
       }
     ]
   },

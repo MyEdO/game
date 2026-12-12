@@ -44,7 +44,7 @@ const CAT = catalogueDeTest({
   }],
   'weaponGroups.json': [
     { id: 'mailles', type: 'weaponGroups', label: 'Mailles de l’atelier', kind: 'armour', couche: 1, matiere: 'metal', source },
-    { id: 'tir-de-l-atelier', type: 'weaponGroups', label: 'Arc de l’atelier', kind: 'weapon', combat: 'distance', maniement: 'arc', source },
+    { id: 'tir-de-l-atelier', type: 'weaponGroups', label: 'Arc de l’atelier', kind: 'weapon', combat: 'distance', source },
   ],
   'qualities.json': [{
     id: 'atout-de-l-atelier', type: 'qualities', label: 'Atout de l’atelier', polarite: 'atout', subType: 'arme',

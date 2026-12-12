@@ -12,7 +12,7 @@ describe('Formes d’arme invoquée', () => {
     const source = { book: 'livre-de-base', page: 1 } as const;
     const groupe = {
       id: 'groupe-invoque-du-banc', type: 'weaponGroups', label: 'Groupe du banc', source,
-      kind: 'weapon', maniement: 'hampe',
+      kind: 'weapon',
     } as const;
     const a = catalogueDeTest({ 'weaponGroups.json': [{ ...groupe, combat: 'melee' }] });
     const b = catalogueDeTest({ 'weaponGroups.json': [{ ...groupe, combat: 'distance' }] });

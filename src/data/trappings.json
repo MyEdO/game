@@ -476,7 +476,34 @@
     },
     "rangement": {
       "id": "ceinture_d"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 301,
+          "note": "CRB 086 l.74 ; CRB 087 l.34, l.63"
+        },
+        "qualities": [
+          {
+            "id": "protectrice",
+            "value": 1
+          },
+          {
+            "id": "defensive"
+          },
+          {
+            "id": "inoffensive"
+          },
+          {
+            "id": "parade"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "couteau",
@@ -1394,7 +1421,8 @@
     "variants": [
       {
         "when": {
-          "rule": "combat-aa-armement"
+          "rule": "combat-aa-armement",
+          "coeur": "4e"
         },
         "source": {
           "book": "aux-armes",
@@ -1405,6 +1433,27 @@
           "plusBF": true,
           "flat": 1
         }
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 301,
+          "note": "CRB 086 l.78"
+        },
+        "qualities": [
+          {
+            "id": "defensive"
+          },
+          {
+            "id": "parade"
+          },
+          {
+            "id": "piege-lame"
+          }
+        ]
       }
     ],
     "matiere": "metal"
@@ -1446,7 +1495,8 @@
     "variants": [
       {
         "when": {
-          "rule": "combat-aa-armement"
+          "rule": "combat-aa-armement",
+          "coeur": "4e"
         },
         "source": {
           "book": "aux-armes",
@@ -1460,6 +1510,27 @@
             ]
           }
         }
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 301,
+          "note": "CRB 086 l.76"
+        },
+        "qualities": [
+          {
+            "id": "defensive"
+          },
+          {
+            "id": "empaleuse"
+          },
+          {
+            "id": "parade"
+          }
+        ]
       }
     ],
     "matiere": "metal"

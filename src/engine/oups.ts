@@ -39,7 +39,7 @@ export function isFumble(roll: number, success: boolean, fingersLost = 0): boole
 
 /** LDB 14 l.34 ; LDB 85 l.249 ; LDB 62 l.178 ; AA 10 l.150, l.165 ; #4345 */
 export function armeAPoudre(w: Weapon, cat: Catalogue = catalogueDuProcessus()): boolean {
-  const groupe = groupeDeLArme(w);
+  const groupe = groupeDeLArme(w, cat);
   return groupeAPoudre(groupe, cat) || groupe === 'explosifs' || resolveQualities(w, cat).some((r) => r.caps?.firearm);
 }
 

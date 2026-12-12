@@ -118,7 +118,7 @@ describe('donnerLesRations — une par une au membre qui en a le moins, sans pla
     const a = { ...hero(), id: 'a' };
     const b = { ...hero(), id: 'b' };
     const dons = faitsDe(donnerLesRations([a, b], 3, fabriqueLocale('don'), catalogueDu({}), { libelle: fixtureText('Fourrage') }));
-    expect(dons.map((f) => [f.genre, f.cible, f.valeur]), 'un fait d’acquisition par receveur').toEqual([['acquisition', 'a', 2], ['acquisition', 'b', 1]]);
+    expect(dons.map((f) => [f.genre, f.cible, f.valeur]), 'un fait de possession par receveur').toEqual([['possession', 'a', 2], ['possession', 'b', 1]]);
     expect([rationCount(a), rationCount(b)]).toEqual([2, 1]);
   });
 

@@ -21,6 +21,7 @@ Cette fiche couvre, en entier, les cinq chapitres de combat du livre de base 5e 
 - [DAMAGING WEAPONS AND ARMOUR — armes et armures endommagées](#damaging-weapons-and-armour--armes-et-armures-endommagées)
 - [Critical Hits and Fumbles — OOPS! TABLE et Misfires](#critical-hits-and-fumbles--oops-table-et-misfires)
 - [Ranged Combat — opposition au tir, Weapon Groups et Reach](#ranged-combat--opposition-au-tir-weapon-groups-et-reach)
+- [Reload — le rechargement, Repeater et Rapid Reload](#reload--le-rechargement-repeater-et-rapid-reload)
 - [Combat Modifiers — tables de modificateurs, Aimed Shots et Called Shots](#combat-modifiers--tables-de-modificateurs-aimed-shots-et-called-shots)
 - [Helpless Targets — les cibles sans défense](#helpless-targets--les-cibles-sans-défense)
 - [Outnumbering — Outnumbering et Surrounded](#outnumbering--outnumbering-et-surrounded)
@@ -684,6 +685,8 @@ Règles propres à certains groupes de mêlée (`CRB 036 l.133-138`) :
 - une **Fencing Weapon** peut s'employer avec Melee (Basic), **sans** ses Qualities ;
 - un **Flail** sans Advance en Melee (Flail) gagne la Flaw ***Dangerous***.
 
+Melee n'a pas de Specialisation **Parry** au cœur 5e (`CRB 020 l.169`) : le groupe **Fencing** range le Buckler, le Main Gauche et le Swordbreaker (`CRB 086 l.73-78`). Le Groupe *Parade* se lit *Escrime* au cœur 5e (`luComme`, `src/data/weaponGroups.json` ; Q8, #6163).
+
 ### Melee Weapon Reach
 
 La Reach (catégories : aire `equipement`, `CRB 086 l.33-47`) a deux effets en combat (`CRB 036 l.142-145`) :
@@ -695,6 +698,7 @@ La Reach (catégories : aire `equipement`, `CRB 086 l.33-47`) a deux effets en c
 - `CRB 036 l.106`, `CRB 036 l.115-117` — **Ranged Combat** : pas d'opposition en Melee Skill sauf Dodge à Point Blank ; pas de tir Engaged sauf *Pistol* ; tir sur une cible Engaged opposable par toute Melee Skill
 - `CRB 036 l.121-129` — **Weapon Groups** : Specialisation par groupe ; mêlée hors groupe sur Weapon Skill sans Qualities et avec Flaws ; distance hors groupe interdite sauf trois exceptions
 - `CRB 036 l.133-138` — **Melee Weapon Group Special Rules** : Cavalry, Fencing, Flail
+- `CRB 020 l.169`, `CRB 086 l.73-78` — Specialisations de Melee, sans Parry ; armes du groupe **Fencing**
 - `CRB 036 l.142-145` — **Melee Weapon Reach** : +1 SL en défense contre une arme plus courte ; engagement à 4 / 6 yards
 - `CRB 086 l.33-47`, `CRB 086 l.252-254` — catégories de Reach, Reach and Defence, Quality *Pistol* (aire `equipement`)
 
@@ -717,6 +721,15 @@ La Reach (catégories : aire `equipement`, `CRB 086 l.33-47`) a deux effets en c
 > - You may use a Fencing Weapon with Melee (Basic), but cannot use its Qualities when doing so.
 > - Using a Flail without any Advances in Melee (Flail) causes such weapons to gain the *Dangerous* Flaw. » — `CRB 036 l.135-138`
 
+> « **Specialisations:** Basic, Brawling, Cavalry, Fencing, Flail, Polearm, Two-handed. » — `CRB 020 l.169`
+
+> « | FENCING              |          |        |              |            |         |                                               |
+> | Buckler              | 1 GC     | 1      | Common       | Personal   | +SB + 1 | Parry, Undamaging                             |
+> | Foil                 | 5 GC     | 1      | Scarce       | Average    | +SB + 3 | Fast, Impale, Precise, Undamaging             |
+> | Main Gauche          | 1 GC     | 0      | Scarce       | Short      | +SB + 2 | Defensive, Impale, Parry                      |
+> | Rapier               | 5 GC     | 1      | Scarce       | Long       | +SB + 4 | Fast, Impale                                  |
+> | Swordbreaker         | 1 GC 2/6 | 0      | Rare         | Short      | +SB + 1 | Defensive, Parry, Trap Blade                  | » — `CRB 086 l.73-78`
+
 > « If your weapon is longer than your opponent's, you benefit from +1 SL to defensive Melee Tests as you find it easier to keep them at bay. » — `CRB 086 l.47`
 
 > « - When opposing a Melee Attack Test, you gain +1 SL if the attacker's weapon is shorter than yours.
@@ -732,6 +745,44 @@ La Reach (catégories : aire `equipement`, `CRB 086 l.33-47`) a deux effets en c
 - aire `competences` (fiche à extraire) — Specialisations de Melee et de Ranged
 
 **Implémente :** [État calculé](../implemente.generated.md#5ecombatmelee-weapon-reach)
+
+---
+
+## Reload — le rechargement, Repeater et Rapid Reload
+
+Une arme à Flaw *Reload* qui a servi exige, avant de resservir, **autant d'Actions que son Reload Rating** ; une arme *Repeater* qui a encore des coups non tirés en exige **une de moins** (`CRB 086 l.296`). Aucun Test n'est nommé : chaque Action de rechargement est une Action du Turn (`CRB 034 l.9`), et la règle générale de `CRB 034 l.39` (tout Test est une Action) ne fait pas du rechargement un Test.
+
+Une arme *Repeater* contient **Rating coups** et se recharge seule après chaque tir ; une fois tous ses coups tirés, elle se recharge entièrement par la règle normale (`CRB 086 l.266`).
+
+Le Talent **Rapid Reload** réduit de 1 le Rating du Flaw *Reload* de l'arme employée (`CRB 021 l.498`) ; le Talent n'est ni à niveaux ni cumulable (`CRB 021 l.5`).
+
+### Lectures maison — équipe, plancher, équipage et interruption
+
+- **Arme d'équipe** (`AA 10 l.236-241`) : le CRB ne connaît pas ce Flaw d'Aux Armes. « Temps de recharge doublé » double le nombre d'Actions ; le –1 de Rapid Reload s'applique au Rating avant le doublement. Le Soutien de `AA 10 l.247` porte sur un Test qui n'existe plus au 5e et ne s'applique pas. Valeur maison révisable (#6163).
+- **Plancher** : un Rating ramené à 0 ne demande aucune Action ; l'arme reste prête : le tir ou le changement de munition la recharge sur place (`dechargerApresUsage`). Valeur maison révisable (#6163).
+- **Équipage** : seules les Actions du porteur comptent ; la présence de l'équipage fait le temps (`AA 10 l.236-241`). Les servants sans tour propre d'une pièce de navire restent engagés sur leur coque comme au 4e (`MDG 12 l.442-458`, `MDG 14 l.39`, `MDG 14 l.53`). Valeur maison révisable (#6163).
+- **Interruption** : `CRB 086 l.296` ne remet pas le compte à zéro sur une blessure ; la remise à zéro du cœur 4e n'est pas convertie.
+
+**Sources RAW** :
+- `CRB 086 l.264-266` — **Repeater (Rating)** : Rating coups, rechargement automatique, rechargement complet par la règle normale
+- `CRB 086 l.294-296` — **Reload (Rating)** : autant d'Actions que le Rating, une de moins à coups restants
+- `CRB 021 l.496-498` — **Rapid Reload** : –1 au Rating du Flaw *Reload*
+- `CRB 034 l.9`, `CRB 034 l.39` — un Move et une Action par Turn ; tout Test est une Action
+- `AA 10 l.236-241`, `AA 10 l.247` — Arme d'équipe : temps de recharge doublé, Soutien du Test de rechargement
+
+> « Your weapon holds Rating shots, automatically reloading after each time you fire. When you use all your shots, you must fully reload the weapon using the normal rules. » — `CRB 086 l.266`
+
+> « The weapon is slow to reload. Once you have used such a weapon, you must then spend a number of Actions equal to the weapon's *Reload* Rating before you can use it again. If a *Repeater* weapon has unfired shots, it needs 1 less Action to reload. » — `CRB 086 l.296`
+
+> « You reload ranged weapons with practised ease. When using a weapon with the *Reload* Flaw, reduce the number of the *Reload*  Flaw by 1. » — `CRB 021 l.498`
+
+**Voir aussi** :
+
+- [TAKING YOUR TURN — Move, Action et Free Actions](#taking-your-turn--move-action-et-free-actions)
+- [Ranged Combat — opposition au tir, Weapon Groups et Reach](#ranged-combat--opposition-au-tir-weapon-groups-et-reach)
+- aire `equipement` (fiche à extraire) — Qualities et Flaws (`CRB 086`)
+
+**Implémente :** [État calculé](../implemente.generated.md#5ecombatlectures-maison-equipe-plancher-equipage-et-interruption)
 
 ---
 
@@ -925,16 +976,36 @@ Avec une arme dans chaque main (`CRB 036 l.211-215`) :
 
 Les Talents *Ambidextrous* et *Dual Wielder* atténuent ces pénalités (`CRB 036 l.217` ; aire `talents`, `CRB 021 l.23-25`, `CRB 021 l.230-232`). Cette attaque supplémentaire tombe sous la limite **MOMENTUM AND EXTRA ATTACKS** (une par Turn, `CRB 037 l.21`).
 
+*Ambidextrous* lève le –2 SL des Tests qui reposent sur la seule main secondaire, attaques comprises (`CRB 021 l.25`). Une arme dotée de la Quality ***Parry*** (Buckler, Main Gauche, Swordbreaker, `CRB 086 l.74-78`) ignore le –2 SL de la main secondaire quand elle défend, et la seconde attaque faite avec elle est Unopposed si la première a touché (`CRB 086 l.246`, aire `equipement`). Le –2 SL s'applique aussi à la Parade de la main secondaire, sauf arme *Parry* (arbitrage Q3, #6163, 2026-12-07). Le Buckler est aussi un *Shield* : 1 AP, et +1 SL en opposition qui ne se cumule pas avec *Defensive* (`CRB 087 l.34`, `CRB 087 l.63`).
+
+*Dual Wielder* dispense de perdre le Momentum pour l'attaque de la seconde arme, et donne la Quality *Parry* aux Daggers, Knives et armes semblables en combat à deux armes (`CRB 021 l.232`). Le livre n'exige pas que la première attaque touche (`CRB 036 l.214`) : une Melee ratée fait perdre le Momentum (`CRB 037 l.17`), qui ne paie alors plus la seconde.
+
+Cible de la seconde attaque : le livre ne la nomme pas (`CRB 036 l.214`). Lecture maison (#6163) : elle vise la cible de la première, dont *Parry* suppose les défenses compromises (`CRB 086 l.246`) ; si l'arme de l'autre main ne l'atteint plus, l'attaque n'est pas offerte.
+
 **Sources RAW** :
 - `CRB 036 l.211-215` — deux armes à une main ; Momentum dépensé pour attaquer de l'autre main ; –2 SL en main secondaire
 - `CRB 036 l.217` — *Ambidextrous*, *Dual Wielder*
 - `CRB 037 l.21` — une attaque supplémentaire payée en Momentum par Turn
+- `CRB 021 l.25` — *Ambidextrous* (aire `talents`)
+- `CRB 021 l.232` — *Dual Wielder* (aire `talents`)
+- `CRB 086 l.246` — Quality *Parry* (aire `equipement`)
+- `CRB 087 l.34`, `CRB 087 l.63` — Quality *Shield*, Buckler (aire `equipement`)
 
 > « - You may wield any two one-handed weapons.
 > - After attacking with one weapon, you may spend Momentum (page 168) to immediately attack with the weapon in your other hand.
 > - Attacks made with your off hand suffer -2 SL. » — `CRB 036 l.213-215`
 
 > « **Note:** The *Ambidextrous* and *Dual Wielder* Talents can mitigate penalties associated with two-weapon fighting. » — `CRB 036 l.217`
+
+> « You have a knack for fighting with a weapon in each hand. When fighting with two weapons (see page 167), you do not have to lose Momentum in order to make a free attack with a second weapon. Additionally, when fighting with two weapons, Daggers, Knives, and similar weapons you wield gain the *Parry* Quality. » — `CRB 021 l.232`
+
+> « You can use your off-hand far better than most folk, either by training or innate talent. You do not suffer the –2 SL penalty to Tests relying solely on your secondary hand, including attacks made with weapons held in that hand. » — `CRB 021 l.25`
+
+> « *Parry* weapons are light, defensive implements designed for dual wielding. *Parry* weapons used to defend against attacks ignore the normal –2 SL off hand penalty (see page 166). When dual wielding, if your first attack hits, the second attack is Unopposed if made with a *Parry* weapon, as your agile weapon slips past your opponent's compromised defences. » — `CRB 086 l.246`
+
+> « When Opposing an attack with *Dodge* or *Melee*, a shield provides +1 SL (this does not stack with the *Defensive* Quality) and applies its AP should the attack hit you. » — `CRB 087 l.34`
+
+> « | Buckler                         | 1 GC      | 1   | Common       | –                | –          | 1  | Shield                   | » — `CRB 087 l.63`
 
 **Voir aussi** :
 

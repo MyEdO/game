@@ -60,7 +60,7 @@ export {
   surUnePieceDArmure,
   type DureeDuFait,
   type FaitApplique,
-  type FaitDAcquisition,
+  type ObjetPossede,
   type FaitDeBlessures,
   type FaitDeSequelle,
   type FaitDeDureeDeMaladie,

@@ -7,7 +7,7 @@ import { nomDe } from '../engine/nom';
 import type { Jeu } from './etat';
 import { Combatant, ItemInstance, type TestIds } from '../engine/types';
 import {
-  recomputeLoadout, contexteDeNaissanceDObjet, itemFromTrappingById, avecObjet, ficheDObjetPorte, objetDuTrapping, prixListeDeLObjet, type TrappingResolver,
+  recomputeLoadout, contexteDeNaissanceDObjet, itemFromTrappingById, avecObjet, ficheDObjetPorte, objetDuTrapping, prixListeDeLObjet, retirerLesUnites, unitesDeLObjet, type TrappingResolver,
 } from '../engine/items';
 import { effetActif, removeActiveEffects } from '../engine/conditions';
 import { EFFET_DU_RABAIS_D_INTERMEDE } from '../engine/effetsActifs';
@@ -17,7 +17,7 @@ import {
   bargainBuyFactor, bargainSellFactor, bargainPct, FACTEUR_DE_VENTE_SANS_MARCHANDAGE, issueDuMarchandage, variationDuMarchandage, type BargainOutcome,
 } from '../engine/bargain';
 import { seuilsDesPaliers, estJete } from '../engine/tests';
-import { entreeDeFait, faitDAcquisition, faitDArgent, faitDePrix, objetRecu, type Applique, type FaitDAcquisition } from '../engine/faits';
+import { entreeDeFait, faitDArgent, faitDePossession, faitDePrix, objetPossede, type Applique, type ObjetPossede } from '../engine/faits';
 import { prixDeLaFiche, shiftAvailability } from '../engine/qualities/craftEconomy';
 import type { RuleValue } from '../engine/policy';
 import type { SceneEntity } from './monde/scene';
@@ -91,6 +91,7 @@ import { tenuParUnHumain } from './sieges';
 import { piloteIAAgit } from './netOwnership';
 import { ecrireActeur, porteurParId } from './monde/combatants';
 import { garanti } from '../lib/garanti';
+import { tableTotale } from '../lib/tableTotale';
 import { nomEnVue } from './visionDuGroupe';
 import type { CascadeRoll, CascadeStep, CascadeStepMeta, ContrepartieDeMarchandage, LootGear, OpposantDeMarchandage } from './pendings';
 import { etapeDeMarchandage, oppositionDuMarchand, VAINQUEUR_DU_GROUPE } from './negoceDeCargaison';
@@ -125,9 +126,9 @@ import type { IdDArticle, IdDArticleAAcheter, IdDeCompagnie, IdDeHeros, IdDeLign
 import type { SelectionDuJeu } from './monde/planDuNiveau';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { refusDInventaire, refuseSi } from './verrousDeFiche';
-import { porteurDeLObjet, refusDuHerosPorteur } from './monde/carrier';
+import { ecrireLesPorteurs, porteurDeLObjet, refusDuHerosPorteur } from './monde/carrier';
 import { compagnieDeLaPlace, effectifDeLaCompagnie, membreParId, placeDuHeros } from './compagnies';
-import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
 import { recapDe } from './recapLine';
 
 type LigneDeStock = { id: string; qty: number };
@@ -1002,7 +1003,6 @@ function repartirLesAchats(get: Get, set: Set): boolean {
   const dist = cotisation !== undefined && premier
     ? achats.map((d) => party.some((h) => h.id === d.heroId) ? d : { ...d, heroId: premier })
     : achats;
-  const unitEntries = dist.flatMap((d) => ('unit' in d ? [d] : []));
   set((s) => {
     const mm = s.merchant; if (!mm) return {};
     const byHero: Record<string, ItemInstance[]> = {};
@@ -1011,18 +1011,21 @@ function repartirLesAchats(get: Get, set: Set): boolean {
       byHero[h.id]!.reduce((porteur, it) => avecObjet(porteur, { ...it, equipped: false }, cat), h)); // #204 : rangement par défaut
     return { ...ecrit, merchant: { ...mm, pendingDistribution: null } };
   });
-  for (const u of unitEntries) ajouterLaPossession(get, set, possessionDUnite(u.unit, u.heroId));
-  const recus = new Map<string, { heroId: string; objet: FaitDAcquisition['objet']; n: number }>();
+  const recus = new Map<string, { heroId: string; objet: ObjetPossede; n: number }>();
   for (const d of dist) {
-    const nom = libelleDeLaRepartition(d, cat);
-    const cle = JSON.stringify([d.heroId, nom]);
-    const recu = recus.get(cle);
-    if (recu) recu.n += 1;
-    else recus.set(cle, { heroId: d.heroId, objet: 'item' in d ? objetRecu(d.item) : { trapping: d.unit.id, nom }, n: 1 });
+    if ('item' in d) {
+      const cle = JSON.stringify([d.heroId, d.item.trappingId ?? d.item.label]);
+      const recu = recus.get(cle);
+      if (recu) recu.n += unitesDeLObjet(d.item);
+      else recus.set(cle, { heroId: d.heroId, objet: objetPossede(d.item), n: unitesDeLObjet(d.item) });
+      continue;
+    }
+    const uid = ajouterLaPossession(get, set, possessionDUnite(d.unit, d.heroId));
+    recus.set(uid, { heroId: d.heroId, objet: { possession: { id: uid, nom: libelleDeLaRepartition(d, cat) } }, n: 1 });
   }
   for (const { heroId, objet, n } of recus.values()) {
     const heros = garanti(membreParId(get(), heroId), heroId, 'receveur d’un achat');
-    get().ecrireAuJournal(entreeDeFait(heros, faitDAcquisition(heros, objet, n), { libelle: t('mf.achat') }));
+    get().ecrireAuJournal(entreeDeFait(heros, faitDePossession(heros, objet, n), { libelle: t('mf.achat') }));
   }
   return true;
 }
@@ -1183,32 +1186,27 @@ function troquerLesObjets(get: Get, set: Set): void {
   const v = devisDeTroc(m, s, opts, resolveTrapping, cat);
   const quote = garanti(v.quote, opts.getStockId, 'devis du troc');
   const { getCount } = v;
-  const donne = garanti(resolveTrapping(opts.giveTrappingId), opts.giveTrappingId, 'troc — objet cédé').label;
-  const recu = garanti(entreeDe('trappings', opts.getStockId, cat), opts.getStockId, 'troc — objet reçu').label;
   const hero = garanti(membreParId(s, opts.giveHeroId), opts.giveHeroId, 'troc — héros cédant');
-  const givable = exemplairesCedables(hero, opts.giveTrappingId);
-  const soldUids = givable.slice(0, quote.giveCount).map((i) => i.uid);
+  const cedes = exemplairesCedables(hero, opts.giveTrappingId).slice(0, quote.giveCount);
   const contexte = contexteDeNaissanceDObjet(hero, cat);
   const acquis = Array.from({ length: getCount }, () => itemFromTrappingById(opts.getStockId, s.forgerUnId, undefined, contexte, cat)).filter((i) => i !== null);
   const newStock = m.stock.map((l) => (l.id === opts.getStockId ? { ...l, qty: l.qty - getCount } : l));
+  const source = { libelle: t('mf.troc') };
+  const faits: Applique = [];
+  const cedant: Combatant = structuredClone(hero);
+  retirerLesUnites(cedant, Object.fromEntries(cedes.map((i) => [i.uid, unitesDeLObjet(i)])), faits, source, cat); // biens cédés
+  const preneur = acquis.reduce((porteur, objet) => avecObjet(porteur, objet, cat), cedant); // biens acquis
+  if (acquis.length) faits.push(entreeDeFait(preneur, faitDePossession(preneur, objetPossede(acquis[0]), acquis.reduce((u, i) => u + unitesDeLObjet(i), 0)), source));
   set((s) => {
     const eid = s.merchant!.entityId;
     const persisted = s.merchantStocks[eid];
     return {
-      ...ecrireActeur(s, opts.giveHeroId, (h) => {
-        const clone: Combatant = structuredClone(h);
-        clone.items = (clone.items ?? []).filter((i) => !soldUids.includes(i.uid)); // biens cédés
-        return acquis.reduce((porteur, objet) => avecObjet(porteur, objet, cat), clone); // biens acquis
-      }),
+      ...ecrireLesPorteurs(s, { [opts.giveHeroId]: () => structuredClone(preneur.items ?? []) }, cat),
       merchant: { ...s.merchant!, stock: newStock, troc: null },
       merchantStocks: { ...s.merchantStocks, [eid]: { stock: newStock, rolledAt: persisted?.rolledAt ?? s.gameTime, echecs: persisted?.echecs } },
     };
   });
-  get().ecrireAuJournal(ligneDeTexte(t('mf.trocConclu', {
-    giveCount: quote.giveCount, giveLabel: donne,
-    getCount, getLabel: recu,
-    giveAv: quote.giveAv, ratio: `${quote.ratio.give}:${quote.ratio.get}`, getAv: quote.getAv,
-  })));
+  get().ecrireAuJournal(faits);
 }
 
 /** Le héros qui porte l'objet `uid` (`porteurDeLObjet`), lu à sa place (`membreParId`, MyEdO/game#5251), et cet objet ;
@@ -1220,15 +1218,14 @@ function objetDUnMembre(s: Jeu, uid: string): { heros: Combatant; item: ItemInst
   return heros && item ? { heros, item } : undefined;
 }
 
-/** Retire de leurs porteurs (clone + recompute) les instances `entries` (uid+heroId) : patch `ecrireActeur`. */
-function removeSold(s: Jeu, entries: { uid: string; heroId: string }[], cat: Catalogue): ReturnType<typeof ecrireActeur> {
-  return ecrireActeur(s, entries.map((e) => e.heroId), (h) => {
-    const uids = entries.filter((e) => e.heroId === h.id).map((e) => e.uid);
-    const clone: Combatant = structuredClone(h);
-    clone.items = (clone.items ?? []).filter((i) => !uids.includes(i.uid));
-    recomputeLoadout(clone, cat);
-    return clone;
-  });
+/** Retire de leurs porteurs les instances vendues `vendues` (`retirerLesUnites`), dit dans `a`, sous `source`, le fait de
+ *  possession de chaque vendeur, et rend le patch qui écrit leurs objets (`ecrireLesPorteurs`). */
+function removeSold(s: Jeu, vendues: readonly LigneDeVente[], a: Applique, source: SourceDuFait, cat: Catalogue): ReturnType<typeof ecrireLesPorteurs> {
+  return ecrireLesPorteurs(s, tableTotale([...new Set(vendues.map((l) => l.hero.id))], (id) => {
+    const vendeur: Combatant = structuredClone(garanti(membreParId(s, id), id, 'vendeur'));
+    retirerLesUnites(vendeur, Object.fromEntries(vendues.filter((l) => l.hero.id === id).map((l) => [l.it.uid, unitesDeLObjet(l.it)])), a, source, cat);
+    return () => structuredClone(vendeur.items ?? []);
+  }), cat);
 }
 
 /** Une instance du panier de vente chez son porteur, avec son gain (`sellGain`) et son refus (`sellRefusal`). */
@@ -1263,15 +1260,16 @@ function vendreLeLot(get: Get, set: Set): void {
   const vendues = devis.lignes.filter((l) => !l.refus);
   const gainByHero: Record<string, Money> = {}; // crédit PERSONNEL : chaque gain revient au PORTEUR de l'objet vendu (#531 §8)
   for (const l of vendues) gainByHero[l.hero.id] = moneyAdd(gainByHero[l.hero.id] ?? fromBrass(0), l.gain);
-  const total = devis.total;
-  const names = vendues.map((l) => l.it.label);
-  const sold = vendues.map((l) => ({ uid: l.it.uid, heroId: l.hero.id }));
-  set((s) => ({
-    merchant: s.merchant ? { ...s.merchant, sellCart: [], bargainSellUsed: true } : s.merchant,
-    ...removeSold(s, sold, cat),
-  }));
-  for (const [heroId, g] of Object.entries(gainByHero)) creditBourse(get, set, heroId, g);
-  get().ecrireAuJournal(ligneDeTexte(`Vente : ${names.join(', ')} (+${formatMoney(total)}).`));
+  const source = { libelle: t('mf.vente') };
+  const faits: Applique = [];
+  const retrait = removeSold(s, vendues, faits, source, cat);
+  set((e) => ({ merchant: e.merchant ? { ...e.merchant, sellCart: [], bargainSellUsed: true } : e.merchant, ...retrait }));
+  for (const [heroId, g] of Object.entries(gainByHero)) {
+    creditBourse(get, set, heroId, g);
+    const vendeur = garanti(membreParId(get(), heroId), heroId, 'vendeur');
+    faits.push(entreeDeFait(vendeur, faitDArgent(vendeur, toBrass(g)), source));
+  }
+  get().ecrireAuJournal(faits);
 }
 
 /** Coût de réparation d'un objet endommagé (LDB 63 l.64 ; LDB 62 l.135) — SOURCE UNIQUE lue par

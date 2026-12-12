@@ -54,7 +54,7 @@ import { opIsBeneficial, opIsDamage, opIsHostileControl } from './monde/aiSpellV
 import type { Relation } from '../engine/relations';
 import { mountOf, mountMovement, attackGeomOf, combatGeomOf, pickAttackWeapon } from './mount';
 import { pilotedByHuman } from './netOwnership';
-import { acteursEnJeu, actorIn, inBattleId } from './monde/combatants';
+import { acteursEnJeu, actorIn, corpsDuCouple, inBattleId } from './monde/combatants';
 import { detenteurDuCiblage } from './targetingHolder';
 import { entiteDAction, ev } from './combatLog';
 import { idDansLaSequence, monoStep, ouvrirLEtape } from './rollSeam';
@@ -114,7 +114,7 @@ import {
 } from './combatManeuvers';
 import { captureMoveSnapshot, campAuContact } from './monde/combatGeometry';
 import { displaceSmaller, applyZoneCrossings } from './combatPlacement';
-import { placeCombatant } from './monde/spawn';
+import { placerLeCouple } from './monde/spawn';
 import type { IdDIntention } from './designations';
 import { nomDe } from '../engine/nom';
 
@@ -712,12 +712,10 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
     const geom = mountOf(battle, active) ?? active;
     const approachPath = plan.path;
     const chargeFrom = { ...active.pos! };
-    placeCombatant(active, get().scene, plan.dest, cat);
-    if (geom !== active) placeCombatant(geom, get().scene, plan.dest, cat); // la monture charge sous le cavalier
+    placerLeCouple(battle, get().scene, active, plan.dest, cat);
     displaceSmaller(get, geom); // charge d'un grand : idem dégage les plus petits (85 l.373-374)
-    get().orienterSelonLeChemin(active.id, approachPath);
-    if (geom !== active) get().orienterSelonLeChemin(geom.id, approachPath);
-    apresDeplacement = emettreLApproche(active, geom, approachPath, 'charge');
+    for (const c of corpsDuCouple(battle, active)) get().orienterSelonLeChemin(c.id, approachPath);
+    apresDeplacement = emettreLApproche(battle, active, approachPath, 'charge');
     applyZoneCrossings(get, set, active, approachPath); // Mur de feu & co (L11) : charger À TRAVERS coûte
     journaliserLEscalade(get, active, approachPath);
     noteApproachMove(active, chargeFrom); // LDB 21 l.27 — événement EN ATTENTE : purgé si la charge est annulée avant le jet
@@ -735,12 +733,10 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
       const geom = mountOf(b, active) ?? active;
       const approachPath = plan.path;
       const moveFrom = { ...active.pos! };
-      placeCombatant(active, get().scene, plan.dest, cat);
-      if (geom !== active) placeCombatant(geom, get().scene, plan.dest, cat);
+      placerLeCouple(b, get().scene, active, plan.dest, cat);
       displaceSmaller(get, geom);
-      get().orienterSelonLeChemin(active.id, approachPath);
-      if (geom !== active) get().orienterSelonLeChemin(geom.id, approachPath);
-      apresDeplacement = emettreLApproche(active, geom, approachPath);
+      for (const c of corpsDuCouple(b, active)) get().orienterSelonLeChemin(c.id, approachPath);
+      apresDeplacement = emettreLApproche(b, active, approachPath);
       applyZoneCrossings(get, set, active, approachPath); // Mur de feu & co (L11)
       journaliserLEscalade(get, active, approachPath);
       noteApproachMove(active, moveFrom); // LDB 21 l.27 — événement EN ATTENTE, scellé par l'attaque qui suit
@@ -811,13 +807,10 @@ function teleportCommitTile(get: Get, set: Set, _active: Combatant, pt: Pt): voi
   const k = tileKey(pt.x, pt.y, pt.z);
   if (!battle.reachable.has(k)) return;
   const from = { ...teleporte.pos };
-  const mount = mountOf(battle, teleporte);
-  placeCombatant(teleporte, scene, pt, cat);
-  if (mount) placeCombatant(mount, scene, pt, cat); // couple cavalier↔monture solidaire (comme le déplacement)
-  displaceSmaller(get, mount ?? teleporte); // LDB 85 l.373-374
+  placerLeCouple(battle, scene, teleporte, pt, cat);
+  displaceSmaller(get, mountOf(battle, teleporte) ?? teleporte); // LDB 85 l.373-374
   get().orienterSelonLeChemin(teleporte.id, [from, pt]);
-  bus.emit(EVT.ANIM_MOVE, { id: teleporte.id, path: [{ ...pt }] });
-  if (mount) bus.emit(EVT.ANIM_MOVE, { id: mount.id, path: [{ ...pt }] });
+  for (const c of corpsDuCouple(battle, teleporte)) bus.emit(EVT.ANIM_MOVE, { id: c.id, path: [{ ...pt }] });
   const ligne = ev('deplacement', ligneDeTexte(t('cs.teleport', { name: nomDe(teleporte) })), teleporte.id);
   const suite = teleportationEnTete(scene, { ...battle, teleportes: battle.teleportes?.slice(1) }, cat);
   set({ battle: { ...battle, ...suite, preview: null, log: [...battle.log, ligne] } });

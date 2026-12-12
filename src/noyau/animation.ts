@@ -4,11 +4,8 @@
  *
  * Le MANIEMENT est l'axe d'animation (prise physique : une main, deux mains, lame, hampe, arc…), distinct du GROUPE
  * de règles (`src/engine/weaponGroup.ts`) : son vocabulaire est `maniementSchema` (`src/data/schemas/grammaire/valeurs.ts`) ;
- * il se lit sur la FORME dessinée (racine de `apparences.json`), qui encode la prise, et ne retombe sur le Groupe
- * (`weaponGroups.json`) que pour une forme qui n'en déclare pas.
+ * il se lit sur la FORME dessinée (racine de `apparences.json`), qui encode la prise (`maniementDeLaForme`).
  */
-import type { FormeDArme } from './equipementDessine';
-import { racineDesCandidats } from '../engine/items';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Maniement } from '../data/schemas/grammaire/valeurs';
@@ -31,30 +28,4 @@ export const MANIEMENTS: readonly Maniement[] = maniementSchema.options;
 export function maniementDeLaForme(forme: string, cat: Catalogue = catalogueDuProcessus()): Maniement | undefined {
   const apparence = entreeDe('apparences', forme, cat);
   return (apparence?.forme ? entreeDe('apparences', apparence.forme.id, cat) : apparence)?.maniement;
-}
-
-/** Arme naturelle typée (`Weapon.attackKind`, id stable du trait) → maniement dédié. */
-const MANIEMENT_NATUREL: Readonly<Record<string, Maniement>> = {
-  tentacules: 'entraves',
-  cornes: 'cornes',
-};
-
-/** Maniement d'une arme, par id stable : kind naturel (`attackKind`), puis `maniement` de la racine de ses
- *  candidats (`apparences.json`), puis celui de son Groupe (`weaponGroups.json`) ; une arme sans Groupe suit son
- *  type. */
-export function maniementDe(
-  w: FormeDArme | undefined = undefined,
-  cat: Catalogue = catalogueDuProcessus(),
-): Maniement {
-  if (!w) return 'lame1m';
-  if (w.attackKind) {
-    const nat = MANIEMENT_NATUREL[w.attackKind];
-    if (nat) return nat;
-  }
-  const forme = racineDesCandidats(w.candidats);
-  const deLaForme = forme ? maniementDeLaForme(forme, cat) : undefined;
-  if (deLaForme) return deLaForme;
-  const groupe = entreeDe('weaponGroups', w.subType, cat);
-  if (groupe?.kind === 'weapon') return groupe.maniement;
-  return w.type === 'distance' ? 'arc' : 'lame1m';
 }

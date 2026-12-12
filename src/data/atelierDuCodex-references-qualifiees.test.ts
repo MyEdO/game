@@ -32,7 +32,7 @@ function sourceDeTest() {
 }
 
 function groupe(nom: string, source: ReturnType<typeof sourceDeTest>) {
-  return { ...fiche('weaponGroups', nom), kind: 'weapon', maniement: 'lame1m', source };
+  return { ...fiche('weaponGroups', nom), kind: 'weapon', source };
 }
 
 function objet(nom: string, source: ReturnType<typeof sourceDeTest>) {

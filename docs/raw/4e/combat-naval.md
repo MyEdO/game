@@ -462,9 +462,9 @@ désormais les MÊMES fonctions AGNOSTIQUES que le tir individuel (`weaponWithAm
    Décision GM : cumul AUTORISÉ (l.53), pas d'exclusion.
 2. ✅ **Arme d'équipe / sous-effectif** (R1) — `resolveVolley` appelle `crewedFireWeapon(item, servantsPrésents)` par
    pièce → Recharge ×2 / Imprécise / Dangereuse en bordée comme en solo (fin de l'incohérence interne).
-3. ✅ **Recharge** (R2) — `ShipPoste.reloadUntilRound` ; une pièce tirée est muette N Rounds (×2 si sous-effectif) ;
-   `bearingPostes` exclut les pièces en recharge (bouton/réticule). NB : modèle « N Rounds » = approximation du Test
-   étendu à DR cumulés (refinement noté).
+3. ✅ **Recharge** (R2) — une pièce tirée est déchargée dans son registre (`ShipPoste.loaded`, `unloadWeapon`) ; sa
+   recharge est le Test étendu de la pièce (`rechargement-piece`, `progresDeRecharge`, Indice ×2 si sous-effectif), et
+   `bearingPostes` ne garde que les pièces prêtes à faire feu (`postesPretsAFaireFeu`).
 4. ⚠️ **Munitions** (R1 partiel) — `weaponWithAmmo` fusionne la munition du chef (Dégâts + **Perforante**/bypass via
    `woundsFromHit`). ✅ **Explosion / Tir de zone** (multi-cibles, `resolveWeaponArea`). ⬜ RESTE : **Dangereuse → Incident**.
 5. ✅ **« Tout coup à B=0 = Critique »** (R1, `MDG 13 l.656`) — `resolveVolley` critique sur double OU `wounds.current ≤ 0`,

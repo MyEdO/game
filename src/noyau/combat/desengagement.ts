@@ -13,15 +13,15 @@ import { possesses, testValue } from '../../engine/skills';
 import type { BattleState } from '../etat';
 import { type Scene } from '../monde/scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
-import { departSansDesengagement, engagesDe, isEngagedWith } from '../../engine/engagement';
+import { departSansDesengagement, isEngagedWith } from '../../engine/engagement';
 import { isOutOfAction } from '../../engine/conditions';
 import { groupAdvantage } from '../../engine/advantagePool';
 import { canDisengageWithLessAdvantage, couvreLeDesengagement, retreatAdvantageCost } from '../../engine/combatFeatures/dispatch';
 import { spendableAdvantage } from './advantagePool';
 import { canMove } from '../mount';
-import { defenseTestOf, defenseValue } from '../../engine/combat';
-import { refusActionDepensee, refusDuBinome, refusHorsDEtatDAgir, refusPriereImposee } from '../refusDuTour';
-import { estEncerclee } from './surnombre';
+import { combatValue, defenseTestOf, defenseValue } from '../../engine/combat';
+import { refusActionDepensee, refusDeLaMontureEmportee, refusDuBinome, refusHorsDEtatDAgir, refusPriereImposee } from '../refusDuTour';
+import { adversairesEngages, estEncerclee } from './surnombre';
 import { t } from '../../i18n';
 
 /** Le porteur et son combat. */
@@ -35,9 +35,12 @@ export interface CtxDeFuite extends CtxDeDesengagement {
   scene: Scene | null;
 }
 
-/** Les adversaires Engagés de l'acteur encore en jeu. */
-export function adversairesEngages({ active, battle }: CtxDeDesengagement): Combatant[] {
-  return engagesDe(active, battle.combatants);
+/** L'adversaire de référence du Désengagement et de la Fuite, volontaire ou imposée : l'Engagé du couple
+ *  (`adversairesEngages`) à la meilleure Compétence de Corps à corps (`combatValue`) ; aucun sans Engagé.
+ *  LDB 15 l.49, l.61 ; CRB 035 l.49, l.57 */
+export function adversaireDeReference(ctx: CtxDeDesengagement, cat: Catalogue): Combatant | undefined {
+  const foes = adversairesEngages(ctx, cat);
+  return foes.length ? foes.reduce((a, b) => (combatValue(b, 'melee', undefined, cat) > combatValue(a, 'melee', undefined, cat) ? b : a)) : undefined;
 }
 
 /** `foe` est-il Engagé avec un allié de l'acteur qui couvre sa retraite (`couvreLeDesengagement`). CRB 021 l.228 */
@@ -116,7 +119,8 @@ export function peutFuir(ctx: CtxDeFuite): boolean {
   return !active.activeEffects?.some((effect) => effect.fleeForbidden)
     && adversairesEngages(ctx).length > 0
     && canMove(battle, active, sceneMetresPerTile(scene))
-    && !refusDuBinome(scene, battle, active);
+    && !refusDuBinome(scene, battle, active)
+    && !refusDeLaMontureEmportee(battle, active);
 }
 
 /** Une option qui ne coûte pas l'Action reste-t-elle ouverte (Avantage, départ libre ou Fuite) ? */
