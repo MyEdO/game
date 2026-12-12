@@ -189,7 +189,8 @@ static func elements_de(zones: Array[Zone], zone: Zone, sources: Dictionary) -> 
 	var elements: Array = sources.get(zone.source, [])
 	if not zone.ids.is_empty():
 		var retenus := elements.filter(func(e: Dictionary) -> bool: return Zone._nomme(zone.ids, e.id))
-		return retenus if zone.rang < 0 else retenus.slice(zone.rang, zone.rang + 1)
+		var bornes := MiseEnPage.bornes_du_rang(retenus.size(), zone.rang)
+		return retenus.slice(bornes.x, bornes.y)
 	var nommes := PackedStringArray()
 	for autre in zones:
 		if autre.source == zone.source:

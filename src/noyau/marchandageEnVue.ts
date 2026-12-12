@@ -63,7 +63,7 @@ function tarifsDuBillet(s: Jeu, step: CascadeStep, issue: BargainOutcome | undef
 }
 
 /** Le groupe répond au jet figé. Un prix de cargaison varie dans les deux sens, une échoppe
- * garde son prix sur une défaite (LDB 59 l.43,54). Le Talent n'est compté qu'une fois. */
+ * garde son prix sur une défaite (LDB 59 l.43 et LDB 59 l.54). Le Talent n'est compté qu'une fois. */
 export function marchandageEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, revele: boolean, cat: Catalogue): MarchandageEnVue | undefined {
   const acteur = step.actorId && porteurParId(s, step.actorId);
   if (!acteur || !porteurEnVue(s, acteur.id)) return;

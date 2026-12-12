@@ -42,6 +42,7 @@ export interface Ligne {
   enjeu?: { issue: string; pourcent: number; enPlus: boolean; seuil?: number; mefiance?: boolean };
   /** Les deux montants déjà libellés, pour barrer le prix initial. */
   prix?: { de: string; vers: string };
+  /** Le libellé qui accompagne le prix, notamment la classe du billet. */
   libellePrix?: string;
 }
 
@@ -65,6 +66,7 @@ export interface Jauge { type: 'jauge'; id: string; ton: Ton; libelle: string; c
  * dé). À l'écran, le nombre à atteindre, le dé et ses modificateurs.
  */
 export interface Jet {
+  /** Le premier jet du duel porte ce marqueur quand le noyau fournit les enjeux du marchandage. */
   marchandage?: true;
   /** Activité du voyage motivant ce test, lorsque la rangée la précise. */
   poste?: { nom: string; enjeux?: Readonly<IssuesDuJet> };
