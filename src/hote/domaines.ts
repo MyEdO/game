@@ -31,9 +31,9 @@ export function domainesDeLaPartie(etat: Jeu): DomaineEnVue[] {
     for (const lot of lieu.fret) faits.push(fait(lot.nom, lot.enc + ' Enc.'));
     return {
       id: lieu.id, nom: lieu.nom, ici: lieu.ici, colonie: !!colonie, faits,
-      etablissements: lieu.etablissements.map(({ id, nom, sorte, tenue, niveau, effectif, vacant, refus, description, entreprise, offres }) => {
+      etablissements: lieu.etablissements.map(({ id, nom, sorte, tenue, niveau, effectif, vacant, refus, desc, entreprise, offres }) => {
         const lignes = tenue ? occupation(tenue) : [];
-        if (description) lignes.push(fait('Description', description));
+        if (desc) lignes.push(fait('Description', desc));
         if (refus) lignes.push(fait('Accès', refus));
         if (niveau !== undefined) lignes.push(fait('Niveau', niveau));
         if (effectif !== undefined && effectif !== niveau) lignes.push(fait('Niveau effectif', effectif));

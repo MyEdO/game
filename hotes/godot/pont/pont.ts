@@ -2216,7 +2216,8 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
      * refusée en `validation` sans transaction en attente) ou celle du chapitre attendu ; ou `{ type: 'recherche' |
      * 'identifier' | 'enTete' | 'valeur', args }` : un formulaire des zones (section « Compendium »)
      *
-     * @returns `{ zones, chapitre?, donnees? }` : les zones `compendium.*`, dont `compendium.gestes` pour fermer le panneau dans l’hôte ; `chapitre` le `{ book, ch }` que la session
+     * @returns `{ zones, chapitre?, donnees? }` : les zones `compendium.*`, dont `compendium.gestes` pour fermer le panneau.
+     * `chapitre` le `{ book, ch }` que la session
      * se met à attendre, que l'hôte charge puis rend en `{ compendium: { geste: 'chapitre', book, ch, texte } }` ;
      * `donnees` le `{ fichier, texte, avant }` qu'« Enregistrer » ou « Supprimer » vient de juger sur une bibliothèque
      * candidate, `avant` l'empreinte (`hash32`) du texte du fichier d'avant, que l'hôte écrit au dépôt

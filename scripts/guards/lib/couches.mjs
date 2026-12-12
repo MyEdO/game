@@ -81,10 +81,10 @@ export function ligneDeProjet(dossier, declarations = {}) {
     ...DROITS_D_UN_PROJET,
     dossier,
     importe: Object.freeze([...new Set([...DROITS_D_UN_PROJET.importe, ...affichagesDeclares, ...ouvertes])]),
-    portes: dictionnaireFige({
-      ...Object.fromEntries(Object.entries(DROITS_D_UN_PROJET.portes ?? {}).filter(([z]) => !ouvertes.includes(z))),
-      ...Object.fromEntries(affichagesDeclares.map((z) => [z, PORTES_D_AFFICHAGE[z] ?? Object.freeze([])])),
-    }),
+    portes: dictionnaireFige(Object.fromEntries([
+      ...Object.entries(DROITS_D_UN_PROJET.portes ?? {}).filter(([z]) => !ouvertes.includes(z)),
+      ...affichagesDeclares.map((z) => [z, PORTES_D_AFFICHAGE[z] ?? Object.freeze([])]),
+    ])),
     ...(outillage && { outillage: Object.freeze({ ...outillage }) }),
     affichages: affichagesDeclares,
     ouvertures,

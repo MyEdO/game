@@ -65,7 +65,7 @@ export function domainesEnVue(s: Etat) {
         return {
           id: service.id, nom: service.label, sorte: entreeDe('lieuxServices', service.kind, cat)?.label ?? service.label,
           tenue: ref && tenue(s, ref), niveau: bati?.niveau, effectif: bati && niveauEnVue(vue, id, bati),
-          vacant, refus, description: service.desc, entreprise: ref && entreprise(s, ref),
+          vacant, refus, desc: service.desc, entreprise: ref && entreprise(s, ref),
           offres: vacant || refus ? [] : service.offres.filter((o) => !refusDAcces(o, auLieu))
             .map((o) => ({ sens: o.negoce, nom: libelleDAction(o) })),
         };

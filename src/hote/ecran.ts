@@ -363,7 +363,9 @@ export interface ZonesDeLEcran extends ZonesDeLaCreation, ZonesDeLaPartie, Parti
   'compendium.gestes'?: Bouton[];
   /** Le carnet d'enquête, sa pastille, ses affaires visibles et les documents des stades révélés. */
   'carnet.titre': Entite[];
+  /** Les affaires connues avec leurs indices, rumeurs et boutons de lecture et d’épinglage. */
   'carnet.affaires': Entite[];
+  /** Les documents liés aux stades révélés, chacun présent une fois même si plusieurs indices le citent. */
   'carnet.documents': Entite[];
 }
 
@@ -909,7 +911,7 @@ function detailsDeLaJournee(j: Recit['journees'][number]): Ligne[] {
   const navigation: Ligne[] = [];
   if (mer) {
     navigation.push(
-      ligne('mer/temps', t('sv.weatherOfDay', { weather: mer.temps, from: mer.windFrom, heading: mer.heading })),
+      ligne('mer/temps', t('sv.weatherOfDay', { weather: j.tempsEnMer ?? mer.meteo.vent, from: mer.windFrom, heading: mer.heading })),
       ligne('mer/bord', t('ecran.voyage.bord', { variation: avecSigne(mer.hullDelta), moral: mer.morale, humeur: mer.manann })),
       ligne('mer/restant', t('ecran.voyage.restant', { jours: mer.daysLeft })),
     );
@@ -917,7 +919,7 @@ function detailsDeLaJournee(j: Recit['journees'][number]): Ligne[] {
   }
   if (fleuve) {
     const dir = t(fleuve.vent.direction === 'arriere' ? 'fleuve.ventArriere' : fleuve.vent.direction === 'cote' ? 'fleuve.ventDeCote' : 'fleuve.ventContraire');
-    navigation.push(ligne('fleuve/vent', t('fleuve.ventDuJour', { force: fleuve.force, dir })),
+    navigation.push(ligne('fleuve/vent', t('fleuve.ventDuJour', { force: j.forceDuVent ?? fleuve.vent.force, dir })),
       ligne('fleuve/effet', t('ecran.voyage.effetDuVent', { effet: avecSigne(fleuve.pourcentageDuVent) })));
     if (fleuve.derive) navigation.push(ligne('fleuve/derive', t('fleuve.modificateurDeDerive'), 'alerte'));
     if (fleuve.sansBarreur) navigation.push(ligne('fleuve/barre', t('fleuve.sansBarreur'), 'alerte'));
