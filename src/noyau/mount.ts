@@ -393,7 +393,7 @@ export function sourcesDeMonture(s: Pick<Jeu, 'battle'>, c: Combatant, cat: Cata
  *  celle qu'on a désignée. */
 export function mountablesNear(s: Pick<Jeu, 'possessions'>, battle: BattleState, scene: Scene | null, rider: Combatant): Combatant[] {
   return battle.combatants
-    .filter((m) => m.mountable && m.kind === rider.kind && canMount(scene, rider, m) && (possessionEnJeu(s, m.id)?.ownerId ?? rider.id) === rider.id)
+    .filter((m) => m.mountable && campOf(m) === campOf(rider) && canMount(scene, rider, m) && (possessionEnJeu(s, m.id)?.ownerId ?? rider.id) === rider.id)
     .map((m) => ({ m, d: m.pos && rider.pos ? chebyshev(m.pos, rider.pos) : Infinity }))
     .sort((a, b) => a.d - b.d)
     .map((x) => x.m);

@@ -74,7 +74,7 @@ describe('#6026 — onHitTaken : le touché réagit, l’attaquant en victime', 
   it('une attaque ratée ou parée ne le déclenche pas', () => {
     const { H, E } = combatAvecPorteur();
     frappe(E, H, epee(), { ...TOUCHE, hit: false, damage: undefined, woundsLost: 0, issue: { id: 'manque', attaquant: TOUCHE_DE_TEST.attaquant, cible: TOUCHE_DE_TEST.cible } } as AttackResult);
-    frappe(E, H, epee(), { ...TOUCHE, hit: false, damage: undefined, woundsLost: 0, advantageTo: 'defenseur', issue: { id: 'rateEtAvantage', attaquant: TOUCHE_DE_TEST.attaquant, cible: TOUCHE_DE_TEST.cible } } as AttackResult);
+    frappe(E, H, epee(), { ...TOUCHE, hit: false, damage: undefined, woundsLost: 0, advantageTo: 'defenseur', issue: { id: 'manque', attaquant: TOUCHE_DE_TEST.attaquant, cible: TOUCHE_DE_TEST.cible } } as AttackResult);
     expect(hasCondition(enCombat(E), COND.empetre)).toBe(false);
   });
 });

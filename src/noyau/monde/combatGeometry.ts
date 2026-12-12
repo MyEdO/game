@@ -3,6 +3,7 @@
  * Fonctions PURES de l'état lu (engine + path/footprint/zones/scene) ;
  * les gestes qui écrivent la bataille vivent dans `combatPlacement.ts`.
  */
+import { campOf } from '../../engine/relations';
 import type { BattleState } from '../etat';
 import type { Combatant, EffectSource } from '../../engine/types';
 import type { Dir8 } from '../../geometry/dir8';
@@ -81,7 +82,7 @@ export function casesTenues(combatants: readonly Combatant[], retenu: (c: Combat
 
 /** Le camp de `active` à son contact (`distanceDeContact` ≤ 1), lui compris. LDB 15 l.12. */
 export function campAuContact(scene: Scene | null, battle: BattleState, active: Combatant): Combatant[] {
-  return battle.combatants.filter((c) => c.kind === active.kind && (c.id === active.id || distanceDeContact(scene, active, c) <= 1));
+  return battle.combatants.filter((c) => campOf(c) === campOf(active) && (c.id === active.id || distanceDeContact(scene, active, c) <= 1));
 }
 
 /**

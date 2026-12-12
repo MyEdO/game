@@ -11,7 +11,9 @@ import {
   type HealMode, type ParametresDeSoin, type TestDeSoin,
 } from '../engine/healing';
 import { t } from '../i18n';
+import { catalogueDu } from '../engine/catalogueDu';
 import type { Jeu } from './etat';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { PendingHeal } from './pendings';
 import type { IdDeHeros } from './designations';
 import { gesteDuReglage, type ChoixNomme } from './reglages';
@@ -85,7 +87,7 @@ export function refusDuModeDuSoin(s: EtatDesPatients & Pick<Jeu, 'pendingHeal' |
  *  `soins.soigneur`, `soins.mode`, `soins.test`, `soins.bandages`), chaque option avec sa raison de refus ; `null` sans
  *  soin en attente. Les soigneurs offerts : à l’infirmerie sans PNJ, les héros qui peuvent tenter un des `TESTS_DE_L_INFIRMERIE` ; les
  *  porteurs offerts : les héros présents qui portent des Bandages. PUR. */
-export function fenetreDuSoin(s: Jeu): { patientId: string; soigneur: ChoixNomme<IdDeHeros> | null; mode: ChoixNomme<HealMode>; test: ChoixNomme<TestDeSoin>; bandages: ChoixNomme<string> | null } | null {
+export function fenetreDuSoin(s: Jeu & Partial<CatalogueDeLaPartie>): { patientId: string; soigneur: ChoixNomme<IdDeHeros> | null; mode: ChoixNomme<HealMode>; test: ChoixNomme<TestDeSoin>; bandages: ChoixNomme<string> | null } | null {
   const ph = s.pendingHeal;
   if (!ph) return null;
   const pool = (s.battle?.combatants ?? s.party).filter((c) => c.kind === 'heros');
@@ -94,19 +96,19 @@ export function fenetreDuSoin(s: Jeu): { patientId: string; soigneur: ChoixNomme
   return {
     patientId: ph.targetId,
     soigneur: soigneurs.length ? {
-      geste: gesteDuReglage('soins', 'soigneur'), libelle: libelleDuReglage('soins', 'soigneur'), choisie: ph.healerId,
+      geste: gesteDuReglage('soins', 'soigneur'), libelle: libelleDuReglage('soins', 'soigneur', catalogueDu(s)), choisie: ph.healerId,
       options: soigneurs.map((h) => ({ valeur: h.id, libelle: nomDe(h), refus: h.id === ph.healerId ? null : refusDuSoigneur(s, h.id) })),
     } : null,
     mode: {
-      geste: gesteDuReglage('soins', 'mode'), libelle: libelleDuReglage('soins', 'mode'), choisie: ph.mode,
+      geste: gesteDuReglage('soins', 'mode'), libelle: libelleDuReglage('soins', 'mode', catalogueDu(s)), choisie: ph.mode,
       options: HEAL_MODES.map((mode) => ({ valeur: mode, libelle: t(`valeur.${mode}`), refus: refusDuModeDuSoin(s, mode) })),
     },
     test: {
-      geste: gesteDuReglage('soins', 'test'), libelle: libelleDuReglage('soins', 'test'), choisie: ph.test,
+      geste: gesteDuReglage('soins', 'test'), libelle: libelleDuReglage('soins', 'test', catalogueDu(s)), choisie: ph.test,
       options: TESTS_DE_SOIN.map((test) => ({ valeur: test, libelle: libelleDeTest(test), refus: test === ph.test ? null : refusDuTestDuSoin(s, test) })),
     },
     bandages: actePanse(ph.mode) && porteurs.length ? {
-      geste: gesteDuReglage('soins', 'bandages'), libelle: libelleDuReglage('soins', 'bandages'), choisie: ph.bandagesDe,
+      geste: gesteDuReglage('soins', 'bandages'), libelle: libelleDuReglage('soins', 'bandages', catalogueDu(s)), choisie: ph.bandagesDe,
       options: [
         { valeur: null, libelle: t('heal.sansBandages'), refus: ph.bandagesDe == null ? null : refusDesBandages(s, null) },
         ...porteurs.map((c) => ({ valeur: c.id, libelle: t('heal.bandagesDe', { name: nomDe(c) }), refus: c.id === ph.bandagesDe ? null : refusDesBandages(s, c.id) })),

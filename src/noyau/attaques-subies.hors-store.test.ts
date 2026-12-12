@@ -177,7 +177,8 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     const s = banc.getState();
     expect(res.hit).toBe(false);
     expect(s.party[0].wounds.current).toBe(avant);
-    expect(s.journal).toContainEqual(coupApplique(res));
+    const coup = coupApplique(res);
+    expect(s.journal, 'le défenseur vainqueur gagne l’Avantage, que la ligne dit').toContainEqual({ ...coup, issue: { ...coup.issue, id: 'rateEtAvantage', unite: 'avantage', n: 1 } });
     expect(s.serieSubie).toMatchObject({ cibleId: H.id, restantes: 6 });
     expect(s.pendingDefense).toMatchObject({ attackerId: s.serieSubie!.assaillant.id, defenderId: H.id });
   });

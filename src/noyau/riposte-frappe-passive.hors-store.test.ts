@@ -289,6 +289,18 @@ describe('Disarm : seule la frappe de l’attaquant désarme (CRB 021 l.195 ; CR
     expect([cur('a').wounds.current < 30, tient('a', 'epee')]).toEqual([true, true]);
   });
 
+  it('le mode armé survit à la Riposte et joue à l’attaque suivante (LDB 10 l.1037)', () => {
+    monte({ pbAttaquant: 30 });
+    cur('d').talents = [...(cur('d').talents ?? []), { talentId: 'desarmer', times: 1 }];
+    cur('d').modeDeTouche = 'desarmement';
+    coup(defenseGagnee(RAPIERE));
+    draineEtapes(g, 20, poseSurDeNonTombe(1), () => 'laisser');
+    expect([cur('a').wounds.current < 30, cur('d').modeDeTouche], 'la Riposte blesse, le mode reste armé').toEqual([true, 'desarmement']);
+    applyAttackResult(g, banc.setState, cur('d'), cur('a'), RAPIERE, toucheADR4, { suite: { enchainement: { mode: 'aucun' } } });
+    draineEtapes(g, 20, poseSurDeNonTombe(1), () => 'laisser');
+    expect([tient('a', 'epee'), cur('d').modeDeTouche]).toEqual([false, undefined]);
+  });
+
   it('la même touche à 4 DR, portée par l’attaquant, désarme', () => {
     monte({ pbAttaquant: 30 });
     cur('d').talents = [...(cur('d').talents ?? []), { talentId: 'desarmer', times: 1 }];
@@ -296,5 +308,28 @@ describe('Disarm : seule la frappe de l’attaquant désarme (CRB 021 l.195 ; CR
     applyAttackResult(g, banc.setState, cur('d'), cur('a'), RAPIERE, toucheADR4, { suite: { enchainement: { mode: 'aucun' } } });
     draineEtapes(g, 20, poseSurDeNonTombe(1), () => 'laisser');
     expect([cur('a').wounds.current, tient('a', 'epee')]).toEqual([30, false]);
+  });
+});
+
+describe('témoin 4e : le mode de touche armé vise l’attaque de l’Action, la Riposte ne le joue ni ne le consomme', () => {
+  const MARTEAU = arme('marteau', 4, [{ id: 'rapide' }, { id: 'perturbante' }]);
+  const toucheADR2: AttackResult = {
+    hit: true, attackerRoll: 12, defenderRoll: 64, netSL: 2, location: 'corps', damage: 9, woundsLost: 5, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
+    attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll: 12, success: true, sl: 3, mods: [] },
+    defenderDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll: 64, success: false, sl: -1, mods: [], mode: 'parade' },
+  } as unknown as AttackResult;
+
+  it('Riposte à l’arme Perturbante, Repousse armée : la Riposte blesse, le mode reste armé et joue à l’attaque suivante (LDB 10 l.1037 ; LDB 62 l.272-274)', () => {
+    monte({ pbAttaquant: 30, armes: [MARTEAU] });
+    cur('a').pos = { x: 3, y: 3 };
+    cur('d').pos = { x: 4, y: 3 };
+    cur('d').modeDeTouche = 'repousse';
+    coup(defenseGagnee(MARTEAU));
+    draineEtapes(g, 20, poseSurDeNonTombe(1), () => 'laisser');
+    const apresRiposte = cur('a').wounds.current;
+    expect([apresRiposte < 30, cur('d').modeDeTouche], 'la Riposte blesse, le mode reste armé').toEqual([true, 'repousse']);
+    applyAttackResult(g, banc.setState, cur('d'), cur('a'), MARTEAU, toucheADR2, { suite: { enchainement: { mode: 'aucun' } } });
+    draineEtapes(g, 20, poseSurDeNonTombe(1), () => 'laisser');
+    expect([cur('a').wounds.current, cur('a').pos, cur('d').modeDeTouche], 'repoussé sans Dégâts, mode consommé').toEqual([apresRiposte, { x: 2, y: 3 }, undefined]);
   });
 });

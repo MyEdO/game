@@ -114,6 +114,7 @@ import {
   humanizeLevee,
   opRow,
   type Renvoyable,
+  libelleDeLUnite,
 } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
 import { elision, estUneCle, listeEt, pluriel, t } from '../i18n';
@@ -1152,7 +1153,7 @@ function puceDuFait(etat: Jeu, cle: string, f: FaitApplique, i: number): Puce {
   switch (f.genre) {
     case 'localisation': return puce(`${cle}/localisation`, t('ecran.critique.localisation'), locationLabel(f.valeur, porteurParId(etat, f.cible)?.bodyShape), null, ton);
     case 'blessures': return puce(`${cle}/blessures/${i}`, t('ecran.jauge.blessures'), avecSigne(f.valeur), null, ton);
-    case 'avantage': return puce(`${cle}/avantage/${i}`, t('ecran.avantage'), avecSigne(f.valeur), null, ton);
+    case 'avantage': return puce(`${cle}/avantage/${i}`, libelleDeLUnite('nom', undefined, f.unite), avecSigne(f.valeur), null, ton);
     case 'etat': return puce(`${cle}/etat/${f.id}/${i}`, conditionLabel(f.id), avecSigne(f.valeur), null, ton);
     case 'psychologie': return puce(`${cle}/psychologie/${f.id}/${i}`, refLabel('psychologies', { id: f.id }), avecSigne(f.valeur), null, ton);
     case 'privation': return puce(`${cle}/privation/${f.besoin}/${i}`, t(`prov.${f.besoin}`), avecSigne(f.valeur), null, ton);
@@ -1255,7 +1256,7 @@ const actifDuCombat = (actif: NonNullable<Combat['actif']>, avecRapides: boolean
     { type: 'portrait', id: 'portrait', combattant: actif.id },
     ...(avecRapides ? [] : [jauge('blessures', t('ecran.jauge.blessures'), actif.pb)]),
     mouvementEnJetons(actif.mouvement),
-    puce('avantage', t('ecran.avantage'), String(actif.avantage)),
+    puce('avantage', libelleDeLUnite('nom', undefined, actif.uniteDElan), String(actif.avantage)),
     puce('action', t('ecran.action'), t(`ecran.action.${actif.action}`), null, actif.action === 'libre' ? 'reussite' : 'neutre'),
     ...etatsEnPuces(actif.etats),
   ],

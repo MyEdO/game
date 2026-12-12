@@ -26,6 +26,7 @@
  *
  * APPLIQUE les effets (mute via `loseWounds` + `fireTriggers`) et renvoie les lignes de journal. RNG injecté.
  */
+import { campOf } from '../engine/relations';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { Combatant, Weapon, HitLocation } from '../engine/types';
@@ -113,7 +114,7 @@ export function areaTargets(combatants: Combatant[], metresPerTile: number, crew
     // TERRE : combattants d'un AUTRE camp que l'attaquant, vivants, dans le rayon métrique (Chebyshev), via la primitive de géométrie d'aire PARTAGÉE.
     // La primaire (si présente) est exclue ; viser une CASE n'a pas de primaire → l'Explosion frappe tout le rayon.
     return combatantsWithinRadius(center, metresToTiles(indice, metresPerTile), combatants,
-      (c) => c.kind !== hit.attacker.kind && c.id !== hit.primaryTarget?.id && !isOutOfAction(c));
+      (c) => campOf(c) !== campOf(hit.attacker) && c.id !== hit.primaryTarget?.id && !isOutOfAction(c));
   };
 }
 

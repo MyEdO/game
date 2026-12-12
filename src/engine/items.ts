@@ -104,7 +104,7 @@ import type { InventaireDAuteur } from '../data/schemas/defs-scenes/scene';
 
 export type { TrappingResolver } from '../data/schemas/trappings.types';
 
-const trappingDuCatalogue = (cat: Catalogue): TrappingResolver => (id) => entreeDe('trappings', id, cat);
+export const trappingDuCatalogue = (cat: Catalogue): TrappingResolver => (id) => entreeDe('trappings', id, cat);
 const trappingBrutDuCatalogue = (cat: Catalogue): TrappingResolver => (id) => entreeBruteDe('trappings', id, cat);
 
 /** Fiche d'un objet déjà né pour les règles qui la consultent à l'usage. #2967 */
@@ -119,8 +119,8 @@ export function objetDeLaTenue(c: Combatant, w: Weapon, resolveTrapping: Trappin
 
 /** L'arme tenue `w` est-elle fixée à la main de `c`, qui ne peut en être désarmé (`disarmImmune`). ADE II 02 l.738 ;
  *  CRB 021 l.195 */
-export function fixeeALaMain(c: Combatant, w: Weapon, cat: Catalogue = catalogueDuProcessus()): boolean {
-  const objet = objetDeLaTenue(c, w, trappingDuCatalogue(cat));
+export function fixeeALaMain(c: Combatant, w: Weapon, resolveTrapping: TrappingResolver): boolean {
+  const objet = objetDeLaTenue(c, w, resolveTrapping);
   return !!objet && itemCapability(objet, 'disarmImmune');
 }
 

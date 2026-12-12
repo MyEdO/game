@@ -1,4 +1,5 @@
 /** Orientation des combattants et du groupe (`facing`, données MONDE `Dir8`). */
+import { campOf } from '../engine/relations';
 import { facingToward, type Dir8 } from '../geometry/dir8';
 import { Pt } from './monde/path';
 import { chebyshev } from '../engine/grid';
@@ -38,7 +39,7 @@ export function creerActionsDOrientation(get: Get, set: Set) {
         if (!c.pos) continue;
         const authored = scene?.entities.find((e) => e.id === c.id)?.facing;
         if (authored) { next[c.id] = authored; continue; }
-        const foes = battle.combatants.filter((o) => o.pos && (o.kind === 'heros') !== (c.kind === 'heros'));
+        const foes = battle.combatants.filter((o) => o.pos && (campOf(o) === 'groupe') !== (campOf(c) === 'groupe'));
         let best: Pt | undefined;
         let bd = Infinity;
         for (const o of foes) {

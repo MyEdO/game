@@ -16,7 +16,8 @@ import { projeter } from './projection';
 import { fenetreADessiner } from './gestes';
 import { catalogueDeLaPartie } from './contenu';
 import type { Puce } from './elements';
-import { ouvrirLeBanc } from '../noyau/banc.testkit';
+import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from '../noyau/banc.testkit';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { applyOps, type OpsCtx } from '../engine/ops';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -35,10 +36,10 @@ const PHRASES: [FaitApplique, string, string?][] = [
   [{ genre: 'blessures', ...sur, valeur: 4 }, 'Cobaye regagne 4 Blessure(s).'],
   [{ genre: 'blessures', ...sur, valeur: 3, vol: true }, 'Cobaye draine 3 Blessure(s).'],
   [{ genre: 'etat', ...sur, id: 'hemorragique', valeur: -1, verrouLeve: true }, "Cobaye : l'État Hémorragique est levé par le soin (Blessure critique)."],
-  [{ genre: 'avantage', ...sur, valeur: 2, total: 2 }, 'Cobaye gagne 2 Avantages.'],
-  [{ genre: 'avantage', ...sur, valeur: 1, total: 1 }, 'Cobaye gagne 1 Avantage.'],
-  [{ genre: 'avantage', ...sur, valeur: 2, total: 3, complete: true }, 'Cobaye porte son Avantage à 3.'],
-  [{ genre: 'avantage', ...sur, valeur: -3, total: 0 }, 'Cobaye perd tous ses Avantages.'],
+  [{ genre: 'avantage', unite: 'avantage', ...sur, valeur: 2, total: 2 }, 'Cobaye gagne 2 Avantages.'],
+  [{ genre: 'avantage', unite: 'avantage', ...sur, valeur: 1, total: 1 }, 'Cobaye gagne 1 Avantage.'],
+  [{ genre: 'avantage', unite: 'avantage', ...sur, valeur: 2, total: 3, complete: true }, 'Cobaye porte son Avantage à 3.'],
+  [{ genre: 'avantage', unite: 'avantage', ...sur, valeur: -3, total: 0 }, 'Cobaye perd tous ses Avantages.'],
   [{ genre: 'etat', ...sur, id: 'sonne', valeur: 2 }, 'Cobaye reçoit 2 État Sonné.'],
   [{ genre: 'etat', ...sur, id: 'aveugle', valeur: 1, duree: { rounds: 3 } }, 'Cobaye reçoit 1 État Aveuglé (3 Rounds).'],
   [{ genre: 'etat', ...sur, id: 'empetre', valeur: 1, duree: { minutes: 180 } }, 'Cobaye reçoit 1 État Empêtré (3 heures).'],
@@ -93,6 +94,16 @@ const PHRASES: [FaitApplique, string, string?][] = [
 describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
   it.each(PHRASES.map(([f, phrase, source]) => [phrase, f, source] as const))('« %s »', (phrase, f, source) => {
     expect(redigerLEntree(fait(f, source))).toBe(phrase);
+  });
+
+  it.each<[string, Catalogue, string[]]>([
+    ['au cœur 5e, le Momentum', catalogueDuJeu5e(), ['Cobaye gagne 1 Momentum.', 'Cobaye perd tout son Momentum.']],
+    ['au cœur 4e, l’Avantage', catalogueDuBanc(), ['Cobaye gagne 1 Avantage.', 'Cobaye perd tous ses Avantages.']],
+  ])('le fait d’élan se rédige dans l’unité que le noyau lui pose, %s (CRB 037 l.11)', (_nom, cat, phrases) => {
+    const c = combattantDeTest({ id: 'h', label: 'Cobaye' });
+    const ctx = { auteurId: c.id, idNeuf: idsDeTest, rng: desDuTest, caster: c, catalogue: cat };
+    const lignes = [...applyOps(c, [{ op: 'gainAdvantage', amount: 1 }], ctx), ...applyOps(c, [{ op: 'spendAdvantage' }], ctx)];
+    expect(lignes.flatMap((e) => redigerLEntree(e) ?? [])).toEqual(phrases);
   });
 
   /** MUTATION : retirer `appliquer(o, …)` du `case 'polymorph'` (ops.ts) — aucune entrée ne dit la métamorphose. */

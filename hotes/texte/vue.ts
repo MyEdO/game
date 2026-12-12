@@ -9,7 +9,7 @@ import {
   LOCALISATIONS_DE_COUP, ACTIONS, cleDuGeste, lieuDuGroupe, trajetsDepuis, libelleDeDistance,
   CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet, fenetreDesParticipants, fenetreDuJeu, tenueDuLieu,
   type ConsequenceEnVue, type TenantEnVue, type GesteDExploration, type GesteDuJeu, type Jeu, type JetEnVue, type LigneDeJet, type Offre, type SiteEnVue, type TrajetEnVue, type WorldMap,
-  elanDe, montantAffiche,
+  catalogueDu, elanDe, libelleDeLUnite, montantAffiche, uniteDElan,
 } from '../../src/noyau/index';
 import type { LigneNumerotee } from './partieTexte';
 import { t } from '../../src/i18n';
@@ -25,6 +25,7 @@ import {
   type BornesDeLaProjection,
   type CaseAtteignable,
   type CombattantProjete,
+  type EtatPourLaProjection,
   type OffreEnVue,
   type Projection,
   type ProprietaireDeLaFenetre,
@@ -138,7 +139,7 @@ function enteteDeCombat(p: Projection): string {
   const c = p.combat!;
   if (c.fin) return `combat fini : ${c.fin} · R${c.round} · pas ${p.pas}`;
   const a = c.actif;
-  const qui = a ? `actif ${a.id} ${a.nom} · PB ${a.pb[0]}/${a.pb[1]} · Av ${a.avantage} · Action ${a.action} · Mvt ${a.mouvement[0]}/${a.mouvement[1]}` : 'aucun actif';
+  const qui = a ? `actif ${a.id} ${a.nom} · PB ${a.pb[0]}/${a.pb[1]} · ${libelleDeLUnite('nom', undefined, a.uniteDElan)} ${a.avantage} · Action ${a.action} · Mvt ${a.mouvement[0]}/${a.mouvement[1]}` : 'aucun actif';
   return `R${c.round} tour ${c.tour ?? '–'}/${c.tours} · ${qui} · pas ${p.pas}`;
 }
 
@@ -442,14 +443,14 @@ export function rendreLesGestes(gestes: readonly GesteDExploration[], depuis?: n
 
 /** La fiche d'un combattant (ou d'un héros hors combat) : ses champs de l'état, l'armure en PA par localisation
  *  (`effectiveArmourAt`). */
-export function rendreLaFiche(etat: Jeu, id: string): string[] | null {
+export function rendreLaFiche(etat: EtatPourLaProjection, id: string): string[] | null {
   const c = porteurParId(etat, id);
   if (!c) return null;
   const { resilience, determination } = reservesPropres(c);
   const ch = Object.entries(c.characteristics).map(([k, v]) => `${k} ${typeof v === 'number' ? v : JSON.stringify(v)}`).join(' · ');
   return borner([
     `${c.id} ${c.label} · ${c.kind}${c.species ? ` · ${c.species}` : ''}${c.career ? ` · ${c.career}` : ''}`,
-    `PB ${c.wounds.current}/${c.wounds.max} · Av ${elanDe(c)} · Mvt ${c.movement} · Destin ${c.fate ?? 0} · Fortune ${c.fortune ?? 0}${resilience === null ? '' : ` · Résilience ${resilience}`}${determination === null ? '' : ` · Détermination ${determination}`}`,
+    `PB ${c.wounds.current}/${c.wounds.max} · ${libelleDeLUnite('nom', undefined, uniteDElan(catalogueDu(etat)))} ${elanDe(c)} · Mvt ${c.movement} · Destin ${c.fate ?? 0} · Fortune ${c.fortune ?? 0}${resilience === null ? '' : ` · Résilience ${resilience}`}${determination === null ? '' : ` · Détermination ${determination}`}`,
     `carac : ${ch}`,
     `armes : ${c.weapons.map((w) => w.label).join(' · ') || 'aucune'}`,
     `armure (PA) : ${LOCALISATIONS_DE_COUP.map((loc) => `${loc} ${effectiveArmourAt(c, loc)}`).join(' · ')}`,

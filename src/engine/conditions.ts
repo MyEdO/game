@@ -2,7 +2,7 @@
  * États (conditions) — Livre de base, chapitre « États ».
  * Gestion minimale pour le combat tactique : ajout, empilement, retrait.
  */
-import { elanDe, perdreLElan } from './elan';
+import { elanDe, faitDElan, perdreLElan } from './elan';
 import type { IconId } from '../data/schemas/icons';
 import type { FabriqueDId } from './fabriqueDId';
 import {
@@ -1177,11 +1177,14 @@ export function resolvePlusExtension(
   return { journal: [...echus.map((x) => ligneDeFinDEffet(c, x.label)), ...porte], echus };
 }
 
-/** La fin d'un Turn de `parId`, joué ou sauté : les effets de `c` qui durent jusqu'à la fin de son prochain Turn en
- *  passent une (`tickTurn`), et échoient à la dernière. CRB 021 l.63 */
-export function ecoulerLeTourDe(c: Combatant, parId: string, cat: Catalogue = catalogueDuProcessus()): RetraitDEffets {
+/** La fin d'un Turn de `parId`, joué ou sauté (`tour`), ou sa sortie de l'ordre du Round (`sortie`) : les effets de `c`
+ *  qui durent jusqu'à la fin de son prochain Turn en passent une (`tickTurn`), ou toutes, et échoient à la dernière.
+ *  CRB 021 l.63 */
+export function ecoulerLeTourDe(c: Combatant, parId: string, fin: 'tour' | 'sortie', cat: Catalogue = catalogueDuProcessus()): RetraitDEffets {
   if (!c.activeEffects?.some((e) => e.duration.scale === 'tours' && e.duration.par === parId)) return { journal: [], echus: [] };
-  for (const e of c.activeEffects) e.duration = tickTurn(e.duration, parId);
+  for (const e of c.activeEffects) {
+    e.duration = fin === 'tour' ? tickTurn(e.duration, parId) : e.duration.scale === 'tours' && e.duration.par === parId ? { ...e.duration, left: 0 } : e.duration;
+  }
   const porte: Applique = [];
   const { echus } = echoirLesEffets(c, (e) => e.duration.scale === 'tours' && e.duration.left <= 0, porte, cat);
   return { journal: [...echus.map((e) => ligneDeFinDEffet(c, e.label)), ...porte], echus };
@@ -1408,7 +1411,7 @@ export function loseWounds(
   const avantage = elanDe(c);
   if (avantage !== 0 && !groupAdvantage(cat)) {
     perdreLElan(c, 'tout', 'degats', cat); // LDB 14 l.219 ; CRB 037 l.17
-    if (avantage > 0) a.push(entreeDeFait(c, { genre: 'avantage', cible: c.id, camp: campOf(c), valeur: -avantage, total: 0 }));
+    if (avantage > 0) a.push(entreeDeFait(c, faitDElan(c, -avantage, 0, cat)));
   }
   if (c.wounds.current <= 0 && !c.dead) applyZeroWounds(c, auteur, a, cat);
   return perdues;

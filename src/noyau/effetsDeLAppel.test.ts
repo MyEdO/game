@@ -4,7 +4,8 @@ import { effetsDeLAppel, SONS_DE_LA_PARTIE, TEINTE_DU_CRITIQUE, TEINTE_DU_FLOTTA
 import { sonDEffet } from '../data/schemas/sons/registre';
 import type { ChargeDAttaque } from './bus';
 import type { Evenement } from './partie';
-import type { AttackResult } from '../engine/combat';
+import { coupApplique, type AttackResult } from '../engine/combat';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import type { CastResult, MissileResult } from '../engine/magic';
 import type { Weapon } from '../engine/types';
 import type { Jeu } from './etat';
@@ -14,9 +15,15 @@ import { attaqueNaturelle } from '../engine/creatureAttacks';
 import { freeAttackWeapon } from '../engine/combat';
 
 const arme = (w: Partial<Weapon>): Weapon => ({ label: 'arme', type: 'melee', damage: { flat: 0 }, qualities: [], ...w }) as Weapon;
-const coup = (r: Partial<AttackResult>): AttackResult => ({ hit: true, critical: false, ...r }) as AttackResult;
+const coup = (r: Partial<AttackResult>): AttackResult => {
+  const res = { hit: true, critical: false, ...r };
+  return { ...res, issue: res.hit ? TOUCHE_DE_TEST : { id: 'manque', attaquant: TOUCHE_DE_TEST.attaquant, cible: TOUCHE_DE_TEST.cible } } as AttackResult;
+};
 const incantation = (r: Partial<MissileResult>): CastResult & Partial<MissileResult> => ({ cast: true, roll: 10, target: 50, sl: 4, isCritical: false, isFumble: false, ...r }) as CastResult & Partial<MissileResult>;
-const emis = (payload: ChargeDAttaque): Evenement => ({ type: 'emis', evt: 'anim_attack', payload });
+/** La charge telle que le noyau l'émet : un coup d'arme porte l'entrée de son résultat (`coupApplique`). */
+type ChargeSansCoup = ChargeDAttaque extends infer C ? (C extends { coup: unknown } ? Omit<C, 'coup'> : C) : never;
+const emis = (payload: ChargeSansCoup): Evenement =>
+  ({ type: 'emis', evt: 'anim_attack', payload: 'weapon' in payload ? { ...payload, coup: coupApplique(payload.result) } : payload });
 const SOURCE = { book: 'livre-de-test', page: 1 };
 const CATALOGUE = catalogueDeTest({
   'rendus.json': [

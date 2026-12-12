@@ -10,7 +10,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { Combatant, Weapon } from '../engine/types';
 import { porteurParId } from './monde/combatants';
-import { avantageDiffere, spendableAdvantage } from './combat/advantagePool';
+import { avantageDiffere, coupDApresLElan, spendableAdvantage } from './combat/advantagePool';
 import type { FaitApplique } from '../engine/faits';
 import { defenseSubOf, parryWeaponOf } from './rollFlowSpecs';
 import { ligneDeDefense, faitsAuJet } from './combatFlow';
@@ -30,6 +30,7 @@ import { bouclierDeLaDefense, reactionsDuBouclier, reactionSurDefenseGagnee } fr
 import { nomEnVue } from './visionDuGroupe';
 import { garanti } from '../lib/garanti';
 import type { EntreeDuCoup } from '../engine/journal';
+import { libelleDElan } from '../engine/elan';
 
 /** La réaction de la Défense : chaque mode offert porte la cible de son jet (`ligneDeDefense`), réglé comme le réglage
  *  `defense.reaction` le pose. */
@@ -91,7 +92,7 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
     ...(['parade', 'esquive'] as const).filter(ouvert).map((m) => ({ valeur: m, libelle: DEFENSE_LABEL[m], cible: ligneDu(m).target })),
     ...(social ? [{ valeur: 'social' as const, libelle: social.libelle, cible: ligneDu('social').target }] : []),
   ];
-  const choix = <V extends string | boolean>(reglage: ReglageDu<'defense'>, choisie: V | null, options: ChoixNomme<V>['options'], libelle = libelleDuReglage('defense', reglage)): ChoixNomme<V> => ({ geste: gesteDuReglage('defense', reglage), libelle, choisie, options });
+  const choix = <V extends string | boolean>(reglage: ReglageDu<'defense'>, choisie: V | null, options: ChoixNomme<V>['options'], libelle = libelleDuReglage('defense', reglage, cat)): ChoixNomme<V> => ({ geste: gesteDuReglage('defense', reglage), libelle, choisie, options });
   const res = pd.result;
   const gagnee = !!res && defenseGagneeEnMelee(attaquant, defenseur, pd.weapon, res, cat);
   const jetLance = t('defense.refus.jetLance');
@@ -102,7 +103,7 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
     if (pd.shieldReaction === genre) return null;
     if (defenseur.usedShieldReactionRound) return t('defense.refus.bouclierUtilise');
     const avantage = spendableAdvantage(s.battle, defenseur);
-    return avantage < coutDuBouclier ? t('defense.refus.avantages', { cout: coutDuBouclier, nom: garanti(nomEnVue(s, defenseur.id), defenseur.id, 'défenseur'), avantage }) : null;
+    return avantage < coutDuBouclier ? libelleDElan('manqueALaDefense', { cout: coutDuBouclier, nom: garanti(nomEnVue(s, defenseur.id), defenseur.id, 'défenseur'), avantage }, cat) : null;
   };
   // LDB 10 l.1037
   const contre = pd.mode === 'parade' ? contreSurDefenseGagnee(defenseur, parade, cat) : null;
@@ -124,7 +125,7 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
     social,
     armesDeParade,
     parade,
-    reaction: res ? null : { geste: gesteDuReglage('defense', 'reaction'), libelle: libelleDuReglage('defense', 'reaction'), choisie: pd.mode, options: reactions },
+    reaction: res ? null : { geste: gesteDuReglage('defense', 'reaction'), libelle: libelleDuReglage('defense', 'reaction', cat), choisie: pd.mode, options: reactions },
     armeDeParade: !res && pd.mode === 'parade' && armesDeParade.length >= 2
       ? choix('armeDeParade', pd.parryWeaponUid ?? parade?.uid ?? null, armesDeParade.map((w) => ({ valeur: w.uid!, libelle: libelleDeParade(w) })))
       : null,
@@ -132,7 +133,7 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
       ? choix('porteBouclier', pd.shieldReaction ?? null, [
         { valeur: null, libelle: t('valeur.aucun'), refus: res ? jetLance : null },
         ...reactionsDuBouclier(cat).map((genre) => ({ valeur: genre, libelle: t(`valeur.${genre}`), refus: refusDuBouclier(genre) })),
-      ], t('defense.porteBouclier', { cout: coutDuBouclier }))
+      ], t('defense.porteBouclier', { cout: libelleDElan('cout', { cout: coutDuBouclier }, cat) }))
       : null,
     riposte: contre?.choisie
       ? choix('riposte', refusDeLaRiposte ? null : pd.riposte !== false, [
@@ -141,6 +142,6 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
       ])
       : null,
     jet: ligne && { ...ligne, difficulte: difficultyText(ligne.difficulty, ligne.difficultyCombined) },
-    issue: res && coup ? { genre: coup.compte.critiques.length ? 'critique' : res.hit ? 'degats' : pd.mode === 'parade' ? 'parade' : 'esquive', coup: coup.entree, faits } : null,
+    issue: res && coup ? { genre: coup.compte.critiques.length ? 'critique' : res.hit ? 'degats' : pd.mode === 'parade' ? 'parade' : 'esquive', coup: coupDApresLElan(coup.entree, !res.hit, faits, defenseur), faits } : null,
   };
 }

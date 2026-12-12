@@ -5,7 +5,7 @@ import type { AttackKind } from '../engine/creatureAttacks';
 import type { CastResult, MissileResult } from '../engine/magic';
 import type { Weapon } from '../engine/types';
 import type { ReferenceDeJet } from './jetsEnVue';
-import type { EntreeDuJournal } from '../engine/journal';
+import type { EntreeDuCoup, EntreeDuJournal } from '../engine/journal';
 import type { ActionId } from '../data/index';
 
 type Handler<E extends NomDuBus> = (payload: ChargesDuBus[E]) => void;
@@ -70,11 +70,11 @@ export type NomDuBus = (typeof EVT)[keyof typeof EVT];
 
 type Case = { x: number; y: number; z?: number };
 
-/** La charge d'`ANIM_ATTACK` : un coup d'arme (l'arme EMPLOYÉE, et celle qui a paré), la touche d'un Projectile ou
+/** La charge d'`ANIM_ATTACK` : un coup d'arme (l'arme EMPLOYÉE, celle qui a paré, et son entrée au journal `coup`), la touche d'un Projectile ou
  *  l'incantation d'un sort sans projectile (le sort par son id), ou l'attaque spéciale à cible unique d'une créature
  *  sur sa cible, touchée quand ses effets s'y appliquent. */
 export type ChargeDAttaque =
-  | { kind: 'melee' | 'distance'; from: string; to: string; result: AttackResult; defense: 'parade' | 'esquive' | 'aucune'; weapon: Weapon; parryWeapon?: Weapon; creatureAttack?: string }
+  | { kind: 'melee' | 'distance'; from: string; to: string; result: AttackResult; defense: 'parade' | 'esquive' | 'aucune'; weapon: Weapon; parryWeapon?: Weapon; creatureAttack?: string; coup: EntreeDuCoup }
   | { kind: 'spell'; projectile: true; from: string; to: string; result: CastResult & Partial<MissileResult>; spell: string; defense: 'aucune' }
   | { kind: 'spell'; projectile: false; from: string; to: string; result: CastResult; spell: string; defense: 'aucune' }
   | { kind: 'creature'; from: string; to: string; result: { hit: boolean }; creatureAttack: AttackKind; defense: 'aucune' };
