@@ -185,7 +185,13 @@
       },
       "difficulty": "intermediaire"
     },
-    "stake": "Test étendu : les DR se cumulent d’un Test à l’autre vers l’Indice {indice}. Tant qu’il n’est pas atteint, vous restez sujet à la Peur — −1 DR à vos attaques contre sa source.",
+    "stake": [
+      {
+        "genre": "etendu",
+        "titre": "Test étendu",
+        "effet": "les DR se cumulent d’un Test à l’autre vers l’Indice {indice}. Tant qu’il n’est pas atteint, vous restez sujet à la Peur — −1 DR à vos attaques contre sa source."
+      }
+    ],
     "stakeForm": "descripteur",
     "rendu": {
       "id": "effroi"
@@ -233,7 +239,13 @@
       },
       "difficulty": "intermediaire"
     },
-    "stake": "Échec : État Brisé — {indice} rang(s), +1 par DR d’échec. Dans les deux cas la créature cause ensuite la Peur, d’Indice {indice} : la réussite n’exempte que de la Terreur.",
+    "stake": [
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "État Brisé — {indice} rang(s), +1 par DR d’échec. Dans les deux cas la créature cause ensuite la Peur, d’Indice {indice} : la réussite n’exempte que de la Terreur."
+      }
+    ],
     "stakeForm": "descripteur",
     "rendu": {
       "id": "effroi"
@@ -282,7 +294,13 @@
       },
       "difficulty": "intermediaire"
     },
-    "stake": "Échec : l’Animosité devient ACTIVE envers sa Cible — +1 DR à vos attaques contre elle, et elle cesse dès qu’une Peur ou une Terreur vous saisit.",
+    "stake": [
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "l’Animosité devient ACTIVE envers sa Cible — +1 DR à vos attaques contre elle, et elle cesse dès qu’une Peur ou une Terreur vous saisit."
+      }
+    ],
     "stakeForm": "descripteur",
     "effects": [
       {
@@ -400,7 +418,13 @@
       },
       "difficulty": "intermediaire"
     },
-    "stake": "Échec : la Haine devient ACTIVE envers sa Cible — +1 DR à vos attaques contre elle ; tant qu’elle dure, vous ignorez la Peur qu’un membre de cette Cible provoque.",
+    "stake": [
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "la Haine devient ACTIVE envers sa Cible — +1 DR à vos attaques contre elle ; tant qu’elle dure, vous ignorez la Peur qu’un membre de cette Cible provoque."
+      }
+    ],
     "stakeForm": "descripteur",
     "effects": [
       {
@@ -492,7 +516,13 @@
       },
       "difficulty": "intermediaire"
     },
-    "stake": "Échec : le Préjugé devient ACTIF envers sa Cible ; il cesse dès qu’une Peur ou une Terreur vous saisit.",
+    "stake": [
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "le Préjugé devient ACTIF envers sa Cible ; il cesse dès qu’une Peur ou une Terreur vous saisit."
+      }
+    ],
     "stakeForm": "descripteur",
     "effects": [
       {
@@ -608,7 +638,13 @@
       },
       "difficulty": "intermediaire"
     },
-    "stake": "Échec : l’Amour devient ACTIF — +1 DR quand vous défendez l’être aimé, et vous ignorez la Peur tant que vous le défendez, à ses côtés.",
+    "stake": [
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "l’Amour devient ACTIF — +1 DR quand vous défendez l’être aimé, et vous ignorez la Peur tant que vous le défendez, à ses côtés."
+      }
+    ],
     "stakeForm": "descripteur",
     "rendu": null,
     "marqueCouleur": "#e070a0"
@@ -652,7 +688,13 @@
       },
       "difficulty": "intermediaire"
     },
-    "stake": "Échec : la Camaraderie devient ACTIVE — +1 DR quand vous défendez vos compagnons.",
+    "stake": [
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "la Camaraderie devient ACTIVE — +1 DR quand vous défendez vos compagnons."
+      }
+    ],
     "stakeForm": "descripteur",
     "rendu": null,
     "marqueCouleur": "#70a0d0"

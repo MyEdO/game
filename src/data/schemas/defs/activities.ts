@@ -20,6 +20,7 @@ import {
   equipeSchema,
   foyerDeRegleSchema,
   moneyPartialSchema,
+  enjeuParIssueSchema,
   stakeFormSchema,
   statutSchema,
 } from '../grammaire/valeurs';
@@ -218,8 +219,8 @@ const doc = document(
     blocked: blocageDeLivraison.optional(),
     // ── ENJEU du jet (#1117 L3) — `activities` est le 5ᵉ dataset d'enjeux, porté par l'ENTITÉ
     //    elle-même (pas de fichier tiers) : une Activité qui LANCE dit ce que son jet met en jeu.
-    /** Texte d'enjeu — descripteur mécanique de ce que le résolveur applique, et/ou verbatim court. */
-    stake: z.string().optional(),
+    /** Les effets annoncés par issue, ou le texte intégral des anciens catalogues et des citations. */
+    stake: enjeuParIssueSchema.optional(),
     /** FORME DÉCLARÉE du `stake` (même contrat que `stakes.form`). */
     stakeForm: stakeFormSchema.optional(),
     /** FOYER de la règle derrière le jet — l'entité qui la PORTE. Absent : le foyer est
@@ -330,7 +331,7 @@ const doc = document(
     espace: { marqueurs: ['sceneKind'] },
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
-        const a = v as { id: string; resolver?: string; contexts: string[]; sceneKind?: string; tests?: { skill?: unknown; characteristic?: unknown }[]; difficulty?: string; freeSkill?: unknown[]; failExtenue?: boolean; stake?: string; stakeForm?: string };
+        const a = v as { id: string; resolver?: string; contexts: string[]; sceneKind?: string; tests?: { skill?: unknown; characteristic?: unknown }[]; difficulty?: string; freeSkill?: unknown[]; failExtenue?: boolean; stake?: string | readonly unknown[]; stakeForm?: string };
         if (a.contexts.includes('bataille-round') !== (a.sceneKind !== undefined)) {
           ctx.addIssue({ code: 'custom', path: ['sceneKind'], message: `${a.id} : une nature de scène est requise pour le contexte bataille-round et lui est réservée.` });
         }

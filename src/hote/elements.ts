@@ -4,6 +4,7 @@
  * zone, ses textes déjà traduits et son ton ; un hôte range chaque type dans un composant à lui et n'écrit aucun
  * libellé. Les gestes sont des éléments aussi : chacun porte l'intention qu'il joue (`Jeu`), prête à envoyer.
  */
+import type { IssuesDuJet } from '../data/schemas/catalogue/enjeux';
 import type { IdDeMotif } from '../data/schemas/motifs';
 import { CADRE_DES_MOTIFS, DESSINS_DES_MOTIFS, formatMoney, gardeRobe, memoByRef } from '../noyau/index';
 import type {
@@ -58,7 +59,7 @@ export interface Jauge { type: 'jauge'; id: string; ton: Ton; libelle: string; c
  */
 export interface Jet {
   /** Activité du voyage motivant ce test, lorsque la rangée la précise. */
-  poste?: { nom: string; enjeux?: readonly { titre: string; effet: string }[] };
+  poste?: { nom: string; enjeux?: Readonly<IssuesDuJet> };
   /** `jet`. */
   type: 'jet';
   /** stable dans sa zone. */

@@ -99,7 +99,10 @@ export function categorieDeLEntreeDeLEnjeu(key: StakeKey, cat: Catalogue): strin
 function texteDeLEntree(key: StakeKey, cat: Catalogue): string | undefined {
   if (!key.entryId) return undefined;
   switch (categorieDeLEntreeDeLEnjeu(key, cat)) {
-    case 'psychologies': return entreeDe('psychologies', key.entryId, cat)?.stake;
+    case 'psychologies': {
+      const enjeu = entreeDe('psychologies', key.entryId, cat)?.stake;
+      return enjeu && texteDesIssues(enjeu);
+    }
     case 'maneuvers': return entreeDe('maneuvers', key.entryId, cat)?.stake;
     default: return undefined;
   }
@@ -107,6 +110,14 @@ function texteDeLEntree(key: StakeKey, cat: Catalogue): string | undefined {
 
 /** Le foyer de règle qu'une entrée d'enjeu déclare (`rule`). */
 type FoyerDeclare = EntreeDuDataset<'stakes'>['rule'] | EntreeDuDataset<'activities'>['rule'];
+
+type EnjeuParIssue = z.output<typeof import('../grammaire/valeurs').enjeuParIssueSchema>;
+export type IssuesDuJet = Exclude<EnjeuParIssue, string>;
+
+// Les lecteurs de texte et le Codex conservent aussi les paliers dans leur ordre d’origine.
+export function texteDesIssues(enjeu: EnjeuParIssue): string {
+  return typeof enjeu === 'string' ? enjeu : enjeu.map(({ titre, effet }) => titre ? titre + ' : ' + effet : effet).join('\n');
+}
 
 /** L'ENTRÉE d'enjeu de la clé sous `cat` : le texte qu'elle rend et le foyer qu'elle déclare ; `undefined` quand la
  *  clé ne nomme aucune entrée d'enjeu. */
@@ -121,7 +132,7 @@ export function texteDeLEnjeu(key: StakeKey, cat: Catalogue): { texte?: string; 
   }
   if (key.dataset === 'activite') {
     const e = entreeDe('activities', key.kind, cat);
-    return e?.stake ? { texte: e.stake, ...(e.rule ? { foyer: e.rule } : {}) } : undefined;
+    return e?.stake ? { texte: texteDesIssues(e.stake), ...(e.rule ? { foyer: e.rule } : {}) } : undefined;
   }
   const e = collectionDuCatalogue('stakes', cat).find((x) => x.cascade === key.dataset && x.id === key.kind);
   if (!e) return undefined;

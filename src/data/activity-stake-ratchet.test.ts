@@ -106,3 +106,13 @@ describe('cliquet — une Activité à JET dit son ENJEU (#1117 L3)', () => {
     expect(activityRolls({ tests: [] })).toBe(false);
   });
 });
+
+it('le catalogue fournit des issues ordonnées, le lecteur texte conserve chacun de leurs effets (#4574)', () => {
+  for (const a of ACTIVITIES) {
+    if (!a.stake || a.stakeForm !== 'descripteur') continue;
+    expect(Array.isArray(a.stake), a.id).toBe(true);
+    if (typeof a.stake === 'string') continue;
+    expect(resolveStake(activityStakeRef(a.id)).text, a.id).toBe(
+      a.stake.map(({ titre, effet }) => titre ? titre + ' : ' + effet : effet).join('\n'));
+  }
+});

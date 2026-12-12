@@ -4,7 +4,7 @@ import type { ZonesDeLEcran, ZonesDeLaSuite } from '../../src/hote/ecran';
 import type { Element, Plan } from '../../src/hote/elements';
 import { arrivee } from './arrivee';
 import { CADRES, cadreA, ecran, place } from './ecran';
-import { carteDeLEntite, dessinerLesElements, type DessinsDeLHote } from './elements';
+import { gesteDuBouton, carteDeLEntite, dessinerLesElements, type DessinsDeLHote } from './elements';
 import { esc, plaque } from './kit';
 import { nom, rubrique, sousTitre } from './textes';
 import { fenetreDeCombat } from './tour';
@@ -88,7 +88,7 @@ export function routeDeVoyage(z: ZonesDuTrajet, d: DessinsDeLHote, disposition: 
   const enBande = !incident && !recit && !quai && z['groupe.heros'].some((h) => h.elements.some((e) => e.type === 'jet'));
   const communs = z['fenetre.gestes'].map((g) => {
     if (enBande && g.type === 'bouton' && g.id === 'jetLancer@cascade*') {
-      return { ...g, libelle: 'Avancer automatiquement', detail: 'Lancer les tests restants automatiquement et avancer jusqu’à la prochaine décision.' };
+      return { ...g, libelle: 'Lancer la suite', detail: 'Lancer les tests restants automatiquement et avancer jusqu’à la prochaine décision.' };
     }
     if (g.type !== 'choix' || g.id !== 'fenetreChoisir@relacheATerre#accorder') return g;
     return { ...g, libelle: 'Accorder la relâche à l’équipage ?', valeurs: g.valeurs.map((v) =>
@@ -120,12 +120,16 @@ export function routeDeVoyage(z: ZonesDuTrajet, d: DessinsDeLHote, disposition: 
     if (enBande) {
       const participant = participants.find((p) => p.h === h);
       const actif = participant === courant;
-      const fiche = dessinerLesElements(fixes.flatMap((e) => e.type === 'bouton' ? [{ ...e, libelle: h.nom }] : []), d) || esc(h.nom);
+      const ouvrir = fixes.find((e) => e.type === 'bouton');
+      const portrait = fixes.find((e) => e.type === 'portrait');
+      const identite = (portrait ? d.portrait(portrait.combattant) : '') + `<b>${esc(h.nom)}</b>`;
+      const fiche = ouvrir ? `<button type="button" class="fiche-etape" ${gesteDuBouton(ouvrir)}${ouvrir.refus ? ' disabled' : ''}>${identite}</button>`
+        : `<div class="fiche-etape">${identite}</div>`;
       const bilan = choix.map((e) => {
         if (e.type !== 'jet') return participant?.actions.some((a) => a === e) && actif ? '' : dessinerLesElements([e], d);
         const etat = [e.verdict, e.dr].filter(Boolean).join(' ') || (actif ? 'À jouer' : 'En attente');
         const detail = [e.libelle, e.cible, e.resultat && 'Dé ' + e.resultat, e.detail].filter(Boolean).join(' · ');
-        return `<span class="issue-etape" data-ton="${esc(e.ton)}" data-bulle="${esc(detail)}">${esc(etat)}</span> ${esc(e.poste?.nom ?? e.libelle)}`;
+        return `<span class="poste-etape">${esc(e.poste?.nom ?? e.libelle)}</span><span class="issue-etape" data-ton="${esc(e.ton)}" data-bulle="${esc(detail)}">${esc(etat)}</span>`;
       }).join('');
       return `<div class="participant-etape${actif ? ' actif' : ''}" data-zone="groupe.heros">${fiche}<div>${bilan}</div></div>`;
     }
@@ -178,7 +182,7 @@ export function routeDeVoyage(z: ZonesDuTrajet, d: DessinsDeLHote, disposition: 
       + `<div class="options-etape" ${place([896, 210, 360, 140])}>${options}</div>`
       + `<div class="conduite-etape" ${place([356, 396, 500, 48])}>${avis}${details}${suite}${distance}</div>`
       + progression
-      + `<div class="bande-etape participants-etape" ${place([24, 144, 268, 342])}>${cartes.join('')}</div>`
+      + `<div class="bande-etape participants-etape" ${place([16, 136, 288, 354])}>${cartes.join('')}</div>`
       + `<div class="jet-route" ${place(CADRES.fenetre)}>${panneau}</div>`;
   } else {
     cadres += entetes

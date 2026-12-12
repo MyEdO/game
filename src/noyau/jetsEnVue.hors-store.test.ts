@@ -322,3 +322,29 @@ it('lit le même Test de course sous deux catalogues privés successifs', () => 
   expect(lire(a)).toMatchObject({ genre: 'test', test: 'Foulée du témoin' });
   expect(entreeDe('skills', id, catalogueDu({}))).toBeUndefined();
 });
+
+it('un jet individuel expose les quatre paliers de navigation avant le lancer, y compris en JSON (#4574)', () => {
+  const etape: CascadeStep = { id: 'navigation', kind: 'testDeclenche', actorId: H.id,
+    rollLabel: 'Navigation', teste: RESISTANCE, difficulty: 'intermediaire', target: 45, base: 45,
+    stake: { key: { dataset: 'activite', kind: 'naviguer' } } };
+  const [vue] = jetsEnVue({ ...BASE, pendingCascade: cascade(etape) });
+  expect(JSON.parse(JSON.stringify(vue.lignes[0]))).toMatchObject({
+    etat: 'aJouer', jet: null, poste: { enjeux: [
+      { genre: 'palier', titre: '+3 DR ou plus', effet: 'une étape de moins.' },
+      { genre: 'palier', titre: '+0 à +2' },
+      { genre: 'palier', titre: '−0 à −2' },
+      { genre: 'palier', titre: '−3 ou moins' },
+    ] },
+  });
+});
+
+it.each(['peur', 'terreur'])('les effets de %s portent l’indice de la rencontre (#4574)', (entryId) => {
+  const etape: CascadeStep = { id: 'psychologie', kind: 'testDeclenche', actorId: H.id,
+    rollLabel: 'Sang-froid', teste: RESISTANCE, difficulty: 'intermediaire', target: 45, base: 45,
+    stake: { key: { dataset: 'combat', kind: 'combat-psychologie', entryId }, values: { indice: 3 } } };
+  const [vue] = jetsEnVue({ ...BASE, pendingCascade: cascade(etape) });
+  const ligne = vue.lignes[0];
+  const effet = ligne.genre === 'test' && ligne.poste?.enjeux?.[0].effet;
+  expect(effet).toContain('3');
+  expect(effet).not.toContain('{indice}');
+});

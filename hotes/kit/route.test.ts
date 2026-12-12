@@ -129,7 +129,7 @@ it('le voyage garde les postes sur les cartes et rassemble les gestes dans le ba
   page.innerHTML = routeDeVoyage({ ...z,
     'fenetre.gestes': [{ ...partir, id: 'jetLancer@cascade*' }],
     'groupe.heros': [{ ...z['groupe.heros'][0], elements: [fiche, { type: 'jet', id: 'jets/0/0', ton: 'echec', qui: null, combattant: 'soldat',
-      poste: { nom: 'Plein air', enjeux: [{ titre: 'Réussite', effet: 'Trouver un abri' }, { titre: 'Échec', effet: 'Un État Exténué' }] }, libelle: 'Survie en extérieur', cible: '≤ 34',
+      poste: { nom: 'Plein air', enjeux: [{ genre: 'reussite', titre: 'Réussite', effet: 'Trouver un abri' }, { genre: 'echec', titre: 'Échec', effet: 'Un État Exténué' }] }, libelle: 'Survie en extérieur', cible: '≤ 34',
       resultat: '55', dr: 'DR −2', verdict: 'Échec', modificateurs: [], detail: null }, relancer] }],
   }, dessins, 'voyage', '');
   expect(page.querySelector('.ordres-route,.postes-route,button button')).toBeNull();

@@ -28,6 +28,8 @@ try {
         if (nom === 'terre') {
           const bande = p.locator('.bande-etape');
           assert.equal(await bande.locator('.participant-etape').count(), 4);
+          assert.equal(await bande.locator('button.fiche-etape .portrait').count(), 4);
+          assert.ok(await bande.evaluate((e) => e.scrollHeight <= e.clientHeight + 1));
           const jet = p.locator('.jet-route .fenetre-du-tour');
           assert.equal(await jet.locator('.camp-du-jet').count(), 1);
           assert.equal(await bande.locator('.participant-etape.actif').count(), 1);
@@ -46,6 +48,7 @@ try {
           await p.waitForFunction(() => !!document.querySelector('.scene-fixe')?.style.width);
           for (let j = 1; j < 4; j++) await clic(lancer);
           assert.ok(await jet.locator('[data-id="jetRelancer@cascadeEnBande"]').isVisible());
+          assert.ok(await jet.locator('[data-zone="fenetre.gestes"]').evaluate((e) => e.scrollHeight <= e.clientHeight + 1));
           await capture('terre-relance');
         }
         vues.add(nom);

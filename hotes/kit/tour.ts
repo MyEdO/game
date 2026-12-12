@@ -8,7 +8,7 @@ import { cadre, caseObjet, esc, type DessinDIcone } from './kit';
 import { rangDePas } from './marques';
 import { mesureDesBlessures } from './fiche';
 import { segments } from './saisies';
-import { nom, rubrique } from './textes';
+import { nom } from './textes';
 
 export const TOUR = {
   cadres: [{ role: 'socle', ruban: 'Gestes', zones: ['combat.actif', 'combat.rapides', 'combat.offres', 'combat.avis', 'combat.apercu'] }],
@@ -124,15 +124,15 @@ export function bandeauDeJet(d: DessinsDeLHote, config: {
   const { titre, premier, suite, attaque, marchand, centre, gestes, droite } = config;
   const seul = !suite.length && !attaque;
   const issue = [premier.verdict, premier.dr].filter(Boolean).join(' · ');
-  const verdict = seul && issue ? nom({ texte: esc(issue) }) : '';
-  const enjeux = premier.poste?.enjeux?.map(({ titre, effet }) =>
-    `<div class="enjeu-du-jet">${titre ? `<strong>${esc(titre)}</strong> ` : ''}${esc(effet)}</div>`).join('') ?? '';
+  const verdict = seul && issue ? `<strong class="verdict-jet" data-ton="${esc(premier.ton)}">${esc(issue)}</strong>` : '';
+  const enjeux = premier.poste?.enjeux?.map(({ genre, titre, effet }) =>
+    `<div class="enjeu-du-jet" data-genre="${esc(genre)}">${titre ? `<strong>${esc(titre)}</strong> ` : ''}${esc(effet)}</div>`).join('') ?? '';
   const camp = (html: string) => `<div data-zone="fenetre.corps">${html}</div>`;
   return fenetreDuBas(titre || esc(premier.libelle), {
     gauche: camp(campDuJet(seul ? { ...premier, verdict: null, dr: null } : premier, d)),
-    centre: verdict + (premier.poste ? rubrique({ texte: esc(premier.poste.nom) }) : '') + centre,
+    centre: (premier.poste ? `<div class="motif-jet">${esc(premier.poste.nom)}</div>` : '') + verdict + centre,
     droite: suite.length ? camp(suite.map((j) => campDuJet(j, d, marchand)).join('')) : enjeux + (droite ?? ''),
-  }, [gestes], { classe: attaque ? 'duel attaque' : 'duel' });
+  }, [gestes], { classe: attaque ? 'duel attaque' : seul ? 'duel simple' : 'duel oppose' });
 }
 
 /** Chaque jet garde sa zone, chaque décision garde son Jeu. Les décisions sans dé (par exemple l'ordre

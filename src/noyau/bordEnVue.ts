@@ -1,4 +1,5 @@
 /** Les postes épinglés, distincts des affectations automatiques au moment du Test. MDG 13 à 15, MyEdO/game#5236. */
+import { texteDesIssues } from '../data/schemas/catalogue/enjeux';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -36,7 +37,7 @@ export function bordEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, semaine: boolea
         id: h.id, nom: h.label, role: h.shipRole, station: h.shipStation,
         activites: (choix?.valeurs ?? []).map((a) => {
           const def = activites.find((x) => x.id === a.valeur);
-          return { ...a, presse: choix?.courant === a.valeur, desc: def?.stake ?? def?.desc };
+          return { ...a, presse: choix?.courant === a.valeur, desc: def?.stake ? texteDesIssues(def.stake) : def?.desc };
         }),
         quantites: semaine ? (['investir', 'cacher'] as const).flatMap((axe) => {
           const { bornes, courant, libelle } = regler(axe);

@@ -2,7 +2,7 @@ import { nommerChamps } from '../grammaire/meta';
 /** LDB 21 */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { enumNomme, gatingDeStatutSchema, stakeFormSchema, varianteDeCibleSchema } from '../grammaire/valeurs';
+import { enumNomme, gatingDeStatutSchema, enjeuParIssueSchema, stakeFormSchema, varianteDeCibleSchema } from '../grammaire/valeurs';
 import { mecaniqueDe, passifsDe, REGIMES_DES_EFFETS_DECLENCHES, testFixeSchema } from '../grammaire/mecanique';
 import { idDe, ref, refs } from '../grammaire/ref';
 import { champsDeMarque, META_DE_LA_MARQUE } from '../grammaire/marque';
@@ -34,7 +34,7 @@ const doc = document(
      *  les conséquences diffèrent d'une entrée à l'autre (`resolution`/`failCondition`/`failAmount`/
      *  `becomes`), donc un texte au `kind` serait tautologique. Patron `ActivityDef.stake` : l'entité
      *  qui PORTE la règle porte aussi ce que son jet met en jeu. `{indice}` = trou rempli par le flux. */
-    stake: z.string().optional(),
+    stake: enjeuParIssueSchema.optional(),
     /** FORME DÉCLARÉE du `stake` (même contrat que `stakes.form`/`activities`). */
     stakeForm: stakeFormSchema.optional(),
     resolution: z.enum(['etendu', 'terreur', 'simple']).optional(),
