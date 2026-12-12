@@ -30,7 +30,9 @@ import { catalogueDuBanc } from '../banc.testkit';
 
 const rng: RNG = deFixe(5) as RNG;
 const SORT_DE_ZONE = 'sort-de-zone-du-catalogue-de-test';
+const TRAITS_DE_GHUR = collectionDuCatalogue('traits', catalogueDuBanc()).filter(({ id }) => id === 'manifestation-de-ghur');
 const CAT = catalogueDeTest({
+  'traits.json': TRAITS_DE_GHUR,
   'etats.json': collectionDuCatalogue('etats', catalogueDuBanc())
     .filter(({ id }) => id === 'brise' || id === 'en-flammes'),
   'spells.json': [{
@@ -145,7 +147,7 @@ describe('immunité au Domaine du sort qui pose une zone', () => {
       label: 'Zone de test', tiles: [{ x: 5, y: 5 }], rounds: 1, source: { kind: 'sort', id: SORT_DE_ZONE },
       onCross: ops, perRound: ops,
     };
-    const catSansSort = catalogueDeTest({});
+    const catSansSort = catalogueDeTest({ 'traits.json': TRAITS_DE_GHUR });
     const protege = mk({ traits: [{ id: 'manifestation-de-ghur' }] });
     crossZones([zone], protege, zone.tiles, () => undefined, rng, idsDeTest, undefined, CAT);
     zonesRoundTick([zone], [protege], rng, idsDeTest, undefined, CAT);

@@ -146,8 +146,8 @@ describe('Test étendu au 5e (CRB 076 l.111-113)', () => {
     const mage = { ...heros('mage'), dispel: { spellId: 'malefice', spellCasterId: 'ennemi', total: 1 } };
     const cible = { ...heros('cible'), kind: 'ennemi', pos: { x: 5, y: 5 }, activeEffects: [effet] } as unknown as Combatant;
     banc.setState({ battle: { combatants: [mage, cible], order: ['mage', 'cible'], turn: 0, round: 1, acted: false, over: false, log: [] } as never });
-    const step = { id: 'dissipation', kind: 'dissipation', label: 'Maléfice', actorId: 'mage', result: jetPose(jet(70, 50)),
-      meta: { lanceur: 'mage', sort: 'malefice', lanceurDuSort: 'ennemi', ni: 5, libelle: 'Maléfice' } };
+    const step = { id: 'dissipation', kind: 'dissipation', label: 'Maléfice', actorId: 'mage', result: jetPose(jet(70, 50)), extendedDrTarget: 5,
+      meta: { lanceur: 'mage', sort: 'malefice', lanceurDuSort: 'ennemi', libelle: 'Maléfice' } };
     applierDe('dissipation')!(banc.getState, banc.setState, step as never, undefined, { steps: [], index: 0 });
     const [m, c] = banc.getState().battle!.combatants;
     expect({ dispel: m.dispel, effets: c.activeEffects?.length }).toEqual({ dispel: undefined, effets: 1 });
@@ -155,21 +155,21 @@ describe('Test étendu au 5e (CRB 076 l.111-113)', () => {
 });
 
 describe('un Test étendu dont le cumul passe sous 0 échoue comme à court d’essais (CRB 076 l.113)', () => {
-  /** L'étape `kind` jetée à −2 DR, échec, appliquée par son applier de cascade. */
-  const appliquer = (kind: string, get: () => unknown, set: (p: object) => void) =>
-    applierDe(kind)!(get as never, set as never, { id: kind, kind, label: kind, result: { ...jet(70, 50), sl: -2, success: false } } as never, undefined, { steps: [], index: 0 });
+  /** L'étape `kind` de Test étendu vers `cible`, jetée à −2 DR, échec, appliquée par son applier de cascade. */
+  const appliquer = (kind: string, cible: number, get: () => unknown, set: (p: object) => void) =>
+    applierDe(kind)!(get as never, set as never, { id: kind, kind, label: kind, extendedDrTarget: cible, result: { ...jet(70, 50), sl: -2, success: false } } as never, undefined, { steps: [], index: 0 });
 
   it('l’Extermination des nuisibles repart de zéro', () => {
     const banc = ouvrirLeBanc({ catalogue: CAT_5E });
     banc.setState({ vessel: { infestation: { label: 'Rats', progres: 1, drCible: 10 } } as never });
-    appliquer('equipage-extermination', banc.getState, banc.setState);
+    appliquer('equipage-extermination', 10, banc.getState, banc.setState);
     expect(banc.getState().vessel!.infestation!.progres).toBe(0);
   });
 
   it('le dégagement des Débris repart de zéro, et le journal le dit', () => {
     const banc = ouvrirLeBanc({ catalogue: CAT_5E });
     banc.setState({ travelPlan: { sea: { lines: [], entangled: { label: 'Débris', progress: 1, need: 6 } } } as never });
-    const issue = appliquer('mer-degagement-debris', banc.getState, banc.setState);
+    const issue = appliquer('mer-degagement-debris', 6, banc.getState, banc.setState);
     expect(banc.getState().travelPlan!.sea!.entangled!.progress).toBe(0);
     expect(issue).toEqual({ applique: [{ sorte: 'etenduEchoue', etendu: 'degagement', objet: 'Débris' }] });
   });

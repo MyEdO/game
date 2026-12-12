@@ -15,6 +15,7 @@ import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { jetsEnVue } from './jetsEnVue';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -109,6 +110,17 @@ describe('C6 — Dissipation permanente, un Test de groupe (LDB 46 l.158-162)', 
     expect(vivant('B').dispel?.total).toBe(5);
     expect(vivant('A').dispel?.total).toBe(4);
     expect(encore()).toBe(true);
+  });
+
+  it('l’étape de l’équipe se projette en Test étendu vers le NI, avant et après le dé (LDB 12 l.174)', () => {
+    setup({ ni: 7, b: 60 });
+    dissiper();
+    retenir('A', 'B');
+    expect([etape().extendedDrTarget, jetsEnVue(banc.getState())]).toMatchObject([7, [{ flux: 'cascade', sorte: 'etendu' }]]);
+    banc.getState().jetLancer('cascade', etape().id);
+    expect(jetsEnVue(banc.getState())).toMatchObject([{ flux: 'cascade', sorte: 'etendu', lignes: [{ qui: 'B', etat: 'revele' }] }]);
+    avanceEtapeCascade(banc.getState);
+    expect(vivant('B').dispel?.spellId).toBe('malefice');
   });
 
   it('le cumul atteint le NI : le Sort est dissipé, et l’accumulateur de chacun effacé', () => {

@@ -893,7 +893,7 @@ export interface ActiveEffect {
   /** Traits psychologiques SUSPENDUS par l'effet (Baume pour un esprit blessé, LDB 43 l.70 : « Tous les
    *  Traits Psychologiques sont retirés pour la durée ») — restitués à l'expiration (rounds OU horloge). */
   suppressedPsych?: import('./psychology').PsychTrait[];
-  /** Aura anti-Sort (op `castWard`, LDB 42) : tout SORT (Langue (Magick)) ciblant quelqu'un à
+  /** Aura anti-Sort (op `castWard`, LDB 43 l.145) : tout SORT (Langue (Magick)) ciblant quelqu'un à
    *  `radiusMeters` du porteur subit `mod` au Test d'incantation. */
   castWard?: { radiusMeters: number; mod: number };
   /** Aura de combat posée par l'op `aura` (LRCC 23 l.411), projetée par `aurasDuCombat` comme celle d'un Trait. */
@@ -1578,9 +1578,9 @@ export interface Combatant {
   /** Règle optionnelle « se fatiguer » (LDB 16 l.97) : Rounds d'effort soutenu accumulés ; à BE Rounds,
    *  Test de Résistance → échec = Exténué. Inerte tant que la règle `combat-se-fatiguer` est inactive. */
   effortRounds?: number;
-  /** Attaques GRATUITES de manœuvre déjà jouées ce TOUR, COMPTÉES par type (LDB 85 : « pendant son tour,
-   *  la créature peut effectuer UNE Attaque gratuite » → plafond 1/tour ; exception « une Attaque par
-   *  tentacule » → `count`/tour). Compte par type, jamais un booléen ; remis à zéro en début de tour. */
+  /** Ce que le porteur a déjà joué ce TOUR, remis à zéro à la fin de son tour : ses attaques gratuites, comptées par
+   *  type ; son attaque achetée (`ATTAQUE_ACHETEE`) ; ses prises d'Empoignade résolues, par `cleDeLaPriseResolue`.
+   *  LDB 85 l.237, l.405 ; LDB 14 l.161 ; CRB 037 l.21 */
   freeAttacksThisTurn?: Partial<Record<string, number>>;
   /** Attaques gratuites accordées (op `grantFreeAttack`) prises ce ROUND, comptées par clé de source (`fa.key`) et
    *  par `clé:cible` (une fois par chargeur). Posé par `applyTalentFreeAttack`, purgé au franchissement de Round.

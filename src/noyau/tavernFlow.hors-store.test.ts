@@ -30,6 +30,8 @@ import type { Combatant } from '../engine/types';
 import { ligneDe } from '../engine/modLine.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { texteDe } from '../engine/journal.testkit';
+import { jetsEnVue } from './jetsEnVue';
+import { avanceEtapeCascade } from './cascade.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc({ 'jeux-de-taverne': true }) }); });
@@ -39,15 +41,7 @@ const get = () => banc.getState();
 const tick = () => new Promise<void>((r) => setTimeout(r, 0));
 async function drain(): Promise<void> {
   for (let i = 0; i < 60; i++) {
-    const p = get().pendingCascade;
-    if (p) {
-      const cur = p.participants[p.cursor];
-      // Une manche héros-vs-héros est une BANDE : chaque rangée À JOUER se lance par son propre verbe.
-      if (cur?.participants) {
-        for (const row of cur.participants) if (row.interactive !== false && !row.result) get().jetLancer('cascadeEnBande', row.id);
-      } else if (cur && cur.target != null && !cur.result) get().jetLancer('cascade', cur.id);
-      get().jetValider('cascade');
-    }
+    avanceEtapeCascade(get);
     await tick();
   }
 }
@@ -278,6 +272,29 @@ describe('Bras de fer (NADJ 16 l.34)', () => {
     poseManche({ [a.id]: -6, [b.id]: 2 });
     expect(cum().joueur, 'le cumul BAISSE').toBe(Math.max(0, apres1 + (-6 + bfA)));
     expect(cum().joueur).toBeLessThan(apres1);
+  });
+
+  it('la manche contre un héros, une bande, se projette en Test étendu (LDB 12 l.174)', () => {
+    const [a, b] = twoHeroes();
+    banc.setState({ party: [a, b] });
+    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { kind: 'heros', id: b.id } });
+    expect(jetsEnVue(get())).toMatchObject([{ flux: 'cascadeEnBande', sorte: 'etendu' }]);
+    avanceEtapeCascade(get, () => 50);
+    expect(jetsEnVue(get())).toMatchObject([{ flux: 'cascadeEnBande', sorte: 'etendu' }]);
+  });
+
+  it('la manche contre un habitué, une étape mono, se projette en Test étendu (LDB 12 l.174)', () => {
+    const [a] = twoHeroes();
+    banc.setState({ party: [a] });
+    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { kind: 'profil', id: 'humain' } });
+    expect(jetsEnVue(get())).toMatchObject([{ flux: 'cascade', sorte: 'etendu' }]);
+  });
+
+  it('une manche sans valeur cible reste un Test opposé (NADJ 16)', () => {
+    const [a] = twoHeroes();
+    banc.setState({ party: [a] });
+    get().jouerALaTaverne(a.id, { gameId: 'dominos', opponent: { kind: 'profil', id: 'humain' } });
+    expect(jetsEnVue(get())).toMatchObject([{ flux: 'cascade', sorte: 'oppose' }]);
   });
 
   it('le cumul est planché à 0 sur le TOTAL, jamais en dessous (LDB 12 l.174)', () => {

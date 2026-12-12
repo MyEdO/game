@@ -326,7 +326,7 @@ jet du flux tombe d'abord puis il est forcé ; aucune modale ne compose ce geste
 Un Test opposé résout l'opposition entre les deux jets. Vérifier au Source quelles influences sont ouvertes,
 puis laisser le flux exposer les côtés surfaçables. Dans un flux à opposant préjeté, conserver son jet figé
 et réévaluer l'opposition après chaque influence sur le jet actif : \`opposedBinaryFlow\` pour le flux
-dédié, \`opposedCascadeRoll\` et \`evaluerRangeeBatch\` (\`src/noyau/cascade.ts\`) pour la cascade.
+dédié, \`opposedCascadeRoll\` et \`drDuJetDeCascade\` (\`src/noyau/cascade.ts\`) pour la cascade.
 
 ## 4. Projection et gestes des hôtes
 

@@ -20,6 +20,7 @@ import { testScene } from '../scenes/test-fixture';
 import type { Combatant, Weapon } from '../engine/types';
 import { marquesEnVue } from './projection';
 import { texteDeLaMarque } from './journal';
+import { avanceEtapeCascade } from '../noyau/cascade.testkit';
 
 const STUPIDE = 'stupide-de-la-fixture-5876';
 const ENGOURDI = 'engourdi-de-la-fixture-5876';
@@ -160,8 +161,7 @@ describe('#5876 — les marques durables d’un combattant, sur ses cas canoniqu
     const b = g().battle!;
     banc.setState({ battle: { ...b, turn: b.order.indexOf('mage'), action: null, selectedSpellId: SORT, acted: false } });
     g().focaliserLeSort('mage', SORT);
-    g().jetLancer('focalisation');
-    g().jetValider('focalisation');
+    expect(avanceEtapeCascade(g)).toBe('focalisation');
     const marques = marquesEnVue(g(), [{ id: 'mage' }])['mage'];
     expect(marques.map((m) => [m.id, m.couleur])).toEqual([[{ kind: 'action', id: 'focalisation' }, TEINTE_DU_DOMAINE]]);
   });

@@ -14,7 +14,7 @@ import { cibleDuTest, evaluateTest } from '../engine/tests';
 import { fixtureText } from '../i18n/fixtureText';
 import { testScene } from '../scenes/test-fixture';
 import { maybeOpenDefense, openAttackCascade, openCastCascade } from './combatFlow';
-import { sortirDeLHote, pushStep, startCascade, evaluerRangeeBatch, rollBatchParticipant, stepOpposedFreeze } from './cascade';
+import { sortirDeLHote, pushStep, startCascade, drDuJetDeCascade, rollBatchParticipant, stepOpposedFreeze } from './cascade';
 import { choiceStep, displayStep, hostStep, pushHost, surfaceRow } from './rollSeam';
 import { FLOWS, fermetureDuReglage } from './rollFlowSpecs';
 import { VERBES_DE_JET } from './flowVerbs';
@@ -137,15 +137,15 @@ describe('#6586 — rangée de bande opposée : `bonusSlOnSuccess` sur une réus
 
   it('une réussite prend le bonus avant l’opposition, qui change de camp', () => {
     const t = evaluateTest(40, cibleDuTest(50));
-    expect(evaluerRangeeBatch(rangee(), t, { aT }).success, 'sans bonus, le DR propre perd').toBe(false);
-    const avec = evaluerRangeeBatch(rangee(2), t, { aT });
+    expect(drDuJetDeCascade(rangee(), t, { aT }).success, 'sans bonus, le DR propre perd').toBe(false);
+    const avec = drDuJetDeCascade(rangee(2), t, { aT });
     expect(avec.sl).toBe(t.sl + 2);
     expect(avec.success, 'avec le bonus, la rangée l’emporte').toBe(true);
   });
 
   it('un échec ne prend rien', () => {
     const t = evaluateTest(70, cibleDuTest(50));
-    expect(evaluerRangeeBatch(rangee(2), t, { aT })).toEqual(evaluerRangeeBatch(rangee(), t, { aT }));
+    expect(drDuJetDeCascade(rangee(2), t, { aT })).toEqual(drDuJetDeCascade(rangee(), t, { aT }));
   });
 
   it('le témoin d’une bande opposée se roule contre le jet figé de la bande', () => {

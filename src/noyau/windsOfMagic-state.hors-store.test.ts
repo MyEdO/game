@@ -1,7 +1,7 @@
 /**
  * #491 — Option « Vents Tourbillonnants » (LDB 46 l.179-190), câblage STATE : tirage à l'ouverture du
  * combat (`windsOfMagicAtCombatStart`), re-tirage au Round (grain `round`, `combat/roundHooks.ts`),
- * mod injecté aux Tests d'Incantation/Focalisation (`jetLancer('incantation')`/`jetLancer('focalisation')`), détection Seconde vue.
+ * mod injecté aux Tests d'Incantation (`jetLancer('incantation')`) et à l'étape de Focalisation (`focaliserLeSort`), détection Seconde vue.
  * Le moteur PUR (table, tirage seedé, `hasSecondeVue`) est couvert par `engine/windsOfMagic.test.ts`.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -125,22 +125,22 @@ describe('#491 — Vents Tourbillonnants, câblage state', () => {
     expect(castTargetWith(-30)).toBe(castTargetWith(0) - 30);
   });
 
-  /** Idem, isolé par branche (le Test étendu de Focalisation accumule aussi du DR sur le lanceur). */
+  /** Idem pour l'étape de Focalisation que `focaliserLeSort` ouvre au tour du lanceur. */
   function focusTargetWith(mod: number): number | undefined {
     banc.setState({ battle: null });
     setupModerateCombat();
     seedBattleRng(1);
     banc.getState().lancerLeCombat('enc-mutants');
+    banc.getState().fenetreValider('debutDuRound');
     const battle = banc.getState().battle!;
     const w = battle.combatants.find((c) => c.kind === 'heros')!;
     w.spells = ['arc-de-t-essla'];
-    banc.setState({ battle: { ...battle, windsOfMagic: { roll: 5, mod, revealed: false } } });
-    banc.setState({ pendingFocus: { casterId: w.id, spellId: 'arc-de-t-essla', result: null } });
-    banc.getState().jetLancer('focalisation');
-    return banc.getState().pendingFocus!.result!.target;
+    banc.setState({ battle: { ...battle, turn: battle.order.indexOf(w.id), acted: false, windsOfMagic: { roll: 5, mod, revealed: false } } });
+    banc.getState().focaliserLeSort(w.id, 'arc-de-t-essla');
+    return banc.getState().pendingCascade?.participants.find((st) => st.kind === 'focalisation')?.target;
   }
 
-  it("le mod s'applique aussi au Test de Focalisation (resolveFocus extraMod)", () => {
+  it("le mod s'applique aussi au Test de Focalisation (LDB 46 l.179-190)", () => {
     reglerLaPartie('vents-tourbillonnants', 'scene');
     expect(focusTargetWith(30)).toBe(focusTargetWith(0)! + 30);
   });

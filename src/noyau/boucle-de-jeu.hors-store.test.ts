@@ -2756,7 +2756,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     rangedOf(H).reloadProgress = 0;
     banc.getState().rechargerLArme();
     const e = etapeDuGenre(banc.getState, 'recharge')!;
-    expect(e.meta?.indice).toBe(1); // Indice DR
+    expect(e.extendedDrTarget).toBe(1); // Indice DR
     expect(e.result ?? null).toBeNull(); // pas encore lancé
     expect(banc.getState().battle!.acted).toBe(false); // l'Action n'est consommée qu'à Appliquer
   });

@@ -43,7 +43,6 @@ export const PILOTE_CASCADE_RATCHET = [
   { fichier: 'src/noyau/tavern-middenball.hors-store.test.ts', ref: 'it:la partie dure SIX tours (deux mi-temps de trois) et se dénoue sur le compte des buts', occurrence: 1 },
   { fichier: 'src/noyau/tavern-regime-rapide.hors-store.test.ts', ref: 'fn:drain', occurrence: 1 },
   { fichier: 'src/noyau/tavern-torchon.hors-store.test.ts', ref: 'it:GRAINE RÉELLE (aucun DR posé) : la partie entière se déroule et se dénoue', occurrence: 1 },
-  { fichier: 'src/noyau/tavernFlow.hors-store.test.ts', ref: 'fn:drain', occurrence: 1 },
   { fichier: 'src/noyau/tavernFlow.hors-store.test.ts', ref: 'it:+1 État Exténué tous les (Bonus d’Endurance) tours sans vainqueur (l.34)', occurrence: 1 },
   { fichier: 'src/noyau/tavernFlow.hors-store.test.ts', ref: 'it:la manche qui EMPORTE la partie n’inflige pas l’Exténué, même au rang du Bonus d’Endurance (l.34)', occurrence: 1 },
   { fichier: 'src/noyau/travel.hors-store.test.ts', ref: 'fn:drainCascade', occurrence: 1 },

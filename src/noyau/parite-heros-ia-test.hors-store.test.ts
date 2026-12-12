@@ -9,6 +9,8 @@ import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.t
 import { aiHandGate, attackWardGate, openAttackCascade } from './combatFlow';
 import { actionALaClotureDeLaFrenesie, deDeCombat, franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
+import { cliquerSurLeCombattant } from './combatOrParty';
+import { avanceEtapeCascade } from './cascade.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { isFrenzied } from '../engine/psychology';
 import { tavernGameValue } from './tavernFlow';
@@ -63,7 +65,7 @@ function memeCible(cibleHeros: number, attendue: number, ia: (de: number) => boo
   expect(ia(cibleHeros + 1), `dé ${cibleHeros + 1} : échec au-dessus de la cible du héros`).toBe(false);
 }
 
-beforeEach(() => { banc.setState({ battle: null, pendingWard: null, pendingHandGate: null, pendingAttack: null, pendingCascade: null }); });
+beforeEach(() => { banc.setState({ battle: null, pendingHandGate: null, pendingAttack: null, pendingCascade: null }); });
 
 describe('même Test, héros et IA Sonnés ×3 : même cible (LDB 16 l.125)', () => {
   it('entrée en Frénésie : un Test de Force Mentale, donc l’Action, que le Sonné n’a pas — ni le héros ni l’IA n’entrent (LDB 21 l.31 ; LDB 13 l.106 ; LDB 16 l.125)', () => {
@@ -79,9 +81,8 @@ describe('même Test, héros et IA Sonnés ×3 : même cible (LDB 16 l.125)', ()
     H.conditions = [];
     H.traits = [{ id: FRENETIQUE }];
     g().entrerEnFrenesie();
-    g().jetLancer('cascade', g().pendingCascade!.participants[0].id);
     const cible = g().pendingCascade!.participants[0].target!;
-    g().jetValider('cascade');
+    avanceEtapeCascade(g);
     expect(g().battle!.acted, 'le Test du héros a pris son Action').toBe(true);
     memeCible(cible, 60, (de) => {
       const tour = tourDeLIA(de, false);
@@ -90,13 +91,19 @@ describe('même Test, héros et IA Sonnés ×3 : même cible (LDB 16 l.125)', ()
     });
   });
 
-  it('Bénédiction de Protection (Test de Force Mentale Accessible, LDB 41)', () => {
+  it('Bénédiction de Protection (Test de Force Mentale Accessible) : le Sonné n’attaque pas, l’un et l’autre jettent hors Sonné la même cible (LDB 41 l.142 ; LDB 16 l.125)', () => {
     const { H, E } = jumeauxSonnes();
-    (H as { activeEffects?: unknown[] }).activeEffects = [{ label: 'Bénédiction de Protection', bonus: 0, duration: { scale: 'rounds', left: 6 }, attackWardFM: true }];
-    banc.setState({ pendingWard: { attackerId: H.id, targetId: E.id, result: null } } as never);
-    g().jetLancer('protection');
-    const cible = g().pendingWard!.result!.target!;
-    memeCible(cible, 50, (de) => attackWardGate(E, H, deFixe(de)).allowed);
+    const beni = [{ label: 'Bénédiction de Protection', bonus: 0, duration: { scale: 'rounds', left: 6 }, attackWardFM: true }];
+    (E as { activeEffects?: unknown[] }).activeEffects = beni;
+    cliquerSurLeCombattant(g, E.id, { confirm: true });
+    expect(g().pendingCascade, 'le héros Sonné n’a pas d’Action pour attaquer').toBeNull();
+    H.conditions = []; E.conditions = [];
+    cliquerSurLeCombattant(g, E.id, { confirm: true });
+    const cible = g().pendingCascade!.participants.find((st) => st.kind === 'protection')!.target!;
+    (H as { activeEffects?: unknown[] }).activeEffects = beni;
+    expect(cible, 'cible du héros : 60, plus Accessible (+20)').toBe(80);
+    expect(attackWardGate(E, H, deFixe(cible)).allowed, `dé ${cible} : réussite sur la cible du héros`).toBe(true);
+    expect(attackWardGate(E, H, deFixe(cible + 1)).allowed, `dé ${cible + 1} : échec au-dessus de la cible du héros`).toBe(false);
   });
 
   it('Main ensanglantée (Test de Dextérité Accessible, AA 07 l.117)', () => {

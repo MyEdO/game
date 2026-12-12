@@ -4,7 +4,7 @@
  * Round, Destin, magie de combat. Le propriétaire de l'état l'étale parmi ses actions.
  */
 import { avecSigne } from '../lib/avecSigne';
-import { elanDe, perdreLElan, regleDElanJoue, testDeCorpsACorpsRate, type RegleDElan } from '../engine/elan';
+import { elanDe, regleDElanJoue, testDeCorpsACorpsRate } from '../engine/elan';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import { atoutsOptionnelsDe } from '../engine/atoutsOptionnels';
 import type { Get, Set } from './flowTypes';
@@ -19,12 +19,13 @@ import {
   actionGate,
   armeADistanceParDefaut,
   etatDeLaBarre,
+  refusDeFocalisation,
   refusDeLOffreHorsDuTour,
   type ContexteDOffre,
   type EtatDeLaBarre,
 } from './actionRegistry';
 import type { BattleActionMode } from '../data/schemas/defs/actions';
-import type { IssueDEmpoignade, PendingGrapple, SuiteDeCoup, PendingAttack, EnchainementDuCoup } from './pendings';
+import type { SuiteDeCoup, PendingAttack, EnchainementDuCoup } from './pendings';
 import { fleeBackstab, fleeTouche, fleeToucheDu, issueDOppose } from './pendings';
 import { SceneEntity, porteMasquee, structureIsDown } from './monde/scene';
 import * as travelFlow from './travelFlow';
@@ -34,12 +35,13 @@ import { continueRiverDayAfterCascade, continueRiverDayAfterExposure } from './r
 import { Combatant, CHAR_LABELS, DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR, type FireArc } from '../engine/types';
 import { hostStep, idDansLaSequence, monoStep, ouvrirLEtape, pushDisplay, pushHost, rollSansPilote, temoinSiSansJet } from './rollSeam';
 import { rollLine } from './ligneDeJet';
-import { attaqueDeCle, type AttackKind, selfManeuversOf } from '../engine/creatureAttacks';
+import { type AttackKind, selfManeuversOf } from '../engine/creatureAttacks';
 import { battleRng } from './battleRng';
 import {
   activeCombatant,
   ouvrirLaRecharge,
   etapeDeDissipation,
+  etapeDeFocalisation,
   etapeDeFrenesie,
   firedWeapon,
   openAttackCascade,
@@ -51,8 +53,8 @@ import {
   completeFlee,
   fuirDevant,
   startAuContact,
+  perdreToutLElan,
   startGrapple,
-  resolveGrappleWin,
   applyAttackResult,
   jouerLesTirsDeBordee,
   modificateursDeVisibiliteDuTir,
@@ -62,8 +64,6 @@ import {
   applyCast,
   effectiveSpellOf,
   finishPlayerAction,
-  applyMiscast,
-  useSpellComponent,
   checkBattleOver,
   resumeEnemyTurn,
   poursuivreLaSerie,
@@ -119,8 +119,6 @@ import {
 } from './combatFlow';
 import {
   auContactEligible,
-  gratuiteDeLaPrise,
-  payerLaGratuiteDeLaPrise,
   refusDEmpoignade,
   resolveManeuver,
   avantageDebite,
@@ -128,11 +126,9 @@ import {
   attaqueImmediate,
   startBattement,
   startDistraire,
-  resolveBattement,
   meilleurTestDuDistraire,
   battementFoes,
   distraireFoes,
-  adversairesDuBattement,
   alliesDuRang,
 } from './combatManeuvers';
 import { resolveWeaponArea } from './combatArea';
@@ -145,7 +141,6 @@ import { campOf } from '../engine/relations';
 import { endTurnArmed, turnEconomyStamp, wastesAction } from './endTurnGuard';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { EMPTY_FLOW, flowEffects } from '../engine/flowCore';
-import { pickActiveModalKey } from './modalArbiter';
 import { champAttendSaFenetre } from './targetingHolder';
 import { hasFreeWeaponAttack, refusActionDepensee, refusDeCourse, refusHorsDEtatDAgir, refusSetDejaChange } from './refusDuTour';
 import {
@@ -191,34 +186,26 @@ import { combatConditionCtx } from './combat/flowEval';
 import type { MovementBlockReason } from './combatFlow';
 import { t } from '../i18n';
 import { backstabWeapon, coupAuJet, coupAApplique, type AttackResult } from '../engine/combat';
-import { setContact, setEngaged, clearContact, armePlusLongue } from '../engine/engagement';
-import { clearGrapple, setGrapple } from '../engine/grapple';
+import {
+  setContact,
+  setEngaged,
+} from '../engine/engagement';
+import { setGrapple } from '../engine/grapple';
 import { groupAdvantage, mirrorPools } from '../engine/advantagePool';
 import { avantageDiffere, campGain, cederLeMomentum, spendableAdvantage, startAdvantagePools } from './combat/advantagePool';
 import { alliesSansBouclier, payerLaReaction, prixDeLaReaction, reactionsDuBouclier } from './combat/porteBouclier';
 import { adversairesEngages } from './combat/surnombre';
 import { combatSubstitute, skillAdvantageCap } from '../engine/skillCombatApps';
 import {
-  isArcaneSpell,
-  reserveDUnAutreVent,
   reserveAEvacuer,
   isMagicMissile,
-  castBlockedBy,
   spellTargetCount,
   castAfterCrit,
-  focusCriticalDR,
-  tableDeMaladresseDeFocalisation,
-  roundsDeReserveAboutie,
-  consumeMalepierre,
-  malepierreItemOf,
-  niSansFocalisation,
-  entreeDeFocalisation,
   incantationArcane,
   knowsCastingSkill,
 } from '../engine/magic';
-import { domainSeaFocusCritMiscastMajeure } from '../engine/domainAttributes';
 import { type OvercastAxis, overcastSourceOf, extraTargetCapacity, overcastDurationParts } from '../engine/overcast';
-import { resolveOpposed, ligneSansJet, cibleMesuree, ISSUE_AVANT_LE_JET } from '../engine/tests';
+import { ligneSansJet, cibleMesuree, ISSUE_AVANT_LE_JET } from '../engine/tests';
 import { dispellableSpellsOn } from '../engine/dispel';
 import { type Applique, type FaitApplique, entreeDeFait, faitsDe } from '../engine/faits';
 import { effectiveChar, bonus } from '../engine/characteristics';
@@ -233,7 +220,7 @@ import {
   bouclierUtilisable,
 } from '../engine/items';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
-import { talentFearIndice, hasCommandTeam, hasFocusHarmony } from '../engine/combatFeatures/dispatch';
+import { talentFearIndice, hasCommandTeam } from '../engine/combatFeatures/dispatch';
 import { alliesAPorteeDeVoix, teamCommandTargets } from './monde/commandTeam';
 import { consommableDe, usageConsommeLObjet } from '../engine/consumables';
 import { consignerLaDose, refusDeConsommer, refusHorsDuJeu, runConsumable } from './consumableFlow';
@@ -336,7 +323,7 @@ import { estLeNavireDeCampagne, lierLaCoqueDeCampagne } from './monde/coqueDeCam
 import { navalTestTypeDR, hullNavalTraits } from '../engine/navalTraits';
 import { sceneZonesToBattle } from './monde/zones';
 import { resetFields } from './stateFields';
-import { seaMagicContext, touchActors } from './combatOrParty';
+import { touchActors } from './combatOrParty';
 import { acteursEnJeu, actorIn, corpsDuCouple, inBattleId, porteurParId } from './monde/combatants';
 import { effectifDeLaCompagnie, membreParId, type CampsDeLaRencontre } from './compagnies';
 import { refusDImmunite } from './determinationDuJet';
@@ -344,7 +331,6 @@ import { ecrireLesPorteurs, porteurDeLObjet } from './monde/carrier';
 import { garanti } from '../lib/garanti';
 import { nomEnVue } from './visionDuGroupe';
 import { sourcePsyAuCombat } from './monde/porteurs';
-import { progresDeFocalisation } from './progresEtendu';
 import { aPorteeDe } from './monde/exploreNav';
 import { aiDriven, controlsCombatant, decidingSeat, refuserAuSiegeAgissant } from './netOwnership';
 import { batteryBlock, currentTargetingMode, type BattleClickOpts, type OptionsDuClic } from './targetingModes';
@@ -364,6 +350,7 @@ import {
 } from './fenetreDIncantation';
 import { estCapDePoussee } from './reglagesDIncantation';
 import { sortDeDomaineAccessibleParTrait, sortsDisponibles } from '../engine/sortsDuPnj';
+import { canCastFromGrimoire } from '../engine/grimoire';
 import { moveReachFor, tileKey, Pt } from './monde/path';
 import { chebyshev } from '../engine/grid';
 import { distanceDeCombat } from './monde/footprint';
@@ -405,14 +392,6 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { recapDe } from './recapLine';
 
 type SpellData = EntreeDuDataset<'spells'>;
-
-/** Un flux DIFFÉRÉ tient la main (modale de jet/révélation, ciblage par carte : Frappe Mortelle,
- *  2ᵉ frappe, Surincantation +Cible, pose de zone) :
- *  toutes les actions d'INTENTION de la hotbar sont inertes — on ne change pas d'action au milieu
- *  d'un jet. La console masque ses cases, mais ce garde-fou couvre AUSSI le clavier, les
- *  intents coop et la recette. */
-const combatBusy = (s: Pick<Jeu, 'pendingCleave' | 'pendingDualStrike' | 'pendingCast'>): boolean =>
-  !!(pickActiveModalKey(s) || s.pendingCleave || s.pendingDualStrike || s.pendingCast);
 
 /** La barre d'un geste de combat hors des verbes de la barre (#3700) : son verdict (`etatDeLaBarre`), et un Sort qui
  *  désigne ses cibles ou pose sa zone (`pendingCast`), qu'elle ne compte pas, tient la main. */
@@ -665,45 +644,6 @@ function tracerLaFuite(get: Get, set: Set, mover: Combatant, foe: Combatant, jet
       reussi: jet.success,
     }] : []),
   ], 'information', { actorId: mover.id });
-}
-
-/** `c` perd tout son élan par `regle` ; rend l'évènement du fait d'Avantage de la perte réelle. LDB 14 l.219 ; CRB 037 l.17 */
-function perdreToutLElan(c: Combatant, regle: RegleDElan, cat: Catalogue): CombatEvent[] {
-  const avant = elanDe(c);
-  perdreLElan(c, 'tout', regle, cat);
-  return elanDe(c) < avant ? [ev('detail', entreeDeFait(c, { genre: 'avantage', cible: c.id, camp: campOf(c), valeur: elanDe(c) - avant, total: elanDe(c) }), c.id)] : [];
-}
-
-/** Applique l'issue d'« Au Contact » (LDB 62 l.176) : pose/retire l'état au contact selon le choix du
- *  vainqueur (`'contact'`/`'normal'`, ou `null` = égalité → statu quo), CONSOMME l'Action (le Test
- *  opposé EST l'Action) et ferme la modale. Pas de jet ici — pose une relation symétrique. */
-function applyAuContact(get: Get, set: Set, mover: Combatant, foe: Combatant, choice: 'normal' | 'contact' | null): void {
-  if (choice === 'contact') setContact(mover, foe);
-  else if (choice === 'normal') clearContact(mover, foe);
-  const key = choice === 'contact' ? 'cs.auContactClose' : choice === 'normal' ? 'cs.auContactNormal' : 'cs.auContactTie';
-  const b = markActed(get, set); // scellé AVANT la copie du journal (le déclencheur y pousse ses lignes)
-  const log = [...b.log, ev('attaque', ligneDeTexte(t(key, { name: nomDe(mover), foe: nomDe(foe) })), mover.id, foe.id)];
-  set({ pendingAuContact: null, battle: { ...b, action: null, log } });
-  bus.emit(EVT.SCENE_DIRTY);
-}
-
-/** Applique le CHOIX du vainqueur d'un Test opposé d'Empoignade gagné (LDB 14 l.161) : l'issue en DONNÉE
- *  (`resolveGrappleWin`), puis ferme le pending ; le prix du Test est payé à sa validation (`payerLEmpoignade`).
- *  `dr` = DR net du Test (→ `ctx.sl`). */
-function applyGrapple(get: Get, set: Set, actor: Combatant, foe: Combatant, mode: IssueDEmpoignade, dr: number, forceRoll: number): void {
-  const line = resolveGrappleWin(actor, foe, mode, dr, forceRoll, get().forgerUnId, get().catalogue);
-  set({ pendingGrapple: null, battle: { ...get().battle!, action: null, log: [...get().battle!.log, ev('attaque', line, actor.id, foe.id)] } });
-  bus.emit(EVT.SCENE_DIRTY);
-  checkBattleOver(get, set); // les Dégâts ont pu mettre l'adversaire hors de combat
-}
-
-/** Paie le Test opposé d'Empoignade de `actor` : la gratuite de Tentacule qui le résout (`pd.membre`), sinon l'Action.
- *  LDB 14 l.161 ; LDB 85 l.405 */
-function payerLEmpoignade(get: Get, set: Set, actor: Combatant, foe: Combatant, pd: PendingGrapple): BattleState {
-  if (!pd.membre) return markActed(get, set);
-  const a = gratuiteDeLaPrise(get().battle!, actor, foe, get().catalogue);
-  if (a) payerLaGratuiteDeLaPrise(get, actor, a);
-  return get().battle!;
 }
 
 /** Ce qu'un clic-sol REFUSÉ dit au joueur, par raison du résolveur (`resolveMovement`). Les raisons
@@ -1141,9 +1081,7 @@ export function createCombatSlice(get: Get, set: Set) {
       startDisengage(get, set, active);
     },
 
-    // ── « Au Contact » (LDB 62 l.176, Option « Longueur d'arme », règle `combat-longueur-arme`) :
-    //    Test opposé de Corps à corps mover vs foe pour entrer dans la longueur d'arme ; le VAINQUEUR
-    //    choisit « combat normal » ou « au contact » (toute arme > Courte y devient improvisée). ──
+    // Règle `combat-longueur-arme`. LDB 62 l.176
     ouvrirLAuContact: (targetId: string) => {
       const barre = barreDuGeste(get());
       if (barre.forme !== 'ouverte') return void refuserGesteDuSiege(get, set, barre.raison);
@@ -1155,15 +1093,13 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!foe || !auContactEligible(active, foe)) return void refuserGesteDuSiege(get, set, t('offre.sansCandidatDuContexte'));
       startAuContact(get, set, active, foe);
     },
-    // ── Empoignade (LDB 14 l.161) : action à son tour entre deux Empoignés. Test opposé de FORCE OU
-    //    « Briser » (Avantage supérieur, gratuit) ; le VAINQUEUR choisit Dégâts / Empêtrer / Se libérer. ──
+    // LDB 14 l.161 ; LDB 85 l.405
     ouvrirLEmpoignade: (targetId: string, membre?: string) => {
       const barre = barreDuGeste(get());
       if (barre.forme !== 'ouverte') return void refuserGesteDuSiege(get, set, barre.raison);
       const { active, battle } = barre;
       const foe = inBattleId(battle, targetId);
       if (!foe) return void refuserGesteDuSiege(get, set, t('offre.sansCandidatDuContexte'));
-      // « Briser » ne coûte rien ; le Test opposé, son prix, que le jet redemande (`refusDuPrixDeLEmpoignade`). LDB 14 l.161
       const refus = refusDEmpoignade(battle, active, foe, membre, get().catalogue);
       if (refus) return void refuserGesteDuSiege(get, set, refus);
       startGrapple(get, set, active, foe, membre);
@@ -1360,18 +1296,14 @@ export function createCombatSlice(get: Get, set: Set) {
       checkBattleOver(get, set);
     },
 
-    // ── Battement (LDB 10 l.103 / AA 13 l.17) : Action, Test de Corps à corps NON opposé retirant de
-    //    l'Avantage adverse. Le jet passe par FLOWS.battement (Lancer/Chance/Pacte/Résilience) ;
-    //    « Appliquer » (`jetValider('battement')`) appelle `resolveBattement` et consomme l'Action. ──
+    // LDB 10 l.103 ; AA 13 l.17
     faireUnBattement: (foeId?: string) => {
       const battle = get().battle;
       if (!battle || battle.over || battle.acted) return; // l'Action de Battement est indisponible si déjà agi
       const active = activeCombatant(battle);
       if (!active || !canTakeAction(active, get().catalogue) || !hasBattement(active, get().catalogue)) return;
       const foes = battementFoes(active, battle, get().catalogue);
-      const foe = foeId ? foes.find((c) => c.id === foeId) : foes[0]; // défaut = 1er éligible ; picker via réglage `battement.adversaire`
-      if (!foe) return;
-      startBattement(get, set, active, foe);
+      startBattement(get, set, active, foeId ? foes.filter((c) => c.id === foeId) : foes);
     },
 
     // LDB 10 l.364 ; AA 13 l.51 ; CRB 021 l.199
@@ -2326,8 +2258,9 @@ export function createCombatSlice(get: Get, set: Set) {
     },
 
     /** Focalise le sort d'Arcane ou de Domaine `spellId` de `lanceurId` (Test étendu de Focalisation, LDB 46) : OUVRE
-     *  la modale. En combat, l'actif à sa barre ou l'IA pour elle-même (`runEnemyAI`), au verdict de l'entrée
-     *  `focalisation` ; hors combat, un lanceur du groupe. */
+     *  son étape (`etapeDeFocalisation`). En combat, l'actif à sa barre, au verdict de l'entrée `focalisation` ; hors combat,
+     *  un lanceur du groupe, au verdict `refusDeFocalisation`, le sort de Domaine indisponible lu au grimoire
+     *  (`canCastFromGrimoire`, LDB 47 l.21). */
     focaliserLeSort: (lanceurId: string, spellId: string) => {
       const s = get();
       const battle = s.battle;
@@ -2335,25 +2268,18 @@ export function createCombatSlice(get: Get, set: Set) {
       const spell = entreeDe('spells', spellId, get().catalogue);
       if (!lanceur || !spell) return;
       if (battle) {
-        if (aiDriven(s, lanceur)) {
-          // L'IA pour elle-même (`runEnemyAI`) : aucun siège ne la pilote, à qui le refus se dirait.
-          if (combatBusy(s) || battle.over || activeCombatant(battle)?.id !== lanceur.id) return;
-        } else {
-          const refus = refusDuTourDe(s, lanceur.id, t('cs.horsDuTour', { name: nomDe(lanceur) }));
-          if (refus) return void refuserGesteDuSiege(get, set, refus);
-        }
+        const refusDuTour = refusDuTourDe(s, lanceur.id, t('cs.horsDuTour', { name: nomDe(lanceur) }));
+        if (refusDuTour) return void refuserGesteDuSiege(get, set, refusDuTour);
         // Action, sort focalisable, Compétence, contrecoup (LDB 46/40) : le verdict de l'entrée `focalisation`.
         if (refuseParSonEntree(get, set, 'focalisation', lanceur, battle, { spellId })) return;
       } else {
-        if (!isArcaneSpell(spell)) return void refuserGeste(get, set, t('cs.cannotFocus'));
-        const fblocked = castBlockedBy(lanceur, 'focalisation', get().catalogue);
-        if (fblocked) return void refuserGeste(get, set, t('cs.focusBlocked', { name: nomDe(lanceur), reason: fblocked }));
-        const vent = reserveDUnAutreVent(lanceur, spell, get().catalogue);
-        if (vent) return void refuserGeste(get, set, t('agate.reserveDUnAutreVent', { wind: vent }));
+        const refusDuLanceur = refusDeFocalisation(lanceur, spell, s.catalogue);
+        if (refusDuLanceur) return void refuserGeste(get, set, refusDuLanceur);
       }
-      const refus = refusDuSortDeDomaine(lanceur, spell, s.catalogue);
+      const refus = !battle && canCastFromGrimoire(lanceur, spell, s.catalogue) ? null : refusDuSortDeDomaine(lanceur, spell, s.catalogue);
       if (refus) return void refuserGesteDuSiege(get, set, refus);
-      set({ pendingFocus: { casterId: lanceur.id, spellId: spell.id, result: null } });
+      const step = etapeDeFocalisation(get, lanceur, spell);
+      if (step) ouvrirLEtape(get, set, step, t('fenetre.focalisation')); // sinon refusé par la porte des jets (`refusePorte`)
     },
 
     /** Évacue la réserve de Focalisation de `lanceurId` (VDM 02 l.141), pour son Action : en combat, l'actif à sa barre, au
@@ -2527,7 +2453,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
 }
 
 /** Les réglages des jets du combat (`CorpsDesReglages`) : `jetRegler` les joue, dans leur phase (`REGLAGES_DU_JET`). */
-export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'attaque' | 'defense' | 'incantation' | 'cascade' | 'desengagement' | 'auContact' | 'empoignade' | 'soins' | 'battement' | 'manoeuvre' | 'manoeuvreDuNavire' | 'chansonDeMarin'> {
+export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'attaque' | 'defense' | 'incantation' | 'cascade' | 'desengagement' | 'soins' | 'manoeuvreDuNavire' | 'chansonDeMarin'> {
   /** Un champ de `pendingAttack` posé tel quel. */
   const attaque = <K extends 'location' | 'harpoonRopeCut' | 'withhold' | 'feinte' | 'grapple'>(champ: K) => (v: PendingAttack[K]) => {
     const pa = get().pendingAttack;
@@ -2771,6 +2697,15 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
       },
       participants: (ids, pid) => poserLesParticipants(get, set, ids, garanti(pid, 'cascade', 'étape du Test de groupe')),
       voie: (voie, pid) => poserLaVoie(get, set, voie, garanti(pid, 'cascade', 'étape du Test de groupe')),
+      // `meta.avantage` de l'étape courante de la manœuvre, de 1 à l'Avantage dépensable. LDB 85 l.290
+      avantage: (n, pid) => {
+        const pc = get().pendingCascade;
+        const e = pc?.participants[pc.cursor];
+        const attaquant = e?.id === garanti(pid, 'cascade', 'étape de la manœuvre') ? inBattleId(get().battle, e.actorId) : undefined;
+        if (!pc || !e || !attaquant) return;
+        const avantage = Math.max(1, Math.min(n, spendableAdvantage(get().battle, attaquant)));
+        set({ pendingCascade: { ...pc, participants: pc.participants.map((x, k) => (k === pc.cursor ? { ...e, meta: { ...e.meta, avantage } } : x)) } });
+      },
     },
     desengagement: {
       // CRB 035 l.49
@@ -2867,65 +2802,6 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         if (pdRolled && fleeToucheDu(pdRolled) && !fleeTouche(pdRolled)?.jet) get().jetLancer('fuite', mover.id);
         tracerLaFuite(get, set, mover, foe, { dos: true, touche: true });
         get().jetValider('fuite');
-      },
-    },
-    auContact: {
-      // Le vainqueur HÉROS tranche : « au contact » pose l'état, « combat normal » le retire.
-      issue: (mode) => {
-        const { battle, pendingAuContact: pd } = get();
-        if (!battle || !pd) return;
-        const mover = inBattleId(battle, pd.moverId);
-        const foe = inBattleId(battle, pd.foeId);
-        if (!mover || !foe) return set({ pendingAuContact: null });
-        applyAuContact(get, set, mover, foe, mode);
-      },
-    },
-    empoignade: {
-      // « Briser l'Empoignade » (l.161) : gratuit (via le Mouvement), réservé à un Avantage SUPÉRIEUR, AVANT
-      // tout jet. Libère les deux + retire l'*Empêtré* lié de l'acteur. NE consomme PAS l'Action.
-      briser: () => {
-        const { battle, pendingGrapple: pd } = get();
-        if (!battle || !pd) return;
-        const actor = inBattleId(battle, pd.actorId);
-        const foe = inBattleId(battle, pd.foeId);
-        if (!actor || !foe) return set({ pendingGrapple: null });
-        clearGrapple(actor, foe);
-        const sortie: Applique = [];
-        removeCondition(actor, COND.empetre, stacks(actor, COND.empetre, get().catalogue), sortie, get().catalogue); // l'acteur se libère de l'*Empêtré* de l'Empoignade
-        const log = [...battle.log, ev('esquive', ligneDeTexte(t('cs.grappleBreak', { name: nomDe(actor), foe: nomDe(foe) })), actor.id, foe.id), ...evLines(sortie, 'etat', actor.id)];
-        set({ pendingGrapple: null, battle: { ...battle, log } }); // gratuit : pas d'`acted`
-        bus.emit(EVT.SCENE_DIRTY);
-      },
-      // Le vainqueur tranche : Dégâts (BF+DR, PA ignorés) / Empêtrer l'adversaire / Se libérer (LDB 14 l.161).
-      issue: (mode) => {
-        const { battle, pendingGrapple: pd } = get();
-        if (!battle || !pd) return;
-        const actor = inBattleId(battle, pd.actorId);
-        const foe = inBattleId(battle, pd.foeId);
-        if (!actor || !foe || !pd.def || !pd.atk) return set({ pendingGrapple: null });
-        const dr = Math.max(0, resolveOpposed(pd.def, pd.atk).netSL); // DR net du Test gagné
-        applyGrapple(get, set, actor, foe, mode, dr, pd.def.roll);
-      },
-    },
-    battement: {
-      /** Re-ouvre sur l'adversaire choisi. */
-      adversaire: (foeId) => {
-        const { battle, pendingBattement: pb } = get();
-        if (!battle || !pb) return;
-        const active = inBattleId(battle, pb.attackerId);
-        const foe = adversairesDuBattement(get()).find((c) => c.id === foeId);
-        if (!active || !foe) return;
-        startBattement(get, set, active, foe);
-      },
-    },
-    manoeuvre: {
-      avantage: (n) => {
-        const { battle, pendingManeuver: pm } = get();
-        if (!battle || !pm) return;
-        const attacker = inBattleId(battle, pm.attackerId);
-        if (!attacker) return;
-        const clamped = Math.max(1, Math.min(n, spendableAdvantage(battle, attacker))); // 1..Avantage (LDB 85 l.290)
-        set({ pendingManeuver: { ...pm, avantageSpent: clamped } });
       },
     },
     manoeuvreDuNavire: {
@@ -3080,90 +2956,6 @@ export function cloturesDuCombat(get: Get, set: Set) {
         completeFlee(get, set, mover.id, foe.id, broken);
       });
     },
-    // Cycle Chance/+1 DR/Pacte/Résilience (spec `auContact`) : foe (atk) figé, seul le jet du mover se (re)joue.
-    // « Appliquer » : le Test opposé EST l'Action. Le mover (héros) gagne → IL choisit (phase 'choix') ;
-    // le foe gagne → l'IA tranche par heuristique (arme la plus courte = au contact) ; égalité → statu quo.
-    auContact: () => {
-      const { battle, pendingAuContact: pd } = get();
-      if (!battle || !pd) return;
-      const mover = inBattleId(battle, pd.moverId);
-      const foe = inBattleId(battle, pd.foeId);
-      if (!mover || !foe) return set({ pendingAuContact: null });
-      const pertes: CombatEvent[] = [];
-      if (pd.result === 'reussite' || pd.result === 'echec') {
-        const [gagnant, perdant] = pd.result === 'reussite' ? [mover, foe] : [foe, mover];
-        if (campGain(get, gagnant, 1, 'opposeDeMeleeGagne')) gagnant.gainedAdvThisRound = true; // LDB 14 l.208 ; CRB 037 l.11
-        if (!groupAdvantage()) pertes.push(...perdreToutLElan(perdant, 'opposeDeMeleePerdu', get().catalogue)); // LDB 14 l.219 ; AA 11 l.42-44
-      }
-      if (pd.result) {
-        for (const [c, jet, camp] of [[mover, pd.def, 'initiateur'], [foe, pd.atk, 'adverse']] as const) {
-          if (jet && testDeCorpsACorpsRate(jet.success, issueDOppose(pd.result, camp))) pertes.push(...perdreToutLElan(c, 'meleeRate', get().catalogue)); // CRB 037 l.17
-        }
-      }
-      journaliser(get, set, [], 'information', { extra: pertes });
-      if (pd.result === 'reussite') return set({ pendingAuContact: { ...pd, phase: 'choix' }, battle: { ...get().battle! } }); // le héros tranche
-      if (pd.result === 'egalite') return applyAuContact(get, set, mover, foe, null); // statu quo, Action consommée
-      // Le foe (IA) l'emporte : au contact quand l'arme de `mover` est plus longue que la sienne (`armePlusLongue`). LDB 62 l.176
-      applyAuContact(get, set, mover, foe, armePlusLongue(mover.weapons.find((w) => w.type === 'melee'), foe.weapons.find((w) => w.type === 'melee')) ? 'contact' : 'normal');
-    },
-    // Cycle Chance/+1 DR/Pacte/Résilience (spec `grapple`) : foe (atk) figé, seul le jet de l'acteur se (re)joue.
-    // « Appliquer » : le Test opposé est payé (`payerLEmpoignade`). Succès → l'acteur choisit (phase 'options') ; échec →
-    // l'Avantage du foe (LDB 14 l.208) ; égalité → statu quo.
-    empoignade: () => {
-      const { battle, pendingGrapple: pd } = get();
-      if (!battle || !pd) return;
-      const actor = inBattleId(battle, pd.actorId);
-      const foe = inBattleId(battle, pd.foeId);
-      if (!actor || !foe) return set({ pendingGrapple: null });
-      if (pd.result === 'reussite') return set({ pendingGrapple: { ...pd, phase: 'options' }, battle: { ...payerLEmpoignade(get, set, actor, foe, pd), action: null } }); // l'acteur tranche ; prix payé
-      if (pd.result === 'echec') campGain(get, foe, 1, 'empoignadeGagnee'); // LDB 14 l.208
-      const key = pd.result === 'echec' ? 'cs.grappleLose' : 'cs.grappleTie';
-      const b = payerLEmpoignade(get, set, actor, foe, pd); // scellé AVANT la copie du journal (le déclencheur y pousse ses lignes)
-      const log = [...b.log, ev('attaque', ligneDeTexte(t(key, { name: nomDe(actor), foe: nomDe(foe) })), actor.id, foe.id)];
-      set({ pendingGrapple: null, battle: { ...b, action: null, log } });
-      bus.emit(EVT.SCENE_DIRTY);
-    },
-    // Cycle Lancer/Chance/+1 DR/Pacte/Résilience (spec `battement`) : jet de CC de l'attaquant, non opposé.
-    // « Appliquer » : `resolveBattement` retire l'Avantage adverse (LDB 10 l.103) ; consomme l'Action.
-    battement: () => {
-      const { battle, pendingBattement: pb } = get();
-      if (!battle || !pb) return;
-      const lance = garanti(pb.result, pb.attackerId, 'jet du Battement');
-      const attacker = inBattleId(battle, pb.attackerId);
-      const foe = inBattleId(battle, pb.foeId);
-      set({ pendingBattement: null });
-      if (!attacker || !foe) return;
-      const line = resolveBattement(get, attacker, foe, lance); // MUTE le foe (et la réserve du camp)
-      set({ battle: { ...markActed(get, set), action: null, log: [...get().battle!.log, evDAction('attaque', 'battement', line, attacker.id, foe.id)] } });
-      bus.emit(EVT.SCENE_DIRTY);
-      checkBattleOver(get, set);
-    },
-    // ── Manœuvre de créature par modale (Souffle/Vomi/Langue/Regard/Étreinte — LDB 85) : le jet de
-    //    l'ATTAQUANT passe par FLOWS.manoeuvre (Lancer/Chance/Pacte/Résilience) ; « Appliquer » roule les
-    //    défenseurs et résout l'opposition au feed via le RÉSOLVEUR GÉNÉRIQUE `resolveManeuver`. ──
-    manoeuvre: () => {
-      const { battle, pendingManeuver: pm } = get();
-      if (!battle || !pm) return;
-      const attacker = inBattleId(battle, pm.attackerId);
-      set({ pendingManeuver: null });
-      if (!attacker) return;
-      const a = attaqueDeCle(attacker.traits ?? [], pm.attaque, get().catalogue);
-      if (!a) return;
-      const prevActed = battle.acted;
-      // RÉSOLVEUR GÉNÉRIQUE unique : dépense `avantageSpent`, choisit la/les cible(s) (clic = `targetId`),
-      // roule les défenseurs, applique les effets AUTHORÉS de la `ManeuverDef`. Étreinte/Regard = Action.
-      const chosen = pm.targetId ? inBattleId(battle, pm.targetId) : undefined;
-      resolveManeuver(get, set, attacker, a.def, a.indice, pm.result, pm.avantageSpent, chosen);
-      // Manœuvre GRATUITE de zone (Souffle/Vomi/Langue/Regard) : 1/tour aussi (RAW « une Attaque gratuite ») —
-      // même compteur partagé. (Étreinte/Regard à l'Action ne comptent pas — gérées par `acted` ci-dessous.)
-      if (a.trigger === 'free') {
-        const atk = inBattleId(get().battle, pm.attackerId);
-        if (atk) atk.freeAttacksThisTurn = { ...atk.freeAttacksThisTurn, [a.kind]: (atk.freeAttacksThisTurn?.[a.kind] ?? 0) + 1 };
-      }
-      const acted = a.trigger === 'action' ? true : prevActed; // Action consommée seulement par Étreinte/Regard
-      set({ battle: { ...get().battle!, acted } });
-      checkBattleOver(get, set);
-    },
     course: () => {
       const { battle, scene, pendingRun: pr } = get();
       if (!battle || !scene || !pr || !pr.dest) return;
@@ -3279,24 +3071,6 @@ export function cloturesDuCombat(get: Get, set: Set) {
         if (pa.intent.kind === 'tile') get().cliquerLaCaseDuCombat(pa.intent.pt, { confirm: true, intentionId: pa.intent.intentionId });
         else get().cliquerLeCombattant(pa.intent.id, { confirm: true, intentionId: pa.intent.intentionId });
       }
-      bus.emit(EVT.SCENE_DIRTY);
-    },
-    // ── Bénédiction de Protection (LDB 41 l.142) : Test de FM Accessible (+20) qui DIFFÈRE la déclaration
-    //    d'attaque sur une cible bénie. Succès → l'attaque est relancée (`wardCleared` saute ce gate) ;
-    //    échec → l'attaque n'a pas lieu (rien n'est consommé). « Un jet = une modale ». ──
-    protection: () => {
-      const { battle, pendingWard: pw } = get();
-      if (!battle || !pw) return;
-      const lance = garanti(pw.result, pw.attackerId, 'jet de la Protection');
-      const attacker = inBattleId(battle, pw.attackerId);
-      const target = inBattleId(battle, pw.targetId);
-      set({ pendingWard: null });
-      if (!attacker || !target) return;
-      const ok = lance.success;
-      const log = [...battle.log, ev('information', ligneDeTexte(t(ok ? 'cs.shameOvercome' : 'cs.shameBlocked', { name: nomDe(attacker), foe: nomDe(target) })), attacker.id, target.id)];
-      set({ battle: { ...get().battle!, log } });
-      // Succès : relance la déclaration d'attaque (le gate est franchi pour CE clic via `wardCleared`).
-      if (ok) get().cliquerLeCombattant(pw.targetId, { confirm: true, wardCleared: true, intentionId: pw.intentionId });
       bus.emit(EVT.SCENE_DIRTY);
     },
     // Main ensanglantée (AA 07 l.117) : « Appliquer » le Test de Dextérité PAR ACTION.
@@ -3461,62 +3235,6 @@ export function cloturesDuCombat(get: Get, set: Set) {
       for (const part of pco.participants) if (part.result) outcome[part.id] = { resisted: part.result.resisted, margin: part.result.margin };
       set({ pendingCastOpposition: null, pendingCast: { ...pc, opposedOutcome: outcome } });
       get().jetValider('incantation'); // opposition résolue → application (cibles résistantes ignorées, autres à la marge)
-    },
-    // Focalisation COMMUNE combat/hors-combat (couture D) : acteur via `actorIn`, sortie journal hors combat.
-    focalisation: () => {
-      const { pendingFocus: pf } = get();
-      if (!pf) return;
-      const caster = actorIn(get(), pf.casterId);
-      const spell = entreeDe('spells', pf.spellId, get().catalogue);
-      set({ pendingFocus: null });
-      if (!caster || !spell) return;
-      const res = garanti(pf.result, pf.casterId, 'jet de Focalisation');
-      const ni = niSansFocalisation(spell, caster, get().catalogue);
-      caster.focus = { spell: pf.spellId, dr: garanti(progresDeFocalisation(pf, caster, ni, get().catalogue).step, pf.spellId, 'jet de Focalisation').total };
-      // Malepierre PORTÉE (`VDM 02 l.163-165`) : le doublement du DR (déjà figé sur
-      // `res.malepierreConsumed`, `engine/magic.ts`) décrémente ICI la réserve — seul point
-      // d'ÉCRITURE (`consumeMalepierre`).
-      const malepierreItem = res.malepierreConsumed ? malepierreItemOf(caster) : undefined;
-      consumeMalepierre(caster, res.malepierreConsumed, get().catalogue);
-      // LDB 46 l.173 : « Incanter ou Focaliser à l'aide d'une malepierre entraîne une influence
-      // corruptrice ». Réutilise le `corruptionExposure` déjà porté par l'entrée du catalogue
-      // (`TrappingData.consumable`) — MÊME chemin d'exécution qu'un consommable bu (`runConsumable`),
-      // jamais un second chemin ad hoc.
-      if (malepierreItem) runConsumable(get, set, caster, malepierreItem);
-      const logLines: EntreeDuJournal[] = [entreeDeFocalisation(caster, spell, res)];
-      // Composant d'incantation (LDB 46 l.107-113) : la Focalisation est une incantation en cours —
-      // un composant adapté au Sort est consumé (si un contrecoup survient) et dégrade l'Imparfaite.
-      const compUsed = (res.isCritical || res.isFumble) && useSpellComponent(caster, pf.spellId, logLines, get().catalogue);
-      // Focalisation CRITIQUE (LDB 46 l.136) : le sort est lançable au prochain Round
-      // QUEL QUE SOIT le DR accumulé — mais tant de magie si vite concentrée provoque un
-      // contrecoup : Imparfaite Mineure, sauf Talent Harmonisation aethyrique. Sous `VDM 02 l.145`
-      // (`focusCriticalDR`) : un DR bonus égal au Bonus de Force Mentale s'ajoute, sans compléter.
-      if (res.isCritical) {
-        caster.focus = { spell: pf.spellId, dr: focusCriticalDR(caster, caster.focus.dr, ni, get().catalogue) };
-        logLines.push(ligneDeTexte(t('cs.focusCrit', { name: nomDe(caster), spell: spell.label })));
-        // Vie/Ghyran en mer (MDG 02 l.186) : une Focalisation Critique donne une Imparfaite MAJEURE
-        // au lieu de Mineure ; le porteur d'Harmonisation aethyrique n'échappe plus au contrecoup —
-        // il lance quand même sur le tableau des Imparfaites MINEURES (au lieu d'y échapper).
-        const seaMajeure = domainSeaFocusCritMiscastMajeure(spell, seaMagicContext(get()).atSea, get().catalogue);
-        if (hasFocusHarmony(caster, get().catalogue)) {
-          if (seaMajeure) logLines.push(...applyMiscast(get, set, caster, 'mineure', { componentDowngrade: compUsed, domainId: spell.domainId?.id }));
-          else logLines.push(ligneDeTexte(t('cs.focusHarmonized')));
-        } else {
-          logLines.push(...applyMiscast(get, set, caster, seaMajeure ? 'majeure' : 'mineure', { componentDowngrade: compUsed, domainId: spell.domainId?.id }));
-        }
-      }
-      const borne = caster.focus.dr >= ni ? roundsDeReserveAboutie() : undefined;
-      if (borne) caster.focus = { ...caster.focus, roundsLeft: borne }; // LDB 46 l.130, l.136
-      logLines.push(ligneDeTexte(caster.focus.dr >= ni ? t('cs.focusEnough', { name: nomDe(caster), spell: spell.label }) : t('cs.focusProgress', { dr: caster.focus.dr, ni })));
-      // LDB 46 l.140 ; VDM 02 l.149
-      if (res.isFumble) logLines.push(...applyMiscast(get, set, caster, tableDeMaladresseDeFocalisation(get().catalogue), { componentDowngrade: compUsed, domainId: spell.domainId?.id }));
-      const enCombat = get().battle;
-      if (enCombat) set({ battle: { ...enCombat, reserveTenue: true } }); // VDM 02 l.139
-      finishPlayerAction(get, set, { auteur: caster.id, action: 'focalisation' }, logLines, 'focalisation'); // sortie commune combat / hors combat (pose `acted:true`)
-      // Lanceur ENNEMI (modale auto-pilotée) : le tour de l'IA était suspendu → reprise (calqué sur
-      // jetValider('incantation')). No-op si une interaction bloquante s'est ouverte (Imparfaite/révélation) — elle
-      // reprendra elle-même (resumeSuspendedAI à la clôture).
-      if (aiDriven(get(), caster) && get().battle) resumeEnemyTurn(get, set);
     },
   } satisfies Partial<CloturesDuJet>;
 }

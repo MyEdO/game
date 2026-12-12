@@ -3,11 +3,9 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { openRoundEndCascade } from './combatFlow';
-import { progresDeFocalisation } from './progresEtendu';
 import { createHero } from '../engine/character';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { LIVRE_D_INCANTATION } from '../engine/catalogueIncantation.testkit';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { unarmedWeapon } from '../engine/items';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant, ShipPoste, Weapon } from '../engine/types';
@@ -17,10 +15,12 @@ import { ciblePsy } from '../engine/psych/ciblage';
 import { serveChef } from './monde/shipPostes';
 import { buildStageSteps } from './travelPostes';
 import { applierDe } from './cascade';
-import { avanceEtapeCascade } from './cascade.testkit';
+import { avanceEtapeCascade, cascadeDeTest } from './cascade.testkit';
+import { jetsEnVue } from './jetsEnVue';
 import { etapeDuGenre } from './cargaison.testkit';
 import { garanti } from '../lib/garanti';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { imposerLesD100 } from './battleRng.testkit';
 
 /**
  * Progression d'un Test ÉTENDU (LDB 12 l.170-185) : la fenêtre annonce le cumul que le résolveur applique.
@@ -30,7 +30,7 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-describe('Peur de combat — le cumul appliqué (LDB 21 l.25)', () => {
+describe('Peur de combat — le cumul appliqué à la rangée (LDB 21 l.25)', () => {
   const band = (): CascadeStep => banc.getState().pendingCascade!.participants[0];
   const row = (id: string): BatchParticipant => band().participants!.find((p) => p.id === id)!;
   const heroOf = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
@@ -82,6 +82,13 @@ describe('Peur de combat — le cumul appliqué (LDB 21 l.25)', () => {
     expect(peur.surmontee).toBeFalsy();
   });
 
+  it('la bande de Peur se projette en Test étendu, avant et après le dé (LDB 12 l.174)', () => {
+    const { H } = peurEntamee(5, 3);
+    expect(jetsEnVue(banc.getState())).toMatchObject([{ flux: 'cascadeEnBande', sorte: 'etendu' }]);
+    jet(H.id, 1, true);
+    expect(jetsEnVue(banc.getState())).toMatchObject([{ flux: 'cascadeEnBande', sorte: 'etendu' }]);
+  });
+
   it('Sans Peur, réussite DR 1 sur l’Indice 4 : la Peur est surmontée', () => {
     const { H, E } = peurEntamee(4, 0, true);
     expect(row(H.id).meta?.sansPeur).toBe(true);
@@ -112,10 +119,23 @@ describe('Poste servi à effectif COMPLET — la cible appliquée est celle anno
     banc.setState({ battle: { combatants: [ship, ...servants], order: ['ship'], turn: 0, round: 1, acted: false, log: [], crewActed: {} } as never,
       party: crew.map(servant), facing: { ship: 'N' }, scene: null as never });
     banc.getState().rechargerLArme('canon');
-    expect(etapeDuGenre(banc.getState, 'recharge')?.meta?.indice).toBe(6);
+    expect(etapeDuGenre(banc.getState, 'recharge')?.extendedDrTarget).toBe(6);
     avanceEtapeCascade(banc.getState, (e) => garanti(e.target, e.id, 'cible') - 20);
     const apres = banc.getState().battle!.combatants.find((c) => c.id === 'ship')!.postes![0];
     expect(apres.loaded).toBe(true);
+  });
+});
+
+describe('La Recharge, Test étendu, se projette en `sorte: \'etendu\'` (LDB 62 l.335 ; LDB 12 l.174)', () => {
+  it('arbalète Recharge 2 : l’étape mono se projette en Test étendu avant le dé, puis le cumul s’applique', () => {
+    const arbalete = { uid: 'arb', label: 'Arbalète', type: 'distance', group: 'arbalete', damage: { flat: 9, plusBF: false }, range: 60,
+      reload: 2, loaded: false, reloadProgress: 0, qualities: [{ id: 'recharge', value: 2 }] } as unknown as Weapon;
+    const tireur = combattantDeTest({ id: 't', label: 'Tireur', kind: 'heros', weapons: [unarmedWeapon(), arbalete], pos: { x: 5, y: 5 } });
+    banc.setState({ battle: { combatants: [tireur], order: ['t'], turn: 0, round: 1, acted: false, log: [] } as never, party: [tireur], scene: null as never });
+    banc.getState().rechargerLArme('arb');
+    expect(jetsEnVue(banc.getState())).toMatchObject([{ flux: 'cascade', sorte: 'etendu' }]);
+    avanceEtapeCascade(banc.getState, (e) => garanti(e.target, e.id, 'cible') - 10);
+    expect(banc.getState().battle!.combatants[0].weapons.find((x) => x.uid === 'arb')!.reloadProgress).toBe(1);
   });
 });
 
@@ -134,32 +154,38 @@ describe('Règle optionnelle « DR 0 = ±1 » lue par le pas canonique (LDB 12 l
 });
 
 describe('Focalisation — Test étendu, un échec cumule son DR négatif (LDB 46 l.130 ; LDB 12 l.174)', () => {
-  it('la progression retrouve une réserve pour un sort qui appartient au catalogue de la partie', () => {
-    const id = 'focalisation-propre-au-banc';
-    const catalogue = catalogueDeTest({
-      ...LIVRE_D_INCANTATION,
-      'spells.json': [{
-        id, label: 'Sort du banc', type: 'spells', ecole: 'Magie des Arcanes', family: 'arcane', subType: null,
-        cn: 8, range: null, target: null, duration: null, desc: '', source: { book: 'livre-de-base', page: 238 },
-      }],
-    });
-    const lanceur = combattantDeTest({ id: 'mage-du-banc', focus: { spell: id, dr: 3 } });
-    banc.setState({ catalogue, party: [lanceur], pendingFocus: { casterId: lanceur.id, spellId: id, result: null } });
-    const s = banc.getState();
-    expect(progresDeFocalisation(s.pendingFocus!, s.party[0], 8, s.catalogue)).toEqual({ prev: 3, step: null });
+  /** Sort d'Arcane propre au catalogue de la partie, à NI 8. */
+  const SORT = 'focalisation-propre-au-banc';
+  const catalogueDuSort = () => {
+    const base = livreDe(catalogueDuBanc());
+    return catalogueDeTest({ ...base, 'spells.json': [...(base['spells.json'] ?? []), {
+      id: SORT, label: 'Sort du banc', type: 'spells', ecole: 'Magie des Arcanes', family: 'arcane', subType: null,
+      cn: 8, range: null, target: null, duration: null, desc: '', source: { book: 'livre-de-base', page: 238 },
+    }] as never });
+  };
+  /** Focaliseur de valeur 50 (FM 40 + 10 Augmentations, Test Intermédiaire), réserve de 3 DR sur le Sort du banc. */
+  const focaliseur = () => combattantDeTest({ id: 'mage-du-banc', label: 'Mage', kind: 'heros', characteristics: { 'force-mentale': 40 },
+    skills: [{ id: 'focalisation', characteristic: 'force-mentale', advances: 10 }], focus: { spell: SORT, dr: 3 } });
+  /** Le Round de Focalisation du Sort du banc joué au dé `de` ; rend la réserve du lanceur. */
+  const focaliserAuDe = (de: number) => {
+    const lanceur = focaliseur();
+    banc.setState({ catalogue: catalogueDuSort(), party: [lanceur] });
+    banc.getState().focaliserLeSort(lanceur.id, SORT);
+    imposerLesD100(de);
+    avanceEtapeCascade(banc.getState);
+    return banc.getState().party.find((h) => h.id === lanceur.id)!.focus;
+  };
+
+  it('une réussite cumule son DR sur la réserve d’un sort du catalogue de la partie', () => {
+    expect(focaliserAuDe(23)).toEqual({ spell: SORT, dr: 6 }); // DR 3 : 5 − 2
   });
 
   it('réserve 3 sur NI 8, échec DR −2 : la réserve tombe à 1', () => {
-    const w = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 1, careerTalent: { id: 'magie-mineure' }, talentsRolled: false });
-    w.focus = { spell: 'manifestation-de-demon-mineur', dr: 3 };
-    banc.setState({ party: [w] });
-    banc.setState({ pendingFocus: { casterId: w.id, spellId: 'manifestation-de-demon-mineur', result: { dr: 0, success: verdictFixe(false), sl: drFixe(-2), isCritical: false, isFumble: false, roll: 87, target: 65 } } });
-    banc.getState().jetValider('focalisation');
-    expect(banc.getState().party.find((h) => h.id === w.id)!.focus).toEqual({ spell: 'manifestation-de-demon-mineur', dr: 1 });
+    expect(focaliserAuDe(72)).toEqual({ spell: SORT, dr: 1 }); // DR −2 : 5 − 7
   });
 });
 
-describe('Cartographie à deux (EDOC 8 l.161) : les rangées s’appliquent dans l’ordre du résolveur', () => {
+describe('Cartographie à deux (EDOC 8 l.161) : la progression suit l’ordre du résolveur', () => {
   it('progression 1, échec DR −1 puis réussite DR 1 : la progression appliquée est 1', () => {
     const carto = (id: string): Combatant => combattantDeTest({ id, label: id, kind: 'heros', weapons: [unarmedWeapon()],
       skills: [{ id: 'metier', spec: 'cartographe', characteristic: 'dexterite', advances: 20 }] });
@@ -174,5 +200,15 @@ describe('Cartographie à deux (EDOC 8 l.161) : les rangées s’appliquent dans
     const agg = steps.find((s) => s.kind === 'etapeBilan')!;
     applierDe('etapeBilan')!(banc.getState, banc.setState, agg, undefined, { steps, index: steps.indexOf(agg) });
     expect(banc.getState().travelPlan!.extendedProgress).toBe(1);
+  });
+
+  it('la bande des postes qui porte la cartographie se projette en Test étendu (LDB 12 l.174)', () => {
+    const carto = combattantDeTest({ id: 'c', label: 'c', kind: 'heros', weapons: [unarmedWeapon()],
+      skills: [{ id: 'metier', spec: 'cartographe', characteristic: 'dexterite', advances: 20 }] });
+    banc.setState({ party: [carto], worldMap: { routes: [{ id: 'r' }] } as never,
+      travelPlan: { routeId: 'r', km: 24, etapes: 1, postes: { c: { activityId: 'etablir-cartes' } }, extendedProgress: 0 } as never });
+    const bande = buildStageSteps(banc.getState, banc.setState, 'beau', 'ete', 0).find((s) => s.kind === 'etapePosteEnBande')!;
+    banc.setState({ pendingCascade: cascadeDeTest([bande]) });
+    expect(jetsEnVue(banc.getState())).toMatchObject([{ flux: 'cascadeEnBande', sorte: 'etendu' }]);
   });
 });

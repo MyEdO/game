@@ -99,19 +99,20 @@ describe('Sorts hors combat en coop : l’invité joue le geste et le jet de SON
     expect(quiTientLaMain(t.banc.getState())).toBeUndefined();
   });
 
-  it('focaliser : la fenêtre s’ouvre au héros de l’invité, la même chez lui, et il la joue jusqu’à sa clôture', () => {
+  it('focaliser : l’étape s’ouvre au héros de l’invité, la même chez lui, et il la joue jusqu’à sa clôture', () => {
     const t = table();
     expect(t.envoyer('focaliserLeSort', ['L', 'arme-aethyrique'])).toBe('appliquee');
-    expect(t.banc.getState().pendingFocus).toMatchObject({ casterId: 'L', result: null });
+    const etape = etapeDuGenre(t.banc.getState, 'focalisation')!;
+    expect(etape).toMatchObject({ actorId: 'L', result: null, meta: { sort: 'arme-aethyrique' } });
     expect(quiTientLaMain(t.banc.getState())).toBe('L');
     const invite = t.chezLInvite();
-    expect(invite.pendingFocus).toEqual(t.banc.getState().pendingFocus);
+    expect(invite.pendingCascade).toEqual(t.banc.getState().pendingCascade);
     expect(fenetreDuJeu(invite)).toEqual(fenetreDuJeu(t.banc.getState()));
-    expect(fenetreDuJeu(invite)).toMatchObject({ cle: 'focalisation', proprietaire: 'L' });
-    expect(t.envoyer('jetLancer', ['focalisation'])).toBe('appliquee');
-    expect(t.banc.getState().pendingFocus!.result).toBeTruthy();
-    expect(t.envoyer('jetValider', ['focalisation'])).toBe('appliquee');
-    expect(t.banc.getState().pendingFocus ?? null).toBeNull();
+    expect(fenetreDuJeu(invite)).toMatchObject({ cle: 'cascade', proprietaire: 'L' });
+    expect(t.envoyer('jetLancer', ['cascade', etape.id])).toBe('appliquee');
+    expect(etapeDuGenre(t.banc.getState, 'focalisation')!.result).toBeTruthy();
+    expect(t.envoyer('jetValider', ['cascade'])).toBe('appliquee');
+    expect(t.banc.getState().pendingCascade ?? null).toBeNull();
     expect(t.banc.getState().party.find((h) => h.id === 'L')!.focus?.spell).toBe('arme-aethyrique');
   });
 
@@ -137,6 +138,6 @@ describe('Sorts hors combat en coop : l’invité joue le geste et le jet de SON
     expect(t.envoyer('focaliserLeSort', ['H', 'arme-aethyrique'])).toBe('refusee');
     expect(t.envoyer('dissiperLeSort', ['H', 'malefice', 'ennemi'])).toBe('refusee');
     const s = t.banc.getState();
-    expect([s.pendingCast ?? null, s.pendingFocus ?? null, s.pendingCascade ?? null]).toEqual([null, null, null]);
+    expect([s.pendingCast ?? null, s.pendingCascade ?? null]).toEqual([null, null]);
   });
 });

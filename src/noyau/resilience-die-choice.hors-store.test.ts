@@ -108,7 +108,8 @@ describe('jetImposerLeResultat@attaque — choisir la valeur du dé d’un succ�
 describe('jetImposerLeResultat@incantation — même choix sur une INCANTATION forcée (parité des modales)', () => {
   function setupForcedCast() {
     seedBattleRng(7);
-    const caster = C({ id: 'A', label: 'Mage', resilience: 2 });
+    // Langue (Magick) 45 : la cible 45 du jet posé. LDB 46 l.22-24
+    const caster = C({ id: 'A', label: 'Mage', resilience: 2, skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 15 }] });
     const target = C({ id: 'B', label: 'Cible', kind: 'ennemi', pos: { x: 1, y: 0 } });
     banc.setState({
       battle: { combatants: [caster, target], log: [] } as never,

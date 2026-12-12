@@ -1,5 +1,5 @@
 /**
- * « N'écoutez point la Sorcière » (LDB 42) : « Tous les Sorts qui ciblent quelque chose ou
+ * « N'écoutez point la Sorcière » (LDB 43 l.145) : « Tous les Sorts qui ciblent quelque chose ou
  * quelqu'un dans les (Bonus de Sociabilité) mètres subissent une pénalité de -20 aux Tests de
  * Langue (Magick), en plus de toute autre pénalité. » — aura `castWard` du porteur, consommée
  * au CALCUL du Test d'incantation (jetLancer('incantation')/jetRelancer('incantation')/jetPactiser('incantation')).

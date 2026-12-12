@@ -96,6 +96,7 @@ import {
   knowsCastingSkill,
   reserveDUnAutreVent,
   reserveAEvacuer,
+  type SpellLike,
 } from '../engine/magic';
 import { t } from '../i18n';
 import { aPorteeDe } from './monde/exploreNav';
@@ -224,6 +225,20 @@ const et =
     return ok;
   };
 
+/** Raison pour laquelle `lanceur` ne peut pas focaliser `spell`, sinon `null`. Lue par la gate `sort-focalisable`,
+ *  `focaliserLeSort` hors combat et l'offre de l'IA (`buildAiInput`). LDB 46 l.128-132 ; LDB 09 l.30 ; VDM 02 l.131 */
+export function refusDeFocalisation(lanceur: Combatant, spell: SpellLike, cat: Catalogue): string | null {
+  if (!isArcaneSpell(spell)) return t('agate.spellNotFocusable');
+  if (!focusSkillFor(lanceur, spell)) {
+    const wind = focusWindLabel(spell, cat);
+    return wind ? t('agate.noFocusSkillWind', { name: nomDe(lanceur), wind }) : t('agate.noFocusSkill', { name: nomDe(lanceur) });
+  }
+  const bloque = castBlockedBy(lanceur, 'focalisation', cat);
+  if (bloque) return t('agate.focusBlocked', { reason: bloque });
+  const vent = reserveDUnAutreVent(lanceur, spell, cat);
+  return vent ? t('agate.reserveDUnAutreVent', { wind: vent }) : null;
+}
+
 /** Les PRÉDICATS d'offre du registre, par id (`gate` de `actions.json`). */
 export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> = {
   toujours: () => ok,
@@ -309,28 +324,11 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
    *  offerte si et seulement si `tenterDeDistraire` a un adversaire à traiter. */
   'distraire-cible-eligible': (ctx) =>
     distraireFoes(ctx.scene, ctx.active, ctx.battle, catalogueDu(ctx)).some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no(t('agate.noDistraireTarget')),
-  /** Focalisation (`LDB 46` — fiche `regles/focalisation-etendue`) : le SORT visé vient des ARGS de
-   *  l'alvéole (le geste secondaire de la case d'un sort), et le verdict porte donc sur CE sort.
-   *  MÊMES prédicats que le verbe `focaliserLeSort` (`isArcaneSpell`, `castBlockedBy`) et que
-   *  `resolveFocus` (`focusSkillFor`) : le refus se DIT au point du geste au lieu de partir au
-   *  journal. */
+  /** Focalisation (`LDB 46`) : le Sort visé vient des ARGS de l'alvéole ; verdict de `refusDeFocalisation`. */
   'sort-focalisable': (ctx) => {
-    const cat = catalogueDu(ctx);
-    const { active, args } = ctx;
-    const spell = entreeDe('spells', args?.spellId, cat);
-    if (!spell || !isArcaneSpell(spell)) return no(t('agate.spellNotFocusable'));
-    // Focalisation est une Compétence AVANCÉE (`LDB 09 l.30`), spécialisée par Vent (`LDB 46`) : le
-    // MÊME prédicat que l'offre de l'IA (`combatFlow.ts`) et que `resolveFocus`.
-    if (!focusSkillFor(active, spell)) {
-      const wind = focusWindLabel(spell, cat);
-      return no(wind
-        ? t('agate.noFocusSkillWind', { name: nomDe(active), wind })
-        : t('agate.noFocusSkill', { name: nomDe(active) }));
-    }
-    const bloque = castBlockedBy(active, 'focalisation', cat);
-    if (bloque) return no(t('agate.focusBlocked', { reason: bloque }));
-    const vent = reserveDUnAutreVent(active, spell, cat);
-    return vent ? no(t('agate.reserveDUnAutreVent', { wind: vent })) : ok;
+    const spell = entreeDe('spells', ctx.args?.spellId, catalogueDu(ctx));
+    const refus = spell ? refusDeFocalisation(ctx.active, spell, catalogueDu(ctx)) : t('agate.spellNotFocusable');
+    return refus ? no(refus) : ok;
   },
   coop: ({ netMode }) => (netMode && netMode !== 'local' ? ok : no(t('agate.localGame'))),
   /** ÉQUIPAGE de poussée SUFFISANT — verdict de la source unique (`pushSlot.undercrew`, seuil
@@ -815,7 +813,7 @@ const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuV
   // L'État traité est celui que l'ENTRÉE déclare : aucun paramètre de case ne le porte.
   seRemettreDeLEtat: { args: [{ entree: etatDeclare }] },
   seRelever: {},
-  faireUnBattement: { args: [{ cle: 'targetId', defaut: (ctx) => battementFoes(ctx.active, ctx.battle, catalogueDuSelecteur(ctx))[0]?.id, omissible: true }] },
+  faireUnBattement: { args: [{ cle: 'targetId', omissible: true }] },
   tenterDeDistraire: { args: [{ cle: 'targetId', omissible: true }] },
   entrerEnFrenesie: {},
   manoeuvrerSurSoi: { args: [{ cle: 'maneuverId' }], requis: ['maneuverId'] },

@@ -1610,6 +1610,23 @@
     }
   },
   {
+    "id": "focalisation-test",
+    "type": "stakes",
+    "label": "Focalisation",
+    "cascade": "flux",
+    "template": "Test étendu de Focalisation : le DR cumule vers le NI {ni} du Sort ; atteint, le Sort se lance au prochain Round avec un NI de 0.",
+    "form": "descripteur",
+    "rule": {
+      "id": "focalisation-etendue",
+      "type": "regle"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 237,
+      "note": "LDB 46 l.128-132"
+    }
+  },
+  {
     "id": "battement-test",
     "type": "stakes",
     "label": "Battement",

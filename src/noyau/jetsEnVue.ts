@@ -61,7 +61,6 @@ import {
 } from '../engine/tests';
 import type { TestJete } from './bus';
 import { castInfo, castInfoIsPrayer, castTestOf } from '../engine/magic';
-import { attaqueDeCle } from '../engine/creatureAttacks';
 import { formatDice } from '../engine/dice';
 import { formatWardSave } from '../engine/traits/dispatch';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -535,7 +534,6 @@ const TESTS_FIXES = {
   'dans-le-dos': testFixeDeCompetence({ id: 'corps-a-corps' }, (cat) => stepPrecision(refLabel('skills', { id: 'corps-a-corps' }, undefined, cat), t('casc.dansLeDos'))),
   esquive: testFixeDeCompetence({ id: 'esquive' }),
   chant: testFixeDeCompetence({ id: 'divertissement', spec: 'chant' }),
-  focalisation: testFixeDeCompetence({ id: 'focalisation' }),
   guerison: testFixeDeCompetence({ id: 'guerison' }),
   'soin-aux-animaux': testFixeDeCompetence({ id: 'soin-aux-animaux' }),
   projectiles: testFixeDeCompetence({ id: 'projectiles' }),
@@ -568,12 +566,6 @@ export function libelleDIncantation(spellId: string, cat: Catalogue = catalogueD
   const spell = entreeDe('spells', spellId, cat);
   if (!spell) return '';
   return castInfoIsPrayer(spell) ? 'Prière' : `Incantation / NI ${spell.cn ?? 0}`;
-}
-
-/** Le libellé de ligne du jet d'une manœuvre de créature : la Caractéristique de son attaque. */
-export function libelleDeManoeuvre(attacker: Combatant, attaque: string, cat: Catalogue = catalogueDuProcessus()): string {
-  const stat = attaqueDeCle(attacker.traits ?? [], attaque, cat)?.stat ?? 'capacite-de-tir';
-  return CHAR_LABELS[stat === 'capacite-de-combat' ? 'capacite-de-combat' : 'capacite-de-tir'];
 }
 
 /** Le libellé de ligne d'une opposition de cible à une incantation. */
@@ -689,9 +681,12 @@ const ligneDuDetail = (id: 'attaquant' | 'defenseur', qui: string, d: RollBreakd
 
 const jete = <T extends object>(r: T | EchecSansJet | null | undefined): T | null => (estJete(r) ? r : null);
 
+/** Une étape est un Test étendu quand elle, ou l'une de ses rangées, porte sa valeur cible. LDB 12 l.174 */
+const estEtendue = (step: CascadeStep): boolean => step.extendedDrTarget != null || !!step.participants?.some((p) => p.extendedDrTarget != null);
+
 function sorteDe(flux: FlowKey, lignes: LigneLue[], oppose: OppositionEnVue | null): SorteDeJet {
   if (oppose) return 'oppose';
-  if (flux === 'testEtendu' || flux === 'focalisation' || flux === 'chirurgie') return 'etendu';
+  if (flux === 'testEtendu' || flux === 'chirurgie') return 'etendu';
   if (lignes.every((l) => l.genre === 'de')) return 'de';
   if (lignes.every((l) => l.genre === 'table')) return 'table';
   return lignes.length > 1 ? 'multiple' : 'simple';
@@ -872,22 +867,6 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     ];
     return vue('fuite', lignes);
   },
-  auContact: (s, cat) => {
-    const pd = s.pendingAuContact;
-    if (!pd) return null;
-    return opposeBinaire('auContact', { qui: pd.foeId, test: 'corps-a-corps', r: pd.atk }, { qui: pd.moverId, test: 'corps-a-corps', r: pd.def }, pd.result, jetFigeRevele(s, JET_FIGE.auContact(pd)), cat);
-  },
-  empoignade: (s, cat) => {
-    const pd = s.pendingGrapple;
-    if (!pd) return null;
-    return opposeBinaire('empoignade', { qui: pd.foeId, test: 'force', r: pd.atk }, { qui: pd.actorId, test: 'force', r: pd.def }, pd.result, jetFigeRevele(s, JET_FIGE.empoignade(pd)), cat);
-  },
-  battement: (s, cat) => s.pendingBattement && vue('battement', [ligneFixe(s.pendingBattement.attackerId, 'corps-a-corps', s.pendingBattement.result, undefined, undefined, cat)]),
-  manoeuvre: (s, cat) => {
-    const pm = s.pendingManeuver;
-    const a = pm && actorIn(s, pm.attackerId);
-    return pm && a ? vue('manoeuvre', [ligne(pm.attackerId, libelleDeManoeuvre(a, pm.attaque, cat), pm.result, undefined, undefined, cat)]) : null;
-  },
   course: (s, cat) => {
     const pr = s.pendingRun;
     return pr && vue('course', [ligne(pr.combatantId, libelleDuTestNomme(pr.test, cat), pr.result && { ...pr.result, sl: pr.result.dr }, cibleDuLecteur(s, pr.combatantId, (c) => ligneDuTestNomme(c, pr.test, cat)), { reference: referenceDuSujet(pr.test) }, cat)]);
@@ -902,16 +881,10 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     const p = s.pendingHandGate;
     return p && vue('mainEnsanglantee', [ligneFixe(p.attackerId, 'dexterite', p.roll != null ? { roll: p.roll, target: p.target, sl: p.sl, success: p.success } : null, p.target, undefined, cat)]);
   },
-  focalisation: (s, cat) => {
-    const p = s.pendingFocus;
-    const r = p?.result;
-    return p && vue('focalisation', [ligneFixe(p.casterId, 'focalisation', r && { roll: r.roll, target: r.target, sl: r.sl ?? r.dr, success: r.success }, undefined, undefined, cat)]);
-  },
   approche: (s, cat) => {
     const p = s.pendingApproach;
     return p && vue('approche', [ligne(p.combatantId, libelleDuTestNomme(p.test, cat), p.result, cibleDuLecteur(s, p.combatantId, (c) => ligneDuTestNomme(c, p.test, cat)), { reference: referenceDuSujet(p.test) }, cat)]);
   },
-  protection: (s, cat) => s.pendingWard && vue('protection', [ligneFixe(s.pendingWard.attackerId, 'force-mentale', s.pendingWard.result, undefined, undefined, cat)]),
   soins: (s, cat) => {
     const p = s.pendingHeal;
     return p && vue('soins', [ligneFixe(p.healerId, p.test, p.roll != null ? { roll: p.roll, target: p.target, sl: p.sl, success: p.success } : null, p.target, undefined, cat)]);
@@ -996,7 +969,7 @@ function opposeDEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, 
   const flux = step.participants ? 'cascadeEnBande' : 'cascade';
   const opp = step.meta?.opposed;
   const fige = stepOpposedFreeze(step);
-  if (!opp || !fige) return vue(flux, [reponse, ...seconde]);
+  if (!opp || !fige) return vue(flux, [reponse, ...seconde], null, undefined, estEtendue(step) ? 'etendu' : undefined);
   const revele = jetFigeRevele(s, JET_FIGE.cascade(step));
   const auteur = opp.attackerId && !porteurEnVue(s, opp.attackerId)
     ? { ...opp, attackerName: nomEnVue(s, opp.attackerId) ?? '' }
@@ -1010,7 +983,7 @@ function opposeDEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, 
   const issue = taverne?.issue;
   const gagnante = issue?.gagnant === 'joueur' ? 1 : issue?.gagnant === 'adversaire' ? 0 : null;
   return vue(flux, [adversaire, reponse, ...seconde], revele && issue ? { gagnante, drNet: issue.drNet } : opposition, undefined,
-    taverne?.etendue ? 'etendu' : 'oppose');
+    estEtendue(step) ? 'etendu' : 'oppose');
 }
 
 function jetPropre(r: CascadeRoll | null, oppose: boolean, forcee: boolean | undefined, cat: Catalogue): CascadeRoll | null {
@@ -1028,7 +1001,7 @@ function lireEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, cou
     const gagnant = issue?.gagnant === 'joueur' ? taverne?.joueurId : issue?.gagnant === 'adversaire' ? taverne?.adversaireId : null;
     const indexGagnant = lignes.findIndex((l) => l.qui === gagnant);
     const opposition = issue ? { gagnante: indexGagnant >= 0 ? indexGagnant : null, drNet: issue.drNet } : null;
-    const sorte = taverne ? taverne.etendue ? 'etendu' : 'oppose' : 'multiple';
+    const sorte = estEtendue(step) ? 'etendu' : taverne ? 'oppose' : 'multiple';
     return [vue('cascadeEnBande', lignes, opposition, step.meta?.aggregateDRMods, sorte)];
   }
   if (step.refus != null) return [];
@@ -1036,7 +1009,7 @@ function lireEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, cou
     const r = jete(step.result);
     const reponse = [{ ...ligne(step.actorId, step.rollLabel, jetPropre(r, !!step.meta?.opposed, step.forcee, cat), step.target, { reference: referenceDuSujet(step.teste), mods: step.mods, sources: cibleMesuree(step).sources, forcee: step.forcee }, cat), ...faitsPublies(s, step, faitsDeLEtape(s, step)) },
       ...(step.second ? [ligne(step.actorId, step.second.label, secondReadOf(step.second, r) ?? null, step.second.target, { reference: referenceDuSujet(step.second.teste), forcee: step.forcee }, cat)] : [])];
-    return [courante || step.meta?.opposed ? opposeDEtape(s, step, reponse, r, step.base, cat) : vue('cascade', reponse)];
+    return [courante || step.meta?.opposed ? opposeDEtape(s, step, reponse, r, step.base, cat) : vue('cascade', reponse, null, undefined, estEtendue(step) ? 'etendu' : undefined)];
   }
   if (step.table) {
     const r = step.table.result;

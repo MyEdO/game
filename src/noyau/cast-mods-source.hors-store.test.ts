@@ -1,10 +1,13 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { resolveCasting, resolveFocus, castingValue, castTestDRMods, incantationArcane } from '../engine/magic';
+import { ouvrirLeBanc, catalogueDuJeu5e, type Banc } from './banc.testkit';
+import {
+  resolveCasting, resolveFocus, castingValue, castLandProbability,
+  castTestDRModsInconditionnels, castTestDRModsSurReussite, incantationArcane, drDuJetDeFocalisation,
+} from '../engine/magic';
 import type { SpellLike } from '../engine/magic';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
-import { evaluateTest, cibleDuTest } from '../engine/tests';
+import { evaluateTest, cibleDuTest, estJete } from '../engine/tests';
 import { setDesFixes } from '../engine/fixedDie';
 import { findSpellById } from '../data/index';
 import type { Combatant } from '../engine/types';
@@ -12,20 +15,21 @@ import { deFixe } from '../engine/dice.testkit';
 import { applyOps } from '../engine/ops';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { drFixe } from '../engine/tests.testkit';
+import { garanti } from '../lib/garanti';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * UNE source de modificateurs pour les Tests de la famille Incantation (`castTestDRMods`) — à DÉ
+ * UNE fonction applique les modificateurs des Tests de la famille Incantation (`withCastTestDRMods`) — à DÉ
  * ÉGAL, les TROIS voies d'un même jet rendent le MÊME DR :
- *   1. dé NATUREL (d100 du moteur) ;
+ *   1. dé NATUREL (d100 du moteur), et l'estimation qui l'énumère (`castLandProbability`) ;
  *   2. dé SAISI (option de confort « Dés fixés ») ;
  *   3. dé de RÉSILIENCE (LDB 17 l.68 : « au lieu de lancer les dés pour un Test, vous choisissez le
  *      résultat »), au-dessus de son plancher.
- * Mesuré sur l'incantation : Talent lié et armure. LDB 46 l.22-24, l.150 ; LDB 10 l.19. Les trois voies du
- * Contre-sort, sur sa bande : `contre-sort-en-etapes.hors-store.test.ts`.
+ * Mesuré sur l'incantation et la Focalisation : Talent lié et armure. LDB 46 l.22-24, l.130, l.150 ; LDB 10 l.19 ;
+ * CRB 024 l.58-63. Au cœur 5e : le `describe` « cœur 5e » en fin de fichier. Les trois voies du Contre-sort, sur sa
+ * bande : `contre-sort-en-etapes.hors-store.test.ts`.
  */
 const PA = 2;
 /** Diction instinctive ×1 : « +1 DR pour toute utilisation réussie de la Compétence liée au Talent »
@@ -136,49 +140,54 @@ const TEMPETE = { atSea: true, wind: 'violente-tempete' };
 /** Pierre gardienne d'atténuation (VDM 14 l.167) : −2 DR d'Incantation, +2 DR de Dissipation. */
 const ATTENUATION = { phenomena: [{ id: 'pierre-gardienne-attenuation' }] };
 
-describe('castTestDRMods — gates par composante (#948)', () => {
+const INC = castTestDRModsInconditionnels;
+const SUR = castTestDRModsSurReussite;
+
+describe('castTestDRModsInconditionnels et castTestDRModsSurReussite — gates par composante (#948)', () => {
   it('armure (LDB 46 l.150) : INCONDITIONNELLE en Incantation et Focalisation, ABSENTE en Dissipation', () => {
-    expect(castTestDRMods(ARME(), 'incantation', { spell: SORT('feu'), success: false }), 'armure gatée sur la réussite en Incantation').toBe(-PA);
-    expect(castTestDRMods(ARME(), 'focalisation', { spell: SORT('feu'), success: false }), 'armure absente de la Focalisation (l.150 la nomme)').toBe(-PA);
-    expect(castTestDRMods(ARME(), 'dissipation', {}), 'armure appliquée au Contre-sort (l.22-24 · l.156)').toBe(0);
-    expect(castTestDRMods(ARME(), 'dissipation', { success: false }), 'armure appliquée au Contre-sort raté').toBe(0);
+    expect(INC(ARME(), 'incantation', { spell: SORT('feu') }), 'armure gatée sur la réussite en Incantation').toBe(-PA);
+    expect(INC(ARME(), 'focalisation', { spell: SORT('feu') }), 'armure absente de la Focalisation (l.150 la nomme)').toBe(-PA);
+    expect(INC(ARME(), 'dissipation', {}), 'armure appliquée au Contre-sort (l.22-24 · l.156)').toBe(0);
+    for (const kind of ['incantation', 'focalisation', 'dissipation'] as const) {
+      expect(SUR(ARME(), kind, { spell: SORT('feu') }), `${kind} : armure rangée dans la part de réussite`).toBe(0);
+    }
   });
 
-  it('Talent lié (LDB 10 l.19) : indexé sur la COMPÉTENCE du kind, et gaté sur la RÉUSSITE', () => {
-    expect(castTestDRMods(DICTION(), 'incantation', { spell: SORT('feu') }), 'Diction instinctive ×2 muette au Test de Langue (Magick)').toBe(2);
-    expect(castTestDRMods(DICTION(), 'dissipation', {}), 'Diction instinctive ×2 muette au Contre-sort (même Compétence)').toBe(2);
-    expect(castTestDRMods(DICTION(), 'focalisation', { spell: SORT('feu') }), 'un Talent de Langue (Magick) fuit vers la Focalisation').toBe(0);
-    expect(castTestDRMods(HARMO(), 'focalisation', { spell: SORT('feu') }), 'Harmonisation aethyrique ×2 muette au Test de Focalisation').toBe(2);
-    expect(castTestDRMods(HARMO(), 'incantation', { spell: SORT('feu') }), 'un Talent de Focalisation fuit vers l’Incantation').toBe(0);
-    expect(castTestDRMods(DICTION(), 'incantation', { spell: SORT('feu'), success: false }), 'Talent appliqué à un Test RATÉ').toBe(0);
-    expect(castTestDRMods(DICTION(), 'dissipation', { success: false }), 'Talent appliqué à un Contre-sort RATÉ').toBe(0);
+  it('Talent lié (LDB 10 l.19) : indexé sur la COMPÉTENCE du kind, et dans la seule part de réussite', () => {
+    expect(SUR(DICTION(), 'incantation', { spell: SORT('feu') }), 'Diction instinctive ×2 muette au Test de Langue (Magick)').toBe(2);
+    expect(SUR(DICTION(), 'dissipation', {}), 'Diction instinctive ×2 muette au Contre-sort (même Compétence)').toBe(2);
+    expect(SUR(DICTION(), 'focalisation', { spell: SORT('feu') }), 'un Talent de Langue (Magick) fuit vers la Focalisation').toBe(0);
+    expect(SUR(HARMO(), 'focalisation', { spell: SORT('feu') }), 'Harmonisation aethyrique ×2 muette au Test de Focalisation').toBe(2);
+    expect(SUR(HARMO(), 'incantation', { spell: SORT('feu') }), 'un Talent de Focalisation fuit vers l’Incantation').toBe(0);
+    expect(INC(DICTION(), 'incantation', { spell: SORT('feu') }), 'Talent appliqué à un Test RATÉ').toBe(0);
+    expect(INC(DICTION(), 'dissipation', {}), 'Talent appliqué à un Contre-sort RATÉ').toBe(0);
   });
 
-  it('mer (MDG 02 l.178-186) : le kind choisit la VARIANTE, la Dissipation n’en a aucune', () => {
-    expect(castTestDRMods(NU(), 'incantation', { spell: SORT('cieux'), sea: TEMPETE }), 'Cieux en Violente tempête : +1 DR d’Incantation muet').toBe(1);
-    expect(castTestDRMods(NU(), 'focalisation', { spell: SORT('cieux'), sea: TEMPETE }), 'la variante d’Incantation fuit vers la Focalisation').toBe(0);
-    expect(castTestDRMods(NU(), 'focalisation', { spell: SORT('feu'), sea: TEMPETE }), 'Feu en mer : −1 DR de Focalisation muet').toBe(-1);
-    expect(castTestDRMods(NU(), 'incantation', { spell: SORT('feu'), sea: TEMPETE }), 'la variante de Focalisation fuit vers l’Incantation').toBe(0);
-    expect(castTestDRMods(NU(), 'incantation', { spell: SORT('cieux'), sea: { atSea: false, wind: 'violente-tempete' } }), 'modificateur de mer appliqué à TERRE').toBe(0);
-    expect(castTestDRMods(NU(), 'incantation', { spell: SORT('cieux'), sea: TEMPETE, success: false }), 'modificateur de mer appliqué à un Test RATÉ').toBe(0);
-    expect(castTestDRMods(NU(), 'dissipation', { spell: SORT('cieux'), sea: TEMPETE }), 'le Contre-sort a hérité du Domaine d’un Sort').toBe(0);
+  it('mer (MDG 02 l.182-186) : le kind choisit la VARIANTE, réussite comme échec, la Dissipation n’en a aucune', () => {
+    expect(INC(NU(), 'incantation', { spell: SORT('cieux'), sea: TEMPETE }), 'Cieux en Violente tempête : +1 DR d’Incantation muet').toBe(1);
+    expect(INC(NU(), 'focalisation', { spell: SORT('cieux'), sea: TEMPETE }), 'la variante d’Incantation fuit vers la Focalisation').toBe(0);
+    expect(INC(NU(), 'focalisation', { spell: SORT('feu'), sea: TEMPETE }), 'Feu en mer : −1 DR de Focalisation muet').toBe(-1);
+    expect(INC(NU(), 'incantation', { spell: SORT('feu'), sea: TEMPETE }), 'la variante de Focalisation fuit vers l’Incantation').toBe(0);
+    expect(INC(NU(), 'incantation', { spell: SORT('cieux'), sea: { atSea: false, wind: 'violente-tempete' } }), 'modificateur de mer appliqué à TERRE').toBe(0);
+    expect(INC(NU(), 'dissipation', { spell: SORT('cieux'), sea: TEMPETE }), 'le Contre-sort a hérité du Domaine d’un Sort').toBe(0);
+    expect(SUR(NU(), 'incantation', { spell: SORT('cieux'), sea: TEMPETE }), 'modificateur de mer rangé dans la part de réussite').toBe(0);
   });
 
-  it('vent du Domaine (VDM 04 l.50) : Incantation ET Focalisation, jamais la Dissipation', () => {
-    expect(castTestDRMods(NU(), 'incantation', { spell: SORT('lumiere') }), 'Hysh : −1 DR d’Incantation muet').toBe(-1);
-    expect(castTestDRMods(NU(), 'focalisation', { spell: SORT('lumiere') }), 'Hysh : −1 DR de Focalisation muet').toBe(-1);
-    expect(castTestDRMods(NU(), 'dissipation', { spell: SORT('lumiere') }), 'le Contre-sort a hérité du Vent d’un Sort').toBe(0);
-    expect(castTestDRMods(NU(), 'incantation', { spell: SORT('lumiere'), success: false }), 'vent du Domaine appliqué à un Test RATÉ').toBe(0);
+  it('vent du Domaine (VDM 04 l.50) : Incantation ET Focalisation, réussies comme ratées, jamais la Dissipation', () => {
+    expect(INC(NU(), 'incantation', { spell: SORT('lumiere') }), 'Hysh : −1 DR d’Incantation muet').toBe(-1);
+    expect(INC(NU(), 'focalisation', { spell: SORT('lumiere') }), 'Hysh : −1 DR de Focalisation muet').toBe(-1);
+    expect(INC(NU(), 'dissipation', { spell: SORT('lumiere') }), 'le Contre-sort a hérité du Vent d’un Sort').toBe(0);
+    expect(SUR(NU(), 'incantation', { spell: SORT('lumiere') }), 'vent du Domaine rangé dans la part de réussite').toBe(0);
   });
 
-  it('lieu (VDM 14 l.167) : chaque kind lit SA clé, sous l’option et sur la réussite', () => {
+  it('lieu (VDM 14 l.167) : chaque kind lit SA clé, sous l’option, réussite comme échec', () => {
     reglerLaPartie('magie-vdm-environnementale', true);
-    expect(castTestDRMods(NU(), 'incantation', { spell: SORT('feu'), env: ATTENUATION }), 'Atténuation : −2 DR d’Incantation muet').toBe(-2);
-    expect(castTestDRMods(NU(), 'dissipation', { env: ATTENUATION }), 'Atténuation : +2 DR de Dissipation muet').toBe(2);
-    expect(castTestDRMods(NU(), 'focalisation', { spell: SORT('feu'), env: ATTENUATION }), 'la clé d’Incantation fuit vers la Focalisation').toBe(0);
-    expect(castTestDRMods(NU(), 'dissipation', { env: ATTENUATION, success: false }), 'modificateur de lieu appliqué à un Test RATÉ').toBe(0);
+    expect(INC(NU(), 'incantation', { spell: SORT('feu'), env: ATTENUATION }), 'Atténuation : −2 DR d’Incantation muet').toBe(-2);
+    expect(INC(NU(), 'dissipation', { env: ATTENUATION }), 'Atténuation : +2 DR de Dissipation muet').toBe(2);
+    expect(INC(NU(), 'focalisation', { spell: SORT('feu'), env: ATTENUATION }), 'la clé d’Incantation fuit vers la Focalisation').toBe(0);
+    expect(SUR(NU(), 'dissipation', { env: ATTENUATION }), 'modificateur de lieu rangé dans la part de réussite').toBe(0);
     retablirLaPartie('magie-vdm-environnementale');
-    expect(castTestDRMods(NU(), 'dissipation', { env: ATTENUATION }), 'option désactivée : le lieu modifie quand même le Test').toBe(0);
+    expect(INC(NU(), 'dissipation', { env: ATTENUATION }), 'option désactivée : le lieu modifie quand même le Test').toBe(0);
   });
 
   it('+DR de Domaine pour la prochaine aventure (CRB 046 l.17) : l’Incantation et la Focalisation du seul Domaine visé', () => {
@@ -188,10 +197,10 @@ describe('castTestDRMods — gates par composante (#948)', () => {
       { op: 'skillDRBonus', skill: { id: 'focalisation' }, domaine: { id: 'cieux' }, bonus: 1, pourLaProchaineAventure: 'pendant' },
     ], { auteurId: null, idNeuf: idsDeTest, rng: deFixe(1), label: 'Augures' });
     for (const kind of ['incantation', 'focalisation'] as const) {
-      expect(castTestDRMods(augure, kind, { spell: SORT('cieux') }) - castTestDRMods(NU(), kind, { spell: SORT('cieux') }), `${kind} d’un sort des Cieux`).toBe(1);
-      expect(castTestDRMods(augure, kind, { spell: SORT('feu') }) - castTestDRMods(NU(), kind, { spell: SORT('feu') }), `${kind} d’un sort d’un autre Domaine`).toBe(0);
+      expect(SUR(augure, kind, { spell: SORT('cieux') }) - SUR(NU(), kind, { spell: SORT('cieux') }), `${kind} d’un sort des Cieux`).toBe(1);
+      expect(SUR(augure, kind, { spell: SORT('feu') }) - SUR(NU(), kind, { spell: SORT('feu') }), `${kind} d’un sort d’un autre Domaine`).toBe(0);
     }
-    expect(castTestDRMods(augure, 'dissipation', {}), 'le Contre-sort n’a pas de Domaine').toBe(0);
+    expect(SUR(augure, 'dissipation', {}), 'le Contre-sort n’a pas de Domaine').toBe(0);
   });
 });
 
@@ -210,6 +219,7 @@ const focalisateur = (pa: number) => ({
   items: pa ? [{ id: 'a1', kind: 'armor', label: 'Plastron', equipped: true, pa, locs: ['corps'] }] : [],
   skills: [{ id: 'focalisation', spec: 'bete', characteristic: 'force-mentale', advances: 1 }],
   talents: [{ talentId: 'harmonisation-aethyrique', times: 1 }],
+  spells: [FOCUS_SPELL],
 } as unknown as Combatant);
 
 const lanceur = (pa: number) => ({
@@ -221,14 +231,25 @@ const poser = (hero: Combatant, extra: Record<string, unknown> = {}) => banc.set
   party: [hero],
   battle: { combatants: [hero, mk('E', 'ennemi')], log: [], order: ['A', 'E'], turn: 0, round: 1 } as never,
   net: { mode: 'local', mySeat: 0, roomCode: null, seatNames: {}, presence: {}, ownership: {} } as never,
-  pendingCast: null, pendingCastOpposition: null, pendingFocus: null,
+  pendingCast: null, pendingCastOpposition: null, pendingCascade: null,
   ...extra,
 } as never);
 
-const focusOf = () => P<{ result: { roll: number; dr: number } }>('pendingFocus').result;
-const openFocus = () => banc.setState({
-  pendingFocus: { casterId: 'A', spellId: FOCUS_SPELL, result: { dr: 0, isCritical: false, isFumble: false, roll: 88, target: FOCUS_TARGET, sl: drFixe(-4) } },
-} as never);
+/** Ouvre la Focalisation de `hero` hors combat (`focaliserLeSort`) et jette son dé ; rend l'id de son étape. */
+const openFocus = (hero: Combatant): string => {
+  poser(hero, { battle: null });
+  banc.getState().focaliserLeSort('A', FOCUS_SPELL);
+  const id = garanti(etapeDeFocalisation(), 'A', 'étape de Focalisation').id;
+  banc.getState().jetLancer('cascade', id);
+  return id;
+};
+const etapeDeFocalisation = () => banc.getState().pendingCascade?.participants.find((e) => e.kind === 'focalisation');
+/** Le jet de l'étape de Focalisation, et le DR qu'il ajoute (`drDuJetDeFocalisation`, l'applier). */
+const focusOf = (hero: Combatant) => {
+  const r = etapeDeFocalisation()?.result;
+  if (!estJete(r)) throw new Error('Focalisation non jetée');
+  return { roll: r.roll, success: r.success, dr: drDuJetDeFocalisation(hero, findSpellById(FOCUS_SPELL)!, r, false).dr };
+};
 
 describe('Focalisation — trois voies, même DR à dé égal (#948)', () => {
   for (const pa of PAS) {
@@ -236,19 +257,19 @@ describe('Focalisation — trois voies, même DR à dé égal (#948)', () => {
       const hero = focalisateur(pa);
       poser(hero);
       setDesFixes(true);
-      // Voie 1 — jet NATUREL du moteur (celui que `FLOWS.focalisation.resolve` appelle), dé 01.
+      // Voie 1 — jet NATUREL du moteur, dé 01.
       const naturel = resolveFocus(hero, findSpellById(FOCUS_SPELL)!, RNG_DE).dr;
 
       // Voie 2 — dé SAISI (option « Dés fixés »).
-      openFocus();
-      st().jetImposerLeResultat('focalisation', DE);
-      const saisi = focusOf();
+      const id = openFocus(hero);
+      expect(etapeDeFocalisation()?.target, 'cible de l’étape autre que celle du jet naturel').toBe(FOCUS_TARGET);
+      banc.getState().jetImposerLeResultat('cascade', DE, id);
+      const saisi = focusOf(hero);
       expect(saisi.roll, 'le dé saisi n’est pas celui appliqué').toBe(DE);
 
       // Voie 3 — RÉSILIENCE (dé par défaut = le meilleur, 01 en policy standard).
-      poser(hero); openFocus();
-      st().jetForcerLaReussite('focalisation');
-      const resil = focusOf();
+      banc.getState().jetForcerLaReussite('cascade', openFocus(hero));
+      const resil = focusOf(hero);
       expect(resil.roll, 'la Résilience n’a pas pris son dé par défaut').toBe(DE);
 
       expect(saisi.dr, `dé saisi : DR hors de la source (naturel ${naturel})`).toBe(naturel);
@@ -263,7 +284,7 @@ describe('Focalisation — trois voies, même DR à dé égal (#948)', () => {
 });
 
 /**
- * PORTÉE de l'armure sur les TROIS voies de l'incantation (#948, cf. `castTestDRMods`, `engine/magic.ts`) : à dé
+ * PORTÉE de l'armure sur les TROIS voies de l'incantation (#948, cf. `withCastTestDRMods`, `engine/magic.ts`) : à dé
  * égal, PA 0 et PA 2 rendent un DR d'Incantation qui DIFFÈRE de 2. LDB 46 l.150
  */
 describe('portée de l’armure — trois voies × PA 0/2 (#948)', () => {
@@ -290,5 +311,70 @@ describe('portée de l’armure — trois voies × PA 0/2 (#948)', () => {
     expect(b.saisi, 'PA 2 — dé saisi hors de la source').toBe(b.naturel);
     expect(b.resil, 'PA 2 — Résilience hors de la source').toBe(b.naturel);
     expect(a.naturel - b.naturel, 'armure inerte à l’Incantation (LDB 46 l.150)').toBe(2);
+  });
+});
+
+/**
+ * Au 5e, le Talent suit le verdict du jet APRÈS la part inconditionnelle (CRB 024 l.58-63) : un dé réussi au naturel que
+ * l'armure fait échouer ne reçoit pas le Talent, sur chaque voie mesurée. Dés choisis pour que l'ordre décide de l'issue.
+ */
+describe('cœur 5e — les voies rendent le même DR à dé égal (CRB 024 l.58-63)', () => {
+  /** Incantation : armure PA 2, Diction instinctive ×1 ; le dé 30 réussit au naturel et échoue sous l'armure. */
+  const DE_INC = 30;
+  /** Focalisation : armure PA 1, Harmonisation aethyrique ×2 ; le dé 40 réussit au naturel à +0 et échoue sous l'armure. */
+  const DE_FOC = 40;
+  beforeEach(() => {
+    banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e() });
+    setDesFixes(true);
+  });
+
+  it('incantation : naturel === saisi, et l’estimation compte les mêmes Sorts partis', () => {
+    const hero = lanceur(PA);
+    const spell = findSpellById(SPELL_ID)!;
+    const pending = { casterId: 'A', targetId: 'E', spellId: SPELL_ID, missile: false, result: resolveCasting(hero, spell, deFixe(88)) };
+    const naturel = resolveCasting(hero, spell, deFixe(DE_INC));
+    expect(resolveCasting(lanceur(0), spell, deFixe(DE_INC)).cast, 'prémisse : le dé réussit sans armure').toBe(true);
+    expect(naturel.cast, 'jet naturel : le Talent a sauvé un jet que l’armure fait échouer').toBe(false);
+
+    poser(hero, { pendingCast: pending });
+    st().jetImposerLeResultat('incantation', DE_INC);
+    expect(castOf().sl, 'dé saisi : DR autre que le jet naturel').toBe(naturel.sl);
+
+    let partis = 0;
+    for (let r = 1; r <= 100; r++) if (resolveCasting(hero, spell, deFixe(r)).cast) partis++;
+    expect(castLandProbability(hero, spell), 'estimation : autre compte que les cent jets naturels').toBe(partis / 100);
+  });
+
+  it('incantation, jet POSÉ : dé saisi === naturel, Résilience === naturel', () => {
+    const hero = lanceur(PA);
+    const spell = findSpellById(SPELL_ID)!;
+    const pending = { casterId: 'A', targetId: 'E', spellId: SPELL_ID, missile: false, result: resolveCasting(hero, spell, deFixe(88)) };
+    const issue = (r: { sl: number; cast: boolean }) => ({ sl: r.sl, cast: r.cast });
+    for (const de of [1, 10, 20]) {
+      poser(hero, { pendingCast: pending });
+      st().jetImposerLeResultat('incantation', de);
+      expect(issue(P<{ result: { sl: number; cast: boolean } }>('pendingCast').result), `dé saisi ${de} : issue autre que le jet naturel`).toEqual(issue(resolveCasting(hero, spell, deFixe(de))));
+    }
+    poser(hero, { pendingCast: pending });
+    st().jetForcerLaReussite('incantation');
+    const resil = castOf();
+    expect(resil.sl, `Résilience (dé ${resil.roll}) : DR autre que le jet naturel`).toBe(resolveCasting(hero, spell, deFixe(resil.roll)).sl);
+  });
+
+  it('Focalisation : naturel === saisi === Résilience', () => {
+    const hero = { ...(focalisateur(1) as unknown as Record<string, unknown>), talents: [{ talentId: 'harmonisation-aethyrique', times: 2 }] } as unknown as Combatant;
+    const spell = findSpellById(FOCUS_SPELL)!;
+    const naturel = resolveFocus(hero, spell, deFixe(DE_FOC));
+    expect(resolveFocus({ ...hero, items: [] }, spell, deFixe(DE_FOC)).dr, 'prémisse : le dé réussit sans armure').toBeGreaterThan(0);
+    expect(naturel.dr, 'jet naturel : le Talent a sauvé un jet que l’armure fait échouer').toBe(0);
+
+    banc.getState().jetImposerLeResultat('cascade', DE_FOC, openFocus(hero));
+    expect(focusOf(hero).dr, 'dé saisi : DR autre que le jet naturel').toBe(naturel.dr);
+    expect(naturel.success, 'jet naturel : l’issue n’est pas celle d’après les modificateurs (CRB 024 l.63)').toBe(false);
+    expect(focusOf(hero).success, 'dé saisi : verdict autre que le jet naturel').toBe(naturel.success);
+
+    banc.getState().jetForcerLaReussite('cascade', openFocus(hero));
+    const resil = focusOf(hero);
+    expect(resil.dr, `Résilience (dé ${resil.roll}) : DR autre que le jet naturel`).toBe(resolveFocus(hero, spell, deFixe(resil.roll)).dr);
   });
 });

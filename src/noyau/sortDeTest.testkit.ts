@@ -6,6 +6,10 @@ import type { SpellData } from '../data';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import type { EntreeVivante } from '../data/schemas/datasets';
+import type { Jeu } from './etat';
+import { actorIn } from './monde/combatants';
+import { avanceEtapeCascade } from './cascade.testkit';
+import { garanti } from '../lib/garanti';
 
 /** Un Sort d'arcane de fixture nommé `nom` (NI 0, Instantané, sans effet) que `champs` complète. */
 export const sortDeTest = (nom: string, champs: Partial<SpellData> = {}): EntreeVivante<SpellData> => ({
@@ -26,3 +30,22 @@ export const PROJECTILE_DE_ZONE = sortDeTest('projectile-de-zone', {
   range: { kind: 'distance', value: { charOf: 'force-mentale' }, unit: 'm' },
   target: { kind: 'area', span: 'diameter', meters: { bonusOf: 'force-mentale' } },
 });
+
+/** Le dé d'un Test de cible `cible` qui réussit à `dr` DR (borné aux dizaines de la cible), jamais un double. LDB 12 l.90-94 */
+const deReussiA = (cible: number, dr: number): number => {
+  const dizaines = Math.floor(cible / 10) - Math.min(dr, Math.floor(cible / 10));
+  return dizaines ? dizaines * 10 : 2;
+};
+
+/** Joue des Rounds de Focalisation de `spellId` par `lanceurId` (`focaliserLeSort`, puis l'étape de la cascade jouée au dé
+ *  qui ajoute le plus de DR sans dépasser le reste, `deReussiA`) jusqu'à une réserve d'au moins `dr` DR. LDB 46 l.128-132 */
+export function focaliserJusquA(get: () => Jeu, lanceurId: string, spellId: string, dr: number): void {
+  const reserve = () => actorIn(get(), lanceurId)?.focus?.dr ?? 0;
+  for (let round = 0; reserve() < dr; round++) {
+    if (round === 20) throw new Error(`focaliserJusquA : ${lanceurId} n’atteint pas ${dr} DR sur ${spellId}`);
+    get().focaliserLeSort(lanceurId, spellId);
+    if (!get().pendingCascade) throw new Error(`focaliserJusquA : ${lanceurId} ne peut focaliser ${spellId}`);
+    const reste = dr - reserve();
+    avanceEtapeCascade(get, (e) => deReussiA(garanti(e.target, e.id, 'cible de la Focalisation'), reste));
+  }
+}
