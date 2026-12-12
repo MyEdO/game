@@ -52,7 +52,7 @@ import {
   type RestRoll,
   nuitDuDormeur,
 } from '../engine/rest';
-import { contractionDue, applyDiseaseGangrene, infectionsActives, issueDeLaPlaie, issueDeLInfection } from '../engine/disease';
+import { contractionDue, applyDiseaseGangrene, tirageDeDureeDeLInfection, infectionsActives, issueDeLaPlaie, issueDeLInfection } from '../engine/disease';
 import { applyOps } from '../engine/ops';
 import { applyFractureEnd } from '../engine/trauma';
 import type { DeferredUpkeepTest } from './upkeep';
@@ -70,7 +70,7 @@ import { applyForcedMarch } from '../engine/travel';
 import { startCascade, runCascadeImmediate, confierLaHalte } from './cascade';
 import { nightBands, bandeDeNuit, type NightRowApplier, genuineExposureFail, nextExposureWave, exposureWaveBand } from './nightBands';
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
-import { idDansLaSequence, monoStep, choiceStep, displayStep, pousseSi, tableStep, testeurDOffice } from './rollSeam';
+import { idDansLaSequence, monoStep, dieStep, choiceStep, displayStep, pousseSi, tableStep, testeurDOffice } from './rollSeam';
 import { jouerLaRangee } from './rangeesDeTable';
 import { enjeuDuTirage } from './verdictsDInterlude';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
@@ -503,12 +503,27 @@ export const etapeDeMarcheForcee = (h: Combatant, cat: Catalogue): BuiltCascadeS
  *  à la reprise de la cascade. Une Infection résorbée n'appelle plus de jet. */
 const denouerLaPlaie: NightRowApplier = (get, _set, band, row, hero) => {
   const cat = get().catalogue;
-  const applique = band.kind === 'plaie-ouverte'
-    ? issueDeLaPlaie(hero, row.result!.success)
-    : issueDeLInfection(hero, row.result!.success, battleRng(), cat);
   const jour = Number(row.meta?.day ?? band.meta?.day);
   const fin = Number(row.meta?.dernierJour);
-  if (!(jour < fin) || hero.dead || !infectionsActives(hero, cat)) return { applique };
+  const echec = band.kind === 'infection-plaie' && !row.result!.success;
+  const de = echec && tirageDeDureeDeLInfection(hero, cat);
+  if (de) {
+    const id = `duree-infection-${hero.id}-j${jour}`;
+    const etape = dieStep({
+      id, kind: 'duree-infection', actorId: hero.id, icon: 'medical/infection',
+      label: de.label, spec: de.spec, unite: de.unite,
+      meta: { diseaseName: de.id, day: jour, dernierJour: fin },
+    });
+    return { insert: [garanti(etape, id, 'durée de l’Infection')] };
+  }
+  const applique = band.kind === 'plaie-ouverte'
+    ? issueDeLaPlaie(hero, row.result!.success)
+    : echec ? issueDeLInfection(hero, cat) : [];
+  return { applique, insert: lendemainDeLInfection(hero, jour, fin, cat) };
+};
+
+function lendemainDeLInfection(hero: Combatant, jour: number, fin: number, cat: Catalogue): BuiltCascadeStep[] {
+  if (!(jour < fin) || hero.dead || !infectionsActives(hero, cat)) return [];
   const spec = testDeLInfection(hero, fin, cat);
   const etape = monoStep({
     id: `infection-${hero.id}-j${jour + 1}`, kind: spec.kind, actor: hero, label: spec.label,
@@ -516,8 +531,8 @@ const denouerLaPlaie: NightRowApplier = (get, _set, band, row, hero) => {
     stake: stakeRef('nuit', spec.kind, undefined, cat), ligne: { test: spec.test },
     meta: { ...spec.meta, day: jour + 1 },
   }, cat);
-  return { applique, insert: etape ? [etape] : [] };
-};
+  return etape ? [etape] : [];
+}
 
 const SURVIE = { skill: { id: 'survie-en-exterieur' } } as const;
 
@@ -1241,7 +1256,7 @@ const ANIMAL_NEGLIGE_SUITE = 'animal-neglige-suite';
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
   ...EXPOSURE_BAND_KINDS, 'recuperation', 'cauchemar', 'abri-de-fortune', 'exposition-delestage', 'marche-forcee', 'faim',
-  'plaie-ouverte', 'infection-plaie',
+  'plaie-ouverte', 'infection-plaie', 'duree-infection',
   'soif', 'dessoulage', 'dessoulage-gueule-de-bois', 'convalescence-fracture', 'maladie-test-quotidien', 'maladie-gangrene',
   'maladie-persistance', 'contagion', 'campement', 'campement-resistance', 'animal-neglige', ANIMAL_NEGLIGE_SUITE, 'soin-des-animaux', 'suiteDuRepos',
 ] as const;
@@ -1417,6 +1432,13 @@ export const TABLES = {
     }),
     'plaie-ouverte': bandeDeNuit(denouerLaPlaie),
     'infection-plaie': bandeDeNuit(denouerLaPlaie),
+    'duree-infection': (get, _set, step, hero, ctx) => {
+      if (!hero || !step.de?.result) return;
+      const cat = get().catalogue;
+      const applique = issueDeLInfection(hero, cat, { id: String(step.meta?.diseaseName), total: step.de.result.total });
+      const suite = lendemainDeLInfection(hero, Number(step.meta?.day), Number(step.meta?.dernierJour), cat);
+      return { applique, insert: nightBands(suite, get().pendingCascade?.participants === ctx.steps ? get : undefined) };
+    },
     'maladie-test-quotidien': bandeDeNuit((get, _set, _band, row, hero) => {
       // Échec d'un Test de cycle quotidien → applique ses ops d'échec (`meta.opsEchec`), via applyOps. Couvre
       // les DEUX porteurs de ce canal : le Test d'un SYMPTÔME (`onTick` — Blessé → contractDisease

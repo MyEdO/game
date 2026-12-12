@@ -79,7 +79,10 @@ const UNITES_DE_DUREE = {
 
 /** Tire un `DiseaseTime` → MINUTES (jet × facteur d'unité). PUR (RNG injecté). */
 export function rollDiseaseTime(time: DiseaseTime, rng: RNG, cat: Catalogue = catalogueDuProcessus()): number {
-  const resultat = rollDice(time.dice, rng);
+  return dureeEnMinutes(time, rollDice(time.dice, rng), cat);
+}
+
+function dureeEnMinutes(time: DiseaseTime, resultat: number, cat: Catalogue): number {
   const minutes = time.unit === 'weeks' ? minutesParSemaine(cat) : UNITES_DE_DUREE[time.unit].minutes;
   return resultat * minutes;
 }
@@ -181,9 +184,13 @@ export function contractDisease(
   const incub = Math.max(0, opts?.incubation != null ? opts.incubation * MINUTES_PER_DAY : rollDiseaseTime(def.incubation, rng, cat));
   const dur = opts?.duration != null ? opts.duration * MINUTES_PER_DAY
     : def.duration === 'jusquAuTraitement' ? 0 : rollDiseaseTime(def.duration, rng, cat);
+  return maladieAuxTempsConnus(def, incub, dur, cat);
+}
+
+function maladieAuxTempsConnus(def: EntreeDuDataset<'maladies'>, incub: number, dur: number, cat: Catalogue): Disease {
   const persist = difficulteDePersistance(def.symptoms, cat);
   return {
-    id,
+    id: def.id,
     symptoms: def.symptoms.map((s) => ({ ...s })),
     phase: incub > 0 ? 'incubation' : 'active',
     minutesLeft: incub > 0 ? incub : dur,
@@ -413,9 +420,12 @@ export const entreeDeDureeDeMaladie = (p: PorteurDeMaladies, id: string, jours: 
 function contracter(p: PorteurDeMaladies, id: string, rng: RNG, incubation: 0 | undefined, cat: Catalogue): Applique {
   if (!contractionDue(p, id, cat)) return [];
   const dz = contractDisease(id, rng, incubation === 0 ? { incubation } : undefined, cat);
-  if (!dz) return [];
+  return dz ? poserLaMaladie(p, dz) : [];
+}
+
+function poserLaMaladie(p: PorteurDeMaladies, dz: Disease): Applique {
   p.diseases = [...(p.diseases ?? []), dz];
-  return [entreeDeMaladie(p, id)];
+  return [entreeDeMaladie(p, dz.id)];
 }
 
 /** LDB 20 l.10-14 ; EDO 11 l.230 ; MSRC 16 l.49-63 */
@@ -804,13 +814,38 @@ export function aggravationDeLInfection(c: Combatant, cat: Catalogue): string | 
   }
 }
 
-/** CRB 039 l.173-175. Seule la formation effective d'une Blessure Purulente
- *  résorbe une Infection de plaie. Une Infection de maladie persiste. */
-export function issueDeLInfection(c: Combatant, reussite: boolean, rng: RNG, cat: Catalogue): Applique {
-  if (reussite || c.dead || !infectionsActives(c, cat)) return [];
+/** CRB 039 l.173-175. Après échec, ni doublon ni immunité ne demandent de dé. */
+const BLESSURE_PURULENTE = 'blessure-purulente-5e';
+
+function maladieDeLInfection(c: Combatant, cat: Catalogue) {
+  if (c.dead || !infectionsActives(c, cat)) return;
   const aggravation = aggravationDeLInfection(c, cat);
-  if (aggravation) return contractDiseaseOnce(c, aggravation, rng, undefined, cat);
-  const sortie = contractDiseaseOnce(c, 'blessure-purulente-5e', rng, undefined, cat);
-  if (sortie.length && c.infectionsDePlaie) c.infectionsDePlaie--;
+  const id = aggravation ?? BLESSURE_PURULENTE;
+  if (!contractionDue(c, id, cat)) return;
+  const def = entreeDe('maladies', id, cat);
+  if (def) return { def, resorbeUneInfection: aggravation == null };
+}
+
+export function tirageDeDureeDeLInfection(c: Combatant, cat: Catalogue) {
+  const def = maladieDeLInfection(c, cat)?.def;
+  if (!def || def.duration === 'jusquAuTraitement') return;
+  const { dice, unit } = def.duration;
+  if (dice.n && dice.sides) return { id: def.id, label: diseaseLabel(def.id, cat), spec: dice, unite: t(UNITES_DE_DUREE[unit].label) };
+}
+
+/** Contraction immédiate après échec. Seule la formation effective d'une Blessure
+ *  Purulente résorbe une Infection de plaie. Une Infection de maladie persiste. */
+export function issueDeLInfection(c: Combatant, cat: Catalogue, de?: { id: string; total: number }): Applique {
+  const maladie = maladieDeLInfection(c, cat);
+  if (!maladie || (de && maladie.def.id !== de.id)) return [];
+  const { def, resorbeUneInfection } = maladie;
+  let duree = 0;
+  if (def.duration !== 'jusquAuTraitement') {
+    const { dice } = def.duration;
+    if (dice.n && dice.sides && !de) return [];
+    duree = dureeEnMinutes(def.duration, de?.total ?? dice.plus ?? 0, cat);
+  }
+  const sortie = poserLaMaladie(c, maladieAuxTempsConnus(def, 0, duree, cat));
+  if (resorbeUneInfection && c.infectionsDePlaie) c.infectionsDePlaie--;
   return sortie;
 }

@@ -16,7 +16,7 @@ import { traiterUneInfectionDePlaie } from '../engine/plaiesOuvertes';
 import type { Combatant, UpkeepDeferTest } from '../engine/types';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
 import { applyEffects } from './combatEffects';
-import { draineEtapes } from './cascade.testkit';
+import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { cloreLesPlaiesDuJour } from './upkeep';
 
 const cat = catalogueDuJeu5e();
@@ -104,14 +104,33 @@ describe('Plaies ouvertes', () => {
     const h = heros();
     h.infectionsDePlaie = 2;
     expect(clore(h)).toMatchObject([{ kind: 'infection-plaie', difficulty: 'tresFacile' }]);
-    issueDeLInfection(h, false, aucunDe, cat);
+    issueDeLInfection(h, cat);
     expect(h.infectionsDePlaie).toBe(1);
     tickDisease(h, 12 * MINUTES_PER_DAY, aucunDe, () => {}, 0, undefined, cat);
     expect(h.diseases).toMatchObject([{ id: 'blessure-purulente-5e', phase: 'active' }]);
     expect(clore(h)).toMatchObject([{ kind: 'infection-plaie', difficulty: 'facile' }]);
-    issueDeLInfection(h, false, deFixe(3), cat);
+    issueDeLInfection(h, cat, { id: 'infection-du-sang', total: 3 });
     expect(h.diseases?.[1]).toMatchObject({ id: 'infection-du-sang', phase: 'active', minutesLeft: 3 * MINUTES_PER_DAY });
     expect(h.infectionsDePlaie).toBe(1);
+  });
+
+  it('le malade lance sa durée après reprise et ne la relance pas le lendemain', () => {
+    const h = heros();
+    // Le lendemain, ni inconscience de la Fièvre grave ni Test de Toxine ne masquent le jet suivi.
+    for (const symptome of ['fievre', 'toxine']) suspendSymptom(h, symptome, { scale: 'clock', until: 3 * MINUTES_PER_DAY }, 'Remède');
+    h.infectionsDePlaie = 2;
+    issueDeLInfection(h, cat);
+    const { getState: get, setState: set } = ouvrirLeBanc({ catalogue: cat, cadence: 'manuel', desFixes: true });
+    set({ party: [h], battle: null, gameTime: 480, lastUpkeepDay: 0 });
+    get().avancerLeTemps(2 * MINUTES_PER_DAY);
+    expect(avanceEtapeCascade(get, () => 100)).toBe('infection-plaie');
+    expect(get().party[0].diseases).toHaveLength(1);
+    set({ pendingCascade: structuredClone(get().pendingCascade) });
+    const suite = draineEtapes(get, 40, (e) => e.kind === 'duree-infection' ? 7 : e.kind === 'infection-plaie' ? 100 : 1);
+    expect(suite.filter((e) => e.kind === 'duree-infection').map((e) => e.actorId)).toEqual([h.id]);
+    expect(suite.filter((e) => e.kind === 'infection-plaie')).toHaveLength(1);
+    expect(get().party[0].diseases?.[1]).toMatchObject({ id: 'infection-du-sang', durationMinutes: 7 * MINUTES_PER_DAY });
+    expect(get().lastUpkeepDay).toBe(2);
   });
 
   it.each(['laisserPasserLeTemps', 'avancerLeTemps'] as const)('le remède expire à huit heures après le contrôle de minuit par %s', (verbe) => {
