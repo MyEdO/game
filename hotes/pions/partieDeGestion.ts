@@ -56,7 +56,7 @@ export function vueDeGestion(o: Partie, panneau: PanneauDeLHote, refusDuJeu: Ges
   if (etat.interlude) {
     zones['exploration.gestes'] = [];
     zones['groupe.gestes'] = [];
-    if (disposition !== 'repos') zones['groupe.heros'] = lieu || montrerGroupe || disposition === 'marchand' || disposition === 'marcheDeTerre' || disposition === 'port'
+    if (disposition !== 'repos' && disposition !== 'jeuxDeTaverne') zones['groupe.heros'] = lieu || montrerGroupe || disposition === 'marchand' || disposition === 'marcheDeTerre' || disposition === 'port'
       ? zones['groupe.heros'].map((h) => ({ ...h, elements: h.elements.filter((e) => e.type !== 'bouton' || 'fiche' in e.jeu) }))
       : [];
   }

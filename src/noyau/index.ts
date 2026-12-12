@@ -698,12 +698,13 @@ export {
 } from './carteEnVue';
 export { DECOR_DU_PLAN_VIDE, decorDuPlan, surligneDeLaRegion, surligneDuDecor, type DecorDuPlan } from './decorDeCarte';
 export type { DecorDeCarte } from '../data/schemas/grammaire/decor';
-export { lieuEnVue } from './lieuEnVue';
+export { accueilDeLArrivee, lieuEnVue } from './lieuEnVue';
 export { marchandEnVue, type MarchandEnVue } from './marchandEnVue';
 export { prixDAchat } from './merchantFlow';
 export { bourseDeLaCompagnie, refusDuMontant, totalDesBourses } from './bourseFlow';
 export { marcheEnVue, type MarcheEnVue } from './marcheEnVue';
 export { escaleEnVue } from './escaleEnVue';
+export { bordEnVue } from './bordEnVue';
 export { echoppesDuLieu } from './lieuFlow';
 export { refusDeLaBoutique } from './merchantFlow';
 export { refusDuPort } from './portFlow';
@@ -712,7 +713,7 @@ export { poursuitesEnVue, siteEnVue, siteDuLieuEnVue, type SiteEnVue } from './s
 export { voyageEnVue, type VoyageEnVue } from './voyageEnVue';
 export { CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet } from './voyageCadence';
 export { recitEnVue, type RecitEnVue } from './recitEnVue';
-export { possessionsEnVue } from './possessionsEnVue';
+export { dossierDuBien, possessionsEnVue } from './possessionsEnVue';
 export { domainesEnVue } from './domainesEnVue';
 export { interludeEnVue, libelleDuDepot, type InterludeEnVue } from './interludeEnVue';
 export { batailleEnVue } from './batailleEnVue';
@@ -899,3 +900,7 @@ export { facultatifsOfferts } from '../engine/statEntry';
 export { parseSkillRef, parseTalentRef, parseTraitInstance } from '../data/refFormatLivre';
 export { statblockDeLaCreature } from './monde/spawn';
 export { valeurDuCombattant } from './valeurDuCombattant';
+
+export { semainesDuConseil } from './shipCrew';
+
+export { taverneEnVue } from './tavernFlow';

@@ -16,13 +16,26 @@ import { ajusterLaScene } from '../kit/ecran';
 import type { DessinsDeLHote } from '../kit/elements';
 import { portrait, poserLesTextures } from '../kit/kit';
 import { gloserAvec, installerLesSurvols } from '../kit/survols';
-import { buste } from './figures';
+import { pionDeCarriere } from '../../src/hote/galerieDesPions';
+import { buste, DEGRADES_DES_FIGURINES, figurine } from './figures';
 
 /** Le conteneur monté par `construireUnePage`, commun aux thèmes ordinaires et au jeu en plein écran. */
 export function racineDeLaPage(): HTMLElement {
   const cible = 'main[data-theme], #jeu';
   return garanti(document.querySelector<HTMLElement>(cible), cible, 'racine de la page');
 }
+
+// Seuls les figurants anonymes sont stables. Un héros relit toujours son équipement courant.
+const figurants = new Map<string, string>();
+const figurant: NonNullable<DessinsDeLHote['pnj']> = (role, enPied) => {
+  const cle = role + (enPied ? '/pied' : '/buste');
+  const connu = figurants.get(cle);
+  if (connu) return connu;
+  const a = garanti(pionDeCarriere(role).apparence, role, 'figurant du décor');
+  const dessin = enPied ? figurine(a, 'heros') : portrait(buste(a, 'heros'), 'pnj');
+  figurants.set(cle, dessin);
+  return dessin;
+};
 
 /** Les dessins des éléments d'une page : l'icône du catalogue (`dessinDeLIcone`), ni fond ni paysage, le portrait du
  *  combattant de la partie que lit `etat` (`combattantDeLEcran`) au buste de son pion, les symboles des plans
@@ -36,6 +49,11 @@ export const dessinsDeLaPage = (etat: () => Parameters<typeof combattantDeLEcran
     const camp = c.kind === 'heros' ? 'heros' : 'ennemi';
     return portrait(buste(apparenceDuCombattant(c), camp), camp);
   },
+  figurine: (id) => {
+    const c = garanti(combattantDeLEcran(etat(), id), id, 'combattant d’une figurine');
+    return figurine(apparenceDuCombattant(c), c.kind === 'heros' ? 'heros' : 'ennemi');
+  },
+  pnj: figurant,
   motifs: motifsDesPlans(),
   decor: { largeur: 100, hauteur: 64 },
 });
@@ -64,6 +82,7 @@ const telQuel = (texte: string): Node[] => [document.createTextNode(texte)];
 export function installerLaPage(texte: (texte: string) => Node[] = telQuel): (racine: ParentNode, hauteur?: number) => void {
   chargerLesPreferences(STOCKAGE_DE_LA_PAGE);
   poserLesTextures();
+  document.body.insertAdjacentHTML('beforeend', DEGRADES_DES_FIGURINES);
   installerLesSurvols(texte);
   return (racine, hauteur) => {
     if (hauteur !== undefined) ajusterLaScene(hauteur);

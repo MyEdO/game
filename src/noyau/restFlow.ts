@@ -899,14 +899,27 @@ export function noteDAubergeCouverte(s: Pick<Jeu, 'pendingRest' | 'party'>, cat:
  *  (ACE 04 l.247), le repas sans risque propre exposant à la Courante galopante de la qualité (LDB 66 l.5). PUR. */
 export function risquesDesCouchages(p: Pick<PendingRest, 'couchages' | 'quality'>, cfg: PendingRest['perHero'][string]): { maladie: string; pourcent: number }[] {
   const couchage = cfg.lodging === 'commune' ? 'commune' : lireLaChambre(cfg.lodging)?.couchage;
-  // Chaque couchage pris, et la Courante galopante de la qualité à défaut de risque propre (le repas seul, LDB 66 l.5).
-  const prises: [CouchageDuRepos['id'] | undefined, number][] = [[cfg.food === 'repas' ? 'repas' : undefined, QUALITE_DU_REPOS[p.quality].courante], [couchage, 0]];
-  return prises.flatMap(([id, courante]): { maladie: string; pourcent: number }[] => {
-    const pris = id ? couchageDuRepos(p, id) : undefined;
-    if (!pris) return [];
-    if (pris.risque) return [{ maladie: pris.risque.maladie.id, pourcent: pris.risque.pourcent }];
-    return courante > 0 ? [{ maladie: 'courante-galopante', pourcent: courante }] : [];
+  // Le repas est résolu en premier pour conserver l'ordre des tirages.
+  const prises: (CouchageDuRepos['id'] | undefined)[] = [cfg.food === 'repas' ? 'repas' : undefined, couchage];
+  return prises.flatMap((id) => {
+    const pris = id && couchageDuRepos(p, id);
+    return pris ? risqueDuCouchage(pris, p.quality) : [];
   });
+}
+
+function risqueDuCouchage(c: CouchageDuRepos, qualite: QualiteDeRepos): { maladie: string; pourcent: number }[] {
+  if (c.risque) return [{ maladie: c.risque.maladie.id, pourcent: c.risque.pourcent }];
+  const courante = c.id === 'repas' ? QUALITE_DU_REPOS[qualite].courante : 0;
+  return courante > 0 ? [{ maladie: 'courante-galopante', pourcent: courante }] : [];
+}
+
+/** La carte de la maison, avant partage des prix des chambres entre leurs occupants. */
+export function offresDeLaNuit(p: Pick<PendingRest, 'couchages' | 'quality'>, cat: Catalogue) {
+  return p.couchages.map((c) => ({
+    id: c.id, prix: prixDuCouchage(c, p.quality, 1, cat), risque: risqueDuCouchage(c, p.quality)[0]?.pourcent ?? null,
+    lits: c.id === 'chambre' || c.id === 'grande' ? CHAMBRES[c.id].lits : null,
+  }));
+
 }
 
 /** Les Contractions qu'une pitance et un couchage réglés `cfg` font devoir au héros `h` : chaque risque de ses couchages

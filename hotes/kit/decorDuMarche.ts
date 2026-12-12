@@ -1,11 +1,13 @@
 /** La halle et le quai, d'après les images d'intention du commerce (#3935, #4411).
- * Les trois arches, les silhouettes et les lumières reprennent la composition de commerce/commerce.js.
+ * Les trois arches, les pions et les lumières reprennent la composition de commerce/commerce.js.
  * Les coordonnées des décors sont celles de la toile 1707 × 780, cadrée dans l'écran de service. */
+import type { DessinsDeLHote } from './elements';
+import { pionDuDecor } from './personnages';
 import { hasard } from './peinture';
 
 type Attributs = Record<string, string | number>;
 type Etapes = [number, string, number?][];
-interface Forme { tag: string; attrs: Attributs; enfants: Forme[] }
+interface Forme { tag: string; attrs: Attributs; enfants: (Forme | string)[] }
 
 /** Dessin statique, sans dépendance au DOM. Les attributs sont les seules constantes du dessin. */
 function el(parent: Forme, tag: string, attrs: Attributs = {}): Forme {
@@ -17,7 +19,7 @@ function el(parent: Forme, tag: string, attrs: Attributs = {}): Forme {
 function tracer({ tag, attrs, enfants }: Forme): string {
   const attributs = Object.entries(attrs).map(([k, v]) => ` ${k}="${v}"`).join('');
   return enfants.length
-    ? `<${tag}${attributs}>${enfants.map(tracer).join('')}</${tag}>`
+    ? `<${tag}${attributs}>${enfants.map(e => typeof e === 'string' ? e : tracer(e)).join('')}</${tag}>`
     : `<${tag}${attributs}/>`;
 }
 
@@ -28,16 +30,6 @@ function lumiere(defs: Forme) {
   }
   const radial = (id: string, stops: Etapes, attrs = { cx: .5, cy: .5, r: .5 }) => grad(id, stops, attrs, 'radialGradient');
   return { grad, radial };
-}
-
-function perso(g: Forme, x: number, y: number, h: number, { fill = '#0b0806', coiffe = '', vers = 1, extra = '' }) {
-  const f = el(g, 'g', { transform: `translate(${x},${y}) scale(${vers * h / 100},${h / 100})`, fill });
-  el(f, 'path', { d: 'M-15,0C-18,-28 -19,-54 -13,-72C-9,-78 9,-78 13,-72C19,-54 18,-28 15,0Z' });
-  el(f, 'circle', { cx: 0, cy: -88, r: 10.5 });
-  if (coiffe === 'chapeau') el(f, 'path', { d: 'M-19,-93L19,-93L18,-90L-18,-90ZM-9,-93C-9,-108 9,-108 9,-93Z' });
-  if (coiffe === 'bonnet') el(f, 'path', { d: 'M-11,-90C-11,-106 11,-106 11,-90Z' });
-  // Chaque accessoire reçoit son propre dégradé latéral.
-  if (extra) for (const d of extra.split(/(?=M)/)) el(f, 'path', { d });
 }
 
 const ballot = (g: Forme, x: number, y: number, w = 70, h = 42, fill = '#8f8468') => {
@@ -79,12 +71,9 @@ const mule = (g: Forme, x: number, y: number, s = 1) => {
 
 /* la halle : trois arches ouvertes sur la place, la grande balance, les ballots du drapier, les fûts du vigneron,
    la charrette et la mule du groupe au premier plan. */
-function sceneDeLaHalle(S: Forme, defs: Forme) {
+function sceneDeLaHalle(S: Forme, defs: Forme, dessins: DessinsDeLHote) {
   const { grad } = lumiere(defs);
   const W = 1707, H = 780;
-  const cote = { x1: 0, y1: 0, x2: 1, y2: 0 };
-  grad('rimG', [[0, '#f0c882'], [.42, '#0b0806'], [1, '#0b0806']], cote);
-  grad('rimD', [[0, '#0b0806'], [.58, '#0b0806'], [1, '#f0c882']], cote);
   grad('h-mur', [[0, '#100e0a'], [.6, '#272014'], [1, '#382c18']]);
   grad('h-sol', [[0, '#55432a'], [.35, '#2a1e12'], [1, '#090605']]);
   grad('h-jour', [[0, '#f1e3b8'], [.55, '#e0bd7c'], [1, '#c2904c']]);
@@ -102,7 +91,7 @@ function sceneDeLaHalle(S: Forme, defs: Forme) {
       let xx = x - 10;
       for (let i = 0; i < n; i++) { const w = 44 + r() * 30, hh = base + r() * 46, p = 18 + r() * 16; el(g, 'path', { d: `M${xx},${SOL}V${SOL - hh}l${w / 2},${-p}l${w / 2},${p}V${SOL}Z`, fill, opacity: o }); xx += w + r() * 8; }
     }
-    for (let i = 0; i < 2; i++) perso(g, x + 50 + r() * 110, SOL - 2, 46 + r() * 8, { fill: '#3a2c1c', coiffe: i ? 'chapeau' : '' });
+    for (let i = 0; i < 2; i++) g.enfants.push(pionDuDecor(dessins, x + 50 + r() * 110, SOL - 2, 46 + r() * 8, i ? 'artisan' : 'marchand'));
     el(S, 'path', { d: `M${x},${SOL}H${x + 206}L${x + 330},${H}H${x - 124}Z`, fill: 'url(#h-rai)', style: 'mix-blend-mode:screen' });
     el(S, 'path', { d, fill: 'none', stroke: '#0c0a07', 'stroke-width': 8 });
   });
@@ -131,16 +120,16 @@ function sceneDeLaHalle(S: Forme, defs: Forme) {
   fut(G, 1040, 508, 54, 72); fut(G, 1098, 508, 54, 72); fut(G, 1070, 562, 60, 80, '#20150c'); caisse(G, 1140, 562, 56, 44);
   // les deux négociants
   el(G, 'ellipse', { cx: 600, cy: 568, rx: 50, ry: 8, fill: '#000', opacity: .55, filter: 'url(#f2)' });
-  perso(G, 600, 566, 176, { coiffe: 'bonnet', fill: 'url(#rimD)', extra: 'M14,-60l20,10 -2,5 -20,-7z' });
+  G.enfants.push(pionDuDecor(dessins, 600, 566, 176, 'artisan'));
   el(G, 'ellipse', { cx: 968, cy: 568, rx: 50, ry: 8, fill: '#000', opacity: .55, filter: 'url(#f2)' });
-  perso(G, 968, 566, 182, { coiffe: 'chapeau', fill: 'url(#rimG)', vers: -1, extra: 'M14,-58l18,-12 3,4 -17,14zM30,-76h7v12h-7z' });
+  G.enfants.push(pionDuDecor(dessins, 968, 566, 182, 'marchand', undefined, -1));
   // les porteurs du groupe, au premier plan
   mule(G, 436, 600, .9);
   charrette(G, 770, 604);
 }
 
 /* le quai : le navire du groupe amarré, l'entrepôt, le chantier, la taverne, le phare, au couchant */
-function sceneDuQuai(S: Forme, defs: Forme) {
+function sceneDuQuai(S: Forme, defs: Forme, dessins: DessinsDeLHote) {
   const { grad, radial } = lumiere(defs);
   const W = 1707, H = 780;
   grad('haut', [[0, '#000', .6], [1, '#000', 0]]);
@@ -205,7 +194,7 @@ function sceneDuQuai(S: Forme, defs: Forme) {
     el(Q, 'path', { d: 'M604,520V448a36,36 0 0 1 72,0V520Z', fill: '#f0b868' });
     el(Q, 'path', { d: 'M640,414V520', stroke: N, 'stroke-width': 3 });
     for (const x of [578, 688]) el(Q, 'rect', { x, y: 380, width: 18, height: 22, fill: '#e8a85a' });
-    perso(Q, 622, 520, 54, { fill: N, coiffe: 'bonnet' });
+    Q.enfants.push(pionDuDecor(dessins, 622, 520, 54, 'artisan'));
     caisse(Q, 560, 548, 50, 38, '#0b0a10'); caisse(Q, 596, 560, 56, 44, '#0f0d14'); fut(Q, 700, 556, 44, 58, '#0b0a10');
   }
   { // la taverne des marins : enseigne, fenêtres
@@ -214,18 +203,19 @@ function sceneDuQuai(S: Forme, defs: Forme) {
     for (const [x, y] of [[1130, 430], [1170, 430], [1226, 430], [1136, 478]]) { el(Q, 'rect', { x, y, width: 22, height: 26, fill: '#f0b868' }); el(Q, 'path', { d: `M${x + 11},${y}v26M${x},${y + 13}h22`, stroke: N, 'stroke-width': 2 }); }
     el(Q, 'path', { d: 'M1218,520V470a16,16 0 0 1 32,0V520Z', fill: '#e8a85a' });
     el(Q, 'path', { d: 'M1106,440h-34', stroke: N, 'stroke-width': 4 }); el(Q, 'rect', { x: 1066, y: 444, width: 26, height: 30, fill: N, stroke: '#8a6a26', 'stroke-width': 1.5 });
-    perso(Q, 1190, 524, 58, { fill: N, coiffe: 'chapeau' }); perso(Q, 1164, 526, 56, { fill: N, vers: -1 });
+    Q.enfants.push(pionDuDecor(dessins, 1190, 524, 58, 'marin', undefined, -1));
+    Q.enfants.push(pionDuDecor(dessins, 1164, 526, 56, 'batelier'));
   }
   { // l'avitailleur : ses tonneaux d'eau, ses sacs
     fut(Q, 1466, 596, 42, 54, '#0b0a10'); fut(Q, 1512, 596, 42, 54, '#0f0d14'); fut(Q, 1488, 606, 46, 60, '#0b0a10');
     el(Q, 'path', { d: 'M1556,604c-6,-22 2,-34 16,-34s22,12 16,34z', fill: '#0f0d14' });
-    perso(Q, 1606, 606, 84, { fill: N, coiffe: 'bonnet', vers: -1 });
+    Q.enfants.push(pionDuDecor(dessins, 1606, 606, 84, 'marchand', undefined, -1));
   }
   el(S, 'rect', { width: W, height: 300, fill: 'url(#haut)', opacity: .55 });
 }
 const nuagesDuSoir = (S: Forme) => { const g = el(S, 'g'); for (const [cx, cy, rx, ry, o] of [[420, 150, 260, 22, .5], [760, 96, 220, 16, .4], [1180, 190, 300, 20, .45], [980, 290, 240, 14, .35], [560, 300, 200, 12, .3]]) el(g, 'ellipse', { cx, cy, rx, ry, fill: '#2a2238', opacity: o, filter: 'url(#f8)' }); };
 
-function dessiner(port: boolean): string {
+export function decorDuMarche(port: boolean, dessins: DessinsDeLHote): string {
   const cadre: Forme = { tag: 'svg', attrs: {
     xmlns: 'http://www.w3.org/2000/svg', viewBox: '0 0 1280 720', preserveAspectRatio: 'xMidYMid slice', 'aria-hidden': 'true',
   }, enfants: [] };
@@ -238,21 +228,12 @@ function dessiner(port: boolean): string {
   radial('vignette', [[.5, '#000', 0], [.82, '#000', .4], [1, '#000', .8]], { cx: .5, cy: .44, r: .74 });
   grad('bas', [[0, '#000', 0], [1, '#000', .85]]);
   const toile = el(cadre, 'svg', { width: 1280, height: 720, viewBox: '0 0 1707 780', preserveAspectRatio: 'xMidYMid slice' });
-  if (port) sceneDuQuai(toile, defs);
-  else sceneDeLaHalle(toile, defs);
+  if (port) sceneDuQuai(toile, defs, dessins);
+  else sceneDeLaHalle(toile, defs, dessins);
   el(cadre, 'rect', { width: 1280, height: 720, fill: 'url(#vignette)' });
   el(cadre, 'rect', { y: 460, width: 1280, height: 260, fill: 'url(#bas)' });
   if (!port) el(cadre, 'rect', { width: 340, height: 720, fill: '#000', opacity: .32 });
   // Les deux décors peuvent être présentés sur la même planche.
   const prefixe = port ? 'quai-' : 'halle-';
-  return tracer(cadre).replace(/ id="/g, ' id="' + prefixe).replace(/url\(#/g, 'url(#' + prefixe);
-}
-
-let halle: string | undefined;
-let quai: string | undefined;
-
-/** Le décor reste indépendant des offres et du chargement en cours. */
-export function decorDuMarche(port: boolean): string {
-  if (port) return quai ??= dessiner(true);
-  return halle ??= dessiner(false);
+  return tracer(cadre).replace(/ id="/g, ' id="' + prefixe).replace(/url\(#(?!f-acier\))/g, 'url(#' + prefixe);
 }

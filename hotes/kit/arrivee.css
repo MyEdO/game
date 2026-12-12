@@ -1,0 +1,26 @@
+/* L’arrivée du voyage et la cour de l’auberge-relais. MyEdO/game#4411. */
+.arrivee .ecran-plein.lieu { pointer-events:auto; background:var(--chene-nuit); }
+.arrivee .recit-arrivee { position:absolute; color:var(--ivoire); overflow:auto; scrollbar-width:thin; }
+.arrivee .recit-arrivee .glose { color:inherit; font-size:17px; font-style:italic; line-height:1.35; }
+.arrivee .recit-arrivee .rub { color:var(--creme-2); margin-bottom:5px; white-space:normal; }
+.arrivee .cadre.de-titre .n { font-size:25px; }
+.arrivee .trace-route text { font-size:10px; }
+.arrivee .sortie-arrivee { position:absolute; display:grid; align-items:center; overflow:auto; scrollbar-width:thin; }
+.arrivee .sortie-arrivee .plaque { max-width:100%; height:auto; }
+.arrivee .sortie-arrivee .plaque > div { white-space:normal; padding:9px 5px; }
+.arrivee .place-cadre:has(.accueil-arrivee) { align-items:flex-start; }
+.arrivee :is(.accueil-arrivee,.journal-arrivee) { max-height:100%; }
+.arrivee :is(.accueil-arrivee,.journal-arrivee) .fond { padding-top:24px; gap:9px; }
+.arrivee :is(.accueil-arrivee,.journal-arrivee) .fond > * { flex:none; }
+.arrivee .accueil-arrivee [data-element="entite"] { display:grid; grid-template-columns:auto 1fr; gap:6px; align-items:center; }
+.arrivee .accueil-arrivee [data-element="icone"] { grid-row:1; grid-column:1; color:var(--or-eclat); }
+.arrivee .accueil-arrivee [data-element="ligne"] { grid-column:1 / -1; }
+.arrivee .journal-arrivee .etiquette { max-width:100%; height:auto; min-height:24px; white-space:normal; }
+.arrivee .journal-arrivee [data-zone]:not(:empty) { display:grid; gap:5px; }
+@media (max-width:899px) {
+  .arrivee .recit-arrivee,.arrivee .sortie-arrivee { position:relative; inset:auto !important; height:auto !important; width:auto !important; margin:0 16px 10px; }
+  .arrivee .sortie-arrivee { order:5; }
+  .arrivee .sortie-arrivee .plaque { width:100%; }
+  .arrivee .recit-arrivee { max-height:35vh; }
+  .arrivee .place-cadre { min-width:0; }
+}

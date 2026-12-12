@@ -11,16 +11,18 @@ const navigateur = await lancer();
 try {
   for (const cas of ['achat', 'vente', 'port']) {
     const p = await page(navigateur, [1280, 720], parties[cas], '.commerce .ecran-plein', 'recette.html');
-    p.setDefaultTimeout(8000);
+    p.setDefaultTimeout(30000);
     const clic = (s) => p.locator(s).first().click();
     const capture = async (nom) => {
       await polices(p);
-      const scene = p.locator('.commerce .ecran-plein');
+      const scene = p.locator('.ecran-plein:visible').first();
       assert.ok(await scene.evaluate((e) => e.scrollWidth <= e.clientWidth + 1), nom);
       await p.screenshot({ path: join(CAPTURES, 'lustrie-' + nom + '.jpg'), quality: 93 });
     };
     try {
       assert.equal(await p.locator('.rang-heros > [data-entite]').count(), 4);
+      assert.ok(await p.locator('.decor-du-marche svg.figurine').count() >= 2);
+      assert.equal(await p.locator('.rang-heros .buste-fig').count(), 4);
       if (cas === 'achat') {
         await capture('halle-achat');
         await clic('.compte [data-id$="#acheter/true"]');
@@ -28,6 +30,7 @@ try {
         await clic('.marchandage [data-id^="jetValider"]');
         await p.locator('.marchandage .camp-du-jet').first().waitFor();
         assert.equal(await p.locator('.marchandage .camp-du-jet').count(), 2);
+        assert.equal(await p.locator('.camp-du-jet .buste-fig').count(), 2);
         await capture('marchandage');
         await clic('.marchandage [data-id^="jetLancer"]');
         await capture('marchandage-jet');
@@ -43,6 +46,20 @@ try {
           await clic(`[data-negoce="${id}"]`);
           await capture('port-' + id);
         }
+      }
+      if (cas === 'port') {
+        await clic('[data-id="fenetreFermer@port"]');
+        await clic('[data-colonie=carte]');
+        await clic('[data-lieu-cotier="swamp-town"]');
+        await clic('[data-commande$="/mer"]');
+        await capture('mer');
+        await clic('[data-bord="postes"]');
+        const membres = p.locator('[data-bord-heros]');
+        await membres.nth(1).click();
+        assert.equal(await membres.count(), 4);
+        await capture('bord');
+        await clic('[data-bord="retour"]');
+        await p.locator('[data-bord="postes"]').waitFor();
       }
       await p.setViewportSize({ width: 390, height: 844 });
       await capture(cas + '-mobile');

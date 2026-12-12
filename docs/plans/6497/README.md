@@ -15,6 +15,16 @@ Depuis l’accueil, **Lustrie** ouvre le roguelite dans `roguelite/`. Le menu de
 
 [Comptoir](comptoir.jpg) · [Interlude](semaine.jpg) · [Carte](carte.jpg) · [Fouille sur téléphone](site-mobile.jpg) · [Marché](marche.jpg)
 
+## Reconnaître la compagnie
+
+Les quatre héros gardent leur apparence entre les portraits des cartes, la marche, le bivouac et le combat. Les personnages anonymes empruntent un pion de leur métier à la galerie. Le marchandage utilise le portrait du négociant quand il est identifié.
+
+| Marche sur la piste | Bivouac |
+| --- | --- |
+| [![Compagnie en route](terre.jpg)](terre.jpg) | [![Les quatre héros autour du feu](nuit.jpg)](nuit.jpg) |
+
+Comparer le [récit à l’entrée du site](recit.jpg) et l’[arrivée à Swamp Town sur téléphone](arrivee.jpg). La cour du relais est réservée aux destinations hors site. Pendant la [traversée](mer.jpg), ouvrir les [postes de bord](bord.jpg), choisir un héros dans le socle puis son poste et sa station. La flèche de retour reprend le voyage.
+
 ## Acheter et vendre
 
 La halle et le port partagent le même registre de cargaison. Choisir le négociant puis le porteur et la quantité. Pour vendre, ouvrir le lot chargé. Les commandes de vente, de braderie et de transfert restent soumises aux conditions du moteur. L’échoppe traite séparément les possessions des héros et le paiement du panier.

@@ -2,10 +2,12 @@
  * des fenêtres de voyage, y compris les gestes portés par un héros. MyEdO/game#5236, #6504. */
 import type { ZonesDeLEcran, ZonesDeLaSuite } from '../../src/hote/ecran';
 import type { Element, Plan } from '../../src/hote/elements';
+import { arrivee } from './arrivee';
 import { CADRES, cadreA, ecran, place } from './ecran';
 import { carteDeLEntite, dessinerLesElements, type DessinsDeLHote } from './elements';
-import { esc } from './kit';
+import { esc, plaque } from './kit';
 import { nom, rubrique, sousTitre } from './textes';
+import { fenetreDeCombat } from './tour';
 
 type ZonesDuTrajet = Pick<ZonesDeLEcran,
   'fenetre.titre' | 'fenetre.etape' | 'fenetre.corps' | 'fenetre.reglages' | 'fenetre.gestes' |
@@ -15,7 +17,7 @@ const calque = (dessin: string) =>
   `<svg aria-hidden="true" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">${dessin}</svg>`;
 
 /** Cadrage sur les extrémités de l’étape, même pour les deux lieux voisins d'une grande carte. */
-function vignette(plan: Plan, d: DessinsDeLHote) {
+export function vignette(plan: Plan, d: DessinsDeLHote) {
   const lieux = plan.points.filter((p) => p.nom);
   if (lieux.length !== 2 || plan.points.some((p) => p.elements.length)) return dessinerLesElements([plan], d);
   const [a, b] = lieux;
@@ -37,7 +39,7 @@ function vignette(plan: Plan, d: DessinsDeLHote) {
     ${ici ? `<circle class="ici" cx="${x(ici.x)}" cy="${y(ici.y)}" r="5"/>` : ''}</svg>`;
 }
 
-function frise(plan: Plan, d: DessinsDeLHote) {
+export function frise(plan: Plan, d: DessinsDeLHote) {
   const jalons = plan.points.map((p) =>
     `<span data-repere="${esc(p.id)}" style="left:${100 * p.x}%">${esc(p.nom)}${dessinerLesElements(p.elements, d)}</span>`);
   return `<div class="jalons-route" ${place(CADRES.frise)}>${jalons.join('')}</div>`;
@@ -45,15 +47,18 @@ function frise(plan: Plan, d: DessinsDeLHote) {
 
 export function routeDeVoyage(z: ZonesDuTrajet, d: DessinsDeLHote, disposition: string, avis: string): string {
   const recit = disposition === 'recitDeVoyage';
-  if (!recit && disposition !== 'voyage') return '';
+  const quai = disposition === 'conseil' || disposition === 'relacheATerre';
   const corps = z['fenetre.corps'];
   const paysage = corps.find((e) => e.id === 'scene/paysage');
-  if (!recit && paysage?.type !== 'paysage') return '';
+  const incident = corps.find((e) => e.id === 'voyage/peril' || e.id === 'voyage/fuite');
+  const enRoute = disposition === 'voyage' || !!incident;
+  if (!recit && !quai && (!enRoute || paysage?.type !== 'paysage')) return '';
   // Le récit n’a plus la projection de la journée. Son fond est un décor sans date ni météo.
-  const navigation = corps.some((e) => e.type === 'entite' && e.elements.some((l) => l.id === 'mer/bord'));
+  const navigation = quai || corps.some((e) => e.type === 'entite' && e.elements.some((l) => l.id === 'mer/bord'));
   const couches = paysage?.type === 'paysage' ? paysage.paysage
     : ['ciel-soir', ...(navigation ? ['relief-mer'] : ['relief-montagnes-ombre', 'relief-collines-ombre', 'avant-foret-ombre']), 'voile-coins'];
   const mer = couches.includes('relief-mer');
+  const fleuve = couches.includes('relief-fleuve');
   const titre = z['fenetre.titre'].map((l) => l.texte).join(' · ');
   const zone = (cle: string, elements: readonly Element[]) =>
     `<div data-zone="${cle}">${dessinerLesElements(elements, d)}</div>`;
@@ -72,10 +77,21 @@ export function routeDeVoyage(z: ZonesDuTrajet, d: DessinsDeLHote, disposition: 
   const bande = corps.find((e) => e.id === 'voyage/frise');
   const titreDuTrajet = lire('voyage/titre');
   const trajet = corps.filter((e) => e.id === 'voyage/reste' || e.id === 'voyage/cadence');
-  const autre = corps.filter((e) => !['scene/paysage', 'scene/ciel', 'scene/jour', 'scene/date', 'scene/moment',
+  const navire = corps.find((e) => e.id === 'bord/navire');
+  const vent = corps.filter((e) => e.id === 'mer/temps' || e.id.startsWith('fleuve/'));
+  const bord = (navire?.type === 'entite'
+    ? `<div class="navire-route">${rubrique({ texte: esc(navire.nom) })}${zone('bord.navire', navire.elements)}${plaque('Postes de bord', 'data-bord="postes"')}</div>` : '')
+    + (vent.length ? rubrique({ texte: 'Dernière journée' }) + zone('route.vent', vent) : '');
+  const autre = corps.filter((e) => !e.id.startsWith('bord/') && !vent.includes(e) && !['scene/paysage', 'scene/ciel', 'scene/jour', 'scene/date', 'scene/moment',
     'scene/meteo', 'voyage/titre', 'voyage/carte', 'voyage/frise', 'voyage/reste', 'voyage/cadence'].includes(e.id));
-  const gestes = zone('fenetre.gestes', z['fenetre.gestes']);
+  const gestes = zone('fenetre.gestes', z['fenetre.gestes'].map((g) => {
+    if (g.type !== 'choix' || g.id !== 'fenetreChoisir@relacheATerre#accorder') return g;
+    return { ...g, libelle: 'Accorder la relâche à l’équipage ?', valeurs: g.valeurs.map((v) =>
+      'args' in v.jeu ? { ...v, libelle: v.jeu.args[2] ? 'Accorder la relâche' : 'Refuser la relâche' } : v) };
+  }));
   const reglages = zone('fenetre.reglages', z['fenetre.reglages']);
+  const jets = incident ? z['groupe.heros'].flatMap((h) => h.elements.flatMap((e) =>
+    e.type === 'jet' ? [{ ...e, qui: e.qui ?? h.nom }] : [])) : [];
   const decisions: string[] = [];
   const cartes = z['groupe.heros'].map((h) => {
     // Les décisions sont à côté de la fiche, jamais des boutons dans son bouton.
@@ -83,26 +99,49 @@ export function routeDeVoyage(z: ZonesDuTrajet, d: DessinsDeLHote, disposition: 
     for (const e of h.elements) {
       const fiche = e.type === 'bouton' && 'fiche' in e.jeu;
       if (fiche || e.type === 'portrait' || e.type === 'ligne' || e.type === 'jauge' || (e.type === 'puce' && !e.jeu)) fixes.push(e);
-      else choix.push(e.type === 'jet' ? { ...e, combattant: null } : e);
+      else if (e.type !== 'jet' || !jets.length) choix.push(e.type === 'jet' ? { ...e, combattant: null } : e);
     }
     if (choix.length) decisions.push(`<div class="poste-route">${rubrique({ texte: esc(h.nom) })}${dessinerLesElements(choix, d)}</div>`);
+    if (jets.length) return zone('groupe.heros', fixes.flatMap((e) => e.type === 'bouton' ? [{ ...e, libelle: h.nom }] : []));
     return `<div data-zone="groupe.heros">${carteDeLEntite({ ...h, elements: fixes }, d)}</div>`;
   });
   const postes = `<div data-zone="groupe.heros">${decisions.join('')}</div>`;
   const suite = [zone('groupe.gestes', z['groupe.gestes']), zone('exploration.gestes', z['exploration.gestes']), zone('journal.lignes', z['journal.lignes'] ?? [])].join('');
   const etape = zone('fenetre.etape', z['fenetre.etape']);
-  const fond = `<div class="paysage-route">${calque(d.paysage(couches))}</div>`;
+  if (recit) {
+    const accueil = arrivee(corps, d, vignette, { titre, avis, suite: etape + reglages + postes + suite, gestes, cartes });
+    if (accueil) return accueil;
+  }
+  // Les pions en pied prennent la place du calque des marcheurs anonymes.
+  const pions = couches.some((c) => c === 'equipage-pied' || c === 'equipage-monture') ? z['groupe.heros'].map((h) => {
+    const portrait = h.elements.find((e) => e.type === 'portrait');
+    return portrait ? d.figurine?.(portrait.combattant) : '';
+  }).join('') : '';
+  const decor = pions ? couches.filter((c) => !['equipage-pied', 'lanterne-pied', 'equipage-monture', 'lanterne-monture'].includes(c)) : couches;
+  const fond = `<div class="paysage-route">${calque(d.paysage(decor))}${pions ? `<div aria-hidden="true" class="pions-route">${pions}</div>` : ''}</div>`;
   const date = cadreA(CADRES.cartouche, entete, { fond: 'bois', classe: 'temps-du-jour' });
   const progression = bande?.type === 'plan' ? frise(bande, d) : '';
   const details = zone('fenetre.corps', autre);
+  const entetes = (arche || lire('scene/jour') ? date : '')
+    + (trace ? cadreA(CADRES.vignette, trace, { ruban: titreDuTrajet, classe: 'carte-route' }) : '');
+  const interruption = quai ? disposition : incident?.id;
   let cadres = fond;
   if (recit) {
     cadres += cadreA(CADRES.carton, avis + etape + details + reglages + gestes + postes + suite,
       { ruban: esc(titre), classe: 'recit-route' });
+  } else if (interruption) {
+    const sujet = incident?.id === 'voyage/peril' ? 'Péril sur le fleuve' : disposition === 'conseil' ? 'Conseil de bord' : titre;
+    const choix = jets.length ? `<div class="fiches-route">${cartes.join('')}</div>` : reglages + gestes;
+    const fin = zone('route.cadence', trajet) + suite;
+    const jet = jets.length ? `<div class="jet-route" ${place(CADRES.fenetre)}>${fenetreDeCombat({
+      'fenetre.titre': z['fenetre.etape'], 'fenetre.corps': jets,
+      'fenetre.reglages': z['fenetre.reglages'], 'fenetre.gestes': z['fenetre.gestes'],
+    }, d)}</div>` : '';
+    cadres += entetes + cadreA(CADRES.carton, avis + (jet ? '' : etape) + details + choix + postes + bord + fin, { ruban: esc(sujet), classe: 'incident-route' }) + (jet || progression);
   } else {
-    cadres += date + (trace ? cadreA(CADRES.vignette, trace, { ruban: titreDuTrajet, classe: 'carte-route' }) : '')
+    cadres += entetes
       + cadreA(CADRES['colonne-droite-basse'], avis + etape + details + reglages + gestes + zone('route.cadence', trajet) + suite, { fond: 'bois', ruban: esc(titre), classe: 'ordres-route' })
-      + (decisions.length ? cadreA(CADRES['colonne-gauche'], postes, { ruban: 'La compagnie', classe: 'postes-route' }) : '') + progression;
+      + (decisions.length || bord ? cadreA(CADRES['colonne-gauche'], bord + postes, { ruban: bord ? 'Navigation' : 'La compagnie', classe: 'postes-route' }) : '') + progression;
   }
-  return `<div class="route-voyage" data-voie="${recit ? 'recit' : mer ? 'mer' : 'terre'}">${ecran({ nom: titre, cadres, socle: { cartes } })}</div>`;
+  return `<div class="route-voyage" data-voie="${recit ? 'recit' : mer ? 'mer' : fleuve ? 'fleuve' : 'terre'}" data-incident="${interruption ?? ''}">${ecran({ nom: titre, cadres, ...(jets.length ? {} : { socle: { cartes } }) })}</div>`;
 }

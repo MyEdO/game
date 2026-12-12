@@ -13,7 +13,7 @@ import { choixPiegeLame, finishVictory } from '../noyau/combatFlow';
 import { choiceStep } from '../noyau/rollSeam';
 import { estUneCle, t } from '../i18n';
 import type { Bouton, Entite } from './elements';
-import { catalogueDuJeu5e, ouvrirLeBanc } from '../noyau/banc.testkit';
+import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from '../noyau/banc.testkit';
 import { contenu as contenuDuCommun } from '../scenes/fixtures/contenuDuCommun';
 import { avanceEtapeCascade } from '../noyau/cascade.testkit';
 import { auContact, combatReduit, heroDuDuel, reluDans } from '../noyau/combatDeTest.testkit';
@@ -367,10 +367,12 @@ describe('l’établissement fermé à l’écran du lieu (`fenetre.corps`, #427
 });
 
 describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => {
-  const recit = (travelRecap: Jeu['travelRecap']) => {
+  const corpsDuRecit = (travelRecap: Jeu['travelRecap'], structure?: 'palissade-de-pieux' | 'mur-en-pierre') => {
     const banc = ouvrirLeBanc();
+    const scene = emptyScene('bourg', 2, 2);
+    if (structure) scene.walls = [{ x: 0, y: 0, side: 'E', structure }];
     banc.setState({
-      scene: emptyScene('bourg', 2, 2), mode: 'exploration', battle: null, travelRecap,
+      scene, mode: 'exploration', battle: null, travelRecap,
       worldMap: {
         id: 'carte', label: 'Carte',
         places: [
@@ -381,8 +383,10 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
       },
     });
     const etat = banc.getState();
-    const corps = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, [])['fenetre.corps'];
-    return corps.filter((e) => e.id.startsWith('recit/')).map((e) => e.type === 'entite'
+    return zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, [])['fenetre.corps'];
+  };
+  const recit = (travelRecap: Jeu['travelRecap']) => {
+    return corpsDuRecit(travelRecap).filter((e) => e.id.startsWith('recit/')).map((e) => e.type === 'entite'
       ? [e.id, e.nom, e.elements.map((l) => (l.type === 'ligne' ? [l.texte, l.ton] : l.type))]
       : [e.id, ...(e.type === 'ligne' ? [e.texte, e.ton] : [e.type])]);
   };
@@ -420,6 +424,17 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
       [t('ecran.voyage.restant', { jours: 2 }), 'neutre'], [t('ecran.voyage.eau', { litres: 0 }), 'neutre'],
     ]]);
   });
+
+  it.each([[undefined, 'aucune'], ['palissade-de-pieux', 'palissade'], ['mur-en-pierre', 'rempart']] as const)(
+    'l’arrivée projette la cour selon le mur de destination (%s), avec son trajet et sans anticiper les commandes du lieu',
+    (structure, enceinte) => {
+      const corps = corpsDuRecit({ ...base, status: 'arrived', km: 30, kmDone: 30, days: [jour], dureeMin: 160 }, structure);
+      expect(corps).toContainEqual(expect.objectContaining({ type: 'entite', id: 'arrivee/' + enceinte, nom: 'Bourg B' }));
+      const plan = corps.find((e) => e.id === 'arrivee/plan');
+      expect(plan?.type === 'plan' && plan.points.map((pt) => pt.nom)).toEqual(['Altdorf', 'Bourg B']);
+      expect(corps.some((e) => e.type === 'bouton')).toBe(false);
+    },
+  );
 
   it('arrivée : le titre, la route élidée, la durée exacte du voyage, sans les journées ni la suite', () => {
     expect(recit({ ...base, status: 'arrived', km: 30, kmDone: 30, days: [jour], dureeMin: 160 })).toEqual([
@@ -480,6 +495,31 @@ describe('la nuit à régler à l’écran (`Projection.repos`, #4574)', () => {
       resetRule('exposition-tente-annule');
     }
   };
+
+  it.each(['pietre', 'normale', 'grande'] as const)('la salle %s donne ses prix et le risque du repas', (quality) => {
+    const { corps } = nuit({ places: { auberge: true }, quality });
+    expect(corps).toContainEqual(['repos/qualite/' + quality, expect.any(String), 'neutre']);
+    expect(corps).toContainEqual(['repos/offre/repas', null, quality === 'pietre' ? 'alerte' : 'neutre']);
+    expect(corps).toContainEqual(['repos/offre/chambre', null, 'neutre']);
+  });
+
+  it('les jeux permettent de choisir un adversaire et de régler la mise des tables à pot', () => {
+    const [hero] = tousLesHerosDeScenario(idsDeTest);
+    const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc({ 'jeux-de-taverne': true }), etat: { party: [hero] } });
+    banc.actions.ouvrirLesJeux();
+    const s = banc.getState();
+    const z = zonesDeLEcran(s, projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(s), null, null, []);
+    const partie = (id: string) => {
+      const table = z['fenetre.corps'].find((e) => e.id === 'taverne/jeu/' + id);
+      const f = table?.type === 'entite' && table.elements[0];
+      if (!f || f.type !== 'formulaire' || f.champs[1].type !== 'saisieObjet') throw Error(id);
+      expect(f.verbe).toBe('jouerALaTaverne');
+      expect(f.champs[0]).toMatchObject({ type: 'fixe', valeur: hero.id });
+      return f.champs[1].champs;
+    };
+    expect(partie('dominos').map((c) => c.nom)).toEqual(['gameId', 'opponent']);
+    expect(partie('al-zahr').map((c) => c.nom)).toEqual(['gameId', 'opponent', 'stakeBrass', 'tablePlayers']);
+  });
 
   it('le blizzard au campement : le temps de chien en alerte, puis ce qui attend la dormeuse, dans l’ordre', () => {
     expect(nuit({ weather: 'blizzard', hemorragique: true, rien: true })).toEqual({

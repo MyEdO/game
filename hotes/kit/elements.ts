@@ -45,6 +45,8 @@ export interface DessinsDeLHote {
   fond: (id: string) => string;
   paysage: (couches: readonly string[]) => string;
   portrait: (combattant: string) => string;
+  figurine?: (combattant: string) => string;
+  pnj?: (role: RoleDuDecor, enPied?: boolean) => string;
   motifs: MotifsDuProjet;
   decor: { largeur: number; hauteur: number };
 }
@@ -301,3 +303,5 @@ export function brancherLesElements(racine: HTMLElement, jouer: (jeu: Jeu) => vo
     if (jeu) jouer(jeu);
   });
 }
+
+export type RoleDuDecor = 'marchand' | 'marin' | 'artisan' | 'batelier' | 'soldat';

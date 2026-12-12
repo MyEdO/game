@@ -5,7 +5,6 @@ import { texteDuLivre } from './bulles';
 import { appartient, gestesDAventure, type Catalogue, type Gestes } from './gestesDAventure';
 import { HAUTEURS_DE_VUE, type reglageDeTaille } from './ecranDAventure';
 import { combatOuvert, fermerLeCombat, mettreALEchelle, ouvrirLeCombat, type CombatDuProjet, type SourceFigee, type SourceVivante } from './ecranDeCombat';
-import { DEGRADES_DES_FIGURINES } from './figures';
 import { ajusterLeFond } from './fondDeGroupe';
 import { dessinsDeLaPage, installerLaPage, racineDeLaPage, STOCKAGE_DE_LA_PAGE } from './page';
 import { brancherLeSon } from './son';
@@ -69,7 +68,6 @@ export function monterLAventure<const C extends Catalogue>({ taille: preference,
   });
   const poserLaVue = installerLaPage(texteDuLivre);
   brancherLeSon(jeu, STOCKAGE_DE_LA_PAGE, rendre);
-  document.body.insertAdjacentHTML('beforeend', DEGRADES_DES_FIGURINES);
   return rendre;
   function rendre() {
     const avant = panorama()?.scrollLeft;

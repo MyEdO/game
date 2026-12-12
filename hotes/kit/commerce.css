@@ -1,6 +1,6 @@
 /* La halle, le port et l’échoppe. Disposition de la scène de lieu #4411, #6506. */
 .commerce .decor-du-marche { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
-.commerce .decor-du-marche svg { width:100%; height:100%; }
+.commerce .decor-du-marche > svg { width:100%; height:100%; }
 .commerce .place-cadre > .cadre.pan > .fond { gap:8px; overflow-wrap:anywhere; }
 .commerce .place-cadre > .cadre.pan > .fond > * { flex:none; }
 .commerce .services .plaque, .commerce [data-negoce] { width:100%; }

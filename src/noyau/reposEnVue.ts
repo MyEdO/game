@@ -15,7 +15,7 @@ import { refusDeRecuperation, type MotifDeRefusDeRecuperation } from '../engine/
 import { toBrass, type Money } from '../engine/money';
 import { fenetreDuJeu } from './combatAuto';
 import { expositionDeLaNuit, nuitDispenseeParPleinAir } from './combatFlow';
-import { couchagesDeLaNuit, noteDAubergeCouverte, restCost, toitDeLaNuit, type CouchageDeLaNuit, type ToitDeLaNuit } from './restFlow';
+import { offresDeLaNuit, couchagesDeLaNuit, noteDAubergeCouverte, restCost, toitDeLaNuit, type CouchageDeLaNuit, type ToitDeLaNuit } from './restFlow';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
@@ -54,6 +54,7 @@ export interface ReposEnVue {
   toit: ToitDeLaNuit;
   nuits: number;
   qualite: QualiteDeRepos;
+  offres?: ReturnType<typeof offresDeLaNuit>;
   temps: { severite: ExposureSeverity; pleinAir: boolean; abrite: boolean };
   dormeurs: DormeurEnVue[];
   note: { cout: Money; bourse: Money; couverte: boolean } | null;
@@ -81,6 +82,7 @@ export function reposEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): ReposEnVue | 
     toit: toitDeLaNuit(p, s.party),
     nuits: p.days,
     qualite: p.quality,
+    ...(p.couchages.length ? { offres: offresDeLaNuit(p, cat) } : {}),
     temps: { severite, pleinAir: nuitDispenseeParPleinAir(() => s), abrite },
     dormeurs: s.party.filter((h) => !h.dead && p.perHero[h.id]).map((h) => {
       const { lodging, food } = p.perHero[h.id];

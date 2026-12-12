@@ -45,3 +45,11 @@
   .halte-de-nuit .choix-de-nuit,.halte-de-nuit .etape-de-nuit .fond { max-height:50vh; }
   .halte-de-nuit .rang-heros .carte-du-soir { max-width:262px; }
 }
+.halte-de-nuit .moment-du-soir { color:var(--ivoire); font-size:17px; line-height:1.2; white-space:normal; }
+.halte-de-nuit .etape-de-nuit .trace-route { display:block; background:var(--parchemin); }
+.halte-de-nuit .etape-de-nuit .fond { min-height:0; overflow:auto; scrollbar-width:thin; }
+.halte-de-nuit .table-de-jeu summary { font-size:17px; color:var(--or-eclat); cursor:pointer; padding:5px; border-bottom:1px solid var(--filet-or-vif); }
+.halte-de-nuit .table-de-jeu form,.halte-de-nuit .table-de-jeu [data-element="saisieObjet"] { display:grid; gap:7px; min-width:0; }
+.halte-de-nuit .table-de-jeu form { margin-block:10px; }
+.halte-de-nuit .table-de-jeu .segments { display:flex; flex-wrap:wrap; height:auto; gap:2px; }
+.halte-de-nuit .table-de-jeu .segments button { flex:auto; white-space:normal; }

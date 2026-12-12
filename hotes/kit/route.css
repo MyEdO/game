@@ -15,7 +15,7 @@
   --parchment:var(--parchemin); --lueur-de-table:#e49846;
 }
 .route-voyage .paysage-route { position:absolute; inset:0; pointer-events:none; }
-.route-voyage .paysage-route svg { display:block; width:100%; height:100%; }
+.route-voyage .paysage-route > svg { display:block; width:100%; height:100%; }
 .route-voyage .place-cadre > .cadre.pan > .fond { overflow-wrap:anywhere; gap:6px; }
 .route-voyage .place-cadre > .cadre.pan > .fond > * { flex:none; }
 .route-voyage .jour-route { display:flex; gap:12px; align-items:center; height:100%; }
@@ -84,3 +84,26 @@
 .route-voyage .recit-route [data-zone="fenetre.corps"] .glose { font-size:17px; line-height:1.35; }
 .route-voyage .postes-route { align-self:flex-start; max-height:100%; }
 .route-voyage .postes-route > .fond { min-height:84px; }
+.route-voyage .pions-route { position:absolute; inset:auto 32% 30%; height:18%; display:flex; justify-content:center; filter:drop-shadow(0 5px 3px #160c0c80); }
+.route-voyage .pions-route > svg { width:auto; max-width:32%; height:100%; }
+.route-voyage [data-zone="bord.navire"] { display:flex; flex-wrap:wrap; gap:5px; justify-content:center; }
+.route-voyage .incident-route > .fond { text-align:center; justify-content:safe center; padding:24px 24px 12px; }
+.route-voyage .incident-route [data-zone="fenetre.etape"] .glose,
+.route-voyage .incident-route [data-id="relache/port"] .glose { font-size:21px; font-weight:bold; }
+.route-voyage .incident-route [data-zone="fenetre.corps"] { display:flex; flex-wrap:wrap; gap:8px 18px; align-items:center; justify-content:center; }
+.route-voyage .incident-route [data-element="icone"] svg { width:42px; height:42px; }
+.route-voyage .incident-route :is([data-zone="fenetre.gestes"], [data-element="choix"], .poste-route) { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+.route-voyage .incident-route [data-zone="fenetre.gestes"] .plaque { width:auto; }
+.route-voyage .incident-route [data-element="choix"] > .rub { flex-basis:100%; }
+.route-voyage .incident-route [data-zone="route.cadence"] { margin-top:0; justify-content:center; }
+.route-voyage .jet-route { position:absolute; }
+.route-voyage .jet-route [data-zone="fenetre.gestes"] .plaque { width:auto; }
+.route-voyage .fiches-route { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; }
+@media (max-width:899px) {
+  .route-voyage .jet-route { position:relative; inset:auto!important; width:auto!important; height:auto!important; }
+}
+.route-voyage .navire-route { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; }
+.route-voyage .incident-route .glose { margin:0; }
+.route-voyage .incident-route [data-id="voyage/enjeu"] .glose { font-size:18px; }
+.route-voyage .incident-route [data-zone="route.cadence"] [data-element="choix"] { flex:initial; align-items:center; }
+.route-voyage .incident-route [data-zone="route.cadence"] .rub { flex-basis:auto; }

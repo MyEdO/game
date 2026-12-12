@@ -1,10 +1,9 @@
 /** Marchandage de la halle, du port et de l’échoppe. Le jet opposé remplace le socle (#4411, #5236). */
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import type { Bouton, Jet } from '../../src/hote/elements';
-import { BUSTES } from './bustes';
 import { CADRES, fenetreDuBas, place } from './ecran';
 import { dessinerLesElements, type DessinsDeLHote } from './elements';
-import { esc, picto, portrait } from './kit';
+import { esc, picto } from './kit';
 import { d10, reserves, sceau } from './marques';
 import { etiquette, nom, sousTitre } from './textes';
 
@@ -32,7 +31,7 @@ function camp(j: Jet, d: DessinsDeLHote, marchand: boolean): string {
   const des = de ? d10(String(Math.floor(Number(de) / 10) % 10 * 10)) + d10(String(Number(de) % 10)) : d10('') + d10('');
   const total = sceau(de ?? '', 'moyen', { etat: !de ? 'vide' : j.ton === 'reussite' ? 'reussite' : '' });
   const seuil = esc(j.cible ?? '');
-  const visage = j.combattant ? d.portrait(j.combattant) : marchand ? portrait(BUSTES.drapier, 'pnj') : '';
+  const visage = j.combattant ? d.portrait(j.combattant) : marchand ? d.pnj?.('marchand') ?? '' : '';
   const identite = j.qui ? nom({ texte: esc(j.qui), taille: 'petit' }) + sousTitre({ texte: esc(j.libelle) })
     : nom({ texte: esc(j.libelle), taille: 'petit' });
   const detail = j.detail ?? (!de ? j.resultat : null);

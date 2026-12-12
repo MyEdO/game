@@ -6,6 +6,8 @@ import { CADRES, cadreA, cartoucheAuTitre, ecran, place } from './ecran';
 import { bouton, carteDeLEntite, dessinerLesElements, gesteDuBouton, type DessinsDeLHote } from './elements';
 import { esc, retour } from './kit';
 import { hasard, melange } from './peinture';
+import { vignette, frise } from './route';
+import { pionDuDecor } from './personnages';
 import { rubrique } from './textes';
 
 const choix = (e: Element): e is Choix => e.type === 'liste' || e.type === 'choix';
@@ -22,9 +24,10 @@ function couchages(heros: Entite[], d: DessinsDeLHote): string {
         const cible = `<button type="button" class="dormeur" ${gesteDuBouton(v)} aria-label="${nom}"
           aria-pressed="${v.presse}" title="${v.refus ? esc(v.refus) : nom}"${v.refus !== null ? ' disabled' : ''}>
           ${image || esc(h.nom.slice(0, 1))}</button>`;
-        const ligne = lits.get(v.libelle) ?? [];
+        const chambre = v.detail ?? v.libelle;
+        const ligne = lits.get(chambre) ?? [];
         ligne.push(cible);
-        lits.set(v.libelle, ligne);
+        lits.set(chambre, ligne);
       }
     }
   }
@@ -45,23 +48,35 @@ function dormeur(h: Entite, d: DessinsDeLHote): string {
 type Halte = Pick<ZonesDeLEcran, 'fenetre.titre' | 'fenetre.etape' | 'fenetre.corps' | 'fenetre.reglages' | 'fenetre.gestes' | 'groupe.heros' | 'groupe.gestes'> & Partial<ZonesDeLaSuite>;
 
 export function halteDeNuit(z: Halte, d: DessinsDeLHote, disposition: string | undefined, avis: string): string {
-  if (disposition !== 'repos') return '';
+  const jeux = disposition === 'jeuxDeTaverne';
+  if (!jeux && disposition !== 'repos') return '';
   const corps = z['fenetre.corps'];
   const paysage = corps.find((e) => e.type === 'paysage' && e.id === 'scene/paysage');
   const couches = paysage?.type === 'paysage' ? paysage.paysage : [];
   const camp = couches.includes('halte-feu');
   const auberge = couches.includes('halte-toit');
-  const fond = camp || auberge ? decorDeNuit(camp) : d.paysage(couches);
+  const qualite = corps.some((e) => e.id === 'repos/qualite/pietre') ? 'pietre'
+    : corps.some((e) => e.id === 'repos/qualite/grande') ? 'grande' : 'normale';
+  const decor = jeux ? 'taverne' : camp ? 'bivouac' : auberge ? qualite : null;
+  const portraits = z['groupe.heros'].flatMap((h) => h.elements.flatMap((e) => e.type === 'portrait' ? [e.combattant] : []));
+  const fond = decor ? decorDeNuit(decor, d, portraits) : d.paysage(couches);
   const elements = (es: Element[]) => dessinerLesElements(es, d);
   const nom = z['fenetre.titre'].map((l) => l.texte).join(' · ');
   const moment = corps.flatMap((e) => e.type === 'ligne' && e.id === 'scene/moment' ? [e.texte] : []).join('');
   const date = corps.flatMap((e) => e.type === 'ligne' && (e.id === 'scene/date' || e.id === 'scene/jour') ? [e.texte] : []).join(' · ');
   const titre = cartoucheAuTitre({ icone: d.icone(camp ? 'repos/campement' : 'repos/lit'), nom: esc(nom), sous: esc(date) });
   const aDroite = (e: Element) => e.id === 'repos/temps' || e.id === 'repos/note';
-  const autres = corps.filter((e) => !aDroite(e) && !['scene/paysage', 'scene/ciel', 'scene/moment', 'scene/date', 'scene/jour'].includes(e.id));
-  const detail = elements(autres) + elements(z['groupe.gestes'] ?? []) + elements(z['journal.lignes'] ?? []);
+  const carte = corps.find((e) => e.id === 'voyage/carte');
+  const bande = corps.find((e) => e.id === 'voyage/frise');
+  const trace = carte?.type === 'plan' ? `<div class="route-voyage">${vignette(carte, d)}</div>` : '';
+  const progression = bande?.type === 'plan' ? `<div class="route-voyage">${frise(bande, d)}</div>` : '';
+  const tables = corps.filter((e): e is Entite => e.type === 'entite' && e.id.startsWith('taverne/jeu/'));
+  const parties = tables.map((table, i) => `<details class="table-de-jeu" name="tables-de-taverne"${i ? '' : ' open'}>
+    <summary>${esc(table.nom)}</summary>${elements(table.elements)}</details>`).join('');
+  const autres = corps.filter((e) => !e.id.startsWith('taverne/jeu/') && !aDroite(e) && e !== carte && e !== bande && !['scene/paysage', 'scene/ciel', 'scene/moment', 'scene/date', 'scene/jour'].includes(e.id));
+  const detail = trace + elements(autres) + elements(z['groupe.gestes'] ?? []) + elements(z['journal.lignes'] ?? []);
   const recit = detail
-    ? cadreA(CADRES['colonne-gauche'], detail, { ruban: esc(moment), fond: 'bois', classe: 'etape-de-nuit' })
+    ? cadreA(CADRES['colonne-gauche'], (moment ? `<div class="moment-du-soir">${esc(moment)}</div>` : '') + detail, { ruban: jeux ? 'La salle' : 'L’étape', fond: 'bois', classe: 'etape-de-nuit' })
     : `<div class="recit-du-soir ombre" ${place(CADRES.recit)}>${esc(moment)}</div>`;
   const gestes = z['fenetre.gestes'];
   const fermer = gestes.find((e): e is Bouton => e.type === 'bouton' && e.id.startsWith('fenetreFermer'));
@@ -74,11 +89,11 @@ export function halteDeNuit(z: Halte, d: DessinsDeLHote, disposition: string | u
   }).join('');
   const nuit = cadreA(CADRES['colonne-droite'], `<div class="choix-de-nuit">
     ${avis}${elements(z['fenetre.etape'])}<div data-zone="fenetre.reglages">${elements(z['fenetre.reglages'])}</div>
-    ${couchages(z['groupe.heros'], d)}${elements(corps.filter(aDroite))}</div>
-    <div data-zone="fenetre.gestes">${suite}</div>`, { ruban: 'La nuit', fond: 'bois', classe: 'passer-la-nuit' });
-  const cadres = `<div class="decor-de-nuit" aria-hidden="true">${fond}</div>${titre}${recit}${nuit}<div data-zone="fenetre.gestes">${sortie}</div>`;
+    ${parties}${couchages(z['groupe.heros'], d)}${elements(corps.filter(aDroite))}</div>
+    <div data-zone="fenetre.gestes">${suite}</div>`, { ruban: jeux ? 'À la table' : 'La nuit', fond: 'bois', classe: 'passer-la-nuit' });
+  const cadres = `<div class="decor-de-nuit" aria-hidden="true">${fond}</div>${titre}${progression}${recit}${nuit}<div data-zone="fenetre.gestes">${sortie}</div>`;
   const cartes = z['groupe.heros'].map((h) => dormeur(h, d));
-  return `<div class="halte-de-nuit">${ecran({ nom, classe: 'lieu', cadres, socle: { cartes } })}</div>`;
+  return `<div class="halte-de-nuit" data-decor="${decor ?? 'bord'}">${ecran({ nom, classe: 'lieu', cadres, socle: { cartes } })}</div>`;
 }
 
 /** Dessins de lieux-et-nuit, #4411. Un seul tracé en mémoire par halte, sans écriture sur la page. */
@@ -103,27 +118,6 @@ const sapin = (g: Forme, x: number, y: number, h: number, fill: string) => {
   for (let k = n; k >= 1; k--) { const yy = y - h + h * .94 * k / n, ww = w * k / n; d += `L${x - ww * .35},${yy - h * .02}L${x - ww},${yy}L${x - ww * .55},${yy - h * .035}`; }
   el(g, 'path', { d: d + `L${x - w * .06},${y - h * .06}L${x - w * .06},${y}L${x + w * .06},${y}L${x + w * .06},${y - h * .06}Z`, fill });
 };
-/* un personnage en silhouette. pose : debout, assis, accroupi, couche. coiffe : chapeau, capuche, chignon, bonnet, casque */
-function perso(g: Forme, x: number, y: number, h: number, { pose = 'debout', fill = '#0b0806', coiffe = '', vers = 1, extra = '' } = {}) {
-  const f = el(g, 'g', { transform: `translate(${x},${y}) scale(${vers * h / 100},${h / 100})`, fill });
-  if (pose === 'couche') {
-    el(f, 'path', { d: 'M-52,0C-50,-16 -30,-20 -6,-19C22,-18 46,-15 54,-6C56,-2 54,0 50,0Z' });
-    el(f, 'circle', { cx: -58, cy: -10, r: 9 });
-    return f;
-  }
-  const hy = pose === 'debout' ? -88 : pose === 'assis' ? -64 : -52;
-  if (pose === 'debout') el(f, 'path', { d: 'M-15,0C-18,-28 -19,-54 -13,-72C-9,-78 9,-78 13,-72C19,-54 18,-28 15,0Z' });
-  if (pose === 'assis') el(f, 'path', { d: 'M-14,0L-15,-30C-16,-42 -13,-52 -9,-56C-5,-59 6,-59 10,-55C14,-50 15,-40 14,-30L30,-28C35,-27 36,-22 35,-16L34,0L24,0L24,-14L6,-12L4,0Z' });
-  if (pose === 'accroupi') el(f, 'path', { d: 'M-16,0C-20,-18 -18,-36 -11,-44C-6,-48 7,-47 11,-42C16,-35 18,-26 26,-20C30,-16 30,-8 26,0Z' });
-  el(f, 'circle', { cx: 0, cy: hy, r: 10.5 });
-  if (coiffe === 'chapeau') el(f, 'path', { d: `M-19,${hy - 5}L19,${hy - 5}L18,${hy - 2}L-18,${hy - 2}ZM-9,${hy - 5}C-9,${hy - 20} 9,${hy - 20} 9,${hy - 5}Z` });
-  if (coiffe === 'capuche') el(f, 'path', { d: `M-12,${hy + 10}C-16,${hy - 6} -8,${hy - 17} 0,${hy - 17}C8,${hy - 17} 16,${hy - 6} 12,${hy + 10}Z` });
-  if (coiffe === 'chignon') el(f, 'circle', { cx: -2, cy: hy - 14, r: 5.5 });
-  if (coiffe === 'bonnet') el(f, 'path', { d: `M-11,${hy - 2}C-11,${hy - 18} 11,${hy - 18} 11,${hy - 2}Z` });
-  if (coiffe === 'casque') el(f, 'path', { d: `M-12,${hy - 1}C-12,${hy - 17} 12,${hy - 17} 12,${hy - 1}ZM-1.500,${hy - 22}h3v8h-3z` });
-  f.extra = extra;
-  return f;
-}
 function flammes(g: Forme, x: number, y: number, s = 1) {
   const f = el(g, 'g', { transform: `translate(${x},${y}) scale(${s})` });
   el(f, 'path', { d: 'M-22,0C-30,-22 -12,-34 -14,-58C0,-46 -2,-34 6,-50C12,-70 6,-78 4,-88C22,-70 30,-46 24,-28C30,-34 30,-42 30,-46C40,-26 34,-8 24,0Z', fill: '#f08a2c' });
@@ -132,10 +126,18 @@ function flammes(g: Forme, x: number, y: number, s = 1) {
   return f;
 }
 
-const nuits = new Map<boolean, string>();
-function decorDeNuit(camp: boolean): string {
-  const cache = nuits.get(camp);
-  if (cache) return cache;
+type Decor = 'bivouac' | 'pietre' | 'normale' | 'grande' | 'taverne';
+type Role = Parameters<typeof pionDuDecor>[4];
+const nuits = new Map<Decor, (d: DessinsDeLHote, groupe: string[]) => string>();
+function decorDeNuit(qualite: Decor, d: DessinsDeLHote, groupe: string[]): string {
+  const cache = nuits.get(qualite);
+  if (cache) return cache(d, groupe);
+  // Seul le décor reste en mémoire. Les figurines de la compagnie viennent du rendu en cours.
+  const places: { x: number; y: number; h: number; role: Role; index?: number; vers: number }[] = [];
+  function placeDuPion(g: Forme, x: number, y: number, h: number, role: Role, index?: number, vers = 1) {
+    const repere = places.push({ x, y, h, role, index, vers }) - 1;
+    el(g, 'g').extra = `<!--place-${repere}-->`;
+  }
   const W = 1280, H = 720;
   const S: Forme = { tag: 'svg', attrs: { xmlns: 'http://www.w3.org/2000/svg', viewBox: '0 0 1280 720', preserveAspectRatio: 'xMidYMid slice' }, enfants: [] };
   const defs = el(S, 'defs');
@@ -159,11 +161,8 @@ function decorDeNuit(camp: boolean): string {
   };
   radial('lueur', [[0, '#ffdf9a', .9], [.16, '#ffb65a', .55], [.45, '#e07a2c', .2], [1, '#e07a2c', 0]]);
   radial('coeur', [[0, '#fff3c8', .95], [.3, '#ffc76e', .6], [1, '#ff9a3a', 0]]);
-  /* silhouettes éclairées d'un côté : le feu est à gauche (rimG) ou à droite (rimD) */
-  const rims = (clair: string, sombre: string) => { grad('rimG', [[0, clair], [.42, sombre], [1, sombre]], { x1: 0, y1: 0, x2: 1, y2: 0 }); grad('rimD', [[0, sombre], [.58, sombre], [1, clair]], { x1: 0, y1: 0, x2: 1, y2: 0 }); };
-  if (camp) {
+  if (qualite === 'bivouac') {
     /* Le décor du bivouac : la clairière de la halte du soir, sous la nuit de gel (`../rendu.js`, gabarit `lieu-et-voyage`). */
-    rims('#e09a48', '#0b0806');
     grad('ciel', [[0, '#070a18'], [.38, '#121a3c'], [.74, '#2c3566'], [1, '#575a8c']]);
     grad('sol', [[0, '#24253a'], [.35, '#17161f'], [1, '#07060a']]);
     grad('toile', [[0, '#3a2a1e'], [.55, '#8a5c34'], [1, '#c98a48']], { x1: 0, y1: 0, x2: 1, y2: 0 });
@@ -201,7 +200,7 @@ function decorDeNuit(camp: boolean): string {
     // la roche du guet
     el(G, 'path', { d: 'M816,482L838,440L868,422L922,418L952,440L968,482Z', fill: '#16161f' });
     el(G, 'path', { d: 'M816,482L838,440L868,422L876,440L854,482Z', fill: '#4a3222', opacity: .8 });
-    perso(G, 896, 420, 66, { coiffe: 'casque', fill: '#ffe2a6', extra: '<path d="M17,-2L21,-98" stroke="#ffe2a6" stroke-width="3" fill="none"/>' }).attrs.opacity = .34;
+
     // la tente
     el(G, 'ellipse', { cx: 226, cy: 510, rx: 86, ry: 9, fill: '#000', opacity: .5, filter: 'url(#f2)' });
     el(G, 'path', { d: 'M158,510L222,416L248,510Z', fill: '#17120f' });
@@ -235,9 +234,11 @@ function decorDeNuit(camp: boolean): string {
     el(G, 'path', { d: 'M771,560L771,486M748,504L794,504M771,486a9,9 0 1 0 .1,0', stroke: '#1a100a', 'stroke-width': 7, 'stroke-linecap': 'round', fill: '#1a100a' });
     el(G, 'path', { d: 'M767,560L767,490M748,501L770,501', stroke: '#c98a48', 'stroke-width': 1.6, opacity: .8 });
     // les héros dans la clairière
-    perso(G, 58, 384, 62, { coiffe: 'capuche', fill: '#080a14' });
-    el(G, 'ellipse', { cx: 556, cy: 562, rx: 40, ry: 7, fill: '#000', opacity: .5, filter: 'url(#f2)' });
-    perso(G, 546, 560, 86, { pose: 'assis', fill: 'url(#rimD)', extra: '<path d="M14,-36l24,-7 4,12 -24,7z" fill="#e9d6a6"/><path d="M-16,0h22v-9h-22z" fill="#0b0806"/>' });
+
+    placeDuPion(G, 550, 525, 116, 'soldat', 0);
+    placeDuPion(G, 729, 525, 115, 'soldat', 1, -1);
+    placeDuPion(G, 484, 492, 103, 'soldat', 2);
+    placeDuPion(G, 809, 498, 108, 'soldat', 3, -1);
     // premier plan : lisière sombre
     {
       const g = el(S, 'g', { fill: '#030305' });
@@ -246,10 +247,72 @@ function decorDeNuit(camp: boolean): string {
     }
     fermer();
     el(S, 'rect', { width: 306, height: 230, fill: 'url(#haut)', opacity: .5 });
+  } else if (qualite === 'taverne') {
+    {
+      const S = toile(), W = 1707, H = 780;
+      grad('mur', [[0, '#1a1009'], [.5, '#352112'], [1, '#452b16']]);
+      grad('plancher', [[0, '#452b17'], [.4, '#2a190d'], [1, '#0b0604']]);
+      grad('plateau', [[0, '#8a5a30'], [1, '#4a2e18']]);
+      radial('chandelle', [[0, '#ffe7a8', .95], [.22, '#ffb85c', .45], [1, '#ffb85c', 0]]);
+      const SOL = 440;
+      el(S, 'rect', { width: W, height: SOL, fill: 'url(#mur)' });
+      el(S, 'rect', { y: SOL, width: W, height: H - SOL, fill: 'url(#plancher)' });
+      {
+        const g = el(S, 'g', { fill: '#150c07' });
+        el(g, 'rect', { width: W, height: 44 }); el(g, 'rect', { y: 44, width: W, height: 5, fill: '#3a2414' });
+        for (const x of [340, 560, 920, 1140]) el(g, 'rect', { x, y: 44, width: 15, height: SOL - 44 });
+        el(g, 'rect', { x: 340, y: 150, width: 815, height: 10 });
+        el(g, 'rect', { y: SOL - 4, width: W, height: 7, fill: '#0f0805' });
+        const p = el(S, 'g', { stroke: '#0c0604', 'stroke-width': 1.4, opacity: .7 });
+        for (let k = -14; k <= 14; k++) el(p, 'path', { d: `M${760 + k * 70},${SOL}L${760 + k * 240},${H}` });
+      }
+      el(S, 'ellipse', { cx: 760, cy: 470, rx: 560, ry: 330, fill: 'url(#lueur)', style: 'mix-blend-mode:screen', opacity: .8 });
+      const G = el(S, 'g');
+      { // la butte des fléchettes, au mur
+        const x = 1046, y = 262;
+        el(G, 'circle', { cx: x, cy: y, r: 50, fill: '#1a0f08' });
+        for (const [r, c] of [[44, '#6a4426'], [33, '#2a1810'], [22, '#6a4426'], [11, '#9c2a1a']]) el(G, 'circle', { cx: x, cy: y, r, fill: c });
+        for (let a = 0; a < 8; a++) el(G, 'path', { d: `M${x},${y}L${x + 44 * Math.cos(a * Math.PI / 4)},${y + 44 * Math.sin(a * Math.PI / 4)}`, stroke: '#1a0f08', 'stroke-width': 1.2 });
+        for (const [dx, dy] of [[8, -14], [-20, 6], [26, 18]]) el(G, 'path', { d: `M${x + dx},${y + dy}l12,-9m-3,-2l5,7`, stroke: '#e9dcc0', 'stroke-width': 2 });
+      }
+      { // la table du bras de fer, au fond
+        const x = 452, y = 432;
+        placeDuPion(G, x - 42, y + 8, 120, 'marin');
+        placeDuPion(G, x + 42, y + 8, 128, 'artisan', undefined, -1);
+        el(G, 'rect', { x: x - 56, y: y - 44, width: 112, height: 8, fill: '#5a3a20' }); el(G, 'rect', { x: x - 5, y: y - 36, width: 10, height: 44, fill: '#0c0705' });
+      }
+      // la lanterne au-dessus de la table
+      el(G, 'path', { d: 'M760,49V214', stroke: '#0c0604', 'stroke-width': 2.5 });
+      el(G, 'circle', { cx: 760, cy: 240, r: 190, fill: 'url(#chandelle)', style: 'mix-blend-mode:screen', opacity: .8 });
+      el(G, 'path', { d: 'M742,214h36l8,44h-52z', fill: '#ffd98a' });
+      el(G, 'path', { d: 'M736,210h48v6h-48zM730,258h60v6h-60zM760,214v44', fill: '#0c0604', stroke: '#0c0604', 'stroke-width': 2 });
+      // les joueurs de derrière, la table, puis ceux de devant
+      const TY = 500;
+      placeDuPion(G, 640, TY + 6, 218, 'soldat', 0);
+      placeDuPion(G, 850, TY - 4, 200, 'marin', undefined, -1);
+      el(G, 'ellipse', { cx: 770, cy: TY + 120, rx: 290, ry: 30, fill: '#000', opacity: .55, filter: 'url(#f8)' });
+      el(G, 'ellipse', { cx: 770, cy: TY + 12, rx: 262, ry: 62, fill: '#140c07' });
+      el(G, 'ellipse', { cx: 770, cy: TY, rx: 262, ry: 62, fill: 'url(#plateau)' });
+      el(G, 'ellipse', { cx: 770, cy: TY - 2, rx: 200, ry: 44, fill: '#c98a48', opacity: .28, filter: 'url(#f8)' });
+      { // ce qui est sur la table : les dés, le pot, les chopes
+        const de = (x: number, y: number, a: number, n: number[][]) => { const g = el(G, 'g', { transform: `translate(${x},${y}) rotate(${a})` }); el(g, 'rect', { x: -9, y: -9, width: 18, height: 18, rx: 2.5, fill: '#f1e6cc', stroke: '#2a1d12', 'stroke-width': 1 }); for (const [px, py] of n) el(g, 'circle', { cx: px, cy: py, r: 1.7, fill: '#2a1d12' }); };
+        de(742, TY - 4, 16, [[-4, -4], [4, 4], [0, 0]]); de(774, TY + 8, -22, [[-4, -4], [4, 4], [-4, 4], [4, -4]]);
+        const r = hasard(6);
+        for (let n = 0; n < 22; n++) { const x = 838 + (r() - .5) * 70, y = TY - 14 + (r() - .5) * 22; el(G, 'ellipse', { cx: x, cy: y, rx: 7, ry: 2.8, fill: r() < .25 ? '#d8d8d2' : '#e2c06a', stroke: '#5d4313', 'stroke-width': .7 }); }
+        for (const [x, y] of [[640, TY - 4], [900, TY + 18]]) { el(G, 'path', { d: `M${x},${y}h18v-22h-18zM${x + 18},${y - 17}h6v11h-6`, fill: '#3a2414', stroke: '#150c07', 'stroke-width': 1.5 }); el(G, 'rect', { x: x + 1, y: y - 25, width: 16, height: 4, fill: '#e9dcc0' }); }
+        for (const [x, y] of [[690, TY + 30], [706, TY + 36]]) el(G, 'ellipse', { cx: x, cy: y, rx: 7, ry: 2.8, fill: '#e2c06a', stroke: '#5d4313', 'stroke-width': .7 });
+      }
+      placeDuPion(G, 1016, TY + 118, 204, 'soldat', 1, -1);
+      // la place libre, devant
+      el(G, 'ellipse', { cx: 690, cy: 612, rx: 62, ry: 14, fill: '#ffe2a6', opacity: .55, filter: 'url(#f4)' });
+      el(G, 'path', { d: 'M640,604h100v12h-100z', fill: '#0c0705' });
+      el(G, 'ellipse', { cx: 690, cy: 604, rx: 50, ry: 9, fill: '#6a4426', stroke: '#f3dc93', 'stroke-width': 1.5 });
+    }
+    fermer();
+    el(S, 'rect', { width: 340, height: H, fill: '#000', opacity: .3 });
   } else {
     {
       const S = toile(), W = 1707, H = 780;
-      rims('#f0a850', '#0c0705');
       grad('mur', [[0, '#1d120a'], [.5, '#3a2413'], [1, '#4a2e17']]);
       grad('plancher', [[0, '#4a2e18'], [.4, '#2c1a0e'], [1, '#0c0705']]);
       grad('hotte', [[0, '#120b07'], [1, '#2a1a10']]);
@@ -270,6 +333,7 @@ function decorDeNuit(camp: boolean): string {
       }
       el(S, 'ellipse', { cx: 880, cy: 520, rx: 700, ry: 300, fill: 'url(#lueur)', style: 'mix-blend-mode:screen', opacity: .75 });
       // le tapis de la grande qualité, sous les tables
+      if (qualite === 'grande') el(S, 'path', { d: `M760,${SOL + 20}H1560L1707,${H}H560Z`, fill: '#5a1712', opacity: .8 });
       const G = el(S, 'g');
       // la galerie des chambres, à l'étage
       {
@@ -280,7 +344,7 @@ function decorDeNuit(camp: boolean): string {
           if (!ouverte) el(g, 'circle', { cx: x + 60, cy: 196, r: 2.5, fill: '#c9a44c' });
         }
         el(g, 'circle', { cx: 1298, cy: 190, r: 120, fill: 'url(#chandelle)', style: 'mix-blend-mode:screen', opacity: .55 });
-        perso(g, 1298, 248, 78, { fill: '#120a06' });
+        placeDuPion(g, 1298, 248, 78, 'marin');
         // la lanterne du palier
         el(g, 'path', { d: 'M1220,52v52', stroke: '#0c0604', 'stroke-width': 2 });
         el(g, 'path', { d: 'M1211,104h18l3,22h-24z', fill: '#ffd98a' });
@@ -315,38 +379,39 @@ function decorDeNuit(camp: boolean): string {
       {
         const g = el(G, 'g');
         for (const cx of [540, 640]) { el(g, 'circle', { cx, cy: 356, r: 40, fill: '#20130a', stroke: '#0c0604', 'stroke-width': 5 }); el(g, 'circle', { cx, cy: 356, r: 27, fill: 'none', stroke: '#0c0604', 'stroke-width': 2 }); el(g, 'circle', { cx, cy: 368, r: 4.5, fill: '#9c2a1a' }); }
-        perso(g, 600, 470, 150, { coiffe: 'chignon', fill: '#0c0705' });
+        placeDuPion(g, 600, 470, 150, 'marchand');
         el(g, 'rect', { x: 484, y: 398, width: 300, height: 12, fill: '#5a3a20' });
         el(g, 'path', { d: `M484,410h300l14,${H - 410}h-314z`, fill: 'url(#comptoir)' });
         for (const x of [560, 636, 712]) el(g, 'path', { d: `M${x},414v230`, stroke: '#0c0604', 'stroke-width': 2, opacity: .6 });
         for (const x of [520, 742]) { el(g, 'path', { d: `M${x},380h15v18h-15zM${x + 15},384h5v9h-5`, fill: '#d9b98a', stroke: '#d9b98a', 'stroke-width': 1.5 }); }
         el(g, 'path', { d: 'M668,366v32M668,366', stroke: '#f3ecd4', 'stroke-width': 4 }); el(g, 'circle', { cx: 668, cy: 356, r: 44, fill: 'url(#chandelle)', style: 'mix-blend-mode:screen' }); el(g, 'path', { d: 'M668,366c-4,-6 0,-9 0,-14c4,5 4,8 0,14z', fill: '#ffe7a8' });
-        perso(g, 716, 560, 132, { coiffe: 'bonnet', fill: '#0c0705' });
+        placeDuPion(g, 716, 560, 146, 'marin', 0);
       }
       // une table ronde, ses convives, sa chandelle
-      const table = (x: number, y: number, rx: number, convives: { dx: number; derriere?: boolean; h?: number; coiffe: string; fill: string; vers: number }[]) => {
+      const table = (x: number, y: number, rx: number, compagnie: boolean) => {
         el(G, 'ellipse', { cx: x, cy: y + 62, rx: rx * 1.1, ry: 14, fill: '#000', opacity: .5, filter: 'url(#f4)' });
-        convives.filter((c) => c.derriere).forEach((c) => perso(G, x + c.dx, y + 26, c.h ?? 92, { pose: 'assis', ...c }));
+        placeDuPion(G, x - 56, y + 26, 132, 'artisan', compagnie ? 1 : undefined);
+        placeDuPion(G, x + 52, y + 26, 126, 'marin', compagnie ? 2 : undefined, -1);
         el(G, 'path', { d: `M${x - 6},${y}h12v58h20v5h-52v-5h20z`, fill: '#0c0705' });
         el(G, 'ellipse', { cx: x, cy: y + 5, rx, ry: rx * .2, fill: '#0c0705' });
         el(G, 'ellipse', { cx: x, cy: y, rx, ry: rx * .2, fill: '#5a3a20' });
         el(G, 'ellipse', { cx: x, cy: y, rx: rx * .8, ry: rx * .14, fill: '#8a5a30', opacity: .6 });
         el(G, 'circle', { cx: x, cy: y - 22, r: 46, fill: 'url(#chandelle)', style: 'mix-blend-mode:screen' });
         el(G, 'path', { d: `M${x},${y - 2}v-16`, stroke: '#f3ecd4', 'stroke-width': 3.5 }); el(G, 'path', { d: `M${x},${y - 18}c-4,-6 0,-9 0,-13c4,4 4,7 0,13z`, fill: '#ffe7a8' });
-        convives.filter((c) => !c.derriere).forEach((c) => perso(G, x + c.dx, y + 70, c.h ?? 100, { pose: 'assis', ...c }));
+        if (compagnie) placeDuPion(G, x + 95, y + 70, 127, 'soldat', 3, -1);
       };
       // le box du barbier, sous la galerie
       {
         el(G, 'rect', { x: 1408, y: 300, width: 150, height: SOL - 300, fill: '#150c07', opacity: .55 });
-        perso(G, 1492, 470, 104, { pose: 'assis', coiffe: 'chapeau', fill: '#0c0705', vers: 1 });
-        perso(G, 1612, 470, 100, { pose: 'assis', coiffe: 'chignon', fill: '#0c0705', vers: -1 });
+        placeDuPion(G, 1492, 470, 104, 'artisan');
+        placeDuPion(G, 1612, 470, 100, 'marin', undefined, -1);
         el(G, 'circle', { cx: 1552, cy: 404, r: 50, fill: 'url(#chandelle)', style: 'mix-blend-mode:screen' });
         el(G, 'rect', { x: 1522, y: 424, width: 62, height: 6, fill: '#5a3a20' }); el(G, 'rect', { x: 1548, y: 430, width: 8, height: 40, fill: '#0c0705' });
         el(G, 'path', { d: 'M1552,424v-14', stroke: '#f3ecd4', 'stroke-width': 3 }); el(G, 'path', { d: 'M1552,410c-4,-6 0,-9 0,-13c4,4 4,7 0,13z', fill: '#ffe7a8' });
         el(G, 'path', { d: 'M1528,424v-10h20v10zM1533,414c0,-7 10,-7 10,0', fill: '#2a1810', stroke: '#2a1810', 'stroke-width': 2 });
       }
-      table(1010, 540, 84, [{ dx: -58, derriere: true, coiffe: 'capuche', fill: '#0c0705', vers: 1 }, { dx: 46, derriere: true, coiffe: 'chapeau', fill: '#0c0705', vers: -1 }, { dx: 96, fill: '#0c0705', vers: -1, coiffe: 'bonnet' }]);
-      table(1290, 566, 78, [{ dx: -36, derriere: true, coiffe: 'bonnet', fill: '#0c0705', vers: 1 }, { dx: 52, derriere: true, coiffe: 'chapeau', fill: '#0c0705', vers: -1 }]);
+      table(1010, 540, 84, true);
+      table(1290, 566, 78, false);
       { // les dés et les pièces, le tabouret libre
         const g = el(G, 'g', { fill: '#f1e6cc' });
         el(g, 'rect', { x: 1262, y: 560, width: 7, height: 7, transform: 'rotate(18 1265 563)' }); el(g, 'rect', { x: 1276, y: 566, width: 7, height: 7, transform: 'rotate(-12 1279 569)' });
@@ -354,13 +419,29 @@ function decorDeNuit(camp: boolean): string {
         el(G, 'path', { d: 'M1262,632h56v7h-8l4,40h-6l-5,-34h-26l-5,34h-6l4,-40h-8z', fill: '#0c0705' });
         el(G, 'ellipse', { cx: 1290, cy: 632, rx: 30, ry: 7, fill: '#ffe2a6', opacity: .5, filter: 'url(#f4)' });
       }
-
+      // la piètre qualité : les paillasses au pied du mur, la fumée sous le plafond bas
+      if (qualite === 'pietre') {
+        for (const x of [1060, 1240, 1420]) { el(G, 'ellipse', { cx: x, cy: SOL + 8, rx: 74, ry: 12, fill: '#4a3a1c' }); el(G, 'path', { d: `M${x - 70},${SOL + 6}q70,-14 140,0`, stroke: '#7a6436', 'stroke-width': 2, fill: 'none' }); }
+        el(S, 'rect', { width: W, height: H, fill: '#2b2a28', opacity: .42 });
+        el(S, 'ellipse', { cx: 880, cy: 160, rx: 900, ry: 200, fill: '#3a3835', opacity: .5, filter: 'url(#f4)' });
+      }
+      // la grande qualité : le lustre au-dessus des tables
+      if (qualite === 'grande') {
+        el(G, 'path', { d: 'M1060,46v70', stroke: '#0c0604', 'stroke-width': 2 });
+        el(G, 'path', { d: 'M980,124q80,26 160,0', stroke: '#c9a44c', 'stroke-width': 4, fill: 'none' });
+        for (const x of [980, 1020, 1060, 1100, 1140]) { el(G, 'path', { d: `M${x},${x === 1060 ? 134 : 128}v-14`, stroke: '#f3ecd4', 'stroke-width': 3 }); el(G, 'circle', { cx: x, cy: 110, r: 30, fill: 'url(#chandelle)', style: 'mix-blend-mode:screen' }); }
+      }
     }
     fermer();
     el(S, 'rect', { width: 420, height: H, fill: '#000', opacity: .28 });
   }
-  const prefixe = camp ? 'bivouac-' : 'auberge-';
+  const prefixe = qualite + '-';
   const svg = tracer(S).replace(/ id="/g, ' id="' + prefixe).replace(/url\(#/g, 'url(#' + prefixe);
-  nuits.set(camp, svg);
-  return svg;
+  const peindre = (dessins: DessinsDeLHote, heros: string[]) => svg.replace(/<!--place-(\d+)-->/g, (_, i: string) => {
+    const { x, y, h, role, index, vers } = places[Number(i)];
+    if (index !== undefined && !heros[index]) return '';
+    return pionDuDecor(dessins, x, y, h, role, index === undefined ? undefined : heros[index], vers);
+  });
+  nuits.set(qualite, peindre);
+  return peindre(d, groupe);
 }

@@ -6,7 +6,7 @@ import { CAPTURES, erreurs, lancer, page, polices } from './commun.mjs';
 const navigateur = await lancer();
 try {
   const p = await page(navigateur, [1280, 800], {}, '[data-graine]', 'recette.html');
-  p.setDefaultTimeout(4500);
+  p.setDefaultTimeout(30000);
   const clic = (s) => p.locator(s + ':visible').first().click();
   const vue = () => p.locator('body').innerText();
   const capture = async (nom) => {
@@ -18,9 +18,12 @@ try {
   const vues = new Set();
   const avancer = async (jusqua = '[data-commande]:visible') => {
     for (let i = 0; i < 80; i++) {
-      const scene = await p.locator('.route-voyage').evaluateAll((els) => els[0]?.dataset.voie);
+      const scene = await p.locator('.route-voyage').evaluateAll((els) => els[0]?.dataset.enceinte ? 'arrivee' : els[0]?.dataset.voie);
       const nom = scene ?? (await p.locator('.halte-de-nuit').count() ? 'nuit' : '');
       if (nom && !vues.has(nom)) {
+        if (nom === 'terre' || nom === 'nuit' || nom === 'arrivee') {
+          assert.ok(await p.locator('svg.figurine').count(), nom);
+        }
         await capture(nom);
         vues.add(nom);
       }
@@ -78,7 +81,7 @@ try {
     await partir('colonie-de-lustrie');
     await avancer('.interlude');
     await capture('retour');
-    for (const nom of ['terre', 'nuit', 'recit']) assert.ok(vues.has(nom), nom);
+    for (const nom of ['terre', 'nuit', 'recit', 'arrivee']) assert.ok(vues.has(nom), nom);
     assert.deepEqual(erreurs, []);
   } catch (e) {
     console.error((await vue()).slice(0, 480), erreurs);

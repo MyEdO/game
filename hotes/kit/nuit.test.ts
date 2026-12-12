@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 /** Le couchage, le repas et la fiche ont des gestes distincts. MyEdO/game#5236, #6497. */
 import { expect, it } from 'vitest';
-import { bouton, choix, ligne, type Entite } from '../../src/hote/elements';
-import { jeuDuClic, type DessinsDeLHote } from './elements';
+import { bouton, choix, ligne, type Plan, type Entite } from '../../src/hote/elements';
+import { appelDuFormulaire, jeuDuClic, type DessinsDeLHote } from './elements';
 import { halteDeNuit } from './nuit';
 
 const dessins: DessinsDeLHote = {
@@ -49,4 +49,58 @@ it.each(['halte-feu', 'halte-toit'] as const)('conserve tous les gestes et le re
 it('à bord garde le paysage de la route et hors repos cède la scène', () => {
   expect(halteDeNuit(zones('lanterne-navire'), dessins, 'repos', '')).toContain('data-bord');
   expect(halteDeNuit(zones('halte-feu'), dessins, 'voyage', '')).toBe('');
+});
+
+it('cadre les deux lieux de la halte, avec le repère du groupe et la frise', () => {
+  const z = zones('halte-feu');
+  const plan: Plan = {
+    type: 'plan', id: 'voyage/carte', cadre: null, emprise: { x: 0, y: 0, largeur: 1, hauteur: 1 },
+    noms: null, ecran: null, niveaux: [1], pions: [], symbole: 1, decor: { fragments: [], poses: [] },
+    esquisse: null, surligne: null, traits: [],
+    points: ['Le comptoir', 'Pyramides des Lianes', ''].map((nom, i) => ({
+      type: 'point', id: nom || 'ici', nom, x: [.5, .52, .51][i], y: .5, ton: 'neutre', elements: [],
+    })),
+  };
+  z['fenetre.corps'].push(plan, { ...plan, id: 'voyage/frise' }, ligne('scene/moment', 'Le comptoir → Pyramides des Lianes'));
+  const page = document.createElement('main');
+  page.innerHTML = halteDeNuit(z, dessins, 'repos', '');
+  expect(page.querySelector('.trace-route')?.getAttribute('viewBox')).toBe('0 0 308 120');
+  expect(page.querySelector('.trace-route .ici')?.getAttribute('cx')).toBe('154');
+  expect(page.querySelector('.trace-route text:last-of-type')?.textContent).toBe('Pyramides des Lianes');
+  expect(page.querySelector('.moment-du-soir')?.textContent).toBe('Le comptoir → Pyramides des Lianes');
+  expect(page.querySelectorAll('.jalons-route span')).toHaveLength(3);
+});
+
+it.each(['pietre', 'normale', 'grande'])('la salle %s conserve son décor et renouvelle ses pions', (qualite) => {
+  const z = zones('halte-toit');
+  z['fenetre.corps'].push(ligne('repos/qualite/' + qualite, qualite));
+  const d = { ...dessins, figurine: (id: string) => `<svg data-pion="${id}"></svg>` };
+  const page = document.createElement('main');
+  page.innerHTML = halteDeNuit(z, d, 'repos', '');
+  expect(page.firstElementChild?.getAttribute('data-decor')).toBe(qualite);
+  expect(!!page.querySelector('path[d="M1060,46v70"]')).toBe(qualite === 'grande');
+  expect(!!page.querySelector('rect[fill="#2b2a28"]')).toBe(qualite === 'pietre');
+  expect(page.querySelector('[data-pion=a]')).not.toBeNull();
+  z['groupe.heros'] = [heros('c')];
+  page.innerHTML = halteDeNuit(z, d, 'repos', '');
+  expect(page.querySelector('[data-pion=a]')).toBeNull();
+  expect(page.querySelector('[data-pion=c]')).not.toBeNull();
+});
+
+it('à la table conserve le réglage de la partie et la sortie', () => {
+  const z = zones('halte-toit');
+  const reglage = { gameId: 'dominos', opponent: { kind: 'profil', id: 'humain' } };
+  z['fenetre.corps'] = [{ type: 'entite', id: 'taverne/jeu/dominos', nom: 'Les dominos', ton: 'neutre', elements: [
+    { type: 'formulaire', verbe: 'jouerALaTaverne', id: 'dominos/a', libelle: 'Jouer', refus: null, focus: false, champs: [
+      { type: 'fixe', nom: 'heroId', id: 'heros', optionnel: false, valeur: 'a' },
+      { type: 'fixe', nom: 'partie', id: 'partie', optionnel: false, valeur: reglage },
+    ] },
+  ] }];
+  const quitter = bouton('fenetreFermer@jeuxDeTaverne', 'Quitter', { type: 'fenetreFermer', args: ['jeuxDeTaverne'] });
+  z['fenetre.gestes'] = [quitter];
+  const page = document.createElement('main');
+  page.innerHTML = halteDeNuit(z, dessins, 'jeuxDeTaverne', '');
+  expect(page.querySelector('[data-decor=taverne] details[open] summary')?.textContent).toBe('Les dominos');
+  expect(appelDuFormulaire(page.querySelector('form')!)).toEqual({ type: 'jouerALaTaverne', args: ['a', reglage] });
+  expect(jeuDuClic(page.querySelector('.retour'))).toEqual(quitter.jeu);
 });

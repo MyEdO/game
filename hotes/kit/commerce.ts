@@ -32,7 +32,7 @@ export function lieuDeCommerce(type: Commerce, zones: ZonesDeLEcran, d: DessinsD
   const registre = cadreA(CADRES[COMMERCE.compte], avis + dessinerLesElements(z['fenetre.etape'], d) + detail, { ruban: esc(ruban), classe: 'compte' });
   const sortie = quitter?.type === 'bouton' ? retour(esc(quitter.libelle), d.icone('interface/revenir'),
     `${place(CADRES[COMMERCE.sortie])} ${gesteDuBouton(quitter)}${quitter.refus ? ' disabled' : ''}`) : '';
-  const decor = `<div class="decor-du-marche">${decorDuMarche(type === 'port')}</div>`;
+  const decor = `<div class="decor-du-marche">${decorDuMarche(type === 'port', d)}</div>`;
   const cadres = decor + titreDuLieu + services + note + hotes + registre
     + `<div data-zone="fenetre.gestes">${sortie}</div>` + bas;
   const cartes = zones['groupe.heros'].map((h) => carteDeLEntite(h, d));
@@ -64,7 +64,7 @@ export function contexteDuMarche(z: ZonesDeLEcran, choix: string) {
   return { lot: lot.nom, estimation: devis?.type === 'puce' && devis.valeur ? devis.libelle + ' ' + devis.valeur : undefined };
 }
 
-export function repriseDuMarche(bas: string) {
-  const decor = `<div class="decor-du-marche">${decorDuMarche(false)}</div>`;
+export function repriseDuMarche(bas: string, d: DessinsDeLHote) {
+  const decor = `<div class="decor-du-marche">${decorDuMarche(false, d)}</div>`;
   return `<div class="commerce">${ecran({ nom: 'Marchandage', cadres: decor + bas })}</div>`;
 }

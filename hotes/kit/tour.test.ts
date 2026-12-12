@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // MyEdO/game#5236, #5742, #5209
 import { describe, expect, it } from 'vitest';
-import type { Bouton, Jet, Ligne } from '../../src/hote/elements';
+import { bouton, choix, ligne, puce, type Bouton, type Jet, type Ligne } from '../../src/hote/elements';
 import { CADRES } from './ecran';
 import { jeuDuClic, type DessinsDeLHote } from './elements';
 import { monterLeGabarit } from './gabarits';
@@ -66,5 +66,95 @@ describe('la fenêtre de combat du kit', () => {
     expect(page.textContent).toContain('3 / 14');
     expect(page.querySelector('[data-jeu], button:enabled')).toBeNull();
     expect(page.querySelector('#fin button:disabled')).not.toBeNull();
+  });
+});
+
+/** Les choix publiés par les axes de jetRegler, chaque valeur garde son jeu, même false et null. */
+const axe = (flux: string, cle: string, libelle: string, valeurs: [string, string | boolean | number | null][]) => {
+  const id = 'jetRegler@' + flux + '#' + cle;
+  return choix(id, libelle, valeurs.map(([nom, v], i) =>
+    bouton(id + '/' + JSON.stringify(v), nom, { type: 'jetRegler', args: [flux, cle, v] }, i === 0)));
+};
+const localiser = (critique: boolean) => {
+  const c = axe('attaque', critique ? 'localisationDuCritique' : 'localisation', critique ? 'Localisation du Critique' : 'Localisation', [
+    ['Tête', 'tete'], ['Corps', 'corps'], ['Bras droit', 'brasD'], ['Bras gauche', 'brasG'], ['Jambe droite', 'jambeD'], ['Jambe gauche', 'jambeG'],
+  ]);
+  if (!critique) c.valeurs.push(bouton(c.id + '/null', 'Au hasard', { type: 'jetRegler', args: ['attaque', 'localisation', null] }));
+  return c;
+};
+const avant: Jet = { ...jet, cible: '≤ 28', resultat: null, ton: 'neutre', verdict: null, dr: null };
+const defense: Jet = { ...avant, id: 'defense', libelle: 'Parade', combattant: 'kurt', qui: 'Kurt', cible: null };
+const coup = [ligne('arme', 'Bâton de combat'), ligne('cible', 'Cible adverse'), puce('degats', 'Dégâts', '+6')];
+const fenetre = (z: Parameters<typeof monterLeGabarit<'fenetreDeCombat'>>[1]) =>
+  poser(monterLeGabarit('fenetreDeCombat', z, dessins));
+
+describe('les variantes du jet de combat', () => {
+  it('avant le dé, propose les six localisations et le hasard sans dévoiler la cible de parade', () => {
+    const reglage = localiser(false);
+    const page = fenetre({ ...zones, 'fenetre.corps': [...coup, avant, defense], 'fenetre.reglages': [reglage] });
+    expect(page.querySelectorAll('.silhouette-du-jet button')).toHaveLength(6);
+    expect(page.querySelectorAll('[data-primitive="sceau"].vide')).toHaveLength(2);
+    expect(page.querySelector('[data-place="fenetre/droite"] .seuil-du-jet')).toBeNull();
+    expect(page.querySelector('[data-partie="tete"]')?.getAttribute('aria-pressed')).toBe('true');
+    expect([...page.querySelectorAll('.visee-du-jet [data-jeu]')].map(jeuDuClic)).toEqual(reglage.valeurs.map((b) => b.jeu));
+  });
+
+  it('après le dé, localise un critique sans proposer le hasard et respecte le refus', () => {
+    const reglage = localiser(true);
+    reglage.valeurs[1].refus = 'Partie inaccessible';
+    const page = fenetre({ ...zones, 'fenetre.corps': [...coup, jet, ligne('drNet', 'DR net +3')], 'fenetre.reglages': [reglage] });
+    expect(page.textContent).not.toContain('Au hasard');
+    expect(page.textContent).toContain('DR net +3');
+    expect(jeuDuClic(page.querySelector('[data-partie="jambeD"]'))).toEqual(reglage.valeurs[4].jeu);
+    expect(page.querySelector('[data-partie="corps"]:disabled')?.getAttribute('data-bulle')).toBe('Partie inaccessible');
+    expect(jeuDuClic(page.querySelector('[data-partie="corps"]'))).toBeNull();
+  });
+
+  it('une anatomie différente garde toutes les valeurs et leur nom', () => {
+    const reglage = axe('attaque', 'localisation', 'Localisation', [['Queue', 'queue'], ['Corps', 'corps']]);
+    const page = fenetre({ ...zones, 'fenetre.corps': [...coup, avant], 'fenetre.reglages': [reglage] });
+    expect(page.querySelector('.silhouette-du-jet')).toBeNull();
+    expect(page.textContent).toContain('Queue');
+    expect([...page.querySelectorAll('[data-zone="fenetre.reglages"] [data-jeu]')].map(jeuDuClic)).toEqual(reglage.valeurs.map((b) => b.jeu));
+  });
+
+  it.each([
+    axe('attaque', 'arme', 'Arme', [['Épée', null], ['Bouclier', 'objet-2']]),
+    axe('attaque', 'deuxArmes', 'Des deux armes', [['Oui', true], ['Non', false]]),
+    axe('attaque', 'retenirSesCoups', 'Retenir ses coups', [['Oui', true], ['Non', false]]),
+    axe('attaque', 'empoigner', 'Empoigner', [['Oui', true], ['Non', false]]),
+    axe('attaque', 'sansLaCorde', 'Tirer sans la corde', [['Oui', true], ['Non', false]]),
+  ])('le réglage $libelle est jouable sous le coup', (reglage) => {
+    const tir = reglage.id.endsWith('#sansLaCorde');
+    const page = fenetre({
+      ...zones, 'fenetre.corps': [...coup, avant, ...(tir ? [] : [defense])],
+      'fenetre.reglages': [localiser(false), reglage],
+    });
+    const options = page.querySelectorAll('[data-place="fenetre/centre"] .segments button');
+    expect([...options].map(jeuDuClic)).toEqual(reglage.valeurs.map((b) => b.jeu));
+    if (tir) expect(page.querySelector('[data-place="fenetre/droite"]')?.textContent).toContain('Cible adverse');
+  });
+
+  it('les choix de surincantation gardent leurs valeurs numériques et les cibles supplémentaires', () => {
+    const reglage = axe('incantation', 'surincantationCibles', 'Cibles', [['Aucune', 0], ['Une', 1], ['Deux', 2]]);
+    const page = fenetre({ ...zones, 'fenetre.corps': [
+      ligne('ni', 'NI 7'), ligne('sort', 'Dôme'), jet, puce('surincantation', 'Pas', '2 / 3'), ligne('cibles', '1 cible sur 2'),
+    ], 'fenetre.reglages': [reglage] });
+    expect(page.querySelector('[data-place="fenetre/centre"]')?.textContent).toContain('1 cible sur 2');
+    expect([...page.querySelectorAll('[data-place="fenetre/droite"] .segments button')].map(jeuDuClic)).toEqual(reglage.valeurs.map((b) => b.jeu));
+  });
+
+  it.each(['dissipation', 'focalisation'])('la %s joue le dé de sa propre étape puis valide la cascade', (genre) => {
+    const lancer = bouton('jetLancer@cascade', 'Lancer', { type: 'jetLancer', args: ['cascade', genre + '-0'] });
+    const valider = bouton('jetValider@cascade', 'Appliquer', { type: 'jetValider', args: ['cascade'] });
+    for (const [test, action] of [[avant, lancer], [jet, valider]] as const) {
+      const page = fenetre({
+        ...zones, 'fenetre.titre': [ligne('titre', genre)], 'fenetre.etape': [ligne('etape', 'Dôme')],
+        'fenetre.corps': [{ ...test, id: 'jets/0/0', libelle: genre }], 'fenetre.reglages': [], 'fenetre.gestes': [action],
+      });
+      expect(page.querySelector('[data-place="fenetre/centre"]')?.textContent).toContain('Dôme');
+      expect(page.querySelectorAll('[data-primitive="d10"]')).toHaveLength(2);
+      expect(jeuDuClic(page.querySelector('#suites [data-jeu]'))).toEqual(action.jeu);
+    }
   });
 });

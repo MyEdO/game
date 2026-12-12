@@ -1,12 +1,13 @@
 /** Le socle du tour manuel, posé par l'hôte sous le plateau vivant. MyEdO/game#5236, #5742, #5209 */
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
-import type { Bouton, Element, Entite, Jet, Ligne } from '../../src/hote/elements';
+import type { Bouton, Choix, Element, Entite, Jet, Ligne } from '../../src/hote/elements';
 import { fenetreDuBas, rondDeFin } from './ecran';
 import { bouton, dessinerLesElements, gesteDuBouton, type DessinsDeLHote } from './elements';
 import type { Gabarit } from './gabarits';
 import { cadre, caseObjet, esc, type DessinDIcone } from './kit';
 import { d10, rangDePas, sceau } from './marques';
 import { mesureDesBlessures } from './fiche';
+import { segments } from './saisies';
 import { nom, rubrique } from './textes';
 
 export const TOUR = {
@@ -79,16 +80,57 @@ export const FENETRE_DE_COMBAT = {
  *  le d100 gardent la lecture que sert la projection. */
 function campDuJet(j: Jet, d: DessinsDeLHote): string {
   const de = j.resultat;
-  const resultat = de !== null && j.cible !== null && /^(?:\d{1,2}|100)$/.test(de)
+  const resultat = de === null && (j.cible !== null || j.id === 'defense')
+    ? d10('') + d10('') + sceau('', 'moyen', { etat: 'vide' })
+    : de !== null && j.cible !== null && /^(?:\d{1,2}|100)$/.test(de)
     ? de.padStart(2, '0').slice(-2).split('').map(d10).join('') + sceau(esc(de), 'moyen', { etat: j.ton === 'reussite' ? 'reussite' : '' })
     : esc(de ?? '');
   const qui = j.qui ? nom({ texte: esc(j.qui), taille: 'petit' }) : '';
   return `<div class="camp-du-jet" data-element="jet" data-id="${esc(j.id)}" data-ton="${esc(j.ton)}"${j.detail ? ` data-bulle="${esc(j.detail)}"` : ''}>
     ${j.combattant ? d.portrait(j.combattant) : ''}
     <div class="lecture-du-jet">${qui}${rubrique({ texte: esc(j.libelle) })}
-      <div class="des-du-jet chiffres">${esc(j.cible ?? '')}${resultat}</div></div>
+      <div class="des-du-jet chiffres">${j.cible ? `<span class="seuil-du-jet">${esc(j.cible)}</span>` : ''}${resultat}</div></div>
     <div class="issue-du-jet">${esc([j.verdict, j.dr].filter(Boolean).join(' · '))}${dessinerLesElements(j.modificateurs, d)}</div>
   </div>`;
+}
+
+const CORPS = ['tete', 'corps', 'brasD', 'brasG', 'jambeD', 'jambeG'];
+
+/** Une localisation est un choix de la fenêtre d’attaque. Chaque partie de la silhouette reste
+ * un bouton du noyau, y compris au clavier. Une autre anatomie garde ses libellés en toutes lettres. */
+function visee(c: Choix, d: DessinsDeLHote): string | null {
+  const critique = c.id === 'jetRegler@attaque#localisationDuCritique';
+  if (!critique && c.id !== 'jetRegler@attaque#localisation') return null;
+  const positions = c.valeurs.map(({ jeu }) => 'args' in jeu ? jeu.args[2] : undefined);
+  if (!CORPS.every((p) => positions.includes(p)) || positions.some((p) =>
+    p !== null && (typeof p !== 'string' || !CORPS.includes(p)))) return null;
+  const hasard = c.valeurs.find((_, i) => positions[i] === null);
+  const cible = c.valeurs.find((b) => b.presse);
+  const parties = c.valeurs.map((b, i) => positions[i] === null ? '' :
+    `<button type="button" ${gesteDuBouton(b)} data-partie="${positions[i]}" aria-label="${esc(b.libelle)}" aria-pressed="${b.presse}"
+      data-bulle="${esc(b.refus ?? b.detail ?? b.libelle)}"${b.refus !== null ? ' disabled' : ''}></button>`).join('');
+  return `<div class="visee-du-jet" data-element="${c.type}" data-id="${esc(c.id)}">
+    <div class="silhouette-du-jet" role="group" aria-label="${esc(c.libelle)}">${parties}</div>
+    <div class="zone-visee">${esc(c.libelle)}${cible && cible !== hasard ? ` <b>${esc(cible.libelle)}</b>` : ''}
+      ${hasard ? bouton(hasard, d, 'petite') : ''}</div>
+    ${c.refus ? esc(c.refus) : ''}</div>`;
+}
+
+/** Arme, postures, prise, harpon, parade et choix de magie partagent les mêmes segments.
+ * Les listes, formulaires et décisions complexes conservent leur interprète commun. */
+function reglagesDuJet(els: ZonesDeLEcran['fenetre.reglages'], d: DessinsDeLHote): string {
+  return els.map((e) => {
+    if (e.type !== 'choix' && e.type !== 'liste') return dessinerLesElements([e], d);
+    const corps = visee(e, d);
+    if (corps) return corps;
+    if (e.type === 'liste' || e.valeurs.length > 4 || !e.valeurs.length || e.refus || e.icone) return dessinerLesElements([e], d);
+    const options = segments(e.valeurs.map((v, i) => [String(i), esc(v.libelle), v.refus ? esc(v.refus) : null]),
+      String(e.valeurs.findIndex((v) => v.presse)), (cle) => {
+        const b = e.valeurs[Number(cle)];
+        return gesteDuBouton(b) + (b.detail && !b.refus ? ` data-bulle="${esc(b.detail)}"` : '');
+      });
+    return `<div class="reglage-du-jet" data-element="choix" data-id="${esc(e.id)}">${esc(e.libelle)}${options}</div>`;
+  }).join('');
 }
 
 /** Chaque jet garde sa zone, chaque décision garde son Jeu. Les décisions sans dé (par exemple l'ordre
@@ -108,7 +150,11 @@ export function fenetreDeCombat(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote): s
       + panneau(tour.zones.map((cle) => partie(cle)).join(''));
   }
   const [premier, ...suite] = jets;
-  const contexte = partie(etape) + partie(corps, contenu.filter((e) => e.type !== 'jet'));
+  const attaque = contenu.some((e) => e.id === 'arme');
+  // Un tir sans jet de défense a une cible mais aucun opposant à inventer.
+  const vise = (e: Element) => attaque && suite.length === 0 && e.id === 'cible';
+  const contexte = partie(etape) + partie(corps, contenu.filter((e) => e.type !== 'jet' && !vise(e)));
+  const options = zone(reglages, reglagesDuJet(z[reglages] ?? [], d));
   const [avis, apercu, offres, rapides] = tour.zones;
   const fin = z[offres]?.flatMap((c) => c.valeurs).find((b) => b.touche === 'fin_de_tour');
   const autres = (z[offres] ?? []).flatMap((c) => {
@@ -118,10 +164,10 @@ export function fenetreDeCombat(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote): s
   const aDroite = suite.map((j) => campDuJet(j, d)).join('');
   const places = {
     gauche: zone(corps, campDuJet(premier, d)),
-    centre: contexte + (aDroite ? partie(reglages) : ''),
-    droite: zone(corps, aDroite) || partie(reglages),
+    centre: contexte + (aDroite || attaque ? options : ''),
+    droite: zone(corps, aDroite) || (attaque ? partie(corps, contenu.filter(vise)) : options),
   };
-  const panneau = fenetreDuBas(titre, places, [partie(gestes)], { classe: 'duel' });
+  const panneau = fenetreDuBas(titre, places, [partie(gestes)], { classe: attaque ? 'duel attaque' : 'duel' });
   const infos = partie(avis) + partie(apercu) + partie(offres, autres) + partie(rapides);
   return `<div class="barre-du-tour fenetre-du-tour">${infos}${panneau}${zone(offres, finDuTour(fin, d))}</div>`;
 }

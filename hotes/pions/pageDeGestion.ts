@@ -10,6 +10,8 @@ import { cadre, esc, onglets } from '../kit/kit';
 import { commerce, lieuDeCommerce, suiteDuCommerce, repriseDuMarche, type Commerce } from '../kit/commerce';
 import { halteDeNuit } from '../kit/nuit';
 import { routeDeVoyage } from '../kit/route';
+import { bordDuNavire } from '../kit/bord';
+import { dossier } from '../kit/dossier';
 import { etapeDuComptoir } from '../kit/comptoir';
 import { menuDePartie } from '../kit/menuDePartie';
 import { glose, rubrique } from '../kit/textes';
@@ -50,10 +52,20 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote) {
 
   let lieu: Extract<Vue, { type: 'lieu' }> | undefined;
   let negoce: { type: Commerce; page: Extract<Vue, { type: 'panneau' }>; selection: string } | undefined;
+  let escale: Extract<Vue, { type: 'panneau' }> | undefined;
+  let postes = false;
+  let marin = '';
   let selection: { membre?: string; service?: string } = {};
   const taille = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => ajusterLaScene(720));
   vue.addEventListener('click', (ev) => {
     if (combatOuvert()) return;
+    const bord = (ev.target as Element).closest<HTMLElement>('[data-bord], [data-bord-heros]');
+    if (bord && escale && !bord.matches(':disabled')) {
+      if (bord.dataset.bord) postes = bord.dataset.bord === 'postes';
+      if (bord.dataset.bordHeros) marin = bord.dataset.bordHeros;
+      afficher(escale);
+      return;
+    }
     if (negoce) {
       const cible = (ev.target as Element).closest<HTMLElement>('[data-negoce]');
       if (cible && !cible.matches(':disabled') && !cible.closest('[inert]')) {
@@ -75,6 +87,9 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote) {
   const afficher = (v: Vue): void => {
     taille?.disconnect();
     lieu = v.type === 'lieu' ? v : undefined;
+    escale = v.type === 'panneau' ? v : undefined;
+    if (escale?.disposition !== 'voyage') postes = false;
+    if (!escale) marin = '';
     if (v.type === 'onglets' || v.type === 'gestion') selection = {};
     const avis = v.refus ? glose({ texte: esc(v.refus), variante: 'avertissement' }) : '';
     const message = avis ? `<div class="refus" role="alert">${avis}</div>` : '';
@@ -84,7 +99,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote) {
       if (type) negoce = { type, page: v, selection: negoce?.type === type ? negoce.selection : '' };
       if (type || bas) {
         vue.innerHTML = negoce ? lieuDeCommerce(negoce.type, negoce.page.zones, dessins, negoce.selection, message, bas)
-          : repriseDuMarche(bas);
+          : repriseDuMarche(bas, dessins);
         if (bas) {
           vue.querySelectorAll<HTMLElement>('.commerce .scene-fixe > :not(.marchandage)').forEach((el) => { el.inert = true; });
           (vue.querySelector<HTMLElement>('.marchandage [data-jeu].armee:enabled') ?? vue.querySelector<HTMLElement>('.marchandage [data-jeu]:enabled'))?.focus();
@@ -94,6 +109,13 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote) {
       }
     }
     negoce = undefined;
+    const fiche = v.type === 'panneau' ? v.zones : v.type === 'onglets' && !('membres' in v.contenu) ? v.contenu : null;
+    const bien = fiche && dossier(fiche, dessins, message);
+    if (bien) {
+      vue.innerHTML = bien;
+      taille?.observe(vue.querySelector('.ecran-plein')!);
+      return poserLaVue(vue, 720);
+    }
     if (v.type !== 'onglets') {
       cadence.replaceChildren();
       if (v.type === 'repos') { vue.replaceChildren(); return; }
@@ -111,7 +133,9 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote) {
         return poserLaVue(vue, 720);
       }
       if (v.type === 'panneau') {
-        const trajet = halteDeNuit(v.zones, dessins, v.disposition, message)
+        const disposition = postes ? 'postesDeBord' : v.disposition ?? '';
+        const trajet = bordDuNavire(v.zones, dessins, disposition, message, marin)
+          || halteDeNuit(v.zones, dessins, v.disposition, message)
           || routeDeVoyage(v.zones, dessins, v.disposition ?? '', message);
         if (trajet) {
           vue.innerHTML = trajet;
