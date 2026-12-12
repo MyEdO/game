@@ -817,10 +817,12 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             Les fiches de PNJ et du catalogue (`hotes/pions/ficheDePnj.ts`) rendent le profil et les
                             sections. Le texte, le Markdown et la vue imprimée lisent les mêmes données de la fiche
                             (`src/hote/ficheDePnj.ts`). L'Atelier (`hotes/pions/pageDAtelier.ts`) affiche l'encadré en
-                            Alegreya. L'impression et la copie Word emportent la charte Georgia de la v1 (`7ce0a72a6`,
+                            Alegreya. Dans `projets/atelier-pnj/construire.mjs`, `atelier-classique` choisit la palette
+                            claire de la v1 et `atelier` garde les cadres communs. L'impression et la copie Word emportent la charte Georgia de la v1 (`7ce0a72a6`,
                             `SBI`) par `hotes/kit/encadreImprime.ts`. À 196 mm de large, au-delà de 60 % des 283 mm utiles,
-                            la fiche passe en paysage sur deux colonnes. Après construction, `node scripts/recette/impression-atelier.mjs`
-                            contrôle les deux formats dans `dist/impression-atelier/`. Les maquettes le chargent
+                            la fiche passe en paysage sur deux colonnes. La recette `node scripts/recette/impression-atelier.mjs`
+                            compare les encadrés des deux thèmes et écrit leurs PDF dans `dist/impression-atelier/`.
+                            Les maquettes chargent le kit
                             en paquet (`hotes/godot/cibles/propositions/sources/paquet-du-kit.ts`, sous
                             `globalThis.Kit`, #5236), y lisent les textures et la table des cadres (`CADRES` d'`ecran.ts`) et l'interprète des gabarits (`monterLeGabarit`), et leur `gestes.css`
                             importe les feuilles que `kit.css` importe.

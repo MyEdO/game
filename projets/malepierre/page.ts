@@ -94,19 +94,21 @@ export function demarrer(racine: HTMLElement, stockage: Stockage | null, graine:
     const aucun = !membres.some((h) => !h.dead);
     const repos = gesteDuRepos(etat);
     const bataille = refusDeLivrer(etat);
-    const raisons: Record<Geste, string | null> = { bataille, dormir: repos.refus, bourg: null, interlude: null };
-    const geste = (id: Geste) => ({ id, libelle: t(GESTES[id]), refus: raisons[id] ?? (id !== 'bataille' && aucun ? '' : null) });
+    const sansMembre = aucun ? '' : null;
+    const raisons: Record<Geste, string | null> = {
+      bataille, dormir: repos.refus ?? sansMembre, bourg: sansMembre, interlude: sansMembre,
+    };
     if (fonder) {
       const zones = zonesDeLaFondation();
       return afficher(panneau !== null
         ? { type: 'panneau', zones: { ...zones, 'journal.lignes': lignes }, refus }
-        : { type: 'gestion', zones, geste: geste('bataille'), refus });
+        : { type: 'gestion', zones, geste: { id: 'bataille', libelle: t(GESTES.bataille), refus: bataille }, refus });
     }
     afficher({
       type: 'onglets', refus, onglet,
       ouvrir: bouton('recruter', t('ecran.groupe.recruter'), { creation: { geste: 'ouvrir', args: [] } }),
-      gestes: (Object.keys(GESTES) as Geste[]).map(geste),
-      onglets: (Object.keys(ONGLETS) as Onglet[]).map((id) => [id, t(ONGLETS[id])]),
+      gestes: Object.entries(GESTES).map(([geste, cle]) => ({ id: geste, libelle: t(cle), refus: raisons[geste as Geste] })),
+      onglets: Object.entries(ONGLETS).map(([onglet, cle]) => [onglet, t(cle)]),
       contenu: onglet === 'bande'
         ? { membres, bourseDe: (c) => formatMoney(totalDesBourses([c])) }
         : { ...ecranDe(o, panneau), 'journal.lignes': lignes },

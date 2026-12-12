@@ -1,20 +1,30 @@
-// Après la construction de l'Atelier, exécuter node scripts/recette/impression-atelier.mjs.
+// Exécuter node scripts/recette/impression-atelier.mjs.
 // Deux chartes, aperçu Alegreya et impression Georgia. MyEdO/game#5236, #5817
 import assert from 'node:assert/strict'
-import { mkdirSync } from 'node:fs'
+import { construireUnePage } from '../web/construire-une-page.mjs'
 import { fileURLToPath } from 'node:url'
 import { lancerLeNavigateurEpingle } from './navigateur.mjs'
 
 const sortie = new URL('../../dist/impression-atelier/', import.meta.url)
-mkdirSync(sortie, { recursive: true })
+
 const navigateur = await lancerLeNavigateurEpingle({ args: ['--allow-file-access-from-files'] })
-try {
+async function controler(theme) {
+  const dossier = new URL(theme + '/', sortie)
+  await construireUnePage({
+    racine: fileURLToPath(new URL('../../projets/atelier-pnj', import.meta.url)),
+    sortie: fileURLToPath(dossier),
+    facade: 'atelier.ts',
+    entree: 'page.ts',
+    titre: 'Atelier des PNJ',
+    theme,
+  })
+  const empreintes = []
   const page = await navigateur.newPage({ viewport: { width: 1440, height: 980 } })
   const erreurs = []
   page.on('pageerror', (e) => erreurs.push(e.message))
   page.on('requestfailed', (r) => erreurs.push(r.url()))
   await page.addInitScript(() => { window.print = () => window.dispatchEvent(new Event('beforeprint')) })
-  await page.goto(new URL('../../dist/atelier-pnj/recette.html', import.meta.url).href)
+  await page.goto(new URL('recette.html', dossier).href)
   await page.locator('[data-a="onglet"][data-k="identite"]').click()
   await page.locator('[data-a="nom"]').fill('Greta Holzmann')
   await page.locator('[data-a="description"]').fill('Une ratière qui connaît les égouts du quartier des docks.')
@@ -46,7 +56,8 @@ try {
     assert.equal(await imprime.locator('h3').textContent(), 'Greta Holzmann')
     assert.deepEqual(await imprime.locator('td').allTextContents(), await fiche.locator('td').allTextContents())
     assert.equal(await imprime.locator('[data-apercu], button, input').count(), 0)
-    await page.pdf({ path: fileURLToPath(new URL(nom, sortie)), format: 'A4', preferCSSPageSize: true })
+    empreintes.push(await imprime.evaluate((el) => el.outerHTML))
+    await page.pdf({ path: fileURLToPath(new URL(nom, dossier)), format: 'A4', preferCSSPageSize: true })
     await page.emulateMedia({ media: 'screen' })
   }
   await page.locator('.autres-gestes summary').click()
@@ -57,6 +68,12 @@ try {
   await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')))
   await verifier('fiche-longue.pdf', true)
   assert.deepEqual(erreurs, [])
+  await page.close()
+  return empreintes
+}
+
+try {
+  assert.deepEqual(await controler('atelier'), await controler('atelier-classique'))
 } finally {
   await navigateur.close()
 }

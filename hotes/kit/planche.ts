@@ -57,6 +57,7 @@ import { caseACocher, champ, installerLesListesAChoisir, listeAChoisir, segments
 import { installerLesSurvols } from './survols';
 import { dialogue } from './dialogues';
 import { ecran, fenetreDuBas, fondDeCarton, issueAuxPlaces, rondDeFin } from './ecran';
+import { encadreImprime } from './encadreImprime';
 import { fiche } from './fiche';
 import { etiquette, glose, ligne, nom, rubrique, sousTitre, titre } from './textes';
 
@@ -197,6 +198,11 @@ const pages = (D: Dessins) => feuille('Pages et survols', 'bois',
 
 /** L'écran de gestion et la fiche d'un personnage, réduits de moitié : la réduction tient l'écran, fixe, dans sa scène. */
 const ecrans = (D: Dessins) => feuille('Écrans', 'bois',
+  suite(piece('encadreImprime({ nom, colonnes, rubriques })', encadreImprime({
+    nom: 'Greta Holzmann', sousTitres: ['Ratière'],
+    colonnes: [['M', 4], ['CC', 33], ['CT', 34], ['F', 30], ['E', 35], ['I', 32], ['Ag', 36], ['Dex', 30], ['Int', 30], ['FM', 31], ['Soc', 30], ['B', 12]],
+    rubriques: [{ titre: 'Traits', lignes: [{ libelle: 'Vision nocturne', texte: 'Voit dans la pénombre.' }] }],
+  }))),
   suite(piece("ecran({ nom, cadres: fiche({ identite, bande, gauche, droite }), socle, fermer })", `<div style="width:640px;height:360px;overflow:hidden"><div style="width:1280px;height:720px;transform:scale(.5);transform-origin:0 0">${ecran({
     nom: 'Bjorn', fermer: D.fermer,
     cadres: fiche({

@@ -31,5 +31,5 @@ export function encadreImprime(f: EncadreImprime): string {
     return `<p style="${STYLE.sh}">${esc(titre)}</p><div style="${STYLE.sec}">${contenu}</div>`;
   }).join('');
   const source = f.source ? `<div style="${STYLE.src}">${esc(f.source)}</div>` : '';
-  return `<div style="${STYLE.box}">${entete}${tableau}${corps}${source}</div>`;
+  return `<div data-primitive="encadreImprime" style="${STYLE.box}">${entete}${tableau}${corps}${source}</div>`;
 }
