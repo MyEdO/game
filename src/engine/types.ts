@@ -1864,6 +1864,9 @@ export interface Combatant {
   /** Maniement de deux armes (LDB 10 l.767-773) : pénalité à TOUTES ses défenses jusqu'au début de son
    *  prochain Tour, lue sur la capacité du talent (`CombatFeature.dualStrikeDefense`). */
   dualStrikeDefensePenalty?: number;
+  /** L'`uid` du bouclier dont il a frappé : celui-là ne sert plus de bouclier (`bouclierQuiAFrappe`) jusqu'au début de
+   *  son prochain Tour. CRB 087 l.40 */
+  bouclierAFrappe?: string;
   /** Action Viser engagée : la rangée `viser` s'applique au PROCHAIN tir tant que la dernière action reste
    *  « viser » (LDB 14 l.61). */
   aiming?: boolean;

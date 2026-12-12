@@ -114,13 +114,9 @@
       "book": "livre-de-base",
       "page": 298
     },
-    "passive": [
-      {
-        "op": "weaponRollMod",
-        "phase": "paradeDuDefenseur",
-        "drMod": 1
-      }
-    ]
+    "capabilities": {
+      "bonusDOpposition": true
+    }
   },
   {
     "id": "devastatrice",
@@ -500,7 +496,21 @@
     ],
     "capabilities": {
       "withheldOnRestraint": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 304,
+          "note": "CRB 086 l.202 : absente des Weapon Qualities ; LDB 62 l.266 ; Clément #1816 2026-09-18 : « Si des régles sont dans le LDB mais plus dans la V5, elles ne doivent pas etre \"converti\". »"
+        },
+        "passive": [],
+        "capabilities": {}
+      }
+    ]
   },
   {
     "id": "perforante",
@@ -537,7 +547,20 @@
     },
     "capabilities": {
       "pushback": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 304,
+          "note": "CRB 086 l.202 : absente des Weapon Qualities ; LDB 62 l.274 ; Clément #1816 2026-09-18 : « Si des régles sont dans le LDB mais plus dans la V5, elles ne doivent pas etre \"converti\". »"
+        },
+        "capabilities": {}
+      }
+    ]
   },
   {
     "id": "piege-lame",
@@ -634,6 +657,19 @@
         "phase": "attaque",
         "flatMod": 10
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 304,
+          "note": "CRB 086 l.202 : absente des Weapon Qualities ; LDB 62 l.292 ; Clément #1816 2026-09-18 : « Si des régles sont dans le LDB mais plus dans la V5, elles ne doivent pas etre \"converti\". »"
+        },
+        "passive": []
+      }
     ]
   },
   {
@@ -649,7 +685,37 @@
     },
     "capabilities": {
       "parryAP": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "subType": "armure",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "087",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "shield",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 3,
+              "sum": "5b5c1935dd72e69a"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 306,
+          "note": "CRB 087 l.32-40 ; LDB 62 l.296"
+        },
+        "capabilities": {
+          "paDeBouclier": true
+        }
+      }
+    ]
   },
   {
     "id": "rapide",
@@ -855,6 +921,23 @@
         "phase": "paradeDuDefenseur",
         "drMod": -1
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 304,
+          "note": "CRB 086 l.220 ; CRB 086 l.300"
+        },
+        "capabilities": {
+          "beats": [
+            "defensive"
+          ]
+        }
+      }
     ]
   },
   {
@@ -917,6 +1000,19 @@
         "op": "weaponDamageMod",
         "chargeGated": true
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 304,
+          "note": "CRB 086 l.202 : absente des Weapon Qualities ; LDB 62 l.319 ; Clément #1816 2026-09-18 : « Si des régles sont dans le LDB mais plus dans la V5, elles ne doivent pas etre \"converti\". »"
+        },
+        "passive": []
+      }
     ]
   },
   {
@@ -928,7 +1024,8 @@
     "desc": "Les armes Imprécises sont difficiles à manier car elles sont lourdes ou bien il est difficile de viser avec. Subissez une pénalité de -1 DR quand vous utilisez l'arme pour attaquer. Une arme Imprécise ne peut jamais être également Précise (Imprécise prend le dessus).",
     "source": {
       "book": "livre-de-base",
-      "page": 299
+      "page": 299,
+      "note": "LDB 62 l.323 ; CRB 086 l.256-258"
     },
     "passive": [
       {
@@ -939,7 +1036,7 @@
     ],
     "capabilities": {
       "beats": [
-        "precise"
+        "pointue"
       ]
     }
   },
@@ -984,7 +1081,21 @@
       "beats": [
         "rapide"
       ]
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 304,
+          "note": "CRB 086 l.202 : absente des Weapon Qualities ; LDB 62 l.331 ; Clément #1816 2026-09-18 : « Si des régles sont dans le LDB mais plus dans la V5, elles ne doivent pas etre \"converti\". »"
+        },
+        "passive": [],
+        "capabilities": {}
+      }
+    ]
   },
   {
     "id": "recharge",

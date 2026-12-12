@@ -92,6 +92,10 @@ export function memoParVersion<T>(cle: CleDeDataset | readonly CleDeDataset[], c
   };
 }
 
+/** Une entrée d'un dataset sans `variants` : l'entrée d'un dataset à variantes (`options.variantes`) se lit effective,
+ *  sous un catalogue (`entreeDe`), jamais par un index de sa base. */
+type SansVariantes<T> = [T] extends [{ readonly variants?: infer V }] ? (unknown extends V ? unknown : never) : unknown;
+
 /**
  * INDEX VIVANT par un CHAMP quelconque (libellé, libellé minuscule, Vent, manœuvre octroyée…) : rend
  * l'ACCESSEUR, jamais la `Map` — l'index se reconstruit tout seul à la première lecture qui suit une
@@ -101,7 +105,7 @@ export function memoParVersion<T>(cle: CleDeDataset | readonly CleDeDataset[], c
  */
 export function indexParChamp<T, K>(
   cle: CleDeDataset,
-  entrees: readonly T[],
+  entrees: readonly T[] & SansVariantes<T>,
   clef: (e: T) => K | undefined,
 ): (k: K | null | undefined) => T | undefined {
   const index = memoParVersion(cle, () => {
@@ -123,7 +127,7 @@ const INDEX_PAR_ID = new WeakMap<readonly unknown[], { cle: CleDeDataset; index:
  *  le MÊME index. */
 export function indexParId<T extends { id: string }>(
   cle: CleDeDataset,
-  entrees: readonly T[],
+  entrees: readonly T[] & SansVariantes<T>,
 ): (id: string | null | undefined) => T | undefined {
   let lu = INDEX_PAR_ID.get(entrees);
   if (!lu) INDEX_PAR_ID.set(entrees, (lu = { cle, index: indexParChamp(cle, entrees, (e) => e.id) }));

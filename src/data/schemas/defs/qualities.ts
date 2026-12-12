@@ -7,6 +7,7 @@ import { refs } from '../grammaire/ref';
 
 export const file = 'qualities.json';
 export const famille = 'entite';
+export const VARIANT_RESOLVED_FIELDS = ['source', 'descRef', 'subType', 'capabilities', 'passive'] as const;
 
 /** LDB 60, LDB 62–63 */
 export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
@@ -42,6 +43,10 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   crewedTeam: z.number().optional(),
   /** Protectrice : Indice PA en opposant. */
   parryAP: z.boolean().optional(),
+  /** CRB 087 l.32-40 */
+  paDeBouclier: z.boolean().optional(),
+  /** LDB 62 l.240 ; CRB 086 l.218-220 ; CRB 087 l.34 */
+  bonusDOpposition: z.boolean().optional(),
   /** Léger −1 / Volumineux +1 Encombrement. LDB 60 */
   encDelta: z.number().optional(),
   /** Flexible : superposition sous une couche non Flexible. LDB 63 */
@@ -83,6 +88,8 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   explosion: { label: 'Explosion' },
   crewedTeam: { label: 'Équipe de servants', hint: 'Pénalité par Défaut redoublé du sous-effectif' },
   parryAP: { label: 'Armure de parade' },
+  paDeBouclier: { label: 'Bouclier', hint: 'L’Indice compte en PA, +1 DR en opposant, une seule fois' },
+  bonusDOpposition: { label: '+1 DR en opposant', hint: 'Arme tenue : +1 DR au Test de Corps à corps qui oppose une attaque, une seule fois' },
   encDelta: { label: 'Variation d’Encombrement' },
   layerable: { label: 'Superposable' },
   apIgnoredOnEven: { label: 'Armure ignorée sur un résultat pair' },
@@ -131,10 +138,11 @@ const doc = document(
     codex: { keys: ['qualities'] },
     edit: { dataset: 'qualities' },
   },
-  { exiges: ['desc', 'source'], espace: { marqueurs: ['aspect'] } },
+  { exiges: ['desc', 'source'], variantes: VARIANT_RESOLVED_FIELDS, espace: { marqueurs: ['aspect'] } },
 );
 
 export const schema = doc.schema;
 export const meta = doc.meta;
 
 export const exposition = doc.exposition;
+export const cles = doc.cles;
