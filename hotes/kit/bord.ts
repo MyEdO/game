@@ -64,7 +64,7 @@ export function bordDuNavire(z: ZonesDuBord, d: DessinsDeLHote, disposition: str
     const largeur = semaine ? 218 : 158;
     const aide = b.refus ?? b.detail ?? '';
     return `<div class="poste-du-bord" ${place([pos[0] - largeur / 2, pos[1], largeur, 108])}>
-      ${plaque(`<span class="tenants">${visages || '⚓'}</span><b class="gothique">${esc(b.libelle)}</b><small>${esc(texte)}</small>`,
+      ${plaque(`<span class="tenants">${visages || d.icone('voyage/ancre')}</span><b class="gothique">${esc(b.libelle)}</b><small>${esc(texte)}</small>`,
         gesteDuBouton(b) + ` aria-pressed="${b.presse}"`, { taille: 'petite', armee: b.presse, fermee: b.refus !== null, titre: esc(aide) })}</div>`;
   };
   const postes = boutons(actif, base);
