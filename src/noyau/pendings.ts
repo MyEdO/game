@@ -293,7 +293,7 @@ export interface PendingTest extends CibleMesuree {
    *  franchissent pas la modale : leur porte est `bandeTriggeredTest`, qui les tient au site. Une
    *  branche qui les exige (op `fall` d'un Critique de coque) lève à la reprise plutôt que de tirer
    *  une hauteur sur une coque absente. */
-  subi?: { casterId?: string; label?: string; source?: EffectSource; auteurId?: string | null; drDIncantation?: number };
+  subi?: Pick<OpsCtxGele, 'critiqueId' | 'origineDuCoup' | 'location'> & { casterId?: string; label?: string; source?: EffectSource; auteurId?: string | null; drDIncantation?: number };
   /** Branches du Test : des FLOWS (le nœud `test` du Flow ; `Effect.test` y est normalisé). */
   onSuccess?: Flow;
   onFailure?: Flow;
@@ -1536,6 +1536,8 @@ export type Cloture =
   | { verbe: 'effetsProgrammes'; restants: ScheduledEffect[] }
   | { verbe: 'reprendreEntretienDesRounds'; reprise: import('./outOfCombatUpkeep').RepriseEntretienDesRounds }
   | { verbe: 'reprendreEntretienDeLHorloge'; minutes: number; apresLesRounds?: true }
+  /** CRB 037 l.55. Le Test à cette échéance suit l'entretien, puis le reste de l'attente suit le Test. */
+  | { verbe: 'poursuivreLAttente'; minutes: number; echeance?: { heros: string[]; temperature: { id: Id<'temperature'>; volet: import('../engine/exposure').ExposureKind; difficulte: Difficulty } } }
   /** Suite du tour de campagne après l'entretien de son temps (`tourDeCampagne.ts`), `morts` : les membres des compagnies
    *  morts avant son pas. MyEdO/game#5753 ; MyEdO/game#5959 */
   | { verbe: 'reprendreLeTour'; morts: readonly string[] }
@@ -1574,6 +1576,8 @@ export type Cloture =
   /** Reste d'une pile de Flow d'effet déclenché, rejoué par le walker de COMBAT (`runCombatFlow`) sur
    *  sa cible et avec le contexte porté de sa pile. */
   | { verbe: 'reprendreFlowDeCombat'; flow: Flow; cibleId: string; ctx: OpsCtxPorte; label: string }
+  /** CRB 038 l.72+76. Les PB supplémentaires et le solde de la Blessure suivent ses Tests. */
+  | { verbe: 'cloreLeCritique'; cibleId: string; critiqueId: string; auteurId: string | null; label: string; location: HitLocation; pertes: GameOp[]; rechute?: number }
   /** Après-coup d'un coup appliqué (`combatFlow.jouerLApresCoup`), confié à l'étape que son application a poussée
    *  et qui attend (`combatFlow.applyAttackResult`). */
   | { verbe: 'apresCoup'; queue: QueueDuCoup };
@@ -1616,7 +1620,8 @@ export type ChuteDispersee =
   | { genre: 'armeDesarmee'; objet: ItemInstance };
 
 /** La Dispersion en attente de ses dés : le lanceur et la cible, les dés de distance et leur unité, le plafond de la
- *  distance en mètres, la direction déjà tombée, et ce qui tombe à l'arrivée. LDB 14 l.142-151 ; CRB 036 l.257-259 */
+ *  distance en mètres, la direction déjà tombée ou choisie, la distance choisie en `unite`, et ce qui tombe à l'arrivée.
+ *  LDB 14 l.142-151 ; CRB 036 l.257-259 ; LDB 10 l.306 */
 export interface DispersionDifferee {
   depuis: Pt;
   vers: Pt;
@@ -1624,14 +1629,19 @@ export interface DispersionDifferee {
   unite: 'm' | 'pieds';
   plafondM?: number;
   direction?: number;
+  distancePosee?: number;
   chute: ChuteDispersee;
 }
 
-/** Le désarmement dont l'attaquant décide la saisie en l'air (`combatFlow`, étape `saisieEnLAir`). CRB 021 l.195 */
+/** Le désarmement dont l'attaquant décide l'issue : la saisie en l'air (étape `saisieEnLAir`), ou, au Désarmer, la marge
+ *  du Test opposé gagné et la distance déjà choisie (étapes `issueDuDesarmer`, `directionDuDesarmer`). CRB 021 l.195 ;
+ *  LDB 10 l.306 */
 export interface DesarmementEnSuspens {
   attaquantId: string;
   porteurId: string;
   arme: Weapon;
+  marge?: number;
+  distance?: number;
 }
 
 /** Paramètres SÉRIALISABLES de la conséquence d'une étape (jamais de closure — coop : le pending est
@@ -1641,6 +1651,7 @@ export interface DesarmementEnSuspens {
 export interface CascadeStepMeta {
   [key: string]: number | string | boolean | string[] | ModLine[] | LigneDeDR[] | Flow | GameOp[] | OpsCtxPorte | Cloture[]
     | OpposedFreeze | FreeAttackFreeze | BladeTrapFreeze | ManeuverDefenseFreeze | IdentitesDuChoix | EffectSource
+    | PendingHeal | PendingSurgery
     | import('./verdictsDInterlude').CibleDeDressage | import('./restFlow').RepriseDuRepos | import('./recolte').EtatDeRecolte | ColonnesDeMutation
     | readonly import('./bourseFlow').ObjetsDuPrix[] | readonly import('./etatsDesLieux').FretDuPrix[]
     | DispersionDifferee | DesarmementEnSuspens | readonly DeclarationDeContreSort[] | undefined;
@@ -1692,6 +1703,8 @@ export interface CascadeStepMeta {
   rangeeDeLIncident?: string;
   /** LDB 85 l.106 ; CRB 115 l.338 */
   apprentissageDeDressage?: import('./verdictsDInterlude').CibleDeDressage;
+  /** CRB 038 l.19. Test validé dont la conséquence attend le d10 de Maladresse. */
+  soinEnMaladresse?: PendingHeal | PendingSurgery;
   /** La suite dont l'étape `valeurLieeDe` tire un dé de valeur liée (`combatEffects.lierLaSuite`), NON liée, jouée liée
    *  à la chute du dernier dé de sa grappe par `jouerLesClotures`. MDG 15 l.245 */
   valeursALier?: [ClotureALier];
@@ -1872,6 +1885,7 @@ export interface BatchParticipant extends RollParticipant {
   target: number;
   /** Détail additif de la rangée (affichage) : Soutien, États, passifs — toutes NOMMÉES. */
   mods?: ModLine[];
+  modsDR?: LigneDeDR[];
   /** ÉCRÊTAGE réellement subi par `target` aux bornes de `TestPolicy` (`engine/tests.clampTarget`),
    *  mesuré à la construction — la rangée le NOMME (« plafond 99 ») au lieu de l'avouer « autres ». */
   clamped?: number;
@@ -2129,6 +2143,7 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
    *  PAS une Difficulté (dérive MSRC 7 l.38, hors de contrôle l.41, −5 cumulatif du redressement l.40)
    *  se nomme ICI : aucun +N anonyme dans la cible. La Difficulté, elle, voyage dans `difficulty`. */
   mods?: ModLine[];
+  modsDR?: LigneDeDR[];
   /** Cible EFFECTIVE (difficulté déjà appliquée → Test « +0 » sur `target`). Absent → étape sans jet. */
   target?: number;
   /** ÉCRÊTAGE réellement subi par `target` aux bornes de `TestPolicy` (`engine/tests.clampTarget`) —
@@ -2369,6 +2384,8 @@ export interface PendingCascade extends MultiPending<CascadeStep> {
   travelHalt?: boolean;
   /** Reprend le passage au combattant suivant à la clôture des Tests de fin de Tour. */
   turnBoundary?: boolean;
+  /** Le début de l'entretien a déjà joué. Reprendre au jet de mortalité après les Résistances. CRB 042 l.53-55 */
+  mortaliteDuRound?: { round: number; lignes: EntreeDuJournal[] };
   /** Cascade de PEUR de FIN de Round (combat) : à sa fermeture, le store ré-appelle `resolveRoundBoundary`
    *  pour enchaîner sur la pause de début de Round (la Peur est marquée testée ce Round). */
   roundBoundary?: boolean;
@@ -2401,7 +2418,7 @@ export interface PendingCascade extends MultiPending<CascadeStep> {
    *  CHAQUE nuit reste sa PROPRE cascade influençable (patron #253, jamais un jet pré-résolu) ; la nuit
    *  N+1 ne peut PAS être pré-construite avant que la nuit N soit validée (l'entretien du jour N+1 lit
    *  l'état MUTÉ par la nuit N — compteurs de faim/soif, jours de maladie…). */
-  restNights?: { p: import('./restFlow').PendingRest; nightsLeft: number };
+  restNights?: { p: import('./restFlow').PendingRest; nightsLeft: number; auCoucher?: import('./contagion').ContagionSpec[] };
   /** SUITE confiée à la séquence quand aucune de ses étapes ne la fait attendre (#5904, `combatEffects.confierLaSuite`) :
    *  jouée à sa clôture (`dispatchCascadeDone`), slot libre, avant la reprise de la pile ; elle voyage avec ses bornes
    *  (`cascade.fusionnerLesBornes`). */
@@ -2413,6 +2430,8 @@ export interface PendingCascade extends MultiPending<CascadeStep> {
  *  (combat ⇄ groupe, cf. combatOrParty). `intBonus` figé à l'ouverture. La CHIRURGIE n'est pas un
  *  mode de pendingHeal : c'est une opération « armée » sur l'infirmerie (noyau/medicFlow). */
 export interface PendingHeal {
+  /** Dé dont le joueur retient les unités au lieu du DR. CRB 021 l.680 */
+  unitesDuJet?: number;
   healerId: string;
   healerName: PlayerText;
   targetId: string;
@@ -2441,14 +2460,11 @@ export interface PendingHeal {
   plaie?: IdDePlaieDeLOperation;
 }
 
-/** Chirurgie (Test ÉTENDU multi-passes, LDB 10 l.184 / 12 l.200) — le Test de Médecine d'UNE passe,
- *  DIFFÉRÉ en modale INFLUENÇABLE (« un jet = une modale ») : le chirurgien peut être un HÉROS, qui
- *  dépense Chance/Pacte/Résilience sur SON jet (PNJ → `actorIn` introuvable → influence no-op, comme
- *  `PendingHeal`). Calque `PendingHeal` (jet du soigneur) + `PendingExtendedTest` (cumul du DR). Le cumul
- *  et la sélection patient/Critique vivent sur `medic.surgery` (état de setup) ; chaque passe inflige
- *  1d10 PB + 1 Hémorragie à la validation (`jetValider('chirurgie')`). `drCible/cumDR` sont recopiés de
- *  `medic.surgery` à l'ouverture de la passe (affichage DrBar dans la modale). */
+/** CRB 038 l.27+88 ; LDB 10 l.184. Le Test simple n’a pas de cumul. */
 export interface PendingSurgery extends PendingBase {
+  /** Dé dont le joueur retient les unités au lieu du DR. CRB 021 l.680 */
+  unitesDuJet?: number;
+  test?: TestDeSoin;
   healerId: string; // chirurgien (héros → influence ; PNJ → no-op)
   targetId: string; // patient opéré
   /** La ligne de la passe, figée à son ouverture sur l'opération armée (`rollLine`, Soutien LDB 12 compris) : ce que
@@ -2461,6 +2477,6 @@ export interface PendingSurgery extends PendingBase {
   roll: number | null; // null tant que pas lancé (Chance possible ensuite)
   success: Verdict;
   sl: DR; // DR de la passe
-  drCible: number; // DR cumulé cible (LDB 10) — recopié de medic.surgery (DrBar)
-  cumDR: number; // DR cumulé courant — recopié de medic.surgery (DrBar)
+  drCible?: number; // DR cumulé cible (LDB 10) — recopié de medic.surgery (DrBar)
+  cumDR?: number; // DR cumulé courant — recopié de medic.surgery (DrBar)
 }

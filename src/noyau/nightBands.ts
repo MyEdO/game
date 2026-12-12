@@ -40,14 +40,15 @@ import {
 } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
-import { exposureCoatMods, isWeatherWarded, sealskinDR, type ExposureKind } from '../engine/exposure';
+import { drDExposition, exposureCoatMods, isWeatherWarded, sealskinDR, type ExposureKind } from '../engine/exposure';
 import { hasCapability } from '../engine/capabilities';
 import { temperatureDef } from '../engine/travelStages';
 import { ligneDeTexte } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { t } from '../i18n';
 import type { StakeRef } from '../data';
-import { ouvertParSaRegle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { coeurDeLaPartie, ouvertParSaRegle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { type Applique } from '../engine/faits';
 
 /** Discriminant d'ENTRÉE DE RÈGLE d'une étape de nuit, lu dans son `meta` : la maladie et son symptôme
@@ -258,9 +259,11 @@ export function nextExposureWave(band: CascadeStep): BuiltCascadeStep[] {
  */
 export function exposureWaveBand(
   heros: readonly Combatant[],
-  { route, id = route, volet, difficulte, vagues, stake, pont, temperature, etape }: {
+  { route, id = route, volet, difficulte, vagues, stake, pont, temperature, etape, differeLaSuite, auRepos }: {
     route: (typeof EXPOSURE_BAND_KINDS)[number]; id?: string; volet: ExposureKind; difficulte: Difficulty; vagues: number; stake: StakeRef; pont?: string;
-    temperature?: Id<'temperature'>; etape: { abri: boolean } | null;
+    temperature?: Id<'temperature'>; etape: { abri: boolean } | null; differeLaSuite?: true;
+    /** La scène peut emprunter la bande de nuit sans que le groupe se repose. CRB 100 l.46 */
+    auRepos?: boolean;
   },
   cat: Catalogue,
 ): { bande: BuiltCascadeStep[]; applique: Applique } {
@@ -279,8 +282,12 @@ export function exposureWaveBand(
     const st = monoStep({
       id: `${id}-${h.id}`, kind: route, actor: h, icon: 'repos/froid',
       label: stepPrecision(t('step.exposition'), t(volet === 'froid' ? 'step.froid' : 'step.chaleur')),
-      difficulty: equipement ? easeDifficulty(difficulte, -manquantes * equipement.cransParPieceManquante) : difficulte, stake,
-      ligne: { test: { skill: { id: 'resistance' } }, surLaCible: equipement?.cransParPieceManquante ? [] : exposureCoatMods(h, volet, cat), pont },
+      difficulty: equipement ? easeDifficulty(difficulte, -manquantes * equipement.cransParPieceManquante) : difficulte,
+      stake: coeurDeLaPartie(cat) === '5e' ? stakeRef('nuit', 'exposition-crb', undefined, cat) : stake,
+      ligne: {
+        test: { skill: { id: 'resistance' } }, surLaCible: equipement?.cransParPieceManquante ? [] : exposureCoatMods(h, volet, cat),
+        surLeDR: drDExposition(h, volet, cat, auRepos), pont,
+      },
       meta: { kind: volet },
     }, cat);
     if (st) steps.push(st);
@@ -291,7 +298,7 @@ export function exposureWaveBand(
       refusePorte(`Exposition « ${b.id} » (${b.kind}) : étape non bandable — ni rangée, ni vague à dérouler. Étape écartée.`);
       return [];
     }
-    const band = bandStep({ ...bandSpecOf(b), meta: { ...b.meta, kind: volet, wave: 0, waves: vagues, ...(temperature ? { temperature } : {}) } }, b.participants);
+    const band = bandStep({ ...bandSpecOf(b), meta: { ...b.meta, kind: volet, wave: 0, waves: vagues, ...(differeLaSuite ? { differeLaSuite } : {}), ...(temperature ? { temperature } : {}) } }, b.participants);
     return band ? [band] : [];
   });
   return { bande, applique };

@@ -118,7 +118,7 @@ export { dailyWaterLitres } from '../engine/seaWeather';
 export { isEngagedWith } from '../engine/engagement';
 export { makeRNG, type RNG } from '../engine/dice';
 export { COND, hasCondition, isConditionLocked, isOutOfAction, limiteDeCritiques, raisonVerrouEtat, refusDeDetermination } from '../engine/conditions';
-export { modeleDe, type Coeur } from '../engine/modeleDeProgression';
+export { modeleDe } from '../engine/modeleDeProgression';
 export { casesDuNiveau } from '../engine/casesDeCarriere';
 export { spellCost, talentOuvre } from '../engine/grimoire';
 export { spellSupportOf } from '../engine/spellspec';
@@ -623,7 +623,7 @@ export { consequencesDeLEtape, faitsDeLEtape, jetsEnVue, type ConsequenceEnVue, 
 export { tonDuFait } from './recapLine';
 export { fenetreDAttaque, type FenetreDAttaque } from './fenetreDAttaque';
 export { fenetreDIncantation, type FenetreDIncantation, type IssueDuLancer } from './fenetreDIncantation';
-export { fenetreDuSoin } from './soin';
+export { fenetreDuSoin, fenetreDuDRDuSoin } from './soin';
 export { difficultyText } from './difficultyText';
 export { fenetreDeDefense } from './fenetreDeDefense';
 export { enTeteDuPorteur, ficheDuCombattant, ficheDuPorteur, type EntreeDeLaFiche, type FicheDuPorteur, type Renvoyable } from './ficheDuPorteur';
@@ -889,8 +889,9 @@ export { brouillonTenu, estOperation, refusDeLActeALInfirmerie, refusDuPatient }
 export type { Id } from '../data/schemas/grammaire/ref';
 export { catalogueDu } from '../engine/catalogueDu';
 export { tailleEcrite } from '../engine/croissances';
-export { coeurDeLaPartie, entreeDe, regleOffertePour, type Catalogue } from '../data/schemas/catalogue/catalogue';
+export { coeurDeLaPartie, entreeDe, regleDuPanneau, regleOffertePour, type Catalogue } from '../data/schemas/catalogue/catalogue';
 export { getTestPolicy } from '../engine/testPolicy';
+export { blessuresAuxArmesOffertes, regimeDesBlessures } from '../engine/regimeDesBlessures';
 export { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 export { libelleDeCouleur } from '../data/schemas/catalogue/creation';
 export { choixDeLaSpec } from '../data/schemas/catalogue/choix';

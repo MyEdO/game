@@ -1860,6 +1860,9 @@ function progressionDeLaFiche(etat: Jeu, id: string): Element[] {
     ...groupe('talents', t('ecran.statbloc.talents'), offresDeTalent(vue).map((o) =>
       entiteDOffre(`talent/${refKey(o.ref.id, o.ref.spec)}`, o.label, { cle: 'pris', valeur: o.possede }, o.cout, o, acheter))),
     ...(sorts.length ? [choix('sorts', t('ecran.progression.apprendre'), sorts.map(acheterAuChoix), 'liste')] : []),
+    ...groupe('reeducation', t('ecran.progression.reeducation'), vue.mainSecondaire ? [
+      entiteDOffre('main-secondaire', t('ecran.progression.mainSecondaire', { rang: vue.mainSecondaire.rang }), null, vue.mainSecondaire.cout, vue.mainSecondaire, acheter),
+    ] : []),
     ...groupe('niveau', t('ecran.progression.niveau'), suivant ? [entiteDOffre('niveau', suivant.label, null, suivant.cost, suivant, t('ecran.progression.passer'))] : []),
     ...(autres.length ? [choix('autresNiveaux', t('ecran.progression.autresNiveaux'), autres.map((o) =>
       boutonDeGeste(String(o.level), avecCout(o.label, { px: o.cost }), o.geste, o.refus)))] : []),

@@ -25,7 +25,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { deDeLaTableTiree } from '../engine/tables';
 import { ligneDeTexte } from '../engine/journal';
-import { texteDe, TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { texteDe, MANQUE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 /** Les entrées du journal de combat (`journaliser` : combat ouvert → `battle.log`). */
@@ -56,7 +56,7 @@ function setupAttack(attackerOver: Partial<Combatant> = {}, targetOver: Partial<
       attackerId: attacker.id, targetId: target.id, location: null,
       result: {
         hit: false, attackerRoll: 88, netSL: -4, critical: false, advantageTo: null,
-        defenderDefeated: false, issue: TOUCHE_DE_TEST,
+        defenderDefeated: false, issue: MANQUE_DE_TEST,
         attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 45, modifier: 0, target: 45, roll: 88, success: false, sl: -4 },
       } as never,
     },
@@ -238,7 +238,7 @@ describe('Test OPPOSÉ — plancher de Résilience vs évaluation naturelle du d
       pendingAttack: {
         attackerId: 'A', targetId: 'B', location: null,
         result: {
-          hit: false, attackerRoll: 88, netSL: -9, critical: false, advantageTo: 'defenseur', defenderDefeated: false, issue: TOUCHE_DE_TEST,
+          hit: false, attackerRoll: 88, netSL: -9, critical: false, advantageTo: 'defenseur', defenderDefeated: false, issue: MANQUE_DE_TEST,
           attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 45, modifier: 0, target: 45, roll: 88, success: false, sl: -4 },
           defenderDetail: { label: 'Esquive', difficulty: 'intermediaire', base: 55, modifier: 0, target: 55, roll: 5, success: true, sl: 5 },
         } as never,

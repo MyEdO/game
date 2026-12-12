@@ -10,7 +10,7 @@ import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import type { AttackResult } from '../engine/combat';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -66,7 +66,7 @@ describe('Porte-Bouclier — Avantage en défense PERDUE (LDB 10 l.972)', () => 
     seedBattleRng(7);
     const { attacker, defender } = setup([{ talentId: 'porte-bouclier', times: 2 }]);
     applyAttackResult(banc.getState, banc.setState, attacker, defender, attacker.weapons[0],
-      { ...loseWithShield, hit: false, woundsLost: 0, advantageTo: 'defenseur' });
+      { ...loseWithShield, hit: false, issue: MANQUE_DE_TEST, woundsLost: 0, advantageTo: 'defenseur' });
     expect(adv(defender.id)).toBe(1); // défense gagnée = +1 standard, aucun niveau de Bouclier ajouté
   });
 

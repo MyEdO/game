@@ -8,6 +8,7 @@
  * contrôlent la valeur contre sa forme (`REGLAGES`, `src/hote/verbes.generated.ts`). Le corps de chaque réglage vit
  * chez son flux (`CorpsDesReglages`, `fabriquesDuNoyau.ts`).
  */
+import { unitesOffertes } from './drDuSoin';
 import type { HitLocation } from '../engine/types';
 import type { NatureDInfluence } from '../data/schemas/grammaire/valeurs';
 import type { HealMode, TestDeSoin } from '../engine/healing';
@@ -131,7 +132,13 @@ export interface ReglagesDuJet {
     /** EDO 01 l.231 */
     suspendre: boolean;
   };
+  chirurgie: {
+    /** CRB 021 l.680 */
+    unites: boolean;
+  };
   soins: {
+    /** CRB 021 l.680 */
+    unites: boolean;
     mode: HealMode;
     /** LDB 74 l.41 */
     test: TestDeSoin;
@@ -268,7 +275,11 @@ export const REGLAGES_DU_JET = {
     tenter: { ...horsDuJet, portee: 'rangee', effet: 'fige' },
     suspendre: { ...horsDuJet, portee: 'rangee', effet: 'fige', offre: (s) => (s.pendingFall?.suspendu !== undefined ? null : 'nonOffert') },
   },
+  chirurgie: {
+    unites: { ...apres, offre: (s) => unitesOffertes(s, s.pendingSurgery) == null ? 'nonOffert' : null },
+  },
   soins: {
+    unites: { ...apres, offre: (s) => unitesOffertes(s, s.pendingHeal) == null ? 'nonOffert' : null },
     mode: avant, test: avant,
     // LDB 74 l.41 ; `user-arbitrage-coop-inventaire-par-proprietaire-bg3`
     bandages: { ...avant, porteurDeLaValeur: (s, valeur) => (typeof valeur === 'string' ? valeur : s.pendingHeal?.bandagesDe ?? undefined) },
@@ -314,7 +325,8 @@ export const reglagesDuFlux = (flux: string): readonly ReglageDuJet[] => (estFlu
  *  les phases ; `null` : il se joue. */
 export function fermetureDeLaPhase(phase: PhaseDuReglage, roll: FermetureDuJet | null): FermetureDuJet | null {
   if (roll === 'sansJet' || roll === 'etapesDues') return roll;
-  if (phase === 'avantLeJet') return roll;
+  // L’acte sans dé (CRB 042 l.57) se règle jusqu’à sa validation.
+  if (phase === 'avantLeJet') return roll === 'nonOffert' ? null : roll;
   if (phase === 'apresLeJet') return roll === 'jetLance' ? null : 'jetNonLance';
   return null;
 }

@@ -28,7 +28,7 @@ import { meneurDuMonde } from './monde/combatants';
 import { removeEntity } from './combatPlacement';
 import { etatDeLaBarre } from './actionRegistry';
 import { entiteDAction, ev, journaliser } from './combatLog';
-import { bouclierDuBinomeEnJeu } from './combat/surnombre';
+import { bouclierDuBinome } from './combat/surnombre';
 import { bus, EVT } from './bus';
 import { nomDe } from '../engine/nom';
 
@@ -114,11 +114,11 @@ export function crochetDuSol(get: Get, set: Set): Required<Pick<OpsCtx, 'onLache
   return { onLacher: (porteur: Combatant, objet: ItemInstance) => { if (porteur.pos) lacherAuSol(get, set, objet, porteur.pos); } };
 }
 
-/** `c` lâche au sol, à sa case, le bouclier du binôme qu'il tient (`bouclierDuBinomeEnJeu`), et le journal le dit.
+/** `c` lâche au sol, à sa case, le bouclier du binôme qu'il tient (`bouclierDuBinome`), et le journal le dit.
  *  ZI 13 l.193 ; #4202 */
 export function lacherLeBouclierDuBinome(get: Get, set: Set, c: Combatant): void {
   const jeu = get();
-  const bouclier = bouclierDuBinomeEnJeu(jeu, c);
+  const bouclier = jeu.battle ? bouclierDuBinome(jeu.scene, jeu.battle.combatants, c) : undefined;
   if (!bouclier || !c.weapons.includes(bouclier)) return;
   const fait = lacherLaTenue(c, bouclier, jeu.forgerUnId, crochetDuSol(get, set).onLacher, jeu.catalogue);
   get().battle!.log.push(ev('fuite', entreeDeFait(c, fait), c.id));

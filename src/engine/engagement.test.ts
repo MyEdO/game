@@ -3,7 +3,7 @@ import { Combatant } from './types';
 import { engagesDe, isEngaged, isEngagedWith, engage, disengageFrom, decayEngagement, chargeAdvantage, cibleDeMeleeOuverte } from './engagement';
 import { chargeReach } from './movement';
 import { FICHE_DE_TEST } from './combattantDeTest.testkit';
-import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { AUX_ARMES_DE_TEST, catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { bibliothequeDe, composer } from '../data/schemas/catalogue/catalogue';
 
 /** Les règles de la sortie du combat (`isOutOfAction`), et la fiche « Attaquer » qui verrouille la cible de mêlée sous
@@ -54,6 +54,7 @@ describe('Engagé — pose / levée (LDB 13 l.169-171)', () => {
   });
   it('la sortie du combat se lit sous le catalogue reçu : un figurant à 0 Blessure sous la Mort Subite d’Aux Armes (AA 07 l.65)', () => {
     const mortSubite = catalogueDeTest({
+      ...AUX_ARMES_DE_TEST,
       'reglesOptionnelles.json': REGLES_DES_FLUX, regles: { 'combat-aa-blessures': 'aa', 'combat-mort-subite': 'tous' },
     });
     const a = mk('a');

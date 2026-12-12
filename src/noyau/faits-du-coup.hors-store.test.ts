@@ -24,7 +24,7 @@ import { blessuresSurLeProfil, blessuresDeBase, distraitDeTest } from '../engine
 import type { AttackResult } from '../engine/combat';
 import type { FaitApplique } from '../engine/faits';
 import type { Combatant, HitLocation, Weapon } from '../engine/types';
-import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -146,7 +146,7 @@ describe('la prévision d’attaque est ce que la validation applique', () => {
 
   it('mode groupe, défense gagnée : le défenseur gagne pour la réserve de son camp', () => {
     setRule('combat-aa-avantage-groupe', true);
-    poserLAttaque(hardi(), brute(), { ...TOUCHE, hit: false, woundsLost: 0, advantageTo: 'defenseur', defenderDetail: { target: 45, roll: 12, sl: 3, success: true } as never }, { allies: 1, adversaires: 2 });
+    poserLAttaque(hardi(), brute(), { ...TOUCHE, hit: false, issue: MANQUE_DE_TEST, woundsLost: 0, advantageTo: 'defenseur', defenderDetail: { target: 45, roll: 12, sl: 3, success: true } as never }, { allies: 1, adversaires: 2 });
     const { faits, applique } = preverPuisValider(true);
     expect(faits).toEqual([{ genre: 'avantage', unite: 'avantage', ...sur('e1', 'hostile'), valeur: 1, total: 3 }]);
     expect(applique.avantage).toEqual({ adversaires: 1 });

@@ -36,3 +36,12 @@ describe('l’équipement qui protège d’une température', () => {
     expect(refus({ capacites: [], abri: false, dispenseSiComplet: true, cransParPieceManquante: 0 })).toEqual(['equipement.capacites']);
   });
 });
+
+it.each([[-1, false], [0, false], [1 / 120, false], [1 / 60, true], [2, true], [4, true]] as const)(
+  'une périodicité de %s heure doit faire avancer l’horloge d’au moins une minute', (testEveryHours, admis) => {
+    const r = parserSousCatalogue(temperatureSchema, {
+      id: 'attente', label: 'Attente', exposure: 'froid', testEveryHours, source: SOURCE,
+    }, CAT);
+    expect(r.success).toBe(admis);
+  },
+);

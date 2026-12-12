@@ -31,14 +31,15 @@ import { avecLaPosition, herosPlaces } from './compagnies';
 import { poserLEntrepriseDeDepart, poserLesBiensDuHeros } from './tenueFlow';
 import type { Get, SetDesClesReservees } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { compteursDeRencontreRemis } from '../engine/persistence';
 
 /** La BORNE hors combat des compteurs de rencontre (`compteursDeRencontreRemis`) : la scène quittée `sceneId` les remet
  *  aux héros du groupe et aux fiches gardées de ses PNJ (`fichesDesPnj`). #2333 ; LDB 41 l.17 ; LDB 09 l.260 ; #5056 */
-function compteursDeRencontreBornesALaScene(s: Pick<Jeu, 'party' | 'fichesDesPnj'>, sceneId: string): Pick<Jeu, 'party' | 'fichesDesPnj'> {
+function compteursDeRencontreBornesALaScene(s: Pick<Jeu, 'party' | 'fichesDesPnj'>, sceneId: string, cat: Catalogue): Pick<Jeu, 'party' | 'fichesDesPnj'> {
   return {
-    party: s.party.map(compteursDeRencontreRemis),
-    fichesDesPnj: s.fichesDesPnj.map((g) => (g.sceneId === sceneId ? { ...g, fiche: compteursDeRencontreRemis(g.fiche) } : g)),
+    party: s.party.map((h) => compteursDeRencontreRemis(h, cat)),
+    fichesDesPnj: s.fichesDesPnj.map((g) => (g.sceneId === sceneId ? { ...g, fiche: compteursDeRencontreRemis(g.fiche, cat) } : g)),
   };
 }
 
@@ -190,7 +191,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       // courant n'atteint pas).
       const scene = sceneDeLaMutation(garanti(sceneAuteurDuRegistre(sceneId), sceneId, 'scène auteur d’arrivée'), sceneInstances[target.id], get().party.length, get().catalogue);
       set((s) => ({
-        ...(leaving ? compteursDeRencontreBornesALaScene(s, leaving.id) : {}),
+        ...(leaving ? compteursDeRencontreBornesALaScene(s, leaving.id, get().catalogue) : {}),
         scene,
         sceneInstances,
         mode: 'exploration',

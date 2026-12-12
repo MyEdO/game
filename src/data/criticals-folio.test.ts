@@ -9,7 +9,7 @@ const DATA_DIR = __dirname;
 
 /**
  * Garde-fou « la note d'une Blessure critique de `criticals.json` cite la LIGNE qui porte l'entrée »
- * (#1898), pour les 8 documents-tables des deux jeux : Livre de base (LDB 18) et Aux Armes (AA 07).
+ * (#1898), pour les documents-tables du Livre de base (LDB 18), d’Aux Armes (AA 07) et du CRB 038.
  *
  * Chaque rangée et chaque document-table cite SA ligne en `source.note` (réf nue
  * `<ABRÉV> <chapitre> l.<n>`). Que le folio déclaré soit celui qui gouverne cette ligne, c'est la
@@ -28,31 +28,50 @@ const TITRE: Record<CritTableKey, string> = { tete: 'À LA TÊTE', bras: 'AU BRA
 const OU: Record<JeuDeCritique, { book: string; abbr: string; chapitre: number }> = {
   ldb: { book: 'livre-de-base', abbr: 'LDB', chapitre: 18 },
   aa: { book: 'aux-armes', abbr: 'AA', chapitre: 7 },
+  crb: { book: 'core-rulebook-5e', abbr: 'CRB', chapitre: 38 },
 };
-const JEUX: JeuDeCritique[] = ['ldb', 'aa'];
-const refDe = (jeu: JeuDeCritique) => `${OU[jeu].abbr} ${String(OU[jeu].chapitre).padStart(2, '0')}`;
+const JEUX: JeuDeCritique[] = ['ldb', 'aa', 'crb'];
+const refDe = (jeu: JeuDeCritique) => `${OU[jeu].abbr} ${String(OU[jeu].chapitre).padStart(jeu === 'crb' ? 3 : 2, '0')}`;
 /** Les lignes du chapitre d'un jeu. */
 type LignesDe = (jeu: JeuDeCritique) => string[];
 
 const aPlat = (s: string) => s.replace(/<br>/g, ' ').replace(/[*_]/g, '').replace(/\s+/g, ' ');
+const TITRE_CRB: Record<CritTableKey, string> = { tete: 'HEAD', bras: 'ARM', corps: 'BODY', jambe: 'LEG' };
 const deux = (n: number) => (n === 100 ? '00' : String(n).padStart(2, '0'));
 
 /** Les lignes (1-based) du chapitre du jeu qui portent la fourchette (`min-max`, ou `min ou plus`
  *  pour une bande ouverte) et le libellé de la rangée ; à égalité (même fourchette, même libellé dans
  *  deux tables), celle qui porte aussi l'ouverture de sa `desc`. */
-function lignesDeRangee(lignesDe: LignesDe, jeu: JeuDeCritique, r: CritEntry): number[] {
+function lignesDeRangee(lignesDe: LignesDe, jeu: JeuDeCritique, f: CritTableKey, r: CritEntry): number[] {
+  if (jeu === 'crb') {
+    // CRB 038 l.100-198 : le 00 de la Tête est imprimé « 00 or more », les deux
+    // bandes 96–100 du Corps et de la Jambe gardent au contraire « 100 ».
+    const plage = r.min === null ? `${String(r.max).padStart(2, '0')} or less`
+      : r.max === null ? `${deux(r.min)} or more` : `${deux(r.min)}–${String(r.max).padStart(2, '0')}`;
+    const fragment = r.descRef?.parts[0];
+    if (r.descRef?.ch !== '038' || fragment?.kind !== 'cellule' || ![plage, r.label].includes(fragment.row) || fragment.col !== 'Additional Effects') return [];
+    const [titre] = lignesDeTitre(lignesDe, jeu, f);
+    const fin = Math.min(...FAMILLES.flatMap((autre) => lignesDeTitre(lignesDe, jeu, autre)).filter((n) => n > titre));
+    return lignesDe(jeu).flatMap((ligne, i) => {
+      if (i + 1 <= titre || i + 1 >= fin) return [];
+      const [, de, nom, , effet] = ligne.split('|').map((x) => x.trim());
+      return de === plage && nom === r.label && effet && r.desc && aPlat(effet).trim() === aPlat(r.desc).trim() ? [i + 1] : [];
+    });
+  }
+  if (r.min === null || !r.desc) return [];
+  const debut = aPlat(r.desc).slice(0, 40);
   const fourchette = r.max === null ? `${deux(r.min)} ou plus` : r.min === r.max ? deux(r.min) : `${deux(r.min)}[-–]${deux(r.max)}`;
   const re = new RegExp(`(^|[|*\\s])${fourchette}([|*\\s])`);
   const lignes = lignesDe(jeu).map((l, i) => ({ l: aPlat(l), n: i + 1 }));
   let c = lignes.filter(({ l }) => re.test(l) && l.includes(r.label));
-  if (c.length > 1) c = c.filter(({ l }) => l.includes(aPlat(r.desc).slice(0, 40)));
+  if (c.length > 1) c = c.filter(({ l }) => l.includes(debut));
   return c.map(({ n }) => n);
 }
 const lignesDeTitre = (lignesDe: LignesDe, jeu: JeuDeCritique, f: CritTableKey) =>
-  lignesDe(jeu).flatMap((l, i) => (l.includes(`BLESSURES CRITIQUES ${TITRE[f]}`) ? [i + 1] : []));
+  lignesDe(jeu).flatMap((l, i) => (l.includes(jeu === 'crb' ? `${TITRE_CRB[f]} CRITICAL WOUNDS` : `BLESSURES CRITIQUES ${TITRE[f]}`) ? [i + 1] : []));
 
 type Citation = { jeu: JeuDeCritique; cle: string; note: string | undefined; lignes: number[] };
-/** Chaque document-table et chaque rangée des deux jeux : la note qu'il porte, et la (les) ligne(s) du
+/** Chaque document-table et chaque rangée des jeux : la note qu'il porte, et la (les) ligne(s) du
  *  chapitre de son jeu où vit ce qu'il décrit. */
 const citationsDe = (lignesDe: LignesDe): Citation[] =>
   JEUX.flatMap((jeu) =>
@@ -60,11 +79,11 @@ const citationsDe = (lignesDe: LignesDe): Citation[] =>
       const d = critiqueDoc(jeu, f);
       return [
         { jeu, cle: `${jeu}/${f}/${d.id}`, note: d.source?.note, lignes: lignesDeTitre(lignesDe, jeu, f) },
-        ...d.entries.map((r) => ({ jeu, cle: `${jeu}/${f}/${r.id}`, note: r.source.note, lignes: lignesDeRangee(lignesDe, jeu, r) })),
+        ...d.entries.map((r) => ({ jeu, cle: `${jeu}/${f}/${r.id}`, note: r.source.note, lignes: lignesDeRangee(lignesDe, jeu, f, r) })),
       ];
     }),
   );
-/** Les citations des deux jeux, leurs lignes lues au lecteur que rend la porte du Source (`violationsDuLecteur`), aux
+/** Les citations des jeux, leurs lignes lues au lecteur que rend la porte du Source (`violationsDuLecteur`), aux
  *  livres que citent les jeux. */
 const citations = (): Citation[] =>
   violationsDuLecteur((lecteur) => {
@@ -80,7 +99,7 @@ const fautives = (cs: readonly Citation[]) =>
     return ok ? [] : [`${cle} : note « ${note} », ligne(s) de l'entrée dans ${refDe(jeu)} : ${lignes.join(', ') || 'aucune'}`];
   });
 
-describe('criticals.json — la note cite la LIGNE qui porte l’entrée, dans les deux jeux (#1898)', () => {
+describe('criticals.json — la note cite la LIGNE qui porte l’entrée, dans chaque jeu (#1898)', () => {
   it.each(JEUX)('%s : 4 documents-tables de 20 rangées, tous au livre du jeu', (jeu) => {
     for (const f of FAMILLES) {
       const d = critiqueDoc(jeu, f);

@@ -16,7 +16,7 @@ import { unarmedWeapon } from '../engine/items';
 import type { AttackResult } from '../engine/combat';
 import type { Combatant, Weapon } from '../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
-import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -29,7 +29,7 @@ const hitRes: AttackResult = {
 };
 const missRes: AttackResult = {
   hit: false, attackerRoll: 80, netSL: 0, damage: 0, woundsLost: 0,
-  critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
+  critical: false, advantageTo: null, defenderDefeated: false, issue: MANQUE_DE_TEST,
 };
 
 describe('Empoignade — store + funnel (LDB 14 l.159/161/169)', () => {

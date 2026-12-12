@@ -10,6 +10,8 @@
 import { categorieDeLEntreeDeLEnjeu, interpolerLEnjeu, type IssuesDuJet } from '../data/schemas/catalogue/enjeux';
 import type { Jeu } from './etat';
 import { activityById } from '../engine/activities';
+import { drDuSoin } from './drDuSoin';
+import { bandageSeul, type TestDeSoin } from '../engine/healing';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { FlowKey } from './flowVerbs';
 import type { HostJet } from './slotsDeJet';
@@ -554,6 +556,9 @@ export type TestFixe = keyof typeof TESTS_FIXES;
 /** Le libellé de ligne d'un Test fixé par la situation. */
 export const libelleDeTest = (cle: TestFixe, cat: Catalogue = catalogueDuProcessus()): string => TESTS_FIXES[cle].libelle(cat);
 
+/** CRB 042 l.57 */
+export const libelleDuSoin = (test: TestDeSoin, cat: Catalogue, roll: number | null = null): string => bandageSeul(test, cat, roll) ? t('heal.bandageSeul') : libelleDeTest(test, cat);
+
 /** Le libellé de ligne d'un Test que nomme une règle (`TestNomme`) : sa Compétence. */
 const libelleDuTestNomme = (test: Pick<TestNomme, 'skill'>, cat: Catalogue): string => refLabel('skills', test.skill, undefined, cat);
 
@@ -691,7 +696,7 @@ const estEtendue = (step: CascadeStep): boolean => step.extendedDrTarget != null
 
 function sorteDe(flux: FlowKey, lignes: LigneLue[], oppose: OppositionEnVue | null): SorteDeJet {
   if (oppose) return 'oppose';
-  if (flux === 'testEtendu' || flux === 'chirurgie') return 'etendu';
+  if (flux === 'testEtendu') return 'etendu';
   if (lignes.every((l) => l.genre === 'de')) return 'de';
   if (lignes.every((l) => l.genre === 'table')) return 'table';
   return lignes.length > 1 ? 'multiple' : 'simple';
@@ -892,11 +897,14 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
   },
   soins: (s, cat) => {
     const p = s.pendingHeal;
-    return p && vue('soins', [ligneFixe(p.healerId, p.test, p.roll != null ? { roll: p.roll, target: p.target, sl: p.sl, success: p.success } : null, p.target, undefined, cat)]);
+    if (p && bandageSeul(p.test, cat, p.roll)) return vue('soins', [ligne(p.healerId, libelleDuSoin(p.test, cat), null, null, {}, cat)]);
+    return p && vue('soins', [ligneFixe(p.healerId, p.test, p.roll != null ? { roll: p.roll, target: p.target, sl: drDuSoin(p), success: p.success } : null, p.target, undefined, cat)]);
   },
   chirurgie: (s, cat) => {
     const p = s.pendingSurgery;
-    return p && vue('chirurgie', [ligneFixe(p.healerId, 'guerison', p.roll != null ? { roll: p.roll, target: p.target, sl: p.sl, success: p.success } : null, p.target, undefined, cat)]);
+    return p && vue('chirurgie', [ligneFixe(p.healerId, p.test ?? 'guerison', p.roll != null
+      ? { roll: p.roll, target: p.target, sl: drDuSoin(p), success: p.success } : null, p.target, undefined, cat)],
+    null, undefined, p.drCible == null ? 'simple' : 'etendu');
   },
   corruption: (s, cat) => {
     const p = s.pendingCorruption;
@@ -989,7 +997,7 @@ function ligneDeBande(s: Jeu, step: CascadeStep, part: BatchParticipant, cat: Ca
   const role = visible && part.roleId ? libelleDeRole({ roleId: part.roleId, essential: part.essential }, cat) : '';
   const poste = activite ?? (role ? { nom: role } : undefined);
   return [{ ...(poste ? { poste } : {}),
-    ...ligne(part.id, libelle ?? '', r, part.target, { reference: referenceDuSujet(part.teste), mods: part.mods, sources: cibleMesuree(part).sources, forcee: part.forcee }, cat), ...faitsPublies(s, step, faits) },
+    ...ligne(part.id, libelle ?? '', r, part.target, { reference: referenceDuSujet(part.teste), mods: part.mods, modsDR: part.modsDR, sources: cibleMesuree(part).sources, forcee: part.forcee }, cat), ...faitsPublies(s, step, faits) },
     ...(part.second ? [ligne(part.id, part.second.label, secondReadOf(part.second, r) ?? null, part.second.target, { reference: referenceDuSujet(part.second.teste), forcee: part.forcee }, cat)] : [])];
 }
 
@@ -1038,7 +1046,7 @@ function lireEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, cou
   if (step.target != null) {
     const r = jete(step.result);
     const poste = step.actorId && porteurEnVue(s, step.actorId) ? posteDeLEtape(step.stake, cat) : undefined;
-    const reponse = [{ ...(poste ? { poste } : {}), ...ligne(step.actorId, step.rollLabel, jetPropre(r, !!step.meta?.opposed, step.forcee, cat), step.target, { reference: referenceDuSujet(step.teste), mods: step.mods, sources: cibleMesuree(step).sources, forcee: step.forcee }, cat), ...faitsPublies(s, step, faitsDeLEtape(s, step)) },
+    const reponse = [{ ...(poste ? { poste } : {}), ...ligne(step.actorId, step.rollLabel, jetPropre(r, !!step.meta?.opposed, step.forcee, cat), step.target, { reference: referenceDuSujet(step.teste), mods: step.mods, modsDR: step.modsDR, sources: cibleMesuree(step).sources, forcee: step.forcee }, cat), ...faitsPublies(s, step, faitsDeLEtape(s, step)) },
       ...(step.second ? [ligne(step.actorId, step.second.label, secondReadOf(step.second, r) ?? null, step.second.target, { reference: referenceDuSujet(step.second.teste), forcee: step.forcee }, cat)] : [])];
     return [courante || step.meta?.opposed ? opposeDEtape(s, step, reponse, r, step.base, cat) : vue('cascade', reponse, null, undefined, estEtendue(step) ? 'etendu' : undefined)];
   }

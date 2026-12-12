@@ -34,10 +34,6 @@ import { fixtureText } from '../i18n/fixtureText';
 import type { Disease } from '../engine/disease';
 import type { Scene } from './monde/scene';
 
-let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
-afterEach(() => { vi.restoreAllMocks(); });
-
 poserLaPrierePnj();
 
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
@@ -53,6 +49,10 @@ const PLAIE = {
 } as const;
 poserLeDataset('maladies', (livre) => [...livre, FIEVRE as never]);
 poserLeDataset('etats', (livre) => [...livre, PLAIE as never]);
+
+let banc: Banc;
+beforeEach(() => { banc = ouvrirLeBanc(); });
+afterEach(() => { vi.restoreAllMocks(); });
 
 const CHEZ_LA_SOEUR = 'chez-la-soeur';
 const depart = () => testScene().entities.find((e) => e.kind === 'heroStart')!;

@@ -296,7 +296,14 @@ export type IssueDePrivation =
   | { valeur: -1 };
 
 /** Une privation de nourriture (`faim`) ou d'eau (`soif`). LDB 18 l.338-342 */
-export type FaitDePrivation = FaitSurUneCible & { genre: 'privation'; besoin: 'faim' | 'soif' } & IssueDePrivation;
+export type FaitDePrivation = FaitSurUneCible & {
+  genre: 'privation';
+  besoin: 'faim' | 'soif';
+  /** CRB 037 l.65-67 : le premier échec impose le Désavantage, le passage à zéro atteint le profil. */
+  desavantage?: true;
+  endurancePerdue?: number;
+  joursAvantMort?: number;
+} & IssueDePrivation;
 
 /** Une fiche de Traumatisme (`traumas.json`) posée, et ses unités (LDB 18 l.247, l.281). */
 export interface FicheDeSequelle {

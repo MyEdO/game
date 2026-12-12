@@ -1160,7 +1160,7 @@ export function findRuns(chapitre: ChapitreParse, targetNorm: string): FragmentB
 }
 
 /** Cellule d'un chapitre portant le texte cherché. */
-export interface CelluleTrouvee { sec: string; secOcc: number; table?: string; headers: string[]; row: string[]; col: number }
+export interface CelluleTrouvee { folios: number[]; sec: string; secOcc: number; table?: string; headers: string[]; row: string[]; col: number }
 
 /** Cellules du chapitre dont le texte normalisé vaut `targetNorm`. */
 export function findCells(chapitre: ChapitreParse, targetNorm: string): CelluleTrouvee[] {
@@ -1168,7 +1168,7 @@ export function findCells(chapitre: ChapitreParse, targetNorm: string): CelluleT
   for (const s of chapitre.sections) {
     for (const hit of rowsMatching(s, targetNorm)) {
       for (const col of hit.cols) {
-        out.push({ sec: s.slug, secOcc: s.occ, ...(hit.table == null ? {} : { table: hit.table }), headers: hit.headers, row: hit.row, col });
+        out.push({ folios: foliosOf([hit.block]), sec: s.slug, secOcc: s.occ, ...(hit.table == null ? {} : { table: hit.table }), headers: hit.headers, row: hit.row, col });
       }
     }
   }

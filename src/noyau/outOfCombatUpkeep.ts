@@ -16,6 +16,11 @@ import {
   prolongationDue,
   spellDurationPlusSource,
 } from '../engine/conditions';
+import { escaladeEnCours } from '../engine/trauma';
+import { regimeDesBlessures } from '../engine/regimeDesBlessures';
+import { testDePerteDeSang } from './combat/turnHooks';
+import { openSequence } from './rollSeam';
+import { t } from '../i18n';
 import { fateSaveOrDie } from '../engine/fortune';
 import { battleRng } from './battleRng';
 import { journaliser } from './combatLog';
@@ -24,7 +29,7 @@ import { comptePorteursDeSuite, confierLaSuite, drainPendingLog, MAIN_RENDUE, ty
 import { applyTriggeredEffects, sourcesDEtats } from './triggeredEffects';
 import { betesHorsRencontre, porteurParId } from './monde/combatants';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
-import { offrirLesProlongations } from './combat/roundHooks';
+import { jouerLEscaladeDesTraumas, offrirLesProlongations } from './combat/roundHooks';
 import { purgerLHorlogeAuRound } from './upkeep';
 import { reserveSoumiseALEntretien } from './compagnies';
 import { ficheGardee, fichesGardees } from './monde/sceneNpc';
@@ -43,6 +48,9 @@ interface EffetDEtatEnFinDeRound {
 
 interface EntretienDuPorteur {
   avecAgonie: boolean;
+  /** Le délai a été décompté et le Test de Résistance confié à la cascade. CRB 038 l.92 ; CRB 042 l.53 */
+  perteDeSangTraitee?: true;
+  escaladeTraitee?: true;
   effetsRestants?: EffetDEtatEnFinDeRound[];
 }
 
@@ -63,8 +71,8 @@ export interface RepriseEntretienDesRounds {
   entretien?: EntretienDuPorteur;
 }
 
-function effetsDEtatEnFinDeRound(c: Combatant): EffetDEtatEnFinDeRound[] {
-  return sourcesDEtats(c).flatMap(({ effects, stacks }) =>
+function effetsDEtatEnFinDeRound(c: Combatant, cat: Catalogue): EffetDEtatEnFinDeRound[] {
+  return sourcesDEtats(c, cat).flatMap(({ effects, stacks }) =>
     effects.filter((effet) => effet.trigger === 'onRoundEnd').map((effet) => ({ effet, stacks: stacks ?? 1 })));
 }
 
@@ -81,7 +89,7 @@ function joueSansPeril({ effet }: EffetDEtatEnFinDeRound): boolean {
 /** `c` porte-t-il une durée en Rounds que `tickDurations` décompte ? */
 function porteUneDureeEnRounds(c: Combatant): boolean {
   return (c.activeEffects ?? []).some((e) => e.duration.scale === 'rounds')
-    || c.conditions.some((x) => x.roundsLeft != null)
+    || c.conditions.some((x) => x.roundsLeft != null || x.pionsLies?.some((p) => p.roundsLeft != null))
     || (c.castPenalties ?? []).some((p) => p.roundsLeft != null)
     || c.focus?.roundsLeft != null;
 }
@@ -90,7 +98,12 @@ function porteUneDureeEnRounds(c: Combatant): boolean {
  *  `fin`, ou une durée en Rounds. LDB 47 l.311 */
 function faitPasserUnRound(c: Combatant, fin: number, cat: Catalogue): boolean {
   return (c.activeEffects ?? []).some((e) => e.awaitingExtension || e.opsPerRound != null || (echuAHorloge(fin)(e) && spellDurationPlusSource(e, cat)))
-    || porteUneDureeEnRounds(c);
+    || porteUneDureeEnRounds(c) || escaladeHorsCombat(c);
+}
+
+/** CRB 038 l.144. Le changement de scène ne vaut pas Aide médicale. */
+function escaladeHorsCombat(c: Combatant): boolean {
+  return !!c.traumas?.some((t) => escaladeEnCours(t, 'horsCombat'));
 }
 
 /** La minute où se joue le premier des `rounds` Rounds qui restent jusqu'à `fin`. */
@@ -104,7 +117,7 @@ function direLEntretien(get: Get, set: Set, c: Combatant, lignes: readonly Entre
 function traiterLAgonie(c: Combatant, catalogue: Catalogue): EntreeDuJournal[] {
   const { died, log } = bleedDeathRoll(c, battleRng(), catalogue);
   const sortie: Applique = [...log];
-  if (!died) tickDeath(c, sortie, catalogue);
+  if (!died && regimeDesBlessures(catalogue).regime !== 'crb') tickDeath(c, sortie, catalogue);
   if (died || inDeathCondition(c, catalogue)) fateSaveOrDie(c, died ? { genre: 'hemorragie' } : causeDeLaMortLente(c), died ? sourceDeLEtat(c, COND.hemorragique) : null, false, sortie, catalogue);
   return sortie;
 }
@@ -153,8 +166,8 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
       if (!lu || lu.dead) continue;
       const neuf = !entretien;
       if (!entretien) {
-        const effets = effetsDEtatEnFinDeRound(lu);
-        const avecAgonie = lu.wounds.current <= 0 || effets.some(infligeDesDegats);
+        const effets = effetsDEtatEnFinDeRound(lu, get().catalogue);
+        const avecAgonie = lu.wounds.current <= 0 || lu.roundsAvantMortParCritiques != null || effets.some(infligeDesDegats);
         if (!avecAgonie && !effets.some(joueSansPeril) && !faitPasserUnRound(lu, finDesRounds, get().catalogue)) continue;
         entretien = { avecAgonie };
       }
@@ -175,7 +188,7 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
       }
 
       const { avecAgonie } = entretien;
-      const effets = entretien.effetsRestants ?? effetsDEtatEnFinDeRound(c)
+      const effets = entretien.effetsRestants ?? effetsDEtatEnFinDeRound(c, get().catalogue)
         .filter((e) => avecAgonie || joueSansPeril(e));
       for (const [position, { effet, stacks }] of effets.entries()) {
         const avant = comptePorteursDeSuite(get());
@@ -183,7 +196,26 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
         direLEntretien(get, set, c, lignes);
         if (comptePorteursDeSuite(get()) > avant) return rendreLaMain(get, set, enCours({ index, entretien: { avecAgonie, effetsRestants: effets.slice(position + 1) } }));
       }
-      if (avecAgonie) direLEntretien(get, set, c, traiterLAgonie(c, get().catalogue));
+      // CRB 038 l.92 ; CRB 042 l.53-55. L'Inconscient reçu au Test ne consomme pas le premier Round de son délai.
+      if (avecAgonie && !entretien.perteDeSangTraitee && regimeDesBlessures(get().catalogue).regime === 'crb') {
+        const perte = testDePerteDeSang(get, c, 'crb');
+        if (Array.isArray(perte)) direLEntretien(get, set, c, perte);
+        else if (perte) {
+          const avant = comptePorteursDeSuite(get());
+          openSequence(get, set, { title: t('step.perteDeSang'), icon: perte.icon, purpose: 'upkeep', steps: [perte] });
+          if (comptePorteursDeSuite(get()) > avant) {
+            return rendreLaMain(get, set, enCours({ index, entretien: { avecAgonie, effetsRestants: [], perteDeSangTraitee: true } }));
+          }
+        }
+      }
+      if (!entretien.escaladeTraitee && !c.dead && escaladeHorsCombat(c)) {
+        const avant = comptePorteursDeSuite(get());
+        direLEntretien(get, set, c, jouerLEscaladeDesTraumas(get, set, c, 'horsCombat'));
+        if (comptePorteursDeSuite(get()) > avant) {
+          return rendreLaMain(get, set, enCours({ index, entretien: { avecAgonie, effetsRestants: [], perteDeSangTraitee: true, escaladeTraitee: true } }));
+        }
+      }
+      if (avecAgonie || c.roundsAvantMortParCritiques === 0) direLEntretien(get, set, c, traiterLAgonie(c, get().catalogue));
       const avantLesOffres = comptePorteursDeSuite(get());
       direLEntretien(get, set, c, offrirLesProlongations(get, set, c, pendingPlusExtensions(c).filter((o) => prolongationDue(o, instant))));
       if (comptePorteursDeSuite(get()) > avantLesOffres) return rendreLaMain(get, set, enCours({ index: index + 1, entretien: undefined }));

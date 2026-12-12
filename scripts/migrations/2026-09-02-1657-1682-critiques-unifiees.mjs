@@ -129,7 +129,7 @@ if (!ldbFichier) {
   process.exit(1);
 }
 
-// ---- REJEU : l'état final est une LISTE de 8 documents et `aa-criticals.json` n'existe plus.
+// ---- REJEU : l'état migré peut aussi inclure les quatre tables du CRB (#6164) et `aa-criticals.json` n'existe plus.
 if (Array.isArray(ldbFichier.doc)) {
   if (aaFichier) {
     console.error('ARBITRAGE REQUIS — criticals.json est déjà migré mais aa-criticals.json subsiste.');
@@ -137,10 +137,13 @@ if (Array.isArray(ldbFichier.doc)) {
   }
   const docs = ldbFichier.doc;
   const rangees = docs.reduce((n, d) => n + d.entries.length, 0);
-  if (docs.length !== CARDINAUX.documents || rangees !== CARDINAUX.rangees) {
+  // CRB 038 l.100-198. La migration historique écrit seulement les huit tables LDB et AA.
+  const jeux = docs.some((d) => d.jeu === 'crb') ? ['ldb', 'aa', 'crb'] : ['ldb', 'aa'];
+  const attendues = new Set(jeux.flatMap((jeu) => ['tete', 'bras', 'corps', 'jambe'].map((loc) => jeu + '/' + loc)));
+  if (docs.some((d) => d.entries.length !== CARDINAUX.rangeesParTable || !attendues.delete(d.jeu + '/' + d.localisation)) || attendues.size) {
     console.error(
       `ARBITRAGE REQUIS — état migré inattendu : ${docs.length} document(s) / ${rangees} rangée(s). ` +
-        'Les Tableaux des Critiques sont CLOS : LDB 18 l.53, AA 07 l.25-42.',
+        'Quatre tables par jeu : LDB 18 l.53, AA 07 l.25-42, CRB 038 l.100-198.',
     );
     process.exit(1);
   }

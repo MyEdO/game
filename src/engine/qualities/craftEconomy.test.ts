@@ -2,7 +2,8 @@ import { describe, it, expect } from 'vitest';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { QualityInstance } from '../types';
-import { atoutsMinimaux, craftPriceFactor, craftEncDelta, shiftAvailability, craftAtoutCount, craftDefautCount } from './craftEconomy';
+import { craftEncDelta } from './dispatch';
+import { atoutsMinimaux, craftPriceFactor, shiftAvailability, craftAtoutCount, craftDefautCount } from './craftEconomy';
 
 const qualiteDObjet = {
   type: 'qualities',

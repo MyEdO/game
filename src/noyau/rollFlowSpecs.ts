@@ -14,7 +14,7 @@ import type { PlayerText } from '../i18n/playerText';
 import type { TrappingResolver } from '../engine/items';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { bouclierDuBinome, bouclierDuBinomeEnJeu, surnombreSubi } from './combat/surnombre';
+import { bouclierDuBinomeEnDefense, bouclierDuBinomeEnJeu, surnombreSubi } from './combat/surnombre';
 import type { IdDeRangee } from './designations';
 import type {
   IssueOpposee,
@@ -59,7 +59,8 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { evalCondition, type Condition } from '../engine/flowCore';
-import { HEAL_SKILL, IDS_DU_TEST_DE_SOIN, type TestDeSoin } from '../engine/healing';
+import { drDuSoin } from './drDuSoin';
+import { bandageSeul, HEAL_SKILL, IDS_DU_TEST_DE_SOIN, type TestDeSoin } from '../engine/healing';
 import type { Get, PatchDeFlux, Set } from './flowTypes';
 import { FLOW_VERBS, NOM_DU_VERBE_DE_JET, fluxAccepte, rangeeFacultative, viseUneRangee, type FlowKey, type FluxDuVerbe, type RollVerb } from './flowVerbs';
 import { refuserGeste } from './refusVisible';
@@ -225,7 +226,7 @@ import {
 import { t } from '../i18n';
 import { libelleDeLaFermeture } from './libelles';
 import { refusDeDecisionDeGroupe } from './netOwnership';
-import { estOperation } from './acteDeSoin';
+import { estOperation, soinSansAcces } from './acteDeSoin';
 import { lancerLActeDeSoin } from './medicFlow';
 import { crewRoleValue } from '../engine/crewMorale';
 import { cibleDeLaRangee, porteurDeLaRangee } from './progresEtendu';
@@ -263,7 +264,7 @@ export function rederiveAttack(resolveTrapping: TrappingResolver, scene: Scene |
     // Substitution sociale (Intimidation/Dressage, LDB 09 l.207/287) : base et libelle viennent du jet
     // de defense FIGE. Sans eux, la rangee defenseur repartait sur une Parade a base 0.
     const sub = mode === 'social' ? { base: dd.base, label: dd.label } : undefined;
-    const binome = combatants ? bouclierDuBinome(scene, combatants, target, cat) : undefined;
+    const binome = combatants ? bouclierDuBinomeEnDefense(scene, combatants, target, cat) : undefined;
     return weapon.type === 'distance'
       ? finishRanged(resolveTrapping, attacker, target, weapon, atk2, def, mode, { rng: battleRng(), fige: r.critLocation }, p.distanceTiles, p.location ?? undefined, [], r.parryWeapon, p.defenseEnv, sceneMetresPerTile(scene), compo, p.withhold, binome, cat)
       : finishMelee(attacker, target, weapon, atk2, def, mode, { rng: battleRng(), fige: r.critLocation }, p.location ?? undefined, [], p.defenseEnv, dmgProxy, r.parryWeapon, p.withhold, sub, compo, binome, cat);
@@ -2067,6 +2068,8 @@ export const FLOWS = paresseux({
    *  multi-passes) a son propre flux `chirurgie` ci-dessous (une passe = une modale influençable). */
   soins: () => makeRollFlow<PendingHeal>({
     key: 'pendingHeal',
+    sansJet: (p, s) => bandageSeul(p.test, catalogueDu(s), p.roll) || soinSansAcces(s, p), // CRB 042 l.57
+    cloture: (p, s) => soinSansAcces(s, p) || (bandageSeul(p.test, catalogueDu(s), p.roll) && !p.bandagesDe) ? 'nonOffert' : null,
     // Hors combat, le premier jet, quel que soit le geste qui le pose, part de l'infirmerie (`lancerLActeDeSoin` : refus
     // de l'acte, tarif du PNJ, opération armée) ; son brouillon se change d'acte (`soins.mode`) et ne s'annule pas.
     premierJet: (get, set, p) => !!get().battle || lancerLActeDeSoin(get, set, p),
@@ -2075,7 +2078,7 @@ export const FLOWS = paresseux({
     actor: (s, p) => porteurParId(s, p.healerId),
     caps: { forcer: true },
     resolve: (s, p, actor) => jetDuSoin(s, p, actor),
-    outcome: (p) => rollOutcome(p),
+    outcome: (p) => rollOutcome({ ...p, sl: drDuSoin(p) }),
     // Résilience GLOBALE via la lentille plate ; le garde du forceSuccess (déjà réussi OU brouillon d'une opération, que le lancer arme :
     // rien à forcer) vit dans `dieTarget` (→ null), pas dans `actorTR` (qui sert aussi le `ajouterUnDR`).
     lens: flatRollLens((p) => (p.success || estOperation(p.mode)) ? null : cibleDe(p), (p) => testeDuSoin(p.test)),
@@ -2092,21 +2095,18 @@ export const FLOWS = paresseux({
     },
   }),
 
-  /** Chirurgie — le Test de Médecine d'UNE passe (Test ÉTENDU, LDB 10 l.184 / 12 l.200). Calque
-   *  `heal` : acteur = le chirurgien (héros → Chance/Pacte/Résilience ; PNJ → influence no-op). Ici
-   *  `resolve` ne fait QUE le jet de la passe (DR = `sl`) ; le CUMUL du DR + 1d10 PB + Hémorragie +
-   *  le Test d'infection vivent dans `jetValider('chirurgie')` (medicFlow), comme `jetValider('testEtendu')`. */
+  /** CRB 038 l.27+88 ; LDB 10 l.184. Le verdict est appliqué dans medicFlow. */
   chirurgie: () => makeRollFlow<PendingSurgery>({
     key: 'pendingSurgery',
     rolled: (p) => p.roll != null,
     actor: (s, p) => porteurParId(s, p.healerId),
     caps: { forcer: true },
-    resolve: (s, p, actor) => jetDeSoin(s, p.healerId, cibleDe(p.ligne), actor, 'guerison'), // le chirurgien peut être un PNJ hors porteurParId : le jet se fait sans acteur live
-    outcome: (p) => rollOutcome(p),
+    resolve: (s, p, actor) => jetDeSoin(s, p.healerId, cibleDe(p.ligne), actor, p.test ?? 'guerison'), // le chirurgien peut être un PNJ hors porteurParId : le jet se fait sans acteur live
+    outcome: (p) => rollOutcome({ ...p, sl: drDuSoin(p) }),
     // Résilience GLOBALE via la lentille plate ; le garde du forceSuccess (déjà réussi → rien à forcer)
     // vit dans `dieTarget` (→ null), pas dans `actorTR` (qui sert aussi le `ajouterUnDR`).
-    lens: flatRollLens((p) => p.success ? null : cibleDe(p), () => testeDuSoin('guerison')),
-    die: deDuSoin<PendingSurgery>(() => 'guerison', (p) => !p.success),
+    lens: flatRollLens((p) => p.success ? null : cibleDe(p), (p) => testeDuSoin(p.test ?? 'guerison')),
+    die: deDuSoin<PendingSurgery>((p) => p.test ?? 'guerison', (p) => !p.success),
   }),
 } satisfies Record<FlowKey, () => RollFlowHandlers>);
 

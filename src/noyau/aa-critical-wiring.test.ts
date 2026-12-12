@@ -28,7 +28,7 @@ const mk = (over: Partial<Combatant> = {}): Combatant =>
 
 const noop = () => {};
 /** Lecture d'état minimale : hors bataille, horloge à 0 (les tests qui la sollicitent fournissent la leur). */
-const etatStub = () => ({ battle: undefined, party: [], gameTime: 0, catalogue: catalogueDuProcessus() });
+const etatStub = () => ({ battle: undefined, party: [], suspendedCascades: [], gameTime: 0, catalogue: catalogueDuProcessus() });
 const getStub = etatStub as never;
 
 describe('#38 — branchements AA au site de résolution (applyCriticalToTarget)', () => {
@@ -98,7 +98,7 @@ describe('#38 — branchements AA au site de résolution (applyCriticalToTarget)
     const crit = resolveCritique('aa', target, 'tete', seq(78), { overkill: 0 }); // 76-80 → Commotion cérébrale
     expect(crit.label).toBe('Commotion cérébrale');
     const NOW = 5000; // horloge de jeu à un instant NON NUL (mid-partie) — le bug : ctx.now absent → 0
-    const get = (() => ({ gameTime: NOW, catalogue: catalogueDuProcessus() })) as never;
+    const get = (() => ({ ...etatStub(), gameTime: NOW })) as never;
     applyCriticalToTarget(target, 'tete', 0, [], noop, { prerolled: crit, get });
     const extenue = target.conditions.find((c) => c.id === 'extenue');
     expect(extenue).toBeTruthy();

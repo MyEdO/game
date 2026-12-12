@@ -163,7 +163,8 @@ describe('#5173 — une passe de Chirurgie poursuivie à 0 Blessures', () => {
     expect(lePatient().dead).toBe(true);
     expect(s().medic?.surgery).toBeUndefined();
     expect(s().pendingSurgery).toBeNull();
-    expect(s().journal).toContainEqual(ligneDeTexte(t('medic.interrupted', { healer: 'Doc' })));
+    // Le texte de cette interruption est vérifié dans hote/journal-chirurgie.test.ts.
+    expect(s().journal).toContainEqual({ sorte: 'chirurgie', phase: 'interruption', soignant: nomDe(leChirurgien()) });
   });
 
   it('un chirurgien Inconscient pendant la passe ferme l’opération', () => {

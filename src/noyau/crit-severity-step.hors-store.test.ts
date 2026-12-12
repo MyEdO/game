@@ -210,6 +210,7 @@ describe('Sévérité d’un Critique — la table LDB en étape (#942 L4)', () 
     applyAttackResult(banc.getState, banc.setState, E, H, hache, critHit('corps'));
     const step = banc.getState().pendingCascade!.participants[0];
     expect(step.kind).toBe('deviation');
+    if (entry.min === null) throw new Error('Borne basse manquante dans le tableau du LDB');
     banc.getState().jetImposerLeResultat('cascadeTirage', entry.min, step.id);
     const posee = banc.getState().pendingCascade!.participants[0];
     expect(posee.table!.result).toMatchObject({ roll: entry.min, die: entry.min, id: entry.id });
@@ -351,6 +352,7 @@ describe('Sévérité d’un Critique — la table LDB en étape (#942 L4)', () 
     // Et la pose n'agit que sur l'étape SOUS LE CURSEUR : le dé de la seconde ne suit pas celui de la
     // première (avec un id partagé, elles répondaient au même geste).
     const entry = critiqueTable('ldb', 'corps').find((e) => !e.lethal && !e.amputation)!;
+    if (entry.min === null) throw new Error('Borne basse manquante dans le tableau du LDB');
     banc.getState().jetImposerLeResultat('cascadeTirage', entry.min, etapes[0].id);
     const apres = banc.getState().pendingCascade!.participants.filter((s) => s.kind === 'deviation');
     expect(apres[0].table!.result!.id).toBe(entry.id);

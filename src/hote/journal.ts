@@ -153,6 +153,14 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     case 'faveurAcquittee': return t('favor.settled', { name: e.nom, level: e.level, owedTo: e.owedTo });
     case 'faveurRabaissee': return t('favor.rabaissee', { name: e.nom, level: e.level, owedTo: e.owedTo });
     case 'qualiteJugee': return t('lm.evaluationDuVin', { name: e.evaluateur, offre: e.lot, qualite: e.qualite });
+    case 'chirurgie': {
+      const healer = e.soignant;
+      if (e.phase === 'interruption') return t('medic.interrupted', { healer });
+      const patient = e.patient;
+      if (e.phase === 'operation') return t(e.reussie ? 'medic.chirurgieReussie' : 'medic.chirurgieRatee', { healer, patient });
+      const verb = t(e.acte === 'reeducation' ? 'medic.verbRecovery' : 'medic.verbSurgery');
+      return t('medic.pass', { healer, verb, patient, dr: avecSigne(e.dr), cum: e.cumul, target: e.cible });
+    }
     case 'etenduEchoue': return texteDeLEtenduEchoue(e);
     case 'sansObjet': return humanizeSansObjet(e.raison, e.nom);
     case 'consequencePerdue': return t(e.absent === 'cible' ? 'cascade.cibleDisparue' : 'cascade.coqueDisparue', { label: libelleDeLaSource(e.source) });
@@ -245,8 +253,8 @@ type Jet = Extract<EntreeDuJournal, { sorte: 'jet' }>;
 type GabaritDuContexte<C extends ContexteDuJet> = (c: C, e: Jet) => GabaritDuJet;
 
 const GABARIT_DU_CONTEXTE: { [Id in ContexteDuJet['id']]: GabaritDuContexte<ContexteDuJet & { id: Id }> } = {
-  faim: (c, e) => gabaritDeProvision('prov.faim', c.malus, e),
-  soif: (c, e) => gabaritDeProvision('prov.soif', c.malus, e),
+  faim: (c, e) => gabaritDeProvision('prov.faim', c.malus, e, c.enDR),
+  soif: (c, e) => gabaritDeProvision('prov.soif', c.malus, e, c.enDR),
   marcheForcee: (c, e) => ({
     label: t('trv.forcedMarchLabel', { skill: nomDuSujet(e.camp.sujet) }),
     issue: e.reussi ? t('trv.issueHold') : t('trv.issueFail', { n: c.extenue, over: c.extenue > 1 ? t('trv.fragOverloaded') : '' }),
@@ -320,9 +328,9 @@ const GABARIT_DU_CONTEXTE: { [Id in ContexteDuJet['id']]: GabaritDuContexte<Cont
   seuil: (c, e) => ({ label: libelleDuSujet(e.camp.sujet), issue: c.verdict, nomme: true, dr: false }),
 };
 
-function gabaritDeProvision(genre: 'prov.faim' | 'prov.soif', malus: number, e: Jet): GabaritDuJet {
+function gabaritDeProvision(genre: 'prov.faim' | 'prov.soif', malus: number, e: Jet, enDR?: true): GabaritDuJet {
   return {
-    label: t('prov.testLabel', { kind: t(genre), skill: nomDuSujet(e.camp.sujet), malus: malus > 0 ? t('prov.fragTestMalus', { n: malus }) : '' }),
+    label: t('prov.testLabel', { kind: t(genre), skill: nomDuSujet(e.camp.sujet), malus: malus > 0 ? t(enDR ? 'prov.fragTestMalusDR' : 'prov.fragTestMalus', { n: malus }) : '' }),
     issue: t(e.reussi ? 'prov.holdsOn' : 'prov.fail'),
     nomme: true, dr: true,
   };
@@ -556,6 +564,7 @@ export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
     case 'ligne': return e.ton ?? 'neutre';
     case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure':
     case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'recharge': case 'peur': case 'qualiteJugee': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveurAcquittee': case 'faveurRabaissee': case 'sansObjet': case 'consequencePerdue': case 'narration': return 'neutre';
+    case 'chirurgie': return 'neutre';
     case 'mefiance': case 'etenduEchoue': case 'recolteVide': return 'echec';
   }
 }
@@ -709,6 +718,12 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
     case 'privation': {
       const textes = TEXTE_DE_PRIVATION[f.besoin];
       if (f.valeur < 0) return t(textes.sort, { name });
+      if (f.desavantage) {
+        if (f.endurancePerdue != null) return t('prov.endurancePerdue', { name, n: f.endurancePerdue });
+        if (f.joursAvantMort != null) return t('prov.soifMortelle', { name, n: f.joursAvantMort });
+        if ('aggrave' in f) return t('prov.desavantageGeneral', { name, besoin: t(f.besoin === 'faim' ? 'prov.faim' : 'prov.soif') });
+        return t(f.besoin === 'faim' ? 'prov.desavantageFaim' : 'prov.desavantageSoif', { name });
+      }
       return 'aggrave' in f ? t(textes.aggrave, { name }) : t(textes.tombe, { name });
     }
     case 'reserve': {

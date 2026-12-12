@@ -14,7 +14,7 @@ import { combattantDeTest } from './combattantDeTest.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { itemFromTrappingById, weaponFromItem } from './items';
 import { ligneDe } from './modLine.testkit';
-import { parryDRAdjust, protectriceAP } from './qualities/dispatch';
+import { bonusDOpposition, bouclierQuiCompte, protectriceAP } from './qualities/dispatch';
 import { refDeRegle } from './reglesChiffrees';
 import type { Combatant, ModificateursDuTest, Weapon } from './types';
 
@@ -87,15 +87,17 @@ describe('Main faible sous chaque cœur (CRB 036 l.170 ; CRB 086 l.246 ; LDB 14 
 describe('Variante 5e d’une arme de bouclier (CRB 086 l.74 ; CRB 087 l.34, l.63)', () => {
   const targe = (cat: Catalogue): Weapon => weaponFromItem(itemFromTrappingById(TARGE, idsDeTest, undefined, undefined, cat)!, 'secondaire', undefined, undefined, cat);
 
-  it('au cœur 5e, la targe garde ses PA, reçoit la Défensive une fois (+1 DR) et pare sans main faible', () => {
+  const tenant = (w: Weapon): Combatant => combattantDeTest({ weapons: [w] });
+
+  it('au cœur 5e, la targe compte en bouclier de 1 PA, reçoit la Défensive une fois (+1 DR) et pare sans main faible', () => {
     const w = targe(CAT_5E);
-    expect({ pa: protectriceAP(w, undefined, CAT_5E), dr: parryDRAdjust(w, undefined, CAT_5E), parade: enParade(porteur(), w, CAT_5E) })
+    expect({ pa: bouclierQuiCompte(tenant(w), undefined, CAT_5E)?.pa, dr: bonusDOpposition(tenant(w), 'parade', undefined, CAT_5E), parade: enParade(porteur(), w, CAT_5E) })
       .toEqual({ pa: 1, dr: 1, parade: undefined });
   });
 
   it('au cœur 4e, la targe reste celle du LDB', () => {
     const w = targe(CAT_4E);
-    expect({ pa: protectriceAP(w, undefined, CAT_4E), dr: parryDRAdjust(w, undefined, CAT_4E), parade: enParade(porteur(), w, CAT_4E) })
+    expect({ pa: protectriceAP(w, undefined, CAT_4E), dr: bonusDOpposition(tenant(w), 'parade', undefined, CAT_4E), parade: enParade(porteur(), w, CAT_4E) })
       .toEqual({ pa: 1, dr: 1, parade: -20 });
   });
 });

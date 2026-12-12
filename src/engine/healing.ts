@@ -18,15 +18,15 @@ import {
   pionsRetirables,
   raisonVerrouDe,
 } from './conditions';
-import { hasTreatableTrauma, hasSurgeryTrauma, hasRecoverableTrauma, hasLimbAwaitingAid } from './trauma';
+import { fractureEndDifficulty, traumaATraiter, hasTreatableTrauma, hasSurgeryTrauma, hasRecoverableTrauma, hasLimbAwaitingAid } from './trauma';
 import { applyContraction } from './disease';
-import { isAstoundingFailure } from './tests';
+import { isAstoundingFailure, isDoubleRoll } from './tests';
 import { getTestPolicy } from './testPolicy';
 import { t, type MsgKey } from '../i18n';
 import type { RNG } from './dice';
 import { isStructure } from './structures';
 import { possesses } from './skills';
-import { objetDuTrapping, retirerLesUnites } from './items';
+import { objetDuTrapping, retirerLesUnites, unitesDeLObjet } from './items';
 import { nomDe } from './nom';
 import { groupMatch, groupesDe } from './groups';
 import { entreeDeFait, type Applique } from './faits';
@@ -34,6 +34,7 @@ import { campOf } from './relations';
 import { ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from './journal';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { regimeDesBlessures } from './regimeDesBlessures';
 
 /** Id STABLE de la Compétence des actes de soin — source unique des sites qui la testent ou la lisent. */
 export const HEAL_SKILL = 'guerison';
@@ -65,7 +66,7 @@ export const IDS_DU_TEST_DE_SOIN: Record<TestDeSoin, TestIds> = {
 };
 
 /** Ce que le soigneur déclare avant le jet, lu à l'identique par l'annonce et par le résolveur. */
-export interface ParametresDeSoin { test: TestDeSoin; bandages: boolean }
+export interface ParametresDeSoin { test: TestDeSoin; bandages: boolean; roll?: number | null }
 
 /** `c` porte-t-il au moins une unité de Bandages ? */
 export function porteDesBandages(c: Combatant): boolean {
@@ -84,22 +85,58 @@ export function retirerUnBandage(c: Combatant, a: Applique, source: SourceDuFait
 /** Les actes où les Bandages agissent : LDB 09 l.260 (Blessures), LDB 74 l.41 (Hémorragie). */
 export const actePanse = (mode: HealMode): boolean => mode === 'blessures' || mode === 'hemorragie';
 
+/** CRB 038 l.17+23+27. L'accès aux fournitures suffit. Seule la pose d'un
+ *  Bandage en consomme une unité. #6164, autres fournitures du médecin. */
+const FOURNITURES_DE_SOIN = new Set([BANDAGES, 'cataplasme-de-guerison', 'outils-professionnels-medecin', 'atelier-medecin']);
+
+function porteDesFournitures(c: Combatant): boolean {
+  return !!c.items?.some((i) => i.trappingId && FOURNITURES_DE_SOIN.has(i.trappingId) && unitesDeLObjet(i) > 0);
+}
+
+/** À l'infirmerie, le groupe partage ses fournitures et le praticien professionnel
+ *  dispose des siennes. Au combat, le soigneur et le patient sont seuls au contact. */
+export function refusDesFournitures(mode: HealMode, patient: Combatant, groupe: readonly Combatant[], cat: Catalogue): string | null {
+  if (!actePanse(mode) || regimeDesBlessures(cat).regime !== 'crb') return null;
+  return porteDesFournitures(patient) || groupe.some(porteDesFournitures) ? null : t('heal.sansFournitures');
+}
+
 /** Pourquoi le Test déclaré `p.test` est refusé au soigneur pour l'acte `mode` sur `patient`, `null` s'il s'offre. `soigneur` `null` :
  *  un PNJ soigneur, sans fiche, qui ne jette que sa Guérison imprimée. Soin aux animaux : LDB 09 l.527-528, l.535. Dextérité : LDB 74 l.41 ; Hémorragie seule ;
  *  décision de l'orchestrateur (2026-11-03, #3059) : ouverte à tout soigneur, Bandages exigés. VERDICT UNIQUE de
  *  l'ouverture (`soinDOuverture`), du choix du Test (réglage `soins.test`), du choix d'acte (réglage `soins.mode`) et de la fenêtre. */
 export function refusDuTestDeSoin(
   soigneur: Combatant | null, mode: HealMode, p: ParametresDeSoin, patient: Combatant, cat: Catalogue = catalogueDuProcessus(),
+  groupe?: readonly Combatant[],
 ): string | null {
+  // CRB 038 l.27+88. Le Talent reste exigé pour les deux Compétences.
+  const coeurCRB = regimeDesBlessures(cat).coeur === 'crb';
+  if (coeurCRB && p.test === 'guerison' && estUnAnimal(patient, cat)) return t('heal.exigeSoinAuxAnimaux');
+  if (p.test !== 'dexterite' && actePanse(mode) && regimeDesBlessures(cat).regime === 'crb') {
+    if (soigneur) {
+      const refus = refusDesFournitures(mode, patient, groupe ?? [soigneur], cat);
+      if (refus) return refus;
+    }
+  }
   if (p.test === 'guerison') return soigneur && !possesses(soigneur, { id: HEAL_SKILL }, cat) ? t('heal.raisonSansGuerison') : null;
   if (p.test === 'soin-aux-animaux') {
     if (!estUnAnimal(patient, cat)) return t('heal.raisonPasUnAnimal');
-    if (!ACTES_DU_SOIN_AUX_ANIMAUX.includes(mode)) return t('heal.raisonSoinAuxAnimauxHorsActe');
+    if (!coeurCRB && !ACTES_DU_SOIN_AUX_ANIMAUX.includes(mode)) return t('heal.raisonSoinAuxAnimauxHorsActe');
     return soigneur && possesses(soigneur, { id: SOIN_AUX_ANIMAUX }, cat) ? null : t('heal.raisonSansSoinAuxAnimaux');
   }
   if (!soigneur) return t('heal.raisonDexteriteSansFiche');
+  if (bandageSeul(p.test, cat, p.roll)) {
+    if (mode !== 'hemorragie') return t('heal.bandageHorsHemorragie');
+    return p.bandages ? null : t('heal.bandageAEngager');
+  }
   if (mode !== 'hemorragie') return t('heal.raisonDexteriteHorsHemorragie');
   return p.bandages ? null : t('heal.raisonDexteriteSansBandages');
+}
+
+/** Le choix de la pose simple sous Bandages, historiquement nommé dexterite dans le geste soins.test,
+ *  ne demande aucun Test en régime CRB. Un jet déjà posé dans une sauvegarde reste un Test de Dextérité.
+ *  CRB 042 l.57 et 100 l.44, LDB 74 l.41 */
+export function bandageSeul(test: TestDeSoin, cat: Catalogue, roll: number | null = null): boolean {
+  return roll == null && test === 'dexterite' && regimeDesBlessures(cat).regime === 'crb';
 }
 
 /** Le soin qu'un soigneur combattant ouvre pour l'acte `mode` sur `patient` : la Guérison s'il la possède, sinon Soin aux
@@ -110,7 +147,11 @@ export function soinDOuverture(soigneur: Combatant, mode: HealMode, patient: Com
 }
 
 /** MyEdO/game#4804 ; MyEdO/game#3059 */
-export function difficulteDuSoin(test: TestDeSoin, mode: HealMode, cat: Catalogue = catalogueDuProcessus()): Difficulty {
+export function difficulteDuSoin(test: TestDeSoin, mode: HealMode, cat: Catalogue = catalogueDuProcessus(), patient?: Combatant): Difficulty {
+  if (test !== 'dexterite' && mode === 'traumatisme' && patient) {
+    const t = traumaATraiter(patient, cat);
+    if (t?.crb && t.kind === 'fracture') return fractureEndDifficulty(t.severity ?? 'mineur');
+  }
   return test === 'dexterite' ? 'intermediaire' : healDifficulty(mode, cat);
 }
 
@@ -141,6 +182,11 @@ export type HealMode = 'blessures' | 'hemorragie' | 'traumatisme' | 'chirurgie' 
 /** Tous les modes de soin, dans l'ordre où l'infirmerie les présente. */
 export const HEAL_MODES: readonly HealMode[] = ['blessures', 'hemorragie', 'munition', 'traumatisme', 'chirurgie', 'reeducation'];
 
+// CRB 038 l.23, CRB 042 l.57. Le retrait effectif respecte les verrous propres aux pions.
+function hemorragiesDuPatient(target: Combatant, cat: Catalogue): number {
+  return stacks(target, COND.hemorragique, cat);
+}
+
 /** `target` porte-t-il ce que l'acte de soin `mode` traite ? */
 export function besoinDuMode(target: Combatant, mode: HealMode, cat: Catalogue = catalogueDuProcessus()): boolean {
   switch (mode) {
@@ -163,7 +209,8 @@ const SANS_BESOIN = {
  *  Verdict du PATIENT seul — le soigneur, l'offre et la bourse relèvent de `refusDeLActeALInfirmerie` (noyau). */
 export function raisonDeModeDeSoin(target: Combatant, mode: HealMode, cat: Catalogue = catalogueDuProcessus()): string | null {
   if (!besoinDuMode(target, mode, cat)) return (mode === 'hemorragie' ? raisonVerrouDe(target, 'hemorragique', cat) : undefined) ?? t(SANS_BESOIN[mode]);
-  return mode === 'blessures' && target.soinRencontreUtilise ? t('heal.raisonSoinDejaRecu') : null; // LDB 09 l.260
+  if (mode !== 'blessures' || !target.soinRencontreUtilise) return null;
+  return regimeDesBlessures(cat).regime === 'crb' ? t('heal.soinIncidentUtilise') : t('heal.raisonSoinDejaRecu'); // CRB 038 l.17, LDB 09 l.260
 }
 
 /** Modes disponibles pour soigner `target` : ceux dont `raisonDeModeDeSoin` est `null`. Le mode `traumatisme`
@@ -172,14 +219,10 @@ export function availableHealModes(target: Combatant, cat: Catalogue = catalogue
   return HEAL_MODES.filter((m) => raisonDeModeDeSoin(target, m, cat) === null);
 }
 
-/** Difficulté du Test de Guérison selon le mode de soin. Blessures : Intermédiaire (+0, LDB 09 l.269)
- *  toujours. Hémorragie : Accessible (+20) en variante `combat-aa-blessures: 'aa'` (AA 07 l.9,
- *  applicable en et hors combat — le texte ne borne pas au combat), Intermédiaire (+0) sinon
- *  (LDB, comportement par défaut inchangé). Munition logée : Intermédiaire (+0) toujours
- *  (LDB 62 l.250 — aucune variante AA ne couvre le retrait). SOURCE UNIQUE — combat (`combatSlice`) ET
- *  Infirmerie (`medicFlow`). */
+/** CRB 038 l.17. À défaut de circonstance aggravante, Intermédiaire (+0 DR)
+ *  respecte aussi la limite en combat. LDB 09 l.269, AA 07 l.9, LDB 62 l.250. */
 export function healDifficulty(mode: HealMode, cat: Catalogue = catalogueDuProcessus()): Difficulty {
-  return mode === 'hemorragie' && regle('combat-aa-blessures', cat) === 'aa' ? 'accessible' : 'intermediaire';
+  return mode === 'hemorragie' && regimeDesBlessures(cat).regime === 'aa' ? 'accessible' : 'intermediaire';
 }
 
 /** Actes IMMÉDIATS (un jet, une Action) : seuls offerts en combat et pendant une opération armée ; `traumatisme`,
@@ -214,7 +257,13 @@ export function healWoundsDelta(intBonus: number, dr: number, success: boolean, 
 
 /** Arrêt d'Hémorragie (LDB 09 l.261 / LDB 16 l.107 ; LDB 74 l.41 ; LDB 09 l.528). Décision de l'orchestrateur
  *  (2026-11-03, #3059) : la Dextérité sous Bandages retire 1 État. Rend les États retirés. */
-export function stopBleedOutcome(dr: number, stacks: number, success: boolean, p: ParametresDeSoin): number {
+export function stopBleedOutcome(dr: number, stacks: number, success: boolean, p: ParametresDeSoin, cat: Catalogue = catalogueDuProcessus(), intBonus = 0): number {
+  // CRB 038 l.23+27 et CRB 042 l.57. L’acte dédié ne rend aucun PB. La pose simple ne jette pas de dé.
+  if (p.test === 'dexterite' && !bandageSeul(p.test, cat, p.roll)) return recoveredStacks(0, stacks, success);
+  if (regimeDesBlessures(cat).regime === 'crb') {
+    const soin = success && p.test !== 'dexterite' ? healWoundsDelta(intBonus, dr, true, p.test) : 0;
+    return Math.min(stacks, soin + Number(p.bandages));
+  }
   const bonus = p.test === 'guerison' ? dr + (p.bandages ? 1 : 0) : 0;
   return recoveredStacks(bonus, stacks, success); // « 1 + bonus » borné, partagé avec Empêtré/En flammes
 }
@@ -247,8 +296,8 @@ export function cappedHealAmount(target: Combatant, delta: number, cat: Catalogu
 }
 
 /** SOURCE UNIQUE de gain de Blessures (mutation), plafonné par `cappedHealAmount`. LDB 18 l.15 ; LDB 62 l.250 ;
- *  LDB 16 l.107. Émet dans `a`, dans l'ordre, le fait de Blessures des PB réellement regagnés (0 pour un soin qui
- *  n'apporte rien, rien d'un drain vain), ceux de l'Hémorragie retirée et de sa sortie (`magique`), ceux du réveil et
+ *  LDB 16 l.107 ; AA 07 l.9 ; CRB 042 l.57. Émet dans `a`, dans l'ordre, le fait de Blessures des PB réellement regagnés (0 pour un soin qui
+ *  n'apporte rien, rien d'un drain vain), ceux de l'Hémorragie retirée et de sa sortie, ceux du réveil et
  *  de ses suites, puis la réconciliation. Un `delta` négatif est une perte (`loseWounds`, LDB 09 l.263). Rend la
  *  variation réelle des PB. */
 export function applyHealWounds(
@@ -261,7 +310,8 @@ export function applyHealWounds(
   target.wounds.current += healed;
   if (healed > 0 || !vol) a.push(entreeDeFait(target, { genre: 'blessures', cible: target.id, camp: campOf(target), valeur: healed, ...(vol ? { vol } : {}) }, source));
   if (delta === 0) return 0;
-  if (magique) {
+  // CRB 042 l.57 : tout PB regagné compte, quelle qu’en soit la source. Un Sort ou une Prière ne compte qu’une fois.
+  if (healed > 0 && (magique || regimeDesBlessures(cat).regime === 'crb') && target.conditions.some((c) => c.id === COND.hemorragique)) {
     const sortieDuSaignement: Applique = [];
     for (const f of faitsDesPoses(target, [COND.hemorragique], () => removeCondition(target, COND.hemorragique, healed, sortieDuSaignement, cat))) a.push(entreeDeFait(target, f, source));
     a.push(...sortieDuSaignement);
@@ -278,8 +328,34 @@ export function applyHealWounds(
 
 /** Applique l'arrêt d'Hémorragie (mutation). `dr` = DR du Test réussi. */
 export function applyStopBleed(target: Combatant, dr: number, p: ParametresDeSoin, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
+  return retirerHemorragie(target, stopBleedOutcome(dr, hemorragiesDuPatient(target, cat), true, p, cat), cat);
+}
+
+/** CRB 038 l.23+27 et CRB 042 l.57. Le Bandage engagé agit même sur échec. LDB 09 l.261+528 et AA 07 l.9. */
+export function resolveBleedHeal(target: Combatant, sl: number, success: boolean, p: ParametresDeSoin, cat: Catalogue, intBonus: number, deMaladresse?: number): EntreeDuJournal[] {
+  const retrait = stopBleedOutcome(sl, hemorragiesDuPatient(target, cat), success, p, cat, intBonus);
+  const log = retirerHemorragie(target, retrait, cat);
+  if (!success && deMaladresse !== undefined) maladresseDeSoin(target, deMaladresse, log, cat);
+  return log;
+}
+
+/** CRB 038 l.19+27. Le double se lit sur le d100 validé, après les influences. */
+export function exigeLeDeDeMaladresse(soin: { test?: TestDeSoin; roll: number | null; success: boolean }, acte: HealMode, cat: Catalogue): boolean {
+  const regles = regimeDesBlessures(cat);
+  return !soin.success && soin.test !== 'dexterite' && soin.roll != null && isDoubleRoll(soin.roll)
+    && (acte === 'chirurgie' ? regles.coeur : regles.regime) === 'crb';
+}
+
+/** CRB 038 l.17+19+23+27. Le d10 de la cascade ne réarme pas le soin de l'incident.
+ *  Un patient à zéro reste à zéro. */
+export function maladresseDeSoin(target: Combatant, de: number, log: Applique, cat: Catalogue): number {
+  const perte = Math.min(de, Math.max(0, target.wounds.current - 1));
+  return loseWounds(target, perte, null, log, 'sans', cat, 'maladresseDeSoin');
+}
+
+function retirerHemorragie(target: Combatant, retrait: number, cat: Catalogue): Applique {
   const sortie: Applique = [];
-  const [fait] = faitsDesPoses(target, ['hemorragique'], () => removeCondition(target, 'hemorragique', stopBleedOutcome(dr, stacks(target, 'hemorragique', cat), true, p), sortie, cat));
+  const [fait] = faitsDesPoses(target, [COND.hemorragique], () => removeCondition(target, COND.hemorragique, retrait, sortie, cat));
   const retires = -(fait?.valeur ?? 0);
   if (retires <= 0) return [ligneDeTexte(t('heal.bleedResists', { name: nomDe(target) }))];
   return [ligneDeTexte(t('heal.bleedStopped', { name: nomDe(target), n: retires })), ...sortie];
@@ -293,26 +369,29 @@ export function plaieAPanser(c: Pick<Combatant, 'tookCriticalThisFight' | 'wound
 /** SOURCE UNIQUE de l'application d'un soin de Blessures (mode `blessures`) : delta BI+DR appliqué (mutation).
  *  Guérison (LDB 09 l.260-262) : l'échec peut blesser, Infection Mineure sur Échec Stupéfiant, réussi sous Bandages la
  *  Blessure Critique de la rencontre est pansée (`plaieAPanser`). Soin aux animaux (LDB 09 l.527) : le succès seul.
- *  Renvoie le journal + le nombre de PB rendus. */
+ *  Renvoie le journal et la variation réelle de PB, y compris au plafond (CRB 038 l.17+19). */
 export function resolveWoundsHeal(
-  target: Combatant, intBonus: number, sl: number, success: boolean, rng: RNG, p: ParametresDeSoin, cat: Catalogue = catalogueDuProcessus(),
+  target: Combatant, intBonus: number, sl: number, success: boolean, rng: RNG, p: ParametresDeSoin, cat: Catalogue = catalogueDuProcessus(), deMaladresse?: number,
 ): { log: EntreeDuJournal[]; healed: number } {
   // « Un patient ne peut bénéficier que d'UN JET de Guérison après chaque rencontre »
   // (LDB 09 l.260) : le jet est consommé même raté — sans MJ, on relancerait gratuitement jusqu'au succès.
   target.soinRencontreUtilise = true;
   const guerison = p.test === 'guerison';
-  const healed = healWoundsDelta(intBonus, sl, success, p.test);
+  const crb = regimeDesBlessures(cat).regime === 'crb';
   const log: Applique = [];
-  applyHealWounds(target, healed, log, {}, cat);
+  // CRB 042 l.57 et 100 l.44. Le Bandage s’ajoute aux seuls PB effectifs, avant le contrôle du réveil.
+  if (p.bandages && crb && pionsRetirables(target, COND.hemorragique, false, cat) > 0) {
+    log.push(...retirerHemorragie(target, 1, cat));
+  }
+  if (crb && !success) {
+    const perte = deMaladresse === undefined ? 0 : maladresseDeSoin(target, deMaladresse, log, cat);
+    return { log, healed: perte ? -perte : 0 };
+  }
+  const healed = applyHealWounds(target, healWoundsDelta(intBonus, sl, success, p.test), log, {}, cat);
   if (guerison && success && p.bandages && plaieAPanser(target)) target.woundDressed = true;
   // LDB 09 l.263
-  if (guerison && isAstoundingFailure(success, sl, getTestPolicy(cat).coeur)) log.push(...applyContraction(target, 'infection-mineure', false, rng, undefined, cat));
+  if (!crb && guerison && isAstoundingFailure(success, sl, getTestPolicy(cat).coeur)) log.push(...applyContraction(target, 'infection-mineure', false, rng, undefined, cat));
   return { log, healed };
-}
-
-/** SOURCE UNIQUE de l'arrêt d'Hémorragie (Guérison, Soin aux animaux LDB 09 l.528, Dextérité) : applique si réussi, message d'échec sinon. */
-export function resolveBleedHeal(target: Combatant, sl: number, success: boolean, p: ParametresDeSoin, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
-  return success ? applyStopBleed(target, sl, p, cat) : [ligneDeTexte(t('heal.bleedResists', { name: nomDe(target) }))];
 }
 
 /** Retrait d'une munition Empaleuse logée (LDB 62 l.250 : « Les flèches et les carreaux nécessitent

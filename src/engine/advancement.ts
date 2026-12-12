@@ -151,6 +151,12 @@ export function buyTalent(hero: Combatant, talentId: string, spec: string | unde
   return { ok: true, cost };
 }
 
+/** CRB 038 l.280. La dépense du rang offert et son inscription sur la séquelle sont indissociables. */
+export function acheterLaReeducation(hero: Combatant, perte: NonNullable<Combatant['traumas']>[number], rang: 1 | 2, cost: number): void {
+  hero.traumas = hero.traumas?.map((t) => t === perte ? { ...t, reeducationMainSecondaire: rang } : t);
+  hero.xp = (hero.xp ?? 0) - cost;
+}
+
 /** Mémorise le sort `spellId` contre `cost` PX, prix et refus jugés par l'appelant. Mute le héros. LDB 46 l.20 */
 export function buySpell(hero: Combatant, spellId: string, cost: number): void {
   hero.xp = (hero.xp ?? 0) - cost;

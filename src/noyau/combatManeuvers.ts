@@ -1,7 +1,7 @@
 /**
  * MANŒUVRES de combat : celles des créatures (attaques naturelles activées, LDB 85 ; `maneuvers.json`, effets en
  * GameOp), jouées par le résolveur générique `resolveManeuver`, et les Tests de Battement (LDB 10 l.103) et de
- * Distraire (LDB 10 l.364), étapes de la cascade. La géométrie, la portée et l'opposition sont moteur (dérivées de
+ * Distraire (LDB 10 l.364) et du Désarmer (LDB 10 l.306), étapes de la cascade. La géométrie, la portée et l'opposition sont moteur (dérivées de
  * `ManeuverDef.ciblage`, `range`, `blast`) ; les Dégâts et États sont la donnée (`ManeuverDef.effects`).
  *
  * Module FEUILLE : n'importe RIEN de `combatFlow`.
@@ -14,7 +14,8 @@ import { campOf } from '../engine/relations';
 import { elanDe, libelleDElan } from '../engine/elan';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { BattleState, Jeu } from './etat';
-import { Combatant, DIFFICULTE_PAR_DEFAUT, type Difficulty, CHAR_LABELS } from '../engine/types';
+import { Combatant, DIFFICULTE_PAR_DEFAUT, type Difficulty, type Weapon, CHAR_LABELS } from '../engine/types';
+import { sansEsquive } from '../engine/jambes';
 import { nomDe } from '../engine/nom';
 import { battleRng } from './battleRng';
 import { rollFrozenOpposedAttacker } from './combat/triggeredTest';
@@ -30,6 +31,8 @@ import {
   weaponSkillId,
   attackTestOf,
   defenseTestOf,
+  armeADesarmer,
+  armeDeMainPrincipale,
 } from '../engine/combat';
 import { isInanimate } from '../engine/structures';
 import { rollTest, resolveOpposed, estJete, type TestResult } from '../engine/tests';
@@ -50,7 +53,7 @@ import {
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { attackKindSchema } from '../data/schemas/grammaire/valeurs';
 import { entreeDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { degatsDuProjectileContre, drDuSortContre, sortAtteint, type IncantationDuProjectile } from '../engine/magic';
+import { talentTestSLBonus, degatsDuProjectileContre, drDuSortContre, sortAtteint, type IncantationDuProjectile } from '../engine/magic';
 import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -90,12 +93,12 @@ import {
   refusPriereImposee,
   refusSansFrappeDArme,
 } from './refusDuTour';
-import { isEngagedWith, longerThanShort, markAttacked } from '../engine/engagement';
+import { engagesDe, isEngagedWith, longerThanShort, markAttacked } from '../engine/engagement';
 import { areGrappling, cleDeLaPriseResolue, membreDeLaPrise, voieDEmpoignade } from '../engine/grapple';
 import { getTestPolicy } from '../engine/testPolicy';
 import { acheterUneAttaque, attaquePayable, campSpend, spendableAdvantage } from './combat/advantagePool';
 import { opSansObjet } from '../engine/ops';
-import { spellEffectOps } from '../engine/flowCore';
+import { evalCondition, spellEffectOps } from '../engine/flowCore';
 import { cibleDeRef } from '../engine/psych/ciblage';
 import { groupAdvantage } from '../engine/advantagePool';
 import { bus, EVT } from './bus';
@@ -705,6 +708,7 @@ function openManeuverDefenseCascade(
  *  pénalité d'Encombrement incluse) — la plus haute valeur ; l'Esquive seule quand il ne pare pas
  *  (`esquiveSeule`). Vit ICI (feuille) : SOURCE UNIQUE, importée par combatFlow/rollFlowSpecs sans cycle. */
 export function bestDefenseMode(defender: Combatant, cat: Catalogue = catalogueDuProcessus()): 'parade' | 'esquive' {
+  if (sansEsquive(defender)) return 'parade';
   if (esquiveSeule(defender, cat)) return 'esquive';
   return defenseValue(defender, 'esquive', undefined, undefined, cat) > defenseValue(defender, 'parade', undefined, undefined, cat) ? 'esquive' : 'parade';
 }
@@ -728,7 +732,10 @@ const esquiveSeule = (defender: Combatant, cat: Catalogue): boolean => isBestial
 
 /** Les réactions que la fenêtre de Défense de `defender` offre contre une Melee Attack (`esquiveSeule`). LDB 85 l.59 ;
  *  CRB 115 l.23 ; CRB 021 l.63 */
-const reactionsDeMelee = (defender: Combatant, cat: Catalogue): { modes?: ['esquive'] } => (esquiveSeule(defender, cat) ? { modes: ['esquive'] } : {});
+const reactionsDeMelee = (defender: Combatant, cat: Catalogue): Pick<PendingDefense, 'modes'> => {
+  if (sansEsquive(defender)) return { modes: esquiveSeule(defender, cat) ? [] : ['parade'] };
+  return esquiveSeule(defender, cat) ? { modes: ['esquive'] } : {};
+};
 
 /** La défense que la fenêtre de Défense de `defender` ouvre contre une Melee Attack : la Compétence `feinte` seule quand
  *  l'attaquant le feinte (`feinteOfferte`), sinon sa meilleure (`bestDefenseMode`) parmi ses réactions
@@ -814,6 +821,14 @@ export function distraireFoes(scene: Scene | null, mover: Combatant, battle: Bat
     && (portee === undefined || distanceDeContact(scene, mover, c, cat) * sceneMetresPerTile(scene) <= portee));
 }
 
+/** Adversaires ÉLIGIBLES au désarmement de `c` : Engagés, pas de Taille supérieure, une arme tenue à perdre
+ *  (`armeADesarmer`) — SOURCE UNIQUE : gate `adversaire-a-desarmer`, candidats de `tenterDeDesarmer`, IA. LDB 10 l.306 ;
+ *  CRB 021 l.195 ; CRB 115 l.204-215. Pur. */
+export function adversairesADesarmer(c: Combatant, combatants: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): Combatant[] {
+  return engagesDe(c, combatants, cat).filter((f) =>
+    campOf(f) !== campOf(c) && sizeGap(f.size, c.size, cat) <= 0 && !!armeADesarmer(f, undefined, cat));
+}
+
 /** Les alliés au contact de `c` (`alliesAuContactParmi`) qui portent comme lui le Talent qui transmet le Momentum au rang
  *  (`transmetLElanAuRang`) ; aucun quand `c` ne le porte pas. CRB 021 l.228 ; #6163 (lecture maison : « shoulder to
  *  shoulder » lu au contact) */
@@ -876,8 +891,47 @@ export function startDistraire(get: Get, set: SetFn, mover: Combatant, candidats
   if (step) ouvrirLEtape(get, set, step, t('fenetre.distraire'));
 }
 
+/** L'étape du Test opposé de Corps à corps du Désarmer de `mover` contre `foe` : le Corps à corps de `foe`
+ *  figé à la construction, que `mover` doit remporter. LDB 10 l.306 ; LDB 12 l.160 */
+function etapeDuDesarmer(get: Get, mover: Combatant, foe: Combatant): BuiltCascadeStep | undefined {
+  const cat = get().catalogue;
+  const corpsACorps = (c: Combatant, weapon: Weapon) => ({
+    teste: attackTestOf(c, weapon, 'melee', { cat }),
+    ligne: {
+      combat: { kind: 'melee' as const, weapon },
+      surLaCible: baseTestModLines(c, 'capacite-de-combat', { skill: weaponSkillId('melee') }, cat),
+    },
+  });
+  const { teste, ligne } = corpsACorps(mover, armeDeMainPrincipale(mover, cat));
+  const { flags, gameTime } = get();
+  const bonusSlOnSuccess = talentTestSLBonus(mover, teste, (cond) => evalCondition(cond, { flags, gameTime, roundDeCombat: true, actionDuTest: 'desarmer' }, cat), cat);
+  const tenue = armeADesarmer(foe, undefined, cat);
+  const adverse = corpsACorps(foe, tenue?.type === 'melee' ? tenue : armeDeMainPrincipale(foe, cat));
+  const aT = rollFrozenOpposedAttacker(foe, adverse.teste, DIFFICULTE_PAR_DEFAUT, 0, cat, adverse.ligne);
+  return monoStep({
+    id: idDansLaSequence(get, 'desarmer'), kind: 'desarmer', label: t('fenetre.desarmer'), actor: mover,
+    ligne, teste, bonusSlOnSuccess, difficulty: DIFFICULTE_PAR_DEFAUT,
+    stake: stakeRef('flux', 'desarmer-test', undefined, cat),
+    meta: { source: entiteDAction('desarmer'), opposed: { aT, attackerId: foe.id, attackerName: nomDe(foe), test: adverse.teste, difficulty: DIFFICULTE_PAR_DEFAUT, defenderMustWin: true } },
+    annulable: {},
+  }, cat);
+}
+
+/** Ouvre le Désarmer de `mover` parmi les adversaires `candidats` (`adversairesADesarmer`) : l'étape de son Test contre le
+ *  seul, sinon celle du choix de l'adversaire, le premier par défaut. LDB 10 l.306 */
+export function startDesarmer(get: Get, set: SetFn, mover: Combatant, candidats: readonly Combatant[]): void {
+  const [premier] = candidats;
+  if (!premier) return;
+  const step = candidats.length === 1 ? etapeDuDesarmer(get, mover, premier) : choiceStep({
+    id: idDansLaSequence(get, 'adversaireADesarmer'), kind: 'adversaireADesarmer', label: t('fenetre.desarmer'), actorId: mover.id,
+    options: candidats.map((c) => ({ key: c.id, label: nomDe(c) })), defaultChoice: premier.id,
+    meta: { source: entiteDAction('desarmer') }, annulable: {},
+  });
+  if (step) ouvrirLEtape(get, set, step, t('fenetre.desarmer'));
+}
+
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['defenseDeManoeuvre', 'adversaireADistraire', 'adversaireDuBattement'] as const;
+export const GENRES_D_ETAPE = ['defenseDeManoeuvre', 'adversaireADistraire', 'adversaireDuBattement', 'adversaireADesarmer'] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
@@ -886,6 +940,12 @@ export const TABLES = {
     adversaireADistraire: (get, _set, step, mover) => {
       const foe = mover && step.chosen !== undefined ? inBattleId(get().battle, step.chosen) : undefined;
       const test = mover && foe && etapeDeDistraire(get, mover, foe);
+      if (test) return { insert: [test] };
+    },
+    // LDB 10 l.306
+    adversaireADesarmer: (get, _set, step, mover) => {
+      const foe = mover && step.chosen !== undefined ? inBattleId(get().battle, step.chosen) : undefined;
+      const test = mover && foe && etapeDuDesarmer(get, mover, foe);
       if (test) return { insert: [test] };
     },
     // LDB 10 l.103 ; AA 13 l.17

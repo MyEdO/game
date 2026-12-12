@@ -23,7 +23,7 @@ const mk = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
 const wakeMod = () => hitModifiers().find((m) => m.id === 'wake-sleeper')!;
 const run = (attacker: Combatant, target: Combatant, autoKill = true): AttackResult => {
   const issue = wakeMod().toucher({
-    attacker, target, weapon: { type: 'melee', name: 'Épée' } as never, attaque: 'melee',
+    attacker, target, weapon: { type: 'melee', name: 'Épée' } as never, attaque: 'melee', differe: false,
     res: { hit: true, autoKill } as unknown as AttackResult, etat: { battle: { combatants: [] } } as never,
   });
   issue.ecrire?.();

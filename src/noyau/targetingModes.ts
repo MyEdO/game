@@ -34,7 +34,7 @@ import { acheterUneAttaque, avantageApresDepense, spendableAdvantage } from './c
 import { hasActiveFlag } from '../engine/activeFlags';
 import { ciblesDePulsion, isFrenzied } from '../engine/psychology';
 import { healableTargets, modesDOuverture, soinDOuverture } from '../engine/healing';
-import { libelleDeTest } from './jetsEnVue';
+import { libelleDuSoin } from './jetsEnVue';
 import { garanti } from '../lib/garanti';
 import { dispellableSpellsOn, type DispellableSpell } from '../engine/dispel';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -532,7 +532,7 @@ function healAffordance(get: Get, active: Combatant, target: Combatant): HoverTa
   const mode = modesDOuverture(target, active, cat)[0];
   if (!mode) return { kind: 'invalid', reason: 'sans-soin-de-combat' };
   const test = garanti(soinDOuverture(active, mode, target, cat), mode, 'soin ouvert').test;
-  return { kind: 'ok', line: 'solid', title: 'Soigner', skill: libelleDeTest(test, cat), base: 0, mod: 0, dmg: null };
+  return { kind: 'ok', line: 'solid', title: 'Soigner', skill: libelleDuSoin(test, cat), base: 0, mod: 0, dmg: null };
 }
 
 /** Sorts permanents dissipables PORTÉS par un combattant donné (regroupés par (sort, lanceur) —

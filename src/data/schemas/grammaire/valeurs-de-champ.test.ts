@@ -160,6 +160,14 @@ const NOMMES = [
   // `retestAt` (psychology, #1463) : le moment du re-test d'une affliction ciblée active.
   'roundStart|roundEnd',
   'tete|bras|corps|jambe',
+  // Les trois jeux de tables et les atteintes des Critiques. LDB 18 l.57, AA 07 l.79 et CRB 038.
+  'ldb|aa|crb',
+  'blessures|degats',
+  'doigts|main|orteils|pied|dents|parole|nez|yeux|oreilles|cicatrice',
+  'main|bras',
+  'pied|jambe',
+  'appuis|appuisIndispensables|priseDouble|parole|menace|attrait',
+  'vue|ouie|odorat',
   'toute|khorne|nurgle|slaanesh|tzeentch',
   'vue|ouie',
   'action|free|charge',
@@ -381,6 +389,9 @@ const NOMMES = [
   'main|secondaire',
   // `acteDeDeverrouillageSchema` (#3606 M2a2) : l'acte de soin qui lève le verrou d'un État (LDB 18).
   'medicalAid|surgery|magic',
+  // #6164. Régime de la variante et offre du réglage associé dans le livre de la partie.
+  'coeur|aa',
+  'supplement|crb',
   // `refDEtatSchema` (`grammaire/mecanique.ts`, #3606 M2a2) : les marqueurs narratifs, réserve de la référence d'État.
   'petrifie',
   // `signalDuPortSchema` (#4357) : le signal d'un port, phare ou clocher (MDG 13 l.333-351).
@@ -478,7 +489,6 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'jamais|toujours|si-ecart',
   'jet|forcerLaReussite',
   'ladder|surface',
-  'ldb|aa',
   'le-plus-lent|aucun',
   'localisation|porteur',
   'majeure|mineure-x2',

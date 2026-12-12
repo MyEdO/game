@@ -3,7 +3,7 @@
  * monture, chaque camp à part. LDB 14 l.110 ; LDB 14 l.181-182 ; CRB 115 l.246-256 ; CRB 036 l.246 ; arbitrage #4202.
  */
 import { describe, it, expect } from 'vitest';
-import { surnombreSubi } from './surnombre';
+import { bouclierDuBinome, bouclierDuBinomeEnDefense, surnombreSubi } from './surnombre';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { engage } from '../../engine/engagement';
@@ -11,7 +11,7 @@ import { ligneDeRegle } from '../../engine/reglesChiffrees';
 import { compteAuSurnombre } from '../../engine/size';
 import { mountUp } from '../mount';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import type { Combatant } from '../../engine/types';
+import type { Combatant, Weapon } from '../../engine/types';
 
 const CAT_4E = catalogueAvec({}, { regles: {} });
 const CAT_5E = catalogueAvec({}, { regles: {}, coeur: '5e' });
@@ -94,5 +94,26 @@ describe('le cavalier subit le Surnombre par le lien de sa seule monture, omis u
     const { cavalier, combattants } = cavalierAssailli('grande');
     expect(compteAuSurnombre('grande', CAT_5E)).toBeGreaterThan(1);
     expect(surnombreSubi(combattants, cavalier, CAT_5E)).toBeNull();
+  });
+});
+
+describe('le bouclier du binôme couvre en défense, sauf quand son porteur vient d’en frapper (ZI 13 l.193 ; CRB 087 l.40)', () => {
+  const BOUCLIER: Weapon = { label: 'Bouclier', type: 'melee', shield: true, damage: { plusBF: true, flat: 1 }, qualities: [], trappingId: 'bouclier-du-binome', uid: 'b' };
+  const ARME: Weapon = { label: 'Arquebuse', type: 'distance', damage: { plusBF: false, flat: 9 }, qualities: [], bouclierDEquipe: { id: 'bouclier-du-binome' }, uid: 'a' };
+  const binome = (porteur: Partial<Combatant> = {}) => {
+    const tireur = heros('T', { pos: { x: 5, y: 5 }, weapons: [ARME] });
+    const partenaire = heros('P', { pos: { x: 6, y: 5 }, weapons: [BOUCLIER], ...porteur });
+    return { tireur, roster: [tireur, partenaire] };
+  };
+
+  it('au cœur 5e : le tireur est couvert ; après la frappe au bouclier du partenaire, plus en défense, le lien reste', () => {
+    const cat = CAT_5E;
+    const avant = binome();
+    const apres = binome({ bouclierAFrappe: 'b' });
+    expect({
+      couvert: bouclierDuBinomeEnDefense(null, avant.roster, avant.tireur, cat)?.uid,
+      apresFrappe: bouclierDuBinomeEnDefense(null, apres.roster, apres.tireur, cat)?.uid,
+      lien: bouclierDuBinome(null, apres.roster, apres.tireur, cat)?.uid,
+    }).toEqual({ couvert: 'b', apresFrappe: undefined, lien: 'b' });
   });
 });

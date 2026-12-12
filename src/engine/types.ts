@@ -475,6 +475,10 @@ export type ArmourPoints = Record<HitLocation, number>;
 export type ConditionId = string;
 
 export interface ConditionInstance {
+  /** Tous les critiques partageant ce pion non cumulable. CRB 038 l.202 */
+  critiquesLies?: string[];
+  /** Rangs des seuls pions natifs qui ont leur propre suite. CRB 038 l.111+114+117+132 */
+  pionsLies?: (ConditionLocks & { rang: number; jusquA?: number; roundsLeft?: number; main?: Main; critiqueId?: string; deverrouillerSeulement?: true })[];
   /** id de l'État (slug d'etats.json) — ≠ libellé (résolu à l'affichage via `conditionLabel`). */
   id: ConditionId;
   value: number; // certains États s'empilent (ex. Hémorragique)
@@ -719,6 +723,9 @@ export interface EffectSource {
  * LDB 46 l.119, LDB 40 l.19, LDB 14 l.95.
  */
 export interface ActiveEffect {
+  /** Le côté est résolu lors de la pose. CRB 038 l.130+135+160 */
+  membreInutilisable?: { main: Main; partie: 'main' | 'bras' };
+  critiqueId?: string;
   label: string;
   /** Entité SOURCE de cet effet (sort, talent, trait, objet, maladie…) — ancrage de règle GÉNÉRAL,
    *  au-delà du seul cas des sorts (`sourceSpellId`). Absent = source non propagée par le déclencheur :
@@ -772,6 +779,8 @@ export interface ActiveEffect {
    *  sans avoir besoin du lanceur. La durée (donc le nombre de répétitions) suit `duration`, qui
    *  intègre la Surincantation de Durée (LDB 47). */
   opsPerRound?: import('./ops').GameOp[];
+  /** Origine des ops différées portée jusqu'à leur exécution. CRB 038 l.92 */
+  origineDuCoup?: 'attaque' | 'critique';
   /** Flow joué sur le porteur quand CET effet s'achève (op `atExpiry`) : fin de Rounds (`tickDurations`), purge
    *  d'horloge (`purgeClockEffects`) ou Dissipation (`dissipateSpell`). LDB 71 l.20 ; VDM 04 l.339 ; LDB 46 l.160 */
   flowAtExpiry?: import('./flowCore').Flow;
@@ -857,8 +866,9 @@ export interface ActiveEffect {
   ignoreStatesCount?: number;
   /** +DR temporisés (ops `skillDRBonus`/`charDRBonus` exécutées — chansons de marin, MDG 09) : par
    *  Compétence (`skill`, Spécialisation comprise) OU par Caractéristique (`characteristic`), `bonus` déjà résolu numérique.
-   *  Lus par `skillDRBonus`/`charDRBonusOf` (engine/ops) sur un Test RÉUSSI. */
-  drBonus?: ({ skill?: RefDesignee; domaine?: string; bonus: number } | { characteristic: CharKey; bonus: number })[];
+   *  Lus par `skillDRBonus`/`charDRBonusOf` (engine/ops) sur un Test RÉUSSI, sauf `testBrut`
+   *  (`drDesTestsBruts`, quelle que soit l'issue). CRB 038 l.159 */
+  drBonus?: ({ skill?: RefDesignee; domaine?: string; bonus: number } | { characteristic: CharKey; bonus: number; testBrut?: true })[];
   /** Aucun point de Chance aux Tests de cette Caractéristique, sa Compétence comprise (op `chanceInterdite`). Lu par
    *  `chanceInterdite` (engine/skills) à la dépense de Chance de la porte des jets. CRB 047 l.77 */
   chanceInterdite?: CharKey;
@@ -969,6 +979,8 @@ export interface ActiveEffect {
   /** Immunité à l'EXPOSITION météo (froid/pluie/neige/tempête — Peau de loup d'hiver d'Ulric,
    *  Protection contre la pluie) : aucun Test d'Exposition tant que l'effet dure (`isWeatherWarded`). */
   weatherImmune?: boolean;
+  /** CRB 037 l.57-59. L'abri lève cette échéance mortelle, indépendamment des pénalités. */
+  perilDExposition?: true;
   /** Mort suspendue (op `deathWard`, drapeau `mortSuspendue` de `activeFlags`). ISS 14 l.31 */
   mortSuspendue?: true;
   /** Bouclier anti-flèches (LDB 47 — L11) : les projectiles ORGANIQUES (flèches, carreaux,
@@ -1004,9 +1016,20 @@ export interface ActiveEffect {
  *  le reste (−10 Tests de Localisation, membre inutilisable, amputation, guérison) est journalisé
  *  dans `note` (→ Jalon 5). Persisté entre combats (cf. engine/persistence.ts). */
 export interface Trauma {
+  /** Jambe inutilisable jusqu’à réduction. CRB 038 l.192 */
+  membreInutilisable?: 'jambe';
+  /** Perte permanente déjà réglée sur la base avant les Avances. CRB 038 l.210 */
+  perteDejaSubie?: number;
+  /** Régime de la blessure à la pose, y compris si le livre change pendant la convalescence. CRB 038 l.218-246 */
+  crb?: true;
+  atteinte?: import('zod').z.input<typeof import('../data/schemas/grammaire/traumatisme').atteinteSchema>;
+  fractureMalRessoudee?: 'mineur' | 'majeur';
+  /** Une main perdue laisse le bras disponible pour une sangle. CRB 038 l.146-147+260+280 */
+  partieDuBras?: 'main' | 'bras';
   /** Identité STABLE de la séquelle portée, posée par son porteur (`avecSequelles`, `engine/trauma.ts`) : c'est elle
    *  qu'un verbe désigne, jamais son rang dans `Combatant.traumas`. */
   uid: string;
+  critiqueId?: string;
   label: string;
   /** id STABLE d'une séquelle SYNTHÉTIQUE agrégée que le moteur reconnaît par identité
    *  (Dents perdues → 'dents-perdues', Cécité → 'cecite', Surdité → 'surdite') — ≠ libellé d'affichage.
@@ -1058,13 +1081,17 @@ export interface Trauma {
   /** Escalade PÉRIODIQUE de la plaie (« Main ouverte », AA 07 l.127 / LDB) : à chaque fin de Round de combat
    *  SANS Aide Médicale (`awaitingMedicalAid`), `unites` unité(s) de la séquelle `versTraumaId` sont ajoutées
    *  (`tickTraumaEscalation`). Elle s'éteint quand le cumul de cette séquelle a franchi SON seuil d'escalade. */
-  perRound?: { versTraumaId: string; unites?: number };
+  perRound?: { versTraumaId: string; unites?: number; aPartirDuRoundSuivant?: true; testAuCumul?: CritTestNode };
+  /** Épreuve due une fois, à la transition vers la séquelle cumulée. CRB 038 l.144 */
+  epreuveDuCumul?: CritTestNode;
   /** « Pied écrasé » (AA 07 l.180 / LDB) : jours restants avant la perte définitive du membre (`amputateSequel`)
    *  si la Chirurgie de la plaie (`needsSurgery`) n'intervient pas à temps (1d10 jours). Décompté à l'entretien
    *  (`tickTraumaRecovery`) ; l'opération réussie retire la plaie AVANT l'échéance → membre sauvé. */
   amputateAfterDays?: number;
   /** id STABLE de la fiche de séquelle (`traumas.json`) posée si `amputateAfterDays` expire sans Chirurgie. */
   amputateSequel?: string;
+  /** CRB 038 l.276+284 */
+  partieDeJambe?: 'pied' | 'jambe';
   /** « Épaule luxée » (AA 07 l.125 / LDB 18 l.120) / « Genou démis » (AA 07 l.179 / LDB 18 l.179) : membre DÉSACTIVÉ
    *  (les `ops` passives — bras `maxWeaponHands:1` / jambe `moveScale` — tiennent tant que la séquelle vit).
    *  Après Aide Médicale (`awaitingMedicalAid` levé), un Test ÉTENDU de Guérison Accessible (+20) de
@@ -1078,6 +1105,8 @@ export interface Trauma {
    *  Chaque nouveau Dégât à la MÊME `location` octroie `bleedOnReinjury` État Hémorragique (`reinjuryBleed`,
    *  au point d'application des Dégâts localisés). Séquelle chirurgicale (`needsSurgery`) : la Chirurgie la retire. */
   bleedOnReinjury?: number;
+  /** CRB 038 l.163+166+169+190 */
+  reouvertureSur?: 'blessures' | 'degats';
   /** Déclencheur d'escalade posé par un critique (« Commotion cérébrale », LDB 18 l.74) : tant que le
    *  personnage porte l'État `whileCondition`, tout critique SUBSÉQUENT à `location` (ou toute Localisation si
    *  absente) impose le nœud `test` de sauvegarde (la branche empruntée porte ses ops). Stampé par
@@ -1089,6 +1118,8 @@ export interface Trauma {
    *  `critTrigger`), CONSOMMÉS par `prendreAmputationsDifferees` au foyer de fin de combat et ouverts par
    *  la porte canonique (`routeTriggeredTest`). Le moteur ne les roule jamais. */
   pendingAmputation?: import('./flowCore').Flow;
+  /** DR rachetés sur la perte anatomique de la main principale. CRB 038 l.280 */
+  reeducationMainSecondaire?: 1 | 2;
   /** Séquelle POST-guérison (LDB 18 l.61/72 : « Une fois que la blessure est guérie… ») : marqueur de la
    *  Blessure critique EN COURS DE GUÉRISON. Le critique est GUÉRI quand tous les États `whenClear` sont
    *  retirés (LDB 18 « Guérir les Blessures critiques » : « pas guéries tant que tous les États associés
@@ -1693,6 +1724,8 @@ export interface Combatant {
   /** Références aux entrées de Blessure critique subies : registre des Traumatismes pour un personnage
    *  (LDB 18 l.71) et des avaries actives pour une coque maritime (MDG 13 l.664, l.692). */
   critEntriesSuffered?: string[];
+  /** Occurrences encore ouvertes, y compris pendant une épreuve différée. CRB 038 l.76 */
+  critiquesEnCours?: { id: string; enResolution?: true }[];
   /** La blessure a été PANSÉE DANS le combat courant — soin de Blessures réussi sous Bandages
    *  (`resolveWoundsHeal`), ou op `preventInfection` (cataplasme de guérison, Cautériser) : LDB 09 l.260,
    *  LDB 72 l.20. Empêche la contraction d'Infection Mineure en fin de combat. Transitoire (par rencontre). */
@@ -1721,6 +1754,8 @@ export interface Combatant {
   diseases?: import('./disease').Disease[];
   /** Régime de bord : vivres frais et soupe de chou mangés. MDG 14 l.230-232 */
   regimeDeBord?: RegimeDeBord;
+  /** CRB 037 l.55. L'échéance d'une attente exposée ne court qu'entre deux attentes contiguës. */
+  attenteExposee?: { volet: import('./exposure').ExposureKind; intervalle: number; jusqua: number; prochainTest: number };
   /** Faim (LDB 18 l.337-343) : jours sans manger, Tests tentés (−10 cumulatif), échecs (malus de
    *  caracs lus par `hungerCharPenalties`). Absent = nourri. Entretien quotidien : `dailyFoodUpkeep`. */
   hunger?: import('./provisions').HungerState;
@@ -1756,6 +1791,10 @@ export interface Combatant {
   actLastNextRound?: boolean;
   /** Rounds consécutifs passés à 0 PB sans soin (→ Inconscient après BE rounds). */
   roundsAtZero?: number;
+  /** Délai d'agonie fixé à l'entrée dans l'Inconscient. CRB 038 l.92 */
+  roundsAvantMortParCritiques?: number;
+  /** Le dixième pion a déjà été atteint, le choix du Destin reste à rendre. CRB 042 l.55 */
+  hemorragieFatale?: { auteur: string | null };
   /** Suffocation (LDB 18 l.346) : Rounds restants avant la MORT une fois Inconscient à 0 PB
    *  en suffoquant (posé à BE, décrémenté par Round de suffocation continue ; 0 → mort). */
   suffocationCountdown?: number;
@@ -1780,8 +1819,10 @@ export interface Combatant {
   /** Par Prière (id de sort) réussie cette rencontre, les ids des cibles qu'elle a visées (`consignerLaPriere`), vidé à
    *  l'entrée en combat comme `soinRencontreUtilise`. LDB 41 l.17 ; #5056 */
   prieresDeRencontre?: Record<string, string[]>;
-  /** A déjà bénéficié d'un soin de Blessures (Guérison) cette rencontre (LDB 09 l.260).
-   *  Réinitialisé au début de chaque combat (lancerLeCombat). N'affecte PAS l'arrêt d'Hémorragie. */
+  /** CRB 038 l.17. Absent hors rencontre. La première perte réelle ouvre un incident. */
+  perteDePBDansLaRencontre?: boolean;
+  /** Jet de soin de PB employé pour la rencontre (LDB 09 l.260) ou l'incident (CRB 038 l.17).
+   *  Ne limite pas le soin dédié de l’Hémorragie. */
   soinRencontreUtilise?: boolean;
   /** Hors de combat définitif. */
   dead?: boolean;
@@ -1864,6 +1905,9 @@ export interface Combatant {
   /** Maniement de deux armes (LDB 10 l.767-773) : pénalité à TOUTES ses défenses jusqu'au début de son
    *  prochain Tour, lue sur la capacité du talent (`CombatFeature.dualStrikeDefense`). */
   dualStrikeDefensePenalty?: number;
+  /** L'`uid` du bouclier dont il a frappé : celui-là ne sert plus de bouclier (`bouclierQuiAFrappe`) jusqu'au début de
+   *  son prochain Tour. CRB 087 l.40 */
+  bouclierAFrappe?: string;
   /** Action Viser engagée : la rangée `viser` s'applique au PROCHAIN tir tant que la dernière action reste
    *  « viser » (LDB 14 l.61). */
   aiming?: boolean;
@@ -1993,6 +2037,8 @@ export type SensDuJeton = 'avantage' | 'desavantage';
  *  jets applique d'office (CRB 024 l.50-54). `entreDeuxAventures` : il ne vaut qu'entre deux aventures (CRB 046 l.41).
  *  `sort` : il ne vaut qu'au Test de lancement de ce sort (Lustria 88 l.27). */
 export interface JetonDInversion extends SujetDuJet {
+  /** CRB 038 l.181+185 */
+  movementOnly?: true;
   contexte?: ContexteDeTest;
   illimite?: true;
   sens?: SensDuJeton;
@@ -2023,7 +2069,7 @@ export type TestIds =
  *  COLLECTE au lieu de le rouler (`noyau/upkeep` calcule la cible et en fait une étape de cascade,
  *  résolue par l'applicateur de `kind`). Garde l'invariante « si y'a un jet, y'a une étape ». */
 export type UpkeepDeferTest = (spec: {
-  kind: NightStakeId;
+  kind: NightStakeId & NightTestKind;
   label: string;
   difficulty: Difficulty;
   /** Modificateurs NOMMÉS du Test : chacun voyage AVEC son étiquette et sa règle, depuis le producteur
@@ -2031,6 +2077,7 @@ export type UpkeepDeferTest = (spec: {
    *  scopés à la maladie). Couture GÉNÉRIQUE (16 `kind`) : rien n'y est codé en dur, un `kind` futur
    *  apporte SES règles ou n'affiche aucune chip. */
   mods?: ModLine[];
+  modsDR?: LigneDeDR[];
   meta?: Record<string, unknown>; // p.ex. { diseaseName, opsEchec: GameOp[] } — porté tel quel par l'étape de cascade
 } & (
   /** Le producteur NOMME les ids de son Test : la valeur est celle de la PORTE (`rollLine` →

@@ -20,6 +20,7 @@ export function texteDe(e: EntreeDuJournal | undefined): string | undefined {
     case 'ligne': case 'narration': return e.texte;
     case 'fait': case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure':
     case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'recharge': case 'mefiance': case 'peur': case 'qualiteJugee': case 'etenduEchoue': case 'recolteVide': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveurAcquittee': case 'faveurRabaissee': case 'sansObjet': case 'consequencePerdue': return '';
+    case 'chirurgie': return '';
     default: { const jamais: never = e; return jamais; }
   }
 }
@@ -88,6 +89,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
     case 'consequencePerdue': return sourceEnClair(e.source);
     case 'peur': return `${e.porteur} ${e.source}`;
     case 'qualiteJugee': return `${e.evaluateur} ${e.lot} ${e.qualite}`;
+    case 'chirurgie': return e.phase === 'interruption' ? e.soignant : `${e.soignant} ${e.patient}`;
     case 'etenduEchoue': return 'porteur' in e ? `${e.porteur} ${e.objet}` : e.objet;
   }
 }
@@ -111,3 +113,9 @@ export const jetDe = (teste: { skill: string } | { characteristic: CharKey }, ca
 
 /** Une touche d'arme de test, pour un `AttackResult` posé à la main dont la phrase n'est pas l'objet du test. */
 export const TOUCHE_DE_TEST: ToucheDuCoup = Object.freeze({ id: 'touche', attaquant: nomDe({ id: 'attaquant', label: 'Attaquant' }), cible: nomDe({ id: 'cible', label: 'Cible' }), mitigation: { pa: 'touches', be: 'deduit' } } as const);
+
+/** Le même échange quand l’attaquant manque sa cible. */
+export const MANQUE_DE_TEST = Object.freeze({ id: 'manque', attaquant: TOUCHE_DE_TEST.attaquant, cible: TOUCHE_DE_TEST.cible } as const);
+
+/** L'issue des fixtures qui pilotent la réussite du coup. */
+export const issueDuCoupDeTest = (touche: boolean) => touche ? TOUCHE_DE_TEST : MANQUE_DE_TEST;

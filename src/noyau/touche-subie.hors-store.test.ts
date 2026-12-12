@@ -14,7 +14,7 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { hasCondition, COND } from '../engine/conditions';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { profilDeTest } from '../engine/combattantDeTest.testkit';
 import type { AttackResult } from '../engine/combat';
 import type { Condition } from '../engine/flowCore';
@@ -73,8 +73,8 @@ describe('#6026 — onHitTaken : le touché réagit, l’attaquant en victime', 
 
   it('une attaque ratée ou parée ne le déclenche pas', () => {
     const { H, E } = combatAvecPorteur();
-    frappe(E, H, epee(), { ...TOUCHE, hit: false, damage: undefined, woundsLost: 0, issue: { id: 'manque', attaquant: TOUCHE_DE_TEST.attaquant, cible: TOUCHE_DE_TEST.cible } } as AttackResult);
-    frappe(E, H, epee(), { ...TOUCHE, hit: false, damage: undefined, woundsLost: 0, advantageTo: 'defenseur', issue: { id: 'manque', attaquant: TOUCHE_DE_TEST.attaquant, cible: TOUCHE_DE_TEST.cible } } as AttackResult);
+    frappe(E, H, epee(), { ...TOUCHE, hit: false, damage: undefined, woundsLost: 0, issue: MANQUE_DE_TEST } as AttackResult);
+    frappe(E, H, epee(), { ...TOUCHE, hit: false, damage: undefined, woundsLost: 0, advantageTo: 'defenseur', issue: MANQUE_DE_TEST } as AttackResult);
     expect(hasCondition(enCombat(E), COND.empetre)).toBe(false);
   });
 });

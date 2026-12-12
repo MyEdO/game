@@ -43,6 +43,13 @@ const heros = (id: string, talents: Combatant['talents'] = []): Combatant => ble
 }) as unknown as Combatant;
 
 describe('issue d’un Test au 5e', () => {
+  it('Difficile suit le catalogue de la ligne même si le banc joue une autre édition (CRB 024 l.58-63 ; CRB 024 l.74)', () => {
+    const banc = ouvrirLeBanc();
+    const ligne = { valeur: 50, valeurEtrangere: true, difficulty: 'difficile' } as const;
+    expect(rollLine(ligne, banc.getState().catalogue).target).toBe(30);
+    expect(rollLine(ligne, CAT_5E)).toMatchObject({ target: 50, drComptes: -2 });
+  });
+
   it('la politique du cœur 5e ne lit aucune règle optionnelle du 4e', () => {
     expect(p5()).toMatchObject({ coeur: '5e', autoSuccessMax: 5, autoFailMin: 96, targetMax: Number.POSITIVE_INFINITY });
   });

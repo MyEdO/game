@@ -6,7 +6,7 @@ import { metaDesChamps, nommerChamps } from '../grammaire/meta';
  * `icon` et `maison` sont des clés d'ENVELOPPE, posées par la fabrique.
  */
 import { z } from 'zod';
-import { difficultySchema, gatingDeStatutSchema, stakeFormSchema } from '../grammaire/valeurs';
+import { charKeySchema, difficultySchema, gatingDeStatutSchema, stakeFormSchema } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
 import { conditionSchema, executeesDe, jetSchema, passifsDe, sujetsNonGarantis, triggeredEffectSchema } from '../grammaire/mecanique';
 import { ref, refs } from '../grammaire/ref';
@@ -15,6 +15,8 @@ import { champsDeMarque, META_DE_LA_MARQUE } from '../grammaire/marque';
 
 export const file = 'etats.json';
 export const famille = 'entite';
+/** LDB 17 l.61 ; LDB 18 l.15 ; CRB 025 l.7-11 ; CRB 042 l.111 ; CRB 116 l.35 */
+export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'passive', 'aLaSortie', 'lockedUntil', 'lockedReason', 'resolveHeals'] as const;
 
 const recoverSchema = nommerChamps(z.strictObject({
   ...jetSchema.shape,
@@ -49,6 +51,8 @@ const doc = document(
   famille,
   {
     passive: passifsDe().optional(),
+    /** CRB 042 l.47 */
+    desavantageAuTestBrut: charKeySchema.optional(),
     effects: z.array(triggeredEffectSchema).optional(),
     gating: gatingDeStatutSchema.optional(),
     severity: z.number().optional(),
@@ -76,6 +80,7 @@ const doc = document(
     ...champsDeMarque,
   },
   {
+    desavantageAuTestBrut: { label: 'Désavantage au Test de cette seule Caractéristique' },
     passive: { label: 'Effets passifs', hint: 'Effets mécaniques appliqués en continu tant que l’État est actif' },
     effects: { label: 'Effets déclenchés' },
     gating: { label: 'Restrictions Action/Mouvement/défense', hint: 'Limite Action/Mouvement/défense pendant l’État' },
@@ -108,10 +113,11 @@ const doc = document(
     codex: { keys: ['etats'] },
     edit: { dataset: 'etats' },
   },
-  { exiges: ['desc', 'source'] },
+  { exiges: ['desc', 'source'], variantes: VARIANT_RESOLVED_FIELDS },
 );
 
 export const schema = doc.schema;
 export const meta = doc.meta;
 
 export const exposition = doc.exposition;
+export const cles = doc.cles;
