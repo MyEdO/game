@@ -14,7 +14,7 @@ export default {
       .map((nom) => [nom, builtinRules.get('no-restricted-syntax')]),
     ...['ordre-total-imports', 'atelier', 'minuteries-import', 'echap-import', 'porte-du-groupe']
       .map((nom) => [nom, builtinRules.get('no-restricted-imports')]),
-    ...['stockage-web', 'minuteries-hote', 'alea-serveur', 'entropie', 'sans-hote', 'base64-hote']
+    ...['dom-projet', 'stockage-web', 'minuteries-hote', 'alea-serveur', 'entropie', 'sans-hote', 'base64-hote']
       .map((nom) => [nom, builtinRules.get('no-restricted-properties')]),
     ...['stockage-web-global', 'minuteries', 'sans-hote-globale', 'base64']
       .map((nom) => [nom, builtinRules.get('no-restricted-globals')]),

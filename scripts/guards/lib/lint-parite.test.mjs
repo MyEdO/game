@@ -161,6 +161,10 @@ test('options sensibles, globals readonly et directives nommées gardent leurs e
 
 test('les murs mordent dans leur portée et passent leurs témoins neutres ou exemptés', () => {
   const cas = [
+    ['projets/chroniques/parite-dom.ts','el.innerHTML = html; el.insertAdjacentHTML("beforeend", html);','murs/dom-projet',2],
+    ['projets/atelier-pnj/parite-dom.ts','document.createElement("a"); el.style.cssText = css;','murs/dom-projet',2],
+    ['projets/chroniques/parite-dom.test.ts','document.createElement("a");','murs/dom-projet',0],
+    ['hotes/pions/parite-dom.ts','el.innerHTML = html;','murs/dom-projet',0],
     ['src/ui/parite-marques.ts','export const a=x as PlayerText;','murs/marques',1],
     ['src/ui/parite-neutre.ts','export const a=x as Combatant;','murs/marques',0],
     ['src/state/parite-conteneur.ts','Object.assign(x,{label:"x"});','murs/conteneur',1],

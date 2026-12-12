@@ -1,0 +1,151 @@
+/** Le montage et le rafraîchissement de l'atelier des personnages. MyEdO/game#5236 */
+import { cadre, esc, onglets, plaque } from '../kit/kit';
+import { titre } from '../kit/textes';
+import { ficheEnHtml } from './ficheDePnj';
+
+/** La hauteur d'un encadré, en pixels à l'écran, au-delà de laquelle il s'imprime en paysage sur deux colonnes. */
+const HAUTEUR_D_UN_ENCADRE_HAUT = 1000;
+
+type FicheAImprimer = {
+  fiche: Parameters<typeof ficheEnHtml>[0];
+  habillage: Parameters<typeof ficheEnHtml>[1];
+  complements: Parameters<typeof ficheEnHtml>[2];
+};
+const encadresDe = (fiches: readonly FicheAImprimer[]) =>
+  fiches.map((f) => `<article class="fiche">${ficheEnHtml(f.fiche, f.habillage, f.complements)}</article>`).join('');
+
+interface VueDeLAtelier {
+  pnj: number;
+  rencontres: number;
+  message: string;
+  onglet: string;
+  onglets: [string, string][];
+  saisie: string;
+  gestes: string;
+  encadre: string;
+  options: string;
+}
+
+/** Les zones qui restent montées entre deux éditions. */
+export function monterLAtelier(racine: HTMLElement) {
+  racine.innerHTML = '<div class="vue atelier"></div><div class="composition atelier" hidden><div class="tete-de-la-composition"></div><div class="plateaux-a-choisir"></div><div class="editeur-de-la-rencontre"></div></div><div class="combat" hidden></div><div class="impression atelier parchemin"></div><div class="dialogues atelier"></div>';
+  const vue = racine.querySelector<HTMLElement>('.vue')!;
+  const combat = racine.querySelector<HTMLElement>('.combat')!;
+  const composition = racine.querySelector<HTMLElement>('.composition')!;
+  const dialogues = racine.querySelector<HTMLElement>('.dialogues')!;
+  const editeur = composition.querySelector<HTMLElement>('.editeur-de-la-rencontre')!;
+  const plateauxAChoisir = composition.querySelector<HTMLElement>('.plateaux-a-choisir')!;
+
+  function afficherLeDialogue(contenu: string, listeSeule = false): void {
+    const cible = listeSeule ? dialogues.querySelector('.liste')! : dialogues;
+    cible.innerHTML = contenu;
+    for (const c of dialogues.querySelectorAll<HTMLInputElement>('[data-partiel]')) c.indeterminate = true;
+  }
+
+  function composer(ouvrir: boolean): void {
+    if (!ouvrir) editeur.replaceChildren();
+    plateauxAChoisir.replaceChildren();
+    vue.hidden = ouvrir;
+    composition.hidden = !ouvrir;
+  }
+
+  /** La clé du champ ou du bouton `el` de la vue, qui le retrouve après un redessin : sa liste à choisir, ou son geste et
+   *  sa place. */
+  const cleDeFocus = (el: Element | null): string | undefined => {
+    if (!(el instanceof HTMLElement) || !vue.contains(el)) return undefined;
+    const rang = el.closest<HTMLElement>('[data-rang]')?.dataset.rang ?? '';
+    const listeDuChamp = el.closest<HTMLElement>('.liste-a-choisir');
+    if (listeDuChamp) return `liste ${listeDuChamp.dataset.attrs} ${rang}`;
+    const { a = '', k = '', champ: c = '', i = '', sorte = '' } = el.dataset;
+    return a ? `${a} ${k} ${c} ${i} ${sorte} ${rang}` : undefined;
+  };
+
+  /** Redessine la page ; le champ qui tenait le focus le reprend. */
+  function afficher(e: VueDeLAtelier): void {
+    const focus = cleDeFocus(document.activeElement);
+    vue.innerHTML = `<header class="atelier-tete">${titre({ texte: 'Atelier des PNJ', ecran: true })}<div class="gestes">${
+      plaque('Nouveau PNJ', 'data-a="nouveau"')}${plaque('PNJ au hasard', 'data-a="auHasard"')}${plaque(`Mes PNJ (${e.pnj})`, 'data-a="voirMesPnj"')}${plaque(`Rencontres (${e.rencontres})`, 'data-a="voirRencontres"')}</div></header>
+      <p id="toast" class="message" role="status"${e.message ? '' : ' hidden'}>${esc(e.message)}</p><textarea class="repli" hidden readonly></textarea>
+      <div class="atelier-corps" data-onglet="${esc(e.onglet)}">${
+        cadre(e.saisie, { fond: 'parchemin', classe: 'saisie', tete: onglets(e.onglets, e.onglet) })
+      }<aside class="encadre"><div class="gestes">${plaque('Garder', 'data-a="garder"', { armee: true })}${e.gestes}</div>${
+        cadre(`<div class="fiche">${e.encadre}</div>`, { fond: 'parchemin', classe: 'encadre-du-pnj' })}${e.options}</aside></div>`;
+    if (!focus) return;
+    const el = [...vue.querySelectorAll<HTMLElement>('[data-a], [data-filtre]')].find((x) => cleDeFocus(x) === focus);
+    (el?.closest('.liste-a-choisir')?.querySelector<HTMLElement>('[data-filtre]') ?? el)?.focus({ preventScroll: true });
+  }
+
+  /** Redessine l'encadré, les blocs de la saisie à valeurs calculées et le message, le reste de la saisie restant en
+   *  place ; le champ qui tenait le focus dans un bloc redessiné le reprend. */
+  function rafraichir(fiche: string, blocs: Record<string, () => string>): void {
+    racine.querySelector('.atelier-corps .fiche')!.innerHTML = fiche;
+    const focus = cleDeFocus(document.activeElement);
+    for (const el of vue.querySelectorAll<HTMLElement>('[data-rafraichir]')) el.outerHTML = blocs[el.dataset.rafraichir!]();
+    if (focus) [...vue.querySelectorAll<HTMLElement>('[data-rafraichir] [data-a]')].find((x) => cleDeFocus(x) === focus)?.focus({ preventScroll: true });
+  }
+
+  /** Copie `texte` au presse-papiers, sinon le sélectionne dans le champ de repli. */
+  function copier(texte: string, ok: string, dire: (texte: string) => void): void {
+    const repli = () => {
+      const t = racine.querySelector<HTMLTextAreaElement>('.repli')!;
+      t.hidden = false;
+      t.value = texte;
+      t.select();
+      dire('Copie refusée par ce navigateur : le texte est sélectionné ci-dessous, faites Ctrl+C.');
+    };
+    if (!navigator.clipboard?.writeText) return repli();
+    navigator.clipboard.writeText(texte).then(() => dire(ok), repli);
+  }
+
+  function annoncer(m: string): void {
+    const toast = racine.querySelector<HTMLElement>('.message[role="status"]')!;
+    toast.textContent = m;
+    toast.hidden = !m;
+  }
+
+  function telecharger(nom: string, documentJson: string): void {
+    const a = document.createElement('a');
+    const url = URL.createObjectURL(new Blob([documentJson], { type: 'application/json' }));
+    a.href = url;
+    a.download = `${nom}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL?.(url), 0);
+  }
+
+  /** Imprime les encadrés des personnages, un encadré haut en paysage sur deux colonnes : `print()`, sinon le dialogue qui
+   *  invite à le faire, là où le navigateur n'ouvre pas l'impression.
+   *  MyEdO/game#5817 */
+  function imprimer(fiches: readonly FicheAImprimer[], inviter: (texte: string) => void): void {
+    const impression = racine.querySelector<HTMLElement>(':scope > .impression')!;
+    impression.innerHTML = encadresDe(fiches);
+    impression.classList.add('a-mesurer');
+    const hauts = [...impression.querySelectorAll<HTMLElement>('article')].filter((a) => a.offsetHeight > HAUTEUR_D_UN_ENCADRE_HAUT);
+    impression.classList.remove('a-mesurer');
+    for (const a of hauts) a.classList.add('deux-colonnes');
+    if (hauts.length) impression.insertAdjacentHTML('afterbegin', '<style>@page { size: landscape; }</style>');
+    let ouverte = false;
+    const marque = () => { ouverte = true; };
+    addEventListener('beforeprint', marque, { once: true });
+    print();
+    setTimeout(() => {
+      removeEventListener('beforeprint', marque);
+      if (ouverte) return;
+      inviter(`${matchMedia?.('(pointer:coarse)').matches ? 'Touchez Partager, puis Imprimer, dans votre navigateur' : 'Faites Ctrl+P (⌘P sur Mac)'} : seuls les encadrés choisis s’impriment.`);
+    }, 400);
+  }
+
+  function copierPourWord(fiches: readonly FicheAImprimer[], texte: string, dire: (texte: string) => void): void {
+    const html = `<div style="font-family: Georgia, serif">${encadresDe(fiches).replace(/ data-apercu="[^"]*"/g, '')}</div>`;
+    if (typeof ClipboardItem !== 'function' || !navigator.clipboard?.write) return copier(texte, 'Copié en texte : ce navigateur ne copie pas la mise en forme.', dire);
+    navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([texte], { type: 'text/plain' }) })])
+      .then(() => dire('Copié pour Word / Docs'), () => copier(texte, 'Copié en texte : la mise en forme est refusée par ce navigateur.', dire));
+  }
+
+  return {
+    vue, combat, dialogues, editeur, plateauxAChoisir, afficher, afficherLeDialogue, composer, rafraichir,
+    copier, copierPourWord, imprimer, annoncer, telecharger,
+    teteDeLaComposition(contenu: string) { composition.querySelector('.tete-de-la-composition')!.innerHTML = contenu; },
+    fermerLesPlateaux() { plateauxAChoisir.replaceChildren(); },
+    masquerLaComposition(masquer: boolean) { composition.hidden = masquer; },
+  };
+}

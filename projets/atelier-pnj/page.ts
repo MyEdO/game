@@ -12,7 +12,8 @@
  *  MyEdO/game#5705, MyEdO/game#5706, MyEdO/game#5814, MyEdO/game#6541, MyEdO/game#6549 */
 import { graineDEntropie } from '../../src/hote/entropie';
 import { dessinDeLIcone } from '../../src/hote/icones';
-import { cadre, esc, onglets, picto, plaque } from '../../hotes/kit/kit';
+import { monterLAtelier } from '../../hotes/pions/pageDAtelier';
+import { esc, picto, plaque } from '../../hotes/kit/kit';
 import { dialogue } from '../../hotes/kit/dialogues';
 import { dessinsDeLaPage, installerLaPage } from '../../hotes/pions/page';
 import { combatOuvert, ouvrirLeCombat } from '../../hotes/pions/ecranDeCombat';
@@ -320,8 +321,7 @@ const TRIS: [Tri, string][] = [['ajout', 'Ordre d’ajout'], ['nom', 'Nom'], ['c
 type Dialogue = { sorte: 'mesPnj' } | { sorte: 'rencontres' } | { sorte: 'troupe' } | { sorte: 'fiche'; categorie: CleDuCodex; id: string } | { sorte: 'imprimer'; texte: string };
 /** Le titre de chaque cadenas, sur le champ qu'il fige. MyEdO/game#5817 */
 const TITRES_DES_CADENAS: Record<Cadenas, string> = { profil: 'le profil ou l’espèce', carriere: 'la carrière', classe: 'la classe de la carrière', niveau: 'le Niveau', nom: 'le nom', genre: 'le genre', dieu: 'le dieu' };
-/** La hauteur d'un encadré, en pixels à l'écran, au-delà de laquelle il s'imprime en paysage sur deux colonnes. */
-const HAUTEUR_D_UN_ENCADRE_HAUT = 1000;
+
 
 /** Les camps d'une rencontre et leur titre. */
 const CAMPS: [Equipe, string][] = [['allie', 'Alliés'], ['ennemi', 'Ennemis']];
@@ -414,13 +414,10 @@ function sansLibelleDuStatbloc(ent: SceneEntity): SceneEntity {
 
 /** La page de l'atelier sous `racine` ; `tirerUneGraine` tire la graine de chaque rencontre jouée. */
 export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = graineDEntropie): void {
-  racine.innerHTML = '<div class="vue atelier"></div><div class="composition atelier" hidden><div class="tete-de-la-composition"></div><div class="plateaux-a-choisir"></div><div class="editeur-de-la-rencontre"></div></div><div class="combat" hidden></div><div class="impression atelier parchemin"></div><div class="dialogues atelier"></div>';
+  const page = monterLAtelier(racine);
+  const { vue, combat, dialogues, editeur, plateauxAChoisir } = page;
   installerLesListesAChoisir({ fiche: ficheDeLaListe });
   installerLaPage(apercuDuCatalogue);
-  const vue = racine.querySelector<HTMLElement>('.vue')!;
-  const combat = racine.querySelector<HTMLElement>('.combat')!;
-  const composition = racine.querySelector<HTMLElement>('.composition')!;
-  const dialogues = racine.querySelector<HTMLElement>('.dialogues')!;
   const premier = profilsDuBestiaire()[0].id;
   const lu = chargerMesPnj();
   const e: Etat = {
@@ -965,8 +962,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
   }
   /** Redessine le dialogue ouvert, sa case de groupe partielle à demi cochée. */
   function montrerLeDialogue(): void {
-    dialogues.innerHTML = dialogueOuvert();
-    for (const c of dialogues.querySelectorAll<HTMLInputElement>('[data-partiel]')) c.indeterminate = true;
+    page.afficherLeDialogue(dialogueOuvert());
   }
 
   /** La rencontre gardée de nom `nom`. */
@@ -1001,8 +997,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
 
   /** Le dessin d'un combattant manque à l'éditeur d'une rencontre, qui n'en montre aucun. */
   const DESSINS_DE_L_EDITEUR = dessinsDeLaPage(() => { throw new Error('l’éditeur d’une rencontre ne dessine aucun combattant'); });
-  const editeur = composition.querySelector<HTMLElement>('.editeur-de-la-rencontre')!;
-  const plateauxAChoisir = composition.querySelector<HTMLElement>('.plateaux-a-choisir')!;
+
   /** Le jeu de l'éditeur de la scène composée (`monterLEditeurDuPlateau`), et la scène qu'il a rendue en dernier. */
   let jouerDansLaScene: ((jeu: object) => void) | undefined;
   let sceneRendue: Scene | undefined;
@@ -1026,7 +1021,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
         refus ? `<p class="message refus-de-lancer">${esc(refus)}</p>` : '', bilan ? `<p class="message bilan">${esc(bilan)}</p>` : ''])}`;
   }
   /** Redessine la tête de la composition, l'éditeur restant en place. */
-  const montrerLaComposition = (): void => { composition.querySelector('.tete-de-la-composition')!.innerHTML = teteDeLaComposition(rencontreDe(e.composee!)); };
+  const montrerLaComposition = (): void => { page.teteDeLaComposition(teteDeLaComposition(rencontreDe(e.composee!))); };
 
   /** La scène `s` rendue par l'éditeur à la rencontre composée et gardée au document : la rencontre qu'on lance suivie
    *  quand elle naît ou se renomme ; puis le personnage neuf sélectionné, absent de la scène rendue avant, que la
@@ -1057,9 +1052,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
   function composer(nom: string): void {
     Object.assign(e, { composee: nom, aPoser: undefined, dialogue: undefined });
     montrerLeDialogue();
-    vue.hidden = true;
-    composition.hidden = false;
-    plateauxAChoisir.innerHTML = '';
+    page.composer(true);
     monterLaScene();
   }
 
@@ -1067,17 +1060,14 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
   function fermerLaComposition(): void {
     Object.assign(e, { composee: undefined, aPoser: undefined, dialogue: { sorte: 'rencontres' } });
     jouerDansLaScene = undefined;
-    editeur.innerHTML = '';
-    plateauxAChoisir.innerHTML = '';
-    composition.hidden = true;
-    vue.hidden = false;
+    page.composer(false);
     montrer();
   }
 
   /** La scène de la rencontre composée remplacée par `scene`, de rencontre à lancer `combat`, gardée et remontée. */
   function changerDeScene(scene: Scene, combat: string | null): void {
     Object.assign(rencontreDe(e.composee!), { scene, combat });
-    plateauxAChoisir.innerHTML = '';
+    page.fermerLesPlateaux();
     enregistrer();
     monterLaScene();
   }
@@ -1102,13 +1092,13 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
   function jouer(): void {
     const r = rencontreDe(e.composee!);
     const { partie, recus } = ouvrirLaRencontre(r.scene, r.combat!, tirerUneGraine(), e.ennemisALaMain);
-    composition.hidden = true;
+    page.masquerLaComposition(true);
     ouvrirLeCombat(combat, {
       partie, recus, dessins: dessinsDeLaPage(() => partie.partie.etat()),
       fin: (issue) => {
         e.bilans.set(r.nom, suiteDeLaRencontre(issue, texteDeLEtat));
         partie.partie.fermer();
-        composition.hidden = false;
+        page.masquerLaComposition(false);
         montrerLaComposition();
       },
     });
@@ -1137,111 +1127,49 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
     SORTES_DE_DESCRIPTIONS.map(([k, n]) => coche(n, `data-a="descriptionDe" data-k="${k}"`, e.descriptions.sortes.includes(k))).join('')}${
     segments(LONGUEURS.map(([k, n]) => [k, esc(n)] as const), e.descriptions.longueur, 'data-a="longueur"')}</div></details>`;
 
-  /** La clé du champ ou du bouton `el` de la vue, qui le retrouve après un redessin : sa liste à choisir, ou son geste et
-   *  sa place. */
-  const cleDeFocus = (el: Element | null): string | undefined => {
-    if (!(el instanceof HTMLElement) || !vue.contains(el)) return undefined;
-    const rang = el.closest<HTMLElement>('[data-rang]')?.dataset.rang ?? '';
-    const listeDuChamp = el.closest<HTMLElement>('.liste-a-choisir');
-    if (listeDuChamp) return `liste ${listeDuChamp.dataset.attrs} ${rang}`;
-    const { a = '', k = '', champ: c = '', i = '', sorte = '' } = el.dataset;
-    return a ? `${a} ${k} ${c} ${i} ${sorte} ${rang}` : undefined;
-  };
-
-  /** Redessine la page ; le champ qui tenait le focus le reprend. */
   function montrer(): void {
-    const focus = cleDeFocus(document.activeElement);
-    vue.innerHTML = `<header class="atelier-tete">${titre({ texte: 'Atelier des PNJ', ecran: true })}<div class="gestes">${
-      plaque('Nouveau PNJ', 'data-a="nouveau"')}${plaque('PNJ au hasard', 'data-a="auHasard"')}${plaque(`Mes PNJ (${e.mes.length})`, 'data-a="voirMesPnj"')}${plaque(`Rencontres (${rencontres().length})`, 'data-a="voirRencontres"')}</div></header>
-      <p id="toast" class="message" role="status"${e.message ? '' : ' hidden'}>${esc(e.message)}</p><textarea class="repli" hidden readonly></textarea>
-      <div class="atelier-corps" data-onglet="${e.onglet}">${
-        cadre(saisie(e.onglet), { fond: 'parchemin', classe: 'saisie', tete: onglets(ONGLETS, e.onglet) })
-      }<aside class="encadre"><div class="gestes">${plaque('Garder', 'data-a="garder"', { armee: true })}${autresGestes()}</div>${
-        cadre(`<div class="fiche">${encadre()}</div>`, { fond: 'parchemin', classe: 'encadre-du-pnj' })}${optionsDeLEncadre()}</aside></div>`;
+    page.afficher({
+      pnj: e.mes.length, rencontres: rencontres().length, message: e.message, onglet: e.onglet, onglets: ONGLETS,
+      saisie: saisie(e.onglet), gestes: autresGestes(), encadre: encadre(), options: optionsDeLEncadre(),
+    });
     montrerLeDialogue();
     garderLePnjEnCours(courant());
-    if (!focus) return;
-    const el = [...vue.querySelectorAll<HTMLElement>('[data-a], [data-filtre]')].find((x) => cleDeFocus(x) === focus);
-    (el?.closest('.liste-a-choisir')?.querySelector<HTMLElement>('[data-filtre]') ?? el)?.focus({ preventScroll: true });
   }
 
-  /** Redessine l'encadré, les blocs de la saisie à valeurs calculées et le message, le reste de la saisie restant en
-   *  place ; le champ qui tenait le focus dans un bloc redessiné le reprend. */
   function montrerLEncadre(): void {
-    racine.querySelector('.atelier-corps .fiche')!.innerHTML = encadre();
-    const focus = cleDeFocus(document.activeElement);
-    const blocs: Record<string, () => string> = { grille, competences };
-    for (const el of vue.querySelectorAll<HTMLElement>('[data-rafraichir]')) el.outerHTML = blocs[el.dataset.rafraichir!]();
-    if (focus) [...vue.querySelectorAll<HTMLElement>('[data-rafraichir] [data-a]')].find((x) => cleDeFocus(x) === focus)?.focus({ preventScroll: true });
+    page.rafraichir(encadre(), { grille, competences });
     dire(e.message);
     garderLePnjEnCours(courant());
   }
 
-  /** Copie `texte` au presse-papiers, sinon le sélectionne dans le champ de repli. */
-  function copier(texte: string, ok: string): void {
-    const repli = () => {
-      const t = racine.querySelector<HTMLTextAreaElement>('.repli')!;
-      t.hidden = false;
-      t.value = texte;
-      t.select();
-      dire('Copie refusée par ce navigateur : le texte est sélectionné ci-dessous, faites Ctrl+C.');
-    };
-    if (!navigator.clipboard?.writeText) return repli();
-    navigator.clipboard.writeText(texte).then(() => dire(ok), repli);
-  }
+  const copier = (texte: string, ok: string) => page.copier(texte, ok, dire);
 
   /** Dit `m` sans redessiner. */
   function dire(m: string): void {
     e.message = m;
-    const toast = racine.querySelector<HTMLElement>('.message[role="status"]')!;
-    toast.textContent = m;
-    toast.hidden = !m;
+    page.annoncer(m);
   }
 
   /** Exporte `pnj` en fichier, par un lien de téléchargement. */
   function exporter(pnj: readonly PnjGarde[]): void {
     const rencontres = [...new Set(pnj.map((p) => p.rencontre ?? ''))];
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([ecrireLeDocument(pnj, e.rencontres.filter((r) => rencontres.includes(r.nom)))], { type: 'application/json' }));
-    a.download = `${pnj.length === 1 ? nomDe(pnj[0].entite) : rencontres.length === 1 && rencontres[0] ? rencontres[0] : `Mes PNJ (${pnj.length})`}.json`;
-    a.click();
+    const nom = pnj.length === 1 ? nomDe(pnj[0].entite) : rencontres.length === 1 && rencontres[0] ? rencontres[0] : `Mes PNJ (${pnj.length})`;
+    page.telecharger(nom, ecrireLeDocument(pnj, e.rencontres.filter((r) => rencontres.includes(r.nom))));
     dire('Fichier téléchargé');
   }
 
-  /** Les encadrés de `pnj`, chacun un article. */
-  const encadresDe = (pnj: readonly PnjGarde[]): string => fichesDe(pnj).map((f) => `<article class="fiche">${ficheEnHtml(f.fiche, f.habillage, f.complements)}</article>`).join('');
-
-  /** Imprime les encadrés de `pnj`, un encadré haut en paysage sur deux colonnes : `print()`, sinon le dialogue qui
-   *  invite à le faire, là où le navigateur n'ouvre pas l'impression.
-   *  MyEdO/game#5817 */
   function imprimer(pnj: readonly PnjGarde[]): void {
-    const impression = racine.querySelector<HTMLElement>(':scope > .impression')!;
-    impression.innerHTML = encadresDe(pnj);
-    impression.classList.add('a-mesurer');
-    const hauts = [...impression.querySelectorAll<HTMLElement>('article')].filter((a) => a.offsetHeight > HAUTEUR_D_UN_ENCADRE_HAUT);
-    impression.classList.remove('a-mesurer');
-    for (const a of hauts) a.classList.add('deux-colonnes');
-    if (hauts.length) impression.insertAdjacentHTML('afterbegin', '<style>@page { size: landscape; }</style>');
-    let ouverte = false;
-    const marque = () => { ouverte = true; };
-    addEventListener('beforeprint', marque, { once: true });
-    print();
-    setTimeout(() => {
-      removeEventListener('beforeprint', marque);
-      if (ouverte) return;
-      e.dialogue = { sorte: 'imprimer', texte: `${matchMedia?.('(pointer:coarse)').matches ? 'Touchez Partager, puis Imprimer, dans votre navigateur' : 'Faites Ctrl+P (⌘P sur Mac)'} : seuls les encadrés choisis s’impriment.` };
+    page.imprimer(fichesDe(pnj), (texte) => {
+      e.dialogue = { sorte: 'imprimer', texte };
       montrerLeDialogue();
-    }, 400);
+    });
   }
 
   /** Copie les encadrés de `pnj` pour Word ou Docs : en HTML, leur texte à côté, sinon leur texte seul. MyEdO/game#5817 */
   function copierPourWord(pnj: readonly PnjGarde[]): void {
     const fiches = fichesDe(pnj);
     const texte = fiches.map((f) => ficheEnTexte(f.fiche, false, f.habillage, f.complements)).join('\n\n');
-    const html = `<div style="font-family: Georgia, serif">${encadresDe(pnj).replace(/ data-apercu="[^"]*"/g, '')}</div>`;
-    if (typeof ClipboardItem !== 'function' || !navigator.clipboard?.write) return copier(texte, 'Copié en texte : ce navigateur ne copie pas la mise en forme.');
-    navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([texte], { type: 'text/plain' }) })])
-      .then(() => dire('Copié pour Word / Docs'), () => copier(texte, 'Copié en texte : la mise en forme est refusée par ce navigateur.'));
+    page.copierPourWord(fiches, texte, dire);
   }
 
   /** « PNJ au hasard » : un PNJ neuf que tire le noyau (`tirageDuHasard`) hors des champs figés par leur cadenas, son
@@ -1557,8 +1485,7 @@ export function demarrer(racine: HTMLElement, tirerUneGraine: () => number = gra
       case 'copierMarkdown': copier(fichesDe([courant()]).map((f) => ficheEnTexte(f.fiche, true, f.habillage, f.complements)).join('\n\n---\n\n'), 'Copié en Markdown'); return;
       case 'recherche':
         e.recherche = valeur;
-        dialogues.querySelector('.liste')!.innerHTML = mesPnj();
-        for (const c of dialogues.querySelectorAll<HTMLInputElement>('[data-partiel]')) c.indeterminate = true;
+        page.afficherLeDialogue(mesPnj(), true);
         return;
       default: return;
     }

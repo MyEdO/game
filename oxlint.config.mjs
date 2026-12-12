@@ -685,6 +685,16 @@ const BLOCS_LINT = [
     },
   },
   {
+    // #5236 — Les projets fournissent les données de l'écran. L'hôte monte le DOM.
+    files: ['projets/**'],
+    excludeFiles: ['**/*.test.*', '**/*.testkit.*', ...PILOTES_DE_NAVIGATEUR],
+    rules: {
+      'murs/dom-projet': ['error', ...['innerHTML', 'outerHTML', 'insertAdjacentHTML', 'createElement', 'createElementNS', 'cssText'].map((property) => ({
+        property, message: 'Confier le rendu au kit et à l’hôte, et fournir les données de la vue (#5236).',
+      }))],
+    },
+  },
+  {
     // #6561
     files: ['src/**', 'hotes/**', 'projets/**', 'server/**'],
     excludeFiles: ['src/noyau/rollSeam.ts', '**/*.test.*', '**/*.testkit.*'],
