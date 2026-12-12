@@ -35,6 +35,13 @@ describe('la planche du kit', () => {
     expect(page.querySelector(`[data-primitive="${n}"]`)).not.toBeNull();
   });
 
+  it('l’accès joueur désigne le lieu de départ du registre', () => {
+    const bouton = page.querySelector<HTMLButtonElement>('[data-primitive="accesDuJoueur"] button')!;
+    expect(bouton.textContent).toContain('Partie joueur');
+    expect(bouton.dataset.jouerIci).toBe('comptoir');
+    expect(bouton.dataset.nomDepart).toBe('Le comptoir');
+  });
+
   it('la recherche du registre accepte le nom sans accent et la casse du lecteur', () => {
     const panneau = page.querySelector<HTMLElement>('[data-comptoir]')!;
     filtrerLesDomaines(panneau, 'ECLAIREURS');

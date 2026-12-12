@@ -7,7 +7,7 @@
  * les sons au clic (`lecteurDeSons`), depuis son point d'entrée (`hotes/pions/plancheDuKit.ts`) ; `construire.mjs` la
  * construit, le site des pages la publie sous `kit/` (#5971).
  */
-import { filtrerLesDomaines, registreDesDomaines, type Registre } from './domaines';
+import { accesDuJoueur, filtrerLesDomaines, registreDesDomaines, type Registre } from './domaines';
 import { carteDeLaCote, panoramaDeLaColonie } from './cote';
 import { planDeVille } from './ville';
 import {
@@ -122,7 +122,8 @@ const cote = () => {
 
 const registre = () => feuille('Registre des domaines', 'parchemin',
   suite(piece('registreDesDomaines(registre, choix, filtre)', large(430,
-    `<div data-comptoir>${registreDesDomaines(comptoir)}</div>`))));
+    `<div data-comptoir>${registreDesDomaines(comptoir)}</div>`)),
+  piece('accesDuJoueur(lieu)', `<div data-primitive="accesDuJoueur">${accesDuJoueur(comptoir.domaines[0])}</div>`)));
 
 const boutons = (D: Dessins) => feuille('Boutons', 'bois',
   suite(...TAILLES.map((t) => piece(`rond(arme, …, '${t}')`, rond(D.arme, 'Attaquer', '', t))),
