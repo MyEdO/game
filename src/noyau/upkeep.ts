@@ -32,6 +32,11 @@
  * `flowTypes`), les porteurs à bord (`shipCrew`), le train de vie (`trainDeVie`), les gages (`gages`), le travail des compagnies (`travailDesCompagnies`), la bourse (`bourseFlow`), `pendings` et les PNJ de la scène (`monde/sceneNpc`,
  * `monde/resolveursDuNarratif`).
  */
+import { isWeatherWarded, mettreALAbri, perilDExposition } from '../engine/exposure';
+import { fateSaveOrDie } from '../engine/fortune';
+import { severiteDExposition } from '../engine/travelStages';
+import { isIndoor } from './monde/scene';
+import { meteoDuLieu } from './meteoDuLieu';
 import { battleRng } from './battleRng';
 import { porteursABord, tickCampaignVesselWeek } from './shipCrew';
 import { jugerLesTrainsDeVie } from './trainDeVie';
@@ -58,15 +63,14 @@ import { hasActiveFlag } from '../engine/activeFlags';
 import { peutTenter, testValue } from '../engine/skills';
 import { estUnAnimal, HEAL_SKILL, SOIN_AUX_ANIMAUX } from '../engine/healing';
 import { effectiveChar, bonus } from '../engine/characteristics';
-import { echoirLesEffets, echuAHorloge, loseWounds, purgerEtats, removeActiveEffects, syncDerivedConditions } from '../engine/conditions';
+import { echoirLesEffets, echuAHorloge, purgerEtats, removeActiveEffects, syncDerivedConditions } from '../engine/conditions';
 import { nomDe } from '../engine/nom';
 import { type Combatant, type ConditionInstance, type Difficulty, type UpkeepDeferTest, type TestIds } from '../engine/types';
 import type { FicheDePnjGardee } from './etat';
-import type { IdsParEspace } from '../data/schemas/_ids.generated';
-import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { openSequence, rollStep } from './rollSeam';
-import type { ModLine } from '../engine/combat';
+import type { LigneDeDR, ModLine } from '../engine/types';
 import {
   applyRecoveryDay,
   dailyDiseaseUpkeep,
@@ -89,7 +93,7 @@ import { payFromGroup, refusDuMontant } from './bourseFlow';
 import { contagionsDesCouchages, deferredUpkeepSteps, etapesDuCamp, type PendingRest } from './restFlow';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { nightBands } from './nightBands';
-import { avecLaBataille, betesHorsRencontre, ecrireActeur, estReservisteHorsGroupe, possessionsDesBetesTouchees } from './monde/combatants';
+import { avecLaBataille, inBattleId, betesHorsRencontre, ecrireActeur, estReservisteHorsGroupe, possessionsDesBetesTouchees } from './monde/combatants';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
 import { bandesDeContagion, type ContagionSpec } from './contagion';
 import type { Logement, MembreDeLaReserve } from './etat';
@@ -149,13 +153,28 @@ function purgerLHorlogeDuPorteur(get: Get, set: Set, h: Combatant, a: number): {
   const { catalogue: cat } = get();
   const lignes: EntreeDuJournal[] = [];
   const exp = (h.castPenalties ?? []).filter((p) => p.untilTime != null && p.untilTime <= a);
+  const dissipes = exp.map((p) => p.label);
   if (exp.length) {
-    for (const p of exp) lignes.push(ligneDeTexte(t('upkeep.fades', { name: nomDe(h), what: p.label })));
     h.castPenalties = h.castPenalties!.filter((p) => !(p.untilTime != null && p.untilTime <= a));
   }
+  // CRB 037 l.57-59 ; #6164 c.7652158286. La protection peut elle-même expirer dans le lot.
+  if (coeurDeLaPartie(cat) === '5e' && h.activeEffects?.some(perilDExposition)) {
+    const { scene, party, battle } = get();
+    const ici = party.some((p) => p.id === h.id) || inBattleId(battle, h.id);
+    const { temps } = meteoDuLieu(get());
+    if (isWeatherWarded(h) || (ici && ((scene && isIndoor(scene)) || (temps && severiteDExposition(temps, cat) === 'clement')))) {
+      mettreALAbri(h, cat);
+      dissipes.push(t('exp.peril'));
+    }
+  }
+  for (const what of dissipes) lignes.push(ligneDeTexte(t('upkeep.fades', { name: nomDe(h), what })));
   const porte: Applique = []; // l'effet se dissipe D'ABORD au journal, les États qu'il portait partent ENSUITE (#1695)
   const { echus, geles } = echoirLesEffets(h, echuAHorloge(a), porte, cat);
-  for (const e of echus) lignes.push(ligneDeTexte(t('upkeep.fades', { name: nomDe(h), what: e.label })));
+  for (const e of echus) {
+    if (perilDExposition(e)) {
+      if (!h.dead) fateSaveOrDie(h, { genre: 'effet', source: e.source }, null, !!inBattleId(get().battle, h.id), lignes, cat);
+    } else lignes.push(ligneDeTexte(t('upkeep.fades', { name: nomDe(h), what: e.label })));
+  }
   lignes.push(...jouerLesFinsDEffet(get, set, h, echus), ...porte);
   // LDB 72 l.18
   const echu = (x: ConditionInstance) => x.untilTime != null && x.untilTime <= a;
@@ -263,7 +282,7 @@ export function purgeAdventureEffects(get: Get, set: Set): EntreeDuJournal[] {
 export interface DeferredUpkeepTest {
   heroId: string;
   /** L'id de l'enjeu de nuit du Test (#1117 point 5) — un kind inventé ne compile pas. */
-  kind: IdsParEspace['stakes.json?cascade=nuit'];
+  kind: Parameters<UpkeepDeferTest>[0]['kind'];
   label: string;
   /** JOUR calendaire (`dayIndex`) auquel ce Test est DÛ — l'entretien traite chaque franchissement
    *  (boucle ci-dessous), donc un saut de 3 jours doit 3 Tests de Dessoûlage au MÊME héros. Le jour
@@ -278,6 +297,7 @@ export interface DeferredUpkeepTest {
   difficulty: Difficulty;
   /** Modificateurs NOMMÉS compris dans `target` (Faim/Soif : « -10 % de plus pour chaque Test », LDB 18 l.338). */
   mods?: ModLine[];
+  modsDR?: LigneDeDR[];
   target: number;
   /** Écrêtage RÉELLEMENT subi par la cible (`clampTarget`) — rendu « plafond 99 » sur la ligne. */
   clamped?: number;
@@ -313,7 +333,7 @@ function differe(get: Get, set: Set, h: Combatant, d: number, onDeferTest: (t: D
     const test: DeferredUpkeepTest = {
       heroId: h.id, kind: spec.kind, label: spec.label, difficulty: spec.difficulty, day: d,
       ...(spec.test ? { test: spec.test } : {}),
-      ...rollStep(decl, cat),
+      ...rollStep({ ...decl, surLeDR: spec.modsDR }, cat),
       meta: spec.meta,
     };
     if (!estReservisteHorsGroupe(get(), h.id)) return onDeferTest(test);
@@ -366,13 +386,11 @@ function journeeDuHeros(
     h, service.gardeManger, testValue(h, RESISTANCE, undefined, cat), bonus(effectiveChar(h, 'endurance', cat)), battleRng(), defer, cat,
   );
   const lignes: EntreeDuJournal[] = [...r.log];
-  loseWounds(h, r.damage, null, lignes, { pa: 'ignores', be: 'deduit' });
   // LDB 18 l.340
   const w = dailyWaterUpkeep(
-    h, service.hasWater, testValue(h, RESISTANCE, undefined, cat), bonus(effectiveChar(h, 'endurance', cat)), battleRng(), defer,
+    h, service.hasWater, testValue(h, RESISTANCE, undefined, cat), bonus(effectiveChar(h, 'endurance', cat)), battleRng(), defer, cat,
   );
   lignes.push(...w.log);
-  loseWounds(h, w.damage, null, lignes, { pa: 'ignores', be: 'deduit' });
   // LDB 09 l.485
   if (h.drunk) {
     const alcool = { skill: { id: 'resistance-a-l-alcool' }, characteristic: 'endurance' } as const;

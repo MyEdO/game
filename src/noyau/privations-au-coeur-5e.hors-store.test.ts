@@ -1,0 +1,101 @@
+/** CRB 037 l.63-67 et 038 l.210, LDB 18 l.338-342 */
+import { describe, expect, it } from 'vitest';
+import { composer } from '../data/schemas/catalogue/catalogue';
+import { REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { blesseDeTest } from '../engine/combattantDeTest.testkit';
+import { deSelonLaPlage } from '../engine/dice.testkit';
+import { effectiveMovement } from '../engine/encumbrance';
+import { effectiveChar } from '../engine/characteristics';
+import { applyFaimTest, applySoifTest, dailyFoodUpkeep, dailyWaterUpkeep, isDeprived } from '../engine/provisions';
+import type { UpkeepDeferTest } from '../engine/types';
+import { ouvrirLeBanc } from './banc.testkit';
+import { rollBatchParticipant } from './cascade';
+import { LIVRE_DU_PERSONNAGE } from './monde/sceneCatalogue.testkit';
+import { nightBands } from './nightBands';
+import { deferredUpkeepSteps } from './restFlow';
+import { rollStep } from './rollSeam';
+import type { DeferredUpkeepTest } from './upkeep';
+
+const source = { book: 'core-rulebook-5e', page: 170 };
+const livre = {
+  'etats.json': ['inconscient', 'a-terre', 'extenue'].map((id) => ({ id, type: 'etats' as const, label: id, marqueCouleur: '#6a6a90', source })),
+  'encumbranceTiers.json': LIVRE_DU_PERSONNAGE['encumbranceTiers.json'],
+  'reglesOptionnelles.json': REGLES_DES_FLUX,
+  'skills.json': [{ id: 'resistance', type: 'skills', label: 'Résistance de test', characteristic: 'endurance', acces: 'base', source }],
+  'stakes.json': ['faim-crb', 'soif-crb'].map((id) => ({
+    id, type: 'stakes' as const, label: id, cascade: 'nuit' as const, template: 'Résister.', form: 'descripteur' as const, source,
+  })),
+} satisfies LivreDeTest;
+const cat = composer(livre, { coeur: '5e', regles: {} });
+const des = (d100: number, d10 = 10) => deSelonLaPlage((_min, max) => max === 100 ? d100 : d10);
+const heros = (endurance = 30) => blesseDeTest(2, { kind: 'heros', fate: 0, characteristics: { endurance } });
+
+describe('Faim et soif au cœur 5e', () => {
+  it('trois jours sans eau en un lot gardent les rangs de Test sur la bande, sans baisser le seuil', () => {
+    const h = heros();
+    const banc = ouvrirLeBanc({ catalogue: cat });
+    banc.setState({ party: [h] });
+    const differes: DeferredUpkeepTest[] = [];
+    const defer: UpkeepDeferTest = (spec) => {
+      differes.push({ ...spec, heroId: h.id, day: differes.length + 1,
+        ...rollStep({ actor: h, test: spec.test, difficulty: spec.difficulty, surLaCible: spec.mods, surLeDR: spec.modsDR }, cat) });
+    };
+    for (let i = 0; i < 3; i++) dailyWaterUpkeep(h, false, 30, 3, des(30), defer, cat);
+    const bandes = nightBands(deferredUpkeepSteps(banc.getState(), differes, 0, cat));
+    const lignes = bandes.map((b) => b.participants![0]);
+    expect(lignes.map((l) => l.modsDR?.[0]?.dr ?? 0)).toEqual([0, -1, -2]);
+    expect(lignes.map((l) => rollBatchParticipant(l, des(30)))).toMatchObject([
+      { target: 30, success: true, sl: 0 }, { target: 30, success: false, sl: -1 }, { target: 30, success: false, sl: -2 },
+    ]);
+  });
+
+  it('une réussite compte aussi et le second Test à 30 sur 30 échoue au DR', () => {
+    const h = heros();
+    dailyWaterUpkeep(h, false, 30, 3, des(30), undefined, cat);
+    const r = dailyWaterUpkeep(h, false, 30, 3, des(30), undefined, cat);
+    expect(r.log[0]).toMatchObject({ reussi: false, camp: { cible: 30 }, contexte: { id: 'soif', malus: 1, enDR: true } });
+    expect(h.thirst).toMatchObject({ tests: 2, failures: 1 });
+    expect(effectiveChar(h, 'intelligence', cat)).toBe(30);
+  });
+
+  it('à zéro par soif, le Mouvement tombe à 1 et boire le dernier jour lève la menace', () => {
+    const h = heros();
+    applySoifTest(h, { echecs: 2 }, 3, des(95), cat);
+    expect(h.wounds.current).toBe(0);
+    expect(h.criticalWounds ?? 0).toBe(0);
+    expect(effectiveMovement(h, cat)).toBe(1);
+    expect(isDeprived(h)).toBe(true);
+    for (const eau of [false, false, true]) dailyWaterUpkeep(h, eau, 30, 3, des(1), undefined, cat);
+    expect(h.dead).toBeFalsy();
+    expect(effectiveMovement(h, cat)).toBe(4);
+    expect(isDeprived(h)).toBe(false);
+  });
+
+  it('sans eau la troisième journée tue, sans nouveau délai aux échecs suivants', () => {
+    const h = heros();
+    for (let i = 0; i < 4; i++) dailyWaterUpkeep(h, false, 30, 3, des(95), undefined, cat);
+    expect(h.thirst?.joursAvantMort).toBe(1);
+    expect(h.dead).toBeFalsy();
+    dailyWaterUpkeep(h, false, 30, 3, des(1), undefined, cat);
+    expect(h.dead).toBe(true);
+  });
+
+  it('même Brouet consomme chaque jour, puis le jeûne impose un Test tous les deux jours', () => {
+    const h = heros();
+    h.talents = [{ talentId: 'brouet', times: 1 }];
+    dailyFoodUpkeep(h, () => 'repas', 30, 3, des(95), undefined, cat);
+    const jours = Array.from({ length: 4 }, () => dailyFoodUpkeep(h, () => null, 30, 3, des(95), undefined, cat));
+    expect(jours.map((j) => j.log.some((e) => e.sorte === 'jet'))).toEqual([false, true, false, true]);
+    expect(h.hunger).toMatchObject({ tests: 2, failures: 2 });
+    expect(h.characteristics.endurance).toBe(20);
+    expect(h.criticalWounds ?? 0).toBe(0);
+  });
+
+  it.each([[16, 6, 5], [15, 0, 0]])('à zéro par faim avec %i en Endurance dont 5 Avances', (e, reste, avances) => {
+    const h = heros(e);
+    h.charAdvances = { endurance: 5 };
+    applyFaimTest(h, { echecs: 3 }, 1, des(95), cat);
+    expect(h.characteristics.endurance).toBe(reste);
+    expect(h.charAdvances.endurance).toBe(avances);
+  });
+});

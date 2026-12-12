@@ -162,6 +162,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/shipMelee.ts', 'Combat naval au contact'],
   ['src/engine/shipNavigation.ts', 'Navigation de navire'],
   ['src/engine/ruleRefs.ts', 'Références Codex des règles (modificateurs de jet)'],
+  ['src/engine/perteDeBase.ts', 'Perte de Caractéristique de base et des Avances'],
   ['src/engine/regimeDesBlessures.ts', 'Régime des blessures et des critiques selon le livre de base et Aux Armes'],
   ['src/engine/reglesChiffrees.ts', 'Règles chiffrées : ModLine lue dans les rangées des fiches de règle'],
   ['src/engine/size.ts', 'Taille'],

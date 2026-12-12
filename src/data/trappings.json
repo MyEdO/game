@@ -11542,7 +11542,6 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Les Tests de Résistance effectués pour résister au froid (voir page 181) gagnent un bonus de +20 quand vous l'utilisez pour vous reposer.",
     "price": {
       "gold": 0,
       "silver": 6,
@@ -11551,7 +11550,50 @@
     "source": {
       "book": "livre-de-base",
       "page": 308
-    }
+    },
+    "capabilities": {
+      "couchage": true
+    },
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "74",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "possessions-diverses",
+          "secOcc": 1,
+          "b0": 10,
+          "b1": 10,
+          "sum": "c772e42e4e501cb7"
+        }
+      ]
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 316,
+          "note": "CRB 100 l.14+46"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "100",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "miscellaneous-trappings",
+              "secOcc": 1,
+              "b0": 4,
+              "b1": 4,
+              "sum": "c6398a4995267956"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "tasse",

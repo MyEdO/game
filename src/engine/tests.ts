@@ -282,18 +282,19 @@ export function rollTest(
   policy: TestPolicy | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
   sources: readonly LigneDeSource[] = [],
+  dr = 0,
 ): TestResult {
   const p = policy ?? getTestPolicy(cat);
-  return jeterLeTest(jet, sources.reduce(avecSource, cibleDuTest(value, difficulty, modifier, p)), rng, undefined, p, cat);
+  return jeterLeTest(jet, sources.reduce(avecSource, cibleDuTest(value, difficulty, modifier, p, dr)), rng, undefined, p, cat);
 }
 
 /** Cible d'un Test : valeur testée + modificateurs, et la Difficulté dans la colonne de son cœur, la valeur au `4e`
  *  (LDB 12 l.92-94), le DR au `5e` (CRB 024 l.58-63). C'est elle que reçoivent les constructeurs (`evaluateTest`,
  *  `forcedTR`) — un dé forcé AVANT le jet en part aussi. */
-export function cibleDuTest(value: number, difficulty: Difficulty = DIFFICULTE_PAR_DEFAUT, modifier = 0, policy: TestPolicy = getTestPolicy()): Cible {
+export function cibleDuTest(value: number, difficulty: Difficulty = DIFFICULTE_PAR_DEFAUT, modifier = 0, policy: TestPolicy = getTestPolicy(), dr = 0): Cible {
   return policy.coeur === '5e'
-    ? fabriquerCible(value + modifier, modificateurDeDifficulte(difficulty, '5e'), false, [])
-    : fabriquerCible(value + modificateurDeDifficulte(difficulty, '4e') + modifier, 0, false, []);
+    ? fabriquerCible(value + modifier, modificateurDeDifficulte(difficulty, '5e') + dr, false, [])
+    : fabriquerCible(value + modificateurDeDifficulte(difficulty, '4e') + modifier, dr, false, []);
 }
 
 /** `cibleDuTest` d'un Test de Melee ou de Ranged fait en combat : attaque, défense, riposte, et ses modificateurs de DR

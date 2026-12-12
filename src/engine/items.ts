@@ -2175,7 +2175,7 @@ export function inventaireDesDotations(
 }
 
 /** Armure portée sur soi, hors armure de monture. */
-const estUneArmureDuPorteur = (i: ItemInstance): boolean => i.kind === 'armor' && !itemCapability(i, 'armureDeMonture');
+export const estUneArmureDuPorteur = (i: ItemInstance): boolean => i.kind === 'armor' && !itemCapability(i, 'armureDeMonture');
 
 /** Porte chaque armure de `candidates` sans conflit de port chez `tenant` (`equipConflicts`), meilleure PA d'abord.
  *  LDB 63 l.60, l.74 */

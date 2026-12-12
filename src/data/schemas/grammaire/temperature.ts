@@ -39,7 +39,7 @@ const equipementSchema = structureDuDomaine(nommerChamps(z.strictObject({
 export const temperatureSchema = structureDuDomaine(nommerChamps(z.strictObject({
   id: z.string(),
   label: z.string(),
-  testEveryHours: z.number().optional(),
+  testEveryHours: z.number().min(1 / 60).optional(), // L’horloge avance à la minute. CRB 037 l.55
   difficulty: difficultySchema.optional(),
   exposure: enumNomme({ chaleur: 'Chaleur', froid: 'Froid' }).optional(),
   litresParJour: z.number().optional(),
