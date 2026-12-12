@@ -14,10 +14,10 @@ const PLAFOND = 800;
 export const cliquer = (el: Element) => el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
 
 /** La distance en cases de `a` à `b` (`x,y`). */
-const distance = (a: string, b: string) => {
+const distance = (a: string, b: string, directe = false) => {
   const [ax, ay] = a.split(',').map(Number);
   const [bx, by] = b.split(',').map(Number);
-  return Math.max(Math.abs(ax - bx), Math.abs(ay - by));
+  return directe ? Math.hypot(ax - bx, ay - by) : Math.max(Math.abs(ax - bx), Math.abs(ay - by));
 };
 
 /** La case `x,y` d'un pion désigné : celle que porte son clic (`data-jeu`, `clicDuCombattant`). */
@@ -74,9 +74,10 @@ function prochainClic(racine: HTMLElement, m: Memoire): Element | null {
         break;
       case 2: {
         const ennemis = [...pions.querySelectorAll<HTMLElement>('.pion:not(.camp-heros):not(.gisant)[data-jeu]')].map(caseDu);
-        const proche = (c: string) => Math.min(...ennemis.map((e) => distance(c, e)));
+        // À égalité de cases, viser au plus droit pour couper la route d'un ennemi qui fuit.
+        const proche = (c: string, directe = false) => Math.min(...ennemis.map((e) => distance(c, e, directe)));
         const vers = m.vers ?? jouables(plateau, '.case.jouable[data-jeu]').map((c) => c.getAttribute('data-cle')!)
-          .filter((c) => proche(c) < proche(caseDu(actif))).sort((a, b) => proche(a) - proche(b))[0] ?? null;
+          .filter((c) => proche(c) < proche(caseDu(actif))).sort((a, b) => proche(a) - proche(b) || proche(a, true) - proche(b, true))[0] ?? null;
         const la = vers && plateau.querySelector(`.case.jouable[data-cle="${vers}"]`);
         if (la && caseDu(actif) !== vers && m.essais < 3) return (m.etape--, m.vers = vers, m.essais++, m.compte.case++, la);
         m.essais = 0;
